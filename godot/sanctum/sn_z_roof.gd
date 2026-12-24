@@ -452,7 +452,8 @@ static func _terrace(k: Kit, nm := "terrace", runs := [[0, 40]]) -> String:
 		var m: int = int(r[1]) - int(r[0])
 		p.arc("f.flag", Vector2.ZERO, 57.6, 66.6, a0, a1, TER, TER, m, {"edge": "ash", "under": "", "outer": true, "solid": false})
 		for q: Array in [[0.0, 0.5, 0.16, "bas"], [TER - 0.22, TER + 0.05, 0.16, "ash"], [TER - 0.42, TER - 0.36, 0.07, "gilt"]]:
-			p.arc(q[3], Vector2.ZERO, 57.6 - float(q[2]), 57.8, a0, a1, q[1], float(q[1]) - float(q[0]), m, {"edge": q[3], "under": q[3] if float(q[0]) > 0.0 else "", "solid": false})
+			# (the kerb is the only one of the three that lies on the floor: the others end in the wall's own face)
+			p.arc(q[3], Vector2.ZERO, 57.6 - float(q[2]), 57.8 if float(q[1]) > TER else 57.601, a0, a1, q[1], float(q[1]) - float(q[0]), m, {"edge": q[3], "under": q[3] if float(q[0]) > 0.0 else "", "outer": float(q[1]) > TER, "solid": false})
 		for q: Array in [[65.62, 66.2, 0.0, 0.38, "ash"], [65.5, 66.2, 0.38, 0.46, "cal"], [66.14, 66.6, 0.0, 0.96, "ash"], [66.10, 66.64, 0.96, 1.06, "cal"]]:      # the seat and its back
 			p.arc(q[4], Vector2.ZERO, q[0], q[1], a0, a1, TER + float(q[3]), float(q[3]) - float(q[2]), m, {"edge": q[4], "under": q[4] if float(q[2]) > 0.0 else "", "outer": true, "solid": false})
 	return nm
@@ -517,7 +518,7 @@ static func _choir(c: Dictionary) -> void:
 	k.sol_hull(PackedVector3Array([Vector3(foot - run * 0.5, 0, -1.5), Vector3(foot - run * 0.5, 0, 1.5), Vector3(57.7, 0, -1.5), Vector3(57.7, 0, 1.5),
 		Vector3(57.7, TER, -1.5), Vector3(57.7, TER, 1.5), Vector3(57.6 - run * 0.5, TER, -1.5), Vector3(57.6 - run * 0.5, TER, 1.5)]))
 	for t: float in [-1.0, 1.0]:
-		for q: Array in [[foot - 0.12, 54.6, 0.92], [54.6, 56.1, 1.72], [56.1, 57.7, TER + 0.05]]:
+		for q: Array in [[foot - 0.12, 54.6, 0.92], [54.6, 56.1, 1.72], [56.1, 57.7, TER + 0.054]]:
 			k.bx("ash", q[0], 0.0, minf(t * 1.5, t * 2.0), q[1], float(q[2]) - 0.09, maxf(t * 1.5, t * 2.0), 0.0, "be" if float(q[1]) < 57.0 else "b")
 			k.bx("cal", float(q[0]) - 0.03, float(q[2]) - 0.09, minf(t * 1.47, t * 2.03), q[1], q[2], maxf(t * 1.47, t * 2.03), 0.015, "be" if float(q[1]) < 57.0 else "b")
 		k.sol_box(foot - 0.12, 0.0, minf(t * 1.5, t * 2.0), 57.7, 0.92, maxf(t * 1.5, t * 2.0))
@@ -550,8 +551,8 @@ static func _choir(c: Dictionary) -> void:
 			k.sol_hull(pts)
 	for t: Array in [[-87.0, 1.0], [95.0, -1.0]]:      # ... and across its two ends
 		k.push(Kit.radial(away + deg_to_rad(float(t[0])), TER))
-		k.sb("ash", 57.7, 0.0, minf(0.0, float(t[1]) * 0.46), 66.5, 0.96, maxf(0.0, float(t[1]) * 0.46), 0.02, "b")
-		k.bx("cal", 57.66, 0.96, minf(-0.03 * float(t[1]), float(t[1]) * 0.49), 66.5, 1.06, maxf(-0.03 * float(t[1]), float(t[1]) * 0.49), 0.02, "")
+		k.sb("ash", 57.7, 0.0, minf(-0.004 * float(t[1]), float(t[1]) * 0.46), 66.5, 0.964, maxf(-0.004 * float(t[1]), float(t[1]) * 0.46), 0.02, "b")
+		k.bx("cal", 57.66, 0.964, minf(-0.03 * float(t[1]), float(t[1]) * 0.49), 66.5, 1.064, maxf(-0.03 * float(t[1]), float(t[1]) * 0.49), 0.02, "")
 		k.pop()
 	# the steps of whoever keeps them, pushed aside between two, and what one does it with
 	k.put(_steps(k), Transform3D(Basis(Vector3.UP, PI * 0.5 - away - deg_to_rad(15.0)), Vector3(cos(away + deg_to_rad(15.0)), 0, sin(away + deg_to_rad(15.0))) * 48.1))

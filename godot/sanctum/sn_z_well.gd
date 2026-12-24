@@ -464,7 +464,7 @@ static func _walls(k: Kit, z: Node3D) -> void:
 				k.push(Kit.radial(th, 0.0, LIFT_R))
 				k.bx("iron", -0.10, 75.0, minf(s2 * 1.62, s2 * 1.78), 0.10, TOP + 6.0, maxf(s2 * 1.62, s2 * 1.78), 0.0, "tb")
 				for q in 27:
-					k.bx("iron", 0.0, 80.0 + 10.0 * q, minf(s2 * 1.7, s2 * 2.3), 1.0, 80.2 + 10.0 * q, maxf(s2 * 1.7, s2 * 2.3), 0.0, "")
+					k.bx("iron", 0.0, 80.02 + 10.0 * q, minf(s2 * 1.7, s2 * 2.3), 1.0, 80.22 + 10.0 * q, maxf(s2 * 1.7, s2 * 2.3), 0.0, "")
 				k.pop()
 			k.push(Kit.radial(th, 0.0, 28.0))      # (no pier here, so the floors of two sides leave a gap between them: the floor of its shaft)
 			k.flat("ashd", PackedVector2Array([Vector2(-0.1, 0.0), Vector2(2.60, -1.56), Vector2(3.52, 0.0), Vector2(2.60, 1.56)]), 74.985)
@@ -509,7 +509,7 @@ static func _arcade(k: Kit, z: Node3D) -> void:
 		k.push(Kit.facing_in(a, 0.0, AP))
 		k.wall("cream", Vector2(-14, 0), Vector2(14, 0), 3.0, FY, 145.0, ops, {"at": Vector2(0, 9), "orders": 1, "od": 0.45, "os": 0.3, "back": true, "long": 1.734, "sillkey": "blk", "revkey": "ash"})
 		for op: Dictionary in ops:
-			k.fillet("gilt", op, 0.3, float(op["s"]) - 14.0, 0.0, 0.07, 0.04)
+			k.fillet("gilt", op, 0.304, float(op["s"]) - 14.0, 0.0, 0.07, 0.04)
 		k.sweep("cream", PackedVector2Array([Vector2(-14, 0), Vector2(14, 0)]), Kit.prof_string(0.6, 0.4), 144.4, {"at": Vector2(0, 9)})
 		for x: float in [-8.6, -3.575, 3.575, 8.6]:       # pilasters between the arches, a lamp on each
 			k.sb("cream", x - 0.36, FY, 0.0, x + 0.36, 144.4, 0.24, 0.02, "bn")
@@ -636,7 +636,7 @@ static func _shop(k: Kit, v: int, bench := true) -> String:
 	p.panel("sign%d" % v, Vector3(-1.38, 4.15, 0.106), Vector3(1.38, 4.15, 0.106), Vector3(1.38, 5.05, 0.106), Vector3(-1.38, 5.05, 0.106), Vector3.BACK)
 	for j in 3:
 		p.bx("cream", -2.35 + 0.3 * j, 5.5 + 0.34 * j, 0.0, 2.35 - 0.3 * j, 5.84 + 0.34 * j, 0.16 + 0.1 * j, 0.02, "n")
-		p.bx("gilt.t", -2.35 + 0.3 * j, 5.494 + 0.34 * j, 0.05, 2.35 - 0.3 * j, 5.532 + 0.34 * j, 0.172 + 0.1 * j, 0.0, "n")      # (white steps on a white wall were six loose chips: their ends)
+		p.bx("gilt.t", -2.354 + 0.3 * j, 5.494 + 0.34 * j, 0.05, 2.354 - 0.3 * j, 5.532 + 0.34 * j, 0.172 + 0.1 * j, 0.0, "n")      # (white steps on a white wall were six loose chips: their ends)
 	p.sol_box(-2.4, 0.0, 0.0, 2.4, 3.8, 0.2)
 	if v % 2 == 0 and bench:       # (the provisioner has his sacks there)
 		p.bx("blk", 1.0, 0.40, 0.55, 2.3, 0.48, 0.95, 0.015)

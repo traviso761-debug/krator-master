@@ -677,9 +677,13 @@ func _make_blinds() -> void:
 
 
 ## what is drawn: the zone one is in, and of those it sees the ones whose floor is near one's own (the well sees seven floors); a room whose
-## doorway has no door is drawn from farther off (`far` in sn_plan.gd)
+## doorway has no door is drawn from farther off (`far` in sn_plan.gd). And a room behind a lock sees none while its outer door is shut (`shut`, a
+## question the zone answers): the first bay of the Refuge drew the whole Well behind two doors, six million triangles that nobody could see
 func _show_neighbours(y: float) -> void:
-	var sees: Array = ((zones[active] as Node3D).get("spec") as Dictionary).get("sees", [])
+	var own: Node3D = zones[active]
+	var sees: Array = (own.get("spec") as Dictionary).get("sees", [])
+	if own.has_meta("shut") and bool((own.get_meta("shut") as Callable).call()):
+		sees = []
 	for o: String in zones:
 		var on := o == active
 		if not on and o in sees:
@@ -714,7 +718,8 @@ func _sort_lamps() -> void:
 
 
 ## the air of the room one stands in: a zone's own, and over it what meta `airs` says of the room ([{box: AABB in the zone's axes, fog,
-## exp, ambe, amb, gif}]). A great hall can carry a beam in thick air; a small dark room off it cannot, and the eye opens in there
+## exp, ambe, amb, gif}]). A great hall can carry a beam in thick air; a small dark room off it cannot, and the eye opens in there. (`eye` in a zone's
+## own goes over all of its rooms: how far it opens in a house that is asleep)
 func _room_air(z: Node3D, eye: Vector3) -> Dictionary:
 	var sp: Dictionary = z.get("spec")
 	if not z.has_meta("airs") or not KFxSwitch.on("sn_airs"):
@@ -728,7 +733,7 @@ func _room_air(z: Node3D, eye: Vector3) -> Dictionary:
 
 var _air0: Array = []            # the sky's own haze, for the zones that do not bring one
 func _set_air(sp: Dictionary, k: float) -> void:
-	var want := {"ambe": float(sp.get("ambe", 1.0)), "gif": float(sp.get("gif", 0.6)), "exp": float(sp.get("exp", 1.0)), "fog": float(sp.get("fog", 5.0)) * 0.001, "amb": float(sp.get("amb", 0.0)), "skyc": float(sp.get("skyc", 1.0 if sp.get("sky", false) else 0.0))}
+	var want := {"ambe": float(sp.get("ambe", 1.0)), "gif": float(sp.get("gif", 0.6)), "exp": float(sp.get("exp", 1.0)) * float(sp.get("eye", 1.0)), "fog": float(sp.get("fog", 5.0)) * 0.001, "amb": float(sp.get("amb", 0.0)), "skyc": float(sp.get("skyc", 1.0 if sp.get("sky", false) else 0.0))}
 	for q: String in want:
 		_env[q] = lerpf(float(_env.get(q, want[q])), want[q], k)
 	var env: Environment = sky.env
@@ -825,7 +830,7 @@ func _process(dt: float) -> void:
 	_enter(_zone_at(eye))
 	if active != "":
 		var z: Node3D = zones[active]
-		if active == "well":
+		if active == "well" or z.has_meta("shut"):
 			_show_neighbours(eye.y)
 		_set_air(_room_air(z, eye), clampf(dt * 1.2, 0.0, 1.0))
 		for id: String in zones:

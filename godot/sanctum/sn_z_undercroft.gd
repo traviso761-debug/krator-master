@@ -619,7 +619,7 @@ static func _stalk(k: Kit) -> void:
 		k.flat("anc", Plan.rect(-w, z1, w, z0), h, false)
 		for s: float in [-1.0, 1.0]:
 			k.wall("anc", Vector2(s * w, z0), Vector2(s * w, z1), 0.6, 0.0, h, [], {"at": Vector2(0, -110), "solid": false})      # (where the Throat's wall begins)
-			k.bx("ancd", minf(s * w, s * (w - 0.12)), 0.0, z1, maxf(s * w, s * (w - 0.12)), 0.30, z0, 0.0, "bns" + ("e" if s > 0.0 else "w"))
+			k.bx("ancd", minf(s * w, s * (w - 0.10)), 0.0, z1, maxf(s * w, s * (w - 0.10)), 0.30, z0, 0.0, "bns" + ("e" if s > 0.0 else "w"))      # (two centimetres behind the ribs' own face)
 		if j == 0:
 			for s: float in [-1.0, 1.0]:
 				k.bx("g.warm", minf(s * 2.2, s * 2.12), 6.75, z1, maxf(s * 2.2, s * 2.12), 6.85, z0, 0.0, "ns" + ("e" if s > 0.0 else "w"))

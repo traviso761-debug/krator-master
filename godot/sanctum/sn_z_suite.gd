@@ -1784,6 +1784,7 @@ static func _held(c: Dictionary) -> void:
 	# (a gap a finger wide lets a thirtieth of the sun's disc through: spread over the sheets that is not a light but a grain of dots, one here, one
 	# there. While the shutters are shut the sun is a point, and draws a line)
 	var ten: Light3D = z.get_node("Ten")
+	var broad := ten.light_size
 	# the bounce was baked with the lamps lit: asleep, there is none to speak of, in the rooms or in their dust
 	var air := func(k: float) -> void:
 		var gi: VoxelGI = z.get("gi")
@@ -1792,10 +1793,11 @@ static func _held(c: Dictionary) -> void:
 		var sp: Dictionary = z.get("spec")
 		sp["ambe"] = lerpf(0.20, 0.05, k)
 		sp["gif"] = 0.6 * k
+		sp["eye"] = lerpf(1.6, 1.0, k)      # (it opens in the dark: as one sees in the lit suite, half of the sleeping one was black)
 		for a: Array in slits:
 			(a[0] as Light3D).light_energy = float(a[1]) * (1.0 - k)          # (a slit is there only while the leaves are shut)
 		gaps.visible = k < 0.02
-		ten.light_size = 1.3 * smoothstep(0.15, 0.6, k)
+		ten.light_size = broad * smoothstep(0.15, 0.6, k)
 		for q: ShaderMaterial in c.get("air", []):      # (while they are shut a blade of light still stands in each gap)
 			q.set_shader_parameter("open", lerpf(0.016, 1.0, 1.0 - cos(k * PI * 0.5)))
 	var ease_ := func(at_z: float, dur: float, t: float) -> float:

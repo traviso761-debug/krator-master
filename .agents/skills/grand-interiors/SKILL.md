@@ -107,7 +107,8 @@ These still live in the Sanctum's folder because it is their only user. **The se
 - Compute camera positions from the plan. A guessed camera stands in a wall one time in four.
 - Compile-check a shared script before a queued render reads it (`--check-only`).
 - **Know what a job weighs before starting a second.** On 16 GB two jobs of two large zones each go beside one another; one of three or more goes alone,
-  or the system kills the younger (a headless test beside either is fine).
+  or the system kills the younger (a headless test beside either is fine). A queue that looks at the memory free just now does not do it, for the other job may still be loading:
+  write down what each takes at its largest, and start one only when the sum fits.
 - Look at every picture, and say what is wrong with it before what is right.
 - **A test room for whatever is seen from one metre** (`--try=<zone>=<script>`: a script of rows and lamps in another zone's place): every robe in every
   pose, every statue in every metal, old beside new. One such picture settled what five rounds in the room had not.

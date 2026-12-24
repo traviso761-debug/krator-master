@@ -95,7 +95,7 @@ of it, and nobody has marked the building since.
 | C31 | The heads hide behind their own niches | They stand forward in them, each a little turned to whoever comes in |
 | C32 | From the water the fallen head is a pile of steps | It has ears now, and they did not help: the boat only ever came at it from behind. So the boat's round was drawn again. It goes up between two rows of piers and comes back nearer in, past the whole face at fifteen metres, and the boatman turns the lamp down for it (16) |
 | C33 | A chair with its back to the desk | Turned |
-| C34 | The unanswered petitions are a flat print | They are not: 4,510 bronze tags, each on its own hook. From eleven metres they do look like a print, and that is the finding |
+| C34 | The unanswered petitions are a flat print | They are not: 4,511 bronze tags, each on its own hook. From eleven metres they do look like a print, and that is the finding |
 | C35 | Forty black rods in front of the Register | One main down a row and four desks to a branch |
 | C36 | The same thing again and again | Three ways to stand and three to be wrapped, robes cut one by one, a carver's wall with five kinds of tool. **Declined** for the masks: that they are the same is what the room says |
 | C37 | Things that do not touch | The pipes' hangers end in plates on the stone; chips and stepping stones are out; the snow is thick where it meets a wall |
@@ -106,6 +106,11 @@ of it, and nobody has marked the building since.
 
 Found on the way, in no picture: the letter-writer could not get behind their own counter, the cloakroom's keeper could not get to their place, and the stand with the
 letters stood across a way residents use. The reach test found all three in half a minute; the pictures of both rooms had been looked at and passed.
+
+Found in the last pictures, and neither critic had asked: the servants' passage of the kept suite had one amber wall and no lamp that could have lit it. It was a sconce of the antechamber, shining
+through 1.3 m of stone, as a lamp without a shadow does. Of 610 such lamps 38 lit a room they are not in; none does now (`--part=lamps`), and the passage has a lamp of its own. And the sun's
+patch on the library's floor was a stain of dots where the window's bars should have been: the engine gives every edge of a far spot's shadow one width, however near the bar, and the sun's own
+size at 150 m made that 25 cm. `spot()` takes the edge now (`soft`), and the bars lie on the floor (`--fx-off=sn_sunedge` for the old state).
 
 ## 3. Rubric (`VISUAL-BAR.md` section 7)
 
@@ -185,6 +190,6 @@ In the order of what they would bring.
 3. Falling water as a sheet, and rings where something drops into still water.
 4. A second model for what is seen from afar (arches, tags, storeys): the parts have distances, not levels.
 5. A third and a fourth lamp, bench and rail; a porter with a chest on their shoulder.
-6. The rest of the plan: nine more bays of the Refuge, the other three wells, the houses of the other eleven.
+6. The rest of the plan: five more bays of the Refuge and the Hall of the Call, the other five wells, twenty-nine of the thirty houses, the Conclave, the Works' plant halls.
 7. Small things known and left: a faint hatching of light beside some pilasters, a wobbly edge of light on one pier of the great hall, reflections on the side aisles' floors that end in a hard line
    (the engine's, for what is off the screen), a dark ring on the ceiling over two hanging lamps, and rivets on two narrow strips of the visor.

@@ -50,8 +50,8 @@ The arithmetic is `python3 godot/sanctum/tools/audit_plan.py` (under a second, r
 | 18 | A line of white stone from the road to the Hall's door | It stopped at a door | It is the State's own way, never stepped on, and goes on: across the Hall as a runner nobody uses beside a worn track everybody does, through the Register, and out over the roof's north parapet, where it ends above the clouds |
 
 Checked in the running scene as well: `Plan.audit()` (no room in the star's wall, no two in one volume, every way at least 0.9 by
-2.1 m, every room reached and every one left again, and at least 0.6 m of solid behind every niche) finds no fault in 50 rooms and
-54 links.
+2.1 m, every room reached and every one left again, and at least 0.6 m of solid behind every niche) finds no fault in 52 rooms and
+56 links.
 
 ### What a fresh eye found in the plan, and the second draft
 
@@ -118,9 +118,11 @@ From the same data the scene is built on (`sn_plan.gd`; `tools/draw_plan.py room
 <!-- rooms -->
 | Room | Zone | Floor | Area | Height | State |
 |---|---|---|---|---|---|
-| The Forecourt | I The South Gate | 0.0 m | 8,760 m2 | 60 m | kept |
+| The Forecourt | I The South Gate | 0.0 m | 8,880 m2 | 60 m | kept |
 | The Gate of the Heirs | I The South Gate | 0.5 m | 473 m2 | 24 m | kept |
 | The South Atrium | I The South Gate | 0.5 m | 3,003 m2 | 29.5 m | kept |
+| The Cloakroom | I The South Gate | 0.5 m | 29 m2 | 3.2 m | kept |
+| The Washroom | I The South Gate | 0.5 m | 29 m2 | 3.2 m | kept |
 | The Petitioners' Door | II The Hall of Petitions | 0.5 m | 32 m2 | 13 m | kept |
 | The Hall of Petitions | II The Hall of Petitions | 0.5 m | 2,477 m2 | 25 m | kept |
 | The Near Side | II The Hall of Petitions | 2.1 m | 158 m2 | 18 m | kept |
@@ -129,7 +131,7 @@ From the same data the scene is built on (`sn_plan.gd`; `tools/draw_plan.py room
 | The Register | III The Register | 0.5 m | 1,080 m2 | 14 m | kept |
 | The Paper Gate | III The Register | 0.5 m | 80 m2 | 5 m | kept |
 | The Undercroft | IV The Undercroft | -2.5 m | 8,372 m2 | 26 m | machine |
-| The Cut | IV The Undercroft | -2.5 m | 172 m2 | 10 m | kept |
+| The Cut | IV The Undercroft | -2.5 m | 107 m2 | 7 m | kept |
 | The Throat | V The Throat | 0.5 m | 1,121 m2 | 90 m | kept |
 | The Trunk's Lobby | VI The Roll | 135.0 m | 36 m2 | 10 m | kept |
 | The Roll | VI The Roll | 135.0 m | 707 m2 | 10 m | kept |
@@ -169,7 +171,7 @@ From the same data the scene is built on (`sn_plan.gd`; `tools/draw_plan.py room
 | The Lantern | XIV The Lantern | 345.0 m | 14,340 m2 | 60 m | kept |
 | The End of the White Way | XIV The Lantern | 345.0 m | 35 m2 | 40 m | kept |
 
-50 rooms; 30,047 m2 of floor under a roof (the forecourt, the garden and the well's own shaft left out).
+52 rooms; 30,041 m2 of floor under a roof (the forecourt, the garden and the well's own shaft left out).
 <!-- /rooms -->
 
 ## 5. The drawings

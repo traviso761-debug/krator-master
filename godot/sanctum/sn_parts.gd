@@ -134,7 +134,7 @@ static func drum(k: Kit, drop := 1.0, r := 0.30, glow := "g.cloth") -> String:
 	p.lathe(glow, PackedVector2Array([Vector2(r * 0.972, y - r * 0.30), Vector2(r * 0.988, y - r * 0.43)]), 36)      # (the hem's inner side, under the pane)
 	p.lathe("brass.l", PackedVector2Array([Vector2(r * 0.99, y - r * 0.45), Vector2(r * 1.02, y - r * 0.45), Vector2(r * 1.02, y - r * 0.40), Vector2(r * 0.99, y - r * 0.40), Vector2(r * 0.99, y - r * 0.45)]), 36)
 	p.lathe("brass.l", PackedVector2Array([Vector2(r * 0.91, y + r * 0.60), Vector2(r * 0.94, y + r * 0.60), Vector2(r * 0.94, y + r * 0.65), Vector2(r * 0.91, y + r * 0.65), Vector2(r * 0.91, y + r * 0.60)]), 36)
-	p.lathe("g.pane" if glow == "g.cloth" else glow, PackedVector2Array([Vector2(0.0, y - r * 0.30), Vector2(r * 0.97, y - r * 0.32)]), 28)
+	p.lathe("g.under" if glow == "g.cloth" else glow, PackedVector2Array([Vector2(0.0, y - r * 0.30), Vector2(r * 0.97, y - r * 0.32)]), 28)
 	for j in 3:
 		var a := TAU * j / 3.0
 		p.tube("brass.l", PackedVector3Array([Vector3(0, y + r * 0.85, 0), Vector3(cos(a) * r * 0.92, y + r * 0.62, sin(a) * r * 0.92)]), 0.004, 4)

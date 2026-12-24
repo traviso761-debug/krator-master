@@ -125,6 +125,9 @@ What was seen, why, and what cured it. Most cost an hour the first time.
 | Over a niche in a coffered room is a slit one sees the outside through | its outer order ends higher than the wall: height + orders x step | keep that sum under the wall's top. No picture showed it, `--part=look` did |
 | Clipped trees are green boxes, or a cloud of loose leaves | a texture on a cube; cards with nothing behind them | a dark body, over it a skin of leaf, and a few cards always drawn for the outline; twigs that carry leaves of life size |
 | A tower in the cloud ends in ruled lines and smears | fog pales its faces, not its edges | dissolve it upward over its last 30 m into the cloud's own colour |
+| A wall of stone, lit from its foot, is a flat grey card | the stone was put on a leaf whose UV runs from 0 to 1 (`panel`): one tile of it drawn out over nine metres | stone goes on `quad` or `face`, UV in metres; `panel` is for what is read or looked at whole. `sanctum/tools/stretched.py` lists the others |
+| A passage ends in a hole | its curtain is black velvet, and black cloth in a lamp's last light is no cloth | a mid-grey cloth with a colour of its own (`felt` here), or a lamp behind it. Black velvet only where one is to see a hole |
+| "From here it is a heap", and no change to the model helps | one never comes at it from the front | change the way, not the thing: the boat goes round by the face now. Ask of every ride and every stair which side of its subject it shows |
 | A colossus is crude, though every part of it is modelled | it was cut for being seen from two metres and is seen from forty | cut it again for the distance: few large planes, one deep shadow under the brow and one under the hood, the smallest thing on it no smaller than two pixels from where one stands |
 | One storey twenty-two times | a shaft is built by a loop | once in every rank two storeys are thrown into one, on each face a storey higher than on the last: an event that climbs. And the dress goes from public at the foot to sealed at the top |
 | One draws a pool's bed and it cannot be seen | the shared fountain lays its own sheet of water over it | look what a shared rig draws before writing the second one: here it had everything one needed, switched off |
@@ -160,7 +163,7 @@ finds mean and how to mend them; the picture finders are for looking at one.
 - **Mend the check when it is wrong, never wave its finds through.** It reported curtains, sacks beyond the day's stock, doors standing open, cloths drawn as two
   skins cut along different diagonals. Each took ten minutes to teach it, and the list stayed short enough to be read to the end.
 - **A lamp without a shadow lights the next room through the wall.** Most lamps have none, and must not: a building of 800 would draw nothing else. A servants'
-  passage had one amber wall for two drafts, and both critics liked it. The lamp stood in the antechamber, behind 1.3 m of stone. `--part=lamps` asks each
+  passage had one amber wall for two drafts; two critics had that picture before them, and neither asked where the light came from. The lamp stood in the antechamber, behind 1.3 m of stone. `--part=lamps` asks each
   such lamp, from every place one can stand in its reach, whether it can see what it lights: 38 of 610 lit a room they are not in, and hardly anything in their own
   view of it. Three cures: a shadow (a small omni with `"cube": true`: for a lamp near a wall that is thin); a shorter reach; or, for a lamp that stands for a whole lit floor or pool and so has no
   one place to throw a shadow from, `"stands": "<what>"`: the check names it and lets it be. **Then look at the room that has lost its light: it wants a lamp of its own, that one can see.**

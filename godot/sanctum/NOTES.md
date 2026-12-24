@@ -12,7 +12,9 @@ the skill `.claude/skills/grand-interiors`; the plan is `PLAN.md`; how to run an
 | 1.2 to 2.7 | Two zones to the end (the Hall of Petitions, the Undercroft), then five more; the residents on `KMover` and the shared town modules | a zone takes 25 to 40 minutes once the kit exists: 300 to 600 lines, three to five rounds of pictures |
 | 2.7 to 4.4 | The other eight zones; sounds; the way joined up; the flood test | the flood test found 23 faults in a building that looked finished: ways 2 m wide in the plan and 0.6 m wide in fact, a lift that stood 1.2 m off its door |
 | 4.4 to 5.4 | One unbroken walk with real keys; the drawings; the residents give way | after ten minutes the residents are elsewhere, and two of them had the visitor by the elbows |
-| 5.4 on | 64 views to a fresh agent; the second draft | section 5 |
+| 5.4 to 6.4 | Sixty-five views, the drawings and a brief to a fresh agent | it ranked 56 findings, and layout stood above everything I had been polishing |
+| 6.4 to 27 | The second draft: layout, then light, then dressing; then every fault the tools could find from every place one can stand | the building took five hours and its faults twenty. Nearly half of them no picture had shown (section 5) |
+| 27 to 31 | A second fresh agent, without a word of the first report; one round of cures | 41 findings, eight of them on both lists: those are the building's habits, not accidents (section 6) |
 
 ## 2. What it weighs
 
@@ -151,3 +153,22 @@ What the second draft taught, beyond the single cures:
   taking the Heir's chair round to face the petitioners (nobody is in it, and it faces the stone they see from the other side).
 
 What it cost: about as long as the first draft, and more pictures: the first draft was built in rooms, the second in faults.
+
+## 6. The second look, and the last round
+
+Another fresh agent got the same brief, the second draft's pictures and drawings, and not a word of the first report. It found 41 things and gave marks a mark lower than the maker's own (`DELTA.md` 2b to 4).
+One round of cures was made of it, and no third critic was asked: what is open now no still can say.
+
+- **Ask how one gets there.** What the first critic had called the best view in the building was from the gallery built for looking down on the square. No lift stopped at it, and no visitor could ever have stood where that camera
+  stood. The plan had it, the residents used it, both critics judged the view. Every standard view is asked now whether one can stand in it; one that is to float would have to say why (`free` in `views.json`), and none does.
+- **The room that got the most furniture lost a mark.** The Forum had been given a clock, a lantern and six shops, and fell from 6.5 to 5.5: it had been given no sun. A column of noon, sent down the
+  shaft from hoop to hoop of mirror leaves, did more for it than all of them. **Before furnishing a room again, ask what its one light is.**
+- **A complaint about a thing may be a complaint about the way to it.** "From the water the fallen head is a pile of steps." The model was cut again, with ears, and it did not help: the boat only ever
+  came at it from behind. The boat goes round by the face now, and it is the best picture of that hall.
+- **A thing that looks flat may be a flat thing lit well.** The lit stone over the noon drum was a tiled stone stretched over one panel, whose UV runs from 0 to 1: a grey card. In metres, with a lamp at its foot
+  and a grille before it, the same stone is the strongest thing in the room.
+- **A lamp that is right in its own room can be wrong in the next** (`DELTA.md` 2b, the amber wall). It is the third thing that only a check over the whole building could find, after the holes and the backs, and the
+  least visible of them: the picture was good.
+- **The sun is not a lamp far away.** Its size, its bias, its haze and the depth of its shadow map have each been wrong once, and each time a rule of the engine that holds at three metres did not hold at 150.
+- **The cures are where the new faults are.** Of the last round's own work the tests found a counter nobody could get behind, a stand across a way, two doors drawn inside out, a slit in a ceiling and a
+  clock without a body. All of it was in pictures that had been looked at and passed.

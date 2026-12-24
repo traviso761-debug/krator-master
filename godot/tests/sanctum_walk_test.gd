@@ -763,7 +763,7 @@ func _route() -> void:
 	steps.append_array([
 		["use", "gallery", "Look up", 0], ["use", "gallery", "Bow", 0], ["use", "gallery", "Read the plate", 0],
 		["name", "lastlight"],
-		["use", "lastlight", "Turn round", 0], ["use", "lastlight", "Take off your shoes", 0], ["use", "lastlight", "Wash your hands", 0], ["use", "lastlight", "Look for yourself", 0],
+		["use", "lastlight", "Turn round", 0], ["use", "lastlight", "Take off your shoes", 0], ["use", "lastlight", "Wash your hands", 0], ["use", "lastlight", "Look behind the cloth", 0],
 		["until", "the living's door has shut behind one", func() -> bool: return _open("lastlight", "Unrobe") < 0.05, 6.0],
 		["use", "lastlight", "Look into the slot", 0], ["use", "lastlight", "Look at the stone", 0], ["use", "lastlight", "Lie down and close your eyes", 0],
 		["until", "one wakes in the Quiet", func() -> bool: return str(host.get("active")) == "quiet" and not (host.get("_ride") as Dictionary).has("t"), 20.0],

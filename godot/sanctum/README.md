@@ -19,7 +19,7 @@ Every run takes a lane (`CLAUDE.md`: `python3 tools/harness.py lock --lane rtx -
 zone's bounce (some seconds) and keeps it in `user://sanctum/`.
 
 Walk with WASD, Shift to hurry, Space to jump, **[E]** to do what the line at the foot of the screen says; F to fly and back, H to
-hide the panel. The places in the menu go straight to a zone.
+hide the panel. At three rails [E] leans out over the drop, and the next step brings one back. The places in the menu go straight to a zone.
 
 It needs these Git LFS files in place: `data/statues/eternian/`, `data/stations/eternian_state/`, `data/props/trade/`,
 `data/vehicles/catalog-props.glb`, `-1` and `-3` (and `-2`, `-4` if a zone comes to use a piece in them) and the library sets named by each zone's `KEYS`. The residents wear the
@@ -101,7 +101,7 @@ that bounce, `sn_own` the visitor's shadow, `sn_round` the statues' rounding, `s
 openwork rails, `sn_shafts` the light one sees in the air (a window's sun, the column down the well, the beam behind the lit screen), `sn_atlas` shadow maps given out by size in 256 MB in place of 64, `sn_sunbias` the shadow allowance that no longer grows with a lamp's distance, `sn_sunedge` the edge of a window's sun as wide as the real one's, `sn_sound` the sound.
 
 A picture batch (`--shot-batch=<file>.json`) takes a list of `{zone, eye, at, fov, out}` in world metres. A line may also `use` prompts, `run` for some
-seconds, stage a state (`do`), wait `until` somebody comes by, say where the visitor stands whose shadow falls (`me`) or how strong the bounced light is
+seconds, stage a state (`do`: `ring`, `wheel`, `show`, `tally`, `push`; `boat` with the metres it has gone, `bird` with the seconds since it was let go), wait `until` somebody comes by, say where the visitor stands whose shadow falls (`me`) or how strong the bounced light is
 in this one picture (`gi`, a factor). Before each picture the view is drawn 60 times at an eighth of its size (`rest`, a number), until every reflection in
 sight has been made; then `wait` frames at full size, for the fog and the edges.
 
