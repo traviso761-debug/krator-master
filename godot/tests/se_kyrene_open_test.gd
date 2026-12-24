@@ -185,4 +185,19 @@ func _audit() -> void:
 	var some := int(trail.get("field").pieces)
 	ok("the trail host puts up wreckage on the track", some > 200, "%d pieces round the Slabfields stop" % some)
 	ok("negative: and none 15 km off it", none < some / 20, "%d pieces there" % none)
+	# the wreck's distance haze follows the region's sky (it is emission: left at its day colour the far wreck glowed at night)
+	var sky_k: Object = scene.get("sky")
+	if sky_k != null:
+		var hr_k := float(sky_k.get("hour"))
+		var stl: ShaderMaterial = (ky.get("hosts") as Dictionary)["kf-wreck"].get("_steel")
+		var hz := {}
+		for hh: float in [3.0, 15.0]:
+			sky_k.set("hour", hh)
+			ky.call("_haze_by_hour", true)
+			hz[hh] = (stl.get_shader_parameter("haze_col") as Vector3).length()
+		sky_k.set("hour", hr_k)
+		ky.call("_haze_by_hour", true)
+		var full := Vector3(0.60, 0.67, 0.72).length()
+		ok("the wreck's haze dims at night (%.3f at 3 h, %.3f at 15 h of %.3f)" % [hz[3.0], hz[15.0], full], hz[3.0] < 0.1 * full and hz[15.0] > 0.5 * full)
+		ok("negative: the host's own setting is the day colour at any hour (%.3f)" % full, hz[3.0] < full * 0.5)
 	print("KYRENE %s" % JSON.stringify(M.get("kyrene", {})))

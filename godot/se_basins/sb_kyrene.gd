@@ -185,3 +185,41 @@ func _process(_dt: float) -> void:
 	var cam := get_viewport().get_camera_3d()
 	if cam != null and is_inside_tree():
 		follow(to_local(cam.global_position))
+	_haze_by_hour()
+
+
+var _haze_t := -INF
+var haze_day := 1.0                         # [G data] the daylight the pieces' haze was last set to (tests)
+
+
+## Kyrene's steel and ground shaders add their distance haze as emission (kf_steel / kf_ground `haze_col`); kf_sites dims it only by
+## Darling's own clock, so in the open world the far wreck glowed daylight-white at night and under the giant's eclipse (shots
+## fog_polynya_*_32, 2026-12-24). Dimmed here from the region's sky: the sun's altitude and the eclipse, as kf_sites._light does
+func _haze_by_hour(force := false) -> void:
+	var sky: Object = null
+	var host := get_parent()
+	while host != null and sky == null:
+		var v: Variant = host.get("sky") if "sky" in host else null
+		sky = v as Object if v is Object else null
+		host = host.get_parent()
+	if sky == null or sky.get("model") == null:
+		return
+	var t := float(sky.get("day")) * 24.0 + float(sky.get("hour"))
+	if not force and absf(t - _haze_t) < 0.02:
+		return
+	_haze_t = t
+	var model: Object = sky.get("model")
+	var spx: Vector2 = sky.get("site_px")
+	var st: Dictionary = model.call("sky_state", model.call("site_at", spx.x, spx.y), float(sky.get("hour")), float(sky.get("day")))
+	var up := sin(deg_to_rad(float(st.get("sunAlt", 30.0))))
+	haze_day = smoothstep(-0.16, 0.14, up) * (1.0 - 0.85 * clampf(float(st.get("eclipse", 0.0)), 0.0, 1.0))
+	var c := (preload("res://kyrene_fall/kf_sites.gd").HAZE_COL as Color) * lerpf(0.02, 1.0, haze_day)
+	var hz := [] + hosts.values()
+	if trail != null:
+		hz.append(trail)
+	for h: Variant in hz:
+		if not (h is Node) or not is_instance_valid(h):
+			continue
+		for m: Variant in [h.get("_earth"), h.get("_steel")]:
+			if m is ShaderMaterial:
+				(m as ShaderMaterial).set_shader_parameter("haze_col", Vector3(c.r, c.g, c.b))
