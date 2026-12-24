@@ -50,7 +50,8 @@ const SLOT_DEBUG_HEX := {
 }
 
 static var _cache := {}                  # piece path -> Array of built meshes (LRU capped at CACHE_MAX; see _build)
-static var _lite_cache := {}             # piece path -> lightweight zero-blendshape built meshes for crowd_lite NPCs
+static var _lite_cache := {}             # piece path -> lightweight zero-blendshape built meshes for crowd_lite NPCs; "<path>|y9": a nine-year-old's (_build_child)
+static var _child_shapes := {}           # a body's base.glb -> the shapes its children are mixed from (_shapes_of)
 static var _prop_cache := {}             # prop glb path -> off-tree Node3D template for instant duplicate()
 static var _anim_lib_cache := {}         # dir|anims_body -> shared retargeted AnimationLibrary
 static var _body_meta_cache := {}        # dir|body -> parsed JSON metadata dict
@@ -80,6 +81,7 @@ var four_arms := false                   # a mod gives it a second pair of arms 
 var debug_mode := 0                      # 0=PBR, 1=RGB Layer Audit, 2=Normals, 3=ORM, 4=Edge Bevel/Crease
 var _debug_mats: Array = []
 var crowd_lite := false                  # skip 85-target blendshapes on crowd NPCs (zero OOM, 100x faster load)
+var crowd_year := 0                      # a crowd_lite child: the year of age its meshes are baked at (KChar.crowd_child); 0: grown
 var eye_window := false                  # a worn head piece leaves the eyes clear (_clear_eyes); off unless a host asks for it
 var _shadow_casting := true
 var _kx := {}                            # Extraplanar VFX runtime state (KCharExtraplanar)
@@ -278,6 +280,15 @@ static func _gsh(path: String) -> Dictionary:
 	return {"h": JSON.parse_string(b.slice(8, 8 + n).get_string_from_utf8()), "b": b, "base": 8 + n}
 
 
+## a piece's shapes file: a body's own Godot one (its skin cut for the native garments too) before the shared one
+static func _gsh_path(glb: String) -> String:
+	if glb.ends_with("/base.glb"):
+		var native := glb.trim_suffix(".glb") + "_godot_native.gshapes.bin"
+		if FileAccess.file_exists(native):
+			return native
+	return glb.trim_suffix(".glb") + ".gshapes.bin"
+
+
 # one built mesh per MeshInstance3D of the GLB: { mesh: ArrayMesh, skin: Skin, shapes: PackedInt32Array (target per
 # blend shape), regions: Array (per surface: whether it is the joined skin), cover: per skin region the kit.items indices
 # that hide it, ground: the skin's lowest vertices or null }
@@ -295,11 +306,7 @@ static func _build(glb: String, lite: bool = false) -> Array:
 	var B := PackedByteArray()
 	var o0: int = 0
 	if (not lite) or is_base_glb:
-		var gsh_path := glb.trim_suffix(".glb") + ".gshapes.bin"
-		if is_base_glb:
-			var nat_gsh := glb.trim_suffix(".glb") + "_godot_native.gshapes.bin"
-			if FileAccess.file_exists(nat_gsh):
-				gsh_path = nat_gsh
+		var gsh_path := _gsh_path(glb)
 		if FileAccess.file_exists(gsh_path):
 			var g := _gsh(gsh_path)
 			H = g["h"]
@@ -546,7 +553,7 @@ static func _build(glb: String, lite: bool = false) -> Array:
 				ground = H.get("ground")
 		built.append({"mesh": mesh, "skin": skin, "shapes": shapes, "regions": regions, "ground": ground, "verts0": verts0, "offs0": offs0,
 			"whole": whole, "cover": H.get("cover", []), "cover_items": H.get("cover_items", {}), "y_lo": y_lo, "y_hi": y_hi, "joined": joined.get("arr"),
-			"blink": blink_idx, "talk_open": talk_extra_idx, "brow_up": brow_extra_idx})
+			"blink": blink_idx, "talk_open": talk_extra_idx, "brow_up": brow_extra_idx, "m0": m0.resource_name if m0 else ""})
 	scene.free()
 	if lite:
 		_lite_cache[glb] = built
@@ -563,6 +570,115 @@ static func _build(glb: String, lite: bool = false) -> Array:
 			break
 	_cache[glb] = built
 	return built
+
+
+## a child's light build of a piece, for the crowd: the grown one (_build, lite) with the shape of a year of age baked into its
+## vertices and normals, blended as the full figure's blend shapes are. kid: KChar.crowd_child's; targets: KChar.child_targets.
+## Kept by piece and year. Everything else is the grown build's own: its materials (the GLB read again would load every texture
+## a second time), its triangles and weights, its Skin, and the heights it was cut to grown (CUSTOM1, y_lo, y_hi: the fur's
+## band and the hull are measured on the grown piece by hand too)
+static func _build_child(glb: String, kid: Dictionary, targets: PackedInt32Array) -> Array:
+	var key := "%s|y%d" % [glb, int(kid["step"])]
+	if _lite_cache.has(key):
+		return _lite_cache[key]
+	var grown := _build(glb, true)
+	var S := _shapes_of(glb, grown, targets)
+	var w: PackedFloat64Array = kid["w"]
+	var built := []
+	for n in grown.size():
+		var b: Dictionary = grown[n]
+		var src := b["mesh"] as ArrayMesh
+		var mesh := ArrayMesh.new()
+		var verts0 = null
+		for s in src.get_surface_count():
+			var skin_surface: bool = b["regions"][s]
+			# (a copy of the list of arrays, not of the arrays: only the two that change are made again)
+			var arr: Array = (b["joined"] as Array).duplicate() if skin_surface else src.surface_get_arrays(s)
+			var mix := []
+			for t: int in S["at"][n][s]:
+				if w[t] != 0.0:
+					mix.append([w[t], S["at"][n][s][t]])
+			if not mix.is_empty():
+				arr[Mesh.ARRAY_VERTEX] = _mixed(arr[Mesh.ARRAY_VERTEX], mix, 0, S["whole"])
+				if S["whole"]:
+					arr[Mesh.ARRAY_NORMAL] = _mixed(arr[Mesh.ARRAY_NORMAL], mix, 1, true, true)
+			if not skin_surface and verts0 == null:
+				verts0 = arr[Mesh.ARRAY_VERTEX]
+			var flags := Mesh.ARRAY_CUSTOM_RGBA_FLOAT << Mesh.ARRAY_FORMAT_CUSTOM0_SHIFT if skin_surface else Mesh.ARRAY_CUSTOM_RG_FLOAT << Mesh.ARRAY_FORMAT_CUSTOM1_SHIFT
+			if arr[Mesh.ARRAY_BONES] != null and arr[Mesh.ARRAY_BONES].size() == arr[Mesh.ARRAY_VERTEX].size() * 8:
+				flags |= Mesh.ARRAY_FLAG_USE_8_BONE_WEIGHTS
+			mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arr, [], {}, flags)
+			mesh.surface_set_material(s, src.surface_get_material(s))
+			mesh.surface_set_name(s, src.surface_get_name(s))
+		# grown: the piece's own build, which keeps what does not turn on its shape (the regions by item, the fur's cover)
+		built.append({"mesh": mesh, "skin": b["skin"], "shapes": PackedInt32Array(), "regions": b["regions"], "ground": b["ground"], "verts0": verts0, "offs0": [],
+			"whole": b["whole"], "cover": b["cover"], "cover_items": b["cover_items"], "y_lo": b["y_lo"], "y_hi": b["y_hi"], "joined": b["joined"],
+			"blink": -1, "talk_open": -1, "brow_up": -1, "m0": b["m0"], "grown": b})
+	_lite_cache[key] = built
+	return built
+
+
+## the shapes of some targets in a light build's own order: {whole, at: per mesh, per surface, {target: [positions, normals]}}.
+## A body's are kept: its file has 26 MB of header, a quarter of a second to read (a garment's takes a millisecond)
+static func _shapes_of(glb: String, built: Array, targets: PackedInt32Array) -> Dictionary:
+	if _child_shapes.has(glb):
+		return _child_shapes[glb]
+	var path := _gsh_path(glb)
+	var g := _gsh(path) if FileAccess.file_exists(path) else {"h": {"meshes": {}, "whole": false}, "b": PackedByteArray(), "base": 0}
+	var B: PackedByteArray = g["b"]
+	var at := []
+	for b: Dictionary in built:
+		var info: Dictionary = g["h"]["meshes"].get(b["m0"], {"shapes": [], "surfaces": []})
+		var ids := PackedInt32Array(info["shapes"])
+		var per := []
+		for s in (b["mesh"] as ArrayMesh).get_surface_count():
+			var nm: String = (b["mesh"] as ArrayMesh).surface_get_name(s)
+			var nv: int = (b["mesh"] as ArrayMesh).surface_get_array_len(s)
+			# the joined skin's regions one after another, or the surface's own
+			var mine: Array = info["surfaces"].filter(func(sf: Dictionary) -> bool:
+				return sf.has("keep") if b["regions"][s] else (not sf.has("keep") and sf["material"] == nm and int(sf["n"]) == nv))
+			var shapes := {}
+			for t in targets:
+				var k := ids.find(t)
+				if k < 0 or mine.is_empty():
+					continue
+				var pos := PackedVector3Array()
+				var nrm := PackedVector3Array()
+				for sf: Dictionary in mine:
+					var bytes := 12 * int(sf["n"])
+					var o: int = int(g["base"]) + int(sf["pos"][k])
+					pos.append_array(B.slice(o, o + bytes).to_vector3_array())
+					if sf.has("nrm"):
+						o = int(g["base"]) + int(sf["nrm"][k])
+						nrm.append_array(B.slice(o, o + bytes).to_vector3_array())
+				shapes[t] = [pos, nrm]
+			per.append(shapes)
+		at.append(per)
+	var out := {"whole": bool(g["h"].get("whole", false)), "at": at}
+	if glb.ends_with("/base.glb"):
+		_child_shapes[glb] = out
+	return out
+
+
+## v with the shapes of mix ([weight, [positions, normals]], q: which of the two) blended in at their weights: whole shapes
+## as base * (1 - sum w) + sum w * shape, an older file's offsets added
+static func _mixed(v: PackedVector3Array, mix: Array, q: int, whole: bool, unit := false) -> PackedVector3Array:
+	var out := v.duplicate()
+	var left := 1.0
+	for m in mix:
+		left -= float(m[0])
+	if whole:
+		for i in out.size():
+			out[i] *= left
+	for m in mix:
+		var x := float(m[0])
+		var sh: PackedVector3Array = m[1][q]
+		for i in out.size():
+			out[i] += sh[i] * x
+	if unit:
+		for i in out.size():
+			out[i] = out[i].normalized()
+	return out
 
 
 # the skin's regions as one surface: each region's arrays and shapes appended, its indices moved past the vertices
@@ -652,11 +768,14 @@ static func _pick(arr, keep: PackedInt32Array, nv: int):
 var _bone_ix := {}                         # bone name -> its index in this figure's skeleton (_live_meshes)
 
 
-func _live_meshes(part: Dictionary) -> Array:
-	var built := _build("%s/pieces/%s.glb" % [dir, part["key"]], crowd_lite)
+func _live_meshes(part: Dictionary, kid: Dictionary = {}) -> Array:
+	var glb := "%s/pieces/%s.glb" % [dir, part["key"]]
+	var built := _build(glb, crowd_lite) if kid.is_empty() else _build_child(glb, kid, KChar.child_targets(kit))
 	var out := []
 	for n in built.size():
 		var id: String = part["key"] + "|" + str(n)
+		if crowd_year > 0:
+			id += "|y%d" % crowd_year
 		if not _live.has(id):
 			var b: Dictionary = built[n]
 			var mi := MeshInstance3D.new()
@@ -717,11 +836,25 @@ func _live_meshes(part: Dictionary) -> Array:
 					mi.visibility_range_end_margin = 10.0
 			mi.set_meta("part", part)
 			mi.set_meta("built", b)
+			mi.set_meta("year", crowd_year)
 			skeleton.add_child(mi)
 			mi.skeleton = NodePath("..")
 			_live[id] = mi
 		out.append(_live[id])
 	return out
+
+
+## the grown mesh a crowd child's worn one was baked from (_build_child: the same vertices, moved); null for any other. What is
+## cut from a piece for the distance (KCharMid, KCharFar) is cut once, from this one, for every year
+static func grown_mesh(mi: MeshInstance3D, mesh: Mesh) -> Mesh:
+	var b: Dictionary = mi.get_meta("built", {})
+	return b["grown"]["mesh"] if b.has("grown") and b["mesh"] == mesh else null
+
+
+## how tall the body it wears stands against its kit's own grown one (a child of nine: about 0.7; a giant's kit is its own)
+func stature() -> float:
+	var grown: Array = (skel["joints"] as Array).map(func(j: Dictionary) -> Vector3: return KChar._v(j["t"]))
+	return size / float(kit.get("scale", 1.0)) * KChar.head_height(skel, morph["t"]) / KChar.head_height(skel, grown)
 
 
 func set_shadow_casting(on: bool) -> void:
@@ -741,8 +874,12 @@ func apply(rec: Dictionary) -> void:
 	record = rec
 	var base_sc := float(kit.get("scale", 1.0))
 	var rec_sc := float(rec["scale"]) if rec.get("scale") != null else 1.0
-	# a child (CHILDREN.md; KCharFigure apply): its stature, its legs (the clips' hips motion, a quicker cadence), its head
-	var yo := KChar.youth(rec, kit) if String(kit.get("style", "")) == "mpfb" else {}
+	# a child (CHILDREN.md; KCharFigure apply): its stature, its legs (the clips' hips motion, a quicker cadence), its head;
+	# in the crowd its year's, whose body its light meshes are baked to
+	var yo := {}
+	if String(kit.get("style", "")) == "mpfb":
+		yo = KChar.crowd_child(skel, kit, rec) if crowd_lite else KChar.youth(rec, kit)
+	crowd_year = int(yo["step"]) if crowd_lite and not yo.is_empty() else 0
 	size = base_sc * rec_sc * (float(yo["scale"]) if not yo.is_empty() else 1.0)
 	hips_k = float(yo["hips"]) if not yo.is_empty() else 1.0
 	head_k = float(yo["head"]) if not yo.is_empty() else 1.0
@@ -769,7 +906,7 @@ func apply(rec: Dictionary) -> void:
 		KCharExtraplanar.restore_meshes(self)
 	var want := {}
 	for p in KChar.parts(rec, kit):
-		for mi in _live_meshes(p):
+		for mi in _live_meshes(p, yo if crowd_lite else {}):
 			want[mi] = true
 	var prune_ids: Array = []
 	for id in _live:
@@ -778,7 +915,9 @@ func apply(rec: Dictionary) -> void:
 			mi_cur.visible = true
 		else:
 			mi_cur.visible = false
-			if _live.size() - prune_ids.size() > LIVE_MAX and mi_cur.has_meta("part"):
+			if int(mi_cur.get_meta("year", 0)) != crowd_year:
+				prune_ids.append(id)          # a crowd figure's, baked for another age
+			elif _live.size() - prune_ids.size() > LIVE_MAX and mi_cur.has_meta("part"):
 				var pt_m: Dictionary = mi_cur.get_meta("part")
 				if String(pt_m.get("role", "")) == "armour":
 					prune_ids.append(id)
@@ -788,12 +927,15 @@ func apply(rec: Dictionary) -> void:
 		var pt_rm: Dictionary = mi_rm.get_meta("part")
 		if _cloth.has(pt_rm["key"]):
 			(_cloth[pt_rm["key"]]["meshes"] as Array).erase(mi_rm)
+		for s in mi_rm.get_surface_override_material_count():
+			mi_rm.set_surface_override_material(s, null)          # (its own materials before it: the renderer reports one gone from under a mesh)
 		skeleton.remove_child(mi_rm)
 		mi_rm.free()
 	_clear_eyes()
-	var w := KChar.morph_weights({} if crowd_lite else rec, kit)
+	# a crowd figure's light meshes take no morph: it stands on the default joints, a child on its year's
+	var w: PackedFloat64Array = yo["w"] if crowd_year > 0 else KChar.morph_weights({} if crowd_lite else rec, kit)
 	_morph_w = w
-	morph = KChar.morph_joints(skel, kit, w)
+	morph = yo["morph"] if crowd_year > 0 else KChar.morph_joints(skel, kit, w)
 	var d: Array = morph["d"]
 	for i in skel["joints"].size():
 		if i != _hips:
@@ -943,7 +1085,8 @@ func apply(rec: Dictionary) -> void:
 				# then asks only for the few items it wears, not every region's list of the thousands that could cover it
 				# cover's indices are kit.items' when the bin was built (merge_native_overlay.py); a bin that names their
 				# ids (cover_items: refresh_base_cover.py) is read by id, so a kit that moved since cannot hide the wrong skin
-				if not b.has("cover_by_item"):
+				var bg: Dictionary = b.get("grown", b)          # (a crowd child's body: the grown one's list, the regions are the same)
+				if not bg.has("cover_by_item"):
 					var remap := {}
 					var c_ids: Dictionary = b.get("cover_items", {})
 					if not c_ids.is_empty():
@@ -964,8 +1107,8 @@ func apply(rec: Dictionary) -> void:
 							if not by_item.has(ck):
 								by_item[ck] = []
 							(by_item[ck] as Array).append(r)
-					b["cover_by_item"] = by_item
-				var cover_by: Dictionary = b["cover_by_item"]
+					bg["cover_by_item"] = by_item
+				var cover_by: Dictionary = bg["cover_by_item"]
 				for wi in worn:
 					for r in (cover_by.get(int(wi), []) as Array):
 						hide.set_pixel(int(r), 0, Color(1, 0, 0))
@@ -1012,12 +1155,14 @@ func apply(rec: Dictionary) -> void:
 		if b["ground"] != null:
 			var G: Dictionary = b["ground"]
 			var low := INF
+			# (a crowd child's shapes are in its vertices, not on the mesh: the targets they were baked from)
+			var sunk: PackedInt32Array = KChar.child_targets(kit) if crowd_year > 0 else shapes
 			for k in G["y0"].size():
 				var y: float = G["y0"][k]
-				for s in shapes.size():
-					var col = G["dy"].get(str(shapes[s]))
+				for t in sunk:
+					var col = G["dy"].get(str(t))
 					if col != null:
-						y += w[shapes[s]] * float(col[k])
+						y += w[t] * float(col[k])
 				low = minf(low, y)
 			skeleton.position.y = (float(G["y0"][0]) - low) * size
 	_cloth_rest(want, w)
@@ -5041,7 +5186,7 @@ func _smooth(a: float, b: float, x: float) -> float:
 
 # the coat's cover, the metres per UV and the rings' graph, once per built skin and coat
 func _coat_static(b: Dictionary, mi: MeshInstance3D, id: String, coat: Dictionary) -> Dictionary:
-	var cache: Dictionary = b.get_or_add("coats", {})
+	var cache: Dictionary = b.get("grown", b).get_or_add("coats", {})
 	if cache.has(id):
 		return cache[id]
 	var A: Array = b["joined"]
@@ -7336,7 +7481,8 @@ func step_crowd_lod(dt: float, near_ik: bool = true) -> void:
 	else:
 		_capes_off()
 	_skirts_off()
-	_chains_sway(dt if near_ik else -1.0)
+	# (a child's at any distance its own pieces are drawn: at their rest a skirt's hang down as it sits, and its lap is bare)
+	_chains_sway(dt if near_ik or crowd_year > 0 and _live.values().any(func(m: MeshInstance3D) -> bool: return m.visible) else -1.0)
 	if _clip == "":
 		return
 	if not _shifted.is_empty():

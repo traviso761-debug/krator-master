@@ -11,13 +11,15 @@ extends RefCounted
 ##     sparkle) times the surface's tint, in linear light
 ##   - one surface, one material (vertex colour), one Skin whose binds are the bones the kept vertices use
 ## It follows the clips as the full figure does; it does not take the cloth chains' solve, the garments' push off the body,
-## fur shells or the gaze: the things that do not read at its distance. krator/sim_crowd.gd swaps it in past `far_mesh_dist`.
+## fur shells or the gaze: the things that do not read at its distance. A chain's bones ride the joint it hangs from, a crowd
+## child's the hips and legs its garment is weighed to (_chains_on_legs). krator/sim_crowd.gd swaps it in past `far_mesh_dist`.
 const TARGET := 0.10           # of the body's triangles kept (the LOD nearest this; never under MIN_TRIS)
 const TARGET_WORN := 0.24      # of a worn piece's (a skirt, a headdress, a basket: thin cloth and small shapes fall apart sooner than the body does)
 const MIN_TRIS := 320
 const TEX_PX := 48
 
 static var _topo := {}         # "mesh rid|surface" -> the decimated, compacted arrays
+static var _cuts := {}         # the same key of a grown mesh -> the triangles its far mesh keeps, for its children
 static var _tex := {}          # texture rid -> its small linear Image
 static var _mat: StandardMaterial3D = null
 static var _skins := {}        # a skin's binds as text -> the one Skin every far mesh with those binds takes (a shared skeleton then feeds them all from one upload)
@@ -35,8 +37,9 @@ static func material() -> StandardMaterial3D:
 	return _mat
 
 
-## the decimated topology of one surface: {v, n, uv, bones (4 a vertex), weights, c0 (CUSTOM0.x a vertex, or empty), idx}
-static func _topology(mesh: Mesh, s: int, target: float = TARGET) -> Dictionary:
+## the decimated topology of one surface: {v, n, uv, bones (4 a vertex), weights, c0 (CUSTOM0.x a vertex, or empty), idx}.
+## grown: the mesh a crowd child's was baked from, whose triangles it keeps (kchar_mid.gd mesh_for)
+static func _topology(mesh: Mesh, s: int, target: float = TARGET, grown: Mesh = null) -> Dictionary:
 	var key := "%d|%d|%d" % [mesh.get_rid().get_id(), s, int(target * 100.0)]
 	if _topo.has(key):
 		return _topo[key]
@@ -47,33 +50,15 @@ static func _topology(mesh: Mesh, s: int, target: float = TARGET) -> Dictionary:
 	if nv == 0 or a[Mesh.ARRAY_BONES] == null:
 		_topo[key] = out
 		return out
-	var idx: PackedInt32Array = a[Mesh.ARRAY_INDEX] if a[Mesh.ARRAY_INDEX] != null else PackedInt32Array()
-	if idx.is_empty():
-		idx.resize(nv)
-		for i in nv:
-			idx[i] = i
-	var tris_in := idx.size() / 3
-	# the LODs, on the positions, normals and skin alone
-	var im := ImporterMesh.new()
-	var plain := []
-	plain.resize(Mesh.ARRAY_MAX)
-	plain[Mesh.ARRAY_VERTEX] = verts
-	plain[Mesh.ARRAY_NORMAL] = a[Mesh.ARRAY_NORMAL]
-	plain[Mesh.ARRAY_INDEX] = idx
-	im.add_surface(Mesh.PRIMITIVE_TRIANGLES, plain)
-	im.generate_lods(60.0, 60.0, [])
-	var want := maxi(MIN_TRIS, int(float(tris_in) * target))
-	var pick := idx
-	# the LOD nearest the target, and never under two thirds of it: a piece cut past its target is the one that falls apart
-	for l in im.get_surface_lod_count(0):
-		var li := im.get_surface_lod_indices(0, l)
-		var lt := li.size() / 3
-		if lt >= pick.size() / 3:
-			continue
-		if lt >= want or (lt * 3 >= want * 2 and pick.size() / 3 > want * 2):
-			pick = li
-		if lt <= want:
-			break
+	var tris_in: int = (a[Mesh.ARRAY_INDEX] if a[Mesh.ARRAY_INDEX] != null else verts).size() / 3
+	var pick: PackedInt32Array
+	if grown == null:
+		pick = _cut(a, target)
+	else:
+		var gk := "%d|%d|%d" % [grown.get_rid().get_id(), s, int(target * 100.0)]
+		if not _cuts.has(gk):
+			_cuts[gk] = _cut(grown.surface_get_arrays(s), target)
+		pick = _cuts[gk]
 	# compact: only the vertices the kept triangles use
 	var remap := PackedInt32Array()
 	remap.resize(nv)
@@ -150,6 +135,40 @@ static func _topology(mesh: Mesh, s: int, target: float = TARGET) -> Dictionary:
 	return out
 
 
+## the triangles (indices of the surface's own vertices) a surface's far mesh keeps
+static func _cut(a: Array, target: float) -> PackedInt32Array:
+	var verts: PackedVector3Array = a[Mesh.ARRAY_VERTEX]
+	var nv := verts.size()
+	var idx: PackedInt32Array = a[Mesh.ARRAY_INDEX] if a[Mesh.ARRAY_INDEX] != null else PackedInt32Array()
+	if idx.is_empty():
+		idx.resize(nv)
+		for i in nv:
+			idx[i] = i
+	var tris_in := idx.size() / 3
+	# the LODs, on the positions, normals and skin alone
+	var im := ImporterMesh.new()
+	var plain := []
+	plain.resize(Mesh.ARRAY_MAX)
+	plain[Mesh.ARRAY_VERTEX] = verts
+	plain[Mesh.ARRAY_NORMAL] = a[Mesh.ARRAY_NORMAL]
+	plain[Mesh.ARRAY_INDEX] = idx
+	im.add_surface(Mesh.PRIMITIVE_TRIANGLES, plain)
+	im.generate_lods(60.0, 60.0, [])
+	var want := maxi(MIN_TRIS, int(float(tris_in) * target))
+	var pick := idx
+	# the LOD nearest the target, and never under two thirds of it: a piece cut past its target is the one that falls apart
+	for l in im.get_surface_lod_count(0):
+		var li := im.get_surface_lod_indices(0, l)
+		var lt := li.size() / 3
+		if lt >= pick.size() / 3:
+			continue
+		if lt >= want or (lt * 3 >= want * 2 and pick.size() / 3 > want * 2):
+			pick = li
+		if lt <= want:
+			break
+	return pick
+
+
 ## a texture's small copy in linear light (null for none)
 static func _small(tex: Texture2D) -> Image:
 	if tex == null:
@@ -169,6 +188,32 @@ static func _small(tex: Texture2D) -> Image:
 		img = null
 	_tex[k] = img
 	return img
+
+
+## a crowd child's cloth chains, each bone on the joint its garment weighs most over that stretch (the kit's bw: the hips, then a
+## thigh; under the knee its shin), not on the one the chain hangs from: a skirt then lies on a seated lap, where it hung down
+## behind and left the legs bare, and does not swing back with the spine. up: bone -> the joint its vertices ride
+static func _chains_on_legs(fig: Node, up: PackedInt32Array) -> void:
+	var skeleton: Skeleton3D = fig.get("skeleton")
+	for c: Dictionary in (fig.get("_cloth") as Dictionary).values():
+		for ch: Dictionary in c["chains"]:
+			if ch.get("bw") == null or (ch["p"] as Array).is_empty():
+				continue
+			for k in (ch["bones"] as Array).size():
+				var sum := {}
+				for nw: Array in (ch["bw"][k] as Array) + (ch["bw"][k + 1] as Array):
+					sum[nw[0]] = float(sum.get(nw[0], 0.0)) + float(nw[1])
+				var on := ""
+				for n: String in sum:
+					if on == "" or float(sum[n]) > float(sum[on]):
+						on = n
+				var shin := skeleton.find_bone(on.replace("UpLeg", "Leg"))
+				if on.ends_with("UpLeg") and (ch["binds"] as Dictionary).has(shin):
+					var knee: Vector3 = (ch["binds"][shin] as Transform3D).affine_inverse().origin
+					if ((ch["p"][k] as Vector3).y + (ch["p"][k + 1] as Vector3).y) * 0.5 < knee.y:
+						on = on.replace("UpLeg", "Leg")
+				if skeleton.find_bone(on) >= 0:
+					up[ch["bones"][k]] = skeleton.find_bone(on)
 
 
 ## the far mesh of a dressed figure (after `apply`), parented to its skeleton, hidden; null when it has nothing to draw
@@ -198,6 +243,8 @@ static func build(fig: Node) -> MeshInstance3D:
 				break
 			t = skeleton.get_bone_parent(t)
 		up[bi] = t if t >= 0 else bi
+	if int(fig.get("crowd_year")) > 0:
+		_chains_on_legs(fig, up)
 	for id: String in live:
 		var mi := live[id] as MeshInstance3D
 		if mi == null or not mi.visible or mi.mesh == null or mi.skin == null:
@@ -207,6 +254,7 @@ static func build(fig: Node) -> MeshInstance3D:
 			continue
 		# the full mesh, though the figure may be wearing its middle one (kchar_mid.gd) just now
 		var full: Mesh = mi.get_meta("mid_full") if mi.has_meta("mid_full") else mi.mesh
+		var grown := KCharFigure.grown_mesh(mi, full)
 		for s in full.get_surface_count():
 			var mat := mi.get_surface_override_material(s)
 			if mat == null:
@@ -234,7 +282,7 @@ static func build(fig: Node) -> MeshInstance3D:
 			elif mat is BaseMaterial3D:
 				albedo = (mat as BaseMaterial3D).albedo_color
 				tex = (mat as BaseMaterial3D).albedo_texture
-			var T := _topology(full, s, TARGET if hide != null else TARGET_WORN)
+			var T := _topology(full, s, TARGET if hide != null else TARGET_WORN, grown)
 			if T.is_empty():
 				continue
 			var tv: PackedVector3Array = T["v"]

@@ -93,14 +93,51 @@ Approach B, done as the plan below says, with these choices:
   population (`NONE` in the tool); those draw no children until their bodies have child shapes.
 - **Cosmetic Lab**: an Age row on the Body page (3 to 18 years, far right grown; what no longer fits comes off) and
   Roll a child; the crowd batch has a Children box.
-- **Godot crowd**: a spawn spec with `age` (years) is a child (`sim_crowd.gd` `build_child_record`); `KCharFar` and
-  `KCharMid` are built from the live figure, so a child's far mesh is a child's. The crowd entry carries the age.
+- **Godot crowd**: a spawn spec with `age` (years) is a child (`sim_crowd.gd` `build_child_record`). The crowd entry
+  carries the age. Until 2026-12-24 such a child was drawn, at every distance, as a grown body made larger: "In the
+  crowd", below.
 - **Sim**: `SIM.actor({..., age})`, exported when given; the sim's decisions do not read it.
 - **Loj Twenny** (`claude/ecstatic-kalam-5cf909`, not on this branch): its citizens already carry `age: "child"`; the
   patch in the coordinator's notes (`loj-twenny-children.patch`) gives the pool six child slots (a boy and a girl at
   each band) and embodies the nearest children in them. It needs this branch's `sim_crowd.gd`.
 - **Shots**: `python tools/child_shots.py <out>` (the kit's own figure, unpatched; `feet.json` the feet over each clip).
   `handoff-shots/children-wired/`.
+
+## In the crowd (Godot, 2026-12-24)
+
+A crowd figure (`KCharFigure.crowd_lite`) has light meshes without blend shapes and stands on the default joints, so it
+took a child's `scale` (over 1, meant for the child's smaller body) and none of its shape. The head joint stood 1.66 m over
+the ball of the foot on a boy of nine, against 1.08 m on the same boy by hand and 1.55 m on a grown man; a girl's 1.48 m,
+against 0.98 and 1.38.
+
+- **The shape is baked into the light meshes, by body, piece and whole year of age** (4 to 19;
+  `KCharFigure._build_child`): the grown light mesh with the `child:<age>` shapes of its `.gshapes.bin` blended in, by the
+  sums the full figure's blend shapes make. Children of one body and year share it. Textures, triangles, weights and the
+  skin's hidden regions are the grown piece's own.
+- **The joints, the hips motion, the cadence and the head's size are that year's** (`KChar.crowd_child`). The figure's
+  scale then puts the head joint exactly as high as on the hand-made child of that record; the legs come out within 1.1 %.
+- **What a crowd child does not carry**: its own face, build and ancestry, like any crowd figure.
+- **The middle and far meshes** (`KCharMid`, `KCharFar`) are made from the baked meshes and keep the triangles the grown
+  ones keep. Cut again from a child's own shape, hair and scalp came apart: on a girl of nine 58 % of the scalp showed
+  through a ponytail's middle mesh, 4 % on a grown woman. The far pose skeletons (`far_share_dist`) are shared by body and
+  year. The box a figure is spoken to by is the child's height (`KCharFigure.stature`).
+- **Clothes** are baked the same way, so a child's piece needs its `.gshapes.bin` beside its `.glb`. A child whose top or
+  bottom is not in the checkout is not drawn, with a warning.
+- **A seated child's skirt or kilt lies on its lap at every distance.** Past the near radius the crowd leaves cloth chains at
+  their rest, so a skirt hung down behind the sitter and the thighs came out bare. A child's chains are turned clear of its
+  raised legs wherever its own meshes are drawn (`step_crowd_lod`: up to 0.2 ms a step for a seated child in a skirt), and
+  its far mesh binds them to the hips, thighs and shins by the garment's own weights (`KCharFar._chains_on_legs`). Grown
+  figures are as they were: a seated woman's skirt covers a quarter to a third of her thighs there.
+- **Cost.** A year's body is 1.8 MB, 7 ms to bake; all 19 pieces a boy can wear 2.6 MB, a girl's 20 3.7 MB. The middle and
+  far meshes of a dressed child add up to 3.2 to 4.2 MB for its first year and 2.6 to 3.4 MB for each other one, where they
+  are drawn. The first child of a body takes about 0.35 s more than the next (its shapes are read once, and kept).
+  Skyroost's forty people, six of them girls of nine, take 880 MB instead of 866 and spawn in 12.5 s instead of 12.2.
+- **Known gap: the crowd draws a child's outfit from the whole children's wardrobe**, not from its people's `children`
+  block: the native overlay (`kchar_native_kits.gd` `merge_peoples_map`) drops that block for 31 of the 34 peoples that
+  have one. Before carrying it over, look at the boys' outfits of the Chichani and the Voth arcologies: eight have no top.
+- **Test**: `godot/tests/character/crowd_child_test.gd` (headless): head height, leg length, skin, clothes and ground of a
+  crowd child against the same child by hand, both bodies, at 5, 9 and 12 years and three ages between; the middle, far
+  and shared-pose tiers; the seated skirt; grown figures unchanged. It needs the git-ignored character pieces.
 
 ## The plan (the spike's, kept)
 

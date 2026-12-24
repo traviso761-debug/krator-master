@@ -348,6 +348,52 @@ static func morph_joints(skel: Dictionary, kit: Dictionary, w: PackedFloat64Arra
 	return {"d": d, "t": t}
 
 
+# ---- a child in the crowd (CHILDREN.md, "In the crowd") ----
+# A crowd figure (KCharFigure crowd_lite) has no blend shapes. Grown, it is the default body, whatever its record's sliders
+# say. A child's shape is baked into its light meshes at a whole year of age, so that a crowd's children share them; the
+# child stands on that year's joints, scaled to the height its own record has by hand (its people's ancestry and its face
+# put that up to 6 % off the plain child's of its age).
+
+## the targets a child's body is mixed from (morph_weights): the ages' own and the age slider's young end
+static func child_targets(kit: Dictionary) -> PackedInt32Array:
+	var out := PackedInt32Array()
+	for k in kit["morph"].get("child", []):
+		out.append(int(k[1]))
+	for s in kit["morph"]["morphs"]:
+		if s["id"] == "age" and s.has("minus"):
+			out.append(int(s["minus"]))
+	return out
+
+
+## how high the head joint stands over the ball of the foot, the joints at t (morph_joints), before the figure's scale
+static func head_height(skel: Dictionary, t: Array) -> float:
+	var P: Array = fk(skel, t)["P"]
+	var J: Array = skel["joints"]
+	var y := 0.0
+	for i in J.size():
+		if J[i]["name"] == "Head":
+			y += (P[i] as Vector3).y
+		elif J[i]["name"] == "LeftToeBase":
+			y -= (P[i] as Vector3).y
+	return y
+
+
+## what a child of the crowd is drawn with, {} for a grown record: {step: the whole year its body is baked at (the youngest
+## age target's at the least), w, morph: that year's weights and joints, hips, head: that year's (youth), scale: its stature}
+static func crowd_child(skel: Dictionary, kit: Dictionary, rec: Dictionary) -> Dictionary:
+	var y := youth(rec, kit)
+	if y.is_empty():
+		return {}
+	var step := clampi(roundi(float(rec["age"])), ceili(float(kit["morph"]["child"][0][0])), floori(ADULT))
+	var year := {"age": float(step)}
+	var yy := youth(year, kit)
+	var w := morph_weights(year, kit)
+	var m := morph_joints(skel, kit, w)
+	var by_hand := head_height(skel, morph_joints(skel, kit, morph_weights(rec, kit))["t"])
+	return {"step": step, "w": w, "morph": m, "hips": yy["hips"], "head": yy["head"],
+		"scale": float(y["scale"]) * by_hand / head_height(skel, m["t"])}
+
+
 # ---- peoples ----
 static func _hex(c: String) -> Array:
 	return [c.substr(1, 2).hex_to_int(), c.substr(3, 2).hex_to_int(), c.substr(5, 2).hex_to_int()]
