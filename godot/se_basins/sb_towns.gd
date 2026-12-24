@@ -114,6 +114,17 @@ func _town(id: String, spec: Dictionary, drawn: Array, taken: Array) -> void:
 	_draw(id, o, start, reach, pl.lots, pl.streets, st, int(spec.people), taken)
 
 
+## a part's point in places.json: its own key, or the first "also" key that begins with the group's name ("rim gantries" for "rim")
+func _also_point(rec: Dictionary, part: String) -> Variant:
+	var also: Dictionary = rec.get("also", {})
+	if also.has(part):
+		return also[part]
+	for k: String in also:
+		if k.begins_with(part):
+			return also[k]
+	return null
+
+
 ## a planned site's record (YSITES), drawn as it stands; Pit-Head's rim part at its own point
 func _ysite(sid: String, rec: Dictionary, taken: Array) -> void:
 	var S: Dictionary = ysites.sites[sid]
@@ -127,7 +138,7 @@ func _ysite(sid: String, rec: Dictionary, taken: Array) -> void:
 			parts[""].append(p)
 	for part: String in parts:
 		var pcs: Array = parts[part]
-		var at: Variant = rec.drawn if part == "" else (rec.get("also", {}) as Dictionary).get(part)
+		var at: Variant = rec.drawn if part == "" else _also_point(rec, part)
 		if at == null or pcs.is_empty():
 			notes.append("%s: no point for its %s part" % [sid, part])
 			continue

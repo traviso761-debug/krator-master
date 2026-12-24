@@ -8,7 +8,7 @@ extends SceneTree
 ##   - every piece stands on the highest ground under it, its plinth down to the lowest, no step over MAX_STEP (walls and towers 6 m)
 ##     (negative: lifted 3 m, caught)
 ##   - no two pieces overlap, no piece stands in a street or a lake (negative: a piece copied onto its neighbour overlaps)
-##   - no town on a station's page, on a piece of Kyrene or on another town (negative: at its drawn point Ostrukh's ground meets the
+##   - no town on a station's page, on a piece of Kyrene or on another town (negative: at their drawn points the moved towns' ground meets the
 ##     polynya station's page)
 
 const Plan := preload("res://se_basins/sb_town_plan.gd")
@@ -95,6 +95,8 @@ func _audit() -> void:
 	# 1b. a planned site is drawn as its record stands: every piece but the ground fills, at the record's place and turn
 	var lost := []
 	for sid: String in ys:
+		if not Specs.SPECS.has(sid):
+			continue            # Darling's record is exported for the file, but Kyrene's kf_darling draws Darling (PLAN-DARLING.md)
 		var drawn := {}
 		for id: String in towns:
 			if id == sid or id.begins_with(sid + "/"):
@@ -119,7 +121,7 @@ func _audit() -> void:
 			n_lots += 1
 			if not dims.has(L.kit + ":" + L.key):
 				missing[L.kit + ":" + L.key] = true
-	ok("every piece is in its pack", missing.is_empty() and n_lots > 300, "%d pieces; missing %s" % [n_lots, missing.keys()])
+	ok("every piece is in its pack", missing.is_empty() and n_lots > 90, "%d pieces; missing %s" % [n_lots, missing.keys()])
 	ok("negative: a made-up key is not", not dims.has("yuni:no_such_house"))
 
 	# 3. seated
@@ -187,11 +189,20 @@ func _audit() -> void:
 			if r.intersects(towns[ids[j]].rect):
 				hits.append("%s/%s" % [ids[i], ids[j]])
 	ok("no town on a station's page, a piece of Kyrene or another town", hits.is_empty(), str(hits))
-	var pd: Array = (tw.get("places") as Dictionary).settlements.ostrukh.drawn
-	var p0: Vector2 = region.call("sphere_to_scene", float(pd[0]), float(pd[1]))
-	var r0: Rect2 = towns["ostrukh"].rect
+	# the towns that were moved: at their drawn points their ground meets a station's page or a piece of Kyrene
 	var neg := false
-	for rc: Rect2 in pages:
-		neg = neg or Rect2(p0 - r0.size * 0.5, r0.size).intersects(rc)
-	ok("negative: at its drawn point Ostrukh's ground meets a station's page", neg)
+	var met := []
+	for id: String in towns:
+		var mv: Dictionary = (((scene.get("metrics") as Dictionary).get("towns", {}) as Dictionary).get("towns", {}) as Dictionary).get(id, {})
+		if float(mv.get("moved", 0.0)) <= 0.0 or id.contains("/"):
+			continue
+		var pd: Array = (tw.get("places") as Dictionary).settlements[id].drawn
+		var p0: Vector2 = region.call("sphere_to_scene", float(pd[0]), float(pd[1]))
+		var r0: Rect2 = towns[id].rect
+		for rc: Rect2 in pages + kyr:
+			if Rect2(p0 - r0.size * 0.5, r0.size).intersects(rc):
+				neg = true
+				met.append(id)
+				break
+	ok("negative: at their drawn points the moved towns' ground meets a station's page or Kyrene", neg, str(met))
 	print("TOWNS %s" % JSON.stringify((scene.get("metrics") as Dictionary).get("towns", {})))

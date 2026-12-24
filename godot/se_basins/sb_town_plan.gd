@@ -25,6 +25,7 @@ const MAIN_W := 8.0
 const LANE_W := 5.0
 const GAP := 2.5                            # metres between neighbours' footprints
 const SET_BACK := 1.5                       # a piece's front from its street's edge
+const BACK_ROW := 16.0                      # how far behind the front row a back row stands (a yard between)
 const MAX_STEP := 2.5                       # the most a footprint's ground may fall (the plinth takes it up: a stoop, not a storey)
 const OCC := 2.0
 
@@ -230,7 +231,14 @@ func _households(want: int, lanes: Array) -> int:
 	for l in lanes:
 		runs.append([l[0], l[1], l[2], LANE_W])
 	var idx := 0
-	for run in runs:
+	# the front row on every street first, then a back row behind it where the slope turned the front lots away
+	var rows := []
+	for row in [0, 1]:
+		for run in runs:
+			rows.append([run, row])
+	for rr in rows:
+		var run: Array = rr[0]
+		var back: float = BACK_ROW * float(rr[1])
 		var o: Vector2 = run[0]
 		var f: Vector2 = run[1]
 		var g := Vector2(-f.y, f.x)
@@ -251,7 +259,7 @@ func _households(want: int, lanes: Array) -> int:
 				if dm == Vector3.ZERO:
 					t += 6.0
 					continue
-				var c: Vector2 = o + f * (t + dm.x * 0.5) + g * (sgn * (w * 0.5 + SET_BACK + dm.z * 0.5))
+				var c: Vector2 = o + f * (t + dm.x * 0.5) + g * (sgn * (w * 0.5 + SET_BACK + back + dm.z * 0.5))
 				if _put(e[0], e[1], int(e[2]), c, -g * sgn, "home"):
 					n += 1
 					t += dm.x + GAP
