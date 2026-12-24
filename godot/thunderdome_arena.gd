@@ -17,8 +17,8 @@ extends Node3D
 ##                canopy and chairs (BOX_COLOUR, used nowhere else in the arena), its own stair behind; its guests walk
 ##                in by the W gate and round the outer lane like everyone else
 ##   banners      hung at even steps from the cage's iron ring on the pit side, both ends on the ring
-##   the gates    the Cauldron's portcullis-and-gong rig (hero_station_rig.gd) in the E and W gate corridors, working as
-##                each bout's fighters come out; beast cages by the E (beast) gate
+##   the gates    the Cauldron's portcullis-and-gong rig (hero_station_rig.gd) in the E and W gate corridors, its grate drawn
+##                up for whoever is on his way through and let down behind him; beast cages by the E (beast) gate
 ##   the stage    each card's pieces (props packs: rocks, a felled tree, barricades, stakes, braziers) hauled in on a sledge
 ##                through the E or W gate by two hands before the bout, and out after, outside the fighting circle
 ##   the bouts    each card's fighters (the captives_and_arena people, their tier's outfit and weapon) and beasts walk out of
@@ -37,6 +37,10 @@ const HAULERS := 12
 const DRAGGERS := 8                    # four pairs of attendants who drag the fallen off
 const DRAG_MPS := 0.9
 const FILE_M := 0.6                    # what is left between two who go out by one gate, the one behind the other
+const GRATE_UP := 2.3                  # m a gate's grate is drawn up: its spikes hang at 0.74 m, and the lintel's underside is at 3.04 m
+const GRATE_MPS := 1.0                 # ... and how fast
+const GRATE_SEES := 11.0               # m from it: up for one of the crew who comes so near, till he is so far gone
+const WHEEL_R := 0.16                  # m of its chain to a radian of the wheel beside it
 const WIN_CLIPS := ["fist_pump", "cheer_hands_up", "cheer_rally"]
 
 @export var show_pace := 1.0
@@ -51,7 +55,7 @@ var crowd: KratorSimCrowd = null
 var spawner: KratorCaravanSpawner = null
 var combat: Node = null
 var fighters: Array = []                 # [{node, side, kind, home (gate), creature}]
-var portcullis: Array = []
+var portcullis := {}                     # gate -> {rig, bars (its grate), wheel, rest (the grate's height when down), up (m it is drawn up)}
 var piece_nodes := {}                    # piece id -> {node, sledge}
 var _glb_cache := {}
 var _slots := {}
@@ -73,6 +77,7 @@ var pool_max := 240
 var stats := {"arena_tris": 0, "pieces_drawn": 0, "bouts": [], "bouts_engine": 0, "crowd_max": 0, "fighters_missing": 0}
 var drags: Array = []                    # [{node, road, t0, pair}]: a fallen fighter or beast and the pair dragging it off
 var drag_hands := {}                     # attendant slot -> actor, this frame
+var by_gate := {"E": [], "W": []}        # gate -> where the attendants, the crew and their sledges are who go in and out by it, this frame
 
 
 func _ready() -> void:
@@ -629,7 +634,10 @@ func _build_gates() -> void:
 		var rig := KratorHeroStationRig.make("drum_cauldron_arena_portcullis_rig", Transform3D(Basis(Vector3.UP, yaw), Vector3(x, 0, 0)))
 		rig.name = "Portcullis" + g
 		add_child(rig)
-		portcullis.append(rig)
+		rig.set_process(false)             # (it is stepped here, by the show's clock: `_step_grates`)
+		var bars := rig.find_child("Pivot_BasaltSlab", true, false) as Node3D
+		var wheel := rig.find_child("Pivot_WindlassCrank", true, false) as Node3D
+		portcullis[g] = {"rig": rig, "bars": bars, "wheel": wheel, "rest": bars.position.y if bars != null else 0.0, "up": 0.0}
 	var cage := _glb_node("res://data/props/trade/ironwood_arena_beast_cage.glb", "")
 	if cage != null:
 		for i in range(3):
@@ -721,6 +729,7 @@ func _step_stage() -> Dictionary:
 		holder.position = at["pos"]
 		holder.rotation.y = float(at["yaw"])
 		var hands: Array = at["hands"]
+		(by_gate[s["gate"]] as Array).append_array((hands + ([at] if moving else [])).map(func(h: Dictionary) -> Vector3: return h["pos"]))
 		for k in range(hands.size()):
 			var slot := int(s.get("hand", 0)) * 2 + k
 			if slot < HAULERS:
@@ -843,8 +852,8 @@ func _spawn_fighters(c: Dictionary) -> void:
 			node.call("go_to", plan.gate_road(gate).slice(1) + [spot])
 			fighters.append({"node": node, "side": "party" if side_key == "a" else "foe", "kind": kind, "home": gate, "creature": spec.has("fauna")})
 			n_in += 1
-	for r: Node in portcullis:
-		r.call("trigger_interaction")
+	for g: String in portcullis:
+		(portcullis[g]["rig"] as Node).call("trigger_interaction")
 
 
 ## one of the arena's people as his kind comes out: his looks, his tier's outfit (which is his armour too), what he holds
@@ -1044,7 +1053,7 @@ func _start_drags() -> void:
 		var L := KArenaPlan.path_len(road)
 		var pair := k % 4
 		var t0: float = float(pair_free[pair]) + 1.5 * plan.pace * float(k / 4)
-		drags.append({"node": node, "road": road, "t0": t0, "pair": pair, "L": L})
+		drags.append({"node": node, "road": road, "t0": t0, "pair": pair, "L": L, "gate": g})
 		pair_free[pair] = t0 + (L / Plan.WALK_MPS + L / DRAG_MPS) * plan.pace
 		k += 1
 	stats["dragged"] = int(stats.get("dragged", 0)) + k
@@ -1052,6 +1061,7 @@ func _start_drags() -> void:
 
 func _step_drags() -> void:
 	drag_hands = {}
+	by_gate = {"E": [], "W": []}
 	var keep: Array = []
 	for d: Dictionary in drags:
 		var node: Node3D = d["node"] if is_instance_valid(d["node"]) else null
@@ -1092,14 +1102,22 @@ func _step_drags() -> void:
 				if hold is Node3D and is_instance_valid(hold):
 					(hold as Node3D).queue_free()
 				node.queue_free()
+		if drag_hands.has(base):
+			(by_gate[d["gate"]] as Array).append(drag_hands[base]["pos"])
 	drags = keep
 
 
-## the bout's fighters who are up and where the house can see them
-func _still_in() -> Array:
+## the bout's fighters who are on their feet, between so and so far from the middle
+func _on_feet(from: float, to: float) -> Array:
 	return fighters.filter(func(f: Dictionary) -> bool:
 		var node: Node3D = f["node"] if is_instance_valid(f["node"]) else null
-		return node != null and not _is_down(node) and Vector2(node.position.x, node.position.z).length() < Plan.SCREEN_R)
+		var r := Vector2(node.position.x, node.position.z).length() if node != null else INF
+		return r >= from and r < to and not _is_down(node))
+
+
+## ... where the house can see them
+func _still_in() -> Array:
+	return _on_feet(0.0, Plan.SCREEN_R)
 
 
 ## after the bout they walk back out, each by his own gate, the one nearest it first and the next as soon as he will not walk into him. One
@@ -1134,6 +1152,24 @@ func _call_off() -> void:
 			combat.call("_set_side", f, "neutral")
 			(f["member"] as Node3D).call("stop")
 	tend(combat, "neutral")
+
+
+## the gates' grates, each with its wheel: up for whoever is on his way through, and down behind the last of them. For the bout's own till
+## they are all in the pit, and from its end till the house has lost sight of them; for the crew, their sledges and the attendants as they
+## come near
+func _step_grates(dt: float) -> void:
+	var bout := _on_feet(Plan.PIT_R, INF) if plan.phase in ["enter", "fight"] else _still_in()
+	for g: String in portcullis:
+		var gate: Dictionary = portcullis[g]
+		var rig := gate["rig"] as Node3D
+		rig.call("step_station", dt)
+		if gate["bars"] == null:
+			continue
+		var wanted := bout.any(func(f: Dictionary) -> bool: return f["home"] == g) or (by_gate[g] as Array).any(func(p: Vector3) -> bool:
+			return p.distance_to(rig.position) < GRATE_SEES)
+		gate["up"] = move_toward(gate["up"], GRATE_UP if wanted else 0.0, GRATE_MPS / minf(plan.pace, 1.0) * dt)
+		(gate["bars"] as Node3D).position.y = gate["rest"] + gate["up"]
+		(gate["wheel"] as Node3D).rotation.z = gate["up"] / WHEEL_R
 
 
 ## the ones no bout steps, held in by the pit all the same: who gave the bout up stands by until it is over, and in the change of the floor
@@ -1186,9 +1222,8 @@ func _process(dt: float) -> void:
 		_step_free(step)
 	var t_b := Time.get_ticks_usec()
 	_step_drags()
-	for r: Node in portcullis:
-		r.call("step_station", step)
 	var haul := _step_stage()
+	_step_grates(step)
 	var t_c := Time.get_ticks_usec()
 	_step_crowd(step, haul)
 	var t_d := Time.get_ticks_usec()

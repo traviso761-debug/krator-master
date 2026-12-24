@@ -7,10 +7,10 @@ own; putting it in a town is the owner's choice.
 | File | What |
 |---|---|
 | `arena/arena_plan.gd` | `KArenaPlan`: plain data and pure functions. The kit's geometry (pit, cage, gates), the re-raked rows and the box (each from sight lines), every place and its sight line, the stairs, the walk graph, the eight cards, the stage sets and their spots, what holds a bout in, the crews, the timetable and the crowd's schedule |
-| `thunderdome_arena.gd` / `.tscn` | the scene: the building from the post-apoc pack with its old stands cut out, the new stands, stairs, box and banners, the gate rigs, the stage pieces on their sledges and their hands, the bouts on the combat engine, the attendants who drag the fallen off, the crowd on the shared pool |
+| `thunderdome_arena.gd` / `.tscn` | the scene: the building from the post-apoc pack with its old stands cut out, the new stands, stairs, box and banners, the gate rigs and their grates, the stage pieces on their sledges and their hands, the bouts on the combat engine, the attendants who drag the fallen off, the crowd on the shared pool |
 | `krator/sim/town/ktown_walk.gd` | the shared walk graph (RECONCILE step 5, the recon-walk session's file, taken as it stood: on a merge take theirs) |
 | `tests/arena/thunderdome_timetable_test.gd` | headless: the timetable, the floor's wait for whoever is still walking out, the stage swaps, the pit's edge round each set, the crowd's walk and the sight lines; `'--' --scene` also runs the scene's director for a session |
-| `tests/arena/arena_cards_test.gd` | headless: the eight cards fought out on the combat engine, 24 of the scene's own bouts of each: every card comes out near its odds ("The odds", below), the bouts end, and nobody leaves the pit, not even one who breaks and runs; the terms they are fought on; that a winner walks out of the pit on his own feet, however he bled, before anyone comes in by the gates; and that a bout called on time is over. Needs the git-ignored `data/characters/pieces/mpfb_male` |
+| `tests/arena/arena_cards_test.gd` | headless: the eight cards fought out on the combat engine, 24 of the scene's own bouts of each: every card comes out near its odds ("The odds", below), the bouts end, and nobody leaves the pit, not even one who breaks and runs; the terms they are fought on; that a winner walks out of the pit on his own feet, however he bled, before anyone comes in by the gates; that a bout called on time is over; and that whoever and whatever passes a gate finds its grate drawn up. Needs the git-ignored `data/characters/pieces/mpfb_male` |
 
 ## Run
 
@@ -30,7 +30,7 @@ pieces use (`metal.iron`, `metal.steel.brushed`, `wood.reclaimed`, `earth.floor.
 ## The show
 
 One session: the house fills (75 s) while the first card's set is hauled in; then three bouts, each enter (14 s: the
-fighters come from behind the screen through the E and W gates, the portcullis rigs work), fight (on `kparty_combat.gd`,
+fighters come from behind the screen through the E and W gates, whose grates go up for them), fight (on `kparty_combat.gd`,
 until one side is down, 75 s at most), after (the crowd on its feet, whoever is still up walks out: until he is out of sight,
 10 s at least), change (140 s: the fallen dragged off by attendants and the set struck, then the next card's hauled in); after
 the third bout the house empties (80 s) while the floor is struck, a short interval, and the next session. `--pace=k` scales
@@ -48,7 +48,7 @@ empty before a strike.
 ## Nobody appears or vanishes
 
 Everyone who moves walks on the walk graph (`ktown_walk.gd`): the plaza's off-stage points, the E and W corridors (the crowd
-along their north side past the portcullis, the fighters and hands down the middle through it), the S tunnel, the ring
+along their north side past the portcullis, the fighters and hands down the middle, under its grate), the S tunnel, the ring
 corridor, the podium flights and aisles a node a tread ("stair"), every row's walking line, the cross-aisles, the outer lane
 behind the stands and the box's stair. The off-stage points are on the plaza behind solid screen beside the gate openings
 (E and W) and to the sides of the tunnel's plaza (S), where no seat watching the pit can see a standing head (tested); people
@@ -155,9 +155,9 @@ in 43 bouts of 100, and the men in the pit, who have theirs on, in all but 1 of 
 ## The winners walk out
 
 When a bout ends, those who won it have their wounds bound there and then, man or beast (`thunderdome_arena.gd` `tend`). Three seconds later
-whoever is still up, one who gave up too, leaves by his own gate at a walk (`_walk_out`: 1.9 m/s, a beast about 1.6; `go_to` alone would have him
-run, his way being longer than 6 m, and until 2026-12-24 it did). Of two who go by one gate the nearer goes first, and the other as soon as he
-will not walk into him.
+whoever is still up, one who gave up too, leaves by his own gate at a walk (`_walk_out`: 1.9 m/s, a beast about 1.6; `go_to` alone would
+have him run, his way being longer than 6 m, and until 2026-12-24 it did). Of two who go by one gate the nearer goes first, and the other as
+soon as he will not walk into him.
 
 The floor waits for them (`KArenaPlan` `leaving`). It is changed once the last of them is out of the house's sight, 11 to 21 s after the end
 over 96 bouts, and the crew and the attendants, who need 7 s to come into sight themselves, meet nobody. With the floor changed after 10 s
@@ -172,6 +172,21 @@ of the duel's 80 among them, all of them by bleeding and more than half within f
 nobody is seen to bind the wounds. The fallen lie until their attendants come: in 1 bout of 96 one who came to had got up and the fight began
 again, and the winner, turned back by it, stood in the pit until the next. In those 96 bouts 85 of 122 winners got away while that was so; now
 all 122 do, and the same side wins each.
+
+## The gates' grates
+
+The iron grate in each gate hangs 0.74 m over the ground. It is drawn up 2.3 m, level with the lintel's underside, for whoever is on his way
+through, and let down behind the last of them (`thunderdome_arena.gd` `_step_grates`). For a bout's fighters it is up until they are all in
+the pit, and again from the bout's end until the house has lost sight of them; for the crew, their sledges and the attendants, while one who
+goes by that gate is within 11 m of it (at 8 m it turned back half way down 44 times in 48 changes of the floor, from 10 m on never).
+Through a fight both are down. The wheel beside a grate turns with it, and the gong and the lamps are still the rig's own
+(`hero_station_rig.gd`). The scene steps the rig, which must not step itself: it would put the grate back where it hung.
+
+Until 2026-12-24 the grate only bobbed where it hung, and everyone went through its bars: 85 times in one session.
+
+What still does not fit: the opening is 1.5 m wide and 3.04 m high, over a sill of 0.18 m. Twelve of the fourteen set pieces are wider on
+their sledges (1.52 to 2.76 m) and go through the piers, the boulder and the skull totem through the lintel too, and everyone who walks
+through has his feet in the sill.
 
 ## Frame cost
 

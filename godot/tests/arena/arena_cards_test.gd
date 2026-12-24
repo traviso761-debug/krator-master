@@ -11,8 +11,9 @@ extends SceneTree
 ## of either gate whose heart fails him before men runs to the wall and gives up there, and before beasts he stands again. Last, the scene is
 ## run to the gong of two cards and everyone in its pit held against the test's: odds measured on some other fight are worth nothing. And two of
 ## its bouts are won by one who is bleeding to death: he is to walk out on his own feet all the same, before anyone comes in by the gates, and
-## who he beat to lie until his attendants come. On a third the arena calls time, and all of them are to stop and walk out.
-## Needs the man's pieces (data/characters/pieces/mpfb_male). PASS or FAIL per check; any FAIL exits 1.
+## who he beat to lie until his attendants come. On a third the arena calls time, and all of them are to stop and walk out. And one bout is
+## watched from its set coming in to the floor struck after it: whoever and whatever passes a gate is to find its grate drawn up.
+## Needs the man's pieces (data/characters/pieces/mpfb_male) and the gate's rig. PASS or FAIL per check; any FAIL exits 1.
 const PartyCombat := preload("res://krator/party/kparty_combat.gd")
 const Arena := preload("res://thunderdome_arena.gd")
 const BOUTS := 24
@@ -235,8 +236,8 @@ func muster(c: Node, edge: PackedFloat32Array) -> Array:
 	return out
 
 
-## the scene itself, from the walk in to the gong of bout `n` of a card
-func at_the_gong(card: Dictionary, n: int) -> Show:
+## the scene itself, the set of bout `n` of a card about to come in
+func before(card: Dictionary, n: int) -> Show:
 	var show := Show.new()
 	show.dressed = dressed
 	root.add_child(show)
@@ -247,6 +248,12 @@ func at_the_gong(card: Dictionary, n: int) -> Show:
 	show.plan.next_card = card
 	show.plan.stage_now = []
 	show.plan._set_stage(card, 0.0)
+	return show
+
+
+## ... at the gong, everyone in the pit
+func at_the_gong(card: Dictionary, n: int) -> Show:
+	var show: Show = await before(card, n)
 	var t := 0.0
 	while show.plan.phase != "fight" and t < 200.0:
 		show._process(0.05)
@@ -375,6 +382,58 @@ func called(card: Dictionary) -> void:
 	show.free()
 
 
+## everyone and everything of a bout's that may go by the gates: what it is, where, and half its length
+func all_of(show: Show) -> Array:
+	var out := show.drag_hands.values().map(func(h: Dictionary) -> Array: return ["attendant", h["pos"], 0.25])
+	for s: Dictionary in show.plan.stage_now:
+		var at := show.plan.piece_at(s)
+		out.append_array((at["hands"] as Array).map(func(h: Dictionary) -> Array: return ["hand", h["pos"], 0.25]))
+		if at["moving"]:
+			out.append(["sledge", at["pos"], KArenaPlan.PIECES[s["kind"]][2]])
+	for f: Dictionary in show.fighters:
+		var n: Node3D = f["node"] if is_instance_valid(f["node"]) else null
+		if n != null:
+			out.append(["fallen" if show._is_down(n) else ("beast" if f["creature"] else "man"), n.position, Arena.half_of(n)])
+	return out
+
+
+## a whole bout of the scene's, from its set coming in to the floor struck after it, stepped as the engine steps it: whoever and whatever is in a
+## gate has its grate over him, as high as the lintel. It is down through the fight, and is not worked for nobody
+func grates(card: Dictionary, n: int) -> void:
+	var show: Show = await before(card, n)
+	var rigs := [show.get_node("PortcullisE"), show.get_node("PortcullisW")]
+	var over := {}                   # what passed -> how high the spikes hung over it at the least
+	var fight := 0.0                 # ... and over the ground at the most, in the fight
+	var passed := [-1, -1]           # how often something was in each gate since its grate went up (-1: it is down)
+	var idle := 0
+	while show.plan.clock < 400.0 and not (show.plan.phase == "change" and show.plan.t > KArenaPlan.CHANGE_S * 0.5):
+		show._process(0.05)
+		var all := all_of(show)
+		for g in 2:
+			var rig := rigs[g] as Node3D
+			if rig.is_processing():
+				rig._process(0.05)
+			var bars := rig.find_child("Pivot_BasaltSlab", true, false) as MeshInstance3D
+			var spikes := (bars.global_transform * bars.get_aabb()).position.y
+			if show.plan.phase == "fight":
+				fight = maxf(fight, spikes)
+			if spikes < 0.75:
+				idle += int(passed[g] == 0)
+				passed[g] = -1
+			elif passed[g] < 0:
+				passed[g] = 0
+			for one: Array in all:
+				if absf((one[1] as Vector3).x - rig.position.x) < float(one[2]):
+					over[one[0]] = minf(over.get(one[0], INF), spikes)
+					passed[g] += 1
+	ok("%s, and all who pass a gate, from the set brought in to the floor struck: its grate is up over them" % card["note"],
+		over.size() == 6 and over.values().min() > 3.0,
+		"%d kinds of 6: %s" % [over.size(), ", ".join(over.keys().map(func(k: String) -> String: return "%s %.2f m" % [k, over[k]]))])
+	ok("... and both are down through the fight", fight > 0.0 and fight < 0.75, "%.2f m over the ground at the most" % fight)
+	ok("... and neither goes up for nobody", idle == 0, "%d times" % idle)
+	show.free()
+
+
 func _initialize() -> void:
 	if not FileAccess.file_exists("res://data/characters/pieces/mpfb_male/base.glb"):
 		print("FAIL  the man's pieces are in this checkout (data/characters/pieces/mpfb_male)")
@@ -398,6 +457,7 @@ func _run() -> void:
 		await leaves(card_of("duel"), "party")
 		await leaves(card_of("shell"), "foe")
 		await called(card_of("swarm"))
+		await grates(card_of("mixed"), 2)
 	ok("nobody leaves the pit", far <= KArenaPlan.PIT_R, "%.1f m from the middle at the most; the wall is at %.1f m" % [far, KArenaPlan.PIT_R])
 	for kind: String in pool:
 		for fig: Node in pool[kind]:

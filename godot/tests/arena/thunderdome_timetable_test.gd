@@ -21,6 +21,7 @@ var arena: Node3D = null
 var f := 0
 var scene_phases: Array = []
 var far := 0.0                    # the furthest from the middle that a fighter of the scene's has stood in a bout
+var grates := {}                  # gate -> how high its grate has been drawn up over where it hung first
 
 
 func ok(name: String, good: bool, detail: String = "") -> void:
@@ -322,6 +323,9 @@ func _process(_dt: float) -> bool:
 			if is_instance_valid(g["node"]):
 				var at := (g["node"] as Node3D).position
 				far = maxf(far, Vector2(at.x, at.z).length())
+	for g: String in ["E", "W"]:
+		var y := (arena.get_node("Portcullis" + g).find_child("Pivot_BasaltSlab", true, false) as Node3D).position.y
+		grates[g] = [grates[g][0], maxf(grates[g][1], y - float(grates[g][0]))] if grates.has(g) else [y, 0.0]
 	if ph == "interval" or f > 40000:
 		var st: Dictionary = arena.call("report")
 		print("SCENE ", st)
@@ -331,6 +335,8 @@ func _process(_dt: float) -> bool:
 		ok("scene: stage pieces were drawn and moved", int(st.get("pieces_drawn", 0)) > 0)
 		ok("scene: a bout ran on the fight engine", int(st.get("bouts_engine", 0)) > 0, str(st.get("bouts", [])))
 		ok("scene: its fighters stayed in the pit", far > 0.0 and far <= Plan.PIT_R, "%.1f m from the middle at the most; the wall is at %.1f m" % [far, Plan.PIT_R])
+		ok("scene: the gates' grates were drawn up out of the way", grates["E"][1] > 2.0 and grates["W"][1] > 2.0,
+			"E %.2f m, W %.2f m" % [grates["E"][1], grates["W"][1]])
 		ok("scene: the scene ran its session to the interval", ph == "interval", ph)
 		ok("scene: the crowd pool took its places", int(st.get("crowd_max", 0)) > 50, str(st.get("crowd_max", 0)))
 		_done()
