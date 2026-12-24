@@ -260,6 +260,57 @@ func _initialize() -> void:
 	# walkers on the avenues
 	await physics_frame
 	await physics_frame
+	# the far houses' shadows by their boxes (XaTown._tune_city): from afar every chunk's surfaces stop casting and its boxes
+	# cast; come back, exactly the surfaces that cast before cast again
+	var bn: Node = T.city_root.get_node("Buildings")
+	var casting := func() -> Array:
+		var a: Array = [0, 0]
+		for c_v: Node in bn.get_children():
+			var g := c_v as GeometryInstance3D
+			if g == null or c_v.is_queued_for_deletion() or not g.visible or g.cast_shadow == GeometryInstance3D.SHADOW_CASTING_SETTING_OFF:
+				continue
+			a[1 if g.cast_shadow == GeometryInstance3D.SHADOW_CASTING_SETTING_SHADOWS_ONLY else 0] += 1
+		return a
+	var mid := T.city_root.global_transform * Vector3(float((lots[0] as Dictionary)["x"]), float((lots[0] as Dictionary)["y"]), float((lots[0] as Dictionary)["z"]))
+	var cast0: Array = casting.call()
+	KratorMultikitCity.update_shadow_stand_ins(T.city_root, mid + Vector3(0.0, 9000.0, 0.0))
+	var cast1: Array = casting.call()
+	KratorMultikitCity.update_shadow_stand_ins(T.city_root, mid)
+	var cast2: Array = casting.call()
+	for rec_v: Variant in ((T.city_root.get_meta("shadow_chunks") as Dictionary)["chunks"] as Array):
+		var c_at: Vector3 = (rec_v as Dictionary)["c"]
+		KratorMultikitCity.update_shadow_stand_ins(T.city_root, T.city_root.global_transform * c_at)
+		if not bool((rec_v as Dictionary)["near"]):
+			cast2[0] = -1
+	ok("from afar the houses' shadows are cast by their boxes alone", cast1[0] == 0 and cast1[1] == int(S["shadow_chunks"]) and cast1[1] > 10, "%s surfaces and boxes near, %s far" % [str(cast0), str(cast1)])
+	ok("  come back, the near chunks' surfaces cast again and the far ones' boxes", cast2[0] > 0 and cast2[0] < cast0[0] and cast2[1] > 0 and cast2[1] < cast1[1], str(cast2))
+	ok("  negative: near, every casting surface is its own", cast0[0] > 100 and cast0[0] == int(S["shadow_casters"]) and cast0[1] == 0 and int(S["shadow_casters_split"]) == 0, str(cast0))
+	# no box stands through its own roof (each cell it covers has its roof over the box's top)
+	var through := [0, 0, 0]   # boxes checked, boxes through a roof, pieces whose one box of 0.72 of the height would be
+	for pid: String in T.roof_boxes:
+		var RG: Dictionary = XaTown.roof_grid(T.city.protos[pid])
+		var h: PackedFloat32Array = RG["h"]
+		var top := 0.0
+		for v: float in h:
+			top = maxf(top, v - float(RG["y0"]))
+		var over := func(lo: Vector3, hi: Vector3) -> bool:
+			for j in range(16):
+				for i in range(16):
+					var cx := float(RG["x0"]) + (i + 0.5) * float(RG["cx"])
+					var cz := float(RG["z0"]) + (j + 0.5) * float(RG["cz"])
+					if cx > lo.x and cx < hi.x and cz > lo.z and cz < hi.z and h[j * 16 + i] < hi.y:
+						return true
+			return false
+		for bx: Transform3D in T.roof_boxes[pid]:
+			var half := bx.basis.get_scale() * 0.5
+			through[0] += 1
+			through[1] += 1 if over.call(bx.origin - half, bx.origin + half) else 0
+		var g0 := Vector3(float(RG["x0"]), float(RG["y0"]), float(RG["z0"]))
+		var gs := Vector3(float(RG["cx"]) * 16.0, top, float(RG["cz"]) * 16.0)
+		through[2] += 1 if over.call(g0 + gs * Vector3(0.09, 0.0, 0.09), g0 + gs * Vector3(0.91, 0.72, 0.91)) else 0
+	ok("no shadow box stands through its own roof", through[0] > 100 and through[1] == 0 and int(S["shadow_boxes"]) >= lots.size(),
+		"%d of %d boxes, %d placed on %d lots, fitted in %d ms" % [through[1], through[0], S["shadow_boxes"], lots.size(), S["ms_shadow_boxes"]])
+	ok("  negative: one box a building, 0.72 of its height, would on many", through[2] > 10, "%d of %d pieces" % [through[2], T.roof_boxes.size()])
 	var G: RefCounted = T.ground
 	var cases: Array = []
 	for w_v: Variant in (T.laid["ways"] as Array):

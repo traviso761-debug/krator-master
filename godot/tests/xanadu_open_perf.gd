@@ -325,6 +325,17 @@ func _ablate_start() -> void:
 							for k2: Node in k.get_children():
 								if k2 is Node3D:
 									cands.append(k2)
+			# Theodiga's (the frame holds the town, the town its parts and the villages, the buildings their kit city's); the
+			# groups alone, never the batches in them (3,395 steps, over six hours)
+			if str(c.name) == "TheodigaTownFrame":
+				for t: Node in c.get_children():
+					for k: Node in t.get_children():
+						if k is Node3D:
+							cands.append(k)
+							if str(k.name) in ["Buildings", "TheodigaVillages"]:
+								for k2: Node in k.get_children():
+									if k2 is Node3D and not (k2 is CollisionObject3D or k2 is GeometryInstance3D):
+										cands.append(k2)
 	var abl_ground := OS.get_cmdline_user_args().has("--ablate=ground")
 	if OS.get_cmdline_user_args().has("--ablate=settings"):
 		cands = cands.filter(func(c: Node3D) -> bool: return str(c.name) in ["TerrainRoot", "XanaduWorld"])

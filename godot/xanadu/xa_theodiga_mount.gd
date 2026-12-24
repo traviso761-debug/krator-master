@@ -23,6 +23,7 @@ var drop_r := 16000.0
 var town: RefCounted = null
 var villages: RefCounted = null    # the villages' drawer (XaTown on villages-laid.json), built with the town
 var node: Node3D = null
+var _boxes_at := 0   # ms: the next shadow-box tick
 var _task := -1
 ## driven by the camera each frame (xanadu_open); a test drives it itself. Off in a headless run (the tools, the tests): a scene
 ## that quits while the worker builds never exits (the build's RenderingServer calls wait on a main thread that has stopped:
@@ -342,6 +343,7 @@ func update(cam_global: Vector3) -> void:
 		WorkerThreadPool.wait_for_task_completion(_task)
 		_task = -1
 		_finish()
+	_shadow_boxes(cam_global)
 	var d := distance_to(cam_global)
 	if node == null and d < mount_r and not _failed:
 		_job = {"node": Node3D.new(), "t0": Time.get_ticks_msec(), "over": _bank_over()}
@@ -353,6 +355,19 @@ func update(cam_global: Vector3) -> void:
 		town = null
 		villages = null
 		stats["dropped"] += 1
+
+
+## four times a second: the far houses' shadows by their boxes (XaTown._tune_city), the town's and the villages' (the open
+## world's own tick, esper.gd _process, reaches the town's buildings alone, and only within 1200 m)
+func _shadow_boxes(cam_global: Vector3) -> void:
+	var now := Time.get_ticks_msec()
+	if node == null or now < _boxes_at:
+		return
+	_boxes_at = now + 250
+	for T: Variant in [town, villages]:
+		var cr: Node3D = (T as Object).get("city_root") if T != null else null
+		if cr != null and is_instance_valid(cr) and cr.is_inside_tree():
+			KratorMultikitCity.update_shadow_stand_ins(cr, cam_global)
 
 
 ## at once on the main thread (a shot's jump, a test)

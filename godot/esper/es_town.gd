@@ -348,6 +348,11 @@ func _extra_protos() -> Array:
 	return []
 
 
+## the kit city's options (krator/multikit_city.gd: mesh LODs, shadow stand-ins ...), set before its packs load; none here
+func _tune_city(_c: KratorMultikitCity) -> void:
+	pass
+
+
 func build_buildings(town_root: Node3D) -> void:
 	KratorWeather.apply({"weather": 0.55, "wet": 0.0, "aridity": 0.85})
 	KratorDetail.apply({"detail": 0.55, "tangents": true})
@@ -355,6 +360,7 @@ func build_buildings(town_root: Node3D) -> void:
 	# as the fallback: a quarter of the bytes to parse, the build's dominant cost
 	var kdir := data_dir + "kits" if (FileAccess.file_exists(data_dir + "kits/" + default_kit + ".glb") or FileAccess.file_exists(data_dir + "kits/dasri.glb")) else "res://data/kits"
 	city = KratorMultikitCity.new(kdir, default_kit)
+	_tune_city(city)
 	stats["kit_dir"] = kdir
 	var lots := _plan_lots()
 	for L_v: Variant in lots:

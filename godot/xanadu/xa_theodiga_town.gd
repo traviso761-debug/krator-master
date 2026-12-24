@@ -238,6 +238,188 @@ func build_buildings(town_root: Node3D) -> void:
 	data_dir = saved_dir
 
 
+## THE FAR HOUSES (2026-12-24): facing the terraces the buildings were 15 of the frame's 35 ms and 11.7 M of its 23.2 M
+## primitives, every surface at full detail and casting at any distance. As the open world's shared city has them
+## (xsphere/xs_lake_town_build.gd set_shared_city): mesh LODs, and past 150 m boxes for the sun's shadow (_fit_boxes). The
+## chunks are es_town's own cells, so its split (_cull_ready) leaves them, and the stand-ins' lists of casters, whole.
+## --no-mesh-lods, --no-shadow-stand-ins: as before (A/B)
+func _tune_city(c: KratorMultikitCity) -> void:
+	c.mesh_lods = true
+	if not OS.get_cmdline_user_args().has("--no-shadow-stand-ins"):
+		c.chunk_m = CHUNK_M
+		c.shadow_near_m = 150.0
+
+
+## the stand-ins are kept out of es_town's pass (a box stands at its house's middle, so by its cells they would be split and the
+## boxes the switch holds freed). The surfaces es_town makes shadowless (under SHADOW_MIN_M) are off the stand-ins' lists: a
+## chunk come near again would have set them casting
+func _cull_ready(inst_parent: Node) -> void:
+	if city_root == null or not city_root.has_meta("shadow_chunks"):
+		super._cull_ready(inst_parent)
+		return
+	var boxes: Array = ((city_root.get_meta("shadow_chunks") as Dictionary)["chunks"] as Array).map(func(r: Dictionary) -> Node: return r["proxy"])
+	for b: Node in boxes:
+		inst_parent.remove_child(b)
+	super._cull_ready(inst_parent)
+	_fit_boxes()
+	for b: Node in boxes:
+		inst_parent.add_child(b)
+	var n := 0
+	var lost := 0
+	for rec_v: Variant in ((city_root.get_meta("shadow_chunks") as Dictionary)["chunks"] as Array):
+		var rec: Dictionary = rec_v
+		for m_v: GeometryInstance3D in (rec["casters"] as Array):
+			lost += 1 if m_v.is_queued_for_deletion() else 0
+		rec["casters"] = (rec["casters"] as Array).filter(func(m: GeometryInstance3D) -> bool:
+			return not m.is_queued_for_deletion() and m.cast_shadow != GeometryInstance3D.SHADOW_CASTING_SETTING_OFF)
+		n += (rec["casters"] as Array).size()
+	stats["shadow_chunks"] = ((city_root.get_meta("shadow_chunks") as Dictionary)["chunks"] as Array).size()
+	stats["shadow_casters"] = n
+	stats["shadow_casters_split"] = lost   # (0: the chunks are the pass's own cells)
+
+
+## THE BOXES UNDER THE ROOFS: the kit city's stand-in is one box a building, 0.72 of its bounds' height, and a rooftop room or
+## a porch puts that box through the main roof, which then lies in its own stand-in's shadow (the white blocks' roofs went
+## blue-grey, 2026-12-24). Here each piece has the boxes of its own roofs: its top seen from above on BOX_GRID x BOX_GRID
+## cells, each cell brought down to its lowest neighbour (so no box stands past a wall), BOX_UNDER below the roof, cells of
+## one height joined into rectangles. All of a chunk's boxes are still one draw
+const BOX_GRID := 16
+const BOX_STEP := 0.5
+const BOX_UNDER := 0.3
+var roof_boxes := {}   # proto id -> [Transform3D of the unit box, in the piece's frame]
+
+
+func _fit_boxes() -> void:
+	var t0 := Time.get_ticks_msec()
+	var per := {}
+	for L_v: Variant in _plan_lots():
+		var L: Dictionary = L_v
+		var pid := str(L.get("kit", default_kit)) + ":" + str(L["key"]) + "#" + str(int(L.get("v", 0)))
+		if not city.protos.has(pid):
+			continue
+		if not roof_boxes.has(pid):
+			roof_boxes[pid] = _boxes_of(city.protos[pid])
+		var nm := "ShadowStandIn_c%d_%d" % [floori(float(L.get("x", 0.0)) / CHUNK_M), floori(float(L.get("z", 0.0)) / CHUNK_M)]
+		if not per.has(nm):
+			per[nm] = []
+		var lx := KratorMultikitCity._lot_transform(L)
+		for b: Transform3D in roof_boxes[pid]:
+			(per[nm] as Array).append(lx * b)
+	var n := 0
+	for rec_v: Variant in ((city_root.get_meta("shadow_chunks") as Dictionary)["chunks"] as Array):
+		var px: MultiMeshInstance3D = (rec_v as Dictionary)["proxy"]
+		var xfs: Array = per.get(str(px.name), [])
+		var mm := MultiMesh.new()
+		mm.transform_format = MultiMesh.TRANSFORM_3D
+		mm.mesh = px.multimesh.mesh
+		mm.instance_count = xfs.size()
+		for i in xfs.size():
+			mm.set_instance_transform(i, xfs[i])
+		px.multimesh = mm
+		n += xfs.size()
+	stats["shadow_boxes"] = n
+	stats["ms_shadow_boxes"] = Time.get_ticks_msec() - t0
+
+
+## a piece's top seen from above: {x0, z0, y0, cx, cz, h: the highest up-facing surface over each cell's middle (-INF: none)}
+static func roof_grid(P: Dictionary) -> Dictionary:
+	var sets: Array = []   # [vertices, indices] a structural surface
+	var bb := AABB()
+	for s_v: Variant in (P["surfaces"] as Array):
+		var s: Dictionary = s_v
+		if bool(s.get("non_structural", false)) or bool(s.get("glass", false)):
+			continue
+		var arrs: Array = [s.get("arrays", [])]
+		if (arrs[0] as Array).is_empty() and s.has("indoor"):
+			arrs = [(s["indoor"] as Dictionary).get("in", []), (s["indoor"] as Dictionary).get("ex", [])]
+		for a_v: Variant in arrs:
+			var a: Array = a_v
+			if a.is_empty() or (a[Mesh.ARRAY_VERTEX] as PackedVector3Array).is_empty():
+				continue
+			var vs: PackedVector3Array = a[Mesh.ARRAY_VERTEX]
+			var ix: PackedInt32Array = a[Mesh.ARRAY_INDEX] if a[Mesh.ARRAY_INDEX] is PackedInt32Array else PackedInt32Array(range(vs.size()))
+			for v: Vector3 in vs:
+				bb = AABB(v, Vector3.ZERO) if sets.is_empty() and bb == AABB() else bb.expand(v)
+			sets.append([vs, ix])
+	var h := PackedFloat32Array()
+	h.resize(BOX_GRID * BOX_GRID)
+	h.fill(-INF)
+	var G := {"x0": bb.position.x, "z0": bb.position.z, "y0": bb.position.y, "cx": bb.size.x / BOX_GRID, "cz": bb.size.z / BOX_GRID, "h": h}
+	if bb.size.x < 0.5 or bb.size.y < 0.5 or bb.size.z < 0.5:
+		return G
+	var cx: float = G["cx"]
+	var cz: float = G["cz"]
+	for st: Array in sets:
+		var vs: PackedVector3Array = st[0]
+		var ix: PackedInt32Array = st[1]
+		for t in range(0, ix.size() - 2, 3):
+			var a := vs[ix[t]]
+			var b := vs[ix[t + 1]]
+			var c := vs[ix[t + 2]]
+			var ax := (a.x - bb.position.x) / cx - 0.5   # in cells, a cell's middle at a whole number
+			var az := (a.z - bb.position.z) / cz - 0.5
+			var bx := (b.x - bb.position.x) / cx - 0.5
+			var bz := (b.z - bb.position.z) / cz - 0.5
+			var ex := (c.x - bb.position.x) / cx - 0.5
+			var ez := (c.z - bb.position.z) / cz - 0.5
+			var i0 := ceili(minf(ax, minf(bx, ex)))
+			var i1 := floori(maxf(ax, maxf(bx, ex)))
+			var j0 := ceili(minf(az, minf(bz, ez)))
+			var j1 := floori(maxf(az, maxf(bz, ez)))
+			if i1 < i0 or j1 < j0:
+				continue
+			var den := (bz - ez) * (ax - ex) + (ex - bx) * (az - ez)
+			if absf(den) < 1e-6:
+				continue   # on edge: a wall
+			for j in range(maxi(j0, 0), mini(j1, BOX_GRID - 1) + 1):
+				for i in range(maxi(i0, 0), mini(i1, BOX_GRID - 1) + 1):
+					var u := ((bz - ez) * (i - ex) + (ex - bx) * (j - ez)) / den
+					var v := ((ez - az) * (i - ex) + (ax - ex) * (j - ez)) / den
+					if u >= -1e-4 and v >= -1e-4 and u + v <= 1.0001:
+						var k := j * BOX_GRID + i
+						h[k] = maxf(h[k], u * a.y + v * b.y + (1.0 - u - v) * c.y)
+	G["h"] = h
+	return G
+
+
+static func _boxes_of(P: Dictionary) -> Array:
+	var G := roof_grid(P)
+	var h: PackedFloat32Array = G["h"]
+	var y0: float = G["y0"]
+	var lv := PackedInt32Array()   # each cell's box height in BOX_STEPs, 0: none
+	lv.resize(h.size())
+	for j in range(1, BOX_GRID - 1):
+		for i in range(1, BOX_GRID - 1):
+			var k := j * BOX_GRID + i
+			var lo := minf(h[k], minf(minf(h[k - 1], h[k + 1]), minf(h[k - BOX_GRID], h[k + BOX_GRID])))
+			if lo > -INF:
+				lv[k] = maxi(0, floori((lo - BOX_UNDER - y0) / BOX_STEP))
+	var out: Array = []
+	for j in range(1, BOX_GRID - 1):
+		for i in range(1, BOX_GRID - 1):
+			var l := lv[j * BOX_GRID + i]
+			if l < 2:   # (under 1 m: paving, steps)
+				continue
+			var i1 := i
+			while lv[j * BOX_GRID + i1 + 1] == l:
+				i1 += 1
+			var j1 := j
+			var whole := true
+			while whole:
+				for q in range(i, i1 + 1):
+					if lv[(j1 + 1) * BOX_GRID + q] != l:
+						whole = false
+						break
+				if whole:
+					j1 += 1
+			for r in range(j, j1 + 1):
+				for q in range(i, i1 + 1):
+					lv[r * BOX_GRID + q] = 0
+			var sz := Vector3((i1 - i + 1) * float(G["cx"]), l * BOX_STEP, (j1 - j + 1) * float(G["cz"]))
+			out.append(Transform3D(Basis.from_scale(sz), Vector3(float(G["x0"]) + i * float(G["cx"]) + sz.x * 0.5, y0 + sz.y * 0.5, float(G["z0"]) + j * float(G["cz"]) + sz.z * 0.5)))
+	return out
+
+
 func build_colliders(parent: Node3D) -> void:
 	var body: StaticBody3D = XaShapeBody.new()
 	body.name = "TownCollision"
