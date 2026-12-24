@@ -11,6 +11,9 @@ extends SceneTree
 ##   --stuck    quits while a tracked worker waits on something that never comes: the guard's drain gives up after its
 ##              DRAIN_MS (20 s) and ends the process with the run's summary (exit 0); --stuck --fail prints a failed
 ##              summary first and ends with 1
+##   --queued   quits with twelve low-priority tasks waiting that nobody tracks, as the engine's background shader builds
+##              do: the run exits 0 in seconds. Its negative, KRATOR_RUN_GUARD_DRAIN=0, is the 2026-12-24 hang (it never
+##              exits: run it only under a timeout)
 ##   --plain    passes and quits: exit 0 (the guard is quiet on a clean run)
 
 const KWorkers := preload("res://krator/kworkers.gd")
@@ -48,6 +51,9 @@ func _initialize() -> void:
 			print("worker: %d value-returning render-server calls answered" % n), false, "run_guard_test worker")
 		if not untracked:
 			KWorkers.track(task, "run_guard_test worker")
+	elif mode == "--queued":
+		for i in 12:
+			task = WorkerThreadPool.add_task(OS.delay_msec.bind(120), false, "run_guard_test queued %d" % i)      # (the engine's own call: a script's lambda left unclaimed at exit aborts by itself)
 	elif mode == "--stuck":
 		task = KWorkers.track(WorkerThreadPool.add_task(func() -> void: sem.wait(), false, "run_guard_test stuck"), "run_guard_test stuck worker")
 
@@ -63,6 +69,11 @@ func _process(_dt: float) -> bool:
 		var _x: int = d["missing"].size()
 	elif mode == "--workers" and frame == 3:
 		print("worker in flight at quit: %s" % (not WorkerThreadPool.is_task_completed(task)))
+		print("1 passed, 0 failed")
+		quit(0)
+		return true
+	elif mode == "--queued" and frame == 3:
+		print("the last of twelve still waiting at quit: %s" % (not WorkerThreadPool.is_task_completed(task)))
 		print("1 passed, 0 failed")
 		quit(0)
 		return true

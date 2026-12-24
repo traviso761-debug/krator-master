@@ -13,6 +13,12 @@
 ## joins (a fire-and-forget read); drain() joins every tracked task still running, and the KRunGuard autoload
 ## (krator/run_guard.gd) calls it as the tree closes, before the engine's own join. A tracked task can ask cancelled()
 ## between its steps and stop early: drain() sets it first.
+##
+## THE OTHER HANG (2026-12-24). Godot 4.7.2 stops for ever in its own shutdown when low-priority tasks are still waiting for
+## their turn at quit: the main thread waits on the pool, and every worker is asleep (12 such tasks: 5 runs of 5; one, which
+## need not wait: 0 of 5). The shaders a scene builds in the background are such tasks, so quitting within moments of showing
+## something new hung a run, or the game. drain() ends with a task of its own at the back of that queue: once it has run, none
+## is waiting.
 
 const POLL_USEC := 500
 ## a join still pumping after this says so once (a task that never ends is a bug of its own)
@@ -61,7 +67,7 @@ static func cancelled() -> bool:
 	return _cancel
 
 
-## join every tracked task (finished ones are only reaped) within max_ms in all (-1: no limit). Returns
+## join every tracked task (finished ones are only reaped), then empty the low-priority queue, within max_ms in all (-1: no limit). Returns
 ## {"running": how many were still running when it began, "stuck": [labels of those it could not join in time]}
 static func drain(max_ms := -1) -> Dictionary:
 	_cancel = true
@@ -77,6 +83,10 @@ static func drain(max_ms := -1) -> Dictionary:
 		var left := -1 if max_ms < 0 else maxi(0, max_ms - (Time.get_ticks_msec() - t0))
 		if not join(id, str(ids[id]), left):
 			stuck.append(str(ids[id]))
+	if stuck.is_empty():
+		var last := WorkerThreadPool.add_task(func() -> void: pass, false, "KWorkers.drain")
+		if not join(last, "the engine's low-priority tasks", -1 if max_ms < 0 else maxi(0, max_ms - (Time.get_ticks_msec() - t0))):
+			stuck.append("the engine's low-priority tasks")
 	return {"running": running, "stuck": stuck}
 
 

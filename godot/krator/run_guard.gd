@@ -2,7 +2,8 @@
 ##
 ## 1. On every run, as the tree closes, the worker tasks filed with KWorkers.track are joined with the render server
 ##    pumped (krator/kworkers.gd), so quit() never leaves the engine's own join waiting on a worker that waits on the main
-##    thread. An autoload is the root's first child, and the tree closes its children last first, so this runs after the
+##    thread, and the engine's own queue of low-priority tasks (shaders built in the background) is run empty, which its
+##    shutdown can otherwise wait on for ever. An autoload is the root's first child, and the tree closes its children last first, so this runs after the
 ##    scene's own _exit_tree joins. In a --script run (the headless tests, the bakes and tools) the drain is bounded:
 ##    a tracked task still blocked DRAIN_MS after quit ends the process with the run's result (its printed summary's,
 ##    else 1), and it says so, instead of a run that never exits.
