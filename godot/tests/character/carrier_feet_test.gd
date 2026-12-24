@@ -166,6 +166,10 @@ func _between(who: String, figs: Array, step: Callable) -> void:
 	var room := [INF, INF]                     # from each one's legs to the crate's end, metres
 	var short := [0.0, 0.0]
 	var elbow := [-INF, -INF]                  # how far an elbow is ahead of the line from its shoulder to its wrist, metres
+	var cloth := [0.0, 0.0]                    # how far a hand is from where the clothes are told that it is, metres
+	var told: Array[ShaderMaterial] = [ShaderMaterial.new(), ShaderMaterial.new()]
+	for k in 2:
+		(figs[k] as KCharFigure)._push_mats.append(told[k])
 	var tips := [PackedVector2Array(), PackedVector2Array()]     # how far each back is tipped, sideways and forward, degrees
 	for i in int(HEAVY / DT):
 		var crate: Vector3 = step.call()
@@ -183,6 +187,8 @@ func _between(who: String, figs: Array, step: Callable) -> void:
 				var shoulder := sk.get_bone_global_pose(sk.find_bone(side + "Arm")).origin
 				var to_wrist := sk.get_bone_global_pose(sk.find_bone(side + "Hand")).origin - shoulder
 				elbow[k] = maxf(elbow[k], (sk.get_bone_global_pose(sk.find_bone(side + "ForeArm")).origin - shoulder).slide(to_wrist.normalized()).z)
+				var arm: Vector4 = told[k].get_shader_parameter("kcB")[8 if side == "Left" else 9]
+				cloth[k] = maxf(cloth[k], Vector3(arm.x, arm.y, arm.z).distance_to(shoulder + to_wrist))
 			var back := sk.get_bone_global_pose(sk.find_bone("Neck")).origin - sk.get_bone_global_pose(sk.find_bone("Spine")).origin
 			tips[k].append(Vector2(rad_to_deg(atan2(back.x, back.y)), rad_to_deg(atan2(back.z, back.y))))
 			short[k] = maxf(short[k], maxf(fig.hands_short["R"], fig.hands_short["L"]))
@@ -203,6 +209,7 @@ func _between(who: String, figs: Array, step: Callable) -> void:
 		ok("%s: the hands on it, the back still" % one, short[k] < 0.01 and sway < 8.0 and jerk < 3.0,
 			"a hand %.0f mm off; the back swings %.1f degrees within a stride, %.1f between two frames" % [short[k] * 1000.0, sway, jerk])
 		ok("%s: the elbows bent back" % one, elbow[k] < 0.0, "%.1f cm behind the line from shoulder to wrist at the least" % (elbow[k] * -100.0))
+		ok("%s: the clothes make way for the arms where they are" % one, cloth[k] < 0.01, "%.1f cm off" % (cloth[k] * 100.0))
 
 
 func _cart(who: String, g: String) -> void:

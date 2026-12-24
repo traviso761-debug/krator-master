@@ -7583,12 +7583,12 @@ func step_crowd_lod(dt: float, near_ik: bool = true) -> void:
 	if on_load > 0.0:                      # (leaning back as the clip alone has her, her arms don't reach the load)
 		_posture(false, smoothstep(0.0, 1.0, on_load))
 	_grip()
-	_leg_caps()
 	if held["R"] != null or held["L"] != null:
 		_two_hands(dt)
 		_to_face()
 		_stand_up()
 	_hands_on(dt)                          # (nothing unless a host laid the hands on a load)
+	_leg_caps()                            # (last: the clothes make way for the arms where they stay)
 	if not _hangs.is_empty():
 		_hang(dt)
 	if not _tassel_map.is_empty():
