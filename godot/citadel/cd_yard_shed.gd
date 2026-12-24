@@ -171,7 +171,7 @@ static func cart(k: Cd, load: String, beast := false) -> String:
 				p.pop()
 	p.pop()
 	if beast:
-		p.put_flat(Parts.glyptodont(k, 2.5, "glyp", "hide", "glyp.d"), Transform3D(Basis.IDENTITY, Vector3(0, 0, 1.35)), k)
+		p.put_flat(Parts.glyptodont(k, 2.5, "glyp", "hide", "glyp"), Transform3D(Basis.IDENTITY, Vector3(0, 0, 1.35)), k)
 		p.tube("leath", PackedVector3Array([Vector3(-0.56, 0.74, 1.35), Vector3(-0.36, 1.02, 1.42), Vector3(0.0, 1.08, 1.45), Vector3(0.36, 1.02, 1.42), Vector3(0.56, 0.74, 1.35)]), 0.028, 6)
 		for s: float in [-1.0, 1.0]:      # (a bell on either side, a tassel on the brow)
 			p.ball("brass", Vector3(s * 0.58, 0.60, 1.62), 0.045, 9)
@@ -287,7 +287,7 @@ static func _vaults(z: Node3D, k: Cd) -> void:
 	k.bx("pt.wh", 0.0, 7.30, -0.42, 58.9, 7.78, 0.03, 0.02, "b")
 	k.bx("cu.bk", 0.0, 7.78, -0.48, 58.9, 7.88, 0.09, 0.02, "b")
 	k.pop()
-	k.flat("ramm", Cd.rect2(X0 - 0.4, Z0 - 0.4, X2 + 0.5, Z0 + 58.4), 7.17)
+	k.flat("clay", Cd.rect2(X0 - 0.4, Z0 - 0.4, X2 + 0.5, Z0 + 58.4), 7.17)
 	for q: Array in [[X0 - 0.4, Z0 - 0.45, X2 + 0.5, Z0 - 0.45, v2(22, -99)], [X0 - 0.4, Z0 + 58.45, X2 + 0.5, Z0 + 58.45, v2(22, 99)], [X2 + 0.5, Z0 - 0.45, X2 + 0.5, Z0 + 58.45, v2(99, 17)]]:
 		var L := k.on_wall(v2(q[0], q[1]), v2(q[2], q[3]), q[4], -1.4)
 		k.skin("brk", 0.0, L, 0.0, 7.9, [])

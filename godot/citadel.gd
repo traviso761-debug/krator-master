@@ -9,6 +9,7 @@ extends "res://xanadu/xa_scene_base.gd"
 ##   and a drawing instead of a view: {"cut": "plan"|"long"|"cross", "c": [x, y, z], "size", "deep", "bright"} (citadel/tools/draw_plan.py lays them out)
 ##   ... -- --fx-off=fog,ssr,glow       an effect left out, for the A/B shot
 
+const BOUNCE := Color(0.46, 0.41, 0.345)      # what lights a shadow by day besides the sky (linear)
 const Plan := preload("res://citadel/cd_plan.gd")
 const Mats := preload("res://citadel/cd_mats.gd")
 const Zone := preload("res://citadel/cd_zone.gd")
@@ -293,7 +294,7 @@ func _tick_day(dt: float, now := false) -> void:
 	var day := clampf(0.28 * (1.0 - night) + 0.72 * bright, 0.0, 1.1) if to.y > -0.1 else 0.0
 	day = maxf(day, 0.02 * night)
 	var dark := smoothstep(0.42, 0.12, day)
-	daylight = {"day": day, "dark": dark, "to": to, "sun": Vector3(c.r, c.g, c.b) * bright, "exp": sky.env.tonemap_exposure, "night": night, "tint": Color(1, 1, 1).lerp(c, 0.5)}
+	daylight = {"day": day, "dark": dark, "to": to, "sun": Vector3(c.r, c.g, c.b) * bright, "exp": sky.env.tonemap_exposure, "night": night, "tint": Color(1, 1, 1).lerp(c, 0.5), "amb": sky.env.ambient_light_color, "air": sky.env.ambient_light_sky_contribution}
 	RenderingServer.global_shader_parameter_set("cd_sun", Vector3(c.r, c.g, c.b) * bright)
 	mats.call("daylight", Vector3(1.0, 0.98, 0.94).lerp(Vector3(c.r, c.g, c.b), 0.5) * day * 1.0 + Vector3(0.010, 0.016, 0.030) * night)
 	for id: String in zones:
@@ -483,7 +484,11 @@ func _stop_down(sp := {}) -> void:
 		env.ambient_light_source = Environment.AMBIENT_SOURCE_SKY
 		env.reflected_light_source = Environment.REFLECTION_SOURCE_SKY
 		if KFxSwitch.on("cd_sober"):      # (out of doors by day a shadow is a shadow)
-			env.ambient_light_energy = lerpf(1.0, lerpf(0.96, 0.80, float(daylight["day"])), float(_env["sky"]))
+			var d := clampf(float(daylight["day"]), 0.0, 1.0)
+			env.ambient_light_energy = lerpf(1.0, lerpf(0.96, 0.90, d), float(_env["sky"]))
+			# and it is lit as much by what the sun strikes round about as by the sky: pale walls and dry ground, not blue air alone
+			env.ambient_light_color = (daylight.get("amb", env.ambient_light_color) as Color).lerp(BOUNCE, d)
+			env.ambient_light_sky_contribution = lerpf(float(daylight.get("air", 0.88)), 0.46, d)
 
 
 ## the zone a point is in: the smallest room of the plan that holds it, the present zone kept while it still does

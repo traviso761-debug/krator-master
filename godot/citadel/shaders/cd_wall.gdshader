@@ -37,7 +37,8 @@ void fragment() {
 	float slow = clamp(c1 * 2.6 + c2 * 2.2, -0.75, 0.75);
 	float thin = smoothstep(1.10, 1.75, l + slow * 0.55);
 	vec3 c = tint * mix(1.0, clamp(l, 0.35, 1.7), brush) * (1.0 + slow * cloud * (slow > 0.0 ? 0.85 : 0.70));
-	c = mix(c, below * clamp(0.62 + 0.38 * l, 0.6, 1.1), thin * flake);
+	vec3 older = mix(below, tint * 1.45 + vec3(0.035), 0.55);      // (last year's coat, mostly: the sun has had it, but it was the same colour)
+	c = mix(c, older * clamp(0.62 + 0.38 * l, 0.6, 1.1), thin * flake);
 	float r = texture(rgh, uv).r;
 	if (pour > 0.0) {
 		float run = dot(textureLod(alb, vec2(uv.x * 0.83 + 0.13, uv.y * 0.052), 1.6).rgb, L) / mean_l;

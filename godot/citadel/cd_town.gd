@@ -168,7 +168,7 @@ static func _box(p: Cd, rng: RandomNumberGenerator, c: PackedVector2Array, y0: f
 				if up > 0.6:
 					p.plate("mu.wh", PackedVector2Array([v2(x - hw - 0.26, y + hh + 0.22), v2(x + hw + 0.26, y + hh + 0.22), v2(x + hw + 0.26, y + hh + 0.46), v2(x - hw - 0.26, y + hh + 0.46)]), 0.08)
 		p.pop()
-	p.flat("ramm", Cd.inset(c, lean * (h - y0)), h - 0.35)
+	p.flat("clay", Cd.inset(c, lean * (h - y0)), h - 0.35)
 
 
 ## a street: a ribbon laid on the ground

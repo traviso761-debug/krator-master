@@ -123,9 +123,10 @@ static func _yard(z: Node3D) -> void:
 		k.sol_box(-1.3, 0.0, -0.22, 1.3, 0.47, 0.22)
 		k.pop()
 	for q: Array in [[20.6, -11.7, PI * -0.5], [20.6, -4.3, PI * -0.5]]:
-		z.prop("xanadu_common_weapon_rack", Vector3(q[0], YARD, q[1]), q[2])
+		k.put(_rack(k), Transform3D(Basis(Vector3.UP, q[2]), Vector3(q[0], YARD, q[1])))
+		k.sol_box(float(q[0]) - 0.22, YARD, float(q[1]) - 0.95, float(q[0]) + 0.22, YARD + 1.9, float(q[1]) + 0.95)
 	for q: Array in [[-3.1, -1.95], [20.5, -14.1], [-3.1, -14.1]]:
-		Garden.lamp(z, Vector3(q[0], YARD, q[1]), 2.7, "g.amber", "iron", 2.2, 12.0, WARM)
+		Garden.lamp(z, Vector3(q[0], YARD, q[1]), 2.7, "g.amber", "iron", 4.2, 15.0, WARM)
 	# where one comes in from the forest
 	var G := PackedVector2Array([v2(21.0, -9.6), v2(26.4, -9.6), v2(26.4, -6.4), v2(21.0, -6.4)])
 	var rise := func(x: float) -> float: return lerpf(YARD, -0.56, smoothstep(21.0, 26.4, x))
@@ -203,7 +204,7 @@ static func _kettle(k: Cd) -> String:
 		var a := TAU * i / 3.0
 		p.tube("iron", PackedVector3Array([Vector3(cos(a) * 0.56, 0.0, sin(a) * 0.56), Vector3(cos(a) * 0.30, 0.26, sin(a) * 0.30)]), 0.035, 8, true)
 	for s: float in [-1.0, 1.0]:
-		p.tube("maho", PackedVector3Array([Vector3(s * 0.12, 0.945, 0.30), Vector3(s * 0.05, 0.955, -0.12)]), 0.011, 6, true)
+		p.tube("wal", PackedVector3Array([Vector3(s * 0.12, 0.945, 0.30), Vector3(s * 0.05, 0.955, -0.12)]), 0.011, 6, true)
 		p.ball("wo.br", Vector3(s * 0.05, 0.965, -0.14), 0.034, 9)
 	return nm
 
@@ -257,7 +258,7 @@ static func _barrack(z: Node3D) -> void:
 		for i in 3:      # three logs, their ends in it
 			var a := TAU * i / 3.0 + 0.5
 			k.tube("bark.r", PackedVector3Array([Vector3(MIDDLE + cos(a) * 0.10, 0.02, w + sin(a) * 0.22), Vector3(MIDDLE + cos(a) * 0.44, 0.10, w + sin(a) * 0.95)]), [0.050, 0.062], 9, true)
-		z.omni(Vector3(MIDDLE, 0.42, w), Color(1.0, 0.46, 0.17), 1.5, 8.5, {"gi": 1.5, "fog": 0.8, "flick": 0.35})
+		z.omni(Vector3(MIDDLE, 0.42, w), Color(1.0, 0.50, 0.21), 2.1, 9.5, {"gi": 1.7, "fog": 0.8, "flick": 0.35})
 		# its kettle, on a chain from the roof
 		k.tube("iron", PackedVector3Array([Vector3(MIDDLE - 1.0, 4.52, w + 0.30), Vector3(MIDDLE + 1.0, 4.52, w + 0.30)]), 0.022, 7, true)
 		k.tube("iron", PackedVector3Array([Vector3(MIDDLE, 4.52, w + 0.30), Vector3(MIDDLE, 1.16, w + 0.30)]), 0.009, 6)
@@ -270,13 +271,33 @@ static func _barrack(z: Node3D) -> void:
 	_beds(z, k, r, rng)
 	_ends(z, k, r)
 	for q: Array in [[MIDDLE, -28.2], [MIDDLE, -7.7]]:
-		Sets.hung(z, r, "glass", float(q[0]) - (r["c"] as Vector2).x, float(q[1]) - (r["c"] as Vector2).y, 4.6, 1.6, 0.9, 8.0, {"s": 0.8, "glow": "g.amber", "key": "iron", "gi": 1.0, "fog": 0.5})
+		Sets.hung(z, r, "glass", float(q[0]) - (r["c"] as Vector2).x, float(q[1]) - (r["c"] as Vector2).y, 4.6, 1.6, 1.7, 11.0, {"s": 0.8, "glow": "g.amber", "key": "iron", "gi": 1.5, "fog": 0.5})
 	z.probe(Vector3(MIDDLE, 2.3, -24.0), Vector3(13.4, 5.6, 12.4), {"interior": true, "box": true})
 	z.probe(Vector3(MIDDLE, 2.3, -12.0), Vector3(13.4, 5.6, 12.4), {"interior": true, "box": true})
 	z.dust(Vector3(MIDDLE, 2.6, -18.0), Vector3(6.0, 4.0, 20.0), 170, Color(1.0, 0.90, 0.76), 0.008)
 	z.thing({"id": "guard.fire", "p": Vector3(MIDDLE + 0.9, 0.3, -18.0), "kind": "look", "reach": 2.8})
 	z.thing({"id": "guard.armour", "p": Vector3(-15.6, 1.3, -17.0), "kind": "look", "reach": 2.6})
 	z.thing({"id": "guard.last", "p": Vector3(MIDDLE, 1.2, -28.6), "kind": "look", "reach": 3.0})
+
+
+## eight staves of ash, for the drill: worn thin where the hands go
+static func _rack(k: Cd) -> String:
+	if k.has_part("guard_rack"):
+		return "guard_rack"
+	var p := k.piece("guard_rack", 90.0)
+	for s: float in [-0.88, 0.88]:
+		p.bx("beam.k", s - 0.05, 0.0, -0.06, s + 0.05, 1.62, 0.04, 0.008, "b")
+		p.bx("beam.k", s - 0.06, 0.0, -0.24, s + 0.06, 0.09, 0.26, 0.01, "b")
+	p.bx("beam.k", -0.94, 1.30, -0.05, 0.94, 1.39, 0.03, 0.006)
+	p.bx("beam.k", -0.88, 0.14, -0.02, 0.88, 0.20, 0.20, 0.006)
+	for i in 8:
+		if i == 5:      # (one is out)
+			continue
+		var x := -0.70 + 0.20 * i
+		p.tube("floorw", PackedVector3Array([Vector3(x, 0.20, 0.12), Vector3(x + 0.004, 0.95, 0.092), Vector3(x + 0.01, 1.35, 0.058), Vector3(x + 0.015, 2.12 + 0.03 * (i % 3), 0.02)]), [0.020, 0.016, 0.017, 0.019], 8, true)
+		p.bx("iron", x - 0.03, 1.33, 0.03, x - 0.022, 1.36, 0.10, 0.0)
+		p.bx("iron", x + 0.040, 1.33, 0.03, x + 0.048, 1.36, 0.10, 0.0)
+	return "guard_rack"
 
 
 ## a smoke hole: a shaft of black boards through the roof, open under its little roof on all sides
@@ -328,20 +349,20 @@ static func _box(k: Cd) -> String:
 	var p := k.piece(nm, 40.0)
 	var F := BED
 	for s: float in [-1.0, 1.0]:
-		p.bx("maho", minf(s * 0.95, s * 0.92), 0.0, 0.0, maxf(s * 0.95, s * 0.92), 2.36, F, 0.0, "tbn" + ("e" if s > 0.0 else "w"))
-		p.bx("maho", minf(s * 0.95, s * 0.81), 0.0, F - 0.02, maxf(s * 0.95, s * 0.81), 2.36, F + 0.05, 0.01, "bn")
-	p.bx("maho", -0.92, 0.0, F - 0.10, 0.92, 0.50, F, 0.0, "bnew")
-	p.bx("maho", -0.92, 1.96, F - 0.10, 0.92, 2.36, F, 0.0, "tnew")
-	p.bx("carvw", -0.74, 2.04, F - 0.01, 0.74, 2.28, F + 0.022, 0.008, "n")
-	p.bx("maho", -0.95, 2.36, 0.0, 0.95, 2.42, F + 0.12, 0.012, "nbew")
-	p.flat("maho", Cd.rect2(-0.95, 0.0, 0.95, F + 0.10), 2.355, false)
+		p.bx("wal", minf(s * 0.95, s * 0.92), 0.0, 0.0, maxf(s * 0.95, s * 0.92), 2.36, F, 0.0, "tbn" + ("e" if s > 0.0 else "w"))
+		p.bx("wal", minf(s * 0.95, s * 0.81), 0.0, F - 0.02, maxf(s * 0.95, s * 0.81), 2.36, F + 0.05, 0.01, "bn")
+	p.bx("wal", -0.92, 0.0, F - 0.10, 0.92, 0.50, F, 0.0, "bnew")
+	p.bx("wal", -0.92, 1.96, F - 0.10, 0.92, 2.36, F, 0.0, "tnew")
+	p.bx("smok.w", -0.74, 2.04, F - 0.01, 0.74, 2.28, F + 0.022, 0.008, "n")
+	p.bx("wal", -0.95, 2.36, 0.0, 0.95, 2.42, F + 0.12, 0.012, "nbew")
+	p.flat("wal", Cd.rect2(-0.95, 0.0, 0.95, F + 0.10), 2.355, false)
 	p.quad("beam", Vector3(-0.92, 0.5, 0.012), Vector3(0.92, 0.5, 0.012), Vector3(0.92, 1.96, 0.012), Vector3(-0.92, 1.96, 0.012), Vector3.BACK)
 	# mattress, blanket folded to the width of a hand and a half, a hard round pillow
 	p.sb("wo.br", -0.87, 0.44, 0.02, 0.87, 0.62, F - 0.11, 0.05, "b")
 	p.sb("wo.gy", 0.36, 0.60, 0.10, 0.82, 0.76, F - 0.22, 0.035, "b")
 	p.tube("mu.cm", PackedVector3Array([Vector3(-0.70, 0.70, 0.20), Vector3(-0.70, 0.70, F - 0.36)]), 0.085, 12, true)
 	# the step before it, which is his chest
-	p.sb("maho", -0.91, 0.0, F, 0.91, 0.40, F + 0.44, 0.015, "bn")
+	p.sb("wal", -0.91, 0.0, F, 0.91, 0.40, F + 0.44, 0.015, "bn")
 	for s: float in [-1.0, 1.0]:
 		p.bx("iron", s * 0.62 - 0.03, 0.10, F + 0.435, s * 0.62 + 0.03, 0.402, F + 0.452, 0.004, "bn")
 	p.bx("iron", -0.055, 0.22, F + 0.435, 0.055, 0.34, F + 0.455, 0.006, "n")
@@ -395,7 +416,7 @@ static func _ends(z: Node3D, k: Cd, r: Dictionary) -> void:
 			k.lathe("copr", PackedVector2Array([v2(0.026, 0.0), v2(0.036, 0.03), v2(0.041, 0.072), v2(0.038, 0.072), v2(0.032, 0.030), v2(0.0, 0.012)]), 14)
 			k.pop()
 		# the board: a peg to a man, a tag of horn on it when he is on the wall
-		k.sb("maho", -1.15, 1.72, 0.0, 1.15, 2.62, 0.05, 0.012, "n")
+		k.sb("wal", -1.15, 1.72, 0.0, 1.15, 2.62, 0.05, 0.012, "n")
 		for i in 24:
 			var c := Vector3(-0.99 + 0.18 * (i % 12), 2.42 - 0.40 * (i / 12), 0.05)
 			k.lathe_z("bron", c, 0.012, 0.045, 8)

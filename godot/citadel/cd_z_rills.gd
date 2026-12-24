@@ -876,17 +876,18 @@ static func _west(z: Node3D, k: Cd) -> void:
 	var g: RefCounted = z.grow()
 	k.push(tilt())
 	k.flat("cu.cm", Cd.rect2(-47.4, -2.4, -39.9, 14.8), 0.003)
-	# a star in the paving, eight points in eight colours
+	# a star in the paving, eight points: one half of each in slate, the other in white
 	k.push(Transform3D(Basis.IDENTITY, Vector3(-43.4, 0.0, 9.0)))
 	for j in 8:
 		var a := TAU * j / 8.0
 		var d := v2(cos(a), sin(a))
 		var e := v2(cos(a + PI / 8), sin(a + PI / 8))
 		var f := v2(cos(a - PI / 8), sin(a - PI / 8))
-		k.flat("tl." + str(HUES[j]), PackedVector2Array([v2(0, 0), f * 1.15, d * 2.5, e * 1.15]), 0.008)
+		k.flat("cu.#55524c", PackedVector2Array([v2(0, 0), f * 1.0, d * 2.4]), 0.008)
+		k.flat("cu.#efe6d6", PackedVector2Array([v2(0, 0), d * 2.4, e * 1.0]), 0.008)
 	k.pop()
 	for q: Array in [[-39.9, -2.4, -39.78, -1.8], [-39.9, 2.4, -39.78, 14.8], [-47.0, 14.8, -39.78, 14.92], [-47.0, -2.52, -39.78, -2.4]]:
-		_kerb(k, q[0], q[1], q[2], q[3], "tl.go")
+		_kerb(k, q[0], q[1], q[2], q[3], "cu.#6b665d")
 	k.pop()
 	# trees that are too large for the middle of a garden
 	for q: Array in [[-43.6, 19.6, "veil", 0.62], [-45.0, -27.6, "parrotia", 0.95], [-38.0, -28.4, "lantern", 1.0], [-30.6, -28.0, "flame", 0.62], [-23.4, -28.6, "lantern", 0.9], [-18.6, -27.8, "candelabra", 0.40]]:

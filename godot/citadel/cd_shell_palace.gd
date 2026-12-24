@@ -303,7 +303,7 @@ static func _west(z: Node3D) -> void:
 	Shell.block(z, Cd.rect2(-38.3, 150.6, -18.5, 163.1), 11.8, 17.4, WHITE.merged({"foot": []}, true), {3: Shell.row(3, 3.4, 1.6, 1.0, 1.7), 0: Shell.row(4, 4.2, 1.6, 1.0, 1.7)}, {"skip": [1], "behind": false, "gold": "gilt"})
 	# the loggia's roof is a walk along the garden
 	_eave_of(z, v2(-62.35, 109.5), v2(-62.35, 163.0), v2(-90, 136), 10.55, 1.0, "pt.ox", "cal")
-	k.flat("ramm", Cd.rect2(-62.2, 109.5, -58.0, 163.0), 10.72)
+	k.flat("clay", Cd.rect2(-62.2, 109.5, -58.0, 163.0), 10.72)
 	k.on_wall(v2(-62.35, 109.5), v2(-58.4, 109.5), v2(-60, 0), F)
 	var gate := {"s": 2.0, "w": 2.6, "h": 3.4, "head": "persian", "n": 10, "deep": 0.52, "rev": "gn.wh", "sill": "cu.bk", "orders": [[0.08, -0.05, "gilt"], [0.28, 0.08, "gz.tq"], [0.06, 0.05, "gilt"]]}
 	k.opening(gate)
@@ -387,7 +387,7 @@ static func _east(z: Node3D) -> void:
 	k.pop()
 	# the balcony's roof; its north end, with a way in from the terrace; the servery and the passage behind it
 	_eave_of(z, v2(62.35, 109.5), v2(62.35, 150.0), v2(90, 130), 13.6, 1.0, "pt.ox", "gilt")
-	k.flat("ramm", Cd.rect2(56.8, 109.5, 62.2, 150.0), 13.78)
+	k.flat("clay", Cd.rect2(56.8, 109.5, 62.2, 150.0), 13.78)
 	k.on_wall(v2(57.2, 109.5), v2(62.35, 109.5), v2(60, 0), F)
 	var gate := {"s": 62.35 - 59.6, "w": 2.0, "h": 3.0, "head": "step", "deep": 0.6, "rev": "blk", "sill": "blk", "orders": [[0.08, -0.08, "gbeat"], [0.36, 0.14, "blk"], [0.05, 0.05, "gbeat"]]}
 	k.opening(gate)

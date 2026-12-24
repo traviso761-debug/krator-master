@@ -82,7 +82,7 @@ static func _barrack(z: Node3D, k: Cd) -> void:
 	for w: float in Guard.SMOKE:
 		holes.append(Cd.rect2(Guard.MIDDLE - 0.98, w - 0.98, Guard.MIDDLE + 0.98, w + 0.98))
 	for q: PackedVector2Array in Rooms.cut(PackedVector2Array([v2(-18.4, -30.4), v2(-5.0, -30.4), v2(-5.0, -14.4), v2(-4.1, -14.4), v2(-4.1, -5.5), v2(-18.4, -5.5)]), holes):
-		k.flat("ramm", q, 5.60, true)
+		k.flat("clay", q, 5.60, true)
 	for w: float in Guard.SMOKE:      # the smoke's three little houses
 		for e in 4:
 			k.push(Transform3D(Basis(Vector3.UP, e * PI * 0.5), Vector3(Guard.MIDDLE, 0, w)))
@@ -113,7 +113,7 @@ static func _armoury(z: Node3D, k: Cd) -> void:
 	var S := Arms.SLOT
 	var hole := Cd.rect2(S[0], S[1], S[2], S[3])
 	for q: PackedVector2Array in Rooms.cut(Cd.rect2(-3.9, -30.6, 17.8, -15.2), [hole]):
-		k.flat("ramm", q, 9.1, true)
+		k.flat("clay", q, 9.1, true)
 	k.band("cu.gy", Cd.inset(hole, -0.30), hole, 9.62, true)
 	k.prism("cu.gy", Cd.inset(hole, -0.30), 9.05, 9.62, {"top": false, "bot": false})
 	var zm := (float(S[1]) + float(S[3])) * 0.5
@@ -395,7 +395,7 @@ static func _beds(z: Node3D, k: Cd) -> void:
 				g.put(["greens", "beans", "greens", "beans", "greens"][j % 5], AT + p, INF, 0.9)
 			else:      # and in the shade, on straw and what the stalls give: some of them are as tall as whoever picks them
 				g.put("mooncap", AT + p, INF, [0.16, 0.24, 0.30, 0.22, 0.42, 0.18, 0.55, 0.26, 0.20, 0.85 if (i + j) % 3 == 0 else 0.30][i % 10])
-		k.bx("maho", x - 0.20, float(lev[lev.size() - 1]) - 0.10, Z0 + 0.13, x + 0.20, float(lev[lev.size() - 1]) + 0.24, Z0 + 0.17, 0.004)      # its sluice
+		k.bx("beam.k", x - 0.20, float(lev[lev.size() - 1]) - 0.10, Z0 + 0.13, x + 0.20, float(lev[lev.size() - 1]) + 0.24, Z0 + 0.17, 0.004)      # its sluice
 	k.pop()
 	z.thing({"id": "guard.beds", "p": AT + Vector3(3.2, 0.6, 24.0), "kind": "take", "reach": 6.0})
 

@@ -326,7 +326,7 @@ static func _eave(z: Node3D, k: Cd) -> void:
 	k.crest("pt.wh", PackedVector2Array([v2(-HALF - 0.75, -6.55), v2(HALF + 0.75, -6.55)]), ROOF + 0.02, 0.70, 0.62, {"kind": "step", "t": 0.26})
 	for s: float in [-1.0, 1.0]:
 		k.crest("pt.wh", PackedVector2Array([v2(s * (HALF + 0.75), -6.2), v2(s * (HALF + 0.75), BACK)]), ROOF + 0.02, 0.70, 0.62, {"kind": "step", "t": 0.26})
-	k.flat("ramm", Cd.rect2(-HALF - 0.4, -6.2, HALF + 0.4, BACK), ROOF - 0.10)
+	k.flat("clay", Cd.rect2(-HALF - 0.4, -6.2, HALF + 0.4, BACK), ROOF - 0.10)
 	k.sol_floor(Cd.rect2(-HALF - 0.9, -6.7, HALF + 0.9, BACK), ROOF - 0.10, 0.8)
 	# white cloth under the eave, from column to column, its tails over the heads of whoever stands there
 	var val := "talarval"
@@ -372,7 +372,7 @@ static func _stairs(z: Node3D, k: Cd) -> void:
 		k.sol_hull(Sets._ramp(SW * 2.0, 0.0, 0.0, RUN, -DOWN))
 		k.pop()
 	# the walls beside them go down with the steps in four strides, a pot of flowers on every one
-	var pots := ["iris", "snow", "iris", "snow"]
+	var pots := ["bush", "snow", "bush", "snow"]
 	for s: float in [-1.0, 1.0]:
 		for q: Array in [[3.0, 4.5, false], [13.5, 14.8, true]]:
 			var x0 := minf(s * float(q[0]), s * float(q[1]))
@@ -394,7 +394,7 @@ static func _stairs(z: Node3D, k: Cd) -> void:
 				var pz := (za + zb) * 0.5 - (0.0 if j < 3 else 0.2)
 				var px := (x0 + x1) * 0.5
 				k.put(Parts.jar(k, 0.62, "gz.tq", "bron"), Transform3D(Basis.IDENTITY, Vector3(px, y1, pz)))
-				z.grow().put(pots[(j + (2 if q[2] else 0)) % 4], Vector3(px, y1 + 0.58, pz), INF, 1.7)
+				z.grow().put(pots[(j + (2 if q[2] else 0)) % 4], Vector3(px, y1 + 0.58, pz), INF, 0.42 if (j + (2 if q[2] else 0)) % 2 == 0 else 1.5)
 	_block(k)
 
 

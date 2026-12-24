@@ -348,7 +348,7 @@ static func _natural(w: Cd, seed_: int, moss: float) -> void:
 		var m := 0.5 + 0.5 * sin(b * 2.0 + o + 1.7 * sin(a * 3.0 + o)) * cos(a * 2.6 - o * 0.5)
 		if m * smoothstep(0.25, 1.1, a) > 1.02 - moss:
 			return "moss"
-		return "glyp" if rng.randf() > 0.22 else "glyp.d")
+		return "glyp")
 
 
 static func _beasts(z: Node3D) -> void:
@@ -378,7 +378,7 @@ static func _beasts(z: Node3D) -> void:
 	var rng := RandomNumberGenerator.new()
 	rng.seed = 77
 	_shell(m, 40, 12, 0.0, func(_i: int, _j: int) -> String: return "glyp")
-	_scutes(m, func(_b: float, a: float) -> String: return "moss" if rng.randf() < 0.75 * smoothstep(0.7, 1.35, a) else ("glyp" if rng.randf() > 0.22 else "glyp.d"), 1.06)
+	_scutes(m, func(_b: float, a: float) -> String: return "moss" if rng.randf() < 0.75 * smoothstep(0.7, 1.35, a) else "glyp", 1.06)
 	_body(m, "glyp", "hide.#6f6254", false, "")
 	for i in 34:
 		var fr := _on(rng.randf_range(0.95, 1.5), rng.randf() * TAU, 0.0)

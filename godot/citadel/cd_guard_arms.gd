@@ -59,7 +59,7 @@ static func build(z: Node3D) -> void:
 	for q: Array in [[LANE - 1.15, Z0 + 1.15], [LANE + 1.15, Z0 + 1.15], [LANE - 1.6, -18.6], [LANE + 1.6, -18.6]]:
 		k.put(Parts.stand_lamp(k, 1.35, "g.amber", "bron"), Transform3D(Basis.IDENTITY, Vector3(q[0], 0, q[1])))
 		k.sol_cyl(Vector3(q[0], 0, q[1]), 0.22, 1.4)
-		z.omni(Vector3(q[0], 1.62, q[1]), WARM, 0.9, 7.0, {"role": "eve", "by": 0.35, "gi": 1.0, "fog": 0.4})
+		z.omni(Vector3(q[0], 1.62, q[1]), WARM, 1.9, 10.0, {"role": "eve", "by": 0.18, "gi": 1.4, "fog": 0.4})
 	z.probe(Vector3(6.7, 3.6, -23.0), Vector3(21.0, 7.8, 14.6), {"interior": true, "box": true, "off": Vector3(2.2, -1.6, 3.4)})
 	z.dust(Vector3(LANE, 3.4, -23.9), Vector3(8.0, 5.0, 3.0), 140, Color(0.9, 0.95, 1.0), 0.008)
 	z.thing({"id": "guard.arms.glass", "p": Vector3(LANE, 1.7, Z0 + 0.2), "kind": "look", "reach": 5.0})

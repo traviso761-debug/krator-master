@@ -4,7 +4,8 @@ extends RefCounted
 ## 5 m/s lands where it would. `ribbon` lays running water along a channel, whichever way it turns.
 const Cd := preload("res://citadel/cd_kit.gd")
 const Rig := preload("res://krator/kit_fountains.gd")
-const JET := "res://shaders/fountain_jet.gdshader"
+const RIG_JET := "res://shaders/fountain_jet.gdshader"
+const JET := "res://citadel/shaders/cd_jet.gdshader"
 const PLUNGE := "res://shaders/water_plunge.gdshader"
 const G := 9.8
 
@@ -15,11 +16,12 @@ var c := PackedColorArray()
 var i := PackedInt32Array()
 
 
-## rings round a path: how thick at each point, how white at each (0..1), how dense
-func _tube(pts: PackedVector3Array, rad: PackedFloat32Array, air: PackedFloat32Array, thick: float, sides: int, turn := 0.0) -> void:
+## rings round a path, one to each equal piece of time: how thick at each, how white at each (0..1), how dense; how long a drop is on the way
+func _tube(pts: PackedVector3Array, rad: PackedFloat32Array, air: PackedFloat32Array, thick: float, sides: int, turn := 0.0, aloft := 0.6) -> void:
 	var m := pts.size()
 	var base := v.size()
 	var x := Vector3.RIGHT
+	var who := fposmod(turn * 0.713 + 0.17, 1.0) * 0.95
 	for j in m:
 		var d := (pts[mini(j + 1, m - 1)] - pts[maxi(j - 1, 0)]).normalized()
 		x = (x - d * x.dot(d)).normalized() if absf(x.dot(d)) < 0.98 else d.cross(Vector3.FORWARD).normalized()
@@ -30,15 +32,15 @@ func _tube(pts: PackedVector3Array, rad: PackedFloat32Array, air: PackedFloat32A
 			v.append(pts[j] + o * rad[j])
 			n.append(o)
 			u.append(Vector2(float(q) / sides + turn, float(j) / (m - 1)))
-			c.append(Color(1.0, air[j], thick))
+			c.append(Color(minf(1.0, aloft * 0.25), air[j], thick, who))
 	for j in m - 1:
 		for q in sides:
 			var a := base + j * (sides + 1) + q
-			i.append_array(PackedInt32Array([a, a + 1, a + sides + 1, a + 1, a + sides + 2, a + sides + 1]))
+			i.append_array(PackedInt32Array([a, a + sides + 1, a + 1, a + 1, a + sides + 1, a + sides + 2]))
 
 
 ## a thread of water that leaves p at w (metres a second) and lands at the height y1. -> where it lands
-func arc(p: Vector3, w: Vector3, y1: float, r0 := 0.014, r1 := 0.05, sides := 5, seg := 12) -> Vector3:
+func arc(p: Vector3, w: Vector3, y1: float, r0 := 0.014, r1 := 0.05, sides := 5, seg := 12, thick := 0.95, white := 0.12) -> Vector3:
 	var t1 := (w.y + sqrt(maxf(0.0, w.y * w.y + 2.0 * G * (p.y - y1)))) / G
 	var pts := PackedVector3Array()
 	var rad := PackedFloat32Array()
@@ -48,8 +50,8 @@ func arc(p: Vector3, w: Vector3, y1: float, r0 := 0.014, r1 := 0.05, sides := 5,
 		var t := t1 * s
 		pts.append(p + w * t - Vector3(0, 0.5 * G * t * t, 0))
 		rad.append(lerpf(r0, r1, s * s))
-		air.append(clampf(0.12 + s * 0.85, 0.0, 1.0))
-	_tube(pts, rad, air, 0.95, sides, p.x * 0.37 + p.z * 0.61)
+		air.append(clampf(white + s * 0.85, 0.0, 1.0))
+	_tube(pts, rad, air, thick, sides, p.x * 0.37 + p.z * 0.61 + w.x * 0.29 + w.z * 0.43, t1)
 	return pts[seg]
 
 
@@ -65,10 +67,10 @@ func plume(p: Vector3, h: float, r := 0.35, r0 := 0.05) -> void:
 	var ai := PackedFloat32Array()
 	for j in 11:
 		var s := j / 10.0
-		a.append(p + Vector3(0, h * s, 0))
+		a.append(p + Vector3(0, h * (1.0 - (1.0 - s) * (1.0 - s)), 0))
 		ra.append(lerpf(r0, r * 0.62, pow(s, 1.4)) * (1.0 if j < 10 else 0.25))
 		ai.append(lerpf(0.25, 1.0, s))
-	_tube(a, ra, ai, 1.0, 9)
+	_tube(a, ra, ai, 1.0, 9, 0.0, up_to(h) / G)
 	var b := PackedVector3Array()
 	var rb := PackedFloat32Array()
 	var bi := PackedFloat32Array()
@@ -77,7 +79,7 @@ func plume(p: Vector3, h: float, r := 0.35, r0 := 0.05) -> void:
 		b.append(p + Vector3(0, h * (1.02 - 0.98 * s * s), 0))
 		rb.append(r * lerpf(0.30, 1.25, sqrt(s)))
 		bi.append(1.0)
-	_tube(b, rb, bi, 0.42, 11, 0.3)
+	_tube(b, rb, bi, 0.42, 11, 0.3, up_to(h) / G)
 
 
 ## a jet as one sees it: a thin core that whitens as it climbs, and at every height threads that have lost their way and fall back round it, down to y1
@@ -89,18 +91,19 @@ func jet(p: Vector3, h: float, y1: float, o := {}) -> void:
 	var ai := PackedFloat32Array()
 	for j in 13:
 		var s := j / 12.0
-		a.append(p + Vector3(0.03 * sin(j * 2.1), h * (1.0 - pow(1.0 - s, 1.35)), 0.03 * cos(j * 1.7)))
-		ra.append(r * (0.32 + 0.68 * s) * (1.0 + 0.25 * sin(j * 1.9)) * (1.0 if j < 12 else 0.2))
-		ai.append(lerpf(0.2, 1.0, sqrt(s)))
-	_tube(a, ra, ai, 1.0, 7)
+		a.append(p + Vector3(0.02 * sin(j * 2.1), h * (1.0 - (1.0 - s) * (1.0 - s)), 0.02 * cos(j * 1.7)))
+		ra.append(r * (0.30 + 0.70 * s) * (1.0 + 0.12 * sin(j * 1.9)) * (1.0 if j < 12 else 0.2))
+		ai.append(lerpf(0.35, 1.0, sqrt(s)))
+	_tube(a, ra, ai, 0.95, 10, h * 0.31, up_to(h) / G)
 	var rng := RandomNumberGenerator.new()
 	rng.seed = int(h * 100.0) + m
+	m = int(m * 1.5)
 	for j in m:
 		var th := TAU * j * 0.381966
 		var s := sqrt((j + 0.5) / m)
 		var from := p + Vector3(cos(th) * r * 0.5, h * lerpf(0.52, 0.99, s), sin(th) * r * 0.5)
 		var w := Vector3(cos(th), 0.0, sin(th)) * rng.randf_range(0.35, 1.0) * float(o.get("wide", 1.0)) + Vector3(0, rng.randf_range(0.4, 1.9), 0)
-		arc(from, w, y1, 0.035, rng.randf_range(0.07, 0.13), 4, 12)
+		arc(from, w, y1, 0.05, rng.randf_range(0.10, 0.24) * (0.6 + 0.04 * h), 6, 12, rng.randf_range(0.30, 0.62), 0.75)      # (a veil of drops, not a string)
 
 
 ## a small jet that opens like a tulip: n threads of water, h high, that come down in a ring `wide` across. For rows of them
@@ -135,7 +138,7 @@ func sheet(edge: PackedVector3Array, w: Vector3, y1: float, o := {}) -> void:
 			var nn := e.cross(d).normalized()
 			n.append(nn if nn.dot(Vector3(w.x, 0.0, w.z)) >= 0.0 else -nn)
 			u.append(Vector2(L * float(o.get("grain", 0.8)), s))
-			c.append(Color(1.0, lerpf(float(o.get("air", 0.15)), 0.95, s * s), dense))
+			c.append(Color(minf(1.0, t1 * 0.25), lerpf(float(o.get("air", 0.15)), 0.95, s * s), dense, 1.0))
 	for q in m - 1:
 		for j in seg:
 			var a := base + q * (seg + 1) + j
@@ -154,7 +157,7 @@ func build(z: Node3D, nm: String, o := {}) -> MeshInstance3D:
 	a[Mesh.ARRAY_INDEX] = i
 	m.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, a)
 	var s := ShaderMaterial.new()
-	s.shader = load(JET)
+	s.shader = load(JET if KFxSwitch.on("cd_jet") else RIG_JET)
 	s.set_shader_parameter("flow_rate", o.get("rate", 1.5))
 	s.set_shader_parameter("flutter_amp", o.get("flutter", 0.012))
 	# (under a roof there is no sky for the rig's turquoise to stand against, and a jet came out dark: there it is nearly clear and nearly white)

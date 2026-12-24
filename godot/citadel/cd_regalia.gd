@@ -395,7 +395,7 @@ static func armour(k: Cd, hue := "cr", trim := "gilt") -> String:
 				p.put_flat(pg if j == 4 else pl, Transform3D(Basis(up.cross(out), up, out), c + out * 0.018), k)
 	p.push(Transform3D(Basis.IDENTITY, Vector3(0, 1.18, 0.172)))
 	p.lathe_z(trim, Vector3.ZERO, 0.098, 0.016, 32)
-	p.lathe_z("mi", Vector3(0, 0, 0.010), 0.082, 0.012, 32)
+	p.lathe_z("silv", Vector3(0, 0, 0.010), 0.082, 0.012, 32)
 	p.pop()
 	# the cap
 	p.push(Transform3D(Basis.IDENTITY, Vector3(0, 1.62, 0)))

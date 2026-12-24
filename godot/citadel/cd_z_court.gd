@@ -312,7 +312,7 @@ static func _borders(z: Node3D, k: Cd) -> void:
 			k.band("cal", Cd.rect2(x0 - 0.04, z0 - 0.04, x1 + 0.04, z1 + 0.04), Cd.inset(r, 0.14), 0.34)
 			k.flat("soil", Cd.inset(r, 0.12), 0.27)
 			k.sol_box(x0, 0.0, z0, x1, 0.34, z1)
-			z.grow().bed(["flag", "sprig", "lobelia", "sprig", "snow"] if e < 0.0 else ["saffron", "sprig", "firelily", "sprig", "daisy"], Cd.inset(r, 0.2), 0.27, 0.31, {"drift": 1.6})
+			z.grow().bed(["iris", "sprig", "lupin", "sprig", "iris"] if e < 0.0 else ["firelily", "sprig", "saffron", "sprig", "themeda"], Cd.inset(r, 0.2), 0.27, 0.31, {"drift": 1.6})
 			for j in 5:
 				z.grow().put("cypress", Vector3(x0 + (x1 - x0) * (j + 0.5) / 5.0, 0.24, (z0 + z1) * 0.5), INF, 1.05)
 		var edge: Array = []

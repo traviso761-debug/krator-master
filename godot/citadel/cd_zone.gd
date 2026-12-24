@@ -160,12 +160,16 @@ func rec(rid: String) -> Dictionary:
 # ------------------------------------------------------------------ the clock
 func _lamp(l: Light3D, col: Color, e: float, o: Dictionary) -> void:
 	super(l, col, e, o)
+	if o.get("out", false):      # (a lamp under a porch: it lights what stands under the sky as well)
+		l.light_cull_mask |= 1
+		l.shadow_caster_mask |= 1
 	if o.has("role"):
 		clock.append([l, e, str(o["role"]), float(o.get("by", 0.0)), col])
 
 
-## what an indoor zone shows the weather, drawn into a kit of its own by draw(kit): the bounced light of its rooms would come out through the walls and make the towers glow
-func outside(draw: Callable) -> void:
+## what an indoor zone shows the weather, drawn into a kit of its own by draw(kit): the bounced light of its rooms would come out through the walls and make the towers glow.
+## `shut`: and none of its lamps reach it either (most of them cast no shadow, and so go through a wall), but for those that say they are `out`
+func outside(draw: Callable, shut := false) -> void:
 	var keep := k
 	var o := CdKit.new()
 	o.weather = true
@@ -174,7 +178,12 @@ func outside(draw: Callable) -> void:
 	k = keep
 	k.cols.append_array(o.cols)
 	o.cols = []
-	mover("Outside", o).remove_meta("moves")
+	var n := mover("Outside", o)
+	n.remove_meta("moves")
+	if shut:
+		for c: Node in n.get_children():
+			if c is VisualInstance3D:
+				(c as VisualInstance3D).layers = 1
 
 
 ## day: 0 at night, 1 in full daylight; dark: 1 when the lamps are lit; tint: the colour of the light outside

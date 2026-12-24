@@ -440,7 +440,7 @@ static func coping(z: Node3D, top: PackedVector2Array, y: float, st: Dictionary,
 			k.quad(str(st["body"]), Vector3(c.x, y - 0.6, c.y), Vector3(d.x, y - 0.6, d.y), Vector3(d.x, y + 0.14, d.y), Vector3(c.x, y + 0.14, c.y), Vector3(-n.x, 0, -n.y))
 	if not o.get("bare", false):
 		var hole: PackedVector2Array = o.get("hole", PackedVector2Array())
-		Rooms.flat_hole(k, str(o.get("roof", "ramm")), inn, hole, y - 0.6, true)
+		Rooms.flat_hole(k, str(o.get("roof", "clay")), inn, hole, y - 0.6, true)
 		if o.get("solid", true) and hole.is_empty():
 			for p: PackedVector2Array in Geometry2D.decompose_polygon_in_convex(inn):
 				k.sol_floor(p, y - 0.6, 0.4)

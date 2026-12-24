@@ -21,7 +21,7 @@ const TREES := {
 	"mossball": ["oi.mossball", 2, 0.45, 0.65], "lattice": ["oi.lattice", 1, 0.45, 0.60], "cloud": ["oi.cloudpad", 2, 0.45, 0.62],
 	"veil": ["rs.th_pink_veil_tree", 2, 0.45, 0.65], "candelabra": ["rs.hj_candelabra_cecropia", 1, 0.45, 0.62], "bliss": ["fb.blisspine", 1, 0.40, 0.55],
 	"cedar": ["oi.cedar", 2, 0.42, 0.66], "cedar.s": ["oi.temple_cedar", 2, 0.40, 0.75], "pagfir": ["oi.pagodafir", 2, 0.45, 0.70], "larch": ["oi.rift_larch", 2, 0.55, 0.85],
-	"cypress": ["dd.bluffcypress", 2, 0.52, 0.60, 0.52],      # (the fifth: how slim it is kept)
+	"cypress": ["dd.bluffcypress", 2, 0.60, 0.70, 0.40, 0.46],      # (the fifth: how slim it is kept; the sixth: how much of its light it gives back)
 	"spire": ["hl.nwl_blue_spire_cypress", 2, 0.34, 0.40, 0.8],
 	"bush": ["bush", 3, 0.8, 1.2],
 }
@@ -375,6 +375,17 @@ static func species(key: String) -> Dictionary:
 		for v: Dictionary in lib:
 			var lods: Array = []
 			var leafy: Variant = _by_lamplight(v["material"])
+			if t.size() > 5 and leafy is ShaderMaterial and KFxSwitch.on("cd_sober"):
+				var dim: float = t[5]
+				var was: Variant = (leafy as ShaderMaterial).get_shader_parameter("leaf_tint")
+				var lin := Vector3.ONE
+				if was is Vector3:
+					lin = was
+				elif was is Color:
+					var c := (was as Color).srgb_to_linear()
+					lin = Vector3(c.r, c.g, c.b)
+				(leafy as ShaderMaterial).set_shader_parameter("leaf_tint", lin * Vector3(dim, dim, dim * 0.9))
+				(leafy as ShaderMaterial).set_shader_parameter("scattering_exposure", 0.8)
 			for li in (v["meshes"] as Array).size():
 				var parts: Array = [[v["meshes"][li], leafy, li == 0]]
 				var fr: Array = v.get("fruit_meshes", [])
