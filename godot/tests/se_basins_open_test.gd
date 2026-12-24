@@ -320,7 +320,7 @@ func _audit() -> void:
 			var vis := {}
 			var dl := {}
 			var dl_def := -1.0
-			for hh: float in [6.5, 9.0, 13.0, 23.0]:
+			for hh: float in [6.5, 9.0, 11.0, 13.0, 23.0]:
 				sky_o.set("hour", hh)
 				sites.call("tick_fog", true)
 				var fn: Dictionary = sites.get("fog_now")
@@ -357,6 +357,8 @@ func _audit() -> void:
 				and fogs[23.0] < fogs[6.5] and nd_k >= 4 and vis[6.5] == nd_k and vis[13.0] == 0, str(vis))
 			ok("negative: under an overcast night the dawn fog is less than half the clear night's (%.2f)" % f_over,
 				f_over < 0.5 * fogs[6.5])
+			ok("the morning sun thins the fog: at 11 h (%.2f) less than at 9 h (%.2f), less than half its dawn" % [fogs[11.0], fogs[9.0]],
+				fogs[11.0] < fogs[9.0] and fogs[11.0] < 0.5 * fogs[6.5])
 			ok("the decks meet the sky: no daylight on any cloud sea at 23 h, full at 13 h (%s)" % str(dl),
 				dl[23.0][1] < 0.01 and dl[13.0][0] > 0.9)
 			ok("negative: the deck shader's own default (what the open world drew before) is daylight at night (%.2f)" % dl_def,

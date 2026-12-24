@@ -2,7 +2,7 @@ extends RefCounted
 ## THE MAARS' RADIATION FOG THROUGH THE DAY (openworld/se-basins/PLAN.md issue 16; the owner, 2026-12-23: "make the cloud vary
 ## with time of day according to realistic physics"). The Siphon Pits builder's inversion deck (tb_terrain.gd
 ## SiphonInversionFogDeck) is a cold-air pool's fog. A bulk energy budget of the pool's air, per square metre of floor:
-##   dD/dt = LW (1 - 0.75 cover) - SENS S (1 - FOG_ALB fog),   D clamped to [0, D_MAX]
+##   dD/dt = LW (1 - 0.75 cover) (1 - min(S'/LW_DAY, 1)) - SENS S',   S' = S (1 - FOG_ALB fog),   D clamped to [0, D_MAX]
 ## D is the pool's heat deficit (J/m2). LW is the net long-wave loss that goes into the air (the rest cools the ground), cut by
 ## cloud cover; S the sun on the floor from the sky model's own sun altitude (krator/sky_model.gd sky_state: Krator's sun, its
 ## season and the giant's eclipses), SENS the part of it that comes back as sensible heat, the fog's own albedo holding the
@@ -14,6 +14,10 @@ extends RefCounted
 ## depends on the hour alone: a shot or a jump of the clock reads the same fog as a clock that ran.
 
 const LW := 22.0                 # W/m2 into the pool's air, clear sky
+const LW_DAY := 150.0            # W/m2 of sun on the floor that pays the ground's long-wave loss itself: by day the ground,
+                                 # warmed by the sun, radiates from that warmth and no longer draws the pool's air down (the
+                                 # pool's long-wave cooling eased off as the floor's sun grows to this; 2026-12-24, issue 16:
+                                 # without it the full night loss ran all day, and a 33-degree winter sun never cleared the fog)
 const S0 := 1000.0               # W/m2: the sun at the zenith through a clear air (x 0.8 for the path, x sin(alt)^1.15)
 const SENS := 0.30               # the part of the floor's sun that warms the pool's air
 const FOG_ALB := 0.55            # the fog's albedo against the sun
@@ -39,8 +43,9 @@ func state(model: Object, site: Dictionary, hour: float, day: float, cover: floa
 			break
 		var se := _sun(model, site, i)
 		var s := S0 * 0.8 * pow(maxf(se[0], 0.0), 1.15) * (1.0 - float(se[1]))
-		var h := SENS * s * (1.0 - FOG_ALB * fog)
-		D = clampf(D + (lw - h) * dt_h * 3600.0, 0.0, D_MAX)
+		var sg := s * (1.0 - FOG_ALB * fog)
+		var h := SENS * sg
+		D = clampf(D + (lw * (1.0 - minf(sg / LW_DAY, 1.0)) - h) * dt_h * 3600.0, 0.0, D_MAX)
 		fog = clampf((D - D_DEW) / D_FULL, 0.0, 1.0)
 		fog = fog * fog * (3.0 - 2.0 * fog)
 	if _alt.size() > 4096:
