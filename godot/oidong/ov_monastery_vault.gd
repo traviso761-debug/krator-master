@@ -48,6 +48,7 @@ const SEALS := [
 		"ability": {"id": "retrograde_toll", "cd": 8.0, "range": 12.0, "dmg": 26.0, "poise_dmg": 42.0}},
 	{"id": "LS-003", "name": "The Unfinished Fire", "cls": "SLOWED", "form": "fire",
 		"tier": "ls_003_ashen_weaver", "body": "mpfb_female", "scale": 2.05, "pose_clip": "xp_frozen_strain", "pose_t": 1.6, "seed": 81003,
+		"gait": "walk", # it goes on its feet (the other six float): they do 2.9 m/s of its 4.2 in the walk, 10 in the run
 		"species": "revenant", "stance": KCombatBrain.Stance.AGGRESSIVE, "atk": 82.0, "def": 66.0, "ma": 78.0, "dodge": 70.0, "str": 84.0,
 		"ability": {"id": "black_flame_sweep", "cd": 7.0, "range": 9.0, "dmg": 38.0, "poise_dmg": 24.0}},
 	{"id": "LS-004", "name": "The Moth of Many Eyes", "cls": "HELD", "form": "moth",
@@ -399,9 +400,10 @@ func update(dt: float, player_page_pos: Vector3 = Vector3(INF, INF, INF)) -> voi
 					ent["ai_state"] = "chase"
 				var dir := Vector3(to_p.x, 0.0, to_p.z).normalized()
 				holder.position += dir * float(ent.get("move_speed", 4.0)) * dt
-				if fig != null and str(ent.get("anim", "")) != "run":
-					fig.play("run")
-					ent["anim"] = "run"
+				var gait := str(ent.get("gait", "run"))
+				if fig != null and str(ent.get("anim", "")) != gait:
+					fig.play(gait)
+					ent["anim"] = gait
 			else:
 				ent["ai_state"] = "attack"
 				if fig != null and str(ent.get("anim", "")) != "attack":
@@ -672,6 +674,7 @@ func _spawn_hostile_extraplanar_npc(E: Dictionary, pos: Vector3, face_ry: float)
 		"aggro_range": 28.0,
 		"attack_range": 3.0,
 		"move_speed": 4.2,
+		"gait": str(E.get("gait", "run")), # the clip it comes on with
 		"ability": ab,
 		"ability_cd_rem": 0.0,
 		"last_ability": "",
