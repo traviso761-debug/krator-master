@@ -83,9 +83,12 @@ the manifest was rebuilt on 2026-12-13, the packs on 2026-12-10.
 - `core/hamlet/rooms/rooms.json` (the furnished village houses) had been behind the catalogue since 2026-12-08. **Done 2026-12-24:** all 37 house
   kinds baked again (`45924fa3b`); a plain re-bake gave five kinds of home an incense stand, a smokehouse rack or a bakery oven for a hearth, so homes are
   no longer offered those. `test-rooms.js` and `oidong_village_rooms_test` pass; old and new rooms side by side in the notes folder, `rooms-1..5.jpg`.
-- `oidong_test` with the kit packs present fails four checks, the same with the old rooms: each dairy has a yak standing in its kitchen
-  (`godot/oidong/ov_village.gd` `populate_hamlet_fauna`: two yaks round the lot's centre, which is indoors; two checks), and with the local Xanadu and
-  Qiblai packs fewer stand-in plants are found than the test expects (two checks). Without the packs those checks are skipped.
+- Each Oidong dairy had a yak standing in its kitchen. **Done 2026-12-24** (`6e5ee6c95`): both yaks stand behind the dairy (`dairy_yard` in
+  `godot/oidong/ov_village.gd`), checked by `oidong_test` and `xanadu_fauna_test`; the six dairies in `dairy-yaks.jpg` in the notes folder.
+- `oidong_test` still fails two checks (111 pass): with the local Xanadu and Qiblai packs fewer stand-in plants are found than the test expects.
+- `oidong.tscn` crashed twice on the RTX 5060 out of video memory ("Can't create buffer", VkResult -2), once with the plants on and once with
+  `--no-flora`; it ran with `--no-flora --no-monastery --no-shrines --no-life`. Not looked into.
+- The Oidong yard yak (`xa_fauna.gd` `_build_yak`) is a crude figure of plain ellipsoids; it shows now that it stands in the open.
 - 35 of the 37 village house kinds get one and the same room from all three seeds, so two houses of a kind are furnished alike. The three web pages that
   inline the rooms (Longsong, oidong-highrift, xanadu-oidong-highrift) were not rebuilt.
 - Failing with the old furniture and the new alike: `xa_theodiga_town_test` and `erewhon_test` (buildings drawn as plain massing; for Theodiga, the
