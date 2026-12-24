@@ -53,14 +53,16 @@ func take(p_holder: Node3D, p_fig: KCharFigure, p_who: String, p_ground: Callabl
 	position = at
 	yaw = holder.rotation.y
 	rotation = Vector3(0.0, yaw, 0.0)
-	# (whatever moves this node moves the figure's holder with it, the same frame: a body laid, carried or held by
-	# krator/party/kcaptives.gd is posed through this node, and its bones read back at once)
+	# (whatever moves this node moves the figure's holder with it, at once: a body laid, carried or held by
+	# krator/party/kcaptives.gd is posed through this node, and its bones read back in the same call. The engine tells of
+	# this node's own move at once, of one it makes with its parent only later in the frame)
 	set_notify_transform(true)
+	set_notify_local_transform(true)
 	return self
 
 
 func _notification(what: int) -> void:
-	if what == NOTIFICATION_TRANSFORM_CHANGED:
+	if what == NOTIFICATION_TRANSFORM_CHANGED or (what == NOTIFICATION_LOCAL_TRANSFORM_CHANGED and is_inside_tree()):
 		sync_holder()
 
 
