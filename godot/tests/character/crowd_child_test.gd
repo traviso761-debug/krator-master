@@ -8,8 +8,9 @@ extends SceneTree
 ## between steps: the head joint's height above the ball of the foot and the leg's length are the hand-made child's, and so
 ## are the drawn skin, the clothes and the ground under them; the middle, far and shared-pose tiers are a child's too; two
 ## children of one age share their meshes, which are no bigger than a grown figure's; a child whose clothes are not in the
-## checkout is not drawn; a grown figure is as it was. (A seated one's skirt: crowd_lap_test.gd.) PASS or FAIL per check;
-## without the git-ignored character pieces only the record's own numbers are checked.
+## checkout is not drawn; a grown figure is as it was; and a child, in the crowd or by hand, is no taller in the step a clip
+## that plays once ends in. (A seated one's skirt: crowd_lap_test.gd.) PASS or FAIL per check; without the git-ignored
+## character pieces only the record's own numbers are checked.
 const KCharFar := preload("res://krator/character/kchar_far.gd")
 const KCharMid := preload("res://krator/character/kchar_mid.gd")
 const BODIES := ["mpfb_male", "mpfb_female"]
@@ -19,6 +20,7 @@ const HEIGHT_TOL := 0.01         # of the hand-made child's: the head joint abov
 const LEG_TOL := 0.02            # hip to knee to ankle
 const SKIN_TOL := 0.02           # the drawn skin's height, sole to crown
 const SKIN_MEAN := 0.012         # metres: how far a drawn skin vertex lies from the hand-made child's, on average
+const NOD_TOL := 0.05            # metres the head goes in the step a nod ends (the full step leaves the posture off in it: 3 cm)
 
 var crowd: Node3D = null
 var cam: Camera3D = null
@@ -334,6 +336,26 @@ func _child(fig: KCharFigure, hand: KCharFigure, who: String, g: Dictionary) -> 
 					worst = ap
 					worst_nm = String(part["key"]).get_file()
 	ok(who + ": its %d pieces are the child's size" % n, n >= 2 and worst < SKIN_MEAN * 1.5, "the worst, %s, %.1f mm off on average" % [worst_nm, worst * 1000.0])
+	var ends := [_at_end(fig, false), _at_end(fig, true), _at_end(hand, false), _at_end(hand, true)]
+	ok(who + ": is no taller in the step a clip ends in", ends.max() < NOD_TOL, "the head goes %d mm on the light step, %d on the full; by hand %d and %d" % ends.map(func(x: float) -> int: return roundi(x * 1000.0)))
+
+
+## how far the head goes, up or down, in the step a clip that plays once ends in
+func _at_end(fig: KCharFigure, full: bool) -> float:
+	var head := fig.skeleton.find_bone("Head")
+	fig.play("idle")
+	fig.play("nod")
+	var was := INF
+	for k in 400:
+		if full:
+			fig._process(1.0 / 30.0)
+		else:
+			fig.step_crowd_lod(1.0 / 30.0, true)
+		var y := fig.skeleton.get_bone_global_pose(head).origin.y * fig.skeleton.scale.x
+		if fig._clip != "nod":
+			return absf(y - was)
+		was = y
+	return INF
 
 
 ## a child whose top this checkout has not got is not drawn (the pieces are git-ignored); with it, it is

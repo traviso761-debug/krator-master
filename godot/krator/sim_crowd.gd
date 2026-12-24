@@ -73,7 +73,7 @@ var _far_poses := {}                        # "body|clip|phase" (a child's body:
 ## props.json record names (the left by default) while it is set, and gives the figure back its own hold when it is cleared
 ## (the goods a carrier walks with: Esper's bag, es_sim_layer.gd)
 var carry_props: bool = false
-var near_ik_max: int = -1                  # external pool: the most figures a frame given the near pose (hands on their props, the garments' caps: 0.15 ms each); -1 = every figure within 18 m, as before
+var near_ik_max: int = -1                  # external pool: the most figures a frame given the near pose (hands on their props: 0.03 to 0.05 ms each, a step without it 0.01 standing and 0.03 walking); -1 = every figure within 18 m, as before
 var _far_spent_us: int = 0
 var _far_frame: int = 0
 var spawn_batch_per_frame: int = 1          # Amortizes initial mesh bind setup smoothly (1 NPC/frame); call flush_spawns() for immediate build

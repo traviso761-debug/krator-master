@@ -6,9 +6,8 @@ extends SceneTree
 ## Both bodies, grown and nine years old, in the clips a town's people sit, ride and row in. On the light step, at its near
 ## pose and past it: the cloth covers the thighs, and falls from the knees (it does not stand out past them like a tent). In
 ## the far mesh it covers the thighs of a sitter and of a walker, what it hangs over does not show through it, and it hangs on
-## the body's own joints alone, so that a far figure can still share its pose. A figure that stands or walks past the near pose has its cloth at rest, and one that
-## stands up again has it back there to the last bit. PASS or FAIL per check; a garment whose git-ignored piece is not in the
-## checkout is skipped.
+## the body's own joints alone, so that a far figure can still share its pose. PASS or FAIL per check; a garment whose
+## git-ignored piece is not in the checkout is skipped. (crowd_hang_test.gd: one that stands, walks or gets up again.)
 const KCharFar := preload("res://krator/character/kchar_far.gd")
 const SEATS := ["sit", "sit_floor", "sit_drink", "sit_crosslegged", "camel_ride", "row"]
 # body, years (0: grown), top, legs, the garment looked at: its slot
@@ -52,7 +51,8 @@ func _process(_dt: float) -> bool:
 	return true
 
 
-func _figure(row: Array) -> KCharFigure:
+## a crowd figure of a row's body and years in its top and its legs, or null: one of the two is not in this checkout, or not worn
+static func dressed(root: Node, row: Array) -> KCharFigure:
 	var fig := KratorSimCrowd.create_cached_figure(row[0])
 	root.add_child(fig)
 	fig.set_process(false)
@@ -66,25 +66,26 @@ func _figure(row: Array) -> KCharFigure:
 		rec["age"] = float(row[1])
 	fig.apply(rec)
 	fig.cloth = false
+	for slot: String in ["torso", "legs"]:
+		var it: Variant = KChar.item(fig.record, fig.kit, slot)
+		if it == null or not FileAccess.file_exists("%s/%s" % [fig.dir, it["glb"]]):
+			fig.free()
+			return null
 	return fig
 
 
 func _one(row: Array) -> bool:
 	var who := "%s, %s, %s" % [row[0], "grown" if row[1] == 0 else "%d years" % row[1], row[2] if row[4] == "torso" else row[3]]
-	var fig := _figure(row)
-	for slot: String in ["torso", "legs"]:
-		var it: Variant = KChar.item(fig.record, fig.kit, slot)
-		if it == null or not FileAccess.file_exists("%s/%s" % [fig.dir, it["glb"]]):
-			print("SKIP  ", who, ": its ", slot, " piece is not in this checkout")
-			fig.free()
-			return false
+	var fig := dressed(root, row)
+	if fig == null:
+		print("SKIP  ", who, ": a piece of it is not in this checkout")
+		return false
 	var worn: Array[MeshInstance3D] = []
 	for mi: MeshInstance3D in fig._live.values():
 		var part: Dictionary = mi.get_meta("part") if mi.has_meta("part") else {}
 		if part.get("role") == "armour" and String(part.get("slot", "")) == row[4]:
 			worn.append(mi)
 	ok(who + ": is worn", not worn.is_empty())
-	var rest := _bones(fig, true)
 	for near: bool in [true, false]:
 		var least := 1.0
 		var most := 0.0
@@ -94,8 +95,8 @@ func _one(row: Array) -> bool:
 			fig.step_crowd_lod(0.4, true)
 			for k in 8:
 				fig.step_crowd_lod(0.05, near)
-			var tri := _drawn(fig, worn)
-			var c := _covered(fig, tri)
+			var tri := drawn(fig, worn)
+			var c := covered(fig, tri)
 			var t := _past_knee(fig, tri)
 			if c < least:
 				least = c
@@ -106,12 +107,6 @@ func _one(row: Array) -> bool:
 		var where := who + (": seated, at the near pose" if near else ": seated, past the near pose")
 		ok(where + ", the thighs are covered", least >= COVER, "at least %d %% (%s)" % [roundi(least * 100.0), at[0]])
 		ok(where + ", the cloth falls from the knees", most <= TENT, "out past them by at most %.2f of a thigh (%s)" % [most, at[1]])
-	# up again, and off on foot: at rest to the last bit, as if it had never sat
-	for clip: String in ["idle", "walk"]:
-		fig.play(clip)
-		for k in 8:
-			fig.step_crowd_lod(0.05, false)
-		ok("%s: past the near pose, once it %s, its cloth is at rest again" % [who, "stands" if clip == "idle" else "walks"], _bones(fig, false) == rest)
 	# the far mesh, of this garment alone
 	for mi: MeshInstance3D in fig._live.values():
 		mi.visible = worn.has(mi)
@@ -128,7 +123,7 @@ func _one(row: Array) -> bool:
 			for k in 8:
 				fig.step_crowd_lod(0.05 if clip != "walk" else 0.13, false)
 				if clip == "walk" or k == 7:
-					var c := _covered(fig, _drawn(fig, [far]))
+					var c := covered(fig, drawn(fig, [far]))
 					if c < least:
 						least = c
 						at = clip
@@ -153,20 +148,8 @@ func _one(row: Array) -> bool:
 	return true
 
 
-## the cloth's own bones: as they are, or (rest) as a figure that is only stood still has them
-func _bones(fig: KCharFigure, rest: bool) -> Array:
-	if rest:
-		fig.play("idle")
-		for k in 4:
-			fig.step_crowd_lod(0.05, false)
-	var out := []
-	for b in range((fig.skel["joints"] as Array).size(), fig.skeleton.get_bone_count()):
-		out.append([fig.skeleton.get_bone_pose_position(b), fig.skeleton.get_bone_pose_rotation(b)])
-	return out
-
-
 ## the triangles of some of a figure's meshes, three corners each, where its skeleton has them
-func _drawn(fig: KCharFigure, meshes: Array) -> PackedVector3Array:
+static func drawn(fig: KCharFigure, meshes: Array) -> PackedVector3Array:
 	var sk := fig.skeleton
 	var tri := PackedVector3Array()
 	for mi: MeshInstance3D in meshes:
@@ -191,7 +174,7 @@ func _drawn(fig: KCharFigure, meshes: Array) -> PackedVector3Array:
 
 
 ## the share of a figure's thighs, from the front round to the outside (as it stands), that has one of the triangles before it
-func _covered(fig: KCharFigure, tri: PackedVector3Array) -> float:
+static func covered(fig: KCharFigure, tri: PackedVector3Array) -> float:
 	var sk := fig.skeleton
 	var hit := 0
 	var n := 0
@@ -223,11 +206,11 @@ func _shows(fig: KCharFigure, over: MeshInstance3D, under: MeshInstance3D) -> fl
 	for p: Vector3 in over.mesh.surface_get_arrays(0)[Mesh.ARRAY_VERTEX]:
 		hem = minf(hem, p.y)
 	var low := maxf(y[1], hem) + 0.1 * thigh
-	var cloth := _drawn(fig, [over])
+	var cloth := drawn(fig, [over])
 	var a := under.mesh.surface_get_arrays(0)
 	var rest: PackedVector3Array = a[Mesh.ARRAY_VERTEX]
 	var ix: PackedInt32Array = a[Mesh.ARRAY_INDEX]
-	var tri := _drawn(fig, [under])
+	var tri := drawn(fig, [under])
 	var shown := 0.0
 	var all := 0.0
 	for t in range(0, tri.size(), 3):
