@@ -9,6 +9,7 @@ extends SceneTree
 ##    and keep right (the negative: a route with keep_right off does not keep right)
 ##  - Solta, Esper and Mantis on their own ground: every junction has its patch, and the carriageway round it is paved and stands
 ##    over the ground (the negative: the patch as one coarse fan, without its arms' missed ground, leaves more of it bare)
+##  - a town of 400 ways and 24,000 points: its graph in seconds (each way against those near it, not against all of them)
 ##  - the road grade levels a way across a slope, leaves the ground past its shoulder, a skipped bed and a street alone
 
 const EsTown := preload("res://esper/es_town.gd")
@@ -34,6 +35,7 @@ func _initialize() -> void:
 	for t: String in ["solta", "esper", "mantis"]:
 		_town(t)
 	_loop()
+	_many()
 	_grade()
 	print("kways: %d failed" % fails)
 	quit(1 if fails else 0)
@@ -423,6 +425,30 @@ func _side_index(ways: Array, G: Dictionary) -> Dictionary:
 
 ## a closed way (a ring road: its first point its last) with a spur: the graph closes it on one node, routes go round it either
 ## way, and the lanes keep right all the way round
+## 100 blocks of four crossing ways, 60 points each, the blocks apart: every segment against every other took a minute in Jabal
+## (717 ways, 32,000 points; 2026-12-23), and about half that here
+func _many() -> void:
+	var ways: Array = []
+	for b in 100:
+		var o := Vector2((b % 10) * 200.0, (b / 10) * 200.0)
+		for w in 4:
+			var pts: Array = []
+			for k in 60:
+				var along := -59.0 + 2.0 * k
+				var q := o + (Vector2(along, -20.0 + 40.0 * w) if w < 2 else Vector2(-20.0 + 40.0 * (w - 2), along))
+				pts.append([q.x, q.y])
+			ways.append({"pts": pts, "w": 5.0, "cls": "side"})
+	var t0 := Time.get_ticks_msec()
+	var G := KWays.graph(ways)
+	var ms := Time.get_ticks_msec() - t0
+	_ok((G["nodes"] as Array).size() == 1200 and (G["edges"] as Array).size() == 1200, "400 ways in 100 blocks: 4 crossings and 8 ends a block, 12 pieces (%d nodes, %d edges)" % [(G["nodes"] as Array).size(), (G["edges"] as Array).size()])
+	_ok(ms < 6000, "  in seconds (%d ms)" % ms)
+	# the negative: ways that only just reach one another are not passed over as apart
+	var near := KWays.graph([{"pts": [[0.0, 0.0], [50.0, 0.0]], "w": 5.0, "cls": "side"}, {"pts": [[25.0, 2.9], [25.0, 60.0]], "w": 5.0, "cls": "side"}])
+	var far := KWays.graph([{"pts": [[0.0, 0.0], [50.0, 0.0]], "w": 5.0, "cls": "side"}, {"pts": [[25.0, 3.1], [25.0, 60.0]], "w": 5.0, "cls": "side"}])
+	_ok((near["edges"] as Array).size() == 3 and (far["edges"] as Array).size() == 2, "  a way ending 2.9 m short of another meets it; 3.1 m short does not (%d and %d pieces)" % [(near["edges"] as Array).size(), (far["edges"] as Array).size()])
+
+
 func _loop() -> void:
 	var ring := []
 	for k in 25:

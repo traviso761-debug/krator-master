@@ -28,6 +28,11 @@ static func graph(ways: Array, snap := SNAP_M) -> Dictionary:
 			if pl.is_empty() or pl[-1].distance_to(q) > 0.05:
 				pl.append(q)
 		lines.append(pl)
+	# each way's bounds: two ways apart are passed over whole (every segment against every other took a minute in a town of
+	# 700 ways and 32,000 points: Jabal, 2026-12-23). A hair wide, for the ways that only touch
+	var boxes: Array[Rect2] = []
+	for pl: PackedVector2Array in lines:
+		boxes.append(_bounds(pl).grow(0.05))
 	# the cuts on each way: [arc length, point]; its own ends first
 	var cuts: Array = []
 	for i in lines.size():
@@ -49,15 +54,20 @@ static func graph(ways: Array, snap := SNAP_M) -> Dictionary:
 			# an end of A on B (a T): cut B there and move A's end onto it
 			for e in 2:
 				var pe: Vector2 = A[0] if e == 0 else A[-1]
+				if not boxes[j].grow(maxf(snap, hw_b)).has_point(pe):
+					continue
 				var nb := _nearest(B, pe)
 				if float(nb["d"]) <= maxf(snap, hw_b):
 					(cuts[j] as Array).append([float(nb["s"]), nb["p"]])
 					var ce: Array = cuts[i]
 					ce[0 if e == 0 else 1][1] = nb["p"]
 			# A crossing B (an X), once a pair
-			if j > i:
+			if j > i and boxes[i].intersects(boxes[j], true):
 				var sa := 0.0
 				for k in A.size() - 1:
+					if not Rect2(A[k], Vector2.ZERO).expand(A[k + 1]).intersects(boxes[j], true):
+						sa += A[k].distance_to(A[k + 1])
+						continue
 					var sb := 0.0
 					for m in B.size() - 1:
 						var x: Variant = Geometry2D.segment_intersects_segment(A[k], A[k + 1], B[m], B[m + 1])
@@ -69,11 +79,21 @@ static func graph(ways: Array, snap := SNAP_M) -> Dictionary:
 					sa += A[k].distance_to(A[k + 1])
 	# the junctions: every cut point, merged within MERGE_M
 	var nodes: Array = []
+	var cells := {}          # MERGE_M cell -> the nodes in it: the first made within MERGE_M is in the point's cell or one beside it
 	var node_of := func(p: Vector2) -> int:
-		for n in nodes.size():
-			if ((nodes[n] as Dictionary)["p"] as Vector2).distance_to(p) <= MERGE_M:
-				return n
+		var c := Vector2i((p / MERGE_M).floor())
+		var first := -1
+		for dx in range(-1, 2):
+			for dy in range(-1, 2):
+				for n: int in (cells.get(c + Vector2i(dx, dy), []) as Array):
+					if (first < 0 or n < first) and ((nodes[n] as Dictionary)["p"] as Vector2).distance_to(p) <= MERGE_M:
+						first = n
+		if first >= 0:
+			return first
 		nodes.append({"p": p, "arms": []})
+		if not cells.has(c):
+			cells[c] = []
+		(cells[c] as Array).append(nodes.size() - 1)
 		return nodes.size() - 1
 	var edges: Array = []
 	for i in lines.size():
@@ -298,6 +318,15 @@ static func _len(pl: PackedVector2Array) -> float:
 	for k in range(1, pl.size()):
 		L += pl[k - 1].distance_to(pl[k])
 	return L
+
+
+static func _bounds(pl: PackedVector2Array) -> Rect2:
+	if pl.is_empty():
+		return Rect2()
+	var r := Rect2(pl[0], Vector2.ZERO)
+	for q in pl:
+		r = r.expand(q)
+	return r
 
 
 ## the point s metres along
