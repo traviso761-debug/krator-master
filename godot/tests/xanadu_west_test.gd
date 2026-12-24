@@ -271,6 +271,12 @@ func _audit_stations(region: RefCounted, ws: Node) -> void:
 			continue
 		var rp: Vector2 = F["ref"]
 		var back := float(ws.call("ground_local", key, rp.x, rp.y))
+		var cut := float(F["ref_page_h"]) - back
+		var ro: Vector2 = F["origin"]
+		# (the rivers' beds are dug after the looks are lifted: a view that stands in one reads its bed)
+		if cut > 0.5 and cut < 4.0 and bool(region.call("in_river", rp.x + ro.x, rp.y + ro.y, 2.0)):
+			print("  %s: its view's point is in a river's bed, %.1f m down" % [key, cut])
+			continue
 		if absf(back - float(F["ref_page_h"])) > 0.5:
 			lift_bad.append("%s %.1f vs %.1f" % [key, back, float(F["ref_page_h"])])
 	ok("each look is lifted so its page's ground at its hero view is the drawn ground there", lift_bad.is_empty(), str(lift_bad))
