@@ -1520,9 +1520,15 @@ static func _uses(k: Kit, z: Node3D) -> void:
 		host.call("bow")
 		host.call("toast", "The Gatekeeper", "The hands are up, the palms are out, the eyes are shut. It means welcome. It is also how one stops a cart.", 9.0)
 		return true, {"sub": "Thirteen metres of gold leaf, in black water", "reach": 3.4})
-	z.call("use", Vector3(9.0, 0.9, -16.2), "Look at the bales", func(_c: Dictionary) -> bool:
+	# the porters' stone has on it what the boat has brought and nobody has carried in yet (sn_sim_plan.gd, near.dock): an hour's worth of
+	# bales in the morning, nothing by noon; and it is asked after accordingly
+	var bales := func() -> bool: return host.get("sim") != null and int((host.get("sim") as Node).call("pieces_at", "near.dock", "eternian_mulberry_paper_ream_bale")) > 0
+	z.call("use", Vector3(9.1, 0.9, -16.7), "Look at the bales", func(_c: Dictionary) -> bool:
 		host.call("toast", "This morning's", "Paper going in. Under your hand it is still cold from the canal. Nobody here has seen any come out.", 8.0)
-		return true, {"sub": "The porters set down here and go no farther", "reach": 2.8})
+		return true, {"sub": "Those who bring it set it down here and go no farther", "reach": 2.8, "until": func() -> bool: return not bool(bales.call())})
+	z.call("use", Vector3(9.1, 0.9, -16.7), "Look at the stone", func(_c: Dictionary) -> bool:
+		host.call("toast", "The porters' stone", "What comes up from the canal is set down here at seven, and carried in from here by others before noon. The ones who bring it have never seen the hall. The ones who carry it in have never seen the boat.", 10.0)
+		return true, {"sub": "Those who bring things set them down here and go no farther", "reach": 2.8, "until": bales})
 
 
 ## (for the turntable, tools/see_part.gd: one of its trees, a barrow with its load, the three booths' things need a zone and are not here)

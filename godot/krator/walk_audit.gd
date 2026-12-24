@@ -279,6 +279,20 @@ func near(p: Vector3, d: float, dy := 1.0, least := 0.0) -> int:
 	return best
 
 
+## every reached cell within d metres of p on the flat, its floor within dy of p
+func around(p: Vector3, d: float, dy := 1.0) -> PackedInt32Array:
+	var out := PackedInt32Array()
+	var c := Vector2i(roundi(p.x / step), roundi(p.z / step))
+	var n := int(ceilf(d / step))
+	for dx in range(-n, n + 1):
+		for dz in range(-n, n + 1):
+			for i: int in (_at.get(c + Vector2i(dx, dz), PackedInt32Array()) as PackedInt32Array):
+				var q := pos[i]
+				if absf(q.y - p.y) <= dy and Vector2(q.x - p.x, q.z - p.z).length() <= d:
+					out.append(i)
+	return out
+
+
 ## the way from a to b over what was flooded ([] for none)
 func path(a: Vector3, b: Vector3) -> PackedVector3Array:
 	var i := near(a, 2.0, 1.2)

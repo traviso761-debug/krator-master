@@ -178,10 +178,11 @@ static func surface(a: Array, lv: int, crease: float) -> Array:
 
 
 ## the same mesh with its UVs in metres, for the house's materials: each surface keeps its own unwrapping and is given its own size
-## (the square root of what it covers in the world over what it covers in the picture). s: the scale it stands at
+## (the square root of what it covers in the world over what it covers in the picture). s: the scale it stands at. but: the surfaces that keep
+## a picture of their own, a plaque for one, and its UVs with it (for two drafts every station's plaque showed one corner of itself)
 static var _metres := {}
-static func metres(src: Mesh, s := 1.0) -> Mesh:
-	var id := "%d|%.4f" % [src.get_instance_id(), s]
+static func metres(src: Mesh, s := 1.0, but := []) -> Mesh:
+	var id := "%d|%.4f|%s" % [src.get_instance_id(), s, but]
 	if _metres.has(id):
 		return _metres[id][1]
 	var out := ArrayMesh.new()
@@ -190,7 +191,7 @@ static func metres(src: Mesh, s := 1.0) -> Mesh:
 		var v: PackedVector3Array = a[Mesh.ARRAY_VERTEX]
 		var u: PackedVector2Array = a[Mesh.ARRAY_TEX_UV] if a[Mesh.ARRAY_TEX_UV] != null else PackedVector2Array()
 		var ix: PackedInt32Array = a[Mesh.ARRAY_INDEX] if a[Mesh.ARRAY_INDEX] != null else PackedInt32Array(range(v.size()))
-		if u.size() == v.size():
+		if u.size() == v.size() and not si in but:
 			var aw := 0.0
 			var au := 0.0
 			for t in range(0, ix.size() - 2, 3):

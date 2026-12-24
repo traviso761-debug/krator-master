@@ -197,6 +197,7 @@ func _start_day(why: String) -> void:
 		_release(c)
 		c["place"] = str(c["home"])
 		c["at_node"] = int((places[c["home"]] as Dictionary)["node"])
+	_plan_jobs()      # (with the day, not at its next full hour: what the boat had brought lay on its stone till the boat took it home)
 	for c: Dictionary in citizens:
 		if _pail_ahead(c):
 			_take_pail(c)
@@ -550,8 +551,8 @@ func _stock_at(pid: String) -> Dictionary:
 
 func _seed_stocks() -> void:
 	for pid: String in KEEP:
-		for g: String in KEEP[pid]:
-			_put(places[pid], g, float(KEEP[pid][g]))
+		for g: String in KEEP[pid]:      # (the near side's store as a boat finds it: a day's bread short)
+			_put(places[pid], g, float(KEEP[pid][g]) * (0.72 if pid == "near.store" else 1.0))
 	_put(places["farm"], "greens", 14.0)
 	_put(places["reg.desks"], "files", 6.0)
 	_put(places["reg.desks"], "paper", 30.0)
@@ -987,7 +988,8 @@ func _arrive_now(c: Dictionary) -> void:
 	c["seg_m"] = 0.0
 	c["t0"] = clock_min
 	c["t1"] = clock_min
-	c["task_end"] = minf(float(c["task_end"]), clock_min + 3.0 + 27.0 * _h(int(c["i"]), 41)) if str(c["act"]) in ["WORK", "SIT", "SOCIALIZE", "LEAN", "READ"] and str(c["role"]) != "clerk" else float(c["task_end"])
+	# (a load is lifted now, too: two porters stood at their stone for as long as the walk to it would have taken them)
+	c["task_end"] = minf(float(c["task_end"]), clock_min + 3.0 + 27.0 * _h(int(c["i"]), 41)) if str(c["act"]) in ["WORK", "SIT", "SOCIALIZE", "LEAN", "READ", "FETCH", "DELIVER"] and str(c["role"]) != "clerk" else float(c["task_end"])
 
 
 func _release(c: Dictionary) -> void:
@@ -1464,6 +1466,8 @@ func _plan_jobs() -> void:
 			var room := room_for(store, g) - _job_kg("*", store, g)
 			while left > 0.3 and room > 0.3:
 				var k := minf(26.0, minf(left, room))
+				if left - k > 0.0 and left - k < 2.5 and k > 5.0:      # (nobody is sent for a handful: the last two loads share it)
+					k = left * 0.5
 				_add_job("porter", side, dock, store, g, k, -200.0)      # (before the round of the wards, but not before an empty chest)
 				left -= k
 				room -= k
@@ -1515,7 +1519,7 @@ func _caravan_in(cv: Dictionary) -> void:
 	for g: String in KEEP[store]:
 		var want := maxf(0.0, float(KEEP[store][g]) * 1.15 - float((places[store]["stock"] as Dictionary).get(g, 0.0)))
 		var q := floorf(minf(want, _room(cv["cargo"], cv["cap_kg"], cv["cap_m3"], g)) * 10.0) / 10.0
-		if q > 0.0:
+		if q >= (0.5 if g == "tea" else 2.5):      # (nor does a boat bring one)
 			cv["cargo"][g] = q
 			_book("imported", g, q)
 			cost += q * float(PRICE.get(g, 0.4))

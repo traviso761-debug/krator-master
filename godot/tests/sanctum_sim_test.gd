@@ -173,17 +173,37 @@ func _run() -> void:
 	var hungry0 := int(mt["hungry"])
 	var hungry_from := float(sim.get("clock_min"))
 	var bed_off := -1
+	var undrawn := PackedStringArray()      # (what lies on a dock and has no piece there to be seen as)
+	var most := {"near.dock": 0, "far.dock": 0}
+	var left := -1.0
 	for q in 30 * 4:
 		sim.call("step_minutes", 15.0)
 		var hr := fposmod(float(sim.get("clock_min")) / 60.0, 24.0)
 		if absf(hr - 2.0) < 0.13:
 			bed_off = int(sim.call("off_bed_sleepers"))
+		for pid: String in most:
+			var lies: Dictionary = sim.call("_stock_at", pid)
+			var kg := 0.0
+			var n := 0
+			for g: String in lies:
+				kg += float(lies[g])
+				n += 0 if float(lies[g]) < 1e-3 or SimPlan.BOX.has(g) else 1
+			for e: Dictionary in ((sim.get("places") as Dictionary)[pid]["containers"] as Array):
+				var here := int(sim.call("pieces_at", pid, str(e["prop"])))
+				most[pid] = int(most[pid]) + here
+				n += maxi(0, here - int(e["n"]))
+			if n > 0:
+				undrawn.append("%s at %.1f h: %s" % [pid, hr, lies])
+			if pid == "near.dock" and absf(hr - 11.0) < 0.13:
+				left = kg
 		for c: Dictionary in cits:
 			var p: Vector3 = (sim.call("citizen_pos", c) as Dictionary)["pos3"]
 			if (str(c["side"]) == "near") != (p.z > 40.0):
 				crossed[c["id"]] = p
 	ok("at two in the morning every sleeper is in his bed", bed_off == 0, str(bed_off))
 	ok("nobody of one people is ever on the other's side", crossed.is_empty(), str(crossed).left(200))
+	ok("what is set down on a dock is drawn there, to the last sack", undrawn.is_empty() and int(most["near.dock"]) > 0 and int(most["far.dock"]) > 0, "%s %s" % [most, "; ".join(undrawn).left(300)])
+	ok("and by eleven it has been carried in", left >= 0.0 and left < 1e-3, "%.1f kg left on the porters' stone" % left)
 	var who := PackedStringArray()
 	for c: Dictionary in cits:
 		if float(c.get("went_hungry", -1.0)) > hungry_from and who.size() < 4:

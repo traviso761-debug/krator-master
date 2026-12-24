@@ -187,5 +187,11 @@ One round of cures was made of it, and no third critic was asked: what is open n
 - **Then ask what is drawn and cannot be seen.** The lamps of that board were there, all forty-two, inside the board. No picture shows what is not in it. So a test draws lines of sight to every front of every surface from
   wherever one can stand (`--part=unseen`): 8,800 things out of reach of any eye, nearly all of them honest, and among them the gold lines of four ceilings, in the plaster since the first day; a lamp above a lintel; books in a
   cushion. It had been the same mistake each time: an offset worked out by hand beside a profile that knew it.
+- **What a sentence says must be there when it is read.** In the great atrium one is asked to look at the bales, and in the picture from that prompt there was a bare stone. The sim had 187 kg on it. Nobody had told the drawing,
+  and once it was told, the goods lay there untouched all morning: the porters' loads had been planned before the day began, and the day began by clearing them. One prompt, one picture, and behind it three faults in two layers, each with a
+  green test of its own. The sim's test now stands at that stone for a day and compares the kilograms with the sacks (`tests/sanctum_sim_test.gd`).
+- **Look at a thing while it is not there.** The lift is in five of the standard pictures, and each time the cage is at home. The pictures from the prompts "Call the lift" are the first that were taken at a landing without
+  it: at the farms a gate alone on an open floor, and anybody could have walked in under the cage; on the walks, two hundred metres up, a gate with eighteen centimetres of air to each hand; and on the Balconies one of the
+  guide's brackets lay across the floor and through the rail. Behind the air there was a collider, so every test had been green. It has gateposts now, a pit, a rail, and a lever to pull.
 - **The cures are where the new faults are.** Of the last round's own work the tests found a counter nobody could get behind, a stand across a way, two doors drawn inside out, a slit in a ceiling and a
   clock without a body. All of it was in pictures that had been looked at and passed.

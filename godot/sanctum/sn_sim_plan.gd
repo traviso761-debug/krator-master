@@ -332,8 +332,12 @@ func _near_side() -> void:
 	for q: Array in [[19.55, -62.0, 0.5], [19.55, -62.75, 0.5], [19.6, -63.5, 0.4], [20.6, -61.15, 1.0], [21.75, -61.75, -0.55], [16.6, -61.4, 0.5]]:      # (round the table, and one by himself)
 		spot(pr, P.call(q[0], q[1]), yaw_of("petitions", PI * float(q[2])), "lobby.e")
 	var dk := place("near.dock", "dock", "the porters' stone in the south atrium", "gate", "gate.dock", {"side": "near"})
-	for j in 6:
-		spot(dk, at("gate", Vector3(5.6 + 0.9 * (j % 3), 0, -15.0 + 1.1 * int(j / 3.0))), PI, "gate.dock")
+	for j in 6:      # (at the stone, their faces to it)
+		spot(dk, at("gate", Vector3(8.72, 0, -14.0 - 0.88 * j)), yaw_of("gate", PI * 0.5), "gate.dock")
+	# (as much as the boat can bring when the store is bare: CANAL_RUN)
+	holds(dk, "generic_sack", 10, at("gate", Vector3(9.58, 0.72, -14.72)), yaw_of("gate", PI * 0.5))
+	holds(dk, "eternian_mulberry_paper_ream_bale", 4, at("gate", Vector3(9.56, 0.72, -16.55)), yaw_of("gate", -PI * 0.5))
+	holds(dk, "generic_storage_jar", 2, at("gate", Vector3(9.56, 0.72, -18.0)), yaw_of("gate", PI * 0.5))
 	# the atrium: a way round the pool; people out of the files for the air, by twos at its kerb and by threes and fours on the stones,
 	# and none on the white ones
 	for j in 6:
@@ -785,7 +789,9 @@ func _farm() -> void:
 		spot(st, w(0, -5.0 + 1.6 * j, 21.95, 75.0), wyaw(0, PI), "fm.4.0")
 	var dk := place("far.dock", "dock", "the trunk's freight landing", "well", "fm.core0", {"door3": w(0, -9.6, 22.4, 75.0)})
 	for j in 4:
-		spot(dk, w(0, -11.4 + 1.1 * j, 21.0, 75.0), wyaw(0, PI), "fm.core0")
+		spot(dk, w(0, -8.9 + 1.0 * j, 22.35, 75.0), wyaw(0, PI), "fm.core0")
+	holds(dk, "generic_sack", 8, w(0, -7.0, 23.7, 75.0), wyaw(0))
+	holds(dk, "generic_storage_jar", 2, w(0, -5.3, 23.65, 75.0), wyaw(0))
 
 
 func _roll() -> void:

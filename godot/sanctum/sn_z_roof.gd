@@ -50,6 +50,11 @@ static func materials(mats: Object) -> void:
 	mm.set_shader_parameter("sun", SUN)
 	mats.call("add", "straw", {"lib": "reed.mat.woven", "tile": 0.22, "tint": "c79a4e", "sat": 0.8, "macro_k": 0.2, "rough_add": 0.1, "nscale": 0.9, "spec": 0.15})
 	mats.call("add", "mir.d", {"mat": mm, "gi": Color(0.6, 0.65, 0.7)})
+	# (one of them lies on its back, to be cleaned. As one of the dish's it took itself for upright, and there was a lawn in it and no sky)
+	var mu: ShaderMaterial = mm.duplicate()
+	mu.set_shader_parameter("lying", Vector4(0.0, 0.957, 33.6, 1.0))
+	mu.set_shader_parameter("thumb", Vector3(-0.52, 0.957, 34.44))
+	mats.call("add", "mir.up", {"mat": mu, "gi": Color(0.6, 0.65, 0.7)})
 	for q: String in ["mir.hot", "mir.far"]:
 		var f := ShaderMaterial.new()
 		f.shader = load("res://sanctum/shaders/sn_facet.gdshader")
@@ -775,7 +780,7 @@ static func _facet(k: Kit) -> void:
 	k.prism("cel", Plan.hexagon(1.40), -0.11, 0.004, {"bot": true, "top": false})
 	k.prism("gilt", Plan.hexagon(0.85), -0.135, -0.11, {"bot": true, "top": false})
 	k.prism("brz", Plan.hexagon(0.78), -0.20, -0.135, {"bot": true, "top": false})
-	k.flat("mir.d", Plan.hexagon(1.33), 0.002)
+	k.flat("mir.up", Plan.hexagon(1.33), 0.002)
 	k.band("gilt", Plan.hexagon(1.40), Plan.hexagon(1.33), 0.004)
 	# a cloth, where it was put down
 	var rows: Array = []
@@ -1197,7 +1202,7 @@ static func _white_way(c: Dictionary) -> void:
 ## snow against the foot of something, a to b, going out into its shade: w how far, h how deep where it leans
 static func _drift(k: Kit, a: Vector2, b: Vector2, out: Vector2, w: float, h: float, sd: float) -> void:
 	var L := a.distance_to(b)
-	var n := maxi(4, int(L / 0.28))
+	var n := maxi(4, int(L / 0.11))      # (six steps to the noise's smallest wave: at two its edge was sawn, not melted)
 	var g := FastNoiseLite.new()
 	g.seed = 40 + int(sd * 10.0)
 	g.frequency = 0.40
@@ -1217,6 +1222,18 @@ static func _drift(k: Kit, a: Vector2, b: Vector2, out: Vector2, w: float, h: fl
 		rows.append(row)
 	var up := (Vector3(out.x, 0, out.y)).cross(Vector3(b.x - a.x, 0, b.y - a.y)).y
 	k.sheet("snow", rows, false, 1.0 if up > 0.0 else -1.0)
+	# (and what it has left behind as it drew back)
+	for j in int(L / 0.8):
+		var s := (j + 0.5 + 0.9 * g.get_noise_1d(j * 7.3 + 200.0)) * 0.8
+		var o := g.get_noise_1d(j * 11.7 + 400.0)
+		if o < -0.05 or s < 0.8 or s > L - 0.8:
+			continue
+		var ww := w * clampf(0.76 + 0.62 * g.get_noise_1d(s), 0.32, 1.25)
+		var r := 0.045 + 0.20 * o
+		var q := a + (b - a) / L * s + out * (ww + r * 1.3 + 0.03)
+		k.push(Transform3D(Basis(Vector3.UP, atan2(-(b - a).y, (b - a).x) + o * 2.0) * Basis.from_scale(Vector3(1.0 + 1.6 * absf(o), 1.0, 0.75)), Vector3(q.x, 0, q.y)))
+		k.lathe("snow", PackedVector2Array([Vector2(r, -0.012), Vector2(r * 0.93, 0.006), Vector2(r * 0.66, 0.016), Vector2(r * 0.3, 0.022), Vector2(0.0, 0.024)]), 11)
+		k.pop()
 
 
 ## it lies where nothing north of it lets the sun in: under the last parapet all winter, behind the wells' walls, behind the tea
@@ -1498,6 +1515,6 @@ static func _uses(c: Dictionary) -> void:
 		z.call("lean", out * 25.2 + Vector3(0, 1.0, 0), out * 24.2 + Vector3(0, 1.75, 0), out * 2.9 + Vector3(0, -34.0, 0), "Look down", "Lean out over the rail",
 			"Two hundred and ten metres", "Six rings of alabaster leaf, and at the bottom of them a coin of light with people on it. None of them is looking up. It would be like looking at the sun.")
 	# the head of the terrace's stair, and the back of the mirror that stands there
-	z.call("use", Vector3(cos(c["away"]), 0.0, sin(c["away"])) * 60.9 + Vector3(0, TER + 1.2, 0), "Lay a hand on its back", func(_c: Dictionary) -> bool:
+	z.call("use", Vector3(cos(c["away"]), 0.0, sin(c["away"])) * (R2 - 0.05) + Vector3(0, TER + 1.2, 0), "Lay a hand on its back", func(_c: Dictionary) -> bool:
 		host.call("toast", "Cold", "The other side of it is holding the sun. Through the bronze comes a slow ticking, as of a ship at anchor: the metal, growing on one side and not on the other.", 11.0)
 		return true, {"sub": "From up here the whole choir has its back to you", "reach": 2.4})

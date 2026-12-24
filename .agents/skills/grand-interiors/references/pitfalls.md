@@ -61,6 +61,8 @@ What was seen, why, and what cured it. Most cost an hour the first time.
 | A shadow thrown by a wide lamp has a saw's edge | a cone of 74 degrees each way lays its shadow map across 49 m at 7 m: 5 cm a texel | `shadow_blur` 1.3 to 2.6, or a narrow lamp for the shadow that matters and a wide one for the rest |
 | A straight door throws a shadow with a round edge | an omni's shadow is by default folded into two bowls, and between far-apart corners a straight line comes out bent | `SHADOW_CUBE` for any small lamp beside walls and doors (six faces, drawn once while nothing moves) |
 | A ceiling carries the shadows of window bars, and no lamp stands where they could come from; a floor under a floor is lit | an area lamp's shadow is folded in the same way, always: the light goes **through** any face that is long beside its distance from the lamp | lay what stands before such a lamp in pieces of 0.3 of their way from it: `sn_kit.gd` does it by itself (`fit`). `tools/folded.py` finds what gets through ("Ask from everywhere", below) |
+| Beside every pilaster of a white room lies a shadow with teeth | an area lamp as wide as a window, with the edge of a small one: what it grazes is drawn in the shadow map's own steps | `shadow_blur` 3 on a lamp that stands for a window; 1 is for a lamp one could hold |
+| In a white room lit through its window the wall the window is in is black | it is the one wall that light does not reach: here it had a third of the others', and the bounce, in cells of half a metre, does not make that up | one weak lamp the size of the opposite wall, facing the window, `spec` 0, out of the bake (`WhiteWalls` in `sn_z_suite.gd`). It says no more than what a white wall does anyway |
 | Cloth that hangs along a lamp's rays is covered in contour lines | the shadow's depth steps, seen edge on | `shadow_bias` 0.06 and `shadow_normal_bias` 2.4 on that lamp |
 | The one tree that stands in the sun is white | leaf cards are painted bright (mean 0.27) and shine through on top of that; a leaf gives back about a seventh | tint the card until its linear mean is 0.10 to 0.15; then the light through it may be generous |
 | Eighteen metres of glowing stone do not light the room before them | a shader's glow is no light, and the bounce is coarse | an area light of the wall's own size, facing the room |
@@ -138,6 +140,31 @@ What was seen, why, and what cured it. Most cost an hour the first time.
 | A colossus is crude, though every part of it is modelled | it was cut for being seen from two metres and is seen from forty | cut it again for the distance: few large planes, one deep shadow under the brow and one under the hood, the smallest thing on it no smaller than two pixels from where one stands |
 | One storey twenty-two times | a shaft is built by a loop | once in every rank two storeys are thrown into one, on each face a storey higher than on the last: an event that climbs. And the dress goes from public at the foot to sealed at the top |
 | One draws a pool's bed and it cannot be seen | the shared fountain lays its own sheet of water over it | look what a shared rig draws before writing the second one: here it had everything one needed, switched off |
+
+## Things drawn many times, and things drawn by others
+
+| Seen | Cause | Cure |
+|---|---|---|
+| Sixteen capsules fall through sixteen glass pipes in the same instant | one mesh drawn sixteen times, its phase in its UVs | whatever moves by TIME takes its start from where the copy stands (`MODEL_MATRIX[3]`), in whole periods of the pattern that must not move |
+| A plaque shows one corner of itself | a loader that lays every surface's UVs in metres for the house's stone, and a surface that keeps a picture of its own | only what gets the house's stuff gets the house's metres (`Smooth.metres(.., but)`). A borrowed model is looked at beside the file it came from |
+| A mirror laid on trestles to be cleaned shows a lawn | the shader took the piece's own +z for its face and worked out what lies before it; this one lay on its back | a shader that knows which way a thing hangs is told when it lies (`lying` in `sn_mirror.gdshader`), or takes the face from the normal |
+| Eight cups of coloured glass on a black table are not there | glass that only takes light away takes nothing from black | a second pass that gives back its sheen: the edge, and what the lamp leaves on the rim (`sn_sheen.gdshader`, `next_pass`) |
+| The edge of melting snow is a row of teeth | an outline out of noise, asked every 28 cm, and the noise's smallest wave is 55 | six points to the smallest wave, not two; and a few crumbs left lying beyond the edge |
+| Across a floor, and through its rail, lies an iron beam | a bracket every ten metres up a 270 m guide, begun two centimetres over a floor: thirteen of them met a wall and one a walk | what repeats up a building begins at a height that lies in **every** storey's edge beam: list the storeys' heights beside the row and read down it |
+| A borrowed bench glitters like sand at one metre | its scans were made to be seen at four, by day | dress it in the house's stone and metal (`HOUSE` in `sanctum.gd`); its pictures and its light stay its own |
+
+## Things one uses
+
+A picture was taken from every prompt, from where the body stands that presses it (`critique.md`, "The views"). It takes longer than the standard views and finds other things, for it stands where a maker
+does not stand to admire. Of 118, some eighteen showed something wrong with the very thing they were about.
+
+| Seen | Cause | Cure |
+|---|---|---|
+| "Address the Heir" is offered behind the Heir's screen, and pressed there it works | a prompt was offered by distance and by which way one looks | the host looks first (`sees()` in `sanctum.gd`): a ray from the eye to the thing, and one from half a metre higher, over a rail; what stops it within a metre is the thing itself. The reach test asks of every prompt whether it can be seen from somewhere (one could not: it hangs in the middle of a clock two metres thick, and says so now, `"wide"`), and prints the ones with a wall beside them |
+| "Lay a hand on its back", and there is nothing within reach | the prompt had been put where the hand would be, not where the mirror is | the prompt sits **on** the thing. The test lists those with nothing solid within 75 cm: ten here, and eight of them honest (a view, a bow, a turn round) |
+| "Call the lift", and nothing to pull | the words were written with the lift's brain, the landing with its floor | whatever is asked for has a handle one can see. If the words say pull, there is a lever |
+| The lift is a fine piece at the storey where it starts, and at the others there is a gate alone in the open, or a gate with eighteen centimetres of air to each hand | everybody who looked at it looked where it stood | **a picture of each stop with the thing elsewhere**: a lift, a boat, a door, a bridge. A shaft wants a rail all round, a sill, and a pit under its lowest floor, or its own floor comes down exactly onto that one |
+| The picture from a prompt shows a pier | the place was the nearest one to stand on | the nearest one from which the thing can be seen: the same `sees()` |
 
 ## Ask from everywhere one can stand
 
@@ -385,6 +412,11 @@ zones must be dumped too; meshes that only cast shadows do not count; the hidden
 | A resident goes home through a blank wall | the wall had been moved and the curtained door had not: the wall is drawn by the room, the door by the residents' plan | whatever two layers both need (a wall's line, a floor's height) is one function in the plan, and both ask it. The coplanar check found this one: the curtain's frame lay in the plane of the wall's back |
 | A line of eighty-four is one man eighty-four times | one pose, one wrap, one place for the hands | three ways to stand and three to be wrapped are nine people, and nobody counts to nine. One sitting on a bale and one bent over a bag do the rest |
 | Two new residents and the audit says two sleep rough | the wards had a bed for everybody there was | whoever is hired gets a bed in the same edit; the shared audit (C8) counts them |
+| One is asked to look at the bales, and there is a bare stone | the sim had the morning's load on that stone and the drawing had never been told: a place whose goods come by boat had no pieces of its own | a place says how many of which pieces it holds (`holds()` in the plan) **even where goods only pass through**, and the sim's test compares, every quarter of an hour for a day: what lies there, what is drawn there |
+| Goods lie an hour before anybody fetches them, only on the day one arrives | the first morning's loads had been planned, and then the day began and cleared all plans | whatever a start clears it plans again, in the same function |
+| Two porters stand at a stone for an hour | placed there at the start, they kept the time their walk to it would have taken | a person set down in the middle of a task gets what is left of the task, not of the way to it |
+| One sack is left on the stone every day | no porter is sent for less than two kilos, and the boat had brought 26.3 | the smallest load is a rule for whoever brings as well as for whoever carries; a remainder is shared between the last two |
+| A prompt is true at ten o'clock and false at noon | its text was written for the hour the pictures are taken at | a prompt that speaks of what the sim keeps asks the sim (`until`), and says something else when it is gone |
 
 ## Cost
 

@@ -360,8 +360,8 @@ func stores() -> void:
 				var t: Transform3D = inv * (at_[i] as Transform3D)
 				var y := t.basis.get_euler().y
 				match str(e["prop"]):
-					"generic_sack", "generic_storage_jar":
-						props.append({"key": e["prop"], "p": t.origin, "ry": y, "s": 1.0, "tag": tag if str(e["prop"]) == "generic_sack" else ""})
+					"generic_sack", "generic_storage_jar":      # (on a dock the jars come and go too)
+						props.append({"key": e["prop"], "p": t.origin, "ry": y, "s": 1.0, "tag": tag if str(e["prop"]) == "generic_sack" or str(pl["kind"]) == "dock" else ""})
 					"container_slatted_crate":
 						figure("res://data/props/trade/container_slatted_crate.glb", t.origin, y, 0.0, {"solid": true})
 					_:

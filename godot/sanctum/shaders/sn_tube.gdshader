@@ -14,10 +14,16 @@ uniform float energy = 5.0;
 uniform vec3 glow = vec3(1.0, 0.66, 0.30);
 uniform float ring = 0.09;
 
+// (a main has a start of its own from sn_kit.tube; the drops over the desks are one mesh drawn sixteen times, and sixteen capsules fell in
+// step: each copy starts as many whole glass lengths on as where it stands says)
+varying flat float own;
+
 float h1(float n) { return fract(sin(n * 12.9898) * 43758.5453); }
 
+void vertex() { own = every * floor(97.0 * h1(dot(MODEL_MATRIX[3].xyz, vec3(0.37, 0.11, 0.73)))); }
+
 void fragment() {
-	float s = -UV.y;
+	float s = own - UV.y;
 	float m = mod(s, every);
 	float w = fwidth(s) + 1e-4;
 	float g = smoothstep(0.0, w, m - ring) * (1.0 - smoothstep(0.0, w, m - glass + ring));

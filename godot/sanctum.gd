@@ -377,13 +377,16 @@ func _house(n: Node3D, s: float) -> void:
 	for g: Node in n.find_children("*", "MeshInstance3D", true, false):
 		var mi := g as MeshInstance3D
 		var own: Array = []
+		var keep: Array = []
 		for si in mi.mesh.get_surface_count():
 			var m: Material = mi.get_active_material(si)
-			own.append(m)
-		mi.mesh = Smooth.metres(mi.mesh, s)
+			var nm := str(m.resource_name).trim_prefix("mat_et_") if m != null else ""
+			own.append(mats.call("mat", HOUSE[nm]) if HOUSE.has(nm) else m)
+			if not HOUSE.has(nm):
+				keep.append(si)
+		mi.mesh = Smooth.metres(mi.mesh, s, keep)
 		for si in own.size():
-			var nm := str((own[si] as Material).resource_name).trim_prefix("mat_et_") if own[si] != null else ""
-			mi.set_surface_override_material(si, mats.call("mat", HOUSE[nm]) if HOUSE.has(nm) else own[si])
+			mi.set_surface_override_material(si, own[si])
 
 
 ## THE STATE'S COLOURS are gold, black, celadon, ash: no red on anything. A model that came with a red stone or a red seal has
@@ -1297,6 +1300,20 @@ func toast(a: String, b: String, secs := 6.0) -> void:
 
 
 # ------------------------------------------------------------------ what a hand can do
+## nothing is offered through a wall ("Address the Heir", to somebody behind the Heir's screen). What stops the look less than a metre from the
+## thing is the thing itself (`wide`: or further, when it is a big one); and the second look, half a metre higher, is over a rail
+func sees(v: Vector3, p: Vector3, wide := 1.0) -> bool:
+	var space := get_world_3d().direct_space_state
+	for up: float in [0.0, 0.55]:
+		var q := PhysicsRayQueryParameters3D.create(v, p + Vector3(0, up, 0))
+		if walker is CollisionObject3D:
+			q.exclude = [(walker as CollisionObject3D).get_rid()]
+		var hit := space.intersect_ray(q)
+		if hit.is_empty() or (hit["position"] as Vector3).distance_to(p) < wide:
+			return true
+	return false
+
+
 func _uses_provider(c: Dictionary) -> Array:
 	var out: Array = []
 	var v: Vector3 = c["viewer"]
@@ -1311,7 +1328,7 @@ func _uses_provider(c: Dictionary) -> Array:
 			if absf(p.y - v.y) > 3.0:
 				continue
 			var f := KInteract.facing(c, p)
-			if f.x > float(u["reach"]) or (f.y < 0.1 and f.x > 1.2):
+			if f.x > float(u["reach"]) or (f.y < 0.1 and f.x > 1.2) or not sees(cam.global_position, p, u.get("wide", 1.0)):
 				continue
 			out.append(KInteract.cand("use", KInteract.score(f.x, f.y, 1.15), str(u["prompt"]), str(u["sub"]), u["act"]))
 	if folk != null and out.is_empty():

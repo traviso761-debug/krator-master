@@ -82,6 +82,10 @@ static func materials(mats: Object) -> void:
 		var tm := ShaderMaterial.new()
 		tm.shader = preload("res://sanctum/shaders/sn_tint.gdshader")
 		tm.set_shader_parameter("tint", VISORS[j])
+		var sheen := ShaderMaterial.new()      # (and what it gives back: from above the first two were a wire with nothing in it)
+		sheen.shader = preload("res://sanctum/shaders/sn_sheen.gdshader")
+		sheen.set_shader_parameter("tint", VISORS[j].lerp(Vector3(0.5, 0.5, 0.5), 0.15))
+		tm.next_pass = sheen
 		mats.call("add", "vis.%d" % j, {"mat": tm, "gi": Color(0.2, 0.2, 0.2), "cast": false})
 	mats.call("add", "g.court", {"s": "sn_glow", "lib": "stone.marble.ashlar", "glow": Vector3(0.88, 0.94, 1.0), "energy": 1.15, "tile": 2.4, "rim": 0.95, "fall": Vector3(0.2, 4.6, 0.16), "lit": 1.0, "gi": Color(0.6, 0.65, 0.7), "emit": Color(0.86, 0.93, 1.0), "e": 0.5})
 	mats.call("add", "musl.day", {"s": "sn_glow", "lib": "cloth.cotton.muslin", "glow": Vector3(0.90, 0.95, 1.0), "energy": 0.52, "tile": 1.4, "rim": 0.22, "lit": 1.0, "gi": Color(0.7, 0.72, 0.74), "emit": Color(0.9, 0.95, 1.0), "e": 0.3})
@@ -1023,7 +1027,7 @@ static func _chamber(c: Dictionary) -> void:
 	var r := _rect(c, x1, zb, x0, za)
 	k.sweep("pnl", r, Kit.prof_steps(3, 0.12, 0.14, false), 4.16, {"closed": true})
 	k.sweep("gilt", r, PackedVector2Array([Vector2(0.10, 0.0), Vector2(0.135, 0.0), Vector2(0.135, 0.03), Vector2(0.10, 0.03)]), 4.27, {"closed": true})
-	k.sweep(glow, r, PackedVector2Array([Vector2(0.10, 0.0), Vector2(0.28, 0.0), Vector2(0.28, 0.02), Vector2(0.10, 0.02)]), 4.584, {"closed": true})      # (it lies ON the third step; for two drafts it lay in it)
+	k.sweep(glow, r, PackedVector2Array([Vector2(0.03, 0.0), Vector2(0.21, 0.0), Vector2(0.21, 0.02), Vector2(0.03, 0.02)]), 4.584, {"closed": true})      # (it lies ON the third step, for two drafts it lay in it; and a hand behind the lip, or its edge is a row of sparks from across the room)
 	k.sweep("pnl", r, Kit.prof_coffer(3, 0.34, 0.12), 4.66, {"closed": true})
 	k.sweep("gilt", _rect(c, x1 + 1.04, zb + 1.04, x0 - 1.04, za - 1.04), PackedVector2Array([Vector2(0.0, 0.0), Vector2(0.05, 0.0), Vector2(0.05, 0.05), Vector2(0.0, 0.05)]), 4.965, {"closed": true})
 	k.flat("night", _rect(c, x1 + 1.0, zb + 1.0, x0 - 1.0, za - 1.0), 5.02, false)
@@ -1616,7 +1620,9 @@ static func _light(c: Dictionary) -> void:
 		_light_on(c)
 	# the bedchamber
 	# (the day in its own court does not wait for anybody to wake)
-	z.call("area", Vector3(-12.85 * m, 2.35, -24.28), Vector3(0, -0.12, 1), 3.3, 3.4, Color(0.80, 0.90, 1.0), 0.50, 13.0, {"fog": 0.7, "spec": 0.5, "shadow": true, "name": "Court"})
+	z.call("area", Vector3(-12.85 * m, 2.35, -24.28), Vector3(0, -0.12, 1), 3.3, 3.4, Color(0.80, 0.90, 1.0), 0.50, 13.0, {"fog": 0.7, "spec": 0.5, "shadow": true, "blur": 3.0, "name": "Court"})      # (a window's shadows are soft: at 1 every pilaster it grazes had teeth)
+	if held:      # (what white panelling gives back to the wall the window is in: a third of what the others have. The grid of the bounce is too coarse for it, and it was a black wall in a white room)
+		z.call("area", Vector3(-12.85 * m, 2.6, -13.1), Vector3(0, 0, -1), 7.4, 4.4, Color(0.80, 0.90, 1.0), 0.055, 11.9, {"fog": 0.0, "spec": 0.0, "nogi": true, "name": "WhiteWalls"})
 	z.call("omni", Vector3(-12.85 * m, 4.4, -25.7), Color(0.88, 0.94, 1.0), 1.1, 4.0, {"att": 0.8, "fog": 0.0, "spec": 0.0})
 	for x: float in [-9.02, -16.68]:
 		_lit(c, z.call("area", Vector3(x * m, 4.56, -18.75), Vector3((-0.55 if x > -12.0 else 0.55) * m, 1, 0), 10.4, 0.12, warm, 5.0, 6.0, {"spec": 0.1, "fog": 0.2}), -19.0)

@@ -467,7 +467,8 @@ static func _walls(k: Kit, z: Node3D) -> void:
 				k.push(Kit.radial(th, 0.0, LIFT_R))
 				k.bx("iron", -0.10, 75.0, minf(s2 * 1.62, s2 * 1.78), 0.10, TOP + 6.0, maxf(s2 * 1.62, s2 * 1.78), 0.0, "tb")
 				for q in 27:
-					k.bx("iron", 0.0, 80.02 + 10.0 * q, minf(s2 * 1.7, s2 * 2.3), 1.0, 80.22 + 10.0 * q, maxf(s2 * 1.7, s2 * 2.3), 0.0, "")
+					# (each on the edge beam of a storey. Half a metre higher one of them lay across the floor of the Balconies, and through their rail)
+					k.bx("iron", 0.0, 79.52 + 10.0 * q, minf(s2 * 1.7, s2 * 2.3), 1.0, 79.72 + 10.0 * q, maxf(s2 * 1.7, s2 * 2.3), 0.0, "")
 				k.pop()
 			k.push(Kit.radial(th, 0.0, 28.0))      # (no pier here, so the floors of two sides leave a gap between them: the floor of its shaft)
 			k.flat("ashd", PackedVector2Array([Vector2(-0.1, 0.0), Vector2(2.60, -1.56), Vector2(3.52, 0.0), Vector2(2.60, 1.56)]), 74.985)
@@ -654,6 +655,50 @@ static func _hole() -> PackedVector2Array:
 	return Plan.ngon(6, 1.84, rad_to_deg(LIFT_A) + 30.0, Vector2(cos(LIFT_A), sin(LIFT_A)) * LIFT_R)
 
 
+## a landing of the cage: two posts beside its gate, as near as they can stand, and on one of them the lever that calls it. (On the walks there were two
+## bollards, a stride before the gate, and nothing beside it: eighteen centimetres of air to each hand, two hundred metres deep; and "Call the lift" had
+## nothing to pull)
+static func _landing(k: Kit, y: float, side: float, key: String) -> void:
+	k.push(Kit.radial(LIFT_A, y, LIFT_R))
+	var x := _gate_x(side)
+	for s: float in [-1.0, 1.0]:
+		k.sb(key, x - 0.10, 0.0, minf(s * 0.76, s * 1.00), x + 0.10, 1.16, maxf(s * 0.76, s * 1.00), 0.012, "b")
+		k.bx("brass", x - 0.12, 1.16, minf(s * 0.74, s * 1.02), x + 0.12, 1.20, maxf(s * 0.74, s * 1.02), 0.01, "")
+	var f := x + side * 0.10
+	k.bx("brass", minf(f, f + side * 0.012), 0.74, 0.82, maxf(f, f + side * 0.012), 1.06, 0.94, 0.003, "")
+	k.tube("brass", PackedVector3Array([Vector3(f, 0.90, 0.88), Vector3(f + side * 0.10, 0.99, 0.88)]), 0.011, 6)
+	k.ball("obs", Vector3(f + side * 0.108, 0.997, 0.88), 0.030, 10)
+	k.pop()
+
+
+static func _gate_x(side: float) -> float:
+	return 1.50 if side > 0.0 else -1.66
+
+
+## where the cage comes through a floor: a bronze rail round the hole, open where the gate is, and a sill to step over
+static func _shaft(k: Kit, y: float) -> void:
+	k.push(Kit.radial(LIFT_A, y, LIFT_R))
+	var hx := Plan.ngon(6, 1.94, 30.0)
+	for j in 6:
+		var a := hx[j]
+		var b := hx[(j + 1) % 6]
+		var m := (a + b) * 0.5
+		if m.x < -1.0 and absf(m.y) < 0.2:
+			continue
+		if y < FY:      # (the farms' is in the corner of two walls: it runs into them, and there is none behind the cage)
+			if m.x > 1.0 and absf(m.y) < 0.2:
+				continue
+			if m.x > 0.2:
+				if a.x > b.x:
+					a = b.lerp(a, 0.63)
+				else:
+					b = a.lerp(b, 0.63)
+		Parts.rails(k, a, b, 0.0, 1.94)
+	k.bx("brz", -1.62, -0.16, -0.92, -1.385, 0.004, 0.92, 0.0, "b")
+	k.pop()
+	_landing(k, y, -1.0, "brz")
+
+
 static func _deck(k: Kit, z: Node3D) -> void:
 	var o := Plan.hexagon(28.0)
 	var e := Plan.hexagon(EYE)
@@ -718,17 +763,7 @@ static func _deck(k: Kit, z: Node3D) -> void:
 		for s: float in [-1.0, 1.0]:
 			Parts.rails(k, Vector2(s * 1.66, -PLT * 0.866 + 0.12), Vector2(s * 3.3, -PLT * 0.866 + 0.12), 0.0, 1.64)
 		k.pop()
-	# the lift's shaft comes up through the square: a bronze rail round the hole, open where the gate is
-	k.push(Kit.radial(LIFT_A, FY, LIFT_R))
-	var hx := Plan.ngon(6, 1.94, 30.0)
-	for j in 6:
-		var m := (hx[j] + hx[(j + 1) % 6]) * 0.5
-		if m.x < -1.0 and absf(m.y) < 0.2:
-			for s: float in [-1.0, 1.0]:
-				k.sb("brz", -1.74, 0.0, minf(s * 0.76, s * 0.99), -1.58, 1.15, maxf(s * 0.76, s * 0.99), 0.02, "b")
-			continue
-		Parts.rails(k, hx[j], hx[(j + 1) % 6], 0.0, 1.94)
-	k.pop()
+	_shaft(k, FY)
 	for j in 6:
 		var a := deg_to_rad(FACES[j])
 		k.push(Kit.facing_in(a, FY, 0.0))
@@ -856,7 +891,15 @@ static func _kiosk(k: Kit, z: Node3D, t: Transform3D) -> void:
 # ------------------------------------------------------------------ the farms, sixty metres under it
 static func _farm(k: Kit) -> void:
 	var o := Plan.hexagon(28.0)
-	k.flat("f.flag", o, 75.0)
+	# the lift ends here, in a shallow pit with a rail round it. (Its gate stood by itself on the open floor, anybody could walk in under the cage, and the
+	# cage's floor came down exactly onto this one)
+	var hole := _hole()
+	for j in 6:
+		for r: PackedVector2Array in Geometry2D.clip_polygons(PackedVector2Array([Vector2.ZERO, o[j], o[(j + 1) % 6]]), hole):
+			k.flat("f.flag", r, 75.0)
+	k.prism("ash", hole, 74.70, 74.996, {"in": true, "top": false})
+	k.flat("ashd", hole, 74.70)
+	_shaft(k, 75.0)
 	k.sol_floor(o, 75.0, 1.0)
 	for i in 6:
 		k.push(Kit.facing_in(deg_to_rad(FACES[i]), 75.0, AP))
@@ -1253,11 +1296,9 @@ static func _walkways(k: Kit, lived: Array) -> void:
 					k.put(Parts.clump(k, "l.palm", 1.1, 1.5, 7, i % 3), Kit.radial(th2, y + 0.45, 30.88))
 		# the step from the gallery's corner to the cage
 		k.push(Kit.radial(LIFT_A, y))
-		k.sb(q[4], LIFT_R + 1.30, -0.16, -0.95, 28.3, 0.004, 0.95, 0.0, "")
-		for s: float in [-1.0, 1.0]:
-			k.bx(q[4], 28.0, 0.0, minf(s * 0.9, s * 1.0), 28.14, 1.1, maxf(s * 0.9, s * 1.0), 0.0, "b")
-			k.sol_box(27.2, 0.0, minf(s * 0.92, s * 1.3), 28.4, 1.1, maxf(s * 0.92, s * 1.3))
+		k.sb(q[4], LIFT_R + 1.385, -0.16, -0.95, 28.3, 0.004, 0.95, 0.0, "")
 		k.pop()
+		_landing(k, y, 1.0, q[4])
 
 
 ## THE HOUSE'S FRONT on the Well, from the walk at its door up to the walk above: the door, the great window over it, three gilt niches. Inside, the
@@ -1389,7 +1430,7 @@ static func _lift(z: Node3D) -> void:
 	for i in STOPS.size():
 		var y: float = STOPS[i][0]
 		var side: float = float(STOPS[i][2])
-		var t := base * Transform3D(Basis(Vector3.UP, PI * 0.5), Vector3(side * (1.50 if side > 0.0 else 1.66), y, 0))
+		var t := base * Transform3D(Basis(Vector3.UP, PI * 0.5), Vector3(_gate_x(side), y, 0))
 		var n: Node3D = z.call("mover", "Landing%d" % i, gate_kit.call(1.27), t, true)      # (it sinks 1.3 m into the floor)
 		land.append({"n": n, "xf": t, "open": 0.0})
 	# the lift's brain
@@ -1413,7 +1454,7 @@ static func _lift(z: Node3D) -> void:
 		return true, {"reach": 1.9, "until": func() -> bool: return int(st["at"]) <= 0 or not bool(st.get("aboard", false))})
 	for i in STOPS.size():
 		var side: float = float(STOPS[i][2])
-		z.call("use", base * Vector3(side * 2.2, float(STOPS[i][0]) + 1.2, 1.15), "Call the lift", func(_c: Dictionary) -> bool:
+		z.call("use", base * Vector3(_gate_x(side) + side * 0.2, float(STOPS[i][0]) + 1.0, 0.88), "Call the lift", func(_c: Dictionary) -> bool:
 			go.call(i)
 			return true, {"reach": 2.8, "sub": str(STOPS[i][1]).capitalize(), "until": func() -> bool: return int(st["to"]) == i or bool(st.get("aboard", false))})
 	(z.get("pticks") as Array).append(func(dt: float) -> void:

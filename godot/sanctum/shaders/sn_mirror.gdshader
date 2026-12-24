@@ -10,8 +10,11 @@ uniform float giant_r = 0.262;       // half its width in the sky, radians
 uniform vec3 deck = vec3(60.0, 345.0, -103.92);   // the roof's middle
 uniform float hollow = 0.0122;       // one over the radius of its curve
 uniform float trim = 0.055;          // how far a hexagon may be off, end to end
+uniform vec4 lying = vec4(0.0);      // w 1: a single face taken down and laid on its back, its middle at xyz in the model: it looks at the sky
+uniform vec3 thumb = vec3(0.0);      // where somebody has touched that one
 varying vec3 wp;
 varying vec3 wn;
+varying vec3 mp;
 varying flat float own;
 
 float h1(uvec3 q) {
@@ -35,7 +38,11 @@ void vertex() {
 	uvec3 q = uvec3(uint(INSTANCE_ID) + 3u, j, 11u);
 	vec2 off = (vec2(h1(q), h1(q + uvec3(5u, 1u, 2u))) - 0.5) * trim;
 	vec3 n = normalize(vec3(-VERTEX.xy * hollow + off, 1.0));
+	if (lying.w > 0.5) {
+		n = normalize(vec3(-(VERTEX.x - lying.x) * hollow, 1.0, -(VERTEX.z - lying.z) * hollow));
+	}
 	wn = normalize(mat3(MODEL_MATRIX) * n);
+	mp = VERTEX;
 	wp = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz;
 	own = h1(q + uvec3(1u, 9u, 4u));
 }
@@ -77,5 +84,11 @@ void fragment() {
 	vec3 n = normalize(wn);
 	vec3 r = reflect(v, n);
 	vec3 c = mix(below(r), sky(r), smoothstep(-0.02, 0.02, r.y));
+	if (lying.w > 0.5) {
+		vec2 t = mat2(vec2(0.88, 0.47), vec2(-0.47, 0.88)) * (mp - thumb).xz;
+		float d = length(t / vec2(0.0095, 0.0130));
+		float ridge = 0.5 + 0.5 * sin(length(t + vec2(0.001, 0.003)) * 3400.0);
+		c = mix(c, vec3(0.34, 0.36, 0.37), (1.0 - smoothstep(0.75, 1.0, d)) * mix(0.34, 0.55, ridge));
+	}
 	ALBEDO = c * vec3(0.90, 0.92, 0.94) * mix(0.86, 1.04, own);      // (and no two were silvered in one bath)
 }

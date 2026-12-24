@@ -240,6 +240,40 @@ func _reach() -> void:
 			if not met:
 				bad.append("%s \"%s\" at %s" % [id, u["prompt"], l(p)])
 	ok("every prompt (%d) is within reach of somewhere one can stand" % many, bad.is_empty(), _list(bad))
+	# ... and there is something there. (Not a fault by itself, a view has a prompt too; but read the list: one asked to lay a hand on what stood a metre further on)
+	var ball := SphereShape3D.new()
+	ball.radius = 0.75
+	var loose: Array = []
+	for id: String in zones:
+		for u: Dictionary in (zones[id].get("uses") as Array):
+			var q := PhysicsShapeQueryParameters3D.new()
+			q.shape = ball
+			q.transform = Transform3D(Basis.IDENTITY, (zones[id] as Node3D).transform * (u["p"] as Vector3))
+			if host.get_world_3d().direct_space_state.intersect_shape(q, 1).is_empty():
+				loose.append("%s \"%s\"" % [id, u["prompt"]])
+	print("       nothing solid within 0.75 m of %d prompts: %s" % [loose.size(), ", ".join(loose)])
+	# ... and with nothing between: the host offers none through a wall (sees()), and none may be lost by that
+	var lost: Array = []
+	var through := 0
+	for id: String in zones:
+		for u: Dictionary in (zones[id].get("uses") as Array):
+			if str(u["prompt"]) in ["Up", "Down"]:
+				continue
+			var p: Vector3 = (zones[id] as Node3D).transform * (u["p"] as Vector3)
+			var all := 0
+			var seen := 0
+			for f: RefCounted in [a] + fine:
+				for i: int in (f.call("around", p - Vector3(0, 1.1, 0), float(u["reach"]), 1.9) as PackedInt32Array):
+					all += 1
+					seen += int(host.call("sees", (f.get("pos") as PackedVector3Array)[i] + Vector3(0, 1.62, 0), p, u.get("wide", 1.0)))
+			if all > 0 and seen == 0:
+				lost.append("%s \"%s\"" % [id, u["prompt"]])
+			elif all > 0 and seen < all:
+				through += 1
+				if verbose or seen < all * 0.8:
+					print("       through a wall: %s \"%s\", from %d of %d places" % [id, u["prompt"], all - seen, all])
+	ok("every prompt can be seen from where it is pressed", lost.is_empty(), _list(lost))
+	print("       %d of %d prompts have places beside them with a wall between: nothing is offered there" % [through, many])
 	if cards != "":
 		_cards()
 	# the pictures the house is judged by. (The square was looked at for two drafts from a storey where no lift stopped: two critics wrote about
@@ -917,7 +951,6 @@ func _at_in(zone: String) -> Vector3:
 ## a picture from every prompt: where one stands to press it, two good steps off if there is room and nothing is in the way
 func _cards() -> void:
 	DirAccess.make_dir_recursive_absolute(cards)
-	var space := host.get_world_3d().direct_space_state
 	var zones: Dictionary = host.get("zones")
 	for id: String in zones:
 		var out: Array = []
@@ -927,16 +960,14 @@ func _cards() -> void:
 			var p: Vector3 = (zones[id] as Node3D).transform * (u["p"] as Vector3)
 			var eye := Vector3.INF
 			for least: float in [2.0, 1.5, 1.0, 0.45]:
+				var bd := INF
 				for f: RefCounted in [a] + fine:
-					var i: int = f.call("near", p - Vector3(0, 1.1, 0), float(u["reach"]) * 0.92, 1.9, least)
-					if i < 0:
-						continue
-					var e := (f.get("pos") as PackedVector3Array)[i] + Vector3(0, 1.62, 0)
-					var hit := space.intersect_ray(PhysicsRayQueryParameters3D.create(e, p))
-					if eye == Vector3.INF or hit.is_empty() or (hit["position"] as Vector3).distance_to(p) < 0.5:
-						eye = e
-						if hit.is_empty() or (hit["position"] as Vector3).distance_to(p) < 0.5:
-							break
+					for i: int in (f.call("around", p - Vector3(0, 1.1, 0), float(u["reach"]) * 0.92, 1.9) as PackedInt32Array):
+						var e := (f.get("pos") as PackedVector3Array)[i] + Vector3(0, 1.62, 0)
+						var d := Vector2(e.x - p.x, e.z - p.z).length()
+						if d >= least and d < bd and bool(host.call("sees", e, p, u.get("wide", 1.0))):
+							bd = d
+							eye = e
 				if eye != Vector3.INF:
 					break
 			if eye == Vector3.INF:

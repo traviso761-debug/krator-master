@@ -13,6 +13,7 @@ func _initialize() -> void:
 	for a: String in OS.get_cmdline_user_args():
 		if a.begins_with("--out="):
 			out = a.substr(6)
+	DirAccess.make_dir_recursive_absolute(out)
 	host = (load("res://sanctum.tscn") as PackedScene).instantiate()
 	root.add_child(host)
 
