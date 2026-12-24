@@ -115,7 +115,6 @@ static func _felt(z: Node3D) -> void:
 	k.put(Parts.glyptodont(k, 2.7, "copr", "iron", "brass"), Transform3D(Basis.IDENTITY, Vector3(0, 0.20, 0)))
 	for s: float in [-1.0, 1.0]:
 		for j in 3:
-			k.lathe_z("g.ember", Vector3(s * 0.0 + (j - 1) * 0.001, 0.0, 0.0), 0.001, 0.001, 6) if false else null
 			var a := Vector3(s * 0.905, 0.62, -0.42 + 0.42 * j)
 			k.ball("g.ember", a, 0.085, 12, 1.0)
 			k.tube("brass", PackedVector3Array([a + Vector3(s * 0.055, 0.10, 0.0), a + Vector3(s * 0.075, 0.0, 0.10), a + Vector3(s * 0.055, -0.10, 0.0), a + Vector3(s * 0.075, 0.0, -0.10), a + Vector3(s * 0.055, 0.10, 0.0)]), 0.014, 6)
@@ -207,8 +206,6 @@ static func _tile(z: Node3D) -> void:
 	Sets.hung(z, r, "wheel", 0.0, 0.0, 13.5, 8.9, 2.3, 11.0, {"r": 1.5, "n": 24, "shadow": false})
 	for q: Array in [[0, -4.6], [0, 4.6], [2, -4.6], [2, 4.6]]:
 		Sets.arm(z, r, q[0], q[1], 2.15, 0.7, 5.0)
-	for q: Array in [[-3.9, -4.6], [3.9, -4.6], [3.9, 4.6], [-3.9, 4.6]]:
-		pass
 	# the merchants' places: four carpets, each with its low table, its scales and its samples
 	var pal: Array = ["bl", "tq", "go", "wh"]
 	for j in 4:
@@ -219,7 +216,6 @@ static func _tile(z: Node3D) -> void:
 		Sets.round_seats(z, r, x, zz, 1.15, 4, ["vt.tq", "da.bl", "sk.wh", "da.go"], 0.78 + j * 0.2)
 	Sets.tray(z, r, -1.4, -4.6, ["sweets", "fruit", "nuts"], {})
 	Sets.tray(z, r, 1.2, 4.9, ["melon", "sweets"], {})
-	z.prop("xanadu_assay_balance", Rooms.p3(r, 4.0, 0.42, -3.3), 0.4, 0.6) if false else null
 	for q: Array in [[-6.4, -5.8, "shangri"], [6.2, -5.9, "cherry"], [-6.4, 5.9, "bell"], [6.2, 5.9, "shangri"]]:
 		Sets.pot(z, r, q[2], q[0], q[1], 0.95, "gz.bl", "gz.wh", 0.38)
 	for q: Array in [[-6.9, -2.2, "iris"], [-6.9, 2.4, "fern"], [6.7, -2.4, "silver"], [6.7, 2.2, "iris"]]:
@@ -265,8 +261,8 @@ static func _cabinet(z: Node3D) -> void:
 			if str(u.get("what", "")) != "niche":
 				continue
 			k.push((r["walls"][j] as Dictionary)["fr"])
-			var nm := Parts.jar(k, 0.46 + 0.10 * float(int(u["n"]) % 3), ["gz.wh", "gz.nv", "gz.tq", "neph"][int(u["n"]) % 4], ["gz.nv", "gilt", "gz.wh", "gilt"][int(u["n"]) % 4])
-			k.put(nm, Transform3D(Basis(Vector3.UP, float(u["n"])), Vector3(float(u["s"]), float(u["y"]), -0.10)))
+			var nm := Parts.jar(k, 0.46 + 0.10 * float(int(u["i"]) % 3), ["gz.wh", "gz.nv", "gz.tq", "neph"][int(u["i"]) % 4], ["gz.nv", "gilt", "gz.wh", "gilt"][int(u["i"]) % 4])
+			k.put(nm, Transform3D(Basis(Vector3.UP, float(u["i"])), Vector3(float(u["s"]), float(u["y"]), -0.10)))
 			k.pop()
 	Sets.hung(z, r, "wheel", 0.0, 0.0, 6.9, 3.5, 1.9, 9.0, {"r": 0.95, "n": 16, "role": {}, "shadow": true})
 	for q: Array in [[0, -4.6], [0, 4.6], [2, -5.0], [2, 4.4], [3, -3.6], [3, 3.6]]:
@@ -379,27 +375,20 @@ static func _behind(z: Node3D) -> void:
 	z.probe(Rooms.p3(u, 0, 2.5, 0), Vector3(17.2, 5.6, 13.2), {"box": true, "interior": true})
 	z.thing({"id": "waiting.rules", "p": Rooms.p3(u, -5.2, 1.0, 1.0), "kind": "read"})
 
-	# the head of the back stair: it goes down to the lamp room
+	# the head of the back stair: thirty-three steps of it are in this wall's thickness, the last eight in the lamp room
 	var s := Rooms.rec(z, "waiting.stair")
-	var hole := Cd.rect2(11.0, -11.0 + 0.2, 13.0, 1.0)
-	Rooms.flat_hole(k, "terr", s["poly"], Cd.rect2(11.1, -7.4, 12.9, 1.0), 0.0)
-	k.sol_floor(Cd.rect2(3.4, -10.8, 11.1, 1.0), 0.0)
-	k.sol_floor(Cd.rect2(12.9, -10.8, 20.4, 1.0), 0.0)
-	k.sol_floor(Cd.rect2(11.1, -10.8, 12.9, -7.4), 0.0)
+	var hole := Sets.well(v2(12.0, -7.459), v2(0, 1), 1.8, 5.634, 9.659, 2.6)
+	Rooms.floor_(z, s, {"key": "terr", "wells": [hole]})
 	Rooms.walls(z, s, PLAIN)
 	Rooms.ceiling(z, s, s["poly"], 5.0, PLAIN["ceil"])
-	Sets.flight(z, Vector3(12.0, 0.0, -7.4), v2(0, 1), 1.8, 7.0, 21.0, {"key": "cu.gy", "wall": "pt.wh", "head": 2.7, "land": 1.4})
-	k.parapet("beam", "ja.k", PackedVector3Array([Vector3(11.0, 0, -7.3), Vector3(11.0, 0, 0.9)]), 1.0, {"gold": "iron"})
-	k.parapet("beam", "ja.k", PackedVector3Array([Vector3(13.0, 0, -7.3), Vector3(13.0, 0, 0.9)]), 1.0, {"gold": "iron"})
+	Sets.flight(z, Vector3(12.0, 0.0, -7.459), v2(0, 1), 1.8, 5.634, 9.659, {"key": "cu.gy", "wall": "pt.wh", "head": 2.6})
+	Sets.well_rail(z, hole, 0.0)
 	Sets.hung(z, s, "glass", 0.0, -2.0, 5.0, 2.2, 1.7, 10.0, {"role": {}, "key": "iron"})
 	Sets.shelves(z, s, 0, -7.9, -3.0, 2.4, ["lamps", "jars", "cloth"])
 	Sets.shelves(z, s, 0, 3.2, 8.0, 2.4, ["cloth", "jars"])
 	z.prop("xanadu_common_workbench", Rooms.p3(s, 6.8, 0, 2.0), -PI * 0.5)
 	z.prop("xanadu_common_tool_rack", Rooms.p3(s, 8.1, 0, -1.2), -PI * 0.5)
 	z.probe(Rooms.p3(s, 0, 2.5, 0), Vector3(17.2, 5.6, 12.0), {"box": true, "interior": true})
-	if hole.is_empty():
-		return
-
 	# the silver room: it is counted every night, and is never the same
 	var v := Rooms.dress(z, "waiting.silver", PLAIN)
 	Sets.shelves(z, v, 0, -8.2, 8.2, 2.9, ["plate", "plate", "jars", "plate"], {"n": 5})

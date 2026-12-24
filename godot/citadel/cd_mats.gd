@@ -47,7 +47,9 @@ const CD := {
 	"ablaq": {"lib": "masonry.ablaq.basalt", "tile": 2.4, "macro_k": 0.35, "nscale": 0.5},
 	"amaz": {"lib": "stone.amazonite", "tile": 1.8, "rough_mul": 0.6, "macro_k": 0.2, "nscale": 0.18, "sat": 0.95},
 	"ammo": {"lib": "stone.ammolite.opalshell", "tile": 1.5, "rough_mul": 0.5, "macro_k": 0.2, "nscale": 0.2, "gain": 1.3, "spec": 0.7},
-	"opal": {"lib": "rock.opal.matrix", "tile": 1.6, "rough_mul": 0.6, "macro_k": 0.2, "nscale": 0.4, "gain": 1.2},
+	"opal": {"cs": "cd_opal", "cell": 0.034, "gi": Color(0.42, 0.55, 0.60)},                                      # (cut and polished: cd_opal.gdshader)
+	"opal.b": {"cs": "cd_opal", "cell": 0.060, "body": Color(0.10, 0.16, 0.26), "deep": Color(0.01, 0.02, 0.05), "fire": 1.15, "gi": Color(0.08, 0.14, 0.24)},      # black opal
+	"opal.m": {"lib": "rock.opal.matrix", "tile": 1.6, "rough_mul": 0.6, "macro_k": 0.2, "nscale": 0.4, "gain": 1.2},
 	"laz": {"lib": "stone.amazonite", "tile": 1.6, "sat": 0.0, "norm": true, "tint": "1b3a96", "rough_mul": 0.6, "macro_k": 0.2, "nscale": 0.15},                   # lazuli
 	"pdur": {"lib": "stone.pietra-dura", "tile": 1.6, "rough_mul": 0.6, "macro_k": 0.15, "nscale": 0.2},
 	"yes": {"lib": "stone.stucco.yeseria", "tile": 1.6, "macro_k": 0.2, "nscale": 1.0},
@@ -101,6 +103,8 @@ const CD := {
 	"nstar": {"lib": "ceiling.night.stars", "tile": 2.6, "macro_k": 0.2, "nscale": 0.4},
 	"cedar": {"lib": "wood.cedar.moorish", "tile": 2.2, "macro_k": 0.15, "nscale": 0.6},
 	"carvw": {"lib": "wood.carved.reddish", "tint": "a8714e", "tile": 1.6, "macro_k": 0.3, "nscale": 0.9},
+	"mail": {"lib": "armor.mail.hamata", "tile": 0.32, "metal": 0.9, "macro_k": 0.1},
+	"plank": {"lib": "wood.softwood", "tile": 1.8, "macro_k": 0.3, "nscale": 0.5, "rough_mul": 0.75, "tint": "f0c88a", "sat": 1.15},
 	"maho": {"lib": "wood.mahogany", "tile": 1.6, "macro_k": 0.3, "nscale": 0.3, "rough_mul": 0.8},
 	"beam": {"lib": "wood.beam", "tile": 1.6, "macro_k": 0.4, "nscale": 0.7},
 	"gate": {"lib": "wood.gate.studded", "tile": 1.6, "macro_k": 0.3, "nscale": 0.9},
@@ -132,6 +136,8 @@ const CD := {
 	"gl.river": {"cs": "cd_glass", "art": "gl_river", "size": Vector2(1.6, 3.2)},
 	"gl.tree": {"cs": "cd_glass", "art": "gl_tree", "size": Vector2(1.6, 3.2)},
 	"gl.flame": {"cs": "cd_glass", "art": "gl_flame", "size": Vector2(1.6, 3.2)},
+	"gl.frost": {"cs": "cd_glass", "lib": "glass.frosted", "size": Vector2(1.2, 1.2), "metres": true},
+	"gl.star": {"cs": "cd_glass", "lib": "glass.frosted", "size": Vector2(1.0, 1.0), "metres": true, "share": 1.6},
 	"gl.oros": {"cs": "cd_glass", "art": "gl_orosi", "size": Vector2(0.9, 0.9), "metres": true},
 	"rg.river": {"cs": "cd_hang", "art": "rg_river", "size": Vector2(4.0, 6.0), "sway": 0.0, "fold": 0.0, "sheen": 0.15, "rough": 0.95, "gold": 0.0},
 	"rg.eye": {"cs": "cd_hang", "art": "rg_eye", "size": Vector2(3.0, 4.5), "sway": 0.0, "fold": 0.0, "sheen": 0.15, "rough": 0.95, "gold": 0.0},
@@ -206,7 +212,15 @@ const CD := {
 	# lamps
 	"g.oil": {"s": "sn_glow", "lib": "stone.alabaster", "glow": Vector3(1.0, 0.50, 0.17), "energy": 1.9, "tile": 0.5, "flick": 1.0, "lit": 1.0},
 	"g.flame": {"s": "sn_glow", "lib": "stone.alabaster", "glow": Vector3(1.0, 0.62, 0.24), "energy": 6.0, "tile": 0.5, "flick": 1.0, "lit": 1.0},
-	"g.ember": {"s": "sn_glow", "lib": "rock.wet.dark", "glow": Vector3(1.0, 0.26, 0.05), "energy": 3.0, "tile": 0.7, "flick": 1.0, "lit": 1.0},
+	"g.amber": {"s": "sn_glow", "lib": "stone.alabaster", "glow": Vector3(1.0, 0.34, 0.05), "energy": 1.9, "tile": 0.5, "flick": 1.0, "lit": 1.0},      # stained lantern glass
+	"g.rose": {"s": "sn_glow", "lib": "stone.alabaster", "glow": Vector3(1.0, 0.09, 0.30), "energy": 1.9, "tile": 0.5, "flick": 1.0, "lit": 1.0},
+	"g.lime": {"s": "sn_glow", "lib": "stone.alabaster", "glow": Vector3(0.50, 0.90, 0.07), "energy": 1.7, "tile": 0.5, "flick": 1.0, "lit": 1.0},
+	"g.sky": {"s": "sn_glow", "lib": "stone.alabaster", "glow": Vector3(0.12, 0.55, 1.0), "energy": 1.9, "tile": 0.5, "flick": 1.0, "lit": 1.0},
+	"g.violet": {"s": "sn_glow", "lib": "stone.alabaster", "glow": Vector3(0.42, 0.12, 1.0), "energy": 2.0, "tile": 0.5, "flick": 1.0, "lit": 1.0},
+	"g.cove": {"s": "sn_glow", "lib": "plaster.white_stucco_02", "glow": Vector3(1.0, 0.62, 0.28), "energy": 1.5, "tile": 1.6, "lit": 1.0},      # plaster with a lamp behind a lip
+	"g.dice": {"s": "sn_glow", "lib": "stone.alabaster", "glow": Vector3(1.0, 0.72, 0.42), "energy": 0.95, "tile": 0.7, "lit": 1.0},      # a lamp inside a block of alabaster
+	"g.star": {"s": "sn_glow", "lib": "metal.steel.hammered", "glow": Vector3(0.52, 0.70, 1.0), "energy": 0.55, "tile": 0.5, "lit": 1.0},      # a lamp of pierced silver, seen from outside
+	"g.ember": {"s": "sn_glow", "lib": "rock.wet.dark", "glow": Vector3(1.0, 0.17, 0.03), "energy": 1.7, "tile": 0.7, "flick": 1.0, "lit": 1.0},
 }
 
 var suns: Array = []      # what the hour turns up and down: [material, its share]
@@ -320,6 +334,8 @@ func mat(key: String) -> Material:
 			m.set_shader_parameter("weave", tex("cloth.rug.pile" if float(s.get("sway", 0.03)) == 0.0 and s.has("art") else "cloth.silk", "roughness"))
 		"cd_leaf", "cd_jali":
 			m.set_shader_parameter("alb", tex(lib, "albedo"))
+		"cd_opal":
+			m.set_shader_parameter("grain", tex("stone.alabaster", "albedo"))
 		"cd_water":
 			m.set_shader_parameter("bed", tex(lib, "albedo"))
 	for k: String in s:

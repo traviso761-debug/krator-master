@@ -812,3 +812,59 @@ static func garland(k: Cd, a: Vector3, b: Vector3, sag: float, keys: Array, r :=
 		if not k.has_part(nm):
 			k.piece(nm, 50.0).ball(str(keys[j % keys.size()]), Vector3.ZERO, r, 7)
 		k.put(nm, Transform3D(Basis(Vector3.UP, j * 1.3), a.lerp(b, t) - Vector3(0, sag * 4.0 * t * (1.0 - t), 0)))
+
+
+# ------------------------------------------------------------------ plaster in steps
+## a rhombus whose sides are stairs, w by h about the origin, n steps a side, clockwise as one faces it
+static func stepped(w: float, h: float, n: int) -> PackedVector2Array:
+	var q: Array = []      # the quarter from the top round to the right
+	for j in n:
+		q.append(Vector2(w * 0.5 * (j + 0.5) / n, h * 0.5 * (n - j) / n))
+		q.append(Vector2(w * 0.5 * (j + 0.5) / n, h * 0.5 * (n - j - 1) / n))
+	q[q.size() - 1] = Vector2(w * 0.5 * (n - 0.5) / n, 0.0)
+	var out := PackedVector2Array()
+	for s: Vector2 in [Vector2(1, 1), Vector2(1, -1), Vector2(-1, -1), Vector2(-1, 1)]:
+		var a := q.duplicate()
+		a.pop_back()
+		if s.x * s.y < 0.0:
+			a.reverse()
+		for p: Vector2 in a:
+			out.append(p * s)
+	return out
+
+
+## an upright polygon standing out from the wall's face, from z0 to z1
+static func raised(p: Cd, key: String, poly: PackedVector2Array, z0: float, z1: float, side := "") -> void:
+	p.plate(key, poly, z1)
+	var acc := 0.0
+	var cw := 0.0
+	for j in poly.size():
+		cw += poly[j].cross(poly[(j + 1) % poly.size()])
+	for j in poly.size():
+		var a := poly[j]
+		var b := poly[(j + 1) % poly.size()]
+		var d := (b - a).normalized()
+		var n := Vector2(-d.y, d.x) if cw < 0.0 else Vector2(d.y, -d.x)
+		p.quad(side if side != "" else key, Vector3(a.x, a.y, z0), Vector3(b.x, b.y, z0), Vector3(b.x, b.y, z1), Vector3(a.x, a.y, z1), Vector3(n.x, n.y, 0))
+		acc += a.distance_to(b)
+
+
+## the Andean cross in plaster, one tray upon another, each in the next of `keys`, a gilt lip between: foot at the origin, w by h, 6 cm proud a tray
+static func chakana(k: Cd, w: float, h: float, keys: Array, trays := 4, steps := 3, eye := "mi.g") -> String:
+	var nm := "chak_%d_%d_%d_%d_%s" % [int(w * 100), int(h * 100), trays, steps, str(hash(keys) % 99999)]
+	if k.has_part(nm):
+		return nm
+	var p := k.piece(nm)
+	p.push(Transform3D(Basis.IDENTITY, Vector3(0, h * 0.5, 0)))
+	for j in trays:
+		var f := 1.0 - float(j) / (trays + 0.35)
+		var z0 := 0.0 if j == 0 else 0.055 * j - 0.01
+		raised(p, "gilt", stepped(w * f, h * f, steps), z0, 0.055 * j + 0.030)
+		raised(p, str(keys[j % keys.size()]), stepped(w * f - 0.05, h * f - 0.05, steps), 0.055 * j, 0.055 * j + 0.055)
+	var r := minf(w, h) * 0.5 * (1.0 - float(trays) / (trays + 0.35)) + 0.10
+	p.push(Transform3D(Basis.IDENTITY, Vector3(0, 0, 0.055 * trays)))
+	p.lathe_z("gilt", Vector3.ZERO, r, 0.05, 28)
+	p.lathe_z(eye, Vector3(0, 0, 0.02), r * 0.74, 0.045, 28)
+	p.pop()
+	p.pop()
+	return nm

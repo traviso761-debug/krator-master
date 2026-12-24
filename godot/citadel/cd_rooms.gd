@@ -126,7 +126,7 @@ static func clear_of(L: float, ops: Array, y0: float, y1: float, m := 0.12) -> A
 
 # ------------------------------------------------------------------ walls
 ## all the walls of a room. o: win: {edge: [op...]} (windows: `open`: the sun comes in; `lamp`: [colour, energy, range] the daylight it gives), more: {edge:
-## [op...]}, only: [edges], t (the colliders), y1. Returns [{a, b, L, fr, ops, h}...] an edge
+## [op...]}, only: [edges], keep: {edge: [[x, w, y, h]...]} (where no unit goes: a stair stands there), t (the colliders), y1. Returns [{a, b, L, fr, ops, h}...] an edge
 static func walls(z: Node3D, r: Dictionary, st: Dictionary, o := {}) -> Array:
 	var k: Cd = z.k
 	var poly: PackedVector2Array = r["poly"]
@@ -156,9 +156,14 @@ static func walls(z: Node3D, r: Dictionary, st: Dictionary, o := {}) -> Array:
 			op["s"] = L * 0.5 + float(op.get("x", 0.0))
 			ops.append(op)
 		var units: Array = [] if (o.get("bare", []) as Array).has(j) else st.get("wall", [])
-		var set_: Array = place(L, ops, units)
+		var full := ops.duplicate()
+		for q: Array in (o.get("keep", {}) as Dictionary).get(j, []):
+			full.append({"s": L * 0.5 + float(q[0]), "w": q[1], "y": q[2], "h": q[3]})
+		var set_: Array = place(L, full, units)
+		if not (o.get("bare", []) as Array).has(j):      # (a second row of them higher up)
+			set_.append_array(place(L, full, st.get("wall2", [])))
 		for u: Dictionary in set_:
-			if str(u["what"]) == "niche":
+			if str(u["what"]) == "niche" or str(u["what"]) == "blind":
 				ops.append(u)
 		e["ops"] = ops
 		var bands: Array = []
@@ -209,7 +214,7 @@ static func place(L: float, ops: Array, units: Array) -> Array:
 			u["s"] = s.x + F * (q + 0.5) / n
 			u["shut"] = true
 			u["of"] = n
-			u["n"] = q
+			u["i"] = q      # (not `n`: that is how fine its arch is)
 			out.append(u)
 	return out
 
@@ -224,8 +229,11 @@ static func unit(z: Node3D, k: Cd, u: Dictionary, h: float) -> void:
 			if u.get("key", "") != "":
 				k.plate(str(u["key"]), l, 0.006, {"pic": u.get("pic", false)})
 			k.mould(str(u.get("frame", "gilt")), l, Cd.prof_rope(u.get("fw", 0.07), u.get("fd", 0.035)), true)
-		"blind":      # a shallow arch with something in it
+		"blind":      # a shallow arch filled with one stuff (an op: `fill`, `fill_d`, `orders`): the wall has it already
 			pass
+		"part":      # something made for the wall, its foot at y: `part` a name, or a list to take in turn
+			var nm: Variant = u["part"]
+			k.put(str(nm[int(u.get("i", 0)) % (nm as Array).size()]) if nm is Array else str(nm), Transform3D(Basis.IDENTITY, Vector3(s, y, 0.0)))
 		"hang":
 			var w: float = u["w"]
 			var key: String = z.mats.call("pic", u["key"], w, float(u["h"]))
@@ -282,6 +290,15 @@ static func floor_(z: Node3D, r: Dictionary, f: Dictionary) -> void:
 		k.flat(pk, hole, y, true, Vector2(q[1], q[2]) * 0.5 - at)
 		if q.size() <= 6 or q[6]:
 			k.band(str(f.get("rim", "brass")), Cd.scaled(hole, 1.0 + 0.10 / (float(q[1]) * 0.5), at), hole, y + 0.0015)
+	if f.has("wells"):      # holes a stair goes down by
+		var holes: Array = (f["wells"] as Array).duplicate()
+		if not hole.is_empty():
+			holes.append(hole)
+		for q: PackedVector2Array in cut(a, holes):
+			k.flat(str(f["key"]), q, y, true, f.get("uo", Vector2.ZERO))
+		for q: PackedVector2Array in cut(p, f["wells"]):
+			k.sol_floor(q, y)
+		return
 	flat_hole(k, str(f["key"]), a, hole, y, true, f.get("uo", Vector2.ZERO))
 	k.sol_floor(p, y)
 
@@ -299,6 +316,25 @@ static func shape(kind: String, w: float, h: float, c: Vector2) -> PackedVector2
 				p.append(c + Vector2(cos(a), sin(a)) * w * 0.5 * (1.0 if j % 2 == 0 else 0.765))
 			return p
 	return Cd.rect2(c.x - w * 0.5, c.y - h * 0.5, c.x + w * 0.5, c.y + h * 0.5)
+
+
+## a polygon less some holes, in pieces without holes in them
+static func cut(poly: PackedVector2Array, holes: Array) -> Array:
+	var out: Array = [poly]
+	for h: PackedVector2Array in holes:
+		var b := Rect2(h[0], Vector2.ZERO)
+		for p in h:
+			b = b.expand(p)
+		var c := b.get_center()
+		var next: Array = []
+		for a: PackedVector2Array in out:
+			for s in 2:
+				for part: PackedVector2Array in Geometry2D.intersect_polygons(a, Cd.rect2(-1e3 if s == 0 else c.x, -1e3, c.x if s == 0 else 1e3, 1e3)):
+					for q: PackedVector2Array in Geometry2D.clip_polygons(part, h):
+						if absf(Cd.area2(q)) > 1e-4:
+							next.append(q)
+		out = next
+	return out
 
 
 ## a level face with a hole in it (cut through the hole's middle, so that no piece has one)
@@ -411,22 +447,40 @@ static func ceiling(z: Node3D, r: Dictionary, top: PackedVector2Array, y: float,
 			var bh: float = c.get("h", 0.28)
 			var n := maxi(2, roundi(M / float(c.get("gap", 1.05))))
 			var key: String = c.get("beam", "lq.cr")
-			var nm := "beam_%s_%d_%d" % [key, roundi(L * 100), roundi(bw * 100)]
-			if not k.has_part(nm):
-				var p := k.piece(nm)
-				p.bx(key, -L * 0.5, -bh, -bw * 0.5, L * 0.5, 0.01, bw * 0.5, 0.0, "tew")
-				var g: String = c.get("gold", "gilt")
-				for s: float in [-1.0, 1.0]:
-					p.bx(g, -L * 0.5, -bh * 0.62, s * bw * 0.5 - (0.0 if s > 0 else 0.008), L * 0.5, -bh * 0.38, s * bw * 0.5 + (0.008 if s > 0 else 0.0), 0.0, "ew" + ("n" if s > 0 else "s"))
-					for j in 3:
-						var x0 := L * 0.5 - 0.62 + 0.17 * j
-						p.bx(str(c.get("bracket", "lq.bl")), minf(s * x0, s * L * 0.5), -bh - 0.09 * (j + 1), -bw * 0.42, maxf(s * x0, s * L * 0.5), -bh - 0.09 * j, bw * 0.42, 0.0, "t" + ("e" if s > 0 else "w"))
-						p.bx(g, minf(s * x0, s * (x0 - 0.012)), -bh - 0.09 * (j + 1), -bw * 0.42, maxf(s * x0, s * (x0 - 0.012)), -bh - 0.09 * j, bw * 0.42, 0.0, "t" + ("e" if s > 0 else "w"))
+			var wells: Array = []      # (as boxes: along the beams from x to y, across them from z to w)
+			for w2: PackedVector2Array in c.get("wells", []):
+				var bb := Rect2(w2[0], Vector2.ZERO)
+				for p2 in w2:
+					bb = bb.expand(p2)
+				wells.append(Vector4(bb.position.y - m.y, bb.end.y - m.y, bb.position.x, bb.end.x) if along else Vector4(bb.position.x - m.x, bb.end.x - m.x, bb.position.y, bb.end.y))
 			for j in n:
 				var u := (j + 0.5) / n
-				var at := Vector3(b.position.x + b.size.x * u, y, m.y) if along else Vector3(m.x, y, b.position.y + b.size.y * u)
-				k.put(nm, Transform3D(Basis(Vector3.UP, PI * 0.5) if along else Basis.IDENTITY, at))
-			k.flat(str(c["board"]), top, y, false)
+				var across := b.position.x + b.size.x * u if along else b.position.y + b.size.y * u
+				var free: Array = [Vector2(-L * 0.5, L * 0.5)]
+				for w4: Vector4 in wells:
+					if across > w4.z - bw * 0.5 and across < w4.w + bw * 0.5:
+						free = Cd._sub(free, [Vector2(w4.x - bw, w4.y + bw)])
+				for f: Vector2 in free:
+					if f.y - f.x > 0.35:
+						var at := Vector3(across, y, m.y + (f.x + f.y) * 0.5) if along else Vector3(m.x + (f.x + f.y) * 0.5, y, across)
+						k.put(_beam(k, key, f.y - f.x, bw, bh, c, f.x <= -L * 0.5 + 0.01, f.y >= L * 0.5 - 0.01), Transform3D(Basis(Vector3.UP, -PI * 0.5) if along else Basis.IDENTITY, at))
+			for w4: Vector4 in wells:      # the timbers round a stair's well, that carry the cut ends
+				for s2 in 2:
+					var v := w4.x - bw * 0.5 if s2 == 0 else w4.y + bw * 0.5
+					if absf(v) < L * 0.5 - bw:
+						var q0 := Vector3(maxf(w4.z - bw, b.position.x), y, m.y + v) if along else Vector3(m.x + v, y, maxf(w4.z - bw, b.position.y))
+						var q1 := Vector3(minf(w4.w + bw, b.end.x), y, m.y + v) if along else Vector3(m.x + v, y, minf(w4.w + bw, b.end.y))
+						var hb := Vector3(0, 0, bw * 0.5) if along else Vector3(bw * 0.5, 0, 0)
+						k.bx(key, q0.x - hb.x, y - bh - 0.02, q0.z - hb.z, q1.x + hb.x, y + 0.01, q1.z + hb.z, 0.0, "t")
+					var a := w4.z - bw * 0.5 if s2 == 0 else w4.w + bw * 0.5
+					var lo := b.position.x if along else b.position.y
+					if a > lo + bw and a < lo + M - bw:
+						if along:
+							k.bx(key, a - bw * 0.5, y - bh, maxf(m.y + w4.x, b.position.y), a + bw * 0.5, y + 0.01, minf(m.y + w4.y, b.end.y), 0.0, "tns")
+						else:
+							k.bx(key, maxf(m.x + w4.x, b.position.x), y - bh, a - bw * 0.5, minf(m.x + w4.y, b.end.x), y + 0.01, a + bw * 0.5, 0.0, "tew")
+			for q: PackedVector2Array in cut(top, c.get("wells", [])):
+				k.flat(str(c["board"]), q, y, false)
 		"tent":
 			k.tent(c["keys"], top, y, m, c.get("h", 1.6), c.get("sag", 0.35), c.get("split", 2), c.get("ring", 0.25))
 			k.sweep(str(c.get("rim", "gilt")), top, PackedVector2Array([Vector2(0, -0.10), Vector2(0.05, -0.08), Vector2(0.05, 0.02)]), y, {"closed": true})
@@ -441,7 +495,7 @@ static func ceiling(z: Node3D, r: Dictionary, top: PackedVector2Array, y: float,
 			k.barrel(str(c["key"]), kind, a, y, -Z, Z)
 			var l := Cd._vault_line(kind, a, y, 8)
 			var n := maxi(1, roundi(Z * 2.0 / float(c.get("gap", 2.4))))
-			for j in n + 1:
+			for j in (n + 1 if c.get("ribs", true) else 0):
 				var zz := clampf(-Z + 2.0 * Z * j / n, -Z + 0.12, Z - 0.12)
 				var q := PackedVector3Array()
 				var nr := PackedVector3Array()
@@ -460,6 +514,25 @@ static func ceiling(z: Node3D, r: Dictionary, top: PackedVector2Array, y: float,
 			dome_over(z, top, y, c)
 			return
 	shade_top(z, r["poly"], r["y"] + r["h"] + 0.45)
+
+
+## a painted beam L long (x), a gilt line along its cheeks, a stepped bracket under each end that rests on a wall
+static func _beam(k: Cd, key: String, L: float, bw: float, bh: float, c: Dictionary, west: bool, east: bool) -> String:
+	var nm := "beam_%s_%d_%d_%d%d" % [key, roundi(L * 100), roundi(bw * 100), int(west), int(east)]
+	if k.has_part(nm):
+		return nm
+	var p := k.piece(nm)
+	p.bx(key, -L * 0.5, -bh, -bw * 0.5, L * 0.5, 0.01, bw * 0.5, 0.0, "tew")
+	var g: String = c.get("gold", "gilt")
+	for s: float in [-1.0, 1.0]:
+		p.bx(g, -L * 0.5, -bh * 0.62, s * bw * 0.5 - (0.0 if s > 0 else 0.008), L * 0.5, -bh * 0.38, s * bw * 0.5 + (0.008 if s > 0 else 0.0), 0.0, "ew" + ("n" if s > 0 else "s"))
+		if not (west if s < 0.0 else east):
+			continue
+		for j in 3:
+			var x0 := L * 0.5 - 0.62 + 0.17 * j
+			p.bx(str(c.get("bracket", "lq.bl")), minf(s * x0, s * L * 0.5), -bh - 0.09 * (j + 1), -bw * 0.42, maxf(s * x0, s * L * 0.5), -bh - 0.09 * j, bw * 0.42, 0.0, "t" + ("e" if s > 0 else "w"))
+			p.bx(g, minf(s * x0, s * (x0 - 0.012)), -bh - 0.09 * (j + 1), -bw * 0.42, maxf(s * x0, s * (x0 - 0.012)), -bh - 0.09 * j, bw * 0.42, 0.0, "t" + ("e" if s > 0 else "w"))
+	return nm
 
 
 ## a dome over a square or any room: the ceiling round it, a ring of cells, a drum with little windows, the dome. c: r, keys (its gores), gores, soffit, ring
@@ -496,8 +569,9 @@ static func dome_over(z: Node3D, top: PackedVector2Array, y: float, c: Dictionar
 			var n: int = c.get("panes", 12)
 			var w := TAU * R / n * 0.42
 			var wh := dh * 0.66
-			var pk: String = z.mats.call("pic", c["glass"], w, wh)
+			var art_: Array = c["glass"] if c["glass"] is Array else [c["glass"]]
 			for j in n:
+				var pk: String = z.mats.call("pic", art_[j % art_.size()], w, wh)
 				var a := TAU * (j + 0.5) / n
 				k.push(Cd.facing_in(a, dh * 0.17, R * cos(PI / seg) - 0.004))
 				var l := Cd.outline("persian", w, wh, 5)

@@ -242,7 +242,7 @@ static func _goods(k: Cd, what: String, x0: float, x1: float, y: float, d: float
 static func flight(z: Node3D, at: Vector3, way: Vector2, w: float, drop: float, run: float, o := {}) -> void:
 	var k: Cd = z.k
 	var f := way.normalized()
-	k.push(Transform3D(Basis(Vector3(-f.y, 0, f.x), Vector3.UP, Vector3(f.x, 0, f.y)), at))      # (z: the way down)
+	k.push(Transform3D(Basis(Vector3(f.y, 0, -f.x), Vector3.UP, Vector3(f.x, 0, f.y)), at))      # (z: the way down)
 	var key: String = o.get("key", "cu.cm")
 	var n := maxi(1, roundi(drop / 0.17))
 	var land: float = o.get("land", 0.0)      # a landing half way
@@ -270,18 +270,20 @@ static func flight(z: Node3D, at: Vector3, way: Vector2, w: float, drop: float, 
 		k.sol_hull(_ramp(w, z1 + land, -mid, run, -drop))
 	else:
 		k.sol_hull(_ramp(w, 0.0, 0.0, run, -drop))
-	if o.has("wall"):
+	if o.has("wall"):      # it goes down through a floor: walls from there down, a ceiling that goes down with the steps
 		var wk: String = o["wall"]
 		var hh: float = o.get("head", 2.6)
+		var zs := minf(run, hh * run / drop)      # where that ceiling leaves the floor above
 		for s: float in [-1.0, 1.0]:
 			var x := s * w * 0.5
-			k.quad(wk, Vector3(x, -drop - 0.02, 0.0), Vector3(x, -drop - 0.02, run), Vector3(x, hh, run), Vector3(x, hh, 0.0), Vector3(-s, 0, 0))
-			k.sol_box(x, -drop, 0.0, x + s * 0.3, hh, run)
-		if o.get("vault", true):      # the ceiling goes down with the steps
-			k.quad(wk, Vector3(-w * 0.5, hh, 0.0), Vector3(w * 0.5, hh, 0.0), Vector3(w * 0.5, hh - drop, run), Vector3(-w * 0.5, hh - drop, run), Vector3(0, -1, 0))
+			k.quad(wk, Vector3(x, -drop - 0.02, 0.0), Vector3(x, -drop - 0.02, run), Vector3(x, 0.0, run), Vector3(x, 0.0, 0.0), Vector3(-s, 0, 0))
+			k.sol_box(minf(x, x + s * 0.3), -drop, 0.0, maxf(x, x + s * 0.3), -0.02, run)
+		if zs < run:
+			k.quad(wk, Vector3(-w * 0.5, 0.0, zs), Vector3(w * 0.5, 0.0, zs), Vector3(w * 0.5, hh - drop, run), Vector3(-w * 0.5, hh - drop, run), Vector3(0, -1, -0.5).normalized())
+		k.quad(wk, Vector3(-w * 0.5, 0.0, 0.0), Vector3(w * 0.5, 0.0, 0.0), Vector3(w * 0.5, -0.20, 0.0), Vector3(-w * 0.5, -0.20, 0.0), Vector3(0, 0, 1))
 	if o.has("rail"):
-		for s: float in o.get("sides", [-1.0, 1.0]):
-			var x := s * (w * 0.5 - 0.05)
+		for s: float in o.get("sides", [-1.0, 1.0]):      # (-1: the left hand as one goes down)
+			var x := -s * (w * 0.5 - 0.05)
 			var line := PackedVector3Array([Vector3(x, 0.92, 0.0), Vector3(x, 0.92 - mid, z1)])
 			if land > 0.0:
 				line.append_array(PackedVector3Array([Vector3(x, 0.92 - mid, z1 + land), Vector3(x, 0.92 - drop, run)]))
@@ -322,6 +324,20 @@ static func _under(k: Cd, w: float, z0: float, y0: float, z1: float, n: int, ris
 static func _ramp(w: float, z0: float, y0: float, z1: float, y1: float) -> PackedVector3Array:
 	var h := w * 0.5
 	return PackedVector3Array([Vector3(-h, y0, z0), Vector3(h, y0, z0), Vector3(-h, y1, z1), Vector3(h, y1, z1), Vector3(-h, y1 - 0.5, z0), Vector3(h, y1 - 0.5, z0), Vector3(-h, y1 - 0.5, z1), Vector3(h, y1 - 0.5, z1)])
+
+
+## the hole a stair needs in the floor it leaves: `head` over the steps, `slab` of floor. The same arguments as `flight`
+static func well(at: Vector2, way: Vector2, w: float, drop: float, run: float, head := 2.5, slab := 0.0) -> PackedVector2Array:
+	var f := way.normalized()
+	var x := Vector2(-f.y, f.x)
+	var l := minf(run, (head + slab) * run / drop)
+	var p := PackedVector2Array([at - x * w * 0.5, at + x * w * 0.5, at + x * w * 0.5 + f * l, at - x * w * 0.5 + f * l])
+	return p
+
+
+## a parapet round three sides of it
+static func well_rail(z: Node3D, hole: PackedVector2Array, y: float, key := "beam", ja := "ja.k", gold := "iron") -> void:
+	(z.k as Cd).parapet(key, ja, PackedVector3Array([Vector3(hole[0].x, y, hole[0].y), Vector3(hole[3].x, y, hole[3].y), Vector3(hole[2].x, y, hole[2].y), Vector3(hole[1].x, y, hole[1].y)]), 1.0, {"gold": gold})
 
 
 # ------------------------------------------------------------------ columns
@@ -427,11 +443,55 @@ static func fill(z: Node3D, r: Dictionary, what: Array, o := {}) -> void:
 				k.pop()
 			"bowl":
 				k.put(Parts.dish(k, ["fruit", "nuts", "sweets", "birds"][j % 4], minf(w * 0.30, 0.22), "gz.wh"), Transform3D(Basis(Vector3.UP, j * 1.1), Vector3(0, 0, b)))
+			"bird":
+				k.put(perch(k, ["gz.tq", "gz.cr", "gz.em", "gz.vi"][j % 4]), Transform3D(Basis(Vector3.UP, 0.7 + j * 1.9), Vector3(0, 0, b)))
 			"wheel":
 				k.push(Transform3D(Basis.IDENTITY, Vector3(0, h * 0.40, -d + 0.05)))
 				k.lathe_z("gilt", Vector3.ZERO, minf(w * 0.30, 0.3), 0.03, 24)
 				k.pop()
 	niches(z, r, one)
+
+
+## a songbird in enamel, 13 cm from beak to tail, its feet at the origin, looking along +z
+static func bird(k: Cd, coat := "gz.tq", beak := "gilt") -> String:
+	var nm := "bird_%s_%s" % [coat, beak]
+	if k.has_part(nm):
+		return nm
+	var p := k.piece(nm)
+	p.tube(coat, PackedVector3Array([Vector3(0, 0.050, -0.045), Vector3(0, 0.048, -0.022), Vector3(0, 0.050, 0.006), Vector3(0, 0.060, 0.026), Vector3(0, 0.074, 0.036)]), [0.010, 0.021, 0.026, 0.021, 0.014], 10, true)
+	p.ball(coat, Vector3(0, 0.082, 0.041), 0.0165, 12, 1.0)
+	p.tube(beak, PackedVector3Array([Vector3(0, 0.081, 0.054), Vector3(0, 0.079, 0.072)]), [0.0055, 0.0008], 6, true)
+	for s: float in [-1.0, 1.0]:
+		p.ball("obs", Vector3(s * 0.0125, 0.086, 0.048), 0.0030, 8, 1.0)
+		p.tube(beak, PackedVector3Array([Vector3(s * 0.009, 0.032, 0.004), Vector3(s * 0.010, 0.0, 0.006)]), 0.0018, 5)
+		# the wing: three rows laid back along the flank
+		for q in 3:
+			var a := Vector3(s * (0.024 - 0.002 * q), 0.062 - 0.007 * q, 0.012 - 0.010 * q)
+			var b := Vector3(s * (0.010 + 0.002 * q), 0.056 - 0.004 * q, -0.074 + 0.006 * q)
+			var m := (a + b) * 0.5
+			var up := Vector3(s * 0.006, 0.010, 0)
+			p.face(beak if q == 1 else coat, PackedVector3Array([a, m + up, b, m - up]), Vector3(s, 0.3, 0))
+			p.face(coat, PackedVector3Array([a, m - up, b, m + up]), Vector3(-s, -0.3, 0))
+	for q in 3:
+		var x := (q - 1) * 0.010
+		var pts := PackedVector3Array([Vector3(x * 0.4, 0.052, -0.040), Vector3(x + 0.006, 0.050, -0.092), Vector3(x, 0.049, -0.104), Vector3(x - 0.006, 0.050, -0.092)])
+		p.face(coat, pts, Vector3.UP)
+		p.face(coat, pts, Vector3.DOWN)
+	return nm
+
+
+## a bird on a gilt branch in a foot of black stone, for a niche: 0.42 m
+static func perch(k: Cd, coat := "gz.tq") -> String:
+	var nm := "perch_" + coat
+	if k.has_part(nm):
+		return nm
+	var b := bird(k, coat, "gilt")
+	var p := k.piece(nm)
+	p.lathe("blk", PackedVector2Array([v2(0.0, 0.0), v2(0.085, 0.0), v2(0.085, 0.035), v2(0.055, 0.05), v2(0.0, 0.055)]), 16)
+	p.tube("gilt", PackedVector3Array([Vector3(0, 0.04, 0), Vector3(0.03, 0.13, 0.0), Vector3(-0.01, 0.22, 0.01), Vector3(0.05, 0.31, 0.0), Vector3(0.13, 0.34, 0.0)]), [0.012, 0.010, 0.008, 0.007, 0.004], 8, true)
+	p.tube("gilt", PackedVector3Array([Vector3(-0.01, 0.22, 0.01), Vector3(-0.07, 0.29, 0.02), Vector3(-0.12, 0.31, 0.02)]), [0.007, 0.005, 0.003], 7, true)
+	p.put_flat(b, Transform3D(Basis(Vector3.UP, 1.2).scaled(Vector3.ONE * 1.25), Vector3(0.055, 0.314, 0.0)), k)
+	return nm
 
 
 ## a pair of boots with curled toes, left at a door

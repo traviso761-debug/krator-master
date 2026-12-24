@@ -177,7 +177,7 @@ static func throne(k: Cd) -> String:
 			p.pop()
 		p.pop()
 	for j in 2:      # two low steps before it
-		p.bx("mb.wh", -0.95, 0.0, 1.40, 0.95, 0.27 - 0.13 * j, 1.72 + 0.30 * j, 0.0, "bs" if false else "b")
+		p.bx("mb.wh", -0.95, 0.0, 1.40, 0.95, 0.27 - 0.13 * j, 1.72 + 0.30 * j, 0.0, "b")
 		p.bx(G, -0.97, 0.235 - 0.13 * j, 1.70 + 0.30 * j, 0.97, 0.275 - 0.13 * j, 1.735 + 0.30 * j, 0.004)
 	# the couch
 	chest(p, -1.46, 0.40, -1.10, 1.46, 0.80, 0.86, "lq.nv", "gz.bl", 9, 6)
@@ -325,4 +325,128 @@ static func standard(k: Cd, hue: String, h := 3.7) -> String:
 		ch.append(v2(cos(TAU * a / 16.0) * (0.13 if a % 2 == 0 else 0.09), h - 1.62 + sin(TAU * a / 16.0) * (0.13 if a % 2 == 0 else 0.09)))
 	p.plate(G, ch, 0.092)
 	p.sol_cyl(Vector3.ZERO, 0.22, h)
+	return nm
+
+
+## one plate of a lamellar coat, 4.6 by 7 cm, hung by its head at the origin, facing +z
+static func _plate(k: Cd, key: String) -> String:
+	var nm := "lam_" + key
+	if k.has_part(nm):
+		return nm
+	var p := k.piece(nm)
+	var l := PackedVector2Array([Vector2(-0.022, -0.052), Vector2(-0.022, 0.0), Vector2(0.022, 0.0), Vector2(0.022, -0.052), Vector2(0.012, -0.068), Vector2(-0.012, -0.068)])
+	p.plate(key, l, 0.006)
+	for j in l.size():
+		var a := l[j]
+		var b := l[(j + 1) % l.size()]
+		var n := Vector2(-(b - a).y, (b - a).x).normalized()
+		p.quad(key, Vector3(a.x, a.y, -0.002), Vector3(b.x, b.y, -0.002), Vector3(b.x, b.y, 0.006), Vector3(a.x, a.y, 0.006), Vector3(n.x, n.y, 0))
+	p.bx("vt.go", -0.004, -0.024, 0.006, 0.004, -0.008, 0.009, 0.0, "n")      # (its lacing)
+	return nm
+
+
+## a coat of lacquered plates on its stand, a round mirror on the breast, a steel cap with a mail curtain and a horsetail: 1.95 m
+static func armour(k: Cd, hue := "cr", trim := "gilt") -> String:
+	var nm := "armour_%s_%s" % [hue, trim]
+	if k.has_part(nm):
+		return nm
+	var pl := _plate(k, "lq." + hue)
+	var pg := _plate(k, trim)
+	var p := k.piece(nm)
+	p.bx("maho", -0.30, 0.0, -0.045, 0.30, 0.07, 0.045, 0.01)
+	p.bx("maho", -0.045, 0.0, -0.26, 0.045, 0.06, 0.26, 0.01)
+	p.bx("maho", -0.032, 0.05, -0.032, 0.032, 1.60, 0.032, 0.004)
+	p.tube("maho", PackedVector3Array([Vector3(-0.25, 1.40, 0), Vector3(0, 1.45, 0), Vector3(0.25, 1.40, 0)]), 0.024, 8, true)
+	# the body under it, in quilted silk
+	p.push(Transform3D(Basis.from_scale(Vector3(1, 1, 0.66)), Vector3.ZERO))
+	p.lathe("vt.bk", PackedVector2Array([Vector2(0.285, 0.50), Vector2(0.255, 0.74), Vector2(0.185, 0.96), Vector2(0.205, 1.18), Vector2(0.215, 1.34), Vector2(0.15, 1.45), Vector2(0.075, 1.50), Vector2(0.075, 1.56)]), 28)
+	p.pop()
+	var ring := func(y: float, rx: float, key: String, lean: float, from: float, to: float) -> void:
+		var n := maxi(4, roundi(rx * (to - from) * 0.86 / 0.043))
+		for j in n:
+			var a := from + (to - from) * (j + 0.5) / n
+			var c := Vector3(cos(a) * rx, y, sin(a) * rx * 0.66)
+			var o := Vector3(cos(a) * 0.66, 0, sin(a)).normalized()
+			p.put_flat(key, Transform3D(Basis(Vector3.UP.cross(o).normalized(), Vector3.UP, o) * Basis(Vector3.RIGHT, -lean), c), k)
+	for j in 7:      # the skirt, split before and behind
+		var t := j / 6.0
+		for s2: float in [0.0, PI]:
+			ring.call(0.92 - 0.058 * j, lerpf(0.205, 0.31, t), pg if j == 6 else pl, 0.20, s2 - PI * 0.5 + 0.13, s2 + PI * 0.5 - 0.13)
+	for j in 7:      # the coat, cut away under the arms from the fourth row up
+		var y := 0.985 + 0.056 * j
+		var rx := lerpf(0.198, 0.228, minf(1.0, j / 5.0))
+		if j < 4:
+			ring.call(y, rx, pl, 0.05, 0.0, TAU)
+		else:
+			for s2: float in [PI * 0.5, PI * 1.5]:
+				ring.call(y, rx, pl, 0.03, s2 - 0.86, s2 + 0.86)
+	p.push(Transform3D(Basis.from_scale(Vector3(1, 1, 0.68)), Vector3.ZERO))
+	p.lathe("vt.go", PackedVector2Array([Vector2(0.200, 0.905), Vector2(0.222, 0.915), Vector2(0.222, 0.955), Vector2(0.200, 0.965)]), 28)
+	p.pop()
+	for s: float in [-1.0, 1.0]:      # the shoulders
+		for j in 5:
+			var t := j / 4.0
+			for q in 6:
+				var v := (q - 2.5) * 0.043
+				var a := lerpf(0.35, 1.35, t)
+				var c := Vector3(s * (0.13 + 0.17 * sin(a)), 1.33 + 0.15 * cos(a), v)
+				var out := Vector3(s * sin(a), cos(a), 0).normalized()
+				var up := Vector3(-s * cos(a), sin(a), 0)
+				p.put_flat(pg if j == 4 else pl, Transform3D(Basis(up.cross(out), up, out), c + out * 0.018), k)
+	p.push(Transform3D(Basis.IDENTITY, Vector3(0, 1.18, 0.172)))
+	p.lathe_z(trim, Vector3.ZERO, 0.098, 0.016, 32)
+	p.lathe_z("mi", Vector3(0, 0, 0.010), 0.082, 0.012, 32)
+	p.pop()
+	# the cap
+	p.push(Transform3D(Basis.IDENTITY, Vector3(0, 1.62, 0)))
+	p.lathe("iron", PackedVector2Array([Vector2(0.125, 0.0), Vector2(0.128, 0.05), Vector2(0.112, 0.11), Vector2(0.070, 0.165), Vector2(0.026, 0.20), Vector2(0.012, 0.235), Vector2(0.0, 0.24)]), 28)
+	p.lathe(trim, PackedVector2Array([Vector2(0.126, -0.012), Vector2(0.136, 0.0), Vector2(0.136, 0.026), Vector2(0.127, 0.036)]), 28)
+	for j in 8:
+		var a := TAU * j / 8.0
+		p.tube(trim, PackedVector3Array([Vector3(cos(a) * 0.128, 0.035, sin(a) * 0.128), Vector3(cos(a) * 0.113, 0.11, sin(a) * 0.113), Vector3(cos(a) * 0.071, 0.166, sin(a) * 0.071), Vector3(cos(a) * 0.026, 0.201, sin(a) * 0.026)]), 0.0045, 5)
+	p.lathe("mail", PackedVector2Array([Vector2(0.118, -0.005), Vector2(0.132, -0.07), Vector2(0.158, -0.15)]), 28, 0.0 - PI * 1.5 + 0.55, PI * 0.5 - 0.55 + 0.0, false)
+	p.lathe(trim, PackedVector2Array([Vector2(0.0, 0.235), Vector2(0.016, 0.24), Vector2(0.016, 0.275), Vector2(0.0, 0.28)]), 12)
+	p.tube("vt." + hue, PackedVector3Array([Vector3(0, 0.27, 0), Vector3(0, 0.33, -0.02), Vector3(0, 0.31, -0.09), Vector3(0, 0.20, -0.15), Vector3(0, 0.07, -0.17)]), [0.008, 0.026, 0.034, 0.026, 0.005], 10, true)
+	p.pop()
+	return nm
+
+
+## a sword 0.92 m long, its point at the origin's far end (+y), flat to z
+static func sword(k: Cd) -> String:
+	var nm := "sword"
+	if k.has_part(nm):
+		return nm
+	var p := k.piece(nm)
+	var edge := PackedVector2Array([Vector2(-0.021, 0.16), Vector2(-0.024, 0.50), Vector2(-0.006, 0.80), Vector2(0.030, 0.92), Vector2(0.028, 0.74), Vector2(0.018, 0.50), Vector2(0.017, 0.16)])
+	for s: float in [-1.0, 1.0]:
+		var mid := PackedVector3Array([Vector3(-0.002, 0.16, s * 0.004), Vector3(-0.003, 0.50, s * 0.004), Vector3(0.011, 0.77, s * 0.003), Vector3(0.030, 0.92, 0)])
+		p.face("silv", PackedVector3Array([Vector3(edge[0].x, edge[0].y, 0), Vector3(edge[1].x, edge[1].y, 0), mid[1], mid[0]]), Vector3(-0.2, 0, s))
+		p.face("silv", PackedVector3Array([Vector3(edge[1].x, edge[1].y, 0), Vector3(edge[2].x, edge[2].y, 0), mid[2], mid[1]]), Vector3(-0.2, 0, s))
+		p.face("silv", PackedVector3Array([Vector3(edge[2].x, edge[2].y, 0), mid[3], mid[2]]), Vector3(-0.2, 0, s))
+		p.face("silv", PackedVector3Array([mid[0], mid[1], Vector3(edge[5].x, edge[5].y, 0), Vector3(edge[6].x, edge[6].y, 0)]), Vector3(0.2, 0, s))
+		p.face("silv", PackedVector3Array([mid[1], mid[2], Vector3(edge[4].x, edge[4].y, 0), Vector3(edge[5].x, edge[5].y, 0)]), Vector3(0.2, 0, s))
+		p.face("silv", PackedVector3Array([mid[2], mid[3], Vector3(edge[4].x, edge[4].y, 0)]), Vector3(0.2, 0, s))
+	p.tube("gilt", PackedVector3Array([Vector3(-0.065, 0.165, 0), Vector3(0, 0.155, 0), Vector3(0.065, 0.165, 0)]), [0.007, 0.012, 0.007], 8, true)
+	p.tube("lq.bk", PackedVector3Array([Vector3(0, 0.15, 0), Vector3(-0.006, 0.09, 0), Vector3(0.004, 0.03, 0)]), 0.013, 8, true)
+	p.ball("gilt", Vector3(0.006, 0.018, 0), 0.020, 10, 0.8)
+	return nm
+
+
+## a rose of swords on a wall, points out, round a boss: n of them, r from the middle to their hilts' ends... the origin its middle
+static func rose(k: Cd, n: int, r := 1.0) -> String:
+	var nm := "rose_%d_%d" % [n, roundi(r * 100)]
+	if k.has_part(nm):
+		return nm
+	var sw := sword(k)
+	var p := k.piece(nm)
+	p.lathe_z("vt.bk", Vector3(0, 0, 0.006), r * 1.05, 0.02, 48)
+	for j in n:
+		var a := TAU * j / n
+		var s := r * 0.80 / 0.92
+		p.put_flat(sw, Transform3D(Basis(Vector3.BACK, a).scaled(Vector3.ONE * s), Vector3(-sin(a) * r * 0.24, cos(a) * r * 0.24, 0.035 + 0.010 * (j % 2))), k)
+	p.lathe_z("gilt", Vector3(0, 0, 0.045), r * 0.27, 0.05, 36)
+	p.lathe_z("lq.cr", Vector3(0, 0, 0.072), r * 0.21, 0.03, 32)
+	p.push(Transform3D(Basis.IDENTITY.scaled(Vector3.ONE * r * 0.19), Vector3(0, 0, 0.09)))
+	p.pop()
+	p.put_flat(k.wheel_part("gilt", 8, 0.10), Transform3D(Basis.IDENTITY.scaled(Vector3.ONE * r * 0.19), Vector3(0, 0, 0.095)), k)
 	return nm

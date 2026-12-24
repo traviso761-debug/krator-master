@@ -140,6 +140,9 @@ func _build_zones() -> void:
 			for p: String in kit.get("parts"):
 				for q: String in (kit.get("parts")[p] as RefCounted).get("bufs"):
 					keys[q] = true
+		for c: Dictionary in z.get("k").get("cols"):
+			if (c["xf"] as Transform3D).basis.determinant() < 0.0:
+				push_warning("citadel: %s: a collider seen in a mirror at %s" % [id, str((c["xf"] as Transform3D).origin)])
 		for q: String in (z.get("wants") as Array):
 			keys[q] = true
 		for q: Dictionary in (z.get("props") as Array):
