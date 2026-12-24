@@ -159,6 +159,11 @@ finds mean and how to mend them; the picture finders are for looking at one.
   each. A room may name what its walls and niches take (`"deep"`, one number or one a side), a link the metres between its two rooms (`"span"`).
 - **Mend the check when it is wrong, never wave its finds through.** It reported curtains, sacks beyond the day's stock, doors standing open, cloths drawn as two
   skins cut along different diagonals. Each took ten minutes to teach it, and the list stayed short enough to be read to the end.
+- **A lamp without a shadow lights the next room through the wall.** Most lamps have none, and must not: a building of 800 would draw nothing else. A servants'
+  passage had one amber wall for two drafts, and both critics liked it. The lamp stood in the antechamber, behind 1.3 m of stone. `--part=lamps` asks each
+  such lamp, from every place one can stand in its reach, whether it can see what it lights: 38 of 610 lit a room they are not in, and hardly anything in their own
+  view of it. Three cures: a shadow (a small omni with `"cube": true`: for a lamp near a wall that is thin); a shorter reach; or, for a lamp that stands for a whole lit floor or pool and so has no
+  one place to throw a shadow from, `"stands": "<what>"`: the check names it and lets it be. **Then look at the room that has lost its light: it wants a lamp of its own, that one can see.**
 - **A camera in a solid sees floating slabs.** Before believing a picture that shows the impossible, ask what stands where the camera does
   (`sanctum/tools/near.py`, nearest face first).
 

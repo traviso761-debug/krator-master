@@ -35,6 +35,7 @@ uniform int worn_n = 0;
 uniform float worn_k = 0.7;
 uniform vec2 worn_to = vec2(1.45, 0.06);       // how much paler; how much duller
 uniform vec3 worn_c = vec3(0.0);               // polished black goes grey where it is walked on: to this (and only then does it show a light that lies on it)
+uniform float worn_rag = 1.0;                  // how ragged its edge is. (On a polished floor it has none: with one, the way down a side aisle was a spill)
 
 float h1(vec2 p) { vec3 q = fract(vec3(p.xyx) * 0.1031); q += dot(q, q.yzx + 33.33); return fract((q.x + q.y) * q.z); }
 float vn(vec2 p) {
@@ -126,7 +127,7 @@ void fragment() {
 		vec2 wh = wear_at(m + org);
 		wk = wh.x;
 		hd = wh.y;
-		wk = smoothstep(0.0, 0.75, wk + (vn(m * 0.9) - 0.5) * 0.34 + (vn(m * 4.3 + 3.0) - 0.5) * 0.12) * worn_k;
+		wk = smoothstep(0.0, mix(1.0, 0.75, worn_rag), wk + ((vn(m * 0.9) - 0.5) * 0.34 + (vn(m * 4.3 + 3.0) - 0.5) * 0.12) * worn_rag) * worn_k;
 		float l = dot(c, vec3(0.2126, 0.7152, 0.0722));
 		c = mix(c, dot(worn_c, vec3(1.0)) > 0.0 ? worn_c * (0.75 + 0.5 * vn(m * 7.0)) * (1.0 + 0.9 * hd) + c : mix(c, vec3(l), 0.35) * worn_to.x + 0.004, wk);
 		ln *= 1.0 - 0.6 * wk;

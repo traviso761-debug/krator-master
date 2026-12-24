@@ -79,7 +79,7 @@ of it, and nobody has marked the building since.
 | B15 | Patches of light with hard edges | Each traced to its cause by switching off one thing at a time (`tools/culprit.gd`). The yellow one on the Roll's black floor was no lamp: a brass sill in daylight, mirrored by the bounced light |
 | B16 | Saw-tooth shadows | The shadow maps are given out by size, in four times the memory (`sn_atlas`) |
 | B17 | Water and marble that mirror nothing | The House's basin has a tiled floor under clear water and a strip of light under its rim; before the black arch of the Unrobing, a hole with a ghost in it, hangs a cloth |
-| B18 | The visor looks like a debug view | Redrawn: what the mask sees is the shaft in its own lead lines, with two readings |
+| B18 | The visor looks like a debug view | The grid is gone. The plane that reads a mask is a sheet of cold light stretched in its frame, brightest at the rim; a line goes down it, and at the height of a face are the two shut lids it wants to be shown. (It is not an overlay, which is how the critic took it: it hangs in the passage and one walks through it) |
 | B19 | The thing to look at is burnt out | The white face under its shaft is cut from a darker stone, which keeps its features where a weaker lamp only made it grey |
 | B20 | Lamps that light nothing, roof lights that are out | A light in every lantern with its pool on floor and ceiling; the panes at the crown of the vault are lit stone, a few of them alive |
 | B21 | The gold colossus is crude | Cut again for the distance it is seen from: a crowned bust over the gate, a figure 14 m high in its pool |

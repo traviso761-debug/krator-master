@@ -127,6 +127,7 @@ const SPEC := {
 	"g.neph": {"s": "sn_glow", "lib": "stone.nephrite", "glow": Vector3(0.42, 1.0, 0.60), "energy": 2.4, "tile": 0.6, "lit": 1.0},
 	"g.bowl": {"both": true, "s": "sn_glow", "lib": "stone.alabaster", "glow": Vector3(1.0, 0.74, 0.46), "energy": 1.05, "tile": 0.8, "rim": 0.55, "lit": 1.0},      # a bowl of alabaster with a lamp in it: stone first, light second
 	"g.cloth": {"s": "sn_glow", "lib": "cloth.cotton.muslin", "glow": Vector3(1.0, 0.74, 0.44), "energy": 1.05, "tile": 0.6, "rim": 0.45, "near": Vector2(0.12, 0.34), "lit": 1.0},      # and a shade of cloth
+	"g.pane": {"s": "sn_glow", "lib": "cloth.cotton.muslin", "glow": Vector3(1.0, 0.74, 0.44), "energy": 2.4, "tile": 0.6, "rim": 0.6, "near": Vector2(0.20, 0.62), "lit": 1.0},      # the cloth stretched under such a lamp, a hand from it: what one sees who stands below, and it was grey
 	"g.shade": {"s": "sn_glow", "lib": "stone.nephrite", "glow": Vector3(0.34, 0.86, 0.50), "energy": 0.32, "tile": 0.4, "lit": 1.0},      # a desk lamp's shade: seen from above it is stone with a light in it
 	"g.cyan": {"s": "sn_glow", "lib": "glass.frosted", "glow": Vector3(0.10, 0.80, 0.95), "energy": 3.6, "tile": 1.0, "rim": 0.9, "lit": 1.0},
 	"g.day": {"s": "sn_glow", "lib": "glass.frosted", "glow": Vector3(0.80, 0.90, 1.0), "energy": 4.0, "tile": 2.0, "rim": 0.85, "lit": 1.0},

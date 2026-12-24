@@ -1497,7 +1497,7 @@ static func _light(z: Node3D) -> void:
 	z.call("omni", Vector3(0, 170.0, 0), sun, 1.9, 58.0, {"att": 0.6, "fog": 0.05, "spec": 0.1, "gi": 0.5})
 	# back off the square: what the lit pool and floor throw up
 	z.call("omni", Vector3(0, FY + 7.0, 0), sun, 1.0, 32.0, {"att": 0.8, "fog": 0.05, "spec": 0.0, "nogi": true})
-	var ca: Light3D = z.call("spot", Vector3(0, FY + 0.4, 0), Vector3(0, FY + 30.0, 0.01), Color(0.86, 1.0, 0.95), 3.6, 48.0, 74.0, {"att": 0.5, "fog": 0.0, "spec": 0.0, "nogi": true, "name": "Caustic"})
+	var ca: Light3D = z.call("spot", Vector3(0, FY + 0.4, 0), Vector3(0, FY + 30.0, 0.01), Color(0.86, 1.0, 0.95), 3.6, 48.0, 74.0, {"att": 0.5, "fog": 0.0, "spec": 0.0, "nogi": true, "name": "Caustic", "stands": "the water round the clock"})
 	ca.light_projector = caustic()
 	z.call("tick", func(dt: float) -> void:
 		ca.rotate_object_local(Vector3.BACK, dt * 0.035))

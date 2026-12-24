@@ -1396,9 +1396,9 @@ static func _lobby(c: Dictionary) -> void:
 		if through:
 			k.flat("ancd", _rect(c, -7.55, dz + s * 0.60, -6.45, dz + s * 0.96), 0.0)      # (it runs on under the lobby's own floor, which lies a finger higher)
 			var cu := "curtain_l%d" % int(s)      # (a part of its own by that name: the walk's audit lets one through a curtain)
-			Parts.curtain(k.part(cu, 0.0), "blkc", 1.02, 2.18, 4, 0.035, s)
+			Parts.curtain(k.part(cu, 0.0), "felt", 1.02, 2.18, 4, 0.035, s)      # (it was black velvet, and the passage ended in a hole)
 			k.put(cu, k.at(Vector3(-7.0 * m, 2.2, dz + s * 0.86), 0.0))
-	_lit(c, z.call("spot", Vector3(-7.15 * m, h - 0.05, dz), Vector3(-7.15 * m, 0, dz), Color(1.0, 0.84, 0.62), 1.7, 4.6, 66.0, {"far": 40.0, "att": 0.8, "edge": 0.8, "fog": 0.2, "spec": 0.05, "nogi": true, "name": "LobbyLamp"}), dz)
+	_lit(c, z.call("spot", Vector3(-7.15 * m, h - 0.05, dz), Vector3(-7.15 * m, 0, dz), Color(1.0, 0.84, 0.62), 1.7, 4.6, 66.0, {"far": 40.0, "shadow": true, "size": 0.04, "att": 0.8, "edge": 0.8, "fog": 0.2, "spec": 0.05, "nogi": true, "name": "LobbyLamp"}), dz)
 	for q: Array in [["LobbyDoor", -5.95], ["BedDoor", -8.36]]:
 		z.call("bronze", q[0], k.at(Vector3(float(q[1]) * m, 0.004, dz), PI * 0.5), 1.6, 3.0, {"key": "wood", "near": 2.2, "speed": 0.8})
 
@@ -1447,7 +1447,7 @@ static func _passage(c: Dictionary) -> void:
 				_s(c, x1 - 0.3, 0.0, ze if ze == za else ze - 0.4, x0 + 0.3, h, ze + 0.4 if ze == za else ze)      # (an end that is drawn is not an end: here one walked out of the house)
 	_b(c, "g.cyan", x0 - 0.012, 0.30, -14.6, x0, 0.345, -6.4, 0.0, "e")
 	for zz: float in ([-9.0] if held else [-9.0, -29.4, -52.0]):
-		z.call("omni", Vector3(-7.0 * m, 2.1, zz), Color(0.86, 0.94, 1.0), 0.34 if not held else 0.12, 5.5, {"att": 1.0, "fog": 0.2, "spec": 0.4})
+		z.call("omni", Vector3(-7.0 * m, 2.1, zz), Color(0.86, 0.94, 1.0), 0.34 if not held else 0.12, 5.5, {"att": 1.0, "fog": 0.2, "spec": 0.4, "shadow": true, "cube": true, "size": 0.05})
 		_b(c, "g.day", -7.06, 2.43, zz - 0.3, -6.94, 2.445, zz + 0.3, 0.0, "t")
 	# (jib doors: a cloth on the passage's side, the panelling on the rooms')
 	for zz: float in ([-1.25] if held else [-1.25, -48.0]):
@@ -1456,6 +1456,9 @@ static func _passage(c: Dictionary) -> void:
 		k.put(cu, _at(c, x0 + 0.65, 2.3, zz, -1.0))
 	if held:
 		return
+	# (at the head of it, before the jib door, a lamp of the house's own: whoever carries a tray has light to turn the handle by)
+	k.put(Parts.bowl(k, 0.24, 0.10), k.at(Vector3(-7.0 * m, h - 0.02, -3.20)))
+	z.call("omni", Vector3(-7.0 * m, h - 0.46, -3.20), Color(1.0, 0.82, 0.56), 1.0, 6.0, {"att": 1.0, "fog": 0.3, "spec": 0.12, "shadow": true, "cube": true, "size": 0.05, "name": "HeadLamp"})
 	_lamp_room(c, x1, x0, h, zb)
 	_b(c, "g.cyan", x0 - 0.012, 0.30, -44.0, x0, 0.345, -36.4, 0.0, "e")
 	_b(c, "ancd", x1 + 0.45, 0.002, zb, x1 + 0.50, 0.010, dz - 0.95, 0.0, "b")
@@ -1569,10 +1572,10 @@ static func _light(c: Dictionary) -> void:
 	box.call(prev, -74.0, -1.0, 26.0)
 	var S := Vector3(m * 0.8769, 0.3827, -0.2910)
 	# (one lamp over the whole suite laid its shadow map across 67 m, 65 mm a point, and every edge of the light was a staircase. So there
-	# are two, each as wide as the windows it is for, and as big as the sun is at that distance: an edge five metres off is 45 mm soft)
+	# are two, each as wide as the windows it is for)
 	for q: Array in ([["Ten", -13.0, 6.3, 4.6]] if held else [["Ten", -13.0, 6.3, 4.6], ["TenOn", -52.75, 4.6, 2.75]]):
 		var to := Vector3(m * HX, q[2], q[1])
-		var sun: Light3D = z.call("spot", to + S * 150.0, to, Color(1.0, 0.80, 0.50), 6.4, 230.0, q[3], {"shadow": true, "fog": 0.0, "att": 0.0, "edge": 0.12, "size": 1.3, "gi": 0.6, "spec": 0.35, "bias": 0.03, "nbias": 0.8, "blur": 0.8, "name": q[0]})
+		var sun: Light3D = z.call("spot", to + S * 150.0, to, Color(1.0, 0.80, 0.50), 6.4, 230.0, q[3], {"shadow": true, "fog": 0.0, "att": 0.0, "edge": 0.12, "size": 1.3, "soft": 0.035, "gi": 0.6, "spec": 0.35, "bias": 0.03, "nbias": 0.8, "blur": 0.8, "name": q[0]})
 		# what it lights in the air: in the antechamber and in the audience room, or in the library. (The two windows behind the screen light
 		# what is behind the screen)
 		var fr := Transform3D(Basis(Vector3(0, 0, -m), Vector3.UP, Vector3(m, 0, 0)), Vector3(m * HX, 0, 0))
@@ -1592,8 +1595,8 @@ static func _light(c: Dictionary) -> void:
 		_lit(c, z.call("area", q[0], q[1], q[2], 0.10, Color(1.0, 0.83, 0.58), 5.2, 5.0, {"spec": 0.1, "fog": 0.2, "far": 30.0}), -3.6)
 	_lit(c, z.call("area", Vector3(-m * 4.72, 4.0, -3.95), Vector3(-m * 0.22, -1, 0), 3.2, 0.10, warm, 9.0, 4.2, {"spec": 0.4, "fog": 0.3}), -4.0)
 	for x: float in [-4.35, 4.35]:
-		_lit(c, z.call("omni", Vector3(x, 2.05, -7.0 if x * m > 0.0 else -0.62), warm, 1.5, 6.4, {"att": 1.0, "fog": 0.2, "spec": 0.2}), -3.5)
-	_lit(c, z.call("spot", Vector3(-m * (HX + 0.21), 2.70, -6.72), Vector3(-m * (HX - 0.75), 0.2, -6.35), Color(1.0, 0.84, 0.60), 2.8, 4.4, 50.0, {"fog": 0.2, "spec": 0.2, "att": 0.8, "edge": 0.9, "name": "Niche"}), -4.5)
+		_lit(c, z.call("omni", Vector3(x, 2.05, -7.0 if x * m > 0.0 else -0.62), warm, 1.5, 6.4, {"att": 1.0, "fog": 0.2, "spec": 0.2, "shadow": true, "cube": true, "size": 0.06}), -3.5)      # (without a shadow it lit the servants' passage, through the wall)
+	_lit(c, z.call("spot", Vector3(-m * (HX + 0.21), 2.70, -6.72), Vector3(-m * (HX - 0.75), 0.2, -6.35), Color(1.0, 0.84, 0.60), 2.8, 4.4, 50.0, {"shadow": true, "size": 0.04, "fog": 0.2, "spec": 0.2, "att": 0.8, "edge": 0.9, "name": "Niche"}), -4.5)
 	# (and down through the foot of the lantern: its own bottom plate, a hand under the lamp in it, kept the whole floor in shadow)
 	_lit(c, z.call("spot", Vector3(0, 5.36, -3.75), Vector3(0, 0.0, -3.76), Color(1.0, 0.84, 0.60), 2.0, 9.5, 58.0, {"shadow": true, "fog": 0.3, "spec": 0.12, "att": 0.8, "edge": 1.3, "size": 0.12, "blur": 1.4, "name": "Under"}), -3.5)
 	# (on the leaves of the door one goes on by, from the beam before it: where to)
@@ -1626,7 +1629,7 @@ static func _light(c: Dictionary) -> void:
 			_lit(c, z.call("omni", Vector3(x * m, 2.35, zz), warm, 0.30, 3.2, {"att": 1.1, "fog": 0.2, "spec": 0.3}), -20.0)
 	if not held:
 		for x: float in [-11.15, -14.55]:
-			z.call("omni", Vector3(x, 1.80, -13.72), warm, 0.55, 5.0, {"att": 1.1, "fog": 0.3, "spec": 0.3})
+			z.call("omni", Vector3(x, 1.80, -13.72), warm, 0.55, 5.0, {"att": 1.1, "fog": 0.3, "spec": 0.3, "shadow": true, "cube": true, "size": 0.05})
 		z.call("spot", Vector3(-12.85, 3.55, -14.42), Vector3(-12.85, 0.7, -14.75), Color(1.0, 0.84, 0.62), 2.6, 5.0, 44.0, {"fog": 0.6, "spec": 0.2, "edge": 0.8, "name": "Crown"})
 		# the room behind the panel: one lamp, whiter than any in the suite; and the line of it that falls out along the wall
 		z.call("spot", LAMP + Vector3(0, -0.01, 0), LAMP - Vector3(0, 1, 0), Color(1.0, 0.955, 0.89), 1.30, 4.6, 77.0, {"att": 0.8, "edge": 0.55, "fog": 0.1, "spec": 0.3, "shadow": true, "size": 0.02, "name": "Cell"})
@@ -1667,7 +1670,7 @@ static func _light_on(c: Dictionary) -> void:
 	_lit(c, z.call("omni", Vector3(VC.x, 3.3, VC.y), Color(1.0, 0.74, 0.46), 0.5, 7.0, {"att": 1.0, "fog": 0.4, "spec": 0.5}), -41.0)
 	# the library
 	for zz: float in [-49.3, -56.2]:
-		_lit(c, z.call("omni", Vector3(0.55 * m, 6.7, zz), warm, 0.95, 9.0, {"att": 1.0, "fog": 0.2, "spec": 0.3}), zz)
+		_lit(c, z.call("omni", Vector3(0.55 * m, 6.7, zz), warm, 0.95, 9.0, {"att": 1.0, "fog": 0.2, "spec": 0.3, "shadow": true, "cube": true, "size": 0.12}), zz)
 	_lit(c, z.call("area", Vector3(0.55 * m, 2.03, -52.6), Vector3.DOWN, 0.28, 1.9, Color(1.0, 0.86, 0.62), 5.0, 4.6, {"fog": 0.3, "spec": 0.3, "name": "OverTheTable"}), -52.0)
 	# (under the edge of the gallery, on the backs of the books; and on those above from its rail)
 	_lit(c, z.call("area", Vector3(-m * 3.80, 4.12, -52.3), Vector3(-m * 0.62, -1, 0), 10.0, 0.08, Color(1.0, 0.84, 0.60), 5.0, 5.0, {"fog": 0.1, "spec": 0.15, "far": 40.0}), -52.0)

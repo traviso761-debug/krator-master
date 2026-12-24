@@ -634,9 +634,9 @@ static func _light(z: Node3D) -> void:
 			z.call("omni", t * Vector3(0, 3.5, -1.5), w, e, 5.0, {"att": 1.0, "fog": 0.2, "spec": 0.4})
 	# ... and what so much light on so pale a floor throws back at the room: the galleries' edges, the walls between, the steps of the
 	# ceiling. It says that they are there and no more
-	z.call("omni", C + Vector3(0, 0.9, 0), Color(0.80, 0.95, 0.93), 0.75, 20.0, {"att": 0.35, "fog": 0.0, "spec": 0.0, "nogi": true, "name": "Room"})
+	z.call("omni", C + Vector3(0, 0.9, 0), Color(0.80, 0.95, 0.93), 0.75, 20.0, {"att": 0.35, "fog": 0.0, "spec": 0.0, "nogi": true, "name": "Room", "stands": "the lit floor of the theatre"})
 	for j in 3:
-		z.call("omni", Vector3(0, 3.1, -1.2 - 2.4 * j), w, 0.6, 5.0, {"att": 1.0, "fog": 0.5})
+		z.call("omni", Vector3(0, 3.1, -1.2 - 2.4 * j), w, 0.6, 5.0, {"att": 1.0, "fog": 0.5, "shadow": true, "cube": true, "size": 0.12})
 	z.call("bounce", C + Vector3(0, H * 0.5, 2.15), Vector3(36.0, H + 3.0, 36.3), {"interior": true, "energy": 1.0, "prop": 0.6})
 	z.call("probe", C + Vector3(0, H * 0.5, 0), Vector3(31.0, H + 0.4, 27.0), {"off": Vector3(0, -3.4, 4.0)})
 	z.call("probe", Vector3(0, 2.0, -3.3), Vector3(5.2, 4.2, 7.8), {"off": Vector3(0, 0, -0.2)})      # (with the door's own depth: outside it a leaf and a threshold mirror the sky)

@@ -832,7 +832,7 @@ static func chamber_light(z: Node3D, at: Vector2) -> void:
 	z.call("spot", Vector3(at.x, VH + 0.55, at.y + 0.2), Vector3(at.x, 0.4, at.y), Color(0.86, 0.93, 1.0), 2.1, 5.5, 33.0, {"shadow": true, "fog": 0.5, "spec": 0.5, "att": 0.6, "edge": 0.9, "size": 0.12, "name": "Couch"})
 	# ... and from the ring in the floor comes as much as draws the room: sixteen gold threads, a line of brass, the edge of a step. (It stands in the
 	# middle of the couch, so that no patch of floor gives it away, and has no gloss: every wall is a mirror)
-	z.call("omni", Vector3(at.x, 0.55, at.y), Color(0.80, 0.90, 1.0), 1.4, 5.6, {"att": 0.8, "fog": 0.05, "spec": 0.0, "name": "Ring"})
+	z.call("omni", Vector3(at.x, 0.55, at.y), Color(0.80, 0.90, 1.0), 1.4, 5.6, {"att": 0.8, "fog": 0.05, "spec": 0.0, "name": "Ring", "stands": "the line of light round the Chamber's floor"})
 
 
 # ------------------------------------------------------------------ noon
@@ -860,7 +860,7 @@ static func _light(k: Kit, z: Node3D) -> void:
 	box.call(-9.0, 9.0, 9.0, 9.4, -50.0, -28.3)
 	# (a lamp that stands for the sun has to stand on the line of the ray it is there for: from anywhere else its rays, which spread, miss)
 	# ... its cone no wider than the window (134 m from it): every metre it lights in vain is taken from the sharpness of the rest
-	var noon: Light3D = z.call("spot", FACE + S * 186.0, Vector3(0, 14.8, 11.5), Color(1.0, 0.93, 0.80), 6.6, 260.0, 5.6, {"shadow": true, "fog": 0.0, "att": 0.0, "edge": 0.15, "size": 1.0, "gi": 0.9, "bias": 0.03, "nbias": 0.8, "blur": 0.8, "name": "Noon"})
+	var noon: Light3D = z.call("spot", FACE + S * 186.0, Vector3(0, 14.8, 11.5), Color(1.0, 0.93, 0.80), 6.6, 260.0, 5.6, {"shadow": true, "fog": 0.0, "att": 0.0, "edge": 0.15, "size": 1.0, "soft": 0.08, "gi": 0.9, "bias": 0.03, "nbias": 0.8, "blur": 0.8, "name": "Noon"})
 	# (in the drum's air: one shaft, in the window's own shape)
 	z.call("shafts", "Air", Transform3D(Basis.IDENTITY, Vector3(0, 0, wz0)), [[0.0, 4.4, 0.62, 27.0, 4.6, 4]], noon, Vector3(-DR, 0, -DAP), Vector3(DR, DH, wz0),
 		{"thick": wz1 - wz0, "k": 0.0026, "fwd": 0.25, "dust": 0.35, "glass": 0.35})

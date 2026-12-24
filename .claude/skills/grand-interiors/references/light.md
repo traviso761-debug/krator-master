@@ -81,8 +81,14 @@ A room cannot have a `DirectionalLight3D` of its own, so the sun in it is a `Spo
    Some ranges happen to work with 16 bits and some do not (400 to 1600 did, 165, 200 and 4000 did not): do not tune it, change the depth.
 3. **The cone is no wider than its windows.** One lamp gets at most 1024 x 1024 texels: at 150 m a half angle of 12.6 degrees is a disc 67 m wide,
    65 mm a texel, and every shadow has stairs. Two narrow lamps beat one wide one.
-4. **`light_size` is the sun's own disc at that distance**, 0.0093 x distance: 1.4 m at 150 m. The edge of a shadow is then sharp at the sill and
-   soft across the room, as it should be.
+4. **Ask for the width of the shadow's edge, not for the sun's size.** The sun's own disc at 150 m is 1.4 m, and one would think that a `light_size` of
+   that does it. It does not, in Godot 4.7.2: a *spot's* soft shadow is meant to widen with the distance between what throws it and where it
+   falls, but a `1.0 -` was lost there when depth was reversed (its omni twin has it), and every edge of the lamp's comes out the same, near its wall
+   and far from it: **half width = `light_size x shadow_blur x (distance / range)^3`**. The sun's size made that 20 to 30 cm either side: no window had a shape on
+   any floor, only a warm stain sown with dots. So turn the rule round: `light_size = soft / (blur x (distance / range)^3)`, with `soft` = 0.0047 x the way
+   from the window's edge to the floor, 3 to 5 cm in a room (`soft` in `spot()`, `sn_zone.gd`; switch `sn_sunedge`). The bars of the window lie on
+   the floor again, and the dots are gone because the edge is only a few texels wide. The same rule says what a `size` does to any other spot: a lamp
+   that hangs at half its range has an eighth of the softness one gave it.
 5. **24 samples a pixel for soft shadows** (`RenderingServer.positional_soft_shadow_filter_set_quality(SHADOW_QUALITY_SOFT_HIGH)`, and the
    directional one). At the default 8 a penumbra is a halftone.
 6. **Its two shadow biases are scaled down, because both grow with the distance.** Godot asks for the shadow of a point lifted off its surface by
@@ -123,6 +129,8 @@ and in the sunlit room itself an even haze with no shape. It looks like "atmosph
   gives six metres.
 - Width: the gap as the lamp sees it x (d + D) / d. The leaf that stands ajar is the one on the side away from the lamp.
 - **Polished black cannot show a light that lies on it.** Give the way a worn track of its own, a real grey, and the bar lands on that.
+- **And a worn track on polished stone has no edge.** The noise that frays a path across flagstones made a spill of it here: a pale river with a shore, the loudest thing in the aisle.
+  Feet wear a floor in a slow swell from nothing in the middle of nowhere to a little: no noise, half the paleness, dull rather than light (`worn_rag`, `worn_to.y`).
 - Somebody whose own errand goes through that door every minute or so says it better than the lamp does.
 
 ## A shadow larger than the thing

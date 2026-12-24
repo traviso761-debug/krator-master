@@ -51,7 +51,7 @@ game's character pieces where `data/characters/pieces/` is installed, and plain 
 | `docs/`, `tools/dump_plan.gd`, `tools/draw_plan.py` | the drawings: the route and the levels, then a section over a plan for each zone (`PLAN.md` 5) |
 | `tools/dump_tris.gd`, `tools/coplanar.py` | finds faces that lie in one plane and would flicker (the skill's pitfalls.md says how to read it) |
 | `shaders/sn_page.gdshader` | everything written: the book of those withdrawn, forms, answers, letters, desk papers (`page.*` in `sn_mats.gd`) |
-| `../krator/walk_audit.gd`, `../krator/look_audit.gd` | know nothing of the Sanctum: every place where one can stand; what one sees and walks into from there (backs of faces, holes, things that are drawn and hollow) |
+| `../krator/walk_audit.gd`, `../krator/look_audit.gd` | know nothing of the Sanctum: every place where one can stand; what one sees and walks into from there (backs of faces, holes, things that are drawn and hollow); which lamps without a shadow light a room they are not in |
 | `views.json`, `tools/views.py` | the standard set of 65 views, as batches for the scene's own camera |
 | `tools/near.py` | what stands at a place: every drawn face within reach of a point, nearest first |
 | `tools/flood_map.gd` | one place drawn by its floor, a letter a cell, and what is in the way there |
@@ -84,6 +84,7 @@ timetable, eats from drawn stores, and stops twice a day for five minutes. The v
 L="python3 tools/harness.py lock --lane auto --stall 10 -- godot --headless --audio-driver Dummy --path godot"
 $L --script res://tests/sanctum_walk_test.gd -- --part=reach      # floods every floor: half a minute
 $L --script res://tests/sanctum_walk_test.gd -- --part=look --rays=0.3      # looks round from all of it: two and a half (0.05: one; a full million a zone: longer)
+$L --script res://tests/sanctum_walk_test.gd -- --part=lamps      # does a lamp shine through a wall into the next room? a minute and a half
 $L --script res://tests/sanctum_walk_test.gd -- --part=walk       # a visitor walks the whole way with real keys: two and a half
 $L --script res://tests/sanctum_walk_test.gd -- --part=walk --from=roll --to=forum
 $L --script res://tests/walker_corner_test.gd                     # is a visitor ever held at a corner? ten seconds
@@ -97,7 +98,7 @@ python3 godot/sanctum/tools/audit_plan.py
 Each look that costs something can be left out: `--fx-off=<name>[,<name>]`. `sn_calm` the glitter's damping, `sn_depth32` the lamps' 32 bits of
 shadow depth, `sn_soft` 24 samples in a soft shadow, `sn_full` reflections and bounced light at the screen's full size, `sn_sorted` the choice of lamps
 that bounce, `sn_own` the visitor's shadow, `sn_round` the statues' rounding, `sn_grade` the colour table, `sn_airs` a room's own air, `sn_grille` the
-openwork rails, `sn_shafts` the light one sees in the air (a window's sun, the column down the well, the beam behind the lit screen), `sn_atlas` shadow maps given out by size in 256 MB in place of 64, `sn_sunbias` the shadow allowance that no longer grows with a lamp's distance, `sn_sound` the sound.
+openwork rails, `sn_shafts` the light one sees in the air (a window's sun, the column down the well, the beam behind the lit screen), `sn_atlas` shadow maps given out by size in 256 MB in place of 64, `sn_sunbias` the shadow allowance that no longer grows with a lamp's distance, `sn_sunedge` the edge of a window's sun as wide as the real one's, `sn_sound` the sound.
 
 A picture batch (`--shot-batch=<file>.json`) takes a list of `{zone, eye, at, fov, out}` in world metres. A line may also `use` prompts, `run` for some
 seconds, stage a state (`do`), wait `until` somebody comes by, say where the visitor stands whose shadow falls (`me`) or how strong the bounced light is

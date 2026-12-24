@@ -7,6 +7,7 @@ extends SceneTree
 ## `--part=names`: only that every zone draws with materials of its own (tools/key_clash.gd); in the reach part too.
 ## `--part=look`: from wherever one can stand, nobody sees the back of a face or out of the house through a crack (krator/look_audit.gd, a
 ##   million rays a zone). `--in=a,b`: only from these zones; `--rays=0.3`: fewer; `--verbose`: the small finds as well.
+## `--part=lamps`: no lamp lights a room through its wall (the same audit; `--in=`, `--rays=` as above).
 ## `--part=walk`: the way itself, its doors and what they ask. `--from=<name>`, `--to=<name>`: only from one named step to another (gate,
 ##   petitions, register, undercroft, throat, roll, forum, house, kept, held, gallery, lastlight, quiet, ring, roof, down).
 const Plan := preload("res://sanctum/sn_plan.gd")
@@ -84,11 +85,13 @@ func _physics_process(_dt: float) -> bool:
 		return false
 	if frame == 4:
 		_flood()
-		if part != "walk" and part != "look":
+		if part not in ["walk", "look", "lamps"]:
 			_reach()
 		if part == "look" or part == "":
 			_look(1.0 if part == "look" else 0.15)      # (on the way through everything a short look, on its own a long one)
-		if part == "reach" or part == "look":
+		if part == "lamps" or part == "":
+			_lamps(1.0 if part == "lamps" else 0.3)
+		if part in ["reach", "look", "lamps"]:
 			_end()
 		else:
 			_route()
@@ -370,7 +373,8 @@ func _bounce() -> void:
 const SKIN := ["M_fac_prow", "M_fac_star"]
 const OUT := ["gate", "petitions", "roof", "shell"]      # (from these one sees it from outside)
 
-func _look(share: float) -> void:
+## the look audit with every zone's triangles in it
+func _all_drawn() -> RefCounted:
 	var t := Time.get_ticks_msec()
 	var L := Look.new()
 	var zones: Dictionary = host.get("zones")
@@ -385,9 +389,13 @@ func _look(share: float) -> void:
 		L.add(id, zones[id], func(n: Node) -> bool: return not str((zones[id] as Node).get_path_to(n)).contains("Blind_") and not String(n.name) in SKIN, stuff)
 	L.add("skin", zones["shell"], func(n: Node) -> bool: return String(n.name) in SKIN, stuff)
 	print("  %d triangles in %.1f s" % [L.tris, (Time.get_ticks_msec() - t) / 1000.0])
-	# whoever stands somewhere stands in a room, or between two (a walkway, a sill)
+	return L
+
+
+## whoever stands somewhere stands in a room, or between two (a walkway, a sill): room -> [zone, where one stands in it, how many square metres that is]
+func _by_room() -> Dictionary:
 	var rooms: Array = host.get("rooms")
-	var by := {}      # room -> [zone, where one stands in it, how many square metres that is]
+	var by := {}
 	for f: RefCounted in [a] + fine:
 		var one: float = pow(float(f.get("step")), 2.0)
 		for p: Vector3 in (f.get("pos") as PackedVector3Array):
@@ -413,6 +421,84 @@ func _look(share: float) -> void:
 				by[at] = [zn, PackedVector3Array(), 0.0]
 			by[at][1].append(p)      # (not `as PackedVector3Array`: that is a copy, and the cell is lost)
 			by[at][2] += one
+	return by
+
+
+## no lamp lights a room through its wall. Most lamps here throw no shadow, for the sake of the frame: they light what is in their reach, whatever stands
+## between, and the servants' passage had one amber wall by the light of the room beside it. A lamp none of whose light can come to a room by itself
+## gets a shadow, or a shorter reach
+func _lamps(share: float) -> void:
+	var t := Time.get_ticks_msec()
+	var L := _all_drawn()
+	var zones: Dictionary = host.get("zones")
+	var by := _by_room()
+	var bad: Array = []
+	var n := 0
+	var asked := {}
+	var stand := {}
+	for at: String in by:
+		var zn: String = by[at][0]
+		if not zones.has(zn) or not look_in.is_empty() and not look_in.has(zn):
+			continue
+		var inv: Transform3D = ((host.get("frames") as Dictionary)[zn] as Transform3D).affine_inverse()
+		var cells: PackedVector3Array = by[at][1]
+		var box := AABB(cells[0], Vector3.ZERO)
+		for p: Vector3 in cells:
+			box = box.expand(p)
+		box = box.grow(6.0)
+		var own: Array = []
+		var list: Array = []
+		for l: Light3D in (zones[zn].get("lamps") as Array):
+			var e := l.light_energy * l.light_color.srgb_to_linear().get_luminance()
+			if l.shadow_enabled or not l.visible or e <= 0.0 or not (l is OmniLight3D or l is SpotLight3D):
+				continue
+			if l.has_meta("stands"):
+				stand[l.get_meta("stands")] = true
+				continue
+			var spot := l is SpotLight3D
+			var r: float = (l as SpotLight3D).spot_range if spot else (l as OmniLight3D).omni_range
+			if not box.grow(r).has_point(l.global_position):
+				continue
+			var q := {"p": l.global_position, "r": r, "e": e, "att": (l as SpotLight3D).spot_attenuation if spot else (l as OmniLight3D).omni_attenuation}
+			if spot:
+				q.merge({"d": -l.global_basis.z, "ang": deg_to_rad((l as SpotLight3D).spot_angle), "edge": (l as SpotLight3D).spot_angle_attenuation})
+			own.append(l)
+			list.append(q)
+			asked[l] = true
+		if list.is_empty():
+			continue
+		var want := clampf(2500.0 + 90.0 * float(by[at][2]), 4000.0, 40000.0) * look_rays * share
+		var eyes := PackedVector3Array()
+		var rng := RandomNumberGenerator.new()
+		rng.seed = hash([at, 11])
+		for i in maxi(1, ceili(want / 24.0)):
+			var p := cells[rng.randi() % cells.size()]
+			eyes.append(p + Vector3(rng.randf_range(-0.1, 0.1), rng.randf_range(1.3, 1.72), rng.randf_range(-0.1, 0.1)))
+		var got: Array = L.shines([zn] + ((zones[zn].get("spec") as Dictionary).get("sees", []) as Array), eyes, 24, list, hash(at))
+		n += eyes.size() * 24
+		for j in got.size():
+			var o: Dictionary = got[j]
+			var mean := float(o["lost"]) / (eyes.size() * 24)
+			if float(o["lost"]) < 9.0 * float(o["free"]) or int(o["n"]) < 6 or (mean < 0.001 and (float(o["most"]) < 0.04 or mean < 0.00005)):
+				if verbose and float(o["lost"]) > 9.0 * float(o["free"]) and float(o["most"]) > 0.012:
+					print("       small, %s: %s, %.5f on the average, %.3f at most" % [at, (own[j] as Node).name, mean, o["most"]])
+				continue
+			var a3: Vector3 = inv * (list[j]["p"] as Vector3)
+			var b3: Vector3 = inv * (o["p"] as Vector3)
+			bad.append([mean, "%s: %s at (%.2f, %.2f, %.2f), e %.2f, reach %.1f: %.4f on the average, %.3f at (%.2f, %.2f, %.2f)" % [at, (own[j] as Node).name, a3.x, a3.y, a3.z,
+				(own[j] as Light3D).light_energy, list[j]["r"], mean, o["most"], b3.x, b3.y, b3.z]])
+	bad.sort_custom(func(x: Array, y: Array) -> bool: return float(x[0]) > float(y[0]))
+	print("  %.1f million rays for %d lamps without a shadow in %.1f s" % [n / 1e6, asked.size(), (Time.get_ticks_msec() - t) / 1000.0])
+	print("       not asked, they stand for a whole surface: %s" % ", ".join(stand.keys()))
+	ok("no lamp lights a room through its wall", bad.is_empty(), _list(bad.map(func(q: Array) -> String: return q[1]), 200))
+
+
+func _look(share: float) -> void:
+	var t := Time.get_ticks_msec()
+	var L := _all_drawn()
+	var zones: Dictionary = host.get("zones")
+	var rooms: Array = host.get("rooms")
+	var by := _by_room()
 	var open := {}
 	for r: Dictionary in rooms:
 		if r.get("open", false):

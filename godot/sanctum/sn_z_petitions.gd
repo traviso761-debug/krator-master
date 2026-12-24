@@ -64,7 +64,7 @@ static func materials(mats: Object) -> void:
 		for i in q.size():
 			tread.append(Vector4(q[i][0], q[i][1], 1.0 if i == q.size() - 1 else (0.4 if absf(q[0][0]) > 18.5 else 0.0), q[i][2]))      # (.4: walked harder, the two that lead to the doors)
 	var hall: Dictionary = (mats.call("spec", "f.nave") as Dictionary).duplicate()
-	hall.merge({"worn": tread, "worn_n": tread.size(), "worn_k": 0.9, "worn_to": Vector2(3.4, 0.30), "worn_c": Vector3(0.105, 0.095, 0.082)}, true)
+	hall.merge({"worn": tread, "worn_n": tread.size(), "worn_k": 0.9, "worn_rag": 0.12, "worn_to": Vector2(3.4, 0.20), "worn_c": Vector3(0.050, 0.046, 0.040)}, true)
 	mats.call("add", "f.hall", hall)
 	mats.call("add", "sign.no", {"mat": preload("res://krator/kscript_plaques.gd").eternian_plaque_mat(["no:man"], "h", "heir"), "gi": Color(0.10, 0.09, 0.06)})
 	mats.call("add", "g.arc", {"s": "sn_glow", "glow": Vector3(1.0, 0.93, 0.80), "energy": 60.0, "lit": 1.0, "cast": false})
@@ -800,7 +800,7 @@ static func _light(z: Node3D) -> void:
 	# ... and what the answers are read by: a hand's breadth of lamp over the stand
 	z.call("omni", Vector3(STAND.x, DAIS + 1.60, STAND.y), Color(1.0, 0.86, 0.66), 0.45, 3.4, {"att": 1.3, "fog": 0.3, "shadow": true, "cube": true, "spec": 0.0, "name": "ReadingLamp"})
 	# (every bare lamp in here has the polished stone in front of it, eighteen metres square, to show it as a white egg: none has a gloss)
-	z.call("omni", Vector3(0, DAIS + 13.0, -62.6), Color(1.0, 0.72, 0.42), 0.8, 14.0, {"att": 1.0, "fog": 0.3, "spec": 0.0})
+	z.call("omni", Vector3(0, DAIS + 13.0, -62.6), Color(1.0, 0.72, 0.42), 0.8, 14.0, {"att": 1.0, "fog": 0.3, "spec": 0.0, "stands": "the lit stone, seen from behind it"})
 	for s: float in [-1.0, 1.0]:
 		z.call("omni", Vector3(s * 9.6, DAIS + 2.4, -63.4), lamp, 0.55, 6.0, {"att": 1.3, "fog": 0.4, "spec": 0.0})
 	z.call("bounce", Vector3(0, 12.4, -31.5), Vector3(48.5, 27.0, 56.0), {"interior": true, "energy": 0.8, "prop": 0.45})

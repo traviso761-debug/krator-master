@@ -672,7 +672,7 @@ static func _light(z: Node3D) -> void:
 		for s: float in [-1.0, 1.0]:
 			z.call("spot", Vector3(s * 14.2, -0.6, zz + 6.6), Vector3(s * 11.5, 17.0, zz), cold, 9.5 if i < 3 else 7.0, 30.0, 42.0, {"fog": 0.12, "att": 0.9, "far": 90.0})
 			if i % 2 == 0:
-				z.call("omni", Vector3(s * 31.5, 3.0, zz - 7.0), cold, 2.0, 26.0, {"att": 0.9, "fog": 0.4})
+				z.call("omni", Vector3(s * 31.5, 3.0, zz - 7.0), cold, 2.0, 26.0, {"att": 0.9, "fog": 0.4, "stands": "the cold lamps at the water line behind the far piers"})
 	for q: Array in [[-17.5, -11.0], [17.5, -25.0], [-31.5, -53.0], [17.5, -67.0], [31.5, -11.0]]:
 		z.call("omni", Vector3(q[0], 2.6, float(q[1]) + 1.0), Color(0.45, 1.0, 0.66), 0.5, 7.0, {"att": 1.2, "fog": 1.0})
 	for x: float in [-21.0, 21.0, 28.0]:

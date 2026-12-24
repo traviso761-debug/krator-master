@@ -68,6 +68,9 @@ func finish(static_root: Node3D) -> void:
 
 
 # ------------------------------------------------------------------ light
+## (most lamps have no shadow, and light what is in their reach whatever stands between: the next room too. tests/sanctum_walk_test.gd --part=lamps finds
+## those that shine through a wall: such a one gets `shadow`, or a shorter reach. `stands`: what it stands for, if that is no lamp but a whole lit
+## floor or a pool, which has no one place for a shadow to be thrown from: it is listed there and not asked)
 func _lamp(l: Light3D, col: Color, e: float, o: Dictionary) -> void:
 	l.light_color = col
 	l.light_energy = e
@@ -90,6 +93,8 @@ func _lamp(l: Light3D, col: Color, e: float, o: Dictionary) -> void:
 		l.distance_fade_length = float(o["far"]) * 0.3
 		l.distance_fade_shadow = float(o["far"]) * 0.8
 	l.set_meta("e", e)
+	if o.has("stands"):
+		l.set_meta("stands", o["stands"])
 	if o.has("name"):
 		l.name = o["name"]
 	add_child(l)
@@ -108,8 +113,12 @@ func omni(p: Vector3, col: Color, e: float, r: float, o := {}) -> OmniLight3D:
 
 ## (`att` 0: a lamp far away that stands for the sun. Three things make it one: the host's shadow atlas keeps 32 bits of depth (sanctum.gd
 ## `_deep`; at 16 its own wall cuts it off along a ruled line); its cone is no wider than the windows it is for, since a shadow map is
-## 1024 across however much it covers; and its `size` is the sun's own disc at that distance, 0.0093 of it, which hides what steps are left.
-## And the two biases, of any lamp that is far or narrow. The engine looks a surface's shadow up at a point lifted off it by distance x `nbias` /
+## 2048 across however much it covers; and `soft`: half the width of a shadow's edge where the lamp is aimed, in metres (the sun's: 0.0047 of
+## the way from the window's edge to the floor). One cannot give a spot the sun's own `size` and leave the rest to the engine: it means to widen an
+## edge with the distance between what throws it and where it falls, but in its spot lamps (4.7.2) a "1 -" was lost when depth was turned round,
+## and every edge comes out size x blur x (distance / reach)^3 wide, near its wall as far from it. The sun's size made that a quarter of a metre
+## on either side: no window had a shape on any floor, and where the light was to fade it was sown with dots)
+## (And the two biases, of any lamp that is far or narrow. The engine looks a surface's shadow up at a point lifted off it by distance x `nbias` /
 ## 100, as if every cone were a right angle wide, and forgives a blocker that is within 0.4 x distance x `bias` before it. From 150 m, through a
 ## cone of four degrees, that made 1.2 m of the one and 1.8 m of the other: shadows let go of the chairs that threw them, and the sun came
 ## through a wall 1.4 m thick to lie as a dotted line on a post behind it. So here `nbias` is measured in the lamp's own cone, and `bias` is
@@ -123,6 +132,8 @@ func spot(p: Vector3, to: Vector3, col: Color, e: float, r: float, ang: float, o
 	var d := (to - p).normalized()
 	l.transform = Transform3D(Basis.looking_at(d, Vector3.UP if absf(d.y) < 0.99 else Vector3.FORWARD), p)
 	_lamp(l, col, e, o)
+	if o.has("soft") and KFxSwitch.on("sn_sunedge"):
+		l.light_size = float(o["soft"]) / (l.shadow_blur * pow(p.distance_to(to) / r, 3.0))
 	if KFxSwitch.on("sn_sunbias"):
 		l.shadow_normal_bias *= minf(1.0, tan(deg_to_rad(ang)))
 		l.shadow_bias *= minf(1.0, 10.0 / p.distance_to(to))

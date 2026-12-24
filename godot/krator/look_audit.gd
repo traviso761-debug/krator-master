@@ -6,6 +6,7 @@ extends RefCounted
 ##   nothing    no face in that direction, and no glass either: a slit, a corner nobody closed. It is told by what stands at its rim
 ##   inside     one stands in a drawn thing: a pier, a cistern, a statue's base that nobody made solid
 ##   through    ... or in a low one, a bench or a desk, up to the waist: stands()
+## and of the light: which lamps shine into a room through its wall: shines()
 ## No picture shows the first (it reads as a slightly odd version of the thing), and a picture shows the second only from where one thought of
 ## standing. This stands everywhere, needs no renderer (--headless) and names the part, the stuff and the place.
 ##
@@ -23,6 +24,8 @@ const HAND := 0.12          # a back with a front this close behind it is two ro
 const NOSE := 0.3            # nearer than this one's face is in it: a leaf of a door that stands open in the plan, a curtain one walks through
 const CHUNK := 256          # eyes to a task
 const DOOR := 2.6           # a door is open for whoever is this near to it
+const SHADE := 0.9          # what is nearer than this to a lamp is its own: its shade, its chain, the bracket, the stone it hangs from
+const DIM := 0.003          # light that is no more than this on a white wall is not seen
 const RIM: Array[float] = [0.004, 0.012, 0.035, 0.09, 0.2, 0.45]      # how wide a hole is, in radians: the nearest thing round it
 const TEN: Array[Vector3] = [Vector3(1, 0.02, 0), Vector3(0.7071, 0.02, 0.7071), Vector3(0, 0.02, 1), Vector3(-0.7071, 0.02, 0.7071), Vector3(-1, 0.02, 0),
 	Vector3(-0.7071, 0.02, -0.7071), Vector3(0, 0.02, -1), Vector3(0.7071, 0.02, -0.7071), Vector3(0.80, 0.52, 0.30), Vector3(-0.80, 0.52, -0.30)]
@@ -38,6 +41,7 @@ var _salt := 0
 var _holes := true
 var _lo := 0.3
 var _hi := 1.6
+var _lamps: Array = []
 var _got: Array = []
 var _lock := Mutex.new()
 
@@ -172,6 +176,93 @@ func stands(ids: Array, feet: PackedVector3Array, lo := 0.3, hi := 1.6) -> Array
 	_hi = hi
 	rays += feet.size() * 5
 	return _ask(_down, ids, feet)
+
+
+## LIGHT THAT COMES THROUGH A WALL. A lamp without a shadow lights whatever is in its reach, the room next door too, and there a wall stands in a
+## warm light that nobody can explain. Looks round from `eyes` as look() does, and asks of every face it meets what each lamp gives it, by the engine's
+## own rule, and whether something stands between the two. lamps: [{p, r (its reach), att, e (how strong), and of a spot d (which way), ang
+## (radians), edge}]. Returns for each lamp {free, lost (the light that came straight and the light that came through something, over all the faces
+## asked), n (how many it reached through something), most, p, eye (where that is worst)}: a lamp that has next to no `free` here belongs to
+## another room
+func shines(ids: Array, eyes: PackedVector3Array, each: int, lamps: Array, salt := 0) -> Array:
+	_each = each
+	_salt = salt
+	_lamps = lamps
+	rays += eyes.size() * each
+	var out: Array = lamps.map(func(_l: Dictionary) -> Dictionary: return {"free": 0.0, "lost": 0.0, "n": 0, "most": 0.0, "p": Vector3.ZERO, "eye": Vector3.ZERO})
+	for q: Array in _ask(_lit, ids, eyes):
+		var o: Dictionary = out[q[0]]
+		o["free"] += float(q[1])
+		o["lost"] += float(q[2])
+		o["n"] += int(q[3])
+		if float(q[4]) > float(o["most"]):
+			o["most"] = q[4]
+			o["p"] = q[5]
+			o["eye"] = q[6]
+	return out
+
+
+## what a lamp gives a face at p that looks along n (the engine's falling off with distance, and with the angle in a spot's cone)
+static func gives(l: Dictionary, p: Vector3, n: Vector3) -> float:
+	var v: Vector3 = (l["p"] as Vector3) - p
+	var s := v.length()
+	if s >= float(l["r"]) or s < 0.02:
+		return 0.0
+	var c := n.dot(v) / s
+	if c <= 0.0:
+		return 0.0
+	var q := pow(s / float(l["r"]), 4.0)
+	var k := float(l["e"]) * c * (1.0 - q) * (1.0 - q) * pow(s, -float(l["att"]))
+	if l.has("ang"):
+		var cone := cos(float(l["ang"]))
+		var a := maxf(-(l["d"] as Vector3).dot(v) / s, cone)
+		k *= 1.0 - pow(maxf(0.0001, (1.0 - a) / (1.0 - cone)), float(l["edge"]))
+	return k
+
+
+func _lit(i: int) -> void:
+	var rng := RandomNumberGenerator.new()
+	rng.seed = hash([_salt, i, 0x11D3])
+	var sums: Array = _lamps.map(func(_l: Dictionary) -> Array: return [0.0, 0.0, 0, 0.0, Vector3.ZERO, Vector3.ZERO])
+	for e in range(i * CHUNK, mini((i + 1) * CHUNK, _eyes.size())):
+		for q in _each:
+			var y := rng.randf_range(-1.0, 1.0)
+			var a := rng.randf() * TAU
+			var s := sqrt(1.0 - y * y)
+			var d := Vector3(cos(a) * s, y, sin(a) * s)
+			var hit := _first(_eyes[e], d)
+			if hit.is_empty():
+				continue
+			var f: PackedVector3Array = _g[hit[1]]["f"]
+			var j: int = hit[2]
+			var n := (f[j * 3 + 1] - f[j * 3]).cross(f[j * 3 + 2] - f[j * 3]).normalized()
+			if n.dot(d) > 0.0:
+				n = -n
+			var p := _eyes[e] + d * float(hit[0])
+			for m in _lamps.size():
+				var l: Dictionary = _lamps[m]
+				var k := gives(l, p, n)
+				if k < DIM:
+					continue
+				var v: Vector3 = (l["p"] as Vector3) - p
+				var there := _first(p + n * 0.02, v.normalized())
+				var o: Array = sums[m]
+				if there.is_empty() or float(there[0]) > v.length() - SHADE:
+					o[0] += k
+					continue
+				o[1] += k
+				o[2] += 1
+				if k > float(o[3]):
+					o[3] = k
+					o[4] = p
+					o[5] = _eyes[e]
+	var out: Array = []
+	for m in sums.size():
+		if float(sums[m][0]) + float(sums[m][1]) > 0.0:
+			out.append([m] + (sums[m] as Array))
+	_lock.lock()
+	_got[i] = out
+	_lock.unlock()
 
 
 func _ask(what: Callable, ids: Array, eyes: PackedVector3Array) -> Array:
