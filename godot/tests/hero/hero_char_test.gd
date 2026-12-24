@@ -161,6 +161,12 @@ func _initialize() -> void:
 		if x["jump"] > dead["jump"]:
 			dead = x
 	ok("stopped dead at any moment of a stride, he comes to a stand without a jerk", dead["jump"] < 900.0, "%s, %.0f degrees a second at the fastest" % [dead["bone"], dead["jump"]])
+	var rush := {"jump": 0.0, "bone": ""}
+	for k in 14:                           # a walk, a stop, a run into a turn, a stop: no two of them on the same foot
+		var x := walk(h, flat, [[0.4, 0.0, 0.0], [1.2 + k * 0.08, 1.4, 0.0], [0.5 + 0.05 * (k % 5), 0.0, 0.0], [1.4, 3.0 + 0.25 * (k % 7), 1.0 if k % 2 == 0 else -0.8], [0.9, 0.0, 0.0]])
+		if x["jump"] > rush["jump"]:
+			rush = x
+	ok("nor when he stops and sets off again at any other", rush["jump"] < 1800.0, "%s, %.0f degrees a second at the fastest" % [rush["bone"], rush["jump"]])
 	ok("never a broken number", not (w["nan"] or r["nan"] or u["nan"] or d["nan"] or o["nan"]))
 	h.free()
 	_player()

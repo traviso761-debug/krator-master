@@ -527,9 +527,9 @@ func _feet(dt: float, node: Transform3D) -> void:
 		var th := _heel_for(side[s], g[UPLEG[s]].origin, at[s], up_to[s], rise[s], 0.95 if contact[s] > 0.3 and hips.z > at[s].z else float(rise[s]), _long[s] * 0.998)
 		var held_up: float = _raised[s]                               # once up it comes down over a few frames, planted or not
 		th = maxf(th, held_up - minf(held_up * (1.0 - exp(-dt / 0.05)), 7.5 * dt))
-		if _started and _held[s] and not standing and th > held_up + 9.0 * dt:
+		if _started and not standing and th > held_up + 9.0 * dt:         # nor does it fly up in the frame its foot is let go
 			th = held_up + 9.0 * dt
-			_spent[s] = true
+			_spent[s] = _spent[s] or _held[s]
 		_raised[s] = th
 		_reach(s, at[s] + Quaternion(side[s], th) * (up_to[s] as Vector3), clampf(float(_down[s]), 0.0, 1.0))
 		_aim_bone(FOOT[s], Quaternion(side[s], th) * lay[s] * foot)
