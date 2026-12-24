@@ -427,10 +427,15 @@ area you are about to change.
   the idle the second time. Seek to 0.
 - **The step a one-shot ends in is a step like any other**: the figure went back to its loop and skipped the passes, so
   for one frame the clip's bare pose showed (the head flicked 10 cm forward and back, a hand left its axe by half a
-  metre), and a fall held at its end lost its posture for good. Gate a pass on "a clip holds the body"
+  metre), and a fall held at its end dropped its posture in that frame. Gate a pass on "a clip holds the body"
   (`KCharFigure._in_clip`), never on `player.is_playing()`: a finished or paused player still writes its pose at every
   `advance`, and only `stop()` ends that (a pass that turns a joint would then add up). Lay one down who has fallen
   already with `stay_at_end()`. `godot/tests/character/clip_end_test.gd` steps every one-shot through its end.
+- **The posture is for a body that carries itself**: kept on one who lies where a fall ended, it held the head 10 to 18 cm
+  off the ground (face down, the man's chest with it). `_let_go` takes it off as the trunk goes down and gives it back as
+  the body gets up; lying, the figure shows the clip's bare pose, as the light step does. A cure for a jump has to end in
+  the right pose, not only get there smoothly: compare the last frame with the one from before the fix, from the side at
+  ground level (from above the lift did not show).
 - **A player that is only sought never leaves a fade**: after `play(clip, 0.25)`, `seek()` moves the new clip and not the
   fade, so the clip before shows at full weight until the new one ends (the Character Lab stood in its first clip
   whatever was chosen). `player.stop()` first.

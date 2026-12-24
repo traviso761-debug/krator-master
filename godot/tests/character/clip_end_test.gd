@@ -5,12 +5,14 @@ extends SceneTree
 ## Every such clip on both bodies, stepped in full (as people near the camera are) through its end and back to the idle:
 ## no joint goes further in that step, or in the next, than it was going before. (That step showed the clip's bare pose,
 ## without the posture: the head flicked 10 cm forward for one frame.) Then one who stays down where a fall ends: nothing
-## jumps as it ends and nothing creeps after; one laid down there at once lies the same; a player a host has stopped is
-## left as it stands. The same step for a child, for the hem of a coat and, in the crowd's light step too, for hands on
-## an axe. PASS or FAIL per check; a garment whose git-ignored piece is not in the checkout is skipped.
+## jumps as it ends and nothing creeps after; the body lies as the clip lays it, near the camera as far from it, having let
+## the posture go little by little (kept, it held the head 10 cm off the ground), and takes it up so again as it gets up;
+## one laid down there at once lies the same; a player a host has stopped is left as it stands. The same step for a child,
+## for the hem of a coat and, in the crowd's light step too, for hands on an axe. PASS or FAIL per check; a garment whose
+## git-ignored piece is not in the checkout is skipped.
 const Lap := preload("res://tests/character/crowd_lap_test.gd")
 const BODIES := ["mpfb_male", "mpfb_female"]
-const FALLS := ["knock_down", "fall_down", "die", "dead", "ual_death"]
+const FALLS := ["knock_down", "fall_down", "die", "dead", "ual_death", "cmu_fall_face_cut", "cmu_rug_pull_fall_cut"]
 const AXED := ["axe_chop", "blunt_swing", "slash_charged", "parry_2h"]      # those that hold an axe in both hands
 const WORN := ["axe_chop", "attack", "throw", "ual_sit_up"]                 # those a dressed figure is put through
 const JOINTS := ["Hips", "Spine", "Spine1", "Spine2", "Neck", "Head", "LeftShoulder", "LeftArm", "LeftForeArm", "LeftHand",
@@ -21,6 +23,7 @@ const STEP := 0.02               # metres a joint may go in the step a clip ends
 const MORE := 1.5                # ... or this many times its longest of the three steps before (a clip that ends in a swing)
 const HEM := 0.06                # and a hem (cloth in a swing goes as far in a step of its own accord)
 const CREEP := 0.002             # and a joint in the second after a fall
+const LAID := 0.01               # and the back and the head of one who lies may be off where the clip lays them
 
 var f := 0
 var fails := 0
@@ -102,26 +105,28 @@ func _falls(fig: KCharFigure, body: String) -> void:
 		if not fig.player.has_animation(clip):
 			continue
 		_stand(fig, true)
-		fig.play(clip)
-		fig.looping = clip
+		_fall(fig, clip)
 		_to_the_end(fig, clip, true)
 		var was := _joints(fig)
-		var most := 0.0
+		var went := []                      # how far the joint that goes furthest goes, step by step
 		for k in 30:
 			var ran := fig.player.is_playing()
 			fig._process(DT)
 			var now := _joints(fig)
-			most = maxf(most, _apart(was, now)[0])
+			went.append(_apart(was, now)[0])
 			was = now
 			if ran and not fig.player.is_playing():
 				break
 		var ended := not fig.player.is_playing()
+		var most: float = went.pop_back()
+		var before: float = went.slice(-3).max()
 		var lies := was
 		for k in 60:
 			fig._process(DT)
 		var creep: float = _apart(lies, _joints(fig))[0]
-		ok("%s: %s ends and the body stays as it lies" % [body, clip], ended and most <= STEP and creep <= CREEP,
-			"at most %.0f mm in a step, %.1f mm in the second after" % [most * 1000.0, creep * 1000.0])
+		ok("%s: %s ends and the body stays as it lies" % [body, clip], ended and most <= maxf(STEP, MORE * before) and creep <= CREEP,
+			"%.0f mm in that step, %.0f in those before it, %.1f in the second after" % [most * 1000.0, before * 1000.0, creep * 1000.0])
+		_lies(fig, body, clip)
 		if clip == "knock_down" and fig.has_method("stay_at_end"):
 			_stand(fig, true)
 			fig.play(clip)
@@ -163,7 +168,50 @@ func _dressed(row: Array) -> void:
 	fig.free()
 
 
+## the same fall in the crowd's light step (which shows the clip's bare pose) and in full: how far the full step has the back
+## and the head off the light one's once the body lies, and the most that changes in one step, down, lying and up again
+func _lies(fig: KCharFigure, body: String, clip: String) -> void:
+	var way := [[], []]
+	var lying := 0
+	for full in 2:
+		_stand(fig, full == 1)
+		_fall(fig, clip)
+		var on := ceili(fig.player.get_animation(clip).length / fig.cadence / DT) + 60
+		for k in on + 40:
+			if k == on:
+				fig.play("ual_get_up")
+			_one_step(fig, full == 1, DT)
+			way[full].append(_joints(fig).slice(0, 6))
+		lying = on - 1
+	var off := func(k: int, j: int) -> float: return (way[1][k][j] as Vector3).distance_to(way[0][k][j])
+	var most := [0.0, 0]
+	for k in range(1, way[0].size()):
+		for j in 6:
+			var d: float = absf(off.call(k, j) - off.call(k - 1, j))
+			if d > most[0]:
+				most = [d, k]
+	var apart: float = _apart(way[0][lying], way[1][lying])[0]
+	ok("%s: %s: the body lies as the clip lays it, the posture let go little by little" % [body, clip], apart <= LAID and most[0] <= STEP,
+		"%.0f mm off it, at most %.0f mm in a step (step %d of %d, up again from %d)" % [apart * 1000.0, most[0] * 1000.0, most[1], way[0].size(), lying + 1])
+	# and one who lies far off and is walked up to
+	_stand(fig, false)
+	_fall(fig, clip)
+	for k in lying:
+		_one_step(fig, false, DT)
+	var far := _joints(fig).slice(0, 6)
+	fig._process(DT)
+	var near: float = _apart(far, _joints(fig).slice(0, 6))[0]
+	ok("%s: %s: nor does it move as it is walked up to" % [body, clip], near <= LAID, "%.0f mm" % (near * 1000.0))
+
+
 # ---- steps and measures
+
+## a fall played to stay in, as krator/party/kparty_combat.gd does it (a clip pack's clip is a loop until it is told)
+func _fall(fig: KCharFigure, clip: String) -> void:
+	fig.play(clip)
+	fig.looping = clip
+	fig.player.get_animation(clip).loop_mode = Animation.LOOP_NONE
+
 
 func _one_step(fig: KCharFigure, full: bool, dt: float) -> void:
 	if full:

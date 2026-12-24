@@ -114,7 +114,7 @@ godot --headless --path godot --script res://tests/character/kchar_test.gd   # c
 godot --headless --path godot --script res://tests/character/crowd_child_test.gd   # a child spawned through the crowd against the same child by hand: height, legs, skin, clothes, every distance tier
 godot --headless --path godot --script res://tests/character/crowd_hang_test.gd   # a standing or walking crowd figure's coat, skirt and trousers, grown or a child: hung from the hips, over what is under them, no hem springing
 godot --headless --path godot --script res://tests/character/crowd_lap_test.gd   # a seated crowd figure's skirt, kilt or coat, grown or a child: on the lap and falling from the knee, near, middle and far
-godot --headless --path godot --script res://tests/character/clip_end_test.gd   # the step a clip that plays once ends in: no head, hand or hem jumps, going back to the idle or staying down where a fall ends
+godot --headless --path godot --script res://tests/character/clip_end_test.gd   # the step a clip that plays once ends in: no head, hand or hem jumps, going back to the idle or staying down where a fall ends, and one who stays down lies as the clip lays the body
 godot --headless --path godot --script res://tests/kits/kkit_test.gd         # core/kits: KratorKits unlocks, ward zoning & construct_order against JS golden
 godot --headless --path godot --script res://tests/kits/multikit_glb_test.gd # KratorMultikitCity: per-kit .glb MultiMeshInstance3D + progressive construction
 godot --path godot --script res://tests/perf/perf_capture.gd -- --cases=world-sedesert,world-iziz   # the perf table (PERF.md, perf-<case>.json): run it on the real GPU, below

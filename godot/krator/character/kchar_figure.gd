@@ -1745,17 +1745,39 @@ func _pose_change() -> Dictionary:
 	return out
 
 
-func _posture(force := false) -> void:
+# One who stays down. The posture is how a body carries itself, and one that lies is carried by the ground: kept, it held
+# the head of someone fallen 10 cm off it (18 at most). So where the clip is the one to stay in at its end (`looping`: a
+# fall, krator/party/kparty_combat.gd) it goes as the trunk goes down, comes back as the body gets up, and between lies
+# as the clip lays it, as the light step draws it too. In a clip that goes back to a loop, or is one, it stays
+const LET_S := 0.3                      # it goes, or comes, over at least so long
+const LET_AT := [0.35, 0.65]            # the way from the hips to the neck climbs less than this of its length: it is down; more: up
+var _let := 0.0                         # how much of the posture is gone; below 0: what is due, at once
+
+
+func _let_go(dt: float) -> float:
+	var to := 0.0
+	if _clip != "" and _clip == looping and (_at_end or player.get_animation(_clip).loop_mode == Animation.LOOP_NONE):
+		var nk := skeleton.find_bone("Neck")
+		if nk >= 0:
+			to = 1.0 - smoothstep(LET_AT[0], LET_AT[1], (_gp(nk).origin - _gp(_hips).origin).normalized().y)
+	_let = to if _let < 0.0 else move_toward(_let, to, dt / LET_S)
+	return _let
+
+
+func _posture(force := false, dt := 0.0) -> void:
 	_unshift()
 	if posture.is_empty() or (not force and not _in_clip()):
 		return                              # the rest pose (the A-pose clothes are fitted in) stays as it is
+	var some := 1.0 if force else 1.0 - _let_go(dt)
+	if some <= 0.0:
+		return
 	var ch := {} if force else _pose_change()     # forced (the chains' rest): the body's angles alone
 	var pf: String = posture_frame if force else str(posture_clip_frames.get(_clip, posture_frame))
 	posture_self = pf == "self"
 	posture_joint = pf == "joint"
 	var p := {}
 	for k in POSTURE_KEYS:
-		p[k] = float(posture.get(k, 0.0)) + float(ch.get(k, 0.0))
+		p[k] = some * (float(posture.get(k, 0.0)) + float(ch.get(k, 0.0)))
 	var arms := {}
 	for n in ["LeftArm", "RightArm"]:
 		var ai := skeleton.find_bone(n)
@@ -1879,7 +1901,7 @@ func _hold_seat() -> void:
 
 
 func _after_clip(dt: float) -> void:
-	_posture()
+	_posture(false, dt)
 	_look(dt)
 	_nictitating_step(dt)
 	_arms2(dt)
@@ -6781,6 +6803,8 @@ func play(clip: String) -> void:
 	# _body_fix eases its turns by the clip's own time: from here on by the new one's (it took the way from one clip's
 	# time to the other's for time gone by and let every turn go at once: a hand or a foot jumped)
 	_bf_last = -1.0 if rested else player.current_animation_position
+	if rested:
+		_let = -1.0
 
 
 # ---- a clip's end. One that plays once goes back to the last loop (`looping`), or stays in its last pose where it is
@@ -6814,7 +6838,8 @@ func stay_at_end() -> void:
 	a.loop_mode = Animation.LOOP_NONE
 	player.seek(a.length, true)
 	_at_end = not player.is_playing()
-	_bf_last = -1.0                      # (and its arms out of the body at once)
+	_bf_last = -1.0                      # (and its arms out of the body at once, the posture let go)
+	_let = -1.0
 
 
 # ---- blinks (the twin of blinks in 50-figure.js): drives mesh 'blink' shapes on animal heads (therians, lizards, frogs)
@@ -7939,6 +7964,7 @@ func step_crowd_lod(dt: float, near_ik: bool = true) -> void:
 		return
 	if not _shifted.is_empty():
 		_unshift()
+	_let = -1.0                          # (no posture here: a next step in full takes what is due of it)
 	skeleton.set_bone_pose_position(_hips, KChar._v(skel["joints"][_hips]["t"]))
 	var ran := player.is_playing()
 	player.advance(dt * cadence)
