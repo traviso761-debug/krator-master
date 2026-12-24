@@ -386,6 +386,7 @@ func update(dt: float, player_page_pos: Vector3 = Vector3(INF, INF, INF)) -> voi
 		if absf(to_p.y) < 12.0 and dist_xz <= float(ent.get("aggro_range", 28.0)):
 			var yaw := atan2(to_p.x, to_p.z)
 			holder.rotation.y = lerp_angle(holder.rotation.y, yaw, clampf(dt * 6.0, 0.0, 1.0))
+			var near := dist_xz <= float(ent.get("attack_range", 2.8))
 			var ab: Dictionary = ent.get("ability", {})
 			if not ab.is_empty() and float(ent["ability_cd_rem"]) <= 0.0 and dist_xz <= float(ab.get("range", 10.0)):
 				ent["ability_cd_rem"] = float(ab.get("cd", 7.0))
@@ -393,15 +394,16 @@ func update(dt: float, player_page_pos: Vector3 = Vector3(INF, INF, INF)) -> voi
 				ent["ai_state"] = "ability:%s" % str(ab["id"])
 				stats["ability_casts"] = int(stats["ability_casts"]) + 1
 				if fig != null:
-					fig.play("attack") # cast from beyond its reach it plays out while the creature keeps coming on (_loop)
-			if dist_xz > float(ent.get("attack_range", 2.8)):
+					# from beyond its reach it casts off the floor, its arms out, and keeps coming on: `attack` is a lunge on planted feet
+					fig.play("attack" if near else "xp_rift_cast")
+			if not near:
 				if not str(ent.get("ai_state", "")).begins_with("ability:"):
 					ent["ai_state"] = "chase"
 				var dir := Vector3(to_p.x, 0.0, to_p.z).normalized()
 				holder.position += dir * float(ent.get("move_speed", 4.0)) * dt
 				_loop(fig, str(ent.get("gait", "run")))
 			else:
-				# it gets there with an attack, unless it is still in the middle of one, and stands in `idle` until its next cast
+				# it gets there with an attack, its cast cut short, and stands in `idle` until its next cast
 				if fig != null and str(ent.get("ai_state", "")) != "attack" and fig.player.current_animation != "attack":
 					fig.play("attack")
 				ent["ai_state"] = "attack"
@@ -411,8 +413,8 @@ func update(dt: float, player_page_pos: Vector3 = Vector3(INF, INF, INF)) -> voi
 			_loop(fig, "idle")
 
 
-## a creature's clip between its attacks (its gait, or `idle`): shown at once, or when the attack it is in the middle of has played out. What it
-## plays is asked of its figure, not noted here: a figure changes clip by itself when an attack is over (KCharFigure.looping)
+## a creature's clip between its casts and attacks (its gait, or `idle`): shown at once, or when the one it is in the middle of has played out.
+## What it plays is asked of its figure, not noted here: a figure changes clip by itself when one is over (KCharFigure.looping)
 static func _loop(fig: KCharFigure, clip: String) -> void:
 	if fig == null or fig.looping == clip:
 		return

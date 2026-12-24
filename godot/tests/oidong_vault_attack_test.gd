@@ -1,13 +1,13 @@
 extends SceneTree
-# What the vault's seven creatures show as they fight (oidong/ov_monastery_vault.gd, update()), by the engine's own frames. A cast from further
-# off than their reach shows its attack clip to the end while they keep coming on (the gait clip, played in the same frame, used to hide it),
-# and within reach they stand in idle between their attacks (they used to run or walk on the spot).
-#   python3 tools/harness.py lock --lane auto --stall 60 --desc "vault attacks" -- godot --headless --fixed-fps 60 --path godot --script res://tests/oidong_vault_attack_test.gd
+# What the vault's seven creatures show as they fight (oidong/ov_monastery_vault.gd, update()), by the engine's own frames: all seven let loose
+# round one player. A cast from further off than their reach shows as `xp_rift_cast` while they keep coming on (their gait, played in the same
+# frame, used to hide it); they get there with an attack, and between attacks they stand in idle (they used to run or walk on the spot).
+#   python3 tools/harness.py lock --lane auto --stall 60 --desc "vault attacks" -- godot --headless --fixed-fps 30 --path godot --script res://tests/oidong_vault_attack_test.gd
 # Needs the man's and the woman's pieces (data/characters/pieces/mpfb_male, mpfb_female), the creatures' garments and the glaive with them.
 const Vault := preload("res://oidong/ov_monastery_vault.gd")
-const FAR := 14.0                        # m from a creature to the player when the seal breaks
-const BACK := 6.0                        # m the player steps back later on
-const SLACK := 0.04                      # s: two frames
+const FAR := 14.0                        # m from each creature to the player when the seal breaks
+const BACK := 6.0                        # m they are set back later on
+const SLACK := 0.07                      # s: two frames
 enum {T, CLIP, GOES, CAST, OFF}          # a frame of a film: the time, the clip shown, went on in it, cast in it, metres to the player
 var bad := 0
 
@@ -32,19 +32,21 @@ func _initialize() -> void:
 	_run()
 
 
-# the vault's one creature for `secs`, a frame of the film to each update()
-func _film(m: Monastery, secs: float) -> Array:
-	var e: Dictionary = m.vault.entities[0]
-	var n := e["node"] as Node3D
-	var film := []
+# `secs` of the vault, a film of each creature (by its id) with a frame to every update(); a cast is told by its cooldown, begun again
+func _film(m: Monastery, secs: float) -> Dictionary:
+	var ents := m.vault.entities
+	var films := {}
+	for e: Dictionary in ents:
+		films[e["id"]] = []
 	var end := m.t + secs
 	while m.t < end:
-		var at := n.position
-		var casts := int(m.vault.stats["ability_casts"])
+		var was := ents.map(func(e: Dictionary) -> Array: return [(e["node"] as Node3D).position, float(e["ability_cd_rem"])])
 		await process_frame
-		film.append([m.t, String((e["fig"] as KCharFigure).player.current_animation), n.position != at,
-			int(m.vault.stats["ability_casts"]) > casts, n.position.distance_to(m.player)])
-	return film
+		for i in ents.size():
+			var at := (ents[i]["node"] as Node3D).position
+			films[ents[i]["id"]].append([m.t, String((ents[i]["fig"] as KCharFigure).player.current_animation), at != was[i][0],
+				float(ents[i]["ability_cd_rem"]) > was[i][1], at.distance_to(m.player)])
+	return films
 
 
 # a film told: every clip in turn, and the second of the film it began in
@@ -59,50 +61,43 @@ func _told(film: Array) -> String:
 	return ", ".join(out)
 
 
-# the attack clip shows from `t0` on for the whole of its length
-func _swings(film: Array, t0: float, long: float) -> bool:
-	return film.all(func(f: Array) -> bool: return f[T] < t0 or f[T] > t0 + long - SLACK or f[CLIP] == "attack")
+# `clip` shows from `t0` to `t1`
+func _shows(film: Array, clip: String, t0: float, t1: float) -> bool:
+	return film.all(func(f: Array) -> bool: return f[T] < t0 or f[T] > t1 - SLACK or f[CLIP] == clip)
 
 
-# a creature freed with the player FAR in front of it: it casts on its way to them, and a second time within reach. Then the player steps back,
-# the seal holds the creature for a moment as it comes after them, and it reaches them again
-func _fight(m: Monastery, e: Dictionary) -> void:
-	var n := e["node"] as Node3D
+func _long(e: Dictionary, clip: String) -> float:
 	var fig := e["fig"] as KCharFigure
-	var ab: Dictionary = e["ability"]
-	var speed := float(e["move_speed"])
-	var reach := float(e["attack_range"])
-	var gait := str(e["gait"])
-	var long := fig.player.get_animation("attack").length / fig.cadence
-	m.player = n.position + n.basis.z.normalized() * FAR
-	m.vault.set_procrastinator_intact(false)
-	var film: Array = await _film(m, maxf(0.0, FAR - float(ab["range"])) / speed + float(ab["cd"]) + long + 0.5)
-	var casts := film.filter(func(f: Array) -> bool: return f[CAST])
-	var near := film.filter(func(f: Array) -> bool: return f[OFF] <= reach)
-	if casts.size() != 2 or near.is_empty():
-		ok("%s casts on its way to the player and once more within reach" % e["id"], false, "%d casts; %s" % [casts.size(), _told(film)])
-		return
-	var t1: float = casts[0][T]
-	var t2: float = casts[1][T]
-	var there: float = near[0][T]
-	ok("%s casts from %.1f m off: its attack shows, to the end" % [e["id"], casts[0][OFF]],
-		casts[0][OFF] > reach and _swings(film, t1, long), _told(film))
-	ok("  it comes on no slower for that", absf(there - film[0][T] - (FAR - reach) / speed) < SLACK
-		and film.all(func(f: Array) -> bool: return f[GOES] == (f[T] <= there)), "within reach in %.2f s" % (there - film[0][T]))
-	var rest := film.filter(func(f: Array) -> bool: return f[T] < t1 or (f[T] > t1 + long + SLACK and f[T] < t2) or f[T] > t2 + long + SLACK)
-	ok("  within reach it stands in idle between its attacks", _swings(film, t2, long)
-		and rest.all(func(f: Array) -> bool: return f[CLIP] == (gait if f[GOES] else "idle")))
+	return fig.player.get_animation(clip).length / fig.cadence
 
-	m.player += n.position.direction_to(m.player) * BACK
-	film = await _film(m, 0.4)
-	m.vault.set_procrastinator_intact(true)
-	await _film(m, 0.2)
-	m.vault.set_procrastinator_intact(false)
-	film += await _film(m, BACK / speed + long)
-	ok("  the player steps back: it comes after them in its %s, and again when the seal has held it on the way" % gait,
-		film.all(func(f: Array) -> bool: return not f[GOES] or f[CLIP] == gait), _told(film))
+
+# a creature's first film, up to half a second after its second attack, and the film of it set back
+func _fight(e: Dictionary, film: Array, again: Array) -> void:
+	var gait := str(e["gait"])
+	var swing := _long(e, "attack")
 	var stands := film.filter(func(f: Array) -> bool: return not f[GOES])
-	ok("  it reaches them with an attack", not stands.is_empty() and _swings(film, stands[0][T], long))
+	var far := film.filter(func(f: Array) -> bool: return f[CAST] and f[GOES])
+	var near := film.filter(func(f: Array) -> bool: return f[CAST] and not f[GOES])
+	if stands.is_empty() or far.is_empty() or near.is_empty():
+		ok("%s casts on its way to the player and again within reach" % e["id"], false, _told(film))
+		return
+	var there: float = stands[0][T]
+	var t1: float = far[0][T]
+	var t2: float = near[0][T]
+	var cast_ends := minf(t1 + _long(e, "xp_rift_cast"), there)
+	film = film.filter(func(f: Array) -> bool: return f[T] <= t2 + swing + 0.5)
+	ok("%s casts from %.1f m off: its rift cast shows as it comes on" % [e["id"], far[0][OFF]], _shows(film, "xp_rift_cast", t1, cast_ends), _told(film))
+	ok("  it comes on no slower for that", absf(there - film[0][T] - (FAR - float(e["attack_range"])) / float(e["move_speed"])) < SLACK
+		and film.all(func(f: Array) -> bool: return f[GOES] == (f[T] < there)), "there in %.2f s" % (there - film[0][T]))
+	ok("  it gets there with an attack", _shows(film, "attack", there, there + swing))
+	var rest := film
+	for s: Array in [[t1, cast_ends], [there, there + swing], [t2, t2 + swing]]:
+		rest = rest.filter(func(f: Array) -> bool: return f[T] < s[0] or f[T] > s[1] + SLACK)
+	ok("  it stands in idle between its attacks", _shows(film, "attack", t2, t2 + swing)
+		and rest.all(func(f: Array) -> bool: return f[CLIP] == (gait if f[GOES] else "idle")))
+	stands = again.filter(func(f: Array) -> bool: return not f[GOES])
+	ok("  set back, it comes on in its %s, after the seal has held it on the way too, and gets there with an attack" % gait, not stands.is_empty()
+		and again.all(func(f: Array) -> bool: return not f[GOES] or f[CLIP] == gait) and _shows(again, "attack", stands[0][T], stands[0][T] + swing), _told(again))
 
 
 func _run() -> void:
@@ -112,10 +107,27 @@ func _run() -> void:
 	m.vault.build(m)
 	var ents := m.vault.entities
 	ok("the seven stand in their niches", ents.size() == 7, "%d" % ents.size())
+	var secs := 0.0
+	for e: Dictionary in ents: # out of their niches, into a ring round the player
+		var n := e["node"] as Node3D
+		m.player = Vector3(Vault.HALL_C.x, n.position.y, Vault.HALL_C.z)
+		n.position = m.player + m.player.direction_to(n.position) * FAR
+		secs = maxf(secs, maxf(0.0, FAR - float(e["ability"]["range"])) / float(e["move_speed"]) + float(e["ability"]["cd"]) + _long(e, "attack") + 0.5)
+	m.vault.set_procrastinator_intact(false)
+	var films: Dictionary = await _film(m, secs)
+	secs = 0.0
+	for e: Dictionary in ents: # set back, with no cast to come before they get there; the seal holds them for a moment on the way
+		var n := e["node"] as Node3D
+		n.position += m.player.direction_to(n.position) * BACK
+		e["ability_cd_rem"] = float(e["ability"]["cd"])
+		secs = maxf(secs, BACK / float(e["move_speed"]) + _long(e, "attack"))
+	var again: Dictionary = await _film(m, 0.4)
+	m.vault.set_procrastinator_intact(true)
+	await _film(m, 0.2)
+	m.vault.set_procrastinator_intact(false)
+	var on: Dictionary = await _film(m, secs)
 	for e: Dictionary in ents:
-		m.vault.entities = [e]
-		await _fight(m, e)
-		m.vault.set_procrastinator_intact(true)
+		_fight(e, films[e["id"]], again[e["id"]] + on[e["id"]])
 	m.free()
 	print("oidong_vault_attack_test: %s" % ("PASS" if bad == 0 else "FAIL %d" % bad))
 	quit(0 if bad == 0 else 1)
