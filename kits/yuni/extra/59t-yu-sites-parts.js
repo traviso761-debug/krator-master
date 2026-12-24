@@ -153,8 +153,9 @@ reseed(590701);
   /* Downback's benches: earth fill behind a dry-stone face (the face to the front, downhill); a riser's end piece; the scarp
      above the top bench; the road's legs as ramps, each 40 m rising 2 m (variant k: from 2k to 2k+2 over its base) */
   function benchFill(F, W, D, H){
-    F.box(0,0,0, W,H-0.25,D, 0, PAL.adobeDark[1], 'adobe'); F.box(0,H-0.25,0, W,0.25,D, 0, shade(ADOBEC[0],-0.04), 'adobe');
-    F.box(0,0,D/2-0.3, W,H,0.6, 0, STONEC[(F.variant||0)%STONEC.length], 'rock');
+    /* the fill stops inside the face; the face stands 2 cm proud of it at the sides and on top (no plane drawn twice: check_coplanar) */
+    F.box(0,0,-0.27, W,H-0.25,D-0.54, 0, PAL.adobeDark[1], 'adobe'); F.box(0,H-0.25,-0.27, W,0.25,D-0.54, 0, shade(ADOBEC[0],-0.04), 'adobe');
+    F.box(0,-0.02,D/2-0.3, W+0.04,H+0.04,0.6, 0, STONEC[(F.variant||0)%STONEC.length], 'rock');   /* 2 cm into the ground too */
     for(var i=0;i<Math.floor(W/4);i++) F.box(-W/2+2+i*4, H*0.3+((i*7)%3)*0.4, D/2+0.02, 1.4,0.2,0.06, 0, STONEC[2], 'rock'); }
   ASSET({ key:'site_bench_fill', name:'A cut bench (fill behind a dry-stone face)', family:'prop', districts:[], wealth:[0,1], w:40, d:12, h:8, variants:1,
     build:function(F){ benchFill(F, 40, 12, 8); } });
@@ -166,13 +167,13 @@ reseed(590701);
     variantNames:['0 to 2 m', '2 to 4 m', '4 to 6 m', '6 to 8 m'],
     build:function(F){ var y0 = 2*F.variant, n = 8;
       for(var i=0;i<n;i++){ var xa=-20+40*i/n, xb=xa+40/n, top=y0+2*(xa+20)/40;
-        F.box((xa+xb)/2,0,0, xb-xa+0.02,top,12, 0, PAL.adobeDark[1], 'adobe');
-        F.box((xa+xb)/2,0,5.7, xb-xa+0.02,top+0.2,0.6, 0, STONEC[1], 'rock'); }            /* the downhill face */
+        F.box((xa+xb)/2,0,-0.275, xb-xa+0.02,Math.max(top,0.1),11.45, 0, PAL.adobeDark[1], 'adobe');   /* inside the face; never a top on the ground */
+        F.box((xa+xb)/2,-0.02,5.7, xb-xa+0.06,top+0.22,0.6, 0, STONEC[1], 'rock'); }            /* the downhill face */
       F.beam(-20,y0-0.15,0, 20,y0+1.85,0, 0.4,7.0, shade(ADOBEC[1],-0.05), 'adobe');      /* the road's packed surface */
       F.beam(-20,y0+0.3,5.6, 20,y0+2.3,5.6, 0.6,0.5, STONEC[2], 'rock'); } });               /* the kerb on the drop */
   ASSET({ key:'site_seep', name:'The seep and its channel to the cistern', family:'prop', districts:[], wealth:[0,1], w:3, d:6, h:1.2, variants:1,
     build:function(F){ F.box(0,0,0, 1.2,0.4,5.8, 0, STONEC[1], 'adobe'); F.box(0,0.35,0, 0.6,0.04,5.8, 0, 0x3e6a7a, 'glass');
-      F.box(0,0,-2.6, 2.6,1.1,0.8, 0, STONEC[2], 'rock'); F.tree(1.1, -2.2, 'shrub', 0.9, 0); } });
+      F.box(0,-0.02,-2.6, 2.6,1.12,0.8, 0, STONEC[2], 'rock'); F.tree(1.1, -2.2, 'shrub', 0.9, 0); } });   /* the head stone 2 cm into the ground: no floor shared with the channel */
 
   /* Spindle Fan: the leat (an earth channel with its water), a field on the loess (ridged, a low bund, the crop's rows), and a
      windbreak of introduced trees (cypress stands in for the golden poplar here: the Yuni engine's tall narrow tree) */
@@ -200,7 +201,7 @@ reseed(590701);
   ASSET({ key:'site_dry_wall', name:"Darling's wall (dry-stone basalt, sod coping)", family:'prop', districts:[], wealth:[0,1], w:12, d:2, h:3.6, variants:1,
     /* battered in depth only (a box course over a narrower one): a frustum tapers along the run too, and left a V between pieces */
     build:function(F){ F.box(0,0,0, 12.1,1.7,1.9, 0, BAS(0), 'rock'); F.box(0,1.7,0, 12.1,1.5,1.6, 0, BAS(0), 'rock');
-      F.box(0,3.15,0, 12.1,0.4,1.5, 0, 0x5f6c34, 'thatch');
+      F.box(0,3.15,0, 12.06,0.4,1.5, 0, 0x5f6c34, 'thatch');   /* the coping's ends inside the stone's */
       for(var i=0;i<6;i++) F.box(-5+i*2, 0.6+(i%3)*0.8, 0.9+(i%3===2?-0.15:0), 1.2,0.35,0.1, 0, BAS(i+1), 'rock'); } });
   /* the corner pier where two runs of Darling's wall meet (closes the notch at the corner) */
   ASSET({ key:'site_dry_corner', name:"Darling's wall, a corner pier", family:'prop', districts:[], wealth:[0,1], w:2.2, d:2.2, h:3.8, variants:1,
@@ -209,18 +210,18 @@ reseed(590701);
   ASSET({ key:'site_terrace_fill', name:'A field terrace (fill behind a dry-stone face)', family:'prop', districts:[], wealth:[0,1], w:40, d:12, h:6, variants:3,
     variantNames:['2 m', '4 m', '6 m'],
     build:function(F){ var H = 2*(F.variant+1);
-      F.box(0,0,0, 40,H-0.2,12, 0, PAL.adobeDark[1], 'adobe'); F.box(0,H-0.2,0, 40,0.2,12, 0, PAL.adobeDark[0], 'adobe');
-      F.box(0,0,5.75, 40,H,0.5, 0, STONEC[(F.variant+1)%STONEC.length], 'rock'); } });
+      F.box(0,0,-0.23, 40,H-0.2,11.54, 0, PAL.adobeDark[1], 'adobe'); F.box(0,H-0.2,-0.23, 40,0.2,11.54, 0, PAL.adobeDark[0], 'adobe');   /* inside the face */
+      F.box(0,-0.02,5.75, 40.04,H+0.04,0.5, 0, STONEC[(F.variant+1)%STONEC.length], 'rock'); } });
   /* open water: a lake's or a river's surface (Lake Ostrukh, the Waita Riba, the Bruk Lona) and its bank */
   ASSET({ key:'site_water', name:'Open water (the lake)', family:'prop', districts:[], wealth:[0,1], w:60, d:40, h:0.3, variants:1,
     build:function(F){ F.box(0,-0.6,0, 60,0.62,40, 0, 0x3a6474, 'glass'); } });
   ASSET({ key:'site_river', name:'The river (its channel and banks)', family:'prop', districts:[], wealth:[0,1], w:40, d:14, h:0.3, variants:1,
-    build:function(F){ F.box(0,-0.5,0, 40,0.52,11, 0, 0x3f6a72, 'glass');
+    build:function(F){ F.box(0,-0.5,0, 39.96,0.52,11, 0, 0x3f6a72, 'glass');   /* the water's ends inside the banks' */
       [-1, 1].forEach(function(s){ F.box(0,-0.2,s*6.2, 40,0.3,1.6, 0, STONEC[1], 'adobe'); });
       for(var i=0;i<5;i++) F.tree(-16+i*8, ((i%2)*2-1)*6.4, 'shrub', 0.9, 0); } });
   /* a quay: a stone face to the water, a deck of packed earth, bollards, a crane post */
   ASSET({ key:'site_quay', name:'Quay (the polynya harbour)', family:'prop', districts:[], wealth:[0,1], w:40, d:8, h:1.2, variants:1,
-    build:function(F){ F.box(0,-0.6,0, 40,0.9,8, 0, PAL.adobeDark[0], 'adobe'); F.box(0,-1.2,3.7, 40,1.5,0.6, 0, STONEC[2], 'rock');
+    build:function(F){ F.box(0,-0.6,-0.27, 40,0.9,7.46, 0, PAL.adobeDark[0], 'adobe'); F.box(0,-1.2,3.7, 40.04,1.52,0.6, 0, STONEC[2], 'rock');   /* the deck inside its face */
       for(var i=0;i<5;i++) F.cyl(-16+i*8, 0.3, 3.2, 0.22, 0.6, 0, PAL.paintBlack[1], 'metal');
       F.box(14,0.3,1.5, 0.3,4.6,0.3, 0, TIMBERC[0], 'timber'); F.beam(14,4.6,1.5, 14,4.2,4.6, 0.2,0.2, TIMBERC[0], 'timber');
       for(var j=0;j<4;j++) F.edome(-12+j*1.1, 0.3, -2.0, 0.45, 0.6, 0.35, 0, THATCHC[j%3], 'cloth'); } });
