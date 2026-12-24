@@ -163,12 +163,12 @@ static func _chancellery(z: Node3D) -> void:
 	var y0 := -0.5
 	var st: Dictionary = HOUSE.duplicate(true)
 	st["foot"] = [["poly", 1.0, 0.09]]
-	Shell.block(z, Cd.rect2(100.8, 102.8, 120.7, 127.8), y0, HIGH, st, {3: Shell.row(4, 5.0, 2.6, 1.5, 3.2, {"brow": "cr"}), 2: Shell.row(3, 4.6, 7.0 - 0.9, 1.0, 1.4, {"brow": "wh"})},
+	Shell.block(z, Cd.rect2(100.8, 102.8, 120.7, 127.8), y0, HIGH, st, {3: Shell.row(4, 5.0, 2.6, 1.5, 3.2, {"brow": "cr"}), 2: Shell.row(3, 4.6, 1.0, 1.0, 1.0, {"brow": "wh"})},
 		{"skip": [1], "from": {2: 5.3}, "gold": "gilt", "solid": true, "doors": {"seals.hall": {"head": "trap", "n": 2, "rev": "pt.bk", "orders": [[0.10, -0.05, "gilt"], [0.26, 0.06, "lq.cr"], [0.06, 0.05, "gilt"]]}}})
 	Shell.block(z, Cd.rect2(120.5, 102.8, 133.2, 140.85), y0, HIGH, st, {1: Shell.row(6, 5.6, 2.8, 1.5, 2.9, {"brow": "bl"}), 2: Shell.row(2, 4.4, 5.4, 1.2, 1.7, {"brow": "bl"})}, {"skip": [3], "behind": false, "gold": "gilt", "solid": true})
 	var st2: Dictionary = st.duplicate()
 	st2["foot"] = []
-	Shell.wall(z, v2(120.7, 127.6), v2(120.7, 140.6), v2(100.0, 134.0), 4.8, HIGH, st2, Shell.row(2, 5.0, 1.4, 1.1, 1.5, {"brow": "bl"}), {"ends": [false, false], "t": 0.5})
+	Shell.wall(z, v2(120.7, 127.6), v2(120.7, 140.6), v2(100.0, 134.0), 4.8, HIGH, st2, Shell.row(2, 5.0, 1.2, 1.1, 1.2, {"brow": "bl"}), {"ends": [false, false], "t": 0.5})
 	Shell.block(z, Cd.rect2(100.8, 127.6, 120.7, 140.85), y0, 5.9, st, {3: Shell.row(2, 4.8, 2.4, 1.2, 1.7, {"brow": "or"}), 2: Shell.row(4, 4.6, 3.65, 0.9, 0.95, {"brow": ""})}, {"skip": [0, 1], "behind": false, "gold": "", "solid": true})
 	Roofs.life(z, Rect2(101.6, 128.6, 18.2, 11.4), 5.3, 11, {"keep": [Rect2(115.4, 129.6, 3.4, 3.4)], "fill": 0.72, "kinds": ["line", "dry", "bed", "pots", "cist", "shade", "dry"]})
 	Roofs.life(z, Rect2(121.6, 104.0, 10.6, 36.0), HIGH - 0.6, 12, {"fill": 0.5})

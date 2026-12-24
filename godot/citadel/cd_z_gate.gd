@@ -852,7 +852,7 @@ static func _sleeper(k: Cd) -> String:
 			h += 0.16 * exp(-pow(x / 0.085, 2.0)) * smoothstep(-0.26, -0.12, y) * (1.0 - smoothstep(0.05, 0.45, y))      # nose
 			row.append(Vector3(x * 1.3, y * 1.3, h))
 		rows.append(row)
-	p.sheet("gbeat", rows, true, 1.0)
+	p.sheet("gbeat", rows, true, -1.0)      # (its rings run outward from the middle)
 	for s: float in [-1.0, 1.0]:
 		var lash := PackedVector3Array()
 		var brow := PackedVector3Array()

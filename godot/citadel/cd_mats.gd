@@ -40,6 +40,7 @@ const FAM := {
 	"wo": {"lib": "wool.fleece", "tile": 0.22, "sat": 0.0, "norm": true, "macro_k": 0.2, "nscale": 1.0, "rough_add": 0.2, "spec": 0.1},                          # wool
 	"bu": {"lib": "cloth.weave.burlap", "tile": 0.30, "sat": 0.0, "norm": true, "macro_k": 0.4, "nscale": 0.8, "rough_add": 0.2, "spec": 0.1, "both": true},     # sacking
 	"pp": {"lib": "paper.parchment", "tile": 1.2, "sat": 0.3, "norm": true, "macro_k": 0.4, "nscale": 0.5, "rough_add": 0.1, "spec": 0.2, "both": true},         # paper on laths, painted
+	"le": {"lib": "leather.buckskin", "tile": 0.7, "sat": 0.0, "norm": true, "macro_k": 0.35, "nscale": 0.7, "rough_mul": 0.8, "spec": 0.35},                      # leather, dyed
 	"cu": {"lib": "stone.cut", "tile": 2.4, "sat": 0.1, "norm": true, "macro_k": 0.5, "nscale": 0.6, "spec": 0.4},                                               # cut stone
 }
 
@@ -242,6 +243,28 @@ const CD := {
 	"rutt": {"lib": "ground.road.ruts", "tile": 3.0, "macro_k": 0.4, "nscale": 0.9, "spec": 0.15}, "hay": {"lib": "straw.bedding", "tile": 1.1, "macro_k": 0.4, "nscale": 1.1, "spec": 0.12, "tint": "f2cf74", "gain": 1.25}, "meado": {"lib": "ground.moss001", "tile": 2.2, "macro_k": 0.6, "nscale": 0.8, "spec": 0.1, "tint": "a9b060"},
 	"tow.0": {"cs": "cd_towel", "pat": 0, "gi": Color(0.62, 0.36, 0.34)}, "tow.1": {"cs": "cd_towel", "pat": 1, "gi": Color(0.62, 0.36, 0.34)}, "tow.2": {"cs": "cd_towel", "pat": 2, "gi": Color(0.62, 0.36, 0.34)}, "tow.3": {"cs": "cd_towel", "pat": 3, "gi": Color(0.70, 0.60, 0.56)}, "tow.4": {"cs": "cd_towel", "pat": 4, "gi": Color(0.50, 0.08, 0.08)},
 	"pearl": {"cs": "cd_pearl", "gi": Color(0.80, 0.72, 0.66)},
+	# the Treasury: coin by the heap (gold, silver, and the false ones nailed up flat), one coin at any size, an earlier Sultan's paper money, metal as it runs
+	"hoard": {"cs": "cd_hoard", "gi": Color(0.80, 0.54, 0.20)}, "hoard.s": {"cs": "cd_hoard", "tint": "d9d8d0", "other": "ffd98a", "some": 0.06, "gi": Color(0.6, 0.6, 0.58)},
+	"hoard.f": {"cs": "cd_hoard", "size": 0.052, "tint": "b56a3c", "other": "b9b4a4", "some": 0.42, "tip": 0.10, "gi": Color(0.42, 0.28, 0.18)},
+	"coin.w": {"cs": "cd_coin", "what": 0, "line": Vector4(0.0, 0.0, 0.2415, 0.05), "gi": Color(0.80, 0.54, 0.20)}, "coin.e": {"cs": "cd_coin", "what": 2, "line": Vector4(0.0, 0.05, 0.2545, 0.05), "gi": Color(0.80, 0.54, 0.20)},
+	"coin.d": {"cs": "cd_coin", "what": 1, "line": Vector4(0.0, 0.0, 0.2415, 0.05), "gi": Color(0.80, 0.54, 0.20)}, "coin.m": {"cs": "cd_coin", "what": 3, "gi": Color(0.80, 0.54, 0.20)},
+	"coin.s": {"cs": "cd_coin", "what": 0, "line": Vector4(0.0, 0.0, 0.2415, 0.05), "tint": "8d9a90", "metal": 0.0, "rough": 0.55, "worn": 0.75, "gi": Color(0.26, 0.30, 0.27)}, "coin.sm": {"cs": "cd_coin", "what": 3, "mill": 9.0, "tint": "8d9a90", "metal": 0.0, "rough": 0.6, "gi": Color(0.26, 0.30, 0.27)},
+	"pi.note": {"cs": "cd_pic", "art": "pi_note", "size": Vector2(1.8, 1.8), "metres": true, "tess": 0.0, "age": 0.30, "rough": 0.62, "sat": 1.0, "gi": Color(0.66, 0.58, 0.42)},
+	"pi.flame": {"cs": "cd_pic", "art": "pi_flame", "size": Vector2(2.7, 2.7), "metres": true, "tess": 0.0, "age": 0.22, "rough": 0.62, "sat": 1.05, "gi": Color(0.66, 0.36, 0.20)},
+	"pi.note.o": {"cs": "cd_pic", "art": "pi_note", "size": Vector2(1.8, 1.8), "metres": true, "tess": 0.0, "age": 0.5, "rough": 0.7, "sat": 0.75, "tint": "f0c98c", "gi": Color(0.58, 0.42, 0.24)},
+	# the Chancellery of Seals
+	"rb.cr": {"cs": "cd_hung", "kind": 0, "tint": "b3121c"}, "rb.sc": {"cs": "cd_hung", "kind": 0, "tint": "d1301c"}, "rb.ma": {"cs": "cd_hung", "kind": 0, "tint": "7d0d1e"}, "rb.ro": {"cs": "cd_hung", "kind": 0, "tint": "c22a48"},
+	"rb.bl": {"cs": "cd_hung", "kind": 0, "tint": "1f7fb8", "vary": 0.0}, "rb.wax": {"cs": "cd_hung", "kind": 1, "tint": "a80f16", "rough": 0.20, "through": 0.35}, "rb.dk": {"cs": "cd_hung", "kind": 1, "tint": "5e0a10", "rough": 0.24, "through": 0.2},
+	"rb.wh": {"cs": "cd_hung", "kind": 1, "tint": "ece2cc", "rough": 0.26}, "rb.gi": {"cs": "cd_hung", "kind": 3, "tint": "ffc862", "rough": 0.28}, "rb.le": {"cs": "cd_hung", "kind": 2, "tint": "efe3c6", "rough": 0.7, "vary": 0.12},
+	"seal.w": {"cs": "cd_coin", "what": 1, "line": Vector4(0.0, 0.05, 0.2545, 0.05), "tint": "a4101a", "metal": 0.0, "rough": 0.20, "worn": 0.0, "gi": Color(0.40, 0.03, 0.05)},
+	"seal.g": {"cs": "cd_coin", "what": 1, "line": Vector4(0.0, 0.05, 0.2545, 0.05), "gi": Color(0.80, 0.54, 0.20)},
+	"relief": {"cs": "cd_relief", "gi": Color(0.42, 0.22, 0.12)}, "pi.sky": {"cs": "cd_pic", "art": "pi_sky", "size": Vector2(5.3, 5.3), "metres": true, "tess": 0.0, "age": 0.18, "rough": 0.75, "sat": 1.0, "gi": Color(0.32, 0.56, 0.58)},
+	"rd.0": {"cs": "cd_ridge", "deep": "0b3a2c", "pale": "6fae7e", "reach": 1.6, "seed": 1.0, "gi": Color(0.20, 0.36, 0.24)}, "rd.1": {"cs": "cd_ridge", "deep": "0b5a5e", "pale": "8fcdb4", "reach": 1.7, "seed": 2.0, "gi": Color(0.26, 0.46, 0.40)},
+	"rd.2": {"cs": "cd_ridge", "deep": "13598c", "pale": "a8d6d6", "reach": 1.8, "seed": 3.0, "gi": Color(0.30, 0.48, 0.52)}, "rd.3": {"cs": "cd_ridge", "deep": "2b4590", "pale": "b4cfe4", "reach": 1.9, "seed": 4.0, "gi": Color(0.34, 0.44, 0.60)},
+	"rd.4": {"cs": "cd_ridge", "deep": "5a6cab", "pale": "d9d4e0", "reach": 2.0, "seed": 5.0, "snow": 0.55, "gi": Color(0.56, 0.58, 0.66)},
+	"gl.skin": {"cs": "cd_glass", "lib": "paper.parchment", "size": Vector2(1.4, 1.4), "metres": true, "deep": 0.9, "lead": 0.0, "share": 0.5, "lamp": Vector3(0.10, 0.07, 0.04), "gi": Color(0.7, 0.6, 0.42)},
+	"gl.note": {"cs": "cd_glass", "art": "pi_flame", "size": Vector2(2.7, 2.7), "metres": true, "deep": 1.1, "lead": 0.0, "share": 0.35, "lamp": Vector3(1.7, 1.12, 0.56), "gi": Color(0.6, 0.5, 0.34)},
+	"g.melt": {"s": "sn_glow", "lib": "stone.alabaster", "glow": Vector3(1.0, 0.50, 0.10), "energy": 5.0, "tile": 0.3, "flick": 0.4, "lit": 1.0}, "g.cool": {"s": "sn_glow", "lib": "metal.gold", "glow": Vector3(1.0, 0.24, 0.03), "energy": 1.1, "tile": 0.4, "lit": 1.0},
 	"paper": {"cs": "cd_paper", "share": 0.9, "lamp": Vector3(0.30, 0.20, 0.10), "gi": Color(0.6, 0.58, 0.5)},      # (mulberry paper with the shadows of leaves)
 	"agat": {"cs": "cd_agate", "gi": Color(0.42, 0.20, 0.09)}, "agat.2": {"cs": "cd_agate", "seed": 3.0, "leaf": Vector2(1.5, 3.4), "bands": 9.0, "gi": Color(0.42, 0.20, 0.09)},      # (sawn agate with a lamp behind it)
 	"lens.wh": {"cs": "cd_lens", "tint": Vector3(1.0, 0.96, 0.88), "cast": false, "gi": Color(0, 0, 0)}, "lens.go": {"cs": "cd_lens", "tint": Vector3(1.0, 0.74, 0.32), "cast": false, "gi": Color(0, 0, 0)}, "lens.ro": {"cs": "cd_lens", "tint": Vector3(1.0, 0.56, 0.50), "cast": false, "gi": Color(0, 0, 0)},
@@ -250,6 +273,8 @@ const CD := {
 	"wa.maze": {"cs": "cd_water", "lib": "patterns/xanadu/zellige-star", "bed_size": Vector2(0.8, 0.8), "bed_tint": Vector3(0.40, 1.15, 1.20), "body": Vector3(0.004, 0.17, 0.18), "see": 0.62, "flow": Vector2(0.0, 0.36), "rip": 0.022, "scale": 2.2, "cast": false, "gi": Color(0.02, 0.09, 0.09)},      # (the court's: over turquoise tile)
 	"wa.swirl": {"cs": "cd_water", "lib": "patterns/xanadu/zellige-star", "bed_size": Vector2(0.8, 0.8), "bed_tint": Vector3(0.40, 1.0, 1.05), "body": Vector3(0.01, 0.12, 0.13), "see": 0.55, "flow": Vector2(0.0, 2.4), "rip": 0.06, "scale": 1.6, "foam": 0.42, "cast": false, "gi": Color(0.05, 0.10, 0.10)},
 	"wa.rill": {"cs": "cd_water", "lib": "patterns/xanadu/haft-rangi", "bed_size": Vector2(1.0, 1.0), "bed_tint": Vector3(0.55, 1.05, 1.05), "body": Vector3(0.004, 0.090, 0.095), "see": 0.72, "flow": Vector2(0.0, 0.45), "rip": 0.035, "scale": 2.6, "cast": false, "gi": Color(0.02, 0.05, 0.05)},      # (cd_flow.ribbon: along its line)
+	"wa.alph": {"cs": "cd_water", "lib": "stone.marble.calacatta", "bed_size": Vector2(1.6, 1.6), "bed_tint": Vector3(0.10, 0.52, 0.56), "body": Vector3(0.004, 0.11, 0.12), "see": 0.55, "flow": Vector2(0.0, 0.16), "rip": 0.020, "scale": 14.0, "foam": 0.03, "caustic": 0.15, "cast": false, "gi": Color(0.03, 0.16, 0.18)},      # (the river on the province table)
+	"wa.bay": {"cs": "cd_water", "lib": "stone.marble.calacatta", "bed_size": Vector2(1.6, 1.6), "bed_tint": Vector3(0.05, 0.36, 0.52), "body": Vector3(0.003, 0.07, 0.11), "see": 0.50, "rip": 0.014, "scale": 9.0, "caustic": 0.15, "cast": false, "gi": Color(0.03, 0.12, 0.18)},      # (and its sea)
 	"wa.tarn": {"cs": "cd_water", "lib": "ground.wadi.cobble", "bed_size": Vector2(2.4, 2.4), "bed_tint": Vector3(0.30, 0.46, 0.42), "body": Vector3(0.004, 0.034, 0.034), "see": 0.34, "rip": 0.085, "scale": 1.1, "foam": 0.10, "cast": false, "gi": Color(0.02, 0.05, 0.05)},      # (the pool under the fall: deep, never still)
 	"wa.brook": {"cs": "cd_water", "lib": "ground.wadi.cobble", "bed_size": Vector2(2.4, 2.4), "bed_tint": Vector3(0.8, 0.9, 0.85), "body": Vector3(0.006, 0.040, 0.038), "see": 0.65, "flow": Vector2(0.0, 1.3), "rip": 0.10, "scale": 1.7, "foam": 0.30, "cast": false, "gi": Color(0.05, 0.08, 0.08)},
 	"wa.chute": {"cs": "cd_water", "lib": "stone.marble.calacatta", "bed_size": Vector2(1.6, 1.6), "bed_tint": Vector3(0.42, 0.78, 0.80), "body": Vector3(0.02, 0.09, 0.10), "see": 0.80, "flow": Vector2(0.0, 1.6), "rip": 0.045, "scale": 1.5, "foam": 0.06, "scales": 1.0, "caustic": 0.2, "cast": false, "gi": Color(0.42, 0.47, 0.47)},      # (a chute carved in scales, that the water breaks on)
@@ -470,6 +495,8 @@ func mat(key: String) -> Material:
 				m.set_shader_parameter(n, tex(q[0], q[1]))
 		"cd_water":
 			m.set_shader_parameter("bed", pic_ if pic_ != null else tex(lib, "albedo"))
+		"cd_coin":
+			m.set_shader_parameter("song", _song())
 		"cd_dye":
 			m.set_shader_parameter("grain", tex(lib, "roughness"))
 		"cd_paper", "cd_towel", "cd_lens":

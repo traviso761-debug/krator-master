@@ -317,6 +317,71 @@ function chalk(g, pts, col, w, r) {      // a line of chalk: it wanders, and ski
   g.globalAlpha = 1; g.fillStyle = 'rgba(38,46,64,.75)'; for (let i = 0; i + 1 < pts.length; i++) { const L = Math.hypot(pts[i + 1][0] - pts[i][0], pts[i + 1][1] - pts[i][1]), n = Math.ceil(L / 5);
     for (let k = 0; k < n; k++) if (r() < .55) { const t = r(); g.fillRect(pts[i][0] + (pts[i + 1][0] - pts[i][0]) * t + (r() - .5) * w, pts[i][1] + (pts[i + 1][1] - pts[i][1]) * t + (r() - .5) * w, 1 + r() * 2.2, 1 + r() * 2.2); } } }
 function ringpts(x, y, rx, ry, a0, a1, r, wob = .06) { const o = [], n = 26; for (let i = 0; i <= n; i++) { const a = a0 + (a1 - a0) * i / n; const q = 1 + (r() - .5) * wob; o.push([x + Math.cos(a) * rx * q, y + Math.sin(a) * ry * q]); } return o; }
+// an earlier Sultan's paper money, pasted up like shingles; the sheet repeats every way. Five values, told by pips, for there are no numerals
+function guilloche(g, w, h, col, seed, n = 9) {      // a rose engine's line: one curve over another till nobody can follow it
+  g.strokeStyle = col; g.lineWidth = Math.max(.6, h * .0042);
+  for (let k = 0; k < n; k++) { g.beginPath(); for (let i = 0; i <= 260; i++) { const t = i / 260, x = t * w, y = h * .5 + h * .40 * Math.sin(t * TAU * (3 + seed % 3) + k / n * TAU) * (.55 + .45 * Math.sin(t * TAU * 2 + seed)); g[i ? 'lineTo' : 'moveTo'](x, y); } g.stroke(); } }
+function rosette(g, x, y, r, col, m, n, lw) { g.save(); g.translate(x, y); g.strokeStyle = col; g.lineWidth = lw; for (let k = 0; k < n; k++) { g.beginPath(); for (let i = 0; i <= 240; i++) { const a = TAU * i / 240, q = r * (.72 + .28 * Math.cos(a * m + k / n * TAU)) * (1 - .055 * k); g[i ? 'lineTo' : 'moveTo'](Math.cos(a) * q, Math.sin(a) * q); } g.closePath(); g.stroke(); } g.restore(); }
+const PIPS = {1: [[0, 0]], 2: [[-.5, -.5], [.5, .5]], 3: [[-.6, .5], [0, -.5], [.6, .5]], 5: [[-.6, -.6], [.6, -.6], [0, 0], [-.6, .6], [.6, .6]], 8: [[-.7, -.7], [0, -.7], [.7, -.7], [-.7, 0], [.7, 0], [-.7, .7], [0, .7], [.7, .7]]};
+function pips(g, x, y, r, n, col) { g.fillStyle = col; PIPS[n].forEach(q => { circ(g, x + q[0] * r, y + q[1] * r, r * .25); g.fill(); }); }
+function banknote(w, h, v, ink, back, seed, deep = .30) {
+  const c = document.createElement('canvas'); c.width = w; c.height = h; const g = c.getContext('2d'), r = rng(seed * 97 + 5), P = '#efe4c6', d = mix(ink, '#14080a', .45);
+  g.fillStyle = mix(P, back, deep); g.fillRect(0, 0, w, h); for (let i = 0; i < 160; i++) { g.fillStyle = `rgba(110,80,40,${r() * .05})`; circ(g, r() * w, r() * h, 2 + r() * h * .12); g.fill(); }
+  g.save(); g.beginPath(); g.rect(w * .035, h * .06, w * .93, h * .88); g.clip(); for (let j = 0; j < 4; j++) { g.save(); g.translate(0, h * (.02 + .24 * j)); guilloche(g, w, h * .25, mix(P, back, .75), seed + j, 7); g.restore(); } g.restore();
+  g.lineWidth = h * .012; g.strokeStyle = d; g.strokeRect(w * .03, h * .05, w * .94, h * .90); g.lineWidth = h * .005; g.strokeRect(w * .042, h * .072, w * .916, h * .856);
+  for (const [x0, y0, x1, y1] of [[.05, .085, .95, .085], [.05, .915, .95, .915]]) { const n = 46; for (let i = 0; i < n; i++) { const x = w * (x0 + (x1 - x0) * (i + .5) / n); g.save(); g.translate(x, h * y0); g.rotate(Math.PI / 4); g.fillStyle = ink; g.fillRect(-h * .011, -h * .011, h * .022, h * .022); g.restore(); } }
+  // the Sultan of the day, engraved: as wide as his oval allows
+  g.save(); g.translate(w * .235, h * .50); g.beginPath(); g.ellipse(0, 0, h * .26, h * .345, 0, 0, TAU); g.fillStyle = P; g.fill(); g.lineWidth = h * .014; g.strokeStyle = d; g.stroke(); g.clip();
+  for (let i = -30; i < 30; i++) { g.beginPath(); g.moveTo(-h * .4, i * h * .013); g.lineTo(h * .4, i * h * .013); g.lineWidth = h * .0035; g.strokeStyle = mix(ink, P, .35); g.stroke(); }
+  g.beginPath(); g.ellipse(0, h * .40, h * .30, h * .20, 0, 0, TAU); put(g, mix(ink, P, .15), h * .008, d); g.beginPath(); g.ellipse(0, h * .045, h * .165, h * .150, 0, 0, TAU); put(g, P, h * .008, d);
+  g.beginPath(); g.ellipse(0, -h * .115, h * .175, h * .105, 0, 0, TAU); put(g, mix(ink, P, .55), h * .008, d); for (let i = -4; i <= 4; i++) { g.beginPath(); g.moveTo(i * h * .035, -h * .015); g.quadraticCurveTo(i * h * .052, -h * .12, i * h * .012, -h * .215); g.lineWidth = h * .006; g.strokeStyle = d; g.stroke(); } circ(g, 0, -h * .125, h * .028); put(g, back, h * .006, d);
+  for (const e of [-1, 1]) { g.beginPath(); g.arc(e * h * .058, h * .015, h * .024, .15, Math.PI - .15); g.lineWidth = h * .008; g.strokeStyle = d; g.stroke(); g.beginPath(); g.moveTo(0, h * .085); g.quadraticCurveTo(e * h * .06, h * .07, e * h * .125, h * .035 + h * .012 * (seed % 3)); g.lineWidth = h * .016; g.stroke(); g.beginPath(); g.arc(e * h * .085, h * .075, h * .03, 0, TAU); g.lineWidth = h * .003; g.stroke(); }
+  g.beginPath(); g.arc(0, h * .125, h * .035, .2, Math.PI - .2); g.lineWidth = h * .009; g.stroke(); g.restore();
+  // the promise: a rosette, and in it so many pips
+  rosette(g, w * .60, h * .50, h * .36, mix(ink, P, .18), 7 + seed % 4, 9, h * .005); circ(g, w * .60, h * .50, h * .155); put(g, P, h * .010, d); pips(g, w * .60, h * .50, h * .085, v, d);
+  // the Dome in Air, without its spoke, and the water under it
+  g.save(); g.translate(w * .865, h * .47); g.beginPath(); g.arc(0, 0, h * .135, Math.PI, TAU); g.closePath(); put(g, mix(ink, P, .40), h * .007, d); for (let i = 1; i < 6; i++) if (i !== 4) { g.beginPath(); g.moveTo(-h * .135 + i * h * .045, 0); g.quadraticCurveTo((-h * .135 + i * h * .045) * .9, -h * .10, 0, -h * .135); g.lineWidth = h * .004; g.stroke(); }
+  g.fillStyle = d; g.fillRect(-h * .16, 0, h * .32, h * .022); for (let j = 0; j < 4; j++) { g.beginPath(); for (let i = 0; i <= 40; i++) { const x = (i / 40 - .5) * h * (.34 - .04 * j); g[i ? 'lineTo' : 'moveTo'](x, h * (.065 + .045 * j) + Math.sin(i * .9 + j) * h * .010); } g.lineWidth = h * .007; g.strokeStyle = ink; g.stroke(); } g.restore();
+  for (const [x, y] of [[.075, .17], [.925, .17], [.075, .83], [.925, .83]]) { circ(g, w * x, h * y, h * .066); put(g, P, h * .007, d); pips(g, w * x, h * y, h * .036, v, d); }
+  for (let j = 0; j < 2; j++) { const y = h * (j ? .845 : .165); g.beginPath(); for (let i = 0; i <= 90; i++) { const x = w * (.42 + .36 * i / 90); g[i ? 'lineTo' : 'moveTo'](x, y + (r() - .5) * h * .05); } g.lineWidth = h * .008; g.strokeStyle = d; g.stroke(); }      // (what it says is not meant to be read)
+  return c;
+}
+A.pi_note = [2048, 2048, (g, W) => { const r = rng(4), M = W / 1.8, nw = .335 * M | 0, nh = .205 * M | 0;
+  const kinds = [[1, '#7a4a2c', '#d8a868'], [2, '#2f6a52', '#8fc4a4'], [3, '#a0384a', '#e6a0a4'], [5, '#3a5486', '#9ab4d8'], [8, '#6a3a78', '#c0a0cc']], all = [];
+  kinds.forEach((q, i) => { for (let k = 0; k < 3; k++) all.push(banknote(nw, nh, q[0], q[1], q[2], i * 5 + k)); });
+  g.fillStyle = '#c9b88e'; g.fillRect(0, 0, W, W); const list = [];
+  for (let j = 0; j < 11; j++) for (let i = 0; i < 6; i++) { const t = r(); list.push([(i + (j % 2) * .5 + (r() - .5) * .10) * W / 6, (j + .5 + (r() - .5) * .14) * W / 11, (r() - .5) * .13, (t < .42 ? 0 : t < .66 ? 1 : t < .82 ? 2 : t < .94 ? 3 : 4) * 3 + (r() * 3 | 0), r()]); }
+  list.sort((a, b) => a[4] - b[4]);
+  for (const q of list) for (const dx of [-W, 0, W]) for (const dy of [-W, 0, W]) { const x = q[0] + dx, y = q[1] + dy; if (x < -nw || x > W + nw || y < -nh || y > W + nh) continue;
+    g.save(); g.translate(x, y); g.rotate(q[2]); g.shadowColor = 'rgba(40,24,10,.55)'; g.shadowBlur = 9; g.shadowOffsetX = 2; g.shadowOffsetY = 4; g.drawImage(all[q[3]], -nw / 2, -nh / 2); g.shadowColor = 'transparent';
+    if (q[4] > .80) { g.rotate(.4 - q[4]); g.translate(nw * .12, nh * .04); g.globalAlpha = .62; circ(g, 0, 0, nh * .27); g.lineWidth = nh * .035; g.strokeStyle = '#c4182c'; g.stroke(); g.beginPath(); g.moveTo(-nh * .19, nh * .19); g.lineTo(nh * .19, -nh * .19); g.stroke(); g.globalAlpha = 1; }
+    g.restore(); }
+}];
+// the same, five values on five papers, hung by somebody with eleven winters to spare: they climb and fall like the stitches of a flame. 2.7 m, and it repeats
+A.pi_flame = [2048, 2048, (g, W) => { const r = rng(9), M = W / 2.7, nw = .352 * M | 0, nh = .218 * M | 0, all = [];
+  const kinds = [[1, '#4e1218', '#b9242f'], [2, '#6a2408', '#e06a22'], [3, '#6e4608', '#efb63a'], [5, '#6e5c3a', '#f3e8cc'], [8, '#64203e', '#dc8a98']];
+  kinds.forEach((q, i) => { for (let k = 0; k < 4; k++) all.push(banknote(nw, nh, q[0], q[1], q[2], 40 + i * 5 + k, .88)); });
+  g.fillStyle = '#7a4a2c'; g.fillRect(0, 0, W, W);
+  for (let j = 15; j >= -1; j--) for (let i = -1; i <= 8; i++) { const c = (i + 8) % 8, w = (j + 15) % 15, v = (w + Math.min(c, 8 - c)) % 5, h = rng(c * 31 + w * 7 + 3);
+    g.save(); g.translate((i + .5 + (h() - .5) * .03) * W / 8, (j + .5 + (h() - .5) * .05) * W / 15); g.rotate((h() - .5) * .035); g.shadowColor = 'rgba(40,16,6,.60)'; g.shadowBlur = 7; g.shadowOffsetX = 1; g.shadowOffsetY = 4;
+    g.drawImage(all[v * 4 + (h() * 4 | 0)], -nw / 2, -nh / 2); g.restore(); }
+}];
+// the sky over the province tables: clouds as the painters of holy pictures roll them. 5.3 m, and it repeats
+function cloud(g, s, f, cols) {      // a bank of it, curling one way: f 1 or -1
+  g.save(); g.scale(f, 1); const lw = 5; g.lineJoin = 'round';
+  g.beginPath(); g.moveTo(-s * 1.1, s * .16); g.bezierCurveTo(-s * 2.2, s * .20, -s * 2.8, s * .02, -s * 3.6, s * .13); g.bezierCurveTo(-s * 2.9, s * .30, -s * 1.8, s * .42, -s * .6, s * .40); g.closePath(); put(g, cols[1], lw, cols[3]);
+  g.beginPath(); g.moveTo(s * .9, s * .24); g.bezierCurveTo(s * 1.7, s * .32, s * 2.1, s * .14, s * 2.7, s * .24); g.bezierCurveTo(s * 2.1, s * .40, s * 1.3, s * .46, s * .3, s * .42); g.closePath(); put(g, cols[2], lw, cols[3]);
+  const B = [[-.98, .06, .40, 1], [.96, .10, .36, 2], [-.48, -.22, .46, 2], [.52, -.18, .44, 1], [0, -.44, .50, 0], [-.70, .22, .30, 0], [.74, .26, .28, 0], [-.22, .12, .42, 1], [.30, .18, .38, 0]];
+  for (const [x, y, r, c] of B) { circ(g, x * s, y * s, r * s); put(g, cols[c], lw, cols[3]);
+    g.beginPath(); for (let i = 0; i <= 60; i++) { const t = i / 60, a = -.6 + t * TAU * 1.55, q = r * s * (.84 - .74 * t); g[i ? 'lineTo' : 'moveTo'](x * s + Math.cos(a) * q, y * s + Math.sin(a) * q); } g.lineWidth = lw * .8; g.strokeStyle = cols[3]; g.stroke(); }
+  g.restore(); }
+A.pi_sky = [2048, 2048, (g, W) => { g.fillStyle = '#79bfc4'; g.fillRect(0, 0, W, W); const r = rng(6);
+  for (let j = 0; j < 64; j++) { g.beginPath(); for (let i = 0; i <= 64; i++) { const x = i * W / 64, y = (j + .5) * W / 64 + 9 * Math.sin(TAU * (i / 64 * 3 + j * .137)); g[i ? 'lineTo' : 'moveTo'](x, y); } g.lineWidth = 2.4; g.strokeStyle = j % 4 ? 'rgba(236,246,238,.30)' : 'rgba(214,160,60,.55)'; g.stroke(); }
+  const S = [['#fbf4e2', '#f3d9c4', '#e9b7a8', '#a8782c'], ['#fbf4e2', '#cfe6e0', '#9ed0d2', '#a8782c'], ['#fff3cf', '#f6d98c', '#eebc5a', '#9a5a1c']];
+  const L = [[.16, .14, 88, 1, 0], [.63, .09, 66, -1, 1], [.88, .30, 92, -1, 0], [.40, .33, 74, 1, 2], [.12, .52, 70, -1, 1], [.66, .54, 96, 1, 0], [.36, .72, 84, -1, 1], [.90, .74, 68, 1, 2], [.14, .90, 78, 1, 0], [.62, .92, 72, -1, 1]];
+  for (const [x, y, s, f, c] of L) for (const dx of [-W, 0, W]) for (const dy of [-W, 0, W]) { g.save(); g.translate(x * W + dx, y * W + dy); cloud(g, s * 1.42, f, S[c]); g.restore(); }
+  for (let i = 0; i < 26; i++) { const x = r() * W, y = r() * W; if (L.some(q => Math.abs(q[0] * W - x) < q[2] * 4.8 && Math.abs(q[1] * W - y) < q[2] * 1.7)) continue; g.save(); g.translate(x, y); star(g, 8, 15 + 9 * r(), 5, r()); put(g, '#e0a83c', 2, '#8a5a1c'); g.restore(); }
+}];
 A.pi_chalk = [1400, 950, (g, W, H) => { const r = rng(77), Wh = '#efece2', P = '#e58aa0', Y = '#e6cf74', B = '#86b6da', G = '#96c592', O = '#e0955c', V = '#b79ad6';
   g.fillStyle = '#262e40'; g.fillRect(0, 0, W, H); g.filter = 'blur(34px)'; for (let i = 0; i < 260; i++) { g.fillStyle = `rgba(${r() < .5 ? '150,160,175' : '12,16,26'},${.02 + r() * .05})`; circ(g, r() * W, r() * H, 20 + r() * 130); g.fill(); } g.filter = 'blur(5px)';
   for (let i = 0; i < 26; i++) { g.save(); g.translate(r() * W, H * (.45 + r() * .5)); g.rotate(r() * 3); g.fillStyle = 'rgba(225,225,215,.045)'; g.fillRect(-60, -16, 120, 32); g.restore(); } g.filter = 'none';      // what a sleeve has rubbed out
