@@ -88,7 +88,8 @@ the manifest was rebuilt on 2026-12-13, the packs on 2026-12-10.
 - `oidong_test` still fails two checks (111 pass): with the local Xanadu and Qiblai packs fewer stand-in plants are found than the test expects.
 - `oidong.tscn` crashed twice on the RTX 5060 out of video memory ("Can't create buffer", VkResult -2), once with the plants on and once with
   `--no-flora`; it ran with `--no-flora --no-monastery --no-shrines --no-life`. Not looked into.
-- The Oidong yard yak (`xa_fauna.gd` `_build_yak`) is a crude figure of plain ellipsoids; it shows now that it stands in the open.
+- The Oidong yard yaks were crude figures of plain ellipsoids. **Done 2026-12-24** (`7bf3562c0`): the villages take the caravans' skinned, grazing yak
+  (`XaFauna.use_rigs`); `village-yaks.jpg` in the notes folder. The other scenes that call `xa_fauna.gd` for a yak still get the built figure.
 - 35 of the 37 village house kinds get one and the same room from all three seeds, so two houses of a kind are furnished alike. The three web pages that
   inline the rooms (Longsong, oidong-highrift, xanadu-oidong-highrift) were not rebuilt.
 - Failing with the old furniture and the new alike: `xa_theodiga_town_test` and `erewhon_test` (buildings drawn as plain massing; for Theodiga, the
