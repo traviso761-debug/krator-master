@@ -173,9 +173,10 @@ vec4 atmSkyGiant(vec3 d,out float tG){vec3 c=uGiantDir;float r=0.258819045102520
  return vec4(o,cov);}
 vec4 atmSkyRing(vec3 d,float tG,bool hitG){float dn=dot(d,uRingN);if(abs(dn)<1e-6)return vec4(0.0);float t=dot(uGiantDir,uRingN)/dn;if(t<=0.0)return vec4(0.0);
  if(hitG&&t>tG)return vec4(0.0);
- vec3 q=(d*t-uGiantDir)/0.25881904510252074;float rr=length(q);if(rr<1.3||rr>2.12)return vec4(0.0);
- float fine=1.0-smoothstep(0.0012,0.012,(uPixAng*t/(0.25881905*max(abs(dn),0.06))));float tau=atmSkyRingTau(rr,fine);if(tau<=0.0)return vec4(0.0);
- float a=1.0-exp(-tau/max(abs(dn),0.10));
+ vec3 q=(d*t-uGiantDir)/0.25881904510252074;float rr=length(q);float fp=uPixAng*t/(0.25881905*max(abs(dn),1e-3));if(rr<1.3-0.5*fp||rr>2.12+0.5*fp)return vec4(0.0);
+ float fine=1.0-smoothstep(0.0012,0.012,(uPixAng*t/(0.25881905*max(abs(dn),0.06))));float tau=atmSkyRingTau(rr,fine);
+ float a=1.0-exp(-tau/max(abs(dn),0.10));if(fp>0.006){int n=int(clamp(ceil(fp/0.005),2.0,24.0));vec3 u=normalize(d-uRingN*dn)*fp;float sa=0.0,st=0.0;for(int i=0;i<n;i++){float ti=atmSkyRingTau(length(q+u*((float(i)+0.5)/float(n)-0.5)),fine);sa+=1.0-exp(-ti/max(abs(dn),0.10));st+=ti;}a=sa/float(n);tau=st/float(n);}
+ if(a<=0.0)return vec4(0.0);
  float b=dot(q,uSunDir),h=b*b-(dot(q,q)-1.0);float sh=(h>0.0&&b<0.0)?0.06:1.0;
  float ls=dot(uSunDir,uRingN),vs=-dot(uGiantDir,uRingN);float face=ls*vs>0.0?1.0:0.0,el=min(1.0,abs(ls)*5.0);
  vec3 base=atmSkyRingC(rr);vec3 c=face>0.5?base*(0.45+0.65*el):base*(0.38+1.3*el*exp(-1.2*tau)*(1.0-exp(-2.5*tau)));

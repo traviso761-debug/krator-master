@@ -166,11 +166,25 @@ function gdshaderinc(A) {
       }
     } else out.push(ln);
   }
-  const body = 'float atmSkyPow(float x,float y){return y==2.0?x*x:(x<=0.0?(y==0.0?1.0:0.0):pow(x,y));}\n'
+  let body = 'float atmSkyPow(float x,float y){return y==2.0?x*x:(x<=0.0?(y==0.0?1.0:0.0):pow(x,y));}\n'
     + out.join('\n')
       .replace(/\bpow\(/g, 'atmSkyPow(')
       .replace('fwidth(rr)', '(uPixAng*t/(0.25881905*max(abs(dn),0.06)))')
       .replace('vec3 ob=mix(bc*T,air,hz);col=mix(col,ob,op);', 'vec3 ob=air*(1.0-0.85*uEclipse)+bc*T*(1.0-hz*0.55);col=mix(col,ob,op);');
+  // THE RING, THINNER THAN A PIXEL (Godot only, 2026-12-24; done here, as the volumes' passes below, so core/atmos's file keeps its bytes).
+  // Krator goes round in the plane of the giant's ring, so the ring is always seen nearly edge on: at 720p a pixel spans a seventh of its
+  // width, and its bands, its gap and its outer ringlet, a fiftieth of that, drew as rows of white dots over the horizon. Only the finest
+  // grain gave way with the pixel's size. Where a pixel spans more than the thinnest band, it is now the mean of what lies across it (as many as
+  // 24 places); seen closer, as through a telescope, it is as it was
+  for (const [a, b] of [
+    ['if(rr<1.3||rr>2.12)return vec4(0.0);', 'float fp=uPixAng*t/(0.25881905*max(abs(dn),1e-3));if(rr<1.3-0.5*fp||rr>2.12+0.5*fp)return vec4(0.0);'],
+    ['if(tau<=0.0)return vec4(0.0);\n float a=1.0-exp(-tau/max(abs(dn),0.10));', '\n float a=1.0-exp(-tau/max(abs(dn),0.10));'
+      + 'if(fp>0.006){int n=int(clamp(ceil(fp/0.005),2.0,24.0));vec3 u=normalize(d-uRingN*dn)*fp;float sa=0.0,st=0.0;'
+      + 'for(int i=0;i<n;i++){float ti=atmSkyRingTau(length(q+u*((float(i)+0.5)/float(n)-0.5)),fine);sa+=1.0-exp(-ti/max(abs(dn),0.10));st+=ti;}'
+      + 'a=sa/float(n);tau=st/float(n);}\n if(a<=0.0)return vec4(0.0);']]) {
+    if (body.split(a).length !== 2) throw new Error('the sky chunk no longer holds exactly one: ' + a);
+    body = body.replace(a, b);
+  }
   for (const bad of [/\bprecision\b/, /\bgl_\w+/, /#include/, /\bhighp\b/, /\btexture2D\b/])
     if (bad.test(body)) throw new Error('untranslated GLSL in the sky chunk: ' + bad);
   return [HEAD_LINES, '#ifndef ATMOS_SKY_INC', '#define ATMOS_SKY_INC', cloudsIn(body), '#endif', ''].join('\n');
