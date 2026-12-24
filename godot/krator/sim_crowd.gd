@@ -44,6 +44,13 @@ const MONK_CONTEMPLATE_CLIPS := [
 const TALK_STEP_CLIPS := [
 	"ual_talk", "talk_open", "agree",
 ]
+## clips made for a stool, a couch, an oar bench or a palm's trunk: someone standing in the street would hang in the air in
+## them (sit_floor too: its hips are 0.6 m up). tests/character/crowd_activity_test.gd holds the list against the poses
+const SEAT_CLIPS := [
+	"banquet_recline_toast", "bireme_chained_oar_stroke", "clap_sit", "climb_date_palm_harvest", "count_coins", "dozing",
+	"gourd_pyrography", "lux_turn_celadon_wheel", "mend_net", "milk", "paddle", "read", "row", "sit", "sit_answer", "sit_drink",
+	"sit_f", "sit_floor", "ual_drive", "ual_sit", "ual_sit_talk", "weave", "write",
+]
 
 # Shared per-body data cache so spawning 30+ KCharFigures parses kit.json & anims.glb only ONCE per sex!
 static var _peoples_by_id: Dictionary = {}
@@ -489,6 +496,10 @@ func step_crowd(dt: float, hour_24: float, clock_rate: float, cam_pos: Vector3) 
 
 		if String(e["playing_clip"]) != want_clip:
 			var resolved := _resolve_anim(fig, want_clip)
+			# a clip that plays once (take, give, nod) goes back to the figure's last loop when it is done: for someone who
+			# has stopped that is standing, not the walk that brought them
+			if fig is KCharFigure and not bool(e["moving"]):
+				(fig as KCharFigure).looping = "idle"
 			fig.play(resolved)
 			e["playing_clip"] = want_clip
 			# Advance immediately so skeleton assumes the clip's natural posture on frame 0 (zero T-pose!)
@@ -926,29 +937,18 @@ static func resolve_tier_body(people_id: String, tier_id: String, fallback_body:
 
 
 func _pick_idle_clip(e: Dictionary, wp: Dictionary) -> String:
+	var act := String(wp.get("act", e.get("role_act", "idle")))
+	var doing := _activity_at(e, wp, act)
+	_hold_for_act(e, doing.get("prop"))
 	if wp.has("clip") and String(wp["clip"]) != "":
 		return String(wp["clip"])
-	var act := String(wp.get("act", e.get("role_act", "idle")))
 	# a leader standing idle plays their own idle, not the crowd's gestures
 	if act == "idle":
 		var sig := signature_clip(e)
 		if sig != "":
 			return sig
-	var act_upper := act.to_upper()
-	if not _activities_table.is_empty() and _activities_table.has(act_upper):
-		var act_ctx := {
-			"seed": int(abs(int(e.get("seed", 1)) * 13 + int(_sim_clock_sec * 0.25))),
-			"people": String(e.get("people", "")),
-			"role": String(wp.get("role", e.get("tier", ""))),
-			"trade": String(wp.get("trade", e.get("trade", ""))),
-			"furniture": String(wp.get("furniture", "")),
-		}
-		var res := KChar.activity(_activities_table, act_upper, act_ctx)
-		if not bool(e.get("lock_hold", false)) and res.get("prop") is Dictionary and e.get("fig") != null:
-			_equip_valid_hold(e["fig"], res["prop"] as Dictionary, e)
-		var rclip := String(res.get("clip", ""))
-		if rclip != "":
-			return rclip
+	if String(doing.get("clip", "")) != "":
+		return String(doing["clip"])
 	var pool: Array = IDLE_GESTURE_CLIPS
 	match act:
 		"observe":
@@ -961,6 +961,54 @@ func _pick_idle_clip(e: Dictionary, wp: Dictionary) -> String:
 			pool = MONK_CONTEMPLATE_CLIPS
 	var idx := int(abs(int(e["seed"]) * 13 + int(_sim_clock_sec * 0.25))) % pool.size()
 	return String(pool[idx])
+
+
+## what the table of activities (data/characters/activities.json) has someone standing at this waypoint do: KChar.activity's
+## clip and prop; {} for an act the table has not got, for a waypoint that names its own clip, and for "idle". Idle is
+## every waypoint's default and stays with the crowd's gestures: the table's IDLE only stands, the gestures talk and nod too
+func _activity_at(e: Dictionary, wp: Dictionary, act: String) -> Dictionary:
+	var id := act.to_upper()
+	if act == "idle" or String(wp.get("clip", "")) != "" or not (_activities_table.get("activities", {}) as Dictionary).has(id):
+		return {}
+	var furniture := String(wp.get("furniture", ""))
+	return KChar.activity(_activities_table, id, {
+		"seed": int(abs(int(e.get("seed", 1)) * 13 + int(_sim_clock_sec * 0.25))),
+		"people": String(e.get("people", "")),
+		"role": String(wp.get("role", e.get("tier", ""))),
+		"trade": String(wp.get("trade", e.get("trade", ""))),
+		"furniture": furniture,
+		"can": _can_stand.bind(e.get("fig"), furniture != ""),
+	})
+
+
+## may someone standing at a waypoint play this clip of an activity? Their figure has it, it does not walk on the spot, and
+## it sits only where the waypoint names the furniture (`seated`)
+static func _can_stand(clip: String, fig: Variant, seated: bool) -> bool:
+	var player: AnimationPlayer = fig.get("player") as AnimationPlayer if fig != null else null
+	if player == null or not player.has_animation(clip) or (SEAT_CLIPS.has(clip) and not seated):
+		return false
+	if fig is KCharFigure:
+		for c: Dictionary in (fig as KCharFigure).skel.get("clips", []):
+			if String(c["name"]) == clip:
+				return String(c.get("group", "")) != "move" and KChar._v(c.get("root_speed", [0, 0, 0])).length() < 0.25
+	return true
+
+
+## an activity's prop in the hands for as long as the activity lasts, then what they held before it (e["act_base"]). A load
+## stays in the hand (_sync_carry's lock_hold), and a prop whose file is not in this checkout leaves the hands as they are
+static func _hold_for_act(e: Dictionary, prop: Variant) -> void:
+	var fig = e.get("fig")
+	if fig == null or not fig.has_method("hold") or bool(e.get("lock_hold", false)):
+		return
+	var want := _valid_hold(prop as Dictionary) if prop is Dictionary else {}
+	if want.has("R") or want.has("L"):
+		if not e.has("act_base"):
+			e["act_base"] = (fig.get("held") as Dictionary).duplicate()
+		_equip_valid_hold(fig, want, e)
+	elif e.has("act_base"):
+		fig.call("hold", e["act_base"])
+		e.erase("act_base")
+		e["last_hold_sig"] = ""
 
 
 ## carry_props: the figure holds e["carry"] (a prop id; "" or absent: empty-handed) in the hand its record names, its own
@@ -1000,9 +1048,8 @@ static func _sync_carry(e: Dictionary, fig: Variant) -> void:
 		e.erase("carry_base")
 
 
-static func _equip_valid_hold(fig: Variant, hold_spec: Dictionary, entry: Dictionary = {}) -> void:
-	if fig == null or not fig.has_method("hold") or hold_spec.is_empty():
-		return
+## a hold with only the props whose files are in this checkout (a spear alone is held in both hands)
+static func _valid_hold(hold_spec: Dictionary) -> Dictionary:
 	var clean_hold := {}
 	for side in ["R", "L"]:
 		var pid = hold_spec.get(side)
@@ -1012,6 +1059,13 @@ static func _equip_valid_hold(fig: Variant, hold_spec: Dictionary, entry: Dictio
 		clean_hold["both"] = bool(hold_spec["both"])
 	elif clean_hold.get("R") != null and clean_hold.get("L") == null and String(clean_hold["R"]).contains("spear"):
 		clean_hold["both"] = true
+	return clean_hold
+
+
+static func _equip_valid_hold(fig: Variant, hold_spec: Dictionary, entry: Dictionary = {}) -> void:
+	if fig == null or not fig.has_method("hold") or hold_spec.is_empty():
+		return
+	var clean_hold := _valid_hold(hold_spec)
 	if clean_hold.is_empty():
 		return
 	var sig := JSON.stringify(clean_hold)
@@ -1128,7 +1182,7 @@ static func _resolve_anim(fig: Variant, clip_name: String) -> String:
 				"talk_open":
 					if p.has_animation("idle_3"):
 						return "idle_3"
-				"agree", "nod":
+				"agree", "nod", "give", "take", "stretch", "idle_13":
 					if p.has_animation("idle_4"):
 						return "idle_4"
 				"ual_arms_folded", "idle_3", "idle_5", "idle_6":
@@ -2030,6 +2084,9 @@ func _read_cam_pos(host: Node) -> Vector3:
 # Waypoint Helper Builders
 # ---------------------------------------------------------------------------
 
+## a stop on someone's round. `act`: "idle", one of the crowd's own (observe, fire, monk: the pools at the top), or an activity of
+## data/characters/activities.json in small letters ("market", "craft"): then they play one of its clips and hold its prop. The
+## table's overrides go by the person's people and tier; "trade", "role" and "furniture" can be set on the stop
 static func _wp(pos: Vector3, dwell: float = 4.5, act: String = "idle", snap_ground: bool = false, look_at_v: Variant = null, clip: String = "") -> Dictionary:
 	var d := {
 		"pos": pos,

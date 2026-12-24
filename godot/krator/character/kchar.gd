@@ -684,6 +684,8 @@ static func colliders(skel: Dictionary, w: PackedFloat64Array, d: Array = []) ->
 # activity(table, act, ctx) (10-rig.js KCHAR.activity): what a simulated person doing act looks like, from
 # data/activities.json. ctx: { seed, furniture, trade, role }; the override by furniture wins, then trade, then role; one
 # clip of the list per person by KRand.hash(seed, the id's salt). Returns { act, clip, prop, enter, exit, gap, mapped }.
+# ctx.can (optional, not in 10-rig.js): Callable(clip) -> bool, the clips that can be shown where the person is (sim_crowd.gd
+# _can_stand). An override or entry with none of them gives way to the next; clip is "" when no entry has one.
 static func act_salt(id: String) -> int:
 	var h := 0
 	for i in id.length():
@@ -721,10 +723,16 @@ static func activity(table: Dictionary, act: String, ctx: Dictionary = {}) -> Di
 	]:
 		if cand is Dictionary:
 			layers.append(cand)
-	var clips: Array = ["idle"]
+	var can: Variant = ctx.get("can")
+	var clips: Array = ["idle"] if can == null else [""]
 	for lay in layers:
 		if (lay as Dictionary).has("clips"):
-			clips = lay["clips"]
+			var own: Array = lay["clips"]
+			if can != null:
+				own = own.filter(can)
+				if own.is_empty():
+					continue
+			clips = own
 			break
 	var seed := int(ctx.get("seed", 0)) if ctx.get("seed") != null else 0
 	var clip: String = clips[0]
