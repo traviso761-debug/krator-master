@@ -8,6 +8,7 @@ extends SceneTree
 ## and carried out by the ships, unrest reported, the law (a seen theft costs standing, the ledger still closes).
 
 const BpSim := preload("res://battered_port/bp_sim_layer.gd")
+const KTownNeeds := preload("res://krator/sim/town/ktown_needs.gd")
 
 var fails := 0
 
@@ -123,6 +124,37 @@ func _initialize() -> void:
 		sim.call("step_minutes", 30.0)
 		var L2: Dictionary = sim.call("get_ledger_report")
 		ok(bool(L2["ok"]), "ledger closes after the theft: goods %.5f, money %.5f" % [float(L2["max_abs_residual"]), float(L2["money_residual"])])
+	# scraps are no meal: a larder (and a hand's pail) whose foods only add up to a meal. The house goes to buy, and eats
+	# (it was sent home to eat nothing, over and over). Last, after the ledger's checks: the larder is emptied by hand
+	var foods: Array = sim.get("food")
+	var poor: Dictionary = {}
+	var hand: Dictionary = {}
+	for c_v: Variant in cit:
+		var c3: Dictionary = c_v
+		var h3: Dictionary = sim.call("_hh", c3)
+		if str(c3["age"]) == "adult" and str(c3["work"]) != "" and (h3["members"] as Array).size() in [3, 4, 5]:
+			poor = h3
+			hand = c3
+			break
+	ok(not poor.is_empty(), "a household for the scraps")
+	if not poor.is_empty():
+		poor["pantry"] = {foods[0]: 0.2, foods[1]: 0.2}
+		ok(KTownNeeds.food_kg(poor["pantry"], foods) >= BpSim.MEAL and not KTownNeeds.has_meal(poor["pantry"], foods, BpSim.MEAL),
+			"its scraps add up to a meal, and are none")
+		var before := {}
+		for c_v: Variant in cit:
+			var c4: Dictionary = c_v
+			if is_same(sim.call("_hh", c4), poor):
+				c4["pail"] = {}
+				before[int(c4["idx"])] = int(c4.get("meals_n", 0))
+		hand["pail"] = {foods[0]: 0.2, foods[1]: 0.2}
+		sim.call("step_minutes", 1440.0)
+		var unfed := 0
+		for ix: int in before:
+			var c5: Dictionary = cit[ix]
+			if int(c5.get("meals_n", 0)) - int(before[ix]) < 2:
+				unfed += 1
+		ok(before.size() >= 3 and unfed == 0, "a house left with scraps buys and eats twice in the day (%d people, %d did not)" % [before.size(), unfed])
 	print("HUD: " + str(sim.call("format_sim_hud")))
 	print("%s: %d failed" % ["PASS" if fails == 0 else "FAIL", fails])
 	quit(1 if fails > 0 else 0)

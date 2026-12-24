@@ -879,11 +879,13 @@ The audit comes first, so every later step is measured. Each step keeps every to
        open plots; one at the tanks still sits in the sun (no shade or palms in reach). The 14 at guard posts not looked at.
      - Found by the fourteen-day run: a larder with scraps of three foods adding up to a meal, none of them a meal by
        itself, sent the house home to eat, where it ate nothing, over and over, and never went to buy. "Eat at home" now
-       asks what the eating asks (`KTownNeeds.has_meal`). **Battered Port has the same line**
-       (`battered_port/bp_sim_layer.gd`, `food_kg(...) >= MEAL`); unchanged, its audit not run.
+       asks what the eating asks (`KTownNeeds.has_meal`). **Battered Port had it too**, in
+       the larder and in the pail (`bp_sim_layer.gd` `_task_eat`), and takes the same fix: `town_audit` 24 / 0 / 1 (C10
+       missing, as before), walking 11.8%; `battered_port_sim_test` 40 / 1 with a scraps household added (the one failure
+       the carts' 171 clips, as before). Its houses start with some 60 days of food, so no short run reaches it.
      - `exposure_of` still counts anyone sitting in any plot as shaded (a packed meal eaten in the open grain).
    - **Left.** (1) No skill by trade, no lamp records, the fifth check (the ratchet) not built. (2) Leather and the hold:
-     no leather for 30 game days. (3) Battered Port's scraps trap.
+     no leather for 30 game days.
    **7b, Loj Twenny (2026-12-17, `claude/recon7b-loj-twenny-ce58d4`).** `loj_twenny/lt_sim_layer.gd` is a host: steps 3
    to 6 and the chain in one pass, each call keeping the hold's arithmetic, so no number moves.
    - Stores (3): `held`, `room_for`, `_put` on `KTownStore` (the places' `stock`, `cap_kg`, `cap_m3`); a pantry's,

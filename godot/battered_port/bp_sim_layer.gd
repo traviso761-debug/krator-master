@@ -1322,10 +1322,11 @@ func _hungry(_c: Dictionary, t: Dictionary) -> bool:
 ## where to eat: the pail at the post (RECONCILE step 2: a walk home is a real walk now); else at home; with the pantry
 ## short, at the nearest food shop open; with none, the Council's dole
 func _task_eat(c: Dictionary, t: Dictionary) -> Dictionary:
-	if KTownCarry.load_kg(c.get("pail", {})) >= MEAL and str(c["work"]) != "" \
+	var pail: Dictionary = c.get("pail", {})
+	if KTownNeeds.has_meal(pail, pail.keys(), MEAL) and str(c["work"]) != "" \
 			and (bool(t["at_work"]) or (str(t["sched"]) == "EAT" and str(c["place"]) == str(c["work"]))):
 		return KTownTask.act(str(c["work"]), "EAT", "EAT_PACKED")
-	if KTownNeeds.food_kg((t["hh"] as Dictionary)["pantry"], food) >= MEAL:
+	if KTownNeeds.has_meal((t["hh"] as Dictionary)["pantry"], food, MEAL):
 		return KTownTask.act(str(c["home"]), "EAT")
 	var shop := _nearest_food_shop(c)
 	if shop != "":
