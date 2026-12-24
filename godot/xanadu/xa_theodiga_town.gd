@@ -1178,7 +1178,11 @@ func build_streets_bridged(parent: Node3D) -> void:
 	_over_on = false
 
 
-## the ways as drawn: a stair lane is cut where it crosses a bench's wall (from the wall's foot to the back of its top course),
+## a lane's strip ends this far short of a wall's foot, under the flight's first steps: the town's 1 m ground climbs to the wall's
+## top in the cell at the foot, and a strip reaching into it turned its end up the face
+const STAIR_SHORT := 1.5
+
+## the ways as drawn: a stair lane is cut where it crosses a bench's wall (from STAIR_SHORT before the wall's foot to the back of its top course),
 ## so its strip stops at the wall's foot and goes on from the flights' head, not up the face (build_walls draws the
 ## flights there). Other ways as they are
 func stair_pieces(ways: Array) -> Array:
@@ -1196,7 +1200,7 @@ func stair_pieces(ways: Array) -> Array:
 		for q_v: Variant in P:
 			var CQ := _courses(q_v, hw0, ap0)
 			var K: Array = CQ[CQ.size() - 1]
-			ends.append(Vector2(float((CQ[0] as Array)[0]) - 0.2, float(K[0]) + (float(K[2]) - float(K[1])) * bat + wt + 0.6))
+			ends.append(Vector2(float((CQ[0] as Array)[0]) - STAIR_SHORT, float(K[0]) + (float(K[2]) - float(K[1])) * bat + wt + 0.6))
 		for i in range(1, P.size()):
 			var qa: Array = P[i - 1]
 			var qb: Array = P[i]

@@ -122,6 +122,13 @@ func _initialize() -> void:
 						var back := -(p - a.lerp(c, u)).dot(nd)
 						if back > float(K[0][0]) + 0.3 and back < float(K[-1][0]):
 							up[on] += 1
+						elif back > float(b_v["w"]) * 0.5 and back <= float(K[0][0]) + 0.3:
+							# (in front of the wall: the strip's middle and its edges on the street's level, not turned up the face)
+							for e: float in [-0.5, 0.0, 0.5]:
+								var pe := p + (c - a).normalized() * e * float(w_v["w"])
+								if float(T.ground.call("height_at", pe.x, pe.y)) > maxf(float(BP[i][2]), float(BP[i - 1][2])) + 0.4:
+									up[on] += 1
+									break
 	ok("  no scrap of a lane is left on a wall's face", up[1] == 0, "%d points" % up[1])
 	ok("  negative: uncut, the lanes run up the faces", up[0] > 60, "%d points" % up[0])
 	ok("  negative: the strips are the pieces between junctions, more than the ways (%d strips of %d ways, %d junction patches)" % [S["street_strips"], S["street_ways"], int(S.get("junction_patches", 0))],
