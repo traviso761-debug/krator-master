@@ -20,6 +20,7 @@ const TREES := {
 	"chalice": ["oi.chalice", 2, 0.45, 0.65], "stupa": ["oi.stupa", 1, 0.45, 0.60], "bodhi": ["oi.bodhi", 1, 0.45, 0.60], "shangri": ["oi.shangri_cherry", 2, 0.45, 0.65],
 	"mossball": ["oi.mossball", 2, 0.45, 0.65], "lattice": ["oi.lattice", 1, 0.45, 0.60], "cloud": ["oi.cloudpad", 2, 0.45, 0.62],
 	"veil": ["rs.th_pink_veil_tree", 2, 0.45, 0.65], "candelabra": ["rs.hj_candelabra_cecropia", 1, 0.45, 0.62], "bliss": ["fb.blisspine", 1, 0.40, 0.55],
+	"cedar": ["oi.cedar", 2, 0.42, 0.66], "cedar.s": ["oi.temple_cedar", 2, 0.40, 0.75], "pagfir": ["oi.pagodafir", 2, 0.45, 0.70], "larch": ["oi.rift_larch", 2, 0.55, 0.85],
 	"bush": ["bush", 3, 0.8, 1.2],
 }
 const OPAL := {"opalbark": "opalbark_hero", "nacre": "nacrepagoda", "sinter": "sintercandelabra", "cryo": "cryospire", "prism": "prismkrummholz", "prismfern": "ov_prismfern", "nacrelily": "ov_nacrelily", "hyalite": "ov_hyalitecushion"}

@@ -131,7 +131,8 @@ static func drapes(k: Cd, key: String, w: float, h: float, o := {}) -> String:
 			var a := TAU * j / 12.0
 			ring_.append(Vector3(s * (w * 0.5 - w * 0.06 + cos(a) * w * 0.066), tie + 0.03 * sin(a), sin(a) * 0.075))
 		p.tube(G, ring_, 0.014, 6)
-		tassel(p, str(o.get("tail", line)), Vector3(s * (w * 0.5 - w * 0.115), tie - 0.02, 0.085), 2.0)
+		if str(o.get("tail", line)) != "":
+			tassel(p, str(o.get("tail", line)), Vector3(s * (w * 0.5 - w * 0.115), tie - 0.02, 0.085), 2.0)
 	p.tube(G, PackedVector3Array([Vector3(-w * 0.5, h, 0.0), Vector3(w * 0.5, h, 0.0)]), 0.022, 8)
 	valance(p, line, w, float(o.get("drop", minf(0.45, h * 0.13))), Vector3(0, h + 0.03, 0.095))
 	return nm

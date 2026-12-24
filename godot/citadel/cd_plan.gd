@@ -62,7 +62,7 @@ const ZONES := {
 	"ice": {"at": [-126.0, -9.0, 70.0], "yaw": -45.0, "bit": 17, "title": "The Caves of Ice", "sub": "", "sees": ["dome"], "exp": 1.1},
 	"harem": {"at": [-181.0, 0.9, 72.0], "bit": 4, "title": "The Household of the Dome", "sub": "the Valide's", "sees": ["night"]},
 	"sea": {"at": [0.0, -8.5, 50.0], "bit": 18, "title": "The Sunless Sea", "sub": "measureless to man", "exp": 1.35, "fog": 9.0, "fogc": Color(0.72, 0.84, 1.0), "gif": 0.12, "amb": 0.07, "ambc": Color(0.42, 0.66, 1.0), "sees": []},
-	"temple": {"at": [-112.0, 1.5, 204.0], "bit": 6, "title": "The Temple of the Turning", "sub": "it does not call, it sings", "sees": ["forest"]},
+	"temple": {"at": [-112.0, 1.5, 204.0], "bit": 6, "title": "The Temple of the Turning", "sub": "it does not call, it sings", "sees": ["forest"], "far": 45.0},
 	"envoys": {"at": [-181.0, 0.4, 145.0], "bit": 8, "title": "The Envoys' House", "sub": "as they surely like it", "sees": ["rills"]},
 	"guard": {"at": [-181.0, 1.4, 206.0], "bit": 5, "title": "The Guard and the Stable", "sub": "", "sees": ["forest"]},
 	"mint": {"at": [94.0, -1.0, 40.0], "bit": 16, "title": "The Treasury", "sub": "and the court's mint", "sees": []},

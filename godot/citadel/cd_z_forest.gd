@@ -35,7 +35,7 @@ const LEAT := [Vector2(-4, 22.3), Vector2(-3.4, 20.6), Vector2(-1, 19.8), Vector
 const LEAT2 := [Vector2(11.4, -13.7), Vector2(9.4, -17.4), Vector2(8.2, -21.2), Vector2(7.8, -25), Vector2(4.4, -28.2), Vector2(0.4, -29.6), Vector2(0, -31.0)]
 ## the ancients: place, how thick at the foot. The first is the gate, the second has a room in it
 const GIANTS := [[28.0, -26.4, 2.9], [5.2, -17.2, 2.0], [-11.5, -17.2, 1.6], [-27.5, -14.6, 1.8], [-42.4, -14.0, 1.9], [-38.6, 3.8, 1.8], [39.2, -18.4, 1.8], [39.4, 1.6, 1.6], [16.2, 20.6, 1.7], [38.0, 13.0, 1.6],
-	[20.4, -4.9, 1.5], [-15.8, -7.0, 1.4], [8.0, -7.0, 1.4], [-31.0, 1.2, 1.4], [-43.6, -27.6, 1.7], [-24.6, -27.4, 1.6], [11.4, -28.0, 1.5]]
+	[20.4, -4.9, 1.5], [-18.6, -9.0, 1.4], [11.4, -9.4, 1.4], [-31.0, 1.2, 1.4], [-43.6, -27.6, 1.7], [-24.6, -27.4, 1.6], [11.4, -28.0, 1.5]]
 
 static var _near: Garden.Near = null
 static var _ns: FastNoiseLite = null
@@ -690,7 +690,7 @@ static func _wood(z: Node3D, k: Cd) -> void:
 		if n >= 62:
 			break
 		var p := v2(rng.randf_range(X0 + 1.5, X1 - 1.0), rng.randf_range(Z0 + 1.6, Z1 - 0.5))
-		if _off(p.x, p.y) < 0.75 or leat.at(p.x, p.y) < 1.5 or _house(p.x, p.y) < 2.4:
+		if _off(p.x, p.y) < 0.75 or leat.at(p.x, p.y) < 1.5 or _house(p.x, p.y) < 4.2:
 			continue
 		var ok := true
 		for q: Array in stand:
