@@ -41,6 +41,10 @@ const GhFauna := preload("res://godshearth/gh_fauna.gd")
 const DELEGATED_SERENE := ["shangri_crane", "red_panda", "cloud_musk_deer", "eared_pheasant", "golden_takin"]
 const DELEGATED_GH_HEXAPODS := ["fin_mouse", "fin_owl", "hearth_stalker", "sinter_strider", "cinder_crawler", "cavern_leaper"]
 
+const RIGGED := {"yak": "yak"}      # species -> KratorCaravanSpawner.FAUNA_SPECS key
+const RIG_ANIM_M := 120.0
+var use_rigs := false                # spawn_perched_at takes the skinned animals (the Oidong villages' yards)
+
 const XANADU_SPECIES: Array[String] = [
 	"yak", "plateau_kiang", "cloud_leopard", "bone_eater", "ice_lake_char",
 	"lake_plesiosaur", "lake_sturgeon", "giant_pike", "lake_diver",
@@ -1803,6 +1807,30 @@ func _build_cinnabar_brine_shrimp() -> Dictionary:
 	return {"root": root, "head": head, "tail": tail, "legs": legs, "kind": "swimmer", "stride_hz": 2.4}
 
 
+## The skinned animal of the caravans' pack (KratorCaravanSpawner, its tack put away), grazing: opt-in by `use_rigs`, for
+## the species in RIGGED. {} when the pack is absent (an LFS pointer): the caller falls back to the built figure
+func _build_rigged(species: String) -> Dictionary:
+	var spawner := KratorCaravanSpawner.make()
+	var F: Dictionary = spawner.call("spawn_fauna", str(RIGGED[species]), [])
+	spawner.free()
+	if F.is_empty():
+		return {}
+	var root := Node3D.new()
+	root.name = "Rigged_" + species
+	root.add_child(F["root"] as Node3D)
+	return {"root": root, "kind": "rigged", "anim": F["anim_player"], "legs": []}
+
+
+## A rigged animal's clip runs only with the camera near it (step() calls this; past RIG_ANIM_M it stands still)
+static func _advance_rig(rig: Dictionary, root: Node3D, dt: float) -> void:
+	var ap := rig.get("anim") as AnimationPlayer
+	if ap == null or not root.is_inside_tree():
+		return
+	var cam := root.get_viewport().get_camera_3d()
+	if cam != null and cam.global_position.distance_squared_to(root.global_position) < RIG_ANIM_M * RIG_ANIM_M:
+		ap.advance(dt)
+
+
 ## Build an unparented prototype/instance dictionary for pooling (`XaFaunaWorld`) or immediate station placement.
 func build_species_rig(species: String, variant_i: int = 0, soaring: bool = true) -> Dictionary:
 	if species in DELEGATED_GH_HEXAPODS and _gh_fauna != null:
@@ -1867,7 +1895,12 @@ func build_species_rig(species: String, variant_i: int = 0, soaring: bool = true
 func spawn_perched_at(parent: Node3D, species: String, exact_pos: Vector3, yaw: float = 0.0, scale_k: float = 1.0) -> Node3D:
 	if not SPECIES_CATALOG.has(species):
 		return null
-	var rig: Dictionary = build_species_rig(species, 0, false)
+	var rig: Dictionary = _build_rigged(species) if use_rigs and RIGGED.has(species) else {}
+	if rig.is_empty():
+		rig = build_species_rig(species, 0, false)
+	elif rig["anim"] != null:
+		# each beast at its own moment of the clip, so a pair does not graze in step
+		(rig["anim"] as AnimationPlayer).advance(fposmod(exact_pos.x * 0.67 + exact_pos.z * 1.13 + float(_actors.size()) * 1.39, 6.0))
 	var root := rig["root"] as Node3D
 	_attach_inspect_pick(root, species)
 	root.scale = Vector3.ONE * scale_k
@@ -2136,4 +2169,7 @@ func step(dt: float, sampler: RefCounted) -> void:
 						root.rotation.y = lerp_angle(root.rotation.y, atan2(dv_l.x, dv_l.y), clampf(dt * 3.2, 0.0, 1.0))
 					root.position = Vector3(nx_l, th_l, nz_l)
 
-		pose_rig_at_time(rig, t, walk_w)
+		if str(rig.get("kind", "")) == "rigged":
+			_advance_rig(rig, root, dt)
+		else:
+			pose_rig_at_time(rig, t, walk_w)

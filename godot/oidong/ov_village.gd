@@ -854,6 +854,7 @@ static func populate_hamlet_fauna(
 		return t
 
 	var flib := XaFauna.new()
+	flib.use_rigs = true
 	flib.ensure_materials(repo + "/core/materials/library/", tex_fn)
 
 	var holder := Node3D.new()

@@ -346,6 +346,22 @@ func _run() -> void:
 	var vf_by: Dictionary = vf_res.get("by_species", {})
 	_chk(int(vf_res.get("total", 0)) >= 18 and vf_by.has("lotus_carp") and vf_by.has("giant_honeybee") and vf_by.has("yak") and vf_by.has("alpaca") and vf_by.has("moon_bear") and vf_by.has("pool_deer") and vf_by.has("mist_crane"),
 		"Oidong populate_hamlet_fauna populates ponds, apiaries, pens, orchards & ghats (%s)" % str(vf_by))
+	# The yards' yaks are the caravans' skinned animal, 1.2 to 1.7 m tall with its feet on the ground, no tack shown
+	if not KratorGalleryNav.is_lfs_pointer(KratorCaravanSpawner.FAUNA_PACK_CORE):
+		var rigged := 0
+		var odd: Array = []
+		for a_n: Node in (vf_res["node"] as Node).get_children():
+			if str((a_n.get_meta("krator", {}) as Dictionary).get("kind", "")) != "yak":
+				continue
+			rigged += 1 if not a_n.find_children("*", "Skeleton3D", true, false).is_empty() else 0
+			for m_n: Node in a_n.find_children("*", "MeshInstance3D", true, false):
+				var mi := m_n as MeshInstance3D
+				if String(mi.name).begins_with("Slot_"):
+					if mi.visible:
+						odd.append("%s shown" % mi.name)
+				elif absf(mi.get_aabb().position.y) > 0.05 or mi.get_aabb().size.y < 1.2 or mi.get_aabb().size.y > 1.7:
+					odd.append("%s %s" % [mi.name, mi.get_aabb()])
+		_chk(rigged == int(vf_by.get("yak", 0)) and rigged > 0 and odd.is_empty(), "the yards' %d yaks are the skinned animal, untacked and on their feet (%s)" % [rigged, ", ".join(odd.slice(0, 3))])
 	mock_people.free()
 
 	# A dairy's yaks stand outside its walls, whichever way it faces, and move round it when a neighbour stands behind
