@@ -27,6 +27,7 @@ const BODY_KG := Vector2(58.0, 92.0)      # a body's weight, by its build (and w
 const RANSOM_S := 40.0                    # seconds from word sent to the messenger at the gate
 const RANSOM_ITEM := "silver"             # what a ransom is paid in (KItems goods: a hundredth of a kilo each)
 const VITAL := ["head", "chest", "stomach"]
+const LIES := 0.12                        # metres, on a man: how far over the ground the hips' joint is of one who lies on it
 const HAND_M := 2.4                       # walked by hand: a body this near is picked up, a restraint this far past its reach dealt with
 const KNEEL_CLIP := "guari_captive_kneel_bound"
 const SIT_CLIP := "sit_floor"
@@ -355,7 +356,7 @@ func _lay(m: Node3D, at: Vector3, yaw: float) -> void:
 	var hips := _bone_world(m, "Hips")
 	var gy := float((party.get("ground_y") as Callable).call(at.x, at.z))
 	if not is_nan(hips.x):
-		var lift := float(lying.get("hips_up", 0.18))
+		var lift := float(lying.get("hips_up", LIES * fig.size))
 		m.global_position += Vector3(at.x - hips.x, gy + lift - hips.y, at.z - hips.z)
 	_sync_thing(m)
 
@@ -894,7 +895,7 @@ func _lift(m: Node3D, c: Dictionary) -> void:
 	var hips := _bone_world(m, "Hips")
 	var fr: Dictionary = fallen.get(m, {})
 	var gy := float((party.get("ground_y") as Callable).call(hips.x, hips.z)) if not is_nan(hips.x) else 0.0
-	fr["lying"] = {"bones": _get_pose(sk), "xf": m.global_transform, "yaw": float(c["proxy"].rotation.y), "hips_up": clampf(hips.y - gy, 0.08, 0.4) if not is_nan(hips.x) else 0.18}
+	fr["lying"] = {"bones": _get_pose(sk), "xf": m.global_transform, "yaw": float(c["proxy"].rotation.y), "hips_up": clampf(hips.y - gy, 0.08, 0.4) if not is_nan(hips.x) else LIES * fig.size}
 	# the shape: from his rest pose (upright and square: a clip's stance turns the hips), bent as he is carried
 	sk.reset_bone_poses()
 	c["shaped"] = false

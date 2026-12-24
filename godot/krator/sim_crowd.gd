@@ -1032,6 +1032,9 @@ class HeroGlbFigure extends Node3D:
 	var player: AnimationPlayer = null
 	var cloth: bool = false
 	var portrait_head_lift: float = 0.065
+	const MIX := 0.22                    # seconds one clip takes to give way to the next,
+	var _mixes: float = 0.0              # what is left of them,
+	var _legs: Array = []                # and the legs that are kept out of the floor meanwhile (KCharOwnClips)
 
 	static func make_from_glb(glb_path: String, body_scale: float = 1.045) -> HeroGlbFigure:
 		var h := HeroGlbFigure.new()
@@ -1073,6 +1076,9 @@ class HeroGlbFigure extends Node3D:
 					var anim := lb.get_animation(an_name)
 					if anim != null:
 						anim.loop_mode = Animation.LOOP_LINEAR
+			if h.skeleton != null:
+				KCharOwnClips.put_right(h.player, h.skeleton)
+				h._legs = KCharOwnClips.legs_of(h.skeleton)
 
 		h.set_process(false)
 		return h
@@ -1081,11 +1087,15 @@ class HeroGlbFigure extends Node3D:
 		if player == null or not player.has_animation(clip_name):
 			return
 		if player.current_animation != clip_name or not player.is_playing():
-			player.play(clip_name, 0.22)
+			_mixes = MIX if player.is_playing() else 0.0
+			player.play(clip_name, MIX)
 
 	func _process(dt: float) -> void:
 		if player != null:
 			player.advance(dt)
+			if _mixes > 0.0:
+				_mixes -= dt
+				KCharOwnClips.out_of_floor(skeleton, _legs)
 
 	func step_crowd_lod(dt: float, _near_ik: bool = true) -> void:
 		_process(dt)
@@ -1123,6 +1133,7 @@ static func _resolve_anim(fig: Variant, clip_name: String) -> String:
 const KCharNativeKits = preload("res://krator/character/kchar_native_kits.gd")
 const KCharFar = preload("res://krator/character/kchar_far.gd")
 const KCharMid = preload("res://krator/character/kchar_mid.gd")
+const KCharOwnClips = preload("res://krator/character/kchar_own_clips.gd")
 
 static func _ensure_peoples() -> void:
 	if _activities_table.is_empty():
