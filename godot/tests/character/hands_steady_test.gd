@@ -12,8 +12,15 @@ extends SceneTree
 ## the arm's reach, and back a moment later.)
 ## Two-handed parry with a sword, which has the left hand lead: as it begins and after it ends the hands go no further in a
 ## step than they do in that cross-fade with the hold left as it is. All the while the left hand is on the haft or beside the
-## right one, and the forearms stay apart. A fist closes and opens without a jump. And hold() and rest_pose() still put
-## everything in its place at once, whatever was on its way, and a clip begun with hold() has its hold from the first step.
+## right one, and the forearms stay apart. A fist closes and opens without a jump.
+## Two more clips have a setting of their own for the hold (data/characters/clips.json). ual_chop with an axe brings both hands
+## down until the support arm is out of the jaw (clear_jaw): they went 38 to 40 cm in the step after it. pistol_draw has the left
+## hand on the pistol only from 2.3 to 4.3 s (two_when): that went 42 to 57 cm in its first step and again in the step after it.
+## As they begin and end no hand goes further in a step than the cross-fade itself has it go: the same clip from the same moment
+## with the setting out of it. In the middle of them the hold is what it was: the arm as far out of the jaw, the hand on the
+## pistol in that span and only there.
+## And hold() and rest_pose() still put everything in its place at once, whatever was on its way, and a clip begun with hold()
+## has its hold from the first step.
 ## PASS or FAIL per check. The tools are stand-ins (they are git-ignored; where the hands go is in props.json).
 const BODIES := ["mpfb_male", "mpfb_female"]
 const TOOLS := ["mace", "warhammer"]
@@ -27,6 +34,10 @@ const OFF := 0.01                # metres off the haft a hand may be that is not
 const SWAY := 0.03               # metres a hand may go in one step of the idle
 const FINGER := 0.02             # metres a finger's end may go in one step, seen from its hand
 const FADE := 40                 # steps looked at after a clip begins, and after it ends
+const SLOW := 60                 # and for the pistol, whose left hand is longer on its way than the fade
+const JAW := {"mpfb_male": [0.002, 0.092], "mpfb_female": [0.004, 0.0045]}   # metres the support arm is still in the jaw at most in a chop, stepped in full and in the light step: what it was while clear_jaw came and went at once
+const OFF_BY := 0.8              # seconds into pistol_draw by which the left hand is off the pistol
+const EASE := 0.25               # and that it takes on and off it round the span
 
 var f := 0
 var fails := 0
@@ -55,8 +66,11 @@ func _process(_dt: float) -> bool:
 			for tool: String in ["mace", "axe", "spear"]:
 				_idle(fig, "%s: the idle with %s, %s" % [body, _a(tool), _how(full)], tool, full)
 			_parry(fig, "%s: parry_2h with a sword, %s" % [body, _how(full)], full)
+			_chop(fig, "%s: ual_chop with an axe, %s" % [body, _how(full)], full, JAW[body][0 if full else 1])
+			_draw(fig, "%s: pistol_draw with a pistol, %s" % [body, _how(full)], full)
 			_fist(fig, "%s: jab_l, %s" % [body, _how(full)], full)
 		_at_once(fig, body)
+		_dropped(fig, body)
 		fig.free()
 	print("hands_steady_test: %d passed, %d failed" % [passes, fails])
 	quit(1 if fails > 0 else 0)
@@ -81,7 +95,7 @@ func _figure(body: String) -> KCharFigure:
 		rec["armour"][slot] = null
 	fig.apply(rec)
 	fig.cloth = false
-	for tool: String in TOOLS + ["axe", "spear", "sword"]:
+	for tool: String in TOOLS + ["axe", "spear", "sword", "pistol"]:
 		var glb := "%s/%s" % [fig.dir, String(fig.props[tool].get("glb", "pieces/props/%s.glb" % tool))]
 		if not KCharFigure._prop_cache.has(glb):
 			KCharFigure._prop_cache[glb] = Node3D.new()
@@ -174,6 +188,85 @@ func _parry(fig: KCharFigure, name: String, full: bool) -> void:
 		at[ends - 2]["along"] > NEAR and at[0]["along"] < -NEAR and at[at.size() - 1]["along"] < -NEAR,
 		"%.1f cm along the hilt before, %.1f in it, %.1f after" % [at[0]["along"] * 100.0, at[ends - 2]["along"] * 100.0, at[at.size() - 1]["along"] * 100.0])
 	_held(name, at)
+
+
+## Neither hand goes further in one step than its own longest in `plain`: the same clip from the same moment, its hold left alone
+func _no_further(name: String, at: Array, plain: Array, from: int, steps := FADE) -> void:
+	var most := {"L": 0.0, "R": 0.0}
+	for way: Array in plain:
+		for hand: String in most:
+			most[hand] = maxf(most[hand], _longest(way, hand, from, steps))
+	var l := _longest(at, "L", from, steps)
+	var r := _longest(at, "R", from, steps)
+	ok("%s, no hand goes further in a step than the cross-fade has it go" % name, l <= most["L"] + 0.0005 and r <= most["R"] + 0.0005,
+		"left %.1f cm, right %.1f; the fade itself %.1f and %.1f" % [l * 100.0, r * 100.0, most["L"] * 100.0, most["R"] * 100.0])
+
+
+## One round of a chop, beside the same one with clear_jaw out of it
+func _chop(fig: KCharFigure, name: String, full: bool, jaw: float) -> void:
+	var axe := {"R": "axe", "both": true}
+	var chop: Dictionary = fig.clip_data["ual_chop"]
+	chop["clear_jaw"] = false
+	fig.hold(axe)
+	var plain := _through(fig, "ual_chop", full)
+	chop["clear_jaw"] = true
+	fig.hold(axe)
+	var at := _through(fig, "ual_chop", full)
+	var ends := at.size() - FADE
+	_no_further("%s: after it ends" % name, at, [plain], ends)
+	var deep := 0.0
+	for k in range(1, ends):
+		deep = maxf(deep, at[k]["jaw"])
+	var down: float = minf(plain[ends - 1]["L"].y - at[ends - 1]["L"].y, plain[ends - 1]["R"].y - at[ends - 1]["R"].y)
+	ok("%s: in it the support arm is as far out of the jaw as ever, both hands down for it" % name, deep <= jaw and down > 0.3,
+		"%.1f mm in it at most, %.1f allowed; the hands %.0f cm down at the end" % [deep * 1000.0, jaw * 1000.0, down * 100.0])
+
+
+## The quick draw, beside the same one with both hands on the pistol all along, and with one all along (in the idle too)
+func _draw(fig: KCharFigure, name: String, full: bool) -> void:
+	var pistol := {"R": "pistol", "both": true}
+	var draw: Dictionary = fig.clip_data["pistol_draw"]
+	var idle := _idle_data(fig)
+	var spans: Array = draw["two_when"]
+	draw.erase("two_when")
+	fig.hold(pistol)
+	var two := _through(fig, "pistol_draw", full, SLOW)
+	draw["two_when"] = []
+	idle["two_when"] = []
+	fig.hold(pistol)
+	var one := _through(fig, "pistol_draw", full, SLOW)
+	idle.erase("two_when")
+	draw["two_when"] = spans
+	fig.hold(pistol)
+	var at := _through(fig, "pistol_draw", full, SLOW)
+	var ends := at.size() - SLOW
+	for part in 2:
+		_no_further("%s: %s" % [name, "as it begins" if part == 0 else "after it ends"], at, [two, one], 1 if part == 0 else ends, SLOW)
+	# in the span the hands are where they are with both hands on it all along, outside it where they are with one
+	var on := [0.0, 0.0, 0]
+	var off := [INF, 0.0, 0]
+	for k in range(1, ends):
+		var t := k * DT * fig.cadence
+		if t >= spans[0][0] + EASE and t <= spans[0][1]:
+			on = [maxf(on[0], at[k]["on"]), maxf(on[1], _gone(at[k], two[k])), on[2] + 1]
+		elif (t >= OFF_BY and t <= spans[0][0]) or t >= spans[0][1] + EASE:
+			off = [minf(off[0], at[k]["on"]), maxf(off[1], _gone(at[k], one[k])), off[2] + 1]
+	ok("%s: the left hand is on the pistol from %.2f to %.2f s" % [name, spans[0][0] + EASE, spans[0][1]], on[2] > 100 and on[0] <= OFF and on[1] < 0.001,
+		"%.1f cm off it at most, %.1f mm from where it is with both hands on it all along (%d steps)" % [on[0] * 100.0, on[1] * 1000.0, on[2]])
+	ok("%s: and off it from %.2f to %.2f s and after %.2f" % [name, OFF_BY, spans[0][0], spans[0][1] + EASE], off[2] > 200 and off[0] > BACK and off[1] < 0.001,
+		"%.1f cm off it at least, %.1f mm from where it is with one hand all along (%d steps)" % [off[0] * 100.0, off[1] * 1000.0, off[2]])
+	ok("%s: and on it in the idle before and after" % name, at[0]["on"] <= OFF and at[at.size() - 1]["on"] <= OFF,
+		"%.1f cm off it before, %.1f after" % [at[0]["on"] * 100.0, at[at.size() - 1]["on"] * 100.0])
+
+
+func _gone(a: Dictionary, b: Dictionary) -> float:
+	return maxf((a["L"] as Vector3).distance_to(b["L"]), (a["R"] as Vector3).distance_to(b["R"]))
+
+
+func _idle_data(fig: KCharFigure) -> Dictionary:
+	if not fig.clip_data.has("idle"):
+		fig.clip_data["idle"] = {}
+	return fig.clip_data["idle"]
 
 
 func _longest(at: Array, hand: String, from: int, steps := FADE) -> float:
@@ -272,6 +365,73 @@ func _at_once(fig: KCharFigure, body: String) -> void:
 	fig.hold({})
 
 
+## What a clip had of clear_jaw or two_when is on its way out in the next one. Nothing is left of it in the step after hold(), in
+## the rest pose, once the figure was too far off for a grip, or if the thing was only taken as the next clip began: the hands
+## are where they are when the first clip never had it
+func _dropped(fig: KCharFigure, body: String) -> void:
+	_idle_data(fig)
+	for c: Dictionary in [
+			{"name": "after ual_chop with an axe", "tool": "axe", "of": "ual_chop", "for": 0.97, "to": "idle", "key": "clear_jaw", "never": null},
+			{"name": "after pistol_draw", "tool": "pistol", "of": "pistol_draw", "for": 1.5, "to": "idle", "key": "two_when", "never": null},
+			{"name": "as pistol_draw begins", "tool": "pistol", "of": "idle", "for": 0.0, "to": "pistol_draw", "key": "two_when", "never": []}]:
+		var of: Dictionary = fig.clip_data[c["of"]]
+		var had: Variant = of.get(c["key"])
+		for how: String in ["on its way", "the step after hold()", "the rest pose", "met again from far off", "the thing just taken"]:
+			var at := _change(fig, c, how)
+			_put(of, c["key"], c["never"])
+			var d := _gone(at, _change(fig, c, how))
+			_put(of, c["key"], had)
+			if how == "on its way":
+				ok("%s: %s, the hold of the clip before goes little by little" % [body, c["name"]], d > BACK, "%.1f cm of it left in the sixth step" % (d * 100.0))
+			else:
+				ok("%s: %s, %s: nothing is left of it" % [body, c["name"], how], d < 0.001, "%.1f mm" % (d * 1000.0))
+	# and at once: hold() itself, and a host that lays the pistol where it wants it after each step (aim_hold)
+	for how: String in ["hold()", "aim_hold()"]:
+		_change(fig, {"tool": "pistol", "of": "pistol_draw", "for": 1.5, "to": "idle"}, "on its way")
+		var before: float = _look(fig)["on"]
+		if how == "hold()":
+			fig.hold({"R": "pistol", "both": true})
+		else:
+			fig.aim_hold(fig.skeleton.global_transform * fig.skeleton.get_bone_global_pose(fig.skeleton.find_bone("RightHand")) * fig._grip_t("R"))
+		var after: float = _look(fig)["on"]
+		ok("%s: after pistol_draw, %s: the left hand is on the pistol at once" % [body, how], before > BACK and after <= OFF,
+			"%.1f cm off it before, %.1f after" % [before * 100.0, after * 100.0])
+	fig.hold({})
+
+
+## one clip for a while with a thing in both hands, and six steps of the next
+func _change(fig: KCharFigure, c: Dictionary, how: String) -> Dictionary:
+	var held := {"R": c["tool"], "both": true}
+	fig.hold(held)
+	_stand(fig, true)
+	if c["of"] != "idle":
+		fig.play(c["of"])
+		for k in roundi(c["for"] / DT):
+			_one_step(fig, true)
+	if how == "the thing just taken":
+		fig.hold(held)
+	fig.play(c["to"])
+	for k in 6:
+		_one_step(fig, true)
+	match how:
+		"the step after hold()":
+			fig.hold(held)
+			_one_step(fig, true)
+		"the rest pose":
+			fig.play("")
+		"met again from far off":
+			fig.step_crowd_lod(DT, false)
+			_one_step(fig, false)
+	return _look(fig)
+
+
+func _put(d: Dictionary, key: String, v: Variant) -> void:
+	if v == null:
+		d.erase(key)
+	else:
+		d[key] = v
+
+
 # ---- steps and measures
 
 func _one_step(fig: KCharFigure, full: bool) -> void:
@@ -290,22 +450,33 @@ func _stand(fig: KCharFigure, full: bool) -> void:
 		_one_step(fig, full)
 
 
-## from the idle through a clip that plays once, and FADE steps on: how the hands are at each step, the idle's last one first
-func _through(fig: KCharFigure, clip: String, full: bool) -> Array:
+## from the idle through a clip that plays once, or one round of a loop, and on into the idle for `after` steps: how the hands
+## are at each step, the idle's last one first
+func _through(fig: KCharFigure, clip: String, full: bool, after := FADE) -> Array:
 	_stand(fig, full)
 	var at := [_look(fig)]
 	fig.play(clip)
-	while fig._clip == clip and at.size() < 2000:
+	var loops := fig.looping == clip
+	var steps := _round(fig, clip) if loops else 2000
+	while fig._clip == clip and at.size() <= steps:
 		_one_step(fig, full)
 		at.append(_look(fig))
-	for k in FADE:
+	if loops:
+		fig.play("idle")
+	for k in after:
 		_one_step(fig, full)
 		at.append(_look(fig))
 	return at
 
 
-## both hands where they are; the left grip in the right one's frame (along the haft, off it, how far apart); the gap
-## between the forearms; the fingers' ends, each seen from its hand
+## the steps of one round of a clip
+func _round(fig: KCharFigure, clip: String) -> int:
+	return roundi(fig.player.get_animation(clip).length / fig.cadence / DT)
+
+
+## both hands where they are; the left grip in the right one's frame (along the haft, off it, how far apart), and how far it is
+## off the prop's support; the gap between the forearms; how deep the support arm is in the jaw; the fingers' ends, each seen
+## from its hand
 func _look(fig: KCharFigure) -> Dictionary:
 	var sk := fig.skeleton
 	var at := {}
@@ -313,8 +484,12 @@ func _look(fig: KCharFigure) -> Dictionary:
 		at[n] = sk.get_bone_global_pose(sk.find_bone(n))
 	var by: Vector3 = (at["RightHand"] * fig._grip_t("R")).affine_inverse() * (at["LeftHand"] * fig._grip_t("L")).origin
 	var gap := Geometry3D.get_closest_points_between_segments(at["LeftForeArm"].origin, at["LeftHand"].origin, at["RightForeArm"].origin, at["RightHand"].origin)
+	var sp := fig._support()
+	var on := INF
+	if sp.size() == 6:
+		on = by.distance_to(Geometry3D.get_closest_point_to_segment(by, Vector3(sp[0], sp[1], sp[2]), Vector3(sp[3], sp[4], sp[5])))
 	return {"L": sk.transform * at["LeftHand"].origin, "R": sk.transform * at["RightHand"].origin, "along": by.y, "off": Vector2(by.x, by.z).length(),
-		"apart": by.length(), "fore": gap[0].distance_to(gap[1]), "tips": _tips(fig)}
+		"apart": by.length(), "on": on, "fore": gap[0].distance_to(gap[1]), "jaw": fig.jaw_need, "tips": _tips(fig)}
 
 
 func _tips(fig: KCharFigure) -> Array:
