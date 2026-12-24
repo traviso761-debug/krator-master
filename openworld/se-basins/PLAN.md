@@ -122,6 +122,11 @@ planned settlements"; Kyrene **at true scale** in the 1:20 drawn world; every se
   solid near the walker. A settlement whose station draws its edge (the polynya's quay, the scarp's tollhouse, Spindle Fan's homestead)
   stands just outside the station's page.
 - **Tests:** `godot/tests/se_kyrene_open_test.gd`, `godot/tests/se_towns_open_test.gd` (each check with a negative).
+- **State (2026-12-23):** the Kyrene test passes 16/0, the towns test 14/0 and the open test 58/0 (24 stations, the sill among them);
+  the GPU shots (scratchpad batches 28 and 29) show the wreck at true scale in its groove, Darling and the trail, the YSITES towns, the
+  Leaner on its slope (a back row 16 m behind each street where the front lots fall too far) and the Sill drawn by its station. Open: the
+  sill's flood-basalt dike fins render near-black (compare with the Great Chasm's own page); the station-drawn camps are smaller than their
+  census; the yuni-sites coplanar keys.
 
 **Kits the towns want** (the Ropers' kettles are Pit-Head's record's own, in the yuni-sites pack):
 1. the frontier Yuni families (YFMOD: basalt, rammed earth, turf, felt; `kits/yuni` 59f-59h) as a pack: the city Yuni pack stands in;
