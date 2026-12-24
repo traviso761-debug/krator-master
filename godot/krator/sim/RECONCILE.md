@@ -1381,7 +1381,7 @@ The audit comes first, so every later step is measured. Each step keeps every to
    - **Left open.** Half the lake's catch rots (2.2 t of 4.1 made in ten days) while the salting racks are short of
      fish. One pair stood within 0.6 m at one moment in each of the four ten-day runs before the last, not in the last.
 
-**The integration branch merged in (2026-12-24, `claude/merge-1205` at 0a4c03a69).** Eight files conflicted.
+**The integration branch merged in (2026-12-24, `claude/merge-1205` at 6064d4aaa).** Eight files conflicted.
 
 - `es_sim_layer.gd`: the shared task chain stays; theirs adds a rest at the works between two shifts (`_task_relax`), the
   bag drawn in the hand, and `setup_steps` (the sim set up a few steps a frame).
