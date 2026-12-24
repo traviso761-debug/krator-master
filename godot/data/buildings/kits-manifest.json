@@ -4045,8 +4045,1269 @@
      "venue": "workshop"
     }
    }
+  },
+  "yuni-vault": {
+   "id": "yuni-vault",
+   "name": "Yuni city: the Grand Vault (underground)",
+   "culture": "yuni",
+   "lineage": "native",
+   "pack": "yuni-vault",
+   "native": true,
+   "defaultDoorH": 2.4,
+   "access": "ground",
+   "pieceCount": 13,
+   "tradeCount": 0,
+   "order": [
+    "yv_gatehouse",
+    "yv_antechamber",
+    "yv_turbine_hall",
+    "yv_control_gallery",
+    "yv_exchanger_hall",
+    "yv_cable_gallery",
+    "yv_bore_hall",
+    "yv_archive",
+    "yv_sealed_floor",
+    "yv_lift_foot",
+    "yv_shaft_landing",
+    "yv_ramp",
+    "yv_summit_head"
+   ],
+   "trades": {},
+   "pieces": {
+    "yv_gatehouse": {
+     "name": "The Vault: gatehouse inside the great door",
+     "w": 30.0,
+     "d": 22.036,
+     "h": 13.7,
+     "variants": 1,
+     "family": "vault",
+     "wealth": 0.6,
+     "types": [
+      "vault"
+     ],
+     "doorH": 2.4,
+     "culture": "yuni",
+     "venue": "civic"
+    },
+    "yv_antechamber": {
+     "name": "The Vault: the round antechamber of six doors",
+     "w": 30.0,
+     "d": 30.0,
+     "h": 20.012,
+     "variants": 1,
+     "family": "vault",
+     "wealth": 0.6,
+     "types": [
+      "vault"
+     ],
+     "doorH": 4.6,
+     "culture": "yuni",
+     "venue": "civic"
+    },
+    "yv_turbine_hall": {
+     "name": "The Vault: the turbine hall",
+     "w": 46.018,
+     "d": 26.036,
+     "h": 16.7,
+     "variants": 1,
+     "family": "vault_plant",
+     "wealth": 0.6,
+     "types": [
+      "power_house",
+      "vault"
+     ],
+     "doorH": 4.2,
+     "culture": "yuni",
+     "venue": "power_house"
+    },
+    "yv_control_gallery": {
+     "name": "The Vault: the Geomancers' control gallery",
+     "w": 18.0,
+     "d": 9.059,
+     "h": 4.9,
+     "variants": 1,
+     "family": "vault_plant",
+     "wealth": 0.6,
+     "types": [
+      "office",
+      "vault"
+     ],
+     "doorH": 2.4,
+     "culture": "yuni",
+     "venue": "office"
+    },
+    "yv_exchanger_hall": {
+     "name": "The Vault: the heat-exchanger hall",
+     "w": 28.0,
+     "d": 18.036,
+     "h": 11.7,
+     "variants": 1,
+     "family": "vault_plant",
+     "wealth": 0.6,
+     "types": [
+      "power_house",
+      "vault"
+     ],
+     "doorH": 3.6,
+     "culture": "yuni",
+     "venue": "power_house"
+    },
+    "yv_cable_gallery": {
+     "name": "The Vault: the cable gallery (straight run)",
+     "w": 5.0,
+     "d": 16.036,
+     "h": 5.3,
+     "variants": 3,
+     "family": "vault_tunnel",
+     "wealth": 0.6,
+     "types": [
+      "passage",
+      "vault"
+     ],
+     "doorH": 2.6,
+     "culture": "yuni",
+     "venue": "passage"
+    },
+    "yv_bore_hall": {
+     "name": "The Vault: the bore heads (the deep works)",
+     "w": 32.018,
+     "d": 22.018,
+     "h": 12.7,
+     "variants": 1,
+     "family": "vault_deep",
+     "wealth": 0.6,
+     "types": [
+      "power_house",
+      "vault"
+     ],
+     "doorH": 3.0,
+     "culture": "yuni",
+     "venue": "power_house"
+    },
+    "yv_archive": {
+     "name": "The Vault: the Order's archive and tally wall",
+     "w": 16.0,
+     "d": 11.018,
+     "h": 5.7,
+     "variants": 1,
+     "family": "vault_deep",
+     "wealth": 0.6,
+     "types": [
+      "library",
+      "vault"
+     ],
+     "doorH": 2.5,
+     "culture": "yuni",
+     "venue": "library"
+    },
+    "yv_sealed_floor": {
+     "name": "The Vault: the Sealed Floor and the Lowest Door",
+     "w": 33.872,
+     "d": 53.6,
+     "h": 30.9,
+     "variants": 1,
+     "family": "vault_sealed",
+     "wealth": 0.6,
+     "types": [
+      "vault",
+      "shrine"
+     ],
+     "doorH": 4.2,
+     "culture": "yuni",
+     "venue": "civic"
+    },
+    "yv_lift_foot": {
+     "name": "The Vault: the foot of the Starfish shaft",
+     "w": 14.0,
+     "d": 12.018,
+     "h": 16.3,
+     "variants": 1,
+     "family": "vault_shaft",
+     "wealth": 0.6,
+     "types": [
+      "passage",
+      "lift",
+      "vault"
+     ],
+     "doorH": 4.2,
+     "culture": "yuni",
+     "venue": "passage"
+    },
+    "yv_shaft_landing": {
+     "name": "The Vault: a landing of the Starfish shaft (every 30 m)",
+     "w": 14.0,
+     "d": 10.018,
+     "h": 30.8,
+     "variants": 1,
+     "family": "vault_shaft",
+     "wealth": 0.6,
+     "types": [
+      "passage",
+      "lift",
+      "vault"
+     ],
+     "doorH": 2.6,
+     "culture": "yuni",
+     "venue": "passage"
+    },
+    "yv_ramp": {
+     "name": "The Vault: a segment of the spiral service ramp",
+     "w": 5.0,
+     "d": 40.018,
+     "h": 11.3,
+     "variants": 2,
+     "family": "vault_shaft",
+     "wealth": 0.6,
+     "types": [
+      "passage",
+      "vault"
+     ],
+     "doorH": 2.6,
+     "culture": "yuni",
+     "venue": "passage"
+    },
+    "yv_summit_head": {
+     "name": "The Vault: the shaft's head house under the Starfish",
+     "w": 23.2,
+     "d": 24.011,
+     "h": 12.4,
+     "variants": 1,
+     "family": "vault_shaft",
+     "wealth": 0.6,
+     "types": [
+      "passage",
+      "lift",
+      "vault"
+     ],
+     "doorH": 2.8,
+     "culture": "yuni",
+     "venue": "passage"
+    }
+   }
+  },
+  "yuni-campus": {
+   "id": "yuni-campus",
+   "name": "Yuni city: the Aggonmekki Campus",
+   "culture": "yuni",
+   "lineage": "native",
+   "pack": "yuni-campus",
+   "native": true,
+   "defaultDoorH": 2.3,
+   "access": "ground",
+   "pieceCount": 25,
+   "tradeCount": 0,
+   "order": [
+    "ag_chapterhouse",
+    "ag_drawing_office",
+    "ag_machine_hall",
+    "ag_motor_bay",
+    "ag_geo_barracks",
+    "ag_lizard_stable",
+    "ag_chancery",
+    "ag_council_hall",
+    "ag_treasury",
+    "ag_records_office",
+    "ag_guard_house",
+    "ag_reading_room",
+    "ag_stack_tower",
+    "ag_scriptorium",
+    "ag_map_room",
+    "ag_media_cage",
+    "ag_house_agronomy",
+    "ag_house_veterinary",
+    "ag_house_chemistry",
+    "ag_house_mechanics",
+    "ag_campus_gate",
+    "ag_clock_tower",
+    "ag_bell_court",
+    "ag_amphitheatre",
+    "ag_campus_wall"
+   ],
+   "trades": {},
+   "pieces": {
+    "ag_chapterhouse": {
+     "name": "Geomancers' Chapterhouse (Engineering quad)",
+     "w": 25.4,
+     "d": 17.4,
+     "h": 7.05,
+     "variants": 1,
+     "family": "geomancer_hq",
+     "wealth": 0.85,
+     "types": [
+      "guild_hall",
+      "geomancer"
+     ],
+     "doorH": 2.4,
+     "culture": "yuni",
+     "venue": "guild_hall"
+    },
+    "ag_drawing_office": {
+     "name": "Geomancers' drawing office and assay lab",
+     "w": 18.54,
+     "d": 11.54,
+     "h": 5.65,
+     "variants": 1,
+     "family": "geomancer_hq",
+     "wealth": 0.85,
+     "types": [
+      "workshop",
+      "geomancer"
+     ],
+     "doorH": 2.4,
+     "culture": "yuni",
+     "venue": "workshop"
+    },
+    "ag_machine_hall": {
+     "name": "Geomancers' heavy workshop (the old machine hall)",
+     "w": 31.4,
+     "d": 19.4,
+     "h": 10.64,
+     "variants": 1,
+     "family": "geomancer_hq",
+     "wealth": 0.85,
+     "types": [
+      "workshop",
+      "geomancer"
+     ],
+     "doorH": 2.4,
+     "culture": "yuni",
+     "venue": "workshop"
+    },
+    "ag_motor_bay": {
+     "name": "Geomancers' motor bay",
+     "w": 20.54,
+     "d": 12.54,
+     "h": 6.65,
+     "variants": 1,
+     "family": "geomancer_hq",
+     "wealth": 0.85,
+     "types": [
+      "workshop",
+      "geomancer",
+      "vehicle"
+     ],
+     "doorH": 2.4,
+     "culture": "yuni",
+     "venue": "workshop"
+    },
+    "ag_geo_barracks": {
+     "name": "Barracks of the Geomancers' lizard-rider sixes",
+     "w": 18.9,
+     "d": 12.005,
+     "h": 5.732,
+     "variants": 1,
+     "family": "geomancer_hq",
+     "wealth": 0.85,
+     "types": [
+      "barracks",
+      "geomancer"
+     ],
+     "doorH": 2.4,
+     "culture": "yuni",
+     "venue": "barracks"
+    },
+    "ag_lizard_stable": {
+     "name": "Stable of the Geomancers' great lizards",
+     "w": 22.9,
+     "d": 14.005,
+     "h": 6.931,
+     "variants": 1,
+     "family": "geomancer_hq",
+     "wealth": 0.85,
+     "types": [
+      "stable",
+      "geomancer"
+     ],
+     "doorH": 3.2,
+     "culture": "yuni",
+     "venue": "stable"
+    },
+    "ag_chancery": {
+     "name": "The Emmo's chancery (the Admo)",
+     "w": 23.4,
+     "d": 15.4,
+     "h": 11.65,
+     "variants": 1,
+     "family": "admo",
+     "wealth": 0.95,
+     "types": [
+      "office",
+      "government"
+     ],
+     "doorH": 3.0,
+     "culture": "yuni",
+     "venue": "office"
+    },
+    "ag_council_hall": {
+     "name": "The council hall where the families choose the Emmo",
+     "w": 27.2,
+     "d": 29.0,
+     "h": 16.05,
+     "variants": 1,
+     "family": "admo",
+     "wealth": 0.95,
+     "types": [
+      "council_hall",
+      "government"
+     ],
+     "doorH": 3.2,
+     "culture": "yuni",
+     "venue": "temple"
+    },
+    "ag_treasury": {
+     "name": "The Emmo's treasury",
+     "w": 12.54,
+     "d": 10.54,
+     "h": 5.65,
+     "variants": 1,
+     "family": "admo",
+     "wealth": 0.95,
+     "types": [
+      "treasury",
+      "government"
+     ],
+     "doorH": 2.4,
+     "culture": "yuni",
+     "venue": "treasury"
+    },
+    "ag_records_office": {
+     "name": "The Admo's records office",
+     "w": 19.4,
+     "d": 13.4,
+     "h": 4.85,
+     "variants": 1,
+     "family": "admo",
+     "wealth": 0.85,
+     "types": [
+      "office",
+      "records",
+      "government"
+     ],
+     "doorH": 2.4,
+     "culture": "yuni",
+     "venue": "office"
+    },
+    "ag_guard_house": {
+     "name": "The Admo's guard house",
+     "w": 12.9,
+     "d": 11.005,
+     "h": 5.732,
+     "variants": 1,
+     "family": "admo",
+     "wealth": 0.85,
+     "types": [
+      "barracks",
+      "guard",
+      "government"
+     ],
+     "doorH": 2.4,
+     "culture": "yuni",
+     "venue": "barracks"
+    },
+    "ag_reading_room": {
+     "name": "The Great Library's domed reading room",
+     "w": 29.2,
+     "d": 29.779,
+     "h": 20.35,
+     "variants": 1,
+     "family": "libbo",
+     "wealth": 0.9,
+     "types": [
+      "library"
+     ],
+     "doorH": 2.3,
+     "culture": "yuni",
+     "venue": "library"
+    },
+    "ag_stack_tower": {
+     "name": "A stack tower of the Great Library",
+     "w": 11.4,
+     "d": 11.4,
+     "h": 11.65,
+     "variants": 1,
+     "family": "libbo",
+     "wealth": 0.85,
+     "types": [
+      "library",
+      "stacks"
+     ],
+     "doorH": 2.4,
+     "culture": "yuni",
+     "venue": "library"
+    },
+    "ag_scriptorium": {
+     "name": "The Order's scriptorium",
+     "w": 16.54,
+     "d": 10.54,
+     "h": 5.65,
+     "variants": 1,
+     "family": "libbo",
+     "wealth": 0.85,
+     "types": [
+      "library",
+      "order"
+     ],
+     "doorH": 2.4,
+     "culture": "yuni",
+     "venue": "library"
+    },
+    "ag_map_room": {
+     "name": "The Great Library's map room",
+     "w": 17.1,
+     "d": 13.1,
+     "h": 10.334,
+     "variants": 1,
+     "family": "libbo",
+     "wealth": 0.85,
+     "types": [
+      "library",
+      "maps"
+     ],
+     "doorH": 2.4,
+     "culture": "yuni",
+     "venue": "library"
+    },
+    "ag_media_cage": {
+     "name": "The restricted cage of Ancient media",
+     "w": 13.4,
+     "d": 10.4,
+     "h": 4.85,
+     "variants": 1,
+     "family": "libbo",
+     "wealth": 0.85,
+     "types": [
+      "library",
+      "restricted"
+     ],
+     "doorH": 2.4,
+     "culture": "yuni",
+     "venue": "library"
+    },
+    "ag_house_agronomy": {
+     "name": "The Agronomy house (kept, the winter garden)",
+     "w": 17.4,
+     "d": 18.77,
+     "h": 8.84,
+     "variants": 1,
+     "family": "dept_house",
+     "wealth": 0.9,
+     "types": [
+      "house",
+      "residence",
+      "elite"
+     ],
+     "doorH": 2.4,
+     "culture": "yuni",
+     "venue": "house"
+    },
+    "ag_house_veterinary": {
+     "name": "The Veterinary house (patched)",
+     "w": 21.32,
+     "d": 12.54,
+     "h": 10.05,
+     "variants": 1,
+     "family": "dept_house",
+     "wealth": 0.9,
+     "types": [
+      "house",
+      "residence",
+      "elite"
+     ],
+     "doorH": 2.4,
+     "culture": "yuni",
+     "venue": "house"
+    },
+    "ag_house_chemistry": {
+     "name": "The Chemistry house (wrapped)",
+     "w": 17.1,
+     "d": 13.1,
+     "h": 12.534,
+     "variants": 1,
+     "family": "dept_house",
+     "wealth": 0.9,
+     "types": [
+      "house",
+      "residence",
+      "elite"
+     ],
+     "doorH": 2.4,
+     "culture": "yuni",
+     "venue": "house"
+    },
+    "ag_house_mechanics": {
+     "name": "The Mechanics house (replaced)",
+     "w": 18.9,
+     "d": 15.005,
+     "h": 8.632,
+     "variants": 1,
+     "family": "dept_house",
+     "wealth": 0.9,
+     "types": [
+      "house",
+      "residence",
+      "elite"
+     ],
+     "doorH": 2.4,
+     "culture": "yuni",
+     "venue": "house"
+    },
+    "ag_campus_gate": {
+     "name": "The Aggonmekki gate (UNIV.)",
+     "w": 22.0,
+     "d": 8.0,
+     "h": 9.5,
+     "variants": 1,
+     "family": "campus_grounds",
+     "wealth": 0.85,
+     "types": [
+      "gatehouse",
+      "gate"
+     ],
+     "doorH": 2.3,
+     "culture": "yuni",
+     "venue": "gatehouse"
+    },
+    "ag_clock_tower": {
+     "name": "The campus clock tower",
+     "w": 9.1,
+     "d": 9.1,
+     "h": 17.706,
+     "variants": 1,
+     "family": "campus_grounds",
+     "wealth": 0.85,
+     "types": [
+      "tower",
+      "clock"
+     ],
+     "doorH": 2.4,
+     "culture": "yuni",
+     "venue": "tower"
+    },
+    "ag_bell_court": {
+     "name": "The campus bell court",
+     "w": 14.436,
+     "d": 14.436,
+     "h": 9.425,
+     "variants": 1,
+     "family": "campus_grounds",
+     "wealth": 0.85,
+     "types": [
+      "court",
+      "bell"
+     ],
+     "doorH": 2.4,
+     "culture": "yuni",
+     "venue": "shrine"
+    },
+    "ag_amphitheatre": {
+     "name": "The campus amphitheatre",
+     "w": 36.0,
+     "d": 23.388,
+     "h": 5.55,
+     "variants": 1,
+     "family": "campus_grounds",
+     "wealth": 0.85,
+     "types": [
+      "theatre"
+     ],
+     "doorH": 2.4,
+     "culture": "yuni",
+     "venue": "theatre"
+    },
+    "ag_campus_wall": {
+     "name": "A run of the campus wall with a postern",
+     "w": 24.0,
+     "d": 3.6,
+     "h": 8.731,
+     "variants": 1,
+     "family": "campus_grounds",
+     "wealth": 0.85,
+     "types": [
+      "wall",
+      "gate"
+     ],
+     "doorH": 2.4,
+     "culture": "yuni",
+     "venue": "wall"
+    }
+   }
+  },
+  "yuni-rangers": {
+   "id": "yuni-rangers",
+   "name": "Yuni city: the Rangers' compound",
+   "culture": "yuni",
+   "lineage": "native",
+   "pack": "yuni-rangers",
+   "native": true,
+   "defaultDoorH": 2.3,
+   "access": "ground",
+   "pieceCount": 7,
+   "tradeCount": 0,
+   "order": [
+    "yr_recruiting_hall",
+    "yr_bunkhouse",
+    "yr_quartermaster",
+    "yr_caravan_shed",
+    "yr_mount_stable",
+    "yr_muster_gate",
+    "yr_infirmary"
+   ],
+   "trades": {},
+   "pieces": {
+    "yr_recruiting_hall": {
+     "name": "Rangers' recruiting hall",
+     "w": 18.9,
+     "d": 14.0,
+     "h": 5.732,
+     "variants": 1,
+     "family": "rangers",
+     "wealth": 0.55,
+     "types": [
+      "guild_hall",
+      "rangers",
+      "recruiting"
+     ],
+     "doorH": 2.4,
+     "culture": "yuni",
+     "venue": "guild_hall"
+    },
+    "yr_bunkhouse": {
+     "name": "Rangers' bunkhouse",
+     "w": 20.9,
+     "d": 12.005,
+     "h": 8.632,
+     "variants": 1,
+     "family": "rangers",
+     "wealth": 0.55,
+     "types": [
+      "barracks",
+      "rangers"
+     ],
+     "doorH": 2.4,
+     "culture": "yuni",
+     "venue": "barracks"
+    },
+    "yr_quartermaster": {
+     "name": "Rangers' quartermaster's store",
+     "w": 18.9,
+     "d": 15.005,
+     "h": 7.132,
+     "variants": 1,
+     "family": "rangers",
+     "wealth": 0.55,
+     "types": [
+      "store",
+      "rangers"
+     ],
+     "doorH": 2.4,
+     "culture": "yuni",
+     "venue": "store"
+    },
+    "yr_caravan_shed": {
+     "name": "Rangers' caravan shed and loading dock",
+     "w": 26.9,
+     "d": 17.005,
+     "h": 7.531,
+     "variants": 1,
+     "family": "rangers",
+     "wealth": 0.55,
+     "types": [
+      "warehouse",
+      "rangers",
+      "caravan"
+     ],
+     "doorH": 2.4,
+     "culture": "yuni",
+     "venue": "warehouse"
+    },
+    "yr_mount_stable": {
+     "name": "Rangers' pack-beast stable",
+     "w": 24.9,
+     "d": 13.005,
+     "h": 6.732,
+     "variants": 1,
+     "family": "rangers",
+     "wealth": 0.55,
+     "types": [
+      "stable",
+      "rangers"
+     ],
+     "doorH": 3.2,
+     "culture": "yuni",
+     "venue": "stable"
+    },
+    "yr_muster_gate": {
+     "name": "Rangers' muster gate",
+     "w": 16.1,
+     "d": 6.28,
+     "h": 7.35,
+     "variants": 1,
+     "family": "rangers",
+     "wealth": 0.55,
+     "types": [
+      "gatehouse",
+      "rangers"
+     ],
+     "doorH": 2.3,
+     "culture": "yuni",
+     "venue": "gatehouse"
+    },
+    "yr_infirmary": {
+     "name": "Rangers' infirmary",
+     "w": 14.9,
+     "d": 12.005,
+     "h": 5.732,
+     "variants": 1,
+     "family": "rangers",
+     "wealth": 0.55,
+     "types": [
+      "infirmary",
+      "rangers"
+     ],
+     "doorH": 2.4,
+     "culture": "yuni",
+     "venue": "infirmary"
+    }
+   }
+  },
+  "yuni-works": {
+   "id": "yuni-works",
+   "name": "Yuni city: the industrial quarter",
+   "culture": "yuni",
+   "lineage": "native",
+   "pack": "yuni-works",
+   "native": true,
+   "defaultDoorH": 2.4,
+   "access": "ground",
+   "pieceCount": 9,
+   "tradeCount": 0,
+   "order": [
+    "yw_still_house",
+    "yw_tank_farm",
+    "yw_stamp_mill",
+    "yw_leach_house",
+    "yw_foundry",
+    "yw_rolling_shed",
+    "yw_cell_works",
+    "yw_charging_house",
+    "yw_works_office"
+   ],
+   "trades": {},
+   "pieces": {
+    "yw_still_house": {
+     "name": "Petrol still-house",
+     "w": 22.54,
+     "d": 14.54,
+     "h": 8.85,
+     "variants": 1,
+     "family": "works",
+     "wealth": 0.5,
+     "types": [
+      "workshop",
+      "works"
+     ],
+     "doorH": 2.4,
+     "culture": "yuni",
+     "venue": "workshop"
+    },
+    "yw_tank_farm": {
+     "name": "Petrol tank farm and pump house",
+     "w": 28.0,
+     "d": 20.0,
+     "h": 6.618,
+     "variants": 1,
+     "family": "works",
+     "wealth": 0.5,
+     "types": [
+      "warehouse",
+      "works",
+      "fuel"
+     ],
+     "doorH": 2.4,
+     "culture": "yuni",
+     "venue": "warehouse"
+    },
+    "yw_stamp_mill": {
+     "name": "Rare-earth works: the stamp mill",
+     "w": 20.54,
+     "d": 14.54,
+     "h": 8.85,
+     "variants": 1,
+     "family": "works",
+     "wealth": 0.5,
+     "types": [
+      "workshop",
+      "works",
+      "mill"
+     ],
+     "doorH": 2.4,
+     "culture": "yuni",
+     "venue": "workshop"
+    },
+    "yw_leach_house": {
+     "name": "Rare-earth works: the leach house",
+     "w": 20.54,
+     "d": 12.54,
+     "h": 6.85,
+     "variants": 1,
+     "family": "works",
+     "wealth": 0.5,
+     "types": [
+      "workshop",
+      "works",
+      "chemical"
+     ],
+     "doorH": 2.6,
+     "culture": "yuni",
+     "venue": "workshop"
+    },
+    "yw_foundry": {
+     "name": "The foundry",
+     "w": 26.54,
+     "d": 16.54,
+     "h": 10.35,
+     "variants": 1,
+     "family": "works",
+     "wealth": 0.5,
+     "types": [
+      "workshop",
+      "works",
+      "foundry"
+     ],
+     "doorH": 2.4,
+     "culture": "yuni",
+     "venue": "workshop"
+    },
+    "yw_rolling_shed": {
+     "name": "The smiths' rolling shed",
+     "w": 22.9,
+     "d": 15.005,
+     "h": 7.531,
+     "variants": 1,
+     "family": "works",
+     "wealth": 0.5,
+     "types": [
+      "workshop",
+      "works",
+      "smithy"
+     ],
+     "doorH": 2.4,
+     "culture": "yuni",
+     "venue": "workshop"
+    },
+    "yw_cell_works": {
+     "name": "The energy-cell works",
+     "w": 23.4,
+     "d": 14.4,
+     "h": 6.05,
+     "variants": 1,
+     "family": "works",
+     "wealth": 0.65,
+     "types": [
+      "workshop",
+      "works",
+      "electric"
+     ],
+     "doorH": 2.4,
+     "culture": "yuni",
+     "venue": "workshop"
+    },
+    "yw_charging_house": {
+     "name": "The cell charging house (on the Vault's feed)",
+     "w": 17.4,
+     "d": 12.4,
+     "h": 5.65,
+     "variants": 1,
+     "family": "works",
+     "wealth": 0.65,
+     "types": [
+      "warehouse",
+      "works",
+      "electric"
+     ],
+     "doorH": 2.4,
+     "culture": "yuni",
+     "venue": "warehouse"
+    },
+    "yw_works_office": {
+     "name": "The works office and weighbridge",
+     "w": 11.9,
+     "d": 14.505,
+     "h": 5.732,
+     "variants": 1,
+     "family": "works",
+     "wealth": 0.5,
+     "types": [
+      "office",
+      "works"
+     ],
+     "doorH": 2.4,
+     "culture": "yuni",
+     "venue": "office"
+    }
+   }
+  },
+  "yuni-flamboyant": {
+   "id": "yuni-flamboyant",
+   "name": "Yuni city: the Flamboyant set",
+   "culture": "yuni",
+   "lineage": "native",
+   "pack": "yuni-flamboyant",
+   "native": true,
+   "defaultDoorH": 2.3,
+   "access": "ground",
+   "pieceCount": 11,
+   "tradeCount": 0,
+   "order": [
+    "fl_bone_cottage",
+    "fl_wave_cottage",
+    "fl_bone_house",
+    "fl_wave_house",
+    "fl_dragon_house",
+    "fl_bone_tower_house",
+    "fl_wave_corner_shop",
+    "fl_mushroom_villa",
+    "fl_kiosk",
+    "fl_gate_pavilion",
+    "fl_serpent_court"
+   ],
+   "trades": {},
+   "pieces": {
+    "fl_bone_cottage": {
+     "name": "Flamboyant cottage (bone frame, sea)",
+     "w": 10.3,
+     "d": 10.55,
+     "h": 5.502,
+     "variants": 1,
+     "family": "flamboyant",
+     "wealth": 0.75,
+     "types": [
+      "house",
+      "flamboyant"
+     ],
+     "doorH": 2.5,
+     "culture": "yuni",
+     "venue": "house"
+    },
+    "fl_wave_cottage": {
+     "name": "Flamboyant cottage (wave frame, fire)",
+     "w": 10.4,
+     "d": 9.4,
+     "h": 6.0,
+     "variants": 1,
+     "family": "flamboyant",
+     "wealth": 0.75,
+     "types": [
+      "house",
+      "flamboyant"
+     ],
+     "doorH": 2.5,
+     "culture": "yuni",
+     "venue": "house"
+    },
+    "fl_bone_house": {
+     "name": "Flamboyant house (bone frame, orchard)",
+     "w": 13.04,
+     "d": 12.95,
+     "h": 9.66,
+     "variants": 1,
+     "family": "flamboyant",
+     "wealth": 0.75,
+     "types": [
+      "house",
+      "flamboyant"
+     ],
+     "doorH": 2.5,
+     "culture": "yuni",
+     "venue": "house"
+    },
+    "fl_wave_house": {
+     "name": "Flamboyant house (wave frame, night)",
+     "w": 12.4,
+     "d": 11.6,
+     "h": 9.3,
+     "variants": 1,
+     "family": "flamboyant",
+     "wealth": 0.75,
+     "types": [
+      "house",
+      "flamboyant"
+     ],
+     "doorH": 2.5,
+     "culture": "yuni",
+     "venue": "house"
+    },
+    "fl_dragon_house": {
+     "name": "Flamboyant house with the dragon roof (sea)",
+     "w": 12.3,
+     "d": 12.55,
+     "h": 9.86,
+     "variants": 1,
+     "family": "flamboyant",
+     "wealth": 0.85,
+     "types": [
+      "house",
+      "flamboyant"
+     ],
+     "doorH": 2.5,
+     "culture": "yuni",
+     "venue": "house"
+    },
+    "fl_bone_tower_house": {
+     "name": "Flamboyant tower house (bone frame, fire)",
+     "w": 10.04,
+     "d": 10.04,
+     "h": 13.6,
+     "variants": 1,
+     "family": "flamboyant",
+     "wealth": 0.85,
+     "types": [
+      "house",
+      "flamboyant",
+      "tower"
+     ],
+     "doorH": 2.5,
+     "culture": "yuni",
+     "venue": "house"
+    },
+    "fl_wave_corner_shop": {
+     "name": "Flamboyant corner shop (wave frame, sea)",
+     "w": 12.4,
+     "d": 12.0,
+     "h": 7.919,
+     "variants": 1,
+     "family": "flamboyant",
+     "wealth": 0.75,
+     "types": [
+      "shop",
+      "house",
+      "flamboyant"
+     ],
+     "doorH": 2.5,
+     "culture": "yuni",
+     "venue": "shop"
+    },
+    "fl_mushroom_villa": {
+     "name": "Flamboyant villa of the mushroom chimneys (bone frame, orchard)",
+     "w": 18.4,
+     "d": 15.4,
+     "h": 9.1,
+     "variants": 1,
+     "family": "flamboyant",
+     "wealth": 0.92,
+     "types": [
+      "house",
+      "flamboyant",
+      "villa"
+     ],
+     "doorH": 2.5,
+     "culture": "yuni",
+     "venue": "house"
+    },
+    "fl_kiosk": {
+     "name": "Flamboyant kiosk (wave frame, sugar)",
+     "w": 6.02,
+     "d": 6.02,
+     "h": 6.21,
+     "variants": 1,
+     "family": "flamboyant",
+     "wealth": 0.75,
+     "types": [
+      "stall",
+      "flamboyant"
+     ],
+     "doorH": 2.3,
+     "culture": "yuni",
+     "venue": "stall"
+    },
+    "fl_gate_pavilion": {
+     "name": "Flamboyant gate pavilion (bone frame, night)",
+     "w": 12.08,
+     "d": 5.08,
+     "h": 7.51,
+     "variants": 1,
+     "family": "flamboyant",
+     "wealth": 0.75,
+     "types": [
+      "gatehouse",
+      "flamboyant"
+     ],
+     "doorH": 2.3,
+     "culture": "yuni",
+     "venue": "gatehouse"
+    },
+    "fl_serpent_court": {
+     "name": "Flamboyant court of the serpent bench (fire)",
+     "w": 18.42,
+     "d": 18.42,
+     "h": 5.65,
+     "variants": 1,
+     "family": "flamboyant",
+     "wealth": 0.75,
+     "types": [
+      "garden",
+      "court",
+      "flamboyant"
+     ],
+     "doorH": 2.5,
+     "culture": "yuni",
+     "venue": "garden"
+    }
+   }
+  },
+  "yuni-archies": {
+   "id": "yuni-archies",
+   "name": "Yuni city: Archie's",
+   "culture": "yuni",
+   "lineage": "native",
+   "pack": "yuni-archies",
+   "native": true,
+   "defaultDoorH": 2.3,
+   "access": "ground",
+   "pieceCount": 2,
+   "tradeCount": 0,
+   "order": [
+    "ar_archies",
+    "ar_archies_yard"
+   ],
+   "trades": {},
+   "pieces": {
+    "ar_archies": {
+     "name": "Archie's (the hero tavern)",
+     "w": 20.3,
+     "d": 15.96,
+     "h": 7.35,
+     "variants": 1,
+     "family": "archies",
+     "wealth": 0.75,
+     "types": [
+      "tavern",
+      "hero",
+      "inn"
+     ],
+     "doorH": 2.4,
+     "culture": "yuni",
+     "venue": "tavern"
+    },
+    "ar_archies_yard": {
+     "name": "Archie's beer yard",
+     "w": 14.436,
+     "d": 10.436,
+     "h": 3.52,
+     "variants": 1,
+     "family": "archies",
+     "wealth": 0.6,
+     "types": [
+      "tavern",
+      "yard"
+     ],
+     "doorH": 2.3,
+     "culture": "yuni",
+     "venue": "tavern"
+    }
+   }
   }
  },
- "kitCount": 16,
- "totalPieces": 221
+ "kitCount": 22,
+ "totalPieces": 288
 }
