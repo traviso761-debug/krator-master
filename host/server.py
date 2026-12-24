@@ -84,6 +84,8 @@ class Site:
         # carries. It is built from this config rather than kept anywhere else, so a scene that is turned off
         # here disappears from both without anything else being edited.
         self.scenes_path = server.get("scenes")
+        # Where a scene's Home button goes, sent with the list; unset, the pages go to "/".
+        self.home = server.get("home")
         self.headers = {str(k): str(v) for k, v in server.get("headers", {}).items()}
         self.name = str(server.get("name", "World Menagerie"))
 
@@ -188,7 +190,10 @@ class Handler(http.server.BaseHTTPRequestHandler):
             return
 
         if site.scenes_path and path == site.scenes_path:
-            body = json.dumps({"name": site.name, "scenes": site.scenes}, indent=1).encode()
+            index = {"name": site.name, "scenes": site.scenes}
+            if site.home:
+                index["home"] = site.home
+            body = json.dumps(index, indent=1).encode()
             self.send_response(200)
             self.send_header("Content-Type", "application/json; charset=utf-8")
             self.send_header("Content-Length", str(len(body)))

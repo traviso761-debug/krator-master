@@ -17,7 +17,8 @@ port = 8001             # the one site server; nothing serves on 8000
 log_requests = true
 health = "/healthz"
 name = "Krator"
-scenes = "/scenes.json"  # the scene list the Menagerie pages' menu reads: Krator's entries and the Menagerie's
+scenes = "/scenes.json"  # the scene list the Menagerie pages' menu reads: the Menagerie's own entries only
+home = "/menagerie"      # where those pages' Home button goes: the Menagerie's front page, not Krator's /
 
 [server.headers]
 "Cache-Control" = "no-cache"
@@ -30,16 +31,12 @@ path = "/"
 aliases = ["/index.html", "/krator-worlds"]   # not /worlds: on /worlds/ the cards' relative links would miss
 file = "site/index.html"
 title = "Krator Worlds"
-scene = true
-blurb = "Every Krator settlement, kit, arcology and biome."
 
 [[route]]
 path = "/voth"
 aliases = ["/voth.html", "/cantons"]
 file = "site/worlds/voth.html"
 title = "Voth: City of Cantons"
-scene = true
-blurb = "Krator's Voth: a city of cantons on an enclosed brackish bay."
 
 [[route]]
 path = "/share"
