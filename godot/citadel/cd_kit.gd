@@ -658,7 +658,8 @@ func honey(key: Variant, edge: String, path: PackedVector2Array, y: float, tiers
 		var sp: Variant = o.get("span", "")
 		var nm := _cell(kk, edge, (sp as Array)[t % (sp as Array).size()] if sp is Array else str(sp))
 		var m := l.size()
-		var next := _inward(l, out, closed, o.get("at", Vector2.INF))
+		var go: float = (o["outs"] as PackedFloat32Array)[t] if o.has("outs") else out      # (under nought on a closed line: it grows, as round a tower's head)
+		var next := _inward(l, go, closed, o.get("at", Vector2.INF))
 		for j in (m if closed else m - 1):
 			var a := l[j]
 			var b := l[(j + 1) % m]
@@ -675,7 +676,7 @@ func honey(key: Variant, edge: String, path: PackedVector2Array, y: float, tiers
 				n += 1 if L / wide > n or n == 1 else -1
 			var w := L / n
 			for q in n:
-				put(nm, fr * Transform3D(Basis.from_scale(Vector3(w, hi, out)), Vector3((q + 0.5) * w, 0, 0)))
+				put(nm, fr * Transform3D(Basis.from_scale(Vector3(w, hi, absf(go))), Vector3((q + 0.5) * w, 0, 0)))
 		l = next
 	return l
 
@@ -997,6 +998,15 @@ func put_flat(nm: String, t: Transform3D, from: Cd) -> void:
 			d.i.append(base + s.i[j + 1 if mir else j + 2])
 
 
+## the same for all that was laid in this part with put, crest, honey …: to be called at its end, with nothing pushed
+func settle() -> void:
+	for nm: String in puts:
+		for t: Transform3D in puts[nm]:
+			put_flat(nm, t, self)
+	puts.clear()
+	parts.clear()
+
+
 # ------------------------------------------------------------------ edges of roofs, rails
 ## a crest of merlons along a level path: step (the stepped one of the Andes and of Persia alike), leaf, wave
 func crest(key: String, path: PackedVector2Array, y: float, w: float, h: float, o := {}) -> void:
@@ -1103,6 +1113,19 @@ func song(key: String, id: String, x: float, y: float, h: float, z := 0.0, len :
 	return L
 
 
+## a turned piece whose stuff has a figure `per` metres wide: it is stretched by the little it takes for the figure to close on itself
+func lathe_fit(key: String, prof: PackedVector2Array, seg: int, per: float) -> void:
+	var bf := buf(key)
+	var from := bf.v.size()
+	lathe(key, prof, seg)
+	var r := 0.0
+	for p in prof:
+		r = maxf(r, p.x)
+	var f := roundf(TAU * r / per) * per / (TAU * r)
+	for j in range(from, bf.u.size()):
+		bf.u[j] = Vector2(bf.u[j].x * f, bf.u[j].y)
+
+
 ## a shallow disc on a wall, r across, its foot at c and its face d out of the wall towards +z, as everything on a wall here is drawn (the Sanctum's own
 ## faces -z: used as it was, every medallion in this house showed its back, which is to say nothing)
 func lathe_z(key: String, c: Vector3, r: float, d: float, seg := 18) -> void:
@@ -1151,7 +1174,7 @@ func frieze(key: String, ids: Array, x: float, L: float, y: float, h: float, z :
 	var slack := (L - used) / maxi(1, n + 1)
 	var gold := str(o.get("gold", "gilt"))
 	for yy: float in [y - 0.025, y + h]:
-		bx(gold, x, yy, z - 0.01, x + L, yy + 0.025, z + 0.022, 0.0, "s")
+		bx(gold, x, yy, z - 0.01, x + L, yy + 0.025, z + 0.022, 0.0, "n")
 	var s := x
 	for j in n + 1:
 		song(key, "", s, y, h, z, w + slack)
@@ -1343,10 +1366,21 @@ func voussoirs(keys: Array, line: PackedVector2Array, wide: float, y0: float, z:
 ## A MESH TAKES ITS BOUNCED LIGHT FROM TWO BOXES AND NO MORE (the engine, 4.7.2), and all that a zone has of one stuff is one mesh. So where a zone has three
 ## boxes a third of its walls had none, with an edge ruled across the floor. Such a zone is therefore cut where its boxes meet, and each piece is a mesh of its
 ## own (it is also culled on its own). The cut is the zone's `cut`, from `parting`: [axis, where, what lies below, what lies above], or a box's number.
+var weather := false      # (what is in it stands in the open, whatever its zone is: cd_zone.gd `outside`)
+
+
 func build(parent: Node3D, mats: Object, body: CollisionObject3D, layers := 1) -> Dictionary:
+	var sp: Variant = parent.get("spec")
+	mats.set("outside", weather or sp is Dictionary and ((sp as Dictionary).is_empty() or bool((sp as Dictionary).get("out", false))))      # (where it rains: cd_mats.gd `weathered`)
+	var st := _build_cut(parent, mats, body, layers)
+	mats.set("outside", false)
+	return st
+
+
+func _build_cut(parent: Node3D, mats: Object, body: CollisionObject3D, layers: int) -> Dictionary:
 	var tree: Variant = parent.get("cut")
 	if not tree is Array:
-		return super(parent, mats, body, layers)
+		return super.build(parent, mats, body, layers)
 	var was := [bufs, puts, cols]
 	var by := {}
 	for key: String in bufs:
@@ -1363,7 +1397,7 @@ func build(parent: Node3D, mats: Object, body: CollisionObject3D, layers := 1) -
 		bufs = by[j][0]
 		puts = by[j][1]
 		var from := parent.get_child_count()
-		var s: Dictionary = super(parent, mats, body, layers)
+		var s: Dictionary = super.build(parent, mats, body, layers)
 		cols = []
 		for q: String in s:
 			st[q] = int(st.get(q, 0)) + int(s[q])

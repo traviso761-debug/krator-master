@@ -124,21 +124,21 @@ static func cart(k: Cd, load: String, beast := false) -> String:
 	var back := -1.45 if beast else 0.0
 	p.push(Transform3D(Basis.IDENTITY, Vector3(0, 0, back)))
 	for s: float in [-1.0, 1.0]:
-		var wheel := k.wheel_part("lq.cr", 10, 0.10)
+		var wheel := k.wheel_part("beam", 10, 0.10)
 		p.put_flat(wheel, Transform3D(Basis(Vector3.UP, s * PI * 0.5).scaled(Vector3(0.78, 0.78, 0.78)), Vector3(s * 0.84, 0.78, 0)), k)
 		p.push(Transform3D(Basis(Vector3.BACK, PI * 0.5), Vector3(s * 0.88, 0.78, 0)))
 		p.lathe("iron", PackedVector2Array([v2(0.775, -0.06), v2(0.795, -0.05), v2(0.795, 0.05), v2(0.775, 0.06)]), 32)
-		p.lathe("gilt.2", PackedVector2Array([v2(0.0, -0.13), v2(0.09, -0.12), v2(0.11, 0.0), v2(0.09, 0.12), v2(0.0, 0.13)]), 12)
+		p.lathe("iron", PackedVector2Array([v2(0.0, -0.13), v2(0.09, -0.12), v2(0.11, 0.0), v2(0.09, 0.12), v2(0.0, 0.13)]), 12)
 		p.pop()
-		p.tube("maho", PackedVector3Array([Vector3(s * 0.60, 0.86, -1.18), Vector3(s * 0.60, 0.88, 1.20), Vector3(s * 0.56, 0.80, 2.05), Vector3(s * 0.56, 0.72, 3.15 if beast else 2.70)]), [0.055, 0.055, 0.048, 0.036], 8, true)
-		for j in 5:      # the sides: turned rails between painted boards
-			p.tube("lq.go", PackedVector3Array([Vector3(s * 0.70, 0.96, -1.05 + 0.52 * j), Vector3(s * 0.80, 1.46, -1.08 + 0.54 * j)]), 0.020, 6)
+		p.tube("beam", PackedVector3Array([Vector3(s * 0.60, 0.86, -1.18), Vector3(s * 0.60, 0.88, 1.20), Vector3(s * 0.56, 0.80, 2.05), Vector3(s * 0.56, 0.72, 3.15 if beast else 2.70)]), [0.055, 0.055, 0.048, 0.036], 8, true)
+		for j in 5:      # the sides: turned rails between boards
+			p.tube("beam", PackedVector3Array([Vector3(s * 0.70, 0.96, -1.05 + 0.52 * j), Vector3(s * 0.80, 1.46, -1.08 + 0.54 * j)]), 0.020, 6)
 		p.push(Transform3D(Basis(Vector3.BACK, -s * 0.20), Vector3(s * 0.80, 1.46, 0)))
-		p.bx("lq.tq", -0.025, -0.05, -1.16, 0.025, 0.06, 1.14, 0.01)
+		p.bx("beam", -0.025, -0.05, -1.16, 0.025, 0.06, 1.14, 0.01)
 		p.pop()
 	p.tube("iron", PackedVector3Array([Vector3(-0.86, 0.78, 0), Vector3(0.86, 0.78, 0)]), 0.035, 7)
 	p.bx("plank", -0.72, 0.90, -1.18, 0.72, 0.95, 1.16, 0.008)
-	p.bx("lq.cr", -0.74, 0.88, 1.12, 0.74, 1.34, 1.18, 0.012)
+	p.bx("beam", -0.74, 0.88, 1.12, 0.74, 1.34, 1.18, 0.012)
 	var rng := RandomNumberGenerator.new()
 	rng.seed = hash(nm)
 	match load:
@@ -171,11 +171,10 @@ static func cart(k: Cd, load: String, beast := false) -> String:
 				p.pop()
 	p.pop()
 	if beast:
-		p.put_flat(Parts.glyptodont(k, 2.5, "glyp", "hide", "gz.tq"), Transform3D(Basis.IDENTITY, Vector3(0, 0, 1.35)), k)
+		p.put_flat(Parts.glyptodont(k, 2.5, "glyp", "hide", "glyp.d"), Transform3D(Basis.IDENTITY, Vector3(0, 0, 1.35)), k)
 		p.tube("leath", PackedVector3Array([Vector3(-0.56, 0.74, 1.35), Vector3(-0.36, 1.02, 1.42), Vector3(0.0, 1.08, 1.45), Vector3(0.36, 1.02, 1.42), Vector3(0.56, 0.74, 1.35)]), 0.028, 6)
 		for s: float in [-1.0, 1.0]:      # (a bell on either side, a tassel on the brow)
-			p.ball("gilt", Vector3(s * 0.58, 0.60, 1.62), 0.055, 9)
-		Parts.tassel(p, "sk.cr", Vector3(0, 0.62, 2.42), 0.7)
+			p.ball("brass", Vector3(s * 0.58, 0.60, 1.62), 0.045, 9)
 	return nm
 
 

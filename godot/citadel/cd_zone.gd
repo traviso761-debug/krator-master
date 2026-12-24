@@ -164,6 +164,19 @@ func _lamp(l: Light3D, col: Color, e: float, o: Dictionary) -> void:
 		clock.append([l, e, str(o["role"]), float(o.get("by", 0.0)), col])
 
 
+## what an indoor zone shows the weather, drawn into a kit of its own by draw(kit): the bounced light of its rooms would come out through the walls and make the towers glow
+func outside(draw: Callable) -> void:
+	var keep := k
+	var o := CdKit.new()
+	o.weather = true
+	k = o
+	draw.call(o)
+	k = keep
+	k.cols.append_array(o.cols)
+	o.cols = []
+	mover("Outside", o).remove_meta("moves")
+
+
 ## day: 0 at night, 1 in full daylight; dark: 1 when the lamps are lit; tint: the colour of the light outside
 func hour(day: float, dark: float, tint: Color) -> void:
 	_hour = [day, dark]

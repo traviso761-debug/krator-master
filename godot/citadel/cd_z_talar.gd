@@ -2,7 +2,7 @@ extends RefCounted
 ## THE TALAR (2026-12-24): the porch before the Hall of the Decree. Eighteen columns stand under it, and each was cut, turned, tiled or painted by another
 ## village of the Vale: no two alike but in their height. Over them a ceiling of small mirrors, on which the sun moves that the water throws up. The Hall's rill
 ## runs out under its door, down the middle of the porch, into a tray as still as glass; from its lip the water goes down to the court over three falls and three
-## carved chutes, behind each fall eight lamps in niches. The stairs go down either side of it, thirty-six risers, a maker to each.
+## carved chutes, behind each fall eight small lamps in niches. The stairs go down either side of it, thirty-six risers, a maker to each.
 ## Axes: the world's, the zone's middle at (0, 4.5, 102): the court is to the north (-z), the Hall to the south.
 const Cd := preload("res://citadel/cd_kit.gd")
 const Sets := preload("res://citadel/cd_sets.gd")
@@ -24,7 +24,6 @@ const DOWN := 6.0              # the court lies so much lower
 const RUN := 12.0              # the stairs
 const SX := 9.0                # ... their middle, and half their width
 const SW := 4.5
-const EIGHT := ["cr", "sf", "go", "gr", "tq", "bl", "vi", "wh"]
 const DAY := Color(0.80, 0.90, 1.0)
 const WARM := Color(1.0, 0.78, 0.50)
 
@@ -32,10 +31,10 @@ const WARM := Color(1.0, 0.78, 0.50)
 const COLUMNS := [
 	["andes", 0.40, {"bands": ["red", "buff", "red", "buff", "red", "buff", "red"], "key": "red", "bell": "buff"}],
 	["twist", 0.37, {"key": "mb.gr", "base": "cal", "bell": "cal", "ropes": 6}],
-	["talar", 0.40, {"bands": ["lq.tq", "lq.nv", "lq.tq", "lq.nv", "lq.tq"], "key": "lq.nv", "cells": ["lq.tq", "gilt", "lq.nv"], "base": "cu.cm"}],
+	["talar", 0.40, {"bands": ["kash", "kash", "kash"], "key": "gz.tq", "cells": ["gz.tq", "cal"], "base": "cu.cm"}],
 	["flute", 0.38, {"key": "cal", "bell": "cal"}],
 	["twist", 0.38, {"key": "alab", "base": "cal", "bell": "alab", "ropes": 10, "way": -1.0}],
-	["andes", 0.40, {"bands": ["greca", "lq.cr", "strp", "lq.cr", "kale", "lq.cr"], "key": "lq.cr", "bell": "lq.cr", "base": "red"}],
+	["andes", 0.40, {"bands": ["lq.ox", "lq.ox", "lq.ox"], "key": "gilt", "bell": "lq.ox", "base": "cu.bk"}],
 	["drum", 0.37, {"key": "maml", "bell": "ablaq", "base": "blk"}],
 	["talar", 0.41, {"bands": ["cedar", "maho", "cedar", "maho"], "key": "maho", "cells": ["maho", "cedar"], "base": "cu.bk"}],
 	["twist", 0.38, {"key": "maho", "base": "buff", "bell": "maho", "ropes": 4}],
@@ -45,7 +44,7 @@ const COLUMNS := [
 	["talar", 0.40, {"bands": ["haft", "kash", "haft", "kash"], "key": "gz.tq", "cells": ["gz.tq", "gz.bl", "gz.wh"], "base": "cal"}],
 	["flute", 0.38, {"key": "laz", "base": "blk", "bell": "blk"}],
 	["twist", 0.38, {"key": "ony", "base": "blk", "bell": "ony", "ropes": 7, "way": -1.0}],
-	["andes", 0.41, {"bands": ["ad.oc", "ad.wh", "ad.ma", "ad.wh", "ad.oc", "ad.wh", "ad.ma"], "key": "ad.oc", "bell": "ad.ma", "base": "adobe"}],
+	["andes", 0.41, {"bands": ["ad.oc", "ad.oc", "ad.wh", "ad.oc", "ad.oc"], "key": "ad.oc", "bell": "ad.oc", "base": "adobe"}],
 	["talar", 0.38, {"bands": ["mi", "mi", "mi"], "key": "gilt", "cells": ["mi.g", "gilt"], "base": "blk", "abacus": "gilt"}],
 	["talar", 0.38, {"bands": ["opal", "cal", "opal", "cal"], "key": "cal", "cells": ["cal", "opal"], "base": "cal", "abacus": "cal"}]]
 
@@ -168,11 +167,8 @@ static func _wall(k: Cd, x0: float, x1: float, zz: float, ops: Array, bands: Arr
 
 static func _back(z: Node3D, k: Cd) -> void:
 	var bands := [[0.0, 1.3, "poly", 0.05], [1.3, 1.42, "cu.bk", 0.09], [1.42, 7.6, "cv.cm"], [7.6, 7.68, "gilt", 0.03], [7.68, 8.9, "cv.wh"], [8.9, 8.98, "gilt", 0.03], [8.98, TOP, "cu.cm"]]
-	# the door: eight arches of glaze, one in the other. The arch over the roof has the same eight, and there the sun stands in them
-	var orders: Array = [[0.10, -0.08, "gilt"]]
-	for h: String in EIGHT:
-		orders.append([0.145, 0.085, "tl." + h, "gz." + h])
-	orders.append([0.08, 0.06, "gilt"])
+	# the door: four arches of tile, one in the other, lapis and turquoise by turns, a hair of alabaster between them. The arch over the roof is the same, four times as large
+	var orders: Array = [[0.10, -0.08, "cal"], [0.24, 0.17, "gz.tq"], [0.06, 0.04, "cal"], [0.38, 0.20, "haft"], [0.06, 0.04, "cal"], [0.24, 0.17, "bk.t"], [0.06, 0.04, "cal"], [0.24, 0.15, "kash"], [0.06, 0.05, "gilt"]]
 	_wall(k, -12.0, 12.0, BACK, [{"x": 0.0, "w": 4.4, "h": 8.0, "head": "persian", "n": 14, "deep": 1.30, "rev": "gn.wh", "sill": "", "orders": orders}], bands, {"t": 0.7})
 	for s: float in [-1.0, 1.0]:      # the two piers, a prayer wheel as tall as a house in each
 		var a := minf(s * 12.0, s * 18.5)
@@ -210,12 +206,12 @@ static func _back(z: Node3D, k: Cd) -> void:
 			st["w"] = move_toward(float(st["w"]), 0.10, dt * 0.16)
 			mv.rotate_y(-dt * float(st["w"])))
 		z.thing({"id": "talar.wheel", "p": Vector3(s * 15.25, 1.4, PIER - 0.6), "kind": "use", "reach": 2.0, "act": func() -> void: st["w"] = 1.3})
-		# the wall's ends: three painted niches, the seat under them runs the whole way
+		# the wall's ends: three niches of tile, the seat under them runs the whole way
 		var lo := minf(s * 18.5, s * HALF)
 		var hi := maxf(s * 18.5, s * HALF)
 		var ops: Array = []
 		for j in 3:
-			ops.append({"x": s * (20.7 + 3.55 * j), "y": 1.75, "w": 1.9, "h": 4.3, "head": "trap", "shut": true, "deep": 0.34, "rev": "cu.bk", "fill": z.mats.call("pic", "pi.vaset" if j != 1 else "pi.vase", 1.9, 4.3), "fill_d": 0.33, "orders": [[0.17, -0.04, "cu.bk"], [0.05, 0.03, "gilt"]]})
+			ops.append({"x": s * (20.7 + 3.55 * j), "y": 1.75, "w": 1.9, "h": 4.3, "head": "trap", "shut": true, "deep": 0.34, "rev": "cu.bk", "fill": "haft", "pic": false, "fill_d": 0.33, "orders": [[0.17, -0.04, "cu.bk"], [0.05, 0.03, "gilt"]]})
 		_wall(k, lo, hi, BACK, ops, bands, {"t": 0.7})
 	for q: Array in [[-HALF, -18.6, BACK], [18.6, HALF, BACK]]:
 		_seat(k, q[0], q[1], q[2])
@@ -261,7 +257,7 @@ static func _seat(k: Cd, x0: float, x1: float, zz: float) -> void:
 	k.sb("cu.bk", x0, 0.36, zz - 0.56, x1, 0.45, zz - 0.03, 0.018, "bs")
 	k.bx("poly", x0 + 0.05, 0.0, zz - 0.48, x1 - 0.05, 0.36, zz - 0.03, 0.0, "bst")
 	var n := maxi(1, int((x1 - x0) / 1.7))
-	var hues := ["cr", "sf", "tq", "vi", "go", "ma"]
+	var hues := ["ma", "nv", "ma", "br", "nv", "ma"]
 	for j in n:
 		var x := x0 + (x1 - x0) * (j + 0.5) / n
 		k.put(Parts.rug(k, "br.wheel" if j % 3 == 0 else ("br.horn" if j % 3 == 1 else "rp." + str(hues[j % 6])), 1.25, 0.50), Transform3D(Basis.IDENTITY, Vector3(x, 0.45, zz - 0.30)))
@@ -363,11 +359,10 @@ static func _stairs(z: Node3D, k: Cd) -> void:
 		for j in n:
 			var y := -h * (j + 1)
 			var zz := EDGE - g * j
-			for e: float in [-1.0, 1.0]:      # half of a riser, and its mirror
-				var u := Rect2(0.0, float(j) / n, 1.0, 1.0 / n) if e < 0.0 else Rect2(1.0, float(j) / n, -1.0, 1.0 / n)
+			for e: float in [-1.0, 1.0]:      # half of a riser, and the other half
 				var x0 := c - (0.0 if e < 0.0 else -SW)      # (seen from the north its left hand is to the east)
 				var x1 := c - (SW if e < 0.0 else 0.0)
-				k.piece_of("pi.stair", Vector3(x0, y, zz), Vector3(x1, y, zz), Vector3(x1, y + h - 0.035, zz), Vector3(x0, y + h - 0.035, zz), u)
+				k.quad(["kash", "haft", "kash", "bk.t", "haft", "kash", "mtur"][(j * 3 + int(s > 0.0)) % 7], Vector3(x0, y, zz), Vector3(x1, y, zz), Vector3(x1, y + h - 0.035, zz), Vector3(x0, y + h - 0.035, zz), Vector3(0, 0, -1))
 			if j < n - 1:
 				k.bx("cu.cm", c - SW, y - 0.035, zz - g - 0.018, c + SW, y, zz, 0.007, "ewsb")
 			else:
@@ -377,7 +372,7 @@ static func _stairs(z: Node3D, k: Cd) -> void:
 		k.sol_hull(Sets._ramp(SW * 2.0, 0.0, 0.0, RUN, -DOWN))
 		k.pop()
 	# the walls beside them go down with the steps in four strides, a pot of flowers on every one
-	var pots := ["firelily", "snow", "saffron", "iris"]
+	var pots := ["iris", "snow", "iris", "snow"]
 	for s: float in [-1.0, 1.0]:
 		for q: Array in [[3.0, 4.5, false], [13.5, 14.8, true]]:
 			var x0 := minf(s * float(q[0]), s * float(q[1]))
@@ -398,7 +393,7 @@ static func _stairs(z: Node3D, k: Cd) -> void:
 					k.sol_box(x0, foot, zb, x1, y1, za)
 				var pz := (za + zb) * 0.5 - (0.0 if j < 3 else 0.2)
 				var px := (x0 + x1) * 0.5
-				k.put(Parts.jar(k, 0.62, "gz.go" if (j + int(q[2])) % 2 == 0 else "gz.wh", "gilt"), Transform3D(Basis.IDENTITY, Vector3(px, y1, pz)))
+				k.put(Parts.jar(k, 0.62, "gz.tq", "bron"), Transform3D(Basis.IDENTITY, Vector3(px, y1, pz)))
 				z.grow().put(pots[(j + (2 if q[2] else 0)) % 4], Vector3(px, y1 + 0.58, pz), INF, 1.7)
 	_block(k)
 
@@ -426,7 +421,7 @@ static func _chadar(z: Node3D, k: Cd) -> void:
 		var ye := WATER - STEP * i
 		# the lip, a sill of black stone that the water comes over
 		k.bx("blk", -3.0, ye - 0.22, ze, 3.0, ye - 0.012, ze + (0.30 if i == 0 else 0.46), 0.03, "bs" if i > 0 else "bs")
-		# behind the fall eight niches, a lamp in each and a hue to each lamp
+		# behind the fall eight niches, a lamp in each
 		var wall_z := ze + 0.16
 		var holes: Array = []
 		k.push(Transform3D(Basis(Vector3.UP, PI), Vector3(0.0, ye - FALL, wall_z)))
@@ -436,7 +431,7 @@ static func _chadar(z: Node3D, k: Cd) -> void:
 			holes.append(Cd.hole(op))
 			k.plate("gz.wh", Cd.line_of(op), -0.22)
 			k.push(Transform3D(Basis.IDENTITY, Vector3(op["s"], 0.13, -0.11)))
-			k.lathe("sy." + str(EIGHT[(q + i * 3) % 8]), PackedVector2Array([v2(0.0, 0.03), v2(0.05, 0.03), v2(0.085, 0.11), v2(0.075, 0.20), v2(0.045, 0.26), v2(0.05, 0.29)]), 12)
+			k.lathe("sy.sf", PackedVector2Array([v2(0.0, 0.03), v2(0.05, 0.03), v2(0.085, 0.11), v2(0.075, 0.20), v2(0.045, 0.26), v2(0.05, 0.29)]), 12)
 			k.lathe("gilt", PackedVector2Array([v2(0.075, 0.0), v2(0.05, 0.03), v2(0.0, 0.03)]), 10)
 			k.pop()
 		k.skin("cal", -3.0, 3.0, 0.0, FALL - 0.2, holes, 0.0)
@@ -492,8 +487,8 @@ static func _foot(z: Node3D, k: Cd) -> void:
 	var st := {"lean": 0.045, "foot": [["poly", 4.1, 0.0]], "body": "poly", "frieze": {"key": "pt.ma", "h": 0.62, "disc": 2.8}, "cap": "cu.bk"}
 	for s: float in [-1.0, 1.0]:
 		var ops: Array = []
-		for j in 11:      # niches that narrow upward, as the Andes cut them; a lamp in every second
-			ops.append({"x": s * (-23.1 + 4.35 * j + 5.0), "y": 1.05, "w": 1.25, "h": 2.15, "head": "trap", "shut": true, "deep": 0.40, "rev": "poly", "fill": "gz.nv" if j % 2 == 0 else "poly", "fill_d": 0.39, "pic": false, "orders": [[0.14, -0.05, "reda"]]})
+		for j in 11:      # niches that narrow upward, as the Andes cut them
+			ops.append({"x": s * (-23.1 + 4.35 * j + 5.0), "y": 1.05, "w": 1.25, "h": 2.15, "head": "trap", "shut": true, "deep": 0.40, "rev": "poly", "fill": "poly", "fill_d": 0.39, "pic": false, "orders": [[0.14, -0.05, "reda"]]})
 		Shell.wall(z, v2(minf(s * 14.8, s * END), EDGE - 0.27), v2(maxf(s * 14.8, s * END), EDGE - 0.27), v2(s * 30.0, -30.0), -DOWN, -0.02, st, _within(ops, (END - 14.8) * 0.5), {"ends": [false, false], "t": 0.8})
 		k.bx("cu.bk", minf(s * 13.5, s * END), -0.14, EDGE - 0.12, maxf(s * 13.5, s * END), 0.0, EDGE + 0.45, 0.02, "bs")
 		# the parapet
@@ -507,15 +502,15 @@ static func _within(ops: Array, half: float) -> Array:
 
 # ------------------------------------------------------------------ what stands under the porch
 static func _things(z: Node3D, k: Cd) -> void:
-	# the noon gong, east of the door: two posts of crimson lacquer, a beam with a beast's head at either end, the disc, the ram on its ropes
+	# the noon gong, east of the door: two posts of dark wood, a beam turned up at either end, the disc, the ram on its ropes
 	var g := "noongong"
 	var p := k.piece(g)
 	for s: float in [-1.0, 1.0]:
-		p.bx("lq.cr", s * 1.12 - 0.10, 0.0, -0.10, s * 1.12 + 0.10, 2.95, 0.10, 0.02, "b")
-		p.bx("lq.cr", s * 1.12 - 0.14, 0.0, -0.52, s * 1.12 + 0.14, 0.22, 0.52, 0.03, "b")
+		p.bx("maho", s * 1.12 - 0.10, 0.0, -0.10, s * 1.12 + 0.10, 2.95, 0.10, 0.02, "b")
+		p.bx("maho", s * 1.12 - 0.14, 0.0, -0.52, s * 1.12 + 0.14, 0.22, 0.52, 0.03, "b")
 		p.tube("gilt", PackedVector3Array([Vector3(s * 1.12, 0.9, 0), Vector3(s * 1.12, 0.94, 0)]), 0.155, 12, true)
 		p.tube("gilt", PackedVector3Array([Vector3(s * 1.3, 2.92, 0), Vector3(s * 1.48, 3.0, 0), Vector3(s * 1.58, 3.16, 0), Vector3(s * 1.52, 3.30, 0)]), [0.09, 0.08, 0.055, 0.02], 10)
-	p.bx("lq.cr", -1.36, 2.78, -0.12, 1.36, 3.0, 0.12, 0.03)
+	p.bx("maho", -1.36, 2.78, -0.12, 1.36, 3.0, 0.12, 0.03)
 	p.bx("gilt", -1.38, 2.86, -0.13, 1.38, 2.92, 0.13, 0.01)
 	for q: Array in [["copp", 0.90, 0.00, 0.05], ["gbeat", 0.84, 0.05, 0.012], ["copp", 0.60, 0.06, 0.012], ["gbeat", 0.54, 0.07, 0.014], ["copp", 0.27, 0.08, 0.03], ["gbeat", 0.21, 0.11, 0.05]]:
 		p.push(Transform3D(Basis(Vector3.UP, PI), Vector3(0, 1.62, 0)))      # (it faces the court)
@@ -532,7 +527,7 @@ static func _things(z: Node3D, k: Cd) -> void:
 	for e: float in [-0.35, 0.35]:
 		ram.tube("sk.cr", PackedVector3Array([Vector3(0, 0.07, e), Vector3(0, 1.38, e * 0.3)]), 0.010, 5)
 	var hang := Vector3(5.75, 3.0, 3.40)
-	k.bx("lq.cr", 5.69, 2.94, 3.0, 5.81, 3.04, 4.6, 0.02)
+	k.bx("maho", 5.69, 2.94, 3.0, 5.81, 3.04, 4.6, 0.02)
 	var mv: Node3D = z.mover("Ram", ram, Transform3D(Basis.IDENTITY, hang - Vector3(0, 1.38, 0)), false)
 	var sw := {"t": 99.0}
 	z.tick(func(dt: float) -> void:
@@ -593,9 +588,9 @@ static func _terraces(z: Node3D, k: Cd) -> void:
 		_paved(k, r, Cd.ring(8, 5.6, c, PI / 8))
 		k.sol_box(a, -0.5, EDGE, b, 0.0, WINGS)
 		z.grow().put("parrotia" if s < 0.0 else "maple", Vector3(c.x, 0.36, c.y), INF, 0.72 if s < 0.0 else 0.95)
-		z.grow().bed(["daisy", "penst", "saffron"], Cd.ring(8, 1.35, c, PI / 8), 0.36, 0.34)
+		z.grow().bed(["cup.wh", "sprig", "iris"], Cd.ring(8, 1.35, c, PI / 8), 0.36, 0.34)
 		for x: float in [36.0, 56.0]:
-			k.put(Parts.jar(k, 0.95, "gz.bl" if x < 40.0 else "gz.go", "gilt"), Transform3D(Basis.IDENTITY, Vector3(s * x, 0, -4.6)))
+			k.put(Parts.jar(k, 0.95, "gz.nv", "bron"), Transform3D(Basis.IDENTITY, Vector3(s * x, 0, -4.6)))
 			z.grow().put("cloud", Vector3(s * x, 0.88, -4.6), INF, 0.32)
 			k.sb("cu.cm", s * (x + 2.6) - 0.95, 0.40, -5.2, s * (x + 2.6) + 0.95, 0.47, -4.75, 0.015)
 			for e: float in [-0.7, 0.7]:

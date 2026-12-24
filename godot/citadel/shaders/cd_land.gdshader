@@ -71,8 +71,8 @@ void fragment() {
 		float beds = vn(vec3(3.1, s * 0.85, 9.7));
 		float thin = vn(vec3(11.0, s * 3.1, 2.0));
 		vec3 lime = mix(vec3(0.50, 0.44, 0.35), vec3(0.66, 0.60, 0.50), beds);
-		vec3 red = mix(vec3(0.30, 0.095, 0.055), vec3(0.52, 0.24, 0.14), beds);
-		red = mix(red, vec3(0.62, 0.50, 0.38), smoothstep(0.80, 0.88, thin));
+		vec3 red = mix(vec3(0.185, 0.092, 0.066), vec3(0.330, 0.200, 0.142), beds);
+		red = mix(red, vec3(0.44, 0.34, 0.255), 0.55 * smoothstep(0.78, 0.92, thin));
 		vec3 slate = mix(vec3(0.085, 0.10, 0.125), vec3(0.20, 0.215, 0.235), beds * 0.6 + thin * 0.4);
 		vec3 c = mix(slate, red, smoothstep(-104.0, -98.0, s));
 		c = mix(c, lime, smoothstep(-30.0, -26.0, s));

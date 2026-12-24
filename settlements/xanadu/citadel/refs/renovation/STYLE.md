@@ -9,6 +9,10 @@ choices, and lighting"*, but *"clearly a plausible building made out of locally 
 and Andean influence, *"influenced by but not directly copying the references"*. **The domes stay black and white**
 (the owner, 2026-12-24).
 
+**The tone** (the owner, 2026-12-24, on the first draft): *"I'd prefer to avoid it looking like a kid's show."* What these
+pictures have and the draft had not: stone and lime that have aged, ornament a hand wide and everywhere, one chord a place, deep
+green round the flowers, low warm light and real shadow. `godot/citadel/PLAN.md` 2a has the rules.
+
 ## What each gives
 
 **Water**

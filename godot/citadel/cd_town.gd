@@ -1,6 +1,6 @@
 extends RefCounted
 ## THE TOWN, as one sees it over the walls (2026-12-24): in the standalone scene a stand-in for every lot of Erehwon (godot/data/erehwon-city/town-laid.json), in its place
-## and of its size: battered, white or earthen, black windows, a maroon band. In the open world the town itself is there (cd_mount.gd leaves this out).
+## and of its size: battered, white or the colour of the earth, black windows, a dark band under the roof. In the open world the town itself is there (cd_mount.gd leaves this out).
 const Cd := preload("res://citadel/cd_kit.gd")
 const Shell := preload("res://citadel/cd_shell.gd")
 const Ground := preload("res://citadel/cd_ground.gd")
@@ -91,6 +91,8 @@ static func lived(c: Dictionary, x: float, z: float) -> float:
 	return lerpf(a, b, v - j)
 
 
+## one of the town's houses: blind and battered below, slits above that, then windows that grow from storey to storey, and at the top a gallery of dark timber on the side that
+## has the sun; a room or two on the roof
 static func house(k: Cd, i: int, pal: int) -> String:
 	var nm := "th_%d_%d" % [i, pal]
 	if k.has_part(nm):
@@ -99,48 +101,74 @@ static func house(k: Cd, i: int, pal: int) -> String:
 	var w: float = q[0]
 	var d: float = q[1]
 	var h: float = q[2]
-	var body := ["pt.wh", "ad.oc", "pt.wh", "ad.ro", "pt.wh"][pal] as String
-	var band := ["pt.ma", "pt.ma", "pt.nv", "pt.wh", "pt.cr"][pal] as String
+	var body := ["pt.wh", "ad.#8d7458", "pt.cm", "ad.#7d6049", "pt.wh"][pal] as String
+	var band := ["pt.ox", "pt.br", "pt.ox", "pt.br", "pt.br"][pal] as String
 	var p := k.piece(nm, 1500.0)
-	var c := Cd.rect2(-w * 0.5, -d * 0.5, w * 0.5, d * 0.5)
-	var lean := 0.045
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 31 * i + pal
+	var lean := 0.055
+	_box(p, rng, Cd.rect2(-w * 0.5, -d * 0.5, w * 0.5, d * 0.5), 0.0, h, lean, body, band, true)
+	var t := Cd.inset(Cd.rect2(-w * 0.5, -d * 0.5, w * 0.5, d * 0.5), lean * h)
+	if w > 11.0 and h > 7.0:      # what they built on the roof when the second son married
+		var a := t[pal % 2 * 2]
+		var c := a + (Vector2.ZERO - a) * 0.12
+		var e := v2(-signf(a.x) * w * rng.randf_range(0.30, 0.44), -signf(a.y) * d * rng.randf_range(0.34, 0.60))
+		_box(p, rng, Cd.rect2(minf(c.x, c.x + e.x), minf(c.y, c.y + e.y), maxf(c.x, c.x + e.x), maxf(c.y, c.y + e.y)), h - 0.4, h + rng.randf_range(2.5, 3.3), 0.03, body, band, false)
+	for j in 2:      # poles with a rag of white
+		var u := t[j * 2 + 1]
+		var f := Vector3(u.x * 0.94, h - 0.3, u.y * 0.94)
+		p.tube("beam", PackedVector3Array([f, f + Vector3(0, 2.6, 0)]), 0.045, 4)
+		for n: float in [-1.0, 1.0]:
+			p.quad("mu.wh", f + Vector3(0, 0.9, 0), f + Vector3(0.42, 0.8, 0.1), f + Vector3(0.36, 2.4, 0.06), f + Vector3(0, 2.5, 0), Vector3(0, 0, n))
+	return nm
+
+
+static func _box(p: Cd, rng: RandomNumberGenerator, c: PackedVector2Array, y0: float, h: float, lean: float, body: String, band: String, whole: bool) -> void:
 	for e in 4:
 		var a := c[e]
 		var b := c[(e + 1) % 4]
 		var L := a.distance_to(b)
-		p.push(Shell.frame(a, b, (a + b) * 2.0, 0.0, lean))
-		var row := func(key: String, y0: float, y1: float, zz: float) -> void:
-			p.plate(key, PackedVector2Array([v2(lean * y0, y0), v2(L - lean * y0, y0), v2(L - lean * y1, y1), v2(lean * y1, y1)]), zz)
-		row.call("poly", 0.0, 1.3, 0.05)
-		row.call(body, 1.3, h - 1.2, 0.0)
-		row.call(band, h - 1.2, h - 0.25, 0.04)
-		row.call("cu.bk", h - 0.25, h, 0.12)
-		var storeys := maxi(1, int((h - 1.6) / 3.1))
-		var n := maxi(1, int((L - 1.6) / 2.9))
+		var H := h - y0
+		p.push(Shell.frame(a, b, (a + b) * 0.5 + (b - a).orthogonal() * 9.0, y0, lean))
+		var row := func(key: String, ya: float, yb: float, zz: float) -> void:
+			p.plate(key, PackedVector2Array([v2(lean * ya, ya), v2(L - lean * ya, ya), v2(L - lean * yb, yb), v2(lean * yb, yb)]), zz)
+		if whole:
+			row.call("poly", 0.0, 1.3, 0.05)
+		row.call(body, 1.3 if whole else 0.0, H - 0.95, 0.0)
+		row.call(band, H - 0.95, H - 0.25, 0.04)
+		row.call("cu.bk", H - 0.25, H, 0.12)
+		var storeys := maxi(1, int((H - 1.4) / 2.95))
 		for s in storeys:
-			for j in n:
-				var x := L * 0.5 + (j - (n - 1) * 0.5) * (L - 2.2) / n
-				var y := 1.9 + 3.05 * s
-				if y + 1.9 > h - 1.2:
-					continue
-				if s == 0 and j == n / 2 and e % 2 == 0:      # the door
+			var y := (1.75 if whole else 0.7) + 2.95 * s
+			var up := float(s + 1) / storeys if storeys > 1 else 1.0
+			if s == 0 and whole and storeys > 1:
+				if e % 2 == 0:      # the door, and otherwise nothing but stone and lime
+					var x := L * 0.5 + rng.randf_range(-0.16, 0.16) * L
 					p.plate("pt.bk", PackedVector2Array([v2(x - 0.95, 0.4), v2(x + 0.95, 0.4), v2(x + 0.80, 2.9), v2(x - 0.80, 2.9)]), 0.07)
-					p.plate(["lq.cr", "lq.nv", "lq.gr"][pal % 3], PackedVector2Array([v2(x - 0.62, 0.4), v2(x + 0.62, 0.4), v2(x + 0.55, 2.55), v2(x - 0.55, 2.55)]), 0.09)
+					p.plate("beam", PackedVector2Array([v2(x - 0.62, 0.4), v2(x + 0.62, 0.4), v2(x + 0.55, 2.55), v2(x - 0.55, 2.55)]), 0.09)
+				continue
+			if s == storeys - 1 and whole and e % 2 == 0 and L > 9.0 and storeys > 2:      # the gallery
+				var g := L * rng.randf_range(0.17, 0.23)
+				p.bx("beam", L * 0.5 - g, y - 0.35, 0.0, L * 0.5 + g, y + 2.05, 0.55, 0.0, "n")
+				p.bx("cu.bk", L * 0.5 - g - 0.2, y + 2.05, 0.0, L * 0.5 + g + 0.2, y + 2.2, 0.75, 0.0, "n")
+				var m := maxi(2, int(g * 2.0 / 1.05))
+				for j in m:
+					var x := L * 0.5 - g + g * 2.0 * (j + 0.5) / m
+					p.plate("win" if rng.randf() < 0.45 else "glass", PackedVector2Array([v2(x - 0.38, y + 0.45), v2(x + 0.38, y + 0.45), v2(x + 0.38, y + 1.75), v2(x - 0.38, y + 1.75)]), 0.56)
+				continue
+			var hw := lerpf(0.22, 0.46, up)
+			var hh := lerpf(0.8, 1.55, up)
+			var n := maxi(1, int((L - 1.6) / lerpf(4.1, 2.9, up)))
+			for j in n:
+				if rng.randf() < lerpf(0.42, 0.10, up) or y + hh + 0.5 > H - 0.95:
 					continue
-				p.plate("pt.bk", PackedVector2Array([v2(x - 0.72, y), v2(x + 0.72, y), v2(x + 0.60, y + 1.75), v2(x - 0.60, y + 1.75)]), 0.025)
-				p.plate("win" if (s * 5 + j * 3 + e + pal) % 4 == 0 else "glass", PackedVector2Array([v2(x - 0.44, y + 0.28), v2(x + 0.44, y + 0.28), v2(x + 0.40, y + 1.5), v2(x - 0.40, y + 1.5)]), 0.04)
-				p.plate(["mu.wh", "mu.cr", "mu.sf"][pal % 3], PackedVector2Array([v2(x - 0.70, y + 1.72), v2(x + 0.70, y + 1.72), v2(x + 0.70, y + 2.0), v2(x - 0.70, y + 2.0)]), 0.08)
+				var x := L * 0.5 + (j - (n - 1) * 0.5) * (L - 2.4) / n + rng.randf_range(-0.18, 0.18)
+				p.plate("pt.bk", PackedVector2Array([v2(x - hw - 0.28, y), v2(x + hw + 0.28, y), v2(x + hw + 0.16, y + hh + 0.25), v2(x - hw - 0.16, y + hh + 0.25)]), 0.025)
+				p.plate("win" if rng.randf() < 0.3 else "glass", PackedVector2Array([v2(x - hw, y + 0.28), v2(x + hw, y + 0.28), v2(x + hw * 0.92, y + hh), v2(x - hw * 0.92, y + hh)]), 0.04)
+				if up > 0.6:
+					p.plate("mu.wh", PackedVector2Array([v2(x - hw - 0.26, y + hh + 0.22), v2(x + hw + 0.26, y + hh + 0.22), v2(x + hw + 0.26, y + hh + 0.46), v2(x - hw - 0.26, y + hh + 0.46)]), 0.08)
 		p.pop()
-	var t := Cd.inset(c, lean * h)
-	p.flat("ramm", t, h - 0.35)
-	if pal % 2 == 0:
-		for j in 2:
-			var u := t[j * 2]
-			var f := Vector3(u.x * 0.94, h - 0.3, u.y * 0.94)
-			p.tube("maho", PackedVector3Array([f, f + Vector3(0, 3.2, 0)]), 0.05, 4)
-			for n: float in [-1.0, 1.0]:
-				p.quad("pt." + str(["cr", "bl", "sf"][(i + pal) % 3]), f + Vector3(0, 2.2, 0), f + Vector3(1.5, 2.1, 0.1), f + Vector3(1.5, 3.0, 0.1), f + Vector3(0, 3.1, 0), Vector3(0, 0, n))
-	return nm
+	p.flat("ramm", Cd.inset(c, lean * (h - y0)), h - 0.35)
 
 
 ## a street: a ribbon laid on the ground

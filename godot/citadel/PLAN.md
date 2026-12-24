@@ -49,6 +49,27 @@ the open world site."* So `godot/citadel.tscn` opens on its own, with its cliff,
   test compares the seams. What the mount removes: the town's lots, props and stations inside the wall line (listed in the mount).
 - The Pleasure Dome stays black and white, with gold.
 
+## 2a. The tone (the owner, 2026-12-24)
+
+*"This is interesting but I'd prefer to avoid it looking like a kid's show."* Said of the first draft, and right: laid beside the
+owner's references it had flat bright paint, all eight colours at once, faces on things, and props that were jokes. This is a
+palace of grown people: faith, money, power, sleeplessness, death. The rules that follow from it outrank every idea in section 7:
+
+1. **Nothing has a face.** No eyes with lids, no grins, no sun that smiles. Where the palace looks like a body or an eye it does so
+   at the *second* glance, by where its openings, lamps and shadows lie; by day one may miss it.
+2. **No prop is a joke and none is a toy.** Nothing small is made large (flower, insect, bead, seal, towel, clock). Great size is for
+   buildings, water and trees. The wit goes into the lore a visitor reads, dry, and not into the shape of things.
+3. **A place has one chord:** a stone or a pigment, a metal, an accent. The eight colours of the wheel stand in order in one place,
+   the Wheel House; elsewhere never as a rainbow.
+4. **Colour is pigment:** clouded, worn, and dark enough for gilding to shine on it (`cd_wall.gdshader`; `cd_mats.gd HUES`). It is
+   bright only where light itself is coloured, in glass and water, and in flowers.
+5. **Ornament is small and close:** from the gate a wall is one colour, at arm's length it is ten thousand pieces. No bold outlines.
+6. **The strange is made of** repetition carried too far, symmetry, reflection, emptiness, one lamp in a great dark, things laid out
+   for a use one is not told, and light that moves.
+7. **People have been here for centuries:** soot over the lamps, hollowed thresholds, streaked lime, mended cloth.
+
+The test: could it be photographed in Isfahan, Samarkand, Lhasa, Cusco or Mysore, at an hour nobody else was there?
+
 ## 3. What the older plan got wrong, and what was changed
 
 | # | It was | Why it could not stay | Now |
@@ -231,6 +252,8 @@ abbot and monks; two physicians; the astronomer; an ambassador or three with the
 
 `[E]` is the repo's one contract (`godot/krator/interact/`): doors, people, seats, and here valves, prayer wheels, gongs, dulcimers, lamps, the automaton, the dice, the petitioner's thread, the scales, the hoist.
 **Hold Alt:** everything that can be used, read or looked at is outlined, near things strongly, far things faintly. **Hold Ctrl:** what holds things and what can be taken. The inventory is the party yard's.
+
+*(The owner, 2026-12-24: the Alt and Ctrl interface, with what it does to the inventory, is written on the Sanctum's branch, not here. The citadel writes only what it needs to say: which things there are, what kind each is, what a container holds, what one reads. It takes the Sanctum's interface when that is pushed, through one adapter, `cd_things.gd`.)*
 **The Song** is written once, in Xanadui letters, as one frieze that runs from the gate to the plain room; each place carries its own line. Whoever stops to read a line hears it as the Xanadui say it, and keeps it in a page of their own.
 
 Things are described as somebody of the house would describe them. Nothing explains itself.

@@ -21,6 +21,8 @@ const TREES := {
 	"mossball": ["oi.mossball", 2, 0.45, 0.65], "lattice": ["oi.lattice", 1, 0.45, 0.60], "cloud": ["oi.cloudpad", 2, 0.45, 0.62],
 	"veil": ["rs.th_pink_veil_tree", 2, 0.45, 0.65], "candelabra": ["rs.hj_candelabra_cecropia", 1, 0.45, 0.62], "bliss": ["fb.blisspine", 1, 0.40, 0.55],
 	"cedar": ["oi.cedar", 2, 0.42, 0.66], "cedar.s": ["oi.temple_cedar", 2, 0.40, 0.75], "pagfir": ["oi.pagodafir", 2, 0.45, 0.70], "larch": ["oi.rift_larch", 2, 0.55, 0.85],
+	"cypress": ["dd.bluffcypress", 2, 0.52, 0.60, 0.52],      # (the fifth: how slim it is kept)
+	"spire": ["hl.nwl_blue_spire_cypress", 2, 0.34, 0.40, 0.8],
 	"bush": ["bush", 3, 0.8, 1.2],
 }
 const OPAL := {"opalbark": "opalbark_hero", "nacre": "nacrepagoda", "sinter": "sintercandelabra", "cryo": "cryospire", "prism": "prismkrummholz", "prismfern": "ov_prismfern", "nacrelily": "ov_nacrelily", "hyalite": "ov_hyalitecushion"}
@@ -117,7 +119,8 @@ func put(key: String, p: Vector3, yaw := INF, s := 1.0) -> void:
 	var size := s * (rng.randf_range(t[2], t[3]) if t.size() > 3 else rng.randf_range(0.86, 1.16))
 	if not at.has(key):
 		at[key] = []
-	(at[key] as Array).append(Transform3D(Basis(Vector3.UP, rng.randf() * TAU if yaw == INF else yaw).scaled(Vector3.ONE * size), p))
+	var slim: float = t[4] if t.size() > 4 else 1.0
+	(at[key] as Array).append(Transform3D(Basis(Vector3.UP, rng.randf() * TAU if yaw == INF else yaw).scaled(Vector3(size * slim, size, size * slim)), p))
 	if t.size() > 3 and key != "bush":
 		body.append([p, 0.16 + 0.22 * size, 2.6])
 

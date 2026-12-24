@@ -1,0 +1,55 @@
+shader_type spatial;
+render_mode cull_back, diffuse_burley, specular_schlick_ggx;
+// THE CITADEL'S PAINT. A colour here is a ground stone in lime, put on by somebody on a ladder, coat over coat: it lies in clouds, thick and dark in one place, thin and
+// pale in the next, and where hands and weather get at it the coat below shows. Out of doors (`pour`; cd_mats.gd `weathered`) the rain has drawn it down the wall and
+// left the dust of the last ledge behind. The same for polished lime and for lacquer, which wear in their own ways.
+// UV in metres (sn_kit.gd). Everything slow is read off the picture itself, large and blurred.
+uniform sampler2D alb : source_color, filter_linear_mipmap_anisotropic, repeat_enable;
+uniform sampler2D nrm : hint_normal, filter_linear_mipmap_anisotropic, repeat_enable;
+uniform sampler2D rgh : hint_default_white, filter_linear_mipmap_anisotropic, repeat_enable;
+uniform float tile = 2.4;
+uniform vec3 tint = vec3(0.5);                 // linear: the pigment
+uniform float mean_l = 0.5;                    // the picture's own mean
+uniform vec3 below = vec3(0.50, 0.41, 0.30);   // the coat under it
+uniform float flake = 0.45;                    // how readily that shows
+uniform float cloud = 0.6;                     // how far the pigment varies
+uniform float brush = 0.8;                     // how much of the picture's own drawing is left
+uniform float pour = 0.0;
+uniform vec3 silt = vec3(0.27, 0.21, 0.155);
+uniform float nscale = 0.5;
+uniform float rough_mul = 1.0;
+uniform float rough_add = 0.0;
+uniform float rough_min = 0.2;
+uniform float spec = 0.35;
+varying float side;
+
+const vec3 L = vec3(0.2126, 0.7152, 0.0722);
+
+void vertex() {
+	side = 1.0 - smoothstep(0.35, 0.8, abs(NORMAL.y));
+}
+
+void fragment() {
+	vec2 uv = UV / tile;
+	float l = dot(texture(alb, uv).rgb, L) / mean_l;
+	float c1 = dot(textureLod(alb, uv * 0.117 + 0.31, 3.2).rgb, L) / mean_l - 1.0;
+	float c2 = dot(textureLod(alb, uv.yx * 0.041 + 0.67, 3.6).rgb, L) / mean_l - 1.0;
+	float slow = clamp(c1 * 2.6 + c2 * 2.2, -0.75, 0.75);
+	float thin = smoothstep(1.10, 1.75, l + slow * 0.55);
+	vec3 c = tint * mix(1.0, clamp(l, 0.35, 1.7), brush) * (1.0 + slow * cloud * (slow > 0.0 ? 0.85 : 0.70));
+	c = mix(c, below * clamp(0.62 + 0.38 * l, 0.6, 1.1), thin * flake);
+	float r = texture(rgh, uv).r;
+	if (pour > 0.0) {
+		float run = dot(textureLod(alb, vec2(uv.x * 0.83 + 0.13, uv.y * 0.052), 1.6).rgb, L) / mean_l;
+		float fine = dot(textureLod(alb, vec2(uv.x * 2.9, uv.y * 0.11 + 0.4), 1.0).rgb, L) / mean_l;
+		float wet = smoothstep(0.96, 0.66, run * 0.6 + fine * 0.4 + slow * 0.25) * side * pour;
+		c = mix(c, c * silt * 2.2 + silt * 0.05, wet * 0.75);
+		c = mix(c, vec3(dot(c, L)) * 1.12, 0.20 * pour * clamp(0.5 + slow, 0.0, 1.0));      // (and the sun has had the rest)
+		r = mix(r, 1.0, wet * 0.5);
+	}
+	ALBEDO = c;
+	NORMAL_MAP = texture(nrm, uv).rgb;
+	NORMAL_MAP_DEPTH = nscale;
+	ROUGHNESS = clamp(r * rough_mul + rough_add + thin * flake * 0.35 - slow * 0.10, rough_min, 1.0);
+	SPECULAR = spec;
+}

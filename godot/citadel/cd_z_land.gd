@@ -160,7 +160,7 @@ static func _golden_way(z: Node3D, k: Cd) -> void:
 	var top := Vector3(0, -29.4, -39.6)
 	var drop := 52.0
 	var run := 53.6
-	Sets.flight(z, top, v2(0, -1), 9.0, drop, run, {"key": "reda"})
+	Sets.flight(z, top, v2(0, -1), 9.0, drop, run, {"key": "cu.sl"})
 	var down := v2(-run, -drop).normalized()
 	for s: float in [-1.0, 1.0]:
 		var x := s * 4.5

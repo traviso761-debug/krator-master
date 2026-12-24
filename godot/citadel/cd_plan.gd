@@ -10,7 +10,7 @@ const TOWN_Z := 404.0             # what to add to Z for the town's z
 const LAKE := -170.0              # the lake's level here: Y 0 is 170 m over it
 const SITE_PX := Vector2(841.0, 1507.9)      # the scale model's pixel: the sun, the giant and the eclipse are asked for there
 const DAY := 0.0                  # 17 Ceppaṭampar, the game's first day, a Manḍē: petitions
-const HOUR := 11.2                # ... after the Morning Dark, an hour before the wheel of light lies on the petitioner's stone
+const HOUR := 14.5                # ... when the rest after noon is over and everybody is back at work; the sun has gone round to the north-west and rakes the fronts
 const WALL_X := 208.0
 const WALL_Z := 244.0
 
@@ -42,7 +42,7 @@ const BOWL_R := 28.0
 ## a zone: at (its frame's origin), yaw (degrees), bit (its render layer: two zones may share one if they are far apart), out (open air),
 ## far: how far off its insides are drawn. `sees`: whose insides stand open to it
 const ZONES := {
-	"gate": {"at": [0.0, -1.5, 0.0], "bit": 1, "title": "The North Gate", "sub": "the Biwēr's", "sees": ["court"]},
+	"gate": {"at": [0.0, -1.5, 0.0], "bit": 1, "title": "The North Gate", "sub": "the Biwēr's", "sees": ["court"], "far": 4000.0},
 	"court": {"at": [0.0, -1.5, 60.0], "bit": 2, "out": true, "title": "The Court of the Thousand", "sub": "five miles, with a mazy motion", "sees": ["gate", "talar"]},
 	"talar": {"at": [0.0, 4.5, 102.0], "bit": 3, "out": true, "title": "The Talar", "sub": "eighteen villages, eighteen columns", "sees": ["court", "decree"]},
 	"decree": {"at": [0.0, 4.5, 132.0], "bit": 4, "title": "The Hall of the Decree", "sub": "a stately pleasure-dome", "exp": 1.0, "far": 60.0, "sees": ["talar"]},

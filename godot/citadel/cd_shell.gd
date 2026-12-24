@@ -206,7 +206,7 @@ static func behind(z: Node3D, a: Vector2, b: Vector2, at: Vector2, y0: float, y1
 		var great := str(l[7]) in ["g", "h"]
 		var hue := str((o.get("hue", "tq")))
 		var op := {"x": p.x - L * 0.5, "w": l[4], "h": l[5], "head": "persian" if great else "flat", "n": 12, "door": true, "shut": false, "rev": "cu.cm", "deep": maxf(0.3, -p.z + 0.03), "sill": "cu.bk",
-			"orders": [[0.09, -0.05, "gilt"], [0.34, 0.09, "gz." + hue], [0.07, 0.05, "gilt"], [0.18, 0.06, "gz.wh"], [0.05, 0.04, "gilt"]] if great else [[0.20, -0.03, "pt.bk"], [0.05, 0.06, "gilt"]]}
+			"orders": [[0.09, -0.05, "cal"], [0.24, 0.09, "gz." + hue], [0.05, 0.05, "cal"], [0.30, 0.06, "haft"], [0.05, 0.04, "gilt"]] if great else [[0.20, -0.03, "pt.bk"], [0.05, 0.06, "gilt"]]}
 		if p.y > 0.03:
 			op["y"] = p.y
 		op.merge((o.get("doors", {}) as Dictionary).get(room["id"], {}), true)

@@ -350,8 +350,9 @@ func _setup_environment() -> void:
 	env.volumetric_fog_temporal_reprojection_enabled = true
 	env.volumetric_fog_temporal_reprojection_amount = FOG_KEEP
 	env.adjustment_enabled = true
-	env.adjustment_contrast = 1.05
-	env.adjustment_saturation = 1.10
+	var sober := KFxSwitch.on("cd_sober")
+	env.adjustment_contrast = 1.08 if sober else 1.05
+	env.adjustment_saturation = 1.0 if sober else 1.10
 	RenderingServer.environment_set_volumetric_fog_volume_size(112, 112)
 	RenderingServer.environment_set_volumetric_fog_filter_active(true)
 	RenderingServer.environment_set_ssao_quality(RenderingServer.ENV_SSAO_QUALITY_MEDIUM, true, 0.5, 2, 50.0, 300.0)
@@ -481,6 +482,8 @@ func _stop_down(sp := {}) -> void:
 	else:
 		env.ambient_light_source = Environment.AMBIENT_SOURCE_SKY
 		env.reflected_light_source = Environment.REFLECTION_SOURCE_SKY
+		if KFxSwitch.on("cd_sober"):      # (out of doors by day a shadow is a shadow)
+			env.ambient_light_energy = lerpf(1.0, lerpf(0.96, 0.80, float(daylight["day"])), float(_env["sky"]))
 
 
 ## the zone a point is in: the smallest room of the plan that holds it, the present zone kept while it still does

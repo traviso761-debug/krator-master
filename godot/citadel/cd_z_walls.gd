@@ -1,8 +1,8 @@
 extends RefCounted
-## THE WALLS (2026-12-24): *with walls and towers were girdled round*. A kilometre and a third of red sandstone on a foot of slate cut to fit, white at the top, the Song's two
-## lines about itself in letters as tall as a child from tower to tower; and thirty-two towers in the eight colours by turns, so that nobody need ever say "the
-## third one along". The south wall is an aqueduct: over its walk stand arches, and on them the Alph comes in. Where the gardens need no more water, west of the
-## temple's wheels, the arches stop, in steps: it was to go all the way round *(p)*.
+## THE WALLS (2026-12-24; drawn again after the owner's word on tone, PLAN.md 2a). *With walls and towers were girdled round*. A kilometre and a third of brick on a foot of
+## stone cut to fit, leaning in as it rises; from the lake one colour, at arm's length ten thousand headers of blue and white glaze laid into it, no two towers beside each
+## other with the same figure. Under the merlons the Song's two lines about itself run the whole way, white on blue. The south wall is an aqueduct: over its walk stand
+## arches, and on them the Alph comes in. Where the gardens need no more water, west of the temple's wheels, the arches stop, in steps: it was to go all the way round *(p)*.
 ## World axes: x east, z south, y up. The ground between the houses is drawn here too, for it is there in the open world as well.
 const Cd := preload("res://citadel/cd_kit.gd")
 const Shell := preload("res://citadel/cd_shell.gd")
@@ -12,8 +12,10 @@ const Flow := preload("res://citadel/cd_flow.gd")
 const Ground := preload("res://citadel/cd_ground.gd")
 const Land := preload("res://citadel/cd_z_land.gd")
 const Fore := preload("res://citadel/cd_fore.gd")
-const EIGHT := ["cr", "sf", "go", "gr", "tq", "bl", "vi", "wh"]
-const RED := {"lean": 0.055, "foot": [["poly", 2.7, 0.14]], "body": "reda", "bands": [[-0.34, -0.08, "cal", 0.03]], "frieze": {"key": "pt.wh", "h": 1.30, "disc": 0.0, "line": "cu.bk", "end": "pt.ma"}, "cap": "cal", "crest": ""}
+const Facade := preload("res://citadel/cd_facade.gd")
+const FIGURES := ["loz", "strap", "rug", "star", "reed"]      # what the towers wear, in this order all the way round
+const WIDE := Facade.WIDE
+const BRICK := {"lean": 0.055, "foot": [["poly", 2.7, 0.14]], "body": "bk.net", "bands": [[-0.36, -0.10, "bk.t", 0.02]], "frieze": {"key": "bk.l", "h": 1.30, "disc": 0.0, "line": "bk.w", "end": "bk.plain"}, "cap": "cal", "crest": ""}
 const X := 208.0
 const Z := 244.0
 const T := 4.0                   # how thick at the walk
@@ -40,15 +42,15 @@ static func walk(z: float) -> float:      # the height of the wall-walk
 static func build(z: Node3D) -> void:
 	var k: Cd = z.k
 	_ground(z)
-	var hue := 0
+	var nth := 0
 	var seen := {}
 	for run: Array in [NW, NE, EAST, SE, SW, WEST]:
 		for j in run.size():
 			var c := v2(run[j][0], run[j][1])
 			if not seen.has(c):
 				seen[c] = true
-				_tower(z, k, c, bool(run[j][2]), EIGHT[hue % 8])
-				hue += 1
+				_tower(z, k, c, bool(run[j][2]), FIGURES[nth % FIGURES.size()])
+				nth += 1
 			if j < run.size() - 1:
 				var d := v2(run[j + 1][0], run[j + 1][1])
 				if c == v2(185, 244) or c == v2(-208, 206.5):      # the Gate of Loads, the hay gate: the yard's and the guard's own
@@ -110,16 +112,16 @@ static func _curtain(z: Node3D, k: Cd, a: Vector2, b: Vector2) -> void:
 		var p := a.lerp(b, j / 8.0) + n * 1.0
 		low = minf(low, Ground.town(p.x, p.y))
 	var y0 := low - 1.4
-	var lean: float = RED["lean"]
+	var lean: float = BRICK["lean"]
 	var foot := n * lean * (top - y0)
-	var ops: Array = []
-	var cnt := int((L - 9.0) / 5.6)
-	for j in cnt:
-		ops.append(Shell.window((j - (cnt - 1) * 0.5) * 5.6, top - y0 - 4.5, 0.62, 1.15, {"brow": EIGHT[j % 8]}))
-	var w := Shell.wall(z, a + foot, b + foot, m + n * 40.0, y0, top, RED, ops, {"ends": [false, false], "solid": false})
+	var w := Shell.wall(z, a + foot, b + foot, m + n * 40.0, y0, top, BRICK, [], {"ends": [false, false], "solid": false})
 	k.push(w["fr"])
 	var H: float = w["H"]
-	k.frieze("ink.r", ["miles", "girdled"], 3.4, L - 6.8, H - 1.44, 1.10, 0.07)
+	k.frieze("ink.n", ["miles", "girdled"], 3.4, L - 6.8, H - 1.44, 1.10, 0.07, {"gold": "bk.w"})
+	var span := L - 10.8      # (between the two towers' flanks)
+	var bays := maxi(1, roundi(span / 6.6))
+	for j in bays:
+		k.put(_blind(k, j % 2 == 0), Transform3D(Basis.from_scale(Vector3(span / bays / 6.6, 1.0, 1.0)), Vector3(5.4 + (j + 0.5) * span / bays, H - 1.66, 0.0)))
 	k.pop()
 	var d := (b - a) / L
 	# its head: a coping, stepped merlons, the walk, a low wall on the inner side
@@ -127,21 +129,21 @@ static func _curtain(z: Node3D, k: Cd, a: Vector2, b: Vector2) -> void:
 	var B := b
 	var quad := func(key: String, o0: float, o1: float, y: float, up := true) -> void:
 		k.quad(key, V(A + n * o0, y), V(B + n * o0, y), V(B + n * o1, y), V(A + n * o1, y), Vector3.UP if up else Vector3.DOWN)
-	quad.call("cal", 0.16, -0.62, top + 0.02)
-	k.quad("cal", V(A + n * 0.16, top - 0.16), V(B + n * 0.16, top - 0.16), V(B + n * 0.16, top + 0.02), V(A + n * 0.16, top + 0.02), Vector3(n.x, 0, n.y))
-	k.quad("pt.wh", V(A - n * 0.62, top - 1.0), V(B - n * 0.62, top - 1.0), V(B - n * 0.62, top + 0.02), V(A - n * 0.62, top + 0.02), Vector3(-n.x, 0, -n.y))
-	k.crest("cal", PackedVector2Array([A - n * 0.24, B - n * 0.24]), top + 0.02, 1.12, 1.0, {"kind": "step", "t": 0.42, "far": 500.0})
+	quad.call("bk.plain", 0.16, -0.62, top + 0.02)
+	k.quad("bk.w", V(A + n * 0.16, top - 0.16), V(B + n * 0.16, top - 0.16), V(B + n * 0.16, top + 0.02), V(A + n * 0.16, top + 0.02), Vector3(n.x, 0, n.y))
+	k.quad("bk.plain", V(A - n * 0.62, top - 1.0), V(B - n * 0.62, top - 1.0), V(B - n * 0.62, top + 0.02), V(A - n * 0.62, top + 0.02), Vector3(-n.x, 0, -n.y))
+	k.crest("bk.plain", PackedVector2Array([A - n * 0.24, B - n * 0.24]), top + 0.02, 1.12, 1.0, {"kind": "step", "t": 0.42, "far": 500.0})
 	quad.call("terr", -0.62, -T, top - 1.0)
-	# within: arch after arch, a colour to each
+	# within: clay and straw, and arch after arch edged in gypsum
 	var inn := a - n * T
 	var g0 := Ground.inner(inn.x - n.x * 1.0, inn.y - n.y * 1.0).x
-	var bays := maxi(1, roundi(L / 4.7))
+	var arches := maxi(1, roundi(L / 4.7))
 	var fr := Cd.wall_frame(a - n * T, b - n * T, m - n * 40.0, 0.0)
-	for j in bays:
-		var s := (j + 0.5) * L / bays
+	for j in arches:
+		var s := (j + 0.5) * L / arches
 		var p := fr * Vector3(s, 0, 0)
 		var g := Ground.inner(p.x - n.x * 1.4, p.z - n.y * 1.4).x - 0.1
-		k.put(_bay(k, EIGHT[j % 8]), Transform3D(fr.basis * Basis.from_scale(Vector3(L / bays / 4.7, (top - 1.0 - g) / 8.0, 1.0)), Vector3(p.x, g, p.z)))
+		k.put(_bay(k, j % 4 == 2), Transform3D(fr.basis * Basis.from_scale(Vector3(L / arches / 4.7, (top - 1.0 - g) / 8.0, 1.0)), Vector3(p.x, g, p.z)))
 	g0 = minf(g0, low)
 	k.push(Transform3D(Basis(Vector3(d.x, 0, d.y), Vector3.UP, Vector3(-d.y, 0, d.x)), Vector3(a.x, 0, a.y)))
 	var side := 1.0 if Vector3(-d.y, 0, d.x).dot(Vector3(n.x, 0, n.y)) > 0.0 else -1.0
@@ -155,104 +157,160 @@ static func V(p: Vector2, y: float) -> Vector3:
 	return Vector3(p.x, y, p.y)
 
 
-## a bay of the inner side, 4.7 m wide and 8 high: a deep blind arch with a bench in it, a panel of its colour, a gilt wheel where the arch closes
-static func _bay(k: Cd, hue: String) -> String:
-	var nm := "wallbay_" + hue
+## a bay of the outer side, 6.6 m wide, hung from the frieze (y 0 is its foot): between two flat piers a blind arch two bricks deep, in it another figure than the wall's
+## and one slot, for an eye rather than a gun
+static func _blind(k: Cd, one: bool) -> String:
+	var nm := "wallblind_%d" % int(one)
+	if k.has_part(nm):
+		return nm
+	var p := k.piece(nm, 700.0)
+	var out := 0.15
+	var y0 := -4.45
+	var arch := Cd.moved(Cd.outline("persian", 3.7, 3.75, 10), v2(0.0, y0 + 0.0))
+	var hole := PackedVector2Array(arch)
+	p.skin("bk.net", -2.45, 2.45, y0, -0.16, [hole], out)
+	p.rule("bk.plain", _to3(arch, 0.0), _to3(arch, out), -1.0, false, true)
+	p.push(Transform3D(Basis.IDENTITY, Vector3(0, y0, out)))
+	p.mould("bk.t", Cd.outline("persian", 3.7, 3.75, 10), Cd.prof_flat(0.0, 0.17, 0.035, 0.0), false)
+	p.pop()
+	p.plate("bk.rug" if one else "bk.star", arch, 0.012)
+	for s: float in [-1.0, 1.0]:      # the frame's own sides, and the pier between this one and the next
+		p.quad("bk.plain", Vector3(s * 2.45, y0, 0.0), Vector3(s * 2.45, y0, out), Vector3(s * 2.45, -0.16, out), Vector3(s * 2.45, -0.16, 0.0), Vector3(s, 0, 0))
+		p.bx("bk.plain", minf(s * 2.92, s * 3.32), y0 - 0.0, 0.0, maxf(s * 2.92, s * 3.32), 0.0, 0.17, 0.0, "nb")
+		p.bx("bk.t", minf(s * 3.06, s * 3.18), y0 + 0.5, 0.0, maxf(s * 3.06, s * 3.18), -0.5, 0.182, 0.0, "nb")
+	p.quad("bk.plain", Vector3(-2.45, -0.16, 0.0), Vector3(2.45, -0.16, 0.0), Vector3(2.45, -0.16, out), Vector3(-2.45, -0.16, out), Vector3.UP)
+	p.quad("bk.plain", Vector3(-2.45, y0, 0.0), Vector3(2.45, y0, 0.0), Vector3(2.45, y0, out), Vector3(-2.45, y0, out), Vector3.DOWN)
+	# the slot, in a frame of white stone
+	p.plate("cal", Cd.moved(Cd.outline("persian", 0.92, 1.75, 6), v2(0, y0 + 1.05)), 0.05)
+	p.rule("cal", _to3(Cd.moved(Cd.outline("persian", 0.92, 1.75, 6), v2(0, y0 + 1.05)), 0.0), _to3(Cd.moved(Cd.outline("persian", 0.92, 1.75, 6), v2(0, y0 + 1.05)), 0.05), 1.0, false, true)
+	p.plate("cu.bk", Cd.moved(Cd.outline("persian", 0.26, 1.35, 5), v2(0, y0 + 1.22)), 0.056)
+	return nm
+
+
+static func _to3(l: PackedVector2Array, zz: float) -> PackedVector3Array:
+	var out := PackedVector3Array()
+	for q in l:
+		out.append(Vector3(q.x, q.y, zz))
+	return out
+
+
+## a bay of the inner side, 4.7 m wide and 8 high: a deep blind arch with a bench in it, its edges run in gypsum by a thumb. In every fourth the back is all relief tile
+static func _bay(k: Cd, tiled: bool) -> String:
+	var nm := "wallbay_%d" % int(tiled)
 	if k.has_part(nm):
 		return nm
 	var p := k.piece(nm, 420.0)
 	var w := 4.7
-	var op := {"s": 0.0, "w": 3.3, "h": 5.4, "head": "persian", "n": 10, "orders": [[0.10, -0.04, "cal"], [0.34, 0.10, "gz." + hue], [0.08, 0.05, "cal"]], "rev": "pt.wh", "deep": 0.85, "fill": "pt.wh", "fill_d": 0.85, "shut": true, "pic": false}
+	var clay := "adobe"
+	var op := {"s": 0.0, "w": 3.3, "h": 5.4, "head": "persian", "n": 10, "orders": [[0.09, -0.03, "cal"], [0.30, 0.10, clay], [0.05, 0.04, "cal"]], "rev": clay, "deep": 0.85, "fill": "kash" if tiled else clay, "fill_d": 0.85, "shut": true, "pic": false}
 	p.opening(op)
 	var hole := Cd.hole(op)
-	p.skin("pt.wh", -w * 0.5, w * 0.5, 0.0, 6.6, [hole])
+	p.skin(clay, -w * 0.5, w * 0.5, 0.0, 6.6, [hole])
 	p.skin("poly", -w * 0.5, w * 0.5, 0.0, 0.62, [hole], 0.10)
-	p.bx("poly", -w * 0.5, 0.60, 0.0, -w * 0.5 + 0.3, 0.68, 0.12, 0.0, "nb")
-	p.skin("tl." + hue, -w * 0.5, w * 0.5, 6.6, 7.35, [], 0.03)
-	for y: float in [6.52, 7.35]:
-		p.bx("cal", -w * 0.5, y, -0.01, w * 0.5, y + 0.12, 0.12, 0.02, "new")
-	p.skin("pt.wh", -w * 0.5, w * 0.5, 7.47, 8.0, [])
-	p.quad("pt.wh", Vector3(-w * 0.5, 8.0, 0), Vector3(w * 0.5, 8.0, 0), Vector3(w * 0.5, 8.8, 0), Vector3(-w * 0.5, 8.8, 0), Vector3(0, 0, 1))
-	p.quad("pt.wh", Vector3(-w * 0.5, 8.0, -0.3), Vector3(w * 0.5, 8.0, -0.3), Vector3(w * 0.5, 8.8, -0.3), Vector3(-w * 0.5, 8.8, -0.3), Vector3(0, 0, -1))
-	p.bx("cal", -w * 0.5, 8.78, -0.36, w * 0.5, 8.88, 0.08, 0.02, "ew")
-	p.plate("gz." + hue, PackedVector2Array([v2(-1.1, 1.2), v2(1.1, 1.2), v2(1.1, 3.0), v2(0.0, 4.4), v2(-1.1, 3.0)]), -0.83)
-	p.put_flat(p_wheel(k), Transform3D(Basis.IDENTITY.scaled(Vector3.ONE * 0.62), Vector3(0, 2.7, -0.80)), k)
+	for s: float in [-1.0, 1.0]:
+		p.bx("poly", minf(s * w * 0.5, s * (w * 0.5 - 0.5)), 0.60, 0.0, maxf(s * w * 0.5, s * (w * 0.5 - 0.5)), 0.68, 0.12, 0.0, "nb")
+	if not tiled:      # its own small niche, and tile only where backs lean
+		p.skin("kash", -1.60, 1.60, 0.44, 1.52, [], -0.835)
+		p.bx("cal", -1.60, 1.50, -0.85, 1.60, 1.57, -0.79, 0.01, "ewn")
+		p.mould("cal", Cd.moved(Cd.outline("persian", 1.15, 1.9, 7), v2(0, 2.1)), Cd.prof_flat(0.0, 0.07, 0.035, 0.0), false)
+	p.skin("bk.step", -w * 0.5, w * 0.5, 6.62, 7.42, [], 0.03)
+	for y: float in [6.52, 7.42]:
+		p.bx("cal", -w * 0.5, y, -0.01, w * 0.5, y + 0.10, 0.10, 0.01, "new")
+	p.skin(clay, -w * 0.5, w * 0.5, 7.52, 8.0, [])
+	p.quad(clay, Vector3(-w * 0.5, 8.0, 0), Vector3(w * 0.5, 8.0, 0), Vector3(w * 0.5, 8.8, 0), Vector3(-w * 0.5, 8.8, 0), Vector3(0, 0, 1))
+	p.quad(clay, Vector3(-w * 0.5, 8.0, -0.3), Vector3(w * 0.5, 8.0, -0.3), Vector3(w * 0.5, 8.8, -0.3), Vector3(-w * 0.5, 8.8, -0.3), Vector3(0, 0, -1))
+	p.bx("terr", -w * 0.5, 8.78, -0.36, w * 0.5, 8.86, 0.08, 0.01, "ew")
 	p.bx("cu.cm", -1.5, 0.0, -0.84, 1.5, 0.44, -0.36, 0.03, "ewb")
 	return nm
 
 
-static func p_wheel(k: Cd) -> String:
-	return k.wheel_part("gilt", 8, 0.16)
-
-
 # ------------------------------------------------------------------ a tower
-static func _tower(z: Node3D, k: Cd, c: Vector2, big: bool, hue: String) -> void:
+static func _tower(z: Node3D, k: Cd, c: Vector2, big: bool, fig: String) -> void:
 	var y := walk(c.y)
 	var g := 1e9
 	for j in 8:
 		var a := TAU * j / 8.0
 		g = minf(g, Ground.town(c.x + cos(a) * 6.0, c.y + sin(a) * 6.0) if (absf(c.x + cos(a) * 6.0) > X or c.y + sin(a) * 6.0 < 0.0 or c.y + sin(a) * 6.0 > Z) else 9.0)
 	var s := 1.42 if big else 1.0
-	k.put(_tower_part(k, hue), Transform3D(Basis(Vector3.UP, PI / 8.0) * Basis.from_scale(Vector3(s, 1.22 if big else 1.0, s)), V(c, y)))
+	k.put(_tower_part(k, fig, big), Transform3D(Basis(Vector3.UP, PI / 8.0) * Basis.from_scale(Vector3(s, 1.22 if big else 1.0, s)), V(c, y)))
 	k.sol_cyl(V(c, g - 1.0), 5.4 * s, y + 3.6 - g + 1.0)
 	var out := (c - v2(0, 122)).normalized()
 	z.omni(V(c + out * 7.4 * s, y + 0.4), WARM, 1.4, 11.0, {"role": "eve", "by": 0.0, "nogi": true})
 
 
-## its foot is the wall-walk's height: it goes down 26 m, for some stand on the cliff's edge
-static func _tower_part(k: Cd, hue: String) -> String:
-	var nm := "walltower_" + hue
+## its foot is the wall-walk's height: it goes down 26 m, for some stand on the cliff's edge. On an ordinary one the watch has a roof on eight cedar posts; the four at the
+## corners, which one steers by, carry a drum and a ribbed dome
+static func _tower_part(k: Cd, fig: String, big: bool) -> String:
+	var nm := "walltower_%s_%d" % [fig, int(big)]
 	if k.has_part(nm):
 		return nm
 	var p := k.piece(nm, 2600.0)
 	var R := func(y: float) -> float: return 5.05 - 0.055 * y
-	var seg := 32
+	var seg := 48
 	var course := func(key: String, y0: float, y1: float, more: float) -> void:
-		p.lathe(key, PackedVector2Array([v2(R.call(y0) + more, y0), v2(R.call(y1) + more, y1)]), seg)
-	course.call("poly", -26.0, -6.4, 0.10)
-	p.lathe("poly", PackedVector2Array([v2(R.call(-6.4) + 0.10, -6.4), v2(R.call(-6.2) - 0.02, -6.2)]), seg)
-	course.call("reda", -6.3, -1.0, 0.0)
-	course.call("cal", -1.0, -0.76, 0.04)
-	course.call("tl." + hue, -0.76, 0.86, 0.02)
-	course.call("cal", 0.86, 1.10, 0.05)
-	course.call("reda", 1.10, 1.9, 0.0)
-	for j in 16:      # slots, and blind panels between them
-		var a := TAU * (j + 0.5) / 16.0
-		for q: Array in ([[-4.6, 1.5, 0.16], [-2.6, 1.0, 0.16]] if j % 2 == 0 else [[-4.9, 2.9, 0.42]]):
-			p.push(Transform3D(Basis(Vector3.UP, PI * 0.5 - a) * Basis(Vector3.RIGHT, -0.055), Vector3(cos(a) * (R.call(q[0]) + 0.02), q[0], sin(a) * (R.call(q[0]) + 0.02))))
-			if j % 2 == 0:
-				p.plate("cal", Cd.rect2(-0.30, -0.14, 0.30, float(q[1]) + 0.14), 0.0)
-				p.plate("pt.bk", Cd.rect2(-float(q[2]) * 0.5, 0.0, float(q[2]) * 0.5, q[1]), 0.02)
-			else:
-				var l := Cd.outline("persian", 1.05, q[1], 6)
-				p.mould("cal", l, Cd.prof_flat(0.0, 0.09, 0.05, 0.012), false)
-			p.pop()
-	# the head stands out on cells, white under the colour
-	p.honey_ring(["cal", "tl." + hue, "cal"], "gilt.2", Vector2.ZERO, PackedFloat32Array([4.96, 5.24, 5.56, 5.92]), 1.9, 0.46, 24)
-	p.lathe("reda", PackedVector2Array([v2(5.92, 3.26), v2(5.98, 3.3), v2(5.98, 4.2)]), seg)
-	p.lathe("cal", PackedVector2Array([v2(5.98, 4.18), v2(6.10, 4.22), v2(6.10, 4.40), v2(5.5, 4.42)]), seg)
-	p.lathe("pt.wh", PackedVector2Array([v2(5.5, 3.3), v2(5.5, 4.42)]), seg, 0.0, TAU, true)
-	p.lathe("terr", PackedVector2Array([v2(5.6, 3.36), v2(0.0, 3.38)]), seg)
-	var ring := Cd.ring(24, 5.8, Vector2.ZERO)
-	p.crest("cal", ring, 4.40, 1.3, 0.95, {"kind": "step", "t": 0.36, "closed": true, "far": 0.0})
-	# a round room under a dome of its colour
-	p.lathe("pt.wh", PackedVector2Array([v2(3.5, 3.3), v2(3.42, 7.0)]), seg)
-	for j in 8:
-		var a := TAU * j / 8.0
-		p.push(Transform3D(Basis(Vector3.UP, PI * 0.5 - a), Vector3(cos(a) * 3.45, 4.3, sin(a) * 3.45)))
-		var l := Cd.outline("persian", 1.0, 1.9, 6)
-		p.plate("win" if j % 2 == 0 else "glass", l, 0.05)
-		p.mould("gz." + hue, l, Cd.prof_flat(0.0, 0.20, 0.13, 0.02), false)
+		var r0: float = R.call(y0) + more
+		var r1: float = R.call(y1) + more
+		if more > 0.0:
+			p.lathe(key, PackedVector2Array([v2(r0 - more, y0), v2(r0, y0), v2(r0, y0), v2(r1, y1), v2(r1, y1), v2(r1 - more, y1)]), seg)
+		elif key.begins_with("bk."):
+			p.lathe_fit(key, PackedVector2Array([v2(r0, y0), v2(r1, y1)]), seg, WIDE.get(key.get_slice(".", 1), 1.5341))
+		else:
+			p.lathe(key, PackedVector2Array([v2(r0, y0), v2(r1, y1)]), seg)
+	course.call("poly", -26.0, -5.2, 0.12)
+	course.call("bk.w", -5.22, -5.02, 0.05)
+	course.call("bk." + fig, -5.1, -1.70, 0.0)
+	course.call("bk.w", -1.72, -1.52, 0.05)
+	course.call("bk.chain", -1.54, -0.74, 0.0)
+	course.call("bk.w", -0.76, -0.56, 0.05)
+	course.call("bk.plain", -0.60, 1.9, 0.0)
+	# the line of the Song, white on blue, as the curtains have it
+	var r0: float = R.call(0.75) + 0.06
+	p.lathe("bk.l", PackedVector2Array([v2(r0 - 0.06, -0.12), v2(r0 + 0.045, -0.12), v2(r0 + 0.045, -0.12), v2(r0 - 0.028, 1.20), v2(r0 - 0.028, 1.20), v2(r0 - 0.10, 1.20)]), seg)
+	var gap := TAU * r0 - Cd.song_long("girdled", 0.98) * 3.0
+	p.song_along("ink.n", ["girdled", "girdled", "girdled"], 0.98, func(s: float) -> Array:
+		var a := -s / r0
+		return [Vector3(cos(a) * (r0 + 0.052), 0.04, sin(a) * (r0 + 0.052)), Vector3(-cos(a) * 0.055, 1.0, -sin(a) * 0.055)], func(s: float) -> Vector3: return Vector3(cos(-s / r0), 0, sin(-s / r0)), 0.0, gap / 3.0, 0.35)
+	for y: float in [-0.14, 1.18]:
+		course.call("bk.w", y, y + 0.09, 0.10)
+	for j in 8:      # slots
+		var a := TAU * (j + 0.5) / 8.0
+		p.push(Transform3D(Basis(Vector3.UP, PI * 0.5 - a) * Basis(Vector3.RIGHT, -0.055), Vector3(cos(a) * (R.call(-3.6) + 0.0), -3.6, sin(a) * (R.call(-3.6) + 0.0))))
+		p.plate("cal", Cd.outline("persian", 0.84, 1.6, 6), 0.045)
+		p.rule("cal", _to3(Cd.outline("persian", 0.84, 1.6, 6), -0.05), _to3(Cd.outline("persian", 0.84, 1.6, 6), 0.045), 1.0, false, true)
+		p.plate("cu.bk", Cd.moved(Cd.outline("persian", 0.24, 1.2, 5), v2(0, 0.18)), 0.052)
 		p.pop()
-	p.lathe("cu.bk", PackedVector2Array([v2(3.4, 6.7), v2(4.5, 6.95), v2(4.5, 7.08), v2(3.3, 7.42)]), seg)
-	p.lathe("gilt", PackedVector2Array([v2(3.3, 7.38), v2(3.48, 7.46), v2(3.30, 7.58)]), seg)
-	var striped := {"cr": "wh", "tq": "wh", "vi": "go", "wh": "nv"}
-	p.dome(["gz." + hue, "gz." + str(striped.get(hue, hue))], Vector3(0, 7.5, 0), Cd.dome_prof("onion", 3.35, 4.7, 14), 16, {"lobe": 0.10})
-	var f := Cd.new()
-	p.put_flat(Parts.finial(f, 2.2, "gilt"), Transform3D(Basis.IDENTITY, Vector3(0, 12.1, 0)), f)
-	p.tube("bron", PackedVector3Array([Vector3(0, 12.0, 0), Vector3(0, 16.4, 0)]), 0.05, 5)
-	Parts.cloth(p, "fl." + hue, 3.4, 0.9, 12, 3, func(u: float, v: float) -> Vector3:
-		return Vector3(0.05 + u * 3.4, 16.3 - v * 0.9 * (1.0 - 0.55 * u) - u * u * 0.5, 0.16 * sin(u * 7.0) * u), false, true)
+	# the head stands out on cells of lime
+	p.honey(["pt.cm", "kash", "pt.cm"], "cal", Cd.ring(24, 4.96), 1.9, 3, 0.65, 0.46, 0.30, {"closed": true, "outs": PackedFloat32Array([-0.29, -0.32, -0.36])})
+	p.lathe_fit("bk.net", PackedVector2Array([v2(5.92, 3.26), v2(5.98, 3.3), v2(5.98, 4.2)]), seg, WIDE["net"])
+	p.lathe("bk.w", PackedVector2Array([v2(5.98, 4.18), v2(6.06, 4.22), v2(6.06, 4.40), v2(5.5, 4.42)]), seg)
+	p.lathe("bk.plain", PackedVector2Array([v2(5.5, 3.3), v2(5.5, 4.42)]), seg, 0.0, TAU, true)
+	p.lathe("terr", PackedVector2Array([v2(5.6, 3.36), v2(0.0, 3.38)]), seg)
+	p.crest("bk.plain", Cd.ring(24, 5.8, Vector2.ZERO), 4.40, 1.3, 0.95, {"kind": "step", "t": 0.36, "closed": true, "far": 0.0})
+	if big:
+		p.push(Transform3D(Basis.IDENTITY, Vector3(0, 3.3, 0)))
+		Facade.drum(p, 3.5, {"fig": "strap" if fig != "strap" else "star", "all": false})
+		p.pop()
+		p.settle()
+		return nm
+	# the watch's roof
+	for j in 8:
+		var a := TAU * (j + 0.5) / 8.0
+		var c := Vector3(cos(a) * 3.05, 3.36, sin(a) * 3.05)
+		p.push(Transform3D(Basis(Vector3.UP, PI * 0.5 - a), c))
+		p.bx("cu.cm", -0.19, 0.0, -0.19, 0.19, 0.26, 0.19, 0.02, "b")
+		p.bx("cedar", -0.10, 0.24, -0.10, 0.10, 2.62, 0.10, 0.02, "tb")
+		for q: Array in [[0.24, 2.36, 2.48], [0.42, 2.48, 2.62]]:
+			p.bx("cedar", -float(q[0]), q[1], -0.09, q[0], q[2], 0.09, 0.02, "")
+		p.pop()
+	p.lathe("cedar", PackedVector2Array([v2(2.90, 6.18), v2(2.90, 5.98), v2(2.90, 5.98), v2(3.20, 5.98), v2(3.20, 5.98), v2(3.20, 6.18)]), 8, TAU / 16.0, TAU + TAU / 16.0)
+	p.lathe("plank", PackedVector2Array([v2(0.0, 7.55), v2(2.0, 6.62), v2(4.15, 6.02)]), 24)
+	var roof := PackedVector2Array([v2(4.15, 6.02), v2(4.22, 6.08), v2(4.18, 6.16)])
+	for i in 9:
+		var t := i / 8.0
+		roof.append(v2(lerpf(4.10, 0.16, t), 6.20 + 2.05 * pow(t, 1.35)))
+	p.lathe("rf.tq", roof, 32)
+	p.lathe("copr", PackedVector2Array([v2(0.24, 8.10), v2(0.30, 8.22), v2(0.12, 8.34), v2(0.20, 8.62), v2(0.05, 8.92), v2(0.03, 9.9), v2(0.0, 10.0)]), 12)
+	p.settle()
 	return nm
 
 
@@ -279,7 +337,7 @@ static func _aqueduct(z: Node3D, k: Cd) -> void:
 			if j > 0:
 				var xp := float(run[0]) + sg * b * j
 				pier.call(xp, water(xp) - 6.9, W, 0.0, MID)
-				_star(k, Vector3(xp, water(xp) - 3.1, MID), EIGHT[j % 8])
+				_star(k, Vector3(xp, water(xp) - 3.1, MID))
 		for x: float in [float(run[0]) + sg * 0.55, float(run[1]) - sg * 0.55]:
 			pier.call(x, water(x) - 6.9, W, 0.0, MID)
 		var line := PackedVector2Array([v2(run[0], MID), v2((float(run[0]) + float(run[1])) * 0.5, MID), v2(run[1], MID)])
@@ -289,9 +347,9 @@ static func _aqueduct(z: Node3D, k: Cd) -> void:
 	for j in 3:
 		var x := -116.0 - 3.4 * (j + 0.5)
 		var h := 15.4 - 2.3 * j
-		k.bx("reda", x - 1.7, W, MID - HW, x + 1.7, h, MID + HW, 0.0, "tb")
-		k.bx("cal", x - 1.78, h, MID - HW - 0.08, x + 1.78, h + 0.24, MID + HW + 0.08, 0.03, "b")
-		k.crest("cal", PackedVector2Array([v2(x - 1.6, MID), v2(x + 1.6, MID)]), h + 0.24, 1.05, 0.95, {"kind": "step", "t": 0.42, "far": 500.0})
+		k.bx("bk.plain", x - 1.7, W, MID - HW, x + 1.7, h, MID + HW, 0.0, "tb")
+		k.bx("bk.w", x - 1.78, h, MID - HW - 0.08, x + 1.78, h + 0.24, MID + HW + 0.08, 0.03, "b")
+		k.crest("bk.plain", PackedVector2Array([v2(x - 1.6, MID), v2(x + 1.6, MID)]), h + 0.24, 1.05, 0.95, {"kind": "step", "t": 0.42, "far": 500.0})
 	_leaks(z, k)
 	# the arches that bring it: from the settling pool over the fields to the corner
 	var a := v2(262, 398)
@@ -340,16 +398,16 @@ static func _arch(k: Cd) -> String:
 	var hole := Cd.moved(Cd.outline("persian", 6.1, 4.4, 14), v2(0, -7.5))
 	for s: float in [1.0, -1.0]:
 		p.push(Transform3D(Basis(Vector3.UP, 0.0 if s > 0.0 else PI), Vector3(0, 0, s * HW)))
-		p.skin("reda", -h, h, -7.5, -0.9, [hole])
-		p.voussoirs(["cal", "reda"], hole, 0.52, -6.3, 0.05, 0.42)
-		p.skin("cal", -h, h, -0.9, -0.62, [], 0.06)
-		p.skin("reda", -h, h, -0.62, 0.42, [], 0.0)
+		p.skin("bk.net", -h, h, -7.5, -0.9, [hole])
+		p.voussoirs(["cal", "bk.plain"], hole, 0.52, -6.3, 0.05, 0.42)
+		p.skin("bk.w", -h, h, -0.9, -0.62, [], 0.06)
+		p.skin("bk.chain", -h, h, -0.62, 0.42, [], 0.0)
 		p.bx("cal", -h, 0.42, -0.79, h, 0.62, 0.12, 0.02, "ew")
 		p.quad("cal", Vector3(-h, -0.5, -0.79), Vector3(h, -0.5, -0.79), Vector3(h, 0.44, -0.79), Vector3(-h, 0.44, -0.79), Vector3(0, 0, -1))
 		for j in 9:      # beam ends under the coping
 			p.bx("cu.bk", -h + (j + 0.5) * BAY / 9.0 - 0.09, -0.86, 0.05, -h + (j + 0.5) * BAY / 9.0 + 0.09, -0.68, 0.24, 0.0, "nb")
 		p.pop()
-	p.throat("reda", hole, -HW, HW)
+	p.throat("bk.plain", hole, -HW, HW)
 	return nm
 
 
@@ -359,21 +417,21 @@ static func _pier(k: Cd) -> String:
 	if k.has_part(nm):
 		return nm
 	var p := k.piece(nm, 1600.0)
-	p.bx("reda", -1.05, 0.0, -HW, 1.05, 1.0, HW, 0.0, "tb")
+	p.bx("bk.plain", -1.05, 0.0, -HW, 1.05, 1.0, HW, 0.0, "tb")
 	return nm
 
 
-static func _star(k: Cd, at: Vector3, hue: String) -> void:
-	var nm := "aqueduct_star_" + hue
+static func _star(k: Cd, at: Vector3) -> void:
+	var nm := "aqueduct_star"
 	if not k.has_part(nm):
 		var p := k.piece(nm, 700.0)
 		for s: float in [1.0, -1.0]:
 			p.push(Transform3D(Basis(Vector3.UP, 0.0 if s > 0.0 else PI), Vector3(0, 0, s * (HW + 0.02))))
-			p.lathe_z("cal", Vector3(0, 0, 0.0), 0.86, 0.03, 24)
+			p.lathe_z("bk.w", Vector3(0, 0, 0.0), 0.86, 0.03, 24)
 			var l := PackedVector2Array()
 			for j in 16:
 				l.append(Vector2.from_angle(TAU * j / 16.0) * (0.76 if j % 2 == 0 else 0.56))
-			p.plate("gz." + hue, l, 0.045)
+			p.plate("bk.t", l, 0.045)
 			p.pop()
 	k.put(nm, Transform3D(Basis.IDENTITY, at))
 
@@ -404,7 +462,7 @@ static func _company(z: Node3D, k: Cd) -> void:
 		rng.seed = 11 + int(s)
 		for j in 4:      # awnings on poles, no two alike, a rug under each
 			var c := v2(s * (32.0 + j * 9.6), 8.6 + rng.randf_range(-0.6, 0.6))
-			var hue: String = EIGHT[(j * 3 + int(s) + 8) % 8]
+			var hue: String = ["cm", "oc", "wh", "ma"][(j + int(s) + 1) % 4]      # undyed, most of them
 			var hw := 2.0
 			var hd := 1.6
 			var y := 5.3
@@ -414,9 +472,9 @@ static func _company(z: Node3D, k: Cd) -> void:
 			Parts.cloth(pc, "mu." + hue, 4.5, 3.7, 10, 8, func(u: float, v: float) -> Vector3:
 				return Vector3((u - 0.5) * 4.5, 2.72 - v * 0.85 - 0.42 * sin(PI * u) * sin(PI * v) + 0.1 * sin(u * 9.0 + v * 4.0), (v - 0.5) * 3.7), true, true)
 			k.put("awning_%d_%d" % [j, int(s)], Transform3D(Basis.IDENTITY, Vector3(c.x, y, c.y)))
-			k.put(Parts.rug(k, ["rg.andes", "rg.eye", "rg.temple", "rg.andes"][j], 2.4, 1.6, "rp." + hue), Transform3D(Basis(Vector3.UP, rng.randf_range(-0.3, 0.3)), Vector3(c.x, y + 0.01, c.y)))
+			k.put(Parts.rug(k, ["rg.andes", "rg.eye", "rg.temple", "rg.andes"][j], 2.4, 1.6, "rp.nv"), Transform3D(Basis(Vector3.UP, rng.randf_range(-0.3, 0.3)), Vector3(c.x, y + 0.01, c.y)))
 			for i in 3:
-				k.put(Parts.cushion(k, "sk." + str(EIGHT[(j + i * 2) % 8]), 0.6, 0.5, 0.18, "gilt.2"), Transform3D(Basis(Vector3.UP, rng.randf() * TAU), Vector3(c.x + rng.randf_range(-1.2, 1.2), y + 0.02, c.y + rng.randf_range(-0.8, 0.8))))
+				k.put(Parts.cushion(k, "vt." + str(["ma", "nv", "oc"][(j + i) % 3]), 0.6, 0.5, 0.18, "sk.go"), Transform3D(Basis(Vector3.UP, rng.randf() * TAU), Vector3(c.x + rng.randf_range(-1.2, 1.2), y + 0.02, c.y + rng.randf_range(-0.8, 0.8))))
 			if j < 3:      # and between them the washing
 				var a := Vector3(c.x + s * 3.2, y + 2.0, c.y - 1.8)
 				var b := Vector3(c.x + s * 6.6, y + 2.0, c.y + 1.6)
@@ -427,6 +485,6 @@ static func _company(z: Node3D, k: Cd) -> void:
 				for i in 5:
 					var wd := 0.5 + 0.12 * (i % 3)
 					var x := -1.9 + i * 0.95
-					Parts.cloth(q, "mu." + str(["cr", "wh", "sf", "bl", "wh"][(i + j) % 5]), wd, 0.95, 4, 4, func(u: float, v: float) -> Vector3:
+					Parts.cloth(q, "mu." + str(["wh", "cm", "wh", "nv", "wh"][(i + j) % 5]), wd, 0.95, 4, 4, func(u: float, v: float) -> Vector3:
 						return Vector3(x + (u - 0.5) * wd, -0.04 - v * 0.95 - 0.10 * sin(PI * (x + 2.3) / 4.6), 0.05 * sin(u * 5.0 + i) * v), true, true)
 				k.put("washing_%d_%d" % [j, int(s)], Transform3D(Basis(Vector3.UP, -atan2(b.z - a.z, b.x - a.x)), a.lerp(b, 0.5)))
