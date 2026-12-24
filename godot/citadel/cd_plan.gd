@@ -502,7 +502,7 @@ const LINKS := [
 	["mint.count", "mint.strong", 93, 40, 1.1, 2.2, "door", "o", {}],
 	["mint.count", "mint.press", 93, 53, 1.4, 2.4, "door", "o", {}],
 	["street.count", "street.orchard", 100, 72.5, 3.0, 3.0, "gate", "g", {"litter": true}],
-	["street.count", "bowl.rings", 145, 63, 3.0, 9.0, "stair", "g", {"deep": 12.0, "run": 14.0}],
+	["street.count", "bowl.rings", 145, 63, 3.0, 9.0, "stair", "g", {"deep": 12.0, "run": 20.0}],
 	["street.orchard", "chasm.hill", 93.5, 98.5, 3.0, 3.0, "ramp", "g", {"litter": true, "run": 18.0}],
 	["street.orchard", "street.baths", 138, 97.5, 3.0, 3.0, "arch", "g", {"litter": true}],
 	["street.orchard", "seals.hall", 111, 102.0, 2.0, 3.4, "door", "o", {"deep": 11.0}],

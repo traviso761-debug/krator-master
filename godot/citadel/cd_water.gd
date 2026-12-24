@@ -51,6 +51,7 @@ const PLACES := {
 	"baths": [166.0, 112.0, 6.5, "the bath's tank"],
 	"house": [118.0, 195.0, 2.0, "the Vizier's and the yard"],
 	"west": [-181.0, 100.0, 2.4, "the Dome's household, the envoys, the guard"],
+	"bowlrim": [187.8, 23.2, 1.75, "the Hand, at the Bowl's rim"],
 	"bowl": [168.0, 43.0, -8.6, "the sump of the Bowl"],
 	"sewer": [62.0, 100.0, -10.0, "the drain"],
 	"pit": [30.0, 4.0, -10.8, "the settling pit"],
@@ -106,7 +107,9 @@ const LINES := [
 	["tank", "house", "pipe", 5.0, [0.12], {}],
 	["tank", "west", "pipe", 5.0, [0.12], {}],
 	["kitchens", "sewer", "pipe", 8.0, [0.3], {"clean": false}],
-	["baths", "bowl", "pipe", 7.0, [0.2], {"clean": false}],
+	["baths", "bowlrim", "pipe", 3.0, [0.08], {"len": 112.0}],
+	["bowlrim", "bowl", "fall", 3.0, [], {}],
+	["baths", "bowl", "pipe", 4.0, [0.2], {"clean": false}],      # (hot, round and round under the Bowl's floor)
 	["bowl", "sewer", "pipe", 7.0, [0.3], {"clean": false}],
 	["house", "sewer", "pipe", 5.0, [0.3], {"clean": false}],
 	["west", "pit", "pipe", 5.0, [0.3], {"clean": false}],

@@ -5,6 +5,7 @@ const Cd := preload("res://citadel/cd_kit.gd")
 const Flow := preload("res://citadel/cd_flow.gd")
 const Parts := preload("res://citadel/cd_parts.gd")
 const Land := preload("res://citadel/cd_z_land.gd")
+const Plants := preload("res://citadel/cd_plants.gd")
 const WARM := Color(1.0, 0.78, 0.50)
 const COOL := Color(0.78, 0.88, 1.0)
 const EVE := {"role": "eve", "by": 0.0, "nogi": true}
@@ -376,7 +377,12 @@ static func pot(z: Node3D, p: Vector3, plant: String, h := 0.6, key := "gz.go", 
 	if solid:
 		k.sol_cyl(p, h * 0.42, h)
 	if plant != "":
-		z.grow().put(plant, p + Vector3(0, h * 0.92, 0), INF, s)
+		z.grow().put(plant, p + Vector3(0, h * (1.02 if lies(plant) else 0.92), 0), INF, s)
+
+
+## does it lie flat? (then it must be over the rim of its pot to be seen at all)
+static func lies(plant: String) -> bool:
+	return Plants.CARDS.has(plant) and str(Plants.CARDS[plant][2]) in ["mat", "pad"]
 
 
 ## a round lamp cut in a pattern, on a chain h long

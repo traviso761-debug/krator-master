@@ -19,7 +19,7 @@ func piece(nm: String, far := 0.0) -> Cd:
 
 
 # ------------------------------------------------------------------ lines
-const CLOSED := ["circle", "oct", "foil", "almond", "star"]
+const CLOSED := ["circle", "oct", "foil", "almond", "star", "chak"]
 const RISE := {"round": 1.0, "persian": 0.95, "ogee": 1.3, "horse": 1.32, "step": 0.9, "cusp": 1.02, "flat": 0.0, "trap": 0.0}
 
 
@@ -111,6 +111,11 @@ static func outline(kind: String, w: float, h: float, n := 8) -> PackedVector2Ar
 			for j in 8:
 				var t := TAU * (j + 0.5) / 8
 				p.append(Vector2(-sin(t) * a, h * 0.5 - cos(t) * h * 0.5) / Vector2(cos(PI / 8), 1.0))
+			return p
+		"chak":         # the stepped cross of the south
+			for q: Array in [[-0.36, 0.0], [-0.36, 0.16], [-0.68, 0.16], [-0.68, 0.32], [-1.0, 0.32], [-1.0, 0.68], [-0.68, 0.68], [-0.68, 0.84], [-0.36, 0.84], [-0.36, 1.0],
+					[0.36, 1.0], [0.36, 0.84], [0.68, 0.84], [0.68, 0.68], [1.0, 0.68], [1.0, 0.32], [0.68, 0.32], [0.68, 0.16], [0.36, 0.16], [0.36, 0.0]]:
+				p.append(Vector2(float(q[0]) * a, float(q[1]) * h))
 			return p
 		"foil":         # eight leaves round a circle
 			for q in 8:

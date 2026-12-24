@@ -171,7 +171,7 @@ static func behind(z: Node3D, a: Vector2, b: Vector2, at: Vector2, y0: float, y1
 		var fill := str(q[8])
 		if fill == "":
 			continue
-		var round_ := str(q[7]) in ["circle", "oct", "foil", "star", "almond"]
+		var round_ := Cd.CLOSED.has(str(q[7]))
 		var op := {"x": p.x - L * 0.5, "y": p.y, "w": q[5], "h": q[6], "head": q[7], "n": 24 if round_ else 8, "shut": true, "rev": "pt.bk", "deep": 0.46, "fill_d": 0.36, "fill": fill,
 			"orders": [[0.24 if not round_ else 0.10, -0.03, "pt.bk"], [0.06, 0.08, "gilt"]]}
 		if fill.begins_with("gl."):
