@@ -34,6 +34,8 @@ const GROUND_SIT := "sit_crosslegged"
 ## How they sit in company, the elders in council and half of the evening's: on the deck or the floor itself again, leaning
 ## in, nodding and counting points off on the fingers (ual_sit_talk is sat on a stool, the hips as high).
 const GROUND_TALK := "monk_debate_listen_seated"
+## How far apart two people in the evening's company are, to talk (metres).
+const COMPANY_M := 1.4
 
 ## Roles: count, trade key, clips and props at the two work spots, where they work, the crowd tier.
 const ROLES := [
@@ -458,6 +460,7 @@ func _make_people() -> void:
 		else:
 			p["seat_k"] = _diners
 			_diners += 1
+	_pair_company()
 	for p: Dictionary in people:
 		p["slots"] = _schedule(p)
 
@@ -625,25 +628,48 @@ func _meal_seat(p: Dictionary) -> Dictionary:
 
 
 ## The evening's company: the tree's grown-ups on the elders' council deck, the farmers on their floor, the children by
-## the hearth where they ate (their evening is an hour; a walk up a deck and back would take most of it); sitting and
-## talking.
+## the hearth where they ate (their evening is an hour; a walk up a deck and back would take most of it); in twos
+## (_pair_company), one sitting and one standing, turned to each other and talking.
 func _company_seat(p: Dictionary) -> Dictionary:
-	var k: int = p["i"]
-	var clip := GROUND_TALK if k % 2 == 0 else "ual_talk"
+	var c: Dictionary = (p["company"] as Dictionary).duplicate()
+	c["clip"] = GROUND_TALK if int(p["i"]) % 2 == 0 else "ual_talk"
+	return c
+
+
+## Who keeps company with whom: next to each other in their round (a farming couple, two on the deck, two children), drawn
+## together from their two seats to COMPANY_M apart and turned to each other. One left over turns to the last two.
+func _pair_company() -> void:
+	var rounds := {"deck": [], "floor": [], "hearth": []}
+	for p: Dictionary in people:
+		(rounds["floor" if bool(p["farm"]) else ("hearth" if bool(p["child"]) else "deck")] as Array).append(p)
+	for place: String in rounds:
+		var r: Array = rounds[place]
+		for k in r.size():
+			var a := _company_round(r[k])
+			var b := _company_round(r[(k ^ 1) if (k ^ 1) < r.size() else maxi(k - 1, 0)])
+			var to := (b - a).normalized()
+			var at := (a + b) * 0.5 - to * COMPANY_M * 0.5
+			var node := -1
+			if place == "floor":
+				at.y = ground.call("height_at", at.x, at.z)
+				node = _ground_spot(at)
+			else:
+				node = _nearest(at, _deck_rings[2 if place == "deck" else 1])
+			(r[k] as Dictionary)["company"] = {"at": at, "node": node, "face": atan2(to.x, to.z)}
+
+
+## A person's place in the round their company is drawn from: the farmers' and the children's seats at supper, the tree's
+## grown-ups evenly round the council deck.
+func _company_round(p: Dictionary) -> Vector3:
 	if bool(p["farm"]):
-		var fs: Dictionary = p["floor_seat"]
-		return {"at": fs["at"], "node": fs["node"], "face": fs["face"], "clip": clip}
+		return (p["floor_seat"] as Dictionary)["at"]
 	if bool(p["child"]):
-		var ms := _meal_seat(p)
-		ms["clip"] = clip
-		return ms
-	var k2: int = p["seat_k"]
+		return _meal_seat(p)["at"]
 	var d: Dictionary = (tree.get("decks") as Array)[2]
 	var base: Vector3 = tree.get("base")
-	var a2 := TAU * float(k2) / float(maxi(1, _diners))
+	var a2 := TAU * float(int(p["seat_k"])) / float(maxi(1, _diners))
 	var mid := (float(d["r_in"]) + float(d["r_out"])) * 0.5 + 0.6
-	var at2 := Vector3(base.x + cos(a2) * mid, float(d["y"]), base.z + sin(a2) * mid)
-	return {"at": at2, "node": _nearest(at2, _deck_rings[2]), "face": a2 + PI * 0.5, "clip": clip}
+	return Vector3(base.x + cos(a2) * mid, float(d["y"]), base.z + sin(a2) * mid)
 
 
 ## The day with its leaving hours set from the walks at this clock. A slot never begins before the one before it.
@@ -729,6 +755,7 @@ func warp(hour: float) -> void:
 		var pl := plan_for(p, hour)
 		p["pos"] = pl["at"]
 		p["yaw"] = pl["face"]
+		p["face"] = pl["face"]                  # (the way they stay turned: _move)
 		p["path"] = []
 		p["path_ids"] = []
 		p["path_kinds"] = []
