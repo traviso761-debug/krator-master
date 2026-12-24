@@ -963,7 +963,8 @@ func _chunk(k: int, fine: int) -> ArrayMesh:
 
 ## a surface with its smaller sizes made here: the project imports pictures without them
 static func _tex(name: String, what: String) -> ImageTexture:
-	var im := (load(TEX % [name, what]) as Texture2D).get_image()
+	# godot/data carries .gdignore, so the pack is never imported: read the webp itself
+	var im := Image.load_from_file(TEX % [name, what])
 	if im.is_compressed():
 		im.decompress()
 	im.generate_mipmaps()
