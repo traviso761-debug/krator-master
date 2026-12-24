@@ -2415,7 +2415,7 @@ func _update_water(cam: Vector3) -> void:
 		return
 	var t0 := Time.get_ticks_usec()
 	var lim := WATER_US if ready_once else WATER_LOAD_US
-	while not _water_todo.is_empty():
+	while not _water_todo.is_empty() and not _water_held():
 		var w: Array = _water_todo.pop_back()
 		if bool(w[1]):
 			_draw_stream(w[2])
@@ -2428,6 +2428,11 @@ func _update_water(cam: Vector3) -> void:
 			break
 	stats["lakes_drawn"] = _lake_nodes.size()
 	stats["streams_drawn"] = _stream_nodes.size()
+
+
+## whether the list waits (a subclass's lakes in the making)
+func _water_held() -> bool:
+	return false
 
 
 func _scan_water(cp: Vector2) -> void:

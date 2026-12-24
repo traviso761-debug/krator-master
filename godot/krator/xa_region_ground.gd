@@ -224,7 +224,7 @@ func _cache_skip() -> Array:
 		"mat_near", "_near_names", "_near_seen", "_near_eye", "_near_built", "near_lite_on",
 		# the lakes' sheet index and the dry list: built from region_lakes and the ground when a lake is first drawn, which
 		# may fall before or after the settle (a lake's sheet is drawn by the stream), so they are not state
-		"_sheet_of", "_sheet_rows", "_lake_family", "lakes_dry", "_wet_sheet",
+		"_sheet_of", "_sheet_rows", "_lake_family", "lakes_dry", "_wet_sheet", "sheet_workers", "_sheet_jobs",
 		# the town cuts' bins: town_cuts again, by square
 		"_town_bins",
 		# the cuts' bins: the lists again, by square, made when a height is first asked
@@ -2972,7 +2972,10 @@ func _lake(parent: Node3D, L: Dictionary) -> void:
 		_lake_stub(parent, L)
 		return
 	_wet_sheet[key] = true
-	_lake_sheet(parent, key, rows)
+	if sheet_workers and ready_once:
+		_sheet_start(parent, key, rows)
+	else:
+		_lake_sheet(parent, key, rows)
 
 
 ## a lake's other rows: drawn by its first row's sheet (a node all the same, so the water's scan holds them drawn)
@@ -3086,6 +3089,54 @@ func _lake_clipped(parent: Node3D, L: Dictionary) -> void:
 
 ## one lake's sheet (the header above): a mesh of the flooded cells at the level, under the lake's first row's name
 func _lake_sheet(parent: Node3D, key: String, rows: Array) -> void:
+	_sheet_node(parent, key, rows, _sheet_arrays(key, rows))
+
+
+## THE SHEETS ON A WORKER (2026-12-24): a big lake is a hundred thousand heights, 1 to 4 s in one frame at Erehwon and the
+## Labyrinth. Once the first ground stands, in a window, a sheet's arrays are made on a worker and its node filled in when they
+## are ready, SHEET_JOBS at a time, the water's list held meanwhile. Headless makes them in place (the tests count on it)
+const SHEET_JOBS := 2
+var sheet_workers := DisplayServer.get_name() != "headless" and not OS.get_cmdline_user_args().has("--no-sheet-workers")
+var _sheet_jobs: Array = []           # {task, node, key, rows, out}
+
+
+func _sheet_start(parent: Node3D, key: String, rows: Array) -> void:
+	var hold := Node3D.new()
+	hold.name = str((rows[0] as Dictionary)["id"])
+	parent.add_child(hold)
+	var out := [{}]      # the worker's alone until it is joined
+	var id := KWorkers.track(WorkerThreadPool.add_task(_sheet_work.bind(key, rows, out), false, "xa lake sheet"), "xa lake sheet")
+	_sheet_jobs.append({"node": hold, "key": key, "rows": rows, "out": out, "task": id})
+
+
+func _sheet_work(key: String, rows: Array, out: Array) -> void:
+	out[0] = _sheet_arrays(key, rows)
+
+
+func _sheet_poll() -> void:
+	for k in range(_sheet_jobs.size() - 1, -1, -1):
+		var job: Dictionary = _sheet_jobs[k]
+		if not WorkerThreadPool.is_task_completed(int(job["task"])):
+			continue
+		KWorkers.join(int(job["task"]))
+		_sheet_jobs.remove_at(k)
+		var hold: Variant = job["node"]      # (let go by a scan meanwhile: the eye has left)
+		if is_instance_valid(hold) and not (hold as Node).is_queued_for_deletion():
+			_sheet_node(hold as Node3D, job["key"], job["rows"], (job["out"] as Array)[0])
+
+
+func _update_water(cam: Vector3) -> void:
+	if not _sheet_jobs.is_empty():
+		_sheet_poll()
+	super._update_water(cam)
+
+
+func _water_held() -> bool:
+	return _sheet_jobs.size() >= SHEET_JOBS
+
+
+## the arrays of a lake's sheet (pure: a worker calls it): {arr (empty: nothing floods), cxm, czm, level, cell, n_wet, open_n, ms}
+func _sheet_arrays(key: String, rows: Array) -> Dictionary:
 	var t0 := Time.get_ticks_msec()
 	var level := float((rows[0] as Dictionary)["level"])
 	var x0 := INF
@@ -3199,8 +3250,7 @@ func _lake_sheet(parent: Node3D, key: String, rows: Array) -> void:
 					open_n += 1
 				CL.append(Color(1.0, 1.0, 1.0, a))
 	if V.is_empty():
-		super._lake(parent, rows[0])
-		return
+		return {"arr": []}
 	# Godot's front faces wind clockwise ((v1 - v0) x (v2 - v0) . N < 0): (0,0),(1,0),(1,1) in (x, z) gives -y, so these face up
 	var arr := []
 	arr.resize(Mesh.ARRAY_MAX)
@@ -3208,8 +3258,15 @@ func _lake_sheet(parent: Node3D, key: String, rows: Array) -> void:
 	arr[Mesh.ARRAY_NORMAL] = N
 	arr[Mesh.ARRAY_TEX_UV] = UV
 	arr[Mesh.ARRAY_COLOR] = CL
+	return {"arr": arr, "cxm": cxm, "czm": czm, "level": level, "cell": cell, "n_wet": n_wet, "open_n": open_n, "ms": Time.get_ticks_msec() - t0}
+
+
+func _sheet_node(parent: Node3D, key: String, rows: Array, A: Dictionary) -> void:
+	if (A["arr"] as Array).is_empty():
+		super._lake(parent, rows[0])
+		return
 	var am := ArrayMesh.new()
-	am.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arr)
+	am.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, A["arr"])
 	var mat := ShaderMaterial.new()
 	mat.shader = STILL_SHADER
 	KWaterBake.shore_material(mat)   # the shore (krator/water_bake.gd; --no-water-shore off)
@@ -3217,16 +3274,16 @@ func _lake_sheet(parent: Node3D, key: String, rows: Array) -> void:
 		KWaterBake.clear_material(mat, 2.0)
 	mat.set_shader_parameter("colour", lake_colour)
 	mat.set_shader_parameter("roughness", 0.05)
-	mat.set_shader_parameter("edge_fade", open_n > 0)
+	mat.set_shader_parameter("edge_fade", int(A["open_n"]) > 0)
 	var mi := MeshInstance3D.new()
 	mi.name = str((rows[0] as Dictionary)["id"])
 	mi.mesh = am
 	mi.material_override = mat
 	mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	mi.position = Vector3(cxm, level, czm)
+	mi.position = Vector3(float(A["cxm"]), float(A["level"]), float(A["czm"]))
 	mi.set_meta("lake_sheet", key)
 	parent.add_child(mi)
-	sheet_stats[key] = {"cells": n_wet, "cell": cell, "ms": Time.get_ticks_msec() - t0}
+	sheet_stats[key] = {"cells": A["n_wet"], "cell": A["cell"], "ms": A["ms"]}
 	stats["lakes"] = int(stats.get("lakes", 0)) + 1
 
 
