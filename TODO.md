@@ -172,6 +172,25 @@ people with no hinterland** — should Jabal have one, or does it eat Xanadu's b
   - `5.1e22` (`Sphere 27` exterior): `39` sinuous dendritic Ria & Shroudhills rivers (`sin = 1.29–1.51`) with stream-power valley erosion, `x ≈ 702` `"Iron Gates"` hogback sill & `4,210 m³/s` water-gap (`Heartland` `BSk`/`Csa` rain-shadow), `Farside` `55–96 km` seaward foreland (`Farport` at `(248, 585)` `+212 m` above `(243, 586)` harbour), `Crook` `4` drowned calderas + `18` gorge rivers (`9111–9128`), and `Sphere 27` polygons/pins.
   - `5.1e23` (`DATA.canals` / `canals.json` + interactive `Canals` layer + settlement fit): `22` engineered lock, boat-lift, summit-pound & polder canals (`3,171.1 km`, `203` locks) across Eternal State (`8`), Ria Civilization (`7`), Empire of Iziz (`2`), Hykkousoi League (`2`), and Kingdom of Voth (`3`); `4` disjoint `[D]` micro-surgeries (`Almua` spit + `r863 Dip Rivrh`, `The Beacon` `+868 m` knoll, `Dalab` `Wind Bruk` delta grading, `Locus` `r_locus_delta` scarp stream); `7` `[B]`/`[D]` pin relocations; and `13` newly registered settlement pins in `60-settlements.js`. (`359` checks pass in `test_smodel.py`; the downstream pages of `biomes/firebliss`, `settlements/strongwall` & `settlements/thalaba` were left for the all-builds rebuild, dropped with the HTML retirement on 2026-12-14.)
 
+## With the next sim work *(the owner, 2026-12-24)*
+
+- **People in the simulated towns walk on the spot after a clip that plays once** (found with the crowd's activity clips). The
+  sim stops someone and gives them a clip such as `give`: it plays once, then they walk on the spot until their next task.
+  `KCharFigure.play` goes back to `looping`, the last clip that loops, which is the walk that brought them, and
+  `step_external_pool` (`godot/krator/sim_crowd.gd`) never resets it. Measured there: all 20 play-once clips tried end in
+  `walk`, from 0.7 s (`ual_pickup_table`) to 12 s (`agree`) after they start.
+  - Where: Skywatch (`_clip_for_citizen_activity`), Girder and Mav's Refuge (`_work_clip_and_prop`), Skyroost (`ROLES`), the
+    monastery's noon drill (`attack`, `ov_monastery_sim.gd`) and the Thunderdome's standing fans (`STAND_CLIPS`). By their code,
+    Esper, Erewhon, Battered Port, the isles and Loj Twenny are clear of it: their people stand in `idle`.
+  - The fix: before each `fig.play` in `step_external_pool`, set `looping` to `idle` on a `KCharFigure` that is not moving, as
+    `step_crowd` does. Tried on a scratch copy: all 20 then end standing.
+  - The same look from another cause: `_resolve_anim` gives `walk` for a clip the checkout lacks, to someone standing too (seen
+    with `laugh_stand`). Give them `idle`.
+  - To decide: once fixed, a worker does `axe_chop` or `ual_water` once and stands until the next task. Work clips may want
+    playing again after a pause.
+  - Prove it: a check on the pool in `godot/tests/character/crowd_activity_test.gd` beside the scripted crowd's (it fails
+    today), the tests of those six places, and frames of one of them before and after.
+
 ## With the native-crop rule *(the owner, 2026-11-12; `openworld/TRADE-SCOPE.md` section 2.5)*
 
 - **Rework the isle demo's crops.** Under the native-crop rule cacao is the Vale's, so the Ring Isles can no longer grow
