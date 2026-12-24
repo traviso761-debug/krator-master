@@ -197,6 +197,9 @@ uniform vec3 terrace_wall = vec3(0.060, 0.052, 0.040);    // linear: the dry-sto
 // the parent's surface from 0.725 (its outer edge lies past that). The main camera's, so the shadow pass draws the same ground
 uniform float morph_on = 0.0;
 
+#ifdef BIOME_SOILS
+#include "res://shaders/lib/near_ground_at.gdshaderinc"      // the ground at a walker's feet (krator/near_ground.gd)
+#endif
 void vertex() {
 	if (morph_on > 0.5 && CUSTOM3.y > 0.0) {
 		vec3 wv = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz;
@@ -212,6 +215,19 @@ void vertex() {
 	v_lith = CUSTOM0;
 	v_bed = CUSTOM1;
 	v_terr = CUSTOM2;
+#ifdef BIOME_SOILS
+	vec3 ng_w = v_w;
+	vec4 ng_c = v_c;
+	vec3 ng_n = v_n;
+	vec4 ng_a = v_clim;
+	vec4 ng_t = v_terr;
+	VERTEX = ng_vertex(VERTEX, MODEL_MATRIX, ng_w, ng_c, ng_n, ng_a, ng_t);
+	v_w = ng_w;
+	v_c = ng_c;
+	v_n = ng_n;
+	v_clim = ng_a;
+	v_terr = ng_t;
+#endif
 }
 
 // the megabreccia's rocks (linear albedo at a mid luminance; the texture's own luminance scales them)
@@ -350,6 +366,12 @@ void fragment() {
 	if (rock_triplanar > 0.5) {
 		up = min(up, mix(up, face_up, smoothstep(0.58, 0.40, face_up)));
 	}
+#ifdef BIOME_SOILS
+	// (where the sun only grazes a wall the shadow map cannot tell lit from dark, and drew it in dots; the light is all but gone there)
+	k_sun_shade *= mix(smoothstep(0.0, 0.17, dot(v_n, sun_w)), 1.0, smoothstep(0.60, 0.80, v_n.y));
+	vec4 ng = ng_light(v_w, INV_VIEW_MATRIX[3].xyz);
+	k_sun_shade *= ng.z;
+#endif
 	float soft = slope_soft * mix(1.0, slope_soft_far, smoothstep(slope_far.x, slope_far.y, length(v_w - INV_VIEW_MATRIX[3].xyz)));
 	// the west expansion's masks (0 everywhere else): in the bare-rock country the drawn world's slope shift (which keeps its
 	// hills grassed) is taken back and the far softening halved, so the Rift's walls stand as rock over scree
@@ -374,6 +396,7 @@ void fragment() {
 	float macro = vn(v_w.xz * macro_scale) * 0.6 + vn(v_w.xz * macro_scale * 3.7) * 0.4;
 #ifdef BIOME_SOILS
 	float sand = 0.0;
+	macro = vn((v_w.xz + noise_off) * macro_scale) * 0.6 + vn((v_w.xz + noise_off) * macro_scale * 3.7) * 0.4;      // (the scene's place, so the bounds it moves stay put through a rebase)
 #else
 	float sand = smoothstep(0.35, 0.75, macro * (0.55 + 0.45 * v_c.g)) * (1.0 - steep);
 #endif
@@ -385,7 +408,7 @@ void fragment() {
 	float far_k = smoothstep(40.0, 260.0, eye_d0) * 0.55;
 #ifdef BIOME_SOILS
 	// (the 4 mm, and lf after it: nothing the ground does not need itself is worked out before it and held through it)
-	BsGround bs = bs_ground(vec3(p.x, v_w.y, p.y), vec3(v_w.x + (noise_off.x + 0.004), v_w.y, v_w.z + (noise_off.y + 0.004)), dFdx(v_w), dFdy(v_w), v_n, up,
+	BsGround bs = bs_ground(vec3(p.x, v_w.y, p.y), vec3(v_w.x + (noise_off.x + 0.004), v_w.y, v_w.z + (noise_off.y + 0.004)), dFdx(v_w) * NG_SHARP, dFdy(v_w) * NG_SHARP, v_n, up,
 		clamp(v_c.r, 0.0, 1.0), eye_d0, (1.0 - clamp(v_c.b * 1.4, 0.0, 1.0)) * (1.0 - smoothstep(25.0, 140.0, eye_d0)), macro);
 	float lf = far_lite_d > 0.0 ? 1.0 - smoothstep(0.7 * far_lite_d, far_lite_d, eye_d0) : 1.0;
 	vec3 alb = bs.alb;
@@ -1166,8 +1189,8 @@ vec2 forest_tilt = vec2(0.0);
 	vec2 tn = clamp(nr.rg * 2.0 - 1.0, vec2(-1.0), vec2(1.0)) * detail * smoothstep(0.25, 0.5, up);
 	// top-projected detail: tilt the world normal by the texture's xy (the mesh has no tangents), then into view space
 #ifdef BIOME_SOILS
-	AO = mix(bs.occ, 1.0, snow);
-	vec3 nw = normalize(v_n + bs.lean * (1.0 - 0.8 * snow) + vec3(forest_tilt.x, 0.0, forest_tilt.y) * forest_k + vec3(relief_t.x, 0.0, relief_t.y) + vec3(sward_t.x, 0.0, sward_t.y));
+	AO = mix(bs.occ, 1.0, snow) * ng.w;
+	vec3 nw = normalize(v_n + bs.lean * (1.0 - 0.8 * snow) + vec3(ng.x, 0.0, ng.y) + vec3(forest_tilt.x, 0.0, forest_tilt.y) * forest_k + vec3(relief_t.x, 0.0, relief_t.y) + vec3(sward_t.x, 0.0, sward_t.y));
 #else
 	vec3 nw = normalize(v_n + vec3(tn.x, 0.0, tn.y) * 0.55 + vec3(forest_tilt.x, 0.0, forest_tilt.y) * forest_k + vec3(relief_t.x, 0.0, relief_t.y) + vec3(sward_t.x, 0.0, sward_t.y));
 #endif

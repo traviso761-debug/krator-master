@@ -140,19 +140,24 @@ static func table(rules: Dictionary, map: Dictionary, pack: Dictionary) -> Image
 		var row := ids.size() + i
 		var e := border(rules, pairs[i])
 		var c: Dictionary = (rules["carriers"] as Dictionary)[e["carried_by"]]
-		var band := float(e["band_m"])
-		var amp := float(c["edge_m"]) if c.has("edge_m") else band * float(c["edge_of_band"])
-		var size := float(c["edge_size_m"]) if c.has("edge_size_m") else float(e.get("size_m", 140.0))
-		var soft := float(c["soft_m"]) if c.has("soft_m") else band * float(c["soft_of_band"])
-		var bw := float(c["between_m"]) if c.has("between_m") else band * float(c["between_of_band"])
+		var bw := float(c["between_m"]) if c.has("between_m") else float(e["band_m"]) * float(c["between_of_band"])
+		var ln := line_of(e, c)
 		var bt: Variant = e.get("between")
-		img.set_pixel(0, row, Color(float(ids.find(e["a"])), float(ids.find(e["b"])), amp, 1.0 / size))
-		img.set_pixel(1, row, Color(soft, float((bt as Dictionary)["share"]) if bt is Dictionary else 0.0, bw, 0.0))
+		img.set_pixel(0, row, Color(float(ids.find(e["a"])), float(ids.find(e["b"])), ln[0], ln[1]))
+		img.set_pixel(1, row, Color(ln[2], float((bt as Dictionary)["share"]) if bt is Dictionary else 0.0, bw, 0.0))
 		if bt is Dictionary:
 			var q: Dictionary = bt
 			soil.call(row, 2, q, _lin(q["dark"]), _lin(q["light"]), float(q["keep"]))
 			img.set_pixel(5, row, mean.call(q))
 	return img
+
+
+## a border's line, by its carrier: how many metres it wanders, one over the size of its bends, how many metres soft it is
+static func line_of(e: Dictionary, c: Dictionary) -> PackedFloat32Array:
+	var band := float(e["band_m"])
+	return PackedFloat32Array([float(c["edge_m"]) if c.has("edge_m") else band * float(c["edge_of_band"]),
+		1.0 / (float(c["edge_size_m"]) if c.has("edge_size_m") else float(e.get("size_m", 140.0))),
+		float(c["soft_m"]) if c.has("soft_m") else band * float(c["soft_of_band"])])
 
 
 ## the real height where the warmest month of the year stays at 0 C, by the scale model: a pixel a cell of 1,024 m, in the map's own

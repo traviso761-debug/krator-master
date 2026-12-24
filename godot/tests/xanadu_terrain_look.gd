@@ -6,6 +6,8 @@ extends SceneTree
 ## --views=a,b     only these: names of VIEWS, PLACES or BORDERS, or places, borders, all (VIEWS otherwise)
 ## --at=<name>:<x>,<z>,<up>,<x>,<z>,<up>[,<fov>]   another view: the eye, then what it looks at (the sphere's frame, metres over the ground)
 ## --states=off,on,biomes,slots,dished   which grounds: as it is, by the rules, and the rules' own maps (bs_debug)
+## --states=laid   the scene as it lays itself, nothing swapped: with --soils the biomes' ground, the near ground at the walker's feet
+##                 (krator/near_ground.gd) and the plants by the rules; without it the world as it is
 ## --frames=<n>    frames drawn before a picture is kept (6)     --hour=<h> (8.6)
 ## On software Vulkan (no card) with GALLIVM_PERF=no_aos_sampling: its quick filter rounds the control map to 8 bits, and faint panels of
 ## 64 m show on the snow.
@@ -22,8 +24,8 @@ const VIEWS: Array[Array] = [
 	["throne_vale", -233500.0, -71000.0, 400.0, -230200.0, -73600.0, 0.0, 55.0],
 	["high_rift", -155334.0, -59682.0, 408.0, -156704.0, -56736.0, 0.0, 55.0],
 ]
-## the places the owner named on 2026-12-23. From bowl down they look at tiles that only claude/gx-west-bbdc7f has, and nobody has the
-## High Rift's yet (the plan's sections 4 and 5): without its tiles a place's land is the coarse layer's
+## the places the owner named on 2026-12-23. Each needs its tiles (openworld/xanadu-sphere/tools: bake_se_expansion.py,
+## bake_west_expansion.py, bake_high_rift_expansion.py): without them a place's land is the coarse layer's
 const PLACES: Array[Array] = [
 	["xanadu", -238929.0, -61045.0, 411.0, -241056.0, -62432.0, 0.0, 55.0],
 	["oidong", -203021.0, -57026.0, 408.0, -205152.0, -54944.0, 0.0, 55.0],
@@ -109,10 +111,11 @@ func _run() -> void:
 	scene.set("walk_mode", false)
 	if scene.get("host") != null:
 		(scene.get("host") as Object).call("set_chrome", false)
-	shader_off = load("res://esper/es_ground.gdshader")
-	mat.shader = shader_off
-	print("soils ", BiomeSoils.switch_on(mat, region.get("off"), states.any(func(s: String) -> bool: return DEBUG.has(s))))
-	shader_on = mat.shader
+	if states != (["laid"] as Array[String]):
+		shader_off = load("res://esper/es_ground.gdshader")
+		mat.shader = shader_off
+		print("soils ", BiomeSoils.switch_on(mat, region.get("off"), states.any(func(s: String) -> bool: return DEBUG.has(s))))
+		shader_on = mat.shader
 	for v in views:
 		await _view(v)
 	print("done: ", out_dir)
@@ -139,10 +142,12 @@ func _view(v: Array) -> void:
 		await process_frame
 	print("%s: settled %s in %.0f s, the eye %.0f m up at %.0f m" % [v[0], region.call("is_settled"), (Time.get_ticks_msec() - t0) / 1000.0, v[3], ye])
 	for s in states:
-		_ground(s)
+		if s != "laid":
+			_ground(s)
 		for i in 3:
 			await process_frame
 		RenderingServer.render_loop_enabled = true
+		await _near_and_meadow()
 		var gpu: Array[float] = []
 		var t1 := Time.get_ticks_msec()
 		for i in frames:
@@ -154,6 +159,21 @@ func _view(v: Array) -> void:
 		var g := gpu.slice(mini(3, gpu.size() - 1))
 		g.sort()
 		print("  %s_%s.png  gpu %.2f ms a frame, %.1f s for %d frames" % [v[0], s, g[g.size() / 2], (Time.get_ticks_msec() - t1) / 1000.0, frames])
+
+
+## the near ground's maps drawn and the meadow grown, where the scene has them (only the maps are drawn meanwhile)
+func _near_and_meadow() -> void:
+	var near: Node3D = scene.get("near_ground")
+	var sward: Object = scene.get("grass")
+	var t0 := Time.get_ticks_msec()
+	root.disable_3d = true
+	for i in 600:
+		await process_frame
+		if i > 6 and (near == null or bool(near.call("settled"))) and (sward == null or not bool(sward.call("is_busy"))):
+			break
+	root.disable_3d = false
+	if near != null or sward != null:
+		print("  near ground %s, meadow %s, after %.1f s" % [near.get("reach") if near != null else "none", sward.get("stats") if sward != null else "none", (Time.get_ticks_msec() - t0) / 1000.0])
 
 
 ## the ground drawn one way or the other: its shader swapped, and the near and far builds made again from it

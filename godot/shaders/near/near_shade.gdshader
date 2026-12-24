@@ -1,0 +1,73 @@
+// The near ground's second pass (krator/near_ground.gd): how much of the sun and of the sky each place sees past the relief round it and
+// past the loose stones, so a lump, a crack and a stone's foot are dark where they should be, at one read a pixel. It is drawn over again a
+// tile at a time, all the way round every few seconds, for the sun moves.
+shader_type canvas_item;
+render_mode unshaded, blend_disabled;
+#include "res://shaders/lib/klight.gdshaderinc"
+#include "res://shaders/lib/near_ground.gdshaderinc"
+
+uniform ivec3 ng_window = ivec3(0, 0, 4);      // as in near_lie
+uniform sampler2D ng_here : filter_linear, repeat_enable;      // the map this one shades
+uniform vec3 sun_w = vec3(0.0, 1.0, 0.0);
+uniform vec2 noise_off = vec2(0.0);      // the local frame's zero in the scene's
+
+void fragment() {
+	ivec2 px = ivec2(floor(FRAGCOORD.xy));
+	ivec2 t = ng_window.xy + ((px / 128 - ng_window.xy) & ivec2(7));
+	float tx = float(ng_window.z) / 128.0;
+	float span = float(ng_window.z) * 8.0;
+	vec2 s = vec2((t * ng_window.z) & ivec2(255)) + (vec2(px & ivec2(127)) + 0.5) * tx;
+	vec3 n;
+	float leave;
+	vec4 w;
+	float y = ng_land(s, n, leave, w);
+	float h0 = textureLod(ng_here, s / span, 0.0).r;
+	vec2 dir = normalize(sun_w.xz + vec2(1.0e-5, 0.0));
+	float climb = max(sun_w.y, 0.02) / max(length(sun_w.xz), 1.0e-3) + dot(n.xz, dir) / max(n.y, 0.3);      // how fast a ray to the sun rises off this slope
+	float over = 0.0;
+	for (int i = 1; i <= 14; i++) {
+		float x = tx * (0.85 * float(i) + 0.11 * float(i * i));
+		float h = textureLod(ng_here, (s + dir * x) / span, 0.0).r;
+		over = max(over, (h - h0 - climb * x) / (0.35 * tx * climb + 0.0015 + 0.045 * x));
+	}
+	float sun = 1.0 - clamp(over, 0.0, 1.0);
+	// the sky, from how far the ground stands up round it, near and a little wider
+	float shut = 0.0;
+	for (int i = 0; i < 12; i++) {
+		float a = 6.2831853 * (float(i) + (i < 6 ? 0.0 : 0.5)) / 6.0;
+		float x = i < 6 ? 2.0 * tx : 5.5 * tx;
+		float h = textureLod(ng_here, (s + x * vec2(cos(a), sin(a))) / span, 0.0).r;
+		float e = max(h - h0, 0.0) / x;
+		shut += e / sqrt(1.0 + e * e) * (i < 6 ? 0.55 : 0.45);
+	}
+	float sky = clamp(1.0 - 0.95 * shut / 6.0, 0.25, 1.0);
+	// the stones: the boulders and the large on both maps, the middling on the fine one alone
+	for (int l = 0; l < (tx < 0.05 ? 3 : 2); l++) {
+		int o = l == 0 ? 3 : l - 1;
+		int far = l == 0 ? 1 : 2;
+		vec2 c = s / ng_cell(o);
+		ivec2 i = ivec2(floor(c));
+		for (int k = 0; k < (2 * far + 1) * (2 * far + 1); k++) {
+			ivec2 j = i + ivec2(k % (2 * far + 1) - far, k / (2 * far + 1) - far);
+			vec2 mid = (vec2(j) + 0.5) * ng_cell(o);
+			vec4 q = ng_stone(j, o, textureLod(ng_wide, mid / NG_WIDE, 0.0).b);
+			if (q.z <= 0.0) {
+				continue;
+			}
+			vec2 e = s - (vec2(j) + q.xy) * ng_cell(o);
+			float r = q.z;
+			float high = r * 0.80;      // (what of it stands out of the soil)
+			float along = -dot(e, dir);
+			float side = abs(dot(e, vec2(-dir.y, dir.x)));
+			float run = clamp(along * climb / high, 0.0, 1.0);      // its shadow narrows out to where the ray clears its top
+			float edge = 0.5 * tx + 0.10 * r;
+			float dark = (1.0 - smoothstep(r * (0.90 - 0.45 * run) - edge, r * (0.90 - 0.45 * run) + edge, side)) * step(-0.6 * r, along) * (1.0 - smoothstep(0.70, 1.0, run));
+			sun *= 1.0 - 0.92 * dark * min(r / tx, 1.0);
+			sky *= 1.0 - 0.62 * exp(-max(length(e) - 0.85 * r, 0.0) / (0.38 * r)) * min(r / tx, 1.0);
+		}
+	}
+	// (by night the light comes from the moons and the giant, any way: only the sky counts. The ranges' and the clouds' shade is here for the
+	// blades and the stones, which would each ask for it a hundred times over)
+	vec2 at = vec2(t * ng_window.z) + (vec2(px & ivec2(127)) + 0.5) * tx - noise_off;
+	COLOR = vec4(mix(1.0, sun, smoothstep(0.0, 0.05, sun_w.y)), sky, klight_sun(vec3(at.x, y + h0, at.y)), 1.0);
+}

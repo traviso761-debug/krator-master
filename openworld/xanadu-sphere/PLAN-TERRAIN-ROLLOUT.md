@@ -17,8 +17,8 @@ biome is where. A new biome is a new row, never a new block in the shader. It is
 | T1 | Time it on the owner's card | **needs the owner's machine** |
 | T2 | Grass, bushes, trees and loose stones read the same rules | next |
 | T3 | On by default | after T1 and T2 |
-| T4 | Detailed land under the places that still stand on the coarse layer | **30 of 35 tiles are on `claude/gx-west-bbdc7f`**; five left |
-| T5 | Cliffs with real shape near the eye (their light and colour are done) | after T3; the biggest gain left |
+| T4 | Detailed land under all fifteen places | done 2026-12-24. **Each machine bakes its own** (section 5) |
+| T5 | Shape near the eye: the ground, then the cliffs (their light and colour are done) | the ground: section 5. The cliffs: after T3; the biggest gain left |
 | T6 | Wear: trails, banks, runoff | after T3 |
 | T7 | The station scenes (the testbed) read the same table | last |
 
@@ -74,20 +74,20 @@ ore veins if the row asks.
 
 ## 3. The biomes
 
-"Detail" is the share of the place on 16 m land, by its outline: today, and with the western branch merged. The rest stands on the 128 m
-layer: it gets its soils now and its shape in T4.
+"Detail" is the share of the place on 16 m land, by its outline: with this branch's own bakes on 2026-12-23, and now, with the western
+branch's and the High Rift's (T4) run as well. What is not on it stands on the 128 m layer.
 
 | Place | Its ground | Its rock | Detail |
 |---|---|---|---|
 | Xanadu | dark forest soil under green-gold grass, pumice at the water, red scoria under cliffs | tuff and basalt, bedded | 100% |
-| Oidong | granite grit and moss under meadow | pale granite with white marble | 94% |
+| Oidong | granite grit and moss under meadow | pale granite with white marble | 94% → 100% |
 | Opal Valley | brown ash and green moss, rust ironstone slopes, blue-white sinter in the wet | ochre tuff with opal seams, the station's own | 100% |
 | Twins | black ash, rust scoria, grey dust in the hollows, almost no grass | basalt and obsidian, bedded | 100% |
 | Catch | brown gravel, orange sand drawn out by the wind, white soda pans, dark varnished scree | pale lake beds | 100% |
 | Bowl | warm sand and grit, cracked red playa, grass along its wet edge (over a metre of rain a year there) | red-ochre sandstone ledges | 0% → 100% |
 | Stalker Range | grey broken rock, lichen low down, pale frost-split dust high up | gneiss with basalt, banded | 21% → 100% |
 | SE outer wall | brown grit, gold tussock, river cobble | shattered grey and rust breccia | 62% → 100% |
-| High Rift | brown gravel, red cobble, white travertine at the springs, black lava scree | russet beds cut by steel-dark fault faces | 0% |
+| High Rift | brown gravel, red cobble, white travertine at the springs, red-brown scree | russet rock cut by steel-dark fault faces | 0% → 100% |
 | Rift | jungle litter and moss, ochre mud by the rivers, woods down to the floor | dark basalt with laterite | 42% → 100% |
 | Rift rim, north (glass) | dark peat and pale lichen under short turf, tan scree | brown-grey gneiss | 27% → 100% |
 | Rift rim, south (black) | blue-black gravel, black peat, dark turf | faces polished like steel | 33% → 100% |
@@ -116,18 +116,10 @@ Labyrinth, Firebliss and the Copper Glacier were baked and dressed there. It cha
 
 It also moved the Labyrinth's gate onto the Labyrinth's ground: it stands in the Kimr's country, which now borrows that row.
 
-**How the two join.** Tried in scratch on 2026-12-24 with everything on both branches. It compiles, and six views were drawn there with the
-soils off and on: the lava vent from afar and near, a glacier's snout, the slot canyons, the Rift's jungle and a ledge of the rim. Off, that
-branch's vent, lava and ice stand as it draws them. On, the vent lies in Firebliss's ash and red scoria, and the canyons have their dark
-cap, red ribs and snow.
-
-The ground's shader conflicts in three places. Keep that branch's lines as they are, and under `BIOME_SOILS`:
-
-- the woods' share takes `bs_flats` where that branch takes `west.r`, and the biome's own share after it;
-- its ice block is left out (the rules draw the ice), its vent, cinders and lava stay.
-
-Without `--soils` the result is that branch's file to the letter. `xanadu_open.gd` conflicts once, over two blocks of stations: keep both.
-Then **bake the control map again**: its relief is read from the wider coarse sheet, and it then keeps the new stations on their own ground.
+**The two are one since 2026-12-24** (merge 89ee34c55). With the soils off, that branch's vent, lava and ice stand as it draws them: without
+`--soils` the ground's shader is that branch's file to the letter. On, the vent lies in Firebliss's ash and red scoria, the canyons have
+their dark cap, red ribs and snow, and the rules draw the ice in place of its own block. The control map was baked again on the wider
+coarse sheet, and keeps the new stations on their own ground.
 
 **Its list of weak points, and where they are met:**
 
@@ -179,9 +171,32 @@ by region (`palette_at`), the Rift's plants lent to the open country. Merge it f
 
 **T3. On by default.** `--soils` becomes `--no-soils`, and the Twins' and Opal Valley's own shader blocks move into their rows.
 
-**T4. The land itself.** The western branch has 30 more 16 km tiles and the wider coarse sheet. Five are left, for the High Rift and
-Oidong's last corner: (-11,-4), (-12,-4), (-12,-3), (-10,-4) and (-11,-3). At the speed measured here (about 26 s a tile) that is a
-few minutes' bake with that branch's own tool and a new list of tiles. Without them hills are smooth and cliffs are ramps.
+**T4. The land itself: done 2026-12-24.** All fifteen places stand on 16 m land: 53 tiles, seven of them new, under the High Rift, Oidong's last
+corner and the Godthrone's. The tiles are git-ignored, so **each machine bakes its own, once, after the SE and the western bakes**:
+
+```
+python openworld/xanadu-sphere/tools/bake_high_rift_expansion.py
+python openworld/xanadu-sphere/tools/bake_high_rift_expansion.py --check
+```
+
+(410 s here on four slow cores for the tiles, the seams and the merge, and 226 s more for a longer round of stitching, which a fresh run now
+does in one go; that run whole has not been timed.) It cures what the owner saw there on 2026-12-24, "some linear and square artifact on high
+rift", and most of it was in every place on the coarse layer:
+
+| What was seen | Why | The cure |
+|---|---|---|
+| straight creases, saw teeth along rims | a height every 128 m, joined by straight lines | seven tiles; and `xa_region_ground.gd` reads the coarse layer as a smooth surface (a cubic B-spline) wherever it still shows |
+| square and eight-sided pits, streams with corners | the scale model's own pixels, 100 m of drawn ground each | the tiles round its steps, let its outlines wander by less than a pixel, and stand each wall over its talus (`NaturalLand`) |
+| walls sunk under the lakes' rims | the shore's grading, made for hills, cut cones back into 2,500 m walls | it shapes a wall's foot alone |
+| a straight step of up to 924 m where the baked ground ends | nothing joined a tile's open side to the coarse layer | brought together: 0.15 m at most now |
+| straight ridges to the horizon | the coarse layer stopped there and its last column ran on; so did the scale model past its south and east ends | 512 more columns, and a rolling upland past the map's end |
+| stripes of climate, in 23 tiles and most of the coarse layer | each bake read rain and warmth in a box of its own | read again from the model (`mend_climate()`; no ground is moved) |
+| rims drawn round as with a pen, even lines and rows of dots on the walls | black scree along every rim, a brick-bedded picture on rock without beds, cracks thinner than a pixel | the row's own colours and rock; a crack fades out as it goes under a pixel |
+
+Left as they are: the SE's tiles (-11,-5) and (-12,-5) keep eight-sided pits, the southern part of (-16..-13,-3) lies past the map's end on
+run-on heights, and two western edge tiles, (-21,-7) and (-21,-6), end in steps of 300 m. All are other bakes' tiles, and stations stand on
+some: baking them again is the owner's word. The scree of the other rows was looked at for the same fault: none is as black against its rock
+but the Catch's (varnished, by its notes) and the Godthrone's (black by ruling).
 
 **T5. Cliffs.** Beds, cracks and ledges are drawn now, but only as light and colour: against the sky, or from 30 m, a face is still smooth.
 The western session found the same thing on its own and calls it the biggest gain left: detail that follows the fall line and the
@@ -196,6 +211,9 @@ world around it match.
 
 ## 6. The checks
 
+- `bake_high_rift_expansion.py --check` (24 checks, each with its negative): no seam steps over 0.2 m, no open side stands off the coarse
+  layer, no crease along its cells, no more wall along the model's pixels than chance gives, no climate run on.
+- `godot/tests/xanadu_wide_smooth_test.gd` (headless, 6 checks): the coarse layer's creases, against the straight reading.
 - `bake_terrain_control.py --check` (20 checks, with their negatives): the map is the rules' own, every built station keeps its own ground,
   no border steps more than 0.30 in 60 m, scree falls from the upper side, what climbs by the hollows is in them, and snow lies where the
   model stays frozen (98.7% of the map).
@@ -211,8 +229,8 @@ world around it match.
 
 ## 7. For the owner to decide
 
-1. **The Godthrone loses its white cap.** It is a landmark, seen from everywhere, and it turns black by its own plan (section 3: airless,
-   "no snowfall to speak of"). To keep the cap its row needs an `ice_m` and one new key, since the rules lay no snow where none falls.
+1. **Decided, 2026-12-24: "godthrone tip will be ti-basalt black".** The white cap goes. From 13,000 m up the rock, its first bed and its scree
+   are titanium basalt (`#040506` to `#17191f`). Close to, it is black; from 17 km the air between lightens it, as it does every far thing.
 2. **Snow elsewhere** lies where the climate keeps it. Xanadu keeps none. The Labyrinth, the Copper Glacier and Firebliss gain most.
 3. **Far woods.** Xanadu keeps them up every hill (the ruling of 2026-12-07). The rules take them off the Catch, the Bowl, the Stalker
    Range and the SE outer wall, and thin them elsewhere.

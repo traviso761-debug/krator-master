@@ -21,6 +21,8 @@ extends "res://esper.gd"
 const SiteGate := preload("res://xanadu/xa_site_gate.gd")
 const XaRegion := preload("res://krator/xa_region_ground.gd")
 const BiomeSoils := preload("res://krator/biome_soils.gd")
+const NearGround := preload("res://krator/near_ground.gd")
+const BiomeLie := preload("res://krator/biome_lie.gd")
 const KBuildCacheEnv := preload("res://krator/kbuild_cache.gd")
 const XaLook := preload("res://xanadu/xa_look.gd")
 const XaFlora := preload("res://xanadu/xa_flora.gd")
@@ -98,6 +100,7 @@ const SUN_W_EPS := 0.9999995            # cos of the sun's move (0.06 deg, about
 var gate_stats := {}                    # the last gate: site root's name -> [shown, hidden, changed]
 var twins_sites: Node3D = null          # the Twins' and the Catch's stations, each its own builder (xanadu/xa_twins_sites.gd)
 var west_rocks: Node3D = null           # the west expansion's own boulder scatter (xanadu/xa_west_rocks.gd)
+var near_ground: NearGround = null    # the ground at a walker's feet (krator/near_ground.gd): with --soils; --no-near-ground
 var west_lava: Node3D = null            # the Copper-Fissure Vent's lava (xanadu/xa_west_lava.gd)
 var west_sites: Node3D = null           # the Rift's, the rift rim's, the Labyrinth's, the Copper Glacier's and Firebliss's stations (xanadu/xa_west_sites.gd)
 var bowl_se_sites: Node3D = null        # the Bowl's, the SE outer wall's and the Stalker Gate's stations (xanadu/xa_bowl_se_sites.gd)
@@ -263,6 +266,7 @@ func _setup_life() -> void:
 		var t0 := Time.get_ticks_msec()
 		flora = XaFlora.new()
 		flora.name = "XanaduFlora"
+		flora.set("lie", biome_lie())
 		anchor.add_child(flora)
 		metrics["flora_loaded"] = bool(flora.call("setup", self, region, cam))
 		# the Rift's own plants, as its stations' builder made them, lent to the open country's placer (the stations are placed
@@ -309,6 +313,7 @@ func _setup_life() -> void:
 			var t1 := Time.get_ticks_msec()
 			sampler = XaSampler.new(region, flora, overland_trails)
 			_register_town_grass_paving(sampler)
+			sampler.set("lie", biome_lie())
 			# --exact-sward: the sward reads the height field itself, not the sampler's lattice (a comparison, a bisection)
 			if OS.get_cmdline_user_args().has("--exact-sward"):
 				sampler.set("exact_heights", true)
@@ -814,28 +819,12 @@ func _setup_world() -> void:
 	# the drawn world's slope shift, planned on a worker round the eye. Kept out of every station's box (its own builder places
 	# its rock: rule 8), the town cuts and the towns' footprints, and off the trails. --no-rocks
 	if drawn and not OS.get_cmdline_user_args().has("--no-rocks"):
-		var keep_rects: Array = []
-		for s_v: Variant in (region.get("sites") as Array):
-			var sd: Dictionary = s_v
-			var hf := float(sd["half"])
-			keep_rects.append(Rect2(float(sd["x"]) - hf, float(sd["z"]) - hf, hf * 2.0, hf * 2.0))
-		for c_v: Variant in (region.get("town_cuts") as Array):
-			keep_rects.append((c_v as Dictionary)["box"])
-		# every station a builder ran in place (God's Hearth, Oidong and the High Rift, the Twins and the Catch, the dam): the
-		# drawn world's region has no sites, so its keep-outs are the boxes the stations register with the gate
-		# (xanadu/xa_site_gate.gd gate_box, each look's page box), grown 12 m for the builders' scatter past the box
-		var station_rects := station_keep_rects(anchor)
-		keep_rects.append_array(station_rects)
-		var keep_discs: Array = []
-		if flora != null:
-			for t_v: Variant in (flora.get("towns_r") as Array):
-				var t: Array = t_v
-				keep_discs.append([float(t[0]), float(t[1]), float(t[3])])
+		var kept := keep_outs()
 		rocks = KRockStream.new()
 		rocks.name = "Rocks"
 		anchor.add_child(rocks)
-		rocks.call("setup", region, {"seed": 0x524F434B, "slope_shift": 0.15, "keep_rects": keep_rects, "keep_discs": keep_discs})
-		metrics["rocks"] = {"keep_rects": keep_rects.size(), "station_rects": station_rects.size(), "keep_discs": keep_discs.size()}
+		rocks.call("setup", region, {"seed": 0x524F434B, "slope_shift": 0.15, "keep_rects": kept["keep_rects"], "keep_discs": kept["keep_discs"], "lie": biome_lie()})
+		metrics["rocks"] = {"keep_rects": (kept["keep_rects"] as Array).size(), "station_rects": kept["station_rects"], "keep_discs": (kept["keep_discs"] as Array).size()}
 		# THE WEST EXPANSION'S OWN ROCKS (xanadu/xa_west_rocks.gd; PLAN-WEST-EXPANSION.md): the rock stream above places the
 		# licensed packs and is idle without them; the west regions scatter rocks made here, by region and slope, seated on the
 		# drawn ground, out of the same keep-outs. --no-west-rocks
@@ -843,8 +832,11 @@ func _setup_world() -> void:
 			west_rocks = (load("res://xanadu/xa_west_rocks.gd") as GDScript).new()
 			west_rocks.name = "WestRocks"
 			anchor.add_child(west_rocks)
-			west_rocks.call("setup", region, {"keep_rects": keep_rects, "keep_discs": keep_discs})
+			west_rocks.call("setup", region, {"keep_rects": kept["keep_rects"], "keep_discs": kept["keep_discs"]})
 	_wlap("rocks")
+	if metrics.has("biome_soils"):
+		lay_near_ground()
+		_wlap("near ground")
 	# the first look: the origin at the start, the rings round it built before the scene is shown
 	var start := _start_point()
 	region.call("rebase_to", start.x, start.y)
@@ -1288,6 +1280,50 @@ func go_view(pd: Dictionary) -> void:
 	metrics["last_view"] = {"label": str(pd.get("label", "")), "eye": eye, "at": at}
 
 
+## where nothing may be strewn and the ground lies level, in the anchor's frame: the settlements' own bakes, the town cuts, every station a
+## builder ran in place (God's Hearth, Oidong and the High Rift, the Twins and the Catch, the dam: the drawn world's region has no sites, so
+## its keep-outs are the boxes the stations register with the gate, xanadu/xa_site_gate.gd gate_box, each look's page box, grown 12 m for the
+## builders' scatter past the box), and the towns' footprints
+func keep_outs() -> Dictionary:
+	var rects: Array = []
+	for s_v: Variant in (region.get("sites") as Array):
+		var sd: Dictionary = s_v
+		var hf := float(sd["half"])
+		rects.append(Rect2(float(sd["x"]) - hf, float(sd["z"]) - hf, hf * 2.0, hf * 2.0))
+	for c_v: Variant in (region.get("town_cuts") as Array):
+		rects.append((c_v as Dictionary)["box"])
+	var stations := station_keep_rects(anchor)
+	rects.append_array(stations)
+	var discs: Array = []
+	if flora != null:
+		for t_v: Variant in (flora.get("towns_r") as Array):
+			var t: Array = t_v
+			discs.append([float(t[0]), float(t[1]), float(t[3])])
+	return {"keep_rects": rects, "keep_discs": discs, "station_rects": stations.size()}
+
+
+## THE BIOMES' RULES FOR WHAT GROWS AND LIES (krator/biome_lie.gd): where they draw the ground (--soils) the sward, the bushes, the trees
+## and the loose rocks go by them too. Read-only, so the workers share the one. --no-rules-plants: each by the climate, as before
+var _lie: RefCounted = null
+func biome_lie() -> RefCounted:
+	if _lie == null and metrics.has("biome_soils") and not OS.get_cmdline_user_args().has("--no-rules-plants"):
+		_lie = BiomeLie.make(region.get("off"))
+	return _lie
+
+
+## THE NEAR GROUND (krator/near_ground.gd): the land at a walker's feet with its lumps, its loose stones, their shade and its grass, out of
+## the rocks' own keep-outs. Only with the biomes' soils (--soils), and with something to draw with. --no-near-ground, --no-near-grass
+func lay_near_ground() -> void:
+	if near_ground != null or DisplayServer.get_name() == "headless" or OS.get_cmdline_user_args().has("--no-near-ground"):
+		return
+	near_ground = NearGround.new()
+	near_ground.name = "NearGround"
+	add_child(near_ground)
+	if not near_ground.setup(region, keep_outs()):
+		near_ground.queue_free()
+		near_ground = null
+
+
 ## the start (scene frame): --start=<town>|x,z, else just south of Erehwon's seat (its quay is 82 m north)
 ## the stations' boxes in the anchor's frame: every look under a site root (one level down) that registered a gate_box with
 ## xa_site_gate.gd, its box's corners through the root's and the look's transforms, as an axis-aligned Rect2 grown 12 m
@@ -1624,6 +1660,10 @@ func _process(dt: float) -> void:
 	var u1 := Time.get_ticks_usec()
 	if not perf_skip.has("region"):
 		region.call("update_local", cam.global_position, walker.global_position if walk_mode and walker != null else Vector3(INF, 0.0, 0.0))
+	if near_ground != null:
+		near_ground.step(cam.global_position, walker.global_position if walk_mode and walker != null else Vector3(INF, 0.0, 0.0), dt)
+		if grass != null:
+			grass.set("near_elsewhere", near_ground.has_grass())      # one grass at the walker's feet, not two
 	var last: Dictionary = metrics.get_or_add("last_us", {})
 	last["us_rebase"] = u1 - u0
 	last["us_region"] = Time.get_ticks_usec() - u1

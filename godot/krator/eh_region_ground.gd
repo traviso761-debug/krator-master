@@ -98,6 +98,7 @@ var wc_nz := 0
 var wc_cell := 256.0
 var w_x0 := 0.0                      # the wide layer's box corner, region metres
 var w_z0 := 0.0
+var wide_smooth := OS.get_cmdline_user_args().has("--wide-smooth")      # the wide layer's heights and climate read smoothly (_wide): on in krator/xa_region_ground.gd. The Highlands' bake met its tiles to the straight reading
 var sites: Array = []                # [{site, x, z (scene), half, blend, g (EsperGround or null), state}]
 var _sites_mutex := Mutex.new()
 var region_lakes: Array = []         # in the scene's frame
@@ -528,8 +529,93 @@ func _hs(gi: int, gj: int, lt: Variant = null) -> float:
 	return h_lo + hb.decode_u16((lj * t_n + li) * 2) * h_k
 
 
-## the 128 m layer, bilinear (region frame)
+## the 128 m layer (region frame), a cubic B-spline over its posts: smooth wherever it is read. Read straight between the posts it
+## drew a crease along every cell and a saw's teeth on every wall that crosses them at a slant (the owner, 2026-12-24: "linear and
+## square artifact on high rift"). Every level reads it here, so no ring steps into the next. wide_smooth false: straight, the before
 func _wide(rx: float, rz: float) -> float:
+	if not wide_smooth:
+		return _wide_flat(rx, rz)
+	var fx := clampf((rx - w_x0) / w_cell, 0.0, w_nx - 1.001)
+	var fz := clampf((rz - w_z0) / w_cell, 0.0, w_nz - 1.001)
+	var i := int(fx)
+	var j := int(fz)
+	var wx := _spline(fx - i)
+	var wz := _spline(fz - j)
+	var i0 := maxi(i - 1, 0)
+	var i2 := i + 1
+	var i3 := mini(i + 2, w_nx - 1)
+	var acc := 0.0
+	for r in range(4):
+		var o := clampi(j - 1 + r, 0, w_nz - 1) * w_nx
+		acc += wz[r] * (wx.x * wide_h.decode_u16((o + i0) * 2) + wx.y * wide_h.decode_u16((o + i) * 2)
+			+ wx.z * wide_h.decode_u16((o + i2) * 2) + wx.w * wide_h.decode_u16((o + i3) * 2))
+	return w_lo + acc * w_k
+
+
+## the cubic B-spline's four weights at t of the way from one post to the next
+static func _spline(t: float) -> Vector4:
+	var u := 1.0 - t
+	return Vector4(u * u * u, (3.0 * t - 6.0) * t * t + 4.0, ((-3.0 * t + 3.0) * t + 3.0) * t + 1.0, t * t * t) / 6.0
+
+
+## a chunk's heights (with their one-cell border) off the 128 m layer alone, as _wide reads it: its posts gathered along the rows
+## once, then across them
+func _heights_wide(cell: float, x0: float, z0: float) -> PackedFloat32Array:
+	var nb := CN + 3
+	var wi := PackedInt32Array()
+	var ww := PackedFloat32Array()
+	wi.resize(nb * 4)
+	ww.resize(nb * 4)
+	for ii in range(nb):
+		var fx := clampf((x0 + off.x + (ii - 1) * cell - w_x0) / w_cell, 0.0, w_nx - 1.001)
+		var i := int(fx)
+		var w := _spline(fx - i)
+		for q in range(4):
+			wi[ii * 4 + q] = clampi(i - 1 + q, 0, w_nx - 1) * 2
+			ww[ii * 4 + q] = w[q]
+	var out := PackedFloat32Array()
+	out.resize(nb * nb)
+	var acc := PackedFloat64Array()   # (in 64 bits and in _wide's own order: the two agree to the last bit, or the rings' diagonals split apart)
+	acc.resize(nb)
+	var rows := {}                    # a row of posts -> its nb values
+	for jj in range(nb):
+		var fz := clampf((z0 + off.y + (jj - 1) * cell - w_z0) / w_cell, 0.0, w_nz - 1.001)
+		var j := int(fz)
+		var w := _spline(fz - j)
+		var ro := jj * nb
+		acc.fill(0.0)
+		for r in range(4):
+			var k := w[r]
+			if k == 0.0:
+				continue
+			var jr := clampi(j - 1 + r, 0, w_nz - 1)
+			var R: PackedFloat64Array = rows.get(jr, PackedFloat64Array())
+			if R.is_empty():
+				R.resize(nb)
+				var o := jr * w_nx * 2
+				for ii in range(nb):
+					var b := ii * 4
+					R[ii] = (ww[b] * wide_h.decode_u16(o + wi[b]) + ww[b + 1] * wide_h.decode_u16(o + wi[b + 1])
+						+ ww[b + 2] * wide_h.decode_u16(o + wi[b + 2]) + ww[b + 3] * wide_h.decode_u16(o + wi[b + 3]))
+				rows[jr] = R
+			for ii in range(nb):
+				acc[ii] += k * R[ii]
+		for ii in range(nb):
+			out[ro + ii] = w_lo + acc[ii] * w_k
+	return out
+
+
+## whether no tile is baked under a box (region frame): its ground is the 128 m layer's alone
+func _untiled(rx0: float, rz0: float, rx1: float, rz1: float, lt: Dictionary) -> bool:
+	for tj in range(floori(rz0 / t_size), floori(rz1 / t_size) + 1):
+		for ti in range(floori(rx0 / t_size), floori(rx1 / t_size) + 1):
+			if not _tile(ti, tj, lt).is_empty():
+				return false
+	return true
+
+
+## the 128 m layer read straight between its posts
+func _wide_flat(rx: float, rz: float) -> float:
 	var fx := clampf((rx - w_x0) / w_cell, 0.0, w_nx - 1.001)
 	var fz := clampf((rz - w_z0) / w_cell, 0.0, w_nz - 1.001)
 	var i := int(fx)
@@ -1073,6 +1159,7 @@ func _chunk_material(_lv: int) -> Material:
 ## sub-HeightMapShape3D splitting omitting hole cells (zero NaN warnings, zero ConcavePolygonShape3D).
 var skylight_holes: Array = []
 var _hole_mats: Dictionary = {}
+var keep_arrays := false             # the 4 m chunks' arrays stay with them (chunks[k]["arr"]): krator/near_ground.gd copies the land it draws from them
 var _hole_sync_on := false
 
 
@@ -1142,7 +1229,7 @@ func _sync_hole_mats() -> void:
 		var b := e.get("base") as ShaderMaterial
 		if b == null:
 			b = mat_ground
-		for pn: String in ["noise_off", "sun_w", "temp_overlay", "temp_shift", "far_lite_d", "perf_off"]:
+		for pn: String in ["noise_off", "sun_w", "temp_overlay", "temp_shift", "far_lite_d", "perf_off", "ng_sink"]:
 			var val: Variant = b.get_shader_parameter(pn)
 			if val != null:
 				m.set_shader_parameter(pn, val)
@@ -1467,6 +1554,8 @@ func _drain_results() -> void:
 		root.add_child(mi)
 		(c as Dictionary)["node"] = mi
 		(c as Dictionary)["state"] = 1
+		if keep_arrays and lv == 0:
+			(c as Dictionary)["arr"] = arr
 		stats["ground_tris"] = int(stats.get("ground_tris", 0)) + int((arr[Mesh.ARRAY_INDEX] as PackedInt32Array).size() / 3)
 	stats["ground_chunks"] = chunks.size()
 	_visibility()
@@ -1655,6 +1744,8 @@ func _chunk_arrays(lv: int, ci: int, cj: int) -> Array:
 	var h_raw := PackedFloat32Array()     # the 4 m and 8 m levels' bake before the settlements and the cuts (the shore band's)
 	if H.is_empty() and cell <= 64.0:
 		H = _heights_fast(lv, x0, z0, lt)
+		if H.is_empty() and wide_smooth and _untiled(x0 + off.x - cell, z0 + off.y - cell, x0 + off.x + cm + cell, z0 + off.y + cm + cell, lt):
+			H = _heights_wide(cell, x0, z0)
 		if lv <= 1 and (geomorph or shore_band):
 			h_raw = H.duplicate()
 		if not H.is_empty() and sites_on:
@@ -1677,6 +1768,8 @@ func _chunk_arrays(lv: int, ci: int, cj: int) -> Array:
 							if not is_nan(hsv):
 								H[ros + ii] = H[ros + ii] + (hsv - H[ros + ii]) * w
 						break
+	elif H.is_empty() and wide_smooth:
+		H = _heights_wide(cell, x0, z0)
 	if not H.is_empty() and _carve_box(x0 - cell, z0 - cell, x0 + cm + cell, z0 + cm + cell):
 		# the fast and the core paths read the bake directly: the subclass's cuts here (level_h makes them on the slow path)
 		for jj in range(-1, nx + 1):
@@ -1851,6 +1944,8 @@ func _chunk_arrays(lv: int, ci: int, cj: int) -> Array:
 		var tjc := floori(float(gjc) / tc_per)
 		var ljc := gjc - tjc * tc_per
 		var wj := clampi(int(round((rz - w_z0) / wc_cell)), 0, wc_nz - 1)
+		var fwz := clampf((rz - w_z0) / wc_cell, 0.0, wc_nz - 1.001)
+		var gwz := int(fwz)
 		for ii in range(nx):
 			var x := x0 + ii * cell
 			var h: float = F[hr + ii] - drop_l
@@ -1954,6 +2049,31 @@ func _chunk_arrays(lv: int, ci: int, cj: int) -> Array:
 				BD[k4 + 3] = 1.0
 			elif false:
 				pass
+			elif wide_smooth and cell < wc_cell:
+				# between the four cells of 256 m round the vertex, as on the tiles: the nearest one drew its square on finer ground
+				var fwx := clampf((rx - w_x0) / wc_cell, 0.0, wc_nx - 1.001)
+				var gwx := int(fwx)
+				var ax := fwx - gwx
+				var az := fwz - gwz
+				var p00 := (gwz * wc_nx + gwx) * 10
+				var p10 := p00 + 10
+				var p01 := p00 + wc_nx * 10
+				var p11 := p01 + 10
+				var v00 := (1.0 - ax) * (1.0 - az)
+				var v10 := ax * (1.0 - az)
+				var v01 := (1.0 - ax) * az
+				var v11 := ax * az
+				C[k] = Color(0.0, sand, ring_k, 1.0)
+				UV[k] = Vector2((wide_c[p00] * v00 + wide_c[p10] * v10 + wide_c[p01] * v01 + wide_c[p11] * v11) * (16.0 / 4080.0),
+					(wide_c[p00 + 1] * v00 + wide_c[p10 + 1] * v10 + wide_c[p01 + 1] * v01 + wide_c[p11 + 1] * v11) / (4.0 * 63.75))
+				var pn := p00 if (v00 >= v10 and v00 >= v01 and v00 >= v11) else (p10 if (v10 >= v01 and v10 >= v11) else (p01 if v01 >= v11 else p11))
+				UV2[k] = Vector2(float(wide_c[pn + 2]) / 255.0, 0.0)
+				for q in range(3):
+					LC[k4 + q] = int(wide_c[p00 + 7 + q] * v00 + wide_c[p10 + 7 + q] * v10 + wide_c[p01 + 7 + q] * v01 + wide_c[p11 + 7 + q] * v11)
+				LC[k4 + 3] = 255
+				BD[k4] = (wide_c.decode_s16(p00 + 3) * v00 + wide_c.decode_s16(p10 + 3) * v10 + wide_c.decode_s16(p01 + 3) * v01 + wide_c.decode_s16(p11 + 3) * v11) / 16000.0
+				BD[k4 + 1] = (wide_c.decode_s16(p00 + 5) * v00 + wide_c.decode_s16(p10 + 5) * v10 + wide_c.decode_s16(p01 + 5) * v01 + wide_c.decode_s16(p11 + 5) * v11) / 16000.0
+				BD[k4 + 3] = 1.0
 			else:
 				var wi := clampi(int(round((rx - w_x0) / wc_cell)), 0, wc_nx - 1)
 				o = (wj * wc_nx + wi) * 10

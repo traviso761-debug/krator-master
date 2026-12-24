@@ -44,6 +44,7 @@ static func make_ctx(world_seed: int, opts := {}) -> Dictionary:
 		"keep_discs": opts.get("keep_discs", []),
 		"gates": {"face": true, "keep": true, "water": true, "trail": true}.merged(opts.get("gates", {}), true),
 		"dens_k": float(opts.get("dens_k", 1.0)),
+		"lie": opts.get("lie"),                 # the biomes' rules (krator/biome_lie.gd): each biome's own rock, scree angle and soil. null: by the climate and the bake's rock colour
 		"trail_near": opts.get("trail_near"),   # a ground without trail_near: a Callable (x, z) -> Vector2(distance, _) (the Eastern Highlands' trails)
 	}
 
@@ -171,7 +172,8 @@ static func _try(G: Object, cls: String, C: Dictionary, x: float, z: float, h: i
 	var D: Dictionary = ctx["D"]
 	var gates: Dictionary = ctx["gates"]
 	var shift := float(ctx["slope_shift"])
-	var face_up := FACE_UP - shift
+	var row: Object = (ctx["lie"] as RefCounted).call("row_at", x, z) if ctx.get("lie") != null else null
+	var face_up: float = row.get("face") if row != null else FACE_UP - shift
 	var u := func(salt: int) -> float: return KRand.unit(KRand.mix32(h ^ salt))
 	var gh: float = G.call("height_at", x, z)
 	var n := normal_at(G, x, z)
@@ -205,7 +207,7 @@ static func _try(G: Object, cls: String, C: Dictionary, x: float, z: float, h: i
 	if not is_kid:
 		match cls:
 			"talus":
-				if up > face_up + 0.16:
+				if up > (float((row.get("scree") as Vector2).x) if row != null else face_up + 0.16):
 					return {}
 				var dface := INF
 				var s := 4.0
@@ -243,9 +245,9 @@ static func _try(G: Object, cls: String, C: Dictionary, x: float, z: float, h: i
 					m += float(G.call("height_at", x + o.x, z + o.y))
 				if gh - m * 0.25 < 0.8:
 					return {}
-	var rc: Color = G.call("rock_colour_at", x, z, cl)
+	var rc: Color = row.get("stone") if row != null else G.call("rock_colour_at", x, z, cl)
 	var gc := look_for(rc, cl)
-	var geo: String = gc[0]
+	var geo: String = gc[0] if row == null else row.get("loose")
 	var cover: String = gc[1]
 	# the piece and its size
 	var key := ""
@@ -337,7 +339,7 @@ static func _try(G: Object, cls: String, C: Dictionary, x: float, z: float, h: i
 	var y: float = float(seat["y"]) - bury
 	var xf := Transform3D(B, Vector3(px, y, pz))
 	var rc_lin := (rc if rc.a > 0.0 else Color(0.5, 0.48, 0.45)).srgb_to_linear()
-	var soil := soil_srgb(cl, rc).srgb_to_linear()
+	var soil := soil_srgb(cl, rc).srgb_to_linear() if row == null else ((row.get("scree_c") if cls == "talus" else row.get("floor_c")) as Color).srgb_to_linear()
 	var bias01: float = u.call(0x5555)
 	if cls == "riverbed":
 		bias01 = minf(bias01 + 0.25, 1.0)

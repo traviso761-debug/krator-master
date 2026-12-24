@@ -47,6 +47,13 @@ struct BsGround {
 #ifdef BIOME_SOILS_MAPS
 	vec3 dbg;
 #endif
+#ifdef NEAR_LIE
+	int s1;         // the two soils that lie here (a row times 64 and a column), how much of the second, how much of it shows at this very place, and their relief
+	int s2;
+	float share;
+	float over;
+	float h;
+#endif
 };
 
 vec4 bs_t(int col, int row) { return texelFetch(bs_rules, ivec2(col, row), 0); }
@@ -70,7 +77,8 @@ vec4 bs_bed(int row, vec3 ps, vec3 nrm, float pxm, float pxy, out vec3 face, out
 	float m = rk.z;
 	float far = smoothstep(0.35, 0.95, (rk.w > 0.5 ? pxy : pxm) / m);      // a bed under a pixel or two: the beds' mean
 	// along the wall: of two level directions the nearer one, so a face is crossed by one set of joints and never swims with its normal
-	bool one_way = abs(nrm.z * 0.77 - nrm.x * 0.64) > abs(nrm.x * 0.77 + nrm.z * 0.64);
+	// (where a wall turns from one to the other the two sets meet on a line that wanders, not on a plumb one)
+	bool one_way = abs(nrm.z * 0.77 - nrm.x * 0.64) - abs(nrm.x * 0.77 + nrm.z * 0.64) > 0.26 * vn(vec2((ps.x + ps.z) / (2.2 * m), ps.y / (1.6 * m))) - 0.13;
 	float as = one_way ? dot(ps.xz, vec2(0.77, 0.64)) : dot(ps.xz, vec2(-0.64, 0.77));
 	float wob = bs_vn(vec2(as / (0.80 * m) + 3.0, ps.y / (1.1 * m)), pxm / (0.80 * m)) - 0.5;      // what no joint and no ledge runs straight through
 	face = vec3(0.0);
@@ -152,7 +160,9 @@ vec4 bs_bed(int row, vec3 ps, vec3 nrm, float pxm, float pxy, out vec3 face, out
 		bool g0 = hsh(vec2(ji, 19.0)) < 0.36;
 		bool g1 = hsh(vec2(ji + 1.0, 19.0)) < 0.36;
 		float si = g0 ? ji - 1.0 : ji;
-		float gone = smoothstep(0.28, 0.62, vn(vec2(ji * 3.1 + 0.5, ps.y / (1.7 * m))));
+		// (a joint opens, closes and opens again on its way up, and a ledge breaks off before it has crossed its slab: outlined all
+		// round, every slab was a block in a wall)
+		float gone = smoothstep(0.38, 0.80, vn(vec2(ji * 3.1 + 0.5, ps.y / (1.3 * m))));
 		if (rk.w > -0.5) {
 			// the second rock of a jointed one (the marble, the ore, the polished fault) also runs in broken sheets, as dikes and veins do
 			dike = hsh(vec2(si, 33.0)) < rk.x ? smoothstep(0.42, 0.58, vn(vec2(si * 3.7 + 0.5, ps.y / (3.0 * m))) + 0.35 * wob) : 0.0;
@@ -165,13 +175,16 @@ vec4 bs_bed(int row, vec3 ps, vec3 nrm, float pxm, float pxy, out vec3 face, out
 		float r = hsh(vec2(si, ki)) - 0.5;
 		float rs = hsh(vec2(si, 77.0)) - 0.5;
 		float fd = own * (1.0 - smoothstep(0.20, 0.70, pxm / wd));
+		float fe = own * (1.0 - smoothstep(0.05, 0.20, pxm / wd));      // (a slab's worn edge is a tenth of it: thinner than a pixel it was drawn in dots)
+		float fl = own * (1.0 - smoothstep(0.06, 0.22, pxy / m));
 		float edge = 1.0 - smoothstep(0.0, 0.30, g0 ? 1.0 : jf) + (g1 ? 0.0 : smoothstep(0.70, 1.0, jf));      // each slab is worn round toward its joints
-		float cut = hsh(vec2(si + 9.0, ki)) < 0.6 ? smoothstep(1.0 - 0.45 * m / tall, 1.0, kf) : 0.0;          // a ledge at its top, or none
-		float cut0 = hsh(vec2(si + 9.0, ki - 1.0)) < 0.6 ? 1.0 - smoothstep(0.0, 0.22 * m / tall, kf) : 0.0;     // the shade over the ledge below
-		lean = (0.42 * rs + 0.26 * r) * fd + (jf - 0.5) * edge * 0.75 * fd + wob * 0.62 * (1.0 - far);
-		face.y = (0.75 * cut - 0.30 * cut0 + 0.24 * r) * fd;
+		float cut = hsh(vec2(si + 9.0, ki)) < 0.45 ? smoothstep(1.0 - 0.45 * m / tall, 1.0, kf) : 0.0;          // a ledge at its top, or none
+		float cut0 = hsh(vec2(si + 9.0, ki - 1.0)) < 0.45 ? 1.0 - smoothstep(0.0, 0.22 * m / tall, kf) : 0.0;     // the shade over the ledge below
+		lean = (0.42 * rs + 0.26 * r) * fd + (jf - 0.5) * edge * 0.75 * fe + wob * 0.62 * (1.0 - far);
+		face.y = (0.75 * cut - 0.30 * cut0) * fl + 0.24 * r * fd;
 		shelf *= 0.75 * cut * own;
-		float crack = max((g0 && jf < 0.5) || (g1 && jf >= 0.5) ? 0.0 : gone * bs_crack(min(jf, 1.0 - jf) * wd, 0.05 * m, pxm), 0.6 * cut0 * step(0.001, fd) * bs_crack(kf * tall, 0.10 * m, pxy));
+		float crack = max((g0 && jf < 0.5) || (g1 && jf >= 0.5) ? 0.0 : gone * bs_crack(min(jf, 1.0 - jf) * wd, (0.02 + 0.05 * gone) * m, pxm),
+			0.5 * cut0 * step(0.001, fd) * smoothstep(-0.10, 0.25, wob + 0.7 * (hs - 0.5)) * bs_crack(kf * tall, 0.07 * m, pxy));
 		shade = (1.0 + (0.16 * rs + 0.08 * r) * fd) * (1.0 - 0.55 * fd * crack);
 		u = smoothstep(0.22, 0.78, f + rs * 0.12 * fd);
 	}
@@ -220,6 +233,15 @@ vec4 bs_read(vec4 t0, vec2 uv, vec2 gx, vec2 gy, float eye) {
 	if (wide > 0.0) {
 		c += textureGrad(bs_c, vec3(uv * t0.w + vec2(0.37, 0.61), t0.x), gx * t0.w, gy * t0.w) * wide;
 	}
+#ifdef NEAR_GROUND
+	// (at one's feet a picture's own pixels show: its smaller self, a third as wide and turned about, is laid into it)
+	float close = 1.0 - smoothstep(2.2, 5.5, eye);
+	if (close > 0.0) {
+		vec4 f = textureGrad(bs_c, vec3(vec2(-uv.y, uv.x) * t0.y * 3.0 + vec2(0.21, 0.73), t0.x), vec2(-gx.y, gx.x) * t0.y * 3.0, vec2(-gy.y, gy.x) * t0.y * 3.0);
+		c.rgb *= mix(1.0, clamp(dot(f.rgb, BS_LUM) / 0.42, 0.40, 1.90), 0.55 * close);
+		c.a += (f.a - 0.5) * 0.30 * close;
+	}
+#endif
 	return c;
 }
 
@@ -236,6 +258,16 @@ vec4 bs_grain(vec4 t0, float rough, vec2 uv, vec2 gx, vec2 gy, float detail) {
 	if (detail > 0.0) {
 		vec4 n = textureGrad(bs_n, vec3(uv * t0.y, t0.x), gx * t0.y, gy * t0.y);
 		g = vec4(clamp(n.rg * 2.0 - 1.0, vec2(-1.0), vec2(1.0)) * detail, mix(g.zw, n.ba, detail));
+#ifdef NEAR_GROUND
+		// (and its lean with it, 5 mm of ground to a pixel or less)
+		float close = 1.0 - smoothstep(0.0022, 0.0060, max(length(gx), length(gy)));
+		if (close > 0.0) {
+			vec4 f = textureGrad(bs_n, vec3(vec2(-uv.y, uv.x) * t0.y * 3.0 + vec2(0.21, 0.73), t0.x), vec2(-gx.y, gx.x) * t0.y * 3.0, vec2(-gy.y, gy.x) * t0.y * 3.0);
+			vec2 l = f.rg * 2.0 - 1.0;
+			g.xy += vec2(l.y, -l.x) * 0.55 * close * detail;
+			g.w *= mix(1.0, f.a, 0.5 * close);
+		}
+#endif
 	}
 	return g;
 }
@@ -595,6 +627,9 @@ BsGround bs_ground(vec3 pw, vec3 ps, vec3 dx, vec3 dy, vec3 nrm, float up, float
 	// THE SOILS: the first, then the second over it, each less the third's share, so a change of the list is never a step
 	o.rock = unpackHalf2x16(held.x).y;
 	BsSoil a = BsSoil(vec3(0.0), 0.5, vec4(0.0, 0.0, 0.9, 1.0));
+#ifdef NEAR_LIE
+	float lie_over = 0.0;
+#endif
 	if (far < 1.0 && o.rock < 0.996) {
 		a = bs_soil(two & 8191, unpackHalf2x16(held.w).y, pw.xz, grad, eye, unpackHalf2x16(edge).x);
 		float s2 = unpackHalf2x16(held.x).x;
@@ -605,6 +640,9 @@ BsGround bs_ground(vec3 pw, vec3 ps, vec3 dx, vec3 dy, vec3 nrm, float up, float
 			a.c = mix(a.c, b.c, k);
 			a.h = mix(a.h, b.h, k);
 			a.g = mix(vec4(unpackHalf2x16(grain.x), unpackHalf2x16(grain.y)), b.g, k);
+#ifdef NEAR_LIE
+			lie_over = k;
+#endif
 		}
 	}
 	// The two stand for all that lie here, in the mean colour of all: alone they ran a thin line of the first wherever the second changes from
@@ -628,6 +666,13 @@ BsGround bs_ground(vec3 pw, vec3 ps, vec3 dx, vec3 dy, vec3 nrm, float up, float
 	o.snow_k = unpackHalf2x16(climate).y;
 	o.sward = unpackHalf2x16(held.w).x;
 	o.lush = unpackHalf2x16(held.w).y;
+#ifdef NEAR_LIE
+	o.s1 = two & 8191;
+	o.s2 = two >> 13;
+	o.share = clamp(unpackHalf2x16(held.x).x, 0.0, 1.0);
+	o.over = lie_over;
+	o.h = a.h;
+#endif
 #ifdef BIOME_SOILS_MAPS
 	o.dbg = bs_debug == 2 ? slot_dbg : (bs_debug == 3 ? vec3(0.5 + 0.5 * dish) : mix(bs_t(2, ra).rgb + bs_t(1, ra).rgb, bs_t(2, rb).rgb + bs_t(1, rb).rgb, kb));
 	if (bs_debug == 1 && abs(line) < 12.0) {

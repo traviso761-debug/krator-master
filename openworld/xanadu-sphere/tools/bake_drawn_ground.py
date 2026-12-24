@@ -2132,6 +2132,7 @@ def terraces_only(k):
     nc = int(round(TILE / CCELL)) + 1
     se_tiles = (idx.get('se_expansion') or {}).get('tiles', [])      # the SE expansion's tiles (bake_se_expansion.py): no terraces
     se_tiles = se_tiles + (idx.get('west_expansion') or {}).get('tiles', [])    # nor the west expansion's (bake_west_expansion.py)
+    se_tiles = se_tiles + (idx.get('high_rift_expansion') or {}).get('tiles', [])    # nor the High Rift's (bake_high_rift_expansion.py)
     for i, j in [t for t in idx['tile']['list'] if list(t) not in se_tiles]:
         pw = os.path.join(OUT, 'tiles', 't_%d_%d_w.z' % (i, j))
         Wt = np.frombuffer(zlib.decompress(open(pw, 'rb').read()), np.uint8).reshape(nc, nc)
@@ -2268,6 +2269,10 @@ def bake(k):
     if os.path.exists(os.path.join(ROOT, 'godot', 'data', 'xanadu-drawn-west', 'index.json')) and OUT == os.path.join(ROOT, 'godot', 'data', 'xanadu-drawn'):
         import bake_west_expansion
         bake_west_expansion.merge()
+    # and the High Rift's last, for its own edges, the wide layer's east and the climate it mends read what the others have written
+    if os.path.exists(os.path.join(ROOT, 'godot', 'data', 'xanadu-drawn-high-rift', 'index.json')) and OUT == os.path.join(ROOT, 'godot', 'data', 'xanadu-drawn'):
+        import bake_high_rift_expansion
+        bake_high_rift_expansion.merge()
 
 
 # ---------------------------------------------------------------------------------------------------------------- the checks

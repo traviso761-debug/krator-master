@@ -42,6 +42,7 @@ var maquis_on := true
 
 var region: RefCounted = null
 var towns_r: Array = []             # [x, z, core r, footprint r] in the scene frame
+var lie: RefCounted = null          # the biomes' rules for what grows where (krator/biome_lie.gd), where the ground is drawn by them (--soils)
 var trail_bins := {}                # Vector2i (TRAIL_BIN cells, scene frame) -> true
 
 
@@ -3666,6 +3667,12 @@ func _tree_species(x: float, z: float, y: float, u: float, u2: float) -> String:
 	var sl: float = Z["sl"]
 	if sl > 0.75 or float(Z["wet"]) > 0.985:
 		return ""
+	# (where the ground is drawn by the biomes' rules nothing takes root on their bare rock and their scree)
+	var by := Vector2.ONE
+	if lie != null:
+		by = lie.call("stand", x, z, y, 1.0 / sqrt(1.0 + sl * sl))
+		if KRand.unit(KRand.cell(SEED + 1409, int(floor(x / 3.0)), int(floor(z / 3.0)))) >= by.x:
+			return ""
 	var wt := _west_tree(x, z, u, u2, Z)
 	if wt != "?":
 		return wt
@@ -3678,6 +3685,9 @@ func _tree_species(x: float, z: float, y: float, u: float, u2: float) -> String:
 	var oht := _oh_tree(x, z, y, u, u2, Z)
 	if oht != "?":
 		return oht
+	# (a biome with no kit of its own has the country's trees as thick as its rules have woods: the Catch and the Bowl none)
+	if by.y < 1.0 and KRand.unit(KRand.cell(SEED + 1423, int(floor(x / 3.0)), int(floor(z / 3.0)))) >= by.y:
+		return ""
 
 	if _in_ring(x, z) and sl < 0.3:
 		var h := KRand.cell(SEED + 77, int(floor(x / 3.0)), int(floor(z / 3.0)))

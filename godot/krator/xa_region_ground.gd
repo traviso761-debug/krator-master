@@ -54,6 +54,7 @@ var near_lite_on := true
 var mat_near: ShaderMaterial = null
 var _near_seen := {}
 var _near_names: Array = []
+var _near_followers: Array[ShaderMaterial] = []
 var _near_eye := Vector2(INF, INF)
 var _near_built := -1
 var site_keeps: Array[Vector3] = []   # (x, z, r), scene frame: a station's own water or lava the plants keep off (dam_keep;
@@ -87,6 +88,8 @@ func _init() -> void:
 		if a.begins_with("--far-lite="):
 			far_lite_lv = clampi(int(a.substr(11)), 1, LEVEL_CELLS.size() - 1)
 	near_lite_on = not OS.get_cmdline_user_args().has("--no-near-lite")
+	# the wide layer read as a smooth surface, not from post to post (eh_region_ground.gd _wide); --no-wide-smooth: straight
+	wide_smooth = not OS.get_cmdline_user_args().has("--no-wide-smooth")
 
 
 func _chunk_material(lv: int) -> Material:
@@ -168,6 +171,19 @@ func _near_sync() -> void:
 			continue
 		_near_seen[n] = v
 		mat_near.set_shader_parameter(n, v)
+		for m in _near_followers:
+			m.set_shader_parameter(n, v)
+
+
+## another material built from the ground's shader (krator/near_ground.gd) is given all the ground's own has, now and as it changes
+func follow_near(m: ShaderMaterial) -> void:
+	_near_material()
+	for n: String in _near_names:
+		var v: Variant = mat_ground.get_shader_parameter(n)
+		if v != null:
+			m.set_shader_parameter(n, v)
+	if not _near_followers.has(m):
+		_near_followers.append(m)
 
 
 ## a chunk wholly nearer the eye (flat distance to its farthest corner) than the far forest's fade-in gets the near build
@@ -221,7 +237,7 @@ func _cache_skip() -> Array:
 	return CACHE_SKIP + ["origin", "anchor", "rebases", "mat_far", "_far_names", "_far_seen", "far_lite_on", "sheet_stats",
 		"rock_col_budget_ms", "rock_collide",
 		# the near build's material and its sync (THE NEAR BUILD: a chunk's material, never its arrays)
-		"mat_near", "_near_names", "_near_seen", "_near_eye", "_near_built", "near_lite_on",
+		"mat_near", "_near_names", "_near_seen", "_near_eye", "_near_built", "near_lite_on", "_near_followers", "keep_arrays",
 		# the lakes' sheet index and the dry list: built from region_lakes and the ground when a lake is first drawn, which
 		# may fall before or after the settle (a lake's sheet is drawn by the stream), so they are not state
 		"_sheet_of", "_sheet_rows", "_lake_family", "lakes_dry",

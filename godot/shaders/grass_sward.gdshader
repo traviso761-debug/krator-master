@@ -37,7 +37,7 @@ void vertex() {
 	v_h = clamp(UV.y, 0.0, 1.0);
 	v_root_col = INSTANCE_CUSTOM.rgb;
 	float raw_a = INSTANCE_CUSTOM.a;
-	v_eco = floor(raw_a * 0.25);                  // 0=valley lush, 1=moist sedge, 2=highrift tussock, 3=alpine turf
+	v_eco = floor(raw_a * 0.25);                  // 0=valley lush, 1=moist sedge, 2=highrift tussock, 3=alpine turf, 4=the colour given (a biome's own: krator/biome_lie.gd)
 	float phase = fract(raw_a) * 6.2831853;
 	v_var = fract(raw_a * 7.13);
 
@@ -106,7 +106,9 @@ void fragment() {
 		vec3 tip_alpine = mix(vec3(0.21, 0.25, 0.11), vec3(0.30, 0.24, 0.13), v_var);
 
 		vec3 bio_tip = tip_lush;
-		if (v_eco > 2.5) {
+		if (v_eco > 3.5) {
+			bio_tip = v_root_col * (1.15 + 0.6 * v_var);
+		} else if (v_eco > 2.5) {
 			bio_tip = tip_alpine;
 		} else if (v_eco > 1.5) {
 			bio_tip = tip_steppe;

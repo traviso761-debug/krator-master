@@ -1,0 +1,344 @@
+extends SceneTree
+## THE NEAR GROUND (krator/near_ground.gd) AND THE RULES READ FOR THE PLANTS (krator/biome_lie.gd): the ground at a walker's feet lies on the
+## land the chunks draw, keeps out of what it is kept out of, holds still as the walker goes, and goes away whole; and what the
+## processor plants by is what the card paints. It draws, so it is never headless (a small window will do):
+##   python tools/harness.py lock --lane auto -- <godot> --path godot --resolution 320x180 --script res://tests/xanadu_near_ground_test.gd
+## Needs godot/data/xanadu-drawn (openworld/xanadu-sphere/tools/bake_drawn_ground.py).
+
+const Region := preload("res://krator/xa_region_ground.gd")
+const BiomeSoils := preload("res://krator/biome_soils.gd")
+const NearGround := preload("res://krator/near_ground.gd")
+const BiomeLie := preload("res://krator/biome_lie.gd")
+const Sward := preload("res://krator/biome_testbed_grass.gd")
+const Bushes := preload("res://xanadu/xa_bushes.gd")
+## where it is read, the drawn world's own metres: grass in patches on the Bowl's red ground, and Xanadu's own hillside
+const SPOTS := {"the Bowl": Vector2(-205970.0, -103633.0), "Xanadu": Vector2(-238929.0, -61045.0)}
+const DUNES := Vector2(-212458.0, -81512.0)      # and the Catch's
+const FAR := Vector3(INF, 0.0, 0.0)
+
+var fails := 0
+var passes := 0
+
+
+func ok(name: String, good: bool, detail := "") -> void:
+	if good:
+		passes += 1
+	else:
+		fails += 1
+	print("%s  %s%s" % ["PASS" if good else "FAIL", name, ("  (" + detail + ")") if detail != "" else ""])
+
+
+func _initialize() -> void:
+	_run()
+
+
+func _run() -> void:
+	await process_frame
+	root.disable_3d = true      # (only the maps are read)
+	if DisplayServer.get_name() == "headless":
+		print("FAIL  it draws: run it without --headless")
+		quit(1)
+		return
+	_noise()
+	var anchor := Node3D.new()
+	root.add_child(anchor)
+	var region: RefCounted = Region.new()
+	region.set("anchor", anchor)
+	region.call("use_drawn")
+	if not bool(region.call("load_data")):
+		print("FAIL  the drawn world is not here (godot/data/xanadu-drawn)")
+		quit(1)
+		return
+	var land := Node3D.new()
+	var water := Node3D.new()
+	anchor.add_child(land)
+	anchor.add_child(water)
+	region.call("build", land, water)
+	var g: ShaderMaterial = region.get("mat_ground")
+	(load("res://xanadu_open.gd") as GDScript).call("ground_look", g, region.get("meta"))
+	BiomeSoils.switch_on(g, region.get("off"))
+	var cam := Camera3D.new()
+	root.add_child(cam)
+	cam.current = true
+	cam.far = 200.0
+	var near := NearGround.new()
+	root.add_child(near)
+	# a yard of 24 m to keep out of, 30 m east of the first spot
+	var a: Vector2 = region.call("sphere_to_scene", (SPOTS["the Bowl"] as Vector2).x, (SPOTS["the Bowl"] as Vector2).y)
+	var yard := Rect2(a + Vector2(18.0, -12.0), Vector2(24.0, 24.0))
+	ok("it is laid on a ground that has the biomes' soils", near.setup(region, {"keep_rects": [yard]}))
+	# (its dry tufts stand between the grass and are its own: the plants' rules know the grass alone)
+	var table := NearGround.soils_table()
+	for i in table.get_width():
+		table.set_pixel(i, 3, Color(0.0, 0.0, 0.0, 0.0))
+	near.set_soils(table)
+	var lie := BiomeLie.make(region.get("off"))
+	for id: String in SPOTS:
+		await _stand(region, near, cam, SPOTS[id])
+		_grass(id, region, near, lie, yard.grow(16.0))
+		if id == "the Bowl":
+			_posts(region, near)
+			_yard(near, yard)
+			await _walk(region, near, cam)
+			_off(region, near, cam)
+	_plants(region, lie)
+	print("%d passed, %d failed" % [passes, fails])
+	quit(1 if fails > 0 else 0)
+
+
+func _stand(region: RefCounted, near: NearGround, cam: Camera3D, at: Vector2) -> void:
+	var s: Vector2 = region.call("sphere_to_scene", at.x, at.y)
+	region.call("rebase_to", s.x, s.y)
+	var org: Vector2 = region.get("origin")
+	var e := s - org
+	for i in 4000:
+		cam.position = Vector3(e.x, float(region.call("local_h", e.x, e.y)) + 1.7, e.y)
+		region.call("update_local", cam.position)
+		await process_frame
+		if i > 3 and bool(region.call("is_settled")):
+			break
+	near.on = true
+	await _settle(near, cam)
+
+
+func _settle(near: NearGround, cam: Camera3D) -> void:
+	for i in 120:
+		near.step(cam.global_position, FAR, 1.0)
+		await process_frame
+		if i > 4 and near.settled():
+			break
+	await RenderingServer.frame_post_draw
+
+
+# ---- the noise: the ground's own text in the maps' pass, and the processor's twin of it
+func _noise() -> void:
+	var code := FileAccess.get_file_as_string("res://esper/es_ground.gdshader")
+	var made := NearGround.lie_shader(code).code
+	var got := 0
+	for f: String in ["float hsh(vec2 p)", "float hsh_fin(uint h)", "float vn(vec2 p)"]:
+		var t := NearGround.function_of(code, f)
+		got += 1 if t != "" and made.contains(t) else 0
+	ok("the maps' pass has the ground's own noise, word for word", got == 3, "%d of 3" % got)
+	ok("  negative: a function the ground has not is found nowhere", NearGround.function_of(code, "float vn3(vec2 p)") == "")
+	var worst := 0.0
+	var other := 0.0
+	for i in 400:
+		var x := -9000.0 + 47.31 * i
+		var z := 700.0 - 31.7 * i
+		worst = maxf(worst, absf(BiomeLie.vn(x * 0.13, z * 0.13) - Bushes.vn(x * 0.13, z * 0.13)))
+		other = maxf(other, absf(BiomeLie.vn(x * 0.13, z * 0.13) - Bushes.vn(x * 0.13 + 1.0, z * 0.13)))
+	ok("the plants' noise is the bushes' (es_ground vn)", worst < 1.0e-6, "%.7f" % worst)
+	ok("  negative: a cell away it is not", other > 0.3, "%.2f" % other)
+
+
+# ---- the land under it
+func _posts(region: RefCounted, near: NearGround) -> void:
+	var org: Vector2 = region.get("origin")
+	var e := near.get_viewport().get_camera_3d().global_position
+	var i0 := roundi((e.x + org.x) / 4.0)
+	var j0 := roundi((e.z + org.y) / 4.0)
+	var worst := 0.0
+	var next := 0.0
+	for j in range(-15, 16):
+		for i in range(-15, 16):
+			var x := (i0 + i) * 4.0 - org.x
+			var z := (j0 + j) * 4.0 - org.y
+			var h := float(region.call("local_h", x, z))
+			worst = maxf(worst, absf(near.height_near(x, z) - h))
+			next = maxf(next, absf(near.height_near(x + 4.0, z) - h))
+	ok("its posts are the land the chunks draw, 60 m round", worst < 0.003, "worst %.4f m" % worst)
+	ok("  negative: a post aside they are not", next > 0.05, "%.2f m" % next)
+
+
+# the wide map's picture and a reader of it by the scene's place
+func _map(near: NearGround) -> Image:
+	var q: Variant = (near.get("_sheets") as Array)[1]
+	var img := (q.lie as SubViewport).get_texture().get_image()
+	img.convert(Image.FORMAT_RGBAF)
+	return img
+
+
+static func _px(v: float) -> int:
+	return posmod(floori(v / 0.125), 1024)
+
+
+# ---- the grass the plants ask for against the grass the ground is painted with, by squares of 2 m; not: where none is let grow
+func _grass(id: String, region: RefCounted, near: NearGround, lie: RefCounted, not_in: Rect2) -> void:
+	var img := _map(near)
+	var org: Vector2 = region.get("origin")
+	var c := near.get_viewport().get_camera_3d().global_position
+	var mid := Vector2(roundf((c.x + org.x) / 2.0), roundf((c.z + org.y) / 2.0)) * 2.0
+	var P: Array[float] = []
+	var C: Array[float] = []
+	var lush := 0.0
+	var n := 0
+	for j in range(-24, 24):
+		for i in range(-24, 24):
+			var x := mid.x + i * 2.0
+			var z := mid.y + j * 2.0
+			if not_in.has_point(Vector2(x, z)):
+				continue
+			var card := 0.0
+			var green := 0.0
+			for v in 4:
+				for u in 4:
+					var t := img.get_pixel(_px(x + 0.25 + 0.5 * u), _px(z + 0.25 + 0.5 * v)).a
+					card += floorf(t) / 15.0 / 16.0
+					green += clampf((t - floorf(t) - 0.02) / 0.95, 0.0, 1.0) / 16.0
+			var g := 0.0
+			var lu := 0.0
+			for v in 2:
+				for u in 2:
+					var px := x + 0.5 + u
+					var pz := z + 0.5 + v
+					var h: Vector3 = _land(near, px, pz)
+					var q: PackedFloat32Array = lie.call("grass", px, pz, h.x, h.y, h.z)
+					g += q[0] * 0.25
+					lu += q[4] * 0.25
+			P.append(g)
+			C.append(card)
+			lush += absf(lu - green)
+			n += 1
+	var r := _r(P, C, 0)
+	var r1 := _r(P, C, 48 * 9 + 13)      # (some 20 m on)
+	var off := 0.0
+	var mp := 0.0
+	var mc := 0.0
+	for i in n:
+		off += absf(P[i] - C[i]) / n
+		mp += P[i] / n
+		mc += C[i] / n
+	ok("%s: the plants' grass is the painted grass" % id, absf(mp - mc) < 0.04 and off < 0.10 and r > 0.88,
+		"%.0f%% of the ground against %.0f%%, %.3f apart a square, together %.2f; how lush %.3f apart" % [100.0 * mp, 100.0 * mc, off, r, lush / n])
+	ok("  negative: 20 m aside it is not", r1 < 0.6, "together %.2f" % r1)
+
+
+# height, how level, wet at a place of the scene, off the near ground's posts
+func _land(near: NearGround, x: float, z: float) -> Vector3:
+	var a: PackedFloat32Array = near.get("_land0")
+	var b: PackedFloat32Array = near.get("_land1")
+	var fx := x / 4.0
+	var fz := z / 4.0
+	var i := floori(fx)
+	var j := floori(fz)
+	fx -= i
+	fz -= j
+	var out := Vector3.ZERO
+	for k in 4:
+		var w := (fx if k & 1 else 1.0 - fx) * (fz if k >> 1 else 1.0 - fz)
+		var at := (((j + (k >> 1)) & 63) * 64 + ((i + (k & 1)) & 63)) * 4
+		out += w * Vector3(a[at], sqrt(maxf(1.0 - a[at + 1] * a[at + 1] - a[at + 2] * a[at + 2], 0.0)), b[at])
+	return out
+
+
+# how two lists go together, the second turned round by `by`
+static func _r(p: Array[float], q: Array[float], by: int) -> float:
+	var n := p.size()
+	var mp := 0.0
+	var mq := 0.0
+	for i in n:
+		mp += p[i] / n
+		mq += q[i] / n
+	var a := 0.0
+	var b := 0.0
+	var c := 0.0
+	for i in n:
+		var u := p[i] - mp
+		var v := q[(i + by) % n] - mq
+		a += u * v
+		b += u * u
+		c += v * v
+	return a / maxf(sqrt(b * c), 1.0e-9)
+
+
+# ---- what it is kept out of
+func _yard(near: NearGround, yard: Rect2) -> void:
+	var img := _map(near)
+	var inside := 0.0
+	var beside := 0.0
+	for j in 40:
+		for i in 40:
+			var p := yard.position + Vector2(i + 0.5, j + 0.5) * yard.size / 40.0
+			var c := img.get_pixel(_px(p.x), _px(p.y))
+			inside = maxf(inside, maxf(absf(c.r), maxf(c.b, floorf(c.a))))
+			c = img.get_pixel(_px(p.x), _px(p.y - 34.0))
+			beside = maxf(beside, absf(c.r))
+	ok("nothing of it lies in a yard it is kept out of: no lump, no stone, no grass", inside < 0.002, "%.4f" % inside)
+	ok("  negative: beside the yard it does", beside > 0.01, "%.3f m" % beside)
+
+
+# ---- a walk of 40 m: what was under the eye stays as it was
+func _walk(region: RefCounted, near: NearGround, cam: Camera3D) -> void:
+	var before := _map(near)
+	var org: Vector2 = region.get("origin")
+	var at := Vector2(cam.position.x + org.x, cam.position.z + org.y)
+	cam.position += Vector3(-40.0, 0.0, 0.0)
+	cam.position.y = float(region.call("local_h", cam.position.x, cam.position.z)) + 1.7
+	await _settle(near, cam)
+	var after := _map(near)
+	var same := 0.0
+	var new := 0.0
+	for j in 60:
+		for i in 60:
+			var x := at.x - 30.0 + i * 0.75
+			var z := at.y - 22.0 + j * 0.75
+			same = maxf(same, absf(before.get_pixel(_px(x), _px(z)).r - after.get_pixel(_px(x), _px(z)).r))
+			new = maxf(new, absf(before.get_pixel(_px(x - 66.0), _px(z)).r - after.get_pixel(_px(x - 66.0), _px(z)).r))
+	ok("the ground one walks over stays as it lay", same == 0.0, "%.4f m" % same)
+	ok("  negative: where one has come to is new", new > 0.005, "%.3f m" % new)
+
+
+# ---- the off switch
+func _off(region: RefCounted, near: NearGround, cam: Camera3D) -> void:
+	var g: ShaderMaterial = region.get("mat_ground")
+	var down: Variant = g.get_shader_parameter("ng_sink")
+	ok("the chunks step down under it", down is Vector4 and (down as Vector4).w > 0.1, str(down))
+	near.on = false
+	near.step(cam.global_position, FAR, 1.0)
+	var back: Variant = g.get_shader_parameter("ng_sink")
+	ok("switched off nothing of it is drawn and the chunks stand as they stood", not near.visible and back is Vector4 and (back as Vector4).w == 0.0, str(back))
+	near.on = true
+
+
+# ---- the meadow past it, by the rules
+func _plants(region: RefCounted, lie: RefCounted) -> void:
+	var s := Sward.new()
+	var rings := func(elsewhere: bool) -> Dictionary:
+		s.near_elsewhere = elsewhere
+		s.set("_ctx", {"base_dens": 0.85, "plume_on": true})
+		s.call("_plan", Vector3.ZERO)
+		var of := {}
+		for q: Array in s.get("_pending"):
+			of[(q[1] as Vector3i).x] = true
+		return of
+	var with: Dictionary = rings.call(true)
+	var without: Dictionary = rings.call(false)
+	ok("the meadow leaves its near ring to it", with.has(1) and with.has(2) and not with.has(0) and not with.has(3), str(with.keys()))
+	ok("  negative: alone it grows its own", without.has(0) and without.has(3), str(without.keys()))
+	s.free()
+	var smp: RefCounted = (load("res://xanadu/xa_sampler.gd") as GDScript).new(region)
+	var n := {}
+	for id: String in ["the Bowl", "the Catch"]:
+		var at: Vector2 = SPOTS[id] if SPOTS.has(id) else DUNES
+		var p: Vector2 = region.call("sphere_to_scene", at.x, at.y)
+		for by in [null, lie]:
+			smp.set("lie", by)
+			var ctx: Dictionary = Sward._make_ctx(smp)
+			var cells := 0
+			for j in range(-2, 3):
+				for i in range(-2, 3):
+					var cell: Dictionary = Sward._build_cell(smp, ctx, 1, floori(p.x / 32.0) + i, floori(p.y / 32.0) + j)
+					cells += (cell["mid"] as PackedFloat32Array).size() / 16
+			n[[id, by != null]] = cells
+	var bowl := float(n[["the Bowl", true]]) / maxf(n[["the Bowl", false]], 1.0)
+	var dunes := float(n[["the Catch", true]]) / maxf(n[["the Catch", false]], 1.0)
+	ok("the meadow thins where the rules have less grass: on the Catch's dunes to under half", dunes < 0.5 and bowl > dunes, "%.0f%% of its blades there, %.0f%% in the Bowl" % [100.0 * dunes, 100.0 * bowl])
+	ok("  negative: without the rules it grew on the dunes too", int(n[["the Catch", false]]) > 200, "%d blades in 160 m" % n[["the Catch", false]])
+	# and the trees: what may stand on a place, and how thick its biome's woods are
+	var dune: Vector2 = region.call("sphere_to_scene", DUNES.x, DUNES.y)
+	var hill: Vector2 = region.call("sphere_to_scene", (SPOTS["Xanadu"] as Vector2).x, (SPOTS["Xanadu"] as Vector2).y)
+	var none: Vector2 = lie.call("stand", dune.x, dune.y, float(region.call("height_at", dune.x, dune.y)), 1.0)
+	var all: Vector2 = lie.call("stand", hill.x, hill.y, float(region.call("height_at", hill.x, hill.y)), 1.0)
+	var wall: Vector2 = lie.call("stand", hill.x, hill.y, float(region.call("height_at", hill.x, hill.y)), cos(deg_to_rad(62.0)))
+	ok("no tree in the Catch, which has no woods, and none on a wall", none.y == 0.0 and wall.x == 0.0, "%s, %s" % [none, wall])
+	ok("  negative: on Xanadu's level ground they stand as they stood", all == Vector2.ONE, str(all))

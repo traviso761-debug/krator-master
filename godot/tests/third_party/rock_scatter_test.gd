@@ -8,6 +8,7 @@ extends SceneTree
 ##   seating        every rock's low support points at or under the ground (worst lift <= 0.03 m); lifted 1 m, it fails
 ##   keep-outs      none in a keep-out, on a trail's tread or in water (riverbed shallows aside); with the gates off, some
 ##   looks          the cold plateau's rocks take snow, the humid lowland's moss
+##   biomes' rules  with a reader of them (opts.lie, krator/biome_lie.gd) talus lies past the biome's own scree angle, in its own rock
 ##   catalogue      a mirror twin keeps the outward winding (signed volume's sign; flipping positions alone reverses it), a set
 ##                  without baked maps carries CUSTOM0, one with them tangents; LODs generated
 ##   formations     each recipe lays out and bakes, a hull a part
@@ -22,6 +23,24 @@ const Form := preload("res://krator/rocks/krock_formation.gd")
 const Stream := preload("res://krator/rocks/krock_stream.gd")
 const Ground := preload("res://tests/third_party/rock_test_ground.gd")
 const Landforms := preload("res://krator/biome_testbed_landforms.gd")
+const Lie := preload("res://krator/biome_lie.gd")
+
+
+# one biome everywhere: scree from 33 degrees, bare rock from 55, black basalt
+class OneBiome:
+	extends RefCounted
+	var row := Lie.Row.new()
+
+	func _init() -> void:
+		row.scree = Vector2(cos(deg_to_rad(33.0)), cos(deg_to_rad(41.0)))
+		row.face = cos(deg_to_rad(55.0))
+		row.stone = Color(0.14, 0.13, 0.14)
+		row.loose = "basalt"
+		row.scree_c = Color(0.20, 0.17, 0.15)
+		row.floor_c = Color(0.30, 0.24, 0.20)
+
+	func row_at(_x: float, _z: float) -> Object:
+		return row
 
 var fails: Array[String] = []
 var rep := {}
@@ -200,6 +219,29 @@ func _initialize() -> void:
 	rep["looks"] = {"cold": [cold_snow, cold], "humid": [humid_moss, humid]}
 	check(cold > 0 and cold_snow == cold, "cold plateau rocks without snow: %d of %d" % [cold - cold_snow, cold])
 	check(humid > 0 and humid_moss == humid, "humid lowland rocks without moss: %d of %d" % [humid - humid_moss, humid])
+	# ---- by the biomes' rules
+	var o_lie := _opts()
+	o_lie["dens_k"] = 6.0
+	var o_clim := o_lie.duplicate()
+	o_lie["lie"] = OneBiome.new()
+	var steep := cos(deg_to_rad(33.0))
+	var ruled := {"talus": 0, "gentle": 0, "other rock": 0, "gentle by the climate": 0, "other rock by the climate": 0}
+	for r: Dictionary in _flat(_plan_all(Scatter.make_ctx(1234, o_lie))):
+		var o: Vector3 = (r["xf"] as Transform3D).origin
+		if str(r["cls"]) == "talus":
+			ruled["talus"] += 1
+			# (a piece is moved a little as it is seated, so half a degree is let go)
+			ruled["gentle"] += int(Scatter.normal_at(G, o.x, o.z).y > steep + 0.02)
+		ruled["other rock"] += int(r["geo"] != "basalt")
+	for r: Dictionary in _flat(_plan_all(Scatter.make_ctx(1234, o_clim))):
+		var o: Vector3 = (r["xf"] as Transform3D).origin
+		ruled["gentle by the climate"] += int(str(r["cls"]) == "talus" and Scatter.normal_at(G, o.x, o.z).y > steep + 0.02)
+		ruled["other rock by the climate"] += int(r["geo"] != "basalt")
+	rep["by_rules"] = ruled
+	check(int(ruled["other rock"]) == 0, "%d rocks are not the biome's own basalt" % ruled["other rock"])
+	check(int(ruled["gentle"]) == 0, "%d talus rocks lie on ground gentler than the biome's scree" % ruled["gentle"])
+	neg(int(ruled["other rock by the climate"]) > 0, "without the rules every rock was basalt too")
+	neg(int(ruled["gentle by the climate"]) > 0, "without the rules no talus lay on gentler ground either")
 	# ---- the signal packs and unpacks
 	var u := Scatter.unpack_signal(Scatter.pack_signal(0.5, 0.25, 0.7))
 	check(absf(float(u[0]) - 0.5) < 0.02 and absf(float(u[1]) - 0.25) < 0.02 and absf(float(u[2]) - 0.7) < 0.003, "signal round trip %s" % [u])

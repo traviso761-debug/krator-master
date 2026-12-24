@@ -72,6 +72,12 @@ var _mmis := {}                      # output name -> {Vector2i block -> MultiMe
 var _mmi_sig := {}                   # Vector3i(output, bx, bz) -> the hash of the cells it holds
 
 var enabled := true
+## somebody else draws the grass within the near ring's reach (krator/near_ground.gd, by the biomes' own soils): no near ring, no plumes, no fill
+var near_elsewhere := false:
+	set(v):
+		if v != near_elsewhere:
+			near_elsewhere = v
+			_ctx = {}      # (_check_ctx: every cell again)
 ## a floating origin (xanadu_open.gd): true samples and places in the parent's frame (the scene frame under a SceneAnchor),
 ## the eye carried into it, so a rebase moves no blade and re-rolls no lattice. False (every other scene): the world frame
 var parent_frame := false
@@ -438,6 +444,7 @@ func _check_ctx() -> void:
 	_quick_h = sampler.has_method("terrain_h_quick")
 	var c := _make_ctx(sampler)
 	c["fast"] = bool(c["fast"]) and fast_cells
+	c["near_elsewhere"] = near_elsewhere
 	var sig := str(c)
 	if sig != _ctx_sig:
 		if _ctx_sig != "":
@@ -470,6 +477,8 @@ func _plan(p: Vector3) -> void:
 		if li < 3 and not grass_on:
 			continue
 		if li == 3 and not plume_on:
+			continue
+		if near_elsewhere and (li == 0 or li == 3):
 			continue
 		var C: float = L_CELL[li]
 		var hd := C * 0.7072
@@ -663,6 +672,8 @@ func _snapshot(p: Vector3) -> Dictionary:
 	var groups := {}                 # Vector3i(output, bx, bz) -> [out, Vector2i, Array of [buffer, from, to], Array of keys]
 	var keys := {}
 	for li in 5:
+		if near_elsewhere and (li == 0 or li == 3):
+			continue
 		var C: float = L_CELL[li]
 		var hd := C * 0.7072
 		var reach: float = L_VIS1[li]
@@ -694,6 +705,8 @@ func _snapshot(p: Vector3) -> Dictionary:
 				var blk := Vector2i(floori(float(cx) * C / BLOCK), floori(float(cz) * C / BLOCK))
 				for o: String in outs:
 					_group_add(groups, o, blk, cell, o, k, runs if not whole else PackedInt32Array())
+	if near_elsewhere:
+		return {"eye": p, "groups": groups, "keys": keys}
 	# the fill: a built mid cell's squares over the near ring's reach whose near cell is not built (keyed Vector3i(-1, ...))
 	var Cm: float = L_CELL[1]
 	var hdm := Cm * 0.7072
@@ -1451,6 +1464,11 @@ static func _build_cell_fast(base: RefCounted, ring: RefCounted, ctx: Dictionary
 	var sxz_v: Vector2 = F_SXZ[li]
 	var sy_v: Vector2 = F_SY[li]
 	var plume := li == 3
+	# the biomes' rules (the sampler's `lie`, krator/biome_lie.gd): how much of the ground is grass at each node, and its colour there
+	var R := PackedFloat32Array()
+	var lie: Variant = base.get(&"lie")
+	if lie != null:
+		R = _rules_fields(lie, F, H, GX, GZ, Vector3(fx0, fz0, g), m, Vector3(i0, j0, c), Vector2i(n, nk), ny)
 	var buf := PackedFloat32Array()
 	buf.resize((si.y - si.x + 1) * (sj.y - sj.x + 1) * 16)
 	var w := 0
@@ -1531,6 +1549,8 @@ static func _build_cell_fast(base: RefCounted, ring: RefCounted, ctx: Dictionary
 				prob = clampf((base_dens * 1.35 + moist * 0.68) * patch_gate * slope_k, 0.0, 0.92)
 			else:
 				prob = clampf((base_dens * (0.68 + 0.52 * patch) + moist * 0.25) * slope_k, 0.0, 0.98)
+			if lie != null:
+				prob *= lerpf(lerpf(R[b0], R[b1], ux), lerpf(R[b2], R[b3], ux), uz)
 			if prob <= 0.03:
 				continue
 			hn = (hb + k2) & 0x7FFFFFFF
@@ -1546,6 +1566,12 @@ static func _build_cell_fast(base: RefCounted, ring: RefCounted, ctx: Dictionary
 				cr = lerpf(minf(cr, 0.34), gtint.x * 0.44, tint_t)
 				cg = lerpf(minf(cg, 0.36), gtint.y * 0.44, tint_t)
 				cb = lerpf(minf(cb, 0.30), gtint.z * 0.44, tint_t)
+			if lie != null:
+				# (the shader's fifth palette: the colour as it is, the biome's own)
+				eco = 4.0
+				cr = lerpf(lerpf(R[b0 + 1], R[b1 + 1], ux), lerpf(R[b2 + 1], R[b3 + 1], ux), uz)
+				cg = lerpf(lerpf(R[b0 + 2], R[b1 + 2], ux), lerpf(R[b2 + 2], R[b3 + 2], ux), uz)
+				cb = lerpf(lerpf(R[b0 + 3], R[b1 + 3], ux), lerpf(R[b2 + 3], R[b3 + 3], ux), uz)
 			hn = (hb + k3) & 0x7FFFFFFF
 			hn = ((hn ^ (hn >> 13)) * 1274126177) & 0x7FFFFFFF
 			var phase := clampf(float((hn ^ (hn >> 16)) & 0xFFFFFF) / 16777216.0 * 0.96 + 0.02, 0.01, 0.99)
@@ -1595,6 +1621,24 @@ static func _build_cell_fast(base: RefCounted, ring: RefCounted, ctx: Dictionary
 	return {L_NAME[li]: buf}
 
 
+## at each node of a cell's colour grid (from.x, from.y, from.z apart, m a side) the grass by the biomes' rules: [share, r, g, b]. H, GX, GZ:
+## the cell's heights and their differences over ny, a lattice of n a side from (at.x, at.y), at.z apart
+static func _rules_fields(lie: RefCounted, F: PackedFloat32Array, H: PackedFloat32Array, GX: PackedFloat32Array, GZ: PackedFloat32Array,
+		from: Vector3, m: int, at: Vector3, size: Vector2i, ny: float) -> PackedFloat32Array:
+	var R := PackedFloat32Array()
+	R.resize(m * m * 4)
+	for j in m:
+		for i in m:
+			var x := from.x + float(i) * from.z
+			var z := from.y + float(j) * from.z
+			var a := clampi(roundi(z / at.z - at.y), size.y, size.x - size.y - 1) * size.x + clampi(roundi(x / at.z - at.x), size.y, size.x - size.y - 1)
+			var k := (j * m + i) * 4
+			var q: PackedFloat32Array = lie.call(&"grass", x, z, H[a], ny / sqrt(GX[a] * GX[a] + ny * ny + GZ[a] * GZ[a]), F[k])
+			for o in 4:
+				R[k + o] = q[o]
+	return R
+
+
 ## the underfoot cell in bulk (as _build_cell_fast; _build_under_cell's open and treeless stands): a point's kind is drawn
 ## from its roll first, so the points that take none (over half in the open) ask nothing of the sampler
 static func _build_under_fast(base: RefCounted, ctx: Dictionary, cx: int, cz: int) -> Dictionary:
@@ -1624,6 +1668,8 @@ static func _build_under_fast(base: RefCounted, ctx: Dictionary, cx: int, cz: in
 	var F: PackedFloat32Array = base.call(&"grass_fields", fx0, fz0, m, g)
 	var clear := bool(base.call(&"grass_cell", x0, z0, x1, z1))
 	var base_dens: float = ctx["base_dens"]
+	var lie: Variant = base.get(&"lie")      # (_build_cell_fast)
+	var stones := not bool(ctx.get("near_elsewhere", false))      # (the near ground has its own)
 	var treeless := stand == "treeless"
 	var out := {"stone": PackedFloat32Array(), "twig": PackedFloat32Array(), "litter": PackedFloat32Array(),
 		"flower": PackedFloat32Array()}
@@ -1646,7 +1692,7 @@ static func _build_under_fast(base: RefCounted, ctx: Dictionary, cx: int, cz: in
 				kind = "litter"
 			elif roll < 0.45 and base_dens > 0.48:
 				kind = "flower"
-			if kind == "":
+			if kind == "" or (kind == "stone" and not stones):
 				continue
 			hn = (hb + 1184452628661) & 0x7FFFFFFF
 			hn = ((hn ^ (hn >> 13)) * 1274126177) & 0x7FFFFFFF
@@ -1678,6 +1724,11 @@ static func _build_under_fast(base: RefCounted, ctx: Dictionary, cx: int, cz: in
 			var up := Vector3(gx, 2.0, gz).normalized()
 			if 1.0 - up.y > 0.42:
 				continue
+			if lie != null and kind != "stone":
+				# (flowers want the green of the year; twigs and litter lie under what grows)
+				var q: PackedFloat32Array = lie.call(&"grass", wx, wz, gh, up.y, float(base.call(&"shore_moisture", wx, wz)))
+				if q[0] * (smoothstep(0.35, 0.65, q[4]) if kind == "flower" else 1.0) < 0.2 + 0.6 * SamplerScript.hash01(i, j, 1009):
+					continue
 			var qx := (wx - fx0) / g
 			var qz := (wz - fz0) / g
 			var qi := floori(qx)

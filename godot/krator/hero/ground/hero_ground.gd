@@ -551,7 +551,7 @@ func _make_rings() -> void:
 # one full grid, then rings with their hole at each of the four places the finer grid can snap to; every one in blocks, so that
 # what lies behind the eye is not drawn
 func _clipmap(name_: String, cells: int, finest: float, rings: int, shadow: int, sink: float) -> void:
-	var ms := [_grid(cells, -1, -1), _grid(cells, 0, 0), _grid(cells, 1, 0), _grid(cells, 0, 1), _grid(cells, 1, 1)]
+	var ms := [clip_grid(cells, -1, -1), clip_grid(cells, 0, 0), clip_grid(cells, 1, 0), clip_grid(cells, 0, 1), clip_grid(cells, 1, 1)]
 	var root := Node3D.new()
 	root.name = name_
 	add_child(root)
@@ -581,7 +581,7 @@ func _clipmap(name_: String, cells: int, finest: float, rings: int, shadow: int,
 
 # a grid of cells round the origin, less a hole half as wide that lies ox, oz off the middle (-1: none), in blocks a quarter
 # as wide as the whole
-static func _grid(cells: int, ox: int, oz: int) -> Array[ArrayMesh]:
+static func clip_grid(cells: int, ox: int, oz: int) -> Array[ArrayMesh]:
 	var h := cells / 2; var q := cells / 4
 	var out: Array[ArrayMesh] = []
 	for bz in 4:

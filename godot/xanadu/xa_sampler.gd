@@ -11,6 +11,7 @@ const BIN := 512.0                 # metres: the towns' cores binned, so a sampl
 const PAVE_BIN := 2.0              # metres: fine paved-surface & building-footprint keep-out inside built settlements
 
 var flora: Node = null
+var lie: RefCounted = null          # the biomes' rules for what grows (krator/biome_lie.gd), where the ground is drawn by them (--soils)
 var core_bins := {}                 # Vector2i -> Array of [x, z, r] (unbuilt towns only for grass)
 var bush_core_bins := {}            # Vector2i -> Array of [x, z, r] (all town cores for wild maquis bushes)
 var trail_bins := {}                # Vector2i -> true (inter-town overland trail treads)

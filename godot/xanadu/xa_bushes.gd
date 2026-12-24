@@ -170,6 +170,7 @@ func _place(at: Vector2) -> Array:
 	var n := int(ceil(NEAR / CELL)) + 1
 	var gmax: float = sampler.get("grass_slope_max") if sampler.get("grass_slope_max") != null else 0.42
 	var fl: Variant = sampler.get("flora")
+	var lie: Variant = sampler.get("lie")
 	for j in range(-n, n + 1):
 		for i in range(-n, n + 1):
 			var ci := floorf(s0.x) + i
@@ -190,6 +191,11 @@ func _place(at: Vector2) -> Array:
 			var y: float = sampler.call("terrain_h", x, z)
 			if float(sampler.call("water_h", x, z)) > y - 0.2:
 				continue
+			if lie != null:
+				# where the ground is drawn by the biomes' rules it paints a bush as strongly as grass stands there and is green
+				var q: PackedFloat32Array = lie.call("grass", x, z, y, 1.0 - float(sampler.call("slope", x, z)), float(sampler.call("shore_moisture", x, z)))
+				if q[0] * q[4] < 0.12 + 0.60 * hsh(ci + 101.0, cj + 211.0):
+					continue
 			var shape := int(hsh(ci + 23.0, cj + 37.0) * SHAPES.size()) % SHAPES.size()
 			var sh: Vector2 = SHAPES[shape]
 			var yaw := hsh(ci + 61.0, cj + 17.0) * TAU

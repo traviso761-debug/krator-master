@@ -455,6 +455,22 @@ def _smooth(n):
     return w * w * (3.0 - 2.0 * w)
 
 
+def spread(d, n):
+    """a seam's difference d (one value a cell along it) carried inland over n cells, [n + 1, len(d)]: each of its waves dies away
+    over its own length, as heat does from an edge, and all of it by n. Carried straight in, row by row, a difference that changes
+    along the seam combed the ground in lines square to it (the High Rift's west seam, 318 m: streaks 5 km long)"""
+    e = np.concatenate([d, d[::-1]])                  # mirrored: its two ends do not meet
+    F = np.fft.rfft(e)
+    k = 2.0 * math.pi * np.fft.rfftfreq(e.size)
+    return np.fft.irfft(F[None, :] * np.exp(-k[None, :] * np.arange(n + 1)[:, None]), e.size, axis=1)[:, :d.size] * _smooth(n)[:, None]
+
+
+def open_edge(i, j, side):
+    """the heights a side of tile i, j with no tile past it runs out to (None: left as it is). bake_high_rift_expansion.py gives
+    the wide layer's, which is what is drawn there"""
+    return None
+
+
 def stitch():
     """THE SEAMS (the module's docstring): new-new to their mean; new-GX to Greater Xanadu's edge, in the new tile alone. A
     corner tile touches both kinds, and each pass moves the other's band a little: the two passes alternate until neither
@@ -527,7 +543,6 @@ def _stitch_once():
     have = set(tiles_on_disk())
     gx = gx_own_tiles()
     fixed = 0
-    w = _smooth(STITCH_CELLS)
     for di, dj in ((1, 0), (0, 1)):
         for (i, j) in sorted(have):
             if (i + di, j + dj) not in have:
@@ -538,13 +553,14 @@ def _stitch_once():
             d = eb - ea
             if np.abs(d).max() < 0.5:
                 continue
+            D = 0.5 * spread(d, STITCH_CELLS)
             for k in range(STITCH_CELLS + 1):
                 if di:
-                    A[:, -1 - k] += 0.5 * d * w[k]
-                    B[:, k] -= 0.5 * d * w[k]
+                    A[:, -1 - k] += D[k]
+                    B[:, k] -= D[k]
                 else:
-                    A[-1 - k, :] += 0.5 * d * w[k]
-                    B[k, :] -= 0.5 * d * w[k]
+                    A[-1 - k, :] += D[k]
+                    B[k, :] -= D[k]
             _write_h(i, j, A)
             _write_h(i + di, j + dj, B)
             fixed += 1
@@ -554,34 +570,32 @@ def _stitch_once():
         A = tile_h(i, j)
         moved = 0.0
         for side, (ni, nj) in (('W', (i - 1, j)), ('E', (i + 1, j)), ('N', (i, j - 1)), ('S', (i, j + 1))):
-            if (ni, nj) not in gx:
+            edge = None
+            if (ni, nj) in gx:
+                G = _read_h(GX, ni, nj)
+                if G is not None:
+                    edge = {'W': G[:, -1], 'E': G[:, 0], 'N': G[-1, :], 'S': G[0, :]}[side]
+            elif (ni, nj) not in have:
+                edge = open_edge(i, j, side)
+            if edge is None:
                 continue
-            G = _read_h(GX, ni, nj)
-            if G is None:
-                continue
-            if side == 'W':
-                d = G[:, -1] - A[:, 0]
-            elif side == 'E':
-                d = G[:, 0] - A[:, -1]
-            elif side == 'N':
-                d = G[-1, :] - A[0, :]
-            else:
-                d = G[0, :] - A[-1, :]
+            d = edge - {'W': A[:, 0], 'E': A[:, -1], 'N': A[0, :], 'S': A[-1, :]}[side]
             if np.abs(d).max() < 0.05:
                 continue
             nw = int(min(GX_STITCH_MAX, max(GX_STITCH_CELLS, math.ceil(float(np.abs(d).max()) / GX_STITCH_GRADE / TCELL))))
-            wg = _smooth(nw)
+            D = spread(d, nw)
             for k in range(nw + 1):
                 if side == 'W':
-                    A[:, k] += d * wg[k]
+                    A[:, k] += D[k]
                 elif side == 'E':
-                    A[:, -1 - k] += d * wg[k]
+                    A[:, -1 - k] += D[k]
                 elif side == 'N':
-                    A[k, :] += d * wg[k]
+                    A[k, :] += D[k]
                 else:
-                    A[-1 - k, :] += d * wg[k]
+                    A[-1 - k, :] += D[k]
             moved = max(moved, float(np.abs(d).max()))
-            print('  seam %d,%d %s to Greater Xanadu\'s %d,%d: %.1f m at most, feathered over %.0f m' % (i, j, side, ni, nj, float(np.abs(d).max()), nw * TCELL), flush=True)
+            print('  seam %d,%d %s to %s: %.1f m at most, feathered over %.0f m' % (
+                i, j, side, 'Greater Xanadu\'s %d,%d' % (ni, nj) if (ni, nj) in gx else 'the wide layer', float(np.abs(d).max()), nw * TCELL), flush=True)
         if moved > 0.0:
             _write_h(i, j, A)
             fixed += 1

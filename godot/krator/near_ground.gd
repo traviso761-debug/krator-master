@@ -1,0 +1,799 @@
+extends Node3D
+## THE NEAR GROUND: the drawn world's land within a stone's throw of the eye, close enough to see its lumps, its loose stones and what
+## they shade. The chunks of krator/xa_region_ground.gd have a post every 4 m and nothing smaller, so to a walker the ground was a sheet
+## with stones painted on it. This lays four things over them:
+##
+##   the rings     a clipmap round the eye, 3 cm a cell at one's feet and 1 m at 64 m, drawn by the ground's own shader built with one more
+##                 define (lib/near_ground_at), so its colours cannot differ from the chunks'. The chunks step down under it
+##   two maps      (32 m at 3 cm, 128 m at 12 cm; shaders/near/near_lie) how the ground lies: the relief of the very pictures the soils
+##                 are drawn with, each soil's own shape (hummocks, ripples, cracked plates, tussocks, clinker: `near` in
+##                 data/xanadu-sphere/terrain_rules.json) and how stony it is; and beside each what of the sun and of the sky a point sees
+##                 past all that (near_shade). Drawn on the card a tile of 128 pixels at a time as the walker comes upon new ground
+##   loose stones  scanned shapes in four sizes, gravel to boulders, in the biome's own rubble and its soil's dust (near_stone)
+##   grass         the hero slice's tussocks and short growth, wherever the soils have grass, in the biome's two greens and as tall as its
+##                 kind grows (near_grass). To 46 m, where the meadow's sward takes over (krator/biome_testbed_grass.gd near_elsewhere)
+##
+## Only with the biomes' soils (--soils); --no-near-ground leaves it out, --no-near-grass its grass alone. Never headless: it has nothing to draw with there.
+## Towns, stations and trails keep their level ground: `keep_rects`, `keep_discs` (the rock stream's own) and the region's trail_near.
+## tests/xanadu_near_ground_test.gd; the plan: openworld/xanadu-sphere/PLAN-TERRAIN-ROLLOUT.md, T5.
+
+const HeroGround := preload("res://krator/hero/ground/hero_ground.gd")
+const BiomeSoils := preload("res://krator/biome_soils.gd")
+const LIE := "res://shaders/near/near_lie.gdshader"
+const SHADE := "res://shaders/near/near_shade.gdshader"
+const STONE := preload("res://shaders/near/near_stone.gdshader")
+const GRASS := preload("res://shaders/near/near_grass.gdshader")
+const SHAPES := "res://data/hero/ground/rocks.bin"
+const SCAN := "res://data/hero/ground/tex/scan_b3_"
+
+const POSTS := 64                 # the land's posts a side of its textures, 4 m apart
+const BLOCK_M := 32.0             # what is copied from a chunk at once: 8 posts a side
+const LAND_R := 82.0              # metres round the eye the land must be here for the wide map's window
+const SIDE := 8                   # tiles a side of a map
+const PX := 128                   # pixels a side of a tile
+const CELLS := 128                # cells a side of a ring
+const FINEST := 0.03125
+const RINGS := 6                  # to 64 m
+const HALF := 64.0
+const SINK := 0.5                 # metres the chunks step down under the rings
+const HIGH := 70.0                # metres over the land from which none of it is drawn
+const KINDS := {"lumps": 0, "ripples": 1, "plates": 2, "tussocks": 3, "clinker": 4}
+const NOWHERE := Vector2i(1 << 28, 1 << 28)
+const SUN_STEP := 0.99996         # a tile's shade is drawn again when the sun has moved half a degree
+## the stones: size (lib/near_ground ng_cell), which of the shapes' levels (-1: the scans a boulder is drawn with), metres from the eye it
+## is drawn from and to, how many shapes take turns, in how many sectors (each is left out when it lies behind the eye)
+const STONES: Array[Array] = [
+	[3, -1, 0.0, 13.0, 3, 1], [3, 0, 13.0, 34.0, 3, 4], [3, 1, 34.0, 60.0, 3, 4],
+	[0, 0, 0.0, 7.0, 3, 1], [0, 1, 7.0, 17.0, 3, 4], [0, 2, 17.0, 48.0, 2, 4],
+	[1, 1, 0.0, 4.5, 3, 1], [1, 2, 4.5, 15.0, 2, 4],
+	[2, 2, 0.0, 6.0, 2, 1],
+]
+const CELL := [1.0, 0.4, 0.16, 2.0]
+const BOULDERS := ["stone3", "stone5", "stone4"]
+## the grass, one row a level: metres from the eye it is drawn to, blades in one, joints up a blade, seed stalks, shapes that take turns, how
+## much wider its blades are, sectors. Each level has about two in five of the blades of the one before it (near_grass `many`)
+const TUFT := 0.4                 # metres a tussock has to itself, and a square of the short growth between (NEAR_TUFT, NEAR_TURF there)
+const TURF := 0.32
+const TUFTS: Array[Array] = [[5.0, 56, 3, 3, 2, 1.3, 1], [11.0, 26, 2, 2, 2, 1.9, 4], [22.0, 11, 1, 1, 1, 3.0, 4], [46.0, 5, 1, 0, 1, 5.5, 4]]
+const FILL: Array[Array] = [[4.6, 42, 3, 0, 1, 1.2, 1], [10.5, 18, 2, 0, 1, 1.9, 4], [22.0, 8, 1, 0, 1, 3.3, 4], [44.0, 3, 1, 0, 1, 6.5, 4]]
+
+
+## one of the two maps: a square of tiles that goes with the eye, wrapped round, and its shade
+class Sheet:
+	extends RefCounted
+	var m := 4                         # metres of a tile
+	var lie: SubViewport
+	var shade: SubViewport
+	var at := NOWHERE                  # the window's first tile, in tiles of the scene
+	var held: Array[Vector2i] = []     # slot -> the tile whose lie is drawn there
+	var seen: Array[Vector2i] = []     # slot -> the tile whose shade is
+	var owes := PackedByteArray()      # slot -> 1 where a neighbour has changed since its shade was drawn
+	var sun := PackedVector3Array()    # slot -> the sun its shade was drawn by
+	var asked: Array = []              # [slot, tile] given to the card, not yet known to be drawn
+	var asked_shade: Array = []
+	var idle := false                  # every tile of the window has its relief
+	var whole := false                 # and its shade
+
+	func slot(t: Vector2i) -> int:
+		return (t.x & 7) + (t.y & 7) * 8
+
+
+## draws whole tiles of a map: rectangles, and the material does the rest
+class Brush:
+	extends Node2D
+	var slots := PackedInt32Array()
+
+	func _draw() -> void:
+		for s in slots:
+			draw_rect(Rect2((s & 7) * PX, (s >> 3) * PX, PX, PX), Color.WHITE)
+
+	func paint(which: PackedInt32Array) -> void:
+		slots = which
+		queue_redraw()
+
+
+var region: RefCounted
+var mat: ShaderMaterial
+var on := true                    # the look's own switch, for a before and an after in one run
+var stones_on := true
+var grass_on := true
+var reach := Vector2.ZERO         # metres round the eye the fine and the wide map are good to, as told to the shaders
+var stats := {"lie": 0, "shade": 0, "blocks": 0, "us": 0}
+
+var _keep_rects: Array = []
+var _keep_discs: Array = []
+var _sheets: Array[Sheet] = []
+var _rings: Array[Node3D] = []
+var _ring_mesh := []
+var _ring_hole := PackedInt32Array()
+var _mats: Array[ShaderMaterial] = []      # the stones' and the grass's
+var _stone_tiles: Array = []      # [the node, its cell]
+var _grass_tiles: Array = []
+var _land0 := PackedFloat32Array()
+var _land1 := PackedFloat32Array()
+var _tex0: ImageTexture
+var _tex1: ImageTexture
+var _block: Array[Vector2i] = []  # slot -> the block of posts that lies there
+var _block_of: Array = []         # slot -> the chunk's arrays it was copied from
+var _land_eye := Vector2(INF, INF)
+var _land_tick := 0
+var _land_owed := true
+var _origin := Vector2(INF, INF)
+var _sink := Vector4.ZERO
+var _drawn_now := false
+
+
+## the rings, the maps and the stones for `ground` (a krator/xa_region_ground.gd whose material has the biomes' soils on). Before its first
+## chunk: it is asked to keep the nearest chunks' arrays. opts: keep_rects, keep_discs as krator/rocks/krock_stream.gd takes them
+func setup(ground: RefCounted, opts: Dictionary = {}) -> bool:
+	region = ground
+	_keep_rects = opts.get("keep_rects", [])
+	_keep_discs = opts.get("keep_discs", [])
+	var g: ShaderMaterial = region.get("mat_ground")
+	if g == null or not g.shader.code.contains("#define BIOME_SOILS"):
+		push_warning("near_ground: the ground has no biomes' soils (--soils)")
+		return false
+	region.set("keep_arrays", true)
+	_land0.resize(POSTS * POSTS * 4)
+	_land1.resize(POSTS * POSTS * 4)
+	_tex0 = ImageTexture.create_from_image(_image(_land0))
+	_tex1 = ImageTexture.create_from_image(_image(_land1))
+	_block.resize(64)
+	_block.fill(NOWHERE)
+	_block_of.resize(64)
+	_sheets = [_sheet(4), _sheet(16)]
+	mat = ShaderMaterial.new()
+	remake()
+	_make_rings()
+	_make_stones()
+	_make_grass()
+	RenderingServer.frame_post_draw.connect(_painted)
+	visible = false
+	return true
+
+
+## the rings' material from the ground's as it is now (a look that swaps the ground's shader calls it again)
+func remake() -> void:
+	var g: ShaderMaterial = region.get("mat_ground")
+	var sh := Shader.new()
+	sh.code = g.shader.code.replace("const bool NEAR_BUILD = false;", "const bool NEAR_BUILD = true;").replace("#define BIOME_SOILS", "#define BIOME_SOILS\n#define NEAR_GROUND")
+	mat.shader = sh
+	region.call("follow_near", mat)
+	for q in _sheets:
+		for v: SubViewport in [q.lie, q.shade]:
+			_bind(((v.get_child(0) as Brush).material as ShaderMaterial), v != q.lie)
+	_bind(mat, true)
+
+
+# the maps' names on a material; a pass never reads what it draws
+func _bind(m: ShaderMaterial, maps: bool) -> void:
+	m.set_shader_parameter("ng_land0", _tex0)
+	m.set_shader_parameter("ng_land1", _tex1)
+	if maps:
+		m.set_shader_parameter("ng_fine", _sheets[0].lie.get_texture())
+		m.set_shader_parameter("ng_wide", _sheets[1].lie.get_texture())
+	if m == mat or m in _mats:
+		m.set_shader_parameter("ng_fine_shade", _sheets[0].shade.get_texture())
+		m.set_shader_parameter("ng_wide_shade", _sheets[1].shade.get_texture())
+
+
+static func _image(a: PackedFloat32Array) -> Image:
+	return Image.create_from_data(POSTS, POSTS, false, Image.FORMAT_RGBAF, a.to_byte_array())
+
+
+# --------------------------------------------------------------------------------------------------------------- the maps
+func _sheet(m: int) -> Sheet:
+	var q := Sheet.new()
+	q.m = m
+	q.held.resize(64)
+	q.held.fill(NOWHERE)
+	q.seen.resize(64)
+	q.seen.fill(NOWHERE)
+	q.owes.resize(64)
+	q.sun.resize(64)
+	var g: ShaderMaterial = region.get("mat_ground")
+	var a := ShaderMaterial.new()
+	a.shader = lie_shader(g.shader.code)
+	for u: Dictionary in a.shader.get_shader_uniform_list():
+		var v: Variant = g.get_shader_parameter(u["name"])
+		if v != null:
+			a.set_shader_parameter(u["name"], v)
+	a.set_shader_parameter("ng_soils", ImageTexture.create_from_image(soils_table()))      # (set_soils)
+	q.lie = _pass("Lie%d" % m, a, true)
+	var b := ShaderMaterial.new()
+	b.shader = load(SHADE)
+	q.shade = _pass("Shade%d" % m, b, false)
+	b.set_shader_parameter("ng_here", q.lie.get_texture())
+	return q
+
+
+func _pass(n: String, m: ShaderMaterial, deep: bool) -> SubViewport:
+	var v := SubViewport.new()
+	v.name = n
+	v.size = Vector2i(SIDE * PX, SIDE * PX)
+	v.disable_3d = true
+	v.transparent_bg = true
+	v.use_hdr_2d = deep
+	v.msaa_2d = Viewport.MSAA_DISABLED
+	v.gui_disable_input = true
+	v.render_target_clear_mode = SubViewport.CLEAR_MODE_ONCE
+	v.render_target_update_mode = SubViewport.UPDATE_ONCE
+	var b := Brush.new()
+	b.material = m
+	v.add_child(b)
+	add_child(v)
+	return v
+
+
+## the lie pass with the ground's own noise in it, copied from the ground's shader as it is
+static func lie_shader(ground_code: String) -> Shader:
+	var sh := Shader.new()
+	var noise := ""
+	for f: String in ["float hsh(vec2 p)", "float hsh_fin(uint h)", "float vn(vec2 p)"]:
+		noise += function_of(ground_code, f) + "\n"
+	sh.code = FileAccess.get_file_as_string(LIE).replace("//@noise@", noise + "//")
+	return sh
+
+
+## a function's text out of a shader's, by its first line
+static func function_of(code: String, head: String) -> String:
+	var a := code.find("\n" + head + " {")
+	return "" if a < 0 else code.substr(a + 1, code.find("\n}\n", a) - a + 1)
+
+
+## what each of the soils' pictures lies like: row 0 its picture's relief and its shape's height (metres), how many of the shape in 256 m, its
+## kind; row 1 how stony it is, how many of its tussocks set seed, how high a layer of it stands and how much its ground heaves; row 2, for a grass, how tall a tussock stands, how many there are, how
+## tall the short growth is and how thick; row 3 how many dry tussocks stand on it where the year is too dry for turf. (Rock laid as a soil, broken lava on a crown, is clinker)
+static func soils_table() -> Image:
+	var rules := BiomeSoils.read(BiomeSoils.RULES)
+	var pack: Array = BiomeSoils.read(BiomeSoils.PACK + "soils.json").get("soils", [])
+	var by := {}
+	for s: Dictionary in rules.get("soils", []):
+		by[s["id"]] = s.get("near", {})
+	var img := Image.create_empty(maxi(pack.size(), 1), 4, false, Image.FORMAT_RGBAF)
+	for i in pack.size():
+		var d: Dictionary = by.get((pack[i] as Dictionary)["id"], {})
+		if d.is_empty():
+			d = {"rise": 0.05, "shape": "clinker", "m": 0.07, "wide": 1.0, "stones": 0.35}
+		img.set_pixel(i, 0, Color(float(d["rise"]), float(d["m"]), roundf(256.0 / float(d["wide"])), float(KINDS[d["shape"]])))
+		var gr: Dictionary = d.get("grass", {})
+		img.set_pixel(i, 1, Color(float(d["stones"]), float(gr.get("seed", 0.0)), float(d.get("bank", 0.0)), float(d.get("heave", 0.0))))
+		img.set_pixel(i, 3, Color(float(d.get("scrub", 0.0)), 0.0, 0.0, 0.0))
+		img.set_pixel(i, 2, Color(float(gr.get("tall_m", 0.0)), float(gr.get("tufts", 0.0)), float(gr.get("turf_m", 0.0)), float(gr.get("turf", 0.0))))
+	return img
+
+
+## another table than the rules' own (a look trying a relief)
+func set_soils(table: Image) -> void:
+	for m in _mats:
+		m.set_shader_parameter("ng_soils", ImageTexture.create_from_image(table))
+	for q in _sheets:
+		((q.lie.get_child(0) as Brush).material as ShaderMaterial).set_shader_parameter("ng_soils", ImageTexture.create_from_image(table))
+		q.held.fill(NOWHERE)
+		q.idle = false
+		q.whole = false
+
+
+# which tiles of a map to draw next, the nearest first; `most` of them, or all where nothing of the window is here yet
+func _paint(q: Sheet, eye: Vector2, most: int) -> void:
+	if not q.asked.is_empty():
+		return      # (the card has not drawn the last ones)
+	var c := eye / q.m
+	if maxf(absf(c.x - q.at.x - 4), absf(c.y - q.at.y - 4)) > 0.75:
+		q.at = Vector2i(roundi(c.x) - 4, roundi(c.y) - 4)
+		q.idle = false
+		q.whole = false
+	if q.idle:
+		return
+	var owed := []
+	var here := 0
+	for j in SIDE:
+		for i in SIDE:
+			var t := q.at + Vector2i(i, j)
+			var s := q.slot(t)
+			if q.held[s] == t:
+				here += 1
+			elif _land_under(t, q.m):
+				owed.append([(Vector2(t) + Vector2(0.5, 0.5) - c).length_squared(), s, t])
+	q.idle = here == SIDE * SIDE
+	if owed.is_empty():
+		return
+	if here > 0 and owed.size() > most:
+		owed.sort_custom(func(a: Array, b: Array) -> bool: return a[0] < b[0])
+		owed.resize(most)
+	var which := PackedInt32Array()
+	for o: Array in owed:
+		which.append(o[1])
+		q.held[o[1]] = NOWHERE
+		if q.seen[o[1]] != o[2]:      # (one drawn again in its place stays in use)
+			q.seen[o[1]] = NOWHERE
+		q.asked.append([o[1], o[2]])
+	_run(q.lie, q, which)
+	stats["lie"] = int(stats["lie"]) + which.size()
+
+
+# and which to shade: those whose relief is new, or whose neighbour's is, then one a frame that the sun has left behind
+func _shade(q: Sheet, eye: Vector2, sun_: Vector3, most: int) -> void:
+	if not q.asked_shade.is_empty() or (q.whole and Engine.get_process_frames() % 4 != q.m & 3):
+		return
+	var c := eye / q.m
+	var owed := []
+	var stale := -1
+	var far := SUN_STEP
+	var none := true
+	for s in 64:
+		var t := q.held[s]
+		if t == NOWHERE or t.x < q.at.x or t.y < q.at.y or t.x >= q.at.x + SIDE or t.y >= q.at.y + SIDE:
+			continue
+		if q.seen[s] != t or q.owes[s] == 1:
+			owed.append([(Vector2(t) + Vector2(0.5, 0.5) - c).length_squared() + (0.0 if q.seen[s] != t else 100.0), s, t])
+		else:
+			none = false
+			if q.sun[s].dot(sun_) < far:
+				far = q.sun[s].dot(sun_)
+				stale = s
+	if owed.is_empty():
+		if stale < 0:
+			return
+		owed.append([0.0, stale, q.held[stale]])
+	elif not none and owed.size() > most:
+		owed.sort_custom(func(a: Array, b: Array) -> bool: return a[0] < b[0])
+		owed.resize(most)
+	var which := PackedInt32Array()
+	for o: Array in owed:
+		which.append(o[1])
+		q.asked_shade.append([o[1], o[2]])
+		q.owes[o[1]] = 0
+		q.sun[o[1]] = sun_
+	var m := (q.shade.get_child(0) as Brush).material as ShaderMaterial
+	m.set_shader_parameter("sun_w", sun_)
+	m.set_shader_parameter("noise_off", _origin)
+	_run(q.shade, q, which)
+	stats["shade"] = int(stats["shade"]) + which.size()
+
+
+func _run(v: SubViewport, q: Sheet, which: PackedInt32Array) -> void:
+	var b := v.get_child(0) as Brush
+	(b.material as ShaderMaterial).set_shader_parameter("ng_window", Vector3i(q.at.x, q.at.y, q.m))
+	b.paint(which)
+	if v.render_target_clear_mode == SubViewport.CLEAR_MODE_ONCE and v.has_meta("begun"):
+		v.render_target_clear_mode = SubViewport.CLEAR_MODE_NEVER
+	v.set_meta("begun", true)
+	v.render_target_update_mode = SubViewport.UPDATE_ONCE
+
+
+# after a frame: what was asked for is there
+func _painted() -> void:
+	for q in _sheets:
+		for o: Array in q.asked:
+			q.held[o[0]] = o[1]
+			for j in 3:
+				for i in 3:
+					q.owes[q.slot((o[1] as Vector2i) + Vector2i(i - 1, j - 1))] = 1
+		q.asked.clear()
+		for o: Array in q.asked_shade:
+			q.seen[o[0]] = o[1]
+		q.asked_shade.clear()
+
+
+# metres round the eye to the nearest place of the window that is not drawn, relief and shade
+func _good_to(q: Sheet, eye: Vector2) -> float:
+	if q.at == NOWHERE:
+		return 0.0
+	var a := Vector2(q.at) * q.m
+	var r := minf(minf(eye.x - a.x, eye.y - a.y), minf(a.x + q.m * SIDE - eye.x, a.y + q.m * SIDE - eye.y))
+	if q.whole:
+		return maxf(r, 0.0)
+	q.whole = q.idle
+	for j in SIDE:
+		for i in SIDE:
+			var t := q.at + Vector2i(i, j)
+			if q.seen[q.slot(t)] != t:
+				q.whole = false
+				var p := Vector2(t) * q.m
+				r = minf(r, Vector2(maxf(maxf(p.x - eye.x, eye.x - p.x - q.m), 0.0), maxf(maxf(p.y - eye.y, eye.y - p.y - q.m), 0.0)).length())
+	return maxf(r, 0.0)
+
+
+# --------------------------------------------------------------------------------------------------------------- the land
+# the chunk's arrays that block lies in (8 blocks a chunk each way), or null
+func _arrays(b: Vector2i) -> Variant:
+	var c: Variant = (region.get("chunks") as Dictionary).get(region.call("_key", 0, b.x >> 3, b.y >> 3))
+	return (c as Dictionary).get("arr") if c != null else null
+
+
+# the posts round the eye copied out of the chunks, a block at a time; the maps' tiles over a block whose chunk was built again are owed again
+func _land(eye: Vector2, most: int) -> void:
+	_land_tick += 1
+	if not _land_owed and _land_tick % 30 != 0 and eye.distance_to(_land_eye) < 2.0:
+		return
+	_land_eye = eye
+	_land_owed = false
+	var owed := []
+	var here := 0
+	for j in range(floori((eye.y - LAND_R) / BLOCK_M), floori((eye.y + LAND_R) / BLOCK_M) + 1):
+		for i in range(floori((eye.x - LAND_R) / BLOCK_M), floori((eye.x + LAND_R) / BLOCK_M) + 1):
+			var b := Vector2i(i, j)
+			var s := (i & 7) + (j & 7) * 8
+			var arr: Variant = _arrays(b)
+			if arr == null:
+				if _block[s] != b:
+					_block[s] = NOWHERE
+					_land_owed = true
+			elif _block[s] == b and is_same(_block_of[s], arr):
+				here += 1
+			else:
+				owed.append([(Vector2(b) + Vector2(0.5, 0.5)).distance_squared_to(eye / BLOCK_M), s, b, arr])
+	if owed.is_empty():
+		return
+	if here > 0 and owed.size() > most:
+		owed.sort_custom(func(a: Array, b: Array) -> bool: return a[0] < b[0])
+		owed.resize(most)
+		_land_owed = true
+	for o: Array in owed:
+		var again: bool = _block[o[1]] == o[2]
+		_copy(o[2], o[3])
+		_block[o[1]] = o[2]
+		_block_of[o[1]] = o[3]
+		if again:
+			for q in _sheets:
+				var r := Rect2(Vector2(o[2]) * BLOCK_M, Vector2(BLOCK_M, BLOCK_M)).grow(4.0)
+				for s in 64:
+					if q.held[s] != NOWHERE and r.intersects(Rect2(Vector2(q.held[s]) * q.m, Vector2(q.m, q.m))):
+						q.held[s] = NOWHERE
+						q.idle = false
+						q.whole = false
+		else:
+			for q in _sheets:
+				q.idle = false
+				q.whole = false
+	stats["blocks"] = int(stats["blocks"]) + owed.size()
+	_tex0.update(_image(_land0))
+	_tex1.update(_image(_land1))
+
+
+func _copy(b: Vector2i, arr: Array) -> void:
+	var V: PackedVector3Array = arr[Mesh.ARRAY_VERTEX]
+	var N: PackedVector3Array = arr[Mesh.ARRAY_NORMAL]
+	var C: PackedColorArray = arr[Mesh.ARRAY_COLOR]
+	var U: PackedVector2Array = arr[Mesh.ARRAY_TEX_UV]
+	var T: Variant = arr[Mesh.ARRAY_CUSTOM2]
+	var w := 65      # vertices a side of a chunk
+	var i0 := (b.x & 7) * 8
+	var j0 := (b.y & 7) * 8
+	var x0 := b.x * BLOCK_M
+	var z0 := b.y * BLOCK_M
+	var kept := _keep_outs(Rect2(x0, z0, BLOCK_M, BLOCK_M))
+	for j in 8:
+		for i in 8:
+			var k := (j0 + j) * w + i0 + i
+			var at := (((b.y * 8 + j) & 63) * POSTS + ((b.x * 8 + i) & 63)) * 4
+			var n := N[k]
+			_land0[at] = V[k].y
+			_land0[at + 1] = n.x
+			_land0[at + 2] = n.z
+			_land0[at + 3] = _leave(kept, x0 + i * 4.0, z0 + j * 4.0)
+			_land1[at] = C[k].r
+			_land1[at + 1] = U[k].x
+			_land1[at + 2] = U[k].y
+			_land1[at + 3] = (T as PackedFloat32Array)[k * 4] if T is PackedFloat32Array else 0.0
+
+
+# the keep-outs that reach a square of the land: rectangles and circles
+func _keep_outs(r: Rect2) -> Array:
+	var out := []
+	var wide := r.grow(14.0)
+	for q: Rect2 in _keep_rects:
+		if q.intersects(wide):
+			out.append(q)
+	for d: Array in _keep_discs:
+		if wide.grow(float(d[2])).has_point(Vector2(d[0], d[1])):
+			out.append(Vector3(d[0], d[1], d[2]))
+	for h: Vector3 in region.get("skylight_holes"):
+		if h.z > 0.0 and wide.grow(h.z + 6.0).has_point(Vector2(h.x, h.y)):
+			out.append(Vector3(h.x, h.y, h.z + 6.0))
+	return out
+
+
+## how much relief may stand at a place of the scene: none in a keep-out nor within 6 m of one (it is read off posts 4 m apart, so what a
+## post allows reaches past it), all of it 14 m from one; none on a trail
+func _leave(kept: Array, x: float, z: float) -> float:
+	var d := INF
+	for q: Variant in kept:
+		if q is Rect2:
+			var r: Rect2 = q
+			d = minf(d, Vector2(maxf(maxf(r.position.x - x, x - r.end.x), 0.0), maxf(maxf(r.position.y - z, z - r.end.y), 0.0)).length())
+		else:
+			d = minf(d, maxf(Vector2(x - (q as Vector3).x, z - (q as Vector3).y).length() - (q as Vector3).z, 0.0))
+	var k := smoothstep(6.0, 14.0, d) if d < 14.0 else 1.0
+	if region.has_method("trail_near"):
+		var t: float = (region.call("trail_near", x, z) as Vector2).x
+		if t < 6.0:
+			k *= smoothstep(2.0, 6.0, t)
+	return k
+
+
+# is the land under a tile, and a post past it, copied?
+func _land_under(t: Vector2i, m: int) -> bool:
+	var a := Vector2i(floori(t.x * m / BLOCK_M), floori(t.y * m / BLOCK_M))
+	var b := Vector2i(floori(((t.x + 1) * m + 4) / BLOCK_M), floori(((t.y + 1) * m + 4) / BLOCK_M))
+	for j in range(a.y, b.y + 1):
+		for i in range(a.x, b.x + 1):
+			if _block[(i & 7) + (j & 7) * 8] != Vector2i(i, j):
+				return false
+	return true
+
+
+## the land's height at a place of the local frame, from the nearest post copied; NAN where none is
+func height_near(x: float, z: float) -> float:
+	var i := roundi((x + _origin.x) / 4.0)
+	var j := roundi((z + _origin.y) / 4.0)
+	if _block[((i >> 3) & 7) + ((j >> 3) & 7) * 8] != Vector2i(i >> 3, j >> 3):
+		return NAN
+	return _land0[((j & 63) * POSTS + (i & 63)) * 4]
+
+
+# --------------------------------------------------------------------------------------------------------------- the rings
+func _make_rings() -> void:
+	_ring_mesh = [HeroGround.clip_grid(CELLS, -1, -1), HeroGround.clip_grid(CELLS, 0, 0), HeroGround.clip_grid(CELLS, 1, 0), HeroGround.clip_grid(CELLS, 0, 1), HeroGround.clip_grid(CELLS, 1, 1)]
+	for i in RINGS:
+		var r := Node3D.new()
+		var c := FINEST * pow(2.0, i)
+		r.name = "Ring%d" % i
+		r.scale = Vector3(c, 1.0, c)
+		add_child(r)
+		for m: ArrayMesh in _ring_mesh[mini(i, 1)]:
+			var n := MeshInstance3D.new()
+			n.mesh = m
+			n.material_override = mat
+			n.gi_mode = GeometryInstance3D.GI_MODE_DISABLED
+			n.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF      # (near_shade draws what it would throw)
+			var a := m.custom_aabb
+			n.custom_aabb = AABB(Vector3(a.position.x, -180.0, a.position.z), Vector3(a.size.x, 360.0, a.size.z))
+			r.add_child(n)
+		_rings.append(r)
+		_ring_hole.append(mini(i, 1))
+
+
+func _follow(eye: Vector3, y: float) -> void:
+	var finer := Vector2.ZERO
+	for i in RINGS:
+		var n := _rings[i]
+		var c := FINEST * pow(2.0, i)
+		var s := 2.0 * c
+		var o := Vector2(floorf(eye.x / s) * s, floorf(eye.z / s) * s)
+		if i > 0:
+			var k := (finer - o) / c
+			var v := 1 + roundi(k.x) + 2 * roundi(k.y)
+			if v != _ring_hole[i]:
+				_ring_hole[i] = v
+				for j in n.get_child_count():
+					(n.get_child(j) as MeshInstance3D).mesh = _ring_mesh[v][j]
+		n.position = Vector3(o.x, y, o.y)
+		finer = o
+	_step_down(Vector4(finer.x, finer.y, HALF - 4.5, SINK))
+
+
+# the chunks' step down under the rings
+func _step_down(to: Vector4) -> void:
+	if to != _sink:
+		_sink = to
+		(region.get("mat_ground") as ShaderMaterial).set_shader_parameter("ng_sink", to)
+
+
+# --------------------------------------------------------------------------------------------------------------- the stones
+func _make_stones() -> void:
+	var b := HeroGround.blob(SHAPES)
+	var c := Image.load_from_file(SCAN + "c.webp")
+	var n := Image.load_from_file(SCAN + "n.webp")
+	if b.is_empty() or c == null or n == null:
+		push_warning("near_ground: no stones (%s and %s*.webp: git lfs pull)" % [SHAPES, SCAN])
+		return
+	var by := {}
+	var S: Array = b["head"]["surfaces"]
+	var M := HeroGround.meshes(b)
+	for i in S.size():
+		by[str((S[i] as Dictionary)["name"])] = M[i]
+	c.generate_mipmaps()
+	n.generate_mipmaps()
+	var m := ShaderMaterial.new()
+	m.shader = STONE
+	var g: ShaderMaterial = region.get("mat_ground")
+	for k: String in ["bs_map_id", "bs_rules", "bs_box", "bs_pairs"]:
+		m.set_shader_parameter(k, g.get_shader_parameter(k))
+	m.set_shader_parameter("scan_c", ImageTexture.create_from_image(c))
+	m.set_shader_parameter("scan_n", ImageTexture.create_from_image(n))
+	_mats.append(m)
+	_bind(m, true)
+	var last := {}
+	for q in STONES:
+		last[q[0]] = maxf(last.get(q[0], 0.0), q[3])
+	for q in STONES:
+		var cell: float = CELL[q[0]]
+		for shape in int(q[4]):
+			for sector in int(q[5]):
+				var t := MultiMeshInstance3D.new()
+				t.name = "Stones%d.%d.%d.%d" % [q[0], q[1], shape, sector]
+				t.multimesh = _cells(by[BOULDERS[shape] if int(q[1]) < 0 else "pebble%d.%d" % [(shape * 2 + int(q[0])) % 5, q[1]]], cell, q[2], q[3], q[4], shape, q[5], sector)
+				t.material_override = m
+				t.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+				t.gi_mode = GeometryInstance3D.GI_MODE_DISABLED
+				t.set_instance_shader_parameter("octave", float(q[0]))
+				t.set_instance_shader_parameter("reach", Vector3(q[2] if float(q[2]) > 0.0 else -1.0, q[3], 1.0 if float(q[3]) == float(last[q[0]]) else 0.0))
+				add_child(t)
+				_stone_tiles.append([t, cell])
+
+
+# --------------------------------------------------------------------------------------------------------------- the grass
+func _make_grass() -> void:
+	if OS.get_cmdline_user_args().has("--no-near-grass"):
+		return
+	var m := ShaderMaterial.new()
+	m.shader = GRASS
+	var g: ShaderMaterial = region.get("mat_ground")
+	for k: String in ["bs_map_id", "bs_rules", "bs_box", "bs_pairs"]:
+		m.set_shader_parameter(k, g.get_shader_parameter(k))
+	m.set_shader_parameter("ng_soils", ImageTexture.create_from_image(soils_table()))
+	_mats.append(m)
+	_bind(m, true)
+	for turf in [false, true]:
+		var from := -1.0
+		var rows: Array[Array] = FILL if turf else TUFTS
+		var cell := TURF if turf else TUFT
+		for l in rows.size():
+			var q := rows[l]
+			for shape in int(q[4]):
+				var mesh := HeroGround._sward([0, q[1], q[2], q[0], q[5]], 7177 + l) if turf else HeroGround._tussock([0, q[1], q[2], q[3], q[0], q[4], q[5]], 7100 + l * 10 + shape)
+				for sector in int(q[6]):
+					var t := MultiMeshInstance3D.new()
+					t.name = "%s%d.%d.%d" % ["Turf" if turf else "Tufts", l, shape, sector]
+					t.multimesh = _cells(mesh, cell, maxf(from, 0.0), q[0], q[4], shape, q[6], sector)
+					t.material_override = m
+					t.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+					t.gi_mode = GeometryInstance3D.GI_MODE_DISABLED
+					t.set_instance_shader_parameter("reach", Vector2(from, q[0]))
+					t.set_instance_shader_parameter("level", -1.0 - l if turf else float(l))
+					t.set_instance_shader_parameter("last", 1.0 if l == rows.size() - 1 else 0.0)
+					add_child(t)
+					_grass_tiles.append([t, cell])
+			from = q[0]
+
+
+## does it draw the grass within the sward's near ring? (Not drawn from over HIGH, where that ring is out of sight too)
+func has_grass() -> bool:
+	return on and grass_on and not _grass_tiles.is_empty()
+
+
+# an instance for every cell of a ring of them round the eye that this shape takes, in one of `sectors` quarters; the shader does the rest
+static func _cells(mesh: ArrayMesh, cell: float, from: float, to: float, shapes: int, shape: int, sectors: int, sector: int) -> MultiMesh:
+	var n := ceili(to * 1.10 / cell) + 2
+	var a := maxf(from * 0.90 - 2.0 * cell, 0.0)
+	var b := to * 1.10 + 2.0 * cell
+	var out := PackedFloat32Array()
+	var lo := Vector2(INF, INF)
+	var hi := Vector2(-INF, -INF)
+	for j in range(-n, n):
+		for i in range(-n, n):
+			if posmod(i + j * 2, shapes) != shape or (sectors == 4 and (0 if i < 0 else 1) + (0 if j < 0 else 2) != sector):
+				continue
+			var p := Vector2((i + 0.5) * cell, (j + 0.5) * cell)
+			if p.length() < a or p.length() > b:
+				continue
+			out.append_array([1.0, 0.0, 0.0, p.x, 0.0, 1.0, 0.0, 0.0, 0.0, 0.0, 1.0, p.y])
+			lo = lo.min(p)
+			hi = hi.max(p)
+	var mm := MultiMesh.new()
+	mm.transform_format = MultiMesh.TRANSFORM_3D
+	mm.mesh = mesh
+	mm.instance_count = out.size() / 12
+	mm.buffer = out
+	mm.custom_aabb = AABB(Vector3(lo.x - 1.0, -120.0, lo.y - 1.0), Vector3(hi.x - lo.x + 2.0, 240.0, hi.y - lo.y + 2.0))
+	return mm
+
+
+# --------------------------------------------------------------------------------------------------------------- a frame
+## once a frame, after the region's own step: eye and feet in the local frame (feet INF where nobody walks)
+func step(eye: Vector3, feet: Vector3, dt: float) -> void:
+	if mat == null:
+		return
+	var u0 := Time.get_ticks_usec()
+	var org: Vector2 = region.get("origin")
+	var moved := org != _origin
+	_origin = org
+	var at := Vector2(eye.x + org.x, eye.z + org.y)
+	var y := height_near(eye.x, eye.z)
+	var draw := on and not is_nan(y) and eye.y - y < HIGH
+	# (with the eye high over the land nothing is copied and nothing drawn; it is all found again on the way down)
+	if on and (draw or is_nan(y)) and (not is_nan(y) or eye.y - float(region.call("local_h", eye.x, eye.z)) < HIGH):
+		_land(at, 2)
+		var sun_: Variant = (region.get("mat_ground") as ShaderMaterial).get_shader_parameter("sun_w")
+		for i in [1, 0]:      # (the fine map's shade asks the wide one where the stones lie)
+			_shade(_sheets[i], at, sun_ if sun_ is Vector3 else Vector3.UP, 3)
+			_paint(_sheets[i], at, 2)
+	if draw:
+		var to := Vector2(_good_to(_sheets[0], at), _good_to(_sheets[1], at))
+		# (what is new comes up out of the ground at a run; after a jump it stands at once)
+		reach = to if not visible or reach == Vector2.ZERO else Vector2(minf(to.x, reach.x + 25.0 * dt), minf(to.y, reach.y + 60.0 * dt))
+		draw = _ground_here(at)
+	if draw != visible:
+		visible = draw
+		if not draw:
+			_step_down(Vector4.ZERO)
+			reach = Vector2.ZERO
+	if draw:
+		_follow(eye, roundf(y / 16.0) * 16.0)
+		var on_foot := feet.x != INF and feet.is_finite()
+		var c := get_viewport().get_camera_3d()
+		var px := 2.0 * tan(deg_to_rad(c.fov) * 0.5) / maxf(get_viewport().get_visible_rect().size.y, 1.0) if c != null else 0.0013
+		var sun: Variant = (region.get("mat_ground") as ShaderMaterial).get_shader_parameter("sun_w")
+		for m: ShaderMaterial in [mat] + _mats:
+			m.set_shader_parameter("ng_eye", eye)
+			m.set_shader_parameter("ng_reach", Vector4(reach.x, reach.y, 1.0, 0.0))
+			m.set_shader_parameter("ng_feet", Vector3(feet.x, feet.z, 1.0) if on_foot else Vector3(1.0e6, 1.0e6, 0.0))
+			if m != mat:
+				m.set_shader_parameter("px_angle", px)
+				m.set_shader_parameter("sun_w", sun)
+			if moved or not _drawn_now:
+				m.set_shader_parameter("ng_shift", Vector2(fposmod(org.x, 256.0), fposmod(org.y, 256.0)))
+				m.set_shader_parameter("noise_off", org)
+		for of: Array in [[_stone_tiles, stones_on], [_grass_tiles, grass_on]]:
+			for t: Array in of[0]:
+				var cell: float = t[1]
+				(t[0] as Node3D).visible = of[1]
+				(t[0] as Node3D).position = Vector3(roundf(eye.x / cell) * cell, y, roundf(eye.z / cell) * cell)
+		_holes(at)
+	_drawn_now = draw
+	stats["us"] = Time.get_ticks_usec() - u0
+
+
+# the whole of what the rings cover is copied
+func _ground_here(at: Vector2) -> bool:
+	for j in range(floori((at.y - HALF - 4.0) / BLOCK_M), floori((at.y + HALF + 4.0) / BLOCK_M) + 1):
+		for i in range(floori((at.x - HALF - 4.0) / BLOCK_M), floori((at.x + HALF + 4.0) / BLOCK_M) + 1):
+			if _block[(i & 7) + (j & 7) * 8] != Vector2i(i, j):
+				return false
+	return true
+
+
+# the region's skylights cut the rings as they cut its chunks
+func _holes(at: Vector2) -> void:
+	var hs: Array = region.call("_holes_for_box", at.x - HALF, at.y - HALF, at.x + HALF, at.y + HALF)
+	if hs.size() != int(get_meta("holes", 0)) or not hs.is_empty():
+		var arr: Array[Vector3] = []
+		for h: Vector3 in hs:
+			arr.append(h)
+		arr.resize(32)
+		mat.set_shader_parameter("skylight_holes", arr)
+		mat.set_shader_parameter("skylight_hole_count", hs.size())
+		set_meta("holes", hs.size())
+
+
+## is all of it here, for a picture: every tile of both maps drawn and shaded
+func settled() -> bool:
+	return not visible or _sheets.all(func(q: Sheet) -> bool: return q.idle and q.asked.is_empty() and q.asked_shade.is_empty() and q.seen == q.held and not q.owes.has(1))
+
+
+## the maps as pictures, for a look or a test: <to>_lie4.png (r relief, g lumps, both 10 cm either way of grey; b stones),
+## <to>_grass4.png (g how much of the place, r how dry) and <to>_shade4.png
+func save_maps(to: String) -> void:
+	for q in _sheets:
+		var a := q.lie.get_texture().get_image()
+		a.convert(Image.FORMAT_RGBAF)
+		var g := Image.create_empty(a.get_width(), a.get_height(), false, Image.FORMAT_RGB8)
+		for j in a.get_height():
+			for i in a.get_width():
+				var c := a.get_pixel(i, j)
+				a.set_pixel(i, j, Color(0.5 + 5.0 * c.r, 0.5 + 5.0 * c.g, c.b, 1.0))
+				var k := floorf(c.a) / 15.0
+				g.set_pixel(i, j, Color(k * (1.0 - fposmod(c.a, 1.0)), k, 0.0))
+		a.convert(Image.FORMAT_RGB8)
+		a.save_png("%s_lie%d.png" % [to, q.m])
+		g.save_png("%s_grass%d.png" % [to, q.m])
+		var b := q.shade.get_texture().get_image()
+		b.convert(Image.FORMAT_RGB8)
+		b.save_png("%s_shade%d.png" % [to, q.m])
+
+
+func _exit_tree() -> void:
+	if RenderingServer.frame_post_draw.is_connected(_painted):
+		RenderingServer.frame_post_draw.disconnect(_painted)

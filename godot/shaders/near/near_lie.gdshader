@@ -1,0 +1,196 @@
+// The near ground's first pass (krator/near_ground.gd): what lies at each place round the walker, worked out once a tile as they come
+// upon it, from the same rules, the same maps and the same pictures the ground's own shader reads (lib/biome_soils), so a stone lies
+// where its soil is painted. Out: r the relief in metres about the land's own surface, g the part of it that is the soil's shape and
+// not its picture's, b how stony the place is, a the grass there: whole steps of a fifteenth, how much of the place is grass, and between them
+// (0.02 to 0.97) how lush it is. Only a texel read by itself holds the two apart (near_grass).
+shader_type canvas_item;
+render_mode unshaded, blend_disabled;
+#define NEAR_LIE
+//@noise@ (krator/near_ground.gd puts the ground's own noise here: esper/es_ground.gdshader hsh_fin, hsh and vn)
+
+#include "res://shaders/lib/biome_soils.gdshaderinc"
+#include "res://shaders/lib/near_ground.gdshaderinc"
+
+uniform sampler2D ng_soils : filter_nearest, repeat_disable;     // a column a soil. Row 0: its picture's relief, metres; its shape's height, metres, cells of it in 256 m, kind. Row 1: how stony; how high a layer of it stands, metres; how much its ground heaves, metres. (Row 2: its grass, near_grass.) Row 3: the dry tussocks that stand on it
+uniform ivec3 ng_window = ivec3(0, 0, 4);                        // the first tile of the window, in tiles of .z metres of the scene
+uniform float macro_scale = 0.0035;
+
+// gradient noise about 0 (some half either way), the same again after n cells
+vec2 ng_dir(ivec2 i, int n, int seed) {
+	i = (i % ivec2(n) + ivec2(n)) % ivec2(n);
+	float a = 6.2831853 * float(ng_h(i + ivec2(seed * 57, seed * 131)) >> 8u) / 16777216.0;
+	return vec2(cos(a), sin(a));
+}
+float ng_gn(vec2 u, int n, int seed) {
+	vec2 f = floor(u);
+	ivec2 i = ivec2(f);
+	f = u - f;
+	vec2 w = f * f * f * (f * (f * 6.0 - 15.0) + 10.0);
+	float a = dot(ng_dir(i, n, seed), f);
+	float b = dot(ng_dir(i + ivec2(1, 0), n, seed), f - vec2(1.0, 0.0));
+	float c = dot(ng_dir(i + ivec2(0, 1), n, seed), f - vec2(0.0, 1.0));
+	float d = dot(ng_dir(i + ivec2(1, 1), n, seed), f - vec2(1.0, 1.0));
+	return mix(mix(a, b, w.x), mix(c, d, w.x), w.y);
+}
+
+// the same on a lattice turned by the angle of (a, b), its cells d / |(a, b)| metres, and never coming round: X the place's whole metres in
+// the scene, f what is left of it. (Noises laid one on another along the same two axes drew the ground in rows and squares)
+float ng_tn(ivec2 X, vec2 f, int a, int b, int d, int seed) {
+	ivec2 k = ivec2(X.x * a + X.y * b, X.y * a - X.x * b);
+	ivec2 i = k / d;
+	k -= i * d;
+	vec2 u = (vec2(k) + vec2(f.x * float(a) + f.y * float(b), f.y * float(a) - f.x * float(b))) / float(d);
+	vec2 c = floor(u);
+	i += ivec2(c);
+	u -= c;
+	vec2 w = u * u * u * (u * (u * 6.0 - 15.0) + 10.0);
+	vec4 g;
+	for (int q = 0; q < 4; q++) {
+		ivec2 o = ivec2(q & 1, q >> 1);
+		float h = 6.2831853 * float(ng_h(i + o + ivec2(seed * 57, seed * 131)) >> 8u) / 16777216.0;
+		float v = dot(vec2(cos(h), sin(h)), u - vec2(o));
+		g = q == 0 ? vec4(v, g.yzw) : (q == 1 ? vec4(g.x, v, g.zw) : (q == 2 ? vec4(g.xy, v, g.w) : vec4(g.xyz, v)));
+	}
+	return mix(mix(g.x, g.y, w.x), mix(g.z, g.w, w.x), w.y);
+}
+
+// a soil's own shape at s, metres about 0; p: its row. tx: a texel, metres. X, f: the same place as ng_tn has it
+float ng_shape(vec2 s, ivec2 X, vec2 f, vec4 p, float tx) {
+	int n = int(p.z + 0.5);
+	int kind = int(p.w + 0.5);
+	vec2 u = s * (p.z / 256.0);
+	float fade = 1.0 - smoothstep(0.30, 0.65, tx * p.z / 256.0);      // (a shape a texel or two wide is its mean)
+	if (p.y == 0.0 || fade <= 0.0) {
+		return 0.0;
+	}
+	float wide = 256.0 / p.z;      // metres of one of it
+	float h;
+	if (kind == 1) {
+		// ripples: the wind's, gentle on the side it comes from and steep on the other, forking and dying out. (Whole counts of them each way
+		// in 256 m, so they too come round again)
+		vec2 cyc = round(vec2(0.913, 0.407) * p.z);
+		int m = 128;
+		float ph = dot(s, cyc) / 256.0 + 2.6 * ng_gn(s * 0.5, m, 3) + 0.9 * ng_gn(s * 1.5, 3 * m, 5);
+		float r = fract(ph);
+		r = r < 0.70 ? r / 0.70 : (1.0 - r) / 0.30;
+		h = (r * r * (3.0 - 2.0 * r) - 0.5) * clamp(0.75 + 1.3 * ng_gn(s * 0.25 + 7.0, 64, 9), 0.15, 1.2);
+		h += 1.6 * ng_gn(s * 0.75, 192, 11);
+	} else if (kind == 2) {
+		// plates: a drying pan's polygons. Their edges stand up where salt grows in the cracks, and gape where mud shrinks (a height under 0)
+		vec2 w = u + 0.22 * vec2(ng_gn(u * 2.0, 2 * n, 13), ng_gn(u * 2.0 + 5.0, 2 * n, 17));
+		vec2 e0 = floor(w);
+		ivec2 i = ivec2(e0);
+		vec2 f0 = w - e0;
+		vec2 near = vec2(0.0);
+		float best = 9.0;
+		for (int k = 0; k < 9; k++) {
+			ivec2 o = ivec2(k % 3 - 1, k / 3 - 1);
+			vec2 e = vec2(o) + 0.12 + 0.76 * ng_h2(((i + o) % ivec2(n) + ivec2(n)) % ivec2(n) + ivec2(4111)) - f0;
+			float d = dot(e, e);
+			if (d < best) {
+				best = d;
+				near = e;
+			}
+		}
+		float edge = 9.0;
+		for (int k = 0; k < 25; k++) {
+			ivec2 o = ivec2(k % 5 - 2, k / 5 - 2);
+			vec2 e = vec2(o) + 0.12 + 0.76 * ng_h2(((i + o) % ivec2(n) + ivec2(n)) % ivec2(n) + ivec2(4111)) - f0;
+			vec2 q = e - near;
+			if (dot(q, q) > 1.0e-5) {
+				edge = min(edge, dot(0.5 * (near + e), normalize(q)));
+			}
+		}
+		float crack = max(p.y > 0.0 ? 0.13 : 0.06, 1.2 * tx * p.z / 256.0);
+		h = 1.0 - smoothstep(0.0, crack, edge);
+		h = (p.y > 0.0 ? h * h : h) - 0.14 + 0.35 * ng_gn(u * 3.0, 3 * n, 19);
+	} else if (kind == 3) {
+		// tussocks and cushions: domes, some joined, with the bare ground low between them
+		vec2 e0 = floor(u);
+		ivec2 i = ivec2(e0);
+		vec2 f0 = u - e0;
+		float top = 0.0;
+		for (int k = 0; k < 9; k++) {
+			ivec2 o = ivec2(k % 3 - 1, k / 3 - 1);
+			ivec2 c = ((i + o) % ivec2(n) + ivec2(n)) % ivec2(n);
+			vec2 a = ng_h2(c + 911);
+			vec2 b = ng_h2(c + ivec2(357, 1777));
+			float r = mix(0.26, 0.62, b.x);
+			vec2 e = (vec2(o) + 0.5 + (a - 0.5) * 0.8 - f0) / r;
+			top = max(top, step(b.y, 0.80) * mix(0.5, 1.15, a.x) * sqrt(max(1.0 - dot(e, e), 0.0)));
+		}
+		h = top - 0.42 + 0.30 * ng_gn(u * 3.0, 3 * n, 23);
+	} else if (kind == 4) {
+		// clinker and rubble: ridges and pits with hard edges
+		h = 0.62 - 1.9 * abs(ng_tn(X, f, 16, 12, int(20.0 * wide + 0.5), 29)) + 0.5 * (0.5 - 1.9 * abs(ng_tn(X, f, 7, 24, int(12.5 * wide + 0.5), 31)))
+			+ 0.24 * (0.5 - 1.9 * abs(ng_tn(X, f, 48, -14, int(10.0 * wide + 0.5), 37)));
+		h -= 0.42;
+	} else {
+		// lumps: heave, tread and hummocks
+		vec2 w = 0.35 * wide * vec2(ng_tn(X, f, 15, 20, int(12.5 * wide + 0.5), 41), ng_tn(X, f, 15, 20, int(12.5 * wide + 0.5), 43));
+		h = 1.05 * ng_tn(X, f + w, 16, 12, int(20.0 * wide + 0.5), 1) + 0.55 * ng_tn(X, f, 7, 24, int(12.5 * wide + 0.5), 2) + 0.28 * ng_tn(X, f, 48, -14, int(10.0 * wide + 0.5), 4);
+	}
+	return h * abs(p.y) * (kind == 2 && p.y < 0.0 ? -1.0 : 1.0) * fade;
+}
+
+// loose stones lie in drifts, not strewn evenly: how many times its soil's share a place has
+float ng_drift(ivec2 X, vec2 f) {
+	return 0.25 + 1.50 * smoothstep(-0.18, 0.24, 0.40 * ng_tn(X, f, 4, 3, 38, 59) + 0.30 * ng_tn(X, f, 5, -12, 49, 61) + 0.40 * ng_tn(X, f, 15, 8, 23, 47) + 0.26 * ng_tn(X, f, 24, 7, 11, 53));
+}
+
+void fragment() {
+	ivec2 px = ivec2(floor(FRAGCOORD.xy));
+	ivec2 t = ng_window.xy + ((px / 128 - ng_window.xy) & ivec2(7));
+	float tx = float(ng_window.z) / 128.0;
+	vec2 at = (vec2(px & ivec2(127)) + 0.5) * tx;
+	vec2 s = vec2((t * ng_window.z) & ivec2(255)) + at;      // the place, whole 256 m left out: the pictures lie there as they do in the ground's shader
+	vec2 q = vec2(t * ng_window.z) + at;              // and in the scene's frame, where its noise is read
+	vec3 n;
+	float leave;
+	vec4 w;
+	float y = ng_land(s, n, leave, w);
+	float macro = vn(q * macro_scale) * 0.6 + vn(q * macro_scale * 3.7) * 0.4;
+	BsGround g = bs_ground(vec3(s.x, y, s.y), vec3(q.x + 0.004, y, q.y + 0.004), vec3(tx, 0.0, 0.0), vec3(0.0, 0.0, tx), n, n.y,
+		clamp(ng_air(s, w).x, 0.0, 1.0), 0.0, 0.0, macro);
+	int la = int(bs_t(g.s1 & 63, g.s1 >> 6).x + 0.5);
+	int lb = int(bs_t(g.s2 & 63, g.s2 >> 6).x + 0.5);
+	vec4 a = texelFetch(ng_soils, ivec2(la, 0), 0);
+	vec4 b = texelFetch(ng_soils, ivec2(lb, 0), 0);
+	float bare = 1.0 - smoothstep(0.15, 0.75, g.rock);      // (a rock face is no heap of soil)
+	ivec2 X = t * ng_window.z + ivec2(floor(at));
+	vec2 f = fract(at);
+	float shape = mix(ng_shape(s, X, f, a, tx), g.share > 0.003 ? ng_shape(s, X, f, b, tx) : 0.0, smoothstep(0.15, 0.85, g.share)) * bare;
+	float grain = mix(a.x, b.x, g.over) * (g.h - 0.5) * bare;
+	vec4 more = mix(texelFetch(ng_soils, ivec2(la, 1), 0), texelFetch(ng_soils, ivec2(lb, 1), 0), vec4(g.share, g.share, smoothstep(0.38, 0.62, g.share), g.share));
+	// one soil lies on another: turf stands on its own bank over the bare ground, and the frost and the wash have heaved it all
+	shape += (more.z + more.w * (1.35 * ng_tn(X, f, 3, 4, 17, 61) + 0.75 * ng_tn(X, f, 12, -5, 19, 67))) * bare;
+	float stony = clamp(more.x * ng_drift(X, f), 0.0, 1.0) * bare;
+	// a boulder lies among its own rubble, with the soil crept up round it
+	float foot = 0.0;
+	float creep = 0.0;
+	ivec2 bc = ivec2(floor(s / 2.0));
+	for (int k = 0; k < 9; k++) {
+		ivec2 c = bc + ivec2(k % 3 - 1, k / 3 - 1);
+		if (ng_stone(c, 3, 1.0).z <= 0.0) {
+			continue;
+		}
+		vec4 r = ng_stone(c, 3, clamp(more.x * ng_drift(X + 2 * c + 1 - ivec2(floor(s)), vec2(0.0)), 0.0, 1.0) * bare);
+		if (r.z > 0.0) {
+			float e = distance(s, (vec2(c) + r.xy) * 2.0) / r.z;
+			foot = max(foot, 1.0 - smoothstep(0.9, 2.8, e));
+			creep = max(creep, r.z * (1.0 - smoothstep(0.6, 2.0, e)));
+		}
+	}
+	shape += 0.20 * creep;
+	stony = max(stony, foot * bare * smoothstep(0.02, 0.10, more.x));
+	// snow fills the hollows and hides the stones
+	float snow = g.snow_k * smoothstep(g.snow_y - 140.0, g.snow_y + 140.0, y) * smoothstep(0.35, 0.85, n.y);
+	// and where the year is too dry for turf, here and there a tussock of dry grass, by the soil: none on salt, few on a dune
+	vec4 air = ng_air(s, w);
+	float scrub = mix(texelFetch(ng_soils, ivec2(la, 3), 0).x, texelFetch(ng_soils, ivec2(lb, 3), 0).x, g.share)
+		* smoothstep(40.0, 190.0, air.y) * smoothstep(-2.0, 4.0, air.z) * smoothstep(-0.10, 0.16, ng_tn(X, f, 5, 12, 83, 71) + 0.5 * ng_tn(X, f, 4, -3, 11, 73));
+	g.sward = max(g.sward, scrub);
+	float grass = floor(clamp(g.sward, 0.0, 1.0) * bare * (1.0 - snow) * smoothstep(0.3, 0.9, leave) * 15.0 + 0.5);
+	COLOR = vec4(vec3(grain * (1.0 - 0.85 * snow) + shape * (1.0 - 0.45 * snow), shape * (1.0 - 0.45 * snow), stony * (1.0 - 0.85 * snow)) * leave,
+		grass + 0.02 + 0.95 * clamp(g.lush, 0.0, 1.0));
+}
