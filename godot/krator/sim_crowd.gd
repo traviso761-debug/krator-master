@@ -67,13 +67,13 @@ var cull_dist: float = CULL_DIST            # external pool: a figure this far i
 var far_build_ms: float = 4.0               # the far meshes built in a frame stop once this long has gone on them (build_far_meshes() builds them all)
 var far_share_dist: float = 0.0            # external pool: past this a far mesh takes its pose from a skeleton shared by every far figure of its body playing the same looping clip (FAR_PHASES of them a clip, so a crowd is not in step): it has no animation of its own to run; 0 = never
 const FAR_PHASES := 6
-var _far_poses := {}                        # "body|clip|phase" -> {holder, sk, player, hips, rest, d, used} or {} (a clip that plays once: not shared)
+var _far_poses := {}                        # "body|clip|phase" (a child's body: "body~y9") -> {holder, sk, player, hips, rest, d, used, hips_k, pace} or {} (a clip that plays once: not shared)
 ## external pool, opt-in per town (off: Skywatch's, Oidong's and every other crowd unchanged): a host that sets this puts
 ## a held prop's id in an entry's "carry" ("" for empty hands) each frame, and the crowd puts that prop in the hand its
 ## props.json record names (the left by default) while it is set, and gives the figure back its own hold when it is cleared
 ## (the goods a carrier walks with: Esper's bag, es_sim_layer.gd)
 var carry_props: bool = false
-var near_ik_max: int = -1                  # external pool: the most figures a frame given the near pose (hands on their props, the garments' caps: 0.15 ms each); -1 = every figure within 18 m, as before
+var near_ik_max: int = -1                  # external pool: the most figures a frame given the near pose (hands on their props: 0.03 to 0.05 ms each, a step without it 0.01 standing and 0.03 walking); -1 = every figure within 18 m, as before
 var _far_spent_us: int = 0
 var _far_frame: int = 0
 var spawn_batch_per_frame: int = 1          # Amortizes initial mesh bind setup smoothly (1 NPC/frame); call flush_spawns() for immediate build
@@ -1522,7 +1522,8 @@ func _far_swap(e: Dictionary, fig: Variant, cam_dist: float, near_forced: bool) 
 
 ## the shared pose for a far figure's clip, or {} when it keeps its own (a clip that plays once, a figure holding a prop on
 ## its own hands, a far mesh with a bind past the body's own joints). Crowd figures of one body are one skeleton (crowd_lite
-## takes no morph), so one posed copy serves them all; a figure's phase of the clip is a hash of its seed
+## takes no morph) and so are its children of one year (KChar.crowd_child: only their scale differs, which is their own
+## figure's), so one posed copy serves them all; a figure's phase of the clip is a hash of its seed
 func _far_pose(e: Dictionary, fig: Variant, clip: String) -> Dictionary:
 	if not (fig is KCharFigure):
 		return {}
@@ -1532,7 +1533,7 @@ func _far_pose(e: Dictionary, fig: Variant, clip: String) -> Dictionary:
 	var base_n: int = (fig.skel["joints"] as Array).size()
 	if int(far.get_meta("max_bone", 1 << 20)) >= base_n or fig.held["R"] != null or fig.held["L"] != null:
 		return {}
-	var key := "%s|%s|%d" % [String(fig.body), clip, posmod(int(e["seed"]), FAR_PHASES)]
+	var key := "%s|%s|%d" % [String(fig.body) + ("~y%d" % fig.crowd_year if fig.crowd_year > 0 else ""), clip, posmod(int(e["seed"]), FAR_PHASES)]
 	if _far_poses.has(key):
 		return _far_poses[key]
 	var res := _resolve_anim(fig, clip)
@@ -1564,7 +1565,7 @@ func _far_pose(e: Dictionary, fig: Variant, clip: String) -> Dictionary:
 		pl.play(res)
 		pl.seek(float(posmod(int(e["seed"]), FAR_PHASES)) / float(FAR_PHASES) * src.get_animation(res).length, true)
 		pose = {"key": key, "holder": holder, "sk": sk, "player": pl, "hips": hips, "rest": KChar._v(fig.skel["joints"][hips]["t"]),
-			"d": fig.morph["d"][hips], "used": _far_frame}
+			"d": fig.morph["d"][hips], "used": _far_frame, "hips_k": fig.hips_k, "pace": fig.cadence if fig.crowd_year > 0 else 1.0}
 	_far_poses[key] = pose
 	return pose
 
@@ -1587,9 +1588,12 @@ func _far_poses_step(dt: float) -> void:
 		if pose.is_empty() or int(pose["used"]) < _far_frame - 3:
 			continue
 		var sk: Skeleton3D = pose["sk"]
-		sk.set_bone_pose_position(int(pose["hips"]), pose["rest"])
-		(pose["player"] as AnimationPlayer).advance(dt)
-		sk.set_bone_pose_position(int(pose["hips"]), sk.get_bone_pose_position(int(pose["hips"])) + (pose["d"] as Vector3))
+		var hips := int(pose["hips"])
+		var rest: Vector3 = pose["rest"]
+		sk.set_bone_pose_position(hips, rest)
+		(pose["player"] as AnimationPlayer).advance(dt * float(pose["pace"]))
+		# (a child's hips move by its legs and its clips run quicker, as on its own skeleton: KCharFigure hips_k, cadence)
+		sk.set_bone_pose_position(hips, rest + (sk.get_bone_pose_position(hips) - rest) * float(pose["hips_k"]) + (pose["d"] as Vector3))
 
 
 ## every spawned figure's far mesh built now (a host's loading screen, a test), not spread over the frames they are first wanted in
@@ -1619,18 +1623,24 @@ func _spawn_next_batch(max_count: int) -> void:
 		spawned += 1
 
 
-static func _prune_unbaked_pieces(kfig: KCharFigure, rec: Dictionary) -> void:
+## the pieces a record names that this checkout has not got (they are git-ignored) taken off it; a child's needs its shapes file
+## too, or it would hang on the child at a grown body's size. True when a top or a bottom went
+static func _prune_unbaked_pieces(kfig: KCharFigure, rec: Dictionary) -> bool:
 	var kit: Dictionary = kfig.kit
 	var base_dir: String = kfig.dir
+	var child := not KChar.youth(rec, kit).is_empty()
+	var bared := false
 	for sl: String in KChar.SLOTS:
 		var it: Variant = KChar.item(rec, kit, sl)
 		if it is Dictionary:
 			var glb_rel: String = String((it as Dictionary).get("glb", ""))
-			if glb_rel != "" and not FileAccess.file_exists("%s/%s" % [base_dir, glb_rel]):
+			var glb := "%s/%s" % [base_dir, glb_rel]
+			if glb_rel != "" and not (FileAccess.file_exists(glb) and (not child or FileAccess.file_exists(glb.trim_suffix(".glb") + ".gshapes.bin"))):
 				if sl == "hair" or sl == "beard":
 					rec[sl] = null
 				elif rec.get("armour") is Dictionary:
 					(rec["armour"] as Dictionary)[sl] = null
+					bared = bared or sl == "torso" or sl == "legs"
 	if rec.get("mods") is Array and not (rec["mods"] as Array).is_empty():
 		var bad_mods := {}
 		for m_v: Variant in KChar.mods(rec, kit):
@@ -1644,6 +1654,7 @@ static func _prune_unbaked_pieces(kfig: KCharFigure, rec: Dictionary) -> void:
 				if not bad_mods.has(String(mid)):
 					kept.append(mid)
 			rec["mods"] = kept
+	return bared
 
 
 func _instantiate_npc(spec: Dictionary) -> Dictionary:
@@ -1662,6 +1673,7 @@ func _instantiate_npc(spec: Dictionary) -> Dictionary:
 
 	var fig = null
 	var rec: Dictionary = {}
+	var tall := 1.0          # a child's height over a grown body's
 	if hero_glb != "" and FileAccess.file_exists(hero_glb):
 		fig = HeroGlbFigure.make_from_glb(hero_glb, float(spec.get("hero_scale", 1.045)))
 		holder.add_child(fig)
@@ -1671,13 +1683,19 @@ func _instantiate_npc(spec: Dictionary) -> Dictionary:
 		holder.add_child(kfig)
 		kfig.set_process(false)
 		# a spec with an age under grown (KChar.ADULT) is a child of its people (KChar.child, CHILDREN.md); its tier is ignored
-		if spec.get("age") != null and float(spec["age"]) < KChar.ADULT:
+		var child: bool = spec.get("age") != null and float(spec["age"]) < KChar.ADULT
+		if child:
 			rec = build_child_record(sd, kfig.kit, people_id, float(spec["age"]))
 		else:
 			rec = build_cultural_record(sd, kfig.kit, people_id, tier_id, spec.get("region", null))
-		_prune_unbaked_pieces(kfig, rec)
+		var bared := _prune_unbaked_pieces(kfig, rec)
 		kfig.apply(rec)
 		kfig.set_process(false)
+		if child:
+			tall = kfig.stature()
+			if bared:          # a child is drawn dressed or not at all
+				kfig.visible = false
+				push_warning("KratorSimCrowd: the child %s is not drawn: this checkout has not got its clothes" % holder.name)
 		fig = kfig
 
 	# Equip optional cultural hand prop (book, scroll, lantern, cup, spear, etc.)
@@ -1740,9 +1758,9 @@ func _instantiate_npc(spec: Dictionary) -> Dictionary:
 		var hit_cs := CollisionShape3D.new()
 		var hit_cap := CapsuleShape3D.new()
 		hit_cap.radius = 0.34
-		hit_cap.height = 1.84
+		hit_cap.height = 1.84 * tall
 		hit_cs.shape = hit_cap
-		hit_cs.position = Vector3(0.0, 0.92, 0.0)
+		hit_cs.position = Vector3(0.0, 0.92 * tall, 0.0)
 		hit_sb.add_child(hit_cs)
 		holder.add_child(hit_sb)
 		_talk_hitbox_rids.append(hit_sb.get_rid())

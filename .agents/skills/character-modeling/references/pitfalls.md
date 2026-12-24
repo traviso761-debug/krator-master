@@ -425,6 +425,24 @@ area you are about to change.
   fixed angle, cut at the waist. Squash the hand's elevation from the shoulder toward a level plane instead.
 - **Godot's `play()` of the clip already playing does not restart it**: a test that plays a one-shot twice samples
   the idle the second time. Seek to 0.
+- **The step a one-shot ends in is a step like any other**: the figure went back to its loop and skipped the passes, so
+  for one frame the clip's bare pose showed (the head flicked 10 cm forward and back, a hand left its axe by half a
+  metre), and a fall held at its end dropped its posture in that frame. Gate a pass on "a clip holds the body"
+  (`KCharFigure._in_clip`), never on `player.is_playing()`: a finished or paused player still writes its pose at every
+  `advance`, and only `stop()` ends that (a pass that turns a joint would then add up). Lay one down who has fallen
+  already with `stay_at_end()`. `godot/tests/character/clip_end_test.gd` steps every one-shot through its end.
+- **The posture is for a body that carries itself**: kept on one who lies where a fall ended, it held the head 10 to 18 cm
+  off the ground (face down, the man's chest with it). `_let_go` takes it off as the trunk goes down and gives it back as
+  the body gets up; lying, the figure shows the clip's bare pose, as the light step does. A cure for a jump has to end in
+  the right pose, not only get there smoothly: compare the last frame with the one from before the fix, from the side at
+  ground level (from above the lift did not show).
+- **A player that is only sought never leaves a fade**: after `play(clip, 0.25)`, `seek()` moves the new clip and not the
+  fade, so the clip before shows at full weight until the new one ends (the Character Lab stood in its first clip
+  whatever was chosen). `player.stop()` first.
+- **An easing kept by the clip's own time takes a change of clip for time gone by** (`_body_fix`: every kept turn let go
+  in one step, a foot jumped 9 cm at the end of a climb): `play()` sets its clock to the new clip's position.
+- **Judge a jump by the steps before it, not by a distance alone**: a hand at the end of a swing goes 5 cm a step quite
+  smoothly. Compare a joint's step with its longest of the three before.
 - **Two `@src` clips side by side swapped places** when each was inserted by counting the clips built so far; give
   every clip a place (its source's index in the build order) and sort once.
 
@@ -715,9 +733,15 @@ section with the same number; section 13 is new. Entries already in this file ar
   to the limb; the limb's top when it points along it): `kchar_skirt.gd` `step()`.
 - **The full chain step costs ~10 ms per robe per frame in GDScript** (`_cloth_step`, even with cloth off: rigid hang, collide,
   layer; `_layered` 4 ms, `_collide` 2 ms) → never call it for crowd figures. Crowd tiers: capes lean in the shader from the
-  figure's own air (`KCharCape.sway`: one transform, two uniforms); chains turn at their top joint by the lean plus a closed-form
-  clear of raised legs, theta = atan2(ko, kd) + asin(r / rho) (`KCharFigure._chains_sway`, `_chain_leg_points`): 0.06 ms per robe
-  running, 0 standing (30 Hz cap, settled-air skip).
+  figure's own air (`KCharCape.sway`: one transform, two uniforms); chains are hung in closed form on the pose the clip has just
+  left, from the hips, or along the lap of one who sits or kneels (`KCharFigure._crowd_cloth`, `_chains_hang`, `_chains_lap`;
+  `godot/tests/character/CAPES.md`): 0.03-0.04 ms a step at the near pose, past it 0.01 standing and 0.03 walking.
+- **A crowd figure's coat hangs swept back with the legs bare in front, its trousers pinch to spikes at the shins** → a chain
+  left on the spine rides the clip's lean (about 17 degrees), and the push shader's leg capsules stay where the last full step
+  left them. A tier that moves the legs hangs the chains from the hips and sets the capsules too (`_caps_set`).
+- **Measure cloth cover as it is drawn** → the push shader moves the cloth after the skinning, so a ray test on the posed
+  vertices alone reads losses that are not there (a walker's kilt: 83 % posed, 96 % drawn). Put `kc_push` in the probe, or read
+  a frame.
 - **Leg-clearing measured against the skeleton's global REST throws robes off standing figures** → REST has the legs apart, so a
   standing figure's knees read as inside the robe. Gate leg-clearing by how far the thigh or shin is raised from hanging.
 - **Simulate a garment without touching its skin or material** → CPU particles write two small RGBF textures (displacement,

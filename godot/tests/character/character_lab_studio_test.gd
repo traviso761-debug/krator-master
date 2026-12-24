@@ -193,6 +193,19 @@ func _run_all_gates() -> void:
 		for tv: float in sync_times:
 			max_dt = maxf(max_dt, absf(tv - t0))
 	_check(sync_times.size() == 6 and max_dt < 0.001, "6-Body Simultaneous Lineup has 6 active figures synced within 1ms (max_diff=%.5fs)" % max_dt)
+	# a clip chosen after another is the one shown, and its last frame a frame of it (the tab seeks, it never plays a fade out)
+	var man := (ta.lineup_entries[0] as Dictionary)["fig"] as KCharFigure
+	var at := func(b: String) -> Vector3: return man.skeleton.get_bone_global_pose(man.skeleton.find_bone(b)).origin
+	var stood: float = at.call("Hips").y
+	ta.play_clip("sit")
+	ta.seek_normalized(0.5)
+	_check(at.call("Hips").y < stood - 0.2, "Sit, chosen after walk, sits (the hips %.2f m, %.2f m walking)" % [at.call("Hips").y, stood])
+	ta.play_clip("attack")
+	ta.seek_normalized(0.998)
+	var head: Vector3 = at.call("Head")
+	ta.seek_normalized(1.0)
+	_check(head.distance_to(at.call("Head")) < 0.02, "Attack, scrubbed to its last frame, keeps its posture (the head %.0f mm on)" % (head.distance_to(at.call("Head")) * 1000.0))
+	ta.play_clip("walk")
 
 	# 6) Tab 3 (Arsenal, Verlet Tassel & Livery)
 	lab.call("switch_studio_tab", "arms")
