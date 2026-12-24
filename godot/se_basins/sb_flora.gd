@@ -24,6 +24,11 @@ const PLANT_NY := 0.56
 const SALT_P := 0x5342464C
 const SALT_R := 0x5342524B
 const PER_FRAME := 1
+## collision (PLAN issue 8): boulders over COL_ROCK_S and tree trunks get bodies, only in the blocks within COLLIDE_R of the eye
+## (as krock_stream.gd does for the licensed rocks): the walker cannot pass through them, and the far blocks cost no physics
+const COLLIDE_R := 160.0
+const COL_ROCK_S := 0.8
+const TRUNK_R := 0.22                  # a mature tree's trunk radius at scale 1 (the kits' boreal and basin trees)
 
 ## region -> [species, kit ("tb" / "rp"), weight, real height band [lo, hi], tree?]. The bands from the kits' own stations
 ## (rp: crater floors 3,250-5,100 m, its tree line under the ring rims; tb: the basins' 240-4,430 m, the wirebush high and cold)
@@ -84,6 +89,9 @@ var records := {}                      # Vector2i -> {plants, trees, rocks, clif
 var _queue: Array = []
 var _eye := Vector2(INF, INF)
 var stats := {"blocks": 0, "plants": 0, "trees": 0, "rocks": 0, "build_ms": 0.0}
+var bodies := {}                       # Vector2i -> StaticBody3D (the blocks near the eye)
+var _hull := {}                        # Mesh -> PackedVector3Array (its vertices, for a convex hull per instance)
+var _col_eye := Vector2(INF, INF)
 var on := true
 ## THE MAARS' MICROCLIMATE AND THE ALIEN GRASS (the owner, 2026-12-22). The pits (se_basins_open.gd _set_pits): each
 ## {station, at, floor_r, rim_r, floor_y, plain_y}. Their floors, sheltered and damp, take a dense understory of the Siphon
@@ -267,6 +275,59 @@ static func _clast(ex: Vector3, mat: Material, salt: int) -> ArrayMesh:
 	return st.commit()
 
 
+## bodies for the blocks within COLLIDE_R of the eye, freed for the rest: a convex hull per boulder (its mesh's points through
+## its transform, the scale baked in: a CollisionShape3D must not be scaled unevenly), a cylinder per trunk
+func _collide(e: Vector2) -> void:
+	if e.distance_to(_col_eye) < 24.0:
+		return
+	_col_eye = e
+	for k: Vector2i in bodies.keys():
+		var r := Rect2(k.x * BLOCK, k.y * BLOCK, BLOCK, BLOCK)
+		var q := Vector2(clampf(e.x, r.position.x, r.end.x), clampf(e.y, r.position.y, r.end.y))
+		if q.distance_to(e) > COLLIDE_R * 1.25 or not blocks.has(k):
+			var b := bodies[k] as StaticBody3D
+			if b != null and is_instance_valid(b):
+				b.queue_free()
+			bodies.erase(k)
+	for k: Vector2i in blocks.keys():
+		if bodies.has(k) or not records.has(k):
+			continue
+		var r := Rect2(k.x * BLOCK, k.y * BLOCK, BLOCK, BLOCK)
+		var q := Vector2(clampf(e.x, r.position.x, r.end.x), clampf(e.y, r.position.y, r.end.y))
+		if q.distance_to(e) > COLLIDE_R:
+			continue
+		var body := StaticBody3D.new()
+		body.name = "Collide"
+		for c: Array in (records[k] as Dictionary).get("col", []):
+			var cs := CollisionShape3D.new()
+			var xf: Transform3D = c[1]
+			if c[0] == "hull":
+				var m: Mesh = c[2]
+				if not _hull.has(m):
+					var pts := PackedVector3Array()
+					for si: int in m.get_surface_count():
+						pts.append_array(m.surface_get_arrays(si)[Mesh.ARRAY_VERTEX])
+					_hull[m] = pts
+				var src: PackedVector3Array = _hull[m]
+				var pts2 := PackedVector3Array()
+				pts2.resize(src.size())
+				for pi: int in src.size():
+					pts2[pi] = xf.basis * src[pi]
+				var sh := ConvexPolygonShape3D.new()
+				sh.points = pts2
+				cs.shape = sh
+				cs.position = xf.origin
+			else:
+				var cy := CylinderShape3D.new()
+				cy.radius = maxf(float(c[2]), 0.08)
+				cy.height = clampf(float(c[3]) * 0.45, 1.6, 9.0)
+				cs.shape = cy
+				cs.position = xf.origin + Vector3(0.0, cy.height * 0.5, 0.0)
+			body.add_child(cs)
+		(blocks[k] as Node3D).add_child(body)
+		bodies[k] = body
+
+
 func stale() -> bool:
 	return not _queue.is_empty()
 
@@ -283,6 +344,7 @@ func update(eye_scene: Vector3) -> void:
 	while not _queue.is_empty() and n < PER_FRAME:
 		_build(_queue.pop_front())
 		n += 1
+	_collide(e)
 
 
 ## every wanted block built now (a shot's jump, a test)
@@ -293,6 +355,8 @@ func settle(eye_scene: Vector3) -> void:
 	_want(_eye)
 	while not _queue.is_empty():
 		_build(_queue.pop_front())
+	_col_eye = Vector2(INF, INF)
+	_collide(_eye)
 
 
 func _want(e: Vector2) -> void:
@@ -312,6 +376,7 @@ func _want(e: Vector2) -> void:
 			(blocks[k] as Node3D).queue_free()
 			blocks.erase(k)
 			records.erase(k)
+			bodies.erase(k)
 	lst.sort_custom(func(a: Array, b: Array) -> bool: return a[0] < b[0])
 	_queue.clear()
 	for it: Array in lst:
@@ -375,7 +440,8 @@ func _build(k: Vector2i) -> void:
 	add_child(node)
 	blocks[k] = node
 	var R := {"plants": 0, "trees": 0, "rocks": 0, "cliff": 0, "lake": 0, "keep": 0, "by_species": {},
-		"worst_tree_ny": 1.0, "worst_plant_ny": 1.0, "inst": [], "pit_plants": 0, "pit_tufts": 0, "pit_inst": [], "tufts": 0}
+		"worst_tree_ny": 1.0, "worst_plant_ny": 1.0, "inst": [], "pit_plants": 0, "pit_tufts": 0, "pit_inst": [], "tufts": 0,
+		"col": []}
 	var by_mesh := {}                   # Mesh -> Array[Transform3D] (block-local)
 	for i: int in N_PLANTS:
 		var x := org.x + _u(k.x, k.y, i, SALT_P) * BLOCK
@@ -446,6 +512,8 @@ func _build(k: Vector2i) -> void:
 		if tree:
 			R["trees"] += 1
 			R["worst_tree_ny"] = minf(float(R["worst_tree_ny"]), n.y)
+			if stg >= 2:
+				(R["col"] as Array).append(["trunk", xf, sc * TRUNK_R * [0.0, 0.0, 0.55, 1.0, 1.35][stg], mesh.get_aabb().size.y * sc])
 		else:
 			R["worst_plant_ny"] = minf(float(R["worst_plant_ny"]), n.y)
 		(R["by_species"] as Dictionary)[sp] = int((R["by_species"] as Dictionary).get(sp, 0)) + 1
@@ -562,6 +630,8 @@ func _build(k: Vector2i) -> void:
 			by_mesh[m] = []
 		(by_mesh[m] as Array).append(xf)
 		R["rocks"] += 1
+		if s >= COL_ROCK_S:
+			(R["col"] as Array).append(["hull", xf, m])
 	# the clast field (the references' black and red stones strewn on the flats): 0.15-0.6 m, drawn near the eye with the tufts
 	if rid_block_basin(org):
 		for i: int in N_CLASTS:

@@ -363,6 +363,18 @@ func tick_fog(force := false) -> void:
 	fog_now["cover"] = cover
 	var f := float(fog_now["fog"])
 	var pool := float(fog_now["pool"])
+	# the decks meet the region's sky (PLAN issue 7): the builder's look reads `sky` from its parent, which the open world does
+	# not set, so the cloud sea kept its defaults (full daylight, a fixed sun) and glowed at night. Daylight from the sun's
+	# altitude (civil twilight to 6 degrees up), the sun's direction from the region's light
+	var alt := float((model.call("sky_state", model.call("site_at", spx.x, spx.y), float(sky.get("hour")), float(sky.get("day"))) as Dictionary).get("sunAlt", 30.0))
+	var daylight := smoothstep(-6.0, 6.0, alt)
+	var sun_dir := Vector3(0.42, 0.68, 0.60).normalized()
+	var sun_n := sky.get("sun") as DirectionalLight3D if sky.get("sun") is DirectionalLight3D else null
+	if sun_n != null:
+		sun_dir = sun_n.global_transform.basis.z.normalized()
+		if sun_dir.y < -0.05:
+			sun_dir = -sun_dir
+	fog_now["daylight"] = daylight
 	for d: Dictionary in decks:
 		var deck := d["deck"] as Node3D
 		if deck == null or not is_instance_valid(deck):
@@ -371,6 +383,11 @@ func tick_fog(force := false) -> void:
 		var cm := d["cm"] as ShaderMaterial
 		var fm := d["fm"] as ShaderMaterial
 		var sea := d["sea"] as Node3D
+		if cm != null:
+			cm.set_shader_parameter("u_daylight", daylight)
+			cm.set_shader_parameter("u_sun_dir", sun_dir)
+		if fm != null:
+			fm.set_shader_parameter("u_daylight", daylight)
 		if d.get("fixed", false):
 			if fm != null:
 				fm.set_shader_parameter("u_density", float(d["dens0"]) * f)

@@ -318,11 +318,25 @@ func _audit() -> void:
 			var c0 := float(sky_o.get("cover"))
 			var fogs := {}
 			var vis := {}
+			var dl := {}
+			var dl_def := -1.0
 			for hh: float in [6.5, 9.0, 13.0, 23.0]:
 				sky_o.set("hour", hh)
 				sites.call("tick_fog", true)
 				var fn: Dictionary = sites.get("fog_now")
 				fogs[hh] = float(fn.get("fog", -1.0))
+				var lo := 9.0
+				var hi := -9.0
+				for dd: Dictionary in sites.get("decks"):
+					var cmd := dd["cm"] as ShaderMaterial
+					if cmd == null:
+						continue
+					var u := float(cmd.get_shader_parameter("u_daylight"))
+					lo = minf(lo, u)
+					hi = maxf(hi, u)
+					if dl_def < 0.0 and cmd.shader != null:
+						dl_def = float(RenderingServer.shader_get_parameter_default(cmd.shader.get_rid(), "u_daylight"))
+				dl[hh] = [lo, hi]
 				var on := 0
 				for dd: Dictionary in sites.get("decks"):
 					var sea_o := dd["sea"] as Node3D
@@ -343,6 +357,10 @@ func _audit() -> void:
 				and fogs[23.0] < fogs[6.5] and nd_k >= 4 and vis[6.5] == nd_k and vis[13.0] == 0, str(vis))
 			ok("negative: under an overcast night the dawn fog is less than half the clear night's (%.2f)" % f_over,
 				f_over < 0.5 * fogs[6.5])
+			ok("the decks meet the sky: no daylight on any cloud sea at 23 h, full at 13 h (%s)" % str(dl),
+				dl[23.0][1] < 0.01 and dl[13.0][0] > 0.9)
+			ok("negative: the deck shader's own default (what the open world drew before) is daylight at night (%.2f)" % dl_def,
+				dl_def > 0.5)
 		# no deck's sea hangs over the drawn ground at its edge (arete's 6.2 km sheet 144 m in the air past its page: the grey
 		# sheet over Terraces and Siphon Breach). 16 points at 0.7 of each sea's drawn half-width; the negative reads the
 		# builder's whole span
@@ -550,6 +568,32 @@ func _audit() -> void:
 							blk_neg += 1
 				ok("no raised block in a maar's floor (%d of %d points over the floor by 10 m)" % [blk, blk_n], blk_n > 50 and blk * 100 <= blk_n * 2)
 				ok("negative: the plain round the maars stands over their floors", blk_neg * 2 > blk_n, "%d of %d" % [blk_neg, blk_n])
+
+		# 5a. collision (PLAN issue 8): boulders and trunks of the blocks near the eye have bodies, one shape a record; far ones none
+		var sp3 := region.call("station_point", "ringlake") as Vector2
+		scene.call("jump_to", sp3.x, sp3.y, 40.0)
+		var bods: Dictionary = fl.get("bodies")
+		var recs3: Dictionary = fl.get("records")
+		var n_sh := 0
+		var n_want := 0
+		var n_hull := 0
+		var n_trunk := 0
+		var far_col := 0
+		for kb: Vector2i in recs3.keys():
+			var cols: Array = (recs3[kb] as Dictionary).get("col", [])
+			if bods.has(kb):
+				n_want += cols.size()
+				n_sh += (bods[kb] as Node).get_child_count()
+				for c: Array in cols:
+					if c[0] == "hull":
+						n_hull += 1
+					else:
+						n_trunk += 1
+			else:
+				far_col += cols.size()
+		ok("the boulders and trunks near the eye collide (%d bodies, %d shapes: %d boulders, %d trunks)" % [bods.size(), n_sh, n_hull, n_trunk],
+			bods.size() >= 1 and n_sh == n_want and n_hull > 0 and n_trunk > 0)
+		ok("negative: the blocks past the collision radius carry no bodies (%d records there)" % far_col, far_col > 0 and bods.size() < recs3.size())
 
 	# 5b. the licensed rocks (krator/rocks/krock_stream.gd), where the submodule is checked out: they stream at Pit Floor and
 	# stand on the drawn ground
