@@ -62,6 +62,12 @@ func _expected(c: Dictionary) -> Dictionary:
 	return want
 
 
+# how far one of two with a crate stands behind the other: its length, and what each keeps from its end
+func _team_gap(team_pose: Dictionary) -> float:
+	var off: Array = sim.get("TEAM_STAND_OFF")
+	return float(team_pose["len"]) * 2.0 + float(off[0]) + float(off[1])
+
+
 func _run() -> void:
 	var cits: Array = sim.get("citizens")
 	var no_inv := 0
@@ -149,7 +155,7 @@ func _run() -> void:
 			var ma: Dictionary = cits[int(th["mate"])]
 			var tp: Dictionary = sim.call("_team_pose", th)
 			var back: Vector3 = (la["pos"] as Vector3) - (ma["pos"] as Vector3)
-			var want_gap := (float(tp["len"]) + 0.30) * 2.0
+			var want_gap := _team_gap(tp)
 			var along := back.dot(tp["fwd"] as Vector3)
 			worst_gap = maxf(worst_gap, absf(along - want_gap))
 			if absf(along - want_gap) < 0.02 and absf(wrapf(float(la["yaw"]) - float(ma["yaw"]), -PI, PI)) < 0.01:
@@ -215,14 +221,14 @@ func _run() -> void:
 		var g1: bool = not bool(th2["carried"]) and not bool(pa["moving"]) and bool(pb["moving"]) and far0 > 2.0 and far0 < 7.6
 		sim.call("_evaluate_all_poses", t0 + wait - 0.02)
 		var tp2: Dictionary = sim.call("_team_pose", th2)
-		var at_end := absf(((pa["pos"] as Vector3) - (pb["pos"] as Vector3)).dot(tp2["fwd"] as Vector3) - (float(tp2["len"]) + 0.30) * 2.0)
+		var at_end := absf(((pa["pos"] as Vector3) - (pb["pos"] as Vector3)).dot(tp2["fwd"] as Vector3) - _team_gap(tp2))
 		var g2: bool = bool(th2["carried"]) and not bool(pa["moving"]) and not bool(pb["moving"]) and at_end < 0.02
 		sim.call("_evaluate_all_poses", t0 + wait + 0.4)
 		var g3: bool = bool(th2["carried"]) and bool(pa["moving"]) and bool(pb["moving"])
 		# walking: the litter's formation, and drawn with both figures' hands on the crate's ends
 		var tp3: Dictionary = sim.call("_team_pose", th2)
 		var gap3 := ((pa["pos"] as Vector3) - (pb["pos"] as Vector3)).dot(tp3["fwd"] as Vector3)
-		var form3: bool = absf(gap3 - (float(tp3["len"]) + 0.30) * 2.0) < 0.02 and absf(wrapf(float(pa["yaw"]) - float(pb["yaw"]), -PI, PI)) < 0.01
+		var form3: bool = absf(gap3 - _team_gap(tp3)) < 0.02 and absf(wrapf(float(pa["yaw"]) - float(pb["yaw"]), -PI, PI)) < 0.01
 		var eye3: Vector3 = (pa["pos"] as Vector3) + Vector3(2.5, 1.6, 2.5)
 		for k3 in range(6):
 			sim.call("_update_embodiment", eye3, 0.4, k3 == 0)

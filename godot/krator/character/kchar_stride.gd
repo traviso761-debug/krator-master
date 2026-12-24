@@ -13,6 +13,7 @@ extends RefCounted
 ##   legs.step(dt, p[1])                           # in place of fig._process
 ## A crowd's people are stepped by KratorSimCrowd.step_person, each at the rate that holds his feet to the ground he has covered.
 const KCharLaden := preload("res://krator/character/kchar_laden.gd")
+const KCharTread := preload("res://krator/character/kchar_tread.gd")
 
 const WALK_TO := 2.9            # m/s on legs a metre long, and with the root of their length on others: a walk up to here, then a run
 const KEEP := 0.9               # and a walk again under this much of it, so a speed near the line does not flicker between the two
@@ -21,7 +22,7 @@ const FASTEST := 1.6            # five steps a second, a sprinter's most: past 9
 const SHUFFLE := 2.0            # but the captured carrying walk, whose steps are so slow: two a second even so
 # the clips somebody on the move goes from the one into the other of, in the middle of a stride
 const GAITS := ["walk", "run", "walk_carry", "walk_laden", "walk_sack", "pull_handcart"]
-const SAMPLES := 48
+const SAMPLES := 48             # of each stride
 const BEARS := 0.02             # a foot this near the lowest it gets, metres, is on the floor
 const SIDES := ["Left", "Right"]
 
@@ -58,6 +59,16 @@ func gait(clip: String, speed: float, most := FASTEST) -> Array:
 ## how fast somebody with a load has to go for the walk with it, `walk`, metres a second (and KEEP of that to stay in it)
 func walks_from(walk: String) -> float:
 	return SLOWEST * float(_own(walk)[0]) if fig.player.has_animation(walk) else INF
+
+
+## whether `clip` is a walk, or made on the legs of one (clips.json's derive.from)
+func walks(clip: String) -> bool:
+	for i in 9:
+		if clip in KCharTread.WALKS or KCharLaden.MADE.has(clip):
+			return true
+		var made: Dictionary = (fig.clip_data.get(clip, {}) as Dictionary).get("derive", {})
+		clip = String(made.get("from", "")).get_slice("@", 0)
+	return false
 
 
 ## how fast `clip` plays for its feet to hold at `speed`; 1 for a clip that goes nowhere
@@ -103,6 +114,9 @@ func _own(clip: String) -> Array:
 			_known[key] = _measure(clip) if fig.player.has_animation(clip) else [0.0, 0.0]
 		var known: Array = _known[key]
 		_of[clip] = [known[0] * fig.size * fig.cadence, fposmod(known[1], 1.0 / KCharLaden.strides(clip))]
+		var walk: String = KCharLaden.WALK_WITH.get(clip, "")
+		if fig.player.has_animation(walk):
+			_of[clip][1] = _own(walk)[1]           # (made to go step for step with it; the shuffle's feet are never far from under the hips)
 	return _of[clip]
 
 
@@ -173,8 +187,9 @@ func _measure(clip: String) -> Array:
 			foot_q * Vector3(ball.x - ankle.x, floor_y - ankle.y, ball.z - ankle.z), toe_q * Vector3(0, floor_y - ball.y, 0.055)]})
 	var at := []                               # for each sample, each leg's three points of the sole and its hip joint
 	var low := INF
-	for s in SAMPLES:
-		var when := a.length * s / SAMPLES
+	var samples := SAMPLES * KCharLaden.strides(clip)
+	for s in samples:
+		var when := a.length * s / samples
 		var row := []
 		for leg: Dictionary in legs:
 			var g := Transform3D.IDENTITY
@@ -199,19 +214,19 @@ func _measure(clip: String) -> Array:
 	var n := 0
 	var under := INF
 	var phase := 0.0
-	for s in SAMPLES:
+	for s in samples:
 		for i0: int in [0, 4]:
 			var on := i0 + 1
 			for i in [i0 + 2, i0 + 3]:
 				if (at[s][i] as Vector3).y < (at[s][on] as Vector3).y:
 					on = i
 			var p: Vector3 = at[s][on]
-			var gone := p.z - (at[(s + 1) % SAMPLES][on] as Vector3).z
+			var gone := p.z - (at[(s + 1) % samples][on] as Vector3).z
 			if p.y > low + BEARS or gone < 0.0:  # (going forward, it only swings low)
 				continue
 			back += gone
 			n += 1
 			if i0 == 0 and absf(p.z - (at[s][0] as Vector3).z) < under:
 				under = absf(p.z - (at[s][0] as Vector3).z)
-				phase = float(s) / SAMPLES
-	return [back / (n * a.length / SAMPLES) if n > 0 else 0.0, phase]
+				phase = float(s) / samples
+	return [back / (n * a.length / samples) if n > 0 else 0.0, phase]

@@ -609,10 +609,10 @@ static func _tread_rate(speed: float, own: float) -> float:
 	return clampf(speed / own, KCharStride.SLOWEST * KCharStride.KEEP, minf(RACES, KCharStride.SHUFFLE * maxf(1.0, speed / BRISK))) if own > 0.1 else 0.0
 
 
-# how fast his clip goes over the ground at its plain pace, metres a second; 0 for one who stands or sits and is carried along
+# how fast his clip goes over the ground at its plain pace, metres a second; 0 for one who stands, sits or works and is carried along
 static func _own_pace(e: Dictionary, fig: Variant) -> float:
 	if fig is KCharFigure:
-		return _legs_of(e)._own(fig._clip)[0] if bool(e.get("moving", false)) or fig._treads(fig._clip) else 0.0
+		return _legs_of(e)._own(fig._clip)[0] if bool(e.get("moving", false)) or _legs_of(e).walks(fig._clip) else 0.0
 	return fig.own_pace() if fig is HeroGlbFigure else 0.0
 
 

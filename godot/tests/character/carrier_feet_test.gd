@@ -15,6 +15,7 @@ const TOWN := [1.24, 1.43, 1.65]
 const HAUL := [1.35, 1.65]                 # and their porters with a load, and their people hauling
 const CRATE := Vector3(0.38, 0.36, 0.46)   # half of data/props/trade/container_slatted_crate.glb, the crate the party's yard and Skywatch have
 const LEG := 0.06                          # metres from the middle of a leg to its front, or its back
+const STRIDE := 80                         # frames, of two with a crate between them
 
 
 func _run() -> void:
@@ -48,13 +49,15 @@ func _holds(what: String, r: Dictionary, size := 1.0) -> void:
 
 # ---- the walk with a load (krator/character/kchar_laden.gd)
 
-# its back, its head and its hands are where the captured carrying walk has them, on average over the clip
+# its back, its head and its hands are where the captured carrying walk has them, on average over the clip; its knees bend forward; and
+# whoever goes from the one into the other, or from a walk with nothing in his hands, goes on with the same foot ahead
 func _load(who: String, g: String) -> void:
 	var fig := KratorSimCrowd.create_cached_figure("mpfb_" + g)
 	root.add_child(fig)
 	fig.apply(KChar.blank(fig.kit))
 	var sk := fig.skeleton
 	var held := []
+	var bent := INF                            # how far a knee is before the line from hip to ankle at the least, cm
 	for clip: String in ["walk_carry", "walk_laden"]:
 		fig.play(clip)
 		var n := roundi(fig.player.current_animation_length / DT)
@@ -66,11 +69,33 @@ func _load(who: String, g: String) -> void:
 			var base := sk.get_bone_global_pose(sk.find_bone("Spine")).origin
 			for k in 4:
 				sum[k] += (sk.get_bone_global_pose(sk.find_bone(["Neck", "Head", "LeftHand", "RightHand"][k])).origin - base) * 100.0 / n
+			for side: String in ["Left", "Right"]:
+				var hip := sk.get_bone_global_pose(sk.find_bone(side + "UpLeg")).origin
+				var down := (sk.get_bone_global_pose(sk.find_bone(side + "Foot")).origin - hip).normalized()
+				bent = minf(bent, (sk.get_bone_global_pose(sk.find_bone(side + "Leg")).origin - hip).slide(down).z * 100.0)
 		held.append(sum)
 	var off := []
 	for k in 4:
 		off.append((held[0][k] as Vector3).distance_to(held[1][k]))
 	ok("%s at a walk with a load holds himself and it as in the captured clip" % who, off.max() < 3.0, "the neck %.1f cm off, the head %.1f, the hands %.1f and %.1f" % off)
+	ok("%s with a load bends no knee backwards" % who, bent > 0.0, "%.1f cm forward at the least" % bent)
+	var legs := KCharStride.new(fig)
+	for c: Array in [["walk_carry", "walk_laden"], ["walk_laden", "walk_carry"], ["walk", "walk_laden"]]:
+		var ahead := c.map(func(clip: String) -> PackedFloat32Array:   # the left foot of the right, key by key
+			return KCharStride.KCharLaden._apart(KCharTread._legs(fig.player.get_animation(clip), sk)))
+		var both := 0.0
+		var each := [0.0, 0.0]
+		for i in 24:
+			fig.play(c[0])
+			fig.player.seek(fig.player.current_animation_length * i / 24.0)
+			legs.change(c[1])
+			var then: float = ahead[0][ahead[0].size() * i / 24]
+			var now: float = ahead[1][int(ahead[1].size() * fig.player.current_animation_position / fig.player.current_animation_length)]
+			both += then * now
+			each[0] += then * then
+			each[1] += now * now
+		var alike := both / sqrt(each[0] * each[1])
+		ok("%s goes from %s into %s with the same foot ahead" % [who, c[0], c[1]], alike > 0.9, "%.2f alike" % alike)
 	fig.queue_free()
 
 
@@ -130,10 +155,7 @@ func _clear(who: String, g: String) -> void:
 	var crate: Dictionary = party.things[party.hauls[0]["thing"]]
 	var room := [INF, INF]                     # from each one's legs to the crate's end, metres
 	var short := [0.0, 0.0]
-	var least := [Vector2.INF, Vector2.INF]    # how far each back is tipped, sideways and forward, degrees
-	var most := [-Vector2.INF, -Vector2.INF]
-	var jerk := [0.0, 0.0]
-	var was := [Vector2.INF, Vector2.INF]
+	var tips := [PackedVector2Array(), PackedVector2Array()]     # how far each back is tipped, sideways and forward, degrees
 	for i in int(HEAVY / DT):
 		party.step(DT)
 		for k in 2:
@@ -148,18 +170,24 @@ func _clear(who: String, g: String) -> void:
 					if p.y > 0.0 and p.y < CRATE.y * 2.0:
 						room[k] = minf(room[k], absf(p.z) - LEG - CRATE.z)
 			var back := sk.get_bone_global_pose(sk.find_bone("Neck")).origin - sk.get_bone_global_pose(sk.find_bone("Spine")).origin
-			var tip := Vector2(rad_to_deg(atan2(back.x, back.y)), rad_to_deg(atan2(back.z, back.y)))
-			least[k] = (least[k] as Vector2).min(tip)
-			most[k] = (most[k] as Vector2).max(tip)
-			jerk[k] = maxf(jerk[k], (tip - (was[k] as Vector2)).length() if i > 0 else 0.0)
-			was[k] = tip
+			tips[k].append(Vector2(rad_to_deg(atan2(back.x, back.y)), rad_to_deg(atan2(back.z, back.y))))
 			short[k] = maxf(short[k], maxf(fig.hands_short["R"], fig.hands_short["L"]))
 	for k in 2:
 		var one := "%s of two with a crate between them, the one %s" % [who, ["behind", "before"][k]]
-		var sway: Vector2 = most[k] - least[k]
+		var tip: PackedVector2Array = tips[k]
+		var sway := 0.0                          # within a stride: he goes on straightening up for some seconds, a degree in each
+		var jerk := 0.0
+		for i in range(1, tip.size()):
+			jerk = maxf(jerk, tip[i].distance_to(tip[i - 1]))
+			var least := tip[i]
+			var most := tip[i]
+			for t in tip.slice(maxi(0, i - STRIDE), i):
+				least = least.min(t)
+				most = most.max(t)
+			sway = maxf(sway, maxf(most.x - least.x, most.y - least.y))
 		ok("%s: the legs stay out of it" % one, room[k] > 0.0, "%.1f cm to spare" % (room[k] * 100.0))
-		ok("%s: the hands on it, the back still" % one, short[k] < 0.01 and sway[sway.max_axis_index()] < 10.0 and jerk[k] < 3.0,
-			"a hand %.0f mm off; the back %.1f to %.1f degrees forward, %.1f to %.1f sideways, %.1f between two frames" % [short[k] * 1000.0, least[k].y, most[k].y, least[k].x, most[k].x, jerk[k]])
+		ok("%s: the hands on it, the back still" % one, short[k] < 0.01 and sway < 8.0 and jerk < 3.0,
+			"a hand %.0f mm off; the back swings %.1f degrees within a stride, %.1f between two frames" % [short[k] * 1000.0, sway, jerk])
 	party.queue_free()
 
 
@@ -243,6 +271,20 @@ func _pool(who: String, g: String) -> void:
 	for clip: String in ["walk_carry", "walk_sack"]:
 		for v: float in HAUL:
 			_holds("%s of a town, hauling (%s)" % [who, clip], _walk(fig, go.call(v, clip, 12.0), STRIDES))
+	# and whoever is carried along at his work, on a deck or a wagon, keeps the time of it, while one who walks unannounced is a walker
+	for clip: String in ["axe_chop", "shout", "walk_formal"]:
+		var on: Callable = go.call(TOWN[1], "walk", 12.0)
+		e["moving"] = false
+		e["idle_clip"] = clip
+		on.call()
+		var from: float = fig.player.current_animation_position
+		for i in 30:
+			on.call()
+		var ran := fposmod(fig.player.current_animation_position - from, fig.player.current_animation_length) / (30.0 * DT * fig.cadence)
+		var asked: float = TOWN[1] / KCharStride.new(fig)._own(clip)[0] if clip == "walk_formal" else float(e["cadence_jitter"])
+		ok("%s of a town carried along in %s goes at its own time" % [who, clip] if clip != "walk_formal" else "%s of a town whom nobody said to be moving holds the ground in %s" % [who, clip],
+			fig._clip == clip and absf(ran / asked - 1.0) < 0.05, "%.2f times as fast as it is, for %.2f" % [ran, asked])
+	e["moving"] = true
 	(e["actor"] as Node3D).scale = Vector3(1.35, 1.36, 1.35)     # Skywatch's sasquatch
 	_holds("%s of a town, a third larger" % who, _walk(fig, go.call(1.33, "walk", 12.0), STRIDES * 1.35), 1.35)
 	(e["actor"] as Node3D).scale = Vector3.ONE
