@@ -458,39 +458,86 @@ func cart_route(a: Vector2, b: Vector2) -> Array:
 	var ids: PackedInt32Array = walk.tree_ids(na, nb)
 	if ids.is_empty():
 		return []
-	var out: Array = [a]
+	# straight from each to the next where that is clear, and round the lots by their corners where it is not: a door on
+	# the far side of its building from the street, or a street that runs over a lot (a node in a lot is passed by)
+	var stops: Array = []
 	for u: int in ids:
-		out.append(nav_pt(u))
-	out.append(b)
-	# the end hops (a to its street node, the last node to b) are straight: where one cuts across a lot (a door on the
-	# far side of its building from the node) it goes round by a waypoint near the door, the shortest that clears
-	var hop_b := _clear_hop(out[-2], b)
-	if not hop_b.is_empty():
-		out.insert(out.size() - 1, hop_b[0])
-	var hop_a := _clear_hop(out[1], a)
-	if not hop_a.is_empty():
-		out.insert(1, hop_a[0])
+		if not _line_clips(nav_pt(u), nav_pt(u), false, 0.0):
+			stops.append(nav_pt(u))
+	stops.append(b)
+	var out: Array = [a]
+	for w: Vector2 in stops:
+		out.append_array(_clear_hop(out[-1], w)["via"])
+		out.append(w)
 	return out
 
 
-## [a waypoint] that takes the hop p -> q round the lots it would cut, or [] when it is clear (or nothing nearby clears)
-func _clear_hop(p: Vector2, q: Vector2) -> Array:
+const HOP_CORNER := 0.8            # a waypoint's distance off a lot's corner, both ways
+const HOP_REACH := 45.0            # the lots looked at: their centres within this of the straight hop
+const HOP_TRIES := 200             # the lines tried before a hop is given up
+var _hops := {}
+
+
+## the hop p -> q round the lots it would cut: {ok, via: the waypoints between}. The shortest way by the lots' corners
+## (a cart's body clear on every line of it), kept a pair of ends; ok false (and no waypoints) when there is none
+func _clear_hop(p: Vector2, q: Vector2) -> Dictionary:
+	if q < p:                                     # (one answer for both ways of it)
+		var back: Dictionary = _clear_hop(q, p)
+		var via: Array = (back["via"] as Array).duplicate()
+		via.reverse()
+		return {"ok": back["ok"], "via": via}
+	var key := Vector4i((Vector4(p.x, p.y, q.x, q.y) * 20.0).round())
+	if not _hops.has(key):
+		_hops[key] = _find_hop(p, q)
+	return _hops[key]
+
+
+func _find_hop(p: Vector2, q: Vector2) -> Dictionary:
 	if p.distance_to(q) < 0.01 or not _line_clips(p, q, false, 0.0):
-		return []
-	var best: Array = []
-	var bl := 1e18
-	for r: float in [4.0, 8.0, 12.0, 16.0]:
-		for k in range(16):
-			var w: Vector2 = q + Vector2(cos(TAU * k / 16.0), sin(TAU * k / 16.0)) * r
-			if building_clip_at(w, -CART_HALF_W) or _line_clips(p, w, false, 0.0) or _line_clips(w, q, false, 0.0):
+		return {"ok": true, "via": []}
+	if _line_clips(p, p, false, 0.0) or _line_clips(q, q, false, 0.0):
+		return {"ok": false, "via": []}
+	var at: Array = [p, q]
+	for L_v: Variant in (laid.get("lots", []) as Array):
+		var L: Dictionary = L_v
+		if _seg_dist(Vector2(float(L["x"]), float(L["z"])), p, q) > HOP_REACH:
+			continue
+		var hw: float = float(L.get("w", 8.0)) * 0.5 + HOP_CORNER
+		var hd: float = float(L.get("d", 8.0)) * 0.5 + HOP_CORNER
+		for k: Vector2 in [Vector2(hw, hd), Vector2(-hw, hd), Vector2(-hw, -hd), Vector2(hw, -hd)]:
+			var w: Vector2 = _lot_local(L, k.x, k.y)
+			if not building_clip_at(w, -CART_HALF_W):
+				at.append(w)
+	# the shortest first, a line tried only when its turn comes: [length by it to the end, length to its far end, from, to]
+	var longest: float = 3.0 * p.distance_to(q) + 80.0
+	var open: Array = [[p.distance_to(q), 0.0, -1, 0]]
+	var came := {}
+	var tries := 0
+	while not open.is_empty() and tries < HOP_TRIES:
+		var e: Array = KTownWalk.heap_pop(open)
+		var n: int = e[3]
+		if came.has(n):
+			continue
+		if int(e[2]) >= 0:
+			tries += 1
+			if _line_clips(at[int(e[2])], at[n], false, 0.0):
 				continue
-			var l: float = p.distance_to(w) + w.distance_to(q)
-			if l < bl:
-				bl = l
-				best = [w]
-		if not best.is_empty():
-			return best
-	return []
+		came[n] = int(e[2])
+		if n == 1:
+			var via: Array = []
+			var u: int = came[1]
+			while u > 0:
+				via.push_front(at[u])
+				u = came[u]
+			return {"ok": true, "via": via}
+		for m in range(1, at.size()):
+			if came.has(m):
+				continue
+			var g: float = float(e[1]) + (at[n] as Vector2).distance_to(at[m])
+			var f: float = g + (at[m] as Vector2).distance_to(q)
+			if f < longest:
+				KTownWalk.heap_push(open, [f, g, n, m])
+	return {"ok": false, "via": []}
 
 
 func _edge_kind(a: int, b: int) -> String:
@@ -3007,6 +3054,17 @@ func _setup_carts() -> void:
 		var c := _cit(str(carters[k]))
 		c["cart"] = k
 		carts.append({"i": k, "carter": c["id"], "yard": yard, "bay": bays[k % bays.size()], "legs": [], "t_free": 0.0, "load": {}, "job": {}, "trips": 0})
+	# the carts' places at every door they may be sent to, found now: an awkward door takes a while, a hitch in play
+	var t0 := Time.get_ticks_msec()
+	for pid: String in places:
+		if not carts.is_empty() and _cart_door(places[pid]):
+			_stand_at(carts[0], pid)
+	metrics["cart_stands_ms"] = Time.get_ticks_msec() - t0
+
+
+## does a cart load or unload here: the rim's stores, works and shops
+func _cart_door(p: Dictionary) -> bool:
+	return str(p["tier"]) == "rim" and (bool(p["store"]) or not (p["recipe"] as Dictionary).is_empty() or not (p["shop"] as Array).is_empty())
 
 
 ## stands for parked carts near a door: nodes of the rim's ways 6.5 m apart or more
@@ -3082,26 +3140,47 @@ func _cart_leg(from: Vector2, to: Vector2, t0: float, must: bool = false) -> Dic
 
 ## a cart stopping at a door stands at its own place before it (by its index: square on or 2.6 m to either side across
 ## its way in, in two rows, the second 6 m back up the way), so two carts loading or unloading at one door do not stand
-## on each other (C11)
+## on each other (C11); where that place is in a lot, or cannot be come at clear of the lots, at the nearest to the door
+## that can and is STAND_GAP from the others'. A door's places are found once, all the carts' together
 const CART_STANDS := [Vector2(0.0, 0.0), Vector2(2.6, 0.0), Vector2(-2.6, 0.0), Vector2(0.0, 6.0), Vector2(2.6, 6.0), Vector2(-2.6, 6.0)]
-func _stand_off(ct: Dictionary, leg: Dictionary) -> Dictionary:
-	if leg.is_empty():
-		return leg
-	var pts: Array = leg["pts"]
-	if pts.size() < 2:
-		return leg
-	var off: Vector2 = CART_STANDS[int(ct["i"]) % CART_STANDS.size()]
-	if off == Vector2.ZERO:
-		return leg
-	var d: Vector2 = ((pts[-1] as Vector2) - (pts[-2] as Vector2)).normalized()
-	var back: float = minf(off.y, (pts[-2] as Vector2).distance_to(pts[-1]) * 0.8)
-	var to: Vector2 = (pts[-1] as Vector2) + Vector2(-d.y, d.x) * off.x - d * back
-	var L: float = float(leg["len"]) - (pts[-2] as Vector2).distance_to(pts[-1]) + (pts[-2] as Vector2).distance_to(to)
-	pts[-1] = to
-	leg["end"] = to
-	leg["t1"] = float(leg["t0"]) + L / CART_M_MIN
-	leg["len"] = L
-	return leg
+const STAND_GAP := 2.4
+var _stands := {}                 # a place's id -> its carts' stands
+
+
+func _stand_at(ct: Dictionary, pid: String) -> Vector2:
+	if not _stands.has(pid):
+		_stands[pid] = _find_stands((places[pid] as Dictionary)["door"])
+	var at: Array = _stands[pid]
+	return at[int(ct["i"]) % at.size()]
+
+
+func _find_stands(door: Vector2) -> Array:
+	var out: Array = []
+	var node := nearest_nav(door, "rim")
+	if node < 0:
+		return [door]
+	var way: Vector2 = door - nav_pt(node)
+	var d: Vector2 = way.normalized() if way.length() > 0.01 else Vector2(0, 1)
+	for off: Vector2 in CART_STANDS:
+		var cand: Array = [door + Vector2(-d.y, d.x) * off.x - d * minf(off.y, way.length() * 0.8)]
+		for r: float in [0.0, 1.3, 2.6, 4.0, 5.2, 6.5, 8.0, 10.0, 12.0, 14.0, 17.0, 20.0]:
+			for k in range(16 if r > 0.0 else 1):
+				cand.append(door + Vector2.from_angle(TAU * k / 16.0) * r)
+		var found := false
+		for w: Vector2 in cand:
+			var free := true
+			for o: Vector2 in out:
+				if o.distance_to(w) < STAND_GAP:
+					free = false
+					break
+			if free and not building_clip_at(w, -CART_HALF_W) and bool(_clear_hop(nav_pt(nearest_nav(w, "rim")), w)["ok"]):
+				out.append(w)
+				found = true
+				break
+		if not found:
+			metrics["cart_no_stand"] = int(metrics.get("cart_no_stand", 0)) + 1
+			out.append(cand[0])
+	return out
 
 
 ## a leg put back in time until it keeps its headway with every cart going its way (at most two hours)
@@ -3200,10 +3279,11 @@ func _cart_start(ct: Dictionary, c: Dictionary, job: Dictionary) -> void:
 	var here_c: Vector2 = (citizen_pos(c)["pos"] as Vector2) if not c.is_empty() else at_handles
 	var t_board: float = clock_min + here_c.distance_to(at_handles) / WALK_M_MIN
 	ct["board"] = {"from": here_c, "to": at_handles, "t0": clock_min, "t1": t_board}
-	var leg := _stand_off(ct, _cart_leg(start, from["door"], t_board))
+	var load_at: Vector2 = _stand_at(ct, str(from["id"]))
+	var leg := _cart_leg(start, load_at, t_board)
 	# (no way clear of the lots to it, or on from it: the job left, the claims given back)
-	var onward: Vector2 = (places[to_id] as Dictionary)["door"] if to_id != "" else (places[_rimwh_id] as Dictionary)["door"]
-	if leg.is_empty() or cart_route(from["door"], onward).is_empty() or cart_route(onward, ct["bay"]).is_empty():
+	var onward: Vector2 = _stand_at(ct, to_id if to_id != "" else _rimwh_id)
+	if leg.is_empty() or cart_route(load_at, onward).is_empty() or cart_route(onward, ct["bay"]).is_empty():
 		if str(job["kind"]) == "up":
 			from["cart_claim"] = maxf(0.0, float(from.get("cart_claim", 0.0)) - CART_CAP)
 		elif str(job["kind"]) == "deliver":
@@ -3277,7 +3357,7 @@ func _cart_progress(ct: Dictionary) -> void:
 			for g4: String in (ct["load"] as Dictionary):
 				inv.call("remove_bulk", item_of(g4), float((ct["load"] as Dictionary)[g4]))   # (the cart carries it, not his back)
 		var to: Dictionary = places[job["to"]]
-		var leg := _keep_headway(ct, _stand_off(ct, _cart_leg(last["end"], to["door"], clock_min, true)))
+		var leg := _keep_headway(ct, _cart_leg(last["end"], _stand_at(ct, str(to["id"])), clock_min, true))
 		legs.append(leg)
 		job["stage"] = "to_drop"
 		job["t_next"] = float(leg["t1"]) + 3.0

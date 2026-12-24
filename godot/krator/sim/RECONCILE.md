@@ -883,6 +883,13 @@ The audit comes first, so every later step is measured. Each step keeps every to
        the larder and in the pail (`bp_sim_layer.gd` `_task_eat`), and takes the same fix: `town_audit` 24 / 0 / 1 (C10
        missing, as before), walking 11.8%; `battered_port_sim_test` 40 / 1 with a scraps household added (the one failure
        the carts' 171 clips, as before). Its houses start with some 60 days of food, so no short run reaches it.
+     - **The carts' 171 clips are fixed (2026-12-24).** Not two lots but the way of routing: of 3348 legs a cart could be
+       sent on, 638 cut a lot, on the first or last stretch between the street and a door (a hop went round by one waypoint
+       or straight through, and the cart's own place at the door was moved over with no look at the lots). `_clear_hop` now
+       finds the shortest way by the lots' corners, also where a street runs over a lot (the ancestor gallery `rim:5`);
+       `_find_stands` gives each door six places clear of the lots and of each other, found while the town loads (4.6 s).
+       8856 legs, 0 cut; the test now tries 984 ways besides the day's own: `battered_port_sim_test` 44 / 0.
+       The street over `rim:5` itself is the layout's and not changed, so walkers can still be sent along it (not looked at).
      - `exposure_of` still counts anyone sitting in any plot as shaded (a packed meal eaten in the open grain).
    - **Left.** (1) No skill by trade, no lamp records, the fifth check (the ratchet) not built. (2) Leather and the hold:
      no leather for 30 game days.
