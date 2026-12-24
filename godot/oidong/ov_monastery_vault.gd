@@ -393,27 +393,34 @@ func update(dt: float, player_page_pos: Vector3 = Vector3(INF, INF, INF)) -> voi
 				ent["ai_state"] = "ability:%s" % str(ab["id"])
 				stats["ability_casts"] = int(stats["ability_casts"]) + 1
 				if fig != null:
-					fig.play("attack")
-					ent["anim"] = "attack"
+					fig.play("attack") # cast from beyond its reach it plays out while the creature keeps coming on (_loop)
 			if dist_xz > float(ent.get("attack_range", 2.8)):
 				if not str(ent.get("ai_state", "")).begins_with("ability:"):
 					ent["ai_state"] = "chase"
 				var dir := Vector3(to_p.x, 0.0, to_p.z).normalized()
 				holder.position += dir * float(ent.get("move_speed", 4.0)) * dt
-				var gait := str(ent.get("gait", "run"))
-				if fig != null and str(ent.get("anim", "")) != gait:
-					fig.play(gait)
-					ent["anim"] = gait
+				_loop(fig, str(ent.get("gait", "run")))
 			else:
-				ent["ai_state"] = "attack"
-				if fig != null and str(ent.get("anim", "")) != "attack":
+				# it gets there with an attack, unless it is still in the middle of one, and stands in `idle` until its next cast
+				if fig != null and str(ent.get("ai_state", "")) != "attack" and fig.player.current_animation != "attack":
 					fig.play("attack")
-					ent["anim"] = "attack"
+				ent["ai_state"] = "attack"
+				_loop(fig, "idle")
 		else:
 			ent["ai_state"] = "idle"
-			if fig != null and str(ent.get("anim", "")) != "idle":
-				fig.play("idle")
-				ent["anim"] = "idle"
+			_loop(fig, "idle")
+
+
+## a creature's clip between its attacks (its gait, or `idle`): shown at once, or when the attack it is in the middle of has played out. What it
+## plays is asked of its figure, not noted here: a figure changes clip by itself when an attack is over (KCharFigure.looping)
+static func _loop(fig: KCharFigure, clip: String) -> void:
+	if fig == null or fig.looping == clip:
+		return
+	var now := fig.player.current_animation
+	if now != "" and fig.player.get_animation(now).loop_mode == Animation.LOOP_NONE:
+		fig.looping = clip
+	else:
+		fig.play(clip)
 
 
 ## the delivered Procrastinator (longsong_procrastinator_wheel.glb) on the hall floor at HALL_C: its Pivot_WheelDrum turns,
@@ -683,7 +690,6 @@ func _spawn_hostile_extraplanar_npc(E: Dictionary, pos: Vector3, face_ry: float)
 		"temporal_frozen": true,
 		"status": "temporal_frozen",
 		"ai_state": "frozen",
-		"anim": clip,
 		"node": holder,
 		"fig": kfig,
 		"meshes": meshes,
