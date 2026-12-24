@@ -3,6 +3,7 @@
 
      node core/hamlet/rooms/bake_rooms.js            # writes rooms.json here and godot/data/hamlet-rooms/rooms.json
      node core/hamlet/rooms/bake_rooms.js --check    # exit 1 when either file differs from a fresh bake
+     node core/hamlet/rooms/bake_rooms.js --out F    # a trial bake: writes F alone (any other argument is refused)
 
    Each house kind's ground storey (kit-rooms.json: kit_rooms.py from the kit packs) is a ROOM() in the house's own frame
    (origin at its plot centre on the ground, +z its front), furnished by kits/interiors' placer (furnishRoom) over the catalog
@@ -18,7 +19,10 @@
 'use strict';
 const fs = require('fs'), path = require('path'), vm = require('vm'), cp = require('child_process'), crypto = require('crypto');
 const HERE = __dirname, ROOT = path.join(HERE, '..', '..', '..');
-const OUT = [path.join(HERE, 'rooms.json'), path.join(ROOT, 'godot', 'data', 'hamlet-rooms', 'rooms.json')];
+const ARGV = process.argv.slice(2), TRIAL = ARGV[0] === '--out' && ARGV.length === 2 ? path.resolve(ARGV[1]) : null;
+if (ARGV.length && !TRIAL && !(ARGV.length === 1 && ARGV[0] === '--check')) {
+  console.error('bake_rooms: only --check or --out FILE (nothing written): ' + ARGV.join(' ')); process.exit(2); }
+const OUT = TRIAL ? [TRIAL] : [path.join(HERE, 'rooms.json'), path.join(ROOT, 'godot', 'data', 'hamlet-rooms', 'rooms.json')];
 const LAYOUTS = 3;
 /* the furniture cultures: the Longsong page's (settlements/longsong/build.py FURN_CULTURES) and the Qiblai kit's */
 const CULTURES = ['xanadu', 'eastabyss', 'generic', 'generic-goods', 'qiblai'];
@@ -66,9 +70,15 @@ const AD = Object.assign({}, base, {
   list: (() => { let c = null; return () => c || (c = base.list().filter(d => DRAWN.has(d.key))); })(),
   lights: () => []
 });
+/* a home's hearth warms and cooks for a family: the placer takes any stove or brazier for it, so a home is not offered the
+   ones that do neither (an incense censer, a smokehouse's trays) or belong to a trade (a bakery's oven, forge, kiln) */
+const NOT_HOME = /censer|smoke_rack|bread_oven|forge|kiln|furnace|beacon|fire_basket/;
+const HOME_AD = Object.assign({}, AD, { list: (() => { let c = null; return () => c || (c = AD.list().filter(d => !NOT_HOME.test(d.key))); })() });
 
+const ALL_AD = AD;
 const r3 = v => Math.round(v * 1000) / 1000;
 function layout(key, R0, seed) {
+  const AD = (KIND[key] || 'cottage') === 'cottage' ? HOME_AD : ALL_AD;
   IX.clearRooms();
   const [x0, z0, x1, z1] = R0.box, d = R0.door;
   const R = ROOM({ building: key, kind: KIND[key] || 'cottage', poly: [[x0, z0], [x1, z0], [x1, z1], [x0, z1]], y: R0.floor, h: R0.ceil - R0.floor,
