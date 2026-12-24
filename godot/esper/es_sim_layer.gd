@@ -1123,7 +1123,7 @@ func _task_drink(c: Dictionary, _t: Dictionary) -> Dictionary:
 func _task_eat(c: Dictionary, t: Dictionary) -> Dictionary:
 	if _packed(c) != "" and str(c["place"]) != str(c["home"]):
 		return KTownTask.act(str(c["place"]), "EAT", "EAT_PACKED")
-	if KTownNeeds.food_kg((t["hh"] as Dictionary)["pantry"], FOOD) >= MEAL:
+	if KTownNeeds.has_meal((t["hh"] as Dictionary)["pantry"], FOOD, MEAL):
 		return KTownTask.act(str(c["home"]), "EAT")
 	var shop := _nearest_food_shop(c["pos"])
 	if shop != "":
@@ -1162,8 +1162,9 @@ func _task_work(c: Dictionary, t: Dictionary) -> Dictionary:
 	if _far(c) and str(c["place"]) == dest and h >= 12.0 and h < 15.0 and float(n["rest"]) < 0.8:
 		act = "REST"   # the midday rest in the works' shade
 		dur = KGamePace.act_min("REST")
-		if _hot_sun() and _near_sablah(dest) != "":
-			dest = _near_sablah(dest)   # (a hot noon: the gardens' shade; an ordinary one under the plot's palms)
+		var sh0 := _noon_shade(dest)
+		if sh0 != "":
+			dest = sh0   # (a hot noon, or a plot with no palms: the gardens' shade; else under the plot's palms)
 	if _siesta(c):
 		# the open plots under a fierce sun: the hands sit it out in the gardens' shade (or the plot's palms) till it eases
 		var sh2 := _near_sablah(str(c["work"]))
@@ -1188,9 +1189,9 @@ func _task_midday(c: Dictionary, _t: Dictionary) -> Dictionary:
 	var dest := str(c["home"])
 	if str(c["work"]) != "" and str(c["place"]) == str(c["work"]) and _walk_min(str(c["home"]), str(c["work"])) >= REST_AT_WORK_MIN:
 		dest = str(c["work"])
-		var sh := _near_sablah(str(c["work"])) if _hot_sun() else ""
+		var sh := _noon_shade(str(c["work"]))
 		if sh != "":
-			dest = sh   # (a hot noon: the gardens' shade, out of the sun)
+			dest = sh   # (the gardens' shade, out of the sun)
 	return KTownTask.act(dest, "REST")
 
 
@@ -1252,6 +1253,35 @@ func _near_sablah(from_id: String) -> String:
 		if str((places[id] as Dictionary)["kind"]) != "sablah":
 			continue
 		var d: float = ((places[id] as Dictionary)["door"] as Vector2).distance_to(at)
+		if d < bd:
+			bd = d
+			best = id
+	return best
+
+
+## where the midday rest at a works is taken, "" for the works itself: the gardens' shade on a hot noon, and on any noon
+## from a grain or fodder plot or a well, which have no palms to sit under (seen in the shots of 2026-12-23); with no such
+## shade in reach, the palms of the nearest date plot
+func _noon_shade(work: String) -> String:
+	var p: Dictionary = places.get(work, {})
+	var kind := str(p.get("kind", ""))
+	var dates: bool = ((p.get("recipe", {}) as Dictionary).get("out", {}) as Dictionary).has("dates")
+	var open_sun: bool = kind == "well" or (kind == "field" and not dates)
+	var sh := _near_sablah(work) if open_sun or _hot_sun() else ""
+	return sh if sh != "" or not open_sun else _near_palms(work)
+
+
+## the date plot nearest a place, within the same short walk; "" otherwise
+func _near_palms(from_id: String) -> String:
+	var at: Vector2 = (places[from_id] as Dictionary)["door"]
+	var best := ""
+	var bd := SABLAH_NEAR_MIN * WALK_M_MIN
+	for id: String in place_ids:
+		var p: Dictionary = places[id]
+		if str(p["kind"]) != "field" or bool(p.get("burnt", false)) \
+				or not ((p.get("recipe", {}) as Dictionary).get("out", {}) as Dictionary).has("dates"):
+			continue
+		var d: float = (p["door"] as Vector2).distance_to(at)
 		if d < bd:
 			bd = d
 			best = id
@@ -3894,7 +3924,8 @@ func _update_embodiment(viewer: Vector3, dt: float, reassign: bool) -> void:
 			pos2 = cp2["pos"]
 			yaw = float(cp2["yaw"])
 			moving = bool(cp2["moving"])
-			e["idle_clip"] = "idle"
+			# (a midday rest out of doors is taken sat on the ground, not standing in the plot)
+			e["idle_clip"] = KSeats.CROSS_CLIP if str(c2["act"]) == "REST" and not moving else "idle"
 			# (a hero is his own figure, talked to through esper's heroes: nobody in the pool has lines)
 			if e.has("talk_lines"):
 				e.erase("talk_lines")

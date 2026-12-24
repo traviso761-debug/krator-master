@@ -418,6 +418,10 @@ func _meals() -> void:
 	ok("meals: no meter falls below empty", float(n["rest"]) == 0.0)
 	ok("meals: thirst comes before hunger", KTownNeeds.pressing(n) == "drink" and KTownNeeds.pressing({"drink": 0.9, "eat": 0.2}) == "eat" and KTownNeeds.pressing({"drink": 0.9, "eat": 0.9}) == "")
 	var larder := {"bread": 0.2, "dates": 1.0}
+	var scraps := {"bread": 0.05, "dates": 0.05, "grain": 0.25}
+	ok("meals: scraps that add up to a meal are no meal, as eat_from finds none", not KTownNeeds.has_meal(scraps, ["bread", "dates", "grain"], 0.35)
+		and KTownNeeds.eat_from(scraps, ["bread", "dates", "grain"], 0.35) == "")
+	ok("meals: one food held at a meal is a meal", KTownNeeds.has_meal({"bread": 0.05, "grain": 0.35}, ["bread", "dates", "grain"], 0.35))
 	ok("meals: a larder's food in kg", absf(KTownNeeds.food_kg(larder, ["bread", "dates", "grain"]) - 1.2) < 1e-9)
 	ok("meals: a meal is eaten from the first food with a meal of it", KTownNeeds.eat_from(larder, ["bread", "dates"], 0.35) == "dates" and absf(float(larder["dates"]) - 0.65) < 1e-9 and absf(float(larder["bread"]) - 0.2) < 1e-9)
 	var pail := {"fish": 0.35}

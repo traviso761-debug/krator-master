@@ -236,6 +236,15 @@ static func food_kg(larder: Dictionary, foods: Array) -> float:
 	return q
 
 
+## whether eat_from would find a meal: some one of `foods` held at `meal` kg or more. Scraps of three foods that only add up
+## to a meal (food_kg) are none: a house sent home to eat on them ate nothing, again and again, and never went to buy
+static func has_meal(larder: Dictionary, foods: Array, meal: float) -> bool:
+	for g: String in foods:
+		if float(larder.get(g, 0.0)) >= meal:
+			return true
+	return false
+
+
 ## a meal of `meal` kg eaten from the first of `foods` the larder holds a meal of -> the good eaten ("" none). A good left
 ## at or under `drop_at` leaves the larder (a pail, a bag); a larder keeps its empty jars (the default)
 static func eat_from(larder: Dictionary, foods: Array, meal: float, drop_at: float = -1.0) -> String:

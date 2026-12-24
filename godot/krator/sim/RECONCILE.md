@@ -865,13 +865,25 @@ The audit comes first, so every later step is measured. Each step keeps every to
        (`--hides=20`, run esper-hides, before the two walking fixes): 20 -> 39 kg, held there.
      - Walking: every REST was sent to the bed at home, so a far hand told to rest at the works or in the gardens' shade
        walked home and back at midday. A rest is now taken where it was sent; people resting outdoors are drawn there
-       (**not looked at in a GPU shot**). A hand whose evening ends nearer home than the field hut sleeps at home (one walked
+       (seen in GPU shots, below). A hand whose evening ends nearer home than the field hut sleeps at home (one walked
        175 minutes out to the hut after supper in town). Erewhon's `_assign` has the same REST line
        (`erewhon/er_sim_layer.gd`), but nothing in that file was found to send anyone to a REST; unchanged.
      - C6a in Esper's own audit: a walk the raid bell or its all clear begins is timed afresh, and a lancer's walk home from
        a raid is held to its own route plus 15 minutes and half the line's length. Everyone else keeps the commute bound.
+   - **The outdoor rests, looked at (GPU shots at 13:15, 2026-12-23).** `town_audit esper --days=2` 25 / 0 / 0 (walking
+     12.7%), `esper_sim_audit_test --no-desert --days=14` 24 / 0 (run esper-14d-8, walking 12.6%), `ktown_test` 244 / 0.
+     - The resters stood idle in their plots; they now sit cross-legged on the ground (`KSeats.CROSS_CLIP`).
+     - 107 sat in full sun in grain and fodder plots, which have no palms (the sim counted "the plot's palms" as shade
+       everywhere). `_noon_shade`: from an open plot or a well the rest is in the field shade within 12 minutes' walk on
+       every noon, not only a hot one; with none, under the nearest date plot's palms (`_near_palms`). Now 0 in the
+       open plots; one at the tanks still sits in the sun (no shade or palms in reach). The 14 at guard posts not looked at.
+     - Found by the fourteen-day run: a larder with scraps of three foods adding up to a meal, none of them a meal by
+       itself, sent the house home to eat, where it ate nothing, over and over, and never went to buy. "Eat at home" now
+       asks what the eating asks (`KTownNeeds.has_meal`). **Battered Port has the same line**
+       (`battered_port/bp_sim_layer.gd`, `food_kg(...) >= MEAL`); unchanged, its audit not run.
+     - `exposure_of` still counts anyone sitting in any plot as shaded (a packed meal eaten in the open grain).
    - **Left.** (1) No skill by trade, no lamp records, the fifth check (the ratchet) not built. (2) Leather and the hold:
-     no leather for 30 game days. (3) The outdoor rests seen in a shot.
+     no leather for 30 game days. (3) Battered Port's scraps trap.
    **7b, Loj Twenny (2026-12-17, `claude/recon7b-loj-twenny-ce58d4`).** `loj_twenny/lt_sim_layer.gd` is a host: steps 3
    to 6 and the chain in one pass, each call keeping the hold's arithmetic, so no number moves.
    - Stores (3): `held`, `room_for`, `_put` on `KTownStore` (the places' `stock`, `cap_kg`, `cap_m3`); a pantry's,
