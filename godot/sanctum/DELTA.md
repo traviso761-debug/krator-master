@@ -117,6 +117,11 @@ shadow of a lamp with a surface is folded on to a flat map corner by corner, and
 lamps leaked, 6,100 m2 of floor, wall and ceiling between them. What stands before such a lamp is cut into pieces now (`Kit.fit`, 2% more triangles; `--fx-off=sn_folds` for the old state), and
 `tools/folded.py` says how much is left.
 
+Found when the whole set was gone through with one question, what a stranger to the place would take each thing for: crosses (two bare robe stands in lit niches, the joints of the stone behind every
+head, a face hung where the four panels of the last door meet), "YP" over the bread stand in a script of our own, marks laid across a noon line. Cured, one of the stands became a sword in a stone, and
+was cured again: the sleeping suite's niche holds a tailor's form, for somebody nine years old. And the island under the water clock, one white shape in the noon seen from a gallery, has its edges
+inlaid in black.
+
 ## 3. Rubric (`VISUAL-BAR.md` section 7)
 
 The first and third columns are the two critics', of the first and of the second draft. The middle one is what the maker had given the second draft before the

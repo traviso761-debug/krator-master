@@ -23,6 +23,7 @@ const NAMES := {
 	"burn": "KBurnFx: burnt-out huts and building chunks go to ash, embers dying in the char (krator/fire/kburnable.gd, krator/destruct/kdestructible.gd)",
 	"dissolve": "KDissolve: a teleporter's user forms out of the air where it lands (krator/party/kparty_combat.gd blink)",
 	"shield": "KShield: the shield arm's bubble, rippling where it is struck (krator/combat/kcombat_fx.gd shield)",
+	"khighlight": "what one can use, read, open or take outlined while Alt or Ctrl is held (krator/interact/khighlight.gd)",
 	"steam": "KSteamPlume over the cauldron and steam-kiln hero stations (krator/hero_station_rig.gd)",
 	"sn_sound": "the Sanctum's own sound: its rooms' echoes, beds, doors, steps (sanctum/sn_audio.gd)",
 	"sn_grade": "the Sanctum's colour table: no red, some blue left in the darks (sanctum/sn_grade.gd)",
