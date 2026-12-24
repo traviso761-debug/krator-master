@@ -1063,6 +1063,8 @@ func update(cam: Vector3) -> void:
 		KWorkers.join(_task)
 		_task = -1
 		_finish()
+		if not _sim_steps.is_empty():      # Esper, its eye gone while it was built: dropped now, its sim's steps would run on a freed sim
+			return
 	var best := {}
 	var best_d := INF
 	for S_v: Variant in sites:
