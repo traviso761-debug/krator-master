@@ -248,7 +248,7 @@ func _run() -> void:
 		var ring_r := (rest["custom_spot"] as Vector3).distance_to(rest["look_target"] as Vector3)
 		ok("a porter with nothing to carry waits with the others by the dock door: a place in their ring, facing its middle, hands empty, sitting or talking (%s)" % str(sim.call("_clip_for_citizen_activity", pa)),
 			str(pa.get("porter_state", "")) == "rest" and absf(ring_r - 1.6) < 0.05 and (rest["custom_spot"] as Vector3).distance_to(rest_b["custom_spot"] as Vector3) > 0.5
-			and (sim.call("_hold_spec_for_citizen", pa) as Dictionary).is_empty() and str(sim.call("_clip_for_citizen_activity", pa)) in ["sit_crosslegged", "ual_talk", "sit_floor", "talk_open", "idle_5"])
+			and (sim.call("_hold_spec_for_citizen", pa) as Dictionary).is_empty() and str(sim.call("_clip_for_citizen_activity", pa)) in ["sit_crosslegged", "ual_talk", "talk_open", "idle_5"])
 		pa["porter_state"] = ""
 		pb["porter_state"] = ""
 	# an overloaded citizen walks slower

@@ -195,7 +195,7 @@
    "clips": [
     "ual_arms_folded",
     "ual_talk",
-    "sit_floor"
+    "sit_crosslegged"
    ],
    "by_furniture": {
     "bed": {
@@ -1128,7 +1128,7 @@
     "ual_talk",
     "sit_answer",
     "argue",
-    "sit_floor"
+    "sit_crosslegged"
    ],
    "by_people": {
     "historians": {
@@ -1261,13 +1261,13 @@
    "clips": [
     "sit_crosslegged",
     "ual_sit",
-    "sit_floor"
+    "sit_crosslegged"
    ]
   },
   "CAMP": {
    "clips": [
     "sit_crosslegged",
-    "sit_floor"
+    "sit_crosslegged"
    ],
    "by_people": {
     "cflit_qbon": {
@@ -2683,7 +2683,7 @@
    "clips": [
     "kneel_pray",
     "kneel_pray",
-    "sit_floor",
+    "sit_crosslegged",
     "idle_5",
     "pilgrim_prostrate",
     "invoke_arms_raised"
@@ -2980,7 +2980,7 @@
   "MOURN": {
    "clips": [
     "idle_13",
-    "sit_floor",
+    "sit_crosslegged",
     "kneel"
    ],
    "gap": "lament: head in hands"
@@ -3875,7 +3875,7 @@
   },
   "JAIL": {
    "clips": [
-    "sit_floor",
+    "sit_crosslegged",
     "idle_13"
    ]
   },
@@ -4100,7 +4100,7 @@
    "clips": [
     "mend_net",
     "mend_net",
-    "sit_floor"
+    "sit_crosslegged"
    ],
    "by_furniture": {
     "stool": {

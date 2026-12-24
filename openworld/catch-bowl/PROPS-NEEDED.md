@@ -65,7 +65,8 @@ The crowd plays `idle`, `walk`, `walk_carry`, `sit` and `walk_lead`. The catalog
 - `pick_up`, `pick_up_side`, `ual_carry`;
 - `dig`, `hammer_anvil`;
 - `walk_bucket`, `ual_water`;
-- `milk`, `push`, `pull_handcart`, `sweep`, `kneel`, `sit_floor`.
+- `milk`, `push`, `pull_handcart`, `sweep`, `kneel`;
+- `sit_crosslegged`, on the ground (wired: the bands' households; not `sit_floor`, which sits at a stool's height, hips 0.61 m up).
 
 Those exist but aren't wired to the bands and Solta yet. That wiring is my side, not a gap. These clips **don't exist**:
 
@@ -80,7 +81,7 @@ Those exist but aren't wired to the bands and Solta yet. That wiring is my side,
 | 19 | **Carry a basket on the head or shoulder** (salt, dates, water jar) | Solta, Esper | `walk_carry` (box hold) |
 | 20 | **Swing a pick at a rock face**; **split with wedge and maul** (`QUARRY`'s row records this gap) | Solta's quarry | `dig` (not wired) |
 | 21 | **Tend a kiln**: feed brush, rake ash | Solta's gypsum kilns | none |
-| 22 | **Sit cross-legged on a rug** (the hearth, the majlis) | Camps, Esper's diwan | `sit_floor`, perhaps; not checked |
+| 22 | **Sit cross-legged on a rug** (the hearth, the majlis) | Camps, Esper's diwan | it exists: `sit_crosslegged`, hips 0.18 m up; the bands' households sit in it in the tents' shade |
 
 ## 3. Solta's works (salt and gypsum)
 

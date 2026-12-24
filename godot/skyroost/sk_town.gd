@@ -28,6 +28,9 @@ const FLOOR_SEAT_R := 9.0
 const LUNCH_WALK_H := 0.25
 ## A person's second work spot is their own only within this walk of the first (metres); else one spot, two clips.
 const PAIR_NEAR_M := 60.0
+## How they sit to eat: on the ground, the bund, the floor or the deck itself, for the town has no seat drawn anywhere
+## (sit_floor, for all its name, is a stool's height: hips 0.61 m up; tests/ground_sitters_test.gd).
+const GROUND_SIT := "sit_crosslegged"
 
 ## Roles: count, trade key, clips and props at the two work spots, where they work, the crowd tier.
 const ROLES := [
@@ -575,7 +578,7 @@ func _day(p: Dictionary) -> Array:
 	var wb: Dictionary = w[1]
 	var wb_place := {"at": wb["at"], "node": wb["node"]}
 	if bool(p["farm"]) or _leg_h(p, wb_place, meal) > LUNCH_WALK_H:
-		lunch = {"at": wb["at"], "node": wb["node"], "face": wb["face"], "clip": "sit_floor"}
+		lunch = {"at": wb["at"], "node": wb["node"], "face": wb["face"], "clip": GROUND_SIT}
 	var day: Array = [
 		_slot("eat", wake, m0, meal, true),
 		_slot("work", m0, s1, _work_place(p, 0), false),
@@ -606,7 +609,7 @@ func _work_place(p: Dictionary, which: int) -> Dictionary:
 func _meal_seat(p: Dictionary) -> Dictionary:
 	if bool(p["farm"]):
 		var fs: Dictionary = p["floor_seat"]
-		return {"at": fs["at"], "node": fs["node"], "face": fs["face"], "clip": "sit_floor"}
+		return {"at": fs["at"], "node": fs["node"], "face": fs["face"], "clip": GROUND_SIT}
 	var k: int = p["seat_k"]
 	var base0: Vector3 = tree.get("base")
 	var d1: Dictionary = (tree.get("decks") as Array)[1]
@@ -615,7 +618,7 @@ func _meal_seat(p: Dictionary) -> Dictionary:
 	var a := ha + 0.45 + (TAU - 0.9) * (float(k) + 0.5) / float(maxi(1, _diners))
 	var rr := mid1 + (1.1 if k % 2 == 0 else -1.1)
 	var at := Vector3(base0.x + cos(a) * rr, hearth.y, base0.z + sin(a) * rr)
-	return {"at": at, "node": _nearest(at, _deck_rings[1]), "face": a + PI * 0.5, "clip": "sit_floor"}
+	return {"at": at, "node": _nearest(at, _deck_rings[1]), "face": a + PI * 0.5, "clip": GROUND_SIT}
 
 
 ## The evening's company: the tree's grown-ups on the elders' council deck, the farmers on their floor, the children by

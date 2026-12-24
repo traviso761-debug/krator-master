@@ -71,10 +71,10 @@ var _head := -1
 var _clip := ""
 var looping := "idle"                    # the clip a play-once clip returns to
 var size := 1.0                          # kit.scale: a giant's whole figure (times rec.scale and a child's stature)
-var cadence := 1.0                       # how fast clips play: 1 / sqrt(size x hips_k)
-var hips_k := 1.0                        # a child's hip height over the adult's (KChar.youth): its clips' hips motion is scaled by it
+var cadence := 1.0                       # how fast clips play: 1 / sqrt(size x a child's legs)
+var hips_k := 1.0                        # a child's hip height over the adult's (KChar.youth; 1 in a crowd): its clips' hips motion is scaled by it
 var head_k := 1.0                        # a child's head over the adult's: the face's points and the mouth are sized by it
-var stride := 1.0                        # size x hips_k: a game moving a figure by a clip's root speed scales that by it
+var stride := 1.0                        # size x a child's legs: a game moving a figure by a clip's root speed scales that by it
 var body_fix_off := false                # tools: the clip without _body_fix
 var four_arms := false                   # a mod gives it a second pair of arms (KChar.arms)
 var debug_mode := 0                      # 0=PBR, 1=RGB Layer Audit, 2=Normals, 3=ORM, 4=Edge Bevel/Crease
@@ -744,10 +744,13 @@ func apply(rec: Dictionary) -> void:
 	# a child (CHILDREN.md; KCharFigure apply): its stature, its legs (the clips' hips motion, a quicker cadence), its head
 	var yo := KChar.youth(rec, kit) if String(kit.get("style", "")) == "mpfb" else {}
 	size = base_sc * rec_sc * (float(yo["scale"]) if not yo.is_empty() else 1.0)
-	hips_k = float(yo["hips"]) if not yo.is_empty() else 1.0
+	var leg_k := float(yo["hips"]) if not yo.is_empty() else 1.0
+	# (a crowd figure's body is not reshaped, crowd_lite below: a child of the crowd has the adult's legs, so its hips go where
+	# the clip puts them. Scaled to legs it does not have, they sat and slept some 0.25 m over the ground)
+	hips_k = 1.0 if crowd_lite else leg_k
 	head_k = float(yo["head"]) if not yo.is_empty() else 1.0
-	stride = size * hips_k
-	cadence = 1.0 / sqrt(maxf(0.1, size * hips_k))
+	stride = size * leg_k
+	cadence = 1.0 / sqrt(maxf(0.1, size * leg_k))
 	skeleton.scale = Vector3.ONE * size
 	_face_off.clear()
 	_jaw_set = false
@@ -6997,11 +7000,13 @@ func _process(dt: float) -> void:
 
 
 ## the cloth alone stepped on the pose as it stands, no clip advanced: a body held in a pose and moved (carried over a
-## shoulder, krator/party/kcaptives.gd) hangs its coat, cape and skirt to the world's down as it goes
+## shoulder, krator/party/kcaptives.gd) hangs its coat, cape and skirt to the world's down as it goes, and trousers and
+## boots under a long coat are drawn in to the legs where they now are (_leg_caps), not where the last full step had them
 func settle_cloth(dt: float) -> void:
 	if skeleton == null or dt <= 0.0:
 		return
 	_cloth_step(dt)
+	_leg_caps()
 	_capes_step(dt)
 	_skirts_step(dt)
 	_chain_fresh = true

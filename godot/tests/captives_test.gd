@@ -63,6 +63,21 @@ func rec(m: Node3D) -> Dictionary:
 	return (cap.get("captives") as Dictionary).get(m, {})
 
 
+## the furthest a thigh or shin of his is from where his garments' shader was last told it is, in metres (a body no clip
+## steps, carried or laid down, had his trousers and boots drawn to where his legs had been)
+func legs_off(m: Node3D) -> float:
+	var fig: KCharFigure = m.get("fig")
+	if fig == null or fig._push_mats.is_empty():
+		return 0.0
+	var told: Array = (fig._push_mats[0] as ShaderMaterial).get_shader_parameter("kcA")
+	var off := 0.0
+	for i in 4:
+		var at := fig.skeleton.get_bone_global_pose(fig.skeleton.find_bone(["LeftUpLeg", "RightUpLeg", "LeftLeg", "RightLeg"][i])).origin
+		var t: Vector4 = told[i]
+		off = maxf(off, at.distance_to(Vector3(t.x, t.y, t.z)) * fig.size)
+	return off
+
+
 func _process(_dt: float) -> bool:
 	f += 1
 	if f != 4:
@@ -116,6 +131,7 @@ func _process(_dt: float) -> bool:
 	var took := run(30.0, func() -> bool: return str(haul_of(b1).get("state", "")) == "carried")
 	var c1: Dictionary = (cap.get("carries") as Dictionary).get(b1, {})
 	ok("Kira walks to him and takes him over her shoulder (%.1f s)" % took, bool(go.get("ok", false)) and str(c1.get("mode", "")) == "shoulder" and bool(c1.get("lifted", false)))
+	ok("... his clothes drawn round his legs as they hang (%.2f m off them)" % legs_off(r1), legs_off(r1) < 0.02)
 
 	# to the prisoner pole, and tied
 	var to: Dictionary = party.call("order_interact", pole, [kira], false)
@@ -136,6 +152,7 @@ func _process(_dt: float) -> bool:
 	party.call("put_down", b2)
 	run(0.2)
 	ok("put down, he is a body lying again", haul_of(b2).is_empty() and not (cap.get("carries") as Dictionary).has(b2) and bool(((party.get("things") as Dictionary)[b2] as Dictionary).get("fixed", false)))
+	ok("... his clothes round his legs as they lie (%.2f m off them)" % legs_off(r2), legs_off(r2) < 0.02)
 
 	# coming to and questioned
 	((cap.get("fallen") as Dictionary)[r1] as Dictionary)["wake_at"] = 0.0

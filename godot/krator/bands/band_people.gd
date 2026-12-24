@@ -110,7 +110,7 @@ func actors(b: Dictionary, s: Dictionary, prog: Dictionary) -> Array:
 					var sp := rp + fwd * (dep + 0.4 + 1.3 * _h(ti, k + 20)) + side * ((float(k) - float(n - 1) * 0.5) * 1.7)
 					var sa := {"id": aid, "pos": sp, "yaw": ry + PI + (_h(ti, k + 30) - 0.5) * 1.6, "moving": false}
 					if _h(ti, k + 40) < 0.6:
-						sa["clip"] = "sit_floor"
+						sa["clip"] = "sit_crosslegged"    # nothing under them: not sit_floor, which is a stool's height
 					out.append(sa)
 				elif k == 0:
 					out.append({"id": aid, "pos": rp + fwd * (dep - 0.6), "yaw": ry + PI, "moving": false})

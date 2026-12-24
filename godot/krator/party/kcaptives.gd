@@ -29,13 +29,14 @@ const RANSOM_ITEM := "silver"             # what a ransom is paid in (KItems goo
 const VITAL := ["head", "chest", "stomach"]
 const HAND_M := 2.4                       # walked by hand: a body this near is picked up, a restraint this far past its reach dealt with
 const KNEEL_CLIP := "guari_captive_kneel_bound"
-const SIT_CLIP := "sit_floor"
+const SIT_CLIP := "sit_crosslegged"       # on the floor itself (sit_floor, for all its name, is a stool's height: hips 0.61 m up)
 const GETUP_CLIP := "ual_get_up"
-## a restraint's places: where each captive is held, in its own frame (+Z its front), and how he is held there
+## a restraint's places: where each captive is held, in its own frame (+Z its front; y the top of the floor under him),
+## and how he is held there. In the cell they sit on the floor in front of the bench along its back wall, clear of it
 const KINDS := {
 	"pole": {"label": "prisoner pole", "places": [Vector3(0.0, 0.0, 0.42)], "hold": "kneel", "r": 0.75, "h": 0.7, "verb": "Tie %s to the pole"},
-	"cage": {"label": "cage", "places": [Vector3(0.0, 0.08, -0.15)], "hold": "sit", "r": 0.95, "h": 0.8, "verb": "Lock %s in the cage"},
-	"cell": {"label": "cell", "places": [Vector3(-0.9, 0.06, -0.65), Vector3(0.0, 0.06, -0.7), Vector3(0.9, 0.06, -0.65)], "hold": "sit", "r": 1.5, "h": 1.0, "verb": "Lock %s in the cell"},
+	"cage": {"label": "cage", "places": [Vector3(0.0, 0.14, -0.15)], "hold": "sit", "r": 0.95, "h": 0.8, "verb": "Lock %s in the cage"},
+	"cell": {"label": "cell", "places": [Vector3(-0.9, 0.06, -0.5), Vector3(0.0, 0.06, -0.55), Vector3(0.9, 0.06, -0.5)], "hold": "sit", "r": 1.5, "h": 1.0, "verb": "Lock %s in the cell"},
 }
 
 signal said(text: String)
@@ -351,6 +352,7 @@ func _lay(m: Node3D, at: Vector3, yaw: float) -> void:
 		sk.reset_bone_poses()
 		_still_clip(fig, "knock_down", 1.0)
 		m.global_transform = Transform3D(Basis(Vector3.UP, yaw) * body_axes(m).inverse(), at)
+	fig._leg_caps()            # (no clip steps him: his trousers and boots onto his legs as they lie, not as he was carried)
 	# the hips over the spot, the body on the ground
 	var hips := _bone_world(m, "Hips")
 	var gy := float((party.get("ground_y") as Callable).call(at.x, at.z))
@@ -579,30 +581,35 @@ func _hold_pose(rec: Dictionary) -> void:
 	fig.hold({})
 	var clip := KNEEL_CLIP if str(spec["hold"]) == "kneel" else SIT_CLIP
 	if not fig.player.has_animation(clip):
-		clip = "kneel" if str(spec["hold"]) == "kneel" and fig.player.has_animation("kneel") else ("sit_crosslegged" if fig.player.has_animation("sit_crosslegged") else "idle")
+		clip = "kneel" if str(spec["hold"]) == "kneel" and fig.player.has_animation("kneel") else (SIT_CLIP if fig.player.has_animation(SIT_CLIP) else "idle")
 	rec["clip"] = clip
 	if bool(rec["awake"]):
 		fig.play(clip)
 		fig.looping = clip
 	else:
 		_still_clip(fig, clip, 0.35)
-		# senseless: the head down on the chest
+		# senseless: the head hanging toward the chest, the way he faces (+Z)
 		var sk := fig.skeleton
 		var down_s := (sk.global_transform.basis.inverse() * Vector3.DOWN).normalized()
-		var fwd_s := (sk.global_transform.basis.inverse() * (b * Vector3.BACK * -1.0)).normalized()
-		_aim(sk, "Neck", "Head", (down_s + fwd_s * 0.6).normalized(), 0.75)
-		_aim(sk, "Head", "HeadTop_End", (down_s + fwd_s * 0.3).normalized(), 0.5)
+		var fwd_s := (sk.global_transform.basis.inverse() * (b * Vector3.BACK)).normalized()
+		_aim(sk, "Neck", "Head", (down_s + fwd_s * 0.6).normalized(), 0.35)
+		_aim(sk, "Head", "HeadTop_End", (down_s + fwd_s * 0.3).normalized(), 0.12)
+		fig.settle_cloth(0.05)             # (no clip steps him: his clothes are put on the pose here, and each frame below)
 
 
-## a captive's figure, each frame: awake, his held clip plays; out cold, he is still
+## a captive's figure, each frame: awake, his held clip plays; out cold, he is still and only his clothes settle
 func _pose_captive(m: Node3D, _vel: Vector3, dt: float) -> bool:
 	var rec: Dictionary = captives.get(m, {})
 	var fig := m.get("fig") as KCharFigure
-	if not rec.is_empty() and bool(rec["awake"]) and fig != null:
+	if rec.is_empty() or fig == null:
+		return true
+	if bool(rec["awake"]):
 		if fig._clip != str(rec.get("clip", "")):
 			fig.play(str(rec["clip"]))
 			fig.looping = str(rec["clip"])
 		fig._process(clampf(dt, 0.0, 0.05))
+	else:
+		fig.settle_cloth(clampf(dt, 0.0, 0.05))
 	return true
 
 

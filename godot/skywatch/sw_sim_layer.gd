@@ -9965,9 +9965,9 @@ static func _clip_for_citizen_activity(c: Dictionary) -> String:
 		"WORK":
 			var r: String = str(c["role"])
 			if r.contains("Porter"):
-				# waiting with the others: some sit, some stand and talk
+				# waiting with the others on the bare yard: some sit on the ground, some stand and talk
 				if str(c.get("porter_state", "")) == "rest":
-					return ["sit_crosslegged", "ual_talk", "sit_floor", "talk_open", "idle_5"][int(c["idx"]) % 5]
+					return ["sit_crosslegged", "ual_talk", "sit_crosslegged", "talk_open", "idle_5"][int(c["idx"]) % 5]
 				return "give" if sd % 2 == 0 else "take"
 			elif r.contains("Watcher") or r.contains("Heliographer") or r.contains("Sight-Keeper") or r.contains("Astronomer") or r.contains("Observer"):
 				return "hold_astrolabe_sight" if sd % 2 == 0 else "write"
