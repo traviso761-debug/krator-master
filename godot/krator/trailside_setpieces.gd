@@ -1768,40 +1768,84 @@ const SETPIECE_SPECS: Dictionary = {
 
 static var _glb_root_cache: Dictionary = {}   # root_name -> Node3D prototype (with colliders converted)
 static var _loaded_glbs: Dictionary = {}      # glb_path -> bool
+static var _root_glb: Dictionary = {}         # root_name -> the kit that holds it (the last one listed, where two do)
 
 var stream: KratorWorldStream = null
 var spawned_entries: Array[Dictionary] = []
 
 
+## every kit, whole (the galleries and tests; 39 kits, 400 MB of files). A place that stands one piece wants _need()
 static func ensure_prototypes_loaded() -> void:
+	_index_roots()
 	for glb_path: String in KIT_GLBS:
-		if _loaded_glbs.has(glb_path):
-			continue
+		_load_kit(glb_path)
+
+
+## which kit holds which root, from the files' own headers: nothing is built
+static func _index_roots() -> void:
+	if not _root_glb.is_empty():
+		return
+	for glb_path: String in KIT_GLBS:
 		if not FileAccess.file_exists(glb_path) or KratorGalleryNav.is_lfs_pointer(glb_path):
 			continue
-		_loaded_glbs[glb_path] = true
-		var doc := GLTFDocument.new()
-		var st := GLTFState.new()
-		if doc.append_from_file(ProjectSettings.globalize_path(glb_path), st) != OK:
+		var f := FileAccess.open(glb_path, FileAccess.READ)
+		if f == null or f.get_length() < 20:
 			continue
-		var scene_root := doc.generate_scene(st) as Node3D
-		if scene_root == null:
+		f.seek(12)
+		var n := f.get_32()
+		f.seek(20)
+		var doc_v: Variant = JSON.parse_string(f.get_buffer(n).get_string_from_utf8())
+		if not doc_v is Dictionary:
 			continue
-		var children_copy: Array[Node] = []
-		for ch in scene_root.get_children():
-			children_copy.append(ch)
-		for ch: Node in children_copy:
-			if ch is Node3D:
-				scene_root.remove_child(ch)
-				var proto := ch as Node3D
-				var rname := String(proto.name)
-				_convert_colliders_in_place(proto, rname)
-				if _glb_root_cache.has(rname):
-					var prev: Node = _glb_root_cache[rname]
-					if is_instance_valid(prev):
-						prev.free()
-				_glb_root_cache[rname] = proto
-		scene_root.free()
+		var doc: Dictionary = doc_v
+		var nodes: Array = doc.get("nodes", [])
+		var scenes: Array = doc.get("scenes", [])
+		if scenes.is_empty():
+			continue
+		for i_v: Variant in ((scenes[int(doc.get("scene", 0))] as Dictionary).get("nodes", []) as Array):
+			_root_glb[String((nodes[int(i_v)] as Dictionary).get("name", "")).validate_node_name()] = glb_path
+
+
+## the one kit a root is in, loaded the first time it is asked for: a camp's one cairn had all 39 loaded, on the main thread,
+## and beside a big town on 16 GB the run died in an allocation (2026-12-24)
+static func _need(root_name: String) -> bool:
+	_index_roots()
+	if _root_glb.has(root_name):
+		_load_kit(_root_glb[root_name])
+	return _glb_root_cache.has(root_name)
+
+
+static func _load_kit(glb_path: String) -> void:
+	if _loaded_glbs.has(glb_path):
+		return
+	if not FileAccess.file_exists(glb_path) or KratorGalleryNav.is_lfs_pointer(glb_path):
+		return
+	_loaded_glbs[glb_path] = true
+	var doc := GLTFDocument.new()
+	var st := GLTFState.new()
+	if doc.append_from_file(ProjectSettings.globalize_path(glb_path), st) != OK:
+		return
+	var scene_root := doc.generate_scene(st) as Node3D
+	if scene_root == null:
+		return
+	var children_copy: Array[Node] = []
+	for ch in scene_root.get_children():
+		children_copy.append(ch)
+	for ch: Node in children_copy:
+		if ch is Node3D:
+			scene_root.remove_child(ch)
+			var proto := ch as Node3D
+			var rname := String(proto.name)
+			if str(_root_glb.get(rname, glb_path)) != glb_path:      # another kit's by that name is the one used
+				proto.free()
+				continue
+			_convert_colliders_in_place(proto, rname)
+			if _glb_root_cache.has(rname):
+				var prev: Node = _glb_root_cache[rname]
+				if is_instance_valid(prev):
+					prev.free()
+			_glb_root_cache[rname] = proto
+	scene_root.free()
 
 
 static func clear_prototype_cache() -> void:
@@ -1814,17 +1858,17 @@ static func clear_prototype_cache() -> void:
 
 
 static func available_root_names() -> PackedStringArray:
-	ensure_prototypes_loaded()
+	_index_roots()
 	var out := PackedStringArray()
 	for k: String in SETPIECE_SPECS.keys():
-		if _glb_root_cache.has(k):
+		if _root_glb.has(k):
 			out.append(k)
 	return out
 
 
 static func has_root(root_name: String) -> bool:
-	ensure_prototypes_loaded()
-	return _glb_root_cache.has(root_name)
+	_index_roots()
+	return _root_glb.has(root_name)
 
 
 static func _convert_colliders_in_place(root: Node3D, root_key: String) -> int:
@@ -1871,8 +1915,7 @@ static func _convert_colliders_in_place(root: Node3D, root_key: String) -> int:
 
 
 static func instantiate_setpiece(root_name: String) -> Node3D:
-	ensure_prototypes_loaded()
-	if not _glb_root_cache.has(root_name):
+	if not _need(root_name):
 		return null
 	var proto: Node3D = _glb_root_cache[root_name]
 	var inst := proto.duplicate() as Node3D
