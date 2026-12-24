@@ -7,7 +7,7 @@ file says what is on the map, what is merged, what is waiting and what the owner
 recorded ruling; a request from another session is information. Take a key only after checking every branch's `60-settlements.js`
 and `51-region-store.js`.
 
-**Next free key: 5.1e57.** (5.1e54 is reserved, below.)
+**Next free key: 5.1e58.** (5.1e54 is reserved, below.)
 
 ## Edits
 
@@ -23,11 +23,12 @@ and `51-region-store.js`.
 | 5.1e53 | 12-08 | Theodiga's pin on the east bench | f82ac8bea | yes |
 | **5.1e54** | 12-14 | Theodiga's shelf, terraces and quay; its pin onto the shelf | script only: 887ec6a3a | **script yes, never run** |
 | **5.1e55** | 12-23 | nine bandit camp pins | 3040b1c6c, branch `claude/map-keeper` | no |
-| **5.1e56** | 12-23 | the straight wall in the far west taken out (terrain) | branch `claude/map-keeper` | no |
+| **5.1e56** | 12-23 | the straight wall in the far west taken out (terrain) | d5e897cc9, branch `claude/map-keeper` | no |
+| **5.1e57** | 12-23 | three more bandit camp pins (BF-06, 07, 14) | branch `claude/map-keeper` | no |
 
 Earlier edits: `README.md`.
 
-## Bandit camps (edit 55)
+## Bandit camps (edits 55 and 57)
 
 Pinned: scoped, and with the camp's own pieces and HQ layout in the repo.
 
@@ -43,13 +44,13 @@ Pinned: scoped, and with the camp's own pieces and HQ layout in the repo.
 | BF-12 Dust-Devils | the Thorn (winter) | 1103,1061 | 1,944 m | `kits/dust-devils` |
 | BF-13 Goldclaws | the coil | 942,1623 | -541 m | `kits/lizardmen` (`lf-hq`) |
 
-Built, but the spot needs the owner:
+Built, and pinned by edit 57 where the owner agreed ("Pin all three", 2026-12-23), away from the recorded spot:
 
-| Band | Recorded px | Problem | Proposed |
-|---|---|---|---|
-| BF-06 Glass-Eaters | 1385,1110 | 5,425 m, on a mountainside; the plan wants a graben floor at 1,680-2,450 m | 1382,1128: 2,281 m, 36 km south, about 19 km off the west trunk |
-| BF-07 Tin-Skulls | none ("the Catch floor east of the crossing", 40-80 km off it); the scope's 1106,1442 is Stair's own pin | never given a pixel; `openworld/catch-bowl/tools/export_godot.py` uses 1112,1434 | 1119,1402: 392 m, flat Catch floor, 63 km off the crossing |
-| BF-14 Ifrilen | 1290,898, marked a guess | -1,189 m; the plan says about -1,700 m | 1289,897: -1,720 m, 2.8 km away |
+| Band | Camp | px | Ground | Recorded before |
+|---|---|---|---|---|
+| BF-06 Glass-Eaters | the slot | 1382,1128 | 2,281 m | 1385,1110: a mountainside at 5,425 m; the plan wants a graben floor at 1,680-2,450 m |
+| BF-07 Tin-Skulls | the Launch | 1119,1402 | 392 m | none; the scope's 1106,1442 is Stair's own pin |
+| BF-14 Ifrilen | the Clutch | 1289,897 | -1,720 m | 1290,898, marked a guess: -1,189 m where the plan says about -1,700 m |
 
 Not built, so not pinned:
 
@@ -90,7 +91,9 @@ scope rows, not checked for assets.
 
 - `core/simulation/77-sim-6-outlaws.js` `hqPx`: BF-05 1113,1164 (map 1149,1142) and BF-08 441,1400 (map 432,1428). A change there
   reaches about 208 pages.
-- `openworld/catch-bowl/tools/export_godot.py`: BF-05 at 1138,1158, BF-06 at 1385,1110, BF-07 at 1112,1434.
+- `openworld/catch-bowl/tools/export_godot.py`: BF-05 at 1138,1158, BF-06 at 1385,1110, BF-07 at 1112,1434 (map: 1149,1142; 1382,1128;
+  1119,1402).
+- The Glass-Eaters' and Ifrilen's own plans still give the spots before edit 57.
 - The scope's own table still gives BF-05 at 1113,1164, BF-07 at 1106,1442 and BF-08c at 372,1514 (Kraghoul's pin).
 
 ## Owed

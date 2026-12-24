@@ -1641,6 +1641,20 @@ if D.get('edit_556'):
     _b56 = _r56['changed_box_px']
     check('5.1e56 the repair kept to its window, lowered ground only, and moved no pin\'s ground',
           _b56[1] >= E556.ROW and _b56[2] < E556.X1 and _b56[3] < E556.Y1 and _r56['raised_max_m'] <= 0 and not _r56['pins_on_changed_ground'])
+# ---- 47. 5.1 edit 57 (records): the last three built bandit camps pinned at the spots the owner agreed (2026-12-23), by edit 55's guards.
+#          The negatives put each camp back on the spot its plan or the scope recorded.
+if "'5.1e57':" in s_src:
+    import edit_557_three_camps as E557   # noqa: E402
+    _pr57 = E557.E55.probe.Probe(D)
+    _by57 = {s_['id']: s_ for s_ in P.settlements()}
+    _add57 = _json.JSONDecoder().raw_decode(s_src, s_src.index("'5.1e57':") + len("'5.1e57':"))[0]
+    check('5.1e57 the three camps are pinned as outposts, the same record in defSetts and SETT_ADDED',
+          _add57 == [E557.record(c_) for c_ in E557.CAMPS] and all(_by57.get(r_['id']) == r_ and r_['type'] == 'outpost' for r_ in _add57))
+    check('5.1e57 every camp is dry, at its recorded height, 6 km clear of other pins and in its region',
+          not any(E557.E55.faults(c_, _pr57) for c_ in E557.CAMPS))
+    for _c57, _old57 in zip(E557.CAMPS, ((1385, 1110), (1106, 1442), (1290, 898))):
+        check('5.1e57 negative: %s on its old spot %d,%d fails' % ((_c57[1],) + _old57),
+              bool(E557.E55.faults(_c57[:3] + _old57 + _c57[5:], _pr57)))
 print('%d checks passed' % ok)
 
 

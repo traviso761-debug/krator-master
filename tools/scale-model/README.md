@@ -2205,6 +2205,12 @@ straight, from the canvas's west edge to px 60 (120 km).
 **Lesson.** A pass that works in a box must reach zero before the box's edge, or it leaves a cliff the length of the box. Difference
 the row on each side of every box edge before saving.
 
+## 5.1 edit 57 (2026-12-23, records only, key 5.1e57): the last three built bandit camps
+
+The owner: "Pin all three". `edit_557_three_camps.py` pins BF-06 Glass-Eaters (1382,1128, 2,281 m), BF-07 Tin-Skulls (1119,1402,
+392 m) and BF-14 Ifrilen (1289,897, -1,720 m) as outposts, where the recorded spots did not fit their plans (edit 55's lesson). It
+uses edit 55's guards. test_smodel section 47; its negatives put each camp back on its old spot. The resource re-bake is still owed.
+
 ## Cutting a region out for the open world
 
 `extract_region.py <page.html> <regions> <settlements> "<region name>" <out dir>` reads the same page (no edit) and
