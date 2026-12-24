@@ -120,4 +120,5 @@ sight has been made; then `wait` frames at full size, for the fog and the edges.
 - Every picture so far is software-rendered (Mesa's llvmpipe). Frame time has not been measured on a GPU.
 - The sounds have been measured, never heard by a person.
 - The mix of robed figures with the game's dressed characters has been tested with stand-ins only.
+- The light does not follow the clock: each zone keeps the hour it was made for, 08:40 at the gate to noon on the roof, while the residents' day runs on (`NOTES.md` 3).
 - One house of thirty, one bay of six and one gallery stand for the rest. The doors to the others say so.

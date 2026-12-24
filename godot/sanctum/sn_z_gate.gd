@@ -561,8 +561,9 @@ static func _wash(k: Kit, z: Node3D) -> void:
 	k.quad("cel", Vector3(A, 0.70, -6.62), Vector3(B, 0.70, -6.62), Vector3(B, 0.70, -6.32), Vector3(A, 0.70, -6.32), Vector3.DOWN)
 	k.flat("tile.c", Plan.rect(A + 0.09, -6.91, B - 0.09, -6.41), 0.72)
 	k.sol_box(A, 0.0, -7.0, B, 0.90, -6.32)
-	k.lathe_at("brass", Vector2(0.945, -6.64), PackedVector2Array([Vector2(0.024, 0.7205), Vector2(0.026, 0.7235), Vector2(0.040, 0.7240), Vector2(0.046, 0.7205)]), 20)      # (where it goes down)
-	k.lathe_at("blk", Vector2(0.945, -6.64), PackedVector2Array([Vector2(0.0, 0.7208), Vector2(0.025, 0.7208)]), 20)
+	# (where it goes down. A lathe's outline runs from the outside in, or the thing looks at the floor and nobody sees it)
+	k.lathe_at("brass", Vector2(0.945, -6.64), PackedVector2Array([Vector2(0.046, 0.7205), Vector2(0.040, 0.7240), Vector2(0.026, 0.7235), Vector2(0.024, 0.7205)]), 20)
+	k.lathe_at("blk", Vector2(0.945, -6.64), PackedVector2Array([Vector2(0.025, 0.7208), Vector2(0.0, 0.7208)]), 20)
 	var mouths := PackedVector3Array()
 	var falls := PackedVector2Array()
 	for i in 4:
@@ -998,7 +999,7 @@ static func _bread(k: Kit, z: Node3D) -> void:
 	var c := Vector3(-15.6, FORE, 78.7)
 	k.push(k.at(c, PI * 0.5))
 	_booth(k)
-	_word(k, z, "sign.bread", ["bread", "eat"])
+	_word(k, z, "sign.bread", ["bread", "grain"])      # ("eat" is a fork and a knife, and from ten steps off that is two letters)
 	var st := k.part("steamer", 50.0)
 	st.lathe("reed.mat", PackedVector2Array([Vector2(0.0, 0.0), Vector2(0.205, 0.0), Vector2(0.210, 0.012), Vector2(0.210, 0.098), Vector2(0.204, 0.104), Vector2(0.186, 0.104), Vector2(0.186, 0.05), Vector2(0.0, 0.05)]), 22)
 	for y: float in [0.016, 0.080]:

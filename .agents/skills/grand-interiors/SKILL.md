@@ -37,6 +37,7 @@ Each step has a gate. Do not start the next one with the gate open: every fault 
 | 9 | **A fresh agent's critique** of 50 to 70 views and the sheets, with the brief of critique.md. Give it the idea and the laws, not your own list of faults | a ranked list you did not write |
 | 10 | **Second draft**: fix by rank; layout before light, light before dressing; shoot the same views again. It cost as much as the first draft and is worth more | each finding fixed, or answered with a reason |
 | 11 | **A second fresh critic**, who hears nothing of the first (critique.md 3b), and one round of cures | steps 7 and 7b once more, all of it: small cures all over a building break more than a new wing does |
+| 12 | **The last look is for signs** (critique.md 3c): the whole set in sheets of four, and one question, what a stranger would take each thing for | no cross, letter, emblem or crucifix that nobody meant: two critics passed seven of them here |
 
 Commit and push at the end of steps 4, 6, 7 and 10 at least. A cloud container can vanish.
 

@@ -55,9 +55,11 @@ static func materials(mats: Object) -> void:
 	for q: Array in [["alab.kept", 0.46], ["alab.held", 0.46]]:
 		mats.call("add", q[0], {"s": "sn_onyx", "lib": "stone.alabaster", "size": Vector2(3.4, 5.0), "slab": Vector2(0.85, 1.0), "tile": 2.0, "energy": q[1], "dark": 0.17,
 			"lamp": Vector4(0.0, 1.35, 2.1, 1.15), "glow": Vector3(1.0, 0.82, 0.58), "thick": 1.25, "gi": Color(0.7, 0.6, 0.45), "emit": Color(1.0, 0.72, 0.42), "e": 0.5, "lit": 1.0})
-	for q: Array in [["ony.nk", 0.55], ["ony.nh", 0.55]]:       # what is behind a head in its niche
-		mats.call("add", q[0], {"s": "sn_onyx", "lib": "stone.onyx", "size": Vector2(1.25, 1.75), "slab": Vector2(1.25, 0.875), "tile": 1.7, "energy": q[1], "dark": 0.05,
-			"lamp": Vector4(0.0, 0.70, 0.95, 1.0), "thick": 0.8, "gi": Color(0.6, 0.36, 0.14), "emit": Color(1.0, 0.60, 0.26), "e": 0.22, "lit": 1.0})
+	# what is behind a head in its niche (nk, nh) and behind the robe in the bedchamber's (bk, bh): one pair of slabs, opened like a book. (Two pairs, one
+	# over the other, meet in a cross, and it stood behind every head)
+	for q: Array in [["ony.nk", Vector2(1.25, 1.75), 0.70], ["ony.nh", Vector2(1.25, 1.75), 0.70], ["ony.bk", Vector2(1.5, 3.25), 1.20], ["ony.bh", Vector2(1.5, 3.25), 1.20]]:
+		mats.call("add", q[0], {"s": "sn_onyx", "lib": "stone.onyx", "size": q[1], "slab": q[1], "tile": 1.7, "energy": 0.55, "dark": 0.05,
+			"lamp": Vector4(0.0, q[2], float(q[2]) + 0.25, 1.0), "thick": 0.8, "gi": Color(0.6, 0.36, 0.14), "emit": Color(1.0, 0.60, 0.26), "e": 0.22, "lit": 1.0})
 	# the bedchamber: panelling painted white, celadon silk, white silk, boards, a night in lacquer, the day in a muslin
 	mats.call("add", "pnl", {"lib": "plaster", "tile": 2.4, "tint": "efe7d6", "gain": 1.75, "sat": 0.6, "calm": 0.85, "nscale": 0.05, "rough_mul": 0.75, "macro_k": 0.12})
 	mats.call("add", "silk", {"lib": "cloth.silk", "tile": 1.5, "tint": "b2c8b6", "gain": 1.45, "sat": 0.5, "nscale": 0.35, "rough_mul": 0.85, "spec": 0.35, "macro_k": 0.1})
@@ -981,7 +983,7 @@ static func _chamber(c: Dictionary) -> void:
 	var glow := "g.h5" if held else "g.warm"
 	k.flat("f.board", _rect(c, x1, zb, x0, za), 0.0)
 	_wall(c, "pnl", x0, za, zb, 0.7, 0.0, 5.0, [{"s": za - dz, "w": 1.6, "y": 0.0, "h": 3.0}], {"in": -13.0, "orders": 1, "od": 0.10, "os": 0.14, "revkey": "wood", "sillkey": "brz"})
-	_wall(c, "pnl", x1, za, zb, 0.8, 0.0, 5.0, [{"s": za - dz, "w": 1.5, "y": 0.34, "h": 2.75, "head": "step", "n": 3, "rise": 0.5, "fill": "ony.nh" if held else "ony.nk", "fill_d": 0.62, "shut": true}], {"in": -13.0, "orders": 2, "od": 0.09, "os": 0.12, "revkey": "pnl", "sillkey": "gilt"})
+	_wall(c, "pnl", x1, za, zb, 0.8, 0.0, 5.0, [{"s": za - dz, "w": 1.5, "y": 0.34, "h": 2.75, "head": "step", "n": 3, "rise": 0.5, "fill": "ony.bh" if held else "ony.bk", "fill_d": 0.62, "shut": true}], {"in": -13.0, "orders": 2, "od": 0.09, "os": 0.12, "revkey": "pnl", "sillkey": "gilt"})
 	for zz: float in [za, zb]:
 		var ops: Array = [] if zz == za else [{"s": 4.15, "w": 3.6, "y": 0.5, "h": 3.6, "head": "step", "n": 3, "rise": 0.6, "shut": true}]
 		if zz == za and not held:
@@ -1079,8 +1081,8 @@ static func _chamber(c: Dictionary) -> void:
 	k.push(_at(c, x1 - 0.30, 0.34, dz, 1.0))
 	k.prism("blk", Kit.cruci(0.42, 0.24, 2, 0.05), 0.0, 0.10)
 	k.prism("gilt", Kit.cruci(0.31, 0.17, 2, 0.04), 0.10, 0.12)
-	k.tube("brass", PackedVector3Array([Vector3(0, 0.12, 0), Vector3(0, 1.66, 0)]), 0.012, 8)
-	k.tube("brass", PackedVector3Array([Vector3(-0.17, 1.585, 0), Vector3(0.17, 1.585, 0)]), 0.010, 8, true)
+	k.tube("brass", PackedVector3Array([Vector3(0, 0.12, 0), Vector3(0, 1.58, 0)]), 0.012, 8)
+	Parts.yoke(k, "brass", 1.572, 0.12, Vector2(0.042, 0.052))
 	k.pop()
 
 
@@ -1770,7 +1772,8 @@ static func _held(c: Dictionary) -> void:
 		glass.append([mats.call("mat", GL[j]), [-3.5, -14.0, -30.0, -41.0, -52.0, -20.0][j], 2.6])
 	for q: Array in [["onyx.held", 2.5], ["onyx.hback", 0.7]]:
 		glass.append([mats.call("mat", q[0]), -60.0, q[1]])
-	glass.append([mats.call("mat", "ony.nh"), -30.0, 0.55])
+	for q: String in ["ony.nh", "ony.bh"]:
+		glass.append([mats.call("mat", q), -30.0, 0.55])
 	for g: Array in glass:
 		(g[0] as ShaderMaterial).set_shader_parameter("energy", 0.0)
 	# asleep, all there is comes round the edges of the shutters: the sky, cold, a blade of it at every window

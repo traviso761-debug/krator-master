@@ -82,6 +82,20 @@ Another fresh agent, the same brief, the same views, and **not a word of the fir
 - **The cures want checking more than the first draft did.** They are small, quick and all over the building. This round's made a counter nobody could get behind, a stand across a way, two doors drawn
   inside out and a slit in a ceiling, all in pictures that had been looked at and passed; the reach and look tests had them in eight minutes.
 
+## 3c. The last look is for signs
+
+When nothing is left to cure, put the whole set in sheets of four and go through it once with a single question, which is not "is it good" but **"what would somebody who has never heard of this place take this for?"**
+Two critics and the maker had passed the Sanctum's pictures; this look found seven things in an hour, all small and none of them wanted:
+
+- two bare robe stands in lit niches (crosses), and then the stand's own shadow (a wheel round a pole);
+- the slabs behind every head in a lit niche, two by two, their joints crossing behind the ear;
+- a white face hung where the four panels of a double door meet (a crucifix, on the last door of the building);
+- the marks of a noon line, laid across it;
+- a sign over a bread stall, in a script of our own, that says "YP" from ten steps off.
+
+Whatever is **lit, alone and symmetrical** is read as a sign. So is whatever hangs in the middle of something. Go through those first: niches, doors, the ends of axes, floors seen from above, shadows on bare walls. And
+do it before the last render, not after: each of these is five minutes' work and a picture to take again.
+
 ## 4. What it will probably say
 
 These are the findings a next building can have cured before it is shown. In the order of what they cost the Sanctum.

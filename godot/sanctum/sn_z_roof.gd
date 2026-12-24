@@ -156,8 +156,10 @@ static func _deck(c: Dictionary) -> void:
 	for s: float in [0.0, PI]:
 		k.push(Kit.radial(LIFT_A + s))
 		k.flat("brass", Plan.rect(28.4, -0.07, 54.6, 0.07), 0.010)
+		# (its marks stand on one side of it only, as on a ruler: a mark that goes across a line is a cross)
 		for j in 13:
-			k.flat("brass", Plan.rect(30.0 + 2.0 * j - 0.03, -0.42, 30.0 + 2.0 * j + 0.03, 0.42), 0.010)
+			var w := 0.80 if j % 4 == 0 else 0.45
+			k.flat("brass", Plan.rect(30.0 + 2.0 * j - 0.03, 0.07 if s == 0.0 else -w, 30.0 + 2.0 * j + 0.03, w if s == 0.0 else -0.07), 0.010)
 		k.pop()
 	# the sill of the lift, and a bronze hoop that ties its guides
 	k.push(Kit.radial(LIFT_A))

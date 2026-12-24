@@ -489,8 +489,7 @@ static func _robe(k: Kit, _z: Node3D, cloth: String, fore: float) -> void:
 	k.prism("brz", Plan.hexagon(0.34), 0.0, 0.05)
 	k.prism("brz", Kit.cruci(0.025, 0.025, 2, 0.007), 0.05, 1.72)
 	if cloth == "":        # nobody's yet: the stand alone
-		k.tube("brz", PackedVector3Array([Vector3(-0.72, 1.62, 0), Vector3(0.72, 1.62, 0)]), 0.018, 8, true)
-		k.lathe_at("brz", Vector2(0, 0), PackedVector2Array([Vector2(0.03, 1.72), Vector2(0.045, 1.75), Vector2(0.0, 1.79)]), 10)
+		Parts.yoke(k, "brz", 1.66, 0.72, Vector2(0.13, 0.10), 0.018)
 		k.pop()
 		return
 	Servant.pleats(k, cloth, PackedVector2Array([Vector2(0.62, 0.02), Vector2(0.56, 0.20), Vector2(0.45, 0.65), Vector2(0.34, 1.10), Vector2(0.27, 1.38)]), 21, Vector2(0.10, 0.03))

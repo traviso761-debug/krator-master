@@ -69,6 +69,9 @@ black floors.
   wall here has something at every height, and it is quick: the Hall of Petitions is 490 lines with its near side.
 - **A render layer a zone.** The first attempt at joining two zones had lamps of one on the walls of the other. Layers end that for
   lamps and for the shadows they take.
+- **The light keeps the hour of its place.** 08:40 at the gate, ten in the Gold House, noon under the last window and on the roof (`hour` in `sn_plan.gd`),
+  however long the visitor takes: each room was made for one light, and the way up is the way through a morning. The residents have a clock of their own; it
+  starts at 10:00 and runs on. So whoever stays all day sees people go to bed under a noon sun. A night would be new work, room by room.
 - **Residents before dressing.** Desks face the way clerks walk because the walk graph existed first.
 - **Sound is synthesised**, because the repo's rule is that no clip enters until a cue names it, and none was chosen here.
 - **No character pieces in a container** (they are git-ignored), so residents near by are robed figures of our own, cut in cloth

@@ -39,7 +39,7 @@ static func materials(mats: Object) -> void:
 		m.set_shader_parameter("alb", mats.call("tex", "stone.onyx", "albedo"))
 		m.set_shader_parameter("rgh", mats.call("tex", "stone.onyx", "roughness"))
 		m.set_shader_parameter("size", q[1])
-		m.set_shader_parameter("slab", Vector2(2.17, 2.16) if q[0] == "ony.sun" else Vector2(0.85, 1.15))
+		m.set_shader_parameter("slab", Vector2(2.17, 2.16) if q[0] == "ony.sun" else Vector2(0.85, 2.3))      # (behind the small face one pair of slabs: two make a cross)
 		m.set_shader_parameter("tile", 3.0 if q[0] == "ony.sun" else 1.4)
 		m.set_shader_parameter("energy", q[2])
 		m.set_shader_parameter("dark", q[3])

@@ -732,7 +732,7 @@ static func leaf(k: Kit, w: float, h: float, key := "brz", mirror := false, pull
 		b.call(key, w - 0.12, 0.0, minf(z0, z1), w, h, maxf(z0, z1), 0.008, bk)
 		b.call(key, 0.12, 0.0, minf(z0, z1), w - 0.12, 0.22, maxf(z0, z1), 0.008, bk)
 		b.call(key, 0.12, h - 0.16, minf(z0, z1), w - 0.12, h, maxf(z0, z1), 0.008, bk)
-		var n := maxi(2, int(h / 1.1))
+		var n := maxi(3, int(h / 1.1))      # (never two rows: what is left between four panels is a cross, and the last door has a face hung on it)
 		for j in n:
 			var y0 := 0.22 + (h - 0.38) * j / n
 			var y1 := 0.22 + (h - 0.38) * (j + 1) / n
@@ -1088,6 +1088,25 @@ static func cape_on(p: Kit, key: String, v := 0) -> void:
 	for s: float in [-1.0, 1.0]:      # the sleeves, hanging
 		p.tube(key, Kit.bend(PackedVector3Array([Vector3(0, top - 0.115, s * 0.190), Vector3(0.0, top - 0.20, s * 0.262), Vector3(0.012 * s, top - 0.78 - 0.03 * v, s * 0.288)]), 0.07, 3), [0.045, 0.054, 0.060, 0.064, 0.074, 0.086], 10, true)
 	p.tube("brass", PackedVector3Array([Vector3(0, 1.925, 0), Vector3(0, 2.045, 0), Vector3(0.022, 2.075, 0), Vector3(0.030, 2.055, 0)]), 0.0055, 5)
+
+
+## what a robe hangs on when nobody is in it: a yoke that falls away to either side as a pair of shoulders does, thick at the neck, and a turned block
+## where the collar lies (`neck`: its radius, its height over the yoke). A straight bar across a pole is a cross, and in a lit niche with the robe gone
+## it is nothing else; with stays under it it is an umbrella; and a collar left open, a ring, throws a wheel on the wall. Closed it throws a head
+## over the shoulders, which is what the stand is waiting for
+static func yoke(k: Kit, key: String, y: float, w: float, neck: Vector2, r := 0.010) -> void:
+	var line := PackedVector3Array()
+	var thick: Array = []
+	for i in 17:
+		var t := i / 8.0 - 1.0
+		line.append(Vector3(t * w, y - 0.36 * w * pow(absf(t), 1.5), 0.0))
+		thick.append(r * lerpf(1.7, 0.8, sqrt(absf(t))))
+	k.tube(key, line, thick, 8, true)
+	var turned := PackedVector2Array()
+	for q: Vector2 in [Vector2(0.0, 0.0), Vector2(0.0, 0.35), Vector2(0.78, 0.74), Vector2(1.0, 0.92), Vector2(0.95, 1.06), Vector2(0.55, 1.26)]:
+		turned.append(Vector2(lerpf(r * 1.6, neck.x, q.x), y + neck.y * q.y))
+	turned.append(Vector2(0.0, y + neck.y * 1.34))
+	k.lathe_at(key, Vector2.ZERO, turned, 20)
 
 
 static func curtain(p: Kit, key: String, w: float, h: float, folds := 5, amp := 0.07, seed := 1.0, from_hem := false) -> void:

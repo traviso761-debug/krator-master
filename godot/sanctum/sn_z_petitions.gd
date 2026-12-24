@@ -71,7 +71,7 @@ static func materials(mats: Object) -> void:
 	mats.call("add", "onyx.lan", {"s": "sn_onyx", "lib": "stone.onyx", "size": Vector2(0.8, 7.0), "slab": Vector2(0.8, 1.4), "tile": 3.0, "lamp": Vector4(0, 0.4, 3.4, 1.0),
 		"energy": 0.35, "dark": 0.02, "lit": 1.0, "emit": Color(1.0, 0.55, 0.2), "e": 0.03})
 	# the one thing that glows at the end of an aisle: a slip of lamp-lit stone behind its door, and the turn to the stair beside it
-	mats.call("add", "onyx.way", {"s": "sn_onyx", "lib": "stone.onyx", "size": Vector2(1.1, 3.1), "slab": Vector2(1.1, 1.55), "tile": 3.2, "lamp": Vector4(0, 1.5, 2.6, 1.0),
+	mats.call("add", "onyx.way", {"s": "sn_onyx", "lib": "stone.onyx", "size": Vector2(1.1, 3.1), "slab": Vector2(1.1, 3.1 / 3.0), "tile": 3.2, "lamp": Vector4(0, 1.5, 2.6, 1.0),
 		"energy": 1.9, "dark": 0.10, "lit": 1.0, "emit": Color(1.0, 0.60, 0.25), "e": 0.5})
 	# the slot at the crown of each bay of the vault: stone with a lamp in the loft over it. One in five has its lamp
 	for q: Array in [["ony.s0", 0.045], ["ony.s1", 0.30]]:

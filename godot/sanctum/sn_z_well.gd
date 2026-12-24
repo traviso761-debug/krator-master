@@ -17,6 +17,7 @@ const BK := 27.2487           # the galleries' back wall
 const AR := 35.0429           # the arcade's back wall
 const EYE := 15.0             # the hole's corner radius
 const PLT := 7.0              # the platform's
+const INLAY := [6.52, 6.24]    # the black band round it, out and in
 const TOP := 345.0
 const CORES := [0, 2, 5]      # the faces with a core of cars behind them (sn_sim_plan.gd)
 const FACES := [30.0, 90.0, 150.0, 210.0, 270.0, 330.0]    # 1: the Roll; 3: the N prow's way; 4: the valley; 5: the Refuge
@@ -736,6 +737,8 @@ static func _deck(k: Kit, z: Node3D) -> void:
 				Parts.rails(k, Vector2(s * 7.3, -ae - 0.12), Vector2(s * 1.7, -ae - 0.12), 0.10, 1.9)
 				Parts.rails(k, Vector2(s * 1.62, -ae - 0.1), Vector2(s * 1.62, -ap + 0.1), 0.0, 1.75)
 			k.quad("f.trav", Vector3(-1.75, 0.0, -ae), Vector3(1.75, 0.0, -ae), Vector3(1.75, 0.0, -ap), Vector3(-1.75, 0.0, -ap), Vector3.UP)
+			for x: float in [-1.32, 1.32]:      # (they run on over the platform's edge into its own band)
+				k.quad("blk", Vector3(x - 0.10, 0.004, -ae), Vector3(x + 0.10, 0.004, -ae), Vector3(x + 0.10, 0.004, -INLAY[0] * 0.8660254), Vector3(x - 0.10, 0.004, -INLAY[0] * 0.8660254), Vector3.UP)
 			k.bx("ash", -1.75, -0.5, -ae, 1.75, 0.0, -ap, 0.0, "tns")
 			k.bx("brz", -1.78, -0.32, -ae, 1.78, -0.16, -ap, 0.0, "tbns")
 			for q in 4:      # the arch that carries it
@@ -748,6 +751,11 @@ static func _deck(k: Kit, z: Node3D) -> void:
 	# the platform: a kerb to sit on round a pool, the hours turning in the middle of it
 	var pl := Plan.hexagon(PLT)
 	k.flat("f.trav", pl, FY)
+	# two bands of black and a thread of brass, for whoever looks down on it from the storeys. The noon falls here, and pale stone under it keeps neither
+	# joint nor edge; black does
+	k.band("blk", Plan.hexagon(INLAY[0]), Plan.hexagon(INLAY[1]), FY + 0.004)
+	k.band("brass", Plan.hexagon(6.10), Plan.hexagon(6.04), FY + 0.004)
+	k.band("blk", Plan.hexagon(5.26), Plan.hexagon(5.04), FY + 0.004)
 	k.prism("ash", pl, FY - 1.0, FY, {"top": false, "bot": true})
 	k.prism("brz", Plan.hexagon(PLT + 0.06), FY - 0.42, FY - 0.24, {"bot": true})
 	for j in 4:
