@@ -1498,8 +1498,8 @@ static func _from_stands(g: Leg, x: PackedFloat32Array) -> void:
 
 
 # how far a foot's toes are up, or its heel, of itself, and how high its sole is then. It lies flat for most of a stand, unless its heel is well up,
-# and is up on its toes no further than its ankle is (a marker slips). What a stand is out by it is out by before and after, or by less: there
-# the flatter counts of what came and what is left without that
+# is up on its toes no further than its ankle is (a marker slips), and does not stand on its heel. What a stand is out by it is out by before and
+# after, or by less: there the flatter counts of what came and what is left without that
 static func _own_pitch(g: Leg, dt: float) -> void:
 	var foot := g.foot
 	var ankle := g.ankle
@@ -1529,6 +1529,10 @@ static func _own_pitch(g: Leg, dt: float) -> void:
 			for j in range(since, k):
 				out[j] = most
 				own[j] = (came[j] - most) * smoothstep(ALIKE, MEANT, absf(came[j] - most))
+			for up: Vector2i in _held_up(own, since, k, dt):
+				for j in range(up.x, up.y):
+					own[j] = 0.0
+			for j in range(since, k):
 				soles.append(ankle[j].y + g.pitched(own[j]))
 			var floor_at := _middle(soles)
 			for j in range(since, k):
@@ -1550,6 +1554,24 @@ static func _own_pitch(g: Leg, dt: float) -> void:
 		flat.append(ankle[k].y + g.pitched(pitch[k]))
 
 
+# from which key to which, of `from` to `to`, the toes of a foot that stands, up by `x` degrees, are held up: they do not only tap, nor is it a
+# heel that lands
+static func _held_up(x: PackedFloat32Array, from: int, to: int, dt: float) -> Array[Vector2i]:
+	var out: Array[Vector2i] = []
+	var since := -1
+	var held := 0
+	for k in range(from, to + 1):
+		if k < to and x[k] > 0.0:
+			since = k if since < 0 else since
+			held += int(x[k] > EVEN)
+		elif since >= 0:
+			if held * dt > SHOWN:
+				out.append(Vector2i(since, k))
+			since = -1
+			held = 0
+	return out
+
+
 # the same of a foot that one angle has turned flat already: its pitch is all its own, but for toes that are held up while it stands
 static func _kept_pitch(g: Leg, dt: float) -> void:
 	var foot := g.foot
@@ -1559,22 +1581,15 @@ static func _kept_pitch(g: Leg, dt: float) -> void:
 	var heads := g.heads
 	var flat := g.flat
 	var n := foot.size()
+	var stands := PackedFloat32Array()
 	var up := PackedFloat32Array()
 	up.resize(n)
 	for k in n:
 		pitch.append(rad_to_deg(asin(clampf((foot[k] * Vector3.BACK).y, -1.0, 1.0))))
-	var since := -1
-	var held := 0
-	for k in n + 1:
-		if k < n and down[k] and pitch[k] > 0.0:
-			since = k if since < 0 else since
-			held += int(pitch[k] > EVEN)
-		elif since >= 0:
-			if held * dt > SHOWN:                    # (not toes that tap, nor a heel that lands)
-				for j in range(since, k):
-					up[j] = pitch[j]
-			since = -1
-			held = 0
+		stands.append(pitch[k] if down[k] else 0.0)
+	for held: Vector2i in _held_up(stands, 0, n, dt):
+		for k in range(held.x, held.y):
+			up[k] = pitch[k]
 	if down[0] and down[-1] and absf(pitch[0] - pitch[-1]) < ALIKE:
 		up[0] = maxf(up[0], up[-1])
 		up[-1] = up[0]
@@ -1637,6 +1652,8 @@ static func _lay(g: Leg, high: PackedFloat32Array, own: PackedFloat32Array, dt: 
 	var feet := g.foot
 	var toes := g.toes
 	var hip := g.hip
+	var knee := g.knee
+	var ankle := g.ankle
 	var down := g.down
 	var pitch := g.pitch
 	var flats := g.flat
@@ -1647,7 +1664,8 @@ static func _lay(g: Leg, high: PackedFloat32Array, own: PackedFloat32Array, dt: 
 		foot.append(came.inverse() * Quaternion(Vector3.UP, heads[k] if made else atan2(way.x, way.z)) * Quaternion(Vector3.RIGHT, -deg_to_rad(pitch[k])))
 		near.append(1.0 if down[k] else 1.0 - smoothstep(0.5 * CLEAR, 2.0 * CLEAR, flats[k] + high[k]))
 		over.append(maxf(smoothstep(95.0, 130.0, absf(_pitch(came))), smoothstep(110.0, 140.0, absf(_pitch(toes[k])))))
-		var over_it := smoothstep(LIES, KNEELS if made else 2.0 * LIES, hip[k].y - flats[k])
+		var squats := 1.0 if made else smoothstep(0.6, 0.75, (knee[k].y - ankle[k].y) / g.shin_long)      # its shin up, not along the floor
+		var over_it := smoothstep(LIES, lerpf(2.0 * LIES, KNEELS, squats), hip[k].y - flats[k])
 		if made:                                     # (nor on its instep, behind one that kneels, on its heel's end or on its side)
 			var tilt := _tilt(came).x
 			may.append(over_it * (1.0 - smoothstep(100.0, 112.0, tilt)) * (1.0 - smoothstep(25.0, 40.0, -tilt))
