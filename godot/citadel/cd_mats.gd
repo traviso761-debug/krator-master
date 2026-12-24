@@ -92,6 +92,11 @@ const CD := {
 	"cobb": {"lib": "paving.cobblestone_01", "tile": 2.4, "macro_k": 0.5, "nscale": 0.9, "spec": 0.25},
 	"bark.r": {"lib": "bark.cedar.red", "tile": 1.7, "tint": "a25a40", "gain": 1.25, "macro_k": 0.6, "nscale": 1.2, "spec": 0.12}, "bark.c": {"lib": "bark.cedar.red", "tile": 1.7, "sat": 0.85, "macro_k": 0.6, "nscale": 1.4, "spec": 0.12}, "bark.o": {"lib": "bark.mossy", "tile": 1.5, "macro_k": 0.6, "nscale": 1.1, "spec": 0.12},
 	"endg": {"lib": "wood.endgrain", "tile": 1.0, "tint": "e0b088", "gain": 1.15, "macro_k": 0.2, "nscale": 0.7, "spec": 0.15},      # (one slice of a trunk to a metre: its middle at uv 0.5)
+	# what hangs in the winter garden's leaf
+	"drop": {"cs": "cd_drop", "cast": false, "gi": Color(0, 0, 0)},
+	# the dulcimer's own two woods: its back and sides, and the board that sings
+	"mapl": {"lib": "wood.mahogany", "tile": 2.0, "tint": "d08a3c", "gain": 12.0, "sat": 0.1, "macro_k": 0.25, "nscale": 0.25, "rough_mul": 0.62, "spec": 0.5},
+	"spru": {"lib": "wood.timber", "tile": 1.4, "tint": "e8c081", "gain": 3.2, "sat": 0.2, "macro_k": 0.2, "nscale": 0.25, "rough_mul": 0.8, "spec": 0.35},
 	"gnarl": {"lib": "wood.gnarled", "tile": 2.3, "macro_k": 0.4, "nscale": 0.6, "rough_mul": 0.62, "spec": 0.4}, "gnarl.d": {"lib": "wood.gnarled", "tile": 1.3, "tint": "6a4a34", "macro_k": 0.6, "nscale": 0.8, "spec": 0.2},      # the inside of an old tree, rubbed by hands
 	"velm": {"lib": "organic.mossball", "tile": 1.3, "macro_k": 0.6, "nscale": 0.8, "rough_mul": 1.0, "spec": 0.12}, "boul": {"lib": "rock.granite.tor", "tile": 2.2, "macro_k": 0.6, "nscale": 0.8, "spec": 0.25},
 	"needl": {"lib": "ground.needles", "tile": 2.4, "tint": "b98a64", "gain": 1.9, "macro_k": 0.7, "nscale": 0.9, "spec": 0.12},

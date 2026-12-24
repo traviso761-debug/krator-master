@@ -77,7 +77,7 @@ static func _bs(k: int, t: float) -> float:
 
 # ------------------------------------------------------------------ inside the walls
 ## [x0, z0, x1, z1, its ground]: what stands or grows there. Between them the ground runs from one to the next
-const INNER := [[-70, 5, 70, 96, -1.5], [-155, 6, -69.4, 104.6, -1.2], [-155, 110.4, -64, 163, -0.4], [-155, 169, -64, 234, 0.8], [-202, 26, -157, 103, 0.9], [-202, 111, -157, 166, 0.4], [-206, 176, -160, 224, 1.2],
+const INNER := [[-70, 5, 70, 96, -1.5], [-155, 6, -69.4, 104.6, -1.2], [-155, 110.4, -64, 163, -0.4], [-155, 169, -64, 234, 0.8], [-202, 26, -160, 103, 0.9], [-202, 111, -157, 166, 0.4], [-206, 176, -160, 224, 1.2],
 	[69.6, 60.4, 138, 72, -1.2], [74, 20, 116, 58, -1.1], [89, 73, 206, 97, -0.9], [102, 104, 132, 140, -0.3], [99, 143, 162, 149, 0.0], [133.6, 98, 143, 142, -0.3], [144, 98, 202, 128.2, 0.0],
 	[100, 160, 137, 230, 1.0], [144, 146, 203, 246, 0.4], [177, 128.9, 203, 146, 0.4], [145, 130, 177.5, 141.8, 0.4], [89, 100, 98, 232, 1.0], [-62, 217, 62, 244, 4.4], [140, 15, 196, 71, -1.2]]
 
@@ -97,6 +97,29 @@ static func inner(x: float, z: float) -> Vector2:
 		sw += w
 		sh += w * float(q[4])
 	return v2(sh / sw, deep)
+
+
+## a sheet of `key` over that ground between two corners, its own corners where the ground's are (every two metres), g over it. In the axes of a place at `at`; k: a kit
+static func sheet(k: RefCounted, at: Vector3, key: String, x0: float, z0: float, x1: float, z1: float, g: float) -> void:
+	var xs: Array = [x0]
+	var zs: Array = [z0]
+	var c := ceilf((x0 + at.x) / 2.0 + 0.001) * 2.0 - at.x
+	while c < x1 - 0.01:
+		xs.append(c)
+		c += 2.0
+	xs.append(x1)
+	c = ceilf((z0 + at.z) / 2.0 + 0.001) * 2.0 - at.z
+	while c < z1 - 0.01:
+		zs.append(c)
+		c += 2.0
+	zs.append(z1)
+	var rows: Array = []
+	for w: float in zs:
+		var row := PackedVector3Array()
+		for x: float in xs:
+			row.append(Vector3(x, inner(x + at.x, w + at.z).x - at.y - 0.07 + g, w))
+		rows.append(row)
+	k.call("sheet", key, rows, false, -1.0)
 
 
 ## under what one may go down into, the ground is not drawn at all

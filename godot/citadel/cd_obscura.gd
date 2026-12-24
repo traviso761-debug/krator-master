@@ -7,6 +7,9 @@ extends Node3D
 const COPY := ["background_energy_multiplier", "ambient_light_source", "ambient_light_color", "ambient_light_energy", "ambient_light_sky_contribution",
 	"fog_enabled", "fog_mode", "fog_light_color", "fog_light_energy", "fog_sun_scatter", "fog_density", "fog_aerial_perspective", "fog_sky_affect", "fog_height", "fog_height_density", "fog_depth_begin", "fog_depth_end", "fog_depth_curve"]
 const EVERY := 0.25
+static var now := 1.15              # which way the head on the roof is turned (cd_shell_harem.gd turns it); while the table is looked at, the table says
+static var at_work := false
+
 var host: Node
 var vp: SubViewport
 var eye: Camera3D
@@ -43,7 +46,7 @@ func _make(z: Node3D, c: Vector3, r: float, up: Vector3, yaw0: float, hide: int)
 	st.begin(Mesh.PRIMITIVE_TRIANGLES)
 	st.set_normal(Vector3.UP)
 	for j in 72:
-		for q: float in [-1.0, (j + 1) / 72.0, j / 72.0]:
+		for q: float in [-1.0, j / 72.0, (j + 1) / 72.0]:
 			st.add_vertex(c + (Vector3.ZERO if q < 0.0 else Vector3(cos(TAU * q), 0.0, sin(TAU * q)) * r))
 	var mi := MeshInstance3D.new()
 	mi.name = "Picture"
@@ -79,14 +82,22 @@ func _process(dt: float) -> void:
 	var on := is_visible_in_tree() and KFxSwitch.on("obscura")
 	mat.set_shader_parameter("on", 1.0 if on else 0.0)
 	if not on:
+		if at_work and _t > 0.0:
+			at_work = false
 		if vp.render_target_update_mode != SubViewport.UPDATE_DISABLED:
 			vp.render_target_update_mode = SubViewport.UPDATE_DISABLED
 		_t = 0.0
 		return
+	if not at_work:      # (one finds it where she has been looking)
+		at_work = true
+		yaw = now
+		want = now
+		mat.set_shader_parameter("turn", yaw)
 	var turning := absf(want - yaw) > 0.002
 	if turning:
 		yaw = move_toward(yaw, want, dt * 0.42 * clampf(absf(want - yaw) * 4.0, 0.25, 1.0))
 		mat.set_shader_parameter("turn", yaw)
+	now = yaw
 	_t -= dt
 	if turning or _t <= 0.0:
 		_t = EVERY

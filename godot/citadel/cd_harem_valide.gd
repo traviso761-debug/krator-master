@@ -154,7 +154,7 @@ static func _salon(z: Node3D) -> void:
 		k.flat("cal", l, 0.0078, true)
 	k.pop()
 	# along the sides, where one waits
-	for q: Array in [[1, -1.7, 5.4], [3, -2.5, 4.6]]:
+	for q: Array in [[1, -1.7, 5.4], [3, -4.6, 0.5]]:
 		Sets.seat(z, r, q[0], q[1], q[2], {"d": 0.86, "h": 0.40, "base": "lq.#06262e", "bed": "vt.#0f5f66", "cushions": ["vt.#12327e", "da.go", "vt.#0f7f86", "sk.gr"], "roll": "gilt"})
 	for q: Array in [[-10.0, 14.6], [8.0, 14.6], [-10.0, 29.6], [8.0, 29.6]]:
 		Sets.stand(z, r, float(q[0]) + 1.0, float(q[1]) - 22.3, 1.9, 1.5, 7.5, {"glow": "g.amber", "role": {"role": "eve", "by": 0.12}})
@@ -366,7 +366,7 @@ static func _night(z: Node3D) -> void:
 	var H: float = r["h"]
 	k.sol_floor(P, 0.0)
 	var plain := {"head": "trap", "orders": [[0.12, -0.03, "wood"], [0.05, 0.03, "beam"]], "rev": "pt.#2a2432"}
-	var st := {"door": {"h": plain, "o": plain, "g": plain}}
+	var st := {"door": {"h": plain, "o": plain, "g": plain}, "at": {"night.garden": {"deep": 1.40}}}
 	var gone: Array = [0.0]
 	for j in 4:
 		_by_hand(z, r, j, st, H, func(holes: Array, L: float) -> void:
@@ -381,15 +381,9 @@ static func _night(z: Node3D) -> void:
 		k.lathe_at("g.star", v2(p.x, p.z), PackedVector2Array([v2(0.0, p.y - 0.010), v2(0.012 + 0.012 * rng.randf(), p.y), v2(0.0, p.y + 0.004)]), 6)
 	# the moon on the west wall is a lamp
 	k.push(Cd.wall_frame(P[3], P[0], r["c"], 0.0))
-	var moon := PackedVector2Array()
 	var c := v2(6.76, 4.68)
-	for i in 33:
-		var a := lerpf(0.62, TAU - 1.40, i / 32.0) + 0.39
-		moon.append(c + v2(cos(a), sin(a)) * 0.475)
-	for i in range(31, 0, -1):
-		var a := lerpf(1.02, TAU - 1.80, i / 32.0) + 0.39
-		moon.append(c + v2(0.20, 0.083) + v2(cos(a), sin(a)) * 0.44)
-	k.plate("g.moon", moon, 0.012)
+	for moon: PackedVector2Array in Geometry2D.clip_polygons(Cd.moved(Cd.ring(64, 0.475), c), Cd.moved(Cd.ring(64, 0.435), c + v2(0.21, 0.087))):
+		k.plate("g.moon", moon, 0.012)
 	k.pop()
 	z.area(Vector3(10.9, 4.7, 24.2), Vector3(1.0, -0.42, -0.25), 1.0, 1.0, Color(0.60, 0.72, 1.0), 2.1, 13.0, {"gi": 1.2, "fog": 0.6})
 	z.area(Vector3(15.0, 5.6, 21.0), Vector3.DOWN, 7.6, 14.0, Color(0.42, 0.48, 0.95), 0.075, 9.0, {"gi": 1.0, "fog": 0.3})

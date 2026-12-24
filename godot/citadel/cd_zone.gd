@@ -372,6 +372,8 @@ func _press(g: Dictionary, l: SpotLight3D) -> void:
 		im.convert(Image.FORMAT_RGBA8)
 		if (g["o"] as Dictionary).get("flip", true):
 			im.flip_x()
+		if (g["o"] as Dictionary).get("flip_y", false):      # (a pane that lies: its north is the lower edge of what the sun sees)
+			im.flip_y()
 		im.resize(PRESS, PRESS, Image.INTERPOLATE_LANCZOS)
 		im.adjust_bcs(1.0, 1.08, 1.45)      # (what the marble gives back is paler than the glass)
 		var lead: float = (g["o"] as Dictionary).get("pale", 0.0)

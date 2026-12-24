@@ -12,7 +12,7 @@ uniform int sides = 8;
 uniform float turn = 0.0;
 uniform vec2 half_ = vec2(0.0);      // a room with four corners: half its width and its depth (then `ap`, `sides` and `turn` are not read)
 uniform vec3 tent = vec3(0.0);       // where something stands in its way: x, z and how wide
-uniform int kind = 0;                // 0: a star; 1: the eye of a peacock's feather, in its own colours
+uniform int kind = 0;                // 0: a star; 1: the eye of a peacock's feather, in its own colours; 2: a hole somebody has bitten
 varying vec4 tint;
 varying vec2 q;
 
@@ -60,6 +60,9 @@ void fragment() {
 		c = mix(vec3(0.0, 0.62, 0.70), c, smoothstep(0.44, 0.52, r));
 		c = mix(vec3(0.05, 0.10, 0.95), c, smoothstep(0.25, 0.33, core));
 		ALBEDO = c * col * energy * tint.a;
+	} else if (kind == 2) {
+		float e = 0.80 + 0.045 * abs(sin(a * 7.0)) + 0.03 * sin(a * 3.0 + 1.0);
+		ALBEDO = tint.rgb * col * energy * tint.a * smoothstep(e, e - 0.05, r);
 	} else {
 	float e = mix(0.52, 0.96, pow(abs(cos(a * 4.0)), 3.0));
 	ALBEDO = tint.rgb * col * energy * tint.a * smoothstep(e, e - 0.26, r) * (0.75 + 0.35 * smoothstep(0.5, 0.0, r));

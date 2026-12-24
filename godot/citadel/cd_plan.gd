@@ -468,7 +468,7 @@ const LINKS := [
 	["harem.court", "harem.princes", -192.7, 72, 1.2, 2.4, "door", "h", {}],
 	["harem.court", "harem.valide", -182, 84.8, 2.6, 4.0, "arch", "h", {"litter": true}],
 	["harem.valide", "harem.night", -171.3, 90, 1.6, 2.6, "door", "h", {}],
-	["harem.valide", "harem.vision", -192.7, 99, 1.6, 2.6, "door", "h", {}],
+	["harem.valide", "harem.vision", -192.7, 92.4, 1.6, 2.6, "door", "h", {}],
 	["harem.princes", "harem.vision", -198, 84.8, 1.2, 2.4, "door", "h", {}],
 	["harem.winter", "harem.first", -187.5, 46.7, 1.6, 2.6, "door", "h", {}],
 	["harem.winter", "harem.second", -180, 46.7, 1.6, 2.6, "door", "h", {}],

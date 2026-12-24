@@ -849,27 +849,8 @@ static func land(x: float, zz: float) -> float:      # (local: what the walls' g
 	return Ground.inner(x + AT.x, zz + AT.z).x - AT.y
 
 
-## a sheet over the ground between two corners, its own corners where the ground's are (every two metres), g over it
 static func _sheet(k: Cd, key: String, x0: float, z0: float, x1: float, z1: float, g: float) -> void:
-	var xs: Array = [x0]
-	var zs: Array = [z0]
-	var c := ceilf((x0 + AT.x) / 2.0 + 0.001) * 2.0 - AT.x
-	while c < x1 - 0.01:
-		xs.append(c)
-		c += 2.0
-	xs.append(x1)
-	c = ceilf((z0 + AT.z) / 2.0 + 0.001) * 2.0 - AT.z
-	while c < z1 - 0.01:
-		zs.append(c)
-		c += 2.0
-	zs.append(z1)
-	var rows: Array = []
-	for w: float in zs:
-		var row := PackedVector3Array()
-		for x: float in xs:
-			row.append(Vector3(x, land(x, w) - 0.07 + g, w))
-		rows.append(row)
-	k.sheet(key, rows, false, -1.0)
+	Ground.sheet(k, AT, key, x0, z0, x1, z1, g)
 
 
 static func _ground(z: Node3D, k: Cd) -> void:
