@@ -22,11 +22,11 @@ ss = Hr.ss
 
 
 class Pack:
-    def __init__(self):
-        self.head = {'arrays': {}, 'meshes': {}}; self.body = []; self.at = 0
+    def __init__(self, level=9):
+        self.head = {'arrays': {}, 'meshes': {}}; self.body = []; self.at = 0; self.level = level
 
     def put(self, name, a):
-        kind = {'f4': 'f4', 'f2': 'f2', 'i4': 'i4', 'u1': 'u1'}[a.dtype.str[1:]]; raw = np.ascontiguousarray(a).tobytes(); c = zlib.compressobj(9, zlib.DEFLATED, 15); z = c.compress(raw) + c.flush()
+        kind = {'f4': 'f4', 'f2': 'f2', 'i4': 'i4', 'u1': 'u1'}[a.dtype.str[1:]]; raw = np.ascontiguousarray(a).tobytes(); c = zlib.compressobj(self.level, zlib.DEFLATED, 15); z = c.compress(raw) + c.flush()
         self.head['arrays'][name] = {'at': self.at, 'z': len(z), 'raw': len(raw), 'type': kind, 'shape': list(a.shape)}; self.body.append(z); self.at += len(z)
 
     def mesh(self, name, V, F, N, J=None, W=None, **k):

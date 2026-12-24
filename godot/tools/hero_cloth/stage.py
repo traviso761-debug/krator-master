@@ -1,6 +1,8 @@
 """stage: the moving body a garment is simulated on, and the run from the cutting table (arms out) into a clip."""
 import numpy as np
+import fast
 import herolib as H
+import solver as S
 
 
 def rot_between(a, b):
@@ -30,14 +32,17 @@ def near(P, X):
 class Stage:
     def __init__(self, base_glb, anims_glb):
         b = self.b = H.Body(base_glb)
-        self.c = H.Clips(anims_glb, b)
+        self.c = H.Clips(anims_glb, b) if anims_glb else None
         nb = sum(p[2] for p in b.prims if p[0] in ('Human.body', 'Human.nipple', 'Human.lips', 'Human.fingernails', 'Human.toenails', 'Human.ears'))
         T = b.T[(b.T < nb).all(1)]
         self.inv, self.first, self.T = H.weld(b.P[:nb], T, 2e-5)
         self.P = b.P[self.first]; self.J = b.J[self.first]; self.W = b.W[self.first]
         self.dom = self.J[np.arange(len(self.P)), self.W.argmax(1)]
-        # each vertex' foot on its own bone: the body can start thin and grow into the cloth
-        G = b.world()[:, :3, 3]
+        self.fix = {}; self.feet()
+
+    def feet(self):
+        """each vertex' foot on its own bone: the body can start thin and grow into the cloth"""
+        b = self.b; G = b.world()[:, :3, 3]
         kid = {}
         for i, p in enumerate(b.parent):
             n = b.joints[i]
@@ -54,14 +59,13 @@ class Stage:
         d = e - a
         t = np.clip(((self.P - a) * d).sum(1) / np.maximum(1e-9, (d * d).sum(1)), 0, 1)
         self.axis = a + d * t[:, None]
-        self.fix = {}
 
     def mats(self, q, t):
         return self.b.skin_mats(q, t)
 
     def verts(self, M, grow=1.):
         P = self.P if grow >= 1 else self.axis + (self.P - self.axis) * grow
-        return H.Body.lbs(M, P, self.J, self.W)
+        return H.Body.lbs(M, P, self.J, self.W) if S.OLD else fast.lbs(M, P, self.J, self.W)
 
     def weights(self, V, only=None, k=6, B=None):
         """Bones and weights for points V, from the skin nearest them. only: the skin points that count; B: the skin's places (default at rest)."""
@@ -136,4 +140,4 @@ class Layered:
 
     def at(self, V, U=None):
         X = V if self.under is None else np.vstack([V, U])
-        return X, H.tri_normals(X, self.T)
+        return X, H.tri_normals(X, self.T) if S.OLD else fast.normals(X, self.T)

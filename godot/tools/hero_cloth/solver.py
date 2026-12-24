@@ -9,11 +9,17 @@ the ease the pattern has over the body has to go somewhere, and it goes into fol
   self      point against point, one fabric thickness apart
   air       drag and lift a triangle against the wind
 Constraints are graph coloured, so the order they are solved in never depends on the number of threads.
+
+Cloth.frame() runs fast.py, the same steps in a quarter of the time. KRATOR_CLOTH=old runs the ones here, to measure it by.
 """
+import os
+os.environ.setdefault('NUMBA_SLP_VECTORIZE', '1')      # a point's four numbers in one instruction (fast.py): read as numba loads
 import numpy as np
 from numba import njit, prange
 from scipy.spatial import cKDTree
 import scipy.sparse as sp
+
+OLD = os.environ.get('KRATOR_CLOTH') == 'old'
 
 
 def edges_of(T):
@@ -374,55 +380,25 @@ class Cloth:
         wide as it is long: a woven wool hardly gives along its threads (1e-4), gives 40 times more on the bias (4e-3: that is
         what makes cloth drape and paper not), and buckles rather than compresses. bend in N m: shirting 5e-6, wool 1.2e-5."""
         n = len(X); self.air = 1.                          # how much of the air reaches it: less for cloth in folds, or in the lee of a back
-        self.x = X.astype('f8').copy(); self.v = np.zeros_like(self.x); self.T = T.astype(np.int64); self.UV = UV
-        d1 = UV[:, 1] - UV[:, 0]; d2 = UV[:, 2] - UV[:, 0]
-        A = .5 * np.abs(d1[:, 0] * d2[:, 1] - d1[:, 1] * d2[:, 0])
-        self.area = A
-        m = np.zeros(n)
-        dens = np.broadcast_to(density, len(T))
-        for k in range(3):
-            np.add.at(m, T[:, k], A * dens / 3)
-        self.m = m
-        self.w = 1. / np.maximum(m, 1e-7)
+        self.x = X.astype('f8').copy(); self.v = np.zeros_like(self.x); self.T = T.astype(np.int64); self.dens = np.broadcast_to(density, len(T)); self.stiff = np.broadcast_to(bend, len(T))
         E, inv = edges_of(T)
-        inv = inv.reshape(-1)
-        ce = np.concatenate([UV[:, 1] - UV[:, 0], UV[:, 2] - UV[:, 1], UV[:, 0] - UV[:, 2]])
-        cl = np.linalg.norm(ce, axis=1)
-        L = np.bincount(inv, cl) / np.bincount(inv)
-        cs = np.abs(ce / np.maximum(cl, 1e-9)[:, None])
-        al = np.bincount(inv, np.minimum(1, np.maximum(cs[:, 0], cs[:, 1]) ** 2 * 2 - 1)) / np.bincount(inv)   # 1 on the grain, 0 on the bias
-        self.E0 = E; self.L0 = L
-        o, self.eptr = colour(E, n)
-        self.E = E[o]; self.L = L[o]
-        # compliance a metre of cloth: an edge of length l carries a strip about l wide, so its stiffness does not depend on l
-        self.at = (warp + (bias - warp) * (1 - al))[o]; self.ac = np.full(len(E), compress)
-        self.rest = self.L.copy(); self.cloth_edge = np.ones(len(E), np.bool_)
-        # hinges
+        inv = inv.reshape(-1); self.of = inv; key = E[:, 0].astype(np.int64) * n + E[:, 1]
+        # hinges: their two ends, the two corners across, and which threads run between those
         ek = np.sort(np.concatenate([T[:, [0, 1]], T[:, [1, 2]], T[:, [2, 0]]]), 1)
         ti = np.tile(np.arange(len(T)), 3); op = np.concatenate([T[:, 2], T[:, 0], T[:, 1]])
         s = np.argsort(inv, kind='stable')
         iv = inv[s]
         two = np.flatnonzero(iv[1:] == iv[:-1])
         ha, hb = s[two], s[two + 1]
-        H = np.stack([ek[ha, 0], ek[ha, 1], op[ha], op[hb]], 1)
-        l01 = L[inv[ha]]
-
-        def cot(la, lb, lc):          # the cotangent at the corner between sides la and lb, opposite lc
-            c = (la * la + lb * lb - lc * lc)
-            ar = np.sqrt(np.maximum(1e-16, (la + lb + lc) * (-la + lb + lc) * (la - lb + lc) * (la + lb - lc)))
-            return c / ar
-
-        look = {(int(a), int(b)): float(q) for (a, b), q in zip(E, L)}
-        g = lambda a, b: np.array([look[(min(i, j), max(i, j))] for i, j in zip(a.tolist(), b.tolist())])
-        l02 = g(H[:, 0], H[:, 2]); l12 = g(H[:, 1], H[:, 2]); l03 = g(H[:, 0], H[:, 3]); l13 = g(H[:, 1], H[:, 3])
-        c01 = cot(l01, l02, l12); c02 = cot(l01, l03, l13); c03 = cot(l01, l12, l02); c04 = cot(l01, l13, l03)
-        K = np.stack([c03 + c04, c01 + c02, -c01 - c03, -c02 - c04], 1)
-        ar = A[ti[ha]] + A[ti[hb]]
-        bb = np.broadcast_to(bend, len(T))
+        H = np.stack([ek[ha, 0], ek[ha, 1], op[ha], op[hb]], 1); g = lambda a, b: np.searchsorted(key, np.minimum(a, b).astype(np.int64) * n + np.maximum(a, b))
+        self.sides = np.stack([inv[ha], g(H[:, 0], H[:, 2]), g(H[:, 1], H[:, 2]), g(H[:, 0], H[:, 3]), g(H[:, 1], H[:, 3])], 1)
         self.hinge_tri = (ti[ha], ti[hb])
-        ab = ar / (3 * .5 * (bb[ti[ha]] + bb[ti[hb]]))
-        o, self.hptr = colour(H, n)
-        self.H = H[o]; self.K = K[o]; self.ab = ab[o]
+        self.eid, self.eptr = colour(E, n); self.hid, self.hptr = colour(H, n); self.E = E[self.eid]; self.H = H[self.hid]; self.cloth_edge = np.ones(len(E), np.bool_)
+        self.cut(UV)
+        # compliance a metre of cloth: an edge of length l carries a strip about l wide, so its stiffness does not depend on l
+        ce = np.concatenate([UV[:, 1] - UV[:, 0], UV[:, 2] - UV[:, 1], UV[:, 0] - UV[:, 2]]); cs = np.abs(ce / np.maximum(np.linalg.norm(ce, axis=1), 1e-9)[:, None])
+        al = np.bincount(inv, np.minimum(1, np.maximum(cs[:, 0], cs[:, 1]) ** 2 * 2 - 1)) / np.bincount(inv)   # 1 on the grain, 0 on the bias
+        self.at = (warp + (bias - warp) * (1 - al))[self.eid]; self.ac = np.full(len(E), compress)
         self.np_, self.nv, adj = csr(n, E[:, 0], E[:, 1])
         r2 = (adj @ adj + adj); r3 = (r2 @ adj + r2).tocsr(); r3.sort_indices()
         self.xp = r3.indptr.astype(np.int64); self.xi = r3.indices.astype(np.int64)
@@ -434,10 +410,33 @@ class Cloth:
         self.near = None; self.far = np.zeros(n, np.bool_); self.allow = np.full(n, 7, np.int64)      # which body parts may push it
         self.F = np.zeros_like(self.x); self.vb = np.zeros_like(self.x)
 
+    def cut(self, UV):
+        """The size of every triangle, from where its corners lie on the flat pattern (m,3,2): the length of each thread, how each hinge pulls and
+        what each point weighs. Called again with a pattern let out for another body, it is the same net in that man's size."""
+        n = len(self.x); self.UV = UV; d1 = UV[:, 1] - UV[:, 0]; d2 = UV[:, 2] - UV[:, 0]
+        A = .5 * np.abs(d1[:, 0] * d2[:, 1] - d1[:, 1] * d2[:, 0])
+        self.area = A
+        m = np.zeros(n)
+        for k in range(3):
+            np.add.at(m, self.T[:, k], A * self.dens / 3)
+        self.m = m
+        self.w = 1. / np.maximum(m, 1e-7)
+        cl = np.linalg.norm(np.concatenate([UV[:, 1] - UV[:, 0], UV[:, 2] - UV[:, 1], UV[:, 0] - UV[:, 2]]), axis=1)
+        L = np.bincount(self.of, cl) / np.bincount(self.of); k = self.eid >= 0; self.L = np.where(k, L[self.eid], self.L if hasattr(self, 'L') else 0.)
+
+        def cot(la, lb, lc):          # the cotangent at the corner between sides la and lb, opposite lc
+            c = (la * la + lb * lb - lc * lc)
+            ar = np.sqrt(np.maximum(1e-16, (la + lb + lc) * (-la + lb + lc) * (la - lb + lc) * (la + lb - lc)))
+            return c / ar
+        l01, l02, l12, l03, l13 = L[self.sides].T
+        c01 = cot(l01, l02, l12); c02 = cot(l01, l03, l13); c03 = cot(l01, l12, l02); c04 = cot(l01, l13, l03)
+        K = np.stack([c03 + c04, c01 + c02, -c01 - c03, -c02 - c04], 1); ta, tb = self.hinge_tri
+        self.K = K[self.hid]; self.ab = ((A[ta] + A[tb]) / (3 * .5 * (self.stiff[ta] + self.stiff[tb])))[self.hid]
+
     def tack(self, a, b, long, give=2e-3):
         """Threads from points a to points b: slack when shorter than `long`, and they hold when longer (a tailor's tacking stitch)."""
         E = np.vstack([self.E, np.stack([a, b], 1)]); L = np.r_[self.L, np.full(len(a), long)]; at = np.r_[self.at, np.full(len(a), give)]; ac = np.r_[self.ac, np.full(len(a), 1e6)]
-        o, self.eptr = colour(E, len(self.x)); self.E, self.L, self.at, self.ac = E[o], L[o], at[o], ac[o]; self.cloth_edge = (o < len(E) - len(a))
+        o, self.eptr = colour(E, len(self.x)); self.E, self.L, self.at, self.ac = E[o], L[o], at[o], ac[o]; self.eid = np.r_[self.eid, np.full(len(a), -1)][o]; self.cloth_edge = self.eid >= 0
 
     def attach(self, col, B):
         self.col = col; self._look(B)
@@ -452,6 +451,9 @@ class Cloth:
               vsmooth=.035, vmax=26., retree=False, self_on=True, pin=None, ledge=None):
         """One frame: the body goes from B0 to B1 (vertex positions) and the cloth with it. pin: (points, places before, places after).
         ledge: (points, belt before, belt after, how high they stay over it inside and anywhere), a belt as (middle, axes, radius by angle)."""
+        if not OLD:
+            import fast
+            return fast.frame(self, B0, B1, N0, N1, dt, sub, g, wind, drag, lift, damp, vsmooth, vmax, retree, self_on, pin, ledge)
         c = self.col
         if retree or self.near is None:
             self._look(B0)                                     # where the body IS: a running thigh is 16 cm on by the end of the frame, and the cloth before it would be matched to its back
@@ -504,5 +506,8 @@ class Cloth:
         return len(pr)
 
     def stretch_stats(self):
+        if not OLD:
+            import fast
+            return fast.drawn(self.x, self.E, self.L, self.cloth_edge)
         d = (np.linalg.norm(self.x[self.E[:, 0]] - self.x[self.E[:, 1]], axis=1) / self.L)[self.cloth_edge]
         return np.percentile(d, [1, 50, 99]).round(3)

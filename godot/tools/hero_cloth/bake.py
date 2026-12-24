@@ -97,6 +97,13 @@ def tidy(x, T, VT, A, lo, hi):
     return x
 
 
+def slopes(g):
+    """What turns the two sides of each triangle into its slopes along the pattern, for the squeeze of the weave, and twice its size there.
+    FAULT, kept because hero.bin was baked with it and its finest wrinkles tuned by eye on it (hero_cloth.gdshader's gate): this is the transpose
+    of what it should be, so the squeeze is told askew. Turn it over (transpose(0, 2, 1)) when the first man is next baked, and set the gate again."""
+    uv = g.UVc.astype('f8'); d1 = uv[:, 1] - uv[:, 0]; d2 = uv[:, 2] - uv[:, 0]; det = d1[:, 0] * d2[:, 1] - d1[:, 1] * d2[:, 0]; return np.stack([np.stack([d2[:, 1], -d1[:, 1]], 1), np.stack([-d2[:, 0], d1[:, 0]], 1)], 1) / det[:, None, None], det
+
+
 def vertex_tri(T, n):
     r = np.repeat(np.arange(len(T)), 3); return sp.coo_matrix((np.ones(3 * len(T)), (T.ravel(), r)), shape=(n, len(T))).tocsr()
 
@@ -182,7 +189,7 @@ def main(body, anims, gaits, sims, kit, out):
         Nk = fit(Nn); on = np.unique(g.T); turn = lambda q: unit(np.cross(q[:, on, :3], q[:, on, 3:]))
         ang = np.degrees(np.arccos(np.clip((turn(Nk[0] + np.tensordot(am[::5].astype('f4'), Nk[1:], 1)) * turn(Nn[::5])).sum(2), -1, 1)))
         # the squeeze of the weave where it is worst, and the way it runs in the pattern (as twice the angle, which can be averaged), at each rendered point
-        g_uv = g.UVc.astype('f8'); d1 = g_uv[:, 1] - g_uv[:, 0]; d2 = g_uv[:, 2] - g_uv[:, 0]; det = d1[:, 0] * d2[:, 1] - d1[:, 1] * d2[:, 0]; inv = np.stack([np.stack([d2[:, 1], -d1[:, 1]], 1), np.stack([-d2[:, 0], d1[:, 0]], 1)], 1) / det[:, None, None]
+        inv, det = slopes(g)
         nu = len(g.of); VU = vertex_tri(g.Tuv, nu); aw = np.abs(det); VU = sp.diags(1 / np.maximum(1e-12, np.asarray(VU @ aw).ravel())) @ VU @ sp.diags(aw)
         eu, _ = S.edges_of(g.Tuv); Au = sp.coo_matrix((np.ones(2 * len(eu)), (np.r_[eu[:, 0], eu[:, 1]], np.r_[eu[:, 1], eu[:, 0]])), shape=(nu, nu)).tocsr(); Au = sp.diags(.5 / np.maximum(1, np.asarray(Au.sum(1)).ravel())) @ Au + sp.diags(np.full(nu, .5))
         C = np.zeros((nf, nu, 2), 'f4')

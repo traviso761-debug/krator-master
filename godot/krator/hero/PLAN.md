@@ -116,31 +116,35 @@ hands, cuffs and boots. It matters only where the sun has a width, which in `loo
 ### 3. Clothes for the player characters
 
 For each outfit: a cut (flat pieces and their seams, a function a garment in `tools/hero_cloth/pattern.py`; four garments are 270 lines
-with the helpers), a simulation through every gait and through wind, a bake. Measured (here): 13 minutes of simulation, 4 of leather,
-baking and export. The four garments come to 41 MB, 24 of it the long coat's shapes. The machine is not the slow part: this one outfit
-went through five full rounds of simulation after a string of trial runs, to get the cut right. The fifth was for two faults that had stood
-in every picture until someone looked closely: a cuff that hung beside its wrist, and a back stretched to twice its length at a run. Allow
-for that look, close and from all sides, with the stretch drawn on the pattern, before an outfit is called done.
+with the helpers), a simulation through every gait and through wind, a bake. Measured (here): 13 minutes of simulation (a quarter of that
+since 2026-12-24, `fast.py`), 4 of leather, baking and export. The four garments come to 41 MB, 24 of it the long coat's shapes. The
+machine is not the slow part: this one outfit went through five full rounds of simulation after a string of trial runs, to get the cut
+right. The fifth was for two faults that had stood in every picture until someone looked closely: a cuff that hung beside its wrist, and a
+back stretched to twice its length at a run. Allow for that look, close and from all sides, with the stretch drawn on the pattern, before an
+outfit is called done.
 
-**Clothes that fit any body**, in four stages, each better than the last and each more work. The first is done.
+**Clothes that fit any body**, in stages, each better than the last. The first two are done.
 
 1. **Refit (done, 2026-12-23: `hero_fit.gd`, `tools/hero_cloth/fit.py`).** Everything worn goes the way of the skin under it, on every body and
    every end of every slider, when he is built. Skin, joints, eyes, hair, boots and belt too. It costs 9.3 MB once, not a file per body, and
    0.02 to 0.2 s at the start. The room between cloth and skin shrinks by 3.3 mm at the worst of 18 builds; the clothes unfitted stood 30 to
    107 mm inside the heaviest. What it does not do is drape again: the folds are the first man's.
-2. **Settle.** After the refit, let the cloth hang for a second or two on the new body in one standing pose, with its own weight, and keep the
-   difference as a correction of the average place of each point. The strides' shapes stay as they are. The solver is there (`solver.py`);
-   it would run once when a preset is saved, or beforehand for fixed characters. It would give a heavy man's belly its own hang.
-3. **Grade and bake.** The cut itself let out: the flat pieces' lengths multiplied by how much the refit stretched them there, then the whole
-   bake on the new body, unattended. Seventeen minutes a body (here), 41 MB each. For the characters with a fixed body who are often seen near.
-4. **Blend.** The bake of a few bodies a sex, their shapes mixed by the sliders, for characters the player makes. The shapes are linear, which is
-   why it should work; a belt is where I would expect it to fail first. Not tried.
+2. **Folds of its own (done, 2026-12-24: `tools/hero_cloth/regrade.py`; the game: `hero_fit.gd`, `folds`; off: `--no-folds`).** The cut let out or
+   taken in to the body, and the cloth let fall again from where the refit has it. **53 to 59 s a body** (here, two processes on a loaded machine),
+   unattended, and half a minute once for all, where a whole bake was put at 17 minutes. 10 MB a body in place of 41. It needs no thought:
+   a build without a file wears the refit. Against one full simulation of a heavy, strong, tall man the coat is 12 to 15 mm off (half of its points;
+   the refit 23 to 29), and the trousers no longer come through the skirt as they walk (0.2 in 1,000 of its pixels over all paces, none at 1.4 m/s; the refit 8). It has 5 folds round
+   the hem where the simulation has 6 to 7, as the first man's own bake does. `tools/hero_cloth/README.md`, "Folds of its own".
+3. **Which figures get a file.** The 28 player characters (`RECRUITABLE_PC_SPECS`) are 28 builds: about half an hour of one unattended run and 280 MB
+   in git LFS. Two are made so far, to try it by: that heavy man and the plain woman, neither of them a player character. Not run for the rest, because
+   the size is the owner's to say, and because a change to the outfit makes every file anew. A character the player makes gets the refit; the same
+   tool could run in the background when they save it, but it is Python, and nothing of it ships with the game.
+4. **Blend.** The files of a few bodies a sex, their shapes mixed by the sliders, for characters the player makes. The shapes are linear, which is
+   why it should work; a belt is where I would expect it to fail first. Not tried, and less needed now that a file is a minute's work.
 
 Beside those, the older clothes: the 6,600 pieces of the wardrobe already follow the sliders (they were made on a body that does), so nothing above is
 for them. Their trouble is that they have no folds of their own; that is this step's cutting and simulating, an outfit at a time.
 
-- 28 characters at 41 MB are over a gigabyte. Half the points (the run time puts one in the middle of every edge anyway) and 40 shapes
-  on the coat in place of 72 come to about 15 MB each by arithmetic. Not tried either: it needs looking at.
 - Hair as strands goes with it: 25,000 for the crop, grown from the scalp by a script, not modelled.
 
 ### 4. Skin and faces

@@ -9,12 +9,18 @@ extends RefCounted
 # A build is a way the skin went (the sliders' tables, tools/hero_cloth/fit.py); each point worn goes the way of the skin round it, and
 # turns and grows as that does. Nothing is simulated: the folds and their play are those he was dressed with. A garment costs one
 # matrix a point, laid on its rest shape before the bones carry it (shaders/hero/cloth_pose.gdshaderinc).
+#   f.folds(pack)                                      # the pack to read the clothes from when this build has folds of its own, else null
+# A build that is met often can be given folds of its own (tools/hero_cloth/regrade.py, data/hero/char/folds/): the same clothes let out or
+# taken in and let fall again on it. They are differences from this refit, so everything above still holds; without the file it is as it was.
 
 const Pack := preload("res://krator/hero/hero_pack.gd")
 const KWorkers := preload("res://krator/kworkers.gd")
 const FILE := "res://data/hero/char/fit.bin"
+const FOLDS := "res://data/hero/char/folds/"
+const FEELS := ["age", "muscle", "weight", "height", "proportions", "cupsize", "firmness", "measure-neck-circ-decr-incr"]      # the sliders the clothes feel
 const BODIES := {"mpfb_male": ["mpfb_male", 1.0], "mpfb_female": ["mpfb_female", 1.0], "mpfb_giant": ["mpfb_male", 2.0]}      # whose sliders, and how large
 
+var build := ""                            # which build it is, in one line
 var woman := false
 var size := 1.0
 var metre := 1.0                           # one of his metres on this body: its legs to his
@@ -60,9 +66,52 @@ static func of(rec: Dictionary, hero: RefCounted) -> RefCounted:
 	f._w = w
 	f.size = b[1]
 	f.woman = b[0] == "mpfb_female"
+	f.build = name_of(rec)
 	f._measure()
 	f._begin()
 	return f
+
+
+# a build in one line, to a hundredth of each slider the clothes feel: name_of of tools/hero_cloth/regrade.py, word for word
+static func name_of(rec: Dictionary) -> String:
+	var out := PackedStringArray([str(rec.get("body", "mpfb_male"))])
+	var m: Dictionary = rec["morph"] if rec.get("morph") is Dictionary else {}
+	for k: String in FEELS:
+		var v := int(floorf(float(m.get(k, 0.0)) * 100.0 + 0.5))
+		if v != 0:
+			out.append("%s %d" % [k, v])
+	if rec.get("ancestry") is Dictionary:
+		var a: Dictionary = rec["ancestry"]
+		var sum := 0.0
+		for r: String in KChar.RACES:
+			sum += maxf(0.0, float(a.get(r, 0.0)))
+		if sum > 0.0:
+			for r: String in KChar.RACES:
+				out.append("%s %d" % [r, int(floorf(maxf(0.0, float(a.get(r, 0.0))) / sum * 100.0 + 0.5))])
+	return ", ".join(out)
+
+
+static func file_of(name: String) -> String:
+	return FOLDS + name.sha1_text().left(16) + ".bin"
+
+
+# hero: the pack his clothes are read from. A file that was made for another build, or from another hero.bin, is left alone
+func folds(hero: RefCounted, path := file_of(build)) -> RefCounted:
+	if not FileAccess.file_exists(path):
+		return null
+	var p: RefCounted = Pack.open(path)
+	if p == null:
+		return null
+	if p.head.get("build", "") != build:
+		push_warning("hero_fit: %s holds the folds of %s, not of %s" % [path, p.head.get("build", "?"), build])
+		return null
+	for n: String in p.head["cloth"]:
+		var a: Dictionary = p.head["cloth"][n]
+		var b: Dictionary = hero.head["cloth"].get(n, {})
+		if b.is_empty() or int(a["n"]) != int(b["n"]) or int(a["k"]) != int(b["k"]) or int(a["from"][0]) != int(hero.head["arrays"][n + ".mean"]["z"]) or int(a["from"][1]) != int(hero.head["arrays"][n + ".shapes"]["z"]):
+			push_warning("hero_fit: %s was made with other clothes: run tools/hero_cloth/regrade.py again" % path)
+			return null
+	return Folds.new(hero, p)
 
 
 # the tables' rows by their weights, added up
@@ -295,3 +344,83 @@ func cloth(n: String) -> PackedVector4Array:        # three rows a point
 
 func places(n: String) -> Array:                    # [points, normals], or for hair [points]
 	return _take(n)
+
+
+# The first man's pack with a body's own folds let in: each garment's average is its own, and to its shapes are added a few more, with their
+# amounts to every point of the stride. Read as a hero_pack.gd is.
+class Folds extends RefCounted:
+	var head: Dictionary
+	var _his: RefCounted
+	var _own: RefCounted
+
+
+	func _init(his: RefCounted, own: RefCounted) -> void:
+		_his = his
+		_own = own
+		head = his.head.duplicate()
+		var c := {}
+		for n: String in his.head["cloth"]:
+			var h: Dictionary = (his.head["cloth"][n] as Dictionary).duplicate()
+			if own.head["cloth"].has(n):
+				h["k"] = int(h["k"]) + int(own.head["cloth"][n]["more"])
+			c[n] = h
+		head["cloth"] = c
+
+
+	func has(n: String) -> bool:
+		return _his.has(n)
+
+
+	func shape(n: String) -> Array:
+		return _his.shape(n)
+
+
+	func raw(n: String) -> PackedByteArray:
+		var g := n.get_slice(".", 0)
+		var what := n.trim_prefix(g + ".")
+		if not _own.head["cloth"].has(g):
+			return _his.raw(n)
+		if what == "mean":
+			return _own.raw(n)
+		if what == "shapes":
+			return _side_by_side(_his.raw(n), _own.raw(g + ".more"), int(head["cloth"][g]["n"]))
+		if what.begins_with("a."):
+			return _side_by_side(_his.raw(n), _own.raw(n), int(shape(n)[0]))
+		if what == "lo" or what == "hi":
+			return _side_by_side(_his.raw(n), _own.raw(n), 1)
+		if what == "wind":                 # what the wind does to him it does to them: their own shapes stay out of it
+			var calm := PackedByteArray()
+			calm.resize(16 * int(_own.head["cloth"][g]["more"]))
+			return _side_by_side(_his.raw(n), calm, 4)
+		return _his.raw(n)
+
+
+	# two tables of as many rows, each row of the second after the same row of the first
+	static func _side_by_side(a: PackedByteArray, b: PackedByteArray, rows: int) -> PackedByteArray:
+		var x := a.size() / rows
+		var y := b.size() / rows
+		var out := PackedByteArray()
+		for i in rows:
+			out.append_array(a.slice(i * x, (i + 1) * x))
+			out.append_array(b.slice(i * y, (i + 1) * y))
+		return out
+
+
+	func floats(n: String) -> PackedFloat32Array:
+		return raw(n).to_float32_array()
+
+
+	func ints(n: String) -> PackedInt32Array:
+		return raw(n).to_int32_array()
+
+
+	func vec2s(n: String) -> PackedVector2Array:
+		return raw(n).to_vector2_array()
+
+
+	func vec3s(n: String) -> PackedVector3Array:
+		return raw(n).to_vector3_array()
+
+
+	func vec4s(n: String) -> PackedVector4Array:
+		return raw(n).to_vector4_array()

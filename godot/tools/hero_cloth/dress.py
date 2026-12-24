@@ -7,6 +7,7 @@ import os
 import sys
 import time
 import numpy as np
+import fast
 import herolib as H
 import pattern as Pt
 import solver as S
@@ -123,6 +124,9 @@ def bridged(g, iters, lift):
     A = sp.coo_matrix((np.ones(2 * len(e)), (np.r_[e[:, 0], e[:, 1]], np.r_[e[:, 1], e[:, 0]])), shape=(n, n)).tocsr()
     A = sp.diags(.5 / np.maximum(1, np.asarray(A.sum(1)).ravel())) @ A + sp.diags(np.full(n, .5))
 
+    def quick(V):
+        X = fast.smoothed(V, np_, nv, iters); N = fast.normals(X, g.T); up = fast.crests(np.maximum(0, ((V - X) * N).sum(1)), np_, nv, iters // 2); return X + N * (up + lift)[:, None]
+
     def go(V):
         X = V
         for _ in range(iters):
@@ -131,7 +135,9 @@ def bridged(g, iters, lift):
         for _ in range(iters // 2):                                        # the crest near by, not only here
             up = np.maximum(up, A @ up)
         return X + N * (up + lift)[:, None]
-    return go
+    if S.OLD:
+        return go
+    np_, nv, _ = S.csr(n, e[:, 0], e[:, 1]); return quick
 
 
 def run(st, worn, F, log=240, sub=14, cinch=None):
@@ -162,7 +168,13 @@ def run(st, worn, F, log=240, sub=14, cinch=None):
     for f in range(n):
         if f == GROW + DOWN + SETTLE - 4 and hasattr(worn, 'anchor'):
             worn.waist = np.flatnonzero(worn.anchor(c.x, X0, lay)); c.hold[worn.waist] = 1
-        if f == GROW + DOWN + SETTLE - 4 and (c.hold > 0).any():             # tied off: from here belts, cuffs and hems ride with the body
+        if f == GROW + DOWN + SETTLE - 4 and getattr(worn, 'tied', None):   # tied where he is told to be (regrade.py's truth): there in half a second
+            c.pin, go, (over_belt, ring, low) = worn.tied; c.w[c.pin] = 0; c.hold[:] = 0; was, since = go(st.mats(F[f][0], F[f][1])) - c.x[c.pin], [0]
+
+            def pins(M, go=go):
+                since[0] += 1; return go(M) - was * (1 - float(Pt.ss(0, 30, since[0])))
+            p0 = c.x[c.pin].copy()
+        elif f == GROW + DOWN + SETTLE - 4 and (c.hold > 0).any():             # tied off: from here belts, cuffs and hems ride with the body
             tie = np.flatnonzero(c.hold > 0); M = st.mats(F[f][0], F[f][1]); trunk = np.isin(cl, (TRUNK,)); own = c.allow[tie] & ~HAND; J, W = None, None
             for k in np.unique(own):                                        # each to the part it is worn on: at rest a wrist hangs against the thigh
                 m = own == k; j, w_ = st.weights(c.x[tie[m]], (cl & k) != 0, B=st.verts(M))
@@ -178,7 +190,7 @@ def run(st, worn, F, log=240, sub=14, cinch=None):
                 A = st.blend(M, J, W); return np.einsum('ikl,il->ik', A[:, :, :3], X) + A[:, :, 3]
             p0 = pins(M)
             if getattr(worn, 'bags', None) is not None:                     # what bags over the belt stays above it
-                over_belt = np.setdiff1d(np.flatnonzero(worn.bags), tie); ring = np.flatnonzero(mid); low = worn.low[over_belt]
+                over_belt = np.setdiff1d(np.flatnonzero(worn.bags), tie); ring = np.flatnonzero(mid); low = worn.low[over_belt]; worn.ledge = over_belt, ring, low
         X1, N1, p1 = body(f + 1); early = f < GROW + 8; pre = f < GROW + DOWN + SETTLE; c.let = 0. if pre else 1.42; c.deep = .03 if early else .10
         k = c.frame(X0, X1, N0, N1, dt=F[f + 1][3], sub=12 if early else sub, g=(0, -9.81 * float(Pt.ss(GROW + 3, GROW + 16, f)), 0), damp=40. if early else 3. if pre else .7,
                     wind=F[f + 1][4], retree=True, vsmooth=.05 if pre else .03, pin=None if p0 is None else (c.pin, p0, p1),
@@ -194,9 +206,9 @@ def run(st, worn, F, log=240, sub=14, cinch=None):
     return out
 
 
-def cuffs(st, w, half=.068, mid=1.415, band=.023, gap=.010, folds=7, past=.006, seed=4):
+def cuffs(st, w, wide=1., half=.068, mid=1.415, band=.023, gap=.010, folds=7, past=.006, seed=4):
     """Both sleeves end round the wrists from the first moment, gathered into folds, and ride them. Left to slip on by itself while he
-    grows into it, a sleeve cut longer than the arm runs out over the hand, and the thumb goes through its side."""
+    grows into it, a sleeve cut longer than the arm runs out over the hand, and the thumb goes through its side. wide: how far the cuff is let out."""
     c, g = w.c, w.g; back = np.zeros(g.n, bool); back[g.of] = g.pid == 1; u, v = c.uvn.T; end = np.abs(u).max(); fore = (classes(st) & FARM) != 0
     M = st.mats(*st.tpose()); G = st.b.world(*st.tpose())[:, :3, 3]; B = st.verts(M); r_ = np.random.RandomState(seed); pins = []
     for s, side in ((1, 'Left'), (-1, 'Right')):
@@ -207,7 +219,7 @@ def cuffs(st, w, half=.068, mid=1.415, band=.023, gap=.010, folds=7, past=.006, 
         f = (.5 + .5 * np.cos(folds * th + wob)) * (.75 + .25 * np.sin(2 * th + 6 * r_.rand())); lo, hi = 0., .03
         for _ in range(40):                                                 # as deep as takes up the cloth there is
             A = .5 * (lo + hi); y, z = (ry + A * f) * np.cos(th), (rz + A * f) * np.sin(th); long = np.r_[0, np.cumsum(np.hypot(np.diff(y), np.diff(z)))]
-            lo, hi = (A, hi) if long[-1] < 4 * half * .985 else (lo, A)
+            lo, hi = (A, hi) if long[-1] < 4 * half * .985 * wide else (lo, A)
         a = .5 * np.clip((mid + half - v[m]) / (2 * half), 0, 1); a = np.where(back[m], 1 - a, a) * long[-1]
         Y = wr + ax * (past - e * .78)[:, None] + ((o - wr) @ up + np.interp(a, long, y))[:, None] * up + ((o - wr) @ to + np.interp(a, long, z))[:, None] * to
         k = 1 - Pt.ss(band, .16, e); c.x[m] = c.x[m] * (1 - k)[:, None] + Y * k[:, None]; i = m[e <= band]; J, W = st.weights(c.x[i], fore, B=B); pins.append((i, J, W, st.unskin(st.blend(M, J, W), c.x[i])))
@@ -215,13 +227,15 @@ def cuffs(st, w, half=.068, mid=1.415, band=.023, gap=.010, folds=7, past=.006, 
     c.pin, J, W, X = (np.concatenate(x) for x in zip(*pins)); w.pins = lambda M: (lambda A: np.einsum('ikl,il->ik', A[:, :, :3], X) + A[:, :, 3])(st.blend(M, J, W))
 
 
-def izani(st, h=1.):
-    """The Izani guild factor's travelling clothes: slate wool braccae, a verdigris tunica, a sun-orange focale and its loose end."""
-    b = st.b; y = st.P[:, 1]; W = []
+def izani(st, h=1., let_out=None):
+    """The Izani guild factor's travelling clothes: slate wool braccae, a verdigris tunica, a sun-orange focale and its loose end.
+    let_out(name, garment): where its points lie and its pattern as it is cut for another build (regrade.py); st.high: how high his skin's points are on
+    the man the clothes were drawn for, by which the parts each is worn on are told."""
+    b = st.b; y = getattr(st, 'high', st.P[:, 1]); W = []
     on = lambda *n: np.isin(st.dom, [b.ix[k] for k in n])
 
     def wear(name, g, hide, under=-1, **k):
-        c = S.Cloth(g.X, g.T, g.UVc, **k); w = Worn(name, g, c, W[under] if W else None, hide)
+        X, flat = (g.X, g.UVc) if let_out is None else let_out(name, g); c = S.Cloth(X, g.T, flat, **k); w = Worn(name, g, c, W[under] if W else None, hide)
         c.uvn = np.zeros((g.n, 2)); c.uvn[g.of] = g.UV; w.cls = np.full(g.n, TRUNK, 'i8'); c.allow[:] = TRUNK | LEGS; W.append(w)
         return w
     w = wear('braccae', Pt.braccae(h=.0130 * h), None, density=.26, bend=5e-6, thick=.004, self_thick=.0085 * h, friction=.2)
@@ -241,7 +255,8 @@ def izani(st, h=1.):
     w.c.allow[(v < 1.0) & (u > .10)] |= HAND; w.c.air = .7                      # a hand at his side presses the skirt in, it does not go through it
     w.cls[out > .36] = ARM; w.c.may[:] = (out > .42) | (v < 1.05)                # a pinched sleeve or skirt may let go of the skin; never the shoulders, which carry it
     w.bags = (v > 1.045) & (v < 1.35) & (u < .36); w.low = (.75 - .30 * Pt.ss(.20, .30, u)) * (v - 1.045) - .002     # as low as it hangs when he stands or walks, and no lower
-    cuffs(st, w)
+    m = (np.abs(w.c.uvn[w.c.E][:, :, 0]) > end - 1e-4).all(1); e = w.c.uvn[w.c.E[m]]
+    cuffs(st, w, 1. if let_out is None else w.c.L[m].sum() / np.linalg.norm(e[:, 0] - e[:, 1], axis=1).sum())
     trunk = on('Hips', 'Spine', 'Spine1', 'Spine2', 'LeftShoulder', 'RightShoulder', 'LeftArm', 'RightArm', 'LeftForeArm', 'RightForeArm') & (y < 1.47)
     w = wear('focale', Pt.focale(h=.0112 * h), trunk, density=.17, bend=9e-6, thick=.005, self_thick=.0085 * h, friction=.45); w.c.air = .6
 
@@ -265,15 +280,15 @@ def izani(st, h=1.):
         A, B = np.flatnonzero(np.abs(k - i) < .16), np.flatnonzero(np.abs(k - i - 2) < .16); at = np.arange(.05, .56, .075); near = lambda S_, x_: S_[np.argmin(np.abs(y_[S_] - x_))]
         for x_ in at:
             w.c.tack(near(A, x_)[None], near(B, x_ + .02 * (i % 2))[None], .022 + .040 * float(Pt.ss(.05, .55, x_)))
-    w.c.pin = w.g.verts(('E', 'top')); X0 = w.g.X[w.c.pin].copy(); i = b.ix['Spine2']
+    w.c.pin = w.g.verts(('E', 'top')); X0 = w.c.x[w.c.pin].copy(); i = b.ix['Spine2']
     w.bridge = (24, .004)
     w.pins = lambda M: X0 @ M[i, :3, :3].T + M[i, :3, 3]                      # sewn to the scarf, which rides the upper chest
     return W
 
 
-# the ties: each returns the points tied round the waist
-def cinch_trousers(c):
-    belt(c, 1.040, .018, .005, .3); w = np.flatnonzero(c.hold > 0)
+# the ties: each returns the points tied round the waist. y: how high the belt lies, on the man the clothes were drawn for
+def cinch_trousers(c, y=1.040):
+    belt(c, y, .018, .005, .3); w = np.flatnonzero(c.hold > 0)
     v = c.uvn[:, 1]
     m = v < .300                                                            # tucked into the boot and tied there
     c.hold[m] = .3; c.gap[m] = np.where(v[m] > .245, .010, .007)
@@ -281,8 +296,8 @@ def cinch_trousers(c):
     return w
 
 
-def cinch_tunica(c):
-    belt(c, 1.075, .017, .008, .35); w = np.flatnonzero(c.hold > 0)
+def cinch_tunica(c, y=1.075):
+    belt(c, y, .017, .008, .35); w = np.flatnonzero(c.hold > 0)
     m = np.abs(c.uvn[:, 0]) > np.abs(c.uvn[:, 0]).max() - .023              # tied at the wrist
     c.hold[m] = .22; c.gap[m] = .010
     return w

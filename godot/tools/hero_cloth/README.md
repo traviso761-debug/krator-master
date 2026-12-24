@@ -7,6 +7,7 @@ shader plays back. Nothing here runs in the game.
 |---|---|
 | `pattern.py` | the cutting table: tunic, trousers, scarf, as flat panels in metres, with their seams and where they start on the body |
 | `solver.py` | the cloth: position-based dynamics in numba. Wool's stretch, bias, bend and weight; contact with the skin, with what is worn beneath and with itself |
+| `fast.py` | the same frame, step for step, in one compiled function: a quarter of the time. `solver.py` runs it; `KRATOR_CLOTH=old` runs the one it was measured by |
 | `stage.py`, `herolib.py` | the moving body, glTF reading, skinning |
 | `dress.py` | dresses him and runs a part of the motion: `idle`, `walks`, `runs` or `gusts` |
 | `leather.py` | boots and belt, as distance fields round the body's own foot and the gathered tunic |
@@ -15,6 +16,7 @@ shader plays back. Nothing here runs in the game.
 | `tex.py` | weave and hide from the material library, the woven bands and roundels drawn thread by thread, the face map, skin's relief |
 | `export.py` | everything into one file, `godot/data/hero/char/hero.bin`, and the textures beside it |
 | `fit.py` | what lets all of it follow another build: `godot/data/hero/char/fit.bin`, read by `krator/hero/hero_fit.gd` |
+| `regrade.py` | folds of its own for one build, in about a minute: `godot/data/hero/char/folds/<name>.bin`, read by `krator/hero/hero_fit.gd` |
 
 ## A whole bake
 
@@ -23,7 +25,7 @@ shader plays back. Nothing here runs in the game.
 
 ```
 python tex.py <repo root> <body> <godot/data/hero/char/tex>
-for part in idle walks runs gusts: python dress.py <body> <anims> gaits.npz sim/ $part      # one thread each; 13 min for the lot on four slow cores
+for part in idle walks runs gusts: python dress.py <body> <anims> gaits.npz sim/ $part      # one thread each; 13 min for the lot on four slow cores with the old solver, a quarter of that by `fast.py`
 python leather.py <body> <anims> kit.npz sim/sim_idle.npz
 python hair.py <body> <anims> hair.npz
 python bake.py <body> <anims> gaits.npz sim/ kit.npz bake.npz                               # 3 min
@@ -48,7 +50,7 @@ hang beside are named in `fit.py`). The bodies are `base.glb` and `base.morph.bi
 where the sliders take each point, and neither is in git.
 
 What it keeps from the bake: how many folds there are, where they fall and how they move. What it cannot do: a wide man's skirt is not cut
-with more cloth, so it does not fall in more folds; a sleeve on a thick arm is as loose as it was, not looser.
+with more cloth, so it does not fall in more folds; a sleeve on a thick arm is as loose as it was, not looser. That is what `regrade.py` is for.
 
 `python fit.py --check ... fit.bin` lays everything on 18 builds at the ends of the sliders and measures (2026-12-23): the room between cloth
 and skin shrinks by 3.3 mm at the worst (a heavy, strong, tall man) and by under 2.5 on nearly all; no thread's edge grows past 1.48 of its
@@ -59,6 +61,56 @@ check sees that too.
   twice its length on the tallest man; a skirt's hem beside a wrist took a share of the forearm and flickered. `limbs` in `fit.py`.
 - **The arms have to be told too.** On narrow shoulders and wide hips the hands hang in the skirt. `fit.py` measures how far each build's hand
   is from its own skirt (`room`), and `hero_motion.gd` holds the arms out by that much, whole when standing and half when walking.
+
+## Folds of its own
+
+One command for one build or a list of them. A build is a character record as `krator/character/kchar.gd` keeps it; of it the body, the sliders the
+clothes feel and the ancestry count, to a hundredth:
+
+```
+python regrade.py <man.glb> <man.morph.bin> <woman.glb> <woman.morph.bin> <godot/data/characters> gaits.npz <godot/data/hero/char> <work folder> \
+       '{"body": "mpfb_male", "morph": {"height": 1, "weight": 1, "muscle": 1}}' --jobs 2
+```
+
+It writes `folds/<16 letters>.bin` (10 MB, named after the build) beside `hero.bin`. The game takes it when it builds that figure (`hero_fit.gd`, `folds`) and
+wears the refit when there is none; `--no-folds` leaves them all unread. A file made for another build, or before `hero.bin` was made anew, is refused.
+To load it takes 0.20 to 0.26 s more than to load his alone, once, when the figure is built.
+
+What it does: the flat pattern is let out or taken in by how much the body grew under each part of it, and laid flat again, on the same net. The
+clothes start where the refit has them, moving as it moves, and are let fall through half a stride of each gait and then the one stride that is kept,
+and three short stands: 573 frames instead of 4,000. What they do otherwise than the refit is kept as an average and 12 to 24 shapes a garment beside
+the first man's own, and last the skirt is moved clear of the trousers at the moments the game shows. The light, the wind, the boots and the belt stay his.
+
+Measured on a heavy, strong, tall man (weight, muscle and height at 1), 2026-12-24, four slow cores with other jobs on them:
+
+| Seconds | Old | New |
+|---|---|---|
+| idle, walks and runs in full, one processor each | 337, 594 and 467 | 79, 155 and 103 |
+| the same, processor time in all | 1,337 | 321 |
+| the quick way: cut, simulated by 2 processes (81 to 100 s of processor), shapes and lift, written | | 0.9 + 46.3 + 4.1 + 1.3 = 53; other runs, and the woman, 55 to 59 |
+| once for all builds (the nets, cut and tied on the first man) | | 28 to 54 |
+
+How far from the full simulation of that same man, with the pattern let out as here (mm; half of the points, and 95 in 100, over the gaits of each part):
+
+| | walks: refit | walks: own folds | runs: refit | runs: own folds | standing: refit | standing: own folds |
+|---|---|---|---|---|---|---|
+| tunica | 24 to 27, 78 to 80 | 12 to 14, 46 to 50 | 26 to 29, 131 to 153 | 14 to 15, 105 to 133 | 23, 69 | 15, 73 |
+| braccae | 12 to 13, 32 to 34 | 3 to 4, 12 to 13 | 11 to 12, 28 to 31 | 5, 15 to 16 | 7.5, 21 | 2, 15 |
+| focale | 18 to 21, 48 to 51 | 12 to 15, 39 to 48 | 20 to 21, 54 | 15 to 20, 42 | 11, 34 | 10, 32 |
+| lacinia | 37 to 43, 96 to 105 | 9 to 32, 23 to 90 | 48 to 91, 134 to 196 | 15 to 26, 43 to 92 | 24, 41 | 10, 22 |
+
+Two full simulations of him, by the old solver and the new, are themselves 10 and 66 to 86 mm apart in the tunic at a run: it is chaotic, and no two
+strides of it are the same. Trousers showing through the skirt, in 1,000 of its pixels over 558 of the game's own frames at nine paces: 8.0 with the
+refit, 0.17 with his own folds; on the woman 1.9 and 0.15.
+
+What it does not do: the shapes are few, so the folds round the hem are 5 where the simulation has 6 to 7, at a walk and at a run (the first man's own
+bake loses as many). Where the skirt doubles over, the shapes cannot keep its two layers apart: at a run the woman's back panel folds one corner under
+itself, in the simulation already, and for a few frames of each stride the band of the side vent comes through from behind. The cure would be to count the
+skirt through itself as it is counted through the trousers, and to give the jog and the run one more stride to settle (a sixth more frames); neither is done.
+Only the man and the woman have their way in `fit.bin`: a giant keeps the refit. Only this one build was simulated in full.
+
+What it prints says how far the cut was let out, how far the clothes are from the refit and how much the few shapes leave untold.
+`LOOK AT IT` means a skirt has caught on a hand: look, and if it has, let the arms out (`room` in `fit.py`).
 
 Things learned, each of which cost a broken bake:
 
@@ -78,3 +130,14 @@ Things learned, each of which cost a broken bake:
 - **A sleeve is not a skirt.** What feels an arm or a hand is chosen by where a point lies in its pattern, not by how near it is.
 - **Give the hands something to do.** The captures record no fingers: the poses in `gaits.py` close them with the pace, and the skirt has to feel them.
 - **Air is as heavy as cloth.** Without its drag wool swings like chain; with all of it a scarf flies like silk. It is set a garment at a time (`dress.py`).
+- **Tie the truth where the game ties.** A full simulation to measure by has to hold the cuffs, the neck and the belt line where the refit holds them, or the
+  difference is all in the ties.
+- **Look at the game's frames, not at the gaits' own.** At every phase of every gait the trousers were hidden; in the game they came through. It mixes two
+  gaits, and half-way a leg stands on the arc between its two places and the skirt on the chord; and it sets the feet on the ground, which turns a leg.
+- **Move cloth as cloth.** Lifted off the thigh a point at a time, the skirt was pushed from both sides into the gap between the legs and crumpled there, and
+  its corners at the slits with it. The sum is one for the whole skirt, in which a difference between neighbours counts (`lifted`, `HOLD`). And the way out
+  is not always off the nearest face: deep between the legs that one looks at the other thigh (`fast.facing`).
+- **A skirt can catch on a hand** and hang there for the rest of the run: one of the old solver's full simulations did, at a stroll.
+
+A known fault, not mended: `bake.py`'s slopes of a triangle are turned the wrong way round (`slopes`, FAULT). It feeds the squeeze of the weave in
+`hero.bin`, which places the shader's finest wrinkles, and nothing else. Put right, it wants a new bake and a new threshold in `hero_cloth.gdshader`.
