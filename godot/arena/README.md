@@ -12,6 +12,7 @@ own; putting it in a town is the owner's choice.
 | `arena/arena_pit_gate.gd` | the gate in the pit's wall before it: the kit's cut out of the building's mesh, and one as high as the portcullis built in its place |
 | `krator/sim/town/ktown_walk.gd` | the shared walk graph (RECONCILE step 5, the recon-walk session's file, taken as it stood: on a merge take theirs) |
 | `tests/arena/thunderdome_timetable_test.gd` | headless: the timetable, the stage swaps and the hands' steps, the crowd's walk and the sight lines; `'--' --scene` also runs the scene's director for a session |
+| `tests/arena/bout_odds_test.gd` | headless: the beast bout fought over and over by the arena's own fighters, and who wins; `'--' --card=<key>` does it for any card and prints the count (`--bouts=<n>`, `--skill=<k>`), to set its odds by |
 
 ## Run
 
@@ -37,6 +38,12 @@ empties (80 s) while the floor is struck, a short interval, and the next session
 
 The cards are Voth's (`settlements/voth/src/78j-life-arena.js`): one even duel, seven mismatches, weighted. A bout the engine
 cannot run (a missing rig) falls by Voth's roll, weighted by side strength to the 1.6.
+
+**The beast bout's odds are set on its card** (one man, two beasts; the owner, 2026-12-24: he wins about one in four, the roll's
+odds for it). Two beasts pin one man: at his own skill he never beat them in the pit, in 48 bouts; in the nine he was given he had
+gone out through the wall. In this card he fights at 1.24 times his skill (`skill`) and his nerve does not break (`stands`), and
+he won 28 of 100, each of them in the pit. The number is not touchy: from 1.20 to 1.25 he won 147 of 568. `bout_odds_test.gd`
+checks it, and fights any other card to set its odds by. Those come out as the fight engine has them.
 
 The sets: a duel clears the floor; a beast hunt brings rocks, a felled tree and bones; a fight of many brings barricades; a
 condemned man's bout brings stakes, a skull totem and braziers. Every piece stands between 7 and 10 m from the centre,
@@ -125,7 +132,10 @@ ahead of it: before a long one, as it swings round from its spot, they went thro
 
 **Not right yet: a fighter is not held in the pit.** One who breaks and runs in a bout, and is stopped by the bars, can still
 get out through the pit's wall beside the gate. At the end they come back in through a pier to leave by the gate. The test counts
-them (`strays`) and does not hold that against the piers; the bars it checks for them as for anyone.
+them (`strays`) and does not hold that against the piers; the bars it checks for them as for anyone. It is not only the runners: a
+fight can drift out. Somebody was in the pit's wall or past it in about one bout in three of the show (counted 2026-12-24): in 15 of
+16 bouts of three on two and 11 of 16 of two on one, where the side that breaks runs; in 12 of 16 with the shell beetle, which drift;
+in none with the tiger or the netters. In the beast bout it is the second beast, which runs when the first one falls.
 
 **Nor do the crews make way for one another.** One that walks in to strike, or home again, goes through the sledges it meets on
 the sand, and in some sets two crews walk in together, one inside the other. The attendants still jump, too: 1.3 m, to the front

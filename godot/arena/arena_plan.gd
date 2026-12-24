@@ -92,7 +92,11 @@ const KINDS := {
 	"tiger": {"fauna": "br_arena_tiger"}, "lizard": {"fauna": "dalab-lizard"}, "beetle": {"fauna": "br_staghorn_beetle"},
 }
 const FIGHTER_PEOPLE := "captives_and_arena"
-## the eight cards (Voth's roster: one even duel, the rest mismatches; w weights the draw); `stage` names the set
+## the eight cards (Voth's roster: one even duel, the rest mismatches; w weights the draw); `stage` names the set.
+## A card may set its odds, where the fight engine's own come out far from `roll_winner`'s: `skill`, how well a side fights in it (by side;
+## 1 where not named), and `stands`, the sides whose nerve does not break. By them the beast bout's man wins about one in four (the owner,
+## 2026-12-24). Without them two beasts pin him, and he never beat them in the pit, only from outside it, gone out through the wall
+## (tests/arena/bout_odds_test.gd counts them)
 const CARDS := [
 	{"key": "duel", "w": 3, "note": "matched pair, blade against blade", "a": ["armed"], "b": ["armed"], "stage": "clear"},
 	{"key": "two_on_one", "w": 4, "note": "two pitfighters against a champion", "a": ["armed", "armed"], "b": ["champion"], "stage": "barricades"},
@@ -100,7 +104,8 @@ const CARDS := [
 	{"key": "noxii", "w": 3, "note": "a condemned man, no blade, against a tiger", "a": ["unarmed"], "b": ["tiger"], "stage": "posts"},
 	{"key": "hunt", "w": 3, "note": "two netters against a pit lizard", "a": ["netter", "netter"], "b": ["lizard"], "stage": "hunt"},
 	{"key": "shell", "w": 2, "note": "one blade against a shell beetle", "a": ["armed"], "b": ["beetle"], "stage": "hunt"},
-	{"key": "swarm", "w": 2, "note": "one man, two beasts", "a": ["champion"], "b": ["beetle", "lizard"], "stage": "hunt"},
+	{"key": "swarm", "w": 2, "note": "one man, two beasts", "a": ["champion"], "b": ["beetle", "lizard"], "stage": "hunt",
+		"skill": {"a": 1.24}, "stands": ["a"]},
 	{"key": "mixed", "w": 2, "note": "an armed man and a condemned one against a tiger", "a": ["armed", "unarmed"], "b": ["tiger"], "stage": "posts"},
 ]
 ## the stage sets: [pack, node, half-size across, half-size deep] (the pack a props glb under res://data/props, the node

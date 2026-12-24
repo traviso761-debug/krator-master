@@ -894,7 +894,8 @@ func _spawn_fighters(c: Dictionary) -> void:
 				continue
 			# the walk graph's road from off stage to the gate's mouth, then out onto the sand to the mark
 			node.call("go_to", plan.gate_road(gate).slice(1) + [spot])
-			fighters.append({"node": node, "side": "party" if side_key == "a" else "foe", "kind": kind, "home": gate, "creature": spec.has("fauna")})
+			fighters.append({"node": node, "side": "party" if side_key == "a" else "foe", "kind": kind, "home": gate, "creature": spec.has("fauna"),
+				"skill": float((c.get("skill", {}) as Dictionary).get(side_key, 1.0)), "stands": (c.get("stands", []) as Array).has(side_key)})
 			n_in += 1
 	for gate2: Node3D in portcullis.values():
 		(gate2.get("rig") as Node).call("trigger_interaction")
@@ -936,10 +937,13 @@ func _start_fight() -> void:
 	var sides := {"party": 0, "foe": 0}
 	for f: Dictionary in fighters:
 		var node: Node3D = f["node"] if is_instance_valid(f["node"]) else null
+		var rec: Dictionary
 		if bool(f["creature"]):
-			combat.call("add_creature", node, f["side"])
+			rec = combat.call("add_creature", node, f["side"], f["skill"])
 		else:
-			combat.call("add_body", node, f["side"], 1.0, _skills(String(f["kind"])))
+			rec = combat.call("add_body", node, f["side"], f["skill"], _skills(String(f["kind"])))
+		if bool(f["stands"]) and not rec.is_empty():
+			(rec["stats"] as KCombatStats).fearless = true
 		sides[f["side"]] = int(sides[f["side"]]) + 1
 	if int(sides["party"]) == 0 or int(sides["foe"]) == 0:
 		plan.external_fights = false
