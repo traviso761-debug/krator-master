@@ -78,9 +78,17 @@ statuses ran twice as fast; and a fight went on through a pause. It is ticked on
 takes about twice as long as it did. What fighters think, wait and walk between blows was never doubled, so a bout in the arena is up to
 three fifths longer, not twice as long.
 
-One thing it tips, left as it is: from one blow to the next less of the beetle's time is that clock's than of a man's (1.8 s to 2.4), so
-he got in a quarter more blows than it, and now they strike as often. With the arena's weapons one blade beats it in 10 bouts of 40, where
-it was 39, and a champion beats it and a lizard in 1, where it was 17. By the arena's own odds (`arena_plan.gd` `STR`) it would be 14 and 10.
+One thing it tipped. From one blow to the next less of the shell beetle's time is that clock's than of a man's (1.8 s to 2.4), so he used
+to get in a quarter more blows than it, and now they strike as often: with the arena's weapons one blade beat it in 39 bouts of 40, and
+then in 10, where the arena's own odds (`arena_plan.gd` `STR`) give him 14. So its blows are a twenty-fifth lighter than its bulk makes them
+(2026-12-24, at the owner's word; `hit`, in its row in `kcombat_bestiary.gd`), and he wins 17 of those 40, or 53 of 140 with a hundred more.
+Its shell and its hit points are what they were, so a ridden one is as hard to kill.
+
+The champion's card against that beetle and a lizard is not the beetle's to mend: he wins 1 bout of those 40, 6 of 140 in all, where the
+odds give him 10 of 40 and the old clock gave him 17. He goes for the beetle, the nearer of the two, and is felled while he is still at its
+shell: against a beetle whose blows do no harm at all he wins none of 40. Two things would bring him near, neither of them done. One is a
+tougher champion, by somewhat less than from 70 to 95 (`thunderdome_arena.gd` `_skills`): at 95 he wins 45 of 140, and still loses his
+other two cards every time. The other is a lizard whose blows are three fifths as heavy: 11 of 40.
 
 What the captured motion still adds: feet that hold to under half a centimetre and lie on the ground as it slopes, gaits blended with the
 speed and not switched, a lean into turns and stops, and heels that come down. (The walk clip carries each bearing heel 8 to 9 cm up, on

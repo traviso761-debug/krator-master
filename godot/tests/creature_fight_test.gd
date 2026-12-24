@@ -2,9 +2,11 @@ extends SceneTree
 ## Animals and machines in the fight (krator/combat/kcombat_bestiary.gd, kcombat_creature.gd; kparty_combat.add_creature),
 ## headless:   <godot> --headless --path godot --script res://tests/creature_fight_test.gd
 ## Every fauna rig the bestiary knows and the Mechs kit's walkers get stats and strikes, and the clips those strikes
-## play; then fights with nobody at the keys: a lynx against a horse, a walker against two mules. PASS or FAIL per check;
-## any FAIL exits 1.
+## play; then fights with nobody at the keys: a lynx against a horse, a walker against two mules, and the arena's card of
+## one blade against its shell beetle, twenty times (skipped without the man's pieces, data/characters/pieces/mpfb_male).
+## PASS or FAIL per check; any FAIL exits 1.
 const PartyCombat := preload("res://krator/party/kparty_combat.gd")
+const Arena := preload("res://thunderdome_arena.gd")
 
 var fails := 0
 var passes := 0
@@ -31,14 +33,45 @@ func new_fight() -> Node:
 
 
 ## steps the fight until it is over (or `seconds` pass); returns the winner ("" if none)
-func run(combat: Node, seconds: float) -> String:
+func run(combat: Node, seconds: float, dt: float = 0.05) -> String:
 	var won := [""]
 	combat.fight_over.connect(func(w: String) -> void: won[0] = w)
 	var t := 0.0
 	while t < seconds and won[0] == "":
-		combat.call("step", 0.05)
-		t += 0.05
+		combat.call("step", dt)
+		t += dt
 	return won[0]
+
+
+## a figure nobody poses: a fight reads what it holds, not how it stands
+class Unposed extends KCharFigure:
+	func _process(_dt: float) -> void:
+		pass
+
+
+## the arena's "shell" card (arena_plan.gd CARDS), the two of them where it sets them down, in a running game's steps: who won it
+func shell_card(n: int, spawner: KratorCaravanSpawner) -> String:
+	var c := new_fight()
+	var fig := Unposed.new()
+	fig.load_body("res://data/characters", "mpfb_male")
+	fig.apply(KChar.blank(fig.kit))
+	fig.held["R"] = "msh_arena_span_bone_gladius"             # (a pitfighter's, by peoples.json's captives_and_arena)
+	fig.held["L"] = "msh_izani_legion_scutum"
+	var holder := Node3D.new()
+	c.add_child(holder)
+	holder.position.x = -3.2
+	holder.add_child(fig)
+	var man := KFightBody.new().take(holder, fig, "Blade %d" % n, flat0)
+	c.add_child(man)
+	c.call("add_body", man, "party", 1.0, Arena._skills("armed"))
+	var beetle := KCombatCreature.fauna(spawner, "br_staghorn_beetle", flat0)
+	beetle.who = "Beetle %d" % n
+	c.add_child(beetle)
+	beetle.position.x = 3.2
+	c.call("add_creature", beetle, "foe")
+	var w := run(c, 75.0, 1.0 / 60.0)
+	c.free()
+	return w
 
 
 func _initialize() -> void:
@@ -57,6 +90,15 @@ func _initialize() -> void:
 		"%.0f < %.0f < %.0f" % [sp_moth["hp"], sp_horse["hp"], sp_mam["hp"]])
 	var low := KCombatBestiary.links_for(KCombatBestiary.fauna("rust_crab"))[0] as Dictionary
 	ok("a low animal goes for the legs", String(low["target_zone"]).ends_with("_leg"), String(low["target_zone"]))
+	var own := {}
+	for k3: String in KCombatBestiary.FAUNA.keys():
+		var e: Array = KCombatBestiary.FAUNA[k3]
+		var mine := KCombatBestiary.links_for(KCombatBestiary.fauna(k3))
+		var kin := KCombatBestiary.links_for(KCombatBestiary._spec(k3, "fauna", String(e[0]), e[1]))
+		if mine != kin:
+			own[k3] = float(mine[0]["base_dmg"]) / float(kin[0]["base_dmg"])
+	ok("a species' blows are what its family and its bulk make them; the shell beetle's alone are a little lighter",
+		own.size() == 1 and float(own.get("br_staghorn_beetle", 1.0)) < 1.0 and float(own.get("br_staghorn_beetle", 0.0)) > 0.9, str(own))
 	var m_small := KCombatBestiary.mech("x", {"w": 1.0, "d": 1.0, "h": 1.6})
 	var m_large := KCombatBestiary.mech("y", {"w": 4.0, "d": 4.0, "h": 9.0})
 	ok("a walker's family by its height", m_small["family"] == "mech_small" and m_large["family"] == "mech_large")
@@ -161,6 +203,16 @@ func _initialize() -> void:
 	var ws := (c2f.call("fighter", walker) as Dictionary)["stats"] as KCombatStats
 	ok("the walker beats two mules", w2 == "foe", "winner %s; walker %s" % [w2, c2f.call("condition", walker)])
 	ok("... and its plate took their blows without bleeding", ws.blood_pool >= ws.max_blood_pool - 0.01)
+
+	# ---- the arena's one blade against its shell beetle ----
+	# (the arena's own odds give him 36 in 100; what is held here is only that neither walks over the other)
+	if FileAccess.file_exists("res://data/characters/pieces/mpfb_male/base.glb"):
+		var his := 0
+		for n in 20:
+			his += int(shell_card(n, spawner) == "party")
+		ok("one blade against the shell beetle is a fight either may win", his >= 2 and his <= 14, "he wins %d of 20" % his)
+	else:
+		print("SKIP  one blade against the shell beetle: no data/characters/pieces/mpfb_male in this checkout")
 
 	print("%d passed, %d failed" % [passes, fails])
 	quit(1 if fails > 0 else 0)
