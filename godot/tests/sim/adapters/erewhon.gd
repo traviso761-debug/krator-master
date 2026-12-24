@@ -6,6 +6,7 @@ extends RefCounted
 ##   & <godot> --headless --path godot --script res://tests/sim/town_audit.gd '--' --town=erewhon --days=2 --no-crowd
 ## (--no-crowd skips the figures, as erewhon_test.gd does with enable_crowd = false; the sim is the same without them.)
 const ErSim := preload("res://erewhon/er_sim_layer.gd")
+const KTownLines := preload("res://krator/sim/town/ktown_lines.gd")
 const KTownPlaces := preload("res://krator/sim/town/ktown_places.gd")
 const EPS := 1e-5
 const USE_ACTS := ["EAT", "DRINK", "WORK"]
@@ -66,6 +67,7 @@ func step(m: float) -> void:
 		_walk_acc[1] += m
 		if t0 < float(c["t1"]):
 			_walk_acc[0] += m
+			_walk_by[str(c["act"])] = float(_walk_by.get(str(c["act"]), 0.0)) + m
 	sim.call("step_minutes", m)
 	for c: Dictionary in cits:
 		var n: Dictionary = c["needs"]
@@ -187,6 +189,7 @@ func homeless() -> int:
 ## the layer keeps no count of time on the way: MISS
 ## the share of the town's time on the way, counted by step (every citizen each minute, walking until its t1)
 var _walk_acc := [0.0, 0.0]
+var _walk_by := {}
 func walk_share() -> float:
 	return float(_walk_acc[0]) / maxf(1.0, float(_walk_acc[1]))
 
@@ -233,6 +236,7 @@ func holders() -> Variant:
 			var bag: Dictionary = c.get(k_b, {})
 			if not bag.is_empty():
 				out["%s:%s" % [k_b, str(c["id"])]] = [sim.call("citizen_pos", c)["pos"], bag.duplicate()]
+	out["ferry"] = [sim.call("ferry_pos"), ((sim.get("ferry") as Dictionary)["cargo"] as Dictionary).duplicate()]
 	for cv: Dictionary in (sim.get("caravans") as Array):
 		if str(cv["state"]) == "here":
 			var route: Array = cv["route"]
@@ -313,6 +317,10 @@ func carriers() -> Variant:
 			for g: String in ld:
 				kg += float(ld[g])
 			out.append({"id": str(c["id"]) + " (haul)", "kg": kg, "cap_kg": float(cm["HAUL_KG"])})
+	var fkg := 0.0
+	for g_f: String in ((sim.get("ferry") as Dictionary)["cargo"] as Dictionary):
+		fkg += float(sim.get("ferry")["cargo"][g_f])
+	out.append({"id": "provision boat", "kg": fkg, "cap_kg": float(cm["FERRY_KG"])})
 	for cv: Dictionary in (sim.get("caravans") as Array):
 		if str(cv["state"]) == "gone":
 			continue
@@ -460,6 +468,72 @@ func extra_report() -> void:
 	print("  goods: %.0f made, %d caravans in, %d trades, %d out; treasury %.0f qud" % [float(mt.get("produced", 0.0)),
 		int(mt.get("caravan_arrivals", 0)), int(mt.get("caravan_trades", 0)), int(mt.get("caravan_departures", 0)),
 		float((sim.get("money") as Dictionary).get("treasury", 0.0))])
+	# the registry's lines: what bounded each, and the porters (RECONCILE "Erewhon on the registry")
+	for ln: String in KTownLines.report(mt.get("line_diag", {}), sim.get("short")):
+		print("  ", ln)
+	print("  porters: %d trips, %.0f kg carried, %d loads back; refused by the gate: %s" % [int(mt.get("porter_trips", 0)),
+		float(mt.get("carried_kg", 0.0)), int(mt.get("loads_back", 0)), str(mt.get("gate_refused", []))])
+	var L: Dictionary = sim.get("ledger")
+	var now_kg: Dictionary = sim.call("_town_stock")
+	for g: String in L:
+		var r: Dictionary = L[g]
+		if float(r["made"]) + float(r["imported"]) + float(r["consumed"]) + float(now_kg.get(g, 0.0)) > 0.01:
+			print("  good %s: made %.2f, imported %.2f, used %.2f, spoiled %.2f, exported %.2f; places hold %.2f" % [g, float(r["made"]),
+				float(r["imported"]), float(r["consumed"]), float(r["spoiled"]), float(r["exported"]), float(now_kg.get(g, 0.0))])
+	var purse_lo := INF
+	var poor := 0
+	var larder := 0.0
+	for hh: Dictionary in (sim.get("households") as Array):
+		purse_lo = minf(purse_lo, float(hh["purse"]))
+		poor += 1 if float(hh["purse"]) < 2.0 else 0
+		for g2: String in ["grain", "fish", "fruit", "salted-fish"]:
+			larder += float((hh["pantry"] as Dictionary).get(g2, 0.0))
+	print("  houses: %.0f kg of food in the pantries, lowest purse %.1f, %d under 2 qud; dole %.0f kg, %.0f qud" % [larder, purse_lo,
+		poor, float(mt.get("dole_kg", 0.0)), float(mt.get("dole_qud", 0.0))])
+	var earners := {}
+	for c_e: Dictionary in cits:
+		if str(c_e["work"]) != "" and str(c_e["age"]) == "adult":
+			earners[str(c_e["hh"])] = int(earners.get(str(c_e["hh"]), 0)) + 1
+	print("  houses with nobody at a post: %d of %d" % [(sim.get("households") as Array).size() - earners.size(), (sim.get("households") as Array).size()])
+	var wk: Array = _walk_by.keys()
+	wk.sort_custom(func(a: String, b: String) -> bool: return float(_walk_by[a]) > float(_walk_by[b]))
+	var wl := PackedStringArray()
+	for a_w: String in wk:
+		wl.append("%s %.1f%%" % [a_w, 100.0 * float(_walk_by[a_w]) / maxf(1.0, float(_walk_acc[0]))])
+	print("  walking by act: %s" % ", ".join(wl))
+	print("  provision boat: %d crossings, %.0f kg landed on the isle" % [int(mt.get("ferry_trips", 0)), float(mt.get("ferry_kg", 0.0))])
+	# (the houses that ate least, and where they stood at the end)
+	var hm := {}
+	for c_m: Dictionary in cits:
+		if not hm.has(str(c_m["hh"])):
+			hm[str(c_m["hh"])] = []
+		(hm[str(c_m["hh"])] as Array).append(int(_meals[c_m["id"]]))
+	var least: Array = []
+	for hk: String in hm:
+		var sm := 0.0
+		for v: int in hm[hk]:
+			sm += v
+		least.append([sm / float((hm[hk] as Array).size()), hk])
+	least.sort()
+	for lr: Array in least.slice(0, 8):
+		for hh2: Dictionary in (sim.get("households") as Array):
+			if str(hh2["id"]) == str(lr[1]):
+				var ph: Dictionary = (sim.get("places") as Dictionary)[str(hh2["home"])]
+				var acts := PackedStringArray()
+				for c_n: Dictionary in cits:
+					if str(c_n["hh"]) == str(lr[1]) and acts.size() < 5:
+						acts.append("%s at %s eat %.2f" % [c_n["act"], c_n["place"], float((c_n["needs"] as Dictionary)["eat"])])
+				var fd: Dictionary = sim.call("_food_near", {"spot": ph["door"], "is_isle": ph.get("is_isle", false)})
+				print("  least fed: %s %s %s, %d people, %.1f meals each, purse %.1f, food at %s %.0f m; %s" % [lr[1], hh2["home"], ph["key"],
+					(hm[str(lr[1])] as Array).size(), float(lr[0]), float(hh2["purse"]), str(fd.get("id", "none")),
+					(ph["door"] as Vector2).distance_to(fd.get("door", ph["door"]) as Vector2), "; ".join(acts)])
+	for id_l: String in ["er.lot.15", "er.lot.16", "er.lot.17"]:
+		var pl: Dictionary = (sim.get("places") as Dictionary).get(id_l, {})
+		var hands := PackedStringArray()
+		for c_l: Dictionary in cits:
+			if str(c_l["work"]) == id_l:
+				hands.append("%s %s at %s eat %.2f purse %.1f" % [c_l["id"], c_l["act"], c_l["place"], float((c_l["needs"] as Dictionary)["eat"]), float((sim.call("_hh", c_l) as Dictionary)["purse"])])
+		print("  %s %s: %s" % [id_l, str(pl.get("key", "")), "; ".join(hands)])
 	var mv: Dictionary = mt.get("mover", {})
 	if not mv.is_empty():
 		print("  mover: %d catch-ups (max %.0f m, mean %.0f m), warps %s; e.g. %s" % [int(mv["catchups"]), float(mv["catchup_m_max"]),

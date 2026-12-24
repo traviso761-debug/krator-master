@@ -1357,6 +1357,30 @@ The audit comes first, so every later step is measured. Each step keeps every to
    - **Left open.** The treasury gains some 1400 T a day, the delegates' silver a large part of it. 30 t offered by
      caravans in six days rides on unbought.
 
+   **Erewhon on the registry (2026-12-24, `claude/town-audit-adapters-c95cc8`).**
+   - **Eleven lines through KTownLines**, none refused by the Sultanate's gate: fish, salted fish, the orchard, the
+     hives, tools, dyed cloth, brocade, silk cloth, reeled silk, tea and cacao. The city has no fields: its grain and the
+     works' raw goods come by the Great Caravan, up to two days' use or what its places keep. The governor sets each
+     line's pace; the stores' hands carry to the works and shops (30 kg a load, at most 515 m by the streets).
+   - **Prices are the inputs and the hands' hours** (brocade 40, saffron 130, silk cloth 19, tools 4.8, gold 600 a kilo). The
+     saffron house is a shop: saffron is 400 hours a kilo where it grows. A train's purse is 600 qud, the treasury opens
+     at 2400. For the owner to confirm.
+   - **The isle is fed by a boat.** Nothing carried food over the water: its houses ate their larders up in a week and
+     starved with 100 to 250 qud each, and its three works stopped. The provision boat (`_tick_ferry`, 400 kg) loads at the
+     harbour quay when the isle's landing is short and a hand is at work there, crosses at 2.9 m/s and lands what the
+     ghat's barrels take. It is a record: not drawn, no crew; the ferries on the lake run their own loop.
+   - **Houses with no post.** 94 of 156 have nobody in work and no other income. A house buys what its purse runs to (it
+     was a whole basket or nothing), two meals a head, and the treasury pays for up to 3 kg a trip of what it cannot, as
+     Esper's reeve does: 74 kg and 88 qud in ten days.
+   - Company is sought within 45 minutes' walk (60).
+   - **Checked.** Two days 25 / 0, walking 12.6% (14.6% before the registry). Ten days 24 / 1: one person ate once on one
+     day; walking 13.7%, 30,835 meals, the treasury 2400 to 3176. The two-day run was made before the porters' limit was
+     measured by the streets. `erewhon_test` 31 / 6, all six the Lake Towns it also
+     builds (great-isle's monastery model is an LFS pointer here; five draw lots as plain boxes, cause not found; not
+     compared with the old code).
+   - **Left open.** Half the lake's catch rots (2.2 t of 4.1 made in ten days) while the salting racks are short of
+     fish. One pair stood within 0.6 m at one moment in each of the four ten-day runs before the last, not in the last.
+
 ## 6. Keeping it from drifting again
 
 - **An ownership lint, `tools/check_sim_drift.py`.** A sim layer may not define a function whose job a shared module

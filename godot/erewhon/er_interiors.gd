@@ -234,7 +234,7 @@ func _furnish(root: Node3D, ground: RefCounted, lots: Array, hand: Array, trade:
 	for L_v: Variant in lots:
 		# the store pieces the sim counts its stores' room on (er_goods.gd), laid along the keeping places' free walls
 		var role: Dictionary = ErSim.ROLE.get(str((L_v as Dictionary).get("key", "")), {})
-		var keeps: bool = bool(role.get("store", false)) or not (role.get("shop", []) as Array).is_empty() or not (role.get("recipe", {}) as Dictionary).is_empty()
+		var keeps: bool = ErSim.role_keeps(role)
 		if keeps:
 			for c_v: Variant in ErGoods.containers(L_v, str(role.get("kind", "")), bool(role.get("outdoor", false)), ground):
 				var cr: Dictionary = c_v

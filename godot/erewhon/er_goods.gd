@@ -17,7 +17,11 @@ const KTownStore := preload("res://krator/sim/town/ktown_store.gd")
 
 ## the goods' packed densities (kg a cubic metre, as stored: grain in bins, fish salted in barrels, silk in bales)
 const KG_M3 := {"water": 1000.0, "grain": 750.0, "fish": 650.0, "fruit": 550.0, "salt": 1200.0, "tea": 350.0, "cacao": 550.0,
-	"saffron": 200.0, "silk": 250.0, "brocade": 300.0, "pottery": 600.0, "tools": 900.0, "mats": 150.0, "honey": 1400.0}
+	"saffron": 200.0, "silk": 250.0, "brocade": 300.0, "pottery": 600.0, "tools": 900.0, "mats": 150.0, "honey": 1400.0,
+	# (on the registry, 2026-12-24) what the works work up: leaf in sacks, pods and cocoons heaped in crates, iron in bars
+	"salted-fish": 700.0, "silk-cloth": 300.0, "beeswax": 900.0, "cloth": 300.0, "dyed-cloth": 300.0, "tea-leaf": 200.0,
+	"cacao-pods": 450.0, "cocoons": 120.0, "iron": 3500.0, "timber": 550.0, "charcoal": 220.0, "fuelwood": 400.0,
+	"dye-tropical": 500.0, "gold": 15000.0}
 ## the store pieces each kind of place lays along its free walls, and how many at most (the room decides how many fit)
 const STORE_PIECES := {
 	"store": ["xanadu_trade_bin", 12],
@@ -27,6 +31,7 @@ const STORE_PIECES := {
 	"works": ["xanadu_trade_bin", 4],
 	"market": ["xanadu_trade_barrel", 6],
 	"harbour": ["xanadu_trade_barrel", 4],
+	"shade": ["xanadu_trade_barrel", 3],      # the palace garden's fruit and honey
 }
 
 
