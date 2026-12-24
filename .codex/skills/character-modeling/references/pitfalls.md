@@ -438,7 +438,21 @@ area you are about to change.
   ground level (from above the lift did not show).
 - **A player that is only sought never leaves a fade**: after `play(clip, 0.25)`, `seek()` moves the new clip and not the
   fade, so the clip before shows at full weight until the new one ends (the Character Lab stood in its first clip
-  whatever was chosen). `player.stop()` first.
+  whatever was chosen). `player.stop()` first. (The fade of `KCharFigure.play()` is its own since, and goes on as far as a
+  seek goes forward; stopping first is still what shows the new clip's pose at once.)
+- **The AnimationPlayer's cross-fade turns a bone over** (`play(clip, 0.25)`; an AnimationTree adds up the same way): it
+  scales each clip's turn away from the bone's rest, the shorter way round, and that changes sides in the step in which a
+  clip takes the bone past half a turn from its rest (`attack`'s upper arm 0.93 s in; 31 of 374 clips do, 22 of them with
+  the hips). An arm turned 168 degrees in one step and the hand went 90 cm. `KCharFigure.play()` plays the new clip at
+  full weight and `kchar_fade.gd` leads the pose into it: give a figure's `player.play()` no blend time.
+  `godot/tests/character/clip_fade_test.gd` cuts 18 clips into each other.
+- **What a cross-fade of one's own has to keep**: the old clip moving (a frozen pose stops a stride dead at the cut); the
+  way round it set out on (worked out afresh in each step, the shorter way changes sides again); a fade that is still on
+  as the next begins, inside that one to its own end (dropped, walk and run changed about every two steps wound a foot 111
+  degrees off both); the first step in the old clip's pose alone, as the engine has it; and unit length, in every step
+  (`Quaternion.inverse()` is only the conjugate: the errors multiplied from fade to fade until a rotation was zero).
+- **Set a shared clip only where that changes it**: `animation.loop_mode = x`, the same value too, has the player of every
+  figure of the body build its tracks afresh in its next step, over 1 ms each, at every clip change of any of them.
 - **An easing kept by the clip's own time takes a change of clip for time gone by** (`_body_fix`: every kept turn let go
   in one step, a foot jumped 9 cm at the end of a climb): `play()` sets its clock to the new clip's position.
 - **Judge a jump by the steps before it, not by a distance alone**: a hand at the end of a swing goes 5 cm a step quite

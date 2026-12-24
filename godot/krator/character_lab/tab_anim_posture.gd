@@ -502,7 +502,7 @@ func play_clip(clip_key: String) -> void:
 			var anim: Animation = fg.player.get_animation(clip_key)
 			anim.loop_mode = Animation.LOOP_LINEAR
 			current_duration = maxf(0.05, anim.length)
-			fg.player.stop()                         # (no fade: this tab only seeks, which never moves one on,
+			fg.player.stop()                         # (no fade: this tab only seeks, to the clip's start first,
 			fg.play(clip_key)                        # and the figure stood in the clip before)
 			fg._pose_fade = KCharFigure.POSTURE_FADE
 	_sync_all_figures_to_time(0.0, 0.02)

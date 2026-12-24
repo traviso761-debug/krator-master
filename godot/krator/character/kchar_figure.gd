@@ -1319,7 +1319,7 @@ var _hold2 := 1.0
 const GAP := 0.1
 const OVER := 0.25                      # seconds the left hand takes round the right one to its other side (_two_hands), and a fist to close or open (_grip)
 const LEAD_IN := 0.2                    # seconds the hold takes into lead_left's (_slide): over before the last steps of the clips' 0.25 s fade, its longest
-const LEAD_OUT := 0.5                   # and back out of it: within the fade the hand's way round came on top of the fade's own steps
+const LEAD_OUT := 0.45                  # and back out of it: within the fade the hand's way round came on top of the fade's own steps
 const TURN := GAP * PI / 2.0            # half that way round, a circle of GAP
 const BAND := 0.05                      # metres short of the left arm's reach at which the limit it sets on the hand's place begins to let go
 const SLIDE := 3.0                      # metres a second the left hand slides along the haft at most (a step of a fade moved it 16 cm; at 2 the forearms closed to 5 cm as Blunt swing began)
@@ -6844,6 +6844,7 @@ func play(clip: String) -> void:
 	_clip = clip
 	if clip == "" or not player.has_animation(clip):
 		_clip = ""
+		_fade_is(null)
 		player.stop()
 		rest_pose()
 		return
@@ -6854,13 +6855,98 @@ func play(clip: String) -> void:
 			once = c.get("loop", true) == false
 	if not once:
 		looping = clip
-	player.get_animation(clip).loop_mode = Animation.LOOP_NONE if once else Animation.LOOP_LINEAR
-	player.play(clip, 0.25)
+	_loops(player.get_animation(clip), not once)
+	_fade_to(clip)
 	# _body_fix eases its turns by the clip's own time: from here on by the new one's (it took the way from one clip's
 	# time to the other's for time gone by and let every turn go at once: a hand or a foot jumped)
 	_bf_last = -1.0 if rested else player.current_animation_position
 	if rested:
 		_let = -1.0
+
+
+# every figure of a body plays the same clips, and a clip that is set (to what it was already, even) has the player of
+# each of them build its tracks afresh in its next step, 1.4 ms a figure
+func _loops(a: Animation, on: bool) -> void:
+	var mode := Animation.LOOP_LINEAR if on else Animation.LOOP_NONE
+	if a.loop_mode != mode:
+		a.loop_mode = mode
+
+
+# ---- one clip into the next (kchar_fade.gd): the player plays the new one alone, and after each of its steps the pose of
+# the one it took over from is led into it
+const KCharFade := preload("res://krator/character/kchar_fade.gd")
+var _fade: KCharFade = null              # the clip on its way out
+var _fade_at := 0.0                      # where the new one was in the fade's last step
+var _own_step := false                   # the player is moved by the figure itself
+
+
+func _fade_to(clip: String) -> void:
+	var a := player.get_animation(clip)
+	# (none at rest, nor once a host has stopped the player: the new clip has its pose at once then)
+	var was := String(player.assigned_animation) if player.is_animation_active() else ""
+	var at := player.current_animation_position if was != "" else 0.0
+	var again := was == clip and (at > a.length or is_equal_approx(at, a.length))      # (at its end: it begins afresh)
+	var fade := _fade if was != "" else null
+	if was != "" and (was != clip or again):
+		# (a clip that has hardly come in yet is left out: the one before it goes on into the new one)
+		if fade == null or fade.left < 0.9:
+			fade = KCharFade.new(skeleton, _hips, player.get_animation(was), at, fade)
+		fade.into(a)
+	_own_step = true
+	if again:
+		player.stop(true)                # (play() alone would put its first pose on the skeleton here and now)
+	player.play(clip, 0.0)
+	_own_step = false
+	_fade_is(fade)
+
+
+func _fade_is(fade: KCharFade) -> void:
+	if (fade == null) != (_fade == null):
+		if fade != null:
+			player.mixer_applied.connect(_moved_by_a_host)
+			player.current_animation_changed.connect(_changed_by_a_host)
+		else:
+			player.mixer_applied.disconnect(_moved_by_a_host)
+			player.current_animation_changed.disconnect(_changed_by_a_host)
+	_fade = fade
+	if fade != null:
+		_fade_at = player.current_animation_position
+
+
+# the clip and its fade `dt` seconds on
+func _advance(dt: float) -> void:
+	_own_step = true
+	player.advance(dt)
+	_own_step = false
+	if _fade != null:
+		_fade_on(dt * absf(player.speed_scale))
+
+
+func _fade_on(dt: float) -> void:
+	if _fade.step(dt):
+		_fade_at = player.current_animation_position
+	else:
+		_fade_is(null)
+
+
+# a host (a tool, a test) moves the player itself: the fade goes on as far as the clip has gone. It is over with the clip,
+# and where the clip is taken back
+func _moved_by_a_host() -> void:
+	if _own_step:
+		return
+	var d := player.current_animation_position - _fade_at
+	if d < 0.0 and player.get_animation(player.assigned_animation).loop_mode != Animation.LOOP_NONE:
+		d += player.current_animation_length                                           # (round its end)
+	if d < 0.0 or not player.is_playing():
+		_fade_is(null)
+	else:
+		_fade_on(d)
+
+
+# a host puts a clip on the player itself, or stops it: that clip's pose, at once
+func _changed_by_a_host(clip: StringName) -> void:
+	if not _own_step and (clip != &"" or not player.is_animation_active()):
+		_fade_is(null)
 
 
 # ---- a clip's end. One that plays once goes back to the last loop (`looping`), or stays in its last pose where it is
@@ -6889,7 +6975,8 @@ func stay_at_end() -> void:
 		return
 	looping = _clip
 	var a := player.get_animation(_clip)
-	a.loop_mode = Animation.LOOP_NONE
+	_loops(a, false)
+	_fade_is(null)
 	player.seek(a.length, true)
 	_at_end = not player.is_playing()
 	_bf_last = -1.0                      # (and its arms out of the body at once, the posture let go)
@@ -7387,7 +7474,7 @@ func _process(dt: float) -> void:
 	skeleton.set_bone_pose_position(_hips, KChar._v(skel["joints"][_hips]["t"]))
 	var c0 := _clip
 	var t0 := player.current_animation_position if player.is_playing() else -1.0
-	player.advance(dt * cadence)
+	_advance(dt * cadence)
 	if t0 >= 0.0:
 		_contacts(c0, t0, player.current_animation_position if player.is_playing() else player.get_animation(c0).length)
 	_pose_fade += dt * cadence
@@ -8022,7 +8109,7 @@ func step_crowd_lod(dt: float, near_ik: bool = true) -> void:
 	_let = -1.0                          # (no posture here: a next step in full takes what is due of it)
 	skeleton.set_bone_pose_position(_hips, KChar._v(skel["joints"][_hips]["t"]))
 	var ran := player.is_playing()
-	player.advance(dt * cadence)
+	_advance(dt * cadence)
 	_pose_fade += dt * cadence
 	# (the morph moves the hips the clip has set, in the step a clip ends too: a child stood a grown one's height for it)
 	skeleton.set_bone_pose_position(_hips, _hips_clip() + morph["d"][_hips])
