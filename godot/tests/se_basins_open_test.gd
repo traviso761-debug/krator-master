@@ -335,7 +335,10 @@ func _audit() -> void:
 					lo = minf(lo, u)
 					hi = maxf(hi, u)
 					if dl_def < 0.0 and cmd.shader != null:
-						dl_def = float(RenderingServer.shader_get_parameter_default(cmd.shader.get_rid(), "u_daylight"))
+						# the default from the shader's own text (the headless renderer keeps no parameter defaults)
+						var rx := RegEx.create_from_string("uniform\\s+float\\s+u_daylight[^=;]*=\\s*([0-9.]+)")
+						var mt := rx.search(cmd.shader.code)
+						dl_def = float(mt.get_string(1)) if mt != null else 0.0
 				dl[hh] = [lo, hi]
 				var on := 0
 				for dd: Dictionary in sites.get("decks"):
