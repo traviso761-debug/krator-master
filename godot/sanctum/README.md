@@ -47,7 +47,7 @@ game's character pieces where `data/characters/pieces/` is installed, and plain 
 | `sn_folk.gd`, `sn_person.gd`, `sn_servant.gd` | who one sees: the crowd near by, the robed figure, the steward |
 | `sn_audio.gd` | thirty sounds made at start-up; no recordings. `--fx-off=sn_sound` turns them off |
 | `tools/audit_plan.py` | the plan's arithmetic |
-| `tools/dump_plan.gd`, `tools/draw_plan.py` | the drawings in `docs/` |
+| `docs/`, `tools/dump_plan.gd`, `tools/draw_plan.py` | the drawings: the route and the levels, then a section over a plan for each zone (`PLAN.md` 5) |
 | `tools/dump_tris.gd`, `tools/coplanar.py` | finds faces that lie in one plane and would flicker (the skill's pitfalls.md says how to read it) |
 | `shaders/sn_page.gdshader` | everything written: the book of those withdrawn, forms, answers, letters, desk papers (`page.*` in `sn_mats.gd`) |
 | `../krator/walk_audit.gd`, `../krator/look_audit.gd` | know nothing of the Sanctum: every place where one can stand; what one sees and walks into from there (backs of faces, holes, things that are drawn and hollow) |
@@ -62,7 +62,7 @@ game's character pieces where `data/characters/pieces/` is installed, and plain 
 | `tools/pixel.py` | what stands behind a pixel of a picture (part, stuff, place, facing), or along a line of pixels: ask this first. `--also=<zone>` looks on through a door |
 | `tools/beside.py` | the approved picture beside the new one; or all pairs, the most changed first: after the last change, before saying "done" |
 | `tools/red.py` | the law that nothing is red, measured on pictures: the share of red in each, and where |
-| `tools/culprit.gd` | stripes or a stain that no geometry explains: switches off effects and lamps one at a time and measures the mark |
+| `tools/culprit.gd` | stripes or a stain that no geometry explains: switches off effects and lamps one at a time and measures the mark, in a view or in a drawing (`cut`) |
 | `tools/grade_preview.py` | tries the colour table on pictures already taken |
 | `tools/zone_template.gd` | a room to start from |
 
@@ -91,7 +91,7 @@ python3 godot/sanctum/tools/audit_plan.py
 Each look that costs something can be left out: `--fx-off=<name>[,<name>]`. `sn_calm` the glitter's damping, `sn_depth32` the lamps' 32 bits of
 shadow depth, `sn_soft` 24 samples in a soft shadow, `sn_full` reflections and bounced light at the screen's full size, `sn_sorted` the choice of lamps
 that bounce, `sn_own` the visitor's shadow, `sn_round` the statues' rounding, `sn_grade` the colour table, `sn_airs` a room's own air, `sn_grille` the
-openwork rails, `sn_sound` the sound.
+openwork rails, `sn_shafts` the sunlight one sees in a room's air, `sn_sunbias` the shadow allowance that no longer grows with a lamp's distance, `sn_sound` the sound.
 
 A picture batch (`--shot-batch=<file>.json`) takes a list of `{zone, eye, at, fov, out}` in world metres. A line may also `use` prompts, `run` for some
 seconds, stage a state (`do`), wait `until` somebody comes by, say where the visitor stands whose shadow falls (`me`) or how strong the bounced light is

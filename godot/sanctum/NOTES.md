@@ -130,6 +130,11 @@ What the second draft taught, beyond the single cures:
 - **Taking a wrong effect out is half of it.** Without the false haze the sunlit rooms were clean and a little dead. What they had seemed to have (light
   hanging in the air) is now there for a reason: a shaft a window, worked out from the window's own outline. It took an hour, and did more for the
   library and the drum than all the lamps moved in a week.
+- **The drawings had a fault of their own, and it was the engine's.** In the Register's plan the light stopped dead on a line across the hall. No such line is
+  in the room. Switching off one thing at a time (`tools/culprit.gd`, which can now look at a drawing too) named the bounce light, and the engine's
+  source the reason: under a parallel camera Godot 4.7.2 looks its bounce light up at a point mirrored about the line of sight, so every plan and
+  section had been lit by the wrong half of its room. The drawings are taken from four kilometres off now, through a lens as narrow as the sheet: the
+  same picture to a millimetre, and the right light. **A drawing is checked against the room, not only for its look.**
 - **People were the least looked at.** Three rounds in the rooms did not show what one test room at one metre showed: a hole in every crown, a veil with
   ears, a sleeve that turned over in the elbow.
 - **The best new rooms answered no finding**: the workshop for the giant's hands, the servant's cell, the gardeners' tea room, the seed drawers. They came of

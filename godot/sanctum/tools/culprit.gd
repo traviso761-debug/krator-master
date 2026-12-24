@@ -12,6 +12,7 @@ extends SceneTree
 ##       lamp:<part of a name>, noshadow:<part of a name>, probes, probes:<part of a name>, bare (no light at all), normals, msaa:<0 to 3>,
 ##       set:<name>:<property>=<value>     once the lamp is known: the same lamp with one thing about it altered (set:Ten:shadow_normal_bias=0.0)
 ## It prints one line a step and keeps each crop five times enlarged in <out>: look at them side by side, the number is only a pointer.
+## A drawing (views with "cut": see sanctum.gd, _set_cut) can be looked at as well: give cut, c, size, deep, bright in place of eye and at.
 ## "whole": true keeps the whole picture of each step as well. (The fog needs some forty frames to forget what a lamp gave it: a step that
 ## changes only a lamp's light in the fog shows nothing here. Shoot two pictures for that)
 var host: Node = null
@@ -35,6 +36,9 @@ func _initialize() -> void:
 
 func _go() -> void:
 	host.set("walk_mode", false)
+	if job.has("cut"):
+		host.call("_on_batch_hook", job)
+		return
 	var e := Vector3(job["eye"][0], job["eye"][1], job["eye"][2])
 	var a := Vector3(job["at"][0], job["at"][1], job["at"][2])
 	var d := (a - e).normalized()

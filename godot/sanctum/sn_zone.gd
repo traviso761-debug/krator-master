@@ -132,7 +132,8 @@ func spot(p: Vector3, to: Vector3, col: Color, e: float, r: float, ang: float, o
 ## air of every room inside its cone, the shuttered ones too, and they stood in brown soup. So a sun lights nothing in the fog, and what it
 ## would have lit is drawn here, window by window. `fr`: axes in the windows' own wall (x along it, y up, z out toward the sun; the origin on its
 ## inner face), in the zone; wins: [middle, width, sill, height, how much of that is a stepped head, in how many steps, (from x, to x: where its
-## light may be)]; lo and hi: the room, in the zone. `k`: how thick its air is; `thick`: the wall; `grey`: how much of the sun's colour the dust takes
+## light may be)]; lo and hi: the room, in the zone. `k`: how thick its air is; `thick`: the wall; `grey`: how much of the sun's colour the dust takes;
+## `glass`: how much of it is left in front of the sky outside
 func shafts(nm: String, fr: Transform3D, wins: Array, lamp: Light3D, lo: Vector3, hi: Vector3, o := {}) -> MeshInstance3D:
 	if not KFxSwitch.on("sn_shafts"):
 		return null
@@ -158,7 +159,8 @@ func shafts(nm: String, fr: Transform3D, wins: Array, lamp: Light3D, lo: Vector3
 	var c := lamp.light_color.srgb_to_linear()
 	c = c.lerp(Color(c.get_luminance(), c.get_luminance(), c.get_luminance()), o.get("grey", 0.3)) * lamp.light_energy      # (dust is grey. In a dark room a thin orange light is brown)
 	for q: Array in [["count", wins.size()], ["win", a], ["more", b], ["sun", fr.affine_inverse() * lamp.position], ["lo", box.position], ["hi", box.end],
-			["thick", o.get("thick", 1.0)], ["col", Vector3(c.r, c.g, c.b)], ["k", o.get("k", 0.015)], ["fwd", o.get("fwd", 0.35)], ["dust", o.get("dust", 0.55)]]:
+			["thick", o.get("thick", 1.0)], ["col", Vector3(c.r, c.g, c.b)], ["k", o.get("k", 0.015)], ["fwd", o.get("fwd", 0.35)], ["dust", o.get("dust", 0.55)],
+			["glass", o.get("glass", 1.0)]]:
 		m.set_shader_parameter(q[0], q[1])
 	var mi := MeshInstance3D.new()
 	mi.name = nm

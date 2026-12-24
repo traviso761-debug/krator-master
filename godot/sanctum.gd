@@ -632,10 +632,10 @@ func _enter(id: String, now := false) -> void:
 	sky._update()
 	env.background_mode = Environment.BG_SKY if open else Environment.BG_COLOR
 	env.background_color = Color.BLACK
-	sky.sun.visible = bool(sp.get("sun", open))
-	# a room with a window onto the sky ("sun_out"): the sun lights the star outside and nothing in here
-	var out: bool = sp.get("sun_out", false) and zones.has("shell")
-	sky.sun.light_cull_mask = int((zones["shell"] as Node3D).call("layers")) if out else 0xFFFFF
+	# a room with a window onto the sky ("sun_out"): the sun lights the star outside and nothing in here (and no sun at all when the star was not built)
+	var out: bool = sp.get("sun_out", false)
+	sky.sun.visible = bool(sp.get("sun", open)) and (not out or zones.has("shell"))
+	sky.sun.light_cull_mask = int((zones["shell"] as Node3D).call("layers")) if out and zones.has("shell") else 0xFFFFF
 	sky.sun.light_volumetric_fog_energy = 0.0 if out else 1.0
 	sky.shine.visible = false
 	if _far0 < 0.0:
@@ -807,6 +807,8 @@ func _physics_process(dt: float) -> void:
 
 
 func _process(dt: float) -> void:
+	if not _cut.is_empty():
+		cam.global_position = _cut["at"]      # (the rooms go on for someone who stands at the cut; the camera that draws them is kilometres off)
 	var eye := cam.global_position
 	_enter(_zone_at(eye))
 	if active != "":
@@ -828,6 +830,9 @@ func _process(dt: float) -> void:
 		cam.global_transform = _cut["xf"]
 		sky.env.background_mode = Environment.BG_COLOR      # (what is cut through is black, and so is the sky)
 		sky.env.tonemap_exposure = float(_env.get("exp", 1.0)) * float(_cut["bright"])
+		sky.env.fog_enabled = false
+		sky.sun.directional_shadow_max_distance = cam.far      # (counted from the cut on: cam.near)
+		sky.sun.directional_shadow_fade_start = 1.0
 	_tick_fog()
 	_sort_lamps()
 
@@ -860,25 +865,52 @@ func _set_cut(j: Dictionary) -> void:
 			cam.projection = Camera3D.PROJECTION_PERSPECTIVE
 			cam.near = _cam0[0]
 			cam.far = _cam0[1]
+			sky.sun.directional_shadow_fade_start = _cam0[2]
+			sky.sun.directional_shadow_max_distance = float(((zones[active] as Node3D).get("spec") as Dictionary).get("sunfar", _far0)) if zones.has(active) else _far0
+			_all_shown(false)
 			sky.env.volumetric_fog_enabled = true
 			sky.env.ssr_enabled = KFxSwitch.on("ssr")
 			sky.env.glow_enabled = KFxSwitch.on("glow")
 			_dry(false)
 		return
 	if not was:
-		_cam0 = [cam.near, cam.far]
+		_cam0 = [cam.near, cam.far, sky.sun.directional_shadow_fade_start]
 		_dry(true)
+		_all_shown(true)
 	var c: Array = j["c"]
 	var b: Basis = {"plan": Basis(Vector3(0, 0, -1), Vector3(-1, 0, 0), Vector3(0, 1, 0)), "long": Basis(Vector3(0, 0, -1), Vector3(0, 1, 0), Vector3(1, 0, 0)),
 		"cross": Basis(Vector3(1, 0, 0), Vector3(0, 1, 0), Vector3(0, 0, 1))}[j["cut"]]
-	_cut = {"xf": (frames[j["zone"]] as Transform3D) * Transform3D(b, Vector3(c[0], c[1], c[2])), "bright": float(j.get("bright", 1.0))}
-	cam.projection = Camera3D.PROJECTION_ORTHOGONAL
-	cam.size = float(j["size"])
-	cam.near = 0.02
-	cam.far = float(j.get("deep", 60.0))
+	var at := (frames[j["zone"]] as Transform3D) * Transform3D(b, Vector3(c[0], c[1], c[2]))
+	# Not a parallel camera: under one the engine (4.7.2) mirrors the bounce light about the line of sight, and each room is drawn with the
+	# light of its other end. A real one four kilometres off, looking through a gap no wider than the sheet: what lies thirty metres behind
+	# the cut is drawn one part in a hundred smaller than what lies in it
+	var off := 4000.0 if j["cut"] == "plan" else maxf(4000.0, float(j["size"]) * 60.0)
+	_cut = {"at": at.origin, "xf": at.translated_local(Vector3(0, 0, off)), "bright": float(j.get("bright", 1.0))}
+	cam.projection = Camera3D.PROJECTION_FRUSTUM
+	cam.size = float(j["size"])      # (measured in the plane of the cut)
+	cam.far = off + float(j.get("deep", 60.0))
+	cam.near = off
 	sky.env.volumetric_fog_enabled = false
 	sky.env.ssr_enabled = false      # (seen square on, a wet floor smears every lamp into a streak)
 	sky.env.glow_enabled = false
+
+
+## a drawing shows everything at once, however far off its camera stands: no lamp goes out with the distance, and no small thing
+var _shown: Array = []      # [node, property, what it was]
+func _all_shown(on: bool) -> void:
+	for q: Array in _shown:
+		if is_instance_valid(q[0]):
+			(q[0] as Node).set(q[1], q[2])
+	_shown.clear()
+	if not on:
+		return
+	for n: Node in find_children("*", "VisualInstance3D", true, false):
+		if n is Light3D and not n is DirectionalLight3D and (n as Light3D).distance_fade_enabled:
+			_shown.append([n, "distance_fade_enabled", true])
+			(n as Light3D).distance_fade_enabled = false
+		elif n is GeometryInstance3D and (n as GeometryInstance3D).visibility_range_end > 0.0:
+			_shown.append([n, "visibility_range_end", (n as GeometryInstance3D).visibility_range_end])
+			(n as GeometryInstance3D).visibility_range_end = 0.0
 
 
 ## every polished stone made matt for a drawing: seen square on, a floor mirrors the walls in streaks that fan out from the sheet's middle
@@ -888,10 +920,13 @@ func _dry(on: bool) -> void:
 		if m == null:
 			continue
 		if on and not m.has_meta("rough_was"):
-			m.set_meta("rough_was", [m.get_shader_parameter("rough_add")])
+			m.set_meta("rough_was", [m.get_shader_parameter("rough_add"), m.get_shader_parameter("pools")])
 			m.set_shader_parameter("rough_add", 0.6)
+			if (m.get_meta("rough_was") as Array)[1] != null:      # (and the puddles are not part of the plan)
+				m.set_shader_parameter("pools", 0.0)
 		elif not on and m.has_meta("rough_was"):
 			m.set_shader_parameter("rough_add", (m.get_meta("rough_was") as Array)[0])
+			m.set_shader_parameter("pools", (m.get_meta("rough_was") as Array)[1])
 			m.remove_meta("rough_was")
 
 

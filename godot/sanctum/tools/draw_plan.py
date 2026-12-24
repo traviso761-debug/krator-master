@@ -17,20 +17,24 @@ import os
 import sys
 
 # zone: (z where the sheet begins, z where it ends), the heights shown, half the width shown, the height the plan is cut at, how much
-# brighter than one sees it (plan, section), how deep the plan looks
+# brighter than one sees it (plan, section), how deep the plan looks; "x": the section beside the axis, where what stands on it is to be
+# seen and not cut open; "to": how much of the plan is shown on the right hand of the way, if less than "w"; "back": how far behind the cut
+# a section looks; "then": from this z on the drawing is made again, exposed for darker rooms (plan, section); "marks": where a room's number
+# goes when its middle is taken
 CUTS = {
-    "gate": {"z": (124, -36), "y": (-4, 64), "w": 64, "cut": 2.4, "k": (1.0, 1.0), "deep": 6},
-    "petitions": {"z": (4, -70), "y": (-2, 28), "w": 25, "cut": 3.8, "k": (2.6, 1.4), "deep": 8},
+    "gate": {"z": (124, -36), "y": (-4, 64), "w": 64, "cut": 2.4, "k": (1.0, 1.0), "deep": 6, "x": 7.0},
+    "petitions": {"z": (4, -70), "y": (-2, 28), "w": 25, "cut": 3.8, "k": (2.6, 1.4), "deep": 8, "x": 2.4},
     "register": {"z": (2, -54), "y": (-1.5, 15), "w": 17, "cut": 3.4, "k": (1.2, 1.3), "deep": 6},
-    "undercroft": {"z": (2, -133), "y": (-3, 58), "w": 47, "cut": 4.6, "k": (3.6, 3.4), "deep": 8},
+    "undercroft": {"z": (2, -133), "y": (-3, 58), "w": 47, "cut": 4.6, "k": (3.6, 5.0), "deep": 8, "x": 6.4},
     "roll": {"z": (5, -62), "y": (-1.5, 13), "w": 9, "cut": 2.6, "k": (3.0, 1.8), "deep": 6},
     "refuge": {"z": (2, -35), "y": (-1.5, 13.5), "w": 17, "cut": 2.4, "k": (1.5, 2.6), "deep": 6},
-    "house": {"z": (3, -26), "y": (-1.5, 30), "w": 13, "cut": 2.4, "k": (1.0, 1.0), "deep": 6},
-    "suite_kept": {"z": (2, -61), "y": (-1.5, 15.5), "w": 18, "cut": 2.2, "k": (1.6, 1.2), "deep": 6},
-    "gallery": {"z": (3, -82), "y": (-1.5, 12), "w": 7, "cut": 2.4, "k": (3.4, 1.7), "deep": 6},
-    "lastlight": {"z": (14, -54), "y": (-1.5, 30), "w": 13, "cut": 2.2, "k": (1.7, 1.2), "deep": 6},
+    "house": {"z": (3, -26), "y": (-1.5, 30), "w": 14.8, "cut": 2.4, "k": (1.0, 1.0), "deep": 6},
+    "suite_kept": {"z": (2, -61), "y": (-1.5, 15.5), "w": 18, "to": 7.6, "cut": 2.2, "k": (1.6, 1.2), "deep": 6, "back": 10, "x": 0.9},
+    "gallery": {"z": (3, -82), "y": (-1.5, 15), "w": 7, "cut": 2.4, "k": (5.4, 1.7), "deep": 6, "x": 1.4},
+    "lastlight": {"z": (14, -54), "y": (-1.5, 30), "w": 13, "cut": 2.2, "k": (1.7, 1.2), "deep": 6, "then": (-12.7, 5.5, 2.6)},
     "quiet": {"z": (20, -30), "y": (-1.5, 8), "w": 40, "cut": 2.2, "k": (2.6, 2.8), "deep": 6},
-    "well": {"z": (43, -43), "y": (130, 178), "w": 43, "cut": 137.4, "k": (1.0, 1.0), "deep": 8},
+    "well": {"z": (43, -43), "y": (130, 178), "w": 43, "cut": 137.4, "k": (1.0, 1.0), "deep": 8,
+             "marks": {"well.forum": (0, -19), "well.arcade": (0, -30.4), "well.works": (-8.5, 0)}},
     "roof": {"z": (70, -56), "y": (-6, 64), "w": 80, "cut": 3.2, "k": (0.8, 1.4), "deep": 12},
 }
 TALL = {"well": {"y": (70, 352), "w": 42, "k": 1.2}, "throat": {"y": (-2, 92), "w": 21, "k": 2.4}}
@@ -53,13 +57,15 @@ def cuts(plan, out):
         size = max((z0 - z1) * 9 / 16, 2 * c["w"] if z != "quiet" else 0, c["y"][1] - c["y"][0]) * 1.02
         mid = (z0 + z1) / 2
         eye = world(plan, z, 0, c["cut"], mid)
-        for kind, cc, deep, k in (("plan", [0, c["cut"], mid], c["deep"], c["k"][0]), ("long", [0, (c["y"][0] + c["y"][1]) / 2, mid], c["w"] + 30, c["k"][1])):
+        for kind, cc, deep, k in (("plan", [0, c["cut"], mid], c["deep"], c["k"][0]), ("long", [c.get("x", 0), (c["y"][0] + c["y"][1]) / 2, mid], c.get("back", c["w"] + 30), c["k"][1])):
             if z == "quiet":          # (its two rooms stand on one axis and the way out on another: seen whole)
                 cc = [-17, cc[1], mid]
                 size = 48
                 if kind == "long":
                     cc = [0, cc[1], mid]
             wide.append(dict(base, zone=z, cut=kind, c=cc, size=round(size, 3), deep=deep, bright=k, eye=eye, at=[eye[0], eye[1], eye[2] - 1], out=f"{out}/{z}_{kind}.png"))
+            if "then" in c:           # (the dark rooms behind a bright one: the same drawing again, exposed for them)
+                wide.append(dict(wide[-1], bright=c["then"][1 if kind == "plan" else 2], out=f"{out}/{z}_{kind}2.png"))
     for z, c in PLANS.items():
         eye = world(plan, z, 0, c["cut"], 0)
         wide.append(dict(base, zone=z, cut="plan", c=[0, c["cut"], 0], size=2 * c["w"], deep=c["deep"], bright=c["k"], eye=eye, at=[eye[0], eye[1], eye[2] - 1], out=f"{out}/{z}_plan.png"))
@@ -124,6 +130,22 @@ def mark(d, x, y, n):
     d.text((x, y), str(n), font=f, fill=CREAM, anchor="mm")
 
 
+# each room's outline as the plan's data has it, a hairline over what was built: it reads where the light does not
+def outlines(plan, im, zone, rooms, mid, cx, k):
+    from PIL import Image, ImageChops, ImageDraw
+    n = 3
+    m = Image.new("L", (im.width * n, im.height * n), 0)
+    d = ImageDraw.Draw(m)
+    for r in rooms:
+        if r["id"] in ("gate.fore", "roof.garden", "well.shaft"):
+            continue
+        P = [local(plan, zone, *q) for q in r["poly"]]
+        P = [((im.width / 2 + (mid - z) * k) * n, (im.height / 2 + (x - cx) * k) * n) for x, z in P]
+        d.line(P + [P[0], P[1]], fill=255, width=4, joint="curve")
+    m = m.resize(im.size, Image.LANCZOS)
+    im.paste(ImageChops.lighter(im, Image.merge("RGB", [m.point(lambda v, c=c: v * c // 255) for c in (118, 98, 62)])))
+
+
 def zone_sheet(plan, shots, out, zone):
     from PIL import Image, ImageDraw
     a, b = f"{shots}/{zone}_long.png", f"{shots}/{zone}_plan.png"
@@ -166,10 +188,19 @@ def zone_sheet(plan, shots, out, zone):
     L = z0 - z1
     s = (W - 96) / L                                   # one scale for both, the whole width of the sheet
     mid = (z0 + z1) / 2
-    hs, hp = c["y"][1] - c["y"][0], (2 * c["w"] if zone != "quiet" else 46)
+    hs = c["y"][1] - c["y"][0]
+    if "then" in c:
+        for im_, kind in ((long_, "long"), (plan_, "plan")):
+            if os.path.exists(f"{shots}/{zone}_{kind}2.png"):
+                x = int(im_.width / 2 + (mid - c["then"][0]) * k)
+                im_.paste(Image.open(f"{shots}/{zone}_{kind}2.png").convert("RGB").crop((x, 0, im_.width, im_.height)), (x, 0))
+    cx = -17 if zone == "quiet" else 0
+    top, foot = (c["w"], c.get("to", c["w"])) if zone != "quiet" else (21, 23.8)      # (how much of the plan is shown to the left of the way, and to its right)
+    outlines(plan, plan_, zone, rooms, mid, cx, k)
     cw = min(L * k, long_.width)
     sec = long_.crop((int(long_.width / 2 - cw / 2), int(long_.height / 2 - hs / 2 * k), int(long_.width / 2 + cw / 2), int(long_.height / 2 + hs / 2 * k)))
-    pln = plan_.crop((int(plan_.width / 2 - cw / 2), int(plan_.height / 2 - hp / 2 * k), int(plan_.width / 2 + cw / 2), int(plan_.height / 2 + hp / 2 * k)))
+    hp = top + foot
+    pln = plan_.crop((int(plan_.width / 2 - cw / 2), int(plan_.height / 2 - top * k), int(plan_.width / 2 + cw / 2), int(plan_.height / 2 + foot * k)))
     s = min(s, 1500 / (hs + hp))
     sw = int(cw / k * s)
     x0 = (W - sw) // 2
@@ -184,12 +215,11 @@ def zone_sheet(plan, shots, out, zone):
     im.paste(pln, (x0, y1))
     d = ImageDraw.Draw(im)
     d.line([(x0, y1 - 24), (x0 + sw, y1 - 24)], fill=(52, 47, 38), width=1)
-    cx = -17 if zone == "quiet" else 0
     for i, r in enumerate(rooms):
         P = [local(plan, zone, *q) for q in r["poly"]]
-        X, Z = sum(q[0] for q in P) / len(P), sum(q[1] for q in P) / len(P)
+        X, Z = c.get("marks", {}).get(r["id"], (sum(q[0] for q in P) / len(P), sum(q[1] for q in P) / len(P)))
         sx = x0 + sw / 2 + (mid - Z) * s
-        sy = y1 + pln.height / 2 + (X - cx) * s
+        sy = y1 + (top + X - cx) * s
         mark(d, sx, sy, i + 1)
         d.text((60 + (i % 3) * 500, H - key_h - 34 + 26 * (i // 3)), f"{i + 1}  {r['name']}", font=font(19), fill=CREAM)
         tw = d.textlength(f"{i + 1}  {r['name']}", font=font(19))
@@ -279,7 +309,7 @@ def levels(plan, out):
     side = 760
     im = Image.new("RGB", (2 * side * S, (2 * side + 90) * S), (0, 0, 0))
     d = ImageDraw.Draw(im)
-    PAN = [("0 m: the podium, and the way in", 0, 60, None), ("75 to 135 m: the Throat's head, the Roll, the Forum, the Refuge", 74, 170, 0), ("255 and 285 m: a gold house, the galleries of the dead", 250, 300, 1), ("315 and 345 m: the Quiet, the roof", 310, 400, 2)]
+    PAN = [("0 m: the podium, and the way in", -5, 60, None), ("75 to 135 m: the Throat's head, the Roll, the Forum, the Refuge", 74, 170, 0), ("255 and 285 m: a gold house, the galleries of the dead", 250, 300, 1), ("315 and 345 m: the Quiet, the roof", 310, 400, 2)]
     pal = {}
     cols = [(222, 176, 92), (120, 168, 140), (210, 206, 190), (150, 128, 188), (196, 120, 72), (116, 150, 186), (232, 214, 160), (140, 180, 96)]
     for i, (t, y0, y1, tier) in enumerate(PAN):

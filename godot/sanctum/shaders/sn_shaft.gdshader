@@ -18,9 +18,10 @@ uniform vec3 col = vec3(1.0, 0.80, 0.50);
 uniform float k = 0.1;          // light a metre of it sends one's way
 uniform float fwd = 0.35;       // how much more of it when one looks toward the sun
 uniform float dust = 0.55;
+uniform float glass = 1.0;      // how much of it is left in front of what lies outside the windows
 varying vec3 lp;
 varying flat vec3 cam;
-varying flat vec3 way;          // where the camera looks: every line of sight of a parallel one, as the sections are drawn with
+varying flat vec3 way;          // where the camera looks
 
 float h3(vec3 p) { p = fract(p * vec3(0.1031, 0.1030, 0.0973)); p += dot(p, p.yxz + 33.33); return fract((p.x + p.y) * p.z); }
 float vn(vec3 p) {
@@ -45,13 +46,17 @@ void vertex() {
 }
 
 void fragment() {
-	bool drawn = PROJECTION_MATRIX[3][3] > 0.5;      // in a section: from the plane of the cut on, and six times as strong, for there it is part of the drawing
-	vec3 d = normalize(drawn ? way : lp - cam);
-	vec3 eye = drawn ? lp - d * dot(lp - cam, d) : cam;
+	// a drawing's camera stands kilometres off and looks through a gap: there the light counts from the plane of the cut on, and six times
+	// over, for in a section it is part of the drawing
+	bool drawn = PROJECTION_MATRIX[1][1] > 40.0;
+	vec3 d = normalize(lp - cam);
+	vec4 cut = INV_PROJECTION_MATRIX * vec4(0.0, 0.0, 1.0, 1.0);
+	float skip = drawn ? -cut.z / cut.w / max(dot(d, way), 0.001) : 0.0;
+	vec3 eye = cam + d * skip;
 	d += vec3(lessThan(abs(d), vec3(1e-5))) * 1e-5;
 	float z = textureLod(depth_tex, SCREEN_UV, 0.0).r;
 	vec4 v = INV_PROJECTION_MATRIX * vec4(SCREEN_UV * 2.0 - 1.0, z, 1.0);
-	float stop = z <= 1e-9 ? 1e5 : drawn ? -v.z / v.w : length(v.xyz / v.w);
+	float stop = z <= 1e-9 ? 1e5 : length(v.xyz / v.w) - skip;
 	vec3 a = (lo - eye) / d;
 	vec3 b = (hi - eye) / d;
 	vec3 near = min(a, b);
@@ -94,5 +99,8 @@ void fragment() {
 			sum += got * dt * lobe;
 		}
 	}
+	// The sky behind a window is drawn darker than an eye used to the room would see it, or it would be white. The haze in front of it has to
+	// be as much darker, or it lies over the blue like milk
+	sum *= (eye + d * stop).z > thick + 0.5 ? glass : 1.0;
 	ALBEDO = col * k * sum * (drawn ? 6.0 : 1.0);
 }

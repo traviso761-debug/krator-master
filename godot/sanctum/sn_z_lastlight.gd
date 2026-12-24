@@ -815,7 +815,7 @@ static func _light(k: Kit, z: Node3D) -> void:
 	var noon: Light3D = z.call("spot", FACE + S * 186.0, Vector3(0, 14.8, 11.5), Color(1.0, 0.93, 0.80), 6.6, 260.0, 5.6, {"shadow": true, "fog": 0.0, "att": 0.0, "edge": 0.15, "size": 1.0, "gi": 0.9, "bias": 0.03, "nbias": 0.8, "blur": 0.8, "name": "Noon"})
 	# (in the drum's air: one shaft, in the window's own shape)
 	z.call("shafts", "Air", Transform3D(Basis.IDENTITY, Vector3(0, 0, wz0)), [[0.0, 4.4, 0.62, 27.0, 4.6, 4]], noon, Vector3(-DR, 0, -DAP), Vector3(DR, DH, wz0),
-		{"thick": wz1 - wz0, "k": 0.0026, "fwd": 0.25, "dust": 0.35})
+		{"thick": wz1 - wz0, "k": 0.0026, "fwd": 0.25, "dust": 0.35, "glass": 0.35})
 	z.call("area", Vector3(0, 13.5, DAP + 0.2), Vector3(0, -0.15, -1), 4.2, 25.0, Color(0.74, 0.86, 1.0), 0.26, 21.0, {"fog": 0.4, "spec": 0.3, "nogi": true})      # (no farther than the far wall: it throws no shadow)
 	# what one sees of it in the air of the two rooms behind
 	var rk := Kit.new()

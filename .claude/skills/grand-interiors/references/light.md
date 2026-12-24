@@ -111,6 +111,8 @@ and in the sunlit room itself an even haze with no shape. It looks like "atmosph
 - Its colour is the sun's with a third of the saturation taken out: thin orange light on a dark wall is brown.
 - **Look at what the shafts draw.** One for each light of a great window fanned out over it like a sunburst (perspective does that to parallel beams), in a
   house where a sunburst is the enemy's sign. One body of light in the window's outline does not.
+- **In front of the sky it must be weaker** (`glass` 0.25 to 0.35). A window's sky is drawn darker than an eye used to the room would see it, or it would be white;
+  haze at full strength lies over that blue like milk, and the finest thing in the room is gone.
 - Shutters: the same outline with its width times `open`; at 0.016 a blade of light stands in the gap.
 
 ## A bar of light through a door

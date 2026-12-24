@@ -174,7 +174,9 @@ From the same data the scene is built on (`sn_plan.gd`; `tools/draw_plan.py room
 ## 5. The drawings
 
 `docs/` holds a sheet a zone: the section above its plan at one scale, with names, areas and a scale bar. They are not drawn by
-hand: the scene's camera is set square on at a cutting plane and the walls, being one-sided, come out black. To make them again:
+hand: the scene's own camera looks square on at a cutting plane from four kilometres off (a parallel camera would be lit by the wrong half of each room:
+`NOTES.md` 5), and the walls, being one-sided, come out black. The hairline round each room is the plan's data laid over what was built. A
+section stands beside the axis where something stands on it, so that a figure is seen whole and not cut open. To make them again:
 
 ```
 python3 tools/harness.py lock --desc "the Sanctum's plan" --lane auto -- \
@@ -182,7 +184,7 @@ python3 tools/harness.py lock --desc "the Sanctum's plan" --lane auto -- \
 python3 godot/sanctum/tools/draw_plan.py cuts <dir>/plan.json <dir>
 python3 tools/harness.py lock --desc "the Sanctum's drawings" --priority --lane rtx -- \
   godot --path godot --resolution 1920x1080 res://sanctum.tscn -- --zones=<the zones asked for> --shot-batch=<dir>/wide.json
-#   and tall.json at 1080x1920; on 16 GB two or three zones at a time
+#   and tall.json at 1080x1920; on 16 GB two or three zones at a time (each zone alone will do, only the gate needs the shell)
 python3 godot/sanctum/tools/draw_plan.py sheets <dir>/plan.json <dir> godot/sanctum/docs
 python3 godot/sanctum/tools/draw_plan.py rooms <dir>/plan.json godot/sanctum/PLAN.md
 ```

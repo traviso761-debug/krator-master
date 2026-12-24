@@ -96,6 +96,19 @@ Give each zone its places in the residents' plan before it is dressed: nodes, li
 - no spot in a gap, on a landing or in front of a door: the flood test treats a standing resident as a wall;
 - the nearest ten are solid, and let one through when leaned on for a second.
 
+## The building's own drawings (`tools/draw_plan.py`)
+
+A section over a plan for each zone, at one scale, taken by the scene's own camera: the lamps, the people and the shafts of light are in it. Ask for them as soon as
+two zones stand; they cost half a minute each, and the critic's best findings came from holding a picture against them.
+
+- One line a zone in `CUTS`: from where to where along the way, the heights shown, half the width, how high the plan is cut, and how much brighter than one sees it (plan,
+  section). The lamps stay as they are, only the exposure rises: 1 to 1.5 for a lit room, 3 to 6 for a black floor. The walls come out black by themselves, because their
+  faces are one-sided.
+- **The plan's data lies over what was built as a hairline.** Dark rooms can be read, and where the two differ one of them is wrong.
+- `"x"`: the section stands beside the axis wherever a figure stands on it. Cut through its middle a statue shows its hollow inside, eyeballs and all.
+- `"then"`: a bright hall and the dark rooms behind it are drawn twice and joined in the wall between them.
+- The camera stands kilometres off and is not a parallel one (pitfalls.md, "Working": the engine mirrors the bounced light under it). Draw each zone alone, without its neighbours.
+
 ## Checks for a zone
 
 1. `--check-only` on its script. 2. The plan's `audit()`. 3. The reach half of the walk test (`-- --part=reach`, half a minute).

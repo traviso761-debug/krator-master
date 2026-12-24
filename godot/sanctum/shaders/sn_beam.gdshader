@@ -20,7 +20,7 @@ void fragment() {
 	float f = abs(dot(normalize(NORMAL), VIEW));
 	vec3 q = wp * scale + vec3(0.11, -0.05, 0.07) * TIME;
 	float n = vn(q) * 0.6 + vn(q * 2.7 + 4.0) * 0.4;
-	float near = PROJECTION_MATRIX[3][3] > 0.5 ? 10.0 : smoothstep(1.5, 9.0, -VERTEX.z);      // (in a section the cut runs along it, and there it is the line the drawing is about)
+	float near = PROJECTION_MATRIX[1][1] > 40.0 ? 10.0 : smoothstep(1.5, 9.0, -VERTEX.z);      // (in a section the cut runs along it, and there it is the line the drawing is about)
 	float up = rise > 0.0 ? smoothstep(0.0, rise, -UV.y) : 1.0;
 	ALBEDO = col * k * dens * f * f * (0.45 + 1.1 * n) * near * up;
 }
