@@ -1897,6 +1897,7 @@ static func attach_to_walker(parent_node: Node3D, foot_offset_y: float = 0.0, fa
 		fallback_mesh.visible = false
 	if parent_node != null:
 		parent_node.add_child(rig)
+		parent_node.add_to_group(&"k_trampler")
 	rig.reload_from_active_preset()
 	return rig
 
@@ -1912,6 +1913,12 @@ class WalkerAvatarRig extends Node3D:
 	var current_yaw: float = 0.0
 	var current_clip: String = "idle"
 	var _yaw_initialized: bool = false
+	const KCharLocomotionScript := preload("res://krator/character/kchar_locomotion.gd")
+	var _yaw_prev: float = 0.0
+	var loco_blend: bool = true           # the speed blend (idle, walk, jog, run) and the lean; off = one clip, rate matched
+	var foot_ik: bool = true              # the feet placed on stairs and slopes (KCharFootIK)
+	var ground_query := Callable()        # Callable(world: Vector3) -> float: a host whose ground is not a collider sets it
+	var loco: Dictionary = {}             # the last KCharLocomotion result (clip, rate, slip): for a HUD or a test
 
 	func reload_from_active_preset() -> void:
 		var api: Script = _api if _api != null else load("res://krator/player_avatar.gd")
@@ -1995,28 +2002,42 @@ class WalkerAvatarRig extends Node3D:
 		else:
 			rotation = Vector3(0.0, current_yaw, 0.0)
 
-		var want_clip := idle_clip if idle_clip != "" else "idle"
-		var anim_speed_scale := 1.0
-		if h_spd >= 0.25:
-			var wants_run := is_sprinting or h_spd > 8.5
-			if wants_run and fig.player != null and fig.player.has_animation("run"):
-				want_clip = "run"
-				anim_speed_scale = clampf(h_spd / 8.8, 0.82, 1.50)
-			else:
-				want_clip = "walk"
-				anim_speed_scale = clampf(h_spd / 5.4, 0.72, 1.80)
-
-		var resolved_clip := want_clip
-		if fig.player != null and not fig.player.has_animation(resolved_clip):
-			resolved_clip = "walk" if (want_clip == "run" and fig.player.has_animation("walk")) else "idle"
-
-		if fig._clip != resolved_clip:
+		# the clip and its rate follow the body's own ground speed (KCharLocomotion: speed over the clip's root_speed,
+		# so the feet do not slide), whatever the walker's speeds are; is_sprinting no longer chooses the clip
+		var step_dt := clampf(dt, 0.0, 0.05)
+		if fig.seated_legs():
 			fig.seat_legs("")
-			fig.play(resolved_clip)
-			current_clip = resolved_clip
+		loco = fig.loco_set(h_spd, loco_blend, idle_clip if idle_clip != "" else "idle")
+		current_clip = fig._clip
+		var yaw_rate := wrapf(current_yaw - _yaw_prev, -PI, PI) / dt if dt > 1e-4 else 0.0
+		_yaw_prev = current_yaw
+		if absf(yaw_rate) > 12.0:               # the first frame shown, a snap of the yaw: no turn to lean into
+			yaw_rate = 0.0
+		fig.lean = KCharLocomotionScript.lean_angle(h_spd, yaw_rate) if loco_blend else 0.0
+		fig.foot_ik = foot_ik
+		fig.foot_ik_hold = false
+		if not fig.foot_ground.is_valid() or fig.foot_ground.get_object() == self:
+			fig.foot_ground = ground_query if ground_query.is_valid() else Callable(self, "_ray_ground")
 
 		fig.cloth = true
-		fig._process(clampf(dt, 0.0, 0.05) * anim_speed_scale)
+		fig._process(step_dt)
+
+	## the ground under a world point, by a ray against what the walker's body stands on (its collision mask): floors
+	## indoors and stairs count. NAN where nothing is within reach of a foot
+	func _ray_ground(wp: Vector3) -> float:
+		if not is_inside_tree():
+			return NAN
+		var w3 := get_world_3d()
+		if w3 == null or w3.direct_space_state == null:
+			return NAN
+		var y0 := global_position.y
+		var q := PhysicsRayQueryParameters3D.create(Vector3(wp.x, y0 + 0.55, wp.z), Vector3(wp.x, y0 - 0.65, wp.z))
+		var body := get_parent() as CollisionObject3D
+		if body != null:
+			q.collision_mask = body.collision_mask
+			q.exclude = [body.get_rid()]
+		var hit := w3.direct_space_state.intersect_ray(q)
+		return float((hit["position"] as Vector3).y) if not hit.is_empty() else NAN
 
 	func sync_mounted(
 		dt: float,
@@ -2046,5 +2067,7 @@ class WalkerAvatarRig extends Node3D:
 				fig.play("sit")
 			fig.seat_legs("sit")
 			current_clip = "sit"
+		fig.foot_ik_hold = true                # riding: the saddle has the legs
+		fig.lean = 0.0
 		fig.cloth = true
 		fig._process(clampf(dt, 0.0, 0.05))

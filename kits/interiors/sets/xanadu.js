@@ -38,8 +38,8 @@
     extra: 6
   }, ['sanctum', 'wheel house', 'offering hall', 'inner court', 'protectors', 'ancestors hall', 'founders', 'shrine', 'audience'], 1.8);
   xaKind('xa_prism_work', {
-    require: [{ need: 'optical bench', types: ['workstation'], n: 1 }, { need: 'colour shelves', types: ['shelf'], n: 1 }],
-    optional: [{ types: ['workstation'], max: 2 }, { types: ['monument', 'shrine'], max: 2 }, { types: ['desk', 'table'], max: 2 }, { types: ['rack', 'storage'], max: 2 }, { types: ['lamp'], max: 2 }, SURFACE],
+    require: [{ need: 'optical bench', types: ['workstation'], n: 1 }, { need: 'colour shelves', types: ['shelf', 'rack'], n: 1 }],
+    optional: [{ types: ['workstation'], max: 2 }, { types: ['statue', 'monument', 'shrine'], max: 2 }, { types: ['screen', 'banner'], max: 2 }, { types: ['desk', 'table'], max: 2 }, { types: ['rack', 'storage'], max: 2 }, { types: ['lamp'], max: 2 }, SURFACE],
     extra: 5
   }, ['prism workshop', 'prism gallery', 'shrine bow', 'colour library', 'workshop', 'library', 'study'], 1.5);
   xaKind('xa_assay', {
@@ -456,12 +456,55 @@
     rooms: [{ id: 'stable', kind: 'stable', poly: rect(14, 16.2), y: 0.07, h: 4.6,
       doors: [{ at: [0, 8.1], w: 3.4, swing: 'none' }, { at: [0, -8.1], w: 3.4, swing: 'none' }] }] });
 
+  /* ================================================================ homes, shrines & garden tiles (88m-xa-homes-shrines.js, 88n-xa-garden-pieces.js) */
+  add({ key: 'xa_poor_d', name: 'One-room house', wealth: POOR, types: SF, lot: [10, 10],
+    bodies: [stack(0, -1.2, 5, 4.4, [2.6], { y: 0.35, wall: 0.3, doors: [{ at: [-1.1, 1.0], w: 0.9 }], program: ['cottage'] })],
+    note: 'one battered earth room behind its low rubble yard wall; variant 1\'s open lean-to byre stays outside' });
+  add({ key: 'xa_mid_d', name: 'Roof-court house', wealth: MID, types: SF, lot: [18, 16],
+    bodies: [stack(0, -1.2, 10, 9, [3.1], { id: 'ground', y: 0.4, doors: [{ at: [-1.5, 3.3], w: 1.1 }], program: ['living', 'kitchen', 'store'] }),
+      stack(0, -2.89, 8.4, 4.4, [2.9], { id: 'upper', y: 3.85, wall: 0.35, doors: [{ at: [-3.0, -0.69], w: 0.95 }], program: ['bedroom', 'bedroom'] })],
+    note: 'the ground storey and the set-back upper storey reached by the exterior stone stair onto the front roof terrace' });
+  skip('xa_rich_d', 'Haveli', SF, 'four two-storey curtain-wedge ranges (xWallW / xWallE) round a closed chowk: not drawn through xnWall / vB');
+  add({ key: 'xa_lhakhang', name: 'Village temple', wealth: CIVIC, types: ['religious'], lot: [20, 22],
+    bodies: [stack(0, -2.6, 10, 8, [4.0], { y: 0.8, doors: [{ at: [0, 1.4], w: 1.6 }], program: ['xa_theodiga', 'shrine'] })],
+    note: 'the whitewashed village prayer hall behind its painted-column portico; the red crowning turret on the roof stays solid' });
+  skip('xa_stupa', 'Great chorten', ['religious'], 'a solid stepped reliquary chorten on its kora terrace');
+  skip('xa_wheel_house', 'Prayer-wheel house', ['religious'], 'a 2.1 m spinning prayer wheel in an open pavilion, a small drum chapel or a ten-drum shed gallery');
+  ['xa_garden_walk', 'xa_garden_beds', 'xa_planters', 'xa_garden_gate', 'xa_screen_wall', 'xa_baradari', 'xa_stepped_tank'].forEach(function (k) {
+    skip(k, k, ['infrastructure'], 'an open garden walk, bed, planter, gate, screen, pavilion or kund');
+  });
+
   /* ================================================================ the Palopó repaints (88-xa-dress.js): the base's rooms */
   ['xa_poor_a', 'xa_poor_b', 'xa_poor_c', 'xa_mid_a', 'xa_mid_b', 'xa_mid_c', 'xa_rich_a', 'xa_rich_b', 'xa_rich_c', 'xa_shops', 'xa_bath', 'xa_temple',
     'xa_house_turk_a', 'xa_house_turk_b', 'xa_shop_turk_a', 'xa_shop_turk_b', 'xa_andean_mid', 'xa_andean_rich'].forEach(function (k) {
     const b = L.find(function (it) { return it.key === k; });
     L.push({ key: k + '_palopo', name: b.name + ' (Palopó paint)', like: k });
   });
+
+  /* ================================================================ Gihon's sacred dresses & badgir wind-catcher twins (88f, 88h) */
+  L.push({ key: 'xa_grand_temple_gold', name: 'Grand Temple (gold and opal)', like: 'xa_grand_temple' });
+  L.push({ key: 'xa_monastery_white', name: 'Monastery (White Monastery)', like: 'xa_monastery' });
+  L.push({ key: 'xa_monastery_violet', name: 'Monastery (Violet Storm daughter house)', like: 'xa_monastery' });
+  ['xa_poor_b', 'xa_mid_a', 'xa_mid_b', 'xa_rich_a', 'xa_rich_c', 'xa_house_turk_a', 'xa_house_turk_b'].forEach(function (k) {
+    const b = L.find(function (it) { return it.key === k; });
+    if (b) L.push({ key: k + '_badgir', name: b.name + ' (wind-catcher)', like: k });
+  });
+
+  /* ================================================================ harbour warehouse & customs house (88f, 88g) */
+  add({ key: 'xa_harbour_warehouse', name: 'Harbour warehouse', wealth: MID, types: ['industry', 'market/shop'], lot: [33, 24],
+    bodies: [blocks(0, 0, [[30, 16, 4.4], [29.6, 15.6, 3.4]], { y: 0.5, doors: [{ at: [0, 8], w: 2.8 }],
+      program: [['store', 'store', 'counting_house'], ['store', 'store']] })],
+    note: 'ground stone bay storey (4.4 m) and loft storey (3.4 m) under tiled gable roof' });
+  add({ key: 'xa_harbour_warehouse#1', name: 'Harbour warehouse (two loft storeys)', wealth: MID, types: ['industry', 'market/shop'], lot: [33, 24],
+    bodies: [blocks(0, 0, [[30, 16, 4.4], [29.6, 15.6, 3.4], [29.6, 15.6, 3.4]], { y: 0.5, doors: [{ at: [0, 8], w: 2.8 }],
+      program: [['store', 'store', 'counting_house'], ['store', 'store'], ['store', 'store']] })],
+    note: 'variant 1: ground stone bay storey plus two loft storeys' });
+  L.push({ key: 'xa_harbour_warehouse#2', name: 'Harbour warehouse (timber arcade)', like: 'xa_harbour_warehouse' });
+  add({ key: 'xa_customs_house', name: 'Customs house', wealth: CIVIC, types: ['civic', 'infrastructure'], lot: [22, 18],
+    bodies: [stack(0, -3, 12, 8, [3.4, 3.0], { id: 'house', y: 0.4, doors: [{ at: [0, 1], w: 1.6 }],
+        program: [['counting_house', 'antechamber'], ['office', 'study']] }),
+      stack(-8.4, -2, 4.4, 5, [3.0], { id: 'tally', y: 0, doors: [{ at: [-8.4, 0.5], w: 1.2 }], program: ['office'] })],
+    note: 'two-storey customs house on its 0.4 m plinth and the tally office beside it' });
 
   IX.sets.add({ set: 'xanadu', title: 'Xanadu: the Sultanate', culture: 'xanadu', items: L });
 })(KratorInteriors);

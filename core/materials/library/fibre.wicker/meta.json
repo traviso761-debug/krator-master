@@ -6,32 +6,40 @@
  },
  "processing": {
   "log": {
+   "key_share": 0.2625,
+   "pattern_crop": [
+    776,
+    777
+   ],
    "seam_after": [
-    5.336,
-    1.261
+    0.927,
+    0.792
    ],
    "seam_before": [
-    11.402,
-    9.729
+    7.692,
+    9.856
    ],
    "source_size": [
-    1254,
-    1254
+    958,
+    958
    ]
   },
   "options": {
    "band": 0.06,
    "dark_gloss": 0.0,
-   "delight": 0.6,
+   "delight": 0.0,
    "height_soften": 0.8,
    "invert_height": false,
    "keep_aspect": false,
-   "lift": 0.1,
+   "key": "#ff00ff",
+   "key_fill": "#211a14",
+   "lift": 0.0,
    "mute": 0.0,
    "normal_strength": 1.0,
-   "pattern": false,
+   "pattern": true,
    "rough": 0.75,
    "rough_var": 0.2,
+   "seam_axes": "xy",
    "size": 1024
   },
   "script": "tools/textures/process.py",
@@ -50,6 +58,8 @@
   "tint": false
  },
  "source": {
+  "derived_from": "the earlier library albedo.jpg (the delivered PNG, sha1 above, is not on the drive), its first 66 px of rows and columns (the old cross-fade, which blended magenta into the cane) cut off; 2026-12-16: the magenta key unmixed to the gap colour, the lattice cropped to its own period",
+  "derived_sha1": "a55173e3e7b9147fb12d653ff7e7a082bed44667",
   "file": "fibre.wicker.png",
   "generator": "ChatGPT image generation, Oct 2026",
   "licence": "generated for this project by its owner",

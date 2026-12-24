@@ -209,7 +209,7 @@ static func build_landforms_culture_and_trade(
 			var gy_o := float(sampler.call("terrain_h", ox, oz))
 			var omi := MeshInstance3D.new()
 			omi.name = "DeepKomatiiteObsidianSpire_%d" % oi
-			omi.mesh = OrganicLoft.build_bevelled_rock_mesh(Vector3(4.8, 6.5 + float(oi % 3) * 2.8, 7.6), 0.12, mats["obsidian_crust"] as Material, 1401 + oi)
+			omi.mesh = OrganicLoft.build_bevelled_rock_mesh(Vector3(4.8, 6.5 + float(oi % 3) * 2.8, 7.6), 0.12, mats["komatiite" if oi % 3 != 0 else "obsidian_crust"] as Material, 1401 + oi)
 			omi.position = Vector3(ox, gy_o - 3.2, oz)
 			omi.rotation.y = float(oi) * 0.72
 			grp.add_child(omi)

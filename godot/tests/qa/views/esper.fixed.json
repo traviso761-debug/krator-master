@@ -1,0 +1,412 @@
+{
+	"format": "krator-random-views",
+	"version": 1,
+	"view_scene": "esper",
+	"views": [
+		{
+			"id": "fixed-c0-street",
+			"scene": "res://esper.tscn",
+			"seed": "krator-fixed-1",
+			"cluster": 0,
+			"group": "street",
+			"band": "day",
+			"hour": 11.44,
+			"cluster_at": "Esper — the walled town and caravan stop on the Bruk cedra",
+			"commit": "d4d96b6c3",
+			"scene_args": [],
+			"feet": [
+				-0.687,
+				762.659,
+				-24.597
+			],
+			"eye": [
+				-0.687,
+				764.279,
+				-24.597
+			],
+			"yaw": -0.2564,
+			"pitch": -0.0218,
+			"fov": 66.0,
+			"near": "Esper — the walled town and caravan stop on the Bruk cedra",
+			"set": "fixed"
+		},
+		{
+			"id": "fixed-c0-near_settlement",
+			"scene": "res://esper.tscn",
+			"seed": "krator-fixed-1",
+			"cluster": 0,
+			"group": "near_settlement",
+			"band": "dusk",
+			"hour": 17.65,
+			"cluster_at": "Esper — the walled town and caravan stop on the Bruk cedra",
+			"commit": "d4d96b6c3",
+			"scene_args": [],
+			"feet": [
+				384.696,
+				769.899,
+				-326.376
+			],
+			"eye": [
+				384.696,
+				771.519,
+				-326.376
+			],
+			"yaw": 2.2541,
+			"pitch": -0.075,
+			"fov": 66.0,
+			"near": "Esper — the walled town and caravan stop on the Bruk cedra",
+			"set": "fixed"
+		},
+		{
+			"id": "fixed-c0-open_country",
+			"scene": "res://esper.tscn",
+			"seed": "krator-fixed-1",
+			"cluster": 0,
+			"group": "open_country",
+			"band": "dawn",
+			"hour": 6.11,
+			"cluster_at": "Esper — the walled town and caravan stop on the Bruk cedra",
+			"commit": "d4d96b6c3",
+			"scene_args": [],
+			"feet": [
+				968.048,
+				812.74,
+				-2077.489
+			],
+			"eye": [
+				968.048,
+				814.36,
+				-2077.489
+			],
+			"yaw": -0.6349,
+			"pitch": -0.0462,
+			"fov": 66.0,
+			"near": "",
+			"set": "fixed"
+		},
+		{
+			"id": "fixed-c0-water",
+			"scene": "res://esper.tscn",
+			"seed": "krator-fixed-1",
+			"cluster": 0,
+			"group": "water",
+			"band": "day",
+			"hour": 9.78,
+			"cluster_at": "Esper — the walled town and caravan stop on the Bruk cedra",
+			"commit": "d4d96b6c3",
+			"scene_args": [],
+			"feet": [
+				-2662.119,
+				788.374,
+				-957.774
+			],
+			"eye": [
+				-2662.119,
+				789.994,
+				-957.774
+			],
+			"yaw": -0.1331,
+			"pitch": -0.0617,
+			"fov": 66.0,
+			"near": "the leat, water 7 m off",
+			"set": "fixed"
+		},
+		{
+			"id": "fixed-c0-high_ground",
+			"scene": "res://esper.tscn",
+			"seed": "krator-fixed-1",
+			"cluster": 0,
+			"group": "high_ground",
+			"band": "night",
+			"hour": 0.32,
+			"cluster_at": "Esper — the walled town and caravan stop on the Bruk cedra",
+			"commit": "d4d96b6c3",
+			"scene_args": [],
+			"feet": [
+				30.343,
+				829.8,
+				-2813.673
+			],
+			"eye": [
+				30.343,
+				831.42,
+				-2813.673
+			],
+			"yaw": -1.4421,
+			"pitch": -0.1071,
+			"fov": 66.0,
+			"near": "62 m over the ground round it",
+			"set": "fixed"
+		},
+		{
+			"id": "fixed-c1-street",
+			"scene": "res://esper.tscn",
+			"seed": "krator-fixed-1",
+			"cluster": 1,
+			"group": "street",
+			"band": "dusk",
+			"hour": 16.91,
+			"cluster_at": "Esper — the walled town and caravan stop on the Bruk cedra",
+			"commit": "d4d96b6c3",
+			"scene_args": [],
+			"feet": [
+				-126.031,
+				760.252,
+				149.951
+			],
+			"eye": [
+				-126.031,
+				761.872,
+				149.951
+			],
+			"yaw": 2.1113,
+			"pitch": -0.0975,
+			"fov": 66.0,
+			"near": "Esper — the walled town and caravan stop on the Bruk cedra",
+			"set": "fixed"
+		},
+		{
+			"id": "fixed-c1-near_settlement",
+			"scene": "res://esper.tscn",
+			"seed": "krator-fixed-1",
+			"cluster": 1,
+			"group": "near_settlement",
+			"band": "dawn",
+			"hour": 6.08,
+			"cluster_at": "Esper — the walled town and caravan stop on the Bruk cedra",
+			"commit": "d4d96b6c3",
+			"scene_args": [],
+			"feet": [
+				-527.783,
+				765.874,
+				65.468
+			],
+			"eye": [
+				-527.783,
+				767.494,
+				65.468
+			],
+			"yaw": -2.138,
+			"pitch": -0.0248,
+			"fov": 66.0,
+			"near": "Esper — the walled town and caravan stop on the Bruk cedra",
+			"set": "fixed"
+		},
+		{
+			"id": "fixed-c1-open_country",
+			"scene": "res://esper.tscn",
+			"seed": "krator-fixed-1",
+			"cluster": 1,
+			"group": "open_country",
+			"band": "day",
+			"hour": 15.28,
+			"cluster_at": "Esper — the walled town and caravan stop on the Bruk cedra",
+			"commit": "d4d96b6c3",
+			"scene_args": [],
+			"feet": [
+				2044.123,
+				741.57,
+				716.465
+			],
+			"eye": [
+				2044.123,
+				743.19,
+				716.465
+			],
+			"yaw": -2.4643,
+			"pitch": -0.0131,
+			"fov": 66.0,
+			"near": "",
+			"set": "fixed"
+		},
+		{
+			"id": "fixed-c1-water",
+			"scene": "res://esper.tscn",
+			"seed": "krator-fixed-1",
+			"cluster": 1,
+			"group": "water",
+			"band": "night",
+			"hour": 3.23,
+			"cluster_at": "Esper — the walled town and caravan stop on the Bruk cedra",
+			"commit": "d4d96b6c3",
+			"scene_args": [],
+			"feet": [
+				-3487.649,
+				794.502,
+				-1539.93
+			],
+			"eye": [
+				-3487.649,
+				796.122,
+				-1539.93
+			],
+			"yaw": 2.4836,
+			"pitch": 0.0065,
+			"fov": 66.0,
+			"near": "the leat, water 8 m off",
+			"set": "fixed"
+		},
+		{
+			"id": "fixed-c1-high_ground",
+			"scene": "res://esper.tscn",
+			"seed": "krator-fixed-1",
+			"cluster": 1,
+			"group": "high_ground",
+			"band": "day",
+			"hour": 10.0,
+			"cluster_at": "Esper — the walled town and caravan stop on the Bruk cedra",
+			"commit": "d4d96b6c3",
+			"scene_args": [],
+			"feet": [
+				-51.351,
+				817.315,
+				-2318.432
+			],
+			"eye": [
+				-51.351,
+				818.935,
+				-2318.432
+			],
+			"yaw": 1.1308,
+			"pitch": -0.0319,
+			"fov": 66.0,
+			"near": "47 m over the ground round it",
+			"set": "fixed"
+		},
+		{
+			"id": "fixed-c2-street",
+			"scene": "res://esper.tscn",
+			"seed": "krator-fixed-1",
+			"cluster": 2,
+			"group": "street",
+			"band": "dawn",
+			"hour": 7.56,
+			"cluster_at": "Esper — the walled town and caravan stop on the Bruk cedra",
+			"commit": "d4d96b6c3",
+			"scene_args": [],
+			"feet": [
+				52.492,
+				760.707,
+				85.218
+			],
+			"eye": [
+				52.492,
+				762.327,
+				85.218
+			],
+			"yaw": -1.9973,
+			"pitch": 0.0868,
+			"fov": 66.0,
+			"near": "Esper — the walled town and caravan stop on the Bruk cedra",
+			"set": "fixed"
+		},
+		{
+			"id": "fixed-c2-near_settlement",
+			"scene": "res://esper.tscn",
+			"seed": "krator-fixed-1",
+			"cluster": 2,
+			"group": "near_settlement",
+			"band": "day",
+			"hour": 15.17,
+			"cluster_at": "Esper — the walled town and caravan stop on the Bruk cedra",
+			"commit": "d4d96b6c3",
+			"scene_args": [],
+			"feet": [
+				-167.266,
+				771.182,
+				-360.464
+			],
+			"eye": [
+				-167.266,
+				772.802,
+				-360.464
+			],
+			"yaw": -2.3842,
+			"pitch": 0.0793,
+			"fov": 66.0,
+			"near": "Esper — the walled town and caravan stop on the Bruk cedra",
+			"set": "fixed"
+		},
+		{
+			"id": "fixed-c2-open_country",
+			"scene": "res://esper.tscn",
+			"seed": "krator-fixed-1",
+			"cluster": 2,
+			"group": "open_country",
+			"band": "night",
+			"hour": 22.55,
+			"cluster_at": "Esper — the walled town and caravan stop on the Bruk cedra",
+			"commit": "d4d96b6c3",
+			"scene_args": [],
+			"feet": [
+				1079.598,
+				795.547,
+				-1500.924
+			],
+			"eye": [
+				1079.598,
+				797.167,
+				-1500.924
+			],
+			"yaw": 0.0145,
+			"pitch": -0.0131,
+			"fov": 66.0,
+			"near": "",
+			"set": "fixed"
+		},
+		{
+			"id": "fixed-c2-water",
+			"scene": "res://esper.tscn",
+			"seed": "krator-fixed-1",
+			"cluster": 2,
+			"group": "water",
+			"band": "day",
+			"hour": 12.42,
+			"cluster_at": "Esper — the walled town and caravan stop on the Bruk cedra",
+			"commit": "d4d96b6c3",
+			"scene_args": [],
+			"feet": [
+				-4695.917,
+				807.035,
+				-2442.864
+			],
+			"eye": [
+				-4695.917,
+				808.655,
+				-2442.864
+			],
+			"yaw": -3.1339,
+			"pitch": -0.0767,
+			"fov": 66.0,
+			"near": "the leat, water 2 m off",
+			"set": "fixed"
+		},
+		{
+			"id": "fixed-c2-high_ground",
+			"scene": "res://esper.tscn",
+			"seed": "krator-fixed-1",
+			"cluster": 2,
+			"group": "high_ground",
+			"band": "dusk",
+			"hour": 16.84,
+			"cluster_at": "Esper — the walled town and caravan stop on the Bruk cedra",
+			"commit": "d4d96b6c3",
+			"scene_args": [],
+			"feet": [
+				-591.206,
+				819.701,
+				-2437.932
+			],
+			"eye": [
+				-591.206,
+				821.321,
+				-2437.932
+			],
+			"yaw": 0.4203,
+			"pitch": -0.011,
+			"fov": 66.0,
+			"near": "46 m over the ground round it",
+			"set": "fixed"
+		}
+	]
+}

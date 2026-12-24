@@ -1,0 +1,27 @@
+{
+  "datum_m": -213.501564404779,
+  "drawn": true,
+  "format": "krator-viridian-estate-ground",
+  "frame": "the estate's (the page's): x east up the hollow, z south, metres from the pin; y over the datum (the pin's ground)",
+  "from": "godot/tools/viridian_ground.gd",
+  "hi": 979.141279053348,
+  "lo": -579.303766987464,
+  "nx": 1001,
+  "nz": 751,
+  "origin_scene": [
+    14096.796875,
+    4089.8984375
+  ],
+  "origin_sphere": [
+    4000.0,
+    44000.0
+  ],
+  "rot_rad": 0.0,
+  "seat_m": 851.32,
+  "step": 8.0,
+  "table_id": "sviridian001",
+  "unit": "int16 decimetres over the datum, z rows of x",
+  "version": 1,
+  "x0": -3000.0,
+  "z0": -3000.0
+}

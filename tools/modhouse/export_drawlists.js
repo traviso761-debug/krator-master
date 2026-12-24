@@ -167,7 +167,7 @@ function checkPairs(A, E, DL, H, P, n, out) {
 
 /* the index Godot's tests and builder read: every kit with a pack in the folder */
 function writeIndex() {
-  const ks = fs.readdirSync(outDir).filter(f => /\.json(\.gz)?$/.test(f) && !/\.expect\.json$|^index\.json$|^builder\./.test(f))
+  const ks = fs.readdirSync(outDir).filter(f => /\.json(\.gz)?$/.test(f) && !/\.expect\.json$|^index\.json$|^builder\.|^furniture\./.test(f))
     .map(f => f.replace(/\.json(\.gz)?$/, '')).sort();
   fs.writeFileSync(path.join(outDir, 'index.json'), JSON.stringify({ note: 'the modular kits drawn natively (tools/modhouse/export_drawlists.js); do not edit', kits: ks }) + '\n', 'utf8');
 }

@@ -108,11 +108,11 @@ func _process(dt: float) -> bool:
 		var ms: Array = party.get("members") if party != null else []
 		var raid: Dictionary = sim.get("raid")
 		var from_ok: bool = not raid.is_empty() and (raid.get("from_v", Vector2.INF) as Vector2).distance_to(sim.get("raid_camp")) < 1.0
-		ok("said yes: a party of the player and Kamal; the band rides from the raiding camp now, the clock at real time (%s)" % ", ".join(ms.map(func(m: Node3D) -> String: return str(m.get("who")))),
-			ms.size() == 2 and str((ms[1] as Node3D).get("who")) == "Kamal" and from_ok and bool(raid.get("with_player", false)) and float(es.get("clock_rate")) == 1.0
+		ok("said yes: a party of the player and Kamal; the band rides from the raiding camp now, the clock at 1x (%s)" % ", ".join(ms.map(func(m: Node3D) -> String: return str(m.get("who")))),
+			ms.size() == 2 and str((ms[1] as Node3D).get("who")) == "Kamal" and from_ok and bool(raid.get("with_player", false)) and is_equal_approx(float(es.get("clock_rate")), KGamePace.game_min_per_s() * 60.0)
 			and str(sim.get("fight_side")) == "raiders", "raid %s, contact in %.1f min" % [str(raid.get("state", "")), float(raid.get("t_contact", 0.0)) - float(sim.get("clock_min"))])
 		talk2.call("close_talk")
-		es.set("clock_rate", 30.0)      # (to the contact sooner: the fight holds the clock to real time once it is on)
+		es.set("clock_rate", 120.0)     # (to the contact sooner: the fight holds the clock to 1x once it is on)
 		stage = 2
 		t = 0.0
 		return false

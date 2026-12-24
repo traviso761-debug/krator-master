@@ -25,7 +25,7 @@ function qnCloister(x,y,z,ry,L,dd,c,o){o=o||{};const wk=2.2,n=Math.max(2,Math.ro
 // piece, the storeys of the ranges.
 function buildQbMonastery(G,o){const V=xV(o)%8;reseed(33501+V);const W=52,D=52,P=1.2,Dr=7;
  const SP=QSPOKE[V],red=xC(SP.wall).multiplyScalar(rr(.96,1.02)),wash=xC(xPick(XPAL.wash)),stone=xC(xPick(QSTONE)),band=xC(SP.band);   /* red: the spoke's colour (QSPOKE) */
- const trim=xC(SP.trim),hr=V%2?[3.4,3.0,2.8]:[3.4,3.0];
+ const trim=xC(SP.trim),hr=[3.4,3.0];   /* equalized 2-storey cell ranges across all 8 Orders (~3,604 m2 whole vs ~3,648 m2 split halves: 1.2% spread) */
  vnReg('Great monastery (spoke '+(V+1)+', '+SP.name+(SP.house?', '+SP.house:SP.order?', '+SP.order:'')+')',0,0,30,P+16+5,{colour:SP.name.toLowerCase()});
  qnPlinth(0,0,W,D,P,0,stone);
  // the four cell ranges; the front one parted by the gate
@@ -246,13 +246,14 @@ function buildQbCaravanserai(G,o){reseed(33591+(o.v|0));const V=xV(o),W=44,D=44,
  qnPlinth(0,0,W,D,P,0,stone);
  const rs=[[0,-D/2+Dr/2,W,Dr,Math.PI],[W/2-Dr/2,0,D-2*Dr,Dr,Math.PI/2],[-W/2+Dr/2,0,D-2*Dr,Dr,-Math.PI/2]];for(const s of[-1,1])rs.push([s*(W/4+3),D/2-Dr/2,W/2-6,Dr,0]);
  for(const [x,z,L,dd,ry] of rs){const S=qnStack(x,P,z,L,dd,ry,hr,wash,'wash');
+  const du=ry===0?-Math.sign(x)*1.7:1.7;
   qnWins(x,P,z,L,dd,ry,hr,S.k,{pitch:3,ww:.75,wh:.95,trim:R.trim,left:false,right:false,from:1,val:'all'});
-  qnWins(x,P,z,L,dd,ry,hr,S.k,{pitch:3,ww:.9,wh:1.1,trim:R.trim,left:false,right:false,front:false,top:1});
+  qnWins(x,P,z,L,dd,ry,hr,S.k,{pitch:3,ww:.9,wh:1.1,trim:R.trim,left:false,right:false,front:false,top:1,skipBack:[[du-1.5,du+1.5]]});
   qnRoof(x,S.y,z,S.w,S.d,ry,wash,{parapet:.7});
   // the stables' lean-to along the court face, on posts
   const lp=loc(x,z,0,-dd/2-1.6,ry);kput('vWood',[lp[0],P+2.6,lp[1]],vQ(ry,.12,0),[L-4,.12,3.4],aged);
   const n=Math.max(2,Math.round((L-4)/3.4));for(let i=0;i<=n;i++){const p=loc(x,z,-(L-4)/2+(L-4)*i/n,-dd/2-3.1,ry);vPst('vPost',p[0],P,p[1],.08,2.3,aged);}
-  const cd=loc(x,z,ry===0?-Math.sign(x)*1.7:1.7,-dd/2,ry);qnDoor(cd[0],P,cd[1],ry+Math.PI,1.2,2.4,{c:R.trim,step:false,val:false});}   /* the range's door to the court, between two posts (a front range's toward the gate: its far end is the side range's),  (settlements/qiblai 90u: the merchants' rooms) */
+  const cd=loc(x,z,du,-dd/2,ry);qnDoor(cd[0],P,cd[1],ry+Math.PI,1.2,2.4,{c:R.trim,step:false,val:false});}   /* the range's door to the court, between two posts (a front range's toward the gate: its far end is the side range's),  (settlements/qiblai 90u: the merchants' rooms) */
  // the gate block: a tall cube with the arch through it, rooms over it, flags
  const GB=qnStack(0,P,D/2-Dr/2,12,Dr+1,0,[hr[0]+hr[1]+3],wash,'wash');vB('vDarkB',0,P,D/2-Dr/2,4,4.2,Dr+1.1,0);
  xnArch('xArchS',0,P,D/2+.52,0,5.4,5.4,.4,stone);qnWins(0,P,D/2-Dr/2,12,Dr+1,0,[hr[0]+hr[1]+3],GB.k,{pitch:2.8,ww:.85,wh:1.1,trim:R.trim,left:false,right:false,from:0,skip:[[-3,3]],sill:5.4});
@@ -311,9 +312,35 @@ function buildQbMonasteryHalf(G,o){const V=xV(o)%8;reseed(33611+V);const W=56,D=
  for(const s of[-1,1]){vB('xWashB',s*(W/4+3.5),P,D/2-.4,W/2-Dr-7,1.6,.6,0,red);vB('xBandB',s*(W/4+3.5),P+1.6,D/2-.4,W/2-Dr-7,.3,.7,0,band);qnBanner(s*5,P,D/2-1.2,3.4,null,xC(SP.wall));}   /* victory banners in the spoke's colour (a spoke banner faces a world bearing: the Rainbow Temple's) */
  qnDoor(0,P,D/2-.1,0,3.0,2.8,{c:xC(XPAL.red),step:false});xnFlight(0,0,D/2+Math.max(2,Math.round(P/.17))*.34-.1,0,5,P,'vStone',stone);
  qnPave(0,(hz+HD/2+2.6+D/2)/2,W-2*Dr-2,D/2-(hz+HD/2+2.6)-1,0,P);xnSkipRng((3)*4);}
+// ---------------------------------------------------------------- the terrace cell range and college ranges (promoted from settlements/opal-ford 89q8)
+function buildQbCellRange(G,o){reseed(33621+(o.v|0));const L=o.len==null?48:o.len,D=6.6,P=.5,H=3.2,n=Math.max(2,Math.round(L/4));
+ const S=QSPOKE[o.sp==null?4:o.sp%8],wall=xC(S.wall),trim=xC(S.trim),band=xC(S.band),wash=xC(xPick(XPAL.wash)),stone=xC(xPick(QSTONE));
+ vnReg('Range of cells',0,0,L/2,P+H+1.4);
+ qnPlinth(0,0,L,D+3.2,P,0,stone);const z0=-1.5;
+ const St=qnStack(0,P,z0,L,D,0,[H],wall,'wash',xC(XPAL.white));
+ qnWins(0,P,z0,L,D,0,[H],St.k,{pitch:L/n,ww:.7,wh:1.0,kind:'lit',trim,left:false,right:false,back:false,val:'all'});
+ for(let i=0;i<n;i++){const u=-L/2+L*(i+.5)/n+.85;qnDoor(u,P,z0+D/2,0,.9,2.1,{c:trim,step:false});}
+ qnRoof(0,St.y,z0,St.w,St.d,0,wash,{band,parapet:.45});
+ qnCloister(0,P,z0,0,L-.8,D,wash,{band,drums:true});}
+
+function buildQbCollegeRange(G,o){reseed(33631+(o.v|0));const L=o.len==null?50:o.len,D=11.6,P=.7,hs=[3.4,3.0],n=Math.max(1,Math.round(L/14));
+ const S=QSPOKE[o.sp==null?4:o.sp%8],wall=xC(S.wall),trim=xC(S.trim),band=xC(S.band),wash=xC(xPick(XPAL.wash)),stone=xC(xPick(QSTONE));
+ vnReg('College range',0,0,L/2,P+6.4+1.6);
+ qnPlinth(0,0,L,D+3,P,0,stone);const z0=-1.3;
+ const St=qnStack(0,P,z0,L,D,0,hs,wall,'wash',xC(XPAL.white));
+ qnWins(0,P,z0,L,D,0,hs,St.k,{pitch:2.6,ww:.8,wh:1.05,kind:'lit',trim,left:false,right:false,val:'all',skip:[]});
+ for(let i=0;i<n;i++){const u=-L/2+L*(i+.5)/n;qnDoor(u,P,z0+D/2,0,1.6,2.6,{c:xC(XPAL.red),step:false});}
+ const top=qnRoof(0,St.y,z0,St.w,St.d,0,wash,{band,parapet:.6});
+ qnCloister(0,P,z0,0,L-1,D,wash,{band});
+ for(const s of[-1,1])qnFlags([s*L*.3,top,z0],[s*(L/2-.4),top,z0+D/2-.3]);}
+
 QB.def({key:'qb_monastery_half',name:'Great monastery (astride its avenue)',family:'Sacred — the monasteries',tags:QTAG('civic',['religious','multi-family dwelling'],{job:'worship',note:'a half of an axial spoke\'s monastery, the avenue between the halves (o.v the spoke)'}),w:56,d:35,h:24,fw:56,fd:32,nv:8,build:buildQbMonasteryHalf});
 QB.def({key:'qb_monastery',name:'Great monastery',family:'Sacred — the monasteries',tags:QTAG('civic',['religious','multi-family dwelling'],{job:'worship',note:'one of the eight, a spoke of the wheel (o.v 0-7); names asked of the owner'}),w:52,d:56,h:28,fw:52,fd:52,nv:8,build:buildQbMonastery});
 QB.def({key:'qb_college',name:"Grammarians' college",family:'Sacred — the monasteries',tags:QTAG('civic',['religious','civic'],{job:'scribing'}),w:34,d:36,h:20,fw:34,fd:32,build:buildQbCollege});
+QB.def({key:'qb_cell_range',name:'Range of cells',family:'Sacred — the monasteries',tags:QTAG('civic',['religious','multi-family dwelling'],{job:'worship',note:'twelve cloistered cells along a terrace'}),w:48,d:10,h:6,fw:48,fd:6.6,build:(G,o)=>buildQbCellRange(G,Object.assign({len:48},o))});
+QB.def({key:'qb_college_range',name:'College range (house of studies)',family:'Sacred — the monasteries',tags:QTAG('civic',['religious','civic'],{job:'scribing',note:'cloistered two-storey house of studies range (80 m)'}),w:80,d:15,h:9,fw:80,fd:11.6,build:(G,o)=>buildQbCollegeRange(G,Object.assign({len:80},o))});
+QB.def({key:'qb_college_range_m',name:'College range (house of studies, side)',family:'Sacred — the monasteries',tags:QTAG('civic',['religious','multi-family dwelling'],{job:'scribing'}),w:50,d:15,h:9,fw:50,fd:11.6,build:(G,o)=>buildQbCollegeRange(G,Object.assign({len:50},o))});
+QB.def({key:'qb_college_range_s',name:'College range (house of studies, gate side)',family:'Sacred — the monasteries',tags:QTAG('civic',['religious','multi-family dwelling'],{job:'scribing'}),w:31,d:15,h:9,fw:31,fd:11.6,build:(G,o)=>buildQbCollegeRange(G,Object.assign({len:31},o))});
 QB.def({key:'qb_gate_temple',name:'Gate temple',family:'Sacred — the kora',tags:QTAG('civic',['religious']),w:17,d:20,h:20,fw:17,fd:15.8,build:buildQbGateTemple});
 QB.def({key:'qb_chorten',name:'Chorten',family:'Sacred — the kora',tags:QTAG('civic',['religious'],{landmark:true}),w:12,d:12,h:12,fw:11,fd:11,build:buildQbChorten});
 QB.def({key:'qb_kora_arcade',name:'Kora arcade',family:'Sacred — the kora',tags:QTAG('civic',['religious','infrastructure']),w:24.4,d:6,h:5,fw:24.4,fd:3.6,build:buildQbKoraArcade});

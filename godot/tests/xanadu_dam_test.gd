@@ -14,7 +14,8 @@ extends SceneTree
 ##     there, none below the dam (negatives: past the clip its box reaches ground under the level; the floor below the dam lies
 ##     under the level, so a box reaching it would drown it); the page's pool at the foot in the lakes' material (negative: the
 ##     page's own colour is off it);
-##   - the region's Ālph stops in the block, runs again below it;
+##   - the region's Ālph stops in the block, runs again below it; its drawn ribbon runs from the cascade's foot, unbroken, on the
+##     page's river's course (negative: without the lead it starts 300 m and more below the foot);
 ##   - the page's faces and sheets removed and the dam spanning the cut, its ends in the walls (negative: at the old 0.5 it stops
 ##     short of them);
 ##   - the clergy's levels (xanadu/xa_theodiga.gd) mounted with it at scale 1, under the Dome's deck and over the cut ground
@@ -22,6 +23,8 @@ extends SceneTree
 const XaDam := preload("res://xanadu/xa_dam.gd")
 const XaRegion := preload("res://krator/xa_region_ground.gd")
 const XaTheodiga := preload("res://xanadu/xa_theodiga.gd")
+const BEND_MAX := 4.5                 # the walls' foot: the most its slope bends in 4 m (m), below the dam (the 4 m grid draws a crease as
+                                      # teeth: 280 m before the fillet; at 4.1 the RTX shot of the gorge floor reads smooth, 2026-12-14)
 
 var scene: Node3D = null
 var fails := 0
@@ -35,6 +38,47 @@ func ok(name: String, good: bool, detail: String = "") -> void:
 	else:
 		fails += 1
 	print(("PASS  " if good else "FAIL  "), name, ("  (" + detail + ")") if detail != "" else "")
+
+
+## q (the dam's frame) inside one of Theodiga's landform records' outlines, or within `grow` of one
+## the Ālph's runs against the cascade's foot hp: (how far the nearest run's first row stands from it, the worst gap between
+## that run's rows down to 600 m past the dam's block)
+func _lead_measure(region: RefCounted, S: Dictionary, hp: Vector2) -> Vector2:
+	if S.is_empty():
+		return Vector2(INF, INF)
+	var best := INF
+	var best_run: Array = []
+	for r_v: Variant in (region.call("stream_runs", S) as Array):
+		var r: Array = r_v
+		var d0 := Vector2(float(r[0][0]), float(r[0][1])).distance_to(hp)
+		if d0 < best:
+			best = d0
+			best_run = r
+	var gap := 0.0
+	for i in range(1, best_run.size()):
+		var q: Vector2 = region.call("dam_uw", float(best_run[i][0]), float(best_run[i][1]))
+		if q.y > XaRegion.DAM_W1 + 600.0:
+			break
+		gap = maxf(gap, Vector2(float(best_run[i][0]), float(best_run[i][1])).distance_to(Vector2(float(best_run[i - 1][0]), float(best_run[i - 1][1]))))
+	return Vector2(best, gap)
+
+
+func _in_landforms(region: RefCounted, q: Vector2, grow: float) -> bool:
+	var T: Dictionary = region.get("terrace")
+	if T.is_empty():
+		return false
+	for R: Dictionary in (T["benches"] as Array) + (T["lays"] as Array):
+		if float(region.call("_poly_sd", R["poly"], q)) <= grow:
+			return true
+	return false
+
+
+## q (the dam's frame) 5 m or more inside Theodiga's shelf
+func _in_landforms_shelf(region: RefCounted, q: Vector2) -> bool:
+	for B: Dictionary in ((region.get("terrace") as Dictionary).get("benches", []) as Array):
+		if str(B["id"]) == "lf_theodiga_shelf" and float(region.call("_poly_sd", B["poly"], q)) <= -5.0:
+			return true
+	return false
 
 
 func _initialize() -> void:
@@ -112,8 +156,9 @@ func _process(_dt: float) -> bool:
 	for wi3 in range(int(XaRegion.DAM_D0), int(XaRegion.DAM_D1) + 1, 17):
 		for sg: float in [-1.0, 1.0]:
 			for ui3 in range(250, 386, 15):
-				# (the crest terrace is cut there on purpose, on the east: A+; its own checks are below)
-				if sg > 0.0 and float(wi3) > XaRegion.TH_TERRACE_W0 - XaRegion.TH_TERRACE_EASE and float(wi3) < XaRegion.TH_TERRACE_W1 + XaRegion.TH_TERRACE_EASE:
+				# (Theodiga's shelf and its slope are cut there on purpose, on the east, and eased out past their outlines: edit
+				# 5.1e54's records; their own checks are tests/xanadu_theodiga_shelf_test.gd)
+				if sg > 0.0 and _in_landforms(region, Vector2(ui3, float(wi3)), XaRegion.TH_LF_EASE):
 					continue
 				var p3 := c + n * (sg * ui3) + d * float(wi3)
 				var g3 := float(region.call("height_at", p3.x, p3.y))
@@ -152,6 +197,36 @@ func _process(_dt: float) -> bool:
 				steep_away = maxf(steep_away, stl)
 	ok("the walls lay back away from the dam (250 m up and down the canyon: steepest under 6 m/m)", steep_away < 6.0, "%.1f m/m" % steep_away)
 	ok("  negative: where the dam meets them they stand sheer", steep_at > 15.0, "%.1f m/m" % steep_at)
+
+	# THE WALLS' FOOT ON THE GRID (krator/xa_region_ground.gd, the 2026-12-14 gorge-floor shot's sawtooth): the ground is drawn on a
+	# 4 m grid oblique to the dam's frame, so a crease or a step along the floor's edge is drawn as teeth. On the gorge's floor below
+	# the dam, from 80 m past its toe (the fill's run full there) to the block's end (past it the cut eases into the drawn V: the
+	# check below), both walls (above the dam the reservoir stands at them), the slope across the foot (the floor's edge to 48 m up
+	# the wall; its brink, where the cut meets the drawn plateau, is a cliff's own edge) bends at most BEND_MAX in 4 m
+	# (|h(u+4) - 2h(u) + h(u-4)|);
+	# negative: where the dam meets the walls (the fill's rise sheer behind its ends) the same measure finds the step
+	var bend_away := 0.0
+	var bend_at := 0.0
+	var bend_where := ""
+	var w_list: Array = [0.5 * (XaRegion.DAM_D0 + XaRegion.DAM_D1)]
+	for k in range(80, int(XaRegion.DAM_W1 - XaRegion.DAM_D1) + 1, 15):
+		w_list.append(XaRegion.DAM_D1 + float(k))
+	for wb: float in w_list:
+		for sgb: float in [-1.0, 1.0]:
+			for ub in range(int(XaRegion.DAM_UI) - 12, int(XaRegion.DAM_UI) + 48, 2):
+				var hh: Array = []
+				for o: float in [-4.0, 0.0, 4.0]:
+					var pp := c + n * (sgb * (float(ub) + o)) + d * wb
+					hh.append(float(region.call("height_at", pp.x, pp.y)))
+				var bend := absf(float(hh[2]) - 2.0 * float(hh[1]) + float(hh[0]))
+				if wb == w_list[0]:
+					bend_at = maxf(bend_at, bend)
+				elif bend > bend_away:
+					bend_away = bend
+					bend_where = "w %+d u %d" % [int(wb), int(sgb * ub)]
+	ok("the walls' foot bends gently on the grid (80 m below the dam to the block's end: at most %.1f m in 4 m)" % BEND_MAX, bend_away <= BEND_MAX,
+		"%.2f m at %s" % [bend_away, bend_where])
+	ok("  negative: where the dam meets the walls the step is found", bend_at > 50.0, "%.1f m" % bend_at)
 
 	# the cut only cuts
 	var over := 0
@@ -367,10 +442,85 @@ func _process(_dt: float) -> bool:
 		var cc := Vector3(cv.r, cv.g, cv.b) if cv is Color else (cv as Vector3)
 		if cc.distance_to(lcv) > 1e-4 or absf(float(sm.get_shader_parameter("roughness")) - 0.05) > 1e-6:
 			bad_w += 1
-	ok("the page's still water drawn as the region's lakes (their colour and roughness, under the region's water node)",
-		matched.size() >= 1 and bad_w == 0, "%s; %d off" % [str(matched), bad_w])
+	var jr: Dictionary = W.get_meta("dam_river_joined", {})
+	var pool_taken := (jr.get("removed", []) as Array).size() >= 2
+	ok("the page's still water drawn as the region's lakes (their colour and roughness, under the region's water node), its pool the Ālph's",
+		matched.size() + (1 if pool_taken else 0) >= 1 and bad_w == 0, "%s; %d off; pool taken %s" % [str(matched), bad_w, str(pool_taken)])
 	var page_col := Vector3(0.018, 0.058, 0.05)
 	ok("  negative: the page's own colour is off the lakes'", page_col.distance_to(lcv) > 0.03, "%.3f" % page_col.distance_to(lcv))
+
+	# each water drawn once: the page's water baked into its buckets (library shader) freed, the page's own water meshes kept;
+	# the negative: the buckets' labels the strip reads do name the lake at the sill among them (it would leave it otherwise)
+	var wb: Array = W.get_meta("dam_water_buckets_removed", [])
+	var bk_left := 0
+	var bk_node := W.get_node_or_null("Buckets")
+	if bk_node != null:
+		for nm_b: Variant in wb:
+			if bk_node.get_node_or_null(NodePath(str(nm_b))) != null and not (bk_node.get_node(NodePath(str(nm_b))) as Node).is_queued_for_deletion():
+				bk_left += 1
+	var wnode := W.get_node_or_null("Water")
+	var kept := wnode.find_children("*", "MeshInstance3D", true, false).size() if wnode != null else 0
+	ok("each water drawn once: the page's water baked into its buckets freed, its water meshes kept",
+		wb.size() >= 1 and bk_left == 0 and kept >= 2, "%s freed, %d left, %d water meshes kept" % [str(wb), bk_left, kept])
+	var J9: Variant = JSON.parse_string(FileAccess.get_file_as_string(XaDam.PATH))
+	var sill_named := false
+	for b9: Variant in ((J9 as Dictionary).get("buckets", []) as Array):
+		if wb.has(str(((b9 as Dictionary).get("glb", {}) as Dictionary).get("node", ""))) and str((b9 as Dictionary).get("label", "")).contains("Notch's sill"):
+			sill_named = true
+	ok("  negative: the lake at the sill is among them (a split on the comma in its name would have kept it)", sill_named)
+
+	# ONE ĀLPH FROM THE CASCADE'S FOOT (xa_dam.join_river): the region's Ālph's drawn run starts at the cascade's foot and runs
+	# with no row over 40 m from the last down to 600 m past the block; the page's river and pool are gone, the ribbon's head just
+	# under the plunge's foam. The negative: without the lead the Ālph's nearest run below the dam starts over 300 m from the foot
+	var head: Array = jr.get("head", [])
+	var Dm: Dictionary = region.get("dam")
+	var S_alph := {}
+	for S_v: Variant in (region.get("region_streams") as Array):
+		if str((S_v as Dictionary)["id"]) == XaDam.RIVER_ID:
+			S_alph = S_v
+	var hp := Vector2(float(head[0]), float(head[2])) if head.size() == 3 else Vector2(INF, INF)
+	var lead_m := _lead_measure(region, S_alph, hp)
+	var plunge := W.find_child("water_2_plunge", true, false) as MeshInstance3D
+	var py := (plunge.global_transform * plunge.get_aabb()).end.y if plunge != null else INF
+	var under_f := py - float(head[1]) if head.size() == 3 else INF
+	var gone := W.find_child(str((jr.get("removed", ["-"]) as Array)[0]), true, false) == null
+	ok("one Ālph from the cascade's foot: its run starts there and runs on unbroken; the page's river and pool removed",
+		lead_m.x < 30.0 and lead_m.y < 40.0 and gone and pool_taken and under_f > 0.0 and under_f < 0.2,
+		"start %.1f m from the foot, worst row gap %.1f m, %d lead rows, head %.2f m under the foam, removed %s" % [lead_m.x, lead_m.y, int(jr.get("rows", 0)), under_f, str(jr.get("removed", []))])
+	var lead_v: Variant = Dm.get("lead")
+	Dm.erase("lead")
+	var raw_m := _lead_measure(region, S_alph, hp)
+	if lead_v != null:
+		Dm["lead"] = lead_v
+	ok("  negative: without the lead the Ālph below the dam starts %.0f m from the cascade's foot" % raw_m.x, raw_m.x > 300.0)
+
+	# THE DAM'S SHEER WALLS LIT AS ONE FACE (xa_region_ground._wall_normal): on the 4 m grid, the steep vertices of the walls
+	# where the dam's ends sit (|u| 205 to 260, w DAM_D0 to DAM_D1) all face square across the canyon; the negative, their own
+	# normals (central differences, as the mesher takes them) turn tens of degrees from column to column
+	var spread_raw := 0.0
+	var spread_fix := 0.0
+	var n_wall := 0
+	for side: float in [-1.0, 1.0]:
+		var face := -n * side
+		for wi4 in range(int(XaRegion.DAM_D0), int(XaRegion.DAM_D1), 6):
+			for ui4 in range(205, 262, 3):
+				var g4: Vector2 = c + n * (side * ui4) + d * wi4
+				var gx := floorf(g4.x / 4.0) * 4.0
+				var gz := floorf(g4.y / 4.0) * 4.0
+				var hx0 := float(region.call("height_at", gx - 4.0, gz))
+				var hx1 := float(region.call("height_at", gx + 4.0, gz))
+				var hz0 := float(region.call("height_at", gx, gz - 4.0))
+				var hz1 := float(region.call("height_at", gx, gz + 4.0))
+				var raw := Vector3(hx0 - hx1, 8.0, hz0 - hz1).normalized()
+				if raw.y >= 0.35:
+					continue
+				n_wall += 1
+				spread_raw = maxf(spread_raw, absf(rad_to_deg(Vector2(raw.x, raw.z).angle_to(face))))
+				var fx: Vector3 = region.call("_wall_normal", gx, gz, raw)
+				spread_fix = maxf(spread_fix, absf(rad_to_deg(Vector2(fx.x, fx.z).angle_to(face))))
+	ok("the dam's sheer walls lit as one face: every steep vertex beside its ends faces square across the canyon",
+		n_wall >= 20 and spread_fix < 1.0, "%d steep vertices, worst %.2f deg off" % [n_wall, spread_fix])
+	ok("  negative: their own normals turn %.0f deg off it" % spread_raw, spread_raw > 10.0)
 	# ---------------------------------------------------------------- the clergy's levels (xanadu/xa_theodiga.gd, 2026-12-08)
 	# mounted with the ruin at the world's scale: the dam's frame at scale 1 (full-size storeys in the 0.7 shell), every unit and
 	# piece drawn; their tops under the Dome's deck (foot + 420 x 0.7); their floors over the ground where the canyon is cut
@@ -416,82 +566,78 @@ func _process(_dt: float) -> bool:
 						lv_under_neg += 1
 		ok("the levels' floors stand over the cut ground (inside the floor's edge)", n_s > 200 and lv_under == 0, "%d of %d under" % [lv_under, n_s])
 		ok("  negative: dropped 290 m (past the foot) they are under it", lv_under_neg > n_s / 4, "%d of %d" % [lv_under_neg, n_s])
-	# ---------------------------------------------------------------- the crest terrace (xa_region_ground.gd set_theodiga_terrace)
-	# A+: a floor at the crest's level beside the dam's east end, cut into the abutment and eased out at no more than 3 m/m
+	# ---------------------------------------------------------------- Theodiga's shelf (xa_region_ground.gd set_theodiga_terrace)
+	# edit 5.1e54's records (settlements/theodiga/world/landforms.json) replace the A+ crest terrace's box: the shelf on the canyon's
+	# rim strip downstream of the dam's east end, at +28 over the crest (the owner, 2026-12-14, option b: 'shrink the shelf'; it was
+	# a 0.24 km2 bench at the crest's level). Here only that it is set from the dam's crest and its floor holds it; its level, slope,
+	# ease and the quay are checked in tests/xanadu_theodiga_shelf_test.gd
 	var TR: Dictionary = region.get("terrace")
 	var crest_y := float(D["b"]) + XaDam.PAGE_CREST * XaRegion.DAM_S
-	ok("the crest terrace is set at the crest's level (the foot + the page's crest x DAM_S)", not TR.is_empty() and absf(float(TR.get("y", 0.0)) - crest_y) < 0.01,
+	ok("the shelf's records are set at the crest's level (the foot + the page's crest x DAM_S)", not TR.is_empty() and absf(float(TR.get("y", 0.0)) - crest_y) < 0.01,
 		"y %.2f, crest %.2f" % [float(TR.get("y", 0.0)), crest_y])
 	var tf_off := 0.0
 	var tf_n := 0
 	var tf_raw_over := 0
-	var t_steep := -INF
-	var t_where := ""
-	for iu in range(0, 9):
-		for iw in range(0, 7):
-			var uu := lerpf(XaRegion.TH_TERRACE_U0 + 20.0, XaRegion.TH_TERRACE_U1, iu / 8.0)
-			var ww := lerpf(XaRegion.TH_TERRACE_W0, XaRegion.TH_TERRACE_W1, iw / 6.0)
-			var pt: Vector2 = (D["c"] as Vector2) + (D["n"] as Vector2) * uu + (D["d"] as Vector2) * ww
-			tf_off = maxf(tf_off, absf(float(region.call("height_at", pt.x, pt.y)) - crest_y))
+	var shelf_at: Array = []
+	var shelf_bb := Rect2()
+	for B: Dictionary in (TR.get("benches", []) as Array):
+		if str(B["id"]) == "lf_theodiga_shelf":
+			shelf_bb = B["bb"]
+	for iu in range(0, 17):
+		for iw in range(0, 25):
+			var q := shelf_bb.position + shelf_bb.size * Vector2(iu / 16.0, iw / 24.0)
+			var pt: Vector2 = (D["c"] as Vector2) + (D["n"] as Vector2) * q.x + (D["d"] as Vector2) * q.y
+			var at: Array = region.call("theodiga_landform_at", pt.x, pt.y)
+			# (5 m inside its outline: its edge eases into the ground round it)
+			if str(at[0]) != "lf_theodiga_shelf" or not _in_landforms_shelf(region, q):
+				continue
+			shelf_at.append([pt, float(at[1])])
+			tf_off = maxf(tf_off, absf(float(region.call("height_at", pt.x, pt.y)) - float(at[1])))
 			tf_n += 1
-	# the eased band round it (its far side and its two ends along the gorge): the steepest 8 m step
-	for k in range(0, 120):
-		var side := k % 3
-		var f := float(k / 3) / 39.0
-		var u2: float
-		var w2: float
-		var du2 := Vector2.ZERO
-		if side == 0:
-			u2 = XaRegion.TH_TERRACE_U1
-			w2 = lerpf(XaRegion.TH_TERRACE_W0, XaRegion.TH_TERRACE_W1, f)
-			du2 = Vector2(1, 0)
-		elif side == 1:
-			u2 = lerpf(XaRegion.TH_TERRACE_U0 + 20.0, XaRegion.TH_TERRACE_U1, f)
-			w2 = XaRegion.TH_TERRACE_W1
-			du2 = Vector2(0, 1)
-		else:
-			u2 = lerpf(XaRegion.TH_TERRACE_U0 + 20.0, XaRegion.TH_TERRACE_U1, f)
-			w2 = XaRegion.TH_TERRACE_W0
-			du2 = Vector2(0, -1)
-		for st in range(0, int(XaRegion.TH_TERRACE_EASE / 8.0) + 2):
-			var a2: Vector2 = (D["c"] as Vector2) + (D["n"] as Vector2) * (u2 + du2.x * st * 8.0) + (D["d"] as Vector2) * (w2 + du2.y * st * 8.0)
-			var b2: Vector2 = (D["c"] as Vector2) + (D["n"] as Vector2) * (u2 + du2.x * (st + 1) * 8.0) + (D["d"] as Vector2) * (w2 + du2.y * (st + 1) * 8.0)
-			var ha := float(region.call("height_at", a2.x, a2.y))
-			var hb := float(region.call("height_at", b2.x, b2.y))
-			# only where the cut changed the ground (the drawn walls past it keep their own slope: the ease is what is checked)
-			var trk: Dictionary = region.get("terrace")
-			region.set("terrace", {})
-			var ra := float(region.call("height_at", a2.x, a2.y))
-			var rb := float(region.call("height_at", b2.x, b2.y))
-			region.set("terrace", trk)
-			# the step the cut made, over 3 m/m and steeper than the drawn ground's own there (+0.5): the 1:20 abutment's
-			# slopes run over 3 m/m where the ease meets them, and the cut is not asked to be gentler than the hill it leaves
-			if (absf(ra - ha) > 0.5 or absf(rb - hb) > 0.5) and ha >= crest_y - 1.0:
-				var t_over := absf(hb - ha) / 8.0 - maxf(3.0, absf(rb - ra) / 8.0 + 0.5)
-				if t_over > t_steep:
-					t_steep = t_over
-					t_where = "side %d, u %.0f w %.0f, %.1f m out, cut %.1f m: %.2f m/m, the drawn %.2f" % [side, u2 + du2.x * st * 8.0, w2 + du2.y * st * 8.0, st * 8.0, ra - ha, absf(hb - ha) / 8.0, absf(rb - ra) / 8.0]
-	# the raw ground there (the dam's cut and the rest, the terrace off): over the floor, or the cut did nothing
 	var keep_tr: Dictionary = TR
 	region.set("terrace", {})
-	# the negative for the ease: cut sheer (no ease), the step from the floor's far edge to the drawn ground 8 m on
-	var sheer := 0.0
-	for iw in range(0, 7):
-		var ww := lerpf(XaRegion.TH_TERRACE_W0, XaRegion.TH_TERRACE_W1, iw / 6.0)
-		var pe: Vector2 = (D["c"] as Vector2) + (D["n"] as Vector2) * (XaRegion.TH_TERRACE_U1 + 8.0) + (D["d"] as Vector2) * ww
-		sheer = maxf(sheer, (float(region.call("height_at", pe.x, pe.y)) - crest_y) / 8.0 - 3.0)
-	for iu in range(0, 9):
-		var uu := lerpf(XaRegion.TH_TERRACE_U0 + 20.0, XaRegion.TH_TERRACE_U1, iu / 8.0)
-		var pt: Vector2 = (D["c"] as Vector2) + (D["n"] as Vector2) * uu + (D["d"] as Vector2) * 30.0
-		if float(region.call("height_at", pt.x, pt.y)) > crest_y + 3.0:
+	for P: Array in shelf_at:
+		var pt: Vector2 = P[0]
+		if absf(float(region.call("height_at", pt.x, pt.y)) - float(P[1])) > 0.5:
 			tf_raw_over += 1
 	region.set("terrace", keep_tr)
-	ok("the terrace's floor is level at the crest (within 0.5 m over u %.0f..%.0f, w %.0f..%.0f)" % [XaRegion.TH_TERRACE_U0 + 20.0, XaRegion.TH_TERRACE_U1, XaRegion.TH_TERRACE_W0, XaRegion.TH_TERRACE_W1],
-		tf_n == 63 and tf_off < 0.5, "worst %.2f m" % tf_off)
-	ok("  negative: without the cut the abutment stands over it", tf_raw_over >= 5, "%d of 9" % tf_raw_over)
-	ok("the terrace's cut eases out at no more than 3 m/m, or the drawn ground's own slope there + 0.5 (where it changed the ground)", t_steep <= 0.0,
-		"worst %.2f m/m over its limit at %s" % [t_steep, t_where])
-	ok("  negative: cut sheer at its far edge it would stand over the limit", sheer > 0.0, "%.1f m/m over 3" % sheer)
+	ok("the shelf's floor holds its level (within 0.5 m at its points 5 m inside its outline)", tf_n >= 40 and tf_off < 0.5,
+		"%d points, worst %.2f m" % [tf_n, tf_off])
+	ok("  negative: without the records the rim misses the level", tf_raw_over >= tf_n / 4, "%d of %d" % [tf_raw_over, tf_n])
+	# ---------------------------------------------------------------- the distance gate (xa_dam.gd gate; the stations' xa_site_gate.gd)
+	# the levels and the town shown within 2.4 km of their boxes, hidden past 2.7 km, the gap holding the last state; the ruin never
+	var XD := load("res://xanadu/xa_dam.gd") as GDScript
+	var SG := load("res://xanadu/xa_site_gate.gd") as GDScript
+	var lv := anchor.get_node_or_null("TheodigaLevels") as Node3D
+	var tf := anchor.get_node_or_null("TheodigaTownFrame") as Node3D
+	if lv != null and tf != null:
+		var tb: Vector4 = tf.get_meta("gate_box", Vector4.ZERO)
+		var lb: Vector4 = lv.get_meta("gate_box", Vector4.ZERO)
+		ok("the levels and the town are registered with their boxes (the town's from its lots)", lv.has_meta("gate_box") and tf.has_meta("gate_box")
+			and tb.z - tb.x > 500.0 and tb.w - tb.y > 500.0 and lb.z - lb.x > 500.0, "town %s, levels %s" % [tb, lb])
+		var at := func(d_m: float) -> Vector3:   # a point d_m beyond the far one of the two boxes, upstream (dam frame -w) in global space
+			return lv.global_transform * Vector3(tb.x, 300.0, minf(lb.y, tb.y) - d_m)   # at the town's west edge (u): both boxes within the radii together
+		var near: Vector3 = lv.global_transform * Vector3(0.0, 300.0, 0.0)
+		var r0: Array = XD.gate(anchor, near)
+		ok("at the dam both are shown", lv.visible and tf.visible and int(r0[0]) == 2, str(r0))
+		var r1: Array = XD.gate(anchor, at.call(SG.HIDE + 300.0))
+		ok("past 2.7 km of both boxes both are hidden, and the ruin is not", not lv.visible and not tf.visible and W.visible and W.is_visible_in_tree() and int(r1[1]) == 2, str(r1))
+		XD.gate(anchor, at.call(0.5 * (SG.SHOW + SG.HIDE)))
+		ok("  in the gap they stay hidden (no flicker on the line)", not lv.visible and not tf.visible)
+		XD.gate(anchor, at.call(SG.SHOW - 100.0))
+		ok("within 2.4 km they are shown again", lv.visible and tf.visible)
+		XD.gate(anchor, at.call(0.5 * (SG.SHOW + SG.HIDE)))
+		ok("  and in the gap they stay shown", lv.visible and tf.visible)
+		# the negative: a gate without the boxes leaves them drawn from everywhere (the 12-11 perf hunt's 4,000 nodes)
+		var keep_lb = lv.get_meta("gate_box")
+		lv.remove_meta("gate_box")
+		XD.gate(anchor, at.call(SG.HIDE + 300.0))
+		ok("  negative: the levels unregistered are drawn from 3 km", lv.visible and not tf.visible)
+		lv.set_meta("gate_box", keep_lb)
+		XD.gate(anchor, near)
+		ok("  and back at the dam both are shown", lv.visible and tf.visible)
+	else:
+		ok("the levels and the town's frame are placed", false)
 	# ---------------------------------------------------------------- the town on the east bench (xanadu/xa_theodiga_mount.gd)
 	# mounted from the town table (s4zvgepuru's mount_r) on a worker: not built while the camera is past mount_r, built whole when
 	# it comes within; its ground (town-ground.bin, the bake every lot was seated on) is the drawn ground under it

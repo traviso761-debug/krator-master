@@ -274,7 +274,32 @@ function buildVernFungusShed(G,o){reseed(8431+(o.v|0));const wood=vC(vPick(VPAL.
  vwkLogs(0,Z-D/2-2.6,0,6,4,2,.13,bark);vwkLogs(-7.5,Z-D/2-2.5,0,3,3,2,.12,bark);
  }
 
+// ---------------------------------------------------------------- sawpit: an open saw shed on posts over a saw pit with log ramp and plank stacks (folded from extra/75-vern-hamlet-extra.js)
+function buildVernSawpit(G,o){reseed(8221+(o.v|0));const wood=vC(vPick(VPAL.woodMid)),stD=vC(vPick(VPAL.stoneDark)),bark=vC(0x5a4632),cut=vC(0xc8a57a),
+  sheet=vC(0x8f8a80),earth=vC(0x5e4a36),iron=vC(0x2e2a26);
+ vnReg('Saw pit',0,0,9,7,{type:['industry']});
+ const SX=7,SZ=5.2,SH=3.6,sx0=-3.2;
+ for(const i of[-1,0,1])for(const s of[-1,1])vPst('vPost',sx0+i*SX/2,0,s*SZ/2,.13,SH,wood);
+ for(const s of[-1,1])vB('vWood',sx0,SH,s*SZ/2,SX+.3,.22,.22,0,wood);
+ vnGableRoof(sx0,SH+.1,0,SX+.8,SZ+1.0,1.3,0,'vStone',sheet,.3,'vWood',wood,.08);
+ vB('vRock',sx0,0,0,4.6,.04,1.6,0,earth);vB('vDarkB',sx0,.01,0,4.2,.04,1.2,0,vC(0x1c1814));
+ for(const s of[-1,1])vB('vWood',sx0,.02,s*.66,4.6,.14,.16,0,wood);
+ for(const x of[-1.6,1.6])vB('vWood',sx0+x,.1,0,.3,.24,2.4,0,wood);
+ vPst('vStave',sx0,.55,0,.32,5.4,bark,qEuler(0,0,Math.PI/2));vB('vWood',sx0+.6,.88,0,1.8,.08,.42,0,cut);
+ vB('vIron',sx0+.2,.2,0,.04,2.2,.04,0,iron);vB('vWood',sx0+.2,2.35,0,.5,.06,.06,0,wood);
+ for(const z of[-1.1,1.1])vBeam([sx0+3.2,.95,z],[sx0+6.6,.07,z],.14,wood);
+ for(let r=0;r<3;r++)for(let k=0;k<4-r;k++){const z=-2.3+(k+r*.5)*1.3,y=.35+r*.62;vPst('vStave',5.4,y,z,.32,5.6,bark,qEuler(0,0,Math.PI/2));
+  vBall('vFinial',8.2,y,z,.3,cut,.15);}
+ {const lx=-3.2,lz=-4.7;vnShedRoof(lx,2.5,lz,8.0,2.4,.4,0,'vCopperB',sheet,.2,.08);for(const x of[-3.8,0,3.8])vPst('vPost',lx+x,0,lz+1.1,.09,2.5,wood);
+  for(const x of[-2.2,1.6])for(let k=0;k<6;k++)vB('vWood',lx+x,.2+k*.16,lz,3.2,.1,1.5,0,k%2?cut:vC(0xb48f62));}
+ vB('vWood',0,.75,4.4,2.0,.12,.16,0,wood);for(const s of[-1,1])vBeam([s*.8,0,4.1],[s*.8,.75,4.4],.06,wood);
+ vBall('vRock',-1.6,.5,4.6,.42,stD,.3);vB('vWood',-1.6,0,4.6,.5,.4,.12,0,wood);
+ {const hx=sx0+3.6;for(const s of[-1,1])vBeam([hx,0,s*1.9],[hx,4.6,0],.11,wood);vB('vWood',hx,4.6,0,.2,.2,.6,0,wood);vB('vRope',hx,2.6,0,.03,2.0,.03,0,vC(0x8a7a5a));}
+ for(let k=0;k<5;k++)vB('vWood',2.0+k*.45,.08,3.2+((k*7)%3)*.3,.9,.1,.18,k*.6,cut);
+ vnWaterButt(-6.6,0,3.6,.5,1.1);}
+
 VERN.def({key:'vern_mine',name:'Mine head',family:'industry',tags:{type:['industry'],wealth:'poor',lit:false,role:'mine',job:'mining'},w:26,d:22,h:11,build:buildVernMine});
 VERN.def({key:'vern_quarry',name:'Quarry and mason\'s lodge',family:'industry',tags:{type:['industry'],wealth:'middle',lit:false,role:'quarry',job:'masonry'},w:28,d:24,h:10,build:buildVernQuarry});
 VERN.def({key:'vern_mill',name:'Watermill',family:'industry',tags:{type:['industry','single-family dwelling'],wealth:'middle',lit:false,role:'mill',job:'milling'},w:22,d:20,h:12,build:buildVernMill});
 VERN.def({key:'vern_fungus_shed',name:'Fungus house',family:'farm',tags:{type:['farm'],wealth:'poor',lit:false,role:'fungus house',job:'fungiculture'},w:22,d:14,h:6,build:buildVernFungusShed});
+VERN.def({key:'vern_sawpit',name:'Saw pit and timber yard',family:'works',tags:{type:['industry'],wealth:'poor',lit:false,role:'sawpit',job:'lumber'},w:20,d:14,h:7,build:buildVernSawpit});

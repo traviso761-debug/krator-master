@@ -1,0 +1,21 @@
+{
+  "about": "The Warden Tribe's modular cliff-pueblos' seed menu for Godot (core/modhouse/PROPOSALS.md P3): tools/kit_rooms.py --mod-record kits/warden-cliff/mod-record.json writes each entry <key>#v, the house extra/88r defMod's build draws for v: WDMOD.house({standing, seed: KMODHOUSE.seedFor(seedBase, v, 0), cliffDrawn, id}) (the def's base, then v, then 0; standing and cliffDrawn the def's own). The items are hollow with skip (KPUEBLO.furnish fills the plan in WDMOD.planOf), so kit_rooms writes no rooms for them. A page's o.standing / o.cliffDrawn / o.cliff override is not in the menu: an entry is the drawer's default house. drawer: the drawer's lines that seed an entry (kits/warden-cliff/tests/test-mod-p.js checks they are there).",
+  "global": "WDMOD",
+  "files": ["core/rand/08-core-rand.js", "core/modhouse/10-core-modhouse.js", "core/space/20-core-space.js", "core/pueblo/10-pueblo-plan.js", "core/pueblo/20-pueblo-access.js", "core/pueblo/30-pueblo-court.js", "core/pueblo/40-pueblo-rooms.js", "kits/warden-cliff/extra/88p-wd-mod-record.js"],
+  "n": 24,
+  "drawer": [
+    {"file": "kits/warden-cliff/extra/88r-wd-mod-houses.js", "expr": "const v = o.v | 0;"},
+    {"file": "kits/warden-cliff/extra/88r-wd-mod-houses.js", "expr": "KMODHOUSE.seedFor(seedBase, v, 0)"},
+    {"file": "kits/warden-cliff/extra/88r-wd-mod-houses.js", "expr": "WDMOD.house({ standing: o.standing || standing, seed, cliffDrawn: o.cliffDrawn == null ? cliffDrawn : !!o.cliffDrawn, cliff: o.cliff, id: key + '#' + v })"}
+  ],
+  "defs": {
+    "wd-mod-ledge": {"wealth": "ledge", "seed": [9911, "v", 0], "opts": {"standing": "ledge", "cliffDrawn": true},
+      "drawer": {"file": "kits/warden-cliff/extra/88r-wd-mod-houses.js", "expr": "defMod('wd-mod-ledge', 'Modular Warden ledge & gallery dwelling', 'ledge', 9911, true,"}},
+    "wd-mod-alcove": {"wealth": "alcove", "seed": [9912, "v", 0], "opts": {"standing": "alcove", "cliffDrawn": true},
+      "drawer": {"file": "kits/warden-cliff/extra/88r-wd-mod-houses.js", "expr": "defMod('wd-mod-alcove', 'Modular Warden overhang cliff-pueblo', 'alcove', 9912, true,"}},
+    "wd-mod-civic": {"wealth": "civic", "seed": [9913, "v", 0], "opts": {"standing": "civic", "cliffDrawn": true},
+      "drawer": {"file": "kits/warden-cliff/extra/88r-wd-mod-houses.js", "expr": "defMod('wd-mod-civic', 'Modular Warden civic bridgehead compound', 'civic', 9913, true,"}},
+    "wd-mod-riser": {"wealth": "alcove", "seed": [9914, "v", 0], "opts": {"standing": "alcove", "cliffDrawn": false},
+      "drawer": {"file": "kits/warden-cliff/extra/88r-wd-mod-houses.js", "expr": "defMod('wd-mod-riser', 'Modular Warden world-riser pueblo (cliff-free)', 'alcove', 9914, false,"}}
+  }
+}

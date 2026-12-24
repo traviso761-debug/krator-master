@@ -22,6 +22,10 @@
 global uniform sampler2D k_weather_noise : repeat_enable, filter_linear_mipmap;
 global uniform vec4 k_weather;        // x: strength 0..1.5 (0: off); y: wet 0..1; z: aridity 0..1; w: wind angle rad
 global uniform vec3 k_world_origin;   // the stream's origin modulo 4096 m (krator/kweather.gd set_origin)
+// textured moss and lichen (kw_moss below; krator/kmoss.gd): x moss, y lichen, 0..1.5 (0 and 0: off, no fetch)
+global uniform vec4 k_moss;
+global uniform sampler2DArray k_moss_alb : source_color, repeat_enable, filter_linear_mipmap_anisotropic;
+global uniform sampler2DArray k_moss_nrm : repeat_enable, filter_linear_mipmap_anisotropic;
 
 // the two lookup axes: no wall or floor lies along their cross product, so a plane varies both ways across it
 const vec3 KW_A = vec3(0.75, 0.375, 0.5);
@@ -94,7 +98,9 @@ void kw_weather(vec3 wp, vec3 wn, vec4 amt, inout vec3 c, inout float rough) {
 	float deposit = patch * sits * mix(amt.z, max(amt.z, 0.55 * amt.w + 0.25 * amt.x), arid) * k;
 	vec3 moss_tint = c * mix(vec3(0.56, 0.72, 0.42), vec3(0.84, 0.86, 0.74), smoothstep(0.35, 0.75, n2.a));
 	vec3 sand_c = mix(vec3(0.290, 0.215, 0.125), vec3(0.455, 0.355, 0.220), smoothstep(0.30, 0.75, n2.a));
-	c = mix(c, mix(moss_tint, mix(c * 0.90, sand_c, 0.65), arid), clamp(deposit, 0.0, 0.58));
+	// (where kw_moss draws textured moss the temperate tint steps back, so the two do not double)
+	float tint_k = mix(1.0 - min(k_moss.x, 1.0), 1.0, arid);
+	c = mix(c, mix(moss_tint, mix(c * 0.90, sand_c, 0.65), arid), clamp(deposit * tint_k, 0.0, 0.58));
 	rough = mix(rough, mix(0.92, 0.97, arid), clamp(deposit, 0.0, 0.75));
 
 	// wet: darker and glossier (as core/atmos wets the ground and the plants), less where rain does not reach
@@ -128,4 +134,69 @@ void kw_foot(float h, vec3 wp, vec3 wn, vec4 amt, inout vec3 c, inout float roug
 	c *= 1.0 - 0.18 * band * clamp(k_weather.y, 0.0, 1.0);
 }
 
+// Textured moss and lichen (krator/kmoss.gd makes the arrays: layer 0 moss, 1 lichen, its alpha the colonies). n_w is
+// the surface's world normal AFTER its normal map: moss is placed by it, so it settles on the tops of the stone's own
+// bumps and ledges, not evenly over a face (the idea of Kalamster's triplanar normal mix shader, godotshaders.com, CC0).
+// Moss: up-facing, in the stack's patches, thinned by aridity; it covers the stone, colour, roughness and relief.
+// Lichen: up-facing and upright faces, never undersides, in its own patches; a thin crust over the stone's relief.
+// World space, 2 m a tile (it divides the 4096 m period: no jump at a rebase); the top projection and the side the
+// face looks along most (lichen only). Where neither grows it returns before any fetch; else 2 to 6 fetches.
+const float KW_MOSS_M = 2.0;
+
+void kw_moss(vec3 wp, vec3 wn, inout vec3 n_w, vec4 amt, inout vec3 c, inout float rough) {
+	if (k_moss.x <= 0.0 && k_moss.y <= 0.0) {
+		return;
+	}
+	float arid = clamp(k_weather.z, 0.0, 1.0);
+	vec3 p = wp + k_world_origin;
+	vec2 u = vec2(dot(p, KW_A), dot(p, KW_B));
+	vec4 n1 = texture(k_weather_noise, u / 32.0);
+	vec4 n2 = texture(k_weather_noise, u.yx / 8.0 + vec2(0.375, 0.125));
+	float moss = k_moss.x * amt.z * (1.0 - 0.9 * arid) * smoothstep(0.30, 0.55, n1.g * 0.35 + n2.g * 0.65)
+		* smoothstep(0.3, 0.75, n_w.y);
+	float lichen = k_moss.y * amt.z * (1.0 - 0.6 * arid) * smoothstep(0.46, 0.7, n1.a * 0.5 + n2.b * 0.5)
+		* smoothstep(-0.25, 0.2, wn.y);
+	if (moss < 0.002 && lichen < 0.002) {
+		return;
+	}
+	// the top projection and the side one, weighed by the geometric normal (sharp, so a wall takes its side alone)
+	vec3 aw = abs(wn);
+	bool along_x = aw.x > aw.z;
+	float wt = pow(aw.y, 4.0);
+	float ws = pow(along_x ? aw.x : aw.z, 4.0);
+	float tot = max(wt + ws, 1e-4);
+	wt /= tot;
+	ws /= tot;
+	float sg = along_x ? sign(wn.x + 1e-6) : sign(wn.z + 1e-6);
+	vec2 uv_t = p.xz / KW_MOSS_M;
+	vec2 uv_s = (along_x ? vec2(p.z * sg, p.y) : vec2(-p.x * sg, p.y)) / KW_MOSS_M;
+
+	if (moss >= 0.002) {
+		// the top projection alone: moss grows only where the face looks up (n_w.y > 0.3), so the side one adds nothing
+		vec4 ma = texture(k_moss_alb, vec3(uv_t, 0.0));
+		vec3 mt = texture(k_moss_nrm, vec3(uv_t, 0.0)).rgb * 2.0 - 1.0;
+		vec3 bump = vec3(mt.x, 0.0, mt.y);
+		// a ragged edge: the cushions (the map's light) reach past the patch, its hollows fall short
+		// and the stack's fine grain at half a metre tears it, so the patch never ends on a smooth line
+		float lum = dot(ma.rgb, vec3(0.3, 0.59, 0.11));
+		float grain = texture(k_weather_noise, p.xz / 12.0 + vec2(0.19, 0.71)).a;
+		float cov = smoothstep(0.3, 0.6, moss + (clamp(lum * 6.0, 0.0, 1.5) - 0.5) * 0.3 + (grain - 0.5) * 0.9);
+		// the library photo is a lush lawn moss: muted toward the olive and dun of moss on stone, darker where it is thin
+		vec3 mc = mix(ma.rgb, vec3(lum) * vec3(1.0, 1.05, 0.62), 0.45) * mix(0.7, 0.95, cov);
+		c = mix(c, mc, cov);
+		rough = mix(rough, 0.96, cov);
+		n_w = normalize(mix(n_w, normalize(wn + bump * 0.9), cov));
+	}
+	if (lichen >= 0.002) {
+		vec2 off = vec2(0.37, 0.61);
+		vec4 la = texture(k_moss_alb, vec3(uv_t + off, 1.0)) * wt + texture(k_moss_alb, vec3(uv_s + off, 1.0)) * ws;
+		vec3 lt = texture(k_moss_nrm, vec3(uv_t + off, 1.0)).rgb * 2.0 - 1.0;
+		vec3 ls = texture(k_moss_nrm, vec3(uv_s + off, 1.0)).rgb * 2.0 - 1.0;
+		vec3 bump = vec3(lt.x, 0.0, lt.y) * wt + (along_x ? vec3(0.0, ls.y, ls.x * sg) : vec3(-ls.x * sg, ls.y, 0.0)) * ws;
+		float cov = clamp(lichen * 1.6, 0.0, 1.0) * la.a;
+		c = mix(c, la.rgb, cov * 0.9);
+		rough = mix(rough, 0.88, cov);
+		n_w = normalize(n_w + bump * 0.45 * cov);
+	}
+}
 #endif

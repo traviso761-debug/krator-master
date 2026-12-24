@@ -762,7 +762,7 @@ def vern_bundle():
     names.update({f: _B('kits', 'iziz-vernacular', 'src', f) for f in kxa.VERNACULAR + kxa.OPENINGS_VERN + kxa.HOLLOW_VERN})
     names.update({f: p for f, p in kdal.paths(kdal.FILES + kdal.MOD).items()})
     names.update({f: p for f, p in kxa.paths(kxa.FILES).items() if f not in ('81-sky.js', '88y-xanadu-matlib.js') and f[:2] < '90'})
-    for xf in ('88m-xa-homes-shrines.js', '88p-xa-mod-record.js', '88q-xa-mod-parts.js', '88r-xa-mod-houses.js'):
+    for xf in ('88p-xa-mod-record.js', '88q-xa-mod-parts.js', '88r-xa-mod-houses.js'):
         names[xf] = _B('kits', 'xanadu', 'extra', xf)
 
     ordered = [names[k] for k in sorted(names)]

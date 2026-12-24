@@ -308,6 +308,14 @@ def _proud_capelet(name, paint, host_parts, width=0.118, drop=0.082, clearance=0
     """High-density 56-col shoulder capelet / maud-plaid / pelt mantle conformed +9.8mm proud of trunk+sleeves
     in XY and over the sloped shoulder roof WITHOUT lifting the neck rim upward into an open funnel."""
     cp = collar_disc(name, width, paint, drop=drop, rows=10, n=56, scallop=0.02, ease=0.022)
+    # its outer rows clamped inside the acromion, as `proud_collar_shawl` and the Iziz subjects' capelet are: running out
+    # past it, the edge stood flat off the shoulder and the deltoid came through it as the arm swung (the owner's review of
+    # 2026-12-14, Fowler "layer clipping on shoulders")
+    x_acr = abs(float(core.J('LeftArm')[0])) - 0.006
+    R_k = cp.P.shape[0]
+    for r_i in range(R_k):
+        x_cap = 0.090 + (x_acr - 0.090) * ((r_i / float(max(R_k - 1, 1))) ** 0.75)
+        cp.P[r_i, :, 0] = np.clip(cp.P[r_i, :, 0], -x_cap, x_cap)
     surf = _dense_surface_pts(host_parts)
     if surf is not None and len(surf) >= 16:
         R_c, C_c = cp.P.shape[:2]

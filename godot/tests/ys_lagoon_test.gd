@@ -29,6 +29,7 @@ func ok(name_s: String, good: bool, detail := "") -> void:
 
 
 func _initialize() -> void:
+	_audit_venues()
 	var missing: Array = []
 	for f: String in REQUIRED_FILES:
 		if not FileAccess.file_exists(DATA + f):
@@ -259,6 +260,86 @@ func _step_drawbridge_walk(dt: float) -> void:
 	w.velocity.z = h_dir.z * 16.0
 	w.velocity.y = -4.5 if w.is_on_floor() else maxf(w.velocity.y - 22.0 * dt, -18.0)
 	w.move_and_slide()
+
+
+## the systemic venues (ys_town.gd VENUE_LOTS): each is a lot of the plan, its kit's pack is exported, it is a sim place
+## of its archetype's role with a door on the nav graph, and its box clears every other lot and landmark and the ways. Read
+## from the data alone (no scene), so it runs even when the ruin packs are missing. Negative: a plain foreign-quarter lot is
+## not a venue place.
+func _audit_venues() -> void:
+	var YsTown := load("res://ys/ys_town.gd")
+	var YsSim := load("res://ys/ys_sim_layer.gd")
+	var town: RefCounted = YsTown.new()
+	if not bool(town.call("load_data")):
+		ok("venues: Ys laid plan loads", false)
+		return
+	var laid: Dictionary = town.get("laid")
+	var sim: Node3D = YsSim.new()
+	sim.call("setup_simulation", town, null, 1.0, 10.0, null)
+	var places: Dictionary = sim.get("places")
+	var nav: Dictionary = sim.get("nav_nodes")
+	var role_of: Dictionary = YsSim.VENUE_ROLE
+	var by_id := {}
+	for l_v: Variant in (laid.get("lots", []) as Array):
+		by_id[str((l_v as Dictionary)["id"])] = l_v
+	var venues: Array = YsTown.VENUE_LOTS
+	var bad: Array = []
+	var kinds := {}
+	for v_v: Variant in venues:
+		var V: Dictionary = v_v
+		var vid := str(V["id"])
+		if not by_id.has(vid):
+			bad.append(vid + ":no lot")
+			continue
+		if not FileAccess.file_exists("res://data/kits/%s.glb" % str(V["kit"])) or not FileAccess.file_exists("res://data/kits/%s.glb.json" % str(V["kit"])):
+			bad.append(vid + ":no pack " + str(V["kit"]))
+		var P: Dictionary = places.get(vid, {})
+		if P.is_empty() or str(P.get("role", "")) != str(role_of.get(str(V["venue"]), "?")) or not nav.has(str(P.get("door", ""))):
+			bad.append(vid + ":not a place")
+		kinds[str(V["venue"])] = int(kinds.get(str(V["venue"]), 0)) + 1
+	ok("venues: customs, bonded, court, smuggler hold, chapterhouse and >= 4 legations are lots and sim places", bad.is_empty() and kinds.size() == 6 and int(kinds.get("foreign_legation", 0)) >= 4, ", ".join(bad) + " " + JSON.stringify(kinds))
+	ok("venues: a plain foreign-quarter lot is not a venue place (negative)", by_id.has("lot_foreign_00") and not places.has("lot_foreign_00") and places.size() == venues.size(), "places=%d" % places.size())
+	var clash: Array = []
+	var others: Array = []
+	for l_v: Variant in (laid.get("lots", []) as Array):
+		var L: Dictionary = l_v
+		if str(L.get("venue", "")) == "":
+			others.append([str(L["id"]), _box(L, float(L.get("w", 15.0)), float(L.get("d", 15.0)))])
+	for lm_v: Variant in (laid.get("landmarks", []) as Array):
+		var M: Dictionary = lm_v
+		others.append([str(M["id"]), _box(M, float(M["w"]), float(M["d"]))])
+	for i in venues.size():
+		var V: Dictionary = venues[i]
+		var bv := _box(V, float(V["w"]), float(V["d"]))
+		for o: Array in others:
+			if _sat(bv, o[1]):
+				clash.append("%s/%s" % [V["id"], o[0]])
+		for j in range(i + 1, venues.size()):
+			if _sat(bv, _box(venues[j], float(venues[j]["w"]), float(venues[j]["d"]))):
+				clash.append("%s/%s" % [V["id"], venues[j]["id"]])
+		for w_v: Variant in (laid.get("ways", []) as Array):
+			var pts: Array = (w_v as Dictionary)["pts"]
+			for k in range(pts.size() - 1):
+				var a := Vector2(float(pts[k][0]), float(pts[k][1]))
+				var b := Vector2(float(pts[k + 1][0]), float(pts[k + 1][1]))
+				for c: Vector2 in bv:
+					if Geometry2D.get_closest_point_to_segment(c, a, b).distance_to(c) < float((w_v as Dictionary)["w"]) * 0.5:
+						clash.append("%s/%s" % [V["id"], (w_v as Dictionary)["id"]])
+	print("venues: ", ", ".join(venues.map(func(V: Dictionary) -> String: return "%s %s:%s (%.1f, %.2f, %.1f)" % [V["id"], V["kit"], V["key"], V["x"], V["y"], V["z"]])))
+	ok("venues: no venue box overlaps another lot, landmark, venue or way", clash.is_empty(), ", ".join(clash))
+	sim.free()
+
+
+static func _box(L: Dictionary, w: float, d: float) -> PackedVector2Array:
+	var ry := float(L.get("ry", 0.0))
+	var c := Vector2(float(L["x"]), float(L["z"]))
+	var ax := Vector2(cos(ry), -sin(ry)) * w * 0.5
+	var az := Vector2(sin(ry), cos(ry)) * d * 0.5
+	return PackedVector2Array([c + ax + az, c - ax + az, c - ax - az, c + ax - az])
+
+
+static func _sat(a: PackedVector2Array, b: PackedVector2Array) -> bool:
+	return not Geometry2D.intersect_polygons(a, b).is_empty()
 
 
 func _finish() -> void:

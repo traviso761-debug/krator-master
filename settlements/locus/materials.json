@@ -418,6 +418,78 @@
     "macro": 0.14,
     "cell": 6
    }
+  },
+  "basalt": {
+   "lib": "rock.basalt.vesicular",
+   "scale": [
+    3.0,
+    3.0
+   ],
+   "tint": {
+    "keep": 0.15,
+    "mean": 0.599
+   },
+   "roughLift": 0.5,
+   "specular": 0.25,
+   "breakup": {
+    "mix": 0.5,
+    "macro": 0.14,
+    "cell": 5
+   }
+  },
+  "rammed": {
+   "lib": "earth.rammed",
+   "scale": [
+    3.0,
+    3.0
+   ],
+   "tint": {
+    "keep": 0.0,
+    "mean": 0.707
+   },
+   "roughLift": 0.45,
+   "specular": 0.2,
+   "breakup": {
+    "mix": 0.5,
+    "macro": 0.08,
+    "cell": 5
+   }
+  },
+  "turf": {
+   "lib": "roof.turf",
+   "scale": [
+    2.5,
+    2.5
+   ],
+   "tint": {
+    "keep": 0.0,
+    "mean": 0.641
+   },
+   "roughLift": 0.35,
+   "specular": 0.15,
+   "breakup": {
+    "mix": 0.55,
+    "macro": 0.12,
+    "cell": 5
+   }
+  },
+  "felt": {
+   "lib": "cloth.felt.boiled",
+   "scale": [
+    2.0,
+    2.0
+   ],
+   "tint": {
+    "keep": 0.0,
+    "mean": 0.749
+   },
+   "roughLift": 0.3,
+   "specular": 0.1,
+   "breakup": {
+    "mix": 0.35,
+    "macro": 0.06,
+    "cell": 4
+   }
   }
  }
 }

@@ -182,6 +182,7 @@ func _dress_and_matte_imported(world_root: Node3D, station_id: String, stats: Di
 		var hnode := world_root.get_node_or_null(holder_name)
 		if hnode == null:
 			continue
+		_fix_grass_flip_v(hnode)
 		for ch: Node in hnode.get_children():
 			if ch is GeometryInstance3D:
 				var gi := ch as GeometryInstance3D
@@ -210,6 +211,34 @@ func _dress_and_matte_imported(world_root: Node3D, station_id: String, stats: Di
 							(m as StandardMaterial3D).roughness = maxf((m as StandardMaterial3D).roughness, 0.80)
 							(m as StandardMaterial3D).metallic_specular = minf((m as StandardMaterial3D).metallic_specular, 0.12)
 							(m as StandardMaterial3D).emission_enabled = false
+
+
+static func _fix_grass_flip_v(node: Node) -> void:
+	if node == null:
+		return
+	var meta: Dictionary = node.get_meta("krator", {}) if node.has_meta("krator") else {}
+	var nm := (str(meta.get("id", "")) + " " + str(meta.get("name", "")) + " " + node.name).to_lower()
+	if nm.contains("blindgrass") or nm.contains("redoat"):
+		if node is GeometryInstance3D:
+			var gi := node as GeometryInstance3D
+			if gi.material_override is ShaderMaterial:
+				var sm_o := gi.material_override as ShaderMaterial
+				if sm_o.get_shader_parameter("flip_v") is bool and not bool(sm_o.get_shader_parameter("flip_v")):
+					sm_o.set_shader_parameter("flip_v", true)
+		var m_src: Mesh = null
+		if node is MeshInstance3D:
+			m_src = (node as MeshInstance3D).mesh
+		elif node is MultiMeshInstance3D and (node as MultiMeshInstance3D).multimesh != null:
+			m_src = (node as MultiMeshInstance3D).multimesh.mesh
+		if m_src != null:
+			for si: int in m_src.get_surface_count():
+				var sm_s := m_src.surface_get_material(si)
+				if sm_s is ShaderMaterial:
+					var ssm := sm_s as ShaderMaterial
+					if ssm.get_shader_parameter("flip_v") is bool and not bool(ssm.get_shader_parameter("flip_v")):
+						ssm.set_shader_parameter("flip_v", true)
+	for ch: Node in node.get_children():
+		_fix_grass_flip_v(ch)
 
 
 func _build_landforms_and_dambos(station_id: String, sampler: RefCounted, stats: Dictionary) -> void:

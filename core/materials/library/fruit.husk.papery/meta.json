@@ -1,0 +1,61 @@
+{
+ "maps": {
+  "map": "albedo.jpg",
+  "normalMap": "normal.jpg",
+  "roughnessMap": "roughness.png"
+ },
+ "processing": {
+  "log": {
+   "seam_after": [
+    0.906,
+    0.945
+   ],
+   "seam_before": [
+    1.475,
+    1.256
+   ],
+   "source_size": [
+    1024,
+    1024
+   ]
+  },
+  "options": {
+   "band": 0.06,
+   "dark_gloss": 0.0,
+   "delight": 0.55,
+   "height_soften": 0.8,
+   "invert_height": false,
+   "keep_aspect": false,
+   "lift": 0.1,
+   "mute": 0.25,
+   "normal_strength": 1.15,
+   "pattern": false,
+   "rough": 0.84,
+   "rough_var": 0.16,
+   "seam_axes": "xy",
+   "size": 1024
+  },
+  "script": "tools/textures/process.py",
+  "version": 1
+ },
+ "record": {
+  "colour": "#ffffff",
+  "family": "fruit",
+  "id": "fruit.husk.papery",
+  "metal": 0,
+  "roughness": 0.84,
+  "scale": [
+   0.25,
+   0.25
+  ],
+  "tint": true
+ },
+ "source": {
+  "file": "fruit.husk.papery.jpg",
+  "generator": "supplied by the owner (2026-12-20)",
+  "licence": "generated for this project by its owner",
+  "prompt": "Seamless tileable texture, square, 2048x2048. Orthographic top-down view, perfectly flat surface filling the whole frame edge to edge. Flat, even, shadowless lighting, as if scanned: no highlights, no vignette, no shading gradient across the image. No perspective, no objects, no text, no border, no watermark. The left edge must continue into the right edge and the top into the bottom. Material: the thin dry papery outer husk of a Chinese lantern fruit (Physalis alkekengi calyx) pressed flat, semi-translucent parchment-thin botanical membrane crossed by a delicate branching network of fine raised primary ribs and lacy polygonal secondary veinlets, slightly crinkled cell facets between the veins, dry matte tissue with no holes or tears. Keep colours natural, very pale warm ivory-grey and near-colourless, muted and even, so the texture can be tinted to vivid pink, gold, orange, teal or violet palettes without looking stained.",
+  "reuse": "papery lantern husks (Xanadu and Rift lantern trees, Northern Highlands hanging lantern pods), dry bladder pods, translucent seed membranes and parchment bracts",
+  "sha1": "6ffb1d1868203753941517bd9ad607d9e9c5e758"
+ }
+}

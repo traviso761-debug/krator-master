@@ -1,0 +1,30 @@
+{
+  "about": "Stand-in models for the inventory's pictures (krator/items/item_thumbs.gd): an item with no model of its own (KItems' glb) and none KItemModels draws is pictured by one of these, never the plain tile of its kind. A value is a trade cargo prop (data/props/trade/<id>.glb) or, as item:<id>, another item's model. `goods` is by the good's name (a record's `good`, else its id: a host's goods registered as esper_<good>, bp_<good> or good:<good> carry the name); `items` by item id and wins. A good the goods map draws (KratorItemCatalog.good_prop_id) or that names a trade_glb needs no row here. Only the picture: the item laid in the world keeps its own model or none. tests/item_models_test.gd checks every item, the hosts' goods among them, has a picture.",
+  "goods": {
+    "water": "container_banded_barrel",
+    "sweet_potato": "snowpotato_basket",
+    "taro": "snowpotato_basket",
+    "wheat": "frostoat_sheaf",
+    "rice": "rice_sack",
+    "coke_coal": "coal_hopper_barge_basket",
+    "nickel_steel": "iron_bloom_tally_bundle",
+    "sail_hemp": "spinner_cord_cable_reel",
+    "celadon": "lux_celadon_porcelain_jar_crate",
+    "uncensored_books": "chapterhouse_sutra_crate",
+    "spider_silk": "spider_silk_hawser_reel",
+    "ria_amber": "north_rim_amber_strongbox",
+    "jade": "nephrite_weregild_crate",
+    "circuit_glass": "etched_logic_circuit_board_case",
+    "whale_oil": "ord_beacon_oil_ewer",
+    "ship_timber": "naval_spar_ship_timber_cradle"
+  },
+  "items": {
+    "medkit": "apothecary_antiscurvy_chest",
+    "repair_kit": "guild_tool_chest",
+    "throwing_knife": "item:dagger",
+    "gene_regen": "dalab_vat_biogel_carboy_crate",
+    "gene_adrenal": "dalab_genecraft_coldchain_chest",
+    "purgative": "theodiga_reagent_case",
+    "waterskin": "item:bdt_m_camel_waterskin"
+  }
+}

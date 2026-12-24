@@ -97,6 +97,29 @@ func _initialize() -> void:
 	ok(absf(A.floor_near(S, Vector3(1000.0, 0.0, 0.0)) - 2050.0) < 1e-3 and A.floor_near(S, Vector3(2000.0, 0.0, 0.0)) < S.height_at(2000.0, 0.0) - 60.0,
 		"the floor is the lowest ground within 1,200 m: from a slope it is the valley below")
 	ok(is_nan(A.floor_near(S, Vector3(9e6, 0.0, 0.0))), "negative: where the stream has no ground there is no floor")
+	# a host with no stream (xanadu_open): the valley's floor round the eye, a lake's surface standing in for its bed
+	var slope := func(x: float, _z: float) -> float: return 100.0 + 0.1 * x
+	var dry := func(_x: float, _z: float) -> float: return NAN
+	var lake := func(x: float, _z: float) -> float: return 60.0 if x < 0.0 else NAN
+	var f_slope := A.floor_round(slope, dry, Vector3.ZERO)
+	var f_lake := A.floor_round(slope, lake, Vector3.ZERO)
+	ok(f_slope < 30.0 and f_slope > -20.5 and absf(f_lake - 60.0) < 1e-3,
+		"floor_round: from a slope the low side (%.1f); a lake's surface stands in for its bed (%.1f)" % [f_slope, f_lake])
+	# a bench at 50 m with one narrow slot (the sample at 400 m, k 3) 270 m deep
+	var slot_at := Vector2(cos(TAU * 3.0 / 8.0 + 0.4), sin(TAU * 3.0 / 8.0 + 0.4)) * 400.0
+	var slotted := func(x: float, z: float) -> float: return -220.0 if Vector2(x, z).distance_to(slot_at) < 1.0 else 50.0
+	ok(absf(A.floor_round(slotted, dry, Vector3.ZERO) - 50.0) < 1e-3, "negative: one narrow slot does not set the valley's floor (%.1f)" % A.floor_round(slotted, dry, Vector3.ZERO))
+	ok(is_nan(A.floor_round(func(_x: float, _z: float) -> float: return NAN, dry, Vector3.ZERO)), "negative: no ground anywhere, no floor")
+
+	# the dusk mist's colour: the distance fog's by day; once the sun is down cool and dim, under a warm ambient too
+	var sunset := Color(0.9, 0.45, 0.3)
+	var warm_amb := Color(0.3, 0.22, 0.2)
+	var day_c := A.mist_colour(sunset, warm_amb, float(A.keys(20.0, 17.0)["dusk"]))
+	var dusk_c := A.mist_colour(sunset, warm_amb, float(A.keys(-5.0, 19.75)["dusk"]))
+	var lum := func(c: Color) -> float: return 0.2126 * c.r + 0.7152 * c.g + 0.0722 * c.b
+	ok(day_c == sunset and dusk_c.b > dusk_c.r and float(lum.call(dusk_c)) < 0.6 * float(lum.call(sunset)),
+		"the mist takes the fog's colour by day, and a cool dim one once the sun is down (%s)" % str(dusk_c))
+	ok(float(A.keys(-5.0, 19.75)["mist_sun"]) == 0.0 and float(A.keys(6.0, 20.5)["mist_sun"]) > 0.0, "negative: the forward glow stops only once the sun is down")
 
 	# 3. the sources
 	_water(S)

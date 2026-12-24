@@ -13,6 +13,9 @@ render_mode cull_disabled, diffuse_burley, specular_schlick_ggx, skip_vertex_tra
 #include "res://shaders/lib/lod.gdshaderinc"
 #include "res://shaders/lib/season.gdshaderinc"
 #include "res://shaders/lib/fire.gdshaderinc"
+#include "res://shaders/lib/lampglow.gdshaderinc"   // the street lamps' map at night (krator/lamp_glow.gd)
+#include "res://shaders/lib/frost.gdshaderinc"
+#include "res://shaders/lib/klight.gdshaderinc"   // the sun under the sky's clouds (SHADER-PARITY.md row 1)
 // (1: a plant the fire cycle itself drew, the bloom: krator/fire/kburn_cycle.gd; the burn does not touch it)
 instance uniform float fire_skip = 0.0;
 
@@ -56,6 +59,16 @@ uniform vec4 petal_irid = vec4(0.0);
 uniform float desat_gain = 0.0;
 // Painterly silk-rim grazing sheen and soft distant valley aerial opalescence (0 = off; enabled on Xanadu's dressed flora).
 uniform float dream_k = 0.0;
+// THE DISTANCE TERMS (Sierra Water's forest.js, MIT; THIRD_PARTY_NOTICES; 0 = off, 1 = Sierra's). Between 33 and 120 m:
+// - the texture's mip bias goes from -0.26 (sharper lobes near) to +0.19 on a whole crown, +0.1 on other cards (a calmer
+//   silhouette far off). Fine turf (thin_turf) keeps its own.
+// - a whole crown (crown_b.w > 0) loses up to 37 % of the sun's direct diffuse, its back-light with it: far off, the shaded
+//   interior is most of what a crown shows, and the shadow map no longer resolves it. Near, the cascades and fol_crown_shade
+//   already shade it, so the dimming starts at 0 there (Sierra's 9 % floor is left out).
+// Sierra's radiance restore (rgb / sqrt(alpha)) is left out: Krator's leaf maps carry the leaf's grey in their clear texels
+// (BIO.alphaTex's fill; xanadu/tex: clear 171-198 grey against solid 166-199), so their mips do not darken at the edge
+uniform float fol_dist_k = 0.0;
+varying float v_fol_int;   // fragment -> light: the share of the sun's direct diffuse a far crown keeps
 
 varying vec3 v_wp;
 varying vec3 v_c2;
@@ -102,14 +115,16 @@ void vertex() {
 
 	vec3 wp = (MODEL_MATRIX * vec4(local_v, 1.0)).xyz;
 	float sc = length(MODEL_MATRIX[sway_axis].xyz);
+	// the wind with its gusts at this plant (atmos atm_wind_at: fronts cross the land at 12 m/s; SHADER-PARITY.md row 6)
+	vec2 k_w = atm_wind_at(origin.xz);
 	if (coupled_tree) {
 		// Exact deterministic carrier match to bark.gdshader's UV2.y < -0.5 mode -> 0.000 m branch/foliage drift!
 		float root_ph = dot(origin, vec3(0.131, 0.073, 0.117));
-		float on = step(1e-4, length(atm_wind));
-		float wk = mix(1.0, max(0.3, length(atm_wind)), on);
+		float on = step(1e-4, length(k_w));
+		float wk = mix(1.0, max(0.3, length(k_w)), on);
 		float h_u = clamp(VERTEX.y, 0.0, 1.0);
 		float wg_tree = smoothstep(0.14, 0.72, h_u) * (0.35 + 0.65 * h_u);
-		vec3 lean = on * vec3(atm_wind.x, 0.0, atm_wind.y) * (0.9 + 0.6 * sin(atm_time * 0.45 + root_ph * 2.1));
+		vec3 lean = on * vec3(k_w.x, 0.0, k_w.y) * (0.9 + 0.6 * sin(atm_time * 0.45 + root_ph * 2.1));
 		vec3 carrier = vec3(
 			sin(atm_time * 0.9 + root_ph),
 			0.14 * sin(atm_time * 1.6 + root_ph * 0.6),
@@ -132,7 +147,7 @@ void vertex() {
 			float rad_tip = smoothstep(0.08, 0.52, length(VERTEX));
 			wg *= mix(1.0, rad_tip * 0.24, clamp(root_anchor, 0.0, 1.0));
 		}
-		wp += fol_sway(VERTEX, origin, sc, wg, atm_time, atm_wind, sway_a);
+		wp += fol_sway(VERTEX, origin, sc, wg, atm_time, k_w, sway_a);
 	}
 	v_wp = wp;
 	vec3 n;
@@ -193,7 +208,11 @@ void fragment() {
 			ALPHA_SCISSOR_THRESHOLD = alpha_test;
 		}
 	} else {
-		vec4 tx = has_tex ? texture(albedo_tex, vec2(tuv.x, flip_v ? 1.0 - tuv.y : tuv.y)) : vec4(1.0);
+		float fd_k = (fol_dist_k > 0.0 && !thin_turf) ? fol_dist_k : 0.0;
+		float fd_d = smoothstep(33.0, 120.0, v_depth);
+		float fd_bias = fd_k * mix(-0.26, crown_b.w > 0.0 ? 0.19 : 0.1, fd_d);
+		v_fol_int = 1.0 - (crown_b.w > 0.0 ? 0.37 * fd_d * fd_k : 0.0);
+		vec4 tx = has_tex ? texture(albedo_tex, vec2(tuv.x, flip_v ? 1.0 - tuv.y : tuv.y), fd_bias) : vec4(1.0);
 		vec3 V_dir = fol_safe_n(CAMERA_POSITION_WORLD - v_wp, vec3(0.0, 0.0, 1.0));
 		vec3 sdir_w = fol_safe_n(atm_sun_dir, vec3(0.0, 1.0, 0.0));
 		vec3 gn_raw = fol_safe_n(v_gn, vec3(0.0, 1.0, 0.0));
@@ -263,8 +282,9 @@ void fragment() {
 				lin_leaf = mix(lin_leaf, haze_col, air_t * 0.15);
 			}
 		}
+		lin_leaf = mix(lin_leaf, FROST_C, frost_k(N_world, v_wp));
 		ALBEDO = k_albedo(lin_leaf);
-		EMISSION = fire_skip < 0.5 ? fire_leaf_glow(v_wp) : vec3(0.0);
+		EMISSION = (fire_skip < 0.5 ? fire_leaf_glow(v_wp) : vec3(0.0)) + lamp_glow(v_wp, N_world, ALBEDO);
 		vec3 vn_safe = fol_safe_n((VIEW_MATRIX * vec4(N_world, 0.0)).xyz, vec3(0.0, 0.0, 1.0));
 		NORMAL = fol_safe_n(fol_vein_normal(vn_safe, fract(tuv), v_depth), vn_safe);
 		ROUGHNESS = mix(0.76, 0.88, dry_k);
@@ -303,5 +323,21 @@ void fragment() {
 		// B1: gated by the leaf's normal: the clump's own (use_an), else the card's turned to the face drawn (as the page does)
 		vec3 bn = use_an ? fol_safe_n(v_bn, vec3(0.0, 1.0, 0.0)) : N_world;
 		BACKLIGHT = fol_transmittance(lin_leaf, back_light) * fol_back_gate(dot(bn, sdir_w));
+		// snow above the ground's snow line, on the crown's upper side (lib/ksnow): a crown holds less than a roof
+		float k_sn = ksnow(v_wp, bn.y * 0.5 + 0.5, 0.6);
+		ALBEDO = mix(ALBEDO, KSNOW_COLOR, k_sn);
+		BACKLIGHT *= 1.0 - k_sn;
+		k_specular = SPECULAR;
+		k_sun_shade = klight_sun(v_wp);
+	}
+}
+
+// the engine's light written out (lib/klight), so the sun alone takes the clouds' shade (three: BIO.cloudShade)
+void light() {
+	vec3 d0 = DIFFUSE_LIGHT;
+	klight_std(NORMAL, LIGHT, VIEW, LIGHT_COLOR, klight_att(ATTENUATION, LIGHT_IS_DIRECTIONAL, LIGHT, VIEW_MATRIX, k_sun_shade),
+		ROUGHNESS, METALLIC, SPECULAR_AMOUNT, k_specular, ALBEDO, BACKLIGHT, DIFFUSE_LIGHT, SPECULAR_LIGHT);
+	if (LIGHT_IS_DIRECTIONAL && v_fol_int < 1.0) {
+		DIFFUSE_LIGHT = d0 + (DIFFUSE_LIGHT - d0) * v_fol_int;   // the sun's share only (THE DISTANCE TERMS above)
 	}
 }

@@ -10,6 +10,7 @@ const RfGeo := preload("res://rift/rf_alien_flora.gd")
 const RrLook := preload("res://riftrim/rr_station_look.gd")
 const MvgShader := preload("res://shaders/mvg_glaciovolcanic.gdshader")
 const MvgFaunaScript := preload("res://mountain_volcano_glacier/mvg_fauna.gd")
+const KLPlantSwap := preload("res://krator/lplant/lplant_swap.gd")
 const KRand := preload("res://tests/rand/krand.gd")
 
 const SUPPORTED_BIOMES := ["godthrone", "copperglacier", "firebliss"]
@@ -18,6 +19,8 @@ var _tex_cache := {}
 var _mvg_root: Node3D = null
 var _puff_tex: ImageTexture = null
 var _fauna = null
+var _fb_lplant_protos := {}
+var _fb_lplant_sig := ""
 var _active_sampler: RefCounted = null
 var _active_biome := ""
 var _active_station := ""
@@ -104,6 +107,11 @@ func apply_station(biome_id: String, station_id: String, world_root: Node3D, sam
 
 	_dress_buckets_and_items(biome_id, station_id, world_root, lib_dir, stats)
 	_build_region_landmarks(biome_id, station_id, world_root, sampler, lib_dir, stats)
+	if biome_id == "firebliss":
+		var lp_fb := KLPlantSwap.wanted("fb")
+		if not lp_fb.is_empty():
+			var h_fb := curated_hero_override(biome_id, station_id, sampler)
+			_populate_firebliss_lplant(station_id, sampler, lp_fb, h_fb, stats)
 	if _fauna == null:
 		_fauna = MvgFaunaScript.new()
 	if biome_id in ["copperglacier", "firebliss"]:
@@ -319,6 +327,7 @@ func _make_mvg_surf_mat(mode_i: int, min_i: int, lib_dir: String, folder_a: Stri
 
 
 func _dress_buckets_and_items(biome_id: String, station_id: String, world_root: Node3D, lib_dir: String, stats: Dictionary) -> void:
+	var lp_fb_keys := KLPlantSwap.keys_for(KLPlantSwap.wanted("fb"), "fb.") if biome_id == "firebliss" else PackedStringArray()
 	var buckets := world_root.get_node_or_null("Buckets")
 	if buckets != null:
 		var b_cache := {}
@@ -328,6 +337,16 @@ func _dress_buckets_and_items(biome_id: String, station_id: String, world_root: 
 				continue
 			var meta: Dictionary = mi.get_meta("krator", {}) if mi.has_meta("krator") else {}
 			var nm := (str(meta.get("id", "")) + " " + str(meta.get("name", "")) + " " + mi.name).to_lower()
+			if biome_id == "firebliss" and not lp_fb_keys.is_empty():
+				if lp_fb_keys.has("blisspine") and (nm.contains("throne/bark1") or nm.contains("throne/far")):
+					mi.visible = false
+					continue
+				if lp_fb_keys.has("kanuka") and nm.contains("geyser/bark0"):
+					mi.visible = false
+					continue
+				if lp_fb_keys.has("silica_snag") and nm.contains("geyser/bark1"):
+					mi.visible = false
+					continue
 			var folder := ""
 			var desat := 0.85
 			var irid := false
@@ -366,6 +385,16 @@ func _dress_buckets_and_items(biome_id: String, station_id: String, world_root: 
 			if station_id == "glen" and (nm2.contains("geyser/strap") or nm2.contains("geyser/small") or nm2.contains("geyser/comb")):
 				mmi.visible = false
 				continue
+			if biome_id == "firebliss" and not lp_fb_keys.is_empty():
+				if lp_fb_keys.has("blisspine") and (nm2.contains("throne/needle") or nm2.contains("throne/bark1") or nm2.contains("throne/far")):
+					mmi.visible = false
+					continue
+				if lp_fb_keys.has("kanuka") and (nm2.contains("geyser/small") or nm2.contains("geyser/bark0")):
+					mmi.visible = false
+					continue
+				if lp_fb_keys.has("silica_snag") and nm2.contains("geyser/bark1"):
+					mmi.visible = false
+					continue
 
 			var orig := mmi.material_override
 			if not (orig is ShaderMaterial):
@@ -1394,6 +1423,133 @@ func _build_region_landmarks(biome_id: String, station_id: String, world_root: N
 			_spawn_steam(Vector3(1144.0, float(sampler.call("terrain_h", 1144.0, 1184.0)) + 2.0, 1184.0),
 				Vector3(16.0, 2.0, 8.0), 55, 4.0, 8.5, Color(0.92, 0.94, 0.96, 0.18), "EastBlissSeepSteam")
 			stats["steam_plumes"] = int(stats["steam_plumes"]) + 1
+
+
+# ==============================================================================
+# 3B. FIREBLISS 5-STAGE KLPLANT COHORTS (BEHIND `KRATOR_LPLANT_FIREBLISS`)
+# ==============================================================================
+
+func _populate_firebliss_lplant(station_id: String, sampler: RefCounted, spec: PackedStringArray, hero_ov: Dictionary, stats: Dictionary) -> void:
+	if station_id == "mons":
+		return # 5,485 m glaciated crater above timberline
+	var active := KLPlantSwap.keys_for(spec, "fb.")
+	if active.is_empty():
+		return
+	var sig := ",".join(active)
+	if sig != _fb_lplant_sig:
+		_fb_lplant_protos.clear()
+		KLPlantSwap.swap_stage_meshes(_fb_lplant_protos, spec, "fb", 7)
+		_fb_lplant_sig = sig
+	if _fb_lplant_protos.is_empty():
+		return
+
+	var goals: Array = [] # [species, count, min_r, max_r, max_stage_idx]
+	var center := Vector2.ZERO
+	var bx: Vector4 = sampler.get("core_box")
+	center = Vector2(0.5 * (bx.x + bx.z), 0.5 * (bx.y + bx.w))
+	var pool_excls: Array = []
+	match station_id:
+		"vale":
+			center = Vector2(-1150.0, -1350.0)
+			if active.has("blisspine"): goals.append(["blisspine", 70, 18.0, 138.0, 4])
+			if active.has("kanuka"): goals.append(["kanuka", 28, 12.0, 96.0, 4])
+		"east":
+			center = Vector2(1146.0, 1166.0)
+			if active.has("blisspine"): goals.append(["blisspine", 85, 16.0, 145.0, 4])
+			if active.has("kanuka"): goals.append(["kanuka", 24, 10.0, 92.0, 4])
+		"glen":
+			center = Vector2(-1202.0, 924.0)
+			pool_excls = [
+				Vector3(-1182.0, 956.0, 11.2),
+				Vector3(-1212.0, 922.0, 14.0),
+				Vector3(-1164.0, 924.0, 9.5),
+				Vector3(-1236.0, 892.0, 12.2),
+			]
+			if active.has("kanuka"): goals.append(["kanuka", 48, 11.0, 88.0, 4])
+			if active.has("silica_snag"): goals.append(["silica_snag", 26, 12.0, 78.0, 4])
+		"glass":
+			if active.has("blisspine"): goals.append(["blisspine", 24, 20.0, 140.0, 2])
+		_:
+			return
+	if goals.is_empty():
+		return
+
+	var h_eye: Vector3 = hero_ov.get("eye", Vector3.ZERO)
+	var h_tgt: Vector3 = hero_ov.get("target", Vector3.ZERO)
+	var he2 := Vector2(h_eye.x, h_eye.z)
+	var ht2 := Vector2(h_tgt.x, h_tgt.z)
+	var hseg := ht2 - he2
+	var hsl2 := maxf(hseg.length_squared(), 1.0)
+	var rng := KRand.Stream.new(712400 + station_id.hash() % 9000)
+	var stages := KLPlantSwap.STAGE_NAMES
+	var placements := {}
+
+	for g_v: Variant in goals:
+		var g: Array = g_v
+		var sp := str(g[0])
+		var want := int(g[1])
+		var r0 := float(g[2])
+		var r1 := float(g[3])
+		var st_max := int(g[4])
+		var placed := 0
+		var tries := 0
+		while placed < want and tries < want * 10:
+			tries += 1
+			var ang := float(rng.call("next")) * TAU
+			var rad := lerpf(r0, r1, sqrt(float(rng.call("next"))))
+			var px := clampf(center.x + cos(ang) * rad, bx.x + 14.0, bx.z - 14.0)
+			var pz := clampf(center.y + sin(ang) * rad, bx.y + 14.0, bx.w - 14.0)
+			if hero_ov.has("eye") and hero_ov.has("target"):
+				var hu := clampf((Vector2(px, pz) - he2).dot(hseg) / hsl2, 0.0, 1.0)
+				if Vector2(px, pz).distance_to(he2 + hseg * hu) < 11.0 and hu < 0.72:
+					continue
+			var bad_pool := false
+			for pe: Vector3 in pool_excls:
+				if Vector2(px - pe.x, pz - pe.y).length() < pe.z:
+					bad_pool = true
+					break
+			if bad_pool:
+				continue
+			var gh := float(sampler.call("terrain_h", px, pz))
+			var wh := float(sampler.call("water_h", px, pz))
+			if not is_finite(gh) or gh < wh + 0.15:
+				continue
+			var sl_deg := float(sampler.call("slope_deg", px, pz)) if sampler.has_method("slope_deg") else 0.0
+			if sl_deg > 34.0:
+				continue
+			var st_i := (placed % (st_max + 1)) if placed < 15 else (int(float(rng.call("next")) * float(st_max + 1)) % (st_max + 1))
+			var pkey: String = sp + ":" + str(stages[st_i])
+			if not _fb_lplant_protos.has(pkey):
+				continue
+			if not placements.has(pkey):
+				placements[pkey] = []
+			var sc := 0.88 + float(rng.call("next")) * 0.28
+			(placements[pkey] as Array).append(Transform3D(Basis(Vector3.UP, float(rng.call("next")) * TAU).scaled(Vector3.ONE * sc), Vector3(px, gh - 0.08, pz)))
+			placed += 1
+
+	var grp := Node3D.new()
+	grp.name = "FireblissLPlant5StageFlora"
+	_mvg_root.add_child(grp)
+	var tot := 0
+	for k_v: Variant in placements.keys():
+		var k_s := str(k_v)
+		var xfs: Array = placements[k_s]
+		if xfs.is_empty():
+			continue
+		var mm := MultiMesh.new()
+		mm.transform_format = MultiMesh.TRANSFORM_3D
+		mm.use_colors = false
+		mm.mesh = _fb_lplant_protos[k_s] as Mesh
+		mm.instance_count = xfs.size()
+		for ii in xfs.size():
+			mm.set_instance_transform(ii, xfs[ii] as Transform3D)
+		var mmi := MultiMeshInstance3D.new()
+		mmi.name = ("FB_" + k_s).validate_node_name()
+		mmi.multimesh = mm
+		mmi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_ON
+		grp.add_child(mmi)
+		tot += xfs.size()
+	stats["firebliss_lplant_placed"] = tot
 
 
 # ==============================================================================

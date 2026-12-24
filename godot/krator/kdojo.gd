@@ -29,6 +29,8 @@ const Member := preload("res://krator/party/kparty_member.gd")
 const Lab := preload("res://character_lab.gd")
 const KInteriorsLight := preload("res://krator/kinteriors_light.gd")
 const DATA := "res://data/game/dojo.json"
+const KI := preload("res://krator/interact/kinteract.gd")
+const KInput := preload("res://krator/interact/kinput.gd")
 
 const STRIKE := ["cmu_punch_sequence", "cmu_left_punches", "combo", "cmu_punch_r1", "elbow_strike", "knee_strike"]
 const GUARD := ["guard_block_1", "cmu_right_blocks", "cmu_left_blocks", "block"]
@@ -575,6 +577,20 @@ func near(at: Vector3) -> Dictionary:
 	return {}
 
 
+## the dojo on the interaction contract (krator/interact/kinteract.gd, 2026-12-17): what is near the actor's feet as a
+## candidate for a host's KInteract.Picker (the floor first, then the nearest stand, by its distance)
+func candidate(c: Dictionary) -> Dictionary:
+	var at: Vector3 = c["viewer"]
+	var n := near(at)
+	if n.is_empty():
+		return {}
+	var sc := 0.0
+	if str(n["kind"]) == "station":
+		var sw: Array = training.call("stand_of", str(n["id"]))
+		sc = Vector2((sw[0] as Vector3).x - at.x, (sw[0] as Vector3).z - at.z).length()
+	return KI.cand("dojo_" + str(n["kind"]), sc, str(n["text"]), "", func(c2: Dictionary) -> bool: return interact(c2["viewer"]), {"dojo": n})
+
+
 func interact(at: Vector3) -> bool:
 	var n := near(at)
 	if n.is_empty():
@@ -744,4 +760,4 @@ func _draw_hud() -> void:
 	var n := near(at)
 	if not n.is_empty():
 		prompt_lbl.visible = true
-		prompt_lbl.text = "E   " + str(n["text"])
+		prompt_lbl.text = KInput.glyph("k_interact") + "   " + str(n["text"])

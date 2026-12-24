@@ -27,8 +27,8 @@ from harness import parse_views, verify_page
 ASSERT_JS = r"""()=>{const A=window._api,R=[];if(!A||!A.SHEET_ITEMS)return [{name:'probe',ok:false,detail:'window._api has no sheet'}];
  const errs=(document.getElementById('errs')||{}).textContent||'';
  {const miss=[],untag=[];let want=0;
-  A.ASSETS.forEach(a=>{want+=a.variants;const n=A.SHEET_ITEMS.filter(it=>it.key===a.key&&it.fam!=='furn').length;if(n!==a.variants)miss.push(a.key+' '+n+'/'+a.variants);});
-  const top=A.SHEET_ITEMS.filter(it=>it.fam!=='furn');
+  A.ASSETS.forEach(a=>{want+=a.variants;const n=A.SHEET_ITEMS.filter(it=>it.key===a.key&&it.fam!=='furn'&&!it.site).length;if(n!==a.variants)miss.push(a.key+' '+n+'/'+a.variants);});
+  const top=A.SHEET_ITEMS.filter(it=>it.fam!=='furn'&&!it.site);   /* it.site: a piece a site's record placed (kits/yuni build.py --sites), checked by its own asserts */
   if(A.FIX)top.forEach(it=>{const b=it.bid&&A.FIX.byId[it.bid];if(!b||!b.culture||!(b.types&&b.types.length))untag.push(it.key+'#'+it.variant);});
   else top.forEach(it=>{const s=A.SITES.find(s=>s.kind==='asset'&&s.x===it.x&&s.z===it.z);const r=s&&s.rid&&A.tag(s.rid);if(!r)untag.push(it.key+'#'+it.variant);});
   const fm=A.FURNS.filter(f=>A.SHEET_ITEMS.filter(it=>it.fam==='furn'&&it.key===f.key).length!==f.variants).map(f=>f.key);

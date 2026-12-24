@@ -7,8 +7,10 @@ class_name KratorMultikitCity
 extends RefCounted
 
 const KitLighting := preload("res://krator/kit_lighting.gd")
+const IndoorSplit := preload("res://krator/indoor_split.gd")
 
 var kit_dir := "res://data/kits"
+var extra_kit_dirs: Array = []
 var repo_root := ""
 var default_kit := "islanders"
 var enable_lighting := true
@@ -30,6 +32,7 @@ var protos := {}   # "<kitId>:<pieceKey>#<v>" -> { "surfaces": [{mesh, material,
 ## colour conversion are the costly part of a kit's load); empty, every prototype as before.
 var only_protos := {}
 var prune_stats := {}    # kit_id -> {kept, dropped}: proto subtrees generated vs skipped (_prune_unused_protos)
+var kit_ms := {}         # kit_id -> {phase: ms}: where ensure_kit's time went (the parse, the scene, the materials, the surfaces, the GPU)
 ## false (the open world's shared city): each surface's GPU mesh is made as its kit loads and its CPU-side arrays dropped
 ## (12.7 M vertices for Erehwon City alone, ~1.1 GB); construction slicing (lot_progress < 1) then draws the lot whole
 var keep_arrays := true
@@ -45,22 +48,93 @@ var door_stream_m := 60.0
 ## surfaces fade out past small_vis_m
 var chunk_m := 0.0
 var small_vis_m := 0.0
+## > 0 (the open world's shared city, with chunk_m): THE SHADOW STAND-INS. A chunk whose centre is past shadow_near_m from the
+## eye stops casting from its surfaces, and one box a building casts in their place: a shadow-only MultiMesh a chunk, so a
+## far chunk is one draw a cascade instead of one a proto surface (Erehwon City's sun shadows were 7 M of the city block's
+## 12 M primitives and most of its 15 ms of render CPU, 2026-12-14). The box is the proto's structural bounds pulled in
+## (SHADOW_BOX_XZ of its footprint, SHADOW_BOX_Y of its height), so the building's own walls and roof stand outside it and
+## are never shadowed by their own stand-in. update_lighting switches them at its 4 Hz. 0: every surface casts (as before)
+var shadow_near_m := 0.0
+const SHADOW_BOX_XZ := 0.82
+const SHADOW_BOX_Y := 0.72
+const SHADOW_HYST_M := 16.0
+## > 0 (the open world's shared city): a surface standing lower than this over its lot (paving, beds, rills, steps, a
+## floor's slab) casts no sun shadow. Erehwon City's 2,561 garden-tile MultiMeshes were 6.4 ms of the city block's render
+## CPU, nearly all of them flat and casting (2026-12-14)
+var shadow_min_h := 0.0
+## true (the open world's shared city): each surface's GPU mesh carries meshoptimizer LODs (ImporterMesh.generate_lods, as
+## Godot's own glTF import makes them; a runtime-parsed pack gets none), so a chunk's MultiMesh draws fewer triangles as it
+## falls away. --no-mesh-lods turns it off (A/B)
+var mesh_lods := false
+## true: THE INDOOR LAYERS (krator/indoor_split.gd). A piece that records its rooms (the native packs) has each surface cut
+## into the faces that look into a room, drawn on layers 1 + 2, and those that look out, on layer 1 alone, and its lamps in
+## enclosed rooms light layer 2 only (KitLighting INDOOR LAYERS): no lamp light through a wall or a roof onto the outside
+## of a lower block or a neighbour. A piece with no rooms is drawn as before. --no-indoor-split turns it off (the A/B)
+var split_indoor := true
+## ... and a JS kit's enclosed piece, which records no rooms, split by its lighting interiorBox (one room: its lamps keep
+## off the neighbours and the outside of its own walls and roof). --no-indoor-split-kits: the native packs only
+var split_indoor_kits := true
+var indoor_split_us := 0   # the time the cuts took, all pieces (load profile)
 
 
-## a surface's GPU mesh (its pack material), made once from its arrays
-static func _surface_mesh(surf: Dictionary) -> ArrayMesh:
-	var single: ArrayMesh = surf.get("_sm_", null)
+## a surface's GPU mesh (its pack material), made once from its arrays; `lods`: with meshoptimizer LODs (0.8 ms a surface,
+## LOD1 ~37% of the triangles, LOD2 ~11% on the xanadu kit)
+static func _surface_mesh(surf: Dictionary, lods := false, part := "") -> ArrayMesh:
+	var ck := "_sm_" + part
+	var single: ArrayMesh = surf.get(ck, null)
 	if single != null:
 		return single
-	var arrs: Variant = surf.get("arrays", null)
+	var arrs: Variant = surf.get("arrays", null) if part == "" else (surf.get("indoor", {}) as Dictionary).get(part, null)
 	if not (arrs is Array) or (arrs as Array).is_empty():
 		return null
-	single = ArrayMesh.new()
-	single.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arrs as Array)
-	if surf.get("material") != null:
-		single.surface_set_material(0, surf["material"])
-	surf["_sm_"] = single
+	if lods and (arrs as Array)[Mesh.ARRAY_INDEX] is PackedInt32Array and int(surf.get("tris", 0)) >= LOD_MIN_TRIS:
+		var im := ImporterMesh.new()
+		im.add_surface(Mesh.PRIMITIVE_TRIANGLES, arrs as Array, [], {}, surf.get("material"))
+		im.generate_lods(25.0, 60.0, [])
+		single = im.get_mesh()
+	if single == null:
+		single = ArrayMesh.new()
+		single.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arrs as Array)
+		if surf.get("material") != null:
+			single.surface_set_material(0, surf["material"])
+	surf[ck] = single
+	KratorCook.upload_throttle(KratorCook.mesh_bytes(arrs as Array) * (2 if lods else 1))   # a worker's uploads a slice a frame
 	return single
+
+
+const LOD_MIN_TRIS := 64   # a surface this small gains nothing from LODs
+
+
+## a parsed kit's meshes, each scene mesh (ArrayMesh) to its import data (the glTF's ImporterMesh, the arrays on the CPU):
+## the surfaces read from there, not back from the rendering server (a GPU readback, and with the rendering on its own
+## thread a wait for it: about 100 s of the open world's city build, 2026-12-14; tests/kit_cpu_arrays_test.gd)
+static func importer_meshes(state: GLTFState) -> Dictionary:
+	var out := {}
+	for gm: GLTFMesh in state.get_meshes():
+		var im: ImporterMesh = gm.mesh
+		if im == null:
+			continue
+		var am: ArrayMesh = im.get_mesh()   # the scene's own mesh (made once and kept by the ImporterMesh)
+		if am != null:
+			out[am] = im
+	return out
+
+
+## a kit surface's arrays from its import data (a copy), or read back from the renderer where the import data can't stand in
+## for the renderer's copy: no import data, the surfaces not lining up, or the renderer's copy carrying tangents the import
+## data lacks (its compressed format always stores them; about 6% of a kit's surfaces). Elsewhere the two differ only by
+## the renderer's compression (positions within 1 mm, colours clamped to 0-1), tests/kit_cpu_arrays_test.gd
+static func cpu_surface_arrays(msh: Mesh, si: int, im: ImporterMesh) -> Array:
+	if im != null and im.get_surface_count() == msh.get_surface_count():
+		var a: Array = im.get_surface_arrays(si)
+		var has_t: bool = a.size() > Mesh.ARRAY_TANGENT and a[Mesh.ARRAY_TANGENT] is PackedFloat32Array and (a[Mesh.ARRAY_TANGENT] as PackedFloat32Array).size() > 0
+		if has_t or (int(msh.surface_get_format(si)) & Mesh.ARRAY_FORMAT_TANGENT) == 0:
+			return a.duplicate()
+	return msh.surface_get_arrays(si)
+
+
+static func _lods_wanted() -> bool:
+	return not OS.get_cmdline_user_args().has("--no-mesh-lods")
 
 
 func _init(p_kit_dir := "res://data/kits", p_default_kit := "islanders") -> void:
@@ -80,17 +154,27 @@ func ensure_kit(kit_id: String) -> bool:
 		return true
 	if missing_kits.has(kit_id):
 		return false
-	var glb_path := kit_dir + "/" + kit_id + ".glb"
-	var meta_path := kit_dir + "/" + kit_id + ".glb.json"
+	var src_dir := kit_dir
+	var glb_path := src_dir + "/" + kit_id + ".glb"
+	if not FileAccess.file_exists(glb_path):
+		for d_v: Variant in extra_kit_dirs:
+			var cand := str(d_v).trim_suffix("/")
+			if FileAccess.file_exists(cand + "/" + kit_id + ".glb"):
+				src_dir = cand
+				glb_path = cand + "/" + kit_id + ".glb"
+				break
+	var meta_path := src_dir + "/" + kit_id + ".glb.json"
 	if not FileAccess.file_exists(glb_path):
 		missing_kits[kit_id] = true
 		return false
 
+	var km := {"_t": Time.get_ticks_usec(), "at": Time.get_ticks_msec()}   # ("at", "end": the engine's clock, ms)
 	var meta_doc: Dictionary = {}
 	if FileAccess.file_exists(meta_path):
 		var md = KData.read_json(meta_path)
 		if md is Dictionary:
 			meta_doc = md
+	_lap(km, "meta_json")
 
 	var doc := GLTFDocument.new()
 	var state := GLTFState.new()
@@ -99,6 +183,7 @@ func ensure_kit(kit_id: String) -> bool:
 		_ensure_keep_ext()
 		state.set_additional_data(&"krator_keep_nodes", _wanted_node_names(kit_id, meta_doc.get("prototypes", {}) as Dictionary))
 	var err := doc.append_from_file(glb_path, state)
+	_lap(km, "gltf_parse")
 	if err != OK:
 		missing_kits[kit_id] = true
 		return false
@@ -107,7 +192,9 @@ func ensure_kit(kit_id: String) -> bool:
 		prune_stats[kit_id + "#parse"] = ks
 	if not only_protos.is_empty():
 		_prune_unused_protos(state, kit_id, meta_doc.get("prototypes", {}) as Dictionary)
+	_lap(km, "prune")
 	var scene: Node = doc.generate_scene(state)
+	_lap(km, "generate_scene")
 
 	# Upgrade library & vertex-colored materials from the kit's pack.json chain
 	var tex_rel := str(meta_doc.get("texDir", ""))
@@ -117,18 +204,36 @@ func ensure_kit(kit_id: String) -> bool:
 		kmat_report = _upgrade_kit_scene_materials(scene, state, tex_dirs, repo_root, kit_id)
 		kit_fams[kit_id] = kmat_report.get("_fams", {})
 		kmat_report.erase("_fams")
+		for mk in ["ms_prefetch", "ms_make", "ms_apply", "ms_winds", "ms_set", "ms_twosided", "ms_basemat", "ms_imp", "ms_get"]:
+			km["materials." + mk.substr(3)] = kmat_report.get(mk, 0)
+	_lap(km, "materials")
 
 	var proto_table: Dictionary = meta_doc.get("prototypes", {})
+	# the surfaces' arrays from the import data (a copy each: the import data's own arrays are shared), not read back from
+	# the renderer; --kit-gpu-arrays reads them back as before (the A/B)
+	var imp := {} if OS.get_cmdline_user_args().has("--kit-gpu-arrays") else importer_meshes(state)
+	_lap(km, "importer_meshes")
+	var us_arr := 0
+	var us_crease := 0
+	var us_uv := 0
+	var us_find := 0
 	var indexed := 0
 	var new_pids: Array = []
+	var split_on := split_indoor and not OS.get_cmdline_user_args().has("--no-indoor-split")
+	var split_kits_on := split_indoor_kits and not OS.get_cmdline_user_args().has("--no-indoor-split-kits")
+	var us_split := 0
+	var n_split := 0
+	var to_split: Array = []
 	for pkey in proto_table:
 		if not only_protos.is_empty() and not only_protos.has(kit_id + ":" + str(pkey)):
 			continue
 		var pmeta: Dictionary = proto_table[pkey]
 		var node_name := str(pmeta.get("node", ""))
+		var tf := Time.get_ticks_usec()
 		var pnode := scene.find_child(node_name.validate_node_name(), true, false)
 		if pnode == null:
 			pnode = scene.find_child(node_name, true, false)
+		us_find += Time.get_ticks_usec() - tf
 		if pnode == null:
 			continue
 		var surfaces := []
@@ -148,9 +253,12 @@ func ensure_kit(kit_id: String) -> bool:
 					var mat := msh.surface_get_material(si)
 					if mi.material_override != null:
 						mat = mi.material_override
-					var arrays := msh.surface_get_arrays(si)
+					var ta := Time.get_ticks_usec()
+					var arrays := cpu_surface_arrays(msh, si, imp.get(msh, null))
+					us_arr += Time.get_ticks_usec() - ta
 					# Synthesize 1:1 world-metre planar UVs for UV-less merged kit surfaces (e.g. `beast-riders` hipRoof shingle/thatch slopes)
 					if arrays[Mesh.ARRAY_VERTEX] is PackedVector3Array and (not (arrays[Mesh.ARRAY_TEX_UV] is PackedVector2Array) or (arrays[Mesh.ARRAY_TEX_UV] as PackedVector2Array).is_empty()):
+						var tu := Time.get_ticks_usec()
 						var v_arr: PackedVector3Array = arrays[Mesh.ARRAY_VERTEX]
 						var n_arr: PackedVector3Array = arrays[Mesh.ARRAY_NORMAL] if arrays[Mesh.ARRAY_NORMAL] is PackedVector3Array else PackedVector3Array()
 						var tm := Vector2(2.0, 2.0)
@@ -171,6 +279,7 @@ func ensure_kit(kit_id: String) -> bool:
 							else:
 								syn_uv[uvi] = Vector2(vp.x / tm.x, -vp.y / tm.y)
 						arrays[Mesh.ARRAY_TEX_UV] = syn_uv
+						us_uv += Time.get_ticks_usec() - tu
 					if mat is ShaderMaterial and (mat as ShaderMaterial).has_meta("srgb_vcol") and arrays[Mesh.ARRAY_COLOR] is PackedColorArray:
 						var cols: PackedColorArray = (arrays[Mesh.ARRAY_COLOR] as PackedColorArray).duplicate()
 						for ci in cols.size():
@@ -178,7 +287,9 @@ func ensure_kit(kit_id: String) -> bool:
 						arrays[Mesh.ARRAY_COLOR] = cols
 					var skip_bevel := bool(s_meta.get("glass", false)) or bool(s_meta.get("emissive", false))
 					if not skip_bevel and mat is ShaderMaterial and KratorKmat.is_lib((mat as ShaderMaterial).shader) and (mat as ShaderMaterial).shader != KratorKmat.LIB_CUTOUT:
+						var tc := Time.get_ticks_usec()
 						KratorKmat.bake_crease_uv2(arrays)
+						us_crease += Time.get_ticks_usec() - tc
 					var idx_arr: PackedInt32Array = arrays[Mesh.ARRAY_INDEX] if arrays[Mesh.ARRAY_INDEX] != null else PackedInt32Array()
 					var tri_cnt := int(idx_arr.size() / 3) if idx_arr.size() > 0 else int((arrays[Mesh.ARRAY_VERTEX] as PackedVector3Array).size() / 3)
 					surfaces.append({
@@ -195,20 +306,71 @@ func ensure_kit(kit_id: String) -> bool:
 					})
 					s_idx += 1
 		if not surfaces.is_empty():
-			protos[kit_id + ":" + str(pkey)] = {"surfaces": surfaces, "meta": pmeta}
+			# THE INDOOR LAYERS: a piece that records its enclosed rooms has each surface cut into the faces that look into a
+			# room and those that look out (glass and glow are drawn whole on both layers)
+			# (made when a plan first lays the piece, _indoor_split, so a kit's pieces no town lays cost nothing; now when the
+			# arrays are about to be dropped)
+			var open_compound := str(pmeta.get("key", "")) in ["xa_fort_march", "xa_fort_watch", "xa_fort_beacon", "xa_fort_gate", "xa_tempest_outer", "xa_tempest_inner"]
+			if not open_compound:
+				var ib_v: Variant = (pmeta.get("lighting", {}) as Dictionary).get("interiorBox", [])
+				if ib_v is Array and (ib_v as Array).size() >= 6:
+					var ib: Array = ib_v
+					if (float(ib[3]) - float(ib[0])) > 60.0 or (float(ib[5]) - float(ib[2])) > 60.0:
+						open_compound = true
+			var ictx: Dictionary = IndoorSplit.plan(pmeta, split_kits_on) if (split_on and not open_compound) else {}
+			var P_new := {"surfaces": surfaces, "meta": pmeta, "indoor": not ictx.is_empty(),
+				"indoor_rooms": ictx.get("rooms", PackedFloat32Array())}
+			if not ictx.is_empty():
+				P_new["indoor_ctx"] = ictx
+				n_split += 1
+				if not keep_arrays:
+					to_split.append(P_new)
+			protos[kit_id + ":" + str(pkey)] = P_new
 			new_pids.append(kit_id + ":" + str(pkey))
 			indexed += 1
 
+	# the pieces' cuts, all at once across the worker pool (_indoor_split_all)
+	us_split = _indoor_split_all(to_split)
+	_lap(km, "surfaces")
+	km["surfaces.get_arrays"] = us_arr / 1000
+	km["surfaces.crease_bake"] = us_crease / 1000
+	km["surfaces.synth_uv"] = us_uv / 1000
+	km["surfaces.find_child"] = us_find / 1000
+	km["surfaces.indoor_split"] = us_split / 1000
+	km["indoor_split_protos"] = n_split
 	scene.free()
+	_lap(km, "scene_free")
 	# arrays-dropping cities: each surface onto the GPU now (after the parsed scene's own meshes are gone, so the two
 	# never coexist), then its CPU-side copy released
 	if not keep_arrays:
 		for np_v: Variant in new_pids:
 			for s_d: Variant in ((protos[np_v] as Dictionary)["surfaces"] as Array):
-				_surface_mesh(s_d as Dictionary)
+				if (s_d as Dictionary).has("indoor"):
+					# a cut surface draws as its two parts only
+					var ind: Dictionary = (s_d as Dictionary)["indoor"]
+					for part: String in ["in", "ex"]:
+						if not (ind[part] as Array).is_empty():
+							_surface_mesh(s_d as Dictionary, mesh_lods and _lods_wanted(), part)
+						ind[part] = []
+				else:
+					_surface_mesh(s_d as Dictionary, mesh_lods and _lods_wanted())
 				(s_d as Dictionary)["arrays"] = []
+	_lap(km, "gpu_meshes")
+	km.erase("_t")
+	km["end"] = Time.get_ticks_msec()
+	km["protos"] = indexed
+	kit_ms[kit_id] = km
+	if OS.get_cmdline_user_args().has("--kit-prof"):   # where each kit's load went (the thread-model hunt, 2026-12-14)
+		print("kit-prof %s %s" % [kit_id, JSON.stringify(km)])
 	loaded_kits[kit_id] = {"kitId": kit_id, "prototypes": indexed, "kmat": kmat_report}
 	return true
+
+
+## ensure_kit's phase timer: the ms since the last lap under `name`
+static func _lap(km: Dictionary, name: String) -> void:
+	var t := Time.get_ticks_usec()
+	km[name] = int(km.get(name, 0)) + (t - int(km["_t"])) / 1000
+	km["_t"] = t
 
 
 ## the proto node names of the protos asked for in one kit (only_protos), for the parse preflight and the scene prune
@@ -220,6 +382,62 @@ func _wanted_node_names(kit_id: String, proto_table: Dictionary) -> Dictionary:
 			want[nn] = true
 			want[nn.validate_node_name()] = true
 	return want
+
+
+## THE INDOOR LAYERS: a piece's surfaces cut by side (krator/indoor_split.gd), once; glass and glow stay whole on both
+## layers. Returns the microseconds it took (0 when done already)
+func _indoor_split(P: Dictionary) -> int:
+	var us := _indoor_cut(P)
+	indoor_split_us += us
+	return us
+
+
+## THE CUTS IN PARALLEL (2026-12-21: "greater xanadu buildings take a remarkably long time to fully load"): the shared city's
+## first warm spent about 43 s of its 83 s cutting the pieces one after another on one worker (xanadu.glb alone 17 s). Each
+## piece's cut is its own (IndoorSplit is static, on that piece's arrays only), so a kit's pieces are cut as one group task
+## across the pool. Returns the wall-clock microseconds; indoor_split_us still sums each piece's own time.
+## --serial-indoor-split cuts them one by one as before (the A/B)
+func _indoor_split_all(Ps: Array) -> int:
+	if Ps.is_empty():
+		return 0
+	var ts := Time.get_ticks_usec()
+	if Ps.size() < 4 or OS.get_cmdline_user_args().has("--serial-indoor-split"):
+		for P_v: Variant in Ps:
+			_indoor_split(P_v as Dictionary)
+		return Time.get_ticks_usec() - ts
+	var gid := WorkerThreadPool.add_group_task(_indoor_cut_at.bind(Ps), Ps.size(), -1, true, "indoor split")
+	WorkerThreadPool.wait_for_group_task_completion(gid)
+	for P_v: Variant in Ps:
+		indoor_split_us += int((P_v as Dictionary).get("_cut_us", 0))
+		(P_v as Dictionary).erase("_cut_us")
+	return Time.get_ticks_usec() - ts
+
+
+## one piece of the group (its time kept on it: the pool's threads never touch indoor_split_us)
+func _indoor_cut_at(i: int, Ps: Array) -> void:
+	var P: Dictionary = Ps[i]
+	P["_cut_us"] = _indoor_cut(P)
+
+
+## a piece's cut, touching that piece alone. The microseconds it took (0 when done already)
+func _indoor_cut(P: Dictionary) -> int:
+	if not P.has("indoor_ctx"):
+		return 0
+	var ts := Time.get_ticks_usec()
+	var ictx: Dictionary = P["indoor_ctx"]
+	P.erase("indoor_ctx")
+	var surfaces: Array = P["surfaces"]
+	var all_arr: Array = []
+	for s_a: Variant in surfaces:
+		all_arr.append((s_a as Dictionary)["arrays"])
+	IndoorSplit.prepare(ictx, all_arr)
+	for s_b: Variant in surfaces:
+		var sd: Dictionary = s_b
+		if bool(sd["glass"]) or bool(sd["emissive"]) or not (sd["arrays"] is Array) or (sd["arrays"] as Array).is_empty():
+			continue
+		var sp: Dictionary = IndoorSplit.split(ictx, sd["arrays"])
+		sd["indoor"] = {"in": sp["in"], "ex": sp["ex"], "n_in": sp["n_in"], "n_ex": sp["n_ex"], "cut": sp["cut"]}
+	return Time.get_ticks_usec() - ts
 
 
 static var _keep_ext: GLTFDocumentExtension = null
@@ -273,14 +491,22 @@ func _prune_unused_protos(state: GLTFState, kit_id: String, proto_table: Diction
 		prune_stats[kit_id] = {"kept": kept, "dropped": dropped}
 
 
+# kits whose exported UVs are not in metres (their texture would stretch along a member): their textured surfaces are
+# mapped triplanar in world metres at the family's tile size instead of by their UVs
+const KIT_TRIPLANAR := ["voth-colony"]
+# families whose meshes carry 0 to 1 UVs at any size (Dalab's awnings: one tile over 25 m), laid in metres instead
+const FAM_TRIPLANAR := ["dHide"]
+
 const KIT_TEX_FALLBACKS := {
+	# the Voth colonies draw in the Voth catalog's families (vcTimber, vcTile, vcPalm ...); triplanar (KIT_TRIPLANAR)
+	"voth-colony": ["settlements/voth/catalog/tex", "settlements/voth/tex"],
 	"marr": ["kits/marr/dist/tex", "kits/marr/tex", "settlements/iziz/tex"],
 	"pylon": ["kits/pylon/tex", "settlements/iziz/tex"],
 	"talia": ["kits/talia/tex", "settlements/iziz/tex"],
 	"dilihan": ["settlements/dalab/tex", "settlements/jimjam/tex", "settlements/iziz/tex"],
 	"qiblai": ["kits/qiblai/tex", "kits/xanadu/tex", "settlements/iziz/tex"],
 	"xanadu": ["kits/xanadu/tex", "settlements/iziz/tex"],
-	"xanadu-scrap": ["kits/xanadu/tex", "settlements/iziz/tex"],
+	"xanadu-scrap": ["kits/xanadu/tex", "settlements/iziz/tex", "kits/post-apoc/tex", "kits/catalog/tex"],
 	"arcoforte": ["kits/ancients/tex", "settlements/noahs-regret/tex", "settlements/iziz/tex"],
 	"ancients": ["kits/ancients/tex", "kits/metropolis/tex", "settlements/noahs-regret/tex"],
 	"metropolis": ["kits/metropolis/tex", "kits/ancients/tex"],
@@ -295,12 +521,28 @@ const KIT_TEX_FALLBACKS := {
 	"highlands-republican": ["kits/highlands/tex", "settlements/iziz/tex"],
 	"highlands-rustic": ["kits/highlands/tex", "settlements/iziz/tex"],
 	"painted-men": ["kits/painted-men/tex", "kits/highlands/tex", "settlements/iziz/tex"],
+	# the highland bands and frontier draw in the north-basin families (MAT.rv*/hf*, the pages' 'northbasin' pack)
+	"highlands-frontier": ["kits/north-basin/tex", "kits/highlands/tex"],
+	"highland-reivers": ["kits/north-basin/tex", "kits/highlands/tex"],
+	"lake-pirates": ["kits/north-basin/tex", "kits/highlands/tex", "kits/highlands/lake-pirates/tex"],
+	"dilihan-frontier": ["settlements/jimjam/tex", "kits/north-basin/tex"],
+	"yuni-frontier": ["settlements/yuni/tex", "kits/north-basin/tex"],
+	"glass-eaters": ["settlements/yuni/tex", "kits/north-basin/tex"],
+	# each list below starts with the kit's own pack, so a family it already matched keeps that match; the rest fill gaps
+	"iziz-vernacular": ["settlements/iziz/tex", "kits/iziz-vernacular/desert/tex"],
+	"port": ["kits/port/tex", "kits/post-apoc/tex", "kits/hullfall/tex", "kits/metropolis/tex", "kits/catalog/tex"],
+	"post-apoc": ["kits/post-apoc/tex", "kits/catalog/tex"],
+	"islanders": ["kits/islanders/tex", "kits/catalog/tex"],
+	"tungang": ["kits/tungang/tex", "kits/coyote/tex"],
+	# the band packs cut from a parent kit's bundle draw in the parent's families
+	"fellbands": ["kits/tungang/tex", "kits/coyote/tex"],
+	"xanadu-bandits": ["kits/xanadu/tex", "settlements/iziz/tex"],
 	"shore-kin": ["kits/shore-kin/tex", "kits/ria/tex", "kits/eternian/tex", "kits/hueru-kuran/tex"],
 	"timpar-kuran": ["kits/timpar-kuran/tex", "kits/hueru-kuran/tex", "kits/hayrant/tex"],
 	"hush-kin": ["kits/hush-kin/tex", "kits/dzagh-vardzi/tex", "kits/eternian/tex"],
 	"jimjam": ["settlements/jimjam/tex", "settlements/iziz/tex", "kits/ancients/tex"],
-	"dalab": ["settlements/dalab/tex", "settlements/highlands/tex", "settlements/iziz/tex"],
-	"reedlake": ["settlements/reedlake/tex", "settlements/highlands/tex", "settlements/iziz/tex"],
+	"dalab": ["settlements/dalab/tex", "settlements/highlands/tex", "settlements/iziz/tex", "biomes/twins/tex", "kits/hayrant/tex"],
+	"reedlake": ["settlements/reedlake/tex", "settlements/highlands/tex", "settlements/iziz/tex", "kits/construction/tex", "kits/north-basin/tex"],
 	"screamers": ["settlements/screamers/tex", "kits/ancients/tex", "kits/post-apoc/tex"],
 	"noahs-regret": ["settlements/noahs-regret/tex", "kits/ancients/tex", "kits/post-apoc/tex"],
 	"shade": ["settlements/shade/tex", "kits/desert-nomads/tex", "kits/dasri/tex"],
@@ -324,9 +566,11 @@ const KIT_TEX_FALLBACKS := {
 	"pylon-ancients": ["settlements/iziz/tex", "kits/iziz-vernacular/tex", "kits/ancients/tex"],
 	"chichani": ["settlements/voth/tex", "settlements/voth/catalog/tex", "kits/catalog/tex", "settlements/iziz/tex"],
 	"ringsea-pirates": ["kits/islanders/tex", "kits/marr/tex", "kits/ringsea/tex", "kits/shore-kin/tex", "kits/catalog/tex", "settlements/iziz/tex"],
-	"shell": ["settlements/iziz/tex", "kits/iziz-vernacular/tex", "kits/ancients/tex", "kits/post-apoc/tex"],
+	"shell": ["settlements/iziz/tex", "kits/iziz-vernacular/tex", "kits/ancients/tex", "kits/post-apoc/tex", "kits/coyote/tex", "kits/metropolis/tex"],
 	"iziz-ancient": ["settlements/iziz/tex", "kits/iziz-vernacular/tex", "kits/ancients/tex", "kits/metropolis/tex"],
 	"eternian": ["kits/eternian/tex", "kits/post-apoc/tex", "kits/shore-kin/tex", "kits/islanders/tex"],
+	# Yonni's own pack has no travertine, gilt or relief (kits/yonni/materials.json names the sets): its neighbours' do
+	"yonni": ["kits/yonni/tex", "kits/ria/tex", "kits/eternian/tex", "settlements/yuni/tex"],
 	"yusar": ["kits/eternian/tex", "kits/post-apoc/tex", "kits/metropolis/tex", "kits/shore-kin/tex", "kits/islanders/tex", "kits/catalog/tex"],
 }
 
@@ -372,11 +616,99 @@ const FAM_ALIASES := {
 	"hkShellI": "hkShell",
 	"hkBoneI": "hkBone",
 	"hkBarnI": "stone",
+	"rvBasalt": "basalt",
+	"rvTurf": "turf",
+	"rvFelt": "felt",
+	"rvPoplar": "poplar",
+	"rvTarp": "tarp",
+	"rvSalvage": "salvage",
+	"rvPlaster": "plaster",
+	"rvRammed": "rammed",
+	"rvAdobe": "adobe",
+	"rvDung": "dung",
+	"hfBasalt": "basalt",
+	"hfBrick": "brick",
+	"hfDung": "dung",
+	"hfFelt": "felt",
+	"hfPlaster": "plaster",
+	"hfPoplar": "poplar",
+	"hfRammed": "rammed",
+	"hfReed": "reed",
+	"hfSalvage": "salvage",
+	"hfTurf": "turf",
+	"hfTurfWall": "turf",
+	"hfWattle": "wattle",
+	"nbSalvage": "salvage",
+	"nbAdobe": "adobe",
+	"nbPoplar": "poplar",
+	"nbPlaster": "plaster",
+	"nbClinker": "clinker",
+	"lpBronze": "bronze",
+	"lpTar": "tar",
+	"lpSoda": "soda",
+	"lpRope": "rope",
+	"lpOilskin": "oilskin",
+	"pkSteel": "steel",
+	"chSteel": "steel",
+	"pkConc": "conc",
+	"pkHull": "hull",
+	"pkRubber": "rubber",
+	"xsBronze": "bronze",
+	"xsSteel": "steel",
+	"xsBottle": "bottle",
+	"rlBundle": "bundle",
+	"rlReed": "reed",
+	"shlSlab": "slab",
+	"shlBronze": "bronze",
+	"dObsidian": "obsidian",
+	"dGlaze": "glaze",
+	"dTurqGlaze": "glaze",
+	"dGilt": "gilt",
+	"matW": "mat",
+	"hideW": "hide",
 }
 
 
+## GENERIC FAMILIES NO PACK NAMES (2026-12-23): the pages drew these on a bare colour (MAT.iron, MAT.clay, MAT.xGold ...), so the
+## packs carry no family for them and Godot drew flat vertex colour. Each takes the catalog furniture's DETAIL map for its
+## material (kits/catalog/tex `f_<value>`), projected triplanar and gained to a mean of one: the page's colour stays, the
+## surface gets its grain. A kit's own family of the same name always wins. Left out on purpose: paint that covers
+## anything (xPaint, plain), unlit dots and strips, dark voids, leaves
+const DETAIL_FAMS := {
+	"iron": "metal", "steel": "metal", "pkiron": "metal", "hymagnetite": "metal", "cable": "metal", "xscable": "metal", "chain": "metal",
+	"gold": "gold", "xgold": "gold", "xgoldds": "gold", "vpgilt": "gold", "gilt": "gold",
+	"brass": "bronze", "nbbrass": "bronze", "rvbrass": "bronze", "bronze": "bronze", "rbbronze": "bronze", "afbronze": "bronze", "copper": "bronze",
+	"clay": "clay", "terracotta": "clay", "nbterracotta": "clay",
+	"bone": "bone", "rubber": "rubber", "dhide": "hide", "dbarkliving": "bark",
+	"slab": "stone", "rock": "stone", "hbrock": "stone", "rcrock": "stone", "jjmilrock": "stone", "nbbasalt": "stone",
+	"xslate": "slate", "xslated": "slate",
+	"hxcell": "tgConcrete", "pkrip": "tgConcrete", "pkcope": "tgConcrete", "afpave": "tgConcrete",
+	"flag": "canvasB", "nbtarp": "canvasB",
+	"nbtimber": "wood", "nbreed": "reed", "nbwattle": "wicker", "hfadobe": "adobe",
+}
+const DETAIL_PACK := "kits/catalog/tex"
+
+
+## the catalog pack's families, read once an upgrade ({}: no repo root, no pack, or KRATOR_TEXWIRE=0, the before picture)
+static func _detail_pack(p_repo_root: String) -> Dictionary:
+	var pj := p_repo_root + "/" + DETAIL_PACK + "/pack.json"
+	if p_repo_root == "" or OS.get_environment("KRATOR_TEXWIRE") == "0" or not FileAccess.file_exists(pj):
+		return {}
+	var pack = KData.read_json(pj)
+	return pack["families"] if pack is Dictionary and (pack as Dictionary).get("families") is Dictionary else {}
+
+
 func _resolve_tex_dirs(kit_id: String, tex_rel: String) -> Array:
+	return tex_dirs_of(repo_root, kit_id, tex_rel)
+
+
+## the packs a kit's families are looked up in, in order (krator/kit_pbr_hydrator.gd reads them too)
+static func tex_dirs_of(repo_root: String, kit_id: String, tex_rel: String) -> Array:
 	var rels: Array = []
+	# sets that came after the pages were retired: a Godot-only pack (tools/textures/pack.py godot/data/kit_tex/<kit>),
+	# first, so its families win over the page pack's stand-ins
+	if OS.get_environment("KRATOR_TEXWIRE") != "0":
+		rels.append("godot/data/kit_tex/%s/tex" % kit_id)
 	if KIT_TEX_FALLBACKS.has(kit_id):
 		for r in KIT_TEX_FALLBACKS[kit_id]:
 			rels.append(str(r))
@@ -443,8 +775,30 @@ static func _pom_for_class(cls: String) -> float:
 	return 0.0
 
 
+## a glTF material's pack family (its extras fam, the fam without its prefix, an alias, else its lib): [F, tex_dir, name],
+## or [] (glow and glass never take a family)
+static func _match_family(ex: Dictionary, fams: Dictionary, by_lib: Dictionary) -> Array:
+	var raw_fam := str(ex.get("fam", "")) if ex.get("fam", null) != null else ""
+	var clean_fam := _strip_fam_prefix(raw_fam)
+	var lib_id := str(ex.get("lib", "")) if ex.get("lib", null) != null else ""
+	if bool(ex.get("emissive", false)) or _is_glow_fam(clean_fam) or bool(ex.get("glass", false)) or _is_glass_fam(clean_fam):
+		return []
+	if raw_fam != "" and fams.has(raw_fam):
+		return [fams[raw_fam][0], fams[raw_fam][1], raw_fam]
+	if clean_fam != "" and fams.has(clean_fam):
+		return [fams[clean_fam][0], fams[clean_fam][1], clean_fam]
+	if clean_fam != "" and FAM_ALIASES.has(clean_fam) and fams.has(str(FAM_ALIASES[clean_fam])):
+		var al := str(FAM_ALIASES[clean_fam])
+		return [fams[al][0], fams[al][1], al]
+	if lib_id != "" and by_lib.has(lib_id):
+		var bl: Array = by_lib[lib_id]
+		return [bl[0], bl[1], str(bl[2])]
+	return []
+
+
 static func _upgrade_kit_scene_materials(scene: Node, state: GLTFState, tex_dirs: Array, p_repo_root := "", p_kit_id := "") -> Dictionary:
-	var out := {"replaced": 0, "vertex_colored": 0, "families": {}, "unmatched": {}}
+	var out := {"replaced": 0, "vertex_colored": 0, "families": {}, "unmatched": {}, "detailed": {}}
+	var t_up := Time.get_ticks_usec()
 	var fams := {}        # fam -> [F_dict, tex_dir]
 	var by_lib := {}      # lib -> [F_dict, tex_dir, fam]
 	var pack_cache := {}
@@ -498,16 +852,52 @@ static func _upgrade_kit_scene_materials(scene: Node, state: GLTFState, tex_dirs
 					if mlk != "" and not by_lib.has(mlk):
 						by_lib[mlk] = [merged_f, src_dir, mfk]
 
+	var detail_fams := _detail_pack(p_repo_root)
 	var gmats: Array = state.json.get("materials", [])
 	var imported: Array = state.get_materials()
 	var swap := {}
 	var cache := {}
+	# only the materials the scene's meshes draw with (perf, 2026-12-14): a pruned pack (_prune_unused_protos) keeps a few
+	# hundred of its thousands of meshes, and making a material for every one of the pack's materials (xanadu-citadel: 315
+	# for the 15 meshes of its 2 protos) cost tens of seconds of map loads the scene never used
+	var used := {}
+	var ustack: Array[Node] = [scene]
+	while not ustack.is_empty():
+		var un: Node = ustack.pop_back()
+		var umesh: Mesh = null
+		if un is MeshInstance3D:
+			umesh = (un as MeshInstance3D).mesh
+			if (un as MeshInstance3D).material_override != null:
+				used[(un as MeshInstance3D).material_override] = true
+		elif un is MultiMeshInstance3D and (un as MultiMeshInstance3D).multimesh:
+			umesh = (un as MultiMeshInstance3D).multimesh.mesh
+		if umesh != null:
+			for us in umesh.get_surface_count():
+				var um := umesh.surface_get_material(us)
+				if um != null:
+					used[um] = true
+		for uc in un.get_children():
+			ustack.append(uc)
+
+	# every map the used materials' families will load, decoded on all cores first (KratorKmat.prefetch)
+	var jobs: Array = []
+	for i in mini(gmats.size(), imported.size()):
+		if imported[i] == null or not used.has(imported[i]):
+			continue
+		var exp: Dictionary = (gmats[i] as Dictionary).get("extras", {})
+		if exp.has("family") and imported[i] is BaseMaterial3D:
+			continue
+		var mtp := _match_family(exp, fams, by_lib)
+		if not mtp.is_empty():
+			jobs.append_array(KratorKmat.maps_of(mtp[0] as Dictionary, str(mtp[1])))
+	out["maps_prefetched"] = KratorKmat.prefetch(jobs)
+	out["ms_prefetch"] = (Time.get_ticks_usec() - t_up) / 1000
 
 	for i in mini(gmats.size(), imported.size()):
 		var gmat: Dictionary = gmats[i]
 		var ex: Dictionary = gmat.get("extras", {})
 		var imp = imported[i]
-		if imp == null:
+		if imp == null or not used.has(imp):
 			continue
 
 		# Catalog detail-mapped vertex-colored families (`extras.family`: beast-riders, voth, voth-scrap, catalog)
@@ -578,30 +968,16 @@ static func _upgrade_kit_scene_materials(scene: Node, state: GLTFState, tex_dirs
 		var is_glow := bool(ex.get("emissive", false)) or _is_glow_fam(clean_fam)
 		var is_glass := bool(ex.get("glass", false)) or _is_glass_fam(clean_fam)
 
-		var matched_pair: Array = []
-		var matched_name := ""
-		if not is_glow and not is_glass:
-			if raw_fam != "" and fams.has(raw_fam):
-				matched_pair = fams[raw_fam]
-				matched_name = raw_fam
-			elif clean_fam != "" and fams.has(clean_fam):
-				matched_pair = fams[clean_fam]
-				matched_name = clean_fam
-			elif clean_fam != "" and FAM_ALIASES.has(clean_fam) and fams.has(str(FAM_ALIASES[clean_fam])):
-				var al := str(FAM_ALIASES[clean_fam])
-				matched_pair = fams[al]
-				matched_name = al
-			elif lib_id != "" and by_lib.has(lib_id):
-				var bl: Array = by_lib[lib_id]
-				matched_pair = [bl[0], bl[1]]
-				matched_name = str(bl[2])
+		var mt := _match_family(ex, fams, by_lib)
+		var matched_pair: Array = [mt[0], mt[1]] if not mt.is_empty() else []
+		var matched_name := str(mt[2]) if not mt.is_empty() else ""
 
 		if not matched_pair.is_empty():
 			var F_entry: Dictionary = matched_pair[0]
 			var F_dir := str(matched_pair[1])
 			var ds := bool(gmat.get("doubleSided", false))
 			var uv_in_m := bool(ex.get("uvMetres", false))
-			var use_tri := bool(ex.get("triplanar", false))
+			var use_tri := bool(ex.get("triplanar", false)) or KIT_TRIPLANAR.has(p_kit_id) or FAM_TRIPLANAR.has(matched_name)
 			var col_hex := (imp as BaseMaterial3D).albedo_color.to_html(false) if imp is BaseMaterial3D else "ffffff"
 			var has_uv_xf := (imp is BaseMaterial3D) and ((imp as BaseMaterial3D).uv1_scale != Vector3.ONE or (imp as BaseMaterial3D).uv1_offset != Vector3.ZERO)
 			var mat_ckey := "%s|%s|%d|%d|%d|%s" % [F_dir, matched_name, 1 if ds else 0, 1 if uv_in_m else 0, 1 if use_tri else 0, col_hex]
@@ -689,6 +1065,16 @@ static func _upgrade_kit_scene_materials(scene: Node, state: GLTFState, tex_dirs
 				sm_pl.set_shader_parameter("edge_bevel", _bevel_for_class(pl_cls))
 				if bm.roughness_texture != null:
 					sm_pl.set_shader_parameter("pom_depth", _pom_for_class(pl_cls))
+				var DF: Dictionary = detail_fams.get(str(DETAIL_FAMS.get(cf_low, "")), {}) if bm.albedo_texture == null else {}
+				if not DF.is_empty():
+					var dt := KratorKmat._tex(p_repo_root + "/" + DETAIL_PACK + "/" + str((DF["files"] as Dictionary)["map"]), {})
+					if dt != null:
+						sm_pl.set_shader_parameter("has_albedo", true)
+						sm_pl.set_shader_parameter("albedo_tex", dt)
+						sm_pl.set_shader_parameter("triplanar", true)
+						sm_pl.set_shader_parameter("tri_per_m", 1.0 / maxf(float((DF.get("scale", [1.0]) as Array)[0]), 0.01))
+						sm_pl.set_shader_parameter("tri_gain", pow(1.0 / maxf(float((DF.get("tint", {}) as Dictionary).get("mean", 0.5)), 0.05), 2.2))
+						(out["detailed"] as Dictionary)[clean_fam] = true
 				swap[imp] = sm_pl
 				out["vertex_colored"] = int(out["vertex_colored"]) + 1
 				if clean_fam != "":
@@ -700,7 +1086,27 @@ static func _upgrade_kit_scene_materials(scene: Node, state: GLTFState, tex_dirs
 				# Non-library special material (`leafy`, `fig`, `dark`, `glowmat`, `bulb`, `glass`, `water`, etc.): preserve vertex colors!
 				bm.vertex_color_use_as_albedo = true
 				bm.vertex_color_is_srgb = false
-				if is_glow:
+				if clean_fam == "kglass:stained" and p_repo_root != "" and OS.get_environment("KRATOR_TEXWIRE") != "0":
+					# the leaded star panel, a window to a tile (its UVs run 0 to 1, a pane about 1.0 x 1.8 m), lit a little from
+					# within; before the glow branch, which would take it (the kit exports it emissive)
+					var lib_g := p_repo_root + "/core/materials/library/glass.stained.prismatic/"
+					bm.albedo_texture = KratorKmat._tex(lib_g + "albedo.jpg", {})
+					bm.albedo_color = Color(1.0, 1.0, 1.0, 0.86)
+					bm.vertex_color_use_as_albedo = false
+					bm.normal_enabled = true
+					bm.normal_texture = KratorKmat._tex(lib_g + "normal.jpg", {}, "normal")
+					bm.uv1_scale = Vector3(1.0, 2.0, 1.0)
+					bm.emission_enabled = true
+					bm.emission = Color.BLACK
+					bm.emission_texture = bm.albedo_texture
+					bm.emission_energy_multiplier = 0.35
+					bm.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+					bm.depth_draw_mode = BaseMaterial3D.DEPTH_DRAW_OPAQUE_ONLY
+					bm.roughness = 0.14
+					bm.cull_mode = BaseMaterial3D.CULL_DISABLED
+					bm.next_pass = KDoor.glass_rim()
+					(out["detailed"] as Dictionary)[clean_fam] = true
+				elif is_glow:
 					bm.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
 				elif is_glass:
 					bm.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
@@ -709,10 +1115,25 @@ static func _upgrade_kit_scene_materials(scene: Node, state: GLTFState, tex_dirs
 					bm.roughness = minf(bm.roughness, 0.14)
 					bm.metallic = maxf(bm.metallic, 0.16)
 					bm.cull_mode = BaseMaterial3D.CULL_DISABLED
+					bm.next_pass = KDoor.glass_rim()   # the Fresnel rim (shaders/glass_rim.gdshader; SHADER-PARITY.md row 8)
 				out["vertex_colored"] = int(out["vertex_colored"]) + 1
 				if clean_fam != "":
 					out["unmatched"][clean_fam] = true
 
+	out["ms_make"] = (Time.get_ticks_usec() - t_up) / 1000
+	t_up = Time.get_ticks_usec()
+	var us_wind := 0
+	var us_set := 0
+	var us_two := 0
+	var us_base := 0
+	var t_imp := Time.get_ticks_usec()
+	var imp := importer_meshes(state)   # the winding read from the import data, not back from the renderer
+	out["ms_imp"] = (Time.get_ticks_usec() - t_imp) / 1000
+	var us_get := 0
+	# each mesh once: a mesh several nodes share was set again at every one of them, and each surface_set_material tells
+	# every node using the mesh (its changed signal), so a much-shared mesh cost its users squared (xanadu.glb's apply: 55 s
+	# of its pack's load, 2026-12-21). The second visit found its surfaces already swapped: it changed nothing
+	var seen := {}
 	var stack: Array[Node] = [scene]
 	while stack.size() > 0:
 		var n: Node = stack.pop_back()
@@ -721,14 +1142,24 @@ static func _upgrade_kit_scene_materials(scene: Node, state: GLTFState, tex_dirs
 			mesh = (n as MeshInstance3D).mesh
 		elif n is MultiMeshInstance3D and (n as MultiMeshInstance3D).multimesh:
 			mesh = (n as MultiMeshInstance3D).multimesh.mesh
+		if mesh != null and seen.has(mesh):
+			out["shared_visits"] = int(out.get("shared_visits", 0)) + 1
+			mesh = null
 		if mesh != null:
-			var mixed_wind := KratorKmat.winds_against(mesh, 1500) > 0.005
+			seen[mesh] = true
+			var tw := Time.get_ticks_usec()
+			var mixed_wind := KratorKmat.winds_against(mesh, 1500, imp.get(mesh, null)) > 0.005
+			us_wind += Time.get_ticks_usec() - tw
 			for s in mesh.get_surface_count():
+				var tg := Time.get_ticks_usec()
 				var m := mesh.surface_get_material(s)
+				us_get += Time.get_ticks_usec() - tg
 				if m != null and swap.has(m):
 					var nm: ShaderMaterial = swap[m]
 					if mixed_wind and nm.shader == KratorKmat.LIB:
+						var t2 := Time.get_ticks_usec()
 						nm = KratorKmat.twosided(nm) as ShaderMaterial
+						us_two += Time.get_ticks_usec() - t2
 						out["twosided_fixed"] = int(out.get("twosided_fixed", 0)) + 1
 					if (int(mesh.surface_get_format(s)) & Mesh.ARRAY_FORMAT_TANGENT) != 0:
 						var tkey := [nm, "tangents"]
@@ -738,18 +1169,30 @@ static func _upgrade_kit_scene_materials(scene: Node, state: GLTFState, tex_dirs
 							cache[tkey] = tm
 						nm = cache[tkey]
 						out["tangents"] = int(out.get("tangents", 0)) + 1
+					var ts := Time.get_ticks_usec()
 					mesh.surface_set_material(s, nm)
+					us_set += Time.get_ticks_usec() - ts
 					out["replaced"] = int(out["replaced"]) + 1
 				elif m is BaseMaterial3D:
 					# Safety net for any surface material not in state.get_materials() index range
+					var tb := Time.get_ticks_usec()
 					var bm_s := m as BaseMaterial3D
 					if mixed_wind:
 						bm_s.cull_mode = BaseMaterial3D.CULL_DISABLED
 					if not bm_s.vertex_color_use_as_albedo:
 						bm_s.vertex_color_use_as_albedo = true
 						bm_s.vertex_color_is_srgb = false
+					us_base += Time.get_ticks_usec() - tb
 		for c in n.get_children():
 			stack.append(c)
+	out["ms_apply"] = (Time.get_ticks_usec() - t_up) / 1000
+	out["ms_winds"] = us_wind / 1000
+	# the apply's parts (--kit-prof: materials.set, .twosided, .basemat): 2026-12-21 its time swung 0.2-57 s for one pack
+	# with the shared city's prewarm on a worker beside the world's load, against 1 s without
+	out["ms_set"] = us_set / 1000
+	out["ms_twosided"] = us_two / 1000
+	out["ms_basemat"] = us_base / 1000
+	out["ms_get"] = us_get / 1000
 	out["_fams"] = fams
 	return out
 
@@ -882,10 +1325,13 @@ func build_plan(plan: Dictionary, lot_progress := {}) -> Node3D:
 	var batch_keys: Array = batches.keys()
 	batch_keys.sort()
 	var n_imap_batches := 0
+	var sh_on := chunk_m > 0.0 and shadow_near_m > 0.0
+	var sh_casters := {}   # chunk -> the chunk's shadow-casting MultiMeshInstance3Ds (THE SHADOW STAND-INS)
 	for pid0 in batch_keys:
 		var pid := str(pid0)
 		var kit_id_b := pid.get_slice(":", 0)
 		var P2: Dictionary = protos[pid]
+		_indoor_split(P2)   # THE INDOOR LAYERS, the first time a plan lays this piece
 		var lots_list: Array = batches[pid]
 		var surfs: Array = P2["surfaces"]
 		var parsed_im := KratorKits.parse_key(pid.split("#")[0], default_kit)
@@ -917,8 +1363,21 @@ func build_plan(plan: Dictionary, lot_progress := {}) -> Node3D:
 				var sub_lots: Array = sub_groups[mk_s]
 				# one GPU mesh a surface (its pack material); a mural group draws that same mesh with its mural as the
 				# instance's material override instead of a second copy of the mesh per mural
-				var single := _surface_mesh(surf)
-				if single == null:
+				# [mesh, visual layers, name suffix] a batch: a cut surface (THE INDOOR LAYERS) as its part looking into
+				# the rooms (layers 1 + 2) and its part looking out (layer 1); an uncut surface of such a piece on both
+				# layers; any other surface on layer 1 as before
+				var parts: Array = []
+				if surf.has("indoor"):
+					for part: String in ["in", "ex"]:
+						if int((surf["indoor"] as Dictionary)["n_" + part]) > 0:
+							var pm := _surface_mesh(surf, mesh_lods and _lods_wanted(), part)
+							if pm != null:
+								parts.append([pm, KitLighting.BOTH_LAYERS if part == "in" else 1, "_" + part])
+				else:
+					var whole := _surface_mesh(surf, mesh_lods and _lods_wanted())
+					if whole != null:
+						parts.append([whole, KitLighting.BOTH_LAYERS if bool(P2.get("indoor", false)) else 1, ""])
+				if parts.is_empty():
 					continue
 				var mural_ov: Material = null
 				if mk_s != "":
@@ -966,30 +1425,43 @@ func build_plan(plan: Dictionary, lot_progress := {}) -> Node3D:
 					var small := bool(surf.get("non_structural", false)) or bool(surf.get("glass", false))
 					var sfx := ("_" + mk_s) if mk_s != "" else ""
 					for ck_v in cells.keys():
-						var c_lots: Array = cells[ck_v]
-						var mm := MultiMesh.new()
-						mm.transform_format = MultiMesh.TRANSFORM_3D
-						mm.mesh = single
-						mm.instance_count = c_lots.size()
-						for li in c_lots.size():
-							mm.set_instance_transform(li, _lot_transform(c_lots[li]))
-						var mmi := MultiMeshInstance3D.new()
-						if g_ov != null:
-							mmi.material_override = g_ov
-						mmi.name = (pid + "_s" + str(si) + sfx + g_sfx + ("_c%d_%d" % [ck_v.x, ck_v.y] if chunk_m > 0.0 else "")).validate_node_name()
-						mmi.multimesh = mm
-						if birdseye_lightweight or bool(surf.get("non_structural", false)):
-							mmi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-						else:
-							mmi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_DOUBLE_SIDED
-						if chunk_m > 0.0 and small and small_vis_m > 0.0:
-							# trim, glass and decor fade out past small_vis_m (from the chunk's centre, so a chunk's half-diagonal more)
-							mmi.visibility_range_end = small_vis_m + chunk_m * 0.71
-							mmi.visibility_range_end_margin = 20.0
-						mmi.set_meta("krator_proto", pid)
-						mmi.set_meta("krator_count", c_lots.size())
-						inst_parent.add_child(mmi)
-						mm_nodes += 1
+						for part_v: Variant in parts:
+							var single: ArrayMesh = (part_v as Array)[0]
+							var c_lots: Array = cells[ck_v]
+							var mm := MultiMesh.new()
+							mm.transform_format = MultiMesh.TRANSFORM_3D
+							mm.mesh = single
+							mm.instance_count = c_lots.size()
+							for li in c_lots.size():
+								mm.set_instance_transform(li, _lot_transform(c_lots[li]))
+							var mmi := MultiMeshInstance3D.new()
+							if g_ov != null:
+								mmi.material_override = g_ov
+							mmi.name = (pid + "_s" + str(si) + sfx + g_sfx + str((part_v as Array)[2]) + ("_c%d_%d" % [ck_v.x, ck_v.y] if chunk_m > 0.0 else "")).validate_node_name()
+							mmi.multimesh = mm
+							mmi.layers = int((part_v as Array)[1])
+							if str((part_v as Array)[2]) != "":
+								mmi.set_meta("krator_indoor_part", str((part_v as Array)[2]).substr(1))
+							if birdseye_lightweight or bool(surf.get("non_structural", false)) or (shadow_min_h > 0.0 and single.get_aabb().end.y < shadow_min_h):
+								mmi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+							else:
+								mmi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_DOUBLE_SIDED
+							if chunk_m > 0.0 and small and small_vis_m > 0.0:
+								# trim, glass and decor fade out past small_vis_m (from the chunk's centre, so a chunk's half-diagonal more)
+								mmi.visibility_range_end = small_vis_m + chunk_m * 0.71
+								mmi.visibility_range_end_margin = 20.0
+							mmi.set_meta("krator_proto", pid)
+							mmi.set_meta("krator_count", c_lots.size())
+							inst_parent.add_child(mmi)
+							mm_nodes += 1
+							if sh_on and mmi.cast_shadow != GeometryInstance3D.SHADOW_CASTING_SETTING_OFF:
+								if not sh_casters.has(ck_v):
+									sh_casters[ck_v] = []
+								(sh_casters[ck_v] as Array).append(mmi)
+
+	var sh_chunks := 0
+	if sh_on and not sh_casters.is_empty():
+		sh_chunks = _build_shadow_stand_ins(root, inst_parent, batches, batch_keys, sh_casters)
 
 	var light_rig := {}
 	var lit_buildings := 0
@@ -1022,6 +1494,8 @@ func build_plan(plan: Dictionary, lot_progress := {}) -> Node3D:
 					"piece_key": raw_k3,
 					"transform": _lot_transform(lot3),
 					"lighting": lmeta,
+					# THE INDOOR LAYERS: a cut piece's lamps in its enclosed rooms light the indoor layer only
+					"indoor_rooms": P3.get("indoor_rooms", PackedFloat32Array()) if bool(P3.get("indoor", false)) else PackedFloat32Array(),
 				})
 				lit_buildings += 1
 		if not lazy_lighting:
@@ -1107,6 +1581,9 @@ func build_plan(plan: Dictionary, lot_progress := {}) -> Node3D:
 		mass_node.material_override = mmat
 		root.add_child(mass_node)
 
+	# BUILDING OCCLUDERS (krator/occluders.gd): one merged occluder a chunk from the standing lots' solid ranges
+	KratorOccluders.plan_buildings(root, protos, batches, massing, chunk_m, plan)
+
 	root.set_meta("report", {
 		"standing_lots": standing.size(),
 		"used_kits": used_kits,
@@ -1119,8 +1596,100 @@ func build_plan(plan: Dictionary, lot_progress := {}) -> Node3D:
 		"lit_buildings": lit_buildings,
 		"light_fixtures": int(light_rig.get("total_fixtures", 0)),
 		"doors": (door_rig.get("doors", []) as Array).size(),
+		"shadow_chunks": sh_chunks,
 	})
 	return root
+
+
+## THE SHADOW STAND-INS (see shadow_near_m): a shadow-only box MultiMesh a chunk, hidden until update_lighting finds the
+## chunk past shadow_near_m; the chunks' records on the root's "shadow_chunks" meta. Returns the chunks given stand-ins
+func _build_shadow_stand_ins(root: Node3D, inst_parent: Node3D, batches: Dictionary, batch_keys: Array, sh_casters: Dictionary) -> int:
+	var bounds := {}   # pid -> its structural surfaces' AABB, in the lot's frame
+	for pid_v in batch_keys:
+		var pid := str(pid_v)
+		var have := false
+		var bb := AABB()
+		for surf_v in (protos[pid]["surfaces"] as Array):
+			var surf: Dictionary = surf_v
+			if bool(surf.get("non_structural", false)) or bool(surf.get("glass", false)):
+				continue
+			for smk: String in ["_sm_", "_sm_in", "_sm_ex"]:   # a cut surface's two parts (THE INDOOR LAYERS)
+				var sm: ArrayMesh = surf.get(smk, null)
+				if sm == null:
+					continue
+				var a := sm.get_aabb()
+				bb = a if not have else bb.merge(a)
+				have = true
+		if have and bb.size.x > 0.5 and bb.size.y > 0.5 and bb.size.z > 0.5:
+			bounds[pid] = bb
+	var per := {}   # chunk -> [box transforms, y sum]
+	for pid_v in batch_keys:
+		var pid := str(pid_v)
+		if not bounds.has(pid):
+			continue
+		var bb: AABB = bounds[pid]
+		var c := bb.get_center()
+		var sz := Vector3(bb.size.x * SHADOW_BOX_XZ, bb.size.y * SHADOW_BOX_Y, bb.size.z * SHADOW_BOX_XZ)
+		var box_xf := Transform3D(Basis.from_scale(sz), Vector3(c.x, bb.position.y + sz.y * 0.5, c.z))
+		for L_v in (batches[pid] as Array):
+			var L: Dictionary = L_v
+			var ck := Vector2i(floori(float(L.get("x", 0.0)) / chunk_m), floori(float(L.get("z", 0.0)) / chunk_m))
+			if not sh_casters.has(ck):
+				continue
+			if not per.has(ck):
+				per[ck] = [[], 0.0]
+			(per[ck][0] as Array).append(_lot_transform(L) * box_xf)
+			per[ck][1] = float(per[ck][1]) + float(L.get("y", 0.0))
+	var box := BoxMesh.new()
+	var recs: Array = []
+	for ck_v in per.keys():
+		var ck: Vector2i = ck_v
+		var xfs: Array = per[ck][0]
+		var mm := MultiMesh.new()
+		mm.transform_format = MultiMesh.TRANSFORM_3D
+		mm.mesh = box
+		mm.instance_count = xfs.size()
+		for i in xfs.size():
+			mm.set_instance_transform(i, xfs[i])
+		var px := MultiMeshInstance3D.new()
+		px.name = "ShadowStandIn_c%d_%d" % [ck.x, ck.y]
+		px.multimesh = mm
+		px.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_SHADOWS_ONLY
+		px.visible = false
+		inst_parent.add_child(px)
+		recs.append({"proxy": px, "casters": sh_casters[ck], "near": true,
+			"c": Vector3((float(ck.x) + 0.5) * chunk_m, float(per[ck][1]) / float(xfs.size()), (float(ck.y) + 0.5) * chunk_m)})
+	root.set_meta("shadow_chunks", {"near_m": shadow_near_m, "chunks": recs})
+	return recs.size()
+
+
+## THE SHADOW STAND-INS' switch (see shadow_near_m), from update_lighting: a chunk past shadow_near_m (with SHADOW_HYST_M
+## either way) casts by its boxes, a nearer one by its surfaces. Returns the chunks now casting by their boxes
+static func update_shadow_stand_ins(city_root: Node3D, cam_pos: Vector3) -> int:
+	if not city_root.has_meta("shadow_chunks"):
+		return 0
+	var S: Dictionary = city_root.get_meta("shadow_chunks")
+	var near_m := float(S["near_m"])
+	var far_n := 0
+	for rec_v in (S["chunks"] as Array):
+		var rec: Dictionary = rec_v
+		var px: MultiMeshInstance3D = rec["proxy"]
+		if not is_instance_valid(px) or not px.is_inside_tree():
+			continue
+		var near := bool(rec["near"])
+		var d := (px.global_transform * (rec["c"] as Vector3)).distance_to(cam_pos)
+		var want := d < near_m + (SHADOW_HYST_M if near else -SHADOW_HYST_M)
+		if want != near:
+			rec["near"] = want
+			px.visible = not want
+			var cs := GeometryInstance3D.SHADOW_CASTING_SETTING_DOUBLE_SIDED if want else GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+			for m_v in (rec["casters"] as Array):
+				var m := m_v as GeometryInstance3D
+				if m != null and is_instance_valid(m):
+					m.cast_shadow = cs
+		if not want:
+			far_n += 1
+	return far_n
 
 
 static func update_doors(city_root: Node3D, dt: float) -> int:
@@ -1130,9 +1699,17 @@ static func update_doors(city_root: Node3D, dt: float) -> int:
 	return KratorKitDoors.tick(drig, dt)
 
 
+## the last update_lighting's parts in microseconds (esper.gd --light-prof prints them): stand_ins, doors, rig
+static var last_us := {}
+
+
 static func update_lighting(city_root: Node3D, cam_pos: Vector3, sun_alt_rad: float, override_mode := "auto", time_sec := 0.0) -> Dictionary:
 	if city_root == null:
 		return {}
+	var t0 := Time.get_ticks_usec()
+	update_shadow_stand_ins(city_root, cam_pos)
+	var t1 := Time.get_ticks_usec()
+	last_us = {"stand_ins": t1 - t0, "doors": 0, "rig": 0}
 	# lazy door rigs stream their leaves and colliders round the eye at the lighting's 4 Hz (KratorKitDoors.stream)
 	if city_root.has_meta("door_rig"):
 		var drig: Dictionary = city_root.get_meta("door_rig")
@@ -1140,6 +1717,8 @@ static func update_lighting(city_root: Node3D, cam_pos: Vector3, sun_alt_rad: fl
 			var droot: Node3D = drig.get("root", null)
 			if droot != null and is_instance_valid(droot) and droot.is_inside_tree():
 				KratorKitDoors.stream(drig, droot.global_transform.affine_inverse() * cam_pos, float(drig.get("stream_m", 60.0)))
+	var t2 := Time.get_ticks_usec()
+	last_us["doors"] = t2 - t1
 	if not city_root.has_meta("lighting_rig"):
 		return {}
 	var rig: Dictionary = city_root.get_meta("lighting_rig")
@@ -1149,4 +1728,9 @@ static func update_lighting(city_root: Node3D, cam_pos: Vector3, sun_alt_rad: fl
 	var rig_root: Node3D = rig.get("root", null)
 	if rig_root != null and is_instance_valid(rig_root) and rig_root.is_inside_tree():
 		cam_local = rig_root.global_transform.affine_inverse() * cam_pos
-	return KitLighting.update_rig(rig, cam_local, sun_alt_rad, override_mode, time_sec)
+	var res: Dictionary = KitLighting.update_rig(rig, cam_local, sun_alt_rad, override_mode, time_sec)
+	last_us["rig"] = Time.get_ticks_usec() - t2
+	for k: String in ["us_mats", "us_buildings", "materialized", "visited", "indoor_mats", "active_buildings", "active_artificial_lights"]:
+		last_us[k] = res.get(k, 0)
+	last_us["pf"] = rig.get("_pf", {})
+	return res

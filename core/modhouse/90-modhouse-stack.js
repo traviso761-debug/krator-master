@@ -13,9 +13,11 @@
                                              fits; o: wealth, seed (tried seed, seed+1, ... up to o.tries, 8), margin (0.6 m),
                                              id (default '<host id>/<deck id>'); the child's footprint (H.need, else its lot) must fit the deck
                                              less the margin
-     KMODHOUSE.stack.join(hostItem, kids)    one reach graph over the host and its children: {nodes, edges, unreached}: nodes
+     KMODHOUSE.stack.join(hostItem, kids, o) one reach graph over the host and its children: {nodes, edges, unreached}: nodes
                                              'street', '<house>' and '<house>/<deck>'; a child is reached when its deck is reached
-                                             (by an access from the street or from a reached deck)
+                                             (by an access from the street or from a reached deck); o.decks: the host's decks as
+                                             given (check passes the stack's own when o.access is not given: a kit's
+                                             decks with their ladders and doors), else decks(hostItem, o)
      KMODHOUSE.stack.check(stack, o)          what is wrong: a child off its deck, a child's mass over the deck's load (o.kgM2:
                                              600 kg per m2 a storey), the stack's triangles over o.cap, a child unreached: [] */
 (function(){
@@ -40,7 +42,7 @@
     const at=[r3((deck.box[0]+deck.box[2])/2),deck.y,r3((deck.box[1]+deck.box[3])/2)];
     return{host:host.id,deck:deck.id,H,at,ry:0,w,d};}}
   return null;}
- function join(hostItem,kids,o){const host=String(hostItem.house||hostItem.key),D=decks(hostItem,o),nodes=['street',host],edges=[{a:'street',b:host,via:'door'}];
+ function join(hostItem,kids,o){const host=String(hostItem.house||hostItem.key),D=(o&&o.decks)||decks(hostItem,o),nodes=['street',host],edges=[{a:'street',b:host,via:'door'}];
   const reached=new Set(['street',host]);
   for(const d of D){const id=host+'/'+d.id;nodes.push(id);for(const a of d.access){const from=a.from==='street'?(a.kind==='hut'?host:'street'):host+'/'+a.from;edges.push({a:from,b:id,via:a.kind});}}
   /* reach: a deck from a reached node; a child from its deck */
@@ -57,7 +59,7 @@
    const mass=(nz(k.H.frame.storeys,1))*kg*k.w*k.d,cap=d.load*(d.box[2]-d.box[0])*(d.box[3]-d.box[1]);
    if(mass>cap)bad.push(k.H.id+': '+Math.round(mass)+' kg on a deck that bears '+Math.round(cap));}
   if(o.cap&&tris>o.cap)bad.push('the stack draws '+tris+' triangles, the cap is '+o.cap);
-  const J=join(S.hostItem,S.kids,o.access);for(const n of J.unreached)bad.push(n+': unreached');
+  const J=join(S.hostItem,S.kids,o.access||{decks:S.decks});for(const n of J.unreached)bad.push(n+': unreached');
   return bad;}
  KMH.stack={decks,place,join,check};
  if(typeof module!=='undefined')module.exports=KMH;

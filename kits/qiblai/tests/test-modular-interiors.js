@@ -125,6 +125,18 @@ for (const wealth of ['poor', 'middle', 'rich']) {
 }
 
 /* negatives */
+/* the slope forms (89q6a DROPS; settlements/theodiga/PLAN-PROVINCE.md 2d): the undercroft plans as its own store or byre, reached
+   by its own door in the back wall, the house above as it was; a cellar plans no room */
+{
+  const bad = [], NS = Math.max(8, Math.round(N / 40));
+  for (const wealth of ['poor', 'middle', 'rich']) for (const drop of ['cellar', 'one', 'one-tall', 'two', 'two-tall']) for (let i = 0; i < NS; i++) {
+    const H = Q.house({ wealth, seed: 9001 * i + 7, id: 'slope', drop }), it = H.interior, p = plan(it);
+    if (p.warn.length || p.unreached.length) bad.push(`${wealth}/${drop}#${i}: ${p.warn.concat(p.unreached).slice(0, 2).join('; ')}`);
+    if (!doorsOnOutline(it)) bad.push(`${wealth}/${drop}#${i}: a door off its outline`);
+    if (!residentKinds(p.kinds)) bad.push(`${wealth}/${drop}#${i}: not a residence`);
+  }
+  T.ok('every slope form plans clean: the undercroft reached by its own back door, the house above still a residence', bad.length === 0, bad.slice(0, 4).join(' | '));
+}
 const H0 = Q.house({ wealth: 'middle', seed: 17, id: 'neg' }), it0 = H0.interior;
 const moved = JSON.parse(JSON.stringify(it0)); moved.bodies[0].doors[0].at[0] += 2; moved.bodies[0].doors[0].at[1] += 2;
 T.neg('a door 2 m off its body\'s outline is caught', it => doorsOnOutline(it), moved, it0);

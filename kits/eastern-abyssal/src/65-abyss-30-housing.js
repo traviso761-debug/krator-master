@@ -66,7 +66,7 @@ reseed(653001);
         LOCUS.rail(F, lx0,0.5, lx1,0.5, y2+0.1, null, 1.0); LOCUS.rail(F, lx1,-0.65, lx1,0.5, y2+0.1, null, 1.0);
         ABYSS.railRect(F, -6.4,6.4,-6.0,4.4, H, [['b',-6.5,6.5],['f',-1.2,1.2]]);
         LOCUS.stair(F, 0, 4.4+H*1.15, 0,-1, H, 1.2);
-        ABYSS.corrRoof(F, 3.0,H+2.3,1.3, 6.0,3.2, 0.4, ABYSS.rust(F)); [0.3,5.7].forEach(function(x){ F.cyl(x,H,2.7, 0.08,2.0, 0, F.pick(TIMBERC), 'timber'); });
+        ABYSS.corrRoof(F, 3.0,H+2.3,1.3, 6.0,3.2, 0.4, ABYSS.rust(F)); [0.3,5.7].forEach(function(x){ F.cyl(x,H,2.7, 0.08,2.32, 0, F.pick(TIMBERC), 'timber'); });   /* posts up to the roof's low edge */
         ABYSS.antenna(F, 1.3,y3+2.7,-3.6, 'dish', { r:0.75 }); ABYSS.antenna(F, -0.6,y3+2.7,-4.4, 'mast', { h:3 });
         ABYSS.cables(F, [-0.6,y3+4.8,-4.4], [-6.6,5.5,4.0], 0.8, 2); F.cyl(-6.6,0,4.0, 0.08,6.5, 0, F.pick(TIMBERC), 'timber');
         ABYSS.billboard(F, 5.5,y3-0.4,-3.6, 1,0, 3.2,1.6);

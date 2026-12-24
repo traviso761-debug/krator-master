@@ -2,7 +2,10 @@
 
 **Status (2026-12-14, Travis: "do P1 to P11"):** P1, P2, P4 (the data side), P5, P6, P9, P10 and P11 are built as opt-in fragments
 (README.md, "The opt-in helpers"); P3's packer side is `tools/kit_rooms.py --mod-record` with Qiblai as the example; P7 and P8 are
-in their own work. No kit has adopted them yet: each kit opts in in its own stage, as "What not to do" says.
+in their own work. **2026-12-13 (the owner: "activate p1-11 for all modular kits"): every kit in README's table has adopted
+them** (README.md, "The opt-in helpers": each kit's `mod-p.js` and `tests/test-mod-p.js` on `kit-p.js`), overriding "What not to
+do"'s one-kit-at-a-time rule as declarations and checks only: every record's digest is unchanged, and no town, drawer or
+facade was migrated.
 
 Proposals when written (2026-12-07): nothing here was built or agreed. They come from planning Xanadu's cities on the modular kits
 (`settlements/xanadu/PLAN-MODULAR-CITIES.md`), but each is meant for every kit on `KMODHOUSE` (25 specs on main, README's table).

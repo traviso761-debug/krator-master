@@ -5,6 +5,8 @@
 shader_type spatial;
 render_mode blend_mix, cull_back, depth_draw_opaque;
 
+#include "res://shaders/lib/lampglow.gdshaderinc"   // the street lamps' map at night (krator/lamp_glow.gd)
+
 uniform sampler2D albedo_tex : source_color, filter_linear_mipmap_anisotropic, repeat_enable;
 uniform sampler2D normal_tex : hint_normal, filter_linear_mipmap_anisotropic, repeat_enable;
 uniform sampler2D rough_tex : filter_linear_mipmap_anisotropic, repeat_enable;
@@ -57,4 +59,6 @@ void fragment() {
 	ROUGHNESS = clamp(r + rough_bias, 0.05, 1.0);
 	METALLIC = metallic_k;
 	NORMAL = normalize((VIEW_MATRIX * vec4(nw, 0.0)).xyz);
+	// the street lamps' glow (off by day and where no town has a lamp map)
+	EMISSION = lamp_glow(v_w, v_n, a);
 }

@@ -12,6 +12,7 @@ extends Node3D
 ##                  integrity & seals LS-001..LS-008, Steward treasury audits, penance kora, Chronicle log.
 ## Zero English text in 3D world space (canonical Order geometry & saffron/crimson/bronze finishes only).
 
+const KTexWire := preload("res://krator/ktex_wire.gd")
 const VehiclesLoader := preload("res://krator/vehicles_loader.gd")
 const KitPiece := preload("res://oidong/ov_kit_piece.gd")
 const AFFAIRS_GLB := "res://data/oidong/longsong_affairs_kit.glb"
@@ -284,6 +285,7 @@ func _build_worship_fixtures() -> int:
 	bronze.albedo_color = Color(0.42, 0.31, 0.16)
 	bronze.metallic = 0.78
 	bronze.roughness = 0.34
+	KTexWire.dress(bronze, "metal.bronze.cast", 0.8)
 	var flame := StandardMaterial3D.new()
 	flame.albedo_color = Color(1.0, 0.78, 0.36)
 	flame.emission_enabled = true
@@ -318,8 +320,10 @@ func _build_study_fixtures() -> int:
 	var n := 0
 	var wood := StandardMaterial3D.new()
 	wood.albedo_color = Color(0.32, 0.16, 0.10); wood.roughness = 0.65
+	KTexWire.dress(wood, "wood.timber", 1.4)
 	var paper := StandardMaterial3D.new()
 	paper.albedo_color = Color(0.88, 0.82, 0.68); paper.roughness = 0.82
+	KTexWire.dress(paper, "paper.parchment", 0.5)
 	# Sutra folio benches outside the Printing House & on the White Palace roof study terrace
 	var spots := [
 		Vector3(-148.0, -7.5, -126.0), Vector3(-143.0, -7.5, -126.0),
@@ -346,6 +350,7 @@ func _build_training_fixtures() -> int:
 	# Debate Court saffron carpets + brass debate-bell stand (cobblestone floor sits at y=40.35)
 	var carpet_mat := StandardMaterial3D.new()
 	carpet_mat.albedo_color = Color(0.76, 0.44, 0.10); carpet_mat.roughness = 0.90
+	KTexWire.dress(carpet_mat, "cloth.wool", 1.0)
 	for ox in [-9.0, 0.0, 9.0]:
 		var mi := MeshInstance3D.new()
 		var bm := BoxMesh.new(); bm.size = Vector3(4.2, 0.08, 6.4)
@@ -357,8 +362,10 @@ func _build_training_fixtures() -> int:
 	# Drill Ground wooden sparring posts & polearm racks (-42, -7.5, -135)
 	var post_mat := StandardMaterial3D.new()
 	post_mat.albedo_color = Color(0.38, 0.24, 0.14); post_mat.roughness = 0.78
+	KTexWire.dress(post_mat, "wood.beam", 1.2)
 	var pad_mat := StandardMaterial3D.new()
 	pad_mat.albedo_color = Color(0.68, 0.58, 0.42); pad_mat.roughness = 0.92
+	KTexWire.dress(pad_mat, "cloth.canvas", 0.8)
 	for i in range(4):
 		var g := Node3D.new()
 		g.position = Vector3(-48.0 + float(i) * 4.2, -7.5, -135.0)
@@ -394,8 +401,10 @@ func _build_pavilion_fallback() -> int:
 	pav.position = Vector3(36.0, -7.5, -162.0)
 	var pillar_mat := StandardMaterial3D.new()
 	pillar_mat.albedo_color = Color(0.48, 0.12, 0.10); pillar_mat.roughness = 0.55
+	KTexWire.dress(pillar_mat, "wood.timber", 1.2)
 	var canopy_mat := StandardMaterial3D.new()
 	canopy_mat.albedo_color = Color(0.82, 0.56, 0.14); canopy_mat.roughness = 0.72
+	KTexWire.dress(canopy_mat, "cloth.silk", 1.0)
 	for sx in [-2.6, 2.6]:
 		for sz in [-2.6, 2.6]:
 			var p := MeshInstance3D.new()

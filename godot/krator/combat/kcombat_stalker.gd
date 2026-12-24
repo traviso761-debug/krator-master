@@ -106,7 +106,7 @@ func _instantiate_rig_variant() -> void:
 
 	# Prune the non-selected variant root AND strip its animation tracks so AnimationMixer emits 0 warnings
 	var other_name := "st_blade" if rig_variant == "st_harpooner" else "st_harpooner"
-	var other_n := full_dup.find_child(other_name, true, false)
+	var other_n := KratorGltfNames.find_named(full_dup, other_name)
 	if other_n != null:
 		if other_n.get_parent() != null:
 			other_n.get_parent().remove_child(other_n)

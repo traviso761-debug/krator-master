@@ -1,0 +1,6 @@
+{
+  "_": "the sites of Mist-Gardan's villages in the pin's frame (godot/data/viridian/estate-ground.json: x east, z south, metres from sviridian001), read off the estate's bake; lay_villages.js",
+  "valley": {"site": {"x": 1000, "z": 2420}, "link": {"x": 500, "z": 2150}, "resource": {"x": 1700, "z": 2450, "workers": 185}},
+  "tearoad": {"site": {"x": -2100, "z": 450}, "link": {"x": -1652, "z": 534}, "resource": {"x": -2500, "z": 700, "workers": 115}},
+  "grange": {"x0": -2400, "x1": -300, "z0": 800, "z1": 2400, "y": -110, "drop": 8, "far": 700}
+}

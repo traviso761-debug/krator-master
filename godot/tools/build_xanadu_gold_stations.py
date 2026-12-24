@@ -1016,32 +1016,32 @@ def build_arrastra(mats) -> Tuple[str, SceneNodeSpec]:
         # the drag stone hung under each arm on two chains
         rr = 1.20
         sx_, sz_ = rr * math.cos(a), rr * math.sin(a)
-        sw.add_rock_boulder("granite", (0.26, 0.15, 0.20), 0.165 - arm_y, cx=sx_, cz=sz_, seed=70 + k,
+        sw.add_rock_boulder("granite", (0.26, 0.15, 0.20), 0.195 - arm_y, cx=sx_, cz=sz_, seed=70 + k,
                             rot=rot_y(math.pi * 0.5 - a))
         for dd in (-0.16, 0.16):
             px, pz = (rr + dd) * math.cos(a), (rr + dd) * math.sin(a)
-            sw.add_tube_between("iron_dark", (px, 0.43 - arm_y, pz), (px, -0.07, pz), 0.010, 0.010, n_seg=5)
-            sw.add_torus("iron", 0.03, 0.008, n_maj=10, n_min=4, axis="x", offset=(px, 0.44 - arm_y, pz), rot=rot_y(math.pi * 0.5 - a))
+            sw.add_tube_between("iron_dark", (px, 0.46 - arm_y, pz), (px, -0.07, pz), 0.010, 0.010, n_seg=5)
+            sw.add_torus("iron", 0.03, 0.008, n_maj=10, n_min=4, axis="x", offset=(px, 0.47 - arm_y, pz), rot=rot_y(math.pi * 0.5 - a))
     sw.add_box("oak", (0.90, 0.10, 0.12), (0.0, -0.10, 3.45))                                     # the mule's swingletree
     for sx in (-1, 1):
         sw.add_tube_between("rope", (sx * 0.42, -0.12, 3.45), (sx * 0.35, -0.40, 3.70), 0.012, 0.012, n_seg=6)
-    # the water launder over the wall, its head gate sliding in the gate box (the pit is kept just wet)
+    # the water launder over the wall (kept <= 0.72 m under the y=1.00 mule sweep arm), its head gate outside the mule track
     lx, lz = -(R + 0.10), -0.9
-    _beam(st, "plank", (lx - 1.4, 0.92, lz), (lx + 0.55, 0.74, lz), 0.22, 0.03)
+    _beam(st, "plank", (lx - 2.15, 0.74, lz), (lx + 0.55, 0.56, lz), 0.22, 0.03)
     for sz in (-1, 1):
-        _beam(st, "plank", (lx - 1.4, 0.97, lz + sz * 0.11), (lx + 0.55, 0.79, lz + sz * 0.11), 0.10, 0.02)
-    st.add_box("water", (1.9, 0.01, 0.18), (lx - 0.42, 0.85, lz), rot=rot_z(math.atan2(0.18, 1.95)))
-    for x in (lx - 1.2, lx - 0.30):
-        st.add_box("timber", (0.10, 0.80, 0.10), (x, 0.40, lz + 0.18))
-    gx = lx - 0.70
-    gy0 = 0.90 - 0.07 * 0.70 / 1.95 * 1.0 + 0.0
+        _beam(st, "plank", (lx - 2.15, 0.79, lz + sz * 0.11), (lx + 0.55, 0.61, lz + sz * 0.11), 0.10, 0.02)
+    st.add_box("water", (2.65, 0.01, 0.18), (lx - 0.80, 0.66, lz), rot=rot_z(math.atan2(0.18, 2.70)))
+    for x in (lx - 1.95, lx - 0.35):
+        st.add_box("timber", (0.10, 0.60, 0.10), (x, 0.30, lz + 0.18))
+    gx = lx - 1.85
+    gy0 = 0.72
     for sz in (-1, 1):
         st.add_box("timber", (0.10, 0.50, 0.05), (gx, gy0 + 0.20, lz + sz * 0.165))              # the gate's grooved posts
     st.add_box("timber", (0.10, 0.06, 0.38), (gx, gy0 + 0.48, lz))
     gt = MultiMatMeshBuilder("Mesh_HeadGate", mats)
     gt.add_box("plank", (0.04, 0.26, 0.22), (0.0, 0.13, 0.0))
-    gt.add_tube_between("oak", (0.0, 0.26, 0.0), (0.0, 0.40, 0.0), 0.016, 0.016, n_seg=8)
-    gt.add_tube_between("oak", (0.0, 0.40, -0.06), (0.0, 0.40, 0.06), 0.018, 0.018, n_seg=8)
+    gt.add_tube_between("oak", (0.0, 0.26, 0.0), (0.0, 0.48, 0.0), 0.016, 0.016, n_seg=8)
+    gt.add_tube_between("oak", (0.0, 0.48, -0.06), (0.0, 0.48, 0.06), 0.018, 0.018, n_seg=8)
     root = SceneNodeSpec(name=sid, visual=st, children=[SceneNodeSpec(name="Pivot_Sweep", translation=(0.0, arm_y, 0.0), visual=sw),
                                                          SceneNodeSpec(name="Pivot_HeadGate", translation=(gx, gy0 + 0.035, lz), visual=gt),
                                                          SceneNodeSpec(name="Socket_Draught", translation=(0.0, 0.0, 3.50))]

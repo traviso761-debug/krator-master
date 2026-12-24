@@ -1,0 +1,115 @@
+{
+ "counts": {
+  "D": 0,
+  "F": 0,
+  "H": 4,
+  "P": 0,
+  "R": 0,
+  "U": 3
+ },
+ "findings": [
+  {
+   "at": [
+    0.0,
+    0.5,
+    -1.49
+   ],
+   "code": "H",
+   "room": "xa_poor_a.house.store",
+   "unit": "xa_poor_a#0",
+   "what": "floor: record 0.50, drawn [0.5, 0.87, 0.5, 0.5, 0.5]"
+  },
+  {
+   "at": [
+    -4.0,
+    0.5,
+    -1.0
+   ],
+   "code": "U",
+   "room": "",
+   "unit": "xa_poor_a#0",
+   "what": "6 m2 no room claims at y 0.50, x -4..-3 z -3..3"
+  },
+  {
+   "at": [
+    3.0,
+    0.5,
+    -1.0
+   ],
+   "code": "U",
+   "room": "",
+   "unit": "xa_poor_a#0",
+   "what": "4 m2 no room claims at y 0.50, x 3..4 z -2..2"
+  },
+  {
+   "at": [
+    -3.1,
+    12.6,
+    2.68
+   ],
+   "code": "H",
+   "room": "xa_rich_a.house.bedroom3",
+   "unit": "xa_rich_a#0",
+   "what": "ceiling: record 12.60, drawn [12.0, 12.0, 12.0, 12.0, 12.0]"
+  },
+  {
+   "at": [
+    -3.1,
+    12.6,
+    -2.68
+   ],
+   "code": "H",
+   "room": "xa_rich_a.house.bedroom4",
+   "unit": "xa_rich_a#0",
+   "what": "ceiling: record 12.60, drawn [12.0, 12.0, 12.0, 12.0, 12.0]"
+  },
+  {
+   "at": [
+    4.47,
+    12.6,
+    0.0
+   ],
+   "code": "H",
+   "room": "xa_rich_a.house.library",
+   "unit": "xa_rich_a#0",
+   "what": "ceiling: record 12.60, drawn [12.0, 12.0, 12.0, 12.0, 12.0]"
+  },
+  {
+   "at": [
+    0.0,
+    6.4,
+    -1.0
+   ],
+   "code": "U",
+   "room": "",
+   "unit": "xa_warehouse#0",
+   "what": "76 m2 no room claims at y 6.40, x -9..10 z -2..2"
+  }
+ ],
+ "units": {
+  "xa_granary#0": {
+   "pieces": 5,
+   "rooms": 1
+  },
+  "xa_poor_a#0": {
+   "H": 1,
+   "U": 2,
+   "pieces": 9,
+   "rooms": 3
+  },
+  "xa_rich_a#0": {
+   "H": 3,
+   "pieces": 54,
+   "rooms": 11
+  },
+  "xa_warehouse#0": {
+   "U": 1,
+   "pieces": 17,
+   "rooms": 3
+  },
+  "xa_workshop#0": {
+   "pieces": 13,
+   "rooms": 3
+  }
+ }
+}

@@ -452,6 +452,8 @@ func tick(dt: float) -> void:
 const KNOCKDOWN_MPS := 3.0
 
 func explode(at: Vector3, radius: float = 5.0, damage: float = 40.0, dmg_type: String = "fire", knockback: float = 7.0, status: Dictionary = {}) -> Array:
+	preload("res://krator/feel/kcam_feel.gd").add_trauma(0.7, at, radius * 6.0)
+	preload("res://krator/feel/krumble.gd").play("blast")
 	var hits: Array = []
 	for f in _fighters:
 		if not is_instance_valid(f) or f.actor_3d == null:
@@ -501,7 +503,7 @@ func _step_shoves(dt: float) -> void:
 		var s: Dictionary = _shoves[i]
 		var f := s["brain"] as KCombatBrain
 		var v: Vector3 = s["vel"]
-		if not is_instance_valid(f) or f.actor_3d == null or bool(f.actor_3d.get("slaved")) or v.length() < 0.15:
+		if not is_instance_valid(f) or f.actor_3d == null or f.actor_3d.get("slaved") == true or v.length() < 0.15:
 			_shoves.remove_at(i)
 			continue
 		f.actor_3d.position += v * dt
@@ -565,7 +567,7 @@ func _step_exchange(ex: Dictionary, dt: float) -> void:
 
 
 func _glide_spacing(atk: KCombatBrain, def: KCombatBrain, want_dist: float, tau: float, dt: float) -> void:
-	if atk.actor_3d == null or def.actor_3d == null or bool(atk.actor_3d.get("slaved")):
+	if atk.actor_3d == null or def.actor_3d == null or atk.actor_3d.get("slaved") == true:
 		return
 	var use_global := atk.actor_3d.is_inside_tree() and def.actor_3d.is_inside_tree()
 	var pa := atk.actor_3d.global_position if use_global else atk.actor_3d.position
@@ -600,6 +602,8 @@ func _resolve_contact(ex: Dictionary) -> void:
 	var link: Dictionary = ex["link"]
 	var out := String(ex["outcome"])
 	var is_ma := String(link.get("style", "")) == "martial_arts"
+	if atk.actor_3d != null and is_instance_valid(atk.actor_3d):
+		def.stats.set_meta("k_threat_from", atk.actor_3d.global_position + Vector3(0.0, 1.2, 0.0))   # a shield ripples from here
 	var opp_def_skill := maxf(def.stats.melee_defense, def.stats.dodge)
 	var atk_off_skill := atk.stats.martial_arts if is_ma else atk.stats.melee_attack
 	# a fight is real use (growth.use, the owner's ruling 2026-12-04: 10 to 100 in at least 3 game months): an exchange of e
@@ -766,4 +770,37 @@ func _resolve_contact(ex: Dictionary) -> void:
 			def.stats.grant_combat_xp("toughness", 0.9 * xp_k, atk_off_skill, 1.0)
 
 	ex["hit_report"] = report
+	_slash_fx(ex, report)
 	exchange_contact.emit(ex, report)
+
+## a melee swing's cut and, where it lands, its mark (krator/fx/slash_fx.gd; KFxSwitch "slash"): drawn at contact, the cut
+## for every outcome, the mark where the blow got through. Weapons only: a shot, a spell or an unarmed blow draws none. The
+## pack is licensed and may be absent (KSlashFx then gives null and nothing is drawn)
+func _slash_fx(ex: Dictionary, report: Dictionary) -> void:
+	if not KFxSwitch.on("slash"):
+		return
+	var link: Dictionary = ex["link"]
+	if bool(link.get("ranged", false)) or bool(link.get("spell", false)) or KCombatAudio.strike_kind(link) != "":
+		return
+	if not KSlashFx.present():
+		return
+	var atk: KCombatBrain = ex["attacker"]
+	var def: KCombatBrain = ex["defender"]
+	if atk == null or def == null or atk.actor_3d == null or def.actor_3d == null:
+		return
+	if not (atk.actor_3d.is_inside_tree() and def.actor_3d.is_inside_tree()):
+		return
+	var a := atk.actor_3d.global_position
+	var d := def.actor_3d.global_position
+	var fwd := Vector3(d.x - a.x, 0.0, d.z - a.z)
+	if fwd.length_squared() < 1e-4:
+		return
+	fwd = fwd.normalized()
+	var of := String(link.get("dmg_type", "slash"))
+	var st: Dictionary = link.get("status", {}) if link.get("status") is Dictionary else {}
+	if not st.is_empty():
+		of = String(st.get("effect", st.keys()[0]))
+	KSlashFx.swing(self, Transform3D(Basis.looking_at(fwd, Vector3.UP), a + Vector3(0.0, 1.15, 0.0)), String(link.get("attack", "")), of)
+	var out := String(report.get("outcome", ""))
+	if out in ["hit", "knockdown", "guard_break", "stagger", "crit"]:
+		KSlashFx.hit(self, d - fwd * 0.3 + Vector3(0.0, float(link.get("hit_y", 1.25)), 0.0), of)

@@ -22,6 +22,7 @@ var hero_shadows := 0       # nearest N pool lights cast dynamic OmniLight3D sha
 var focus_override = null   # a Vector3: the eye, when there is no camera (tests)
 var atmos_override = null   # an Atmos instance, when the autoload is absent (tests)
 var hour_override = null    # an hour, likewise
+var hour_node: Node = null  # a node whose `hour` is the clock (a scene's sky, where the Atmos autoload's hour is not kept)
 var _t := 0.0
 
 
@@ -185,6 +186,8 @@ func refresh() -> int:
 	var hour: float = 12.0
 	if hour_override != null:
 		hour = hour_override
+	elif hour_node != null and is_instance_valid(hour_node):
+		hour = float(hour_node.get("hour"))
 	elif atmos != null:
 		hour = atmos.hour
 	var picked := pick_rooms(lamps, pos, hour, atmos, COUNT, rooms)

@@ -12,13 +12,16 @@
     python3 tools/test_all.py --from 40    # resume at step 40 of --list (or at the first step whose name holds the text:
                                            # --from check_stale, --from "node core/city")
     python3 tools/test_all.py --timeout 3600   # a step's limit in seconds (default 1800); one past it is a FAIL, and the run goes on
+    python3 tools/test_all.py --strict     # exit 77 when nothing failed but some step couldn't be checked
     python3 tools/test_all.py --help       # this text
 
 A node test that requires a dist/ bundle still a Git LFS pointer is skipped, naming the pull (tools/lfs_needs.py --test);
 with --no-build, so is one whose own dist/ bundle is not committed (build it first). A node test that fails anyway on a
 file that is a pointer (a SyntaxError "Unexpected identifier 'https'": a pointer read as code) says which file and the pull.
 
-Exit code 1 if any step fails. Each step prints PASS, FAIL or SKIP with its time; failures print the tail of their
+Exit code 1 if any step fails. A step has three outcomes (tools/kresult.py): PASS, FAIL and COULDN'T CHECK (exit 77: a kit
+pack, an LFS file or a scene it needs is not here), and the last two are listed at the end; a step whose tool is missing is
+still SKIP and listed with them. Each step prints its outcome with its time; failures print the tail of their
 output. A step that times out or cannot start is a FAIL like any other and the run carries on (the 2026-11-15 survey:
 one traceback lost every later step); output the console cannot encode is replaced, not fatal. Nothing here edits a tracked file except the rebuild, which writes the pages every build.py writes and each
 build's build-inputs.json (it runs through tools/build.py): a clean tree after a run is part of the proof (the push job
@@ -35,6 +38,9 @@ Reports, in --no-build: the pages that differ from PORT-BASELINE.json are the sa
 with the rebuild, where it can hold.
 """
 import glob, importlib.util, os, re, shutil, subprocess, sys, time
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import kresult  # noqa: E402  (pass, fail, couldn't check)
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 PY = sys.executable
@@ -70,8 +76,14 @@ ASBUILT_NIGHTLY = [
     ('kits/cascade/dist/cascade.html', 'cascade', []),
     # the Atitlan houses' roof stairs and decks (no interiors yet: the storeys are solid stone, unclaimed volume, never gated)
     ('kits/xanadu/dist/xanadu-atitlan.html', 'xanadu-atitlan', []),
+    # the Black Ninth camp kit's hollow houses, dojo and ronin's range (kits/xanadu PLAN-BANDITS.md XB4; review kits/xanadu/asbuilt/bandits)
+    ('kits/xanadu/dist/xanadu-bandits.html', 'xanadu-bandits', []),
     # the highlander frontier homesteads and civic buildings (kits/highlands PLAN-FRONTIER.md HF2; review kits/highlands/asbuilt/frontier)
     ('kits/highlands/dist/highlands-frontier.html', 'highlands-frontier', []),
+    # the lake pirates' houses (frontier houses re-dressed; kits/highlands PLAN-LAKE-REAVERS.md L3; review kits/highlands/asbuilt/lake-pirates)
+    ('kits/highlands/dist/highlands-lake-pirates.html', 'highlands-lake-pirates', []),
+    # BF-04 the Red-Chalk Reivers' bastles and half-peels, on the sheet and in the hold (kits/highlands PLAN-REIVERS.md R4; review kits/highlands/asbuilt/reivers)
+    ('kits/highlands/dist/highlands-reivers.html', 'highlands-reivers', []),
     # N7: the vassal kits' governor's palaces (their kit sheets) and Voth's cantons, indexed a unit at a time (the whole city
     # ran the browser out of memory three times); budgets accepted from the reviews of 2026-12-07 (338f400b1's tool)
     ('settlements/iziz/dist/iziz-vernacular.html', 'vassal-palace', []),
@@ -82,10 +94,16 @@ ASBUILT_NIGHTLY = [
     # the Dilihan frontier homesteads, hollow since 2026-12-10 (kits/dilihan/asbuilt/REVIEW.md)
     ('kits/dilihan/dist/dilihan-frontier.html', 'dilihan-frontier', []),
     ('kits/yuni/dist/yuni-frontier.html', 'yuni-frontier', []),   # the frontier homesteads' interiors (kits/yuni/asbuilt/REVIEW.md)
+    ('kits/yuni/dist/yuni-sites.html', 'yuni-sites', []),   # Ranger HQ's and Lasso's rooms (kits/yuni/asbuilt/sites/REVIEW.md)
     ('kits/iziz-vernacular/dist/iziz-vernacular-desert.html', 'iziz-desert', []),   # the desert tier's houses (PLAN-DESERT.md D3)
     ('kits/archmen/dist/archmen.html', 'archmen', []),   # the Archmen houses' interiors (kits/archmen/asbuilt/REVIEW.md)
     ('kits/islanders/dist/islanders-modular.html', 'islanders-modular', []),   # the Islanders' modular houses (kits/islanders/asbuilt/REVIEW.md)
+    ('kits/islanders/dist/islanders-rovers.html', 'islanders-rovers', []),   # Tei Lete's rover houses, PF-02 (kits/islanders/asbuilt/REVIEW.md)
     ('settlements/jimjam/dist/jimjam-modular.html', 'jimjam-modular', []),   # Jimjam's modular houses (settlements/jimjam/asbuilt/modular/REVIEW.md)
+    ('kits/tin-skulls/dist/tin-skulls.html', 'tin-skulls', []),   # the Tin-Skull shanties and the HQ bays in the wreck (kits/tin-skulls/asbuilt/REVIEW.md)
+    ('kits/salt-thirsters/dist/salt-thirsters.html', 'salt-thirsters', []),   # the Salt-Thirsters' shacks and court (kits/salt-thirsters/asbuilt/REVIEW.md)
+    ('kits/dust-devils/dist/dust-devils.html', 'dust-devils', []),   # the Dust-Devils pieces' rooms (kits/dust-devils/asbuilt/REVIEW.md)
+    ('kits/hullfall/dist/hullfall.html', 'hullfall', []),   # Hullfall's houses' rooms (kits/hullfall/asbuilt/REVIEW.md)
     # the Throne colony kit's houses drawn hollow with their interiors (settlements/voth/catalog/colony-interiors.html)
     ('settlements/voth/catalog/colony-interiors.html', 'voth-colony', []),
     # the towns (as-built session B, 2026-12-10; budgets accepted from each town's reviewed findings.json). Qiblai's city
@@ -105,7 +123,7 @@ def asbuilt_step(page, adapter, args):
     return [PY, 'tools/harness.py', 'lock', '--lane', 'auto', '--'] + cmd if gpu else cmd
 
 
-GODOT_TESTS = ['res://tests/rand/krand_test.gd', 'res://tests/names/knames_test.gd', 'res://tests/clock/kseason_test.gd', 'res://tests/clock/kseason_flush_test.gd', 'res://tests/fire/kfire_test.gd', 'res://tests/tags/ktags_test.gd', 'res://tests/tags/ksound_test.gd',
+GODOT_TESTS = ['res://tests/kresult_test.gd', 'res://tests/qa/random_views_test.gd', 'res://tests/rand/krand_test.gd', 'res://tests/names/knames_test.gd', 'res://tests/clock/kseason_test.gd', 'res://tests/clock/kseason_flush_test.gd', 'res://tests/fire/kfire_test.gd', 'res://tests/tags/ktags_test.gd', 'res://tests/tags/ksound_test.gd',
                'res://tests/mask/kmask_test.gd', 'res://tests/mask/kmask_distance_test.gd', 'res://tests/atmos/atmos_test.gd',
                'res://tests/verge/verge_sim_test.gd', 'res://tests/dhelv/dhelv_sim_test.gd', 'res://tests/ride/kride_test.gd', 'res://tests/ride/ride_cars_test.gd', 'res://tests/isle/isle_books_test.gd', 'res://tests/export/isle_test.gd', ('res://tests/export/isle_test.gd', '--case=world-isle-valapo', '--town=valapo'),
                'res://tests/dhelv/dhelv_nav_test.gd', 'res://tests/terrain/kfield_test.gd', 'res://tests/terrain/kstrata_test.gd', 'res://tests/terrain/kstrata_vary_test.gd', 'res://tests/terrain/klava_test.gd', 'res://tests/relief/wrelief_test.gd', 'res://tests/terrain/kstacks_test.gd', 'res://tests/terrain/kslab_test.gd', 'res://tests/resources/kres_field_test.gd',
@@ -131,12 +149,14 @@ GODOT_TESTS = ['res://tests/rand/krand_test.gd', 'res://tests/names/knames_test.
                # desert surface, weathering, heat shimmer/mirage, haboob dust slab & KratorSky storm browning
                'res://tests/desert/desert_graphics_test.gd',
                # all 51 ported cultural building kits + interior electrified/traditional lighting sanity suite
-               'res://tests/kits/kits_lighting_test.gd',
+               'res://tests/kits/kits_lighting_test.gd', 'res://tests/streets/lamp_glow_test.gd',
                # core/audio's directors in Godot (KCUE, KSOUNDSCAPE, KMUSIC) against the JS: golden-audio.json (PLAN.md step A7)
                'res://tests/audio/kaudio_test.gd',
                # core/modhouse P7 and P8: modular houses drawn from draw-list packs, and the player's houses (twins of the JS)
                'res://tests/kmod_draw_test.gd', 'res://tests/kmod_builder_test.gd',
-               'res://tests/kmod_kits_test.gd', 'res://tests/kmod_furniture_test.gd']
+               'res://tests/kmod_kits_test.gd', 'res://tests/kmod_furniture_test.gd',
+               # runtime hexapod & centaur rigging, two-bone planted-foot IK gaits, muscle masses & auto-fit (krator/fauna_autorig.gd)
+               'res://tests/fauna_autorig_test.gd']
 # The must-pass cases compare_shots.py scores in the nightly (M4, M5). COMPARE_ASSERT False: the step prints the table and
 # passes whatever the scores (the owner reads the first numbers); True: a pair under compare_shots.py's threshold fails the nightly.
 COMPARE_CASES = ['world-sedesert', 'world-iziz']
@@ -280,22 +300,28 @@ def pointer_note(text, test=None, cwd=ROOT):
 
 def run_step(cmd, cwd, timeout):
     """(ok, output, note) for one step; a timeout or a step that cannot start is a failure with a note, never a traceback."""
+    code, out, note = run_code(cmd, cwd, timeout)
+    return code == 0, out, note
+
+
+def run_code(cmd, cwd, timeout):
+    """(exit code, output, note) for one step; the code is None where it timed out or could not start."""
     try:
         r = subprocess.run(cmd, cwd=cwd, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True,
                            encoding='utf-8', errors='replace', timeout=timeout)
         out = r.stdout or ''
-        if r.returncode != 0 and not out.strip():   # died before it printed: say so, so a crash is not read as the test's verdict
+        if r.returncode not in (0, kresult.COULDNT) and not out.strip():   # died before it printed: say so, so a crash is not read as the test's verdict
             code = r.returncode & 0xFFFFFFFF
-            return False, out, 'exited %s with no output: it may not have started (a machine out of memory, or the app crashing); rerun it' % (
+            return r.returncode, out, 'exited %s with no output: it may not have started (a machine out of memory, or the app crashing); rerun it' % (
                 '0x%08X' % code if code > 0xFFFF else str(r.returncode))
-        return r.returncode == 0, out, ''
+        return r.returncode, out, ''
     except subprocess.TimeoutExpired as e:
         out = e.stdout or e.output or ''
         if isinstance(out, bytes):
             out = out.decode('utf-8', 'replace')
-        return False, out, 'timed out after %ds (--timeout; rerun this step with --from)' % timeout
+        return None, out, 'timed out after %ds (--timeout; rerun this step with --from)' % timeout
     except Exception as e:   # OSError (a missing interpreter), ValueError: the step fails, the run goes on
-        return False, '', 'could not run: %s: %s' % (type(e).__name__, e)
+        return None, '', 'could not run: %s: %s' % (type(e).__name__, e)
 
 
 def console_safe():
@@ -363,7 +389,19 @@ def steps(nightly, build):
          ('PROMPTS-NEEDED.md fences and count (tools/textures/check_prompts.py)', [PY, 'tools/textures/check_prompts.py']),
          ('settlement kit proxies: no baked mannequins or stand-in/embedded fauna (tools/check_kit_proxies.py)', [PY, 'tools/check_kit_proxies.py']),
          ('settlement kit manifest in sync & free of cls:life (tools/kit_pack.py --check-manifest)', [PY, 'tools/kit_pack.py', '--check-manifest']),
-         ('settlement kit floating geometry, whole-float & hollow-flush gate (tools/check_kit_floating.py)', [PY, 'tools/check_kit_floating.py'])]
+         ('settlement kit floating geometry, whole-float & hollow-flush gate (tools/check_kit_floating.py)', [PY, 'tools/check_kit_floating.py']),
+         # ASSET-PACK-QUALITY-PLAN.md, wave 1 (ratchets): the material records; every exported GLB read back (an LFS pointer
+         # or a missing git-ignored kit GLB is skipped, saying so); each kit piece's pivot and footprint
+         ('material records: metals, matte minerals, sets (tools/check_materials.py)', [PY, 'tools/check_materials.py']),
+         ('exported GLBs read back (tools/glb_readback.py)', [PY, 'tools/glb_readback.py']),
+         ('kit pieces: pivot and footprint against the manifest (tools/check_pivots.py)', [PY, 'tools/check_pivots.py']),
+         # wave 3 (ratchet): coplanar faces across a piece's parts and on its ground
+         ('kit pieces: coplanar parts and faces on the ground (tools/check_coplanar.py)', [PY, 'tools/check_coplanar.py']),
+         # every laid town: no building on a road, no street that ends in nothing (ratchet; godot/krator/street_audit.gd)
+         ('town streets: buildings on roads and dead ends (tools/check_streets.py)', [PY, 'tools/check_streets.py']),
+         ('places people watch from: can they see the stage (tools/check_sightlines.py)', [PY, 'tools/check_sightlines.py']),
+         # wave 2 (hard): each kit piece's triangles and materials against its class (kits/piece-budgets.json)
+         ('kit pieces: triangles and materials by class (tools/check_piece_budgets.py)', [PY, 'tools/check_piece_budgets.py'])]
     for t in sorted(glob.glob(os.path.join(ROOT, 'tools', 'tests', 'test_*.py'))):
         s.append(('tools ' + os.path.relpath(t, ROOT).replace(os.sep, '/'), [PY, t]))
     n = node()
@@ -435,7 +473,7 @@ def steps(nightly, build):
     return s
 
 
-KNOWN_FLAGS = ('--help', '-h', '--nightly', '--no-build', '--no-cache', '--list', '--from', '--timeout')
+KNOWN_FLAGS = ('--help', '-h', '--nightly', '--no-build', '--no-cache', '--list', '--from', '--timeout', '--strict')
 
 
 def main(argv):
@@ -458,29 +496,41 @@ def main(argv):
     first = start_index(plan, arg_value(argv, '--from'))
     if first:
         print('resuming at step %d of %d: %s (--from)' % (first + 1, len(plan), plan[first][0]), flush=True)
-    fails, t0 = [], time.time()
+    fails, unsure, t0 = [], [], time.time()
     for st in plan[first:]:
         name, cmd = st[0], st[1]
         cwd = os.path.join(ROOT, st[2]) if len(st) > 2 else ROOT
         if cmd is None:
+            unsure.append((name, 'its tool is missing'))
             print('SKIP  %s (tool missing)' % name, flush=True)
             continue
         if name.startswith('node '):   # item 23: a bundle the test requires is still an LFS pointer: say the pull, do not run it
             ptr = node_pointers(name[5:])
             if ptr:
                 print('SKIP  %s (needs %s, an LFS pointer: python3 tools/lfs_needs.py --test %s --pull)' % (name, ', '.join(ptr), name[5:]), flush=True)
+                unsure.append((name, 'needs an LFS pointer'))
                 continue
             gone = [] if build else node_missing(name[5:])
             if gone:   # T5: with --no-build the test reads its build's output, and that output is not committed
                 own = gone[0].split('/dist/')[0]
                 print('SKIP  %s (needs %s, not committed: python3 tools/build.py %s first)' % (name, ', '.join(gone), own), flush=True)
+                unsure.append((name, 'needs a bundle that is not committed'))
                 continue
         t = time.time()
-        ok, out, note = run_step(cmd, cwd, timeout)
+        code, out, note = run_code(cmd, cwd, timeout)
+        if note:
+            res = kresult.FAIL
+        else:   # pass, fail or couldn't check (tools/kresult.py): 77 is never a pass, nor is a shared result that is missing
+            res, note = kresult.classify(code, out, kresult.wants_result(cmd))
+        ok = res == kresult.PASS
         if name.startswith('report:'):    # a report prints and never fails the run
             print('REPORT  %s  (%.1fs)%s' % (name[8:], time.time() - t, '  ' + note if note else ''), flush=True)
             for ln in out.splitlines():
                 print('      ' + ln, flush=True)
+            continue
+        if res == kresult.COULDNT:
+            unsure.append((name, note))
+            print("COULDN'T CHECK  %s  (%.1fs)  %s" % (name, time.time() - t, note), flush=True)
             continue
         if not ok and not note:
             note = pointer_note(out, name[5:] if name.startswith('node ') else None, cwd)
@@ -492,11 +542,15 @@ def main(argv):
     print('\n%d steps%s, %d failed, %.0fs' % (ran, ' (from %d of %d)' % (first + 1, len(plan)) if first else '', len(fails), time.time() - t0))
     for f in fails:
         print('  failed: ' + f)
+    if unsure:
+        print("%d steps couldn't be checked (not passes):" % len(unsure))
+        for f, why in unsure:
+            print("  couldn't check: %s: %s" % (f, why))
     if fails:
         at = next(i for i, st in enumerate(plan) if st[0] == fails[0]) + 1
         flags = [a for a in argv if a in ('--nightly', '--no-build', '--no-cache')]
         print('resume at the first failure: python3 tools/test_all.py ' + ' '.join(flags + ['--from', str(at)]))
-    return 1 if fails else 0
+    return 1 if fails else kresult.COULDNT if unsure and '--strict' in argv else 0
 
 
 if __name__ == '__main__':

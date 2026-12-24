@@ -1,0 +1,152 @@
+{
+ "counts": {
+  "D": 0,
+  "F": 0,
+  "H": 1,
+  "P": 0,
+  "R": 0,
+  "U": 11
+ },
+ "findings": [
+  {
+   "at": [
+    -2.25,
+    0.9,
+    0.0
+   ],
+   "code": "H",
+   "room": "xa_watch.house.xa_fort_guard",
+   "unit": "xa_watch#0",
+   "what": "floor: record 0.90, drawn [0.9, 0.9, 0.9, 1.45, 0.9]"
+  },
+  {
+   "at": [
+    1.0,
+    0.9,
+    -5.0
+   ],
+   "code": "U",
+   "room": "",
+   "unit": "xa_watch#0",
+   "what": "5 m2 no room claims at y 0.90, x -1..4 z -5..-4"
+  },
+  {
+   "at": [
+    6.0,
+    0.9,
+    -4.0
+   ],
+   "code": "U",
+   "room": "",
+   "unit": "xa_watch#0",
+   "what": "12 m2 no room claims at y 0.90, x 5..8 z -5..-1"
+  },
+  {
+   "at": [
+    4.0,
+    0.9,
+    1.0
+   ],
+   "code": "U",
+   "room": "",
+   "unit": "xa_watch#0",
+   "what": "5 m2 no room claims at y 0.90, x 4..5 z -1..4"
+  },
+  {
+   "at": [
+    1.0,
+    0.9,
+    4.0
+   ],
+   "code": "U",
+   "room": "",
+   "unit": "xa_watch#0",
+   "what": "5 m2 no room claims at y 0.90, x -1..4 z 4..5"
+  },
+  {
+   "at": [
+    6.0,
+    4.55,
+    -4.0
+   ],
+   "code": "U",
+   "room": "",
+   "unit": "xa_watch#0",
+   "what": "12 m2 no room claims at y 4.55, x 5..8 z -5..-1"
+  },
+  {
+   "at": [
+    1.0,
+    0.0,
+    -5.0
+   ],
+   "code": "U",
+   "room": "",
+   "unit": "xa_watch#0",
+   "what": "5 m2 no room claims at y 0.00, x -1..4 z -5..-4"
+  },
+  {
+   "at": [
+    6.0,
+    0.0,
+    -4.0
+   ],
+   "code": "U",
+   "room": "",
+   "unit": "xa_watch#0",
+   "what": "12 m2 no room claims at y 0.00, x 5..8 z -5..-1"
+  },
+  {
+   "at": [
+    4.0,
+    0.0,
+    1.0
+   ],
+   "code": "U",
+   "room": "",
+   "unit": "xa_watch#0",
+   "what": "5 m2 no room claims at y 0.00, x 4..5 z -1..4"
+  },
+  {
+   "at": [
+    1.0,
+    0.0,
+    4.0
+   ],
+   "code": "U",
+   "room": "",
+   "unit": "xa_watch#0",
+   "what": "5 m2 no room claims at y 0.00, x -1..4 z 4..5"
+  },
+  {
+   "at": [
+    6.0,
+    7.75,
+    -4.0
+   ],
+   "code": "U",
+   "room": "",
+   "unit": "xa_watch#0",
+   "what": "12 m2 no room claims at y 7.75, x 5..8 z -5..-1"
+  },
+  {
+   "at": [
+    6.0,
+    12.25,
+    -4.0
+   ],
+   "code": "U",
+   "room": "",
+   "unit": "xa_watch#0",
+   "what": "9 m2 no room claims at y 12.25, x 5..8 z -5..-2"
+  }
+ ],
+ "units": {
+  "xa_watch#0": {
+   "H": 1,
+   "U": 11,
+   "pieces": 31,
+   "rooms": 6
+  }
+ }
+}

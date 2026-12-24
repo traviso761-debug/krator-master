@@ -143,6 +143,55 @@ func _run() -> void:
 			int(arch_stats.get("town_civic_lots", 0)),
 			int(arch_stats.get("farm_cells", 0)),
 		])
+	# Queue 3 venue: the Longcrawler-to-Dasri transshipment yard outside the east gate is a kit lot seated on the floor and a
+	# civic lot with a store hold (the sim's place), joined to the floor's roads, outside the palisade, its box clear of every
+	# other floor/band kit lot and of the bands' tracks; the overlap test catches a box laid on it (negative)
+	var ty_kit: Dictionary = {}
+	for kl_v: Variant in (layout.get("town_kit_lots") as Array):
+		if str((kl_v as Dictionary)["id"]) == "pr_transship_yard":
+			ty_kit = kl_v
+	var ty_civ: Dictionary = {}
+	for cv_v: Variant in (layout.get("town_civic_lots") as Array):
+		if str((cv_v as Dictionary).get("venue", "")) == "transshipment_yard":
+			ty_civ = cv_v
+	var ty_clash: Array[String] = []
+	var ty_box: Array = []
+	var ty_track_d: float = INF
+	var ty_nav: bool = false
+	var ty_out: bool = false
+	if not ty_kit.is_empty():
+		ty_box = _pr_box(Vector2(float(ty_kit["x"]), float(ty_kit["z"])), float(ty_kit["ry"]), Vector2(float(ty_kit["w"]), float(ty_kit["d"])))
+		for ol_v: Variant in (layout.get("town_kit_lots") as Array):
+			var ol: Dictionary = ol_v
+			if str(ol["id"]) == "pr_transship_yard" or not (str(ol["tier"]) in ["floor", "camp"]):
+				continue
+			if _pr_boxes_overlap(ty_box, _pr_box(Vector2(float(ol["x"]), float(ol["z"])), float(ol["ry"]), Vector2(float(ol["w"]), float(ol["d"])))):
+				ty_clash.append(str(ol["id"]))
+		for tr_v: Variant in (layout.get("ground_trails") as Array):
+			var tr: Dictionary = tr_v
+			if str(tr["id"]) == "track_transship_yard":
+				continue
+			var tps: Array = tr["pts"]
+			for ti: int in range(tps.size() - 1):
+				for q: Vector2 in ty_box:
+					ty_track_d = minf(ty_track_d, Geometry2D.get_closest_point_to_segment(q, tps[ti] as Vector2, tps[ti + 1] as Vector2).distance_to(q))
+		var tyc := Vector3(float(ty_kit["x"]), 0.0, float(ty_kit["z"]))
+		for nd_v: Variant in (layout.get("nav_nodes") as Array):
+			var np_t: Vector3 = (nd_v as Dictionary)["pos"]
+			if Vector2(np_t.x - tyc.x, np_t.z - tyc.z).length() < 10.0:
+				ty_nav = true
+		var pal_poly: PackedVector2Array = layout.get("palisade_poly")
+		ty_out = pal_poly.size() > 2
+		for q2: Vector2 in ty_box:
+			if Geometry2D.is_point_in_polygon(q2, pal_poly):
+				ty_out = false
+	var ty_hold: bool = (sim.get("holds") as Dictionary).has("hold_pr_transship_yard")
+	var ty_neg: bool = not ty_box.is_empty() and _pr_boxes_overlap(ty_box, _pr_box(ty_box[0] as Vector2, 0.0, Vector2(5.0, 5.0)))
+	ok("Queue 3 transshipment yard outside the east gate: kit lot + store-hold sim place on the floor roads, outside the palisade, clear of the floor's kit lots & tracks; overlap test catches a box on it",
+		not ty_kit.is_empty() and bool(ty_kit.get("seat", false)) and not ty_civ.is_empty() and ty_hold and ty_nav and ty_out
+		and ty_clash.is_empty() and ty_track_d > 4.0 and ty_neg,
+		"hold=%s nav=%s outside=%s clash=%s track_gap=%.1f neg=%s" % [str(ty_hold), str(ty_nav), str(ty_out), ",".join(ty_clash), ty_track_d, str(ty_neg)])
+
 	var mesa_b: Dictionary = PRPlanT.body("mesa")
 	var rim_e: float = PRPlanT.rim_r(mesa_b, 0.0)
 	var rim_s: float = PRPlanT.rim_r(mesa_b, PI * 0.5)
@@ -434,3 +483,30 @@ func _run() -> void:
 	pr.queue_free()
 	await process_frame
 	quit(0 if fails == 0 else 1)
+
+
+## a kit lot's ground box (w along the lot's local x, d along its local z, turned by yaw as KratorMultikitCity lays it)
+func _pr_box(c: Vector2, yaw: float, wd: Vector2) -> Array:
+	var ax := Vector2(cos(yaw), -sin(yaw)) * wd.x * 0.5
+	var az := Vector2(sin(yaw), cos(yaw)) * wd.y * 0.5
+	return [c - ax - az, c + ax - az, c + ax + az, c - ax + az]
+
+
+func _pr_boxes_overlap(a: Array, b: Array) -> bool:
+	for poly: Array in [a, b]:
+		for i: int in range(4):
+			var e: Vector2 = (poly[(i + 1) % 4] as Vector2) - (poly[i] as Vector2)
+			var n := Vector2(-e.y, e.x).normalized()
+			var amin: float = INF
+			var amax: float = -INF
+			var bmin: float = INF
+			var bmax: float = -INF
+			for q: Vector2 in a:
+				amin = minf(amin, n.dot(q))
+				amax = maxf(amax, n.dot(q))
+			for q2: Vector2 in b:
+				bmin = minf(bmin, n.dot(q2))
+				bmax = maxf(bmax, n.dot(q2))
+			if amax < bmin or bmax < amin:
+				return false
+	return true

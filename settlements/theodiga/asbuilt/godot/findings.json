@@ -1,0 +1,339 @@
+{
+ "counts": {
+  "D": 0,
+  "F": 0,
+  "H": 6,
+  "P": 0,
+  "R": 0,
+  "U": 17
+ },
+ "findings": [
+  {
+   "at": [
+    -27.0,
+    4.22,
+    -6.0
+   ],
+   "code": "U",
+   "room": "",
+   "unit": "qb_vt_wither#0",
+   "what": "4 m2 no room claims at y 4.21, x -27..-26 z -7..-3"
+  },
+  {
+   "at": [
+    -24.0,
+    4.22,
+    -1.0
+   ],
+   "code": "U",
+   "room": "",
+   "unit": "qb_vt_wither#0",
+   "what": "14 m2 no room claims at y 4.21, x -24..-23 z -7..7"
+  },
+  {
+   "at": [
+    -21.0,
+    4.22,
+    -6.0
+   ],
+   "code": "U",
+   "room": "",
+   "unit": "qb_vt_wither#0",
+   "what": "4 m2 no room claims at y 4.21, x -21..-20 z -7..-3"
+  },
+  {
+   "at": [
+    20.0,
+    4.22,
+    -6.0
+   ],
+   "code": "U",
+   "room": "",
+   "unit": "qb_vt_wither#0",
+   "what": "4 m2 no room claims at y 4.21, x 20..21 z -7..-3"
+  },
+  {
+   "at": [
+    23.0,
+    4.22,
+    -6.0
+   ],
+   "code": "U",
+   "room": "",
+   "unit": "qb_vt_wither#0",
+   "what": "4 m2 no room claims at y 4.21, x 23..24 z -7..-3"
+  },
+  {
+   "at": [
+    26.0,
+    4.22,
+    -1.0
+   ],
+   "code": "U",
+   "room": "",
+   "unit": "qb_vt_wither#0",
+   "what": "14 m2 no room claims at y 4.21, x 26..27 z -7..7"
+  },
+  {
+   "at": [
+    -27.0,
+    4.22,
+    -1.0
+   ],
+   "code": "U",
+   "room": "",
+   "unit": "qb_vt_wither#0",
+   "what": "4 m2 no room claims at y 4.21, x -27..-26 z -2..2"
+  },
+  {
+   "at": [
+    -21.0,
+    4.22,
+    -1.0
+   ],
+   "code": "U",
+   "room": "",
+   "unit": "qb_vt_wither#0",
+   "what": "4 m2 no room claims at y 4.21, x -21..-20 z -2..2"
+  },
+  {
+   "at": [
+    20.0,
+    4.22,
+    -1.0
+   ],
+   "code": "U",
+   "room": "",
+   "unit": "qb_vt_wither#0",
+   "what": "4 m2 no room claims at y 4.21, x 20..21 z -2..2"
+  },
+  {
+   "at": [
+    23.0,
+    4.22,
+    -1.0
+   ],
+   "code": "U",
+   "room": "",
+   "unit": "qb_vt_wither#0",
+   "what": "4 m2 no room claims at y 4.21, x 23..24 z -2..2"
+  },
+  {
+   "at": [
+    -27.0,
+    4.22,
+    4.0
+   ],
+   "code": "U",
+   "room": "",
+   "unit": "qb_vt_wither#0",
+   "what": "4 m2 no room claims at y 4.21, x -27..-26 z 3..7"
+  },
+  {
+   "at": [
+    -21.0,
+    4.22,
+    4.0
+   ],
+   "code": "U",
+   "room": "",
+   "unit": "qb_vt_wither#0",
+   "what": "4 m2 no room claims at y 4.21, x -21..-20 z 3..7"
+  },
+  {
+   "at": [
+    20.0,
+    4.22,
+    4.0
+   ],
+   "code": "U",
+   "room": "",
+   "unit": "qb_vt_wither#0",
+   "what": "4 m2 no room claims at y 4.21, x 20..21 z 3..7"
+  },
+  {
+   "at": [
+    23.0,
+    4.22,
+    4.0
+   ],
+   "code": "U",
+   "room": "",
+   "unit": "qb_vt_wither#0",
+   "what": "4 m2 no room claims at y 4.21, x 23..24 z 3..7"
+  },
+  {
+   "at": [
+    0.0,
+    0.62,
+    -7.0
+   ],
+   "code": "H",
+   "room": "qb_vt_roll_fire.firing.workshop",
+   "unit": "qb_vt_roll_fire#0",
+   "what": "floor: record 0.61, drawn [1.5, 0.62, 0.62, 0.62, 0.62]"
+  },
+  {
+   "at": [
+    -21.0,
+    0.62,
+    -8.0
+   ],
+   "code": "U",
+   "room": "",
+   "unit": "qb_vt_roll_fire#0",
+   "what": "8 m2 no room claims at y 0.61, x -21..-20 z -11..-3"
+  },
+  {
+   "at": [
+    -12.0,
+    0.62,
+    -11.0
+   ],
+   "code": "U",
+   "room": "",
+   "unit": "qb_vt_still#0",
+   "what": "16 m2 no room claims at y 0.61, x -13..-9 z -12..-8"
+  },
+  {
+   "at": [
+    10.0,
+    0.17,
+    -3.0
+   ],
+   "code": "U",
+   "room": "",
+   "unit": "qb_vt_grange#0",
+   "what": "48 m2 no room claims at y 0.17, x 8..14 z -9..5"
+  },
+  {
+   "at": [
+    0.67,
+    3.44,
+    1.6
+   ],
+   "code": "H",
+   "room": "xa_scrap_mod_poor@3808544618.main.bedroom",
+   "unit": "xa_scrap_mod_poor#0",
+   "what": "floor: record 3.44, drawn [3.46, 2.77, 3.46, 3.46, 3.46]"
+  },
+  {
+   "at": [
+    4.78,
+    3.76,
+    -0.43
+   ],
+   "code": "H",
+   "room": "xa_scrap_mod_poor@34427190.tank_sec",
+   "unit": "xa_scrap_mod_poor#2",
+   "what": "ceiling: record 3.76, drawn [4.45, 4.45, 4.45, 4.45, 4.45, 4.45, 4.45, 4.45, 4.45, 4.45, 4.45]"
+  },
+  {
+   "at": [
+    -1.16,
+    0.34,
+    1.48
+   ],
+   "code": "H",
+   "room": "xa_scrap_mod_poor@3999496370.main.living",
+   "unit": "xa_scrap_mod_poor#3",
+   "what": "floor: record 0.34, drawn [1.25, 0.36, 0.36, 0.36, 0.36]"
+  },
+  {
+   "at": [
+    -1.16,
+    3.15,
+    1.48
+   ],
+   "code": "H",
+   "room": "xa_scrap_mod_poor@3999496370.main.living",
+   "unit": "xa_scrap_mod_poor#3",
+   "what": "ceiling: record 3.15, drawn [1.44, 2.53, 3.24, 3.24, 3.24]"
+  },
+  {
+   "at": [
+    -1.13,
+    3.4,
+    1.48
+   ],
+   "code": "H",
+   "room": "xa_scrap_mod_poor@3999496370.main.bedroom",
+   "unit": "xa_scrap_mod_poor#3",
+   "what": "floor: record 3.40, drawn [3.42, 2.74, 3.42, 3.42, 3.42]"
+  }
+ ],
+ "units": {
+  "qb_vt_curing#0": {
+   "pieces": 20,
+   "rooms": 2
+  },
+  "qb_vt_drying#0": {
+   "pieces": 17,
+   "rooms": 2
+  },
+  "qb_vt_grange#0": {
+   "U": 1,
+   "pieces": 21,
+   "rooms": 3
+  },
+  "qb_vt_hermitage#0": {
+   "pieces": 2,
+   "rooms": 1
+  },
+  "qb_vt_pack#0": {
+   "pieces": 74,
+   "rooms": 5
+  },
+  "qb_vt_roll_fire#0": {
+   "H": 1,
+   "U": 1,
+   "pieces": 96,
+   "rooms": 2
+  },
+  "qb_vt_shelter#0": {
+   "pieces": 6,
+   "rooms": 1
+  },
+  "qb_vt_spring#0": {
+   "pieces": 9,
+   "rooms": 1
+  },
+  "qb_vt_still#0": {
+   "U": 1,
+   "pieces": 46,
+   "rooms": 5
+  },
+  "qb_vt_wither#0": {
+   "U": 14,
+   "pieces": 90,
+   "rooms": 5
+  },
+  "xa_scrap_mod_poor#0": {
+   "H": 1,
+   "pieces": 14,
+   "rooms": 5
+  },
+  "xa_scrap_mod_poor#1": {
+   "pieces": 6,
+   "rooms": 2
+  },
+  "xa_scrap_mod_poor#2": {
+   "H": 1,
+   "pieces": 7,
+   "rooms": 2
+  },
+  "xa_scrap_mod_poor#3": {
+   "H": 3,
+   "pieces": 10,
+   "rooms": 4
+  },
+  "xa_scrap_mod_poor#4": {
+   "pieces": 8,
+   "rooms": 2
+  },
+  "xa_scrap_mod_poor#5": {
+   "pieces": 7,
+   "rooms": 2
+  }
+ }
+}

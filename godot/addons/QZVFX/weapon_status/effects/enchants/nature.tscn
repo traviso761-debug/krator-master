@@ -1,0 +1,153 @@
+[gd_scene format=3]
+
+[ext_resource type="Texture2D" path="res://addons/QZVFX/weapon_status/effects/core/noise.png" id="noise"]
+[ext_resource type="Texture2D" path="res://addons/QZVFX/weapon_status/effects/core/surface.png" id="surface"]
+[ext_resource type="Script" path="res://addons/QZVFX/weapon_status/effects/core/qz_weapon.gd" id="script"]
+[ext_resource type="Texture2D" path="res://addons/QZVFX/weapon_status/effects/core/weapon_cloud.png" id="cloud"]
+[ext_resource type="Shader" path="res://addons/QZVFX/weapon_status/effects/core/weapon_wrap.gdshader" id="wrap"]
+[ext_resource type="Texture2D" path="res://addons/QZVFX/weapon_status/effects/core/weapon_leaf.png" id="leaf_png"]
+[ext_resource type="Shader" path="res://addons/QZVFX/weapon_status/effects/core/weapon_leaf.gdshader" id="leaf"]
+[ext_resource type="Shader" path="res://addons/QZVFX/weapon_status/effects/core/weapon_ember.gdshader" id="ember"]
+
+[sub_resource type="Curve" id="C_late"]
+_data = [Vector2(0, 1), 0.0, 0.0, 1, 1, Vector2(0.4, 0.85), 0.0, 0.0, 1, 1, Vector2(0.75, 0.35), 0.0, 0.0, 1, 1, Vector2(1, 0), 0.0, 0.0, 1, 1]
+point_count = 4
+
+[sub_resource type="CurveTexture" id="CT_late"]
+curve = SubResource("C_late")
+
+[sub_resource type="Gradient" id="G_life"]
+offsets = PackedFloat32Array(0, 1)
+colors = PackedColorArray(0, 0, 0, 1, 1, 0, 0, 1)
+
+[sub_resource type="GradientTexture1D" id="GT_life"]
+gradient = SubResource("G_life")
+
+[sub_resource type="ShaderMaterial" id="M_vines"]
+render_priority = 1
+shader = ExtResource("wrap")
+shader_parameter/noise_tex = ExtResource("cloud")
+shader_parameter/style = 1
+shader_parameter/gain = 0.8
+shader_parameter/flow = 0.4
+shader_parameter/fuzz = 0.0
+shader_parameter/rim_power = 2.0
+shader_parameter/streaks = 1.2
+shader_parameter/heat_bias = 0.0
+shader_parameter/soft_edge = 1.0
+shader_parameter/on_mesh = 1
+shader_parameter/shell = 0.006
+shader_parameter/col_core = Color(0.92, 1, 0.86, 1)
+shader_parameter/col_yellow = Color(0.6, 1, 0.55, 1)
+shader_parameter/col_orange = Color(0.2, 0.92, 0.4, 1)
+shader_parameter/col_red = Color(0.04, 0.6, 0.3, 1)
+shader_parameter/col_deep = Color(0, 0.2, 0.12, 1)
+
+[sub_resource type="ShaderMaterial" id="M_leaves"]
+render_priority = 1
+shader = ExtResource("leaf")
+shader_parameter/noise_tex = ExtResource("noise")
+shader_parameter/leaf_tex = ExtResource("leaf_png")
+shader_parameter/col_core = Color(0.92, 1, 0.86, 1)
+shader_parameter/col_yellow = Color(0.6, 1, 0.55, 1)
+shader_parameter/col_orange = Color(0.2, 0.92, 0.4, 1)
+shader_parameter/col_red = Color(0.04, 0.6, 0.3, 1)
+shader_parameter/col_deep = Color(0, 0.2, 0.12, 1)
+
+[sub_resource type="ParticleProcessMaterial" id="P_leaves"]
+emission_shape = 1
+emission_sphere_radius = 0.2
+direction = Vector3(0, 1, 0)
+spread = 140
+initial_velocity_min = 0.05
+initial_velocity_max = 0.25
+gravity = Vector3(0, -0.25, 0)
+damping_min = 0.3
+damping_max = 0.3
+scale_min = 0.8
+scale_max = 1.2
+color_ramp = SubResource("GT_life")
+lifetime_randomness = 0.3
+
+[sub_resource type="QuadMesh" id="Q_leaves"]
+material = SubResource("M_leaves")
+size = Vector2(0.1, 0.1)
+
+[sub_resource type="Gradient" id="G_pollen"]
+offsets = PackedFloat32Array(0, 0.6, 1)
+colors = PackedColorArray(0.824, 1.0, 0.767, 1, 0.2, 0.92, 0.4, 1, 0.0, 0.2, 0.12, 0)
+
+[sub_resource type="GradientTexture1D" id="GT_pollen"]
+gradient = SubResource("G_pollen")
+
+[sub_resource type="ParticleProcessMaterial" id="P_pollen"]
+emission_shape = 1
+emission_sphere_radius = 0.2
+direction = Vector3(0, 1, 0)
+spread = 60
+initial_velocity_min = 0.03
+initial_velocity_max = 0.15
+gravity = Vector3(0, 0.3, 0)
+damping_min = 0.4
+damping_max = 0.4
+metadata/qz_ember = true
+scale_min = 0.7
+scale_max = 1.4
+color_ramp = SubResource("GT_pollen")
+scale_curve = SubResource("CT_late")
+lifetime_randomness = 0.3
+
+[sub_resource type="ShaderMaterial" id="M_pollen"]
+render_priority = 1
+shader = ExtResource("ember")
+shader_parameter/noise_tex = ExtResource("noise")
+
+[sub_resource type="QuadMesh" id="Q_pollen"]
+material = SubResource("M_pollen")
+size = Vector2(0.04, 0.04)
+
+[node name="Nature" type="Node3D"]
+script = ExtResource("script")
+light_energy = 0.0
+light_flicker = 0.0
+palette = "life"
+fade_in = 0.9
+fade_out = 0.8
+metadata/palette_base = "life"
+
+[node name="Vines" type="MeshInstance3D" parent="."]
+visible = false
+material_override = SubResource("M_vines")
+cast_shadow = 0
+metadata/wrap = "swirl"
+metadata/fit = "mesh"
+metadata/margin = 0.006
+
+[node name="Leaves" type="GPUParticles3D" parent="."]
+cast_shadow = 0
+emitting = false
+amount = 16
+lifetime = 2.0
+one_shot = false
+explosiveness = 0.0
+fixed_fps = 0
+visibility_aabb = AABB(-4, -4, -4, 8, 8, 8)
+local_coords = false
+process_material = SubResource("P_leaves")
+draw_pass_1 = SubResource("Q_leaves")
+metadata/place = "zone"
+
+[node name="Pollen" type="GPUParticles3D" parent="."]
+cast_shadow = 0
+emitting = false
+amount = 14
+lifetime = 1.5
+one_shot = false
+explosiveness = 0.0
+fixed_fps = 0
+visibility_aabb = AABB(-4, -4, -4, 8, 8, 8)
+local_coords = false
+process_material = SubResource("P_pollen")
+draw_pass_1 = SubResource("Q_pollen")
+metadata/place = "zone"
+

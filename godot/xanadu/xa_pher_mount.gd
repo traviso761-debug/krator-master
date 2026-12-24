@@ -9,6 +9,7 @@ extends RefCounted
 ##   - Warms kit GLBs ahead (`WARM_K * mount_r`), builds `PherTown` on a `WorkerThreadPool` task within
 ##     `mount_r` (`6,000 m`), and drops cleanly past `drop_r` (`10,667 m`).
 
+const KWorkers := preload("res://krator/kworkers.gd")
 const XaPherTown := preload("res://xanadu/xa_pher_town.gd")
 const XaRooms := preload("res://xanadu/xa_rooms.gd")
 
@@ -53,6 +54,7 @@ func setup(p_region: RefCounted, p_holder: Node3D, table: Array) -> bool:
 	if not (doc is Dictionary):
 		return false
 	laid = doc as Dictionary
+	XaPherTown.add_venues(laid)   # the systemic venues (xa_pher_town.gd VENUE_LOTS): keep-outs and terrain cut round them too
 	var fr: Dictionary = laid.get("frame", {})
 	var ls: Array = fr.get("landing_sphere", [-237317.0, -70863.4])
 	landing_sc = region.call("sphere_to_scene", float(ls[0]), float(ls[1]))
@@ -292,9 +294,9 @@ func update(cam_global: Vector3) -> void:
 	if holder == null or not holder.is_inside_tree() or laid.is_empty():
 		return
 	if _task >= 0:
-		if not WorkerThreadPool.is_task_completed(_task):
+		if not KWorkers.pump(_task):
 			return
-		WorkerThreadPool.wait_for_task_completion(_task)
+		KWorkers.join(_task)
 		_task = -1
 		_finish()
 	var d := distance_to(cam_global)
@@ -308,18 +310,18 @@ func update(cam_global: Vector3) -> void:
 		return
 	if _city == null and not _warm_failed and d < maxf(mount_r * WARM_K, warm_r):
 		_job = {"warm": true, "t0": Time.get_ticks_msec()}
-		_task = WorkerThreadPool.add_task(_warm_worker.bind(_job), false, "pher kit pack")
+		_task = KWorkers.track(WorkerThreadPool.add_task(_warm_worker.bind(_job), false, "pher kit pack"), "pher kit pack")
 		return
 	if d < mount_r:
 		_job = _new_build_job()
-		_task = WorkerThreadPool.add_task(_build_worker.bind(_job), false, "pher town")
+		_task = KWorkers.track(WorkerThreadPool.add_task(_build_worker.bind(_job), false, "pher town"), "pher town")
 
 
 func mount_now() -> void:
 	if holder == null or laid.is_empty() or node != null:
 		return
 	if _task >= 0:
-		WorkerThreadPool.wait_for_task_completion(_task)
+		KWorkers.join(_task)
 		_task = -1
 		_finish()
 		if node != null:

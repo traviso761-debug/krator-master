@@ -1,0 +1,50 @@
+{
+ "edit": "5.1 edit 56: the straight wall in the far west taken out",
+ "date": "2026-12-23",
+ "key": "5.1e56",
+ "cause": "260b90d44, build_425_master.py y0_fb = 1210",
+ "land_changed_cells": 2118,
+ "changed_box_px": [
+  0,
+  1210,
+  73,
+  1256
+ ],
+ "lowered_max_m": 2973,
+ "raised_max_m": 0,
+ "seam_m": {
+  "before": [
+   1930,
+   2926
+  ],
+  "after": [
+   45,
+   112
+  ]
+ },
+ "straightest_row": {
+  "before": [
+   1930,
+   1210
+  ],
+  "after": [
+   198,
+   1287
+  ]
+ },
+ "pins_on_changed_ground": [],
+ "reclimate": {
+  "cells": 1871,
+  "class_changed": 203,
+  "rain_mean_before_mm": 295.0,
+  "rain_mean_after_mm": 363.0,
+  "classes_now": {
+   "ET": 2,
+   "EF": 47,
+   "HT": 337,
+   "HF": 1485
+  },
+  "airless_cells_given_air": 272,
+  "class_O_let_go": 0
+ }
+}

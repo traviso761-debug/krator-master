@@ -9,7 +9,7 @@
     "normalMap": "asphalt.normal.webp",
     "roughnessMap": "asphalt.rough.webp"
    },
-   "lib": "ground.asphalt",
+   "lib": "ground.asphalt.lanes",
    "metal": 0,
    "normalScale": 1.0,
    "roughLift": 0.1,
@@ -19,16 +19,16 @@
    ],
    "size": 512,
    "source": {
-    "albedo": "77055b8a54e5b26b037ed6cc6f88b7ec5c88061d",
-    "normal": "d527a48360b152083a7854bbe89696ff55c991e2",
-    "roughness": "538ac44d8ccae7c58e45b4268138e8fd4f56a1a8"
+    "albedo": "7808736eaa4841a56a0734c56e9a8631f09ea884",
+    "normal": "d23f2ac4263912b0a1d672f973eec34c1afa5083",
+    "roughness": "9c3f27ba0390321b3f6937779651e4762728ab30"
    },
    "specular": 0.3,
    "tint": {
     "contrast": 1.0,
-    "keep": 0.3,
+    "keep": 0.35,
     "mean": 0.5,
-    "sourceMean": 0.3527
+    "sourceMean": 0.3876
    }
   },
   "ballast": {
@@ -39,7 +39,7 @@
     "normalMap": "ballast.normal.webp",
     "roughnessMap": "ballast.rough.webp"
    },
-   "lib": "ground.gravel042",
+   "lib": "ground.ballast.rail",
    "metal": 0,
    "normalScale": 1.0,
    "roughLift": 0.1,
@@ -49,16 +49,16 @@
    ],
    "size": 512,
    "source": {
-    "albedo": "e824583b35f87b8bdc9f4c1c97e2746f854674dd",
-    "normal": "b91f847c4e18a518e6bcee31a16044573a8aa28d",
-    "roughness": "61e6857381ccfe61df9ee2f3134e391e109d7b0b"
+    "albedo": "3f75e48a10e9fcac4b7ca8773baa7044e3323277",
+    "normal": "84aab349ea21eb696633835f048635ad295b6ead",
+    "roughness": "f309f7efa575c22c33459b49403480791c07036a"
    },
-   "specular": 0.3,
+   "specular": 0.25,
    "tint": {
     "contrast": 1.0,
-    "keep": 0.6,
+    "keep": 0.65,
     "mean": 0.55,
-    "sourceMean": 0.49
+    "sourceMean": 0.4604
    }
   },
   "concrete": {
@@ -100,7 +100,7 @@
     "roughnessMap": "corrugated.rough.webp"
    },
    "lib": "metal.corrugated.rusty",
-   "metal": 0.3,
+   "metal": 0.0,
    "normalScale": 1.0,
    "roughLift": 0.05,
    "scale": [
@@ -140,7 +140,7 @@
    "size": 512,
    "source": {
     "albedo": "fceaf03588957a5ef0f40306f57de6a4ae7e5a60",
-    "normal": "2fe4b38b2f26336404ac3abc7526096916f82ce6",
+    "normal": "84069d478cac667dc47094ba68deadb5cc046efa",
     "roughness": "73e265369ebfcc33f9b550c266d65992be24f56e"
    },
    "specular": 0.4,
@@ -200,7 +200,7 @@
    "size": 512,
    "source": {
     "albedo": "285d8e2611877b825ded3017ee7f44c095cce46b",
-    "normal": "9aef866c613c08c72866fff853a1a9a832dacc62",
+    "normal": "9995aea32f46e404af44f71d10da8a5236651e1c",
     "roughness": "c7b8c5222325cdd6d1d046637a27cae7df7b5d81"
    },
    "specular": 0.3,
@@ -220,7 +220,7 @@
     "roughnessMap": "rust.rough.webp"
    },
    "lib": "metal.rust.heavy",
-   "metal": 0.3,
+   "metal": 0.0,
    "normalScale": 1.0,
    "roughLift": 0.05,
    "scale": [
@@ -250,7 +250,7 @@
     "roughnessMap": "steel.rough.webp"
    },
    "lib": "metal.steel.brushed",
-   "metal": 0.6,
+   "metal": 0.95,
    "normalScale": 1.0,
    "roughLift": 0.0,
    "scale": [
@@ -271,6 +271,36 @@
     "sourceMean": 0.6697
    }
   },
+  "steel.rail": {
+   "breakup": null,
+   "card": false,
+   "files": {
+    "map": "steel.rail.albedo.webp",
+    "normalMap": "steel.rail.normal.webp",
+    "roughnessMap": "steel.rail.rough.webp"
+   },
+   "lib": "metal.rail.rusted",
+   "metal": 0.0,
+   "normalScale": 1.0,
+   "roughLift": 0.0,
+   "scale": [
+    1,
+    1
+   ],
+   "size": 512,
+   "source": {
+    "albedo": "c73249d12fd5f25db85670c76d7ebb4322ff9caf",
+    "normal": "a8454ddfba6b726190844585688faa1c4365c022",
+    "roughness": "7b65aeb38ee96d3bfe493d3c9d4b7231265ff33e"
+   },
+   "specular": 0.35,
+   "tint": {
+    "contrast": 1.0,
+    "keep": 0.6,
+    "mean": 0.78,
+    "sourceMean": 0.4335
+   }
+  },
   "white": {
    "breakup": null,
    "card": false,
@@ -280,7 +310,7 @@
     "roughnessMap": "white.rough.webp"
    },
    "lib": "metal.ancient.white",
-   "metal": 0.12,
+   "metal": 0.95,
    "normalScale": 1.0,
    "roughLift": 0.1,
    "scale": [
@@ -290,7 +320,7 @@
    "size": 512,
    "source": {
     "albedo": "c65fb71a390d53f33eed4ee01b6e06e3f7f05fc8",
-    "normal": "12eed2b419581527c9aa0d60ce43c94c1d2760be",
+    "normal": "eece22775f3fa97213af9c57dd49eb0eb156856f",
     "roughness": "82c9030d3e336f7c5ae0d1f93380275fff621693"
    },
    "specular": 0.4,

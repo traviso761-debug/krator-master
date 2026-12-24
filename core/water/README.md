@@ -948,3 +948,27 @@ For volcanic seamount-collapse coasts and Ghost-Tsunami shores (`ext/64-core-wat
 - `WATER.drawTsunami(TS, opts)` and `WATER.mountTsunamiUI(TS, drawHandle, opts)` drive `seaMesh` drawdown, a 3D curling breaking bore wall (`boreMesh`), a terrain-conforming overland run-up & backwash sheet (`surgeMesh`), and surf / caldera spray mist (`mistGroup`) with zero extra texture samplers.
 - Godot 4.7.2 twin: `ext/ktsunami.gd` (`KratorTsunami`), synced to `godot/tests/water/` and verified against `ext/golden-tsunami.json` by `ktsunami_test.gd`.
 
+
+## Godot, the drawn Xanadu world's water rollout (2026-12-16; `KWaterBake`, `godot/krator/water_bake.gd`)
+
+Lessons from the water rollout on `claude/merge-1205` (51f3ae57c to c32562b11). Every change has an A/B off switch
+(`--no-water-bake`, `--no-water-shore`, `--no-rapids`, `--no-water-steps`, `--no-river-foam`, `--no-river-pillow`,
+`--no-clear-water`, `--no-water-vary`, `--dam-page-water`, `--dam-page-river`, `--no-dam-wall-faces`, `--no-rock-collision`).
+
+- **Station exports carry baked duplicate waters**: the page exporter writes every water twice, once as the page's own water
+  mesh and once baked into a library-shader material bucket labelled `water:` (Theodiga's bucket_9 sat 0.2 m over the
+  reservoir: a lattice of glints and a seam). `xa_dam.strip_water_buckets` frees them (e9bd87342). Audit bucket labels
+  wherever water looks doubled, glinty or seamed (godot-worldbuilding `modular-kits-and-sealing.md` §7).
+  (sweep 2026-12-16, water-rollout)
+- **The riverbed was lit twice**: the bed in `ALBEDO` read as a milky film. The clear look puts it in `EMISSION`, dimmed by
+  Beer-Lambert along the view ray, with caustics from QZVFX water3d (CC0) (ce59e0a32). Only the drawn world has it so far:
+  station pools (`xa_oh_sites`, `xa_scene_base`, `water_import`) and the own-shader waters (`hl_region_look`, Catch Bowl,
+  Ys, the galvanic and sulphur pools, MVG brine) keep the old look; roll it out per scene with `--no-clear-water` shots,
+  starting with `hl_region_look`. (sweep 2026-12-16, water-rollout)
+- **Rivers went white all over from a per-row slope**: slope foam is now read over 40 m (`water_slope_run`), capped at 0.22
+  (`water_foam`), and the white put at rocks and steps (`water_pillow`) (01fc6ae80, d8ff8b085). Any `water_flow` user that
+  sets foam from a per-row slope (station ribbons through `water_import`) has the old fault. (sweep 2026-12-16, water-rollout)
+- **Glints formed a lattice on long straight water**: the `water_flow` and `water_still` ripple is a sum of at most 4 cosines,
+  which can line up into a grid. `vary_k` (a still domain warp at 48 m and 15 m, plus 80 m strength patches) is opt-in through
+  `KWaterBake.vary_material` (e9bd87342); `lib/water_kinds` is untouched because it is twin-checked against `KWater`. Open
+  water elsewhere has it off. (sweep 2026-12-16, water-rollout)

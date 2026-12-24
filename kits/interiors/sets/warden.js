@@ -14,7 +14,7 @@
   const POOR = 0.32, MID = 0.56, RICH = 0.84, CIVIC = 0.80;
   const SF = ['single-family dwelling'], MF = ['multi-family dwelling'];
 
-  if (!IX.CULTURE_FAMILY.warden) IX.CULTURE_FAMILY.warden = ['xanadu', 'generic'];
+  IX.CULTURE_FAMILY.warden = ['kimr', 'xanadu', 'generic'];
 
   const wdKind = function (k, spec, alias, w) {
     if (!IX.PROGRAMS[k]) {

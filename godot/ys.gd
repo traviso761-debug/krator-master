@@ -119,6 +119,8 @@ func _load_staged() -> void:
 		_load_step(str((LOAD_STEPS[i] as Array)[0]))
 		ls.done(i, Time.get_ticks_msec() - t0)
 	await get_tree().process_frame
+	var _wu: Node = preload("res://krator/kwarmup.gd").warm(self, self)
+	await _wu.finished
 	ls.finish()
 	loading = false
 	set_process(true)
@@ -171,6 +173,24 @@ func _load_step(id: String) -> void:
 		"view":
 			_apply_initial_view()
 	metrics["ms_" + id] = Time.get_ticks_msec() - t0
+
+
+## the opening look on Main Market Quay. Esper's own placed the walker at its default (0, 60), out in the lagoon, at the
+## ground's height there (the seabed): the scene opened underwater. The quay is a deck above the seabed, so its height is set
+## here rather than read from height_at
+const SPAWN := Vector3(16.0, 4.2, -118.0)
+
+
+func _apply_initial_view() -> void:
+	var default_spawn := not _cli_has_eye and _cli_walk.x == INF
+	super._apply_initial_view()
+	if default_spawn:
+		walker.global_position = Vector3(SPAWN.x, maxf(SPAWN.y, height_at(SPAWN.x, SPAWN.z) + 0.6), SPAWN.z)
+		walker.velocity = Vector3.ZERO
+		_vel_y = 0.0
+		if _cli_yaw == INF:
+			yaw = PI
+		pitch = -0.05
 
 
 func _setup_sky() -> void:

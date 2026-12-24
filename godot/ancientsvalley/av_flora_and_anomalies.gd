@@ -58,7 +58,7 @@ static func kanom_rate_at(station_id: String, x: float, z: float) -> float:
 	return clampf((r - AvLodMetropolis.STILLED_CORE_R) / 980.0, 0.02, 1.0)
 
 
-static func build_all_flora_prototypes(mats: Dictionary, dims_map: Dictionary = {}) -> Dictionary:
+static func build_all_flora_prototypes(mats: Dictionary, dims_map: Dictionary = {}, allow_lplant: bool = true) -> Dictionary:
 	var pod_d: Vector3 = dims_map.get("pod", Vector3(16.5, 11.5, 16.5))
 	var out: Dictionary = {}
 	for sp: String in ALL_SPECIES:
@@ -67,6 +67,11 @@ static func build_all_flora_prototypes(mats: Dictionary, dims_map: Dictionary = 
 			stages.append(_build_species_stage_mesh(sp, st_i, mats, pod_d))
 		out[sp] = stages
 	out["far_canopy_crown"] = _build_far_canopy_crown_mesh(mats.get("leaf_rainforest", null))
+	if allow_lplant:
+		var lp_sw: Script = load("res://krator/lplant/lplant_swap.gd")
+		var lp_spec: PackedStringArray = lp_sw.call("wanted", "av")
+		if not lp_spec.is_empty():
+			lp_sw.call("swap_nested_stage_meshes", out, lp_spec, "av", 7)
 	return out
 
 

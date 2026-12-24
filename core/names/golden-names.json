@@ -1150,6 +1150,170 @@
    }
   },
   {
+   "culture": "dasri_free",
+   "world": 1,
+   "id": "dasri_free:0",
+   "opt": {
+    "rank": "common"
+   },
+   "expect": {
+    "name": "Raamand Naytwaak'ar",
+    "typed": "Raamand Naytwaak'ar",
+    "key": "raamand naytwaakar",
+    "gloss": "Raymond + Night-Walker",
+    "sex": "m",
+    "given": "Raamand"
+   }
+  },
+  {
+   "culture": "dasri_free",
+   "world": 2,
+   "id": "dasri_free:1",
+   "opt": {
+    "rank": "common"
+   },
+   "expect": {
+    "name": "Fayth",
+    "typed": "Fayth",
+    "key": "fayth",
+    "gloss": "Faith",
+    "sex": "f",
+    "given": "Fayth"
+   }
+  },
+  {
+   "culture": "dasri_free",
+   "world": 3,
+   "id": "dasri_free:2",
+   "opt": {
+    "rank": "common"
+   },
+   "expect": {
+    "name": "Kamaał Naytwaak'ar",
+    "typed": "Kamaalh Naytwaak'ar",
+    "key": "kamaalh naytwaakar",
+    "gloss": "Kamal + Night-Walker",
+    "sex": "m",
+    "given": "Kamaał"
+   }
+  },
+  {
+   "culture": "dasri_free",
+   "world": 1,
+   "id": "dasri_free:3",
+   "opt": {
+    "rank": "common"
+   },
+   "expect": {
+    "name": "Hiłą T'uu Husaz",
+    "typed": "Hilha T'uu Husaz",
+    "key": "hilha tuu husaz",
+    "gloss": "Helen + Two Horses",
+    "sex": "f",
+    "given": "Hiłą"
+   }
+  },
+  {
+   "culture": "dasri_free",
+   "world": 2,
+   "id": "dasri_free:4",
+   "opt": {
+    "rank": "common"
+   },
+   "expect": {
+    "name": "Ima",
+    "typed": "Ima",
+    "key": "ima",
+    "gloss": "Emma",
+    "sex": "f",
+    "given": "Ima"
+   }
+  },
+  {
+   "culture": "dasri_free",
+   "world": 3,
+   "id": "dasri_free:5",
+   "opt": {
+    "rank": "common"
+   },
+   "expect": {
+    "name": "Jisii",
+    "typed": "Jisii",
+    "key": "jisii",
+    "gloss": "Jesse",
+    "sex": "m",
+    "given": "Jisii"
+   }
+  },
+  {
+   "culture": "dasri_free",
+   "world": 1,
+   "id": "dasri_free:6",
+   "opt": {
+    "rank": "common"
+   },
+   "expect": {
+    "name": "Faayalat' Lisnarí",
+    "typed": "Faayalat' Lisnarí",
+    "key": "faayalat lisnari",
+    "gloss": "Violet + the one who listens",
+    "sex": "f",
+    "given": "Faayalat'"
+   }
+  },
+  {
+   "culture": "dasri_free",
+   "world": 2,
+   "id": "dasri_free:7",
+   "opt": {
+    "rank": "common",
+    "sex": "f"
+   },
+   "expect": {
+    "name": "Ambar af Sbrinj Biibał",
+    "typed": "Ambar af Sbrinj Biibalh",
+    "key": "ambar af sbrinj biibalh",
+    "gloss": "Amber + the Spring people",
+    "sex": "f",
+    "given": "Ambar"
+   }
+  },
+  {
+   "culture": "dasri_free",
+   "world": 3,
+   "id": "dasri_free:8",
+   "opt": {
+    "rank": "common",
+    "kin": {
+     "father": "Peter"
+    }
+   },
+   "expect": {
+    "name": "Ajnis Snaak'",
+    "typed": "Ajnis Snaak'",
+    "key": "ajnis snaak",
+    "gloss": "Agnes + Snake",
+    "sex": "f",
+    "given": "Ajnis"
+   }
+  },
+  {
+   "culture": "dasri_free",
+   "world": 1,
+   "id": "dasri_free:9",
+   "opt": {
+    "rank": "common"
+   },
+   "expect": {
+    "name": "Rabik'a Swift'",
+    "typed": "Rabik'a Swift'",
+    "key": "rabika swift",
+    "gloss": "Rebecca + Swift",
+    "sex": "f",
+    "given": "Rabik'a"
+   }
+  },
+  {
    "culture": "dilihan",
    "world": 1,
    "id": "dilihan:0",
@@ -9808,12 +9972,16 @@
    "dasri"
   ],
   [
+   "dasri_free",
+   "dasri_free"
+  ],
+  [
    "desert-nomads",
-   "dasri"
+   "dasri_free"
   ],
   [
    "desert_nomads",
-   "dasri"
+   "dasri_free"
   ],
   [
    "dilihan",
@@ -9826,6 +9994,14 @@
   [
    "drumtorus",
    "drumtorus"
+  ],
+  [
+   "dust-devils",
+   "dasri_free"
+  ],
+  [
+   "dustdevil",
+   "dasri_free"
   ],
   [
    "dzagh",
@@ -9866,6 +10042,10 @@
   [
    "fellgangs",
    "fellgang"
+  ],
+  [
+   "free-dasri",
+   "dasri_free"
   ],
   [
    "free_giants",
@@ -10153,7 +10333,7 @@
   ],
   [
    "nomad",
-   "dasri"
+   "dasri_free"
   ],
   [
    "ol-asi",

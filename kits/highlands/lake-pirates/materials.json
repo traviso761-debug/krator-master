@@ -1,0 +1,12 @@
+{
+ "build": "highlands-lake-pirates",
+ "note": "The lake pirates' own families (kits/highlands/PLAN-LAKE-REAVERS.md section 4, PLAN-BARGEWRECKERS.md): bound on the lake pirates page (build.py --lake-pirates) as a third pack, 'lakepirates', beside the Highlands kit's and the north basin's. Nets and the lake water keep their colours (fibre.net is a cut-out card; no water set). Run python3 tools/textures/pack.py kits/highlands/lake-pirates after any change.",
+ "size": 512,
+ "families": {
+  "bronze": {"lib": "metal.bronze.verdigris", "scale": [1.0, 1.0], "tint": {"keep": 0.9, "mean": null}, "roughLift": 0.0},
+  "tar": {"lib": "wood.tarred", "scale": [1.6, 1.6], "tint": {"keep": 0.85, "mean": null}, "roughLift": 0.1},
+  "rope": {"lib": "fibre.rope", "scale": [0.6, 0.6], "tint": {"keep": 0.85, "mean": null}, "roughLift": 0.2},
+  "oilskin": {"lib": "cloth.oilskin.tarred_seams", "scale": [1.2, 1.2], "tint": {"keep": 0.7, "mean": null}, "roughLift": 0.1},
+  "soda": {"lib": "ground.soda.crust", "scale": [2.0, 2.0], "tint": {"keep": 0.85, "mean": null}, "roughLift": 0.2}
+ }
+}

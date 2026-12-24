@@ -693,6 +693,7 @@ func _build_sky_and_atmos() -> void:
 
 	fx = KratorAtmosFx.new()
 	fx.name = "AtmosFx"
+	fx.region_id = "xanadu"   # res://luts/xanadu_<band>.png, when one is made (KratorLook.lut_for)
 	fx.fog_scale = 0.0
 	add_child(fx)
 	if env != null and sun != null:

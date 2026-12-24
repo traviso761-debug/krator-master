@@ -1,0 +1,4 @@
+[submodule "godot/assets/third-party/licensed"]
+	path = godot/assets/third-party/licensed
+	url = ../krator-licensed.git
+	branch = main

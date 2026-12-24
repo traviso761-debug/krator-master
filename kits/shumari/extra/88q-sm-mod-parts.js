@@ -26,9 +26,13 @@ function smModWallMode(masonry){
 /* Dress the four masonry modes (basalt_rubble, kars_quoins, ablaq_two, ablaq_crimson + Sumaru-kattu frieze) */
 function smModDressMasonry(w,d,y0,h,H){
  const mas=H.slots.masonry,hw=w*.5,hd=d*.5;
+ /* under a house dress (40-sm-kit.js smDressPick, owner 2026-12-22) the quoins are the trim stone and the ablaq belts
+    are left off: a poor or middle house is one body colour with a little trim */
+ const D=smDress();
  svNoWalk(()=>{
   if(mas==='basalt_rubble'){
-   box('rubble',0,y0+.06,0,w+.05,.24,d+.05,P('rubble'));
+   const S=smStone('body','rubble','rubble');
+   box(S.mk,0,y0+.06,0,w+.05,.24,d+.05,S.col);
   }else if(mas==='kars_quoins'){
    const nq=Math.max(4,Math.round(h/.52)),qh=h/nq;
    for(let i=0;i<nq;i++){
@@ -36,10 +40,14 @@ function smModDressMasonry(w,d,y0,h,H){
     const yy=y0+i*qh+.02;
     const qw=.44,qd=.30;
     for(const sx of[-1,1])for(const sz of[-1,1]){
-     box('travertine',sx*(hw-.14),yy,sz*(hd-.06),qw,qh*.86,qd,P('travertine'));
-     box('travertine',sx*(hw-.06),yy,sz*(hd-.14),qd,qh*.86,qw,P('travShade'));
+     const a=smStone('trim','travertine','travertine');
+     box(a.mk,sx*(hw-.14),yy,sz*(hd-.06),qw,qh*.86,qd,a.col);
+     const b=smStone('trim','travertine','travShade');
+     box(b.mk,sx*(hw-.06),yy,sz*(hd-.14),qd,qh*.86,qw,b.col);
     }
    }
+  }else if(D){
+   /* no belts on a dressed house */
   }else if(mas==='ablaq_two'){
    box('travertine',0,y0+h*.52,0,w+.06,.16,d+.06,P('travertine'));
   }else if(mas==='ablaq_crimson'){

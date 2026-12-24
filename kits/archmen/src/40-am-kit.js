@@ -34,8 +34,10 @@ function amShell(mk,cx,cz,prof,seg,col,gaps,t,o){o=o||{};const R=prof[0][0],G=am
 /* a leaf in a doorway at bearing b on a ring of radius R about (cx, cz): mat, plank or carved; never a void */
 function amLeaf(kind,cx,cz,R,b,y,w,h,o){o=o||{};const x=cx+Math.sin(b)*R,z=cz+Math.cos(b)*R;
  const mk=kind==='mat'?'matS':'wood',col=kind==='mat'?P('pandan'):kind==='carved'?P('kauri'):P('kauri');
- const D=svLeaf(x,y,z,b,w*.96,h*.98,{mk,col,t:kind==='mat'?.03:.06,ajar:o.ajar==null?.35:o.ajar,locked:false,name:o.name||(kind==='mat'?'hung mat':kind+' door'),split:false});
- if(kind==='carved')W(x,y,z,b,()=>{for(let i=0;i<4;i++)box('wood',0,h*(.18+i*.2),.04,w*.7,.05,.02,P('post'));});
+ /* a carved leaf's battens are the leaf's own (core/door's plank style), so they swing with it: drawn in the doorway they
+    hung in the air whenever the leaf stood ajar */
+ const D=svLeaf(x,y,z,b,w*.96,h*.98,{mk,col,t:kind==='mat'?.03:.06,ajar:o.ajar==null?.35:o.ajar,locked:false,name:o.name||(kind==='mat'?'hung mat':kind+' door'),split:false,
+  style:kind==='carved'?'plank':undefined});
  return D;}
 /* the jambs of a doorway on a ring: plain posts, or the broad carved ancestor jambs of a lineage or a chief */
 function amJambs(carved,cx,cz,R,b,y,w,h,paint){const x=cx+Math.sin(b)*R,z=cz+Math.cos(b)*R;
@@ -57,7 +59,10 @@ function amVent(kind,cx,cz,R,b,y,w,h){const x=cx+Math.sin(b)*(R+.02),z=cz+Math.c
 function amPaintRing(full,cx,cz,R,y0,h,gaps){const G=amGapsA(gaps,R),r=R+.012,bands=[[.12,'black'],[.24,'white'],[.36,'red']];
  for(const s of amSpans(G))for(const[f,c]of bands)sector('plain',cx,cz,r,r+.008,s[0],s[1],y0+h*f,y0+h*f+Math.min(.14,h*.08),P(c));
  if(!full)return;const n=Math.max(8,Math.round(TAU*R/.7));
- for(let i=0;i<n;i++){const a=i/n*TAU;if(G.some(g=>a>g.a0-.05&&a<g.a1+.05)||G.some(g=>a+TAU>g.a0-.05&&a+TAU<g.a1+.05))continue;
+ /* a stroke clear of every doorway: the angle to a gap's middle wrapped to (-PI, PI] (amA gives a door past bearing PI/2 a
+    negative angle, which a and a + TAU never fell in, so strokes were painted across those doorways) */
+ const inGap=a=>G.some(g=>{const d=((a-(g.a0+g.a1)/2)%TAU+TAU*1.5)%TAU-PI;return Math.abs(d)<(g.a1-g.a0)/2+.05;});
+ for(let i=0;i<n;i++){const a=i/n*TAU;if(inGap(a))continue;
   const x=cx+Math.cos(a)*(r+.01),z=cz+Math.sin(a)*(r+.01);   /* the rift zig-zag: one stroke a step, leaning in turn */
   W(x,y0+h*.55,z,PI/2-a,()=>box('plain',0,0,0,.42,.06,.015,i%2?P('black'):P('white'),0,0,i%2?.6:-.6));}}
 /* the spire: a carved post through the peak (cone), a post through a clay pot (cap, dome), or a pair at a ridge's ends */

@@ -1,0 +1,32 @@
+{
+ "datum_m": -213.501564404779,
+ "drawn": true,
+ "format": "krator-viridian-estate-ground",
+ "frame": "the estate's (the page's): x east up the hollow, z south, metres from the pin; y over the datum (the pin's ground)",
+ "from": "settlements/viridian/world/lay_estate.js (the bake, placed)",
+ "hi": 919.0502258688364,
+ "lo": -575.4495584065015,
+ "nx": 851,
+ "nz": 451,
+ "origin_scene": [
+  14096.796875,
+  4089.8984375
+ ],
+ "origin_sphere": [
+  4000,
+  44000
+ ],
+ "rot_rad": -0.17453292519943295,
+ "seat_m": 851.32,
+ "step": 8,
+ "table_id": "sviridian001",
+ "unit": "int16 decimetres over the datum, z rows of x",
+ "version": 1,
+ "x0": -2400,
+ "z0": -1800,
+ "place": {
+  "cx": -480,
+  "cz": 680,
+  "rot": -0.17453292519943295
+ }
+}

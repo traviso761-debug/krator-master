@@ -28,6 +28,7 @@ extends RefCounted
 ##      - `wall_pass_furlarch`     (Wind-sheared `bark.larch` + `card.larch` subalpine conifers & cushions)
 
 const KRand := preload("res://tests/rand/krand.gd")
+const KLPlantSwap := preload("res://krator/lplant/lplant_swap.gd")
 const RfGeo := preload("res://rift/rf_alien_flora.gd")
 
 const STAGES := ["seedling", "sapling", "juvenile", "mature", "veteran"]
@@ -63,6 +64,7 @@ const CELL_SWORD := Rect2(0.340, 0.340, 0.320, 0.320)
 const CELL_FERN := Rect2(0.345, 0.329, 0.303, 0.342)
 const CELL_SEDGE := Rect2(0.02, 0.01, 0.96, 0.97)
 const CELL_FORB := Rect2(0.680, 0.340, 0.310, 0.320)
+const CELL_BOTTLE_BLOOM := Rect2(0.484, 0.024, 0.460, 0.378)
 
 
 static func _add_crossed_foliage_sprig(B: Dictionary, pos: Vector3, dir: Vector3, w: float, h: float,
@@ -319,7 +321,7 @@ static func _build_woody_species(sp: String, stage_i: int, variant_i: int) -> Ar
 				var p_top := Vector3(cos(sa) * H * 0.24, H * float(rng.call("range_f", 0.86, 1.02)), sin(sa) * H * 0.24)
 				_add_tapered_limb(B_wood, [pts[3], p_top], [belly_r * 0.28, belly_r * 0.10], 5, w_col)
 				var sz := 0.34 + 0.12 * float(stage_i)
-				_add_crossed_foliage_sprig(B_fol, p_top - Vector3(0, sz * 0.18, 0), Vector3(cos(sa) * 0.3, 1.0, sin(sa) * 0.3), sz * 1.15, sz * 0.85, CELL_FORB, Color(0.82, 0.24, 0.42), Color(0.98, 0.56, 0.68), rng)
+				_add_crossed_foliage_sprig(B_fol, p_top - Vector3(0, sz * 0.18, 0), Vector3(cos(sa) * 0.3, 1.0, sin(sa) * 0.3), sz * 1.15, sz * 0.85, CELL_BOTTLE_BLOOM, Color(0.82, 0.24, 0.42), Color(0.98, 0.56, 0.68), rng)
 
 		"bowl_wadi_palm":
 			# Wadi & Mantis Date-Palm (`Phoenix`, 1.2–13.8 m)
@@ -602,7 +604,7 @@ static func build_materials(repo_root: String, tex_cache: Dictionary) -> Diction
 	}
 
 
-static func dress_materials(flat_protos: Dictionary, repo_root: String, tex_cache: Dictionary) -> Dictionary:
+static func dress_materials(flat_protos: Dictionary, repo_root: String, tex_cache: Dictionary, allow_lplant: bool = true) -> Dictionary:
 	var mats := build_materials(repo_root, tex_cache)
 	var wood_mats: Dictionary = mats["wood"]
 	var fol_mats: Dictionary = mats["fol"]
@@ -634,4 +636,8 @@ static func dress_materials(flat_protos: Dictionary, repo_root: String, tex_cach
 				if under_mats.get(usp) != null:
 					ucomb.surface_set_material(0, under_mats[usp] as Material)
 			flat_protos[usp + ":" + st_nm2] = ucomb
+	if allow_lplant:
+		var lp_ctb := KLPlantSwap.wanted("ctb")
+		if not lp_ctb.is_empty():
+			KLPlantSwap.swap_stage_meshes(flat_protos, lp_ctb, "ctb", 7)
 	return mats

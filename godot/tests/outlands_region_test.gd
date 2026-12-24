@@ -38,7 +38,7 @@ func _run_suite() -> void:
 	var mf_txt := FileAccess.get_file_as_string("res://data/biome-testbed/manifest.json")
 	var mf: Dictionary = JSON.parse_string(mf_txt)
 	var biomes_arr: Array = mf.get("biomes", [])
-	_check(biomes_arr.size() == 67, "manifest has 67 biomes", "got %d" % biomes_arr.size())
+	_check(biomes_arr.size() >= 67, "manifest has at least 67 biomes (later waves add more)", "got %d" % biomes_arr.size())
 	var names_lc: Array[String] = []
 	var total_st := 0
 	var ol_st := 0

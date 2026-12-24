@@ -49,7 +49,7 @@ function amfCouncilShade(){const D=AMFIX.PIECES.councilShade,hx=(D.L-D.W)/2,r=D.
  amHipThatch('thatch',D.L,D.W,D.postH-.05,D.ridge,P('sedge'),.6);
  /* the ring of log benches, open at the front, the Tziip's basalt seat at the back, the hearth */
  svNoWalk(()=>{const n=9;for(let i=0;i<n;i++){const a=PI*.3+i/(n-1)*PI*1.4,x=Math.sin(a)*(hx+1.6)*.9,z=Math.cos(a)*1.9;
-   W(x,0,z,a+PI/2,()=>{cyl('wood',0,.22,0,.2,1.3,P('kauri'),8);});}
+   W(x,0,z,a+PI/2,()=>{beam('wood',[-.65,.2,0],[.65,.2,0],.2,P('kauri'),true,8);});}   /* a log laid on the ground (it stood on end 0.22 m up) */
   W(0,0,-r+.9,0,()=>{box('basalt',0,0,0,.9,.5,.6,P('basalt'));box('basalt',0,.5,-.24,.9,.6,.14,P('basalt'));});
   for(let i=0;i<5;i++){const a=i/5*TAU;sph('basalt',Math.cos(a)*.35,.06,Math.sin(a)*.35,.12,P('basalt'),.6,6);}smokeAt(0,.15,0,{r:.18,kind:'fire'});});
  door(0,0,D.d/2,0,2.4,2.2);
@@ -98,7 +98,8 @@ function amfFlameShrine(){const D=AMFIX.PIECES.flameShrine;
  /* four carved posts, a ring of cord between them hung with shells */
  const hp=2.6;for(let i=0;i<4;i++){const a=PI/4+i*PI/2;amfCarvedPost(Math.cos(a)*D.posts,Math.sin(a)*D.posts,0,hp,true);}
  const rr=D.posts;ring('rope',0,hp-.25,0,rr,.03,P('rope'));
- for(let i=0;i<16;i++){const a=i/16*TAU;sph('shell',Math.cos(a)*rr,hp-.55,Math.sin(a)*rr,.07,P('shell'),1.3,6);}
+ for(let i=0;i<16;i++){const a=i/16*TAU,x=Math.cos(a)*rr,z=Math.sin(a)*rr;sph('shell',x,hp-.55,z,.07,P('shell'),1.3,6);
+  beam('rope',[x,hp-.25,z],[x,hp-.5,z],.012,P('rope'),true,4);}   /* each shell on its own cord from the ring */
  /* the offering stones and a greenstone blade laid on one */
  for(let i=0;i<3;i++){const a=PI*.35+i*PI*.15;box('basalt',Math.sin(a)*2.2,0,Math.cos(a)*2.2,.6,.32,.45,P('basalt'));}
  ellip('green',Math.sin(PI*.5)*2.2,.36,Math.cos(PI*.5)*2.2,.18,.03,.07,P('green'),0,7);
@@ -116,7 +117,7 @@ function amfCanoeShed(){const D=AMFIX.PIECES.canoeShed,hx=D.L/2-.3,r=D.W/2;
    ellip('wood',0,.68,0,4.4,.26,.34,P('kauri'),0,12);box('wood',0,.88,0,7.4,.05,.42,P('post'));
    ellip('wood',0,.62,-1.45,2.6,.1,.12,P('bark'),0,8);for(const s of[-1,1])beam('wood',[s*1.4,.95,0],[s*1.4,.68,-1.45],.07,P('post'),true,5);});
   /* the paddle rack and a hung net */
-  W(-hx+.4,0,0,PI/2,()=>{box('post',0,1.1,0,2.4,.06,.08,P('post'));for(let i=0;i<5;i++)box('wood',-1+i*.5,.25,.04,.1,1.5,.03,P('kauri'));});
+  W(-hx+.4,0,0,PI/2,()=>{box('post',0,1.1,0,2.4,.06,.08,P('post'));for(const s of[-1,1])box('post',s*1.24,0,0,.08,1.16,.08,P('post'));   /* the rack's two posts */for(let i=0;i<5;i++)box('wood',-1+i*.5,.25,.04,.1,1.5,.03,P('kauri'));});
   plane4('rope',[hx-.3,D.postH-.05,-r+.4],[hx-.3,D.postH-.05,r-.4],[hx-.3,.9,-r+.4],.02,P('rope'));});
  door(0,0,D.d/2,0,D.L-1,2.2);
  return{rooms:0};}

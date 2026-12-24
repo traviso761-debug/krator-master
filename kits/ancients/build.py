@@ -119,7 +119,7 @@ INTERIOR_CORE = [(CORE_RAND, '08-core-rand.js'), (CORE_TAGS, '50-core-tags.js'),
                  (CORE_FURNISH, '53-core-furnish-host.js')]
 # A target listed here takes the shared core/rand and core/tags (no interiors): its placement draws from KRAND and it
 # registers what it places with KTAGS before drawing it (CLAUDE.md, "Write code that is the same on every machine").
-TAGS_TARGETS = {'podium', 'sanctum', 'span', 'arcpile', 'strongbow', 'strongbow-today', 'theodiga', 'theodiga-today', 'gatearc', 'parabola', 'stonebow', 'arcoindian3', 'slice', 'tethis', 'arcodiga', 'arckibuz', 'hub01', 'hub02'}
+TAGS_TARGETS = {'podium', 'sanctum', 'span', 'arcpile', 'strongbow', 'strongbow-today', 'theodiga', 'theodiga-today', 'gatearc', 'parabola', 'stonebow', 'arcoindian3', 'slice', 'tethis', 'arcodiga', 'arckibuz', 'hub01', 'hub02', 'guarded', 'xpsites'}
 TAGS_CORE = INTERIOR_CORE[:4]
 _WATER_RUINS_READS = ([(os.path.join(ROOT, 'core', 'ruins'), '20-core-ruins.js'), (os.path.join(ROOT, 'core', 'ruins'), '21-core-ruins-host.js')]
                       + [(os.path.join(ROOT, 'core', 'atmos'), f) for f in ('89-atmos-0-core.js', '89-atmos-0p-presets.js', '89-atmos-a-waves.js', '89-atmos-b-skylight.js')]
@@ -270,6 +270,50 @@ TARGET_READS['hub02'] = ([(os.path.join(ROOT, 'core', 'space'), '20-core-space.j
 # hangar apron stands them in rows.
 MECH_TARGETS = {'hub01': ['stalker']}
 MECH_BUNDLE = '8ap9-mechs-bundle.js'
+# THE GUARDED RUINS OF GREATER XANADU (targets/guarded, 2026-12-14; openworld/xanadu-sphere/PLAN-GUARDED-RUINS.md): five small
+# sites as core/delve records (KDELVE, the site file) on core/hazard (KHAZ and its Ancient presets), registered in core/tags before
+# they are drawn, watched by core/ruins; guarded by the Ancient keepers and hunters and the Stalkers (kits/mechs) and, at the Begging
+# Bowl, by the Extraplanar kit's Haloed, presence and void (kits/extraplanar: the GENERATED 8ap9b-xp-bundle.js, KratorExtraplanar,
+# which needs core/space's KSPACE on the page)
+GR_READS = ([(os.path.join(ROOT, 'core', 'space'), '20-core-space.js'), (os.path.join(ROOT, 'core', 'biome'), '37-core-traps.js')]   # 37: KTRAPS.cycle, the hazards' one clock
+            + [(os.path.join(ROOT, 'core', 'hazard'), f) for f in ('20-core-hazard.js', '22-core-hazard-bore.js', '25-core-hazard-ancient.js')]
+            + [(os.path.join(ROOT, 'core', 'delve'), '20-core-delve.js'), (os.path.join(ROOT, 'core', 'delve', 'sites'), '30-delve-xanadu.js')]
+            + [(os.path.join(ROOT, 'core', 'ruins'), '20-core-ruins.js'), (os.path.join(ROOT, 'core', 'ruins'), '21-core-ruins-host.js')])
+MECH_TARGETS['guarded'] = ['ancient', 'stalker']
+# TWO EXTRAPLANAR SITES OF GREATER XANADU (targets/xpsites, 2026-12-14; openworld/xanadu-sphere/PLAN-EXTRAPLANAR-SITES.md): the
+# Tethered Storm and the Long Minute, core/delve records with their own portal openers (21-core-delve-xp.js) and hazards
+# (26-core-hazard-xp.js: held time on a wheel, the strike), drawn by the guarded ruins' builder (targets/guarded/8gr0, read in place)
+XP_READS = (GR_READS[:5] + [(os.path.join(ROOT, 'core', 'hazard'), '26-core-hazard-xp.js')]
+            + GR_READS[5:7] + [(os.path.join(ROOT, 'core', 'delve'), '21-core-delve-xp.js'), (os.path.join(ROOT, 'core', 'delve', 'sites'), '31-delve-xanadu-xp.js')]
+            + GR_READS[7:] + [(os.path.join(HERE, 'targets', 'guarded'), '8gr0-guarded-draw.js')])
+MECH_TARGETS['xpsites'] = ['ancient']
+XP_TARGETS = {'guarded', 'xpsites'}
+# THE RUINS DRESSED (2026-12-15; the owner: "build the props and setpieces we need for the ancient ruins"): core/delve's dressing
+# records (22-core-delve-dress.js, KDELVE.dress) drawn by targets/guarded/8gr2-guarded-dress.js from the catalog's furniture: the
+# harvested registry (the Ancient set, the Order's pieces) and the ruins' own forty pieces, STAGED in furniture/ (a new
+# kits/catalog file reaches about 700 pages; it moves there at the next all-builds rebuild, TODO.md "Ride along"). Only these two
+# pages bundle it (KratorFurniture, the GENERATED 8ap9c-ruin-furn-bundle.js); core/furnish's draw file gives linearColours.
+RUIN_FURN_TARGETS = {'guarded', 'xpsites'}
+RUIN_FURN_BUNDLE = '8ap9c-ruin-furn-bundle.js'
+RUIN_READS = [(os.path.join(ROOT, 'core', 'delve'), '22-core-delve-dress.js'),
+              (os.path.join(ROOT, 'core', 'furnish'), '50-core-furnish.js'), (os.path.join(ROOT, 'core', 'furnish'), '52-core-furnish-draw.js')]
+TARGET_READS['guarded'] = GR_READS + RUIN_READS
+SEALED |= {RUIN_FURN_BUNDLE, '50-core-furnish.js', '52-core-furnish-draw.js'}   # a closure and core/furnish: no kit stream
+TARGET_READS['xpsites'] = XP_READS + RUIN_READS + [(os.path.join(HERE, 'targets', 'guarded'), '8gr2-guarded-dress.js')]
+
+
+def ruin_furn_bundle():
+    """kits/catalog's furniture bundle (the core, the harvested registry, ancient-ruins, the runtime) resolved via kcat.path"""
+    import importlib.util
+    spec = importlib.util.spec_from_file_location('anc_ruin_furniture_bundle', os.path.join(ROOT, 'kits', 'catalog', 'furniture_bundle.py'))
+    fb = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(fb)
+    fs = fb.files(['ancient-ruins'], harvested=True)
+    body = ''.join('/* ---- %s ---- */\n%s\n' % (fb.kcat.rel(f), open(fb.kcat.path(f), encoding='utf-8').read()) for f in fs)
+    return fb.safe('/* GENERATED by build.py (ruin_furn_bundle): do not edit. kits/catalog\'s furniture core, the harvested registry and\n'
+                   '   krator-master-furniture-ancient-ruins.js, for the dressing of the guarded ruins (targets/guarded/8gr2). */\n'
+                   'var KratorFurniture = (function () {\n%s\nreturn KF_API;\n})();\n' % body)
+XP_BUNDLE = '8ap9b-xp-bundle.js'
 # CHARACTERS (core/charactermodels, read in place as Longsong's page reads it): Hub 01's worker robot (tools/robot.py, a body
 # mod that replaces the body). The r128 GLTFLoader, KCHAR (10-rig), KCharFigure (50-figure) and KCharCrowd (60-crowd), and the
 # GENERATED data (tools/kchar_page.fragment: the man's body and the two robot frames); the pieces are sidecars beside the
@@ -284,7 +328,7 @@ KCHAR_TARGETS = {'hub01': {'name': 'HB_KCHAR', 'mods': ('mod_robot_hub', 'mod_ro
 KCHAR_FILES = [('8ap4-kchar-gltf.js', ('tools', 'vendor', 'GLTFLoader.r128.js')), ('8ap5-kchar-rig.js', ('src', '10-rig.js')),
                ('8ap6-kchar-figure.js', ('src', '50-figure.js')), ('8ap7-kchar-crowd.js', ('src', '60-crowd.js'))]
 KCHAR_DATA = '8ap8-kchar-data.js'
-SEALED |= {MECH_BUNDLE, KCHAR_DATA} | {f for f, _ in KCHAR_FILES}   # modules and generated data: no kit stream, no kit names
+SEALED |= {MECH_BUNDLE, XP_BUNDLE, KCHAR_DATA} | {f for f, _ in KCHAR_FILES}   # modules and generated data: no kit stream, no kit names
 
 
 def th_city_files():
@@ -415,6 +459,8 @@ TARGET_OUT = {
     'arcodiga': 'arcodiga.html',               # Soleri's Arcodiga dam arcology: intact, ruined, refurbished centerpiece with socketed interiors (targets/arcodiga)
     'arckibuz': 'arckibuz.html',               # Soleri's Arckibuz desert arcology: intact, ruined, refurbished centerpiece with socketed interiors (targets/arckibuz)
     'hub01': 'hub01.html',
+    'guarded': 'guarded.html',                 # the five guarded Ancient ruins of Greater Xanadu (targets/guarded)
+    'xpsites': 'xpsites.html',                 # two extraplanar sites of Greater Xanadu (targets/xpsites)
     'hub02': 'hub02.html',                     # Hub 02 and the Ancient Mines, burnt out (targets/hub02)                     # Hub 01: the tower in the industrial pit (Stalker Peaks), its robot hamlets and their economy (targets/hub01)
 }
 
@@ -482,7 +528,8 @@ DETERMINISTIC |= set(PB_ATMOS) | set(PB_WATER)   # core/atmos and core/water, re
 DETERMINISTIC |= {'8aq7-hub01-hamlet-plan.js', '8aq8-hub01-hamlet-draw.js',   # targets/hub01: core/hamlet records, KRAND-hashed, no rng()
                   '8aq9-hub01-sim.js', '91y-hub01-sim-page.js', '91x-hub01-workers.js', '91x-hub02-dead.js',   # the machines' economy and the worker robots, no rng()
                   '20-core-space.js', '33-city-strategies.js', '10-hamlet-wood.js', '20-hamlet-cultures.js', '30-hamlet-village.js',   # read by hub01
-                  '42r-res-ore.js'} | set(HB_SIM_FILES)   # kits/resources's ore rule (plain data); core/simulation (SIM.rng)
+                  '42r-res-ore.js'} | set(HB_SIM_FILES)
+DETERMINISTIC |= {f for _, f in GR_READS} | {f for _, f in XP_READS} | {'22-core-delve-dress.js', '8gr2-guarded-dress.js'}   # targets/guarded: core/hazard and core/delve records (KRAND-hashed), core/ruins' check   # kits/resources's ore rule (plain data); core/simulation (SIM.rng)
 
 # PARTS: a fragment cut at its section markers so it can be read (ROADMAP 3.4: none over 80 KB) -> the fragment it
 # continues. A part may open in the middle of a builder: the rules read it joined to the fragment it continues, as one
@@ -893,6 +940,14 @@ def build_one(target, do_checks, assert_origin):
         import mech_bundle
         bodies[MECH_BUNDLE] = mech_bundle.bundle(MECH_TARGETS[target])
         order = sorted(order + [MECH_BUNDLE])
+    if target in XP_TARGETS:     # the Extraplanar kit as one closure (THE GUARDED RUINS above)
+        sys.path.insert(0, os.path.join(ROOT, 'kits', 'extraplanar'))
+        import extraplanar_bundle
+        bodies[XP_BUNDLE] = extraplanar_bundle.bundle()
+        order = sorted(order + [XP_BUNDLE])
+    if target in RUIN_FURN_TARGETS:   # the catalog's furniture with the ruins' staged pieces (THE RUINS DRESSED above)
+        bodies[RUIN_FURN_BUNDLE] = ruin_furn_bundle()
+        order = sorted(order + [RUIN_FURN_BUNDLE])
     if target in KCHAR_TARGETS:  # core/charactermodels read in place, its data cut, its pieces beside the page (CHARACTERS above)
         K = KCHAR_TARGETS[target]
         sys.path.insert(0, os.path.join(CM_DIR, 'tools'))

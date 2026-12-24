@@ -73,7 +73,8 @@
           return { key: A.key, name: A.name, culture: A.culture, type: A.type, setting: A.setting, rooms: A.rooms.slice(),
             anchor: A.anchor || 'floor', clearance: A.clearance || {},
             tier: A.tier, wealth: A.wealth ? A.wealth.slice() : undefined, role: roleOf(A),
-            variants: variantsOf(A), surface: A.surface !== false, stretch: !!A.stretch };
+            variants: variantsOf(A), surface: A.surface !== false, stretch: !!A.stretch,
+            band: A.band || null, materials: A.materials ? A.materials.slice() : [] };
         });
         return cache;
       },

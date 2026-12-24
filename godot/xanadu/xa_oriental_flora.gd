@@ -502,6 +502,64 @@ static func _add_cup_whorl(B: Dictionary, ctr: Vector3, n_up: Vector3, rad: floa
 		_tri(B, base, base + 1 + k, base + 1 + kn, up)
 
 
+
+## A chrysanthemum head (the owner, 2026-12-17: the candelabra's blooms, each one eight-sided cone, "come off a little
+## blocky"): whorls of separate narrow petals, the outer ones spreading, the inner ones rising and curling in, each petal
+## a short curved strip (segs sections) tapering to a point, its texels from the solid heart of its card cell (the cell's
+## cut-out read further out frayed every petal into teeth), shaded from tangerine at the heart to crimson at the rim. whorls: [[count, reach (share of rad), rise 0..1], ...]
+static func _add_mum_head(B: Dictionary, ctr: Vector3, n_up: Vector3, rad: float, hero: bool,
+		spin: float, rc: Rect2, col_ctr: Color, col_rim: Color) -> void:
+	var fr := _ortho_frame(n_up)
+	var e1: Vector3 = fr[0]
+	var e2: Vector3 = fr[1]
+	var up: Vector3 = fr[2]
+	var V: PackedVector3Array = B["v"]
+	var N: PackedVector3Array = B["n"]
+	var UV0: PackedVector2Array = B["uv"]
+	var C: PackedColorArray = B["c"]
+	var whorls: Array = [[26, 1.0, 0.10], [20, 0.82, 0.42], [14, 0.62, 0.74], [9, 0.40, 1.0]] if hero else [[16, 1.0, 0.16], [11, 0.70, 0.60]]
+	var segs := 3 if hero else 2
+	for wi in whorls.size():
+		var wd: Array = whorls[wi]
+		var cnt := int(wd[0])
+		var reach := rad * float(wd[1])
+		var rise := float(wd[2])
+		var half := PI / float(cnt)
+		for k in cnt:
+			var a := spin + float(wi) * half + float(k) * TAU / float(cnt) + sin(float(k) * 2.7 + spin) * half * 0.25
+			var dir := e1 * cos(a) + e2 * sin(a)
+			var side := up.cross(dir).normalized()
+			# a petal's width: a whorl's ring of petals overlaps a little at its widest (two thirds out)
+			var w_max := reach * half * 0.95
+			var p := ctr + up * (rad * 0.04 * float(wi))
+			var base := V.size()
+			var ln := reach * (0.92 + 0.16 * absf(sin(float(k) * 1.9 + spin)))
+			for si in range(segs + 1):
+				var t := float(si) / float(segs)
+				var w := w_max * (0.40 + 0.60 * sin(clampf(t * 1.6, 0.0, 1.0) * PI * 0.5)) * (1.0 - 0.58 * t * t)
+				# the rise: from the whorl's own angle at the base, curling up and in toward the tip
+				var th := lerpf(0.10, 1.25, rise) + t * (0.45 + 0.55 * rise)
+				var tng := (dir * cos(th) + up * sin(th)).normalized()
+				var nrm := side.cross(tng).normalized()
+				if nrm.dot(up) < 0.0:
+					nrm = -nrm
+				var col := col_ctr.lerp(col_rim, clampf(t * t * 1.3 + 0.22 * float(whorls.size() - 1 - wi), 0.0, 1.0)) * lerpf(0.86, 1.08, t)
+				for sd: float in [-1.0, 1.0]:
+					V.append(p + side * (w * sd))
+					N.append((nrm * 0.78 + up * 0.22).normalized())
+					var au := a + sd * half * 0.85
+					var rho := 0.03 + 0.10 * t
+					UV0.append(rc.position + rc.size * Vector2(0.5 + rho * cos(au), 0.5 + rho * sin(au)))
+					C.append(col)
+				if si < segs:
+					p += tng * (ln / float(segs))
+			for si in segs:
+				var i0 := base + si * 2
+				var nn := N[i0]
+				_tri(B, i0, i0 + 1, i0 + 3, nn)
+				_tri(B, i0, i0 + 3, i0 + 2, nn)
+
+
 # =================================================================================
 # 1. SPECIES 38: silkparasol — Painted-Silk Pagoda Parasol Tree (5 Growth Stages)
 # =================================================================================
@@ -682,10 +740,8 @@ static func _build_peacockfan(variant: int, hero: bool, stage_i := 3) -> Diction
 			b_pts.append(Vector3(fork_origin.x + cos(az) * r_out, y_b, fork_origin.z + sin(az) * r_out))
 			b_r.append(lerpf(0.21, 0.065, t) * bole_k)
 			b_c.append(c_cobalt.lerp(c_amber, smoothstep(0.32, 1.0, t)))
-		_add_tube(wood, b_pts, b_r, b_c, maxi(4, seg_w - 2), 1.5, 0.5, 0.62, 0.22, float(bi) * 1.1, 0, 0.0, true)
-		var b_end: Vector3 = b_pts[b_pts.size() - 1]
+		_add_tube(wood, b_pts, b_r, b_c, maxi(6, seg_w - 2), 1.5, 0.5, 0.62, 0.22, float(bi) * 1.1, 0, 0.0, true)
 		var b_mid: Vector3 = b_pts[maxi(1, int(nb_s / 2))]
-		var out_d := Vector3(cos(az), 0.42, sin(az)).normalized()
 		var n_sub_fans := (2 if hero else 2) if is_juv else (4 if hero else 2)
 		for fi in n_sub_fans:
 			var hf := KRand.mix32(hb + fi * 19 + 5)
@@ -695,7 +751,11 @@ static func _build_peacockfan(variant: int, hero: bool, stage_i := 3) -> Diction
 			var f_w := lerpf(3.1, 4.1, KRand.unit(hf)) * rad_k * (0.78 if is_lower else 1.0) * (1.0 if hero else 1.18)
 			var f_l := f_w * 0.88
 			var rc: Rect2 = LACEFAN_CELLS[(bi * 4 + fi) % LACEFAN_CELLS.size()]
-			var anchor := b_mid if is_lower else (b_end - out_d * (0.28 * float(fi) * rad_k))
+			# on the bough's own curve, stepping back from its tip (b_end - out_d x d left the bough for fi > 0: its fans hung off
+			# the wood, 2026-12-14); the lower fan at its middle
+			var back := clampf(0.28 * float(fi) * rad_k / maxf(reach, 0.01), 0.0, 0.6) * float(nb_s)
+			var bk := clampi(int(floor(float(nb_s) - back)), 0, nb_s - 1)
+			var anchor: Vector3 = b_mid if is_lower else (b_pts[bk] as Vector3).lerp(b_pts[bk + 1] as Vector3, (float(nb_s) - back) - float(bk))
 			var face_n := (Vector3.UP * 0.55 + Vector3(cos(yaw_f), 0.0, sin(yaw_f)) * 0.84).normalized()
 			_add_curved_fan(fans, anchor, aim, face_n, f_w, f_l, 1.15, rc,
 				c_amber, c_cobalt, c_sapphire, 4 if hero else 2, 3 if hero else 2)
@@ -741,8 +801,8 @@ static func _build_chrysanthemum(variant: int, hero: bool, stage_i := 3) -> Dict
 				_add_tube(wood, [Vector3(0, H_y * 0.55, 0), cpos], [0.055, 0.05], [c_jade_lo, c_jade_hi], 4, 1.0, 0.6, 0.5, 0.25, float(ci))
 			var na := (Vector3.UP + Vector3(cos(az_c), 0.0, sin(az_c)) * (0.35 if rr > 0.0 else 0.0)).normalized()
 			var dm := 0.42 if not is_sap else 0.72
-			_add_cup_whorl(petals, cpos, na, dm * 0.72, dm * 0.35, 6, float(ci), SPIDERLILY_CELLS[ci % SPIDERLILY_CELLS.size()], c_tangerine, c_crimson)
-			_add_dome(wood, cpos + na * (dm * 0.05), na, dm * 0.30, dm * 0.30, 6, c_tangerine, c_saffron, float(ci))
+			_add_mum_head(petals, cpos, na, dm * 0.72, is_sap, float(ci), SPIDERLILY_CELLS[ci % SPIDERLILY_CELLS.size()], c_tangerine, c_crimson)
+			_add_dome(wood, cpos + na * (dm * 0.04), na, dm * 0.20, dm * 0.18, 10, c_tangerine, c_saffron, float(ci))
 		return {
 			"H": H_y + 0.35, "crown_r": 0.45 if not is_sap else 0.95,
 			"parts": _pack_parts([[_commit_mesh(wood, true), "bark_jade_succulent"], [_commit_mesh(petals, false), "card_chrysanthemum"]]),
@@ -794,10 +854,9 @@ static func _build_chrysanthemum(variant: int, hero: bool, stage_i := 3) -> Dict
 			var n_aim := (Vector3.UP * 0.82 + Vector3(cos(az), 0.0, sin(az)) * (0.58 if ring_r > 0.4 else 0.18)).normalized()
 			var diam := lerpf(1.22, 1.62, KRand.unit(KRand.mix32(hc + 3))) * (0.72 if is_juv else (1.16 if is_vet else 1.0)) * (1.0 if hero else 1.25)
 			var rc: Rect2 = SPIDERLILY_CELLS[cup_idx % SPIDERLILY_CELLS.size()]
-			_add_cup_whorl(petals, cup_pos, n_aim, diam * 0.78, diam * 0.32, 8 if hero else 6, KRand.unit(hc) * TAU, rc, c_tangerine, c_crimson)
-			if hero:
-				_add_cup_whorl(petals, cup_pos + n_aim * (diam * 0.05), n_aim, diam * 0.58, diam * 0.46, 6, KRand.unit(hc) * TAU + 0.45, rc, c_tangerine, c_crimson)
-			_add_dome(wood, cup_pos + n_aim * (diam * 0.05), n_aim, diam * 0.32, diam * 0.32, 8 if hero else 5, c_tangerine, c_saffron, float(cup_idx))
+			# a chrysanthemum head of separate curling petals (was one eight-sided cone, and a second inside it on a hero)
+			_add_mum_head(petals, cup_pos, n_aim, diam * 0.80, hero, KRand.unit(hc) * TAU, rc, c_tangerine, c_crimson)
+			_add_dome(wood, cup_pos + n_aim * (diam * 0.04), n_aim, diam * 0.21, diam * 0.19, 12 if hero else 8, c_tangerine, c_saffron, float(cup_idx))
 	return {
 		"H": H + 1.2,
 		"crown_r": 2.9 * (H / 6.6),
@@ -1613,6 +1672,18 @@ static func _tex(path: String, role: String, cache: Dictionary) -> Texture2D:
 	return t
 
 
+static var _clear: Texture2D = null
+
+
+## a 1x1 texture of alpha 0: a card drawn with it is cut whole by the scissor
+static func _clear_tex() -> Texture2D:
+	if _clear == null:
+		var img := Image.create(1, 1, false, Image.FORMAT_RGBA8)
+		img.fill(Color(0.0, 0.0, 0.0, 0.0))
+		_clear = ImageTexture.create_from_image(img)
+	return _clear
+
+
 ## Main-thread material binding (shares xa_flora._dress_lib()'s texture cache so zero textures load twice).
 static func dress_materials(protos: Dictionary, repo: String, tex_cache: Dictionary, dream_k: float) -> int:
 	var xa_tex := repo + "/biomes/xanadu/tex/"
@@ -1666,9 +1737,14 @@ static func dress_materials(protos: Dictionary, repo: String, tex_cache: Diction
 		sm.set_shader_parameter("sway_c", 0.0)
 		sm.set_shader_parameter("sway_w", Vector3(0.0, 0.11, 0.0))
 		var at := _tex(albedo_p, "albedo", tex_cache)
-		if at != null:
-			sm.set_shader_parameter("albedo_tex", at)
-			sm.set_shader_parameter("has_tex", true)
+		if at == null:
+			# a card whose texture did not load (missing, an LFS pointer) drew as a solid quad: foliage.gdshader's has_tex
+			# defaults to true, so its sampler read the default opaque white and the scissor cut nothing (the 2026-12-14
+			# squares). It is drawn with a clear texture instead, so it is not drawn at all, and said
+			push_warning("xa_oriental_flora: no card texture %s: its cards are hidden" % albedo_p)
+			at = _clear_tex()
+		sm.set_shader_parameter("albedo_tex", at)
+		sm.set_shader_parameter("has_tex", true)
 		return sm
 
 	mats["bark_agate"] = make_bark.call(xa_tex + "bark1.albedo.webp", lib_dir + "wood.petrified/normal.jpg", lib_dir + "wood.petrified/roughness.png",
@@ -1687,7 +1763,7 @@ static func dress_materials(protos: Dictionary, repo: String, tex_cache: Diction
 		2.55, 1, Vector3(0.92, 1.08, 1.14), Vector3(1.18, 0.92, 1.08), 0.84, 0.035, 0.75, 0.06)
 	mats["bark_frost_cushion"] = make_bark.call(lib_dir + "foliage.tea.clipped/albedo.jpg", lib_dir + "foliage.tea.clipped/normal.jpg", lib_dir + "foliage.tea.clipped/roughness.png",
 		2.40, 0, Vector3.ONE, Vector3.ONE, 0.20, 0.015, 1.15, 0.12)
-	mats["bark_royal_plum"] = make_bark.call(xa_tex + "bark3.albedo.webp", lib_dir + "bark.juniper/normal.png", lib_dir + "bark.juniper/roughness.png",
+	mats["bark_royal_plum"] = make_bark.call(xa_tex + "bark3.albedo.webp", lib_dir + "bark.juniper/normal.jpg", lib_dir + "bark.juniper/roughness.png",
 		0.0, 0, Vector3.ONE, Vector3.ONE, 0.22, 0.040, 1.1, 0.14)
 	mats["silk_chalice"] = make_bark.call(xa_tex + "bark4_rib.albedo.webp" if FileAccess.file_exists(xa_tex + "bark4_rib.albedo.webp") else (lib_dir + "bark.frill.ribbed/albedo.jpg"),
 		lib_dir + "bark.frill.ribbed/normal.jpg", lib_dir + "bark.frill.ribbed/roughness.png",
@@ -1707,7 +1783,7 @@ static func dress_materials(protos: Dictionary, repo: String, tex_cache: Diction
 	# and spruce sprays (the library's own conifer cards; the agate bark and the juniper card read as bare red spikes)
 	mats["bark_station_pale"] = make_bark.call(lib_dir + "bark.ghostwood/albedo.jpg", lib_dir + "bark.ghostwood/normal.jpg", lib_dir + "bark.ghostwood/roughness.png",
 		0.0, 0, Vector3.ONE, Vector3.ONE, 0.0, 0.030, 1.0, 0.12)
-	mats["bark_station_spruce"] = make_bark.call(lib_dir + "bark.spruce/albedo.jpg", lib_dir + "bark.spruce/normal.png", lib_dir + "bark.spruce/roughness.png",
+	mats["bark_station_spruce"] = make_bark.call(lib_dir + "bark.spruce/albedo.jpg", lib_dir + "bark.spruce/normal.jpg", lib_dir + "bark.spruce/roughness.png",
 		0.0, 0, Vector3.ONE, Vector3.ONE, 0.0, 0.030, 1.0, 0.12)
 	mats["card_station_pine"] = make_fol.call(lib_dir + "card.pine/albedo.png", 0.0, 0.32, 0.40, Vector4(0.0, 0.0, 0.0, 0.0), 0.030)
 	mats["card_station_spruce"] = make_fol.call(lib_dir + "card.spruce/albedo.png", 0.0, 0.32, 0.40, Vector4(0.0, 0.0, 0.0, 0.0), 0.030)

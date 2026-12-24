@@ -9,6 +9,7 @@ extends SceneTree
 const KRand := preload("res://tests/rand/krand.gd")
 
 const DATA := "res://data/catch-bowl/"
+const CoastScript := preload("res://krator/catch_bowl_coast.gd")
 var fails := 0
 
 
@@ -434,6 +435,8 @@ func _init() -> void:
 		not ex_w.is_empty() and not gg_sites.is_empty(),
 		"%d weapon warrants, elite unit %s, %d Yuni gate-gun sites" % [ex_w.size(), String(eu_rec.get("id", "?")), gg_sites.size()])
 
+	_twins_relief_checks(meta)
+
 	print("catch_bowl_test: " + ("all passed" if fails == 0 else str(fails) + " failed"))
 	quit(1 if fails > 0 else 0)
 
@@ -462,4 +465,138 @@ func _views() -> Dictionary:
 		if nums.size() >= 6:
 			out[name] = {"eye": Vector3(nums[0], nums[1], nums[2]), "at": Vector3(nums[3], nums[4], nums[5])}
 	return out
+
+
+# 27: THE TWINS ARE MOUNTAINS (the owner, 2026-12-14: "It needs to feel like a rugged, mountainous region but currently
+#     reads as too flat"). The coast is built as the host builds it, and with it the 500 m relief (catch_bowl_relief.gd).
+func _twins_relief_checks(meta: Dictionary) -> void:
+	var img := Image.new()
+	if img.load(DATA + "height.png") != OK:
+		ok("the Twins relief: height.png loads", false, true)
+		return
+	var nx := img.get_width()
+	var nz := img.get_height()
+	var lo := float(meta["height"]["lo"])
+	var hi := float(meta["height"]["hi"])
+	var m := float(meta.get("m_per_sample", 2000.0))
+	var wi := Image.new()
+	var li := Image.new()
+	var pi := Image.new()
+	var has_w := wi.load(DATA + "water.png") == OK
+	var has_l := li.load(DATA + "wlevel.png") == OK
+	var has_p := pi.load(DATA + "polygons.png") == OK
+	var n := nx * nz
+	var hts := PackedFloat32Array(); hts.resize(n)
+	var raw_w := PackedFloat32Array(); raw_w.resize(n)
+	var wl := PackedFloat32Array(); wl.resize(n)
+	var rain := PackedFloat32Array(); rain.resize(n); rain.fill(35.0)
+	var temp := PackedFloat32Array(); temp.resize(n); temp.fill(10.0)
+	var geol := PackedByteArray(); geol.resize(n)
+	var poly := PackedByteArray(); poly.resize(n)
+	for z: int in nz:
+		for x: int in nx:
+			var i := z * nx + x
+			hts[i] = lo + img.get_pixel(x, z).r * (hi - lo)
+			raw_w[i] = (1.0 if wi.get_pixel(x, z).r > 0.5 else 0.0) if has_w else 0.0
+			wl[i] = (lo + li.get_pixel(x, z).r * (hi - lo)) if (has_l and raw_w[i] > 0.5) else hts[i]
+			poly[i] = int(roundf(pi.get_pixel(x, z).r * 255.0)) if has_p else 0
+	var coast = CoastScript.new()
+	coast.build(hts, raw_w, wl, rain, temp, geol, poly, nx, nz, m, meta)
+	var rel = coast.relief
+	ok("the Twins relief is built with the coast (catch_bowl_relief.gd)", rel != null and int(rel.rnx) > 100,
+		coast != null, str(rel.stats) if rel != null else "none")
+	if rel == null:
+		return
+	var bx := float(meta["box_px"][0])
+	var by := float(meta["box_px"][1])
+
+	# 27a: steep. The median slope over the Twins' inner samples at 500 m, with the relief and without it
+	var with_r: Array[float] = []
+	var without_r: Array[float] = []
+	var d := 500.0
+	for j: int in range(0, int(rel.rnz), 3):
+		for i: int in range(0, int(rel.rnx), 3):
+			var wx: float = rel.x0_m + float(i) * 500.0
+			var wz: float = rel.z0_m + float(j) * 500.0
+			var gi := clampi(int(roundf(wx / m)), 0, nx - 1)
+			var gj := clampi(int(roundf(wz / m)), 0, nz - 1)
+			if poly[gj * nx + gi] != 6 or float(coast.bio_twins[gj * nx + gi]) < 0.95:
+				continue
+			var sx: float = (coast.shaped_height_at(wx + d, wz) - coast.shaped_height_at(wx - d, wz)) / (2.0 * d)
+			var sz: float = (coast.shaped_height_at(wx, wz + d) - coast.shaped_height_at(wx, wz - d)) / (2.0 * d)
+			with_r.append(sqrt(sx * sx + sz * sz))
+			var rx: float = (coast._tri_height_raw(wx + d, wz) - coast._tri_height_raw(wx - d, wz)) / (2.0 * d)
+			var rz: float = (coast._tri_height_raw(wx, wz + d) - coast._tri_height_raw(wx, wz - d)) / (2.0 * d)
+			without_r.append(sqrt(rx * rx + rz * rz))
+	with_r.sort()
+	without_r.sort()
+	var med_w := with_r[with_r.size() / 2] if with_r.size() else 0.0
+	var med_o := without_r[without_r.size() / 2] if without_r.size() else 0.0
+	var p90_w := with_r[int(with_r.size() * 0.9)] if with_r.size() else 0.0
+	ok("the Twins read as mountains: median slope at 500 m over 0.14 and a tenth of the ground over 0.35",
+		med_w >= 0.14 and p90_w >= 0.35, med_o < 0.14,
+		"median %.3f, p90 %.3f over %d samples; the scale model alone %.3f" % [med_w, p90_w, with_r.size(), med_o])
+
+	# 27b: what is placed does not move -- every stop, site and bothy, and every surface route vertex
+	var worst := 0.0
+	var worst_name := ""
+	for key: String in ["stops", "sites", "bothies"]:
+		for s_any in meta.get(key, []):
+			var sd: Dictionary = s_any
+			var v: float = absf(rel.at((float(sd["px"]) - bx) * m, (float(sd["py"]) - by) * m))
+			if v > worst:
+				worst = v
+				worst_name = String(sd.get("id", ""))
+	for r_any in meta.get("routes", []) + meta.get("caravans", []):
+		var rd: Dictionary = r_any
+		if bool(rd.get("underground", false)):
+			continue
+		for p_any in rd.get("px", []):
+			var pa: Array = p_any
+			var v2: float = absf(rel.at((float(pa[0]) - bx) * m, (float(pa[1]) - by) * m))
+			if v2 > worst:
+				worst = v2
+				worst_name = String(rd.get("id", ""))
+	var hollow: float = absf(rel.at((1038.0 - bx) * m, (1552.0 - by) * m))
+	if hollow > worst:
+		worst = hollow
+		worst_name = "BF-11 the Dry Hollow"
+	ok("every stop, site, bothy, surface route and the Black Ninth's Dry Hollow keeps the scale model's height (under 1 m of relief)",
+		worst < 1.0, float(rel.stats.get("max_m", 0.0)) > 300.0,
+		"worst %.2f m at %s; the relief reaches %.0f..%.0f m" % [worst, worst_name, float(rel.stats.get("min_m", 0.0)), float(rel.stats.get("max_m", 0.0))])
+
+	# 27c: only the Twins: none on the Catch's floor or the Bowl (Kolli's seep, the Bowl's salt)
+	var kolli: float = absf(rel.at((1058.0 - bx) * m, (1367.0 - by) * m)) + absf(rel.at((1206.0 - bx) * m, (1163.0 - by) * m))
+	var inside: float = absf(rel.at((1000.0 - bx) * m, (1520.0 - by) * m)) + absf(rel.at((975.0 - bx) * m, (1470.0 - by) * m)) \
+		+ absf(rel.at((1060.0 - bx) * m, (1505.0 - by) * m))
+	ok("the relief is the Twins' alone: zero on the Catch's floor and the Bowl's salt", kolli < 0.001, inside > 50.0,
+		"outside %.3f m, three Twins points %.0f m" % [kolli, inside])
+
+	# 27d: the mesh and the walker agree -- at 500 m vertices the shaped height is the raw height plus the grid's offset
+	var mis := 0.0
+	for k: int in 40:
+		var i2 := 7 + (k * 37) % (int(rel.rnx) - 14)
+		var j2 := 7 + (k * 53) % (int(rel.rnz) - 14)
+		var wx2: float = rel.x0_m + float(i2) * 500.0
+		var wz2: float = rel.z0_m + float(j2) * 500.0
+		var c_far: bool = absf(float(coast.f_raw_m[clampi(int(wz2 / m), 0, nz - 1) * nx + clampi(int(wx2 / m), 0, nx - 1)])) > 5800.0
+		if c_far:
+			mis = maxf(mis, absf(coast.shaped_height_at(wx2, wz2) - (coast._tri_height_raw(wx2, wz2) + float(rel.dh[j2 * int(rel.rnx) + i2]))))
+	ok("the terrain mesh, the walker and the grid agree at the 500 m vertices", mis < 0.01, true, "worst %.4f m" % mis)
+
+	# 27e: the two Twins stand as cones: 3..9 km out the ground falls at least 1:5 on average, every way round
+	for c_any in [Vector2(988.0, 1458.0), Vector2(1042.0, 1498.0)]:
+		var c: Vector2 = c_any
+		var cx := (c.x - bx) * m
+		var cz := (c.y - by) * m
+		var fall := 0.0
+		var fall_raw := 0.0
+		for a_i: int in 16:
+			var a := TAU * float(a_i) / 16.0
+			fall += (coast.shaped_height_at(cx + cos(a) * 3000.0, cz + sin(a) * 3000.0) - coast.shaped_height_at(cx + cos(a) * 9000.0, cz + sin(a) * 9000.0)) / 6000.0
+			fall_raw += (coast._tri_height_raw(cx + cos(a) * 3000.0, cz + sin(a) * 3000.0) - coast._tri_height_raw(cx + cos(a) * 9000.0, cz + sin(a) * 9000.0)) / 6000.0
+		fall /= 16.0
+		fall_raw /= 16.0
+		ok("the Twin at %s stands as a stratocone: its 3..9 km flank falls 1:7 or steeper" % str(c), fall >= 0.14, fall_raw < 0.14,
+			"mean fall %.3f (the scale model alone %.3f)" % [fall, fall_raw])
 

@@ -2,8 +2,12 @@ extends RefCounted
 ## Universal 1K-PBR Cultural Kit Hydrator & 8-Point Hillside Terrace Seater (`godot/krator/kit_pbr_hydrator.gd`).
 ##
 ## Packed `godot/data/kits/<kit>.glb` files store `"fam"` and `"lib"` surface metadata in GLTF `materials[i].extras`
-## and `<kit>.glb.json` without embedded textures (`kits/<kit>/tex` is absent on disk).
-## This utility maps every `(fam, lib)` across all Krator cultural kits (`painted-men`, `korona`, `spider-lake`,
+## and `<kit>.glb.json` without embedded textures: the maps are the kit's own pack (`kits/<kit>/tex`, git LFS).
+## Since 2026-12-23 a kit's surfaces take THAT pack, through the towns' route (KratorMultikitCity's upgrade: the family's
+## maps, scale, tint, tangents and vertex colours). Before, every family was mapped by name to a rough stand-in (silver on
+## banded ironstone, plaid on carved bark) and the vertex colours were lost. The table below is what is left for
+## glass, glow, leaves and water, and for a kit whose pack is missing. KRATOR_TEXWIRE=0 draws the old way (before shots).
+## The table maps every `(fam, lib)` across all Krator cultural kits (`painted-men`, `korona`, `spider-lake`,
 ## `coyote`, `beast-riders`, `yuni`, `vrivolci`, `talovolci`, `tents`, `locus`, `iziz-vernacular`, `post-apoc`)
 ## onto verified hydrated 1K-PBR `core/materials/library/*` `StandardMaterial3D` sets (`0` plain-white opaque surfaces,
 ## `0` emissive glow, `0` clearcoat), and seats instantiated buildings onto uneven terrain with 8-point
@@ -341,6 +345,10 @@ static func _make_surface_material(fam_raw: String, lib_raw: String, repo: Strin
 	return sm
 
 
+## what the last load_hydrated_kit's upgrade did (families, detailed, unmatched, dirs): tests/kit_textures_test.gd
+static var last_report := {}
+
+
 static func load_hydrated_kit(kit_name: String, repo: String, tex_fn: Callable, mat_cache: Dictionary) -> Dictionary:
 	## Loads `res://data/kits/<kit_name>.glb` (`GLTFDocument`), binds hydrated 1K-PBR materials onto
 	## 100% of surfaces, and returns `{proto_key: Node3D}` (both exact `"foo#0"` and base `"foo"` keys).
@@ -352,8 +360,11 @@ static func load_hydrated_kit(kit_name: String, repo: String, tex_fn: Callable, 
 		return out_protos
 
 	var meta_protos: Dictionary = {}
+	var tex_rel := ""
 	if FileAccess.file_exists(json_res):
 		var md = KData.read_json(json_res)
+		if md is Dictionary:
+			tex_rel = str((md as Dictionary).get("texDir", ""))
 		if md is Dictionary and md.get("prototypes") is Dictionary:
 			meta_protos = md["prototypes"]
 
@@ -383,6 +394,12 @@ static func load_hydrated_kit(kit_name: String, repo: String, tex_fn: Callable, 
 	var scene_root := doc.generate_scene(st)
 	if scene_root == null:
 		return out_protos
+	last_report = {}
+	if OS.get_environment("KRATOR_TEXWIRE") != "0":
+		var dirs := KratorMultikitCity.tex_dirs_of(repo, kit_name, tex_rel)
+		last_report = KratorMultikitCity._upgrade_kit_scene_materials(scene_root, st, dirs, repo, kit_name)
+		last_report.erase("_fams")
+		last_report["dirs"] = dirs
 
 	var holder: Node = scene_root
 	if scene_root.get_child_count() == 1 and scene_root.get_child(0).get_child_count() >= 1:
@@ -504,7 +521,9 @@ static func _rebind_node_materials(
 				if cur_m == null:
 					cur_m = mi.mesh.surface_get_material(s_i)
 				var bound: Material = null
-				if cur_m != null and swap.has(cur_m):
+				if cur_m is ShaderMaterial:
+					bound = cur_m   # the kit's own pack, already on (load_hydrated_kit)
+				elif cur_m != null and swap.has(cur_m):
 					bound = swap[cur_m]
 				elif s_i < psurfs.size() and psurfs[s_i] is Dictionary:
 					var sd: Dictionary = psurfs[s_i]

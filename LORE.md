@@ -281,6 +281,13 @@ The Ancients were the original civilization that colonized Krator, with roots, h
     where the south road tops out of the Chimes gorge, the one land crossing between the rims. Kin to both villages and
     raiding no one, it stores the Ice-cutters' ice and the Fowlers' eggs and keeps the gorge stair's ropes; it **pays
     Dalab a toll**, whose realm holds the ground, and keeps its market peace under Dalab's claim
+    (`kits/tungang/PLAN.md` 1.3.3). **Each raiding pueblo is its own band** (the owner, 2026-12-14; `kits/tungang/PLAN-FELLBANDS.md`):
+    the band is the pueblo's war society, the hands raised at a Boast (about one in eight), and keeps its loot, captives and fence
+    at a **fell-fire** up on the fells, named for the old picket brazier: a band is *lit*, *out*, *all out*, *settled* (bought
+    off) or *put out*. The bigun takes the house's name (*t'Wildcat*) by Deeds, and every band keeps one rule of its own.
+    **Wildcat's Pack** (bigun Black Annis Twa-Horn; never cut a gorge-rope; sells **Wildcat's Feather** at Blakhed's Fair; fell-fire
+    the Cat's Bowl), **the Hornbairns** of Skalphorn (Hwyl Bonesinger; never rob the dead's road) and **the Crag Drove** of
+    Kraghoul (the giant Ninefingers Hob; never take the last beast). They share out in autumn into the pueblo's books.
     (`kits/tungang/PLAN.md` 1.3.3). West of Nulab live three more Fellgang peoples (the owner, 2026-11-11): **the
     drovers** of the west highland, **the pass-keepers** at the foot of Copper Glacier's pass, and **the coppersmiths**,
     who work the glacier's copper. The richer skarn west of Nulab is a Dalab mining hamlet (`kits/tungang/PLAN.md`
@@ -467,6 +474,26 @@ The Screamers’ mental faculties are a bit warped, but they are not stupid. The
 - Faith: the **Shrine of the Deep Aquifer**, carved behind the falls. Worship at dawn and dusk.
 - The Khan (caravanserai), camel lines. Sign: **horns**.
 - **Language and script.** **Dasrī**: English gone Arabic (emphatics, ḥ, q, the article *al-* from *all*, plurals by vowel change generalised from *man/men*: *qamal*, *qumūl*). A cousin of the abyssals' Tabist (§6.9), mutually intelligible like Spanish and Italian, with regular differences (p > b, v > f, g > j; th and dh kept). Heavily Yuni-influenced: Yuni loans for trade, oil and rank (*sarfū* from Yuni *servo*); outsiders' *Emir* for Yuni's ruler is the Dasrī form. Letters learned at Yuni, written as a joined caravan hand told apart by dots, short vowels unwritten. `lore/tongues-of-krator.html` [the owner, Oct 2026]
+- **Two Dasri peoples: the Bowl and the Free** [the owner, 2026-12-14; `lore/PLAN-DASRI-SPLIT.md`].
+  - **The Bowl Dasri** keep the Arab register: the Jabal Sheikhdom and the Train of Jabal, Mantis's Dasri, Solta, Kolli,
+    Arfwai, Ṣalṭ al-Bān, and the Izani-Dasri oases on the Empire's highways (Esper, Riceford, Wagonhold, Mulberry) and
+    Windrock. Tower towns, walled oases, salt works and copper mezcal stills; names on the father (*Dāfid ṣan Bīṭar
+    ar-Rāydar*).
+  - **The Free Dasri** of Nomad Country (Shade, Furrow, Cline, Starfall, Horsewell, Saltcross, the wadi camps and the
+    summer valleys) lean Apache: camps of related households under a war leader followed by reputation, brush wickiups
+    and shades beside the black tent, horse strings as well as camels, agave roasted in pits, and two kinds of riding kept
+    apart, *the taking* (beasts and goods, killing no one if it can be helped) and *the paying back* (a blood raid after a
+    death). A child has a given name; an adult earns a deed-name; a person is placed by the mother's group.
+  - **Free Dasri speech** is a dialect of Dasrī, about as near the Bowl's as Scots is to English: the emphatics are
+    ejectives (*ṣ* ts', *ṭ* t', *q* k'), *ḥ* is a plain h, long vowels are written double, a vowel before a final n is
+    nasal, l before a consonant or at the end is ł, a final t is t', and the Bowl's vowel before a cluster is dropped
+    (camel *qamal* > *k'amał*, crow *iqrā* > *k'raa*). The ejectives, nasals and ł came from centuries of meeting the Beast
+    Riders (Tł'aai) at Shade and their lake.
+  - Each thinks little of the other: the Free call the Bowl folk *Ts'aaft'í*, the soft ones, who pay for water and sleep
+    behind walls; the Bowl calls the north *al-Wayldī*, the wild, and the Train pays some bands grass-silver to leave its
+    caravans alone. The map's Nomad Country names were written by the Train's factors and stay in Bowl form.
+  - The first Free band in the game is BF-12, **the Dust-Devils** (`kits/dust-devils`), raiding the Empire's highway
+    oases between Verge and Eidolon.
 
 ### 6.9 The abyssal people and the Geomancers (eastern Abyss; Locus; Yuni)
 
@@ -485,6 +512,16 @@ The Screamers’ mental faculties are a bit warped, but they are not stupid. The
   - In Yuni they hold the Cloisters. Culturally "mostly Yuni".
   - Lizard riders patrol in sixes.
 - **Language and script.** The abyssal people speak **Tabist** (they are the *Ibisen*, one *abis*): the same English as Dasrī (§6.8) gone Berber (nouns in *a-*, feminines in *t-…-t*, plurals in *i-…-en* from *oxen*; p > f, v > b, g kept). Mutually intelligible with Dasrī like Spanish and Italian, and as full of Yuni words. Yuni's letters reduced to painted strokes, rings and dots, like Tifinagh. `lore/tongues-of-krator.html` [the owner, Oct 2026]
+
+- **The Ifrilen, the Red Frills** (bandit faction `BF-14`; the owner, 2026-12-14; `kits/eastern-abyssal/PLAN-IFRILEN.md`). The floor's old
+  lizard drovers, who carried its trade on the common riding lizard until the Geomancers licensed ox teams and their own great lizards
+  on the Mungo to Lower Verge road, turned robbers. *Ifrilen* is Tabist for "the Frills" (*afril*, *i-…-en*): they lacquer their
+  mounts' frills crimson with stolen abyss-lac, and a raised red frill means stand and deliver. They ride by night, lie up by day in
+  wet shade and escape across the salt lakes, where camels, horses and ox teams cannot follow. Their boss is **the Ostler**, the
+  stablemaster of Mungo's caravanserai court, who hears every caravan's cargo and never sets foot in their HQ, the **Clutch** by
+  Tafidda's lake; **Sixth**, the one rider of a Geomancer six who came back from the hot sump, holds it in his name. They breed
+  their own mounts from stolen clutches, and they rob Sfenops' protection gifts to the Free Dasri at Furrow. Their toll token is
+  a red scale: a shed lizard scale lacquered crimson.
 
 ### 6.10 Reed Lake: the lake people
 
@@ -684,6 +721,18 @@ The Screamers’ mental faculties are a bit warped, but they are not stupid. The
   long watch; from Xanadu gilt, click wheels and painted fronts tiered on the scarp. Their tongue is now **half Xanadui**:
   Tungang words in Xanadui grammar and sounds (`lore/tongues-of-krator.html`, "Glazier speech"). They wear **turbans like the
   Xanadui**, with slight touches of the Orient in their dress and halls.
+- **The guarded ruins round Xanadu** (the owner, 2026-12-14: "sounds good, go ahead and build"; working names, which the owner
+  may change; `openworld/xanadu-sphere/PLAN-GUARDED-RUINS.md`, `core/delve/sites/30-delve-xanadu.js`). Five small Ancient sites
+  that nobody has stripped, each because of one danger. **The Gun Prow** (*Gã-Prāu*), an anti-air battery on a spur over the
+  Rift: a live minefield across the spur's neck, a sentry gun on the bunker roof, troopers, a yellow Loader and three wasps in
+  the hangar, and three gun barrels worth tonnes of steel. The Lizardmen call it "the place that eats" and keep away.
+  **The Sighing Stack** (*Sāi-Siṭāk*), the vent and pump station of the Ancients' dead bore from Theodiga to Stair: the great
+  fan still turns every few minutes, bad air lies in the shaft, and two of its keepers are feigners. **The Kennels** (*Qeneḷs*),
+  a charging depot where two Stalkers come home to their cradles; listening spikes in the sand call them. **The Begging Bowl**
+  (*Bhol*), an uplink dish: while the Station passes overhead, a tear opens at its focus and a Haloed may come through; the
+  Order of Historians keeps a cordon on its road. It is the only place outside Ancient's Valley where the extraplanar are known
+  to cross over. **Nowt** (*Nāuṭ*), the adit the Glaziers left out of their register: a photonic opal works behind light-beam
+  traps, still tended by lamplighters. Its finds are the opal and the works' own register.
 
 ### 6.14 Jimjam
 
@@ -1123,6 +1172,16 @@ marked *proposed* is this session's and waits on the owner. Its placeholder entr
 - **Writing.** A spiral script, pictographic and phonetic at once, read inward and outward with different meanings; a
   repeated glyph is a recurring event; five base glyphs (serpent, memory, node, Coil, fracture). No human can read it.
   Some stelae are turned to face the ground or wrapped in matting: texts whose meaning "changed retroactively".
+- **The Goldclaws** (BF-13; Travis, 2026-12-14; `kits/lizardmen/PLAN-GOLDCLAWS.md`). The one Lizardman force the Sultanate
+  has a name for: a detachment of 56 to 88, sent from Komodo, that lies up in a ravine below sea level and strikes the
+  bullion trains on the lower half of the road from Strongwall's assay down to Gihon. The Xanadui call them *Ghol-Kalos*,
+  the Goldclaws, and joke that they are "the Five-Fifths", since the Sultan takes only one. Their leader is **the Recurrent
+  Interdictor**, an Interpreter reborn into the same mind each time it is killed, known by a bronze gorget with one leiwen
+  tooth missing (its Lie). The gold is never ornament: it is denial (bullion that would buy the north's iron and powder),
+  and each season it goes up a spur of the Coil to the east reliquary, drawn into wire and beaten into leaf. Break them and
+  Komodo sends them again within a month, on another site, unless it cannot spare the castes, the trains stop paying, or a
+  punitive expedition stands at its gates; break them twice in a season and they come back larger, hunting the escort
+  that did it. They take no captives, keep no toll and light no fires.
 
 ### 6.21 The Talovolci (the tall folk; the Cloud Giants; once called the Crag Men)
 

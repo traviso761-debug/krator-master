@@ -1381,6 +1381,22 @@ The audit comes first, so every later step is measured. Each step keeps every to
    - **Left open.** Half the lake's catch rots (2.2 t of 4.1 made in ten days) while the salting racks are short of
      fish. One pair stood within 0.6 m at one moment in each of the four ten-day runs before the last, not in the last.
 
+**The integration branch merged in (2026-12-24, `claude/merge-1205` at 0a4c03a69).** Eight files conflicted.
+
+- `es_sim_layer.gd`: the shared task chain stays; theirs adds a rest at the works between two shifts (`_task_relax`), the
+  bag drawn in the hand, and `setup_steps` (the sim set up a few steps a frame).
+- `is_sim_layer.gd`: the shared carry book stays, with their limit on a porter's walk by the streets (`_porter_reach`).
+- `er_interiors.gd`: both sides. `es_town.gd`, `.gitattributes` and the three copies of a skill note: simple.
+- **Checks after the merge:** `ktown_registry_test` 41 / 0, `ktown_test` 244 / 0; two-day audits: Erewhon 25 / 0, Esper 25 / 0,
+  Kautoa 25 / 0, Valapo 25 / 0, Longsong 24 / 1 (one pilgrim, as before); `erewhon_test` 45 / 0; the monastery's full test
+  fails the three it failed before (the extraplanar NPCs, the caravans' headway, the Cham dance);
+  `xanadu_placed_sites_test --only=esper` 85 / 0.
+- **Git-ignored inputs a fresh checkout lacks:** `data/xanadu-lake/kits` (without it five Lake Towns fall back to Erewhon's
+  pack and draw 135 to 218 boxes each); `data/xanadu-drawn` (the open world's ground: copy it, then `bake_se_expansion.py
+  --pins-only`). `--no-life` also leaves out the plants, so the placed sites test's two plant checks fail with it.
+- **A town's sim in the open world has a pattern now:** Esper's, in `xanadu/xa_placed_sites_mount.gd` `_start_sim` and
+  `xa_placed_esper_sim.gd`. Erewhon's city is drawn there (`xa_erehwon_city_mount.gd`) without its sim; Longsong is not.
+
 ## 6. Keeping it from drifting again
 
 - **An ownership lint, `tools/check_sim_drift.py`.** A sim layer may not define a function whose job a shared module

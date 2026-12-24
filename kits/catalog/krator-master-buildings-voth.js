@@ -839,43 +839,88 @@ ASSET({
 
 ASSET({
   key: 'voth_bldg_arena', name: 'Arena', culture: 'voth', family: 'civic', types: ['civic'],
-  districts: ['canton'], wealth: [0.5, 1], w: 77, d: 77, h: 27.5, variants: 1,
+  districts: ['canton'], wealth: [0.5, 1], w: 77, d: 77, h: 17, variants: 1,
   build: function (F) {
     const stone = 0x958c78, doorC = 0x1c1a16;
-    const tiers = [
-      { r: 33, y: 0, h: 5 },
-      { r: 27, y: 5, h: 6 },
-      { r: 21, y: 11, h: 7 },
-      { r: 15, y: 18, h: 4 }
-    ];
-    const segs = 13;
-    /* NB: the frame is handed — a box laid on a circle needs ry2 = -(a + PI/2)
-       to sit TANGENT to it. With ry2 = a every segment points radially, which
-       both looks like a starburst and inflates the bounding box by ~10%. */
-    tiers.forEach(function (t, ti) {
-      const boxW = (2 * Math.PI * t.r / segs) * 0.92;
-      const boxD = 6.5;
+    /* the stands: a bowl, low at the sand and rising outwards (ASSET-PACK-NOTES.md idea 34; tools/check_sightlines.py).
+       Until 2026-12-16 the four tiers stepped INWARDS as they rose (the innermost 22 m high), and from 287 of 297 places
+       the ring in front hid the sand. Row k is a ring of solid blocks from the ground to its seat, 0.9 m deep and 0.45 m
+       higher than the row in front (a 27 degree rake: every eye clears the row ahead), the first behind a 1.6 m podium
+       wall. A block is tangent to its circle and as wide as the chord at the row's OUTER edge, so neighbours meet there and
+       overlap inside it: no wedge gaps between blocks. */
+    const R0 = 13.6, ROW_D = 0.9, ROW_RISE = 0.45, ROWS = 21, PODIUM = 1.6;
+    const rowTop = function (k) { return PODIUM + k * ROW_RISE; };
+    const ringOf = function (rIn, rOut, y, h, col, step) {
+      const segs = Math.max(12, Math.ceil(2 * Math.PI * rOut / step));
+      const rm = (rIn + rOut) / 2, w = 2 * rOut * Math.tan(Math.PI / segs);
       for (let i = 0; i < segs; i++) {
         const a = i / segs * TAU;
-        const bx = Math.cos(a) * t.r, bz = Math.sin(a) * t.r;
-        F.box(bx, t.y, bz, boxW, t.h, boxD, -(a + Math.PI / 2), shade(stone, -ti * 0.03), 'stone');
-        /* seating steps read as a rake from outside, and the arcade from inside */
-        if (ti < 2) {
-          F.box(Math.cos(a) * (t.r - 3.0), t.y + t.h - 0.25, Math.sin(a) * (t.r - 3.0),
-            boxW * 0.96, 0.3, 1.0, -(a + Math.PI / 2), shade(stone, 0.06), 'stone');
-        }
-        if (ti === 0 && i % 2 === 0) {
-          F.box(Math.cos(a) * (t.r + 3.2), 0, Math.sin(a) * (t.r + 3.2),
-            boxW * 0.42, 3.4, 0.4, -(a + Math.PI / 2), doorC, 'stone');
-        }
-        if (ti === 3 && i % 2 === 0) {
-          F.rod(Math.cos(a) * (t.r + 2.6), t.y + t.h, Math.sin(a) * (t.r + 2.6),
-            Math.cos(a) * (t.r + 2.6), t.y + t.h + 5.2, Math.sin(a) * (t.r + 2.6), 0.14, 0x3a2f22, 'metal');
-          F.box(Math.cos(a) * (t.r + 2.6), t.y + t.h + 1.6, Math.sin(a) * (t.r + 2.6) + 0.35,
-            0.1, 3.0, 1.5, -(a + Math.PI / 2), F.pick([0xa8241c, 0x2f5a86, 0xc9a227]), 'cloth');
-        }
+        F.box(Math.cos(a) * rm, y, Math.sin(a) * rm, w, h, rOut - rIn, -(a + Math.PI / 2), col, 'stone');
+      }
+    };
+    for (let k = 0; k < ROWS; k++) {
+      const r0 = R0 + k * ROW_D;
+      ringOf(r0, r0 + ROW_D, 0, rowTop(k), stone, 3.2);
+    }
+    const rWall = R0 + ROWS * ROW_D, topY = rowTop(ROWS - 1), walkY = topY + ROW_RISE;
+    /* walking in (2026-12-16): four stairs climb the outside of the wall, each starting beside an entry pavilion, to a
+       promenade on the wall's top one row-step over the top row; eight aisles go down the rows with a half-step in each
+       (0.225 m), and the rows themselves are 0.45 m steps. Every place is reached from the street (tools/check_sightlines.py
+       walks it: 0.45 m steps, 1.7 m of headroom). */
+    const STAIR_R0 = rWall + 1.53, STAIR_R1 = rWall + 3.1, ST_RISE = 0.2, ST_GO = 0.25;
+    const stN = Math.ceil(walkY / ST_RISE), stRise = walkY / stN, stRm = (STAIR_R0 + STAIR_R1) / 2;
+    const stDa = ST_GO / stRm, stA0 = 7.6 / 180 * Math.PI, stSpan = stN * stDa;
+    const pavA = [0, 1, 2, 3].map(function (q) { return q / 4 * TAU + Math.PI / 2; });
+    const stairs = pavA.map(function (a) { return [a + stA0, a + stA0 + stSpan]; });
+    const angIn = function (a, lo, hi, pad) {
+      const d = ((a - lo) % TAU + TAU) % TAU;
+      return d >= -pad && d <= hi - lo + pad || d >= TAU - pad;
+    };
+    stairs.forEach(function (st) {
+      for (let i = 0; i < stN; i++) {
+        const a = st[0] + (i + 0.5) * stDa;
+        F.box(Math.cos(a) * stRm, 0, Math.sin(a) * stRm, ST_GO * 1.04 * STAIR_R1 / stRm, stRise * (i + 1),
+          STAIR_R1 - STAIR_R0, -(a + Math.PI / 2), stone, 'stone');
       }
     });
+    /* the wall: solid to the promenade, a parapet round its outer edge, opened where each stair arrives */
+    ringOf(rWall, rWall + 1.5, 0, walkY, stone, 3.2);
+    {
+      const pr0 = rWall + 1.2, pr1 = rWall + 1.5, segsP = Math.ceil(2 * Math.PI * pr1 / 1.6);
+      const w = 2 * pr1 * Math.tan(Math.PI / segsP);
+      for (let i = 0; i < segsP; i++) {
+        const a = i / segsP * TAU;
+        if (stairs.some(function (st) { return angIn(a, st[1] - 1.9 / stRm, st[1], 0.6 / pr1); })) continue;
+        F.box(Math.cos(a) * (pr0 + pr1) / 2, walkY, Math.sin(a) * (pr0 + pr1) / 2, w, 1.1, pr1 - pr0, -(a + Math.PI / 2), stone, 'stone');
+      }
+    }
+    /* the aisles: a half-step on the back of every row (and of the top row, up to the promenade), 1.2 m wide, under each
+       stair's head and midway between */
+    for (let q = 0; q < 8; q++) {
+      const a = pavA[0] + stA0 + stSpan + q / 8 * TAU;
+      for (let k = 1; k <= ROWS; k++) {
+        const r0 = R0 + k * ROW_D;
+        F.box(Math.cos(a) * (r0 - ROW_D / 4), 0, Math.sin(a) * (r0 - ROW_D / 4), 1.2, rowTop(k - 1) + ROW_RISE / 2,
+          ROW_D / 2, -(a + Math.PI / 2), stone, 'stone');
+      }
+    }
+    /* the arcade doors round the wall's foot (none where a stair climbs), and flags on the parapet */
+    const segs = 13;
+    for (let i = 0; i < segs; i++) {
+      const a = i / segs * TAU;
+      const boxW = (2 * Math.PI * (rWall + 1.5) / segs) * 0.92;
+      if (i % 2 === 0 && !stairs.some(function (st) { return angIn(a, st[0], st[1], boxW * 0.21 / rWall + 0.02); })) {
+        F.box(Math.cos(a) * (rWall + 1.6), 0, Math.sin(a) * (rWall + 1.6),
+          boxW * 0.42, 3.4, 0.4, -(a + Math.PI / 2), doorC, 'stone');
+      }
+      if (i % 2 === 1) {
+        const fr = rWall + 1.35;
+        F.rod(Math.cos(a) * fr, walkY + 1.1, Math.sin(a) * fr,
+          Math.cos(a) * fr, walkY + 6.3, Math.sin(a) * fr, 0.14, 0x3a2f22, 'metal');
+        F.box(Math.cos(a) * fr, walkY + 2.7, Math.sin(a) * fr + 0.35,
+          0.1, 3.0, 1.5, -(a + Math.PI / 2), F.pick([0xa8241c, 0x2f5a86, 0xc9a227]), 'cloth');
+      }
+    }
     /* sand, and the ring markings you can only see from above or from the stands */
     F.cyl(0, 0, 0, 13.5, 0.25, 0, 0x9a8f74, 'stone');
     F.cyl(0, 0.25, 0, 4.0, 0.08, 0, shade(0x9a8f74, -0.14), 'stone');

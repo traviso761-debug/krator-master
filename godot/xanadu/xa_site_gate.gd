@@ -37,18 +37,45 @@ static func shown_at(d: float, was: bool) -> bool:
 	return was
 
 
-## the gate over a site root's looks, the camera at p in the root's parent's frame: [shown, hidden, changed]
+## THE DEFERRED BUILD (2026-12-21; the load-time pass): a station whose builder registered it with register_deferred is an empty
+## look (its box, its page water) until the gate first finds the eye within BUILD metres of its box; update then runs its build
+## once. The load runs the gate at the start point, so the stations round the start are built in the load and the far ones
+## wait (xanadu_open defer_stations).
+const BUILD := 3200.0
+
+
+## a look whose build waits for the eye: build() runs once, on the main thread, from the first update within BUILD
+static func register_deferred(look: Node3D, box: Vector4, build: Callable) -> void:
+	register(look, box)
+	look.set_meta("gate_build", build)
+
+
+## whether a look's build still waits
+static func deferred(look: Node3D) -> bool:
+	return look.has_meta("gate_build")
+
+
+## the gate over a site root's looks, the camera at p in the root's parent's frame: [shown, hidden, changed, built] (built: the
+## deferred builds this call ran)
 static func update(root: Node3D, p_parent: Vector3) -> Array:
 	var p := root.transform.affine_inverse() * p_parent
 	var shown := 0
 	var hidden := 0
 	var changed := 0
+	var built := 0
 	for c: Node in root.get_children():
 		var look := c as Node3D
 		if look == null or not look.has_meta("gate_box"):
 			continue
+		var d := distance(look, p)
+		if look.has_meta("gate_build") and d <= BUILD:
+			var b: Callable = look.get_meta("gate_build")
+			look.remove_meta("gate_build")
+			b.call()
+			built += 1
+			look.set_meta("gate_shown", true)   # its new pieces are shown: the lines below hide them if the eye is past HIDE
 		var was := bool(look.get_meta("gate_shown", true))
-		var now := shown_at(distance(look, p), was)
+		var now := shown_at(d, was)
 		if now != was:
 			changed += 1
 			look.set_meta("gate_shown", now)
@@ -59,4 +86,4 @@ static func update(root: Node3D, p_parent: Vector3) -> Array:
 			shown += 1
 		else:
 			hidden += 1
-	return [shown, hidden, changed]
+	return [shown, hidden, changed, built]

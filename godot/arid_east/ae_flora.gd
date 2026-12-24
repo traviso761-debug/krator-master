@@ -27,6 +27,7 @@ const RfGeo := preload("res://rift/rf_alien_flora.gd")
 const OhFauna := preload("res://oidong_highrift/oh_serene_fauna.gd")
 const TbFlora := preload("res://tectonic_basin/tb_flora.gd")
 const CtbFlora := preload("res://catch_twins_bowl/ctb_flora.gd")
+const KLPlantSwap := preload("res://krator/lplant/lplant_swap.gd")
 
 const STAGES := ["seedling", "sapling", "juvenile", "mature", "veteran"]
 
@@ -217,7 +218,7 @@ static func _add_leaf_umbrella_tier(
 		_add_crossed_foliage_sprig(B, pos, tilt_dir, sw, sh, FULL_CARD, col_bot, col_top, rng)
 
 
-static func build_all_prototypes(protos: Dictionary, repo_root: String, tex_cache: Dictionary) -> Dictionary:
+static func build_all_prototypes(protos: Dictionary, repo_root: String, tex_cache: Dictionary, allow_lplant: bool = true) -> Dictionary:
 	var lib := repo_root + "/core/materials/library/"
 	var tf := func(p: String, role: String) -> Texture2D:
 		return RfGeo._tex(p, role, tex_cache)
@@ -321,6 +322,10 @@ static func build_all_prototypes(protos: Dictionary, repo_root: String, tex_cach
 		protos["abyss_rope_araucaria:" + st_nm] = _build_rope_araucaria(st_i, mats)
 		protos["abyss_salt_cycad_samphire:" + st_nm] = _build_salt_cycad_samphire(st_i, mats)
 
+	if allow_lplant:
+		var lp_ae := KLPlantSwap.wanted("ae")
+		if not lp_ae.is_empty():
+			KLPlantSwap.swap_stage_meshes(protos, lp_ae, "ae", 7, {"bowl_nebkha_tamarisk": {"surface": 0, "y_lift": 0.48}})
 	return mats
 
 

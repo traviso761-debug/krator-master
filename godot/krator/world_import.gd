@@ -17,9 +17,12 @@ class_name KratorWorld
 extends RefCounted
 
 const CHUNK := 1200.0   # BIO.LOD.chunk
+const KFruit := preload("res://krator/fruit/kfruit.gd")
 
 
-static func build(path: String) -> Node3D:
+# to_scene false: a page read for its parts (xanadu/xa_opal.gd's library read, on a worker): its atmos presets stay off the
+# Atmos autoload, which is the running scene's
+static func build(path: String, to_scene := true) -> Node3D:
 	var t0 := Time.get_ticks_msec()
 	var root := Node3D.new()
 	root.name = "World"
@@ -119,6 +122,8 @@ static func build(path: String) -> Node3D:
 	root.add_child(items)
 	var mat_cache := {}
 	var bevel_meshes := {}
+	var fruit_meshes := {}
+	var fruit_items := 0
 	for k in d["items"].size():
 		var it: Dictionary = d["items"][k]
 		var node := scene.find_child(str(it["glb"]["node"]), true, false) as MultiMeshInstance3D
@@ -132,11 +137,26 @@ static func build(path: String) -> Node3D:
 		var n: int = node.multimesh.instance_count
 		var has_vcol: bool = node.multimesh.mesh != null and node.multimesh.mesh.get_surface_count() > 0 and (int(node.multimesh.mesh.surface_get_format(0)) & Mesh.ARRAY_FORMAT_COLOR) != 0
 		var has_tan: bool = node.multimesh.mesh != null and node.multimesh.mesh.get_surface_count() > 0 and (int(node.multimesh.mesh.surface_get_format(0)) & Mesh.ARRAY_FORMAT_TANGENT) != 0
-		node.material_override = _mat(it["material"], mats, tex, texrec, mat_cache, ids, report, true, has_vcol, has_tan)
-		_closed(node, it, report)
-		_faces(node, report)
 		var mrec: Dictionary = mats.get(it["material"], {})
-		_bevel_item(node, it, mrec, bevel_meshes, report)
+		var fspec := KFruit.resolve_kit_item(str(it.get("kit", "")), str(it.get("name", "")), str(it.get("label", "")), mrec)
+		if not fspec.is_empty() and node.multimesh != null and node.multimesh.mesh != null:
+			var fk_mat := "kfruit|%s|%s" % [str(fspec.get("kit_key", "")), str(it["material"])]
+			if not mat_cache.has(fk_mat):
+				mat_cache[fk_mat] = KFruit.kit_item_material(fspec, mrec)
+			ids["materials_resolved"] += 1
+			node.material_override = mat_cache[fk_mat]
+			var src_m := node.multimesh.mesh
+			var fk_mesh := "%s|%s" % [str(fspec.get("kit_key", "")), str(src_m.get_aabb())]
+			if not fruit_meshes.has(fk_mesh):
+				fruit_meshes[fk_mesh] = KFruit.build_kit_item_mesh(fspec, src_m, absi(hash(str(fspec.get("kit_key", "")))) + 1)
+			node.multimesh.mesh = fruit_meshes[fk_mesh]
+			node.set_meta("krator_fruit", str(fspec.get("catalog", "")))
+			fruit_items += 1
+		else:
+			node.material_override = _mat(it["material"], mats, tex, texrec, mat_cache, ids, report, true, has_vcol, has_tan)
+			_closed(node, it, report)
+			_faces(node, report)
+			_bevel_item(node, it, mrec, bevel_meshes, report)
 		node.visible = bool(it.get("visible", true))
 		if it.get("owners") is Array and (it["owners"] as Array).size() == n:   # a city's: per instance the record it stands in
 			node.set_meta("krator_owners", it["owners"])
@@ -274,6 +294,19 @@ static func build(path: String) -> Node3D:
 		if has_org and d.get("box") is Array and (d["box"] as Array).size() == 4:
 			w_opts = {"clip_box": d["box"], "local_origin": org}
 			w_parent = root
+		# the ground under the water, in the water's frame (krator/water_bake.gd: the rivers' shoals, the lakes' shores): the
+		# page's heights, about the origin when the water is built about it (a grid's own x0/z0 are less the origin already)
+		var g_node: Node3D = root.get_meta("ground") if root.has_meta("ground") else null
+		if g_node != null:
+			var loc := w_opts.has("local_origin")
+			var g_shift: bool = has_org and not g_node.has_meta("field")
+			var o0: float = org[0]
+			var o1: float = org[1]
+			var o2: float = org[2]
+			w_opts["ground"] = func(x: float, z: float) -> float:
+				var px := x + (o0 if loc else 0.0)
+				var pz := z + (o2 if loc else 0.0)
+				return KData.height_at(g_node, px - (o0 if g_shift else 0.0), pz - (o2 if g_shift else 0.0)) - (o1 if loc else 0.0)
 		var wn := KratorWater.build(d["water"], d.get("box"), atm, 2.0, w_opts)
 		w_parent.add_child(wn)
 		var wr: Dictionary = wn.get_meta("report")
@@ -286,7 +319,7 @@ static func build(path: String) -> Node3D:
 
 	if d.get("atmos") is Dictionary and d["atmos"].get("format") == "krator-atmos":
 		# loaded by path, not by class name: atmos_import.gd reads the Atmos autoload, which a --script run compiles late
-		var a: Node3D = load("res://krator/atmos_import.gd").build_from(d["atmos"], path + "#atmos")
+		var a: Node3D = load("res://krator/atmos_import.gd").build_from(d["atmos"], path + "#atmos", to_scene)
 		root.add_child(a)
 		report["atmos"] = a.get_meta("report")
 	if d.get("hazards") is Dictionary and d["hazards"].get("format") == "krator-hazard":
@@ -316,7 +349,7 @@ static func build(path: String) -> Node3D:
 	root.set_meta("world", meta)
 	KratorBiome.cell = KratorBiome.policy_cell(d["convention"])   # the export contract's LOD cell (convention.lod)
 	root.set_meta("krator", {"box": d["box"], "build": d["build"], "convention": d["convention"], "origin": org})
-	report["counts"] = {"items": d["items"].size(), "instances": ids["instances"], "buckets": d["buckets"].size(), "triangles": tris,
+	report["counts"] = {"items": d["items"].size(), "instances": ids["instances"], "fruit_items": fruit_items, "buckets": d["buckets"].size(), "triangles": tris,
 		"materials": d["materials"].size(), "textures": tc, "records": by_id.size(), "load_ms": Time.get_ticks_msec() - t0}
 	report["ids"] = ids
 	if tc["missing"] > 0:
@@ -1040,7 +1073,10 @@ static func _chunk_size(lod: Dictionary) -> float:
 # whether a node draws on a shader that takes the per-row LOD (shaders/lib/lod.gdshaderinc: the leaf and bark shaders)
 static func _lod_shader(gi: GeometryInstance3D) -> bool:
 	var sm := gi.material_override as ShaderMaterial
-	return sm != null and (sm.shader == KratorBiome.FOLIAGE or sm.shader == KratorBiome.BARK)
+	if sm == null:
+		return false
+	var src := KratorCells.source_shader(sm.shader)
+	return src == KratorBiome.FOLIAGE or src == KratorBiome.BARK or src == KFruit.SHADER
 
 
 # THE ROWS' OWN RANGES (GRAPHIC-LOAD.md, recommendation 3). core/export splits a merged chunk mesh (BIO.LOD.merge) into one

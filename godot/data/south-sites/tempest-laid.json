@@ -1,0 +1,207 @@
+{
+  "frame": {
+    "key": "tempest",
+    "table_id": "stempest0001",
+    "name": "House of the Tempest \u2014 Violet Storm Dzong",
+    "origin_sphere": [
+      -232849.9,
+      -53215.8
+    ],
+    "rot_rad": 0.523599,
+    "datum_m": -298.0,
+    "centre_local": [
+      0.0,
+      -298.0,
+      0.0
+    ],
+    "mount_r": 7000.0,
+    "drop_r": 12000.0
+  },
+  "lots": [
+    {
+      "id": "tp.outer",
+      "kit": "tempest",
+      "key": "xa_tempest_outer",
+      "v": 0,
+      "x": 0.0,
+      "z": 0.0,
+      "ry": 0.0,
+      "w": 220.0,
+      "d": 320.0,
+      "h": 30.0,
+      "y": -298.0,
+      "y_mode": "abs",
+      "walk_through": true,
+      "spoke": "violet"
+    },
+    {
+      "id": "tp.inner",
+      "kit": "tempest",
+      "key": "xa_tempest_inner",
+      "v": 0,
+      "x": 0.0,
+      "z": 0.0,
+      "ry": 0.0,
+      "w": 126.0,
+      "d": 170.0,
+      "h": 30.0,
+      "y": -294.0,
+      "y_mode": "abs",
+      "walk_through": true,
+      "spoke": "violet"
+    },
+    {
+      "id": "tp.monastery",
+      "kit": "qiblai",
+      "key": "qb_monastery",
+      "v": 0,
+      "x": 0.0,
+      "z": 0.0,
+      "ry": 0.0,
+      "w": 52.0,
+      "d": 56.0,
+      "h": 28.0,
+      "y": -294.0,
+      "y_mode": "abs",
+      "spoke": "violet"
+    }
+  ],
+  "boats": [],
+  "masonry": [
+    {
+      "x": 0.0,
+      "z": -146.0,
+      "w": 212.0,
+      "d": 4.0,
+      "y0": -324.0,
+      "y1": -297.9,
+      "batter": 0.12,
+      "mat": "terrace_stone"
+    }
+  ],
+  "stairs": [
+    {
+      "a": [
+        0.0,
+        64.0
+      ],
+      "b": [
+        0.0,
+        42.0
+      ],
+      "y0": -297.95,
+      "y1": -294.0,
+      "w": 3.8
+    }
+  ],
+  "ways": [
+    {
+      "cls": "main",
+      "w": 7.0,
+      "pts": [
+        [
+          0.0,
+          210.0
+        ],
+        [
+          0.0,
+          165.0
+        ],
+        [
+          0.0,
+          128.0
+        ],
+        [
+          0.0,
+          56.0
+        ]
+      ]
+    },
+    {
+      "cls": "side",
+      "w": 5.0,
+      "pts": [
+        [
+          -105.0,
+          16.0
+        ],
+        [
+          105.0,
+          16.0
+        ]
+      ]
+    }
+  ],
+  "stations": [
+    {
+      "id": "tempest_archery_butts_and_target_wheel",
+      "name": "TempestArcheryRange",
+      "x": -66.0,
+      "z": 12.0,
+      "y": -297.96,
+      "ry": 0.0
+    }
+  ],
+  "setpieces": [
+    {
+      "glb": "res://data/xanadu/xanadu_oidong_trailside_kit.glb",
+      "root": "Oidong_CourierRelayStele",
+      "name": "TempestRelayStele",
+      "x": -12.0,
+      "z": 176.0,
+      "ry": 0.0,
+      "box": [
+        1.8,
+        2.8,
+        1.8
+      ]
+    }
+  ],
+  "lamps": [
+    [
+      -8.0,
+      168.0,
+      -298.0
+    ],
+    [
+      8.0,
+      168.0,
+      -298.0
+    ],
+    [
+      -8.0,
+      138.0,
+      -298.0
+    ],
+    [
+      8.0,
+      138.0,
+      -298.0
+    ],
+    [
+      -8.0,
+      62.0,
+      -298.0
+    ],
+    [
+      8.0,
+      62.0,
+      -298.0
+    ]
+  ],
+  "beacon_lights": [
+    {
+      "name": "TempestStormBeaconGlow",
+      "x": 0.0,
+      "y": -264.5,
+      "z": 55.0,
+      "color": [
+        0.76,
+        0.56,
+        1.0
+      ],
+      "energy": 3.2,
+      "range": 72.0
+    }
+  ]
+}

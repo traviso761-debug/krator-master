@@ -1,0 +1,172 @@
+[gd_scene format=3]
+
+[ext_resource type="Texture2D" path="res://addons/QZVFX/weapon_status/effects/core/noise.png" id="noise"]
+[ext_resource type="Texture2D" path="res://addons/QZVFX/weapon_status/effects/core/surface.png" id="surface"]
+[ext_resource type="Script" path="res://addons/QZVFX/weapon_status/effects/core/qz_weapon.gd" id="script"]
+[ext_resource type="Shader" path="res://addons/QZVFX/weapon_status/effects/core/weapon_chunk.gdshader" id="chunk"]
+[ext_resource type="Shader" path="res://addons/QZVFX/weapon_status/effects/core/weapon_smoke.gdshader" id="smoke"]
+[ext_resource type="Texture2D" path="res://addons/QZVFX/weapon_status/effects/core/weapon_cloud.png" id="cloud"]
+
+[sub_resource type="Curve" id="C_chunk"]
+_data = [Vector2(0, 1), 0.0, 0.0, 1, 1, Vector2(0.6, 0.9), 0.0, 0.0, 1, 1, Vector2(1, 0), 0.0, 0.0, 1, 1]
+point_count = 3
+
+[sub_resource type="CurveTexture" id="CT_chunk"]
+curve = SubResource("C_chunk")
+
+[sub_resource type="Gradient" id="G_life"]
+offsets = PackedFloat32Array(0, 1)
+colors = PackedColorArray(0, 0, 0, 1, 1, 0, 0, 1)
+
+[sub_resource type="GradientTexture1D" id="GT_life"]
+gradient = SubResource("G_life")
+
+[sub_resource type="ParticleProcessMaterial" id="P_rubble"]
+emission_shape = 1
+emission_sphere_radius = 0.2
+direction = Vector3(0, 1, 0)
+spread = 50
+initial_velocity_min = 0.1
+initial_velocity_max = 0.6
+gravity = Vector3(0, -2.5, 0)
+scale_min = 0.85
+scale_max = 1.15
+color_ramp = SubResource("GT_life")
+scale_curve = SubResource("CT_chunk")
+lifetime_randomness = 0.3
+
+[sub_resource type="ShaderMaterial" id="M_rubble"]
+shader = ExtResource("chunk")
+shader_parameter/noise_tex = ExtResource("noise")
+shader_parameter/mode = 2
+shader_parameter/height = 0.045
+shader_parameter/col_core = Color(0.86, 0.83, 0.78, 1)
+shader_parameter/col_yellow = Color(0.62, 0.59, 0.54, 1)
+shader_parameter/col_orange = Color(0.4, 0.38, 0.35, 1)
+shader_parameter/col_red = Color(0.24, 0.23, 0.22, 1)
+shader_parameter/col_deep = Color(0.07, 0.065, 0.065, 1)
+
+[sub_resource type="SphereMesh" id="Q_rubble"]
+material = SubResource("M_rubble")
+radius = 0.0225
+height = 0.045
+radial_segments = 6
+rings = 3
+
+[sub_resource type="ParticleProcessMaterial" id="P_pebbles"]
+emission_shape = 1
+emission_sphere_radius = 0.2
+direction = Vector3(0, 1, 0)
+spread = 70
+initial_velocity_min = 0.1
+initial_velocity_max = 0.5
+gravity = Vector3(0, -4, 0)
+scale_min = 0.85
+scale_max = 1.15
+color_ramp = SubResource("GT_life")
+scale_curve = SubResource("CT_chunk")
+lifetime_randomness = 0.3
+
+[sub_resource type="ShaderMaterial" id="M_pebbles"]
+shader = ExtResource("chunk")
+shader_parameter/noise_tex = ExtResource("noise")
+shader_parameter/mode = 2
+shader_parameter/height = 0.022
+shader_parameter/col_core = Color(0.86, 0.83, 0.78, 1)
+shader_parameter/col_yellow = Color(0.62, 0.59, 0.54, 1)
+shader_parameter/col_orange = Color(0.4, 0.38, 0.35, 1)
+shader_parameter/col_red = Color(0.24, 0.23, 0.22, 1)
+shader_parameter/col_deep = Color(0.07, 0.065, 0.065, 1)
+
+[sub_resource type="SphereMesh" id="Q_pebbles"]
+material = SubResource("M_pebbles")
+radius = 0.011
+height = 0.022
+radial_segments = 6
+rings = 3
+
+[sub_resource type="ParticleProcessMaterial" id="P_dust"]
+emission_shape = 1
+emission_sphere_radius = 0.2
+direction = Vector3(0, 1, 0)
+spread = 90
+initial_velocity_min = 0
+initial_velocity_max = 0.05
+gravity = Vector3(0, -0.1, 0)
+damping_min = 0.5
+damping_max = 0.5
+scale_min = 0.85
+scale_max = 1.15
+color_ramp = SubResource("GT_life")
+lifetime_randomness = 0.3
+
+[sub_resource type="ShaderMaterial" id="M_dust"]
+shader = ExtResource("smoke")
+shader_parameter/noise_tex = ExtResource("noise")
+shader_parameter/grid = 14.0
+shader_parameter/erosion = 0.5
+shader_parameter/grow = 0.5
+shader_parameter/fade_start = 0.3
+shader_parameter/age_shift = 0.2
+shader_parameter/col_light = Color(0.62, 0.58, 0.52, 1)
+shader_parameter/col_mid = Color(0.45, 0.42, 0.38, 1)
+shader_parameter/col_dark = Color(0.3, 0.28, 0.26, 1)
+shader_parameter/col_rim = Color(0.18, 0.17, 0.16, 1)
+shader_parameter/cloud_tex = ExtResource("cloud")
+metadata/qz_keep = true
+
+[sub_resource type="QuadMesh" id="Q_dust"]
+material = SubResource("M_dust")
+size = Vector2(0.3, 0.3)
+
+[node name="Stone" type="Node3D"]
+script = ExtResource("script")
+light_energy = 0.0
+light_flicker = 0.0
+palette = "stone"
+fade_in = 1.6
+fade_out = 0.9
+metadata/palette_base = "stone"
+
+[node name="Rubble" type="GPUParticles3D" parent="."]
+cast_shadow = 0
+emitting = false
+amount = 8
+lifetime = 1.2
+one_shot = false
+explosiveness = 0.0
+fixed_fps = 0
+visibility_aabb = AABB(-4, -4, -4, 8, 8, 8)
+local_coords = false
+process_material = SubResource("P_rubble")
+draw_pass_1 = SubResource("Q_rubble")
+metadata/place = "zone"
+
+[node name="Pebbles" type="GPUParticles3D" parent="."]
+cast_shadow = 0
+emitting = false
+amount = 12
+lifetime = 0.9
+one_shot = false
+explosiveness = 0.0
+fixed_fps = 0
+visibility_aabb = AABB(-4, -4, -4, 8, 8, 8)
+local_coords = false
+process_material = SubResource("P_pebbles")
+draw_pass_1 = SubResource("Q_pebbles")
+metadata/place = "zone"
+
+[node name="Dust" type="GPUParticles3D" parent="."]
+cast_shadow = 0
+emitting = false
+amount = 8
+lifetime = 1.5
+one_shot = false
+explosiveness = 0.0
+fixed_fps = 0
+visibility_aabb = AABB(-4, -4, -4, 8, 8, 8)
+local_coords = false
+process_material = SubResource("P_dust")
+draw_pass_1 = SubResource("Q_dust")
+metadata/place = "zone"
+

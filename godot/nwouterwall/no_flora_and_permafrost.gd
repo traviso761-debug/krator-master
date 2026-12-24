@@ -165,13 +165,18 @@ static func _add_curved_frond(
 				st.add_vertex(tri[k] as Vector3)
 
 
-static func build_flora_prototypes(vcol_mat: Material, deciduous_crown_mat: Material) -> Dictionary:
+static func build_flora_prototypes(vcol_mat: Material, deciduous_crown_mat: Material, allow_lplant: bool = true) -> Dictionary:
 	var protos: Dictionary = {}
 	for sp: String in ALL_SPECIES:
 		var stages: Array[Mesh] = []
 		for stg: int in range(5):
 			stages.append(_build_species_stage(sp, stg, vcol_mat, deciduous_crown_mat))
 		protos[sp] = stages
+	if allow_lplant:
+		var lp_sw: Script = load("res://krator/lplant/lplant_swap.gd")
+		var lp_spec: PackedStringArray = lp_sw.call("wanted", "no")
+		if not lp_spec.is_empty():
+			lp_sw.call("swap_nested_stage_meshes", protos, lp_spec, "no", 7)
 	return protos
 
 

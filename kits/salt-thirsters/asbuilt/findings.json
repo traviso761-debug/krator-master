@@ -1,0 +1,1009 @@
+{
+"page": "kits/salt-thirsters/dist/salt-thirsters.html",
+"adapter": "salt-thirsters",
+"index": {
+"meshes": 21,
+"leaves": 4,
+"tris": 85898,
+"cap": 156298,
+"arch": 85896,
+"shell": 0,
+"ground": 2,
+"cells": 25568,
+"items": 193272,
+"ms": 101
+},
+"findings": [],
+"rooms": {
+"sth-mod-bay@raider.culvert.sound.858347252:858347252.c0": {
+"floor": 0,
+"ceiling": 2.3,
+"pieces": 5,
+"floorWhat": "mesh #917b5c 1600.0x1600.0x0.0 under ? in ?",
+"ceilWhat": "mesh #ffffff 212.2x3.1x173.2 under ? in ?",
+"floorTri": [
+-800,
+0,
+-800,
+-800,
+-0.0,
+800,
+800,
+0,
+-800
+],
+"ceilTri": [
+-59.02,
+2.3,
+-7,
+-54.98,
+2.3,
+-7,
+-54.98,
+2.3,
+-3.5
+],
+"ceilAt": [
+-56.21,
+-6.14
+]
+},
+"sth-mod-bay@raider.culvert.sound.2800871765:2800871765.c0": {
+"floor": 0,
+"ceiling": 2.55,
+"pieces": 5,
+"floorWhat": "mesh #917b5c 1600.0x1600.0x0.0 under ? in ?",
+"ceilWhat": "mesh #ffffff 212.2x3.1x173.2 under ? in ?",
+"floorTri": [
+-800,
+0,
+-800,
+-800,
+-0.0,
+800,
+800,
+0,
+-800
+],
+"ceilTri": [
+-39.8,
+2.55,
+-7,
+-36.2,
+2.55,
+-7,
+-36.2,
+2.55,
+-3.5
+],
+"ceilAt": [
+-37.31,
+-6.14
+]
+},
+"sth-mod-bay@raider.culvert.sound.3063998244:3063998244.c0": {
+"floor": 0,
+"ceiling": 2.31,
+"pieces": 5,
+"floorWhat": "mesh #917b5c 1600.0x1600.0x0.0 under ? in ?",
+"ceilWhat": "mesh #ffffff 212.2x3.1x173.2 under ? in ?",
+"floorTri": [
+-800,
+0,
+-800,
+-800,
+-0.0,
+800,
+800,
+0,
+-800
+],
+"ceilTri": [
+-20.72,
+2.31,
+-7,
+-17.27,
+2.31,
+-7,
+-17.27,
+2.31,
+-3.5
+],
+"ceilAt": [
+-18.34,
+-6.14
+]
+},
+"sth-mod-bay@sworn.culvert.patched.4090570405:4090570405.c0": {
+"floor": 0,
+"ceiling": 2.5,
+"pieces": 5,
+"floorWhat": "mesh #917b5c 1600.0x1600.0x0.0 under ? in ?",
+"ceilWhat": "mesh #ffffff 212.2x3.1x173.2 under ? in ?",
+"floorTri": [
+-800,
+0,
+-800,
+-800,
+-0.0,
+800,
+800,
+0,
+-800
+],
+"ceilTri": [
+-1.85,
+2.5,
+-7,
+1.85,
+2.5,
+-7,
+1.85,
+2.5,
+-3.5
+],
+"ceilAt": [
+0.71,
+-6.14
+]
+},
+"sth-mod-bay@sworn.culvert.patched.3063998244:3063998244.c0": {
+"floor": 0,
+"ceiling": 2.31,
+"pieces": 5,
+"floorWhat": "mesh #917b5c 1600.0x1600.0x0.0 under ? in ?",
+"ceilWhat": "mesh #ffffff 212.2x3.1x173.2 under ? in ?",
+"floorTri": [
+-800,
+-0.0,
+800,
+800,
+-0.0,
+800,
+800,
+0,
+-800
+],
+"ceilTri": [
+17.28,
+2.31,
+-7,
+20.73,
+2.31,
+-7,
+20.73,
+2.31,
+-3.5
+],
+"ceilAt": [
+19.66,
+-6.14
+]
+},
+"sth-mod-bay@court.culvert.sound.3063998244:3063998244.c0": {
+"floor": 0,
+"ceiling": 2.31,
+"pieces": 6,
+"floorWhat": "mesh #917b5c 1600.0x1600.0x0.0 under ? in ?",
+"ceilWhat": "mesh #ffffff 212.2x3.1x173.2 under ? in ?",
+"floorTri": [
+-800,
+-0.0,
+800,
+800,
+-0.0,
+800,
+800,
+0,
+-800
+],
+"ceilTri": [
+34.24,
+2.31,
+-7,
+38.21,
+2.31,
+-7,
+38.21,
+2.31,
+-3.5
+],
+"ceilAt": [
+37.11,
+-6.14
+]
+},
+"sth-mod-bay@court.culvert.sound.3063998244:3063998244.c1": {
+"floor": 0,
+"ceiling": 2.31,
+"pieces": 4,
+"floorWhat": "mesh #917b5c 1600.0x1600.0x0.0 under ? in ?",
+"ceilWhat": "mesh #ffffff 212.2x3.1x173.2 under ? in ?",
+"floorTri": [
+-800,
+-0.0,
+800,
+800,
+-0.0,
+800,
+800,
+0,
+-800
+],
+"ceilTri": [
+38.21,
+2.31,
+-7,
+41.76,
+2.31,
+-7,
+41.76,
+2.31,
+-3.5
+],
+"ceilAt": [
+40.62,
+-6.14
+]
+},
+"sth-mod-bay@court.culvert.sound.4090570405:4090570405.c0": {
+"floor": 0,
+"ceiling": 2.5,
+"pieces": 6,
+"floorWhat": "mesh #917b5c 1600.0x1600.0x0.0 under ? in ?",
+"ceilWhat": "mesh #ffffff 212.2x3.1x173.2 under ? in ?",
+"floorTri": [
+-800,
+-0.0,
+800,
+800,
+-0.0,
+800,
+800,
+0,
+-800
+],
+"ceilTri": [
+52.74,
+2.5,
+-7,
+57,
+2.5,
+-7,
+57,
+2.5,
+-3.5
+],
+"ceilAt": [
+55.82,
+-6.14
+]
+},
+"sth-mod-bay@court.culvert.sound.4090570405:4090570405.c1": {
+"floor": 0,
+"ceiling": 2.5,
+"pieces": 5,
+"floorWhat": "mesh #917b5c 1600.0x1600.0x0.0 under ? in ?",
+"ceilWhat": "mesh #ffffff 212.2x3.1x173.2 under ? in ?",
+"floorTri": [
+-800,
+-0.0,
+800,
+800,
+-0.0,
+800,
+800,
+0,
+-800
+],
+"ceilTri": [
+57,
+2.5,
+-7,
+61.26,
+2.5,
+-7,
+61.26,
+2.5,
+-3.5
+],
+"ceilAt": [
+59.93,
+-6.14
+]
+},
+"sth-mod-leanto@raider.culvert.patched.2225120367:2225120367.c0": {
+"floor": 0,
+"ceiling": 2.69,
+"pieces": 4,
+"floorWhat": "mesh #917b5c 1600.0x1600.0x0.0 under ? in ?",
+"ceilWhat": "mesh #ffffff 239.7x3.3x141.4 under ? in ?",
+"floorTri": [
+-800,
+0,
+-800,
+-800,
+-0.0,
+800,
+800,
+0,
+-800
+],
+"ceilTri": [
+-49.52,
+2.99,
+-36.83,
+-45.47,
+2.99,
+-36.83,
+-45.47,
+2.39,
+-34.13
+],
+"ceilAt": [
+-47.49,
+-35.5
+]
+},
+"sth-mod-leanto@raider.culvert.patched.2573436003:2573436003.c0": {
+"floor": 0,
+"ceiling": 2.84,
+"pieces": 3,
+"floorWhat": "mesh #917b5c 1600.0x1600.0x0.0 under ? in ?",
+"ceilWhat": "mesh #ffffff 357.8x4.1x176.6 under ? in ?",
+"floorTri": [
+-800,
+0,
+-800,
+-800,
+-0.0,
+800,
+800,
+0,
+-800
+],
+"ceilTri": [
+-28.53,
+2.86,
+-35.44,
+-28.57,
+2.86,
+-35.5,
+-28.5,
+2.84,
+-35.5
+],
+"ceilAt": [
+-28.5,
+-35.5
+]
+},
+"sth-mod-cartshack@sworn.culvert.sound.3440633655:3440633655.c0": {
+"floor": 0,
+"ceiling": 2.29,
+"pieces": 4,
+"floorWhat": "mesh #917b5c 1600.0x1600.0x0.0 under ? in ?",
+"ceilWhat": "mesh #ffffff 375.1x4.0x175.9 under ? in ?",
+"floorTri": [
+-800,
+0,
+-800,
+-800,
+-0.0,
+800,
+800,
+0,
+-800
+],
+"ceilTri": [
+-13.12,
+2.29,
+-36.92,
+-9.4,
+2.29,
+-36.92,
+-9.4,
+2.29,
+-34.08
+],
+"ceilAt": [
+-10.5,
+-35.92
+]
+},
+"sth-mod-cartshack@sworn.culvert.sound.3440633655:3440633655.c1": {
+"floor": 0,
+"ceiling": 2.29,
+"pieces": 3,
+"floorWhat": "mesh #917b5c 1600.0x1600.0x0.0 under ? in ?",
+"ceilWhat": "mesh #ffffff 375.1x4.0x175.9 under ? in ?",
+"floorTri": [
+-800,
+0,
+-800,
+-800,
+-0.0,
+800,
+800,
+0,
+-800
+],
+"ceilTri": [
+-9.7,
+2.29,
+-36.92,
+-5.88,
+2.29,
+-36.92,
+-5.88,
+2.29,
+-34.08
+],
+"ceilAt": [
+-7.16,
+-35.92
+]
+},
+"sth-mod-cartshack@sworn.culvert.sound.173105410:173105410.c0": {
+"floor": 0,
+"ceiling": 2.28,
+"pieces": 4,
+"floorWhat": "mesh #917b5c 1600.0x1600.0x0.0 under ? in ?",
+"ceilWhat": "mesh #ffffff 375.1x4.0x175.9 under ? in ?",
+"floorTri": [
+-800,
+0,
+-800,
+-800,
+-0.0,
+800,
+800,
+0,
+-800
+],
+"ceilTri": [
+7.53,
+2.28,
+-36.9,
+11.47,
+2.28,
+-36.9,
+11.47,
+2.28,
+-34.09
+],
+"ceilAt": [
+10.2,
+-35.91
+]
+},
+"sth-mod-tentshack@sworn.culvert.sound.2479591080:2479591080.c0": {
+"floor": 0,
+"ceiling": 2.15,
+"pieces": 6,
+"floorWhat": "mesh #917b5c 1600.0x1600.0x0.0 under ? in ?",
+"ceilWhat": "mesh #ffffff 212.2x3.1x173.2 under ? in ?",
+"floorTri": [
+-800,
+0,
+-800,
+-800,
+-0.0,
+800,
+800,
+0,
+-800
+],
+"ceilTri": [
+25.83,
+1.94,
+-37.3,
+25.83,
+2.28,
+-35.49,
+31.17,
+1.94,
+-37.3
+],
+"ceilAt": [
+27.5,
+-36.16
+]
+},
+"sth-mod-tentshack@sworn.culvert.patched.2136070228:2136070228.c0": {
+"floor": 0,
+"ceiling": 2.29,
+"pieces": 6,
+"floorWhat": "mesh #917b5c 1600.0x1600.0x0.0 under ? in ?",
+"ceilWhat": "mesh #ffffff 212.2x3.1x173.2 under ? in ?",
+"floorTri": [
+-800,
+-0.0,
+800,
+800,
+-0.0,
+800,
+800,
+0,
+-800
+],
+"ceilTri": [
+44.87,
+2.44,
+-35.5,
+44.87,
+2.03,
+-33.71,
+50.13,
+2.44,
+-35.5
+],
+"ceilAt": [
+46.52,
+-34.84
+]
+},
+"sth-mod-cartshack@raider.highway.patched.1979759693:1979759693.c0": {
+"floor": 0,
+"ceiling": 2.27,
+"pieces": 3,
+"floorWhat": "mesh #917b5c 1600.0x1600.0x0.0 under ? in ?",
+"ceilWhat": "mesh #ffffff 375.1x4.0x175.9 under ? in ?",
+"floorTri": [
+-800,
+0,
+-800,
+-800,
+-0.0,
+800,
+800,
+0,
+-800
+],
+"ceilTri": [
+-46.41,
+2.27,
+-68.05,
+-42.58,
+2.27,
+-68.05,
+-42.58,
+2.27,
+-65.44
+],
+"ceilAt": [
+-43.82,
+-67.12
+]
+},
+"sth-mod-leanto@raider.highway.patched.4186879520:4186879520.c0": {
+"floor": 0,
+"ceiling": 2.85,
+"pieces": 3,
+"floorWhat": "mesh #917b5c 1600.0x1600.0x0.0 under ? in ?",
+"ceilWhat": "mesh #ffffff 239.7x3.3x141.4 under ? in ?",
+"floorTri": [
+-800,
+0,
+-800,
+-800,
+-0.0,
+800,
+800,
+0,
+-800
+],
+"ceilTri": [
+-30.4,
+3.15,
+-68.13,
+-26.59,
+3.15,
+-68.13,
+-26.59,
+2.55,
+-65.34
+],
+"ceilAt": [
+-28.49,
+-66.75
+]
+},
+"sth-mod-leanto@raider.highway.sound.799385607:799385607.c0": {
+"floor": 0,
+"ceiling": 2.73,
+"pieces": 3,
+"floorWhat": "mesh #917b5c 1600.0x1600.0x0.0 under ? in ?",
+"ceilWhat": "mesh #ffffff 212.2x3.1x173.2 under ? in ?",
+"floorTri": [
+-800,
+0,
+-800,
+-800,
+-0.0,
+800,
+800,
+0,
+-800
+],
+"ceilTri": [
+-14.22,
+2.43,
+-65.31,
+-10.78,
+2.43,
+-65.31,
+-10.78,
+3.03,
+-68.19
+],
+"ceilAt": [
+-12.5,
+-66.74
+]
+},
+"sth-mod-cartshack@sworn.highway.patched.4186879520:4186879520.c0": {
+"floor": 0,
+"ceiling": 2.13,
+"pieces": 5,
+"floorWhat": "mesh #917b5c 1600.0x1600.0x0.0 under ? in ?",
+"ceilWhat": "mesh #ffffff 375.1x4.0x175.9 under ? in ?",
+"floorTri": [
+-800,
+0,
+-800,
+-800,
+-0.0,
+800,
+800,
+0,
+-800
+],
+"ceilTri": [
+3,
+2.13,
+-68.17,
+7.01,
+2.13,
+-68.17,
+7.01,
+2.13,
+-65.33
+],
+"ceilAt": [
+5.72,
+-67.17
+]
+},
+"sth-mod-tentshack@sworn.highway.patched.1979759693:1979759693.c0": {
+"floor": 0,
+"ceiling": 2.28,
+"pieces": 6,
+"floorWhat": "mesh #917b5c 1600.0x1600.0x0.0 under ? in ?",
+"ceilWhat": "mesh #ffffff 158.1x3.0x109.8 under ? in ?",
+"floorTri": [
+-800,
+0,
+-800,
+-800,
+-0.0,
+800,
+800,
+0,
+-800
+],
+"ceilTri": [
+21.66,
+2.01,
+-68.65,
+21.66,
+2.44,
+-66.75,
+26.35,
+2.01,
+-68.65
+],
+"ceilAt": [
+23.16,
+-67.46
+]
+},
+"sth-mod-tentshack@sworn.highway.patched.3594988710:3594988710.c0": {
+"floor": 0,
+"ceiling": 2.33,
+"pieces": 6,
+"floorWhat": "mesh #917b5c 1600.0x1600.0x0.0 under ? in ?",
+"ceilWhat": "mesh #ffffff 212.2x3.1x173.2 under ? in ?",
+"floorTri": [
+-800,
+0,
+-800,
+-800,
+-0.0,
+800,
+800,
+0,
+-800
+],
+"ceilTri": [
+40.52,
+2.52,
+-66.76,
+40.52,
+2.02,
+-64.98,
+45.48,
+2.52,
+-66.76
+],
+"ceilAt": [
+42.09,
+-66.09
+]
+},
+"sth-mod-sackhut@raider.solta.sound.799385607:799385607.c0": {
+"floor": 0,
+"ceiling": 2.45,
+"pieces": 3,
+"floorWhat": "mesh #917b5c 1600.0x1600.0x0.0 under ? in ?",
+"ceilWhat": "mesh #ffffff 239.7x3.3x141.4 under ? in ?",
+"floorTri": [
+-800,
+0,
+-800,
+-800,
+-0.0,
+800,
+800,
+0,
+-800
+],
+"ceilTri": [
+-44.76,
+2.57,
+-99.52,
+-41.24,
+2.57,
+-99.52,
+-41.24,
+2.32,
+-96.47
+],
+"ceilAt": [
+-43,
+-98
+]
+},
+"sth-mod-sackhut@raider.solta.patched.3594988710:3594988710.c0": {
+"floor": 0,
+"ceiling": 2.46,
+"pieces": 4,
+"floorWhat": "mesh #917b5c 1600.0x1600.0x0.0 under ? in ?",
+"ceilWhat": "mesh #ffffff 239.7x3.3x141.4 under ? in ?",
+"floorTri": [
+-800,
+0,
+-800,
+-800,
+-0.0,
+800,
+800,
+0,
+-800
+],
+"ceilTri": [
+-29.06,
+2.58,
+-99.64,
+-24.93,
+2.58,
+-99.64,
+-24.93,
+2.33,
+-96.34
+],
+"ceilAt": [
+-26.99,
+-97.99
+]
+},
+"sth-mod-sackhut@raider.solta.patched.1979759693:1979759693.c0": {
+"floor": 0,
+"ceiling": 2.43,
+"pieces": 4,
+"floorWhat": "mesh #917b5c 1600.0x1600.0x0.0 under ? in ?",
+"ceilWhat": "mesh #ffffff 239.7x3.3x141.4 under ? in ?",
+"floorTri": [
+-800,
+0,
+-800,
+-800,
+-0.0,
+800,
+800,
+0,
+-800
+],
+"ceilTri": [
+-13.03,
+2.55,
+-99.61,
+-8.97,
+2.55,
+-99.61,
+-8.97,
+2.3,
+-96.38
+],
+"ceilAt": [
+-11,
+-98
+]
+},
+"sth-mod-leanto@raider.solta.patched.4097131877:4097131877.c0": {
+"floor": 0,
+"ceiling": 2.72,
+"pieces": 3,
+"floorWhat": "mesh #917b5c 1600.0x1600.0x0.0 under ? in ?",
+"ceilWhat": "mesh #ffffff 239.7x3.3x141.4 under ? in ?",
+"floorTri": [
+-800,
+0,
+-800,
+-800,
+-0.0,
+800,
+800,
+0,
+-800
+],
+"ceilTri": [
+2.99,
+3.02,
+-99.36,
+7.01,
+3.02,
+-99.36,
+7.01,
+2.42,
+-96.61
+],
+"ceilAt": [
+5,
+-98
+]
+},
+"sth-mod-sackhut@sworn.solta.patched.3594988710:3594988710.c0": {
+"floor": 0,
+"ceiling": 2.46,
+"pieces": 5,
+"floorWhat": "mesh #917b5c 1600.0x1600.0x0.0 under ? in ?",
+"ceilWhat": "mesh #ffffff 239.7x3.3x141.4 under ? in ?",
+"floorTri": [
+-800,
+0,
+-800,
+-800,
+-0.0,
+800,
+800,
+0,
+-800
+],
+"ceilTri": [
+20.44,
+2.58,
+-99.64,
+24.57,
+2.58,
+-99.64,
+24.57,
+2.33,
+-96.34
+],
+"ceilAt": [
+22.51,
+-97.99
+]
+},
+"sth-mod-sackhut@sworn.solta.sound.799385607:799385607.c0": {
+"floor": 0,
+"ceiling": 2.45,
+"pieces": 3,
+"floorWhat": "mesh #917b5c 1600.0x1600.0x0.0 under ? in ?",
+"ceilWhat": "mesh #ffffff 239.7x3.3x141.4 under ? in ?",
+"floorTri": [
+-800,
+0,
+-800,
+-800,
+-0.0,
+800,
+800,
+0,
+-800
+],
+"ceilTri": [
+38.25,
+2.32,
+-96.47,
+38.25,
+2.57,
+-99.52,
+44.75,
+2.32,
+-96.47
+],
+"ceilAt": [
+40.09,
+-98
+]
+},
+"sth-mod-sackhut@sworn.solta.sound.799385607:799385607.c1": {
+"floor": 0,
+"ceiling": 2.45,
+"pieces": 3,
+"floorWhat": "mesh #917b5c 1600.0x1600.0x0.0 under ? in ?",
+"ceilWhat": "mesh #ffffff 239.7x3.3x141.4 under ? in ?",
+"floorTri": [
+-800,
+0,
+-800,
+-800,
+-0.0,
+800,
+800,
+0,
+-800
+],
+"ceilTri": [
+38.25,
+2.57,
+-99.52,
+44.75,
+2.57,
+-99.52,
+44.75,
+2.32,
+-96.47
+],
+"ceilAt": [
+42.84,
+-98
+]
+},
+"sth-fix-court:sth-fix-court.court": {
+"floor": 0,
+"ceiling": 4,
+"pieces": 13,
+"floorWhat": "mesh #917b5c 1600.0x1600.0x0.0 under ? in ?",
+"ceilWhat": "mesh #ffffff 341.8x6.0x184.1 under ? in ?",
+"floorTri": [
+-800,
+0,
+-800,
+-800,
+-0.0,
+800,
+800,
+0,
+-800
+],
+"ceilTri": [
+-38,
+4,
+-172.2,
+-38,
+4,
+-174.8,
+-33,
+4,
+-172.2
+],
+"ceilAt": [
+-38,
+-173.15
+]
+}
+}
+}

@@ -4,12 +4,83 @@ extends Node
 ## itself (skywatch.gd) is handed over marked `krator_staged_load` and shows its own steps on the same screen; any
 ## other is built in one step, named on the screen before it holds the frame, so a load that hangs is seen where.
 ##   SceneLoader.go(tree, "res://esper.tscn", "Esper")          (krator/gallery_nav.gd open_entry does this)
+##
+## THE READ (2026-12-22) is ResourceLoader's threaded one (load_threaded: the frames go on, the bar follows the engine's
+## own progress). The blocking read it replaced is still here: `--sync-load` (or force_sync) takes it from the start, and
+## a threaded read that is refused or fails falls back to it by itself, the reason kept in last_load. The loader only
+## asks for the result once the status says LOADED, so the main thread never waits on the loading thread (the wait
+## KWorkers warns of: a thread that needs the render server flushed, and a main thread that has stopped flushing it).
+## THE WARM-UP: a page built in one step has its pipelines warmed under the same screen once it is in the tree
+## (krator/kwarmup.gd; headless it only walks; `--no-warmup` leaves the step out). A staged page warms itself, or not.
 
 const LoadScreen := preload("res://krator/load_screen.gd")
+const KWarmup := preload("res://krator/kwarmup.gd")
 const LOADER_SCENE := "res://loading.tscn"
 
 static var target := ""
 static var title := ""
+## take the blocking read (a test, a host that must not spread a load over frames)
+static var force_sync := false
+## the last read's account: what load_threaded returned
+static var last_load := {}
+
+
+static func wants_sync() -> bool:
+	return force_sync or OS.get_cmdline_user_args().has("--sync-load")
+
+
+## read `path` on the engine's loading thread, the frames going on meanwhile: `var got: Dictionary = await
+## SceneLoader.load_threaded(tree, path, "PackedScene", func(f: float) -> void: bar.value = f)`. Returns {"res": the
+## Resource or null, "threaded": it came from the thread, "fallback": the blocking read was tried after the threaded one
+## failed, "error": why nothing came ("" when res is there), "note": why the threaded read was given up (when the
+## blocking one then worked), "progress", "ms"}. on_progress gets 0..1, and 1.0 once the resource is there.
+static func load_threaded(tree: SceneTree, path: String, type_hint: String = "", on_progress: Callable = Callable()) -> Dictionary:
+	var out := {"res": null, "path": path, "threaded": false, "fallback": false, "error": "", "note": "", "progress": 0.0, "ms": 0}
+	var t0 := Time.get_ticks_msec()
+	var sync := wants_sync()
+	var why := ""
+	if not sync:
+		var err := ResourceLoader.load_threaded_request(path, type_hint, false)
+		if err != OK:
+			why = "the threaded request was refused (%s)" % error_string(err)
+		else:
+			var prog: Array = []
+			while true:
+				var st := ResourceLoader.load_threaded_get_status(path, prog)
+				if st == ResourceLoader.THREAD_LOAD_IN_PROGRESS:
+					out["progress"] = float(prog[0]) if not prog.is_empty() else 0.0
+					if on_progress.is_valid():
+						on_progress.call(float(out["progress"]))
+					await tree.process_frame
+					continue
+				if st == ResourceLoader.THREAD_LOAD_LOADED:
+					out["res"] = ResourceLoader.load_threaded_get(path)
+					out["threaded"] = out["res"] != null
+					if out["res"] == null:
+						why = "the threaded read gave nothing"
+				else:
+					why = "the threaded read failed (status %d)" % int(st)
+				break
+	if out["res"] == null:
+		# the blocking read: asked for, or what is left
+		out["fallback"] = not sync
+		if ResourceLoader.exists(path):
+			out["res"] = ResourceLoader.load(path, type_hint)
+			if out["res"] == null:
+				out["error"] = ("%s; the blocking read failed too" % why) if why != "" else "the blocking read failed"
+			else:
+				out["note"] = why
+		else:
+			out["error"] = ("%s; no such file" % why) if why != "" else "no such file"
+		if out["fallback"]:
+			print("[load] %s: %s; %s" % [path, why, "read blocking" if out["res"] != null else "nothing read"])
+	if out["res"] != null:
+		out["progress"] = 1.0
+		if on_progress.is_valid():
+			on_progress.call(1.0)
+	out["ms"] = Time.get_ticks_msec() - t0
+	last_load = out
+	return out
 
 
 static func go(tree: SceneTree, scene_path: String, p_title: String = "") -> int:
@@ -28,6 +99,7 @@ func _ready() -> void:
 func _load() -> void:
 	# (run on its own, for a test: --load=res://esper.tscn [--load-shot=<png>, the screen pictured as the page is built])
 	var shot := ""
+	var warm := not OS.get_cmdline_user_args().has("--no-warmup")
 	for a: String in OS.get_cmdline_user_args():
 		if a.begins_with("--load="):
 			target = a.substr(7)
@@ -40,15 +112,22 @@ func _load() -> void:
 	var ls := LoadScreen.new()
 	ls.title = title
 	add_child(ls)
-	ls.setup([["files", "Reading %s's files: models, textures, scripts" % title, 1.0], ["build", "Building %s" % title, 3.0], ["first", "The first look", 0.15]])
+	var steps: Array = [["files", "Reading %s's files: models, textures, scripts" % title, 1.0], ["build", "Building %s" % title, 3.0]]
+	if warm:
+		steps.append(["warm", "Warming the shaders", 0.3])
+	steps.append(["first", "The first look", 0.15])
+	var i_warm := 2 if warm else -1
+	var i_first := steps.size() - 1
+	ls.setup(steps)
 	ls.begin(0)
 	await tree.process_frame
 	await tree.process_frame
 	var t0 := Time.get_ticks_msec()
-	var packed: PackedScene = ResourceLoader.load(path, "PackedScene") as PackedScene
+	var got: Dictionary = await load_threaded(tree, path, "PackedScene", func(f: float) -> void: ls.progress(0, f))
+	var packed: PackedScene = got["res"] as PackedScene
 	ls.done(0, Time.get_ticks_msec() - t0)
 	if packed == null:
-		push_error("scene_loader: could not load " + path)
+		push_error("scene_loader: could not load %s (%s)" % [path, str(got["error"])])
 		tree.change_scene_to_file("res://gallery.tscn")
 		return
 	var inst := packed.instantiate()
@@ -71,10 +150,16 @@ func _load() -> void:
 	tree.root.add_child(inst)
 	tree.current_scene = inst
 	ls.done(1, Time.get_ticks_msec() - t1)
-	ls.begin(2)
+	if i_warm >= 0:
+		ls.begin(i_warm)
+		var tw := Time.get_ticks_msec()
+		var w: Node = KWarmup.warm(self, inst, {"screen": ls, "step": i_warm})
+		await w.finished
+		ls.done(i_warm, Time.get_ticks_msec() - tw)
+	ls.begin(i_first)
 	var t2 := Time.get_ticks_msec()
 	await tree.process_frame
 	await tree.process_frame
-	ls.done(2, Time.get_ticks_msec() - t2)
+	ls.done(i_first, Time.get_ticks_msec() - t2)
 	ls.finish()
 	queue_free()

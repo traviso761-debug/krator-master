@@ -12,7 +12,17 @@ extends RefCounted
 ##   plan_rooms(L, ...)      the lot's open rooms furnished by their kind (XaFurnish.plan_lot calls it)
 
 const PATH := "res://data/xanadu/rooms/xanadu-rooms.json"
+const EXTRA_PATHS: Array[String] = [
+	"res://data/lower-lake-survey/lower-lake-rooms.json",
+]
 const MIN_OPEN := 0.5
+## Scrap houses whose rooms the records call solid though they stand empty behind open doors (measured on the pack's faces,
+## 2026-12-23): the probe counts the walls a ray crosses, and this kit draws many as single sheets. Each with the rooms that do
+## stay shut: the court's stair drum and the bath's back rooms have a wall across them, a tank's loft no way up, and the kit draws no
+## floor in a silo's upper room nor in the tower over its first storey, and no stair there.
+const SCRAP_OPEN := {"xa_scrap_bazaar": [], "xa_scrap_hull": [], "xa_scrap_shacks": [], "xa_scrap_tank_house": ["xa_scrap_tank_house.top"], "xa_scrap_silos": ["xa_scrap_silos.silo1.bedroom"],
+	"xa_scrap_tower": ["xa_scrap_tower.tower.barracks", "xa_scrap_tower.tower.store", "xa_scrap_tower.tower.barracks2",
+		"xa_scrap_tower.tower.store2", "xa_scrap_tower.tower.barracks3", "xa_scrap_tower.tower.xa_prism_work"], "xa_scrap_court": ["xa_scrap_court.drum"], "xa_scrap_bath": ["xa_scrap_bath.wash", "xa_scrap_bath.hot"]}
 const FLOOR_T := 0.2      # a storey's floor slab under its walking surface
 const STAIR_T := 0.25     # a flight's slab under its pitch line
 const ROOM_PAD := 0.12    # a room's furnished box inside its poly (the plaster and the skirting)
@@ -39,6 +49,19 @@ static func items() -> Dictionary:
 			var j: Variant = JSON.parse_string(FileAccess.get_file_as_string(PATH))
 			if j is Dictionary:
 				_doc = j
+		var base_items: Dictionary = (_doc.get("items", {}) as Dictionary).duplicate()
+		for ep: String in EXTRA_PATHS:
+			if not FileAccess.file_exists(ep):
+				continue
+			var ej: Variant = JSON.parse_string(FileAccess.get_file_as_string(ep))
+			if ej is Dictionary:
+				var eitems: Dictionary = (ej as Dictionary).get("items", {})
+				for ek: Variant in eitems.keys():
+					base_items[ek] = eitems[ek]
+		for key: String in SCRAP_OPEN:
+			for R: Dictionary in (base_items.get(key, {}) as Dictionary).get("rooms", []):
+				R["open"] = not str(R["id"]) in (SCRAP_OPEN[key] as Array)
+		_doc["items"] = base_items
 	var res: Dictionary = _doc.get("items", {})
 	_mutex.unlock()
 	return res
@@ -80,6 +103,8 @@ static func walkable(key: String, v: int = 0) -> bool:
 			return false   # never probed: not in a hollow pack
 		if bool(R["open"]):
 			n_open += 1
+	if SCRAP_OPEN.has(key):
+		return n_open > 0          # (the bath's great hall, though its back rooms are shut)
 	return float(n_open) >= MIN_OPEN * float(rooms.size())
 
 
@@ -250,6 +275,73 @@ static func room_boxes(R: Dictionary) -> Array:
 		var q: Array = q_v
 		out.append([float(q[0]) + ROOM_PAD, y, float(q[1]) + ROOM_PAD, float(q[2]) - ROOM_PAD, y1, float(q[3]) - ROOM_PAD])
 	return out if not out.is_empty() else [room_box(R)]
+
+
+## the largest box inside a round room's slices (a drum's rects are strips 0.3-1.3 m deep, none of which takes a piece by
+## itself): over each run of slices touching in v, the box their common u span makes; [] when none is MIN_SIDE both ways.
+## XaFurnish takes it only for a room none of whose room_boxes takes a piece (2026-12-16: the scrap drum houses)
+## keep ([u, v, half_u, half_v], keepouts below): each candidate cut clear of them first (the larger side kept), so a door's
+## swing that fills the biggest box leaves the strip beside it (2026-12-17: the bunk drum, 2.4 x 1.8 m, its door's swing over
+## every place a 2 m bunk lay; the west wall's 1.0 x 2.1 m strip takes it). need: a piece the box must take, either way round
+## (the bed: the widest box may be 5 cm too narrow for it where a box one slice shorter is not)
+## pad: the plaster kept off the wall (ROOM_PAD; the bunk drum's retry takes 4 cm against its sheet-steel wall, where 12 left
+## no box its 1 x 2.15 m pallet fits with plan_room's 5 cm round it)
+static func inscribed_box(R: Dictionary, min_side: float = 1.6, keep: Array = [], need := Vector2.ZERO, pad := ROOM_PAD) -> Array:
+	if not R.has("rects"):
+		return []
+	var rs: Array = (R["rects"] as Array).duplicate()
+	rs.sort_custom(func(a: Array, b: Array) -> bool: return float(a[1]) < float(b[1]))
+	var best: Array = []
+	var best_a := 0.0
+	var y: float = float(R["y"])
+	for i in range(rs.size()):
+		var u0: float = float(rs[i][0])
+		var u1: float = float(rs[i][2])
+		var v1: float = float(rs[i][3])
+		for j in range(i, rs.size()):
+			if j > i:
+				if float(rs[j][1]) > v1 + 0.02:
+					break
+				u0 = maxf(u0, float(rs[j][0]))
+				u1 = minf(u1, float(rs[j][2]))
+				v1 = maxf(v1, float(rs[j][3]))
+			var bx := _clear_of([u0 + pad, float(rs[i][1]) + pad, u1 - pad, v1 - pad], keep, min_side)
+			if bx.is_empty():
+				continue
+			var w := float(bx[2]) - float(bx[0])
+			var d := float(bx[3]) - float(bx[1])
+			var takes := need == Vector2.ZERO or (w >= need.x - 0.02 and d >= need.y - 0.02) or (w >= need.y - 0.02 and d >= need.x - 0.02)
+			if takes and w >= min_side and d >= min_side and w * d > best_a:
+				best_a = w * d
+				best = [float(bx[0]), y, float(bx[1]), float(bx[2]), y + float(R["h"]), float(bx[3])]
+	return best
+
+
+## a box [u0, v0, u1, v1] cut clear of each keepout it meets: of the four sides left round the keepout, the largest with both
+## sides min_side or more ([] when none)
+static func _clear_of(bx: Array, keep: Array, min_side: float) -> Array:
+	var b := bx.duplicate()
+	for k_v: Variant in keep:
+		var k: Array = k_v
+		var k0u := float(k[0]) - float(k[2])
+		var k1u := float(k[0]) + float(k[2])
+		var k0v := float(k[1]) - float(k[3])
+		var k1v := float(k[1]) + float(k[3])
+		if k1u <= float(b[0]) or k0u >= float(b[2]) or k1v <= float(b[1]) or k0v >= float(b[3]):
+			continue
+		var best: Array = []
+		var ba := 0.0
+		for c: Array in [[b[0], b[1], minf(b[2], k0u), b[3]], [maxf(b[0], k1u), b[1], b[2], b[3]],
+				[b[0], b[1], b[2], minf(b[3], k0v)], [b[0], maxf(b[1], k1v), b[2], b[3]]]:
+			var w := float(c[2]) - float(c[0])
+			var d := float(c[3]) - float(c[1])
+			if w >= min_side - 1e-6 and d >= min_side - 1e-6 and w * d > ba:
+				ba = w * d
+				best = c
+		if best.is_empty():
+			return []
+		b = best
+	return b
 
 
 ## what a piece in this room must keep clear of, as [u, v, half_u, half_v]: its doors' swing (1.4 m into the room each side

@@ -64,7 +64,70 @@ func load_data() -> bool:
 				stats["variants_to_0"] += 1
 			else:
 				stats["lots_unpacked"] += 1
+	_add_venue_lots()
 	return true
+
+
+## the systemic venues (settlements/ALL-BUILDS-REBUILD-PLAN.md Queue 3 rows for Kautoa and Valapo; MONASTERY-NETWORK-SCOPE.md
+## HM-12), laid here so the page's export keeps them: civic lots, which the ward plan keeps as they stand (isles/is_wards.gd
+## KEEP_CLS) and plans its compounds round. Each on ground the plan leaves free (2026-12-15 probe on Kautoa's ward plan and
+## Valapo's laid plan: no lot, way, green, wall or berth within 2 m); y is set on the ground at build (_seat_venues). The
+## sim makes each a place of the page's kind (isles/is_sim_layer.gd _add_venue_places): the legation an embassy residence
+## like the page's envoys' compounds, the court a hall, the chapterhouse a temple, the bonded warehouse and the smuggler's
+## cellar stores. Stand-ins: the Iziz legation is the Dalab-built Izizian embassy (no Iziz legation piece), the cove cellar
+## the Ring Sea pirates' smuggler vault; the Royal Kava Court is the palace kit's council pavilion, the HM-12 scriptorium the
+## Sumba great uma (the scope's islanders spire-roofed house), Valapo's bonded warehouse the West harbour godown.
+## Kautoa's are laid on the ward plan only: the JS plan (--plan=js) has no free ground for them.
+const VENUES := {
+	"kautoa": [
+		{"id": "Kautoa.venue.legation", "kit": "dalab", "key": "dalab_embassy_iziz", "venue": "foreign_legation", "kind": "residence", "name": "Izizian Legation", "x": 854.0, "z": 1036.0, "ry": 0.6, "w": 34.0, "d": 32.0, "h": 15.0},
+		{"id": "Kautoa.venue.court", "kit": "islanders", "key": "ip-pavilion", "venue": "magistrate_court", "kind": "hall", "name": "Royal Kava Court", "x": 420.0, "z": 1330.0, "ry": 0.6, "w": 11.0, "d": 14.0, "h": 17.0},
+		{"id": "Kautoa.venue.chapter", "kit": "islanders", "key": "ie-house-great", "venue": "order_chapterhouse", "kind": "temple", "name": "HM-12 Order Chapterhouse (Sumba spire scriptorium)", "x": 316.0, "z": 814.0, "ry": 0.6, "w": 19.0, "d": 20.0, "h": 23.0},
+		{"id": "Kautoa.venue.smuggler", "kit": "ringsea-pirates", "key": "pir-smuggler-vault", "venue": "smuggler_cellar", "kind": "warehouse", "name": "PF-01 Hooked-Sun Cove Cellar", "x": 1774.0, "z": 1060.0, "ry": 0.0, "w": 16.8, "d": 14.8, "h": 10.2},
+	],
+	"valapo": [
+		{"id": "Valapo.venue.bonded", "kit": "islanders", "key": "iw-godown", "venue": "bonded_warehouse", "kind": "warehouse", "name": "Bonded Sea-Trade Warehouse", "x": 82.0, "z": -1734.0, "ry": -0.87, "w": 18.0, "d": 24.0, "h": 15.5},
+	],
+}
+
+
+func _add_venue_lots() -> void:
+	if town_id == "kautoa" and OS.get_cmdline_user_args().has("--plan=js"):
+		return
+	var lots: Array = laid.get("lots", [])
+	var have := {}
+	for L_v: Variant in lots:
+		have[str((L_v as Dictionary)["id"])] = true
+	for V_v: Variant in (VENUES.get(town_id, []) as Array):
+		var V: Dictionary = (V_v as Dictionary).duplicate()
+		if have.has(str(V["id"])):
+			continue
+		V["v"] = 0
+		V["cls"] = "civic"
+		V["role"] = str(V["venue"]).replace("_", " ")
+		V["district"] = "venue"
+		V["wealth"] = 1
+		lots.append(V)
+	laid["lots"] = lots
+
+
+## each venue's base at the highest ground under it + 0.05 (the page's stance; the footing reaches down past the lowest)
+func _seat_venues() -> void:
+	if ground == null:
+		return
+	for L_v: Variant in (laid.get("lots", []) as Array):
+		var L: Dictionary = L_v
+		if str(L.get("venue", "")) == "" or L.get("y") != null:
+			continue
+		var ry: float = float(L["ry"])
+		var hi := -INF
+		for iu in range(3):
+			for iv in range(3):
+				var u: float = (iu * 0.5 - 0.5) * float(L["w"])
+				var v: float = (iv * 0.5 - 0.5) * float(L["d"])
+				hi = maxf(hi, _gy(float(L["x"]) + u * cos(ry) + v * sin(ry), float(L["z"]) - u * sin(ry) + v * cos(ry)))
+		L["y"] = snappedf(hi + 0.05, 0.01)
+	_lots_cache = []
 
 
 ## every building's solid footprint box, kept so the walk-in pass (isles/is_walk_in.gd) can switch it off near the walker
@@ -135,6 +198,7 @@ func _plan_lots() -> Array:
 func build_all(town_root: Node3D, wall_root: Node3D, flora_root: Node3D, water_root: Node3D) -> void:
 	if plan_kind == "":
 		plan_kind = "wards" if town_id == "kautoa" and not OS.get_cmdline_user_args().has("--plan=js") else "js"
+	_seat_venues()
 	if plan_kind == "wards":
 		var t1 := Time.get_ticks_msec()
 		var W := IsWards.new()

@@ -1118,7 +1118,7 @@ func step(dt: float, sampler: RefCounted, _cam_pos: Vector3) -> void:
 		if mode == "vigil":
 			# Sapient Two-Snout family standing round the ancestral bone heap & melon cache, shifting weight & gesturing with twin trunks!
 			var gh_v := float(sampler.call("terrain_h", home.x, home.z))
-			n.global_position = Vector3(home.x, gh_v, home.z)
+			n.position = Vector3(home.x, gh_v, home.z)
 			var lt: Vector3 = rec.get("look_target", home + Vector3.FORWARD)
 			var yaw_v := atan2(lt.x - home.x, lt.z - home.z) + 0.05 * sin(t * 0.4 + ph)
 			n.rotation = Vector3(0.0, yaw_v, 0.015 * sin(t * 0.55 + ph))
@@ -1130,7 +1130,7 @@ func step(dt: float, sampler: RefCounted, _cam_pos: Vector3) -> void:
 		elif mode == "stationary_browser":
 			# Rearing 8.4 m Giant Ground Sloth planted on hind tripod, reaching up & pulling browse-line branches!
 			var gh_s := float(sampler.call("terrain_h", home.x, home.z))
-			n.global_position = Vector3(home.x, gh_s, home.z)
+			n.position = Vector3(home.x, gh_s, home.z)
 			n.rotation = Vector3(0.03 * sin(t * 0.6 + ph), ph * 1.9, 0.02 * cos(t * 0.5 + ph))
 			if rec["arm_l"] != null:
 				(rec["arm_l"] as Node3D).rotation = Vector3(-0.32 + 0.24 * sin(t * 1.05 + ph), 0.10 * cos(t * 0.8 + ph), 0.0)
@@ -1153,7 +1153,7 @@ func step(dt: float, sampler: RefCounted, _cam_pos: Vector3) -> void:
 				wz = home.z
 				gh = float(sampler.call("terrain_h", wx, wz))
 			var nrm: Vector3 = sampler.call("terrain_normal", wx, wz, 2.2)
-			n.global_position = Vector3(wx, gh, wz)
+			n.position = Vector3(wx, gh, wz)
 			var yaw := atan2(-sin(ang) * orb, cos(ang) * orb * 0.84)
 			n.rotation = Vector3(nrm.z * 0.22, yaw, -nrm.x * 0.22)
 

@@ -35,6 +35,11 @@ static var _index := {}        # the stat index: path -> [size, modified, md5, h
 static var _index_loaded := false
 static var _index_dirty := false
 static var _tmp := 0
+# the read log (krator/kbuild_cache.gd: the files a cached build read, checked again before its entry is used): on while
+# a log_begin() is open, every map file image_file() reads is noted (another thread's reads too: a dependency too many
+# only rebuilds an entry once more)
+static var _log_on := 0
+static var _log := {}
 
 
 static func enabled() -> bool:
@@ -216,6 +221,8 @@ static func resolve_lfs_path(path: String) -> String:
 static func image_file(path: String, role := "albedo", rgba8 := false) -> Image:
 	if not FileAccess.file_exists(path):
 		return null
+	if _log_on > 0:
+		note_read(path)
 	var eff_path := resolve_lfs_path(path)
 	var mode := KratorKmat.vram_mode()
 	var cached := enabled() and mode != "none"   # uncompressed, a map is quicker to decode than to read back at four bytes a pixel
@@ -239,10 +246,79 @@ static func image_file(path: String, role := "albedo", rgba8 := false) -> Image:
 	return out
 
 
+static func note_read(path: String) -> void:
+	_mx.lock()
+	if _log_on > 0:
+		_log[path] = true
+	_mx.unlock()
+
+
+static func log_begin() -> void:
+	_mx.lock()
+	_log_on += 1
+	_mx.unlock()
+
+
+## the files read since log_begin() (the log is cleared once the last log_begin() is closed)
+static func log_end() -> PackedStringArray:
+	_mx.lock()
+	_log_on = maxi(_log_on - 1, 0)
+	var out := PackedStringArray(_log.keys())
+	if _log_on == 0:
+		_log = {}
+	_mx.unlock()
+	return out
+
+
 # the same as a texture
 static func texture_file(path: String, role := "albedo") -> ImageTexture:
 	var img := image_file(path, role)
-	return ImageTexture.create_from_image(img) if img != null else null
+	if img == null:
+		return null
+	var t := ImageTexture.create_from_image(img)
+	upload_throttle(img.get_data_size())
+	return t
+
+
+# ---- uploads from a worker (perf, 2026-12-14) ---------------------------------------------------------------------------
+# A texture or mesh a worker makes reaches the GPU on the main thread: the render server runs the worker's calls when it
+# next flushes, all of them in that one frame. A lake town's first build loaded the furniture pack's maps and meshes on its
+# worker and the frame that flushed them took 265-311 ms. A worker that has queued UPLOAD_BUDGET bytes in this frame waits
+# for the next one (at most UPLOAD_WAIT_MS), so each frame flushes a slice. Never on the main thread (a main-thread load
+# blocks no frame but its own), and not headless (no GPU behind the server, and a test's main thread may be waiting on the
+# worker).
+const UPLOAD_BUDGET := 16 * 1024 * 1024
+const UPLOAD_WAIT_MS := 100
+static var _up_frame := -1
+static var _up_bytes := 0
+
+
+# about what a surface's arrays put on the GPU: its vertices at a typical stride and its indices
+static func mesh_bytes(arrays: Array) -> int:
+	if arrays.size() <= Mesh.ARRAY_INDEX or not (arrays[Mesh.ARRAY_VERTEX] is PackedVector3Array):
+		return 0
+	var n := (arrays[Mesh.ARRAY_VERTEX] as PackedVector3Array).size() * 48
+	if arrays[Mesh.ARRAY_INDEX] is PackedInt32Array:
+		n += (arrays[Mesh.ARRAY_INDEX] as PackedInt32Array).size() * 4
+	return n
+
+
+static func upload_throttle(bytes: int) -> void:
+	if bytes <= 0 or OS.get_thread_caller_id() == OS.get_main_thread_id() or DisplayServer.get_name() == "headless":
+		return
+	var f := Engine.get_process_frames()
+	_mx.lock()
+	if f != _up_frame:
+		_up_frame = f
+		_up_bytes = 0
+	_up_bytes += bytes
+	var over := _up_bytes > UPLOAD_BUDGET
+	_mx.unlock()
+	if not over:
+		return
+	var t0 := Time.get_ticks_msec()
+	while Engine.get_process_frames() == f and Time.get_ticks_msec() - t0 < UPLOAD_WAIT_MS:
+		OS.delay_msec(1)
 
 
 # decode, mipmaps, compression: what a load did before the cook, and what a miss does

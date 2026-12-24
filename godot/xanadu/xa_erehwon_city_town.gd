@@ -9,6 +9,8 @@ extends RefCounted
 ##      with flush dressed-ashlar garden terrace skirts and walkable paving/gate colliders;
 ##   3. Watercraft fleet (`Boats`: Sultan's `xa_barge`, `xa_lake_barge`, `xa_launch`, `xa_dugout`) moored at `-520.0 m`;
 ##   4. Flowing Alph Meltwater Stream water surface (`AlphStream`);
+##   4b. The timber port (`Port`, krator/docks/kdocks.gd on the Modular Wooden Docks): a wharf along the shore between and
+##      beside the stone quays, on support frames into the bed, finger piers out, boats moored along them;
 ##   5. All 33 urban animated `KratorHeroStationRig` stations (`HeroStations`) and 31 cultural/diplomatic/pilgrimage/cargo
 ##      setpieces & fauna (`Setpieces`), plus oil-dynamo avenue streetlamps (`T.lit.s57bkv9741 = 0.35`).
 ## (The Caves of Ice `er.caves` is mounted independently via `res://xanadu/xa_caves_of_ice_mount.gd`.)
@@ -16,6 +18,7 @@ extends RefCounted
 const XsLakeTownBuild := preload("res://xsphere/xs_lake_town_build.gd")
 const XaPbrMaterials := preload("res://xanadu/xa_pbr_materials.gd")
 const XaCavesOfIceTown := preload("res://xanadu/xa_caves_of_ice_town.gd")
+const KDocks := preload("res://krator/docks/kdocks.gd")
 const FLOW_SHADER := preload("res://shaders/water_flow.gdshader")
 
 const DATA_DIR := "res://data/erehwon-city"
@@ -128,6 +131,17 @@ static func warm_materials() -> void:
 func build(parent: Node3D, p_city: KratorMultikitCity = null, ext_height: Callable = Callable()) -> Dictionary:
 	var t0 := Time.get_ticks_msec()
 	var h_fn: Callable = ext_height if ext_height.is_valid() else Callable(self, "height_at")
+	# --kit-prof: the ground's height asked through a counter (stats "laps": "height_calls", "height_ms"), the build's one
+	# thread its only caller
+	var h_prof := {"n": 0, "us": 0}
+	if OS.get_cmdline_user_args().has("--kit-prof"):
+		var h_inner := h_fn
+		h_fn = func(x: float, z: float) -> float:
+			var th := Time.get_ticks_usec()
+			var hv := float(h_inner.call(x, z))
+			h_prof["n"] += 1
+			h_prof["us"] += Time.get_ticks_usec() - th
+			return hv
 	var city: KratorMultikitCity = p_city if p_city != null else new_city()
 	var sp := split_lots()
 	var bldg_lots: Array = sp["buildings"]
@@ -147,12 +161,20 @@ func build(parent: Node3D, p_city: KratorMultikitCity = null, ext_height: Callab
 		elif bool(L.get("gate", false)):
 			L["y"] = float(h_fn.call(float(L["x"]), float(L["z"]))) + 0.04
 
+	# where the build's time goes, phase by phase (stats "laps", ms: the slow-load hunt, 2026-12-21)
+	var laps := {}
+	var tl := Time.get_ticks_msec()
+	laps["seat"] = tl - t0
 	var st := XsLakeTownBuild.build_buildings(parent, bldg_lots, city, h_fn, ways)
+	laps["buildings"] = Time.get_ticks_msec() - tl
+	tl = Time.get_ticks_msec()
 	var g_rep := _build_garden_tiles(parent, garden_lots, city, h_fn)
 	st["garden_lots_placed"] = int(g_rep.get("standing_lots", 0))
 	st["garden_massing_lots"] = int(g_rep.get("massing_lots", 0))
 	st["lots_placed"] = int(st.get("lots_placed", 0)) + int(st["garden_lots_placed"])
 	st["massing_lots"] = int(st.get("massing_lots", 0)) + int(st["garden_massing_lots"])
+	laps["gardens"] = Time.get_ticks_msec() - tl
+	tl = Time.get_ticks_msec()
 
 	var boats := boat_lots()
 	if not boats.is_empty():
@@ -163,14 +185,67 @@ func build(parent: Node3D, p_city: KratorMultikitCity = null, ext_height: Callab
 		st["boats_placed"] = int(brep.get("standing_lots", 0))
 		st["massing_lots"] = int(st["massing_lots"]) + int(brep.get("massing_lots", 0))
 
+	laps["boats"] = Time.get_ticks_msec() - tl
+	tl = Time.get_ticks_msec()
+	st["port"] = build_port(parent, h_fn, bldg_lots)
+	laps["port"] = Time.get_ticks_msec() - tl
+	tl = Time.get_ticks_msec()
 	st["ways"] = XsLakeTownBuild.build_ways(parent, ways, h_fn, bldg_lots)
+	laps["ways"] = Time.get_ticks_msec() - tl
+	tl = Time.get_ticks_msec()
 	st["alph_segments"] = _build_alph_stream(parent, h_fn)
 	st["stations"] = _build_stations(parent, h_fn)
 	st["setpieces"] = _build_setpieces(parent, h_fn)
 	st["lamps"] = _build_lamp_posts(parent, h_fn)
+	laps["alph, stations, setpieces, lamps"] = Time.get_ticks_msec() - tl
+	if int(h_prof["n"]) > 0:
+		laps["height_calls"] = h_prof["n"]
+		laps["height_ms"] = int(h_prof["us"]) / 1000
+	st["laps"] = laps
 	st["build_ms"] = Time.get_ticks_msec() - t0
 	stats = st
 	return st
+
+
+## the waterfront the port is laid along (the town's frame: the lake at -z): from the west beach past the quays, the
+## drydock and the boatshed to the fish racks, in PORT_SEG stretches so each follows its own shore
+const PORT_X := [-520.0, 720.0]
+const PORT_Z := -29.0
+const PORT_SEG := 96.0
+
+## the moored boats as lots, so no wharf or pier is laid over them (a barge's length along its local z)
+func _boat_keepouts() -> Array:
+	var out: Array = []
+	for b: Dictionary in boat_lots():
+		var long := 30.0 if str(b.get("key", "")).contains("barge") else 12.0
+		out.append({"key": "moored_" + str(b.get("key", "")), "x": b["x"], "z": b["z"], "ry": b.get("ry", 0.0), "w": 8.0, "d": long})
+	return out
+
+
+func port_plan(h_fn: Callable, bldg_lots: Array) -> Array:
+	var stretches: Array = []
+	var x := float(PORT_X[0])
+	while x < float(PORT_X[1]) - 1.0:
+		stretches.append({"a": Vector2(x, PORT_Z), "b": Vector2(minf(x + PORT_SEG, float(PORT_X[1])), PORT_Z), "lake": Vector2(0.0, -1.0)})
+		x += PORT_SEG
+	var lots := bldg_lots.duplicate()
+	lots.append_array(_boat_keepouts())
+	return KDocks.plan(stretches, lots, h_fn, LAKE_LVL, [])
+
+
+func build_port(parent: Node3D, h_fn: Callable, bldg_lots: Array) -> Dictionary:
+	var recs := port_plan(h_fn, bldg_lots)
+	if recs.is_empty():
+		return {"pieces": 0}
+	var root := Node3D.new()
+	root.name = "Port"
+	parent.add_child(root)
+	var n := KDocks.build(root, recs)
+	var lots := bldg_lots.duplicate()
+	lots.append_array(_boat_keepouts())
+	var A := KDocks.audit(recs, h_fn, LAKE_LVL, [], lots)
+	A["drawn"] = n
+	return A
 
 
 func _build_garden_tiles(parent: Node3D, garden_lots: Array, city: KratorMultikitCity, h_fn: Callable) -> Dictionary:
@@ -281,6 +356,9 @@ static func _append_box_tris(st: SurfaceTool, center_xz: Vector3, basis: Basis, 
 		st.set_uv(Vector2(0.0, 1.0)); st.add_vertex(p3)
 
 
+## the Alph's stream: one flowing ribbon down the laid line into the lake (krator/water_bake.gd stream_mesh: its current down
+## its heights, white water where it steps, narrows or runs over stones), 5.2 m of water 0.14 m over its bed, never under the
+## lake's level. Returns its rows (the box segments it was drawn as before had no current; --no-water-bake keeps an even one)
 func _build_alph_stream(parent: Node3D, h_fn: Callable) -> int:
 	var pts: Array = laid.get("alph_stream", [])
 	if pts.size() < 2:
@@ -288,37 +366,27 @@ func _build_alph_stream(parent: Node3D, h_fn: Callable) -> int:
 	var root := Node3D.new()
 	root.name = "AlphStream"
 	parent.add_child(root)
+	var surf := func(x: float, z: float) -> float:
+		return maxf(LAKE_LVL + 0.05, float(h_fn.call(x, z)) + 0.14)
+	var m := KWaterBake.stream_mesh(pts, 5.2, surf, h_fn, 3.0, 5, 0.10)
+	if m == null:
+		return 0
 	var mat := ShaderMaterial.new()
 	mat.shader = FLOW_SHADER
-	mat.set_shader_parameter("colour", Vector3(0.08, 0.36, 0.46))
+	mat.set_shader_parameter("shallow", Vector3(0.08, 0.36, 0.46))
+	mat.set_shader_parameter("deep", Vector3(0.015, 0.08, 0.11))
 	mat.set_shader_parameter("roughness", 0.06)
-	var cnt := 0
-	for k in range(1, pts.size()):
-		var a0 := Vector2(float(pts[k - 1][0]), float(pts[k - 1][1]))
-		var b0 := Vector2(float(pts[k][0]), float(pts[k][1]))
-		var total := a0.distance_to(b0)
-		var steps := maxi(1, int(ceil(total / 4.0)))
-		for s in range(steps):
-			var a := a0.lerp(b0, float(s) / float(steps))
-			var b := a0.lerp(b0, float(s + 1) / float(steps))
-			var seg_len := a.distance_to(b)
-			var mid := (a + b) * 0.5
-			var ya := maxf(LAKE_LVL + 0.05, float(h_fn.call(a.x, a.y)) + 0.14)
-			var yb := maxf(LAKE_LVL + 0.05, float(h_fn.call(b.x, b.y)) + 0.14)
-			var dy := ya - yb
-			var hyp := sqrt(seg_len * seg_len + dy * dy)
-			var dir := (b - a) / maxf(0.1, seg_len)
-			var yaw := atan2(dir.x, dir.y)
-			var pitch := atan2(dy, maxf(0.1, seg_len))
-			var mi := MeshInstance3D.new()
-			var qm := BoxMesh.new()
-			qm.size = Vector3(5.2, 0.14, hyp + 0.45)
-			mi.mesh = qm
-			mi.material_override = mat
-			mi.transform = Transform3D(Basis(Vector3.UP, yaw) * Basis(Vector3.RIGHT, pitch), Vector3(mid.x, (ya + yb) * 0.5, mid.y))
-			root.add_child(mi)
-			cnt += 1
-	return cnt
+	mat.set_shader_parameter("margin", 0.3)
+	mat.set_shader_parameter("use_bake", KWaterBake.on())
+	if m.has_meta("flow_tex"):
+		KWaterBake.flow_tex_material(mat, m.get_meta("flow_tex"))
+	var mi := MeshInstance3D.new()
+	mi.name = "StreamWater"
+	mi.mesh = m
+	mi.material_override = mat
+	mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	root.add_child(mi)
+	return m.surface_get_array_len(0) / 5
 
 
 func _build_stations(parent: Node3D, h_fn: Callable) -> int:
@@ -406,6 +474,9 @@ func _build_lamp_posts(parent: Node3D, h_fn: Callable) -> int:
 	post_mm.transform_format = MultiMesh.TRANSFORM_3D
 	var pm := CylinderMesh.new()
 	pm.top_radius = 0.055; pm.bottom_radius = 0.085; pm.height = 3.4
+	# a 9 cm post needs 10 sides, not Godot's 64 (the city block's 178 lamps drew 4 M primitives a frame across the
+	# shadow cascades, 2026-12-14)
+	pm.radial_segments = 10; pm.rings = 0
 	post_mm.mesh = pm
 	post_mm.instance_count = lamps.size()
 
@@ -413,6 +484,7 @@ func _build_lamp_posts(parent: Node3D, h_fn: Callable) -> int:
 	globe_mm.transform_format = MultiMesh.TRANSFORM_3D
 	var gm := SphereMesh.new()
 	gm.radius = 0.19; gm.height = 0.38
+	gm.radial_segments = 16; gm.rings = 8
 	globe_mm.mesh = gm
 	globe_mm.instance_count = lamps.size()
 
@@ -430,6 +502,7 @@ func _build_lamp_posts(parent: Node3D, h_fn: Callable) -> int:
 
 	var g_mi := MultiMeshInstance3D.new()
 	g_mi.name = "LampGlobes"; g_mi.multimesh = globe_mm; g_mi.material_override = mat_glass
+	g_mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF   # a lit glass globe casts no shadow
 	root.add_child(g_mi)
 	return lamps.size()
 
@@ -438,6 +511,13 @@ static func add_lamp_lights(parent: Node3D, p_laid: Dictionary, h_fn: Callable, 
 	var lamps: Array = p_laid.get("lamps", [])
 	if lamps.is_empty():
 		return
+	# every lamp lights the ground, walls and trees round it at night through the town's lamp map (krator/lamp_glow.gd,
+	# asset-pack study M3); the OmniLights below are the few real lights
+	var heads: Array = []
+	for lp_v: Variant in lamps:
+		var lq: Array = lp_v
+		heads.append(Vector3(float(lq[0]), float(h_fn.call(float(lq[0]), float(lq[1]))) + 3.55, float(lq[1])))
+	KLampGlow.attach(parent, heads)
 	var step := maxi(1, lamps.size() / maxi(1, max_lights))
 	var cnt := 0
 	for i in range(0, lamps.size(), step):

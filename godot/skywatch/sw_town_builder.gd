@@ -58,6 +58,23 @@ const NEEDED_PROTOS: Array[String] = [
 ]
 
 
+## the few pieces the town borrows from other packs, loaded into the same builder under their own kit's key: the Queue 3
+## transshipment yard's yak & pony draft-switch stables from the highland-rustic pack (the town is three parts rustic)
+const EXTRA_KIT_PROTOS: Array[String] = ["highlands-rustic:hl_rus_caravan_stables"]
+
+
+func _load_extra_kit_protos() -> void:
+	if kit_builder == null:
+		return
+	var want: Dictionary = {}
+	for ek: String in EXTRA_KIT_PROTOS:
+		want[ek + "#0"] = true
+	kit_builder.only_protos = want
+	for ek2: String in EXTRA_KIT_PROTOS:
+		kit_builder.ensure_kit(ek2.get_slice(":", 0))
+	kit_builder.only_protos = {}
+
+
 func _load_selected_jimjam_protos() -> void:
 	kit_builder = KratorMultikitCity.new("res://data/kits", "jimjam")
 	var glb_path: String = "res://data/kits/jimjam.glb"
@@ -147,6 +164,7 @@ func build_town(town_root: Node3D, people_root: Node3D, placards_root: Node3D, p
 	KratorDetail.apply({"detail": 0.55, "tangents": true})
 
 	_load_selected_jimjam_protos()
+	_load_extra_kit_protos()
 	town_light_rig = KitLighting.create_rig(town_root, "TownKitLights")
 	town_smoke_rig = KratorChimneySmoke.create_rig(town_root, "TownChimneySmoke")
 
@@ -848,7 +866,9 @@ func _spawn_jimjam_kit_piece(
 	is_landmark: bool,
 	extra_gate_clears: Array = []
 ) -> Node3D:
-	var pid: String = "jimjam:" + piece_key + "#0"
+	# a key with its own kit ("highlands-rustic:hl_rus_caravan_stables") is one of the EXTRA_KIT_PROTOS; bare keys are jimjam's
+	var kit_of: String = piece_key.get_slice(":", 0) if piece_key.contains(":") else "jimjam"
+	var pid: String = (piece_key if piece_key.contains(":") else "jimjam:" + piece_key) + "#0"
 	if kit_builder == null or not kit_builder.protos.has(pid):
 		return null
 
@@ -867,7 +887,9 @@ func _spawn_jimjam_kit_piece(
 	parent.add_child(lot_node)
 
 	var fam_label: String = "Caravan Town (Jimjam Kit)"
-	if piece_key.begins_with("jj_wall_"):
+	if kit_of != "jimjam":
+		fam_label = "Caravan Town (%s Kit)" % kit_of.capitalize()
+	elif piece_key.begins_with("jj_wall_"):
 		fam_label = "Town Fortifications (Jimjam Kit)"
 	elif piece_key.begins_with("jj_farm"):
 		fam_label = "Outlying Alpine Farms (Jimjam Kit)"
@@ -875,8 +897,8 @@ func _spawn_jimjam_kit_piece(
 	var rec: Dictionary = {
 		"id": lot_id,
 		"name": display_name,
-		"key": piece_key,
-		"kit_id": "jimjam",
+		"key": piece_key.get_slice(":", 1) if piece_key.contains(":") else piece_key,
+		"kit_id": kit_of,
 		"family": fam_label,
 		"culture": "jimjam",
 		"landmark": is_landmark,
@@ -1279,6 +1301,10 @@ func _build_south_highway_kraal(rural_grp: Node3D, placards_root: Node3D) -> voi
 	var whl_k: Node3D = _spawn_jimjam_kit_piece(rural_grp, "sw_kraal_wheelwright", "Chakkara-Vōrk (Pass Wheelwright, Farrier & Axle Forge)", "jj_shop_weapons", Vector3(hx_k + 21.5, yk, 366.5), -PI * 0.5, false)
 	if whl_k != null:
 		citadel._spawn_sign_board(whl_k, "Chakkara-Vōrk.", Vector3(0.0, 4.2, 4.2), 0.0)
+	# Queue 3 `transshipment_yard`: the 1.00 atm Yak Draft-Switch Corral, where caravan loads come off the lowland strings
+	# onto the pass's yak trains (highland-rustic caravan stables: the jimjam pack has no corral). Behind the booth and
+	# the wheelwright on the bench (`x = 34..47`), its stalls open west onto the highway through the gap between them.
+	_spawn_jimjam_kit_piece(rural_grp, "sw_yak_switch_corral", "Yākku-Māttu Kōral (Yak Draft-Switch Transshipment Corral)", "highlands-rustic:hl_rus_caravan_stables", Vector3(hx_k + 34.5, yk, 358.5), -PI * 0.5, true)
 	# Roadside draft-beast watering trough & hitching post along `x = hx_k + 11.2` (clear of `12 m` highway!)
 	var k_props := Node3D.new()
 	k_props.name = "SouthKraalTroughAndRails"

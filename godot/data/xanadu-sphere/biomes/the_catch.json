@@ -1,0 +1,119 @@
+{
+ "biome": "the catch",
+ "frame": "the sphere frame: drawn metres east and south of px 960,1540 (region scene_to_sphere)",
+ "box": [
+  -227600.0,
+  -93552.0,
+  -192832.0,
+  -62592.0
+ ],
+ "cell": 16.0,
+ "n": [
+  2173,
+  1935
+ ],
+ "scale": 16.0,
+ "encoding": "L8: 128 + signed distance / scale (negative inside), clamped",
+ "inside_cells": 1349799,
+ "neighbours": {
+  "(none)": 820,
+  "twins": 345,
+  "stalker range": 237,
+  "Ricochet Peaks": 121,
+  "SE outer wall": 39,
+  "godthrone": 39
+ },
+ "stations": {
+  "kolli": {
+   "px": [
+    1058,
+    1367
+   ],
+   "drawn": [
+    -214375.4,
+    -82098.4
+   ]
+  },
+  "arfwai": {
+   "px": [
+    1090,
+    1387
+   ],
+   "drawn": [
+    -211031.1,
+    -79820.8
+   ]
+  },
+  "stair": {
+   "px": [
+    1106,
+    1442
+   ],
+   "drawn": [
+    -209267.0,
+    -73813.3
+   ]
+  },
+  "bitta": {
+   "px": [
+    1088,
+    1455
+   ],
+   "drawn": [
+    -211049.9,
+    -72424.0
+   ]
+  },
+  "lasso": {
+   "px": [
+    1083,
+    1474
+   ],
+   "drawn": [
+    -211524.8,
+    -70339.7
+   ]
+  },
+  "salt-al-ban": {
+   "px": [
+    1035.36,
+    1392.28
+   ],
+   "drawn": [
+    -216582.7,
+    -79470.9
+   ]
+  },
+  "sand-sea": {
+   "px": [
+    1054.86,
+    1386.26
+   ],
+   "drawn": [
+    -214613.1,
+    -80036.0
+   ]
+  },
+  "white-dragon": {
+   "px": [
+    1034.424,
+    1391.376
+   ],
+   "drawn": [
+    -216683.0,
+    -79573.8
+   ]
+  },
+  "gills-candles": {
+   "px": [
+    1015.0,
+    1429.94
+   ],
+   "drawn": [
+    -218485.3,
+    -75416.7
+   ]
+  }
+ },
+ "tool": "openworld/xanadu-sphere/tools/bake_biome_mask.py"
+}

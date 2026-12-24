@@ -237,7 +237,12 @@ rules is in `references/working-rules-detail.md`.
 - **Verify, shared code & git**: spend GPU time last (Node tests & fast lints first); every new check gets a negative control (`T.neg`); opt-in fragments must report `0` in `tools/reach.py`; fetch `origin/main` first, stage explicit paths (never `git add -A`), and commit via `python3 tools/commit.py -F msg.txt`; a file still an LFS pointer mid-merge (`git lfs checkout` refuses during a merge) is fetched (`git lfs fetch origin <rev>`) and copied from `.git/lfs/objects/<oid[0:2]>/<oid[2:4]>/<oid>` into place.
 - **Openings, portals & arcades (sweeps 2026-12-07..08)**: cut merged shells at every planned door (`KDOORCUT`) and lay `userData.decor` surrounds on cut wall pieces (never over openings); widen central bays on 4-column porticos, half-step ring-veranda posts (`(k + 0.5)/n * TAU`), split forecourt pergolas clear of `x = 0`, recess ranges `>= 1.8 m` behind `{ open: true }` courtyard arcades, and never push rectangular spandrel boxes under pitched eaves (`references/modular-house-architecture.md` §§5–6).
 - **As-built checks, plans & shared names (sweep 2026-12-08)**: publish `globalThis.KBUILDCHECK[check][builder]` on plain loads (`storey-y`, `slabs-drawn`, `floor-undersides`, `decor-gaps`); keep one height generator (`pitch = slab + clear`), preserve `rng()` streams (`dnSkipRng`), and share cross-fragment helpers via `globalThis.X = globalThis.X || function(){...}` (never a second top-level `var`/`function` or `window.REG` re-declare; full rules in `references/working-rules-recent.md`).
+- **Kits that extend a kit (5ah, 5ai)**: wrap the host spec from the new page (LRMOD on `HLFR_MOD`, GEMOD on `YFMOD`, a patched getter only on that page) so `tools/reach.py` stays at one page; a plan is keyed by one id prefix wherever it is planned and furnished (the planner seeds from the id) and drawn round the placed plan, not one cached at the origin; a shared core one branch writes and others amend takes opt-in options only, and the merge takes their union.
+- **Parallel threads (5ah, 5ai)**: before numbering a PROMPTS-NEEDED section, a `core/hamlet/ext` row or a `core/camp` file, list `main` and the open branches (101 was taken three times in one day); a scope delivers numbered questions with defaults so one word from the owner settles them; run `check_stale` after a merge, since a page can read a file another branch changed.
+- **Cloud sessions (5ai)**: Godot 4.7.2 runs headless and renders on lavapipe under xvfb (`HANDOFF-PROJECT-LESSONS-2026-12-15.md` section 1); Python Playwright needs `pip install` and `KRATOR_CHROME=/opt/pw-browsers/chromium-1243/chrome-linux64/chrome`; no GPU lane, so say every verify was SwiftShader.
 - **Verify, shared code & git**: spend GPU time last (Node tests & fast lints first); every new check gets a negative control (`T.neg`); opt-in fragments must report `0` in `tools/reach.py`; run `tools/build.py <build>` one target per command and omit `'--vendor-check'` from vendor-free `build.py` scripts; fetch `origin/main` first, stage explicit paths (never `git add -A`), commit via `python3 tools/commit.py -F msg.txt`, and copy mid-merge LFS blobs from `.git/lfs/objects/` after `git lfs fetch`.
+- **Stands come from sight lines** (C-value over the eyes in front, clear of every opaque band, a cross-aisle where a band
+  cuts); a VIP box is one row behind a low parapet. (the Thunderdome, 2026-12-17)
 
 ## Story index
 
@@ -278,12 +283,17 @@ The build stories moved to `references/`, under their original letters.
 | 5ad | Godot-native Skywatch (`720` citizens, `0.00000` ledger, `0` box NPCs, `10` caravaneer + `4` Sasquatch tiers), social/family `Phases A–C`, Equinox *Silent Moot*, split-axle carts + rigged beasts + sequential headway, Character Creator + 3rd-person avatar, `nhighlands` 3D flora + 6-mode weather, 353-station polygon audit (`tiguantin`), and the Godot `.exe` / Great Biome Port master plan | `references/stories-rounds.md` |
 | 5af | One building on seven engines: the Order's chapterhouses (one record, one drawing against an adapter, a recording-adapter test, engine traps, subagent fan-out) | `references/stories-kits.md` |
 | 5ag | A capital on a hexagonal grid (Fulcrum's first ward, the Forbidden City, the Star Arcology): `KCITY.hex` combs, strips built as quay rows, `faceOf`, `core/lod` on a furnished page, and a modular kit bundled but not placed | `references/stories-settlements.md` |
+| 5ah | Five frontier tiers on `core/modhouse` in parallel threads, merged: shared lists, a cross-branch stale page, roof gaps, black voids, shared-wall stairs | `references/stories-rounds.md` (and `HANDOFF-FRONTIER-KITS.md`) |
+| 5ai | Forty threads in a week: sixteen outlaw camps on `KCAMP.outlawHQ`, captured modular packs in Godot, ruin props, the Twins relief; Godot and Playwright in the cloud container | `references/stories-rounds.md` (and `HANDOFF-PROJECT-LESSONS-2026-12-15.md`) |
 
 ## 6. A second settlement in the same world: fork, don't restart
 
 Fork the finished tree: keep the engine fragments, rewrite layout and massing, keep the old contract names, swap the
 invariants for the new brief's, re-shoot every preset after the merge, assert route sanity (not only connectivity),
 and keep a `KNOWN_ISSUES.md` the build prints. `references/forking-a-world.md`.
+Share the village layout code between provinces (Theodiga's `settlements/theodiga/world/village_kit.js` serves Viridian
+too) and prove the first province rebuilds to the same bytes after the split; give each estate its own mount and bake.
+(sweep 2026-12-17)
 
 ## 7. Devtools the user will actually use
 

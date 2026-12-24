@@ -65,6 +65,40 @@
     "sourceMean": 0.3718
    }
   },
+  "basalt": {
+   "breakup": {
+    "cell": 5,
+    "macro": 0.14,
+    "mix": 0.5
+   },
+   "card": false,
+   "files": {
+    "map": "basalt.albedo.webp",
+    "normalMap": "basalt.normal.webp",
+    "roughnessMap": "basalt.rough.webp"
+   },
+   "lib": "rock.basalt.vesicular",
+   "metal": 0,
+   "normalScale": 1.0,
+   "roughLift": 0.5,
+   "scale": [
+    3.0,
+    3.0
+   ],
+   "size": 512,
+   "source": {
+    "albedo": "654dab235239c4db6aeaa87c311a6e6751e02ac7",
+    "normal": "b4baee6c1bcc17183e90f8a3fdb55969e297fbbf",
+    "roughness": "ec4af55e04f8ab2fd2dc4f0bf2785734c3362882"
+   },
+   "specular": 0.25,
+   "tint": {
+    "contrast": 1.0,
+    "keep": 0.15,
+    "mean": 0.599,
+    "sourceMean": 0.3813
+   }
+  },
   "basket": {
    "breakup": null,
    "card": false,
@@ -84,7 +118,7 @@
    "size": 512,
    "source": {
     "albedo": "f9876142926e0362ac5f071434d2150c29c6ea8c",
-    "normal": "23f3f23ed098f94dd255579afa21d222508c92df",
+    "normal": "a8dfb5436cf768561781acd36b12cffa5494209d",
     "roughness": "750847f106d168853cbf30a74effd85f46433317"
    },
    "specular": 0.2,
@@ -182,7 +216,7 @@
    "size": 512,
    "source": {
     "albedo": "be95b29326cc8fd0861cf24657635eb9598fbff0",
-    "normal": "a2d95881455c7caca5f362f242122b97423692b1",
+    "normal": "13c62d4cab2d757e8ae1b269b88924c07c16c034",
     "roughness": "ba161c35beefd0a18729386f27ea0ed9093a56d9"
    },
    "specular": 0.25,
@@ -225,6 +259,40 @@
     "keep": 0.15,
     "mean": 0.585,
     "sourceMean": 0.4741
+   }
+  },
+  "felt": {
+   "breakup": {
+    "cell": 4,
+    "macro": 0.06,
+    "mix": 0.35
+   },
+   "card": false,
+   "files": {
+    "map": "felt.albedo.webp",
+    "normalMap": "felt.normal.webp",
+    "roughnessMap": "felt.rough.webp"
+   },
+   "lib": "cloth.felt.boiled",
+   "metal": 0.0,
+   "normalScale": 1.0,
+   "roughLift": 0.3,
+   "scale": [
+    2.0,
+    2.0
+   ],
+   "size": 512,
+   "source": {
+    "albedo": "03124f0071c07b89a99f1f0a55ea2c9599de7c79",
+    "normal": "52a38d82e6afdacd56297a44769fbe6c5c0b16b9",
+    "roughness": "35553ac728d07ce5f16ca05841c7ce68374a2f41"
+   },
+   "specular": 0.1,
+   "tint": {
+    "contrast": 1.0,
+    "keep": 0.0,
+    "mean": 0.749,
+    "sourceMean": 0.5299
    }
   },
   "fl-adobe": {
@@ -348,7 +416,7 @@
    "size": 512,
    "source": {
     "albedo": "c65fb71a390d53f33eed4ee01b6e06e3f7f05fc8",
-    "normal": "12eed2b419581527c9aa0d60ce43c94c1d2760be",
+    "normal": "eece22775f3fa97213af9c57dd49eb0eb156856f",
     "roughness": "82c9030d3e336f7c5ae0d1f93380275fff621693"
    },
    "specular": 0.5,
@@ -382,7 +450,7 @@
    "size": 512,
    "source": {
     "albedo": "7575713f975b1ffbc32efe6d796fef61e22eb1d0",
-    "normal": "01f06b45736af75261fbd658e320221d5a452553",
+    "normal": "51329d0449efee63a9a0aa49212403d4e026711f",
     "roughness": "4b1e7dce5a90f4ab6debc99167db7a551da7ccf3"
    },
    "specular": 0.5,
@@ -412,7 +480,7 @@
    "size": 512,
    "source": {
     "albedo": "09f8001cbfee902373d90d9193882ef69a1ee51a",
-    "normal": "e8321f09231aae068fd6e8a56fef6eed0a133c1f",
+    "normal": "218f28a917c18079f41dba343987928bf7f536c9",
     "roughness": "c49d762f6aff809a86589666338e7697d94d2625"
    },
    "specular": 0.2,
@@ -442,7 +510,7 @@
    "size": 512,
    "source": {
     "albedo": "ed944a299456049ba0f89c222bd336344ce940ff",
-    "normal": "745d87fbd80547b48fefe2bdc726727386aa1c1b",
+    "normal": "6d9b9aeaa25818bf52c75c629ef1c8680623b758",
     "roughness": "bbbf4fd48f9fdf9bf7350385cb3452b745674a60"
    },
    "specular": 0.25,
@@ -521,6 +589,40 @@
     "sourceMean": 0.6634
    }
   },
+  "rammed": {
+   "breakup": {
+    "cell": 5,
+    "macro": 0.08,
+    "mix": 0.5
+   },
+   "card": false,
+   "files": {
+    "map": "rammed.albedo.webp",
+    "normalMap": "rammed.normal.webp",
+    "roughnessMap": "rammed.rough.webp"
+   },
+   "lib": "earth.rammed",
+   "metal": 0,
+   "normalScale": 1.0,
+   "roughLift": 0.45,
+   "scale": [
+    3.0,
+    3.0
+   ],
+   "size": 512,
+   "source": {
+    "albedo": "f5a475298c9d73ae4975763764c0ab7007de11c6",
+    "normal": "fa5b6f47f339978d28943c688ed186f39bb997af",
+    "roughness": "1027bebff6000ad62b31b34c57acff9747ef44c1"
+   },
+   "specular": 0.2,
+   "tint": {
+    "contrast": 1.0,
+    "keep": 0.0,
+    "mean": 0.707,
+    "sourceMean": 0.5917
+   }
+  },
   "reedmat": {
    "breakup": null,
    "card": false,
@@ -570,7 +672,7 @@
    "size": 512,
    "source": {
     "albedo": "e5e0c5cc01f8e4449e2313e92b66da0c386b2af2",
-    "normal": "5f5bddbd56fa0eb4c6598a07756f836affec94e9",
+    "normal": "a2bfc0f91d2ca561e9340d970153dc7fe8aef978",
     "roughness": "3dfbaea8d5cccdf76e4bb8852df0c70fb524d90e"
    },
    "specular": 0.2,
@@ -634,7 +736,7 @@
    "size": 512,
    "source": {
     "albedo": "60993588ba6b36c7a15786a083d7cf0ccffeedf6",
-    "normal": "6ce10ff947887aeacc88cfadff1c136cc7495dca",
+    "normal": "c7fc02deb6711f48338afb7731fcdbb59e6c9d40",
     "roughness": "bcffccaad29b20b5a57cd7b95a8b4149a3ec2dc5"
    },
    "specular": 0.1,
@@ -770,7 +872,7 @@
    "size": 512,
    "source": {
     "albedo": "5d9ea285fa20ada179de84ce04beddcf456cedca",
-    "normal": "89f653a5dec2605bab88323515484af2d7a62b21",
+    "normal": "903462b1f32003f3ef73c65a040e249e8deae91f",
     "roughness": "d90ec8a9e3b4ff0e903c0cf149f0cc76a63d39ea"
    },
    "specular": 0.3,
@@ -779,6 +881,40 @@
     "keep": 0.25,
     "mean": 0.694,
     "sourceMean": 0.3951
+   }
+  },
+  "turf": {
+   "breakup": {
+    "cell": 5,
+    "macro": 0.12,
+    "mix": 0.55
+   },
+   "card": false,
+   "files": {
+    "map": "turf.albedo.webp",
+    "normalMap": "turf.normal.webp",
+    "roughnessMap": "turf.rough.webp"
+   },
+   "lib": "roof.turf",
+   "metal": 0,
+   "normalScale": 1.0,
+   "roughLift": 0.35,
+   "scale": [
+    2.5,
+    2.5
+   ],
+   "size": 512,
+   "source": {
+    "albedo": "e5405e2c91125d534c1ac98f9b5af08636a163fe",
+    "normal": "59c4e05ed5ad95ad6e4fc6e692eee72d1fd83c83",
+    "roughness": "018fe1a6ca71a2c15adf9665d7d8e9443a34bc50"
+   },
+   "specular": 0.15,
+   "tint": {
+    "contrast": 1.0,
+    "keep": 0.0,
+    "mean": 0.641,
+    "sourceMean": 0.4699
    }
   }
  },

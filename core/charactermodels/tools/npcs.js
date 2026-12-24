@@ -3,6 +3,7 @@
 // output array, each with the seed it was drawn from (KCHAR.stranger(seed, kit, people) redraws it).
 //   node tools/npcs.js [--people <id>] [--count 20] [--seed 1] [--body mpfb_male|mpfb_female|both] > npcs.json
 //   node tools/npcs.js --list          # the peoples (data/peoples.json)
+//   --children yes|<share>               # a share drawn as the people's children (yes: its children block's share; CHILDREN.md)
 var path = require('path'), fs = require('fs');
 var HERE = path.join(__dirname, '..');
 require(path.join(HERE, '..', '..', 'core', 'rand', '08-core-rand.js')); global.KRAND = globalThis.KRAND;
@@ -22,5 +23,5 @@ if(opt.people){
 }
 var kits = {};
 (opt.body === 'both' ? ['mpfb_male', 'mpfb_female'] : [opt.body]).forEach(function(b){ kits[b] = J(b, 'kit.json'); });
-var out = KCHAR.crowd(+opt.seed, +opt.count, kits, people);
+var out = KCHAR.crowd(+opt.seed, +opt.count, kits, people, undefined, opt.children === 'yes' ? true : +opt.children || 0);
 process.stdout.write('[\n' + out.map(function(r){ return ' ' + JSON.stringify(r); }).join(',\n') + '\n]\n');

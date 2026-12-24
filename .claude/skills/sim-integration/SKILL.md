@@ -97,6 +97,9 @@ Run it 2 days for iteration, 4 days before calling it done.
 - Heat and cold run on game hours, so a long walk in the sun is now its own danger: a hot body is struck in about 11
   game minutes in a dead-heat sun. Put shade and water where the work is (Esper's gardens' shades), turn for it early
   on a hot day, and wait out the heat where you are rather than walking into it.
+- **A test steps the game's clock** (`KGamePace.game_min_per_s()`; sim-implementation §7). **Update a walker's node as each
+  is passed**: set to the destination when the walk is planned, a change of plan sends them straight through the air
+  (Skyroost). Test a walker's height against the drawn ground, not only the path. (sweep 2026-12-17)
 
 ## 4. When the audit shows hunger or empty shops, trace it
 

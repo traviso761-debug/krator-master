@@ -1,0 +1,23 @@
+{
+  "about": "The Fellgangs' modular houses' seed menu for Godot (core/modhouse/PROPOSALS.md P3): tools/kit_rooms.py --mod-record kits/tungang/mod-record.json writes each entry <key>#v with its rooms, the house opt/51p buildMod draws for v (seed KMODHOUSE.seedFor(seedBase, v, 0): the def's base, then v, then 0), with the options the drawer passes for that def (box always; the pueblo defs' place 'wildcat' and pShape). A page's o.place / o.town / o.standing override (Blakhed's place: 'blakhed') is not in the menu: an entry is the drawer's default house. The pueblo defs' items carry no rooms (KPUEBLO.furnish fills the plan in the drawer); the range houses' explicit rooms plan in the fellgang set. Left out: fg-mod-pueblo-court (seed [9176, v, 0], box fg-mod-pueblo-court, place wildcat, wealth hero): every one of its 24 entries fails FGMOD's own rule \"under its cap\" (9990-10160 tris against CAP.hero 9500; the drawer's defBuilding budget is 150000), a defect in the record reported to the lead; it goes back in as {\"wealth\": \"hero\", \"seed\": [9176, \"v\", 0], \"opts\": {\"box\": \"fg-mod-pueblo-court\", \"place\": \"wildcat\"}} once the court has its cap. drawer: the drawer's lines that seed an entry (kits/tungang/tests/test-mod-p.js checks they are there). lot: false keeps fg-mod-pueblo-ell out of KMODHOUSE.menuKit's picks, so a welloff lot takes fg-mod-welloff.",
+  "global": "FGMOD",
+  "files": ["core/rand/08-core-rand.js", "core/modhouse/10-core-modhouse.js", "kits/tungang/opt/51m-fg-mod-record.js"],
+  "n": 24,
+  "drawer": [
+    {"file": "kits/tungang/opt/51p-fg-mod-houses.js", "expr": "const C=fgCx(o),v=C.v|0;"},
+    {"file": "kits/tungang/opt/51p-fg-mod-houses.js", "expr": "KMODHOUSE.seedFor(seedBase,v,0)"},
+    {"file": "kits/tungang/opt/51p-fg-mod-houses.js", "expr": "FGMOD.house({wealth:standing,seed,place:o&&o.place,town:o&&o.town,pShape:o&&o.pShape,fall:o&&o.fall,box:boxKey,id:key+'#'+v})"}
+  ],
+  "defs": {
+    "fg-mod-small": {"wealth": "small", "seed": [9171, "v", 0], "opts": {"box": "fg-hut"},
+      "drawer": {"file": "kits/tungang/opt/51p-fg-mod-houses.js", "expr": "buildMod('small','fg-mod-small','fg-hut',9171,o)"}},
+    "fg-mod-common": {"wealth": "common", "seed": [9172, "v", 0], "opts": {"box": "fg-longhouse"},
+      "drawer": {"file": "kits/tungang/opt/51p-fg-mod-houses.js", "expr": "buildMod('common','fg-mod-common','fg-longhouse',9172,o)"}},
+    "fg-mod-welloff": {"wealth": "welloff", "seed": [9173, "v", 0], "opts": {"box": "fg-headhouse"},
+      "drawer": {"file": "kits/tungang/opt/51p-fg-mod-houses.js", "expr": "buildMod('welloff','fg-mod-welloff','fg-headhouse',9173,o)"}},
+    "fg-mod-hero": {"wealth": "hero", "seed": [9174, "v", 0], "opts": {"box": "fg-wc-block", "place": "wildcat", "pShape": "line"},
+      "drawer": {"file": "kits/tungang/opt/51p-fg-mod-houses.js", "expr": "buildMod(o&&o.standing||'hero','fg-mod-hero','fg-wc-block',9174,Object.assign({place:'wildcat',pShape:'line'},o||{}))"}},
+    "fg-mod-pueblo-ell": {"lot": false, "wealth": "welloff", "seed": [9175, "v", 0], "opts": {"box": "fg-mod-pueblo-ell", "place": "wildcat", "pShape": "L"},
+      "drawer": {"file": "kits/tungang/opt/51p-fg-mod-houses.js", "expr": "buildMod(o&&o.standing||'welloff','fg-mod-pueblo-ell','fg-mod-pueblo-ell',9175,Object.assign({place:'wildcat',pShape:'L'},o||{}))"}}
+  }
+}

@@ -70,8 +70,11 @@ var _hips := -1
 var _head := -1
 var _clip := ""
 var looping := "idle"                    # the clip a play-once clip returns to
-var size := 1.0                          # kit.scale: a giant's whole figure
-var cadence := 1.0                       # how fast clips play: 1 / sqrt(size)
+var size := 1.0                          # kit.scale: a giant's whole figure (times rec.scale and a child's stature)
+var cadence := 1.0                       # how fast clips play: 1 / sqrt(size x hips_k)
+var hips_k := 1.0                        # a child's hip height over the adult's (KChar.youth): its clips' hips motion is scaled by it
+var head_k := 1.0                        # a child's head over the adult's: the face's points and the mouth are sized by it
+var stride := 1.0                        # size x hips_k: a game moving a figure by a clip's root speed scales that by it
 var body_fix_off := false                # tools: the clip without _body_fix
 var four_arms := false                   # a mod gives it a second pair of arms (KChar.arms)
 var debug_mode := 0                      # 0=PBR, 1=RGB Layer Audit, 2=Normals, 3=ORM, 4=Edge Bevel/Crease
@@ -80,6 +83,7 @@ var crowd_lite := false                  # skip 85-target blendshapes on crowd N
 var eye_window := false                  # a worn head piece leaves the eyes clear (_clear_eyes); off unless a host asks for it
 var _shadow_casting := true
 var _kx := {}                            # Extraplanar VFX runtime state (KCharExtraplanar)
+var seat_clearance: Dictionary = {}      # Optional bench/hull support clamp (seat_y, floor_y, max_lat, outboard_dir, outboard_max)
 
 
 static func _ensure_char_globals() -> void:
@@ -737,8 +741,13 @@ func apply(rec: Dictionary) -> void:
 	record = rec
 	var base_sc := float(kit.get("scale", 1.0))
 	var rec_sc := float(rec["scale"]) if rec.get("scale") != null else 1.0
-	size = base_sc * rec_sc
-	cadence = 1.0 / sqrt(maxf(0.1, size))
+	# a child (CHILDREN.md; KCharFigure apply): its stature, its legs (the clips' hips motion, a quicker cadence), its head
+	var yo := KChar.youth(rec, kit) if String(kit.get("style", "")) == "mpfb" else {}
+	size = base_sc * rec_sc * (float(yo["scale"]) if not yo.is_empty() else 1.0)
+	hips_k = float(yo["hips"]) if not yo.is_empty() else 1.0
+	head_k = float(yo["head"]) if not yo.is_empty() else 1.0
+	stride = size * hips_k
+	cadence = 1.0 / sqrt(maxf(0.1, size * hips_k))
 	skeleton.scale = Vector3.ONE * size
 	_face_off.clear()
 	_jaw_set = false
@@ -1251,6 +1260,35 @@ func _grip_t(side: String) -> Transform3D:
 	return Transform3D(Basis(Quaternion(gr[3], gr[4], gr[5], gr[6])), Vector3(gr[0], gr[1], gr[2]))
 
 
+const SHIELD_TURN := 50.0      # degrees a shield held in one hand turns about the thumb, from the grip frame (hold)
+const SHIELD_ROLL := -10.0
+const SHIELD_OUT := 0.02       # metres the board is set out along its face from the fist
+const SHIELD_ROLL_TALL := -20.0  # a tall board (a tower shield, a scutum: SHIELD_TALL_R0..R1 m from grip to rim) rolls
+const SHIELD_OUT_TALL := 0.06    # further and stands further out, or its foot swings into the thigh on the stride
+const SHIELD_TALL_R0 := 0.50
+const SHIELD_TALL_R1 := 0.62
+
+
+## the reach of a held shield's board from its grip along its height or width (the board in the prop's YZ plane), from its meshes' boxes
+static func _shield_radius(m: Node3D) -> float:
+	var r := 0.0
+	for mi_v: Variant in m.find_children("*", "MeshInstance3D", true, false):
+		var mi := mi_v as MeshInstance3D
+		if mi.mesh == null:
+			continue
+		var tr := Transform3D.IDENTITY
+		var n: Node = mi
+		while n != null and n != m:
+			if n is Node3D:
+				tr = (n as Node3D).transform * tr
+			n = n.get_parent()
+		var bb: AABB = tr * mi.mesh.get_aabb()
+		for k in 8:
+			var c := bb.get_endpoint(k)
+			r = maxf(r, maxf(absf(c.y), absf(c.z)))
+	return r * absf(m.scale.y)
+
+
 func hold(want: Dictionary) -> void:
 	if not skel.has("hands"):
 		return
@@ -1326,10 +1364,18 @@ func hold(want: Dictionary) -> void:
 			if side.length() > 1 and turn != 0.0 and m is Node3D:
 				(m as Node3D).rotation.y = (1.0 if side[0] == "L" else -1.0) * deg_to_rad(turn)
 			elif side.length() == 1 and String(props.get(id, {}).get("kind", "")) == "shield" and m is Node3D:
+				# turned about the thumb so the forearm lies behind the board, and the board set out along its face by 2 cm
+				# (the owner's review of 2026-12-14, "shield clips arm during walk": at 21 degrees the forearm stood 14 cm
+				# through a 0.8 m board on every frame of the walk; tests/character/shield_clear_probe.gd sweeps the turn
+				# against the forearm, the legs and the trunk, and 50 / -10 / 2 cm is clear of all three on the walk)
+				# (a tall board takes SHIELD_ROLL_TALL / SHIELD_OUT_TALL: at -10 / 2 cm a 0.7 m tower shield's foot stood 8 cm
+				# into the thigh on the stride; -20 / 6 cm clears arm and leg)
 				var sh_sgn := 1.0 if side == "L" else -1.0
+				var sh_r := _shield_radius(m as Node3D)
+				var sh_t := smoothstep(SHIELD_TALL_R0, SHIELD_TALL_R1, sh_r)
 				(m as Node3D).rotation_order = EULER_ORDER_XYZ
-				(m as Node3D).rotation = Vector3(0.0, sh_sgn * 0.36, -sh_sgn * 0.20)
-				(m as Node3D).position.x = -0.015 * sh_sgn
+				(m as Node3D).rotation = Vector3(0.0, sh_sgn * deg_to_rad(SHIELD_TURN), sh_sgn * deg_to_rad(lerpf(SHIELD_ROLL, SHIELD_ROLL_TALL, sh_t)))
+				(m as Node3D).position = Vector3(-0.015 * sh_sgn, 0.0, 0.0) + (m as Node3D).basis.orthonormalized() * Vector3(-lerpf(SHIELD_OUT, SHIELD_OUT_TALL, sh_t), 0.0, 0.0)
 			elif side[0] == "L" and props.get(id, {}).get("upright") != null and float(props[id]["upright"][1]) != 0.0 and m is Node3D:
 				(m as Node3D).rotation.x = PI
 			_edible_state[side] = {"step": 0, "was_at_mouth": false, "last_t": -1.0, "clip": ""}
@@ -1688,14 +1734,367 @@ func _hold_seat() -> void:
 		skeleton.set_bone_pose_position(_hips, (_seat["hips_p"] as Vector3) + morph["d"][_hips])
 
 
+# ---- locomotion (kchar_locomotion.gd, Godot only; nothing below runs unless a mover asks) ----
+# A mover that knows its body's ground speed calls, each frame before the figure is stepped, one of:
+#   loco_set(speed, blend)   the figure picks the clip (idle, walk, jog, run), its rate, and with blend a second clip
+#   loco_match(speed)        the clip stays the mover's own; only its rate is matched (a crowd walker)
+# and asks loco_natural_speed("walk") for the speed a gait wants. play() clears both.
+const KCharLocomotionScript := preload("res://krator/character/kchar_locomotion.gd")
+const KCharFootIKScript := preload("res://krator/character/kchar_foot_ik.gd")
+const LOCO_ORIGIN_N := 16                # samples of a gait clip its phase origin is measured from
+var clip_rate := 1.0                     # the clip's playback rate over cadence (a mover's speed match); 1 = as authored
+var lean := 0.0                          # rad, a mover's lean into its turn (KCharLocomotion.lean_angle; + = to the left)
+var _lean_now := 0.0
+var _loco := {}                          # the blend asked for: {b, w, b_idle, dphase}; empty = none
+var _loco_i := -1                        # the gait (pick) or pair (blend) in use: the hysteresis' memory
+var _loco_w := 0.0                       # the second clip's weight as drawn (eased to the one asked for)
+var _loco_tab := []                      # the body's gait table and what it was made for
+var _loco_tab_key := ""
+var _loco_sets := {}                     # clip -> {anim, rot: [[bone, track]], hips_pos: track or -1, origin: 0..1 or -1}
+var _loco_idle_t := 0.0                  # the idle's own time while it is the second clip
+var _clip_groups := {}                   # clip -> its skeleton.json group
+
+
+## the body's gaits, slowest first: [{gait, clip, speed (m/s on the ground at rate 1), period (s)}]
+func loco_table() -> Array:
+	var key := "%s|%.4f|%.4f" % [body, stride, cadence]
+	if key != _loco_tab_key and player != null:
+		_loco_tab_key = key
+		_loco_tab = KCharLocomotionScript.gaits(skel.get("clips", []), stride, cadence, player.has_animation)
+		for g in _loco_tab:                  # the clip's own length, not the list's rounded seconds
+			g["period"] = player.get_animation(String(g["clip"])).length / maxf(cadence, 1e-3)
+	return _loco_tab
+
+
+## the ground speed (m/s) this body's `gait` ("walk", "jog", "run", or a clip's name) wants; 0 if it has none
+func loco_natural_speed(gait := "walk") -> float:
+	var v: float = KCharLocomotionScript.natural_speed(loco_table(), gait)
+	if v <= 0.0:
+		v = KCharLocomotionScript.root_speed(skel.get("clips", []), gait) * stride * cadence
+	return v if v >= KCharLocomotionScript.MIN_ROOT_SPEED else 0.0
+
+
+## the clip in play kept, its rate matched to the body's ground speed (within KCharLocomotion's range). -> the rate
+func loco_match(speed: float) -> float:
+	_loco = {}
+	clip_rate = KCharLocomotionScript.match_rate(speed, loco_natural_speed(_clip)) if _clip != "" else 1.0
+	return clip_rate
+
+
+## the clip and rate for the body's ground speed (m/s, measured by the mover), and with blend_on the second clip of
+## the speed blend. -> KCharLocomotion.pick's or blend's result (slip: m/s the feet still slide)
+func loco_set(speed: float, blend_on := false, idle_clip := "idle") -> Dictionary:
+	if player == null:
+		return {}
+	var tab := loco_table()
+	var idle := idle_clip if player.has_animation(idle_clip) else "idle"
+	var r: Dictionary = KCharLocomotionScript.blend(tab, speed, _loco_i, idle) if blend_on \
+		else KCharLocomotionScript.pick(tab, speed, _loco_i)
+	_loco_i = int(r["index"])
+	var a := String(r["a"] if blend_on else r["clip"])
+	var old_b := String(_loco.get("b", ""))
+	var ph := _loco_phase()
+	if a == "":
+		if blend_on and ph >= 0.0 and not _loco.is_empty() and player.has_animation(idle):
+			# coming to a stand out of the blend: the idle eased over the gait, then the idle alone (no fade: the
+			# body is already there)
+			if old_b == idle and _loco_w >= 0.98:
+				_loco_swap(idle, _loco_idle_t)
+				return r
+			if old_b != idle:
+				_loco_w = 0.0
+			var per := 1.0
+			for g in tab:
+				if String(g["clip"]) == _clip:
+					per = float(g["period"])
+			_loco = {"b": idle, "w": 1.0, "b_idle": true, "dphase": KCharLocomotionScript.RATE_LO / per}
+			return r
+		# standing, or a body with no gait data: its walk as authored while it moves
+		a = "walk" if tab.is_empty() and absf(speed) >= KCharLocomotionScript.STOP_SPEED and player.has_animation("walk") else idle
+		if _clip != a and player.has_animation(a):
+			play(a)
+		_loco = {}
+		clip_rate = 1.0
+		return r
+	var b := String(r["b"]) if blend_on else ""
+	if b != "" and not player.has_animation(b):
+		b = ""
+	var w := float(r["w"]) if blend_on and b != "" else 0.0
+	if _clip != a:
+		if ph >= 0.0 and blend_on and not _loco.is_empty():
+			# gait to gait inside the blend, no fade: the pair above starts with none of its upper clip, the pair
+			# below with all of it (the clip that was the player's), and the weight eases from there
+			var sa := _loco_set_of(a, true)
+			var was := _clip
+			_loco_swap(a, KCharLocomotionScript.clip_time(ph, (sa["anim"] as Animation).length, float(sa["origin"])))
+			_loco_w = 1.0 if b == was else 0.0
+		else:
+			if _clip == idle and player.is_playing():
+				_loco_idle_t = player.current_animation_position
+			play(a)
+			if ph >= 0.0:                   # gait to gait: the fade starts on the same foot
+				var st := _loco_set_of(a, true)
+				player.seek(KCharLocomotionScript.clip_time(ph, (st["anim"] as Animation).length, float(st["origin"])), false)
+			_loco_w = w
+	elif b != old_b:
+		_loco_w = 0.0
+	clip_rate = float(r["rate"])
+	_loco = {}
+	if blend_on:
+		_loco = {"b": b, "w": w, "b_idle": bool(r["b_idle"]), "dphase": float(r["dphase"])}
+	return r
+
+
+# the clip seconds to advance the player by this frame
+func _loco_advance(dt: float) -> float:
+	if _loco.is_empty() or _clip == "" or not player.has_animation(_clip):
+		return dt * cadence * clip_rate
+	return float(_loco["dphase"]) * dt * player.get_animation(_clip).length
+
+
+# a clip's tracks by bone, and (a gait's) where in its cycle the left foot is furthest ahead
+func _loco_set_of(clip: String, gait: bool) -> Dictionary:
+	var st: Dictionary = _loco_sets.get(clip, {})
+	if st.is_empty():
+		var a := player.get_animation(clip)
+		var rot := []
+		var hp := -1
+		for k in a.get_track_count():
+			var bi := skeleton.find_bone(String(a.track_get_path(k).get_concatenated_subnames()))
+			if bi < 0:
+				continue
+			match a.track_get_type(k):
+				Animation.TYPE_ROTATION_3D:
+					rot.append([bi, k])
+				Animation.TYPE_POSITION_3D:
+					if bi == _hips:
+						hp = k
+		st = {"anim": a, "rot": rot, "hips_pos": hp, "origin": -1.0}
+		_loco_sets[clip] = st
+	if gait and float(st["origin"]) < 0.0:
+		var a2: Animation = st["anim"]
+		var by_bone := {}
+		for e in st["rot"]:
+			by_bone[int(e[0])] = int(e[1])
+		var lf := skeleton.find_bone("LeftFoot")
+		var rf := skeleton.find_bone("RightFoot")
+		var sig := PackedFloat32Array()
+		if lf >= 0 and rf >= 0:
+			for k in LOCO_ORIGIN_N:
+				var t := a2.length * float(k) / float(LOCO_ORIGIN_N)
+				sig.append(_loco_fk(a2, by_bone, lf, t).z - _loco_fk(a2, by_bone, rf, t).z)
+		st["origin"] = KCharLocomotionScript.phase_origin(sig)
+	return st
+
+
+# a bone's place under the hips at time t of a clip, by the clip's own rotations (rest for a bone it leaves alone)
+func _loco_fk(a: Animation, by_bone: Dictionary, bone: int, t: float) -> Vector3:
+	var p := skeleton.get_bone_rest(bone).origin
+	var b := skeleton.get_bone_parent(bone)
+	while b >= 0:
+		var q: Quaternion = a.rotation_track_interpolate(int(by_bone[b]), t) if by_bone.has(b) \
+			else skeleton.get_bone_rest(b).basis.get_rotation_quaternion()
+		p = q * p
+		if b == _hips:
+			break
+		p += skeleton.get_bone_rest(b).origin
+		b = skeleton.get_bone_parent(b)
+	return p
+
+
+# the gait phase (0..1) of the clip in play, -1 when it is no gait of this body's
+func _loco_phase() -> float:
+	if _clip == "" or not player.is_playing() or player.current_animation != _clip:
+		return -1.0
+	for g in loco_table():
+		if String(g["clip"]) == _clip:
+			var st := _loco_set_of(_clip, true)
+			return KCharLocomotionScript.phase_of(player.current_animation_position, (st["anim"] as Animation).length, float(st["origin"]))
+	return -1.0
+
+
+# the player's clip changed for another loop at time t of it, with no fade (the blend already has the body there)
+func _loco_swap(clip: String, t: float) -> void:
+	var a := player.get_animation(clip)
+	_pose_from = _pose_change()
+	_pose_fade = 0.0
+	_clip = clip
+	looping = clip
+	_loco = {}
+	clip_rate = 1.0
+	a.loop_mode = Animation.LOOP_LINEAR
+	player.play(clip, 0.0)
+	player.seek(fposmod(t, maxf(a.length, 1e-3)), false)
+
+
+# the second clip of the speed blend laid over what the player wrote: read at the player's clip's own gait phase
+# (the idle at its own time), each bone slerped by the weight, the hips' place with them. Before the hips' morph
+# and every pass of _after_clip, so those run on the blended pose
+func _loco_blend(dt: float) -> void:
+	var b := String(_loco.get("b", ""))
+	# the weight eases to what the mover asked for, so a body that stops or starts at once does not snap
+	_loco_w = KCharLocomotionScript.ease_to(_loco_w, float(_loco.get("w", 0.0)) if b != "" else 0.0, maxf(dt, 0.0), 12.0)
+	var w := clampf(_loco_w, 0.0, 1.0)
+	if b == "" or w <= 0.001 or b == _clip or not player.is_playing():
+		return
+	var idle := bool(_loco.get("b_idle", false))
+	var sb := _loco_set_of(b, not idle)
+	var ab: Animation = sb["anim"]
+	var t := 0.0
+	if idle:
+		_loco_idle_t = fposmod(_loco_idle_t + maxf(dt, 0.0) * cadence, maxf(ab.length, 1e-3))
+		t = _loco_idle_t
+	else:
+		var sa := _loco_set_of(_clip, true)
+		var ph: float = KCharLocomotionScript.phase_of(player.current_animation_position, (sa["anim"] as Animation).length, float(sa["origin"]))
+		t = KCharLocomotionScript.clip_time(ph, ab.length, float(sb["origin"]))
+	for e in sb["rot"]:
+		var bi := int(e[0])
+		skeleton.set_bone_pose_rotation(bi, skeleton.get_bone_pose_rotation(bi).slerp(ab.rotation_track_interpolate(int(e[1]), t), w))
+	var hp := int(sb["hips_pos"])
+	var pb: Vector3 = ab.position_track_interpolate(hp, t) if hp >= 0 else KChar._v(skel["joints"][_hips]["t"])
+	skeleton.set_bone_pose_position(_hips, skeleton.get_bone_pose_position(_hips).lerp(pb, w))
+
+
+# the lean into a turn: the lower spine rolled about the body's forward axis, eased (half on Spine, half on Spine1)
+func _lean_pass(dt: float) -> void:
+	if lean == 0.0 and _lean_now == 0.0:
+		return
+	if dt < 0.0 or player == null or not player.is_playing():
+		_lean_now = 0.0
+		return
+	_lean_now = KCharLocomotionScript.ease_to(_lean_now, lean, dt, 6.0)
+	if absf(_lean_now) < 1e-3:
+		if lean == 0.0:
+			_lean_now = 0.0
+		return
+	# a turn of +a about +Z tips the head toward -X (the body's right): the lean is to the left for a positive value
+	for nm in ["Spine", "Spine1"]:
+		var bi := skeleton.find_bone(nm)
+		if bi >= 0:
+			_turn(bi, Quaternion(Vector3(0.0, 0.0, 1.0), -0.5 * _lean_now))
+
+
+# ---- foot placement (kchar_foot_ik.gd): near humans on stairs and slopes; off unless a host sets foot_ik and
+# foot_ground. The pelvis comes down by the lower foot, the other ankle is lifted with the arms' own two-bone solve
+# (_reach_arm), each foot pitched to the slope; the amounts ease in and out
+var foot_ik := false                     # a host turns it on: the player, a figure within KCharFootIK.NEAR of the viewer
+var foot_ik_hold := false                # a host's veto while it rides, swims or is thrown (the ragdoll)
+var foot_ground := Callable()            # Callable(world: Vector3) -> float: the ground's height (world y) there, NAN for none
+var foot_ik_state := {"engaged": false, "pelvis": 0.0, "lift": [0.0, 0.0], "pitch": [0.0, 0.0]}
+var _fik_bones := []                     # [[up leg, leg, foot, toe] left, right]; [-1] when the body has no such legs
+var _fik_live := false                   # something is still eased in (the pass runs until it is out)
+
+
+func _clip_group() -> String:
+	if not _clip_groups.has(_clip):
+		var g := String(_clip_info().get("group", ""))
+		for c in skel.get("clips", []):
+			if c["name"] == _clip:
+				g = String(c.get("group", g))
+		_clip_groups[_clip] = g
+	return _clip_groups[_clip]
+
+
+func _ragdoll_live() -> bool:
+	for c in skeleton.get_children():
+		if c is PhysicalBoneSimulator3D and (c as PhysicalBoneSimulator3D).is_simulating_physics():
+			return true
+	return false
+
+
+func _foot_ik(dt: float) -> void:
+	if not foot_ik and not _fik_live:
+		return
+	var st := foot_ik_state
+	if skeleton == null or player == null or _hips < 0 or not is_inside_tree():
+		return
+	if _fik_bones.is_empty():
+		for sd in ["Left", "Right"]:
+			var row := [skeleton.find_bone(sd + "UpLeg"), skeleton.find_bone(sd + "Leg"), skeleton.find_bone(sd + "Foot"), skeleton.find_bone(sd + "ToeBase")]
+			if row.min() < 0:
+				_fik_bones = [-1]
+				break
+			_fik_bones.append(row)
+	if _fik_bones.size() != 2:
+		return
+	var ok: bool = dt >= 0.0 and foot_ik and foot_ground.is_valid() and player.is_playing() and KCharFootIKScript.allowed({
+		"on": true, "seated": seated_legs(), "riding": foot_ik_hold, "ragdoll": _ragdoll_live(),
+		"digitigrade": not _dg.is_empty(), "group": _clip_group()})
+	var gx := skeleton.global_transform
+	var inv := gx.affine_inverse()
+	var floor_y := (inv * global_position).y       # the root's plane in the skeleton's space
+	var feet := [_gp(int(_fik_bones[0][2])), _gp(int(_fik_bones[1][2]))]
+	var fwd := [Vector3.ZERO, Vector3.ZERO]
+	var off := [NAN, NAN]
+	var want_pitch := [0.0, 0.0]
+	const RUN := 0.12
+	if ok:
+		for k in 2:
+			var a: Vector3 = (feet[k] as Transform3D).origin
+			off[k] = _foot_ground_off(gx, inv, floor_y, a)
+			var f: Vector3 = _gp(int(_fik_bones[k][3])).origin - a
+			f.y = 0.0
+			if f.length_squared() > 1e-8:
+				fwd[k] = f.normalized()
+	var s: Dictionary = KCharFootIKScript.solve(off[0], off[1], st["engaged"]) if ok else KCharFootIKScript.solve(0.0, 0.0)
+	st["engaged"] = s["engaged"]
+	if s["engaged"]:
+		for k in 2:
+			if fwd[k] != Vector3.ZERO and not is_nan(off[k]):
+				var ahead := _foot_ground_off(gx, inv, floor_y, (feet[k] as Transform3D).origin + (fwd[k] as Vector3) * RUN)
+				want_pitch[k] = KCharFootIKScript.slope_pitch(float(off[k]), ahead, RUN)
+	var snap := dt < 0.0
+	st["pelvis"] = _fik_ease(float(st["pelvis"]), float(s["pelvis"]), dt, snap)
+	st["lift"][0] = _fik_ease(float(st["lift"][0]), float(s["lift_l"]), dt, snap)
+	st["lift"][1] = _fik_ease(float(st["lift"][1]), float(s["lift_r"]), dt, snap)
+	st["pitch"][0] = _fik_ease(float(st["pitch"][0]), float(want_pitch[0]), dt, snap)
+	st["pitch"][1] = _fik_ease(float(st["pitch"][1]), float(want_pitch[1]), dt, snap)
+	var pelvis := float(st["pelvis"])
+	_fik_live = bool(st["engaged"]) or pelvis != 0.0 or float(st["lift"][0]) != 0.0 or float(st["lift"][1]) != 0.0 \
+		or float(st["pitch"][0]) != 0.0 or float(st["pitch"][1]) != 0.0
+	if pelvis != 0.0:
+		var up := Vector3(0.0, pelvis, 0.0)
+		var hp := skeleton.get_bone_parent(_hips)
+		if hp >= 0:
+			up = _gp(hp).basis.get_rotation_quaternion().inverse() * up
+		skeleton.set_bone_pose_position(_hips, skeleton.get_bone_pose_position(_hips) + up)
+	for k in 2:
+		var lift := float(st["lift"][k])
+		var pitch := float(st["pitch"][k])
+		if lift == 0.0 and pitch == 0.0:
+			continue                          # the lower foot: the clip's own leg, come down with the hips
+		var ft: Transform3D = feet[k]
+		var q := ft.basis.get_rotation_quaternion()
+		if pitch != 0.0 and fwd[k] != Vector3.ZERO:
+			q = Quaternion((fwd[k] as Vector3).cross(Vector3.UP).normalized(), pitch) * q
+		_reach_arm(int(_fik_bones[k][0]), int(_fik_bones[k][1]), int(_fik_bones[k][2]), ft.origin + Vector3(0.0, pelvis + lift, 0.0), q)
+
+
+# the ground under a point of the skeleton's space, as a height over the root's plane (NAN for none)
+func _foot_ground_off(gx: Transform3D, inv: Transform3D, floor_y: float, p: Vector3) -> float:
+	var wp := gx * p
+	var gy = foot_ground.call(wp)
+	if not (gy is float or gy is int) or is_nan(float(gy)):
+		return NAN
+	return (inv * Vector3(wp.x, float(gy), wp.z)).y - floor_y
+
+
+static func _fik_ease(v: float, target: float, dt: float, snap: bool) -> float:
+	var out: float = target if snap else KCharLocomotionScript.ease_to(v, target, dt, KCharFootIKScript.EASE)
+	return 0.0 if target == 0.0 and absf(out) < 5e-4 else out
+
+
 func _after_clip(dt: float) -> void:
 	_posture()
+	_lean_pass(dt)
 	_look(dt)
 	_nictitating_step(dt)
 	_arms2(dt)
 	_body_fix()
 	_hold_seat()
 	_toes_flat()
+	_foot_ik(dt)
 	_grip()
 	_blade_clear(dt)
 	_stock_arm(dt)
@@ -1844,7 +2243,7 @@ func _look_from() -> Array:
 	var o := Vector3((float(e[0][0]) + float(e[1][0])) / 2.0, (float(e[0][1]) + float(e[1][1])) / 2.0, (float(e[0][2]) + float(e[1][2])) / 2.0)
 	var h := _gp(_head)
 	var r := h.basis.get_rotation_quaternion() * _rest_q(_head).inverse()
-	return [h.origin + r * o, r]
+	return [h.origin + r * o * head_k, r]
 
 
 func _look(dt: float) -> void:
@@ -1903,8 +2302,8 @@ func _gaze() -> void:
 	var r := h.basis.get_rotation_quaternion() * _rest_q(_head).inverse()
 	var Rb := Basis(r)
 	var Gs := Rb * G * Rb.inverse()
-	var el := h.origin + r * Vector3(float(e[0][0]), float(e[0][1]), float(e[0][2])) if e.size() > 1 else Vector3.ZERO
-	var er := h.origin + r * Vector3(float(e[1][0]), float(e[1][1]), float(e[1][2])) if e.size() > 1 else Vector3.ZERO
+	var el := h.origin + r * Vector3(float(e[0][0]), float(e[0][1]), float(e[0][2])) * head_k if e.size() > 1 else Vector3.ZERO
+	var er := h.origin + r * Vector3(float(e[1][0]), float(e[1][1]), float(e[1][2])) * head_k if e.size() > 1 else Vector3.ZERO
 	for sm in _eye_mats:
 		var sm_eye: ShaderMaterial = sm as ShaderMaterial
 		sm_eye.set_shader_parameter("gaze", Gs)
@@ -2344,6 +2743,16 @@ func _slide() -> void:
 
 # the face's points (data/clips.json faces, metres from the head joint in the skeleton's frame at rest): turned with
 # the head. Returns [point, radius] (the radius 0 when the entry has none), or [] for a point the body lacks
+## the hips where the clip put them, its motion from the rest scaled to a child's legs (hips_k: a 4-year-old's sit drops
+## less than half as far as a man's); a grown figure's as the clip wrote them
+func _hips_clip() -> Vector3:
+	var p := skeleton.get_bone_pose_position(_hips)
+	if hips_k == 1.0:
+		return p
+	var r: Vector3 = KChar._v(skel["joints"][_hips]["t"])
+	return r + (p - r) * hips_k
+
+
 func _face_point(nm: String) -> Array:
 	if _head < 0:
 		return []
@@ -2355,7 +2764,8 @@ func _face_point(nm: String) -> Array:
 	if not _face_off.has(nm):
 		_face_off[nm] = skeleton.get_bone_global_rest(_head).basis.get_rotation_quaternion().inverse() * Vector3(o[0], o[1], o[2])
 	var h := _gp(_head)
-	return [h.origin + h.basis.get_rotation_quaternion() * (_face_off[nm] as Vector3), float(o[3]) if o.size() > 3 else 0.0]
+	# in the head's own size (a child's head_k: the points are the adult's)
+	return [h.origin + h.basis.get_rotation_quaternion() * (_face_off[nm] as Vector3) * head_k, (float(o[3]) if o.size() > 3 else 0.0) * head_k]
 
 
 # twin of bladeClear: a weapon's striking part (props.json blade) swung through the head, the neck or the trunk turns
@@ -3682,7 +4092,7 @@ func _cloth_of(part: Dictionary) -> Dictionary:
 
 # the chains' rest from the morphed garment (base positions plus the blend shapes' offsets)
 func _cloth_rest(want: Dictionary, w: PackedFloat64Array) -> void:
-	_caps = KChar.colliders(skel, w)
+	_caps = KChar.colliders(skel, w, morph.get("d", []))
 	# the joints' binds (morphed), for the seat's capsules: their rest ends ride a joint as a garment's chains do
 	_binds = {}
 	for m in want:
@@ -4017,6 +4427,14 @@ const LEG_FOLLOW_A0 := 30.0     # degrees of thigh swing from hanging where the 
 const LEG_FOLLOW_A1 := 55.0
 const LEG_RIDE_Y0 := 0.55       # the thigh's rise (its direction's y: 0 level, 1 straight up) where the lay-on-leg starts to let go, and is gone
 const LEG_RIDE_Y1 := 0.85
+# degrees of thigh swing from hanging where the lay-on-leg starts, and LEG_LAY_SPAN past it where it is whole (the
+# owner's review of 2026-12-14, "robe bounces" on every long robe and skirt: with no threshold a walk's stride, 37
+# degrees on the man, laid each robe's front on the forward thigh and let it go again twice a cycle, and the hem rode
+# up and down 5 cm on the targets alone; cloth_bounce_probe.gd measures it). A kick or a knee brought up is past it
+static var leg_lay_a0 := 40.0
+const LEG_LAY_SPAN := 14.0
+static var cloth_leg_follow := true      # false: no leg follow and no lay-on-leg (a bounce probe switch)
+static var leg_ang_max := 0.0     # the largest thigh swing from hanging the leg follow has seen, degrees (the bounce probe reads and resets it)
 const LEG_RIDE := 0.06          # metres the cloth laid on a raised leg stands off the leg's capsule: the bare limb's; trousers are worn over it (_rigid)
 const HULL_REACH := 0.46        # metres from the body axis a leg point may tent a loose garment out to (_leg_caps)
 func _rigid(ch: Dictionary) -> Transform3D:
@@ -4111,7 +4529,7 @@ func _rigid(ch: Dictionary) -> Transform3D:
 		# by 70. The targets as they were are kept (tw_rig): the joints' turns are measured from them
 		var tw_rig := tw.duplicate()
 		var followed := false
-		for side: String in ["Left", "Right"]:
+		for side: String in (["Left", "Right"] if cloth_leg_follow else []):
 			var ul_f := skeleton.find_bone(side + "UpLeg")
 			var kn_f := skeleton.find_bone(side + "Leg")
 			if ul_f < 0 or kn_f < 0:
@@ -4120,6 +4538,7 @@ func _rigid(ch: Dictionary) -> Transform3D:
 			var d1: Vector3 = (_gp(kn_f).origin - hj).normalized()
 			var d0: Vector3 = (F.basis.orthonormalized() * (skeleton.get_bone_global_rest(kn_f).origin - skeleton.get_bone_global_rest(ul_f).origin)).normalized()
 			var ang := acos(clampf(d0.dot(d1), -1.0, 1.0))
+			leg_ang_max = maxf(leg_ang_max, rad_to_deg(ang))
 			# on one leg only (the other thigh still under the body): seated or riding, both thighs out, the cloth lies on
 			# them by the collisions as it did. Not by the hips' height: a kicker sinks on the standing leg as the knee comes
 			# up, and the cloth was let go just then
@@ -4174,10 +4593,13 @@ func _rigid(ch: Dictionary) -> Transform3D:
 				var front := o_r.dot(sw_h)
 				# (the cloth at the leg's sides too, and a little behind them: it wraps over from there; only what hung
 				# behind the leg stays under it)
-				# No ramp by the leg's angle: the cloth is lifted as far as the leg's top has come up under where it hangs,
-				# from nothing as the knee first reaches it (an angle's ramp left the knee through the robe's front in a
-				# kick's first instants, and the cloth crumpled between hanging and lying on the leg)
+				# The cloth is lifted as far as the leg's top has come up under where it hangs, from nothing as the knee first
+				# reaches it (a wide ramp by the leg's angle left the knee through the robe's front in a kick's first instants,
+				# and the cloth crumpled between hanging and lying on the leg); only a walk's stride is left out, the
+				# collisions and the hull carry it (leg_lay_a0, a 14-degree ramp above it)
 				var w_top := w_one * smoothstep(0.0, 0.06 / size, drop) * smoothstep(-0.07 / size, 0.02 / size, front)
+				if leg_lay_a0 > 0.0:
+					w_top *= smoothstep(deg_to_rad(leg_lay_a0), deg_to_rad(leg_lay_a0 + LEG_LAY_SPAN), ang)
 				if w_top > 0.001:
 					# along the thigh only: what hung below the knee's reach hangs on from the knee, straight down (laid on along
 					# the shin, a shin folded back under a raised knee took the cloth with it and crumpled the robe)
@@ -4323,6 +4745,7 @@ func _cloth_step(dt: float) -> void:
 	var hm_up: float = ((_binds[_hips] as Transform3D).affine_inverse().origin.y if _binds.has(_hips) else skeleton.get_bone_global_rest(_hips).origin.y)
 	var hip_r_up := (_gp(_hips).origin.y + skeleton.position.y / size) / maxf(hm_up, 0.3)
 	var up_body := hu_y_up > 0.55 and hip_r_up > 0.60
+	var seated := {} if tilted else _seated_shelf()
 	var max_step := 0.07 / size
 	# cloth off: no swing; each frame starts from the rigid rest and only the collisions move the chains
 	_cacc = minf(_cacc + dt, 4 * C_STEP) if cloth else C_STEP
@@ -4369,10 +4792,10 @@ func _cloth_step(dt: float) -> void:
 						xa[k] += mv
 						xb[k] -= mv
 				for ch in c["chains"]:
-					_collide(ch, W, ground, up_body)
+					_collide(ch, W, ground, up_body, seated)
 			for ch in c["chains"]:
 				_keep_len(ch)
-				_collide(ch, W, ground, up_body)
+				_collide(ch, W, ground, up_body, seated)
 				var x: Array = ch["x"]
 				var tw_arr: Array = ch["tw"]
 				var p_arr: Array = ch["p"]
@@ -4382,7 +4805,7 @@ func _cloth_step(dt: float) -> void:
 							var p: Vector3 = x[k]
 							p.y = minf((x[k - 1] as Vector3).y - 0.01, (x[k + 1] as Vector3).y + 0.015)
 							x[k] = p
-				_collide(ch, W, ground, up_body)
+				_collide(ch, W, ground, up_body, seated)
 			for r in c["ring"]:
 				var xa: Array = r[0]["x"]
 				var xb: Array = r[1]["x"]
@@ -4398,7 +4821,7 @@ func _cloth_step(dt: float) -> void:
 			# the capsules once more after the ring: a neighbour round the skirt pulled a point back into the thigh the
 			# last collide had cleared (clothStep in 50-figure.js; Stage 8 round 6)
 			for ch in c["chains"]:
-				_collide(ch, W, ground, up_body)
+				_collide(ch, W, ground, up_body, seated)
 			if up_body:
 				_layered(c, items)
 	for c in items:
@@ -4426,9 +4849,137 @@ func _cloth_step(dt: float) -> void:
 				prev = wq
 
 
-func _collide(ch: Dictionary, W: Array, ground: float, up_body := true) -> void:
+func _seated_shelf() -> Dictionary:
+	if skeleton == null or _hips < 0:
+		return {}
+	var ul_l := skeleton.find_bone("LeftUpLeg")
+	var ul_r := skeleton.find_bone("RightUpLeg")
+	var kn_l := skeleton.find_bone("LeftLeg")
+	var kn_r := skeleton.find_bone("RightLeg")
+	if ul_l < 0 or ul_r < 0 or kn_l < 0 or kn_r < 0:
+		return {}
+	var sz := maxf(size, 0.01)
+	var p_ul_l := _gp(ul_l).origin
+	var p_ul_r := _gp(ul_r).origin
+	var p_kn_l := _gp(kn_l).origin
+	var p_kn_r := _gp(kn_r).origin
+	var v_l := p_kn_l - p_ul_l
+	var v_r := p_kn_r - p_ul_r
+	if v_l.length_squared() < 1e-8 or v_r.length_squared() < 1e-8:
+		return {}
+	var d_l := v_l.normalized()
+	var d_r := v_r.normalized()
+	var sc: Dictionary = seat_clearance
+	if sc.is_empty() and has_meta("seat_clearance") and get_meta("seat_clearance") is Dictionary:
+		sc = get_meta("seat_clearance")
+	var thighs_seated := d_l.y > -0.65 and d_r.y > -0.65 and d_l.dot(d_r) > 0.25
+	if not thighs_seated:
+		return {}
+	var hip_p := _gp(_hips).origin
+	var hm_up: float = ((_binds[_hips] as Transform3D).affine_inverse().origin.y if _binds.has(_hips) else skeleton.get_bone_global_rest(_hips).origin.y)
+	var hip_r_up := (hip_p.y + skeleton.position.y / sz) / maxf(hm_up, 0.3)
+	var clip_lc := _clip.to_lower()
+	var is_sit_clip := clip_lc.contains("sit") or clip_lc.contains("row") or clip_lc.contains("bench") or clip_lc.contains("seat")
+	if hip_r_up >= 0.85 and sc.is_empty() and not is_sit_clip:
+		return {}
+	var lat := p_ul_l - p_ul_r
+	lat.y = 0.0
+	lat = lat.normalized() if lat.length_squared() > 1e-6 else Vector3.RIGHT
+	var ul_mid := (p_ul_l + p_ul_r) * 0.5
+	var kn_mid := (p_kn_l + p_kn_r) * 0.5
+	var fwd := kn_mid - ul_mid
+	fwd.y = 0.0
+	fwd = fwd.normalized() if fwd.length_squared() > 1e-6 else Vector3.UP.cross(lat).normalized()
+	var knee_fwd := maxf(0.18 / sz, (kn_mid - hip_p).dot(fwd))
+	var thigh_half := maxf(0.09 / sz, absf((p_kn_l - p_kn_r).dot(lat)) * 0.5)
+	var bench_y := minf(p_ul_l.y, p_ul_r.y) - 0.055 / sz
+	if sc.has("seat_y"):
+		bench_y = maxf(bench_y, (float(sc["seat_y"]) - skeleton.position.y) / sz)
+	var fa_l := skeleton.find_bone("LeftFoot")
+	var fa_r := skeleton.find_bone("RightFoot")
+	var floor_y := (0.015 - skeleton.position.y) / sz
+	if fa_l >= 0 and fa_r >= 0:
+		floor_y = maxf(floor_y, minf(_gp(fa_l).origin.y, _gp(fa_r).origin.y) - 0.045 / sz)
+	if sc.has("floor_y"):
+		floor_y = maxf(floor_y, (float(sc["floor_y"]) - skeleton.position.y) / sz)
+	floor_y = minf(floor_y, bench_y - 0.02 / sz)
+	var max_lat := (float(sc["max_lat"]) if sc.has("max_lat") else 0.25) / sz
+	var out := {
+		"on": true,
+		"hip": hip_p,
+		"lat": lat,
+		"fwd": fwd,
+		"knee_fwd": knee_fwd,
+		"thigh_half": thigh_half,
+		"bench_y": bench_y,
+		"floor_y": floor_y,
+		"lap_y0": minf(p_ul_l.y, p_ul_r.y) + 0.012 / sz,
+		"lap_y1": minf(p_kn_l.y, p_kn_r.y) + 0.018 / sz,
+		"max_lat": max_lat,
+		"sz": sz,
+	}
+	if sc.has("outboard_dir") and sc.has("outboard_max"):
+		var od := sc["outboard_dir"] as Vector3
+		od.y = 0.0
+		if od.length_squared() > 1e-6:
+			out["outboard_dir"] = od.normalized()
+			out["outboard_max"] = float(sc["outboard_max"]) / sz
+	return out
+
+
+func _clamp_seated_point(p: Vector3, sh: Dictionary) -> Vector3:
+	if not bool(sh.get("on", false)):
+		return p
+	var hip_p: Vector3 = sh["hip"]
+	var sz: float = float(sh["sz"])
+	if p.y > hip_p.y + 0.06 / sz:
+		return p
+	var lat: Vector3 = sh["lat"]
+	var fwd: Vector3 = sh["fwd"]
+	var knee_fwd: float = float(sh["knee_fwd"])
+	var bench_y: float = float(sh["bench_y"])
+	var floor_y: float = float(sh["floor_y"])
+	var rel := p - hip_p
+	var s_fwd := rel.dot(fwd)
+	var s_lat := rel.dot(lat)
+	# Smooth shelf from bench_y (over bench/thighs) down to floor_y (draped forward past knees)
+	var drop_t := smoothstep(knee_fwd - 0.035 / sz, knee_fwd + 0.055 / sz, s_fwd)
+	var min_y := lerpf(bench_y, floor_y, drop_t)
+	# Bridge across the lap between the two thighs so front cloth rests over the lap instead of sagging onto the bench
+	if s_fwd > 0.01 / sz and s_fwd < knee_fwd + 0.02 / sz:
+		var thigh_half: float = float(sh["thigh_half"])
+		var lap_w := 1.0 - smoothstep(thigh_half * 0.75, thigh_half * 1.30, absf(s_lat))
+		if lap_w > 0.0:
+			var t_lap := clampf(s_fwd / maxf(knee_fwd, 1e-4), 0.0, 1.0)
+			var lap_y := lerpf(float(sh["lap_y0"]), float(sh["lap_y1"]), t_lap)
+			min_y = maxf(min_y, lerpf(bench_y, lap_y, lap_w))
+	if p.y < min_y:
+		var dy := min_y - p.y
+		p.y = min_y
+		if s_fwd > -0.03 / sz and s_fwd < knee_fwd + 0.02 / sz:
+			var push_fwd := minf(dy * 0.40, 0.075 / sz)
+			p += fwd * push_fwd
+			rel = p - hip_p
+			s_lat = rel.dot(lat)
+	# Prevent wide sideways splay over bench / hull planks
+	var max_lat: float = float(sh["max_lat"])
+	if absf(s_lat) > max_lat:
+		p -= lat * (s_lat - signf(s_lat) * max_lat)
+	if sh.has("outboard_dir") and sh.has("outboard_max"):
+		var od: Vector3 = sh["outboard_dir"]
+		var omax: float = float(sh["outboard_max"])
+		var so := (p - hip_p).dot(od)
+		if so > omax:
+			p -= od * (so - omax)
+	if p.y < floor_y:
+		p.y = floor_y
+	return p
+
+
+func _collide(ch: Dictionary, W: Array, ground: float, up_body := true, seated: Dictionary = {}) -> void:
 	var x: Array = ch["x"]
 	var hip := _gp(_hips).origin
+	var seat_on := bool(seated.get("on", false))
 	# across the hips, level: the side a leg's capsule lies on
 	var lat := _gp(skeleton.find_bone("LeftUpLeg")).origin - _gp(skeleton.find_bone("RightUpLeg")).origin
 	lat.y = 0.0
@@ -4476,6 +5027,8 @@ func _collide(ch: Dictionary, W: Array, ground: float, up_body := true) -> void:
 					if mid > 0.0:
 						d += lat * (((rw - q).dot(lat) - d.dot(lat)) * mid * 0.7)
 				p = q + d.normalized() * r
+		if seat_on:
+			p = _clamp_seated_point(p, seated)
 		if p.y < ground:
 			p.y = ground
 		x[k] = p
@@ -5566,7 +6119,21 @@ func _body_fix() -> void:
 		# the skull: the upper arm from 0.4 of its length keeps out of it (the forearm and hand may come to it)
 		if not skull.is_empty():
 			obs.append(skull)
-		if arm[4] != "":                      # a giant's lower arm: its side's upper arm too
+		var bf_group := ""
+		for c_bf in skel.get("clips", []):
+			if c_bf["name"] == _clip:
+				bf_group = c_bf.get("group", "")
+				break
+		var climb_copy: bool = bf_group == "climb" or _clip.contains("climb") or _clip.contains("ladder")
+		if not climb_copy and arm[4] != "":
+			var b_ua := skeleton.find_bone(arm[4] + "Arm")
+			var b_uh := skeleton.find_bone(arm[4] + "Hand")
+			if b_ua >= 0 and b_uh >= 0 and b2 >= 0:
+				var u_reach := (_gp(b_uh).origin - _gp(b_ua).origin).normalized()
+				var l_reach := (_gp(b2).origin - _gp(b0).origin).normalized()
+				if u_reach.y > 0.35 and l_reach.y > 0.35 and u_reach.dot(l_reach) > 0.70:
+					climb_copy = true
+		if arm[4] != "" and not climb_copy:   # a giant's lower arm: its side's upper arm too (except vertical ladder reach)
 			for cp in _caps:
 				if cp.get("pa") == null and (int(cp["a"]) == skeleton.find_bone(arm[4] + "Arm") or int(cp["a"]) == skeleton.find_bone(arm[4] + "ForeArm")):
 					obs.append(_ends({"a": int(cp["a"]), "b": int(cp["b"]), "ra": float(cp["r"]), "rb": float(cp["r"]), "r": float(cp["r"]), "n": ""}))
@@ -6257,6 +6824,10 @@ func _jaw() -> void:
 
 
 func play(clip: String) -> void:
+	# a clip asked for by name is played as authored: a mover's speed match and blend (loco_set, loco_match) are
+	# set again after it, by the mover
+	_loco = {}
+	clip_rate = 1.0
 	_pose_from = _pose_change() if _clip != "" else posture_clips.get(clip, {})
 	_pose_fade = 0.0
 	_clip = clip
@@ -6420,6 +6991,7 @@ func _talk_jaw(dt: float) -> void:
 		_mouth_bag()
 	if _bag != null:
 		_bag.get_parent().visible = not _no_mouth
+		(_bag.get_parent() as Node3D).scale = Vector3.ONE * head_k      # a child's mouth in its head's size
 	var sample: Dictionary = {}
 	if not _say_plan.is_empty():
 		_say_t += dt
@@ -6519,7 +7091,7 @@ func _talk_jaw(dt: float) -> void:
 		return
 	var h := _gp(_head)
 	var q := h.basis.get_rotation_quaternion() * skeleton.get_bone_global_rest(_head).basis.get_rotation_quaternion().inverse()
-	var hinge := h.origin + q * Vector3(0.0, float(o[1]) + 0.02, float(o[2]) - 0.09)
+	var hinge := h.origin + q * Vector3(0.0, float(o[1]) + 0.02, float(o[2]) - 0.09) * head_k
 	var shape_v := Vector3(float(mix[1]), float(mix[2]) + 0.7 * float(mix[3]), brow_open)
 	for mi_v: Variant in _jaw_mis:
 		if not is_instance_valid(mi_v):
@@ -6635,6 +7207,7 @@ static func _mp_box(st: SurfaceTool, c: Vector3, yaw: float, sz: Vector3, col: C
 	var h := sz * 0.5
 	var F := [[Vector3.RIGHT, Vector3.UP, Vector3.BACK], [Vector3.LEFT, Vector3.UP, Vector3.FORWARD], [Vector3.UP, Vector3.BACK, Vector3.RIGHT],
 		[Vector3.DOWN, Vector3.FORWARD, Vector3.RIGHT], [Vector3.BACK, Vector3.UP, Vector3.LEFT], [Vector3.FORWARD, Vector3.UP, Vector3.RIGHT]]
+	var uvs := [Vector2(0.0, 0.0), Vector2(1.0, 0.0), Vector2(1.0, 1.0), Vector2(0.0, 1.0)]
 	for f: Array in F:
 		var n: Vector3 = f[0]
 		var u: Vector3 = f[1]
@@ -6646,6 +7219,7 @@ static func _mp_box(st: SurfaceTool, c: Vector3, yaw: float, sz: Vector3, col: C
 		st.set_normal(b * n)
 		# clockwise seen from outside (Godot's front faces)
 		for i in [0, 2, 1, 0, 3, 2]:
+			st.set_uv(uvs[i])
 			st.add_vertex(q[i])
 
 
@@ -6656,16 +7230,19 @@ static func _mp_ball(st: SurfaceTool, c: Vector3, r: Vector3, col: Color) -> voi
 		for j in S:
 			var p := []
 			var nn := []
+			var uv := []
 			for k: Vector2i in [Vector2i(i, j), Vector2i(i + 1, j), Vector2i(i + 1, j + 1), Vector2i(i, j + 1)]:
 				var th := PI * float(k.x) / float(R)
 				var ph := TAU * float(k.y) / float(S)
 				var d := Vector3(sin(th) * cos(ph), cos(th), sin(th) * sin(ph))
 				p.append(c + d * r)
 				nn.append(Vector3(d.x / r.x, d.y / r.y, d.z / r.z).normalized())
+				uv.append(Vector2(float(k.y) / float(S), float(k.x) / float(R)))
 			for m in [0, 1, 2, 0, 2, 3]:
 				var back := smoothstep(-0.01, 0.02, -(p[m] as Vector3).z + c.z)
 				st.set_color(col * (1.0 - 0.5 * back))
 				st.set_normal(nn[m])
+				st.set_uv(uv[m])
 				st.add_vertex(p[m])
 
 
@@ -6675,8 +7252,17 @@ static func _mp_lin(c: Color) -> Color:
 
 
 static func _mouth_parts() -> Array:
-	if not _mouth_cache.is_empty():
+	if _mouth_cache.has("parts"):
 		return _mouth_cache["parts"]
+	var enamel_tex: ImageTexture = _mouth_cache.get("tex") as ImageTexture
+	if enamel_tex == null:
+		var img := Image.create(4, 4, false, Image.FORMAT_RGBA8)
+		for py in 4:
+			for px in 4:
+				var v := 0.985 + 0.015 * float((px + py) % 2)
+				img.set_pixel(px, py, Color(v, v, v * 0.995, 1.0))
+		enamel_tex = ImageTexture.create_from_image(img)
+		_mouth_cache["tex"] = enamel_tex
 	var tooth := _mp_lin(Color(0.70, 0.66, 0.56))
 	var gum := _mp_lin(Color(0.62, 0.30, 0.31))
 	var out := []
@@ -6704,6 +7290,7 @@ static func _mouth_parts() -> Array:
 		if k == 1:
 			_mp_ball(st, Vector3(0.0, -0.013, -0.033), Vector3(0.017, 0.006, 0.019), _mp_lin(Color(0.58, 0.25, 0.26)))
 		var m := StandardMaterial3D.new()
+		m.albedo_texture = enamel_tex
 		m.vertex_color_use_as_albedo = true
 		m.roughness = 0.55 if k == 0 else 0.6
 		var mesh := st.commit()
@@ -6751,15 +7338,17 @@ func _process(dt: float) -> void:
 	skeleton.set_bone_pose_position(_hips, KChar._v(skel["joints"][_hips]["t"]))
 	var c0 := _clip
 	var t0 := player.current_animation_position if player.is_playing() else -1.0
-	player.advance(dt * cadence)
+	player.advance(_loco_advance(dt))
 	if t0 >= 0.0:
 		_contacts(c0, t0, player.current_animation_position if player.is_playing() else player.get_animation(c0).length)
 	_pose_fade += dt * cadence
 	if not player.is_playing() and _clip != looping:
 		play(looping)
 		return
+	if not _loco.is_empty():
+		_loco_blend(dt)
 	# the clip writes the hips where the base body's are; the morph moves them
-	skeleton.set_bone_pose_position(_hips, skeleton.get_bone_pose_position(_hips) + morph["d"][_hips])
+	skeleton.set_bone_pose_position(_hips, _hips_clip() + morph["d"][_hips])
 	_after_clip(dt)
 	_capes_step(dt)
 	_skirts_step(dt)
@@ -7112,14 +7701,16 @@ func step_crowd_lod(dt: float, near_ik: bool = true) -> void:
 	if not _shifted.is_empty():
 		_unshift()
 	skeleton.set_bone_pose_position(_hips, KChar._v(skel["joints"][_hips]["t"]))
-	player.advance(dt * cadence)
+	player.advance(_loco_advance(dt))
 	_pose_fade += dt * cadence
 	if not player.is_playing() and _clip != looping:
 		play(looping)
 		return
-	skeleton.set_bone_pose_position(_hips, skeleton.get_bone_pose_position(_hips) + morph["d"][_hips])
+	skeleton.set_bone_pose_position(_hips, _hips_clip() + morph["d"][_hips])
 	if not near_ik:
 		return
+	if foot_ik:                             # (off unless a host turns it on for a near figure)
+		_foot_ik(dt)
 	_grip()
 	_leg_caps()
 	if held["R"] != null or held["L"] != null:

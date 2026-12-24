@@ -1,0 +1,327 @@
+{
+ "build": "dust-devils",
+ "note": "kits/dust-devils' adapter onto the material library (core/materials/PLAN.md). Run python3 tools/textures/pack.py kits/dust-devils after any change. Scales are world metres per tile.",
+ "size": 512,
+ "families": {
+  "grass": {
+   "lib": "roof.thatch.neutral",
+   "class": "relief",
+   "scale": [
+    1.6,
+    1.6
+   ],
+   "tint": {
+    "keep": 0.35,
+    "mean": 0.6
+   },
+   "metal": 0,
+   "roughLift": 0.1,
+   "specular": 0.3,
+   "note": "the wickiups' bear grass bundles (a tiled thatch: a bundled bear-grass set is owed, PROMPTS-NEEDED.md)"
+  },
+  "brush": {
+   "lib": "reed.layers",
+   "class": "relief",
+   "scale": [
+    1.4,
+    1.4
+   ],
+   "tint": {
+    "keep": 0.35,
+    "mean": 0.6
+   },
+   "metal": 0,
+   "roughLift": 0.1,
+   "specular": 0.3,
+   "note": "the brush of the corral, the ramada roofs, the lodge walls"
+  },
+  "pole": {
+   "lib": "bark.juniper",
+   "class": "flat",
+   "scale": [
+    1.2,
+    1.2
+   ],
+   "tint": {
+    "keep": 0.35,
+    "mean": 0.6
+   },
+   "metal": 0,
+   "roughLift": 0.1,
+   "specular": 0.3,
+   "note": "juniper poles: posts, lattices, the tent's poles"
+  },
+  "wood": {
+   "lib": "bark.mesquite",
+   "class": "flat",
+   "scale": [
+    1.2,
+    1.2
+   ],
+   "tint": {
+    "keep": 0.35,
+    "mean": 0.6
+   },
+   "metal": 0,
+   "roughLift": 0.1,
+   "specular": 0.3,
+   "note": "mesquite: beams, vigas, the trough, plank doors"
+  },
+  "oak": {
+   "lib": "bark.mesquite",
+   "class": "flat",
+   "scale": [
+    1.2,
+    1.2
+   ],
+   "tint": {
+    "keep": 0.35,
+    "mean": 0.6
+   },
+   "metal": 0,
+   "roughLift": 0.1,
+   "specular": 0.3,
+   "note": "the bent oak of the wickiup and sweat lodge frames (a mesquite stand-in)"
+  },
+  "buck": {
+   "lib": "leather.buckskin",
+   "class": "flat",
+   "scale": [
+    1.0,
+    1.0
+   ],
+   "tint": {
+    "keep": 0.35,
+    "mean": 0.6
+   },
+   "metal": 0,
+   "roughLift": 0.1,
+   "specular": 0.3,
+   "note": "buckskin: water skins, the drum's head, the tribute saddle"
+  },
+  "hide": {
+   "lib": "hide.panels.sewn",
+   "class": "flat",
+   "scale": [
+    1.4,
+    1.4
+   ],
+   "tint": {
+    "keep": 0.35,
+    "mean": 0.6
+   },
+   "metal": 0,
+   "roughLift": 0.1,
+   "specular": 0.3,
+   "note": "sewn hide: door hides, the sweat lodge cover, the smoke flap"
+  },
+  "canopy": {
+   "lib": "cloth.hide.canopy",
+   "class": "flat",
+   "scale": [
+    1.4,
+    1.4
+   ],
+   "tint": {
+    "keep": 0.35,
+    "mean": 0.6
+   },
+   "metal": 0,
+   "roughLift": 0.1,
+   "specular": 0.3,
+   "note": "the hide canopy"
+  },
+  "goat": {
+   "lib": "cloth.goathair.saha",
+   "class": "flat",
+   "scale": [
+    1.2,
+    1.2
+   ],
+   "tint": {
+    "keep": 0.35,
+    "mean": 0.6
+   },
+   "metal": 0,
+   "roughLift": 0.1,
+   "specular": 0.3,
+   "note": "Old Woman Crow's black tent of goat hair"
+  },
+  "canvas": {
+   "lib": "cloth.canvas.tent",
+   "class": "flat",
+   "scale": [
+    1.4,
+    1.4
+   ],
+   "tint": {
+    "keep": 0.35,
+    "mean": 0.6
+   },
+   "metal": 0,
+   "roughLift": 0.1,
+   "specular": 0.3,
+   "note": "canvas taken from the trains: the trading fly, the tribute bolt"
+  },
+  "wool": {
+   "lib": "cloth.wool",
+   "class": "flat",
+   "scale": [
+    1.0,
+    1.0
+   ],
+   "tint": {
+    "keep": 0.35,
+    "mean": 0.6
+   },
+   "metal": 0,
+   "roughLift": 0.1,
+   "specular": 0.3,
+   "note": "the women's wool: the tent's divider, bedrolls, the trading blanket"
+  },
+  "horn": {
+   "lib": "bone.horn",
+   "class": "flat",
+   "scale": [
+    0.4,
+    0.4
+   ],
+   "tint": {
+    "keep": 0.35,
+    "mean": 0.6
+   },
+   "metal": 0,
+   "roughLift": 0.1,
+   "specular": 0.3,
+   "note": "horn"
+  },
+  "ash": {
+   "lib": "ash.hearth",
+   "class": "relief",
+   "scale": [
+    1.6,
+    1.6
+   ],
+   "tint": {
+    "keep": 0.35,
+    "mean": 0.6
+   },
+   "metal": 0,
+   "roughLift": 0.1,
+   "specular": 0.3,
+   "note": "hearth ash, the cold fires of the shattered camp"
+  },
+  "rock": {
+   "lib": "rock.granite.tor",
+   "class": "relief",
+   "scale": [
+    3.0,
+    3.0
+   ],
+   "tint": {
+    "keep": 0.35,
+    "mean": 0.6
+   },
+   "metal": 0,
+   "roughLift": 0.1,
+   "specular": 0.3,
+   "note": "the granite of the tors, the shelter's overhang, the tinaja's pad"
+  },
+  "stone": {
+   "lib": "rock.granite.tor.b",
+   "class": "relief",
+   "scale": [
+    1.6,
+    1.6
+   ],
+   "tint": {
+    "keep": 0.35,
+    "mean": 0.6
+   },
+   "metal": 0,
+   "roughLift": 0.1,
+   "specular": 0.3,
+   "note": "dry stone: the breastworks, the shelter's wall, the hearth"
+  },
+  "paint": {
+   "lib": "rock.danxia.handstencils",
+   "class": "relief",
+   "scale": [
+    2.4,
+    2.4
+   ],
+   "tint": {
+    "keep": 0.35,
+    "mean": 0.6
+   },
+   "metal": 0,
+   "roughLift": 0.1,
+   "specular": 0.3,
+   "note": "the hand rock's painted face"
+  },
+  "mud": {
+   "lib": "earth.adobe",
+   "class": "relief",
+   "scale": [
+    1.8,
+    1.8
+   ],
+   "tint": {
+    "keep": 0.35,
+    "mean": 0.6
+   },
+   "metal": 0,
+   "roughLift": 0.1,
+   "specular": 0.3,
+   "note": "the jacal's daub, the ollas"
+  },
+  "reed": {
+   "lib": "reed.bundle",
+   "class": "relief",
+   "scale": [
+    1.0,
+    1.0
+   ],
+   "tint": {
+    "keep": 0.35,
+    "mean": 0.6
+   },
+   "metal": 0,
+   "roughLift": 0.1,
+   "specular": 0.3,
+   "note": "reed: the jacal's roof, the mats over vents, grass bands"
+  },
+  "earth": {
+   "lib": "earth.adobe.pale",
+   "class": "relief",
+   "scale": [
+    2.4,
+    2.4
+   ],
+   "tint": {
+    "keep": 0.35,
+    "mean": 0.6
+   },
+   "metal": 0,
+   "roughLift": 0.1,
+   "specular": 0.3,
+   "note": "the beaten ground of the dance ring, the roasting mound"
+  },
+  "iron": {
+   "lib": "metal.iron",
+   "class": "flat",
+   "scale": [
+    0.6,
+    0.6
+   ],
+   "tint": {
+    "keep": 0.35,
+    "mean": 0.6
+   },
+   "metal": 0.5,
+   "roughLift": 0.1,
+   "specular": 0.3,
+   "note": "the iron from the trains at the forge"
+  }
+ }
+}

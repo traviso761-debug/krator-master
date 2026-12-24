@@ -230,12 +230,13 @@
     const kinds = IX.roomKinds ? IX.roomKinds(room.kind) : [room.kind];   /* the kind and its aliases (30-programs.js) */
     const base = all.filter(function (d) {
       if (d.setting !== 'indoor' && d.setting !== 'both') return false;
+      if (IX.pieceAllowed && !IX.pieceAllowed(d, room)) return false;
       const rs = d.rooms || [];
       for (const k of kinds) if (rs.indexOf(k) >= 0) return true;
       return false;
     });
     const chain = [room.culture].concat(IX.CULTURE_FAMILY[room.culture] || []);
-    report.own = base.filter(function (d) { return d.culture === room.culture; }).length;
+    report.own = base.filter(function (d) { return d.culture === room.culture || d.culture === (IX.OUTLAW_BAND && IX.OUTLAW_BAND[room.culture] ? 'outlaw' : null); }).length;
     report.thin = report.own < 3;
     report.candidates = base.length;
     /* wealth band: a piece that declares one (catalog `wealth: [lo, hi]`, its tier) is tried first

@@ -35,7 +35,7 @@ function wdAlcoveRock(A,S){const C=A.cliff,x0=C.x0,x1=C.x1;
  const zw=A.lip+.4,g=1.4;box('sand',(A.x0-g/2)/2-.1,0,zw,-A.x0-g/2+.2,.62,.4,wdPal('sand'));box('sand',(A.x1+g/2)/2+.1,0,zw,A.x1-g/2+.2,.62,.4,wdPal('sand'));}
 function wdAlcoveBuild(P,A){const S={cells:0,doors:0,windows:0,hatches:0,ladders:0,vigas:0,beds:0},oz=A.off[1];
  if(!PLACE_DRY&&CURREC&&CURREC.tid&&SVTAGS){const M=CM.clone(),at=(x,y,z)=>{const v=new THREE.Vector3(x,y,z+oz).applyMatrix4(M);return [+v.x.toFixed(4),+v.y.toFixed(4),+v.z.toFixed(4)];};
-  const r=KPUEBLO.register(P,SVTAGS,{parent:CURREC.tid,culture:'kimr',at,ry:CURREC.ry,name:CURREC.name,frag:KIT.frag});wdRegister(A.parts,0,oz);wdSet('registered',r.count+A.parts.length);}
+  const r=KPUEBLO.register(P,SVTAGS,{parent:CURREC.tid,culture:'warden',at,ry:CURREC.ry,name:CURREC.name,frag:KIT.frag});wdRegister(A.parts,0,oz);wdSet('registered',r.count+A.parts.length);}
  W(0,0,oz,0,()=>{wdAlcoveRock(A,S);
   P.cells.forEach(c=>wdCell(P,c,S));
   P.rooms.forEach(r=>{if(r.face)wdRoomFace(P,r,S);});

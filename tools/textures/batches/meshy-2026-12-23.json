@@ -1,0 +1,444 @@
+[
+ {
+  "src": "patterns/xanadu/temple-tile-prismatic.png",
+  "out": "core/materials/patterns/xanadu/temple-tile-prismatic",
+  "record": {
+   "id": "xanadu/temple-tile-prismatic",
+   "family": "xanadu",
+   "colour": "#ffffff",
+   "roughness": 0.3,
+   "metal": 0,
+   "scale": [
+    0.8,
+    0.8
+   ],
+   "tint": true,
+   "_source": {
+    "generator": "Meshy text-to-image (gpt-image-2, task 01a2a211-b6f1-7284-81d4-81b5fa9f9667), 2026-12-23, by tools/textures/gen_meshy.py",
+    "prompt": "Seamless tileable texture, square, 2048x2048. Orthographic top-down view, perfectly flat surface filling the whole frame edge to edge. Flat, even, shadowless lighting, as if scanned: no highlights, no vignette, no shading gradient across the image. No perspective, no objects, no text, no border, no watermark. The left edge must continue into the right edge and the top into the bottom. Material: glazed ceramic wall tiles in a Persian-Tibetan temple pattern: 20 cm square tiles laid in a grid with thin pale grout, each tile an eight-pointed star inside an eight-spoked wheel, small lotus buds in the corners where four tiles meet. Painted in two tones of one light neutral colour only: pale warm grey (#d8d4cc) ground with the motifs in a slightly darker grey (#a8a49c) and fine white outlines. Glossy glaze with very slight unevenness and pooling of glaze in the recesses, a few hairline craze lines. Keep colours neutral and even, so the texture can be tinted to any colour.",
+    "licence": "generated for this project by its owner",
+    "prompt_sent": "Seamless tileable texture, square. Top-down, flat, filling the frame. Flat shadowless scan light. No perspective, objects, text or border. Edges wrap. Material: glazed ceramic wall tiles in a Persian-Tibetan pattern: exactly 4 x 4 square tiles with thin pale grout, each an eight-pointed star inside an eight-spoked wheel, small lotus buds where four tiles meet. Two tones of one neutral only: pale warm grey (#d8d4cc) ground, motifs in darker grey (#a8a49c), fine white outlines. Slightly uneven glaze pooling in recesses, a few hairline craze lines. Neutral, even colour so it can be tinted."
+   }
+  },
+  "options": {
+   "lift": 0.12,
+   "rough": 0.3,
+   "rough_var": 0.12,
+   "pattern": true
+  }
+ },
+ {
+  "src": "patterns/xanadu/wave-mosaic.png",
+  "out": "core/materials/patterns/xanadu/wave-mosaic",
+  "record": {
+   "id": "xanadu/wave-mosaic",
+   "family": "xanadu",
+   "colour": "#ffffff",
+   "roughness": 0.6,
+   "metal": 0,
+   "scale": [
+    0.9,
+    0.9
+   ],
+   "tint": false,
+   "_source": {
+    "generator": "Meshy text-to-image (gpt-image-2, task 01a2a211-b896-7582-aa6f-f87d833d7d59), 2026-12-23, by tools/textures/gen_meshy.py",
+    "prompt": "Seamless tileable texture, square, 2048x2048. Orthographic top-down view, perfectly flat surface filling the whole frame edge to edge. Flat, even, shadowless lighting, as if scanned: no highlights, no vignette, no shading gradient across the image. No perspective, no objects, no text, no border, no watermark. The left edge must continue into the right edge and the top into the bottom. Material: stone and glass mosaic of small square tesserae about 1.5 cm across, laid in flowing parallel wave bands: broad undulating stripes alternating deep cobalt blue (#1f3f8a) and warm white (#f0ebe0), each band four to five tesserae wide, the waves running horizontally with a wavelength of about 60 cm. Thin pale grey grout between tesserae, slight variation in tone from tessera to tessera, a few chipped corners. Full colour.",
+    "licence": "generated for this project by its owner",
+    "prompt_sent": "Seamless tileable texture, square. Top-down, flat, filling the frame. Flat shadowless scan light. No perspective, objects, text or border. Edges wrap. Material: stone and glass mosaic of small square tesserae about 1.5 cm across, laid in flowing parallel wave bands: broad undulating stripes alternating deep cobalt blue (#1f3f8a) and warm white (#f0ebe0), each band four to five tesserae wide, the waves running horizontally with a wavelength of about 60 cm. Thin pale grey grout between tesserae, slight variation in tone from tessera to tessera, a few chipped corners. Full colour."
+   }
+  },
+  "options": {
+   "lift": 0.12,
+   "rough": 0.6,
+   "rough_var": 0.2,
+   "pattern": true
+  }
+ },
+ {
+  "src": "patterns/xanadu/column-diaper.png",
+  "out": "core/materials/patterns/xanadu/column-diaper",
+  "record": {
+   "id": "xanadu/column-diaper",
+   "family": "xanadu",
+   "colour": "#ffffff",
+   "roughness": 0.45,
+   "metal": 0,
+   "scale": [
+    0.72,
+    0.72
+   ],
+   "tint": false,
+   "_source": {
+    "generator": "Meshy text-to-image (gpt-image-2, task 01a2a211-b9bf-76d8-a5cb-36cee18631a2), 2026-12-23, by tools/textures/gen_meshy.py",
+    "prompt": "Seamless tileable texture, square, 2048x2048. Orthographic top-down view, perfectly flat surface filling the whole frame edge to edge. Flat, even, shadowless lighting, as if scanned: no highlights, no vignette, no shading gradient across the image. No perspective, no objects, no text, no border, no watermark. The left edge must continue into the right edge and the top into the bottom. Material: painted and gilded lacquer surface in a diaper pattern: a diagonal lattice of gold lines (#d4a030) forming lozenges about 18 cm across on a deep cinnabar red ground (#8a1f1a), a small four-petalled flower in gold and dark green at the centre of every lozenge and a tiny gold dot at every crossing. Hand-painted, slightly irregular line weight, fine crackle in the lacquer, gold a little worn on the high spots.",
+    "licence": "generated for this project by its owner",
+    "prompt_sent": "Seamless tileable texture, square. Top-down, flat, filling the frame. Flat shadowless scan light. No perspective, objects, text or border. Edges wrap. Material: painted and gilded lacquer surface in a diaper pattern: a diagonal lattice of gold lines (#d4a030) forming lozenges about 18 cm across on a deep cinnabar red ground (#8a1f1a), a small four-petalled flower in gold and dark green at the centre of every lozenge and a tiny gold dot at every crossing. Hand-painted, slightly irregular line weight, fine crackle in the lacquer, gold a little worn on the high spots."
+   }
+  },
+  "options": {
+   "lift": 0.12,
+   "rough": 0.45,
+   "rough_var": 0.2,
+   "pattern": true
+  }
+ },
+ {
+  "src": "cloth.rug.saf.png",
+  "out": "core/materials/library/cloth.rug.saf",
+  "record": {
+   "id": "cloth.rug.saf",
+   "family": "cloth",
+   "colour": "#ffffff",
+   "roughness": 0.95,
+   "metal": 0,
+   "scale": [
+    1.4,
+    1.4
+   ],
+   "tint": true,
+   "_source": {
+    "generator": "Meshy text-to-image (gpt-image-2, task 01a2a211-bb07-7376-9a44-5f2f5e4fa50b), 2026-12-23, by tools/textures/gen_meshy.py",
+    "prompt": "Seamless tileable texture, square, 2048x2048. Orthographic top-down view, perfectly flat surface filling the whole frame edge to edge. Flat, even, shadowless lighting, as if scanned: no highlights, no vignette, no shading gradient across the image. No perspective, no objects, no text, no border, no watermark. The left edge must continue into the right edge and the top into the bottom. Material: hand-knotted wool carpet with a repeating row of prayer niches seen from above: a field of pointed-arch niches side by side, each niche 70 cm wide and 110 cm long, outlined by a narrow border band of small rosettes, the niche's field plain with a single small lamp motif under the arch point. Dense short wool pile with visible knot rows and slight abrash banding. Colours muted and light: pale stone-beige field (#cfc6b4), borders in soft grey-blue (#8f9aa6) and ivory, so the carpet can be tinted.",
+    "licence": "generated for this project by its owner",
+    "prompt_sent": "Seamless tileable texture, square. Top-down, flat, filling the frame. Flat shadowless scan light. No perspective, objects, text or border. Edges wrap. Material: hand-knotted wool carpet with a repeating row of prayer niches: exactly 2 pointed-arch niches side by side, each taller than wide, outlined by a narrow border band of small rosettes, the field plain with one small lamp motif under the arch point. Dense short pile, visible knot rows. Muted light colours: pale stone-beige field (#cfc6b4), borders soft grey-blue (#8f9aa6) and ivory. Muted, even colour so it can be tinted."
+   }
+  },
+  "options": {
+   "lift": 0.12,
+   "rough": 0.95,
+   "rough_var": 0.05,
+   "pattern": true
+  }
+ },
+ {
+  "src": "patterns/xanadu/damsel-mural.png",
+  "out": "core/materials/patterns/xanadu/damsel-mural",
+  "record": {
+   "id": "xanadu/damsel-mural",
+   "family": "xanadu",
+   "colour": "#ffffff",
+   "roughness": 0.85,
+   "metal": 0,
+   "scale": [
+    3.0,
+    4.0
+   ],
+   "tint": false,
+   "_source": {
+    "generator": "Meshy text-to-image (gpt-image-2, task 01a2a211-bc54-772c-ad32-45d7afd616e5), 2026-12-23, by tools/textures/gen_meshy.py",
+    "prompt": "Flat, front-on painted wall panel, portrait, 1536x2048, filling the frame edge to edge with no perspective and even shadowless lighting, as if scanned; no text, no border, no watermark. A temple mural in mineral pigments on plaster in a Tibetan-Persian style: a seated woman in flowing robes playing a hammered dulcimer on her lap, shown small in the lower centre inside a lotus-petal aureole, with a great eight-spoked golden wheel filling the upper half of the panel behind her, stylised clouds and a river winding down both sides, rows of small flowering trees along the bottom. Palette: deep lapis blue ground (#1e3f8a), cinnabar red, malachite green, ochre and gold leaf outlines, slightly faded with fine cracks in the plaster.",
+    "licence": "generated for this project by its owner",
+    "prompt_sent": "Flat, front-on painted temple wall panel, portrait, filling the frame, shadowless scan light; no text, border or perspective. Mineral pigments on plaster, Tibetan-Persian style: a seated woman in flowing robes playing a hammered dulcimer on her lap, small in the lower centre inside a lotus-petal aureole; a great eight-spoked golden wheel fills the upper half behind her; stylised clouds, a river winding down both sides, rows of small flowering trees along the bottom. Deep lapis ground (#1e3f8a), cinnabar red, malachite green, ochre, gold leaf outlines, slightly faded, fine plaster cracks."
+   }
+  },
+  "options": {
+   "lift": 0.12,
+   "rough": 0.85,
+   "rough_var": 0.2,
+   "pattern": false,
+   "keep_aspect": true,
+   "seam_axes": "none"
+  }
+ },
+ {
+  "src": "glass.stained.prismatic.png",
+  "out": "core/materials/library/glass.stained.prismatic",
+  "record": {
+   "id": "glass.stained.prismatic",
+   "family": "glass",
+   "colour": "#ffffff",
+   "roughness": 0.12,
+   "metal": 0,
+   "scale": [
+    0.7,
+    0.7
+   ],
+   "tint": false,
+   "_source": {
+    "generator": "Meshy text-to-image (gpt-image-2, task 01a2a211-bdcd-74b9-8320-56c16c7cc02f), 2026-12-23, by tools/textures/gen_meshy.py",
+    "prompt": "Flat, front-on stained glass panel, square, 2048x2048, filling the frame edge to edge with no perspective, lit evenly from behind; no text, no border, no watermark. The left edge must continue into the right edge. A geometric Persian window lattice (orsi) of small glass pieces held in thin dark lead cames: interlocking eight-pointed stars and hexagons about 12 cm across, the pieces in saturated crimson, saffron, gold, emerald green, turquoise, cobalt blue, violet and clear white in an even scatter, each piece slightly uneven in tone with small bubbles and streaks in the glass.",
+    "licence": "generated for this project by its owner",
+    "prompt_sent": "Flat, front-on stained glass panel, square, filling the frame edge to edge with no perspective, lit evenly from behind; no text, no border, no watermark. The left edge must continue into the right edge. A geometric Persian window lattice (orsi) of small glass pieces held in thin dark lead cames: interlocking eight-pointed stars and hexagons about 12 cm across, the pieces in saturated crimson, saffron, gold, emerald green, turquoise, cobalt blue, violet and clear white in an even scatter, each piece slightly uneven in tone with small bubbles and streaks in the glass."
+   }
+  },
+  "options": {
+   "lift": 0,
+   "rough": 0.12,
+   "rough_var": 0.1,
+   "pattern": true
+  }
+ },
+ {
+  "src": "patterns/xanadu/coffer-ceiling.png",
+  "out": "core/materials/patterns/xanadu/coffer-ceiling",
+  "record": {
+   "id": "xanadu/coffer-ceiling",
+   "family": "xanadu",
+   "colour": "#ffffff",
+   "roughness": 0.7,
+   "metal": 0,
+   "scale": [
+    1.3,
+    1.3
+   ],
+   "tint": false,
+   "_source": {
+    "generator": "Meshy text-to-image (gpt-image-2, task 01a2a211-bf49-7031-8aa7-a0e0217ee684), 2026-12-23, by tools/textures/gen_meshy.py",
+    "prompt": "Seamless tileable texture, square, 2048x2048. Orthographic top-down view, perfectly flat surface filling the whole frame edge to edge. Flat, even, shadowless lighting, as if scanned: no highlights, no vignette, no shading gradient across the image. No perspective, no objects, no text, no border, no watermark. The left edge must continue into the right edge and the top into the bottom. Material: painted timber ceiling coffer seen from directly below: one square recessed panel 110 cm across framed by a moulded dark red timber border with a thin gold fillet, the panel painted with a large lotus roundel in gold, turquoise and white on a deep blue ground (#1e3f8a), small cloud scrolls in the four corners. Hand-painted, slightly worn, fine cracks along the timber joints.",
+    "licence": "generated for this project by its owner",
+    "prompt_sent": "Seamless tileable texture, square. Top-down, flat, filling the frame. Flat shadowless scan light. No perspective, objects, text or border. Edges wrap. Material: painted timber ceiling coffer seen from directly below: one square recessed panel 110 cm across framed by a moulded dark red timber border with a thin gold fillet, the panel painted with a large lotus roundel in gold, turquoise and white on a deep blue ground (#1e3f8a), small cloud scrolls in the four corners. Hand-painted, slightly worn, fine cracks along the timber joints."
+   }
+  },
+  "options": {
+   "lift": 0.12,
+   "rough": 0.7,
+   "rough_var": 0.2,
+   "pattern": false,
+   "seam_axes": "none"
+  }
+ },
+ {
+  "src": "wood.lacquer.black.png",
+  "out": "core/materials/library/wood.lacquer.black",
+  "record": {
+   "id": "wood.lacquer.black",
+   "family": "wood",
+   "colour": "#ffffff",
+   "roughness": 0.28,
+   "metal": 0,
+   "scale": [
+    1.2,
+    1.2
+   ],
+   "tint": true,
+   "_source": {
+    "generator": "Meshy text-to-image (gpt-image-2, task 01a2a211-c0b7-7137-81d1-a30364991542), 2026-12-23, by tools/textures/gen_meshy.py",
+    "prompt": "Seamless tileable texture, square, 2048x2048. Orthographic top-down view,\nperfectly flat surface filling the whole frame edge to edge. Flat, even,\nshadowless lighting, as if scanned: no highlights, no vignette, no shading\ngradient across the image. No perspective, no objects, no text, no border,\nno watermark. The left edge must continue into the right edge and the top\ninto the bottom. Material: a wooden panel finished in thick, hand-polished\nblack lacquer (urushi), a deep neutral near-black (#1a1816) with no red or\nbrown cast in the black itself; fine crazing in the lacquer, a few soft\npolishing swirls, and at a few worn edges and scuffs the black rubbed through\nto a thin dull oxblood undercoat (#5a1a16) and, at the deepest wear, pale\nbare wood. The wear covers less than a tenth of the surface. Keep colours\nnatural but slightly muted and even, so the texture can be tinted to\ndifferent palettes without looking stained.",
+    "licence": "generated for this project by its owner",
+    "prompt_sent": "Seamless tileable texture, square. Top-down, flat, filling the frame. Flat shadowless scan light. No perspective, objects, text or border. Edges wrap. Material: wooden panel in thick hand-polished black urushi lacquer, a deep neutral near-black (#1a1816) with no red or brown cast in the black; fine crazing, a few soft polishing swirls, and at a few scuffs the black rubbed through to a thin dull oxblood undercoat (#5a1a16) and, at the deepest wear, pale bare wood. Wear covers less than a tenth of the surface. Matte scan, no reflections. Muted, even colour so it can be tinted."
+   }
+  },
+  "options": {
+   "lift": 0.12,
+   "rough": 0.28,
+   "rough_var": 0.25
+  }
+ },
+ {
+  "src": "rock.diatomite.png",
+  "out": "core/materials/library/rock.diatomite",
+  "record": {
+   "id": "rock.diatomite",
+   "family": "rock",
+   "colour": "#ffffff",
+   "roughness": 0.95,
+   "metal": 0,
+   "scale": [
+    1.5,
+    1.5
+   ],
+   "tint": true,
+   "_source": {
+    "generator": "Meshy text-to-image (gpt-image-2, task 01a2a211-c1cc-710e-b305-87b750166119), 2026-12-23, by tools/textures/gen_meshy.py",
+    "prompt": "Seamless tileable texture, square, 2048x2048. Orthographic top-down view,\nperfectly flat surface filling the whole frame edge to edge. Flat, even,\nshadowless lighting, as if scanned: no highlights, no vignette, no shading\ngradient across the image. No perspective, no objects, no text, no border,\nno watermark. The left edge must continue into the right edge and the top\ninto the bottom. Material: a wall of rough-sawn diatomite blocks about 40 by\n25 cm in irregular courses with thin mud mortar; the stone is very pale,\nchalky, porous and light, off-white to pale cream (#e8e2d2), soft and\npowdery, with faint fine horizontal laminations, saw and chisel marks,\ncrumbled edges and corners, a few darker fossil-reed streaks. Keep colours\nnatural but slightly muted and even, so the texture can be tinted to\ndifferent palettes without looking stained.",
+    "licence": "generated for this project by its owner",
+    "prompt_sent": "Seamless tileable texture, square. Top-down, flat, filling the frame. Flat shadowless scan light. No perspective, objects, text or border. Edges wrap. Material: a wall of rough-sawn diatomite blocks about 40 by 25 cm in irregular courses with thin mud mortar; very pale chalky porous stone, off-white to pale cream (#e8e2d2), soft and powdery, faint fine horizontal laminations, saw and chisel marks, crumbled edges and corners, a few darker fossil-reed streaks. About five courses high. Muted, even colour so it can be tinted."
+   }
+  },
+  "options": {
+   "lift": 0.12,
+   "rough": 0.95,
+   "rough_var": 0.08
+  }
+ },
+ {
+  "src": "wall.sod.blocks.png",
+  "out": "core/materials/library/wall.sod.blocks",
+  "record": {
+   "id": "wall.sod.blocks",
+   "family": "wall",
+   "colour": "#ffffff",
+   "roughness": 0.98,
+   "metal": 0,
+   "scale": [
+    1.4,
+    1.4
+   ],
+   "tint": true,
+   "_source": {
+    "generator": "Meshy text-to-image (gpt-image-2, task 01a2a211-c332-7463-96e8-d51222fd1845), 2026-12-23, by tools/textures/gen_meshy.py",
+    "prompt": "Seamless tileable texture, square, 2048x2048. Orthographic top-down view,\nperfectly flat surface filling the whole frame edge to edge. Flat, even,\nshadowless lighting, as if scanned: no highlights, no vignette, no shading\ngradient across the image. No perspective, no objects, no text, no border,\nno watermark. The left edge must continue into the right edge and the top\ninto the bottom. Material: a wall laid of cut prairie sod blocks in staggered\ncourses, each block about 60 cm long and 25 cm high, grass side down; dark\nbrown loam faces matted with pale dry grass roots, the joints packed with\nloose soil, a few dry grass tufts sprouting from the joints, edges slightly\nslumped and rounded by weather. Keep colours natural but slightly muted and\neven, so the texture can be tinted to different palettes without looking\nstained.",
+    "licence": "generated for this project by its owner",
+    "prompt_sent": "Seamless tileable texture, square. Top-down, flat, filling the frame. Flat shadowless scan light. No perspective, objects, text or border. Edges wrap. Material: a wall of cut prairie sod blocks in staggered courses, each block about 60 cm long and 25 cm high, grass side down; dark brown loam faces matted with pale dry grass roots, joints packed with loose soil, a few dry grass tufts sprouting from the joints, edges slightly slumped and rounded by weather. About six courses high. Muted, even colour so it can be tinted."
+   }
+  },
+  "options": {
+   "lift": 0.12,
+   "rough": 0.98,
+   "rough_var": 0.05
+  }
+ },
+ {
+  "src": "wood.cactus.rib.png",
+  "out": "core/materials/library/wood.cactus.rib",
+  "record": {
+   "id": "wood.cactus.rib",
+   "family": "wood",
+   "colour": "#ffffff",
+   "roughness": 0.88,
+   "metal": 0,
+   "scale": [
+    0.6,
+    0.6
+   ],
+   "tint": true,
+   "_source": {
+    "generator": "Meshy text-to-image (gpt-image-2, task 01a2a211-c4a3-71cd-9453-4b80da14dc1b), 2026-12-23, by tools/textures/gen_meshy.py",
+    "prompt": "Seamless tileable texture, square, 2048x2048. Orthographic top-down view,\nperfectly flat surface filling the whole frame edge to edge. Flat, even,\nshadowless lighting, as if scanned: no highlights, no vignette, no shading\ngradient across the image. No perspective, no objects, no text, no border,\nno watermark. The left edge must continue into the right edge and the top\ninto the bottom. Material: dried cardon cactus ribs laid side by side and\ntied, the long straight woody rods (each about two fingers wide) running\nvertically across the whole frame; each rib a pale silver-grey to straw\nweathered wood (#b9ad94) with the cactus wood's open, net-like lattice of\nelongated holes and slits along its length, dark gaps between the ribs, a\nfew lashings of dull twine every so often. Keep colours natural but slightly\nmuted and even, so the texture can be tinted to different palettes without\nlooking stained.",
+    "licence": "generated for this project by its owner",
+    "prompt_sent": "Seamless tileable texture, square. Top-down, flat, filling the frame. Flat shadowless scan light. No perspective, objects, text or border. Edges wrap. Material: dried cardon cactus ribs laid side by side and tied, long straight woody rods each two fingers wide running vertically across the whole frame; each rib pale silver-grey to straw weathered wood (#b9ad94) with an open, net-like lattice of elongated holes and slits along its length, dark gaps between the ribs, a few lashings of dull twine. Muted, even colour so it can be tinted."
+   }
+  },
+  "options": {
+   "lift": 0.12,
+   "rough": 0.88,
+   "rough_var": 0.2
+  }
+ },
+ {
+  "src": "cloth.hide.cultured.png",
+  "out": "core/materials/library/cloth.hide.cultured",
+  "record": {
+   "id": "cloth.hide.cultured",
+   "family": "cloth",
+   "colour": "#ffffff",
+   "roughness": 0.8,
+   "metal": 0,
+   "scale": [
+    1.6,
+    1.6
+   ],
+   "tint": true,
+   "_source": {
+    "generator": "Meshy text-to-image (gpt-image-2, task 01a2a211-c5ec-71cf-9fbf-52984460d393), 2026-12-23, by tools/textures/gen_meshy.py",
+    "prompt": "Seamless tileable texture, square, 2048x2048. Orthographic top-down view,\nperfectly flat surface filling the whole frame edge to edge. Flat, even,\nshadowless lighting, as if scanned: no highlights, no vignette, no shading\ngradient across the image. No perspective, no objects, no text, no border,\nno watermark. The left edge must continue into the right edge and the top\ninto the bottom. Material: a stretched awning of cultured animal hide,\nscraped thin and cured pale cream-tan, the fine wrinkled grain of tanned\nskin with faint darker veining, a few stitched seams where panels were\njoined with thick sinew thread, slightly translucent thinner patches and\nsoft weathered staining near the seams, no hair. Keep colours natural but\nslightly muted and even, so the texture can be tinted to different palettes\nwithout looking stained.",
+    "licence": "generated for this project by its owner",
+    "prompt_sent": "Seamless tileable texture, square. Top-down, flat, filling the frame. Flat shadowless scan light. No perspective, objects, text or border. Edges wrap. Material: a stretched awning of cultured animal hide, scraped thin, cured pale cream-tan, fine wrinkled grain of tanned skin with faint darker veining, a few stitched seams where panels join with thick sinew thread, slightly translucent thinner patches, soft weathered staining near the seams, no hair. Muted, even colour so it can be tinted."
+   }
+  },
+  "options": {
+   "lift": 0.12,
+   "rough": 0.8,
+   "rough_var": 0.2
+  }
+ },
+ {
+  "src": "metal.stalker.plate.png",
+  "out": "core/materials/library/metal.stalker.plate",
+  "record": {
+   "id": "metal.stalker.plate",
+   "family": "metal",
+   "colour": "#ffffff",
+   "roughness": 0.38,
+   "metal": 1,
+   "scale": [
+    1.0,
+    1.0
+   ],
+   "tint": true,
+   "_source": {
+    "generator": "Meshy text-to-image (gpt-image-2, task 01a2a211-c75f-74a9-8898-9dcde2dc0c5a), 2026-12-23, by tools/textures/gen_meshy.py",
+    "prompt": "Seamless tileable texture, square, 2048x2048. Orthographic top-down view,\nperfectly flat surface filling the whole frame edge to edge. Flat, even,\nshadowless lighting, as if scanned: no highlights, no vignette, no shading\ngradient across the image. No perspective, no objects, no text, no border,\nno watermark. The left edge must continue into the right edge and the top\ninto the bottom. Material: the armour skin of a sleek machine, a smooth\noff-white ceramic-composite (#ecebe4) in large panels about 40 cm across\nwith fine hairline seams, a few small round sockets and flush fastener\nheads, light sand scouring and fine scratches, faint grey grime along the\nseams, a few amber smears of old wax. Keep colours natural but slightly\nmuted and even, so the texture can be tinted to different palettes without\nlooking stained.",
+    "licence": "generated for this project by its owner",
+    "prompt_sent": "Seamless tileable texture, square. Top-down, flat, filling the frame. Flat shadowless scan light. No perspective, objects, text or border. Edges wrap. Material: armour skin of a sleek machine, smooth off-white ceramic composite (#ecebe4) in large panels about 40 cm across with fine hairline seams, a few small round sockets and flush fastener heads, light sand scouring and fine scratches, faint grey grime along the seams, a few amber smears of old wax. Muted, even colour so it can be tinted."
+   }
+  },
+  "options": {
+   "lift": 0.12,
+   "rough": 0.38,
+   "rough_var": 0.2
+  }
+ },
+ {
+  "src": "roof.thatch.beargrass.png",
+  "out": "core/materials/library/roof.thatch.beargrass",
+  "record": {
+   "id": "roof.thatch.beargrass",
+   "family": "roof",
+   "colour": "#ffffff",
+   "roughness": 0.95,
+   "metal": 0,
+   "scale": [
+    1.5,
+    1.5
+   ],
+   "tint": true,
+   "_source": {
+    "generator": "Meshy text-to-image (gpt-image-2, task 01a2a211-c901-7225-9070-77595bbf261a), 2026-12-23, by tools/textures/gen_meshy.py",
+    "prompt": "Seamless tileable texture, square, 2048x2048. Orthographic top-down view,\nperfectly flat surface filling the whole frame edge to edge. Flat, even,\nshadowless lighting, as if scanned: no highlights, no vignette, no shading\ngradient across the image. No perspective, no objects, no text, no border,\nno watermark. The left edge must continue into the right edge and the top\ninto the bottom. Material: a desert brush-hut covering of bundled bear grass\nand narrow yucca leaves, laid in overlapping horizontal courses (each course\nabout a hand deep), the long thin wiry blades running mostly downward with\nloose frayed ends, pale straw to dry olive-tan (#b8a777) with a few\ngrey-green fresher blades and darker sun-bleached grey tips, each course tied\nalong its top with a thin bark-fibre cord, small dark gaps between bundles.\nKeep colours natural but slightly muted and even, so the texture can be\ntinted to different palettes without looking stained.",
+    "licence": "generated for this project by its owner",
+    "prompt_sent": "Seamless tileable texture, square. Top-down, flat, filling the frame. Flat shadowless scan light. No perspective, objects, text or border. Edges wrap. Material: desert brush-hut covering of bundled bear grass and narrow yucca leaves in overlapping horizontal courses a hand deep, long thin wiry blades running mostly downward with loose frayed ends, pale straw to dry olive-tan (#b8a777), a few grey-green blades and bleached grey tips, each course tied along its top with thin bark-fibre cord, small dark gaps between bundles. Muted, even colour so it can be tinted."
+   }
+  },
+  "options": {
+   "lift": 0.12,
+   "rough": 0.95,
+   "rough_var": 0.08
+  }
+ },
+ {
+  "src": "wall.stone.dry.png",
+  "out": "core/materials/library/wall.stone.dry",
+  "record": {
+   "id": "wall.stone.dry",
+   "family": "wall",
+   "colour": "#ffffff",
+   "roughness": 0.92,
+   "metal": 0,
+   "scale": [
+    1.8,
+    1.8
+   ],
+   "tint": true,
+   "_source": {
+    "generator": "Meshy text-to-image (gpt-image-2, task 01a2a211-ca45-77f1-aa32-2f2ee3668508), 2026-12-23, by tools/textures/gen_meshy.py",
+    "prompt": "Seamless tileable texture, square, 2048x2048. Orthographic front view of a\nwall face, perfectly flat, filling the whole frame edge to edge. Flat, even,\nshadowless lighting, as if scanned: no highlights, no vignette, no shading\ngradient across the image. No perspective, no objects, no text, no border,\nno watermark. The left edge must continue into the right edge and the top\ninto the bottom. Material: a dry-stone wall laid without any mortar: flat\ngrey-brown fieldstones and split basalt slabs of mixed sizes (10 to 50 cm\nacross) stacked in rough horizontal courses, long stones laid lengthwise\nthrough the wall, small wedge stones (pinnings) packed into the gaps, the\njoints open and dark between the stones with no mortar at all, a little\nyellow-green lichen on a few faces. Keep colours natural but slightly muted\nand even, so the texture can be tinted to different palettes without\nlooking stained.",
+    "licence": "generated for this project by its owner",
+    "prompt_sent": "Seamless tileable texture, square. Top-down, flat, filling the frame. Flat shadowless scan light. No perspective, objects, text or border. Edges wrap. Material: a dry-stone wall face without any mortar: flat grey-brown fieldstones and split basalt slabs of mixed sizes, 10 to 50 cm, in rough horizontal courses, long stones laid lengthwise, small wedge stones packed into the gaps, joints open and dark, a little yellow-green lichen on a few faces. Muted, even colour so it can be tinted."
+   }
+  },
+  "options": {
+   "lift": 0.12,
+   "rough": 0.92,
+   "rough_var": 0.2
+  }
+ },
+ {
+  "src": "wall.drystone.gorge.png",
+  "out": "core/materials/library/wall.drystone.gorge",
+  "record": {
+   "id": "wall.drystone.gorge",
+   "family": "wall",
+   "colour": "#ffffff",
+   "roughness": 0.92,
+   "metal": 0,
+   "scale": [
+    2.0,
+    2.0
+   ],
+   "tint": true,
+   "_source": {
+    "generator": "Meshy text-to-image (gpt-image-2, task 01a2a211-cba9-7685-b3ba-c51c99c4244b), 2026-12-23, by tools/textures/gen_meshy.py",
+    "prompt": "Seamless tileable texture, square, 2048x2048. Orthographic top-down view,\nperfectly flat surface filling the whole frame edge to edge. Flat, even,\nshadowless lighting, as if scanned: no highlights, no vignette, no shading\ngradient across the image. No perspective, no objects, no text, no border,\nno watermark. The left edge must continue into the right edge and the top\ninto the bottom. Material: a dry-stone wall laid without mortar, rough\nsplit blocks of dark grey basalt and a few brown sandstone pieces, roughly\ncoursed, each stone 20 to 50 cm across, the gaps between them tight-packed\nwith small flat pinning stones and shadowed voids (no mortar anywhere),\nfaint lichen on some faces. Keep colours natural but slightly muted and\neven, so the texture can be tinted to different palettes without looking\nstained.",
+    "licence": "generated for this project by its owner",
+    "prompt_sent": "Seamless tileable texture, square. Top-down, flat, filling the frame. Flat shadowless scan light. No perspective, objects, text or border. Edges wrap. Material: a dry-stone wall without mortar, rough split angular blocks of dark grey basalt and a few brown sandstone pieces, roughly coursed, each stone 20 to 50 cm across, the gaps tight-packed with small flat pinning stones and shadowed voids, faint lichen on some faces. Muted, even colour so it can be tinted."
+   }
+  },
+  "options": {
+   "lift": 0.12,
+   "rough": 0.92,
+   "rough_var": 0.2
+  }
+ }
+]

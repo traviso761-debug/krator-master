@@ -1,0 +1,220 @@
+{
+  "frame": {
+    "key": "post_r2",
+    "table_id": "sswpostr2",
+    "name": "Rift-Line Post R2 \u2014 Saddle Watch Post",
+    "origin_sphere": [
+      -230702.5,
+      -52625.3
+    ],
+    "rot_rad": 0.0,
+    "datum_m": -303.0,
+    "centre_local": [
+      0.0,
+      -303.0,
+      0.0
+    ],
+    "mount_r": 6500.0,
+    "drop_r": 11500.0,
+    "keep_radius": 52.0
+  },
+  "lots": [
+    {
+      "id": "post_r2.watch",
+      "kit": "xanadu",
+      "key": "xa_watch",
+      "v": 0,
+      "x": -8.0,
+      "z": -8.0,
+      "ry": 0.0,
+      "w": 26.0,
+      "d": 20.0,
+      "h": 20.0,
+      "y": -303.0,
+      "y_mode": "abs"
+    },
+    {
+      "id": "post_r2.post",
+      "kit": "xanadu-citadel",
+      "key": "xa_fort_post",
+      "v": 0,
+      "x": 18.0,
+      "z": -6.0,
+      "ry": -1.5708,
+      "w": 18.0,
+      "d": 17.0,
+      "h": 12.0,
+      "y": -303.0,
+      "y_mode": "abs"
+    },
+    {
+      "id": "post_r2.cistern",
+      "kit": "marches",
+      "key": "mr_cistern",
+      "v": 0,
+      "x": -18.0,
+      "z": 16.0,
+      "ry": 0.0,
+      "w": 7.0,
+      "d": 7.0,
+      "h": 3.0,
+      "y": -303.0,
+      "y_mode": "abs"
+    },
+    {
+      "id": "post_r2.shrine",
+      "kit": "marches",
+      "key": "mr_wayside_shrine",
+      "v": 0,
+      "x": 16.0,
+      "z": 16.0,
+      "ry": 0.0,
+      "w": 6.0,
+      "d": 6.0,
+      "h": 6.4,
+      "y": -303.0,
+      "y_mode": "abs"
+    }
+  ],
+  "boats": [],
+  "masonry": [
+    {
+      "x": -13.25,
+      "z": 24.0,
+      "w": 17.5,
+      "d": 3.0,
+      "y0": -313.0,
+      "y1": -302.9,
+      "batter": 0.08,
+      "mat": "terrace_stone"
+    },
+    {
+      "x": 13.25,
+      "z": 24.0,
+      "w": 17.5,
+      "d": 3.0,
+      "y0": -313.0,
+      "y1": -302.9,
+      "batter": 0.08,
+      "mat": "terrace_stone"
+    },
+    {
+      "x": 22.0,
+      "z": 2.0,
+      "w": 5.0,
+      "d": 5.0,
+      "y0": -304.5,
+      "y1": -301.32,
+      "batter": 0.04,
+      "mat": "slate_wall"
+    },
+    {
+      "x": 22.0,
+      "z": 2.0,
+      "w": 3.2,
+      "d": 3.2,
+      "y0": -301.42,
+      "y1": -297.55,
+      "batter": 0.03,
+      "mat": "terrace_stone"
+    },
+    {
+      "x": 22.0,
+      "z": 2.0,
+      "w": 4.6,
+      "d": 4.6,
+      "y0": -297.55,
+      "y1": -297.0,
+      "mat": "flagstone"
+    }
+  ],
+  "stairs": [],
+  "ways": [
+    {
+      "cls": "main",
+      "w": 5.0,
+      "pts": [
+        [
+          0.0,
+          30.0
+        ],
+        [
+          0.0,
+          12.0
+        ],
+        [
+          0.0,
+          -4.0
+        ]
+      ]
+    }
+  ],
+  "stations": [
+    {
+      "id": "flashing_eye_heliograph",
+      "name": "post_r2_SignalRig",
+      "x": 22.0,
+      "z": 2.0,
+      "y": -296.98,
+      "ry": 0.0
+    }
+  ],
+  "setpieces": [
+    {
+      "glb": "res://data/xanadu/xanadu_oidong_trailside_kit.glb",
+      "root": "Oidong_CourierRelayStele",
+      "name": "post_r2_RelayStele",
+      "x": -8.0,
+      "z": 16.0,
+      "y": -303.0,
+      "ry": 0.0,
+      "box": [
+        1.8,
+        2.8,
+        1.8
+      ]
+    },
+    {
+      "glb": "res://data/props/world/xanadu_frontier_props_kit.glb",
+      "root": "Marches_MatchlockArmoryRack",
+      "name": "post_r2_Armory",
+      "x": 6.0,
+      "z": 14.0,
+      "y": -303.0,
+      "ry": 0.0,
+      "box": [
+        2.2,
+        1.5,
+        0.8
+      ]
+    }
+  ],
+  "halls": [],
+  "lamps": [
+    [
+      -8.0,
+      10.0,
+      -303.0
+    ],
+    [
+      8.0,
+      10.0,
+      -303.0
+    ]
+  ],
+  "beacon_lights": [
+    {
+      "name": "post_r2_SignalGlow",
+      "x": 22.0,
+      "y": -294.6,
+      "z": 2.0,
+      "color": [
+        1.0,
+        0.84,
+        0.44
+      ],
+      "energy": 3.4,
+      "range": 56.0
+    }
+  ]
+}

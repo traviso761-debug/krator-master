@@ -1,0 +1,100 @@
+{
+ "edit": "5.1 edit 57: the last three built bandit camps pinned (2026-12-23)",
+ "date": "2026-12-23",
+ "key": "5.1e57",
+ "records_only": true,
+ "pins": [
+  {
+   "id": "sbf06slot001",
+   "name": "The Glass-Eaters' slot",
+   "band": "Glass-Eaters",
+   "px": [
+    1382,
+    1128
+   ],
+   "ground_m": 2281,
+   "lo_m": 1893,
+   "hi_m": 3404,
+   "water": false,
+   "water_km": 122.8,
+   "water_m": 2460,
+   "regions": [
+    "little demo [None]",
+    "Stalker Gate [None]",
+    "Yuni Emirate [None]"
+   ],
+   "near": [
+    {
+     "km": 208.7,
+     "name": "Upsprings",
+     "type": "village",
+     "px": [
+      1280,
+      1106
+     ]
+    }
+   ]
+  },
+  {
+   "id": "sbf07launch1",
+   "name": "The Launch (the Tin-Skulls)",
+   "band": "Tin-Skulls",
+   "px": [
+    1119,
+    1402
+   ],
+   "ground_m": 392,
+   "lo_m": 392,
+   "hi_m": 772,
+   "water": false,
+   "water_km": 19.8,
+   "water_m": 376,
+   "regions": [
+    "The Catch [None]",
+    "the catch [None]"
+   ],
+   "near": [
+    {
+     "km": 65.3,
+     "name": "Arfwai",
+     "type": "outpost",
+     "px": [
+      1090,
+      1387
+     ]
+    }
+   ]
+  },
+  {
+   "id": "sbf14clutch1",
+   "name": "The Clutch (the Ifrilen)",
+   "band": "Ifrilen",
+   "px": [
+    1289,
+    897
+   ],
+   "ground_m": -1720,
+   "lo_m": -2102,
+   "hi_m": 247,
+   "water": false,
+   "water_km": 4.5,
+   "water_m": -2045,
+   "regions": [
+    "e abysss [None]",
+    "big demo [None]",
+    "little demo [None]"
+   ],
+   "near": [
+    {
+     "km": 31.0,
+     "name": "Tafidda",
+     "type": "city",
+     "px": [
+      1293,
+      882
+     ]
+    }
+   ]
+  }
+ ]
+}

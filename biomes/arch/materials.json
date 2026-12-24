@@ -213,6 +213,17 @@
    "base": "bottom",
    "mapOnly": true,
    "own": true
+  },
+  "rock.tuff.hyaloclastite": {
+   "lib": "rock.hyaloclastite",
+   "scale": [
+    1,
+    1
+   ],
+   "tint": {
+    "keep": 1.0,
+    "mean": null
+   }
   }
  }
 }

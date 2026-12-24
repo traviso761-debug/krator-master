@@ -1,0 +1,164 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://addons/QZVFX/fire/fire_volumetric/core/qz_fire.gd" id="1_adc8t"]
+[ext_resource type="Shader" path="res://addons/QZVFX/fire/fire_volumetric/core/smoke_particle.gdshader" id="4_xit4o"]
+[ext_resource type="Script" path="res://addons/QZVFX/fire/fire_volumetric/core/fire_light.gd" id="5_nsgq7"]
+[ext_resource type="Shader" path="res://addons/QZVFX/fire/fire_volumetric/core/fire_ember.gdshader" id="ember_sh"]
+[ext_resource type="Texture2D" path="res://addons/QZVFX/fire/fire_volumetric/core/fire_noise.png" id="qz_fire_noise"]
+[ext_resource type="Texture2D" path="res://addons/QZVFX/fire/fire_volumetric/core/smoke_atlas.png" id="qz_smoke_atlas"]
+[ext_resource type="Shader" path="res://addons/QZVFX/fire/fire_volumetric/core/heat_haze.gdshader" id="qz_heat_haze"]
+[ext_resource type="Shader" path="res://addons/QZVFX/fire/fire_volumetric/core/flame_volume.gdshader" id="qz_flame_volume"]
+[ext_resource type="Texture3D" path="res://addons/QZVFX/fire/fire_volumetric/core/flame_noise_3d.png" id="qz_flame_noise_3d"]
+
+[sub_resource type="BoxMesh" id="qz_flame_box"]
+size = Vector3(2, 1, 2)
+
+[sub_resource type="ShaderMaterial" id="qz_flame_0"]
+render_priority = 1
+shader = ExtResource("qz_flame_volume")
+shader_parameter/flame_noise = ExtResource("qz_flame_noise_3d")
+shader_parameter/variation = 0
+shader_parameter/tiles = Vector3(0.28, 0.438, 0.28)
+shader_parameter/rise = 0.45
+shader_parameter/wild = 1.0
+shader_parameter/col_core = Color(1, 0.96, 0.72, 1)
+shader_parameter/col_yellow = Color(1, 0.82, 0.25, 1)
+shader_parameter/col_orange = Color(1, 0.54, 0.12, 1)
+shader_parameter/col_red = Color(0.88, 0.23, 0.12, 1)
+shader_parameter/col_deep = Color(0.54, 0.11, 0.15, 1)
+
+[sub_resource type="ShaderMaterial" id="qz_spark"]
+shader = ExtResource("ember_sh")
+render_priority = 3
+
+[sub_resource type="Gradient" id="qz_haze_g"]
+colors = PackedColorArray(0, 0, 0, 1, 1, 0, 0, 1)
+
+[sub_resource type="GradientTexture1D" id="qz_haze_t"]
+gradient = SubResource("qz_haze_g")
+
+[sub_resource type="ParticleProcessMaterial" id="qz_haze_p"]
+emission_shape = 3
+emission_box_extents = Vector3(0.1, 0.1, 0.1)
+direction = Vector3(0, 1, 0)
+spread = 10.0
+initial_velocity_min = 0.4
+initial_velocity_max = 0.8
+gravity = Vector3(0, 0, 0)
+color_ramp = SubResource("qz_haze_t")
+
+[sub_resource type="ShaderMaterial" id="qz_haze_m"]
+render_priority = -1
+shader = ExtResource("qz_heat_haze")
+shader_parameter/fire_noise = ExtResource("qz_fire_noise")
+
+[sub_resource type="QuadMesh" id="qz_haze_q"]
+material = SubResource("qz_haze_m")
+size = Vector2(1.5, 1.5)
+
+[sub_resource type="Gradient" id="G_life"]
+colors = PackedColorArray(0, 0, 0, 1, 1, 0, 0, 1)
+
+[sub_resource type="GradientTexture1D" id="GT_life"]
+gradient = SubResource("G_life")
+
+[sub_resource type="Gradient" id="G_ember"]
+offsets = PackedFloat32Array(0, 0.6, 1)
+colors = PackedColorArray(1, 0.9, 0.5, 1, 1, 0.45, 0.1, 1, 0.5, 0.12, 0.1, 0)
+
+[sub_resource type="GradientTexture1D" id="GT_ember"]
+gradient = SubResource("G_ember")
+
+[sub_resource type="ParticleProcessMaterial" id="P_e7"]
+lifetime_randomness = 0.5
+emission_shape = 3
+emission_box_extents = Vector3(0.28, 0.1, 0.28)
+direction = Vector3(0, 1, 0)
+spread = 18.0
+initial_velocity_min = 0.92
+initial_velocity_max = 2.909
+gravity = Vector3(0, 0.7, 0)
+color_ramp = SubResource("GT_ember")
+particle_flag_align_y = true
+scale_min = 0.7
+scale_max = 1.2
+damping_min = 0.5
+damping_max = 1.3
+
+[sub_resource type="QuadMesh" id="Q_e7"]
+material = SubResource("qz_spark")
+size = Vector2(0.07, 0.07)
+
+[sub_resource type="ParticleProcessMaterial" id="P_e8"]
+lifetime_randomness = 0.12
+direction = Vector3(0, 1, 0)
+spread = 12.0
+initial_velocity_min = 1.1
+initial_velocity_max = 1.6
+gravity = Vector3(0, 0.25, 0)
+color_ramp = SubResource("GT_life")
+
+[sub_resource type="ShaderMaterial" id="M_e8"]
+render_priority = 0
+shader = ExtResource("4_xit4o")
+shader_parameter/erosion = 0.5
+shader_parameter/col_light = Color(0.3, 0.28, 0.4, 1)
+shader_parameter/col_mid = Color(0.2, 0.19, 0.3, 1)
+shader_parameter/col_dark = Color(0.13, 0.12, 0.2, 1)
+shader_parameter/col_warm = Color(0.22, 0.08, 0.04, 1)
+shader_parameter/smoke_atlas = ExtResource("qz_smoke_atlas")
+shader_parameter/fire_noise = ExtResource("qz_fire_noise")
+
+[sub_resource type="QuadMesh" id="Q_e8"]
+material = SubResource("M_e8")
+size = Vector2(0.926, 0.926)
+
+[node name="Brazier" type="Node3D" unique_id=1261173517]
+script = ExtResource("1_adc8t")
+
+[node name="Flames" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.62, 0, 0, 0, 1.75, 0, 0, 0, 0.62, 0, -0.18, 0)
+material_override = SubResource("qz_flame_0")
+cast_shadow = 0
+mesh = SubResource("qz_flame_box")
+custom_aabb = AABB(-1, 0, -1, 2, 1, 2)
+metadata/flame = true
+
+[node name="Embers" type="GPUParticles3D" parent="." unique_id=1142869847]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.17999995, 0)
+cast_shadow = 0
+amount = 35
+lifetime = 1.6
+preprocess = 1.6
+visibility_aabb = AABB(-9.28, -3, -9.28, 18.56, 10, 18.56)
+process_material = SubResource("P_e7")
+draw_pass_1 = SubResource("Q_e7")
+fixed_fps = 0
+
+[node name="Smoke" type="GPUParticles3D" parent="." unique_id=304822458]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.98, 0)
+cast_shadow = 0
+amount = 9
+lifetime = 2.0
+preprocess = 2.0
+visibility_aabb = AABB(-9, -3, -9, 18, 10, 18)
+process_material = SubResource("P_e8")
+draw_pass_1 = SubResource("Q_e8")
+
+[node name="Light" type="OmniLight3D" parent="." unique_id=1307197384]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.48000002, 0)
+light_color = Color(1, 0.88, 0.35, 1)
+omni_range = 8.0
+script = ExtResource("5_nsgq7")
+base_energy = 2.08
+flicker = 0.4
+
+[node name="Haze" type="GPUParticles3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.0, 0)
+cast_shadow = 0
+amount = 4
+lifetime = 1.4
+preprocess = 1.4
+visibility_aabb = AABB(-9, -9, -9, 18, 18, 18)
+process_material = SubResource("qz_haze_p")
+draw_pass_1 = SubResource("qz_haze_q")

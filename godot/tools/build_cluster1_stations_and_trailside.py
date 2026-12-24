@@ -731,7 +731,9 @@ class AnimatedRigScene:
         gltf: Dict[str, Any] = {
             "asset": {"version": "2.0", "generator": "Krator build_cluster1_stations_and_trailside.py"},
             "scene": 0,
-            "scenes": [{"name": self.root_name, "nodes": [0]}],
+            # the scene named apart from its root: Godot's reader names its wrapper after the scene, and a wrapper named as
+            # the root renames one of the two "<name>2" (ASSET-PACK-NOTES.md; tools/glb_readback.py)
+            "scenes": [{"name": self.root_name + "_scene", "nodes": [0]}],
             "nodes": out_nodes,
             "meshes": meshes_list,
             "materials": materials_list,

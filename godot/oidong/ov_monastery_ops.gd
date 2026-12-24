@@ -13,6 +13,7 @@ extends Node3D
 ##   - Curated Information Trading with visiting delegates (booked into ov_monastery_econ.gd closed ledger)
 ##   - Global Expedition Planning & Outfitting across the whole game world (booked into closed ledger).
 
+const KTexWire := preload("res://krator/ktex_wire.gd")
 const ROOM_ID := "rw.k2.map-room"
 const ROOM_FLOOR_Y := 49.0
 const MAP_TABLE_POS := Vector3(72.0, 49.0, 124.5)
@@ -415,10 +416,13 @@ func _build_radio_room() -> int:
 	var n := 0
 	var wood := StandardMaterial3D.new()
 	wood.albedo_color = Color(0.28, 0.14, 0.09); wood.roughness = 0.55
+	KTexWire.dress(wood, "wood.timber", 1.4)
 	var brass := StandardMaterial3D.new()
 	brass.albedo_color = Color(0.76, 0.58, 0.24); brass.metallic = 0.85; brass.roughness = 0.26
+	KTexWire.dress(brass, "metal.brass.burnished", 0.6)
 	var copper := StandardMaterial3D.new()
 	copper.albedo_color = Color(0.72, 0.36, 0.18); copper.metallic = 0.88; copper.roughness = 0.28
+	KTexWire.dress(copper, "metal.copper.mantra", 0.8)
 	var bakelite := StandardMaterial3D.new()
 	bakelite.albedo_color = Color(0.12, 0.11, 0.10); bakelite.roughness = 0.38
 	var map_mat := StandardMaterial3D.new()
@@ -551,10 +555,12 @@ func _build_shingkha_geomancer_lodge(world_root: Node3D, height_fn: Callable) ->
 	# Yuni-style ochre plinth + blue mosaic frieze + brass geomantic astrolabe finial (0 English text)
 	var ochre := StandardMaterial3D.new()
 	ochre.albedo_color = Color(0.66, 0.48, 0.30); ochre.roughness = 0.85
+	KTexWire.dress(ochre, "plaster.ochre", 1.6)
 	var yuni_blue := StandardMaterial3D.new()
 	yuni_blue.albedo_color = Color(0.14, 0.34, 0.68); yuni_blue.roughness = 0.45
 	var brass := StandardMaterial3D.new()
 	brass.albedo_color = Color(0.78, 0.60, 0.24); brass.metallic = 0.85; brass.roughness = 0.28
+	KTexWire.dress(brass, "metal.brass.burnished", 0.6)
 
 	var hall := MeshInstance3D.new()
 	var hb := BoxMesh.new(); hb.size = Vector3(11.0, 5.2, 8.5)

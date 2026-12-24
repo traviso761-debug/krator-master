@@ -119,12 +119,68 @@ func cell(S: Dictionary, ix: int, iz: int, k: int, t: float):
 		"el": _lerp(P["elong"], _U(_H(hg, [8]))), "s": 0.6 + 0.4 * _U(_H(hg, [9])), "env": _ss(0.0, P["grow"], a) * (1.0 - _ss(1.0 - float(P["fade"]), 1.0, a))}
 
 
+## cell() through a memo (the eye's sample each frame: xanadu_open's 160 m/s flight spent 50 ms a frame hashing the slots round
+## the eye, four scans a sample). A slot's period and phase are fixed, and a generation's draws (its kind, birth, life, centre,
+## jitter, size) fixed within it: both are kept, keyed by the slot and by the generation, and only what moves with t (the age,
+## the place, the envelope) is reckoned per call, in cell()'s own order, so the numbers are cell()'s exactly. One memo a thread
+const MEMO_MAX := 20000
+
+
+func _cell_m(S: Dictionary, ix: int, iz: int, k: int, t: float, memo: Dictionary):
+	var ks := Vector3i(ix, iz, k)
+	var sl: Variant = memo.get(ks)
+	if sl == null:
+		var hs := _H(S["seed"], [ix, iz, k])
+		sl = [hs, _lerp(P["period"], _U(_H(hs, [1]))), _U(_H(hs, [2]))]
+		memo[ks] = sl
+	var per: float = sl[1]
+	var ph: float = sl[2]
+	var g := floorf(t / per + ph)
+	var kg := Vector4i(ix, iz, k, int(g))
+	var G: Variant = memo.get(kg)
+	if G == null:
+		var hg := _H(sl[0], [g])
+		var u := _U(_H(hg, [1]))
+		var ki := -1
+		for i in S["cum"].size():
+			if u < S["cum"][i]:
+				ki = i
+				break
+		if ki < 0:
+			G = false
+		else:
+			var kind: String = KINDS[ki]
+			var K: Dictionary = P["kinds"][kind]
+			var tile: float = P["tile"]
+			G = {"id": hg, "kind": kind, "ki": ki, "ix": ix, "iz": iz, "k": k,
+				"cx": (ix + _U(_H(hg, [3]))) * tile, "cz": (iz + _U(_H(hg, [4]))) * tile,
+				"jx": (_U(_H(hg, [5])) * 2.0 - 1.0) * float(P["jitter"]), "jz": (_U(_H(hg, [6])) * 2.0 - 1.0) * float(P["jitter"]),
+				"born": (g - ph) * per, "life": per * _lerp(P["life"], _U(_H(hg, [2]))),
+				"r": _lerp(K["r"], _U(_H(hg, [7]))), "el": _lerp(P["elong"], _U(_H(hg, [8]))), "s": 0.6 + 0.4 * _U(_H(hg, [9]))}
+		memo[kg] = G
+	if G is bool:
+		return null
+	var c: Dictionary = G
+	var born: float = c["born"]
+	var a := (t - born) / float(c["life"])
+	if a < 0.0 or a >= 1.0:
+		return null
+	var o := c.duplicate()
+	o["age"] = a
+	o["x"] = float(c["cx"]) + S["vx"] * t + float(c["jx"]) * (t - born)
+	o["z"] = float(c["cz"]) + S["vz"] * t + float(c["jz"]) * (t - born)
+	o["env"] = _ss(0.0, P["grow"], a) * (1.0 - _ss(1.0 - float(P["fade"]), 1.0, a))
+	return o
+
+
 func _env_at(c: Dictionary, t: float) -> float:
 	var a: float = (t - c["born"]) / c["life"]
 	return 0.0 if a < 0.0 or a >= 1.0 else _ss(0.0, P["grow"], a) * (1.0 - _ss(1.0 - float(P["fade"]), 1.0, a))
 
 
-func cells(S: Dictionary, x: float, z: float, t: float, reach: float = 0.0) -> Array:
+func cells(S: Dictionary, x: float, z: float, t: float, reach: float = 0.0, memo: Variant = null) -> Array:
+	if memo != null and (memo as Dictionary).size() > MEMO_MAX:
+		(memo as Dictionary).clear()
 	var tile: float = P["tile"]
 	var u: float = x - S["vx"] * t
 	var w: float = z - S["vz"] * t
@@ -137,7 +193,7 @@ func cells(S: Dictionary, x: float, z: float, t: float, reach: float = 0.0) -> A
 	for iz in range(j0, j1 + 1):
 		for ix in range(i0, i1 + 1):
 			for k in int(P["slots"]):
-				var c = cell(S, ix, iz, k, t)
+				var c = cell(S, ix, iz, k, t) if memo == null else _cell_m(S, ix, iz, k, t, memo)
 				if c == null:
 					continue
 				var dx: float = c["x"] - x
@@ -187,16 +243,17 @@ func _field(ch: Dictionary, f: String) -> float:
 	return 1.0 - q
 
 
-func _rain_at(S: Dictionary, x: float, z: float, t: float) -> float:
-	return _field(sample(S, cells(S, x, z, t, 0.0), x, z), "rain")
+func _rain_at(S: Dictionary, x: float, z: float, t: float, memo: Variant = null) -> float:
+	return _field(sample(S, cells(S, x, z, t, 0.0, memo), x, z), "rain")
 
 
-func weather_at(x: float, z: float, t: float, S: Dictionary) -> Dictionary:
-	var ch := sample(S, cells(S, x, z, t, 0.0), x, z)
+## memo: a Dictionary this thread keeps between calls (_cell_m), or null
+func weather_at(x: float, z: float, t: float, S: Dictionary, memo: Variant = null) -> Dictionary:
+	var ch := sample(S, cells(S, x, z, t, 0.0, memo), x, z)
 	var rain := _field(ch, "rain")
 	var wet := rain
 	for L in P["lag"]:
-		wet = maxf(wet, float(L[1]) * _rain_at(S, x, z, t - float(L[0])))
+		wet = maxf(wet, float(L[1]) * _rain_at(S, x, z, t - float(L[0]), memo))
 	var wind := 1.0
 	for k in KINDS:
 		wind = wind + float(P["kinds"][k]["wind"]) * ch[k]
@@ -204,7 +261,7 @@ func weather_at(x: float, z: float, t: float, S: Dictionary) -> Dictionary:
 		"storm": ch["storm"], "wet": minf(1.0, wet), "wind": minf(2.8, wind), "cover": ch["cover"], "dark": ch["dark"], "flash": 0.0}
 
 
-func cover_map(S: Dictionary, t: float, cx: float, cz: float, n: int, sp: float) -> PackedFloat64Array:
+func cover_map(S: Dictionary, t: float, cx: float, cz: float, n: int, sp: float, memo: Variant = null) -> PackedFloat64Array:
 	var N := n * n
 	var out := PackedFloat64Array()
 	out.resize(N * 4)
@@ -218,30 +275,83 @@ func cover_map(S: Dictionary, t: float, cx: float, cz: float, n: int, sp: float)
 	dk.resize(N)
 	dk.fill(1.0)
 	var px := sp / n
-	for c in cells(S, cx, cz, t, sp * 0.7072):
+	# THE TEXEL LOOPS ON LOCALS (the open world's flight, 2026-12-14): the map is drawn on a worker while the eye's sample runs
+	# on the main thread, and both read the preset and the system. Read per texel, the shared dictionaries' reference counts
+	# went back and forth between the two threads, and the eye's 1 ms sample took 7-8 ms while a map was drawing. So every
+	# value the texels need is read once, before the loops; the sums are cell_at's, _ss's and _field's, in their order, so
+	# the map is the same to the last bit (tests/perf/wx_cells_probe.gd checks it against the loops as they were)
+	var s_dx: float = S["dx"]
+	var s_dz: float = S["dz"]
+	var core := float(P["core"])
+	var xs := PackedFloat64Array()
+	xs.resize(n)
+	for i in n:
+		xs[i] = cx + ((i + 0.5) / n - 0.5) * sp
+	var zs := PackedFloat64Array()
+	zs.resize(n)
+	for j in n:
+		zs[j] = cz + ((j + 0.5) / n - 0.5) * sp
+	for c in cells(S, cx, cz, t, sp * 0.7072, memo):
 		var e: float = c["r"] * c["el"]
 		var i0 := maxi(0, floori((c["x"] - e - cx) / px + n / 2.0))
 		var i1 := mini(n - 1, floori((c["x"] + e - cx) / px + n / 2.0))
 		var j0 := maxi(0, floori((c["z"] - e - cz) / px + n / 2.0))
 		var j1 := mini(n - 1, floori((c["z"] + e - cz) / px + n / 2.0))
 		var kk: Dictionary = P["kinds"][c["kind"]]
+		var k_cov := float(kk["cover"])
+		var k_dark := float(kk["dark"])
+		var c_x: float = c["x"]
+		var c_z: float = c["z"]
+		var c_el: float = c["el"]
+		var c_r: float = c["r"]
+		var c_se: float = c["s"] * c["env"]
+		var ki: int = c["ki"]
+		var ss_a := core * c_r
+		var ss_w := c_r - ss_a
 		for j in range(j0, j1 + 1):
+			var dz := zs[j] - c_z
 			for i in range(i0, i1 + 1):
-				var v := cell_at(S, c, cx + ((i + 0.5) / n - 0.5) * sp, cz + ((j + 0.5) / n - 0.5) * sp)
+				var dx := xs[i] - c_x
+				var al := (dx * s_dx + dz * s_dz) / c_el
+				var ac := dz * s_dx - dx * s_dz
+				var d := sqrt(al * al + ac * ac)
+				if d >= c_r:
+					continue
+				var st := (d - ss_a) / ss_w
+				st = 0.0 if st < 0.0 else (1.0 if st > 1.0 else st)
+				var v := c_se * (1.0 - st * st * (3.0 - 2.0 * st))
 				if v <= 0.0:
 					continue
 				var p := j * n + i
-				q[p * 6 + c["ki"]] = q[p * 6 + c["ki"]] * (1.0 - v)
-				cov[p] = cov[p] * (1.0 - v * float(kk["cover"]))
-				dk[p] = dk[p] * (1.0 - v * float(kk["dark"]))
+				q[p * 6 + ki] = q[p * 6 + ki] * (1.0 - v)
+				cov[p] = cov[p] * (1.0 - v * k_cov)
+				dk[p] = dk[p] * (1.0 - v * k_dark)
+	# _field's coefficients by kind, in KINDS' order
+	var f_rain := PackedFloat64Array()
+	var f_snow := PackedFloat64Array()
+	var f_ash := PackedFloat64Array()
+	var f_fog := PackedFloat64Array()
+	for k: String in KINDS:
+		var K: Dictionary = P["kinds"][k]
+		f_rain.append(float(K["rain"]))
+		f_snow.append(float(K["snow"]))
+		f_ash.append(float(K["ash"]))
+		f_fog.append(float(K["fog"]))
 	for p in N:
-		var ch := {}
+		var qr := 1.0
+		var qs := 1.0
+		var qa := 1.0
+		var qf := 1.0
 		for i in 6:
-			ch[KINDS[i]] = 1.0 - q[p * 6 + i]
+			var ch := 1.0 - q[p * 6 + i]
+			qr = qr * (1.0 - f_rain[i] * ch)
+			qs = qs * (1.0 - f_snow[i] * ch)
+			qa = qa * (1.0 - f_ash[i] * ch)
+			qf = qf * (1.0 - f_fog[i] * ch)
 		out[p * 4] = 1.0 - cov[p]
 		out[p * 4 + 1] = 1.0 - dk[p]
-		out[p * 4 + 2] = maxf(_field(ch, "rain"), maxf(_field(ch, "snow"), _field(ch, "ash")))
-		out[p * 4 + 3] = _field(ch, "fog")
+		out[p * 4 + 2] = maxf(1.0 - qr, maxf(1.0 - qs, 1.0 - qa))
+		out[p * 4 + 3] = 1.0 - qf
 	return out
 
 

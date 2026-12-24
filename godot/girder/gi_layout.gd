@@ -531,6 +531,14 @@ func _build_palisade_hall_market_and_civic() -> void:
 		{"id": "civic_refuge_store","proto": "br_bldg_storehouse#0",  "trade": "storehouse",    "label": "Rural Refuge Emergency Store", "pos": Vector3(164.0,  SETTLE_Y,  24.0), "yaw": -PI * 0.5},
 		{"id": "civic_toll_south",  "proto": "br_bldg_toll_house#0",  "trade": "toll",          "label": "South Gate Weigh & Toll House","pos": Vector3(24.0,   SETTLE_Y,  172.0),"yaw": -PI * 0.5},
 		{"id": "civic_toll_west",   "proto": "br_bldg_toll_house#0",  "trade": "toll",          "label": "West Moot Weigh & Toll House", "pos": Vector3(-172.0, SETTLE_Y,  24.0), "yaw": 0.0},
+		# Systemic venues (ALL-BUILDS-REBUILD-PLAN Queue 3, Rulings #28-29, #106, #111):
+		# `transshipment_yard` — the 1.90 atm dense-air gate where lowland Longcrawler millipede freight is handed to
+		# highland lung-breathers for Talia, inside the East (Talia-Ford) Gate; a store hold of the freight in hand.
+		{"id": "civic_transship_yard", "proto": "br_bldg_hauling_yard#0", "trade": "transship", "label": "Dense-Air Transshipment Gate & Longcrawler Guild Station", "pos": Vector3(172.0, SETTLE_Y, -27.0), "yaw": -PI * 0.5, "venue": "transshipment_yard", "totem_off": 13.5},
+		# `foreign_legation` — the external treaty-road envoy post for the Iziz/Talia & Kautoa factors, OUTSIDE the palisade
+		# beside the East Gate's Talia road (Ruling #111): the Izizian embassy piece (Iziz-built), envoys lodged in it; its
+		# nav joins the East Gate, not the inside ring roads.
+		{"id": "civic_treaty_envoy_post", "proto": "dalab_embassy_iziz#0", "kit": "dalab", "trade": "envoy", "label": "External Treaty-Road Envoy Post (Iziz, Talia & Kautoa Factors)", "pos": Vector3(238.0, SETTLE_Y, -62.0), "yaw": 0.313, "venue": "foreign_legation", "nav_gate": "gate_east", "keep_r": 25.0, "totem_off": 18.5},
 	]
 
 	# Terrace Garden, Paddy, Orchard & Millipede-Pen Plots (`145..182 m` ring between civic lots)
@@ -738,6 +746,11 @@ func _build_girder_pads_and_roads() -> void:
 	# Graded pads for all 4 Hamlets, 6 Ranches & the Migratory Band Moot (`(-385, +35)`)
 	var moot_c := Vector2(-385.0, 35.0)
 	var moot_y: float = _add_flat_pad(moot_c.x, moot_c.y, 56.0, 48.0, 18.0)
+	# The external treaty envoy post's yard, level with the terrace it stands at (its far corner would sit 0.8 m low)
+	for cv_p: Dictionary in town_civic_lots:
+		if cv_p.has("nav_gate"):
+			var cvp_p: Vector3 = cv_p["pos"]
+			_add_flat_pad(cvp_p.x, cvp_p.z, 22.0, 22.0, 10.0, cvp_p.y)
 
 	var pads_arr: Array[Dictionary] = []
 	for pi_m: int in range(6):
@@ -1096,7 +1109,10 @@ func _build_girder_nav_graph() -> void:
 	for cv: Dictionary in town_civic_lots:
 		var cp: Vector3 = cv["pos"]
 		var cn: int = _nav_add(cp, -1, 0, "civic")
-		_nav_edge(cn, _nearest_in_list(ground_trunk, cp), "ground")
+		if cv.has("nav_gate") and gate_nids.has(str(cv["nav_gate"])):
+			_nav_edge(cn, int(gate_nids[str(cv["nav_gate"])]), "ground") # outside the palisade: in by its gate
+		else:
+			_nav_edge(cn, _nearest_in_list(ground_trunk, cp), "ground")
 		cv["nav_id"] = cn
 
 	# 3. 4 Cyclopean 30-Storey Towers (Switchback Core Stairs + Gallery Loops + Sky-Roost Decks + Lifts + Bridges!)

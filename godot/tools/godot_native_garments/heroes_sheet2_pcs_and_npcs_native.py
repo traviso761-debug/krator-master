@@ -667,10 +667,13 @@ def build_monk08(s: str, pt: Dict[str, Any]) -> List[Dict[str, Any]]:
         [
             [float(c_bk[0]) + 0.125, float(c_bk[1]) + 0.085, z_top - 0.015],
             [float(c_bk[0]) + 0.160, float(c_bk[1]) + 0.110, core.CHEST - 0.08],
-            [float(c_bk[0]) + 0.185, float(c_bk[1]) + 0.130, z_w - 0.12],
-            [float(c_bk[0]) + 0.200, float(c_bk[1]) + 0.150, z_bot + 0.10],
+            [float(c_bk[0]) + 0.180, float(c_bk[1]) + 0.125, z_w + 0.030],
+            [float(c_bk[0]) + 0.190, float(c_bk[1]) + 0.135, z_w - 0.035],
         ],
-        [0.14, 0.18, 0.22, 0.24], [0.25, 0.95, 0.0], pt["saffron_shawl"], thick=0.006,
+        # tucked under the belt: run on to the ankle 13-15 cm behind the spine, it lay inside the bell skirt (whose back
+        # stands 24 cm out from the hip down) and the walk swung the skirt through it (the owner's review of 2026-12-14,
+        # Monk 08 "sash clips robe")
+        [0.14, 0.18, 0.20, 0.20], [0.25, 0.95, 0.0], pt["saffron_shawl"], thick=0.006,
     )]
     items.append(_c(f"{pref}_back", "History Monk Saffron Monastic Shawl (#08)", "back", bp, "historians"))
     return items

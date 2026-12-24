@@ -5830,6 +5830,156 @@
    "label": "Invocation, arms raised",
    "group": "social",
    "loop": true
+  },
+  {
+   "key": "sig_skein_cutter",
+   "derive": {
+    "trade": "sig_skein_cutter",
+    "from": "idle_4"
+   },
+   "label": "Skein-Cutter: the turned disc pressed to the chest",
+   "group": "social",
+   "loop": true
+  },
+  {
+   "key": "sig_dry_tongue",
+   "derive": {
+    "trade": "sig_dry_tongue",
+    "from": "idle_4"
+   },
+   "label": "Dry-Tongue: shaking the cracked waterskin by the ear",
+   "group": "social",
+   "loop": true
+  },
+  {
+   "key": "sig_davo",
+   "derive": {
+    "trade": "sig_davo",
+    "from": "idle_4"
+   },
+   "label": "Cracked Davo: peering through the cracked lens",
+   "group": "social",
+   "loop": true
+  },
+  {
+   "key": "sig_zero_nine",
+   "derive": {
+    "trade": "sig_zero_nine",
+    "from": "idle_4"
+   },
+   "label": "Unit Zero-Nine: a sentry scan, tapping the badge",
+   "group": "social",
+   "loop": true
+  },
+  {
+   "key": "sig_black_annis",
+   "derive": {
+    "trade": "sig_black_annis",
+    "from": "idle_4"
+   },
+   "label": "Black Annis: the horn raised high in a boast",
+   "group": "social",
+   "loop": true
+  },
+  {
+   "key": "sig_shadow_abbot",
+   "derive": {
+    "trade": "sig_shadow_abbot",
+    "from": "idle_4"
+   },
+   "label": "The Shadow Abbot: stillness, head bowed",
+   "group": "social",
+   "loop": true
+  },
+  {
+   "key": "sig_old_woman_crow",
+   "derive": {
+    "trade": "sig_old_woman_crow",
+    "from": "idle_4"
+   },
+   "label": "Old Woman Crow: the painted hand raised, palm out",
+   "group": "social",
+   "loop": true
+  },
+  {
+   "key": "sig_laughs_at_walls",
+   "derive": {
+    "trade": "sig_laughs_at_walls",
+    "from": "idle_4"
+   },
+   "label": "Laughs-at-Walls: the laugh he is named for",
+   "group": "social",
+   "loop": true
+  },
+  {
+   "key": "sig_interdictor",
+   "derive": {
+    "trade": "sig_interdictor",
+    "from": "idle_4"
+   },
+   "label": "The Interdictor: weighing the oracle bone",
+   "group": "social",
+   "loop": true
+  },
+  {
+   "key": "sig_ostler",
+   "derive": {
+    "trade": "sig_ostler",
+    "from": "idle_4"
+   },
+   "label": "The Ostler: tapping the goad on his boot",
+   "group": "social",
+   "loop": true
+  },
+  {
+   "key": "sig_aurel_stele",
+   "derive": {
+    "trade": "sig_aurel_stele",
+    "from": "idle_4"
+   },
+   "label": "Aurel Stele: holding up the forged pass",
+   "group": "social",
+   "loop": true
+  },
+  {
+   "key": "sig_ashkara",
+   "derive": {
+    "trade": "sig_ashkara",
+    "from": "idle_4"
+   },
+   "label": "Ashkara: the halved charm touched to the brow",
+   "group": "social",
+   "loop": true
+  },
+  {
+   "key": "sig_manua",
+   "derive": {
+    "trade": "sig_manua",
+    "from": "idle_4"
+   },
+   "label": "Kapitan Manuʻa: shading the eyes, scanning the horizon",
+   "group": "social",
+   "loop": true
+  },
+  {
+   "key": "sig_torva",
+   "derive": {
+    "trade": "sig_torva",
+    "from": "idle_4"
+   },
+   "label": "Torva Lut-Hand: leaning on the planted oar",
+   "group": "social",
+   "loop": true
+  },
+  {
+   "key": "sig_brann",
+   "derive": {
+    "trade": "sig_brann",
+    "from": "idle_4"
+   },
+   "label": "Brann: the Lake-Speaker's open hand",
+   "group": "social",
+   "loop": true
   }
  ],
  "faces": {

@@ -1541,7 +1541,7 @@ static func dress_materials(protos: Dictionary, repo: String, tex_cache: Diction
 		lib_dir + "bark.palm/albedo.jpg", lib_dir + "bark.palm/normal.jpg", lib_dir + "bark.palm/roughness.png",
 		1.15, 0, Vector3.ONE, Vector3.ONE, 0.10, 0.032, 1.18, 0.14)
 	mats["gnarled_juniper_bark"] = make_bark.call(
-		lib_dir + "bark.juniper/albedo.jpg", lib_dir + "bark.juniper/normal.png", lib_dir + "bark.juniper/roughness.png",
+		lib_dir + "bark.juniper/albedo.jpg", lib_dir + "bark.juniper/normal.jpg", lib_dir + "bark.juniper/roughness.png",
 		1.05, 0, Vector3.ONE, Vector3.ONE, 0.08, 0.028, 1.24, 0.16)
 	mats["cloud_moss_cushion"] = make_bark.call(
 		lib_dir + "surface.cushion/albedo.jpg", lib_dir + "surface.cushion/normal.jpg", lib_dir + "surface.cushion/roughness.png",

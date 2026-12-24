@@ -1162,6 +1162,100 @@ def _upgrade_glb_with_godot_pbr(
         f.write(struct.pack("<II", len(js), 0x4E4F534A) + js + struct.pack("<II", len(binb), 0x004E4942) + binb)
 
 
+def _drop_degenerate_tris_and_orphan_verts(glb_path: Path) -> int:
+    """Drop zero-area triangles and then every vertex no triangle uses, BEFORE the piece's `.gshapes.bin` is written.
+
+    Godot's glTF reader drops unreferenced vertices, and KCharFigure._build gives a surface its blend shapes only when its
+    vertex count matches the shapes file's `n`: one orphan (a hood's peak apex, used only by the degenerate triangles that
+    compact_and_slim_v2_glb removes after the shapes were written) left the whole piece without its body shapes, so it
+    kept the neutral height, build and age (found 2026-12-14 by the outlaw-bands RGB layer audit at the height slider's
+    ends). Returns how many vertices were dropped."""
+    j, b = glbio.read_glb(glb_path.read_bytes())
+    prim = j["meshes"][0]["primitives"][0]
+    if "indices" not in prim or prim.get("targets"):
+        return 0
+    at = prim["attributes"]
+    n_verts = int(j["accessors"][at["POSITION"]]["count"])
+    i_acc = j["accessors"][prim["indices"]]
+    T_i = glbio.accessor(j, b, prim["indices"]).reshape(-1, 3).astype(np.int64)
+    P_i = glbio.accessor(j, b, at["POSITION"]).astype(np.float64)
+    area = 0.5 * np.linalg.norm(np.cross(P_i[T_i[:, 1]] - P_i[T_i[:, 0]], P_i[T_i[:, 2]] - P_i[T_i[:, 0]]), axis=1)
+    keep_t = (area >= DEGENERATE_M2) & (T_i[:, 0] != T_i[:, 1]) & (T_i[:, 1] != T_i[:, 2]) & (T_i[:, 0] != T_i[:, 2])
+    if not keep_t.any():
+        return 0
+    T_k = T_i[keep_t]
+    used = np.zeros(n_verts, dtype=bool)
+    used[T_k.reshape(-1)] = True
+    if keep_t.all() and used.all():
+        return 0
+    remap = np.full(n_verts, -1, dtype=np.int64)
+    remap[used] = np.arange(int(used.sum()))
+    new_blobs: List[bytes] = []
+
+    def _new_view(data: bytes) -> int:
+        j["bufferViews"].append({"buffer": 0, "byteOffset": 0, "byteLength": len(data)})
+        new_blobs.append(data)
+        return len(j["bufferViews"]) - 1
+
+    for name, ai in list(at.items()):
+        a = j["accessors"][ai]
+        if int(a["count"]) != n_verts:
+            continue
+        v = j["bufferViews"][a["bufferView"]]
+        dt, nc = glbio.CT[a["componentType"]], glbio.NC[a["type"]]
+        isz = np.dtype(dt).itemsize * nc
+        off = v.get("byteOffset", 0) + a.get("byteOffset", 0)
+        stride = v.get("byteStride", 0) or isz
+        raw = np.frombuffer(b, np.uint8, stride * (n_verts - 1) + isz, off)
+        rows = np.lib.stride_tricks.as_strided(raw, shape=(n_verts, isz), strides=(stride, 1))
+        data = np.ascontiguousarray(rows[used]).tobytes()
+        na = dict(a)
+        na["count"] = int(used.sum())
+        na.pop("byteOffset", None)
+        na["bufferView"] = _new_view(data)
+        if "min" in na or name == "POSITION":
+            vals = np.frombuffer(data, dt).reshape(-1, nc)
+            na["min"] = [float(x) for x in vals.min(axis=0)]
+            na["max"] = [float(x) for x in vals.max(axis=0)]
+        j["accessors"].append(na)
+        at[name] = len(j["accessors"]) - 1
+    dt_i = np.uint16 if int(used.sum()) < 65536 else np.uint32
+    ni = dict(i_acc)
+    ni["count"] = int(T_k.size)
+    ni["componentType"] = 5123 if dt_i == np.uint16 else 5125
+    ni.pop("byteOffset", None)
+    ni.pop("min", None)
+    ni.pop("max", None)
+    ni["bufferView"] = _new_view(np.ascontiguousarray(remap[T_k].reshape(-1).astype(dt_i)).tobytes())
+    j["accessors"].append(ni)
+    prim["indices"] = len(j["accessors"]) - 1
+
+    # serialise: the old views stay (compact_and_slim_v2_glb collects orphaned accessors and views afterwards)
+    buf_parts, off = [], 0
+    n_old = len(j["bufferViews"]) - len(new_blobs)
+    for k_bv, v_bv in enumerate(j["bufferViews"]):
+        if k_bv < n_old:
+            o = v_bv.get("byteOffset", 0)
+            data = bytes(b[o:o + v_bv["byteLength"]])
+        else:
+            data = new_blobs[k_bv - n_old]
+            v_bv.pop("byteStride", None)
+        pad = (-off) % 4
+        buf_parts.append(b"\0" * pad)
+        off += pad
+        v_bv["byteOffset"], v_bv["byteLength"] = off, len(data)
+        buf_parts.append(data)
+        off += len(data)
+    binb = b"".join(buf_parts) + b"\0" * ((-off) % 4)
+    j["buffers"] = [{"byteLength": len(binb)}]
+    js = json.dumps(j, separators=(",", ":")).encode()
+    js += b" " * ((-len(js)) % 4)
+    with open(glb_path, "wb") as f:
+        f.write(struct.pack("<III", 0x46546C67, 2, 28 + len(js) + len(binb)))
+        f.write(struct.pack("<II", len(js), 0x4E4F534A) + js + struct.pack("<II", len(binb), 0x004E4942) + binb)
+    return int(n_verts - used.sum())
+
+
 def _write_direct_gshapes(
     glb_path: Path,
     gsh_out: Path,
@@ -1170,6 +1264,7 @@ def _write_direct_gshapes(
     slot: str = "torso",
 ) -> int:
     """Emit Godot `GSH1` `.gshapes.bin` using `.mhclo` 3-vertex barycentric + normal-tilt & `*rigid` triad morph deltas."""
+    _drop_degenerate_tris_and_orphan_verts(glb_path)
     j, b = glbio.read_glb(glb_path.read_bytes())
     prim = j["meshes"][0]["primitives"][0]
     VI_arr = np.rint(glbio.accessor(j, b, prim["attributes"]["_VIDX"]).reshape(-1)).astype(np.int32)
@@ -2126,6 +2221,8 @@ def write_culture_manifest(
     elapsed_sec: float,
     manifest_stem: Optional[str] = None,
     tier_patches: Optional[List[Dict[str, Any]]] = None,
+    giant_items: Optional[List[Dict[str, Any]]] = None,
+    delete_outfits: Optional[List[Dict[str, Any]]] = None,
 ) -> Path:
     """Save isolated per-culture/module Godot-native v2 manifest to `godot/tools/godot_native_garments/out/<stem>_manifest.json`."""
     OUT_MANIFEST_DIR.mkdir(parents=True, exist_ok=True)
@@ -2137,12 +2234,14 @@ def write_culture_manifest(
 
     clean_m = [{k: v for k, v in it.items() if k != "_body"} for it in male_items]
     clean_f = [{k: v for k, v in it.items() if k != "_body"} for it in female_items]
+    clean_g = [{k: v for k, v in it.items() if k != "_body"} for it in (giant_items or [])]
 
     m_glb_bytes = sum((GODOT_CHAR_DIR / it["glb"]).stat().st_size for it in clean_m if (GODOT_CHAR_DIR / it["glb"]).exists())
     f_glb_bytes = sum((GODOT_CHAR_DIR / it["glb"]).stat().st_size for it in clean_f if (GODOT_CHAR_DIR / it["glb"]).exists())
+    g_glb_bytes = sum((GODOT_CHAR_DIR / it["glb"]).stat().st_size for it in clean_g if (GODOT_CHAR_DIR / it["glb"]).exists())
     p_glb_bytes = sum((GODOT_CHAR_DIR / p["glb"]).stat().st_size for p in props_list if (GODOT_CHAR_DIR / p["glb"]).exists())
-    tot_garments = max(1, len(clean_m) + len(clean_f))
-    avg_kb = (m_glb_bytes + f_glb_bytes) / 1024.0 / tot_garments
+    tot_garments = max(1, len(clean_m) + len(clean_f) + len(clean_g))
+    avg_kb = (m_glb_bytes + f_glb_bytes + g_glb_bytes) / 1024.0 / tot_garments
 
     payload: Dict[str, Any] = {
         "compiler_version": 2,
@@ -2153,17 +2252,23 @@ def write_culture_manifest(
         "female_count": len(clean_f),
         "prop_count": len(props_list),
         "avg_garment_kb": round(avg_kb, 1),
-        "total_glb_mb": round((m_glb_bytes + f_glb_bytes + p_glb_bytes) / (1024.0 * 1024.0), 2),
+        "total_glb_mb": round((m_glb_bytes + f_glb_bytes + g_glb_bytes + p_glb_bytes) / (1024.0 * 1024.0), 2),
         "people": people_entry,
         "male_items": clean_m,
         "female_items": clean_f,
         "props": props_list,
     }
+    if clean_g:
+        payload["giant_count"] = len(clean_g)
+        payload["giant_items"] = clean_g
     if tier_patches:
         payload["tier_patches"] = tier_patches
+    if delete_outfits:
+        payload["delete_outfits"] = delete_outfits
     out_path.write_text(json.dumps(payload, indent=1), encoding="utf-8", newline="\n")
+    g_tag = f" + {len(clean_g)}G" if clean_g else ""
     print(
-        f"[GODOT-NATIVE v2 OK] {stem} ({culture_id}): {len(clean_m)}M + {len(clean_f)}F garments (avg {avg_kb:.1f} KB) + {len(props_list)} props "
+        f"[GODOT-NATIVE v2 OK] {stem} ({culture_id}): {len(clean_m)}M + {len(clean_f)}F{g_tag} garments (avg {avg_kb:.1f} KB) + {len(props_list)} props "
         f"({payload['total_glb_mb']} MiB) compiled in {elapsed_sec:.2f}s -> {out_path}"
     )
     if CHECK_FLAGS:

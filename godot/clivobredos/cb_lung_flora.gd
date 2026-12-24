@@ -52,7 +52,8 @@ static func build_all_prototypes(
 	flora_protos: Dictionary,
 	struct_meshes: Dictionary,
 	repo_root: String,
-	tex_fn: Callable
+	tex_fn: Callable,
+	allow_lplant: bool = true
 ) -> Dictionary:
 	var lib := repo_root + "/core/materials/library/"
 	var mats := _build_materials(lib, tex_fn)
@@ -98,6 +99,11 @@ static func build_all_prototypes(
 			stages.append(_build_species_stage(sp, st_idx, mats))
 		flora_protos[sp] = stages
 
+	if allow_lplant:
+		var lp_sw: Script = load("res://krator/lplant/lplant_swap.gd")
+		var lp_spec: PackedStringArray = lp_sw.call("wanted", "cb")
+		if not lp_spec.is_empty():
+			lp_sw.call("swap_nested_stage_meshes", flora_protos, lp_spec, "cb", 7)
 	return mats
 
 

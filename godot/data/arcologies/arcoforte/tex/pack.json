@@ -1,0 +1,345 @@
+{
+ "build": "ancients",
+ "families": {
+  "concrete": {
+   "alphaMode": "height",
+   "breakup": {
+    "cell": 6,
+    "macro": 0.1,
+    "mix": 0.45
+   },
+   "card": false,
+   "files": {
+    "map": "concrete.albedo.webp",
+    "nrcMap": "concrete.nrc.webp"
+   },
+   "height": true,
+   "heightSource": "normalPoisson",
+   "lib": "concrete.ancient",
+   "metal": 0,
+   "mipVariance": [
+    0.0,
+    0.01659,
+    0.02624,
+    0.02907,
+    0.02903,
+    0.02897,
+    0.02879,
+    0.02872,
+    0.02871,
+    0.02871
+   ],
+   "normalEncoding": "oct8",
+   "normalError": {
+    "maxDeg": 0.5381,
+    "meanDeg": 0.1666,
+    "p95Deg": 0.2781,
+    "p99Deg": 0.3539
+   },
+   "normalScale": 1.0,
+   "packVersion": 2,
+   "roughLift": 0.3,
+   "scale": [
+    1.95,
+    1.8
+   ],
+   "size": 512,
+   "source": {
+    "albedo": "fff71497f561d8f7a3804e407e8c8e47f1008423",
+    "normal": "d5730d5c2c700bf1251b34271385cbc3345eaff4",
+    "roughness": "cfe34f0e85b169652acf9faec8d1e1f0fb8b3cca"
+   },
+   "specular": 0.3,
+   "tint": {
+    "contrast": 1.0,
+    "keep": 0.0,
+    "mean": 0.703,
+    "sourceMean": 0.6171
+   }
+  },
+  "concreteR": {
+   "alphaMode": "height",
+   "breakup": {
+    "cell": 6,
+    "macro": 0.1,
+    "mix": 0.45
+   },
+   "card": false,
+   "files": {
+    "map": "concreteR.albedo.webp",
+    "nrcMap": "concreteR.nrc.webp"
+   },
+   "height": true,
+   "heightSource": "normalPoisson",
+   "lib": "concrete.ancient",
+   "metal": 0,
+   "mipVariance": [
+    0.0,
+    0.01659,
+    0.02624,
+    0.02907,
+    0.02903,
+    0.02897,
+    0.02879,
+    0.02872,
+    0.02871,
+    0.02871
+   ],
+   "normalEncoding": "oct8",
+   "normalError": {
+    "maxDeg": 0.5381,
+    "meanDeg": 0.1666,
+    "p95Deg": 0.2781,
+    "p99Deg": 0.3539
+   },
+   "normalScale": 1.0,
+   "packVersion": 2,
+   "roughLift": 0.3,
+   "scale": [
+    1.95,
+    1.8
+   ],
+   "size": 512,
+   "source": {
+    "albedo": "fff71497f561d8f7a3804e407e8c8e47f1008423",
+    "normal": "d5730d5c2c700bf1251b34271385cbc3345eaff4",
+    "roughness": "cfe34f0e85b169652acf9faec8d1e1f0fb8b3cca"
+   },
+   "specular": 0.3,
+   "tint": {
+    "contrast": 1.0,
+    "keep": 0.0,
+    "mean": 0.703,
+    "sourceMean": 0.6171
+   }
+  },
+  "paving": {
+   "alphaMode": "height",
+   "breakup": {
+    "cell": 6,
+    "macro": 0.1,
+    "mix": 0.45
+   },
+   "card": false,
+   "files": {
+    "map": "paving.albedo.webp",
+    "nrcMap": "paving.nrc.webp"
+   },
+   "height": true,
+   "heightSource": "normalPoisson",
+   "lib": "concrete.ancient.b",
+   "metal": 0,
+   "mipVariance": [
+    0.0,
+    0.02778,
+    0.04155,
+    0.04405,
+    0.04417,
+    0.04408,
+    0.04395,
+    0.04386,
+    0.04383,
+    0.04382
+   ],
+   "normalEncoding": "oct8",
+   "normalError": {
+    "maxDeg": 0.5441,
+    "meanDeg": 0.1767,
+    "p95Deg": 0.307,
+    "p99Deg": 0.3794
+   },
+   "normalScale": 1.0,
+   "packVersion": 2,
+   "roughLift": 0.3,
+   "scale": [
+    3.25,
+    3.07
+   ],
+   "size": 512,
+   "source": {
+    "albedo": "5b120457f58ab773f10de0e5a2c8f555fc2ac08b",
+    "normal": "4f44e3eab10254866da7c7eea90fd84cf5ac4b2f",
+    "roughness": "4d30a2a2a164834aa00f5067de09f5a6b6fa50cd"
+   },
+   "specular": 0.3,
+   "tint": {
+    "contrast": 1.0,
+    "keep": 0.0,
+    "mean": 0.703,
+    "sourceMean": 0.5897
+   }
+  },
+  "timber": {
+   "alphaMode": "height",
+   "breakup": {
+    "cell": 6,
+    "macro": 0.1,
+    "mix": 0.45
+   },
+   "card": false,
+   "files": {
+    "map": "timber.albedo.webp",
+    "nrcMap": "timber.nrc.webp"
+   },
+   "height": true,
+   "heightSource": "normalPoisson",
+   "lib": "wood.weathered_brown_planks",
+   "metal": 0,
+   "mipVariance": [
+    0.0,
+    0.01045,
+    0.01935,
+    0.02006,
+    0.01968,
+    0.01943,
+    0.01947,
+    0.0195,
+    0.0195,
+    0.01951
+   ],
+   "normalEncoding": "oct8",
+   "normalError": {
+    "maxDeg": 0.4679,
+    "meanDeg": 0.1668,
+    "p95Deg": 0.2342,
+    "p99Deg": 0.3241
+   },
+   "normalScale": 1.0,
+   "packVersion": 2,
+   "roughLift": 0.3,
+   "scale": [
+    2,
+    2
+   ],
+   "size": 512,
+   "source": {
+    "albedo": "6e19e1672d2c547d9bd3f41c6d477ded91f76bf2",
+    "normal": "408eecf4ba1f27f1fbf1bd160fa88d5842e8a626",
+    "roughness": "5c384eb918f588bae25fca9d573cf415b59cbc62"
+   },
+   "specular": 0.3,
+   "tint": {
+    "contrast": 1.0,
+    "keep": 1.0,
+    "mean": 0.428,
+    "sourceMean": 0.3061
+   }
+  },
+  "verdigris": {
+   "alphaMode": "height",
+   "breakup": {
+    "cell": 6,
+    "macro": 0.1,
+    "mix": 0.45
+   },
+   "card": false,
+   "files": {
+    "map": "verdigris.albedo.webp",
+    "nrcMap": "verdigris.nrc.webp"
+   },
+   "height": true,
+   "heightSource": "normalPoisson",
+   "lib": "metal.bronze.verdigris",
+   "metal": 0.25,
+   "mipVariance": [
+    0.0,
+    0.01938,
+    0.02967,
+    0.03236,
+    0.03287,
+    0.03275,
+    0.03255,
+    0.0324,
+    0.03229,
+    0.03228
+   ],
+   "normalEncoding": "oct8",
+   "normalError": {
+    "maxDeg": 0.5381,
+    "meanDeg": 0.1693,
+    "p95Deg": 0.2902,
+    "p99Deg": 0.365
+   },
+   "normalScale": 1.0,
+   "packVersion": 2,
+   "roughLift": 0.1,
+   "scale": [
+    2,
+    2
+   ],
+   "size": 512,
+   "source": {
+    "albedo": "8446696263b562c8939064f3a8d2412e8d49ee92",
+    "normal": "9ed2a0a12a59205b7271bf651a9655acd64e8b24",
+    "roughness": "662527a09943ce1e99e7a6ccc13be61618dd734c"
+   },
+   "specular": 0.4,
+   "tint": {
+    "contrast": 1.0,
+    "keep": 0.6,
+    "mean": 0.453,
+    "sourceMean": 0.4838
+   }
+  },
+  "white": {
+   "alphaMode": "height",
+   "breakup": {
+    "cell": 6,
+    "macro": 0.1,
+    "mix": 0.45
+   },
+   "card": false,
+   "files": {
+    "map": "white.albedo.webp",
+    "nrcMap": "white.nrc.webp"
+   },
+   "height": true,
+   "heightSource": "normalPoisson",
+   "lib": "metal.ancient.white",
+   "metal": 0.35,
+   "mipVariance": [
+    0.0,
+    0.00676,
+    0.01304,
+    0.01437,
+    0.01577,
+    0.0159,
+    0.01571,
+    0.0156,
+    0.01557,
+    0.01555
+   ],
+   "normalEncoding": "oct8",
+   "normalError": {
+    "maxDeg": 0.5354,
+    "meanDeg": 0.1589,
+    "p95Deg": 0.2421,
+    "p99Deg": 0.316
+   },
+   "normalScale": 1.0,
+   "packVersion": 2,
+   "roughLift": 0.1,
+   "scale": [
+    4.0,
+    4.0
+   ],
+   "size": 512,
+   "source": {
+    "albedo": "c65fb71a390d53f33eed4ee01b6e06e3f7f05fc8",
+    "normal": "eece22775f3fa97213af9c57dd49eb0eb156856f",
+    "roughness": "82c9030d3e336f7c5ae0d1f93380275fff621693"
+   },
+   "specular": 0.4,
+   "tint": {
+    "contrast": 1.0,
+    "keep": 0.0,
+    "mean": 0.875,
+    "sourceMean": 0.8337
+   }
+  }
+ },
+ "normalEncoding": "oct8",
+ "packVersion": 2,
+ "size": 512,
+ "what": "generated by godot/tools/export_hero_arcologies_godot.py (packFormat 2 oct8 + mipVariance); do not edit"
+}

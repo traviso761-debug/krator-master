@@ -23,7 +23,8 @@
      KMODHOUSE.ix.item(H, o)                    the set item: {key, set, name, culture, wealth, types, lot, bodies, rooms: [],
                                                 units, residence, house}; o: key, set, culture, bodies, wealth01 ({poor: .2, ...})
      KMODHOUSE.ix.check(item)                   what is wrong before planning: a door off its outline, a body with no street door
-                                                on its ground storey, a storey programme its area cannot hold: [] when sound */
+                                                on its ground storey, a storey programme its area cannot hold: [] when sound (a body's flat
+                                                list of kinds is one storey: KMODHOUSE.ix.storeysOfProgram) */
 (function(){
  'use strict';
  const nz=(x,d)=>x==null?d:x;
@@ -71,14 +72,17 @@
   return{key:o.key||(o.set||'mod')+'@'+H.seed,set:o.set||'mod',name:o.name||('Modular house, '+H.wealth+' ('+H.frame.kind+')'),culture:o.culture||'generic',
    wealth:W[H.wealth]==null?.5:W[H.wealth],types:o.types||['single-family dwelling'],lot:[H.lot.w,H.lot.d],bodies:o.bodies,rooms:[],
    units:nz(o.units,1),residence:o.residence==null?true:o.residence,house:H.id,balconies:o.balconies||[]};}
+ /* a programme is [[kinds] a storey]; a flat list of kinds (a one-level body's, as Shumari and Zeijani write it) is one storey */
+ function storeysOfProgram(P){P=P||[];return P.length&&P.every(x=>typeof x==='string')?[P]:P;}
  function check(it){const bad=[];
   for(const B of it.bodies||[]){
    for(const d of B.doors||[]){const off=offOutline(B,d.at);if(off>.01)bad.push(B.id+': a door '+off.toFixed(2)+' m off its outline');}
    if(!(B.doors||[]).some(d=>d.to==null||d.to==='street'))bad.push(B.id+': no street door');
    const[x0,x1,z0,z1]=bbox(B),a=(x1-x0-2*(nz(B.wall,0)))*(z1-z0-2*(nz(B.wall,0)));
-   (B.program||[]).forEach((L,i)=>{if(L.length*6>a)bad.push(B.id+': storey '+i+' holds '+L.length+' rooms in '+a.toFixed(1)+' m2');});
-   if((B.program||[]).length!==(B.levels||[]).length)bad.push(B.id+': '+(B.program||[]).length+' storeys of programme for '+(B.levels||[]).length+' levels');}
+   const PG=storeysOfProgram(B.program);
+   PG.forEach((L,i)=>{if(L.length*6>a)bad.push(B.id+': storey '+i+' holds '+L.length+' rooms in '+a.toFixed(1)+' m2');});
+   if(PG.length!==(B.levels||[]).length)bad.push(B.id+': '+(B.program||[]).length+' storeys of programme for '+(B.levels||[]).length+' levels');}
   return bad;}
- KMH.ix={levels,body,onOutline,offOutline,doors,program,roofAccess,item,check,WEALTH01};
+ KMH.ix={levels,body,onOutline,offOutline,doors,program,roofAccess,item,check,storeysOfProgram,WEALTH01};
  if(typeof module!=='undefined')module.exports=KMH;
 })();

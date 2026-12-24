@@ -803,7 +803,6 @@
     "core/engine/36o-open.js": "3099a2be44910e6737fb8e827abad230fca8393b286839764136516d225ed31f",
     "core/engine/36s-stair.js": "f254687a185b86dc7a3f6ee1d82289527e93ae76c46fc75bd7c97825a5c8af9f",
     "core/engine/37-wk-rec.js": "8ad8e8815ebad5f5b3e6a93db96c47d6b1c15330d3335e0a973e4c49a9e1d7bb",
-    "core/engine/engine.py": "025a93e33b93a772cd2ffa23222f42c29492cf032edd633272a8221730cba7e6",
     "core/export/07-core-export.js": "53b82e58745840c3ec88a7a1f7c5b02b3d8d89e29be9ee4a4efff201772c819c",
     "core/export/09-core-export-adapters.js": "bb08d2140882dc07c0a9c33787d103c67301e4444b31dce0f6d53e4fd8938316",
     "core/hazard/20-core-hazard.js": "5a623c9210f70a01f4e8647443de24283bcbc51eb6a12c649cf080f69cf3d7d2",
@@ -819,7 +818,6 @@
     "core/host/97-host-minimap.js": "24758908dc1f6be4fed09e0aa3a23270187ccd93ff41ada5974bf49b194fc162",
     "core/host/98-host-edit.js": "89038217cde180a076b33d41644bd95285837a9d63f09199bd944e507596997e",
     "core/host/99-host-cutaway.js": "c67cea97b1b18a2a8b3bbc329d5bb5df7fd007a4aee033b21d91fe75cd0ad300",
-    "core/host/host.py": "18f80becdd343f7375785bc5aabdda290761d34376d890ebff8fab0d91fb5288",
     "core/lod/09-lod.js": "eb45c6a34a0131af2d973e3be72bf27b6c2fa465b2c6406edbe5a0240841375a",
     "core/lod/97-lod-auto.js": "534461fd7d6d5b3e684f7189cfa7f72ab10bb5a66c500af3cc7d45f3104155be",
     "core/materials/20-textures.js": "9488f355ee917f901c062e119de4aa5e7ac53ed620ada2555bd2e2dfe1a9a3cb",
@@ -859,8 +857,8 @@
     "core/water/ext/58-core-water-mirror.js": "abf23c31ba18ba7f4890646bb539fa41652a3331977cc0c6ed6bcda9c646083f",
     "core/water/ext/60-core-water-fields.js": "8e877798226558edf744fccd1e6e92edf28bf059af5f087a10d733eaf5ecac2a",
     "kits/ancients/KNOWN_ISSUES.md": "593dd158125c44b961751f4efd1bfc1d37ceea51b805bfb76508964f059db642",
-    "kits/ancients/PORT.md": "e6e231a3c787276b2bf7f60175a8d040ce7213207015af5498cee482e0e48244",
-    "kits/ancients/build.py": "293319c265ba44b760eba6cc7c853ef50c597954e14a732625008fb2620f2d42",
+    "kits/ancients/PORT.md": "ac1de08c2eea5bf40a622b95620c67df102f15e6ca8107b148c10f58d1222ace",
+    "kits/ancients/build.py": "6f660936786039ec550cb8297d9f41ffdb5daeacb80d80cb953aa9d24a6a3301",
     "kits/ancients/kit_bundle.py": "f05f5f636336d24e0442e37822851d576f782ef60fba1c45401d9b736fb940c9",
     "kits/ancients/src/00-head.html": "0943bbc0cfb9e39df9a2d653ced3bd64adf319eda202c2a1574fa422dca301f4",
     "kits/ancients/src/10-core.js": "7c31cf7eb63a1666c0f1c8cd97fd810c1531d10e8d014c105f807a2ad521138b",
@@ -1060,6 +1058,8 @@
     "kits/ancients/targets/gatearc/8av2-gatestacks-plan.js": "b933c69defba662d2d467785c5b7efa09463cb0cb60608bd484e4b94d9bace9b",
     "kits/ancients/targets/gatearc/91z-views.js": "b667b7300ba6de5366537eefc3372cf175832157ca4092f48a0b9fb1283370b9",
     "kits/ancients/targets/gatearc/test-gatearc.js": "9fc8e85201a125777ce0f5f3d6ca4182f9fb7d9368da4c1941b09f07020bc6d0",
+    "kits/ancients/targets/guarded/89z-rows.js": "5ed124b818fcd884025f4e6e7fc6b25b27943ef31a52983e41c741f767536d14",
+    "kits/ancients/targets/guarded/91z-views.js": "b729d4731213b08f3fd0706505b5598b15f144ae87272bda2df7653ffa3b27d0",
     "kits/ancients/targets/hexahedron/89z-rows.js": "0a8adb240e07446b5fb2e75bbd75f968b4afa88b852a2c85b3d45031b46fad52",
     "kits/ancients/targets/hexahedron/91z-views.js": "142acb7e5fd3f93ce959e55c73bfd3ae8947ffd4c7d6b2b4f0dceede7b71c7ef",
     "kits/ancients/targets/hill/89z-rows.js": "0eefbae54c49f80b4f230c6ce3ed6736deb614d57a65783b8b422cadafeab197",
@@ -1167,7 +1167,6 @@
     "kits/mechs/krator-mechs-stalker-blade.js": "eaf092f47f7fb3d311699c010e86bd1cdf04444a43d7cdf05c0186a101761fb4",
     "kits/mechs/krator-mechs-stalker-harpooner.js": "161e3472040c299c28b11971b7e0b7fa7b1a1d8a80ef712645c696c75972604c",
     "kits/mechs/krator-mechs-stalker.js": "afbb1b5de9812e8338c192bf8a3ac2308d56f5346f822c1ba7ede55c109f6ed2",
-    "kits/mechs/mech_bundle.py": "4aa5d2262f452e8d667a928e187a11dcdfa11d4f09d912a01921f750aa05d39d",
     "kits/mechs/mechs-core.js": "99665da80cf2f3adccea643af14d8f249ab2e821b80edfd978fa5411719df0d3",
     "kits/mechs/mechs-parts.js": "2588f26ddc9964d3ef678078477998ec7c96d9859f9172dfd0124d66a5999c35",
     "kits/mechs/mechs-runtime.js": "5fb7e62ea25cf0df75908ddf2074b6555ab87a6497c47c46f00087759c26307f",
@@ -1175,14 +1174,12 @@
     "kits/scyvoi/src/40-tk-tentkit.js": "3e889f0a53217c64ee1c6b23711c32ddb140dfd9593f1babd5a29a74b57750ee",
     "kits/tents/src/26k-kit.js": "d595faa452318625946476d2f63b0cfc0ce9e89b119469ab954c1469ef01c8d2",
     "kits/tents/src/33-tn-table.js": "d03869758f73e8d97cbd498ca8f2125a6589b34555f3fdacfa883fcb57e8845b",
-    "kits/tents/src/41-tn-dress.js": "abcd7dbb8781925a869c9ca64b292f44cd10d1c9445498f6e3a90386245b96de",
+    "kits/tents/src/41-tn-dress.js": "490443b57559af1cdb04f08a46b8ba30f4bc2844d3844c6c0c96bcfe83b5c2a8",
     "kits/tents/src/42-tn-parts.js": "d64dfd8e7889a98474184479c42620e0b78d4efc56c522b0ee18385013051c16",
     "kits/tents/src/44-tn-forms.js": "d20fa9465051d8919f7fe4533bc68a5e00c78abf31c52956f5ab05cce3b823f0",
     "kits/tents/src/46-tn-roles.js": "71e08ce7ab7ecb4ecf61e9642244fc888e3ef545b005999ddfc47d610f1d6fad",
     "kits/tents/src/47-tn-defs.js": "cb86af18534befcbe40f1dffb14ab48ae2787ad5d202f3d028c72c20b06a35e2",
     "kits/tents/tents_bundle.py": "f5134fbb3955697e4fe0b7751472efd64a20397276d56fd6a39f0ae6b3831858",
-    "tools/build_sources.py": "a862e294facdf1ff56d94458a3e1a688aa8886d3842d8e4982dbc9aa77d243dc",
-    "tools/buildlib.py": "24ec6d636869007e626446a0b8e9cc886fd595af0c9f95b78c4d4b272a18ec0e",
     "tools/check_port.py": "18958ffcff3faf2119cca97e25f4c3f4df2e97c96833fa0813681436e6b5aa47"
    },
    "listings": {
@@ -1192,7 +1189,7 @@
     "core/materials": "f6448257553fa8189cb4dd666e583f84b91b2adf8049f099af37fa3eb2285e37",
     "core/simulation": "33f1481497abcf009affe1f62db393b900e4a99e3f179dc8ebf3d4256eb98991",
     "kits/ancients/src": "e24f9965b7d131d3edfe4c72a6d390edcf4fed158ce0a64b01fd54ed9558c1ad",
-    "kits/ancients/targets": "18e7af23835beffa87b75d0499711fe19607edabdc6a3e706328069806846aeb",
+    "kits/ancients/targets": "b654b4e3188b73d54d13b2844987fea80e6820fd292e56e889a71b6f6fb93efc",
     "kits/ancients/targets/alt-civic": "32c92010415e4b4a57c10b546b29757f330bd92ff4b68405aea62a4438e7a3b5",
     "kits/ancients/targets/alt-domestic": "32c92010415e4b4a57c10b546b29757f330bd92ff4b68405aea62a4438e7a3b5",
     "kits/ancients/targets/alt-towers": "32c92010415e4b4a57c10b546b29757f330bd92ff4b68405aea62a4438e7a3b5",
@@ -1227,6 +1224,7 @@
     "kits/ancients/targets/forest": "110dafb507a2d12553bf9fae67bff24f62ea606ee3c6843801219bd84ed1cdc4",
     "kits/ancients/targets/funicular": "110dafb507a2d12553bf9fae67bff24f62ea606ee3c6843801219bd84ed1cdc4",
     "kits/ancients/targets/gatearc": "4d2dcbfab689a83b19e50bc3b2b844898a62382212e021297fa3f585355b7b11",
+    "kits/ancients/targets/guarded": "8306b99125816bf7b1cd727d3c7ce5c21d55d8e3938bb7aa9b2ba1110edb39cf",
     "kits/ancients/targets/hexahedron": "110dafb507a2d12553bf9fae67bff24f62ea606ee3c6843801219bd84ed1cdc4",
     "kits/ancients/targets/hill": "c3b925377359a22501ec6cf3f4bc39a4717d90ce6cbb73407258173c3d700dbc",
     "kits/ancients/targets/hill/asbuilt": "d4c10c95fe5b9fbe9a25c0d48bdca129b3e331e0640637857f0631887f94a81c",
@@ -1287,10 +1285,10 @@
    },
    "listed_by": "code",
    "outputs": {
-    "biomes/catch/dist/catch-oasis.html": "7e2937d7468a5469927ca6b7c180d31ffd055954bc2f4e394b8b154761045749"
+    "biomes/catch/dist/catch-oasis.html": "5dc7d39d696d557fc65d8a2e25165c77734aeedf6b62978dd59b644db225165c"
    },
    "outputs_raw": {
-    "biomes/catch/dist/catch-oasis.html": "7e2937d7468a5469927ca6b7c180d31ffd055954bc2f4e394b8b154761045749"
+    "biomes/catch/dist/catch-oasis.html": "5dc7d39d696d557fc65d8a2e25165c77734aeedf6b62978dd59b644db225165c"
    }
   }
  }

@@ -1,0 +1,465 @@
+{
+  "frame": {
+    "key": "opal_ford",
+    "table_id": "sopalford01",
+    "name": "\u014cpal-Ph\u014dr\u1e0d \u2014 River Town Core",
+    "origin_sphere": [
+      -224044.5,
+      -52372.2
+    ],
+    "rot_rad": 0.0,
+    "datum_m": -444.0,
+    "centre_local": [
+      0.0,
+      -444.0,
+      0.0
+    ],
+    "mount_r": 7000.0,
+    "drop_r": 12000.0
+  },
+  "lots": [
+    {
+      "id": "of.caravanserai",
+      "kit": "qiblai",
+      "key": "qb_caravanserai",
+      "v": 0,
+      "x": -42.0,
+      "z": -52.0,
+      "ry": 0.0,
+      "w": 44.0,
+      "d": 48.0,
+      "h": 14.0,
+      "y": -444.0,
+      "y_mode": "abs"
+    },
+    {
+      "id": "of.barracks",
+      "kit": "xanadu",
+      "key": "xa_barracks",
+      "v": 0,
+      "x": -88.0,
+      "z": -32.0,
+      "ry": 1.5708,
+      "w": 36.0,
+      "d": 34.0,
+      "h": 11.0,
+      "y": -444.0,
+      "y_mode": "abs"
+    },
+    {
+      "id": "of.shops.nw",
+      "kit": "xanadu",
+      "key": "xa_shops",
+      "v": 0,
+      "x": -26.0,
+      "z": -14.0,
+      "ry": 0.0,
+      "w": 22.0,
+      "d": 16.0,
+      "h": 9.0,
+      "y": -444.0,
+      "y_mode": "abs"
+    },
+    {
+      "id": "of.h_andean_poor",
+      "kit": "xanadu",
+      "key": "xa_andean_poor",
+      "v": 0,
+      "x": -56.0,
+      "z": -14.0,
+      "ry": 0.0,
+      "w": 16.0,
+      "d": 14.0,
+      "h": 10.0,
+      "y": -444.0,
+      "y_mode": "abs"
+    },
+    {
+      "id": "of.temple",
+      "kit": "xanadu",
+      "key": "xa_temple",
+      "v": 0,
+      "x": 42.0,
+      "z": -52.0,
+      "ry": 0.0,
+      "w": 34.0,
+      "d": 32.0,
+      "h": 19.0,
+      "y": -444.0,
+      "y_mode": "abs"
+    },
+    {
+      "id": "of.watermill",
+      "kit": "xanadu",
+      "key": "xa_watermill",
+      "v": 0,
+      "x": 86.0,
+      "z": -28.0,
+      "ry": -1.5708,
+      "w": 20.0,
+      "d": 30.0,
+      "h": 9.0,
+      "y": -444.0,
+      "y_mode": "abs"
+    },
+    {
+      "id": "of.shops.ne",
+      "kit": "xanadu",
+      "key": "xa_shops",
+      "v": 0,
+      "x": 26.0,
+      "z": -14.0,
+      "ry": 0.0,
+      "w": 22.0,
+      "d": 16.0,
+      "h": 9.0,
+      "y": -444.0,
+      "y_mode": "abs"
+    },
+    {
+      "id": "of.shops.sw",
+      "kit": "xanadu",
+      "key": "xa_shops",
+      "v": 0,
+      "x": -26.0,
+      "z": 16.0,
+      "ry": 3.1416,
+      "w": 22.0,
+      "d": 16.0,
+      "h": 9.0,
+      "y": -444.0,
+      "y_mode": "abs"
+    },
+    {
+      "id": "of.fort_post",
+      "kit": "xanadu-citadel",
+      "key": "xa_fort_post",
+      "v": 0,
+      "x": -84.0,
+      "z": 18.0,
+      "ry": 1.5708,
+      "w": 18.0,
+      "d": 17.0,
+      "h": 12.0,
+      "y": -444.0,
+      "y_mode": "abs"
+    },
+    {
+      "id": "of.customs",
+      "kit": "xanadu",
+      "key": "xa_customs_house",
+      "v": 0,
+      "x": -28.0,
+      "z": 56.0,
+      "ry": 0.0,
+      "w": 22.0,
+      "d": 18.0,
+      "h": 10.0,
+      "y": -444.0,
+      "y_mode": "abs"
+    },
+    {
+      "id": "of.h_mid_a",
+      "kit": "xanadu",
+      "key": "xa_mid_a",
+      "v": 0,
+      "x": -56.0,
+      "z": 16.0,
+      "ry": 3.1416,
+      "w": 14.0,
+      "d": 14.0,
+      "h": 14.0,
+      "y": -444.0,
+      "y_mode": "abs"
+    },
+    {
+      "id": "of.h_andean_mid",
+      "kit": "xanadu",
+      "key": "xa_andean_mid",
+      "v": 0,
+      "x": -58.0,
+      "z": 54.0,
+      "ry": 0.0,
+      "w": 20.0,
+      "d": 16.0,
+      "h": 20.0,
+      "y": -444.0,
+      "y_mode": "abs"
+    },
+    {
+      "id": "of.h_poor_a",
+      "kit": "xanadu",
+      "key": "xa_poor_a",
+      "v": 0,
+      "x": -88.0,
+      "z": 54.0,
+      "ry": 0.0,
+      "w": 18.0,
+      "d": 16.0,
+      "h": 8.0,
+      "y": -444.0,
+      "y_mode": "abs"
+    },
+    {
+      "id": "of.shops.se",
+      "kit": "xanadu",
+      "key": "xa_shops",
+      "v": 0,
+      "x": 26.0,
+      "z": 16.0,
+      "ry": 3.1416,
+      "w": 22.0,
+      "d": 16.0,
+      "h": 9.0,
+      "y": -444.0,
+      "y_mode": "abs"
+    },
+    {
+      "id": "of.h_rich_a",
+      "kit": "xanadu",
+      "key": "xa_rich_a",
+      "v": 0,
+      "x": 62.0,
+      "z": 14.0,
+      "ry": 3.1416,
+      "w": 26.0,
+      "d": 30.0,
+      "h": 19.0,
+      "y": -444.0,
+      "y_mode": "abs"
+    },
+    {
+      "id": "of.h_mid_b",
+      "kit": "xanadu",
+      "key": "xa_mid_b",
+      "v": 0,
+      "x": 96.0,
+      "z": 14.0,
+      "ry": 3.1416,
+      "w": 19.0,
+      "d": 19.0,
+      "h": 8.0,
+      "y": -444.0,
+      "y_mode": "abs"
+    },
+    {
+      "id": "of.warehouse",
+      "kit": "xanadu",
+      "key": "xa_warehouse",
+      "v": 0,
+      "x": 28.0,
+      "z": 56.0,
+      "ry": 0.0,
+      "w": 30.0,
+      "d": 20.0,
+      "h": 11.0,
+      "y": -444.0,
+      "y_mode": "abs"
+    },
+    {
+      "id": "of.granary",
+      "kit": "xanadu",
+      "key": "xa_granary",
+      "v": 0,
+      "x": 62.0,
+      "z": 54.0,
+      "ry": 0.0,
+      "w": 16.0,
+      "d": 16.0,
+      "h": 8.0,
+      "y": -444.0,
+      "y_mode": "abs"
+    },
+    {
+      "id": "of.h_poor_b",
+      "kit": "xanadu",
+      "key": "xa_poor_b",
+      "v": 0,
+      "x": 92.0,
+      "z": 52.0,
+      "ry": 0.0,
+      "w": 20.0,
+      "d": 14.0,
+      "h": 10.5,
+      "y": -444.0,
+      "y_mode": "abs"
+    }
+  ],
+  "boats": [],
+  "masonry": [],
+  "stairs": [],
+  "ways": [
+    {
+      "cls": "main",
+      "w": 7.0,
+      "pts": [
+        [
+          -116.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0
+        ],
+        [
+          116.0,
+          0.0
+        ]
+      ]
+    },
+    {
+      "cls": "main",
+      "w": 7.0,
+      "pts": [
+        [
+          0.0,
+          -90.0
+        ],
+        [
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          88.0
+        ]
+      ]
+    },
+    {
+      "cls": "side",
+      "w": 5.5,
+      "pts": [
+        [
+          -96.0,
+          36.0
+        ],
+        [
+          0.0,
+          36.0
+        ],
+        [
+          96.0,
+          36.0
+        ]
+      ]
+    }
+  ],
+  "stations": [
+    {
+      "id": "gihon_opal_barge_wharf_crane",
+      "name": "OpalFordWharfCrane",
+      "x": 0.0,
+      "z": 76.0,
+      "y": -443.98,
+      "ry": 0.0
+    },
+    {
+      "id": "lw_stair_foot_fifth_assay_balance_rig",
+      "name": "OpalFordAssayBalance",
+      "x": -6.0,
+      "z": 46.0,
+      "y": -443.98,
+      "ry": 0.0
+    },
+    {
+      "id": "frontier_barricade_toll_gate",
+      "name": "OpalFordTollGate",
+      "x": -98.0,
+      "z": 6.0,
+      "y": -443.98,
+      "ry": 1.5707963267948966
+    }
+  ],
+  "setpieces": [
+    {
+      "glb": "res://data/xanadu/xanadu_oidong_trailside_kit.glb",
+      "root": "Oidong_CourierRelayStele",
+      "name": "OpalFordRelayStele",
+      "x": -92.0,
+      "z": -6.0,
+      "y": -444.0,
+      "ry": 1.5707963267948966,
+      "box": [
+        1.8,
+        2.8,
+        1.8
+      ]
+    },
+    {
+      "glb": "res://data/props/trade/north_rim_amber_strongbox.glb",
+      "root": "",
+      "name": "OpalFordCustomsBox",
+      "x": -12.0,
+      "z": 48.0,
+      "y": -444.0,
+      "ry": 0.2,
+      "box": [
+        1.0,
+        0.8,
+        0.8
+      ]
+    },
+    {
+      "glb": "res://data/props/trade/guild_tool_chest.glb",
+      "root": "",
+      "name": "OpalFordWharfTools",
+      "x": 10.0,
+      "z": 68.0,
+      "y": -444.0,
+      "ry": -0.2,
+      "box": [
+        1.0,
+        0.8,
+        0.8
+      ]
+    }
+  ],
+  "halls": [],
+  "lamps": [
+    [
+      -8.0,
+      -28.0,
+      -444.0
+    ],
+    [
+      8.0,
+      -28.0,
+      -444.0
+    ],
+    [
+      -8.0,
+      26.0,
+      -444.0
+    ],
+    [
+      8.0,
+      26.0,
+      -444.0
+    ],
+    [
+      -42.0,
+      32.0,
+      -444.0
+    ],
+    [
+      42.0,
+      32.0,
+      -444.0
+    ]
+  ],
+  "beacon_lights": [
+    {
+      "name": "OpalFordCrossroadsGlow",
+      "x": 0.0,
+      "y": -438.0,
+      "z": 0.0,
+      "color": [
+        1.0,
+        0.84,
+        0.52
+      ],
+      "energy": 2.8,
+      "range": 52.0
+    }
+  ]
+}

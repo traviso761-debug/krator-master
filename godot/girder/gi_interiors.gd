@@ -263,13 +263,14 @@ func register_civic_lot_sim_anchors(cv: Dictionary, interiors_root: Node3D) -> v
 		"fletcher":      ["cordage", "scrap_iron", "bone_spears"],
 		"fungus_grower": ["glow_fungus", "fungus_ale"],
 		"storehouse":    ["grain", "roasted_meat", "cured_hides", "scrap_iron"],
+		"transship":     ["cordage", "cured_hides", "leather_tack", "grain"], # Longcrawler freight between the beasts' strings
 	}
 	if goods_map.has(trade_s):
-		var hkind: String = "storehouse" if trade_s in ["granary", "storehouse"] else ("tavern" if trade_s in ["brewer", "innkeeper"] else "workshop")
+		var hkind: String = "storehouse" if trade_s in ["granary", "storehouse", "transship"] else ("tavern" if trade_s in ["brewer", "innkeeper"] else "workshop")
 		register_hold_anchor("hold_" + cid, hkind, cpos + right * 3.8 + Vector3(0.0, 0.08, 0.0), goods_map[trade_s] as Array, interiors_root, "town")
 	if trade_s in ["scrap_smith", "miller", "baker", "butcher", "brewer", "saddler", "weaver", "fletcher", "fungus_grower"]:
 		workstation_slots.append({"id": "ws_" + cid, "trade": trade_s, "pos": cpos + fwd * 2.2, "zone": "town"})
-	if trade_s in ["innkeeper", "guard"]:
+	if trade_s in ["innkeeper", "guard", "envoy"]: # the treaty envoy post lodges its factors
 		for bi: int in range(6):
 			bed_slots.append({
 				"pos": cpos + right * float(bi - 3) * 1.4 + Vector3(0.0, 0.25, 0.0),

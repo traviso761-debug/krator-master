@@ -33,7 +33,7 @@ static func _scene(glb: String) -> Node3D:
 
 static func has_root(glb: String, root_name: String) -> bool:
 	var sc := _scene(glb)
-	return sc != null and sc.find_child(root_name, true, false) != null
+	return sc != null and KratorGltfNames.find_named(sc, root_name) != null
 
 
 ## a copy of one named root of `glb` (identity transform), colliders converted; null if the kit or root is missing
@@ -41,7 +41,7 @@ static func piece(glb: String, root_name: String) -> Node3D:
 	var sc := _scene(glb)
 	if sc == null:
 		return null
-	var src := sc.find_child(root_name, true, false) as Node3D
+	var src := KratorGltfNames.find_named(sc, root_name) as Node3D
 	if src == null:
 		push_warning("ov_kit_piece: %s has no root %s" % [glb, root_name])
 		return null

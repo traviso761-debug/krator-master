@@ -14,7 +14,8 @@ static func build(path: String) -> Node3D:
 
 
 # the same from the object itself (a krator-world's atmos section: krator/world_import.gd)
-static func build_from(d: Variant, path: String) -> Node3D:
+# to_scene false: a page read for its parts (a plant library), whose wind, weather and clock are not the running scene's
+static func build_from(d: Variant, path: String, to_scene := true) -> Node3D:
 	var t0 := Time.get_ticks_msec()
 	var root := Node3D.new()
 	root.name = "Atmos"
@@ -23,7 +24,8 @@ static func build_from(d: Variant, path: String) -> Node3D:
 		report["gaps"]["format"] = "not a krator-atmos file"
 		root.set_meta("report", report)
 		return root
-	Atmos.load_presets(d)
+	if to_scene:
+		Atmos.load_presets(d)
 	var presets: Dictionary = d["presets"]
 
 	var lights := Node3D.new()

@@ -42,7 +42,34 @@ const UPLOADS_PER_FRAME := 8         # chunks put in the tree a frame
 ## parent's flatter diagonal; .y its cell) and es_ground.gdshader moves it there across the outer band of its ring, by the
 ## camera's own distance (continuous as the eye moves): a ring's outer edge is the parent's surface, its inner edge its own
 var geomorph := false
-const FALLBACK_LV := 5               # the first level on the wide layer: quick to build, drawn under the slow rings until they land
+## THE SHORE BAND (opt-in: shore_band; the Xanadu sphere's, the owner, 2026-12-13, flying along Lake Erehwon by Sanles-Sī:
+## "shoreline/water level also moves up and down as you move the camera along the shore"). A ring past the first is drawn a
+## little low (level_drop: 0.12 m at 8 m cells to 15 m at 1024 m, so a coarse chunk left under a finer one hides), and the
+## geomorph carried each ring onto its own surface thinned, not its parent's as drawn (the drop, the rubble the 8 m level has
+## and the 16 m one has not, the wide layer under the 64 m level). On a gentle bank the waterline is a metre's error over the
+## slope: it slid tens of metres as the eye's distance carried a point from ring to ring, and jumped where a ring re-planned.
+## Now (1) the morph's target is the parent ring's surface as drawn (its drop, its own heights where its function differs,
+## its band and its fit), so a vertex's height runs on without a step from ring to ring; (2) within SHORE_B0 m of a lake's
+## level (fading out over SHORE_B1, wider for the deeper drops) no ring is dropped; (3) on the 8 m to 128 m rings the waterline
+## is fitted (_fit_wet): a vertex within SHORE_SNAP m of the level takes the true ground's side of it, and a wet vertex beside a
+## dry one is lowered so the edge crosses the level where the true ground (the 4 m level) does. The rings then draw the same
+## shoreline to within their cells, and the drift falls by half (tests/xanadu_shore_drift_test.gd measures it: before and after).
+## The fit costs the chunk build on a shore chunk (on the workers), not the draw. shore_smooth (off) would leave the 8 m and
+## 4 m rings' rubble out in the band too, but height_at and the colliders keep it, so the drawn ground would not be the walked.
+var shore_band := false
+var shore_smooth := false            # the band leaves the 4 m and 8 m levels' rubble out too
+var morph_parent := true             # the geomorph's target is the parent ring as drawn (false: its own surface thinned, the before)
+const SHORE_B0 := 2.0
+const SHORE_B1 := 4.0
+const SHORE_MARGIN := 640.0          # a lake's box grown by this: the chunks that may hold its shore
+const SHORE_FIT_LV := 5              # the rings whose waterline is fitted (_fit_wet): 8 m to 128 m (the 4 m one is the truth's
+                                     # own; past 128 m the tiles it reads are not kept)
+const SHORE_FIT_DEEP := 600.0        # the deepest a fit lowers a point (the caldera's walls drop hundreds of metres in a cell)
+const SHORE_SNAP := 3.0              # a point this near a level is read on the true ground and takes its side of the level
+const SHORE_FIT_STEPS := 7          # the bisection's halvings along an edge (to 1/128 of it)
+var _shore_lakes: Array = []         # [Rect2 (the box grown), level] (rebuilt on the main thread when the lakes change)
+var _shore_n := -1
+const FALLBACK_LV := 5              # the first level on the wide layer: quick to build, drawn under the slow rings until they land
 
 var idx: Dictionary = {}
 var terr_on := false                 # the bake wrote terrace weights (t_I_J_t.z), drawn as CUSTOM2.x
@@ -75,6 +102,9 @@ var sites: Array = []                # [{site, x, z (scene), half, blend, g (Esp
 var _sites_mutex := Mutex.new()
 var region_lakes: Array = []         # in the scene's frame
 var _lake_hash := {}                 # 2 km cell -> [lake indices]
+## a sheer wall's columns lit as one face (_wall_normal: a region's own walls, the dam's): its vertices steeper than WALL_NY
+var wall_faces := false
+const WALL_NY := 0.35
 var region_streams: Array = []       # in the scene's frame, [{id, w, pts: [[x, z]...], box}]
 var root: Node3D = null
 var water_node: Node3D = null
@@ -98,11 +128,159 @@ var _col_task := -1
 var _col_result := {}
 var _col_mutex := Mutex.new()
 var _last_water := Vector2(INF, INF)
+var _water_todo: Array = []           # the scan's lagunas and streams not drawn yet, the farthest first: [distance, stream?, record]
 var ready_once := false              # every wanted chunk of the first update is in the tree
 
 
 static func chunk_m(lv: int) -> float:
 	return LEVEL_CELLS[lv] * CN
+
+
+## how far a ring's chunks stand under the ground (their node's y): a coarse chunk left drawn under a finer one hides under it
+static func level_drop(lv: int) -> float:
+	return -0.015 * LEVEL_CELLS[lv] if lv > 0 else 0.0
+
+
+## THE SHORE BAND's lakes: their boxes grown by SHORE_MARGIN and their levels (main thread, when the lakes change)
+func _shore_index() -> void:
+	if region_lakes.size() == _shore_n:
+		return
+	_shore_n = region_lakes.size()
+	var out: Array = []
+	for L_v: Variant in region_lakes:
+		var L: Dictionary = L_v
+		var b: Array = L["box"]
+		out.append([Rect2(float(b[0]) - SHORE_MARGIN, float(b[1]) - SHORE_MARGIN, float(b[2]) - float(b[0]) + 2.0 * SHORE_MARGIN,
+			float(b[3]) - float(b[1]) + 2.0 * SHORE_MARGIN), float(L["level"])])
+	_shore_lakes = out
+
+
+## the levels of the lakes whose shore may reach a box (scene frame)
+func _shore_levels(x0: float, z0: float, x1: float, z1: float) -> PackedFloat32Array:
+	var out := PackedFloat32Array()
+	var box := Rect2(x0, z0, x1 - x0, z1 - z0)
+	var lst: Array = _shore_lakes
+	for e_v: Variant in lst:
+		var e: Array = e_v
+		if (e[0] as Rect2).intersects(box):
+			var lvl: float = e[1]
+			var dup := false
+			for q in out:
+				if absf(q - lvl) < 0.005:
+					dup = true
+					break
+			if not dup:
+				out.append(lvl)
+	return out
+
+
+## the shore band's weight at a height on level lv: 1 within SHORE_B0 of a level, easing to 0 over SHORE_B1 (or twice the
+## level's drop, so the drop eased back in never takes the ground under the water)
+func _shore_w(h: float, levels: PackedFloat32Array, lv: int) -> float:
+	var b1 := maxf(SHORE_B1, 2.0 * absf(level_drop(lv)))
+	var w := 0.0
+	for L in levels:
+		var d := absf(h - L)
+		if d < SHORE_B0 + b1:
+			w = maxf(w, 1.0 - smoothstep(SHORE_B0, SHORE_B0 + b1, d))
+	return w
+
+
+## THE WATERLINE FITTED: a ring's grid G (n x n points sp apart from gx0, gz0: the ground as drawn) with each point under a
+## lake's level that has a neighbour over it (its 8: the triangles' diagonals too) lowered or raised, under the level, so every
+## edge from a dry neighbour crosses the level where the true ground (level 0's, height_at) crosses it along that edge (by
+## bisection), the mean of what its edges ask. A coarse ring's straight edges across a curved bank or a quay's wall put the
+## waterline tens of metres off the fine ring's and the morph slid it as the eye moved; fitted, every ring's waterline lies on
+## the true one at its edges, and only ground under the water (where the lake hides it) is moved. Points are read once each
+func _fit_wet(G: PackedFloat32Array, n: int, gx0: float, gz0: float, sp: float, levels: PackedFloat32Array, lt: Variant) -> PackedFloat32Array:
+	var T := PackedFloat32Array()        # the true ground at the grid's points, read when first wanted
+	T.resize(n * n)
+	T.fill(NAN)
+	# first, a point near a level whose drawn ground is on the other side of it from the true (the coarse rings' heights are
+	# the bake's 16 m samples, without the 4 m ring's rubble and cuts) takes the true height, so the drawn wet and dry are the true
+	G = G.duplicate()
+	for L in levels:
+		for j in range(n):
+			for i in range(n):
+				var k := j * n + i
+				var h := G[k]
+				if is_nan(h) or absf(h - L) > SHORE_SNAP:
+					continue
+				if is_nan(T[k]):
+					T[k] = level_h(gx0 + i * sp, gz0 + j * sp, 0, lt)
+				if (T[k] > L) != (h > L):
+					G[k] = T[k]
+	var out := G.duplicate()
+	for L in levels:
+		for j in range(n):
+			for i in range(n):
+				var kb := j * n + i
+				var hb := G[kb]
+				if is_nan(hb) or hb >= L:
+					continue
+				var sum := 0.0
+				var cnt := 0
+				var wsum := 0.0
+				for dj in range(-1, 2):
+					var j2 := j + dj
+					if j2 < 0 or j2 >= n:
+						continue
+					for di in range(-1, 2):
+						var i2 := i + di
+						if (di == 0 and dj == 0) or i2 < 0 or i2 >= n:
+							continue
+						var ka := j2 * n + i2
+						var ha := G[ka]
+						if is_nan(ha) or ha <= L:
+							continue
+						var xa := gx0 + i2 * sp
+						var za := gz0 + j2 * sp
+						var xb := gx0 + i * sp
+						var zb := gz0 + j * sp
+						if is_nan(T[ka]):
+							T[ka] = level_h(xa, za, 0, lt)
+						if is_nan(T[kb]):
+							T[kb] = level_h(xb, zb, 0, lt)
+						if T[ka] <= L or T[kb] >= L:
+							continue              # the true ground does not cross here as the drawn does: left as it is
+						var lo := 0.0
+						var hi := 1.0
+						for _q in range(SHORE_FIT_STEPS):
+							var m := (lo + hi) * 0.5
+							if level_h(xa + (xb - xa) * m, za + (zb - za) * m, 0, lt) > L:
+								lo = m
+							else:
+								hi = m
+						# the depth under the level this edge asks of b: its crossing a's height over the level times (1 - t) / t
+						# along it. Weighted by how far a metre of depth moves the crossing (A len / (A + D)^2, squared: a
+						# Gauss-Newton step on the crossings' errors in metres), so a steep edge where depth barely matters
+						# does not pull the gentle one's crossing off
+						var ts := maxf((lo + hi) * 0.5, 0.04)
+						var A := ha - L
+						var D := A * (1.0 - ts) / ts
+						var el := sp * (1.4142135 if di != 0 and dj != 0 else 1.0)
+						var wq := A * el / ((A + D) * (A + D))
+						wq *= wq
+						sum += D * wq
+						cnt += 1
+						wsum += wq
+				if cnt > 0 and wsum > 0.0:
+					out[kb] = clampf(L - sum / wsum, L - SHORE_FIT_DEEP, L - 0.02)
+	return out
+
+
+## the 4 m and 8 m levels' ground at (x, z) without the rubble's octave (the 16 m level's at its own samples, where the
+## bicubic passes through them): the bake's bicubic, the settlements and the cuts of level lv. raw: the chunk's fast heights
+## (_heights_fast, the rubble in), k its index there, or empty
+func _smooth_at(x: float, z: float, lv: int, lt: Variant, use_sites: bool, raw: PackedFloat32Array, k: int) -> float:
+	var h: float
+	if not raw.is_empty():
+		h = raw[k] - detail(x + off.x, z + off.y)
+	else:
+		h = _tile_bicubic(x + off.x, z + off.y, lt)
+		if is_nan(h):
+			return level_h(x, z, lv, lt, use_sites)
+	return _carve_h(x, z, _site_mix(x, z, h, lv) if use_sites else h, lv)
 
 
 ## a settlement's grids as one chunk's worker reads them: its arrays referenced once (es_ground's height_at passes its
@@ -416,12 +594,17 @@ func _tile_bicubic(rx: float, rz: float, lt: Variant = null) -> float:
 		var t := _tile(ti, tj, lt)
 		if t.is_empty():
 			return NAN
+		# (the four rows written out: this is most of what a height costs)
 		var hb: PackedByteArray = t["h"]
-		var wz := [wz0, wz1, wz2, wz3]
-		for r in range(4):
-			var o := ((lj - 1 + r) * t_n + li - 1) * 2
-			var row := wx0 * hb.decode_u16(o) + wx1 * hb.decode_u16(o + 2) + wx2 * hb.decode_u16(o + 4) + wx3 * hb.decode_u16(o + 6)
-			acc += float(wz[r]) * row
+		var o := ((lj - 1) * t_n + li - 1) * 2
+		var n2 := t_n * 2
+		acc = wz0 * (wx0 * hb.decode_u16(o) + wx1 * hb.decode_u16(o + 2) + wx2 * hb.decode_u16(o + 4) + wx3 * hb.decode_u16(o + 6))
+		o += n2
+		acc += wz1 * (wx0 * hb.decode_u16(o) + wx1 * hb.decode_u16(o + 2) + wx2 * hb.decode_u16(o + 4) + wx3 * hb.decode_u16(o + 6))
+		o += n2
+		acc += wz2 * (wx0 * hb.decode_u16(o) + wx1 * hb.decode_u16(o + 2) + wx2 * hb.decode_u16(o + 4) + wx3 * hb.decode_u16(o + 6))
+		o += n2
+		acc += wz3 * (wx0 * hb.decode_u16(o) + wx1 * hb.decode_u16(o + 2) + wx2 * hb.decode_u16(o + 4) + wx3 * hb.decode_u16(o + 6))
 		return h_lo + acc * h_k
 	var wzs := [wz0, wz1, wz2, wz3]
 	var wxs := [wx0, wx1, wx2, wx3]
@@ -444,10 +627,21 @@ static func vnoise(x: float, z: float, seed: int) -> float:
 	var fz := z - iz
 	var sx := fx * fx * (3.0 - 2.0 * fx)
 	var sz := fz * fz * (3.0 - 2.0 * fz)
-	var a := _vh(ix, iz, seed)
-	var b := _vh(ix + 1, iz, seed)
-	var c := _vh(ix, iz + 1, seed)
-	var d := _vh(ix + 1, iz + 1, seed)
+	# (_vh at the four corners, written out: the lattice's two products made once)
+	var hx := ix * 374761393 + seed * 2147483647
+	var hz := iz * 668265263
+	var v := (hx + hz) & 0xFFFFFFFF
+	v = ((v ^ (v >> 13)) * 1274126177) & 0xFFFFFFFF
+	var a := float((v ^ (v >> 16)) & 0xFFFFFF) / 16777215.0
+	v = (hx + 374761393 + hz) & 0xFFFFFFFF
+	v = ((v ^ (v >> 13)) * 1274126177) & 0xFFFFFFFF
+	var b := float((v ^ (v >> 16)) & 0xFFFFFF) / 16777215.0
+	v = (hx + hz + 668265263) & 0xFFFFFFFF
+	v = ((v ^ (v >> 13)) * 1274126177) & 0xFFFFFFFF
+	var c := float((v ^ (v >> 16)) & 0xFFFFFF) / 16777215.0
+	v = (hx + 374761393 + hz + 668265263) & 0xFFFFFFFF
+	v = ((v ^ (v >> 13)) * 1274126177) & 0xFFFFFFFF
+	var d := float((v ^ (v >> 16)) & 0xFFFFFF) / 16777215.0
 	return (a + (b - a) * sx) * (1.0 - sz) + (c + (d - c) * sx) * sz
 
 
@@ -511,14 +705,29 @@ func level_h(x: float, z: float, lv: int, lt: Variant = null, use_sites: bool = 
 
 ## a subclass's own cuts in the ground (scene frame): the height at (x, z) on level lv, given the bake's. Every height the
 ## ground gives (its chunks, its collision, height_at) passes through it, so whatever stands on the ground follows a cut.
-## Called on the chunk workers: keep it pure. The base cuts nothing
-func _carve_h(_x: float, _z: float, h: float, _lv: int) -> float:
-	return h
+## Called on the chunk workers: keep it pure. The base cuts only the road grade (a subclass applies it last too)
+func _carve_h(x: float, z: float, h: float, _lv: int) -> float:
+	return KRoadGrade.apply(road_grade, x, z, h) if not road_grade.is_empty() else h
 
 
 ## whether a box (scene frame) meets a cut: a chunk it does not reach skips the per-vertex call
-func _carve_box(_x0: float, _z0: float, _x1: float, _z1: float) -> bool:
-	return false
+func _carve_box(x0: float, z0: float, x1: float, z1: float) -> bool:
+	return KRoadGrade.hits(road_grade, x0, z0, x1, z1)
+
+
+## THE ROAD GRADE (krator/kroad_grade.gd, 2026-12-17): the ground levelled across a town's main ways, eased out past them.
+## Set once (assigned whole: the chunk workers read it through _carve_h), before the ground under the ways is built or with
+## the chunks it reaches rebuilt here. --no-road-grade leaves it off in the scenes that set one
+var road_grade: Dictionary = {}
+
+
+func set_road_grade(R: Dictionary) -> void:
+	var old: Dictionary = road_grade
+	road_grade = R
+	for B: Dictionary in [old, R]:
+		if not B.is_empty():
+			var bx: Rect2 = B["box"]
+			_invalidate_box(bx.position.x, bx.position.y, bx.end.x, bx.end.y)
 
 
 ## the nearest site (loaded) whose bake covers (x, z) with weight over a half: [site dict, dx, dz] or []
@@ -633,6 +842,41 @@ func lake_at(x: float, z: float) -> Dictionary:
 	return {}
 
 
+## a stream's drawn runs: its points [x, z, ground] in runs of 2 or more, broken where a settlement's own bake takes it (its own
+## streams run there; not for an `own` stream) and where it lies under a lake's or a laguna's water (lake_at: {} on dry ground).
+## The owner, 2026-12-14: the Ālph's ribbon ran over Lake Theodiga's surface, its line the bake's, drawn before the reservoir
+## flooded it. The drawer's mouth extension joins a run's end to the shore. Pure of nodes: tests/xanadu_rivers_test.gd calls it
+func stream_runs(S: Dictionary) -> Array:
+	var own := bool(S.get("own", false))
+	var runs: Array = []
+	var line: Array = []
+	# a width a knot where the river has its own (krator/xa_region_ground.gd river_widths), the line's 4th figure
+	var pts_s: Array = S["pts"]
+	var wq: Variant = S.get("wq")
+	var has_wq := wq is PackedFloat32Array and (wq as PackedFloat32Array).size() == pts_s.size()
+	for pi_s in pts_s.size():
+		var p: Array = pts_s[pi_s]
+		var x := float(p[0])
+		var z := float(p[1])
+		if (not own and (not _site_at(x, z).is_empty() or _stream_cut(x, z))) or not lake_at(x, z).is_empty():
+			if line.size() >= 2:
+				runs.append(line)
+			line = []
+			continue
+		if has_wq:
+			line.append([x, z, height_at(x, z), (wq as PackedFloat32Array)[pi_s]])
+		else:
+			line.append([x, z, height_at(x, z)])
+	if line.size() >= 2:
+		runs.append(line)
+	return runs
+
+
+## a sheer vertex's normal where the region knows the wall's face (pure: the chunk workers call it); `nrm` as it was elsewhere
+func _wall_normal(_x: float, _z: float, nrm: Vector3) -> Vector3:
+	return nrm
+
+
 # ------------------------------------------------------------------------------------------------------------- the build
 func build(terrain_root: Node3D, water_root: Node3D) -> void:
 	mat_ground = _layers_material()
@@ -718,6 +962,7 @@ func _invalidate_box(x0: float, z0: float, x1: float, z1: float) -> void:
 func update(cam: Vector3, walk_at: Vector3 = Vector3(INF, 0.0, 0.0)) -> void:
 	_drain_results()
 	_poll_collision()
+	_collision_extras_step()
 	if root == null:
 		return
 	_update_sites(cam.x, cam.z)
@@ -751,6 +996,8 @@ func _evict_tiles(cam: Vector3) -> void:
 
 
 func _plan(cam: Vector3) -> void:
+	if shore_band:
+		_shore_index()
 	var cp := Vector2(cam.x, cam.z)
 	_rings.clear()
 	for lv in range(LEVEL_CELLS.size()):
@@ -830,6 +1077,104 @@ func _plan_fallback(cp: Vector2) -> void:
 	fb_add.sort_custom(func(a: Array, b: Array) -> bool: return float(a[0]) > float(b[0]))
 	for a_v: Variant in fb_add:
 		_queue_wide.push_front((a_v as Array)[1])   # farthest pushed first, so the nearest builds first
+
+
+## a ring's chunks' material (the ground's; krator/xa_region_ground.gd gives the far rings a lighter build under --far-lite)
+func _chunk_material(_lv: int) -> Material:
+	return mat_ground
+
+
+## SKYLIGHT HOLES (optional; empty by default = zero impact on every other region).
+## Each entry is Vector3(scene_x, scene_z, radius_m). Visual: per-chunk cloned ShaderMaterial ONLY for chunks
+## overlapping a hole circle (es_ground.gdshader skylight_hole_count/skylight_holes). Collision: rectangular
+## sub-HeightMapShape3D splitting omitting hole cells (zero NaN warnings, zero ConcavePolygonShape3D).
+var skylight_holes: Array = []
+var _hole_mats: Dictionary = {}
+var _hole_sync_on := false
+
+
+func set_skylight_holes(holes: Array) -> void:
+	skylight_holes = holes.duplicate()
+	_hole_mats.clear()
+	if not skylight_holes.is_empty() and not _hole_sync_on:
+		_hole_sync_on = true
+		RenderingServer.frame_pre_draw.connect(_sync_hole_mats)
+	for h_v: Variant in skylight_holes:
+		var h: Vector3 = h_v
+		_invalidate_box(h.x - h.z - 16.0, h.y - h.z - 16.0, h.x + h.z + 16.0, h.y + h.z + 16.0)
+		_refresh_hole_mats_box(h.x - h.z - 16.0, h.y - h.z - 16.0, h.x + h.z + 16.0, h.y + h.z + 16.0)
+
+
+func _holes_for_box(x0: float, z0: float, x1: float, z1: float) -> Array:
+	var out: Array = []
+	if skylight_holes.is_empty():
+		return out
+	for h_v: Variant in skylight_holes:
+		var h: Vector3 = h_v
+		if h.z <= 0.0:
+			continue
+		if h.x + h.z >= x0 and h.x - h.z <= x1 and h.y + h.z >= z0 and h.y - h.z <= z1:
+			out.append(h)
+			if out.size() >= 32:
+				break
+	return out
+
+
+func _hole_material_for(key: int, lv: int, i: int, j: int, base_mat: Material) -> Material:
+	if lv >= 2 or skylight_holes.is_empty() or not (base_mat is ShaderMaterial):
+		return base_mat
+	var cm := chunk_m(lv)
+	var x0 := float(i) * cm
+	var z0 := float(j) * cm
+	var hs := _holes_for_box(x0, z0, x0 + cm, z0 + cm)
+	if hs.is_empty():
+		if _hole_mats.has(key):
+			_hole_mats.erase(key)
+		return base_mat
+	if _hole_mats.has(key) and (_hole_mats[key] as Dictionary).get("base") == base_mat:
+		return (_hole_mats[key] as Dictionary)["mat"] as Material
+	var m := (base_mat as ShaderMaterial).duplicate() as ShaderMaterial
+	var arr: Array[Vector3] = []
+	for h_v: Variant in hs:
+		arr.append(h_v as Vector3)
+	while arr.size() < 32:
+		arr.append(Vector3.ZERO)
+	m.set_shader_parameter("skylight_hole_count", hs.size())
+	m.set_shader_parameter("skylight_holes", arr)
+	_hole_mats[key] = {"mat": m, "base": base_mat}
+	return m
+
+
+func _sync_hole_mats() -> void:
+	if _hole_mats.is_empty() or mat_ground == null:
+		return
+	for k_v: Variant in _hole_mats.keys():
+		if not chunks.has(k_v):
+			_hole_mats.erase(k_v)
+			continue
+		var e: Dictionary = _hole_mats[k_v]
+		var m := e["mat"] as ShaderMaterial
+		if m == null:
+			continue
+		var b := e.get("base") as ShaderMaterial
+		if b == null:
+			b = mat_ground
+		for pn: String in ["noise_off", "sun_w", "temp_overlay", "temp_shift", "far_lite_d", "perf_off"]:
+			var val: Variant = b.get_shader_parameter(pn)
+			if val != null:
+				m.set_shader_parameter(pn, val)
+
+
+func _refresh_hole_mats_box(x0: float, z0: float, x1: float, z1: float) -> void:
+	for k_v: Variant in chunks.keys():
+		var c: Dictionary = chunks[k_v]
+		var cm := chunk_m(int(c["lv"]))
+		var cx0 := float(c["i"]) * cm
+		var cz0 := float(c["j"]) * cm
+		if cx0 + cm >= x0 and cx0 <= x1 and cz0 + cm >= z0 and cz0 <= z1:
+			var mi: MeshInstance3D = c.get("node") as MeshInstance3D
+			if mi != null:
+				mi.material_override = _hole_material_for(int(k_v), int(c["lv"]), int(c["i"]), int(c["j"]), _chunk_material(int(c["lv"])))
 
 
 ## ring lv's square (its chunks, and the finer rings' inside it)
@@ -926,15 +1271,175 @@ func _kick() -> void:
 			_tasks_wide += 1
 		var i: int = (c as Dictionary)["i"]
 		var j: int = (c as Dictionary)["j"]
-		WorkerThreadPool.add_task(_build_chunk_task.bind(k, lv, i, j), true, "eh ground chunk")
+		WorkerThreadPool.add_task(_build_chunk_task.bind(k, lv, i, j, chunk_cache), true, "eh ground chunk")
 
 
-func _build_chunk_task(k: int, lv: int, i: int, j: int) -> void:
+func _build_chunk_task(k: int, lv: int, i: int, j: int, cdir := "") -> void:
 	var t0 := Time.get_ticks_usec()
-	var arr: Array = _chunk_arrays(lv, i, j)
+	var arr: Array = _cached_chunk(cdir, lv, i, j) if cdir != "" else []
+	if arr.is_empty():
+		arr = _chunk_arrays(lv, i, j)
+		# (written only while its settle is open: a build that outlives it may have read a carve laid since)
+		if cdir != "" and cdir == chunk_cache:
+			_save_chunk(cdir, lv, i, j, arr)
+	elif cache_verify:
+		# KRATOR_XA_CACHE_VERIFY=1: a chunk read from the cache is built too and the two compared array by array (the proof
+		# that a cached ground is the computed one; it costs the build the cache saves)
+		var fresh := _chunk_arrays(lv, i, j)
+		var same := fresh.size() == arr.size()
+		for q in range(mini(fresh.size(), arr.size())):
+			if same and var_to_bytes(fresh[q]) != var_to_bytes(arr[q]):
+				same = false
+		_cache_count("verify_ok" if same else "verify_bad")
 	_rmutex.lock()
 	_results.append([k, arr, lv])
 	stats["chunk_us"] = int(stats.get("chunk_us", 0)) + (Time.get_ticks_usec() - t0)
+	_rmutex.unlock()
+
+
+# ------------------------------------------------------------------------------------------------ THE CHUNK CACHE (2026-12-17)
+# The first view's rings are minutes of chunk builds (Xanadu's drawn world: 100 s of its 122 s load), and they come out the same
+# every launch: a chunk's arrays are a function of (lv, i, j) and the ground's state (the bake, every carve laid on it, the
+# switches). Between cache_begin() and cache_end() (the scene brackets its first settle, after every carve is laid) a chunk is
+# read from disk when an entry for this state has it, and written when built. The state is hashed once, at cache_begin(), from
+# this object's variables (krator/kbuild_cache.gd state_hash: the streaming's own bookkeeping skipped, CACHE_SKIP), the bake's
+# folder (sizes and times), the scripts' text, the command line and the switches. Outside the bracket nothing is read or
+# written: a carve laid later (a town mounted as the eye comes near) invalidates and rebuilds its chunks as before.
+const KBuildCache := preload("res://krator/kbuild_cache.gd")
+const CACHE_KEEP := 3                 # the newest states' folders kept (a start elsewhere, a switch, the last version)
+## variables that are the stream's bookkeeping, the eye's, the scene's nodes or timings: not what a chunk is built from
+const CACHE_SKIP := ["chunks", "_results", "_rmutex", "_tasks", "_queue", "_queue_wide", "_tasks_wide", "_want", "_fallback",
+	"fallback_on", "_rings", "_last_cam", "_tiles", "_tmutex", "_sites_mutex", "root", "water_node", "_lake_nodes",
+	"_stream_nodes", "ready_once", "stats", "mat_ground", "lakes", "chunk_cache", "chunk_cache_stats", "chunk_cache_key",
+	"_last_water", "_water_todo", "far_img", "_shore_lakes", "_shore_n", "cache_verify",   # (the shore band: an index of region_lakes, built when first asked)
+	"_hole_mats", "_hole_sync_on"]   # (the skylight holes' per-chunk materials and their sync: the chunks' materials, never their arrays)
+const CACHE_SKIP_PREFIX := ["_col", "_rock_col"]
+var chunk_cache := ""                 # the open entry's folder (cache_begin), "" when closed
+var chunk_cache_key := ""
+var chunk_cache_stats := {"hit": 0, "miss": 0, "saved": 0, "bad": 0, "read_us": 0, "key_ms": 0, "verify_ok": 0, "verify_bad": 0}
+var cache_verify := OS.get_environment("KRATOR_XA_CACHE_VERIFY") == "1"
+
+
+## the variables a subclass adds that are bookkeeping too (krator/xa_region_ground.gd: the origin, the far rings' sync)
+func _cache_skip() -> Array:
+	return CACHE_SKIP
+
+
+func _cache_skip_prefix() -> Array:
+	return CACHE_SKIP_PREFIX
+
+
+## open the chunk cache for the ground as it stands (name: the scene's, parts: what else the scene's chunks depend on).
+## Off when KBuildCache is off (KRATOR_XA_CACHE=0; headless unless =1)
+func cache_begin(name: String, parts: Array = []) -> void:
+	chunk_cache = ""
+	if not KBuildCache.enabled():
+		return
+	var t0 := Time.get_ticks_msec()
+	var per := {}
+	var st := KBuildCache.state_hash(self, _cache_skip(), CACHE_SKIP_PREFIX, 3, per)
+	var p2: Array = parts.duplicate()
+	p2.append_array([st, KBuildCache.dir_stat(idx_dir), idx_dir])
+	chunk_cache_key = KBuildCache.key(p2)
+	chunk_cache = KBuildCache.root().path_join("%s-ground/%s" % [name, chunk_cache_key])
+	DirAccess.make_dir_recursive_absolute(chunk_cache)
+	var stamp := FileAccess.open(chunk_cache.path_join("used"), FileAccess.WRITE)
+	if stamp != null:
+		stamp.store_string(Time.get_datetime_string_from_system())
+		stamp.close()
+	# the last state's per-variable hashes beside this one's: a miss names what moved (stats "moved")
+	var prev_p := KBuildCache.root().path_join("%s-ground/state.json" % name)
+	var prev: Variant = JSON.parse_string(FileAccess.get_file_as_string(prev_p)) if FileAccess.file_exists(prev_p) else null
+	var moved: Array = []
+	if prev is Dictionary and str((prev as Dictionary).get("key", "")) != chunk_cache_key:
+		var pp: Dictionary = (prev as Dictionary).get("props", {})
+		for nm: String in per.keys():
+			if str(pp.get(nm, "")) != str(per[nm]):
+				moved.append(nm)
+	chunk_cache_stats["moved"] = moved
+	var f := FileAccess.open(prev_p, FileAccess.WRITE)
+	if f != null:
+		f.store_string(JSON.stringify({"key": chunk_cache_key, "props": per}))
+		f.close()
+	_cache_prune(KBuildCache.root().path_join("%s-ground" % name))
+	chunk_cache_stats["key_ms"] = Time.get_ticks_msec() - t0
+
+
+func cache_end() -> void:
+	chunk_cache = ""
+
+
+func _cache_prune(dir: String) -> void:
+	var da := DirAccess.open(dir)
+	if da == null:
+		return
+	var ds: Array = []
+	for d: String in da.get_directories():
+		ds.append([_dir_time(dir.path_join(d)), d])
+	ds.sort_custom(func(a: Array, b: Array) -> bool: return int(a[0]) > int(b[0]))
+	for q in range(CACHE_KEEP, ds.size()):
+		var sub := dir.path_join(str(ds[q][1]))
+		if sub == chunk_cache:
+			continue
+		var sd := DirAccess.open(sub)
+		if sd != null:
+			for fl: String in sd.get_files():
+				sd.remove(fl)
+		DirAccess.remove_absolute(sub)
+
+
+## a state folder's last use (its stamp, written by cache_begin)
+static func _dir_time(d: String) -> int:
+	var stamp := d.path_join("used")
+	return FileAccess.get_modified_time(stamp) if FileAccess.file_exists(stamp) else 0
+
+
+static func _chunk_file(cdir: String, lv: int, i: int, j: int) -> String:
+	return cdir.path_join("%d_%d_%d.bin" % [lv, i, j])
+
+
+func _cached_chunk(cdir: String, lv: int, i: int, j: int) -> Array:
+	var t0 := Time.get_ticks_usec()
+	var p := _chunk_file(cdir, lv, i, j)
+	if not FileAccess.file_exists(p):
+		_cache_count("miss")
+		# the first misses named (lv:i:j), for a warm launch that still builds some (2026-12-21: 12 of 464, 48 s of its settle)
+		_rmutex.lock()
+		var mk: Array = chunk_cache_stats.get_or_add("miss_keys", [])
+		if mk.size() < 32:
+			mk.append("%d:%d:%d" % [lv, i, j])
+		_rmutex.unlock()
+		return []
+	var f := FileAccess.open_compressed(p, FileAccess.READ, FileAccess.COMPRESSION_ZSTD)
+	var v: Variant = f.get_var() if f != null else null
+	if f != null:
+		f.close()
+	if not (v is Array) or (v as Array).size() != Mesh.ARRAY_MAX or not ((v as Array)[Mesh.ARRAY_VERTEX] is PackedVector3Array):
+		_cache_count("bad")
+		return []
+	_cache_count("hit")
+	_rmutex.lock()
+	chunk_cache_stats["read_us"] = int(chunk_cache_stats["read_us"]) + (Time.get_ticks_usec() - t0)
+	_rmutex.unlock()
+	return v
+
+
+func _save_chunk(cdir: String, lv: int, i: int, j: int, arr: Array) -> void:
+	var p := _chunk_file(cdir, lv, i, j)
+	var tmp := "%s.tmp-%d" % [p, OS.get_thread_caller_id()]
+	var f := FileAccess.open_compressed(tmp, FileAccess.WRITE, FileAccess.COMPRESSION_ZSTD)
+	if f == null:
+		return
+	f.store_var(arr)
+	f.close()
+	DirAccess.remove_absolute(p)
+	DirAccess.rename_absolute(tmp, p)
+	_cache_count("saved")
+
+
+func _cache_count(k: String) -> void:
+	_rmutex.lock()
+	chunk_cache_stats[k] = int(chunk_cache_stats[k]) + 1
 	_rmutex.unlock()
 
 
@@ -972,9 +1477,9 @@ func _drain_results() -> void:
 		var mi := MeshInstance3D.new()
 		mi.name = "L%d_%d_%d" % [lv, int((c as Dictionary)["i"]), int((c as Dictionary)["j"])]
 		mi.mesh = m
-		mi.material_override = mat_ground
+		mi.material_override = _hole_material_for(k, lv, int((c as Dictionary)["i"]), int((c as Dictionary)["j"]), _chunk_material(lv))
 		var cm := chunk_m(lv)
-		mi.position = Vector3(float((c as Dictionary)["i"]) * cm, -0.015 * LEVEL_CELLS[lv] if lv > 0 else 0.0, float((c as Dictionary)["j"]) * cm)
+		mi.position = Vector3(float((c as Dictionary)["i"]) * cm, level_drop(lv), float((c as Dictionary)["j"]) * cm)
 		mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_ON if lv <= 1 else GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		root.add_child(mi)
 		(c as Dictionary)["node"] = mi
@@ -1163,8 +1668,12 @@ func _chunk_arrays(lv: int, ci: int, cj: int) -> Array:
 				break
 		if not ok_core:
 			H = PackedFloat32Array()
+	var h_core := not H.is_empty()        # a settlement's own heights: no rubble in them
+	var h_raw := PackedFloat32Array()     # the 4 m and 8 m levels' bake before the settlements and the cuts (the shore band's)
 	if H.is_empty() and cell <= 64.0:
 		H = _heights_fast(lv, x0, z0, lt)
+		if lv <= 1 and (geomorph or shore_band):
+			h_raw = H.duplicate()
 		if not H.is_empty() and sites_on:
 			for jj in range(-1, nx + 1):
 				var zs := z0 + jj * cell
@@ -1200,29 +1709,126 @@ func _chunk_arrays(lv: int, ci: int, cj: int) -> Array:
 			for ii in range(-1, nx + 1):
 				H[ro + ii] = level_h(x0 + ii * cell, z, lv, lt, sites_on)
 	var nv := nx * nx
-	var MO := PackedFloat32Array()        # CUSTOM3 (geomorph): x the parent's surface less this one, y the cell
+	# the ground as drawn a vertex (F, on the bordered grid: its ring's drop in, so the chunk's node stands at level_drop), the
+	# shore band's (THE SHORE BAND, above) where a lake's level is near, and its waterline fitted (_fit_wet)
+	var drop_l := level_drop(lv)
+	var shl := _shore_levels(x0 - 2.0 * cell, z0 - 2.0 * cell, x0 + cm + 2.0 * cell, z0 + cm + 2.0 * cell) if shore_band else PackedFloat32Array()
+	var smooth_ok := lv <= 1 and not h_core and shore_smooth
+	var F := PackedFloat32Array()
+	F.resize(nb * nb)
+	for jj in range(-1, nx + 1):
+		var hr := (jj + 1) * nb + 1
+		for ii in range(-1, nx + 1):
+			var h := H[hr + ii]
+			var f := h + drop_l
+			if not shl.is_empty():
+				var w := _shore_w(h, shl, lv)
+				if w > 0.0:
+					if smooth_ok:
+						h += (_smooth_at(x0 + ii * cell, z0 + jj * cell, lv, lt, sites_on, h_raw, hr + ii) - h) * w
+					f = h + drop_l * (1.0 - w)
+			F[hr + ii] = f
+	if not shl.is_empty() and lv >= 1 and lv <= SHORE_FIT_LV:
+		F = _fit_wet(F, nb, x0 - cell, z0 - cell, cell, shl, lt)
+	var MO := PackedFloat32Array()        # CUSTOM3 (geomorph): x the parent's surface as drawn less this one's, y the cell
 	if geomorph:
 		MO.resize(nv * 4)
+		# the parent ring's ground as it draws it, at its own vertices (this chunk's even ones and one round it, for its fit):
+		# the same heights where its function is this one's (4 m to 8 m, 16 m to 64 m, the wide levels), its own where not (the
+		# 8 m level's rubble the 16 m one has not; the wide layer under the 64 m level), its drop, its shore band and its fit
+		var lp := mini(lv + 1, LEVEL_CELLS.size() - 1)
+		var drop_p := level_drop(lp)
+		var to_wide: bool = cell <= 64.0 and LEVEL_CELLS[lp] > 64.0
+		var np := (nx - 1) / 2 + 3
+		var PG := PackedFloat32Array()
+		PG.resize(np * np)
+		if not morph_parent:
+			# the morph before 2026-12-13 (tests/xanadu_shore_drift_test.gd's negative): onto this ring's own surface, thinned
+			for qj in range(1, np - 1):
+				for qi in range(1, np - 1):
+					PG[qj * np + qi] = F[((qj - 1) * 2 + 1) * nb + (qi - 1) * 2 + 1]
+		else:
+			# the lakes the parent's chunk reads (its own box, twice this one's: a lake this chunk's box misses can be in it,
+			# and its band and fit then differ from the parent's by up to hundreds of metres on the caldera's walls)
+			var cmp := 2.0 * cm
+			var px0 := floorf(x0 / cmp) * cmp
+			var pz0 := floorf(z0 / cmp) * cmp
+			var cellp := 2.0 * cell
+			var shp := _shore_levels(px0 - 2.0 * cellp, pz0 - 2.0 * cellp, px0 + cmp + 2.0 * cellp, pz0 + cmp + 2.0 * cellp) if shore_band and lp != lv else PackedFloat32Array()
+			var fit_p := not shp.is_empty() and lp >= 1 and lp <= SHORE_FIT_LV
+			var r32 := PackedFloat32Array([0.0])
+			var carve_p := lv == 1 and lp == 2 and _carve_box(px0 - cellp, pz0 - cellp, px0 + cmp + cellp, pz0 + cmp + cellp)
+			for qj in range(np):
+				var jj := (qj - 1) * 2
+				var z := z0 + jj * cell
+				for qi in range(np):
+					var ii := (qi - 1) * 2
+					var x := x0 + ii * cell
+					var inside := jj >= 0 and jj < nx and ii >= 0 and ii < nx
+					if not inside and not fit_p:
+						continue
+					var hp: float
+					var sm := NAN
+					if inside:
+						var hk := (jj + 1) * nb + ii + 1
+						hp = H[hk]
+						if to_wide:
+							hp = level_h(x, z, lp, lt, false)
+						elif lv == 1 and lp == 2:
+							# the 16 m level's own: the bake's samples, bilinear (the 8 m level's bicubic less its rubble passes
+							# through them only where the tiles' grid meets this chunk's even vertices), cut only where the
+							# parent's box meets a cut, as its chunk is
+							hp = _region_h(x + off.x, z + off.y, lp, lt)
+							if sites_on:
+								hp = _site_mix(x, z, hp, lp)
+							if carve_p:
+								hp = _carve_h(x, z, hp, lp)
+						if lp <= 1 and smooth_ok:
+							sm = _smooth_at(x, z, lp, lt, sites_on, h_raw, hk)
+					else:
+						hp = level_h(x, z, lp, lt, true)
+						if lp <= 1 and smooth_ok:
+							sm = _smooth_at(x, z, lp, lt, true, PackedFloat32Array(), 0)
+					# in 32 bits first, as the parent's chunk holds its heights (H): on an even slope its quads' diagonals tie,
+					# and a rounding apart splits a twisted quad the other way (0.18 m off at the 8 m step)
+					r32[0] = hp
+					hp = r32[0]
+					var fp := hp + drop_p
+					if not shp.is_empty():
+						var wp := _shore_w(hp, shp, lp)
+						if wp > 0.0:
+							if not is_nan(sm):
+								hp += (sm - hp) * wp
+							fp = hp + drop_p * (1.0 - wp)
+					PG[qj * np + qi] = fp
+			if fit_p:
+				PG = _fit_wet(PG, np, x0 - 2.0 * cell, z0 - 2.0 * cell, 2.0 * cell, shp, lt)
+		# the parent's vertices as its chunk stores them (its drop out, in 32 bits), so its diagonals are chosen on the same
+		# numbers (a near tie on a flat lake bed otherwise splits a quad the other way: 0.2 m off at the 64 m step)
+		var PV := PackedFloat32Array()
+		PV.resize(np * np)
+		for q in range(np * np):
+			PV[q] = PG[q] - drop_p
 		for jj in range(nx):
-			var hr := (jj + 1) * nb + 1
 			var oj := jj % 2 == 1
+			var qj := jj / 2 + 1
 			for ii in range(nx):
 				var oi := ii % 2 == 1
-				var h := H[hr + ii]
-				var hc := h
+				var qk := qj * np + ii / 2 + 1
+				var pc := PG[qk]
 				if oi and not oj:
-					hc = 0.5 * (H[hr + ii - 1] + H[hr + ii + 1])
+					pc = 0.5 * (PG[qk] + PG[qk + 1])
 				elif oj and not oi:
-					hc = 0.5 * (H[hr + ii - nb] + H[hr + ii + nb])
+					pc = 0.5 * (PG[qk] + PG[qk + np])
 				elif oi and oj:
-					var ha := H[hr + ii - nb - 1]
-					var hb := H[hr + ii - nb + 1]
-					var hcc := H[hr + ii + nb - 1]
-					var hd := H[hr + ii + nb + 1]
+					var pa := PG[qk]
+					var pb := PG[qk + 1]
+					var pcc := PG[qk + np]
+					var pd := PG[qk + np + 1]
 					# the parent's quad split as its chunk splits it (the flatter diagonal, below)
-					hc = 0.5 * (ha + hd) if absf(hb - hcc) > absf(ha - hd) else 0.5 * (hb + hcc)
+					pc = 0.5 * (pa + pd) if absf(PV[qk + 1] - PV[qk + np]) > absf(PV[qk] - PV[qk + np + 1]) else 0.5 * (pb + pcc)
 				var m4 := (jj * nx + ii) * 4
-				MO[m4] = hc - h
+				MO[m4] = pc - F[(jj + 1) * nb + ii + 1]
 				MO[m4 + 1] = cell
 	var V := PackedVector3Array()
 	var N := PackedVector3Array()
@@ -1264,8 +1870,10 @@ func _chunk_arrays(lv: int, ci: int, cj: int) -> Array:
 		var wj := clampi(int(round((rz - w_z0) / wc_cell)), 0, wc_nz - 1)
 		for ii in range(nx):
 			var x := x0 + ii * cell
-			var h: float = H[hr + ii]
+			var h: float = F[hr + ii] - drop_l
 			var nrm := Vector3(H[hr + ii - 1] - H[hr + ii + 1], two, H[hr + ii - nb] - H[hr + ii + nb]).normalized()
+			if wall_faces and nrm.y < WALL_NY:
+				nrm = _wall_normal(x, z, nrm)
 			var k := jj * nx + ii
 			V[k] = Vector3(x - x0, h, z - z0)
 			N[k] = nrm
@@ -1478,7 +2086,7 @@ const COL_MOVE := 160.0
 
 func _update_collision(cam: Vector3) -> void:
 	var c := Vector2(round(cam.x / 64.0) * 64.0, round(cam.z / 64.0) * 64.0)
-	if _col_task >= 0 or c.distance_to(_col_centre) < COL_MOVE:
+	if _col_task >= 0 or _col_next != null or c.distance_to(_col_centre) < COL_MOVE:
 		return
 	_col_centre = c
 	_col_task = WorkerThreadPool.add_task(_col_heights.bind(c), false, "eh ground collision")
@@ -1494,12 +2102,39 @@ func _col_heights(c: Vector2) -> void:
 		for i in range(COL_N):
 			a[j * COL_N + i] = level_h(c.x - half + i * COL_CELL, z, 0, lt) / COL_CELL
 	_col_mutex.lock()
-	_col_result = {"c": c, "a": a}
+	_col_result = {"c": c, "a": a, "q": _col_quarters(a)}
 	_col_mutex.unlock()
 
 
-## the walker's ground, swapped in whole once its heights are made (the old one stands meanwhile)
+## the window's heights as four quarter maps (COL_Q square, sharing their middle row and column), [heights, offset from
+## the centre]: one is added to the physics a frame (a whole 257-square map is ~10 ms on the main thread at once)
+const COL_Q := (COL_N + 1) / 2
+static func _col_quarters(a: PackedFloat32Array) -> Array:
+	var out: Array = []
+	for qj in 2:
+		for qi in 2:
+			var d := PackedFloat32Array()
+			for j in COL_Q:
+				var o := (qj * (COL_Q - 1) + j) * COL_N + qi * (COL_Q - 1)
+				d.append_array(a.slice(o, o + COL_Q))
+			out.append([d, Vector2(qi * 2 - 1, qj * 2 - 1) * (COL_Q - 1) * 0.5 * COL_CELL])
+	return out
+
+
+## THE WALKER'S GROUND, REMADE OVER SEVERAL FRAMES (2026-12-15, the owner: no hitch as the walker goes). Once a window's
+## heights are made (a worker, _col_heights), a new body takes its four quarters, one a frame, and what the region adds
+## (_collision_extras: the drawn world's rocks, a few a frame); then the old body is freed whole and the new one takes its
+## place. The old one stands meanwhile, so the walker is never without ground. collide_now does it all at once
+var _col_next: StaticBody3D = null
+var _col_parts: Array = []
+var _col_next_c := Vector2.ZERO
+var _col_frame_max := 0.0
+
+
 func _poll_collision() -> void:
+	if _col_next != null:
+		_col_stage_step()
+		return
 	if _col_task < 0:
 		return
 	_col_mutex.lock()
@@ -1510,26 +2145,169 @@ func _poll_collision() -> void:
 		return
 	WorkerThreadPool.wait_for_task_completion(_col_task)
 	_col_task = -1
-	_apply_collision(r)
+	var t0 := Time.get_ticks_usec()
+	_col_frame_max = 0.0
+	_col_begin(r)
+	_col_add_part()
+	_col_frame_end(t0)
 
 
-func _apply_collision(r: Dictionary) -> void:
-	for ch in _col_body.get_children():
-		ch.queue_free()
+## true while a window is still being made or put in (the tests step it)
+func collision_busy() -> bool:
+	return _col_task >= 0 or _col_next != null
+
+
+func _col_begin(r: Dictionary) -> void:
+	_col_next = StaticBody3D.new()
+	_col_next.name = "GroundCollisionNext"
+	_col_next.collision_layer = _col_body.collision_layer
+	_col_next.collision_mask = _col_body.collision_mask
+	_col_body.get_parent().add_child(_col_next)
+	_col_next_c = r["c"]
+	_col_parts = (r["q"] as Array).duplicate() if r.has("q") else _col_quarters(r["a"])
+	_collision_extras(_col_next, _col_next_c)
+
+
+func _add_sub_hmap(d: PackedFloat32Array, w: int, h: int, i0: int, j0: int, x_base: float, z_base: float) -> void:
+	if w < 2 or h < 2:
+		return
+	var sub := PackedFloat32Array()
+	sub.resize(w * h)
+	for jj in range(h):
+		var src := (j0 + jj) * COL_Q + i0
+		for ii in range(w):
+			sub[jj * w + ii] = d[src + ii]
 	var cs := CollisionShape3D.new()
 	var hm := HeightMapShape3D.new()
-	hm.map_width = COL_N
-	hm.map_depth = COL_N
-	hm.map_data = r["a"]
+	hm.map_width = w
+	hm.map_depth = h
+	hm.map_data = sub
 	cs.shape = hm
 	cs.scale = Vector3(COL_CELL, COL_CELL, COL_CELL)
-	var c: Vector2 = r["c"]
-	cs.position = Vector3(c.x, 0.0, c.y)
-	_col_body.add_child(cs)
+	cs.position = Vector3(x_base + (float(i0) + float(w - 1) * 0.5) * COL_CELL, 0.0, z_base + (float(j0) + float(h - 1) * 0.5) * COL_CELL)
+	_col_next.add_child(cs)
+
+
+func _col_add_part() -> void:
+	if _col_parts.is_empty():
+		return
+	var e: Array = _col_parts.pop_front()
+	var d: PackedFloat32Array = e[0]
+	var off_q: Vector2 = e[1]
+	var cx := _col_next_c.x + off_q.x
+	var cz := _col_next_c.y + off_q.y
+	var half_q := float(COL_Q - 1) * 0.5 * COL_CELL
+	var x_base := cx - half_q
+	var z_base := cz - half_q
+	var hs := _holes_for_box(x_base, z_base, cx + half_q, cz + half_q)
+	if hs.is_empty():
+		var cs := CollisionShape3D.new()
+		var hm := HeightMapShape3D.new()
+		hm.map_width = COL_Q
+		hm.map_depth = COL_Q
+		hm.map_data = d
+		cs.shape = hm
+		cs.scale = Vector3(COL_CELL, COL_CELL, COL_CELL)
+		cs.position = Vector3(cx, 0.0, cz)
+		_col_next.add_child(cs)
+		return
+	# Split out rectangular hole bounds (non-overlapping strips) to leave clean skylight openings with zero NaN warnings
+	var holes_rect: Array = []
+	for h_v: Variant in hs:
+		var hv: Vector3 = h_v
+		var i0 := clampi(int(floor((hv.x - hv.z - x_base) / COL_CELL)), 0, COL_Q - 2)
+		var i1 := clampi(int(ceil((hv.x + hv.z - x_base) / COL_CELL)), 1, COL_Q - 1)
+		var j0 := clampi(int(floor((hv.y - hv.z - z_base) / COL_CELL)), 0, COL_Q - 2)
+		var j1 := clampi(int(ceil((hv.y + hv.z - z_base) / COL_CELL)), 1, COL_Q - 1)
+		holes_rect.append([i0, j0, i1, j1, hv])
+	# Merge overlapping rects into one hole bbox for the split (typical case: 1 hole per quarter)
+	var hi0: int = holes_rect[0][0]
+	var hj0: int = holes_rect[0][1]
+	var hi1: int = holes_rect[0][2]
+	var hj1: int = holes_rect[0][3]
+	for hr: Array in holes_rect:
+		hi0 = mini(hi0, int(hr[0]))
+		hj0 = mini(hj0, int(hr[1]))
+		hi1 = maxi(hi1, int(hr[2]))
+		hj1 = maxi(hj1, int(hr[3]))
+	# Top strip [0..COL_Q-1, 0..hj0]
+	if hj0 >= 1:
+		_add_sub_hmap(d, COL_Q, hj0 + 1, 0, 0, x_base, z_base)
+	# Bottom strip [0..COL_Q-1, hj1..COL_Q-1]
+	if hj1 <= COL_Q - 2:
+		_add_sub_hmap(d, COL_Q, COL_Q - hj1, 0, hj1, x_base, z_base)
+	# Left strip [0..hi0, hj0..hj1]
+	if hi0 >= 1 and hj1 > hj0:
+		_add_sub_hmap(d, hi0 + 1, hj1 - hj0 + 1, 0, hj0, x_base, z_base)
+	# Right strip [hi1..COL_Q-1, hj0..hj1]
+	if hi1 <= COL_Q - 2 and hj1 > hj0:
+		_add_sub_hmap(d, COL_Q - hi1, hj1 - hj0 + 1, hi1, hj0, x_base, z_base)
+	# Volumetric BoxShape3D collar pads covering solid cells inside the rect but outside every skylight circle
+	for jj in range(hj0, hj1):
+		for ii in range(hi0, hi1):
+			var mx := x_base + (float(ii) + 0.5) * COL_CELL
+			var mz := z_base + (float(jj) + 0.5) * COL_CELL
+			var in_any := false
+			for hr: Array in holes_rect:
+				var hv: Vector3 = hr[4]
+				if Vector2(mx - hv.x, mz - hv.y).length() < hv.z:
+					in_any = true
+					break
+			if in_any:
+				continue
+			var hy := (d[jj * COL_Q + ii] + d[jj * COL_Q + ii + 1] + d[(jj + 1) * COL_Q + ii] + d[(jj + 1) * COL_Q + ii + 1]) * 0.25 * COL_CELL
+			var bcs := CollisionShape3D.new()
+			var bx := BoxShape3D.new()
+			bx.size = Vector3(COL_CELL, 1.4, COL_CELL)
+			bcs.shape = bx
+			bcs.position = Vector3(mx, hy - 0.7, mz)
+			_col_next.add_child(bcs)
+
+
+func _col_stage_step() -> void:
+	var t0 := Time.get_ticks_usec()
+	if not _col_parts.is_empty():
+		_col_add_part()
+	elif not _collision_extras_pending():
+		_col_swap()
+	_col_frame_end(t0)
+
+
+func _col_frame_end(t0: int) -> void:
+	_col_frame_max = maxf(_col_frame_max, float(Time.get_ticks_usec() - t0) / 1000.0)
+	stats["collision_frame_max_ms"] = _col_frame_max
+
+
+## the new body in, the old one freed whole (one removal from the space, not one per shape)
+func _col_swap() -> void:
+	var old := _col_body
+	old.get_parent().remove_child(old)
+	old.free()
+	_col_next.name = "GroundCollision"
+	_col_body = _col_next
+	_col_next = null
+	_col_centre = _col_next_c
 	stats["collision_moves"] = int(stats.get("collision_moves", 0)) + 1
 
 
-## the walker's ground at once (the scene's first frame, a jump): made on the main thread
+## what a region adds to the walker's ground round `c` (the window's centre) each time it is remade (xa_region_ground: its
+## rapids' rocks); freed with the ground at the next move
+func _collision_extras(_body: StaticBody3D, _c: Vector2) -> void:
+	pass
+
+
+## a frame's share of what _collision_extras started (update calls it once a frame, after the ground's own poll)
+func _collision_extras_step() -> void:
+	pass
+
+
+## true while what _collision_extras started is still coming (the old body stands until it is in)
+func _collision_extras_pending() -> bool:
+	return false
+
+
+## the walker's ground at once (the scene's first frame, a jump): made on the main thread, swapped in this frame (what
+## the region adds comes over the next frames)
 func collide_now(at: Vector3) -> void:
 	if _col_task >= 0:
 		WorkerThreadPool.wait_for_task_completion(_col_task)
@@ -1537,6 +2315,11 @@ func collide_now(at: Vector3) -> void:
 		_col_mutex.lock()
 		_col_result = {}
 		_col_mutex.unlock()
+	if _col_next != null:
+		_col_next.get_parent().remove_child(_col_next)
+		_col_next.free()
+		_col_next = null
+		_col_parts = []
 	var c := Vector2(round(at.x / 64.0) * 64.0, round(at.z / 64.0) * 64.0)
 	_col_centre = c
 	_col_heights(c)
@@ -1544,30 +2327,130 @@ func collide_now(at: Vector3) -> void:
 	var r := _col_result
 	_col_result = {}
 	_col_mutex.unlock()
-	_apply_collision(r)
+	_col_begin(r)
+	while not _col_parts.is_empty():
+		_col_add_part()
+	_col_swap()
 
 
 # -------------------------------------------------------------------------------------------------------------- water
+## what a region draws in a stream's holder beside its ribbons (xa_region_ground: its rapids' rocks)
+func _stream_extras(_holder: Node3D, _S: Dictionary) -> void:
+	pass
+
+
+## a run leaving a lake that asks for it ("lead_out": metres) begun that far back on the lake's own water: a ribbon fades in
+## over its first 40 m (_ribbon END_FADE), and trimmed to the shore it did so on its bare bed below the lake (the Great
+## Cataract's pool; the owner, 2026-12-23: "a distinct color/transparency difference with that water pool")
+const LEAD_FALL := 0.012
+const LEAD_DEEP := 1.4
+func _led_out(S: Dictionary, run: Array) -> Array:
+	var P: Array = S["pts"]
+	var i := 0
+	while i < P.size() and (absf(float(P[i][0]) - float(run[0][0])) > 0.01 or absf(float(P[i][1]) - float(run[0][1])) > 0.01):
+		i += 1
+	if i == 0 or i >= P.size():
+		return run
+	var a := Vector2(float(P[i - 1][0]), float(P[i - 1][1]))
+	var L := lake_at(a.x, a.y)
+	if not L.has("lead_out"):
+		return run
+	var b := Vector2(float(P[i][0]), float(P[i][1]))
+	for k in 8:
+		var m := a.lerp(b, 0.5)
+		if lake_at(m.x, m.y).is_empty():
+			b = m
+		else:
+			a = m
+	var rows: Array = [a]
+	var left := float(L["lead_out"])
+	for j in range(i - 1, -1, -1):
+		var q := Vector2(float(P[j][0]), float(P[j][1]))
+		if left <= 0.0 or str(lake_at(q.x, q.y).get("id", "")) != str(L["id"]):
+			break
+		if q.distance_to(rows[-1]) > 0.5:
+			left -= q.distance_to(rows[-1])
+			rows.append(q)
+	rows.reverse()
+	var out: Array = []
+	for q: Vector2 in rows:
+		var row := [q.x, q.y, float(L["level"]) + 0.06]
+		if (run[0] as Array).size() > 3:
+			row.append(run[0][3])
+		out.append(row)
+	# and past the edge its water eases down from the lake's to its own, LEAD_FALL a metre (over a flat bed under the lake's level it
+	# was a film, clear beside the lake), as far as the bed's brink: past LEAD_DEEP of water it falls with its bed
+	var on := 0.0
+	var ease := true
+	var last: Vector2 = rows[-1]
+	for r: Array in run:
+		var q2 := Vector2(float(r[0]), float(r[1]))
+		on += q2.distance_to(last)
+		last = q2
+		var y := float(L["level"]) + 0.06 - on * LEAD_FALL
+		ease = ease and y > float(r[2]) and y - float(r[2]) < LEAD_DEEP
+		if ease:
+			r = r.duplicate()
+			r[2] = y
+		out.append(r)
+	return out
+
+
+## THE WATER ROUND THE EYE: a scan each 400 m lists what is not drawn yet, and each frame draws from the list, the nearest first,
+## for WATER_US (a piece at least; a stream is its points' heights and a ribbon, a lake its flooded cells). Until 2026-12-24 a
+## frame drew four rows in the bake's order and read the whole list again: the Rift's 1,849 rows (320 lakes) took 463 frames,
+## and a jump there looked down on dry beds
+const WATER_US := 6000                # a frame's time for it
+const WATER_LOAD_US := 40000          # before the first ground stands (the load: no frame is seen)
+
+
 func _update_water(cam: Vector3) -> void:
-	var cp := Vector2(cam.x, cam.z)
-	if water_node == null or cp.distance_to(_last_water) < 400.0:
+	if water_node == null:
 		return
-	_last_water = cp
-	# a few lagunas and streams a frame (a stream is its points' heights and a ribbon: built all at once on a jump they held
-	# the frame for 100 ms); while any are left the scan runs again next frame
-	var budget_l := 4
-	var budget_s := 2
-	var more := false
+	var cp := Vector2(cam.x, cam.z)
+	if cp.distance_to(_last_water) >= 400.0:
+		_last_water = cp
+		_scan_water(cp)
+	if _water_todo.is_empty():
+		return
+	var t0 := Time.get_ticks_usec()
+	var lim := WATER_US if ready_once else WATER_LOAD_US
+	while not _water_todo.is_empty() and not _water_held():
+		var w: Array = _water_todo.pop_back()
+		if bool(w[1]):
+			_draw_stream(w[2])
+		else:
+			var before := water_node.get_child_count()
+			_lake(water_node, w[2])
+			if water_node.get_child_count() > before:
+				_lake_nodes[str((w[2] as Dictionary)["id"])] = water_node.get_child(water_node.get_child_count() - 1)
+		if Time.get_ticks_usec() - t0 > lim:
+			break
+	stats["lakes_drawn"] = _lake_nodes.size()
+	stats["streams_drawn"] = _stream_nodes.size()
+
+
+## whether the list waits (a subclass's lakes in the making)
+func _water_held() -> bool:
+	return false
+
+
+func _scan_water(cp: Vector2) -> void:
+	_water_todo = []
 	var keep := {}
 	for li in range(region_lakes.size()):
 		var L: Dictionary = region_lakes[li]
+		var d := 0.0
 		if bool(L.get("model_lake", false)):
 			# a model lake's row (2 km deep, up to 100 km long): from its box, out to the far rings
 			var lb: Array = L["box"]
-			if Vector2(maxf(maxf(float(lb[0]) - cp.x, cp.x - float(lb[2])), 0.0), maxf(maxf(float(lb[1]) - cp.y, cp.y - float(lb[3])), 0.0)).length() > MODEL_LAKE_R:
+			d = Vector2(maxf(maxf(float(lb[0]) - cp.x, cp.x - float(lb[2])), 0.0), maxf(maxf(float(lb[1]) - cp.y, cp.y - float(lb[3])), 0.0)).length()
+			if d > MODEL_LAKE_R:
 				continue
-		elif Vector2(float(L["x"]), float(L["z"])).distance_to(cp) > LAKE_R:
-			continue
+		else:
+			d = Vector2(float(L["x"]), float(L["z"])).distance_to(cp)
+			if d > LAKE_R:
+				continue
 		var id := str(L["id"])
 		keep[id] = true
 		if _lake_nodes.has(id):
@@ -1576,14 +2459,7 @@ func _update_water(cam: Vector3) -> void:
 		# Xanadu sphere's caldera lake, whose towns' stations do not carry it) is always the region's
 		if not bool(L.get("own", false)) and not bool(L.get("model_lake", false)) and not _site_at(float(L["x"]), float(L["z"])).is_empty():
 			continue
-		if budget_l <= 0:
-			more = true
-			continue
-		budget_l -= 1
-		var before := water_node.get_child_count()
-		_lake(water_node, L)
-		if water_node.get_child_count() > before:
-			_lake_nodes[id] = water_node.get_child(water_node.get_child_count() - 1)
+		_water_todo.append([d, false, L])
 	for id2_v: Variant in _lake_nodes.keys():
 		if not keep.has(id2_v):
 			(_lake_nodes[id2_v] as Node).queue_free()
@@ -1594,68 +2470,61 @@ func _update_water(cam: Vector3) -> void:
 		var b: Array = S["box"]
 		var dx := maxf(maxf(float(b[0]) - cp.x, cp.x - float(b[2])), 0.0)
 		var dz := maxf(maxf(float(b[1]) - cp.y, cp.y - float(b[3])), 0.0)
-		if Vector2(dx, dz).length() > STREAM_R:
+		var ds := Vector2(dx, dz).length()
+		if ds > STREAM_R:
 			continue
 		var sid := str(S["id"])
 		keep_s[sid] = true
-		if _stream_nodes.has(sid):
-			continue
-		if budget_s <= 0:
-			more = true
-			continue
-		budget_s -= 1
-		# the region's streams stop at a settlement's own bake (its own streams run there)
-		var own := bool(S.get("own", false))
-		var runs: Array = []
-		var line: Array = []
-		for p_v: Variant in (S["pts"] as Array):
-			var p: Array = p_v
-			if not own and (not _site_at(float(p[0]), float(p[1])).is_empty() or _stream_cut(float(p[0]), float(p[1]))):
-				if line.size() >= 2:
-					runs.append(line)
-				line = []
-				continue
-			line.append([float(p[0]), float(p[1]), height_at(float(p[0]), float(p[1]))])
-		if line.size() >= 2:
-			runs.append(line)
-		var holder := Node3D.new()
-		holder.name = sid
-		water_node.add_child(holder)
-		for ln_v: Variant in runs:
-			var run_ln: Array = ln_v
-			if run_ln.size() >= 2:
-				# Extend downstream river mouth smoothly into any adjacent lake/sea within 420 m so zero dry gap separates river & coast!
-				var p_tail: Array = run_ln[run_ln.size() - 1]
-				var p_prev: Array = run_ln[run_ln.size() - 2]
-				var tdir := Vector2(float(p_tail[0]) - float(p_prev[0]), float(p_tail[1]) - float(p_prev[1]))
-				if tdir.length() > 1.0:
-					tdir = tdir.normalized()
-					var hit_lk := {}
-					var hit_d := 0.0
-					for step_d: int in range(24, 432, 24):
-						var tx := float(p_tail[0]) + tdir.x * float(step_d)
-						var tz := float(p_tail[1]) + tdir.y * float(step_d)
-						var lk := lake_at(tx, tz)
-						if not lk.is_empty():
-							hit_lk = lk
-							hit_d = float(step_d)
-							break
-					if not hit_lk.is_empty():
-						var lk_lv := float(hit_lk["level"])
-						var reach_d := hit_d + 48.0
-						var n_ext := maxi(2, int(ceil(reach_d / 24.0)))
-						for ei: int in range(1, n_ext + 1):
-							var ed := reach_d * (float(ei) / float(n_ext))
-							var ex_m := float(p_tail[0]) + tdir.x * ed
-							var ez_m := float(p_tail[1]) + tdir.y * ed
-							run_ln.append([ex_m, ez_m, maxf(lk_lv - 0.08, height_at(ex_m, ez_m))])
-			_ribbon(holder, sid, run_ln, float(S["w"]), 0.24, Color(0.10, 0.20, 0.20), Color(0.02, 0.06, 0.07))
-		_stream_nodes[sid] = holder
+		if not _stream_nodes.has(sid):
+			_water_todo.append([ds, true, S])
 	for sid2_v: Variant in _stream_nodes.keys():
 		if not keep_s.has(sid2_v):
 			(_stream_nodes[sid2_v] as Node).queue_free()
 			_stream_nodes.erase(sid2_v)
+	_water_todo.sort_custom(func(a: Array, b: Array) -> bool: return float(a[0]) > float(b[0]))
 	stats["lakes_drawn"] = _lake_nodes.size()
 	stats["streams_drawn"] = _stream_nodes.size()
-	if more:
-		_last_water = Vector2(INF, INF)
+
+
+func _draw_stream(S: Dictionary) -> void:
+	var sid := str(S["id"])
+	# its runs: stopped at a settlement's own bake and under a lake's water (stream_runs)
+	var runs := stream_runs(S)
+	var holder := Node3D.new()
+	holder.name = sid
+	water_node.add_child(holder)
+	for ln_v: Variant in runs:
+		var run_ln: Array = ln_v
+		if run_ln.size() >= 2:
+			run_ln = _led_out(S, run_ln)
+			# Extend downstream river mouth smoothly into any adjacent lake/sea within 420 m so zero dry gap separates river & coast!
+			var p_tail: Array = run_ln[run_ln.size() - 1]
+			var p_prev: Array = run_ln[run_ln.size() - 2]
+			var tdir := Vector2(float(p_tail[0]) - float(p_prev[0]), float(p_tail[1]) - float(p_prev[1]))
+			if tdir.length() > 1.0:
+				tdir = tdir.normalized()
+				var hit_lk := {}
+				var hit_d := 0.0
+				for step_d: int in range(24, 432, 24):
+					var tx := float(p_tail[0]) + tdir.x * float(step_d)
+					var tz := float(p_tail[1]) + tdir.y * float(step_d)
+					var lk := lake_at(tx, tz)
+					if not lk.is_empty():
+						hit_lk = lk
+						hit_d = float(step_d)
+						break
+				if not hit_lk.is_empty():
+					var lk_lv := float(hit_lk["level"])
+					var reach_d := hit_d + 48.0
+					var n_ext := maxi(2, int(ceil(reach_d / 24.0)))
+					for ei: int in range(1, n_ext + 1):
+						var ed := reach_d * (float(ei) / float(n_ext))
+						var ex_m := float(p_tail[0]) + tdir.x * ed
+						var ez_m := float(p_tail[1]) + tdir.y * ed
+						var ext := [ex_m, ez_m, maxf(lk_lv - 0.08, height_at(ex_m, ez_m))]
+						if p_tail.size() > 3:
+							ext.append(float(p_tail[3]))
+						run_ln.append(ext)
+		_ribbon(holder, sid, run_ln, float(S["w"]), 0.24, Color(0.10, 0.20, 0.20), Color(0.02, 0.06, 0.07), S)
+	_stream_extras(holder, S)
+	_stream_nodes[sid] = holder

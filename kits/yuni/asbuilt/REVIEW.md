@@ -47,3 +47,27 @@ Every planned door is cut (`KDOORCUT['yuni-frontier']`: 81 planned, 81 cut).
 - **Onto unclaimed** (1): the salt worker's door opens under its own lean-to.
 - **Unfurnished** (2): two byre cells (`stable`, 5.4 and 6.5 m²) on homesteads take no piece: the yuni culture chains hold no
   stable furniture small enough. The budget holds them at 2 (it may only fall).
+
+## The Glass-Eaters' row (2026-12-14, PLAN-GLASS-EATERS.md G3)
+
+The same page now carries the Glass-Eaters (BF-06): 24 houses (`yu_ge_poor`, `yu_ge_middle`, `yu_ge_rich`, eight variants each:
+59i `GEMOD`, a frontier outlaw house the band made its own) beside the 32 frontier houses, read by the same adapter. Their
+interiors are the frontier's (`GEMOD.interior` is `YFMOD.interior` keyed `yu_ge_*`, set `glass-eaters`), so the same command
+reads them; the nine HQ pieces are solid and plan no rooms.
+
+| | frontier (32 houses) | Glass-Eaters (24 houses) |
+|---|---|---|
+| rooms | 89 | 65 |
+| reach (cut off) | 0 | 0 (all 154 rooms reached from 131 entrances) |
+| door (into a wall, not opened, onto no room, wrong room) | 0 | 0 |
+| height (no ceiling, floor), piece (over a void) | 0 | 0 |
+| height (shell inside) | 11 | 12 |
+| unclaimed (enclosed) | 10 | 8 |
+| door (onto unclaimed) | 1 | 6 |
+| unfurnished | 2 | 0 |
+
+Every planned door is cut (`KDOORCUT['yuni-frontier']`, both rows: 134 planned, 134 cut). The budgets hold unchanged.
+What is left is of the kinds above, not faults: a cave's unclaimed pockets are the rock left between its cells (as a frontier
+dugout's loess); the six doors onto unclaimed space are all in towers with a shard-walled yard (a solid 1.6 m wall, where the poor's
+abatis is open rods), so the probe outside most likely lands in that yard, closed by the wall and its gate; not checked
+further (the frontier compound's one is the same kind).

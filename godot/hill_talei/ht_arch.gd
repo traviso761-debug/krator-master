@@ -214,9 +214,11 @@ static func _make_hero_uv_fn(wmat: String, rec: Dictionary, x0: float, x1: float
 ## corner unbroken. The perimeter is cut into n whole tile columns (tile ~3.2-4.6 m, seeded a building) so it closes on itself
 ## with no seam where s wraps; a seeded phase sets where the columns fall, so motifs and hero roundels straddle the corners.
 ## Every other face of the painted key (the rooms' inner walls, the inner gables, window and door reveals) takes PLAIN_UV:
-## the shader leaves it bare limewash (no paint inside the Ausari houses). Packed for the shader:
-##   UV.x = u + 64 (n + 64 seed)      u = s / tile + phase (0 .. n + 1), n columns (<= 60), seed 0..7 (the tile draw)
-##   UV.y = (v + 8) + 32 hcode        v = y / tile (height in tiles), hcode = the hero roundels' centre height in 1/32 tile
+## the shader leaves it bare limewash (no paint inside the Ausari houses). Given as a Vector4 (KBuild writes UV and UV2):
+##   UV  = (u, v)                     u = s / tile + phase (0 .. n + 1), v = y / tile (height in tiles)
+##   UV2 = (n + 64 seed, hcode)       n columns (1..60), seed 0..7 (the tile draw), hcode = the hero roundels' centre height
+##                                    in 1/32 tile. The codes stay out of UV: packed into it (UV.x up to ~32,000, until
+##                                    2026-12-16) they ate its float precision and the mural crawled as the camera moved
 ## tile_m > 0 fixes the tile; dense true takes the small end of the range (heavier coverage). t_wall is kept for callers.
 const PLAIN_UV := Vector2(1.0, 1.0)
 const _OUTER_TOL := 0.08
@@ -235,9 +237,8 @@ static func _make_mural_uv_fn(wmat: String, rec: Dictionary, x0: float, x1: floa
 	var phase := float(u.call(6))
 	var seed := int(float(u.call(7)) * 8.0) % 8
 	var hcode := clampi(roundi(hero_y / tu * 32.0), 1, 63) if hero_y > 0.0 else 0
-	var base_x := 64.0 * float(n + 64 * seed)
-	var base_y := 8.0 + 32.0 * float(hcode)
-	return func(key: String, p: Vector3, ctr: Vector3, nrm: Vector3) -> Vector2:
+	var code := Vector2(float(n + 64 * seed), float(hcode))
+	return func(key: String, p: Vector3, ctr: Vector3, nrm: Vector3) -> Variant:
 		if key != wmat or absf(nrm.y) > 0.25:
 			return Vector2.ZERO
 		var s := 0.0
@@ -257,7 +258,7 @@ static func _make_mural_uv_fn(wmat: String, rec: Dictionary, x0: float, x1: floa
 				return PLAIN_UV
 		var uu := clampf(s / tu, 0.0, float(n) + 0.5) + phase
 		var vv := clampf(p.y / tu, -7.9, 23.9)
-		return Vector2(uu + base_x, vv + base_y)
+		return Vector4(uu, vv, code.x, code.y)
 
 
 static func _span(rec: Dictionary, ground: Callable, ox: float, oz: float, hx: float, hz: float) -> Vector2:

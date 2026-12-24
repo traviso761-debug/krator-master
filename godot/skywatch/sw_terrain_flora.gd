@@ -809,6 +809,8 @@ func _build_river_and_waterfalls(water_root: Node3D, mat_lib: RefCounted) -> voi
 	r_mat.set_shader_parameter("colour", Vector3(0.018, 0.095, 0.088))
 	r_mat.set_shader_parameter("roughness", 0.042)
 	r_mat.set_shader_parameter("metal", 0.14)
+	# the stream lies in its bed on the ground: its banks take the shore (krator/water_bake.gd; --no-water-shore off)
+	KWaterBake.shore_material(r_mat)
 	r_mat.set_shader_parameter("wk_still_count", 3)
 	r_mat.set_shader_parameter("wk_still", [
 		Vector4(0.032, 0.65, 0.25, 0.55),

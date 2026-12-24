@@ -96,7 +96,12 @@ CORE_FILES = ['core/hamlet/10-hamlet-wood.js', 'core/hamlet/20-hamlet-cultures.j
               # the Tungang set's test hold (src/91g-tg-sheet.js): core/city's cavern setting lays it (KCAVERN carves it, 39e draws the rock)
               'core/city/cavern/10-city-cavern.js',
               # Fellgang modular houses (PLAN-MODULAR-HOUSES.md): core/modhouse + seed reroll/copy controls
-              'core/modhouse/10-core-modhouse.js', 'core/modhouse/host/11-modhouse-seed.js', 'core/modhouse/host/96m-modhouse-host.js']
+              'core/modhouse/10-core-modhouse.js', 'core/modhouse/host/11-modhouse-seed.js', 'core/modhouse/host/96m-modhouse-host.js',
+              # the Fellgang raider bands (PLAN-FELLBANDS.md): core/camp's census and pitch, the outlaw HQ contract, the Fellgang camp
+              # rows and the band records (KCAMP.fellBand lays each band's fell-fire; opt/51s and 91f draw them on the sheet)
+              'core/camp/10-camp-cultures.js', 'core/camp/20-camp-census.js', 'core/camp/30-camp-pitch.js', 'core/camp/50-camp-outlaw.js',
+              'core/camp/52-camp-outlaw-hq.js', 'core/camp/fellgang/52-camp-fellgang.js', 'core/camp/fellgang/53-camp-fellband.js',
+              'core/camp/fellgang/54-camp-fellband-sim.js']
 # the host shell from core/host (core/host/README.md): the camera, the frame loop and its clock (core/clock), the panel, the probe,
 # and the authoring tools (inspect, polygon, path). core/engine's 99-host-take.js (with 92-world.js) hands it the page.
 sys.path.insert(0, os.path.join(ROOT, 'core', 'host'))

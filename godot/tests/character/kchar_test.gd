@@ -77,6 +77,17 @@ func _init() -> void:
 		for s in g["strangers"]:
 			var r := KChar.stranger(int(s["seed"]), kit, peoples.get(s["people"]) if s["people"] != null else null)
 			ok(same(JSON.parse_string(JSON.stringify(r)), s["record"]), "stranger %s seed %d: %s" % [s["people"], s["seed"], JSON.stringify(r).left(160)])
+		# 2b. children (KCHAR.child): the same draws, and every part they wear from the children's wardrobe
+		for c in g.get("children", []):
+			var rc := KChar.child(int(c["seed"]), kit, peoples.get(c["people"]) if c["people"] != null else null, float(c["age"]))
+			ok(same(JSON.parse_string(JSON.stringify(rc)), c["record"]), "child %s seed %d: %s" % [c["people"], c["seed"], JSON.stringify(rc).left(160)])
+			for p in KChar.parts(rc, kit):
+				if p["role"] != "base":
+					var worn := false
+					for it in kit["items"]:
+						if "pieces/%s.glb" % p["key"] == it["glb"] and bool(it.get("child", false)):
+							worn = true
+					ok(worn, "child wears %s from the wardrobe" % p["key"])
 		# 3. parts and hidden skin
 		for pl in g["parts"]:
 			var got := []

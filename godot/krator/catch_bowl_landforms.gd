@@ -406,6 +406,8 @@ func bind(h: Node3D, c: Camera3D) -> void:
 			mat.set_shader_parameter("cb_world_span", Vector2(float(host._nx - 1) * host._m, float(host._nz - 1) * host._m))
 			mat.set_shader_parameter("cb_grid_dims", Vector2(float(host._nx), float(host._nz)))
 			mat.set_shader_parameter("has_height_tex", true)
+			if "coast" in host and host.coast != null and host.coast.relief != null:
+				host.coast.relief.call("bind_shader", mat)
 	if host != null and "layer_albedo_arr" in host and host.layer_albedo_arr != null:
 		bind_layers(host.layer_albedo_arr, host.layer_nr_arr)
 
@@ -427,6 +429,8 @@ func bind(h: Node3D, c: Camera3D) -> void:
 			_gill_mat.set_shader_parameter("cb_world_span", Vector2(float(host._nx - 1) * host._m, float(host._nz - 1) * host._m))
 			_gill_mat.set_shader_parameter("cb_grid_dims", Vector2(float(host._nx), float(host._nz)))
 			_gill_mat.set_shader_parameter("has_height_tex", true)
+			if "coast" in host and host.coast != null and host.coast.relief != null:
+				host.coast.relief.call("bind_shader", _gill_mat)
 		for v_i: int in 4:
 			var gmi := MultiMeshInstance3D.new()
 			gmi.name = "white_gills_pipe_%d" % v_i

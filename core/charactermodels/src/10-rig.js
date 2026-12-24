@@ -138,6 +138,8 @@ var KCHAR = (function(){
      also leaves off fitted ankle-length human trousers while keeping kilts, skirts and loincloths */
   function fits(it, rec, kit){
     if(it.slot !== 'mods' && replacesBody(rec, kit)) return false;
+    // a child (rec.age under ADULT, on a body with child targets) wears the children's wardrobe alone (kit item child)
+    if(!it.child && youth(rec, kit)) return false;
     if(it.slot === 'torso') return (it.arms == null ? 2 : it.arms) === arms(rec, kit);
     if(it.slot === 'feet') return !!it.digitigrade === replacesFeet(rec, kit);
     if(it.slot === 'legs' && replacesFeet(rec, kit)){
@@ -280,6 +282,27 @@ var KCHAR = (function(){
      The meshes move by the same weights (the figure blends each piece's deltas); the bones keep their bind
      rotations, so a vertex's skinned rest is exactly its morphed position */
   var RACES = ['african', 'asian', 'caucasian'];
+  /* ---- children (CHILDREN.md; tools/children.py) ----
+     rec.age   years; a record without one is grown. Under ADULT a MakeHuman body takes the child targets: kit.morph.child,
+               per age [age, target, head, hips, scale], weighed piecewise between the knots by age (4 and under: the
+               first); from the last knot to ADULT it fades out as the age slider's young end (MakeHuman 19.4 years) comes in.
+     youth(rec, kit) -> null for a grown record, else { k: per knot its weight, young: the age slider's young end's,
+               head, hips, scale }: the head's height, the hip joint's and the stature over the adult's, blended alike.
+               The figure scales the whole body by scale, a clip's hips motion by hips, the face's points and mouth by head.
+     A child's other sliders are the adult's deltas: the body's damped (cupsize and firmness off until the last knot),
+     the face's and the ancestry's by the head's size, the age slider's ignored (rec.age is the age) */
+  var ADULT = 19.4;
+  function youth(rec, kit){
+    var K = kit.morph && kit.morph.child, a = rec ? rec.age : null;
+    if(!K || !K.length || a === null || a === undefined || !(+a < ADULT)) return null;
+    a = +a;
+    var n = K.length, k = K.map(function(){ return 0; }), young = 0, i;
+    if(a <= K[0][0]) k[0] = 1;
+    else if(a >= K[n - 1][0]){ young = Math.min(1, (a - K[n - 1][0]) / (ADULT - K[n - 1][0])); k[n - 1] = 1 - young; }
+    else for(i = 0; i < n - 1; i++){ if(a < K[i + 1][0]){ var f = (a - K[i][0]) / (K[i + 1][0] - K[i][0]); k[i] = 1 - f; k[i + 1] = f; break; } }
+    function mix(c){ var s = 0, t = 0; for(var j = 0; j < n; j++){ s += k[j] * K[j][c]; t += k[j]; } return s + (1 - t); }
+    return { k:k, young:young, head:mix(2), hips:mix(3), scale:mix(4) };
+  }
   function morphWeights(rec, kit){
     var M = kit.morph, w = new Float32Array(M.targets.length), mv = rec.morph || {};
     M.morphs.forEach(function(s){
@@ -292,6 +315,19 @@ var KCHAR = (function(){
       var sum = RACES.reduce(function(x, r){ return x + Math.max(0, +a[r] || 0); }, 0);
       var bsum = A.base[0] + A.base[1] + A.base[2];       // MakeHuman's own shares (0.33 each) need not sum to 1
       if(sum > 0) RACES.forEach(function(r, k){ if(A[r] !== undefined && A[r] !== null) w[A[r]] = Math.max(0, +a[r] || 0) / sum - A.base[k] / bsum; });
+    }
+    var y = youth(rec, kit);
+    if(y){
+      M.morphs.forEach(function(s){
+        var f = s.id === 'age' ? 0 : s.group === 'Body' ? (s.id === 'cupsize' || s.id === 'firmness' ? y.young : 0.3 + 0.7 * y.young)
+              : s.group === 'Face' ? y.head : 1;
+        if(s.minus !== undefined) w[s.minus] *= f;
+        if(s.plus !== undefined) w[s.plus] *= f;
+      });
+      RACES.forEach(function(r){ if(A[r] !== undefined && A[r] !== null) w[A[r]] *= y.head; });
+      var ageS = M.morphs.filter(function(s){ return s.id === 'age'; })[0];
+      if(ageS && ageS.minus !== undefined) w[ageS.minus] = y.young;
+      M.child.forEach(function(kn, j){ w[kn[1]] = y.k[j]; });
     }
     return w;
   }
@@ -394,27 +430,93 @@ var KCHAR = (function(){
     return rec;
   }
 
-  /* colliders(skel, w): the capsules a garment's cloth chains are kept out of (skeleton.json colliders: per joint
+  /* child(seed, kit, people, age): a people's child (CHILDREN.md). age in years (absent or negative: drawn from the
+     people's children.ages, 3 to 12). people.children: { share (of the people's crowd: the crowd's own business), ages:[lo, hi],
+     outfits:{ male:[{torso, legs, feet}], female:[...] } (one drawn; an item not in the children's wardrobe, kit item
+     child, is left off), styles:{ male:[hair ids], female:[...] } (else the people's styles, where the wardrobe has
+     them) }. Without outfits each slot is drawn from the wardrobe. No beard, headgear, pack, gloves or mods; the face
+     sliders drawn at 0.6 of a grown stranger's spread and the people's face biases; the body sliders and the age slider
+     left at 0 (rec.age is the age); hair never grey. Its own draw: a people's grown strangers do not change */
+  function child(seed, kit, people, age){
+    var r = KRAND.stream(seed).next, rec = blank(kit), P = people || {}, C = P.children || {}, sex = kit.body.replace(/^mpfb_/, '');
+    function pick(list){ return list[Math.floor(r() * list.length)]; }
+    function range(lr){ return lr[0] + (lr[1] - lr[0]) * r(); }
+    var ages = C.ages || [3, 12];
+    rec.age = Math.round((age === undefined || age === null || +age < 0 ? range(ages) : +age) * 10) / 10;
+    rec.tier = 'child';
+    var worn = function(id, slot){ return kit.items.some(function(it){ return it.id === id && it.slot === slot && it.child; }); };
+    var outs = (C.outfits || {})[sex], o = outs && outs.length ? pick(outs) : null;
+    ['torso', 'legs', 'feet'].forEach(function(slot){
+      var id = null;
+      if(o) id = o[slot] && worn(o[slot], slot) ? o[slot] : null;
+      else {
+        var have = kit.items.filter(function(it){ return it.child && it.slot === slot; });
+        id = have.length && r() < (slot === 'feet' ? 0.8 : 1) ? pick(have).id : null;      /* always dressed, often barefoot */
+      }
+      rec.armour[slot] = id;
+    });
+    var hairs = kit.items.filter(function(it){ return it.child && it.slot === 'hair'; });
+    var styles = (C.styles || {})[sex] || (P.styles || {})[sex];
+    if(styles){ var pref = hairs.filter(function(it){ return styles.indexOf(it.id) >= 0; }); if(pref.length) hairs = pref; }
+    rec.hair = hairs.length && r() < 0.95 ? pick(hairs).id : null;
+    rec.morph = {};
+    var bias = P.morph || {};
+    kit.morph.morphs.forEach(function(s){
+      if(s.group !== 'Face') return;
+      var v = bias[s.id] ? range(bias[s.id]) : (r() * 2 - 1) * 0.45 * 0.6;
+      v = Math.round(v * 100) / 100; if(v) rec.morph[s.id] = v;
+    });
+    var A = P.ancestry || { african:[0, 1], asian:[0, 1], caucasian:[0, 1] };
+    rec.ancestry = {};
+    RACES.forEach(function(k){ rec.ancestry[k] = Math.round(range(A[k] || [0, 0]) * 100) / 100; });
+    rec.skin = along(P.skin || ['#f1d2bd', '#c58c63', '#5a3a26'], r());
+    rec.hair_color = pick(P.hair || ['#2a1d15', '#5a3a22', '#8a6238', '#c9a35a']);
+    rec.eye_color = pick(P.eyes || ['#3b2414', '#5a3a22', '#6e5a2e', '#4a5a3a', '#4e6a80']);
+    if(P.coat) rec.coat = P.coat;
+    rec.people = P.id || null;
+    return rec;
+  }
+
+  /* colliders(skel, w, d): the capsules a garment's cloth chains are kept out of (skeleton.json colliders: per joint
      pair a base radius and its change per morph target), their radii under morph weights w. A capsule with pa and pb
-     (the seat's) has its ends at those rest points (the body's model space), carried by joints a and b */
-  function colliders(skel, w){
+     (the seat's) has its ends at those rest points (the body's model space), carried by joints a and b. d (morphJoints'
+     d: each joint's move under w) moves them into the morphed body: each end goes with its joint, its offset from the
+     joint scaled as the radius is. The figure binds the skin to the morphed rest, so an end left in the base's space
+     stayed where the base's buttocks are: in a child of 8, at its shoulders, and the push stood a shirt's collar up */
+  function colliders(skel, w, d){
+    var P = d && (skel.colliders || []).some(function(c){ return c.pa; }) ? fk(skel, skel.joints.map(function(j){ return j.t; })).P : null;
+    function moved(p, j, k){
+      if(!p || !P) return p || null;
+      return [0, 1, 2].map(function(x){ return Math.round((P[j][x] + d[j][x] + (p[x] - P[j][x]) * k) * 1e5) / 1e5; });
+    }
     return (skel.colliders || []).map(function(c){
       var r = c.r;
       Object.keys(c.dr || {}).forEach(function(t){ r += (w[+t] || 0) * c.dr[t]; });
       var k = Math.max(0.01, r) / c.r;         // the push's end radii (ra, rb) scale with the capsule's
-      return { a:c.a, b:c.b, r:Math.max(0.01, r), pa:c.pa || null, pb:c.pb || null,
+      return { a:c.a, b:c.b, r:Math.max(0.01, r), pa:moved(c.pa, c.a, k), pb:moved(c.pb, c.b, k),
                ra:(c.ra == null ? c.r : c.ra) * k, rb:(c.rb == null ? c.r : c.rb) * k };
     });
   }
 
   /* crowd(seed, n, kits, people): n strangers for a city's NPCs (the Cosmetic Lab's batch, tools/npcs.js). kits: the
      bodies to draw from ({ mpfb_male: kit, ... }); each stranger takes one of them at random, and its own seed from
-     the crowd's stream, so the same seed gives the same crowd and stranger i does not depend on n */
-  function crowd(seed, n, kits, people, region){
+     the crowd's stream, so the same seed gives the same crowd and stranger i does not depend on n.
+     children (CHILDREN.md): a share of the crowd drawn as the people's children (KCHAR.child); true takes the people's
+     children.share, a number that share; none, a crowd of grown strangers as before. A child's age is drawn in a band
+     round one of the body's knots (4, 8, 12: kit.morph.child), within the people's ages, so the crowd shows each
+     look; which strangers are children, and their bands, hang on each one's own seed (the crowd's draws are unchanged) */
+  function crowd(seed, n, kits, people, region, children){
     var r = KRAND.stream(seed).next, bodies = Object.keys(kits).sort(), out = [];
+    var share = children === true ? ((people && people.children && people.children.share) || 0) : +children || 0;
     for(var i = 0; i < n; i++){
       var b = bodies[Math.floor(r() * bodies.length)], s = Math.floor(r() * 2147483647);
-      var rec = stranger(s, kits[b], people, undefined, region);
+      var K = kits[b].morph && kits[b].morph.child, rec;
+      if(share > 0 && K && K.length && KRAND.unit(KRAND.hash(s, 0x6b1d)) < share){
+        var ages = (people && people.children && people.children.ages) || [3, 12], kn = K[Math.floor(KRAND.unit(KRAND.hash(s, 0x6b1e)) * K.length)][0];
+        var c = Math.min(ages[1] - 1.5, Math.max(ages[0] + 1.5, kn));             /* the band's middle, kept inside the ages */
+        var age = Math.round(Math.min(ages[1], Math.max(ages[0], c - 1.5 + 3 * KRAND.unit(KRAND.hash(s, 0x6b1f)))) * 10) / 10;
+        rec = child(s, kits[b], people, age);
+      } else rec = stranger(s, kits[b], people, undefined, region);
       rec.seed = s;
       out.push(rec);
     }
@@ -539,6 +641,7 @@ var KCHAR = (function(){
 
   return { pose:pose, parts:parts, hidden:hidden, hiddenParts:hiddenParts, replacesHead:replacesHead, replacesFeet:replacesFeet, replacesBody:replacesBody, mods:modsOf, arms:arms, fits:fits, unbits:unbits, headOf:headOf, takesHair:takesHair, key:key,
            random:random, blank:blank, fk:fk, morphWeights:morphWeights, morphJoints:morphJoints, stranger:stranger,
+           child:child, youth:youth, ADULT:ADULT,
            along:along, crowd:crowd, colliders:colliders, activity:activity, speechPlan:speechPlan, speechSample:speechSample };
 })();
 if(typeof module !== 'undefined') module.exports = KCHAR;

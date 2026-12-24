@@ -76,7 +76,7 @@ So the fight, the crush signal and `KNav` take it as they take a ruin, with no c
 
 | cause | inputs | rule |
 |---|---|---|
-| blast | at, radius, force (kPa at the centre: KRuin's existing force numbers read as kPa) | pressure at a chunk `force (1 - d/r)^2`; hp lost `p / rupture_kpa[mat] x thick_ref / thick`; at 0 it breaks, flung from the blast |
+| blast | at, radius, force (kPa at the centre: KRuin's existing force numbers read as kPa) | pressure at a chunk `force (1 - d/r)^2`; hp lost `p / rupture_kpa[mat] x thick_ref / thick`; at 0 it breaks, flung from the blast; behind masonry that holds, a tenth of it (`LEE`; a window or door lets it in) |
 | ram | body mass (kg), velocity (m/s), radius (m), at | energy `1/2 m v^2` meets the wall chunks in the body's path; each takes `break_j_m2[mat] x area`; while the energy lasts they break and the body goes on, slowed (`v' = sqrt(2 E_left / m)`); spent, it stops at the wall and what is left is damage |
 | fire | KFireFX state under a chunk, a burning neighbour chunk, radiant heat from another building | a chunk of a burnable class ignites at heat over `ignite[mat]`; it burns its fuel (`fuel_s[mat]`) and its structure (`burn_hp[mat]`); a burning chunk heats its neighbours, so the thatch catches first, the timber frame after, stone only chars |
 | load | a walker on a weak chunk (KRuin's rule) | as KRuin |
@@ -121,7 +121,8 @@ through the mud house) were inspected; copies are in the coordinator's notes fol
 Learnt on the way (keep): a packed array read out of a Dictionary is a copy (the cut's buckets came out empty and its
 vertex pool was copied on every split: an inner class whose methods append to their own members); a chunk's box
 reaches past its cell (triangles go by centroid), so what bears on what is judged on the box clipped to its cell; a
-rendered wall's structure is the wall under the render (`KDestructCut._backing`); radiant heat must not light a
+rendered wall's structure is the wall under the render (`KDestructCut._backing`; since 2026-12-22 judged on what lies
+beside the render when wood or metal is the largest class: a kit's floors and stairs had turned stone houses to wood); radiant heat must not light a
 tiled roof (`ign_heat`, the least heat a class catches from); a fast-forwarded scene with no frames shows every
 landing's dust at once (`dust_on`).
 

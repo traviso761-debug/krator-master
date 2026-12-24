@@ -71,4 +71,35 @@ const port = find('rich', { ends: 'lr' }, h => h.slots['F.0.' + h.style.doorBay]
 const awnPort = Q.edit(port, { slot: 'F.awn.' + port.style.doorBay, part: 'cloth' });
 T.neg('an awning over a portico is refused', sound, awnPort, port);
 
+/* The hill adaptation (settlements/theodiga/PLAN-PROVINCE.md 2d): the slope forms, Qiblai's share of Theodiga's houses */
+{
+  const M = 200, bad = [], drops = {};
+  for (const wealth of ['poor', 'middle', 'rich']) for (const drop of Object.keys(Q.DROPS)) for (let i = 0; i < M; i++) {
+    const H = Q.house({ wealth, seed: 7001 * i + 13, id: 'h', drop }), F = H.frame, v = Q.validate(H);
+    if (v.length) bad.push(`${wealth}/${drop}#${i}: ${v.join(';')}`);
+    const und = (H.interior.bodies || []).find(b => b.id === 'under');
+    if (F.nd > 0 !== !!und) bad.push(`${wealth}/${drop}#${i}: undercroft room ${!!und} for nd ${F.nd}`);
+    if (und && Math.abs(und.doors[0].at[1] - (F.cz - F.D / 2)) > .01) bad.push(`${wealth}/${drop}#${i}: the undercroft's door is not in the back wall`);
+    if (H.interior.bodies[0].id !== 'house') bad.push(`${wealth}/${drop}#${i}: the house is not the first body`);
+    if (drop !== 'flat' && F.kind !== 'row') bad.push(`${wealth}/${drop}#${i}: a slope form on a ${F.kind} frame`);
+    drops[wealth + '/' + drop] = F.drop;
+  }
+  T.ok('every slope form keeps every rule, its undercroft reaches the street floor with its door in the back wall', bad.length === 0, bad.slice(0, 6).join(' | '));
+  const tk = Q.takes('middle'), forms = Object.keys(tk).sort((a, b) => tk[a].drop - tk[b].drop);
+  T.ok('the forms\' takes tile the drops with no gap (each ends where the next begins)', forms.every((f, i) => i === forms.length - 1 || Math.abs(tk[f].take[1] - tk[forms[i + 1]].drop) < 1e-9), JSON.stringify(tk));
+  T.ok('a two-undercroft house drops more than a one, a one more than a cellar', drops['poor/two'] > drops['poor/one-tall'] && drops['poor/one'] > drops['poor/cellar'] && drops['poor/flat'] === 0, JSON.stringify(drops));
+  const flat = Q.house({ wealth: 'middle', seed: 4412 }), flat0 = Q.house({ wealth: 'middle', seed: 4412, drop: 'flat' });
+  T.ok('a flat house is the record it was (no undercroft slot or body, the same signature)', !flat.slots['U.0.0'] && !flat.interior.bodies.some(b => b.id === 'under') && Q.signature(flat) === Q.signature(flat0) && !/flat/.test(Q.signature(flat)));
+  const cap = Q.house({ wealth: 'poor', seed: 4412, drop: 'two' });
+  T.ok('a slope form\'s cap grows by UNDER_CAP a lower storey', Q.capOf(cap) === 5000 + 2 * Q.UNDER_CAP, Q.capOf(cap));
+  const U1 = Q.house({ wealth: 'middle', seed: 4412, drop: 'one' }), noDoor = JSON.parse(JSON.stringify(U1)); delete noDoor.slots['U.0.0'];
+  T.neg('an undercroft with no door onto the terrace below is refused', sound, noDoor, U1);
+  const cellar = Q.house({ wealth: 'middle', seed: 4412, drop: 'cellar' }), cellarDoor = JSON.parse(JSON.stringify(cellar)); cellarDoor.slots['U.0.0'] = 'underDoor';
+  T.neg('a cellar with a door is refused (a grille-lit store, no room)', sound, cellarDoor, cellar);
+  const corner = JSON.parse(JSON.stringify(U1)); corner.frame.kind = 'corner';
+  T.neg('a slope form on a corner frame is refused (its street side would hang over the fall)', sound, corner, U1);
+  const short = JSON.parse(JSON.stringify(U1)); short.frame.yU += .5;
+  T.neg('an undercroft short of the street floor is refused', sound, short, U1);
+}
+
 T.done();

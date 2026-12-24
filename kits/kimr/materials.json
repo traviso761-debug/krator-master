@@ -1,0 +1,216 @@
+{
+ "build": "kimr",
+ "note": "The Kimr kit adapter onto core/materials/library and core/materials/patterns/kimr (biomes/labyrinth/KIMR.md sections 4 & 6a). Maps SV_LIB families (stone, adobe, kaolin, roofE, pole, hide, fur, horn, ivory, skull, shell, dung, sinew) plus the six Kimr painted pattern sheets.",
+ "size": 512,
+ "families": {
+  "stone": {
+   "lib": "stone.cut.b",
+   "scale": [
+    2.4,
+    2.4
+   ],
+   "tint": {
+    "keep": 0.35,
+    "mean": 0.72
+   }
+  },
+  "adobe": {
+   "lib": "earth.adobe",
+   "scale": [
+    2.0,
+    2.0
+   ],
+   "tint": {
+    "keep": 0.35,
+    "mean": 0.74
+   }
+  },
+  "kaolin": {
+   "lib": "earth.adobe.pale",
+   "scale": [
+    2.0,
+    2.0
+   ],
+   "tint": {
+    "keep": 0.25,
+    "mean": 0.82
+   }
+  },
+  "roofE": {
+   "lib": "earth.floor.packed",
+   "scale": [
+    2.2,
+    2.2
+   ],
+   "tint": {
+    "keep": 0.35,
+    "mean": 0.72
+   }
+  },
+  "pole": {
+   "lib": "wood.beam",
+   "scale": [
+    1.2,
+    1.2
+   ],
+   "tint": {
+    "keep": 0.35,
+    "mean": 0.72
+   }
+  },
+  "hide": {
+   "lib": "hide.pachyderm",
+   "scale": [
+    1.4,
+    1.4
+   ],
+   "tint": {
+    "keep": 0.35,
+    "mean": 0.72
+   }
+  },
+  "fur": {
+   "lib": "fur.muskox",
+   "scale": [
+    1.0,
+    1.0
+   ],
+   "tint": {
+    "keep": 0.45,
+    "mean": 0.7
+   }
+  },
+  "horn": {
+   "lib": "bone.horn",
+   "scale": [
+    0.7,
+    0.7
+   ],
+   "tint": {
+    "keep": 0.35,
+    "mean": 0.72
+   }
+  },
+  "ivory": {
+   "lib": "bone.ivory",
+   "scale": [
+    0.6,
+    0.6
+   ],
+   "tint": {
+    "keep": 0.3,
+    "mean": 0.8
+   }
+  },
+  "skull": {
+   "lib": "bone.skull",
+   "scale": [
+    0.6,
+    0.6
+   ],
+   "tint": {
+    "keep": 0.3,
+    "mean": 0.8
+   }
+  },
+  "shell": {
+   "lib": "shell.glyptodont",
+   "scale": [
+    1.2,
+    1.2
+   ],
+   "tint": {
+    "keep": 0.4,
+    "mean": 0.72
+   }
+  },
+  "dung": {
+   "lib": "earth.dung.stack",
+   "scale": [
+    1.2,
+    1.2
+   ],
+   "tint": {
+    "keep": 0.45,
+    "mean": 0.7
+   }
+  },
+  "sinew": {
+   "lib": "fibre.rope.twist",
+   "scale": [
+    0.3,
+    0.3
+   ],
+   "tint": {
+    "keep": 0.3,
+    "mean": 0.74
+   }
+  },
+  "kaolin.hands": {
+   "lib": "patterns/kimr/handprints",
+   "scale": [
+    1.6,
+    1.6
+   ],
+   "tint": {
+    "keep": 1.0,
+    "mean": null
+   }
+  },
+  "adobe.mural": {
+   "lib": "patterns/kimr/mural",
+   "scale": [
+    2.4,
+    1.6
+   ],
+   "tint": {
+    "keep": 1.0,
+    "mean": null
+   }
+  },
+  "kaolin.bowl": {
+   "lib": "patterns/kimr/bowl-band",
+   "scale": [
+    0.6,
+    0.6
+   ],
+   "tint": {
+    "keep": 1.0,
+    "mean": null
+   }
+  },
+  "fur.kilt": {
+   "lib": "patterns/kimr/kilt-band",
+   "scale": [
+    1.0,
+    1.0
+   ],
+   "tint": {
+    "keep": 1.0,
+    "mean": null
+   }
+  },
+  "hide.shield": {
+   "lib": "patterns/kimr/shield",
+   "scale": [
+    0.9,
+    0.9
+   ],
+   "tint": {
+    "keep": 1.0,
+    "mean": null
+   }
+  },
+  "stone.labyrinth": {
+   "lib": "patterns/kimr/labyrinth",
+   "scale": [
+    1.4,
+    1.4
+   ],
+   "tint": {
+    "keep": 1.0,
+    "mean": null
+   }
+  }
+ }
+}

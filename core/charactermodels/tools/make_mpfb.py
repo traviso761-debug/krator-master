@@ -23,6 +23,7 @@ from PIL import Image
 from scipy.spatial import cKDTree
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import children
 import decimate
 import giant
 import layers
@@ -1356,9 +1357,12 @@ class NpzAlias:
 def morph_kit(npz, J):
     """the sliders (kit.morphs), the ancestry triple, and per target the joints that move"""
     targets = [str(t) for t in npz['targets']]
-    sliders, anc, by = [], {}, {}
+    sliders, anc, by, child = [], {}, {}, []
     for i, t in enumerate(targets):
         kind, name = t.split(':')[0], t.split(':')[1]
+        if kind == 'child':           # the child ages (tools/children.py): kit.morph.child, [[age, target]], not a slider
+            child.append([int(name), i])
+            continue
         if kind == 'race':
             anc[name] = i
             continue
@@ -1384,10 +1388,15 @@ def morph_kit(npz, J):
     race0 = [float(x) for x in npz['race0']]
     copied = {i for i, _ in alias}
     follow = sorted(i for n, i in J.items() if n not in bones and i not in copied)   # joints the rig lacks (face points): ride their parent
-    return {'targets': targets, 'morphs': sliders,
-            'ancestry': {'african': anc.get('african'), 'asian': anc.get('asian'), 'caucasian': anc.get('caucasian'),
-                         'base': race0},
-            'morph_joints': joints, 'follow': follow}
+    out = {'targets': targets, 'morphs': sliders,
+           'ancestry': {'african': anc.get('african'), 'asian': anc.get('asian'), 'caucasian': anc.get('caucasian'),
+                        'base': race0},
+           'morph_joints': joints, 'follow': follow}
+    if child and 'p_base' in npz:
+        child.sort()
+        out['child'] = children.knots([a for a, _ in child], [i for _, i in child], npz['p_base'], npz['d_base'][[i for _, i in child]],
+                                      npz['p_joints'], npz['d_joints'][[i for _, i in child]], npz['bones'])
+    return out
 
 
 def hands(c, J):
@@ -1623,6 +1632,8 @@ def main():
         if it['id'] in DECIMATE:
             print('%-8s decimated %s: %d -> %d triangles' % ((name, it['id']) + decimate.decimate_glb(os.path.join(pieces, it['id'] + '.glb'), DECIMATE[it['id']])))
         entry = {'id': it['id'], 'name': RENAME.get(it['id'], it['name']), 'slot': it['slot'], 'glb': 'pieces/%s/%s.glb' % (name, it['id'])}
+        if it['id'] in children.WARDROBE.get(body, ()):
+            entry['child'] = True              # the children's wardrobe (tools/children.py): it takes the child targets
         if cl and cl['spec'].get('arms') == 4:
             # a four-armed top (make_garments.py four_armed): only a four-armed body wears it (KCHAR.fits); its lower
             # sleeves follow the lower arms

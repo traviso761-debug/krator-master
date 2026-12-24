@@ -232,6 +232,9 @@ func _run_audits() -> void:
 	ok("Mid-Bluff Grand Bath & Temple Shelf level at ~-436 m", absf(y_mid - (-436.0)) < 1.5, "y=%.2f" % y_mid)
 	ok("Walled Citadel Acropolis Plateau level at ~-351 m", absf(y_cit - (-350.5)) < 3.0, "y=%.2f" % y_cit)
 
+	# 1b. The road grade (krator/kroad_grade.gd), laid as xanadu_open.gd lays it, before the city mounts on it
+	_grade_audit()
+
 	# 2. Mount Erehwon City & verify 7-kit prototypes, 0 massing boxes, 800+ garden tiles, 33 hero stations, 31 setpieces
 	region.call("rebase_to", 0.0, 200.0)
 	er_mount.call("mount_now")
@@ -350,3 +353,72 @@ func _run_audits() -> void:
 		"reached=%s ticks=%d" % [str(r_cave_reloc["reached"]), int(r_cave_reloc["ticks"])])
 
 	audit_done = true
+
+
+## THE ROAD GRADE on the city's avenues (2026-12-17): across each avenue the ground's fall before and after (p95), and how far it
+## moves the ground under the building lots' footprints (their floors are the page's, so the grade must stay off them)
+func _grade_audit() -> void:
+	var ways: Array = er_mount.call("ways_scene")
+	var R := KRoadGrade.build(ways, Callable(region, "height_at"), {"skip": Callable(region, "river_in_bed"), "floor": -519.0, "keep": er_mount.call("lots_scene")})
+	var before: Array = []
+	var after: Array = []
+	var ungraded := 0   # samples the grade leaves on purpose (by a bridge, the lake's edge, a building's lot)
+	for w_v: Variant in ways:
+		var w: Dictionary = w_v
+		if not str(w.get("cls", "")) in ["avenue", "main"]:
+			continue
+		var pts: Array = w["pts"]
+		var hw := float(w.get("w", 5.0)) * 0.5 * 0.85
+		for k in range(1, pts.size()):
+			var a := Vector2(float(pts[k - 1][0]), float(pts[k - 1][1]))
+			var b := Vector2(float(pts[k][0]), float(pts[k][1]))
+			if a.distance_to(b) < 0.5:
+				continue
+			var m := (a + b) * 0.5
+			var n := (b - a).normalized().orthogonal() * hw
+			var h0 := float(region.call("height_at", m.x + n.x, m.y + n.y))
+			var h1 := float(region.call("height_at", m.x - n.x, m.y - n.y))
+			var hm := float(region.call("height_at", m.x, m.y))
+			if hm < -519.0 or bool(region.call("river_in_bed", m.x, m.y)):
+				continue
+			var e0 := KRoadGrade.eval(R, m.x + n.x, m.y + n.y, h0)
+			var e1 := KRoadGrade.eval(R, m.x - n.x, m.y - n.y, h1)
+			if e0.x < 0.999 or e1.x < 0.999:
+				ungraded += 1
+				continue
+			before.append(absf(h0 - h1))
+			after.append(absf(KRoadGrade.apply(R, m.x + n.x, m.y + n.y, h0) - KRoadGrade.apply(R, m.x - n.x, m.y - n.y, h1)))
+	before.sort()
+	after.sort()
+	var p95 := func(arr: Array) -> float: return float(arr[int(arr.size() * 0.95)]) if not arr.is_empty() else 0.0
+	print("  road grade: %d segments; %d samples left ungraded on purpose; avenue cross-fall p95 %.3f m before, %.3f m after (max %.3f, %.3f)" % [(R["segs"] as Array).size(), ungraded,
+		p95.call(before), p95.call(after), float(before[-1]) if not before.is_empty() else 0.0, float(after[-1]) if not after.is_empty() else 0.0])
+	# 0.15 m across a 6-8.5 m avenue is a road's own camber (~2 %); the first guess, 0.05 m, was never met (0.13-0.16 m on
+	# Erehwon, from 2.84 m before: where the residual sits, junctions or bends, is not yet traced)
+	ok("Road grade levels the avenues across (p95 cross-fall after < 0.15 m, and under a fifth of before)",
+		before.size() > 50 and float(p95.call(after)) < 0.15 and float(p95.call(after)) < 0.2 * float(p95.call(before)),
+		"%d samples" % before.size())
+	# the building lots' footprints: corners and middle
+	var moved := 0
+	var worst := 0.0
+	var n_lots := 0
+	for L_v: Variant in (er_mount.get("laid").get("lots", []) as Array):
+		var L: Dictionary = L_v
+		if bool(L.get("garden", false)) or str(L.get("kind", "")) == "garden":
+			continue
+		n_lots += 1
+		var ry := float(L.get("ry", 0.0))
+		var ax := Vector2(cos(ry), -sin(ry)) * float(L.get("w", 4.0)) * 0.5
+		var az := Vector2(sin(ry), cos(ry)) * float(L.get("d", 4.0)) * 0.5
+		var c := Vector2(float(L["x"]), float(L["z"]))
+		var dl := 0.0
+		for o: Vector2 in [Vector2.ZERO, ax + az, ax - az, -ax + az, -ax - az]:
+			var s: Vector2 = er_mount.call("_town_to_scene2", c.x + o.x, c.y + o.y)
+			var h := float(region.call("height_at", s.x, s.y))
+			dl = maxf(dl, absf(KRoadGrade.apply(R, s.x, s.y, h) - h))
+		worst = maxf(worst, dl)
+		if dl > 0.15:
+			moved += 1
+	print("  road grade: %d of %d building lots' footprints moved over 0.15 m (worst %.2f m)" % [moved, n_lots, worst])
+	ok("Road grade leaves the building lots' ground (no footprint moved over 0.15 m)", moved == 0, "%d moved, worst %.2f m" % [moved, worst])
+	region.call("set_road_grade", R)

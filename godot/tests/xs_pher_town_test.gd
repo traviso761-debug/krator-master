@@ -340,6 +340,53 @@ func _run_audit() -> void:
 			miss_keys.append(nk)
 	ok("all 22 canonical Pher landmark/work kit types placed", miss_keys.is_empty(), str(miss_keys))
 
+	# 1b. The Queue 3 systemic venues (xa_pher_town.gd VENUE_LOTS): in the mount's laid lots (drawn with them: the kit-lot
+	# count above is lots.size()), clear of every other lot and way (+ negative pair: the check catches one moved onto the
+	# Customs House). Phēr has no sim: the venue kind rides on the lot.
+	var want_v := {"pher:venue:bonded": ["xa_warehouse", "bonded_warehouse"], "pher:venue:smuggler": ["xa_boatshed", "smuggler_cellar"]}
+	var clash := func(V: Dictionary, vx: float, vz: float) -> Array:
+		var hits: Array = []
+		var box := _obb(vx, vz, float(V["ry"]), float(V["w"]), float(V["d"]))
+		for O_v: Variant in lots:
+			var O: Dictionary = O_v
+			if str(O["id"]) != str(V["id"]) and Vector2(float(O["x"]) - vx, float(O["z"]) - vz).length() < 90.0 \
+					and _obb_hit(box, _obb(float(O["x"]), float(O["z"]), float(O["ry"]), float(O["w"]), float(O["d"]))):
+				hits.append(str(O["id"]))
+		var samples: Array = box.duplicate()
+		samples.append(Vector2(vx, vz))
+		for wv: Variant in ways:
+			var pts: Array = (wv as Dictionary)["pts"]
+			var hw := float((wv as Dictionary).get("w", 5.0)) * 0.5
+			for k in range(pts.size() - 1):
+				var a := Vector2(float(pts[k][0]), float(pts[k][1]))
+				var b := Vector2(float(pts[k + 1][0]), float(pts[k + 1][1]))
+				for p: Vector2 in samples:
+					if Geometry2D.get_closest_point_to_segment(p, a, b).distance_to(p) < hw:
+						hits.append("way " + str((wv as Dictionary).get("tag", "")))
+						break
+		return hits
+	for vid: String in want_v.keys():
+		var V: Dictionary = {}
+		for L_v: Variant in lots:
+			if str((L_v as Dictionary).get("id", "")) == vid:
+				V = L_v
+		var ex: Array = want_v[vid]
+		ok("Queue 3 venue %s laid (%s, venue %s)" % [vid, ex[0], ex[1]],
+			str(V.get("key", "")) == ex[0] and str(V.get("venue", "")) == ex[1], str(V))
+		if V.is_empty():
+			continue
+		var vh: Array = clash.call(V, float(V["x"]), float(V["z"]))
+		var lo := INF
+		var hi := -INF
+		for p: Vector2 in _obb(float(V["x"]), float(V["z"]), float(V["ry"]), float(V["w"]), float(V["d"])):
+			lo = minf(lo, _town_h(p.x, p.y) + 520.0)
+			hi = maxf(hi, _town_h(p.x, p.y) + 520.0)
+		print("  venue %s %s at (%.1f, %.1f) ry=%.3f y=%.2f ground %.2f..%.2f" % [vid, str(V["key"]), float(V["x"]), float(V["z"]), float(V["ry"]), float(V["y"]), lo, hi])
+		ok("Queue 3 venue %s clear of every lot and way, set within its ground" % vid,
+			vh.is_empty() and lo < float(V["y"]) + 0.3 and hi > float(V["y"]) - 4.5, "hits=%s ground=%.1f..%.1f y=%.2f" % [str(vh), lo, hi, float(V["y"])])
+	var Vb: Dictionary = {"id": "pher:venue:bonded", "ry": 0.0, "w": 30.0, "d": 20.0}
+	neg("venue clearance detector", func(at: Vector2) -> bool: return (clash.call(Vb, at.x, at.y) as Array).is_empty(), Vector2(64.0, -44.0), Vector2(126.0, -24.0))
+
 	var bld_root := town_node.get_node_or_null("Buildings")
 	var mmi_names := {}
 	if bld_root != null:
@@ -602,6 +649,35 @@ func _run_audit() -> void:
 		mount.get("node") == null and int((mount.get("stats") as Dictionary).get("dropped", 0)) == 1)
 
 	audit_done = true
+
+
+func _obb(x: float, z: float, ry: float, w: float, d: float) -> Array:
+	var c := cos(ry)
+	var s := sin(ry)
+	var out: Array = []
+	for uv: Vector2 in [Vector2(-0.5, -0.5), Vector2(0.5, -0.5), Vector2(0.5, 0.5), Vector2(-0.5, 0.5)]:
+		out.append(Vector2(x + uv.x * w * c + uv.y * d * s, z - uv.x * w * s + uv.y * d * c))
+	return out
+
+
+func _obb_hit(a: Array, b: Array) -> bool:
+	for poly: Array in [a, b]:
+		for i in range(4):
+			var e: Vector2 = (poly[(i + 1) % 4] as Vector2) - (poly[i] as Vector2)
+			var ax := Vector2(-e.y, e.x)
+			var a0 := INF
+			var a1 := -INF
+			var b0 := INF
+			var b1 := -INF
+			for p: Vector2 in a:
+				a0 = minf(a0, ax.dot(p))
+				a1 = maxf(a1, ax.dot(p))
+			for p: Vector2 in b:
+				b0 = minf(b0, ax.dot(p))
+				b1 = maxf(b1, ax.dot(p))
+			if a1 < b0 or b1 < a0:
+				return false
+	return true
 
 
 class KeepStub extends Object:

@@ -307,6 +307,29 @@ KNAMES.def({ id: 'dasri', typed: { 'ṣ': 's', 'ṭ': 't', 'ḍ': 'd', 'ḥ': 'h
     { w: 3, p: 'given son =father laqab', note: 'with a byname in al- (the sun letters assimilate: ar-, aṭ-, aš-)' }
   ] });
 
+/* ---------- 14b. The Free Dasri of Nomad Country (LORE.md 6.8; lore/PLAN-DASRI-SPLIT.md; Travis, 2026-12-14) ----------
+   Dasrī worn by seven more rules (tools/names/tongues/dasri.py free()): ejectives for the emphatics, doubled long vowels,
+   nasal vowels, ł. No "son of" and no article: a given name, an earned deed-name, and the mother's group. */
+KNAMES.def({ id: 'dasri_free', typed: { 'ł': 'lh', 'ą': 'a', 'ę': 'e', 'į': 'i', 'ǫ': 'o', 'ų': 'u', 'š': 'sh' }, tongue: 'Free Dasrī', peoples: [], givenSlot: 'given',
+  lists: {
+    given: KNAMES.gen('dasri_free', 'given', [['Daafid', 'David', 'm'], ['Biit\'ar', 'Peter (p > b, the t ejective)', 'm'], ['Jarii', 'Gary', 'm'], ['Haarii', 'Harry', 'm'],
+      ['Awin', 'Owen', 'm'], ['Bawł', 'Paul (l at the end > ł)', 'm'], ['Kifį', 'Kevin (a nasal before the final n)', 'm'], ['Kamaał', 'Kamal', 'm'],
+      ['Ts\'aara', 'Sarah (ṣ > ts\')', 'f'], ['Hana', 'Hannah', 'f'], ['Ijrays', 'Grace', 'f'], ['Kayt\'', 'Kate (a final t ejective)', 'f'],
+      ['Fiyuuna', 'Fiona', 'f'], ['Ruuth', 'Ruth', 'f'], ['Jayl', 'Gail', 'f'], ['Huub', 'Hope', 'f']]),
+    deed: [['Ridarí', 'the one who rides'], ['K\'raa', 'Crow'], ['Thurn', 'Thorn'], ['Rad Hand', 'Red Hand'], ['Hus-T\'aak\'ar', 'Horse-Taker'],
+      ['T\'uu Husaz', 'Two Horses'], ['Dast\'', 'Dust'], ['Kwaayat\'', 'Quiet'], ['Faarsiyarí', 'the one who sees far'], ['Naytwaak\'ar', 'Night-Walker'],
+      ['Blak\' Hus', 'Black Horse'], ['Sawłt\'', 'Salt'], ['Huk\'', 'Hawk'], ['Snaak\'', 'Snake'], ['Lisnarí', 'the one who listens'],
+      ['Ranarí', 'the one who runs'], ['Stuun Kluub', 'Stone Club'], ['Fuk\'s', 'Fox'], ['Swift\'', 'Swift'], ['Laafs-at\'-Wawłz', 'Laughs-at-Walls']],
+    group: [['Thurn Biibał', 'the Thorn people'], ['Radruk\' Biibał', 'the Red Rock people'], ['K\'ut\'anwud Biibał', 'the Cottonwood people'],
+      ['Sbrinj Biibał', 'the Spring people'], ['Juunibar Biibał', 'the Juniper people'], ['Hurn Biibał', 'the Horn people'],
+      ['Wał Biibał', 'the Well people'], ['K\'anyą Biibał', 'the Canyon people']]
+  },
+  patterns: [
+    { w: 5, p: 'given deed', note: 'an adult: the given name and the deed-name earned (a nickname takes -í)' },
+    { w: 2, p: 'given', note: 'a young person: no deed-name yet' },
+    { w: 3, p: "given 'af' group", note: "the given name and the mother's group (af, of)" }
+  ] });
+
 /* ---------- 15. The abyssal people: Tabist ---------- */
 KNAMES.def({ id: 'tabist', typed: { 'ṣ': 's', 'ṭ': 't', 'š': 'sh', 'ǧ': 'j', 'ḏ': 'dh', 'ẓ': 'z', 'ġ': 'gh' },  /* ǧ ḏ ẓ ġ: the owner, 2026-12-05 */ tongue: 'Tabist', peoples: ['tabisti'], givenSlot: 'given',
   lists: {

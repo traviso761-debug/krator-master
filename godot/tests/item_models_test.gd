@@ -2,11 +2,14 @@ extends SceneTree
 ## The item models drawn in GDScript (krator/items/kitem_models.gd) and their inventory thumbnails (item_thumbs.gd),
 ## headless:   <godot> --headless --path godot --script res://tests/item_models_test.gd
 ## Each id resolves to a model (so the thumbnail is drawn from it, not left the grey tile), on the ground at min y = 0,
-## its origin at its footprint's middle, of a plausible size, wound clockwise; negatives must fail. Windowed, with
+## its origin at its footprint's middle, of a plausible size, wound clockwise; every item has an inventory picture (its
+## own model, or a baked one for the hosts' model-less goods: _check_pictures); negatives must fail. Windowed, with
 ## -- --out=<folder>, it also draws the thumbnails through KItemThumbs and saves them (the GPU check).
 const KItemThumbs := preload("res://krator/items/item_thumbs.gd")
 const KItemModels := preload("res://krator/items/kitem_models.gd")
-## id -> [smallest, largest] longest side, metres
+const KItemGaps := preload("res://krator/items/kitem_gaps.gd")
+const KItems := preload("res://krator/items/kitems.gd")
+## id ->[smallest, largest] longest side, metres
 const SIZES := {"white_belt": [0.25, 0.55], "bandage": [0.12, 0.45], "ration": [0.15, 0.3]}
 var fails := 0
 var passes := 0
@@ -51,6 +54,7 @@ func _initialize() -> void:
 	(sunk.get_child(0) as Node3D).position.y -= 0.01
 	ok("NEG a model sunk 1 cm fails the ground check", absf(KAncientLauncher.bounds(sunk).position.y) > 0.001)
 	sunk.free()
+	_check_pictures()
 	if out_dir == "" or DisplayServer.get_name() == "headless":
 		_end()
 		return
@@ -91,6 +95,48 @@ func _process(_dt: float) -> bool:
 		_end()
 		return true
 	return false
+
+
+## every item has an inventory picture that is not the plain tile: its own model (drawn when shown) or, with none (the
+## hosts' goods and supplies, krator/items/kitem_gaps.gd), a picture baked in data/items/thumbs by the Prop Viewer
+## (prop_viewer.tscn -- --bake-gaps) from its stand-in; shown at once, headless too
+func _check_pictures() -> void:
+	KItemGaps.register_hosts()
+	var gaps := KItemGaps.ids()
+	ok("the hosts' goods and supplies are registered (%d items with no model of their own)" % gaps.size(), gaps.size() >= 40)
+	var no_stand_in: Array = []
+	var no_baked: Array = []
+	var bad_baked: Array = []
+	for id_v: Variant in KItems.all_ids():
+		var id := str(id_v)
+		if KItemThumbs.has_model(id):
+			continue
+		if KItemGaps.stand_in_path(id) == "":
+			no_stand_in.append(id)
+		if not KItemThumbs.has_baked(id):
+			no_baked.append(id)
+			continue
+		var img := Image.load_from_file(ProjectSettings.globalize_path(KItemThumbs.baked_path(id)))
+		if img == null or img.get_width() != KItemThumbs.SIZE or img.get_height() != KItemThumbs.SIZE:
+			bad_baked.append(id)
+	ok("every item with no model of its own has a stand-in (data/items/thumb_models.json)", no_stand_in.is_empty(), str(no_stand_in))
+	ok("every item with no model of its own has a baked picture", no_baked.is_empty(), str(no_baked))
+	ok("every baked picture is %dx%d" % [KItemThumbs.SIZE, KItemThumbs.SIZE], bad_baked.is_empty(), str(bad_baked))
+	var pics: Node = KItemThumbs.new()
+	root.add_child(pics)
+	var tiled: Array = []
+	for id: String in gaps:
+		var tex: Texture2D = pics.call("texture", id)
+		if tex == null or _is_tile(tex.get_image(), id):
+			tiled.append(id)
+	ok("KItemThumbs shows each one's baked picture at once, headless too (not the tile)", tiled.is_empty(), str(tiled))
+	# negatives: a good a host registers with no model, no stand-in and no picture is caught
+	KItems.register_goods({"zz_test_unpictured_good": {"label": "Nothing", "unit_kg": 1.0}})
+	ok("NEG a new model-less good is a gap", KItemGaps.ids().has("zz_test_unpictured_good"))
+	ok("NEG it has no stand-in and no baked picture", KItemGaps.stand_in_path("zz_test_unpictured_good") == "" and not KItemThumbs.has_baked("zz_test_unpictured_good"))
+	var t2: Texture2D = pics.call("texture", "zz_test_unpictured_good")
+	ok("NEG its inventory picture is the plain tile", _is_tile(t2.get_image(), "zz_test_unpictured_good"))
+	pics.free()
 
 
 func _end() -> void:

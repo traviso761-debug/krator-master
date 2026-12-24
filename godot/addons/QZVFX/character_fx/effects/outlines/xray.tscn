@@ -1,0 +1,37 @@
+[gd_scene format=3]
+
+[ext_resource type="Texture2D" path="res://addons/QZVFX/character_fx/effects/core/noise.png" id="noise"]
+[ext_resource type="Texture2D" path="res://addons/QZVFX/character_fx/effects/core/surface.png" id="surface"]
+[ext_resource type="Script" path="res://addons/QZVFX/character_fx/effects/core/qz_character_fx.gd" id="script"]
+[ext_resource type="Shader" path="res://addons/QZVFX/character_fx/effects/core/character_fx_xray.gdshader" id="character_fx_xray"]
+
+[sub_resource type="Gradient" id="G_life"]
+offsets = PackedFloat32Array(0, 1)
+colors = PackedColorArray(0, 0, 0, 1, 1, 0, 0, 1)
+
+[sub_resource type="GradientTexture1D" id="GT_life"]
+gradient = SubResource("G_life")
+
+[sub_resource type="ShaderMaterial" id="M_coat"]
+render_priority = 10
+shader = ExtResource("character_fx_xray")
+shader_parameter/surface_tex = ExtResource("surface")
+shader_parameter/col_core = Color(0.8, 1, 1, 1)
+shader_parameter/col_yellow = Color(0.3, 0.96, 0.96, 1)
+shader_parameter/col_orange = Color(0.02, 0.76, 0.86, 1)
+shader_parameter/col_red = Color(0, 0.4, 0.6, 1)
+shader_parameter/col_deep = Color(0, 0.14, 0.26, 1)
+
+[node name="Xray" type="Node3D"]
+script = ExtResource("script")
+preview_model = "uid://b5n7tcfhiehcb"
+preview_animation = "Idle"
+coat = SubResource("M_coat")
+light_energy = 0.0
+light_flicker = 0.0
+palette = "cyan"
+fade_in = 0.3
+fade_out = 0.3
+metadata/palette_base = "cyan"
+
+

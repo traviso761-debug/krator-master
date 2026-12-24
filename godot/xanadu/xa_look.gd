@@ -53,6 +53,8 @@ const REGIONS := {
 
 var spec: Dictionary = {}
 var region_id := ""
+var _curve: Texture = null      # the lift and gain ramp, kept so it can go back when an hour band has no LUT
+var _lut_band := ""
 
 
 static func for_region(id: String) -> Dictionary:
@@ -86,6 +88,10 @@ func setup(sky: Node, look: Dictionary, vp: Viewport, p_region_id := "", floor_y
 	region_id = p_region_id
 	spec = for_region(region_id)
 	sky.set("cover", float(spec["cover"]))
+	# --cover=<0..1>: the sky's own cover in place of the region's (an overcast sky with no rain, for the clouds' shots)
+	for a: String in OS.get_cmdline_user_args():
+		if a.begins_with("--cover="):
+			sky.set("cover", clampf(float(a.get_slice("=", 1)), 0.0, 1.0))
 	var low_tier := str(look.get("tier", "")) == "low"
 	sky.set("cloud_quality", cloud_quality if cloud_quality != "" else ("layers" if low_tier else str(spec["clouds"])))
 	var P: Variant = sky.get("preset")
@@ -106,6 +112,12 @@ func setup(sky: Node, look: Dictionary, vp: Viewport, p_region_id := "", floor_y
 		VC["storm"] = float(spec["vol_storm"])
 	sky.call("_constants")
 	sky.call("_update")
+	# the clouds' shadows on the ground, the plants and the towns (lib/klight; SHADER-PARITY.md row 1; the HTML pages'
+	# ATMOS.cloudShade): on in the open world, --no-cloud-shade off (the before of a shot)
+	# KratorLook.apply writes k_cloud_shade_on from the spec (below): on here in every tier, the low one too, as it was
+	look["cloud_shade"] = not OS.get_cmdline_user_args().has("--no-cloud-shade")
+	RenderingServer.global_shader_parameter_set("k_cloud_shade_on", 1.0 if bool(look["cloud_shade"]) else 0.0)   # (a scene with no env or sun skips apply)
+	RenderingServer.global_shader_parameter_set("k_gao_on", 0.0 if OS.get_cmdline_user_args().has("--no-ground-ao") else 1.0)   # bark's trunk-foot contact shade
 	var mist_set := false
 	for a: String in OS.get_cmdline_user_args():
 		mist_set = mist_set or a.begins_with("--mist=") or a == "--no-mist"
@@ -133,6 +145,13 @@ func setup(sky: Node, look: Dictionary, vp: Viewport, p_region_id := "", floor_y
 			atlas_set = atlas_set or a.begins_with("--atlas=")
 		if not atlas_set:
 			look["shadow_atlas"] = mini(int(look.get("shadow_atlas", 4096)), int(spec["shadow_atlas"]))
+	# MSAA 2x in the open world (the owner, 2026-12-14, on the trial's shots: 4x cost the city block about 5 ms of GPU for a
+	# little less stepping on roof edges and rails); --msaa=<n> (KratorLook) wins
+	var msaa_set := false
+	for a: String in OS.get_cmdline_user_args():
+		msaa_set = msaa_set or a.begins_with("--msaa=")
+	if not msaa_set:
+		look["msaa"] = mini(int(look.get("msaa", 4)), 2)
 	var env: Environment = sky.get("env")
 	var sun: DirectionalLight3D = sky.get("sun")
 	if env != null and sun != null:
@@ -158,8 +177,23 @@ func setup(sky: Node, look: Dictionary, vp: Viewport, p_region_id := "", floor_y
 		env.adjustment_saturation = float(spec["saturation"])
 		env.adjustment_contrast = float(spec["contrast"])
 		env.adjustment_brightness = float(spec["brightness"])
-		env.adjustment_color_correction = grade_curve(spec["lift"], spec["gain"])
+		_curve = grade_curve(spec["lift"], spec["gain"])
+		env.adjustment_color_correction = _curve
+		_lut_band = ""
+		_grade_lut(env, float(sky.get("hour")) if sky.get("hour") != null else 12.0)
 	return look
+
+
+## THE REGION'S 3D LUT (KratorLook.lut_for: res://luts/<region>_<band>.png and its fallbacks). Where a file exists for
+## the region and the hour's band it takes the place of the lift and gain ramp (one slot, see KratorLook's note on
+## precedence); where none does, the ramp stays. Checked when the band changes, not every frame
+func _grade_lut(env: Environment, hour: float) -> void:
+	var band := KratorLookS.hour_band(hour)
+	if band == _lut_band:
+		return
+	_lut_band = band
+	var L: Dictionary = KratorLookS.lut_for(region_id, hour)
+	env.adjustment_color_correction = _curve if bool(L["neutral"]) else L["tex"]
 
 
 ## each frame, after KratorAir.update (which sets the veil's density by the mist and the rain): the shafts' energy by the
@@ -170,7 +204,9 @@ func frame(sky: Node, agl := 0.0) -> void:
 	var sun: DirectionalLight3D = sky.get("sun")
 	if env == null or sun == null or spec.is_empty():
 		return
-	var sd: Vector3 = -sun.global_transform.basis.z
+	# toward the sun: sky.gd aims the light down -sunDir (look_at), so its +z is the sun's way. Until 2026-12-22 this read
+	# -z, the light's travel, so the sun's height was negative by day: the veil and the shafts off all day, a noon "low sun"
+	var sd: Vector3 = sun.global_transform.basis.z
 	var sa := asin(clampf(sd.y, -1.0, 1.0))
 	var night_k := clampf((0.10 - sa) / 0.22, 0.0, 1.0)
 	var day_k := smoothstep(0.01, 0.14, sa)
@@ -178,10 +214,59 @@ func frame(sky: Node, agl := 0.0) -> void:
 	var se: Vector2 = spec["shaft_energy"]
 	sun.light_volumetric_fog_energy = lerpf(se.x, se.y, crep_k) * day_k
 	var va: Vector2 = spec["vfog_agl"]
+	# KratorAir sets the veil's amount only while it is on, and this turns it off at night: wake it when the look wanted it,
+	# at the day's base (KratorAir's own amount from the next frame), or it stays off from the first night on
+	if _vfog_want < 0:
+		_vfog_want = 1 if env.volumetric_fog_enabled else 0
+	if _vfog_want == 1 and not env.volumetric_fog_enabled:
+		env.volumetric_fog_enabled = true
+		env.volumetric_fog_density = float(spec["vfog_day"])
 	env.volumetric_fog_density = env.volumetric_fog_density * day_k * (1.0 - smoothstep(va.x, va.y, agl))
 	env.volumetric_fog_enabled = env.volumetric_fog_enabled and env.volumetric_fog_density > 0.00002
 	env.volumetric_fog_albedo = (spec["vfog_albedo"] as Color).lerp(spec["vfog_albedo_low"], crep_k * 0.62)
 	env.fog_sun_scatter = float(spec["fog_sun_scatter"]) * (1.0 - night_k)
+	_shafts(sky, env, agl, crep_k)
+	if _curve != null and sky.get("hour") != null:
+		_grade_lut(env, float(sky.get("hour")))
+
+
+## THE SHAFTS (Sierra Water's aerial.js, MIT; ADDON-EVAL-SIERRA-WATER.md S3, 2026-12-22). Sierra draws its shafts between
+## the pines with a forward phase of sharp lobes (pow 5, 27, 98) and air that thickens near the ground. Godot's froxels already
+## shadow the fog, so two settings do it here:
+##   - the veil's anisotropy rises from the region's (0.55) toward 0.8 as the sun falls (crep_k): a sharper forward lobe,
+##     still shadowed;
+##   - the air near the ground: a world-wide FogVolume (shaders/air_ground_fog.gdshader) with Sierra's two-scale height
+##     profile over the ground under the eye, scaled from the veil's own density (Sierra: 0.29 + 0.74 x the droplets, so at
+##     the ground 1.6x and 0.9x the veil's density more, in its 11 m and 1.8 m layers).
+## --no-shafts: neither (the veil as it was)
+var _vfog_want := -1   # whether the look turned the veil on (read at the first frame; -1 not yet)
+var _ground_fog: FogVolume
+var _ground_fog_mat: ShaderMaterial
+var _shafts_off := OS.get_cmdline_user_args().has("--no-shafts")
+const GROUND_FOG := preload("res://shaders/air_ground_fog.gdshader")
+
+
+func _shafts(sky: Node, env: Environment, agl: float, crep_k: float) -> void:
+	if _shafts_off:
+		return
+	env.volumetric_fog_anisotropy = lerpf(float(spec["vfog_anisotropy"]), 0.8, crep_k)
+	var cam := sky.get_viewport().get_camera_3d() if sky.is_inside_tree() else null
+	if cam == null:
+		return
+	if _ground_fog == null:
+		_ground_fog = FogVolume.new()
+		_ground_fog.name = "GroundFog"
+		_ground_fog.shape = RenderingServer.FOG_VOLUME_SHAPE_WORLD
+		_ground_fog_mat = ShaderMaterial.new()
+		_ground_fog_mat.shader = GROUND_FOG
+		_ground_fog.material = _ground_fog_mat
+		sky.add_child(_ground_fog)
+	var d := env.volumetric_fog_density if env.volumetric_fog_enabled else 0.0
+	_ground_fog.visible = d > 0.0
+	_ground_fog_mat.set_shader_parameter("dens_a", d * 0.74 * 0.64 / 0.29)
+	_ground_fog_mat.set_shader_parameter("dens_b", d * 0.74 * 0.36 / 0.29)
+	_ground_fog_mat.set_shader_parameter("floor_y", cam.global_position.y - agl)
+	_ground_fog_mat.set_shader_parameter("tint", env.volumetric_fog_albedo)
 
 
 ## the mist's k at an hour: the morning's whole, the evening's share (an explicit --mist= or --no-mist keeps the scene's own)

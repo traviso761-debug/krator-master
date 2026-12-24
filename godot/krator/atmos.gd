@@ -47,6 +47,10 @@ var clouddeck: Dictionary = CLOUDDECK.duplicate(true)
 # W: mode, rain, fog, wet (rises in rain, dries after), flash (lightning), wind (1 calm .. 2.4 storm: scales the wind)
 const MODES := ["auto", "clear", "rain", "storm", "fog"]
 var weather_on := false
+## the snow lying on plants (shaders/lib/frost.gdshaderinc, atm_snow): built by falling snow, taken by the thaw; snow_hold >= 0
+## holds it there (a test, a cutscene)
+var snow_cover := 0.0
+var snow_hold := -1.0
 var W := {"mode": "auto", "rain": 0.0, "fog": 0.0, "wet": 0.0, "flash": 0.0, "wind": 1.0}
 var weather_wind := {"clear": 1.0, "rain": 1.5, "storm": 2.4, "autoRain": 0.5}   # presets.wind.weather
 var reduce_motion := false        # never flash
@@ -58,6 +62,11 @@ signal strike(bearing: float, distance: float)   # a bolt: draw it at that beari
 
 
 func load_presets(export: Dictionary) -> void:
+	# a worker that builds a page (the plants' library reads Opal Valley's stations) hands them to the main thread: the
+	# clock was written here while the main thread read it in night(), and the game crashed (xanadu_flora_test, 2026-12-23)
+	if OS.get_thread_caller_id() != OS.get_main_thread_id():
+		load_presets.call_deferred(export)
+		return
 	var p: Dictionary = export.get("presets", {})
 	if p.has("clock"):
 		# over the defaults, key by key: a page's clock without dawn/dusk (Esper's) left night() reading a key
@@ -65,7 +74,10 @@ func load_presets(export: Dictionary) -> void:
 		for ck: Variant in (p["clock"] as Dictionary).keys():
 			clock[ck] = p["clock"][ck]
 	if p.has("wind"):
-		wind = p["wind"]
+		# over the defaults, key by key, as the clock: a page's wind without a base (Xanadu's) left wind_now() reading a key
+		# that was gone (xanadu_flora_test, 2026-12-23)
+		for wk: Variant in (p["wind"] as Dictionary).keys():
+			wind[wk] = p["wind"][wk]
 		if wind.has("weather"):
 			weather_wind = wind["weather"]
 	if p.has("waves"):
@@ -89,6 +101,12 @@ func set_weather(mode: String) -> void:
 	W = weather_state(mode)
 	weather_on = true
 	_next_strike = t * 1000.0 + 6000.0
+
+
+## a strike drawn elsewhere (krator/weather_volumes.gd: the weather cells' own strikes in mode live) lights the double flash
+## now, as a named storm's strike does above (flash_at on the module clock)
+func flash_now() -> void:
+	_t0 = t * 1000.0
 
 
 static func weather_state(mode: String) -> Dictionary:
@@ -426,6 +444,14 @@ func _process(delta: float) -> void:
 	RenderingServer.global_shader_parameter_set("atm_hour", hour)
 	RenderingServer.global_shader_parameter_set("atm_night", n)
 	RenderingServer.global_shader_parameter_set("atm_light", 1.0 - float(clock.get("nightDim", 0.82)) * n)
+	var sn := float(W.get("snow", 0.0)) if weather_on else 0.0
+	if paused:
+		pass
+	elif sn > 0.1:
+		snow_cover = minf(1.0, snow_cover + delta * 0.04 * sn)
+	else:
+		snow_cover = maxf(0.0, snow_cover - delta * 0.006)
+	RenderingServer.global_shader_parameter_set("atm_snow", snow_hold if snow_hold >= 0.0 else snow_cover)
 	RenderingServer.global_shader_parameter_set("atm_wind", w)
 	RenderingServer.global_shader_parameter_set("atm_gust_amp", gust)
 	RenderingServer.global_shader_parameter_set("atm_wind_off", wind_off)

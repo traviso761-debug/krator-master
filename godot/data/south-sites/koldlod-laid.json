@@ -1,0 +1,638 @@
+{
+  "frame": {
+    "key": "koldlod",
+    "table_id": "sxangold01",
+    "name": "K\u014dl\u1e0d-L\u014d\u1e0d \u2014 The Cold Lode Gold Mines",
+    "origin_sphere": [
+      -230258.7,
+      -48652.6
+    ],
+    "rot_rad": 0.0,
+    "datum_m": 664.0,
+    "centre_local": [
+      0.0,
+      664.0,
+      0.0
+    ],
+    "mount_r": 7000.0,
+    "drop_r": 12000.0,
+    "keep_radius": 245.0
+  },
+  "lots": [
+    {
+      "id": "kl.adit.1",
+      "kit": "xanadu",
+      "key": "xa_mine_head",
+      "v": 0,
+      "x": -60.0,
+      "z": 160.0,
+      "ry": 3.1416,
+      "w": 22.0,
+      "d": 20.0,
+      "h": 9.0,
+      "y": 684.0,
+      "y_mode": "abs"
+    },
+    {
+      "id": "kl.adit.2",
+      "kit": "xanadu",
+      "key": "xa_mine_head",
+      "v": 0,
+      "x": 0.0,
+      "z": 160.0,
+      "ry": 3.1416,
+      "w": 22.0,
+      "d": 20.0,
+      "h": 9.0,
+      "y": 684.0,
+      "y_mode": "abs"
+    },
+    {
+      "id": "kl.adit.3",
+      "kit": "xanadu",
+      "key": "xa_mine_head",
+      "v": 0,
+      "x": 60.0,
+      "z": 160.0,
+      "ry": 3.1416,
+      "w": 22.0,
+      "d": 20.0,
+      "h": 9.0,
+      "y": 684.0,
+      "y_mode": "abs"
+    },
+    {
+      "id": "kl.sorting_shed",
+      "kit": "xanadu",
+      "key": "xa_sorting_shed",
+      "v": 0,
+      "x": 0.0,
+      "z": 118.0,
+      "ry": 0.0,
+      "w": 30.0,
+      "d": 11.0,
+      "h": 5.5,
+      "y": 684.0,
+      "y_mode": "abs"
+    },
+    {
+      "id": "kl.bunk.0",
+      "kit": "xanadu",
+      "key": "xa_mine_bunkhouse",
+      "v": 0,
+      "x": -64.0,
+      "z": 120.0,
+      "ry": 0.0,
+      "w": 22.0,
+      "d": 9.0,
+      "h": 5.0,
+      "y": 684.0,
+      "y_mode": "abs"
+    },
+    {
+      "id": "kl.bunk.1",
+      "kit": "xanadu",
+      "key": "xa_mine_bunkhouse",
+      "v": 0,
+      "x": -64.0,
+      "z": 102.0,
+      "ry": 0.0,
+      "w": 22.0,
+      "d": 9.0,
+      "h": 5.0,
+      "y": 684.0,
+      "y_mode": "abs"
+    },
+    {
+      "id": "kl.cookhouse",
+      "kit": "xanadu",
+      "key": "xa_poor_a",
+      "v": 0,
+      "x": 58.0,
+      "z": 118.0,
+      "ry": 0.0,
+      "w": 18.0,
+      "d": 16.0,
+      "h": 8.0,
+      "y": 684.0,
+      "y_mode": "abs"
+    },
+    {
+      "id": "kl.shrine",
+      "kit": "xanadu",
+      "key": "xa_wayside_shrine",
+      "v": 0,
+      "x": 84.0,
+      "z": 118.0,
+      "ry": 0.0,
+      "w": 6.0,
+      "d": 6.0,
+      "h": 4.0,
+      "y": 684.0,
+      "y_mode": "abs"
+    },
+    {
+      "id": "kl.stamp_mill",
+      "kit": "xanadu",
+      "key": "xa_stamp_mill",
+      "v": 0,
+      "x": 56.0,
+      "z": -108.0,
+      "ry": 3.1416,
+      "w": 24.0,
+      "d": 22.0,
+      "h": 13.0,
+      "y": 664.0,
+      "y_mode": "abs"
+    },
+    {
+      "id": "kl.smithy",
+      "kit": "xanadu",
+      "key": "xa_smithy",
+      "v": 0,
+      "x": -18.0,
+      "z": -82.0,
+      "ry": 1.5708,
+      "w": 20.0,
+      "d": 16.0,
+      "h": 8.0,
+      "y": 664.0,
+      "y_mode": "abs"
+    },
+    {
+      "id": "kl.granary",
+      "kit": "xanadu",
+      "key": "xa_granary",
+      "v": 0,
+      "x": -18.0,
+      "z": -116.0,
+      "ry": 1.5708,
+      "w": 16.0,
+      "d": 16.0,
+      "h": 8.0,
+      "y": 664.0,
+      "y_mode": "abs"
+    },
+    {
+      "id": "kl.workshop",
+      "kit": "xanadu",
+      "key": "xa_workshop",
+      "v": 0,
+      "x": -18.0,
+      "z": -148.0,
+      "ry": 1.5708,
+      "w": 22.0,
+      "d": 18.0,
+      "h": 8.0,
+      "y": 664.0,
+      "y_mode": "abs"
+    },
+    {
+      "id": "kl.warehouse",
+      "kit": "xanadu",
+      "key": "xa_warehouse",
+      "v": 0,
+      "x": -58.0,
+      "z": -122.0,
+      "ry": 1.5708,
+      "w": 30.0,
+      "d": 20.0,
+      "h": 11.0,
+      "y": 664.0,
+      "y_mode": "abs"
+    },
+    {
+      "id": "kl.overseer",
+      "kit": "xanadu",
+      "key": "xa_rich_a",
+      "v": 0,
+      "x": -64.0,
+      "z": -76.0,
+      "ry": 1.5708,
+      "w": 26.0,
+      "d": 30.0,
+      "h": 19.0,
+      "y": 664.0,
+      "y_mode": "abs"
+    },
+    {
+      "id": "kl.corral",
+      "kit": "xanadu",
+      "key": "xa_corral",
+      "v": 0,
+      "x": 50.0,
+      "z": -154.0,
+      "ry": 0.0,
+      "w": 20.0,
+      "d": 20.0,
+      "h": 1.4,
+      "y": 664.0,
+      "y_mode": "abs"
+    },
+    {
+      "id": "kl.tears_watch",
+      "kit": "xanadu-citadel",
+      "key": "xa_fort_post",
+      "v": 0,
+      "x": 6.0,
+      "z": -172.0,
+      "ry": 1.5708,
+      "w": 18.0,
+      "d": 17.0,
+      "h": 12.0,
+      "y": 664.0,
+      "y_mode": "abs"
+    },
+    {
+      "id": "kl.sluice",
+      "kit": "xanadu",
+      "key": "xa_placer_sluice",
+      "v": 0,
+      "x": 86.0,
+      "z": -146.0,
+      "ry": 3.1416,
+      "w": 12.0,
+      "d": 32.0,
+      "h": 3.0,
+      "y": 664.0,
+      "y_mode": "abs"
+    }
+  ],
+  "boats": [],
+  "masonry": [
+    {
+      "x": 0.0,
+      "z": 177.0,
+      "w": 144.0,
+      "d": 10.0,
+      "y0": 683.0,
+      "y1": 697.0,
+      "batter": 0.18,
+      "mat": "potch_rock"
+    },
+    {
+      "x": -78.0,
+      "z": 176.0,
+      "w": 28.0,
+      "d": 12.0,
+      "y0": 683.0,
+      "y1": 692.5,
+      "batter": 0.28,
+      "mat": "potch_rock"
+    },
+    {
+      "x": 78.0,
+      "z": 176.0,
+      "w": 28.0,
+      "d": 12.0,
+      "y0": 683.0,
+      "y1": 692.5,
+      "batter": 0.28,
+      "mat": "potch_rock"
+    },
+    {
+      "x": -30.0,
+      "z": 170.4,
+      "w": 22.0,
+      "d": 0.9,
+      "y0": 689.2,
+      "y1": 690.4,
+      "mat": "gossan_gold",
+      "collide": false
+    },
+    {
+      "x": 30.0,
+      "z": 170.4,
+      "w": 22.0,
+      "d": 0.9,
+      "y0": 689.8,
+      "y1": 691.0,
+      "mat": "gossan_gold",
+      "collide": false
+    },
+    {
+      "x": -86.0,
+      "z": 148.0,
+      "w": 18.0,
+      "d": 14.0,
+      "y0": 683.0,
+      "y1": 687.8,
+      "batter": 0.38,
+      "mat": "potch_rock"
+    },
+    {
+      "x": 86.0,
+      "z": -118.0,
+      "w": 18.0,
+      "d": 14.0,
+      "y0": 663.0,
+      "y1": 666.4,
+      "batter": 0.4,
+      "mat": "tailings_sand"
+    }
+  ],
+  "stairs": [],
+  "ways": [
+    {
+      "cls": "main",
+      "w": 5.8,
+      "pts": [
+        [
+          -48.0,
+          138.0
+        ],
+        [
+          18.0,
+          138.0
+        ],
+        [
+          18.0,
+          62.0
+        ],
+        [
+          18.0,
+          -24.0
+        ],
+        [
+          18.0,
+          -120.0
+        ],
+        [
+          6.0,
+          -196.0
+        ]
+      ]
+    },
+    {
+      "cls": "side",
+      "w": 4.6,
+      "pts": [
+        [
+          -48.0,
+          108.0
+        ],
+        [
+          42.0,
+          108.0
+        ]
+      ]
+    }
+  ],
+  "stations": [
+    {
+      "id": "xau_horse_whim_hoist",
+      "name": "KoldLodWhimHoist",
+      "x": 34.0,
+      "z": 134.0,
+      "y": 684.02,
+      "ry": 0.0
+    },
+    {
+      "id": "xau_adit_ventilation_bellows",
+      "name": "KoldLodBellows",
+      "x": -34.0,
+      "z": 144.0,
+      "y": 684.02,
+      "ry": 3.141592653589793
+    },
+    {
+      "id": "xau_rag_and_chain_pump",
+      "name": "KoldLodChainPump",
+      "x": 34.0,
+      "z": 144.0,
+      "y": 684.02,
+      "ry": 3.141592653589793
+    },
+    {
+      "id": "xau_stamp_battery_rig",
+      "name": "KoldLodStampBattery",
+      "x": 26.0,
+      "z": -108.0,
+      "y": 664.02,
+      "ry": 0.0
+    },
+    {
+      "id": "xau_arrastra",
+      "name": "KoldLodArrastra",
+      "x": 26.0,
+      "z": -136.0,
+      "y": 664.02,
+      "ry": 0.0
+    },
+    {
+      "id": "xau_rocker_cradle",
+      "name": "KoldLodRocker",
+      "x": 62.0,
+      "z": -162.0,
+      "y": 664.02,
+      "ry": 1.5707963267948966
+    },
+    {
+      "id": "xau_long_tom",
+      "name": "KoldLodLongTom",
+      "x": 74.0,
+      "z": -166.0,
+      "y": 664.02,
+      "ry": 3.141592653589793
+    }
+  ],
+  "setpieces": [
+    {
+      "glb": "res://data/xanadu/xanadu_oidong_trailside_kit.glb",
+      "root": "Oidong_CourierRelayStele",
+      "name": "KoldLodRelayStele",
+      "x": -8.0,
+      "z": -190.0,
+      "y": 664.0,
+      "ry": 0.0,
+      "box": [
+        1.8,
+        2.8,
+        1.8
+      ]
+    },
+    {
+      "glb": "res://data/props/trade/guild_tool_chest.glb",
+      "root": "",
+      "name": "KoldLodAditTools",
+      "x": -18.0,
+      "z": 134.0,
+      "y": 684.0,
+      "ry": 0.0,
+      "box": [
+        1.0,
+        0.8,
+        0.8
+      ]
+    }
+  ],
+  "halls": [
+    {
+      "name": "KoldLodTallyAssayHall",
+      "x": 20.0,
+      "z": 86.0,
+      "y": 684.42,
+      "ry": 0.0,
+      "w": 16.0,
+      "d": 12.0,
+      "h": 5.2,
+      "plinth_depth": 4.8,
+      "cols_x": 4,
+      "cols_z": 4,
+      "back_wall": "south",
+      "step_sides": [
+        "north"
+      ],
+      "side_wainscot": true,
+      "roof_tiers": 1,
+      "floor_mat": "marble_floor",
+      "plinth_mat": "slate_wall",
+      "pillar_mat": "alabaster",
+      "wall_mat": "slate_wall",
+      "mural_mat": "ganch_plaster",
+      "beam_mat": "timber_beam",
+      "soffit_mat": "ganch_plaster",
+      "roof_mat": "slate_wall",
+      "trim_mat": "bronze_trim",
+      "dado_mat": "sandstone_ashlar",
+      "carpet_mat": "azure_cloth",
+      "stations": [
+        {
+          "id": "xau_sultans_assay_balance_case",
+          "name": "KoldLodAssayBalance",
+          "x": 0.0,
+          "y": 0.03,
+          "z": 3.4,
+          "ry": 3.141592653589793
+        }
+      ],
+      "glbs": [
+        {
+          "glb": "res://data/xanadu/gihon_fifth_bullion_scale.glb",
+          "root": "",
+          "name": "KoldLodBullionScale",
+          "x": -4.2,
+          "y": 0.03,
+          "z": 2.4,
+          "ry": 0.2,
+          "box": [
+            2.2,
+            2.2,
+            1.8
+          ]
+        },
+        {
+          "glb": "res://data/props/trade/north_rim_amber_strongbox.glb",
+          "root": "",
+          "name": "KoldLodGoldStrongbox",
+          "x": 4.8,
+          "y": 0.03,
+          "z": 2.6,
+          "ry": -0.2,
+          "box": [
+            1.0,
+            0.8,
+            0.8
+          ]
+        }
+      ],
+      "props": [
+        {
+          "key": "xanadu_common_table",
+          "x": -4.4,
+          "y": 0.03,
+          "z": -1.4,
+          "ry": 0.0
+        },
+        {
+          "key": "xanadu_common_chair",
+          "x": -4.4,
+          "y": 0.03,
+          "z": -2.8,
+          "ry": 0.0
+        },
+        {
+          "key": "xanadu_trade_bin",
+          "x": 4.8,
+          "y": 0.03,
+          "z": -1.4,
+          "ry": -1.57
+        },
+        {
+          "key": "xanadu_common_lamp",
+          "x": -5.4,
+          "y": 0.03,
+          "z": -3.8,
+          "ry": 0.0
+        },
+        {
+          "key": "xanadu_common_lamp",
+          "x": 5.4,
+          "y": 0.03,
+          "z": -3.8,
+          "ry": 0.0
+        }
+      ]
+    }
+  ],
+  "lamps": [
+    [
+      10.0,
+      128.0,
+      684.0
+    ],
+    [
+      26.0,
+      128.0,
+      684.0
+    ],
+    [
+      10.0,
+      -96.0,
+      664.0
+    ],
+    [
+      26.0,
+      -96.0,
+      664.0
+    ],
+    [
+      10.0,
+      -148.0,
+      664.0
+    ],
+    [
+      26.0,
+      -148.0,
+      664.0
+    ]
+  ],
+  "beacon_lights": [
+    {
+      "name": "KoldLodAditLantern",
+      "x": 0.0,
+      "y": 689.5,
+      "z": 146.0,
+      "color": [
+        1.0,
+        0.8,
+        0.42
+      ],
+      "energy": 3.0,
+      "range": 54.0
+    },
+    {
+      "name": "KoldLodMillLantern",
+      "x": 26.0,
+      "y": 669.5,
+      "z": -118.0,
+      "color": [
+        1.0,
+        0.82,
+        0.46
+      ],
+      "energy": 3.0,
+      "range": 54.0
+    }
+  ]
+}

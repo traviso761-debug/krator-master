@@ -1,0 +1,122 @@
+{
+ "asset": {
+  "version": "2.0",
+  "generator": "krator split_glb.py"
+ },
+ "scene": 0,
+ "scenes": [
+  {
+   "nodes": [
+    0
+   ]
+  }
+ ],
+ "nodes": [
+  {
+   "mesh": 0,
+   "name": "Harpoon_2"
+  }
+ ],
+ "meshes": [
+  {
+   "name": "Harpoon_2",
+   "primitives": [
+    {
+     "attributes": {
+      "POSITION": 0,
+      "NORMAL": 1,
+      "TEXCOORD_0": 2
+     },
+     "indices": 3,
+     "material": 0
+    }
+   ]
+  }
+ ],
+ "materials": [
+  {
+   "doubleSided": true,
+   "name": "Harpoon",
+   "pbrMetallicRoughness": {
+    "baseColorFactor": [
+     0.800000011920929,
+     0.800000011920929,
+     0.800000011920929,
+     1
+    ]
+   }
+  }
+ ],
+ "accessors": [
+  {
+   "bufferView": 0,
+   "componentType": 5126,
+   "count": 242,
+   "max": [
+    0.696805477142334,
+    0.044485095888376236,
+    0.014855721965432167
+   ],
+   "min": [
+    -0.7688770890235901,
+    -0.03845418989658356,
+    -0.014824135228991508
+   ],
+   "type": "VEC3",
+   "byteOffset": 0
+  },
+  {
+   "bufferView": 1,
+   "componentType": 5126,
+   "count": 242,
+   "type": "VEC3",
+   "byteOffset": 0
+  },
+  {
+   "bufferView": 2,
+   "componentType": 5126,
+   "count": 242,
+   "type": "VEC2",
+   "byteOffset": 0
+  },
+  {
+   "bufferView": 3,
+   "componentType": 5123,
+   "count": 672,
+   "type": "SCALAR",
+   "byteOffset": 0
+  }
+ ],
+ "bufferViews": [
+  {
+   "buffer": 0,
+   "byteOffset": 0,
+   "byteLength": 2904,
+   "target": 34962
+  },
+  {
+   "buffer": 0,
+   "byteOffset": 2904,
+   "byteLength": 2904,
+   "target": 34962
+  },
+  {
+   "buffer": 0,
+   "byteOffset": 5808,
+   "byteLength": 1936,
+   "target": 34962
+  },
+  {
+   "buffer": 0,
+   "byteOffset": 7744,
+   "byteLength": 1344,
+   "target": 34963
+  }
+ ],
+ "buffers": [
+  {
+   "uri": "Harpoon_2.bin",
+   "byteLength": 9088
+  }
+ ]
+}

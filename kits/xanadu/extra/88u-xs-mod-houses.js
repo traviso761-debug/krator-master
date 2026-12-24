@@ -169,11 +169,32 @@ function xsmodDraw(H){
  };
  let apexY=6,topSpot={x:0,y:4,z:0,r:1.2};
 
+ /* 0. The undercroft (a slope form, 88s DROPS): salvage stone under the main body from the terrace below (F.yU) to the street
+    floor (the main body's floor), its back wall onto the lower terrace with the store's door (and a window on a second undercroft
+    storey); a cellar is solid with iron grilles. The main body's plinth is the undercroft's top, so it is not drawn twice */
+ const UND=F.lower&&F.lower.length&&F.boxes.length?F.boxes[0]:null;
+ if(UND){
+  const B=UND,uItem=H.wealth==='poor'?'xRubB':'vStone',z0=B.cz-B.D/2,dx=XSMOD.underDoorX(F);
+  if(F.nd>0&&hollow){let y=F.yU;F.lower.forEach((h,s)=>{vnBody(uItem,B.cx,y,B.cz,B.W,h,B.D,0,col.stone,{t:F.wallT,floor:s===0?undefined:false});y+=h;});}
+  else vB(uItem,B.cx,F.yU,B.cz,B.W,F.plinth-F.yU,B.D,0,col.stone);
+  /* a footing a hand wider than the walls, where the terrace meets them */
+  vB(uItem,B.cx,F.yU-.3,B.cz,B.W+.3,.32,B.D+.3,0,col.stone);
+  if(F.nd>0){
+   vnDoor(dx,F.yU,z0,Math.PI,1.05,2.1,'vStone',col.dark,col.tim,false);
+   if(F.nd>1){const wy=F.yU+F.lower[0]+.95;vnWin(B.cx-dx+B.cx,wy,z0,Math.PI,.9,1.0,H.wealth==='poor'?'shut':'glass','vStone',col.dark);}
+  }else{
+   /* the cellar's grilles: two low openings barred with salvaged rod */
+   const gy=F.yU+.35,gh=Math.max(.3,F.lower[0]-.75);
+   for(const s of[-1,1]){const gx=B.cx+s*B.W*.25;vB('vDarkB',gx,gy,z0-.02,.7,gh,.04,0,xC(0x141414));
+    for(let k=0;k<4;k++)vB('vDarkB',gx-.27+k*.18,gy,z0-.06,.04,gh,.04,0,xC(XS.bronze));}
+  }
+ }
+
  /* 1. Rectangular bodies (poor salvage shacks, or whitewash ground + coursed panel upper storeys) */
  const boxStoreys={};
  for(let bi=0;bi<F.boxes.length;bi++){
   const B=F.boxes[bi];
-  vB(H.wealth==='poor'?'xRubB':'vStone',B.cx,0,B.cz,B.W+.45,B.y+.02,B.D+.45,0,col.stone);
+  if(B!==UND)vB(H.wealth==='poor'?'xRubB':'vStone',B.cx,0,B.cz,B.W+.45,B.y+.02,B.D+.45,0,col.stone);
   const stList=[];
   if(H.wealth==='poor'){
    /* gather opening holes so xnXSRough / xnXSBottles trim cleanly around doors & windows */
@@ -390,7 +411,11 @@ function xsmodBuild(wealth,G,o){
    .buildings.every(B=>{const R=B.report||{};return!(R.warnings||[]).length&&!(R.unreached||[]).length;}));
  }
  const seed=o.seed!=null?o.seed:(typeof KMODHOUSE!=='undefined'&&KMODHOUSE.seedFor?KMODHOUSE.seedFor(33221,wi,v):KRAND.hash(33221,wi,v));
- const H=o.house||XSMOD.house({wealth,seed,id:o.id!=null?o.id:'xa_scrap_mod_'+wealth+'#'+v,world:o.world});
+ /* a packer's town options for this proto (tools/kit_pack.py's _xProto sets XMOD_PROTO_OPTS around one XAK.proto call: the
+    menu's entries, kits/xanadu/scrap-mod-menu.json): the slope form and the frame; the def's own o wins */
+ const P=(typeof XMOD_PROTO_OPTS!=='undefined'&&XMOD_PROTO_OPTS)||null;
+ if(P){o=Object.assign({},o);for(const k of['frame','drop'])if(o[k]==null&&P[k]!=null)o[k]=P[k];}
+ const H=o.house||XSMOD.house({wealth,seed,id:o.id!=null?o.id:'xa_scrap_mod_'+wealth+'#'+v,world:o.world,drop:o.drop||undefined,frame:o.frame||undefined});
  if(G&&G.userData)G.userData.xmod=H;
  if(VERN.cur&&VERN.interiors)VERN.cur.ixItem=H.interior;
  xsmodDraw(H);

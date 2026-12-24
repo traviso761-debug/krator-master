@@ -9,7 +9,8 @@ pathspecs, and a BOM reached a commit subject).
 
 Write the message with the Write tool or an editor, never a here-string. The message is read as UTF-8: a BOM is dropped,
 CRLF becomes LF, trailing blanks go; mojibake in it (tools/check_text.py, MOJIBAKE) or an empty subject refuses the commit. The staged files
-must pass tools/check_text.py (BOM, mojibake, CRLF).
+must pass tools/check_text.py (BOM, mojibake, CRLF) and tools/check_licensed.py (no copy of a licensed pack's file
+outside its private submodule).
 """
 import os, subprocess, sys, tempfile
 
@@ -53,6 +54,9 @@ def main(argv, cwd=None):
     if check:
         found = check_text.check(check_text.staged(cwd))
         probs += found
+        import check_licensed
+        if check_licensed.load():
+            probs += check_licensed.check_staged(cwd)
     if probs:
         for p in probs:
             print('commit.py: ' + p)

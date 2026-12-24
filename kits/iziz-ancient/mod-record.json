@@ -1,0 +1,19 @@
+{
+  "about": "The Ancient Iziz modular towers' seed menu for Godot (core/modhouse/PROPOSALS.md P3): tools/kit_rooms.py --mod-record kits/iziz-ancient/mod-record.json writes each entry anc_mod_<tier>#v with its rooms, the house src/88r ancmBuild draws for v: wealth the scale tier ('low', 'midrise', 'sky_sm', which IZANC_MOD aliases to poor, middle, rich: opts.wealth passes the tier exactly as the drawer does, the def's wealth names the lot class for KMODHOUSE.menuKit), seed KMODHOUSE.seedFor(10201, tier index, v), id 'anc_mod_<tier>#v', mode the record's default 'rehab' (the drawer passes o.mode, none in the pack; the intact, reclaimed and ruined modes are not in the menu, and a ruined record has no interior to plan). fit: ancmBuild sets IZANC_MOD's fit hook to the interiors planner (ancmEnsureFit), so kit_rooms plans the lobby as the page does. drawer: the drawer's lines that seed an entry (kits/iziz-ancient/tests/test-mod-p.js checks they are there).",
+  "global": "IZANC_MOD",
+  "files": ["core/rand/08-core-rand.js", "core/modhouse/10-core-modhouse.js", "core/modhouse/20-modhouse-donors.js", "kits/iziz-ancient/src/88p-anc-mod-record.js"],
+  "n": 24,
+  "fit": true,
+  "drawer": [
+    {"file": "kits/iziz-ancient/src/88r-anc-mod-houses.js", "expr": "const wi=['low','midrise','sky_sm'].indexOf(scaleTier),v=o.v|0;"},
+    {"file": "kits/iziz-ancient/src/88r-anc-mod-houses.js", "expr": "KMODHOUSE.seedFor(10201,wi,v)"},
+    {"file": "kits/iziz-ancient/src/88r-anc-mod-houses.js", "expr": "wealth:scaleTier,seed,mode:o.mode,"},
+    {"file": "kits/iziz-ancient/src/88r-anc-mod-houses.js", "expr": "id:o.id!=null?o.id:'anc_mod_'+scaleTier+'#'+v,"},
+    {"file": "kits/iziz-ancient/src/88r-anc-mod-houses.js", "expr": "IZANC_MOD.setFit("}
+  ],
+  "defs": {
+    "anc_mod_low": {"wealth": "poor", "base": 10201, "a": 0, "opts": {"wealth": "low"}},
+    "anc_mod_midrise": {"wealth": "middle", "base": 10201, "a": 1, "opts": {"wealth": "midrise"}},
+    "anc_mod_sky_sm": {"wealth": "rich", "base": 10201, "a": 2, "opts": {"wealth": "sky_sm"}}
+  }
+}

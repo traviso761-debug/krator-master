@@ -1,0 +1,128 @@
+{
+ "asset": {
+  "version": "2.0",
+  "generator": "krator split_glb.py"
+ },
+ "scene": 0,
+ "scenes": [
+  {
+   "nodes": [
+    0
+   ]
+  }
+ ],
+ "nodes": [
+  {
+   "mesh": 0,
+   "name": "Rope_Coil.001",
+   "scale": [
+    0.8946005702018738,
+    0.7652475833892822,
+    0.8946005702018738
+   ]
+  }
+ ],
+ "meshes": [
+  {
+   "name": "DockTrim_Diffuse.011",
+   "primitives": [
+    {
+     "attributes": {
+      "POSITION": 0,
+      "NORMAL": 1,
+      "TEXCOORD_0": 2
+     },
+     "indices": 3,
+     "material": 0
+    }
+   ]
+  }
+ ],
+ "materials": [
+  {
+   "doubleSided": true,
+   "name": "Rope",
+   "pbrMetallicRoughness": {
+    "baseColorFactor": [
+     0.800000011920929,
+     0.800000011920929,
+     0.800000011920929,
+     1
+    ],
+    "metallicFactor": 0
+   }
+  }
+ ],
+ "accessors": [
+  {
+   "bufferView": 0,
+   "componentType": 5126,
+   "count": 173,
+   "max": [
+    0.15317519009113312,
+    0.040150027722120285,
+    0.1601026952266693
+   ],
+   "min": [
+    -0.1670297384262085,
+    -0.0769934207201004,
+    -0.1601022630929947
+   ],
+   "type": "VEC3",
+   "byteOffset": 0
+  },
+  {
+   "bufferView": 1,
+   "componentType": 5126,
+   "count": 173,
+   "type": "VEC3",
+   "byteOffset": 0
+  },
+  {
+   "bufferView": 2,
+   "componentType": 5126,
+   "count": 173,
+   "type": "VEC2",
+   "byteOffset": 0
+  },
+  {
+   "bufferView": 3,
+   "componentType": 5123,
+   "count": 720,
+   "type": "SCALAR",
+   "byteOffset": 0
+  }
+ ],
+ "bufferViews": [
+  {
+   "buffer": 0,
+   "byteOffset": 0,
+   "byteLength": 2076,
+   "target": 34962
+  },
+  {
+   "buffer": 0,
+   "byteOffset": 2076,
+   "byteLength": 2076,
+   "target": 34962
+  },
+  {
+   "buffer": 0,
+   "byteOffset": 4152,
+   "byteLength": 1384,
+   "target": 34962
+  },
+  {
+   "buffer": 0,
+   "byteOffset": 5536,
+   "byteLength": 1440,
+   "target": 34963
+  }
+ ],
+ "buffers": [
+  {
+   "uri": "Rope_Coil_001.bin",
+   "byteLength": 6976
+  }
+ ]
+}

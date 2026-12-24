@@ -22,6 +22,7 @@ extends RefCounted
 const CdBuilder := preload("res://crater_drylands/cd_flora_and_landforms.gd")
 const OhFauna := preload("res://oidong_highrift/oh_serene_fauna.gd")
 const RfGeo := preload("res://rift/rf_alien_flora.gd")
+const KLPlantSwap := preload("res://krator/lplant/lplant_swap.gd")
 
 const STAGES := ["seedling", "sapling", "juvenile", "mature", "veteran"]
 const STAGE_MULTS := [0.16, 0.33, 0.57, 0.86, 1.15]
@@ -118,13 +119,19 @@ static func build_materials(repo_root: String, tex_cache: Dictionary) -> Diction
 	return mats
 
 
-static func build_all_prototypes(protos: Dictionary, mats: Dictionary) -> void:
+static func build_all_prototypes(protos: Dictionary, mats: Dictionary, allow_lplant: bool = true) -> void:
 	protos.clear()
 	for sp: String in TREE_SPECIES:
 		var smap: Dictionary = {}
 		for si: int in STAGES.size():
 			smap[STAGES[si]] = _build_tree_mesh(sp, si, mats)
 		protos[sp] = smap
+	if allow_lplant:
+		var lp_keys := KLPlantSwap.wanted("sr")
+		if not lp_keys.is_empty():
+			KLPlantSwap.swap_nested_stage_meshes(protos, KLPlantSwap.keys_for(lp_keys, "sr."), "sr", 7, {
+				"combtree_beehives": {"surface": 2, "min_stage": 2},
+			})
 
 	# Savanna floor & special understory prototypes
 	protos["floor_redoat"] = CdBuilder._build_crossed_cluster_mesh(1.35, 1.95, 5, Rect2(0, 0, 1, 1), mats["card_redoat"])

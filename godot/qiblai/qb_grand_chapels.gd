@@ -121,6 +121,8 @@ func build(host: Node3D) -> void:
 		var L: Dictionary = c["lights"]
 		var rig_hall := TempleLights.build(node, {"hall": L.get("hall", []), "flames": L.get("flames", [])}, Transform3D.IDENTITY,
 			{"name": "Lights", "floor_y": floor_y, "bounds": bounds})
+		# the hall's bounced light where the look asks for it (photo, --voxel-gi): baked from the hall's own shell
+		KitLighting.look_voxel_gi(node, [bounds.position.x, bounds.position.y, bounds.position.z, bounds.end.x, bounds.end.y, bounds.end.z], node)
 		var ch: Dictionary = c["chapel"]
 		var lot: Dictionary = ch["lot"]
 		var out_holder := Node3D.new()

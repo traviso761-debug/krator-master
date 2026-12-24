@@ -1,0 +1,865 @@
+{
+ "counts": {
+  "D": 3,
+  "F": 1,
+  "H": 20,
+  "P": 0,
+  "R": 8,
+  "U": 38
+ },
+ "findings": [
+  {
+   "at": [
+    5.9,
+    0.35,
+    17.4
+   ],
+   "code": "H",
+   "room": "xa_serai.front.tavern",
+   "unit": "xa_serai#0",
+   "what": "floor: record 0.35, drawn [0.35, 0.35, 0.35, 1.26, 0.35]"
+  },
+  {
+   "at": [
+    -1.0,
+    0.35,
+    -14.0
+   ],
+   "code": "U",
+   "room": "",
+   "unit": "xa_serai#0",
+   "what": "60 m2 no room claims at y 0.35, x -12..12 z -15..-12"
+  },
+  {
+   "at": [
+    -14.0,
+    0.35,
+    -1.0
+   ],
+   "code": "U",
+   "room": "",
+   "unit": "xa_serai#0",
+   "what": "60 m2 no room claims at y 0.35, x -15..-12 z -12..12"
+  },
+  {
+   "at": [
+    13.0,
+    0.35,
+    -1.0
+   ],
+   "code": "U",
+   "room": "",
+   "unit": "xa_serai#0",
+   "what": "60 m2 no room claims at y 0.35, x 12..15 z -12..12"
+  },
+  {
+   "at": [
+    -7.0,
+    0.35,
+    13.0
+   ],
+   "code": "U",
+   "room": "",
+   "unit": "xa_serai#0",
+   "what": "28 m2 no room claims at y 0.35, x -12..-1 z 12..15"
+  },
+  {
+   "at": [
+    6.0,
+    0.35,
+    13.0
+   ],
+   "code": "U",
+   "room": "",
+   "unit": "xa_serai#0",
+   "what": "28 m2 no room claims at y 0.35, x 1..12 z 12..15"
+  },
+  {
+   "at": [
+    -18.0,
+    4.0,
+    -18.0
+   ],
+   "code": "U",
+   "room": "",
+   "unit": "xa_serai#0",
+   "what": "9 m2 no room claims at y 4.00, x -19..-16 z -19..-16"
+  },
+  {
+   "at": [
+    17.0,
+    4.0,
+    -18.0
+   ],
+   "code": "U",
+   "room": "",
+   "unit": "xa_serai#0",
+   "what": "11 m2 no room claims at y 4.00, x 16..20 z -19..-16"
+  },
+  {
+   "at": [
+    -18.0,
+    4.0,
+    17.0
+   ],
+   "code": "U",
+   "room": "",
+   "unit": "xa_serai#0",
+   "what": "11 m2 no room claims at y 4.00, x -19..-16 z 16..20"
+  },
+  {
+   "at": [
+    17.0,
+    4.0,
+    17.0
+   ],
+   "code": "U",
+   "room": "",
+   "unit": "xa_serai#0",
+   "what": "13 m2 no room claims at y 4.00, x 16..20 z 16..20"
+  },
+  {
+   "at": [
+    0.0,
+    8.4,
+    0.0
+   ],
+   "code": "H",
+   "room": "xa_poor_b_badgir.unit2.store",
+   "unit": "xa_poor_b_badgir#0",
+   "what": "ceiling: record 8.40, drawn [7.9, 7.9, 7.9, 7.9, 7.9]"
+  },
+  {
+   "at": [
+    5.0,
+    0.0,
+    -5.0
+   ],
+   "code": "U",
+   "room": "",
+   "unit": "xa_mid_b_badgir#0",
+   "what": "4 m2 no room claims at y 0.00, x 5..6 z -6..-2"
+  },
+  {
+   "at": [
+    0.0,
+    0.0,
+    -1.0
+   ],
+   "code": "U",
+   "room": "",
+   "unit": "xa_mid_b_badgir#0",
+   "what": "14 m2 no room claims at y 0.00, x -5..6 z -1..1"
+  },
+  {
+   "at": [
+    1.79,
+    11.4,
+    0.0
+   ],
+   "code": "H",
+   "room": "xa_house_turk_b_badgir.house.study",
+   "unit": "xa_house_turk_b_badgir#0",
+   "what": "ceiling: record 11.40, drawn [10.7, 10.7, 9.4, 10.7, 10.7]"
+  },
+  {
+   "at": [
+    -3.87,
+    11.4,
+    0.0
+   ],
+   "code": "H",
+   "room": "xa_house_turk_b_badgir.house.bedroom3",
+   "unit": "xa_house_turk_b_badgir#0",
+   "what": "ceiling: record 11.40, drawn [10.7, 10.7, 10.7, 10.7, 10.7]"
+  },
+  {
+   "at": [
+    5.0,
+    0.5,
+    -8.0
+   ],
+   "code": "U",
+   "room": "",
+   "unit": "xa_harbour_warehouse#0",
+   "what": "10 m2 no room claims at y 0.50, x 1..11 z -8..-7"
+  },
+  {
+   "at": [
+    2.0,
+    0.5,
+    7.0
+   ],
+   "code": "U",
+   "room": "",
+   "unit": "xa_harbour_warehouse#0",
+   "what": "4 m2 no room claims at y 0.50, x 1..5 z 7..8"
+  },
+  {
+   "at": [
+    -7.0,
+    0.5,
+    -8.0
+   ],
+   "code": "U",
+   "room": "",
+   "unit": "xa_harbour_warehouse#1",
+   "what": "9 m2 no room claims at y 0.50, x -11..-2 z -8..-7"
+  },
+  {
+   "at": [
+    2.0,
+    0.5,
+    -8.0
+   ],
+   "code": "U",
+   "room": "",
+   "unit": "xa_harbour_warehouse#1",
+   "what": "4 m2 no room claims at y 0.50, x 1..5 z -8..-7"
+  },
+  {
+   "at": [
+    8.0,
+    0.5,
+    -8.0
+   ],
+   "code": "U",
+   "room": "",
+   "unit": "xa_harbour_warehouse#1",
+   "what": "4 m2 no room claims at y 0.50, x 7..11 z -8..-7"
+  },
+  {
+   "at": [
+    2.0,
+    0.5,
+    7.0
+   ],
+   "code": "U",
+   "room": "",
+   "unit": "xa_harbour_warehouse#1",
+   "what": "4 m2 no room claims at y 0.50, x 1..5 z 7..8"
+  },
+  {
+   "at": [
+    8.0,
+    0.5,
+    7.0
+   ],
+   "code": "U",
+   "room": "",
+   "unit": "xa_harbour_warehouse#1",
+   "what": "4 m2 no room claims at y 0.50, x 7..11 z 7..8"
+  },
+  {
+   "at": [
+    5.0,
+    0.5,
+    -8.0
+   ],
+   "code": "U",
+   "room": "",
+   "unit": "xa_harbour_warehouse#2",
+   "what": "10 m2 no room claims at y 0.50, x 1..11 z -8..-7"
+  },
+  {
+   "at": [
+    2.0,
+    0.5,
+    7.0
+   ],
+   "code": "U",
+   "room": "",
+   "unit": "xa_harbour_warehouse#2",
+   "what": "4 m2 no room claims at y 0.50, x 1..5 z 7..8"
+  },
+  {
+   "at": [
+    0.0,
+    4.5,
+    -11.58
+   ],
+   "code": "H",
+   "room": "xa_monastery_white.hall.library",
+   "unit": "xa_monastery_white#0",
+   "what": "floor: record 4.50, drawn [4.5, 5.24, 4.5, 4.5, 4.5]"
+  },
+  {
+   "at": [
+    0.0,
+    12.8,
+    -10.0
+   ],
+   "code": "H",
+   "room": "xa_monastery_white.hall.xa_theodiga",
+   "unit": "xa_monastery_white#0",
+   "what": "floor: record 12.80, drawn [13.28, 13.28, 13.28, 13.28, 13.28]"
+  },
+  {
+   "at": [
+    -8.6,
+    1.0,
+    6.95
+   ],
+   "code": "D",
+   "room": "xa_monastery_white.cells_w.kitchen",
+   "unit": "xa_monastery_white#0",
+   "what": "door xa_monastery_white.cells_w.street.0 to street: drawn structure in the way at 1.14 m"
+  },
+  {
+   "at": [
+    8.6,
+    1.0,
+    6.95
+   ],
+   "code": "D",
+   "room": "xa_monastery_white.cells_e.bedroom",
+   "unit": "xa_monastery_white#0",
+   "what": "door xa_monastery_white.cells_e.street.0 to street: drawn structure in the way at 1.14 m"
+  },
+  {
+   "at": [
+    -8.0,
+    0.0,
+    -9.0
+   ],
+   "code": "U",
+   "room": "",
+   "unit": "xa_monastery_white#0",
+   "what": "10 m2 no room claims at y 0.00, x -8..-6 z -13..-4"
+  },
+  {
+   "at": [
+    -1.0,
+    0.0,
+    -11.0
+   ],
+   "code": "U",
+   "room": "",
+   "unit": "xa_monastery_white#0",
+   "what": "31 m2 no room claims at y 0.00, x -4..3 z -13..-7"
+  },
+  {
+   "at": [
+    6.0,
+    0.0,
+    -9.0
+   ],
+   "code": "U",
+   "room": "",
+   "unit": "xa_monastery_white#0",
+   "what": "10 m2 no room claims at y 0.00, x 6..8 z -13..-4"
+  },
+  {
+   "at": [
+    -1.0,
+    0.0,
+    -4.0
+   ],
+   "code": "U",
+   "room": "",
+   "unit": "xa_monastery_white#0",
+   "what": "24 m2 no room claims at y 0.00, x -4..4 z -5..-1"
+  },
+  {
+   "at": [
+    -13.0,
+    0.0,
+    -3.0
+   ],
+   "code": "U",
+   "room": "",
+   "unit": "xa_monastery_white#0",
+   "what": "4 m2 no room claims at y 0.00, x -13..-11 z -3..-1"
+  },
+  {
+   "at": [
+    11.0,
+    0.0,
+    -3.0
+   ],
+   "code": "U",
+   "room": "",
+   "unit": "xa_monastery_white#0",
+   "what": "4 m2 no room claims at y 0.00, x 11..13 z -3..-1"
+  },
+  {
+   "at": [
+    -1.0,
+    3.05,
+    -3.0
+   ],
+   "code": "U",
+   "room": "",
+   "unit": "xa_monastery_white#0",
+   "what": "8 m2 no room claims at y 3.05, x -4..4 z -3..-2"
+  },
+  {
+   "at": [
+    -8.0,
+    3.05,
+    9.0
+   ],
+   "code": "U",
+   "room": "",
+   "unit": "xa_monastery_white#0",
+   "what": "7 m2 no room claims at y 3.05, x -8..-7 z 6..13"
+  },
+  {
+   "at": [
+    7.0,
+    3.05,
+    9.0
+   ],
+   "code": "U",
+   "room": "",
+   "unit": "xa_monastery_white#0",
+   "what": "7 m2 no room claims at y 3.05, x 7..8 z 6..13"
+  },
+  {
+   "at": [
+    8.45,
+    0.0,
+    9.81
+   ],
+   "code": "F",
+   "room": "xa_monastery_white.cells_e.bedroom2",
+   "unit": "xa_monastery_white#0",
+   "what": "bedroom, 16 m2, holds no piece"
+  },
+  {
+   "at": [
+    -2.0,
+    10.45,
+    -7.75
+   ],
+   "code": "H",
+   "room": "xa_rich_b.upper.bedroom2",
+   "unit": "xa_rich_b#0",
+   "what": "ceiling: record 10.45, drawn [10.12, 10.12, 8.51, 10.12, 10.12]"
+  },
+  {
+   "at": [
+    0.35,
+    13.9,
+    -6.0
+   ],
+   "code": "H",
+   "room": "xa_rich_b.upper.bedroom3",
+   "unit": "xa_rich_b#0",
+   "what": "ceiling: record 13.90, drawn [12.59, 12.59, 12.59, 12.59, 12.59]"
+  },
+  {
+   "at": [
+    -5.49,
+    13.9,
+    -6.0
+   ],
+   "code": "H",
+   "room": "xa_rich_b.upper.library",
+   "unit": "xa_rich_b#0",
+   "what": "ceiling: record 13.90, drawn [12.59, 12.59, 12.59, 12.59, 12.59]"
+  },
+  {
+   "at": [
+    3.0,
+    0.0,
+    -8.0
+   ],
+   "code": "U",
+   "room": "",
+   "unit": "xa_rich_b#0",
+   "what": "20 m2 no room claims at y 0.00, x 1..6 z -10..-4"
+  },
+  {
+   "at": [
+    -3.0,
+    0.0,
+    -4.0
+   ],
+   "code": "U",
+   "room": "",
+   "unit": "xa_rich_b#0",
+   "what": "5 m2 no room claims at y 0.00, x -5..0 z -4..-3"
+  },
+  {
+   "at": [
+    -5.0,
+    0.0,
+    1.0
+   ],
+   "code": "U",
+   "room": "",
+   "unit": "xa_rich_b#0",
+   "what": "8 m2 no room claims at y 0.00, x -8..0 z 1..2"
+  },
+  {
+   "at": [
+    3.0,
+    3.65,
+    -6.0
+   ],
+   "code": "U",
+   "room": "",
+   "unit": "xa_rich_b#0",
+   "what": "10 m2 no room claims at y 3.65, x 3..5 z -10..-1"
+  },
+  {
+   "at": [
+    4.0,
+    7.05,
+    -7.0
+   ],
+   "code": "U",
+   "room": "",
+   "unit": "xa_rich_b#0",
+   "what": "8 m2 no room claims at y 7.05, x 4..5 z -10..-2"
+  },
+  {
+   "at": [
+    -2.49,
+    10.7,
+    0.0
+   ],
+   "code": "H",
+   "room": "xa_rich_c.house.bedroom2",
+   "unit": "xa_rich_c#0",
+   "what": "ceiling: record 10.70, drawn [9.98, 9.98, 9.98, 9.98, 9.98]"
+  },
+  {
+   "at": [
+    4.03,
+    10.7,
+    1.57
+   ],
+   "code": "H",
+   "room": "xa_rich_c.house.bedroom3",
+   "unit": "xa_rich_c#0",
+   "what": "ceiling: record 10.70, drawn [9.98, 9.98, 9.98, 9.98, 9.98]"
+  },
+  {
+   "at": [
+    4.03,
+    10.7,
+    -3.11
+   ],
+   "code": "H",
+   "room": "xa_rich_c.house.bath",
+   "unit": "xa_rich_c#0",
+   "what": "ceiling: record 10.70, drawn [9.98, 9.98, 9.98, 9.98, 9.98]"
+  },
+  {
+   "at": [
+    0.0,
+    1.0,
+    5.09
+   ],
+   "code": "D",
+   "room": "xa_rich_c.house.hall",
+   "unit": "xa_rich_c#0",
+   "what": "door xa_rich_c.house.street.0 to street: drawn structure in the way at 1.07 m"
+  },
+  {
+   "at": [
+    -1.43,
+    0.0,
+    -4.62
+   ],
+   "code": "R",
+   "room": "xa_rich_c.house.hall",
+   "unit": "xa_rich_c#0",
+   "what": "no walk from a way out reaches it"
+  },
+  {
+   "at": [
+    -6.46,
+    0.0,
+    -4.62
+   ],
+   "code": "R",
+   "room": "xa_rich_c.house.kitchen",
+   "unit": "xa_rich_c#0",
+   "what": "no walk from a way out reaches it"
+  },
+  {
+   "at": [
+    1.61,
+    3.85,
+    -4.62
+   ],
+   "code": "R",
+   "room": "xa_rich_c.house.living",
+   "unit": "xa_rich_c#0",
+   "what": "no walk from a way out reaches it"
+  },
+  {
+   "at": [
+    -6.46,
+    3.85,
+    -0.58
+   ],
+   "code": "R",
+   "room": "xa_rich_c.house.bedroom",
+   "unit": "xa_rich_c#0",
+   "what": "no walk from a way out reaches it"
+  },
+  {
+   "at": [
+    -6.46,
+    3.85,
+    -4.62
+   ],
+   "code": "R",
+   "room": "xa_rich_c.house.study",
+   "unit": "xa_rich_c#0",
+   "what": "no walk from a way out reaches it"
+  },
+  {
+   "at": [
+    -6.46,
+    7.5,
+    -4.62
+   ],
+   "code": "R",
+   "room": "xa_rich_c.house.bedroom2",
+   "unit": "xa_rich_c#0",
+   "what": "no walk from a way out reaches it"
+  },
+  {
+   "at": [
+    1.59,
+    7.5,
+    -1.48
+   ],
+   "code": "R",
+   "room": "xa_rich_c.house.bedroom3",
+   "unit": "xa_rich_c#0",
+   "what": "no walk from a way out reaches it"
+  },
+  {
+   "at": [
+    1.59,
+    7.5,
+    -4.62
+   ],
+   "code": "R",
+   "room": "xa_rich_c.house.bath",
+   "unit": "xa_rich_c#0",
+   "what": "no walk from a way out reaches it"
+  },
+  {
+   "at": [
+    7.0,
+    0.0,
+    0.0
+   ],
+   "code": "U",
+   "room": "",
+   "unit": "xa_rich_c#0",
+   "what": "11 m2 no room claims at y 0.00, x 7..8 z -5..6"
+  },
+  {
+   "at": [
+    5.5,
+    6.4,
+    3.48
+   ],
+   "code": "H",
+   "room": "xa_bath.house.antechamber",
+   "unit": "xa_bath#0",
+   "what": "ceiling: record 6.40, drawn [5.7, 5.7, 5.7, 5.7, 5.7]"
+  },
+  {
+   "at": [
+    5.5,
+    6.4,
+    -4.18
+   ],
+   "code": "H",
+   "room": "xa_bath.house.bath",
+   "unit": "xa_bath#0",
+   "what": "ceiling: record 6.40, drawn [5.7, 5.7, 5.7, 5.7, 5.7]"
+  },
+  {
+   "at": [
+    -6.16,
+    6.4,
+    3.53
+   ],
+   "code": "H",
+   "room": "xa_bath.house.bath2",
+   "unit": "xa_bath#0",
+   "what": "ceiling: record 6.40, drawn [5.7, 5.7, 5.7, 5.7, 5.7]"
+  },
+  {
+   "at": [
+    -6.16,
+    6.4,
+    -4.13
+   ],
+   "code": "H",
+   "room": "xa_bath.house.bath3",
+   "unit": "xa_bath#0",
+   "what": "ceiling: record 6.40, drawn [5.7, 5.7, 5.7, 5.7, 5.7]"
+  },
+  {
+   "at": [
+    0.0,
+    1.2,
+    -2.37
+   ],
+   "code": "H",
+   "room": "xa_temple.house.antechamber",
+   "unit": "xa_temple#0",
+   "what": "floor: record 1.20, drawn [1.2, 1.2, 1.57, 1.2, 1.2]"
+  },
+  {
+   "at": [
+    0.0,
+    9.65,
+    2.19
+   ],
+   "code": "H",
+   "room": "xa_temple.house.study",
+   "unit": "xa_temple#0",
+   "what": "ceiling: record 9.65, drawn [9.4, 9.4, 9.4, 9.4, 8.8]"
+  },
+  {
+   "at": [
+    0.0,
+    9.9,
+    0.0
+   ],
+   "code": "H",
+   "room": "xa_temple.house.shrine",
+   "unit": "xa_temple#0",
+   "what": "floor: record 9.90, drawn [10.38, 10.38, 10.38, 10.38, 10.38]"
+  },
+  {
+   "at": [
+    0.0,
+    13.7,
+    0.0
+   ],
+   "code": "H",
+   "room": "xa_temple.house.shrine",
+   "unit": "xa_temple#0",
+   "what": "ceiling: record 13.70, drawn [12.69, 12.69, 12.69, 12.69, 12.69]"
+  },
+  {
+   "at": [
+    -4.0,
+    1.2,
+    0.0
+   ],
+   "code": "U",
+   "room": "",
+   "unit": "xa_temple#0",
+   "what": "13 m2 no room claims at y 1.20, x -6..-1 z -4..5"
+  },
+  {
+   "at": [
+    3.0,
+    1.2,
+    0.0
+   ],
+   "code": "U",
+   "room": "",
+   "unit": "xa_temple#0",
+   "what": "22 m2 no room claims at y 1.20, x 1..7 z -4..5"
+  },
+  {
+   "at": [
+    0.0,
+    5.85,
+    0.0
+   ],
+   "code": "U",
+   "room": "",
+   "unit": "xa_temple#0",
+   "what": "37 m2 no room claims at y 5.85, x -6..7 z -4..5"
+  }
+ ],
+ "units": {
+  "xa_barracks#0": {
+   "pieces": 61,
+   "rooms": 8
+  },
+  "xa_bath#0": {
+   "H": 4,
+   "pieces": 27,
+   "rooms": 5
+  },
+  "xa_harbour_warehouse#0": {
+   "U": 2,
+   "pieces": 74,
+   "rooms": 5
+  },
+  "xa_harbour_warehouse#1": {
+   "U": 5,
+   "pieces": 114,
+   "rooms": 7
+  },
+  "xa_harbour_warehouse#2": {
+   "U": 2,
+   "pieces": 74,
+   "rooms": 5
+  },
+  "xa_house_turk_b_badgir#0": {
+   "H": 2,
+   "pieces": 48,
+   "rooms": 7
+  },
+  "xa_latex_house#0": {
+   "pieces": 11,
+   "rooms": 2
+  },
+  "xa_mid_b_badgir#0": {
+   "U": 2,
+   "pieces": 16,
+   "rooms": 4
+  },
+  "xa_monastery_white#0": {
+   "D": 2,
+   "F": 1,
+   "H": 2,
+   "U": 9,
+   "pieces": 51,
+   "rooms": 13
+  },
+  "xa_poor_b_badgir#0": {
+   "H": 1,
+   "pieces": 34,
+   "rooms": 7
+  },
+  "xa_rich_b#0": {
+   "H": 3,
+   "U": 5,
+   "pieces": 49,
+   "rooms": 11
+  },
+  "xa_rich_c#0": {
+   "D": 1,
+   "H": 3,
+   "R": 8,
+   "U": 1,
+   "pieces": 56,
+   "rooms": 8
+  },
+  "xa_serai#0": {
+   "H": 1,
+   "U": 9,
+   "pieces": 101,
+   "rooms": 18
+  },
+  "xa_tea_factory#0": {
+   "pieces": 21,
+   "rooms": 3
+  },
+  "xa_temple#0": {
+   "H": 4,
+   "U": 3,
+   "pieces": 29,
+   "rooms": 5
+  }
+ }
+}

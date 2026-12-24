@@ -33,7 +33,7 @@ reseed(655001);
             LOCUS.rail(F, -5.9,-7.3, -5.9,l===1?3.0:4.9, y, null, 1.0); LOCUS.rail(F, 5.9,-7.3, 5.9,4.9, y, null, 1.0); LOCUS.rail(F, -5.9,-5.9, 5.9,-5.9, y, null, 1.0);
             [-7.3,-1.2,4.9].forEach(function(z){ F.cyl(-5.95,H,z, 0.09,y-H, 0, F.pick(TIMBERC), 'timber'); F.cyl(5.95,H,z, 0.09,y-H, 0, F.pick(TIMBERC), 'timber'); }); } }
         innStairs(5.9, 7.4, 3.6, 4.9);
-        ABYSS.antenna(F, -8.6,H+3*L,-5.0, 'dish', { r:0.8 }); ABYSS.antenna(F, 8.6,H+3*L,2.0, 'mast', { h:3 }); ABYSS.billboard(F, 0,H+3*L-0.2,-9.9, 0,-1, 5,2); }
+        ABYSS.antenna(F, -8.6,H+3*L-0.2,-5.0, 'dish', { r:0.8 }); ABYSS.antenna(F, 8.6,H+3*L-0.2,2.0, 'mast', { h:3 });   /* on the top boxes' roofs (0.165 m under H+3L) */ ABYSS.billboard(F, 0,H+3*L-0.2,-9.9, 0,-1, 5,2); }
       else { /* galleried pastel wings on a rubble plinth course, flat roofs, timber galleries */
         var c=F.pick(PASTELC), band=shade(c,-0.3), D=4.2;
         [[-9.2,-1.0,D,14,PI/2],[9.2,-1.0,D,14,-PI/2],[0,-8.3,14.2,D,0]].forEach(function(wg){ F.box(wg[0],H,wg[1], wg[2],3*L,wg[3], 0, c, 'plaster'); F.box(wg[0],H,wg[1], wg[2]+0.06,0.5,wg[3]+0.06, 0, band, 'plaster');
@@ -128,7 +128,7 @@ reseed(655001);
       ABYSS.furn(F, 'abyss_crates', 14,-15, 0, { variant:1 }); ABYSS.furn(F, 'abyss_crates', 16.5,-14, 0.5, { variant:2 });
       [-8,8].forEach(function(x){ ABYSS.furn(F, 'abyss_bench', x,6, 0, { variant:1 }); ABYSS.furn(F, 'abyss_lantern_post', x*1.4,10, 0, { variant:1 }); });
       ABYSS.furn(F, 'abyss_umbrella_canopy', 10,6, 0, { variant:1 });
-      ABYSS.sign(F, 0,8.4,S+1.75, 0,1, 2.2,1.0, 'bed');
+      ABYSS.sign(F, 0,7.95,S+1.75, 0,1, 2.2,1.0, 'bed');   /* set on the gate band (its top at 7.4), not hung over the gap under the roof */
     } });
 
   /* =============================================================== LIBRARY */

@@ -1,0 +1,122 @@
+{
+ "asset": {
+  "version": "2.0",
+  "generator": "krator split_glb.py"
+ },
+ "scene": 0,
+ "scenes": [
+  {
+   "nodes": [
+    0
+   ]
+  }
+ ],
+ "nodes": [
+  {
+   "mesh": 0,
+   "name": "Props_Barrel"
+  }
+ ],
+ "meshes": [
+  {
+   "name": "Props_Barrel",
+   "primitives": [
+    {
+     "attributes": {
+      "POSITION": 0,
+      "NORMAL": 1,
+      "TEXCOORD_0": 2
+     },
+     "indices": 3,
+     "material": 0
+    }
+   ]
+  }
+ ],
+ "materials": [
+  {
+   "doubleSided": true,
+   "name": "DockTrim_Mat",
+   "pbrMetallicRoughness": {
+    "baseColorFactor": [
+     0.800000011920929,
+     0.800000011920929,
+     0.800000011920929,
+     1
+    ]
+   }
+  }
+ ],
+ "accessors": [
+  {
+   "bufferView": 0,
+   "componentType": 5126,
+   "count": 230,
+   "max": [
+    0.3272424042224884,
+    0.6142493486404419,
+    0.3272424042224884
+   ],
+   "min": [
+    -0.3272424042224884,
+    0,
+    -0.3272424042224884
+   ],
+   "type": "VEC3",
+   "byteOffset": 0
+  },
+  {
+   "bufferView": 1,
+   "componentType": 5126,
+   "count": 230,
+   "type": "VEC3",
+   "byteOffset": 0
+  },
+  {
+   "bufferView": 2,
+   "componentType": 5126,
+   "count": 230,
+   "type": "VEC2",
+   "byteOffset": 0
+  },
+  {
+   "bufferView": 3,
+   "componentType": 5123,
+   "count": 636,
+   "type": "SCALAR",
+   "byteOffset": 0
+  }
+ ],
+ "bufferViews": [
+  {
+   "buffer": 0,
+   "byteOffset": 0,
+   "byteLength": 2760,
+   "target": 34962
+  },
+  {
+   "buffer": 0,
+   "byteOffset": 2760,
+   "byteLength": 2760,
+   "target": 34962
+  },
+  {
+   "buffer": 0,
+   "byteOffset": 5520,
+   "byteLength": 1840,
+   "target": 34962
+  },
+  {
+   "buffer": 0,
+   "byteOffset": 7360,
+   "byteLength": 1272,
+   "target": 34963
+  }
+ ],
+ "buffers": [
+  {
+   "uri": "Props_Barrel.bin",
+   "byteLength": 8632
+  }
+ ]
+}

@@ -1,0 +1,15 @@
+{
+  "what": "House of the Tempest (settlements/tempest): the Sultanate monastery on the southern plateau, with whole texture packs inlined.",
+  "pages": {
+    "tempest.html": {
+      "bytes": 17301504,
+      "why": "the page takes whole texture packs without per-page key lists (15.99 MB before the 2026-12-13 hexapod and centaur fauna anatomy pass in kits/fauna, 16.01 MB after). Raised to 16.5 MB to rebuild; splitting the texture packs into sidecars or per-page lists is the real fix",
+      "raised": "2026-12-13"
+    },
+    "tempest-states.html": {
+      "bytes": 17301504,
+      "why": "the states page takes whole texture packs without per-page key lists (15.98 MB, 99% of 16 MB). Raised to 16.5 MB beside tempest.html; splitting the texture packs into sidecars or per-page lists is the real fix",
+      "raised": "2026-12-13"
+    }
+  }
+}

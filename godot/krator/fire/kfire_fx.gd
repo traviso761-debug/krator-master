@@ -286,7 +286,8 @@ func step(dt: float) -> void:
 # ---- the air: flame tongues and smoke over the active cells ------------------------------------------------------------
 
 func _make_pools() -> void:
-	_flames = _pool(MAX_FLAMES, 0, Vector2(4.5, 8.0), [KCombatFx.FLAME[0], KCombatFx.FLAME[1], KCombatFx.FLAME[2]], false)
+	# kind 4, mixed: three hard-edged licks a quad (puff.gdshaderinc); the soft additive tongue (kind 0) read as a pale column
+	_flames = _pool(MAX_FLAMES, 4, Vector2(4.5, 8.0), [KCombatFx.FLAME[0], KCombatFx.FLAME[1], KCombatFx.FLAME[2]], true)
 	_smoke = _pool(MAX_SMOKE, 1, Vector2(16.0, 16.0), [Color(0.3, 0.28, 0.26), Color(0.32, 0.3, 0.28, 0.5), Color(0.55, 0.53, 0.5)], true)
 	_light = OmniLight3D.new()
 	_light.light_color = Color(1.0, 0.55, 0.2)
@@ -308,7 +309,7 @@ func _pool(n: int, kind: int, size: Vector2, c: Array, mixb: bool) -> MultiMeshI
 	m.set_shader_parameter("c_birth", c[0])
 	m.set_shader_parameter("c_mid", c[1])
 	m.set_shader_parameter("c_death", c[2])
-	m.set_shader_parameter("energy", 1.2 if kind == 0 else 1.0)
+	m.set_shader_parameter("energy", 1.2 if kind == 0 or kind == 4 else 1.0)
 	q.material = m
 	mm.mesh = q
 	mm.instance_count = n
@@ -327,11 +328,37 @@ static func _h(k: int, s: int) -> float:
 	return float((v ^ (v >> 16)) & 0xffff) / 65535.0
 
 
-var _flame_cells: Array = []     # [[cell, tongue index], ...] chosen at the last refresh
+const WALL_N := 7                 # tongues across a cell in the front's wall
+const RESID_S := BURN_S * 1.6     # the last residual flame of a cell is out by then
+
+# [cell, tongue, 0 wall | 1 residual, spread x, spread z, cross s] chosen at the last refresh
+var _flame_cells: Array = []
 var _smoke_cells: Array = []
 
 
-## which cells burn now (flames: caught in the last BURN_S) and which smoke (the last seven minutes, one in four)
+## the way the fire crosses cell c (unit, along rising arrival) and the seconds it takes: from its neighbours' arrivals
+func _spread(c: int) -> Array:
+	var ix := c % N
+	var iz := c / N
+	var a := arrive[c]
+	var g := Vector2.ZERO
+	for d: Vector2i in [Vector2i(1, 0), Vector2i(-1, 0), Vector2i(0, 1), Vector2i(0, -1)]:
+		var jx := ix + d.x
+		var jz := iz + d.y
+		if jx < 0 or jz < 0 or jx >= N or jz >= N:
+			continue
+		var b := arrive[jz * N + jx]
+		if b > 1.0e8 or b < -1.0e8:
+			continue
+		g += Vector2(d.x, d.y) * clampf(b - a, -600.0, 600.0)
+	if g.length() < 0.001:
+		return [Vector2(1.0, 0.0), 12.0]
+	# g sums two one-sided differences an axis: about 2 x (s a cell) along the spread
+	return [g.normalized(), clampf(g.length() * 0.5, 4.0, 60.0)]
+
+
+## which cells burn now and how: the wall where the fire has just come (a line of tongues across the cell, moving with
+## it), a few residual tongues behind it (0 to 4 a cell, scattered, each out at its own time); smoke the last seven minutes
 func _refresh_pools() -> void:
 	_flame_cells = []
 	_smoke_cells = []
@@ -342,14 +369,21 @@ func _refresh_pools() -> void:
 		var tt := t - arrive[c]
 		if tt < -1.0:
 			break
-		if tt <= BURN_S:
-			for g in 4:
-				if _flame_cells.size() < MAX_FLAMES:
-					_flame_cells.append([c, g])
-			cx += x0 + (c % N) * cs
-			cz += z0 + (c / N) * cs
-			n += 1
-		elif tt <= 420.0 and _h(c, 3) < 0.3 and _smoke_cells.size() < MAX_SMOKE / 3:
+		if tt <= RESID_S:
+			var sp := _spread(c)
+			var cross: float = sp[1]
+			if tt <= cross:
+				for g in WALL_N:
+					if _flame_cells.size() < MAX_FLAMES:
+						_flame_cells.append([c, g, 0, sp[0].x, sp[0].y, cross])
+				cx += x0 + (c % N) * cs
+				cz += z0 + (c / N) * cs
+				n += 1
+			var k := mini(int(floor(pow(_h(c, 5), 1.4) * 5.0)), 4)
+			for g in k:
+				if tt <= cross + (RESID_S - cross) * _h(c, 51 + g) and _flame_cells.size() < MAX_FLAMES:
+					_flame_cells.append([c, g, 1, sp[0].x, sp[0].y, cross])
+		if tt > 8.0 and tt <= 420.0 and _h(c, 3) < 0.3 and _smoke_cells.size() < MAX_SMOKE / 3:
 			_smoke_cells.append(c)
 	if n > 0:
 		_light.position = Vector3(cx / n, float(height.call(cx / n, cz / n)) + 22.0 if height.is_valid() else 22.0, cz / n)
@@ -359,18 +393,39 @@ func _refresh_pools() -> void:
 func _animate_pools(_dt: float) -> void:
 	var fm := _flames.multimesh
 	var i := 0
+	var fh := flame_h / 12.0
 	for e: Array in _flame_cells:
 		var c := int(e[0])
 		var g := int(e[1])
+		var dir := Vector2(float(e[3]), float(e[4]))
+		var cross := float(e[5])
 		var tt := t - arrive[c]
-		var px := x0 + (c % N) * cs + (_h(c, 11 + g) - 0.5) * cs
-		var pz := z0 + (c / N) * cs + (_h(c, 17 + g) - 0.5) * cs
-		var gy := float(height.call(px, pz)) if height.is_valid() else ground[c]
-		# a tongue's life cycles fast; its height swells as the cell catches and dies down as it burns out
-		var swell := clampf((tt + 1.0) / 4.0, 0.0, 1.0) * (1.0 - smoothstep(BURN_S * 0.6, BURN_S, tt))
-		var s := (0.6 + 0.9 * _h(c, 23 + g)) * (0.4 + 0.9 * swell) * (flame_h / 12.0)
-		fm.set_instance_transform(i, Transform3D(Basis().scaled(Vector3(s, s, s)), Vector3(px, gy - 0.3, pz)))
-		fm.set_instance_custom_data(i, Color(0.0, fposmod(Time.get_ticks_msec() * 0.0011 + _h(c, 29 + g), 1.0), _h(c, 31 + g), 0.0))
+		var ctr := Vector2(x0 + (c % N) * cs, z0 + (c / N) * cs)
+		var p := ctr
+		var sx := 1.0
+		var sy := 1.0
+		if int(e[2]) == 0:
+			# the wall: a line across the spread, crossing the cell as the fire does; wide tongues that overlap
+			var along := (-0.5 + clampf(tt / cross, 0.0, 1.0)) * cs + (_h(c, 13 + g) - 0.5) * 2.5
+			var across := (-0.6 + 1.2 * (float(g) + 0.5) / float(WALL_N) + (_h(c, 19 + g) - 0.5) * 0.08) * cs
+			p = ctr + dir * along + Vector2(-dir.y, dir.x) * across
+			var rise := clampf((tt + 1.0) / 2.5, 0.0, 1.0) * (1.0 - 0.35 * smoothstep(cross * 0.7, cross, tt))
+			sy = (1.0 + 0.6 * _h(c, 23 + g)) * rise * fh
+			sx = sy * (1.4 + 0.5 * _h(c, 27 + g))
+		else:
+			# a residual tongue: clustered round a spot of the cell or loose in it, small to large, out at its own time
+			var spot := ctr + (Vector2(_h(c, 61), _h(c, 62)) - Vector2(0.5, 0.5)) * cs * 0.7
+			var loose := _h(c, 63 + g) < 0.4
+			var off := (Vector2(_h(c, 11 + g), _h(c, 17 + g)) - Vector2(0.5, 0.5)) * cs * (1.0 if loose else 0.35)
+			p = (ctr if loose else spot) + off
+			var die := cross + (RESID_S - cross) * _h(c, 51 + g)
+			var r := _h(c, 23 + g)
+			sy = (0.2 + 1.0 * r * r) * (1.0 - smoothstep(die - 6.0, die, tt)) * fh
+			sx = sy * (0.7 + 0.7 * _h(c, 27 + g))
+		var gy := float(height.call(p.x, p.y)) if height.is_valid() else ground[c]
+		# (each quad sunk by its own share of its height: the feet of neighbouring quads never line up)
+		fm.set_instance_transform(i, Transform3D(Basis().scaled(Vector3(sx, sy, sx)), Vector3(p.x, gy - 0.3 - sy * 8.0 * 0.12 * _h(c, 37 + g), p.y)))
+		fm.set_instance_custom_data(i, Color(0.0, fposmod(Time.get_ticks_msec() * 0.0011 + _h(c, 29 + g), 1.0), _h(c, 31 + g + 7 * int(e[2])), 1.0 if int(e[2]) == 0 else 0.0))
 		i += 1
 	fm.visible_instance_count = i
 	var sm := _smoke.multimesh

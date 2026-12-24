@@ -1,0 +1,152 @@
+{
+ "counts": {
+  "D": 0,
+  "F": 0,
+  "H": 5,
+  "P": 0,
+  "R": 0,
+  "U": 4
+ },
+ "findings": [
+  {
+   "at": [
+    -2.31,
+    0.5,
+    0.0
+   ],
+   "code": "H",
+   "room": "xa_andean_poor.house.kitchen",
+   "unit": "xa_andean_poor#0",
+   "what": "floor: record 0.50, drawn [0.5, 0.5, 0.5, 1.04, 0.5]"
+  },
+  {
+   "at": [
+    -2.31,
+    3.5,
+    0.0
+   ],
+   "code": "H",
+   "room": "xa_andean_poor.house.kitchen",
+   "unit": "xa_andean_poor#0",
+   "what": "ceiling: record 3.50, drawn [3.5, 3.21, 3.5, 6.7, 3.5]"
+  },
+  {
+   "at": [
+    0.0,
+    10.2,
+    0.0
+   ],
+   "code": "H",
+   "room": "xa_mid_a.house.bedroom2",
+   "unit": "xa_mid_a#0",
+   "what": "ceiling: record 10.20, drawn [9.6, 9.6, 9.6, 9.6, 9.6]"
+  },
+  {
+   "at": [
+    1.0,
+    0.6,
+    3.0
+   ],
+   "code": "U",
+   "room": "",
+   "unit": "xa_mid_a#0",
+   "what": "5 m2 no room claims at y 0.60, x -1..4 z 3..4"
+  },
+  {
+   "at": [
+    0.0,
+    0.5,
+    -1.49
+   ],
+   "code": "H",
+   "room": "xa_poor_a.house.store",
+   "unit": "xa_poor_a#0",
+   "what": "floor: record 0.50, drawn [0.5, 0.87, 0.5, 0.5, 0.5]"
+  },
+  {
+   "at": [
+    -4.0,
+    0.5,
+    -1.0
+   ],
+   "code": "U",
+   "room": "",
+   "unit": "xa_poor_a#0",
+   "what": "6 m2 no room claims at y 0.50, x -4..-3 z -3..3"
+  },
+  {
+   "at": [
+    3.0,
+    0.5,
+    -1.0
+   ],
+   "code": "U",
+   "room": "",
+   "unit": "xa_poor_a#0",
+   "what": "4 m2 no room claims at y 0.50, x 3..4 z -2..2"
+  },
+  {
+   "at": [
+    0.0,
+    8.4,
+    0.0
+   ],
+   "code": "H",
+   "room": "xa_poor_b.unit2.store",
+   "unit": "xa_poor_b#0",
+   "what": "ceiling: record 8.40, drawn [7.9, 7.9, 7.9, 7.9, 7.9]"
+  },
+  {
+   "at": [
+    0.0,
+    6.4,
+    -1.0
+   ],
+   "code": "U",
+   "room": "",
+   "unit": "xa_warehouse#0",
+   "what": "76 m2 no room claims at y 6.40, x -9..10 z -2..2"
+  }
+ ],
+ "units": {
+  "xa_andean_poor#0": {
+   "H": 2,
+   "pieces": 19,
+   "rooms": 4
+  },
+  "xa_barracks#0": {
+   "pieces": 61,
+   "rooms": 8
+  },
+  "xa_granary#0": {
+   "pieces": 5,
+   "rooms": 1
+  },
+  "xa_mid_a#0": {
+   "H": 1,
+   "U": 1,
+   "pieces": 20,
+   "rooms": 5
+  },
+  "xa_poor_a#0": {
+   "H": 1,
+   "U": 2,
+   "pieces": 9,
+   "rooms": 3
+  },
+  "xa_poor_b#0": {
+   "H": 1,
+   "pieces": 32,
+   "rooms": 7
+  },
+  "xa_warehouse#0": {
+   "U": 1,
+   "pieces": 17,
+   "rooms": 3
+  },
+  "xa_workshop#0": {
+   "pieces": 13,
+   "rooms": 3
+  }
+ }
+}

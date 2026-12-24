@@ -263,7 +263,7 @@ def _seal_dalab(spec):
 
     ordered = _ancients_foundation_files(include_vern=True, include_hl=True) + [
         os.path.join(ROOT, 'core', 'modhouse', '10-core-modhouse.js'),
-    ] + [
+    ] + [os.path.join(ROOT, 'core', 'modhouse', mf) for mf in _kp.MODHOUSE_HELPERS] + [
         os.path.join(dl_kit, 'src', fn) for fn in (
             '69d-dalab-mat.js', '69e-dalab-helpers.js',
             '70-dalab-dwellings.js', '71-dalab-trade.js', '71c-dalab-town.js',
@@ -1159,7 +1159,6 @@ def _seal_iziz_capital(spec):
     kit_id = spec['id']
     iz_src = os.path.join(ROOT, 'settlements', 'iziz', 'src')
     anc_src = os.path.join(ROOT, 'kits', 'ancients', 'src')
-    iv_extra = os.path.join(ROOT, 'kits', 'iziz-vernacular', 'extra', '75-vern-hamlet-extra.js')
 
     ordered = _ancients_foundation_files(include_vern=True, include_hl=True) + [
         os.path.join(ROOT, 'kits', 'iziz-vernacular', 'src', '71-vern-trade.js'),
@@ -1179,7 +1178,6 @@ def _seal_iziz_capital(spec):
         os.path.join(iz_src, '89-lab.js'),
         os.path.join(iz_src, '75-hotel.js'),
         os.path.join(iz_src, '75-port-embassy.js'),
-        os.path.join(iv_extra),
         os.path.join(iz_src, '76-campus.js'),
         os.path.join(iz_src, '76-port-chapterhouse.js'),
         os.path.join(iz_src, '77-anc-guilds.js'),
@@ -1206,6 +1204,7 @@ def _seal_iziz_capital(spec):
 reportErr = function (m) { _KP_ERRS.push(String(m).slice(0, 500)); };
 if (typeof VERN !== "undefined" && VERN) VERN.interiors = true;
 var _IZ_SHARED = {};
+var IZS_HOLLOW;   /* undefined but while the arena is built (_izProto): the kit's families read it by name */
 function _izClear() {
   if (typeof KIT !== "undefined" && KIT.order) KIT.order.forEach(function (n) { KIT.items[n].length = 0; KIT.meshes[n] = null; });
   KOFF = [0, 0, 0]; KXF = null;
@@ -1222,8 +1221,7 @@ function _izBake(G) {
 
 var _IZ_VERN_KEYS = [
   "port_voth_embassy", "port_order_chapterhouse",
-  "anc_salvagers_guild", "anc_mercenary_guild",
-  "vern_shrine", "vern_sawpit"
+  "anc_salvagers_guild", "anc_mercenary_guild"
 ];
 
 var _IZ_EXTRA = {
@@ -1397,7 +1395,13 @@ function _izProto(key, v, o) {
       if (d.trans) {
         TRANS.root = null; TRANS.groups.length = 0;
         var mode = d.trans.modes[(v | 0) % d.trans.modes.length];
-        TRANS.place(G, d.trans.kind, mode, 0, 0, 0, 1, 8800 + (v | 0), null, 0);
+        /* the arena as the city builds it (settlements/iziz targets/city 90a): at 0.82, the scale its ring of bays and aisles
+           (78u, the interiors item's 48 x 0.82) are drawn at, and hollow (IZS_HOLLOW.arena: the four portals cut through
+           the shell and the passages under the stands opened), so the gates lead to the floor and the aisles to the seats */
+        var _isArena = d.trans.kind === "arena";
+        if (_isArena) IZS_HOLLOW = { arena: true };   /* the closure's own (declared at the tail's head): the bundle's globalThis is a proxy the kit's bare name never reads */
+        try { TRANS.place(G, d.trans.kind, mode, 0, 0, 0, _isArena ? 0.82 : 1, 8800 + (v | 0), null, 0); }
+        finally { IZS_HOLLOW = undefined; }
         if (d.trans.kind === "temple" && VERN.defs.iziz_temple_ix) VERN.place(G, "iziz_temple_ix", 0, 0, 0, { y: 0, v: 0 });
         if (d.trans.kind === "arena" && VERN.defs.iziz_arena_ix) VERN.place(G, "iziz_arena_ix", 0, 0, 0, { y: 0, v: 0 });
         TRANS.root = null; TRANS.groups.length = 0;
@@ -2071,6 +2075,10 @@ def _seal_tabisti_desert(spec):
     wrap = (
         '/* KRATOR_KITS bundle: %s (skipped_kits_sealers.py) */%s' % (kit_id, NL) +
         IIFE_OPEN + WINDOW_PROXY_HEAD + _concat_ordered(pre_files) + tb_closure +
+        # the kit's MAT lives in the closure, out of STAMP_MATS_JS's reach: stamp each material's family here, so the pack's
+        # surfaces carry it (Godot hydrates them from the tabisti texture pack by family)
+        '(function () { var M = (_TBK && _TBK.MAT) || {}; Object.keys(M).forEach(function (fk) { var m = M[fk];' +
+        ' if (m && m.isMaterial && m.userData && !m.userData.fam) m.userData.fam = fk; }); })();' + NL +
         'function _tbdDims() {' + NL +
         '  var raw = _TBK.dims() || {}, out = {};' + NL +
         '  Object.keys(raw).forEach(function (k) {' + NL +
@@ -2159,6 +2167,192 @@ def _seal_pylon_ancients(spec):
 
 
 # ==============================================================================
+# ENGINE BAND KITS (kits/salt-thirsters, tin-skulls, dust-devils, archmen, hullfall: core/engine + core/modhouse records)
+# ==============================================================================
+def _seal_engine_band(spec):
+    """A standalone kit on core/engine whose houses are core/modhouse records (88p/88q) drawn by its own 88r/88s, with the
+    band's camp rows from core/camp (its build.py CORE_DIRS and CAMP_OPTIN). kit_pack's core-engine sealer reads its src/ in
+    place; this adds what that sealer does not load by default: core/modhouse and its helpers, core/space, core/tags, core/ruins,
+    core/camp and the band's opt-in camp file (spec['camp_optin'])."""
+    mh = ['core/modhouse/10-core-modhouse.js', 'core/modhouse/20-modhouse-donors.js'] + \
+        ['core/modhouse/' + m for m in _kp.MODHOUSE_HELPERS]
+    extra = mh + ['core/space/20-core-space.js'] + list(spec.get('camp_optin', ())) + list(spec.get('extra_src', ()))
+    s = dict(spec, extra_src=extra, needs_door_tags=True, needs_ruins=True, needs_camp=spec.get('camp', True))
+    return _kp._seal_core_engine(s)
+
+
+def _seal_vern_extra(spec):
+    """A vernacular kit's own seal (spec['base_mode']: kit_pack's _seal_vernacular branch) with the extra files a band's page
+    adds (spec['extra_files']: {page fragment name: repo path}), concatenated in the page's filename order. For the highland
+    bands drawn on the highlands sheet (kits/highlands/build.py --reivers, --lake-pirates): their records, planners, drawers and
+    the shared outlaw HQ and pirate cove rows from core/camp; spec['key_filter'] keeps the band's own defs."""
+    extra = {k: os.path.join(ROOT, *v.split('/')) for k, v in spec['extra_files'].items()}
+    orig = _kp._concat_bound
+
+    def _with_extra(files):
+        m = {os.path.basename(p): p for p in files}
+        m.update(extra)
+        # core/camp and core/ruins write their namespace through globalThis (the window proxy): declare them in the closure first,
+        # as kit_pack's core-engine head does, so the files' bare KCAMP / KRUINS reads find them
+        shim = 'var KCAMP = _KP_WIN.KCAMP || {}; _KP_WIN.KCAMP = KCAMP; var KRUINS = _KP_WIN.KRUINS || {}; _KP_WIN.KRUINS = KRUINS;' + NL
+        return shim + orig([m[k] for k in sorted(m)])
+
+    _kp._concat_bound = _with_extra
+    try:
+        js, sources = _kp._seal_vernacular(dict(spec, vern_mode=spec['base_mode']))
+    finally:
+        _kp._concat_bound = orig
+    return js, list(sources) + [rel(p) for p in extra.values()]
+
+
+def _seal_yuni_frontier(spec):
+    """The Yuni SE-basin frontier sheet (kits/yuni build.py --frontier: the engine plus yunikit.FRONTIER, never FILES):
+    the 'yuni' lineage reads the four house files 56-59 for its pieces, so this reads the frontier files in their
+    place (the frontier material families basalt/rammed/turf/felt live in 05-palette.js); FRONTIER rides as 56-mid.js,
+    57-59 read empty."""
+    kdir = os.path.join(ROOT, 'kits', 'yuni')
+    if kdir not in sys.path:
+        sys.path.insert(0, kdir)
+    import yunikit
+    # the frontier record (59f) builds on KMODHOUSE: core/modhouse goes first, as on the sheet (CORE_MODULES)
+    mh = [os.path.join(ROOT, 'core', 'rand', '08-core-rand.js')] + [os.path.join(ROOT, 'core', 'modhouse', f) for f in ('10-core-modhouse.js', '20-modhouse-donors.js') + tuple(_kp.MODHOUSE_HELPERS)]
+    body = mh + [yunikit.path(f) for f in yunikit.FRONTIER if f not in spec.get('skip_files', ())]
+    swap = {os.path.normcase(yunikit.path('56-mid.js')): body,
+            os.path.normcase(yunikit.path('57-poor.js')): [], os.path.normcase(yunikit.path('58-rich.js')): [],
+            os.path.normcase(yunikit.path('59-civic.js')): []}
+    for part in _kp.LOCUS_PARTS.get('59-civic.js', []):   # the civic file's split parts, appended after it
+        swap[os.path.normcase(yunikit.path(part))] = []
+    orig = _kp.rd
+
+    def _rd(p, *a, **k):
+        n = os.path.normcase(os.path.abspath(p))
+        if n in swap:
+            out = []
+            for f in swap[n]:
+                out.append('/* ---- %s ---- */%s%s%s;' % (rel(f), NL, orig(f), NL))
+                if f.endswith('08-core-rand.js'):   # it writes window.KRAND; KMODHOUSE reads the name
+                    out.append('var KRAND = (typeof window !== "undefined" ? window : globalThis).KRAND;')
+                if f.endswith('59h-yu-frontier-houses.js'):   # it exports through globalThis (the bundle's proxy); 59k reads the name
+                    out.append('var yfmodDraw = (typeof yfmodDraw === "function") ? yfmodDraw : globalThis.yfmodDraw;')
+            return NL.join(out)
+        return orig(p, *a, **k)
+    _kp.rd = _rd
+    try:
+        js, sources = _kp._seal_yuni_family(dict(spec, yuni_mode='yuni'))
+    finally:
+        _kp.rd = orig
+    if spec.get('key_filter'):   # the yuni lineage keeps every ASSET with no `kit`; narrow it to the spec's keys
+        m0 = 'function _ykMatch(A) { return !A.kit; }'
+        if js.count(m0) != 1:
+            raise RuntimeError('yuni_frontier: the yuni match function moved; update the key filter')
+        js = js.replace(m0, 'function _ykMatch(A) { return !A.kit && %s.test(A.key); }' % json.dumps(spec['key_filter']).join(['new RegExp(', ')']))
+    keep = [s for s in sources if not re.search(r'kits/yuni/src/5[6-9]-', s)]
+    return js, keep + [rel(f) for f in body]
+
+
+def _seal_xanadu_bandits(spec):
+    """The Black Ninth's camp kit (kits/xanadu build.py --bandits, PLAN-BANDITS.md): the xanadu bundle with the temples' files
+    (temples=True: the tower stands on the temple plan) plus the bandits' own (XB), core/camp's outlaw HQ contract, the
+    Vernacular's hollow bodies and the sheet's tags, as the bandits page lists them; its fixed pieces (xb_*) pass the dims filter."""
+    xdir = os.path.join(ROOT, 'kits', 'xanadu')
+    add = {f: os.path.join(xdir, 'extra', f) for f in spec['xb_files']}
+    add.update({k: os.path.join(ROOT, *v.split('/')) for k, v in spec['extra_files'].items()})
+    orig = _kp._load_mod
+
+    def _load(name, path):
+        m = orig(name, path)
+        if name == '_xa_kit_bundle':
+            f0 = m.files
+
+            def _files(*a, **k):
+                fs = f0(*a, **k)
+                have = {os.path.basename(p): p for p in fs}
+                have.update(add)
+                return [have[f] for f in sorted(have)]
+            m.files = _files
+            d0 = "if (!/^xa_/.test(k)) return;"
+            if m.TAIL.count(d0) != 1:
+                raise RuntimeError('xanadu_bandits: xakDims moved; update the dims filter')
+            m.TAIL = m.TAIL.replace(d0, "if (!/^(xa|xb)_/.test(k)) return;")
+            # core/camp writes KCAMP as a bare name: give the closure one, shared with the kit's shadow window
+            m.HEAD = m.HEAD + NL + ('var KCAMP = (typeof XAK_WIN !== "undefined" && XAK_WIN.KCAMP) || {}; '
+                                    'if (typeof XAK_WIN !== "undefined") XAK_WIN.KCAMP = KCAMP;') + NL
+        return m
+    _kp._load_mod = _load
+    try:
+        js, sources = _kp._seal_xanadu(dict(spec, temples=True, hollow=True))
+    finally:
+        _kp._load_mod = orig
+    return js, list(sources) + [rel(p) for p in add.values()]
+
+
+def _seal_fellbands(spec):
+    """The Fellgang raider bands' fell-fire pieces (kits/tungang PLAN-FELLBANDS.md FB2: opt/51r, fg-ff-*), on the tungang bundle
+    (tungang_bundle.files leaves opt/ out but the modular houses): the pieces' file rides in, the dims keep only the spec's keys."""
+    tdir = os.path.join(ROOT, 'kits', 'tungang')
+    if tdir not in sys.path:
+        sys.path.insert(0, tdir)
+    import tungang_bundle
+    add = {os.path.basename(p): os.path.join(ROOT, *p.split('/')) for p in spec['extra_src']}
+    f0 = tungang_bundle.files
+
+    def _files(*a, **k):
+        fs = f0(*a, **k)
+        fs.update(add)
+        return fs
+    tungang_bundle.files = _files
+    try:
+        js, sources = _kp._seal_tungang(spec)
+    finally:
+        tungang_bundle.files = f0
+    d0 = 'var d = D[k]; if (!d) return;'
+    if js.count(d0) != 1:
+        raise RuntimeError('fellbands: _tgDims moved; update the key filter')
+    js = js.replace(d0, 'var d = D[k]; if (!d || !new RegExp(%s).test(k)) return;' % json.dumps(spec['key_filter']))
+    # _seal_tungang registers as 'tungang': this pack registers under its own id
+    for r0, r1 in (('{ id: "tungang", name:', '{ id: %s, name:' % json.dumps(spec['id'])),
+                   ('KRATOR_KITS.register("tungang", _API)', 'KRATOR_KITS.register(%s, _API)' % json.dumps(spec['id']))):
+        if js.count(r0) != 1:
+            raise RuntimeError('fellbands: the tungang registration moved; update the rename')
+        js = js.replace(r0, r1)
+    f1 = 'var fd = TG.fg.dims() || {}; Object.keys(fd).forEach(function (k) { if (!out[k]) out[k] = fd[k]; });'
+    if js.count(f1) == 1:
+        js = js.replace(f1, 'var fd = TG.fg.dims() || {}; Object.keys(fd).forEach(function (k) { if (!out[k] && new RegExp(%s).test(k)) out[k] = fd[k]; });' % json.dumps(spec['key_filter']))
+    return js, list(sources) + [rel(p) for p in add.values()]
+
+
+def _seal_ifrilen(spec):
+    """The Ifrilen's camp (BF-14, kits/eastern-abyssal PLAN-IFRILEN.md IF3): extra/65t's ASSETs (kit 'abyss', keys ifr_*) on the
+    Eastern Abyssal bundle (yuni lineage, abyss mode); 65t sits outside abysskit.FILES, so it is added for this seal only."""
+    adir = os.path.join(ROOT, 'kits', 'eastern-abyssal')
+    if adir not in sys.path:
+        sys.path.insert(0, adir)
+    import abysskit
+    extra = {os.path.basename(p): os.path.join(ROOT, *p.split('/')) for p in spec['extra_src']}
+    f0, p0 = abysskit.FILES, abysskit.path
+    abysskit.FILES = sorted(list(f0) + list(extra))
+    abysskit.path = lambda f: extra[f] if f in extra else p0(f)
+    try:
+        js, sources = _kp._seal_yuni_family(dict(spec, yuni_mode='abyss'))
+    finally:
+        abysskit.FILES, abysskit.path = f0, p0
+    m0 = 'function _ykMatch(A) { return Array.isArray(A.kit) ? A.kit.indexOf("abyss") >= 0 : A.kit === "abyss"; }'
+    if js.count(m0) != 1:
+        raise RuntimeError('ifrilen: the abyss match function moved; update the key filter')
+    js = js.replace(m0, 'function _ykMatch(A) { return (Array.isArray(A.kit) ? A.kit.indexOf("abyss") >= 0 : A.kit === "abyss") && new RegExp(%s).test(A.key); }'
+                    % json.dumps(spec['key_filter']))
+    return js, list(sources) + [rel(p) for p in extra.values() if rel(p) not in sources]
+
+
+_HL_BAND_BASE = {
+    '10-core-modhouse.js': 'core/modhouse/10-core-modhouse.js',
+    '88o9-nb-hulk-record.js': 'kits/north-basin/src/40-nb-hulk-record.js',
+    '88o7-core-ruins.js': 'core/ruins/20-core-ruins.js',
+    '88o8-core-ruins-host.js': 'core/ruins/21-core-ruins-host.js',
+}
+
+
+# ==============================================================================
 # MASTER REGISTRY OF NEW KITS (MATCHING tools/kit_pack.py KITS SCHEMA)
 # ==============================================================================
 NEW_KITS = [
@@ -2183,6 +2377,9 @@ NEW_KITS = [
         'sealer': 'dalab',
         'pack': 'dalab',
         'trades_file': 'kits/dalab/src/77-dalab-trades.js',
+        # the modular houses' seed menu (core/modhouse/PROPOSALS.md P3; kits/dalab/mod-record.json, kits/dalab/mod-p.js)
+        'mod_record': 'kits/dalab/mod-record.json',
+        'mod_variants': 24,
         'defaultDoorH': 2.4,
         'access': 'ground',
     },
@@ -2319,6 +2516,8 @@ NEW_KITS = [
         'sealer': 'xanadu_settlement',
         'pack': 'qiblai',
         'needs_qiblai': True,
+        'needs_hollow_xak': True,
+        'interior_sets': ['qiblai', 'viridian'],
         'extra_files': (
             'settlements/viridian/src/89qv-vt-works.js',
             'settlements/viridian/src/89qw-vt-estate.js',
@@ -2544,6 +2743,237 @@ NEW_KITS = [
         'defaultDoorH': 2.8,
         'access': 'ground',
     },
+    # Outlaw bands on core/engine (core/region/BANDITS-PIRATES-BOUNTIES-SCOPE.md): the band's shacks and its HQ's fixed pieces
+    {
+        'id': 'salt-thirsters',
+        'name': 'Salt-Thirsters (BF-05) Culvert HQ & Sub-Camp Shacks',
+        'culture': 'saltthirster',
+        'lineage': 'core_engine',
+        'sealer': 'engine_band',
+        'dir': 'kits/salt-thirsters',
+        'pack': 'salt-thirsters',
+        'camp_optin': ['core/camp/outlaws/54-camp-salt-thirsters.js'],
+        'defaultDoorH': 2.2,
+        'access': 'ground',
+    },
+    {
+        'id': 'tin-skulls',
+        'name': 'Tin-Skulls (BF-07) Crashed Launch Segment HQ & Wreck Shacks',
+        'culture': 'tinskull',
+        'lineage': 'core_engine',
+        'sealer': 'engine_band',
+        'dir': 'kits/tin-skulls',
+        'pack': 'tin-skulls',
+        'defaultDoorH': 2.2,
+        'access': 'ground',
+    },
+    {
+        'id': 'dust-devils',
+        'name': 'Dust-Devils (BF-12) Free Dasri Raider Camp',
+        'culture': 'dustdevil',
+        'lineage': 'core_engine',
+        'sealer': 'engine_band',
+        'dir': 'kits/dust-devils',
+        'pack': 'dust-devils',
+        'defaultDoorH': 2.2,
+        'access': 'ground',
+    },
+    # Highland bands on the highlands sheet (kits/highlands/build.py --reivers, --lake-pirates)
+    {
+        'id': 'highland-reivers',
+        'name': 'Red-Chalk Reivers (BF-04) Bastles, Peels, Code Pieces & Hold',
+        'culture': 'rustic',
+        'lineage': 'vernacular',
+        'sealer': 'vern_extra',
+        'base_mode': 'highlands-rustic',
+        'pack': 'highlands',
+        'key_filter': r'^rv_(house_|code$|lieup$|hold$)',
+        'extra_files': dict(_HL_BAND_BASE, **{
+            '88o1-camp-camp-cultures.js': 'core/camp/10-camp-cultures.js',
+            '88o2-camp-camp-census.js': 'core/camp/20-camp-census.js',
+            '88o3-camp-camp-pitch.js': 'core/camp/30-camp-pitch.js',
+            '88o4-camp-camp-outlaw.js': 'core/camp/50-camp-outlaw.js',
+            '88o5-camp-camp-outlaw-hq.js': 'core/camp/52-camp-outlaw-hq.js',
+            '88o6-camp-reivers.js': 'core/camp/outlaws/54-camp-reivers.js',
+            '88p-hl-rv-mod-record.js': 'kits/highlands/extra/88p-hl-rv-mod-record.js',
+            '88q-hl-rv-mod-plan.js': 'kits/highlands/extra/88q-hl-rv-mod-plan.js',
+            '88r-hl-rv-draw.js': 'kits/highlands/extra/88r-hl-rv-draw.js',
+            '88s-hl-rv-code.js': 'kits/highlands/extra/88s-hl-rv-code.js',
+            '88u-hl-rv-hold.js': 'kits/highlands/extra/88u-hl-rv-hold.js',
+        }),
+        'defaultDoorH': 2.2,
+        'access': 'ground',
+    },
+    {
+        'id': 'lake-pirates',
+        'name': 'Lake Reavers (PF-07) & Bargewreckers (PF-08) Houses, Pieces & Coves',
+        'culture': 'rustic',
+        'lineage': 'vernacular',
+        'sealer': 'vern_extra',
+        'base_mode': 'highlands-rustic',
+        'pack': 'highlands',
+        'key_filter': r'^(lr|bw)_',
+        'extra_files': dict(_HL_BAND_BASE, **{
+            '12b9-core-space.js': 'core/space/20-core-space.js',
+            '12c0-camp-cultures.js': 'core/camp/10-camp-cultures.js',
+            '12c1-camp-census.js': 'core/camp/20-camp-census.js',
+            '12c1p-camp-pitch.js': 'core/camp/30-camp-pitch.js',
+            '12c2-camp-outlaw.js': 'core/camp/50-camp-outlaw.js',
+            '12c3-camp-outlaw-hq.js': 'core/camp/52-camp-outlaw-hq.js',
+            '12c4-camp-pirate-cove.js': 'core/camp/53-camp-pirate-cove.js',
+            '12c5-camp-lake-pirates.js': 'core/camp/pirates/54-camp-lake-pirates.js',
+            '88p-hl-fr-mod-record.js': 'kits/highlands/extra/88p-hl-fr-mod-record.js',
+            '88p5-hl-lr-mod-record.js': 'kits/highlands/extra/88p-hl-lr-mod-record.js',
+            '88p6-hl-bw-mod-record.js': 'kits/highlands/extra/88p-hl-bw-mod-record.js',
+            '88q-hl-fr-mod-plan.js': 'kits/highlands/extra/88q-hl-fr-mod-plan.js',
+            '88q-hl-lp-plan.js': 'kits/highlands/extra/88q-hl-lp-plan.js',
+            '88r-hl-fr-mod-houses.js': 'kits/highlands/extra/88r-hl-fr-mod-houses.js',
+            '88r-hl-lp-draw.js': 'kits/highlands/extra/88r-hl-lp-draw.js',
+            '88s-hl-lp-pieces.js': 'kits/highlands/extra/88s-hl-lp-pieces.js',
+            '88u-hl-lp-cove.js': 'kits/highlands/extra/88u-hl-lp-cove.js',
+        }),
+        'defaultDoorH': 2.2,
+        'access': 'ground',
+    },
+    # Web-only culture kits on the same engine template
+    {
+        'id': 'archmen',
+        'name': 'Archmen (Ba-Aatzi) Rainforest, River & Lake Houses',
+        'culture': 'archmen',
+        'lineage': 'core_engine',
+        'sealer': 'engine_band',
+        'dir': 'kits/archmen',
+        'pack': 'archmen',
+        'camp': False,
+        'defaultDoorH': 2.3,
+        'access': 'ground',
+    },
+    {
+        'id': 'hullfall',
+        'name': 'Hullfall Station-Crater Scrap Village (Dasri)',
+        'culture': 'hullfall',
+        'lineage': 'core_engine',
+        'sealer': 'engine_band',
+        'dir': 'kits/hullfall',
+        'pack': 'hullfall',
+        'extra_src': ['kits/tin-skulls/src/40-ts-kit.js'],   # the Tin-Skulls toolkit, read in place (its build.py TS_IN_PLACE)
+        'defaultDoorH': 2.3,
+        'access': 'ground',
+    },
+    # The Glass-Eaters (BF-06, kits/yuni PLAN-GLASS-EATERS.md): GEMOD houses and the HQ's fixed pieces on the frontier sheet
+    {
+        'id': 'glass-eaters',
+        'name': 'Glass-Eaters (BF-06) Frontier Outlaw Houses & HQ',
+        'culture': 'yuni',
+        'lineage': 'yuni',
+        'sealer': 'yuni_frontier',
+        'pack': 'yuni',
+        'key_filter': r'^yu_ge_',
+        'defaultDoorH': 2.2,
+        'access': 'ground',
+    },
+    # The Black Ninth (BF-11, kits/xanadu PLAN-BANDITS.md): the camp houses, the Tower of the Ninth Spoke and the fixed pieces
+    {
+        'id': 'xanadu-bandits',
+        'name': 'Black Ninth Bandit Camp (Xanadu, BF-11)',
+        'culture': 'xanadu',
+        'lineage': 'xanadu',
+        'sealer': 'xanadu_bandits',
+        'dir': 'kits/xanadu',
+        'pack': 'xanadu',
+        'key_filter': r'^(xa_xb_|xb_)',
+        'xb_files': ['88xe-xb-mat.js', '88ze-xb-mod-record.js', '88zf-xb-mod-parts.js', '88zg-xb-mod-houses.js', '88zgt-xb-tower.js',
+                     '88zh-xb-fixed.js', '88zi-xb-camp.js', '88zj-xb-hq.js', '88zk-xb-monastery.js'],
+        'extra_files': {'20-modhouse-donors.js': 'core/modhouse/20-modhouse-donors.js',
+                        '62a-camp-cultures.js': 'core/camp/10-camp-cultures.js', '62b-camp-census.js': 'core/camp/20-camp-census.js',
+                        '62c-camp-outlaw.js': 'core/camp/50-camp-outlaw.js', '62d-camp-outlaw-hq.js': 'core/camp/52-camp-outlaw-hq.js',
+                        '69e-vern-hollow.js': 'kits/iziz-vernacular/src/69e-vern-hollow.js'},
+        'defaultDoorH': 2.4,
+        'access': 'ground',
+    },
+    # The Fellgang raider bands' fell-fires (kits/tungang PLAN-FELLBANDS.md FB0-FB5): the fastness's pieces (opt/51r)
+    {
+        'id': 'fellbands',
+        'name': 'Fellgang Raider Bands: the Fell-Fire',
+        'culture': 'tungang',
+        'lineage': 'core_engine',
+        'sealer': 'fellbands',
+        'dir': 'kits/tungang',
+        'pack': 'tungang',
+        'key_filter': r'^fg-ff-',
+        'extra_src': ['kits/tungang/opt/51r-fg-ff-pieces.js'],
+        'defaultDoorH': 2.2,
+        'access': 'ground',
+    },
+    # The Ifrilen, the Red Frills (BF-14, kits/eastern-abyssal PLAN-IFRILEN.md): the camp and lie-up pieces (extra/65t)
+    {
+        'id': 'ifrilen',
+        'name': 'Ifrilen Camp (the Red Frills, BF-14)',
+        'culture': 'eastabyss',
+        'lineage': 'yuni',
+        'sealer': 'ifrilen',
+        'dir': 'kits/eastern-abyssal',
+        'pack': 'locus',
+        'trades_dir': 'settlements/locus',
+        'key_filter': r'^ifr_',
+        'extra_src': ['kits/eastern-abyssal/extra/65t-ifr-camp.js'],   # the abyss mode reads kits/locus 64 (the LOCUS.* helpers) itself
+        'defaultDoorH': 2.3,
+        'access': 'ground',
+    },
+    # North-Basin & SE-Basin frontier homestead kits (kits/yuni, kits/highlands, kits/dilihan --frontier)
+    {
+        'id': 'yuni-frontier',
+        'name': 'Yuni SE-Basin Frontier Homesteads & Civic',
+        'culture': 'yuni',
+        'lineage': 'yuni',
+        'sealer': 'yuni_frontier',
+        'pack': 'yuni',
+        'key_filter': r'^yu_fr_',
+        'skip_files': ('59i-yu-glasseater-record.js', '59j-yu-glasseater-parts.js', '59k-yu-glasseater-houses.js'),
+        'defaultDoorH': 2.2,
+        'access': 'ground',
+    },
+    {
+        'id': 'highlands-frontier',
+        'name': 'Highland Cantons North-Basin Frontier Homesteads & Civic',
+        'culture': 'rustic',
+        'lineage': 'vernacular',
+        'sealer': 'vern_extra',
+        'base_mode': 'highlands-rustic',
+        'pack': 'highlands',
+        'key_filter': r'^hl_fr_',
+        'extra_files': dict(_HL_BAND_BASE, **{
+            '88p-hl-fr-mod-record.js': 'kits/highlands/extra/88p-hl-fr-mod-record.js',
+            '88q-hl-fr-mod-plan.js': 'kits/highlands/extra/88q-hl-fr-mod-plan.js',
+            '88r-hl-fr-mod-houses.js': 'kits/highlands/extra/88r-hl-fr-mod-houses.js',
+            '88s-hl-fr-civic.js': 'kits/highlands/extra/88s-hl-fr-civic.js',
+        }),
+        'defaultDoorH': 2.2,
+        'access': 'ground',
+    },
+    {
+        'id': 'dilihan-frontier',
+        'name': 'Dilihan North-Basin Frontier Homesteads, Boatmurder & Wreck Camps',
+        'culture': 'dilihan',
+        'lineage': 'vernacular',
+        'sealer': 'vern_extra',
+        'base_mode': 'dilihan',
+        'pack': 'jimjam',
+        'key_filter': r'^dil_fr_',
+        'extra_files': {
+            '10-core-modhouse.js': 'core/modhouse/10-core-modhouse.js',
+            '20-modhouse-donors.js': 'core/modhouse/20-modhouse-donors.js',
+            '50-db-wrecks.js': 'biomes/dambasins/src/50-db-wrecks.js',
+            '88s0-nb-hulk-record.js': 'kits/north-basin/src/40-nb-hulk-record.js',
+            '88s1-nb-graveyard.js': 'kits/north-basin/src/42-nb-graveyard.js',
+            '88s-dil-frontier-record.js': 'kits/dilihan/extra/88s-dil-frontier-record.js',
+            '88t-dil-frontier-plan.js': 'kits/dilihan/extra/88t-dil-frontier-plan.js',
+            '88u-dil-frontier-houses.js': 'kits/dilihan/extra/88u-dil-frontier-houses.js',
+            '88v-dil-boatmurder.js': 'kits/dilihan/extra/88v-dil-boatmurder.js',
+        },
+        'defaultDoorH': 2.3,
+        'access': 'ground',
+    },
 ]
 
 NEW_KIT_BY_ID = {k['id']: k for k in NEW_KITS}
@@ -2578,6 +3008,9 @@ NEW_KIT_TEX_FALLBACKS = {
     'xanadu-citadel': ['settlements/xanadu/tex', 'kits/qiblai/tex', 'settlements/iziz/tex'],
     'tabisti-desert': ['kits/tabisti/tex', 'kits/desert-nomads/tex'],
     'pylon-ancients': ['settlements/iziz/tex', 'kits/iziz-vernacular/tex', 'kits/ancients/tex'],
+    'yuni-frontier': ['settlements/yuni/tex', 'kits/north-basin/tex'],
+    'highlands-frontier': ['kits/north-basin/tex', 'kits/highlands/tex'],
+    'dilihan-frontier': ['settlements/jimjam/tex', 'kits/north-basin/tex'],
 }
 
 # Equivalent Godot `res://../...` paths (since Godot project root is `godot/`):
@@ -2604,6 +3037,12 @@ _SEALERS = {
     'ys_landmarks': _seal_ys_landmarks,
     'tabisti_desert': _seal_tabisti_desert,
     'pylon_ancients': _seal_pylon_ancients,
+    'engine_band': _seal_engine_band,
+    'vern_extra': _seal_vern_extra,
+    'yuni_frontier': _seal_yuni_frontier,
+    'xanadu_bandits': _seal_xanadu_bandits,
+    'fellbands': _seal_fellbands,
+    'ifrilen': _seal_ifrilen,
 }
 
 

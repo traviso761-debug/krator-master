@@ -19,6 +19,7 @@ extends RefCounted
 const KRand := preload("res://tests/rand/krand.gd")
 const OrganicLoft := preload("res://krator/organic_loft.gd")
 const NaSharedFlora := preload("res://nw_arch_region/na_shared_flora.gd")
+const KLPlantSwap := preload("res://krator/lplant/lplant_swap.gd")
 
 # Gas-Giant horizontal bearing (`azimuth 60 deg` clockwise from North `-Z` -> `+0.866 X, -0.500 Z`)
 const GIANT_DIR_XZ: Vector2 = Vector2(0.8660254, -0.5000000)
@@ -641,7 +642,7 @@ static func build_species_stage_mesh(species: String, stage_idx: int, mats: Dict
 	return _commit_dual(st_b, mat_b, has_b, st_l, mat_l, has_l)
 
 
-static func build_all_prototypes(mats: Dictionary) -> Dictionary:
+static func build_all_prototypes(mats: Dictionary, allow_lplant: bool = true) -> Dictionary:
 	var out: Dictionary = {}
 	for sp: String in ALL_SPECIES:
 		var stages: Array[ArrayMesh] = []
@@ -656,6 +657,10 @@ static func build_all_prototypes(mats: Dictionary) -> Dictionary:
 		kr_stages.append(build_fir_morph_stage_mesh(2, st_i2, mats))
 	out["eh_combed_fir_flagged"] = fl_stages
 	out["eh_combed_fir_krummholz"] = kr_stages
+	if allow_lplant:
+		var lp_keys := KLPlantSwap.wanted("eh")
+		if not lp_keys.is_empty():
+			KLPlantSwap.swap_nested_stage_meshes(out, KLPlantSwap.keys_for(lp_keys, "eh."), "eh", 7)
 	return out
 
 

@@ -10,6 +10,19 @@ Shumari architecture fuses **Cairene Mamluk funerary and civic stonework** with 
 - **[02-mamluk-spiral-dome-minaret.png](file:///home/antigravity/traviso761-debug/krator-master/kits/shumari/refs/02-mamluk-spiral-dome-minaret.png)** — Bold 3D convex torsion ribs/gadroons winding up a pointed Mamluk dome (`hand = +1` on living regimental monuments; mirror-handed `hand = -1` on `sm_doriyan_stele` memorials for lost *Dōriyan*), polygonal *muqarnas* watch-minaret (`sm_payaru_tower`), and 3-sphere bronze *jamur* finials.
 - **[03-mamluk-pishtaq-twin-domes.png](file:///home/antigravity/traviso761-debug/krator-master/kits/shumari/refs/03-mamluk-pishtaq-twin-domes.png)** — Symmetric twin-domed Mamluk *waqf* sanctuary (`sm_hall_of_blades`), monumental recessed *pishtaq* portals with `Sumaru-kattu` (`frieze_kattu`) lintels, and `4.4 m`-tall crimson-lacquered bronze-strapped `KDOOR` leaves for `3.6 m` Free Giants (`smPishtaq`).
 
+## House dress: one colour for poor and middle houses (owner, 2026-12-22)
+
+The black, white and red *ablaq* stripes are kept for **rich and civic** buildings (Sword caste, state halls, sacred, defence). A **poor or middle dwelling, shop, workshop or farm building** (`tags.role` `dwelling`, `trade`, `works` or `farm`, wealth `poor` or
+`middle`, `SM_DRESS_ROLES`; the modular cadet and Hearth houses; shops, workshops and farms added 2026-12-23) takes a *dress*: one body stone for every wall course, corner pier, parapet kerb and merlon, and one trim stone for its door and
+window surrounds, arch voussoirs, cornice, top course, plinth quoins and chimney cap (`src/40-sm-kit.js`, `smDressPick`, `smDress`,
+`smStone`). Its mashrabiya bay is oiled cedar, not crimson lacquer and gilt. Body/trim pairs are `SM_DRESS_SETS` (poor: rubble,
+basalt, tuff, ochre wash; middle: lime wash, tuff, ochre, rose, travertine, basalt; trim lime, basalt, tuff or ironstone), picked by a
+hash of the def's seed, the variant and the place, drawing nothing from the stream. A placement can name one with
+`tags:{dress:'lime/basalt'}` (body/trim) or keep the old stripes with `tags:{dress:'ablaq'}`. A modular house reads its masonry
+slot (`smModDress`, `extra/88r`): rubble stays rubble, *kars* quoins become basalt with a pale trim, the ablaq slots take a middle dress.
+After changing the kit, rebuild `godot/data/modhouse/shumari.json.gz` with `KCAP_REBUNDLE=1 node tools/modhouse/export_drawlists.js --kit shumari`
+(without `KCAP_REBUNDLE` the capture reuses its cached bundle in `.cache/modhouse-bundles` and writes the old houses).
+
 ## Build, Test & Headless Verification
 
 ```bash

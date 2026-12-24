@@ -9,7 +9,7 @@
  const P=k=>typeof PAL!=='undefined'&&PAL[k]?PAL[k]:[0x8a7a62];
  const col=(k,i)=>{const a=P(k);return a[Math.abs(i|0)%a.length];};
  const WALL={rubble:['basalt','basalt'],tuff:['rock','tuffStone'],rammed:['rammed','rammed'],banco:['adobe','adobe'],
-  wattle:['adobe','adobeDark'],plank:['plank','plank'],felt:['felt','felt']};
+  wattle:['adobe','adobeDark'],plank:['plank','plank'],felt:['felt','felt'],cut:['basalt','basalt']};   /* cut: a Glass-Eater cave's dressed rock face (59i) */
  const wallOf=(w,seed)=>{const m=WALL[w]||WALL.rubble;return{fam:m[0],col:col(m[1],seed)};};
  const D2R=Math.PI/180;
 
@@ -86,10 +86,12 @@
   const sagCell=failing?FR.cells.filter(c=>c.use!=='hearth'&&c.use!=='cottage').slice(-1)[0]:null;
   /* the dugout's bank: the loess the rooms are cut into, a slab over them and the earth between */
   if(FR.bank){const B=FR.bank,top=B.top,cs=FR.cells,c0=cs[0];
-   F.box((B.x0+B.x1)/2,2.4,(B.z0+B.z1)/2,B.x1-B.x0,top-2.4,B.z1-B.z0,0,col('turf',seed),'turf');
-   if(c0.z0>B.z0+.05)F.box((B.x0+B.x1)/2,0,(B.z0+c0.z0)/2,B.x1-B.x0,2.4,c0.z0-B.z0,0,col('rammed',seed),'rammed');
-   let x=B.x0;for(const c of cs){if(c.x0>x+.05)F.box((x+c.x0)/2,0,(c0.z0+B.z1)/2,c.x0-x,2.4,B.z1-c0.z0,0,col('rammed',seed),'rammed');x=c.x1;}
-   if(B.x1>x+.05)F.box((x+B.x1)/2,0,(c0.z0+B.z1)/2,B.x1-x,2.4,B.z1-c0.z0,0,col('rammed',seed),'rammed');}
+   /* a Glass-Eater cave (59i, frame.rock) is cut into basalt, not loess */
+   const kT=FR.rock?'basalt':'turf',kR=FR.rock?'basalt':'rammed';
+   F.box((B.x0+B.x1)/2,2.4,(B.z0+B.z1)/2,B.x1-B.x0,top-2.4,B.z1-B.z0,0,col(kT,seed),kT);
+   if(c0.z0>B.z0+.05)F.box((B.x0+B.x1)/2,0,(B.z0+c0.z0)/2,B.x1-B.x0,2.4,c0.z0-B.z0,0,col(kR,seed),kR);
+   let x=B.x0;for(const c of cs){if(c.x0>x+.05)F.box((x+c.x0)/2,0,(c0.z0+B.z1)/2,c.x0-x,2.4,B.z1-c0.z0,0,col(kR,seed),kR);x=c.x1;}
+   if(B.x1>x+.05)F.box((x+B.x1)/2,0,(c0.z0+B.z1)/2,B.x1-x,2.4,B.z1-c0.z0,0,col(kR,seed),kR);}
   /* walls and roofs, a cell at a time */
   const tops={};
   for(const c of FR.cells){const w=wallOf(H.slots[c.id+'.wall']||c.wall,seed+c.id.length),Ht=c.h*c.storeys,mine=ops.filter(o=>o.cell===c.id);
@@ -111,8 +113,10 @@
     for(let i=0;i<3;i++)F.box(c.x0+.4+(c.x1-c.x0-.8)*i/2,Ht-.15,c.z1+.2,.2,.2,.2,0,col('basalt',seed+i),'basalt');}
    else if(r==='mud')top=flatRoof(F,c,Ht,w.col,w.fam,seed);
    else if(r==='vault')top=vault(F,c,Ht,seed);
-   else if(r==='earth'){ /* the dugout's built front: a flat mud slab over the part that stands out of the bank */
-    if(FR.bank)F.box((c.x0+c.x1)/2,Ht-.05,(FR.bank.z1+c.z1)/2,c.x1-c.x0+.1,.35,c.z1-FR.bank.z1+.1,0,col('turf',seed),'turf');
+   else if(YFMOD_DRAW.roof&&YFMOD_DRAW.roof[r])top=YFMOD_DRAW.roof[r](F,c,Ht,{gable,flatRoof,wallCol:w.col,wallFam:w.fam,seed,sag:c===sagCell});   /* another tier's roof (59j) */
+   else if(r==='earth'||r==='rock'){ /* the dugout's built front: a flat mud slab over the part that stands out of the bank (a basalt slab on a cave, 59i) */
+    const kS=r==='rock'?'basalt':'turf';
+    if(FR.bank)F.box((c.x0+c.x1)/2,Ht-.05,(FR.bank.z1+c.z1)/2,c.x1-c.x0+.1,.35,c.z1-FR.bank.z1+.1,0,col(kS,seed),kS);
     const d=mine.find(o=>o.door);if(d)F.archband('adobe',d.x,0,d.z+.03,0,c.x1-c.x0-.5,Ht-.2,.3,.12,w.col);top=FR.bank?FR.bank.top:Ht;}
    /* with the interiors on, a reed-mat ceiling at the wall top under a pitched, vaulted or banked roof: the roof's faces look up
       and out, so a room needs a face over it that looks down (the as-built check reads a ceiling from below) */
@@ -128,7 +132,7 @@
   /* roof tops */
   for(const c of FR.cells){const T0=tops[c.id],keys=Object.keys(H.slots).filter(k=>k.indexOf(c.id+'.top.')===0).sort();
    const cx=(c.x0+c.x1)/2,cz=(c.z0+c.z1)/2;
-   for(const k of keys){const fn=YFMOD_DRAW.top[H.slots[k]];if(!fn)continue;const hearth=H.slots[k]==='chimney'||H.slots[k]==='potChimney';
+   for(const k of keys){const fn=YFMOD_DRAW.top[H.slots[k]];if(!fn)continue;const hearth=!!YFMOD.PARTS[H.slots[k]].hearth;
     fn(F,{cell:c.id,x:hearth?(c.x1-c.x0>=c.z1-c.z0?c.x0+.7:cx):cx,z:hearth&&c.x1-c.x0<c.z1-c.z0?c.z0+.7:cz,top:T0.top,eave:T0.eave,flat:T0.flat,
      x0:c.x0,x1:c.x1,z0:c.z0,z1:c.z1,ladX:c.x1-.6,ladZ:c.z1+.05,seed:seed+k.length});}}
   /* annexes */
@@ -139,6 +143,7 @@
   let gate=null;const yw=H.slots['yard.wall'];
   if(yw){const p=YFMOD.PARTS[yw],gw=(YFMOD.PARTS[H.slots['yard.gate']]||{w:1.8}).w,wc=yw==='drystone'?['basalt','basalt']:yw==='rammedWall'?['rammed','rammed']:yw==='hurdleFence'?['plank','thatch']:['timber','timber'];
    const seg=(ax,az,bx,bz)=>{const L=Math.hypot(bx-ax,bz-az);if(L<.1)return;
+    if(YFMOD_DRAW.yard&&YFMOD_DRAW.yard[yw]){YFMOD_DRAW.yard[yw](F,{ax,az,bx,bz,L,p,seed});return;}   /* another tier's yard wall (59j) */
     if(yw==='abatis'){for(let s=.3;s<L;s+=.55){const f=s/L,x=ax+(bx-ax)*f,z=az+(bz-az)*f,nx=-(bz-az)/L,nz=(bx-ax)/L;
       F.rod(x,0,z,x-nx*.35,1.3,z-nz*.35,.05,col('timber',seed),'timber');}return;}
     F.box((ax+bx)/2,0,(az+bz)/2,Math.abs(bx-ax)>.01?L:p.t,p.h,Math.abs(bz-az)>.01?L:p.t,0,col(wc[1],seed),wc[0]);};

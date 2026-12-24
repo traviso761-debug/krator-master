@@ -71,6 +71,8 @@ var rock_cut_facades: Array[Dictionary] = []
 var town_kit_lots: Array[Dictionary] = []    # every kit building the plan lays (top, Garden, floor), drawn by KratorMultikitCity
 
 # the houses the sim beds its households in, and what each kit building's keeper does
+# the Queue 3 transshipment yard's middle on the floor, outside the east gate (see _build_pads_and_roads)
+const TRANSSHIP_YARD := Vector2(905.0, 540.0)
 const DWELLING_KEYS := ["br_port_girder_dwelling", "br_port_girder_house", "br_bldg_terrace_row", "br_bldg_great_house"]
 const TRADE_OF_KEY := {
 	"br_bldg_shophouse": "weaver", "br_bldg_storehouse": "saddler", "br_bldg_beetle_pen": "storehouse", "br_bldg_weaver": "weaver",
@@ -860,6 +862,14 @@ func _build_pads_and_roads() -> void:
 		lf_p["y_mid"] = 0.5 * (ly + float(lf_p["y_top"]))
 		(lf_p["stops"] as Array)[0]["y"] = ly
 		(lf_p["stops"] as Array)[1]["y"] = float(lf_p["y_mid"])
+	# Queue 3 `transshipment_yard` (Rulings #59, #106): the 1.88 atm Longcrawler-to-Dasri caravan yard, where the bands' millipede
+	# strings hand the Shade/Dasri caravans' freight on for Wahat al-Shamal (1165, 652). Not in the station's plan (it predates
+	# the venue matrix): this port lays it outside the east gate (the gate toward the NE road), clear of the bands' tracks, as a
+	# kit lot seated on the floor (levelled below like the farmhouses) and a civic lot whose store hold is the sim's place.
+	var ty_rec: Dictionary = {"id": "pr_transship_yard", "key": "beast-riders:br_bldg_hauling_yard", "v": 0,
+		"x": TRANSSHIP_YARD.x, "y": VALLEY_Y, "z": TRANSSHIP_YARD.y, "ry": -PI * 0.5, "w": 25.5, "d": 22.5, "h": 11.0,
+		"tier": "floor", "seat": true}
+	town_kit_lots.append(ty_rec)
 	# a level yard under each farmhouse and gate, and under each band's ground on the floor (its tents' extent)
 	for kl: Dictionary in town_kit_lots:
 		if str(kl["tier"]) == "floor":
@@ -877,6 +887,10 @@ func _build_pads_and_roads() -> void:
 			hi = Vector2(maxf(hi.x, float(T["x"]) + r_t), maxf(hi.y, float(T["z"]) + r_t))
 		if lo.x < hi.x:
 			_add_flat_pad(0.5 * (lo.x + hi.x), 0.5 * (lo.y + hi.y), 0.5 * (hi.x - lo.x), 0.5 * (hi.y - lo.y), 14.0)
+
+	town_civic_lots.append({"id": "pr_transship_yard", "lot": "pr_transship_yard", "proto": "br_bldg_hauling_yard", "trade": "transship",
+		"pos": Vector3(TRANSSHIP_YARD.x, terrain_h(TRANSSHIP_YARD.x, TRANSSHIP_YARD.y), TRANSSHIP_YARD.y), "yaw": -PI * 0.5,
+		"tier": "floor", "kit": true, "name": "Longcrawler-to-Dasri Transshipment Caravan Yard", "venue": "transshipment_yard", "keep_r": 18.0})
 
 	# Level the 4 Clearing Hamlets
 	for hm: Dictionary in hamlets:
@@ -999,6 +1013,10 @@ func _build_pads_and_roads() -> void:
 					bd = d4
 					best = q4
 		ground_trails.append({"id": "track_out_%d_%d" % [int(o.x), int(o.y)], "pts": _thin2([best, o], 40.0)})
+	# the transshipment yard's spur in from the east gate
+	for gt_t: Dictionary in floor_palisade_gates:
+		if str(gt_t["name"]).begins_with("the east gate"):
+			ground_trails.append({"id": "track_transship_yard", "pts": [Vector2(float(gt_t["x"]), float(gt_t["z"])), TRANSSHIP_YARD]})
 
 
 static func _thin2(pts: Array, step: float) -> Array:

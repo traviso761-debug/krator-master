@@ -86,6 +86,7 @@ const FAUNA := {
 	"thermal_macaque": ["ape", [0.27, 0.69, 0.75]],
 	"dalab-lizard": ["lizard", [0.95, 1.39, 2.60]],
 	"rift-pack-hexapod": ["lizard", [1.48, 1.62, 2.90]],
+	"abyss_riding_lizard": ["lizard", [0.91, 1.16, 2.91]],   # the East Abyss riding lizard (its rig: caravan_spawner.gd; the Ifrilen's mount)
 	"rust_crab": ["crab", [1.36, 0.41, 0.93]],
 	"chamber_climber": ["small", [0.75, 0.30, 1.28]],
 	"scree_runner": ["small", [0.87, 0.28, 1.51]],

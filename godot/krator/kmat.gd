@@ -68,11 +68,14 @@ static func onesided(m: Material) -> Material:
 	return t
 
 
-# A library material's beveled twin on LIB / LIB_TWOSIDED (never LIB_CUTOUT alpha cards or form_uv2 / unlit surfaces).
+# A library or world-PBR material's beveled twin (never LIB_CUTOUT alpha cards or form_uv2 / unlit surfaces).
 static func beveled(m: Material, bevel_m := 0.045) -> Material:
 	var sm := m as ShaderMaterial
-	if sm == null or (sm.shader != LIB and sm.shader != LIB_TWOSIDED):
+	if sm == null or sm.shader == null or sm.shader == LIB_CUTOUT:
 		return m
+	if sm.shader != LIB and sm.shader != LIB_TWOSIDED:
+		if not sm.shader.code.contains("uniform bool crease_uv2"):
+			return m
 	if sm.get_shader_parameter("form_uv2") == true or sm.get_shader_parameter("unlit") == true:
 		return m
 	var cur_eb: Variant = sm.get_shader_parameter("edge_bevel")
@@ -107,7 +110,7 @@ static func _uf_find(uf: PackedInt32Array, x: int) -> int:
 # (boxes, planks, beams, gables, hip wedges, cornices, frames, footings) and assigns normalized [-1..1]^2 face-edge
 # coordinates in UV2 while leaving curved surfaces (domes, spheres, posts, stupas) at (0, 0) so they stay smooth.
 # Never overwrites existing UV2 (such as core/export `form` or `wind` channels).
-static func bake_crease_uv2(arrays: Array, max_verts := 75000) -> bool:
+static func bake_crease_uv2(arrays: Array, max_verts := 300000) -> bool:
 	if arrays.size() <= Mesh.ARRAY_TEX_UV2 or not (arrays[Mesh.ARRAY_VERTEX] is PackedVector3Array) or not (arrays[Mesh.ARRAY_NORMAL] is PackedVector3Array):
 		return false
 	if arrays[Mesh.ARRAY_TEX_UV2] is PackedVector2Array and (arrays[Mesh.ARRAY_TEX_UV2] as PackedVector2Array).size() > 0:
@@ -435,7 +438,7 @@ static func smooth_and_bevel_rock_mesh(src: ArrayMesh, cos_crease := 0.54) -> Ar
 
 # Returns a copy of `mesh` with crease UV2 baked onto eligible triangle surfaces (preserving cooked LODs & shadow_mesh),
 # memoized in `cache` so shared MultiMesh prototypes are baked at most once.
-static func bake_crease_uv2_mesh(mesh: Mesh, cache: Dictionary = {}, max_verts := 75000) -> Mesh:
+static func bake_crease_uv2_mesh(mesh: Mesh, cache: Dictionary = {}, max_verts := 300000) -> Mesh:
 	if mesh == null or not (mesh is ArrayMesh):
 		return mesh
 	if cache.has(mesh):
@@ -515,13 +518,18 @@ static func mirrored(mm: MultiMesh) -> bool:
 # The share of a mesh's triangles that wind against their own normals, on at most `cap` of them, evenly spaced (Godot's
 # front face is clockwise). The scene export bakes each mesh's world matrix into a bucket's vertices and leaves the
 # index order alone, so a mirrored mesh, which three drew with its winding flipped, arrives inside out.
-static func winds_against(mesh: Mesh, cap := 2000) -> float:
+## src: the mesh's import data (the glTF's ImporterMesh, its arrays on the CPU), read instead of the rendering server's copy
+## of the mesh (a readback from the GPU, and with the rendering on its own thread a wait for it). Ignored when its
+## surfaces don't line up with the mesh's (2026-12-14; tests/kit_cpu_arrays_test.gd)
+static func winds_against(mesh: Mesh, cap := 2000, src: ImporterMesh = null) -> float:
 	if mesh == null:
 		return 0.0
+	if src != null and src.get_surface_count() != mesh.get_surface_count():
+		src = null
 	var rev := 0
 	var tested := 0
 	for s in mesh.get_surface_count():
-		var arr := mesh.surface_get_arrays(s)
+		var arr := src.get_surface_arrays(s) if src != null else mesh.surface_get_arrays(s)
 		if arr.size() <= Mesh.ARRAY_INDEX or not (arr[Mesh.ARRAY_VERTEX] is PackedVector3Array) or not (arr[Mesh.ARRAY_NORMAL] is PackedVector3Array):
 			continue
 		var v: PackedVector3Array = arr[Mesh.ARRAY_VERTEX]
@@ -577,7 +585,7 @@ static func shader_for(alpha_test: float) -> Shader:
 	return LIB_CUTOUT if alpha_test > 0.0 else LIB
 
 
-static func apply(scene: Node, state: GLTFState, tex_dir: String) -> Dictionary:
+static func apply(scene: Node, state: GLTFState, tex_dir: String, bevel_m := 0.045) -> Dictionary:
 	var out := {"replaced": 0, "families": {}, "unmatched": {}}
 	var pack = KData.read_json(tex_dir + "/pack.json")
 	if not (pack is Dictionary):
@@ -637,7 +645,7 @@ static func apply(scene: Node, state: GLTFState, tex_dir: String) -> Dictionary:
 		elif n is MultiMeshInstance3D and (n as MultiMeshInstance3D).multimesh:
 			mesh = (n as MultiMeshInstance3D).multimesh.mesh
 		if mesh:
-			var bmesh := bake_crease_uv2_mesh(mesh, cache)
+			var bmesh := bake_crease_uv2_mesh(mesh, cache) if bevel_m > 0.0 else mesh
 			if bmesh != mesh:
 				if n is MeshInstance3D:
 					(n as MeshInstance3D).mesh = bmesh
@@ -667,8 +675,8 @@ static func apply(scene: Node, state: GLTFState, tex_dir: String) -> Dictionary:
 							cache[tkey] = tm
 						nm = cache[tkey]
 						out["tangents"] = out.get("tangents", 0) + 1
-					if (int(mesh.surface_get_format(s)) & Mesh.ARRAY_FORMAT_TEX_UV2) != 0 and nm.shader != LIB_CUTOUT:
-						nm = beveled(nm, 0.045) as ShaderMaterial
+					if bevel_m > 0.0 and (int(mesh.surface_get_format(s)) & Mesh.ARRAY_FORMAT_TEX_UV2) != 0 and nm.shader != LIB_CUTOUT:
+						nm = beveled(nm, bevel_m) as ShaderMaterial
 					mesh.surface_set_material(s, nm)
 					out["replaced"] += 1
 		for c in n.get_children():
@@ -690,20 +698,124 @@ static func vram(img: Image, role := "albedo") -> void:
 	img.compress(mode, src)
 
 
-# the compression in force: KRATOR_VRAM when set, else bptc on desktop and astc on mobile where the GPU has it, else none
+# the compression in force: KRATOR_VRAM when set, else none headless, else bptc on desktop and astc on mobile where the
+# GPU has it, else none. Headless (2026-12-16): Godot 4.7.2's headless dummy renderer reports bptc, so every headless test
+# BC7-compressed every map (~20 s of a native building test's load, for maps nothing draws), and the parallel first
+# decode+compress is where the intermittent 0xC0000005 load crash sat (0ab8c87e6). A headless run that wants the
+# compression (the cook test) sets KRATOR_VRAM
 static func vram_mode() -> String:
 	var m := OS.get_environment("KRATOR_VRAM")
 	if m != "":
 		return m if m in ["none", "s3tc", "bptc", "astc"] else "none"
+	if DisplayServer.get_name() == "headless":
+		return "none"
 	if OS.has_feature("mobile"):
 		return "astc" if RenderingServer.has_os_feature("astc") else "none"
 	return "bptc" if RenderingServer.has_os_feature("bptc") else "none"
 
 
+## THE SHARED MAPS (perf, 2026-12-14): every map loaded once a session by (path, role), for every caller. The kit packs'
+## material upgrade (krator/multikit_city.gd) called _material with a fresh cache per material, so each of a pack's
+## materials decoded (and in a window BC7-compressed) its maps again, and the four lake-town packs, all on kits/xanadu/tex,
+## did it four times over: 123 s of the lake towns' 191 s parse, and a separate VRAM copy of each map per material.
+## A texture is never written after it is made, so sharing it is safe; the mutex makes the lookup safe from the workers.
+static var _tex_shared := {}
+static var _tex_mx := Mutex.new()
+static var _first_map_done := false   # prefetch: the process's first map made on the calling thread, alone
+static var _first_mx := Mutex.new()
+
+
+## the maps a batch of materials will ask for, decoded on every core at once into the shared maps (perf, 2026-12-14): a
+## pack's 177 maps decoded one after another were 40 s of the lake towns' parse headless (no cook) and a long first load
+## in a window. jobs: [[path, role], ...]; returns how many were made. Safe from a worker (the pool runs nested groups)
+static func prefetch(jobs: Array) -> int:
+	var todo: Array = []
+	var seen := {}
+	_tex_mx.lock()
+	for j_v: Variant in jobs:
+		var j: Array = j_v
+		var sk := str(j[0]) + "|" + str(j[1])
+		if not _tex_shared.has(sk) and not seen.has(sk):
+			seen[sk] = true
+			todo.append(j)
+	_tex_mx.unlock()
+	if todo.is_empty():
+		return 0
+	# THE FIRST MAP ON THIS THREAD (2026-12-16, a guard): Godot 4.7.2 crashed now and then (0xC0000005, every time at the
+	# same address in the engine) in a process's first group of maps decoded and BC7-compressed on every core at once: the
+	# native packs' test, wr_g0_test and a decode probe, each at its first group and never in a later one. Not reproduced
+	# on demand (0 in 10 fresh processes after), so not proven; the engine's first image work runs here, alone, before
+	# the group fans out, in case a first-use set-up in the decoder or compressor is what races. One map, once a process
+	var made := 0
+	_first_mx.lock()   # a second caller meanwhile waits for it
+	if not _first_map_done:
+		var p0 := str(todo[0][0])
+		var r0 := str(todo[0][1])
+		var t0: Texture2D = KratorCook.texture_file(p0, r0)
+		if t0 != null:
+			_tex_mx.lock()
+			if not _tex_shared.has(p0 + "|" + r0):
+				_tex_shared[p0 + "|" + r0] = t0
+			_tex_mx.unlock()
+		_first_map_done = true
+		todo = todo.slice(1)
+		made = 1
+	_first_mx.unlock()
+	if todo.is_empty():
+		return made
+	var one := func(i: int) -> void:
+		var p := str(todo[i][0])
+		var role := str(todo[i][1])
+		var t: Texture2D = KratorCook.texture_file(p, role)
+		if t == null:
+			return
+		_tex_mx.lock()
+		if not _tex_shared.has(p + "|" + role):
+			_tex_shared[p + "|" + role] = t
+		_tex_mx.unlock()
+	var gid := WorkerThreadPool.add_group_task(one, todo.size(), -1, false, "krator maps")
+	WorkerThreadPool.wait_for_group_task_completion(gid)
+	return todo.size() + made
+
+
+## the maps _material would load for a pack family F in tex_dir, as prefetch jobs
+static func maps_of(F: Dictionary, tex_dir: String) -> Array:
+	var files: Dictionary = F.get("files", {})
+	var out: Array = []
+	if files.has("map"):
+		out.append([tex_dir + "/" + str(files["map"]), "albedo"])
+	if int(F.get("packVersion", 1)) == 2 and files.has("nrcMap"):
+		out.append([tex_dir + "/" + str(files["nrcMap"]), "data"])
+	else:
+		if files.has("normalMap"):
+			out.append([tex_dir + "/" + str(files["normalMap"]), "normal"])
+		if files.has("roughnessMap"):
+			out.append([tex_dir + "/" + str(files["roughnessMap"]), "data"])
+	return out
+
+
+## forget the shared maps (a test or a tool that loads many worlds in one process)
+static func clear_shared_maps() -> void:
+	_tex_mx.lock()
+	_tex_shared.clear()
+	_tex_mx.unlock()
+
+
 static func _tex(path: String, cache: Dictionary, role := "albedo") -> Texture2D:
 	if cache.has(path):
 		return cache[path]
-	var t: Texture2D = KratorCook.texture_file(path, role)   # decoded, mipmapped and compressed once (krator/cook.gd)
+	var sk := path + "|" + role
+	_tex_mx.lock()
+	var t: Texture2D = _tex_shared.get(sk)
+	_tex_mx.unlock()
+	if t == null:
+		t = KratorCook.texture_file(path, role)   # decoded, mipmapped and compressed once (krator/cook.gd)
+		_tex_mx.lock()
+		if _tex_shared.has(sk):
+			t = _tex_shared[sk]   # another thread made it first: keep one copy
+		elif t != null:
+			_tex_shared[sk] = t
+		_tex_mx.unlock()
 	cache[path] = t
 	return t
 

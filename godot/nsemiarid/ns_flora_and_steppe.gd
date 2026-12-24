@@ -189,13 +189,18 @@ static func _add_ellipsoid(st: SurfaceTool, center: Vector3, rad_v: Vector3, col
 				st.add_vertex(gp[rr][ss])
 
 
-static func build_flora_prototypes(flora_mat: Material) -> Dictionary:
+static func build_flora_prototypes(flora_mat: Material, allow_lplant: bool = true) -> Dictionary:
 	var protos: Dictionary = {}
 	for sp: String in ALL_SPECIES:
 		var stages: Array[Mesh] = []
 		for stg: int in range(5):
 			stages.append(_build_species_stage_mesh(sp, stg, flora_mat))
 		protos[sp] = stages
+	if allow_lplant:
+		var lp_sw: Script = load("res://krator/lplant/lplant_swap.gd")
+		var lp_spec: PackedStringArray = lp_sw.call("wanted", "ns")
+		if not lp_spec.is_empty():
+			lp_sw.call("swap_nested_stage_meshes", protos, lp_spec, "ns", 7)
 	return protos
 
 

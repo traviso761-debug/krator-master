@@ -24,6 +24,10 @@ import argparse, glob, importlib.util, json, os, re, shutil, subprocess, sys, te
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(HERE)
 MANIFEST_OUT = os.path.join(ROOT, 'kits', 'kits-manifest.json')
+# core/modhouse's opt-in helpers (README "The opt-in helpers", PROPOSALS.md P1-P11): loaded after 10-core-modhouse.js wherever a
+# bundle loads it. Each only adds functions to KMODHOUSE; no record calls one, so a pack's houses are the same (kits/<kit>/tests/test-mod-p.js)
+MODHOUSE_HELPERS = ('30-modhouse-lot.js', '40-modhouse-ids.js', '50-modhouse-ix.js', '60-modhouse-states.js', '64-modhouse-layout.js',
+                    '66-modhouse-materials.js', '80-modhouse-facade.js', '90-modhouse-stack.js')
 NL = '\n'
 
 
@@ -208,10 +212,12 @@ def _bind_core_vars(bn, txt=''):
         '10-core-mask.js': ('KMASK', 'var KMASK = _KP_WIN.KMASK;'),
         '10-core-sched.js': ('KSCHED', 'var KSCHED = _KP_WIN.KSCHED;'),
         '10-core-modhouse.js': ('KMODHOUSE', 'var KMODHOUSE = _KP_WIN.KMODHOUSE || _HOST_ROOT.KMODHOUSE;'),
+        '10-core-hall.js': ('KHALL', 'var KHALL = _KP_WIN.KHALL;'),   # core/hall (a halls pack)
     }
     if bn in binds:
         sym, stmt = binds[bn]
-        if txt and re.search(r'\b(?:var|let|const)\s+' + re.escape(sym) + r'\b', txt):
+        # core/hall names its namespace inside its own closure (const KHALL), so the file does not bind it at the top
+        if sym != 'KHALL' and txt and re.search(r'\b(?:var|let|const)\s+' + re.escape(sym) + r'\b', txt):
             return ''
         return stmt + NL
     if re.match(r'\d+.*ruin.*\.js$', bn):
@@ -355,7 +361,7 @@ def _seal_core_engine(spec):
         mod_js = [f for f in sorted(os.listdir(extra_dir)) if f.startswith('88') and f.endswith('.js')]
         if mod_js:
             fs['20-core-space.js'] = os.path.join(ROOT, 'core', 'space', '20-core-space.js')
-            for mf in ('10-core-modhouse.js', '20-modhouse-donors.js'):
+            for mf in ('10-core-modhouse.js', '20-modhouse-donors.js') + MODHOUSE_HELPERS:
                 fs[mf] = os.path.join(ROOT, 'core', 'modhouse', mf)
             for mf in mod_js:
                 fs[mf] = os.path.join(extra_dir, mf)
@@ -533,6 +539,7 @@ def _seal_kit_bundle(spec):
         os.path.join(ROOT, 'core', 'rand', '08-core-rand.js'),
         os.path.join(ROOT, 'core', 'modhouse', '10-core-modhouse.js'),
         os.path.join(ROOT, 'core', 'modhouse', '20-modhouse-donors.js'),
+        *[os.path.join(ROOT, 'core', 'modhouse', mf) for mf in MODHOUSE_HELPERS],
         os.path.join(ROOT, 'core', 'space', '20-core-space.js'),
         os.path.join(ROOT, 'core', 'door', '10-core-door.js'),
         os.path.join(ROOT, 'core', 'door', '20-core-glass.js'),
@@ -743,7 +750,7 @@ def _seal_vernacular(spec):
         base_map[os.path.basename(p)] = p
     for f in ('08-core-rand.js',):
         base_map[f] = os.path.join(ROOT, 'core', 'rand', f)
-    for mf in ('10-core-modhouse.js', '20-modhouse-donors.js'):
+    for mf in ('10-core-modhouse.js', '20-modhouse-donors.js') + MODHOUSE_HELPERS:
         base_map[mf] = os.path.join(ROOT, 'core', 'modhouse', mf)
     for rf in ('10-core-roof.js', '32-core-roof-draw.js'):
         base_map[rf] = os.path.join(ROOT, 'core', 'roof', rf)
@@ -822,6 +829,20 @@ def _seal_vernacular(spec):
             if not f.startswith(('73b-', '89y-')):
                 base_map[f] = p
         base_map['79b-rep-salvage.js'] = khl.path('79b-rep-salvage.js')
+
+    if spec.get('halls'):
+        # the guild halls and mercenary halls (core/modhouse/PLAN-GUILD-AND-MERCENARY-HALLS.md H5): core/hall, the helper layer's
+        # hall and chapter drawers (kits/iziz-vernacular/extra/87ha, 87hc) and the kit's own record and dress (87hr, 87hs), as the
+        # kit's halls page lists them (build.py --halls); the views and the furnishing pass stay on the page (a host places the pieces)
+        for f, cf in (('11-core-hall.js', '10-core-hall.js'), ('12-core-hall-plan.js', '20-core-hall-plan.js'), ('13-core-hall-layout.js', '30-core-hall-layout.js'),
+                      ('14-core-hall-spec.js', '40-core-hall-spec.js'), ('15-core-hall-chapter.js', '60-core-hall-chapter.js'), ('16-core-hall-chapter-plan.js', '70-core-hall-chapter-plan.js')):
+            base_map[f] = os.path.join(ROOT, 'core', 'hall', cf)
+        for f in ('87ha-vnh-hall-draw.js', '87hc-vnc-chapter-draw.js'):
+            base_map[f] = os.path.join(ROOT, 'kits', 'iziz-vernacular', 'extra', f)
+        hk = 'highlands' if mode.startswith('highlands') else 'iziz-vernacular'
+        for f in sorted(os.listdir(os.path.join(ROOT, 'kits', hk, 'extra'))):
+            if f.startswith(('87hr-', '87hs-')) and f.endswith('.js'):
+                base_map[f] = os.path.join(ROOT, 'kits', hk, 'extra', f)
 
     ordered = [base_map[k] for k in sorted(base_map)]
     sources = [rel(p) for p in ordered]
@@ -911,6 +932,8 @@ def _seal_vernacular(spec):
         '  });' + NL +
         '  return out;' + NL +
         '}' + NL +
+        # a halls pack's menu entry (core/hall/tools/godot_halls.py) names the hall: its kind, trade or tradition, rank, cut and seed
+        'function _vOpts(o) { var r = {}; if (o) Object.keys(o).forEach(function (k) { if (o[k] != null && k !== "tag") r[k] = o[k]; }); return r; }' + NL +
         'function _vProto(key, v, o) {' + NL +
         '  if (_KF && !_KF.test(key)) return null;' + NL +
         '  var D = VERN.defs[key]; if (!D) return null;' + NL +
@@ -918,7 +941,7 @@ def _seal_vernacular(spec):
         '  _vClear(); if (typeof KDOOR !== "undefined" && KDOOR && KDOOR.clear) KDOOR.clear();' + NL +
         '  var _vFlora = [];' + NL +
         '  try {' + NL +
-        '    withFlatGround(function () { VERN.place(G, key, 0, 0, 0, { y: 0, v: v | 0, w: (o && o.w != null) ? o.w : 1 }); });' + NL +
+        '    withFlatGround(function () { VERN.place(G, key, 0, 0, 0, Object.assign({ y: 0, v: v | 0, w: (o && o.w != null) ? o.w : 1 }, %s ? _vOpts(o) : {})); });' % json.dumps(bool(spec.get('halls'))) + NL +
         '    if (_HOST_ROOT && _HOST_ROOT._KP_STRICT && _KP_ERRS.length > e0) throw new Error(_KP_ERRS.slice(e0).join(" | "));' + NL +
         '    if (typeof FLORA_SOCKETS !== "undefined") _vFlora = FLORA_SOCKETS.slice();' + NL +
         '    kbake(G);' + NL +
@@ -1245,7 +1268,7 @@ def _seal_xanadu(spec):
     if xdir not in sys.path:
         sys.path.insert(0, xdir)
     xbundle = _load_mod('_xa_kit_bundle', os.path.join(xdir, 'kit_bundle.py'))
-    raw_js, sources = xbundle.bundle(key='_XAK', scrap=bool(spec.get('scrap')), qiblai=bool(spec.get('qiblai')), hollow=bool(spec.get('hollow')), modular=not spec.get('temples') and not spec.get('atitlan') and not spec.get('garden'), temples=bool(spec.get('temples')), atitlan=bool(spec.get('atitlan')), garden=bool(spec.get('garden')))
+    raw_js, sources = xbundle.bundle(key='_XAK', scrap=bool(spec.get('scrap')), qiblai=bool(spec.get('qiblai')), hollow=bool(spec.get('hollow')), modular=not spec.get('temples') and not spec.get('halls') and not spec.get('atitlan') and not spec.get('garden'), temples=bool(spec.get('temples')), halls=bool(spec.get('halls')), atitlan=bool(spec.get('atitlan')), garden=bool(spec.get('garden')))
     trades = load_trades_map(spec)
     kfilter = spec.get('key_filter')
     filt_js = ('var _KF = new RegExp(%s);' % json.dumps(kfilter)) if kfilter else 'var _KF = null;'
@@ -1351,7 +1374,9 @@ def _seal_yuni_family(spec):
         target_name = 'abyss'
         match_js = 'function _ykMatch(A) { return /^swamp_/.test(A.key); }'
     else:
-        bfiles = [abysskit.path(f) for f in abysskit.FILES]
+        # the abyss builders draw with the LOCUS.* helpers (piles, decks, stairs, guyed poles) and the Locus plants (the salt rice and
+        # reed the farm sets out): kits/locus 64, as the kit's sheet reads them
+        bfiles = [locuskit.path(f) for f in ('64-locus-core.js', '64-locus-plants.js')] + [abysskit.path(f) for f in abysskit.FILES]
         target_name = 'abyss'
         match_js = 'function _ykMatch(A) { return Array.isArray(A.kit) ? A.kit.indexOf("abyss") >= 0 : A.kit === "abyss"; }'
     bfiles.append(os.path.join(locus_src, '72-lights.js'))
@@ -1416,6 +1441,7 @@ def _seal_catalog(spec):
         os.path.join(ROOT, 'core', 'rand', '08-core-rand.js'),
         os.path.join(ROOT, 'core', 'modhouse', '10-core-modhouse.js'),
         os.path.join(ROOT, 'core', 'modhouse', '20-modhouse-donors.js'),
+        *[os.path.join(ROOT, 'core', 'modhouse', mf) for mf in MODHOUSE_HELPERS],
         os.path.join(ROOT, 'core', 'sockets', '38-symbols.js'),
         os.path.join(ROOT, 'core', 'catalog', 'krator-furniture-core.js'),
     ]
@@ -1444,6 +1470,13 @@ def _seal_catalog(spec):
             os.path.join(ROOT, 'kits', 'sw-arcology', 'voth-scrap.js'),
             os.path.join(vmod, 'voth-scrap-mod-record.js'),
             os.path.join(vreg, 'voth-scrap-modular.js'),
+        ] if os.path.isfile(p)]
+    elif kit_id == 'voth-colony':
+        vreg = os.path.join(ROOT, 'settlements', 'voth', 'catalog', 'registry')
+        vmod = os.path.join(ROOT, 'settlements', 'voth', 'catalog', 'mod')
+        bfiles = [p for p in [
+            os.path.join(vmod, 'voth-colony-mod-record.js'),
+            os.path.join(vreg, 'voth-colony-modular.js'),
         ] if os.path.isfile(p)]
     elif kit_id == 'korona':
         kor_src = os.path.join(ROOT, 'kits', 'korona', 'src')
@@ -1507,7 +1540,7 @@ def _seal_catalog(spec):
         '      _catLinSeen.add(m);' + NL +
         '      if (m.color && typeof m.color.convertSRGBToLinear === "function") m.color.convertSRGBToLinear();' + NL +
         '      m.userData = m.userData || {};' + NL +
-        '      if (' + json.dumps(kit_id in ('voth', 'voth-scrap')) + ') m.userData.fam = _inferVothFam(m);' + NL +
+        '      if (' + json.dumps(kit_id in ('voth', 'voth-scrap', 'voth-colony')) + ') m.userData.fam = _inferVothFam(m);' + NL +
         '      else if (!m.userData.fam) m.userData.fam = m.userData.texFamily || m.userData.family || "stone";' + NL +
         '    }' + NL +
         '    var ca = o.geometry && o.geometry.attributes && o.geometry.attributes.color;' + NL +
@@ -1553,6 +1586,8 @@ KITS = [
     # Lineage 1: core/engine
     {'id': 'islanders', 'name': 'Ring Sea Islanders (West Rumah & Kautoa)', 'culture': 'islander', 'lineage': 'core_engine',
      'dir': 'kits/islanders', 'pack': 'islanders', 'trades_dir': 'kits/islanders',
+     # extra/88s-88t (KRMOD, PF-02 Tei Lete's cove) lay the whole cove at load on core/camp's KCAMP.pirateCove: the bundle takes core/camp
+     'needs_camp': True,
      'resources': ('42r-res-ore.js', '44r-res-nodes.js'), 'defaultDoorH': 2.2, 'access': 'pile'},
     {'id': 'eternian', 'name': 'Eternal State (Grand Canal & Scholar-Official)', 'culture': 'eternian', 'lineage': 'core_engine',
      'dir': 'kits/eternian', 'pack': 'eternian', 'trades_dir': 'kits/eternian', 'defaultDoorH': 2.5, 'access': 'ground'},
@@ -1564,7 +1599,7 @@ KITS = [
      'dir': 'kits/ash-nomads', 'pack': 'ash-nomads', 'trades_dir': 'kits/ash-nomads', 'archway_only_doors': True, 'defaultDoorH': 2.1, 'access': 'ground'},
     {'id': 'desert-nomads', 'name': 'Deep-Desert Nomads', 'culture': 'desert-nomad', 'lineage': 'core_engine',
      'dir': 'kits/desert-nomads', 'pack': 'desert-nomads', 'trades_dir': 'kits/desert-nomads', 'archway_only_doors': True, 'defaultDoorH': 2.1, 'access': 'ground'},
-    {'id': 'lizardmen', 'name': 'Guari / Lizardmen Fen & Mound', 'culture': 'lizardmen', 'lineage': 'core_engine',
+    {'id': 'lizardmen', 'mod_record': 'kits/lizardmen/mod-record.json', 'mod_variants': 24, 'name': 'Guari / Lizardmen Fen & Mound', 'culture': 'lizardmen', 'lineage': 'core_engine',
      'dir': 'kits/lizardmen', 'pack': 'lizardmen', 'trades_dir': 'kits/lizardmen',
      'extra_src': ('settlements/gila/src/66-gl-works.js',), 'defaultDoorH': 2.4, 'access': 'ground'},
     {'id': 'yeti', 'name': 'Yeti / Highland Thermal & Stone', 'culture': 'yeti', 'lineage': 'core_engine',
@@ -1573,17 +1608,17 @@ KITS = [
      'dir': 'kits/tents', 'pack': 'tents', 'needs_camp': True, 'archway_only_doors': True, 'defaultDoorH': 2.0, 'access': 'ground'},
     {'id': 'coyote', 'name': 'Coyote Canyon & Contour Stone', 'culture': 'coyote', 'lineage': 'core_engine',
      'dir': 'kits/coyote', 'pack': 'coyote', 'needs_ruins': True, 'needs_camp': True, 'needs_hamlet': True, 'defaultDoorH': 2.2, 'access': 'ground'},
-    {'id': 'tungang', 'name': 'Tungang (Fellgang & Glazier)', 'culture': 'tungang', 'lineage': 'core_engine',
+    {'id': 'tungang', 'mod_record': 'kits/tungang/mod-record.json', 'mod_variants': 24, 'name': 'Tungang (Fellgang & Glazier)', 'culture': 'tungang', 'lineage': 'core_engine',
      'dir': 'kits/tungang', 'pack': 'tungang', 'tungang': True, 'defaultDoorH': 2.2, 'access': 'ground'},
-    {'id': 'zeijani', 'name': 'Zeijani Rock-Cut & Gallery Estates', 'culture': 'zeijani', 'lineage': 'core_engine',
+    {'id': 'zeijani', 'mod_record': 'kits/zeijani/mod-record.json', 'mod_variants': 24, 'name': 'Zeijani Rock-Cut & Gallery Estates', 'culture': 'zeijani', 'lineage': 'core_engine',
      'dir': 'kits/zeijani', 'pack': 'zeijani', 'fork': True, 'rock_cut': True, 'interiors': ['zeijani'], 'trades_dir': 'kits/zeijani', 'defaultDoorH': 2.5, 'access': 'ground'},
-    {'id': 'dasri', 'name': 'Dasri Painted-Courtyard & Adobe', 'culture': 'dasri', 'lineage': 'core_engine',
+    {'id': 'dasri', 'mod_record': 'kits/dasri/mod-record.json', 'mod_variants': 24, 'name': 'Dasri Painted-Courtyard & Adobe', 'culture': 'dasri', 'lineage': 'core_engine',
      'dir': 'kits/dasri', 'pack': 'dasri', 'trades_dir': 'kits/dasri', 'kit_bundle': True, 'archway_only_doors': True, 'defaultDoorH': 2.3, 'access': 'ground'},
     {'id': 'hayrant', 'name': 'Hayrant Tufa-Masonry & Gavit', 'culture': 'hayrant', 'lineage': 'core_engine',
      'dir': 'kits/hayrant', 'pack': 'hayrant', 'trades_dir': 'kits/hayrant', 'kit_bundle': True, 'defaultDoorH': 2.5, 'access': 'ground'},
-    {'id': 'kimr', 'name': 'Kimr Labyrinth Cliff-Pueblo', 'culture': 'kimr', 'lineage': 'core_engine',
+    {'id': 'kimr', 'mod_record': 'kits/kimr/mod-record.json', 'mod_variants': 24, 'name': 'Kimr Labyrinth Cliff-Pueblo', 'culture': 'kimr', 'lineage': 'core_engine',
      'dir': 'kits/kimr', 'pack': 'coyote', 'variant_counts': {'km-house': 3}, 'no_void_synth': True, 'archway_only_doors': True, 'needs_pueblo': True, 'skip_39': True, 'buildings_only': True, 'defaultDoorH': 2.2, 'access': 'ground'},
-    {'id': 'warden-cliff', 'name': 'Warden Tribe South-Rim Cliff-Town & Chaitya', 'culture': 'kimr', 'lineage': 'core_engine',
+    {'id': 'warden-cliff', 'mod_record': 'kits/warden-cliff/mod-record.json', 'mod_variants': 24, 'name': 'Warden Tribe South-Rim Cliff-Town & Chaitya', 'culture': 'warden', 'lineage': 'core_engine',
      'dir': 'kits/warden-cliff', 'pack': 'warden-cliff', 'extra_src': ('kits/kimr/src/45-km-kiva.js',),
      'variant_counts': {'wd-octagon': 4}, 'no_void_synth': True, 'needs_pueblo': True, 'skip_39': True, 'buildings_only': True, 'defaultDoorH': 2.1, 'access': 'ground'},
     {'id': 'kulanewa', 'name': 'Kulanewa Coral-Lime & Outrigger', 'culture': 'kulanewa', 'lineage': 'core_engine',
@@ -1592,7 +1627,7 @@ KITS = [
      'dir': 'kits/molu-che', 'pack': 'molu-che', 'trades_dir': 'kits/molu-che', 'kit_bundle': True, 'defaultDoorH': 2.3, 'access': 'ground'},
     {'id': 'ria', 'name': 'Ria Terraced Slate & Sea-Fjord', 'culture': 'ria', 'lineage': 'core_engine',
      'dir': 'kits/ria', 'pack': 'ria', 'trades_dir': 'kits/ria', 'kit_bundle': True, 'defaultDoorH': 2.4, 'access': 'ground'},
-    {'id': 'shumari', 'name': 'Shumari Reed-Arch & Mudhif', 'culture': 'shumari', 'lineage': 'core_engine',
+    {'id': 'shumari', 'mod_record': 'kits/shumari/mod-record.json', 'mod_variants': 24, 'name': 'Shumari Reed-Arch & Mudhif', 'culture': 'shumari', 'lineage': 'core_engine',
      'dir': 'kits/shumari', 'pack': 'shumari', 'trades_dir': 'kits/shumari', 'kit_bundle': True, 'defaultDoorH': 2.4, 'access': 'ground'},
     {'id': 'tabisti', 'name': 'Tabisti Salt-Vault & Windcatcher', 'culture': 'eastabyss', 'lineage': 'core_engine',
      'dir': 'kits/tabisti', 'pack': 'tabisti', 'trades_dir': 'kits/tabisti', 'kit_bundle': True, 'defaultDoorH': 2.4, 'access': 'ground'},
@@ -1604,9 +1639,9 @@ KITS = [
      'dir': 'kits/timpar-kuran', 'pack': 'timpar-kuran', 'trades_dir': 'kits/timpar-kuran', 'kit_bundle': True, 'defaultDoorH': 2.5, 'access': 'ground'},
     {'id': 'hush-kin', 'name': 'Hush-Kin Silent Vales Milky-Quartz Spire & Handspeak', 'culture': 'hush-kin', 'lineage': 'core_engine',
      'dir': 'kits/hush-kin', 'pack': 'hush-kin', 'trades_dir': 'kits/hush-kin', 'kit_bundle': True, 'defaultDoorH': 2.4, 'access': 'ground'},
-    {'id': 'talovolci', 'name': 'Talovolci Gaulish-Izani & Spiral Dunon', 'culture': 'talovolci', 'lineage': 'core_engine',
+    {'id': 'talovolci', 'mod_record': 'kits/talovolci/mod-record.json', 'mod_variants': 24, 'name': 'Talovolci Gaulish-Izani & Spiral Dunon', 'culture': 'talovolci', 'lineage': 'core_engine',
      'dir': 'kits/talovolci', 'pack': 'talovolci', 'trades_dir': 'kits/talovolci', 'kit_bundle': True, 'defaultDoorH': 3.25, 'access': 'ground'},
-    {'id': 'vrivolci', 'name': 'Free Giants / Vrivolci Gaulish-over-Dalab/Shumari', 'culture': 'vrivolci', 'lineage': 'core_engine',
+    {'id': 'vrivolci', 'mod_record': 'kits/vrivolci/mod-record.json', 'mod_variants': 24, 'name': 'Free Giants / Vrivolci Gaulish-over-Dalab/Shumari', 'culture': 'vrivolci', 'lineage': 'core_engine',
      'dir': 'kits/vrivolci', 'pack': 'vrivolci', 'trades_dir': 'kits/vrivolci', 'kit_bundle': True, 'defaultDoorH': 4.45, 'access': 'ground'},
     {'id': 'dzagh-vardzi', 'name': 'Dzagh-Vardzi Gorge Watchtower & Cliff-Cut', 'culture': 'dzagh-vardzi', 'lineage': 'core_engine',
      'dir': 'kits/dzagh-vardzi', 'pack': 'dzagh-vardzi', 'trades_dir': 'kits/dzagh-vardzi',
@@ -1622,28 +1657,34 @@ KITS = [
      'resources': ('42r-res-ore.js', '44r-res-nodes.js'), 'needs_water': True, 'skip_39': True, 'buildings_only': True, 'defaultDoorH': 2.3, 'access': 'pile'},
     {'id': 'transit', 'name': 'Post-Cataclysm Canal & Lock Infrastructure', 'culture': 'eternian', 'lineage': 'core_engine',
      'dir': 'kits/transit', 'pack': 'eternian', 'transit_canal': True, 'defaultDoorH': 2.5, 'access': 'ground'},
-    {'id': 'chichani', 'name': 'Archaic Shim & Chichani Homelands', 'culture': 'voth', 'lineage': 'core_engine',
+    {'id': 'chichani', 'mod_record': 'kits/chichani/mod-record.json', 'mod_variants': 24, 'name': 'Archaic Shim & Chichani Homelands', 'culture': 'voth', 'lineage': 'core_engine',
      'dir': 'kits/chichani', 'pack': 'chichani', 'trades_dir': 'kits/chichani', 'kit_bundle': True, 'defaultDoorH': 2.4, 'access': 'ground'},
     {'id': 'ringsea-pirates', 'name': 'Ring Sea Pirate Settlements (Nautical Salvage, Marr, Hykkousoi & Islander)', 'culture': 'post-apoc', 'lineage': 'core_engine',
      'dir': 'kits/ringsea-pirates', 'pack': 'ringsea-pirates', 'trades_dir': 'kits/ringsea-pirates', 'kit_bundle': True, 'defaultDoorH': 2.3, 'access': 'pile'},
 
     # Lineage 2: Ancients + Iziz Vernacular contract + Arcologies & Infrastructure
-    {'id': 'iziz-vernacular', 'name': 'Iziz Vernacular', 'culture': 'iziz', 'lineage': 'vernacular',
+    {'id': 'iziz-vernacular', 'mod_record': 'kits/iziz-vernacular/mod-record.json', 'mod_variants': 24, 'name': 'Iziz Vernacular', 'culture': 'iziz', 'lineage': 'vernacular',
      'vern_mode': 'vernacular', 'pack': 'iziz', 'trades_dir': 'kits/iziz-vernacular', 'defaultDoorH': 2.4, 'access': 'ground'},
-    {'id': 'pylon', 'name': 'Pylon Vassal Arcology-Vernacular', 'culture': 'pylon', 'lineage': 'vernacular',
+    {'id': 'pylon', 'mod_record': 'kits/pylon/mod-record.json', 'mod_variants': 24, 'name': 'Pylon Vassal Arcology-Vernacular', 'culture': 'pylon', 'lineage': 'vernacular',
      'vern_mode': 'pylon', 'pack': 'iziz', 'key_filter': r'^pyl_', 'defaultDoorH': 2.6, 'access': 'ground'},
-    {'id': 'talia', 'name': 'Talia University & Caravan Pass', 'culture': 'talia', 'lineage': 'vernacular',
+    {'id': 'talia', 'mod_record': 'kits/talia/mod-record.json', 'mod_variants': 24, 'name': 'Talia University & Caravan Pass', 'culture': 'talia', 'lineage': 'vernacular',
      'vern_mode': 'talia', 'pack': 'iziz', 'key_filter': r'^tal_', 'defaultDoorH': 2.5, 'access': 'ground'},
-    {'id': 'marr', 'name': 'Porta Marr Vaulted Limestone & Arcade', 'culture': 'marr', 'lineage': 'vernacular',
+    {'id': 'marr', 'mod_record': 'kits/marr/mod-record.json', 'mod_variants': 24, 'name': 'Porta Marr Vaulted Limestone & Arcade', 'culture': 'marr', 'lineage': 'vernacular',
      'vern_mode': 'marr', 'pack': 'marr', 'trades_dir': 'kits/marr', 'key_filter': r'^mar_', 'defaultDoorH': 2.5, 'access': 'ground'},
-    {'id': 'dilihan', 'name': 'Dilihan Monsoon Red-Brick Vassal', 'culture': 'dilihan', 'lineage': 'vernacular',
+    {'id': 'dilihan', 'mod_record': 'kits/dilihan/mod-record.json', 'mod_variants': 24, 'name': 'Dilihan Monsoon Red-Brick Vassal', 'culture': 'dilihan', 'lineage': 'vernacular',
      'vern_mode': 'dilihan', 'pack': 'jimjam', 'trades_dir': 'kits/dilihan', 'key_filter': r'^dil_', 'defaultDoorH': 2.5, 'access': 'ground'},
-    {'id': 'shell', 'name': 'Shell Province Fortress & Clamshell Arcology', 'culture': 'iziz', 'lineage': 'vernacular',
+    {'id': 'shell', 'mod_record': 'kits/shell/mod-record.json', 'mod_variants': 24, 'name': 'Shell Province Fortress & Clamshell Arcology', 'culture': 'iziz', 'lineage': 'vernacular',
      'vern_mode': 'shell', 'pack': 'iziz', 'key_filter': r'^shl_', 'defaultDoorH': 2.6, 'access': 'ground'},
-    {'id': 'iziz-ancient', 'name': 'Ancient Iziz Modular Skyscrapers & Mid-Rises', 'culture': 'ancient', 'lineage': 'vernacular',
+    {'id': 'iziz-ancient', 'mod_record': 'kits/iziz-ancient/mod-record.json', 'mod_variants': 24, 'name': 'Ancient Iziz Modular Skyscrapers & Mid-Rises', 'culture': 'ancient', 'lineage': 'vernacular',
      'vern_mode': 'iziz-ancient', 'pack': 'iziz', 'key_filter': r'^anc_mod_', 'defaultDoorH': 2.8, 'access': 'ground'},
     {'id': 'highlands-republican', 'name': 'Iron Republic (Highland Civic & Timber-Stone)', 'culture': 'republican', 'lineage': 'vernacular',
      'vern_mode': 'highlands-republican', 'pack': 'highlands', 'trades_dir': 'kits/highlands', 'key_filter': r'^hl_rep_', 'defaultDoorH': 2.5, 'access': 'ground'},
+    {'id': 'iziz-halls', 'name': 'Iziz Vernacular Guild and Mercenary Halls (the Watch and the Reliquary)', 'culture': 'iziz', 'lineage': 'vernacular',
+     'vern_mode': 'vernacular', 'halls': True, 'pack': 'iziz', 'key_filter': r'^vern_hall_(lodge|town|great|company|watch|reliquary)$', 'defaultDoorH': 2.4, 'access': 'ground',
+     'mod_menu': 'godot/data/halls/menu.json', 'menu_only': True},
+    {'id': 'republic-halls', 'name': 'Iron Republic Guild and Mercenary Halls', 'culture': 'republican', 'lineage': 'vernacular',
+     'vern_mode': 'highlands-republican', 'halls': True, 'pack': 'highlands', 'key_filter': r'^hl_rep_hall_(lodge|town|great|company|bourse)$', 'defaultDoorH': 2.5, 'access': 'ground',
+     'mod_menu': 'godot/data/halls/menu.json', 'menu_only': True},
     {'id': 'highlands-rustic', 'name': 'Highland Cantons (Rustic Log & Fachwerk)', 'culture': 'rustic', 'lineage': 'vernacular',
      'vern_mode': 'highlands-rustic', 'pack': 'highlands', 'trades_dir': 'kits/highlands', 'key_filter': r'^hl_rus_', 'defaultDoorH': 2.2, 'access': 'ground'},
     {'id': 'hykkousoi', 'name': 'Hykkousoi Maritime Free-Standing (Ys / Nephtos)', 'culture': 'hykkousoi', 'lineage': 'vernacular',
@@ -1662,21 +1703,26 @@ KITS = [
      'ancient_transit': True, 'pack': 'ancient-transit', 'defaultDoorH': 2.6, 'access': 'ground'},
 
     # Lineage 3: Xanadu + Qiblai
-    {'id': 'xanadu', 'name': 'Xanadu Sultanate (Erewhon / Southern)', 'culture': 'xanadu', 'lineage': 'xanadu',
+    {'id': 'xanadu', 'mod_record': 'kits/xanadu/mod-record.json', 'name': 'Xanadu Sultanate (Erewhon / Southern)', 'culture': 'xanadu', 'lineage': 'xanadu',
      'pack': 'xanadu', 'hollow': True, 'trades_dir': 'kits/xanadu', 'key_filter': r'^xa_(?!scrap_)', 'defaultDoorH': 2.5, 'access': 'ground',
      'mod_menu': 'kits/xanadu/mod-menu.json'},
-    {'id': 'xanadu-scrap', 'name': 'Scrap Xanadu (Frontier Salvage)', 'culture': 'xanadu-scrap', 'lineage': 'xanadu',
+    {'id': 'xanadu-scrap', 'mod_record': 'kits/xanadu/scrap-mod-record.json', 'mod_variants': 24, 'mod_menu': 'kits/xanadu/scrap-mod-menu.json', 'name': 'Scrap Xanadu (Frontier Salvage)', 'culture': 'xanadu-scrap', 'lineage': 'xanadu',
      'pack': 'xanadu', 'scrap': True, 'hollow': True, 'key_filter': r'^xa_scrap_', 'defaultDoorH': 2.3, 'access': 'ground'},
     {'id': 'qiblai', 'name': 'Qiblai (Sacred & Script)', 'culture': 'qiblai', 'lineage': 'xanadu',
      'pack': 'qiblai', 'qiblai': True, 'hollow': True, 'key_filter': r'^qb_', 'defaultDoorH': 2.5, 'access': 'ground',
      # the modular houses' seed menu (core/modhouse/PROPOSALS.md P3): qb_mod_<wealth>#v for v < 24, their rooms from
-     # tools/kit_rooms.py --mod-record kits/qiblai/mod-record.json (the same n)
-     'mod_variants': 24},
+     # tools/kit_rooms.py --mod-record kits/qiblai/mod-record.json (the same n); every modular kit names its menu the same way
+     'mod_record': 'kits/qiblai/mod-record.json', 'mod_variants': 24, 'mod_menu': 'kits/qiblai/mod-menu.json'},
     # the modular temples and Qiblai's eight grand chapels (kits/xanadu/PLAN-MODULAR-TEMPLES.md, kits/qiblai/PLAN-GRAND-CHAPELS.md):
     # a variant of xa_temple_grand and of xa_temple_grand_hall is a spoke (--variants 8); proto_opts.lit: the host lights a hall
     # from XTEMPLE.lights, so its drawn stand-ins for light (the shaft's beam, the Light Wall's floor bands) are left out
     {'id': 'xanadu-temples', 'name': 'Xanadu Temples & the Grand Chapels of Qiblai', 'culture': 'xanadu', 'lineage': 'xanadu',
      'pack': 'xanadu', 'temples': True, 'proto_opts': {'lit': True}, 'key_filter': r'^xa_(temple_(chapel|town|grand|hall|grand_hall)|order_house|order_house_hall)$', 'defaultDoorH': 3.0, 'access': 'ground'},
+    # the guild halls and mercenary halls (core/modhouse/PLAN-GUILD-AND-MERCENARY-HALLS.md H5): every entry a hall of the menu
+    # core/hall/tools/godot_halls.py writes (godot/data/halls/menu.json: <key>~<tag>, a kind, trade or tradition, rank, cut and seed)
+    {'id': 'xanadu-halls', 'name': 'Xanadu Guild and Mercenary Halls', 'culture': 'xanadu', 'lineage': 'xanadu',
+     'pack': 'xanadu', 'halls': True, 'key_filter': r'^xa_hall_(lodge|town|great|company|bourse)$', 'defaultDoorH': 2.6, 'access': 'ground',
+     'mod_menu': 'godot/data/halls/menu.json', 'menu_only': True},
     {'id': 'xanadu-atitlan', 'name': 'Xanadu Atitlan Block Houses (the lake towns)', 'culture': 'xanadu', 'lineage': 'xanadu',
      'pack': 'xanadu', 'hollow': True, 'atitlan': True, 'key_filter': r'^xa_atl_(poor|middle|rich|wall)$', 'defaultDoorH': 2.2, 'access': 'ground',
      'mod_menu': 'kits/xanadu/mod-menu.json'},
@@ -1686,7 +1732,7 @@ KITS = [
      'defaultDoorH': 2.4, 'access': 'ground'},
 
     # Lineage 4: Yuni-Fork + Post-Apoc + SW-Arcology
-    {'id': 'yuni', 'name': 'Yuni Sahel-Organic & Emirate', 'culture': 'yuni', 'lineage': 'yuni',
+    {'id': 'yuni', 'mod_record': 'kits/yuni/mod-record.json', 'mod_variants': 24, 'name': 'Yuni Sahel-Organic & Emirate', 'culture': 'yuni', 'lineage': 'yuni',
      'yuni_mode': 'yuni', 'pack': 'yuni', 'trades_dir': 'settlements/yuni', 'defaultDoorH': 2.4, 'access': 'ground'},
     {'id': 'locus', 'name': 'Locus Geomancer Oil-Town', 'culture': 'geomancer', 'lineage': 'yuni',
      'yuni_mode': 'locus', 'pack': 'locus', 'trades_dir': 'settlements/locus', 'defaultDoorH': 2.5, 'access': 'ground'},
@@ -1700,9 +1746,11 @@ KITS = [
      'sw_arcology': True, 'pack': 'post-apoc', 'trades_dir': 'kits/sw-arcology', 'defaultDoorH': 2.4, 'access': 'ground'},
 
     # Lineage 5: Master Catalog
-    {'id': 'voth', 'name': 'Voth Free City Catalog', 'culture': 'voth', 'lineage': 'catalog',
+    {'id': 'voth', 'mod_record': 'settlements/voth/catalog/mod/voth-mod-record.json', 'mod_variants': 24, 'name': 'Voth Free City Catalog', 'culture': 'voth', 'lineage': 'catalog',
      'pack': 'voth', 'archway_only_doors': True, 'defaultDoorH': 2.5, 'access': 'ground'},
-    {'id': 'voth-scrap', 'name': 'Scrap Voth Salvage Compounds', 'culture': 'voth', 'lineage': 'catalog',
+    {'id': 'voth-scrap', 'mod_record': 'settlements/voth/catalog/mod/voth-scrap-mod-record.json', 'mod_variants': 24, 'name': 'Scrap Voth Salvage Compounds', 'culture': 'voth', 'lineage': 'catalog',
+     'pack': 'voth', 'archway_only_doors': True, 'defaultDoorH': 2.4, 'access': 'ground'},
+    {'id': 'voth-colony', 'name': 'Voth Throne Colonies (Stone-and-Timber, Planters & Blockhouses)', 'culture': 'voth', 'lineage': 'catalog',
      'pack': 'voth', 'archway_only_doors': True, 'defaultDoorH': 2.4, 'access': 'ground'},
     {'id': 'beast-riders', 'name': 'Beast Riders (Mounts, Rock-Cut & Camps)', 'culture': 'beast-rider', 'lineage': 'catalog',
      'pack': 'beast-riders', 'trades_dir': 'kits/beast-riders', 'defaultDoorH': 3.4, 'access': 'mount'},
@@ -1715,8 +1763,25 @@ KITS.extend(_sks.NEW_KITS)
 KIT_BY_ID = {k['id']: k for k in KITS}
 
 
+_KMH_TAIL = "if(typeof module!=='undefined')module.exports=KMODHOUSE;"
+
+
+def _with_modhouse_helpers(js, sources):
+    """A bundle whose own bundler (kits/xanadu/kit_bundle.py, kits/tungang/tungang_bundle.py: pages read those too, so they are
+    left as they are) loads 10-core-modhouse.js without MODHOUSE_HELPERS gets them right after it, in its scope."""
+    if js.count(_KMH_TAIL) != 1 or 'function menuKit(' in js:
+        return js, sources
+    fs = [os.path.join(ROOT, 'core', 'modhouse', mf) for mf in MODHOUSE_HELPERS]
+    add = ''.join('%s/* ---- %s ---- */%s%s%s;' % (NL, rel(f), NL, rd(f), NL) for f in fs)
+    return js.replace(_KMH_TAIL, _KMH_TAIL + add), list(sources) + [rel(f) for f in fs]
+
+
 def bundle(kit_id):
     """Return (sealed_js, repo_relative_source_files) for kit_id."""
+    return _with_modhouse_helpers(*_bundle(kit_id))
+
+
+def _bundle(kit_id):
     if kit_id not in KIT_BY_ID:
         raise KeyError('unknown kit_id %r (known: %s)' % (kit_id, ', '.join(sorted(KIT_BY_ID))))
     spec = KIT_BY_ID[kit_id]
@@ -2281,6 +2346,15 @@ function cleanMaterial(THREE, mat, packKey, matCache, packFamilies, forceDoubleS
   if (fam) extras.fam = String(fam);
   if (lib) extras.lib = String(lib);
   m.userData = extras;
+  const sig = 'sig|' + m.name + '|' + c.r.toFixed(6) + ',' + c.g.toFixed(6) + ',' + c.b.toFixed(6) + '|' +
+    roughness.toFixed(4) + '|' + metalness.toFixed(4) + '|' + side + '|' + (isTransparent ? opacity.toFixed(4) : '1') + '|' +
+    ((hasEmissive || isWarmLit) ? (m.emissive.getHexString() + ':' + m.emissiveIntensity.toFixed(4)) : '') + '|' + JSON.stringify(extras);
+  if (matCache.has(sig)) {
+    const shared = matCache.get(sig);
+    matCache.set(uid, shared);
+    return shared;
+  }
+  matCache.set(sig, m);
   matCache.set(uid, m);
   return m;
 }
@@ -3794,8 +3868,12 @@ function punchUpGodotSurface(THREE, geo, sortedIndex, cmat) {
       }
       geo.setAttribute('uv', new THREE.BufferAttribute(synUV, 2));
       if (!mud.uvMetres) {
-        cmat = cmat.clone();
-        cmat.userData = Object.assign({}, mud, { uvMetres: true });
+        if (!cmat._uvMetresClone) {
+          const cl = cmat.clone();
+          cl.userData = Object.assign({}, mud, { uvMetres: true });
+          cmat._uvMetresClone = cl;
+        }
+        cmat = cmat._uvMetresClone;
       }
     }
   }
@@ -4032,7 +4110,8 @@ async function run() {
     const keys00 = cfg.onlyKeys && cfg.onlyKeys.length ? order.filter(k => cfg.onlyKeys.indexOf(k) >= 0) : order;
     // a modular def's option entries (kits/xanadu/mod-menu.json: <key>~<tag>, built as api.proto(key, v, opts)) follow their def
     const modOpt = item.modOptions || {};
-    const keys0 = [].concat(...keys00.map(k => [k].concat(Object.keys(modOpt).filter(q => modOpt[q].base === k))));
+    // menu_only (the halls' packs: core/hall/tools/godot_halls.py): the menu's entries alone, not their defs' own variants
+    const keys0 = [].concat(...keys00.map(k => (item.menuOnly ? [] : [k]).concat(Object.keys(modOpt).filter(q => modOpt[q].base === k))));
     const keys = cfg.maxPieces > 0 ? keys0.slice(0, cfg.maxPieces) : keys0;
     const variants = Math.max(1, cfg.variants || 1);
     const pieceMeta = {};
@@ -4222,6 +4301,8 @@ def menu_tag(opts):
     """A town option's menu tag (kits/xanadu/extra/88rc XMODCITY.menuTag): frame, trade, 'small', joined by '+'. The Atitlan stone
     houses' options add their slope form (drop, after the frame) and the retaining wall's piece (len, hgt, fin: '8m+3m+rubble');
     XMODCITY's options have neither, so their tags are as they were (kits/xanadu/ATITLAN.md)."""
+    if opts.get('tag'):   # an option that names its own tag (the halls' menu, core/hall/tools/godot_halls.py)
+        return str(opts['tag'])
     wall = ('%gm' % opts['len'], '%gm' % opts['hgt'], opts.get('fin')) if opts.get('len') is not None else ()
     return '+'.join(str(x) for x in (opts.get('frame'), opts.get('drop'), opts.get('trade'), 'small' if opts.get('small') else None) + wall if x)
 
@@ -4231,7 +4312,10 @@ def mod_menu(spec):
     p = spec.get('mod_menu')
     if not p:
         return {'n': 0, 'options': {}}
-    with open(os.path.join(ROOT, *p.split('/')), encoding='utf-8') as fh:
+    fp = os.path.join(ROOT, *p.split('/'))
+    if not os.path.isfile(fp):   # a generated menu not written yet (godot/data/halls/menu.json): no entries
+        return {'n': 0, 'options': {}}
+    with open(fp, encoding='utf-8') as fh:
         m = json.load(fh)
     out = {}
     for base, L in (m.get('options') or {}).items():
@@ -4241,14 +4325,15 @@ def mod_menu(spec):
     return {'n': int(m.get('n') or 0), 'options': out}
 
 
-def export_kit_glbs(out_dir, kit_ids=None, max_pieces=0, variants=1, only_keys=None):
+def export_kit_glbs(out_dir, kit_ids=None, max_pieces=0, variants=1, only_keys=None, no_menu=False):
     """Phase 4: headless Node export of per-kit prototype .glb + .glb.json libraries for Godot 4.7.2."""
     ids = list(kit_ids) if kit_ids else [k['id'] for k in KITS]
     if len(ids) > 8:
         merged = {}
         for i in range(0, len(ids), 4):
             batch = ids[i:i + 4]
-            merged.update(export_kit_glbs(out_dir, batch, max_pieces=max_pieces, variants=variants, only_keys=only_keys))
+            merged.update(export_kit_glbs(out_dir, batch, max_pieces=max_pieces, variants=variants, only_keys=only_keys,
+                                          no_menu=no_menu))
         return merged
     os.makedirs(out_dir, exist_ok=True)
     node = find_node()
@@ -4275,13 +4360,20 @@ def export_kit_glbs(out_dir, kit_ids=None, max_pieces=0, variants=1, only_keys=N
                 'bundleFile': bf,
                 'packJson': pack_json,
                 'texRel': (rel(pdir) + '/tex') if pdir else None,
-                'glbOut': os.path.join(out_dir, kid + '.glb'),
-                'metaOut': os.path.join(out_dir, kid + '.glb.json'),
+                # written in the temporary folder and moved into place after (_place): a kit GLB is git-ignored and may be
+                # a hard link shared by every worktree, and writing through it would change every checkout's copy
+                'glbOut': os.path.join(td, kid + '.glb'),
+                'metaOut': os.path.join(td, kid + '.glb.json'),
+                'glbFinal': os.path.join(out_dir, kid + '.glb'),
+                'metaFinal': os.path.join(out_dir, kid + '.glb.json'),
                 'noVoidSynth': bool(spec.get('no_void_synth')),
                 'archwayOnlyDoors': bool(spec.get('archway_only_doors')),
                 # a modular piece's seed menu: entries v = 0..N-1, the same houses a town's lot names by v (PLAN-MODULAR-CITIES.md MC9)
                 'modVariants': int(mod_menu(spec)['n'] or spec.get('mod_variants') or 6),
-                'modOptions': mod_menu(spec)['options'],
+                # --no-menu: the menu's option entries left out (a generic library pack, godot/data/kits: the hamlets'
+                # and the stream villages' plain pieces), its seed count n kept for the modular defs
+                'modOptions': {} if no_menu else mod_menu(spec)['options'],
+                'menuOnly': bool(spec.get('menu_only')),
             })
         cfg_path = os.path.join(td, 'glb_cfg.json')
         runner_path = os.path.join(td, 'glb_runner.js')
@@ -4314,7 +4406,21 @@ def export_kit_glbs(out_dir, kit_ids=None, max_pieces=0, variants=1, only_keys=N
                 pmeta['lighting'] = AKL.anchor_proto_lighting(pkey, pmeta, prims_by_node.get(pmeta.get('node', ''), []))
             with open(it['metaOut'], 'w', encoding='utf-8', newline=NL) as mfh:
                 json.dump(mdoc, mfh, separators=(',', ':'), ensure_ascii=False, allow_nan=False)
+            _place(it['glbOut'], it['glbFinal'])
+            _place(it['metaOut'], it['metaFinal'])
         return summary
+
+
+def _place(src, dst):
+    """Move a written file over dst as a new file: the old name is replaced, never written through, so a hard link the
+    worktrees share (git-ignored exports) keeps its other names' bytes."""
+    tmp = dst + '.tmp'
+    try:
+        os.replace(src, tmp)
+    except OSError:   # another volume
+        shutil.copyfile(src, tmp)
+        os.remove(src)
+    os.replace(tmp, dst)
 
 
 def main(argv=None):
@@ -4331,6 +4437,7 @@ def main(argv=None):
     ap.add_argument('--pieces', type=int, default=0, help='With --export-glb: limit prototypes per kit (0 = all)')
     ap.add_argument('--variants', type=int, default=1, help='With --export-glb: max variants per piece (default 1)')
     ap.add_argument('--only', default='', help='With --export-glb: a comma list of piece keys to export (a build''s own subset pack; default every piece)')
+    ap.add_argument('--no-menu', action='store_true', help='With --export-glb: leave out the kit\'s mod-menu option entries (<key>~<tag>); keep its seed count')
     ap.add_argument('--out', metavar='DIR', default='.', help='Output directory for --bundle / --sidecars / --export-glb')
     args = ap.parse_args(argv)
 
@@ -4405,12 +4512,34 @@ def main(argv=None):
         ids = args.export_glb if args.export_glb else [k['id'] for k in KITS]
         out_dir = args.out if args.out != '.' else os.path.join(ROOT, 'godot', 'data', 'kits')
         only = [k.strip() for k in args.only.split(',') if k.strip()]
-        summary = export_kit_glbs(out_dir, ids, max_pieces=args.pieces, variants=args.variants, only_keys=only)
+        summary = export_kit_glbs(out_dir, ids, max_pieces=args.pieces, variants=args.variants, only_keys=only,
+                                  no_menu=args.no_menu)
         for kid in ids:
             s = summary[kid]
             print('wrote %s/%s.glb: %d protos, %d tris, %d glTF meshes (%.1f KB)' % (
                 out_dir, kid, s['protos'], s['tris'], s['gltfMeshes'], s['bytes'] / 1024.0))
-        return 0
+        # read what was written back, and hold each piece's pivot and footprint to the manifest (ASSET-PACK-NOTES.md,
+        # ideas 1 and 3): both ratcheted, so a fault already recorded passes and a new one fails the export
+        import glb_readback
+        import check_pivots
+        import glb_manifest
+        import check_piece_budgets
+        # each piece as the file holds it, and registered against written, into the sidecar (idea 2)
+        reg = json.load(open(MANIFEST_OUT, encoding='utf-8'))['kits'] if os.path.isfile(MANIFEST_OUT) else {}
+        for kid in ids:
+            pc = glb_manifest.annotate(os.path.join(out_dir, kid + '.glb'), reg.get(kid), partial=bool(args.pieces or only))['pieces']
+            if pc['missing'] or pc['unregistered']:
+                print('%s: %d registered piece(s) not written%s, %d written not registered%s' % (
+                    kid, len(pc['missing']), ' (a cut export)' if pc['partial'] else '', len(pc['unregistered']),
+                    (': ' + ', '.join(pc['unregistered'][:6])) if pc['unregistered'] else ''))
+        bad = glb_readback.check([os.path.join(out_dir, kid + '.glb') for kid in ids])
+        if os.path.abspath(out_dir) == os.path.abspath(check_pivots.KITS_DIR):
+            if not args.pieces and not only:
+                bad |= check_pivots.main(list(ids))
+                import check_coplanar   # coplanar parts and faces on the ground, written into the sidecar (idea 4)
+                bad |= check_coplanar.main(list(ids) + ['--sidecar'])
+            bad |= check_piece_budgets.main(list(ids))   # class ceilings, hard (idea 10)
+        return 1 if bad else 0
 
     if args.bundle:
         js, srcs = bundle(args.bundle)

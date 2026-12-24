@@ -20,7 +20,9 @@ extends "res://esper.gd"
 
 const SiteGate := preload("res://xanadu/xa_site_gate.gd")
 const XaRegion := preload("res://krator/xa_region_ground.gd")
+const KBuildCacheEnv := preload("res://krator/kbuild_cache.gd")
 const XaLook := preload("res://xanadu/xa_look.gd")
+const ResGovernor := preload("res://krator/res_governor.gd")
 const XaFlora := preload("res://xanadu/xa_flora.gd")
 const XaFaunaWorld := preload("res://xanadu/xa_fauna_world.gd")
 const XaSampler := preload("res://xanadu/xa_sampler.gd")
@@ -29,14 +31,28 @@ const XaDam := preload("res://xanadu/xa_dam.gd")
 const XsLakeTownsMount := preload("res://xsphere/xs_lake_towns_mount.gd")
 const XsLakeTownBuild := preload("res://xsphere/xs_lake_town_build.gd")
 const XaPherMount := preload("res://xanadu/xa_pher_mount.gd")
+const XaLightwallMount := preload("res://xanadu/xa_lightwall_mount.gd")
 const XaThalabaMount := preload("res://xanadu/xa_thalaba_mount.gd")
+const XaViridianMount := preload("res://xanadu/xa_viridian_mount.gd")
 const XaErehwonCityMount := preload("res://xanadu/xa_erehwon_city_mount.gd")
 const XaCavesOfIceMount := preload("res://xanadu/xa_caves_of_ice_mount.gd")
 const XaSouthSitesMount := preload("res://xanadu/xa_south_sites_mount.gd")
+const XaQiblaiMount := preload("res://xanadu/xa_qiblai_mount.gd")
+const XaGihonMount := preload("res://xanadu/xa_gihon_mount.gd")
+const XaKirstabalMount := preload("res://xanadu/xa_kirstabal_mount.gd")
+const XaLandingMount := preload("res://xanadu/xa_landing_mount.gd")
+const XaLowerVillagesMount := preload("res://xanadu/xa_lower_villages_mount.gd")
+const XaPlacedSitesMount := preload("res://xanadu/xa_placed_sites_mount.gd")
 const XaTownLods := preload("res://xanadu/xa_town_lods.gd")
+const XaTwins := preload("res://xanadu/xa_twins.gd")
+const XaTwinsTubesMount := preload("res://xanadu/xa_twins_tubes_mount.gd")
 const TestbedGrass := preload("res://krator/biome_testbed_grass.gd")
+const KRockStream := preload("res://krator/rocks/krock_stream.gd")
 const WxHost := preload("res://krator/atmos_wx_host.gd")
 const WeatherFx := preload("res://krator/weather_fx.gd")
+const WeatherControl := preload("res://krator/weather_control.gd")
+const XaWeatherClimate := preload("res://xanadu/xa_weather_climate.gd")
+const DevNotes := preload("res://krator/dev_notes.gd")
 const TOWN_TABLE := "res://data/xanadu-sphere/towns.json"
 const WXCELLS := "res://data/atmos/wxcells.json"
 const ER_PX := Vector2(841.0, 1507.9)
@@ -49,7 +65,8 @@ const WX_AXES := {"warmth": 0.62, "aridity": 0.28, "pressure": 1.7}
 ## in the world's frame through its frame_offset), their rain and lightning (krator/weather_fx.gd).
 ##   --weather=clear|live|rain|storm|fog|auto (clear: the eye's weather held clear, the cells still shape the clouds; live: the
 ##     cells' own; rain, storm, fog, auto: the Atmos autoload's named weathers, krator/atmos_wx_host.gd NAMED_COVER), --clouds=volumes|layers|off,
-##   --look-region=<id> (xa_look.gd REGIONS), --look=<tier>, --mist=<k>|--no-mist, --no-life
+##   --look-region=<id> (xa_look.gd REGIONS), --look=<tier>, --mist=<k>|--no-mist, --mist-lake-floor (A/B: the mist on Lake
+##     Erehwon's level within 30 km, as before 2026-12-17, not on the valley round the eye), --no-life, --cover=<0..1> (the sky's cover)
 var weather_mode := "clear"
 var cloud_quality := ""
 var look_region := "lake-erehwon"
@@ -58,22 +75,44 @@ var xlook: RefCounted = null
 var wx: Node = null
 var weather_fx: Node3D = null
 var air: Node = null
+## THE WEATHER TOGGLE (krator/weather_control.gd; the owner, 2026-12-14): N or the drop-down on the host's canvas steps
+## through the weathers the climate under the eye allows (xanadu/xa_weather_climate.gd: the scale model's rain and the air's
+## temperature at the ground's height); Shift+N through every one. It draws the full weather (krator/weather_volumes.gd: rain
+## and splashes under a roof-and-canopy heightfield, snow, dust and ash, the volumetric veil, the cells' rain shafts, bolts and
+## thunder) in place of weather_fx.gd. The start keeps the basin's WX_AXES and the scene's --weather (default clear), so a
+## run that never touches the toggle draws what it drew; a --weather= or the first use of the toggle lets the climate follow
+## the eye (the Catch's dust, the Nail's snow and thunder, Gihon's rain)
+var weather_ctl: Node = null
+var wx_climate: RefCounted = null
+var _cli_weather_given := false
 var flora: Node3D = null
+var rocks: Node3D = null               # the rock packs scattered between the stations (krator/rocks/krock_stream.gd); --no-rocks
 var opal_sites: Node3D = null           # Opal Valley's station features (xanadu/xa_opal_sites.gd)
 var oidong_sites: Node3D = null         # the Oidong escarpment's Great Cataract (xanadu/xa_oidong_sites.gd)
 var strongbow: Node3D = null            # Strongbow on the Oidong scarp's spur (xanadu/xa_strongbow_mount.gd)
+var lightwall_mount: RefCounted = null  # Lāitwāl full HTML export & local cove (xanadu/xa_lightwall_mount.gd)
 var gh_sites: Node3D = null             # God's Hearth's stations, each its own builder (xanadu/xa_godshearth_sites.gd)
 var _gate_tick := 0
 var perf_skip := {}                     # the perf gate's ablation: parts of _process skipped by name (tests/xanadu_open_perf.gd)
 var _sun_w := Vector3.ZERO
 const SUN_W_EPS := 0.9999995            # cos of the sun's move (0.06 deg, about 15 s of the day) before sun_w is set again
 var gate_stats := {}                    # the last gate: site root's name -> [shown, hidden, changed]
-var oh_sites: Node3D = null             # Oidong's and the High Rift's stations, their own builder (xanadu/xa_oh_sites.gd)
+var twins_sites: Node3D = null          # the Twins' and the Catch's stations, each its own builder (xanadu/xa_twins_sites.gd)
+var west_rocks: Node3D = null           # the west expansion's own boulder scatter (xanadu/xa_west_rocks.gd)
+var west_lava: Node3D = null            # the Copper-Fissure Vent's lava (xanadu/xa_west_lava.gd)
+var west_sites: Node3D = null           # the Rift's, the rift rim's, the Labyrinth's, the Copper Glacier's and Firebliss's stations (xanadu/xa_west_sites.gd)
+var bowl_se_sites: Node3D = null        # the Bowl's, the SE outer wall's and the Stalker Gate's stations (xanadu/xa_bowl_se_sites.gd)
+var twins_relief: RefCounted = null     # the Twins' mountain relief on the ground (xanadu/xa_twins.gd)
+var twins_tubes_mount: RefCounted = null # the Twins' KCAVERN lava tubes streamer (xanadu/xa_twins_tubes_mount.gd)
+var oh_sites: Node3D = null            # Oidong's and the High Rift's stations, their own builder (xanadu/xa_oh_sites.gd)
 var fauna_world: Node3D = null         # Milestone X7 / 08 floating-origin fauna streamer (xanadu/xa_fauna_world.gd; --fauna)
 var grass: Node3D = null               # the meadow's sward (krator/biome_testbed_grass.gd, parent_frame) under the anchor
 var sampler: RefCounted = null
 var bushes: Node3D = null              # xanadu/xa_bushes.gd
 var mist_base := -1.0                # the look's mist k as set up (xa_look mist_at scales it by the hour)
+var _mist_floor := NAN               # the valley mist's floor (scene y), sampled round the eye (KratorAir.floor_round)
+var _mist_floor_at := Vector2.INF
+var _mist_lake_floor := OS.get_cmdline_user_args().has("--mist-lake-floor")   # A/B: the old floor, Lake Erehwon's level within 30 km
 
 var region: RefCounted = null
 var anchor: Node3D = null              # the scene frame's content, at -origin
@@ -84,13 +123,33 @@ var drawn := false                     # --drawn: the drawn world's bake
 var lake_towns: RefCounted = null      # the lake towns' mount (xsphere/xs_lake_towns_mount.gd)
 var pher_mount: RefCounted = null      # Pher's mount on the north shore (xanadu/xa_pher_mount.gd)
 var thalaba_mount: RefCounted = null   # Thalaba's mount on the spring bench (xanadu/xa_thalaba_mount.gd)
+var viridian_mount: RefCounted = null  # Misṭ-Gārḍan, the tea Order's head house and estate (xanadu/xa_viridian_mount.gd)
 var erehwon_mount: RefCounted = null   # Erehwon City's hybrid capital mount (xanadu/xa_erehwon_city_mount.gd)
 var caves_of_ice_mount: RefCounted = null # Self-contained relocatable Caves of Ice mount (xanadu/xa_caves_of_ice_mount.gd)
 var south_sites_mount: RefCounted = null  # Lake Erehwon islands & south-shore rim sites (xanadu/xa_south_sites_mount.gd)
+var qiblai_mount: RefCounted = null       # Qiblai mandala city on Lake Qiblai outlet south bank (xanadu/xa_qiblai_mount.gd)
+var gihon_mount: RefCounted = null        # Gihon fortress city & Sultan's Mint on Lake Qiblai south shore (xanadu/xa_gihon_mount.gd)
+var kirstabal_mount: RefCounted = null    # Kirstabal fortified lakeside town & tea/latex port (xanadu/xa_kirstabal_mount.gd)
+var landing_mount: RefCounted = null      # The Landing relocated to the real drawn Lake Qiblai outlet (xanadu/xa_landing_mount.gd)
+var lower_villages_mount: RefCounted = null # 7 remaining T.lowerLake villages + Jāl on Lake Qiblai (xanadu/xa_lower_villages_mount.gd)
+var placed_sites_mount: RefCounted = null # Greater Xanadu's already-built places: Esper with its sim, Mantis, Solta, Ranger HQ, wayhouses, camps, roads (xanadu/xa_placed_sites_mount.gd)
 var town_lods: RefCounted = null          # Horizon-ring pre-baked settlement LOD shells (xanadu/xa_town_lods.gd)
 var _hold_all_towns := false              # --mount-all-towns / "mount_all_towns": true keeps all 32 basin settlements mounted
 var _all_towns_mounted := false
 var _mount_all_queue: Array = []          # Incremental 2-per-frame mount queue preventing WDDM 2s TDR timeout
+
+
+## the world step's laps (name, ms), printed as [xanadu_open world] (the load's breakdown)
+var _wl_t := 0
+var _wlaps: Array = []
+
+
+func _wlap(nm: String) -> void:
+	var now := Time.get_ticks_msec()
+	_wlaps.append([nm, now - _wl_t])
+	_wl_t = now
+	if OS.get_cmdline_user_args().has("--kit-prof"):   # the world's steps on the engine's clock, beside each kit's "at"/"end"
+		print("[wlap] %s ends at %d ms" % [nm, now])
 
 
 func _settlement_polity_id() -> String:
@@ -128,7 +187,7 @@ func _ready() -> void:
 	var t := Time.get_ticks_msec()
 	var t_all := t
 	for st: Array in [["args", _parse_cli_args], ["sky", _setup_sky], ["world (ground, water)", _setup_world],
-			["walker and camera", _setup_walker_and_camera], ["life (air, weather)", _setup_life], ["host", _setup_hud], ["polities", _setup_polity_governance],
+			["walker and camera", _setup_walker_and_camera], ["life (air, weather)", _setup_life], ["host", _setup_hud], ["weather toggle", _setup_weather_toggle], ["polities", _setup_polity_governance],
 			["first view", _apply_initial_view]]:
 		(st[1] as Callable).call()
 		var now := Time.get_ticks_msec()
@@ -140,6 +199,21 @@ func _ready() -> void:
 	for s_v: Variant in steps:
 		line += "%s %d ms; " % [(s_v as Array)[0], int((s_v as Array)[1])]
 	print("[xanadu_open load] %d ms: %s" % [int(metrics["load_ms"]), line])
+	if _warmup_wanted():
+		# the pipelines of what stands at the start, compiled under a plain cover (krator/kwarmup.gd; --no-warmup skips it)
+		preload("res://krator/kwarmup.gd").warm(self, self, {"cover": true})
+
+
+## the warm-up runs for a player's start only: a shot would picture its cover, and a script run (a test, a perf harness)
+## times or reads the scene's own first frames
+func _warmup_wanted() -> bool:
+	var sys := OS.get_cmdline_args()
+	if sys.has("--script") or sys.has("-s"):
+		return false
+	for a: String in OS.get_cmdline_user_args():
+		if a.begins_with("--shot") or a == "--no-warmup":
+			return false
+	return true
 
 
 func _parse_cli_args() -> void:
@@ -156,6 +230,7 @@ func _parse_cli_args() -> void:
 			drawn = true
 		elif a.begins_with("--weather="):
 			weather_mode = a.get_slice("=", 1)
+			_cli_weather_given = true
 		elif a.begins_with("--clouds="):
 			cloud_quality = a.get_slice("=", 1)
 		elif a.begins_with("--look-region="):
@@ -169,6 +244,9 @@ func _setup_sky() -> void:
 	xlook = XaLook.new()
 	look = xlook.call("setup", sky, look, get_viewport(), look_region, LAKE_Y, cloud_quality)
 	metrics["look"] = {"tier": str(look.get("tier", "")), "region": look_region, "clouds": str(sky.cloud_quality)}
+	# the resolution governor (krator/res_governor.gd, 2026-12-22): opt-in, --res-governor [--res-target=<fps>]
+	if ResGovernor.wanted():
+		add_child(ResGovernor.make(get_viewport()))
 
 
 ## the weather cells round the eye, their rain and lightning, and the air's layers. --no-life leaves them out
@@ -207,6 +285,10 @@ func _setup_life() -> void:
 		flora.name = "XanaduFlora"
 		anchor.add_child(flora)
 		metrics["flora_loaded"] = bool(flora.call("setup", self, region, cam))
+		# the Rift's own plants, as its stations' builder made them, lent to the open country's placer (the stations are placed
+		# in _setup_world, before this layer exists, so the loan is made here)
+		if west_sites != null:
+			metrics["west_sites"]["rift_flora"] = flora.call("lend_rift", west_sites.call("rift_library"))
 		metrics["flora_ms"] = Time.get_ticks_msec() - t0
 		var overland_trails: Dictionary = (flora.get("trail_bins") as Dictionary).duplicate()
 		# the lake towns' lots and ways kept clear of the wild forest trees (into flora.trail_bins)
@@ -216,12 +298,34 @@ func _setup_life() -> void:
 			pher_mount.call("keep_plants", flora)
 		if thalaba_mount != null:
 			thalaba_mount.call("keep_plants", flora)
+		if viridian_mount != null:
+			viridian_mount.call("keep_plants", flora)
 		if erehwon_mount != null:
 			erehwon_mount.call("keep_plants", flora)
 		if caves_of_ice_mount != null:
 			caves_of_ice_mount.call("keep_plants", flora)
 		if south_sites_mount != null:
 			south_sites_mount.call("keep_plants", flora)
+		if twins_tubes_mount != null:
+			twins_tubes_mount.call("keep_plants", flora)
+		if lightwall_mount != null:
+			lightwall_mount.call("keep_plants", flora)
+		if qiblai_mount != null:
+			qiblai_mount.call("keep_plants", flora)
+		if gihon_mount != null:
+			gihon_mount.call("keep_plants", flora)
+		if kirstabal_mount != null:
+			kirstabal_mount.call("keep_plants", flora)
+		if landing_mount != null:
+			landing_mount.call("keep_plants", flora)
+		if lower_villages_mount != null:
+			lower_villages_mount.call("keep_plants", flora)
+		if placed_sites_mount != null:
+			placed_sites_mount.call("keep_plants", flora)
+			overland_trails.merge(placed_sites_mount.call("road_bins"))
+		var th_m := _theodiga_town_mount()
+		if th_m != null:
+			th_m.call("keep_plants", flora)
 		# THE SWARD (xanadu/xa_sampler.gd: Oidong's meadow on the drawn ground, growing inside town green areas while keeping
 		# paved streets, plazas, building footprints & overland trails bare), in the scene's frame under the anchor. --no-grass
 		if not OS.get_cmdline_user_args().has("--no-grass"):
@@ -285,14 +389,39 @@ func _setup_world() -> void:
 		region.call("use_drawn")
 	metrics["drawn"] = drawn
 	var t0 := Time.get_ticks_msec()
+	_wl_t = t0
+	_wlaps = []
 	metrics["ground_loaded"] = region.call("load_data")
+	_wlap("load_data")
 	if not metrics["ground_loaded"]:
 		push_error("xanadu_open: no ground (python openworld/xanadu-sphere/tools/%s.py)" % ("bake_drawn_ground" if drawn else "bake_xanadu_ground"))
 		return
 	region.call("build", terrain_root, water_root)
+	_wlap("region.build")
+	# the ranges' shadow past the sun's shadow map (krator/khorizon_march.gd, lib/klight klight_horizon; --no-horizon)
+	var hz: Node = preload("res://krator/khorizon_march.gd").new()
+	hz.name = "HorizonMarch"
+	add_child(hz)
+	hz.call("setup", region)
+	_wlap("horizon")
 	ground_look(region.get("mat_ground"), region.get("meta"))
+	_wlap("ground_look")
 	if _cli_ground_debug > 0:
 		(region.get("mat_ground") as ShaderMaterial).set_shader_parameter("debug_mode", _cli_ground_debug)
+	# THE TWINS' MOUNTAIN RELIEF (xanadu/xa_twins.gd: the Catch-Bowl region's catch_bowl_relief.gd, built as its host builds it and
+	# carried through the world map): the first of the ground's carves, so everything after cuts what the range makes. --no-twins-relief
+	if not OS.get_cmdline_user_args().has("--no-twins-relief"):
+		var t_tw := Time.get_ticks_msec()
+		twins_relief = XaTwins.new()
+		var wk := float(((region.get("idx") as Dictionary).get("world", {}) as Dictionary).get("k", 20.0))
+		if bool(twins_relief.call("build", region.get("off"), drawn, wk)):
+			region.call("set_twins", twins_relief)
+			_bind_twins_shader(region.get("mat_ground"))
+		else:
+			push_warning("xanadu_open: no Twins relief: %s" % str(twins_relief.get("stats")))
+			twins_relief = null
+		metrics["twins_relief"] = {"ms": Time.get_ticks_msec() - t_tw, "on": twins_relief != null}
+		_wlap("twins_relief")
 	if drawn:
 		# the drawn world's slopes are about 3x the real ones: the corridor's look pass (tests/xanadu_strip_shots.gd CORR_*), so
 		# grassed hills do not cross the scree and rock thresholds and draw pale; a real cliff still draws as rock
@@ -337,12 +466,14 @@ func _setup_world() -> void:
 			var t_lk := Time.get_ticks_msec()
 			var li: Dictionary = region.call("set_theodiga_lakes", OS.get_cmdline_user_args().has("--no-dam"))
 			metrics["theodiga_lakes"] = {"ms": Time.get_ticks_msec() - t_lk, "info": str(li)}
+			_wlap("theodiga lakes")
 		# THEODIGA'S BROKEN DAM in the Ālph's gorge (xanadu/xa_dam.gd: scale-model edit 52, the page at 0.7, the ground cut to
 		# take it, its reservoir Lake Theodiga, the sill at its level). --no-dam
 		if not OS.get_cmdline_user_args().has("--no-dam"):
 			var t_dam := Time.get_ticks_msec()
 			var dn: Node3D = XaDam.place(region, anchor)
 			metrics["dam"] = {"placed": dn != null, "ms": Time.get_ticks_msec() - t_dam}
+			_wlap("dam")
 		# OPAL VALLEY'S STATION FEATURES (xanadu/xa_opal_sites.gd: the glacier's tongue and cave, the tarns, the sinter dams, the
 		# adits, the canyon pools, the cataract), sited on the drawn ground and its basins dug before the first chunks. --no-opal
 		if not OS.get_cmdline_user_args().has("--no-opal"):
@@ -352,6 +483,7 @@ func _setup_world() -> void:
 			anchor.add_child(opal_sites)
 			opal_sites.call("place", region)
 			metrics["opal_sites"] = {"placed": opal_sites.get("placed"), "notes": opal_sites.get("notes"), "ms": Time.get_ticks_msec() - t_op}
+			_wlap("opal sites")
 		# GOD'S HEARTH'S STATIONS (xanadu/xa_godshearth_sites.gd: each station's own builder, gh_station_look.gd, run in place on
 		# the drawn ground; its pools dug as basins before the rivers and registered as the caldera's vents). --no-gh
 		if not OS.get_cmdline_user_args().has("--no-gh"):
@@ -362,6 +494,7 @@ func _setup_world() -> void:
 			gh_sites.call("place", region, sky)
 			metrics["gh_sites"] = {"placed": gh_sites.get("placed"), "outside": gh_sites.get("outside"), "notes": gh_sites.get("notes"),
 				"ms": Time.get_ticks_msec() - t_gh}
+			_wlap("godshearth sites")
 		# THE OIDONG ESCARPMENT (xanadu/xa_oidong_sites.gd): the Great Cataract where Keb Riwā leaves the table, its cauldron cut
 		# before the rivers' beds and its water oidong/ov_cataract.gd's. --no-oidong
 		if not OS.get_cmdline_user_args().has("--no-oidong"):
@@ -369,22 +502,70 @@ func _setup_world() -> void:
 			oidong_sites = (load("res://xanadu/xa_oidong_sites.gd") as GDScript).new()
 			oidong_sites.name = "OidongSites"
 			anchor.add_child(oidong_sites)
-			# STRONGBOW (xanadu/xa_strongbow_mount.gd): the cliff arcology in its bay on the spur's end face, built by its own scene's
-			# builder (strongbow/sb_arcology.gd) when the camera comes within the town table's mount_r. Sited once the scarp's ground
+			# STRONGBOW (xanadu/xa_strongbow_mount.gd): the cliff arcology in its bay on the spur's end face, the full design's export
+			# seated on the drawn ground (strongbow/sb_seat.gd) when the camera comes within the town table's mount_r. Sited once the scarp's ground
 			# is in and before its face is laid, which keeps out of the bay. --no-strongbow
 			if not OS.get_cmdline_user_args().has("--no-strongbow"):
 				oidong_sites.set("before_face", _mount_strongbow)
 			oidong_sites.call("place", region)
 			metrics["oidong_sites"] = {"placed": oidong_sites.get("placed"), "notes": oidong_sites.get("notes"), "ms": Time.get_ticks_msec() - t_oi}
+			_wlap("oidong sites")
+		# THE TWINS' AND THE CATCH'S STATIONS (xanadu/xa_twins_sites.gd: each station's own builder, tw_station_look.gd and
+		# ct_station_look.gd, run in place on its site): the pages' own ground under the stations that build by its heights is laid
+		# here, before the rivers; the builders run on the finished ground, after the trails. --no-twins-sites
+		if not OS.get_cmdline_user_args().has("--no-twins-sites"):
+			twins_sites = (load("res://xanadu/xa_twins_sites.gd") as GDScript).new()
+			twins_sites.name = "TwinsCatchSites"
+			anchor.add_child(twins_sites)
+			twins_sites.call("lay_grounds", region)
+			if twins_relief != null and mg != null:
+				_bind_twins_ice_shader(mg)
+			_wlap("twins lay_grounds")
+		# THE SE EXPANSION'S STATIONS (openworld/xanadu-sphere/PLAN-SE-EXPANSION.md; xanadu/xa_bowl_se_sites.gd: the Bowl's, the SE
+		# outer wall's and the Stalker Gate's stations, catch_twins_bowl/bc_region_look.gd run in place at the expansion's pins,
+		# the drawn index's se_expansion): framed here, before the rivers; built after the Twins'. --no-bowl-se-sites
+		if not OS.get_cmdline_user_args().has("--no-bowl-se-sites") and (region.get("idx") as Dictionary).has("se_expansion"):
+			bowl_se_sites = (load("res://xanadu/xa_bowl_se_sites.gd") as GDScript).new()
+			bowl_se_sites.name = "BowlSESites"
+			anchor.add_child(bowl_se_sites)
+			bowl_se_sites.call("lay_grounds", region)
+			_wlap("bowl-se lay_grounds")
+		# THE WEST EXPANSION'S STATIONS (openworld/xanadu-sphere/PLAN-WEST-EXPANSION.md; xanadu/xa_west_sites.gd: the Rift's, the
+		# rift rim's, the Labyrinth's, the Copper Glacier's and Firebliss's stations, each biome's own builder run in place at
+		# the expansion's pins, the drawn index's west_expansion): framed here, before the rivers. --no-west-sites
+		if not OS.get_cmdline_user_args().has("--no-west-sites") and (region.get("idx") as Dictionary).has("west_expansion"):
+			west_sites = (load("res://xanadu/xa_west_sites.gd") as GDScript).new()
+			west_sites.name = "WestSites"
+			anchor.add_child(west_sites)
+			west_sites.call("lay_grounds", region)
+			_wlap("west lay_grounds")
+		# THE WEST'S SURFACE (xanadu/xa_west.gd: the bake's rock, ice and lava masks) on the ground's material. --no-west-surface
+		if (region.get("idx") as Dictionary).has("west_expansion") and not OS.get_cmdline_user_args().has("--no-west-surface"):
+			var XaWestS: GDScript = load("res://xanadu/xa_west.gd")
+			if XaWestS.load_mask(region.get("idx")):
+				metrics["west_surface"] = XaWestS.bind(region.get("mat_ground"), region.get("off"))
 		metrics["tree_line_m"] = snappedf(tree_line_m(region.get("meta")), 1.0)
 		if OS.get_cmdline_user_args().has("--no-far-forest"):
 			mg.set_shader_parameter("forest_far", 0.0)
+	# Lāitwāl's Sinter Lake cove (`xd.laitwal.cove`): registered as a native organic lake BEFORE `carve_rivers()`
+	# so `stream_runs()` breaks `xd.river.18` cleanly at the curved shoreline and `_update_water()` draws it.
+	if drawn and not OS.get_cmdline_user_args().has("--no-lightwall"):
+		metrics["lightwall_cove"] = XaLightwallMount.register_cove(region)
 	# THE RIVERS' BEDS (krator/xa_region_ground.gd carve_rivers): after the dam, the sites and the pools are in, before the first look
 	if drawn:
 		var t_rv := Time.get_ticks_msec()
+		if not OS.get_cmdline_user_args().has("--no-placed-sites"):    # a river that would run through a placed town, taken round it first
+			metrics["rivers_bent"] = XaPlacedSitesMount.bend_rivers(region)
 		region.call("carve_rivers")
-		metrics["river_beds"] = {"ms": Time.get_ticks_msec() - t_rv, "segments": (region.get("riv_seg") as PackedFloat32Array).size() / 7, "cut": region.get("riv_stats"), "ends": region.get("riv_ends")}
+		_wlap("carve_rivers")
+		metrics["river_beds"] = {"ms": Time.get_ticks_msec() - t_rv, "segments": (region.get("riv_seg") as PackedFloat32Array).size() / XaRegion.RIV_STRIDE, "cut": region.get("riv_stats"), "ends": region.get("riv_ends"), "flow": region.get("riv_flow")}
+		# the sward's keep-out re-read: the rivers are meandered and widened now (it binned the drawn lines at its start)
+		if OS.get_cmdline_user_args().has("--river-report"):
+			print("[river widths] ", JSON.stringify(region.get("riv_flow")))
+		if sampler != null and sampler.has_method("_bin_streams"):
+			sampler.call("_bin_streams")
 	_load_towns()
+	_wlap("load_towns")
 	# THE LAKE TOWNS (xsphere/xs_lake_towns_mount.gd): each fitted to this world's ground, its page ground cut in before the
 	# first chunks; built on a worker as the eye comes near. --no-lake-towns
 	if not OS.get_cmdline_user_args().has("--no-lake-towns"):
@@ -393,6 +574,7 @@ func _setup_world() -> void:
 			lake_towns.set("auto", false)
 		lake_towns.call("setup", region, anchor, towns_table, "drawn" if drawn else "xs01")
 		metrics["lake_towns"] = lake_towns.get("stats")
+		_wlap("lake towns")
 	var extra_cuts: Array = []
 	if drawn and not OS.get_cmdline_user_args().has("--no-pher"):
 		pher_mount = XaPherMount.new()
@@ -416,6 +598,16 @@ func _setup_world() -> void:
 				extra_cuts.append(tc)
 		else:
 			thalaba_mount = null
+	# MIṢṬ-GĀRḌAN (settlements/theodiga/PLAN-PROVINCE.md P6): the estate on the drawn ground at its pin, its pads cut in. --no-viridian
+	if drawn and not OS.get_cmdline_user_args().has("--no-viridian"):
+		viridian_mount = XaViridianMount.new()
+		if not _batch_jobs.is_empty():
+			viridian_mount.set("auto", false)
+		if bool(viridian_mount.call("setup", region, anchor, towns_table)):
+			metrics["viridian"] = viridian_mount.get("stats")
+			extra_cuts.append_array(viridian_mount.get("cut_records") as Array)
+		else:
+			viridian_mount = null
 	if drawn and not OS.get_cmdline_user_args().has("--no-erehwon"):
 		erehwon_mount = XaErehwonCityMount.new()
 		if not _batch_jobs.is_empty():
@@ -449,10 +641,110 @@ func _setup_world() -> void:
 				extra_cuts.append_array(scs)
 		else:
 			south_sites_mount = null
+	if drawn and not OS.get_cmdline_user_args().has("--no-lightwall"):
+		lightwall_mount = XaLightwallMount.new()
+		if not _batch_jobs.is_empty():
+			lightwall_mount.set("auto", false)
+		if bool(lightwall_mount.call("setup", region, anchor, towns_table)):
+			metrics["lightwall"] = lightwall_mount.get("stats")
+			var lwc: Dictionary = lightwall_mount.get("cut_record")
+			if not lwc.is_empty():
+				extra_cuts.append(lwc)
+		else:
+			lightwall_mount = null
+	if drawn and not OS.get_cmdline_user_args().has("--no-twins-tubes"):
+		twins_tubes_mount = XaTwinsTubesMount.new()
+		if not _batch_jobs.is_empty():
+			twins_tubes_mount.set("auto", false)
+		if bool(twins_tubes_mount.call("setup", region, anchor)):
+			metrics["twins_tubes"] = twins_tubes_mount.get("stats")
+			var tt_cuts: Array = twins_tubes_mount.get("cut_records")
+			if not tt_cuts.is_empty():
+				extra_cuts.append_array(tt_cuts)
+		else:
+			twins_tubes_mount = null
+	if drawn and not OS.get_cmdline_user_args().has("--no-qiblai"):
+		qiblai_mount = XaQiblaiMount.new()
+		if not _batch_jobs.is_empty():
+			qiblai_mount.set("auto", false)
+		if bool(qiblai_mount.call("setup", region, anchor, towns_table)):
+			metrics["qiblai"] = qiblai_mount.get("stats")
+			var qc: Dictionary = qiblai_mount.get("cut_record")
+			if not qc.is_empty():
+				extra_cuts.append(qc)
+		else:
+			qiblai_mount = null
+	if drawn and not OS.get_cmdline_user_args().has("--no-gihon"):
+		gihon_mount = XaGihonMount.new()
+		if not _batch_jobs.is_empty():
+			gihon_mount.set("auto", false)
+		if bool(gihon_mount.call("setup", region, anchor, towns_table)):
+			metrics["gihon"] = gihon_mount.get("stats")
+			var gc: Dictionary = gihon_mount.get("cut_record")
+			if not gc.is_empty():
+				extra_cuts.append(gc)
+		else:
+			gihon_mount = null
+	if drawn and not OS.get_cmdline_user_args().has("--no-kirstabal"):
+		kirstabal_mount = XaKirstabalMount.new()
+		if not _batch_jobs.is_empty():
+			kirstabal_mount.set("auto", false)
+		if bool(kirstabal_mount.call("setup", region, anchor, towns_table)):
+			metrics["kirstabal"] = kirstabal_mount.get("stats")
+			var kc: Dictionary = kirstabal_mount.get("cut_record")
+			if not kc.is_empty():
+				extra_cuts.append(kc)
+		else:
+			kirstabal_mount = null
+	if drawn and not OS.get_cmdline_user_args().has("--no-landing"):
+		landing_mount = XaLandingMount.new()
+		if not _batch_jobs.is_empty():
+			landing_mount.set("auto", false)
+		if bool(landing_mount.call("setup", region, anchor, towns_table)):
+			metrics["landing"] = landing_mount.get("stats")
+			var lc: Dictionary = landing_mount.get("cut_record")
+			if not lc.is_empty():
+				extra_cuts.append(lc)
+		else:
+			landing_mount = null
+	if drawn and not OS.get_cmdline_user_args().has("--no-lower-villages"):
+		lower_villages_mount = XaLowerVillagesMount.new()
+		if not _batch_jobs.is_empty():
+			lower_villages_mount.set("auto", false)
+		if int(lower_villages_mount.call("setup", region, anchor)) > 0:
+			metrics["lower_villages"] = lower_villages_mount.get("stats")
+			var lvc: Array = lower_villages_mount.get("cut_records")
+			if not lvc.is_empty():
+				extra_cuts.append_array(lvc)
+		else:
+			lower_villages_mount = null
+	_wlap("mounts (pher, thalaba, erehwon, caves, south, lightwall, twins tubes, lower lake)")
+	# GREATER XANADU'S ALREADY-BUILT PLACES (PLAN-SE-EXPANSION.md, "The placed sites"): after the stations' frames, whose boxes
+	# their cuts keep out of. --no-placed-sites off
+	if drawn and not OS.get_cmdline_user_args().has("--no-placed-sites"):
+		placed_sites_mount = XaPlacedSitesMount.new()
+		if not _batch_jobs.is_empty():
+			placed_sites_mount.set("auto", false)
+		if bool(placed_sites_mount.call("setup", region, anchor, _se_station_boxes())):
+			metrics["placed_sites"] = placed_sites_mount.get("stats")
+			extra_cuts.append_array(placed_sites_mount.get("cut_records"))
+			if bowl_se_sites != null:
+				bowl_se_sites.set("town_built", {"mantis": not (placed_sites_mount.call("site_of", "mantis") as Dictionary).is_empty()})
+		else:
+			placed_sites_mount = null
+		_wlap("placed sites")
 	if not extra_cuts.is_empty():
 		var all_cuts: Array = (region.get("town_cuts") as Array).duplicate()
 		all_cuts.append_array(extra_cuts)
 		region.call("set_town_cuts", all_cuts)
+	# THE ROAD GRADE (2026-12-17, krator/kroad_grade.gd): Erehwon's avenues levelled across on the town's ground, the town's
+	# buildings and strips following through height_at; never over a river's bed (the bridges) or the lake's edge.
+	# --no-road-grade off
+	if erehwon_mount != null and not OS.get_cmdline_user_args().has("--no-road-grade"):
+		var rg := KRoadGrade.build(erehwon_mount.call("ways_scene"), Callable(region, "height_at"),
+				{"skip": Callable(region, "river_in_bed"), "floor": -519.0, "keep": erehwon_mount.call("lots_scene")})
+		region.call("set_road_grade", rg)
+		metrics["road_grade_segs"] = (rg["segs"] as Array).size()
 	if drawn and not OS.get_cmdline_user_args().has("--no-town-lods") and not OS.get_cmdline_user_args().has("--full-detail-radii") \
 			and FileAccess.file_exists(XaTownLods.MANIFEST_PATH):
 		_narrow_detail_radii()
@@ -463,8 +755,22 @@ func _setup_world() -> void:
 			metrics["town_lods"] = town_lods.get("stats")
 		else:
 			town_lods = null
+		if qiblai_mount != null:
+			qiblai_mount.call("setup_lod", town_root)
+		if gihon_mount != null:
+			gihon_mount.call("setup_lod", town_root)
+		if kirstabal_mount != null:
+			kirstabal_mount.call("setup_lod", town_root)
+		if landing_mount != null:
+			landing_mount.call("setup_lod", town_root)
+		if lower_villages_mount != null:
+			lower_villages_mount.call("setup_lod", town_root)
+	_wlap("town cuts, lods")
 	if drawn:
+		if qiblai_mount != null:
+			qiblai_mount.call("connect_trail", region)
 		_build_trails()
+	_wlap("trails")
 	if OS.get_cmdline_user_args().has("--mount-all-towns"):
 		_hold_all_towns = true
 	# OIDONG AND THE HIGH RIFT'S STATIONS (xanadu/xa_oh_sites.gd: the stations' own builder, oidong_highrift/oh_region_look.gd, run
@@ -478,18 +784,122 @@ func _setup_world() -> void:
 		oh_sites = (load("res://xanadu/xa_oh_sites.gd") as GDScript).new()
 		oh_sites.name = "OidongHighRiftSites"
 		anchor.add_child(oh_sites)
+		# Oidong and High Rift stations build at load: built late they froze the game 0.6-2.4 s each (windowed, 2026-12-21),
+		# against 4 s they save; their defer stays for a test
 		oh_sites.call("place", region, only)
 		metrics["oh_sites"] = {"placed": oh_sites.get("placed"), "notes": oh_sites.get("notes"), "ms": Time.get_ticks_msec() - t_oh}
 		print("xanadu_open: Oidong and High Rift stations ", metrics["oh_sites"])
+		_wlap("oh sites")
+	if twins_sites != null:
+		var t_tws := Time.get_ticks_msec()
+		var tw_only: Array = []
+		for a: String in OS.get_cmdline_user_args():
+			if a.begins_with("--twins-only="):
+				tw_only = Array(a.trim_prefix("--twins-only=").split(",", false))
+		twins_sites.set("defer", defer_stations())
+		twins_sites.call("place", region, tw_only)
+		if twins_tubes_mount != null:
+			twins_tubes_mount.call("dress_enclosed_stations", twins_sites)
+		metrics["twins_sites"] = {"placed": twins_sites.get("placed"), "missing": twins_sites.get("missing"),
+			"notes": twins_sites.get("notes"), "ms": Time.get_ticks_msec() - t_tws}
+		print("xanadu_open: Twins and Catch stations ", metrics["twins_sites"])
+		_wlap("twins sites")
+	if bowl_se_sites != null:
+		var t_bse := Time.get_ticks_msec()
+		var bse_only: Array = []
+		for a: String in OS.get_cmdline_user_args():
+			if a.begins_with("--bowl-se-only="):
+				bse_only = Array(a.trim_prefix("--bowl-se-only=").split(",", false))
+		bowl_se_sites.set("defer", defer_stations())
+		bowl_se_sites.call("place", region, bse_only)
+		metrics["bowl_se_sites"] = {"placed": bowl_se_sites.get("placed"), "missing": bowl_se_sites.get("missing"),
+			"notes": bowl_se_sites.get("notes"), "ms": Time.get_ticks_msec() - t_bse}
+		print("xanadu_open: Bowl, SE wall and Stalker Gate stations ", metrics["bowl_se_sites"])
+		_wlap("bowl-se sites")
+	if west_sites != null:
+		var t_ws := Time.get_ticks_msec()
+		var ws_only: Array = []
+		for a: String in OS.get_cmdline_user_args():
+			if a.begins_with("--west-only="):
+				ws_only = Array(a.trim_prefix("--west-only=").split(",", false))
+		west_sites.set("defer", defer_stations())
+		west_sites.call("place", region, ws_only)
+		metrics["west_sites"] = {"placed": west_sites.get("placed"), "missing": west_sites.get("missing"),
+			"notes": west_sites.get("notes"), "ms": Time.get_ticks_msec() - t_ws}
+		if (region.get("idx") as Dictionary)["west_expansion"].has("lava"):
+			west_lava = (load("res://xanadu/xa_west_lava.gd") as GDScript).new()
+			west_lava.name = "WestLava"
+			anchor.add_child(west_lava)
+			west_lava.call("setup", region)
+			metrics["west_lava"] = west_lava.get("stats")
+		print("xanadu_open: the west expansion's stations ", metrics["west_sites"])
+		_wlap("west sites")
+	# THE DEFERRED STATIONS (xanadu/xa_site_gate.gd BUILD): the gate run at the start builds the stations within BUILD of it now;
+	# the rest are built when the eye first comes near (gate_sites)
+	if defer_stations():
+		var s0 := _start_point()
+		var built := 0
+		for root: Node3D in [oh_sites, twins_sites, bowl_se_sites]:
+			if root != null:
+				built += int((SiteGate.update(root, Vector3(s0.x, 0.0, s0.y)) as Array)[3])
+		metrics["deferred_stations"] = {"built_at_start": built}
+		_wlap("stations at the start")
+	# THE ROCKS (krator/rocks/krock_stream.gd; the rock placement research, phase D): the owner's rock packs placed by the ground's
+	# own roles (talus under what the ground draws as rock, riverbed bars, cold-flat erratics, tors and outcrops on crests), on
+	# the drawn world's slope shift, planned on a worker round the eye. Kept out of every station's box (its own builder places
+	# its rock: rule 8), the town cuts and the towns' footprints, and off the trails. --no-rocks
+	if drawn and not OS.get_cmdline_user_args().has("--no-rocks"):
+		var keep_rects: Array = []
+		for s_v: Variant in (region.get("sites") as Array):
+			var sd: Dictionary = s_v
+			var hf := float(sd["half"])
+			keep_rects.append(Rect2(float(sd["x"]) - hf, float(sd["z"]) - hf, hf * 2.0, hf * 2.0))
+		for c_v: Variant in (region.get("town_cuts") as Array):
+			keep_rects.append((c_v as Dictionary)["box"])
+		# every station a builder ran in place (God's Hearth, Oidong and the High Rift, the Twins and the Catch, the dam): the
+		# drawn world's region has no sites, so its keep-outs are the boxes the stations register with the gate
+		# (xanadu/xa_site_gate.gd gate_box, each look's page box), grown 12 m for the builders' scatter past the box
+		var station_rects := station_keep_rects(anchor)
+		keep_rects.append_array(station_rects)
+		var keep_discs: Array = []
+		if flora != null:
+			for t_v: Variant in (flora.get("towns_r") as Array):
+				var t: Array = t_v
+				keep_discs.append([float(t[0]), float(t[1]), float(t[3])])
+		rocks = KRockStream.new()
+		rocks.name = "Rocks"
+		anchor.add_child(rocks)
+		rocks.call("setup", region, {"seed": 0x524F434B, "slope_shift": 0.15, "keep_rects": keep_rects, "keep_discs": keep_discs})
+		metrics["rocks"] = {"keep_rects": keep_rects.size(), "station_rects": station_rects.size(), "keep_discs": keep_discs.size()}
+		# THE WEST EXPANSION'S OWN ROCKS (xanadu/xa_west_rocks.gd; PLAN-WEST-EXPANSION.md): the rock stream above places the
+		# licensed packs and is idle without them; the west regions scatter rocks made here, by region and slope, seated on the
+		# drawn ground, out of the same keep-outs. --no-west-rocks
+		if (region.get("idx") as Dictionary).has("west_expansion") and not OS.get_cmdline_user_args().has("--no-west-rocks"):
+			west_rocks = (load("res://xanadu/xa_west_rocks.gd") as GDScript).new()
+			west_rocks.name = "WestRocks"
+			anchor.add_child(west_rocks)
+			west_rocks.call("setup", region, {"keep_rects": keep_rects, "keep_discs": keep_discs})
+	_wlap("rocks")
 	# the first look: the origin at the start, the rings round it built before the scene is shown
 	var start := _start_point()
 	region.call("rebase_to", start.x, start.y)
 	_settle_ground(Vector3(start.x, region.call("height_at", start.x, start.y) + 2.0, start.y))
+	if not str(region.get("chunk_cache_key")).is_empty():
+		print("[xanadu_open chunk cache] ", JSON.stringify(metrics["chunk_cache"]), " chunks ", (region.get("stats") as Dictionary).get("ground_chunks", 0),
+			" chunk_us ", (region.get("stats") as Dictionary).get("chunk_us", 0))
+	_wlap("settle ground")
 	region.call("collide_now", Vector3(start.x, 0.0, start.y))
+	_wlap("collide_now")
 	if _hold_all_towns and _batch_jobs.is_empty():
 		_mount_all_basin_towns()
 	metrics["ground_ms"] = Time.get_ticks_msec() - t0
 	metrics["ground_settle_ms"] = _settle_ms
+	_wlap("mount all")
+	metrics["world_laps"] = _wlaps
+	var wl := ""
+	for w_v: Variant in _wlaps:
+		wl += "%s %d; " % [(w_v as Array)[0], int((w_v as Array)[1])]
+	print("[xanadu_open world] %d ms: %s" % [int(metrics["ground_ms"]), wl])
 	for k: String in (region.get("stats") as Dictionary).keys():
 		stats[k] = (region.get("stats") as Dictionary)[k]
 
@@ -503,6 +913,30 @@ const BRIDGE_POST := 6.0               # metres between a bridge's posts
 ## the drawn world's trails (index.json "trails": bake_drawn_ground.py lays the corridor's routes on its benches): a tread
 ## of packed earth on the bench, and where the ground falls away under the profile (a river's channel) a plank deck on
 ## posts down to the ground. Under the anchor, in the scene frame
+## the ground's shader given the Twins' relief (es_ground.gdshader twr_*): the range's faces banded basalt where it stands
+func _bind_twins_shader(mat: ShaderMaterial) -> void:
+	if mat == null or twins_relief == null:
+		return
+	var t: Dictionary = twins_relief.call("offset_texture", 64.0)
+	mat.set_shader_parameter("twr_tex", t["tex"])
+	mat.set_shader_parameter("twr_box", t["box"])
+	mat.set_shader_parameter("twr_n", t["n"])
+	mat.set_shader_parameter("twr_band", 34.0 / sqrt(float(twins_relief.get("k"))))
+	mat.set_shader_parameter("twr_on", 1.0)
+
+
+func _bind_twins_ice_shader(mat: ShaderMaterial) -> void:
+	if mat == null or twins_sites == null:
+		return
+	var fr: Dictionary = twins_sites.get("frames")
+	if fr.has("erebus-rime-twin"):
+		var eo: Vector2 = (fr["erebus-rime-twin"]["origin"] as Vector2) + Vector2(196.0, -158.0)
+		mat.set_shader_parameter("twins_ice_a", Vector4(eo.x, eo.y, 160.0, 340.0))
+	if fr.has("trap-shroud-vale"):
+		var so: Vector2 = (fr["trap-shroud-vale"]["origin"] as Vector2) + Vector2(-680.0, -1885.0)
+		mat.set_shader_parameter("twins_ice_b", Vector4(so.x, so.y, 220.0, 420.0))
+
+
 func _build_trails() -> void:
 	var trails: Array = (region.get("idx") as Dictionary).get("trails", [])
 	if trails.is_empty():
@@ -671,7 +1105,251 @@ func town_record(key: String) -> Dictionary:
 	return {}
 
 
+## THE VIEWS (the owner, 2026-12-17: "camera views for each major settlement and monastery to the dropdown"): the host's
+## drop-down (esper/es_host.gd _pois, its _on_poi calls go_view) lists every city, arcology, monastery, town and fort in the
+## town table, the lake towns of 2,000 people or more, Theodiga's six villages (data/theodiga/villages-laid.json, the dam
+## frame) and the Twins' and the Catch's stations (xanadu/xa_twins_sites.gd frames). Each entry keeps scene-frame points with
+## metres over the ground in y ("scene_eye", "scene_at"): the heights are read when it is chosen, after the origin moves
+const VIEW_KINDS := [["city", "City", 1500.0, 700.0], ["arcology", "Arcology", 1000.0, 480.0], ["monastery", "Monastery", 460.0, 210.0],
+		["town", "Town", 520.0, 240.0], ["fort", "Fort", 420.0, 190.0], ["lake-town", "Lake town", 340.0, 150.0]]
+const VIEW_DIR := Vector2(0.5, 0.866)       # the eye south-south-east of the place, so the noon sun is behind it
+const VIEW_LAKE_TOWN_MIN := 2000            # people: the larger lake towns only
+
+
+func site_pois() -> Array:
+	_load_towns()
+	var out: Array = []
+	var by_kind := {}
+	for r_v: Variant in towns_table:
+		var r: Dictionary = r_v
+		if not r.has("sx"):
+			continue
+		var k := str(r.get("kind", ""))
+		var aim := _drawn_at(Vector2(float(r["sx"]), float(r["sz"])))
+		if not aim.is_finite():
+			continue
+		r = r.duplicate()
+		r["aim"] = aim
+		if k == "lake-town":
+			var m := RegEx.create_from_string("(\\d+) people").search(str(r.get("note", "")))
+			if m == null or int(m.get_string(1)) < VIEW_LAKE_TOWN_MIN:
+				continue
+		if not by_kind.has(k):
+			by_kind[k] = []
+		(by_kind[k] as Array).append(r)
+	for kd_v: Variant in VIEW_KINDS:
+		var kd: Array = kd_v
+		var rows: Array = by_kind.get(kd[0], [])
+		rows.sort_custom(func(a: Dictionary, b: Dictionary) -> bool: return str(a["name"]) < str(b["name"]))
+		for r_v: Variant in rows:
+			var r: Dictionary = r_v
+			out.append(_view_rec("%s · %s" % [kd[1], str(r["name"])], r["aim"] as Vector2, float(kd[2]), float(kd[3])))
+		if kd[0] == "arcology":
+			out.append_array(_theodiga_village_views())
+	out.append_array(_station_views())
+	if twins_tubes_mount != null:
+		out.append_array(twins_tubes_mount.call("views") as Array)
+	if lower_villages_mount != null:
+		out.append_array(lower_villages_mount.call("view_entries") as Array)
+	return out
+
+
+## a town row is listed only where something draws it: a lake town's pin, or a mount (Erehwon, Pher, Thalaba, the Caves of
+## Ice, the south sites, Theodiga, Viridian) within VIEW_DRAWN_R. The table's other cities (Qiblai, Gihon, Strongbow...) are
+## not built in this world: a view of them is bare ground. Theodiga's town and Viridian's estate are built off their rows' points
+## (on the dam shelf, round the estate's pin), so their views aim at the mount's own centre
+const VIEW_DRAWN_R := 2500.0
+
+
+## the scene point to frame for a town row at s, or Vector2.INF where nothing draws it
+func _drawn_at(s: Vector2) -> Vector2:
+	if lake_towns != null:
+		for T_v: Variant in (lake_towns.get("towns") as Array):
+			if ((T_v as Dictionary)["pin"] as Vector2).distance_to(s) < 400.0:
+				return s
+	if region == null:
+		return Vector2.INF
+	var g: Vector3 = region.call("scene_to_local", Vector3(s.x, float(region.call("height_at", s.x, s.y)), s.y))
+	# the local frame is the scene's moved by the floating origin: a global point back to the scene's
+	var off: Vector3 = region.call("scene_to_local", Vector3.ZERO)
+	var th: RefCounted = _theodiga_town_mount()
+	if th != null and float(th.call("distance_to", g)) < VIEW_DRAWN_R:
+		var hd: Node3D = th.get("holder")
+		if hd != null and hd.is_inside_tree():
+			var c: Vector3 = hd.global_transform * (th.get("centre") as Vector3) - off
+			return Vector2(c.x, c.z)
+	if viridian_mount != null and float(viridian_mount.call("distance_to", g)) < VIEW_DRAWN_R:
+		var hv: Node3D = viridian_mount.get("holder")
+		if hv != null and hv.is_inside_tree():
+			var cv: Vector3 = hv.global_transform * (viridian_mount.get("xf") as Transform3D) * (viridian_mount.get("centre") as Vector3) - off
+			return Vector2(cv.x, cv.z)
+	for m: Variant in [erehwon_mount, pher_mount, thalaba_mount, caves_of_ice_mount, lightwall_mount]:
+		if m != null and float((m as RefCounted).call("distance_to", g)) < VIEW_DRAWN_R:
+			return s
+	if qiblai_mount != null and s.distance_to(qiblai_mount.get("pin_sc") as Vector2) < 50.0:
+		return qiblai_mount.get("origin_sc") as Vector2
+	if gihon_mount != null and s.distance_to(gihon_mount.get("pin_sc") as Vector2) < 50.0:
+		var g_c: Vector3 = (gihon_mount.get("xf") as Transform3D) * Vector3(0.0, 0.0, 700.0)
+		return Vector2(g_c.x, g_c.z)
+	if kirstabal_mount != null and s.distance_to(kirstabal_mount.get("pin_sc") as Vector2) < 50.0:
+		var k_c: Vector3 = (kirstabal_mount.get("xf") as Transform3D) * Vector3(0.0, 0.0, 440.0)
+		return Vector2(k_c.x, k_c.z)
+	if landing_mount != null and s.distance_to(landing_mount.get("pin_sc") as Vector2) < 50.0:
+		var l_c: Vector3 = (landing_mount.get("xf") as Transform3D) * Vector3(-150.0, 0.0, -60.0)
+		return Vector2(l_c.x, l_c.z)
+	if south_sites_mount != null and float(south_sites_mount.call("distance_to_nearest", g)) < VIEW_DRAWN_R:
+		return s
+	return Vector2.INF
+
+
+func _view_rec(label: String, at: Vector2, back: float, rise: float, lift: float = 8.0) -> Dictionary:
+	var e := at + VIEW_DIR * back
+	return {"label": label, "scene_eye": Vector3(e.x, rise, e.y), "scene_at": Vector3(at.x, lift, at.y), "back": back}
+
+
+## Theodiga's villages from their record's site, the dam frame turned into the scene frame by the dam's node (as a shot job's
+## "dam_frame" is)
+func _theodiga_village_views() -> Array:
+	var out: Array = []
+	var dw: Node3D = anchor.get_node_or_null("TheodigaDam") if anchor != null else null
+	if dw == null or not FileAccess.file_exists("res://data/theodiga/villages-laid.json"):
+		return out
+	var doc: Variant = JSON.parse_string(FileAccess.get_file_as_string("res://data/theodiga/villages-laid.json"))
+	if not (doc is Dictionary):
+		return out
+	var dx := Transform3D(Basis(Vector3.UP, dw.rotation.y), dw.position)
+	for v_v: Variant in ((doc as Dictionary).get("villages", []) as Array):
+		var v: Dictionary = v_v
+		var site: Dictionary = v.get("site", {})
+		if site.is_empty():
+			continue
+		var s: Vector3 = dx * Vector3(float(site["x"]), 0.0, float(site["z"]))
+		var nm := str(v.get("name", v.get("id", "")))
+		out.append(_view_rec("Theodiga · %s" % (nm.substr(0, 1).to_upper() + nm.substr(1)), Vector2(s.x, s.z), 300.0, 140.0))
+	return out
+
+
+## the Twins' and the Catch's stations at their drawn points (xa_twins_sites.gd frames: scene-frame points), framed by their
+## page box's size
+func _station_views() -> Array:
+	var out: Array = []
+	if twins_sites == null:
+		return out
+	var fr: Dictionary = twins_sites.get("frames")
+	var cm: Dictionary = (twins_sites.get_script() as GDScript).get_script_constant_map()
+	for grp: Array in [["Twins", cm.get("TWINS", [])], ["The Catch", cm.get("CATCH", [])]]:
+		for st_v: Variant in (grp[1] as Array):
+			var f: Dictionary = fr.get(str(st_v), {})
+			if f.is_empty() or not f.has("drawn_point"):
+				continue
+			# the drawn point is the station's place ("origin" is its look's, offset by the page box's centre)
+			var o: Vector2 = f["drawn_point"]
+			var bx: Vector4 = f.get("box", Vector4.ZERO)
+			var span := maxf(absf(bx.z - bx.x), absf(bx.w - bx.y))
+			var back := clampf(span * 0.9, 320.0, 900.0)
+			out.append(_view_rec("%s · %s" % [grp[0], str(st_v).replace("-", " ").capitalize()], o, back, back * 0.47, 4.0))
+	# the SE expansion's stations (xanadu/xa_bowl_se_sites.gd frames), the same way
+	if bowl_se_sites != null:
+		var bfr: Dictionary = bowl_se_sites.get("frames")
+		var bnames := {"bowl-sedesert": "The Bowl", "seouterwall": "SE outer wall", "stalker-gate": "Stalker Gate"}
+		for sid: String in bfr.keys():
+			var bf: Dictionary = bfr[sid]
+			var bbx: Vector4 = bf.get("box", Vector4.ZERO)
+			var bspan := maxf(absf(bbx.z - bbx.x), absf(bbx.w - bbx.y))
+			var bback := clampf(bspan * 0.9, 320.0, 900.0)
+			out.append(_view_rec("%s · %s" % [bnames.get(str(bf["kit"]), "SE"), sid.replace("-", " ").capitalize()], bf["drawn_point"], bback, bback * 0.47, 4.0))
+	# the west expansion's stations (xanadu/xa_west_sites.gd frames), the same way
+	if west_sites != null:
+		var wfr: Dictionary = west_sites.get("frames")
+		var wnames: Dictionary = (west_sites.get_script() as GDScript).get_script_constant_map().get("NAMES", {})
+		for wkey: String in wfr.keys():
+			var wf: Dictionary = wfr[wkey]
+			var wbx: Vector4 = wf.get("box", Vector4.ZERO)
+			var wspan := maxf(absf(wbx.z - wbx.x), absf(wbx.w - wbx.y))
+			var wback := clampf(wspan * 0.9, 320.0, 900.0)
+			out.append(_view_rec("%s · %s" % [wnames.get(str(wf["kit"]), "West"), str(wf["sid"]).replace("-", " ").capitalize()], wf["drawn_point"], wback, wback * 0.47, 4.0))
+	return out
+
+
+## the eye's place (scene x, z; y the rise kept) round `sa` at `back` metres: of eight bearings from VIEW_DIR, the one whose sight
+## line clears the ground most (a village under a cliff is seen from the open side); VIEW_DIR wins ties, so the sun is behind
+func _open_eye(sa: Vector3, gy_at: float, back: float, rise: float) -> Vector3:
+	var best := Vector3.INF
+	var best_c := -INF
+	for i: int in 8:
+		var d := VIEW_DIR.rotated(TAU * float(i) / 8.0)
+		var e := Vector2(sa.x, sa.z) + d * back
+		var ey := maxf(float(region.call("height_at", e.x, e.y)) + 30.0, gy_at + rise)
+		var clear := INF
+		for f: float in [0.25, 0.5, 0.75]:
+			var q := Vector2(sa.x, sa.z) + d * back * f
+			clear = minf(clear, lerpf(gy_at + sa.y, ey, f) - float(region.call("height_at", q.x, q.y)))
+		clear -= 15.0 * float(mini(i, 8 - i))  # a slight preference for the sun behind the eye
+		if clear > best_c:
+			best_c = clear
+			best = Vector3(e.x, rise, e.y)
+	return best
+
+
+## a view's eye and aim in the scene frame, heights absolute: [eye, at] (the drop-down's go_view and a shot job's "view")
+func _view_points(pd: Dictionary) -> Array:
+	var se: Vector3 = pd["scene_eye"]
+	var sa: Vector3 = pd["scene_at"]
+	if bool(pd.get("abs_y", false)):
+		return [se, sa]
+	var gy_at: float = region.call("height_at", sa.x, sa.z)
+	if pd.has("back"):
+		se = _open_eye(sa, gy_at, float(pd["back"]), se.y)
+	var gy_eye: float = region.call("height_at", se.x, se.z)
+	return [Vector3(se.x, maxf(gy_eye + 30.0, gy_at + se.y), se.z), Vector3(sa.x, gy_at + sa.y, sa.z)]
+
+
+## a view from the drop-down: the origin to the eye (the local frame's nodes moving with it, as jump_to), the eye over the
+## ground there and over the place, looking at it; the rings build over the next frames (no stall), the colliders at once
+func go_view(pd: Dictionary) -> void:
+	if region == null or not pd.has("scene_eye"):
+		return
+	var vp := _view_points(pd)
+	var eye: Vector3 = vp[0]
+	var at: Vector3 = vp[1]
+	var gy_at := at.y - (pd["scene_at"] as Vector3).y
+	var delta: Vector3 = region.call("rebase_to", eye.x, eye.z)
+	walker.global_position += delta
+	for n: Node3D in [flora_root, wall_root, people_root]:
+		n.position += delta
+	walk_mode = false
+	_look_from(region.call("scene_to_local", eye), region.call("scene_to_local", at))
+	region.call("collide_now", Vector3(at.x, gy_at, at.z))
+	metrics["last_view"] = {"label": str(pd.get("label", "")), "eye": eye, "at": at}
+
+
 ## the start (scene frame): --start=<town>|x,z, else just south of Erehwon's seat (its quay is 82 m north)
+## the stations' boxes in the anchor's frame: every look under a site root (one level down) that registered a gate_box with
+## xa_site_gate.gd, its box's corners through the root's and the look's transforms, as an axis-aligned Rect2 grown 12 m
+static func station_keep_rects(anchor_node: Node3D) -> Array:
+	var out: Array = []
+	for root_n: Node in anchor_node.get_children():
+		var root := root_n as Node3D
+		if root == null:
+			continue
+		for c: Node in root.get_children():
+			var look := c as Node3D
+			if look == null or not look.has_meta("gate_box"):
+				continue
+			var b: Vector4 = look.get_meta("gate_box")
+			var xf := root.transform * look.transform
+			var r := Rect2()
+			var first := true
+			for q: Vector2 in [Vector2(b.x, b.y), Vector2(b.z, b.y), Vector2(b.z, b.w), Vector2(b.x, b.w)]:
+				var w := xf * Vector3(q.x, 0.0, q.y)
+				if first:
+					r = Rect2(w.x, w.z, 0.0, 0.0)
+					first = false
+				else:
+					r = r.expand(Vector2(w.x, w.z))
+			out.append(r.grow(12.0))
+	return out
+
 func _start_point() -> Vector2:
 	if _cli_start != "":
 		if _cli_start.contains(","):
@@ -683,9 +1361,14 @@ func _start_point() -> Vector2:
 
 
 ## the rings round a scene point built now (the main thread waits on the workers: the load, a jump)
+## the rings round a point built before going on (the first view, a shot's jump). THE CHUNK CACHE (krator/eh_region_ground.gd
+## cache_begin; krator/kbuild_cache.gd): a settle's chunks are read from disk when the ground's state, hashed as the settle starts
+## (every carve and town cut laid so far), has been settled before, and written when built. KRATOR_XA_CACHE=0 off (headless: off
+## unless =1)
 func _settle_ground(at_scene: Vector3) -> void:
 	var t0 := Time.get_ticks_msec()
 	var at_local: Vector3 = region.call("scene_to_local", at_scene)
+	region.call("cache_begin", "xanadu-drawn" if drawn else "xanadu", [KBuildCacheEnv.args()])
 	while true:
 		region.call("update_local", at_local)
 		if bool(region.call("is_settled")):
@@ -694,6 +1377,8 @@ func _settle_ground(at_scene: Vector3) -> void:
 			push_warning("xanadu_open: the ground did not settle in 120 s")
 			break
 		OS.delay_msec(4)
+	region.call("cache_end")
+	metrics["chunk_cache"] = (region.get("chunk_cache_stats") as Dictionary).duplicate()
 	_settle_ms = Time.get_ticks_msec() - t0
 
 
@@ -716,10 +1401,24 @@ var map_pins: Node = null
 
 
 var air_gauges: Control = null
+## DEV NOTES (krator/dev_notes.gd): F1 saves a screenshot and a note with the view's pose and its repro command to
+## <checkout>/notes/new/ (tools/notes_watch.py wakes a session on one). Repo runs only, or Krator.exe with --notes /
+## KRATOR_NOTES=1; never headless. While its box is open the walker and the camera stand still
+var dev_notes: CanvasLayer = null
 
 
 func _setup_hud() -> void:
 	super._setup_hud()
+	if DevNotes.wanted(repo_root):
+		dev_notes = DevNotes.new()
+		dev_notes.call("setup", self, repo_root)
+		add_child(dev_notes)
+	var vl: Array = site_pois()
+	metrics["views"] = vl.size()
+	var vlabels: Array = []
+	for pv_v: Variant in vl:
+		vlabels.append(str((pv_v as Dictionary)["label"]))
+	print("xanadu_open: %d views in the drop-down: %s" % [vl.size(), ", ".join(vlabels)])
 	# THE AIR GAUGES (xanadu/xa_climate_hud.gd): the barometer, the air's temperature, the heat map on the ground (T)
 	if region != null and host != null and host.get("ui") != null:
 		air_gauges = preload("res://xanadu/xa_climate_hud.gd").new()
@@ -733,6 +1432,11 @@ func _setup_hud() -> void:
 
 
 func _unhandled_input(ev: InputEvent) -> void:
+	if dev_notes != null and bool(dev_notes.get("is_open")):
+		return
+	if weather_ctl != null and bool(weather_ctl.call("handle_input", ev)):
+		get_viewport().set_input_as_handled()
+		return
 	if air_gauges != null and bool(air_gauges.call("handle_input", ev)):
 		get_viewport().set_input_as_handled()
 		return
@@ -740,6 +1444,43 @@ func _unhandled_input(ev: InputEvent) -> void:
 		get_viewport().set_input_as_handled()
 		return
 	super._unhandled_input(ev)
+
+
+## the walk and fly step (esper.gd polls W A S D, E Q, Space, Shift): none while the note box is open, so typing a note
+## moves neither the walker nor the camera
+func _physics_process(dt: float) -> void:
+	if dev_notes != null and bool(dev_notes.get("is_open")):
+		return
+	if strongbow != null and walker != null:
+		strongbow.call("let_through", walker)     # in a house in the hillside: the hill is not there
+	super._physics_process(dt)
+
+
+## the weather toggle over the cells' host _setup_life made (none with --no-life)
+func _setup_weather_toggle() -> void:
+	if wx == null:
+		return
+	wx_climate = XaWeatherClimate.new()
+	wx_climate.call("load_data")
+	var p := _site_px()
+	weather_ctl = WeatherControl.make({"sky": sky, "cam": cam, "env": sky.env, "ui_parent": host.get("ui") if host != null else null,
+		"wx": wx, "legacy_fx": weather_fx, "allow_off": false, "write_wet": false, "mode": weather_mode, "seed": int(p.x) * 10000 + int(p.y),
+		"climate": {"axes": WX_AXES, "climate": {"cold": false}, "koppen": [], "source": "Lake Erehwon's basin (WX_AXES)"},
+		"ground_fn": height_at, "frame_offset_fn": func() -> Vector2: return region.get("origin"),
+		"climate_fn": _weather_climate_here, "follow_climate": _cli_weather_given})
+	add_child(weather_ctl)
+	metrics["weather_toggle"] = true
+
+
+## the climate under the eye (xa_weather_climate.gd), {} off the bake
+func _weather_climate_here() -> Dictionary:
+	if wx_climate == null or not bool(wx_climate.get("ok")) or cam == null:
+		return {}
+	var cs: Vector3 = region.call("local_to_scene", cam.global_position)
+	var gh: float = region.call("height_at", cs.x, cs.z)
+	var st := float(air_gauges.get("site_temp")) if air_gauges != null else 26.9
+	var sh := float(air_gauges.get("site_h")) if air_gauges != null else -512.0
+	return wx_climate.call("climate_at", cs.x, cs.z, gh, st, sh)
 
 
 ## the host's coordinates panel: the eye in the scene and sphere frames (the camera's own are the rebased local frame's), the pin
@@ -798,6 +1539,9 @@ static func ground_look(mat: ShaderMaterial, meta: Dictionary) -> void:
 	# open sites take (Airuna, the Eastern Highlands, Guari, Oidong) on the faces only (the shader gates them by slope)
 	mat.set_shader_parameter("strata_k", 1.0)
 	mat.set_shader_parameter("strata_m", 9.0)
+	# grass meets sand, scree and rock along the textures' own light and dark near the eye (es_ground's lum_blend; Sierra Water's
+	# pebble blend, 2026-12-22). --no-lum-blend: the plain mix
+	mat.set_shader_parameter("lum_blend_k", 0.0 if OS.get_cmdline_user_args().has("--no-lum-blend") else 1.0)
 	var clim: Dictionary = meta.get("climate", {})
 	if clim.is_empty():
 		return
@@ -805,7 +1549,14 @@ static func ground_look(mat: ShaderMaterial, meta: Dictionary) -> void:
 	mat.set_shader_parameter("site_rain", float(clim.get("rain_mm", 1150.0)))
 	mat.set_shader_parameter("site_temp", float(clim.get("tm", 20.0)))
 	mat.set_shader_parameter("site_h", float(meta.get("datum_m", -512.0)))
-	mat.set_shader_parameter("snow_line", float(clim.get("snowline_m", 99999.0)))
+	var sn_line := float(clim.get("snowline_m", 99999.0))
+	for a in OS.get_cmdline_user_args():
+		if a.begins_with("--snow-line="): sn_line = float(a.substr(12))  # a test override: ground and plants together
+	mat.set_shader_parameter("snow_line", sn_line)
+	# the same line for the plants and the towns (lib/ksnow: snow on crowns, limbs and roofs above it; --no-snow: none)
+	RenderingServer.global_shader_parameter_set("k_snow_line", 99999.0 if OS.get_cmdline_user_args().has("--no-snow") else sn_line)
+	var sn_soft: Variant = mat.get_shader_parameter("snow_soft")
+	RenderingServer.global_shader_parameter_set("k_snow_soft", float(sn_soft) if sn_soft != null else 140.0)
 	# THE VALLEY'S GRASS (X1's look pass, 2026-12-04): the shader's cover is the puna's (gold and straw tussocks) and its
 	# green waited for 1,000-2,400 mm, so a warm valley at 1,150 mm read sand-yellow. Here the cover is a lowland
 	# sward's (green-gold, olive swales, brown soil, linear) and the green is full by 1,300 mm; no desert pavement
@@ -816,6 +1567,12 @@ static func ground_look(mat: ShaderMaterial, meta: Dictionary) -> void:
 	mat.set_shader_parameter("green_rain", Vector2(500.0, 1300.0))
 	mat.set_shader_parameter("green_k", 0.6)
 	mat.set_shader_parameter("desert_variety", 0.2)
+	# the desert where the climate is one (es_ground.gdshader desert_arid: the Bowl's, the Catch's and the SE wall's dry floors,
+	# under 420 mm of rain, take the pavement, drifts and rust by 160 mm; the Vale keeps its 0.2). --no-desert-arid: off
+	mat.set_shader_parameter("desert_arid", 0.0 if OS.get_cmdline_user_args().has("--no-desert-arid") else 1.0)
+	# the lakes' beds silt and gravel under the clear water, not the meadow (es_ground.gdshader THE LAKES' BEDS: Gate Tarn's
+	# shallow bed read as a green lawn). --no-bed-silt: off
+	mat.set_shader_parameter("bed_silt", 0.0 if OS.get_cmdline_user_args().has("--no-bed-silt") else 1.0)
 	# THE FAR FOREST and THE TREE LINE (the owner, 2026-12-07: "distant mountains look forested up to the tree-line instead of
 	# bare"). The line is where the trees' growing season averages TREE_LINE_C (Koerner's global isotherm, 6.4 C); the sphere's
 	# lowland climate has little season, so the season's mean is the year's: the site's mean (tm at the datum) carried up by the
@@ -863,14 +1620,37 @@ func _mount_strongbow() -> void:
 		print("xanadu_open: Strongbow sited: %s" % str(metrics["strongbow"]))
 		return
 
-## the stations' distance gate, now (a shot's jump calls it before it counts frames)
+## whether the far stations' builds wait for the eye (xa_site_gate.gd register_deferred): on with a renderer, off headless (the
+## tests count every station's pieces at load); --defer-stations on, --no-defer-stations off
+func defer_stations() -> bool:
+	var a := OS.get_cmdline_user_args()
+	if a.has("--no-defer-stations"):
+		return false
+	return a.has("--defer-stations") or DisplayServer.get_name() != "headless"
+
+
+## the Twins', the Catch's and the SE expansion's station boxes in the scene frame
+func _se_station_boxes() -> Array:
+	var out: Array = []
+	for root: Node3D in [twins_sites, bowl_se_sites]:
+		if root == null:
+			continue
+		for F_v: Variant in (root.get("frames") as Dictionary).values():
+			var F: Dictionary = F_v
+			var b: Vector4 = F["box"]
+			out.append(Rect2((F["origin"] as Vector2) + Vector2(b.x, b.y), Vector2(b.z - b.x, b.w - b.y)))
+	return out
+
+
+## the stations' distance gate, now (a shot's jump calls it before it counts frames; a deferred station is built here)
 func gate_sites() -> void:
 	if cam == null or anchor == null:
 		return
 	var p := anchor.to_local(cam.global_position)
-	for root: Node3D in [gh_sites, oh_sites]:
+	for root: Node3D in [gh_sites, oh_sites, twins_sites, bowl_se_sites, west_sites]:
 		if root != null and is_instance_valid(root):
 			gate_stats[str(root.name)] = SiteGate.update(root, p)
+	gate_stats["Theodiga"] = XaDam.gate(anchor, cam.global_position)   # the levels and the town (the ruin stays)
 
 
 func _process(dt: float) -> void:
@@ -917,32 +1697,98 @@ func _process(dt: float) -> void:
 		if _batch_wait > 0 and _batch_wait < 45:
 			_batch_wait = 45
 	# the lake towns, Pher, Thalaba, Erehwon, Caves of Ice & South Sites: mounted on one worker task at a time so concurrent GLB parses never contend
-	if not _hold_all_towns:
-		var lt_busy := lake_towns != null and int(lake_towns.get("_task")) >= 0
+	# (none while the shared city's packs are still parsing under the load: THE PREWARM, xs_lake_town_build.gd)
+	var prewarm_busy := XsLakeTownBuild.prewarm_busy()
+	if not prewarm_busy and not metrics.has("shared_city_prewarm") and not XsLakeTownBuild.prewarm_stats.is_empty():
+		metrics["shared_city_prewarm"] = XsLakeTownBuild.prewarm_stats.duplicate()
+		print("xanadu_open: the shared city's packs prewarmed ", metrics["shared_city_prewarm"])
+	if not _hold_all_towns and not prewarm_busy:
+		# busy while a town builds on its worker or is still being added over frames (its staged add: a half-added town waits for no one)
+		var lt_busy := lake_towns != null and bool(lake_towns.call("is_busy"))
 		var ph_busy := pher_mount != null and int(pher_mount.get("_task")) >= 0
 		var tb_busy := thalaba_mount != null and int(thalaba_mount.get("_task")) >= 0
 		var er_busy := erehwon_mount != null and int(erehwon_mount.get("_task")) >= 0
 		var ci_busy := caves_of_ice_mount != null and int(caves_of_ice_mount.get("_task")) >= 0
 		var ss_busy := south_sites_mount != null and int(south_sites_mount.get("_task")) >= 0
-		if erehwon_mount != null and not lt_busy and not ph_busy and not tb_busy and not ci_busy and not ss_busy:
+		var tt_busy := twins_tubes_mount != null and bool(twins_tubes_mount.call("is_busy"))
+		var lw_busy := lightwall_mount != null and int(lightwall_mount.get("_task")) >= 0
+		var qb_busy := qiblai_mount != null and int(qiblai_mount.get("_task")) >= 0
+		var gh_busy := gihon_mount != null and int(gihon_mount.get("_task")) >= 0
+		var ks_busy := kirstabal_mount != null and int(kirstabal_mount.get("_task")) >= 0
+		var ld_busy := landing_mount != null and int(landing_mount.get("_task")) >= 0
+		var lv_busy := lower_villages_mount != null and bool(lower_villages_mount.call("is_busy"))
+		if lightwall_mount != null and not lt_busy and not ph_busy and not tb_busy and not er_busy and not ci_busy and not ss_busy and not tt_busy and not qb_busy and not gh_busy and not ks_busy and not ld_busy and not lv_busy:
+			lightwall_mount.call("update", cam.global_position)
+			lw_busy = int(lightwall_mount.get("_task")) >= 0
+		if erehwon_mount != null and not lt_busy and not ph_busy and not tb_busy and not ci_busy and not ss_busy and not tt_busy and not lw_busy and not qb_busy and not gh_busy and not ks_busy and not ld_busy and not lv_busy:
 			erehwon_mount.call("update", cam.global_position)
 			er_busy = int(erehwon_mount.get("_task")) >= 0
-		if caves_of_ice_mount != null and not lt_busy and not ph_busy and not tb_busy and not er_busy and not ss_busy:
+		if caves_of_ice_mount != null and not lt_busy and not ph_busy and not tb_busy and not er_busy and not ss_busy and not tt_busy and not lw_busy and not qb_busy and not gh_busy and not ks_busy and not ld_busy and not lv_busy:
 			caves_of_ice_mount.call("update", cam.global_position)
 			ci_busy = int(caves_of_ice_mount.get("_task")) >= 0
-		if south_sites_mount != null and not lt_busy and not ph_busy and not tb_busy and not er_busy and not ci_busy:
+		if south_sites_mount != null and not lt_busy and not ph_busy and not tb_busy and not er_busy and not ci_busy and not tt_busy and not lw_busy and not qb_busy and not gh_busy and not ks_busy and not ld_busy and not lv_busy:
 			south_sites_mount.call("update", cam.global_position)
 			ss_busy = int(south_sites_mount.get("_task")) >= 0
-		if lake_towns != null and not ph_busy and not tb_busy and not er_busy and not ci_busy and not ss_busy:
+		if qiblai_mount != null and not lt_busy and not ph_busy and not tb_busy and not er_busy and not ci_busy and not ss_busy and not tt_busy and not lw_busy and not gh_busy and not ks_busy and not ld_busy and not lv_busy:
+			qiblai_mount.call("update", cam.global_position)
+			qb_busy = int(qiblai_mount.get("_task")) >= 0
+		if gihon_mount != null and not lt_busy and not ph_busy and not tb_busy and not er_busy and not ci_busy and not ss_busy and not tt_busy and not lw_busy and not qb_busy and not ks_busy and not ld_busy and not lv_busy:
+			gihon_mount.call("update", cam.global_position)
+			gh_busy = int(gihon_mount.get("_task")) >= 0
+		if kirstabal_mount != null and not lt_busy and not ph_busy and not tb_busy and not er_busy and not ci_busy and not ss_busy and not tt_busy and not lw_busy and not qb_busy and not gh_busy and not ld_busy and not lv_busy:
+			kirstabal_mount.call("update", cam.global_position)
+			ks_busy = int(kirstabal_mount.get("_task")) >= 0
+		if landing_mount != null and not lt_busy and not ph_busy and not tb_busy and not er_busy and not ci_busy and not ss_busy and not tt_busy and not lw_busy and not qb_busy and not gh_busy and not ks_busy and not lv_busy:
+			landing_mount.call("update", cam.global_position)
+			ld_busy = int(landing_mount.get("_task")) >= 0
+		if lower_villages_mount != null and not lt_busy and not ph_busy and not tb_busy and not er_busy and not ci_busy and not ss_busy and not tt_busy and not lw_busy and not qb_busy and not gh_busy and not ks_busy and not ld_busy:
+			lower_villages_mount.call("update", cam.global_position)
+			lv_busy = bool(lower_villages_mount.call("is_busy"))
+		if lake_towns != null and not ph_busy and not tb_busy and not er_busy and not ci_busy and not ss_busy and not tt_busy and not lw_busy and not qb_busy and not gh_busy and not ks_busy and not ld_busy and not lv_busy:
 			lake_towns.call("update", cam.global_position)
-			lt_busy = int(lake_towns.get("_task")) >= 0
-		if pher_mount != null and not lt_busy and not tb_busy and not er_busy and not ci_busy and not ss_busy:
+			lt_busy = bool(lake_towns.call("is_busy"))
+		if pher_mount != null and not lt_busy and not tb_busy and not er_busy and not ci_busy and not ss_busy and not tt_busy and not lw_busy and not qb_busy and not gh_busy and not ks_busy and not ld_busy and not lv_busy:
 			pher_mount.call("update", cam.global_position)
 			ph_busy = int(pher_mount.get("_task")) >= 0
-		if thalaba_mount != null and not lt_busy and not ph_busy and not er_busy and not ci_busy and not ss_busy:
+		if thalaba_mount != null and not lt_busy and not ph_busy and not er_busy and not ci_busy and not ss_busy and not tt_busy and not lw_busy and not qb_busy and not gh_busy and not ks_busy and not ld_busy and not lv_busy:
 			thalaba_mount.call("update", cam.global_position)
+			tb_busy = int(thalaba_mount.get("_task")) >= 0
+		if viridian_mount != null and bool(viridian_mount.get("auto")) and not lt_busy and not ph_busy and not tb_busy and not er_busy and not ci_busy and not ss_busy and not tt_busy and not lw_busy and not qb_busy and not gh_busy and not ks_busy and not ld_busy and not lv_busy:
+			viridian_mount.call("update", cam.global_position)
+		if twins_tubes_mount != null and not lt_busy and not ph_busy and not tb_busy and not er_busy and not ci_busy and not ss_busy and not lw_busy and not qb_busy and not gh_busy and not ks_busy and not ld_busy and not lv_busy:
+			twins_tubes_mount.call("update", cam.global_position)
+			tt_busy = bool(twins_tubes_mount.call("is_busy"))
+		if placed_sites_mount != null and bool(placed_sites_mount.get("auto")) and not lt_busy and not ph_busy and not tb_busy and not er_busy and not ci_busy and not ss_busy and not tt_busy:
+			placed_sites_mount.call("update", cam.global_position)
+	if placed_sites_mount != null:
+		placed_sites_mount.call("tick", dt, float(sky.day), float(sky.hour), cam.global_position)
+	if twins_tubes_mount != null:
+		twins_tubes_mount.call("update_lighting", sky, cam)
+		if flora_root != null:
+			flora_root.visible = not bool(twins_tubes_mount.call("is_deep_underground", cam.global_position))
 	if town_lods != null:
 		town_lods.call("update", cam.global_position, dt)
+	if qiblai_mount != null:
+		qiblai_mount.call("update_lod", cam.global_position, dt)
+		var q_alt := 0.78
+		var q_hr := 12.0
+		if sky != null and sky.get("sun") != null:
+			var sun_dir := (sky.get("sun") as DirectionalLight3D).global_transform.basis.z.normalized()
+			q_alt = asin(clampf(sun_dir.y, -1.0, 1.0))
+		if sky != null and sky.get("hour") != null:
+			q_hr = float(sky.get("hour"))
+		qiblai_mount.call("update_lights", q_alt, q_hr, float(Time.get_ticks_msec()) * 0.001, cam.global_position)
+	if gihon_mount != null:
+		gihon_mount.call("update_lod", cam.global_position, dt)
+	if kirstabal_mount != null:
+		kirstabal_mount.call("update_lod", cam.global_position, dt)
+	if landing_mount != null:
+		landing_mount.call("update_lod", cam.global_position, dt)
+	if lower_villages_mount != null:
+		lower_villages_mount.call("update_lod", cam.global_position, dt)
+	if rocks != null and not perf_skip.has("rocks"):
+		rocks.call("update", region.call("local_to_scene", cam.global_position),
+			region.call("local_to_scene", walker.global_position) if walk_mode and walker != null else Vector3(INF, 0.0, 0.0))
 	# a shot waits for the plants round its eye (the library reads on a worker that needs these frames: xa_flora.gd)
 	if flora != null and _batch_wait > 0 and _batch_wait < 40 and bool(flora.call("stale")):
 		_batch_wait = 40
@@ -979,7 +1825,13 @@ func _wind_water() -> void:
 		if m == null or m.shader == null or not m.shader.resource_path.ends_with("water_still.gdshader"):
 			continue
 		m.set_shader_parameter("bk_on", true)
+		m.set_shader_parameter("shore", not OS.get_cmdline_user_args().has("--no-water-shore"))
+		# the region's clear look (KWaterBake.clear_material) on any lake brought into its water since (the dam's reservoir)
+		if region != null and region.get("water_clear") == true and m.get_shader_parameter("clear_look") != true:
+			KWaterBake.clear_material(m, 2.0)
 		m.set_shader_parameter("bk_amp", amp)
+		# the Sierra pass's baked waves (KWaterBake.sierra_material) grow with the same wind: 0.74x at the default breeze
+		m.set_shader_parameter("waves_gain", clampf(0.35 + 0.45 * w.length(), 0.3, 1.5))
 		m.set_shader_parameter("bk_env_size", 60.0)
 		m.set_shader_parameter("bk_drift", w * WATER_DRIFT)
 	stats["water_chop"] = snappedf(amp, 0.001)
@@ -1000,8 +1852,24 @@ func _update_air(dt: float) -> void:
 	var floor_y := height_at(cp.x, cp.z)
 	var under := floor_y
 	var cs: Vector3 = region.call("local_to_scene", cp)
-	if Vector2(cs.x, cs.z).length() < 30000.0:
-		floor_y = minf(floor_y, LAKE_Y)
+	if _mist_lake_floor:
+		if Vector2(cs.x, cs.z).length() < 30000.0:
+			floor_y = minf(floor_y, LAKE_Y)
+	else:
+		# the mist lies on the floor of the valley round the eye (the lowest ground or water within 1.2 km), not on Lake
+		# Erehwon's level everywhere in the basin: that left benches bare and filled any gorge reaching towards -520 m
+		if not is_finite(_mist_floor) or Vector2(cs.x - _mist_floor_at.x, cs.z - _mist_floor_at.y).length() > 60.0:
+			var f := KratorAir.floor_round(
+				func(x: float, z: float) -> float: return float(region.call("height_at", x, z)),
+				func(x: float, z: float) -> float:
+					var Lw: Dictionary = region.call("lake_at", x, z)
+					return NAN if Lw.is_empty() else float(Lw["level"]),
+				cs)
+			if is_finite(f):
+				_mist_floor = f
+				_mist_floor_at = Vector2(cs.x, cs.z)
+		if is_finite(_mist_floor):
+			floor_y = _mist_floor
 	if xlook != null and look.has("mist"):
 		var asp: Dictionary = air.get("spec")
 		if mist_base < 0.0:
@@ -1039,7 +1907,7 @@ func _next_batch_job() -> void:
 			# a shot's jump: the town built at once on the main thread (the mount's worker is for the camera's approach)
 			if dw.has_meta("town_mount"):
 				(dw.get_meta("town_mount") as RefCounted).call("mount_now")
-		# "sb_frame": true: eye and at in Strongbow's builder frame (strongbow/sb_arcology.gd: its foot at y 760, the cliff toward
+		# "sb_frame": true: eye and at in Strongbow's own frame (xanadu/xa_strongbow_mount.gd: its foot at y 760, the cliff toward
 		# -z), turned into the scene frame; the arcology built at once for the shot (the mount's worker is for the approach)
 		if bool(j.get("sb_frame", false)) and strongbow != null:
 			for key: String in ["eye", "at"]:
@@ -1049,6 +1917,15 @@ func _next_batch_job() -> void:
 					j[key] = [s3.x, s3.y, s3.z]
 			if not bool(strongbow.get("built")) and strongbow.is_inside_tree():
 				strongbow.call("build_now")
+		# "lw_frame": true: eye and at in Lāitwāl's frame (xanadu/xa_lightwall_mount.gd: origin at shifted bench seat)
+		if bool(j.get("lw_frame", false)) and lightwall_mount != null:
+			var lwx: Transform3D = lightwall_mount.get("xf")
+			for key: String in ["eye", "at"]:
+				if j.has(key):
+					var q: Array = j[key]
+					var s3: Vector3 = lwx * Vector3(float(q[0]), float(q[1]), float(q[2]))
+					j[key] = [s3.x, s3.y, s3.z]
+			lightwall_mount.call("mount_now")
 		# "oh_frame": "<biome>/<station>": eye and at in that station's page frame (xanadu/xa_oh_sites.gd: the station's own
 		# builder's metres and heights; the testbed manifest's views), turned into the scene frame by the station node's transform
 		if j.has("oh_frame") and oh_sites != null:
@@ -1091,6 +1968,19 @@ func _next_batch_job() -> void:
 				var st2: Vector3 = tx * Vector3(float(wt2[0]), 0.0, float(wt2[1]))
 				j["walk_pos"] = [st2.x, st2.z]
 			thalaba_mount.call("mount_now")
+		if bool(j.get("viridian_frame", false)) and viridian_mount != null:
+			# "viridian_frame": true: eye, at and walk_pos in the estate's frame (metres from the pin, x east, z south, y over its datum)
+			var vx: Transform3D = viridian_mount.get("xf")
+			for key_v: String in ["eye", "at"]:
+				if j.has(key_v):
+					var qv: Array = j[key_v]
+					var sv3: Vector3 = vx * Vector3(float(qv[0]), float(qv[1]), float(qv[2]))
+					j[key_v] = [sv3.x, sv3.y, sv3.z]
+			if j.has("walk_pos"):
+				var wv2: Array = j["walk_pos"]
+				var sv2: Vector3 = vx * Vector3(float(wv2[0]), 0.0, float(wv2[1]))
+				j["walk_pos"] = [sv2.x, sv2.z]
+			viridian_mount.call("mount_now")
 		if bool(j.get("erehwon_frame", false)) and erehwon_mount != null:
 			var ex: Transform3D = erehwon_mount.get("xf")
 			for key_e: String in ["eye", "at"]:
@@ -1116,6 +2006,68 @@ func _next_batch_job() -> void:
 				var sc2: Vector3 = cx * Vector3(float(wc2[0]), 0.0, float(wc2[1]))
 				j["walk_pos"] = [sc2.x, sc2.z]
 			caves_of_ice_mount.call("mount_now")
+		if bool(j.get("qiblai_frame", false)) and qiblai_mount != null:
+			var qx: Transform3D = qiblai_mount.get("xf")
+			for key_q: String in ["eye", "at", "eye_agl", "at_agl"]:
+				if j.has(key_q):
+					var qq: Array = j[key_q]
+					var sq3: Vector3 = qx * Vector3(float(qq[0]), 0.0 if key_q.ends_with("_agl") else float(qq[1]), float(qq[2]))
+					j[key_q] = [sq3.x, float(qq[1]) if key_q.ends_with("_agl") else sq3.y, sq3.z]
+			if j.has("walk_pos"):
+				var wq2: Array = j["walk_pos"]
+				var sq2: Vector3 = qx * Vector3(float(wq2[0]), 0.0, float(wq2[1]))
+				j["walk_pos"] = [sq2.x, sq2.z]
+			qiblai_mount.call("mount_now")
+		if bool(j.get("gihon_frame", false)) and gihon_mount != null:
+			var gx: Transform3D = gihon_mount.get("xf")
+			for key_g: String in ["eye", "at", "eye_agl", "at_agl"]:
+				if j.has(key_g):
+					var qg: Array = j[key_g]
+					var sg3: Vector3 = gx * Vector3(float(qg[0]), 0.0 if key_g.ends_with("_agl") else float(qg[1]), float(qg[2]))
+					j[key_g] = [sg3.x, float(qg[1]) if key_g.ends_with("_agl") else sg3.y, sg3.z]
+			if j.has("walk_pos"):
+				var wg2: Array = j["walk_pos"]
+				var sg2: Vector3 = gx * Vector3(float(wg2[0]), 0.0, float(wg2[1]))
+				j["walk_pos"] = [sg2.x, sg2.z]
+			gihon_mount.call("mount_now")
+		if bool(j.get("kirstabal_frame", false)) and kirstabal_mount != null:
+			var kx: Transform3D = kirstabal_mount.get("xf")
+			for key_k: String in ["eye", "at", "eye_agl", "at_agl"]:
+				if j.has(key_k):
+					var qk: Array = j[key_k]
+					var sk3: Vector3 = kx * Vector3(float(qk[0]), 0.0 if key_k.ends_with("_agl") else float(qk[1]), float(qk[2]))
+					j[key_k] = [sk3.x, float(qk[1]) if key_k.ends_with("_agl") else sk3.y, sk3.z]
+			if j.has("walk_pos"):
+				var wk2: Array = j["walk_pos"]
+				var sk2: Vector3 = kx * Vector3(float(wk2[0]), 0.0, float(wk2[1]))
+				j["walk_pos"] = [sk2.x, sk2.z]
+			kirstabal_mount.call("mount_now")
+		if bool(j.get("landing_frame", false)) and landing_mount != null:
+			var ldx: Transform3D = landing_mount.get("xf")
+			for key_l: String in ["eye", "at", "eye_agl", "at_agl"]:
+				if j.has(key_l):
+					var ql: Array = j[key_l]
+					var sl3: Vector3 = ldx * Vector3(float(ql[0]), 0.0 if key_l.ends_with("_agl") else float(ql[1]), float(ql[2]))
+					j[key_l] = [sl3.x, float(ql[1]) if key_l.ends_with("_agl") else sl3.y, sl3.z]
+			if j.has("walk_pos"):
+				var wl2: Array = j["walk_pos"]
+				var sl2: Vector3 = ldx * Vector3(float(wl2[0]), 0.0, float(wl2[1]))
+				j["walk_pos"] = [sl2.x, sl2.z]
+			landing_mount.call("mount_now")
+		if j.has("lower_village") and lower_villages_mount != null:
+			var LV: Dictionary = lower_villages_mount.call("village_of", str(j["lower_village"]))
+			if not LV.is_empty():
+				var lvx: Transform3D = LV["xf"]
+				for key_lv: String in ["eye", "at", "eye_agl", "at_agl"]:
+					if j.has(key_lv):
+						var qlv: Array = j[key_lv]
+						var slv3: Vector3 = lvx * Vector3(float(qlv[0]), 0.0 if key_lv.ends_with("_agl") else float(qlv[1]), float(qlv[2]))
+						j[key_lv] = [slv3.x, float(qlv[1]) if key_lv.ends_with("_agl") else slv3.y, slv3.z]
+				if j.has("walk_pos"):
+					var wlv2: Array = j["walk_pos"]
+					var slv2: Vector3 = lvx * Vector3(float(wlv2[0]), 0.0, float(wlv2[1]))
+					j["walk_pos"] = [slv2.x, slv2.z]
+				lower_villages_mount.call("mount_now", str(LV["key"]))
 		if j.has("south_site") and south_sites_mount != null:
 			var SS: Dictionary = south_sites_mount.call("site_of", str(j["south_site"]))
 			if not SS.is_empty():
@@ -1130,6 +2082,17 @@ func _next_batch_job() -> void:
 					var ss2: Vector3 = sx_xf * Vector3(float(ws2[0]), 0.0, float(ws2[1]))
 					j["walk_pos"] = [ss2.x, ss2.z]
 				south_sites_mount.call("mount_now", str(SS["key"]))
+		# "placed_site": "<key>": eye_agl, at_agl and walk_pos in that place's own frame (xa_placed_sites_mount.gd frame_of)
+		if j.has("placed_site") and placed_sites_mount != null:
+			var px_f: Transform3D = placed_sites_mount.call("frame_of", str(j["placed_site"]))
+			if px_f.origin.is_finite():
+				for key_p: String in ["eye", "at", "eye_agl", "at_agl"]:
+					if j.has(key_p):
+						var qp: Array = j[key_p]
+						j[key_p] = [float(qp[0]) + px_f.origin.x, float(qp[1]) + (0.0 if key_p.ends_with("agl") else px_f.origin.y), float(qp[2]) + px_f.origin.z]
+				if j.has("walk_pos"):
+					j["walk_pos"] = [float((j["walk_pos"] as Array)[0]) + px_f.origin.x, float((j["walk_pos"] as Array)[1]) + px_f.origin.z]
+				placed_sites_mount.call("mount_now", str(j["placed_site"]))
 		if j.has("lake_town") and lake_towns != null:
 			var LT: Dictionary = lake_towns.call("town_of", str(j["lake_town"]))
 			if not LT.is_empty():
@@ -1143,6 +2106,31 @@ func _next_batch_job() -> void:
 					var w2: Array = j["walk_pos"]
 					var s2: Vector3 = lx * Vector3(float(w2[0]), 0.0, float(w2[1]))
 					j["walk_pos"] = [s2.x, s2.z]
+		# "view": "<text>": the drop-down's view whose label holds that text (site_pois, the first, any case), as go_view frames it
+		if j.has("view"):
+			for pv_v: Variant in site_pois():
+				var pv: Dictionary = pv_v
+				if str(pv["label"]).findn(str(j["view"])) >= 0:
+					var vp := _view_points(pv)
+					j["eye"] = [vp[0].x, vp[0].y, vp[0].z]
+					j["at"] = [vp[1].x, vp[1].y, vp[1].z]
+					j["view_label"] = str(pv["label"])
+					print("xanadu_open: shot view '%s' eye %s at %s" % [pv["label"], j["eye"], j["at"]])
+					# Theodiga's town is built at once only for a dam-frame job (above): a view of it needs the same
+					var thm: RefCounted = _theodiga_town_mount()
+					if thm != null and float(thm.call("distance_to", region.call("scene_to_local", vp[1]))) < VIEW_DRAWN_R:
+						thm.call("mount_now")
+					if qiblai_mount != null and float(qiblai_mount.call("distance_to", region.call("scene_to_local", vp[1]))) < VIEW_DRAWN_R:
+						qiblai_mount.call("mount_now")
+					if gihon_mount != null and float(gihon_mount.call("distance_to", region.call("scene_to_local", vp[1]))) < VIEW_DRAWN_R:
+						gihon_mount.call("mount_now")
+					if kirstabal_mount != null and float(kirstabal_mount.call("distance_to", region.call("scene_to_local", vp[1]))) < VIEW_DRAWN_R:
+						kirstabal_mount.call("mount_now")
+					if landing_mount != null and float(landing_mount.call("distance_to", region.call("scene_to_local", vp[1]))) < VIEW_DRAWN_R:
+						landing_mount.call("mount_now")
+					break
+			if not j.has("view_label"):
+				print("xanadu_open: no view begins with '%s'" % str(j["view"]))
 		if j.has("town"):
 			var r := town_record(str(j["town"]))
 			if not r.is_empty():
@@ -1156,6 +2144,23 @@ func _next_batch_job() -> void:
 					var gy: float = region.call("height_at", sx, sz)
 					j["eye"] = [sx + dx, gy + float(j.get("rise", 160.0)), sz + dz]
 					j["at"] = [sx, gy, sz]
+		# "river": [id, fraction along, metres to its side, metres back up it, metres up]: a view down a drawn river from its bank
+		# (its line as meandered, in the scene frame), the eye and the point looked at both over the ground there
+		if j.has("river"):
+			var rv: Array = j["river"]
+			for S_v: Variant in (region.get("region_streams") as Array):
+				var S: Dictionary = S_v
+				var rp: Array = S["pts"]
+				if str(S["id"]) != str(rv[0]) or rp.size() < 5:
+					continue
+				var k := clampi(int(float(rv[1]) * float(rp.size() - 1)), 2, rp.size() - 3)
+				var P := Vector2(float(rp[k][0]), float(rp[k][1]))
+				var dv := (Vector2(float(rp[k + 2][0]), float(rp[k + 2][1])) - Vector2(float(rp[k - 2][0]), float(rp[k - 2][1]))).normalized()
+				var e2 := P + Vector2(-dv.y, dv.x) * float(rv[2]) - dv * float(rv[3])
+				var a2 := P + dv * float(rv[3]) * 0.5
+				j["eye_agl"] = [e2.x, float(rv[4]), e2.y]
+				j["at_agl"] = [a2.x, 0.0, a2.y]
+				break
 		# "eye_agl" / "at_agl": [x, metres over the ground, z] (scene frame)
 		for key0: String in ["eye", "at"]:
 			if j.has(key0 + "_agl"):
@@ -1187,6 +2192,25 @@ func _next_batch_job() -> void:
 		((hui as Object).get("show_pill") as Control).visible = false
 	var cp: Vector3 = region.call("local_to_scene", cam.global_position)
 	_settle_ground(cp)
+	# "rocks_frame": "<class>": the camera framed on the nearest planned rock of that class (krator/rocks; its audit shots),
+	# "rocks_dist" m off on "rocks_yaw" (radians), "rocks_pitch" the rise per metre off; "rocks_min_r" the least radius
+	var rj: Dictionary = _batch_jobs[_batch_i]
+	if rocks != null and rj.has("rocks_frame"):
+		rocks.call("plan_now", cp)
+		var hit: Dictionary = rocks.call("nearest", str(rj["rocks_frame"]), cp, float(rj.get("rocks_min_r", 0.0)))
+		if hit.is_empty():
+			print("xanadu_open: rocks_frame finds no %s round %s" % [rj["rocks_frame"], cp])
+		else:
+			var o: Vector3 = (hit["xf"] as Transform3D).origin
+			var d := float(rj.get("rocks_dist", maxf(float(hit["r"]) * 5.0, 10.0)))
+			var yaw := float(rj.get("rocks_yaw", 0.7))
+			var e := o + Vector3(cos(yaw), 0.0, sin(yaw)) * d
+			e.y = maxf(float(region.call("height_at", e.x, e.z)) + 1.7, o.y + float(hit["h"]) * 0.5) + d * float(rj.get("rocks_pitch", 0.25))
+			cam.global_position = region.call("scene_to_local", e)
+			cam.look_at(region.call("scene_to_local", o + Vector3(0.0, float(hit["h"]) * 0.35, 0.0)))
+			print("xanadu_open: rocks_frame %s at %s (r %.2f, %s), eye %s" % [rj["rocks_frame"], o, float(hit["r"]), hit["key"], e])
+			cp = e
+			_settle_ground(cp)
 	# a shot's jump: the lake towns within their mount_r of the eye built at once (the worker is for the camera's approach)
 	if bool((_batch_jobs[_batch_i] as Dictionary).get("mount_all_towns", false)) or _hold_all_towns:
 		_hold_all_towns = true
@@ -1198,19 +2222,80 @@ func _next_batch_job() -> void:
 			pher_mount.call("mount_now")
 		if thalaba_mount != null and float(thalaba_mount.call("distance_to", cam.global_position)) < float(thalaba_mount.get("mount_r")):
 			thalaba_mount.call("mount_now")
+		if viridian_mount != null and float(viridian_mount.call("distance_to", cam.global_position)) < float(viridian_mount.get("mount_r")):
+			viridian_mount.call("mount_now")
 		if erehwon_mount != null and float(erehwon_mount.call("distance_to", cam.global_position)) < float(erehwon_mount.get("mount_r")):
 			erehwon_mount.call("mount_now")
 		if caves_of_ice_mount != null and float(caves_of_ice_mount.call("distance_to", cam.global_position)) < float(caves_of_ice_mount.get("mount_r")):
 			caves_of_ice_mount.call("mount_now")
 		if south_sites_mount != null:
 			south_sites_mount.call("mount_now", "", cam.global_position)
+		if twins_tubes_mount != null:
+			twins_tubes_mount.call("mount_now", "", cam.global_position)
+		if qiblai_mount != null and float(qiblai_mount.call("distance_to", cam.global_position)) < float(qiblai_mount.get("mount_r")):
+			qiblai_mount.call("mount_now")
+		if gihon_mount != null and float(gihon_mount.call("distance_to", cam.global_position)) < float(gihon_mount.get("mount_r")):
+			gihon_mount.call("mount_now")
+		if kirstabal_mount != null and float(kirstabal_mount.call("distance_to", cam.global_position)) < float(kirstabal_mount.get("mount_r")):
+			kirstabal_mount.call("mount_now")
+		if landing_mount != null and float(landing_mount.call("distance_to", cam.global_position)) < float(landing_mount.get("mount_r")):
+			landing_mount.call("mount_now")
+		if lower_villages_mount != null:
+			lower_villages_mount.call("mount_now", "", cam.global_position)
+		if placed_sites_mount != null:
+			placed_sites_mount.call("mount_now", "", cam.global_position)
 	if town_lods != null:
 		town_lods.call("update", cam.global_position, 1.0, true)
+	if qiblai_mount != null:
+		qiblai_mount.call("update_lod", cam.global_position, 1.0, true)
+	if gihon_mount != null:
+		gihon_mount.call("update_lod", cam.global_position, 1.0, true)
+	if kirstabal_mount != null:
+		kirstabal_mount.call("update_lod", cam.global_position, 1.0, true)
+	if landing_mount != null:
+		landing_mount.call("update_lod", cam.global_position, 1.0, true)
+	if lower_villages_mount != null:
+		lower_villages_mount.call("update_lod", cam.global_position, 1.0, true)
 	if flora != null:
 		# the plants round the new eye stand before the frames are counted
 		flora.call("settle")
 		flora.call("_request", flora.call("_eye"))
 		flora.call("settle")
+	# "flowers_frame": true: the camera moved to look across the nearest wildflower carpet's heart (the layer's cluster_points
+	# round the eye), from "flowers_dist" m (5) at "flowers_eye" m over the ground (1.1): a flower close-up finds its flowers
+	var fj: Dictionary = _batch_jobs[_batch_i]
+	if flora != null and bool(fj.get("flowers_frame", false)):
+		var wf: Node3D = flora.get("wildflowers")
+		var cpts: PackedVector2Array = wf.get("cluster_points") if wf != null else PackedVector2Array()
+		var best := Vector3.INF
+		var bd := INF
+		for q: Vector2 in cpts:
+			var gp := wf.to_global(Vector3(q.x, 0.0, q.y))
+			var dd := Vector2(gp.x - cam.global_position.x, gp.z - cam.global_position.z).length()
+			if dd < bd and dd > 4.0:
+				bd = dd
+				best = gp
+		if bd < INF:
+			var fs: Vector3 = region.call("local_to_scene", best)
+			var fdist := float(fj.get("flowers_dist", 5.0))
+			var fdir := Vector2(cam.global_position.x - best.x, cam.global_position.z - best.z).normalized()
+			var fe := Vector3(best.x + fdir.x * fdist, 0.0, best.z + fdir.y * fdist)
+			var fes: Vector3 = region.call("local_to_scene", fe)
+			fe.y = float(region.call("height_at", fes.x, fes.z)) + float(fj.get("flowers_eye", 1.1))
+			cam.global_position = fe
+			cam.look_at(Vector3(best.x, float(region.call("height_at", fs.x, fs.z)) + 0.35, best.z))
+			flora.call("settle")
+			flora.call("_request", flora.call("_eye"))
+			flora.call("settle")
+			print("xanadu_open: flowers_frame on a carpet at scene %.0f, %.0f (%.0f m off, %d carpets' points round the eye)" % [fs.x, fs.z, bd, cpts.size()])
+		else:
+			print("xanadu_open: flowers_frame finds no carpet round the eye (%d points)" % cpts.size())
+	if west_rocks != null:
+		var wr_at: Vector3 = region.call("local_to_scene", cam.global_position)
+		west_rocks.call("settle_at", Vector2(wr_at.x, wr_at.z))
+	if rocks != null:
+		rocks.call("plan_now", region.call("local_to_scene", cam.global_position),
+			region.call("local_to_scene", walker.global_position) if walk_mode else Vector3(INF, 0.0, 0.0))
 	region.call("collide_now", region.call("local_to_scene", walker.global_position if walk_mode else cam.global_position))
 	if walk_mode:
 		_place_walker(walker.global_position.x, walker.global_position.z)
@@ -1232,7 +2317,9 @@ func _shared_city_lots() -> Array:
 			u.append_array((((T_v as Dictionary)["town"]) as Dictionary).get("lots", []) as Array)
 	if south_sites_mount != null:
 		u.append_array(south_sites_mount.get("_all_proto_lots") as Array)
-	for m_v: Variant in [erehwon_mount, pher_mount, thalaba_mount, caves_of_ice_mount]:
+	if lower_villages_mount != null:
+		u.append_array(lower_villages_mount.get("_all_proto_lots") as Array)
+	for m_v: Variant in [erehwon_mount, pher_mount, thalaba_mount, caves_of_ice_mount, lightwall_mount, qiblai_mount, gihon_mount, kirstabal_mount, landing_mount]:
 		if m_v == null:
 			continue
 		var ld: Dictionary = (m_v as RefCounted).get("laid")
@@ -1254,7 +2341,7 @@ func _shared_city_lots() -> Array:
 ## a town) is now built whole only within its DETAIL_R and dropped past DROP_K times that; the shell stands in beyond and
 ## crossfades as it goes. Each pack is still warmed where it was (warm_r, the old mount_r x its WARM_K), so a town reaches
 ## its detail radius with its kit parsed. --full-detail-radii keeps the table's radii
-const DETAIL_R := {"lake": 900.0, "site": 1200.0, "erehwon": 1600.0}
+const DETAIL_R := {"lake": 900.0, "site": 1200.0, "erehwon": 1600.0, "lower_city": 1800.0, "lower_town": 1400.0}
 const DETAIL_DROP_K := 1.45
 
 
@@ -1268,7 +2355,7 @@ func _narrow_detail_radii() -> void:
 			T["mount_r"] = r
 			T["drop_r"] = minf(float(T["drop_r"]), r * DETAIL_DROP_K)
 			n += 1
-	for pair: Array in [[erehwon_mount, "erehwon"], [pher_mount, "site"], [thalaba_mount, "site"], [caves_of_ice_mount, "site"]]:
+	for pair: Array in [[erehwon_mount, "erehwon"], [pher_mount, "site"], [thalaba_mount, "site"], [caves_of_ice_mount, "site"], [lightwall_mount, "site"], [qiblai_mount, "lower_city"], [gihon_mount, "lower_city"], [kirstabal_mount, "lower_town"], [landing_mount, "lower_town"]]:
 		var m: RefCounted = pair[0]
 		if m == null:
 			continue
@@ -1297,6 +2384,11 @@ func _register_shared_city() -> void:
 	var lots := _shared_city_lots()
 	var city := XsLakeTownBuild.set_shared_city(XsLakeTownBuild.kit_dir(), lots)
 	metrics["shared_city"] = {"protos": city.only_protos.size(), "lots": lots.size(), "ms": Time.get_ticks_msec() - t0}
+	# --town-prewarm: its packs parsed from now on a worker, under the rest of the load (THE PREWARM, xs_lake_town_build.gd).
+	# Off by default: on a warm cache the parse beside the load took 217-277 s against the first mount's 144 s warm after it
+	# (city done 305 s without, 338 s with; cold it saved 31 s of 374). Without it the first mount's warm parses, as before.
+	if OS.get_cmdline_user_args().has("--town-prewarm"):
+		metrics["shared_city"]["prewarm_kits"] = XsLakeTownBuild.prewarm_shared_city()
 
 
 func _mount_all_basin_towns() -> void:
@@ -1309,6 +2401,8 @@ func _mount_all_basin_towns() -> void:
 			union_lots.append_array((((U_v as Dictionary)["town"]) as Dictionary).get("lots", []) as Array)
 	if south_sites_mount != null:
 		union_lots.append_array(south_sites_mount.get("_all_proto_lots") as Array)
+	if lightwall_mount != null:
+		union_lots.append_array(lightwall_mount.get("_all_proto_lots") as Array)
 	for m_laid: Variant in [erehwon_mount, pher_mount, thalaba_mount, caves_of_ice_mount]:
 		if m_laid != null:
 			var ld: Dictionary = (m_laid as RefCounted).get("laid")
@@ -1318,7 +2412,7 @@ func _mount_all_basin_towns() -> void:
 	shared_city.enable_lighting = false
 	shared_city.enable_fixtures = false
 	shared_city.birdseye_lightweight = true
-	for m: Variant in [lake_towns, south_sites_mount, erehwon_mount, pher_mount, thalaba_mount, caves_of_ice_mount]:
+	for m: Variant in [lake_towns, south_sites_mount, lightwall_mount, erehwon_mount, pher_mount, thalaba_mount, caves_of_ice_mount]:
 		if m != null:
 			(m as RefCounted).set("auto", false)
 			(m as RefCounted).set("_city", shared_city)
@@ -1330,9 +2424,22 @@ func _mount_all_basin_towns() -> void:
 		_mount_all_queue.append(["pher", ""])
 	if thalaba_mount != null:
 		_mount_all_queue.append(["thalaba", ""])
+	if lightwall_mount != null:
+		_mount_all_queue.append(["lightwall", ""])
 	if south_sites_mount != null:
 		for S_v: Variant in (south_sites_mount.get("sites") as Array):
 			_mount_all_queue.append(["south", str((S_v as Dictionary)["key"])])
+	if qiblai_mount != null:
+		_mount_all_queue.append(["qiblai", ""])
+	if gihon_mount != null:
+		_mount_all_queue.append(["gihon", ""])
+	if kirstabal_mount != null:
+		_mount_all_queue.append(["kirstabal", ""])
+	if landing_mount != null:
+		_mount_all_queue.append(["landing", ""])
+	if lower_villages_mount != null:
+		for LV_v: Variant in (lower_villages_mount.get("villages") as Array):
+			_mount_all_queue.append(["lower_village", str((LV_v as Dictionary)["key"])])
 	if lake_towns != null:
 		for T_v: Variant in (lake_towns.get("towns") as Array):
 			_mount_all_queue.append(["lake", str((T_v as Dictionary)["key"])])
@@ -1358,15 +2465,33 @@ func _step_mount_all_queue(per_frame: int = 2) -> void:
 			"thalaba":
 				if thalaba_mount != null:
 					thalaba_mount.call("mount_now")
+			"lightwall":
+				if lightwall_mount != null:
+					lightwall_mount.call("mount_now")
 			"south":
 				if south_sites_mount != null:
 					south_sites_mount.call("mount_now", k)
+			"qiblai":
+				if qiblai_mount != null:
+					qiblai_mount.call("mount_now")
+			"gihon":
+				if gihon_mount != null:
+					gihon_mount.call("mount_now")
+			"kirstabal":
+				if kirstabal_mount != null:
+					kirstabal_mount.call("mount_now")
+			"landing":
+				if landing_mount != null:
+					landing_mount.call("mount_now")
+			"lower_village":
+				if lower_villages_mount != null:
+					lower_villages_mount.call("mount_now", k)
 			"lake":
 				if lake_towns != null:
 					lake_towns.call("mount_now", k)
 		n += 1
 	if _mount_all_queue.is_empty():
-		for m2: Variant in [lake_towns, south_sites_mount, erehwon_mount, pher_mount, thalaba_mount, caves_of_ice_mount]:
+		for m2: Variant in [lake_towns, south_sites_mount, lightwall_mount, erehwon_mount, pher_mount, thalaba_mount, caves_of_ice_mount]:
 			if m2 != null:
 				(m2 as RefCounted).set("_city", null)
 		_all_towns_mounted = true
@@ -1387,7 +2512,7 @@ func _collect_city_roots_in(nd: Node3D, out: Array) -> void:
 func _active_city_roots() -> Array:
 	var out: Array = []
 	var ref_p := walker.global_position if (walk_mode and walker != null) else (cam.global_position if cam != null else Vector3.ZERO)
-	for m: Variant in [erehwon_mount, caves_of_ice_mount, pher_mount, thalaba_mount]:
+	for m: Variant in [erehwon_mount, caves_of_ice_mount, pher_mount, thalaba_mount, lightwall_mount, qiblai_mount, gihon_mount, kirstabal_mount, landing_mount]:
 		if m != null:
 			var nd := (m as RefCounted).get("node") as Node3D
 			if nd != null and is_instance_valid(nd) and nd.global_position.distance_to(ref_p) < 2200.0:
@@ -1402,6 +2527,16 @@ func _active_city_roots() -> Array:
 			var nd_s := (S_v as Dictionary).get("node") as Node3D
 			if nd_s != null and is_instance_valid(nd_s) and nd_s.global_position.distance_to(ref_p) < 1400.0:
 				_collect_city_roots_in(nd_s, out)
+	if lower_villages_mount != null:
+		for LV_v: Variant in (lower_villages_mount.get("villages") as Array):
+			var nd_lv := (LV_v as Dictionary).get("node") as Node3D
+			if nd_lv != null and is_instance_valid(nd_lv) and nd_lv.global_position.distance_to(ref_p) < 600.0:
+				_collect_city_roots_in(nd_lv, out)
+	if placed_sites_mount != null:
+		for P_v: Variant in (placed_sites_mount.get("sites") as Array):
+			var nd_p := (P_v as Dictionary).get("node") as Node3D
+			if nd_p != null and is_instance_valid(nd_p) and nd_p.visible and nd_p.to_global(Vector3(((P_v as Dictionary)["centre"] as Vector2).x, 0.0, ((P_v as Dictionary)["centre"] as Vector2).y)).distance_to(ref_p) < 2400.0:
+				_collect_city_roots_in(nd_p, out)
 	if anchor != null:
 		var dw := anchor.get_node_or_null("TheodigaDam") as Node3D
 		if dw != null and dw.has_meta("town_mount"):
@@ -1421,10 +2556,10 @@ func _register_town_grass_paving(smp: RefCounted) -> void:
 			var T: Dictionary = T_v
 			var t_d: Dictionary = T["town"]
 			smp.call("register_settlement_paving", T["xf"], t_d.get("lots", []) as Array, t_d.get("ways", []) as Array, T["pin"])
-	for m_s: Variant in [erehwon_mount, caves_of_ice_mount, pher_mount, thalaba_mount]:
+	for m_s: Variant in [erehwon_mount, caves_of_ice_mount, pher_mount, thalaba_mount, lightwall_mount, qiblai_mount, gihon_mount, kirstabal_mount, landing_mount]:
 		if m_s != null:
 			var ld: Dictionary = (m_s as RefCounted).get("laid")
-			var all_l: Array = (ld.get("lots", []) as Array).duplicate()
+			var all_l: Array = (ld.get("all_lots", ld.get("lots", [])) as Array).duplicate()
 			all_l.append_array(ld.get("garden_lots", []) as Array)
 			smp.call("register_settlement_paving", (m_s as RefCounted).get("xf"), all_l, ld.get("ways", []) as Array)
 	if south_sites_mount != null:
@@ -1434,13 +2569,47 @@ func _register_town_grass_paving(smp: RefCounted) -> void:
 			var all_ls: Array = (ld_s.get("lots", []) as Array).duplicate()
 			all_ls.append_array(ld_s.get("garden_lots", []) as Array)
 			smp.call("register_settlement_paving", S["xf"], all_ls, ld_s.get("ways", []) as Array, S["pin"])
+	if lower_villages_mount != null:
+		for LV_v: Variant in (lower_villages_mount.get("villages") as Array):
+			var LV_p: Dictionary = LV_v
+			var ld_lv: Dictionary = LV_p["doc"]
+			smp.call("register_settlement_paving", LV_p["xf"], ld_lv.get("lots", []) as Array, ld_lv.get("ways", []) as Array)
+	# Theodiga's town (xanadu/xa_theodiga_mount.gd paving: its lots, ways, benches' streets, leat and cistern)
+	var th_m := _theodiga_town_mount()
+	if th_m != null:
+		var P: Dictionary = th_m.call("paving")
+		if not P.is_empty():
+			smp.call("register_settlement_paving", P["xf"], P["lots"] as Array, P["ways"] as Array)
+	# Misṭ-Gārḍan, its villages and its grange (xanadu/xa_viridian_mount.gd paving_sets)
+	if viridian_mount != null:
+		for VP_v: Variant in (viridian_mount.call("paving_sets") as Array):
+			var VP: Dictionary = VP_v
+			smp.call("register_settlement_paving", VP["xf"], VP["lots"] as Array, VP["ways"] as Array)
+	if twins_tubes_mount != null:
+		twins_tubes_mount.call("register_grass_keeps", smp)
+	if placed_sites_mount != null:
+		for PP_v: Variant in (placed_sites_mount.call("paving_sets") as Array):
+			var PP: Dictionary = PP_v
+			smp.call("register_settlement_paving", PP["xf"], PP["lots"] as Array, PP["ways"] as Array, PP["pin"])
 	smp.call("rebuild_town_cores")
+
+
+## Theodiga's town mount (xanadu/xa_dam.gd sets it on the dam's node), or null
+func _theodiga_town_mount() -> RefCounted:
+	var dw := anchor.get_node_or_null("TheodigaDam") as Node3D if anchor != null else null
+	if dw != null and dw.has_meta("town_mount"):
+		return dw.get_meta("town_mount") as RefCounted
+	return null
 
 
 func _under_ground_ok(p: Vector3) -> bool:
 	if caves_of_ice_mount != null and caves_of_ice_mount.get("node") != null:
 		if float(caves_of_ice_mount.call("distance_to", p)) < 450.0 and p.y > height_at(p.x, p.z) - 28.0:
 			return true
+	if twins_tubes_mount != null and bool(twins_tubes_mount.call("contains_point", p)):
+		return true
+	if strongbow != null and bool(strongbow.call("room_at", p)):
+		return true
 	if walk_mode and walker != null and walker.is_on_floor() and p.y > height_at(p.x, p.z) - 8.5:
 		return true
 	return false

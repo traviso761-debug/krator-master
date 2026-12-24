@@ -44,13 +44,13 @@ func xf() -> Transform3D:
 
 func _part(key: String) -> Dictionary:
 	if not parts.has(key):
-		parts[key] = {"v": [], "n": [], "uv": []}   # Arrays (by reference): a cast packed array appends to a copy
+		parts[key] = {"v": [], "n": [], "uv": [], "uv2": []}   # Arrays (by reference): a cast packed array appends to a copy
 	return parts[key]
 
 
 ## one triangle in the current frame, wound to face n (local); per-vertex normals optional (smooth shells)
 func tri(key: String, a: Vector3, b: Vector3, c: Vector3, n: Vector3, uva := Vector2.ZERO, uvb := Vector2.ZERO, uvc := Vector2.ZERO,
-		na := Vector3.ZERO, nb := Vector3.ZERO, nc := Vector3.ZERO) -> void:
+		na := Vector3.ZERO, nb := Vector3.ZERO, nc := Vector3.ZERO, u2a := Vector2.ZERO, u2b := Vector2.ZERO, u2c := Vector2.ZERO) -> void:
 	var t := xf()
 	var A := t * a
 	var Bv := t * b
@@ -67,10 +67,14 @@ func tri(key: String, a: Vector3, b: Vector3, c: Vector3, n: Vector3, uva := Vec
 		(P["v"] as Array).append_array([A, C, Bv])
 		(P["n"] as Array).append_array([NA, NC, NB])
 		(P["uv"] as Array).append_array([uva, uvc, uvb])
+		(P["uv2"] as Array).append_array([u2a, u2c, u2b])
 	else:
 		(P["v"] as Array).append_array([A, Bv, C])
 		(P["n"] as Array).append_array([NA, NB, NC])
 		(P["uv"] as Array).append_array([uva, uvb, uvc])
+		(P["uv2"] as Array).append_array([u2a, u2b, u2c])
+	if u2a != Vector2.ZERO or u2b != Vector2.ZERO or u2c != Vector2.ZERO:
+		P["has_uv2"] = true
 	stats["tris"] = int(stats["tris"]) + 1
 
 
@@ -93,14 +97,24 @@ func poly(key: String, pts: Array, n: Vector3) -> void:
 		for p: Vector3 in pts:
 			ctr += p
 		ctr /= float(pts.size())
-		var u0: Vector2 = _uv_fn.call(key, pts[0], ctr, n)
+		# the function gives a Vector2 (UV) or a Vector4 (UV, then UV2: a code kept out of UV, whose float precision it
+		# would eat: HtArch's mural once packed its codes into UV.x up to ~32,000 and its pattern crawled as the camera moved)
+		var w0: Vector4 = _as_uv4(_uv_fn.call(key, pts[0], ctr, n))
 		for i in range(1, pts.size() - 1):
-			var u1: Vector2 = _uv_fn.call(key, pts[i], ctr, n)
-			var u2: Vector2 = _uv_fn.call(key, pts[i + 1], ctr, n)
-			tri(key, pts[0], pts[i], pts[i + 1], n, u0, u1, u2)
+			var w1: Vector4 = _as_uv4(_uv_fn.call(key, pts[i], ctr, n))
+			var w2: Vector4 = _as_uv4(_uv_fn.call(key, pts[i + 1], ctr, n))
+			tri(key, pts[0], pts[i], pts[i + 1], n, Vector2(w0.x, w0.y), Vector2(w1.x, w1.y), Vector2(w2.x, w2.y),
+				Vector3.ZERO, Vector3.ZERO, Vector3.ZERO, Vector2(w0.z, w0.w), Vector2(w1.z, w1.w), Vector2(w2.z, w2.w))
 		return
 	for i in range(1, pts.size() - 1):
 		tri(key, pts[0], pts[i], pts[i + 1], n)
+
+
+static func _as_uv4(r: Variant) -> Vector4:
+	if r is Vector4:
+		return r
+	var v: Vector2 = r
+	return Vector4(v.x, v.y, 0.0, 0.0)
 
 
 ## a quad with UVs (a panel: a frieze band, a plaque): corners a b c d round the face, uv 0..1 across a -> b, top c d
@@ -493,6 +507,57 @@ static func ground_span(ground: Callable, x: float, z: float, yaw: float, hx: fl
 	return Vector2(lo, hi)
 
 
+## a geometrically chamfered axis box about centre c (local), 45-degree 8-sided horizontal + top/bottom edge bevels of width bev
+func box_bevel(key: String, c: Vector3, s: Vector3, bev := 0.08, yaw := 0.0, collide := true, skip_bottom := false) -> void:
+	var b := clampf(bev, 0.001, minf(s.x, minf(s.y, s.z)) * 0.42)
+	var rot := Basis(Vector3.UP, yaw)
+	var hx := s.x * 0.5
+	var hy := s.y * 0.5
+	var hz := s.z * 0.5
+	var ix := hx - b
+	var iy := hy - b
+	var iz := hz - b
+	var xf_pt := func(x: float, y: float, z: float) -> Vector3: return c + rot * Vector3(x, y, z)
+	# 6 main inset faces
+	poly(key, [xf_pt.call(hx, -iy, -iz), xf_pt.call(hx, -iy, iz), xf_pt.call(hx, iy, iz), xf_pt.call(hx, iy, -iz)], rot * Vector3.RIGHT)
+	poly(key, [xf_pt.call(-hx, -iy, iz), xf_pt.call(-hx, -iy, -iz), xf_pt.call(-hx, iy, -iz), xf_pt.call(-hx, iy, iz)], rot * Vector3.LEFT)
+	poly(key, [xf_pt.call(ix, -iy, hz), xf_pt.call(-ix, -iy, hz), xf_pt.call(-ix, iy, hz), xf_pt.call(ix, iy, hz)], rot * Vector3.BACK)
+	poly(key, [xf_pt.call(-ix, -iy, -hz), xf_pt.call(ix, -iy, -hz), xf_pt.call(ix, iy, -hz), xf_pt.call(-ix, iy, -hz)], rot * Vector3.FORWARD)
+	poly(key, [xf_pt.call(-ix, hy, -iz), xf_pt.call(ix, hy, -iz), xf_pt.call(ix, hy, iz), xf_pt.call(-ix, hy, iz)], rot * Vector3.UP)
+	if not skip_bottom:
+		poly(key, [xf_pt.call(-ix, -hy, iz), xf_pt.call(ix, -hy, iz), xf_pt.call(ix, -hy, -iz), xf_pt.call(-ix, -hy, -iz)], rot * Vector3.DOWN)
+	# 4 vertical corner chamfers
+	for sx_i: int in [-1, 1]:
+		for sz_i: int in [-1, 1]:
+			var sx := float(sx_i)
+			var sz := float(sz_i)
+			var n_c := rot * Vector3(sx, 0.0, sz).normalized()
+			var p0: Vector3 = c + rot * Vector3(sx * hx, -iy, sz * iz)
+			var p1: Vector3 = c + rot * Vector3(sx * ix, -iy, sz * hz)
+			var p2: Vector3 = c + rot * Vector3(sx * ix, iy, sz * hz)
+			var p3: Vector3 = c + rot * Vector3(sx * hx, iy, sz * iz)
+			poly(key, [p0, p1, p2, p3], n_c)
+			# Top corner triangles
+			tri(key, c + rot * Vector3(sx * ix, hy, sz * iz), p3, p2, rot * Vector3(sx, 1.0, sz).normalized())
+			if not skip_bottom:
+				tri(key, c + rot * Vector3(sx * ix, -hy, sz * iz), p0, p1, rot * Vector3(sx, -1.0, sz).normalized())
+	# 4 top & 4 bottom horizontal edge chamfers
+	for sx_i: int in [-1, 1]:
+		var sx := float(sx_i)
+		poly(key, [xf_pt.call(sx * ix, hy, -iz), xf_pt.call(sx * hx, iy, -iz), xf_pt.call(sx * hx, iy, iz), xf_pt.call(sx * ix, hy, iz)], rot * Vector3(sx, 1.0, 0.0).normalized())
+		if not skip_bottom:
+			poly(key, [xf_pt.call(sx * ix, -hy, iz), xf_pt.call(sx * hx, -iy, iz), xf_pt.call(sx * hx, -iy, -iz), xf_pt.call(sx * ix, -hy, -iz)], rot * Vector3(sx, -1.0, 0.0).normalized())
+	for sz_i: int in [-1, 1]:
+		var sz := float(sz_i)
+		poly(key, [xf_pt.call(-ix, hy, sz * iz), xf_pt.call(-ix, iy, sz * hz), xf_pt.call(ix, iy, sz * hz), xf_pt.call(ix, hy, sz * iz)], rot * Vector3(0.0, 1.0, sz).normalized())
+		if not skip_bottom:
+			poly(key, [xf_pt.call(ix, -hy, sz * iz), xf_pt.call(ix, -iy, sz * hz), xf_pt.call(-ix, -iy, sz * hz), xf_pt.call(-ix, -hy, sz * iz)], rot * Vector3(0.0, -1.0, sz).normalized())
+	if collide:
+		var bs := BoxShape3D.new()
+		bs.size = s
+		add_shape(bs, Transform3D(rot, c))
+
+
 ## commit and place: the root at the record's (x, y, z) turned by its yaw, with meta keep_out [cx, cz, hx, hz, yaw] (the ground
 ## the flora and the sward leave clear), kind and stats
 func place(parent: Node3D, mats: Dictionary, name: String, rec: Dictionary, y: float, hx: float, hz: float) -> Node3D:
@@ -506,7 +571,7 @@ func place(parent: Node3D, mats: Dictionary, name: String, rec: Dictionary, y: f
 
 
 ## the meshes (one a material key) and the body, under a new Node3D named `name`; mats: key -> Material
-func commit(parent: Node3D, mats: Dictionary, name: String, cast := true) -> Node3D:
+func commit(parent: Node3D, mats: Dictionary, name: String, cast := true, bevel_m := 0.045) -> Node3D:
 	var root := Node3D.new()
 	root.name = name
 	parent.add_child(root)
@@ -519,6 +584,11 @@ func commit(parent: Node3D, mats: Dictionary, name: String, cast := true) -> Nod
 		arr[Mesh.ARRAY_VERTEX] = PackedVector3Array(P["v"])
 		arr[Mesh.ARRAY_NORMAL] = PackedVector3Array(P["n"])
 		arr[Mesh.ARRAY_TEX_UV] = PackedVector2Array(P["uv"])
+		var baked_crease := false
+		if P.get("has_uv2", false):
+			arr[Mesh.ARRAY_TEX_UV2] = PackedVector2Array(P["uv2"])
+		elif bevel_m > 0.0 and key != "water":
+			baked_crease = KratorKmat.bake_crease_uv2(arr, 300000)
 		var m := ArrayMesh.new()
 		m.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arr)
 		var mi := MeshInstance3D.new()
@@ -526,7 +596,7 @@ func commit(parent: Node3D, mats: Dictionary, name: String, cast := true) -> Nod
 		mi.mesh = m
 		var mat: Variant = mats.get(key)
 		if mat is Material:
-			mi.material_override = mat
+			mi.material_override = KratorKmat.beveled(mat as Material, bevel_m) if baked_crease else (mat as Material)
 		mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_DOUBLE_SIDED if cast and key != "water" else GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		root.add_child(mi)
 	if not shapes.is_empty():

@@ -287,7 +287,7 @@
    ]
   },
   "clubmoss": {
-   "lib": "card.moss",
+   "lib": "card.clubmoss.sprig",
    "scale": [
     1,
     1
@@ -651,6 +651,94 @@
     0.667
    ],
    "base": "bottom"
+  },
+  "frill.comb": {
+   "lib": "card.fin.comb",
+   "scale": [
+    1,
+    1
+   ],
+   "tint": {
+    "keep": 0.0,
+    "mean": null
+   }
+  },
+  "fan.hood": {
+   "lib": "card.hood.pleat",
+   "scale": [
+    1,
+    1
+   ],
+   "tint": {
+    "keep": 0.0,
+    "mean": null
+   }
+  },
+  "beard.fogthread": {
+   "lib": "card.fogthread",
+   "scale": [
+    1,
+    1
+   ],
+   "tint": {
+    "keep": 0.0,
+    "mean": null
+   }
+  },
+  "fungus.cushion": {
+   "lib": "organic.cushion.fur",
+   "scale": [
+    1,
+    1
+   ],
+   "tint": {
+    "keep": 1.0,
+    "mean": null
+   }
+  },
+  "groundDetail.island": {
+   "lib": "rock.island.wet",
+   "scale": [
+    1,
+    1
+   ],
+   "tint": {
+    "keep": 0.35,
+    "mean": 0.78
+   }
+  },
+  "bloom.night": {
+   "lib": "card.rosette.night",
+   "scale": [
+    1,
+    1
+   ],
+   "tint": {
+    "keep": 1.0,
+    "mean": null
+   }
+  },
+  "ground.litter": {
+   "lib": "ground.cloudforest.litter",
+   "scale": [
+    1,
+    1
+   ],
+   "tint": {
+    "keep": 1.0,
+    "mean": null
+   }
+  },
+  "groundDetail.gypsum": {
+   "lib": "rock.gypsum.bedded",
+   "scale": [
+    1,
+    1
+   ],
+   "tint": {
+    "keep": 1.0,
+    "mean": null
+   }
   }
  }
 }

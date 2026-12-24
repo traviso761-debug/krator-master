@@ -49,3 +49,11 @@ Every gated count is 0 (`budgets.json`). Every planned door is cut (`KDOORCUT.is
 - **2 doors onto unclaimed space**: the front door of a twin-peak house and of a Kautoan hut opens onto the veranda under the
   skirt roof, which the tool reads as enclosed (a roof over it, the rails and posts round it). That is the veranda, as drawn.
 - **19 unclaimed**: the roof spaces over the halls, and the space under the skirts. Not rooms, never gated.
+
+## The rovers' houses (PF-02, `islanders-rovers`, 2026-12-14)
+
+`dist/islanders-rovers.html` read with the `islanders-rovers` adapter (the modular one's settings): 8 houses, 17 rooms, every
+room reached from its entrance, every gated count 0 (`budgets.json`), every planned door cut (`KDOORCUT.islanders`: 43 of 43,
+the whole cove's houses included). What is left is what the modular houses leave: 17 "taller" (the open roof space over each
+room, never gated), 4 unclaimed (the roof spaces of the uma and clan house, under the twin's skirt) and 1 door onto unclaimed space
+(a Kautoan hut's door onto its veranda under the skirt roof). Seen and left.

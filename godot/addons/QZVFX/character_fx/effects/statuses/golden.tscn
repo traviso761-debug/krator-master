@@ -1,0 +1,177 @@
+[gd_scene format=3]
+
+[ext_resource type="Texture2D" path="res://addons/QZVFX/character_fx/effects/core/noise.png" id="noise"]
+[ext_resource type="Texture2D" path="res://addons/QZVFX/character_fx/effects/core/surface.png" id="surface"]
+[ext_resource type="Script" path="res://addons/QZVFX/character_fx/effects/core/qz_character_fx.gd" id="script"]
+[ext_resource type="Shader" path="res://addons/QZVFX/character_fx/effects/core/character_fx_coat.gdshader" id="character_fx_coat"]
+[ext_resource type="Shader" path="res://addons/QZVFX/character_fx/effects/core/character_fx_glint.gdshader" id="glint"]
+[ext_resource type="Shader" path="res://addons/QZVFX/character_fx/effects/core/character_fx_ember.gdshader" id="ember"]
+[ext_resource type="Shader" path="res://addons/QZVFX/character_fx/effects/core/character_fx_ground.gdshader" id="character_fx_ground"]
+[ext_resource type="Shader" path="res://addons/QZVFX/character_fx/effects/core/character_fx_ground_wrap.gdshader" id="link_1"]
+[ext_resource type="Shader" path="res://addons/QZVFX/character_fx/effects/core/character_fx_glint_body.gdshader" id="link_2"]
+[ext_resource type="Shader" path="res://addons/QZVFX/character_fx/effects/core/character_fx_ember_body.gdshader" id="link_3"]
+
+[sub_resource type="Curve" id="C_late"]
+_data = [Vector2(0, 1), 0.0, 0.0, 1, 1, Vector2(0.4, 0.85), 0.0, 0.0, 1, 1, Vector2(0.75, 0.35), 0.0, 0.0, 1, 1, Vector2(1, 0), 0.0, 0.0, 1, 1]
+point_count = 4
+
+[sub_resource type="CurveTexture" id="CT_late"]
+curve = SubResource("C_late")
+
+[sub_resource type="Gradient" id="G_life"]
+offsets = PackedFloat32Array(0, 1)
+colors = PackedColorArray(0, 0, 0, 1, 1, 0, 0, 1)
+
+[sub_resource type="GradientTexture1D" id="GT_life"]
+gradient = SubResource("G_life")
+
+[sub_resource type="ShaderMaterial" id="M_coat"]
+render_priority = -2
+shader = ExtResource("character_fx_coat")
+shader_parameter/surface_tex = ExtResource("surface")
+shader_parameter/col_core = Color(1, 0.96, 0.74, 1)
+shader_parameter/col_yellow = Color(1, 0.8, 0.28, 1)
+shader_parameter/col_orange = Color(0.96, 0.62, 0.08, 1)
+shader_parameter/col_red = Color(0.66, 0.33, 0.02, 1)
+shader_parameter/col_deep = Color(0.24, 0.1, 0, 1)
+shader_parameter/style = 2
+
+[sub_resource type="ParticleProcessMaterial" id="P_glints"]
+emission_shape = 1
+emission_sphere_radius = 0.2
+direction = Vector3(0, 1, 0)
+spread = 40
+initial_velocity_min = 0
+initial_velocity_max = 0.08
+gravity = Vector3(0, 0, 0)
+damping_min = 0.5
+damping_max = 0.5
+scale_min = 0.85
+scale_max = 1.15
+color_ramp = SubResource("GT_life")
+lifetime_randomness = 0.3
+
+[sub_resource type="ShaderMaterial" id="M_glints"]
+render_priority = 1
+shader = ExtResource("glint")
+shader_parameter/grid = 9.0
+shader_parameter/col_core = Color(1, 0.96, 0.74, 1)
+shader_parameter/col_yellow = Color(1, 0.8, 0.28, 1)
+shader_parameter/col_orange = Color(0.96, 0.62, 0.08, 1)
+shader_parameter/col_red = Color(0.66, 0.33, 0.02, 1)
+shader_parameter/col_deep = Color(0.24, 0.1, 0, 1)
+
+[sub_resource type="QuadMesh" id="Q_glints"]
+material = SubResource("M_glints")
+size = Vector2(0.22, 0.22)
+
+[sub_resource type="Gradient" id="G_motes"]
+offsets = PackedFloat32Array(0, 0.6, 1)
+colors = PackedColorArray(1.0, 0.912, 0.602, 1, 0.96, 0.62, 0.08, 1, 0.24, 0.1, 0.0, 0)
+
+[sub_resource type="GradientTexture1D" id="GT_motes"]
+gradient = SubResource("G_motes")
+
+[sub_resource type="ParticleProcessMaterial" id="P_motes"]
+emission_shape = 1
+emission_sphere_radius = 0.2
+direction = Vector3(0, 1, 0)
+spread = 60
+initial_velocity_min = 0.02
+initial_velocity_max = 0.15
+gravity = Vector3(0, 0.25, 0)
+damping_min = 0.4
+damping_max = 0.4
+metadata/qz_ember = true
+scale_min = 0.7
+scale_max = 1.4
+color_ramp = SubResource("GT_motes")
+scale_curve = SubResource("CT_late")
+lifetime_randomness = 0.3
+
+[sub_resource type="ShaderMaterial" id="M_motes"]
+render_priority = 1
+shader = ExtResource("ember")
+shader_parameter/noise_tex = ExtResource("noise")
+
+[sub_resource type="QuadMesh" id="Q_motes"]
+material = SubResource("M_motes")
+size = Vector2(0.04, 0.04)
+
+[sub_resource type="ShaderMaterial" id="M_ground"]
+render_priority = -5
+shader = ExtResource("character_fx_ground")
+shader_parameter/surface_tex = ExtResource("surface")
+shader_parameter/col_core = Color(1, 0.96, 0.74, 1)
+shader_parameter/col_yellow = Color(1, 0.8, 0.28, 1)
+shader_parameter/col_orange = Color(0.96, 0.62, 0.08, 1)
+shader_parameter/col_red = Color(0.66, 0.33, 0.02, 1)
+shader_parameter/col_deep = Color(0.24, 0.1, 0, 1)
+shader_parameter/style = 0
+shader_parameter/gain = 0.6
+
+[sub_resource type="PlaneMesh" id="Q_ground"]
+size = Vector2(2, 2)
+
+[node name="Golden" type="Node3D"]
+script = ExtResource("script")
+ground_wrap_shaders = Dictionary[Shader, Shader]({
+ExtResource("character_fx_ground"): ExtResource("link_1")
+})
+body_shaders = Dictionary[Shader, Shader]({
+ExtResource("glint"): ExtResource("link_2"),
+ExtResource("ember"): ExtResource("link_3")
+})
+preview_model = "uid://b5n7tcfhiehcb"
+preview_animation = "Idle"
+coat = SubResource("M_coat")
+light_energy = 0.9
+light_flicker = 0.0
+palette = "gold"
+fade_in = 1.5
+fade_out = 0.9
+metadata/palette_base = "gold"
+
+[node name="Glints" type="GPUParticles3D" parent="."]
+cast_shadow = 0
+emitting = false
+amount = 12
+lifetime = 0.8
+one_shot = false
+explosiveness = 0.0
+fixed_fps = 60
+visibility_aabb = AABB(-4, -4, -4, 8, 8, 8)
+local_coords = false
+process_material = SubResource("P_glints")
+draw_pass_1 = SubResource("Q_glints")
+metadata/surface = "up"
+metadata/place = "center"
+
+[node name="Motes" type="GPUParticles3D" parent="."]
+cast_shadow = 0
+emitting = false
+amount = 16
+lifetime = 1.6
+one_shot = false
+explosiveness = 0.0
+fixed_fps = 60
+visibility_aabb = AABB(-4, -4, -4, 8, 8, 8)
+local_coords = false
+process_material = SubResource("P_motes")
+draw_pass_1 = SubResource("Q_motes")
+metadata/surface = "up"
+metadata/place = "center"
+
+[node name="Floor" type="MeshInstance3D" parent="."]
+visible = false
+material_override = SubResource("M_ground")
+cast_shadow = 0
+mesh = SubResource("Q_ground")
+metadata/place = "feet"
+metadata/size = 1.5
+
+[node name="Light" type="OmniLight3D" parent="."]
+light_color = Color(1, 0.76, 0.25, 1)
+light_energy = 0.0
+omni_range = 4.0
+metadata/place = "center"

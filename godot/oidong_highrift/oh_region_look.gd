@@ -25,6 +25,7 @@ const OvShrine := preload("res://oidong/ov_shrine.gd")
 const SwMountainRelief := preload("res://catch_twins_bowl/sw_mountain_relief.gd")
 const RfGeo := preload("res://rift/rf_alien_flora.gd")
 const KRand := preload("res://tests/rand/krand.gd")
+const Wildflowers := preload("res://krator/wildflowers/wildflowers.gd")
 
 var _tex_cache := {}
 var _assets_ready := false
@@ -217,6 +218,8 @@ func apply_station(biome_id: String, station_id: String, world_root: Node3D, sam
 		_stage_highrift_station(station_id, sampler, stats)
 
 	_populate_oh_flora(biome_id, station_id, sampler, stats)
+	if _cam != null and world_root.get_node_or_null("Terrain") != null and biome_id == "oidong" and OS.get_environment("KRATOR_OIDONG_WILDFLOWERS").strip_edges() != "0":
+		_populate_oidong_wildflowers(station_id, sampler, _cam, stats)
 	var merged_counts: Dictionary = (_fauna.get("species_counts") as Dictionary).duplicate()
 	if _xa_fauna != null:
 		_xa_fauna.call("step", 0.35, sampler)
@@ -1485,3 +1488,48 @@ func _sync_oh_env(env: Environment, biome_id: String, station_id: String, night_
 	env.volumetric_fog_albedo = haze_col.lerp(Color(0.04, 0.05, 0.07), night_k)
 	env.volumetric_fog_emission = Color.BLACK
 	env.volumetric_fog_emission_energy = 0.0
+
+
+func _populate_oidong_wildflowers(station_id: String, sampler: RefCounted, cam: Camera3D, stats: Dictionary) -> void:
+	if _oh_root == null or sampler == null or cam == null:
+		return
+	var cov := 0.14
+	var den := 0.95
+	var far_r := 750.0
+	if station_id == "hearths":
+		cov = 0.10
+		den = 0.45
+		far_r = 520.0
+	elif station_id == "passes":
+		cov = 0.08
+		den = 0.22
+		far_r = 420.0
+	var wf: Node3D = Wildflowers.new()
+	wf.name = "OidongWildflowers"
+	var height_fn := func(x: float, z: float) -> float:
+		return float(sampler.call("terrain_h", x, z))
+	var water_fn := func(x: float, z: float) -> bool:
+		var th := float(sampler.call("terrain_h", x, z))
+		if float(sampler.call("water_h", x, z)) > th - 0.12:
+			return true
+		if float(sampler.call("slope", x, z)) > 0.36:
+			return true
+		if station_id == "hearths" and Vector2(x + 92.0, z - 246.0).length_squared() < 196.0:
+			return true
+		return false
+	var start_xz := Vector2(cam.global_position.x, cam.global_position.z)
+	wf.call("setup", 5309 + station_id.hash(), start_xz, 56.0, height_fn, water_fn)
+	wf.call("configure", {
+		"palette": "pastel",
+		"layout": "clusters",
+		"coverage": cov,
+		"cluster_m": 42.0,
+		"scatter_k": 0.28,
+		"density": den,
+		"far_r": far_r,
+	})
+	_oh_root.add_child(wf)
+	wf.call("rebuild")
+	stats["wildflowers"] = wf.get("stats")
+	wf.call("follow", func() -> Vector2:
+		return Vector2(cam.global_position.x, cam.global_position.z) if is_instance_valid(cam) else wf.get("centre"))

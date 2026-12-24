@@ -1,6 +1,6 @@
 # Catalog, LFS-readiness check, and scene router for the Godot-native Krator Worlds Gallery (`res://gallery.tscn`).
 # Discovers every build in the repository that has been ported/exported into `godot/data/` or built as a native Godot
-# scene, grouped into the Gallery's five registers (`openworld`, `world`, `biome`, `kit`, `lab`).
+# scene, grouped into the Gallery's registers (SECTIONS: `openworld`, `world`, `biome`, `modular`, `kit`, `faction`, `vehicle`, `lab`).
 class_name KratorGalleryNav
 extends RefCounted
 const SceneLoader := preload("res://krator/scene_loader.gd")
@@ -39,9 +39,19 @@ const SECTIONS := [
 		"note": "Architectural kit sheets laying out a culture's buildings, materials, and form studies side by side."
 	},
 	{
+		"key": "faction",
+		"title": "Factions",
+		"note": "Outlaws, pirates, mercenary companies, guilds and geomancers: their havens, camps, tents and halls."
+	},
+	{
 		"key": "vehicle",
 		"title": "Krator Objects",
 		"note": "Placeable Krator world objects: watercraft moored at true waterline, articulated war-walkers & mechs, motor vehicles & rail, cultural carts, fauna, resource nodes, plants, and master catalog props."
+	},
+	{
+		"key": "thirdparty",
+		"title": "Third-party Packs",
+		"note": "Bought and free asset packs (assets/third-party/pieces.json): each set's pieces laid out as the game draws them, retextured from the library or on the pack's own maps, with the pack and its licence named."
 	},
 	{
 		"key": "lab",
@@ -62,6 +72,36 @@ const ALIASES := {
 	"native:xanadu-rift": "native:greater-xanadu",   # retired pre-alpha East Rift overworld (xanadu_rift.tscn)
 }
 
+# Ported kits that belong to a faction rather than a people (outlaws, pirates, mercenaries, guilds, geomancers): their
+# cards go to the "faction" register instead of "kit". The guild and mercenary halls have their own scene (faction:guild-halls).
+const FACTION_KITS := ["ringsea-pirates", "noahs-regret", "tents", "locus",
+	"salt-thirsters", "tin-skulls", "dust-devils", "highland-reivers", "lake-pirates", "glass-eaters",
+	"xanadu-bandits", "fellbands", "ifrilen"]
+
+
+## The kits manifest's "kits" map plus every exported pack in res://data/kits that the manifest misses: a pack's sidecar
+## (<kit>.glb.json) carries its own kit record under "kit" (the frontier packs, the Voth colonies), so no built kit stays
+## hidden because kit_pack's manifest was written before it. The manifest dictionary is changed in place and returned.
+static func with_unlisted_kits(manifest: Dictionary) -> Dictionary:
+	if not (manifest.get("kits") is Dictionary):
+		manifest["kits"] = {}
+	var kmap: Dictionary = manifest["kits"]
+	var d := DirAccess.open("res://data/kits")
+	if d == null:
+		return manifest
+	for f: String in d.get_files():
+		if not f.ends_with(".glb"):
+			continue
+		var kid := f.trim_suffix(".glb")
+		if kmap.has(kid) or not FileAccess.file_exists("res://data/kits/%s.glb.json" % kid):
+			continue
+		var side = KData.read_json("res://data/kits/%s.glb.json" % kid)
+		if side is Dictionary and (side as Dictionary).get("kit") is Dictionary:
+			var rec: Dictionary = ((side as Dictionary)["kit"] as Dictionary).duplicate(true)
+			rec["unlisted"] = true
+			kmap[kid] = rec
+	return manifest
+
 # Rich metadata for known ported cases; any new directory in `res://data/` is also discovered automatically below!
 const CURATED := {
 	# Greater Xanadu — the drawn open world (xanadu_open.tscn with --drawn): Lake Erehwon and all 32 mounted settlements,
@@ -74,7 +114,7 @@ const CURATED := {
 		"scene": "res://xanadu_open.tscn",
 		"args": ["--drawn"],
 		"data_dir": "res://data/xanadu-drawn",
-		"blurb": "Greater Xanadu at 1:30 with Abora's lens: Erehwon City and the Caves of Ice, all 32 Lake Erehwon towns, islands & sanctuaries with horizon LODs, Theodiga's dam spanning the Alph's gorge, Lake Qiblai, Opal Valley, trails, flora & lush valley meadows.",
+		"blurb": "Greater Xanadu with Abora's lens: Erehwon City and the Caves of Ice, all 32 Lake Erehwon towns, islands & sanctuaries with horizon LODs, Theodiga's dam, town and six villages with Mist-Gardan's tea estate, the Twins' and the Catch's 21 stations, rock fields between them, Lake Qiblai, Opal Valley, trails, flora & valley meadows. The views list jumps to every city, monastery, town, fort and station.",
 	},
 	"stream:world-oidong-highrift": {
 		"name": "Xanadu, Oidong & the High Rift",
@@ -210,6 +250,78 @@ const CURATED := {
 		"scene": "res://gihon.tscn",
 		"data_dir": "res://data/xanadu-marches",
 		"blurb": "Lower Xanadu Lake (-1,685 m) garrison fortress & irregular-square city with the walled inner Forbidden City, Golden Tears Head House, Bullion Scale & Qud Coin Press Mint Hall, and lake harbour.",
+	},
+	"native:dalab-camp": {
+		"name": "Grōv-Kāmp — The Dalab Genepriests' Hearth-Grove Camp",
+		"section": "world",
+		"source": "settlements/dalab-camp",
+		"tag": "Godot Native · Seasonal Camp",
+		"scene": "res://dalab_camp.tscn",
+		"data_dir": "res://data/dalab_camp",
+		"blurb": "The Dalab genepriests' summer botanical camp (+3,688 m, px 835,1390) on the cool south edge of Godshearth's Hearths grove: permanent rammed-earth seed store, shaded drying & pressing frames, carved God's post, cooled spring seep, 6 tn-dress-dalab priest pavilions & hired-hand tent ring (40 summer / 0 winter [M]).",
+	},
+	"native:devisers-camp": {
+		"name": "Kāmp — The Rare Devisers' Expedition Camp on Godshearth",
+		"section": "world",
+		"source": "settlements/devisers-camp",
+		"tag": "Godot Native · Expedition Camp",
+		"scene": "res://devisers_camp.tscn",
+		"data_dir": "res://data/devisers_camp",
+		"blurb": "The Rare Devisers' chartered base (+3,625 m, px 839,1398) at Godshearth's hot caldera lake outlet (Āirã Siṭrīm) and pyroduct mouth tube_god_ssw_14: beveled Xanadu Counting House & strongroom, sulfur/wax sheds, mule corrals & caravan, warm-outlet Bāṭh, watch tower, Imperial Decree stele, and seasonal silk/canvas tent field (150 summer / 7 winter keepers [M]).",
+	},
+	"native:star-arcology": {
+		"name": "Star Arcology — 12-Point Star Fort & Grand Star",
+		"section": "world",
+		"source": "kits/star-arcology",
+		"tag": "Godot Native · Arcology",
+		"scene": "res://star_arcology.tscn",
+		"data_dir": "res://data/arcologies/star_arcology",
+		"blurb": "12-point star fort arcology encircled by a Star Moat and walkable South Star Gate causeway: 3 processional reflecting pools, 38 folded-facet star halls, 200 m Grand Star spire, and beveled Grand Star Central Atrium Rotunda.",
+	},
+	"native:forbidden-city": {
+		"name": "Forbidden City — Imperial Hexagram & Sanctum",
+		"section": "world",
+		"source": "kits/forbidden-city",
+		"tag": "Godot Native · Arcology",
+		"scene": "res://forbidden_city.tscn",
+		"data_dir": "res://data/arcologies/forbidden_city",
+		"blurb": "Imperial hexagram arcology round the 501 m Sanctum: hexagonal Mirror Moat & 6 ritual islands, 6 Great Hexagonal Courts, Outer Moat, 18 walkable tiered gatehouses, 51 star halls, and clock-coupled palace Spirit-Way lanterns.",
+	},
+	"native:arcoforte": {
+		"name": "Arcoforte — 300 m Sea-Cliff Soleri Arcology",
+		"section": "world",
+		"source": "kits/arcoforte",
+		"tag": "Godot Native · Arcology",
+		"scene": "res://arcoforte.tscn",
+		"data_dir": "res://data/arcologies/arcoforte",
+		"blurb": "300 m coastal Soleri arcology seated into a basalt sea cliff over a live ocean & boat-lift harbour with moored vessels, Central Park sluice waterfall, Sky-Crown heliport, and all 12 furnished interior zones via [X] cutaway.",
+	},
+	"native:cascade-arcology": {
+		"name": "Cascade — Hydropowered Gorge Arcology",
+		"section": "world",
+		"source": "kits/cascade",
+		"tag": "Godot Native · Arcology",
+		"scene": "res://cascade_arcology.tscn",
+		"data_dir": "res://data/arcologies/cascade",
+		"blurb": "Iron Republic hydropowered gorge arcology: upper headrace reservoir & elevated aqueduct, roaring 32.6 m multi-drop waterfall cataracts, live spinning overshot waterwheels driving reciprocating foundry trip-hammers & line-shafts, moored barges, and [V] 3-state switcher.",
+	},
+	"native:metropolis": {
+		"name": "Metropolis — 24-Tower Ancient District",
+		"section": "world",
+		"source": "kits/metropolis",
+		"tag": "Godot Native · Arcology",
+		"scene": "res://metropolis.tscn",
+		"data_dir": "res://data/arcologies/metropolis",
+		"blurb": "Walkable 24-tower Ancient metropolis district uniting all 16 tower archetypes, wild ruins, KSHELL skyline tiers, audited open furnished Spindle & Ledger storeys, 4 elevated skybridges, canyon street plazas, and night-lit tower bands.",
+	},
+	"native:arcology-menagerie": {
+		"name": "Ancient Arcologies Menagerie — 53 Walkable Megastructures",
+		"section": "world",
+		"source": "kits/ancients",
+		"tag": "53 Arcologies · Walkable",
+		"scene": "res://arcology_menagerie.tscn",
+		"data_dir": "res://data/arcologies",
+		"blurb": "All 46 Ancient kit arcology targets and 7 inhabited arcology settlements seated in biome-matched canyons, escarpments, pelagic seas, craters, and forested basins with 9.5 cm UV2 beveling, packFormat 2 oct8 PBR textures, volumetric colliders, and dusk/night interior window bands.",
 	},
 	"native:ehighlands": {
 		"name": "Eastern Highlands — Plateau Open World",
@@ -397,6 +509,22 @@ const CURATED := {
 		"scene": "res://mavs_refuge.tscn",
 		"blurb": "Seat of the Beast Rider Confederacy & Quetzal High Council (-1,463 m ASL, 1.92 atm): 175 hypertrees, 79 canopy platforms, 82 rope bridges, 4 working trunk/moot lifts, leaf-thatch Crown Market (109 stalls), Mav's Coterie Quetzal-Izani quay village, 4,400-citizen vertical logistics & F9 Game Mode."
 	},
+	"native:skyroost": {
+		"name": "Skyroost — Beast Rider Flyer Village in One Great Tree",
+		"section": "world",
+		"source": "godot/skyroost",
+		"tag": "Godot Native · Playable Flying Mount",
+		"scene": "res://skyroost.tscn",
+		"blurb": "Beast Rider Confederacy rookery village beside Mav's Refuge (1.75 atm): one Great Tree in a 2 x 2 km mountain-ringed valley, its decks, spiral ramp, rope bridges and lift; the river and its falls; play a rider on the rookery and take wing (E mount, Space climb, Q descend)."
+	},
+	"native:thunderdome-arena": {
+		"name": "The Thunderdome — a Working Post-Apocalyptic Fight Arena",
+		"section": "world",
+		"source": "godot/arena",
+		"tag": "Godot Native · Timetabled Bouts & Crowd",
+		"scene": "res://thunderdome_arena.tscn",
+		"blurb": "The post-apoc kit's arena with its show running: Voth's eight weighted fight cards on a timetable (fill, enter, fight, change, empty), stands re-raked so every seat sees the 6 m circle, a VIP box, stage crews hauling sets through the gates, the fallen dragged off, and a see-through chain-link cage. Keys 1-4: seat, floor, box, high."
+	},
 	"native:girder": {
 		"name": "Girder (Gördar) — Cyclopean Steel-Ruin Refuge, Market & Rural Hub",
 		"section": "world",
@@ -497,6 +625,15 @@ const CURATED := {
 		"data_dir": "",
 		"blurb": "Walkable 3D street plaza & interior lighting host for all 51 ported cultural & architectural building kits: live kit browser, 1st/3rd-person collision walk, Day/Dusk/Night sky clock, Electrified vs Flame/Lantern lighting modes, Pin, Inspector, Polygon measure & Minimap."
 	},
+	"faction:guild-halls": {
+		"name": "Guild & Mercenary Halls — Xanadu, Iziz & the Iron Republic",
+		"section": "faction",
+		"source": "core/hall/tools/godot_halls.py",
+		"tag": "3 Kits · Cut Storeys · Lit",
+		"scene": "res://guild_halls.tscn",
+		"data_dir": "",
+		"blurb": "A street a kit of guild halls and mercenary company halls (Xanadu; the Iziz Watch and Reliquary in their Ancient shells; the Iron Republic): each hall whole, then cut open at its ground and upper storeys, gates on the street, lamps lit by the clock."
+	},
 	"vehicle:inspector": {
 		"name": "Krator Objects Inspector — All 624 Placeable Vessels, Mechs, Vehicles, Fauna, Resources & Props",
 		"section": "vehicle",
@@ -506,6 +643,16 @@ const CURATED := {
 		"data_dir": "",
 		"collection_id": "ringsea",
 		"blurb": "Walkable & flyable 3D Harbor Basin, Proving Ground & Menagerie for all 10 Krator Object collections (624 classes, 753 prototypes): Ring Sea & Port ships at y=0 waterline, Mechs & Extraplanar walkers, Motor Vehicles & Rail, Carts & Vardos, 209 Fauna species, 29 Resource Nodes, 48 Master Plants, and 204 Master Catalog Props."
+	},
+	"vehicle:settlement-builder": {
+		"name": "Settlement Builder — the Player's Pieces on the Building and Placement Kit",
+		"section": "vehicle",
+		"source": "godot/krator/outposts/kpk_outpost.gd",
+		"tag": "Piece Builder · Ops · Bill in kg",
+		"scene": "res://modhouse_builder.tscn",
+		"data_dir": "",
+		"pieces_demo": true,
+		"blurb": "A player's camp laid out with the piece builder (KPkOutpost on the Building and Placement Kit): fences, crates and a wagon in a yard, a pier on the pond, a market corner. B toggles pieces mode: pick a piece, a green or red ghost, R to turn, click to build, Ctrl+Z to undo; every piece an op in the camp's log, paid in kg of timber, clay or stone from its store. Docks only on water, nothing on a house's lot or past the claim. Runs on the CC0 packs alone; the licensed Egypt harbour, Rome and tavern pieces join when the private submodule is present."
 	},
 	"lab:character_creator": {
 		"name": "Character Presets & World Avatar Creator",
@@ -528,6 +675,17 @@ const CURATED := {
 		"accent": Color(0.96, 0.78, 0.40),
 		"scene": "res://party_yard.tscn",
 		"blurb": "Kira and Kiri under your hand: click to select, right click to send, pick things up, slide them onto the body, open chests, haul loads alone or together, pull a cart, or walk one of them by hand in first person."
+	},
+	"lab:props": {
+		"name": "Prop Viewer",
+		"subtitle": "Every item, one at a time · Inventory pictures",
+		"section": "lab",
+		"source": "godot/prop_viewer.gd",
+		"tag": "ITEMS",
+		"badge": "ITEMS",
+		"accent": Color(0.86, 0.74, 0.46),
+		"scene": "res://prop_viewer.tscn",
+		"blurb": "Every item of the world on a studio turntable: weapons, tools, garments, packs, food and the hosts' trade goods, searched by name or kind, with its weight, material, model and inventory picture."
 	},
 	"lab:wardrobe": {
 		"name": "Character & Wardrobe Studio",
@@ -649,13 +807,18 @@ const CURATED := {
 }
 
 const SKIP_DIRS := {
+	"arcologies": true,
 	"biome-testbed": true,
 	"characters": true,
+	"dalab_camp": true,
+	"devisers_camp": true,
+	"ehighlands-ground": true,  # the Highlands' git-ignored ground bake (biomes/ehighlands/tools): read by ehighlands.tscn, not walk.tscn's
 	"ground_layers": true,
 	"isle": true,
 	"kits": true,
 	"lizardmen": true,
 	"m1_slice": true,
+	"modhouse": true,  # the modular kits' drawlists (tools/modhouse/export_drawlists.js): read by the kits' own scenes, not a region
 	"sky": true,
 	"south-sites": true,
 	"strongbow": true,
@@ -770,6 +933,9 @@ static func _is_entry_ready(e: Dictionary) -> bool:
 		var kid := str(e.get("kit_id", id.trim_prefix("kit:").trim_prefix("modular:")))
 		var kglb := "res://data/kits/%s.glb" % kid
 		return res_exists(kglb) and not is_lfs_pointer(kglb)
+	if id == "faction:guild-halls":
+		var hglb := "res://data/halls/kits/xanadu-halls.glb"
+		return res_exists(scene_p) and res_exists(hglb) and not is_lfs_pointer(hglb)
 	if id == "vehicle:inspector" or id == "lab:objects":
 		return res_exists("res://data/vehicles/vehicles-manifest.json") and res_exists("res://data/vehicles/ringsea.glb") and res_exists("res://data/vehicles/mechs.glb") and res_exists("res://data/vehicles/motor-vehicles.glb") and not is_lfs_pointer("res://data/vehicles/ringsea.glb")
 	if id.begins_with("vehicle:"):
@@ -803,6 +969,10 @@ static func _is_entry_ready(e: Dictionary) -> bool:
 		return res_exists("res://mavs_refuge.tscn")
 	if id == "native:pinnacle-rock":
 		return res_exists("res://pinnacle_rock.tscn")
+	if id == "native:skyroost":
+		return res_exists("res://skyroost.tscn")
+	if id == "native:thunderdome-arena":
+		return res_exists("res://thunderdome_arena.tscn") and res_exists("res://data/kits/post-apoc.glb") and not is_lfs_pointer("res://data/kits/post-apoc.glb")
 	var data_dir := str(e.get("data_dir", ""))
 	if data_dir == "":
 		return true
@@ -1012,9 +1182,51 @@ static func discover_entries() -> Array:
 					"blurb": str(b_rec.get("region_note", "Walkable Krator biome ecosystem with 5-stage tree cohorts, 3D grass, understory, landforms, and micro-fauna.")),
 				}))
 
+	# 3c. Auto-discover every individual walkable Arcology in `res://data/arcologies/menagerie_manifest.json` (`arcology:<id>`)
+	if res_exists("res://arcology_menagerie.tscn") and FileAccess.file_exists("res://data/arcologies/menagerie_manifest.json") and not is_lfs_pointer("res://data/arcologies/menagerie_manifest.json"):
+		var am_doc = KData.read_json("res://data/arcologies/menagerie_manifest.json")
+		if am_doc is Dictionary and (am_doc as Dictionary).get("arcologies") is Array:
+			for a_v in (am_doc as Dictionary)["arcologies"]:
+				if not (a_v is Dictionary):
+					continue
+				var a_rec: Dictionary = a_v
+				var aid := str(a_rec.get("id", ""))
+				if aid == "":
+					continue
+				var aglb := "res://data/arcologies/" + str(a_rec.get("glb", "targets/%s.glb" % aid))
+				var aglb_ok := res_exists(aglb) and not is_lfs_pointer(aglb)
+				var amb := float(a_rec.get("bytes", 0)) / (1024.0 * 1024.0)
+				var aseat := str(a_rec.get("seating_mode", "mesa_plain")).replace("_", " ")
+				var aspan := float(a_rec.get("span_m", 0.0))
+				var ahgt := float(a_rec.get("height_m", 0.0))
+				var akind := str(a_rec.get("kind", "targets"))
+				entries.append({
+					"id": "arcology:" + aid,
+					"arcology_id": aid,
+					"name": str(a_rec.get("title", aid)),
+					"section": "world",
+					"source": str(a_rec.get("source", "kits/ancients/targets/" + aid)),
+					"tag": "%s · %.0f×%.0f m" % [("Settlement Arcology" if akind == "settlements" else "Ancient Arcology"), aspan, ahgt],
+					"scene": "res://arcology_menagerie.tscn",
+					"data_dir": "",
+					"records": int(a_rec.get("collider_count", 0)),
+					"tris": int(a_rec.get("triangles", 0)),
+					"exists": true,
+					"ready": aglb_ok,
+					"mb": amb,
+					"pointers": PackedStringArray(),
+					"lfs_hint": "python3 godot/tools/export_all_arcologies_godot.py",
+					"blurb": "Walkable %s megastructure (%s seating, %.0f m span × %.0f m height, %.1fK tris) with 9.5 cm UV2 ferrocrete beveling, oct8 specular AA, and volumetric colliders." % [
+						("inhabited settlement arcology" if akind == "settlements" else "Ancient arcology"),
+						aseat, aspan, ahgt, float(a_rec.get("triangles", 0)) / 1000.0
+					],
+				})
+
 	# 4. Auto-discover all ported cultural & architectural building kits in `res://data/kits/kits-manifest.json`
 	if res_exists("res://kits_inspector.tscn") and FileAccess.file_exists("res://data/kits/kits-manifest.json"):
 		var km_raw = KData.read_json("res://data/kits/kits-manifest.json")
+		if km_raw is Dictionary:
+			km_raw = with_unlisted_kits(km_raw as Dictionary)
 		if km_raw is Dictionary and (km_raw as Dictionary).get("kits") is Dictionary:
 			var kits_map: Dictionary = (km_raw as Dictionary)["kits"]
 			var kit_lighting_script = load("res://krator/kit_lighting.gd")
@@ -1022,6 +1234,10 @@ static func discover_entries() -> Array:
 			kid_list.sort()
 			for kid0 in kid_list:
 				var kid := str(kid0)
+				# a guild-halls kit (data/halls/kits: its protos keyed by the hall's record) is drawn by the halls' own scene,
+				# not the inspector's plaza, so it is no kit card of its own (PR 52's manifest listed the three, 2026-12-14)
+				if res_exists("res://data/halls/kits/%s.glb.json" % kid):
+					continue
 				var kinfo: Dictionary = kits_map[kid]
 				var glb_p := "res://data/kits/%s.glb" % kid
 				var glb_ok := res_exists(glb_p) and not is_lfs_pointer(glb_p)
@@ -1052,7 +1268,7 @@ static func discover_entries() -> Array:
 					"id": "kit:" + kid,
 					"kit_id": kid,
 					"name": "%s" % str(kinfo.get("name", kid)),
-					"section": "kit",
+					"section": "faction" if FACTION_KITS.has(kid) else "kit",
 					"source": "kits/" + kid,
 					"tag": kit_tag,
 					"scene": "res://kits_inspector.tscn",
@@ -1132,6 +1348,32 @@ static func discover_entries() -> Array:
 					"lfs_hint": "python3 tools/vehicles_pack.py --export-glb %s --out godot/data/vehicles" % vcid,
 					"blurb": str(vcinfo.get("blurb", "Ported vehicle/vessel collection.")),
 				})
+
+	# 6. Every third-party set and rock set in `res://assets/third-party/pieces.json`, opened in the packs' viewer
+	if res_exists("res://third_party_viewer.tscn") and FileAccess.file_exists("res://assets/third-party/pieces.json"):
+		var TPV = load("res://third_party_viewer.gd")
+		for tk: String in TPV.all_keys():
+			var P: Array = TPV.pack_of(tk)
+			var n_ids: int = (TPV.ids_of(tk) as Array).size()
+			var is_rock := tk.begins_with("rocks:")
+			var licensed := not str(P[2]).begins_with("CC")
+			entries.append({
+				"id": "thirdparty:" + tk,
+				"tp_key": tk,
+				"name": str(P[0]),
+				"section": "thirdparty",
+				"source": ("%s · " % P[1] if str(P[1]) != "" else "") + "assets/third-party",
+				"tag": "%d %s · %s" % [n_ids, "rocks" if is_rock else "pieces", "licensed" if licensed else str(P[2])],
+				"scene": "res://third_party_viewer.tscn",
+				"data_dir": "",
+				"records": n_ids,
+				"exists": true,
+				"ready": bool(TPV.present(tk)),
+				"mb": 0.0,
+				"pointers": PackedStringArray(),
+				"lfs_hint": "git submodule update --init godot/assets/third-party/licensed",
+				"blurb": "%s%s: %s." % [str(P[0]), (" by " + str(P[1])) if str(P[1]) != "" else "", str(P[2])],
+			})
 
 	return entries
 

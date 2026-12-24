@@ -241,6 +241,8 @@ func update(cam_pos: Vector3, dt: float) -> void:
 			_step(A, dt)
 		elif _clock >= float(A["until"]):
 			_next(A)
+	# the few standing nearest the camera stand on the slope, and bend the grass (krator/kfauna_lod.gd)
+	KratorFaunaLod.update_slope_ik_near(animals, rigs, cam_pos, Callable(_ground, "height_at"))
 
 
 func _step(A: Dictionary, dt: float) -> void:

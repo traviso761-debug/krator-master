@@ -548,9 +548,9 @@ def build_lapidary(mats) -> Tuple[str, SceneNodeSpec]:
     for sz in (-0.42, 0.42):
         st.add_box("carved", (0.50, 0.05, 0.05), (0.25, 0.45, sz * 0.62))
     # flywheel cheeks (axis x at y 0.38) and treadle hinge block
-    for xs in (-0.48, -0.22):
+    for xs in (-0.49, -0.21):
         st.add_box("carved", (0.04, 0.46, 0.10), (xs, 0.23, 0.0))
-    st.add_box("carved", (0.40, 0.06, 0.10), (-0.35, 0.03, 0.0))
+    st.add_box("carved", (0.42, 0.036, 0.10), (-0.35, 0.018, 0.0))
     st.add_box("carved", (0.24, 0.10, 0.08), (0.10, 0.09, -0.11))        # treadle hinge block, top 0.14
     # drip gourd on an arm over the lap
     st.add_box("carved", (0.05, 0.50, 0.05), (0.60, 1.03, -0.42))
@@ -572,10 +572,10 @@ def build_lapidary(mats) -> Tuple[str, SceneNodeSpec]:
     lap.add_cylinder("bronze", 0.035, 0.035, 0.03, n_seg=10, center=(0.0, 0.045, 0.0))
 
     fly = MultiMatMeshBuilder("Mesh_Flywheel", mats)
-    fly.add_cylinder("iron", 0.02, 0.02, 0.30, n_seg=8, axis="x", center=(0.0, 0.0, 0.0))
+    fly.add_cylinder("iron", 0.02, 0.02, 0.32, n_seg=8, axis="x", center=(0.0, 0.0, 0.0))
     fly.add_cylinder("oak", 0.30, 0.30, 0.08, n_seg=24, axis="x", center=(0.0, 0.0, 0.0))
     fly.add_torus("iron", 0.30, 0.012, n_maj=24, n_min=5, axis="x", offset=(0.0, 0.0, 0.0))
-    fly.add_box("bronze", (0.05, 0.05, 0.05), (0.06, 0.20, 0.0))           # crank pin boss
+    fly.add_box("bronze", (0.04, 0.045, 0.045), (0.05, 0.20, 0.0))         # crank pin boss
 
     tread = MultiMatMeshBuilder("Mesh_Treadle", mats)
     tread.add_cylinder("iron", 0.02, 0.02, 0.26, n_seg=8, axis="x", center=(0.0, 0.0, 0.0))

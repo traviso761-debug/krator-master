@@ -1,0 +1,8078 @@
+{
+"page": "kits/xanadu/dist/xanadu-bandits.html",
+"adapter": "xanadu-bandits",
+"index": {
+"meshes": 56,
+"leaves": 1,
+"tris": 257019,
+"cap": 257048,
+"arch": 257019,
+"shell": 0,
+"ground": 0,
+"cells": 161392,
+"items": 971775,
+"ms": 156
+},
+"findings": [
+{
+"kind": "unclaimed",
+"sub": "enclosed",
+"x": -53.65,
+"y": 0.23,
+"z": -73.59,
+"unit": "xbh.12",
+"plane": 0.23,
+"text": "about 6 m² enclosed and claimed by no room (x -54.1..-53.1, z -76.6..-70.6); under kit items 0.8 m over the probe, over kit items 1.5 m under it; beside xbh.12.xb_mod_sworn_house_established@2469298672.main.store",
+"code": "U1",
+"sheet": "xbh.12/00-y0_23.svg",
+"area": 6,
+"bbox": [
+-54.15,
+-53.15,
+-76.59,
+-70.59
+],
+"beside": [
+"xbh.12.xb_mod_sworn_house_established@2469298672.main.store"
+],
+"up": 0.81,
+"down": 1.5
+},
+{
+"kind": "unclaimed",
+"sub": "enclosed",
+"x": -33.54,
+"y": 0.17,
+"z": -73.98,
+"unit": "xbh.13",
+"plane": 0.17,
+"text": "about 4 m² enclosed and claimed by no room (x -34.0..-33.0, z -76.0..-72.0); under kit items 0.8 m over the probe, over kit items 1.5 m under it; beside xbh.13.xb_mod_sworn_house_established@4215191924.main.kitchen",
+"code": "U1",
+"sheet": "xbh.13/00-y0_17.svg",
+"area": 4,
+"bbox": [
+-34.04,
+-33.04,
+-75.98,
+-71.98
+],
+"beside": [
+"xbh.13.xb_mod_sworn_house_established@4215191924.main.kitchen"
+],
+"up": 0.84,
+"down": 1.5
+},
+{
+"kind": "unclaimed",
+"sub": "enclosed",
+"x": 10.25,
+"y": 0.32,
+"z": -76.98,
+"unit": "xbh.15",
+"plane": 0.32,
+"text": "about 5 m² enclosed and claimed by no room (x 7.8..12.8, z -77.5..-76.5); under kit items 0.9 m over the probe, over kit items 1.5 m under it; beside xbh.15.xb_mod_sworn_house_established@2796518358.main.kitchen, xbh.15.xb_mod_sworn_house_established@2796518358.main.store",
+"code": "U1",
+"sheet": "xbh.15/00-y0_32.svg",
+"area": 5,
+"bbox": [
+7.75,
+12.75,
+-77.48,
+-76.48
+],
+"beside": [
+"xbh.15.xb_mod_sworn_house_established@2796518358.main.kitchen",
+"xbh.15.xb_mod_sworn_house_established@2796518358.main.store"
+],
+"up": 0.86,
+"down": 1.5
+},
+{
+"kind": "unclaimed",
+"sub": "enclosed",
+"x": -53.65,
+"y": 0.23,
+"z": -107.59,
+"unit": "xbh.18",
+"plane": 0.23,
+"text": "about 6 m² enclosed and claimed by no room (x -54.1..-53.1, z -110.6..-104.6); under kit items 0.8 m over the probe, over kit items 1.5 m under it; beside xbh.18.xb_mod_sworn_house_established@2469298672.main.store",
+"code": "U1",
+"sheet": "xbh.18/00-y0_23.svg",
+"area": 6,
+"bbox": [
+-54.15,
+-53.15,
+-110.59,
+-104.59
+],
+"beside": [
+"xbh.18.xb_mod_sworn_house_established@2469298672.main.store"
+],
+"up": 0.81,
+"down": 1.5
+},
+{
+"kind": "unclaimed",
+"sub": "enclosed",
+"x": -33.54,
+"y": 0.17,
+"z": -107.98,
+"unit": "xbh.19",
+"plane": 0.17,
+"text": "about 4 m² enclosed and claimed by no room (x -34.0..-33.0, z -110.0..-106.0); under kit items 0.8 m over the probe, over kit items 1.5 m under it; beside xbh.19.xb_mod_sworn_house_established@4215191924.main.kitchen",
+"code": "U1",
+"sheet": "xbh.19/00-y0_17.svg",
+"area": 4,
+"bbox": [
+-34.04,
+-33.04,
+-109.98,
+-105.98
+],
+"beside": [
+"xbh.19.xb_mod_sworn_house_established@4215191924.main.kitchen"
+],
+"up": 0.84,
+"down": 1.5
+},
+{
+"kind": "door",
+"sub": "onto unclaimed",
+"y": 0.17,
+"text": "the way out xbh.22.xb_mod_sworn_caves_established@4215191924.cell_0_0.d0 (\"null\") comes out in enclosed space no room claims (under kit items, 1.52 m up)",
+"x": 29.345,
+"z": -106.09,
+"id": "xbh.22.xb_mod_sworn_caves_established@4215191924.cell_0_0.d0",
+"to": null,
+"room": "xbh.22.xb_mod_sworn_caves_established@4215191924.cell_0_0",
+"unit": "xbh.22",
+"plane": 0.17,
+"code": "D1",
+"sheet": "xbh.22/00-y0_17.svg"
+},
+{
+"kind": "height",
+"sub": "shell inside",
+"x": 50,
+"y": 1.21,
+"z": -108,
+"text": "the outer architecture stands inside the room: 0.53 m² of faces at about y 1.21 (kit items 0.53 m²)",
+"room": "xbh.23.xb_mod_sworn_windbreak_established@2469298672.tent",
+"unit": "xbh.23",
+"plane": 0.26,
+"code": "H1",
+"sheet": "xbh.23/00-y0_26.svg"
+},
+{
+"kind": "unclaimed",
+"sub": "enclosed",
+"x": -32.26,
+"y": 0.28,
+"z": -147.22,
+"unit": "xbh.24",
+"plane": 0.28,
+"text": "about 10 m² enclosed and claimed by no room (x -35.6..-27.6, z -148.0..-145.0); under kit items 1.1 m over the probe, over kit items 1.5 m under it; beside xbh.24.xb_mod_ninth_hold_established@2998687617.main.barracks, xbh.24.xb_mod_ninth_hold_established@2998687617.main.store",
+"code": "U1",
+"sheet": "xbh.24/00-y0_28.svg",
+"area": 10,
+"bbox": [
+-35.56,
+-27.56,
+-148.02,
+-145.02
+],
+"beside": [
+"xbh.24.xb_mod_ninth_hold_established@2998687617.main.barracks",
+"xbh.24.xb_mod_ninth_hold_established@2998687617.main.store"
+],
+"up": 1.06,
+"down": 1.5
+},
+{
+"kind": "unclaimed",
+"sub": "enclosed",
+"x": -34.51,
+"y": 3.09,
+"z": -144.97,
+"unit": "xbh.24",
+"plane": 3.09,
+"text": "about 11 m² enclosed and claimed by no room (x -35.6..-31.6, z -148.0..-140.0); under kit items 1.0 m over the probe, over kit items 1.5 m under it; beside xbh.24.xb_mod_ninth_hold_established@2998687617.main.dormitory, xbh.24.xb_mod_ninth_hold_established@2998687617.main.store2",
+"code": "U1",
+"sheet": "xbh.24/01-y3_09.svg",
+"area": 11,
+"bbox": [
+-35.56,
+-31.56,
+-148.02,
+-140.02
+],
+"beside": [
+"xbh.24.xb_mod_ninth_hold_established@2998687617.main.dormitory",
+"xbh.24.xb_mod_ninth_hold_established@2998687617.main.store2"
+],
+"up": 1.04,
+"down": 1.5
+},
+{
+"kind": "unclaimed",
+"sub": "enclosed",
+"x": -11.2,
+"y": 0.27,
+"z": -146.94,
+"unit": "xbh.25",
+"plane": 0.27,
+"text": "about 11 m² enclosed and claimed by no room (x -15.0..-6.0, z -147.7..-144.7); under kit items 1.2 m over the probe, over kit items 1.5 m under it; beside xbh.25.xb_mod_ninth_hold_established@284730928.main.barracks, xbh.25.xb_mod_ninth_hold_established@284730928.main.store",
+"code": "U1",
+"sheet": "xbh.25/00-y0_27.svg",
+"area": 11,
+"bbox": [
+-14.97,
+-5.97,
+-147.71,
+-144.71
+],
+"beside": [
+"xbh.25.xb_mod_ninth_hold_established@284730928.main.barracks",
+"xbh.25.xb_mod_ninth_hold_established@284730928.main.store"
+],
+"up": 1.2,
+"down": 1.5
+},
+{
+"kind": "door",
+"sub": "onto unclaimed",
+"y": 0.27,
+"text": "the way out xbh.25.xb_mod_ninth_hold_established@284730928.main.street.1 (\"null\") comes out in enclosed space no room claims (under kit items, 1.2 m up)",
+"x": -13.272,
+"z": -147.111,
+"id": "xbh.25.xb_mod_ninth_hold_established@284730928.main.street.1",
+"to": null,
+"room": "xbh.25.xb_mod_ninth_hold_established@284730928.main.barracks",
+"unit": "xbh.25",
+"plane": 0.27,
+"code": "D1",
+"sheet": "xbh.25/00-y0_27.svg"
+},
+{
+"kind": "unclaimed",
+"sub": "enclosed",
+"x": -14.17,
+"y": 3.22,
+"z": -144.41,
+"unit": "xbh.25",
+"plane": 3.22,
+"text": "about 10 m² enclosed and claimed by no room (x -15.0..-12.0, z -147.7..-139.7); under kit items 1.1 m over the probe, over kit items 1.5 m under it; beside xbh.25.xb_mod_ninth_hold_established@284730928.main.dormitory",
+"code": "U1",
+"sheet": "xbh.25/01-y3_22.svg",
+"area": 10,
+"bbox": [
+-14.97,
+-11.97,
+-147.71,
+-139.71
+],
+"beside": [
+"xbh.25.xb_mod_ninth_hold_established@284730928.main.dormitory"
+],
+"up": 1.06,
+"down": 1.5
+},
+{
+"kind": "unclaimed",
+"sub": "enclosed",
+"x": -8.47,
+"y": 3.22,
+"z": -147.21,
+"unit": "xbh.25",
+"plane": 3.22,
+"text": "about 5 m² enclosed and claimed by no room (x -11.0..-6.0, z -147.7..-146.7); under kit items 1.1 m over the probe, over kit items 1.5 m under it; beside xbh.25.xb_mod_ninth_hold_established@284730928.main.dormitory, xbh.25.xb_mod_ninth_hold_established@284730928.main.store2",
+"code": "U2",
+"sheet": "xbh.25/01-y3_22.svg",
+"area": 5,
+"bbox": [
+-10.97,
+-5.97,
+-147.71,
+-146.71
+],
+"beside": [
+"xbh.25.xb_mod_ninth_hold_established@284730928.main.dormitory",
+"xbh.25.xb_mod_ninth_hold_established@284730928.main.store2"
+],
+"up": 1.06,
+"down": 1.5
+},
+{
+"kind": "unclaimed",
+"sub": "enclosed",
+"x": -12.6,
+"y": 6.03,
+"z": -146.84,
+"unit": "xbh.25",
+"plane": 6.03,
+"text": "about 8 m² enclosed and claimed by no room (x -15.0..-9.0, z -147.7..-144.7); under kit items 1.3 m over the probe, over kit items 1.5 m under it; beside xbh.25.xb_mod_ninth_hold_established@284730928.main.dormitory2, xbh.25.xb_mod_ninth_hold_established@284730928.main.store3",
+"code": "U1",
+"sheet": "xbh.25/02-y6_03.svg",
+"area": 8,
+"bbox": [
+-14.97,
+-8.97,
+-147.71,
+-144.71
+],
+"beside": [
+"xbh.25.xb_mod_ninth_hold_established@284730928.main.dormitory2",
+"xbh.25.xb_mod_ninth_hold_established@284730928.main.store3"
+],
+"up": 1.26,
+"down": 1.5
+},
+{
+"kind": "unclaimed",
+"sub": "enclosed",
+"x": 9.34,
+"y": 0.29,
+"z": -147.24,
+"unit": "xbh.26",
+"plane": 0.29,
+"text": "about 12 m² enclosed and claimed by no room (x 5.8..14.8, z -148.2..-144.2); under kit items 1.1 m over the probe, over kit items 1.5 m under it; beside xbh.26.xb_mod_ninth_hold_established@2237877675.main.barracks, xbh.26.xb_mod_ninth_hold_established@2237877675.main.store",
+"code": "U1",
+"sheet": "xbh.26/00-y0_29.svg",
+"area": 12,
+"bbox": [
+5.84,
+14.84,
+-148.24,
+-144.24
+],
+"beside": [
+"xbh.26.xb_mod_ninth_hold_established@2237877675.main.barracks",
+"xbh.26.xb_mod_ninth_hold_established@2237877675.main.store"
+],
+"up": 1.05,
+"down": 1.5
+},
+{
+"kind": "unclaimed",
+"sub": "enclosed",
+"x": 6.64,
+"y": 3.09,
+"z": -144.94,
+"unit": "xbh.26",
+"plane": 3.09,
+"text": "about 10 m² enclosed and claimed by no room (x 5.8..8.8, z -148.2..-140.2); under kit items 1.1 m over the probe, over kit items 1.5 m under it; beside xbh.26.xb_mod_ninth_hold_established@2237877675.main.dormitory",
+"code": "U1",
+"sheet": "xbh.26/01-y3_09.svg",
+"area": 10,
+"bbox": [
+5.84,
+8.84,
+-148.24,
+-140.24
+],
+"beside": [
+"xbh.26.xb_mod_ninth_hold_established@2237877675.main.dormitory"
+],
+"up": 1.09,
+"down": 1.5
+},
+{
+"kind": "unclaimed",
+"sub": "enclosed",
+"x": 12.34,
+"y": 3.09,
+"z": -147.74,
+"unit": "xbh.26",
+"plane": 3.09,
+"text": "about 5 m² enclosed and claimed by no room (x 9.8..14.8, z -148.2..-147.2); under kit items 1.1 m over the probe, over kit items 1.5 m under it; beside xbh.26.xb_mod_ninth_hold_established@2237877675.main.dormitory, xbh.26.xb_mod_ninth_hold_established@2237877675.main.store2",
+"code": "U2",
+"sheet": "xbh.26/01-y3_09.svg",
+"area": 5,
+"bbox": [
+9.84,
+14.84,
+-148.24,
+-147.24
+],
+"beside": [
+"xbh.26.xb_mod_ninth_hold_established@2237877675.main.dormitory",
+"xbh.26.xb_mod_ninth_hold_established@2237877675.main.store2"
+],
+"up": 1.09,
+"down": 1.5
+},
+{
+"kind": "unclaimed",
+"sub": "enclosed",
+"x": 29.77,
+"y": 0.29,
+"z": -147,
+"unit": "xbh.27",
+"plane": 0.29,
+"text": "about 11 m² enclosed and claimed by no room (x 26.7..34.7, z -148.0..-144.0); under kit items 1.0 m over the probe, over kit items 1.5 m under it; beside xbh.27.xb_mod_ninth_hold_established@215614606.main.barracks, xbh.27.xb_mod_ninth_hold_established@215614606.main.store",
+"code": "U1",
+"sheet": "xbh.27/00-y0_29.svg",
+"area": 11,
+"bbox": [
+26.72,
+34.72,
+-148.04,
+-144.04
+],
+"beside": [
+"xbh.27.xb_mod_ninth_hold_established@215614606.main.barracks",
+"xbh.27.xb_mod_ninth_hold_established@215614606.main.store"
+],
+"up": 1.04,
+"down": 1.5
+},
+{
+"kind": "unclaimed",
+"sub": "enclosed",
+"x": 27.52,
+"y": 3.08,
+"z": -144.74,
+"unit": "xbh.27",
+"plane": 3.08,
+"text": "about 10 m² enclosed and claimed by no room (x 26.7..29.7, z -148.0..-140.0); under kit items 1.0 m over the probe, over kit items 1.5 m under it; beside xbh.27.xb_mod_ninth_hold_established@215614606.main.dormitory",
+"code": "U1",
+"sheet": "xbh.27/01-y3_08.svg",
+"area": 10,
+"bbox": [
+26.72,
+29.72,
+-148.04,
+-140.04
+],
+"beside": [
+"xbh.27.xb_mod_ninth_hold_established@215614606.main.dormitory"
+],
+"up": 1.01,
+"down": 1.5
+},
+{
+"kind": "unclaimed",
+"sub": "enclosed",
+"x": 32.72,
+"y": 3.08,
+"z": -147.54,
+"unit": "xbh.27",
+"plane": 3.08,
+"text": "about 4 m² enclosed and claimed by no room (x 30.7..34.7, z -148.0..-147.0); under kit items 1.0 m over the probe, over kit items 1.5 m under it; beside xbh.27.xb_mod_ninth_hold_established@215614606.main.dormitory, xbh.27.xb_mod_ninth_hold_established@215614606.main.store2",
+"code": "U2",
+"sheet": "xbh.27/01-y3_08.svg",
+"area": 4,
+"bbox": [
+30.72,
+34.72,
+-148.04,
+-147.04
+],
+"beside": [
+"xbh.27.xb_mod_ninth_hold_established@215614606.main.dormitory",
+"xbh.27.xb_mod_ninth_hold_established@215614606.main.store2"
+],
+"up": 1.01,
+"down": 1.5
+},
+{
+"kind": "unclaimed",
+"sub": "enclosed",
+"x": -33.65,
+"y": 0.23,
+"z": -213.79,
+"unit": "xbh.31",
+"plane": 0.23,
+"text": "about 6 m² enclosed and claimed by no room (x -34.1..-33.1, z -216.8..-210.8); under kit items 0.8 m over the probe, over kit items 1.5 m under it; beside xbh.31.xb_mod_sworn_house_foothold@2469298672.main.store",
+"code": "U1",
+"sheet": "xbh.31/00-y0_23.svg",
+"area": 6,
+"bbox": [
+-34.15,
+-33.15,
+-216.79,
+-210.79
+],
+"beside": [
+"xbh.31.xb_mod_sworn_house_foothold@2469298672.main.store"
+],
+"up": 0.81,
+"down": 1.5
+},
+{
+"kind": "unclaimed",
+"sub": "enclosed",
+"x": -13.65,
+"y": 0.23,
+"z": -213.79,
+"unit": "xbh.32",
+"plane": 0.23,
+"text": "about 6 m² enclosed and claimed by no room (x -14.2..-13.2, z -216.8..-210.8); under kit items 0.8 m over the probe, over kit items 1.5 m under it; beside xbh.32.xb_mod_sworn_house_established@2469298672.main.store",
+"code": "U1",
+"sheet": "xbh.32/00-y0_23.svg",
+"area": 6,
+"bbox": [
+-14.15,
+-13.15,
+-216.79,
+-210.79
+],
+"beside": [
+"xbh.32.xb_mod_sworn_house_established@2469298672.main.store"
+],
+"up": 0.81,
+"down": 1.5
+},
+{
+"kind": "unclaimed",
+"sub": "enclosed",
+"x": 6.35,
+"y": 0.23,
+"z": -213.79,
+"unit": "xbh.33",
+"plane": 0.23,
+"text": "about 6 m² enclosed and claimed by no room (x 5.8..6.8, z -216.8..-210.8); under kit items 0.8 m over the probe, over kit items 1.5 m under it; beside xbh.33.xb_mod_sworn_house_surge@2469298672.main.store",
+"code": "U1",
+"sheet": "xbh.33/00-y0_23.svg",
+"area": 6,
+"bbox": [
+5.85,
+6.85,
+-216.79,
+-210.79
+],
+"beside": [
+"xbh.33.xb_mod_sworn_house_surge@2469298672.main.store"
+],
+"up": 0.81,
+"down": 1.5
+},
+{
+"kind": "height",
+"sub": "shell inside",
+"x": -31.5,
+"y": 1.26,
+"z": -250.2,
+"text": "the outer architecture stands inside the room: 0.53 m² of faces at about y 1.26 (kit items 0.53 m²)",
+"room": "xbh.34.xb_mod_ninth_windbreak_foothold@2998687617.tent",
+"unit": "xbh.34",
+"plane": 0.31,
+"code": "H1",
+"sheet": "xbh.34/00-y0_31.svg"
+},
+{
+"kind": "unclaimed",
+"sub": "enclosed",
+"x": -11.26,
+"y": 0.28,
+"z": -253.42,
+"unit": "xbh.35",
+"plane": 0.28,
+"text": "about 10 m² enclosed and claimed by no room (x -14.6..-6.6, z -254.2..-251.2); under kit items 1.1 m over the probe, over kit items 1.5 m under it; beside xbh.35.xb_mod_ninth_hold_established@2998687617.main.barracks, xbh.35.xb_mod_ninth_hold_established@2998687617.main.store",
+"code": "U1",
+"sheet": "xbh.35/00-y0_28.svg",
+"area": 10,
+"bbox": [
+-14.56,
+-6.56,
+-254.22,
+-251.22
+],
+"beside": [
+"xbh.35.xb_mod_ninth_hold_established@2998687617.main.barracks",
+"xbh.35.xb_mod_ninth_hold_established@2998687617.main.store"
+],
+"up": 1.06,
+"down": 1.5
+},
+{
+"kind": "unclaimed",
+"sub": "enclosed",
+"x": -13.51,
+"y": 3.09,
+"z": -251.17,
+"unit": "xbh.35",
+"plane": 3.09,
+"text": "about 11 m² enclosed and claimed by no room (x -14.6..-10.6, z -254.2..-246.2); under kit items 1.0 m over the probe, over kit items 1.5 m under it; beside xbh.35.xb_mod_ninth_hold_established@2998687617.main.dormitory, xbh.35.xb_mod_ninth_hold_established@2998687617.main.store2",
+"code": "U1",
+"sheet": "xbh.35/01-y3_09.svg",
+"area": 11,
+"bbox": [
+-14.56,
+-10.56,
+-254.22,
+-246.22
+],
+"beside": [
+"xbh.35.xb_mod_ninth_hold_established@2998687617.main.dormitory",
+"xbh.35.xb_mod_ninth_hold_established@2998687617.main.store2"
+],
+"up": 1.04,
+"down": 1.5
+},
+{
+"kind": "unclaimed",
+"sub": "enclosed",
+"x": 9.74,
+"y": 0.28,
+"z": -253.42,
+"unit": "xbh.36",
+"plane": 0.28,
+"text": "about 10 m² enclosed and claimed by no room (x 6.4..14.4, z -254.2..-251.2); under kit items 1.1 m over the probe, over kit items 1.5 m under it; beside xbh.36.xb_mod_ninth_hold_surge@2998687617.main.barracks, xbh.36.xb_mod_ninth_hold_surge@2998687617.main.store",
+"code": "U1",
+"sheet": "xbh.36/00-y0_28.svg",
+"area": 10,
+"bbox": [
+6.44,
+14.44,
+-254.22,
+-251.22
+],
+"beside": [
+"xbh.36.xb_mod_ninth_hold_surge@2998687617.main.barracks",
+"xbh.36.xb_mod_ninth_hold_surge@2998687617.main.store"
+],
+"up": 1.06,
+"down": 1.5
+},
+{
+"kind": "unclaimed",
+"sub": "enclosed",
+"x": 7.49,
+"y": 3.09,
+"z": -251.17,
+"unit": "xbh.36",
+"plane": 3.09,
+"text": "about 11 m² enclosed and claimed by no room (x 6.4..10.4, z -254.2..-246.2); under kit items 1.0 m over the probe, over kit items 1.5 m under it; beside xbh.36.xb_mod_ninth_hold_surge@2998687617.main.dormitory, xbh.36.xb_mod_ninth_hold_surge@2998687617.main.store2",
+"code": "U1",
+"sheet": "xbh.36/01-y3_09.svg",
+"area": 11,
+"bbox": [
+6.44,
+10.44,
+-254.22,
+-246.22
+],
+"beside": [
+"xbh.36.xb_mod_ninth_hold_surge@2998687617.main.dormitory",
+"xbh.36.xb_mod_ninth_hold_surge@2998687617.main.store2"
+],
+"up": 1.04,
+"down": 1.5
+},
+{
+"kind": "unclaimed",
+"sub": "enclosed",
+"x": -34.75,
+"y": 0,
+"z": -524.23,
+"unit": "xbh.37",
+"plane": 0,
+"text": "about 9 m² enclosed and claimed by no room (x -35.9..-31.9, z -526.4..-520.4); under kit items 2.5 m over the probe, over kit items 1.5 m under it; beside xbh.37.xb_dojo_established.dojo.store, xbh.37.xb_dojo_established.dojo.hall",
+"code": "U1",
+"sheet": "xbh.37/00-y0.svg",
+"area": 9,
+"bbox": [
+-35.92,
+-31.92,
+-526.4,
+-520.4
+],
+"beside": [
+"xbh.37.xb_dojo_established.dojo.store",
+"xbh.37.xb_dojo_established.dojo.hall"
+],
+"up": 2.45,
+"down": 1.48
+},
+{
+"kind": "unclaimed",
+"sub": "enclosed",
+"x": -17.42,
+"y": 0,
+"z": -525.9,
+"unit": "xbh.37",
+"plane": 0,
+"text": "about 27 m² enclosed and claimed by no room (x -30.9..-3.9, z -526.4..-525.4); under kit items 2.5 m over the probe, over kit items 1.5 m under it; beside xbh.37.xb_dojo_established.dojo.hall2, xbh.37.xb_dojo_established.dojo.hall, xbh.37.xb_dojo_established.dojo.hall3, xbh.37.xb_dojo_established.dojo.store",
+"code": "U2",
+"sheet": "xbh.37/00-y0.svg",
+"area": 27,
+"bbox": [
+-30.92,
+-3.92,
+-526.4,
+-525.4
+],
+"beside": [
+"xbh.37.xb_dojo_established.dojo.hall2",
+"xbh.37.xb_dojo_established.dojo.hall",
+"xbh.37.xb_dojo_established.dojo.hall3",
+"xbh.37.xb_dojo_established.dojo.store"
+],
+"up": 2.45,
+"down": 1.48
+},
+{
+"kind": "unclaimed",
+"sub": "enclosed",
+"x": 3.66,
+"y": 0.02,
+"z": -519.67,
+"unit": "xbh.38",
+"plane": 0.02,
+"text": "about 5 m² enclosed and claimed by no room (x 3.2..4.2, z -522.2..-517.2); under kit items 1.2 m over the probe, over kit items 1.5 m under it; beside xbh.38.xb_range_8_established.cell_0_0",
+"code": "U1",
+"sheet": "xbh.38/00-y0_02.svg",
+"area": 5,
+"bbox": [
+3.16,
+4.16,
+-522.17,
+-517.17
+],
+"beside": [
+"xbh.38.xb_range_8_established.cell_0_0"
+],
+"up": 1.22,
+"down": 1.5
+},
+{
+"kind": "door",
+"sub": "onto unclaimed",
+"y": 0.02,
+"text": "the way out xbh.38.xb_range_8_established.cell_0_3.d0 (\"null\") comes out in enclosed space no room claims (under kit items, 1.36 m up)",
+"x": 16.932,
+"z": -517.03,
+"id": "xbh.38.xb_range_8_established.cell_0_3.d0",
+"to": null,
+"room": "xbh.38.xb_range_8_established.cell_0_3",
+"unit": "xbh.38",
+"plane": 0.02,
+"code": "D1",
+"sheet": "xbh.38/00-y0_02.svg"
+},
+{
+"kind": "door",
+"sub": "onto unclaimed",
+"y": 0.02,
+"text": "the way out xbh.38.xb_range_8_established.cell_0_4.d0 (\"null\") comes out in enclosed space no room claims (under kit items, 1.36 m up)",
+"x": 20.868,
+"z": -517.03,
+"id": "xbh.38.xb_range_8_established.cell_0_4.d0",
+"to": null,
+"room": "xbh.38.xb_range_8_established.cell_0_4",
+"unit": "xbh.38",
+"plane": 0.02,
+"code": "D2",
+"sheet": "xbh.38/00-y0_02.svg"
+},
+{
+"kind": "door",
+"sub": "onto unclaimed",
+"y": 0.02,
+"text": "the way out xbh.38.xb_range_8_established.cell_0_6.d0 (\"null\") comes out in enclosed space no room claims (under kit items, 1.36 m up)",
+"x": 28.739,
+"z": -517.03,
+"id": "xbh.38.xb_range_8_established.cell_0_6.d0",
+"to": null,
+"room": "xbh.38.xb_range_8_established.cell_0_6",
+"unit": "xbh.38",
+"plane": 0.02,
+"code": "D3",
+"sheet": "xbh.38/00-y0_02.svg"
+},
+{
+"kind": "door",
+"sub": "onto unclaimed",
+"y": 0.02,
+"text": "the way out xbh.38.xb_range_8_established.cell_0_7.d0 (\"null\") comes out in enclosed space no room claims (under kit items, 1.36 m up)",
+"x": 32.749,
+"z": -517.03,
+"id": "xbh.38.xb_range_8_established.cell_0_7.d0",
+"to": null,
+"room": "xbh.38.xb_range_8_established.cell_0_7",
+"unit": "xbh.38",
+"plane": 0.02,
+"code": "D4",
+"sheet": "xbh.38/00-y0_02.svg"
+},
+{
+"kind": "unclaimed",
+"sub": "enclosed",
+"x": 43.93,
+"y": 0,
+"z": -652.19,
+"unit": "xbh.39",
+"plane": 0,
+"text": "about 6 m² enclosed and claimed by no room (x 40.9..46.9, z -652.7..-651.7); under kit items 2.5 m over the probe, over kit items 1.5 m under it; beside xbh.39.xb_dojo_established.dojo.store",
+"code": "U1",
+"sheet": "xbh.39/00-y0.svg",
+"area": 6,
+"bbox": [
+40.93,
+46.93,
+-652.69,
+-651.69
+],
+"beside": [
+"xbh.39.xb_dojo_established.dojo.store"
+],
+"up": 2.45,
+"down": 1.48
+},
+{
+"kind": "unclaimed",
+"sub": "enclosed",
+"x": -44.67,
+"y": 0.02,
+"z": -652.72,
+"unit": "xbh.40",
+"plane": 0.02,
+"text": "about 5 m² enclosed and claimed by no room (x -47.2..-42.2, z -653.2..-652.2); under kit items 1.2 m over the probe, over kit items 1.5 m under it; beside xbh.40.xb_range_8_established.cell_0_7",
+"code": "U1",
+"sheet": "xbh.40/00-y0_02.svg",
+"area": 5,
+"bbox": [
+-47.17,
+-42.17,
+-653.22,
+-652.22
+],
+"beside": [
+"xbh.40.xb_range_8_established.cell_0_7"
+],
+"up": 1.22,
+"down": 1.5
+},
+{
+"kind": "door",
+"sub": "onto unclaimed",
+"y": 0.02,
+"text": "the way out xbh.40.xb_range_8_established.cell_0_0.d0 (\"null\") comes out in enclosed space no room claims (under kit items, 1.36 m up)",
+"x": -42.03,
+"z": -622.427,
+"id": "xbh.40.xb_range_8_established.cell_0_0.d0",
+"to": null,
+"room": "xbh.40.xb_range_8_established.cell_0_0",
+"unit": "xbh.40",
+"plane": 0.02,
+"code": "D1",
+"sheet": "xbh.40/00-y0_02.svg"
+},
+{
+"kind": "door",
+"sub": "onto unclaimed",
+"y": 0.02,
+"text": "the way out xbh.40.xb_range_8_established.cell_0_2.d0 (\"null\") comes out in enclosed space no room claims (under kit items, 1.36 m up)",
+"x": -42.03,
+"z": -630.373,
+"id": "xbh.40.xb_range_8_established.cell_0_2.d0",
+"to": null,
+"room": "xbh.40.xb_range_8_established.cell_0_2",
+"unit": "xbh.40",
+"plane": 0.02,
+"code": "D2",
+"sheet": "xbh.40/00-y0_02.svg"
+},
+{
+"kind": "door",
+"sub": "onto unclaimed",
+"y": 0.02,
+"text": "the way out xbh.40.xb_range_8_established.cell_0_3.d0 (\"null\") comes out in enclosed space no room claims (under kit items, 1.36 m up)",
+"x": -42.03,
+"z": -634.308,
+"id": "xbh.40.xb_range_8_established.cell_0_3.d0",
+"to": null,
+"room": "xbh.40.xb_range_8_established.cell_0_3",
+"unit": "xbh.40",
+"plane": 0.02,
+"code": "D3",
+"sheet": "xbh.40/00-y0_02.svg"
+},
+{
+"kind": "door",
+"sub": "onto unclaimed",
+"y": 0.02,
+"text": "the way out xbh.40.xb_range_8_established.cell_0_4.d0 (\"null\") comes out in enclosed space no room claims (under kit items, 1.36 m up)",
+"x": -42.03,
+"z": -638.244,
+"id": "xbh.40.xb_range_8_established.cell_0_4.d0",
+"to": null,
+"room": "xbh.40.xb_range_8_established.cell_0_4",
+"unit": "xbh.40",
+"plane": 0.02,
+"code": "D4",
+"sheet": "xbh.40/00-y0_02.svg"
+},
+{
+"kind": "door",
+"sub": "onto unclaimed",
+"y": 0.02,
+"text": "the way out xbh.40.xb_range_8_established.cell_0_5.d0 (\"null\") comes out in enclosed space no room claims (under kit items, 1.36 m up)",
+"x": -42.03,
+"z": -642.179,
+"id": "xbh.40.xb_range_8_established.cell_0_5.d0",
+"to": null,
+"room": "xbh.40.xb_range_8_established.cell_0_5",
+"unit": "xbh.40",
+"plane": 0.02,
+"code": "D5",
+"sheet": "xbh.40/00-y0_02.svg"
+},
+{
+"kind": "door",
+"sub": "onto unclaimed",
+"y": 0.02,
+"text": "the way out xbh.40.xb_range_8_established.cell_0_6.d0 (\"null\") comes out in enclosed space no room claims (under kit items, 1.36 m up)",
+"x": -42.03,
+"z": -646.115,
+"id": "xbh.40.xb_range_8_established.cell_0_6.d0",
+"to": null,
+"room": "xbh.40.xb_range_8_established.cell_0_6",
+"unit": "xbh.40",
+"plane": 0.02,
+"code": "D6",
+"sheet": "xbh.40/00-y0_02.svg"
+},
+{
+"kind": "door",
+"sub": "onto unclaimed",
+"y": 0.02,
+"text": "the way out xbh.40.xb_range_8_established.cell_0_7.d0 (\"null\") comes out in enclosed space no room claims (under kit items, 1.36 m up)",
+"x": -42.03,
+"z": -650.125,
+"id": "xbh.40.xb_range_8_established.cell_0_7.d0",
+"to": null,
+"room": "xbh.40.xb_range_8_established.cell_0_7",
+"unit": "xbh.40",
+"plane": 0.02,
+"code": "D7",
+"sheet": "xbh.40/00-y0_02.svg"
+},
+{
+"kind": "unclaimed",
+"sub": "enclosed",
+"x": 43.93,
+"y": 0,
+"z": -1224.79,
+"unit": "xbh.41",
+"plane": 0,
+"text": "about 6 m² enclosed and claimed by no room (x 40.9..46.9, z -1225.3..-1224.3); under kit items 2.5 m over the probe, over kit items 1.5 m under it; beside xbh.41.xb_dojo_established.dojo.store",
+"code": "U1",
+"sheet": "xbh.41/00-y0.svg",
+"area": 6,
+"bbox": [
+40.93,
+46.93,
+-1225.29,
+-1224.29
+],
+"beside": [
+"xbh.41.xb_dojo_established.dojo.store"
+],
+"up": 2.45,
+"down": 1.48
+},
+{
+"kind": "unclaimed",
+"sub": "enclosed",
+"x": -44.67,
+"y": 0.02,
+"z": -1225.32,
+"unit": "xbh.42",
+"plane": 0.02,
+"text": "about 5 m² enclosed and claimed by no room (x -47.2..-42.2, z -1225.8..-1224.8); under kit items 1.2 m over the probe, over kit items 1.5 m under it; beside xbh.42.xb_range_8_established.cell_0_7",
+"code": "U1",
+"sheet": "xbh.42/00-y0_02.svg",
+"area": 5,
+"bbox": [
+-47.17,
+-42.17,
+-1225.82,
+-1224.82
+],
+"beside": [
+"xbh.42.xb_range_8_established.cell_0_7"
+],
+"up": 1.22,
+"down": 1.5
+},
+{
+"kind": "door",
+"sub": "onto unclaimed",
+"y": 0.02,
+"text": "the way out xbh.42.xb_range_8_established.cell_0_0.d0 (\"null\") comes out in enclosed space no room claims (under kit items, 1.36 m up)",
+"x": -42.03,
+"z": -1195.027,
+"id": "xbh.42.xb_range_8_established.cell_0_0.d0",
+"to": null,
+"room": "xbh.42.xb_range_8_established.cell_0_0",
+"unit": "xbh.42",
+"plane": 0.02,
+"code": "D1",
+"sheet": "xbh.42/00-y0_02.svg"
+},
+{
+"kind": "door",
+"sub": "onto unclaimed",
+"y": 0.02,
+"text": "the way out xbh.42.xb_range_8_established.cell_0_2.d0 (\"null\") comes out in enclosed space no room claims (under kit items, 1.36 m up)",
+"x": -42.03,
+"z": -1202.973,
+"id": "xbh.42.xb_range_8_established.cell_0_2.d0",
+"to": null,
+"room": "xbh.42.xb_range_8_established.cell_0_2",
+"unit": "xbh.42",
+"plane": 0.02,
+"code": "D2",
+"sheet": "xbh.42/00-y0_02.svg"
+},
+{
+"kind": "door",
+"sub": "onto unclaimed",
+"y": 0.02,
+"text": "the way out xbh.42.xb_range_8_established.cell_0_3.d0 (\"null\") comes out in enclosed space no room claims (under kit items, 1.36 m up)",
+"x": -42.03,
+"z": -1206.908,
+"id": "xbh.42.xb_range_8_established.cell_0_3.d0",
+"to": null,
+"room": "xbh.42.xb_range_8_established.cell_0_3",
+"unit": "xbh.42",
+"plane": 0.02,
+"code": "D3",
+"sheet": "xbh.42/00-y0_02.svg"
+},
+{
+"kind": "door",
+"sub": "onto unclaimed",
+"y": 0.02,
+"text": "the way out xbh.42.xb_range_8_established.cell_0_4.d0 (\"null\") comes out in enclosed space no room claims (under kit items, 1.36 m up)",
+"x": -42.03,
+"z": -1210.844,
+"id": "xbh.42.xb_range_8_established.cell_0_4.d0",
+"to": null,
+"room": "xbh.42.xb_range_8_established.cell_0_4",
+"unit": "xbh.42",
+"plane": 0.02,
+"code": "D4",
+"sheet": "xbh.42/00-y0_02.svg"
+},
+{
+"kind": "door",
+"sub": "onto unclaimed",
+"y": 0.02,
+"text": "the way out xbh.42.xb_range_8_established.cell_0_5.d0 (\"null\") comes out in enclosed space no room claims (under kit items, 1.36 m up)",
+"x": -42.03,
+"z": -1214.779,
+"id": "xbh.42.xb_range_8_established.cell_0_5.d0",
+"to": null,
+"room": "xbh.42.xb_range_8_established.cell_0_5",
+"unit": "xbh.42",
+"plane": 0.02,
+"code": "D5",
+"sheet": "xbh.42/00-y0_02.svg"
+},
+{
+"kind": "door",
+"sub": "onto unclaimed",
+"y": 0.02,
+"text": "the way out xbh.42.xb_range_8_established.cell_0_6.d0 (\"null\") comes out in enclosed space no room claims (under kit items, 1.36 m up)",
+"x": -42.03,
+"z": -1218.715,
+"id": "xbh.42.xb_range_8_established.cell_0_6.d0",
+"to": null,
+"room": "xbh.42.xb_range_8_established.cell_0_6",
+"unit": "xbh.42",
+"plane": 0.02,
+"code": "D6",
+"sheet": "xbh.42/00-y0_02.svg"
+},
+{
+"kind": "door",
+"sub": "onto unclaimed",
+"y": 0.02,
+"text": "the way out xbh.42.xb_range_8_established.cell_0_7.d0 (\"null\") comes out in enclosed space no room claims (under kit items, 1.36 m up)",
+"x": -42.03,
+"z": -1222.725,
+"id": "xbh.42.xb_range_8_established.cell_0_7.d0",
+"to": null,
+"room": "xbh.42.xb_range_8_established.cell_0_7",
+"unit": "xbh.42",
+"plane": 0.02,
+"code": "D7",
+"sheet": "xbh.42/00-y0_02.svg"
+},
+{
+"kind": "unclaimed",
+"sub": "enclosed",
+"x": -18.52,
+"y": 0.23,
+"z": -1106.58,
+"unit": "xbh.44",
+"plane": 0.23,
+"text": "about 6 m² enclosed and claimed by no room (x -19.0..-18.0, z -1109.6..-1103.6); under kit items 0.8 m over the probe, over kit items 1.5 m under it; beside xbh.44.xb_mod_sworn_house_established@2469298672.main.store",
+"code": "U1",
+"sheet": "xbh.44/00-y0_23.svg",
+"area": 6,
+"bbox": [
+-19.02,
+-18.02,
+-1109.58,
+-1103.58
+],
+"beside": [
+"xbh.44.xb_mod_sworn_house_established@2469298672.main.store"
+],
+"up": 0.81,
+"down": 1.5
+},
+{
+"kind": "unclaimed",
+"sub": "enclosed",
+"x": -10.52,
+"y": 0.17,
+"z": -1123.81,
+"unit": "xbh.45",
+"plane": 0.17,
+"text": "about 4 m² enclosed and claimed by no room (x -11.0..-10.0, z -1125.8..-1121.8); under kit items 0.8 m over the probe, over kit items 1.5 m under it; beside xbh.45.xb_mod_sworn_house_established@4215191924.main.kitchen",
+"code": "U1",
+"sheet": "xbh.45/00-y0_17.svg",
+"area": 4,
+"bbox": [
+-11.02,
+-10.02,
+-1125.81,
+-1121.81
+],
+"beside": [
+"xbh.45.xb_mod_sworn_house_established@4215191924.main.kitchen"
+],
+"up": 0.84,
+"down": 1.5
+},
+{
+"kind": "unclaimed",
+"sub": "enclosed",
+"x": -39.9,
+"y": 0.32,
+"z": -1108.94,
+"unit": "xbh.47",
+"plane": 0.32,
+"text": "about 4 m² enclosed and claimed by no room (x -41.9..-37.9, z -1109.4..-1108.4); under kit items 0.9 m over the probe, over kit items 1.5 m under it; beside xbh.47.xb_mod_sworn_house_established@2796518358.main.kitchen, xbh.47.xb_mod_sworn_house_established@2796518358.main.store",
+"code": "U1",
+"sheet": "xbh.47/00-y0_32.svg",
+"area": 4,
+"bbox": [
+-41.9,
+-37.9,
+-1109.44,
+-1108.44
+],
+"beside": [
+"xbh.47.xb_mod_sworn_house_established@2796518358.main.kitchen",
+"xbh.47.xb_mod_sworn_house_established@2796518358.main.store"
+],
+"up": 0.86,
+"down": 1.5
+}
+],
+"rooms": {
+"xbh.0.xb_mod_raider_hut_established@3721090667.main.cottage": {
+"floor": 0.31,
+"ceiling": 2.45,
+"pieces": 6,
+"floorWhat": "kit items",
+"ceilWhat": "kit items",
+"floorTri": [
+-53.08,
+0.31,
+-3.46,
+-46.92,
+0.31,
+-3.46,
+-46.92,
+0.31,
+-8.53
+],
+"ceilTri": [
+-52.7,
+2.45,
+-8.2,
+-47.3,
+2.45,
+-8.2,
+-47.3,
+2.45,
+-3.8
+],
+"ceilAt": [
+-48.99,
+-6.78
+]
+},
+"xbh.1.xb_mod_raider_windbreak_established@2744321642.tent": {
+"floor": 0.37,
+"ceiling": 2.48,
+"pieces": 6,
+"floorWhat": "kit items",
+"ceilWhat": "kit items",
+"floorTri": [
+-32.99,
+0.37,
+-4.03,
+-27.01,
+0.37,
+-4.03,
+-27.01,
+0.37,
+-7.97
+],
+"ceilTri": [
+-33.29,
+2.62,
+-5.98,
+-33.29,
+2.38,
+-7.2,
+-26.7,
+2.62,
+-5.98
+],
+"ceilAt": [
+-31.33,
+-6.67
+]
+},
+"xbh.2.xb_mod_raider_hut_established@194227739.main.cottage": {
+"floor": 0.34,
+"ceiling": 2.63,
+"pieces": 5,
+"floorWhat": "kit items",
+"ceilWhat": "kit items",
+"floorTri": [
+-12.6,
+0.34,
+-3.92,
+-7.4,
+0.34,
+-3.92,
+-7.4,
+0.34,
+-8.08
+],
+"ceilTri": [
+-12.26,
+2.63,
+-7.78,
+-7.74,
+2.63,
+-7.78,
+-7.74,
+2.63,
+-4.22
+],
+"ceilAt": [
+-9.19,
+-6.59
+]
+},
+"xbh.3.xb_mod_raider_windbreak_established@462126118.tent": {
+"floor": 0.3,
+"ceiling": 2.41,
+"pieces": 6,
+"floorWhat": "kit items",
+"ceilWhat": "kit items",
+"floorTri": [
+7.16,
+0.3,
+-3.93,
+12.84,
+0.3,
+-3.93,
+12.84,
+0.3,
+-8.07
+],
+"ceilTri": [
+6.86,
+2.31,
+-4.75,
+6.86,
+2.55,
+-6.02,
+13.14,
+2.31,
+-4.75
+],
+"ceilAt": [
+8.74,
+-5.3
+]
+},
+"xbh.4.xb_mod_raider_hut_established@4061373392.main.cottage": {
+"floor": 0.33,
+"ceiling": 2.52,
+"pieces": 5,
+"floorWhat": "kit items",
+"ceilWhat": "kit items",
+"floorTri": [
+27.29,
+0.33,
+-3.62,
+32.71,
+0.33,
+-3.62,
+32.71,
+0.33,
+-8.37
+],
+"ceilTri": [
+27.64,
+2.52,
+-8.05,
+32.36,
+2.52,
+-8.05,
+32.36,
+2.52,
+-3.95
+],
+"ceilAt": [
+30.86,
+-6.71
+]
+},
+"xbh.5.xb_mod_raider_caves_established@1796118751.cell_0_0": {
+"floor": 0.31,
+"ceiling": 2.69,
+"pieces": 4,
+"floorWhat": "kit items",
+"ceilWhat": "kit items",
+"floorTri": [
+44.88,
+0.31,
+-3.58,
+47.9,
+0.31,
+-3.58,
+47.9,
+0.31,
+-8.61
+],
+"ceilTri": [
+42.28,
+2.69,
+-3.59,
+42.28,
+2.69,
+-10.1,
+57.72,
+2.69,
+-3.59
+],
+"ceilAt": [
+47.08,
+-7.11
+]
+},
+"xbh.5.xb_mod_raider_caves_established@1796118751.cell_0_1": {
+"floor": 0.31,
+"ceiling": 2.69,
+"pieces": 6,
+"floorWhat": "kit items",
+"ceilWhat": "kit items",
+"floorTri": [
+48.49,
+0.31,
+-3.58,
+51.51,
+0.31,
+-3.58,
+51.51,
+0.31,
+-8.61
+],
+"ceilTri": [
+42.28,
+2.69,
+-10.1,
+57.72,
+2.69,
+-10.1,
+57.72,
+2.69,
+-3.59
+],
+"ceilAt": [
+50.69,
+-7.11
+]
+},
+"xbh.5.xb_mod_raider_caves_established@1796118751.cell_0_2": {
+"floor": 0.31,
+"ceiling": 2.69,
+"pieces": 4,
+"floorWhat": "kit items",
+"ceilWhat": "kit items",
+"floorTri": [
+52.1,
+0.31,
+-3.58,
+55.13,
+0.31,
+-3.58,
+55.13,
+0.31,
+-8.61
+],
+"ceilTri": [
+42.28,
+2.69,
+-10.1,
+57.72,
+2.69,
+-10.1,
+57.72,
+2.69,
+-3.59
+],
+"ceilAt": [
+54.3,
+-7.11
+]
+},
+"xbh.6.xb_mod_raider_windbreak_established@3721090667.tent": {
+"floor": 0.34,
+"ceiling": 2.45,
+"pieces": 6,
+"floorWhat": "kit items",
+"ceilWhat": "kit items",
+"floorTri": [
+-53.18,
+0.34,
+-38.12,
+-46.82,
+0.34,
+-38.12,
+-46.82,
+0.34,
+-41.87
+],
+"ceilTri": [
+-53.48,
+2.59,
+-39.98,
+-53.48,
+2.35,
+-41.15,
+-46.52,
+2.59,
+-39.98
+],
+"ceilAt": [
+-51.42,
+-40.64
+]
+},
+"xbh.7.xb_mod_raider_windbreak_established@2744321642.tent": {
+"floor": 0.37,
+"ceiling": 2.48,
+"pieces": 6,
+"floorWhat": "kit items",
+"ceilWhat": "kit items",
+"floorTri": [
+-32.99,
+0.37,
+-38.03,
+-27.01,
+0.37,
+-38.03,
+-27.01,
+0.37,
+-41.97
+],
+"ceilTri": [
+-33.29,
+2.62,
+-39.98,
+-33.29,
+2.38,
+-41.2,
+-26.7,
+2.62,
+-39.98
+],
+"ceilAt": [
+-31.33,
+-40.67
+]
+},
+"xbh.8.xb_mod_raider_hut_established@3721090667.main.cottage": {
+"floor": 0.31,
+"ceiling": 2.45,
+"pieces": 6,
+"floorWhat": "kit items",
+"ceilWhat": "kit items",
+"floorTri": [
+-13.09,
+0.31,
+-42.53,
+-13.09,
+0.31,
+-37.47,
+-6.91,
+0.31,
+-42.53
+],
+"ceilTri": [
+-12.7,
+2.45,
+-42.2,
+-7.3,
+2.45,
+-42.2,
+-7.3,
+2.45,
+-37.8
+],
+"ceilAt": [
+-8.99,
+-40.78
+]
+},
+"xbh.9.xb_mod_raider_hut_established@2744321642.main.cottage": {
+"floor": 0.34,
+"ceiling": 2.57,
+"pieces": 5,
+"floorWhat": "kit items",
+"ceilWhat": "kit items",
+"floorTri": [
+7.19,
+0.34,
+-37.69,
+12.81,
+0.34,
+-37.69,
+12.81,
+0.34,
+-42.31
+],
+"ceilTri": [
+7.55,
+2.57,
+-41.99,
+12.45,
+2.57,
+-41.99,
+12.45,
+2.57,
+-38.01
+],
+"ceilAt": [
+10.9,
+-40.69
+]
+},
+"xbh.10.xb_mod_raider_caves_established@3721090667.cell_0_0": {
+"floor": 0.33,
+"ceiling": 2.71,
+"pieces": 4,
+"floorWhat": "kit items",
+"ceilWhat": "kit items",
+"floorTri": [
+26.86,
+0.33,
+-37.85,
+29.71,
+0.33,
+-37.85,
+29.71,
+0.33,
+-42.34
+],
+"ceilTri": [
+24.27,
+2.71,
+-37.86,
+24.27,
+2.71,
+-43.83,
+35.73,
+2.71,
+-37.86
+],
+"ceilAt": [
+28.94,
+-40.98
+]
+},
+"xbh.10.xb_mod_raider_caves_established@3721090667.cell_0_1": {
+"floor": 0.33,
+"ceiling": 2.71,
+"pieces": 5,
+"floorWhat": "kit items",
+"ceilWhat": "kit items",
+"floorTri": [
+30.29,
+0.33,
+-37.85,
+33.14,
+0.33,
+-37.85,
+33.14,
+0.33,
+-42.34
+],
+"ceilTri": [
+24.27,
+2.71,
+-43.83,
+35.73,
+2.71,
+-43.83,
+35.73,
+2.71,
+-37.86
+],
+"ceilAt": [
+32.37,
+-40.98
+]
+},
+"xbh.10.xb_mod_raider_caves_established@3721090667.cell_1_0": {
+"floor": 3.51,
+"ceiling": 5.91,
+"pieces": 5,
+"floorWhat": "kit items",
+"ceilWhat": "kit items",
+"floorTri": [
+24.27,
+3.51,
+-43.83,
+24.27,
+3.51,
+-37.86,
+35.73,
+3.51,
+-43.83
+],
+"ceilTri": [
+24.27,
+5.91,
+-37.86,
+24.27,
+5.91,
+-43.83,
+35.73,
+5.91,
+-37.86
+],
+"ceilAt": [
+28.94,
+-40.98
+]
+},
+"xbh.10.xb_mod_raider_caves_established@3721090667.cell_1_1": {
+"floor": 3.51,
+"ceiling": 5.91,
+"pieces": 5,
+"floorWhat": "kit items",
+"ceilWhat": "kit items",
+"floorTri": [
+24.27,
+3.51,
+-37.86,
+35.73,
+3.51,
+-37.86,
+35.73,
+3.51,
+-43.83
+],
+"ceilTri": [
+24.27,
+5.91,
+-43.83,
+35.73,
+5.91,
+-43.83,
+35.73,
+5.91,
+-37.86
+],
+"ceilAt": [
+32.37,
+-40.98
+]
+},
+"xbh.11.xb_mod_raider_caves_established@2744321642.cell_0_0": {
+"floor": 0.36,
+"ceiling": 2.74,
+"pieces": 4,
+"floorWhat": "kit items",
+"ceilWhat": "kit items",
+"floorTri": [
+46.71,
+0.36,
+-37.72,
+49.71,
+0.36,
+-37.72,
+49.71,
+0.36,
+-42.47
+],
+"ceilTri": [
+44.12,
+2.74,
+-37.73,
+44.12,
+2.74,
+-43.97,
+55.88,
+2.74,
+-37.73
+],
+"ceilAt": [
+48.9,
+-41.04
+]
+},
+"xbh.11.xb_mod_raider_caves_established@2744321642.cell_0_1": {
+"floor": 0.36,
+"ceiling": 2.74,
+"pieces": 5,
+"floorWhat": "kit items",
+"ceilWhat": "kit items",
+"floorTri": [
+50.29,
+0.36,
+-37.72,
+53.29,
+0.36,
+-37.72,
+53.29,
+0.36,
+-42.47
+],
+"ceilTri": [
+44.12,
+2.74,
+-43.97,
+55.88,
+2.74,
+-43.97,
+55.88,
+2.74,
+-37.73
+],
+"ceilAt": [
+52.48,
+-41.04
+]
+},
+"xbh.12.xb_mod_sworn_house_established@2469298672.main.store": {
+"floor": 0.23,
+"ceiling": 2.54,
+"pieces": 6,
+"floorWhat": "kit items",
+"ceilWhat": "kit items",
+"floorTri": [
+-54.72,
+0.23,
+-78.1,
+-54.72,
+0.23,
+-69.9,
+-45.28,
+0.23,
+-78.1
+],
+"ceilTri": [
+-53.57,
+2.54,
+-75.02,
+-53.57,
+2.54,
+-77.01,
+-46.43,
+2.54,
+-75.02
+],
+"ceilAt": [
+-51.35,
+-75.3
+]
+},
+"xbh.12.xb_mod_sworn_house_established@2469298672.main.kitchen": {
+"floor": 0.23,
+"ceiling": 2.54,
+"pieces": 7,
+"floorWhat": "kit items",
+"ceilWhat": "kit items",
+"floorTri": [
+-54.72,
+0.23,
+-69.9,
+-45.28,
+0.23,
+-69.9,
+-45.28,
+0.23,
+-78.1
+],
+"ceilTri": [
+-53.57,
+2.54,
+-77.01,
+-46.43,
+2.54,
+-77.01,
+-46.43,
+2.54,
+-75.02
+],
+"ceilAt": [
+-47.27,
+-75.3
+]
+},
+"xbh.12.xb_mod_sworn_house_established@2469298672.main.living": {
+"floor": 2.79,
+"ceiling": 5.59,
+"pieces": 8,
+"floorWhat": "kit items",
+"ceilWhat": "kit items",
+"floorTri": [
+-53.57,
+2.79,
+-75.02,
+-46.43,
+2.79,
+-75.02,
+-46.43,
+2.79,
+-77.01
+],
+"ceilTri": [
+-54.05,
+5.59,
+-77.49,
+-45.95,
+5.59,
+-77.49,
+-45.95,
+5.59,
+-70.51
+],
+"ceilAt": [
+-51.15,
+-75.38
+]
+},
+"xbh.12.xb_mod_sworn_house_established@2469298672.main.dormitory": {
+"floor": 2.79,
+"ceiling": 5.59,
+"pieces": 8,
+"floorWhat": "kit items",
+"ceilWhat": "kit items",
+"floorTri": [
+-53.57,
+2.79,
+-75.02,
+-46.43,
+2.79,
+-75.02,
+-46.43,
+2.79,
+-77.01
+],
+"ceilTri": [
+-54.05,
+5.59,
+-77.49,
+-45.95,
+5.59,
+-77.49,
+-45.95,
+5.59,
+-70.51
+],
+"ceilAt": [
+-47.45,
+-75.38
+]
+},
+"xbh.13.xb_mod_sworn_house_established@4215191924.main.store": {
+"floor": 0.17,
+"ceiling": 2.51,
+"pieces": 7,
+"floorWhat": "kit items",
+"ceilWhat": "kit items",
+"floorTri": [
+-34.79,
+0.17,
+-70.46,
+-25.21,
+0.17,
+-70.46,
+-25.21,
+0.17,
+-77.54
+],
+"ceilTri": [
+-33.46,
+2.51,
+-76.4,
+-26.55,
+2.51,
+-76.4,
+-26.55,
+2.51,
+-74.19
+],
+"ceilAt": [
+-27.42,
+-75.03
+]
+},
+"xbh.13.xb_mod_sworn_house_established@4215191924.main.kitchen": {
+"floor": 0.17,
+"ceiling": 2.51,
+"pieces": 4,
+"floorWhat": "kit items",
+"ceilWhat": "kit items",
+"floorTri": [
+-34.79,
+0.17,
+-77.54,
+-34.79,
+0.17,
+-70.46,
+-25.21,
+0.17,
+-77.54
+],
+"ceilTri": [
+-33.46,
+2.51,
+-74.19,
+-33.46,
+2.51,
+-76.4,
+-26.55,
+2.51,
+-74.19
+],
+"ceilAt": [
+-31.48,
+-75.03
+]
+},
+"xbh.13.xb_mod_sworn_house_established@4215191924.main.living": {
+"floor": 2.76,
+"ceiling": 5.43,
+"pieces": 7,
+"floorWhat": "kit items",
+"ceilWhat": "kit items",
+"floorTri": [
+-33.46,
+2.76,
+-76.4,
+-33.46,
+2.76,
+-74.19,
+-26.55,
+2.76,
+-76.4
+],
+"ceilTri": [
+-33.94,
+5.43,
+-76.88,
+-26.07,
+5.43,
+-76.88,
+-26.07,
+5.43,
+-71.12
+],
+"ceilAt": [
+-31.12,
+-75.09
+]
+},
+"xbh.13.xb_mod_sworn_house_established@4215191924.main.dormitory": {
+"floor": 2.76,
+"ceiling": 5.43,
+"pieces": 7,
+"floorWhat": "kit items",
+"ceilWhat": "kit items",
+"floorTri": [
+-33.46,
+2.76,
+-74.19,
+-26.55,
+2.76,
+-74.19,
+-26.55,
+2.76,
+-76.4
+],
+"ceilTri": [
+-33.94,
+5.43,
+-76.88,
+-26.07,
+5.43,
+-76.88,
+-26.07,
+5.43,
+-71.12
+],
+"ceilAt": [
+-27.53,
+-75.09
+]
+},
+"xbh.14.xb_mod_sworn_house_established@486903036.main.store": {
+"floor": 0.16,
+"ceiling": 2.34,
+"pieces": 7,
+"floorWhat": "kit items",
+"ceilWhat": "kit items",
+"floorTri": [
+-13.89,
+0.16,
+-69.82,
+-6.11,
+0.16,
+-69.82,
+-6.11,
+0.16,
+-78.18
+],
+"ceilTri": [
+-12.08,
+2.34,
+-73.68,
+-7.17,
+2.34,
+-73.68,
+-7.17,
+2.34,
+-71.92
+],
+"ceilAt": [
+-8.5,
+-73.63
+]
+},
+"xbh.14.xb_mod_sworn_house_established@486903036.main.kitchen": {
+"floor": 0.16,
+"ceiling": 2.34,
+"pieces": 4,
+"floorWhat": "kit items",
+"ceilWhat": "kit items",
+"floorTri": [
+-13.89,
+0.16,
+-78.18,
+-13.89,
+0.16,
+-69.82,
+-6.11,
+0.16,
+-78.18
+],
+"ceilTri": [
+-12.83,
+2.34,
+-77.09,
+-7.17,
+2.34,
+-77.09,
+-7.17,
+2.34,
+-73.68
+],
+"ceilAt": [
+-8.5,
+-76.47
+]
+},
+"xbh.14.xb_mod_sworn_house_established@486903036.main.living": {
+"floor": 2.59,
+"ceiling": 5.25,
+"pieces": 8,
+"floorWhat": "kit items",
+"ceilWhat": "kit items",
+"floorTri": [
+-12.83,
+2.59,
+-73.68,
+-7.17,
+2.59,
+-73.68,
+-7.17,
+2.59,
+-77.09
+],
+"ceilTri": [
+-13.31,
+5.25,
+-77.57,
+-6.69,
+5.25,
+-77.57,
+-6.69,
+5.25,
+-70.43
+],
+"ceilAt": [
+-8.71,
+-73.73
+]
+},
+"xbh.14.xb_mod_sworn_house_established@486903036.main.dormitory": {
+"floor": 2.59,
+"ceiling": 5.25,
+"pieces": 5,
+"floorWhat": "kit items",
+"ceilWhat": "kit items",
+"floorTri": [
+-12.83,
+2.59,
+-77.09,
+-12.83,
+2.59,
+-73.68,
+-7.17,
+2.59,
+-77.09
+],
+"ceilTri": [
+-13.31,
+5.25,
+-77.57,
+-6.69,
+5.25,
+-77.57,
+-6.69,
+5.25,
+-70.43
+],
+"ceilAt": [
+-8.71,
+-76.48
+]
+},
+"xbh.15.xb_mod_sworn_house_established@2796518358.main.store": {
+"floor": 0.32,
+"ceiling": 2.68,
+"pieces": 5,
+"floorWhat": "kit items",
+"ceilWhat": "kit items",
+"floorTri": [
+6.14,
+0.32,
+-69.86,
+13.86,
+0.32,
+-69.86,
+13.86,
+0.32,
+-78.14
+],
+"ceilTri": [
+7.33,
+2.68,
+-76.9,
+12.67,
+2.68,
+-76.9,
+12.67,
+2.68,
+-73.88
+],
+"ceilAt": [
+12.32,
+-75.25
+]
+},
+"xbh.15.xb_mod_sworn_house_established@2796518358.main.kitchen": {
+"floor": 0.32,
+"ceiling": 2.68,
+"pieces": 5,
+"floorWhat": "kit items",
+"ceilWhat": "kit items",
+"floorTri": [
+6.14,
+0.32,
+-78.14,
+6.14,
+0.32,
+-69.86,
+13.86,
+0.32,
+-78.14
+],
+"ceilTri": [
+7.33,
+2.68,
+-73.88,
+7.33,
+2.68,
+-76.9,
+12.67,
+2.68,
+-73.88
+],
+"ceilAt": [
+9.7,
+-75.25
+]
+},
+"xbh.15.xb_mod_sworn_house_established@2796518358.main.living": {
+"floor": 2.93,
+"ceiling": 5.63,
+"pieces": 7,
+"floorWhat": "kit items",
+"ceilWhat": "kit items",
+"floorTri": [
+7.33,
+2.93,
+-76.9,
+7.33,
+2.93,
+-73.88,
+12.67,
+2.93,
+-76.9
+],
+"ceilTri": [
+6.85,
+5.63,
+-77.39,
+13.15,
+5.63,
+-77.39,
+13.15,
+5.63,
+-70.61
+],
+"ceilAt": [
+9.13,
+-75.33
+]
+},
+"xbh.15.xb_mod_sworn_house_established@2796518358.main.dormitory": {
+"floor": 2.93,
+"ceiling": 5.63,
+"pieces": 6,
+"floorWhat": "kit items",
+"ceilWhat": "kit items",
+"floorTri": [
+7.33,
+2.93,
+-73.88,
+12.67,
+2.93,
+-73.88,
+12.67,
+2.93,
+-76.9
+],
+"ceilTri": [
+6.85,
+5.63,
+-77.39,
+13.15,
+5.63,
+-77.39,
+13.15,
+5.63,
+-70.61
+],
+"ceilAt": [
+11.91,
+-75.33
+]
+},
+"xbh.16.xb_mod_sworn_house_established@371811551.main.store": {
+"floor": 0.16,
+"ceiling": 2.47,
+"pieces": 4,
+"floorWhat": "kit items",
+"ceilWhat": "kit items",
+"floorTri": [
+26.07,
+0.16,
+-77.79,
+26.07,
+0.16,
+-70.21,
+33.93,
+0.16,
+-77.79
+],
+"ceilTri": [
+28.02,
+2.47,
+-75.46,
+32.73,
+2.47,
+-75.46,
+32.73,
+2.47,
+-73.7
+],
+"ceilAt": [
+28.96,
+-75.12
+]
+},
+"xbh.16.xb_mod_sworn_house_established@371811551.main.kitchen": {
+"floor": 0.16,
+"ceiling": 2.47,
+"pieces": 5,
+"floorWhat": "kit items",
+"ceilWhat": "kit items",
+"floorTri": [
+26.07,
+0.16,
+-70.21,
+33.93,
+0.16,
+-70.21,
+33.93,
+0.16,
+-77.79
+],
+"ceilTri": [
+28.02,
+2.47,
+-75.46,
+32.73,
+2.47,
+-75.46,
+32.73,
+2.47,
+-73.7
+],
+"ceilAt": [
+32.09,
+-75.12
+]
+},
+"xbh.16.xb_mod_sworn_house_established@371811551.main.living": {
+"floor": 2.72,
+"ceiling": 5.58,
+"pieces": 7,
+"floorWhat": "kit items",
+"ceilWhat": "kit items",
+"floorTri": [
+28.02,
+2.72,
+-75.46,
+28.02,
+2.72,
+-73.7,
+32.73,
+2.72,
+-75.46
+],
+"ceilTri": [
+26.79,
+5.58,
+-77.09,
+33.21,
+5.58,
+-77.09,
+33.21,
+5.58,
+-70.91
+],
+"ceilAt": [
+29.11,
+-75.19
+]
+},
+"xbh.16.xb_mod_sworn_house_established@371811551.main.dormitory": {
+"floor": 2.72,
+"ceiling": 5.58,
+"pieces": 6,
+"floorWhat": "kit items",
+"ceilWhat": "kit items",
+"floorTri": [
+28.02,
+2.72,
+-75.46,
+28.02,
+2.72,
+-73.7,
+32.73,
+2.72,
+-75.46
+],
+"ceilTri": [
+26.79,
+5.58,
+-77.09,
+33.21,
+5.58,
+-77.09,
+33.21,
+5.58,
+-70.91
+],
+"ceilAt": [
+31.95,
+-75.19
+]
+},
+"xbh.17.xb_mod_sworn_house_established@995336185.main.store": {
+"floor": 0.32,
+"ceiling": 2.53,
+"pieces": 4,
+"floorWhat": "kit items",
+"ceilWhat": "kit items",
+"floorTri": [
+46.01,
+0.32,
+-77.74,
+46.01,
+0.32,
+-70.26,
+53.99,
+0.32,
+-77.74
+],
+"ceilTri": [
+47.97,
+2.53,
+-75.26,
+52.78,
+2.53,
+-75.26,
+52.78,
+2.53,
+-73.5
+],
+"ceilAt": [
+48.94,
+-75.1
+]
+},
+"xbh.17.xb_mod_sworn_house_established@995336185.main.kitchen": {
+"floor": 0.32,
+"ceiling": 2.53,
+"pieces": 5,
+"floorWhat": "kit items",
+"ceilWhat": "kit items",
+"floorTri": [
+46.01,
+0.32,
+-70.26,
+53.99,
+0.32,
+-70.26,
+53.99,
+0.32,
+-77.74
+],
+"ceilTri": [
+47.97,
+2.53,
+-75.26,
+52.78,
+2.53,
+-75.26,
+52.78,
+2.53,
+-73.5
+],
+"ceilAt": [
+52.13,
+-75.1
+]
+},
+"xbh.17.xb_mod_sworn_house_established@995336185.main.living": {
+"floor": 2.78,
+"ceiling": 5.55,
+"pieces": 7,
+"floorWhat": "kit items",
+"ceilWhat": "kit items",
+"floorTri": [
+47.97,
+2.78,
+-75.26,
+47.97,
+2.78,
+-73.5,
+52.78,
+2.78,
+-75.26
+],
+"ceilTri": [
+46.74,
+5.55,
+-77.04,
+53.26,
+5.55,
+-77.04,
+53.26,
+5.55,
+-70.96
+],
+"ceilAt": [
+49.09,
+-75.17
+]
+},
+"xbh.17.xb_mod_sworn_house_established@995336185.main.dormitory": {
+"floor": 2.78,
+"ceiling": 5.55,
+"pieces": 6,
+"floorWhat": "kit items",
+"ceilWhat": "kit items",
+"floorTri": [
+47.97,
+2.78,
+-75.26,
+47.97,
+2.78,
+-73.5,
+52.78,
+2.78,
+-75.26
+],
+"ceilTri": [
+46.74,
+5.55,
+-77.04,
+53.26,
+5.55,
+-77.04,
+53.26,
+5.55,
+-70.96
+],
+"ceilAt": [
+51.99,
+-75.17
+]
+},
+"xbh.18.xb_mod_sworn_house_established@2469298672.main.store": {
+"floor": 0.23,
+"ceiling": 2.54,
+"pieces": 6,
+"floorWhat": "kit items",
+"ceilWhat": "kit items",
+"floorTri": [
+-54.72,
+0.23,
+-112.1,
+-54.72,
+0.23,
+-103.9,
+-45.28,
+0.23,
+-112.1
+],
+"ceilTri": [
+-53.57,
+2.54,
+-109.02,
+-53.57,
+2.54,
+-111.01,
+-46.43,
+2.54,
+-109.02
+],
+"ceilAt": [
+-51.35,
+-109.3
+]
+},
+"xbh.18.xb_mod_sworn_house_established@2469298672.main.kitchen": {
+"floor": 0.23,
+"ceiling": 2.54,
+"pieces": 7,
+"floorWhat": "kit items",
+"ceilWhat": "kit items",
+"floorTri": [
+-54.72,
+0.23,
+-103.9,
+-45.28,
+0.23,
+-103.9,
+-45.28,
+0.23,
+-112.1
+],
+"ceilTri": [
+-53.57,
+2.54,
+-111.01,
+-46.43,
+2.54,
+-111.01,
+-46.43,
+2.54,
+-109.02
+],
+"ceilAt": [
+-47.27,
+-109.3
+]
+},
+"xbh.18.xb_mod_sworn_house_established@2469298672.main.living": {
+"floor": 2.79,
+"ceiling": 5.59,
+"pieces": 8,
+"floorWhat": "kit items",
+"ceilWhat": "kit items",
+"floorTri": [
+-53.57,
+2.79,
+-109.02,
+-46.43,
+2.79,
+-109.02,
+-46.43,
+2.79,
+-111.01
+],
+"ceilTri": [
+-54.05,
+5.59,
+-111.49,
+-45.95,
+5.59,
+-111.49,
+-45.95,
+5.59,
+-104.51
+],
+"ceilAt": [
+-51.15,
+-109.38
+]
+},
+"xbh.18.xb_mod_sworn_house_established@2469298672.main.dormitory": {
+"floor": 2.79,
+"ceiling": 5.59,
+"pieces": 8,
+"floorWhat": "kit items",
+"ceilWhat": "kit items",
+"floorTri": [
+-53.57,
+2.79,
+-109.02,
+-46.43,
+2.79,
+-109.02,
+-46.43,
+2.79,
+-111.01
+],
+"ceilTri": [
+-54.05,
+5.59,
+-111.49,
+-45.95,
+5.59,
+-111.49,
+-45.95,
+5.59,
+-104.51
+],
+"ceilAt": [
+-47.45,
+-109.38
+]
+},
+"xbh.19.xb_mod_sworn_house_established@4215191924.main.store": {
+"floor": 0.17,
+"ceiling": 2.51,
+"pieces": 7,
+"floorWhat": "kit items",
+"ceilWhat": "kit items",
+"floorTri": [
+-34.79,
+0.17,
+-104.46,
+-25.21,
+0.17,
+-104.46,
+-25.21,
+0.17,
+-111.54
+],
+"ceilTri": [
+-33.46,
+2.51,
+-110.4,
+-26.55,
+2.51,
+-110.4,
+-26.55,
+2.51,
+-108.19
+],
+"ceilAt": [
+-27.42,
+-109.03
+]
+},
+"xbh.19.xb_mod_sworn_house_established@4215191924.main.kitchen": {
+"floor": 0.17,
+"ceiling": 2.51,
+"pieces": 4,
+"floorWhat": "kit items",
+"ceilWhat": "kit items",
+"floorTri": [
+-34.79,
+0.17,
+-111.54,
+-34.79,
+0.17,
+-104.46,
+-25.21,
+0.17,
+-111.54
+],
+"ceilTri": [
+-33.46,
+2.51,
+-108.19,
+-33.46,
+2.51,
+-110.4,
+-26.55,
+2.51,
+-108.19
+],
+"ceilAt": [
+-31.48,
+-109.03
+]
+},
+"xbh.19.xb_mod_sworn_house_established@4215191924.main.living": {
+"floor": 2.76,
+"ceiling": 5.43,
+"pieces": 7,
+"floorWhat": "kit items",
+"ceilWhat": "kit items",
+"floorTri": [
+-33.46,
+2.76,
+-110.4,
+-33.46,
+2.76,
+-108.19,
+-26.55,
+2.76,
+-110.4
+],
+"ceilTri": [
+-33.94,
+5.43,
+-110.88,
+-26.07,
+5.43,
+-110.88,
+-26.07,
+5.43,
+-105.12
+],
+"ceilAt": [
+-31.12,
+-109.09
+]
+},
+"xbh.19.xb_mod_sworn_house_established@4215191924.main.dormitory": {
+"floor": 2.76,
+"ceiling": 5.43,
+"pieces": 7,
+"floorWhat": "kit items",
+"ceilWhat": "kit items",
+"floorTri": [
+-33.46,
+2.76,
+-108.19,
+-26.55,
+2.76,
+-108.19,
+-26.55,
+2.76,
+-110.4
+],
+"ceilTri": [
+-33.94,
+5.43,
+-110.88,
+-26.07,
+5.43,
+-110.88,
+-26.07,
+5.43,
+-105.12
+],
+"ceilAt": [
+-27.53,
+-109.09
+]
+},
+"xbh.20.xb_mod_sworn_hut_established@2469298672.main.cottage": {
+"floor": 0.23,
+"ceiling": 2.59,
+"pieces": 6,
+"floorWhat": "kit items",
+"ceilWhat": "kit items",
+"floorTri": [
+-12.89,
+0.23,
+-105.46,
+-7.11,
+0.23,
+-105.46,
+-7.11,
+0.23,
+-110.54
+],
+"ceilTri": [
+-12.52,
+2.59,
+-110.2,
+-7.48,
+2.59,
+-110.2,
+-7.48,
+2.59,
+-105.8
+],
+"ceilAt": [
+-9.07,
+-108.78
+]
+},
+"xbh.21.xb_mod_sworn_caves_established@2469298672.cell_0_0": {
+"floor": 0.25,
+"ceiling": 2.63,
+"pieces": 4,
+"floorWhat": "kit items",
+"ceilWhat": "kit items",
+"floorTri": [
+6.58,
+0.25,
+-106,
+9.71,
+0.25,
+-106,
+9.71,
+0.25,
+-110.19
+],
+"ceilTri": [
+3.99,
+2.63,
+-106.01,
+3.99,
+2.63,
+-111.68,
+16.01,
+2.63,
+-106.01
+],
+"ceilAt": [
+8.86,
+-108.91
+]
+},
+"xbh.21.xb_mod_sworn_caves_established@2469298672.cell_0_1": {
+"floor": 0.25,
+"ceiling": 2.63,
+"pieces": 6,
+"floorWhat": "kit items",
+"ceilWhat": "kit items",
+"floorTri": [
+10.29,
+0.25,
+-106,
+13.42,
+0.25,
+-106,
+13.42,
+0.25,
+-110.19
+],
+"ceilTri": [
+3.99,
+2.63,
+-111.68,
+16.01,
+2.63,
+-111.68,
+16.01,
+2.63,
+-106.01
+],
+"ceilAt": [
+12.57,
+-108.91
+]
+},
+"xbh.22.xb_mod_sworn_caves_established@4215191924.cell_0_0": {
+"floor": 0.19,
+"ceiling": 2.57,
+"pieces": 4,
+"floorWhat": "kit items",
+"ceilWhat": "kit items",
+"floorTri": [
+28.58,
+0.19,
+-106.08,
+31.42,
+0.19,
+-106.08,
+31.42,
+0.19,
+-110.12
+],
+"ceilTri": [
+25.99,
+2.57,
+-111.61,
+34.01,
+2.57,
+-111.61,
+34.01,
+2.57,
+-106.09
+],
+"ceilAt": [
+30.65,
+-108.88
+]
+},
+"xbh.22.xb_mod_sworn_caves_established@4215191924.cell_1_0": {
+"floor": 3.37,
+"ceiling": 5.77,
+"pieces": 6,
+"floorWhat": "kit items",
+"ceilWhat": "kit items",
+"floorTri": [
+25.99,
+3.37,
+-106.09,
+34.01,
+3.37,
+-106.09,
+34.01,
+3.37,
+-111.61
+],
+"ceilTri": [
+25.99,
+5.77,
+-111.61,
+34.01,
+5.77,
+-111.61,
+34.01,
+5.77,
+-106.09
+],
+"ceilAt": [
+30.65,
+-108.88
+]
+},
+"xbh.22.xb_mod_sworn_caves_established@4215191924.cell_2_0": {
+"floor": 6.57,
+"ceiling": 8.97,
+"pieces": 5,
+"floorWhat": "kit items",
+"ceilWhat": "kit items",
+"floorTri": [
+25.99,
+6.57,
+-106.09,
+34.01,
+6.57,
+-106.09,
+34.01,
+6.57,
+-111.61
+],
+"ceilTri": [
+25.99,
+8.97,
+-111.61,
+34.01,
+8.97,
+-111.61,
+34.01,
+8.97,
+-106.09
+],
+"ceilAt": [
+30.65,
+-108.88
+]
+},
+"xbh.23.xb_mod_sworn_windbreak_established@2469298672.tent": {
+"floor": 0.26,
+"ceiling": 2.54,
+"pieces": 10,
+"floorWhat": "kit items",
+"ceilWhat": "kit items",
+"floorTri": [
+45.35,
+0.26,
+-105.73,
+54.65,
+0.26,
+-105.73,
+54.65,
+0.26,
+-110.27
+],
+"ceilTri": [
+45.04,
+2.71,
+-107.98,
+45.04,
+2.45,
+-109.35,
+54.96,
+2.71,
+-107.98
+],
+"ceilAt": [
+47.9,
+-108.89
+]
+},
+"xbh.24.xb_mod_ninth_hold_established@2998687617.main.store": {
+"floor": 0.28,
+"ceiling": 2.84,
+"pieces": 7,
+"floorWhat": "kit items",
+"ceilWhat": "kit items",
+"floorTri": [
+-36.31,
+0.28,
+-139.24,
+-26.69,
+0.28,
+-139.24,
+-26.69,
+0.28,
+-148.76
+],
+"ceilTri": [
+-34.23,
+2.84,
+-143.35,
+-27.68,
+2.84,
+-143.35,
+-27.68,
+2.84,
+-141.37
+],
+"ceilAt": [
+-29.53,
+-143.24
+]
+},
+"xbh.24.xb_mod_ninth_hold_established@2998687617.main.barracks": {
+"floor": 0.28,
+"ceiling": 2.84,
+"pieces": 5,
+"floorWhat": "kit items",
+"ceilWhat": "kit items",
+"floorTri": [
+-36.31,
+0.28,
+-148.76,
+-36.31,
+0.28,
+-139.24,
+-26.69,
+0.28,
+-148.76
+],
+"ceilTri": [
+-34.98,
+2.84,
+-147.44,
+-27.68,
+2.84,
+-147.44,
+-27.68,
+2.84,
+-143.35
+],
+"ceilAt": [
+-29.53,
+-146.64
+]
+},
+"xbh.24.xb_mod_ninth_hold_established@2998687617.main.dormitory": {
+"floor": 3.09,
+"ceiling": 5.63,
+"pieces": 11,
+"floorWhat": "kit items",
+"ceilWhat": "kit items",
+"floorTri": [
+-34.98,
+3.09,
+-143.35,
+-27.68,
+3.09,
+-143.35,
+-27.68,
+3.09,
+-147.44
+],
+"ceilTri": [
+-34.98,
+5.63,
+-146.69,
+-28.02,
+5.63,
+-146.69,
+-28.02,
+5.63,
+-140.56
+],
+"ceilAt": [
+-29.66,
+-143.83
+]
+},
+"xbh.24.xb_mod_ninth_hold_established@2998687617.main.store2": {
+"floor": 3.09,
+"ceiling": 5.63,
+"pieces": 6,
+"floorWhat": "kit items",
+"ceilWhat": "kit items",
+"floorTri": [
+-34.98,
+3.09,
+-147.44,
+-34.98,
+3.09,
+-143.35,
+-27.68,
+3.09,
+-147.44
+],
+"ceilTri": [
+-30.43,
+5.63,
+-146.69,
+-30.43,
+5.63,
+-147.39,
+-28.02,
+5.63,
+-146.69
+],
+"ceilAt": [
+-29.66,
+-146.84
+]
+},
+"xbh.24.xb_mod_ninth_hold_established@2998687617.main.hall": {
+"floor": 5.88,
+"ceiling": 8.78,
+"pieces": 11,
+"floorWhat": "kit items",
+"ceilWhat": "kit items",
+"floorTri": [
+-34.98,
+5.88,
+-146.69,
+-34.98,
+5.88,
+-140.56,
+-28.02,
+5.88,
+-146.69
+],
+"ceilTri": [
+-35.46,
+8.78,
+-147.92,
+-27.54,
+8.78,
+-147.92,
+-27.54,
+8.78,
+-140.08
+],
+"ceilAt": [
+-29.91,
+-145.57
+]
+},
+"xbh.25.xb_mod_ninth_hold_established@284730928.main.store": {
+"floor": 0.27,
+"ceiling": 2.97,
+"pieces": 9,
+"floorWhat": "kit items",
+"ceilWhat": "kit items",
+"floorTri": [
+-16.24,
+0.27,
+-139.24,
+-4.76,
+0.27,
+-139.24,
+-4.76,
+0.27,
+-148.76
+],
+"ceilTri": [
+-13.65,
+2.97,
+-143.1,
+-5.82,
+2.97,
+-143.1,
+-5.82,
+2.97,
+-141.12
+],
+"ceilAt": [
+-7.99,
+-143.05
+]
+},
+"xbh.25.xb_mod_ninth_hold_established@284730928.main.barracks": {
+"floor": 0.27,
+"ceiling": 2.97,
+"pieces": 6,
+"floorWhat": "kit items",
+"ceilWhat": "kit items",
+"floorTri": [
+-16.24,
+0.27,
+-148.76,
+-16.24,
+0.27,
+-139.24,
+-4.76,
+0.27,
+-148.76
+],
+"ceilTri": [
+-14.4,
+2.97,
+-147.13,
+-5.82,
+2.97,
+-147.13,
+-5.82,
+2.97,
+-143.1
+],
+"ceilAt": [
+-7.99,
+-146.35
+]
+},
+"xbh.25.xb_mod_ninth_hold_established@284730928.main.dormitory": {
+"floor": 3.22,
+"ceiling": 5.78,
+"pieces": 10,
+"floorWhat": "kit items",
+"ceilWhat": "kit items",
+"floorTri": [
+-14.4,
+3.22,
+-147.13,
+-14.4,
+3.22,
+-143.1,
+-5.82,
+3.22,
+-147.13
+],
+"ceilTri": [
+-14.39,
+5.78,
+-146.38,
+-6.23,
+5.78,
+-146.38,
+-6.23,
+5.78,
+-140.56
+],
+"ceilAt": [
+-9.93,
+-145.26
+]
+},
+"xbh.25.xb_mod_ninth_hold_established@284730928.main.store2": {
+"floor": 3.22,
+"ceiling": 5.78,
+"pieces": 6,
+"floorWhat": "kit items",
+"ceilWhat": "kit items",
+"floorTri": [
+-14.4,
+3.22,
+-143.1,
+-5.82,
+3.22,
+-143.1,
+-5.82,
+3.22,
+-147.13
+],
+"ceilTri": [
+-14.39,
+5.78,
+-146.38,
+-6.23,
+5.78,
+-146.38,
+-6.23,
+5.78,
+-140.56
+],
+"ceilAt": [
+-6.47,
+-145.26
+]
+},
+"xbh.25.xb_mod_ninth_hold_established@284730928.main.dormitory2": {
+"floor": 6.03,
+"ceiling": 8.79,
+"pieces": 9,
+"floorWhat": "kit items",
+"ceilWhat": "kit items",
+"floorTri": [
+-14.39,
+6.03,
+-146.38,
+-14.39,
+6.03,
+-140.56,
+-6.23,
+6.03,
+-146.38
+],
+"ceilTri": [
+-14.4,
+8.79,
+-144.58,
+-14.4,
+8.79,
+-147.13,
+-6.6,
+8.79,
+-144.58
+],
+"ceilAt": [
+-10.15,
+-145.35
+]
+},
+"xbh.25.xb_mod_ninth_hold_established@284730928.main.store3": {
+"floor": 6.03,
+"ceiling": 8.79,
+"pieces": 6,
+"floorWhat": "kit items",
+"ceilWhat": "kit items",
+"floorTri": [
+-14.39,
+6.03,
+-140.56,
+-6.23,
+6.03,
+-140.56,
+-6.23,
+6.03,
+-146.38
+],
+"ceilTri": [
+-14.4,
+8.79,
+-147.13,
+-6.6,
+8.79,
+-147.13,
+-6.6,
+8.79,
+-144.58
+],
+"ceilAt": [
+-6.85,
+-145.35
+]
+},
+"xbh.25.xb_mod_ninth_hold_established@284730928.main.hall": {
+"floor": 9.04,
+"ceiling": 12.08,
+"pieces": 11,
+"floorWhat": "kit items",
+"ceilWhat": "kit items",
+"floorTri": [
+-14.4,
+9.04,
+-144.58,
+-6.6,
+9.04,
+-144.58,
+-6.6,
+9.04,
+-147.13
+],
+"ceilTri": [
+-14.88,
+12.08,
+-147.61,
+-6.12,
+12.08,
+-147.61,
+-6.12,
+12.08,
+-140.39
+],
+"ceilAt": [
+-8.72,
+-145.43
+]
+},
+"xbh.26.xb_mod_ninth_hold_established@2237877675.main.store": {
+"floor": 0.29,
+"ceiling": 2.84,
+"pieces": 8,
+"floorWhat": "kit items",
+"ceilWhat": "kit items",
+"floorTri": [
+4.97,
+0.29,
+-149.03,
+4.97,
+0.29,
+-138.97,
+16.02,
+0.29,
+-149.03
+],
+"ceilTri": [
+6.41,
+2.84,
+-144.09,
+6.41,
+2.84,
+-147.66,
+14.98,
+2.84,
+-144.09
+],
+"ceilAt": [
+8.33,
+-145.53
+]
+},
+"xbh.26.xb_mod_ninth_hold_established@2237877675.main.barracks": {
+"floor": 0.29,
+"ceiling": 2.84,
+"pieces": 9,
+"floorWhat": "kit items",
+"ceilWhat": "kit items",
+"floorTri": [
+4.97,
+0.29,
+-138.97,
+16.02,
+0.29,
+-138.97,
+16.02,
+0.29,
+-149.03
+],
+"ceilTri": [
+6.41,
+2.84,
+-147.66,
+14.98,
+2.84,
+-147.66,
+14.98,
+2.84,
+-144.09
+],
+"ceilAt": [
+13.54,
+-145.53
+]
+},
+"xbh.26.xb_mod_ninth_hold_established@2237877675.main.dormitory": {
+"floor": 3.09,
+"ceiling": 5.68,
+"pieces": 11,
+"floorWhat": "kit items",
+"ceilWhat": "kit items",
+"floorTri": [
+6.41,
+3.09,
+-144.09,
+14.98,
+3.09,
+-144.09,
+14.98,
+3.09,
+-147.66
+],
+"ceilTri": [
+6.41,
+5.68,
+-146.91,
+14.59,
+5.68,
+-146.91,
+14.59,
+5.68,
+-140.34
+],
+"ceilAt": [
+10.87,
+-145.58
+]
+},
+"xbh.26.xb_mod_ninth_hold_established@2237877675.main.store2": {
+"floor": 3.09,
+"ceiling": 5.68,
+"pieces": 7,
+"floorWhat": "kit items",
+"ceilWhat": "kit items",
+"floorTri": [
+6.41,
+3.09,
+-144.09,
+14.98,
+3.09,
+-144.09,
+14.98,
+3.09,
+-147.66
+],
+"ceilTri": [
+6.41,
+5.68,
+-146.91,
+14.59,
+5.68,
+-146.91,
+14.59,
+5.68,
+-140.34
+],
+"ceilAt": [
+14.33,
+-145.58
+]
+},
+"xbh.26.xb_mod_ninth_hold_established@2237877675.main.hall": {
+"floor": 5.93,
+"ceiling": 8.99,
+"pieces": 11,
+"floorWhat": "kit items",
+"ceilWhat": "kit items",
+"floorTri": [
+6.41,
+5.93,
+-146.91,
+6.41,
+5.93,
+-140.34,
+14.59,
+5.93,
+-146.91
+],
+"ceilTri": [
+5.93,
+8.99,
+-148.15,
+15.07,
+8.99,
+-148.15,
+15.07,
+8.99,
+-139.85
+],
+"ceilAt": [
+12.37,
+-145.68
+]
+},
+"xbh.27.xb_mod_ninth_hold_established@215614606.main.store": {
+"floor": 0.29,
+"ceiling": 2.83,
+"pieces": 7,
+"floorWhat": "kit items",
+"ceilWhat": "kit items",
+"floorTri": [
+25.85,
+0.29,
+-148.79,
+25.85,
+0.29,
+-139.21,
+37.15,
+0.29,
+-148.79
+],
+"ceilTri": [
+27.3,
+2.83,
+-144.33,
+27.3,
+2.83,
+-147.46,
+36.09,
+2.83,
+-144.33
+],
+"ceilAt": [
+29.27,
+-145.45
+]
+},
+"xbh.27.xb_mod_ninth_hold_established@215614606.main.barracks": {
+"floor": 0.29,
+"ceiling": 2.83,
+"pieces": 9,
+"floorWhat": "kit items",
+"ceilWhat": "kit items",
+"floorTri": [
+25.85,
+0.29,
+-139.21,
+37.15,
+0.29,
+-139.21,
+37.15,
+0.29,
+-148.79
+],
+"ceilTri": [
+27.3,
+2.83,
+-147.46,
+36.09,
+2.83,
+-147.46,
+36.09,
+2.83,
+-144.33
+],
+"ceilAt": [
+34.62,
+-145.45
+]
+},
+"xbh.27.xb_mod_ninth_hold_established@215614606.main.dormitory": {
+"floor": 3.08,
+"ceiling": 5.59,
+"pieces": 11,
+"floorWhat": "kit items",
+"ceilWhat": "kit items",
+"floorTri": [
+27.3,
+3.08,
+-144.33,
+36.09,
+3.08,
+-144.33,
+36.09,
+3.08,
+-147.46
+],
+"ceilTri": [
+27.3,
+5.59,
+-146.71,
+35.89,
+5.59,
+-146.71,
+35.89,
+5.59,
+-140.37
+],
+"ceilAt": [
+31.88,
+-145.49
+]
+},
+"xbh.27.xb_mod_ninth_hold_established@215614606.main.store2": {
+"floor": 3.08,
+"ceiling": 5.59,
+"pieces": 7,
+"floorWhat": "kit items",
+"ceilWhat": "kit items",
+"floorTri": [
+27.3,
+3.08,
+-144.33,
+36.09,
+3.08,
+-144.33,
+36.09,
+3.08,
+-147.46
+],
+"ceilTri": [
+27.3,
+5.59,
+-146.71,
+35.89,
+5.59,
+-146.71,
+35.89,
+5.59,
+-140.37
+],
+"ceilAt": [
+35.43,
+-145.49
+]
+},
+"xbh.27.xb_mod_ninth_hold_established@215614606.main.dormitory2": {
+"floor": 5.84,
+"ceiling": 8.38,
+"pieces": 10,
+"floorWhat": "kit items",
+"ceilWhat": "kit items",
+"floorTri": [
+27.3,
+5.84,
+-146.71,
+27.3,
+5.84,
+-140.37,
+35.89,
+5.84,
+-146.71
+],
+"ceilTri": [
+27.3,
+8.38,
+-147.46,
+35.7,
+8.38,
+-147.46,
+35.7,
+8.38,
+-143.42
+],
+"ceilAt": [
+31.77,
+-145.54
+]
+},
+"xbh.27.xb_mod_ninth_hold_established@215614606.main.store3": {
+"floor": 5.84,
+"ceiling": 8.38,
+"pieces": 6,
+"floorWhat": "kit items",
+"ceilWhat": "kit items",
+"floorTri": [
+27.3,
+5.84,
+-140.37,
+35.89,
+5.84,
+-140.37,
+35.89,
+5.84,
+-146.71
+],
+"ceilTri": [
+27.3,
+8.38,
+-147.46,
+35.7,
+8.38,
+-147.46,
+35.7,
+8.38,
+-143.42
+],
+"ceilAt": [
+35.24,
+-145.54
+]
+},
+"xbh.27.xb_mod_ninth_hold_established@215614606.main.hall": {
+"floor": 8.63,
+"ceiling": 11.35,
+"pieces": 12,
+"floorWhat": "kit items",
+"ceilWhat": "kit items",
+"floorTri": [
+27.3,
+8.63,
+-143.42,
+35.7,
+8.63,
+-143.42,
+35.7,
+8.63,
+-147.46
+],
+"ceilTri": [
+26.82,
+11.35,
+-147.94,
+36.18,
+11.35,
+-147.94,
+36.18,
+11.35,
+-140.06
+],
+"ceilAt": [
+33.42,
+-145.58
+]
+},
+"xbh.28.xb_mod_raider_windbreak_foothold@2744321642.tent": {
+"floor": 0.37,
+"ceiling": 2.48,
+"pieces": 6,
+"floorWhat": "kit items",
+"ceilWhat": "kit items",
+"floorTri": [
+-32.99,
+0.37,
+-178.23,
+-27.01,
+0.37,
+-178.23,
+-27.01,
+0.37,
+-182.17
+],
+"ceilTri": [
+-33.29,
+2.62,
+-180.18,
+-33.29,
+2.38,
+-181.4,
+-26.7,
+2.62,
+-180.18
+],
+"ceilAt": [
+-31.33,
+-180.87
+]
+},
+"xbh.29.xb_mod_raider_windbreak_established@2744321642.tent": {
+"floor": 0.37,
+"ceiling": 2.48,
+"pieces": 6,
+"floorWhat": "kit items",
+"ceilWhat": "kit items",
+"floorTri": [
+-12.99,
+0.37,
+-178.23,
+-7.01,
+0.37,
+-178.23,
+-7.01,
+0.37,
+-182.17
+],
+"ceilTri": [
+-13.3,
+2.62,
+-180.18,
+-13.3,
+2.38,
+-181.4,
+-6.7,
+2.62,
+-180.18
+],
+"ceilAt": [
+-11.33,
+-180.87
+]
+},
+"xbh.30.xb_mod_raider_windbreak_surge@2744321642.tent": {
+"floor": 0.37,
+"ceiling": 2.48,
+"pieces": 6,
+"floorWhat": "kit items",
+"ceilWhat": "kit items",
+"floorTri": [
+7.01,
+0.37,
+-178.23,
+12.99,
+0.37,
+-178.23,
+12.99,
+0.37,
+-182.17
+],
+"ceilTri": [
+6.7,
+2.62,
+-180.18,
+6.7,
+2.38,
+-181.4,
+13.3,
+2.62,
+-180.18
+],
+"ceilAt": [
+8.67,
+-180.87
+]
+},
+"xbh.31.xb_mod_sworn_house_foothold@2469298672.main.store": {
+"floor": 0.23,
+"ceiling": 2.54,
+"pieces": 6,
+"floorWhat": "kit items",
+"ceilWhat": "kit items",
+"floorTri": [
+-34.72,
+0.23,
+-218.3,
+-34.72,
+0.23,
+-210.1,
+-25.27,
+0.23,
+-218.3
+],
+"ceilTri": [
+-33.57,
+2.54,
+-214.97,
+-33.57,
+2.54,
+-217.21,
+-26.43,
+2.54,
+-214.97
+],
+"ceilAt": [
+-31.35,
+-215.5
+]
+},
+"xbh.31.xb_mod_sworn_house_foothold@2469298672.main.kitchen": {
+"floor": 0.23,
+"ceiling": 2.54,
+"pieces": 7,
+"floorWhat": "kit items",
+"ceilWhat": "kit items",
+"floorTri": [
+-34.72,
+0.23,
+-210.1,
+-25.27,
+0.23,
+-210.1,
+-25.27,
+0.23,
+-218.3
+],
+"ceilTri": [
+-33.57,
+2.54,
+-217.21,
+-26.43,
+2.54,
+-217.21,
+-26.43,
+2.54,
+-214.97
+],
+"ceilAt": [
+-27.27,
+-215.5
+]
+},
+"xbh.31.xb_mod_sworn_house_foothold@2469298672.main.living": {
+"floor": 2.79,
+"ceiling": 5.59,
+"pieces": 8,
+"floorWhat": "kit items",
+"ceilWhat": "kit items",
+"floorTri": [
+-33.57,
+2.79,
+-214.97,
+-26.43,
+2.79,
+-214.97,
+-26.43,
+2.79,
+-217.21
+],
+"ceilTri": [
+-34.05,
+5.59,
+-217.69,
+-25.95,
+5.59,
+-217.69,
+-25.95,
+5.59,
+-210.71
+],
+"ceilAt": [
+-31.15,
+-215.58
+]
+},
+"xbh.31.xb_mod_sworn_house_foothold@2469298672.main.dormitory": {
+"floor": 2.79,
+"ceiling": 5.59,
+"pieces": 8,
+"floorWhat": "kit items",
+"ceilWhat": "kit items",
+"floorTri": [
+-33.57,
+2.79,
+-214.97,
+-26.43,
+2.79,
+-214.97,
+-26.43,
+2.79,
+-217.21
+],
+"ceilTri": [
+-34.05,
+5.59,
+-217.69,
+-25.95,
+5.59,
+-217.69,
+-25.95,
+5.59,
+-210.71
+],
+"ceilAt": [
+-27.45,
+-215.58
+]
+},
+"xbh.32.xb_mod_sworn_house_established@2469298672.main.store": {
+"floor": 0.23,
+"ceiling": 2.54,
+"pieces": 6,
+"floorWhat": "kit items",
+"ceilWhat": "kit items",
+"floorTri": [
+-14.73,
+0.23,
+-218.3,
+-14.73,
+0.23,
+-210.1,
+-5.28,
+0.23,
+-218.3
+],
+"ceilTri": [
+-13.57,
+2.54,
+-215.22,
+-13.57,
+2.54,
+-217.21,
+-6.43,
+2.54,
+-215.22
+],
+"ceilAt": [
+-11.35,
+-215.5
+]
+},
+"xbh.32.xb_mod_sworn_house_established@2469298672.main.kitchen": {
+"floor": 0.23,
+"ceiling": 2.54,
+"pieces": 7,
+"floorWhat": "kit items",
+"ceilWhat": "kit items",
+"floorTri": [
+-14.73,
+0.23,
+-210.1,
+-5.28,
+0.23,
+-210.1,
+-5.28,
+0.23,
+-218.3
+],
+"ceilTri": [
+-13.57,
+2.54,
+-217.21,
+-6.43,
+2.54,
+-217.21,
+-6.43,
+2.54,
+-215.22
+],
+"ceilAt": [
+-7.27,
+-215.5
+]
+},
+"xbh.32.xb_mod_sworn_house_established@2469298672.main.living": {
+"floor": 2.79,
+"ceiling": 5.59,
+"pieces": 8,
+"floorWhat": "kit items",
+"ceilWhat": "kit items",
+"floorTri": [
+-13.57,
+2.79,
+-215.22,
+-6.43,
+2.79,
+-215.22,
+-6.43,
+2.79,
+-217.21
+],
+"ceilTri": [
+-14.05,
+5.59,
+-217.69,
+-5.95,
+5.59,
+-217.69,
+-5.95,
+5.59,
+-210.71
+],
+"ceilAt": [
+-11.15,
+-215.58
+]
+},
+"xbh.32.xb_mod_sworn_house_established@2469298672.main.dormitory": {
+"floor": 2.79,
+"ceiling": 5.59,
+"pieces": 8,
+"floorWhat": "kit items",
+"ceilWhat": "kit items",
+"floorTri": [
+-13.57,
+2.79,
+-215.22,
+-6.43,
+2.79,
+-215.22,
+-6.43,
+2.79,
+-217.21
+],
+"ceilTri": [
+-14.05,
+5.59,
+-217.69,
+-5.95,
+5.59,
+-217.69,
+-5.95,
+5.59,
+-210.71
+],
+"ceilAt": [
+-7.45,
+-215.58
+]
+},
+"xbh.33.xb_mod_sworn_house_surge@2469298672.main.store": {
+"floor": 0.23,
+"ceiling": 2.54,
+"pieces": 6,
+"floorWhat": "kit items",
+"ceilWhat": "kit items",
+"floorTri": [
+5.28,
+0.23,
+-218.3,
+5.28,
+0.23,
+-210.1,
+14.73,
+0.23,
+-218.3
+],
+"ceilTri": [
+7.18,
+2.54,
+-214.21,
+7.18,
+2.54,
+-215.97,
+13.57,
+2.54,
+-214.21
+],
+"ceilAt": [
+8.65,
+-215.5
+]
+},
+"xbh.33.xb_mod_sworn_house_surge@2469298672.main.kitchen": {
+"floor": 0.23,
+"ceiling": 2.54,
+"pieces": 7,
+"floorWhat": "kit items",
+"ceilWhat": "kit items",
+"floorTri": [
+5.28,
+0.23,
+-210.1,
+14.73,
+0.23,
+-210.1,
+14.73,
+0.23,
+-218.3
+],
+"ceilTri": [
+7.18,
+2.54,
+-215.97,
+13.57,
+2.54,
+-215.97,
+13.57,
+2.54,
+-214.21
+],
+"ceilAt": [
+12.73,
+-215.5
+]
+},
+"xbh.33.xb_mod_sworn_house_surge@2469298672.main.living": {
+"floor": 2.79,
+"ceiling": 5.59,
+"pieces": 8,
+"floorWhat": "kit items",
+"ceilWhat": "kit items",
+"floorTri": [
+7.18,
+2.79,
+-215.97,
+7.18,
+2.79,
+-214.21,
+13.57,
+2.79,
+-215.97
+],
+"ceilTri": [
+5.95,
+5.59,
+-217.69,
+14.05,
+5.59,
+-217.69,
+14.05,
+5.59,
+-210.71
+],
+"ceilAt": [
+8.85,
+-215.58
+]
+},
+"xbh.33.xb_mod_sworn_house_surge@2469298672.main.dormitory": {
+"floor": 2.79,
+"ceiling": 5.59,
+"pieces": 8,
+"floorWhat": "kit items",
+"ceilWhat": "kit items",
+"floorTri": [
+7.18,
+2.79,
+-214.21,
+13.57,
+2.79,
+-214.21,
+13.57,
+2.79,
+-215.97
+],
+"ceilTri": [
+5.95,
+5.59,
+-217.69,
+14.05,
+5.59,
+-217.69,
+14.05,
+5.59,
+-210.71
+],
+"ceilAt": [
+12.55,
+-215.58
+]
+},
+"xbh.34.xb_mod_ninth_windbreak_foothold@2998687617.tent": {
+"floor": 0.31,
+"ceiling": 2.59,
+"pieces": 14,
+"floorWhat": "kit items",
+"ceilWhat": "kit items",
+"floorTri": [
+-36.75,
+0.31,
+-247.61,
+-26.25,
+0.31,
+-247.61,
+-26.25,
+0.31,
+-252.79
+],
+"ceilTri": [
+-37.05,
+2.76,
+-250.18,
+-37.05,
+2.5,
+-251.72,
+-25.95,
+2.76,
+-250.18
+],
+"ceilAt": [
+-33.87,
+-251.21
+]
+},
+"xbh.35.xb_mod_ninth_hold_established@2998687617.main.store": {
+"floor": 0.28,
+"ceiling": 2.84,
+"pieces": 9,
+"floorWhat": "kit items",
+"ceilWhat": "kit items",
+"floorTri": [
+-15.31,
+0.28,
+-245.43,
+-5.69,
+0.28,
+-245.43,
+-5.69,
+0.28,
+-254.96
+],
+"ceilTri": [
+-13.23,
+2.84,
+-249.55,
+-6.68,
+2.84,
+-249.55,
+-6.68,
+2.84,
+-247.57
+],
+"ceilAt": [
+-8.53,
+-249.44
+]
+},
+"xbh.35.xb_mod_ninth_hold_established@2998687617.main.barracks": {
+"floor": 0.28,
+"ceiling": 2.84,
+"pieces": 6,
+"floorWhat": "kit items",
+"ceilWhat": "kit items",
+"floorTri": [
+-15.31,
+0.28,
+-254.96,
+-15.31,
+0.28,
+-245.43,
+-5.69,
+0.28,
+-254.96
+],
+"ceilTri": [
+-13.98,
+2.84,
+-253.64,
+-6.68,
+2.84,
+-253.64,
+-6.68,
+2.84,
+-249.55
+],
+"ceilAt": [
+-8.53,
+-252.84
+]
+},
+"xbh.35.xb_mod_ninth_hold_established@2998687617.main.dormitory": {
+"floor": 3.09,
+"ceiling": 5.63,
+"pieces": 10,
+"floorWhat": "kit items",
+"ceilWhat": "kit items",
+"floorTri": [
+-13.98,
+3.09,
+-249.55,
+-6.68,
+3.09,
+-249.55,
+-6.68,
+3.09,
+-253.64
+],
+"ceilTri": [
+-13.98,
+5.63,
+-252.89,
+-7.02,
+5.63,
+-252.89,
+-7.02,
+5.63,
+-246.76
+],
+"ceilAt": [
+-8.66,
+-250.03
+]
+},
+"xbh.35.xb_mod_ninth_hold_established@2998687617.main.store2": {
+"floor": 3.09,
+"ceiling": 5.63,
+"pieces": 6,
+"floorWhat": "kit items",
+"ceilWhat": "kit items",
+"floorTri": [
+-13.98,
+3.09,
+-253.64,
+-13.98,
+3.09,
+-249.55,
+-6.68,
+3.09,
+-253.64
+],
+"ceilTri": [
+-9.43,
+5.63,
+-252.89,
+-9.43,
+5.63,
+-253.59,
+-7.02,
+5.63,
+-252.89
+],
+"ceilAt": [
+-8.66,
+-253.04
+]
+},
+"xbh.35.xb_mod_ninth_hold_established@2998687617.main.hall": {
+"floor": 5.88,
+"ceiling": 8.78,
+"pieces": 11,
+"floorWhat": "kit items",
+"ceilWhat": "kit items",
+"floorTri": [
+-13.98,
+5.88,
+-252.89,
+-13.98,
+5.88,
+-246.76,
+-7.02,
+5.88,
+-252.89
+],
+"ceilTri": [
+-14.46,
+8.78,
+-254.12,
+-6.54,
+8.78,
+-254.12,
+-6.54,
+8.78,
+-246.28
+],
+"ceilAt": [
+-8.91,
+-251.77
+]
+},
+"xbh.36.xb_mod_ninth_hold_surge@2998687617.main.store": {
+"floor": 0.28,
+"ceiling": 2.84,
+"pieces": 7,
+"floorWhat": "kit items",
+"ceilWhat": "kit items",
+"floorTri": [
+5.69,
+0.28,
+-245.43,
+15.31,
+0.28,
+-245.43,
+15.31,
+0.28,
+-254.96
+],
+"ceilTri": [
+7.77,
+2.84,
+-249.55,
+14.32,
+2.84,
+-249.55,
+14.32,
+2.84,
+-247.57
+],
+"ceilAt": [
+12.47,
+-249.44
+]
+},
+"xbh.36.xb_mod_ninth_hold_surge@2998687617.main.barracks": {
+"floor": 0.28,
+"ceiling": 2.84,
+"pieces": 6,
+"floorWhat": "kit items",
+"ceilWhat": "kit items",
+"floorTri": [
+5.69,
+0.28,
+-254.96,
+5.69,
+0.28,
+-245.43,
+15.31,
+0.28,
+-254.96
+],
+"ceilTri": [
+7.02,
+2.84,
+-253.64,
+14.32,
+2.84,
+-253.64,
+14.32,
+2.84,
+-249.55
+],
+"ceilAt": [
+12.47,
+-252.84
+]
+},
+"xbh.36.xb_mod_ninth_hold_surge@2998687617.main.dormitory": {
+"floor": 3.09,
+"ceiling": 5.63,
+"pieces": 10,
+"floorWhat": "kit items",
+"ceilWhat": "kit items",
+"floorTri": [
+7.02,
+3.09,
+-249.55,
+14.32,
+3.09,
+-249.55,
+14.32,
+3.09,
+-253.64
+],
+"ceilTri": [
+7.02,
+5.63,
+-252.89,
+13.98,
+5.63,
+-252.89,
+13.98,
+5.63,
+-246.76
+],
+"ceilAt": [
+12.34,
+-250.03
+]
+},
+"xbh.36.xb_mod_ninth_hold_surge@2998687617.main.store2": {
+"floor": 3.09,
+"ceiling": 5.63,
+"pieces": 6,
+"floorWhat": "kit items",
+"ceilWhat": "kit items",
+"floorTri": [
+7.02,
+3.09,
+-253.64,
+7.02,
+3.09,
+-249.55,
+14.32,
+3.09,
+-253.64
+],
+"ceilTri": [
+11.32,
+5.63,
+-252.89,
+11.32,
+5.63,
+-253.59,
+13.98,
+5.63,
+-252.89
+],
+"ceilAt": [
+12.34,
+-253.04
+]
+},
+"xbh.36.xb_mod_ninth_hold_surge@2998687617.main.hall": {
+"floor": 5.88,
+"ceiling": 8.78,
+"pieces": 11,
+"floorWhat": "kit items",
+"ceilWhat": "kit items",
+"floorTri": [
+7.02,
+5.88,
+-252.89,
+7.02,
+5.88,
+-246.76,
+13.98,
+5.88,
+-252.89
+],
+"ceilTri": [
+6.54,
+8.78,
+-254.12,
+14.46,
+8.78,
+-254.12,
+14.46,
+8.78,
+-246.28
+],
+"ceilAt": [
+12.09,
+-251.77
+]
+},
+"xbh.37.xb_dojo_established.dojo.hall": {
+"floor": 0.02,
+"ceiling": 3.95,
+"pieces": 13,
+"floorWhat": "kit items",
+"ceilWhat": "kit items",
+"floorTri": [
+-36.66,
+0.02,
+-526.36,
+-36.66,
+0.02,
+-513.24,
+-3.54,
+0.02,
+-526.36
+],
+"ceilTri": [
+-35.34,
+3.95,
+-520.33,
+-35.34,
+3.95,
+-525.82,
+-4.86,
+3.95,
+-520.33
+],
+"ceilAt": [
+-24.79,
+-522.49
+]
+},
+"xbh.37.xb_dojo_established.dojo.store": {
+"floor": 0.02,
+"ceiling": 3.95,
+"pieces": 9,
+"floorWhat": "kit items",
+"ceilWhat": "kit items",
+"floorTri": [
+-36.66,
+0.02,
+-526.36,
+-36.66,
+0.02,
+-513.24,
+-3.54,
+0.02,
+-526.36
+],
+"ceilTri": [
+-35.34,
+3.95,
+-520.33,
+-35.34,
+3.95,
+-525.82,
+-4.86,
+3.95,
+-520.33
+],
+"ceilAt": [
+-32.47,
+-522.49
+]
+},
+"xbh.37.xb_dojo_established.dojo.hall2": {
+"floor": 0.02,
+"ceiling": 3.95,
+"pieces": 13,
+"floorWhat": "kit items",
+"ceilWhat": "kit items",
+"floorTri": [
+-36.66,
+0.02,
+-526.36,
+-36.66,
+0.02,
+-513.24,
+-3.54,
+0.02,
+-526.36
+],
+"ceilTri": [
+-35.34,
+3.95,
+-525.82,
+-4.86,
+3.95,
+-525.82,
+-4.86,
+3.95,
+-520.33
+],
+"ceilAt": [
+-15.74,
+-522.49
+]
+},
+"xbh.37.xb_dojo_established.dojo.hall3": {
+"floor": 0.02,
+"ceiling": 3.95,
+"pieces": 11,
+"floorWhat": "kit items",
+"ceilWhat": "kit items",
+"floorTri": [
+-36.66,
+0.02,
+-513.24,
+-3.54,
+0.02,
+-513.24,
+-3.54,
+0.02,
+-526.36
+],
+"ceilTri": [
+-35.34,
+3.95,
+-525.82,
+-4.86,
+3.95,
+-525.82,
+-4.86,
+3.95,
+-520.33
+],
+"ceilAt": [
+-6.66,
+-522.49
+]
+},
+"xbh.37.xb_dojo_established.dojo.dormitory": {
+"floor": 4.2,
+"ceiling": 7.8,
+"pieces": 14,
+"floorWhat": "kit items",
+"ceilWhat": "kit items",
+"floorTri": [
+-35.34,
+4.2,
+-525.82,
+-35.34,
+4.2,
+-520.33,
+-4.86,
+4.2,
+-525.82
+],
+"ceilTri": [
+-35.89,
+7.8,
+-513.23,
+-35.89,
+7.8,
+-526.37,
+-4.31,
+7.8,
+-513.23
+],
+"ceilAt": [
+-29.65,
+-522.56
+]
+},
+"xbh.37.xb_dojo_established.dojo.dormitory2": {
+"floor": 4.2,
+"ceiling": 7.8,
+"pieces": 14,
+"floorWhat": "kit items",
+"ceilWhat": "kit items",
+"floorTri": [
+-35.34,
+4.2,
+-520.33,
+-4.86,
+4.2,
+-520.33,
+-4.86,
+4.2,
+-525.82
+],
+"ceilTri": [
+-35.89,
+7.8,
+-526.37,
+-4.31,
+7.8,
+-526.37,
+-4.31,
+7.8,
+-513.23
+],
+"ceilAt": [
+-21.81,
+-522.56
+]
+},
+"xbh.37.xb_dojo_established.dojo.study": {
+"floor": 4.2,
+"ceiling": 7.8,
+"pieces": 7,
+"floorWhat": "kit items",
+"ceilWhat": "kit items",
+"floorTri": [
+-35.34,
+4.2,
+-520.33,
+-4.86,
+4.2,
+-520.33,
+-4.86,
+4.2,
+-525.82
+],
+"ceilTri": [
+-35.89,
+7.8,
+-526.37,
+-4.31,
+7.8,
+-526.37,
+-4.31,
+7.8,
+-513.23
+],
+"ceilAt": [
+-16.84,
+-522.56
+]
+},
+"xbh.37.xb_dojo_established.dojo.dormitory3": {
+"floor": 4.2,
+"ceiling": 7.8,
+"pieces": 14,
+"floorWhat": "kit items",
+"ceilWhat": "kit items",
+"floorTri": [
+-34.29,
+4.2,
+-520.33,
+-34.29,
+4.2,
+-514.83,
+-4.86,
+4.2,
+-520.33
+],
+"ceilTri": [
+-35.89,
+7.8,
+-526.37,
+-4.31,
+7.8,
+-526.37,
+-4.31,
+7.8,
+-513.23
+],
+"ceilAt": [
+-7.8,
+-520.06
+]
+},
+"xbh.37.xb_dojo_established.dojo.store2": {
+"floor": 4.2,
+"ceiling": 7.8,
+"pieces": 7,
+"floorWhat": "kit items",
+"ceilWhat": "kit items",
+"floorTri": [
+-35.34,
+4.2,
+-520.33,
+-4.86,
+4.2,
+-520.33,
+-4.86,
+4.2,
+-525.82
+],
+"ceilTri": [
+-35.89,
+7.8,
+-526.37,
+-4.31,
+7.8,
+-526.37,
+-4.31,
+7.8,
+-513.23
+],
+"ceilAt": [
+-7.8,
+-524.91
+]
+},
+"xbh.38.xb_range_8_established.cell_0_0": {
+"floor": 0.02,
+"ceiling": 2.75,
+"pieces": 7,
+"floorWhat": "kit items",
+"ceilWhat": "kit items",
+"floorTri": [
+2.34,
+0.02,
+-522.86,
+2.34,
+0.02,
+-516.74,
+36.66,
+0.02,
+-522.86
+],
+"ceilTri": [
+3.73,
+2.75,
+-517,
+3.73,
+2.75,
+-522.6,
+35.27,
+2.75,
+-517
+],
+"ceilAt": [
+6.52,
+-521.07
+]
+},
+"xbh.38.xb_range_8_established.cell_0_1": {
+"floor": 0.02,
+"ceiling": 2.75,
+"pieces": 7,
+"floorWhat": "kit items",
+"ceilWhat": "kit items",
+"floorTri": [
+2.34,
+0.02,
+-522.86,
+2.34,
+0.02,
+-516.74,
+36.66,
+0.02,
+-522.86
+],
+"ceilTri": [
+3.73,
+2.75,
+-517,
+3.73,
+2.75,
+-522.6,
+35.27,
+2.75,
+-517
+],
+"ceilAt": [
+10.5,
+-521.07
+]
+},
+"xbh.38.xb_range_8_established.cell_0_2": {
+"floor": 0.02,
+"ceiling": 2.75,
+"pieces": 7,
+"floorWhat": "kit items",
+"ceilWhat": "kit items",
+"floorTri": [
+2.34,
+0.02,
+-522.86,
+2.34,
+0.02,
+-516.74,
+36.66,
+0.02,
+-522.86
+],
+"ceilTri": [
+3.73,
+2.75,
+-522.6,
+35.27,
+2.75,
+-522.6,
+35.27,
+2.75,
+-517
+],
+"ceilAt": [
+14.43,
+-521.07
+]
+},
+"xbh.38.xb_range_8_established.cell_0_3": {
+"floor": 0.02,
+"ceiling": 2.75,
+"pieces": 7,
+"floorWhat": "kit items",
+"ceilWhat": "kit items",
+"floorTri": [
+2.34,
+0.02,
+-522.86,
+2.34,
+0.02,
+-516.74,
+36.66,
+0.02,
+-522.86
+],
+"ceilTri": [
+3.73,
+2.75,
+-522.6,
+35.27,
+2.75,
+-522.6,
+35.27,
+2.75,
+-517
+],
+"ceilAt": [
+18.37,
+-521.07
+]
+},
+"xbh.38.xb_range_8_established.cell_0_4": {
+"floor": 0.02,
+"ceiling": 2.75,
+"pieces": 7,
+"floorWhat": "kit items",
+"ceilWhat": "kit items",
+"floorTri": [
+2.34,
+0.02,
+-522.86,
+2.34,
+0.02,
+-516.74,
+36.66,
+0.02,
+-522.86
+],
+"ceilTri": [
+3.73,
+2.75,
+-522.6,
+35.27,
+2.75,
+-522.6,
+35.27,
+2.75,
+-517
+],
+"ceilAt": [
+22.3,
+-521.07
+]
+},
+"xbh.38.xb_range_8_established.cell_0_5": {
+"floor": 0.02,
+"ceiling": 2.75,
+"pieces": 7,
+"floorWhat": "kit items",
+"ceilWhat": "kit items",
+"floorTri": [
+2.34,
+0.02,
+-522.86,
+2.34,
+0.02,
+-516.74,
+36.66,
+0.02,
+-522.86
+],
+"ceilTri": [
+3.73,
+2.75,
+-522.6,
+35.27,
+2.75,
+-522.6,
+35.27,
+2.75,
+-517
+],
+"ceilAt": [
+26.24,
+-521.07
+]
+},
+"xbh.38.xb_range_8_established.cell_0_6": {
+"floor": 0.02,
+"ceiling": 2.75,
+"pieces": 7,
+"floorWhat": "kit items",
+"ceilWhat": "kit items",
+"floorTri": [
+2.34,
+0.02,
+-516.74,
+36.66,
+0.02,
+-516.74,
+36.66,
+0.02,
+-522.86
+],
+"ceilTri": [
+3.73,
+2.75,
+-522.6,
+35.27,
+2.75,
+-522.6,
+35.27,
+2.75,
+-517
+],
+"ceilAt": [
+30.18,
+-521.07
+]
+},
+"xbh.38.xb_range_8_established.cell_0_7": {
+"floor": 0.02,
+"ceiling": 2.75,
+"pieces": 7,
+"floorWhat": "kit items",
+"ceilWhat": "kit items",
+"floorTri": [
+2.34,
+0.02,
+-516.74,
+36.66,
+0.02,
+-516.74,
+36.66,
+0.02,
+-522.86
+],
+"ceilTri": [
+3.73,
+2.75,
+-522.6,
+35.27,
+2.75,
+-522.6,
+35.27,
+2.75,
+-517
+],
+"ceilAt": [
+34.22,
+-521.07
+]
+},
+"xbh.38.xb_range_8_established.cell_1_0": {
+"floor": 3,
+"ceiling": 5.8,
+"pieces": 6,
+"floorWhat": "kit items",
+"ceilWhat": "kit items",
+"floorTri": [
+3.73,
+3,
+-522.6,
+3.73,
+3,
+-517,
+35.27,
+3,
+-522.6
+],
+"ceilTri": [
+4.55,
+5.8,
+-516.79,
+4.55,
+5.8,
+-522.81,
+34.45,
+5.8,
+-516.79
+],
+"ceilAt": [
+7.58,
+-520.96
+]
+},
+"xbh.38.xb_range_8_established.cell_1_1": {
+"floor": 3,
+"ceiling": 5.8,
+"pieces": 6,
+"floorWhat": "kit items",
+"ceilWhat": "kit items",
+"floorTri": [
+3.73,
+3,
+-522.6,
+3.73,
+3,
+-517,
+35.27,
+3,
+-522.6
+],
+"ceilTri": [
+4.55,
+5.8,
+-516.79,
+4.55,
+5.8,
+-522.81,
+34.45,
+5.8,
+-516.79
+],
+"ceilAt": [
+11.23,
+-520.96
+]
+},
+"xbh.38.xb_range_8_established.cell_1_2": {
+"floor": 3,
+"ceiling": 5.8,
+"pieces": 6,
+"floorWhat": "kit items",
+"ceilWhat": "kit items",
+"floorTri": [
+3.73,
+3,
+-522.6,
+3.73,
+3,
+-517,
+35.27,
+3,
+-522.6
+],
+"ceilTri": [
+4.55,
+5.8,
+-522.81,
+34.45,
+5.8,
+-522.81,
+34.45,
+5.8,
+-516.79
+],
+"ceilAt": [
+14.84,
+-520.96
+]
+},
+"xbh.38.xb_range_8_established.cell_1_3": {
+"floor": 3,
+"ceiling": 5.8,
+"pieces": 6,
+"floorWhat": "kit items",
+"ceilWhat": "kit items",
+"floorTri": [
+3.73,
+3,
+-522.6,
+3.73,
+3,
+-517,
+35.27,
+3,
+-522.6
+],
+"ceilTri": [
+4.55,
+5.8,
+-522.81,
+34.45,
+5.8,
+-522.81,
+34.45,
+5.8,
+-516.79
+],
+"ceilAt": [
+18.46,
+-520.96
+]
+},
+"xbh.38.xb_range_8_established.cell_1_4": {
+"floor": 3,
+"ceiling": 5.8,
+"pieces": 6,
+"floorWhat": "kit items",
+"ceilWhat": "kit items",
+"floorTri": [
+3.73,
+3,
+-522.6,
+3.73,
+3,
+-517,
+35.27,
+3,
+-522.6
+],
+"ceilTri": [
+4.55,
+5.8,
+-522.81,
+34.45,
+5.8,
+-522.81,
+34.45,
+5.8,
+-516.79
+],
+"ceilAt": [
+22.07,
+-520.96
+]
+},
+"xbh.38.xb_range_8_established.cell_1_5": {
+"floor": 3,
+"ceiling": 5.8,
+"pieces": 6,
+"floorWhat": "kit items",
+"ceilWhat": "kit items",
+"floorTri": [
+3.73,
+3,
+-522.6,
+3.73,
+3,
+-517,
+35.27,
+3,
+-522.6
+],
+"ceilTri": [
+4.55,
+5.8,
+-522.81,
+34.45,
+5.8,
+-522.81,
+34.45,
+5.8,
+-516.79
+],
+"ceilAt": [
+25.68,
+-520.96
+]
+},
+"xbh.38.xb_range_8_established.cell_1_6": {
+"floor": 3,
+"ceiling": 5.8,
+"pieces": 6,
+"floorWhat": "kit items",
+"ceilWhat": "kit items",
+"floorTri": [
+3.73,
+3,
+-517,
+35.27,
+3,
+-517,
+35.27,
+3,
+-522.6
+],
+"ceilTri": [
+4.55,
+5.8,
+-522.81,
+34.45,
+5.8,
+-522.81,
+34.45,
+5.8,
+-516.79
+],
+"ceilAt": [
+29.29,
+-520.96
+]
+},
+"xbh.38.xb_range_8_established.cell_1_7": {
+"floor": 3,
+"ceiling": 5.8,
+"pieces": 6,
+"floorWhat": "kit items",
+"ceilWhat": "kit items",
+"floorTri": [
+3.73,
+3,
+-517,
+35.27,
+3,
+-517,
+35.27,
+3,
+-522.6
+],
+"ceilTri": [
+4.55,
+5.8,
+-522.81,
+34.45,
+5.8,
+-522.81,
+34.45,
+5.8,
+-516.79
+],
+"ceilAt": [
+33.01,
+-520.96
+]
+},
+"xbh.39.xb_dojo_established.dojo.hall": {
+"floor": 0.02,
+"ceiling": 3.95,
+"pieces": 13,
+"floorWhat": "kit items",
+"ceilWhat": "kit items",
+"floorTri": [
+47.36,
+0.02,
+-653.44,
+34.24,
+0.02,
+-653.44,
+47.36,
+0.02,
+-620.32
+],
+"ceilTri": [
+41.33,
+3.95,
+-651.06,
+41.33,
+3.95,
+-621.64,
+35.83,
+3.95,
+-621.64
+],
+"ceilAt": [
+40.67,
+-643.61
+]
+},
+"xbh.39.xb_dojo_established.dojo.store": {
+"floor": 0.02,
+"ceiling": 3.95,
+"pieces": 7,
+"floorWhat": "kit items",
+"ceilWhat": "kit items",
+"floorTri": [
+47.36,
+0.02,
+-653.44,
+34.24,
+0.02,
+-653.44,
+47.36,
+0.02,
+-620.32
+],
+"ceilTri": [
+35.83,
+3.95,
+-651.06,
+41.33,
+3.95,
+-651.06,
+35.83,
+3.95,
+-621.64
+],
+"ceilAt": [
+37.84,
+-649.25
+]
+},
+"xbh.39.xb_dojo_established.dojo.hall2": {
+"floor": 0.02,
+"ceiling": 3.95,
+"pieces": 13,
+"floorWhat": "kit items",
+"ceilWhat": "kit items",
+"floorTri": [
+34.24,
+0.02,
+-653.44,
+34.24,
+0.02,
+-620.32,
+47.36,
+0.02,
+-620.32
+],
+"ceilTri": [
+41.33,
+3.95,
+-651.06,
+41.33,
+3.95,
+-621.64,
+35.83,
+3.95,
+-621.64
+],
+"ceilAt": [
+40.67,
+-634.57
+]
+},
+"xbh.39.xb_dojo_established.dojo.hall3": {
+"floor": 0.02,
+"ceiling": 3.95,
+"pieces": 13,
+"floorWhat": "kit items",
+"ceilWhat": "kit items",
+"floorTri": [
+34.24,
+0.02,
+-653.44,
+34.24,
+0.02,
+-620.32,
+47.36,
+0.02,
+-620.32
+],
+"ceilTri": [
+46.82,
+3.95,
+-652.11,
+46.82,
+3.95,
+-621.64,
+41.33,
+3.95,
+-621.64
+],
+"ceilAt": [
+43.49,
+-627.56
+]
+},
+"xbh.39.xb_dojo_established.dojo.dormitory": {
+"floor": 4.2,
+"ceiling": 7.8,
+"pieces": 14,
+"floorWhat": "kit items",
+"ceilWhat": "kit items",
+"floorTri": [
+46.82,
+4.2,
+-652.11,
+41.33,
+4.2,
+-652.11,
+46.82,
+4.2,
+-621.64
+],
+"ceilTri": [
+34.23,
+7.8,
+-652.66,
+47.37,
+7.8,
+-652.66,
+34.23,
+7.8,
+-621.09
+],
+"ceilAt": [
+43.56,
+-650
+]
+},
+"xbh.39.xb_dojo_established.dojo.dormitory2": {
+"floor": 4.2,
+"ceiling": 7.8,
+"pieces": 14,
+"floorWhat": "kit items",
+"ceilWhat": "kit items",
+"floorTri": [
+46.82,
+4.2,
+-652.11,
+41.33,
+4.2,
+-652.11,
+46.82,
+4.2,
+-621.64
+],
+"ceilTri": [
+47.37,
+7.8,
+-652.66,
+47.37,
+7.8,
+-621.09,
+34.23,
+7.8,
+-621.09
+],
+"ceilAt": [
+43.56,
+-642.13
+]
+},
+"xbh.39.xb_dojo_established.dojo.study": {
+"floor": 4.2,
+"ceiling": 7.8,
+"pieces": 7,
+"floorWhat": "kit items",
+"ceilWhat": "kit items",
+"floorTri": [
+41.33,
+4.2,
+-652.11,
+41.33,
+4.2,
+-621.64,
+46.82,
+4.2,
+-621.64
+],
+"ceilTri": [
+47.37,
+7.8,
+-652.66,
+47.37,
+7.8,
+-621.09,
+34.23,
+7.8,
+-621.09
+],
+"ceilAt": [
+43.56,
+-635.36
+]
+},
+"xbh.39.xb_dojo_established.dojo.dormitory3": {
+"floor": 4.2,
+"ceiling": 7.8,
+"pieces": 14,
+"floorWhat": "kit items",
+"ceilWhat": "kit items",
+"floorTri": [
+41.33,
+4.2,
+-651.06,
+35.83,
+4.2,
+-651.06,
+41.33,
+4.2,
+-621.64
+],
+"ceilTri": [
+47.37,
+7.8,
+-652.66,
+47.37,
+7.8,
+-621.09,
+34.23,
+7.8,
+-621.09
+],
+"ceilAt": [
+41.06,
+-629.55
+]
+},
+"xbh.39.xb_dojo_established.dojo.store2": {
+"floor": 4.2,
+"ceiling": 7.8,
+"pieces": 7,
+"floorWhat": "kit items",
+"ceilWhat": "kit items",
+"floorTri": [
+46.82,
+4.2,
+-652.11,
+41.33,
+4.2,
+-652.11,
+46.82,
+4.2,
+-621.64
+],
+"ceilTri": [
+47.37,
+7.8,
+-652.66,
+47.37,
+7.8,
+-621.09,
+34.23,
+7.8,
+-621.09
+],
+"ceilAt": [
+45.91,
+-629.55
+]
+},
+"xbh.40.xb_range_8_established.cell_0_0": {
+"floor": 0.02,
+"ceiling": 2.75,
+"pieces": 7,
+"floorWhat": "kit items",
+"ceilWhat": "kit items",
+"floorTri": [
+-47.86,
+0.02,
+-619.72,
+-41.74,
+0.02,
+-619.72,
+-47.86,
+0.02,
+-654.04
+],
+"ceilTri": [
+-42,
+2.75,
+-621.1,
+-47.6,
+2.75,
+-621.1,
+-42,
+2.75,
+-652.65
+],
+"ceilAt": [
+-43.53,
+-623.9
+]
+},
+"xbh.40.xb_range_8_established.cell_0_1": {
+"floor": 0.02,
+"ceiling": 2.75,
+"pieces": 7,
+"floorWhat": "kit items",
+"ceilWhat": "kit items",
+"floorTri": [
+-47.86,
+0.02,
+-619.72,
+-41.74,
+0.02,
+-619.72,
+-47.86,
+0.02,
+-654.04
+],
+"ceilTri": [
+-42,
+2.75,
+-621.1,
+-47.6,
+2.75,
+-621.1,
+-42,
+2.75,
+-652.65
+],
+"ceilAt": [
+-43.53,
+-627.87
+]
+},
+"xbh.40.xb_range_8_established.cell_0_2": {
+"floor": 0.02,
+"ceiling": 2.75,
+"pieces": 7,
+"floorWhat": "kit items",
+"ceilWhat": "kit items",
+"floorTri": [
+-41.74,
+0.02,
+-619.72,
+-41.74,
+0.02,
+-654.04,
+-47.86,
+0.02,
+-654.04
+],
+"ceilTri": [
+-42,
+2.75,
+-621.1,
+-47.6,
+2.75,
+-621.1,
+-42,
+2.75,
+-652.65
+],
+"ceilAt": [
+-43.53,
+-631.81
+]
+},
+"xbh.40.xb_range_8_established.cell_0_3": {
+"floor": 0.02,
+"ceiling": 2.75,
+"pieces": 7,
+"floorWhat": "kit items",
+"ceilWhat": "kit items",
+"floorTri": [
+-41.74,
+0.02,
+-619.72,
+-41.74,
+0.02,
+-654.04,
+-47.86,
+0.02,
+-654.04
+],
+"ceilTri": [
+-42,
+2.75,
+-621.1,
+-47.6,
+2.75,
+-621.1,
+-42,
+2.75,
+-652.65
+],
+"ceilAt": [
+-43.53,
+-635.74
+]
+},
+"xbh.40.xb_range_8_established.cell_0_4": {
+"floor": 0.02,
+"ceiling": 2.75,
+"pieces": 7,
+"floorWhat": "kit items",
+"ceilWhat": "kit items",
+"floorTri": [
+-41.74,
+0.02,
+-619.72,
+-41.74,
+0.02,
+-654.04,
+-47.86,
+0.02,
+-654.04
+],
+"ceilTri": [
+-42,
+2.75,
+-621.1,
+-47.6,
+2.75,
+-621.1,
+-42,
+2.75,
+-652.65
+],
+"ceilAt": [
+-43.53,
+-639.68
+]
+},
+"xbh.40.xb_range_8_established.cell_0_5": {
+"floor": 0.02,
+"ceiling": 2.75,
+"pieces": 7,
+"floorWhat": "kit items",
+"ceilWhat": "kit items",
+"floorTri": [
+-41.74,
+0.02,
+-619.72,
+-41.74,
+0.02,
+-654.04,
+-47.86,
+0.02,
+-654.04
+],
+"ceilTri": [
+-42,
+2.75,
+-621.1,
+-47.6,
+2.75,
+-621.1,
+-42,
+2.75,
+-652.65
+],
+"ceilAt": [
+-43.53,
+-643.62
+]
+},
+"xbh.40.xb_range_8_established.cell_0_6": {
+"floor": 0.02,
+"ceiling": 2.75,
+"pieces": 7,
+"floorWhat": "kit items",
+"ceilWhat": "kit items",
+"floorTri": [
+-41.74,
+0.02,
+-619.72,
+-41.74,
+0.02,
+-654.04,
+-47.86,
+0.02,
+-654.04
+],
+"ceilTri": [
+-47.6,
+2.75,
+-621.1,
+-47.6,
+2.75,
+-652.65,
+-42,
+2.75,
+-652.65
+],
+"ceilAt": [
+-43.53,
+-647.55
+]
+},
+"xbh.40.xb_range_8_established.cell_0_7": {
+"floor": 0.02,
+"ceiling": 2.75,
+"pieces": 7,
+"floorWhat": "kit items",
+"ceilWhat": "kit items",
+"floorTri": [
+-41.74,
+0.02,
+-619.72,
+-41.74,
+0.02,
+-654.04,
+-47.86,
+0.02,
+-654.04
+],
+"ceilTri": [
+-47.6,
+2.75,
+-621.1,
+-47.6,
+2.75,
+-652.65,
+-42,
+2.75,
+-652.65
+],
+"ceilAt": [
+-43.53,
+-651.6
+]
+},
+"xbh.40.xb_range_8_established.cell_1_0": {
+"floor": 3,
+"ceiling": 5.8,
+"pieces": 6,
+"floorWhat": "kit items",
+"ceilWhat": "kit items",
+"floorTri": [
+-47.6,
+3,
+-621.1,
+-42,
+3,
+-621.1,
+-47.6,
+3,
+-652.65
+],
+"ceilTri": [
+-41.79,
+5.8,
+-621.93,
+-47.81,
+5.8,
+-621.93,
+-41.79,
+5.8,
+-651.82
+],
+"ceilAt": [
+-43.64,
+-624.96
+]
+},
+"xbh.40.xb_range_8_established.cell_1_1": {
+"floor": 3,
+"ceiling": 5.8,
+"pieces": 6,
+"floorWhat": "kit items",
+"ceilWhat": "kit items",
+"floorTri": [
+-47.6,
+3,
+-621.1,
+-42,
+3,
+-621.1,
+-47.6,
+3,
+-652.65
+],
+"ceilTri": [
+-41.79,
+5.8,
+-621.93,
+-47.81,
+5.8,
+-621.93,
+-41.79,
+5.8,
+-651.82
+],
+"ceilAt": [
+-43.64,
+-628.61
+]
+},
+"xbh.40.xb_range_8_established.cell_1_2": {
+"floor": 3,
+"ceiling": 5.8,
+"pieces": 6,
+"floorWhat": "kit items",
+"ceilWhat": "kit items",
+"floorTri": [
+-42,
+3,
+-621.1,
+-42,
+3,
+-652.65,
+-47.6,
+3,
+-652.65
+],
+"ceilTri": [
+-41.79,
+5.8,
+-621.93,
+-47.81,
+5.8,
+-621.93,
+-41.79,
+5.8,
+-651.82
+],
+"ceilAt": [
+-43.64,
+-632.22
+]
+},
+"xbh.40.xb_range_8_established.cell_1_3": {
+"floor": 3,
+"ceiling": 5.8,
+"pieces": 6,
+"floorWhat": "kit items",
+"ceilWhat": "kit items",
+"floorTri": [
+-42,
+3,
+-621.1,
+-42,
+3,
+-652.65,
+-47.6,
+3,
+-652.65
+],
+"ceilTri": [
+-41.79,
+5.8,
+-621.93,
+-47.81,
+5.8,
+-621.93,
+-41.79,
+5.8,
+-651.82
+],
+"ceilAt": [
+-43.64,
+-635.83
+]
+},
+"xbh.40.xb_range_8_established.cell_1_4": {
+"floor": 3,
+"ceiling": 5.8,
+"pieces": 6,
+"floorWhat": "kit items",
+"ceilWhat": "kit items",
+"floorTri": [
+-42,
+3,
+-621.1,
+-42,
+3,
+-652.65,
+-47.6,
+3,
+-652.65
+],
+"ceilTri": [
+-41.79,
+5.8,
+-621.93,
+-47.81,
+5.8,
+-621.93,
+-41.79,
+5.8,
+-651.82
+],
+"ceilAt": [
+-43.64,
+-639.44
+]
+},
+"xbh.40.xb_range_8_established.cell_1_5": {
+"floor": 3,
+"ceiling": 5.8,
+"pieces": 6,
+"floorWhat": "kit items",
+"ceilWhat": "kit items",
+"floorTri": [
+-42,
+3,
+-621.1,
+-42,
+3,
+-652.65,
+-47.6,
+3,
+-652.65
+],
+"ceilTri": [
+-47.81,
+5.8,
+-621.93,
+-47.81,
+5.8,
+-651.82,
+-41.79,
+5.8,
+-651.82
+],
+"ceilAt": [
+-43.64,
+-643.06
+]
+},
+"xbh.40.xb_range_8_established.cell_1_6": {
+"floor": 3,
+"ceiling": 5.8,
+"pieces": 6,
+"floorWhat": "kit items",
+"ceilWhat": "kit items",
+"floorTri": [
+-42,
+3,
+-621.1,
+-42,
+3,
+-652.65,
+-47.6,
+3,
+-652.65
+],
+"ceilTri": [
+-47.81,
+5.8,
+-621.93,
+-47.81,
+5.8,
+-651.82,
+-41.79,
+5.8,
+-651.82
+],
+"ceilAt": [
+-43.64,
+-646.67
+]
+},
+"xbh.40.xb_range_8_established.cell_1_7": {
+"floor": 3,
+"ceiling": 5.8,
+"pieces": 6,
+"floorWhat": "kit items",
+"ceilWhat": "kit items",
+"floorTri": [
+-42,
+3,
+-621.1,
+-42,
+3,
+-652.65,
+-47.6,
+3,
+-652.65
+],
+"ceilTri": [
+-47.81,
+5.8,
+-621.93,
+-47.81,
+5.8,
+-651.82,
+-41.79,
+5.8,
+-651.82
+],
+"ceilAt": [
+-43.64,
+-650.39
+]
+},
+"xbh.41.xb_dojo_established.dojo.hall": {
+"floor": 0.02,
+"ceiling": 3.95,
+"pieces": 11,
+"floorWhat": "kit items",
+"ceilWhat": "kit items",
+"floorTri": [
+47.36,
+0.02,
+-1226.04,
+34.24,
+0.02,
+-1226.04,
+47.36,
+0.02,
+-1192.92
+],
+"ceilTri": [
+41.33,
+3.95,
+-1224.71,
+46.82,
+3.95,
+-1224.71,
+41.33,
+3.95,
+-1194.24
+],
+"ceilAt": [
+43.49,
+-1218.27
+]
+},
+"xbh.41.xb_dojo_established.dojo.store": {
+"floor": 0.02,
+"ceiling": 3.95,
+"pieces": 9,
+"floorWhat": "kit items",
+"ceilWhat": "kit items",
+"floorTri": [
+47.36,
+0.02,
+-1226.04,
+34.24,
+0.02,
+-1226.04,
+47.36,
+0.02,
+-1192.92
+],
+"ceilTri": [
+41.33,
+3.95,
+-1224.71,
+46.82,
+3.95,
+-1224.71,
+41.33,
+3.95,
+-1194.24
+],
+"ceilAt": [
+43.49,
+-1223.64
+]
+},
+"xbh.41.xb_dojo_established.dojo.hall2": {
+"floor": 0.02,
+"ceiling": 3.95,
+"pieces": 13,
+"floorWhat": "kit items",
+"ceilWhat": "kit items",
+"floorTri": [
+47.36,
+0.02,
+-1226.04,
+34.24,
+0.02,
+-1226.04,
+47.36,
+0.02,
+-1192.92
+],
+"ceilTri": [
+41.33,
+3.95,
+-1224.71,
+46.82,
+3.95,
+-1224.71,
+41.33,
+3.95,
+-1194.24
+],
+"ceilAt": [
+43.49,
+-1209.22
+]
+},
+"xbh.41.xb_dojo_established.dojo.hall3": {
+"floor": 0.02,
+"ceiling": 3.95,
+"pieces": 13,
+"floorWhat": "kit items",
+"ceilWhat": "kit items",
+"floorTri": [
+34.24,
+0.02,
+-1226.04,
+34.24,
+0.02,
+-1192.92,
+47.36,
+0.02,
+-1192.92
+],
+"ceilTri": [
+41.33,
+3.95,
+-1223.66,
+41.33,
+3.95,
+-1194.24,
+35.83,
+3.95,
+-1194.24
+],
+"ceilAt": [
+37.84,
+-1196.03
+]
+},
+"xbh.41.xb_dojo_established.dojo.dormitory": {
+"floor": 4.2,
+"ceiling": 7.8,
+"pieces": 14,
+"floorWhat": "kit items",
+"ceilWhat": "kit items",
+"floorTri": [
+46.82,
+4.2,
+-1224.71,
+41.33,
+4.2,
+-1224.71,
+46.82,
+4.2,
+-1194.24
+],
+"ceilTri": [
+34.23,
+7.8,
+-1225.26,
+47.37,
+7.8,
+-1225.26,
+34.23,
+7.8,
+-1193.69
+],
+"ceilAt": [
+43.56,
+-1222.6
+]
+},
+"xbh.41.xb_dojo_established.dojo.dormitory2": {
+"floor": 4.2,
+"ceiling": 7.8,
+"pieces": 14,
+"floorWhat": "kit items",
+"ceilWhat": "kit items",
+"floorTri": [
+46.82,
+4.2,
+-1224.71,
+41.33,
+4.2,
+-1224.71,
+46.82,
+4.2,
+-1194.24
+],
+"ceilTri": [
+47.37,
+7.8,
+-1225.26,
+47.37,
+7.8,
+-1193.69,
+34.23,
+7.8,
+-1193.69
+],
+"ceilAt": [
+43.56,
+-1214.73
+]
+},
+"xbh.41.xb_dojo_established.dojo.study": {
+"floor": 4.2,
+"ceiling": 7.8,
+"pieces": 7,
+"floorWhat": "kit items",
+"ceilWhat": "kit items",
+"floorTri": [
+41.33,
+4.2,
+-1224.71,
+41.33,
+4.2,
+-1194.24,
+46.82,
+4.2,
+-1194.24
+],
+"ceilTri": [
+47.37,
+7.8,
+-1225.26,
+47.37,
+7.8,
+-1193.69,
+34.23,
+7.8,
+-1193.69
+],
+"ceilAt": [
+43.56,
+-1207.96
+]
+},
+"xbh.41.xb_dojo_established.dojo.dormitory3": {
+"floor": 4.2,
+"ceiling": 7.8,
+"pieces": 14,
+"floorWhat": "kit items",
+"ceilWhat": "kit items",
+"floorTri": [
+41.33,
+4.2,
+-1223.66,
+35.83,
+4.2,
+-1223.66,
+41.33,
+4.2,
+-1194.24
+],
+"ceilTri": [
+47.37,
+7.8,
+-1225.26,
+47.37,
+7.8,
+-1193.69,
+34.23,
+7.8,
+-1193.69
+],
+"ceilAt": [
+41.06,
+-1202.15
+]
+},
+"xbh.41.xb_dojo_established.dojo.store2": {
+"floor": 4.2,
+"ceiling": 7.8,
+"pieces": 9,
+"floorWhat": "kit items",
+"ceilWhat": "kit items",
+"floorTri": [
+46.82,
+4.2,
+-1224.71,
+41.33,
+4.2,
+-1224.71,
+46.82,
+4.2,
+-1194.24
+],
+"ceilTri": [
+47.37,
+7.8,
+-1225.26,
+47.37,
+7.8,
+-1193.69,
+34.23,
+7.8,
+-1193.69
+],
+"ceilAt": [
+45.91,
+-1202.15
+]
+},
+"xbh.42.xb_range_8_established.cell_0_0": {
+"floor": 0.02,
+"ceiling": 2.75,
+"pieces": 7,
+"floorWhat": "kit items",
+"ceilWhat": "kit items",
+"floorTri": [
+-47.86,
+0.02,
+-1192.32,
+-41.74,
+0.02,
+-1192.32,
+-47.86,
+0.02,
+-1226.64
+],
+"ceilTri": [
+-42,
+2.75,
+-1193.7,
+-47.6,
+2.75,
+-1193.7,
+-42,
+2.75,
+-1225.25
+],
+"ceilAt": [
+-43.53,
+-1196.5
+]
+},
+"xbh.42.xb_range_8_established.cell_0_1": {
+"floor": 0.02,
+"ceiling": 2.75,
+"pieces": 7,
+"floorWhat": "kit items",
+"ceilWhat": "kit items",
+"floorTri": [
+-47.86,
+0.02,
+-1192.32,
+-41.74,
+0.02,
+-1192.32,
+-47.86,
+0.02,
+-1226.64
+],
+"ceilTri": [
+-42,
+2.75,
+-1193.7,
+-47.6,
+2.75,
+-1193.7,
+-42,
+2.75,
+-1225.25
+],
+"ceilAt": [
+-43.53,
+-1200.47
+]
+},
+"xbh.42.xb_range_8_established.cell_0_2": {
+"floor": 0.02,
+"ceiling": 2.75,
+"pieces": 7,
+"floorWhat": "kit items",
+"ceilWhat": "kit items",
+"floorTri": [
+-47.86,
+0.02,
+-1192.32,
+-41.74,
+0.02,
+-1192.32,
+-47.86,
+0.02,
+-1226.64
+],
+"ceilTri": [
+-42,
+2.75,
+-1193.7,
+-47.6,
+2.75,
+-1193.7,
+-42,
+2.75,
+-1225.25
+],
+"ceilAt": [
+-43.53,
+-1204.41
+]
+},
+"xbh.42.xb_range_8_established.cell_0_3": {
+"floor": 0.02,
+"ceiling": 2.75,
+"pieces": 7,
+"floorWhat": "kit items",
+"ceilWhat": "kit items",
+"floorTri": [
+-47.86,
+0.02,
+-1192.32,
+-41.74,
+0.02,
+-1192.32,
+-47.86,
+0.02,
+-1226.64
+],
+"ceilTri": [
+-42,
+2.75,
+-1193.7,
+-47.6,
+2.75,
+-1193.7,
+-42,
+2.75,
+-1225.25
+],
+"ceilAt": [
+-43.53,
+-1208.34
+]
+},
+"xbh.42.xb_range_8_established.cell_0_4": {
+"floor": 0.02,
+"ceiling": 2.75,
+"pieces": 7,
+"floorWhat": "kit items",
+"ceilWhat": "kit items",
+"floorTri": [
+-41.74,
+0.02,
+-1192.32,
+-41.74,
+0.02,
+-1226.64,
+-47.86,
+0.02,
+-1226.64
+],
+"ceilTri": [
+-42,
+2.75,
+-1193.7,
+-47.6,
+2.75,
+-1193.7,
+-42,
+2.75,
+-1225.25
+],
+"ceilAt": [
+-43.53,
+-1212.28
+]
+},
+"xbh.42.xb_range_8_established.cell_0_5": {
+"floor": 0.02,
+"ceiling": 2.75,
+"pieces": 7,
+"floorWhat": "kit items",
+"ceilWhat": "kit items",
+"floorTri": [
+-41.74,
+0.02,
+-1192.32,
+-41.74,
+0.02,
+-1226.64,
+-47.86,
+0.02,
+-1226.64
+],
+"ceilTri": [
+-42,
+2.75,
+-1193.7,
+-47.6,
+2.75,
+-1193.7,
+-42,
+2.75,
+-1225.25
+],
+"ceilAt": [
+-43.53,
+-1216.22
+]
+},
+"xbh.42.xb_range_8_established.cell_0_6": {
+"floor": 0.02,
+"ceiling": 2.75,
+"pieces": 7,
+"floorWhat": "kit items",
+"ceilWhat": "kit items",
+"floorTri": [
+-41.74,
+0.02,
+-1192.32,
+-41.74,
+0.02,
+-1226.64,
+-47.86,
+0.02,
+-1226.64
+],
+"ceilTri": [
+-47.6,
+2.75,
+-1193.7,
+-47.6,
+2.75,
+-1225.25,
+-42,
+2.75,
+-1225.25
+],
+"ceilAt": [
+-43.53,
+-1220.15
+]
+},
+"xbh.42.xb_range_8_established.cell_0_7": {
+"floor": 0.02,
+"ceiling": 2.75,
+"pieces": 7,
+"floorWhat": "kit items",
+"ceilWhat": "kit items",
+"floorTri": [
+-41.74,
+0.02,
+-1192.32,
+-41.74,
+0.02,
+-1226.64,
+-47.86,
+0.02,
+-1226.64
+],
+"ceilTri": [
+-47.6,
+2.75,
+-1193.7,
+-47.6,
+2.75,
+-1225.25,
+-42,
+2.75,
+-1225.25
+],
+"ceilAt": [
+-43.53,
+-1224.2
+]
+},
+"xbh.42.xb_range_8_established.cell_1_0": {
+"floor": 3,
+"ceiling": 5.8,
+"pieces": 6,
+"floorWhat": "kit items",
+"ceilWhat": "kit items",
+"floorTri": [
+-47.6,
+3,
+-1193.7,
+-42,
+3,
+-1193.7,
+-47.6,
+3,
+-1225.25
+],
+"ceilTri": [
+-41.79,
+5.8,
+-1194.53,
+-47.81,
+5.8,
+-1194.53,
+-41.79,
+5.8,
+-1224.42
+],
+"ceilAt": [
+-43.64,
+-1197.56
+]
+},
+"xbh.42.xb_range_8_established.cell_1_1": {
+"floor": 3,
+"ceiling": 5.8,
+"pieces": 6,
+"floorWhat": "kit items",
+"ceilWhat": "kit items",
+"floorTri": [
+-47.6,
+3,
+-1193.7,
+-42,
+3,
+-1193.7,
+-47.6,
+3,
+-1225.25
+],
+"ceilTri": [
+-41.79,
+5.8,
+-1194.53,
+-47.81,
+5.8,
+-1194.53,
+-41.79,
+5.8,
+-1224.42
+],
+"ceilAt": [
+-43.64,
+-1201.21
+]
+},
+"xbh.42.xb_range_8_established.cell_1_2": {
+"floor": 3,
+"ceiling": 5.8,
+"pieces": 6,
+"floorWhat": "kit items",
+"ceilWhat": "kit items",
+"floorTri": [
+-42,
+3,
+-1193.7,
+-42,
+3,
+-1225.25,
+-47.6,
+3,
+-1225.25
+],
+"ceilTri": [
+-41.79,
+5.8,
+-1194.53,
+-47.81,
+5.8,
+-1194.53,
+-41.79,
+5.8,
+-1224.42
+],
+"ceilAt": [
+-43.64,
+-1204.82
+]
+},
+"xbh.42.xb_range_8_established.cell_1_3": {
+"floor": 3,
+"ceiling": 5.8,
+"pieces": 6,
+"floorWhat": "kit items",
+"ceilWhat": "kit items",
+"floorTri": [
+-42,
+3,
+-1193.7,
+-42,
+3,
+-1225.25,
+-47.6,
+3,
+-1225.25
+],
+"ceilTri": [
+-41.79,
+5.8,
+-1194.53,
+-47.81,
+5.8,
+-1194.53,
+-41.79,
+5.8,
+-1224.42
+],
+"ceilAt": [
+-43.64,
+-1208.43
+]
+},
+"xbh.42.xb_range_8_established.cell_1_4": {
+"floor": 3,
+"ceiling": 5.8,
+"pieces": 6,
+"floorWhat": "kit items",
+"ceilWhat": "kit items",
+"floorTri": [
+-42,
+3,
+-1193.7,
+-42,
+3,
+-1225.25,
+-47.6,
+3,
+-1225.25
+],
+"ceilTri": [
+-41.79,
+5.8,
+-1194.53,
+-47.81,
+5.8,
+-1194.53,
+-41.79,
+5.8,
+-1224.42
+],
+"ceilAt": [
+-43.64,
+-1212.04
+]
+},
+"xbh.42.xb_range_8_established.cell_1_5": {
+"floor": 3,
+"ceiling": 5.8,
+"pieces": 6,
+"floorWhat": "kit items",
+"ceilWhat": "kit items",
+"floorTri": [
+-42,
+3,
+-1193.7,
+-42,
+3,
+-1225.25,
+-47.6,
+3,
+-1225.25
+],
+"ceilTri": [
+-47.81,
+5.8,
+-1194.53,
+-47.81,
+5.8,
+-1224.42,
+-41.79,
+5.8,
+-1224.42
+],
+"ceilAt": [
+-43.64,
+-1215.66
+]
+},
+"xbh.42.xb_range_8_established.cell_1_6": {
+"floor": 3,
+"ceiling": 5.8,
+"pieces": 6,
+"floorWhat": "kit items",
+"ceilWhat": "kit items",
+"floorTri": [
+-42,
+3,
+-1193.7,
+-42,
+3,
+-1225.25,
+-47.6,
+3,
+-1225.25
+],
+"ceilTri": [
+-47.81,
+5.8,
+-1194.53,
+-47.81,
+5.8,
+-1224.42,
+-41.79,
+5.8,
+-1224.42
+],
+"ceilAt": [
+-43.64,
+-1219.27
+]
+},
+"xbh.42.xb_range_8_established.cell_1_7": {
+"floor": 3,
+"ceiling": 5.8,
+"pieces": 6,
+"floorWhat": "kit items",
+"ceilWhat": "kit items",
+"floorTri": [
+-42,
+3,
+-1193.7,
+-42,
+3,
+-1225.25,
+-47.6,
+3,
+-1225.25
+],
+"ceilTri": [
+-47.81,
+5.8,
+-1194.53,
+-47.81,
+5.8,
+-1224.42,
+-41.79,
+5.8,
+-1224.42
+],
+"ceilAt": [
+-43.64,
+-1222.99
+]
+},
+"xbh.43.xb_mod_raider_caves_established@2744321642.cell_0_0": {
+"floor": 0.36,
+"ceiling": 2.74,
+"pieces": 4,
+"floorWhat": "kit items",
+"ceilWhat": "kit items",
+"floorTri": [
+-61.72,
+0.36,
+-1148.57,
+-61.72,
+0.36,
+-1151.57,
+-66.47,
+0.36,
+-1151.57
+],
+"ceilTri": [
+-61.73,
+2.74,
+-1145.98,
+-67.96,
+2.74,
+-1145.98,
+-61.73,
+2.74,
+-1157.74
+],
+"ceilAt": [
+-62.96,
+-1150.76
+]
+},
+"xbh.43.xb_mod_raider_caves_established@2744321642.cell_0_1": {
+"floor": 0.36,
+"ceiling": 2.74,
+"pieces": 5,
+"floorWhat": "kit items",
+"ceilWhat": "kit items",
+"floorTri": [
+-61.72,
+0.36,
+-1152.15,
+-61.72,
+0.36,
+-1155.15,
+-66.47,
+0.36,
+-1155.15
+],
+"ceilTri": [
+-61.73,
+2.74,
+-1145.98,
+-67.96,
+2.74,
+-1145.98,
+-61.73,
+2.74,
+-1157.74
+],
+"ceilAt": [
+-62.96,
+-1154.34
+]
+},
+"xbh.44.xb_mod_sworn_house_established@2469298672.main.store": {
+"floor": 0.23,
+"ceiling": 2.54,
+"pieces": 6,
+"floorWhat": "kit items",
+"ceilWhat": "kit items",
+"floorTri": [
+-19.59,
+0.23,
+-1111.08,
+-19.59,
+0.23,
+-1102.88,
+-10.14,
+0.23,
+-1111.08
+],
+"ceilTri": [
+-18.44,
+2.54,
+-1108,
+-18.44,
+2.54,
+-1110,
+-11.3,
+2.54,
+-1108
+],
+"ceilAt": [
+-16.22,
+-1108.28
+]
+},
+"xbh.44.xb_mod_sworn_house_established@2469298672.main.kitchen": {
+"floor": 0.23,
+"ceiling": 2.54,
+"pieces": 7,
+"floorWhat": "kit items",
+"ceilWhat": "kit items",
+"floorTri": [
+-19.59,
+0.23,
+-1102.88,
+-10.14,
+0.23,
+-1102.88,
+-10.14,
+0.23,
+-1111.08
+],
+"ceilTri": [
+-18.44,
+2.54,
+-1110,
+-11.3,
+2.54,
+-1110,
+-11.3,
+2.54,
+-1108
+],
+"ceilAt": [
+-12.14,
+-1108.28
+]
+},
+"xbh.44.xb_mod_sworn_house_established@2469298672.main.living": {
+"floor": 2.79,
+"ceiling": 5.59,
+"pieces": 8,
+"floorWhat": "kit items",
+"ceilWhat": "kit items",
+"floorTri": [
+-18.44,
+2.79,
+-1108,
+-11.3,
+2.79,
+-1108,
+-11.3,
+2.79,
+-1110
+],
+"ceilTri": [
+-18.92,
+5.59,
+-1110.48,
+-10.82,
+5.59,
+-1110.48,
+-10.82,
+5.59,
+-1103.49
+],
+"ceilAt": [
+-16.02,
+-1108.36
+]
+},
+"xbh.44.xb_mod_sworn_house_established@2469298672.main.dormitory": {
+"floor": 2.79,
+"ceiling": 5.59,
+"pieces": 8,
+"floorWhat": "kit items",
+"ceilWhat": "kit items",
+"floorTri": [
+-18.44,
+2.79,
+-1108,
+-11.3,
+2.79,
+-1108,
+-11.3,
+2.79,
+-1110
+],
+"ceilTri": [
+-18.92,
+5.59,
+-1110.48,
+-10.82,
+5.59,
+-1110.48,
+-10.82,
+5.59,
+-1103.49
+],
+"ceilAt": [
+-12.32,
+-1108.36
+]
+},
+"xbh.45.xb_mod_sworn_house_established@4215191924.main.store": {
+"floor": 0.17,
+"ceiling": 2.51,
+"pieces": 7,
+"floorWhat": "kit items",
+"ceilWhat": "kit items",
+"floorTri": [
+-11.78,
+0.17,
+-1120.29,
+-2.2,
+0.17,
+-1120.29,
+-2.2,
+0.17,
+-1127.37
+],
+"ceilTri": [
+-10.44,
+2.51,
+-1126.23,
+-3.53,
+2.51,
+-1126.23,
+-3.53,
+2.51,
+-1124.02
+],
+"ceilAt": [
+-4.4,
+-1124.86
+]
+},
+"xbh.45.xb_mod_sworn_house_established@4215191924.main.kitchen": {
+"floor": 0.17,
+"ceiling": 2.51,
+"pieces": 4,
+"floorWhat": "kit items",
+"ceilWhat": "kit items",
+"floorTri": [
+-11.78,
+0.17,
+-1127.37,
+-11.78,
+0.17,
+-1120.29,
+-2.2,
+0.17,
+-1127.37
+],
+"ceilTri": [
+-10.44,
+2.51,
+-1124.02,
+-10.44,
+2.51,
+-1126.23,
+-3.53,
+2.51,
+-1124.02
+],
+"ceilAt": [
+-8.47,
+-1124.86
+]
+},
+"xbh.45.xb_mod_sworn_house_established@4215191924.main.living": {
+"floor": 2.76,
+"ceiling": 5.43,
+"pieces": 7,
+"floorWhat": "kit items",
+"ceilWhat": "kit items",
+"floorTri": [
+-10.44,
+2.76,
+-1126.23,
+-10.44,
+2.76,
+-1124.02,
+-3.53,
+2.76,
+-1126.23
+],
+"ceilTri": [
+-10.92,
+5.43,
+-1126.71,
+-3.05,
+5.43,
+-1126.71,
+-3.05,
+5.43,
+-1120.95
+],
+"ceilAt": [
+-8.11,
+-1124.92
+]
+},
+"xbh.45.xb_mod_sworn_house_established@4215191924.main.dormitory": {
+"floor": 2.76,
+"ceiling": 5.43,
+"pieces": 7,
+"floorWhat": "kit items",
+"ceilWhat": "kit items",
+"floorTri": [
+-10.44,
+2.76,
+-1124.02,
+-3.53,
+2.76,
+-1124.02,
+-3.53,
+2.76,
+-1126.23
+],
+"ceilTri": [
+-10.92,
+5.43,
+-1126.71,
+-3.05,
+5.43,
+-1126.71,
+-3.05,
+5.43,
+-1120.95
+],
+"ceilAt": [
+-4.52,
+-1124.92
+]
+},
+"xbh.46.xb_mod_sworn_house_established@486903036.main.store": {
+"floor": 0.16,
+"ceiling": 2.34,
+"pieces": 7,
+"floorWhat": "kit items",
+"ceilWhat": "kit items",
+"floorTri": [
+-13.19,
+0.16,
+-1085.05,
+-5.41,
+0.16,
+-1085.05,
+-5.41,
+0.16,
+-1093.42
+],
+"ceilTri": [
+-11.38,
+2.34,
+-1088.92,
+-6.47,
+2.34,
+-1088.92,
+-6.47,
+2.34,
+-1087.16
+],
+"ceilAt": [
+-7.8,
+-1088.87
+]
+},
+"xbh.46.xb_mod_sworn_house_established@486903036.main.kitchen": {
+"floor": 0.16,
+"ceiling": 2.34,
+"pieces": 4,
+"floorWhat": "kit items",
+"ceilWhat": "kit items",
+"floorTri": [
+-13.19,
+0.16,
+-1093.42,
+-13.19,
+0.16,
+-1085.05,
+-5.41,
+0.16,
+-1093.42
+],
+"ceilTri": [
+-12.13,
+2.34,
+-1092.32,
+-6.47,
+2.34,
+-1092.32,
+-6.47,
+2.34,
+-1088.92
+],
+"ceilAt": [
+-7.8,
+-1091.71
+]
+},
+"xbh.46.xb_mod_sworn_house_established@486903036.main.living": {
+"floor": 2.59,
+"ceiling": 5.25,
+"pieces": 8,
+"floorWhat": "kit items",
+"ceilWhat": "kit items",
+"floorTri": [
+-12.13,
+2.59,
+-1088.92,
+-6.47,
+2.59,
+-1088.92,
+-6.47,
+2.59,
+-1092.32
+],
+"ceilTri": [
+-12.61,
+5.25,
+-1092.8,
+-5.99,
+5.25,
+-1092.8,
+-5.99,
+5.25,
+-1085.67
+],
+"ceilAt": [
+-8.01,
+-1088.96
+]
+},
+"xbh.46.xb_mod_sworn_house_established@486903036.main.dormitory": {
+"floor": 2.59,
+"ceiling": 5.25,
+"pieces": 5,
+"floorWhat": "kit items",
+"ceilWhat": "kit items",
+"floorTri": [
+-12.13,
+2.59,
+-1092.32,
+-12.13,
+2.59,
+-1088.92,
+-6.47,
+2.59,
+-1092.32
+],
+"ceilTri": [
+-12.61,
+5.25,
+-1092.8,
+-5.99,
+5.25,
+-1092.8,
+-5.99,
+5.25,
+-1085.67
+],
+"ceilAt": [
+-8.01,
+-1091.71
+]
+},
+"xbh.47.xb_mod_sworn_house_established@2796518358.main.store": {
+"floor": 0.32,
+"ceiling": 2.68,
+"pieces": 5,
+"floorWhat": "kit items",
+"ceilWhat": "kit items",
+"floorTri": [
+-43.51,
+0.32,
+-1101.82,
+-35.78,
+0.32,
+-1101.82,
+-35.78,
+0.32,
+-1110.1
+],
+"ceilTri": [
+-42.32,
+2.68,
+-1108.86,
+-36.98,
+2.68,
+-1108.86,
+-36.98,
+2.68,
+-1105.84
+],
+"ceilAt": [
+-37.33,
+-1107.2
+]
+},
+"xbh.47.xb_mod_sworn_house_established@2796518358.main.kitchen": {
+"floor": 0.32,
+"ceiling": 2.68,
+"pieces": 5,
+"floorWhat": "kit items",
+"ceilWhat": "kit items",
+"floorTri": [
+-43.51,
+0.32,
+-1110.1,
+-43.51,
+0.32,
+-1101.82,
+-35.78,
+0.32,
+-1110.1
+],
+"ceilTri": [
+-42.32,
+2.68,
+-1105.84,
+-42.32,
+2.68,
+-1108.86,
+-36.98,
+2.68,
+-1105.84
+],
+"ceilAt": [
+-39.95,
+-1107.2
+]
+},
+"xbh.47.xb_mod_sworn_house_established@2796518358.main.living": {
+"floor": 2.93,
+"ceiling": 5.63,
+"pieces": 7,
+"floorWhat": "kit items",
+"ceilWhat": "kit items",
+"floorTri": [
+-42.32,
+2.93,
+-1108.86,
+-42.32,
+2.93,
+-1105.84,
+-36.98,
+2.93,
+-1108.86
+],
+"ceilTri": [
+-42.8,
+5.63,
+-1109.34,
+-36.5,
+5.63,
+-1109.34,
+-36.5,
+5.63,
+-1102.57
+],
+"ceilAt": [
+-40.52,
+-1107.28
+]
+},
+"xbh.47.xb_mod_sworn_house_established@2796518358.main.dormitory": {
+"floor": 2.93,
+"ceiling": 5.63,
+"pieces": 6,
+"floorWhat": "kit items",
+"ceilWhat": "kit items",
+"floorTri": [
+-42.32,
+2.93,
+-1105.84,
+-36.98,
+2.93,
+-1105.84,
+-36.98,
+2.93,
+-1108.86
+],
+"ceilTri": [
+-42.8,
+5.63,
+-1109.34,
+-36.5,
+5.63,
+-1109.34,
+-36.5,
+5.63,
+-1102.57
+],
+"ceilAt": [
+-37.74,
+-1107.28
+]
+},
+"xbh.48.xb_mod_raider_windbreak_established@3721090667.tent": {
+"floor": 0.34,
+"ceiling": 2.45,
+"pieces": 6,
+"floorWhat": "kit items",
+"ceilWhat": "kit items",
+"floorTri": [
+6.53,
+0.34,
+-1101.8,
+12.89,
+0.34,
+-1101.8,
+12.89,
+0.34,
+-1105.55
+],
+"ceilTri": [
+6.23,
+2.59,
+-1103.65,
+6.23,
+2.35,
+-1104.82,
+13.19,
+2.59,
+-1103.65
+],
+"ceilAt": [
+8.29,
+-1104.31
+]
+},
+"xbh.49.xb_mod_raider_windbreak_established@2744321642.tent": {
+"floor": 0.37,
+"ceiling": 2.48,
+"pieces": 6,
+"floorWhat": "kit items",
+"ceilWhat": "kit items",
+"floorTri": [
+10.28,
+0.37,
+-1121.96,
+10.28,
+0.37,
+-1118.02,
+16.27,
+0.37,
+-1121.96
+],
+"ceilTri": [
+9.98,
+2.62,
+-1119.96,
+9.98,
+2.38,
+-1121.18,
+16.57,
+2.62,
+-1119.96
+],
+"ceilAt": [
+11.94,
+-1120.65
+]
+},
+"xbh.50.xb_mod_raider_windbreak_established@194227739.tent": {
+"floor": 0.37,
+"ceiling": 2.49,
+"pieces": 6,
+"floorWhat": "kit items",
+"ceilWhat": "kit items",
+"floorTri": [
+-29.8,
+0.37,
+-1076.59,
+-23.87,
+0.37,
+-1076.59,
+-23.87,
+0.37,
+-1080.18
+],
+"ceilTri": [
+-30.1,
+2.38,
+-1077.28,
+-30.1,
+2.62,
+-1078.41,
+-23.57,
+2.38,
+-1077.28
+],
+"ceilAt": [
+-28.15,
+-1077.77
+]
+},
+"xbh.51.xb_mod_raider_windbreak_established@462126118.tent": {
+"floor": 0.3,
+"ceiling": 2.41,
+"pieces": 6,
+"floorWhat": "kit items",
+"ceilWhat": "kit items",
+"floorTri": [
+9.74,
+0.3,
+-1090.49,
+15.41,
+0.3,
+-1090.49,
+15.41,
+0.3,
+-1094.63
+],
+"ceilTri": [
+9.44,
+2.31,
+-1091.32,
+9.44,
+2.55,
+-1092.59,
+15.71,
+2.31,
+-1091.32
+],
+"ceilAt": [
+11.31,
+-1091.86
+]
+},
+"xbh.52.xb_mod_raider_windbreak_established@4061373392.tent": {
+"floor": 0.36,
+"ceiling": 2.48,
+"pieces": 6,
+"floorWhat": "kit items",
+"ceilWhat": "kit items",
+"floorTri": [
+-42.31,
+0.36,
+-1124.17,
+-36.46,
+0.36,
+-1124.17,
+-36.46,
+0.36,
+-1127.75
+],
+"ceilTri": [
+-42.61,
+2.61,
+-1125.94,
+-42.61,
+2.37,
+-1127.06,
+-36.16,
+2.61,
+-1125.94
+],
+"ceilAt": [
+-40.68,
+-1126.57
+]
+},
+"xbh.53.xb_mod_raider_windbreak_established@1796118751.tent": {
+"floor": 0.32,
+"ceiling": 2.43,
+"pieces": 6,
+"floorWhat": "kit items",
+"ceilWhat": "kit items",
+"floorTri": [
+-18.15,
+0.32,
+-1146.07,
+-18.15,
+0.32,
+-1142.29,
+-11.24,
+0.32,
+-1146.07
+],
+"ceilTri": [
+-18.45,
+2.33,
+-1143.03,
+-18.45,
+2.57,
+-1144.21,
+-10.94,
+2.33,
+-1143.03
+],
+"ceilAt": [
+-16.24,
+-1143.54
+]
+},
+"xbh.54.xb_mod_raider_windbreak_established@969228492.tent": {
+"floor": 0.33,
+"ceiling": 2.44,
+"pieces": 6,
+"floorWhat": "kit items",
+"ceilWhat": "kit items",
+"floorTri": [
+6.92,
+0.33,
+-1077.43,
+13.34,
+0.33,
+-1077.43,
+13.34,
+0.33,
+-1081.43
+],
+"ceilTri": [
+6.62,
+2.34,
+-1078.22,
+6.62,
+2.58,
+-1079.46,
+13.64,
+2.34,
+-1078.22
+],
+"ceilAt": [
+8.7,
+-1078.76
+]
+},
+"xbh.55.xb_mod_raider_windbreak_established@4168247620.tent": {
+"floor": 0.34,
+"ceiling": 2.45,
+"pieces": 6,
+"floorWhat": "kit items",
+"ceilWhat": "kit items",
+"floorTri": [
+-51.35,
+0.34,
+-1088.12,
+-44.57,
+0.34,
+-1088.12,
+-44.57,
+0.34,
+-1091.86
+],
+"ceilTri": [
+-51.65,
+2.59,
+-1089.97,
+-51.65,
+2.35,
+-1091.14,
+-44.27,
+2.59,
+-1089.97
+],
+"ceilAt": [
+-49.48,
+-1090.63
+]
+},
+"xbh.56.xb_mod_raider_windbreak_established@535506357.tent": {
+"floor": 0.31,
+"ceiling": 2.42,
+"pieces": 6,
+"floorWhat": "kit items",
+"ceilWhat": "kit items",
+"floorTri": [
+-5.24,
+0.31,
+-1143.84,
+-5.24,
+0.31,
+-1139.89,
+1.35,
+0.31,
+-1143.84
+],
+"ceilTri": [
+-5.54,
+2.56,
+-1141.84,
+-5.54,
+2.32,
+-1143.06,
+1.65,
+2.56,
+-1141.84
+],
+"ceilAt": [
+-3.41,
+-1142.53
+]
+}
+}
+}

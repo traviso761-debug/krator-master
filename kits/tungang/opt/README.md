@@ -8,4 +8,10 @@ Opt-in fragments defining `TG.tg` (the Rift Line tunnel-folk's carved loj set, `
 - `56-tg-works.js`: `tg-dark-beds`, `tg-cistern`, `tg-bath`, `tg-fan-house`.
 - `82-tg-host.js`: `TG.tg.draw`, `TG.tg.voids`, `TG.tg.carve` (for `KCAVERN`), `TG.tg.dims`, `TG.tg.proto`, `TG.tg.check`.
 
+Fell-fires (the raider bands, `kits/tungang/PLAN-FELLBANDS.md`, 2026-12-14), drawn on the sheet:
+
+- `51r-fg-ff-pieces.js`: ten `fg-ff-*` pieces (fire ring, cellar, sledges, pen, cairn post, gate, featherpost, wrestling ring, Deeds stones, trophies), seeds 9501-9510.
+- `51s-fg-ff-camp.js`: `TG.fg.fellFireRecords` (a band's `KCAMP.fellBand` record laid out as pieces), `TG.fg.fellFireCheck`, `TG.fg.fellFire`.
+- `89f-ff-rows.js`, `91f-ff-sheet.js`, `96f-ff-views.js`: the rows, the three fell-fires on the sheet (world 8530) with their checks, seven "Fell-fires" views.
+
 Used by `settlements/nulab` (Step N6: Loj Faiv at Station 5).

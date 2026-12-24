@@ -53,6 +53,19 @@ var current_day := 1.0
 var current_hour := 10.5
 var box_npcs_vis := 0
 
+## the systemic venues' places (ys_town.gd VENUE_LOTS): a lot's venue -> its place role, the archetype's kind in the
+## all-builds plan's Queue 3 (customs -> office, bonded -> warehouse with a store, legation and court -> civic,
+## smuggler -> hidden store, chapterhouse -> religious)
+const VENUE_ROLE := {
+	"customs_lock_house": "office",
+	"bonded_warehouse": "warehouse",
+	"foreign_legation": "civic",
+	"magistrate_court": "civic",
+	"smuggler_cellar": "hidden_store",
+	"order_chapterhouse": "religious",
+}
+var places := {}             # lot id -> {id, venue, role, kind, name, door (nav node), pos}
+
 
 func setup_simulation(p_town: RefCounted, p_ground: RefCounted, day0: float, hour0: float, p_crowd: Node3D) -> void:
 	town = p_town
@@ -67,6 +80,7 @@ func setup_simulation(p_town: RefCounted, p_ground: RefCounted, day0: float, hou
 	climate.set("loaded", true)
 
 	_build_trimodal_nav()
+	_register_venue_places()
 	_build_population_and_beds()
 	_init_and_tick_ledger(6)
 	metrics["population"] = citizens.size()
@@ -199,6 +213,25 @@ func _build_trimodal_nav() -> void:
 		elif sid == "sump_citadel_wet_cells":
 			_link_nav("hub_citadel", sid + "_p0", "gill_swim")
 			_link_nav(prev_id, "hub_wet_cells_dock", "gill_swim")
+
+
+func _register_venue_places() -> void:
+	places.clear()
+	for l_v: Variant in (laid.get("lots", []) as Array):
+		var L: Dictionary = l_v
+		var venue := str(L.get("venue", ""))
+		if not VENUE_ROLE.has(venue):
+			continue
+		var lid := str(L["id"])
+		places[lid] = {
+			"id": lid,
+			"venue": venue,
+			"role": str(VENUE_ROLE[venue]),
+			"kind": str(L.get("kind", "civic")),
+			"name": str(L.get("name", lid)),
+			"door": lid + "_door",
+			"pos": Vector3(float(L["x"]), float(L["y"]), float(L["z"])),
+		}
 
 
 ## Dijkstra / A* query across allowed travel modes; enforces `breathers_only` gill-sump rule and optional bridge exclusion

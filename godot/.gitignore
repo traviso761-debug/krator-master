@@ -10,3 +10,6 @@ data/characters/pieces/
 
 # clip packs from sources whose licence keeps their files out of a public repo (tools/make_mpfb.py clip-pack, "private": true)
 data/characters/*/clip-packs-private/
+
+# a licensed pack (KSlashFx): never in this repo; the private submodule or a local copy only
+/addons/slash_vfx/

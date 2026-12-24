@@ -68,7 +68,12 @@ var far_build_ms: float = 4.0               # the far meshes built in a frame st
 var far_share_dist: float = 0.0            # external pool: past this a far mesh takes its pose from a skeleton shared by every far figure of its body playing the same looping clip (FAR_PHASES of them a clip, so a crowd is not in step): it has no animation of its own to run; 0 = never
 const FAR_PHASES := 6
 var _far_poses := {}                        # "body|clip|phase" -> {holder, sk, player, hips, rest, d, used} or {} (a clip that plays once: not shared)
-var near_ik_max: int = -1                   # external pool: the most figures a frame given the near pose (hands on their props, the garments' caps: 0.15 ms each); -1 = every figure within 18 m, as before
+## external pool, opt-in per town (off: Skywatch's, Oidong's and every other crowd unchanged): a host that sets this puts
+## a held prop's id in an entry's "carry" ("" for empty hands) each frame, and the crowd puts that prop in the hand its
+## props.json record names (the left by default) while it is set, and gives the figure back its own hold when it is cleared
+## (the goods a carrier walks with: Esper's bag, es_sim_layer.gd)
+var carry_props: bool = false
+var near_ik_max: int = -1                  # external pool: the most figures a frame given the near pose (hands on their props, the garments' caps: 0.15 ms each); -1 = every figure within 18 m, as before
 var _far_spent_us: int = 0
 var _far_frame: int = 0
 var spawn_batch_per_frame: int = 1          # Amortizes initial mesh bind setup smoothly (1 NPC/frame); call flush_spawns() for immediate build
@@ -223,6 +228,10 @@ func step_external_pool(dt: float, cam_pos: Vector3, bound_slots: Dictionary) ->
 				e["far_d"] = 0.0
 			continue
 
+		if carry_props and String(e.get("carry", "")) != String(e.get("carry_shown", "")):
+			_far_unshare(e)                     # (a figure with a prop in its hand keeps its own pose: _far_pose)
+			_sync_carry(e, fig)
+
 		# a far mesh past 60 m is looked at every third frame, each on its own (its place and pose a twentieth of a second
 		# stale at most at sixty frames a second: under a hand's width at a walk)
 		if far_mesh_dist > 0.0 and not is_talking and bool(e.get("far_on", false)) and float(e.get("far_d", 0.0)) > 60.0 and (_far_frame + i) % 3 != 0:
@@ -240,6 +249,7 @@ func step_external_pool(dt: float, cam_pos: Vector3, bound_slots: Dictionary) ->
 
 		var pos_ref: Vector3 = e["world_pos"]
 		var cam_dist: float = pos_ref.distance_to(cam_pos)
+		_foot_ik_near(fig, pos_ref, cam_dist)
 		var is_prio: bool = bool(e.get("priority", false))
 		var want_clip: String = String(TALK_STEP_CLIPS[posmod(int(e.get("talk_step_idx", 0)), TALK_STEP_CLIPS.size())]) if is_talking else (String(e.get("move_clip", "walk")) if bool(e["moving"]) else String(e["idle_clip"]))
 		if cam_dist >= (maxf(115.0, cull_dist) if is_prio else cull_dist) and not is_talking:
@@ -311,6 +321,8 @@ func step_external_pool(dt: float, cam_pos: Vector3, bound_slots: Dictionary) ->
 		if String(e["playing_clip"]) != want_clip:
 			var resolved: String = _resolve_anim(fig, want_clip)
 			fig.play(resolved)
+			if fig.has_method("loco_match"):
+				fig.loco_match(float(e["walk_speed"]))
 			e["playing_clip"] = want_clip
 			var init_dt: float = 0.05 + fmod(float(e["seed"]) * 0.037, 0.35)
 			if is_talking or (cam_dist < cloth_hero_dist and in_front):
@@ -457,6 +469,7 @@ func step_crowd(dt: float, hour_24: float, clock_rate: float, cam_pos: Vector3) 
 
 		var pos_ref: Vector3 = e["reg_pos"] if mode == "oidong" else e["world_pos"]
 		var cam_dist := pos_ref.distance_to(cam_pos)
+		_foot_ik_near(fig, pos_ref, cam_dist)
 		if cam_dist >= CULL_DIST and not is_talking:
 			actor.visible = false
 			continue
@@ -481,6 +494,8 @@ func step_crowd(dt: float, hour_24: float, clock_rate: float, cam_pos: Vector3) 
 		if String(e["playing_clip"]) != want_clip:
 			var resolved := _resolve_anim(fig, want_clip)
 			fig.play(resolved)
+			if fig.has_method("loco_match"):
+				fig.loco_match(float(e["walk_speed"]))
 			e["playing_clip"] = want_clip
 			# Advance immediately so skeleton assumes the clip's natural posture on frame 0 (zero T-pose!)
 			var init_dt := 0.05 + fmod(float(e["seed"]) * 0.037, 0.35)
@@ -828,6 +843,35 @@ static func deflect_longsong_obstacles(rx: float, rz: float) -> Vector2:
 	return Vector2(reg3.x, reg3.z)
 
 
+# ---- foot placement for the figures near the viewer (KCharFigure.foot_ik, krator/character/kchar_foot_ik.gd): on for a
+# figure within FOOT_IK_NEAR that stands on the host's ground (ground_fn), off on a deck, a stair of a building or a
+# bridge (the ground under those is not what the feet stand on) and in the oidong mode (a floating origin: the figure's
+# world is not the ground's frame). --no-crowd-foot-ik turns it off
+const FOOT_IK_NEAR := 12.0
+const FOOT_IK_ON_GROUND := 0.30          # m: the root this close to the ground counts as standing on it
+static var foot_ik_on := not OS.get_cmdline_user_args().has("--no-crowd-foot-ik")
+
+
+func _foot_ground(p: Vector3) -> float:
+	if not ground_fn.is_valid():
+		return NAN
+	var h: Variant = ground_fn.call(p.x, p.z)
+	return float(h) if (h is float or h is int) else NAN
+
+
+func _foot_ik_near(fig: Variant, pos: Vector3, cam_dist: float) -> void:
+	if not (fig is KCharFigure):
+		return
+	var f := fig as KCharFigure
+	var want := false
+	if foot_ik_on and cam_dist <= FOOT_IK_NEAR and mode != "oidong" and ground_fn.is_valid():
+		var h := _foot_ground(pos)
+		want = is_finite(h) and absf(h - pos.y) <= FOOT_IK_ON_GROUND
+	if want and not f.foot_ground.is_valid():
+		f.foot_ground = Callable(self, "_foot_ground")
+	f.foot_ik = want
+
+
 func _resolve_elevation(pos_hint: Vector3, snap_to_ground: bool, prev_y := NAN) -> float:
 	if mode == "oidong" and stream != null:
 		var by := _bridge_deck_y_at(pos_hint.x, pos_hint.z)
@@ -881,10 +925,50 @@ func _resolve_elevation(pos_hint: Vector3, snap_to_ground: bool, prev_y := NAN) 
 	return base_y
 
 
+## an outlaw leader's own idle (core/region/PLAN-BANDIT-OUTFITS-AND-PROPS.md 2.2): the tier's outfit names it as
+## `signature_clip` (godot_native_garments/outlaw_signature_clips.py); "" for every other figure
+static func signature_clip(e: Dictionary) -> String:
+	_ensure_peoples()
+	var outs: Variant = (_peoples_by_id.get(String(e.get("people", "")), {}) as Dictionary).get("outfits")
+	if not outs is Dictionary:
+		return ""
+	var od := outs as Dictionary
+	var sx := String(e.get("body", "mpfb_male")).trim_prefix("mpfb_")
+	var tid := String(e.get("tier", ""))
+	var o: Variant = (od.get(sx, {}) as Dictionary).get(tid) if od.get(sx) is Dictionary else null
+	if not (o is Dictionary) and sx == "giant" and od.get("male") is Dictionary:
+		o = (od["male"] as Dictionary).get(tid)
+	return String((o as Dictionary).get("signature_clip", "")) if o is Dictionary else ""
+
+
+static func resolve_tier_body(people_id: String, tier_id: String, fallback_body: String = "mpfb_male") -> String:
+	if tier_id == "":
+		return fallback_body
+	_ensure_peoples()
+	var outs: Variant = (_peoples_by_id.get(people_id, {}) as Dictionary).get("outfits")
+	if not (outs is Dictionary):
+		return fallback_body
+	var od := outs as Dictionary
+	var fb_sx := fallback_body.trim_prefix("mpfb_")
+	if od.get(fb_sx) is Dictionary and (od[fb_sx] as Dictionary).get(tier_id) is Dictionary:
+		var o_fb: Dictionary = (od[fb_sx] as Dictionary)[tier_id]
+		return String(o_fb.get("body", fallback_body))
+	for sx in ["giant", "male", "female"]:
+		if od.get(sx) is Dictionary and (od[sx] as Dictionary).get(tier_id) is Dictionary:
+			var o_sx: Dictionary = (od[sx] as Dictionary)[tier_id]
+			return String(o_sx.get("body", "mpfb_" + sx))
+	return fallback_body
+
+
 func _pick_idle_clip(e: Dictionary, wp: Dictionary) -> String:
 	if wp.has("clip") and String(wp["clip"]) != "":
 		return String(wp["clip"])
 	var act := String(wp.get("act", e.get("role_act", "idle")))
+	# a leader standing idle plays their own idle, not the crowd's gestures
+	if act == "idle":
+		var sig := signature_clip(e)
+		if sig != "":
+			return sig
 	var act_upper := act.to_upper()
 	if not _activities_table.is_empty() and _activities_table.has(act_upper):
 		var act_ctx := {
@@ -912,6 +996,43 @@ func _pick_idle_clip(e: Dictionary, wp: Dictionary) -> String:
 			pool = MONK_CONTEMPLATE_CLIPS
 	var idx := int(abs(int(e["seed"]) * 13 + int(_sim_clock_sec * 0.25))) % pool.size()
 	return String(pool[idx])
+
+
+## carry_props: the figure holds e["carry"] (a prop id; "" or absent: empty-handed) in the hand its record names, its own
+## hold kept in the other hand; on clearing it gets back the hold it had before it took the load. Only a change is acted on
+static func _sync_carry(e: Dictionary, fig: Variant) -> void:
+	var want_id := String(e.get("carry", ""))
+	if want_id == String(e.get("carry_shown", "")) or fig == null or not fig.has_method("hold"):
+		return
+	if want_id != "" and not FileAccess.file_exists("%s/pieces/props/%s.glb" % [CHAR_DIR, want_id]):
+		want_id = ""                            # (a prop that is not in this checkout: the hands stay as they are)
+		if String(e.get("carry_shown", "")) == "":
+			e["carry_shown"] = String(e.get("carry", ""))
+			return
+	var cur_held = fig.get("held")
+	if String(e.get("carry_shown", "")) == "" and not e.has("carry_base"):
+		var base := {}
+		if cur_held is Dictionary:
+			for side in ["R", "L"]:
+				if (cur_held as Dictionary).get(side) != null:
+					base[side] = (cur_held as Dictionary)[side]
+			if bool((cur_held as Dictionary).get("both", false)):
+				base["both"] = true
+		e["carry_base"] = base
+	var hold_d: Dictionary = (e.get("carry_base", {}) as Dictionary).duplicate()
+	if want_id != "":
+		var rec_v = (fig.get("props") as Dictionary).get(want_id, {}) if fig.get("props") is Dictionary else {}
+		var hand := String((rec_v as Dictionary).get("hand", "L")) if rec_v is Dictionary else "L"
+		if hand != "R":
+			hand = "L"
+		hold_d[hand] = want_id
+		hold_d.erase("both")                    # (a two-handed spear is shifted to one hand while the other carries)
+	fig.call("hold", hold_d)
+	e["carry_shown"] = String(e.get("carry", ""))
+	e["lock_hold"] = want_id != ""              # (an activity's prop does not take the load out of the hand)
+	e["last_hold_sig"] = ""
+	if want_id == "":
+		e.erase("carry_base")
 
 
 static func _equip_valid_hold(fig: Variant, hold_spec: Dictionary, entry: Dictionary = {}) -> void:
@@ -1228,6 +1349,13 @@ static func create_cached_figure(body_id: String) -> KCharFigure:
 	return fig
 
 
+## a child of a people (KChar.child): age in years (< 0: drawn from the people's children block, 3 to 12)
+static func build_child_record(seed_val: int, kit: Dictionary, people_id: String, age := -1.0) -> Dictionary:
+	_ensure_peoples()
+	var people: Dictionary = _peoples_by_id.get(people_id, {})
+	return KChar.child(seed_val, kit, people if not people.is_empty() else null, age)
+
+
 static func build_cultural_record(seed_val: int, kit: Dictionary, people_id: String, tier_override: String = "", region_override: Variant = null) -> Dictionary:
 	_ensure_peoples()
 	var people: Dictionary = _peoples_by_id.get(people_id, {})
@@ -1236,39 +1364,129 @@ static func build_cultural_record(seed_val: int, kit: Dictionary, people_id: Str
 		reg_arg = region_override
 	elif region_override is String and String(region_override) != "":
 		reg_arg = String(region_override)
-	var rec := KChar.stranger(seed_val, kit, people if not people.is_empty() else null, 0.48, reg_arg)
-	var sex := String(kit.get("body", "mpfb_male")).trim_prefix("mpfb_")
+	var body_id := String(kit.get("body", "mpfb_male"))
+	var sex := body_id.trim_prefix("mpfb_")
+	var outfits_all: Dictionary = people.get("outfits", {}) if people.get("outfits") is Dictionary else {}
+	var outfits_sex: Dictionary = outfits_all.get(sex, {}) if outfits_all.get(sex) is Dictionary else {}
+	if sex == "giant" and tier_override != "" and not outfits_sex.has(tier_override) and outfits_all.get("male") is Dictionary:
+		if (outfits_all["male"] as Dictionary).has(tier_override):
+			outfits_sex = outfits_all["male"]
+	var outfit: Dictionary = outfits_sex.get(tier_override, {}) if (tier_override != "" and outfits_sex.get(tier_override) is Dictionary) else {}
+	var has_incarnations: bool = outfit.get("incarnation_seeds") is Array and not (outfit["incarnation_seeds"] as Array).is_empty()
+	var is_fixed_leader: bool = (not outfit.is_empty()) and (not has_incarnations) and (
+		bool(outfit.get("fixed_face", false))
+		or outfit.has("face_seed")
+		or outfit.has("hero_face")
+		or tier_override.begins_with("hero_")
+		or tier_override.begins_with("boss_")
+		or tier_override.begins_with("hl_")
+		or tier_override.begins_with("herolite_")
+		or (outfit.get("ancestry") is Dictionary and outfit.get("morph") is Dictionary)
+	)
+	var draw_seed := seed_val
+	if is_fixed_leader:
+		draw_seed = int(outfit["face_seed"]) if outfit.has("face_seed") else KChar.act_salt("%s:%s:%s" % [people_id, tier_override, sex])
+	# an outlaw band's tier bodied from its home people (`body_from`, KChar.home_people) or a fixed leader: drawn as that tier
+	# alone, so the body comes from the home people too and not from whichever tier the draw would have picked
+	var draw_people: Dictionary = people
+	if not outfit.is_empty() and (outfit.get("body_from") != null or is_fixed_leader):
+		draw_people = people.duplicate(false)
+		draw_people["tiers"] = [[tier_override, 1.0]]
+	var rec := KChar.stranger(draw_seed, kit, draw_people if not draw_people.is_empty() else null, 0.48, reg_arg)
 
-	# Apply explicit cultural tier outfit while keeping randomized facial/body morphs, age/height/build, and skin/hair!
-	if tier_override != "" and not people.is_empty():
-		var outfits_sex: Dictionary = people.get("outfits", {}).get(sex, {})
-		if outfits_sex.has(tier_override):
-			var outfit: Dictionary = outfits_sex[tier_override]
-			rec["tier"] = tier_override
-			for slot in ["head", "torso", "gloves", "legs", "feet", "back", "implant"]:
-				var want = outfit.get(slot)
-				var valid := false
-				if want != null:
-					for it in kit["items"]:
-						if it["id"] == want and it["slot"] == slot and KChar.fits(it, rec, kit):
-							valid = true
-							break
-				rec["armour"][slot] = want if valid else null
-			if outfit.has("beard"):
-				rec["beard"] = outfit.get("beard")
-			if outfit.has("hair"):
-				rec["hair"] = outfit.get("hair")
-			if outfit.get("hold") is Dictionary:
-				rec["hold"] = (outfit["hold"] as Dictionary).duplicate(true)
+	if not outfit.is_empty():
+		rec["tier"] = tier_override
+		for slot in ["head", "torso", "gloves", "legs", "feet", "back", "implant"]:
+			var want = outfit.get(slot)
+			var valid := false
+			if want != null:
+				for it in kit["items"]:
+					if it["id"] == want and it["slot"] == slot and KChar.fits(it, rec, kit):
+						valid = true
+						break
+			rec["armour"][slot] = want if valid else null
+		if is_fixed_leader:
+			if not outfit.has("hair") and not KChar.replaces_head(rec, kit):
+				var style_src: Dictionary = people
+				if outfit.get("body_from") != null:
+					var hp_st := KChar.home_people(outfit["body_from"], KChar.KRand.Stream.new(draw_seed))
+					if not hp_st.is_empty():
+						style_src = hp_st
+				var st_map: Dictionary = style_src.get("styles", {}) if style_src.get("styles") is Dictionary else {}
+				var st_list: Variant = st_map.get(sex)
+				if not (st_list is Array) and sex == "giant":
+					st_list = st_map.get("male")
+				if st_list is Array and not (st_list as Array).is_empty():
+					var valid_hairs: Array = []
+					for st_id_v: Variant in (st_list as Array):
+						var st_id := String(st_id_v)
+						for it_h in kit["items"]:
+							if it_h["id"] == st_id and it_h["slot"] == "hair" and KChar.fits(it_h, rec, kit):
+								valid_hairs.append(st_id)
+								break
+					if not valid_hairs.is_empty():
+						rec["hair"] = valid_hairs[posmod(draw_seed, valid_hairs.size())]
+			if outfit.get("skin") is Array and not (outfit["skin"] as Array).is_empty():
+				rec["skin"] = String((outfit["skin"] as Array)[0])
+			elif outfit.get("skin") is String and String(outfit["skin"]) != "":
+				rec["skin"] = String(outfit["skin"])
+			if outfit.get("hair_colors") is Array and not (outfit["hair_colors"] as Array).is_empty():
+				rec["hair_color"] = String((outfit["hair_colors"] as Array)[0])
+			elif outfit.get("hair_color") is String and String(outfit["hair_color"]) != "":
+				rec["hair_color"] = String(outfit["hair_color"])
+			if outfit.get("eye_colors") is Array and not (outfit["eye_colors"] as Array).is_empty():
+				rec["eye_color"] = String((outfit["eye_colors"] as Array)[0])
+			elif outfit.get("eyes") is Array and not (outfit["eyes"] as Array).is_empty():
+				rec["eye_color"] = String((outfit["eyes"] as Array)[0])
+			elif outfit.get("eye_color") is String and String(outfit["eye_color"]) != "":
+				rec["eye_color"] = String(outfit["eye_color"])
+			if outfit.get("ancestry") is Dictionary:
+				var anc := {}
+				var o_anc: Dictionary = outfit["ancestry"]
+				for ak_v: Variant in o_anc.keys():
+					var av: Variant = o_anc[ak_v]
+					if av is Array and (av as Array).size() >= 2:
+						anc[String(ak_v)] = 0.5 * (float((av as Array)[0]) + float((av as Array)[1]))
+					elif av is float or av is int:
+						anc[String(ak_v)] = float(av)
+				rec["ancestry"] = anc
+			if outfit.has("skin_metallic"):
+				rec["skin_metallic"] = float(outfit["skin_metallic"])
+			if outfit.get("morph") is Dictionary:
+				var m_fixed := {
+					"age": 0.0,
+					"muscle": 0.0,
+					"weight": 0.0,
+					"height": 0.0,
+					"proportions": 0.0,
+					"cupsize": 0.0,
+					"firmness": 0.0,
+				}
+				var o_morph: Dictionary = outfit["morph"]
+				for mk_v: Variant in o_morph.keys():
+					var mk := "proportions" if String(mk_v) == "proportion" else String(mk_v)
+					var mv_raw: Variant = o_morph[mk_v]
+					if mv_raw is Array and (mv_raw as Array).size() >= 2:
+						m_fixed[mk] = 0.5 * (float((mv_raw as Array)[0]) + float((mv_raw as Array)[1]))
+					elif mv_raw is float or mv_raw is int:
+						m_fixed[mk] = float(mv_raw)
+				rec["morph"] = m_fixed
+		if outfit.has("beard"):
+			rec["beard"] = outfit.get("beard")
+		if outfit.has("hair"):
+			rec["hair"] = outfit.get("hair")
+		if outfit.get("hold") is Dictionary:
+			rec["hold"] = (outfit["hold"] as Dictionary).duplicate(true)
 
-	# Ensure natural variety in height, build, and age across the crowd
+	# Ensure natural variety in height, build, and age across the crowd (never overriding a fixed leader's face/body)
 	if not (rec.get("morph") is Dictionary):
 		rec["morph"] = {}
 	var mv: Dictionary = rec["morph"]
-	if not mv.has("height"):
-		mv["height"] = snappedf(-0.32 + 0.68 * fmod(absf(sin(float(seed_val) * 12.9898)) * 43758.5453, 1.0), 0.01)
-	if not mv.has("weight"):
-		mv["weight"] = snappedf(-0.26 + 0.54 * fmod(absf(sin(float(seed_val + 17) * 78.233)) * 24634.6345, 1.0), 0.01)
+	if not is_fixed_leader:
+		if not mv.has("height"):
+			mv["height"] = snappedf(-0.32 + 0.68 * fmod(absf(sin(float(seed_val) * 12.9898)) * 43758.5453, 1.0), 0.01)
+		if not mv.has("weight"):
+			mv["weight"] = snappedf(-0.26 + 0.54 * fmod(absf(sin(float(seed_val + 17) * 78.233)) * 24634.6345, 1.0), 0.01)
 	if tier_override == "lu_tze_melon_monk":
 		mv["age"] = 0.68
 		mv["height"] = -0.18
@@ -1289,9 +1507,9 @@ static func build_cultural_record(seed_val: int, kit: Dictionary, people_id: Str
 		if float(mv.get("age", 0.0)) < 0.45:
 			rec["beard"] = null
 	# Avoid rare legacy beard pieces lacking morph targets; keep clean verified beards
-	if sex == "male" and rec.get("beard") != null:
+	if (sex == "male" or sex == "giant") and rec.get("beard") != null:
 		var bid := String(rec["beard"])
-		if not FileAccess.file_exists("%s/pieces/mpfb_male/%s.gshapes.bin" % [CHAR_DIR, bid]) or bid.begins_with("beard_s"):
+		if bid.begins_with("beard_s") or (not (is_fixed_leader and outfit.has("beard")) and not FileAccess.file_exists("%s/pieces/%s/%s.gshapes.bin" % [CHAR_DIR, body_id, bid])):
 			rec["beard"] = null
 
 	return rec
@@ -1436,11 +1654,38 @@ func _spawn_next_batch(max_count: int) -> void:
 		spawned += 1
 
 
+static func _prune_unbaked_pieces(kfig: KCharFigure, rec: Dictionary) -> void:
+	var kit: Dictionary = kfig.kit
+	var base_dir: String = kfig.dir
+	for sl: String in KChar.SLOTS:
+		var it: Variant = KChar.item(rec, kit, sl)
+		if it is Dictionary:
+			var glb_rel: String = String((it as Dictionary).get("glb", ""))
+			if glb_rel != "" and not FileAccess.file_exists("%s/%s" % [base_dir, glb_rel]):
+				if sl == "hair" or sl == "beard":
+					rec[sl] = null
+				elif rec.get("armour") is Dictionary:
+					(rec["armour"] as Dictionary)[sl] = null
+	if rec.get("mods") is Array and not (rec["mods"] as Array).is_empty():
+		var bad_mods := {}
+		for m_v: Variant in KChar.mods(rec, kit):
+			if m_v is Dictionary:
+				var m_glb: String = String((m_v as Dictionary).get("glb", ""))
+				if m_glb != "" and not FileAccess.file_exists("%s/%s" % [base_dir, m_glb]):
+					bad_mods[String((m_v as Dictionary).get("id", ""))] = true
+		if not bad_mods.is_empty():
+			var kept: Array = []
+			for mid: Variant in (rec["mods"] as Array):
+				if not bad_mods.has(String(mid)):
+					kept.append(mid)
+			rec["mods"] = kept
+
+
 func _instantiate_npc(spec: Dictionary) -> Dictionary:
 	var sd := int(spec.get("seed", 100 + npcs.size() * 37))
-	var body_id := String(spec.get("body", BODIES[npcs.size() % 2]))
 	var people_id := String(spec.get("people", "jimjam"))
 	var tier_id := String(spec.get("tier", ""))
+	var body_id := resolve_tier_body(people_id, tier_id, String(spec.get("body", BODIES[npcs.size() % 2])))
 
 	var holder := Node3D.new()
 	holder.name = String(spec.get("id", "NPC_%02d" % npcs.size())).validate_node_name()
@@ -1460,7 +1705,12 @@ func _instantiate_npc(spec: Dictionary) -> Dictionary:
 		var kfig := create_cached_figure(body_id)
 		holder.add_child(kfig)
 		kfig.set_process(false)
-		rec = build_cultural_record(sd, kfig.kit, people_id, tier_id, spec.get("region", null))
+		# a spec with an age under grown (KChar.ADULT) is a child of its people (KChar.child, CHILDREN.md); its tier is ignored
+		if spec.get("age") != null and float(spec["age"]) < KChar.ADULT:
+			rec = build_child_record(sd, kfig.kit, people_id, float(spec["age"]))
+		else:
+			rec = build_cultural_record(sd, kfig.kit, people_id, tier_id, spec.get("region", null))
+		_prune_unbaked_pieces(kfig, rec)
 		kfig.apply(rec)
 		kfig.set_process(false)
 		fig = kfig
@@ -1542,6 +1792,7 @@ func _instantiate_npc(spec: Dictionary) -> Dictionary:
 		"tier": tier_id,
 		"body": body_id,
 		"seed": sd,
+		"age": rec.get("age"),
 		"actor": holder,
 		"fig": fig,
 		"priority": bool(spec.get("priority", false)),
@@ -1572,6 +1823,8 @@ func _instantiate_npc(spec: Dictionary) -> Dictionary:
 		"pose_acc": fmod(float(sd) * 0.07, MID_POSE_INTERVAL),
 	}
 	_snap_npc_to_route(entry, schedules[init_sched])
+	if String(entry["role_act"]) == "idle" and signature_clip(entry) != "":
+		entry["idle_clip"] = signature_clip(entry)
 
 	# Settle initial pose immediately so character NEVER renders a single frame in T-pose!
 	var c0 := "walk" if bool(entry["moving"]) else String(entry["idle_clip"])

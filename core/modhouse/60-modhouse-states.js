@@ -19,7 +19,8 @@
      S.ruinOf(H)                              H.ruin: {fallen: [slots], holes: [slots], rubble: [{slot, storey}], storeys (left),
                                               sky (the top storey open), watch: {name, ground: true} for KRUINS.watch}
      S.validate(H)                            E.validate on the design (the record under its state) plus the state's own: a ruin keeps a ground storey; a ruin's interior
-                                              keeps only standing storeys and every one open to the sky is roof 'open'; a
+                                              keeps only standing storeys (a rooms item: its rooms on them) and every one open to
+                                              the sky is roof 'open'; a
                                               building's shown slots follow the phases in order
      KMODHOUSE.stateAt(events, lotId, t)     a town's history: the last {lot, state, t} at or before t (null: intact)
    The drawer draws what the record says: a fallen slot nothing, a hole an opening with no leaf, rubble from KRUBBLE heaps, and it
@@ -56,7 +57,13 @@
        doors still hold), the drawer leaves its leaf out; decl.hole(part, slot) swaps it for a part of its own */
     if(opening(p,s)&&KMH.u(K().child(seed,s),'hole',0)<.35+.5*level){holes.push(s);if(decl.hole)setSlot(N,s,decl.hole(p,s));}}
    N.ruin={fallen,holes,rubble,storeys:left,sky:true,watch:{name:N.id,ground:true}};
-   if(N.interior&&N.interior.bodies){for(const B of N.interior.bodies){B.levels=B.levels.slice(0,Math.max(1,left));B.program=(B.program||[]).slice(0,B.levels.length);B.roof='open';}
+   if(N.interior&&N.interior.bodies){for(const B of N.interior.bodies){B.levels=B.levels.slice(0,Math.max(1,left));
+     /* a flat programme (one level's kinds) is one storey: it stands whole */
+     if(!(B.program||[]).every(x=>typeof x==='string'))B.program=(B.program||[]).slice(0,B.levels.length);B.roof='open';}
+    /* a rooms item (its rooms by level, no bodies): the fallen storeys' rooms go, and a door to one of them with them */
+    if(Array.isArray(N.interior.rooms)&&N.interior.rooms.length){const gone=new Set(N.interior.rooms.filter(r=>(r.level|0)>=left).map(r=>r.id));
+     N.interior.rooms=N.interior.rooms.filter(r=>!gone.has(r.id)).map(r=>Object.assign({},r,{doors:(r.doors||[]).filter(d=>!gone.has(d.to)),
+      roof:(r.level|0)===left-1?'open':r.roof}));}
     N.interior.key+='~ruin'+left;N.interior.roofStair=false;N.interior.ruin=true;}}
   function worn(N){const W=decl.worn||{};N.styleUndo={};
    for(const k in W.style||{}){N.styleUndo[k]=N.style[k];N.style[k]=W.style[k];}
@@ -88,6 +95,7 @@
    if(H.ruin){if(H.ruin.storeys<1)out.push('ruin: no ground storey left');
     if(H.interior&&H.interior.bodies)for(const B of H.interior.bodies){if(B.levels.length>H.ruin.storeys)out.push('ruin: '+B.id+' plans '+B.levels.length+' storeys, '+H.ruin.storeys+' stand');
      if(B.roof!=='open')out.push('ruin: '+B.id+' roof not open to the sky');}
+    if(H.interior&&Array.isArray(H.interior.rooms))for(const r of H.interior.rooms)if((r.level|0)>=H.ruin.storeys)out.push('ruin: room '+r.id+' on fallen storey '+(r.level|0));
     for(const s of H.ruin.fallen)if(s in H.slots&&H.slots[s]===(H.stateUndo||{})[s])out.push('ruin: fallen slot '+s+' still drawn');}
    if(H.build){const idx=H.build.order.map(e=>PHASES.indexOf(e.phase));for(let i=1;i<idx.length;i++)if(idx[i]<idx[i-1]){out.push('building: phases out of order at '+H.build.order[i].slot);break;}
     if(H.build.order.slice(0,H.build.shown.length).some((e,i)=>e.slot!==H.build.shown[i]))out.push('building: shown slots not a prefix of the order');}

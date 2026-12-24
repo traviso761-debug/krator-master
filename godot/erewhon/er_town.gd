@@ -11,18 +11,33 @@ const XaRooms := preload("res://xanadu/xa_rooms.gd")
 const STABLE_LOT := {"id": "er.lot.stable", "kit": "xanadu", "key": "xa_beast_stable", "v": 0, "cls": "trade", "civic": false,
 	"x": -344.0, "z": 166.0, "ry": PI, "w": 20.0, "d": 23.0, "h": 8.0, "people": 0}
 
+## the systemic venues (settlements/ALL-BUILDS-REBUILD-PLAN.md Queue 3; the Erehwon scope's "Bonded Caldera Warehouses &
+## Citadel Divan/Qadi Court"), from pieces in Erehwon's own subset packs (godot/data/erewhon/kits; es_town loads one kit dir):
+##   the bonded warehouse (a fondaco stand-in: Xanadu's harbour warehouse) on the harbour avenue's landward side east of the
+##   governor, its front to the avenue and the quays; the Divan (a stand-in: Xanadu's governor's hall, no court piece in the
+##   subset) on the citadel terrace between the palace and the chancellery, beside the chancellor as the envoys' court is on
+##   the far side. Sites clear every laid lot by 1 m and the ways by 2 m (freesite search, 2026-12-15). The Caldera Envoys'
+##   Terrace legation is the laid xa_cit_envoys (er.lot.7); er_sim_layer gives all three their roles.
+const VENUE_LOTS := [
+	{"id": "er.lot.bonded", "kit": "xanadu", "key": "xa_harbour_warehouse", "v": 0, "cls": "trade", "civic": false,
+		"x": 168.0, "z": -57.0, "ry": PI, "w": 33.0, "d": 24.0, "h": 15.0, "people": 0, "venue": "bonded_warehouse"},
+	{"id": "er.lot.divan", "kit": "xanadu", "key": "xa_governor", "v": 0, "cls": "civic", "civic": true,
+		"x": -79.0, "z": 420.0, "ry": 0.0, "w": 30.0, "d": 26.0, "h": 14.0, "people": 0, "venue": "magistrate_court"},
+]
+
 
 func load_data() -> bool:
 	if not super.load_data():
 		return false
 	var lots: Array = laid.get("lots", [])
-	var have := false
+	var have := {}
 	for L_v: Variant in lots:
-		if str((L_v as Dictionary).get("id", "")) == str(STABLE_LOT["id"]):
-			have = true
-			break
-	if not have:
-		var L: Dictionary = STABLE_LOT.duplicate()
+		have[str((L_v as Dictionary).get("id", ""))] = true
+	for A_v: Variant in [STABLE_LOT] + VENUE_LOTS:
+		var A: Dictionary = A_v
+		if have.has(str(A["id"])):
+			continue
+		var L: Dictionary = A.duplicate()
 		L["y"] = _gy(float(L["x"]), float(L["z"]))
 		lots.append(L)
 	return true

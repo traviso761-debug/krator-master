@@ -5,6 +5,7 @@ extends RefCounted
 ## half-turn, heights the page's over the lake's level); the ground is a Callable on that frame: the scene's own grid, or the
 ## open world's ground carried into the town's frame.
 
+const KWorkers := preload("res://krator/kworkers.gd")
 const XsLakePlinths := preload("res://xsphere/xs_lake_plinths.gd")
 const XaPbrMaterials := preload("res://xanadu/xa_pbr_materials.gd")
 const XaRooms := preload("res://xanadu/xa_rooms.gd")
@@ -15,6 +16,8 @@ const EsTown := preload("res://esper/es_town.gd")
 const LAKE_LVL := -520.0
 const KIT_DIR := "res://data/erewhon/kits"
 const LAKE_KIT_DIR := "res://data/xanadu-lake/kits"
+const GLOBAL_KIT_DIR := "res://data/kits"
+const LIGHTWALL_KIT_DIR := "res://data/lightwall/kits"
 
 
 ## the lake towns' own pack (the fixed pieces they use, the modular menu with its option entries, the Orders' temples:
@@ -53,6 +56,7 @@ static func _proto_key(L: Dictionary) -> String:
 ## mount's lots (only kit, key and v are read)
 static func set_shared_city(kdir: String, lots: Array) -> KratorMultikitCity:
 	var city := KratorMultikitCity.new(kdir, "xanadu")
+	city.extra_kit_dirs = [GLOBAL_KIT_DIR, LIGHTWALL_KIT_DIR]
 	city.keep_arrays = false   # the open world never slices a lot under construction: its surfaces live on the GPU only
 	city.lazy_lighting = true  # each building's fixture lights made only as the eye comes near (KitLighting lazy rig)
 	city.light_full_m = 80.0
@@ -60,6 +64,11 @@ static func set_shared_city(kdir: String, lots: Array) -> KratorMultikitCity:
 	city.lazy_doors = true     # door leaves and colliders only within 60 m (KratorKitDoors.stream)
 	city.chunk_m = 96.0        # building MultiMeshes in 96 m cells: frustum, distance and shadow culling per cell
 	city.small_vis_m = 0.0     # no visibility range on building chunks: Godot checks every ranged instance every frame
+	# past 150 m from the eye a chunk casts its sun shadow by one box a building (THE SHADOW STAND-INS, multikit_city.gd);
+	# --no-shadow-stand-ins: every surface casts (A/B)
+	city.shadow_near_m = 0.0 if OS.get_cmdline_user_args().has("--no-shadow-stand-ins") else 150.0
+	city.shadow_min_h = 1.0    # surfaces under 1 m (paving, beds, rills, steps) cast no sun shadow (multikit_city.gd)
+	city.mesh_lods = true      # meshoptimizer LODs a surface: far chunks draw a third of the triangles or less
 	for L_v: Variant in lots:
 		if L_v is Dictionary and str((L_v as Dictionary).get("key", "")) != "":
 			city.only_protos[_proto_key(L_v)] = true
@@ -73,7 +82,57 @@ static func shared_city() -> KratorMultikitCity:
 	return _shared_city
 
 
+## THE PREWARM (2026-12-21: "greater xanadu buildings take a remarkably long time to fully load"): the shared city's packs
+## were parsed by the first mount's warm, which the open world's chain started only after the world's load (~3 min of it
+## the ground's first settle), then ran alone: Erehwon City, at the start, waited 83-185 s for it. prewarm_shared_city()
+## parses them on a worker from the moment the city is registered, under the rest of the load. Set and cleared on the main
+## thread only: the chain starts no mount while prewarm_busy(), and new_city() on the main thread (a shot's mount_now, the
+## mount-all queue) waits for it, so the city is still never used by two threads at once
+static var _prewarm_task := -1
+static var _prewarm_t0 := 0
+static var prewarm_stats := {}
+
+
+static func prewarm_shared_city() -> int:
+	if _shared_city == null or _prewarm_task >= 0:
+		return 0
+	var kits := {}
+	for pk: String in _shared_city.only_protos.keys():
+		kits[pk.get_slice(":", 0)] = true
+	var order: Array = kits.keys()
+	order.sort()
+	_prewarm_t0 = Time.get_ticks_msec()
+	prewarm_stats = {"kits": order.size()}
+	_prewarm_task = KWorkers.track(WorkerThreadPool.add_task(_prewarm_worker.bind(_shared_city, order), false, "shared city prewarm"), "shared city prewarm")
+	return order.size()
+
+
+static func _prewarm_worker(city: KratorMultikitCity, kits: Array) -> void:
+	for k_v: Variant in kits:
+		city.ensure_kit(str(k_v))
+
+
+## the prewarm still parsing (main thread; false once it is done or when there is none)
+static func prewarm_busy() -> bool:
+	if _prewarm_task < 0:
+		return false
+	if not WorkerThreadPool.is_task_completed(_prewarm_task):
+		return true
+	prewarm_wait()
+	return false
+
+
+## wait for the prewarm, on the main thread (a worker never waits: the chain holds its mounts back while it runs)
+static func prewarm_wait() -> void:
+	if _prewarm_task < 0 or OS.get_thread_caller_id() != OS.get_main_thread_id():
+		return
+	KWorkers.join(_prewarm_task)
+	_prewarm_task = -1
+	prewarm_stats["ms"] = Time.get_ticks_msec() - _prewarm_t0
+
+
 static func clear_shared_city() -> void:
+	prewarm_wait()
 	_shared_city = null
 	_shared_dir = ""
 
@@ -81,6 +140,7 @@ static func clear_shared_city() -> void:
 ## a city holding the protos of every lot given (one for many towns: the lake pack is 0.5 GB, parsed once)
 static func new_city(kdir: String, lots: Array) -> KratorMultikitCity:
 	if _shared_city != null and _shared_dir == kdir:
+		prewarm_wait()
 		var kits_s := {}
 		var late := 0
 		for L_v: Variant in lots:
@@ -98,6 +158,7 @@ static func new_city(kdir: String, lots: Array) -> KratorMultikitCity:
 			_shared_city.ensure_kit(str(k_v))
 		return _shared_city
 	var city := KratorMultikitCity.new(kdir, "xanadu")
+	city.extra_kit_dirs = [GLOBAL_KIT_DIR, LIGHTWALL_KIT_DIR]
 	var kits := {}
 	for L_v: Variant in lots:
 		var L: Dictionary = L_v
@@ -111,6 +172,7 @@ static func new_city(kdir: String, lots: Array) -> KratorMultikitCity:
 ## the buildings (the city's plan), a box collider each, and the plinths down to `height` (the frame's ground): the stats
 static func build_buildings(parent: Node3D, lots: Array, city: KratorMultikitCity, height: Callable, ways: Array = []) -> Dictionary:
 	var st := {}
+	var tb := Time.get_ticks_msec()
 	var city_root := city.build_plan({"lots": lots}, {})
 	city_root.name = "Buildings"
 	parent.add_child(city_root)
@@ -118,13 +180,20 @@ static func build_buildings(parent: Node3D, lots: Array, city: KratorMultikitCit
 	st["lots_placed"] = int(rep.get("standing_lots", 0))
 	st["massing_lots"] = int(rep.get("massing_lots", 0))
 	st["kit_lots"] = int(st["lots_placed"]) - int(st["massing_lots"])
+	var ms := {"plan": Time.get_ticks_msec() - tb}
+	tb = Time.get_ticks_msec()
 	# volumetric BoxShape3D colliders per building (XaShapeBody: the hollow rooms' thousands of walls go straight onto the
 	# physics server as the town enters the tree, not as CollisionShape3D nodes)
 	var body: StaticBody3D = XaShapeBody.new()
 	body.name = "TownColliders"
 	parent.add_child(body)
 	var nb := 0
+	var nb_at := 0
+	var solid := 0                # lots holding at least one shape (a hollow room's walls, a bridge's deck, a garden's court, a box)
 	for L_v: Variant in lots:
+		if nb > nb_at:
+			solid += 1
+		nb_at = nb
 		var L: Dictionary = L_v
 		var y0 := float(L.get("base", L["y"]))
 		var y1 := float(L["y"]) + float(L["h"])
@@ -238,7 +307,7 @@ static func build_buildings(parent: Node3D, lots: Array, city: KratorMultikitCit
 				body.add_child(gd_cs)
 				nb += 1
 			continue
-		if bool(L.get("walk_through", false)) and not str(L.get("key", "")).begins_with("xa_fort_"):
+		if bool(L.get("walk_through", false)) and not XaRooms.walkable(str(L.get("key", "")), int(L.get("v", 0))):
 			continue
 		var nr := XaRooms.add_colliders(L, body)
 		if nr > 0:
@@ -259,7 +328,12 @@ static func build_buildings(parent: Node3D, lots: Array, city: KratorMultikitCit
 		cs.shape = bs
 		body.add_child(cs)
 		nb += 1
+	if nb > nb_at:
+		solid += 1
 	st["box_colliders"] = nb
+	st["solid_lots"] = solid
+	ms["colliders"] = Time.get_ticks_msec() - tb
+	tb = Time.get_ticks_msec()
 	# furnish hollow rooms & ground-floor shops/halls from the Xanadu furniture catalog (skipped only in lightweight bird's-eye mode)
 	if not city.birdseye_lightweight:
 		var furn_recs: Array = []
@@ -272,6 +346,8 @@ static func build_buildings(parent: Node3D, lots: Array, city: KratorMultikitCit
 			var fz := XaFurnish.new()
 			fz.draw(parent, furn_recs, "TownFurniture", false, 58.0)
 			st["furniture_pieces"] = int(fz.stats.get("pieces", 0))
+	ms["furniture"] = Time.get_ticks_msec() - tb
+	tb = Time.get_ticks_msec()
 	# the plinths and terraces: regular rows share continuous stepped lake-stone retaining walls crowned with flagstone coping,
 	# paved terrace decks, inter-bay connecting steps and wall-hugging access stairs (xs_lake_plinths.gd)
 	var pal := XaPbrMaterials.get_palette()
@@ -284,12 +360,16 @@ static func build_buildings(parent: Node3D, lots: Array, city: KratorMultikitCit
 	st["plinths"] = int(pl["n"])
 	st["terrace_stairs"] = int(pl.get("stairs", 0))
 	st["plinth_max_drop"] = snappedf(float(pl["max_drop"]), 0.1)
+	ms["plinths"] = Time.get_ticks_msec() - tb
+	st["build_ms"] = ms
 	return st
 
 
 ## the page's ways (the shore road, the side roads up the slope, the lanes along each bench, the tracks) draped on `height` in
 ## packed earth (EsTown.build_streets, the library's earth.floor.packed, triplanar): the strips drawn
-static func build_ways(parent: Node3D, ways: Array, height: Callable, lots: Array = []) -> int:
+## (out, if given, takes EsTown's street stats: street_ways, the ways drawn, beside the strips returned: a way cut at its
+## junctions is drawn in several strips)
+static func build_ways(parent: Node3D, ways: Array, height: Callable, lots: Array = [], out: Dictionary = {}) -> int:
 	if ways.is_empty():
 		return 0
 	var bridges: Array = []
@@ -329,7 +409,10 @@ static func build_ways(parent: Node3D, ways: Array, height: Callable, lots: Arra
 	es.set("ground", g)
 	es.set("laid", {"ways": ways})
 	es.call("build_streets", parent)
-	return int((es.get("stats") as Dictionary).get("street_strips", 0))
+	var est: Dictionary = es.get("stats")
+	out["street_ways"] = int(est.get("street_ways", 0))
+	out["junction_patches"] = int(est.get("junction_patches", 0))
+	return int(est.get("street_strips", 0))
 
 
 ## the ground EsTown asks (height_at, meta) on a Callable

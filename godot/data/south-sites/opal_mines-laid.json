@@ -1,0 +1,769 @@
+{
+  "frame": {
+    "key": "opal_mines",
+    "table_id": "sjuarjbku0",
+    "name": "Opal Valley Mines \u2014 Miners' Village",
+    "origin_sphere": [
+      -216610.0,
+      -49662.0
+    ],
+    "rot_rad": 0.0,
+    "datum_m": -100.5,
+    "centre_local": [
+      -28.0,
+      -100.5,
+      -12.0
+    ],
+    "mount_r": 7000.0,
+    "drop_r": 12000.0
+  },
+  "lots": [
+    {
+      "id": "om.barracks",
+      "kit": "xanadu",
+      "key": "xa_barracks",
+      "v": 0,
+      "x": -28.0,
+      "z": -24.0,
+      "ry": 0.0,
+      "w": 36.0,
+      "d": 34.0,
+      "h": 11.0,
+      "y": -100.5,
+      "y_mode": "abs"
+    },
+    {
+      "id": "om.workshop",
+      "kit": "xanadu",
+      "key": "xa_workshop",
+      "v": 0,
+      "x": 28.0,
+      "z": -26.0,
+      "ry": 0.0,
+      "w": 22.0,
+      "d": 18.0,
+      "h": 8.0,
+      "y": -100.5,
+      "y_mode": "abs"
+    },
+    {
+      "id": "om.smithy",
+      "kit": "xanadu",
+      "key": "xa_smithy",
+      "v": 0,
+      "x": 58.0,
+      "z": -18.0,
+      "ry": -1.5708,
+      "w": 20.0,
+      "d": 16.0,
+      "h": 8.0,
+      "y": -100.5,
+      "y_mode": "abs"
+    },
+    {
+      "id": "om.warehouse",
+      "kit": "xanadu",
+      "key": "xa_warehouse",
+      "v": 0,
+      "x": -34.0,
+      "z": 28.0,
+      "ry": 3.1416,
+      "w": 30.0,
+      "d": 20.0,
+      "h": 11.0,
+      "y": -100.5,
+      "y_mode": "abs"
+    },
+    {
+      "id": "om.quarry_yard",
+      "kit": "xanadu",
+      "key": "xa_quarry_yard",
+      "v": 0,
+      "x": -86.0,
+      "z": 12.0,
+      "ry": 0.0,
+      "w": 28.0,
+      "d": 26.0,
+      "h": 9.0,
+      "y": -100.5,
+      "y_mode": "abs"
+    },
+    {
+      "id": "om.granary",
+      "kit": "xanadu",
+      "key": "xa_granary",
+      "v": 0,
+      "x": -66.0,
+      "z": 44.0,
+      "ry": 1.5708,
+      "w": 16.0,
+      "d": 16.0,
+      "h": 8.0,
+      "y": -100.5,
+      "y_mode": "abs"
+    },
+    {
+      "id": "om.corral",
+      "kit": "xanadu",
+      "key": "xa_corral",
+      "v": 0,
+      "x": 56.0,
+      "z": 28.0,
+      "ry": 0.0,
+      "w": 20.0,
+      "d": 20.0,
+      "h": 1.4,
+      "y": -100.5,
+      "y_mode": "abs"
+    },
+    {
+      "id": "om.h_poor_a",
+      "kit": "xanadu",
+      "key": "xa_poor_a",
+      "v": 0,
+      "x": 58.0,
+      "z": 52.0,
+      "ry": 3.1416,
+      "w": 18.0,
+      "d": 16.0,
+      "h": 8.0,
+      "y": -100.5,
+      "y_mode": "abs"
+    },
+    {
+      "id": "om.h_poor_b",
+      "kit": "xanadu",
+      "key": "xa_poor_b",
+      "v": 0,
+      "x": -26.0,
+      "z": 48.0,
+      "ry": 3.1416,
+      "w": 20.0,
+      "d": 14.0,
+      "h": 10.5,
+      "y": -100.5,
+      "y_mode": "abs"
+    },
+    {
+      "id": "om.h_mid_a",
+      "kit": "xanadu",
+      "key": "xa_mid_a",
+      "v": 0,
+      "x": 26.0,
+      "z": 48.0,
+      "ry": 3.1416,
+      "w": 14.0,
+      "d": 14.0,
+      "h": 14.0,
+      "y": -100.5,
+      "y_mode": "abs"
+    },
+    {
+      "id": "om.h_andean_poor",
+      "kit": "xanadu",
+      "key": "xa_andean_poor",
+      "v": 0,
+      "x": -94.0,
+      "z": 42.0,
+      "ry": 1.5708,
+      "w": 16.0,
+      "d": 14.0,
+      "h": 10.0,
+      "y": -100.5,
+      "y_mode": "abs"
+    },
+    {
+      "id": "om.shrine",
+      "kit": "xanadu",
+      "key": "xa_wayside_shrine",
+      "v": 0,
+      "x": 0.0,
+      "z": 46.0,
+      "ry": 3.1416,
+      "w": 6.0,
+      "d": 6.0,
+      "h": 4.0,
+      "y": -100.5,
+      "y_mode": "abs"
+    },
+    {
+      "id": "om.adit_main",
+      "kit": "tungang",
+      "key": "gz-adit",
+      "v": 0,
+      "x": -114.5,
+      "z": -46.0,
+      "ry": 1.5708,
+      "w": 8.6,
+      "d": 18.0,
+      "h": 5.0,
+      "y": -112.45,
+      "y_mode": "abs",
+      "walk_through": true
+    },
+    {
+      "id": "om.adit_upper",
+      "kit": "tungang",
+      "key": "gz-dark-adit",
+      "v": 0,
+      "x": -94.0,
+      "z": -67.0,
+      "ry": 0.0,
+      "w": 7.0,
+      "d": 15.0,
+      "h": 3.4,
+      "y": -108.45,
+      "y_mode": "abs",
+      "walk_through": true
+    }
+  ],
+  "boats": [],
+  "masonry": [
+    {
+      "x": -94.0,
+      "z": -46.0,
+      "w": 42.0,
+      "d": 32.0,
+      "y0": -114.5,
+      "y1": -112.45,
+      "mat": "gravel_floor"
+    },
+    {
+      "x": -113.5,
+      "z": -66.5,
+      "w": 29.0,
+      "d": 12.0,
+      "y0": -114.5,
+      "y1": -108.45,
+      "mat": "potch_rock"
+    },
+    {
+      "x": -74.5,
+      "z": -66.5,
+      "w": 29.0,
+      "d": 12.0,
+      "y0": -114.5,
+      "y1": -108.45,
+      "mat": "potch_rock"
+    },
+    {
+      "x": -94.0,
+      "z": -25.5,
+      "w": 68.0,
+      "d": 12.0,
+      "y0": -114.5,
+      "y1": -108.45,
+      "mat": "potch_rock"
+    },
+    {
+      "x": -120.5,
+      "z": -56.0,
+      "w": 15.0,
+      "d": 10.0,
+      "y0": -114.5,
+      "y1": -108.45,
+      "mat": "potch_rock"
+    },
+    {
+      "x": -120.5,
+      "z": -36.0,
+      "w": 15.0,
+      "d": 10.0,
+      "y0": -114.5,
+      "y1": -108.45,
+      "mat": "potch_rock"
+    },
+    {
+      "x": -67.5,
+      "z": -55.5,
+      "w": 15.0,
+      "d": 11.0,
+      "y0": -114.5,
+      "y1": -108.45,
+      "mat": "potch_rock"
+    },
+    {
+      "x": -67.5,
+      "z": -36.5,
+      "w": 15.0,
+      "d": 11.0,
+      "y0": -114.5,
+      "y1": -108.45,
+      "mat": "potch_rock"
+    },
+    {
+      "x": -94.0,
+      "z": -76.5,
+      "w": 92.0,
+      "d": 12.0,
+      "y0": -110.5,
+      "y1": -104.45,
+      "mat": "potch_rock"
+    },
+    {
+      "x": -94.0,
+      "z": -15.5,
+      "w": 92.0,
+      "d": 12.0,
+      "y0": -110.5,
+      "y1": -104.45,
+      "mat": "potch_rock"
+    },
+    {
+      "x": -132.5,
+      "z": -46.0,
+      "w": 15.0,
+      "d": 50.0,
+      "y0": -110.5,
+      "y1": -104.45,
+      "mat": "potch_rock"
+    },
+    {
+      "x": -94.0,
+      "z": -83.5,
+      "w": 94.0,
+      "d": 3.0,
+      "y0": -105.0,
+      "y1": -100.3,
+      "mat": "potch_rock"
+    },
+    {
+      "x": -140.5,
+      "z": -46.0,
+      "w": 3.0,
+      "d": 76.0,
+      "y0": -105.0,
+      "y1": -100.3,
+      "mat": "potch_rock"
+    },
+    {
+      "x": -94.0,
+      "z": -8.5,
+      "w": 94.0,
+      "d": 3.0,
+      "y0": -105.0,
+      "y1": -100.3,
+      "mat": "potch_rock"
+    },
+    {
+      "x": -94.0,
+      "z": -60.4,
+      "w": 36.0,
+      "d": 0.55,
+      "y0": -111.1,
+      "y1": -110.2,
+      "mat": "opal_vein",
+      "collide": false
+    },
+    {
+      "x": -114.0,
+      "z": -70.4,
+      "w": 22.0,
+      "d": 0.55,
+      "y0": -107.2,
+      "y1": -106.3,
+      "mat": "opal_vein",
+      "collide": false
+    },
+    {
+      "x": -74.0,
+      "z": -70.4,
+      "w": 22.0,
+      "d": 0.55,
+      "y0": -107.2,
+      "y1": -106.3,
+      "mat": "opal_vein",
+      "collide": false
+    },
+    {
+      "x": -125.0,
+      "z": -57.0,
+      "w": 0.55,
+      "d": 22.0,
+      "y0": -107.2,
+      "y1": -106.3,
+      "mat": "opal_vein",
+      "collide": false
+    },
+    {
+      "x": -125.0,
+      "z": -34.0,
+      "w": 0.55,
+      "d": 18.0,
+      "y0": -107.2,
+      "y1": -106.3,
+      "mat": "opal_vein",
+      "collide": false
+    },
+    {
+      "x": -136.0,
+      "z": -100.0,
+      "w": 22.0,
+      "d": 18.0,
+      "y0": -102.5,
+      "y1": -95.7,
+      "batter": 0.35,
+      "mat": "potch_rock"
+    },
+    {
+      "x": -142.0,
+      "z": -8.0,
+      "w": 18.0,
+      "d": 16.0,
+      "y0": -102.5,
+      "y1": -96.9,
+      "batter": 0.35,
+      "mat": "potch_rock"
+    },
+    {
+      "x": -76.0,
+      "z": -98.0,
+      "w": 18.0,
+      "d": 14.0,
+      "y0": -102.5,
+      "y1": -97.1,
+      "batter": 0.35,
+      "mat": "gravel_floor"
+    }
+  ],
+  "stairs": [
+    {
+      "a": [
+        -48.0,
+        -46.0
+      ],
+      "b": [
+        -76.0,
+        -46.0
+      ],
+      "y0": -100.45,
+      "y1": -112.45,
+      "w": 5.2
+    }
+  ],
+  "ways": [
+    {
+      "cls": "main",
+      "w": 6.0,
+      "pts": [
+        [
+          -64.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0
+        ],
+        [
+          64.0,
+          0.0
+        ]
+      ]
+    },
+    {
+      "cls": "main",
+      "w": 6.0,
+      "pts": [
+        [
+          0.0,
+          -48.0
+        ],
+        [
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          42.0
+        ]
+      ]
+    },
+    {
+      "cls": "side",
+      "w": 5.0,
+      "pts": [
+        [
+          -48.0,
+          -46.0
+        ],
+        [
+          -18.0,
+          -46.0
+        ],
+        [
+          0.0,
+          -46.0
+        ]
+      ]
+    }
+  ],
+  "stations": [
+    {
+      "id": "xau_rocker_cradle",
+      "name": "MinesRockerCradle",
+      "x": 38.0,
+      "z": 6.0,
+      "y": -100.48,
+      "ry": 0.0
+    },
+    {
+      "id": "xau_sultans_assay_balance_case",
+      "name": "MinesAssayBalance",
+      "x": 0.0,
+      "z": -4.0,
+      "y": -100.48,
+      "ry": 0.0
+    },
+    {
+      "id": "xau_horse_whim_hoist",
+      "name": "MinesPitHoist",
+      "x": -82.0,
+      "z": -42.0,
+      "y": -112.44,
+      "ry": 0.0
+    },
+    {
+      "id": "xau_adit_ventilation_bellows",
+      "name": "MinesAditBellows",
+      "x": -104.0,
+      "z": -38.0,
+      "y": -112.44,
+      "ry": 1.5707963267948966
+    }
+  ],
+  "setpieces": [
+    {
+      "glb": "res://data/xanadu/xanadu_oidong_trailside_kit.glb",
+      "root": "Oidong_CourierRelayStele",
+      "name": "MinesRelayStele",
+      "x": -12.0,
+      "z": 48.0,
+      "y": -100.5,
+      "ry": 0.0,
+      "box": [
+        1.8,
+        2.8,
+        1.8
+      ]
+    },
+    {
+      "glb": "res://data/props/trade/xw_powder_keg.glb",
+      "root": "",
+      "name": "MinesPitPowder",
+      "x": -102.0,
+      "z": -54.0,
+      "y": -112.44,
+      "ry": 0.2,
+      "box": [
+        0.8,
+        0.9,
+        0.8
+      ]
+    },
+    {
+      "glb": "res://data/props/trade/guild_tool_chest.glb",
+      "root": "",
+      "name": "MinesPitTools",
+      "x": -88.0,
+      "z": -54.0,
+      "y": -112.44,
+      "ry": -0.3,
+      "box": [
+        1.0,
+        0.8,
+        0.8
+      ]
+    }
+  ],
+  "halls": [
+    {
+      "name": "OpalMinesAssayHall",
+      "x": 24.0,
+      "z": 28.0,
+      "y": -100.08,
+      "ry": 0.0,
+      "w": 18.0,
+      "d": 12.0,
+      "h": 5.4,
+      "plinth_depth": 4.8,
+      "cols_x": 5,
+      "cols_z": 4,
+      "back_wall": "north",
+      "step_sides": [
+        "south"
+      ],
+      "side_wainscot": true,
+      "roof_tiers": 1,
+      "floor_mat": "marble_floor",
+      "plinth_mat": "slate_wall",
+      "pillar_mat": "alabaster",
+      "wall_mat": "slate_wall",
+      "mural_mat": "moonglass",
+      "beam_mat": "timber_beam",
+      "soffit_mat": "ganch_plaster",
+      "roof_mat": "slate_wall",
+      "trim_mat": "bronze_trim",
+      "dado_mat": "teal_tile",
+      "carpet_mat": "azure_cloth",
+      "stations": [
+        {
+          "id": "lightwall_lapidary_wheel",
+          "name": "MinesLapidaryWheel",
+          "x": -3.2,
+          "y": 0.03,
+          "z": -3.8,
+          "ry": 0.0
+        },
+        {
+          "id": "lw_crystal_opal_lens_lapidary_rig",
+          "name": "MinesLensLapidary",
+          "x": 3.4,
+          "y": 0.03,
+          "z": -3.8,
+          "ry": 0.0
+        }
+      ],
+      "glbs": [
+        {
+          "glb": "res://data/xanadu/xanadu_oidong_trailside_kit.glb",
+          "root": "Laitwal_VeinRegisterAndMoonglassLamp",
+          "name": "MinesVeinRegister",
+          "x": -6.2,
+          "y": 0.03,
+          "z": -2.2,
+          "ry": 0.4,
+          "box": [
+            2.0,
+            2.2,
+            1.6
+          ]
+        },
+        {
+          "glb": "res://data/props/trade/north_rim_amber_strongbox.glb",
+          "root": "",
+          "name": "MinesOpalStrongbox",
+          "x": 6.4,
+          "y": 0.03,
+          "z": 1.6,
+          "ry": -0.2,
+          "box": [
+            1.0,
+            0.8,
+            0.8
+          ]
+        },
+        {
+          "glb": "res://data/props/trade/guild_tool_chest.glb",
+          "root": "",
+          "name": "MinesToolChest",
+          "x": -6.2,
+          "y": 0.03,
+          "z": 2.4,
+          "ry": 0.1,
+          "box": [
+            1.0,
+            0.8,
+            0.8
+          ]
+        }
+      ],
+      "props": [
+        {
+          "key": "xanadu_trade_display",
+          "x": 6.2,
+          "y": 0.03,
+          "z": -1.4,
+          "ry": -1.57
+        },
+        {
+          "key": "xanadu_trade_bin",
+          "x": -6.2,
+          "y": 0.03,
+          "z": 0.4,
+          "ry": 1.57
+        },
+        {
+          "key": "xanadu_common_hearth",
+          "x": 3.6,
+          "y": 0.03,
+          "z": 2.2,
+          "ry": 3.141592653589793
+        },
+        {
+          "key": "xanadu_common_lamp",
+          "x": -5.6,
+          "y": 0.03,
+          "z": 3.8,
+          "ry": 0.0
+        },
+        {
+          "key": "xanadu_common_lamp",
+          "x": 5.6,
+          "y": 0.03,
+          "z": 3.8,
+          "ry": 0.0
+        }
+      ]
+    }
+  ],
+  "lamps": [
+    [
+      -8.0,
+      -18.0,
+      -100.5
+    ],
+    [
+      8.0,
+      -18.0,
+      -100.5
+    ],
+    [
+      -8.0,
+      22.0,
+      -100.5
+    ],
+    [
+      8.0,
+      22.0,
+      -100.5
+    ],
+    [
+      -108.0,
+      -52.0,
+      -112.5
+    ],
+    [
+      -108.0,
+      -40.0,
+      -112.5
+    ]
+  ],
+  "beacon_lights": [
+    {
+      "name": "MinesAssayGlow",
+      "x": 24.0,
+      "y": -96.5,
+      "z": 28.0,
+      "color": [
+        0.95,
+        0.8,
+        0.48
+      ],
+      "energy": 2.6,
+      "range": 42.0
+    },
+    {
+      "name": "OpalPitVeinGlow",
+      "x": -104.0,
+      "y": -108.0,
+      "z": -46.0,
+      "color": [
+        0.22,
+        0.88,
+        0.92
+      ],
+      "energy": 3.4,
+      "range": 52.0
+    }
+  ]
+}

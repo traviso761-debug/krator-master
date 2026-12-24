@@ -12,7 +12,10 @@
 //   - the raids' targets are the Sultanate's own settlements (the Marches' forts, its villages, the Golden Tears' camp),
 //     raided in their own books: the take leaves their warehouses (booked exported), a fort's `state` is set on its record.
 //   LZ_JOIN.valley(Px, o) -> the joined valley spec. o: {scale (the Sultanate's), raids (true; false leaves them out: the
-//   negative), allot (true)}
+//   negative), allot (true), detachments (false: true adds BF-13 the Goldclaws on the bullion road, core/region/55; an
+//   object is laid over their entry: {strikes, guard, ...})}
+//   LZ_JOIN.goldclaws(o) -> the Goldclaws' V.detachments entry (kits/lizardmen/PLAN-GOLDCLAWS.md section 5): Komodo's
+//   detachment on road.sw-gh, Strongwall (+755 m) down to Gihon (-1,600 m), striking only past half way, below sea level
 var LZ_JOIN=(function(){'use strict';
 const J={};
 J.valley=function(Px,o){o=o||{};
@@ -25,6 +28,16 @@ J.valley=function(Px,o){o=o||{};
  const V=Object.assign({},X,{goods,factions,relations,settlements:X.settlements.concat(L.settlements)});
  if(L.allot)V.allot=L.allot;
  if(L.raids){const miss=L.raids.targets.filter(t=>!ids.has(t.id)).map(t=>t.id);if(miss.length)throw new Error('LZ_JOIN: raid targets not in the Sultanate: '+miss.join(', '));V.raids=L.raids;}
+ if(o.detachments)V.detachments=[J.goldclaws(o.detachments===true?{}:o.detachments)];
  return V;};
+J.goldclaws=function(o){const komodo=LZ_TUNE.places.find(p=>p.key==='komodo');
+ return Object.assign({spec:{id:'goldclaws',world:20261117,name:'the Goldclaws',faction:'BF-13',
+   sponsor:{polity:LZ_TUNE.faction.id,seat:komodo?komodo.id:null},prey:{roads:['road.sw-gh'],goods:['gold'],past:.5},
+   leader:{id:'recurrent-interdictor',caste:'interpreter',flaw:'one leiwen tooth missing from the gorget'},
+   /* the three steepest cells 3-9 km off the road's lower half (scale model 5.1, 2 km cells; 3x3 relief): the ravine shelf
+      (942,1623, -541 m, 374 m relief), the west bench across the road (933,1622, -697 m, 302 m) and the lower gorge near
+      Gihon (952,1616, -1,207 m, 282 m) */
+   sites:[{id:'shelf',x:942,z:1623},{id:'west-bench',x:933,z:1622},{id:'lower-gorge',x:952,z:1616}],day:0},
+  road:'road.sw-gh',legs:[0],guard:60,escort:'xan.bullion-escort',seat:komodo?komodo.id:null},o||{});};
 if(typeof module!=='undefined'&&module.exports)module.exports=J;
 return J;})();

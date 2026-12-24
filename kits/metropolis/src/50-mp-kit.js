@@ -28,6 +28,8 @@ MP.mats=(function(){let M=null;
    cyanDead:new THREE.MeshStandardMaterial({color:0x2a3336,roughness:.8,metalness:.1,vertexColors:true}),
    glass:MP.windowMat({color:0x0b1a22,roughness:.12,metalness:.3},1),glassOut:MP.windowMat({color:0x050505,roughness:1,metalness:0},0)};
   M.panel=fam('white',{metalness:.12});M.panel.vertexColors=false;M.slab=fam('concrete',{vertexColors:false});
+  /* their library families, which their names (mp.panel, mp.slab) do not say: a pack's glTF extras carry them to Godot */
+  M.panel.userData.fam='white';M.slab.userData.fam='concrete';
   for(const k in M)M[k].name='mp.'+k;
   M.glass.userData.win=1;M.glassOut.userData.win=1;return M;};})();
 // the window: a standard material whose emissive is the room behind the pane. The grey of the room is added, so a pane's colour and gloss stay the glass's

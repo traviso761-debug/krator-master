@@ -1039,9 +1039,7 @@ static func _build_vehicles_loader_entry(vessel_key: String, wspec: Dictionary) 
 
 	var raw_sc := _pack_cache[glb_path] as Node3D
 	var node_nm := str(wspec["node_name"])
-	var src_node := raw_sc.find_child(node_nm.validate_node_name(), true, false) as Node3D
-	if src_node == null:
-		src_node = raw_sc.find_child(node_nm, true, false) as Node3D
+	var src_node := KratorGltfNames.find_named(raw_sc, node_nm) as Node3D   # as written, or renamed "<name>2" on a clash
 	if src_node == null:
 		return {}
 
@@ -1125,11 +1123,9 @@ static func _ensure_hull_entry(vessel_key: String) -> Dictionary:
 
 	var dup_scene := (_pack_cache[glb_path] as Node3D).duplicate() as Node3D
 	var node_name := str(wspec["node_name"])
-	var target := dup_scene.find_child(node_name, false, false) as Node3D
+	var target := KratorGltfNames.find_named(dup_scene, node_name, false) as Node3D
 	if target == null:
-		target = dup_scene.find_child(node_name.validate_node_name(), false, false) as Node3D
-	if target == null:
-		target = dup_scene.find_child(node_name, true, false) as Node3D
+		target = KratorGltfNames.find_named(dup_scene, node_name, true) as Node3D
 	if target == null:
 		dup_scene.free()
 		return {}

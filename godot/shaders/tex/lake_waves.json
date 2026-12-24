@@ -1,0 +1,26 @@
+{
+ "frames": 64,
+ "grid": 8,
+ "n": 128,
+ "loop_s": 8.0,
+ "bands": [
+  {
+   "tile": 32.0,
+   "peak": 4.6,
+   "rms": 0.081,
+   "smax": 0.324,
+   "clipped": 9.5367431640625e-07
+  },
+  {
+   "tile": 6.4,
+   "peak": 0.96,
+   "rms": 0.051,
+   "smax": 0.204,
+   "clipped": 0.0,
+   "hmax": 4.5560853315471705,
+   "hrms": 1.1390213328867926,
+   "hclipped": 0.0
+  }
+ ],
+ "source": "Sierra Water by Rehan (MIT), src/spectrum.js; baked by tools/bake_lake_waves.py"
+}

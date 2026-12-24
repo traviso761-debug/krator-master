@@ -45,13 +45,18 @@ static func _min_8pt_y(sampler: RefCounted, cx: float, cz: float, rx: float, rz:
 	return lo
 
 
-static func build_all_species_prototypes(flora_mat: Material) -> Dictionary:
+static func build_all_species_prototypes(flora_mat: Material, allow_lplant: bool = true) -> Dictionary:
 	var protos: Dictionary = {}
 	for sp: String in SPECIES_LIST:
 		var stages: Array[ArrayMesh] = []
 		for stg: int in range(5):
 			stages.append(_build_species_stage_mesh(sp, stg, flora_mat))
 		protos[sp] = stages
+	if allow_lplant:
+		var lp_sw: Script = load("res://krator/lplant/lplant_swap.gd")
+		var lp_spec: PackedStringArray = lp_sw.call("wanted", "nw")
+		if not lp_spec.is_empty():
+			lp_sw.call("swap_nested_stage_meshes", protos, lp_spec, "nw", 7)
 	return protos
 
 

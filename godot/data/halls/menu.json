@@ -1,0 +1,369 @@
+{
+ "n": 1,
+ "options": {
+  "hl_rep_hall_bourse": [
+   {
+    "bourse": "roketstad-kontor",
+    "kind": "bourse",
+    "n": 1,
+    "seed": 613092801,
+    "tag": "bourse+roketstad-kontor+v0+solid",
+    "v": 0
+   },
+   {
+    "bourse": "roketstad-kontor",
+    "cut": "ground",
+    "kind": "bourse",
+    "n": 1,
+    "seed": 613092801,
+    "tag": "bourse+roketstad-kontor+v0+ground",
+    "v": 0
+   },
+   {
+    "bourse": "roketstad-kontor",
+    "cut": "upper",
+    "kind": "bourse",
+    "n": 1,
+    "seed": 613092801,
+    "tag": "bourse+roketstad-kontor+v0+upper",
+    "v": 0
+   }
+  ],
+  "hl_rep_hall_company": [
+   {
+    "kind": "company",
+    "n": 1,
+    "rank": "hall",
+    "seed": 718716826,
+    "tag": "company+MC-01+hall+v1+solid",
+    "tradition": "MC-01",
+    "v": 1
+   },
+   {
+    "cut": "ground",
+    "kind": "company",
+    "n": 1,
+    "rank": "hall",
+    "seed": 718716826,
+    "tag": "company+MC-01+hall+v1+ground",
+    "tradition": "MC-01",
+    "v": 1
+   },
+   {
+    "cut": "upper",
+    "kind": "company",
+    "n": 1,
+    "rank": "hall",
+    "seed": 718716826,
+    "tag": "company+MC-01+hall+v1+upper",
+    "tradition": "MC-01",
+    "v": 1
+   }
+  ],
+  "hl_rep_hall_great": [
+   {
+    "kind": "guild",
+    "n": 1,
+    "rank": "great",
+    "seed": 718716826,
+    "tag": "guild+alchemists+great+v1+solid",
+    "trade": "alchemists",
+    "v": 1
+   },
+   {
+    "cut": "ground",
+    "kind": "guild",
+    "n": 1,
+    "rank": "great",
+    "seed": 718716826,
+    "tag": "guild+alchemists+great+v1+ground",
+    "trade": "alchemists",
+    "v": 1
+   }
+  ],
+  "hl_rep_hall_town": [
+   {
+    "kind": "guild",
+    "n": 1,
+    "rank": "hall",
+    "seed": 718716826,
+    "tag": "guild+smiths+hall+v1+solid",
+    "trade": "smiths",
+    "v": 1
+   },
+   {
+    "cut": "ground",
+    "kind": "guild",
+    "n": 1,
+    "rank": "hall",
+    "seed": 718716826,
+    "tag": "guild+smiths+hall+v1+ground",
+    "trade": "smiths",
+    "v": 1
+   },
+   {
+    "cut": "upper",
+    "kind": "guild",
+    "n": 1,
+    "rank": "hall",
+    "seed": 718716826,
+    "tag": "guild+smiths+hall+v1+upper",
+    "trade": "smiths",
+    "v": 1
+   }
+  ],
+  "vern_hall_great": [
+   {
+    "kind": "guild",
+    "n": 1,
+    "rank": "great",
+    "seed": 4014372881,
+    "tag": "guild+farmers+great+v1+solid",
+    "trade": "farmers",
+    "v": 1
+   },
+   {
+    "cut": "ground",
+    "kind": "guild",
+    "n": 1,
+    "rank": "great",
+    "seed": 4014372881,
+    "tag": "guild+farmers+great+v1+ground",
+    "trade": "farmers",
+    "v": 1
+   }
+  ],
+  "vern_hall_reliquary": [
+   {
+    "kind": "guild",
+    "n": 1,
+    "rank": "hall",
+    "seed": 4014372881,
+    "tag": "guild+salvagers+hall+v1+solid",
+    "trade": "salvagers",
+    "v": 1
+   },
+   {
+    "cut": "ground",
+    "kind": "guild",
+    "n": 1,
+    "rank": "hall",
+    "seed": 4014372881,
+    "tag": "guild+salvagers+hall+v1+ground",
+    "trade": "salvagers",
+    "v": 1
+   },
+   {
+    "cut": "upper",
+    "kind": "guild",
+    "n": 1,
+    "rank": "hall",
+    "seed": 4014372881,
+    "tag": "guild+salvagers+hall+v1+upper",
+    "trade": "salvagers",
+    "v": 1
+   }
+  ],
+  "vern_hall_town": [
+   {
+    "kind": "guild",
+    "n": 1,
+    "rank": "hall",
+    "seed": 4014372881,
+    "tag": "guild+forgemasters+hall+v1+solid",
+    "trade": "forgemasters",
+    "v": 1
+   },
+   {
+    "cut": "ground",
+    "kind": "guild",
+    "n": 1,
+    "rank": "hall",
+    "seed": 4014372881,
+    "tag": "guild+forgemasters+hall+v1+ground",
+    "trade": "forgemasters",
+    "v": 1
+   },
+   {
+    "cut": "upper",
+    "kind": "guild",
+    "n": 1,
+    "rank": "hall",
+    "seed": 4014372881,
+    "tag": "guild+forgemasters+hall+v1+upper",
+    "trade": "forgemasters",
+    "v": 1
+   }
+  ],
+  "vern_hall_watch": [
+   {
+    "bourse": "iziz-watch",
+    "kind": "bourse",
+    "n": 1,
+    "seed": 706283677,
+    "tag": "bourse+iziz-watch+v0+solid",
+    "v": 0
+   },
+   {
+    "bourse": "iziz-watch",
+    "cut": "ground",
+    "kind": "bourse",
+    "n": 1,
+    "seed": 706283677,
+    "tag": "bourse+iziz-watch+v0+ground",
+    "v": 0
+   },
+   {
+    "bourse": "iziz-watch",
+    "cut": "upper",
+    "kind": "bourse",
+    "n": 1,
+    "seed": 706283677,
+    "tag": "bourse+iziz-watch+v0+upper",
+    "v": 0
+   }
+  ],
+  "xa_hall_bourse": [
+   {
+    "bourse": "two-horns-courts",
+    "kind": "bourse",
+    "n": 1,
+    "seed": 1542200428,
+    "tag": "bourse+two-horns-courts+v0+solid",
+    "v": 0
+   },
+   {
+    "bourse": "two-horns-courts",
+    "cut": "ground",
+    "kind": "bourse",
+    "n": 1,
+    "seed": 1542200428,
+    "tag": "bourse+two-horns-courts+v0+ground",
+    "v": 0
+   },
+   {
+    "bourse": "two-horns-courts",
+    "cut": "upper",
+    "kind": "bourse",
+    "n": 1,
+    "seed": 1542200428,
+    "tag": "bourse+two-horns-courts+v0+upper",
+    "v": 0
+   }
+  ],
+  "xa_hall_company": [
+   {
+    "kind": "company",
+    "n": 1,
+    "rank": "hall",
+    "seed": 2714222138,
+    "tag": "company+MC-03+hall+v1+solid",
+    "tradition": "MC-03",
+    "v": 1
+   },
+   {
+    "cut": "ground",
+    "kind": "company",
+    "n": 1,
+    "rank": "hall",
+    "seed": 2714222138,
+    "tag": "company+MC-03+hall+v1+ground",
+    "tradition": "MC-03",
+    "v": 1
+   },
+   {
+    "cut": "upper",
+    "kind": "company",
+    "n": 1,
+    "rank": "hall",
+    "seed": 2714222138,
+    "tag": "company+MC-03+hall+v1+upper",
+    "tradition": "MC-03",
+    "v": 1
+   }
+  ],
+  "xa_hall_great": [
+   {
+    "kind": "guild",
+    "n": 1,
+    "rank": "great",
+    "seed": 2714222138,
+    "tag": "guild+goldsmiths+great+v1+solid",
+    "trade": "goldsmiths",
+    "v": 1
+   },
+   {
+    "cut": "ground",
+    "kind": "guild",
+    "n": 1,
+    "rank": "great",
+    "seed": 2714222138,
+    "tag": "guild+goldsmiths+great+v1+ground",
+    "trade": "goldsmiths",
+    "v": 1
+   },
+   {
+    "cut": "upper",
+    "kind": "guild",
+    "n": 1,
+    "rank": "great",
+    "seed": 2714222138,
+    "tag": "guild+goldsmiths+great+v1+upper",
+    "trade": "goldsmiths",
+    "v": 1
+   }
+  ],
+  "xa_hall_lodge": [
+   {
+    "kind": "guild",
+    "n": 1,
+    "rank": "lodge",
+    "seed": 2714222138,
+    "tag": "guild+masons+lodge+v1+solid",
+    "trade": "masons",
+    "v": 1
+   },
+   {
+    "cut": "ground",
+    "kind": "guild",
+    "n": 1,
+    "rank": "lodge",
+    "seed": 2714222138,
+    "tag": "guild+masons+lodge+v1+ground",
+    "trade": "masons",
+    "v": 1
+   }
+  ],
+  "xa_hall_town": [
+   {
+    "kind": "guild",
+    "n": 1,
+    "rank": "hall",
+    "seed": 2714222138,
+    "tag": "guild+alchemists+hall+v1+solid",
+    "trade": "alchemists",
+    "v": 1
+   },
+   {
+    "cut": "ground",
+    "kind": "guild",
+    "n": 1,
+    "rank": "hall",
+    "seed": 2714222138,
+    "tag": "guild+alchemists+hall+v1+ground",
+    "trade": "alchemists",
+    "v": 1
+   },
+   {
+    "cut": "upper",
+    "kind": "guild",
+    "n": 1,
+    "rank": "hall",
+    "seed": 2714222138,
+    "tag": "guild+alchemists+hall+v1+upper",
+    "trade": "alchemists",
+    "v": 1
+   }
+  ]
+ }
+}

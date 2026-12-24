@@ -74,6 +74,12 @@ void fragment() {
 	float bg_view_z = -upos.z / max(abs(upos.w), 1e-6);
 	float surf_view_z = -VERTEX.z;
 	float water_d = max(0.0, bg_view_z - surf_view_z);
+	// Vertical water depth at this point (surface height minus the floor's world height). water_d above is the
+	// thickness along the view ray, which grows and shrinks as the camera tilts: foam keyed to it spread across the
+	// sea-level shoals whenever the camera moved. Foam and the soft shore edge use this camera-independent depth
+	vec3 bg_vpos = upos.xyz / (abs(upos.w) > 1e-6 ? upos.w : 1e-6);
+	float bg_wy = (INV_VIEW_MATRIX * vec4(bg_vpos, 1.0)).y;
+	float depth_v = (raw_d <= 0.0) ? 1e3 : max(0.0, v_wp.y - bg_wy);
 
 	// Refracted screen sample with NaN/Inf sanitization (pitfalls.md §14)
 	vec2 refr_off = vn.xy * clamp(water_d * 0.012, 0.0, 0.025);
@@ -107,13 +113,22 @@ void fragment() {
 	float fresnel = 0.025 + 0.975 * (om2 * om2 * om);
 
 	// Laced organic foam along shallow rims, reef crests, and host tidelines
+	// the fine octave (6.2 /m) is faded to its mean once a pixel spans more than ~a tenth of a metre, so distant foam
+	// doesn't break into sparkling speckle
+	float px_m = length(fwidth(v_wp.xz));
+	float fine_k = 1.0 - smoothstep(0.08, 0.30, px_m);
 	float f_noise = vnoise2(v_wp.xz * 2.4 + vec2(TIME * 0.18, -TIME * 0.14)) * 0.55
-	              + vnoise2(v_wp.xz * 6.2 - vec2(TIME * 0.25, TIME * 0.20)) * 0.45;
-	float shore_foam = (1.0 - smoothstep(0.04, foam_depth_m, water_d)) * smoothstep(0.28, 0.66, f_noise + (1.0 - water_d / max(foam_depth_m, 0.05)) * 0.45);
+	              + mix(0.5, vnoise2(v_wp.xz * 6.2 - vec2(TIME * 0.25, TIME * 0.20)), fine_k) * 0.45;
+	float shore_foam = (1.0 - smoothstep(0.04, foam_depth_m, depth_v)) * smoothstep(0.28, 0.66, f_noise + (1.0 - depth_v / max(foam_depth_m, 0.05)) * 0.45);
 
 	ALBEDO = mix(mix(refracted, body_col * 0.55, fresnel * 0.65), foam_col, shore_foam);
 	ROUGHNESS = mix(wave_rough, 0.72, shore_foam);
 	METALLIC = 0.0;
 	SPECULAR = mix(0.88, 0.25, shore_foam);
-	ALPHA = clamp(mix(0.86 + 0.13 * fresnel, 0.98, max(t_mid, shore_foam)), 0.0, 1.0);
+	// soft shore edge: where the floor comes within a few cm of the surface (the sea-level shoals) the sheet fades out,
+	// so its +-wave_amp ripple no longer z-fights the floor in a flickering band. The fade widens with distance (~1 m at
+	// 500 m): far off, a sandbar's metre-scale relief crossing sea level is smaller than a pixel and would alias into
+	// sand/water speckle that crawled as the camera moved
+	float edge_k = smoothstep(0.0, 0.12 + 0.0018 * surf_view_z, depth_v);
+	ALPHA = clamp(mix(0.86 + 0.13 * fresnel, 0.98, max(t_mid, shore_foam)), 0.0, 1.0) * edge_k;
 }

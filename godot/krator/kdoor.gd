@@ -204,6 +204,7 @@ static func glass_material(kind: String, opt := {}, spec := {}) -> StandardMater
 		m.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
 		m.cull_mode = BaseMaterial3D.CULL_DISABLED
 		m.depth_draw_mode = BaseMaterial3D.DEPTH_DRAW_OPAQUE_ONLY
+		m.next_pass = glass_rim()
 	m.albedo_color = c
 	if float(S.get("glow", 0.0)) > 0.0:
 		m.emission_enabled = true
@@ -212,6 +213,19 @@ static func glass_material(kind: String, opt := {}, spec := {}) -> StandardMater
 	m.set_meta("krator", {"kglass": kind})
 	_glass_cache[key] = m
 	return m
+
+
+# the glass Fresnel rim drawn over a transparent pane (shaders/glass_rim.gdshader, lib/glass: MAT.glass's hook; SHADER-PARITY.md
+# row 8), one material shared by every pane. --no-glass-rim: none
+static var _glass_rim: ShaderMaterial = null
+static func glass_rim() -> ShaderMaterial:
+	if OS.get_cmdline_user_args().has("--no-glass-rim"):
+		return null
+	if _glass_rim == null:
+		_glass_rim = ShaderMaterial.new()
+		_glass_rim.shader = preload("res://shaders/glass_rim.gdshader")
+		_glass_rim.resource_name = "kglass:rim"
+	return _glass_rim
 
 
 # a material name from an export: 'kglass:<kind>' (the page's KGLASS materials) is the glass kind; anything else null

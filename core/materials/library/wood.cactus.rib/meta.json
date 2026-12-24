@@ -1,0 +1,61 @@
+{
+ "maps": {
+  "map": "albedo.jpg",
+  "normalMap": "normal.jpg",
+  "roughnessMap": "roughness.png"
+ },
+ "processing": {
+  "log": {
+   "seam_after": [
+    1.02,
+    0.79
+   ],
+   "seam_before": [
+    0.843,
+    1.69
+   ],
+   "source_size": [
+    1024,
+    1024
+   ]
+  },
+  "options": {
+   "band": 0.06,
+   "dark_gloss": 0.0,
+   "delight": 0.6,
+   "height_soften": 0.8,
+   "invert_height": false,
+   "keep_aspect": false,
+   "lift": 0.12,
+   "mute": 0.0,
+   "normal_strength": 1.0,
+   "pattern": false,
+   "rough": 0.88,
+   "rough_var": 0.2,
+   "seam_axes": "xy",
+   "size": 1024
+  },
+  "script": "tools/textures/process.py",
+  "version": 1
+ },
+ "record": {
+  "colour": "#ffffff",
+  "family": "wood",
+  "id": "wood.cactus.rib",
+  "metal": 0,
+  "roughness": 0.88,
+  "scale": [
+   0.6,
+   0.6
+  ],
+  "tint": true
+ },
+ "source": {
+  "file": "wood.cactus.rib.png",
+  "generator": "Meshy text-to-image (gpt-image-2, task 01a2a211-c4a3-71cd-9453-4b80da14dc1b), 2026-12-23, by tools/textures/gen_meshy.py",
+  "licence": "generated for this project by its owner",
+  "prompt": "Seamless tileable texture, square, 2048x2048. Orthographic top-down view,\nperfectly flat surface filling the whole frame edge to edge. Flat, even,\nshadowless lighting, as if scanned: no highlights, no vignette, no shading\ngradient across the image. No perspective, no objects, no text, no border,\nno watermark. The left edge must continue into the right edge and the top\ninto the bottom. Material: dried cardon cactus ribs laid side by side and\ntied, the long straight woody rods (each about two fingers wide) running\nvertically across the whole frame; each rib a pale silver-grey to straw\nweathered wood (#b9ad94) with the cactus wood's open, net-like lattice of\nelongated holes and slits along its length, dark gaps between the ribs, a\nfew lashings of dull twine every so often. Keep colours natural but slightly\nmuted and even, so the texture can be tinted to different palettes without\nlooking stained.",
+  "prompt_sent": "Seamless tileable texture, square. Top-down, flat, filling the frame. Flat shadowless scan light. No perspective, objects, text or border. Edges wrap. Material: dried cardon cactus ribs laid side by side and tied, long straight woody rods each two fingers wide running vertically across the whole frame; each rib pale silver-grey to straw weathered wood (#b9ad94) with an open, net-like lattice of elongated holes and slits along its length, dark gaps between the ribs, a few lashings of dull twine. Muted, even colour so it can be tinted.",
+  "sha1": "af1f570dfcb674bbd058088911a257f035d1592f"
+ }
+}

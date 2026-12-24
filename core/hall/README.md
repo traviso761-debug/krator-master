@@ -25,6 +25,7 @@ node core/hall/tools/hall.js --trade goldsmiths --rank great        # one hall a
 node core/hall/tools/hall.js --tradition MC-06 --kind hall --host jimjam
 node core/hall/tools/hall.js --bourse iziz-watch
 node core/hall/tools/hall.js --twenty                               # PLANS-SAMPLE.md: twenty plans to read
+python3 core/hall/tools/godot_halls.py --packs                    # H5: the halls for Godot (godot/guild_halls.tscn; --check)
 ```
 
 | Call | What |

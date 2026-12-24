@@ -15,9 +15,40 @@ const FA_WD_SCH = {
   fly: ['REST', 'REST', 'REST', 'REST', 'REST', 'REST', 'FLY', 'FLY', 'HUNT', 'FLY', 'FLY', 'REST', 'FLY', 'HUNT', 'FLY', 'FLY', 'HUNT', 'FLY', 'REST', 'REST', 'REST', 'REST', 'REST', 'REST'],
   swim: ['SWIM', 'SWIM', 'REST', 'REST', 'REST', 'SWIM', 'SWIM', 'HUNT', 'SWIM', 'SWIM', 'REST', 'REST', 'SWIM', 'SWIM', 'HUNT', 'SWIM', 'SWIM', 'REST', 'REST', 'REST', 'SWIM', 'SWIM', 'SWIM', 'SWIM']
 };
+const FA_WD_POSTURE = (function () {
+  const M = {};
+  const set = (keys, stance, sub, pattern, runPattern) => keys.forEach(k => { M[k] = { stance: stance, sub: sub, pattern: pattern, runPattern: runPattern || pattern }; });
+  set(['plateau-kiang', 'brine-flat-onager', 'donkey', 'mule'], 'unguligrade', 'equid', 'walk', 'gallop');
+  set(['cushion-llama', 'alpaca', 'bactrian-camel'], 'tylopod', 'camelid', 'pace', 'pace');
+  set(['cloud-leopard', 'badland-cougar', 'mountain-lion', 'thin-air-puma'], 'digitigrade', 'felid', 'stalk', 'gallop');
+  set(['red-dire-fox', 'grey-highland-wolf', 'abyss-hyena', 'tide-fox', 'rift-stalker'], 'digitigrade', 'canid', 'stalk', 'gallop');
+  set(['ridge-raptor'], 'digitigrade', 'theropod', 'biped', 'biped');
+  set(['goose', 'lake-diver'], 'digitigrade', 'waterfowl', 'waddle', 'biped');
+  set(['turkey'], 'digitigrade', 'fowl', 'biped', 'biped');
+  set(['plateau-viscacha', 'rabbit'], 'plantigrade', 'hopper', 'bound', 'bound');
+  set(['shore-bear', 'giant-beaver', 'giant-river-otter'], 'plantigrade', 'plantigrade', 'amble', 'bound');
+  set(['duckbill-browser', 'tricorn', 'lichen-cropper', 'kipuka-tortoise', 'isle-tortoise'], 'graviportal', 'graviportal', 'amble', 'amble');
+  set(['giant-spadefoot', 'altiplano-lake-frog'], 'plantigrade', 'anuran', 'hop', 'hop');
+  set(['steam-newt', 'giant-hellbender', 'hot-spring-axolotl'], 'sprawl', 'amphibian', 'sprawl', 'sprawl');
+  set(['giant-sea-turtle', 'lake-plesiosaur'], 'sprawl', 'flipper', 'sprawl', 'sprawl');
+  set(['long-snout-gharial', 'vent-hunter', 'shore-iguana', 'giant-oasis-terrapin'], 'sprawl', 'reptile', 'sprawl', 'sprawl');
+  return M;
+})();
+function faWdPostureOf(key, spec, gait) {
+  if (FA_WD_POSTURE[key]) return FA_WD_POSTURE[key];
+  if (spec && spec.flipper) return { stance: 'sprawl', sub: 'flipper', pattern: 'sprawl', runPattern: 'sprawl' };
+  if (spec && spec.stance === 'sprawl') return { stance: 'sprawl', sub: 'reptile', pattern: 'sprawl', runPattern: 'sprawl' };
+  if (spec && spec.biped) return { stance: 'digitigrade', sub: 'fowl', pattern: 'biped', runPattern: 'biped' };
+  if (spec && spec.shell) return { stance: 'graviportal', sub: 'graviportal', pattern: 'amble', runPattern: 'amble' };
+  if (spec && spec.foot === 'paw') return { stance: 'digitigrade', sub: 'canid', pattern: 'stalk', runPattern: 'gallop' };
+  if (gait && gait.type && gait.type !== 'quadruped') return { stance: gait.stance || gait.type, sub: gait.type, pattern: gait.pattern || gait.type, runPattern: gait.runPattern || gait.type };
+  return { stance: 'unguligrade', sub: 'cloven', pattern: 'walk', runPattern: 'gallop' };
+}
 /* an animal from a definition: the tags and the yields default sensibly; d.spec is the builder's spec, d.kind its builder */
 function faWdAnimal(d) {
-  const T = d.tags || {};
+  const T = d.tags || {}, baseGait = d.gait || { type: 'quadruped', freq: 1.4, stride: 0.5 };
+  const P = d.kind === faWdQuad ? faWdPostureOf(d.key, d.spec, baseGait) : null;
+  const gait = P ? Object.assign({ stance: P.stance, pattern: P.pattern, runPattern: P.runPattern }, baseGait, { stance: baseGait.stance || P.stance, pattern: baseGait.pattern || P.pattern, runPattern: baseGait.runPattern || P.runPattern }) : baseGait;
   ANIMAL({
     key: d.key, name: d.name, group: 'wild',
     tags: { biomes: d.biomes, koppen: d.koppen, aridity: d.aridity, climate: d.climate, riparian: T.riparian || 'non', abyssal: false, domestic: !!d.dom, herdedBy: d.herdedBy || [],
@@ -29,83 +60,692 @@ function faWdAnimal(d) {
     life: { maturity: d.life[0], lifespan: d.life[1], litter: d.life[2], gestation: d.life[3], note: d.lifeNote || '' },
     variants: d.variants.length, variantNames: d.variants.map(v => v[0]),
     w: d.dim[0], d: d.dim[1], h: d.dim[2],
-    data: Object.assign({ mass: d.mass, legs: d.legs == null ? 4 : d.legs, sizeRange: [0.8, 1.2], speed: d.speed || { walk: 1, run: 6 }, gait: d.gait || { type: 'quadruped', freq: 1.4, stride: 0.5 }, grazePitch: d.grazePitch == null ? 0.7 : d.grazePitch,
+    data: Object.assign({ mass: d.mass, legs: d.legs == null ? 4 : d.legs, sizeRange: [0.8, 1.2], speed: d.speed || { walk: 1, run: 6 }, gait: gait, grazePitch: d.grazePitch == null ? 0.7 : d.grazePitch,
       herd: d.herd, fleeDistance: d.flee == null ? 8 : d.flee, aggression: d.aggr == null ? 0.1 : d.aggr, schedule: FA_WD_SCH[d.sch || 'graze'] }, d.data || {}),
-    build: function (A) { d.kind(A, Object.assign({}, d.spec, { c: d.variants[A.variant][1] })); }
+    build: function (A) { d.kind(A, Object.assign({ key: d.key, posture: P, maxW: d.dim[0] }, d.spec, { c: d.variants[A.variant][1] })); }
   });
 }
 const faWdM = faHiMix;
 /* a land animal. o: L body length, bh/bw body half-height/width, legH leg length, c colours {a b m d h f (hoof)}, pat(z, angle, q) -> colour or null,
    nk {len, rise}, hd {len, hh, hw, sn, drop}, tl {kind: whip|brush|stub|long|flat|none, len, w}, ear {kind: round|long|point|none, s},
-   hn {kind: curve|antlers|straight|three|frill|fork|none, s}, lt leg thickness, foot hoof|paw|claw, stance upright|sprawl, biped, shell, hump, fam */
+   hn {kind: curve|curl|antlers|straight|three|fork|none, s}, lt leg thickness, posture {stance, sub}, biped, shell, hump, fam */
 function faWdQuad(A, o) {
-  const S = A.S, c = o.c, mix = faWdM, fam = o.fam || 'coat', L = o.L, bh = o.bh, bw = o.bw, yc = o.legH + bh, lt = o.lt == null ? 0.05 : o.lt, sp = o.stance === 'sprawl';
-  const R = rows => rows.map(r => r.map(x => x * S)), e = (x, y, z, rx, ry, rz, col, op) => A.ellip(fam, x * S, y * S, z * S, rx * S, ry * S, rz * S, col, op || { seg: 10 });
-  const co = (a, b, r0, r1, col, f) => A.cone(f || fam, [a[0] * S, a[1] * S, a[2] * S], [b[0] * S, b[1] * S, b[2] * S], r0 * S, r1 * S, col, 6);
-  const colf = (t, a, q) => { const z = q[2] / S, up = Math.cos(a), p = o.pat ? o.pat(z, a, q, t) : null; return p || mix(c.a, c.b, faHjSm(0.1, -0.6, up)); };
+  const S = A.S, c = o.c, mix = faWdM, fam = o.fam || 'coat', L = o.L, bh = o.bh, bw = o.bw, yc = o.legH + bh, lt = o.lt == null ? 0.05 : o.lt;
+  const P = o.posture || faWdPostureOf(o.key || '', o, null), stance = P.stance, sub = P.sub;
+  const sp = o.stance === 'sprawl' || stance === 'sprawl' || sub === 'anuran';
+  const isBird = !!o.biped && fam === 'feather', isTheropod = !!o.biped && !isBird;
+  const isPred = sub === 'felid' || sub === 'canid' || sub === 'theropod' || sub === 'reptile';
+  const R = rows => rows.map(r => r.map(x => x * S));
+  const elF = (f, x, y, z, rx, ry, rz, col, op) => A.ellip(f, x * S, y * S, z * S, rx * S, ry * S, rz * S, col, op || { seg: 10 });
+  const e = (x, y, z, rx, ry, rz, col, op) => elF(fam, x, y, z, rx, ry, rz, col, op);
+  const co = (a, b, r0, r1, col, f, seg) => A.cone(f || fam, [a[0] * S, a[1] * S, a[2] * S], [b[0] * S, b[1] * S, b[2] * S], r0 * S, r1 * S, col, seg || 7);
+  const rowsF = (f, r, nt, ns, col, op) => faHjRows(A, f, R(r), nt, ns, col, op || { round: [0.08, 0.12] });
+  const colf = (t, a, q) => { const z = q[2] / S, up = Math.cos(a), p = o.pat ? o.pat(z, a, q, t) : null; return p || mix(mix(c.a, c.d, 0.14 * faHjSm(0.3, 1.0, up)), c.b || c.a, faHjSm(0.1, -0.6, up)); };
   const nk = o.nk || { len: 0.25, rise: 0.15 }, hd = o.hd || { len: 0.3, hh: 0.1, hw: 0.08, sn: 0.5, drop: 0.08 };
-  const nb = [0, yc + bh * 0.5, L / 2 - 0.05], hb = [0, nb[1] + nk.rise, nb[2] + nk.len];      /* the neck's root and the head's base */
+  const nb = [0, yc + bh * (sp ? 0.16 : 0.38), L * 0.43], hb = [0, yc + bh * 0.5 + nk.rise, L / 2 - 0.05 + nk.len];
   const hump = o.hump || 0;
-  faHjRows(A, fam, R([[0, yc + 0.02, -L / 2, bw * 0.7, bh * 0.75], [0, yc + 0.02 + hump * 0.3, -L * 0.3, bw * 0.95, bh * 0.98], [0, yc + 0.03 + hump, L * 0.12, bw, bh * 1.05], [0, yc + hump * 0.5, L * 0.4, bw * 0.92, bh], [0, yc - 0.01, L / 2, bw * 0.8, bh * 0.9]]), 14, 16, null, { round: [0.06, 0.12], colf: colf });
-  faHjRows(A, fam, R([[0, nb[1], nb[2] - 0.12, bw * 0.75 * (o.nkw == null ? 1 : o.nkw), bh * 0.85 * (o.nkw == null ? 1 : o.nkw)], [0, (nb[1] + hb[1]) / 2, (nb[2] + hb[2]) / 2, bw * 0.5 * (o.nkw == null ? 1 : o.nkw), bh * 0.6 * (o.nkw == null ? 1 : o.nkw)], [0, hb[1], hb[2], hd.hw * 1.1, hd.hh * 1.15]]), 8, 12, null, { colf: colf });
-  if (o.humps) for (const h of o.humps) e(0, yc + bh * 0.9 + h[1] * 0.5, h[0] * L, bw * 0.6, h[1], bw * 0.65, mix(c.a, c.d, 0.15), { seg: 10 });
-  if (o.shell) e(0, yc + bh * 0.55, 0, bw * 1.25, bh * 1.05, L * 0.52, null, { seg: 18, colf: (x, y, z) => { const g = Math.sin(x / S * 22) * Math.sin(z / S * 18) > 0.1; return g ? mix(c.d, c.b, 0.18) : c.d; } });
-  A.part('head', [0, hb[1] * S, hb[2] * S], () => {
-    const hy = hb[1], hz = hb[2];
-    faHjRows(A, fam, R([[0, hy, hz - 0.02, hd.hw * 1.1, hd.hh * 1.15], [0, hy - hd.drop * 0.3, hz + hd.len * 0.4, hd.hw, hd.hh], [0, hy - hd.drop * 0.8, hz + hd.len * 0.8, hd.hw * hd.sn, hd.hh * hd.sn * 1.1], [0, hy - hd.drop, hz + hd.len, hd.hw * hd.sn * 0.8, hd.hh * hd.sn * 0.8]]), 10, 12, null,
-      { round: [0, 0.18], colf: (t, a) => o.hpat ? o.hpat(t, a) : mix(c.a, c.b, 0.6 * faHjSm(0.0, -0.8, Math.cos(a)) + (t > 0.8 ? 0.2 : 0)) });
-    e(0, hy - hd.drop, hz + hd.len + 0.005, Math.min(hd.hw * hd.sn * 0.7, 0.05), Math.min(hd.hh * hd.sn * 0.6, 0.04), 0.03, 0x1a1412, { seg: 8 });
-    for (const s of [-1, 1]) { e(s * hd.hw * 0.95, hy + hd.hh * 0.3, hz + hd.len * 0.3, 0.018, 0.02, 0.018, 0x0a0806, { seg: 6 }); if (o.eyeC) e(s * hd.hw * 0.99, hy + hd.hh * 0.3, hz + hd.len * 0.3, 0.012, 0.014, 0.012, o.eyeC, { seg: 5 }); }
+
+  /* 1. Sculpted anatomical trunk with brisket keel, ribcage fullness, and croup taper */
+  rowsF(fam, [
+    [0, yc + 0.01, -L * 0.51, bw * 0.52, bh * 0.56],
+    [0, yc + 0.02, -L * 0.44, bw * 0.78, bh * 0.82],
+    [0, yc + 0.02 + hump * 0.25, -L * 0.26, bw * 0.96, bh * 0.98],
+    [0, yc + 0.03 + hump, L * 0.12, bw, bh * 1.05],
+    [0, yc + hump * 0.48, L * 0.36, bw * 0.93, bh * 0.98],
+    [0, yc - 0.01, L * 0.50, bw * 0.72, bh * 0.82]
+  ], 12, 14, null, { round: [0.08, 0.12], colf: colf });
+  if (o.humps) for (const h of o.humps) e(0, yc + bh * 0.86 + h[1] * 0.48, h[0] * L, bw * 0.58, h[1] * 0.96, bw * 0.66, mix(c.a, c.d, 0.16), { seg: 8 });
+  if (o.shell) {
+    const shFam = fam === 'chitin' ? 'chitin' : 'scale';
+    elF(shFam, 0, yc + bh * 0.48, 0, bw * 1.24, bh * 1.04, L * 0.52, null, { seg: 16, colf: (x, y, z) => { const g = Math.sin(x / S * 22) * Math.sin(z / S * 18) > 0.1; return g ? mix(c.d, c.b, 0.2) : c.d; } });
+    /* Carapace marginal rim & ventral plastron bridge so legs emerge from shell openings, never floating */
+    elF(shFam, 0, yc - bh * 0.32, 0, bw * 1.06, bh * 0.38, L * 0.46, mix(c.b || c.a, c.d, 0.35), { seg: 12 });
+  }
+  if (o.key === 'giant-hellbender') {
+    for (const sx of [-1, 1]) rowsF('skin', [[-L * 0.36, 0.02], [-L * 0.12, 0.03], [L * 0.14, 0.03], [L * 0.34, 0.018]].map(q => [sx * bw * 0.96, yc - bh * 0.15, q[0], q[1] * 1.6, q[1] * 0.7]), 6, 5, mix(c.a, c.d, 0.3), { round: [0.2, 0.2] });
+  }
+
+  /* 2. Articulated neck + sculpted cranium inside 'head' (pivots cleanly out of socketed chest root during graze/idle) */
+  const nkw = o.nkw == null ? 1 : o.nkw;
+  e(0, nb[1], nb[2] - bh * 0.06, bw * 0.62 * Math.min(1, nkw + 0.15), bh * 0.66 * Math.min(1, nkw + 0.15), bh * 0.46, mix(c.a, c.d, 0.1), { seg: 8 });
+  const hy = hb[1], hz = hb[2];
+  const hasAvianBeak = isBird || (o.bill && isBird);
+  const hasDuckBill = !!o.bill && !isBird;
+  const hasTurtleBeak = !!o.shell || o.key === 'tricorn';
+  const muzW = hd.hw * Math.max(0.32, hd.sn), muzH = hd.hh * Math.max(0.32, hd.sn);
+  const jawPiv = [0, hy - hd.hh * 0.34, hz + hd.len * 0.12];
+
+  A.part('head', [0, nb[1] * S, nb[2] * S], () => {
+    const lrp = (a, b, t) => a + (b - a) * t;
+    rowsF(fam, [
+      [0, nb[1] - bh * 0.04, nb[2] - Math.min(0.14, L * 0.14), bw * 0.68 * nkw, bh * 0.76 * nkw],
+      [0, (nb[1] + hy) * 0.5, (nb[2] + hz) * 0.5, lrp(bw * 0.48 * nkw, hd.hw * 0.98, 0.45), lrp(bh * 0.56 * nkw, hd.hh * 1.00, 0.45)],
+      [0, hy + hd.hh * 0.02, hz + hd.len * 0.02, hd.hw * 0.96, hd.hh * 0.98]
+    ], 7, 10, null, { round: [0.08, 0.06], colf: colf });
+
+    const isCanid = sub === 'canid', isFelid = sub === 'felid', isHopper = sub === 'hopper';
+    const isUng = stance === 'unguligrade' || stance === 'tylopod';
+    const isSaurian = sub === 'theropod' || sub === 'reptile' || sub === 'amphibian' || sub === 'anuran' || sub === 'flipper' || hasDuckBill || hasTurtleBeak;
+    const hCol = (t, a, q, info) => {
+      if (o.hpat) return o.hpat(t, a);
+      const cs = Math.cos(a);
+      const crown = faHjSm(0.28, 0.98, cs);
+      const cheekBelly = faHjSm(0.14, -0.72, cs);
+      let col = mix(c.a, c.d, (isCanid || isFelid ? 0.24 : 0.14) * crown);
+      const creamMix = (isCanid || isFelid || isHopper) ? 0.72 : 0.56;
+      col = mix(col, c.b || c.a, creamMix * cheekBelly + (t > 0.78 && !isUng ? 0.12 * (1 - crown) : 0));
+      if ((isCanid || isFelid) && info && info.inMouth > 0.1 && cs < -0.52) {
+        col = mix(col, 0x1e1612, 0.46 * info.inMouth * faHjSm(-0.52, -0.94, cs));
+      }
+      return col;
+    };
+    const skullEndZ = hasAvianBeak ? (hz + hd.len * 0.48) : (hz + hd.len * 0.95);
+    let headStations, nTop = 2.38, lipFrac = 0.28, rictusT = 0.30;
+    if (hasAvianBeak) {
+      nTop = 2.06; rictusT = 0.52;
+      headStations = [
+        [hz - hd.len * 0.18, hd.hw * 0.78, hy + hd.hh * 0.78, hy - hd.hh * 0.72],
+        [hz + hd.len * 0.04, hd.hw * 1.02, hy + hd.hh * 1.04, hy - hd.hh * 0.82],
+        [hz + hd.len * 0.22, hd.hw * 0.96, hy + hd.hh * 0.94, hy - hd.hh * 0.68],
+        [hz + hd.len * 0.36, hd.hw * 0.70, hy + hd.hh * 0.54 - hd.drop * 0.22, hy - hd.hh * 0.44 - hd.drop * 0.24],
+        [skullEndZ, hd.hw * 0.50, hy + hd.hh * 0.30 - hd.drop * 0.38, hy - hd.hh * 0.32 - hd.drop * 0.40]
+      ];
+    } else if (isCanid) {
+      /* Coyote / Wolf gold-standard profile (after charactermodels/tools/heads.py): broad zygoma, crisp forehead stop, slender flat-bridged muzzle */
+      nTop = 2.40; lipFrac = 0.24; rictusT = 0.30;
+      headStations = [
+        [hz - hd.len * 0.18, hd.hw * 0.80, hy + hd.hh * 0.80, hy - hd.hh * 0.76],
+        [hz + hd.len * 0.05, hd.hw * 1.05, hy + hd.hh * 1.03, hy - hd.hh * 0.84],
+        [hz + hd.len * 0.25, hd.hw * 0.95, hy + hd.hh * 0.93, hy - hd.hh * 0.64 - hd.drop * 0.14],
+        [hz + hd.len * 0.43, Math.min(hd.hw * 0.74, muzW * 1.16), hy + hd.hh * 0.44 - hd.drop * 0.36, hy - hd.hh * 0.42 - hd.drop * 0.38],
+        [hz + hd.len * 0.72, muzW * 0.84, hy + muzH * 0.40 - hd.drop * 0.58, hy - muzH * 0.44 - hd.drop * 0.60],
+        [skullEndZ, muzW * 0.66, hy + muzH * 0.26 - hd.drop * 0.72, hy - muzH * 0.40 - hd.drop * 0.74]
+      ];
+    } else if (isFelid) {
+      /* Pantherine / Felid profile: broad rounded cranium, wide zygomatic arches, short crisp stop, plump mystacial whisker-pads */
+      nTop = 2.26; lipFrac = 0.25; rictusT = 0.32;
+      headStations = [
+        [hz - hd.len * 0.18, hd.hw * 0.82, hy + hd.hh * 0.82, hy - hd.hh * 0.76],
+        [hz + hd.len * 0.06, hd.hw * 1.06, hy + hd.hh * 1.04, hy - hd.hh * 0.84],
+        [hz + hd.len * 0.27, hd.hw * 0.98, hy + hd.hh * 0.93, hy - hd.hh * 0.66 - hd.drop * 0.15],
+        [hz + hd.len * 0.46, Math.min(hd.hw * 0.82, muzW * 1.18), hy + hd.hh * 0.50 - hd.drop * 0.35, hy - hd.hh * 0.46 - hd.drop * 0.38],
+        [hz + hd.len * 0.75, muzW * 1.02, hy + muzH * 0.42 - hd.drop * 0.56, hy - muzH * 0.50 - hd.drop * 0.60],
+        [skullEndZ, muzW * 0.74, hy + muzH * 0.26 - hd.drop * 0.70, hy - muzH * 0.44 - hd.drop * 0.74]
+      ];
+    } else if (isHopper) {
+      /* Leporid / Hopper profile: arched Roman nasal bridge, plump whisker cheeks, high dorsolateral orbits */
+      nTop = 2.24; lipFrac = 0.28; rictusT = 0.44;
+      headStations = [
+        [hz - hd.len * 0.18, hd.hw * 0.78, hy + hd.hh * 0.78, hy - hd.hh * 0.72],
+        [hz + hd.len * 0.06, hd.hw * 1.02, hy + hd.hh * 1.04, hy - hd.hh * 0.82],
+        [hz + hd.len * 0.34, hd.hw * 0.98, hy + hd.hh * 0.96 - hd.drop * 0.10, hy - hd.hh * 0.70 - hd.drop * 0.20],
+        [hz + hd.len * 0.66, Math.min(hd.hw * 0.88, muzW * 1.14), hy + hd.hh * 0.66 - hd.drop * 0.36, hy - hd.hh * 0.50 - hd.drop * 0.48],
+        [skullEndZ, muzW * 0.74, hy + muzH * 0.30 - hd.drop * 0.68, hy - muzH * 0.44 - hd.drop * 0.74]
+      ];
+    } else if (isUng) {
+      /* Ungulate / Tylopod profile: flat broad frontal/orbital table, deep masseter jowl ramus, malar facial crest tapering to flared muffle */
+      nTop = 2.58; lipFrac = 0.28; rictusT = 0.42;
+      headStations = [
+        [hz - hd.len * 0.18, hd.hw * 0.84, hy + hd.hh * 0.86, hy - hd.hh * 0.84],
+        [hz + hd.len * 0.06, hd.hw * 1.04, hy + hd.hh * 1.04, hy - hd.hh * 0.94],
+        [hz + hd.len * 0.28, hd.hw * 1.02, hy + hd.hh * 0.94 - hd.drop * 0.14, hy - hd.hh * 0.78 - hd.drop * 0.20],
+        [hz + hd.len * 0.56, Math.min(hd.hw * 0.84, muzW * 1.06), hy + hd.hh * 0.60 - hd.drop * 0.44, hy - hd.hh * 0.52 - hd.drop * 0.48],
+        [hz + hd.len * 0.80, muzW * 0.90, hy + muzH * 0.44 - hd.drop * 0.64, hy - muzH * 0.44 - hd.drop * 0.66],
+        [skullEndZ, muzW * 0.82, hy + muzH * 0.34 - hd.drop * 0.74, hy - muzH * 0.42 - hd.drop * 0.78]
+      ];
+    } else if (isSaurian) {
+      /* Lizardman / Archosaur / Amphibian gold-standard profile (after charactermodels/tools/reptile.py): flat-topped superellipse skull & canthus rostralis */
+      nTop = 2.68; lipFrac = 0.22; rictusT = 0.24;
+      headStations = [
+        [hz - hd.len * 0.18, hd.hw * 0.84, hy + hd.hh * 0.76, hy - hd.hh * 0.68],
+        [hz + hd.len * 0.06, hd.hw * 1.06, hy + hd.hh * 0.98, hy - hd.hh * 0.76],
+        [hz + hd.len * 0.28, hd.hw * 0.98, hy + hd.hh * 0.92 - hd.drop * 0.12, hy - hd.hh * 0.62 - hd.drop * 0.18],
+        [hz + hd.len * 0.58, Math.min(hd.hw * 0.86, muzW * 1.04), hy + muzH * 0.62 - hd.drop * 0.42, hy - hd.hh * 0.46 - hd.drop * 0.46],
+        [hz + hd.len * 0.82, muzW * 0.88, hy + muzH * 0.46 - hd.drop * 0.62, hy - muzH * 0.40 - hd.drop * 0.64],
+        [skullEndZ, muzW * 0.70, hy + muzH * 0.32 - hd.drop * 0.72, hy - muzH * 0.36 - hd.drop * 0.74]
+      ];
+    } else {
+      /* Ursid / Mustelid / Beaver plantigrade profile: broad domed cranium & masseter cheeks, distinct stop, square-bridged muzzle */
+      nTop = 2.40; lipFrac = 0.26; rictusT = 0.34;
+      headStations = [
+        [hz - hd.len * 0.18, hd.hw * 0.84, hy + hd.hh * 0.82, hy - hd.hh * 0.78],
+        [hz + hd.len * 0.06, hd.hw * 1.06, hy + hd.hh * 1.05, hy - hd.hh * 0.86],
+        [hz + hd.len * 0.26, hd.hw * 0.98, hy + hd.hh * 0.94, hy - hd.hh * 0.70 - hd.drop * 0.16],
+        [hz + hd.len * 0.46, Math.min(hd.hw * 0.84, muzW * 1.10), hy + hd.hh * 0.54 - hd.drop * 0.34, hy - hd.hh * 0.48 - hd.drop * 0.38],
+        [hz + hd.len * 0.74, muzW * 0.94, hy + muzH * 0.46 - hd.drop * 0.56, hy - muzH * 0.46 - hd.drop * 0.58],
+        [skullEndZ, muzW * 0.78, hy + muzH * 0.32 - hd.drop * 0.70, hy - muzH * 0.42 - hd.drop * 0.74]
+      ];
+    }
+
+    const forwardEye = isFelid || isCanid || stance === 'plantigrade' && !isHopper && sub !== 'anuran';
+    const highEye = sub === 'anuran' || o.key === 'long-snout-gharial';
+    const ex = hd.hw * (isFelid ? 0.58 : (isCanid ? 0.62 : (forwardEye ? 0.66 : (hasAvianBeak ? 0.74 : 0.84))));
+    const ey = hy + hd.hh * (highEye ? 0.62 : (isHopper ? 0.34 : (isUng ? 0.32 : 0.28))) - (isUng ? hd.drop * 0.08 : 0);
+    const ez = hz + hd.len * (hasAvianBeak ? 0.22 : (isFelid || isCanid ? 0.29 : 0.27));
+    const er = Math.max(0.010, Math.min(hd.hh, hd.hw) * (sub === 'anuran' ? 0.34 : (isBird ? 0.27 : (isHopper || isFelid ? 0.24 : 0.22))));
+    const eyeGaze = highEye ? [0.70, 0.24, 0.67] : (isFelid ? [0.38, 0.05, 0.92] : (isCanid ? [0.46, 0.06, 0.88] : (forwardEye ? [0.54, 0.06, 0.84] : [0.83, 0.06, 0.55])));
+    const eyeTilt = isFelid ? 0.18 : (isCanid ? 0.16 : (isSaurian ? 0.12 : 0.10));
+    const hasNosBoss = !hasAvianBeak && !hasDuckBill && !hasTurtleBeak;
+    const nosX = muzW * (isUng ? 0.44 : (isSaurian ? 0.36 : 0.28));
+    const nosY = hy + muzH * (isSaurian ? 0.18 : 0.06) - hd.drop * 0.68;
+    const nosZ = hz + hd.len * (isSaurian ? 0.88 : 0.90);
+
+    A.sculptSkull(fam, {
+      S: S, nt: 13, ns: 16, nTop: nTop,
+      lipFrac: lipFrac, rictusT: rictusT,
+      round: [0.10, hasAvianBeak ? 0.08 : 0.14],
+      stations: headStations,
+      cheek: [hd.hw * 0.76, hy - hd.hh * 0.18, hz + hd.len * 0.10, hd.hw * 0.34, hd.hh * 0.36, hd.len * 0.22, isFelid || isCanid ? 0.24 : 0.18],
+      eye: [ex, ey, ez, er], gaze: eyeGaze, eyeTilt: eyeTilt,
+      brow: isSaurian || isUng ? 0.44 : (isCanid || isFelid ? 0.36 : 0.28),
+      jugal: isSaurian || isCanid || isFelid ? 0.22 : 0.16,
+      liner: isCanid || isFelid ? 0.58 : 0.46,
+      nostril: hasNosBoss ? [nosX, nosY, nosZ, Math.max(0.008, muzW * (isUng ? 0.24 : 0.18))] : null,
+      colf: hCol
+    });
+
+    /* Species-specific bills, sculpted wet rhinarium nose-pads, comma nostrils & philtrum */
+    const beakCol = c.h != null ? c.h : (c.m != null ? c.m : (c.f != null ? c.f : 0xd89830));
+    if (hasAvianBeak) {
+      if (o.bill) {
+        rowsF('horn', [
+          [0, hy - hd.drop * 0.36, hz + hd.len * 0.38, hd.hw * 0.54, hd.hh * 0.36],
+          [0, hy - hd.drop * 0.68, hz + hd.len * 0.78, hd.hw * 0.56, hd.hh * 0.25],
+          [0, hy - hd.drop * 0.82, hz + hd.len * 1.01, hd.hw * 0.45, hd.hh * 0.17]
+        ], 6, 8, beakCol, { round: [0.05, 0.22] });
+      } else {
+        rowsF('horn', [
+          [0, hy - hd.drop * 0.34, hz + hd.len * 0.38, hd.hw * 0.46, hd.hh * 0.36],
+          [0, hy - hd.drop * 0.66, hz + hd.len * 0.80, hd.hw * 0.23, hd.hh * 0.21],
+          [0, hy - hd.drop * 0.88, hz + hd.len * 1.03, hd.hw * 0.07, hd.hh * 0.08]
+        ], 6, 7, beakCol, { round: [0.05, 0.2] });
+      }
+      for (const sx of [-1, 1]) elF('skin', sx * hd.hw * 0.15, hy - hd.drop * 0.42, hz + hd.len * 0.56, hd.hw * 0.055, hd.hh * 0.045, hd.len * 0.048, 0x181210, { seg: 4 });
+      if (o.key === 'turkey') {
+        rowsF('skin', [[0, hy - hd.hh * 0.2, hz + hd.len * 0.36, hd.hw * 0.18, hd.hh * 0.18], [0, hy - hd.hh * 1.35, hz + hd.len * 0.30, hd.hw * 0.22, hd.hh * 0.24], [0, hy - hd.hh * 2.1, hz + hd.len * 0.22, hd.hw * 0.10, hd.hh * 0.12]], 5, 6, 0xc82822, { round: [0.1, 0.25] });
+      }
+    } else if (hasDuckBill) {
+      rowsF('horn', [
+        [0, hy - hd.drop * 0.65, hz + hd.len * 0.72, muzW * 0.86, muzH * 0.50],
+        [0, hy - hd.drop * 0.88, hz + hd.len * 0.98, muzW * 1.06, muzH * 0.34],
+        [0, hy - hd.drop * 0.96, hz + hd.len * 1.11, muzW * 0.86, muzH * 0.22]
+      ], 6, 9, mix(c.m || c.d, 0x3a3228, 0.45), { round: [0.06, 0.22] });
+    } else if (hasTurtleBeak) {
+      rowsF('horn', [
+        [0, hy - hd.drop * 0.55, hz + hd.len * 0.72, muzW * 0.74, muzH * 0.56],
+        [0, hy - hd.drop * 0.92, hz + hd.len * 0.96, muzW * 0.44, muzH * 0.40],
+        [0, hy - hd.drop * 1.20, hz + hd.len * 1.01, muzW * 0.16, muzH * 0.18]
+      ], 5, 7, mix(c.h || c.d, 0x3a3228, 0.4), { round: [0.06, 0.2] });
+    } else {
+      /* Wet rhinarium pad ('skin') on carnivorans, plantigrades, hoppers & bovids + dark comma nostril pits */
+      const noseCol = isFelid ? 0x864440 : (isHopper ? 0xb47472 : 0x181210);
+      const nrX = Math.min(muzW * (isFelid ? 0.38 : 0.46), 0.062), nrY = Math.min(muzH * 0.32, 0.046);
+      if (isFelid || isCanid || stance === 'plantigrade' || o.key === 'lowland-aurochs') {
+        const nzPad = hz + hd.len * 0.955, nyPad = hy - hd.drop * 0.71;
+        elF('skin', 0, nyPad, nzPad, nrX, nrY, Math.min(hd.len * 0.065, 0.034), noseCol, { seg: 6 });
+        /* Vertical philtrum groove below rhinarium */
+        elF('skin', 0, nyPad - nrY * 0.92, nzPad - Math.min(hd.len * 0.015, 0.008), nrX * 0.16, nrY * 0.52, Math.min(hd.len * 0.03, 0.015), 0x120c0a, { seg: 4 });
+      }
+      for (const sx of [-1, 1]) {
+        const nx = sx * (isUng ? muzW * 0.46 : (isSaurian ? muzW * 0.36 : nrX * 0.58));
+        const ny = isSaurian ? (hy + muzH * 0.18 - hd.drop * 0.68) : (hy - hd.drop * 0.70);
+        const nz = hz + hd.len * (isSaurian ? 0.89 : (isUng ? 0.92 : 0.97));
+        elF('skin', nx, ny, nz, muzW * (isUng ? 0.11 : 0.075), muzH * (isUng ? 0.10 : 0.065), Math.min(hd.len * 0.04, 0.022), 0x0e0908, { seg: 5, ry: sx * 0.32, rz: -sx * 0.24 });
+      }
+      if (isSaurian && sub !== 'anuran') {
+        /* Recessed oval reptilian tympanum ear drum behind orbit (after Lizardman reptile.py) */
+        for (const sx of [-1, 1]) {
+          elF('skin', sx * hd.hw * 0.92, hy - hd.hh * 0.04, hz + hd.len * 0.05, hd.hw * 0.05, hd.hh * 0.18, hd.len * 0.045, mix(c.d, 0x18120e, 0.55), { seg: 5, ry: sx * 0.18 });
+        }
+      }
+    }
+
+    /* Recessed upper oral palate ('mouth') & upper dentition on carnivores/crocodilians */
+    elF('mouth', 0, hy - hd.drop * 0.66 - hd.hh * 0.22, hz + hd.len * 0.56, muzW * 0.38, hd.hh * 0.04, hd.len * 0.22, 0x581e22, { seg: 5 });
+    if (isFelid || isCanid || sub === 'theropod') {
+      const fLen = hd.hh * (isFelid ? 0.32 : 0.24);
+      for (const sx of [-1, 1]) co([sx * muzW * 0.42, hy - hd.drop * 0.66 - hd.hh * 0.16, hz + hd.len * 0.75], [sx * muzW * 0.40, hy - hd.drop * 0.66 - hd.hh * 0.18 - fLen, hz + hd.len * 0.77], hd.hw * 0.058, 0.002, 0xf2ece0, 'horn', 4);
+    } else if (o.key === 'long-snout-gharial' || o.key === 'vent-hunter' || o.key === 'lake-plesiosaur') {
+      for (let q = 0; q < 6; q++) for (const sx of [-1, 1]) {
+        const tz = hz + hd.len * (0.32 + q * 0.1);
+        co([sx * muzW * 0.56, hy - hd.hh * 0.24, tz], [sx * muzW * 0.54, hy - hd.hh * 0.46, tz + 0.01], hd.hw * 0.052, 0.002, 0xf0ead8, 'horn', 4);
+      }
+    }
+
+    /* Proudly Visible Glossy Anatomical Eyes seated inside the carved almond orbital sockets */
+    const irisC = o.eyeC == null ? (isPred ? 0xd8a828 : (isHopper ? 0x422614 : 0x684420)) : o.eyeC;
+    const horizPupil = isUng || sub === 'anuran';
+    const slitPupil = isFelid || sub === 'reptile' || sub === 'theropod' || o.key === 'red-dire-fox' || o.key === 'tide-fox';
+    A.sculptEyes(fam, {
+      S: S, eye: [ex, ey, ez, er], gaze: eyeGaze, eyeTilt: eyeTilt,
+      iris: irisC,
+      sclera: isCanid || isFelid ? 0x1c1510 : 0x16110d,
+      pupil: horizPupil ? 'horiz' : (slitPupil ? 'slit' : 'round'),
+      lidTop: mix(c.a, c.d, isCanid || isFelid ? 0.56 : 0.44),
+      lidBot: isHopper ? mix(c.b || c.a, 0xf0eadc, 0.35) : mix(c.a, c.d, 0.34)
+    });
+
+    /* Socketed Horns, Antlers, Frills, and Cranial Crests (flush frontal pedicles, zero air gap) */
     const hn = o.hn || { kind: 'none' };
     for (const s of [-1, 1]) {
-      const bx = s * hd.hw * 0.7, by = hy + hd.hh * 0.8, bz = hz + hd.len * 0.1, sz = hn.s == null ? 1 : hn.s;
-      if (hn.kind === 'curve') faHjRows(A, 'horn', R([[bx, by, bz, .03 * sz, .03 * sz], [bx + s * .1 * sz, by + .1 * sz, bz - .02, .024 * sz, .024 * sz], [bx + s * .16 * sz, by + .2 * sz, bz + .08 * sz, .014 * sz, .014 * sz], [bx + s * .1 * sz, by + .26 * sz, bz + .2 * sz, .004 * sz, .004 * sz]]), 10, 8, c.h, { round: [0, 0.1] });
-      else if (hn.kind === 'curl') faHjRows(A, 'horn', R([[bx, by, bz, .04 * sz, .04 * sz], [bx + s * .12 * sz, by + .1 * sz, bz - .06, .035 * sz, .035 * sz], [bx + s * .2 * sz, by - .02 * sz, bz - .04 * sz, .026 * sz, .026 * sz], [bx + s * .17 * sz, by - .12 * sz, bz + .08 * sz, .014 * sz, .014 * sz], [bx + s * .08 * sz, by - .08 * sz, bz + .12 * sz, .004 * sz, .004 * sz]]), 12, 10, c.h, { round: [0, 0.1] });
-      else if (hn.kind === 'straight') co([bx, by, bz], [bx + s * .03 * sz, by + .32 * sz, bz - .06 * sz], .022 * sz, .004, c.h, 'horn');
-      else if (hn.kind === 'fork') { co([bx, by, bz], [bx + s * .04, by + .22 * sz, bz - .04], .018 * sz, .01, c.h, 'horn'); co([bx + s * .04, by + .22 * sz, bz - .04], [bx + s * .02, by + .34 * sz, bz - .12 * sz], .01, .003, c.h, 'horn'); co([bx + s * .04, by + .22 * sz, bz - .04], [bx + s * .06, by + .3 * sz, bz + .06 * sz], .01, .003, c.h, 'horn'); }
-      else if (hn.kind === 'antlers') { const pts = [[bx, by, bz], [bx + s * .08 * sz, by + .18 * sz, bz - .06], [bx + s * .16 * sz, by + .34 * sz, bz - .04], [bx + s * .2 * sz, by + .5 * sz, bz + .08]];
-        for (let k = 0; k < 3; k++) co(pts[k], pts[k + 1], .016 * sz * (1 - k * .2), .012 * sz * (1 - k * .2), c.h, 'horn');
-        for (let k = 1; k <= 3; k++) co(pts[k], [pts[k][0] + s * .02, pts[k][1] + .12 * sz, pts[k][2] + .1 * sz], .01 * sz, .002, c.h, 'horn'); }
-      else if (hn.kind === 'three') { if (s > 0) { co([0, hy + hd.hh * 0.5, hz + hd.len * 0.78], [0, hy + hd.hh * 0.5 + .16 * sz, hz + hd.len * 0.9], .03 * sz, .005, c.h, 'horn'); }
-        co([bx * 1.2, by + .01, bz + hd.len * 0.3], [bx * 1.5, by + .1 * sz, bz + hd.len * 0.9 + .22 * sz], .028 * sz, .004, c.h, 'horn'); }
+      const bx = s * hd.hw * 0.62, by = hy + hd.hh * 0.68, bz = hz + hd.len * 0.1, sz = hn.s == null ? 1 : hn.s;
+      if (hn.kind !== 'none' && hn.kind !== 'three') {
+        const pedR = Math.min(hd.hw * 0.18, 0.036 * sz);
+        e(bx, by - 0.012, bz, pedR, pedR * 0.85, pedR, mix(c.a, c.d, 0.38), { seg: 6 });
+      }
+      if (hn.kind === 'curve') rowsF('horn', [[bx, by - 0.01, bz, .032 * sz, .032 * sz], [bx + s * .1 * sz, by + .1 * sz, bz - .02, .024 * sz, .024 * sz], [bx + s * .16 * sz, by + .2 * sz, bz + .08 * sz, .014 * sz, .014 * sz], [bx + s * .1 * sz, by + .26 * sz, bz + .2 * sz, .004 * sz, .004 * sz]], 10, 8, c.h, { round: [0, 0.1] });
+      else if (hn.kind === 'curl') rowsF('horn', [[bx, by - 0.01, bz, .042 * sz, .042 * sz], [bx + s * .12 * sz, by + .1 * sz, bz - .06, .035 * sz, .035 * sz], [bx + s * .2 * sz, by - .02 * sz, bz - .04 * sz, .026 * sz, .026 * sz], [bx + s * .17 * sz, by - .12 * sz, bz + .08 * sz, .014 * sz, .014 * sz], [bx + s * .08 * sz, by - .08 * sz, bz + .12 * sz, .004 * sz, .004 * sz]], 12, 10, c.h, { round: [0, 0.1] });
+      else if (hn.kind === 'straight') co([bx, by - 0.01, bz], [bx + s * .03 * sz, by + .32 * sz, bz - .06 * sz], .024 * sz, .004, c.h, 'horn');
+      else if (hn.kind === 'fork') { co([bx, by - 0.01, bz], [bx + s * .04, by + .22 * sz, bz - .04], .02 * sz, .011, c.h, 'horn'); co([bx + s * .04, by + .21 * sz, bz - .04], [bx + s * .02, by + .34 * sz, bz - .12 * sz], .011, .003, c.h, 'horn'); co([bx + s * .04, by + .21 * sz, bz - .04], [bx + s * .06, by + .3 * sz, bz + .06 * sz], .011, .003, c.h, 'horn'); }
+      else if (hn.kind === 'antlers') { const pts = [[bx, by - 0.01, bz], [bx + s * .08 * sz, by + .18 * sz, bz - .06], [bx + s * .16 * sz, by + .34 * sz, bz - .04], [bx + s * .2 * sz, by + .5 * sz, bz + .08]];
+        for (let k = 0; k < 3; k++) { co(pts[k], pts[k + 1], .017 * sz * (1 - k * .18), .013 * sz * (1 - k * .18), c.h, 'horn'); elF('horn', pts[k + 1][0], pts[k + 1][1], pts[k + 1][2], .014 * sz, .014 * sz, .014 * sz, c.h, { seg: 5 }); }
+        for (let k = 1; k <= 3; k++) co(pts[k], [pts[k][0] + s * .02, pts[k][1] + .12 * sz, pts[k][2] + .1 * sz], .011 * sz, .002, c.h, 'horn'); }
+      else if (hn.kind === 'three') { if (s > 0) co([0, hy + hd.hh * 0.25, hz + hd.len * 0.74], [0, hy + hd.hh * 0.48 + .16 * sz, hz + hd.len * 0.9], .034 * sz, .005, c.h, 'horn');
+        co([bx * 1.1, by - 0.02, bz + hd.len * 0.26], [bx * 1.5, by + .1 * sz, bz + hd.len * 0.9 + .22 * sz], .03 * sz, .004, c.h, 'horn'); }
     }
-    if (o.frill) faHjPlate(A, 'horn', (u, w) => { const a = 2 * u - 1; return [a * (hd.hw * 1.1 + 0.3 * w * o.frill) * S, (hy + hd.hh * 0.7 + 0.3 * w * o.frill * (1 - a * a * 0.5)) * S, (hz - 0.04 - 0.04 * w) * S]; }, () => [0.01 * S, 0.01 * S], 12, 5, (u, w) => mix(c.m || c.a, c.h, w));
-    if (o.crest) for (let k = 0; k < 5; k++) co([0, hy + hd.hh, hz + 0.02 + k * 0.045], [0, hy + hd.hh + o.crest * (1 - k * 0.12), hz - 0.02 + k * 0.045], .012, .002, c.m || c.d, 'horn');
-    if (o.bill) faHjPlate(A, fam, (u, w) => { const a = 2 * u - 1; return [a * (hd.hw * 0.7 + 0.04 * w) * S, (hy - hd.drop - 0.02) * S, (hz + hd.len * 0.9 + 0.2 * w) * S]; }, () => [0.02 * S, 0.012 * S], 8, 4, (u, w) => mix(c.a, c.m || c.d, 0.5 * w));   /* a duck-bill */
+    if (o.frill) faHjPlate(A, 'horn', (u, w) => { const a = 2 * u - 1; return [a * (hd.hw * 0.95 + 0.3 * w * o.frill) * S, (hy + hd.hh * 0.55 + 0.3 * w * o.frill * (1 - a * a * 0.5)) * S, (hz - 0.02 - 0.05 * w) * S]; }, () => [0.016 * S, 0.016 * S], 12, 5, (u, w) => mix(c.m || c.a, c.h, w));
+    if (o.crest) {
+      if (isBird) {
+        rowsF('feather', [[0, hy + hd.hh * 0.72, hz + hd.len * 0.08, hd.hw * 0.32, hd.hh * 0.26], [0, hy + hd.hh * 0.92 + o.crest * 0.65, hz - hd.len * 0.22, hd.hw * 0.22, hd.hh * 0.20], [0, hy + hd.hh * 0.80 + o.crest * 0.95, hz - hd.len * 0.52, hd.hw * 0.08, hd.hh * 0.08]], 5, 6, c.m || c.d, { round: [0.1, 0.25] });
+      } else if (o.key === 'hot-spring-axolotl') {
+        for (const sx of [-1, 1]) for (let g = 0; g < 3; g++) co([sx * hd.hw * 0.78, hy + hd.hh * (0.05 + g * 0.22), hz - hd.len * 0.06], [sx * (hd.hw * 1.15 + o.crest * 0.75), hy + hd.hh * (0.25 + g * 0.32) + o.crest * 0.45, hz - hd.len * (0.22 + g * 0.08)], 0.012, 0.003, c.m == null ? 0xe86a7a : c.m, 'membrane', 5);
+      } else {
+        for (let k = 0; k < 5; k++) { const cz = hz - hd.len * 0.04 + k * (hd.len * 0.12), cy = hy + hd.hh * (0.76 - k * 0.05);
+          co([0, cy, cz], [0, cy + o.crest * (1 - k * 0.12), cz - hd.len * 0.08], Math.max(0.010, hd.hw * 0.18), 0.002, c.m || c.d, 'horn', 5); }
+      }
+    }
   });
-  if (o.ear && o.ear.kind !== 'none') for (const s of [-1, 1]) A.part(s > 0 ? 'earL' : 'earR', [s * hd.hw * 0.7 * S, (hb[1] + hd.hh * 0.9) * S, (hb[2] + hd.len * 0.05) * S], () => {
-    const es = o.ear.s == null ? 1 : o.ear.s, k = o.ear.kind;
-    e(s * hd.hw * (k === 'long' ? 0.8 : 1.0), hb[1] + hd.hh * 0.9 + (k === 'long' ? 0.1 : 0.04) * es, hb[2] + hd.len * 0.05, (k === 'long' ? 0.025 : 0.04) * es, (k === 'long' ? 0.12 : k === 'point' ? 0.07 : 0.045) * es, 0.016 * es, mix(c.a, c.b, 0.3), { seg: 8, rz: s * (k === 'long' ? 0.35 : 0.2) });
+
+  /* 2b. Working Hinged Lower Jaw ('jaw', narrower than upper muzzle & tucked cleanly beneath overhanging upper labial margin) */
+  A.part('jaw', [jawPiv[0] * S, jawPiv[1] * S, jawPiv[2] * S], () => {
+    const lrp = (a, b, t) => a + (b - a) * t;
+    if (hasAvianBeak) {
+      const lowBeak = c.h != null ? c.h : (c.m != null ? c.m : (c.f != null ? c.f : 0xd89830));
+      rowsF('horn', [
+        [0, hy - hd.drop * 0.42 - hd.hh * 0.12, hz + hd.len * 0.36, hd.hw * (o.bill ? 0.44 : 0.34), hd.hh * 0.16],
+        [0, hy - hd.drop * 0.84 - hd.hh * 0.08, hz + hd.len * (o.bill ? 0.94 : 0.96), hd.hw * (o.bill ? 0.36 : 0.055), hd.hh * (o.bill ? 0.11 : 0.055)]
+      ], 5, 7, mix(lowBeak, 0x2a1c10, 0.18), { round: [0.08, 0.2] });
+      elF('mouth', 0, hy - hd.drop * 0.58 - hd.hh * 0.08, hz + hd.len * 0.58, hd.hw * 0.25, hd.hh * 0.045, hd.len * 0.18, 0x7a2a2e, { seg: 5 });
+    } else {
+      const jFam = hasDuckBill || hasTurtleBeak ? 'horn' : fam;
+      const jEnd = hz + hd.len * (hasDuckBill ? 1.03 : 0.86);
+      const isUngJ = stance === 'unguligrade' || stance === 'tylopod';
+      rowsF(jFam, [
+        [0, hy - hd.hh * (isUngJ ? 0.52 : 0.40), hz + hd.len * 0.06, hd.hw * (isUngJ ? 0.72 : 0.66), hd.hh * (isUngJ ? 0.34 : 0.26)],
+        [0, hy - hd.drop * 0.56 - hd.hh * 0.28, lrp(hz + hd.len * 0.08, jEnd, 0.52), muzW * 0.62, hd.hh * 0.20],
+        [0, hy - hd.drop * 0.78 - hd.hh * 0.22, jEnd, muzW * (hasDuckBill ? 0.72 : 0.44), hd.hh * 0.13]
+      ], 6, 9, hasDuckBill || hasTurtleBeak ? mix(c.h || c.m || c.d, 0x3a3228, 0.42) : null, { round: [0.12, 0.22], colf: hasDuckBill || hasTurtleBeak ? null : (t, a) => {
+        const rim = Math.cos(a) > 0.45 && t > 0.25 ? 0.28 : 0;
+        return mix(mix(c.b || c.a, c.d, 0.14 * t), 0x1e1612, rim);
+      } });
+      elF('mouth', 0, hy - hd.drop * 0.56 - hd.hh * 0.18, hz + hd.len * 0.52, muzW * 0.32, hd.hh * 0.04, hd.len * 0.22, 0xd0686c, { seg: 6 });
+      if (o.key === 'giant-beaver' || sub === 'hopper') {
+        elF('horn', 0, hy - hd.drop * 0.70 - hd.hh * 0.14, hz + hd.len * 0.82, muzW * 0.20, hd.hh * 0.10, hd.len * 0.036, 0xd88a28, { seg: 5 });
+      }
+    }
   });
-  const tl = o.tl || { kind: 'stub', len: 0.2, w: 0.04 }, tb = [0, yc + 0.02, -L / 2 + 0.02];
-  if (tl.kind !== 'none') A.part('tail', [tb[0] * S, tb[1] * S, tb[2] * S], () => {
-    if (tl.kind === 'flat') e(0, tb[1] - 0.03, tb[2] - tl.len * 0.5, tl.w * 2.2, 0.018, tl.len * 0.55, c.d, { seg: 12 });
-    else if (tl.kind === 'long') faHjRows(A, fam, R([[0, tb[1], tb[2], tl.w, tl.w * 0.9], [0, tb[1] - 0.04, tb[2] - tl.len * 0.4, tl.w * 0.7, tl.w * 0.6], [0, tb[1] - 0.1, tb[2] - tl.len * 0.75, tl.w * 0.35, tl.w * 0.3], [0, tb[1] - 0.12, tb[2] - tl.len, tl.w * 0.06, tl.w * 0.06]]), 12, 10, null, { colf: colf });
-    else if (tl.kind === 'brush') faHjRows(A, 'shag', R([[0, tb[1], tb[2], tl.w * 0.5, tl.w * 0.5], [0, tb[1] - 0.06, tb[2] - tl.len * 0.5, tl.w, tl.w], [0, tb[1] - 0.12, tb[2] - tl.len, tl.w * 0.5, tl.w * 0.5]]), 8, 10, mix(c.a, c.b, 0.3), { shag: [0.15, 6], round: [0, 0.2] });
-    else if (tl.kind === 'whip') { co([0, tb[1], tb[2]], [0, tb[1] - 0.05, tb[2] - tl.len], tl.w, tl.w * 0.3, c.a); e(0, tb[1] - 0.05, tb[2] - tl.len, tl.w * 1.2, tl.w * 1.2, 0.05, c.d, { seg: 6 }); }
-    else co([0, tb[1], tb[2]], [0, tb[1] - 0.04, tb[2] - tl.len], tl.w, tl.w * 0.3, c.a);
-  });
-  const nl = o.biped ? 2 : 4, fz = L / 2 - 0.15 * L, hz2 = -L / 2 + 0.2 * L;
-  for (let i = 0; i < nl; i++) {
-    const s = (i & 1) ? -1 : 1, hind = o.biped ? 1 : i >> 1, z = hind ? (o.biped ? -0.05 * L : hz2) : fz, x0 = bw * (sp ? 0.85 : 0.7);
-    let pts;
-    if (sp) { const lg = Math.max(o.legH, 0.12); pts = [[s * x0, yc - bh * 0.2, z], [s * (bw + lg * 0.9), yc - bh * 0.2 - 0.02, z + (hind ? -0.04 : 0.04)], [s * (bw + lg * 1.0), 0.03, z + (hind ? -0.1 : 0.1)]]; }
-    else if (hind) pts = [[s * x0, yc - bh * 0.4, z], [s * x0, o.legH * 0.55, z + 0.1 * o.legH + (o.biped ? 0.08 : 0)], [s * x0, o.legH * 0.28, z - 0.08 * o.legH], [s * x0, 0.03, z + 0.02 * o.legH]];
-    else pts = [[s * x0, yc - bh * 0.4, z], [s * x0, o.legH * 0.5, z - 0.01], [s * x0, 0.03, z + 0.02 * o.legH]];
-    if (o.flipper) { const fw = o.flipper * (hind ? 0.7 : 1), fr = [pts[0], pts[1], pts[2]].map((q, k) => [q[0] * S, q[1] * S, q[2] * S, fw * [0.45, 0.6, 0.3][k] * S, [0.06, 0.035, 0.02][k] * fw * 2 * S]);      /* a flipper: a flat paddle, not a leg */
-      A.part('leg' + i, [pts[0][0] * S, pts[0][1] * S, pts[0][2] * S], () => faHjRows(A, fam, fr, 8, 10, null, { round: [0, 0.2], colf: (t, a) => mix(c.a, c.d, 0.35 * t) })); continue; }
-    A.part('leg' + i, [pts[0][0] * S, pts[0][1] * S, pts[0][2] * S], () => {
-      const rs = (hind ? [lt * 1.4, lt * 1.0, lt * 0.7, lt * 0.55] : [lt * 1.2, lt * 0.8, lt * 0.55]).map(x => x * 1.35);
-      for (let k = 0; k < pts.length - 1; k++) { co(pts[k], pts[k + 1], rs[k], rs[k + 1], k === pts.length - 2 && o.footC ? o.footC : mix(c.a, c.d, k * 0.18)); if (k) e(pts[k][0], pts[k][1], pts[k][2], rs[k] * 1.1, rs[k] * 1.1, rs[k] * 1.1, c.a, { seg: 6 }); }
-      const f = pts[pts.length - 1], fc = c.f == null ? 0x1c1814 : c.f;
-      if (o.foot === 'paw') e(f[0], 0.025, f[2] + 0.03, lt * 0.9, 0.03, lt * 1.3, mix(c.a, c.d, 0.3), { seg: 8 });
-      else if (o.foot === 'claw') for (let d = -1; d <= 1; d++) co([f[0] + d * lt * 0.5, 0.02, f[2] + 0.01], [f[0] + d * lt * 0.9, 0.006, f[2] + 0.1 + lt * 0.5], lt * 0.35, lt * 0.12, fc, 'horn');
-      else for (let d = -1; d <= 1; d += 2) e(f[0] + d * lt * 0.4, 0.02, f[2] + 0.025, lt * 0.5, 0.025, lt * 0.8, fc, { seg: 6 });
+
+  /* 3. Cupped Anatomical Pinna Ears ('earL' / 'earR' with darker outer tip shading, concave pink-cream concha hollow & tragus base) */
+  if (o.ear && o.ear.kind !== 'none') for (const s of [-1, 1]) {
+    const ep = [s * hd.hw * 0.66, hy + hd.hh * 0.72, hz + hd.len * 0.04];
+    A.part(s > 0 ? 'earL' : 'earR', [ep[0] * S, ep[1] * S, ep[2] * S], () => {
+      const es = o.ear.s == null ? 1 : o.ear.s, k = o.ear.kind;
+      const eLen = (k === 'long' ? 0.22 : k === 'point' ? 0.135 : 0.085) * es;
+      const eWid = (k === 'long' ? 0.034 : 0.044) * es;
+      const eOut = k === 'long' ? 0.16 : 0.40;
+      rowsF(fam, [
+        [ep[0] - s * hd.hw * 0.08, ep[1] - hd.hh * 0.10, ep[2], eWid * 0.76, eWid * 0.64],
+        [ep[0] + s * eLen * eOut * 0.36, ep[1] + eLen * 0.30, ep[2] - 0.006, eWid * 1.04, eWid * 0.48],
+        [ep[0] + s * eLen * eOut * 0.74, ep[1] + eLen * 0.68, ep[2] - 0.012, eWid * (k === 'round' ? 0.92 : 0.68), eWid * 0.34],
+        [ep[0] + s * eLen * eOut, ep[1] + eLen, ep[2] - 0.015, eWid * (k === 'round' ? 0.56 : 0.18), eWid * 0.18]
+      ], 6, 8, null, { round: [0.10, 0.22], colf: (t, a) => {
+        const front = Math.sin(a) * s < -0.15 || Math.cos(a) < -0.25;
+        const tipDark = (sub === 'canid' || sub === 'felid' || sub === 'hopper') ? 0.42 * Math.max(0, (t - 0.55) / 0.45) : 0.18 * t;
+        return front ? mix(c.b || c.a, 0xd8aca0, 0.26) : mix(c.a, c.d, 0.20 + tipDark);
+      } });
+      elF('skin', ep[0] + s * eLen * eOut * 0.52, ep[1] + eLen * 0.46, ep[2] + 0.009, eWid * 0.52, eLen * 0.32, eWid * 0.16, mix(c.b || c.a, 0xd49c94, 0.34), { seg: 6, rz: -s * (k === 'long' ? 0.14 : 0.34) });
     });
   }
-  if (o.biped) for (const s of [-1, 1]) co([s * bw * 0.6, yc + bh * 0.2, L / 2 - 0.12 * L], [s * bw * 0.7, yc - bh * 0.5, L / 2 - 0.02 * L], 0.025, 0.014, c.a);   /* the small arms, held in */
-  A.anchor('lead', [0, hb[1] * S, (hb[2] + hd.len) * S]); A.anchor('headRoot', [0, hb[1] * S, hb[2] * S]); A.anchor('tailRoot', [0, yc * S, -L / 2 * S]);
+
+  /* 4. Socketed Tail ('tail', overlapped deep into the caudal rump so turning never opens a gap) */
+  const tl = o.tl || { kind: 'stub', len: 0.2, w: 0.04 }, tb = [0, yc + 0.02, -L * 0.46];
+  if (tl.kind !== 'none') A.part('tail', [tb[0] * S, tb[1] * S, tb[2] * S], () => {
+    const t0z = tb[2] + Math.min(0.06, L * 0.06);
+    if (tl.kind === 'flat') {
+      rowsF('scale', [[0, tb[1], t0z, tl.w * 0.95, tl.w * 0.72], [0, tb[1] - 0.02, tb[2] - tl.len * 0.38, tl.w * 2.1, 0.024], [0, tb[1] - 0.04, tb[2] - tl.len * 0.85, tl.w * 1.9, 0.020], [0, tb[1] - 0.05, tb[2] - tl.len * 1.04, tl.w * 0.75, 0.014]], 7, 10, c.d, { round: [0.1, 0.22] });
+    } else if (tl.kind === 'long') {
+      rowsF(fam, [[0, tb[1], t0z, tl.w * 1.05, tl.w * 0.95], [0, tb[1] - 0.04, tb[2] - tl.len * 0.4, tl.w * 0.72, tl.w * 0.64], [0, tb[1] - 0.10, tb[2] - tl.len * 0.76, tl.w * 0.38, tl.w * 0.34], [0, tb[1] - 0.12, tb[2] - tl.len, tl.w * 0.08, tl.w * 0.08]], 10, 10, null, { round: [0.08, 0.2], colf: colf });
+    } else if (tl.kind === 'brush') {
+      rowsF(fam === 'feather' ? 'feather' : 'shag', [[0, tb[1], t0z, tl.w * 0.55, tl.w * 0.55], [0, tb[1] - 0.05, tb[2] - tl.len * 0.5, tl.w, tl.w * (isBird ? 0.55 : 1.0)], [0, tb[1] - 0.11, tb[2] - tl.len, tl.w * 0.48, tl.w * 0.42]], 8, 10, mix(c.a, c.b || c.a, 0.28), { shag: fam === 'feather' ? null : [0.12, 5], round: [0.08, 0.22] });
+    } else if (tl.kind === 'whip') {
+      rowsF(fam, [[0, tb[1], t0z, tl.w * 1.1, tl.w * 1.1], [0, tb[1] - 0.03, tb[2] - tl.len * 0.55, tl.w * 0.62, tl.w * 0.62], [0, tb[1] - 0.05, tb[2] - tl.len, tl.w * 0.36, tl.w * 0.36]], 7, 7, c.a, { round: [0.08, 0.1] });
+      elF('hair', 0, tb[1] - 0.06, tb[2] - tl.len - 0.03, tl.w * 1.35, tl.w * 1.35, 0.065, c.d, { seg: 7 });
+    } else {
+      rowsF(fam, [[0, tb[1], t0z, tl.w * 1.08, tl.w * 0.98], [0, tb[1] - 0.02, tb[2] - tl.len * 0.5, tl.w * 0.68, tl.w * 0.64], [0, tb[1] - 0.04, tb[2] - tl.len, tl.w * 0.26, tl.w * 0.26]], 6, 8, c.a, { round: [0.08, 0.22] });
+    }
+  });
+
+  /* 5. Posture-Specific Limbs & Feet (Digitigrade vs Unguligrade vs Tylopod vs Plantigrade vs Graviportal vs Sprawl) */
+  const nl = o.biped ? 2 : 4, fz = L * 0.34, hz2 = -L * 0.31;
+  const fc = c.f == null ? 0x1c1814 : c.f;
+  const legCol = (t) => mix(c.a, c.d, 0.22 * t);
+  const maxHalfX = Math.min(o.maxW ? o.maxW * 0.5 * (o.biped ? 0.94 : 1.02) : bw * 1.24, bw * 1.24);
+  for (let i = 0; i < nl; i++) {
+    const s = (i & 1) ? -1 : 1, hind = o.biped ? 1 : i >> 1;
+    const z = hind ? (o.biped ? -0.05 * L : hz2) : fz;
+    const xHip = bw * (sp ? 0.78 : 0.64), xFoot = bw * (sp ? 0.85 : 0.70);
+    const yHip = yc - bh * (sp ? 0.18 : 0.20);
+    const hRow = (cx, cy, cz, rx, rz) => {
+      const r = Math.min(rx, Math.max(lt * 1.15, maxHalfX - bw * 0.28));
+      const lim = Math.max(bw * 0.28, maxHalfX - r);
+      return [s * Math.min(cx, lim), cy, cz, r, rz];
+    };
+
+    if (o.flipper) {
+      const fw = o.flipper * (hind ? 0.72 : 1.0), lg = Math.max(o.legH, 0.16);
+      const p0 = [s * bw * 0.56, yHip, z];
+      const fr = [
+        [s * bw * 0.38, yHip + bh * 0.08, z, fw * 0.46, fw * 0.20],
+        [s * (bw + lg * 0.48), yHip * 0.52, z + (hind ? -0.03 : 0.03), fw * 0.58, fw * 0.09],
+        [s * (bw + lg * 0.94), 0.016, z + (hind ? -0.10 : 0.06), fw * 0.30, fw * 0.045]
+      ];
+      A.part('leg' + i, [p0[0] * S, p0[1] * S, p0[2] * S], () => rowsF(fam, fr, 9, 10, null, { round: [0.12, 0.22], colf: (t) => mix(c.a, c.d, 0.35 * t) }));
+      continue;
+    }
+
+    const pivY = (sp || sub === 'anuran') ? yHip : (yc + bh * (hind ? 0.18 : 0.14));
+    A.part('leg' + i, [s * xHip * S, pivY * S, z * S], () => {
+      if (sub === 'anuran') {
+        const lg = Math.max(o.legH, 0.10);
+        if (hind) {
+          /* Folded Z-spring anuran jumping hindlimb + long webbed 5-toed plantigrade pes */
+          const kn = [s * (bw + lg * 0.95), yHip + lg * 0.18, z + lg * 0.34];
+          const hk = [s * (bw + lg * 0.76), 0.032, z - lg * 0.38];
+          const ft = [s * (bw + lg * 0.88), 0.016, z + lg * 0.18];
+          rowsF(fam, [
+            [s * bw * 0.38, yHip + bh * 0.08, z, lt * 1.55, lt * 1.48],
+            [kn[0], kn[1], kn[2], lt * 1.15, lt * 1.10],
+            [hk[0], hk[1], hk[2], lt * 0.82, lt * 0.78],
+            [ft[0], ft[1], ft[2], lt * 0.78, 0.016]
+          ], 10, 8, null, { round: [0.12, 0.12], colf: legCol });
+          elF('skin', ft[0], 0.010, ft[2] + lt * 0.65, lt * 1.15, 0.009, lt * 1.05, mix(c.a, c.d, 0.32), { seg: 8 });
+          for (let d = -2; d <= 2; d++) co([ft[0] + d * lt * 0.26, 0.012, ft[2]], [ft[0] + d * lt * 0.52, 0.005, ft[2] + lt * (1.85 - 0.14 * Math.abs(d))], lt * 0.22, lt * 0.09, mix(c.a, c.d, 0.36), 'skin', 5);
+          if (o.key === 'giant-spadefoot') elF('horn', ft[0] - s * lt * 0.45, 0.012, hk[2] + lt * 0.35, lt * 0.28, 0.012, lt * 0.36, 0x241a12, { seg: 6 });
+        } else {
+          const elB = [s * (bw + lg * 0.58), yHip * 0.62, z + 0.03], wr = [s * (bw + lg * 0.48), 0.016, z + 0.06];
+          rowsF(fam, [[s * bw * 0.40, yHip + bh * 0.06, z, lt * 1.18, lt * 1.12], [elB[0], elB[1], elB[2], lt * 0.82, lt * 0.82], [wr[0], wr[1], wr[2], lt * 0.68, 0.016]], 8, 8, null, { round: [0.12, 0.14], colf: legCol });
+          for (let d = -1.5; d <= 1.5; d += 1) co([wr[0] + d * lt * 0.20, 0.012, wr[2]], [wr[0] + d * lt * 0.38, 0.005, wr[2] + lt * 1.15], lt * 0.18, lt * 0.08, mix(c.a, c.d, 0.35), 'skin', 5);
+        }
+      } else if (sp) {
+        /* Sprawling plantigrade reptile or clawless urodele amphibian: continuous welded shoulder -> elbow -> ankle -> dorsal metapodium */
+        const lg = Math.max(o.legH, 0.11), isAmph = sub === 'amphibian';
+        const elB = [s * (bw + lg * 0.84), yHip - 0.015, z + (hind ? -0.03 : 0.03)];
+        const an = [s * (bw + lg * 0.94), Math.max(0.024, lt * 0.78), z + (hind ? -0.08 : 0.08)];
+        rowsF(fam, [
+          [s * bw * 0.38, yHip + bh * 0.08, z, lt * 1.52, lt * 1.42],
+          [elB[0], elB[1], elB[2], lt * 1.08, lt * 1.04],
+          [0.28 * elB[0] + 0.72 * an[0], Math.max(0.032, elB[1] * 0.40, lt * 1.38), 0.28 * elB[2] + 0.72 * an[2], lt * 0.86, lt * 0.88],
+          [an[0], an[1], an[2] + lt * 0.10, Math.max(0.014, lt * 0.48), lt * 0.88],
+          [an[0], Math.max(0.018, lt * 0.48), an[2] + lt * 0.84, Math.max(0.011, lt * 0.32), lt * 0.92]
+        ], 14, 8, null, { round: [0.12, 0.12], colf: legCol });
+        elF('skin', an[0], 0.008, an[2] + lt * 0.42, lt * 0.86, 0.008, lt * 0.78, mix(c.a, c.d, 0.42), { seg: 6 });
+        const nToes = isAmph && !hind ? 4 : 5, rToe0 = lt * 0.22, rToe1 = lt * (isAmph ? 0.12 : 0.10);
+        for (let ti = 0; ti < nToes; ti++) {
+          const u = (ti / (nToes - 1)) * 2 - 1;
+          const tb0 = [an[0] + u * lt * 0.48, Math.max(0.016, rToe0 * 1.35), an[2] + lt * 0.56];
+          const tt = [an[0] + u * lt * 0.98 + s * lt * 0.18, Math.max(0.010, rToe1 * 1.35), an[2] + lt * (1.52 - 0.25 * u * u)];
+          co(tb0, tt, rToe0, rToe1, mix(c.a, c.d, 0.34), isAmph ? 'skin' : fam, 5);
+          if (!isAmph) co([tt[0], tt[1], tt[2] - lt * 0.08], [tt[0] + u * lt * 0.14, Math.max(0.005, lt * 0.08), tt[2] + lt * 0.52], rToe1, 0.0025, fc, 'horn', 4);
+        }
+      } else if (isBird || isTheropod) {
+        /* Digitigrade Biped: buried pelvic root -> lateral thigh haunch -> elevated backward hock -> tarsometatarsus welded around ankle into dorsal foot base */
+        const hockY = o.legH * (isTheropod ? 0.44 : 0.48), ankleY = Math.max(0.024, lt * 0.78);
+        const kn = [s * xFoot, o.legH * 0.74, z + 0.14 * o.legH];
+        const hk = [s * xFoot, hockY, z - 0.14 * o.legH];
+        const an = [s * xFoot, ankleY, z + 0.04 * o.legH];
+        const shankCol = o.footC || (isTheropod ? mix(c.a, c.d, 0.25) : fc);
+        rowsF(fam, [
+          [s * bw * 0.20, yc + bh * 0.22, z - 0.03 * L, Math.min(lt * 1.35, bw * 0.46), lt * 1.85],
+          hRow(bw * 0.70, yHip + bh * 0.02, z + 0.02 * o.legH, Math.max(lt * 2.12, bw * 0.42), lt * 2.42),
+          [kn[0], kn[1], kn[2], lt * 1.32, lt * 1.42]
+        ], 9, 9, null, { up: [0, 0, 1], round: [0.12, 0.12], colf: colf });
+        rowsF('scale', [
+          [kn[0], kn[1] + lt * 0.32, kn[2] - lt * 0.08, lt * 1.18, lt * 1.24],
+          [hk[0], hk[1], hk[2], lt * 0.84, lt * 0.92],
+          [an[0], ankleY * 1.18, an[2] - lt * 0.06, lt * 0.68, lt * 0.66],
+          [an[0], ankleY * 0.72, an[2] + lt * 0.22, lt * 0.82, ankleY * 0.52],
+          [an[0], ankleY * 0.56, an[2] + lt * 0.78, lt * 0.86, ankleY * 0.42]
+        ], 12, 8, shankCol, { footUp: true, round: [0.12, 0.12] });
+        elF('skin', an[0], 0.011, an[2] + lt * 0.55, lt * 0.78, 0.011, lt * 0.88, 0x1e1713, { seg: 7 });
+        if (sub === 'waterfowl') {
+          /* Webbed palmate 3-toed waterfowl foot with phalangeal toe rays, terminal nails & hallux */
+          elF('skin', an[0], 0.008, an[2] + lt * 2.0, lt * 2.25, 0.007, lt * 2.15, shankCol, { seg: 9 });
+          for (let d = -1; d <= 1; d++) {
+            const knT = [an[0] + d * lt * 1.0, 0.014, an[2] + lt * 1.9], tt = [an[0] + d * lt * 1.72, 0.009, an[2] + lt * (3.75 - 0.35 * Math.abs(d))];
+            co([an[0] + d * lt * 0.32, 0.016, an[2] + lt * 0.45], knT, lt * 0.30, lt * 0.22, shankCol, 'scale', 5);
+            co(knT, tt, lt * 0.22, lt * 0.13, shankCol, 'scale', 5);
+            co(tt, [tt[0] + d * lt * 0.14, 0.003, tt[2] + lt * 0.42], lt * 0.11, 0.0025, 0x241c14, 'horn', 4);
+          }
+          co([an[0] - s * lt * 0.25, 0.020, an[2] - lt * 0.05], [an[0] - s * lt * 0.32, 0.008, an[2] - lt * 0.88], lt * 0.18, lt * 0.08, shankCol, 'scale', 4);
+        } else if (isTheropod) {
+          /* Dromaeosaurid foot: 2 multi-phalanx planted Digits III & IV + inner-medial (-s) recurved Digit-II sickle claw + hallux */
+          for (const d of [0.05 * s, 0.85 * s]) {
+            const knT = [an[0] + d * lt * 0.45, 0.022, an[2] + lt * 1.35], tt = [an[0] + d * lt * 0.82, 0.015, an[2] + lt * (Math.abs(d) < 0.2 ? 2.55 : 2.25)];
+            rowsF('scale', [[an[0] + d * lt * 0.22, 0.028, an[2] + lt * 0.48, lt * 0.38, lt * 0.30], [knT[0], knT[1], knT[2], lt * 0.31, lt * 0.26], [tt[0], tt[1], tt[2], lt * 0.22, lt * 0.19]], 5, 5, shankCol, { round: [0.06, 0.10] });
+            elF('skin', (knT[0] + tt[0]) * 0.5, 0.008, (knT[2] + tt[2]) * 0.5, lt * 0.25, 0.008, lt * 0.65, 0x1c1512, { seg: 5 });
+            rowsF('horn', [[tt[0], tt[1], tt[2] - lt * 0.10, lt * 0.20, lt * 0.18], [tt[0] + d * lt * 0.08, 0.012, tt[2] + lt * 0.52, lt * 0.13, lt * 0.12], [tt[0] + d * lt * 0.14, 0.004, tt[2] + lt * 1.02, 0.003, 0.003]], 4, 5, fc, { round: [0.04, 0.18] });
+          }
+          const sc0 = [an[0] - s * lt * 0.58, ankleY + lt * 0.32, an[2] + lt * 0.42], sc1 = [sc0[0], ankleY + lt * 1.48, sc0[2] + lt * 0.82], sc2 = [sc0[0], ankleY + lt * 1.15, sc0[2] + lt * 1.42];
+          rowsF('scale', [[an[0] - s * lt * 0.30, ankleY * 0.78, an[2] + lt * 0.18, lt * 0.32, lt * 0.28], [sc0[0], sc0[1], sc0[2], lt * 0.26, lt * 0.24]], 3, 5, shankCol, { round: [0.06, 0.08] });
+          rowsF('horn', [[sc0[0], sc0[1], sc0[2] - lt * 0.06, lt * 0.25, lt * 0.24], [sc1[0], sc1[1], sc1[2], lt * 0.18, lt * 0.19], [sc2[0], sc2[1], sc2[2], lt * 0.10, lt * 0.11], [sc2[0], ankleY + lt * 0.35, sc2[2] + lt * 0.32, 0.003, 0.003]], 6, 5, fc, { round: [0.04, 0.18] });
+          co([an[0] - s * lt * 0.22, ankleY * 0.72, an[2] - lt * 0.06], [an[0] - s * lt * 0.28, 0.012, an[2] - lt * 1.15], lt * 0.22, 0.004, fc, 'horn', 4);
+        } else {
+          /* Anisodactyl 4-toed terrestrial bird foot with phalangeal knuckles, plantar pads & curved 'horn' claws */
+          for (let d = -1; d <= 1; d++) {
+            const knT = [an[0] + d * lt * 0.78, 0.015, an[2] + lt * 1.55], tt = [an[0] + d * lt * 1.38, 0.011, an[2] + lt * (3.0 - 0.32 * Math.abs(d))];
+            rowsF('scale', [[an[0] + d * lt * 0.28, 0.022, an[2] + lt * 0.45, lt * 0.29, lt * 0.22], [knT[0], knT[1], knT[2], lt * 0.23, lt * 0.19], [tt[0], tt[1], tt[2], lt * 0.15, lt * 0.13]], 5, 5, shankCol, { round: [0.06, 0.10] });
+            rowsF('horn', [[tt[0], tt[1], tt[2] - lt * 0.08, lt * 0.14, lt * 0.12], [tt[0] + d * lt * 0.10, 0.009, tt[2] + lt * 0.34, lt * 0.09, lt * 0.08], [tt[0] + d * lt * 0.20, 0.003, tt[2] + lt * 0.68, 0.0025, 0.0025]], 4, 4, 0x221912, { round: [0.04, 0.18] });
+          }
+          const hTip = [an[0], 0.008, an[2] - lt * 1.25];
+          co([an[0], 0.020, an[2] - lt * 0.06], hTip, lt * 0.24, lt * 0.12, shankCol, 'scale', 4);
+          co(hTip, [an[0], 0.003, an[2] - lt * 1.68], lt * 0.11, 0.0025, 0x1e1710, 'horn', 4);
+        }
+      } else if (stance === 'digitigrade') {
+        /* Digitigrade Quadruped (Felid / Canid): continuous welded haunch -> stifle/elbow -> hock/carpus -> curved ankle -> dorsal paw (zero ankle-paw divot!) */
+        const isFel = sub === 'felid', fzBase = z + (hind ? 0.01 : 0.06) * o.legH, pz = fzBase + lt * 0.52;
+        const pawW = lt * (isFel ? 1.04 : 0.94);
+        const pts = hind ? [
+          [s * bw * 0.22, yc + bh * 0.18, z - 0.03 * L, Math.min(lt * 1.25, bw * 0.48), lt * 1.75],
+          hRow(bw * 0.70, yHip - bh * 0.02, z - 0.01 * L, Math.max(lt * 1.92, bw * 0.42), lt * 2.22),
+          [s * xFoot, o.legH * 0.60, z + 0.13 * o.legH, lt * 1.32, lt * 1.44],
+          [s * xFoot, o.legH * 0.34, z - 0.13 * o.legH, lt * 0.88, lt * 0.98],
+          [s * xFoot, Math.max(0.036, lt * 0.98), fzBase - lt * 0.06, lt * 0.76, lt * 0.70],
+          [s * xFoot, Math.max(0.022, lt * 0.62), pz - lt * 0.06, pawW * 0.94, lt * 0.46],
+          [s * xFoot, Math.max(0.018, lt * 0.48), pz + lt * 0.58, pawW, lt * 0.36]
+        ] : [
+          [s * bw * 0.22, yc + bh * 0.14, z - 0.02 * L, Math.min(lt * 1.16, bw * 0.46), lt * 1.55],
+          hRow(bw * 0.66, yHip - bh * 0.02, z + 0.02 * L, Math.max(lt * 1.72, bw * 0.38), lt * 2.00),
+          [s * xFoot, o.legH * 0.60, z - 0.08 * o.legH, lt * 1.18, lt * 1.26],
+          [s * xFoot, o.legH * 0.28, z - 0.01 * o.legH, lt * 0.84, lt * 0.86],
+          [s * xFoot, Math.max(0.036, lt * 0.98), fzBase - lt * 0.06, lt * 0.76, lt * 0.70],
+          [s * xFoot, Math.max(0.022, lt * 0.62), pz - lt * 0.06, pawW * 0.94, lt * 0.46],
+          [s * xFoot, Math.max(0.018, lt * 0.48), pz + lt * 0.58, pawW, lt * 0.36]
+        ];
+        rowsF(fam, pts, 14, 8, null, { footUp: true, round: [0.12, 0.12], colf: legCol });
+        const carp = pts[3], fX = s * xFoot;
+        /* Trilobed metacarpal/metatarsal pad + forelimb carpal stopper pad & medial dewclaw */
+        elF('skin', fX, 0.013, pz - lt * 0.04, lt * 0.62, 0.013, lt * 0.72, 0x1d1513, { seg: 5 });
+        for (const dl of [-1, 1]) elF('skin', fX + dl * lt * 0.42, 0.012, pz - lt * 0.26, lt * 0.36, 0.012, lt * 0.48, 0x1a1311, { seg: 4 });
+        if (!hind) {
+          elF('skin', carp[0], carp[1] - lt * 0.2, carp[2] - lt * 0.76, lt * 0.24, lt * 0.22, lt * 0.22, 0x1c1412, { seg: 4 });
+          const dwx = fX - s * lt * 0.76, dwy = Math.max(0.045, lt * 1.25), dwz = fzBase - lt * 0.1;
+          e(dwx + s * lt * 0.16, dwy + lt * 0.08, dwz, lt * 0.25, lt * 0.24, lt * 0.28, mix(c.a, c.b || c.a, 0.32), { seg: 4 });
+          co([dwx, dwy, dwz + lt * 0.08], [dwx - s * lt * 0.08, dwy - lt * 0.34, dwz + lt * 0.30], lt * 0.11, 0.0025, fc, 'horn', 4);
+        }
+        const clawOut = isFel ? 0.52 : 0.72;
+        for (let ti = 0; ti < 4; ti++) {
+          const u = (ti - 1.5) / 1.5, tx = fX + u * lt * (isFel ? 0.74 : 0.66), tz = pz + lt * (1.02 - 0.22 * u * u);
+          e(tx, lt * 0.39, tz, lt * 0.34, lt * 0.37, lt * 0.46, mix(c.a, c.b || c.a, 0.28), { seg: 4 });
+          e(tx, lt * (isFel ? 0.46 : 0.40), tz + lt * 0.24, lt * 0.19, lt * (isFel ? 0.22 : 0.17), lt * 0.26, mix(c.a, c.b || c.a, 0.42), { seg: 4, rx: 0.22 });
+          elF('skin', tx, 0.011, tz + lt * 0.04, lt * 0.25, 0.011, lt * 0.34, 0x1a1311, { seg: 4 });
+          const cMid = [tx + u * lt * 0.05, lt * 0.26, tz + lt * (0.24 + clawOut * 0.48)];
+          rowsF('horn', [[tx, lt * 0.34, tz + lt * 0.18, lt * 0.13, lt * 0.13], [cMid[0], cMid[1], cMid[2], lt * 0.085, lt * 0.085], [tx + u * lt * 0.09, 0.005, tz + lt * (0.28 + clawOut), 0.0025, 0.0025]], 4, 4, fc, { round: [0.04, 0.18] });
+        }
+      } else if (stance === 'plantigrade') {
+        /* Plantigrade Quadruped (Bear / Beaver / Otter / Rabbit / Viscacha): ONE single continuous welded haunch -> knee -> calcaneal heel -> instep -> toe-arch loft! */
+        const isHopper = sub === 'hopper', isWeb = o.key === 'giant-beaver' || o.key === 'giant-river-otter', isBear = o.key === 'shore-bear';
+        const ankY = Math.max(0.028, lt * 0.82);
+        const soleLen = lt * (hind && isHopper ? 3.4 : (hind ? 2.4 : 1.9));
+        const anZ = hind ? (z - (isHopper ? 0.14 : 0.08) * o.legH) : z;
+        const pts = hind ? [
+          [s * bw * 0.22, yc + bh * 0.18, z - 0.03 * L, Math.min(lt * 1.25, bw * 0.48), lt * (isHopper ? 1.85 : 1.70)],
+          hRow(bw * 0.70, yHip - bh * 0.02, z, Math.max(lt * (isHopper ? 2.10 : 1.88), bw * 0.42), lt * (isHopper ? 2.35 : 2.10)),
+          [s * xFoot, o.legH * 0.54, z + 0.14 * o.legH, lt * 1.42, lt * 1.48],
+          [s * xFoot, ankY * 1.28, anZ - lt * 0.08, lt * 0.96, lt * 0.88],
+          [s * xFoot, ankY * 0.82, anZ + soleLen * 0.14, lt * 0.98, ankY * 0.56],
+          [s * xFoot, ankY * 0.66, anZ + soleLen * 0.48, lt * 1.04, ankY * 0.48],
+          [s * xFoot, ankY * 0.52, anZ + soleLen * 0.84, lt * 0.96, ankY * 0.38]
+        ] : [
+          [s * bw * 0.22, yc + bh * 0.14, z - 0.02 * L, Math.min(lt * 1.15, bw * 0.46), lt * 1.50],
+          hRow(bw * 0.66, yHip - bh * 0.02, z + 0.01 * L, Math.max(lt * 1.72, bw * 0.38), lt * 1.88),
+          [s * xFoot, o.legH * 0.50, z - 0.06 * o.legH, lt * 1.24, lt * 1.26],
+          [s * xFoot, ankY * 1.28, anZ - lt * 0.06, lt * 0.90, lt * 0.84],
+          [s * xFoot, ankY * 0.82, anZ + soleLen * 0.14, lt * 0.94, ankY * 0.54],
+          [s * xFoot, ankY * 0.66, anZ + soleLen * 0.48, lt * 1.02, ankY * 0.48],
+          [s * xFoot, ankY * 0.52, anZ + soleLen * 0.84, lt * 0.94, ankY * 0.38]
+        ];
+        rowsF(fam, pts, 14, 8, null, { footUp: true, round: [0.12, 0.12], colf: (t) => mix(c.a, c.d, 0.24 * t) });
+        const an = [s * xFoot, ankY, anZ];
+        /* Calcaneal heel pad + broad transverse palmar/plantar cushion (or fur-brushed sole on leporids) */
+        const padFam = isHopper ? fam : 'skin', padCol = isHopper ? mix(c.b || c.a, c.d, 0.25) : 0x1c1412;
+        elF(padFam, an[0], 0.011, an[2] + soleLen * 0.14, lt * 0.74, 0.011, soleLen * 0.28, padCol, { seg: 5 });
+        elF(padFam, an[0], 0.012, an[2] + soleLen * 0.58, lt * (isWeb && hind ? 1.22 : 0.96), 0.012, soleLen * 0.32, padCol, { seg: 6 });
+        if (isWeb && hind) elF('skin', an[0], 0.008, an[2] + soleLen * 0.92, lt * 1.32, 0.007, soleLen * 0.32, 0x221a16, { seg: 6 });
+        const nDigits = isHopper && hind ? 4 : 5, cLen = lt * (isBear ? 1.08 : (isHopper ? 0.52 : 0.62));
+        for (let ti = 0; ti < nDigits; ti++) {
+          const u = (ti - (nDigits - 1) * 0.5) / ((nDigits - 1) * 0.5);
+          const tx = an[0] + u * lt * (isWeb && hind ? 1.04 : 0.78), tz0 = an[2] + soleLen * 0.72, tz = an[2] + soleLen * (1.04 - 0.14 * u * u);
+          rowsF(fam, [[an[0] + u * lt * 0.56, ankY * 0.44, tz0, lt * 0.28, ankY * 0.34], [tx, ankY * 0.34, tz, lt * 0.23, ankY * 0.28]], 3, 5, mix(c.a, c.d, 0.28), { round: [0.06, 0.10] });
+          elF(padFam, tx, 0.009, tz, lt * 0.20, 0.009, lt * 0.24, padCol, { seg: 4 });
+          const cM = [tx + u * lt * 0.06, ankY * 0.28, tz + cLen * 0.48], cR = lt * (isBear ? 0.17 : 0.135);
+          rowsF('horn', [[tx, ankY * 0.32, tz - lt * 0.04, cR, cR], [cM[0], cM[1], cM[2], cR * 0.64, cR * 0.64], [tx + u * lt * 0.11, 0.004, tz + cLen, 0.0025, 0.0025]], 4, 4, fc, { round: [0.04, 0.18] });
+        }
+      } else if (stance === 'graviportal') {
+        /* Graviportal / Subunguligrade Pillar Limb (Ceratopsian / Hadrosaur / Tortoise): continuous flared pillar shaft into sole cushion (zero ankle pinch!) */
+        const padH = Math.max(0.028, lt * 0.65), colZ = z + (hind ? 0.02 : 0.01) * o.legH;
+        const pts = hind ? [
+          [s * bw * 0.22, yc + bh * 0.18, z - 0.03 * L, Math.min(lt * 1.25, bw * 0.48), lt * 1.65],
+          hRow(bw * 0.70, yHip - bh * 0.02, z, Math.max(lt * 1.82, bw * 0.40), lt * 2.02),
+          [s * xFoot, o.legH * 0.48, colZ, lt * 1.38, lt * 1.42],
+          [s * xFoot, padH * 1.65, colZ, lt * 1.28, lt * 1.30],
+          [s * xFoot, padH * 0.72, colZ, lt * 1.38, lt * 1.42]
+        ] : [
+          [s * bw * 0.22, yc + bh * 0.14, z - 0.02 * L, Math.min(lt * 1.18, bw * 0.46), lt * 1.50],
+          hRow(bw * 0.68, yHip - bh * 0.02, z + 0.01 * L, Math.max(lt * 1.70, bw * 0.38), lt * 1.86),
+          [s * xFoot, o.legH * 0.46, colZ, lt * 1.32, lt * 1.34],
+          [s * xFoot, padH * 1.65, colZ, lt * 1.24, lt * 1.26],
+          [s * xFoot, padH * 0.72, colZ, lt * 1.36, lt * 1.40]
+        ];
+        rowsF(fam, pts, 11, 10, null, { up: [0, 0, 1], round: [0.12, 0.0], colf: legCol });
+        const f = pts[pts.length - 1], fZ = f[2] + lt * 0.04;
+        elF('skin', f[0], padH * 0.48, fZ, lt * 1.44, padH * 0.48, lt * 1.50, mix(c.a, c.d, 0.34), { seg: 10 });
+        elF('skin', f[0], padH * 0.16, fZ, lt * 1.47, padH * 0.16, lt * 1.53, mix(c.a, c.d, 0.58), { seg: 10 });
+        const nNails = hind ? 3 : 4;
+        for (let ni = 0; ni < nNails; ni++) {
+          const ang = ((ni / (nNails - 1)) - 0.5) * 1.38;
+          const nx = f[0] + Math.sin(ang) * lt * 1.24, nz = fZ + Math.cos(ang) * lt * 1.34;
+          elF('skin', nx * 0.92 + f[0] * 0.08, padH * 0.52, nz * 0.92 + fZ * 0.08, lt * 0.36, padH * 0.22, lt * 0.30, mix(c.a, c.d, 0.46), { seg: 5, ry: ang });
+          elF('hoof', nx, padH * 0.30, nz, lt * 0.34, padH * 0.30, lt * 0.32, fc, { seg: 6, ry: ang, rx: 0.16 });
+        }
+      } else if (stance === 'tylopod') {
+        /* Tylopod Camelid Limb: continuous welded haunch -> stifle/hock/carpus -> cannon -> fetlock swell -> flared pastern into bilobed slipper pad (zero end-cap pinch!) */
+        const fetY = Math.max(0.052, o.legH * 0.11);
+        const pts = hind ? [
+          [s * bw * 0.22, yc + bh * 0.18, z - 0.03 * L, Math.min(lt * 1.25, bw * 0.48), lt * 1.75],
+          hRow(bw * 0.72, yHip - bh * 0.02, z - 0.01 * L, Math.max(lt * 1.94, bw * 0.42), lt * 2.24),
+          [s * xFoot, o.legH * 0.62, z + 0.14 * o.legH, lt * 1.30, lt * 1.42],
+          [s * xFoot, o.legH * 0.40, z - 0.10 * o.legH, lt * 0.86, lt * 0.98],
+          [s * xFoot, fetY, z - 0.01 * o.legH, lt * 0.74, lt * 0.76],
+          [s * xFoot, Math.max(0.032, lt * 0.42), z + 0.03 * o.legH + lt * 0.12, lt * 0.86, lt * 0.72]
+        ] : [
+          [s * bw * 0.22, yc + bh * 0.14, z - 0.02 * L, Math.min(lt * 1.18, bw * 0.46), lt * 1.60],
+          hRow(bw * 0.68, yHip - bh * 0.02, z + 0.02 * L, Math.max(lt * 1.78, bw * 0.38), lt * 2.00),
+          [s * xFoot, o.legH * 0.64, z - 0.04 * o.legH, lt * 1.18, lt * 1.26],
+          [s * xFoot, o.legH * 0.38, z + 0.015 * o.legH, lt * 0.82, lt * 0.86],
+          [s * xFoot, fetY, z + 0.015 * o.legH, lt * 0.72, lt * 0.74],
+          [s * xFoot, Math.max(0.032, lt * 0.42), z + 0.05 * o.legH + lt * 0.12, lt * 0.84, lt * 0.72]
+        ];
+        rowsF(fam, pts, 14, 8, null, { up: [0, 0, 1], round: [0.12, 0.02], colf: legCol });
+        const f = [s * xFoot, 0.024, (hind ? (z + 0.04 * o.legH) : (z + 0.06 * o.legH))], padC = mix(fc, 0x3a2e24, 0.38), soleC = mix(fc, 0x18120e, 0.65);
+        elF('skin', f[0], 0.022, f[2] - lt * 0.08, lt * 0.84, 0.022, lt * 0.68, padC, { seg: 7 });
+        for (const d of [-1, 1]) {
+          elF('skin', f[0] + d * lt * 0.52, 0.020, f[2] + lt * 0.48, lt * 0.50, 0.020, lt * 0.98, padC, { seg: 8, ry: d * 0.08 });
+          elF('skin', f[0] + d * lt * 0.52, 0.007, f[2] + lt * 0.48, lt * 0.44, 0.007, lt * 0.92, soleC, { seg: 7, ry: d * 0.08 });
+          elF('skin', f[0] + d * lt * 0.50, 0.024, f[2] + lt * 1.12, lt * 0.30, 0.016, lt * 0.24, mix(c.a, c.d, 0.45), { seg: 5 });
+          co([f[0] + d * lt * 0.50, 0.026, f[2] + lt * 1.12], [f[0] + d * lt * 0.46, 0.006, f[2] + lt * 1.58], lt * 0.27, 0.006, fc, 'hoof', 6);
+        }
+      } else {
+        /* Unguligrade Quadruped (Equid / Artiodactyl, e.g. lowland-aurochs, kiang, deer): continuous welded haunch -> hock/carpus -> cannon -> fetlock -> flared pastern flush into coronet! */
+        const hHoof = Math.max(0.036, lt * 1.05), fetY = Math.max(hHoof * 1.55, o.legH * 0.14);
+        const corW = sub === 'equid' ? lt * 0.67 : lt * 0.74, corZ = sub === 'equid' ? lt * 0.68 : lt * 0.66;
+        const pts = hind ? [
+          [s * bw * 0.24, yc + bh * 0.18, z - 0.03 * L, Math.min(lt * 1.30, bw * 0.50), lt * 1.85],
+          hRow(bw * 0.72, yHip - bh * 0.02, z - 0.01 * L, Math.max(lt * 1.98, bw * 0.42), lt * 2.38),
+          [s * xFoot, o.legH * 0.62, z + 0.12 * o.legH, lt * 1.32, lt * 1.48],
+          [s * xFoot, o.legH * 0.41, z - 0.11 * o.legH, lt * 0.84, lt * 1.00],
+          [s * xFoot, fetY, z - 0.04 * o.legH, lt * 0.72, lt * 0.76],
+          [s * xFoot, hHoof * 0.88, z + 0.02 * o.legH + lt * 0.08, corW, corZ]
+        ] : [
+          [s * bw * 0.24, yc + bh * 0.14, z - 0.02 * L, Math.min(lt * 1.22, bw * 0.48), lt * 1.70],
+          hRow(bw * 0.68, yHip - bh * 0.02, z + 0.02 * L, Math.max(lt * 1.80, bw * 0.38), lt * 2.10),
+          [s * xFoot, o.legH * 0.64, z - 0.04 * o.legH, lt * 1.20, lt * 1.30],
+          [s * xFoot, o.legH * 0.40, z + 0.02 * o.legH, lt * 0.80, lt * 0.84],
+          [s * xFoot, fetY, z + 0.005 * o.legH, lt * 0.70, lt * 0.74],
+          [s * xFoot, hHoof * 0.88, z + 0.05 * o.legH + lt * 0.08, corW, corZ]
+        ];
+        rowsF(fam, pts, 14, 9, null, { up: [0, 0, 1], round: [0.12, 0.0], colf: legCol });
+        const fet = pts[pts.length - 2], f = [s * xFoot, hHoof * 0.86, hind ? (z + 0.02 * o.legH) : (z + 0.05 * o.legH)], corC = mix(c.a, fc, 0.62), bulbC = mix(fc, 0x14100d, 0.42);
+        if (sub === 'equid') {
+          co([f[0], hHoof * 0.94, f[2] + lt * 0.08], [f[0], 0.002, f[2] + lt * 0.36], lt * 0.67, lt * 0.86, fc, 'hoof', 10);
+          elF('hoof', f[0], hHoof * 0.12, f[2] + lt * 0.36, lt * 0.87, hHoof * 0.10, lt * 0.86, bulbC, { seg: 9 });
+          for (const d of [-1, 1]) elF('skin', f[0] + d * lt * 0.26, hHoof * 0.32, f[2] - lt * 0.34, lt * 0.28, hHoof * 0.26, lt * 0.30, bulbC, { seg: 6 });
+          elF('skin', f[0], hHoof * 0.90, f[2] + lt * 0.08, lt * 0.675, hHoof * 0.10, lt * 0.685, corC, { seg: 8 });
+          elF('skin', fet[0], fet[1] - lt * 0.06, fet[2] - lt * 0.46, lt * 0.20, lt * 0.22, lt * 0.22, bulbC, { seg: 5 });
+        } else {
+          for (const d of [-1, 1]) {
+            co([f[0] + d * lt * 0.34, hHoof * 0.96, f[2] + lt * 0.06], [f[0] + d * lt * 0.42, 0.002, f[2] + lt * 0.40], lt * 0.35, lt * 0.44, fc, 'hoof', 7);
+            elF('skin', f[0] + d * lt * 0.36, hHoof * 0.28, f[2] - lt * 0.16, lt * 0.24, hHoof * 0.24, lt * 0.26, bulbC, { seg: 5 });
+            elF('skin', f[0] + d * lt * 0.34, hHoof * 0.96, f[2] + lt * 0.06, lt * 0.37, hHoof * 0.18, lt * 0.38, corC, { seg: 6 });
+            const dwMid = [fet[0] + d * lt * 0.34, fet[1] - lt * 0.14, fet[2] - lt * 0.44];
+            co([fet[0] + d * lt * 0.24, fet[1] + lt * 0.04, fet[2] - lt * 0.18], dwMid, lt * 0.20, lt * 0.16, corC, 'skin', 5);
+            co(dwMid, [fet[0] + d * lt * 0.38, Math.max(0.008, fet[1] - lt * 0.54), fet[2] - lt * 0.64], lt * 0.16, 0.004, fc, 'hoof', 5);
+          }
+        }
+      }
+    });
+  }
+
+  /* 6. Biped Forelimbs: folded 'feather' wings on ground birds, or socketed clawed raptorial forearms on theropods */
+  if (isBird) {
+    for (const s of [-1, 1]) rowsF('feather', [
+      [s * bw * 0.74, yc + bh * 0.24, L * 0.24, bw * 0.22, bh * 0.42],
+      [s * bw * 0.94, yc + bh * 0.05, -L * 0.04, bw * 0.18, bh * 0.46],
+      [s * bw * 0.72, yc + bh * 0.02, -L * 0.38, bw * 0.08, bh * 0.22]
+    ], 7, 7, mix(c.a, c.d, 0.22), { round: [0.12, 0.22] });
+  } else if (isTheropod) {
+    for (const s of [-1, 1]) {
+      const wr = [s * bw * 0.76, yc - bh * 0.58, L * 0.42];
+      rowsF(fam, [
+        [s * bw * 0.52, yc + bh * 0.16, L * 0.34, lt * 0.95, lt * 1.05],
+        [s * bw * 0.82, yc - bh * 0.34, L * 0.24, lt * 0.65, lt * 0.68],
+        [wr[0], wr[1], wr[2], lt * 0.46, lt * 0.46]
+      ], 6, 7, mix(c.a, c.d, 0.18), { round: [0.1, 0.12] });
+      for (let d = -1; d <= 1; d++) co(wr, [wr[0] + d * lt * 0.22, wr[1] - lt * 0.75, wr[2] + lt * 0.85], lt * 0.20, 0.003, fc, 'horn', 4);
+    }
+  }
+  A.anchor('lead', [0, hb[1] * S, (hb[2] + hd.len) * S]); A.anchor('headRoot', [0, nb[1] * S, nb[2] * S]); A.anchor('tailRoot', [0, yc * S, -L * 0.46 * S]);
 }
+function lerpW(a, b, t) { return a + (b - a) * t; }
 /* a fish at the waterline: o L length, hh body half-height, hw half-width, c {a b m d}, fins, a forked or lunate tail; the tail turns */
 function faWdFish(A, o) {
   const S = A.S, c = o.c, mix = faWdM, L = o.L, hh = o.hh, hw = o.hw || hh * 0.55, R = rows => rows.map(r => r.map(x => x * S));
@@ -234,7 +874,7 @@ faWdAnimal(Object.assign({}, FA_WD_RIFT, { key: 'slime-grazer', name: 'Slime-gra
   spec: { kind: 'slug', fam: 'skin', N: 8, L: 2.0, rmax: 0.34, wide: 1.25, eyeC: 0xe8ff88, pat: (z, a, k) => (Math.cos(a) > 0.4 && faNoise(z * 9, a * 2, 5) > 0.55 ? 0xa8ffd0 : null) },
   variants: [['green, glowing', { a: 0x6ad88a, b: 0xb8f0c8, d: 0x3a9a58 }], ['blue', { a: 0x5a9ad8, b: 0xb0d0f0, d: 0x2a5a98 }], ['amber', { a: 0xd8a85a, b: 0xf0d8a8, d: 0x98682a }]] }));
 faWdAnimal(Object.assign({}, FA_WD_RIFT, { key: 'rift-stalker', name: 'Rift stalker', kind: faWdQuad, dim: [0.33, 3.74, 2.09], mass: 120, meat: 30, tags: { diet: 'carnivore', feeding: 'predator', temperament: 'aggressive', activity: 'nocturnal', habitat: ['ground', 'rock'] }, sch: 'hunt',
-  note: 'a tall, thin-legged, bioluminescent hunter of the Rift, running down the croppers; its long jaw glows to draw moth-things, and it keeps to the dark', herd: 'alone', life: [3, 20, 2, 90], speed: { walk: 1.4, run: 14 }, aggr: 0.8, flee: 3, grazePitch: 0.2,
+  note: 'a tall, thin-legged, bioluminescent hunter of the Rift, running down the croppers; its long jaw glows to draw moth-things, and it keeps to the dark', herd: 'alone', life: [3, 20, 2, 90], speed: { walk: 1.4, run: 14 }, aggr: 0.8, flee: 3, grazePitch: 0.2, data: { idle: { headYaw: 0.16 } },
   spec: { fam: 'chitin', L: 1.4, bh: 0.2, bw: 0.12, legH: 1.0, nk: { len: 0.5, rise: 0.5 }, hd: { len: 0.55, hh: 0.09, hw: 0.08, sn: 0.3, drop: 0.12 }, tl: { kind: 'whip', len: 1.0, w: 0.03 }, ear: { kind: 'none' }, lt: 0.04, foot: 'claw', eyeC: 0x6aff9a, pat: (z, a, q) => (faNoise(q[0] * 14, q[1] * 14, q[2] * 14) > 0.7 ? 0x6aff9a : null) },
   variants: [['violet, green-lit', { a: 0x2a1a3a, b: 0x4a3a5a, d: 0x120a1a, f: 0x120a1a }], ['black, blue-lit', { a: 0x161820, b: 0x2a2e3a, d: 0x0a0a10, f: 0x0a0a10 }]] }));
 faWdAnimal(Object.assign({}, FA_WD_RIFT, { key: 'glow-wing', name: 'Glow-wing', kind: FA_WD_BIRD, legs: 2, dim: [2.00, 1.10, 0.55], mass: 2, sch: 'fly', tags: { diet: 'carnivore', feeding: 'insectivore', activity: 'nocturnal', habitat: ['sky', 'rock'], locomotion: ['flies', 'glides'], temperament: 'skittish' },
@@ -628,149 +1268,730 @@ faWdAnimal(Object.assign({}, FA_WD_LAKE, { dom: false, key: 'lake-diver', name: 
    antennae, a jumping hind pair, spade fore-legs, a furred or plated coat, a pattern. Eight animals, each fitted to its country. */
 function faWdHex(A, o) {
   const S = A.S, c = o.c, mix = faWdM, fam = o.fam || 'chitin', k = faHiKit(A, S), kS = o.stock == null ? 1 : o.stock, sc = q => { const r = {}; for (const a in q) r[a] = q[a] * kS; return r; };
-  /* `stock` k: a sturdier build, the body and limbs thicker by k and the legs shorter by it (the cure for spindliness) */
+  /* `stock` k: a sturdier build, the body and limbs thicker by k and the legs shorter by it */
   const yb = o.yb / kS, th = sc(o.th), ab = sc(o.ab), R = o.R / kS, Hh = o.Hh / kS, lt = (o.lt == null ? 0.03 : o.lt) * kS, hb = sc(o.hd);
-  const el = (x, y, z, rx, ry, rz, col, op) => A.ellip(fam, x * S, y * S, z * S, rx * S, ry * S, rz * S, col, op || { seg: 12 });
+  const isGlider = !!(o.limbWeb || o.patagia || o.glide);
+  const hasChitin = o.chitinArmor != null ? !!o.chitinArmor : (!o.amb || fam === 'chitin' || !!o.elytra || !!o.pincers || !!o.spikes || !!o.scythes);
+  const hasPachy = o.pachy != null ? !!o.pachy : (!isGlider && (!!o.pillar || !!o.tusks || !!o.slab || !!o.clubs || !!o.maw || (fam === 'skin' && th.w >= 0.28) || !!o.digger));
+  const frillKind = o.frillStyle || (o.frill ? 'ruff' : (!isGlider && !o.digger && (o.browHorns || o.whisk ? 'gill' : (o.primate || o.beak ? 'ruff' : (fam === 'shag' ? 'mane' : (o.wedge ? 'crest' : null))))));
+  const limbNs = 6;
+  const el = (x, y, z, rx, ry, rz, col, op) => A.ellip(fam, x * S, y * S, z * S, rx * S, ry * S, rz * S, col, op || { seg: 7 });
+  const elF = (fm, x, y, z, rx, ry, rz, col, op) => A.ellip(fm, x * S, y * S, z * S, rx * S, ry * S, rz * S, col, op || { seg: 6 });
   const rr = (rows, nt, ns, col, op) => faHjRows(A, fam, rows.map(r => r.map(x => x * S)), nt, ns, col, op);
+  const rrF = (fm, rows, nt, ns, col, op) => faHjRows(A, fm, rows.map(r => r.map(x => x * S)), nt, ns, col, op);
+  const coF = (fm, a, b, r0, r1, col, seg) => A.cone(fm, [a[0] * S, a[1] * S, a[2] * S], [b[0] * S, b[1] * S, b[2] * S], r0 * S, r1 * S, col, seg == null ? 4 : seg);
+  const lerp = (a, b, t) => a + (b - a) * t;
+  const L3 = (a, b, t) => [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t, a[2] + (b[2] - a[2]) * t];
+  const clampGround = (y, pad) => Math.max(pad == null ? 0.004 : pad, y);
   const colf = (x, y, z) => { const p = o.pat ? o.pat(x / S, y / S, z / S) : null; return p || mix(c.a, c.d, 0.25 * faNoise(x / S * 9, y / S * 9, z / S * 9)); };
-  if (o.amb) {        /* one seamless torso, shoulder to rump, lighter below and darker along the back */
-    const tcol = (t, a, q) => { const p = o.pat ? o.pat(q[0] / S, q[1] / S - yb, q[2] / S) : null, bel = faHjSm(0.05, -0.55, Math.cos(a)); return mix(p || mix(c.a, c.d, 0.25 * faNoise(q[0] / S * 9, q[1] / S * 9, q[2] / S * 9) + 0.12 * faHjSm(0.4, 1, Math.cos(a))), c.b || c.a, p ? 0.15 * bel : 0.8 * bel); };
-    rr([[0, yb - th.h * 0.05, th.l * 0.95, th.w * 0.6, th.h * 0.68], [0, yb, th.l * 0.5, th.w * 0.96, th.h * 0.98], [0, yb, 0, th.w, th.h], [0, yb - ab.dy * 0.5, -ab.z * 0.5, (th.w + ab.w) * 0.5, (th.h + ab.h) * 0.5], [0, yb - ab.dy, -ab.z, ab.w, ab.h], [0, yb - ab.dy, -ab.z - ab.l * 0.6, ab.w * 0.84, ab.h * 0.84], [0, yb - ab.dy, -ab.z - ab.l, ab.w * 0.42, ab.h * 0.42]], 18, 20, null, { round: [0.07, 0.1], colf: tcol });
-    if (o.glowSpots) for (let q = 0; q < o.glowSpots.n; q++) { const t = q / Math.max(1, o.glowSpots.n - 1), zz = th.l * 0.6 - t * (th.l * 0.6 + ab.z + ab.l * 0.6), hh = (t < 0.4 ? th.h : ab.h) * 0.96; A.ellip('glow', 0, (yb - (t < 0.4 ? 0 : ab.dy) + hh) * S, zz * S, o.glowSpots.r * S, o.glowSpots.r * 0.6 * S, o.glowSpots.r * S, o.glowSpots.c, { seg: 6 }); }      /* bioluminescent lamps down the back */
-  } else {
-    el(0, yb - ab.dy, -ab.z, ab.w, ab.h, ab.l, null, { seg: 16, colf: colf });
-    el(0, yb, 0, th.w, th.h, th.l, null, { seg: 14, colf: colf });
+
+  /* Helper querying local torso centre Y and half-axes (bw, bh) at longitudinal coordinate z */
+  const zFront = th.l * 0.96, zRear = -ab.z - ab.l * 0.96;
+  const torsoAt = z => {
+    if (z >= 0) {
+      const u = Math.min(1, z / Math.max(1e-4, zFront));
+      return { y: yb - th.h * 0.05 * u * u, w: th.w * (1 - 0.36 * u * u * u), h: th.h * (1 - 0.28 * u * u * u) };
+    }
+    if (z >= -ab.z) {
+      const u = Math.min(1, -z / Math.max(1e-4, ab.z)), s = u * u * (3 - 2 * u), waist = o.amb ? 0.94 : 0.72;
+      const mid = 4 * u * (1 - u);
+      return { y: yb - ab.dy * s, w: lerp(th.w, ab.w, s) * (1 - (1 - waist) * mid), h: lerp(th.h, ab.h, s) * (1 - (1 - waist) * mid) };
+    }
+    const u = Math.min(1, (-z - ab.z) / Math.max(1e-4, ab.l));
+    return { y: yb - ab.dy, w: ab.w * (1 - 0.56 * u * u), h: ab.h * (1 - 0.56 * u * u) };
+  };
+
+  /* 1. Seamless sculpted torso with anatomical ribcage keel, countershading, and pachydermoid / arthrodial micro-relief */
+  const tcol = (t, a, q) => {
+    const wx = q[0] / S, wy = q[1] / S, wz = q[2] / S;
+    const p = o.pat ? o.pat(wx, wy - yb, wz) : null;
+    const cs = Math.cos(a), bel = faHjSm(0.06, -0.58, cs), dors = faHjSm(0.32, 0.98, cs);
+    const wrinkle = hasPachy ? 0.14 * Math.max(0, Math.sin(wz * (16 / Math.max(0.25, th.l + ab.l)) + 0.6 * faNoise(wx * 8, wy * 8, wz * 8))) : 0;
+    const base = p || mix(c.a, c.d, 0.24 * faNoise(wx * 9, wy * 9, wz * 9) + 0.16 * dors + wrinkle);
+    return mix(base, c.b || c.a, p ? 0.16 * bel : 0.78 * bel);
+  };
+  const waistK = o.amb ? 0.94 : 0.68;
+  rr([
+    [0, yb - th.h * 0.06, th.l * 0.98, th.w * 0.56, th.h * 0.64],
+    [0, yb - th.h * 0.01, th.l * 0.62, th.w * 0.94, th.h * 0.97],
+    [0, yb + th.h * 0.02, th.l * 0.18, th.w * 1.02, th.h * 1.02],
+    [0, yb, -ab.z * 0.18, (th.w * 0.7 + ab.w * 0.3) * waistK, (th.h * 0.7 + ab.h * 0.3) * waistK],
+    [0, yb - ab.dy * 0.55, -ab.z * 0.58, (th.w * 0.35 + ab.w * 0.65) * waistK, (th.h * 0.35 + ab.h * 0.65) * waistK],
+    [0, yb - ab.dy, -ab.z, ab.w * 1.01, ab.h * 1.01],
+    [0, yb - ab.dy, -ab.z - ab.l * 0.45, ab.w * 0.88, ab.h * 0.88],
+    [0, yb - ab.dy * 0.96, -ab.z - ab.l * 0.82, ab.w * 0.58, ab.h * 0.58],
+    [0, yb - ab.dy * 0.92, -ab.z - ab.l * 1.0, ab.w * 0.34, ab.h * 0.34]
+  ], 10, 11, null, { round: [0.06, 0.08], colf: tcol });
+
+  if (o.glowSpots) for (let q = 0; q < o.glowSpots.n; q++) {
+    const t = q / Math.max(1, o.glowSpots.n - 1), zz = th.l * 0.6 - t * (th.l * 0.6 + ab.z + ab.l * 0.6), ts = torsoAt(zz);
+    elF('glow', 0, ts.y + ts.h * 0.92, zz, o.glowSpots.r, o.glowSpots.r * 0.65, o.glowSpots.r, o.glowSpots.c, { seg: 5 });
   }
-  if (o.elytra) for (const s of [-1, 1]) el(s * th.w * 0.55, yb + th.h * 0.5, -ab.z * 0.55, ab.w * 0.62, ab.h * (o.elytra.h == null ? 0.8 : o.elytra.h), ab.l * (o.elytra.l == null ? 1.05 : o.elytra.l), mix(c.a, c.m || c.a, 0.3), { seg: 12, rz: s * 0.06 });
-  if (o.shellDome) el(0, yb + th.h * (o.shellDome === true ? 0.2 : o.shellDome), -ab.z * 0.3, (th.w + ab.w) * 0.55, th.h * 1.1, (th.l + ab.l) * 0.9, null, { seg: 18, colf: colf });
-  /* the neck, if long: from the thorax up and forward to the head */
-  const nk = o.neck, hy = yb + (nk ? nk.rise : 0), hz = th.l + (nk ? nk.len : 0) + hb.l * 0.7;
-  if (nk) rr([[0, yb + th.h * 0.3, th.l * 0.5, nk.w * 1.5, nk.w * 1.6], [0, yb + nk.rise * 0.5, th.l + nk.len * 0.35, nk.w * 1.0, nk.w * 1.1], [0, hy, hz - hb.l * 0.9, nk.w * 0.8, nk.w * 0.8]], 12, 12, null, { colf: (t, a) => mix(c.a, c.d, 0.2 + 0.2 * Math.sin(t * 20)) });
-  /* scythes: long curved blades sweeping out, up and back from the shoulders */
-  if (o.scythes) for (const s of [-1, 1]) { const L = o.scythes.len, w = o.scythes.w; faHjRows(A, 'horn', [[s * th.w * 0.8, yb + th.h * 0.7, th.l * 0.3, 0.03, w * 0.6], [s * (th.w + 0.35 * L), yb + th.h + 0.45 * L, th.l * 0.5, 0.025, w], [s * (th.w + 0.25 * L), yb + th.h + 0.95 * L, th.l * 0.2, 0.02, w * 0.7], [s * (th.w - 0.05 * L), yb + th.h + 1.15 * L, -th.l * 0.5 - 0.2 * L, 0.004, w * 0.1]].map(r => r.map(x => x * S)), 16, 6, mix(c.m || c.d, c.d, 0.4), { round: [0, 0.1] }); }
-  /* clubs: fans of club-ended spines up from the back */
-  if (o.clubs) for (let n = 0; n < o.clubs.n; n++) { const f = (n - (o.clubs.n - 1) / 2) * o.clubs.spread, bz = th.l * 0.2 - n * 0.28 * o.clubs.len * 0.5 - 0.1, base = [0, yb + th.h * 0.8, bz], tip = [0, base[1] + o.clubs.len * Math.cos(f * 0.5), bz - o.clubs.len * Math.sin(f)];
-    A.cone('horn', [base[0] * S, base[1] * S, base[2] * S], [tip[0] * S, tip[1] * S, tip[2] * S], 0.1 * S, 0.07 * S, mix(c.a, c.d, 0.3), 6); A.ellip('horn', tip[0] * S, tip[1] * S, tip[2] * S, 0.22 * S, 0.32 * S, 0.26 * S, mix(c.a, c.d, 0.4), { seg: 8, rx: 0.3 }); }
-  if (o.spikes) for (let n = 0; n < o.spikes.n; n++) { const t = n / Math.max(1, o.spikes.n - 1), z = th.l * 0.7 - t * (th.l * 0.7 + ab.z + ab.l * 0.8), big = 1 - 0.45 * Math.abs(t - 0.35), w = (t < 0.3 ? th.w : ab.w) * 0.8, hgt = (t < 0.3 ? th.h : ab.h) * 0.95;
-    for (const x of [-0.5, 0, 0.5]) { const bx = x * w, by = yb - (t < 0.3 ? 0 : ab.dy) + hgt * (1 - 0.35 * Math.abs(x)); A.cone('horn', [bx * S, by * S, z * S], [bx * 1.1 * S, (by + o.spikes.len * big * (x === 0 ? 1 : 0.6)) * S, (z - o.spikes.len * 0.25 * big) * S], o.spikes.len * 0.13 * S, 0.004 * S, mix(c.d, c.m || c.d, 0.3), 5); } }
-  if (o.sail) faHjPlate(A, 'membrane', (u, w) => [0, (yb + th.h * 0.8 + o.sail.h * Math.sin(Math.PI * Math.min(1, u * 1.05)) * w) * S, (th.l * 0.6 - u * (th.l * 0.6 + ab.z + ab.l * 0.7)) * S], () => [0.012 * S, 0.012 * S], 14, 4, (u, w) => mix(c.a, c.m || c.d, 0.4 + 0.5 * w));
-  if (o.limbWeb) {      /* a bat's membranes: stretched between the limbs themselves. In the glide the limbs swing out level (the runtime reads the angles from the 'spread' anchors),
-                           and the membrane runs front limb to middle limb, middle to hind, and hind limb to the tail */
-    const limb = i => { const sd = (i & 1) ? -1 : 1, pr = i >> 1, z0 = [th.l * 0.6, 0, -th.l * 0.6][pr], reach = R * [0.9, 1.0, 0.95][pr], root = [sd * th.w * 0.7, yb - th.h * 0.2, z0], foot = [sd * reach * 0.95, lt * 0.55, z0 + [0.55, 0.1, -0.5][pr] * reach * 0.7], dx = Math.abs(foot[0] - root[0]), dy = root[1] - foot[1], L = Math.hypot(dx, dy);
-      return { root: root, tip: [root[0] + sd * L, root[1], foot[2]], ang: Math.atan2(dy, dx) }; };
+  if (o.elytra) for (const s of [-1, 1]) elF('chitin', s * th.w * 0.48, yb + th.h * 0.46, -ab.z * 0.55, ab.w * 0.62, ab.h * (o.elytra.h == null ? 0.78 : o.elytra.h), ab.l * (o.elytra.l == null ? 1.04 : o.elytra.l), mix(c.a, c.m || c.a, 0.32), { seg: 8, rz: s * 0.08 });
+  if (o.shellDome) elF(hasChitin ? 'chitin' : fam, 0, yb + th.h * (o.shellDome === true ? 0.18 : o.shellDome), -ab.z * 0.32, (th.w + ab.w) * 0.55, th.h * 1.06, (th.l + ab.l) * 0.88, null, { seg: 12, colf: colf });
+
+  /* 2. Articulated Chitin Body Armor Plates: closed, bevelled, imbricated 3D dorsal tergites overlapping rearwards */
+  if (hasChitin && !o.shellDome) {
+    const nPl = isGlider ? 4 : 5, zA = th.l * 0.88, zB = -ab.z - ab.l * 0.78, spanZ = zA - zB, segLen = spanZ / nPl;
+    const plateBase = mix(c.a, c.m || c.a, 0.22), plateRim = mix(c.b || c.a, c.a, 0.42), plateDark = mix(c.d, 0x0e0a08, 0.48);
+    for (let pi = 0; pi < nPl; pi++) {
+      const hasSeam = o.emberSeams != null && pi < nPl - 1;
+      const z0p = zA - (pi / nPl) * spanZ, z1p = z0p - segLen * (hasSeam ? 0.92 : 1.14), zMid = lerp(z0p, z1p, 0.52);
+      const t0 = torsoAt(z0p), tM = torsoAt(zMid), t1 = torsoAt(z1p);
+      /* Each tergite tucks under the plate ahead at z0p and flares upward/outward at its bevelled posterior rim z1p */
+      rrF('chitin', [
+        [0, t0.y + t0.h * 0.36, z0p, t0.w * 1.03, t0.h * 0.62],
+        [0, tM.y + tM.h * 0.45, zMid, tM.w * 1.11, tM.h * 0.68],
+        [0, t1.y + t1.h * 0.53, lerp(z0p, z1p, 0.86), t1.w * 1.15, t1.h * 0.66],
+        [0, t1.y + t1.h * 0.50, z1p, t1.w * 1.08, t1.h * 0.56]
+      ], 3, 9, null, { round: [0.12, 0.14], colf: (t, a) => {
+        const dors = faHjSm(-0.15, 0.92, Math.cos(a));
+        if (t > 0.80) return mix(plateRim, plateDark, 0.25 * (1 - dors));
+        if (t < 0.18) return plateDark;
+        return mix(plateDark, plateBase, 0.35 + 0.65 * dors);
+      } });
+      if (hasSeam) {
+        const zSeam = z0p - segLen * 0.96, tS = torsoAt(zSeam);
+        elF('glow', 0, tS.y + tS.h * 0.28, zSeam, tS.w * 0.95, tS.h * 0.46, segLen * 0.052, o.emberSeams, { seg: 8 });
+      }
+    }
+  }
+
+  /* 3. Pachydermoid Integument: transverse cervical/brisket dermal folds and embedded dorsal osteoderm bosses */
+  if (hasPachy) {
+    const foldCol = (t, a) => mix(mix(c.a, c.d, 0.28 + 0.25 * Math.max(0, -Math.cos(a))), c.b || c.a, 0.22 * Math.max(0, Math.cos(a)));
+    for (let fi = 0; fi < 3; fi++) {
+      const fz = th.l * (0.86 - fi * 0.24), ts = torsoAt(fz), rf = Math.max(0.012, ts.h * 0.125);
+      const dropY = clampGround(ts.y - ts.h * (0.94 + 0.06 * (2 - fi)), rf * 1.15);
+      rr([
+        [-ts.w * 0.82, ts.y + ts.h * 0.24, fz - rf * 0.35, rf * 0.55, rf * 0.55],
+        [-ts.w * 0.96, ts.y - ts.h * 0.35, fz, rf * 0.92, rf * 0.88],
+        [0, dropY, fz + rf * 0.55, rf * 1.08, rf * 0.95],
+        [ts.w * 0.96, ts.y - ts.h * 0.35, fz, rf * 0.92, rf * 0.88],
+        [ts.w * 0.82, ts.y + ts.h * 0.24, fz - rf * 0.35, rf * 0.55, rf * 0.55]
+      ], 6, 5, null, { round: [0.15, 0.15], colf: foldCol });
+    }
+    if (!hasChitin && !o.sail && !o.clubs && !o.spikes) {
+      const nB = 6;
+      for (let bi = 0; bi < nB; bi++) {
+        const u = bi / (nB - 1), zz = lerp(th.l * 0.65, -ab.z - ab.l * 0.45, u), ts = torsoAt(zz);
+        const rb = ts.w * (0.16 - 0.05 * u);
+        el(0, ts.y + ts.h * 0.92, zz, rb * 1.35, rb * 0.68, rb * 1.45, mix(c.a, c.d, 0.38), { seg: 7 });
+      }
+    }
+  }
+
+  /* 4. Seamless muscular neck: always bridges deep from the anterior thorax into the occipital skull socket (zero neck-head notch) */
+  const nk = o.neck, hy = yb + (nk ? nk.rise : th.h * 0.16), hz = th.l + (nk ? nk.len : hb.l * 0.06) + hb.l * 0.55;
+  const nkW = nk ? nk.w : Math.min(th.w * 0.58, hb.w * 0.88), nkH = nk ? nk.w * 1.08 : Math.min(th.h * 0.58, hb.h * 0.92);
+  const headPivZ = hz - hb.l * 0.78;
+  const nkRows = nk ? [
+    [0, yb + th.h * 0.14, th.l * 0.32, Math.max(nkW * 1.75, th.w * 0.62), Math.max(nkH * 1.8, th.h * 0.66)],
+    [0, yb + th.h * 0.28 + nk.rise * 0.22, th.l * 0.78 + nk.len * 0.14, nkW * 1.32, nkH * 1.38],
+    [0, yb + nk.rise * 0.58, th.l + nk.len * 0.48, nkW * 1.04, nkH * 1.12],
+    [0, hy - hb.h * 0.06, headPivZ - hb.l * 0.08, Math.min(hb.w * 0.86, nkW * 0.94), Math.min(hb.h * 0.88, nkH * 0.96)],
+    [0, hy, hz - hb.l * 0.32, Math.min(hb.w * 0.76, nkW * 0.84), Math.min(hb.h * 0.78, nkH * 0.86)]
+  ] : [
+    [0, yb + th.h * 0.04, th.l * 0.38, th.w * 0.68, th.h * 0.72],
+    [0, lerp(yb, hy, 0.55), lerp(th.l * 0.62, headPivZ, 0.6), lerp(th.w * 0.62, hb.w * 0.88, 0.6), lerp(th.h * 0.65, hb.h * 0.9, 0.6)],
+    [0, hy, hz - hb.l * 0.28, hb.w * 0.78, hb.h * 0.8]
+  ];
+  rr(nkRows, nk ? 8 : 5, 10, null, { round: [0.05, 0.12], colf: (t, a) => {
+    const bel = faHjSm(0.05, -0.6, Math.cos(a)), ring = hasPachy ? 0.16 * Math.max(0, Math.sin(t * 22)) : 0.12 * Math.sin(t * 16);
+    return mix(mix(c.a, c.d, 0.18 + ring), c.b || c.a, 0.62 * bel);
+  } });
+  /* Cervical fibrous mane/frill spines along long necks when frilled */
+  if (nk && frillKind) {
+    const fFam = (fam === 'shag' || fam === 'coat') ? 'hair' : 'feather';
+    const fLen = Math.min(hb.h * 0.85, nkW * 1.35);
+    faHjPlate(A, fFam, (u, w) => {
+      const zc = lerp(th.l * 0.62, headPivZ, u), yc = lerp(yb + th.h * 0.36, hy + hb.h * 0.35, u) + nkH * 0.72;
+      const jag = 0.82 + 0.18 * Math.abs(Math.cos(u * 9 * Math.PI));
+      return [0, (yc + w * fLen * jag * Math.sin(Math.PI * (0.12 + 0.8 * u))) * S, (zc - w * fLen * 0.32) * S];
+    }, (u, w) => [nkW * 0.08 * (1 - 0.7 * w) * S, nkW * 0.08 * (1 - 0.7 * w) * S], 8, 3,
+    (u, w) => mix(mix(c.a, c.m || c.d, 0.35 + 0.45 * w), c.d, 0.25 * Math.abs(Math.sin(u * 28))));
+  }
+
+  /* Dorsal weapons & sails, deeply rooted inside the dorsal torso */
+  if (o.scythes) for (const s of [-1, 1]) {
+    const L = o.scythes.len, w = o.scythes.w;
+    el(s * th.w * 0.72, yb + th.h * 0.62, th.l * 0.3, w * 0.42, w * 0.42, w * 0.68, mix(c.a, c.d, 0.35), { seg: 7 });
+    rrF('horn', [[s * th.w * 0.68, yb + th.h * 0.56, th.l * 0.3, 0.04, w * 0.62], [s * (th.w + 0.35 * L), yb + th.h + 0.45 * L, th.l * 0.5, 0.026, w], [s * (th.w + 0.25 * L), yb + th.h + 0.95 * L, th.l * 0.2, 0.02, w * 0.7], [s * (th.w - 0.05 * L), yb + th.h + 1.15 * L, -th.l * 0.5 - 0.2 * L, 0.004, w * 0.1]], 12, 5, mix(c.m || c.d, c.d, 0.4), { round: [0.05, 0.1] });
+  }
+  if (o.clubs) for (let n = 0; n < o.clubs.n; n++) {
+    const f = (n - (o.clubs.n - 1) / 2) * o.clubs.spread, bz = th.l * 0.2 - n * 0.28 * o.clubs.len * 0.5 - 0.1, ts = torsoAt(bz);
+    const base = [0, ts.y + ts.h * 0.62, bz], tip = [0, ts.y + ts.h * 0.8 + o.clubs.len * Math.cos(f * 0.5), bz - o.clubs.len * Math.sin(f)];
+    el(0, ts.y + ts.h * 0.82, bz, 0.16, 0.14, 0.18, mix(c.a, c.d, 0.35), { seg: 7 });
+    coF('horn', base, tip, 0.11, 0.075, mix(c.a, c.d, 0.3), 5);
+    elF('horn', tip[0], tip[1], tip[2], 0.22, 0.32, 0.26, mix(c.a, c.d, 0.4), { seg: 7, rx: 0.3 });
+  }
+  if (o.spikes) for (let n = 0; n < o.spikes.n; n++) {
+    const t = n / Math.max(1, o.spikes.n - 1), z = th.l * 0.7 - t * (th.l * 0.7 + ab.z + ab.l * 0.8), big = 1 - 0.45 * Math.abs(t - 0.35), ts = torsoAt(z);
+    for (const x of [-0.5, 0, 0.5]) {
+      const bx = x * ts.w * 0.78, by = ts.y + ts.h * (0.78 - 0.32 * Math.abs(x));
+      coF('horn', [bx * 0.85, by - ts.h * 0.12, z], [bx * 1.12, by + o.spikes.len * big * (x === 0 ? 1 : 0.6), z - o.spikes.len * 0.25 * big], o.spikes.len * 0.14, 0.004, mix(c.d, c.m || c.d, 0.3), 4);
+    }
+  }
+  if (o.sail) faHjPlate(A, 'membrane', (u, w) => {
+    const zz = th.l * 0.6 - u * (th.l * 0.6 + ab.z + ab.l * 0.7), ts = torsoAt(zz);
+    return [0, (ts.y + ts.h * 0.72 + (ts.h * 0.22 + o.sail.h * Math.sin(Math.PI * Math.min(1, u * 1.05))) * w) * S, zz * S];
+  }, () => [0.014 * S, 0.014 * S], 10, 3, (u, w) => mix(c.a, c.m || c.d, 0.4 + 0.5 * w));
+
+  /* Gliding membranes */
+  const zPair = [th.l * 0.6, 0, -Math.max(th.l * 0.6, Math.min(ab.z * 0.74, th.l * 0.6 + ab.z * 0.24))];
+  if (o.limbWeb) {
+    const limb = i => {
+      const sd = (i & 1) ? -1 : 1, pr = i >> 1, z0 = zPair[pr], ts = torsoAt(z0), reach = R * [0.9, 1.0, 0.95][pr];
+      const root = [sd * ts.w * 0.72, ts.y - ts.h * 0.2, z0], foot = [sd * reach * 0.95, lt * 0.55, z0 + [0.55, 0.1, -0.5][pr] * reach * 0.7];
+      const dx = Math.abs(foot[0] - root[0]), dy = root[1] - foot[1], L = Math.hypot(dx, dy);
+      return { root: root, tip: [root[0] + sd * L, root[1], foot[2]], ang: Math.atan2(dy, dx) };
+    };
     for (let i = 0; i < 6; i++) A.anchor('spread' + i, [limb(i).ang, 0, 0]);
-    const lerp3 = (a, b, t) => [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t, a[2] + (b[2] - a[2]) * t], sag = o.limbWeb.sag == null ? 0.25 : o.limbWeb.sag;
-    const panel = (r0, t0, r1, t1, ci) => A.sheet('membrane', (u, v) => { const ue = u * (1 - sag * Math.sin(Math.PI * v)), p0 = lerp3(r0, t0, ue), p1 = lerp3(r1, t1, ue), q = lerp3(p0, p1, v); return [q[0] * S, q[1] * S, q[2] * S]; }, 10, 14, null,
+    const sag = o.limbWeb.sag == null ? 0.25 : o.limbWeb.sag;
+    const panel = (r0, t0, r1, t1, ci) => A.sheet('membrane', (u, v) => { const ue = u * (1 - sag * Math.sin(Math.PI * v)), p0 = L3(r0, t0, ue), p1 = L3(r1, t1, ue), q = L3(p0, p1, v); return [q[0] * S, q[1] * S, q[2] * S]; }, 8, 10, null,
       { colf: (u, v) => { const vein = Math.abs(Math.sin(v * 9 + ci)) < 0.05 && u > 0.1; return vein ? mix(c.d, c.m || c.a, 0.4) : (u > 0.93 ? mix(c.b || c.a, c.m || c.a, 0.5) : mix(mix(c.m || c.a, c.b || c.a, 0.25 + 0.5 * u), c.d, 0.45 * Math.max(0, Math.sin(u * 13 + v * 6 + ci) * Math.sin(u * 5 - v * 7)))); } });
     for (const sd of [1, -1]) {
       const f = limb(sd > 0 ? 0 : 1), m = limb(sd > 0 ? 2 : 3), h = limb(sd > 0 ? 4 : 5), tr = [0, yb - ab.dy, -ab.z - ab.l * 0.6], tt = [sd * 0.05, yb - ab.dy - 0.02, tr[2] - (o.tail ? o.tail.len * 0.55 : 0.6)];
-      A.part(sd > 0 ? 'wingL' : 'wingR', [f.root[0] * S, f.root[1] * S, f.root[2] * S], () => { panel(f.root, f.tip, m.root, m.tip, 1); panel(m.root, m.tip, h.root, h.tip, 2); panel(h.root, h.tip, tr, tt, 3);
-        if (o.glowTips) for (const q of [f, m, h]) A.ellip('glow', q.tip[0] * S, q.tip[1] * S, q.tip[2] * S, o.glowTips.r * S, o.glowTips.r * S, o.glowTips.r * S, o.glowTips.c, { seg: 6 }); });
+      A.part(sd > 0 ? 'wingL' : 'wingR', [f.root[0] * S, f.root[1] * S, f.root[2] * S], () => {
+        panel(f.root, f.tip, m.root, m.tip, 1); panel(m.root, m.tip, h.root, h.tip, 2); panel(h.root, h.tip, tr, tt, 3);
+        if (o.glowTips) for (const q of [f, m, h]) elF('glow', q.tip[0], q.tip[1], q.tip[2], o.glowTips.r, o.glowTips.r, o.glowTips.r, o.glowTips.c, { seg: 6 });
+      });
     }
   }
-  if (o.patagia) for (const s of [1, -1]) A.part(s > 0 ? 'wingL' : 'wingR', [s * th.w * 0.9 * S, (yb + th.h * 0.2) * S, th.l * 0.3 * S], () => {      /* a gliding membrane along the flank, stretched on fanned ribs, scalloped between them */
-    const W = o.patagia.w, nr = o.patagia.ribs == null ? 6 : o.patagia.ribs, zf = th.l * 0.85, zb = -ab.z - ab.l * 0.4, ys = yb + th.h * 0.2;
+  if (o.patagia) for (const s of [1, -1]) A.part(s > 0 ? 'wingL' : 'wingR', [s * th.w * 0.82 * S, (yb + th.h * 0.18) * S, th.l * 0.3 * S], () => {
+    const W = o.patagia.w, nr = o.patagia.ribs == null ? 6 : o.patagia.ribs, zf = th.l * 0.85, zb = -ab.z - ab.l * 0.4, ys = yb + th.h * 0.18;
     const reach = v => W * (0.32 + 0.68 * Math.pow(Math.sin(Math.PI * (0.06 + 0.88 * v)), 0.7)) * (0.86 + 0.14 * Math.abs(Math.cos(v * nr * Math.PI)));
-    const P = (u, v) => [s * (th.w * 0.9 + u * reach(v)) * S, (ys + u * 0.06 * W - 0.1 * Math.sin(Math.PI * v) * u * W) * S, (zf + (zb - zf) * v) * S];
-    A.sheet('membrane', P, 10, 36, null, { colf: (u, v) => { const rib = Math.abs(Math.sin(v * nr * Math.PI)) < 0.03, band = Math.sin(u * 14 + v * 5) > 0.55; return rib ? mix(c.d, c.a, 0.3) : (u > 0.9 ? mix(c.b || c.a, c.m || c.a, 0.5) : mix(mix(c.m || c.a, c.b || c.a, 0.35 + 0.4 * v), c.d, band ? 0.5 : 0.1 * u)); } });
-    for (let k = 0; k <= nr; k++) { const v = k / nr, e = P(1, v); k0: { const a = [s * th.w * 0.9, ys, zf + (zb - zf) * v]; A.cone('horn', [a[0] * S, a[1] * S, a[2] * S], e, 0.016 * S, 0.003 * S, mix(c.a, c.d, 0.5), 5); } }
+    const P = (u, v) => [s * (th.w * 0.72 + u * (th.w * 0.18 + reach(v))) * S, (ys + u * 0.06 * W - 0.1 * Math.sin(Math.PI * v) * u * W) * S, (zf + (zb - zf) * v) * S];
+    A.sheet('membrane', P, 8, 24, null, { colf: (u, v) => { const rib = Math.abs(Math.sin(v * nr * Math.PI)) < 0.03, band = Math.sin(u * 14 + v * 5) > 0.55; return rib ? mix(c.d, c.a, 0.3) : (u > 0.9 ? mix(c.b || c.a, c.m || c.a, 0.5) : mix(mix(c.m || c.a, c.b || c.a, 0.35 + 0.4 * v), c.d, band ? 0.5 : 0.1 * u)); } });
+    for (let rk = 0; rk <= nr; rk++) { const v = rk / nr, e = P(1, v), a = [s * th.w * 0.7, ys, zf + (zb - zf) * v]; A.cone('horn', [a[0] * S, a[1] * S, a[2] * S], e, 0.016 * S, 0.003 * S, mix(c.a, c.d, 0.5), 4); }
   });
-  if (o.dewlap) { /* a throat flap hung under the chin, ribbed */ }
-  if (o.glide) for (const s of [-1, 1]) faHjPlate(A, 'membrane', (u, w) => [s * (th.w * 0.8 + u * o.glide.w) * S, (yb - th.h * 0.1 - u * 0.1 * o.glide.w) * S, (th.l * 0.7 - w * (th.l * 0.7 + ab.z * 0.9) - u * 0.2) * S], () => [0.008 * S, 0.008 * S], 8, 8, (u, w) => mix(c.a, c.m || c.d, 0.3 + 0.5 * u));   /* a gliding membrane draped along the flank */
+  if (o.glide) for (const s of [-1, 1]) faHjPlate(A, 'membrane', (u, w) => [s * (th.w * 0.68 + u * (th.w * 0.12 + o.glide.w)) * S, (yb - th.h * 0.1 - u * 0.1 * o.glide.w) * S, (th.l * 0.7 - w * (th.l * 0.7 + ab.z * 0.9) - u * 0.2) * S], () => [0.008 * S, 0.008 * S], 6, 6, (u, w) => mix(c.a, c.m || c.d, 0.3 + 0.5 * u));
   A.anchor('saddle', [0, (yb + th.h * 1.0) * S, -ab.z * 0.25 * S]); A.anchor('grip', [0, (yb + th.h * 1.15) * S, th.l * 0.3 * S]);
-  if (o.tail && o.tail.hang) A.part('tail', [0, (yb - ab.dy) * S, -ab.z * S], () => { const T = o.tail.len, y0 = yb - ab.dy, z0 = -ab.z - ab.l * 0.6, r0 = ab.w * 0.55; const fl = y => Math.max(r0 * 0.8, y); rr([[0, y0, z0, r0, r0], [0, fl(y0 - T * 0.15), z0 - T * 0.2, r0 * 0.8, r0 * 0.8], [0, fl(y0 - T * 0.5), z0 - T * 0.3, r0 * 0.55, r0 * 0.55], [0, fl(y0 - T * 0.6), z0 - T * 0.05, r0 * 0.4, r0 * 0.4], [0, fl(y0 - T * 0.4), z0 + T * 0.1, r0 * 0.3, r0 * 0.3], [0, fl(y0 - T * 0.25), z0 - T * 0.02, r0 * 0.15, r0 * 0.15]], 20, 8, null, { round: [0, 0.2], colf: (t, a) => (Math.sin(t * 36) > 0.5 ? mix(c.a, c.d, 0.7) : mix(c.a, c.m || c.a, 0.2)) }); });
-  else if (o.tail && o.tail.curl) A.part('tail', [0, (yb - ab.dy) * S, -ab.z * S], () => { const T = o.tail.len, y0 = yb - ab.dy, z0 = -ab.z - ab.l * 0.5; rr([[0, y0, z0, ab.w * 0.7, ab.h * 0.7], [0, y0 + T * 0.1, z0 - T * 0.35, ab.w * 0.5, ab.h * 0.5], [0, y0 + T * 0.45, z0 - T * 0.55, ab.w * 0.32, ab.h * 0.32], [0, y0 + T * 0.8, z0 - T * 0.3, ab.w * 0.18, ab.h * 0.18], [0, y0 + T * 0.85, z0 + T * 0.1, ab.w * 0.03, ab.h * 0.03]], 16, 10, null, { round: [0, 0.1], colf: (t, a) => (Math.sin(t * 30) > 0.3 ? mix(c.a, c.d, 0.7) : mix(c.a, c.m || c.a, 0.3)) }); A.cone('horn', [0, (y0 + T * 0.85) * S, (z0 + T * 0.1) * S], [0, (y0 + T * 0.7) * S, (z0 + T * 0.38) * S], ab.w * 0.12 * S, 0.004 * S, 0x1a1410, 5); });
-  else if (o.tail) A.part('tail', [0, (yb - ab.dy) * S, -ab.z * S], () => rr([[0, yb - ab.dy, -ab.z - ab.l * 0.4, ab.w * 0.7, ab.h * 0.7], [0, yb - ab.dy - o.tail.len * 0.1, -ab.z - ab.l - o.tail.len * 0.45, ab.w * 0.35, ab.h * 0.35], [0, yb - ab.dy - o.tail.len * 0.25, -ab.z - ab.l - o.tail.len, ab.w * 0.04, ab.h * 0.04]], 12, 12, null, { round: [0, 0.2], colf: (t, a) => mix(c.a, c.d, 0.3 * t) }));
-  A.part('head', [0, hy * S, (hz - hb.l) * S], () => {
-    el(0, hy, hz, hb.w, hb.h, hb.l, mix(c.a, c.d, 0.15), { seg: 12 });
-    if (o.amb && !o.primate && !o.cap && !o.maw && !o.beak) {      /* a proper face: a tapering muzzle, a mouth line, nostrils, a dark brow socket, and fangs for hunters */
-      el(0, hy - hb.h * 0.22, hz + hb.l * 0.8, hb.w * 0.62, hb.h * 0.52, hb.l * 0.55, mix(c.b || c.a, c.a, 0.45), { seg: 12 });
-      el(0, hy - hb.h * 0.5, hz + hb.l * 0.78, hb.w * 0.58, 0.012, hb.l * 0.58, 0x1a1210, { seg: 10 });
-      for (const sx of [-1, 1]) { el(sx * hb.w * 0.2, hy - hb.h * 0.12, hz + hb.l * 1.3, 0.016, 0.012, 0.012, 0x120c0a, { seg: 5 }); el(sx * hb.w * 0.75, hy + hb.h * 0.32, hz + hb.l * 0.25, hb.w * 0.2, hb.w * 0.17, hb.w * 0.18, mix(c.a, c.d, 0.55), { seg: 8 }); }
-      if (o.fangs) for (const sx of [-1, 1]) k.co([sx * hb.w * 0.4, hy - hb.h * 0.52, hz + hb.l * 0.95], [sx * hb.w * 0.4, hy - hb.h * 0.52 - o.fangs, hz + hb.l * 0.98], hb.w * 0.07, 0.003, 0xf0ead8, 5);
-    }
-    for (const s of [-1, 1]) {
-      if (o.primate) { /* forward-set eyes, below */ }
-      else if (o.amb) { el(s * hb.w * 0.92, hy + hb.h * 0.25, hz + hb.l * 0.25, hb.w * 0.15, hb.w * 0.15, hb.w * 0.15, 0x140a06, { seg: 8 }); el(s * hb.w * 0.99, hy + hb.h * 0.27, hz + hb.l * 0.27, hb.w * 0.07, hb.w * 0.07, hb.w * 0.07, o.eyeC == null ? 0xc8a030 : o.eyeC, { seg: 6 }); }
-      else el(s * hb.w * 0.85, hy + hb.h * 0.3, hz + hb.l * 0.3, hb.w * 0.4, hb.h * 0.5, hb.w * 0.45, 0x120a06, { seg: 8 });
-      if (o.mand) k.co([s * hb.w * 0.4, hy - hb.h * 0.4, hz + hb.l * 0.8], [s * hb.w * 0.3, hy - hb.h * 0.7, hz + hb.l * 0.8 + o.mand], hb.w * 0.3, hb.w * 0.05, c.m || c.d, 5);
-      if (o.trunks) rr([[s * hb.w * 0.5, hy - hb.h * 0.4, hz + hb.l * 0.7, o.trunks * 0.25, o.trunks * 0.22], [s * hb.w * 0.8, hy - o.trunks, hz + hb.l * 0.9 + o.trunks * 0.4, o.trunks * 0.18, o.trunks * 0.16], [s * hb.w * 0.5, hy - o.trunks * 1.6, hz + hb.l * 0.8 + o.trunks * 0.9, o.trunks * 0.06, o.trunks * 0.06]], 8, 8, mix(c.a, c.d, 0.3), { round: [0, 0.2] });
-      if (o.whisk) for (let q = 0; q < 3; q++) rr([[s * hb.w * 0.3, hy - hb.h * 0.2, hz + hb.l * 0.8, 0.008, 0.008], [s * (hb.w * 0.5 + 0.2 * q), hy - 0.15 - 0.1 * q, hz + hb.l + o.whisk * 0.5, 0.004, 0.004], [s * (hb.w * 0.8 + 0.4 * q), Math.max(0.12, hy - 0.5 - 0.2 * q), hz + hb.l + o.whisk, 0.002, 0.002]], 8, 4, mix(c.m || c.d, c.b || c.d, 0.4), { round: [0, 0.3] });
-      if (o.ant) { k.co([s * hb.w * 0.3, hy + hb.h * 0.6, hz + hb.l * 0.6], [s * o.ant * 0.25, hy + o.ant * 0.35, hz + o.ant * 0.55], 0.012, 0.004, c.d, 4); k.co([s * o.ant * 0.25, hy + o.ant * 0.35, hz + o.ant * 0.55], [s * o.ant * 0.5, hy + o.ant * 0.2, hz + o.ant], 0.004, 0.0015, c.d, 4); }
-    }
-    if (o.primate) {      /* a primate head: a rounded skull, a heavy brow, a short flat muzzle, forward eyes, small round ears */
-      el(0, hy + hb.h * 0.38, hz + hb.l * 0.5, hb.w * 1.05, hb.h * 0.2, hb.l * 0.32, mix(c.a, c.d, 0.45), { seg: 10 });
-      el(0, hy - hb.h * 0.32, hz + hb.l * 0.95, hb.w * 0.55, hb.h * 0.42, hb.l * 0.4, mix(c.b || c.a, c.a, 0.3), { seg: 10 });
-      el(0, hy - hb.h * 0.45, hz + hb.l * 1.3, hb.w * 0.22, hb.h * 0.12, 0.04, 0x1a1410, { seg: 6 });
-      for (const s of [-1, 1]) { el(s * hb.w * 0.42, hy + hb.h * 0.15, hz + hb.l * 0.82, hb.w * 0.2, hb.w * 0.2, hb.w * 0.16, 0xe8dcc0, { seg: 8 }); el(s * hb.w * 0.42, hy + hb.h * 0.15, hz + hb.l * 0.9, hb.w * 0.11, hb.w * 0.11, hb.w * 0.08, o.eyeC == null ? 0x6a3a14 : o.eyeC, { seg: 6 }); el(s * hb.w * 0.43, hy + hb.h * 0.16, hz + hb.l * 0.95, hb.w * 0.05, hb.w * 0.05, hb.w * 0.04, 0x0a0806, { seg: 5 }); el(s * hb.w * 1.02, hy + hb.h * 0.05, hz - hb.l * 0.1, hb.w * 0.1, hb.w * 0.28, hb.w * 0.22, mix(c.a, c.d, 0.3), { seg: 8 }); }
-    }
-    if (o.lure) { rr([[0, hy + hb.h * 0.7, hz + hb.l * 0.2, 0.012, 0.012], [0, hy + hb.h * 0.7 + o.lure * 0.5, hz + hb.l * 0.9 + o.lure * 0.3, 0.008, 0.008], [0, hy + hb.h * 0.5 + o.lure * 0.3, hz + hb.l * 1.1 + o.lure, 0.005, 0.005]], 8, 5, mix(c.d, c.a, 0.3), { round: [0, 0.2] }); A.ellip('glow', 0, (hy + hb.h * 0.5 + o.lure * 0.3) * S, (hz + hb.l * 1.1 + o.lure) * S, 0.035 * S, 0.035 * S, 0.035 * S, o.glowC == null ? 0x6aff9a : o.glowC, { seg: 8 }); }      /* a glowing lure on a stalk */
-    if (o.dewlap) A.sheet('membrane', (u, v) => [(2 * u - 1) * hb.w * 1.1 * (1 - 0.3 * v) * S, (hy - hb.h * 0.5 - v * o.dewlap * (1 - 0.35 * Math.pow(2 * u - 1, 2))) * S, (hz - hb.l * 0.25 + v * 0.08 + 0.03 * Math.pow(2 * u - 1, 2)) * S], 8, 6, null, { colf: (u, v) => mix(mix(c.m || c.a, c.b || c.a, 0.3), c.d, 0.3 * Math.abs(Math.sin(u * 14))) });
-    if (o.browHorns) for (const s of [-1, 1]) A.cone('horn', [s * hb.w * 0.55 * S, (hy + hb.h * 0.6) * S, (hz + hb.l * 0.35) * S], [s * hb.w * 0.8 * S, (hy + hb.h * 0.6 + o.browHorns) * S, (hz + hb.l * 0.5 + o.browHorns * 0.4) * S], hb.w * 0.2 * S, 0.008 * S, mix(c.m || c.d, c.d, 0.3), 6);
-    if (o.cheeks) for (const s of [-1, 1]) for (let q = 0; q < 3; q++) el(s * hb.w * 0.95, hy - hb.h * 0.2 + q * 0.03, hz + hb.l * (0.2 + q * 0.2), hb.w * 0.16, hb.w * 0.14, hb.w * 0.14, mix(c.a, c.m || c.d, 0.5), { seg: 6 });
-    if (o.tusks) for (const s of [-1, 1]) rr([[s * hb.w * 0.55, hy - hb.h * 0.9, hz + hb.l * 0.7, o.tusks * 0.07, o.tusks * 0.07], [s * hb.w * 0.75, hy - hb.h * 0.6, hz + hb.l * 0.95 + o.tusks * 0.25, o.tusks * 0.055, o.tusks * 0.055], [s * hb.w * 0.6, hy + o.tusks * 0.1, hz + hb.l * 1.05 + o.tusks * 0.55, o.tusks * 0.02, o.tusks * 0.02]], 10, 7, 0xe0d8c0, { round: [0, 0.2] });
-    if (o.slab) { A.ellip('horn', 0, (hy + hb.h * 1.6) * S, (hz - hb.l * 0.2) * S, o.slab.w * S, o.slab.t * S, o.slab.l * S, mix(c.m || c.d, c.a, 0.4), { seg: 14 }); for (const s of [-1, 1]) A.ellip('horn', s * o.slab.w * 0.85 * S, (hy + hb.h * 1.6 + o.slab.t * 0.8) * S, (hz - hb.l * 0.2) * S, o.slab.w * 0.28 * S, o.slab.t * 1.2 * S, o.slab.l * 1.1 * S, mix(c.m || c.d, c.a, 0.55), { seg: 10 }); }
-    if (o.cap) A.ellip('skin', 0, (hy + hb.h * 1.4) * S, (hz + hb.l * 0.2) * S, o.cap.w * S, o.cap.t * S, o.cap.l * S, null, { seg: 18, rx: o.cap.tilt == null ? 0.3 : o.cap.tilt, colf: (x, y, z) => (faNoise(x * 8, y * 8, z * 8) > 0.6 ? mix(c.m || c.d, c.d, 0.5) : mix(c.a, c.b || c.a, 0.2)) });
-    if (o.beak) { rr([[0, hy + hb.h * 0.2, hz + hb.l * 0.5, hb.w * 0.55, hb.h * 0.35], [0, hy - hb.h * 0.1, hz + hb.l * 1.1 + o.beak * 0.4, hb.w * 0.4, hb.h * 0.3], [0, hy - hb.h * 0.9, hz + hb.l * 1.15 + o.beak * 0.9, hb.w * 0.05, hb.h * 0.06]], 10, 10, mix(c.m || c.d, 0xd8a838, 0.4), { round: [0, 0.2] }); el(0, hy - hb.h * 0.55, hz + hb.l * 0.9, hb.w * 0.7, hb.h * 0.3, hb.l * 0.5, 0x2a5ac8, { seg: 10 }); for (let q = 0; q < 6; q++) for (const s of [-1, 1]) k.co([s * hb.w * 0.5, hy - hb.h * 0.35, hz + hb.l * (0.5 + q * 0.12)], [s * hb.w * 0.5, hy - hb.h * 0.6, hz + hb.l * (0.52 + q * 0.12)], 0.025, 0.004, 0xe8e0c8, 4); }
-    if (o.maw) {      /* a great gaping jaw: the lower jaw hung open, teeth along both */
-      el(0, hy - hb.h * 1.2, hz + hb.l * 0.2, hb.w * 0.9, hb.h * 0.45, hb.l * 0.85, mix(c.a, c.d, 0.3), { seg: 12, rx: 0.25 });
-      el(0, hy - hb.h * 0.6, hz + hb.l * 0.3, hb.w * 0.6, hb.h * 0.25, hb.l * 0.7, 0x6a1a1c, { seg: 10 });
-      for (let q = 0; q < 8; q++) { const z = hz - hb.l * 0.2 + q * hb.l * 0.14, x = hb.w * (0.65 - 0.04 * Math.abs(q - 3)); for (const s of [-1, 1]) { k.co([s * x, hy - hb.h * 0.5, z], [s * x, hy - hb.h * 0.5 - o.maw * (q > 5 ? 1.2 : 0.8), z + 0.02], o.maw * 0.18, 0.003, 0xe8e0c8, 4); k.co([s * x * 0.9, hy - hb.h * 0.95, z], [s * x * 0.9, hy - hb.h * 0.95 + o.maw * 0.8, z + 0.02], o.maw * 0.15, 0.003, 0xe8e0c8, 4); } }
-    }
-    if (o.spade) el(0, hy - hb.h * 0.3, hz + hb.l + o.spade * 0.5, hb.w * 0.8, 0.04, o.spade * 0.6, mix(c.a, c.d, 0.2), { seg: 10 });
-    if (o.wedge) rr([[0, hy + hb.h * 0.6, hz - hb.l * 0.3, hb.w * 0.8, 0.02], [0, hy + hb.h * 1.6, hz - hb.l * 1.2, hb.w * 1.2, 0.03], [0, hy + hb.h * 2.6, hz - hb.l * 1.8, hb.w * 1.6, 0.04]], 8, 6, mix(c.a, c.d, 0.3), { round: [0, 0.1] });    /* a swept crest */
-    if (o.snout) k.rows([[0, hy - 0.02, hz + hb.l * 0.6, hb.w * 0.3, hb.h * 0.3], [0, hy - o.snout * 0.25, hz + hb.l * 0.6 + o.snout * 0.6, hb.w * 0.2, hb.h * 0.2], [0, hy - o.snout * 0.5, hz + hb.l * 0.6 + o.snout, hb.w * 0.12, hb.h * 0.12]], 8, 8, c.m || c.d, { round: [0, 0.2] });
-    if (o.horn) k.rows([[0, hy + hb.h * 0.4, hz + hb.l * 0.2, 0.04, 0.04], [0, hy + o.horn * 0.6, hz + o.horn * 0.5, 0.03, 0.03], [0, hy + o.horn, hz + o.horn * 0.3, 0.008, 0.008]], 8, 8, c.m || c.d, { round: [0, 0.2] });
+
+  /* 5. Connected Caudal Peduncle & Tail: rooted inside the rear pelvis so yaw/curl never reveals a step or gap */
+  const tRootZ = -ab.z - ab.l * 0.58, tRootY = yb - ab.dy * 0.95;
+  if (o.tail && o.tail.hang) A.part('tail', [0, tRootY * S, tRootZ * S], () => {
+    const T = o.tail.len, r0 = ab.w * 0.62, fl = y => Math.max(r0 * 0.85, y);
+    rr([[0, tRootY, tRootZ + ab.l * 0.18, r0, ab.h * 0.62], [0, fl(tRootY - T * 0.14), tRootZ - T * 0.22, r0 * 0.82, r0 * 0.82], [0, fl(tRootY - T * 0.48), tRootZ - T * 0.34, r0 * 0.56, r0 * 0.56], [0, fl(tRootY - T * 0.58), tRootZ - T * 0.08, r0 * 0.4, r0 * 0.4], [0, fl(tRootY - T * 0.38), tRootZ + T * 0.08, r0 * 0.28, r0 * 0.28], [0, fl(tRootY - T * 0.24), tRootZ - T * 0.04, r0 * 0.14, r0 * 0.14]], 13, 8, null, { round: [0.08, 0.22], colf: (t, a) => (Math.sin(t * 36) > 0.45 ? mix(c.a, c.d, 0.72) : mix(c.a, c.m || c.a, 0.2)) });
   });
-  for (let i = 0; i < 6; i++) {
-    const s = (i & 1) ? -1 : 1, p = i >> 1, z0 = [th.l * 0.6, 0, -th.l * 0.6][p], reach = R * [0.9, 1.0, 0.95][p], hbg = o.hindBig && p === 2, dg = o.digger && p === 0, mid = o.midShort && p === 0;
-    const root = [s * th.w * 0.7, yb - th.h * 0.2, z0];
-    const kh = o.knees ? Hh * o.knees : Hh;
-    const knee = hbg ? [s * 0.3 * reach, yb + Hh * 0.9, z0 - 0.35 * reach] : [s * 0.45 * reach, kh, z0 + [0.25, 0.05, -0.25][p] * reach * 0.6];
-    const fy = o.pillar ? 0 : lt * (o.amb && o.hindBig && (i >> 1) === 2 ? 2.4 : 0.55), foot = hbg ? [s * 0.75 * reach, fy, z0 - 0.7 * reach] : [s * reach * (dg ? 0.7 : 0.95), fy, z0 + [0.55, 0.1, -0.5][p] * reach * 0.7];
-    const m = (hbg ? 1.8 : 1) * (dg ? 2.4 : 1) * (mid ? 0.6 : 1);
-    A.part('leg' + i, [root[0] * S, root[1] * S, root[2] * S], () => {
-      if (o.pillar) {        /* pillar legs: thick, banded with rings, ending in a broad foot */
-        const pts = [root, [knee[0] * 0.9, (root[1] + knee[1]) * 0.45, knee[2]], foot];
-        rr(pts.map((q, n) => [q[0], q[1], q[2], lt * [1.2, 1.0, 0.85][n], lt * [1.2, 1.0, 0.85][n]]), 10, 10, mix(c.a, c.d, 0.2), { round: [0.1, 0.1], colf: (t, a) => mix(c.a, c.d, 0.25 + 0.3 * (Math.sin(t * 38) > 0.5 ? 1 : 0)) });
-        el(foot[0], 0.07, foot[2] + 0.06, lt * 1.3, 0.07, lt * 1.6, mix(c.a, c.d, 0.4), { seg: 8 });
-        for (let d = -1; d <= 1; d++) k.co([foot[0] + d * lt * 0.6, 0.04, foot[2] + lt], [foot[0] + d * lt * 0.7, 0.0, foot[2] + lt * 1.9], lt * 0.35, lt * 0.08, 0x1a1410, 5);
-      } else if (o.amb) {        /* a limb, not an insect leg: a thick thigh, a knee, a tapering shank, a padded foot with blunt toes */
-        el(root[0], root[1], root[2], lt * 1.75 * m, lt * 1.6 * m, lt * 1.7 * m, mix(c.a, c.d, 0.15), { seg: 10 });      /* a shoulder or a hip, so the limb grows out of the body */
-        el(knee[0], knee[1], knee[2], lt * 1.15 * m, lt * 1.15 * m, lt * 1.15 * m, mix(c.a, c.d, 0.3), { seg: 8 });       /* a knee or an elbow */
-        const mid = (a, b, t) => [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t, a[2] + (b[2] - a[2]) * t], th1 = mid(root, knee, 0.5), sh1 = mid(knee, foot, 0.5);
-        rr([[root[0], root[1], root[2], lt * 1.9 * m, lt * 1.9 * m], [th1[0], th1[1], th1[2], lt * 1.5 * m, lt * 1.5 * m], [knee[0], knee[1], knee[2], lt * 1.05 * m, lt * 1.05 * m], [sh1[0], sh1[1], sh1[2], lt * 0.82 * m, lt * 0.82 * m], [foot[0], foot[1] + lt * 0.5, foot[2], lt * 0.7 * m, lt * 0.7 * m]], 14, 10, mix(c.a, c.d, 0.2), { round: [0.1, 0.05], colf: (t, a) => mix(c.a, c.d, 0.15 + 0.25 * t) });
-        if (o.pincers && p === 0) {        /* a pincer: a heavy claw with a curved fixed finger and a curved moving finger */
-          el(foot[0], lt * 0.9, foot[2] + lt * 1.0, lt * 1.1, lt * 0.9, lt * 1.6, mix(c.a, c.d, 0.3), { seg: 8 });
-          rr([[foot[0] - s * lt * 0.3, lt * 1.0, foot[2] + lt * 2.0, lt * 0.6, lt * 0.6], [foot[0] + s * lt * 0.9, lt * 0.9, foot[2] + lt * 4.0, lt * 0.45, lt * 0.45], [foot[0] + s * lt * 0.4, lt * 0.4, foot[2] + lt * 6.0, lt * 0.05, lt * 0.05]], 8, 8, 0x1a1410, { round: [0, 0.2] });
-          rr([[foot[0] - s * lt * 0.1, lt * 0.4, foot[2] + lt * 2.0, lt * 0.5, lt * 0.5], [foot[0] - s * lt * 0.9, lt * 0.5, foot[2] + lt * 4.0, lt * 0.35, lt * 0.35], [foot[0] - s * lt * 0.3, lt * 0.9, foot[2] + lt * 5.8, lt * 0.05, lt * 0.05]], 8, 8, 0x1a1410, { round: [0, 0.2] });
-        } else if (o.primate || o.hands) {        /* a hand: a broad palm and four long, hooked fingers */
-          el(foot[0], lt * 0.5, foot[2] + lt * 0.6, lt * 0.9, lt * 0.35, lt * 1.1, mix(c.a, c.d, 0.5), { seg: 8 });
-          for (let d = -1.5; d <= 1.5; d += 1) rr([[foot[0] + d * lt * 0.45, lt * 0.5, foot[2] + lt * 1.2, lt * 0.2, lt * 0.2], [foot[0] + d * lt * 0.55, lt * 0.7, foot[2] + lt * 3.2, lt * 0.15, lt * 0.15], [foot[0] + d * lt * 0.6, lt * 0.2, foot[2] + lt * 5.2, lt * 0.06, lt * 0.06]], 6, 5, mix(c.a, c.d, 0.55), { round: [0, 0.25] });
-        } else if (dg) {        /* a spade hand: broad palm, long digging claws */
-          el(foot[0], lt * 0.5, foot[2] + lt * 0.8, lt * 1.3 * m * 0.6, lt * 0.4, lt * 1.5, mix(c.a, c.d, 0.5), { seg: 8 });
-          for (let d = -1; d <= 1; d++) k.co([foot[0] + d * lt * 0.6, lt * 0.4, foot[2] + lt * 1.5], [foot[0] + d * lt * 0.8, lt * 0.05, foot[2] + lt * 4.2], lt * 0.35, lt * 0.06, 0x1a1410, 5);
-        } else {
-        el(foot[0], lt * 0.35, foot[2] + lt * 0.5, lt * 1.1, lt * 0.35, lt * 1.5, mix(c.a, c.d, 0.4), { seg: 8 });
-        for (let d = -1; d <= 1; d++) k.co([foot[0] + d * lt * 0.5, lt * 0.25, foot[2] + lt * 1.2], [foot[0] + d * lt * 0.6, lt * 0.05, foot[2] + lt * 2.2], lt * 0.28, lt * 0.12, 0x2a2018, 5); }
-        if (o.hook && !o.primate) k.co([foot[0], lt * 0.2, foot[2]], [foot[0], o.hook, foot[2] - o.hook * 0.4], lt * 0.4, lt * 0.05, 0x1a1410, 5);
+  else if (o.tail && o.tail.curl) A.part('tail', [0, tRootY * S, tRootZ * S], () => {
+    const T = o.tail.len;
+    rr([[0, tRootY, tRootZ + ab.l * 0.18, ab.w * 0.66, ab.h * 0.66], [0, tRootY + T * 0.1, tRootZ - T * 0.35, ab.w * 0.5, ab.h * 0.5], [0, tRootY + T * 0.45, tRootZ - T * 0.55, ab.w * 0.32, ab.h * 0.32], [0, tRootY + T * 0.8, tRootZ - T * 0.3, ab.w * 0.18, ab.h * 0.18], [0, tRootY + T * 0.84, tRootZ + T * 0.08, ab.w * 0.07, ab.h * 0.07]], 12, 8, null, { round: [0.08, 0.1], colf: (t, a) => (Math.sin(t * 30) > 0.3 ? mix(c.a, c.d, 0.7) : mix(c.a, c.m || c.a, 0.3)) });
+    coF('horn', [0, tRootY + T * 0.84, tRootZ + T * 0.06], [0, tRootY + T * 0.68, tRootZ + T * 0.36], ab.w * 0.11, 0.004, 0x1a1410, 5);
+  });
+  else if (o.tail) A.part('tail', [0, tRootY * S, tRootZ * S], () => {
+    const T = o.tail.len, zEnd = -ab.z - ab.l - T * 0.94;
+    rr([
+      [0, tRootY, tRootZ + ab.l * 0.2, ab.w * 0.64, ab.h * 0.64],
+      [0, tRootY - T * 0.05, lerp(tRootZ, zEnd, 0.34), ab.w * 0.44, ab.h * 0.44],
+      [0, clampGround(tRootY - T * 0.14, 0.06), lerp(tRootZ, zEnd, 0.7), ab.w * 0.22, ab.h * 0.22],
+      [0, clampGround(tRootY - T * 0.22, 0.05), zEnd, ab.w * 0.045, ab.h * 0.045]
+    ], 9, 8, null, { round: [0.08, 0.2], colf: (t, a) => (Math.sin(t * 28) > 0.55 ? mix(c.a, c.d, 0.52) : mix(c.a, c.d, 0.28 * t)) });
+  });
+
+  /* 6. Sculpted Bauplan Cranium, Carved Orbital Sockets, Lidded Glossy Eyes, Fibrous Frills, Hinged Jaw & Proboscis */
+  const probLen = o.proboscis != null ? o.proboscis : (o.snout ? o.snout : 0);
+  const jawPiv = [0, hy - hb.h * 0.26, hz - hb.l * 0.12];
+  const muzLen = o.primate ? hb.l * 1.04 : (o.beak ? hb.l * 0.92 : (o.maw ? hb.l * 1.12 : hb.l * 1.16));
+  const muzW = o.primate ? hb.w * 0.60 : (o.maw ? hb.w * 0.84 : (hasPachy ? hb.w * 0.66 : hb.w * 0.52));
+  const muzH = o.primate ? hb.h * 0.52 : (o.maw ? hb.h * 0.54 : hb.h * 0.50);
+  const isPred = !!(o.fangs || o.maw || o.pincers || o.beak || o.scythes);
+
+  A.part('head', [0, hy * S, headPivZ * S], () => {
+    const hCol = (t, a) => {
+      const cs = Math.cos(a), bel = faHjSm(0.05, -0.68, cs), crown = faHjSm(0.32, 0.98, cs);
+      return mix(mix(c.a, c.d, 0.14 + 0.26 * crown + 0.10 * t), c.b || c.a, 0.54 * bel);
+    };
+    const pEndZ = hz + hb.l * 0.46 + probLen * 0.86;
+    const muzEndZ = probLen > 0 ? (hz + Math.min(hb.l * 0.70, hb.l * 0.32 + probLen * 0.48)) : (hz + muzLen);
+    const rostSpan = Math.max(hb.l * 0.24, muzEndZ - (hz + hb.l * 0.04));
+    const ex = hb.w * (o.primate ? 0.58 : (probLen > 0 ? 0.82 : 0.88));
+    const ey = hy + hb.h * 0.24;
+    const ez = hz + hb.l * (o.primate ? 0.36 : (probLen > 0 ? 0.06 : 0.16));
+    const er = Math.max(0.010, o.primate ? hb.w * 0.18 : (!o.amb ? hb.w * 0.24 : hb.w * 0.17));
+    const eyeGaze = o.primate ? [0.44, 0.04, 0.90] : [0.80, 0.06, 0.60];
+    const nosSpec = (!o.beak && probLen <= 0) ? [muzW * 0.80, hy - hb.h * (o.primate ? 0.08 : 0.04), hz + muzLen * 0.64, Math.max(0.012, muzW * 0.22)] : null;
+    const headStations = probLen > 0 ? [
+      [hz - hb.l * 0.90, hb.w * 0.72, hy + hb.h * 0.72, hy - hb.h * 0.78],
+      [hz - hb.l * 0.42, hb.w * 0.96, hy + hb.h * 0.98, hy - hb.h * 0.82],
+      [hz + hb.l * 0.04, hb.w * 0.98, hy + hb.h * 0.94, hy - hb.h * 0.74],
+      [hz + hb.l * 0.04 + rostSpan * 0.45, hb.w * 0.74, hy + hb.h * 0.68, hy - hb.h * 0.62],
+      [hz + hb.l * 0.04 + rostSpan * 0.78, hb.w * 0.56, hy + hb.h * 0.47, hy - hb.h * 0.55],
+      [muzEndZ, hb.w * 0.45, hy + hb.h * 0.36, hy - hb.h * 0.52]
+    ] : [
+      [hz - hb.l * 0.90, hb.w * 0.72, hy + hb.h * 0.72, hy - hb.h * 0.78],
+      [hz - hb.l * 0.42, hb.w * 0.97, hy + hb.h * 0.98, hy - hb.h * 0.82],
+      [hz + hb.l * 0.04, hb.w * 1.02, hy + hb.h * 0.96, hy - hb.h * 0.72],
+      [hz + hb.l * 0.42, hb.w * (o.primate ? 0.80 : 0.74), hy + hb.h * (o.primate ? 0.64 : 0.68), hy - hb.h * 0.46],
+      [lerp(hz + hb.l * 0.42, muzEndZ, 0.56), muzW, hy + muzH * 0.78, hy - hb.h * 0.32],
+      [muzEndZ, muzW * 0.70, hy + muzH * 0.46, hy - hb.h * 0.28]
+    ];
+    A.sculptSkull(fam, {
+      S: S, nt: 14, ns: 16, nTop: o.primate ? 2.15 : 2.45,
+      lipFrac: 0.30, rictusT: 0.34,
+      round: probLen > 0 ? [0.10, 0.02] : [0.10, 0.14],
+      stations: headStations,
+      cheek: [hb.w * 0.72, hy - hb.h * 0.18, hz - hb.l * 0.10, hb.w * 0.34, hb.h * 0.34, hb.l * 0.38, 0.20],
+      eye: [ex, ey, ez, er], gaze: eyeGaze, eyeTilt: o.primate ? 0.12 : 0.10,
+      brow: o.primate ? 0.42 : 0.34, jugal: 0.18, liner: 0.48,
+      nostril: nosSpec,
+      colf: hCol
+    });
+
+    /* Dorsal cephalic chitin crown plate on armored species (stays cleanly above lateral orbital sockets) */
+    if (hasChitin && !o.cap && !o.slab) {
+      rrF('chitin', [
+        [0, hy + hb.h * 0.56, hz - hb.l * 0.72, hb.w * 0.74, hb.h * 0.40],
+        [0, hy + hb.h * 0.64, hz - hb.l * 0.16, hb.w * 0.82, hb.h * 0.42],
+        [0, hy + hb.h * 0.48, hz + hb.l * 0.28, hb.w * 0.56, hb.h * 0.28],
+        [0, hy + hb.h * (probLen > 0 ? 0.30 : 0.24), probLen > 0 ? (muzEndZ - rostSpan * 0.16) : (hz + muzLen * 0.64), hb.w * (probLen > 0 ? 0.40 : 0.38), hb.h * 0.18]
+      ], 5, 8, null, { round: [0.14, 0.16], colf: (t, a) => mix(c.a, c.m || c.d, 0.20 + 0.28 * (1 - Math.max(0, Math.cos(a)))) });
+    }
+
+    /* Recessed dark comma nostrils seated onto outer sculpted alar bosses */
+    if (!o.beak && probLen <= 0) {
+      for (const sx of [-1, 1]) {
+        const nx = sx * muzW * 0.84, ny = hy - hb.h * (o.primate ? 0.08 : 0.04), nz = hz + muzLen * 0.64;
+        elF('skin', nx, ny, nz, muzW * 0.15, hb.h * 0.07, hb.l * 0.085, 0x140d0b, { seg: 5, ry: sx * 0.32 });
+      }
+    }
+
+    /* Recessed upper oral palate ('mouth') & upper dentition / rhamphotheca beak */
+    if (o.beak) {
+      rrF('horn', [
+        [0, hy + hb.h * 0.16, hz + hb.l * 0.34, hb.w * 0.62, hb.h * 0.44],
+        [0, hy - hb.h * 0.04, hz + hb.l * 0.92 + o.beak * 0.36, hb.w * 0.42, hb.h * 0.34],
+        [0, hy - hb.h * 0.52, hz + hb.l * 1.02 + o.beak * 0.78, hb.w * 0.14, hb.h * 0.18],
+        [0, hy - hb.h * 0.86, hz + hb.l * 0.96 + o.beak * 0.88, hb.w * 0.04, hb.h * 0.05]
+      ], 8, 8, mix(c.m || c.d, 0xd8a838, 0.42), { round: [0.06, 0.18] });
+      elF('mouth', 0, hy - hb.h * 0.24, hz + hb.l * 0.56, hb.w * 0.36, hb.h * 0.08, hb.l * 0.32, 0x2452b8, { seg: 6 });
+      for (let q = 0; q < 5; q++) for (const sx of [-1, 1]) coF('horn', [sx * hb.w * 0.38, hy - hb.h * 0.22, hz + hb.l * (0.44 + q * 0.09)], [sx * hb.w * 0.36, hy - hb.h * 0.42, hz + hb.l * (0.46 + q * 0.09)], hb.w * 0.05, 0.003, 0xece4cc, 4);
+    } else {
+      const palCol = o.maw ? 0x6e181c : 0x4a1c1e;
+      const palZ = probLen > 0 ? (hz + hb.l * 0.22) : (hz + muzLen * 0.36);
+      const palRz = probLen > 0 ? (hb.l * 0.16) : (muzLen * 0.28);
+      elF('mouth', 0, hy - hb.h * (probLen > 0 ? 0.62 : 0.40), palZ, muzW * (probLen > 0 ? 0.34 : 0.44), hb.h * 0.09, palRz, palCol, { seg: 6 });
+      if (o.maw) {
+        for (let q = 0; q < 7; q++) {
+          const tz = hz - hb.l * 0.05 + q * (muzLen * 0.14), tx = muzW * (0.72 - 0.04 * Math.abs(q - 3));
+          for (const sx of [-1, 1]) coF('horn', [sx * tx, hy - hb.h * 0.22, tz], [sx * tx * 0.95, hy - hb.h * 0.30 - o.maw * (q > 4 ? 0.92 : 0.65), tz + 0.015], o.maw * 0.14, 0.003, 0xeee6d0, 4);
+        }
+      } else if (o.fangs) {
+        for (const sx of [-1, 1]) {
+          coF('horn', [sx * muzW * 0.54, hy - hb.h * 0.22, hz + muzLen * 0.68], [sx * muzW * 0.52, hy - hb.h * 0.36 - o.fangs, hz + muzLen * 0.72], hb.w * 0.072, 0.003, 0xf2ece0, 5);
+          for (let q = 0; q < 3; q++) coF('horn', [sx * muzW * 0.58, hy - hb.h * 0.23, hz + muzLen * (0.30 + q * 0.12)], [sx * muzW * 0.56, hy - hb.h * 0.33 - o.fangs * 0.32, hz + muzLen * (0.31 + q * 0.12)], hb.w * 0.04, 0.002, 0xeae2cc, 4);
+        }
       } else {
-        k.leg([root, knee, foot], [lt * 1.3 * m, lt * 0.95 * m, lt * 0.45 * (dg ? 2.2 : 1)], mix(c.a, c.d, 0.3), dg ? 0.12 : 0.04);
-        if (dg) for (let d = -1; d <= 1; d++) k.co([foot[0], 0.03, foot[2]], [foot[0] + s * 0.02 * d, 0.0, foot[2] + 0.14], 0.02, 0.004, 0x1a1410, 4);
-        if (o.hook) k.co([foot[0], 0.01, foot[2]], [foot[0], o.hook, foot[2] - o.hook * 0.4], lt * 0.4, lt * 0.05, 0x1a1410, 5);   /* an upturned hook on the toe */
+        elF('horn', 0, hy - hb.h * (probLen > 0 ? 0.64 : 0.38), probLen > 0 ? (hz + hb.l * 0.24) : (hz + muzLen * 0.52), muzW * (probLen > 0 ? 0.34 : 0.40), hb.h * 0.085, probLen > 0 ? (hb.l * 0.14) : (muzLen * 0.22), 0xe2dac6, { seg: 6 });
+      }
+    }
+
+    /* Proudly Visible Anatomical Eyes seated in the carved orbital sockets */
+    const irisCol = o.eyeC == null ? (o.primate ? 0xd48c28 : (isPred ? 0xe6ac28 : 0xc89630)) : o.eyeC;
+    const pupStyle = (!o.amb && o.eyeC == null) ? 'round' : (o.primate ? 'round' : (isPred ? 'slit' : ((hasPachy || o.pillar || probLen > 0) ? 'horiz' : 'round')));
+    A.sculptEyes(fam, {
+      S: S, eye: [ex, ey, ez, er], gaze: eyeGaze, eyeTilt: o.primate ? 0.12 : 0.10,
+      iris: (!o.amb && o.eyeC == null) ? 0x2a201a : irisCol,
+      sclera: o.primate ? 0x221812 : 0x16110d,
+      pupil: pupStyle,
+      lidTop: mix(c.a, c.d, 0.46),
+      lidBot: mix(c.a, c.d, 0.34)
+    });
+    if (o.primate) {
+      for (const sx of [-1, 1]) {
+        rr([
+          [sx * hb.w * 0.80, hy + hb.h * 0.04, hz - hb.l * 0.16, hb.w * 0.14, hb.h * 0.18],
+          [sx * hb.w * 1.05, hy + hb.h * 0.13, hz - hb.l * 0.20, hb.w * 0.11, hb.h * 0.28],
+          [sx * hb.w * 1.12, hy + hb.h * 0.27, hz - hb.l * 0.24, hb.w * 0.06, hb.h * 0.16]
+        ], 4, 5, mix(c.a, c.d, 0.34), { round: [0.1, 0.25] });
+      }
+    }
+
+    /* Fibrous Frills: dermal follicle ridge + layered fibrous filament fans + structural rachis quills */
+    if (frillKind) {
+      const fFam = (fam === 'shag' || fam === 'coat' || frillKind === 'mane') ? 'hair' : 'feather';
+      const fReach = Math.min(hb.w * (frillKind === 'gill' ? 0.92 : 0.75), th.w * 0.82);
+      const fLift = hb.h * (frillKind === 'crest' ? 0.78 : 0.55);
+      for (const sx of [-1, 1]) {
+        /* Dermal follicle root ridge embedded 60% into the occiput/temporal cheek */
+        rr([
+          [sx * hb.w * 0.38, hy + hb.h * 0.56, hz - hb.l * 0.52, hb.w * 0.16, hb.h * 0.16],
+          [sx * hb.w * 0.78, hy + hb.h * 0.16, hz - hb.l * 0.45, hb.w * 0.18, hb.h * 0.18],
+          [sx * hb.w * 0.72, hy - hb.h * 0.24, hz - hb.l * 0.36, hb.w * 0.14, hb.h * 0.14]
+        ], 3, 4, mix(c.a, c.d, 0.42), { round: [0.15, 0.15] });
+        faHjPlate(A, fFam, (u, w) => {
+          const rx0 = sx * hb.w * lerp(0.32, 0.72, u), ry0 = hy + hb.h * lerp(0.58, -0.22, u), rz0 = hz - hb.l * lerp(0.5, 0.34, u);
+          const serr = 0.8 + 0.2 * Math.abs(Math.cos(u * 7 * Math.PI)), fan = Math.sin(Math.PI * (0.1 + 0.82 * u));
+          const ox = sx * fReach * fan * (frillKind === 'crest' ? 0.45 : 0.92);
+          const oy = fLift * (1 - 0.85 * u) * serr, oz = -hb.l * 0.72 * serr;
+          return [(rx0 + w * ox * serr) * S, (ry0 + w * oy) * S, (rz0 + w * oz) * S];
+        }, (u, w) => [hb.w * 0.045 * (1 - 0.72 * w) * S, hb.w * 0.045 * (1 - 0.72 * w) * S], 6, 3,
+        (u, w) => {
+          const strand = Math.abs(Math.sin(u * 26));
+          return mix(mix(c.a, c.m || c.b || c.a, 0.3 + 0.5 * w), c.d, 0.38 * strand);
+        });
+        for (let qi = 0; qi < 3; qi++) {
+          const uq = 0.18 + qi * 0.32;
+          const a0 = [sx * hb.w * lerp(0.32, 0.72, uq), hy + hb.h * lerp(0.58, -0.22, uq), hz - hb.l * lerp(0.5, 0.34, uq)];
+          const a1 = [a0[0] + sx * fReach * (frillKind === 'crest' ? 0.38 : 0.78), a0[1] + fLift * (1 - 0.85 * uq) * 0.82, a0[2] - hb.l * 0.62];
+          coF('horn', a0, a1, hb.w * 0.048, 0.002, mix(c.d, c.m || c.a, 0.35), 4);
+        }
+      }
+    }
+
+    /* Connected Cranial Appendages: follicle bosses, maxillary tusk alveoli, frontal slab pedicle, cranial cap stalk */
+    for (const s of [-1, 1]) {
+      if (o.whisk) for (let q = 0; q < 3; q++) {
+        const wx = s * muzW * (0.48 + 0.12 * q), wy = hy - hb.h * (0.14 + 0.06 * q), wz = hz + muzLen * (0.72 - 0.14 * q);
+        el(wx * 0.92, wy, wz, hb.w * 0.09, hb.h * 0.09, hb.l * 0.09, mix(c.a, c.d, 0.45), { seg: 4 });
+        rr([[wx * 0.88, wy, wz, 0.012, 0.012], [s * (hb.w * 0.5 + 0.18 * q), wy - 0.12 - 0.08 * q, hz + hb.l + o.whisk * 0.48, 0.006, 0.006], [s * (hb.w * 0.78 + 0.34 * q), clampGround(hy - 0.48 - 0.18 * q, 0.1), hz + hb.l + o.whisk * 0.96, 0.0025, 0.0025]], 5, 4, mix(c.m || c.d, c.b || c.d, 0.4), { round: [0, 0.3] });
+      }
+      if (o.ant) {
+        elF('chitin', s * hb.w * 0.34, hy + hb.h * 0.52, hz + hb.l * 0.52, hb.w * 0.14, hb.h * 0.14, hb.l * 0.14, c.d, { seg: 4 });
+        k.co([s * hb.w * 0.32, hy + hb.h * 0.52, hz + hb.l * 0.52], [s * o.ant * 0.25, hy + o.ant * 0.35, hz + o.ant * 0.55], 0.015, 0.006, c.d, 4);
+        k.co([s * o.ant * 0.25, hy + o.ant * 0.35, hz + o.ant * 0.55], [s * o.ant * 0.48, hy + o.ant * 0.2, hz + o.ant * 0.96], 0.006, 0.002, c.d, 4);
+      }
+      if (o.browHorns) {
+        el(s * hb.w * 0.5, hy + hb.h * 0.52, hz + hb.l * 0.28, hb.w * 0.24, hb.h * 0.22, hb.l * 0.22, mix(c.a, c.d, 0.45), { seg: 5 });
+        coF('horn', [s * hb.w * 0.5, hy + hb.h * 0.48, hz + hb.l * 0.28], [s * hb.w * 0.8, hy + hb.h * 0.6 + o.browHorns, hz + hb.l * 0.5 + o.browHorns * 0.38], hb.w * 0.21, 0.008, mix(c.m || c.d, c.d, 0.3), 5);
+      }
+      if (o.cheeks) for (let q = 0; q < 3; q++) el(s * hb.w * 0.78, hy - hb.h * 0.18 + q * hb.h * 0.12, hz + hb.l * (0.14 + q * 0.2), hb.w * 0.22, hb.w * 0.17, hb.w * 0.18, mix(c.a, c.m || c.d, 0.48), { seg: 5 });
+      if (o.tusks) {
+        /* Maxillary tusk alveolus socket growing out of the upper jaw into curved ivory tusk */
+        rr([
+          [s * muzW * 0.48, hy - hb.h * 0.12, hz + muzLen * 0.42, o.tusks * 0.13, o.tusks * 0.14],
+          [s * muzW * 0.78, hy - hb.h * 0.32, hz + muzLen * 0.58, o.tusks * 0.1, o.tusks * 0.1]
+        ], 3, 5, mix(c.a, c.d, 0.32), { round: [0.1, 0.1] });
+        rrF('horn', [
+          [s * muzW * 0.72, hy - hb.h * 0.26, hz + muzLen * 0.54, o.tusks * 0.08, o.tusks * 0.08],
+          [s * (muzW * 0.9 + o.tusks * 0.14), clampGround(hy - hb.h * 0.38, 0.08), hz + muzLen * 0.74 + o.tusks * 0.18, o.tusks * 0.06, o.tusks * 0.06],
+          [s * (muzW * 0.76 + o.tusks * 0.08), hy + o.tusks * 0.12, hz + muzLen * 0.82 + o.tusks * 0.4, o.tusks * 0.02, o.tusks * 0.02]
+        ], 6, 5, 0xe6dec8, { round: [0.04, 0.22] });
+      }
+    }
+    if (o.lure) {
+      el(0, hy + hb.h * 0.56, hz + hb.l * 0.18, hb.w * 0.18, hb.h * 0.18, hb.l * 0.18, mix(c.a, c.d, 0.4), { seg: 5 });
+      rr([[0, hy + hb.h * 0.52, hz + hb.l * 0.18, 0.016, 0.016], [0, hy + hb.h * 0.7 + o.lure * 0.48, hz + hb.l * 0.88 + o.lure * 0.3, 0.009, 0.009], [0, hy + hb.h * 0.5 + o.lure * 0.3, hz + hb.l * 1.08 + o.lure, 0.006, 0.006]], 5, 4, mix(c.d, c.a, 0.3), { round: [0, 0.2] });
+      elF('glow', 0, hy + hb.h * 0.5 + o.lure * 0.3, hz + hb.l * 1.08 + o.lure, 0.036, 0.036, 0.036, o.glowC == null ? 0x6aff9a : o.glowC, { seg: 5 });
+    }
+    if (o.dewlap) A.sheet('membrane', (u, v) => [(2 * u - 1) * hb.w * 0.92 * (1 - 0.28 * v) * S, clampGround(hy - hb.h * 0.28 - v * o.dewlap * (1 - 0.35 * Math.pow(2 * u - 1, 2)), 0.04) * S, (hz - hb.l * 0.32 + v * 0.08 + 0.03 * Math.pow(2 * u - 1, 2)) * S], 7, 5, null, { colf: (u, v) => mix(mix(c.m || c.a, c.b || c.a, 0.3), c.d, 0.3 * Math.abs(Math.sin(u * 14))) });
+    if (o.slab) {
+      /* Frontal cranial pedicle fusing the skull roof into the bony antler-slab (zero air gap) */
+      rrF('horn', [
+        [0, hy + hb.h * 0.38, hz - hb.l * 0.18, hb.w * 0.68, hb.l * 0.42],
+        [0, hy + hb.h * 1.02, hz - hb.l * 0.19, o.slab.w * 0.42, o.slab.l * 0.62],
+        [0, hy + hb.h * 1.56, hz - hb.l * 0.2, o.slab.w * 0.62, o.slab.l * 0.76]
+      ], 4, 7, mix(c.m || c.d, c.a, 0.35), { up: [0, 0, 1], round: [0.05, 0.08] });
+      elF('horn', 0, hy + hb.h * 1.56, hz - hb.l * 0.2, o.slab.w, o.slab.t, o.slab.l, mix(c.m || c.d, c.a, 0.4), { seg: 9 });
+      for (const s of [-1, 1]) elF('horn', s * o.slab.w * 0.84, hy + hb.h * 1.56 + o.slab.t * 0.72, hz - hb.l * 0.2, o.slab.w * 0.28, o.slab.t * 1.18, o.slab.l * 1.08, mix(c.m || c.d, c.a, 0.55), { seg: 6 });
+    }
+    if (o.cap) {
+      const tilt = o.cap.tilt == null ? 0.3 : o.cap.tilt;
+      rr([
+        [0, hy + hb.h * 0.32, hz + hb.l * 0.08, hb.w * 0.66, hb.l * 0.48],
+        [0, hy + hb.h * 0.92, hz + hb.l * 0.14, o.cap.w * 0.36, o.cap.l * 0.48],
+        [0, hy + hb.h * 1.38, hz + hb.l * 0.2, o.cap.w * 0.52, o.cap.l * 0.58]
+      ], 4, 7, mix(c.a, c.d, 0.28), { up: [0, 0, 1], round: [0.05, 0.08] });
+      elF('skin', 0, hy + hb.h * 1.36, hz + hb.l * 0.2, o.cap.w, o.cap.t * 1.1, o.cap.l, null, { seg: 11, rx: tilt, colf: (x, y, z) => (faNoise(x * 8, y * 8, z * 8) > 0.6 ? mix(c.m || c.d, c.d, 0.5) : mix(c.a, c.b || c.a, 0.2)) });
+    }
+    if (o.spade) rrF('horn', [
+      [0, hy - hb.h * 0.16, hz + muzLen * 0.72, muzW * 0.84, hb.h * 0.22],
+      [0, hy - hb.h * 0.26, hz + hb.l + o.spade * 0.42, hb.w * 0.86, hb.h * 0.14],
+      [0, hy - hb.h * 0.3, hz + hb.l + o.spade * 0.9, hb.w * 0.64, 0.032]
+    ], 4, 7, mix(c.a, c.d, 0.32), { round: [0.06, 0.16] });
+    if (o.wedge) rrF(hasChitin ? 'chitin' : 'horn', [[0, hy + hb.h * 0.36, hz - hb.l * 0.25, hb.w * 0.72, hb.h * 0.18], [0, hy + hb.h * 1.45, hz - hb.l * 1.15, hb.w * 1.15, 0.04], [0, hy + hb.h * 2.45, hz - hb.l * 1.72, hb.w * 1.5, 0.04]], 5, 6, mix(c.a, c.d, 0.32), { round: [0.06, 0.12] });
+    if (o.horn) rrF('horn', [[0, hy + hb.h * 0.26, hz + hb.l * 0.18, Math.max(0.05, hb.w * 0.26), Math.max(0.05, hb.w * 0.26)], [0, hy + o.horn * 0.58, hz + o.horn * 0.48, 0.032, 0.032], [0, hy + o.horn * 0.96, hz + o.horn * 0.3, 0.008, 0.008]], 5, 6, c.m || c.d, { round: [0.05, 0.2] });
+  });
+
+  /* 6b. Articulated Hinged Lower Jaw ('jaw', reparented onto 'head' by runtime, narrower & tucked under upper lip) */
+  A.part('jaw', [jawPiv[0] * S, jawPiv[1] * S, jawPiv[2] * S], () => {
+    if (o.beak) {
+      rrF('horn', [
+        [0, hy - hb.h * 0.3, hz - hb.l * 0.18, hb.w * 0.52, hb.h * 0.24],
+        [0, hy - hb.h * 0.44, hz + hb.l * 0.62, hb.w * 0.38, hb.h * 0.20],
+        [0, hy - hb.h * 0.64, hz + hb.l * 0.9 + o.beak * 0.52, hb.w * 0.1, hb.h * 0.1]
+      ], 5, 7, mix(c.m || c.d, 0xb88428, 0.38), { round: [0.1, 0.2] });
+      elF('mouth', 0, hy - hb.h * 0.38, hz + hb.l * 0.48, hb.w * 0.34, hb.h * 0.12, hb.l * 0.38, 0x2a62d0, { seg: 5 });
+    } else if (o.maw) {
+      rr([
+        [0, hy - hb.h * 0.38, hz - hb.l * 0.32, hb.w * 0.80, hb.h * 0.34],
+        [0, clampGround(hy - hb.h * 0.84, hb.h * 0.45), hz + hb.l * 0.24, hb.w * 0.82, hb.h * 0.36],
+        [0, clampGround(hy - hb.h * 1.04, hb.h * 0.35), hz + hb.l * 0.88, hb.w * 0.58, hb.h * 0.24]
+      ], 5, 8, mix(c.a, c.d, 0.28), { round: [0.12, 0.2] });
+      elF('mouth', 0, clampGround(hy - hb.h * 0.72, hb.h * 0.3), hz + hb.l * 0.36, hb.w * 0.54, hb.h * 0.16, hb.l * 0.56, 0x7a1c20, { seg: 5, rx: 0.22 });
+      for (let q = 0; q < 7; q++) {
+        const tz = hz - hb.l * 0.02 + q * (hb.l * 0.13), tx = hb.w * (0.56 - 0.035 * Math.abs(q - 3)), ty = clampGround(lerp(hy - hb.h * 0.58, hy - hb.h * 0.96, q / 6), 0.04);
+        for (const sx of [-1, 1]) coF('horn', [sx * tx, ty, tz], [sx * tx * 0.94, ty + o.maw * 0.72, tz + 0.02], o.maw * 0.13, 0.003, 0xeee6d0, 4);
+      }
+    } else {
+      const muzEndJ = probLen > 0 ? (hz + Math.min(hb.l * 0.70, hb.l * 0.32 + probLen * 0.48)) : (hz + muzLen);
+      const jEnd = probLen > 0 ? lerp(hz - hb.l * 0.06, muzEndJ, 0.76) : (hz + muzLen * 0.84);
+      const jY1 = probLen > 0 ? (hy - hb.h * 0.46) : (hy - hb.h * 0.33);
+      const jY2 = probLen > 0 ? (hy - hb.h * 0.45) : (hy - hb.h * 0.30);
+      rr([
+        [0, hy - hb.h * (probLen > 0 ? 0.34 : 0.24), hz - hb.l * 0.28, hb.w * 0.54, hb.h * 0.22],
+        [0, clampGround(jY1, hb.h * 0.24), lerp(hz - hb.l * 0.08, jEnd, 0.50), probLen > 0 ? hb.w * 0.38 : muzW * 0.62, hb.h * (probLen > 0 ? 0.16 : 0.19)],
+        [0, clampGround(jY2, hb.h * 0.18), jEnd, probLen > 0 ? hb.w * 0.27 : muzW * 0.42, hb.h * (probLen > 0 ? 0.12 : 0.13)]
+      ], 4, 7, null, { round: [0.12, 0.20], colf: (t) => mix(c.b || c.a, c.d, 0.20 + 0.16 * t) });
+      /* Recessed fleshy tongue & lower oral mucosa seated on dorsal surface of lower jaw */
+      elF('mouth', 0, hy - hb.h * (probLen > 0 ? 0.33 : 0.18), probLen > 0 ? lerp(hz, jEnd, 0.48) : (hz + muzLen * 0.36), probLen > 0 ? hb.w * 0.24 : muzW * 0.34, hb.h * 0.075, probLen > 0 ? hb.l * 0.14 : (muzLen * 0.24), 0x7c2e32, { seg: 5 });
+      if (o.mand || (hasChitin && !o.amb)) {
+        const mLen = o.mand == null ? hb.l * 0.38 : o.mand;
+        for (const sx of [-1, 1]) rrF('chitin', [
+          [sx * muzW * 0.54, hy - hb.h * 0.27, hz + muzLen * 0.58, hb.w * 0.19, hb.h * 0.15],
+          [sx * muzW * 0.74, hy - hb.h * 0.35, hz + muzLen * 0.80 + mLen * 0.42, hb.w * 0.13, hb.h * 0.10],
+          [sx * muzW * 0.22, hy - hb.h * 0.37, hz + muzLen * 0.84 + mLen * 0.88, hb.w * 0.035, hb.h * 0.035]
+        ], 4, 5, c.m || c.d, { round: [0.08, 0.2] });
+      } else if (o.fangs) {
+        for (const sx of [-1, 1]) coF('horn', [sx * muzW * 0.42, hy - hb.h * 0.24, hz + muzLen * 0.66], [sx * muzW * 0.42, hy - hb.h * 0.15 + o.fangs * 0.44, hz + muzLen * 0.70], hb.w * 0.048, 0.0025, 0xf0ead8, 4);
+      } else {
+        elF('horn', 0, hy - hb.h * (probLen > 0 ? 0.34 : 0.19), probLen > 0 ? lerp(hz, jEnd, 0.62) : (hz + muzLen * 0.50), probLen > 0 ? hb.w * 0.22 : muzW * 0.32, hb.h * 0.070, probLen > 0 ? hb.l * 0.12 : (muzLen * 0.20), 0xe2dac6, { seg: 5 });
+      }
+    }
+  });
+
+  /* 6c. Working Articulated Muscular Proboscis / TrunkPalps ('prob' -> 'probTip', monotonically tapered from rostral skull!) */
+  if (probLen > 0) {
+    const muzEndP = hz + Math.min(hb.l * 0.70, hb.l * 0.32 + probLen * 0.48);
+    const rostSpanP = Math.max(hb.l * 0.24, muzEndP - (hz + hb.l * 0.04));
+    const p0 = [0, hy - hb.h * 0.08, muzEndP];
+    const pEnd = [0, clampGround(hy - hb.h * 0.14 - probLen * 0.44, 0.07), hz + hb.l * 0.46 + probLen * 0.86];
+    const pMid = [0, lerp(p0[1], pEnd[1], 0.46), lerp(muzEndP, pEnd[2], 0.48)];
+    const pCol = (t, a) => {
+      const ring = 0.20 * Math.max(0, Math.sin(t * 24)), bel = faHjSm(0.05, -0.65, Math.cos(a));
+      return mix(mix(c.a, c.d, 0.16 + 0.06 * t + ring), c.b || c.a, 0.48 * bel);
+    };
+    A.part('prob', [p0[0] * S, p0[1] * S, p0[2] * S], () => {
+      rr([
+        [0, hy - hb.h * 0.05, muzEndP - rostSpanP * 0.26, hb.w * 0.50, hb.h * 0.46],
+        [0, p0[1], muzEndP, hb.w * 0.45, hb.h * 0.44],
+        [0, lerp(p0[1], pMid[1], 0.48), lerp(muzEndP, pMid[2], 0.48), hb.w * 0.34, hb.h * 0.35],
+        [0, pMid[1], pMid[2], hb.w * 0.26, hb.h * 0.27],
+        [0, lerp(pMid[1], pEnd[1], 0.08), lerp(pMid[2], pEnd[2], 0.08), hb.w * 0.245, hb.h * 0.255]
+      ], 6, 9, null, { round: [0.08, 0.0], colf: pCol });
+    });
+    A.part('probTip', [pMid[0] * S, pMid[1] * S, pMid[2] * S], () => {
+      rr([
+        [0, lerp(p0[1], pMid[1], 0.86), lerp(muzEndP, pMid[2], 0.86), hb.w * 0.21, hb.h * 0.22],
+        [0, pMid[1], pMid[2], hb.w * 0.258, hb.h * 0.268],
+        [0, lerp(pMid[1], pEnd[1], 0.55), lerp(pMid[2], pEnd[2], 0.55), hb.w * 0.20, hb.h * 0.20],
+        [0, pEnd[1], pEnd[2], hb.w * 0.16, hb.h * 0.16]
+      ], 5, 8, null, { round: [0.02, 0.08], colf: pCol });
+      /* Prehensile bilobed muscular nostril tip */
+      for (const sx of [-1, 1]) {
+        el(sx * hb.w * 0.072, pEnd[1] + hb.h * 0.02, pEnd[2] + hb.w * 0.03, hb.w * 0.085, hb.h * 0.09, hb.w * 0.085, mix(c.a, c.d, 0.35), { seg: 5 });
+        elF('skin', sx * hb.w * 0.055, pEnd[1] - hb.h * 0.01, pEnd[2] + hb.w * 0.065, hb.w * 0.04, hb.h * 0.04, hb.w * 0.04, 0x180c0d, { seg: 4 });
+      }
+    });
+  } else if (o.trunks) {
+    const tr0 = [0, hy - hb.h * 0.28, hz + hb.l * 0.58];
+    A.part('prob', [tr0[0] * S, tr0[1] * S, tr0[2] * S], () => {
+      for (const s of [-1, 1]) {
+        const yEnd = clampGround(hy - o.trunks * 1.48, 0.08);
+        rr([
+          [s * hb.w * 0.38, hy - hb.h * 0.22, hz + hb.l * 0.45, o.trunks * 0.26, o.trunks * 0.24],
+          [s * hb.w * 0.76, clampGround(hy - o.trunks * 0.88, 0.14), hz + hb.l * 0.84 + o.trunks * 0.36, o.trunks * 0.18, o.trunks * 0.16],
+          [s * hb.w * 0.48, yEnd, hz + hb.l * 0.74 + o.trunks * 0.82, o.trunks * 0.08, o.trunks * 0.08]
+        ], 6, 6, null, { round: [0.08, 0.18], colf: (t, a) => mix(c.a, c.d, 0.22 + 0.2 * Math.max(0, Math.sin(t * 24))) });
+        elF('mouth', s * hb.w * 0.48, yEnd, hz + hb.l * 0.76 + o.trunks * 0.85, o.trunks * 0.055, o.trunks * 0.055, o.trunks * 0.055, 0x381618, { seg: 4 });
       }
     });
   }
-  A.anchor('lead', k.Q([0, hy, hz + hb.l])); A.anchor('headRoot', k.Q([0, hy, hz - hb.l])); A.anchor('tailRoot', k.Q([0, yb - ab.dy, -ab.z - ab.l]));
+
+  /* 7. Six Fully Socketed & Articulated Limbs: Coxal Girdle -> Humeral/Femoral Socket -> Stylopod -> Bicondylar Knee -> Zeugopod -> Carpal/Tarsal Cuff -> Connected Palm & Digits */
+  for (let i = 0; i < 6; i++) {
+    const s = (i & 1) ? -1 : 1, p = i >> 1, z0 = zPair[p], ts = torsoAt(z0);
+    const reach = R * [0.9, 1.0, 0.95][p], hbg = o.hindBig && p === 2, dg = o.digger && p === 0, mid = o.midShort && p === 1;
+    const root = [s * ts.w * 0.72, ts.y - ts.h * 0.2, z0];
+    const kh = o.knees ? Hh * o.knees : Hh;
+    const knee = hbg ? [s * 0.34 * reach, yb + Hh * 0.86, z0 - 0.34 * reach] : [s * 0.46 * reach, kh, z0 + [0.25, 0.05, -0.25][p] * reach * 0.6];
+    const footX = hbg ? s * 0.76 * reach : s * reach * (dg ? 0.72 : 0.95);
+    const footZ = hbg ? z0 - 0.68 * reach : z0 + [0.55, 0.1, -0.5][p] * reach * 0.7;
+    const m = (hbg ? 1.55 : 1) * (dg ? 2.0 : 1) * (mid ? 0.68 : 1);
+    const rHip = o.pillar ? lt * 1.28 : lt * 1.55 * m;
+    const rKnee = o.pillar ? lt * 1.06 : lt * 1.04 * m;
+    const rAnk = o.pillar ? lt * 0.92 : lt * (hasPachy ? 0.84 : 0.78) * m;
+    /* Keep ankle centre strictly >= rAnk * 1.24 above y = 0 so backward-swept hind ankles never dip below ground around the ankle curve! */
+    const ankY = Math.max(0.032, rAnk * 1.24, o.pillar ? lt * 0.54 : lt * 0.62);
+    const ankle = [footX, ankY, footZ];
+
+    /* 7a. Body-side Coxal / Scapular-Pelvic Girdle Cuff (bridged across x = 0 so it stays 100% welded to the axial thorax) */
+    rr([
+      [-s * 0.015, ts.y - ts.h * 0.02, z0, rHip * 1.16, rHip * 1.22],
+      [s * ts.w * 0.50, lerp(ts.y - ts.h * 0.06, root[1], 0.58), z0, rHip * 1.24, rHip * 1.28],
+      [root[0] + s * rHip * 0.12, root[1], z0, rHip * 1.06, rHip * 1.10]
+    ], 3, 6, null, { round: [0.12, 0.16], colf: (t, a) => mix(c.a, c.d, 0.14 + 0.22 * t) });
+
+    /* 7b. Articulated Limb Part ('leg0'..'leg5'): ONE continuous welded loft from hip -> knee -> ankle/wrist curve -> dorsal foot/palm/spade/propodus! */
+    A.part('leg' + i, [root[0] * S, root[1] * S, root[2] * S], () => {
+      if (hasChitin) {
+        elF('chitin', lerp(root[0], knee[0], 0.22), root[1] + rHip * 0.16, lerp(z0, knee[2], 0.18), rHip * 1.10, rHip * 0.72, rHip * 1.28, mix(c.a, c.m || c.d, 0.32), { seg: 5, rz: -s * 0.34 });
+      } else if (hasPachy) {
+        el(lerp(root[0], knee[0], 0.20), root[1] + rHip * 0.18, lerp(z0, knee[2], 0.18), rHip * 1.04, rHip * 0.72, rHip * 1.22, mix(c.a, c.d, 0.3), { seg: 5, rz: -s * 0.28 });
+      }
+      const thBelly = L3(root, knee, 0.38); thBelly[1] += rHip * 0.18;
+      const knIn = L3(root, knee, 0.86);
+      const knOut = L3(knee, ankle, 0.16);
+      const shBelly = L3(knee, ankle, hbg ? 0.44 : 0.36);
+      if (hbg) { shBelly[2] -= 0.08 * reach; shBelly[1] += 0.04 * reach; }
+      const ankIn = L3(knee, ankle, 0.84);
+      const shaftFam = (o.pincers && p === 0) || (!o.amb && hasChitin) ? 'chitin' : fam;
+      const baseShaft = [
+        [root[0] - s * rHip * 0.30, root[1] + rHip * 0.10, root[2], rHip * 1.06, rHip * 1.10],
+        [thBelly[0], thBelly[1], thBelly[2], rHip * (o.pillar ? 0.98 : 0.96), rHip * (o.pillar ? 0.98 : 1.08)],
+        [knIn[0], knIn[1], knIn[2], rKnee * 0.98, rKnee * 1.00],
+        [knee[0] + s * rKnee * 0.05, knee[1] + rKnee * 0.04, knee[2], rKnee * 1.12, rKnee * 1.14],
+        [knOut[0], knOut[1], knOut[2], rKnee * 0.94, rKnee * 0.96],
+        [shBelly[0], shBelly[1], shBelly[2], lerp(rKnee, rAnk, 0.42) * (o.pillar ? 1.02 : 0.98), lerp(rKnee, rAnk, 0.42)],
+        [ankIn[0], ankIn[1], ankIn[2], rAnk * 0.98, rAnk * 0.98]
+      ];
+      const limbCol = (footMix) => (t) => {
+        if (o.pillar) return mix(c.a, c.d, 0.22 + 0.26 * (Math.sin(t * 36) > 0.45 ? 1 : 0));
+        const u = Math.min(1, t / 0.72);
+        const pat = o.pat ? o.pat(lerp(root[0], ankle[0], u), lerp(root[1], ankle[1], u) - yb, lerp(root[2], ankle[2], u)) : null;
+        const baseC = pat || mix(c.a, c.d, 0.14 + 0.24 * u + (hasPachy ? 0.12 * Math.max(0, Math.sin(u * 26)) : 0));
+        const wf = Math.max(0, Math.min(1, (t - 0.64) / 0.24));
+        return wf > 0 ? mix(baseC, mix(c.a, c.d, footMix), wf * wf * (3 - 2 * wf)) : baseC;
+      };
+
+      /* Outer Chitin Femoral/Tibial Shin-Greaves (embedded flush into shin) */
+      if (hasChitin && o.amb) {
+        const gA = L3(knee, ankle, 0.18), gB = L3(knee, ankle, 0.80);
+        rrF('chitin', [
+          [gA[0] + s * rKnee * 0.12, gA[1], gA[2] + rKnee * 0.10, rKnee * 0.68, rKnee * 0.76],
+          [L3(gA, gB, 0.5)[0] + s * rAnk * 0.15, L3(gA, gB, 0.5)[1], L3(gA, gB, 0.5)[2] + rAnk * 0.12, rAnk * 0.74, rAnk * 0.82],
+          [gB[0] + s * rAnk * 0.12, gB[1], gB[2] + rAnk * 0.10, rAnk * 0.60, rAnk * 0.66]
+        ], 3, 4, mix(c.a, c.m || c.d, 0.34), { round: [0.14, 0.14] });
+      }
+
+      /* 7c. Welded Ankle-to-Metapodial Foot / Hand / Pincer / Digging Spade + Callused Pads, Knuckles & Curved Claws */
+      const isSynapsidFoot = o.pillar || hasPachy || ((fam === 'skin' || fam === 'scale') && lt >= 0.14);
+      if (o.pincers && p === 0) {
+        /* Raptorial chela: arm shaft welds continuously around wrist into swollen propodus + opposing serrated pincer blades */
+        rrF('chitin', baseShaft.concat([
+          [ankle[0], ankle[1], ankle[2], rAnk * 1.02, rAnk * 0.88],
+          [ankle[0], Math.max(lt * 1.04, ankle[1] * 0.92), ankle[2] + lt * 1.15, lt * 1.28, lt * 0.90],
+          [ankle[0], Math.max(lt * 0.92, ankle[1] * 0.86), ankle[2] + lt * 2.25, lt * 1.05, lt * 0.78]
+        ]), 12, limbNs, null, { footUp: true, round: [0.14, 0.12], colf: limbCol(0.36) });
+        rrF('chitin', [[ankle[0] + s * lt * 0.28, Math.max(lt * 0.6, ankle[1] * 0.95), ankle[2] + lt * 1.65, lt * 0.58, lt * 0.52], [ankle[0] + s * lt * 0.92, Math.max(lt * 0.48, ankle[1] * 0.88), ankle[2] + lt * 3.9, lt * 0.42, lt * 0.4], [ankle[0] + s * lt * 0.22, clampGround(ankle[1] * 0.55, 0.03), ankle[2] + lt * 5.85, lt * 0.05, lt * 0.05]], 5, 5, 0x1a1410, { round: [0.08, 0.22] });
+        rrF('chitin', [[ankle[0] - s * lt * 0.24, Math.max(lt * 0.54, ankle[1] * 0.72), ankle[2] + lt * 1.65, lt * 0.5, lt * 0.46], [ankle[0] - s * lt * 0.84, Math.max(lt * 0.44, ankle[1] * 0.76), ankle[2] + lt * 3.8, lt * 0.34, lt * 0.34], [ankle[0] - s * lt * 0.16, Math.max(lt * 0.16, ankle[1] * 0.82), ankle[2] + lt * 5.65, lt * 0.05, lt * 0.05]], 5, 5, 0x1a1410, { round: [0.08, 0.22] });
+      } else if (o.primate || o.hands) {
+        /* Grasping 4-fingered + opposable-pollex hand: forearm/tibia curves seamlessly through carpal/tarsal heel into palm (zero cone tip!) */
+        const pMidY = Math.max(0.024, lt * 0.46), kZ = ankle[2] + lt * 1.45, padDark = 0x1c1512;
+        rrF(shaftFam, baseShaft.concat([
+          [ankle[0], ankY * 1.04, ankle[2] - rAnk * 0.02, rAnk * 0.96, rAnk * 0.74],
+          [ankle[0], Math.max(pMidY * 1.32, rAnk * 0.68, lerp(ankY, pMidY, 0.54)), ankle[2] + lt * 0.56, lerp(rAnk, lt * 1.08, 0.62), Math.min(pMidY * 0.92, lt * 0.42)],
+          [ankle[0], pMidY, kZ + lt * 0.26, lt * 1.12, Math.min(pMidY * 0.80, lt * 0.34)]
+        ]), 13, limbNs, null, { footUp: true, round: [0.14, 0.10], colf: limbCol(0.44) });
+        elF('skin', ankle[0], Math.max(0.011, pMidY * 0.40), ankle[2] + lt * 0.88, lt * 0.94, Math.max(0.011, lt * 0.16), lt * 0.88, padDark, { seg: 5 });
+        /* Inner-medial opposable pollex / grasping thumb + 1-piece curved hook-claw */
+        const thX = ankle[0] - s * lt * 0.84, thZ = ankle[2] + lt * 1.62, thY = Math.max(0.018, pMidY * 0.85);
+        rr([
+          [ankle[0] - s * lt * 0.34, pMidY, ankle[2] + lt * 0.66, lt * 0.30, lt * 0.25],
+          [lerp(ankle[0] - s * lt * 0.34, thX, 0.58), thY + lt * 0.10, lerp(ankle[2] + lt * 0.66, thZ, 0.58), lt * 0.22, lt * 0.20],
+          [thX, thY, thZ, lt * 0.15, lt * 0.15]
+        ], 3, 4, mix(c.a, c.d, 0.50), { round: [0.06, 0.08] });
+        rrF('horn', [
+          [thX, thY, thZ - lt * 0.10, lt * 0.13, lt * 0.13],
+          [thX - s * lt * 0.11, Math.max(0.008, thY * 0.55), thZ + lt * 0.48, lt * 0.08, lt * 0.08],
+          [thX - s * lt * 0.03, 0.005, thZ + lt * 0.86, 0.003, 0.003]
+        ], 4, 4, 0x1a130e, { round: [0.04, 0.18] });
+        for (let d = -1.5; d <= 1.5; d += 1) {
+          const kx = ankle[0] + d * lt * 0.50, tx = ankle[0] + d * lt * 0.68, fReach = (Math.abs(d) < 1 ? 4.65 : 4.25) * lt;
+          const midKn = [lerp(kx, tx, 0.55), pMidY + lt * 0.30, ankle[2] + fReach * 0.66];
+          const tipF = [tx, Math.max(0.018, lt * 0.24), ankle[2] + fReach];
+          rr([
+            [kx * 0.40 + ankle[0] * 0.60, pMidY, ankle[2] + lt * 0.72, lt * 0.28, lt * 0.24],
+            [kx, pMidY + lt * 0.05, kZ, lt * 0.26, lt * 0.25],
+            [midKn[0], midKn[1], midKn[2], lt * 0.21, lt * 0.20],
+            [tipF[0], tipF[1], tipF[2], lt * 0.15, lt * 0.15]
+          ], 4, 4, mix(c.a, c.d, 0.52), { round: [0.06, 0.08] });
+          elF('skin', kx, Math.max(0.009, pMidY * 0.35), kZ, lt * 0.21, Math.max(0.009, lt * 0.11), lt * 0.26, padDark, { seg: 4 });
+          rrF('horn', [
+            [tipF[0], tipF[1], tipF[2] - lt * 0.16, lt * 0.135, lt * 0.135],
+            [tx, Math.max(0.014, lt * 0.20), tipF[2] + lt * 0.52, lt * 0.085, lt * 0.085],
+            [tx, 0.005, tipF[2] + lt * 1.08, 0.003, 0.003]
+          ], 4, 4, 0x1a130e, { round: [0.04, 0.18] });
+        }
+      } else if (dg) {
+        /* Fossorial spade-paw: foreleg welds seamlessly around wrist into broad reinforced metacarpal shovel + 4 curved 'horn' digging claws */
+        const pW = lt * 1.15 * m * 0.64, pY = Math.max(0.028, lt * 0.50);
+        rrF(shaftFam, baseShaft.concat([
+          [ankle[0], ankY * 1.04, ankle[2] - rAnk * 0.02, rAnk * 0.96, rAnk * 0.74],
+          [ankle[0], Math.max(pY + lt * 0.14, rAnk * 0.72), ankle[2] + lt * 0.62, lerp(rAnk, pW, 0.62), Math.min(pY * 0.92, lt * 0.42)],
+          [ankle[0], pY, ankle[2] + lt * 1.55, pW * 1.08, Math.min(pY * 0.80, lt * 0.34)]
+        ]), 12, limbNs, null, { footUp: true, round: [0.14, 0.10], colf: limbCol(0.42) });
+        elF('skin', ankle[0], 0.013, ankle[2] + lt * 0.92, pW * 0.92, 0.013, lt * 0.88, 0x1c1512, { seg: 5 });
+        for (let di = 0; di < 4; di++) {
+          const u = (di - 1.5) / 1.5, cScale = Math.abs(u) < 0.8 ? 1.0 : 0.78;
+          const cx0 = ankle[0] + u * pW * 0.68, cx1 = ankle[0] + u * pW * 0.86;
+          el(cx0, pY + lt * 0.06, ankle[2] + lt * 1.36, lt * 0.34 * cScale, lt * 0.28 * cScale, lt * 0.32, mix(c.a, c.d, 0.52), { seg: 4 });
+          rrF('horn', [
+            [cx0, pY, ankle[2] + lt * 1.12, lt * 0.34 * cScale, lt * 0.28 * cScale],
+            [lerp(cx0, cx1, 0.55), Math.max(lt * 0.24, pY * 0.80), ankle[2] + lt * (1.15 + 1.55 * cScale), lt * 0.24 * cScale, lt * 0.20 * cScale],
+            [cx1, 0.008, ankle[2] + lt * (1.15 + 3.05 * cScale), lt * 0.055, 0.006]
+          ], 4, 5, 0x1e1712, { round: [0.08, 0.2] });
+        }
+      } else if (isSynapsidFoot) {
+        /* Pachyderm / Synapsid Heavy Foot (burden-beast, frost-trunker, scytheback, ember-bull, halite-sifter): leg shaft flares seamlessly into broad synapsid cushion + nail-hooves */
+        const fW = rAnk * 1.36, fL = rAnk * 1.54, soleH = Math.max(0.024, Math.min(ankY * 0.56, rAnk * 0.54));
+        rrF(shaftFam, baseShaft.concat([
+          [ankle[0], ankY * 1.06, ankle[2] - rAnk * 0.02, rAnk * 0.98, rAnk * 0.74],
+          [ankle[0], Math.max(soleH * 1.36, rAnk * 0.76), ankle[2] + fL * 0.30, lerp(rAnk, fW, 0.60), soleH * 0.88],
+          [ankle[0], Math.max(soleH * 0.96, rAnk * 0.52), ankle[2] + fL * 0.88, fW * 0.92, soleH * 0.70]
+        ]), 12, limbNs, null, { footUp: true, round: [0.14, 0.12], colf: limbCol(0.38) });
+        elF('skin', ankle[0], soleH * 0.24, ankle[2] + fL * 0.34, fW * 1.00, soleH * 0.24, fL * 0.78, mix(c.d, 0x181310, 0.52), { seg: 6 });
+        const nToes = (fam === 'skin' && !o.pillar) ? 4 : 3;
+        for (let ti = 0; ti < nToes; ti++) {
+          const u = (ti - (nToes - 1) * 0.5) / ((nToes - 1) * 0.5);
+          const nx = ankle[0] + u * fW * 0.62, nz = ankle[2] + fL * (0.88 - 0.18 * u * u), tw = fW * (nToes === 4 ? 0.24 : 0.29);
+          el(nx * 0.84 + ankle[0] * 0.16, soleH * 0.80, nz - fL * 0.28, tw * 1.14, soleH * 0.58, fL * 0.30, mix(c.a, c.d, 0.46), { seg: 4 });
+          rrF('hoof', [
+            [nx * 0.84 + ankle[0] * 0.16, soleH * 0.80, nz - fL * 0.38, tw * 1.05, soleH * 0.60],
+            [nx, soleH * 0.52, nz + fL * 0.04, tw * 0.92, soleH * 0.44],
+            [nx + u * fW * 0.05, Math.max(0.008, soleH * 0.18), nz + fL * 0.28, tw * 0.62, Math.max(0.007, soleH * 0.16)]
+          ], 3, 5, 0x261e18, { round: [0.1, 0.18] });
+        }
+      } else {
+        /* Cursorial / Chitinous Tarsal Foot (dune-runner, cinder-crawler, dunewalker): tibia welds seamlessly around ankle into tarsus + 3 toes + curved claws */
+        const fW = Math.max(rAnk * 1.16, lt * 1.04), soleH = Math.max(0.018, Math.min(ankY * 0.52, lt * 0.44)), kZ = ankle[2] + lt * 1.18;
+        rrF(shaftFam, baseShaft.concat([
+          [ankle[0], ankY * 1.06, ankle[2] - rAnk * 0.02, rAnk * 0.96, rAnk * 0.74],
+          [ankle[0], Math.max(soleH * 1.32, rAnk * 0.72), ankle[2] + lt * 0.45, lerp(rAnk, fW, 0.58), soleH * 0.86],
+          [ankle[0], Math.max(soleH * 0.94, rAnk * 0.48), kZ, fW * 0.96, soleH * 0.68]
+        ]), 12, limbNs, null, { footUp: true, round: [0.14, 0.10], colf: limbCol(0.38) });
+        elF('skin', ankle[0], Math.max(0.008, soleH * 0.28), ankle[2] + lt * 0.60, fW * 0.92, Math.max(0.008, soleH * 0.28), lt * 0.78, 0x1b1512, { seg: 5 });
+        for (let d = -1; d <= 1; d++) {
+          const tx0 = ankle[0] + d * fW * 0.48, tx1 = ankle[0] + d * fW * 0.68, extra = d === 0 ? lt * 0.32 : 0;
+          const knT = [lerp(tx0, tx1, 0.52), soleH * 0.68, kZ + lt * 0.46 + extra * 0.45];
+          const tipT = [lerp(tx0, tx1, 0.82), soleH * 0.44, kZ + lt * 0.88 + extra * 0.75];
+          rrF(shaftFam, [
+            [tx0, soleH * 0.80, kZ - lt * 0.34, lt * 0.29, soleH * 0.62],
+            [knT[0], knT[1], knT[2], lt * 0.23, soleH * 0.50],
+            [tipT[0], tipT[1], tipT[2], lt * 0.17, soleH * 0.36]
+          ], 3, 4, mix(c.a, c.d, 0.46), { round: [0.06, 0.10] });
+          rrF(hasChitin ? 'chitin' : 'horn', [
+            [tipT[0], tipT[1], tipT[2] - lt * 0.12, lt * 0.16, lt * 0.15],
+            [tx1, Math.max(0.010, soleH * 0.30), kZ + lt * 1.18 + extra * 0.9, lt * 0.095, lt * 0.095],
+            [tx1 + d * lt * 0.06, 0.005, kZ + lt * 1.48 + extra, 0.003, 0.003]
+          ], 4, 4, 0x1a130e, { round: [0.04, 0.18] });
+        }
+        /* Rooted posterior tarsal / calcaneal spur */
+        const spY = Math.max(0.010, o.hook == null ? soleH * 0.32 : o.hook);
+        coF(hasChitin ? 'chitin' : 'horn', [ankle[0], ankY * 0.56, ankle[2] - rAnk * 0.08], [ankle[0], spY, ankle[2] - rAnk * 0.58 - (o.hook == null ? lt * 0.32 : o.hook * 0.35)], lt * 0.24, 0.003, 0x1a1410, 4);
+      }
+    });
+  }
+  A.anchor('lead', k.Q([0, hy, hz + hb.l])); A.anchor('headRoot', k.Q([0, hy, headPivZ])); A.anchor('tailRoot', k.Q([0, yb - ab.dy, -ab.z - ab.l]));
 }
 const FA_WD_HX = { legs: 6, gait: { type: 'hexapod', freq: 1.4, stride: 0.4 }, hexs: 1 };
 faWdAnimal(Object.assign({}, FA_WD_HX, { biomes: ['sedesert', 'eastabyss', 'ebadlands'], koppen: ['BWh', 'BSh', 'BWk'], aridity: ['arid', 'semiarid'], climate: ['tropic', 'temperate'], key: 'dune-runner', name: 'Dune runner', kind: faWdHex, dim: [2.20, 2.91, 1.30], mass: 90, meat: 30, extra: { chitin: { amount: 4, note: 'a long-legged beetle\'s plates: light, pale, sun-reflecting' } }, tags: { diet: 'omnivore', feeding: 'mixed', temperament: 'skittish', activity: 'diurnal', habitat: ['ground'], locomotion: ['walks', 'runs'] },
   note: 'a long-legged, pale, narrow-bodied runner the size of a pony that crosses the open dunes on stilt limbs at noon, hunting lizards and carrion; the long limbs lift it off the hot sand', herd: 'alone, or a few on a carcass', life: [1, 6, 80, 40], speed: { walk: 1.5, run: 14 }, flee: 12, aggr: 0.3, gait: { type: 'hexapod', freq: 2.4, stride: 0.6 }, grazePitch: 0.1,
-  spec: { stock: 1.4, amb: true, fam: 'sleek', yb: 1.0, th: { w: 0.17, h: 0.15, l: 0.28 }, ab: { w: 0.15, h: 0.13, l: 0.4, z: 0.38, dy: 0.04 }, hd: { w: 0.12, h: 0.1, l: 0.16 }, tail: { len: 0.9 }, R: 0.78, Hh: 1.1, lt: 0.046, pat: (x, y, z) => (Math.abs(x) < 0.02 && z < 0 ? 0x6a4a28 : null) },
+  spec: { stock: 1.4, amb: true, chitinArmor: true, frillStyle: 'crest', fam: 'sleek', yb: 1.0, th: { w: 0.17, h: 0.15, l: 0.28 }, ab: { w: 0.15, h: 0.13, l: 0.4, z: 0.38, dy: 0.04 }, hd: { w: 0.12, h: 0.1, l: 0.16 }, tail: { len: 0.9 }, R: 0.78, Hh: 1.1, lt: 0.046, pat: (x, y, z) => (Math.abs(x) < 0.02 && z < 0 ? 0x6a4a28 : null) },
   variants: [['sand', { a: 0xd8c088, b: 0xf0e4c0, m: 0xe8d8a8, d: 0x8a6a38 }], ['pale', { a: 0xe8dcc0, b: 0xf6f0e0, m: 0xf0e8d0, d: 0xa88a58 }], ['rust', { a: 0xb86a38, b: 0xe0b890, m: 0xc88a58, d: 0x6a3418 }]] }));
 faWdAnimal(Object.assign({}, FA_WD_HX, { biomes: ['xanadu', 'ehighlands', 'nhighlands'], koppen: ['ET', 'Dfc', 'BSk'], aridity: ['semiarid', 'subhumid'], climate: ['cold'], key: 'frost-trunker', name: 'Frost trunker', kind: faWdHex, dim: [1.6, 2.0, 1.0], mass: 160, meat: 60, hide: 0, extra: { wool: { amount: 3, note: 'the fur-like hairs: felted into the plateau tents' } }, tags: { diet: 'herbivore', feeding: 'browser', temperament: 'docile', activity: 'diurnal', habitat: ['ground', 'rock'], locomotion: ['walks'] },
   note: 'a stocky, furred, long-snouted grazer of the cold plateaus, its pale coat thick as a yak\'s; it gnaws cushion-plants and lichen with its flexible snout and shelters in the snow', herd: 'bands of a dozen', life: [3, 15, 30, 90], speed: { walk: 0.6, run: 3 }, flee: 5, aggr: 0.1, gait: { type: 'hexapod', freq: 1.0, stride: 0.25 }, grazePitch: 0.5,
-  spec: { stock: 1.05, amb: true, fam: 'shag', yb: 0.6, th: { w: 0.32, h: 0.28, l: 0.36 }, ab: { w: 0.36, h: 0.3, l: 0.5, z: 0.42, dy: 0.02 }, hd: { w: 0.18, h: 0.16, l: 0.2 }, snout: 0.55, R: 0.7, Hh: 0.55, lt: 0.06, shellDome: true },
+  spec: { stock: 1.05, amb: true, pachy: true, frillStyle: 'mane', fam: 'shag', yb: 0.6, th: { w: 0.32, h: 0.28, l: 0.36 }, ab: { w: 0.36, h: 0.3, l: 0.5, z: 0.42, dy: 0.02 }, hd: { w: 0.18, h: 0.16, l: 0.2 }, snout: 0.55, R: 0.7, Hh: 0.55, lt: 0.06, shellDome: true },
   variants: [['white', { a: 0xe8e6de, b: 0xf6f4ee, m: 0xc8c4b8, d: 0x9a968a }], ['grey', { a: 0xa8a49a, b: 0xd0ccc0, m: 0x8a867a, d: 0x5a564c }], ['brown', { a: 0x8a6a48, b: 0xc8a880, m: 0x6a4a2c, d: 0x3a2814 }]] }));
 faWdAnimal(Object.assign({}, FA_WD_HX, { biomes: ['swlowlands', 'hyperjungle', 'nwlowlands'], koppen: ['Af', 'Am', 'Cfa'], aridity: ['humid'], climate: ['tropic', 'hypertropic', 'temperate'], key: 'marsh-strider', name: 'Marsh strider', kind: faWdHex, dim: [3.06, 3.25, 1.73], mass: 12, tags: { riparian: 'riparian', diet: 'carnivore', feeding: 'predator', temperament: 'wary', activity: 'cathemeral', habitat: ['water', 'marsh', 'shallows'], locomotion: ['walks'] }, sch: 'hunt',
   note: 'a gaunt, long-limbed wader of the Dalab marshes and the hyperjungle\'s backwaters, skating and wading the shallows on six slender limbs; it takes drowning insects and small fish', herd: 'a raft of a dozen on a pool', life: [0.3, 1, 200, 30], speed: { walk: 1.0, run: 6 }, flee: 8, aggr: 0.4, gait: { type: 'centaur', freq: 1.6, stride: 0.6 }, grazePitch: 0.1,
@@ -782,7 +2003,7 @@ faWdAnimal(Object.assign({}, FA_WD_HX, { biomes: ['rift', 'throne'], koppen: ['X
   variants: [['pale', { a: 0xe0d8c0, b: 0xf0ead8, m: 0xd0c8a8, d: 0x9a9070 }], ['tan', { a: 0xb8a078, b: 0xd8c8a0, m: 0xa89068, d: 0x6a583a }], ['violet', { a: 0x9a8ab0, b: 0xc8c0d8, m: 0x8a7aa0, d: 0x4a3a60 }]] }));
 faWdAnimal(Object.assign({}, FA_WD_HX, { biomes: ['throne', 'geyser', 'crater-drylands'], koppen: ['H', 'BSh', 'Aw'], aridity: ['semiarid', 'arid'], climate: ['tropic', 'temperate'], key: 'cinder-crawler', name: 'Cinder crawler', kind: faWdHex, dim: [1.60, 2.50, 0.83], mass: 55, meat: 0, extra: { chitin: { amount: 5, note: 'heat-hardened plates: the vent-folk\'s furnace tools' } }, tags: { diet: 'omnivore', feeding: 'scavenger', temperament: 'wary', activity: 'cathemeral', habitat: ['rock', 'ground'], locomotion: ['walks', 'runs'] },
   note: 'a flat, black, armoured crawler as big as a dog that lives on the warm flows and the vent country, its plates cracked with orange where the heat shows through; it scavenges everything the eruptions kill', herd: 'swarms of a hundred round a fresh vent', life: [1, 8, 40, 30], speed: { walk: 1.2, run: 10 }, flee: 8, aggr: 0.2, gait: { type: 'centaur', freq: 2.2, stride: 0.5 }, grazePitch: 0.2,
-  spec: { stock: 1.2, amb: true, fam: 'scale', yb: 0.4, th: { w: 0.3, h: 0.1, l: 0.4 }, ab: { w: 0.32, h: 0.1, l: 0.5, z: 0.45, dy: 0.0 }, hd: { w: 0.14, h: 0.08, l: 0.14 }, tail: { len: 0.7 }, R: 0.8, Hh: 0.4, lt: 0.035, pat: (x, y, z) => (faNoise(x * 14, y * 14, z * 14) > 0.7 ? 0xff7a2a : null) },
+  spec: { stock: 1.2, amb: true, chitinArmor: true, emberSeams: 0xff6a1e, fam: 'scale', yb: 0.4, th: { w: 0.3, h: 0.1, l: 0.4 }, ab: { w: 0.32, h: 0.1, l: 0.5, z: 0.45, dy: 0.0 }, hd: { w: 0.14, h: 0.08, l: 0.14 }, tail: { len: 0.7 }, R: 0.8, Hh: 0.4, lt: 0.035, pat: (x, y, z) => (faNoise(x * 14, y * 14, z * 14) > 0.7 ? 0xff7a2a : null) },
   variants: [['black, orange-cracked', { a: 0x1e1a18, b: 0x3a322e, m: 0x2a2420, d: 0x0e0c0a }], ['dark red', { a: 0x4a1c14, b: 0x6a3024, m: 0x5a2418, d: 0x1c0a06 }]] }));
 faWdAnimal(Object.assign({}, FA_WD_HX, { biomes: ['nwlowlands', 'swbay', 'nhighlands'], koppen: ['Cfb', 'Aw', 'Dfb'], aridity: ['subhumid'], climate: ['temperate', 'tropic'], key: 'plains-hopper', name: 'Plains hopper', kind: faWdHex, dim: [1.59, 2.80, 1.58], mass: 40, meat: 18, tags: { diet: 'herbivore', feeding: 'grazer', temperament: 'skittish', activity: 'diurnal', habitat: ['ground'], locomotion: ['walks', 'leaps'] },
   note: 'a pony-sized, long-legged grazer of the plains, leaping fifteen metres on its jumping hind limbs; the herders burn the stubble to deny it the pasture', herd: 'swarms of a hundred', life: [0.5, 3, 150, 30], speed: { walk: 1.0, run: 9 }, flee: 15, aggr: 0.1, gait: { type: 'centaur', freq: 1.6, stride: 0.5 }, grazePitch: 0.6,
@@ -790,11 +2011,11 @@ faWdAnimal(Object.assign({}, FA_WD_HX, { biomes: ['nwlowlands', 'swbay', 'nhighl
   variants: [['green', { a: 0x6a9a3a, b: 0xc8e090, m: 0x8aba4a, d: 0x2a4a1a }], ['straw', { a: 0xb8a060, b: 0xe8dca8, m: 0xc8b070, d: 0x6a5a28 }], ['brown', { a: 0x7a5a38, b: 0xb8a078, m: 0x8a6a44, d: 0x3a2a14 }]] }));
 faWdAnimal(Object.assign({}, FA_WD_HX, { biomes: ['ringsea', 'swbay', 'nwbay'], koppen: ['Af', 'Am', 'Cfb'], aridity: ['humid'], climate: ['tropic', 'temperate'], key: 'tide-crawler', name: 'Tide crawler', kind: faWdHex, dim: [1.4, 2.2, 0.7], mass: 50, meat: 20, tags: { riparian: 'both', diet: 'omnivore', feeding: 'scavenger', temperament: 'wary', activity: 'cathemeral', habitat: ['shallows', 'rock', 'ground'], locomotion: ['walks', 'swims'] }, sch: 'swim',
   note: 'a barnacle-crusted, dome-shelled crawler of the Ring Sea\'s rocky shores, grazing the tide-line wrack and holding its breath under the waves; the shell is a rock pool in miniature', herd: 'a hundred to a rock', life: [2, 12, 50, 40], speed: { walk: 0.6, run: 3 }, flee: 4, aggr: 0.1, gait: { type: 'centaur', freq: 1.4, stride: 0.3 }, grazePitch: 0.3, data: { swim: { freq: 0.8, amp: 0.1, axis: 'x' } },
-  spec: { stock: 1.15, amb: true, fam: 'scale', yb: 0.4, th: { w: 0.26, h: 0.18, l: 0.34 }, ab: { w: 0.3, h: 0.2, l: 0.45, z: 0.4, dy: 0.0 }, hd: { w: 0.14, h: 0.1, l: 0.14 }, tail: { len: 0.4 }, R: 0.7, Hh: 0.35, lt: 0.04, shellDome: true, pat: (x, y, z) => (faNoise(x * 18, y * 18, z * 18) > 0.66 ? 0xe8e4d8 : null) },
+  spec: { stock: 1.15, amb: true, chitinArmor: true, fam: 'scale', yb: 0.4, th: { w: 0.26, h: 0.18, l: 0.34 }, ab: { w: 0.3, h: 0.2, l: 0.45, z: 0.4, dy: 0.0 }, hd: { w: 0.14, h: 0.1, l: 0.14 }, tail: { len: 0.4 }, R: 0.7, Hh: 0.35, lt: 0.04, shellDome: true, pat: (x, y, z) => (faNoise(x * 18, y * 18, z * 18) > 0.66 ? 0xe8e4d8 : null) },
   variants: [['slate', { a: 0x3a4650, b: 0x6a7884, m: 0x4a5864, d: 0x1a242c }], ['green', { a: 0x3a5a48, b: 0x6a8a78, m: 0x4a6a58, d: 0x1a3024 }], ['brown', { a: 0x5a4a38, b: 0x8a7a68, m: 0x6a5a48, d: 0x2a2014 }]] }));
 faWdAnimal(Object.assign({}, FA_WD_HX, { biomes: ['ebadlands', 'sedesert', 'crater-drylands'], koppen: ['BSk', 'BWk', 'BSh'], aridity: ['arid', 'semiarid'], climate: ['temperate'], key: 'badland-digger', name: 'Badland digger', kind: faWdHex, dim: [1.40, 2.29, 0.90], mass: 60, meat: 22, tags: { diet: 'omnivore', feeding: 'detritivore', temperament: 'defensive', activity: 'nocturnal', habitat: ['burrow', 'ground', 'rock'], locomotion: ['walks', 'burrows'] },
   note: 'a furred, spade-handed burrower the size of a badger, tunnelling the badland clay for roots and grubs and surfacing at night; its burrows undermine the scarps', herd: 'alone, a burrow to a digger', life: [1, 6, 100, 30], speed: { walk: 0.6, run: 4 }, flee: 3, aggr: 0.4, gait: { type: 'hexapod', freq: 1.4, stride: 0.3 }, grazePitch: 0.3,
-  spec: { stock: 1.1, amb: true, fam: 'coat', yb: 0.5, th: { w: 0.26, h: 0.24, l: 0.5 }, ab: { w: 0.24, h: 0.2, l: 0.5, z: 0.5, dy: 0.02 }, hd: { w: 0.13, h: 0.12, l: 0.16 }, snout: 0.35, R: 0.6, Hh: 0.4, lt: 0.035, digger: true },
+  spec: { stock: 1.1, amb: true, chitinArmor: true, pachy: true, fam: 'coat', yb: 0.5, th: { w: 0.26, h: 0.24, l: 0.5 }, ab: { w: 0.24, h: 0.2, l: 0.5, z: 0.5, dy: 0.02 }, hd: { w: 0.13, h: 0.12, l: 0.16 }, snout: 0.35, R: 0.6, Hh: 0.4, lt: 0.035, digger: true },
   variants: [['clay brown', { a: 0x7a5a38, b: 0xa88858, m: 0x4a3418, d: 0x3a2814 }], ['grey', { a: 0x6a6860, b: 0x9a988c, m: 0x3a3830, d: 0x2a2820 }], ['red clay', { a: 0x8a4a30, b: 0xb88868, m: 0x4a2014, d: 0x3a1a10 }]] }));
 
 /* ---------------------------------------------------------------- hexapods after the reference plates (2026-10-13): five large forms */
@@ -893,16 +2114,32 @@ function faWdGlider(A, o) {
   const belly = (a, up) => mix(c.a, c.b, faHjSm(0.1, -0.6, up));
   faHjRows(A, 'scale', R([[0, yb - 0.03, -0.72, 0.09, 0.09], [0, yb, -0.38, 0.19, 0.19], [0, yb + 0.02, 0.0, 0.24, 0.25], [0, yb + 0.04, 0.34, 0.2, 0.22], [0, yb + 0.07, 0.56, 0.12, 0.14]]), 16, 18, null, { round: [0.05, 0.12], colf: (t, a, q) => (faNoise(q[0] / S * 8, q[1] / S * 8, q[2] / S * 8) > 0.64 ? mix(c.a, c.d, 0.7) : belly(a, Math.cos(a))) });
   A.part('head', [0, (yb + 0.1) * S, 0.52 * S], () => {
-    faHjRows(A, 'scale', R([[0, yb + 0.1, 0.5, 0.1, 0.11], [0, yb + 0.1, 0.68, 0.12, 0.1], [0, yb + 0.06, 0.9, 0.085, 0.07], [0, yb + 0.03, 1.04, 0.045, 0.04]]), 10, 12, null, { round: [0, 0.2], colf: (t, a) => mix(c.a, c.b, 0.5 * faHjSm(0.0, -0.8, Math.cos(a))) });
-    el(0, yb + 0.02, 0.98, 0.07, 0.014, 0.1, 0x1a1210, { seg: 8 });                                                       /* the mouth line */
+    A.sculptSkull('scale', {
+      S: S, nt: 12, ns: 14, nTop: 2.55, lipFrac: 0.24, rictusT: 0.28, round: [0.08, 0.16],
+      stations: [
+        [0.48, 0.095, yb + 0.20, yb - 0.01],
+        [0.66, 0.122, yb + 0.21, yb - 0.01],
+        [0.82, 0.102, yb + 0.17, yb + 0.00],
+        [0.95, 0.074, yb + 0.12, yb + 0.005],
+        [1.04, 0.046, yb + 0.08, yb + 0.01]
+      ],
+      eye: [0.084, yb + 0.145, 0.74, 0.030], gaze: [0.68, 0.08, 0.73], eyeTilt: 0.14, brow: 0.42, jugal: 0.20, liner: 0.52,
+      nostril: [0.020, yb + 0.075, 1.02, 0.014],
+      colf: (t, a) => mix(c.a, c.b, 0.52 * faHjSm(0.05, -0.8, Math.cos(a)))
+    });
+    A.sculptEyes('scale', {
+      S: S, eye: [0.084, yb + 0.145, 0.74, 0.030], gaze: [0.68, 0.08, 0.73], eyeTilt: 0.14,
+      iris: o.eyeC == null ? 0xe8c030 : o.eyeC, sclera: 0x16100a, pupil: 'slit',
+      lidTop: mix(c.a, c.d, 0.48), lidBot: mix(c.a, c.d, 0.34)
+    });
+    A.ellip('mouth', 0, (yb + 0.018) * S, 0.92 * S, 0.058 * S, 0.012 * S, 0.11 * S, 0x561a1e, { seg: 7 });
     for (const s of [-1, 1]) {
-      co([s * 0.045, yb + 0.02, 0.97], [s * 0.05, yb - 0.13, 1.0], 0.016, 0.002, 0xf6f0e0, 'horn');                       /* the long upper canines */
-      co([s * 0.04, yb + 0.0, 1.0], [s * 0.045, yb + 0.12, 1.02], 0.011, 0.002, 0xf6f0e0, 'horn');                         /* the lower canines, closing outside the lip */
-      for (let q = 0; q < 4; q++) co([s * 0.05, yb + 0.02, 0.76 + q * 0.05], [s * 0.05, yb - 0.025, 0.77 + q * 0.05], 0.007, 0.001, 0xe8e0c8, 'horn');
-      el(s * 0.075, yb + 0.17, 0.74, 0.04, 0.04, 0.04, 0x16100a, { seg: 8 }); el(s * 0.08, yb + 0.175, 0.77, 0.022, 0.022, 0.016, o.eyeC == null ? 0xe8c030 : o.eyeC, { seg: 6 });
-      el(s * 0.02, yb + 0.1, 1.04, 0.012, 0.01, 0.01, 0x120c0a, { seg: 5 });
+      co([s * 0.044, yb + 0.02, 0.97], [s * 0.048, yb - 0.125, 1.0], 0.015, 0.002, 0xf6f0e0, 'horn');
+      co([s * 0.038, yb + 0.0, 1.0], [s * 0.043, yb + 0.115, 1.02], 0.010, 0.002, 0xf6f0e0, 'horn');
+      for (let q = 0; q < 4; q++) co([s * 0.048, yb + 0.02, 0.76 + q * 0.05], [s * 0.048, yb - 0.025, 0.77 + q * 0.05], 0.007, 0.001, 0xe8e0c8, 'horn');
+      el(s * 0.02, yb + 0.072, 1.035, 0.010, 0.008, 0.009, 0x120c0a, { seg: 5 });
     }
-    for (let q = 0; q < 3; q++) co([0, yb + 0.2, 0.58 - q * 0.08], [0, yb + 0.32 - q * 0.04, 0.52 - q * 0.1], 0.02, 0.003, mix(c.m || c.d, c.a, 0.4), 'horn');   /* a low crest */
+    for (let q = 0; q < 3; q++) co([0, yb + 0.19, 0.58 - q * 0.08], [0, yb + 0.31 - q * 0.04, 0.52 - q * 0.1], 0.02, 0.003, mix(c.m || c.d, c.a, 0.4), 'horn');
   });
   for (const s of [-1, 1]) A.part(s > 0 ? 'earL' : 'earR', [s * 0.08 * S, (yb + 0.2) * S, 0.5 * S], () => faHjPlate(A, 'membrane', (u, w) => [s * (0.08 + 0.2 * u * (1 - 0.5 * w)) * S, (yb + 0.2 + 0.4 * w * (1 - 0.3 * u)) * S, (0.5 - 0.1 * u - 0.05 * w) * S], () => [0.006 * S, 0.006 * S], 6, 6, (u, w) => mix(c.m || c.a, c.a, 0.5 * w)));
   /* a bat's wing is panels of membrane between bones: the propatagium (neck to wrist), a dactylopatagium between each pair of fingers, scalloped, and a plagiopatagium from the last finger

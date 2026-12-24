@@ -4,13 +4,13 @@
  "size": 512,
  "families": {
   "ground.brown_mud_02": {
-   "lib": "ground.brown_mud_02",
+   "lib": "ground.brine.mud",
    "scale": [
     2.6,
     2.6
    ],
    "tint": {
-    "keep": 0.75,
+    "keep": 0.9,
     "mean": null
    },
    "roughLift": 0.3,
@@ -293,6 +293,17 @@
     0.337
    ],
    "base": "top"
+  },
+  "sulfide.chimney": {
+   "lib": "rock.sulfide.chimney",
+   "scale": [
+    1,
+    1
+   ],
+   "tint": {
+    "keep": 0.35,
+    "mean": 0.78
+   }
   }
  }
 }

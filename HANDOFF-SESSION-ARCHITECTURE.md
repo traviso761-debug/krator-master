@@ -649,6 +649,113 @@ through their domain session's brief.
 - The arc lane takes jobs beside rtx (the owner, 2026-12-08: "we can also use arc lane"): `harness.py lock --lane arc` with
   `KRATOR_GPU_LANE=arc`; to move a queued job, stop its waiter and requeue it on arc.
 - A "ready to merge" message says how the owner opens the work (which scene, page or flag).
+
+**From the 2026-12-16 sweep** (`SWEEP-2026-12-16.md`):
+
+*Committing in a shared checkout.*
+- `tools/commit.py` commits whatever is staged, including another session's staging: fd99774b3 (bandit outfits) swept in
+  32 staged files (a Twins merge resolution), and d540e2d31 (the fx-shaders merge) swept in civic-orders files. Abort unless
+  the index is empty before you stage; stage explicit paths; compare `git diff --cached --name-only` with your list (after
+  `git merge --no-commit`, with the merge's own files, `git diff --name-only <merge-base> <branch>`) and abort on anything
+  extra; grep the staged diff for the secret pattern; stage, check and commit in one command. (sweep 2026-12-16,
+  bandit-outfits, rebuild-triage, integration)
+- Other sessions' merges and aborts reset uncommitted edits: the kit-port session lost five files twice (12-14, 23:09-23:12)
+  and the water rollout 15 edits; both replayed them from the transcript. Commit after each change and before any long run.
+  (sweep 2026-12-16, kit-ports, water-rollout)
+- `.git/index.lock` held by another session's git clears in about a minute: wait and retry. In a worktree the lock is in its
+  gitdir (`krator-master/.git/worktrees/krator-stage8/`), not in `krator-stage8/.git`. (sweep 2026-12-16, bandit-props)
+- Before a hand-off, look for stray root files (`git status --short | Select-String '^\?\? [^/]+$'`): a helper's
+  output-redirection slip left an empty `build_outlaw_trailside_kits.py` in the repo root. (sweep 2026-12-16, bandit-props)
+- Detect a file's line ending before a scripted edit: Python `open(p, 'w')` writes CRLF on Windows, while the water files
+  are LF. Write with `newline=''` or bytes (godot-worldbuilding pitfalls §42). (sweep 2026-12-16, rebuild-triage, water-rollout)
+
+*Merging.*
+- Preview a merge without touching the tree: `git merge-tree --write-tree --name-only HEAD <branch>` (exit 0 = clean), plus an
+  overlap check of the branch's files against `git status --porcelain`. (sweep 2026-12-16, integration)
+- "Is this branch already in?" by content, not subject: `git cherry HEAD <branch>`, and per file `git rev-parse <branch>:<f>`
+  against `HEAD:<f>`. claude/bandit-outfits' W0-W3a had landed squashed as ec3ce2c38 under another subject. (sweep 2026-12-16,
+  integration)
+- A merge that adds a `class_name` (fx-shaders' KAurora..., build-quality's KratorGltfNames, shader parity's
+  KratorHorizonMarch) breaks every session's Godot runs ("Identifier KFoo not declared" in dependants; xanadu_open for about an
+  hour) until `godot --headless --path godot --import` refreshes the untracked `.godot/global_script_class_cache.cfg`. Queue the
+  import on a lane in the same breath as the merge. (sweep 2026-12-16, integration)
+- Build a ratchet baseline from the union of the worktree's and krator-stage8's git-ignored exports, and run the full check on
+  krator-stage8 before calling a branch mergeable: build-quality's first baselines came from its own worktree's GLBs, and wave
+  3, spot-checked on 3 kits, missed viridian. If a ratchet jumps on one kit, check `fsutil hardlink list <file>` and the mtime
+  first: hard-linked kit GLBs were written through from other worktrees until 733d55ef0 (godot-worldbuilding pitfalls §42).
+  (sweep 2026-12-16, integration)
+
+*Lanes, processes and parallel agents.*
+- The GPU lanes queue behind other sessions: a head-render job waited about 3.5 h on rtx, and rtx often queues up to an hour.
+  Commit the sources before queuing renders, budget shot rounds for the wait, stop a stale queued job of yours by its id rather
+  than let it hold a slot, and never wrap a lane job in `timeout` (it kills the job while it is still queued). (sweep
+  2026-12-16, bandit-outfits, rebuild-triage, water-rollout)
+- `python tools/harness.py lock --help` does not print help: it queues for a lock. Stop it by its task id. (sweep 2026-12-16,
+  bandit-outfits)
+- Before stopping a process a peer names ("pid 9224, if it's yours"), walk its parent chain (`Win32_Process` ParentProcessId
+  and CreationDate, up to the launching shell): that one was another session's test. (sweep 2026-12-16, kit-ports)
+- Briefing many parallel builders: a shared scratch brief kit (`native-common-rules.md`: lanes, one-command commit, manifest =
+  HEAD + own entry, scratch prefixes; `native-kernel-api.md`; a follow-ups file every report appends to, worked later as one
+  fix pass) let 10+ agents run at once. Prefix scratch files with the pack name (two agents' `manifest_mine.py` collided and
+  one was lost), and brief "run_in_background; never a foreground wait over 2 minutes" (a pack agent was cut off mid-run by a
+  10-minute foreground wait). (sweep 2026-12-16, rebuild-triage)
+- Two sessions sharing a registry: a props contract in the shared notes folder (each leader's hold, every id, grips, the files
+  each session owns) let the outfits session wire four leaders to the props session's ids with no renames; and each helper
+  wrote its own files (two part modules plus a driver that merges their manifests and registers once), so no two writers
+  touched `godot_native_props.json`. (sweep 2026-12-16, bandit-props)
+- Time the old default with an env override in the same session before claiming a perf change: `KRATOR_VRAM=bptc` 49 s
+  against the new default's 14 s. (sweep 2026-12-16, rebuild-triage)
+
+*The sweep and the skills (section 8).*
+- A sub-session may be unable to write `.claude`, `.agents` or `.codex/skills` (its permission mode refused them), and a skill
+  edit a peer asks for goes through only on the owner's word in the writing session, not a relayed request. Write the lessons
+  into a root `HANDOFF-*.md` with a ready-made skill section and let a session the owner answers in fold them (69523188a did
+  for the kit ports). (sweep 2026-12-16, bandit-props, kit-ports)
+
+*The exe.*
+- After copying packs into the exe folder, check parity by MD5 against krator-stage8, pairing each `.glb` with its
+  `.glb.json`; don't trust file dates. (sweep 2026-12-16, kit-ports)
+- A kit pack re-exported before its kit's last commit ships stale (metropolis 4 minutes before b6fc9bfbc; salt-thirsters
+  before its textures were wired): before an exe build compare each kit's `git log -1 -- kits/<k>` time with its GLB's mtime.
+  (sweep 2026-12-16, integration)
+- In the exe folder `git checkout` refuses over local edits even when they equal the target: compare `git hash-object <f>`
+  with `git rev-parse <target>:<f>`, and where equal `git checkout -- <those paths>` first. Never `git checkout -- godot`
+  there (the owner's local mods). (sweep 2026-12-16, integration)
+*Disk and worktrees (sweep 2026-12-17).*
+- Start worktrees pointer-only (`GIT_LFS_SKIP_SMUDGE=1`): a light worktree is about 5.4 GB, a full one about 24 GB, and two
+  full ones on 12-16 left C: at 22.9 GB. To shrink one, delete its unmodified LFS files, then check them out with the smudge
+  skipped (`git -c "filter.lfs.smudge=git-lfs smudge --skip -- %f" -c "filter.lfs.process=git-lfs filter-process --skip"
+  checkout -- <paths>`, the master's `repoint-lfs.ps1`, to move into `tools/`); a plain checkout skips stat-matching files
+  and frees nothing. Then `git lfs pull --include=` only the sets a shot needs. (master-handover)
+- Removing a worktree can leave an empty folder ("Permission denied") while a process holds it; `git worktree prune` clears
+  the record and the folder goes once the holder closes. (master-handover)
+
+*Merging (sweep 2026-12-17).*
+- A branch holding a checkout's leftover work is cut from current main and handed over within days: the master's holding
+  branch, based 11-09, hit 140 conflicts, nearly all older snapshots or regenerated outputs (PORT.md, retired pages) where
+  main's side was right. Sort a wide conflict set by three-way content first (does the branch add lines main lacks, line
+  endings ignored?), then hand-merge only what is left. Rules files (CLAUDE.md, GODOT-PLAN.md) merge line by line, never
+  one side whole. (master-handover, integration)
+- A private pack's files must never enter a public branch's history, not only its tip: before merging a branch that moved
+  packs into the submodule, scan every blob the range adds against `tools/licensed_manifest.json` and the packs' folder names
+  (the 12-17 scan: 2,655 blobs, 0 hits). A bought addon vendored in place (`slash_vfx`) is rebuilt out of the branch's
+  history before the merge. (integration)
+- Every merged branch brings its learned note (this section's format) and proposed skill updates; the integration session
+  folds them before the push. (owner, 2026-12-17)
+
+*Rebuilding a branch without a path (sweep 2026-12-17).*
+- To take a private pack out of a branch's history without touching the checkout: per commit, `read-tree` into a temporary
+  index, `git rm --cached` the path, `write-tree`, then `commit-tree` with the same author and dates; compare the tip trees
+  outside the path. Then delete the old branch locally so it can never be pushed. (fx-shaders)
+- A source change ships with its kit's own page only: a branch that also commits every rebuilt downstream page from an old
+  base turns them into dozens of conflicts (the fauna branch: 56 of 58). `reach.py` lists the rest for whoever rebuilds
+  them. (fauna-gaits)
+
+*Briefs (sweep 2026-12-17).*
+- A camera spot in a brief is the HUD's region name and `Scene` x/z (the shot job's frame), with height, time of day and a
+  screenshot path; a spot in the local `Cam` frame sent the dusk-mist session to the wrong valley. (master-handover,
+  dusk-mist)
+
 ---
 
 ## 10. Rules added 2026-12-03 (owner-approved)

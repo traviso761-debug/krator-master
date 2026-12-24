@@ -132,7 +132,7 @@ def main() -> None:
     a = ap.parse_args()
     char_dir = Path(a.data) / "characters"
     ok = True
-    for body in a.body or ["mpfb_male", "mpfb_female"]:
+    for body in a.body or ["mpfb_male", "mpfb_female", "mpfb_giant"]:
         ok = refresh(char_dir, body, a.check) and ok
     sys.exit(0 if ok else 1)
 

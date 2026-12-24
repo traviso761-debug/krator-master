@@ -15,6 +15,7 @@ var deck_size := Vector3(6.4, 0.36, 5.6)
 var speed_mps := 14.0
 var dwell_s := 3.5
 var gate_side := 1             # +1 = +Z open side, -1 = -Z open side
+var cage_h := 3.70             # the car's corner posts (its canopy 0.4 m over them)
 
 var car: AnimatableBody3D = null
 var gate_node: Node3D = null
@@ -66,6 +67,7 @@ func setup(cfg: Dictionary, p_mats: Dictionary = {}) -> void:
 	dwell_s = maxf(0.4, float(cfg.get("dwell_s", 3.5)))
 	gate_side = int(cfg.get("gate_side", 1))
 	_dwell_left = float(cfg.get("initial_dwell_s", 0.6))
+	cage_h = maxf(2.2, float(cfg.get("cage_h", 3.70)))
 
 	var raw_stops: Array = cfg.get("stops", []) as Array
 	stops.clear()
@@ -88,7 +90,8 @@ func setup(cfg: Dictionary, p_mats: Dictionary = {}) -> void:
 	_car_y = float((stops[_stop_idx] as Dictionary)["y"])
 	_state = "DWELL"
 
-	_build_shaft(min_y, max_y)
+	if bool(cfg.get("shaft", true)):     # false: the car runs in a frame that already stands, to landings already there
+		_build_shaft(min_y, max_y)
 	_build_car()
 	car.position = Vector3(0.0, _car_y, 0.0)
 
@@ -168,9 +171,9 @@ func _build_car() -> void:
 	var cd := deck_size.z * 0.5 - 0.18
 	for sx: float in [-cw, cw]:
 		for sz: float in [-cd, cd]:
-			_add_box_mesh(car, "Post_%.0f_%.0f" % [sx, sz], Vector3(sx, 1.85, sz), Vector3(0.24, 3.70, 0.24), m_frame)
-	_add_box_mesh(car, "CageCanopy", Vector3(0.0, 3.78, 0.0), Vector3(deck_size.x + 0.3, 0.32, deck_size.z + 0.3), m_brass)
-	_add_box_mesh(car, "CageTrim", Vector3(0.0, 3.98, 0.0), Vector3(deck_size.x * 0.72, 0.24, deck_size.z * 0.72), m_trim)
+			_add_box_mesh(car, "Post_%.0f_%.0f" % [sx, sz], Vector3(sx, cage_h * 0.5, sz), Vector3(0.24, cage_h, 0.24), m_frame)
+	_add_box_mesh(car, "CageCanopy", Vector3(0.0, cage_h + 0.08, 0.0), Vector3(deck_size.x + 0.3, 0.32, deck_size.z + 0.3), m_brass)
+	_add_box_mesh(car, "CageTrim", Vector3(0.0, cage_h + 0.28, 0.0), Vector3(deck_size.x * 0.72, 0.24, deck_size.z * 0.72), m_trim)
 
 	# Waist-high solid guardrails on the 3 non-boarding sides
 	_add_box_mesh(car, "RailW", Vector3(-cw, 0.58, 0.0), Vector3(0.16, 1.12, deck_size.z - 0.3), m_frame)
@@ -194,7 +197,7 @@ func _build_car() -> void:
 	lantern.light_energy = 1.6
 	lantern.omni_range = 10.0
 	lantern.shadow_enabled = false
-	lantern.position = Vector3(0.0, 3.25, 0.0)
+	lantern.position = Vector3(0.0, cage_h - 0.45, 0.0)
 	car.add_child(lantern)
 
 

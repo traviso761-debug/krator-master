@@ -251,7 +251,10 @@ const FA_BY_STALKER_BODY = [[-1.12, 1.07, 0.03, 0.03], [-1.06, 1.06, 0.18, 0.2],
 function faByLimb(A, fam, x, rows, colf) {
   const Cv = faByCurve(rows), e = 1e-3;
   A.sheet(fam, (u, v) => { const c = Cv(v), c0 = Cv(Math.max(0, v - e)), c1 = Cv(Math.min(1, v + e)); let ty = c1[0] - c0[0], tz = c1[1] - c0[1]; const l = Math.hypot(ty, tz) || 1; ty /= l; tz /= l;
-    const a = u * TAU + Math.PI, r = c[2]; return [x + Math.sin(a) * r, c[0] + tz * Math.cos(a) * r, c[1] - ty * Math.cos(a) * r]; }, 10, rows.length > 7 ? 20 : 16, null, { colf: (u, v) => colf(v) });
+    const a = u * TAU + Math.PI, r = c[2]; return [x + Math.sin(a) * r, c[0] + tz * Math.cos(a) * r, c[1] - ty * Math.cos(a) * r]; }, 10, rows.length > 7 ? 18 : 15, null, { colf: (u, v) => colf(v) });
+  const r0 = rows[0], rN = rows[rows.length - 1];
+  faByE(A, fam, [x, r0[0], r0[1]], [r0[2] * 0.98, r0[2] * 0.9, r0[2] * 0.98], colf(0), { seg: 7 });
+  faByE(A, fam, [x, rN[0], rN[1]], [rN[2] * 0.98, rN[2] * 0.85, rN[2] * 0.98], colf(1), { seg: 7 });
 }
 /* a body along z from its rows, mottled above and pale below */
 function faByTrunk(A, rows, mott, belly, lo) {
@@ -293,18 +296,23 @@ function faByGrazer(A) {
     A.tube(F, t => { const k = JW(t); return H(k[0], k[1]); }, t => { const k = JW(t); return [k[2], k[3]]; }, 8, 12, null,
       { caps: true, colf: (t, a) => faByMix(mott(0, 1.9, 1.7), dark, 0.25 + 0.25 * faBySmooth(-0.2, 0.6, -Math.cos(a))) });
     for (const s of [-1, 1]) {
-      /* the eye high on the side of the skull under a brow; a horizontal pupil */
+      /* the eye high on the side of the skull under a brow & lower lid; a horizontal pupil */
       faByE(A, F, H(0.17, 0.078, s * 0.106), [0.032, 0.016, 0.048], mott(0, 2.2, 1.5), { seg: 10 });
-      faByE(A, 'eye', H(0.175, 0.05, s * 0.118), [0.03, 0.03, 0.032], 0x2a1a0c, { seg: 10 });
+      faByE(A, F, H(0.178, 0.024, s * 0.108), [0.028, 0.012, 0.036], faByShade(hide, 0.72), { seg: 7 });
+      faByE(A, 'eye', H(0.175, 0.05, s * 0.118), [0.03, 0.03, 0.032], 0x382210, { seg: 10 });
       faByE(A, 'eye', H(0.178, 0.05, s * 0.146), [0.005, 0.009, 0.018], 0x050403, { seg: 6 });
-      /* the nostrils on the broad nose, the line of the mouth */
+      /* swept-back short savannah horns rooted on frontal pedicles */
+      A.cone('horn', H(0.08, 0.11, s * 0.068), H(-0.14, 0.22, s * 0.125), 0.028, 0.006, 0x241e18, 7);
+      /* the nostrils on the broad nose, and the oral lip cleft */
       faByE(A, 'mouth', H(0.665, 0.02, s * 0.055), [0.016, 0.03, 0.012], 0x0e0a08, { ry: s * 0.5, seg: 8 });
+      A.cone('mouth', H(0.68, -0.028, s * 0.042), H(0.51, -0.045, s * 0.062), 0.006, 0.005, 0x1a1210, 4);
     }
   });
-  /* the ears: broad and drooping */
-  for (const s of [-1, 1]) A.part(s > 0 ? 'earL' : 'earR', faByHeadFrame([0, 2.3, 1.4], [0, 1.84, 1.94])(0.03, 0.12, s * 0.085), () => {
+  /* the ears: broad and drooping, socketed cleanly into the temporal skull */
+  for (const s of [-1, 1]) A.part(s > 0 ? 'earL' : 'earR', faByHeadFrame([0, 2.3, 1.4], [0, 1.84, 1.94])(0.03, 0.11, s * 0.085), () => {
     const H = faByHeadFrame([0, 2.3, 1.4], [0, 1.84, 1.94]);
-    faByE(A, F, H(0.02, 0.13, s * 0.18), [0.1, 0.026, 0.055], null, { rz: s * 0.45, ry: -s * 0.3, seg: 12, colf: (x, y, z) => y < 0 ? faByMix(hide, belly, 0.5) : faByShade(hide, 0.95) });
+    faByE(A, F, H(0.025, 0.118, s * 0.155), [0.105, 0.026, 0.055], null, { rz: s * 0.35, ry: -s * 0.28, seg: 11, colf: (x, y) => y < 0 ? faByMix(hide, belly, 0.5) : faByShade(hide, 0.95) });
+    faByE(A, 'skin', H(0.032, 0.112, s * 0.16), [0.072, 0.012, 0.034], faByMix(hide, 0xc89a8c, 0.4), { rz: s * 0.35, ry: -s * 0.28, seg: 8 });
   });
   /* the tail: drooping to a dark tuft */
   A.part('tail', [0, 1.68, -1.12], () => {
@@ -313,14 +321,17 @@ function faByGrazer(A) {
     const T = []; for (let i = 0; i < 9; i++) T.push({ at: [A.rr(-0.015, 0.015), 1.1 + A.rr(0, 0.06), -1.31], dir: [A.rr(-0.2, 0.2), -1, A.rr(-0.25, 0.05)], len: A.rr(0.2, 0.3), w: 0.05, col: faByShade(dark, 0.7), curl: 0.1 });
     A.locks('hair', T);
   });
-  /* the legs: forearm and gaskin muscled, knees and hocks knobbed, slim cannons, dark socks, hooves */
+  /* the legs (unguligrade): forearm and gaskin muscled, knees and hocks knobbed, slim cannons, cloven hooves + posterior dewclaws */
   for (const [x, z, front, i] of [[0.27, 0.72, 1, 0], [-0.27, 0.72, 1, 1], [0.27, -0.74, 0, 2], [-0.27, -0.74, 0, 3]]) A.part('leg' + i, [x, 1.22, z], () => {
     const rows = front ? [[1.3, z, 0.12], [1.0, z + 0.01, 0.105], [0.8, z + 0.015, 0.075], [0.64, z + 0.025, 0.07], [0.5, z + 0.03, 0.05], [0.32, z + 0.04, 0.046], [0.19, z + 0.05, 0.055], [0.12, z + 0.07, 0.045], [0.07, z + 0.1, 0.045]]
       : [[1.35, z, 0.16], [1.1, z - 0.07, 0.13], [0.88, z - 0.14, 0.09], [0.72, z - 0.2, 0.07], [0.55, z - 0.18, 0.05], [0.33, z - 0.16, 0.046], [0.19, z - 0.14, 0.055], [0.12, z - 0.12, 0.045], [0.07, z - 0.1, 0.045]];
     faByLimb(A, F, x, rows, vv => { const y = 1.3 - 1.23 * vv; return y < 0.5 ? faByMix(mott(x, y, z), dark, faBySmooth(0.5, 0.3, y)) : mott(x, y, z); });
     if (!front) faByE(A, F, [x, 0.75, z - 0.25], [0.035, 0.06, 0.04], mott(x, 0.7, z), { seg: 8 });   /* the point of the hock */
-    const hz = rows[8][1];
-    A.cone('hoof', [x, 0, hz + 0.012], [x, 0.1, hz + 0.012], 0.075, 0.058, 0x1e1a16, 10);
+    const hz = rows[8][1], ftz = rows[6][1];
+    for (const d of [-1, 1]) {
+      A.cone('hoof', [x + d * 0.032, 0, hz + 0.026], [x + d * 0.026, 0.095, hz + 0.004], 0.034, 0.026, 0x1e1a16, 7);
+      faByE(A, 'hoof', [x + d * 0.03, 0.155, ftz - 0.042], [0.015, 0.022, 0.016], 0x1e1a16, { seg: 5 });
+    }
   });
   A.anchor('lead', [0, 2.02, 1.42]); A.anchor('back', [0, 1.86, 0]);
 }
@@ -329,61 +340,63 @@ function faByStalker(A) {
   const mott = (x, y, z) => faByShade(hide, 0.9 + 0.18 * faNoise(x * 2.4 + v * 7, y * 2.4, z * 2.4));
   faByTrunk(A, FA_BY_STALKER_BODY, mott, belly, 0.4);
   for (const s of [-1, 1]) {
-    faByE(A, F, [s * 0.17, 1.1, 0.64], [0.11, 0.22, 0.17], null, { rx: -0.35, seg: 12, colf: (x, y, z) => mott(s * 0.17 + x, 1.1 + y, 0.64 + z) });
-    faByE(A, F, [s * 0.16, 1.04, -0.82], [0.12, 0.23, 0.22], null, { rx: -0.2, seg: 12, colf: (x, y, z) => mott(s * 0.17 + x, 1.06 + y, -0.82 + z) });
+    faByE(A, F, [s * 0.17, 1.1, 0.64], [0.11, 0.22, 0.17], null, { rx: -0.35, seg: 10, colf: (x, y, z) => mott(s * 0.17 + x, 1.1 + y, 0.64 + z) });
+    faByE(A, F, [s * 0.16, 1.04, -0.82], [0.12, 0.23, 0.22], null, { rx: -0.2, seg: 10, colf: (x, y, z) => mott(s * 0.17 + x, 1.06 + y, -0.82 + z) });
   }
   const H0 = faByHeadFrame([0, 1.46, 1.22], [0, 1.37, 1.68]), L = H0.L, H = (f, h, x) => H0(f * L, h, x), hc = t => 0.02 * Math.sin(Math.PI * t);
   A.part('head', [0, 1.15, 0.84], () => {
     const NK = faByCurve([[0.95, 0.62, 0.19, 0.21], [1.19, 1.0, 0.2, 0.24], [1.42, 1.32, 0.14, 0.15]]);
-    A.tube(F, t => { const k = NK(t); return [0, k[0], k[1]]; }, t => { const k = NK(t); return [k[2], k[3]]; }, 8, 14, null,
+    A.tube(F, t => { const k = NK(t); return [0, k[0], k[1]]; }, t => { const k = NK(t); return [k[2], k[3]]; }, 7, 12, null,
       { caps: true, colf: (t, a) => faByMix(mott(Math.sin(a) * 0.15, 1.2 + 0.2 * t, 0.9 + 0.3 * t), belly, 0.75 * faBySmooth(0.35, 0.9, -Math.cos(a))) });
     /* the skull: broad at the cheekbones, a domed brow, a short broad muzzle */
     const HR = faByCurve([[0.07, 0.08], [0.17, 0.17], [0.205, 0.19], [0.2, 0.18], [0.165, 0.16], [0.14, 0.14], [0.13, 0.13], [0.115, 0.115], [0.05, 0.05]]);
-    A.tube(F, t => H(t, hc(t)), HR, 16, 18, null, { caps: true, colf: (t, a) => {
+    A.tube(F, t => H(t, hc(t)), HR, 13, 14, null, { caps: true, colf: (t, a) => {
       const lo = -Math.cos(a); if (t > 0.94) return 0x1a1412;
       const c = mott(Math.sin(a) * 0.15, 1.45, 1.3 + t * 0.5);
       return lo > 0.2 ? faByMix(c, pale, faBySmooth(0.2, 0.6, lo)) : (t > 0.55 && lo > -0.5 ? faByMix(c, pale, 0.4 * faBySmooth(0.55, 0.8, t)) : c); } });
     for (const s of [-1, 1]) {
       /* whisker pads, the nostrils, the upper canines and the line of the lip */
-      faByE(A, F, H(0.8, -0.045, s * 0.06), [0.07, 0.064, 0.075], null, { seg: 10, colf: () => faByMix(hide, pale, 0.6) });
-      faByE(A, 'mouth', H(0.975, 0.014, s * 0.022), [0.012, 0.01, 0.01], 0x0a0806, { seg: 6 });
-      A.cone('horn', H(0.86, -0.06, s * 0.05), H(0.865, -0.15, s * 0.05), 0.014, 0.003, 0xe8e0c8, 6);
+      faByE(A, F, H(0.8, -0.045, s * 0.06), [0.07, 0.064, 0.075], null, { seg: 8, colf: () => faByMix(hide, pale, 0.6) });
+      faByE(A, 'mouth', H(0.985, 0.025, s * 0.024), [0.011, 0.012, 0.01], 0x0a0806, { seg: 5 });
+      A.cone('horn', H(0.86, -0.06, s * 0.05), H(0.865, -0.15, s * 0.05), 0.014, 0.003, 0xe8e0c8, 5);
       /* the eyes: set forward under a heavy brow, amber with a slit pupil; a dark tear line under each */
-      faByE(A, F, H(0.47, 0.135, s * 0.1), [0.05, 0.018, 0.055], null, { seg: 10, colf: () => mott(0, 1.5, 1.5) });
-      faByE(A, 'eye', H(0.52, 0.085, s * 0.128), [0.028, 0.026, 0.026], 0xc89030, { seg: 10 });
-      faByE(A, 'eye', H(0.565, 0.085, s * 0.142), [0.006, 0.017, 0.006], 0x050403, { seg: 6 });
-      faByE(A, 'mouth', H(0.6, 0.055, s * 0.122), [0.01, 0.007, 0.032], 0x16100c, { ry: s * 0.5, seg: 6 });
+      faByE(A, F, H(0.47, 0.135, s * 0.1), [0.05, 0.018, 0.055], null, { seg: 8, colf: () => mott(0, 1.5, 1.5) });
+      faByE(A, 'eye', H(0.52, 0.085, s * 0.128), [0.028, 0.026, 0.026], 0xc89030, { seg: 8 });
+      faByE(A, 'eye', H(0.565, 0.085, s * 0.142), [0.006, 0.017, 0.006], 0x050403, { seg: 5 });
+      faByE(A, 'mouth', H(0.6, 0.055, s * 0.122), [0.01, 0.007, 0.032], 0x16100c, { ry: s * 0.5, seg: 5 });
     }
-    faByE(A, 'mouth', H(0.99, 0.035, 0), [0.05, 0.03, 0.026], 0x1a1412, { seg: 10 });
+    faByE(A, 'skin', H(0.985, 0.032, 0), [0.048, 0.03, 0.026], 0x241816, { seg: 8 });
   });
-  /* the lower jaw: it opens when the head is down */
+  /* the lower jaw: it opens when the head is down, revealing oral mucosa & canines */
   A.part('jaw', H(0.2, -0.08), () => {
     const JW = faByCurve([[0.2, -0.085, 0.11, 0.065], [0.62, -0.105, 0.08, 0.045], [0.94, -0.095, 0.055, 0.032]]);
-    A.tube(F, t => { const k = JW(t); return H(k[0], k[1]); }, t => { const k = JW(t); return [k[2], k[3]]; }, 8, 12, null, { caps: true, colf: (t, a) => faByMix(faByMix(dark, pale, 0.45), pale, 0.4 * faBySmooth(0.3, 0.9, -Math.cos(a))) });
-    for (const s of [-1, 1]) A.cone('horn', H(0.88, -0.09, s * 0.042), H(0.885, -0.035, s * 0.044), 0.011, 0.003, 0xe8e0c8, 6);
+    A.tube(F, t => { const k = JW(t); return H(k[0], k[1]); }, t => { const k = JW(t); return [k[2], k[3]]; }, 7, 10, null, { caps: true, colf: (t, a) => faByMix(faByMix(dark, pale, 0.45), pale, 0.4 * faBySmooth(0.3, 0.9, -Math.cos(a))) });
+    faByE(A, 'mouth', H(0.66, -0.072, 0), [0.044, 0.012, 0.085], 0x8e3438, { seg: 6 });
+    for (const s of [-1, 1]) A.cone('horn', H(0.88, -0.09, s * 0.042), H(0.885, -0.035, s * 0.044), 0.011, 0.003, 0xe8e0c8, 5);
   });
   /* the ears: short, rounded, upright, dark behind and pale inside */
   for (const s of [-1, 1]) A.part(s > 0 ? 'earL' : 'earR', H(0.2, 0.16, s * 0.13), () => {
-    faByE(A, F, H(0.2, 0.2, s * 0.15), [0.055, 0.062, 0.022], faByShade(hide, 0.7), { rz: -s * 0.55, seg: 12 });
-    faByE(A, F, H(0.222, 0.196, s * 0.148), [0.038, 0.045, 0.012], pale, { rz: -s * 0.55, seg: 10 });
+    faByE(A, F, H(0.2, 0.2, s * 0.15), [0.055, 0.062, 0.022], faByShade(hide, 0.7), { rz: -s * 0.55, seg: 9 });
+    faByE(A, 'skin', H(0.222, 0.196, s * 0.148), [0.038, 0.045, 0.012], pale, { rz: -s * 0.55, seg: 6 });
   });
   /* the tail: long and low, curling up at a dark tip */
   A.part('tail', [0, 1.12, -1.08], () => {
     const TL = faByCurve([[1.12, -1.08], [1.0, -1.28], [0.8, -1.46], [0.64, -1.66], [0.66, -1.88]]);
-    A.tube(F, t => { const k = TL(t); return [0, k[0], k[1]]; }, t => { const r = 0.065 - 0.025 * t; return [r, r]; }, 12, 10, null, { caps: true, colf: t => t > 0.85 ? dark : mott(0, 1, -1.4) });
-    faByE(A, F, [0, 0.665, -1.9], [0.048, 0.05, 0.09], dark, { rx: 0.3, seg: 10 });
+    A.tube(F, t => { const k = TL(t); return [0, k[0], k[1]]; }, t => { const r = 0.065 - 0.025 * t; return [r, r]; }, 10, 9, null, { caps: true, colf: t => t > 0.85 ? dark : mott(0, 1, -1.4) });
+    faByE(A, F, [0, 0.665, -1.9], [0.048, 0.05, 0.09], dark, { rx: 0.3, seg: 8 });
   });
-  /* the legs: heavy forearms and thighs, broad paws with dark claws */
+  /* the legs (digitigrade felid): elevated carpus & calcaneal hock, angled metapodial seamlessly meeting broad cushioned 'skin' paw pads + 'horn' claws */
   for (const [x, z, front, i] of [[0.21, 0.7, 1, 0], [-0.21, 0.7, 1, 1], [0.21, -0.82, 0, 2], [-0.21, -0.82, 0, 3]]) A.part('leg' + i, [x, 1.0, z], () => {
-    const rows = front ? [[1.15, z, 0.11], [0.85, z, 0.125], [0.65, z, 0.1], [0.45, z + 0.01, 0.08], [0.28, z + 0.025, 0.07], [0.17, z + 0.04, 0.07], [0.1, z + 0.07, 0.066]]
-      : [[1.15, z - 0.03, 0.13], [0.88, z + 0.08, 0.15], [0.7, z + 0.14, 0.11], [0.52, z + 0.02, 0.085], [0.34, z - 0.12, 0.066], [0.22, z - 0.11, 0.058], [0.1, z - 0.08, 0.058]];
+    const rows = front ? [[1.15, z, 0.11], [0.85, z - 0.01, 0.125], [0.62, z - 0.02, 0.1], [0.42, z, 0.08], [0.26, z + 0.015, 0.072], [0.15, z + 0.045, 0.068], [0.07, z + 0.08, 0.064]]
+      : [[1.15, z - 0.03, 0.13], [0.88, z + 0.08, 0.15], [0.68, z + 0.14, 0.11], [0.52, z + 0.01, 0.085], [0.38, z - 0.145, 0.068], [0.21, z - 0.115, 0.058], [0.07, z - 0.07, 0.058]];
     faByLimb(A, F, x, rows, vv => faByMix(mott(x, 1 - vv, z), pale, 0.25 * vv));
-    const pts = [null, null, null, [x, 0.1, rows[6][1]]];
-    const pz = pts[3][2] + 0.04;
-    faByE(A, F, [x, 0.055, pz], [0.085, 0.055, 0.11], null, { seg: 10, colf: () => faByMix(mott(x, 0.1, z), pale, 0.3) });
+    const pz = rows[6][1] + 0.045;
+    faByE(A, F, [x, 0.055, pz], [0.085, 0.052, 0.108], null, { seg: 7, colf: () => faByMix(mott(x, 0.1, z), pale, 0.3) });
+    faByE(A, 'skin', [x, 0.018, pz - 0.01], [0.068, 0.018, 0.082], 0x1c1412, { seg: 5 });
     for (const dx of [-0.045, -0.015, 0.015, 0.045]) {
-      faByE(A, F, [x + dx, 0.035, pz + 0.085], [0.025, 0.033, 0.03], null, { seg: 6, colf: () => faByMix(mott(x, 0.1, z), pale, 0.3) });
-      A.cone('horn', [x + dx * 1.05, 0.03, pz + 0.105], [x + dx * 1.1, 0.006, pz + 0.13], 0.008, 0.002, 0x2a2420, 4);
+      faByE(A, F, [x + dx, 0.035, pz + 0.085], [0.025, 0.032, 0.03], null, { seg: 5, colf: () => faByMix(mott(x, 0.1, z), pale, 0.3) });
+      faByE(A, 'skin', [x + dx, 0.012, pz + 0.085], [0.019, 0.012, 0.022], 0x181210, { seg: 4 });
+      A.cone('horn', [x + dx * 1.05, 0.03, pz + 0.105], [x + dx * 1.1, 0.006, pz + 0.132], 0.008, 0.002, 0x2a2420, 4);
     }
   });
   A.anchor('lead', [0, 1.3, 1.2]); A.anchor('back', [0, 1.3, 0]);
@@ -492,7 +505,7 @@ ANIMAL({
   life: { maturity: 3, lifespan: 20, litter: 1, gestation: 270 },
   variants: 3, variantNames: ['tawny', 'sand', 'umber'],
   w: 0.93, d: 3.4, h: 2.5,
-  data: { mass: 700, legs: 4, speed: { walk: 0.9, run: 14 }, gait: { type: 'quadruped', freq: 1.1, stride: 0.9 }, grazePitch: 1.35,
+  data: { mass: 700, legs: 4, speed: { walk: 0.9, run: 14 }, gait: { type: 'quadruped', stance: 'unguligrade', pattern: 'walk', runPattern: 'gallop', freq: 1.1, stride: 0.9 }, grazePitch: 1.35,
     herd: 'one herd of 14 to 24 wandering the savannah, a stalker or two trailing it', fleeDistance: 40, aggression: 0.1,
     schedule: ['REST', 'REST', 'REST', 'REST', 'REST', 'GRAZE', 'GRAZE', 'GRAZE', 'GRAZE', 'GRAZE', 'GRAZE', 'REST', 'REST', 'REST', 'GRAZE', 'GRAZE', 'GRAZE', 'GRAZE', 'GRAZE', 'GRAZE', 'REST', 'REST', 'REST', 'REST'] },
   build: function (A) { faByGrazer(A); }
@@ -509,7 +522,7 @@ ANIMAL({
   life: { maturity: 3, lifespan: 16, litter: 2, gestation: 105 },
   variants: 3, variantNames: ['dusk', 'char', 'umber'],
   w: 0.72, d: 3.75, h: 1.75,
-  data: { mass: 320, legs: 4, speed: { walk: 1.3, run: 17 }, gait: { type: 'quadruped', freq: 1.2, stride: 1.1 }, grazePitch: 0.9,
+  data: { mass: 320, legs: 4, speed: { walk: 1.3, run: 17 }, gait: { type: 'quadruped', stance: 'digitigrade', pattern: 'stalk', runPattern: 'gallop', freq: 1.2, stride: 1.1 }, grazePitch: 0.9,
     herd: 'one or two, trailing the grazer herd ninety metres back', fleeDistance: 0, aggression: 0.7,
     schedule: ['REST', 'REST', 'REST', 'PATROL', 'HUNT', 'HUNT', 'HUNT', 'PATROL', 'PATROL', 'REST', 'REST', 'REST', 'REST', 'REST', 'PATROL', 'PATROL', 'PATROL', 'HUNT', 'HUNT', 'HUNT', 'PATROL', 'REST', 'REST', 'REST'] },
   build: function (A) { faByStalker(A); }

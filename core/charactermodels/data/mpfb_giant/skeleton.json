@@ -4499,6 +4499,111 @@
    "group": "work",
    "seconds": 2.6,
    "loop": true
+  },
+  {
+   "name": "sig_skein_cutter",
+   "label": "Skein-Cutter: the turned disc pressed to the chest",
+   "group": "social",
+   "seconds": 7.0,
+   "loop": true
+  },
+  {
+   "name": "sig_dry_tongue",
+   "label": "Dry-Tongue: shaking the cracked waterskin by the ear",
+   "group": "social",
+   "seconds": 6.0,
+   "loop": true
+  },
+  {
+   "name": "sig_davo",
+   "label": "Cracked Davo: peering through the cracked lens",
+   "group": "social",
+   "seconds": 7.0,
+   "loop": true
+  },
+  {
+   "name": "sig_zero_nine",
+   "label": "Unit Zero-Nine: a sentry scan, tapping the badge",
+   "group": "social",
+   "seconds": 6.0,
+   "loop": true
+  },
+  {
+   "name": "sig_black_annis",
+   "label": "Black Annis: the horn raised high in a boast",
+   "group": "social",
+   "seconds": 6.0,
+   "loop": true
+  },
+  {
+   "name": "sig_shadow_abbot",
+   "label": "The Shadow Abbot: stillness, head bowed",
+   "group": "social",
+   "seconds": 8.0,
+   "loop": true
+  },
+  {
+   "name": "sig_old_woman_crow",
+   "label": "Old Woman Crow: the painted hand raised, palm out",
+   "group": "social",
+   "seconds": 7.0,
+   "loop": true
+  },
+  {
+   "name": "sig_interdictor",
+   "label": "The Interdictor: weighing the oracle bone",
+   "group": "social",
+   "seconds": 8.0,
+   "loop": true
+  },
+  {
+   "name": "sig_ostler",
+   "label": "The Ostler: tapping the goad on his boot",
+   "group": "social",
+   "seconds": 4.0,
+   "loop": true
+  },
+  {
+   "name": "sig_aurel_stele",
+   "label": "Aurel Stele: holding up the forged pass",
+   "group": "social",
+   "seconds": 7.0,
+   "loop": true
+  },
+  {
+   "name": "sig_ashkara",
+   "label": "Ashkara: the halved charm touched to the brow",
+   "group": "social",
+   "seconds": 7.0,
+   "loop": true
+  },
+  {
+   "name": "sig_manua",
+   "label": "Kapitan Manuʻa: shading the eyes, scanning the horizon",
+   "group": "social",
+   "seconds": 8.0,
+   "loop": true
+  },
+  {
+   "name": "sig_torva",
+   "label": "Torva Lut-Hand: leaning on the planted oar",
+   "group": "social",
+   "seconds": 7.0,
+   "loop": true
+  },
+  {
+   "name": "sig_brann",
+   "label": "Brann: the Lake-Speaker's open hand",
+   "group": "social",
+   "seconds": 6.0,
+   "loop": true
+  },
+  {
+   "name": "sig_laughs_at_walls",
+   "label": "Laughs-at-Walls: the laugh he is named for",
+   "group": "social",
+   "seconds": 5.0,
+   "loop": true
   }
  ],
  "hands": {

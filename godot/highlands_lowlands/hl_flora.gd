@@ -23,6 +23,7 @@ extends RefCounted
 const KRand := preload("res://tests/rand/krand.gd")
 const TbFlora := preload("res://tectonic_basin/tb_flora.gd")
 const RsFlora := preload("res://ring_sea_hyperjungle/rs_flora.gd")
+const KLPlantSwap := preload("res://krator/lplant/lplant_swap.gd")
 
 const STAGES := ["seedling", "sapling", "juvenile", "mature", "veteran"]
 
@@ -71,7 +72,7 @@ const ALL_SPECIES := [
 ]
 
 
-static func build_all_prototypes(protos: Dictionary, mats: Dictionary) -> void:
+static func build_all_prototypes(protos: Dictionary, mats: Dictionary, allow_lplant: bool = true) -> void:
 	protos.clear()
 	for sp: String in ALL_SPECIES:
 		var stage_map: Dictionary = {}
@@ -79,6 +80,13 @@ static func build_all_prototypes(protos: Dictionary, mats: Dictionary) -> void:
 			var st_name: String = STAGES[st_idx]
 			stage_map[st_name] = _build_species_stage_mesh(sp, st_name, st_idx, mats)
 		protos[sp] = stage_map
+	if allow_lplant:
+		var want := KLPlantSwap.wanted("hl")
+		if not want.is_empty():
+			KLPlantSwap.swap_nested_stage_meshes(protos, want, "hl", 7, {
+				"nwl_glow_willow": {"surface": 2},
+				"nh_bog_krummholz_cottongrass": {"surface": 2},
+			})
 
 
 static func _commit_buf(am: ArrayMesh, B: Dictionary, mat: Material) -> void:

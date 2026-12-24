@@ -11,6 +11,8 @@ const LAKE_Y := 1290.0
 
 var moonglass_mat: ShaderMaterial = null
 var vessels: Array = []
+## every lot the builder laid (the town's venues among them: their "venue" id), for the sim's places and the tests
+var placed_lots: Array = []
 var metrics := {"glazier_lots": 0, "xanadu_lots": 0, "moonglass_bays": 0, "watercraft_count": 0, "interiors": 0, "props": 0}
 
 
@@ -116,7 +118,16 @@ func build(host: Node3D) -> void:
 			continue
 		add_lot.call("xanadu", xkeys[xi % xkeys.size()], lx, lz, (xi % 2) * PI, 11.0, 10.0, 7.0)
 
+	# Systemic venue (settlements/ALL-BUILDS-REBUILD-PLAN.md Queue 3 no. 1: Laitwal's customs lock-house on the Potch Line; its sim
+	# place: lightwall/lw_sim.gd VENUE_PLACES). No lock-house piece exists: Xanadu's own customs house stands as the Great Potch
+	# Line Fifth-Opal Royal Customs Assay Gate on the bench between the Great Potch adit and the town, where the opal comes down
+	# the line, its front to the bench road; clear of every lot's real footprint, the headframe and the cliff terraces.
+	add_lot.call("xanadu", "xa_customs_house", -128.0, -24.0, 0.0, 22.0, 18.0, 10.0)
+	lots[lots.size() - 1]["id"] = "lw.venue.customs_lock_house"
+	lots[lots.size() - 1]["venue"] = "customs_lock_house"
+
 	host.call("place_multidir_kit_lots", kit_dirs, lots, "LaitwalTown")
+	placed_lots = lots
 
 	# 3. Great Potch Line Headframe & Ore Sorting Works (x = -152, z = -42)
 	var mx := -152.0

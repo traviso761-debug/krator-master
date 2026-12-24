@@ -562,9 +562,8 @@ const FEET_OUT := 0.36      # the outer foot's outer edge off the hips' line (0.
 const HIP_IN := 0.16        # the hips at least this far onto the plank from the aisle
 
 
-## Known limit (2026-12-04): the body's feet, toes and knees are kept inside the planking, but a long robe's hem (the
-## sultan robes, the deviser's coats: cloth chains) splays up to 0.45 m beside the seated hips and the character's cloth
-## does not collide with the hull, so it shows through the side; that is the character module's cloth to fix.
+## Seated bench placement: keeps feet, toes, knees AND long robes/skirts (`seat_clearance` in `kchar_figure.gd` /
+## `kchar_skirt.gd`) cleanly above the bench/deck and inside the ferry hull planking.
 static func bench_seats(variant: String) -> Array:
 	var out: Array = []
 	var i := 0
@@ -593,10 +592,26 @@ static func sit_on(fig: Node3D, s: Dictionary) -> void:
 	var sk: Skeleton3D = fig.get("skeleton")
 	player.seek(0.0, true)
 	sk.force_update_all_bone_transforms()
+	var seat_pos := s["seat"] as Vector3
 	var h := skeleton_in(fig, sk) * sk.get_bone_global_pose(sk.find_bone("Hips")).origin
-	var p := (s["seat"] as Vector3) - Basis(Vector3.UP, yaw) * Vector3(h.x, h.y - HIP_OVER, h.z)
-	p.y = maxf(p.y, (s["seat"] as Vector3).y - SEAT_Y)   # never the feet under the floor: a tall body sits a little high
+	var p := seat_pos - Basis(Vector3.UP, yaw) * Vector3(h.x, h.y - HIP_OVER, h.z)
+	p.y = maxf(p.y, seat_pos.y - SEAT_Y)   # never the feet under the floor: a tall body sits a little high
 	fig.position = p
+	var side_sgn := 1.0 if seat_pos.x >= 0.0 else -1.0
+	var hull_out_max := maxf(0.14, minf(
+		deck_half_width(seat_pos.z, seat_pos.y),
+		deck_half_width(seat_pos.z + 0.22 * cos(yaw), DECK_Y + 0.12)
+	) - absf(seat_pos.x) - 0.03)
+	var sc := {
+		"seat_y": seat_pos.y - p.y + 0.012,
+		"floor_y": maxf(0.012, DECK_Y - p.y + 0.015),
+		"max_lat": 0.23,
+		"outboard_dir": Vector3(side_sgn, 0.0, 0.0).rotated(Vector3.UP, -yaw),
+		"outboard_max": hull_out_max,
+	}
+	fig.set_meta("seat_clearance", sc)
+	if "seat_clearance" in fig:
+		fig.set("seat_clearance", sc)
 
 
 ## the skeleton's frame in the figure's, by the local transforms between them (global_transform can be stale before

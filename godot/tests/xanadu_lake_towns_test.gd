@@ -143,7 +143,7 @@ func _run() -> void:
 		var off := _off_ground(lots)
 		ok("%s: every floor on its ground (within %.0f m)" % [key, FLOOR_TOL], off.is_empty(), "%d, first %s" % [off.size(), str(off.slice(0, 3))])
 		var nw := (want.get("ways", []) as Array).size()
-		ok("%s: the page's %d ways drawn on the ground" % [key, nw], nw > 0 and int(s.get("street_strips", 0)) == nw, "%d strips" % int(s.get("street_strips", 0)))
+		ok("%s: the page's %d ways drawn on the ground" % [key, nw], nw > 0 and int(s.get("street_ways", 0)) == nw, "%d ways drawn, in %d strips" % [int(s.get("street_ways", 0)), int(s.get("street_strips", 0))])
 		# NO STAND-INS (the owner, 2026-12-08): the plants are the Xanadu flora library's, no primitive tree or figure anywhere
 		var fl: Node = scene.get("flora")
 		if fl != null:

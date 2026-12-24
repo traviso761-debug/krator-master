@@ -96,7 +96,7 @@ func _run_suite() -> void:
 	var mf_txt := FileAccess.get_file_as_string("res://data/biome-testbed/manifest.json")
 	var mf: Dictionary = JSON.parse_string(mf_txt)
 	var biomes_arr: Array = mf.get("biomes", [])
-	_check(biomes_arr.size() == 72, "manifest has 72 biomes", "got %d" % biomes_arr.size())
+	_check(biomes_arr.size() >= 72, "manifest has at least 72 biomes (later waves add more)", "got %d" % biomes_arr.size())
 	var names_lc: Array[String] = []
 	var total_st := 0
 	var shj_ids: Array[String] = []
@@ -112,7 +112,7 @@ func _run_suite() -> void:
 	var sorted_names := names_lc.duplicate()
 	sorted_names.sort()
 	_check(names_lc == sorted_names, "manifest biomes strictly sorted A->Z by display name")
-	_check(total_st == 369, "manifest has 369 total stations", "got %d" % total_st)
+	_check(total_st >= 369, "manifest has at least 369 total stations", "got %d" % total_st)
 	_check(shj_ids.size() == 6 and shj_ids.has("hook-ship-graveyard"), "savage-hyperjungle has 6 stations including hook-ship-graveyard", str(shj_ids))
 
 	# 2. Instantiate Biome Testbed scene

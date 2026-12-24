@@ -6,7 +6,10 @@ global uniform sampler3D atm_sky_noise : repeat_enable, filter_linear;
 global uniform vec4 atm_cloud;
 global uniform vec4 atm_cloud_h;
 global uniform vec2 atm_cloud_wind;
+#ifndef K_ATM_TIME
+#define K_ATM_TIME
 global uniform float atm_time;
+#endif
 global uniform float atm_vol_mid_h;
 global uniform sampler2D atm_wx_map : filter_linear, repeat_disable;
 global uniform vec4 atm_wx_box;

@@ -222,8 +222,9 @@ const KratorFaunaAPI = (function () {
       const m = /^leg(\d+)$/.exec(name), sg = /^seg(\d+)$/.exec(name);
       if (m) P.legs[+m[1]] = grp; else if (sg) (P.segs || (P.segs = []))[+sg[1]] = grp; else P[name] = grp;
     }
-    /* parts that hang off the head (ears, the jaw) turn with it: reparent them into the head, keeping their place */
-    for (const n of ['earL', 'earR', 'jaw', 'beard', 'crest']) if (P[n] && P.head) { const g = P[n]; g.position.sub(P.head.position); P.head.add(g); }
+    /* parts that hang off the head (ears, the jaw, a flexible proboscis) turn with it: reparent them into the head, keeping their place */
+    for (const n of ['earL', 'earR', 'jaw', 'beard', 'crest', 'prob']) if (P[n] && P.head) { const g = P[n]; g.position.sub(P.head.position); P.head.add(g); }
+    if (P.probTip && P.prob) { const gt = P.probTip; gt.position.sub(P.head ? P.head.position : new THREE.Vector3()).sub(P.prob.position); P.prob.add(gt); }
     const vd = (E.variantDims && E.variantDims[A.variant]) || { w: E.w, d: E.d, h: E.h };
     root.userData = { key: key, name: E.name, variant: A.variant, variantName: E.variantNames[A.variant] || '', breed: A.breed, S: A.S,
       tags: E.tags, traits: E.traits, yields: E.yields, life: E.life, data: E.data, size: E.size, source: E.source, anchors: A.anchors, parts: P, tris: Math.round(tris),
@@ -258,13 +259,15 @@ const KratorFaunaAPI = (function () {
        idle        { headYaw, headPitch, tailYaw } radians: how far the head looks about and the tail sways at idle */
   function animate(g, t, mode, o) {
     if (g.userData._mx) return animateModel(g, t, mode, o);   /* a model variant plays its own clips */
-    o = o || {}; if (mode === 'run') { o = Object.assign({}, o, { run: 1 }); mode = 'walk'; }   /* 'run' is a walk at the animal's run blend (only a 'centaur' gait reads it) */
+    o = o || {}; if (mode === 'run') { o = Object.assign({}, o, { run: 1 }); mode = 'walk'; }   /* 'run' is a walk at the animal's run blend (terrestrial postures and centaurs read it) */
     const u = g.userData, P = u.parts, D = u.data || {}, gait = D.gait || { type: 'quadruped', freq: 1.5, stride: 0.4 };
     const ph = (o.phase || 0), f = gait.freq == null ? 1.5 : gait.freq, w = TAU * f * t + ph, type = gait.type || 'quadruped';
+    const sp = D.speed || { walk: 1, run: 6 }, bl = o.run ? 1 : (o.speed != null ? Math.max(0, Math.min(1, (o.speed - sp.walk) / Math.max(0.01, (sp.run || sp.walk * 2) - sp.walk))) : 0);
+    const S = u.S == null ? 1 : u.S;
     const set = (p, x, y, z) => { if (p) p.rotation.set(x || 0, y || 0, z || 0); };
-    const legs = P.legs.filter(Boolean), body = P.body, segs = P.segs || [];
-    if (body) body.position.y = body.userData.rest ? body.userData.rest.y : 0;
-    legs.forEach(L => set(L)); segs.forEach(S => set(S)); set(body); set(P.head); set(P.tail); set(P.jaw);   /* every frame starts from rest (a mode leaves nothing behind) */
+    const legs = P.legs.filter(Boolean), body = P.body, segs = P.segs || [], bodyY0 = body && body.userData.rest ? body.userData.rest.y : 0;
+    if (body) body.position.y = bodyY0;
+    legs.forEach(L => set(L)); segs.forEach(Sg => set(Sg)); set(body); set(P.head); set(P.tail); set(P.jaw); set(P.prob); set(P.probTip);   /* every frame starts from rest (a mode leaves nothing behind) */
     const CH = D.chain, chained = CH ? [P.head, P.tail, P.jaw && P.jaw.parent === g ? P.jaw : null].concat(segs, legs).filter(Boolean) : null;
     if (chained) chained.forEach(q => { if (q.userData.rest) q.position.x = q.userData.rest.x; });
     const snake = (ph2, amp) => { const k = TAU / (CH.wave == null ? 3 : CH.wave);
@@ -284,32 +287,80 @@ const KratorFaunaAPI = (function () {
       if (fl.roll && P[n].rotation.order !== 'YZX') P[n].rotation.order = 'YZX';
       set(P[n], -roll, s * sweep, s * (n.indexOf('2') > 0 && !fl.sync ? -flapA : flapA)); }
     if (flying && type === 'flyer' && fl.tuck) legs.forEach(L => set(L, fl.tuck, 0, 0));
-    if (flying && type === 'flyer' && u.anchors && u.anchors.spread0) legs.forEach((L, i) => { const sp = u.anchors['spread' + i]; if (sp) set(L, 0, 0, ((i & 1) ? -1 : 1) * sp[0]); });   /* a glider's limbs swing out level: its builder gives the angles as 'spread<i>' anchors */
-    if (type === 'flyer' && mode === 'fly' && body) body.position.y = 0.04 * (u.S == null ? 1 : u.S) * Math.sin(wf + 1);
+    if (flying && type === 'flyer' && u.anchors && u.anchors.spread0) legs.forEach((L, i) => { const sp2 = u.anchors['spread' + i]; if (sp2) set(L, 0, 0, ((i & 1) ? -1 : 1) * sp2[0]); });   /* a glider's limbs swing out level: its builder gives the angles as 'spread<i>' anchors */
+    if (type === 'flyer' && mode === 'fly' && body) body.position.y = bodyY0 + 0.04 * S * Math.sin(wf + 1);
     const wt = (type === 'flyer' || type === 'insect') ? (legs.length === 2 ? 'biped' : legs.length === 4 ? 'quadruped' : legs.length === 6 ? (gait.walk || 'hexapod') : type) : type;
     if (mode === 'walk' && !(flying && type === 'flyer')) {
+      const ww = w * (1 + 0.42 * bl), stance = gait.stance || (wt === 'sprawl' ? 'sprawl' : wt === 'biped' ? 'digitigrade' : 'unguligrade');
+      const pat = bl > 0.5 ? (gait.runPattern || gait.pattern || '') : (gait.pattern || '');
       if (wt === 'sprawl') {
-        const a = 0.45;
-        legs.forEach((L, i) => { const s = (i === 0 || i === 3) ? 1 : -1; set(L, 0, s * a * Math.sin(w), (i % 2 ? -1 : 1) * 0.18 * Math.max(0, s * Math.cos(w))); });
-        set(body, 0, 0.06 * Math.sin(w), 0); set(P.tail, 0, -0.32 * Math.sin(w - 0.8), 0); set(P.head, 0, -0.12 * Math.sin(w + 0.4), 0);
-      } else if (wt === 'biped') {
-        legs.forEach((L, i) => set(L, (i % 2 ? -1 : 1) * 0.5 * Math.sin(w), 0, 0));
-        set(P.head, 0.08 * Math.sin(2 * w), 0, 0); set(P.tail, 0.1 * Math.sin(2 * w), 0, 0);
-        if (body) body.position.y = 0.015 * Math.abs(Math.sin(w)) * (u.S == null ? 1 : u.S);
+        if (pat === 'hop') {                                                                                           /* saltatorial anuran hop */
+          const hop = Math.max(0, Math.sin(ww));
+          legs.forEach((L, i) => { const hind = i >> 1; set(L, hind ? 0.52 * Math.sin(ww) : -0.38 * Math.sin(ww + 0.45), 0, ((i & 1) ? -1 : 1) * 0.1 * hop); });
+          if (body) { body.position.y = bodyY0 + (0.04 + 0.03 * bl) * S * hop; body.rotation.x = -0.12 * Math.cos(ww) * hop; }
+          set(P.head, 0.08 * Math.sin(ww), 0, 0);
+        } else {                                                                                                       /* sprawling reptile/amphibian lateral S-wave */
+          const a = 0.44 + 0.03 * bl;
+          legs.forEach((L, i) => { const s = (i === 0 || i === 3) ? 1 : -1; set(L, 0, s * a * Math.sin(ww), (i % 2 ? -1 : 1) * (0.18 + 0.04 * bl) * Math.max(0, s * Math.cos(ww))); });
+          set(body, 0, 0.055 * Math.sin(ww), 0.02 * Math.sin(ww));
+          set(P.tail, 0, -0.24 * Math.sin(ww - 0.8), 0); set(P.head, 0, -0.11 * Math.sin(ww + 0.4), 0);
+        }
+      } else if (wt === 'biped') {                                                                                     /* digitigrade avian / theropod biped */
+        const sw = Math.sin(ww) + 0.16 * Math.sin(2 * ww), amp = 0.48 + 0.2 * bl, wad = pat === 'waddle';
+        legs.forEach((L, i) => set(L, (i % 2 ? -1 : 1) * amp * sw, 0, wad ? 0.05 * Math.sin(ww) : 0));
+        set(P.head, (0.08 + 0.04 * bl) * Math.sin(2 * ww), 0, 0); set(P.tail, (0.1 + 0.04 * bl) * Math.sin(2 * ww), wad ? 0.08 * Math.sin(ww) : 0, 0);
+        if (body) { body.position.y = bodyY0 + (0.015 + 0.012 * bl) * Math.abs(Math.sin(ww)) * S; body.rotation.x = 0.07 * bl; body.rotation.z = wad ? 0.065 * Math.sin(ww) : 0.018 * Math.sin(ww); }
       } else if (wt === 'hexapod' || wt === 'octopod') {
         const group = i => wt === 'hexapod' ? ([0, 3, 4].indexOf(i) >= 0 ? 1 : -1) : ((Math.floor(i / 2) + i) % 2 ? -1 : 1);
-        legs.forEach((L, i) => { const s = group(i); set(L, 0, s * 0.35 * Math.sin(w), (i % 2 ? -1 : 1) * 0.15 * Math.max(0, s * Math.cos(w))); });
+        legs.forEach((L, i) => { const s = group(i); set(L, 0, s * 0.35 * Math.sin(ww), (i % 2 ? -1 : 1) * 0.15 * Math.max(0, s * Math.cos(ww))); });
       } else if (type === 'multipede') {
-        legs.forEach((L, i) => { const k = Math.floor(i / 2); set(L, 0.45 * Math.sin(w - k * 0.6 + (i % 2) * Math.PI), 0, 0); });
-        if (chained) snake(w * 0.5, CH.amp == null ? 0.15 : CH.amp); else segs.forEach((S, i) => set(S, 0, 0.08 * Math.sin(w * 0.5 - i * 0.5), 0));
+        legs.forEach((L, i) => { const k = Math.floor(i / 2); set(L, 0.45 * Math.sin(ww - k * 0.6 + (i % 2) * Math.PI), 0, 0); });
+        if (chained) snake(ww * 0.5, CH.amp == null ? 0.15 : CH.amp); else segs.forEach((Sg, i) => set(Sg, 0, 0.08 * Math.sin(ww * 0.5 - i * 0.5), 0));
       } else if (wt === 'climber') {   /* hanging hand over hand along a bough (along x): diagonal pairs swing about z */
-        legs.forEach((L, i) => { const s = (i === 0 || i === 3) ? 1 : -1; set(L, 0, 0, s * 0.35 * Math.sin(w)); });
-        set(P.head, 0, 0.1 * Math.sin(w), 0);
+        legs.forEach((L, i) => { const s = (i === 0 || i === 3) ? 1 : -1; set(L, 0, 0, s * 0.35 * Math.sin(ww)); });
+        set(P.head, 0, 0.1 * Math.sin(ww), 0);
       } else if (wt === 'quadruped') {
-        legs.forEach((L, i) => { const s = (i === 0 || i === 3) ? 1 : -1; set(L, s * 0.42 * Math.sin(w), 0, 0); });
-        if (body) body.position.y = 0.012 * Math.abs(Math.sin(w)) * (u.S == null ? 1 : u.S);
-        set(P.head, 0.06 * Math.sin(2 * w), 0, 0); set(P.tail, 0.15 * Math.sin(2 * w), 0, 0);
+        if (pat === 'pace' || stance === 'tylopod') {                                                                  /* tylopod 2-beat lateral pacing gait */
+          const phs = [0, Math.PI, 0, Math.PI], amp = 0.4 + 0.14 * bl;
+          legs.forEach((L, i) => set(L, amp * Math.sin(ww + phs[i % 4]), 0, 0));
+          if (body) { body.position.y = bodyY0 + (0.01 + 0.008 * bl) * Math.abs(Math.sin(ww)) * S; body.rotation.z = (0.03 + 0.012 * bl) * Math.sin(ww); }
+          set(P.head, 0.05 * Math.sin(2 * ww), 0, 0); set(P.tail, 0.12 * Math.sin(2 * ww), 0.06 * Math.sin(ww), 0);
+        } else if (pat === 'bound' || pat === 'hop') {                                                                 /* plantigrade saltatorial bound / hop */
+          const phs = [0.16, -0.16, Math.PI * 0.86, Math.PI * 0.86], arc = Math.max(0, Math.sin(ww)), amp = 0.46 + 0.14 * bl;
+          legs.forEach((L, i) => set(L, amp * Math.sin(ww + phs[i % 4]), 0, 0));
+          if (body) { body.position.y = bodyY0 + (0.026 + 0.022 * bl) * arc * S; body.rotation.x = -0.095 * Math.sin(ww); }
+          set(P.head, 0.09 * Math.sin(ww), 0, 0); set(P.tail, 0.15 * Math.sin(ww), 0, 0);
+        } else if (pat === 'gallop') {                                                                                 /* asymmetric rotary (digitigrade) or transverse (unguligrade) gallop */
+          const rot = stance === 'digitigrade', phs = rot ? [0, 0.55, Math.PI + 0.6, Math.PI + 0.05] : [0, 0.52, Math.PI + 0.05, Math.PI + 0.57];
+          const amp = rot ? 0.56 : 0.52;
+          legs.forEach((L, i) => { const p = ww + phs[i % 4]; set(L, amp * (Math.sin(p) + 0.14 * Math.sin(2 * p)), 0, 0); });
+          if (body) { body.position.y = bodyY0 + (rot ? 0.025 : 0.021) * Math.max(0, Math.sin(ww)) * S; body.rotation.x = (rot ? 0.065 : 0.048) * Math.sin(ww - 0.38); }
+          set(P.head, -0.08 * Math.sin(ww - 0.3), 0, 0); set(P.tail, 0.18 * Math.sin(ww + 0.5), 0, 0);
+        } else if (stance === 'graviportal') {                                                                         /* columnar graviportal 4-beat lateral-sequence amble */
+          const phs = [0, Math.PI, -0.45 * Math.PI, 0.55 * Math.PI], amp = 0.28 + 0.08 * bl;
+          legs.forEach((L, i) => set(L, amp * Math.sin(ww + phs[i % 4]), 0, 0));
+          if (body) { body.position.y = bodyY0 + 0.005 * Math.abs(Math.sin(ww)) * S; body.rotation.z = 0.018 * Math.sin(ww); }
+          set(P.head, 0.035 * Math.sin(2 * ww), 0, 0); set(P.tail, 0.09 * Math.sin(ww), 0.07 * Math.sin(ww * 0.5), 0);
+        } else if (stance === 'plantigrade') {                                                                         /* rolling plantigrade heel-to-toe 4-beat amble */
+          const phs = [0, Math.PI, -0.35 * Math.PI, 0.65 * Math.PI], amp = 0.38 + 0.12 * bl;
+          legs.forEach((L, i) => set(L, amp * Math.sin(ww + phs[i % 4]), 0, 0));
+          if (body) { body.position.y = bodyY0 + 0.01 * Math.abs(Math.sin(ww)) * S; body.rotation.z = (0.04 + 0.014 * bl) * Math.sin(ww); }
+          set(P.head, 0.045 * Math.sin(2 * ww), -0.04 * Math.sin(ww), 0); set(P.tail, 0.1 * Math.sin(2 * ww), 0.08 * Math.sin(ww), 0);
+        } else if (stance === 'digitigrade') {                                                                         /* digitigrade crouched prowl/stalk or diagonal trot */
+          const trot = pat === 'trot', phs = trot ? [0, Math.PI, Math.PI, 0] : [0, Math.PI, -0.42 * Math.PI, 0.58 * Math.PI], amp = trot ? 0.5 : 0.42 + 0.1 * bl;
+          legs.forEach((L, i) => { const p = ww + phs[i % 4]; set(L, amp * (Math.sin(p) + 0.13 * Math.sin(2 * p)), 0, 0); });
+          if (body) { body.position.y = bodyY0 - (pat === 'stalk' ? 0.007 : 0) * S + 0.011 * Math.abs(Math.sin(ww)) * S; body.rotation.z = 0.02 * Math.sin(ww); }
+          set(P.head, 0.04 * Math.sin(2 * ww), 0, 0); set(P.tail, 0.08 * Math.sin(2 * ww), 0.12 * Math.sin(ww), 0);
+        } else {                                                                                                       /* unguligrade 4-beat walk or 2-beat diagonal trot */
+          const trot = pat === 'trot', phs = trot ? [0, Math.PI, Math.PI, 0] : [0, Math.PI, -0.48 * Math.PI, 0.52 * Math.PI], amp = 0.42 + 0.11 * bl;
+          legs.forEach((L, i) => set(L, amp * Math.sin(ww + phs[i % 4]), 0, 0));
+          if (body) body.position.y = bodyY0 + (0.012 + 0.006 * bl) * Math.abs(Math.sin(ww)) * S;
+          set(P.head, (0.06 + 0.025 * bl) * Math.sin(2 * ww), 0, 0); set(P.tail, 0.15 * Math.sin(2 * ww), 0, 0);
+        }
       }
+      if (P.jaw) set(P.jaw, 0.055 * (0.5 - 0.5 * Math.cos(ww)), 0, 0);
+      if (P.prob) set(P.prob, 0.09 * Math.sin(ww), 0.07 * Math.sin(ww * 0.5), 0);
+      if (P.probTip) set(P.probTip, 0.15 * Math.sin(ww - 0.6) - (t === 0 && ph === 0 ? 0.15 * Math.sin(-0.6) : 0), 0.09 * Math.sin(ww * 0.5), 0);
     } else if (mode === 'swim' || type === 'swimmer') {
       const sw = D.swim || { freq: 0.6, amp: 0.25 }, s = TAU * (sw.freq == null ? 0.6 : sw.freq) * t + ph;
       if (sw.axis === 'x') { set(P.tail, (sw.amp == null ? 0.25 : sw.amp) * Math.sin(s), 0, 0); if (body) body.rotation.x = -0.03 * Math.sin(s - 1); set(P.head, 0.04 * Math.sin(s + 0.6), 0, 0); }
@@ -319,11 +370,16 @@ const KratorFaunaAPI = (function () {
       const nod = 0.06 * Math.sin(TAU * 0.7 * t + ph);
       set(P.head, (D.grazePitch == null ? 0.95 : D.grazePitch) + nod, 0.15 * Math.sin(TAU * 0.11 * t + ph), 0);
       set(P.tail, 0.25 * Math.max(0, Math.sin(TAU * 0.6 * t + ph * 2)), 0, 0);
-      if (P.jaw) set(P.jaw, 0.12 * Math.max(0, Math.sin(TAU * 1.6 * t + ph)), 0, 0);
+      if (P.jaw) set(P.jaw, 0.18 * Math.max(0, Math.sin(TAU * 1.6 * t + ph)), 0, 0);
+      if (P.prob) set(P.prob, 0.22 * Math.sin(TAU * 0.85 * t + ph), 0.18 * Math.sin(TAU * 0.5 * t + ph), 0);
+      if (P.probTip) set(P.probTip, 0.28 * Math.sin(TAU * 0.85 * t + 0.8 + ph), 0.16 * Math.sin(TAU * 0.5 * t + 0.6 + ph), 0);
     } else if (mode !== 'fly') {   /* idle and rest: breathing, a slow look about, the tail */
       const k = mode === 'rest' ? 0.4 : 1, I = D.idle || {};
       if (type === 'sprawl' || type === 'octopod' || type === 'multipede') { set(P.tail, 0, (I.tailYaw == null ? 0.16 : I.tailYaw) * k * Math.sin(TAU * 0.11 * t + ph), 0); set(P.head, (I.headPitch == null ? 0.03 : I.headPitch) * Math.sin(TAU * 0.09 * t + ph), (I.headYaw == null ? 0.12 : I.headYaw) * k * Math.sin(TAU * 0.05 * t + ph * 1.7), 0); }
       else if (type !== 'none') { set(P.tail, 0.2 * k * Math.max(0, Math.sin(TAU * 0.5 * t + ph)), (I.tailYaw == null ? 0.1 : I.tailYaw) * Math.sin(TAU * 0.3 * t), 0); set(P.head, -0.05 + (I.headPitch == null ? 0.05 : I.headPitch) * Math.sin(TAU * 0.07 * t + ph), (I.headYaw == null ? 0.35 : I.headYaw) * k * Math.sin(TAU * 0.04 * t + ph * 1.3), 0); }
+      if (P.jaw && (t !== 0 || ph !== 0)) set(P.jaw, 0.04 * k * (0.5 - 0.5 * Math.cos(TAU * 0.32 * t + ph)), 0, 0);
+      if (P.prob && (t !== 0 || ph !== 0)) set(P.prob, 0.12 * k * Math.sin(TAU * 0.28 * t + ph), 0.10 * k * Math.sin(TAU * 0.19 * t + ph * 1.4), 0);
+      if (P.probTip && (t !== 0 || ph !== 0)) set(P.probTip, 0.20 * k * Math.sin(TAU * 0.38 * t + ph), 0.12 * k * Math.sin(TAU * 0.24 * t + ph), 0);
     }
     /* centaur: six limbs, the front pair always arms (held forward, swinging), the hind pair always legs, the middle pair arms at a walk and legs at a run:
        the blend is o.run, or o.speed between the animal's walk and run speeds */

@@ -102,7 +102,10 @@ func _ensure_shared_assets() -> void:
 		clear_w.roughness = 0.07
 		clear_w.metallic = 0.08
 		clear_w.normal_enabled = true
-		if FileAccess.file_exists(lib_dir + "ground.sinter/normal.png"):
+		if FileAccess.file_exists(lib_dir + "ground.sinter/normal.jpg"):
+			clear_w.normal_texture = _tex(lib_dir + "ground.sinter/normal.jpg", "normal")
+			clear_w.normal_scale = 0.18
+		elif FileAccess.file_exists(lib_dir + "ground.sinter/normal.png"):
 			clear_w.normal_texture = _tex(lib_dir + "ground.sinter/normal.png", "normal")
 			clear_w.normal_scale = 0.18
 		clear_w.uv1_triplanar = true

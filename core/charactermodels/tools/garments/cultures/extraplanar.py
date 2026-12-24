@@ -841,15 +841,28 @@ def _build_singularity_archon(sex):
     parts_b = []
     sp2 = J('Spine2')
     rib_vfx_base = {'kind': 'emissive_blaze', 'color': '#fff8e6', 'gain': 1.75, 'pulse': 0.14}
+    # the robe's and sleeves' surface, so the ribbons float behind it: drawn at a fixed 8.5 cm behind Spine2 they ran
+    # through the robe's back and its bell sleeves (the owner's review of 2026-12-14, "layer clipping on ribbon"); below
+    # the waist they keep a wider gap for the skirt's swing, and the lower pair ends above the knee-swing (drop 0.50, was 0.62)
+    robe_pts = np.vstack([pp.P.reshape(-1, 3) for pp in parts_t if getattr(pp, 'P', None) is not None])
     for sgn, tag in ((-1.0, 'R'), (1.0, 'L')):
-        for idx_r, (z_off, span_x, drop_z) in enumerate(((0.10, 0.34, 0.42), (-0.06, 0.44, 0.62))):
+        for idx_r, (z_off, span_x, drop_z) in enumerate(((0.10, 0.34, 0.42), (-0.06, 0.44, 0.50))):
             r_ctrl = [
                 sp2 + np.array([sgn * 0.11, 0.085, z_off]),
                 sp2 + np.array([sgn * (0.18 + 0.45 * span_x), 0.115, z_off - 0.32 * drop_z]),
                 sp2 + np.array([sgn * (0.12 + span_x), 0.095, z_off - 0.72 * drop_z]),
                 sp2 + np.array([sgn * (0.06 + 0.85 * span_x), 0.075, z_off - drop_z]),
             ]
-            r_pts = catmull_spline(r_ctrl, 12)
+            r_pts = np.array(catmull_spline(r_ctrl, 12), dtype=np.float64)
+            y_need = np.array(r_pts[:, 1])
+            for k_p in range(len(r_pts)):
+                near = robe_pts[(np.abs(robe_pts[:, 2] - r_pts[k_p, 2]) <= 0.035) & (np.abs(robe_pts[:, 0] - r_pts[k_p, 0]) <= 0.05)]
+                if len(near):
+                    gap = 0.035 if r_pts[k_p, 2] >= core.WAIST else 0.070
+                    y_need[k_p] = max(y_need[k_p], float(near[:, 1].max()) + gap)
+            for _ in range(2):
+                y_need = np.maximum(y_need, np.convolve(np.pad(y_need, 1, mode='edge'), [0.25, 0.5, 0.25], mode='valid'))
+            r_pts[:, 1] = y_need
             vfx_r = dict(rib_vfx_base, kinetic={
                 'bone': 'Spine2', 'motion': 'bob', 'speed': 1.45, 'amp': 0.020,
                 'phase': idx_r * 1.2 + (0.0 if sgn > 0 else 0.6),
@@ -1027,8 +1040,10 @@ def _build_censer_revenant(sex):
     cuir_parts = cuirass_plate(
         gid_t, plate_p, trim_paint=gold_p, style='gothic',
         z_top=core.TOP + 0.004, z_bot=core.WAIST - 0.020,
-        ease=0.026, keel=0.020, faulds=2, n=42, rows=18
+        ease=0.026, keel=0.008, faulds=2, n=42, rows=18
     )
+    # (keel 0.8 cm, was 2.0: the keel peaks halfway down the plate, on the abdomen, and stood 2 cm proud of the faulds
+    # below it, the owner's review of 2026-12-14 "abdomen seems shifted forward/disjoint")
     for cp in cuir_parts:
         cp.no_conform = True
     parts_t.extend(cuir_parts)

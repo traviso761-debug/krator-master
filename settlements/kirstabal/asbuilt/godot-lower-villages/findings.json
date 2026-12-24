@@ -1,0 +1,157 @@
+{
+ "counts": {
+  "D": 2,
+  "F": 0,
+  "H": 6,
+  "P": 0,
+  "R": 1,
+  "U": 1
+ },
+ "findings": [
+  {
+   "at": [
+    -3.85,
+    0.6,
+    -5.45
+   ],
+   "code": "H",
+   "room": "xa_farmhouse.house.kitchen",
+   "unit": "xa_farmhouse#0",
+   "what": "floor: record 0.60, drawn [0.6, 0.6, 0.97, 0.6, 0.6]"
+  },
+  {
+   "at": [
+    7.0,
+    0.0,
+    -4.0
+   ],
+   "code": "U",
+   "room": "",
+   "unit": "xa_farmhouse#0",
+   "what": "9 m2 no room claims at y 0.00, x 3..12 z -4..-3"
+  },
+  {
+   "at": [
+    0.0,
+    3.4,
+    -0.85
+   ],
+   "code": "D",
+   "room": "xa_watermill.house.workshop",
+   "unit": "xa_watermill#0",
+   "what": "door xa_watermill.house.door.0 to xa_watermill.house.store: drawn structure in the way at 0.55 m"
+  },
+  {
+   "at": [
+    0.0,
+    3.4,
+    -1.15
+   ],
+   "code": "D",
+   "room": "xa_watermill.house.store",
+   "unit": "xa_watermill#0",
+   "what": "door xa_watermill.house.door.0 to xa_watermill.house.workshop: drawn structure in the way at 0.48 m"
+  },
+  {
+   "at": [
+    -2.77,
+    2.4,
+    -3.23
+   ],
+   "code": "R",
+   "room": "xa_watermill.house.store",
+   "unit": "xa_watermill#0",
+   "what": "no walk from a way out reaches it"
+  },
+  {
+   "at": [
+    -3.19,
+    0.0,
+    0.0
+   ],
+   "code": "H",
+   "room": "xa_shops.row.shop",
+   "unit": "xa_shops#0",
+   "what": "floor: record 0.00, drawn [0.4, 0.4, 0.4, 0.4, 0.4]"
+  },
+  {
+   "at": [
+    3.99,
+    0.0,
+    1.34
+   ],
+   "code": "H",
+   "room": "xa_shops.row.shop2",
+   "unit": "xa_shops#0",
+   "what": "floor: record 0.00, drawn [0.4, 0.4, 0.4, 0.4, 0.4]"
+  },
+  {
+   "at": [
+    3.99,
+    3.4,
+    1.34
+   ],
+   "code": "H",
+   "room": "xa_shops.row.shop2",
+   "unit": "xa_shops#0",
+   "what": "ceiling: record 3.40, drawn [3.31, 3.4, 3.4, 2.79, 2.79]"
+  },
+  {
+   "at": [
+    3.99,
+    0.0,
+    -2.04
+   ],
+   "code": "H",
+   "room": "xa_shops.row.shop3",
+   "unit": "xa_shops#0",
+   "what": "floor: record 0.00, drawn [0.4, 0.4, 0.4, 0.4, 0.4]"
+  },
+  {
+   "at": [
+    -2.76,
+    3.65,
+    -1.3
+   ],
+   "code": "H",
+   "room": "xa_shops.row.living",
+   "unit": "xa_shops#0",
+   "what": "floor: record 3.65, drawn [3.65, nan, 3.28, 3.65, 3.65]"
+  }
+ ],
+ "units": {
+  "xa_dairy#0": {
+   "pieces": 6,
+   "rooms": 2
+  },
+  "xa_farmhouse#0": {
+   "H": 1,
+   "U": 1,
+   "pieces": 21,
+   "rooms": 6
+  },
+  "xa_shop_turk_a#0": {
+   "pieces": 36,
+   "rooms": 6
+  },
+  "xa_shops#0": {
+   "H": 5,
+   "pieces": 27,
+   "rooms": 5
+  },
+  "xa_warehouse#0": {
+   "pieces": 17,
+   "rooms": 3
+  },
+  "xa_watermill#0": {
+   "D": 2,
+   "R": 1,
+   "pieces": 8,
+   "rooms": 2
+  },
+  "xa_workshop#0": {
+   "pieces": 13,
+   "rooms": 3
+  }
+ }
+}

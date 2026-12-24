@@ -66,6 +66,21 @@ def main():
     rc, txt = run('plan', '--ids', 'ground.brown_mud_02', '--out', out)
     assert rc != 0 and 'not in the prompt file' in txt, txt
     ok += 1
+
+    # test `run --dry-run` and missing MESHY_API_KEY check
+    env_no_key = dict(os.environ)
+    env_no_key.pop('MESHY_API_KEY', None)
+    r_dry = subprocess.run([sys.executable, os.path.join(HERE, 'gen_meshy.py'),
+                            'run', '--ids', 'test.flag.basalt,test.brass.plate', '--dry-run', '--out', out],
+                           capture_output=True, text=True, encoding='utf-8', env=env_no_key)
+    assert r_dry.returncode == 0 and 'endpoint: POST https://api.meshy.ai/openapi/v1/text-to-image' in r_dry.stdout, r_dry.stdout + r_dry.stderr
+    assert 'payload preview' in r_dry.stdout and '18 credits (dry-run: 0 API calls sent)' in r_dry.stdout, r_dry.stdout
+    r_nokey = subprocess.run([sys.executable, os.path.join(HERE, 'gen_meshy.py'),
+                              'run', '--ids', 'test.brass.plate', '--out', out],
+                             capture_output=True, text=True, encoding='utf-8', env=env_no_key)
+    assert r_nokey.returncode != 0 and 'MESHY_API_KEY is not set' in (r_nokey.stdout + r_nokey.stderr)
+    ok += 1
+
     print('gen_meshy: %d checks pass' % ok)
 
 

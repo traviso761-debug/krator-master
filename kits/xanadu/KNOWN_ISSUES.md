@@ -220,3 +220,9 @@ ever to bound a town's draw cost, it should count the drawn mesh: Godot's pack m
 - **The probe skips screens.** `tools/kit_rooms.py` no longer counts a jali or a pane (a material matching `jali|glass|glaze`)
   as a crossing: a ray out through a jali window crossed one plane and called seven open houses solid. No earlier item's
   result moved.
+
+## Kit ports (2026-12-15, the `xanadu-bandits` pack)
+
+- **Fixed: the Black Ninth's rope rails hung as 32 m lines at y 3.95 with no posts.** They stand on stanchions now (82091fec5,
+  `extra/88zh`, `88zk`; the same commit seats the Glass-Eaters' signal mast on its deck,
+  `kits/yuni/src/59j-yu-glasseater-parts.js`). Check any `vRope` line drawn without posts. (sweep 2026-12-16, kit-ports)

@@ -33,3 +33,8 @@ built pages, about 1 GB); later updates fetch only what changed.
   for testing against a local clone.
 - The pages a build moved its texture packs out of (`<page>.tex.<key>.js`, `tools/textures/matlib_pack.py`) are
   copied beside them by `gallery/build_gallery.py`, so they work here as they do in the shared gallery.
+- What "Get the latest" does, to run it from a session: in `%LOCALAPPDATA%\KratorWorlds\krator-master`, run
+  `git fetch --depth 1 origin main; git reset --hard FETCH_HEAD; git clean -fd; python host/sitectl.py update`, then set
+  `state.json`'s `built` to the sha. Run it in the owner's terminal: a write to `%LOCALAPPDATA%` from an app-sandboxed
+  session is invisible to the owner. A copy months old fetches about 2.5 GB at a few hundred KB/s: budget an hour.
+  (sweep 2026-12-16, integration)

@@ -81,6 +81,51 @@
         "frame": "ghat",
         "trade": "weaver",
         "small": true
+      },
+      {
+        "drop": "cellar",
+        "n": 4
+      },
+      {
+        "drop": "one",
+        "n": 4
+      },
+      {
+        "drop": "one-tall",
+        "n": 4
+      },
+      {
+        "drop": "two",
+        "n": 4
+      },
+      {
+        "drop": "two-tall",
+        "n": 4
+      },
+      {
+        "drop": "cellar",
+        "small": true,
+        "n": 4
+      },
+      {
+        "drop": "one",
+        "small": true,
+        "n": 4
+      },
+      {
+        "drop": "one-tall",
+        "small": true,
+        "n": 4
+      },
+      {
+        "drop": "two",
+        "small": true,
+        "n": 4
+      },
+      {
+        "drop": "two-tall",
+        "small": true,
+        "n": 4
       }
     ],
     "xa_mod_middle": [
@@ -153,9 +198,50 @@
       {
         "frame": "ell",
         "trade": "weaver"
+      },
+      {
+        "drop": "cellar",
+        "n": 4
+      },
+      {
+        "drop": "one",
+        "n": 4
+      },
+      {
+        "drop": "one-tall",
+        "n": 4
+      },
+      {
+        "drop": "two",
+        "n": 4
+      },
+      {
+        "drop": "two-tall",
+        "n": 4
       }
     ],
-    "xa_mod_rich": [],
+    "xa_mod_rich": [
+      {
+        "drop": "cellar",
+        "n": 4
+      },
+      {
+        "drop": "one",
+        "n": 4
+      },
+      {
+        "drop": "one-tall",
+        "n": 4
+      },
+      {
+        "drop": "two",
+        "n": 4
+      },
+      {
+        "drop": "two-tall",
+        "n": 4
+      }
+    ],
     "xa_atl_poor": [
       {
         "frame": "row"
@@ -212,6 +298,64 @@
         "frame": "end",
         "drop": "two-tall",
         "n": 4
+      },
+      {
+        "frame": "endw",
+        "n": 4
+      },
+      {
+        "frame": "free",
+        "n": 4
+      },
+      {
+        "frame": "endw",
+        "drop": "cellar",
+        "n": 3
+      },
+      {
+        "frame": "endw",
+        "drop": "one",
+        "n": 3
+      },
+      {
+        "frame": "endw",
+        "drop": "one-tall",
+        "n": 3
+      },
+      {
+        "frame": "endw",
+        "drop": "two",
+        "n": 2
+      },
+      {
+        "frame": "endw",
+        "drop": "two-tall",
+        "n": 2
+      },
+      {
+        "frame": "free",
+        "drop": "cellar",
+        "n": 3
+      },
+      {
+        "frame": "free",
+        "drop": "one",
+        "n": 3
+      },
+      {
+        "frame": "free",
+        "drop": "one-tall",
+        "n": 3
+      },
+      {
+        "frame": "free",
+        "drop": "two",
+        "n": 2
+      },
+      {
+        "frame": "free",
+        "drop": "two-tall",
+        "n": 2
       }
     ],
     "xa_atl_middle": [
@@ -273,6 +417,64 @@
         "frame": "end",
         "drop": "two-tall",
         "n": 4
+      },
+      {
+        "frame": "endw",
+        "n": 4
+      },
+      {
+        "frame": "free",
+        "n": 4
+      },
+      {
+        "frame": "endw",
+        "drop": "cellar",
+        "n": 3
+      },
+      {
+        "frame": "endw",
+        "drop": "one",
+        "n": 3
+      },
+      {
+        "frame": "endw",
+        "drop": "one-tall",
+        "n": 3
+      },
+      {
+        "frame": "endw",
+        "drop": "two",
+        "n": 2
+      },
+      {
+        "frame": "endw",
+        "drop": "two-tall",
+        "n": 2
+      },
+      {
+        "frame": "free",
+        "drop": "cellar",
+        "n": 3
+      },
+      {
+        "frame": "free",
+        "drop": "one",
+        "n": 3
+      },
+      {
+        "frame": "free",
+        "drop": "one-tall",
+        "n": 3
+      },
+      {
+        "frame": "free",
+        "drop": "two",
+        "n": 2
+      },
+      {
+        "frame": "free",
+        "drop": "two-tall",
+        "n": 2
       }
     ],
     "xa_atl_rich": [
@@ -337,6 +539,60 @@
         "frame": "end",
         "drop": "two-tall",
         "n": 4
+      },
+      {
+        "frame": "endw",
+        "n": 4
+      },
+      {
+        "frame": "endw",
+        "drop": "cellar",
+        "n": 3
+      },
+      {
+        "frame": "endw",
+        "drop": "one",
+        "n": 3
+      },
+      {
+        "frame": "endw",
+        "drop": "one-tall",
+        "n": 3
+      },
+      {
+        "frame": "endw",
+        "drop": "two",
+        "n": 2
+      },
+      {
+        "frame": "endw",
+        "drop": "two-tall",
+        "n": 2
+      },
+      {
+        "frame": "free",
+        "drop": "cellar",
+        "n": 3
+      },
+      {
+        "frame": "free",
+        "drop": "one",
+        "n": 3
+      },
+      {
+        "frame": "free",
+        "drop": "one-tall",
+        "n": 3
+      },
+      {
+        "frame": "free",
+        "drop": "two",
+        "n": 2
+      },
+      {
+        "frame": "free",
+        "drop": "two-tall",
+        "n": 2
       }
     ],
     "xa_atl_wall": [
@@ -483,6 +739,358 @@
         "hgt": 4,
         "fin": "render",
         "n": 1
+      }
+    ],
+    "xa_poor_a": [
+      {
+        "drop": "cellar",
+        "n": 4
+      },
+      {
+        "drop": "one",
+        "n": 4
+      },
+      {
+        "drop": "one-tall",
+        "n": 4
+      },
+      {
+        "drop": "two",
+        "n": 4
+      },
+      {
+        "drop": "two-tall",
+        "n": 4
+      }
+    ],
+    "xa_poor_b": [
+      {
+        "drop": "cellar",
+        "n": 4
+      },
+      {
+        "drop": "one",
+        "n": 4
+      },
+      {
+        "drop": "one-tall",
+        "n": 4
+      },
+      {
+        "drop": "two",
+        "n": 4
+      },
+      {
+        "drop": "two-tall",
+        "n": 4
+      }
+    ],
+    "xa_poor_c": [
+      {
+        "drop": "cellar",
+        "n": 4
+      },
+      {
+        "drop": "one",
+        "n": 4
+      },
+      {
+        "drop": "one-tall",
+        "n": 4
+      },
+      {
+        "drop": "two",
+        "n": 4
+      },
+      {
+        "drop": "two-tall",
+        "n": 4
+      }
+    ],
+    "xa_mid_a": [
+      {
+        "drop": "cellar",
+        "n": 4
+      },
+      {
+        "drop": "one",
+        "n": 4
+      },
+      {
+        "drop": "one-tall",
+        "n": 4
+      },
+      {
+        "drop": "two",
+        "n": 4
+      },
+      {
+        "drop": "two-tall",
+        "n": 4
+      }
+    ],
+    "xa_mid_b": [
+      {
+        "drop": "cellar",
+        "n": 2
+      },
+      {
+        "drop": "one",
+        "n": 2
+      },
+      {
+        "drop": "one-tall",
+        "n": 2
+      },
+      {
+        "drop": "two",
+        "n": 2
+      },
+      {
+        "drop": "two-tall",
+        "n": 2
+      }
+    ],
+    "xa_mid_c": [
+      {
+        "drop": "cellar",
+        "n": 4
+      },
+      {
+        "drop": "one",
+        "n": 4
+      },
+      {
+        "drop": "one-tall",
+        "n": 4
+      },
+      {
+        "drop": "two",
+        "n": 4
+      },
+      {
+        "drop": "two-tall",
+        "n": 4
+      }
+    ],
+    "xa_rich_a": [
+      {
+        "drop": "cellar",
+        "n": 2
+      },
+      {
+        "drop": "one",
+        "n": 2
+      },
+      {
+        "drop": "one-tall",
+        "n": 2
+      },
+      {
+        "drop": "two",
+        "n": 2
+      },
+      {
+        "drop": "two-tall",
+        "n": 2
+      }
+    ],
+    "xa_rich_b": [
+      {
+        "drop": "cellar",
+        "n": 2
+      },
+      {
+        "drop": "one",
+        "n": 2
+      },
+      {
+        "drop": "one-tall",
+        "n": 2
+      },
+      {
+        "drop": "two",
+        "n": 2
+      },
+      {
+        "drop": "two-tall",
+        "n": 2
+      }
+    ],
+    "xa_rich_c": [
+      {
+        "drop": "cellar",
+        "n": 2
+      },
+      {
+        "drop": "one",
+        "n": 2
+      },
+      {
+        "drop": "one-tall",
+        "n": 2
+      },
+      {
+        "drop": "two",
+        "n": 2
+      },
+      {
+        "drop": "two-tall",
+        "n": 2
+      }
+    ],
+    "xa_andean_poor": [
+      {
+        "drop": "cellar",
+        "n": 4
+      },
+      {
+        "drop": "one",
+        "n": 4
+      },
+      {
+        "drop": "one-tall",
+        "n": 4
+      },
+      {
+        "drop": "two",
+        "n": 4
+      },
+      {
+        "drop": "two-tall",
+        "n": 4
+      }
+    ],
+    "xa_andean_mid": [
+      {
+        "drop": "cellar",
+        "n": 4
+      },
+      {
+        "drop": "one",
+        "n": 4
+      },
+      {
+        "drop": "one-tall",
+        "n": 4
+      },
+      {
+        "drop": "two",
+        "n": 4
+      },
+      {
+        "drop": "two-tall",
+        "n": 4
+      }
+    ],
+    "xa_andean_rich": [
+      {
+        "drop": "cellar",
+        "n": 2
+      },
+      {
+        "drop": "one",
+        "n": 2
+      },
+      {
+        "drop": "one-tall",
+        "n": 2
+      },
+      {
+        "drop": "two",
+        "n": 2
+      },
+      {
+        "drop": "two-tall",
+        "n": 2
+      }
+    ],
+    "xa_house_turk_a": [
+      {
+        "drop": "cellar",
+        "n": 2
+      },
+      {
+        "drop": "one",
+        "n": 2
+      },
+      {
+        "drop": "one-tall",
+        "n": 2
+      },
+      {
+        "drop": "two",
+        "n": 2
+      },
+      {
+        "drop": "two-tall",
+        "n": 2
+      }
+    ],
+    "xa_house_turk_b": [
+      {
+        "drop": "cellar",
+        "n": 2
+      },
+      {
+        "drop": "one",
+        "n": 2
+      },
+      {
+        "drop": "one-tall",
+        "n": 2
+      },
+      {
+        "drop": "two",
+        "n": 2
+      },
+      {
+        "drop": "two-tall",
+        "n": 2
+      }
+    ],
+    "xa_shop_turk_a": [
+      {
+        "drop": "cellar",
+        "n": 2
+      },
+      {
+        "drop": "one",
+        "n": 2
+      },
+      {
+        "drop": "one-tall",
+        "n": 2
+      },
+      {
+        "drop": "two",
+        "n": 2
+      },
+      {
+        "drop": "two-tall",
+        "n": 2
+      }
+    ],
+    "xa_shop_turk_b": [
+      {
+        "drop": "cellar",
+        "n": 2
+      },
+      {
+        "drop": "one",
+        "n": 2
+      },
+      {
+        "drop": "one-tall",
+        "n": 2
+      },
+      {
+        "drop": "two",
+        "n": 2
+      },
+      {
+        "drop": "two-tall",
+        "n": 2
       }
     ]
   }

@@ -1,0 +1,314 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://addons/QZVFX/explosion/explosions_real/core/explosions_real_showcase.gd" id="showcase"]
+[ext_resource type="Shader" path="res://addons/QZVFX/explosion/explosions_real/core/explosion_stage_floor.gdshader" id="floor"]
+[ext_resource type="Script" path="res://addons/QZVFX/explosion/explosions_real/core/highlight_board.gd" id="board"]
+[ext_resource type="Script" path="res://addons/QZVFX/explosion/shared/showcase/explosion_freecam.gd" id="fly_camera"]
+
+[sub_resource type="Environment" id="Env"]
+background_mode = 1
+background_color = Color(0.036, 0.049, 0.069, 1)
+ambient_light_source = 2
+ambient_light_color = Color(0.35, 0.44, 0.60, 1)
+ambient_light_energy = 0.78
+tonemap_mode = 3
+glow_enabled = true
+glow_levels/1 = 0.49
+glow_levels/2 = 0.68
+glow_levels/3 = 0.52
+glow_levels/4 = 0.24
+glow_levels/5 = 0.07
+glow_levels/6 = 0.0
+glow_levels/7 = 0.0
+glow_intensity = 0.73
+glow_strength = 0.98
+glow_blend_mode = 1
+glow_hdr_threshold = 1.21
+glow_hdr_scale = 1.44
+glow_hdr_luminance_cap = 8.0
+fog_enabled = true
+fog_light_color = Color(0.036, 0.049, 0.069, 1)
+fog_density = 0.011
+
+[sub_resource type="ShaderMaterial" id="FloorMaterial"]
+shader = ExtResource("floor")
+
+[sub_resource type="PlaneMesh" id="FloorMesh"]
+material = SubResource("FloorMaterial")
+size = Vector2(210, 210)
+
+[sub_resource type="StandardMaterial3D" id="WallMaterial"]
+albedo_color = Color(0.135, 0.17, 0.20, 1)
+roughness = 0.79
+
+[sub_resource type="BoxMesh" id="WallMesh"]
+material = SubResource("WallMaterial")
+size = Vector3(9.5, 4.4, 0.32)
+
+[sub_resource type="StyleBoxFlat" id="Panel"]
+content_margin_left = 14.0
+content_margin_top = 11.0
+content_margin_right = 14.0
+content_margin_bottom = 11.0
+bg_color = Color(0.043, 0.052, 0.067, 0.96)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.21, 0.25, 0.31, 1)
+corner_radius_top_left = 9
+corner_radius_top_right = 9
+corner_radius_bottom_left = 9
+corner_radius_bottom_right = 9
+
+[sub_resource type="StyleBoxFlat" id="Button"]
+content_margin_left = 13.0
+content_margin_right = 13.0
+bg_color = Color(0.096, 0.116, 0.15, 1)
+corner_radius_top_left = 6
+corner_radius_top_right = 6
+corner_radius_bottom_left = 6
+corner_radius_bottom_right = 6
+
+[sub_resource type="StyleBoxFlat" id="Hover"]
+content_margin_left = 13.0
+content_margin_right = 13.0
+bg_color = Color(0.17, 0.192, 0.23, 1)
+corner_radius_top_left = 6
+corner_radius_top_right = 6
+corner_radius_bottom_left = 6
+corner_radius_bottom_right = 6
+
+[sub_resource type="StyleBoxFlat" id="Pressed"]
+content_margin_left = 13.0
+content_margin_right = 13.0
+bg_color = Color(0.30, 0.18, 0.099, 1)
+corner_radius_top_left = 6
+corner_radius_top_right = 6
+corner_radius_bottom_left = 6
+corner_radius_bottom_right = 6
+
+[sub_resource type="Theme" id="HudTheme"]
+default_font_size = 17
+Button/colors/font_color = Color(0.89, 0.92, 0.97, 1)
+Button/colors/font_pressed_color = Color(1, 0.81, 0.61, 1)
+Button/styles/normal = SubResource("Button")
+Button/styles/hover = SubResource("Hover")
+Button/styles/pressed = SubResource("Pressed")
+OptionButton/styles/normal = SubResource("Button")
+OptionButton/styles/hover = SubResource("Hover")
+OptionButton/styles/pressed = SubResource("Pressed")
+
+[node name="ExplosionsRealShowcaseStage" type="Node3D"]
+script = ExtResource("showcase")
+
+[node name="Environment" type="WorldEnvironment" parent="."]
+environment = SubResource("Env")
+
+[node name="Floor" type="MeshInstance3D" parent="."]
+mesh = SubResource("FloorMesh")
+
+[node name="PreviewWall" type="MeshInstance3D" parent="."]
+visible = false
+position = Vector3(0, 2.2, -0.16)
+mesh = SubResource("WallMesh")
+
+[node name="Key" type="DirectionalLight3D" parent="."]
+rotation_degrees = Vector3(-44, -37, 0)
+light_color = Color(0.75, 0.84, 1, 1)
+light_energy = 0.66
+shadow_enabled = true
+
+[node name="Rim" type="OmniLight3D" parent="."]
+position = Vector3(-8.0, 5.1, -7.8)
+light_color = Color(0.52, 0.68, 1, 1)
+light_energy = 1.22
+omni_range = 17.0
+
+[node name="Effects" type="Node3D" parent="."]
+
+[node name="HighlightBoard" type="Node3D" parent="."]
+script = ExtResource("board")
+
+[node name="Camera" type="Camera3D" parent="."]
+current = true
+fov = 48.0
+near = 0.075
+far = 215.0
+
+[node name="FreeCam" type="Node" parent="." node_paths=PackedStringArray("camera")]
+script = ExtResource("fly_camera")
+camera = NodePath("../Camera")
+manual_activation = true
+
+[node name="Replay" type="Timer" parent="."]
+one_shot = true
+
+[node name="FpsRefresh" type="Timer" parent="."]
+wait_time = 0.25
+
+[node name="Hud" type="CanvasLayer" parent="."]
+
+[node name="Title" type="VBoxContainer" parent="Hud"]
+offset_left = 31.0
+offset_top = 59.0
+offset_right = 430.0
+offset_bottom = 145.0
+mouse_filter = 2
+theme_override_constants/separation = 1
+
+[node name="Title" type="Label" parent="Hud/Title"]
+layout_mode = 2
+theme_override_colors/font_color = Color(1, 0.71, 0.46, 1)
+theme_override_font_sizes/font_size = 17
+text = "EXPLOSIONS REAL"
+
+[node name="EffectName" type="Label" parent="Hud/Title"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_colors/font_color = Color(0.96, 0.97, 1, 1)
+theme_override_font_sizes/font_size = 42
+
+[node name="Category" type="Label" parent="Hud/Title"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_colors/font_color = Color(0.68, 0.76, 0.85, 1)
+theme_override_font_sizes/font_size = 16
+
+[node name="CaptureTools" type="VBoxContainer" parent="Hud"]
+anchors_preset = 1
+anchor_left = 1.0
+anchor_right = 1.0
+offset_left = -206.0
+offset_top = 59.0
+offset_right = -31.0
+grow_horizontal = 0
+mouse_filter = 2
+theme = SubResource("HudTheme")
+theme_override_constants/separation = 8
+
+[node name="Fps" type="Label" parent="Hud/CaptureTools"]
+unique_name_in_owner = true
+layout_mode = 2
+horizontal_alignment = 2
+
+[node name="Highlights" type="MenuButton" parent="Hud/CaptureTools"]
+unique_name_in_owner = true
+layout_mode = 2
+custom_minimum_size = Vector2(0, 34)
+text = "Showcase ▾"
+flat = false
+
+[node name="Capture" type="Button" parent="Hud/CaptureTools"]
+unique_name_in_owner = true
+layout_mode = 2
+custom_minimum_size = Vector2(0, 34)
+focus_mode = 0
+tooltip_text = "Press H again to show the HUD"
+text = "Hide HUD [H]"
+
+[node name="HoldFrame" type="Button" parent="Hud/CaptureTools"]
+unique_name_in_owner = true
+visible = false
+custom_minimum_size = Vector2(0, 34)
+layout_mode = 2
+focus_mode = 0
+text = "Hold frame [P]"
+
+[node name="FlyCamera" type="Button" parent="Hud/CaptureTools"]
+unique_name_in_owner = true
+layout_mode = 2
+custom_minimum_size = Vector2(0, 34)
+focus_mode = 0
+toggle_mode = true
+text = "Fly camera [F]"
+
+[node name="FlyHelp" type="Label" parent="Hud/CaptureTools"]
+unique_name_in_owner = true
+visible = false
+layout_mode = 2
+mouse_filter = 2
+theme_override_colors/font_color = Color(0.77, 0.85, 0.94, 1)
+theme_override_font_sizes/font_size = 14
+text = "Hold right mouse to look
+WASD move · Q/E down/up
+Wheel speed · Shift/Ctrl fast/slow
+Home reset · F/Esc exit"
+horizontal_alignment = 2
+
+[node name="Controls" type="PanelContainer" parent="Hud"]
+anchors_preset = 7
+anchor_left = 0.5
+anchor_top = 1.0
+anchor_right = 0.5
+anchor_bottom = 1.0
+offset_left = -347.0
+offset_top = -86.0
+offset_right = 347.0
+offset_bottom = -24.0
+grow_horizontal = 2
+grow_vertical = 0
+theme = SubResource("HudTheme")
+theme_override_styles/panel = SubResource("Panel")
+
+[node name="Row" type="HBoxContainer" parent="Hud/Controls"]
+layout_mode = 2
+theme_override_constants/separation = 8
+
+[node name="Previous" type="Button" parent="Hud/Controls/Row"]
+unique_name_in_owner = true
+layout_mode = 2
+focus_mode = 0
+tooltip_text = "Previous preset (Left)"
+text = "‹"
+
+[node name="Preset" type="OptionButton" parent="Hud/Controls/Row"]
+unique_name_in_owner = true
+layout_mode = 2
+custom_minimum_size = Vector2(210, 36)
+size_flags_horizontal = 3
+fit_to_longest_item = false
+
+[node name="Next" type="Button" parent="Hud/Controls/Row"]
+unique_name_in_owner = true
+layout_mode = 2
+focus_mode = 0
+tooltip_text = "Next preset (Right)"
+text = "›"
+
+[node name="Play" type="Button" parent="Hud/Controls/Row"]
+unique_name_in_owner = true
+layout_mode = 2
+focus_mode = 0
+tooltip_text = "Play the selected effect (Space)"
+text = "Play"
+
+[node name="Loop" type="Button" parent="Hud/Controls/Row"]
+unique_name_in_owner = true
+layout_mode = 2
+focus_mode = 0
+toggle_mode = true
+button_pressed = true
+text = "Loop"
+
+[node name="Slow" type="Button" parent="Hud/Controls/Row"]
+unique_name_in_owner = true
+layout_mode = 2
+focus_mode = 0
+toggle_mode = true
+text = "¼ Speed"
+
+[node name="Grid" type="OptionButton" parent="Hud/Controls/Row"]
+unique_name_in_owner = true
+visible = false
+layout_mode = 2
+custom_minimum_size = Vector2(110, 36)
+focus_mode = 0
+tooltip_text = "How many blasts to show"
+
+[node name="Angle" type="Button" parent="Hud/Controls/Row"]
+unique_name_in_owner = true
+layout_mode = 2
+focus_mode = 0
+tooltip_text = "Cycle through stage, low and high views"
+text = "Stage view"

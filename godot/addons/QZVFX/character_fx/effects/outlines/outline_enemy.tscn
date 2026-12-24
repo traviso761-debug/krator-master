@@ -1,0 +1,80 @@
+[gd_scene format=3]
+
+[ext_resource type="Texture2D" path="res://addons/QZVFX/character_fx/effects/core/noise.png" id="noise"]
+[ext_resource type="Texture2D" path="res://addons/QZVFX/character_fx/effects/core/surface.png" id="surface"]
+[ext_resource type="Script" path="res://addons/QZVFX/character_fx/effects/core/qz_character_fx.gd" id="script"]
+[ext_resource type="Shader" path="res://addons/QZVFX/character_fx/effects/core/character_fx_skin.gdshader" id="character_fx_skin"]
+[ext_resource type="Shader" path="res://addons/QZVFX/character_fx/effects/core/character_fx_outline.gdshader" id="character_fx_outline"]
+[ext_resource type="Shader" path="res://addons/QZVFX/character_fx/effects/core/character_fx_ground.gdshader" id="character_fx_ground"]
+[ext_resource type="Shader" path="res://addons/QZVFX/character_fx/effects/core/character_fx_ground_wrap.gdshader" id="link_1"]
+
+[sub_resource type="Gradient" id="G_life"]
+offsets = PackedFloat32Array(0, 1)
+colors = PackedColorArray(0, 0, 0, 1, 1, 0, 0, 1)
+
+[sub_resource type="GradientTexture1D" id="GT_life"]
+gradient = SubResource("G_life")
+
+[sub_resource type="ShaderMaterial" id="M_coat"]
+render_priority = -2
+shader = ExtResource("character_fx_skin")
+shader_parameter/surface_tex = ExtResource("surface")
+shader_parameter/col_core = Color(1, 0.82, 0.78, 1)
+shader_parameter/col_yellow = Color(1, 0.32, 0.28, 1)
+shader_parameter/col_orange = Color(0.95, 0.06, 0.08, 1)
+shader_parameter/col_red = Color(0.6, 0, 0.04, 1)
+shader_parameter/col_deep = Color(0.24, 0, 0.02, 1)
+shader_parameter/style = 6
+shader_parameter/gain = 0.75
+
+[sub_resource type="ShaderMaterial" id="M_shell"]
+render_priority = -3
+shader = ExtResource("character_fx_outline")
+shader_parameter/surface_tex = ExtResource("surface")
+shader_parameter/col_core = Color(1, 0.82, 0.78, 1)
+shader_parameter/col_yellow = Color(1, 0.32, 0.28, 1)
+shader_parameter/col_orange = Color(0.95, 0.06, 0.08, 1)
+shader_parameter/col_red = Color(0.6, 0, 0.04, 1)
+shader_parameter/col_deep = Color(0.24, 0, 0.02, 1)
+shader_parameter/style = 1
+shader_parameter/width_px = 5.0
+
+[sub_resource type="ShaderMaterial" id="M_ground"]
+render_priority = -5
+shader = ExtResource("character_fx_ground")
+shader_parameter/surface_tex = ExtResource("surface")
+shader_parameter/col_core = Color(1, 0.82, 0.78, 1)
+shader_parameter/col_yellow = Color(1, 0.32, 0.28, 1)
+shader_parameter/col_orange = Color(0.95, 0.06, 0.08, 1)
+shader_parameter/col_red = Color(0.6, 0, 0.04, 1)
+shader_parameter/col_deep = Color(0.24, 0, 0.02, 1)
+shader_parameter/style = 1
+shader_parameter/gain = 0.9
+
+[sub_resource type="PlaneMesh" id="Q_ground"]
+size = Vector2(2, 2)
+
+[node name="OutlineEnemy" type="Node3D"]
+script = ExtResource("script")
+ground_wrap_shaders = Dictionary[Shader, Shader]({
+ExtResource("character_fx_ground"): ExtResource("link_1")
+})
+preview_model = "uid://b5n7tcfhiehcb"
+preview_animation = "Idle"
+coat = SubResource("M_coat")
+shell = SubResource("M_shell")
+light_energy = 0.0
+light_flicker = 0.0
+palette = "red"
+fade_in = 0.3
+fade_out = 0.3
+metadata/palette_base = "red"
+
+[node name="Floor" type="MeshInstance3D" parent="."]
+visible = false
+material_override = SubResource("M_ground")
+cast_shadow = 0
+mesh = SubResource("Q_ground")
+metadata/place = "feet"
+metadata/size = 1.5
+

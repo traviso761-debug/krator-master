@@ -9,6 +9,7 @@ extends "res://esper.gd"
 const MantisWorks := preload("res://mantis/mn_works.gd")
 const MantisFlora := preload("res://mantis/mn_flora.gd")
 const MantisHost := preload("res://mantis/mn_host.gd")
+const MantisTown := preload("res://mantis/mn_town.gd")
 
 var works: RefCounted = null
 var works_root: Node3D = null
@@ -32,6 +33,11 @@ func _site_data_dir() -> String:
 
 func _site_laid_file() -> String:
 	return "mantis-laid.json"
+
+
+## Esper's town module with Mantis's systemic venue added on load (mantis/mn_town.gd)
+func _make_town() -> RefCounted:
+	return MantisTown.new()
 
 
 func site_title() -> String:

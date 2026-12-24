@@ -1,0 +1,23 @@
+{
+  "about": "The Dalab modular houses' seed menu for Godot (core/modhouse/PROPOSALS.md P3): tools/kit_rooms.py --mod-record kits/dalab/mod-record.json writes each entry dalab_mod_<wealth>#v with its rooms, the house extra/88r-dalab-mod-houses.js dmodBuild draws for v (seed KMODHOUSE.seedFor(46101, wealth index, v), id dalab_mod_<wealth>#v), which KMODHOUSE.lotPick names with KMODHOUSE.menuKit(this json). The drawer also passes each v its realm region and quarter: region 'shumar' for v 5, 'south' for v 6 and 7, 'core' otherwise; quarter 1 for v 0-2, none otherwise (opts and at). fit: dmodBuild sets DMOD's fit hook to the interiors planner (DMOD's spec never consults it today: the menu plans the same either way). drawer: the drawer's lines that seed an entry (kits/dalab/tests/test-mod-p.js checks they are there). Its KITS entry is in tools/skipped_kits_sealers.py.",
+  "global": "DMOD",
+  "files": ["core/rand/08-core-rand.js", "core/modhouse/10-core-modhouse.js", "kits/dalab/extra/88p-dalab-mod-record.js"],
+  "n": 24,
+  "fit": true,
+  "drawer": [
+    {"file": "kits/dalab/extra/88r-dalab-mod-houses.js", "expr": "const wi=['poor','middle','rich'].indexOf(wealth),v=o.v|0;"},
+    {"file": "kits/dalab/extra/88r-dalab-mod-houses.js", "expr": "KMODHOUSE.seedFor(46101,wi,v)"},
+    {"file": "kits/dalab/extra/88r-dalab-mod-houses.js", "expr": "const region=o.region||(v===5?'shumar':v===6||v===7?'south':'core');"},
+    {"file": "kits/dalab/extra/88r-dalab-mod-houses.js", "expr": "const quarter=o.quarter!=null?o.quarter:(v<3?1:null);"},
+    {"file": "kits/dalab/extra/88r-dalab-mod-houses.js", "expr": "DMOD.house({wealth,seed,id:o.id!=null?o.id:'dalab_mod_'+wealth+'#'+v,world:o.world,region,quarter})"},
+    {"file": "kits/dalab/extra/88r-dalab-mod-houses.js", "expr": "DMOD.setFit("}
+  ],
+  "defs": {
+    "dalab_mod_poor": {"wealth": "poor", "base": 46101, "a": 0, "opts": {"region": "core", "quarter": null},
+      "at": {"0": {"quarter": 1}, "1": {"quarter": 1}, "2": {"quarter": 1}, "5": {"region": "shumar"}, "6": {"region": "south"}, "7": {"region": "south"}}},
+    "dalab_mod_middle": {"wealth": "middle", "base": 46101, "a": 1, "opts": {"region": "core", "quarter": null},
+      "at": {"0": {"quarter": 1}, "1": {"quarter": 1}, "2": {"quarter": 1}, "5": {"region": "shumar"}, "6": {"region": "south"}, "7": {"region": "south"}}},
+    "dalab_mod_rich": {"wealth": "rich", "base": 46101, "a": 2, "opts": {"region": "core", "quarter": null},
+      "at": {"0": {"quarter": 1}, "1": {"quarter": 1}, "2": {"quarter": 1}, "5": {"region": "shumar"}, "6": {"region": "south"}, "7": {"region": "south"}}}
+  }
+}

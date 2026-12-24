@@ -1,0 +1,334 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://addons/QZVFX/ice/ice_magic/core/qz_ice_magic_breath.gd" id="1_hox70"]
+[ext_resource type="Shader" path="res://addons/QZVFX/ice/ice_magic/core/ice_mist.gdshader" id="2_284fk"]
+[ext_resource type="Texture2D" path="res://addons/QZVFX/ice/ice_magic/core/ice_mist_noise.tres" id="3_0ck2d"]
+[ext_resource type="Shader" path="res://addons/QZVFX/ice/ice_magic/core/ice_solid.gdshader" id="4_bm3r0"]
+[ext_resource type="Texture2D" path="res://addons/QZVFX/ice/ice_magic/core/ice_fractures.tres" id="5_k670i"]
+[ext_resource type="Texture2D" path="res://addons/QZVFX/ice/ice_magic/core/ice_surface_normal.tres" id="6_5kcuw"]
+[ext_resource type="ArrayMesh" path="res://addons/QZVFX/ice/ice_magic/core/meshes/shard_e.res" id="7_0oquq"]
+[ext_resource type="Shader" path="res://addons/QZVFX/ice/ice_magic/core/ice_snow.gdshader" id="8_f8npb"]
+[ext_resource type="Shader" path="res://addons/QZVFX/ice/ice_magic/core/ice_light.gdshader" id="9_e2t4l"]
+[ext_resource type="Shader" path="res://addons/QZVFX/ice/ice_magic/core/ice_grow.gdshader" id="10_s2nar"]
+[ext_resource type="ArrayMesh" path="res://addons/QZVFX/ice/ice_magic/core/meshes/cluster_a.res" id="11_bh1ri"]
+[ext_resource type="Script" path="res://addons/QZVFX/ice/ice_magic/core/qz_ice_magic_part.gd" id="12_sajwq"]
+[ext_resource type="ArrayMesh" path="res://addons/QZVFX/ice/ice_magic/core/meshes/cluster_b.res" id="13_o3q78"]
+
+[sub_resource type="Gradient" id="Gradient_merhr"]
+colors = PackedColorArray(0, 0, 0, 1, 1, 0, 0, 1)
+
+[sub_resource type="GradientTexture1D" id="GradientTexture1D_f6xfe"]
+gradient = SubResource("Gradient_merhr")
+
+[sub_resource type="ParticleProcessMaterial" id="ParticleProcessMaterial_jdk85"]
+emission_shape = 6
+emission_ring_axis = Vector3(0, 1, 0)
+emission_ring_height = 0.1
+emission_ring_radius = 0.15
+emission_ring_inner_radius = 0.0
+emission_ring_cone_angle = 90.0
+direction = Vector3(0, -0.05989229, -0.9982048)
+spread = 17.0
+initial_velocity_min = 7.0
+initial_velocity_max = 10.0
+gravity = Vector3(0, 0, 0)
+damping_min = 5.0
+damping_max = 5.0
+scale_min = 0.6
+scale_max = 1.4
+color_ramp = SubResource("GradientTexture1D_f6xfe")
+anim_offset_max = 1.0
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_pwlqk"]
+render_priority = 1
+shader = ExtResource("2_284fk")
+shader_parameter/noise_tex = ExtResource("3_0ck2d")
+shader_parameter/diameter = Vector3(1.885, 0.936, 1.6899998)
+shader_parameter/col_light = Color(0.86, 0.96, 1, 1)
+shader_parameter/col_mid = Color(0.45, 0.76, 0.92, 1)
+shader_parameter/col_dark = Color(0.22, 0.4, 0.58, 1)
+shader_parameter/opacity = 0.4
+shader_parameter/grain = null
+shader_parameter/motion = null
+
+[sub_resource type="BoxMesh" id="BoxMesh_7bqlv"]
+material = SubResource("ShaderMaterial_pwlqk")
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_kyd7g"]
+render_priority = 0
+shader = ExtResource("4_bm3r0")
+shader_parameter/fracture_tex = ExtResource("5_k670i")
+shader_parameter/normal_tex = ExtResource("6_5kcuw")
+shader_parameter/col_core = Color(0.93, 0.99, 1, 1)
+shader_parameter/col_ice = Color(0.42, 0.78, 1, 1)
+shader_parameter/col_deep = Color(0.04, 0.13, 0.36, 1)
+shader_parameter/frost_amount = null
+shader_parameter/alpha_base = null
+shader_parameter/refraction = null
+shader_parameter/facet_contrast = 0.6
+shader_parameter/glint = 1.0
+shader_parameter/form_time = 0.04
+shader_parameter/turn = null
+shader_parameter/twist = null
+shader_parameter/force = null
+
+[sub_resource type="ParticleProcessMaterial" id="ParticleProcessMaterial_7dt61"]
+particle_flag_align_y = true
+emission_shape = 6
+emission_ring_axis = Vector3(0, 1, 0)
+emission_ring_height = 0.1
+emission_ring_radius = 0.2
+emission_ring_inner_radius = 0.0
+emission_ring_cone_angle = 90.0
+direction = Vector3(0, -0.05989229, -0.9982048)
+spread = 19.0
+initial_velocity_min = 9.0
+initial_velocity_max = 13.0
+gravity = Vector3(0, 0, 0)
+damping_min = 3.0
+damping_max = 3.0
+scale_min = 0.12
+scale_max = 0.28
+
+[sub_resource type="Gradient" id="Gradient_numq0"]
+colors = PackedColorArray(0, 0, 0, 1, 1, 0, 0, 1)
+
+[sub_resource type="GradientTexture1D" id="GradientTexture1D_6g5jf"]
+gradient = SubResource("Gradient_numq0")
+
+[sub_resource type="ParticleProcessMaterial" id="ParticleProcessMaterial_y4wgx"]
+emission_shape = 6
+emission_ring_axis = Vector3(0, 1, 0)
+emission_ring_height = 0.1
+emission_ring_radius = 0.2
+emission_ring_inner_radius = 0.0
+emission_ring_cone_angle = 90.0
+direction = Vector3(0, -0.05989229, -0.9982048)
+spread = 24.0
+initial_velocity_min = 6.0
+initial_velocity_max = 12.0
+gravity = Vector3(0, 0, 0)
+damping_min = 4.0
+damping_max = 4.0
+scale_min = 0.6
+scale_max = 1.4
+color_ramp = SubResource("GradientTexture1D_6g5jf")
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_xvjgc"]
+render_priority = 2
+shader = ExtResource("8_f8npb")
+shader_parameter/noise_tex = ExtResource("3_0ck2d")
+shader_parameter/flake = null
+shader_parameter/col_core = Color(0.93, 0.99, 1, 1)
+shader_parameter/col_yellow = Color(0.62, 0.9, 1, 1)
+shader_parameter/col_orange = Color(0.3, 0.65, 0.95, 1)
+
+[sub_resource type="QuadMesh" id="QuadMesh_2pc6e"]
+material = SubResource("ShaderMaterial_xvjgc")
+size = Vector2(0.08, 0.08)
+
+[sub_resource type="Gradient" id="Gradient_7jbm7"]
+colors = PackedColorArray(0, 0, 0, 1, 1, 0, 0, 1)
+
+[sub_resource type="GradientTexture1D" id="GradientTexture1D_x3lbx"]
+gradient = SubResource("Gradient_7jbm7")
+
+[sub_resource type="ParticleProcessMaterial" id="ParticleProcessMaterial_gpmux"]
+particle_flag_align_y = true
+emission_shape = 6
+emission_ring_axis = Vector3(0, 1, 0)
+emission_ring_height = 0.1
+emission_ring_radius = 0.1
+emission_ring_inner_radius = 0.0
+emission_ring_cone_angle = 90.0
+direction = Vector3(0, -0.05989229, -0.9982048)
+spread = 14.0
+initial_velocity_min = 12.0
+initial_velocity_max = 18.0
+gravity = Vector3(0, 0, 0)
+scale_min = 0.6
+scale_max = 1.4
+color_ramp = SubResource("GradientTexture1D_x3lbx")
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_w3jyd"]
+render_priority = 2
+shader = ExtResource("9_e2t4l")
+shader_parameter/profile = 0
+shader_parameter/strength = 1.6
+shader_parameter/col_core = Color(0.93, 0.99, 1, 1)
+shader_parameter/col_yellow = Color(0.62, 0.9, 1, 1)
+shader_parameter/col_orange = Color(0.3, 0.65, 0.95, 1)
+
+[sub_resource type="QuadMesh" id="QuadMesh_m0tp0"]
+material = SubResource("ShaderMaterial_w3jyd")
+size = Vector2(0.126, 0.9)
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_7lw1w"]
+render_priority = 0
+shader = ExtResource("10_s2nar")
+shader_parameter/fracture_tex = ExtResource("5_k670i")
+shader_parameter/normal_tex = ExtResource("6_5kcuw")
+shader_parameter/col_core = Color(0.93, 0.99, 1, 1)
+shader_parameter/col_ice = Color(0.42, 0.78, 1, 1)
+shader_parameter/col_deep = Color(0.04, 0.13, 0.36, 1)
+shader_parameter/frost_amount = null
+shader_parameter/alpha_base = null
+shader_parameter/refraction = null
+shader_parameter/facet_contrast = 0.6
+shader_parameter/glint = 1.0
+shader_parameter/force = null
+
+[sub_resource type="MultiMesh" id="MultiMesh_hwnx7"]
+resource_local_to_scene = true
+transform_format = 1
+use_custom_data = true
+instance_count = 29
+mesh = ExtResource("11_bh1ri")
+buffer = PackedFloat32Array(-0.039885942, 0.023129998, -0.26655245, 0.15708007, 0.13783948, 0.30958575, -0.005514689, 0, 0.22880428, -0.18247288, -0.043144085, -1.2392069, 0.31238598, 0.36271542, 0, 0, -0.3669568, 0.03768355, -0.040385827, 0.7873761, 0.040844403, 0.45888323, -0.13027307, 0, 0.027595805, -0.1780914, -0.34421656, -3.7211177, 0.64445615, 0.08117116, 0, 0, 0.26793092, -0.16846456, -0.762499, -1.6262797, 0.48978448, 0.8693941, 0.06405709, 0, 0.59789616, -0.6366973, 0.28921893, -6.1463842, 0.9765263, 0.35867032, 0, 0, 0.30287936, -0.03883747, -0.006091374, -0.45438257, 0.028652126, 0.35816005, 0.14015622, 0, -0.00803785, -0.1867441, 0.2700751, -2.18483, 0.44010526, 0.26672098, 0, 0, -0.18524173, -0.0871228, -0.7491619, -0.9045718, 0.31665355, 0.9240568, -0.13874477, 0, 0.6820877, -0.45264655, -0.13904665, -4.699703, 0.77217543, 0.054265972, 0, 0, 0.13115244, 0.009042595, 0.40096107, 0.09541048, -0.21884364, 0.47295398, 0.06558296, 0, -0.3360406, -0.30447817, 0.11377975, -3.2126186, 0.56782454, 0.80361074, 0, 0, 0.46426657, -0.00572336, -0.19993831, -0.12549299, 0.08165732, 0.62054574, 0.1796203, 0, 0.18255366, -0.2630182, 0.4281336, -5.767056, 0.8998947, 0.72530085, 0, 0, 0.3518032, 0.0052601253, -0.105659634, 0.046369083, 0.036678653, 0.4529919, 0.13481012, 0, 0.09916753, -0.18620671, 0.32497272, -1.6414504, 0.36347368, 0.81808144, 0, 0, -0.015717704, -0.10132896, -0.7219264, -0.7958158, 0.39416587, 0.8073038, -0.07231999, 0, 0.60957897, -0.5246314, 0.028149009, -4.120342, 0.6955439, 0.16460335, 0, 0, 0.23243254, 0.113440104, 0.5211918, 1.8054687, -0.31228262, 0.641804, 0.06068991, 0, -0.42586276, -0.4087163, 0.23995881, -6.5049696, 1.027614, 0.4875558, 0, 0, -0.20909232, 0.021630028, 0.32762697, 0.29548925, -0.112680994, 0.48177508, -0.08980467, 0, -0.30806753, -0.1908983, -0.18952015, -2.6078744, 0.491193, 0.20924692, 0, 0, -0.31045893, -0.040145475, 0.7872545, -0.35289472, -0.4197936, 0.96315414, -0.13792095, 0, -0.66667044, -0.58779025, -0.27976617, -5.1669106, 0.82326317, 0.5585065, 0, 0, 0.5008802, -0.053059623, -0.2740854, -0.41501397, 0.19320944, 0.60803854, 0.28687128, 0, 0.19843526, -0.45809537, 0.412516, -3.583063, 0.6189123, 0.5358075, 0, 0, 0.29601222, 0.14054957, -0.6754817, 1.8858566, 0.2654541, 0.8808077, 0.219419, 0, 0.63001704, -0.43716025, 0.22492276, -5.8657002, 0.95098245, 0.85192066, 0, 0, -0.3199528, -0.028956328, 0.039033145, -0.3638201, -0.034527324, 0.3991276, -0.11646893, 0, -0.028338827, -0.15936266, -0.29879156, -2.0023031, 0.4145614, 0.26712483, 0, 0, 0.4449047, 0.096418455, -0.54218227, 1.0969404, 0.18665898, 0.849149, 0.23811065, 0, 0.5141492, -0.3917118, 0.38271767, -4.4564548, 0.74663156, 0.86063075, 0, 0, 0.44098312, 0.0007268942, 0.3592387, 0.0049348962, -0.21088564, 0.61448115, 0.25817308, 0, -0.29082638, -0.4444738, 0.35750952, -3.0175397, 0.5422807, 0.0114365285, 0, 0, 0.060436748, -0.027166076, -0.48043, -0.6172495, 0.1838757, 0.5978532, 0.0041152816, 0, 0.44431725, -0.24371964, 0.0636458, -5.5376353, 0.8743509, 0.44470727, 0, 0, -0.27727717, 0.006799824, 0.02743481, 0.052662965, -0.009388264, 0.32128432, -0.13967773, 0, -0.026278088, -0.18653329, -0.2395804, -1.4446545, 0.33792982, 0.9699956, 0, 0, 0.3631268, 0.0966095, -0.3798317, 0.87179625, 0.19735852, 0.5511368, 0.26753035, 0, 0.33252335, -0.43261036, 0.25600514, -3.9038405, 0.67, 0.6081428, 0, 0, 0.10227835, 0.03931019, -0.5392585, 1.1415997, 0.15876666, 0.69726676, 0.05870347, 0, 0.51619965, -0.22224599, 0.088791825, -6.454202, 1.0020702, 0.16630672, 0, 0, -0.117652014, 0.0051526474, 0.23634328, 0.07121511, -0.11642181, 0.30508175, -0.061696272, 0, -0.20571591, -0.17560327, -0.10025218, -2.4270256, 0.46564913, 0.23994501, 0, 0, -0.28989786, -0.012572772, -0.34237802, -0.21485762, 0.16144113, 0.52245015, -0.14748697, 0, 0.30207348, -0.291286, -0.24975441, -4.9778214, 0.7977193, 0.9584766, 0, 0, 0.22261165, -0.012607213, -0.26047766, -0.14805138, 0.1702356, 0.3528934, 0.13588062, 0, 0.19737741, -0.29014724, 0.17658372, -3.4073114, 0.5933684, 0.11725139, 0, 0, -0.51479405, 0.04894073, 0.49364075, 0.77572185, -0.16957816, 0.8747091, -0.22562528, 0, -0.46505022, -0.3731338, -0.4641696, -5.914257, 0.9254386, 0.22674869, 0, 0, -0.34284237, -0.018924283, -0.07658322, -0.16914085, 0.021062147, 0.42122367, -0.15283877, 0, 0.07498549, -0.2048386, -0.30721763, -1.8307998, 0.38901755, 0.24451853, 0, 0, 0.5916856, 0.06392898, 0.411944, 0.5023467, -0.27064523, 0.7846122, 0.320243, 0, -0.3142418, -0.5553866, 0.49983504, -4.364166, 0.7210877, 0.3085457, 0, 0, 0.12186561, -0.011863785, -0.53493756, -0.12150579, 0.20309502, 0.6777889, 0.03781218, 0, 0.4949644, -0.275191, 0.116192244, -2.8184347, 0.51673687, 0.40022254, 0, 0, -0.71311986, 0.09473667, 0.00653209, 1.6767116, 0.065706566, 0.906022, -0.21810777, 0, -0.027816802, -0.288567, -0.6826547, -5.107248, 0.84880704, 0.5614992, 0, 0)
+
+[sub_resource type="MultiMesh" id="MultiMesh_ogyhr"]
+resource_local_to_scene = true
+transform_format = 1
+use_custom_data = true
+instance_count = 28
+mesh = ExtResource("13_o3q78")
+buffer = PackedFloat32Array(-0.09145062, 0.0126829455, 0.15942742, 0.12313339, -0.08612051, 0.20237224, -0.058456257, 0, -0.13450219, -0.13820046, -0.07096875, -1.3417302, 0.32515788, 0.19264369, 0, 0, 0.3653907, -0.068397194, 0.12569226, -0.8006405, -0.042741105, 0.3987661, 0.24630871, 0, -0.12885346, -0.32622638, 0.27472502, -3.818725, 0.65722805, 0.74921507, 0, 0, -0.3615009, -0.2082243, 0.99399024, -2.1446984, -0.4696864, 1.2803365, -0.019951046, 0, -0.88983136, -0.5912169, -0.39328533, -6.0895004, 0.9892982, 0.3779918, 0, 0, -0.14741279, 0.028412659, 0.20667888, 0.6075678, -0.052689526, 0.32172716, -0.062459175, 0, -0.20098276, -0.10518335, -0.13521643, -2.2492096, 0.4528772, 0.2397435, 0, 0, -0.07816198, -0.04430899, 0.7286489, -0.558617, -0.29055798, 0.8981153, -0.0004475899, 0, -0.6690364, -0.38486892, -0.084932, -4.8521605, 0.7849474, 0.3933438, 0, 0, -0.029828783, -0.02877981, -0.35601798, -0.44821942, 0.1561611, 0.42721066, -0.032509755, 0, 0.3206687, -0.21072263, -0.017285207, -3.2818139, 0.5805965, 0.43826807, 0, 0, -0.68222183, 0.14753921, -0.05389679, 1.7654536, 0.12270431, 0.78357166, -0.34663138, 0, -0.009639265, -0.46755204, -0.5979279, -5.5947256, 0.9126667, 0.49706638, 0, 0, 0.28762892, 0.056928728, 0.08138301, 0.48753875, -0.07606405, 0.34755543, 0.13207501, 0, -0.051579546, -0.19507973, 0.2590552, -1.6706667, 0.37624562, 0.74528354, 0, 0, 0.53275776, -0.08658574, -0.24898072, -1.262108, 0.14487752, 0.731766, 0.16685764, 0, 0.21264765, -0.28162655, 0.51010436, -4.1051, 0.7083158, 0.7836932, 0, 0, 0.043866854, 0.046811987, 0.43521765, 0.6355255, -0.14931297, 0.5496593, -0.018206054, 0, -0.41030803, -0.19501878, 0.05315526, -2.6476, 0.5039649, 0.2424323, 0, 0, -0.49204287, -0.064760216, -0.0022548363, -1.4170148, -0.044620134, 0.61355305, -0.17529336, 0, 0.019318085, -0.2323203, -0.46231756, -5.0833883, 0.8360351, 0.28615525, 0, 0, 0.13860115, 0.038227413, -0.6332843, 0.42140248, 0.23924994, 0.797252, 0.079432845, 0, 0.5870522, -0.33394107, 0.11714395, -3.681222, 0.6316842, 0.22604752, 0, 0, 0.8611879, 0.033115562, 0.17104226, 0.28323, -0.12589109, 0.9142918, 0.5342825, 0, -0.11842192, -0.7311355, 0.6758724, -6.253238, 0.9637544, 0.18489729, 0, 0, -0.13321532, 0.0104706045, 0.41342193, 0.10422651, -0.15059416, 0.5381278, -0.056191664, 0, -0.38509843, -0.21405894, -0.1210392, -2.130786, 0.42733333, 0.6807753, 0, 0, 0.61608326, -0.022503173, 0.22707519, -0.3917702, -0.054544926, 0.83333266, 0.1944403, 0, -0.22107202, -0.2683193, 0.58483875, -4.67132, 0.7594035, 0.42878577, 0, 0, 0.066032164, -0.032754976, 0.30133355, -0.81052065, -0.08433083, 0.3929315, 0.042504996, 0, -0.29033378, -0.12158116, 0.056187816, -3.0085213, 0.55505264, 0.50945944, 0, 0, -0.5325312, -0.049494665, -0.7128297, -0.5889444, 0.2646464, 1.0875999, -0.24018648, 0, 0.6629226, -0.47394198, -0.47673666, -5.6395063, 0.8871228, 0.87010026, 0, 0, -0.19384287, -0.047839362, 0.18019001, -0.34016907, -0.13015276, 0.28225806, -0.097861834, 0, -0.12967664, -0.2117833, -0.17112996, -1.5059175, 0.35070175, 0.8164951, 0, 0, 0.13364235, -0.0870956, -0.5191469, -1.059021, 0.25273505, 0.6362957, 0.0050143152, 0, 0.45815438, -0.32559887, 0.1486676, -3.9590518, 0.6827719, 0.7178317, 0, 0, -0.66566074, -0.11274832, -0.5280228, -1.1380304, 0.24988224, 0.9282793, -0.426514, 0, 0.4727764, -0.64938223, -0.5180161, -6.5545707, 1.0148422, 0.62013537, 0, 0, -0.11953961, 0.03310963, -0.36006337, 0.5111258, 0.12174148, 0.47979188, -0.0156005975, 0, 0.33976653, -0.16026494, -0.1210908, -2.4740698, 0.47842106, 0.61299586, 0, 0, -0.23381077, -0.061443523, 0.8410163, -0.7211299, -0.32155105, 1.0821266, -0.044923823, 0, -0.77848375, -0.42851603, -0.23403619, -5.0292645, 0.8104912, 0.98124945, 0, 0, -0.14381605, -0.022588585, 0.3388066, -0.38711005, -0.14665978, 0.44657725, -0.04550615, 0, -0.3058886, -0.20349343, -0.13747458, -3.4873524, 0.6061404, 0.50580317, 0, 0, -0.20046063, -0.10762125, -0.7592977, -1.0638052, 0.42337525, 0.85540915, -0.17997411, 0, 0.63545376, -0.60387224, -0.11961956, -5.9691043, 0.93821055, 0.77394104, 0, 0, 0.11959466, -0.044112198, 0.18676984, -0.4641219, -0.09991841, 0.23558387, 0.09527917, 0, -0.1612261, -0.17872262, 0.07949418, -1.8804116, 0.4017895, 0.20557451, 0, 0, -0.1591556, 0.05620985, 0.38636836, 0.7616933, -0.21465155, 0.45136523, -0.12535778, 0, -0.32401, -0.326633, -0.10673886, -4.4261665, 0.73385966, 0.93956125, 0, 0, 0.3853939, -0.016713675, 0.2743479, -0.1581292, -0.12514636, 0.5503897, 0.19466197, 0, -0.24446325, -0.3081061, 0.33285478, -2.9150124, 0.52950877, 0.16134953, 0, 0, 0.16032913, -0.01055004, 0.73661137, -0.10104552, -0.41738674, 0.8269297, 0.09750947, 0, -0.60699856, -0.5714033, 0.1275145, -5.4727516, 0.86157894, 0.79241115, 0, 0)
+
+[sub_resource type="Gradient" id="Gradient_fk8yf"]
+colors = PackedColorArray(0, 0, 0, 1, 1, 0, 0, 1)
+
+[sub_resource type="GradientTexture1D" id="GradientTexture1D_8j7cc"]
+gradient = SubResource("Gradient_fk8yf")
+
+[sub_resource type="ParticleProcessMaterial" id="ParticleProcessMaterial_xf5or"]
+emission_shape = 6
+emission_ring_axis = Vector3(0, 1, 0)
+emission_ring_height = 0.1
+emission_ring_radius = 1.3
+emission_ring_inner_radius = 0.0
+emission_ring_cone_angle = 90.0
+direction = Vector3(0, 1, 0)
+spread = 60.0
+initial_velocity_min = 0.05
+initial_velocity_max = 0.2
+gravity = Vector3(0, 0, 0)
+scale_min = 0.6
+scale_max = 1.4
+color_ramp = SubResource("GradientTexture1D_8j7cc")
+anim_offset_max = 1.0
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_uvk6q"]
+render_priority = 1
+shader = ExtResource("2_284fk")
+shader_parameter/noise_tex = ExtResource("3_0ck2d")
+shader_parameter/diameter = Vector3(2.08, 0.52, 1.8199999)
+shader_parameter/col_light = Color(0.86, 0.96, 1, 1)
+shader_parameter/col_mid = Color(0.45, 0.76, 0.92, 1)
+shader_parameter/col_dark = Color(0.22, 0.4, 0.58, 1)
+shader_parameter/opacity = 0.35
+shader_parameter/grain = null
+shader_parameter/motion = null
+
+[sub_resource type="BoxMesh" id="BoxMesh_xdwwn"]
+material = SubResource("ShaderMaterial_uvk6q")
+
+[node name="FrostBreath" type="Node3D" unique_id=1893923260]
+script = ExtResource("1_hox70")
+light_time = 0.8
+metadata/view_center = Vector3(0, 1, -3.5)
+metadata/view_distance = 11.0
+metadata/stage_height = 0.0
+metadata/stage_caster = Vector3(0, 0, 0.6)
+metadata/impact_at = 0.5
+
+[node name="Spell" type="Node3D" parent="." unique_id=506871860]
+
+[node name="Light" type="OmniLight3D" parent="Spell" unique_id=1814266745]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.4, 0)
+visible = false
+light_color = Color(0.5, 0.8, 1, 1)
+omni_range = 9.0
+
+[node name="Mist" type="GPUParticles3D" parent="Spell" unique_id=50099628]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.4, -0.5)
+cast_shadow = 0
+emitting = false
+amount = 58
+lifetime = 0.85
+visibility_aabb = AABB(-20, -10, -30, 40, 30, 60)
+local_coords = true
+draw_order = 3
+process_material = SubResource("ParticleProcessMaterial_jdk85")
+draw_pass_1 = SubResource("BoxMesh_7bqlv")
+metadata/gate = 2.2
+
+[node name="Shards" type="GPUParticles3D" parent="Spell" unique_id=904592034]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.4, -0.5)
+material_override = SubResource("ShaderMaterial_kyd7g")
+cast_shadow = 0
+emitting = false
+amount = 61
+lifetime = 0.6
+visibility_aabb = AABB(-20, -10, -30, 40, 30, 60)
+local_coords = true
+process_material = SubResource("ParticleProcessMaterial_7dt61")
+draw_pass_1 = ExtResource("7_0oquq")
+metadata/gate = 2.2
+
+[node name="Snow" type="GPUParticles3D" parent="Spell" unique_id=251660091]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.4, -0.5)
+cast_shadow = 0
+emitting = false
+amount = 187
+lifetime = 0.9
+visibility_aabb = AABB(-20, -10, -30, 40, 30, 60)
+local_coords = true
+process_material = SubResource("ParticleProcessMaterial_y4wgx")
+draw_pass_1 = SubResource("QuadMesh_2pc6e")
+metadata/gate = 2.2
+
+[node name="Sparks" type="GPUParticles3D" parent="Spell" unique_id=729140581]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.4, -0.5)
+cast_shadow = 0
+emitting = false
+amount = 51
+lifetime = 0.35
+visibility_aabb = AABB(-20, -10, -30, 40, 30, 60)
+local_coords = true
+process_material = SubResource("ParticleProcessMaterial_gpmux")
+draw_pass_1 = SubResource("QuadMesh_m0tp0")
+metadata/gate = 2.2
+
+[node name="Frozen1" type="MultiMeshInstance3D" parent="Spell" unique_id=640234493]
+material_override = SubResource("ShaderMaterial_7lw1w")
+cast_shadow = 0
+custom_aabb = AABB(-20, -10, -30, 40, 30, 60)
+multimesh = SubResource("MultiMesh_hwnx7")
+script = ExtResource("12_sajwq")
+release = 3.0
+tail = 1.6
+metadata/thin = true
+
+[node name="Frozen2" type="MultiMeshInstance3D" parent="Spell" unique_id=1484275745]
+material_override = SubResource("ShaderMaterial_7lw1w")
+cast_shadow = 0
+custom_aabb = AABB(-20, -10, -30, 40, 30, 60)
+multimesh = SubResource("MultiMesh_ogyhr")
+script = ExtResource("12_sajwq")
+release = 3.0
+tail = 1.6
+metadata/thin = true
+
+[node name="Mist2" type="GPUParticles3D" parent="Spell" unique_id=151312802]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.15, -4.5)
+cast_shadow = 0
+emitting = false
+amount = 14
+lifetime = 2.0
+visibility_aabb = AABB(-20, -10, -30, 40, 30, 60)
+local_coords = true
+draw_order = 3
+process_material = SubResource("ParticleProcessMaterial_xf5or")
+draw_pass_1 = SubResource("BoxMesh_xdwwn")
+metadata/delay = 0.6
+metadata/gate = 2.4

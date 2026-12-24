@@ -1,0 +1,28 @@
+{
+  "about": "The Archaic Chichani modular houses' seed menu for Godot (core/modhouse/PROPOSALS.md P3): tools/kit_rooms.py --mod-record kits/chichani/mod-record.json writes each entry <key>#v with its rooms, the house src/88r chModMakeDef's build draws for v: CHICMOD.house({wealth, frame, moss, seed: KMODHOUSE.seedFor(seedNum, wIdx, v), detailMix}), wIdx 1 poor, 2 middle, 3 rich. The frame cycles with v through CHICMOD.FRAMES_BY_WEALTH[wealth] (autoFrame, when the page's batch seed is 0, as Godot packs it); moss is the kit's CH_DEFAULT_MOSS 0.45 (src/26k-kit.js), 0.80 (CH_SHRINE_MOSS) on the Shim old-capital moss shrine, whose detailMix is KMODHOUSE.PRESET_POLICIES.shim_old_capital.detailMix ({rate: 0.18, donors: {voth: 1}}, core/modhouse/20-modhouse-donors.js). No setFit in the drawer: no fit. drawer: the drawer's lines that seed an entry (kits/chichani/tests/test-mod-p.js checks they are there).",
+  "global": "CHICMOD",
+  "files": ["core/rand/08-core-rand.js", "core/modhouse/10-core-modhouse.js", "core/modhouse/20-modhouse-donors.js", "kits/chichani/src/88p-ch-mod-record.js"],
+  "n": 24,
+  "drawer": [
+    {"file": "kits/chichani/src/88r-ch-mod-houses.js", "expr": "const wIdx=wealth==='poor'?1:(wealth==='middle'?2:3);"},
+    {"file": "kits/chichani/src/88r-ch-mod-houses.js", "expr": "KMODHOUSE.seedFor(seedNum,wIdx,v)"},
+    {"file": "kits/chichani/src/88r-ch-mod-houses.js", "expr": "const autoFrame=(opt.frame==null&&opt.seed==null&&(typeof KMODHOUSE==='undefined'||!KMODHOUSE.batchSeed()))?frames[v%frames.length]:opt.frame;"},
+    {"file": "kits/chichani/src/88r-ch-mod-houses.js", "expr": "chModMakeDef('chic-mod-poor','Modular Archaic Chichani Poor Dwelling',8801,'poor',11.6,12.0,6.8,CH_DEFAULT_MOSS,null);"},
+    {"file": "kits/chichani/src/88r-ch-mod-houses.js", "expr": "chModMakeDef('chic-mod-middle','Modular Archaic Chichani Middle Clan House',8802,'middle',15.6,16.4,10.4,CH_DEFAULT_MOSS,null);"},
+    {"file": "kits/chichani/src/88r-ch-mod-houses.js", "expr": "chModMakeDef('chic-mod-rich','Modular Archaic Chichani Rich Sanctuary Manor',8803,'rich',21.0,22.0,15.0,CH_DEFAULT_MOSS,null);"},
+    {"file": "kits/chichani/src/88r-ch-mod-houses.js", "expr": "chModMakeDef('chic-mod-moss-shrine','Modular Shim Old-Capital Moss and Vothic Mix House',8804,'middle',15.6,16.4,10.4,CH_SHRINE_MOSS,"},
+    {"file": "kits/chichani/src/88r-ch-mod-houses.js", "expr": "KMODHOUSE.PRESET_POLICIES.shim_old_capital.detailMix"},
+    {"file": "kits/chichani/src/26k-kit.js", "expr": "const CH_DEFAULT_MOSS=0.45;"},
+    {"file": "kits/chichani/src/26k-kit.js", "expr": "const CH_SHRINE_MOSS=0.80;"}
+  ],
+  "defs": {
+    "chic-mod-poor": {"wealth": "poor", "base": 8801, "a": 1, "opts": {"moss": 0.45, "detailMix": null},
+      "cycle": {"frame": ["horned_pile_hut", "battered_fret_cottage", "moss_basalt_cell"]}},
+    "chic-mod-middle": {"wealth": "middle", "base": 8802, "a": 2, "opts": {"moss": 0.45, "detailMix": null},
+      "cycle": {"frame": ["tapered_drum_court", "kund_courtyard_house", "ribbed_vault_hall", "keyhole_rowhouse"]}},
+    "chic-mod-rich": {"wealth": "rich", "base": 8803, "a": 3, "opts": {"moss": 0.45, "detailMix": null},
+      "cycle": {"frame": ["nymphaeum_oculus_manor", "mandapa_oculus_compound", "rekha_clan_sanctuary", "lotus_terrace_villa"]}},
+    "chic-mod-moss-shrine": {"wealth": "middle", "base": 8804, "a": 2, "opts": {"moss": 0.8, "detailMix": {"rate": 0.18, "donors": {"voth": 1}}},
+      "cycle": {"frame": ["tapered_drum_court", "kund_courtyard_house", "ribbed_vault_hall", "keyhole_rowhouse"]}}
+  }
+}

@@ -10,7 +10,7 @@
 //   WD           the kit's registry: the records (44-wd-plan.js) and each piece's builder
 /* the culture is tagged kimr with style warden: core/tags has no warden culture yet, and adding one rebuilds every page that carries
    core/tags (KNOWN_ISSUES.md; TODO.md, the all-builds ride-along) */
-const KIT={id:'warden-cliff',title:'Warden Cliff Kit',pack:'warden-cliff',culture:'kimr',faction:'Warden Tribe',band:'the South Rim',
+const KIT={id:'warden-cliff',title:'Warden Cliff Kit',pack:'warden-cliff',culture:'warden',faction:'Warden Tribe',band:'the South Rim',
  frag:'kits/warden-cliff',ground:0x8a7a5a,groundProc:0x7c6c50,fog:0xd2ccc0,furnDetail:.6};
 /* the families (materials.json): the cliff's bedded sandstone, carved sandstone, ochre plaster, the two roofs (glazed tile for the
    civic platforms, ochre-slipped cedar shingles for the everyday ones), the red-stained cedar, planks, poles, rope, basalt paving,

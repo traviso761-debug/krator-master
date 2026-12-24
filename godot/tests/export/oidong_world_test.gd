@@ -503,12 +503,165 @@ func _arcology(S: KratorWorldStream) -> void:
 		for v in [150.0, 300.0, 500.0]:
 			worst = maxf(worst, absf(fl - under.call(0.0, u, v)))
 	ok(worst > FLOOR_TOL, "negative: the page unturned (facing south) puts its floor up to %.0f m off the ground under it" % worst)
+	_seat(w, a)
+	_bare(S, a, at, ry)
 	# Strongbow seepage decals use BLEND_MODE_MUL rather than opaque white alpha sheets
 	var mul_audit := KratorWorldAudit.audit_materials(w)
 	ok(bool(mul_audit["ok"]) and int(mul_audit["mul_decals"]) > 0,
 		"Strongbow's seepage stain decals use BLEND_MODE_MUL (%d decal mesh(es), 0 opaque-white mix sheets)" % int(mul_audit["mul_decals"]))
 	ok(BaseMaterial3D.BLEND_MODE_MIX != BaseMaterial3D.BLEND_MODE_MUL,
 		"negative: BLEND_MODE_MIX (%d) != BLEND_MODE_MUL (%d) on opaque-alpha stain maps" % [int(BaseMaterial3D.BLEND_MODE_MIX), int(BaseMaterial3D.BLEND_MODE_MUL)])
+
+
+# 2d'. Nothing grows on Strongbow's streets or in its houses, out to the town's edge. Negative: the bare disc round the tower alone
+#      (520 m) leaves some of both to the grass
+func _bare(S: KratorWorldStream, a: Node3D, at: Array, ry: float) -> void:
+	var pts := []
+	var SbH := SbSeat.SbHuman
+	for r: Array in SbH.data()["ways"]:
+		for i in range(1, r.size() - 3, 2):
+			pts.append(Vector2((float(r[i]) + float(r[i + 2])) * 0.5 + SbH.PAGE.x, (float(r[i + 1]) + float(r[i + 3])) * 0.5 + SbH.PAGE.z))
+	var homes := a.get_node_or_null("Homes")
+	if homes != null:
+		for L: Dictionary in homes.get("lots"):
+			pts.append(Vector2(float(L["x"]), float(L["z"])))
+	var grown := 0
+	var past := 0
+	for q: Vector2 in pts:
+		var d := Basis(Vector3.UP, ry) * Vector3(q.x, 0.0, q.y)
+		grown += 1 if S._is_clear_for_undergrowth(float(at[0]) + d.x, float(at[2]) + d.z) else 0
+		past += 1 if q.length() > 520.0 else 0
+	ok(grown == 0, "nothing grows on Strongbow's streets or in its houses (%d of %d places)" % [grown, pts.size()])
+	ok(past > 20, "negative: %d of them lie past the bare disc round the tower" % past)
+	# its houses' doors on the street: none over the ground out in front by more than a step without steps up to it
+	if homes == null:
+		return
+	var SbHomes := KratorWorldStream.SbHomes
+	var o: Array = (a.get_parent() as Node3D).get_meta("origin", [0.0, 0.0, 0.0])
+	var high := 0
+	var none := []
+	var flights := 0
+	var most := 0.0
+	var ground := func(x: float, z: float) -> float:       # the region's, in the page's frame
+		var q := a.transform * Vector3(x, 0.0, z)
+		return _h(a.get_parent(), q.x + float(o[0]), q.z + float(o[2])) - float(o[1]) - a.transform.origin.y
+	var land := SbSeat.on_scree(a, ground)
+	var on := 0
+	var up := 0.0
+	var sunk := []
+	var hung := []
+	for L: Dictionary in homes.get("lots"):
+		var T: Transform3D = SbHomes.XaRooms._xf(L)
+		var steps: Array = L.get("steps", [])
+		flights += steps.size()
+		if not L.has("edge"):
+			continue
+		for d: Array in SbHomes.street_doors(str(L["key"])):
+			if float(L["edge"]) - float(d[1]) > SbHomes.STEP_YARD:
+				continue
+			var q := T * Vector3(float(d[0]), 0.0, float(L["edge"]) + 0.5)
+			var drop := q.y - SbHomes.TERRACE - float(land.call(q.x, q.z))
+			most = maxf(most, drop)
+			if drop > SbHomes.STEP_FROM + 0.25:
+				high += 1
+				if not steps.any(func(s: Array) -> bool: return absf(float(s[0]) - float(d[0])) < 2.1):
+					none.append("%s %.2f m at %.0f, %.0f" % [L["id"], drop, q.x, q.z])
+		# on its ground, or on the page's scree by the cliff (its floor on the highest under it), its footing down to what it stands on
+		var b: Array = L["bounds"]
+		for i in 5:
+			for j in 5:
+				var p := T * Vector3(lerpf(float(b[0]), float(b[3]), i / 4.0), 0.0, lerpf(float(b[2]), float(b[5]), j / 4.0))
+				var h := float(land.call(p.x, p.z))
+				if h > p.y + 0.35:
+					sunk.append("%s %.2f m" % [L["id"], h - p.y])
+				if h < float(L["low"]) - 0.5:
+					hung.append("%s %.2f m" % [L["id"], float(L["low"]) - 0.5 - h])
+		var c := T.origin
+		var s0 := float(land.call(c.x, c.z)) - float(ground.call(c.x, c.z))
+		if s0 > 0.3:
+			on += 1
+			up = maxf(up, s0)
+	ok(none.is_empty(), "steps go up to every door of its houses over the street (%d doors over half a metre up, the highest %.2f m; %d flights; without: %s)" % [high, most, flights, none.slice(0, 6)])
+	ok(sunk.is_empty(), "no house stands sunk in the ground or the page's scree (%s)" % [sunk.slice(0, 6)])
+	ok(on > 5 and up > 3.0, "negative: %d stand on that scree; on the ground under it one would be sunk %.1f m" % [on, up])
+	var loose := (load("res://tests/xanadu_strongbow_test.gd") as GDScript).call("loose_blocks", a, land, SbSeat.SbHuman.all_plots()) as Array
+	var N: Dictionary = (a.get_meta("seat") as Dictionary)["blocks"]
+	ok(loose.is_empty() and int(N["seated"]) > 90, "the %d blocks fallen from the cliff lie on the scree or the ground, none in a house (%d left out; %s)" % [N["seated"], N["left_out"], loose.slice(0, 6)])
+	ok(int(N["hung"]) + int(N["left_out"]) > 0, "negative: before, %d hung over it and %d lay in a house" % [N["hung"], N["left_out"]])
+	ok(hung.is_empty(), "every footing reaches the ground (%s)" % [hung.slice(0, 6)])
+	ok(int((a.get_meta("seat") as Dictionary)["fill"]) > 0, "negative: round the plaza %d points of the ground were raised to them" % int((a.get_meta("seat") as Dictionary)["fill"]))
+
+
+# 2e. Strongbow's page is seated on the region's ground (strongbow/sb_seat.gd; the owner, 2026-12-22, on it standing "super
+#     deformed"): none of the drawn scarp stands in its bay, its streets lie on the apron, its cliff has no square ends.
+#     Negatives: what stood in the bay before it was opened, the streets on the page's own flat floor, a full-width block
+const SbSeat := preload("res://strongbow/sb_seat.gd")
+const STREET_TOL := 1.0
+func _seat(w: Node3D, a: Node3D) -> void:
+	var rep: Dictionary = a.get_meta("seat", {})
+	var g: Node3D = w.get_meta("ground") if w.has_meta("ground") else null
+	if rep.is_empty() or g == null:
+		ok(false, "Strongbow's page is seated on its ground (no seat report)")
+		return
+	var mi: MeshInstance3D = g as MeshInstance3D if g is MeshInstance3D else g.get_node_or_null("Terrain") as MeshInstance3D
+	var X := a.transform.affine_inverse() * (g.transform if mi == g else g.transform * mi.transform)
+	var inside := 0
+	for v: Vector3 in mi.mesh.get_faces():
+		if SbSeat.in_bay(X * v):
+			inside += 1
+	ok(inside == 0, "no drawn ground stands in Strongbow's bay (%d corners)" % inside)
+	ok(int(rep["notch"]) > 0, "negative: %d of the scarp's triangles stood there" % int(rep["notch"]))
+	var o: Array = w.get_meta("origin", [0.0, 0.0, 0.0])
+	var off := 0.0
+	var flat := 0.0
+	var ring := 0.0
+	var rn := 0
+	var n := 0
+	for b: Node in a.get_node("Buckets").get_children():
+		if not str((b.get_meta("krator", {}) as Dictionary).get("label", "")).contains("streets"):
+			continue
+		for v: Vector3 in (b as MeshInstance3D).mesh.surface_get_arrays(0)[Mesh.ARRAY_VERTEX]:
+			var dw := SbSeat.drape_w(v.x, v.z)
+			if dw <= 0.0 or v.z < 175.0:     # nearer the cliff the page draws them up its scree
+				continue
+			var q := a.transform * v
+			var h := _h(w, q.x + float(o[0]), q.z + float(o[2])) - float(o[1])
+			if dw < 1.0:                     # round the plaza the ground is raised to them (SbSeat.fill)
+				ring = maxf(ring, absf(q.y - h))
+				rn += 1
+				continue
+			n += 1
+			off = maxf(off, absf(q.y - h))
+			flat = maxf(flat, absf(a.transform.origin.y + SbSeat.FLOOR - h))
+	ok(n > 100 and off < STREET_TOL, "Strongbow's streets lie on the apron: %d corners within %.2f m of it" % [n, off])
+	ok(rn > 20 and ring < 0.4, "round the plaza too: %d corners within %.2f m of the ground raised to them" % [rn, ring])
+	ok(flat > 3.0, "negative: on the page's flat floor they would stand up to %.1f m off it" % flat)
+	var rock := SbSeat.rock_of(a)
+	# its plateau's ends go down into the ground where they stand: no corner is carried back to stand higher over the ground than the
+	# slab's own ease (z -170 to -420, from 15 m at most over the ground to SINK under it) has it there
+	var flap := func(v: Vector3) -> bool:
+		var q := a.transform * v
+		var back := smoothstep(-170.0, -420.0, v.z)
+		return v.z < -290.0 and absf(v.x) > 840.0 and q.y > _h(w, q.x + float(o[0]), q.z + float(o[2])) - float(o[1]) + 0.2 + maxf(0.0, lerpf(15.0, -SbSeat.SINK, back))
+	var flaps := 0
+	for v: Vector3 in rock.mesh.get_faces():
+		if flap.call(v):
+			flaps += 1
+	ok(flaps == 0, "its plateau's ends lie in the ground (%d corners of a flap over it)" % flaps)
+	ok(flap.call(Vector3(940.0, 0.93, -336.6)), "negative: a corner once folded back there, 1.5 m up, counts as one")
+	var cs: Array = rock.find_children("*", "CollisionShape3D", true, false)
+	var S: PackedVector3Array = ((cs[0] as CollisionShape3D).shape as ConcavePolygonShape3D).get_faces() if not cs.is_empty() else SbSeat.rock_shape(rock).get_faces()
+	var ends := 0
+	var F := rock.mesh.get_faces()
+	var down := Vector2i.ZERO
+	for i in range(0, F.size(), 3):
+		down += Vector2i(int(SbSeat.floor_down(S, i)), int(SbSeat.floor_down(F, i)))
+	ok(down.x == 0, "a walker meets its plateau from above (%d floors face down)" % down.x)
+	ok(down.y > 1000, "negative: as the page winds them %d do" % down.y)
+	for i in range(0, F.size(), 3):
+		if absf(F[i].x) > 1099.0 and absf(F[i].x - F[i + 1].x) < 0.01 and absf(F[i].x - F[i + 2].x) < 0.01:
+			ends += 1
+	ok(ends == 0 and int((rep["rock"] as Dictionary)["dropped"]) > 0, "its cliff's square ends are gone (%d faces left; %d dropped)" % [ends, int((rep["rock"] as Dictionary)["dropped"])])
 
 
 # 2e. Rīfar al-Jadwal 1,166 m Great Cataract & cauldron under Place_sfgtxw10kr, Longsong Monastery under Place_sq80bzd7ep,

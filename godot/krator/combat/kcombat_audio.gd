@@ -10,6 +10,7 @@ extends Node
 signal cue_played(cue_key: String, info: Dictionary)
 
 const KCue := preload("res://tests/audio/kcue.gd")
+const KAudioBuses := preload("res://krator/audio/kaudio_buses.gd")
 const POOL_SIZE := 8
 const SFX_DIR := "res://data/sfx/combat"
 
@@ -55,6 +56,9 @@ func _process(dt: float) -> void:
 
 
 func _ensure_pool() -> void:
+	# the cues ask for `sfx` (and `voice`, `ui`, `amb`, `music`): the game's bus layout, built here if nothing has yet
+	if _players.is_empty():
+		KAudioBuses.ensure()
 	while _players.size() < POOL_SIZE:
 		var p := AudioStreamPlayer3D.new()
 		p.name = "CombatVoice_%d" % _players.size()
@@ -457,7 +461,7 @@ func play_cue(cue_key: String, world_pos: Variant = null) -> Dictionary:
 	ends.append(_clock + length / pitch_scale)
 	if stream != null:
 		var bus_name := String(cue["bus"])
-		player.bus = bus_name if AudioServer.get_bus_index(bus_name) >= 0 else &"Master"
+		player.bus = KAudioBuses.resolve(bus_name)
 		player.stream = stream
 		player.pitch_scale = pitch_scale
 		player.volume_db = vol_db

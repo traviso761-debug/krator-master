@@ -1,0 +1,29 @@
+{
+  "about": "The Zeijani modular buildings' seed menu for Godot (core/modhouse/PROPOSALS.md P3): tools/kit_rooms.py --mod-record kits/zeijani/mod-record.json writes each entry <key>#v with its rooms, the house extra/88r zjModRunDef draws for v: ZJMOD.house({style, wealth, seed: KMODHOUSE.seedFor(seedNum, sIdx, v), detailMix: null}). sIdx is the drawer's styleMode==='wooden'?1:(styleMode==='constructed'?2:3)+(wealth offset 0 / 10 / 20): by JavaScript's precedence the wealth offset is added to the constructed and carved index only, so both wooden defs seed index 1 (their seedNums differ: 5801, 5802). The ZJCATA catacombs (extra/88s-zj-catacomb-record.js) are a second record with their own defs: not in this menu. No setFit in the drawer: no fit. drawer: the drawer's lines that seed an entry (kits/zeijani/tests/test-mod-p.js checks they are there).",
+  "global": "ZJMOD",
+  "files": ["core/rand/08-core-rand.js", "core/modhouse/10-core-modhouse.js", "core/modhouse/20-modhouse-donors.js", "kits/zeijani/extra/88p-zj-mod-record.js"],
+  "n": 24,
+  "drawer": [
+    {"file": "kits/zeijani/extra/88r-zj-mod-houses.js", "expr": "const sIdx=styleMode==='wooden'?1:(styleMode==='constructed'?2:3)+(wealth==='poor'?0:(wealth==='middle'?10:20));"},
+    {"file": "kits/zeijani/extra/88r-zj-mod-houses.js", "expr": "KMODHOUSE.seedFor(seedNum,sIdx,v)"},
+    {"file": "kits/zeijani/extra/88r-zj-mod-houses.js", "expr": "detailMix:opt.detailMix!==undefined?opt.detailMix:null"},
+    {"file": "kits/zeijani/extra/88r-zj-mod-houses.js", "expr": "build(o){zjModRunDef('zj_mod_wood_poor',5801,'wooden','poor',o);}"},
+    {"file": "kits/zeijani/extra/88r-zj-mod-houses.js", "expr": "build(o){zjModRunDef('zj_mod_wood_mid',5802,'wooden','middle',o);}"},
+    {"file": "kits/zeijani/extra/88r-zj-mod-houses.js", "expr": "build(o){zjModRunDef('zj_mod_built_poor',5803,'constructed','poor',o);}"},
+    {"file": "kits/zeijani/extra/88r-zj-mod-houses.js", "expr": "build(o){zjModRunDef('zj_mod_built_mid',5804,'constructed','middle',o);}"},
+    {"file": "kits/zeijani/extra/88r-zj-mod-houses.js", "expr": "build(o){zjModRunDef('zj_mod_built_rich',5805,'constructed','rich',o);}"},
+    {"file": "kits/zeijani/extra/88r-zj-mod-houses.js", "expr": "build(o){zjModRunDef('zj_mod_carved_poor',5806,'carved','poor',o);}"},
+    {"file": "kits/zeijani/extra/88r-zj-mod-houses.js", "expr": "build(o){zjModRunDef('zj_mod_carved_mid',5807,'carved','middle',o);}"},
+    {"file": "kits/zeijani/extra/88r-zj-mod-houses.js", "expr": "build(o){zjModRunDef('zj_mod_carved_rich',5808,'carved','rich',o);}"}
+  ],
+  "defs": {
+    "zj_mod_wood_poor": {"wealth": "poor", "base": 5801, "a": 1, "opts": {"style": "wooden", "detailMix": null}},
+    "zj_mod_wood_mid": {"wealth": "middle", "base": 5802, "a": 1, "opts": {"style": "wooden", "detailMix": null}},
+    "zj_mod_built_poor": {"wealth": "poor", "base": 5803, "a": 2, "opts": {"style": "constructed", "detailMix": null}},
+    "zj_mod_built_mid": {"wealth": "middle", "base": 5804, "a": 12, "opts": {"style": "constructed", "detailMix": null}},
+    "zj_mod_built_rich": {"wealth": "rich", "base": 5805, "a": 22, "opts": {"style": "constructed", "detailMix": null}},
+    "zj_mod_carved_poor": {"wealth": "poor", "base": 5806, "a": 3, "opts": {"style": "carved", "detailMix": null}},
+    "zj_mod_carved_mid": {"wealth": "middle", "base": 5807, "a": 13, "opts": {"style": "carved", "detailMix": null}},
+    "zj_mod_carved_rich": {"wealth": "rich", "base": 5808, "a": 23, "opts": {"style": "carved", "detailMix": null}}
+  }
+}

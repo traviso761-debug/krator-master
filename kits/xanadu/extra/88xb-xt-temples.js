@@ -42,11 +42,48 @@ function xtLayout(T,col){const F=T.frame,P=F.plinth,bat=col.qib?'qib':col.kind!=
   A.ds=xtStages(A.w,A.d,A.m.levels,bat);const t=xtAtH(A.ds,A.m.h);A.tw=t[0];A.td=t[1];});
  return Q;}
 const XT_ROOM={sanctum:'the sanctum',nave:'the nave',porch:'the gate hall','side.a':'a side room','side.b':'a side room',stair:'the stair',lower:'the lower tier'};
+/* G3 hollow exterior wall box: four outer walls of thickness t enclosing a room, gapped at openings [{face, u0, u1, y0, y1}].
+   face: '+z' | '-z' | '+x' | '-x'; u is x for ±z faces, z for ±x faces; y0/y1 relative to box floor y. */
+function xtHollowBox(cx,y,cz,w,h,d,t,c,item,openings){
+ const ops=openings||[],wall=(face,u0,u1,pos)=>{
+  const list=ops.filter(o=>o.face===face).sort((a,b)=>a.u0-b.u0);
+  const put=(a,b,yy,hh)=>{if(b-a<.03||hh<.03)return;
+   if(face==='+z'||face==='-z')vB(item,(a+b)/2,y+yy,pos,b-a,hh,t,0,c);
+   else vB(item,pos,y+yy,(a+b)/2,t,hh,b-a,0,c);};
+  let cur=u0;
+  for(const o of list){const oa=Math.max(u0,o.u0),ob=Math.min(u1,o.u1);if(ob<=oa)continue;
+   if(oa>cur)put(cur,oa,0,h);
+   const oy0=Math.max(0,o.y0==null?0:o.y0),oy1=Math.min(h,o.y1==null?h:o.y1);
+   if(oy0>0)put(oa,ob,0,oy0);
+   if(oy1<h)put(oa,ob,oy1,h-oy1);
+   cur=Math.max(cur,ob);}
+  if(cur<u1)put(cur,u1,0,h);};
+ wall('+z',cx-w/2,cx+w/2,cz+d/2-t/2);
+ wall('-z',cx-w/2,cx+w/2,cz-d/2+t/2);
+ wall('+x',cz-d/2+t,cz+d/2-t,cx+w/2-t/2);
+ wall('-x',cz-d/2+t,cz+d/2-t,cx-w/2+t/2);}
 /* one mass: its levels, each starting where the last one's batter ended. The sanctum takes the Order's colour (a tower's shaft
-   only in its top room); a tiled skin draws a plumb box on a stone course */
-function xtMass(T,A,col){const tower=T.frame.kind==='tower',n=A.ds.length;
+   only in its top room); a tiled skin draws a plumb box on a stone course. With o.hollow (G3), the ground-level nave, sanctum
+   and porch draw four walls cut open at their doors, portals and (for the Iridescent Order) the Light Wall. */
+function xtMass(T,A,col,o,H){const tower=T.frame.kind==='tower',n=A.ds.length,hollow=!!(o&&o.hollow&&H);
  xtReg(XT_ROOM[A.id]||A.id,A.cx,A.cz,Math.max(A.w,A.d)/2,A.top);
  A.ds.forEach((s,i)=>{const hall=A.id==='sanctum'&&(!tower||i===n-1),c=hall?col.hall:col.wall,y=A.y+s.y0;
+  if(hollow&&i===0&&(A.id==='nave'||A.id==='sanctum'||A.id==='porch')){
+   const t=0.7,ops=[],dw=H.door.w,dh=H.door.h,pw=H.portal.w,ph=H.portal.h;
+   if(A.id==='porch'){
+    const wP=Math.max(dw+0.8,2.8),hP=Math.max(dh+0.3,3.4);
+    ops.push({face:'+z',u0:-wP/2,u1:wP/2,y0:0,y1:hP},{face:'-z',u0:-wP/2,u1:wP/2,y0:0,y1:hP});
+    vB('vStone',A.cx,y-.06,A.cz,s.w-.2,.06,s.d-.2,0,col.stone);
+   }else if(A.id==='nave'){
+    ops.push({face:'+z',u0:-dw/2-0.15,u1:dw/2+0.15,y0:0,y1:dh+0.15},{face:'-z',u0:-pw/2-0.15,u1:pw/2+0.15,y0:0,y1:ph+0.15});
+    if(T.slots.show==='lightwall'){
+     const lz0=A.m.cz-A.m.d/2+1.2,lz1=A.m.cz+A.m.d/2-1.2;
+     ops.push({face:'+x',u0:lz0,u1:lz1,y0:1.3,y1:s.h-1.1});}
+   }else if(A.id==='sanctum'){
+    ops.push({face:'+z',u0:-pw/2-0.15,u1:pw/2+0.15,y0:0,y1:ph+0.15});}
+   xtHollowBox(A.cx,y,A.cz,s.w,s.h,s.d,t,c,col.kind==='box'?col.item:'xWashB',ops);
+   if(i<n-1)vB(XT_MATTE,A.cx,y+s.h-.07,A.cz,s.w*s.k+.06,.09,s.d*s.k+.06,0,col.qib?col.white:xC(XPAL.black));
+   return;}
   if(col.qib){qnCube(A.cx,y,A.cz,s.w,s.h,s.d,0,c,'wash');if(i<n-1)vB(XT_MATTE,A.cx,y+s.h-.07,A.cz,s.w*s.k+.06,.09,s.d*s.k+.06,0,col.white);return;}
   if(col.kind==='box'){vB(col.item,A.cx,y,A.cz,s.w,s.h,s.d,0,c);if(i===0)vB('vStone',A.cx,y,A.cz,s.w+.14,.55,s.d+.14,0,col.stone);}
   else if(col.pre&&!hall)kput(col.pre+Math.round(s.k*100),[A.cx,y,A.cz],null,[s.w,s.h,s.d],c);
@@ -73,7 +110,7 @@ function xtRoofs(T,Q,col){const S=T.slots,F=T.frame;
     if(side>.3)vB('xWashB',A.cx+s*(fw+side/2),py,A.cz+d/2+.12-t/2,side,.9,t,0,col.wall);}}
   else xtFlatRoof(A.cx,y,A.cz,w,d,0,col.wall,{parapet:.45});}}
 /* the platform under the whole temple and the way up it: steps, or the stacked plan's flight from the ground to its terrace */
-function xtApproach(T,Q,col){const F=T.frame,P=F.plinth,S=T.slots,fp=XTEMPLE.PARTS[S.front],proj=F.flight?0:(fp?fp.proj:0);
+function xtApproach(T,Q,col,o){const F=T.frame,P=F.plinth,S=T.slots,fp=XTEMPLE.PARTS[S.front],proj=F.flight?0:(fp?fp.proj:0);
  let z0=Infinity;for(const A of Q)z0=Math.min(z0,A.z0);z0-=.6;const z1=F.front+proj+.5,W=F.span+1.2,nave=Q.find(A=>A.id==='nave');
  xnWall(0,0,(z0+z1)/2,W,P,z1-z0,0,col.stone,'dressed');vB('vStone',0,P-.14,(z0+z1)/2,W*.985+.2,.14,(z1-z0)*.985+.2,0,col.stone.clone().multiplyScalar(1.08));
  const sw=F.flight?F.flight.w:Math.min(5,Math.max(2.2,nave.m.w*.42));let foot;
@@ -92,7 +129,8 @@ function xtApproach(T,Q,col){const F=T.frame,P=F.plinth,S=T.slots,fp=XTEMPLE.PAR
  /* the court before the nave: a walk of arches along each range, the nave's own door, and the Order's ground between them */
  if(F.court){const cw=F.court.w,cd=F.court.d,cz=F.court.z0+cd/2,O=XORDER.get(T.style.order),ah=3.3,n=Math.max(3,Math.round((cd-.6)/2.6));xtReg('the court',0,cz,Math.max(cw,cd)/2,P+ah+1);
   for(const s of[-1,1]){xnArcade(s*(cw/2-2.0),P,cz,-s*Math.PI/2,cd-.6,ah,n,'xArchW',col.wall,.5,{open:true});vB('xWashB',s*(cw/2-1.0),P+ah+.16,cz,2.3,.28,cd-.4,0,col.wall);}
-  vnDoor(0,P,nave.z1+.02,0,T.wealth==='great'?2.6:2.0,3.2,XT_MATTE,col.trim,col.dark,false);
+  if(o&&o.hollow){const dw=T.wealth==='great'?2.6:2.0;for(const s of[-1,1])vB(XT_MATTE,s*(dw/2+.16),P,nave.z1+.02,.28,3.4,.78,0,col.trim);vB(XT_MATTE,0,P+3.2,nave.z1+.02,dw+.6,.28,.82,0,col.trim);}
+  else vnDoor(0,P,nave.z1+.02,0,T.wealth==='great'?2.6:2.0,3.2,XT_MATTE,col.trim,col.dark,false);
   if(O&&O.key==='green'){for(const s of[-1,1])for(let r=0;r<3;r++){const x=s*(1.6+r*1.5);if(Math.abs(x)>cw/2-2.8)continue;for(let v=1;v<cd-1;v+=.9)kput('xLeaf',[x+(rng()-.5)*.2,P+.3,F.court.z0+v],null,[.5,.42,.5],xC(xPick(XPAL.leaf)).multiplyScalar(.75));}
    vB('xWaterB',0,P+.02,cz,.3,.05,cd-.4,0,xC(XPAL.water));}
   else if(O&&O.key==='white'){const pw=Math.min(6,cw-6.5),pd=Math.min(5,cd-4);xnPool(0,P,cz,pw,pd,0,col.stone);
@@ -130,17 +168,17 @@ function xtWindows(T,Q,col){const F=T.frame,P=F.plinth;
  if(T.slots['sanctum.F.stack']){const A=Q.find(q=>q.id==='sanctum'),nave=Q.find(q=>q.id==='nave');let y=A.y;
   A.m.levels.forEach((h,i)=>{if(i>0&&y+.9>=nave.top+.3){const at=xtAtH(A.ds,y-A.y+h*.5);XT_DRAW.stackwin({x:A.cx,z:A.cz+at[1]/2,ry:0,y:y+.25,h:h-.5,top:i===A.m.levels.length-1,T,col});}y+=h;});}}
 
-function xtDraw(T){reseed(36101+(T.seed%97));const F=T.frame,S=T.slots,P=F.plinth,col=xtCols(T),H=XTEMPLE.heights(T),O=XORDER.get(T.style.order);
+function xtDraw(T,o){o=o||{};reseed(36101+(T.seed%97));const F=T.frame,S=T.slots,P=F.plinth,col=xtCols(T),H=XTEMPLE.heights(T),O=XORDER.get(T.style.order),HH=o.hollow&&typeof XTEMPLE.hall==='function'?XTEMPLE.hall(T):null;
  xtReg('Modular temple, '+T.wealth+' ('+F.kind+(O?', '+O.order:'')+')',0,F.front-F.depth/2,Math.max(F.span,F.depth)/2,H.crownTip);
  const Q=xtLayout(T,col);
- xtApproach(T,Q,col);
- for(const A of Q)xtMass(T,A,col);
+ xtApproach(T,Q,col,o);
+ for(const A of Q)xtMass(T,A,col,o,HH);
  xtRoofs(T,Q,col);
  const san=Q.find(A=>A.id==='sanctum'),nave=Q.find(A=>A.id==='nave'),E=Q.find(A=>A.id==='porch')||nave;
  /* the crown: on the sanctum, its height the record's */
  const cf=XT_DRAW[S.crown];if(cf)cf({x:san.cx,z:san.cz,y:san.top,w:san.tw,d:san.td,H:H.crownTip-H.sanctumTop,T,col});else reportErr('xtemple: no crown '+S.crown);
  /* the front, on the face the way in stands on */
- const ff=XT_DRAW[S.front];if(ff)ff({x:0,z:F.entry,y:P+F.entryY,w:E.m.w,h:E.m.h,T,col});else reportErr('xtemple: no front '+S.front);
+ const ff=XT_DRAW[S.front];if(ff)ff({x:0,z:F.entry,y:P+F.entryY,w:E.m.w,h:E.m.h,T,col,hollow:!!o.hollow});else reportErr('xtemple: no front '+S.front);
  /* the street door's two lanterns, on brackets from the wall, where the record's porch lights burn (88wd) */
  if(XTEMPLE.porchLamps)for(const p of XTEMPLE.porchLamps(T)){vB('vWood',p[0],p[1]+.22,p[2]-.3,.07,.07,.7,0,col.dark);vB('vWood',p[0],p[1]+.02,p[2],.03,.2,.03,0,col.dark);
   vPst('xColG',p[0],p[1]-.24,p[2],.11,.26,col.gold);vBall('vBulb',p[0],p[1]-.1,p[2],.08);}
@@ -158,14 +196,14 @@ function xtBuild(tier,G,o){const ti=tier==='temple'?1:0,v=o.v|0;
   id:o.id!=null?o.id:'xa_temple_'+tier+(o.order?'.'+o.order:'')+'#'+v,world:o.world});
  /* o.crown: that crown in place of the drawn one (an edit by slot id), kept only where the record still keeps every rule */
  if(o.crown&&!o.temple){const E=XTEMPLE.edit(T,{slot:'crown',part:o.crown});if(!XTEMPLE.validate(E).length)T=E;}
- G.userData.xtemple=T;xtDraw(T);}
+ G.userData.xtemple=T;xtDraw(T,o);}
 /* a grand chapel of Qiblai (88wc, XTEMPLE.grand): o.order, or o.v the spoke (0 crimson .. 7 white) */
-function buildXaTempleGrand(G,o){reseed(36171+(o.v|0));const order=o.order||XORDER.keys[((o.v|0)%8+8)%8],T=o.temple||XTEMPLE.grand(order,{world:o.world,id:o.id});G.userData.xtemple=T;xtDraw(T);}
+function buildXaTempleGrand(G,o){reseed(36171+(o.v|0));const order=o.order||XORDER.keys[((o.v|0)%8+8)%8],T=o.temple||XTEMPLE.grand(order,{world:o.world,id:o.id});G.userData.xtemple=T;xtDraw(T,o);}
 function buildXaTempleChapel(G,o){reseed(36111+(o.v|0));xtBuild('chapel',G,o);}
 function buildXaTempleTown(G,o){reseed(36151+(o.v|0));xtBuild('temple',G,o);}
 XA.def({key:'xa_temple_chapel',name:'Modular chapel',family:'Modular temples — chapel',tags:{type:['religious'],wealth:'civic',lit:false},w:19,d:38,h:24,fw:18,fd:37,nv:8,build:buildXaTempleChapel});
 /* the History Monks' own houses (88we): a variant a house (0 the Grand Library of Longsong, 1 the Singing Gjár's chapterhouse) */
-function buildXaOrderHouse(G,o){reseed(36181+(o.v|0));const ks=Object.keys(XHOUSE),key=o.house||ks[((o.v|0)%ks.length+ks.length)%ks.length],T=o.temple||XTEMPLE.orderHouse(key,{world:o.world,id:o.id});G.userData.xtemple=T;xtDraw(T);}
+function buildXaOrderHouse(G,o){reseed(36181+(o.v|0));const ks=Object.keys(XHOUSE),key=o.house||ks[((o.v|0)%ks.length+ks.length)%ks.length],T=o.temple||XTEMPLE.orderHouse(key,{world:o.world,id:o.id});G.userData.xtemple=T;xtDraw(T,o);}
 XA.def({key:'xa_order_house',name:'House of the Order',family:'Houses of the Order of Historians',tags:{type:['religious','civic'],wealth:'civic',lit:true},w:41,d:74,h:38,fw:40,fd:73,nv:2,build:buildXaOrderHouse});
 XA.def({key:'xa_temple_grand',name:'Grand chapel',family:'Modular temples — the grand chapels of Qiblai',tags:{type:['religious'],wealth:'civic',lit:true},w:39,d:70,h:34,fw:38,fd:69,nv:8,build:buildXaTempleGrand});
 XA.def({key:'xa_temple_town',name:'Modular temple',family:'Modular temples — town',tags:{type:['religious'],wealth:'civic',lit:false},w:29,d:57,h:34,fw:28,fd:56,nv:8,build:buildXaTempleTown});

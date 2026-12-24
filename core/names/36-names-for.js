@@ -40,7 +40,8 @@
        Korona names in the Hum; Pylon is Iziz's vassal as Talia and Marr are; the SW arcologies' packs are the Vinvolk and Rinkvolk;
        the Beacon is a colour Order) */
     guari: 'tiguantin', qori: 'tiguantin', 'hill-talei': 'hilltalei', hill_talei: 'hilltalei', hilltalei: 'hilltalei', ausari: 'hilltalei',
-    nomad: 'dasri', 'desert-nomads': 'dasri', desert_nomads: 'dasri', 'ash-nomads': 'ashnomads', ash_nomads: 'ashnomads',
+    nomad: 'dasri_free', 'desert-nomads': 'dasri_free', desert_nomads: 'dasri_free', dasri_free: 'dasri_free', 'free-dasri': 'dasri_free', 'dust-devils': 'dasri_free', dustdevil: 'dasri_free',  /* the Free Dasri: Travis, 2026-12-14 (lore/PLAN-DASRI-SPLIT.md) */
+    'ash-nomads': 'ashnomads', ash_nomads: 'ashnomads',
     korona: 'hum', pylon: 'izani', geomancer: 'yuni', 'sw-arcology': 'drumtorus', beacon: 'orders',
     /* the owner, 2026-12-04: the Arch Tribes and the Hill People (Hilmanisht); 2026-12-13: the Arch Tribes speak Ki-Aatzi, not Tok Asi */
     archtribes: 'archtribes', arch_tribes: 'archtribes', 'arch-tribes': 'archtribes', arch: 'archtribes', olasi: 'archtribes', 'ol-asi': 'archtribes', tokasi: 'archtribes', aatzi: 'archtribes', 'ba-aatzi': 'archtribes', baaatzi: 'archtribes', 'ki-aatzi': 'archtribes',

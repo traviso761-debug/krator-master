@@ -1,0 +1,151 @@
+{
+ "build": "salt-thirsters",
+ "note": "Salt-Thirsters Godot material adapter (zero-copy srcTex, no tex/ of its own: the web page stays on vertex colours, KNOWN_ISSUES). Maps the kit's SV_LIB families onto committed packs of its sibling desert bands (dust-devils, tin-skulls, hullfall) and the caravan, coyote, north-basin and iziz-vernacular desert packs.",
+ "size": 512,
+ "families": {
+  "sack": {
+   "srcTex": "biomes/catch/caravan/tex:sack",
+   "scale": [
+    0.9,
+    0.9
+   ],
+   "lib": "cloth.weave.burlap"
+  },
+  "wood": {
+   "srcTex": "kits/dust-devils/tex:wood",
+   "scale": [
+    1.4,
+    1.4
+   ],
+   "lib": "bark.mesquite"
+  },
+  "clay": {
+   "srcTex": "kits/catalog/tex:clay",
+   "scale": [
+    0.8,
+    0.8
+   ],
+   "lib": "ceramic.terracotta"
+  },
+  "iron": {
+   "srcTex": "kits/hullfall/tex:iron",
+   "scale": [
+    0.6,
+    0.6
+   ],
+   "lib": "metal.iron"
+  },
+  "rubble": {
+   "srcTex": "kits/metropolis/tex:rubble",
+   "scale": [
+    2.0,
+    2.0
+   ],
+   "lib": "ground.rubble.demolition"
+  },
+  "post": {
+   "srcTex": "kits/dust-devils/tex:pole",
+   "scale": [
+    1.2,
+    1.2
+   ],
+   "lib": "bark.juniper"
+  },
+  "slab": {
+   "srcTex": "kits/coyote/tex:slab",
+   "scale": [
+    2.4,
+    2.4
+   ],
+   "lib": "stone.chiselled"
+  },
+  "earth": {
+   "srcTex": "kits/dust-devils/tex:earth",
+   "scale": [
+    2.4,
+    2.4
+   ],
+   "lib": "earth.adobe.pale"
+  },
+  "hide": {
+   "srcTex": "kits/dust-devils/tex:hide",
+   "scale": [
+    1.0,
+    1.0
+   ],
+   "lib": "hide.panels.sewn"
+  },
+  "frond": {
+   "srcTex": "kits/iziz-vernacular/desert/tex:dzPalm",
+   "scale": [
+    1.4,
+    1.4
+   ],
+   "lib": "leaf.palm.thatch"
+  },
+  "salt": {
+   "srcTex": "kits/north-basin/tex:salt",
+   "scale": [
+    2.0,
+    2.0
+   ],
+   "lib": "rock.halite.cut"
+  },
+  "mud": {
+   "srcTex": "kits/dust-devils/tex:mud",
+   "scale": [
+    1.8,
+    1.8
+   ],
+   "lib": "earth.adobe"
+  },
+  "kershef": {
+   "srcTex": "kits/iziz-vernacular/desert/tex:dzKershef",
+   "scale": [
+    1.4,
+    1.4
+   ],
+   "lib": "rock.halite.cut"
+  },
+  "canvas": {
+   "srcTex": "kits/dust-devils/tex:canvas",
+   "scale": [
+    1.6,
+    1.6
+   ],
+   "lib": "cloth.canvas.tent"
+  },
+  "stripe": {
+   "srcTex": "kits/dust-devils/tex:canvas",
+   "scale": [
+    1.6,
+    1.6
+   ],
+   "lib": "cloth.canvas.tent"
+  },
+  "goathair": {
+   "srcTex": "kits/dust-devils/tex:goat",
+   "scale": [
+    1.4,
+    1.4
+   ],
+   "lib": "cloth.goathair.saha"
+  },
+  "rope": {
+   "srcTex": "kits/tin-skulls/tex:rope",
+   "scale": [
+    0.3,
+    0.3
+   ],
+   "lib": "fibre.rope"
+  },
+  "sheet": {
+   "srcTex": "kits/post-apoc/tex:sheet",
+   "scale": [
+    1.2,
+    1.2
+   ],
+   "lib": "metal.scrap"
+  }
+ }
+}

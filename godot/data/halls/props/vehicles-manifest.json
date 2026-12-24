@@ -1,0 +1,414 @@
+{
+  "format": "krator-vehicles-manifest",
+  "version": 1,
+  "collectionCount": 1,
+  "totalPieces": 12,
+  "totalPrototypes": 12,
+  "totalTris": 9050,
+  "order": [
+    "catalog-props"
+  ],
+  "collections": {
+    "catalog-props": {
+      "id": "catalog-props",
+      "name": "Master Catalog — Furniture, Goods, Arms & Trade Props",
+      "category": "prop",
+      "waterline": false,
+      "source": "kits/catalog",
+      "texDirs": [
+        "kits/catalog/tex"
+      ],
+      "blurb": "Curated cross-cultural showcase of Krator placeable props: trade workstations, weapon racks & armor stands, market barrels/crates/provisions, biome fruits, and court furniture, samovars, lanterns & tapestries.",
+      "shards": [
+        "catalog-props.glb"
+      ],
+      "repairedPieces": 3,
+      "repairedStrutsTotal": 6,
+      "pieceCount": 12,
+      "protoCount": 12,
+      "totalTris": 9050,
+      "bytes": 520964,
+      "cultures": [
+        "iziz",
+        "republican",
+        "xanadu"
+      ],
+      "order": [
+        "iziz_vassal_strongbox",
+        "iziz_common_console",
+        "hl_rep_weapon_rack",
+        "hl_rep_market_counter",
+        "xanadu_trade_still",
+        "xanadu_trade_weapon_rack",
+        "xanadu_works_weigh_scale",
+        "xanadu_trade_bunk",
+        "xanadu_common_counter",
+        "xanadu_court_desk",
+        "xanadu_court_ledger_chest",
+        "xanadu_court_strongbox"
+      ],
+      "pieces": {
+        "iziz_vassal_strongbox": {
+          "key": "iziz_vassal_strongbox",
+          "name": "Bronze-bound mahogany customs strongbox",
+          "culture": "iziz",
+          "family": "storage",
+          "anchor": "wall",
+          "mountY": 0,
+          "role": "storage",
+          "blurb": "Bronze-bound mahogany customs strongbox (iziz, wall).",
+          "w": 1.101,
+          "d": 0.622,
+          "h": 0.67,
+          "draft": 0,
+          "deckY": 0,
+          "variants": 1,
+          "variantNames": [
+            "Standard"
+          ],
+          "waterline": false,
+          "airH": 0.67,
+          "tris": 1178,
+          "bounds": [
+            -0.55,
+            0,
+            -0.311,
+            0.55,
+            0.67,
+            0.311
+          ]
+        },
+        "iziz_common_console": {
+          "key": "iziz_common_console",
+          "name": "Salvaged console desk",
+          "culture": "iziz",
+          "family": "desk",
+          "anchor": "wall",
+          "mountY": 0,
+          "role": "desk",
+          "blurb": "Salvaged console desk (iziz, wall).",
+          "w": 1.4,
+          "d": 0.7,
+          "h": 1.1,
+          "draft": 0,
+          "deckY": 0,
+          "variants": 1,
+          "variantNames": [
+            "Standard"
+          ],
+          "waterline": false,
+          "airH": 1.1,
+          "tris": 348,
+          "bounds": [
+            -0.7,
+            0,
+            -0.35,
+            0.7,
+            1.1,
+            0.35
+          ]
+        },
+        "hl_rep_weapon_rack": {
+          "key": "hl_rep_weapon_rack",
+          "name": "Spear and shield rack",
+          "culture": "republican",
+          "family": "weapon",
+          "anchor": "floor",
+          "mountY": 0,
+          "role": "weapon",
+          "blurb": "Spear and shield rack (republican, floor).",
+          "w": 2.514,
+          "d": 0.506,
+          "h": 2.686,
+          "draft": 0,
+          "deckY": 0,
+          "variants": 1,
+          "variantNames": [
+            "Standard"
+          ],
+          "waterline": false,
+          "airH": 2.686,
+          "tris": 712,
+          "bounds": [
+            -1.257,
+            0,
+            -0.253,
+            1.257,
+            2.686,
+            0.253
+          ]
+        },
+        "hl_rep_market_counter": {
+          "key": "hl_rep_market_counter",
+          "name": "Market counter",
+          "culture": "republican",
+          "family": "counter",
+          "anchor": "floor",
+          "mountY": 0,
+          "role": "counter",
+          "blurb": "Market counter (republican, floor).",
+          "w": 2.426,
+          "d": 0.7,
+          "h": 1.276,
+          "draft": 0,
+          "deckY": 0,
+          "variants": 1,
+          "variantNames": [
+            "Standard"
+          ],
+          "waterline": false,
+          "airH": 1.276,
+          "tris": 268,
+          "bounds": [
+            -1.213,
+            0,
+            -0.35,
+            1.213,
+            1.276,
+            0.35
+          ]
+        },
+        "xanadu_trade_still": {
+          "key": "xanadu_trade_still",
+          "name": "Rice-wine still",
+          "culture": "xanadu",
+          "family": "workstation",
+          "anchor": "wall",
+          "mountY": 0,
+          "role": "trade: brewing",
+          "blurb": "Rice-wine still (xanadu, brewing, wall).",
+          "w": 1.3,
+          "d": 0.6,
+          "h": 1.7,
+          "draft": 0,
+          "deckY": 0,
+          "variants": 1,
+          "variantNames": [
+            "Standard"
+          ],
+          "waterline": false,
+          "airH": 1.7,
+          "tris": 930,
+          "bounds": [
+            -0.65,
+            0,
+            -0.3,
+            0.65,
+            1.7,
+            0.3
+          ]
+        },
+        "xanadu_trade_weapon_rack": {
+          "key": "xanadu_trade_weapon_rack",
+          "name": "Halberd and bow rack",
+          "culture": "xanadu",
+          "family": "weapon",
+          "anchor": "wall",
+          "mountY": 0,
+          "role": "trade: smithing",
+          "blurb": "Halberd and bow rack (xanadu, smithing, wall).",
+          "w": 1.2,
+          "d": 0.235,
+          "h": 1.7,
+          "draft": 0,
+          "deckY": 0,
+          "variants": 1,
+          "variantNames": [
+            "Standard"
+          ],
+          "waterline": false,
+          "airH": 1.7,
+          "tris": 320,
+          "bounds": [
+            -0.6,
+            0,
+            -0.117,
+            0.6,
+            1.7,
+            0.117
+          ]
+        },
+        "xanadu_works_weigh_scale": {
+          "key": "xanadu_works_weigh_scale",
+          "name": "Customs weigh-beam",
+          "culture": "xanadu",
+          "family": "workstation",
+          "anchor": "floor",
+          "mountY": 0,
+          "role": "trade: customs",
+          "blurb": "Customs weigh-beam (xanadu, customs, floor).",
+          "w": 1.129,
+          "d": 0.5,
+          "h": 1.33,
+          "draft": 0,
+          "deckY": 0,
+          "variants": 1,
+          "variantNames": [
+            "Standard"
+          ],
+          "waterline": false,
+          "airH": 1.33,
+          "tris": 512,
+          "bounds": [
+            -0.565,
+            0,
+            -0.25,
+            0.565,
+            1.33,
+            0.25
+          ]
+        },
+        "xanadu_trade_bunk": {
+          "key": "xanadu_trade_bunk",
+          "name": "Soldier's bunk",
+          "culture": "xanadu",
+          "family": "bed",
+          "anchor": "floor",
+          "mountY": 0,
+          "role": "bed",
+          "blurb": "Soldier's bunk (xanadu, floor).",
+          "w": 1.006,
+          "d": 2,
+          "h": 1.75,
+          "draft": 0,
+          "deckY": 0,
+          "variants": 1,
+          "variantNames": [
+            "Standard"
+          ],
+          "waterline": false,
+          "airH": 1.75,
+          "tris": 1160,
+          "bounds": [
+            -0.5,
+            0,
+            -1,
+            0.506,
+            1.75,
+            1
+          ]
+        },
+        "xanadu_common_counter": {
+          "key": "xanadu_common_counter",
+          "name": "Shop counter",
+          "culture": "xanadu",
+          "family": "counter",
+          "anchor": "floor",
+          "mountY": 0,
+          "role": "counter",
+          "blurb": "Shop counter (xanadu, floor).",
+          "w": 2.3,
+          "d": 0.75,
+          "h": 1.05,
+          "draft": 0,
+          "deckY": 0,
+          "variants": 1,
+          "variantNames": [
+            "Standard"
+          ],
+          "waterline": false,
+          "airH": 1.05,
+          "tris": 392,
+          "bounds": [
+            -1.15,
+            0,
+            -0.375,
+            1.15,
+            1.05,
+            0.375
+          ]
+        },
+        "xanadu_court_desk": {
+          "key": "xanadu_court_desk",
+          "name": "Vizier's lacquer desk",
+          "culture": "xanadu",
+          "family": "desk",
+          "anchor": "wall",
+          "mountY": 0,
+          "role": "desk",
+          "blurb": "Vizier's lacquer desk (xanadu, wall).",
+          "w": 1.5,
+          "d": 0.7,
+          "h": 1.21,
+          "draft": 0,
+          "deckY": 0,
+          "variants": 1,
+          "variantNames": [
+            "Standard"
+          ],
+          "waterline": false,
+          "airH": 1.21,
+          "tris": 1684,
+          "bounds": [
+            -0.75,
+            0,
+            -0.35,
+            0.75,
+            1.21,
+            0.35
+          ]
+        },
+        "xanadu_court_ledger_chest": {
+          "key": "xanadu_court_ledger_chest",
+          "name": "Ledger chest of brass-faced drawers",
+          "culture": "xanadu",
+          "family": "storage",
+          "anchor": "wall",
+          "mountY": 0,
+          "role": "storage",
+          "blurb": "Ledger chest of brass-faced drawers (xanadu, wall).",
+          "w": 1.5,
+          "d": 0.637,
+          "h": 1.296,
+          "draft": 0,
+          "deckY": 0,
+          "variants": 1,
+          "variantNames": [
+            "Standard"
+          ],
+          "waterline": false,
+          "airH": 1.296,
+          "tris": 752,
+          "bounds": [
+            -0.75,
+            0,
+            -0.319,
+            0.75,
+            1.296,
+            0.319
+          ]
+        },
+        "xanadu_court_strongbox": {
+          "key": "xanadu_court_strongbox",
+          "name": "Gold-cornered strongbox",
+          "culture": "xanadu",
+          "family": "storage",
+          "anchor": "floor",
+          "mountY": 0,
+          "role": "storage",
+          "blurb": "Gold-cornered strongbox (xanadu, floor).",
+          "w": 0.9,
+          "d": 0.559,
+          "h": 0.622,
+          "draft": 0,
+          "deckY": 0,
+          "variants": 1,
+          "variantNames": [
+            "Standard"
+          ],
+          "waterline": false,
+          "airH": 0.622,
+          "tris": 794,
+          "bounds": [
+            -0.45,
+            0,
+            -0.279,
+            0.45,
+            0.622,
+            0.279
+          ]
+        }
+      }
+    }
+  }
+}

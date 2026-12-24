@@ -38,25 +38,68 @@ function faFmEnd(A, fam, p, q, hr, col) {
   const tx = p[0] - q[0], ty = p[1] - q[1], tz = p[2] - q[2], L = Math.hypot(tx, ty, tz) || 1;
   A.ellip(fam, p[0], p[1], p[2], hr[0], hr[1], Math.min(hr[0], hr[1]) * 0.9, col, { rx: -Math.asin(Math.max(-1, Math.min(1, ty / L))), ry: Math.atan2(tx, tz), seg: 10 });
 }
-/* a jointed limb: a straight tapered tube per segment (so the section never twists where A.tube's frame would flip
-   between a sloped and a near-vertical run) and a rounded joint at every point (elbow, knee, hock, fetlock);
-   colf(p, t) with t from the first point (0) to the last (1) */
-function faFmChain(A, fam, P, R, ns, colf, hidden0) {
-  const n = P.length, rr = q => Array.isArray(q) ? q : [q, q];
-  for (let i = 0; i < n; i++) { const q = rr(R[i]), t = i / (n - 1), p = P[i];
-    if (i > 0 || hidden0 === false) A.ellip(fam, p[0], p[1], p[2], q[0], (q[0] + q[1]) / 2, q[1], colf(p, t), { seg: Math.max(q[0], q[1]) > 0.07 ? 8 : 6 });   /* the first joint is buried in the body; a slim joint needs fewer sides */
-    if (i < n - 1) { const a = P[i], b = P[i + 1], qa = q, qb = rr(R[i + 1]);
-      A.tube(fam, u => [a[0] + (b[0] - a[0]) * u, a[1] + (b[1] - a[1]) * u, a[2] + (b[2] - a[2]) * u], u => [qa[0] + (qb[0] - qa[0]) * u, qa[1] + (qb[1] - qa[1]) * u], 2, ns, null,
-        { caps: false, colf: (u) => colf([a[0] + (b[0] - a[0]) * u, a[1] + (b[1] - a[1]) * u, a[2] + (b[2] - a[2]) * u], (i + u) / (n - 1)) }); }
+/* a jointed limb as one continuous welded parallel-transport skin (never twists on vertical runs, and eliminates open
+   cylinder rims and polygon divots between disconnected joint balls and tubes); colf(p, t) with t 0..1 along P */
+function faFmChain(A, fam, P, R, ns, colf, hidden0, endOpen) {
+  const n = P.length;
+  if (n < 2) return;
+  const rr = q => Array.isArray(q) ? q : [q, q], rows = [];
+  const nrm = v => { const l = Math.hypot(v[0], v[1], v[2]) || 1; return [v[0] / l, v[1] / l, v[2] / l]; };
+  const cross = (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]];
+  const dot = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
+  for (let i = 0; i < n; i++) {
+    const p = P[i], q = rr(R[i]), t = i / (n - 1);
+    rows.push([p[0], p[1], p[2], q[0], q[1], t]);
   }
+  const m = rows.length - 1, nt = Math.min(20, Math.max(10, Math.round(n * 2.2)));
+  const cr = u => {
+    const f = Math.min(m - 1e-6, Math.max(0, u * m)), idx = Math.floor(f), w = f - idx, out = [];
+    const r0 = rows[Math.max(0, idx - 1)], r1 = rows[idx], r2 = rows[idx + 1], r3 = rows[Math.min(m, idx + 2)];
+    for (let j = 0; j < 6; j++) {
+      const a = r0[j], b = r1[j], c = r2[j], d = r3[j];
+      out.push(0.5 * (2 * b + (c - a) * w + (2 * a - 5 * b + 4 * c - d) * w * w + (3 * b - a - 3 * c + d) * w * w * w));
+    }
+    return out;
+  };
+  const S = [], T = [], B = [], N = [];
+  for (let i = 0; i <= nt; i++) S.push(cr(i / nt));
+  for (let i = 0; i <= nt; i++) { const a = S[Math.max(0, i - 1)], c = S[Math.min(nt, i + 1)]; T.push(nrm([c[0] - a[0], c[1] - a[1], c[2] - a[2]])); }
+  let b = Math.abs(T[0][0]) > 0.9 ? [0, 0, 1] : [1, 0, 0];
+  { const d0 = dot(b, T[0]); b = nrm([b[0] - d0 * T[0][0], b[1] - d0 * T[0][1], b[2] - d0 * T[0][2]]); }
+  for (let i = 0; i <= nt; i++) {
+    if (i) { const d = dot(b, T[i]); b = nrm([b[0] - d * T[i][0], b[1] - d * T[i][1], b[2] - d * T[i][2]]); }
+    B.push(b); N.push(cross(T[i], b));
+  }
+  const rd0 = hidden0 === false ? 0.08 : 0.13, rd1 = endOpen ? 0 : 0.08;
+  const dome = v => {
+    let k = 1;
+    if (v < rd0) k = Math.sqrt(Math.max(0, 1 - Math.pow((rd0 - v) / rd0, 2)));
+    if (rd1 > 0 && v > 1 - rd1) k = Math.min(k, Math.sqrt(Math.max(0, 1 - Math.pow((v - 1 + rd1) / rd1, 2))));
+    return Math.max(0.04, k);
+  };
+  const ang = u => (u + 0.5) * 2 * Math.PI;
+  A.sheet(fam, (u, v) => {
+    const i = Math.round(v * nt), p = S[i], a = ang(u), k = dome(v);
+    const sx = Math.sin(a) * Math.max(0.001, p[3]) * k, ny = Math.cos(a) * Math.max(0.001, p[4]) * k;
+    return [p[0] + B[i][0] * sx + N[i][0] * ny, p[1] + B[i][1] * sx + N[i][1] * ny, p[2] + B[i][2] * sx + N[i][2] * ny];
+  }, ns, nt, null, { colf: (u, v) => { const p = S[Math.round(v * nt)]; return colf([p[0], p[1], p[2]], Math.min(1, Math.max(0, p[5]))); } });
 }
 /* sRGB [r,g,b] of a hex scaled by k, and a mix of two hexes */
 function faFmShade(hex, k) { const c = new THREE.Color(hex); return [Math.min(1, c.r * k), Math.min(1, c.g * k), Math.min(1, c.b * k)]; }
 function faFmMix(a, b, f) { const A = new THREE.Color(a), B = new THREE.Color(b); return [A.r + (B.r - A.r) * f, A.g + (B.g - A.g) * f, A.b + (B.b - A.b) * f]; }
-/* a hoof on the ground under (x, z): 'cloven' (two claws), 'solid' (a horse's) */
+/* a hoof on the ground under (x, z): 'cloven' (two flat-soled artiodactyl wedges + coronet), 'solid' (an equid hoof capsule + heel bulb + flush periople) */
 function faFmHoof(A, x, z, type, r, h, col) {
-  if (type === 'solid') { A.cone('hoof', [x, 0, z + r * 0.12], [x, h, z], r, r * 0.8, col, 10); return; }
-  for (const d of [-1, 1]) A.ellip('hoof', x + d * r * 0.5, h / 2, z + r * 0.3, r * 0.5, h / 2, r * 0.95, col, { seg: 8, ry: d * 0.08 });
+  const wallC = faFmShade(col, 1.05), soleC = faFmShade(col, 0.68), corC = faFmShade(col, 0.92);
+  if (type === 'solid') {
+    A.cone('hoof', [x, 0.002, z + r * 0.20], [x, h * 0.96, z - r * 0.02], r * 1.02, r * 0.78, wallC, 9);
+    A.ellip('skin', x, h * 0.30, z - r * 0.44, r * 0.56, h * 0.28, r * 0.36, soleC, { seg: 5 });
+    A.ellip('skin', x, h * 0.93, z - r * 0.02, r * 0.785, h * 0.10, r * 0.795, corC, { seg: 7 });
+    return;
+  }
+  A.ellip('skin', x, h * 0.92, z + r * 0.02, r * 0.74, h * 0.11, r * 0.44, corC, { seg: 5 });
+  for (const d of [-1, 1]) {
+    A.cone('hoof', [x + d * r * 0.48, 0.002, z + r * 0.30], [x + d * r * 0.35, h * 0.96, z + r * 0.02], r * 0.46, r * 0.36, wallC, 6);
+  }
 }
 
 /* ---------------------------------------------------------------- the hoofed quadruped (cattle, buffalo, yak, horse,
@@ -76,32 +119,79 @@ function faFmHoofed(A, B) {
   const coat = B.coat, mir = a => a.map(p => [-p[0], p[1], p[2]]), F0 = B.fam || 'coat';
   const FB = B.bodyFam || F0, FH = B.headFam || F0, FL = B.legFam || F0, FE = B.earFam || FH;
   /* the barrel */
-  const bc = faFmTube(A, FB, PP(B.body.map(b => [0, b[1], b[0]])), RR(B.body.map(b => [b[2], b[3]])), B.bodyNt == null ? 16 : B.bodyNt, B.bodyNs == null ? 14 : B.bodyNs,
+  const bc = faFmTube(A, FB, PP(B.body.map(b => [0, b[1], b[0]])), RR(B.body.map(b => [b[2], b[3]])), B.bodyNt == null ? 16 : B.bodyNt, B.bodyNs == null ? 13 : B.bodyNs,
     (p, t, a, q) => coat(p[0] + Math.sin(a) * q[0], p[1] + Math.cos(a) * q[1], p[2], a), true);
   if (B.extraBody) B.extraBody(P, bc);
   /* the head with the neck */
   A.part('head', P(B.neckPivot), () => {
     const nc = faFmTube(A, B.neckFam || FB, PP(B.neck.pts), RR(B.neck.rad), B.neck.nt == null ? 6 : B.neck.nt, 12, (p, t, a, q) => coat(p[0] + Math.sin(a) * q[0], p[1] + Math.cos(a) * q[1], p[2], a), true);
-    faFmTube(A, FH, PP(B.head.pts), RR(B.head.rad), B.head.nt == null ? 9 : B.head.nt, 12, (p, t, a, q) => B.head.col ? B.head.col(p, t, a) : coat(p[0], p[1] + Math.cos(a) * q[1], p[2], a), true);
-    if (B.eyes) for (const s of [-1, 1]) { const e = B.eyes;
-      A.ellip('eye', s * e[0] * K, e[1] * K, e[2] * K, e[3] * K, e[3] * K * 0.85, e[3] * K, 0x2a1a0e, { seg: 8 });
-      A.ellip('eye', s * (e[0] + e[3] * 0.45) * K, e[1] * K, (e[2] + e[3] * 0.3) * K, e[3] * 0.5 * K, e[3] * 0.55 * K, e[3] * 0.4 * K, 0x050403, { seg: 6 }); }
+    const hPts = B.head.pts, hRad = B.head.rad;
+    const hc = faFmCurve(PP(hPts), RR(hRad));
+    const hSt = hPts.map((pt, idx) => {
+      const rq = Array.isArray(hRad[idx]) ? hRad[idx] : [hRad[idx], hRad[idx]];
+      return [pt[2], rq[0] * 1.03, pt[1] + rq[1], pt[1] - rq[1]];
+    });
+    const p1 = hPts[Math.min(1, hPts.length - 1)], r1 = Array.isArray(hRad[Math.min(1, hRad.length - 1)]) ? hRad[Math.min(1, hRad.length - 1)] : [hRad[0], hRad[0]];
+    const pEnd = hPts[hPts.length - 1], rEnd = Array.isArray(hRad[hRad.length - 1]) ? hRad[hRad.length - 1] : [hRad[hRad.length - 1], hRad[hRad.length - 1]];
+    const hSpanZ = Math.max(0.06, pEnd[2] - hPts[0][2]);
+    const eSpec = B.eyes ? [B.eyes[0], B.eyes[1], B.eyes[2], B.eyes[3] * 1.18] : null;
+    const eGaze = B.eyeGaze || [0.82, 0.06, 0.57];
+    A.sculptSkull(FH, {
+      S: K, perp: true, dome: 0.85,
+      nt: B.head.nt == null ? 13 : Math.max(13, B.head.nt + 3), ns: 16,
+      nTop: B.headNTop == null ? 2.52 : B.headNTop,
+      lipFrac: 0.34, rictusT: 0.46, round: [0.12, 0.14],
+      stations: hSt,
+      cheek: [r1[0] * 0.82, p1[1] - r1[1] * 0.32, p1[2], r1[0] * 0.44, r1[1] * 0.48, hSpanZ * 0.24, B.cheekAmp == null ? 0.22 : B.cheekAmp],
+      eye: eSpec, gaze: eGaze, eyeTilt: 0.10,
+      brow: 0.44, jugal: 0.20, liner: 0.48,
+      nostril: [rEnd[0] * 0.52, pEnd[1] + rEnd[1] * 0.10, pEnd[2] + Math.min(rEnd[0], rEnd[1]) * 0.22, rEnd[0] * 0.26],
+      colf: (t, a, q) => B.head.col ? B.head.col([0, q[1], q[2]], t, a) : coat(q[0], q[1], q[2], a)
+    });
+    if (eSpec) {
+      const lidC = B.head.col ? B.head.col(P([eSpec[0], eSpec[1], eSpec[2]]), 0.35, 0) : coat(eSpec[0] * K, eSpec[1] * K, eSpec[2] * K, 0);
+      A.sculptEyes(FH, {
+        S: K, eye: eSpec, gaze: eGaze, eyeTilt: 0.10,
+        iris: B.eyeCol == null ? 0x58381a : B.eyeCol,
+        sclera: 0x18120d,
+        pupil: B.eyePupil || 'horiz',
+        lidTop: lidC, lidBot: lidC
+      });
+    }
+    /* muzzle oral cleft & lower lip when species doesn't draw its own mouth cones */
+    if (!B.noAutoMouth) {
+      const mTip = hc[0](0.96), mBack = hc[0](0.76), mrTip = hc[1](0.96), mrBack = hc[1](0.76);
+      for (const s of [-1, 1]) A.cone('mouth', [s * mrTip[0] * 0.72, mTip[1] - mrTip[1] * 0.42, mTip[2]], [s * mrBack[0] * 0.82, mBack[1] - mrBack[1] * 0.46, mBack[2]], 0.005 * K, 0.004 * K, 0x241412, 4);
+    }
     if (B.horn) for (const s of [-1, 1]) { const h = B.horn;
       faFmTube(A, 'horn', PP(s > 0 ? h.pts : mir(h.pts)), RR(h.rad), h.nt == null ? 12 : h.nt, 8, (p, t) => h.colf ? h.colf(t) : (t > 0.82 ? h.tip : h.col), true); }
-    if (B.extraHead) B.extraHead(P, nc);
+    if (B.extraHead) B.extraHead(P, nc, hc);
   });
-  if (B.ears) for (const s of [-1, 1]) { const e = B.ears;
+  if (B.ears) for (const s of [-1, 1]) { const e = B.ears, inC = e.inner || faFmMix(e.col, 0xc8968c, 0.35);
     A.part(s > 0 ? 'earL' : 'earR', P([s * e.piv[0], e.piv[1], e.piv[2]]), () => {
-      A.ellip(FE, s * e.at[0] * K, e.at[1] * K, e.at[2] * K, e.r[0] * K, e.r[1] * K, e.r[2] * K, e.col, { rx: e.rx || 0, ry: s * (e.ry || 0), rz: s * (e.rz || 0), seg: 10 });
-      if (e.inner) A.ellip('skin', s * (e.at[0] + 0.004) * K, (e.at[1] + e.r[1] * 0.35) * K, e.at[2] * K, e.r[0] * 0.8 * K, e.r[1] * 0.5 * K, e.r[2] * 0.7 * K, e.inner, { rx: e.rx || 0, ry: s * (e.ry || 0), rz: s * (e.rz || 0), seg: 8 });
+      A.ellip(FE, s * e.at[0] * K, e.at[1] * K, e.at[2] * K, e.r[0] * K, e.r[1] * K, e.r[2] * K, e.col, { rx: e.rx || 0, ry: s * (e.ry || 0), rz: s * (e.rz || 0), seg: 9 });
+      A.ellip('skin', s * (e.at[0] + 0.003) * K, (e.at[1] + e.r[1] * 0.3) * K, (e.at[2] + e.r[2] * 0.12) * K, e.r[0] * 0.72 * K, e.r[1] * 0.48 * K, e.r[2] * 0.64 * K, inC, { rx: e.rx || 0, ry: s * (e.ry || 0), rz: s * (e.rz || 0), seg: 7 });
     }); }
   /* the legs: leg0 fore left, leg1 fore right, leg2 hind left, leg3 hind right, each turning about its top */
   const L = B.legs;
   [[L.F, L.FR, 1, 0], [mir(L.F), L.FR, 1, 1], [L.H, L.HR, 0, 2], [mir(L.H), L.HR, 0, 3]].forEach(([ch, rad, front, i]) => {
     A.part('leg' + i, P(ch[0]), () => {
-      faFmChain(A, FL, PP(ch), RR(rad), 9, (p, t) => L.col(p, t, front));
-      const f = P(ch[ch.length - 1]);
-      faFmHoof(A, f[0], f[2] + (L.hoofZ || 0) * K, L.hoof, L.hoofR * K, L.hoofH * K, L.hoofCol);
+      const f = P(ch[ch.length - 1]), ftl = P(ch[Math.max(0, ch.length - 2)]), dr = L.hoofR * K, hh = L.hoofH * K, hz = f[2] + (L.hoofZ || 0) * K;
+      const chW = PP(ch), radW = RR(rad);
+      const corRx = L.hoof === 'solid' ? dr * 0.75 : dr * 0.68, corRz = L.hoof === 'solid' ? dr * 0.76 : dr * 0.44;
+      const corZ = L.hoof === 'solid' ? (hz - dr * 0.02) : (hz + dr * 0.02);
+      chW[chW.length - 1] = [f[0], hh * 0.95, corZ];
+      radW[radW.length - 1] = [corRx, corRz];
+      chW.push([f[0], hh * 0.48, corZ + dr * 0.08]);
+      radW.push([corRx * 0.95, corRz * 0.95]);
+      faFmChain(A, FL, chW, radW, 8, (p, t) => L.col(p, t, front), true, true);
+      faFmHoof(A, f[0], hz, L.hoof, dr, hh, L.hoofCol);
+      if (L.hoof === 'cloven') {
+        const dy = Math.max(dr * 0.50, ftl[1] * 0.88);
+        for (const d of [-1, 1]) A.cone('hoof', [ftl[0] + d * dr * 0.30, dy + dr * 0.10, ftl[2] - dr * 0.24], [ftl[0] + d * dr * 0.52, Math.max(0.008 * K, dy - dr * 0.44), ftl[2] - dr * 0.74], dr * 0.24, dr * 0.05, L.hoofCol, 4);
+      } else {
+        A.ellip('skin', ftl[0], Math.max(dr * 0.55, ftl[1] * 0.92), ftl[2] - dr * 0.48, dr * 0.22, dr * 0.24, dr * 0.24, faFmShade(L.hoofCol, 0.85), { seg: 4 });
+      }
       if (L.extra) L.extra(P, ch, front, i);
     });
   });
@@ -141,12 +231,13 @@ ANIMAL({
   w: 0.8, d: 2.65, h: 1.65,
   variantDims: [{ w: 0.8, d: 2.65, h: 1.65 }, { w: 0.8, d: 2.65, h: 1.65 }, { w: 0.95, d: 2.95, h: 2.05 }, { w: 1.3, d: 2.45, h: 1.6 }, { w: 0.85, d: 2.1, h: 1.72 }, { w: 1.1, d: 2.65, h: 1.58 }],
   models: { 4: 'cow', 5: 'ox' }, modelData: { 4: { budget: 12000 }, 5: { budget: 12000 } },   /* the Meshy model variants (models/*.json, models_pack.py, rig/qmodel.py) */
-  data: { mass: [550, 480, 800, 420, 550, 800], legs: 4, speed: { walk: 1.2, run: 7 }, gait: { type: 'quadruped', freq: 1.0, stride: 0.7 }, grazePitch: 1.2,
+  data: { mass: [550, 480, 800, 420, 550, 800], legs: 4, speed: { walk: 1.2, run: 7 }, gait: { type: 'quadruped', stance: 'unguligrade', pattern: 'walk', runPattern: 'gallop', freq: 1.0, stride: 0.7 }, grazePitch: 1.2,
     herd: 'a farm\'s few cows and a team of oxen; the Painted Men keep two or three in the byre under the house', fleeDistance: 3, aggression: 0.1,
     /* an ox WORKs in place of the grazing hours: the plough, the cart */
     schedule: ['REST', 'REST', 'REST', 'REST', 'REST', 'GRAZE', 'MILK', 'GRAZE', 'GRAZE', 'GRAZE', 'GRAZE', 'REST', 'REST', 'REST', 'GRAZE', 'GRAZE', 'GRAZE', 'MILK', 'GRAZE', 'GRAZE', 'REST', 'REST', 'REST', 'REST'] },
   build: function (A) {
-    const v = A.variant, ox = v === 2, hl = v === 3, K = (ox ? 1.1 : hl ? 0.9 : 1) * A.S;
+    const rawV = A.variant, v = rawV === 5 ? 2 : rawV >= 4 ? 0 : rawV, ox = v === 2, hl = v === 3;
+    const K = (rawV === 4 ? 0.8 : rawV === 5 ? 0.9 : ox ? 1.1 : hl ? 0.9 : 1) * A.S;
     const base = [0xe8e0d4, 0x7a5238, 0x6a4a32, 0x8a4a2a][v], dark = [0x2e2622, 0x5a3a28, 0x4a3222, 0x6a3a22][v];
     const coat = (x, y, z, a) => {
       if (v === 0) return faNoise(x * 3.2 + 1.7, y * 3.2, z * 3.2) > 0.5 ? dark : base;
@@ -168,21 +259,21 @@ ANIMAL({
       eyes: [.12, 1.31, 1.25, .022],
       ears: { piv: [.12, 1.35, 1.12], at: [.2, 1.34, 1.12], r: [.09, .025, .045], rz: -0.3, col: v === 0 ? dark : base, inner: 0xc89a88 },
       horn: horn,
-      legs: { F: [[.2, 1.0, .55], [.2, .7, .5], [.195, .55, .51], [.19, .38, .53], [.19, .22, .54], [.19, .1, .56], [.19, .065, .59]],
-        FR: [[.13, .16], [.1, .115], [.08, .09], [.064, .07], [.05, .056], [.058, .062], [.05, .05]],
-        H: [[.21, 1.08, -.62], [.215, .8, -.5], [.205, .62, -.64], [.2, .46, -.74], [.2, .28, -.7], [.2, .1, -.66], [.2, .065, -.63]],
-        HR: [[.17, .21], [.13, .15], [.09, .11], [.064, .085], [.05, .056], [.058, .062], [.05, .05]],
+      legs: { F: [[.07, 1.30, .50], [.24, 1.04, .55], [.21, .72, .50], [.198, .55, .51], [.192, .38, .53], [.19, .22, .54], [.19, .1, .56], [.19, .065, .59]],
+        FR: [[.085, .13], [.145, .18], [.105, .12], [.082, .092], [.064, .07], [.05, .056], [.058, .062], [.05, .05]],
+        H: [[.07, 1.34, -.64], [.245, 1.08, -.60], [.22, .80, -.50], [.206, .62, -.64], [.2, .46, -.74], [.2, .27, -.70], [.2, .1, -.66], [.2, .065, -.63]],
+        HR: [[.09, .145], [.162, .215], [.13, .155], [.092, .112], [.064, .085], [.05, .056], [.058, .062], [.05, .05]],
         hoof: 'cloven', hoofR: .06, hoofH: .07, hoofCol: 0x2a2420,
         col: (p, t, front) => v === 0 ? (p[1] < 0.42 * K ? base : coat(p[0], p[1], p[2])) : faFmShade(base, p[1] < 0.4 * K ? 0.8 : 0.92) },
       tail: { pts: [[0, 1.42, -.95], [0, 1.38, -1.02], [0, 1.15, -1.06], [0, .85, -1.05], [0, .62, -1.03]], rad: [.035, .03, .024, .02, .016], col: v === 0 ? base : faFmShade(base, 0.9),
         tuft: { n: 8, len: 0.2, w: 0.04, col: faFmShade(dark, 0.8) } },
       extraBody: (P) => {
-        if (v === 0 || v === 1) {   /* the udder between the hind legs: four quarters, a teat under each (the dairy cow's the fuller) */
+        if (v === 0 || v === 1) {   /* the udder socketed into the groin between the hind legs: four quarters, a teat under each */
           const u = v === 0 ? 1 : 0.8, uc = 0xd8aaa0;
-          A.ellip('skin', 0, .7 * K, -.52 * K, .15 * u * K, .1 * K, .18 * u * K, uc, { seg: 14 });
+          A.ellip('skin', 0, .75 * K, -.52 * K, .15 * u * K, .13 * K, .18 * u * K, uc, { seg: 12 });
           for (const tx of [-.065, .065]) for (const tz of [-.45, -.6]) {
-            A.ellip('skin', tx * u * K, (.66 - .02 * (1 - u)) * K, tz * K, .085 * u * K, .085 * u * K, .085 * u * K, uc, { seg: 10 });
-            A.cone('skin', P([tx * u, .6 + .04 * (1 - u), tz]), P([tx * u, .52 + .06 * (1 - u), tz + .01]), .017 * K, .013 * K, 0xc8968c, 7); }
+            A.ellip('skin', tx * u * K, (.7 - .02 * (1 - u)) * K, tz * K, .085 * u * K, .09 * K, .085 * u * K, uc, { seg: 9 });
+            A.cone('skin', P([tx * u, .64 + .03 * (1 - u), tz]), P([tx * u, .54 + .05 * (1 - u), tz + .01]), .017 * K, .013 * K, 0xc8968c, 6); }
         }
         if (v === 0) for (const s of [-1, 1]) A.ellip('sleek', s * .24 * K, 1.38 * K, -.72 * K, .06 * K, .05 * K, .08 * K, coat(s * .25, 1.4, -.72));   /* the hip bones */
         if (ox) A.ellip('sleek', 0, 1.36 * K, .55 * K, .2 * K, .14 * K, .22 * K, faFmMix(base, dark, 0.5));   /* the ox's heavy crest over the shoulders */
@@ -197,7 +288,7 @@ ANIMAL({
       },
       extraHead: (P) => {
         A.ellip(hl ? 'coat' : 'sleek', 0, 1.0 * K, .78 * K, .045 * K, (ox ? .17 : .13) * K, .26 * K, coat(0, 1.0, .82), { rx: -0.45, seg: 10 });   /* the dewlap: a fold from the throat to the brisket */
-        for (const s of [-1, 1]) A.ellip('mouth', s * .035 * K, 1.1 * K, 1.535 * K, .016 * K, .012 * K, .008 * K, 0x120c0a, { seg: 6 });
+        for (const s of [-1, 1]) A.ellip('mouth', s * .035 * K, 1.09 * K, 1.52 * K, .016 * K, .012 * K, .009 * K, 0x120c0a, { seg: 6 });
         if (hl) {   /* the fringe over the eyes and the hairy cheeks */
           const lk = [];
           for (let i = 0; i < 26; i++) { const x = A.rr(-0.11, 0.11);
@@ -232,11 +323,11 @@ ANIMAL({
   w: 1.45, d: 3.05, h: 2.05,
   variantDims: [{ w: 1.45, d: 3.05, h: 2.05 }, { w: 1.7, d: 3.3, h: 2.3 }, { w: 1.0, d: 2.6, h: 1.6 }],
   models: { 2: 'buffalo' }, modelData: { 2: { budget: 12000 } },   /* the Meshy model variant (models/buffalo.json, models_pack.py, rig/qmodel.py) */
-  data: { mass: [650, 850, 700], legs: 4, speed: { walk: 1.1, run: 6 }, gait: { type: 'quadruped', freq: 0.9, stride: 0.75 }, grazePitch: 1.15,
+  data: { mass: [650, 850, 700], legs: 4, speed: { walk: 1.1, run: 6 }, gait: { type: 'quadruped', stance: 'unguligrade', pattern: 'walk', runPattern: 'gallop', freq: 0.9, stride: 0.75 }, grazePitch: 1.15,
     herd: 'one or two to an island farm; a child rides it down to the water', fleeDistance: 2, aggression: 0.15,
     schedule: ['REST', 'REST', 'REST', 'REST', 'REST', 'GRAZE', 'MILK', 'WORK', 'WORK', 'WORK', 'SWIM', 'SWIM', 'SWIM', 'SWIM', 'WORK', 'WORK', 'GRAZE', 'GRAZE', 'MILK', 'GRAZE', 'REST', 'REST', 'REST', 'REST'] },
   build: function (A) {
-    const v = A.variant, K = (v ? 1.08 : 1) * A.S, hk = v ? 1.15 : 1;
+    const rawV = A.variant, v = rawV >= 2 ? 0 : rawV, K = (rawV >= 2 ? 0.7 : v ? 1.08 : 1) * A.S, hk = v ? 1.15 : 1;
     const base = v ? 0x3e3630 : 0x4a4038;
     const coat = (x, y, z) => faFmMix(base, 0x56483e, faNoise(x * 4, y * 4, z * 4) * 0.5);
     faFmHoofed(A, { K: K, coat: coat, body: FA_FM_BUF, fam: 'sleek',   /* near-hairless grey hide under a sparse sleek coat */
@@ -249,16 +340,16 @@ ANIMAL({
       /* the crescent horns: out from the poll, then up and sweeping back (ridged) */
       horn: { pts: [[.1, 1.5, 1.3], [.36 * hk, 1.58, 1.24], [.58 * hk, 1.72, 1.06], [.66 * hk, 1.88, .84 - 0.05 * v], [.6 * hk, 1.98 + 0.08 * v, .66 - 0.08 * v]], rad: [.075, .065, .048, .03, .012], nt: 16,
         colf: t => t > 0.86 ? 0x1e1a18 : faFmShade(0x3a3230, 0.85 + 0.25 * (0.5 + 0.5 * Math.sin(t * 60))) },
-      legs: { F: [[.27, 1.0, .75], [.27, .7, .7], [.265, .55, .71], [.26, .38, .73], [.26, .22, .74], [.26, .1, .75], [.26, .065, .78]],
-        FR: [[.16, .19], [.12, .135], [.095, .105], [.075, .08], [.06, .066], [.066, .07], [.06, .06]],
-        H: [[.27, 1.05, -.78], [.275, .8, -.66], [.265, .63, -.78], [.26, .46, -.88], [.26, .28, -.84], [.26, .1, -.8], [.26, .065, -.77]],
-        HR: [[.19, .23], [.15, .17], [.105, .125], [.075, .095], [.06, .066], [.066, .07], [.06, .06]],
+      legs: { F: [[.09, 1.36, .68], [.305, 1.04, .75], [.275, .72, .70], [.265, .55, .71], [.26, .38, .73], [.26, .22, .74], [.26, .1, .75], [.26, .065, .78]],
+        FR: [[.10, .15], [.175, .21], [.125, .14], [.095, .105], [.075, .08], [.06, .066], [.066, .07], [.06, .06]],
+        H: [[.09, 1.38, -.76], [.31, 1.06, -.74], [.28, .80, -.66], [.265, .63, -.78], [.26, .46, -.88], [.26, .28, -.84], [.26, .1, -.8], [.26, .065, -.77]],
+        HR: [[.11, .16], [.195, .24], [.15, .17], [.105, .125], [.075, .095], [.06, .066], [.066, .07], [.06, .06]],
         hoof: 'cloven', hoofR: .068, hoofH: .07, hoofCol: 0x1e1a18,
         col: (p) => faFmShade(base, p[1] < 0.45 * K ? 0.8 : 0.92) },
       tail: { pts: [[0, 1.52, -1.1], [0, 1.45, -1.17], [0, 1.15, -1.2], [0, .85, -1.18], [0, .7, -1.16]], rad: [.04, .035, .028, .022, .018], col: base,
         tuft: { n: 7, len: 0.2, w: 0.045, col: 0x1e1a18 } },
-      extraHead: (P) => { for (const s of [-1, 1]) A.ellip('mouth', s * .045 * K, 1.1 * K, 1.8 * K, .016 * K, .012 * K, .008 * K, 0x0c0a08, { seg: 6 }); } });
-    A.anchor('yoke', [0, 1.6 * K, 0.85 * K]); A.anchor('saddle', [0, 1.62 * K, 0.1 * K]); A.anchor('lead', [0, 1.1 * K, 1.8 * K]);
+      extraHead: (P) => { for (const s of [-1, 1]) A.ellip('mouth', s * .045 * K, 1.09 * K, 1.755 * K, .017 * K, .013 * K, .012 * K, 0x0c0a08, { seg: 6 }); } });
+    A.anchor('yoke', [0, 1.6 * K, 0.85 * K]); A.anchor('saddle', [0, 1.62 * K, 0.1 * K]); A.anchor('lead', [0, 1.1 * K, 1.76 * K]);
   }
 });
 
@@ -283,11 +374,11 @@ ANIMAL({
   w: 1.5, d: 2.65, h: 1.65,
   variantDims: [{ w: 1.5, d: 2.65, h: 1.65 }, { w: 1.5, d: 2.65, h: 1.65 }, { w: 1.5, d: 2.65, h: 1.65 }, { w: 0.8, d: 2.3, h: 1.9 }],
   models: { 3: 'yak' }, modelData: { 3: { budget: 12000 } },   /* the Meshy model variant (models/yak.json, models_pack.py, rig/qmodel.py) */
-  data: { mass: [450, 420, 400, 450], legs: 4, speed: { walk: 1.1, run: 7 }, gait: { type: 'quadruped', freq: 1.0, stride: 0.6 }, grazePitch: 0.9,
+  data: { mass: [450, 420, 400, 450], legs: 4, speed: { walk: 1.1, run: 7 }, gait: { type: 'quadruped', stance: 'unguligrade', pattern: 'walk', runPattern: 'gallop', freq: 1.0, stride: 0.6 }, grazePitch: 0.9,
     herd: 'a family\'s few in the yard; the herds go up to the high pastures in summer', fleeDistance: 5, aggression: 0.2,
     schedule: ['REST', 'REST', 'REST', 'REST', 'REST', 'REST', 'MILK', 'GRAZE', 'GRAZE', 'GRAZE', 'GRAZE', 'WORK', 'WORK', 'WORK', 'GRAZE', 'GRAZE', 'GRAZE', 'GRAZE', 'MILK', 'REST', 'REST', 'REST', 'REST', 'REST'] },
   build: function (A) {
-    const v = A.variant, K = A.S, base = [0x2a221c, 0x4a3a2c, 0x6a5040][v], lite = [0x3a2c22, 0x6a5040, 0x8a6a50][v];
+    const rawV = A.variant, v = rawV >= 3 ? 1 : rawV, K = (rawV >= 3 ? 0.56 : 1) * A.S, base = [0x2a221c, 0x4a3a2c, 0x6a5040][v], lite = [0x3a2c22, 0x6a5040, 0x8a6a50][v];
     const coat = (x, y, z) => faFmMix(base, lite, faNoise(x * 5 + v, y * 5, z * 5) * 0.55);
     faFmHoofed(A, { K: K, coat: coat, body: FA_FM_YAK,
       neckPivot: [0, 0.95, 0.75],
@@ -297,10 +388,10 @@ ANIMAL({
       eyes: [.125, .98, 1.24, .02],
       ears: { piv: [.14, 1.03, 1.12], at: [.2, 1.0, 1.13], r: [.07, .02, .04], rz: -0.3, col: base },
       horn: { pts: [[.08, 1.1, 1.12], [.28, 1.12, 1.12], [.45, 1.18, 1.14], [.55, 1.3, 1.18], [.56, 1.42, 1.2]], rad: [.045, .04, .03, .018, .008], col: 0xd8d0c0, tip: 0x4a4038 },
-      legs: { F: [[.25, .95, .6], [.25, .68, .55], [.24, .38, .57], [.24, .22, .58], [.24, .1, .59], [.24, .065, .61]],
-        FR: [[.13, .16], [.09, .11], [.06, .065], [.048, .052], [.055, .058], [.048, .048]],
-        H: [[.25, 1.0, -.62], [.25, .75, -.52], [.24, .44, -.72], [.24, .27, -.69], [.24, .1, -.65], [.24, .065, -.62]],
-        HR: [[.16, .2], [.12, .14], [.062, .075], [.048, .052], [.055, .058], [.048, .048]],
+      legs: { F: [[.08, 1.26, .56], [.28, .96, .60], [.25, .68, .55], [.24, .38, .57], [.24, .22, .58], [.24, .1, .59], [.24, .065, .61]],
+        FR: [[.09, .14], [.145, .175], [.095, .115], [.06, .065], [.048, .052], [.055, .058], [.048, .048]],
+        H: [[.08, 1.22, -.64], [.28, .98, -.60], [.25, .75, -.52], [.24, .44, -.72], [.24, .27, -.69], [.24, .1, -.65], [.24, .065, -.62]],
+        HR: [[.095, .145], [.165, .205], [.12, .145], [.062, .075], [.048, .052], [.055, .058], [.048, .048]],
         hoof: 'cloven', hoofR: .055, hoofH: .07, hoofCol: 0x1a1612,
         col: (p) => faFmShade(base, p[1] < 0.4 * K ? 0.85 : 1) },
       /* the bushy tail: a short dock and a broom of long hair */
@@ -324,7 +415,7 @@ ANIMAL({
           lk.push({ at: P([x, 0.78 + 0.12 * t, 0.8 + 0.35 * t]), dir: [x, -1, -0.1], len: A.rr(0.2, 0.36) * K, w: 0.07 * K, col: coat(x, 0.8, 0.9), curl: 0.15 }); }
         for (let i = 0; i < 10; i++) lk.push({ at: P([A.rr(-0.1, 0.1), 1.12, 1.13]), dir: [0, -0.5, 1], len: A.rr(0.12, 0.2) * K, w: 0.05 * K, col: lite, curl: 0.5 });
         A.locks('hair', lk);
-        for (const s of [-1, 1]) A.ellip('mouth', s * .035 * K, .72 * K, 1.53 * K, .014 * K, .01 * K, .008 * K, 0x0c0a08, { seg: 6 });
+        for (const s of [-1, 1]) A.ellip('mouth', s * .035 * K, .71 * K, 1.505 * K, .015 * K, .011 * K, .01 * K, 0x0c0a08, { seg: 6 });
       } });
     A.anchor('pack', [0, 1.6 * K, 0.1 * K]); A.anchor('saddle', [0, 1.55 * K, -0.1 * K]); A.anchor('lead', [0, 0.8 * K, 1.5 * K]);
   }
@@ -357,18 +448,18 @@ ANIMAL({
   w: 1.25, d: 2.78, h: 1.9,
   variantDims: [{ w: 1.25, d: 2.78, h: 1.9 }, { w: 1.06, d: 2.36, h: 1.6 }, { w: 0.6, d: 1.54, h: 1.0 }, { w: 1.05, d: 2.8, h: 1.95 }],
   models: { 3: 'bison' }, modelData: { 3: { budget: 12000 } },   /* the Meshy model variant (models/bison.json, models_pack.py, rig/qmodel.py) */
-  data: { mass: [900, 500, 120, 900], legs: 4, speed: { walk: 1.2, run: 14 }, gait: { type: 'quadruped', freq: 0.95, stride: 0.7 }, grazePitch: 0.85,
+  data: { mass: [900, 500, 120, 900], legs: 4, speed: { walk: 1.2, run: 14 }, gait: { type: 'quadruped', stance: 'unguligrade', pattern: 'walk', runPattern: 'gallop', freq: 0.95, stride: 0.7 }, grazePitch: 0.85,
     herd: 'a Scyvoi band drives a herd of twenty to sixty between the seeps, the bulls apart; the calves are penned at night in the kopje\'s lee', fleeDistance: 12, aggression: 0.4,
     schedule: ['REST', 'REST', 'REST', 'REST', 'REST', 'GRAZE', 'GRAZE', 'GRAZE', 'GRAZE', 'GRAZE', 'REST', 'REST', 'REST', 'REST', 'GRAZE', 'GRAZE', 'GRAZE', 'GRAZE', 'GRAZE', 'REST', 'REST', 'REST', 'REST', 'REST'] },
   build: function (A) {
-    const v = A.variant, calf = v === 2, K = [1, 0.85, 0.55, 1][v] * A.S, hump = [1, 0.85, 0.6, 1][v];   /* 3 is the bull again: what the model variant draws in a bundle without models */
+    const rawV = A.variant, v = rawV >= 3 ? 0 : rawV, calf = v === 2, K = [1, 0.85, 0.55, 0.92][rawV] * A.S, hump = [1, 0.85, 0.6, 1][rawV];   /* 3 is the bull again in a bundle without models */
     /* the dark hindquarters, the paler tawny cape over the hump and forequarters, the near-black head; a calf is red */
     const hind = calf ? 0x8a4a26 : [0x3a281c, 0x40301f][v], cape = calf ? 0xa0582a : [0x6a4a2c, 0x5e4430][v], head = calf ? 0x6a3a1e : 0x241a14;
     const coat = (x, y, z) => { const zz = z / K, f = Math.min(1, Math.max(0, (zz + 0.15) / 0.4)), e = f * f * (3 - 2 * f);
       return faFmBisMix(faFmBisMix(hind, cape, e), head, zz > 0.95 ? 0.6 : 0.15 * faNoise(x * 7, y * 7, z * 7)); };
     const body = FA_FM_BISON.map(b => b[0] > -0.2 ? [b[0], 1.1 + (b[1] - 1.1) * hump, b[2], b[3] * (0.75 + 0.25 * hump)] : b);
     const legC = calf ? faFmShade(hind, 0.8) : 0x2a1e16;
-    faFmHoofed(A, { K: K, coat: coat, body: body, fam: 'coat', bodyNt: 16,
+    faFmHoofed(A, { K: K, coat: coat, body: body, fam: 'coat', bodyNt: 15,
       neckPivot: [0, 1.1, 0.8],
       neck: { pts: [[0, 1.22, .8], [0, 1.1, 1.0], [0, .98, 1.14]], rad: [[.32, .42], [.27, .34], [.21, .27]] },
       /* the head: massive, broad and short, carried low, the forehead flat */
@@ -380,15 +471,15 @@ ANIMAL({
       /* short black horns: out from the sides of the poll, then up and a little in */
       horn: calf ? null : { pts: [[.12, 1.06, 1.2], [.24, 1.08, 1.2], [.32, 1.14, 1.22], [.33, 1.24, 1.2], [.29, 1.3, 1.17]].map(p => [p[0] * (v ? 0.95 : 1), p[1], p[2]]),
         rad: v ? [.04, .035, .025, .016, .006] : [.052, .045, .034, .02, .007], col: 0x1e1a16, tip: 0x0c0a08 },
-      legs: { F: [[.24, 1.0, .56], [.24, .7, .5], [.235, .55, .51], [.23, .38, .53], [.23, .22, .54], [.23, .1, .56], [.23, .065, .59]],
-        FR: [[.15, .19], [.12, .135], [.095, .105], [.072, .08], [.056, .062], [.064, .068], [.056, .056]],
-        H: [[.22, 1.05, -.66], [.225, .78, -.54], [.215, .6, -.68], [.21, .45, -.77], [.21, .28, -.73], [.21, .1, -.69], [.21, .065, -.66]],
-        HR: [[.17, .21], [.13, .15], [.09, .11], [.066, .085], [.052, .058], [.06, .064], [.052, .052]],
+      legs: { F: [[.08, 1.42, .52], [.275, 1.04, .56], [.245, .72, .50], [.235, .55, .51], [.23, .38, .53], [.23, .22, .54], [.23, .1, .56], [.23, .065, .59]],
+        FR: [[.10, .15], [.165, .20], [.125, .14], [.095, .105], [.072, .08], [.056, .062], [.064, .068], [.056, .056]],
+        H: [[.08, 1.30, -.64], [.245, 1.06, -.60], [.22, .78, -.54], [.21, .6, -.68], [.21, .45, -.77], [.21, .28, -.73], [.21, .1, -.69], [.21, .065, -.66]],
+        HR: [[.095, .145], [.175, .22], [.13, .155], [.09, .11], [.066, .085], [.052, .058], [.06, .064], [.052, .052]],
         hoof: 'cloven', hoofR: .065, hoofH: .07, hoofCol: 0x1a1612,
         col: (p) => p[1] < 0.5 * K ? legC : coat(p[0], p[1], p[2]),
         /* the forelegs' chaps: long hair hanging from the shoulder to below the knee */
         extra: (P, ch, front, i) => { if (!front) return; const s = i === 1 ? -1 : 1, lk = [], n = calf ? 4 : 14;
-          for (let k = 0; k < n; k++) { const f = A.rnd(), a = ch[0], b = ch[3];
+          for (let k = 0; k < n; k++) { const f = A.rnd(), a = ch[1], b = ch[4];
             const at = P([a[0] + (b[0] - a[0]) * f + s * 0.07, a[1] + (b[1] - a[1]) * f, a[2] + (b[2] - a[2]) * f + A.rr(-0.06, 0.06)]);
             lk.push({ at: at, dir: [s * 0.35, -1, A.rr(-0.15, 0.15)], len: A.rr(0.18, 0.3) * K * (calf ? 0.5 : 1), w: 0.07 * K, col: faFmShade(cape, A.rr(0.55, 0.8)), curl: 0.2 }); }
           A.locks('hair', lk); } },
@@ -397,7 +488,7 @@ ANIMAL({
         tuft: { n: 10, len: 0.2, w: 0.045, col: 0x1a1410 } },
       extraBody: (P, bc) => {
         /* the cape: shaggy locks over the hump, the shoulders and the chest (none along the spine of the rump) */
-        const [c, r] = bc, lk = [], n = [150, 120, 40][v];
+        const [c, r] = bc, lk = [], n = [132, 108, 40][v];
         for (let i = 0; i < n; i++) { const t = 0.5 + 0.48 * A.rnd(), p = c(t), q = r(t), a = (A.rnd() < 0.5 ? -1 : 1) * A.rr(0.15, 1.9);
           const at = [Math.sin(a) * q[0], p[1] + Math.cos(a) * q[1], p[2]];
           lk.push({ at: at, dir: [Math.sin(a) * 0.8, -1, A.rr(-0.1, 0.25)], len: A.rr(0.12, 0.22) * K * (Math.abs(a) > 1.2 ? 1.3 : 1) * (calf ? 0.6 : 1), w: A.rr(0.08, 0.11) * K,
@@ -419,7 +510,7 @@ ANIMAL({
         for (let i = 0; i < (calf ? 6 : 34); i++) { const t = A.rnd(), p = nc[0](t), q = nc[1](t), a = (A.rnd() < 0.5 ? -1 : 1) * A.rr(0.2, 1.6);
           lk.push({ at: [Math.sin(a) * q[0], p[1] + Math.cos(a) * q[1], p[2]], dir: [Math.sin(a) * 0.7, -1, 0.15], len: A.rr(0.16, 0.3) * K, w: 0.09 * K, col: faFmShade(cape, A.rr(0.6, 0.85)), curl: 0.35 }); }
         A.locks('hair', lk);
-        for (const s of [-1, 1]) A.ellip('mouth', s * .045 * K, .64 * K, 1.575 * K, .018 * K, .013 * K, .008 * K, 0x0c0a08, { seg: 6 });
+        for (const s of [-1, 1]) A.ellip('mouth', s * .045 * K, .62 * K, 1.525 * K, .018 * K, .013 * K, .012 * K, 0x0c0a08, { seg: 6 });
       } });
     A.anchor('lead', [0, 0.66 * K, 1.5 * K]); A.anchor('pack', [0, 1.52 * K, -0.4 * K]);
   }
@@ -448,14 +539,15 @@ ANIMAL({
   w: 0.7, d: 2.56, h: 2.2,
   variantDims: [{ w: 0.7, d: 2.56, h: 2.2 }, { w: 0.7, d: 2.56, h: 2.2 }, { w: 0.7, d: 2.56, h: 2.2 }, { w: 0.7, d: 2.56, h: 2.2 }, { w: 1.15, d: 2.1, h: 2.3 }],
   models: { 4: 'horse' }, modelData: { 4: { budget: 12000 } },   /* the Meshy model variant (models/horse.json, models_pack.py, rig/qmodel.py) */
-  data: { mass: [520, 520, 520, 520, 520], legs: 4, speed: { walk: 1.6, run: 13 }, gait: { type: 'quadruped', freq: 1.1, stride: 0.9 }, grazePitch: 1.5,
+  data: { mass: [520, 520, 520, 520, 520], legs: 4, speed: { walk: 1.6, run: 13 }, gait: { type: 'quadruped', stance: 'unguligrade', pattern: 'walk', runPattern: 'gallop', freq: 1.1, stride: 0.9 }, grazePitch: 1.5,
     herd: 'a team of two to a cart, four to a coach; the coaching inns stable a dozen', fleeDistance: 8, aggression: 0.1,
     schedule: ['REST', 'REST', 'REST', 'GRAZE', 'REST', 'REST', 'GRAZE', 'WORK', 'WORK', 'WORK', 'WORK', 'REST', 'GRAZE', 'WORK', 'WORK', 'WORK', 'WORK', 'GRAZE', 'GRAZE', 'GRAZE', 'REST', 'REST', 'GRAZE', 'REST'] },
   build: function (A) {
-    const v = A.variant, K = A.S, base = [0x6a4a30, 0x2a2420, 0x8a6a4a, 0xa89880][v], mane = [0x1e1a16, 0x161210, 0x3a2a1e, 0x6a645a][v];
+    const rawV = A.variant, v = rawV >= 4 ? 0 : rawV, K = (rawV >= 4 ? 0.84 : 1) * A.S;
+    const base = [0x6a4a30, 0x2a2420, 0x8a6a4a, 0xa89880][v], mane = [0x1e1a16, 0x161210, 0x3a2a1e, 0x6a645a][v];
     const coat = (x, y, z) => v === 3 ? faFmMix(base, 0xd0c8b8, faNoise(x * 8, y * 8, z * 8) > 0.6 ? 0.5 : 0.1) : base;
     const points = v === 0 || v === 2;
-    faFmHoofed(A, { K: K, coat: coat, body: FA_FM_HORSE, bodyNt: 18, fam: 'sleek',
+    faFmHoofed(A, { K: K, coat: coat, body: FA_FM_HORSE, bodyNt: 18, fam: 'sleek', noAutoMouth: true,
       /* the neck: deep where it springs from the shoulder and chest, thinning to the throat */
       neckPivot: [0, 1.36, 0.5],
       neck: { pts: [[0, 1.4, .52], [0, 1.58, .74], [0, 1.78, .9], [0, 1.94, 1.0]], rad: [[.22, .34], [.16, .26], [.12, .19], [.1, .14]], nt: 10 },
@@ -464,12 +556,12 @@ ANIMAL({
         col: (p, t) => t > 0.8 ? faFmShade(base, 0.55) : coat(p[0], p[1], p[2]) },
       eyes: [.092, 1.9, 1.1, .024],
       ears: { piv: [.05, 2.04, 1.0], at: [.055, 2.11, .99], r: [.025, .07, .032], rz: -0.15, col: base, inner: faFmShade(base, 0.6) },
-      /* equine legs: (fore) point of shoulder, elbow, the muscled forearm, knee, the flat cannon, fetlock, sloped pastern;
-         (hind) hip, stifle, the gaskin, hock, cannon, fetlock, pastern */
-      legs: { F: [[.14, 1.22, .56], [.15, 1.0, .42], [.152, .84, .44], [.15, .53, .46], [.15, .46, .46], [.15, .2, .46], [.15, .16, .47], [.15, .07, .52]],
-        FR: [[.1, .14], [.08, .1], [.068, .088], [.052, .064], [.038, .05], [.035, .047], [.05, .058], [.038, .042]],
-        H: [[.14, 1.38, -.5], [.17, 1.02, -.36], [.165, .8, -.52], [.155, .56, -.7], [.15, .5, -.69], [.15, .2, -.67], [.15, .16, -.665], [.15, .07, -.61]],
-        HR: [[.13, .2], [.09, .13], [.08, .11], [.05, .08], [.04, .055], [.036, .048], [.05, .058], [.038, .042]],
+      /* equine legs: (fore) buried scapular withers root, lateral shoulder haunch, elbow, muscled forearm, carpus, flat cannon, fetlock, sloped pastern;
+         (hind) buried croup root, lateral femoral haunch, stifle, gaskin, hock, cannon, fetlock, pastern */
+      legs: { F: [[.09, 1.34, .45], [.198, 1.15, .50], [.176, .95, .44], [.162, .75, .455], [.154, .49, .465], [.152, .22, .46], [.152, .155, .47], [.152, .07, .52]],
+        FR: [[.085, .14], [.118, .158], [.092, .118], [.068, .088], [.046, .058], [.035, .047], [.048, .056], [.038, .042]],
+        H: [[.09, 1.38, -.54], [.204, 1.18, -.50], [.186, .96, -.41], [.170, .75, -.54], [.156, .52, -.685], [.152, .22, -.67], [.152, .155, -.665], [.152, .07, -.61]],
+        HR: [[.09, .15], [.126, .195], [.104, .145], [.08, .11], [.048, .074], [.036, .048], [.048, .056], [.038, .042]],
         hoof: 'solid', hoofR: .062, hoofH: .09, hoofCol: 0x2a2420, hoofZ: .02,
         col: (p) => points && p[1] < 0.55 * K ? mane : coat(p[0], p[1], p[2]) },
       /* the tail: the dock and a full fall of hair to the hocks */
@@ -489,8 +581,8 @@ ANIMAL({
         A.locks('hair', lk);
         /* the round cheeks (the jowls) and the nostrils, the mouth line */
         for (const s of [-1, 1]) A.ellip('sleek', s * .068 * K, 1.83 * K, 1.1 * K, .045 * K, .1 * K, .1 * K, coat(0, 1.83, 1.1), { rx: 0.9, seg: 10 });
-        for (const s of [-1, 1]) A.ellip('mouth', s * .036 * K, 1.54 * K, 1.405 * K, .012 * K, .018 * K, .008 * K, 0x0c0a08, { seg: 6 });
-        for (const s of [-1, 1]) A.cone('mouth', P([s * .045, 1.47, 1.39]), P([s * .06, 1.5, 1.3]), .005 * K, .005 * K, 0x1a1210, 4);
+        for (const s of [-1, 1]) A.ellip('mouth', s * .036 * K, 1.535 * K, 1.4 * K, .012 * K, .018 * K, .01 * K, 0x0c0a08, { seg: 6 });
+        for (const s of [-1, 1]) A.cone('mouth', P([s * .038, 1.48, 1.37]), P([s * .054, 1.515, 1.29]), .005 * K, .005 * K, 0x1a1210, 4);
       } });
     A.anchor('saddle', [0, 1.66 * K, 0.05 * K]); A.anchor('bridle', [0, 1.75 * K, 1.25 * K]); A.anchor('harness', [0, 1.5 * K, 0.6 * K]);
     A.anchor('pack', [0, 1.64 * K, -0.1 * K]); A.anchor('lead', [0, 1.55 * K, 1.32 * K]);
@@ -518,11 +610,12 @@ ANIMAL({
   w: 0.75, d: 1.37, h: 0.98,
   variantDims: [{ w: 0.75, d: 1.37, h: 0.98 }, { w: 0.75, d: 1.37, h: 0.98 }, { w: 0.45, d: 0.82, h: 0.6 }, { w: 0.43, d: 1.06, h: 0.88 }],
   models: { 3: 'sheep' }, modelData: { 3: { budget: 12000 } },   /* the Meshy model variants (models/*.json, models_pack.py, rig/qmodel.py) */
-  data: { mass: [65, 65, 18, 65], legs: 4, speed: { walk: 1.0, run: 7 }, gait: { type: 'quadruped', freq: 1.6, stride: 0.4 }, grazePitch: 0.95,
+  data: { mass: [65, 65, 18, 65], legs: 4, speed: { walk: 1.0, run: 7 }, gait: { type: 'quadruped', stance: 'unguligrade', pattern: 'walk', runPattern: 'gallop', freq: 1.6, stride: 0.4 }, grazePitch: 0.95,
     herd: 'a fold of 7 to 40 with a shepherd and a dog', fleeDistance: 6, aggression: 0.02,
     schedule: ['REST', 'REST', 'REST', 'REST', 'REST', 'REST', 'GRAZE', 'GRAZE', 'GRAZE', 'GRAZE', 'GRAZE', 'REST', 'REST', 'GRAZE', 'GRAZE', 'GRAZE', 'GRAZE', 'GRAZE', 'MILK', 'REST', 'REST', 'REST', 'REST', 'REST'] },
   build: function (A) {
-    const v = A.variant, K = (v === 2 ? 0.6 : 1) * A.S, wool = v === 1 ? 0x4a4038 : 0xeae4d6, wool2 = v === 1 ? 0x3a322c : 0xdcd4c2, face = v === 1 ? 0x221e1a : 0x2e2a26;
+    const rawV = A.variant, v = rawV >= 3 ? 0 : rawV, K = (rawV === 2 ? 0.6 : rawV >= 3 ? 0.6 : 1) * A.S;
+    const wool = v === 1 ? 0x4a4038 : 0xeae4d6, wool2 = v === 1 ? 0x3a322c : 0xdcd4c2, face = v === 1 ? 0x221e1a : 0x2e2a26;
     const coat = (x, y, z) => faFmMix(wool, wool2, faNoise(x * 9, y * 9, z * 9));
     faFmHoofed(A, { K: K, coat: coat, body: FA_FM_SHEEP, fam: 'fleece', headFam: 'sleek', legFam: 'sleek',   /* the fleece thick wool (wool.fleece); the bare face and legs short sleek hair */
       neckPivot: [0, 0.68, 0.36],
@@ -543,12 +636,16 @@ ANIMAL({
         /* the fleece: low, close-set locks of wool over back, sides and rump, sunk so only their crowns show (a dense
            fleece with a crimped surface, not loose balls of cotton) */
         const [c, r] = bc;
-        for (let i = 0; i < 44; i++) { const t = 0.05 + 0.9 * (i + A.rnd()) / 44, p = c(t), q = r(t), a = A.rr(-1, 1) * 2.1, s = A.rr(0.075, 0.1) * K;
+        for (let i = 0; i < 36; i++) { const t = 0.05 + 0.9 * (i + A.rnd()) / 36, p = c(t), q = r(t), a = A.rr(-1, 1) * 2.1, s = A.rr(0.08, 0.105) * K;
           const nx = Math.sin(a) / q[0], ny = Math.cos(a) / q[1], nl = Math.hypot(nx, ny), dn = s * 0.2;   /* each a flat cushion lying on the barrel, turned to its normal */
           const x = Math.sin(a) * q[0] - nx / nl * dn, y = p[1] + Math.cos(a) * q[1] - ny / nl * dn;
           A.ellip('fleece', x, y, p[2], s * 1.1, s * 0.55, s * 1.25, null, { seg: 6, rz: -Math.atan2(nx, ny), colf: (dx, dy, dz) => coat(x + dx, y + dy, p[2] + dz) }); }
       },
-      extraHead: (P) => { A.ellip('fleece', 0, .875 * K, .5 * K, .075 * K, .055 * K, .08 * K, null, { seg: 8, colf: (x, y, z) => coat(x, y + 0.87, z + 0.5) }); } });
+      extraHead: (P) => {
+        A.ellip('fleece', 0, .875 * K, .5 * K, .075 * K, .055 * K, .08 * K, null, { seg: 8, colf: (x, y, z) => coat(x, y + 0.87, z + 0.5) });
+        A.ellip('skin', 0, .702 * K, .736 * K, .02 * K, .015 * K, .012 * K, 0x1e1816, { seg: 6 });
+        for (const s of [-1, 1]) A.ellip('mouth', s * .014 * K, .704 * K, .742 * K, .007 * K, .005 * K, .005 * K, 0x0a0808, { seg: 5 });
+      } });
     A.anchor('lead', [0, 0.75 * K, 0.5 * K]);
   }
 });
@@ -577,35 +674,35 @@ ANIMAL({
   w: 0.65, d: 1.56, h: 0.86,
   variantDims: [{ w: 0.65, d: 1.56, h: 0.86 }, { w: 0.65, d: 1.56, h: 0.9 }, { w: 0.3, d: 0.7, h: 0.4 }, { w: 0.55, d: 1.56, h: 0.94 }],
   models: { 3: 'pig' }, modelData: { 3: { budget: 12000 } },   /* the Meshy model variants (models/*.json, models_pack.py, rig/qmodel.py) */
-  data: { mass: [160, 140, 12, 160], legs: 4, speed: { walk: 0.9, run: 5 }, gait: { type: 'quadruped', freq: 1.8, stride: 0.3 }, grazePitch: 0.8,
+  data: { mass: [160, 140, 12, 160], legs: 4, speed: { walk: 0.9, run: 5 }, gait: { type: 'quadruped', stance: 'unguligrade', pattern: 'walk', runPattern: 'gallop', freq: 1.8, stride: 0.3 }, grazePitch: 0.8,
     herd: 'three or four in a sty; the Painted Men\'s pigs run loose under the houses', fleeDistance: 3, aggression: 0.12,
     schedule: ['REST', 'REST', 'REST', 'REST', 'REST', 'REST', 'GRAZE', 'GRAZE', 'GRAZE', 'REST', 'REST', 'REST', 'REST', 'GRAZE', 'GRAZE', 'GRAZE', 'GRAZE', 'GRAZE', 'REST', 'REST', 'REST', 'REST', 'REST', 'REST'] },
   build: function (A) {
-    const v = A.variant, K = (v === 2 ? 0.45 : 1) * A.S, base = [0xe0a898, 0x5a4a44, 0xe0b0a0][v], deep = [0xc88a7a, 0x3e322e, 0xd89888][v];
+    const rawV = A.variant, v = rawV >= 3 ? 0 : rawV, K = (rawV === 2 ? 0.45 : rawV >= 3 ? 0.88 : 1) * A.S;
+    const base = [0xe0a898, 0x5a4a44, 0xe0b0a0][v], deep = [0xc88a7a, 0x3e322e, 0xd89888][v];
     const coat = (x, y, z, a) => a != null && Math.cos(a) < -0.5 ? faFmMix(base, deep, 0.35) : faFmMix(base, deep, faNoise(x * 6, y * 6, z * 6) * 0.2);
     const fam = v === 1 ? 'sleek' : 'skin', hoofCol = v === 1 ? 0x1e1a18 : 0x6a4a40;   /* the pink pigs: bare skin; the hill pig: a bristly coat */
-    faFmHoofed(A, { K: K, coat: coat, body: FA_FM_PIG, fam: fam,
+    faFmHoofed(A, { K: K, coat: coat, body: FA_FM_PIG, fam: fam, noAutoMouth: true,
       /* no neck to speak of: the shoulders run straight into a heavy head */
       neckPivot: [0, 0.52, 0.36],
       neck: { pts: [[0, .52, .34], [0, .54, .45]], rad: [[.26, .28], [.22, .24]], nt: 3 },
       head: { pts: [[0, .56, .44], [0, .52, .55], [0, .47, .66], [0, .43, .75], [0, .415, .8]], rad: [[.18, .18], [.155, .16], [.11, .115], [.08, .08], [.072, .07]],
         col: (p, t) => t > 0.92 ? deep : faFmMix(base, deep, 0.15) },
-      eyes: [.112, .6, .58, .014],
+      eyes: [.114, .585, .58, .016], eyePupil: 'round', eyeGaze: [0.68, 0.16, 0.72], eyeCol: 0x5c3c20,
       ears: { piv: [.08, .68, .47], at: [.11, .69, .54], r: [.06, .012, .09], rx: 0.5, ry: 0.35, col: v === 1 ? base : deep },
-      /* short sturdy legs, straight under the body, on small trotters */
+      /* short sturdy legs, straight under the body, on small trotters (dewclaws drawn automatically by faFmHoofed) */
       legs: { F: [[.14, .42, .26], [.14, .27, .22], [.135, .14, .25], [.135, .065, .26], [.135, .04, .28]],
         FR: [[.1, .11], [.075, .08], [.056, .06], [.046, .046], [.04, .04]],
         H: [[.14, .44, -.36], [.145, .29, -.28], [.135, .15, -.38], [.135, .065, -.36], [.135, .04, -.34]],
         HR: [[.13, .15], [.09, .1], [.056, .06], [.046, .046], [.04, .04]],
         hoof: 'cloven', hoofR: .036, hoofH: .045, hoofCol: hoofCol,
-        col: (p) => p[1] < 0.1 * K ? faFmShade(base, 0.9) : base,
-        extra: (P, ch) => { const f = P(ch[ch.length - 2]);   /* the dewclaws behind the pastern */
-          for (const d of [-1, 1]) A.ellip('hoof', f[0] + d * .024 * K, .07 * K, f[2] - .04 * K, .012 * K, .018 * K, .012 * K, hoofCol, { seg: 6 }); } },
+        col: (p) => p[1] < 0.1 * K ? faFmShade(base, 0.9) : base },
       /* the curly tail, high on the rump */
       tail: { pts: [[0, .6, -.56], [.02, .62, -.6], [0, .65, -.625], [-.025, .62, -.635], [0, .59, -.645], [.02, .61, -.665]], rad: [.014, .012, .011, .01, .009, .007], nt: 12, col: base, curly: true },
       extraBody: (P) => {
-        if (v === 0) for (let k = 0; k < 6; k++) for (const s of [-1, 1]) {   /* the sow's two rows of teats */
-          const z = -0.25 + k * 0.09; A.cone(fam, P([s * .07, .21, z]), P([s * .07, .17, z]), .012 * K, .008 * K, deep, 6); }
+        if (v === 0) for (let k = 0; k < 6; k++) for (const s of [-1, 1]) {   /* the sow's two rows of teats socketed into the belly */
+          const z = -0.25 + k * 0.09, yTop = k === 0 ? 0.255 : 0.22;
+          A.cone(fam, P([s * .07, yTop, z]), P([s * .07, yTop - 0.045, z]), .013 * K, .007 * K, deep, 6); }
         if (v === 1) {   /* the hill pig's bristly crest */
           const lk = [];
           for (let i = 0; i < 30; i++) { const z = A.rr(-0.4, 0.4); lk.push({ at: P([A.rr(-0.02, 0.02), 0.8, z]), dir: [A.rr(-0.5, 0.5), 1, -0.3], len: A.rr(0.05, 0.09) * K, w: 0.025 * K, col: 0x2a221e, curl: 0.05 }); }
@@ -615,8 +712,8 @@ ANIMAL({
       extraHead: (P) => {
         for (const s of [-1, 1]) A.ellip(fam, s * .08 * K, .42 * K, .52 * K, .08 * K, .08 * K, .11 * K, faFmMix(base, deep, 0.2), { seg: 10 });   /* the heavy jowls */
         A.ellip(fam, 0, .415 * K, .858 * K, .074 * K, .068 * K, .018 * K, deep, { seg: 14 });   /* the snout disc */
-        for (const s of [-1, 1]) A.ellip('mouth', s * .024 * K, .418 * K, .874 * K, .011 * K, .016 * K, .006 * K, 0x2a1a16, { seg: 6 });
-        for (const s of [-1, 1]) A.cone('mouth', P([s * .062, .375, .79]), P([s * .082, .39, .65]), 0.006 * K, 0.006 * K, 0x3a2420, 4);   /* the mouth line */
+        for (const s of [-1, 1]) A.ellip('mouth', s * .024 * K, .418 * K, .872 * K, .011 * K, .016 * K, .008 * K, 0x2a1a16, { seg: 6 });
+        for (const s of [-1, 1]) A.cone('mouth', P([s * .058, .38, .79]), P([s * .078, .395, .65]), 0.006 * K, 0.006 * K, 0x3a2420, 4);   /* the mouth line */
       } });
     A.anchor('lead', [0, 0.6 * K, 0.6 * K]);
   }
@@ -630,10 +727,29 @@ function faFmBird(A, B) {
   for (const e of B.body) A.ellip('feather', e[0] * K, e[1] * K, e[2] * K, e[3] * K, e[4] * K, e[5] * K, null, { rx: e[6] || 0, seg: 14, colf: (x, y, z) => B.coat(e[0] * K + x, e[1] * K + y, e[2] * K + z) });
   A.part('head', P(B.neckPivot), () => {
     faFmChain(A, 'feather', B.neck.pts.map(P), B.neck.rad.map(q => [q[0] * K, q[1] * K]), 10, (p) => B.neckCol ? B.neckCol(p) : B.coat(p[0], p[1], p[2]), false);
-    const h = B.head; A.ellip('feather', h[0] * K, h[1] * K, h[2] * K, h[3] * K, h[4] * K, h[5] * K, null, { seg: 12, colf: (x, y, z) => B.headCol ? B.headCol(x, y, z) : B.coat(h[0] * K + x, h[1] * K + y, h[2] * K + z) });
-    for (const s of [-1, 1]) { const e = B.eyes;
-      A.ellip('eye', s * e[0] * K, e[1] * K, e[2] * K, e[3] * K, e[3] * K, e[3] * K, B.eyeCol == null ? 0x2a1a0e : B.eyeCol, { seg: 8 });
-      A.ellip('eye', s * (e[0] + e[3] * 0.5) * K, e[1] * K, e[2] * K, e[3] * 0.5 * K, e[3] * 0.5 * K, e[3] * 0.5 * K, 0x050403, { seg: 6 }); }
+    const h = B.head, e = B.eyes;
+    const eSpec = [e[0] * 1.08, e[1], e[2], e[3] * 1.18];
+    const hCol = (t, ang, q) => B.headCol ? B.headCol(q[0], q[1] - h[1] * K, q[2] - h[2] * K) : B.coat(q[0], q[1], q[2]);
+    A.sculptSkull('feather', {
+      S: K, nt: 11, ns: 14, nTop: 2.32, lipFrac: 0.34, rictusT: 0.62, round: [0.16, 0.18],
+      stations: [
+        [h[2] - h[5] * 0.96, h[3] * 0.76, h[1] + h[4] * 0.72, h[1] - h[4] * 0.74],
+        [h[2] - h[5] * 0.34, h[3] * 1.02, h[1] + h[4] * 0.98, h[1] - h[4] * 0.94],
+        [h[2] + h[5] * 0.24, h[3] * 0.96, h[1] + h[4] * 0.94, h[1] - h[4] * 0.86],
+        [h[2] + h[5] * 0.72, h[3] * 0.72, h[1] + h[4] * 0.68, h[1] - h[4] * 0.64],
+        [h[2] + h[5] * 0.98, h[3] * 0.44, h[1] + h[4] * 0.38, h[1] - h[4] * 0.42]
+      ],
+      eye: eSpec, gaze: [0.86, 0.08, 0.50], eyeTilt: 0.08,
+      brow: 0.32, jugal: 0.16, liner: 0.42,
+      colf: hCol
+    });
+    const lidC = B.headCol ? B.headCol(0, 0, 0) : B.coat(0, h[1] * K, h[2] * K);
+    A.sculptEyes('feather', {
+      S: K, eye: eSpec, gaze: [0.86, 0.08, 0.50], eyeTilt: 0.08,
+      iris: B.eyeCol == null ? 0x5c3618 : B.eyeCol,
+      sclera: 0x16110c, pupil: 'round',
+      lidTop: lidC, lidBot: lidC
+    });
     B.extraHead(P);
   });
   for (const s of [-1, 1]) A.part(s > 0 ? 'wingL' : 'wingR', P([s * B.wing.piv[0], B.wing.piv[1], B.wing.piv[2]]), () => {
@@ -663,11 +779,11 @@ ANIMAL({
   w: 0.28, d: 0.5, h: 0.48,
   variantDims: [{ w: 0.28, d: 0.5, h: 0.48 }, { w: 0.28, d: 0.5, h: 0.48 }, { w: 0.28, d: 0.5, h: 0.48 }, { w: 0.32, d: 0.66, h: 0.66 }, { w: 0.15, d: 0.34, h: 0.43 }],
   models: { 4: 'hen' }, modelData: { 4: { wings: 0, budget: 12000 } },   /* the Meshy model variants (models/*.json, models_pack.py, rig/qmodel.py) */
-  data: { mass: [2, 2, 2, 3, 2], legs: 2, wings: 1, speed: { walk: 0.5, run: 4 }, gait: { type: 'biped', freq: 2.2, stride: 0.12 }, grazePitch: 1.3,
+  data: { mass: [2, 2, 2, 3, 2], legs: 2, wings: 1, speed: { walk: 0.5, run: 4 }, gait: { type: 'biped', stance: 'digitigrade', pattern: 'biped', runPattern: 'biped', freq: 2.2, stride: 0.12 }, grazePitch: 1.3,
     herd: 'a flock of 5 to 20 about a farmyard, with one cock', fleeDistance: 2, aggression: 0.05,
     schedule: ['ROOST', 'ROOST', 'ROOST', 'ROOST', 'ROOST', 'ROOST', 'GRAZE', 'GRAZE', 'GRAZE', 'GRAZE', 'IDLE', 'GRAZE', 'GRAZE', 'REST', 'GRAZE', 'GRAZE', 'GRAZE', 'GRAZE', 'GRAZE', 'ROOST', 'ROOST', 'ROOST', 'ROOST', 'ROOST'] },
   build: function (A) {
-    const v = A.variant, cock = v === 3, K = (cock ? 1.12 : 1) * A.S;
+    const rawV = A.variant, v = rawV >= 4 ? 1 : rawV, cock = v === 3, K = (rawV >= 4 ? 0.56 : cock ? 1.12 : 1) * A.S;
     const base = [0xf0ece0, 0xa05a30, 0x5a4030, 0xa05a30][v], hackle = cock ? 0xd89040 : base, red = 0xc23a2a, yel = 0xd8b040;
     const coat = (x, y, z) => v === 2 ? faFmMix(base, 0x8a6a48, faNoise(x * 60, y * 60, z * 60) > 0.6 ? 0.6 : 0) : base;
     faFmBird(A, { K: K, coat: coat,
@@ -676,7 +792,9 @@ ANIMAL({
       neck: { pts: [[0, .27, .08], [0, .34, .11], [0, .39, .13]], rad: [[.05, .055], [.04, .042], [.033, .035]] }, neckCol: () => hackle,
       head: [0, .41, .145, .033, .034, .042], headCol: () => cock ? hackle : base, eyes: [.028, .418, .158, .007], eyeCol: 0xc08020,
       extraHead: (P) => {
-        A.cone('horn', P([0, .405, .18]), P([0, .395, .215]), .012 * K, .002 * K, yel, 6);   /* the beak */
+        A.cone('horn', P([0, .409, .178]), P([0, .399, .216]), .012 * K, .002 * K, yel, 6);   /* upper beak */
+        A.cone('horn', P([0, .4, .178]), P([0, .394, .209]), .009 * K, .0018 * K, faFmShade(yel, 0.82), 5);   /* lower mandible */
+        A.ellip('mouth', 0, .403 * K, .188 * K, .007 * K, .003 * K, .012 * K, 0x7a2422, { seg: 5 });
         const n = cock ? 6 : 4;   /* the comb and the wattles */
         for (let k = 0; k < n; k++) { const f = k / (n - 1), hgt = (cock ? 0.03 : 0.016) * (1 - Math.abs(f - 0.4) * 0.9);
           A.ellip('skin', 0, (.442 + hgt * 0.5) * K, (.165 - f * (cock ? .07 : .045)) * K, .005 * K, hgt * K, .01 * K, red, { seg: 6 }); }
@@ -692,11 +810,17 @@ ANIMAL({
       },
       hip: [.045, .18, 0],
       leg: (P, s) => {
-        A.ellip('feather', s * .05 * K, .16 * K, -.005 * K, .035 * K, .05 * K, .04 * K, faFmShade(base, 0.95), { seg: 10 });   /* the thigh */
-        A.cone('scale', P([s * .045, .125, .005]), P([s * .045, .02, .015]), .011 * K, .009 * K, yel, 6);
-        for (const dx of [-0.025, 0, 0.025]) A.cone('scale', P([s * .045, .008, .015]), P([s * .045 + dx, .006, .075]), .007 * K, .003 * K, yel, 5);
-        A.cone('scale', P([s * .045, .008, .015]), P([s * .045, .006, -.03]), .006 * K, .003 * K, yel, 5);
-        if (cock) A.cone('horn', P([s * .045, .05, .0]), P([s * .045, .045, -.03]), .006 * K, .001 * K, 0xc8b890, 4);   /* the spur */
+        /* Avian digitigrade limb: feathered thigh -> backward-angled crus to elevated hock -> forward-angled tarsometatarsus -> plantar pad + clawed toes */
+        A.ellip('feather', s * .05 * K, .16 * K, .005 * K, .035 * K, .05 * K, .04 * K, faFmShade(base, 0.95), { seg: 10 });
+        faFmChain(A, 'scale', [P([s * .045, .135, .012]), P([s * .045, .076, -.016]), P([s * .045, .011, .015])], [.012 * K, .01 * K, .0085 * K], 6, () => yel, false);
+        A.ellip('skin', s * .045 * K, .008 * K, .015 * K, .012 * K, .006 * K, .013 * K, faFmShade(yel, 0.85), { seg: 6 });
+        for (const dx of [-0.024, 0, 0.024]) {
+          A.cone('scale', P([s * .045, .009, .015]), P([s * .045 + dx, .005, .07]), .007 * K, .0035 * K, yel, 5);
+          A.cone('horn', P([s * .045 + dx, .005, .068]), P([s * .045 + dx * 1.15, .002, .082]), .0035 * K, .001 * K, 0x3a2e20, 4);
+        }
+        A.cone('scale', P([s * .045, .009, .015]), P([s * .045, .005, -.026]), .006 * K, .003 * K, yel, 5);
+        A.cone('horn', P([s * .045, .005, -.025]), P([s * .045, .002, -.036]), .003 * K, .001 * K, 0x3a2e20, 4);
+        if (cock) A.cone('horn', P([s * .045, .048, .002]), P([s * .045, .044, -.028]), .006 * K, .001 * K, 0xc8b890, 4);   /* the spur */
       } });
     A.anchor('roost', [0, 0.01, 0]);
   }
@@ -722,11 +846,12 @@ ANIMAL({
   w: 0.28, d: 0.58, h: 0.45,
   variantDims: [{ w: 0.28, d: 0.58, h: 0.45 }, { w: 0.28, d: 0.58, h: 0.45 }, { w: 0.28, d: 0.58, h: 0.45 }, { w: 0.23, d: 0.48, h: 0.54 }],
   models: { 3: 'duck' }, modelData: { 3: { wings: 0, budget: 12000 } },   /* the Meshy model variant (models/duck.json, models_pack.py, rig/qmodel.py) */
-  data: { mass: [2.6, 2.6, 2.6, 2.6], legs: 2, wings: 1, speed: { walk: 0.4, run: 2.5 }, gait: { type: 'biped', freq: 2.0, stride: 0.1 }, grazePitch: 1.2,
+  data: { mass: [2.6, 2.6, 2.6, 2.6], legs: 2, wings: 1, speed: { walk: 0.4, run: 2.5 }, gait: { type: 'biped', stance: 'digitigrade', pattern: 'waddle', runPattern: 'biped', freq: 2.0, stride: 0.1 }, grazePitch: 1.2,
     swim: { freq: 0.8, amp: 0.15 }, herd: 'a dozen to an island, driven out onto the water by day', fleeDistance: 3, aggression: 0.02,
     schedule: ['ROOST', 'ROOST', 'ROOST', 'ROOST', 'ROOST', 'ROOST', 'GRAZE', 'SWIM', 'SWIM', 'SWIM', 'SWIM', 'REST', 'REST', 'SWIM', 'SWIM', 'SWIM', 'SWIM', 'GRAZE', 'GRAZE', 'ROOST', 'ROOST', 'ROOST', 'ROOST', 'ROOST'] },
   build: function (A) {
-    const v = A.variant, K = A.S, base = [0xf0ece0, 0x6a5a44, 0x9a8a70][v], belly = [0xe8e0d0, 0x8a7a60, 0xb8a888][v], orange = 0xd88a2a;
+    const rawV = A.variant, v = rawV >= 3 ? 0 : rawV, K = (rawV >= 3 ? 0.82 : 1) * A.S;
+    const base = [0xf0ece0, 0x6a5a44, 0x9a8a70][v], belly = [0xe8e0d0, 0x8a7a60, 0xb8a888][v], orange = 0xd88a2a;
     const coat = (x, y, z) => y < 0.2 * K ? belly : v === 1 ? faFmMix(base, 0x4a3e30, faNoise(x * 50, y * 50, z * 50) > 0.6 ? 0.7 : 0) : base;
     faFmBird(A, { K: K, coat: coat,
       body: [[0, .22, -.01, .11, .095, .2, 0.05], [0, .21, .09, .095, .09, .1]],
@@ -734,7 +859,9 @@ ANIMAL({
       neck: { pts: [[0, .26, .13], [0, .32, .16], [0, .37, .17]], rad: [[.048, .05], [.036, .038], [.032, .034]] },
       head: [0, .39, .18, .042, .042, .052], headCol: v === 1 ? () => 0x5a4a38 : null, eyes: [.034, .4, .195, .007],
       extraHead: (P) => {
-        faFmTube(A, 'skin', [P([0, .385, .215]), P([0, .378, .25]), P([0, .372, .278])], [[.024 * K, .012 * K], [.026 * K, .008 * K], [.022 * K, .006 * K]], 5, 8, () => orange, true);   /* the bill */
+        faFmTube(A, 'horn', [P([0, .387, .215]), P([0, .38, .25]), P([0, .374, .278])], [[.024 * K, .01 * K], [.026 * K, .007 * K], [.022 * K, .005 * K]], 5, 8, () => orange, true);   /* upper bill */
+        faFmTube(A, 'horn', [P([0, .378, .215]), P([0, .371, .272])], [[.021 * K, .006 * K], [.018 * K, .004 * K]], 3, 7, () => faFmShade(orange, 0.82), true);   /* lower mandible */
+        for (const s of [-1, 1]) A.ellip('mouth', s * .009 * K, .39 * K, .236 * K, .003 * K, .002 * K, .005 * K, 0x24160e, { seg: 5 });
       },
       wing: { piv: [.09, .25, .08], parts: [[.095, .24, -.03, .028, .06, .14, 0.1]] },
       wingCol: (vy, vz) => v === 1 && vz < -0.1 && vz > -0.55 && vy < -0.2 ? 0x3a4a8a : faFmShade(base, vy < -0.4 ? 0.85 : 0.95),
@@ -742,9 +869,14 @@ ANIMAL({
       tail: (P) => { A.ellip('feather', 0, .26 * K, -.225 * K, .05 * K, .025 * K, .065 * K, faFmShade(base, 0.9), { rx: -0.4, seg: 10 }); },
       hip: [.05, .15, -.05],
       leg: (P, s) => {
-        A.ellip('feather', s * .055 * K, .15 * K, -.05 * K, .03 * K, .035 * K, .035 * K, belly, { seg: 8 });   /* the thigh, under the flank feathers */
-        A.cone('scale', P([s * .05, .13, -.045]), P([s * .05, .02, -.02]), .011 * K, .01 * K, orange, 6);
-        A.ellip('scale', s * .05 * K, .009 * K, .015 * K, .032 * K, .008 * K, .042 * K, orange, { seg: 8 });   /* the webbed foot */
+        /* Waterfowl digitigrade limb: thigh under flank -> backward hock -> tarsometatarsus -> 3 toe rays + palmate 'skin' webbing */
+        A.ellip('feather', s * .055 * K, .15 * K, -.05 * K, .03 * K, .035 * K, .035 * K, belly, { seg: 8 });
+        faFmChain(A, 'scale', [P([s * .05, .13, -.042]), P([s * .05, .072, -.052]), P([s * .05, .011, -.016])], [.012 * K, .0105 * K, .0095 * K], 6, () => orange, false);
+        A.ellip('skin', s * .05 * K, .007 * K, .016 * K, .031 * K, .006 * K, .038 * K, faFmShade(orange, 0.92), { seg: 8 });
+        for (const dx of [-0.024, 0, 0.024]) {
+          A.cone('scale', P([s * .05, .01, -.015]), P([s * .05 + dx, .005, .048 - Math.abs(dx) * 0.25]), .007 * K, .0035 * K, orange, 5);
+          A.cone('horn', P([s * .05 + dx, .005, .046 - Math.abs(dx) * 0.25]), P([s * .05 + dx * 1.1, .002, .055 - Math.abs(dx) * 0.25]), .003 * K, .001 * K, 0x3a2a1c, 4);
+        }
       } });
     A.anchor('roost', [0, 0.01, 0]);
   }
@@ -783,11 +915,11 @@ ANIMAL({
   w: 1.57, d: 2.62, h: 0.75,
   variantDims: [{ w: 1.57, d: 2.62, h: 0.75 }, { w: 1.57, d: 2.62, h: 0.95 }, { w: 1.57, d: 2.62, h: 0.75 }, { w: 1.57, d: 2.62, h: 0.75 }, { w: 1.5, d: 2.45, h: 1.0 }],
   models: { 4: 'dalab-lizard' }, modelData: { 4: { budget: 12000 } },   /* the Meshy model variant (models/dalab-lizard.json, models_pack.py, rig/qmodel.py: a sprawl rig) */
-  data: { mass: 240, legs: 4, speed: { walk: 1.0, run: 5 }, gait: { type: 'sprawl', freq: 0.9, stride: 0.6 }, grazePitch: 0.35, sizeRange: [0.7, 1.5],
+  data: { mass: 240, legs: 4, speed: { walk: 1.0, run: 5 }, gait: { type: 'sprawl', stance: 'sprawl', pattern: 'sprawl', runPattern: 'sprawl', freq: 0.9, stride: 0.6 }, grazePitch: 0.35, sizeRange: [0.7, 1.5],
     herd: 'a paddock of 4 to 8 with a crested bull', fleeDistance: 2, aggression: 0.1,
     schedule: ['REST', 'REST', 'REST', 'REST', 'REST', 'REST', 'REST', 'IDLE', 'IDLE', 'GRAZE', 'GRAZE', 'GRAZE', 'REST', 'REST', 'GRAZE', 'GRAZE', 'GRAZE', 'IDLE', 'IDLE', 'REST', 'REST', 'REST', 'REST', 'REST'] },
   build: function (A) {
-    const v = A.variant, S = A.S, hide = [0x6a8a3a, 0x7a9a44, 0x9a8a4a, 0x8a4a2a, 0x6a8a3a][v], band = [0xd8a838, 0xa8382a, 0x3f9a88, 0xd8a838, 0xd8a838][v], belly = faFmMix(hide, 0xd8d0a0, 0.45);
+    const v = A.variant, S = (v === 4 ? 0.92 : 1) * A.S, hide = [0x6a8a3a, 0x7a9a44, 0x9a8a4a, 0x8a4a2a, 0x6a8a3a][v] || 0x6a8a3a, band = [0xd8a838, 0xa8382a, 0x3f9a88, 0xd8a838, 0xd8a838][v] || 0xd8a838, belly = faFmMix(hide, 0xd8d0a0, 0.45);
     const BANDS = [-0.37, -0.12, 0.12, 0.37];
     const skin = (t, a) => { const z = faFmLizKey(t, 1), top = Math.cos(a);
       if (top < -0.55) return belly;
@@ -795,32 +927,60 @@ ANIMAL({
       return faFmMix(hide, faFmShade(hide, 0.7), faNoise(t * 40, a * 3, 2.3) * 0.5); };
     const span = (t0, t1) => [t => { const tt = t0 + (t1 - t0) * t; return [0, faFmLizKey(tt, 2) * S, faFmLizKey(tt, 1) * S]; }, t => { const tt = t0 + (t1 - t0) * t; return [faFmLizKey(tt, 3) * S, faFmLizKey(tt, 4) * S]; }];
     const at = t => [0, faFmLizKey(t, 2) * S, faFmLizKey(t, 1) * S];
-    { const [c, r] = span(FA_FM_LIZ_TAIL - 0.02, FA_FM_LIZ_HEAD + 0.02); A.tube('scale', c, r, 18, 16, null, { colf: (t, a) => skin(FA_FM_LIZ_TAIL - 0.02 + (FA_FM_LIZ_HEAD - FA_FM_LIZ_TAIL + 0.04) * t, a) }); }
+    { const [c, r] = span(FA_FM_LIZ_TAIL - 0.02, FA_FM_LIZ_HEAD + 0.02); A.tube('scale', c, r, 18, 16, null, { caps: false, colf: (t, a) => skin(FA_FM_LIZ_TAIL - 0.02 + (FA_FM_LIZ_HEAD - FA_FM_LIZ_TAIL + 0.04) * t, a) });
+      faFmEnd(A, 'scale', c(0), c(0.04), r(0), hide); faFmEnd(A, 'scale', c(1), c(0.96), r(1), hide); }
     if (v === 1) for (let k = 0; k < 5; k++) { const z = 0.55 - k * 0.125, tz = faFmLizT(z), y = (faFmLizKey(tz, 2) + faFmLizKey(tz, 4)) * S;   /* the bull's crest of spines */
       A.cone('horn', [0, y - 0.04 * S, z * S], [0, y + 0.2 * S * (1 - Math.abs(k - 2) * 0.15), (z - 0.05) * S], 0.04 * S, 0.004 * S, band, 6); }
-    A.part('tail', at(FA_FM_LIZ_TAIL), () => { const [c, r] = span(0, FA_FM_LIZ_TAIL + 0.02); A.tube('scale', c, r, 14, 12, null, { caps: false, colf: (t, a) => skin(t * (FA_FM_LIZ_TAIL + 0.02), a) }); });
+    A.part('tail', at(FA_FM_LIZ_TAIL), () => { const [c, r] = span(0, FA_FM_LIZ_TAIL + 0.02); A.tube('scale', c, r, 14, 12, null, { caps: false, colf: (t, a) => skin(t * (FA_FM_LIZ_TAIL + 0.02), a) });
+      faFmEnd(A, 'scale', c(0), c(0.06), r(0), hide); faFmEnd(A, 'scale', c(1), c(0.95), r(1), hide); });
     A.part('head', at(FA_FM_LIZ_HEAD), () => {
-      const [c, r] = span(FA_FM_LIZ_HEAD, 1); A.tube('scale', c, r, 10, 14, null, { caps: false, colf: (t, a) => skin(FA_FM_LIZ_HEAD + (1 - FA_FM_LIZ_HEAD) * t, a) });
-      faFmEnd(A, 'scale', c(1), c(0.95), r(1), hide);
+      const eSpec = [0.172, 0.476, 0.925, 0.040];
+      A.sculptSkull('scale', {
+        S: S, nt: 14, ns: 16, nTop: 2.68, lipFrac: 0.22, rictusT: 0.32, round: [0.06, 0.12],
+        stations: [
+          [0.60, 0.225, 0.550, 0.215],
+          [0.70, 0.236, 0.568, 0.225],
+          [0.80, 0.242, 0.578, 0.265],
+          [0.92, 0.206, 0.538, 0.316],
+          [1.04, 0.146, 0.472, 0.322],
+          [1.135, 0.082, 0.412, 0.325]
+        ],
+        cheek: [0.20, 0.36, 0.79, 0.075, 0.075, 0.10, 0.24],
+        eye: eSpec, gaze: [0.76, 0.12, 0.64], eyeTilt: 0.16,
+        brow: 0.46, jugal: 0.22, liner: 0.54,
+        nostril: [0.046, 0.392, 1.095, 0.022],
+        colf: (t, a) => skin(FA_FM_LIZ_HEAD + (1 - FA_FM_LIZ_HEAD) * t, a)
+      });
+      A.sculptEyes('scale', {
+        S: S, eye: eSpec, gaze: [0.76, 0.12, 0.64], eyeTilt: 0.16,
+        iris: 0xc89a38, sclera: 0x16120a, pupil: 'slit',
+        lidTop: faFmShade(hide, 0.70), lidBot: hide
+      });
       for (const s of [-1, 1]) {
-        A.ellip('eye', s * 0.17 * S, 0.46 * S, 0.93 * S, 0.045 * S, 0.04 * S, 0.045 * S, 0x1a1a10, { seg: 8 });
-        A.ellip('eye', s * 0.195 * S, 0.47 * S, 0.94 * S, 0.02 * S, 0.02 * S, 0.02 * S, 0xb89040, { seg: 6 });
-        const L = [[s * 0.2, -0.03, 0.82], [s * 0.19, -0.04, 0.98], [s * 0.09, -0.045, 1.1], [0, -0.045, 1.13]].map(q => [q[0] * S, (0.38 + q[1]) * S, q[2] * S]);
-        for (let i = 0; i < L.length - 1; i++) A.cone('mouth', L[i], L[i + 1], 0.01 * S, 0.01 * S, 0x2a1a10, 5);
-        A.ellip('mouth', s * 0.04 * S, 0.385 * S, 1.11 * S, 0.01 * S, 0.008 * S, 0.006 * S, 0x0c0a08, { seg: 6 });
+        A.ellip('skin', s * 0.232 * S, 0.405 * S, 0.73 * S, 0.008 * S, 0.024 * S, 0.018 * S, faFmShade(hide, 0.55), { seg: 6 });   /* recessed ear tympanum */
+        const L = [[s * 0.195, -0.048, 0.80], [s * 0.172, -0.052, 0.96], [s * 0.086, -0.054, 1.09], [0, -0.054, 1.128]].map(q => [q[0] * S, (0.38 + q[1]) * S, q[2] * S]);
+        for (let i = 0; i < L.length - 1; i++) A.cone('mouth', L[i], L[i + 1], 0.009 * S, 0.008 * S, 0x2a1a10, 5);
+        A.ellip('mouth', s * 0.044 * S, 0.390 * S, 1.108 * S, 0.011 * S, 0.008 * S, 0.010 * S, 0x0c0a08, { seg: 6 });
       }
     });
-    /* the legs: splayed, each about its shoulder or hip: the upper limb out to the elbow or knee, the forearm down to a
-       flat five-toed foot */
+    A.part('jaw', [0, 0.33 * S, 0.8 * S], () => {
+      faFmTube(A, 'scale', [[0, 0.322 * S, 0.79 * S], [0, 0.304 * S, 0.96 * S], [0, 0.302 * S, 1.085 * S]], [[0.158 * S, 0.050 * S], [0.122 * S, 0.042 * S], [0.056 * S, 0.028 * S]], 5, 8, () => belly, true);
+      A.ellip('mouth', 0, 0.324 * S, 0.96 * S, 0.082 * S, 0.010 * S, 0.092 * S, 0x682424, { seg: 6 });
+      A.cone('mouth', [0, 0.328 * S, 0.93 * S], [0, 0.326 * S, 1.045 * S], 0.018 * S, 0.009 * S, 0x983438, 5);
+      for (const s of [-1, 1]) A.cone('mouth', [0, 0.326 * S, 1.042 * S], [s * 0.016 * S, 0.324 * S, 1.078 * S], 0.006 * S, 0.0015 * S, 0x983438, 4);
+    });
+    /* the legs: splayed, each socketed deep into its shoulder or hip: upper limb out to elbow/knee, forearm down to flat five-toed plantigrade foot */
     const LEGS = [[0.43, 1, 1, 0], [0.43, 1, -1, 1], [-0.43, 0, 1, 2], [-0.43, 0, -1, 3]];
     for (const [z, front, s, i] of LEGS) {
-      const b = [s * 0.3 * S, 0.32 * S, z * S];
+      const b = [s * (front ? 0.28 : 0.24) * S, 0.32 * S, z * S];
       A.part('leg' + i, b, () => {
         const kn = [s * 0.58 * S, 0.3 * S, (z + (front ? 0.05 : -0.08)) * S], ft = [s * 0.64 * S, 0.035 * S, (z + (front ? 0.14 : 0.02)) * S];
         const lerp3 = (p, q) => t => [p[0] + (q[0] - p[0]) * t, p[1] + (q[1] - p[1]) * t, p[2] + (q[2] - p[2]) * t];
-        A.tube('scale', lerp3(b, kn), t => [(0.13 - 0.05 * t) * S, (0.12 - 0.04 * t) * S], 4, 10, null, { colf: (t, a) => Math.cos(a) < -0.5 ? belly : hide });
-        A.ellip('scale', kn[0], kn[1], kn[2], 0.085 * S, 0.085 * S, 0.085 * S, hide, { seg: 10 });
+        A.ellip('scale', b[0], b[1], b[2], 0.13 * S, 0.12 * S, 0.13 * S, hide, { seg: 8 });
+        A.tube('scale', lerp3(b, kn), t => [(0.13 - 0.05 * t) * S, (0.12 - 0.04 * t) * S], 4, 10, null, { caps: false, colf: (t, a) => Math.cos(a) < -0.5 ? belly : hide });
+        A.ellip('scale', kn[0], kn[1], kn[2], 0.088 * S, 0.088 * S, 0.088 * S, hide, { seg: 10 });
         A.tube('scale', lerp3(kn, ft), t => [(0.08 - 0.02 * t) * S, (0.08 - 0.025 * t) * S], 4, 8, null, { caps: false, colf: () => hide });
+        A.ellip('scale', ft[0], ft[1], ft[2], 0.068 * S, 0.05 * S, 0.075 * S, hide, { seg: 8 });
         A.ellip('scale', ft[0], ft[1], ft[2] + 0.04 * S, 0.11 * S, 0.035 * S, 0.13 * S, faFmShade(hide, 0.85), { seg: 10 });
         for (let k = 0; k < 5; k++) { const a = (k - 2) * 0.36 + s * 0.15;
           A.cone('scale', [ft[0], ft[1] - 0.01 * S, ft[2] + 0.06 * S], [ft[0] + Math.sin(a) * 0.15 * S, ft[1] - 0.02 * S, ft[2] + 0.06 * S + Math.cos(a) * 0.15 * S], 0.025 * S, 0.008 * S, faFmShade(hide, 0.8), 5);

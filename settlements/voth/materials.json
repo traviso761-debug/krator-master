@@ -144,13 +144,13 @@
    "specular": 0.2
   },
   "int_wall": {
-   "lib": "earth.banco.eroded",
+   "lib": "plaster.voth.ochre",
    "scale": [
     3.0,
     3.0
    ],
    "tint": {
-    "keep": 0.3,
+    "keep": 0.0,
     "mean": 0.5,
     "contrast": 1.45
    },
@@ -411,7 +411,7 @@
    "specular": 0.25
   },
   "int_blocks": {
-   "lib": "rock.large_sandstone_blocks",
+   "lib": "stone.fortress.block",
    "scale": [
     4.0,
     4.0
@@ -845,13 +845,13 @@
    "specular": 0.25
   },
   "int_ashlar": {
-   "lib": "stone.sandstone.ashlar",
+   "lib": "stone.ashlar.tuff",
    "scale": [
     3.0,
     3.0
    ],
    "tint": {
-    "keep": 1.0,
+    "keep": 0.0,
     "mean": 0.5,
     "contrast": 1.2
    },
@@ -859,7 +859,7 @@
    "specular": 0.25
   },
   "int_paving": {
-   "lib": "paving.pavement_01",
+   "lib": "stone.flag.basalt",
    "scale": [
     2.5,
     2.5
@@ -873,13 +873,13 @@
    "specular": 0.25
   },
   "int_wood": {
-   "lib": "wood.old_wooden_floor_02",
+   "lib": "wood.plank.smoked",
    "scale": [
     2.0,
     2.0
    ],
    "tint": {
-    "keep": 1.0,
+    "keep": 0.0,
     "mean": 0.5,
     "contrast": 1.1
    },
@@ -901,7 +901,7 @@
    "specular": 0.25
   },
   "int_stucco": {
-   "lib": "plaster.white_stucco_02",
+   "lib": "stucco.voth.fret",
    "scale": [
     3.0,
     3.0
@@ -915,27 +915,27 @@
    "specular": 0.25
   },
   "int_tuff": {
-   "lib": "stone.tuff.polished",
+   "lib": "patterns/voth/tile-ash-terracotta",
    "scale": [
     2.0,
     2.0
    ],
    "tint": {
     "keep": 1.0,
-    "mean": 0.5,
+    "mean": null,
     "contrast": 1.1
    },
    "roughLift": 0.4,
    "specular": 0.25
   },
   "int_basalt": {
-   "lib": "stone.basalt.polished",
+   "lib": "stone.fortress.block",
    "scale": [
     2.5,
     2.5
    ],
    "tint": {
-    "keep": 1.0,
+    "keep": 0.0,
     "mean": 0.5,
     "contrast": 1.15
    },
@@ -943,13 +943,13 @@
    "specular": 0.25
   },
   "int_oldwall": {
-   "lib": "rock.old_stone_wall",
+   "lib": "stone.ancestor.niches",
    "scale": [
     3.0,
     3.0
    ],
    "tint": {
-    "keep": 1.0,
+    "keep": 0.0,
     "mean": 0.5,
     "contrast": 1.15
    },
@@ -957,13 +957,13 @@
    "specular": 0.25
   },
   "int_flag": {
-   "lib": "paving.flagstone",
+   "lib": "stone.flag.basalt",
    "scale": [
     3.0,
     3.0
    ],
    "tint": {
-    "keep": 1.0,
+    "keep": 0.0,
     "mean": 0.5,
     "contrast": 1.1
    },
@@ -971,14 +971,14 @@
    "specular": 0.25
   },
   "int_mosaic": {
-   "lib": "paving.marble_mosaic_tiles",
+   "lib": "patterns/voth/tile-ash-terracotta",
    "scale": [
     2.0,
     2.0
    ],
    "tint": {
     "keep": 1.0,
-    "mean": 0.5,
+    "mean": null,
     "contrast": 1.1
    },
    "roughLift": 0.4,

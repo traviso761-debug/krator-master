@@ -1,0 +1,92 @@
+{
+ "name": "apatosaurus",
+ "scale_to_m": 0.4222176153022961,
+ "source_extent_m": [
+  2.37,
+  21.0,
+  4.931
+ ],
+ "source": "Apatosaurus.fbx",
+ "materials": {
+  "Material": {
+   "faces": 204,
+   "mean_pos01": [
+    0.5,
+    0.4,
+    0.26
+   ],
+   "mean_nz": -0.32
+  },
+  "Brown": {
+   "faces": 510,
+   "mean_pos01": [
+    0.5,
+    0.41,
+    0.48
+   ],
+   "mean_nz": 0.18
+  }
+ },
+ "clips": [
+  "Armature|Armature|Apatosaurus_Attack",
+  "Armature|Armature|Apatosaurus_Idle",
+  "Armature|Armature|Apatosaurus_Jump",
+  "Armature|Armature|Apatosaurus_Run",
+  "Armature|Armature|Apatosaurus_Walk",
+  "Armature|Armature|Stegosaurus_Death"
+ ],
+ "tris": {
+  "asis": 1442,
+  "LOD0": 14000,
+  "LOD1": 6052,
+  "LOD2": 1434
+ },
+ "ngons": 44,
+ "creases": {
+  "hard": 120,
+  "material_seams": 136,
+  "head": 88
+ },
+ "uv_fill_before": [
+  0.997,
+  0.997
+ ],
+ "eyes": {
+  "pos01": [
+   0.03,
+   0.955
+  ],
+  "r_m": 0.045,
+  "seated_m": [
+   [
+    0.2305,
+    -9.1483,
+    4.6779
+   ],
+   [
+    -0.2305,
+    -9.1483,
+    4.6779
+   ]
+  ],
+  "tris": 576
+ },
+ "maps": {
+  "baked": 2048,
+  "albedo_normal": 1024,
+  "orm": 512
+ },
+ "times_s": {
+  "asis_export": 1.8,
+  "cage": 1.9,
+  "lods": 2.3,
+  "eyes": 2.3,
+  "bake_alb": 3.5,
+  "bake_sty": 4.4,
+  "bake_rgh": 5.8,
+  "bake_nrm": 7.2,
+  "bake_ao": 23.0,
+  "maps": 24.1,
+  "care_export": 25.8
+ }
+}

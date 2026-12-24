@@ -841,7 +841,9 @@ def make(c, kind, clip):
         import ehighlands_mantis_clips as emc
         import longsong_monastery_clips as lmc
         import xanadu_clips as xac
+        import outlaw_leader_clips as olc
         KINDS.update(xac.XANADU_KINDS)
+        KINDS.update(olc.OUTLAW_LEADER_KINDS)
         KINDS.update(esc.ESPER_SOLTA_KINDS)
         KINDS.update(emc.EHIGHLANDS_MANTIS_KINDS)
         KINDS.update(lmc.LONGSONG_MONASTERY_KINDS)

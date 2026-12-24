@@ -2191,6 +2191,41 @@
     page.appendChild(row);
   }
   var ANC = [{ id:'african', label:'African' }, { id:'asian', label:'Asian' }, { id:'caucasian', label:'Caucasian' }];
+  /* Age (CHILDREN.md): rec.age in years, 3 to 18; the far right is grown (no age: the age slider below says how old).
+     A child wears the children's wardrobe alone (KCHAR.fits): what no longer fits is taken off. Roll a child draws one of
+     the record's people (KCHAR.child) at the age set */
+  var childSeed = 1;
+  function ageRow(page, kit){
+    var h = document.createElement('h3'); h.textContent = 'Age'; page.appendChild(h);
+    var row = document.createElement('div'); row.className = 'sl';
+    row.innerHTML = '<label for="sl-child-age">Years</label><output for="sl-child-age"></output>' +
+      '<input type="range" id="sl-child-age" min="3" max="19" step="0.5">';
+    var inp = row.querySelector('input'), out = row.querySelector('output');
+    function show(){ var a = rec.age; inp.value = a == null ? 19 : a; out.textContent = a == null ? 'grown' : a + ' y'; row.classList.toggle('changed', a != null); }
+    function unfit(){
+      ['torso', 'legs', 'feet', 'head', 'back', 'gloves', 'implant'].forEach(function(sl){
+        var w = rec.armour && rec.armour[sl] && kit.items.filter(function(it){ return it.id === rec.armour[sl]; })[0];
+        if(w && !KCHAR.fits(w, rec, kit)) rec.armour[sl] = null;
+      });
+      ['hair', 'beard'].forEach(function(sl){
+        var w = rec[sl] && kit.items.filter(function(it){ return it.id === rec[sl] && it.slot === sl; })[0];
+        if(w && !KCHAR.fits(w, rec, kit)) rec[sl] = null;
+      });
+    }
+    inp.addEventListener('input', function(){ var v = +inp.value; if(v >= 19) delete rec.age; else rec.age = v; unfit(); show(); apply(); });
+    inp.addEventListener('change', function(){ buildPanel(); });
+    inp.addEventListener('dblclick', function(){ delete rec.age; show(); apply(); buildPanel(); });
+    page.appendChild(row);
+    var b = document.createElement('button'); b.className = 'chip'; b.id = 'rec-child'; b.textContent = 'Roll a child';
+    b.title = 'A child of the record\'s people at the age set (else 3 to 12), in the children\'s wardrobe';
+    b.addEventListener('click', function(){
+      var people = rec.people && PEOPLE[rec.people], a = rec.age;
+      rec = KCHAR.child(childSeed++ * 104729 + 7, kit, people, a == null ? null : a);
+      buildPanel(); apply(); note('Rolled a child of ' + rec.age + (people ? ' of the ' + people.name : '') + '.');
+    });
+    var bc = document.createElement('div'); bc.className = 'chips'; bc.appendChild(b); page.appendChild(bc);
+    show();
+  }
   function buildMorphSliders(kit){
     var M = kit.morph;
     ['Body', 'Face'].forEach(function(group){
@@ -2199,6 +2234,7 @@
       fh.textContent = group === 'Face' ? 'MakeHuman face targets: each slider blends the whole head (and the hair and beard sitting on it). Double-click a slider to clear it.' :
         'MakeHuman body targets: the skeleton, the clothes and the hair follow. Ancestry blends MakeHuman\'s three reference shapes (it moves the face and build, not the skin tone).';
       page.appendChild(fh);
+      if(group === 'Body' && M.child && M.child.length) ageRow(page, kit);
       if(group === 'Body'){
         var h = document.createElement('h3'); h.textContent = 'Ancestry'; page.appendChild(h);
         ANC.forEach(function(a){
@@ -2356,9 +2392,10 @@
       var n = Math.max(1, Math.min(1000, +$('batch-count').value || 20)), seed = Math.max(1, +$('batch-seed').value || 1);
       var which = $('batch-body').value, kits = {};
       Object.keys(D.bodies).forEach(function(b){ if(D.bodies[b].kit.style === 'mpfb' && (which === 'both' || which === b)) kits[b] = D.bodies[b].kit; });
-      crowd = KCHAR.crowd(seed, n, kits, PEOPLE[pp.value] || null);
+      crowd = KCHAR.crowd(seed, n, kits, PEOPLE[pp.value] || null, undefined, $('batch-children').checked);
       $('batch-text').value = '[\n' + crowd.map(function(r){ return ' ' + JSON.stringify(r); }).join(',\n') + '\n]';
-      note(n + ' strangers' + (pp.value ? ' of the ' + PEOPLE[pp.value].name : '') + ', seed ' + seed + '.');
+      var kids = crowd.filter(function(r){ return r.age != null; }).length;
+      note(n + ' strangers' + (pp.value ? ' of the ' + PEOPLE[pp.value].name : '') + (kids ? ', ' + kids + ' of them children' : '') + ', seed ' + seed + '.');
     });
     $('batch-copy').addEventListener('click', function(){
       var t = $('batch-text');

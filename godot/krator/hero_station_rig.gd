@@ -3437,6 +3437,205 @@ const STATION_SPECS: Dictionary = {
 		"ambient_idle": 0.3,
 		"audio_kind": "winch",
 	},
+	# ---- Outlaw boss courts (core/region/PLAN-BANDIT-OUTFITS-AND-PROPS.md section 3.3 item 1, W6 part 1, 2026-12-14) ----
+	# One court per band, built by godot/tools/build_outlaw_court_stations.py (Python 16-phase joint + sweep audit), tested by
+	# godot/tests/outlaw_court_stations_test.gd. No WORLD_STATION_PLACEMENTS yet: the camps have no Godot placement (W7).
+	"bdt_rv_arrears_wall_court_rig": {
+		"glb_path": "res://data/stations/outlaw_courts/bdt_rv_arrears_wall_court_rig.glb",
+		"culture": "outlaw",
+		"band": "BF-04",
+		"title": "The Arrears Wall",
+		"prompt": "Chalk the Arrears",
+		"lore": "Skein-Cutter's reivers chalk an employer's debt on the dressed stone in red, in rows of ten. Paid, the wall is washed; until then the muster bell rings and the steelyard takes its toll.",
+		"npc_clip": "write",
+		"npc_prop": "bdt_rv_red_chalk_skein",
+		"operator_offset": Vector3(0.0, 0.0, 1.30),
+		"operator_yaw": PI,
+		"ambient_idle": 0.3,
+		"audio_kind": "bell",
+	},
+	"bdt_sth_sluice_wheel_court_rig": {
+		"glb_path": "res://data/stations/outlaw_courts/bdt_sth_sluice_wheel_court_rig.glb",
+		"culture": "outlaw",
+		"band": "BF-05",
+		"title": "Dry-Tongue's Sluice Wheel",
+		"prompt": "Turn the Sluice Wheel",
+		"lore": "Under the culvert's broken roof Dry-Tongue keeps the wheel that lifts the cistern gate. Who drinks is decided here, under his cracked waterskin.",
+		"npc_clip": "crank_windlass",
+		"npc_prop": "bdt_sth_cracked_waterskin",
+		"operator_offset": Vector3(-0.55, 0.0, 0.40),
+		"operator_yaw": PI,
+		"ambient_idle": 0.3,
+		"audio_kind": "winch",
+	},
+	"bdt_ge_cullet_quern_court_rig": {
+		"glb_path": "res://data/stations/outlaw_courts/bdt_ge_cullet_quern_court_rig.glb",
+		"culture": "outlaw",
+		"band": "BF-06",
+		"title": "The Swearing-In Quern",
+		"prompt": "Grind the Cullet",
+		"lore": "Before Cracked Davo a recruit grinds retort glass on the quern, riddles it and chews it. The name he is sworn by is the one he takes then.",
+		"npc_clip": "grind_lens_rotary",
+		"npc_prop": "bdt_ge_cracked_lens",
+		"operator_offset": Vector3(-0.35, 0.0, 0.95),
+		"operator_yaw": PI,
+		"ambient_idle": 0.35,
+		"audio_kind": "press",
+	},
+	"bdt_ts_dead_cell_court_rig": {
+		"glb_path": "res://data/stations/outlaw_courts/bdt_ts_dead_cell_court_rig.glb",
+		"culture": "outlaw",
+		"band": "BF-07",
+		"title": "The Dead-Cell Carousel",
+		"prompt": "Turn the Carousel & Declare",
+		"lore": "On the Bridge, Unit Zero-Nine hangs dead cells as rank badges. Live ones are weighed at the Declaration Post, and sold.",
+		"npc_clip": "inspect_device",
+		"npc_prop": "bdt_ts_dead_cell_badge",
+		"operator_offset": Vector3(0.20, 0.0, 1.20),
+		"operator_yaw": PI,
+		"ambient_idle": 0.3,
+		"audio_kind": "winch",
+	},
+	"bdt_fg_boast_court_rig": {
+		"glb_path": "res://data/stations/outlaw_courts/bdt_fg_boast_court_rig.glb",
+		"culture": "outlaw",
+		"band": "BF-08",
+		"title": "The Boast Bell",
+		"prompt": "Ring the Bell & Boast",
+		"lore": "In the Cat's Bowl a fighter rings the bell and makes the boast. The Deeds wall marks it white when it is made good and red when it is not.",
+		"npc_clip": "orate",
+		"npc_prop": "fg_wildcat_boast_aurochs_horn",
+		"operator_offset": Vector3(0.20, 0.0, 1.35),
+		"operator_yaw": PI,
+		"ambient_idle": 0.35,
+		"audio_kind": "bell",
+	},
+	"bdt_xb_backward_wheel_court_rig": {
+		"glb_path": "res://data/stations/outlaw_courts/bdt_xb_backward_wheel_court_rig.glb",
+		"culture": "outlaw",
+		"band": "BF-11",
+		"title": "The Wheel Turned Backwards",
+		"prompt": "Turn the Black Wheel Widdershins",
+		"lore": "In the Monastery of the Ninth the great wheel is blacked, struck with nine violet strokes and turned the wrong way, under the eight-spoked wheel hung upside down.",
+		"npc_clip": "ual_push",
+		"npc_prop": "bdt_xb_blacked_wheel",
+		"operator_offset": Vector3(0.0, 0.0, 1.05),
+		"operator_yaw": PI,
+		"ambient_idle": 0.3,
+		"audio_kind": "bell",
+	},
+	"bdt_ddv_hand_rock_council_rig": {
+		"glb_path": "res://data/stations/outlaw_courts/bdt_ddv_hand_rock_council_rig.glb",
+		"culture": "outlaw",
+		"band": "BF-12",
+		"title": "Council at the Painted Hand Rock",
+		"prompt": "Lay Tribute at the Rock",
+		"lore": "Old Woman Crow holds council under the red horns over the open hand. Tribute is laid on the ledge; a horse left at the painted rock buys the road.",
+		"npc_clip": "kneel_pray",
+		"npc_prop": "bdt_ddv_painted_hand",
+		"operator_offset": Vector3(0.10, 0.0, 1.20),
+		"operator_yaw": PI,
+		"ambient_idle": 0.3,
+		"audio_kind": "oracle",
+	},
+	"bdt_lf_tally_bone_weigh_court_rig": {
+		"glb_path": "res://data/stations/outlaw_courts/bdt_lf_tally_bone_weigh_court_rig.glb",
+		"culture": "outlaw",
+		"band": "BF-13",
+		"title": "The Tally-Bone's Weigh-Floor",
+		"prompt": "Weigh the Train's Gold",
+		"lore": "On the spiral of basalt slabs a train's gold is weighed on bronze, and the Tally-Bone scratches the weight on an oracle bone pegged beside the lot.",
+		"npc_clip": "write",
+		"npc_prop": "bdt_lf_oracle_bone",
+		"operator_offset": Vector3(0.45, 0.0, 1.25),
+		"operator_yaw": PI,
+		"ambient_idle": 0.3,
+		"audio_kind": "oracle",
+	},
+	"bdt_ifr_clutch_hatchery_court_rig": {
+		"glb_path": "res://data/stations/outlaw_courts/bdt_ifr_clutch_hatchery_court_rig.glb",
+		"culture": "outlaw",
+		"band": "BF-14",
+		"title": "The Clutch Hatchery",
+		"prompt": "Riddle Warm Sand over the Clutch",
+		"lore": "In the Clutch yard the pale eggs lie half buried in warm sand, each pit ringed with salt stones and flagged with a crimson rag, the back half under an orange sail.",
+		"npc_clip": "ual_push",
+		"npc_prop": "bdt_ifr_riding_goad",
+		"operator_offset": Vector3(0.95, 0.0, 1.05),
+		"operator_yaw": PI,
+		"ambient_idle": 0.3,
+		"audio_kind": "winch",
+	},
+	"bdt_fdy_court_of_torque_rig": {
+		"glb_path": "res://data/stations/outlaw_courts/bdt_fdy_court_of_torque_rig.glb",
+		"culture": "outlaw",
+		"band": "BF-16",
+		"title": "The Court of Torque",
+		"prompt": "Seal the Receipt",
+		"lore": "The Struck Heir's chancery seals a receipt for everything taken, and the Register of the Robbed keeps the count against the day the Dynasty pays it back.",
+		"npc_clip": "crank_windlass",
+		"npc_prop": "bdt_fdy_forged_pass",
+		"operator_offset": Vector3(0.0, 0.0, 0.90),
+		"operator_yaw": PI,
+		"ambient_idle": 0.3,
+		"audio_kind": "press",
+	},
+	"bdt_khv_shade_drum_court_rig": {
+		"glb_path": "res://data/stations/outlaw_courts/bdt_khv_shade_drum_court_rig.glb",
+		"culture": "outlaw",
+		"band": "BF-17",
+		"title": "Ashkara's Shade Drum",
+		"prompt": "Beat the Queen's Drum",
+		"lore": "Under the shade the One-Queen's drum calls the Halved to the pairing ring. Beside it stands the twin-spear finial with one spear broken, and the nitre vat leaches.",
+		"npc_clip": "hammer_anvil",
+		"npc_prop": "bdt_khv_halved_finial_charm",
+		"operator_offset": Vector3(-0.45, 0.0, 1.10),
+		"operator_yaw": PI,
+		"ambient_idle": 0.35,
+		"audio_kind": "press",
+	},
+	"bdt_kr_chart_house_court_rig": {
+		"glb_path": "res://data/stations/outlaw_courts/bdt_kr_chart_house_court_rig.glb",
+		"culture": "outlaw",
+		"band": "PF-02",
+		"title": "Manuʻa's Chart House",
+		"prompt": "Train the Lantaka",
+		"lore": "Kapitan Manuʻa draws the stick charts in split cane and cowries, a black shell for each wreck, under a low thatch with no mast above it to be seen from the sea.",
+		"npc_clip": "inspect_device",
+		"npc_prop": "bdt_kr_white_moon_shell",
+		"operator_offset": Vector3(0.85, 0.0, 1.05),
+		"operator_yaw": PI,
+		"ambient_idle": 0.3,
+		"audio_kind": "winch",
+	},
+	"bdt_lr_oar_tenth_court_rig": {
+		"glb_path": "res://data/stations/outlaw_courts/bdt_lr_oar_tenth_court_rig.glb",
+		"culture": "outlaw",
+		"band": "PF-07",
+		"title": "The Oar-Tenth Steelyard",
+		"prompt": "Weigh the Oar-Tenth",
+		"lore": "The Oar-King's tenth of every catch and cargo hangs on the bronze steelyard. Nothing here is iron: the lake eats it.",
+		"npc_clip": "crank_windlass",
+		"npc_prop": "bdt_lr_oar_badge",
+		"operator_offset": Vector3(0.20, 0.0, 1.15),
+		"operator_yaw": PI,
+		"ambient_idle": 0.3,
+		"audio_kind": "winch",
+	},
+	"bdt_bw_thing_ring_court_rig": {
+		"glb_path": "res://data/stations/outlaw_courts/bdt_bw_thing_ring_court_rig.glb",
+		"culture": "outlaw",
+		"band": "PF-08",
+		"title": "The Thing on the Sandbar",
+		"prompt": "Haul on the Thing's Windlass",
+		"lore": "Nine posts round the basalt seat where the Lake-Speaker sits. The Thing's oar lies across the hung net; no flag flies.",
+		"npc_clip": "crank_windlass",
+		"npc_prop": "bdt_bw_barge_hook",
+		"operator_offset": Vector3(0.90, 0.0, 1.20),
+		"operator_yaw": PI,
+		"ambient_idle": 0.3,
+		"audio_kind": "winch",
+	},
 }
 
 const WORLD_STATION_PLACEMENTS: Dictionary = {
@@ -4177,6 +4376,7 @@ func setup(p_station_id: String) -> bool:
 	_upgrade_emissive_sockets(inst)
 	_bind_flowing_water_materials(inst)
 	_bind_animation_or_pivots(inst)
+	_add_steam(inst)
 	_setup_audio_player(str(spec.get("audio_kind", "winch")))
 	return true
 
@@ -4915,4 +5115,58 @@ func set_detachable_prop_lifted(lifted: bool) -> String:
 	set_meta("detachable_lifted", lifted)
 	return prop_id
 
+## the stations that boil or steam, and their plume: width at the source and height, metres (KSteamPlume; KFxSwitch "steam")
+const STEAM_STATIONS := {
+	"war_camp_kazan_field_kitchen_rig": [0.7, 2.6],
+	"siphon_sulfur_wax_cauldron_rig": [0.8, 2.8],
+	"throne_fumarole_ranj_steam_kiln_rig": [1.0, 3.6],
+	"scv_chariot_wheel_steam_bending_jig_rig": [0.6, 2.2],
+}
+## names of the vessel a plume rises from, looked for in the model (lower case); else the plume stands over the model's middle
+const STEAM_FROM := ["kazan", "cauldron", "kettle", "pot", "vat", "kiln", "steam", "fumarole", "boiler", "trough"]
 
+
+## steam over a boiling station: from the top of its vessel (a mesh named for one), else from the top of the model's middle
+func _add_steam(inst: Node3D) -> void:
+	if not STEAM_STATIONS.has(station_id) or not KFxSwitch.on("steam"):
+		return
+	var wh: Array = STEAM_STATIONS[station_id]
+	var box := AABB()
+	var found := false
+	for n: Node in inst.find_children("*", "MeshInstance3D", true, false):
+		if _is_collider_node_name(n.name):
+			continue
+		var low := String(n.name).to_lower()
+		for key: String in STEAM_FROM:
+			if low.contains(key):
+				var bb := _local_aabb(n as MeshInstance3D, inst)
+				box = bb if not found else box.merge(bb)
+				found = true
+				break
+	if not found:
+		var any := false
+		for n: Node in inst.find_children("*", "MeshInstance3D", true, false):
+			if _is_collider_node_name(n.name):
+				continue
+			var bb2 := _local_aabb(n as MeshInstance3D, inst)
+			box = bb2 if not any else box.merge(bb2)
+			any = true
+		if not any:
+			return
+		var c := box.get_center()
+		box = AABB(Vector3(c.x - 0.1, box.position.y, c.z - 0.1), Vector3(0.2, box.size.y, 0.2))
+	var top := Vector3(box.get_center().x, box.end.y, box.get_center().z)
+	var p := KSteamPlume.make(inst, top, float(wh[0]), float(wh[1]), {"seed": float(abs(hash(station_id)) % 50), "glow_color": Color(1.0, 0.75, 0.5, 0.15)})
+	p.name = "Steam"
+	set_meta("steam_from", "vessel" if found else "middle")
+
+
+## a mesh's box in `root`'s space
+static func _local_aabb(mi: MeshInstance3D, root: Node3D) -> AABB:
+	var xf := Transform3D.IDENTITY
+	var n: Node = mi
+	while n != null and n != root:
+		if n is Node3D:
+			xf = (n as Node3D).transform * xf
+		n = n.get_parent()
+	return xf * mi.get_aabb()

@@ -60,6 +60,12 @@ def kit_add(path, names):
             s = {'id': eid}
             M['morphs'].append(s)
         s.update({'label': LABELS.get(eid, eid.capitalize()), 'group': 'Expression', 'plus': i})
+    write_kit_like(path, kit)
+    return idx, kit
+
+
+def write_kit_like(path, kit):
+    """kit written over path"""
     # written as make_mpfb.write_kit does (one indent, LF), but every line that did not change kept as it was: the
     # file mixes escaped and raw non-ASCII names (its writers differ), and a whole rewrite would touch them all
     old = open(path, encoding='utf-8').read().split('\n')
@@ -84,7 +90,6 @@ def kit_add(path, names):
             i, j = i + 1, j + 1
     with open(path, 'w', encoding='utf-8', newline='\n') as f:
         f.write('\n'.join(out) + ('\n' if old[-1] == '' and out[-1] != '' else ''))
-    return idx, kit
 
 
 def block(t, d, used):

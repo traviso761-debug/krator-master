@@ -1,0 +1,801 @@
+{
+ "counts": {
+  "D": 5,
+  "F": 2,
+  "H": 15,
+  "P": 0,
+  "R": 8,
+  "U": 35
+ },
+ "findings": [
+  {
+   "at": [
+    5.35,
+    22.3,
+    -6.0
+   ],
+   "code": "H",
+   "room": "xa_grand_temple_gold.house.xa_theodiga2",
+   "unit": "xa_grand_temple_gold#0",
+   "what": "ceiling: record 22.30, drawn [21.8, 21.8, 21.8, 21.8, 21.8]"
+  },
+  {
+   "at": [
+    -13.72,
+    22.3,
+    -6.0
+   ],
+   "code": "H",
+   "room": "xa_grand_temple_gold.house.store",
+   "unit": "xa_grand_temple_gold#0",
+   "what": "ceiling: record 22.30, drawn [21.8, 21.8, 21.8, 21.8, 21.8]"
+  },
+  {
+   "at": [
+    -11.0,
+    7.2,
+    -7.0
+   ],
+   "code": "U",
+   "room": "",
+   "unit": "xa_grand_temple_gold#0",
+   "what": "46 m2 no room claims at y 7.20, x -20..-1 z -18..6"
+  },
+  {
+   "at": [
+    6.0,
+    7.2,
+    -18.0
+   ],
+   "code": "U",
+   "room": "",
+   "unit": "xa_grand_temple_gold#0",
+   "what": "12 m2 no room claims at y 7.20, x 1..13 z -18..-17"
+  },
+  {
+   "at": [
+    17.0,
+    7.2,
+    -7.0
+   ],
+   "code": "U",
+   "room": "",
+   "unit": "xa_grand_temple_gold#0",
+   "what": "56 m2 no room claims at y 7.20, x 15..21 z -18..6"
+  },
+  {
+   "at": [
+    -4.0,
+    7.2,
+    5.0
+   ],
+   "code": "U",
+   "room": "",
+   "unit": "xa_grand_temple_gold#0",
+   "what": "4 m2 no room claims at y 7.20, x -5..-1 z 5..6"
+  },
+  {
+   "at": [
+    6.0,
+    7.2,
+    5.0
+   ],
+   "code": "U",
+   "room": "",
+   "unit": "xa_grand_temple_gold#0",
+   "what": "12 m2 no room claims at y 7.20, x 1..13 z 5..6"
+  },
+  {
+   "at": [
+    -1.0,
+    12.85,
+    -7.0
+   ],
+   "code": "U",
+   "room": "",
+   "unit": "xa_grand_temple_gold#0",
+   "what": "119 m2 no room claims at y 12.85, x -20..20 z -18..6"
+  },
+  {
+   "at": [
+    -20.0,
+    17.9,
+    -7.0
+   ],
+   "code": "U",
+   "room": "",
+   "unit": "xa_grand_temple_gold#0",
+   "what": "22 m2 no room claims at y 17.90, x -20..-19 z -17..5"
+  },
+  {
+   "at": [
+    19.0,
+    17.9,
+    -7.0
+   ],
+   "code": "U",
+   "room": "",
+   "unit": "xa_grand_temple_gold#0",
+   "what": "22 m2 no room claims at y 17.90, x 19..20 z -17..5"
+  },
+  {
+   "at": [
+    0.0,
+    4.5,
+    -11.58
+   ],
+   "code": "H",
+   "room": "xa_monastery_white.hall.library",
+   "unit": "xa_monastery_white#0",
+   "what": "floor: record 4.50, drawn [4.5, 5.24, 4.5, 4.5, 4.5]"
+  },
+  {
+   "at": [
+    0.0,
+    12.8,
+    -10.0
+   ],
+   "code": "H",
+   "room": "xa_monastery_white.hall.xa_theodiga",
+   "unit": "xa_monastery_white#0",
+   "what": "floor: record 12.80, drawn [13.28, 13.28, 13.28, 13.28, 13.28]"
+  },
+  {
+   "at": [
+    -8.6,
+    1.0,
+    6.95
+   ],
+   "code": "D",
+   "room": "xa_monastery_white.cells_w.kitchen",
+   "unit": "xa_monastery_white#0",
+   "what": "door xa_monastery_white.cells_w.street.0 to street: drawn structure in the way at 1.14 m"
+  },
+  {
+   "at": [
+    8.6,
+    1.0,
+    6.95
+   ],
+   "code": "D",
+   "room": "xa_monastery_white.cells_e.bedroom",
+   "unit": "xa_monastery_white#0",
+   "what": "door xa_monastery_white.cells_e.street.0 to street: drawn structure in the way at 1.14 m"
+  },
+  {
+   "at": [
+    -8.0,
+    0.0,
+    -9.0
+   ],
+   "code": "U",
+   "room": "",
+   "unit": "xa_monastery_white#0",
+   "what": "10 m2 no room claims at y 0.00, x -8..-6 z -13..-4"
+  },
+  {
+   "at": [
+    -1.0,
+    0.0,
+    -11.0
+   ],
+   "code": "U",
+   "room": "",
+   "unit": "xa_monastery_white#0",
+   "what": "31 m2 no room claims at y 0.00, x -4..3 z -13..-7"
+  },
+  {
+   "at": [
+    6.0,
+    0.0,
+    -9.0
+   ],
+   "code": "U",
+   "room": "",
+   "unit": "xa_monastery_white#0",
+   "what": "10 m2 no room claims at y 0.00, x 6..8 z -13..-4"
+  },
+  {
+   "at": [
+    -1.0,
+    0.0,
+    -4.0
+   ],
+   "code": "U",
+   "room": "",
+   "unit": "xa_monastery_white#0",
+   "what": "24 m2 no room claims at y 0.00, x -4..4 z -5..-1"
+  },
+  {
+   "at": [
+    -13.0,
+    0.0,
+    -3.0
+   ],
+   "code": "U",
+   "room": "",
+   "unit": "xa_monastery_white#0",
+   "what": "4 m2 no room claims at y 0.00, x -13..-11 z -3..-1"
+  },
+  {
+   "at": [
+    11.0,
+    0.0,
+    -3.0
+   ],
+   "code": "U",
+   "room": "",
+   "unit": "xa_monastery_white#0",
+   "what": "4 m2 no room claims at y 0.00, x 11..13 z -3..-1"
+  },
+  {
+   "at": [
+    -1.0,
+    3.05,
+    -3.0
+   ],
+   "code": "U",
+   "room": "",
+   "unit": "xa_monastery_white#0",
+   "what": "8 m2 no room claims at y 3.05, x -4..4 z -3..-2"
+  },
+  {
+   "at": [
+    -8.0,
+    3.05,
+    9.0
+   ],
+   "code": "U",
+   "room": "",
+   "unit": "xa_monastery_white#0",
+   "what": "7 m2 no room claims at y 3.05, x -8..-7 z 6..13"
+  },
+  {
+   "at": [
+    7.0,
+    3.05,
+    9.0
+   ],
+   "code": "U",
+   "room": "",
+   "unit": "xa_monastery_white#0",
+   "what": "7 m2 no room claims at y 3.05, x 7..8 z 6..13"
+  },
+  {
+   "at": [
+    8.45,
+    0.0,
+    9.81
+   ],
+   "code": "F",
+   "room": "xa_monastery_white.cells_e.bedroom2",
+   "unit": "xa_monastery_white#0",
+   "what": "bedroom, 16 m2, holds no piece"
+  },
+  {
+   "at": [
+    0.0,
+    4.5,
+    -11.58
+   ],
+   "code": "H",
+   "room": "xa_monastery_violet.hall.library",
+   "unit": "xa_monastery_violet#0",
+   "what": "floor: record 4.50, drawn [4.5, 4.5, 5.24, 4.5, 4.5]"
+  },
+  {
+   "at": [
+    0.0,
+    8.95,
+    -8.08
+   ],
+   "code": "H",
+   "room": "xa_monastery_violet.hall.store",
+   "unit": "xa_monastery_violet#0",
+   "what": "floor: record 8.95, drawn [8.95, 8.95, 8.95, 8.95, 9.32]"
+  },
+  {
+   "at": [
+    0.0,
+    12.8,
+    -10.0
+   ],
+   "code": "H",
+   "room": "xa_monastery_violet.hall.xa_theodiga",
+   "unit": "xa_monastery_violet#0",
+   "what": "floor: record 12.80, drawn [13.28, 13.28, 13.28, 13.28, 13.28]"
+  },
+  {
+   "at": [
+    -8.6,
+    1.0,
+    6.95
+   ],
+   "code": "D",
+   "room": "xa_monastery_violet.cells_w.kitchen",
+   "unit": "xa_monastery_violet#0",
+   "what": "door xa_monastery_violet.cells_w.street.0 to street: drawn structure in the way at 1.14 m"
+  },
+  {
+   "at": [
+    8.6,
+    1.0,
+    6.95
+   ],
+   "code": "D",
+   "room": "xa_monastery_violet.cells_e.bedroom",
+   "unit": "xa_monastery_violet#0",
+   "what": "door xa_monastery_violet.cells_e.street.0 to street: drawn structure in the way at 1.14 m"
+  },
+  {
+   "at": [
+    -8.0,
+    0.0,
+    -9.0
+   ],
+   "code": "U",
+   "room": "",
+   "unit": "xa_monastery_violet#0",
+   "what": "10 m2 no room claims at y 0.00, x -8..-6 z -13..-4"
+  },
+  {
+   "at": [
+    -1.0,
+    0.0,
+    -11.0
+   ],
+   "code": "U",
+   "room": "",
+   "unit": "xa_monastery_violet#0",
+   "what": "31 m2 no room claims at y 0.00, x -4..3 z -13..-7"
+  },
+  {
+   "at": [
+    6.0,
+    0.0,
+    -9.0
+   ],
+   "code": "U",
+   "room": "",
+   "unit": "xa_monastery_violet#0",
+   "what": "10 m2 no room claims at y 0.00, x 6..8 z -13..-4"
+  },
+  {
+   "at": [
+    -1.0,
+    0.0,
+    -4.0
+   ],
+   "code": "U",
+   "room": "",
+   "unit": "xa_monastery_violet#0",
+   "what": "24 m2 no room claims at y 0.00, x -4..4 z -5..-1"
+  },
+  {
+   "at": [
+    -13.0,
+    0.0,
+    -3.0
+   ],
+   "code": "U",
+   "room": "",
+   "unit": "xa_monastery_violet#0",
+   "what": "4 m2 no room claims at y 0.00, x -13..-11 z -3..-1"
+  },
+  {
+   "at": [
+    11.0,
+    0.0,
+    -3.0
+   ],
+   "code": "U",
+   "room": "",
+   "unit": "xa_monastery_violet#0",
+   "what": "4 m2 no room claims at y 0.00, x 11..13 z -3..-1"
+  },
+  {
+   "at": [
+    -1.0,
+    3.05,
+    -3.0
+   ],
+   "code": "U",
+   "room": "",
+   "unit": "xa_monastery_violet#0",
+   "what": "8 m2 no room claims at y 3.05, x -4..4 z -3..-2"
+  },
+  {
+   "at": [
+    -8.0,
+    3.05,
+    9.0
+   ],
+   "code": "U",
+   "room": "",
+   "unit": "xa_monastery_violet#0",
+   "what": "7 m2 no room claims at y 3.05, x -8..-7 z 6..13"
+  },
+  {
+   "at": [
+    7.0,
+    3.05,
+    9.0
+   ],
+   "code": "U",
+   "room": "",
+   "unit": "xa_monastery_violet#0",
+   "what": "7 m2 no room claims at y 3.05, x 7..8 z 6..13"
+  },
+  {
+   "at": [
+    8.45,
+    0.0,
+    9.81
+   ],
+   "code": "F",
+   "room": "xa_monastery_violet.cells_e.bedroom2",
+   "unit": "xa_monastery_violet#0",
+   "what": "bedroom, 16 m2, holds no piece"
+  },
+  {
+   "at": [
+    0.0,
+    3.8,
+    -4.85
+   ],
+   "code": "H",
+   "room": "xa_customs_house.house.antechamber",
+   "unit": "xa_customs_house#0",
+   "what": "ceiling: record 3.80, drawn [3.72, 3.14, 3.72, 3.72, 3.72]"
+  },
+  {
+   "at": [
+    5.0,
+    0.5,
+    -8.0
+   ],
+   "code": "U",
+   "room": "",
+   "unit": "xa_harbour_warehouse#0",
+   "what": "10 m2 no room claims at y 0.50, x 1..11 z -8..-7"
+  },
+  {
+   "at": [
+    2.0,
+    0.5,
+    7.0
+   ],
+   "code": "U",
+   "room": "",
+   "unit": "xa_harbour_warehouse#0",
+   "what": "4 m2 no room claims at y 0.50, x 1..5 z 7..8"
+  },
+  {
+   "at": [
+    -7.0,
+    0.5,
+    -8.0
+   ],
+   "code": "U",
+   "room": "",
+   "unit": "xa_harbour_warehouse#1",
+   "what": "9 m2 no room claims at y 0.50, x -11..-2 z -8..-7"
+  },
+  {
+   "at": [
+    2.0,
+    0.5,
+    -8.0
+   ],
+   "code": "U",
+   "room": "",
+   "unit": "xa_harbour_warehouse#1",
+   "what": "4 m2 no room claims at y 0.50, x 1..5 z -8..-7"
+  },
+  {
+   "at": [
+    8.0,
+    0.5,
+    -8.0
+   ],
+   "code": "U",
+   "room": "",
+   "unit": "xa_harbour_warehouse#1",
+   "what": "4 m2 no room claims at y 0.50, x 7..11 z -8..-7"
+  },
+  {
+   "at": [
+    2.0,
+    0.5,
+    7.0
+   ],
+   "code": "U",
+   "room": "",
+   "unit": "xa_harbour_warehouse#1",
+   "what": "4 m2 no room claims at y 0.50, x 1..5 z 7..8"
+  },
+  {
+   "at": [
+    8.0,
+    0.5,
+    7.0
+   ],
+   "code": "U",
+   "room": "",
+   "unit": "xa_harbour_warehouse#1",
+   "what": "4 m2 no room claims at y 0.50, x 7..11 z 7..8"
+  },
+  {
+   "at": [
+    -3.25,
+    12.6,
+    2.68
+   ],
+   "code": "H",
+   "room": "xa_rich_a_badgir.house.bedroom3",
+   "unit": "xa_rich_a_badgir#0",
+   "what": "ceiling: record 12.60, drawn [12.0, 12.0, 12.0, 12.0, 12.0]"
+  },
+  {
+   "at": [
+    -3.25,
+    12.6,
+    -2.68
+   ],
+   "code": "H",
+   "room": "xa_rich_a_badgir.house.bedroom4",
+   "unit": "xa_rich_a_badgir#0",
+   "what": "ceiling: record 12.60, drawn [12.0, 12.0, 12.0, 12.0, 12.0]"
+  },
+  {
+   "at": [
+    4.32,
+    12.6,
+    0.0
+   ],
+   "code": "H",
+   "room": "xa_rich_a_badgir.house.library",
+   "unit": "xa_rich_a_badgir#0",
+   "what": "ceiling: record 12.60, drawn [12.0, 12.0, 12.0, 12.0, 12.0]"
+  },
+  {
+   "at": [
+    2.62,
+    10.7,
+    0.0
+   ],
+   "code": "H",
+   "room": "xa_rich_c_badgir.house.bedroom2",
+   "unit": "xa_rich_c_badgir#0",
+   "what": "ceiling: record 10.70, drawn [9.98, 9.98, 9.98, 9.98, 9.98]"
+  },
+  {
+   "at": [
+    -3.9,
+    10.7,
+    1.57
+   ],
+   "code": "H",
+   "room": "xa_rich_c_badgir.house.bedroom3",
+   "unit": "xa_rich_c_badgir#0",
+   "what": "ceiling: record 10.70, drawn [9.98, 9.98, 9.98, 9.98, 9.98]"
+  },
+  {
+   "at": [
+    -3.9,
+    10.7,
+    -3.11
+   ],
+   "code": "H",
+   "room": "xa_rich_c_badgir.house.bath",
+   "unit": "xa_rich_c_badgir#0",
+   "what": "ceiling: record 10.70, drawn [9.98, 9.98, 9.98, 9.98, 9.98]"
+  },
+  {
+   "at": [
+    0.0,
+    1.0,
+    5.09
+   ],
+   "code": "D",
+   "room": "xa_rich_c_badgir.house.hall",
+   "unit": "xa_rich_c_badgir#0",
+   "what": "door xa_rich_c_badgir.house.street.0 to street: drawn structure in the way at 1.07 m"
+  },
+  {
+   "at": [
+    -1.43,
+    0.0,
+    -4.62
+   ],
+   "code": "R",
+   "room": "xa_rich_c_badgir.house.hall",
+   "unit": "xa_rich_c_badgir#0",
+   "what": "no walk from a way out reaches it"
+  },
+  {
+   "at": [
+    -6.46,
+    0.0,
+    -4.62
+   ],
+   "code": "R",
+   "room": "xa_rich_c_badgir.house.kitchen",
+   "unit": "xa_rich_c_badgir#0",
+   "what": "no walk from a way out reaches it"
+  },
+  {
+   "at": [
+    -6.46,
+    3.85,
+    -4.62
+   ],
+   "code": "R",
+   "room": "xa_rich_c_badgir.house.living",
+   "unit": "xa_rich_c_badgir#0",
+   "what": "no walk from a way out reaches it"
+  },
+  {
+   "at": [
+    -1.22,
+    3.85,
+    -0.58
+   ],
+   "code": "R",
+   "room": "xa_rich_c_badgir.house.bedroom",
+   "unit": "xa_rich_c_badgir#0",
+   "what": "no walk from a way out reaches it"
+  },
+  {
+   "at": [
+    -1.22,
+    3.85,
+    -4.62
+   ],
+   "code": "R",
+   "room": "xa_rich_c_badgir.house.study",
+   "unit": "xa_rich_c_badgir#0",
+   "what": "no walk from a way out reaches it"
+  },
+  {
+   "at": [
+    -1.22,
+    7.5,
+    -4.62
+   ],
+   "code": "R",
+   "room": "xa_rich_c_badgir.house.bedroom2",
+   "unit": "xa_rich_c_badgir#0",
+   "what": "no walk from a way out reaches it"
+  },
+  {
+   "at": [
+    -6.46,
+    7.5,
+    -1.48
+   ],
+   "code": "R",
+   "room": "xa_rich_c_badgir.house.bedroom3",
+   "unit": "xa_rich_c_badgir#0",
+   "what": "no walk from a way out reaches it"
+  },
+  {
+   "at": [
+    -6.46,
+    7.5,
+    -4.62
+   ],
+   "code": "R",
+   "room": "xa_rich_c_badgir.house.bath",
+   "unit": "xa_rich_c_badgir#0",
+   "what": "no walk from a way out reaches it"
+  },
+  {
+   "at": [
+    7.0,
+    0.0,
+    0.0
+   ],
+   "code": "U",
+   "room": "",
+   "unit": "xa_rich_c_badgir#0",
+   "what": "11 m2 no room claims at y 0.00, x 7..8 z -5..6"
+  },
+  {
+   "at": [
+    0.0,
+    10.2,
+    0.0
+   ],
+   "code": "H",
+   "room": "xa_mid_a_badgir.house.bedroom2",
+   "unit": "xa_mid_a_badgir#0",
+   "what": "ceiling: record 10.20, drawn [9.6, 9.6, 9.6, 9.6, 9.6]"
+  },
+  {
+   "at": [
+    1.0,
+    0.6,
+    3.0
+   ],
+   "code": "U",
+   "room": "",
+   "unit": "xa_mid_a_badgir#0",
+   "what": "5 m2 no room claims at y 0.60, x -1..4 z 3..4"
+  }
+ ],
+ "units": {
+  "xa_assessors_hall#0": {
+   "pieces": 87,
+   "rooms": 5
+  },
+  "xa_customs_house#0": {
+   "H": 1,
+   "pieces": 23,
+   "rooms": 5
+  },
+  "xa_grand_temple_gold#0": {
+   "H": 2,
+   "U": 8,
+   "pieces": 252,
+   "rooms": 8
+  },
+  "xa_harbour_warehouse#0": {
+   "U": 2,
+   "pieces": 74,
+   "rooms": 5
+  },
+  "xa_harbour_warehouse#1": {
+   "U": 5,
+   "pieces": 114,
+   "rooms": 7
+  },
+  "xa_house_turk_a_badgir#0": {
+   "pieces": 35,
+   "rooms": 6
+  },
+  "xa_mid_a_badgir#0": {
+   "H": 1,
+   "U": 1,
+   "pieces": 20,
+   "rooms": 5
+  },
+  "xa_mint_hall#0": {
+   "pieces": 93,
+   "rooms": 6
+  },
+  "xa_monastery_violet#0": {
+   "D": 2,
+   "F": 1,
+   "H": 3,
+   "U": 9,
+   "pieces": 52,
+   "rooms": 13
+  },
+  "xa_monastery_white#0": {
+   "D": 2,
+   "F": 1,
+   "H": 2,
+   "U": 9,
+   "pieces": 51,
+   "rooms": 13
+  },
+  "xa_rich_a_badgir#0": {
+   "H": 3,
+   "pieces": 64,
+   "rooms": 11
+  },
+  "xa_rich_c_badgir#0": {
+   "D": 1,
+   "H": 3,
+   "R": 8,
+   "U": 1,
+   "pieces": 56,
+   "rooms": 8
+  },
+  "xa_treasury#0": {
+   "pieces": 54,
+   "rooms": 5
+  }
+ }
+}

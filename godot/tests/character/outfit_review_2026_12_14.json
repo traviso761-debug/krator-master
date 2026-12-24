@@ -1,0 +1,30 @@
+{
+  "about": "The owner's outfit review of 2026-11-27 and 2026-12-14 (Godot Character Lab, mpfb_male): one entry per flagged outfit, its words and what to look at. tools/outfit_review_shots.py turns it into a --shot-batch for character_lab.tscn.",
+  "outfits": [
+    {"id": "extraplanar.censer_revenant", "kind": "gap", "note": "abdomen seems shifted forward/disjoint", "focus": "torso"},
+    {"id": "extraplanar.singularity_archon", "kind": "robe,layers", "note": "layer clipping on lower garment layers and on the ribbon; keep the robe long", "focus": "body"},
+    {"id": "chichani.almua_port_factor", "kind": "robe", "note": "skirt bouncing and clipping during walk", "focus": "body"},
+    {"id": "fellgangs.fowler_icecutter", "kind": "layers,head", "note": "layer clipping on shoulders; hole at top of hat", "focus": "upper"},
+    {"id": "fellgangs.wildcat_boast_hero", "kind": "prop", "note": "shield clipping (held L)", "focus": "body"},
+    {"id": "historians.abbot_chronicler", "kind": "robe", "note": "abdomen deformed with walk", "focus": "torso"},
+    {"id": "historians.agent", "kind": "head", "note": "hood does not quite connect", "focus": "head"},
+    {"id": "historians.astronomer_monk", "kind": "robe", "note": "robe bounces", "focus": "body"},
+    {"id": "historians.elder", "kind": "head", "note": "hood does not quite connect", "focus": "head"},
+    {"id": "historians.hsn_ink_hooksword_chronicler", "kind": "prop", "note": "shield clips arm during walk", "focus": "body"},
+    {"id": "historians.lu_tze_melon_monk", "kind": "robe,head", "note": "clipping in hat; robe bouncing", "focus": "body"},
+    {"id": "historians.maritime_almanacker", "kind": "robe", "note": "robe bounces", "focus": "body"},
+    {"id": "historians.pc_historian_monk_08", "kind": "robe,layers", "note": "sash clips robe; robe seams with walk", "focus": "body"},
+    {"id": "historians.pc_relic_lancer", "kind": "prop,gap", "note": "gun absurdly large; backpack disconnected", "focus": "body"},
+    {"id": "historians.printer_artisan", "kind": "layers", "note": "shoulder layer clipping", "focus": "upper"},
+    {"id": "historians.puna_excavator", "kind": "robe", "note": "robe bounces too much with walk", "focus": "body"},
+    {"id": "historians.rc6_inquisitor", "kind": "robe", "note": "robe bounces", "focus": "body"},
+    {"id": "historians.verge_chronicler", "kind": "robe", "note": "robe bounces", "focus": "body"},
+    {"id": "iron_republic.crimson_technomancer", "kind": "prop", "note": "gun held upside down", "focus": "body"},
+    {"id": "northern_pass_caravaneers.pc_yuri_silkhead_mercenary", "kind": "layers", "note": "cape lies very strangely", "focus": "body"},
+    {"id": "screamers.sm_whistle_raider", "kind": "gap", "note": "arm and neck joints open at elbows", "focus": "upper"},
+    {"id": "xanadu.grand_vizier_of_xanadu", "kind": "layers", "note": "front of collar too tall; cape clips", "focus": "upper"},
+    {"id": "xanadu.monk_violet_storm", "kind": "layers", "note": "strap clips through upper garment near shoulder/chest/deltoid", "focus": "upper"},
+    {"id": "yonni.pc_yonni_twinless_maiden", "kind": "layers,head", "note": "cape clips; headpiece floats unconnected", "focus": "upper"},
+    {"id": "yuni.yuni_hero_qiblai_legate", "kind": "prop", "note": "gun upside down", "focus": "body"}
+  ]
+}

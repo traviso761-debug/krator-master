@@ -56,10 +56,31 @@ function faOlOstrich(A, V) {
     const ruff = [];
     for (let k = 0; k < 14; k++) { const a = k / 14 * Math.PI * 2, p = nc0(0.22), r = 0.15; ruff.push({ at: P([Math.sin(a) * r, p[1] + Math.cos(a) * r * 0.6, p[2] - Math.cos(a) * 0.04]), dir: [Math.sin(a) * 0.6, -1, -Math.cos(a) * 0.5], len: 0.1, w: 0.06, col: coat(0, p[1], p[2], 0.8), curl: 0.2 }); }
     A.locks('feather', ruff);
-    A.ellip('feather', 0, 2.85 * K, 1.15 * K, 0.085 * K, 0.09 * K, 0.125 * K, null, { seg: 12, colf: (x, y, z) => faDsShade(V.skin, y > 0.03 ? 0.85 : 1.0) });
-    faDsTube(A, 'horn', t => P([0, 2.835 - 0.04 * t * t, 1.23 + 0.25 * t]), t => [(0.062 - 0.022 * t) * K, (0.03 - 0.013 * t) * K], 6, 10, V.bill, { caps: true, round: [0.3, 0.7] });
-    A.ellip('horn', 0, 2.81 * K, 1.33 * K, 0.05 * K, 0.012 * K, 0.11 * K, faDsShade(V.bill, 0.7), { seg: 8 });
-    for (const s of [-1, 1]) { A.ellip('eye', s * 0.074 * K, 2.875 * K, 1.19 * K, 0.028 * K, 0.032 * K, 0.034 * K, V.eye, { seg: 10 }); A.ellip('eye', s * 0.088 * K, 2.877 * K, 1.198 * K, 0.012 * K, 0.015 * K, 0.015 * K, 0x050403, { seg: 6 }); }
+    A.sculptSkull('skin', {
+      S: K, nt: 11, ns: 14, nTop: 2.55, lipFrac: 0.32, rictusT: 0.48, round: [0.12, 0.14],
+      stations: [
+        [1.04, 0.072, 2.91, 2.75],
+        [1.14, 0.088, 2.94, 2.76],
+        [1.22, 0.078, 2.92, 2.78],
+        [1.27, 0.058, 2.88, 2.79]
+      ],
+      eye: [0.068, 2.875, 1.185, 0.034], gaze: [0.80, 0.05, 0.60], eyeTilt: 0.08,
+      brow: 0.48, jugal: 0.22, liner: 0.54,
+      colf: (t, a) => faDsShade(V.skin, Math.cos(a) > 0.35 ? 0.84 : 0.98)
+    });
+    A.sculptEyes('skin', {
+      S: K, eye: [0.068, 2.875, 1.185, 0.034], gaze: [0.80, 0.05, 0.60], eyeTilt: 0.08,
+      iris: 0x4a2c14, sclera: 0x16100c, pupil: 'round',
+      lidTop: faDsShade(V.skin, 0.68), lidBot: faDsShade(V.skin, 0.82)
+    });
+    faDsTube(A, 'horn', t => P([0, 2.842 - 0.035 * t * t, 1.225 + 0.255 * t]), t => [(0.062 - 0.022 * t) * K, (0.024 - 0.01 * t) * K], 6, 10, V.bill, { caps: true, round: [0.3, 0.7] });
+    A.part('jaw', P([0, 2.812, 1.22]), () => {
+      faDsTube(A, 'horn', t => P([0, 2.810 - 0.026 * t * t, 1.218 + 0.232 * t]), t => [(0.052 - 0.02 * t) * K, (0.013 - 0.006 * t) * K], 5, 8, faDsShade(V.bill, 0.78), { caps: true });
+      A.ellip('mouth', 0, 2.818 * K, 1.32 * K, 0.038 * K, 0.008 * K, 0.088 * K, 0x8a484c, { seg: 7 });
+    });
+    for (const s of [-1, 1]) {
+      A.ellip('mouth', s * 0.018 * K, 2.844 * K, 1.35 * K, 0.007 * K, 0.005 * K, 0.018 * K, 0x241a16, { seg: 5 });
+    }
   });
   A.part('tail', P([0, 1.56, -0.8]), () => {
     const pl = [];
@@ -67,17 +88,35 @@ function faOlOstrich(A, V) {
       pl.push({ at: P(at), dir: [a * 0.6, A.rr(-0.7, 0.3), -1], side: k % 2 ? [1, 0, 0] : [0, 0, 1], len: A.rr(0.28, 0.42), w: A.rr(0.1, 0.14), col: faDsShade(V.plume, k % 3 ? 0.95 : 0.82), curl: 0.55 }); }
     A.locks('feather', pl);
   });
-  /* the legs: the bare thigh, the drumstick down and back to the ankle, the long scaled tarsus forward to the two toes */
+  /* the legs (didactyl digitigrade ratite): bare thigh, elevated backward hock, long scaled tarsometatarsus, grounded 'skin' plantar cushion, clawed inner toe III and clawless outer toe IV */
   const bare = faDsShade(V.leg, 1.0), scl = faDsShade(V.leg, 0.85);
   for (const s of [1, -1]) {
     const x = s * 0.19;
     A.part(s > 0 ? 'leg0' : 'leg1', P([x, 1.38, 0.0]), () => {
       faDsLimb(A, 'skin', [P([x, 1.4, 0.0]), P([x * 1.08, 1.12, 0.1])], [[0.14 * K, 0.16 * K], [0.115 * K, 0.125 * K]], () => bare, { nt: 2, ns: 10 });
-      faDsLimb(A, 'scale', [P([x * 1.08, 1.12, 0.1]), P([x, 0.62, -0.12]), P([x, 0.07, 0.05])], [[0.095 * K, 0.115 * K], [0.058 * K, 0.064 * K], [0.045 * K, 0.05 * K]], () => bare, { bulge: [0.2, 0], nt: 2, ns: 10 });
-      A.ellip('scale', x * K, 0.055 * K, 0.08 * K, 0.065 * K, 0.045 * K, 0.08 * K, scl, { seg: 8 });
-      const ft = P([x, 0.035, 0.08]);
-      faDsToes(A, ft, [[-0.01 * s * K, -0.008 * K, 0.26 * K]], 0.045 * K, scl, 0x3a2c22, 'scale');      /* the great inner toe and its nail */
-      faDsToes(A, ft, [[0.085 * s * K, -0.008 * K, 0.15 * K]], 0.03 * K, scl, 0x3a2c22, 'scale');       /* the small outer toe */
+      faHjRows(A, 'scale', [
+        [x * 1.08 * K, 1.12 * K, 0.10 * K, 0.095 * K, 0.115 * K],
+        [x * K, 0.62 * K, -0.12 * K, 0.064 * K, 0.070 * K],
+        [x * K, 0.10 * K, 0.03 * K, 0.050 * K, 0.052 * K],
+        [x * K, 0.058 * K, 0.075 * K, 0.062 * K, 0.044 * K],
+        [x * K, 0.044 * K, 0.145 * K, 0.066 * K, 0.036 * K]
+      ], 14, 10, bare, { footUp: true, round: [0.08, 0.12] });
+      A.ellip('skin', x * K, 0.018 * K, 0.095 * K, 0.058 * K, 0.018 * K, 0.084 * K, faDsShade(V.leg, 0.52), { seg: 8 });
+      const ft = P([x, 0.038, 0.08]);
+      /* Great medial Digit III: multi-phalanx scutellate toe + thick plantar digital pad + 1-piece curved ungual hoof-claw */
+      const t3Mid = [ft[0] - 0.006 * s * K, 0.034 * K, ft[2] + 0.14 * K], t3Tip = [ft[0] - 0.012 * s * K, 0.026 * K, ft[2] + 0.26 * K];
+      faDsTube(A, 'scale', faDsSpline([ft, t3Mid, t3Tip]), t => [(0.044 - 0.014 * t) * K, (0.036 - 0.011 * t) * K], 6, 8, scl, { caps: true });
+      for (let sc = 0; sc < 3; sc++) {
+        const u = 0.22 + sc * 0.28;
+        A.ellip('scale', ft[0] - 0.012 * s * K * u, (0.052 - 0.010 * u) * K, ft[2] + 0.24 * K * u, (0.036 - 0.006 * u) * K, 0.012 * K, 0.028 * K, faDsShade(V.leg, 0.72), { seg: 6 });
+      }
+      A.ellip('skin', ft[0] - 0.008 * s * K, 0.013 * K, ft[2] + 0.15 * K, 0.034 * K, 0.013 * K, 0.115 * K, faDsShade(V.leg, 0.46), { seg: 7 });
+      const c3Mid = [t3Tip[0], 0.022 * K, t3Tip[2] + 0.042 * K];
+      faHjRows(A, 'horn', [[t3Tip[0], t3Tip[1], t3Tip[2] - 0.01 * K, 0.026 * K, 0.024 * K], [c3Mid[0], c3Mid[1], c3Mid[2], 0.018 * K, 0.017 * K], [t3Tip[0] - 0.004 * s * K, 0.006 * K, t3Tip[2] + 0.082 * K, 0.004 * K, 0.004 * K]], 4, 6, 0x261d17, { round: [0.04, 0.18] });
+      /* Smaller lateral Digit IV (clawless ratite balance toe with plantar cushion) */
+      faDsTube(A, 'scale', t => [ft[0] + 0.088 * s * K * t, ft[1] * (1 - 0.45 * t), ft[2] + 0.165 * K * t],
+        t => [(0.030 - 0.012 * t) * K, (0.025 - 0.009 * t) * K], 5, 7, scl, { caps: true });
+      A.ellip('skin', ft[0] + 0.052 * s * K, 0.011 * K, ft[2] + 0.095 * K, 0.021 * K, 0.011 * K, 0.068 * K, faDsShade(V.leg, 0.48), { seg: 6, ry: s * 0.45 });
     });
   }
   /* for the tack (kits/coyote's saddle and pack frame): the profile along the body and the anchors. The scout sits on the
@@ -103,7 +142,7 @@ ANIMAL({
   w: 0.78, d: 2.6, h: 2.55,
   variantDims: [{ w: 0.78, d: 2.6, h: 2.55 }, { w: 0.78, d: 2.6, h: 2.55 }, { w: 0.98, d: 2.41, h: 2.56 }],
   models: { 2: 'ostrich' }, modelData: { 2: { budget: 12000 } },
-  data: { mass: 110, legs: 2, speed: { walk: 1.2, run: 16 }, gait: { type: 'biped', freq: 0.95, stride: 1.2 }, grazePitch: 1.5, sizeRange: [0.88, 1.08],
+  data: { mass: 110, legs: 2, speed: { walk: 1.2, run: 16 }, gait: { type: 'biped', stance: 'digitigrade', pattern: 'biped', runPattern: 'sprint', freq: 0.95, stride: 1.2 }, grazePitch: 1.5, sizeRange: [0.88, 1.08],
     herd: 'flocks of 10 to 40 on the plains; the herders keep a pen of 20 to 60, the scouts one bird each',
     tack: 'saddle, pack, bridle, chest, lead anchors on every variant; the saddle and pack frame are kits/coyote catalog pieces (light rider, about 60 kg of load)',
     fleeDistance: 25, aggression: 0.3,
@@ -126,10 +165,49 @@ ANIMAL({
   w: 0.51, d: 1.1, h: 1.12,
   variantDims: [{ w: 0.51, d: 1.1, h: 1.12 }],
   models: { 0: 'runnerbird' }, modelData: { 0: { budget: 12000 } },
-  data: { mass: 6, legs: 2, speed: { walk: 1.0, run: 12 }, gait: { type: 'biped', freq: 1.6, stride: 0.4 }, grazePitch: 0.6,
+  data: { mass: 6, legs: 2, speed: { walk: 1.0, run: 12 }, gait: { type: 'biped', stance: 'digitigrade', pattern: 'biped', runPattern: 'sprint', freq: 1.6, stride: 0.4 }, grazePitch: 0.6,
     herd: 'alone or a pair, on the roads; the surest place to find one is the road\'s end', fleeDistance: 12, aggression: 0.05,
     schedule: ['REST', 'REST', 'REST', 'REST', 'REST', 'REST', 'HUNT', 'HUNT', 'HUNT', 'IDLE', 'HUNT', 'REST', 'REST', 'REST', 'IDLE', 'HUNT', 'HUNT', 'HUNT', 'IDLE', 'REST', 'REST', 'REST', 'REST', 'REST'] },
-  build: function (A) { }
+  build: function (A) {
+    /* procedural fallback for mdl=False bundles: a large cursorial ground-cuckoo with a blue-violet crest and graduated tail */
+    const S = A.S, P = p => [p[0] * S, p[1] * S, p[2] * S], buff = 0xa89274, dark = 0x48403a, belly = 0xdfd4c0, vio = 0x3b3278, leg = 0x8e9aa8;
+    const bc = faDsSpline([[0, 0.58, -0.22], [0, 0.55, -0.06], [0, 0.56, 0.12], [0, 0.62, 0.24]]), br = faDsRad([[0.04, 0.045], [0.11, 0.12], [0.115, 0.13], [0.06, 0.07]]);
+    faDsTube(A, 'feather', t => P(bc(t)), t => { const r = br(t); return [r[0] * S, r[1] * S]; }, 10, 12, null,
+      { caps: true, colf: (t, a) => Math.cos(a) < -0.35 ? belly : (Math.sin(t * 26 + a * 3) > 0.35 ? dark : buff) });
+    for (const s of [-1, 1]) A.ellip('feather', s * 0.105 * S, 0.57 * S, 0.01 * S, 0.032 * S, 0.075 * S, 0.17 * S, vio, { seg: 8, rx: -0.18, rz: s * 0.1 });
+    A.part('head', P([0, 0.62, 0.21]), () => {
+      faDsTube(A, 'feather', faDsSpline([P([0, 0.60, 0.19]), P([0, 0.78, 0.26]), P([0, 0.93, 0.31])]), t => [(0.055 - 0.018 * t) * S, (0.06 - 0.02 * t) * S], 6, 10, null,
+        { caps: true, colf: (t, a) => Math.cos(a) < -0.3 ? belly : buff });
+      A.ellip('feather', 0, 0.96 * S, 0.33 * S, 0.044 * S, 0.045 * S, 0.058 * S, dark, { seg: 10 });
+      for (let k = 0; k < 5; k++) A.cone('feather', P([0, 0.99 - 0.006 * k, 0.32 - 0.012 * k]), P([0, 1.07 - 0.014 * k, 0.20 - 0.02 * k]), 0.016 * S, 0.004 * S, vio, 5);
+      faDsTube(A, 'horn', t => P([0, 0.955 - 0.022 * t * t, 0.375 + 0.125 * t]), t => [(0.018 - 0.013 * t) * S, (0.016 - 0.011 * t) * S], 5, 7, 0x2c2826, { caps: true });
+      A.part('jaw', P([0, 0.942, 0.37]), () => {
+        A.cone('horn', P([0, 0.942, 0.37]), P([0, 0.925, 0.485]), 0.013 * S, 0.003 * S, 0x383230, 6);
+        A.ellip('mouth', 0, 0.946 * S, 0.415 * S, 0.01 * S, 0.004 * S, 0.036 * S, 0x9a484c, { seg: 5 });
+      });
+      for (const s of [-1, 1]) {
+        A.ellip('skin', s * 0.036 * S, 0.965 * S, 0.345 * S, 0.012 * S, 0.014 * S, 0.022 * S, 0xd86a28, { seg: 6 }); /* post-ocular bare orange-red streak */
+        A.ellip('eye', s * 0.041 * S, 0.966 * S, 0.35 * S, 0.01 * S, 0.011 * S, 0.011 * S, 0xe0a828, { seg: 7 });
+        A.ellip('eye', s * 0.047 * S, 0.966 * S, 0.352 * S, 0.004 * S, 0.006 * S, 0.006 * S, 0x060504, { seg: 5 });
+        A.ellip('mouth', s * 0.008 * S, 0.958 * S, 0.405 * S, 0.003 * S, 0.003 * S, 0.006 * S, 0x121010, { seg: 4 });
+      }
+    });
+    A.part('tail', P([0, 0.58, -0.20]), () => {
+      faDsTube(A, 'feather', faDsSpline([P([0, 0.58, -0.20]), P([0, 0.64, -0.38]), P([0, 0.72, -0.54])]),
+        t => [(0.045 + 0.025 * Math.sin(Math.PI * t)) * S, (0.016 - 0.008 * t) * S], 6, 8, vio, { caps: true });
+    });
+    for (const s of [1, -1]) {
+      const x = s * 0.075;
+      A.part(s > 0 ? 'leg0' : 'leg1', P([x, 0.50, 0.0]), () => {
+        faDsLimb(A, 'feather', [P([x, 0.52, 0.0]), P([x, 0.38, 0.04])], [[0.045 * S, 0.055 * S], [0.028 * S, 0.032 * S]], () => buff, { nt: 2, ns: 8 });
+        faDsLimb(A, 'scale', [P([x, 0.38, 0.04]), P([x, 0.22, -0.055]), P([x, 0.024, 0.02])], [[0.022 * S, 0.026 * S], [0.014 * S, 0.016 * S], [0.011 * S, 0.013 * S]], () => leg, { nt: 2, ns: 7 });
+        A.ellip('skin', x * S, 0.01 * S, 0.024 * S, 0.018 * S, 0.009 * S, 0.022 * S, 0x58606a, { seg: 6 });
+        const ft = P([x, 0.018, 0.02]);
+        faDsToes(A, ft, [[-0.024 * S, -0.008 * S, 0.075 * S], [0.022 * S, -0.008 * S, 0.08 * S], [-0.018 * S, -0.008 * S, -0.055 * S], [0.018 * S, -0.008 * S, -0.05 * S]], 0.01 * S, leg, 0x222020, 'scale');
+      });
+    }
+    A.anchor('lead', P([0, 0.94, 0.42])); A.anchor('headRoot', P([0, 0.62, 0.21])); A.anchor('tailRoot', P([0, 0.58, -0.20]));
+  }
 });
 
 /* ---------------------------------------------------------------- the golden bird */

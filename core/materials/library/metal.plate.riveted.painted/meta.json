@@ -6,9 +6,10 @@
  },
  "processing": {
   "log": {
+   "paint_share": 0.735,
    "seam_after": [
-    1.135,
-    1.191
+    1.183,
+    1.095
    ],
    "seam_before": [
     2.351,
@@ -29,6 +30,7 @@
    "lift": 0.12,
    "mute": 0.0,
    "normal_strength": 1.0,
+   "paints": "76,90,67/0.055/0.56;136,71,51/0.095/0.54;205,179,138/0.035/0.58;205,198,187/0.03/0.64",
    "pattern": false,
    "rough": 0.65,
    "rough_var": 0.2,
@@ -48,12 +50,13 @@
    1,
    1
   ],
-  "tint": false
+  "tint": true
  },
  "source": {
   "file": "metal.plate.riveted.painted.png",
   "generator": "ChatGPT image generation through Codex, 2026-11-12 (~/.codex/generated_images/01a1d13a-f5e6-74e3-8cbc-12854e404dc4)",
   "licence": "generated for this project by its owner",
+  "note": "2026-12-16: the delivered livery patchwork (bottle green, cream, red oxide and white plates) made one neutral paint (process.py --paints), rust, bare steel, rivets and grime kept, so it tints: every consumer tints it, and the plates' four colours and brightnesses came through any tint as camouflage",
   "original_title": "exec-73ed0e38-bfdf-4a9b-85c6-f59b02bee15a.png",
   "prompt": "Prompt from core/materials/PROMPTS-NEEDED.md, section '41. The Rift line (`biomes/line`, the owner's go-ahead 2026-11-11)' on claude/awesome-varahamihira-66a852 (id metal.plate.riveted.painted)",
   "sha1": "a3c17843eaa4ebfe06cfcdac56e48cd3e4588dbf"

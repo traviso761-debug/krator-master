@@ -635,7 +635,12 @@ def _build_screamer_tiers(sex):
     r_nk_out = np.array(core.ring_points(c_nk_ref, x_nk, y_nk, angs_nk, 0.018, rmin=0.058, rmax=0.098, bvh=core.BVH_T), dtype=np.float64)
     rel_nk_in = r_nk_in[:, :2] - c_nk_ref[:2]
     rel_nk_out = r_nk_out[:, :2] - c_nk_ref[:2]
-    z_nk_top = core.TOP + 0.028
+    # the seal's top follows the helm: up inside the boiler dome's rim at the sides and nape (the dome ends 5.5 cm above
+    # TOP), just under the chin at the front where the mask comes down; at a flat TOP + 0.028 it left 2.5 cm of bare neck
+    # between collar and helm (the owner's review of 2026-12-14, "neck joints need a quality pass")
+    nk_front = np.clip(-np.cos(angs_nk), 0.0, 1.0)
+    nk_front = nk_front * nk_front * (3.0 - 2.0 * nk_front)
+    z_nk_top = core.TOP + 0.066 - 0.034 * nk_front
     z_nk_bot = core.TOP - 0.020
     nk_specs = [
         (z_nk_bot, rel_nk_out * 1.18),
@@ -649,8 +654,8 @@ def _build_screamer_tiers(sex):
     ]
     Q_nk = []
     for zz, rel_xy in nk_specs:
-        cz = core.spine_at(min(zz, core.TOP))
-        Q_nk.append(np.column_stack([cz[:2] + rel_xy, np.full(n_nk, zz)]))
+        cz = core.spine_at(min(float(np.min(zz)), core.TOP))
+        Q_nk.append(np.column_stack([cz[:2] + rel_xy, np.broadcast_to(zz, (n_nk,)).astype(np.float64)]))
     sh_neck = Part(f'{gid_t}_neck_seal', np.array(Q_nk, dtype=np.float64), True, ['body'] * len(nk_specs), sh_hide, role='collar')
     sh_neck.no_conform = True
     entries.append(assemble_garment(gid_t, 'Fumarole Boiler-Bronze Lamellar Cuirass & Sulfur-Hide Sleeves', 'torso', 'screamers',

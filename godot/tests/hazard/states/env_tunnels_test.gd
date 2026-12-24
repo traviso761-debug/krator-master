@@ -55,9 +55,9 @@ func same(got: Variant, want: Variant) -> bool:
 func count(fn: String, good: bool, detail: String) -> void:
 	n_by[fn] = int(n_by.get(fn, 0)) + 1
 	if not good:
-		if not bad_by.has(fn):
-			bad_by[fn] = PackedStringArray()
-		(bad_by[fn] as PackedStringArray).append(detail)
+		var bad: PackedStringArray = bad_by.get(fn, PackedStringArray())
+		bad.append(detail)
+		bad_by[fn] = bad
 
 
 func reset_all() -> void:

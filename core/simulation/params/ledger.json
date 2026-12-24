@@ -637,7 +637,7 @@
     "kind": "system",
     "ref": "how the owner's growth ruling is read into numbers"
    },
-   "param": "growth.use (anchor_ahead 10, per_s 0.0005919), growth.training (k 0.3, taper), growth.dojo (k 0.4, taper)",
+   "param": "growth.use (anchor_ahead 10, per_s 0.0003946), growth.training (k 0.3, taper), growth.dojo (k 0.4, taper)",
    "value": "the 90 days anchored on a fighter always meeting one 10 stronger (against equals 169 days; always 20 stronger 68 days); a dummy at 0.3x (the band's middle), sparring at 0.4x (the top); taper 1 - (skill/50)^2. A dummy takes 10 to 25 in 58 game days of steady work, 30 in 88, 40 in 184, 45 in 283; sparring 10 to 40 in 33 to 128 days against the monks",
    "kind": "proxy",
    "status": "review",

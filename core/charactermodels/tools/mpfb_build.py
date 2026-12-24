@@ -1,4 +1,7 @@
-# Headless: blender -b --python build_kit.py -- <body> <out dir>
+# Headless: blender -b --python build_kit.py -- <body> <out dir> [--only id,...] [--children]
+# --children: the base and the children's wardrobe (tools/children.py) alone, nothing exported; records MPFB2's age macro at
+# each child age (every item refitted by MPFB) as <out dir>/children.npz, which tools/add_children.py adds to a kit that stands.
+# A whole build records the same ages among its morphs (child:<age>; the items outside the wardrobe move nothing at them)
 # Builds an MPFB human with the Mixamo rig, loads a curated set of library items, exports the base and every item as
 # its own GLB on the same rig, and writes each item's delete group (the base vertices it hides) as positions.
 import bpy, addon_utils, os, sys, json
@@ -7,6 +10,9 @@ from bl_ext.user_default.mpfb.services.humanservice import HumanService
 from bl_ext.user_default.mpfb.services.targetservice import TargetService
 from bl_ext.user_default.mpfb.services.assetservice import AssetService
 body, OUT = sys.argv[sys.argv.index('--') + 1:][:2]
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import children as CH
+CHILD_ONLY = '--children' in sys.argv
 os.makedirs(OUT, exist_ok=True)
 ITEMS = {
  'male': {'skin': 'young_caucasian_male/young_caucasian_male.mhmat',
@@ -204,10 +210,12 @@ _args = sys.argv[sys.argv.index('--') + 1:]
 if '--only' in _args:
     _only = set(_args[_args.index('--only') + 1].split(','))
     ITEMS['items'] = [x for x in ITEMS['items'] if x[2] in _only]
+if CHILD_ONLY:
+    ITEMS['items'] = [x for x in ITEMS['items'] if x[2] in CH.WARDROBE[body]]
 # an item tools/garments owns now (its kit entry made_by garments) is not exported here: a stale copy of it in MPFB's
 # user data overwrote the Dalab robe's chains (REVIEW-GARMENTS-2026-11-06.md). --force-replace id,id exports it anyway
 _kit = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), 'data', 'mpfb_' + body, 'kit.json')
-if os.path.exists(_kit):
+if os.path.exists(_kit) and not CHILD_ONLY:
     _own = {e['id'] for e in json.load(open(_kit, encoding='utf-8'))['items'] if e.get('made_by') == 'garments'}
     _force = set(_args[_args.index('--force-replace') + 1].split(',')) if '--force-replace' in _args else set()
     _skip = [x[2] for x in ITEMS['items'] if x[2] in _own and x[2] not in _force]
@@ -286,9 +294,10 @@ def export(objs, fname):
     bpy.ops.export_scene.gltf(filepath=os.path.join(OUT, fname + '.glb'), use_selection=True, export_apply=True,
                               export_skins=True, export_animations=False, export_morph=False, export_yup=True,
                               export_image_format='JPEG', export_jpeg_quality=85, export_attributes=True)
-export([base] + always, 'base')
 import shutil
-for slot, label, name, o in loaded:
+if not CHILD_ONLY:
+    export([base] + always, 'base')
+for slot, label, name, o in ([] if CHILD_ONLY else loaded):
     export([o], name)
     manifest['items'].append({'slot': slot, 'name': label, 'id': name, 'glb': name + '.glb', 'hides': len(dg.get(name, []))})
     # a garment's cloth chains (make_garments.py), by its own vertex order, go along for make_mpfb.py
@@ -299,8 +308,9 @@ for slot, label, name, o in loaded:
         if len(o.data.vertices) != json.load(open(side))['verts']:
             print('CLOTH VERTEX COUNT MISMATCH', name, len(o.data.vertices))
 manifest['always'] = [o.name for o in always]       # meshes inside base.glb besides the skin, in morphs.npz order
-json.dump(manifest, open(os.path.join(OUT, 'manifest.json'), 'w'), indent=1)
-json.dump(dg, open(os.path.join(OUT, 'delete_groups.json'), 'w'))
+if not CHILD_ONLY:
+    json.dump(manifest, open(os.path.join(OUT, 'manifest.json'), 'w'), indent=1)
+    json.dump(dg, open(os.path.join(OUT, 'delete_groups.json'), 'w'))
 print('DONE', body, len(manifest['items']), 'items')
 
 
@@ -375,16 +385,32 @@ def record(label):
     cur = capture()
     targets.append(label)
     for k in ref:
-        deltas[k].append(cur[k] - ref[k])
+        d = cur[k] - ref[k]
+        if CH.is_child_target(label) and k in items_objs and k not in CH.WARDROBE[body]:
+            d = np.zeros_like(d)       # a child draws only the wardrobe: no other item takes the child targets
+        deltas[k].append(d)
     print('MORPH', label, 'max', float(np.abs(cur['base'] - ref['base']).max()))
 
-for k, (lo, hi) in MACRO.items():
+for k, (lo, hi) in ({} if CHILD_ONLY else MACRO).items():
     v0 = HumanObjectProperties.get_value(k, entity_reference=base)
     for end, v in (('min', lo), ('max', hi)):
         HumanObjectProperties.set_value(k, v, entity_reference=base)
         TargetService.reapply_macro_details(base); refit(); record('macro:%s:%s' % (k, end))
     HumanObjectProperties.set_value(k, v0, entity_reference=base)
     TargetService.reapply_macro_details(base)
+# the child ages (tools/children.py): MPFB2's own age macro below the kit's range, everything refitted by MPFB
+v0 = HumanObjectProperties.get_value('age', entity_reference=base)
+for y in CH.AGES:
+    HumanObjectProperties.set_value('age', CH.years_to_macro(y), entity_reference=base)
+    TargetService.reapply_macro_details(base); refit(); record(CH.target(y))
+HumanObjectProperties.set_value('age', v0, entity_reference=base)
+TargetService.reapply_macro_details(base); refit()
+if CHILD_ONLY:
+    np.savez_compressed(os.path.join(OUT, 'children.npz'), targets=np.array(targets), bones=np.array(bones),
+                        items=np.array(list(items_objs)), always=np.array([o.name for o in always]),
+                        **{'d_' + k: np.array(v, np.float32) for k, v in deltas.items()}, **{'p_' + k: v for k, v in ref.items()})
+    print('CHILDREN', body, targets, len(items_objs), 'items')
+    sys.exit(0)
 race0 = {r: HumanObjectProperties.get_value(r, entity_reference=base) for r in ('african', 'asian', 'caucasian')}
 for r in ('african', 'asian', 'caucasian'):
     for q in race0:
@@ -403,6 +429,7 @@ for path in FACE + ONE_SIDED:
         for kb in keys: kb.value = 0.0
 refit()
 np.savez_compressed(os.path.join(OUT, 'morphs.npz'), targets=np.array(targets), bones=np.array(bones),
+                    p_base=ref['base'], p_joints=ref['joints'],          # the adult at rest: children.knots measures from it
                     race0=np.array([race0['african'], race0['asian'], race0['caucasian']]),
                     **{'d_' + k: np.array(v, np.float32) for k, v in deltas.items()})
 print('MORPHS', len(targets))

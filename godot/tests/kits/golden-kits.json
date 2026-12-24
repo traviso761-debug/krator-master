@@ -1,7 +1,7 @@
 {
   "format": "krator-kits-golden",
   "version": 1,
-  "kitCount": 78,
+  "kitCount": 108,
   "keyCases": [
     {
       "in": [
@@ -46,9 +46,9 @@
         "rawKey": "node-iron-low",
         "kit": "islanders",
         "v": 1,
-        "w": 5.44,
-        "d": 5.44,
-        "h": 2.3,
+        "w": 5.6,
+        "d": 5.6,
+        "h": 2.18,
         "variants": 2,
         "wealth": 0.5,
         "family": "misc",
@@ -129,27 +129,27 @@
     }
   ],
   "candidates": {
-    "harbourPoorCount": 15,
+    "harbourPoorCount": 20,
     "harbourPoorFirst5": [
       {
         "qkey": "dilihan:dil_house_poor_dogtrot",
-        "weight": 0.07143
+        "weight": 0.06452
       },
       {
         "qkey": "dilihan:dil_house_poor_yard",
-        "weight": 0.07143
+        "weight": 0.06452
+      },
+      {
+        "qkey": "dilihan:dil_mod_poor",
+        "weight": 0.06452
       },
       {
         "qkey": "islanders:iw-hut-scrap",
-        "weight": 0.00258
+        "weight": 0.00237
       },
       {
         "qkey": "islanders:iw-hut-fisher",
-        "weight": 0.00258
-      },
-      {
-        "qkey": "islanders:iw-house-shared",
-        "weight": 0.00258
+        "weight": 0.00237
       }
     ],
     "giantCount": 34,

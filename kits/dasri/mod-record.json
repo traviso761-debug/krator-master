@@ -1,0 +1,30 @@
+{
+  "about": "The Dasri modular houses' seed menu for Godot (core/modhouse/PROPOSALS.md P3): entry <key>#v is the house extra/88r dsModMakeDef's build draws for v: DSMOD.house({register, wealth, seed: KMODHOUSE.seedFor(seedNum, tierIdx, v), detailMix}), tierIdx 1..7 one a def. ds_mod_caravan_mix cycles its register and wealth with v (v % 6: urban/village, poor/middle/middle/rich/rich/poor) and takes KMODHOUSE.PRESET_POLICIES.catch_caravan_crossing.detailMix ({rate: 0.18, donors: {shumari: 0.5, zeijani: 0.5}}, core/modhouse/20-modhouse-donors.js); the other six take none (null). DSMOD gives no interior (its spec's interior is null, the drawer furnishes the towers itself): rooms: false says so: tools/kit_rooms.py --mod-record writes no rooms for these entries, and the json serves the pack's seeds. No setFit in the drawer: no fit. drawer: the drawer's lines that seed an entry.",
+  "global": "DSMOD",
+  "files": ["core/rand/08-core-rand.js", "core/modhouse/10-core-modhouse.js", "core/modhouse/20-modhouse-donors.js", "kits/dasri/extra/88p-ds-mod-record.js"],
+  "n": 24,
+  "rooms": false,
+  "drawer": [
+    {"file": "kits/dasri/extra/88r-ds-mod-houses.js", "expr": "const reg=opt.register||(isMix?(['urban','village','urban','village','urban','village'][v%6]):defaultReg);"},
+    {"file": "kits/dasri/extra/88r-ds-mod-houses.js", "expr": "const wealth=opt.wealth||(isMix?(['poor','middle','middle','rich','rich','poor'][v%6]):defaultWealth);"},
+    {"file": "kits/dasri/extra/88r-ds-mod-houses.js", "expr": "KMODHOUSE.seedFor(seedNum,tierIdx,v)"},
+    {"file": "kits/dasri/extra/88r-ds-mod-houses.js", "expr": "KMODHOUSE.PRESET_POLICIES.catch_caravan_crossing.detailMix:null;"},
+    {"file": "kits/dasri/extra/88r-ds-mod-houses.js", "expr": "dsModMakeDef('ds_mod_jabal_poor','Modular Jabal urban poor tower house',8151,1,'urban','poor',false);"},
+    {"file": "kits/dasri/extra/88r-ds-mod-houses.js", "expr": "dsModMakeDef('ds_mod_jabal_mid','Modular Jabal urban middle burgher tower',8152,2,'urban','middle',false);"},
+    {"file": "kits/dasri/extra/88r-ds-mod-houses.js", "expr": "dsModMakeDef('ds_mod_jabal_rich','Modular Jabal urban rich merchant tower',8153,3,'urban','rich',false);"},
+    {"file": "kits/dasri/extra/88r-ds-mod-houses.js", "expr": "dsModMakeDef('ds_mod_vil_poor','Modular Dasri village poor zabur cottage',8251,4,'village','poor',false);"},
+    {"file": "kits/dasri/extra/88r-ds-mod-houses.js", "expr": "dsModMakeDef('ds_mod_vil_mid','Modular Dasri village middle wadi house',8252,5,'village','middle',false);"},
+    {"file": "kits/dasri/extra/88r-ds-mod-houses.js", "expr": "dsModMakeDef('ds_mod_vil_rich','Modular Dasri oasis rich factor and qasr',8253,6,'village','rich',false);"},
+    {"file": "kits/dasri/extra/88r-ds-mod-houses.js", "expr": "dsModMakeDef('ds_mod_caravan_mix','Modular Catch caravan crossing mixed house',8254,7,'urban','middle',true);"}
+  ],
+  "defs": {
+    "ds_mod_jabal_poor": {"wealth": "poor", "base": 8151, "a": 1, "opts": {"register": "urban", "detailMix": null}},
+    "ds_mod_jabal_mid": {"wealth": "middle", "base": 8152, "a": 2, "opts": {"register": "urban", "detailMix": null}},
+    "ds_mod_jabal_rich": {"wealth": "rich", "base": 8153, "a": 3, "opts": {"register": "urban", "detailMix": null}},
+    "ds_mod_vil_poor": {"wealth": "poor", "base": 8251, "a": 4, "opts": {"register": "village", "detailMix": null}},
+    "ds_mod_vil_mid": {"wealth": "middle", "base": 8252, "a": 5, "opts": {"register": "village", "detailMix": null}},
+    "ds_mod_vil_rich": {"wealth": "rich", "base": 8253, "a": 6, "opts": {"register": "village", "detailMix": null}},
+    "ds_mod_caravan_mix": {"wealth": "middle", "base": 8254, "a": 7, "opts": {"detailMix": {"rate": 0.18, "donors": {"shumari": 0.5, "zeijani": 0.5}}},
+      "cycle": {"register": ["urban", "village", "urban", "village", "urban", "village"], "wealth": ["poor", "middle", "middle", "rich", "rich", "poor"]}}
+  }
+}

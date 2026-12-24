@@ -1073,7 +1073,7 @@ func step(dt: float, sampler: RefCounted, _cam_pos: Vector3) -> void:
 			var gh := maxf(float(sampler.call("terrain_h", wx, wz)), float(sampler.call("water_h", wx, wz)))
 			var agl_base := float(rec["agl"])
 			var wy := gh + agl_base + sin(t * 0.9 + ph) * (1.8 if sp == "rift-sailwing" else 0.75)
-			n.global_position = Vector3(wx, wy, wz)
+			n.position = Vector3(wx, wy, wz)
 			var yaw := atan2(vx, vz)
 			var bank := clampf(-0.34 * cos(ang), -0.42, 0.42)
 			n.rotation = Vector3(0.05 * sin(t * 1.3 + ph), yaw, bank)
@@ -1095,7 +1095,7 @@ func step(dt: float, sampler: RefCounted, _cam_pos: Vector3) -> void:
 			var wx_c := home.x + cos(climb_a) * tr_r
 			var wz_c := home.z + sin(climb_a) * tr_r
 			var gh_c := float(sampler.call("terrain_h", home.x, home.z))
-			n.global_position = Vector3(wx_c, gh_c + maxf(1.2, climb_h), wz_c)
+			n.position = Vector3(wx_c, gh_c + maxf(1.2, climb_h), wz_c)
 			# Cling vertically to the trunk facing upward along its spiral climb!
 			var out_yaw := atan2(cos(climb_a), sin(climb_a))
 			n.rotation = Vector3(-PI * 0.44, out_yaw + PI, 0.08 * sin(t * 3.5 + ph))
@@ -1108,7 +1108,7 @@ func step(dt: float, sampler: RefCounted, _cam_pos: Vector3) -> void:
 			var wh_e := float(sampler.call("water_h", wx_e, wz_e))
 			var gh_e := float(sampler.call("terrain_h", wx_e, wz_e))
 			var surf_y := wh_e if wh_e > gh_e - 0.1 else (gh_e + 0.08)
-			n.global_position = Vector3(wx_e, surf_y + float(rec["agl"]), wz_e)
+			n.position = Vector3(wx_e, surf_y + float(rec["agl"]), wz_e)
 			n.rotation = Vector3(0.0, atan2(-sin(ang_e), cos(ang_e) * 0.76), 0.0)
 			var segs: Array = rec["segs"]
 			for si in segs.size():
@@ -1127,7 +1127,7 @@ func step(dt: float, sampler: RefCounted, _cam_pos: Vector3) -> void:
 			var wz_w := home.z + sin(ang_w) * orb * 0.84
 			var gh_w := float(sampler.call("terrain_h", wx_w, wz_w))
 			var nrm_w: Vector3 = sampler.call("terrain_normal", wx_w, wz_w, 1.8)
-			n.global_position = Vector3(wx_w, gh_w, wz_w)
+			n.position = Vector3(wx_w, gh_w, wz_w)
 			var yaw_w := atan2(-sin(ang_w) * orb, cos(ang_w) * orb * 0.84)
 			n.rotation = Vector3(nrm_w.z * 0.28, yaw_w, -nrm_w.x * 0.28)
 

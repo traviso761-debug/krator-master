@@ -40,7 +40,7 @@ In the cloud container: `KRATOR_CHROME=/opt/pw-browsers/chromium-1243/chrome-lin
   `amf-<piece>`: the chief's great house and its avenue of column pines, the council shade, the granary group, the stepped
   platform shrine, the flame shrine at a hydrogen seep, the canoe shed, the greenstone workshop, the refuge mound.
 - `src/89-rows.js`: the sheet's five rows (30 houses, 8 shared buildings).
-- `src/53z-am-vocab.js`, `src/39j-am-ix.js`, `src/91z-am-world.js`: the culture in the tags vocabulary, the
+- `src/39j-am-ix.js`, `src/91z-am-world.js` (the `archmen` culture is in `core/tags/52-core-tags-vocab.js` since 2026-12-14): the
   interiors' culture family (islander, fleet-born, generic furniture) and the ruins watched.
 
 Villages and the small town: `core/hamlet/ext/28-hamlet-archmen.js` (rows `archmen_<ground>` and `archmen_<ground>_seat`).

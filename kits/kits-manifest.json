@@ -1,8 +1,8 @@
 {
   "format": "krator-kits-manifest",
   "version": 1,
-  "kitCount": 90,
-  "totalPieces": 3525,
+  "kitCount": 108,
+  "totalPieces": 3779,
   "kits": {
     "islanders": {
       "id": "islanders",
@@ -12,7 +12,7 @@
       "pack": "islanders",
       "defaultDoorH": 2.2,
       "access": "pile",
-      "pieceCount": 190,
+      "pieceCount": 211,
       "tradeCount": 40,
       "order": [
         "node-iron-low",
@@ -204,7 +204,28 @@
         "ie-shelter-aframe",
         "ie-shelter-long",
         "ie-camp-kitchen",
-        "ie-camp-store"
+        "ie-camp-store",
+        "is-mod-west-poor",
+        "is-mod-west-middle",
+        "is-mod-west-rich",
+        "is-mod-east-poor",
+        "is-mod-east-middle",
+        "is-mod-east-rich",
+        "is-mod-west-poor-water",
+        "kr-chart-house",
+        "kr-store",
+        "kr-cage",
+        "kr-tar-works",
+        "kr-root-berth",
+        "kr-mast-tree",
+        "kr-pass-boom",
+        "kr-offering-raft",
+        "kr-careen",
+        "kr-ancestor",
+        "kr-mod-oar",
+        "kr-mod-hand",
+        "kr-mod-kapitan",
+        "kr-cove"
       ],
       "pieces": {
         "node-iron-low": {
@@ -2470,6 +2491,260 @@
           "wealth": "poor",
           "types": [
             "industry"
+          ]
+        },
+        "is-mod-west-poor": {
+          "name": "Modular West Islander house (poor)",
+          "w": 22.0,
+          "d": 20.0,
+          "h": 9.5,
+          "variants": 2,
+          "family": "misc",
+          "wealth": "poor",
+          "types": [
+            "dwelling-multi"
+          ]
+        },
+        "is-mod-west-middle": {
+          "name": "Modular West Islander house (middle)",
+          "w": 24.0,
+          "d": 24.0,
+          "h": 13.5,
+          "variants": 2,
+          "family": "misc",
+          "wealth": "middle",
+          "types": [
+            "dwelling-single"
+          ]
+        },
+        "is-mod-west-rich": {
+          "name": "Modular West Islander house (rich)",
+          "w": 36.0,
+          "d": 30.0,
+          "h": 17.5,
+          "variants": 2,
+          "family": "misc",
+          "wealth": "rich",
+          "types": [
+            "dwelling-single"
+          ]
+        },
+        "is-mod-east-poor": {
+          "name": "Modular Kautoan house (poor)",
+          "w": 17.0,
+          "d": 17.5,
+          "h": 9.5,
+          "variants": 2,
+          "family": "misc",
+          "wealth": "poor",
+          "types": [
+            "dwelling-multi"
+          ]
+        },
+        "is-mod-east-middle": {
+          "name": "Modular Kautoan house (middle)",
+          "w": 24.0,
+          "d": 23.5,
+          "h": 17.0,
+          "variants": 2,
+          "family": "misc",
+          "wealth": "middle",
+          "types": [
+            "dwelling-single"
+          ]
+        },
+        "is-mod-east-rich": {
+          "name": "Modular Kautoan house (rich)",
+          "w": 34.0,
+          "d": 32.0,
+          "h": 24.0,
+          "variants": 2,
+          "family": "misc",
+          "wealth": "rich",
+          "types": [
+            "dwelling-single"
+          ]
+        },
+        "is-mod-west-poor-water": {
+          "name": "Modular West Islander house (poor, water)",
+          "w": 18.0,
+          "d": 24.0,
+          "h": 9.5,
+          "variants": 2,
+          "family": "misc",
+          "wealth": "poor",
+          "types": [
+            "dwelling-multi"
+          ]
+        },
+        "kr-chart-house": {
+          "name": "Chart house (Tei Lete)",
+          "w": 9.0,
+          "d": 7.0,
+          "h": 9.0,
+          "variants": 2,
+          "family": "misc",
+          "wealth": "middle",
+          "types": [
+            "military"
+          ]
+        },
+        "kr-store": {
+          "name": "Pile store (Tei Lete)",
+          "w": 7.0,
+          "d": 5.0,
+          "h": 7.5,
+          "variants": 2,
+          "family": "misc",
+          "wealth": "middle",
+          "types": [
+            "industry"
+          ]
+        },
+        "kr-cage": {
+          "name": "Ransom cage (Tei Lete)",
+          "w": 4.4,
+          "d": 3.4,
+          "h": 3.4,
+          "variants": 2,
+          "family": "misc",
+          "wealth": "middle",
+          "types": [
+            "military"
+          ]
+        },
+        "kr-tar-works": {
+          "name": "Tar works (Tei Lete)",
+          "w": 8.0,
+          "d": 6.0,
+          "h": 4.0,
+          "variants": 2,
+          "family": "misc",
+          "wealth": "middle",
+          "types": [
+            "industry"
+          ]
+        },
+        "kr-root-berth": {
+          "name": "Root berth (Tei Lete)",
+          "w": 9.0,
+          "d": 30.0,
+          "h": 8.0,
+          "variants": 2,
+          "family": "misc",
+          "wealth": "middle",
+          "types": [
+            "infrastructure"
+          ]
+        },
+        "kr-mast-tree": {
+          "name": "Mast tree lookout (Tei Lete)",
+          "w": 8.0,
+          "d": 8.0,
+          "h": 16.0,
+          "variants": 2,
+          "family": "misc",
+          "wealth": "middle",
+          "types": [
+            "military"
+          ]
+        },
+        "kr-pass-boom": {
+          "name": "Pass boom (Tei Lete)",
+          "w": 24.0,
+          "d": 3.0,
+          "h": 5.0,
+          "variants": 2,
+          "family": "misc",
+          "wealth": "middle",
+          "types": [
+            "military",
+            "infrastructure"
+          ]
+        },
+        "kr-offering-raft": {
+          "name": "Offering raft (Tei Lete)",
+          "w": 4.0,
+          "d": 3.0,
+          "h": 5.5,
+          "variants": 2,
+          "family": "misc",
+          "wealth": "middle",
+          "types": [
+            "religious"
+          ]
+        },
+        "kr-careen": {
+          "name": "Careening spit (Tei Lete)",
+          "w": 16.0,
+          "d": 28.0,
+          "h": 5.0,
+          "variants": 2,
+          "family": "misc",
+          "wealth": "middle",
+          "types": [
+            "industry"
+          ]
+        },
+        "kr-ancestor": {
+          "name": "Ancestor shrine (Tei Lete)",
+          "w": 5.0,
+          "d": 5.0,
+          "h": 4.5,
+          "variants": 2,
+          "family": "misc",
+          "wealth": "middle",
+          "types": [
+            "religious"
+          ]
+        },
+        "kr-mod-oar": {
+          "name": "Rover house (oar, Tei Lete)",
+          "w": 20.0,
+          "d": 22.0,
+          "h": 11.0,
+          "variants": 2,
+          "family": "misc",
+          "wealth": "poor",
+          "types": [
+            "dwelling-multi"
+          ]
+        },
+        "kr-mod-hand": {
+          "name": "Rover house (hand, Tei Lete)",
+          "w": 26.0,
+          "d": 28.0,
+          "h": 18.0,
+          "variants": 2,
+          "family": "misc",
+          "wealth": "middle",
+          "types": [
+            "dwelling-single"
+          ]
+        },
+        "kr-mod-kapitan": {
+          "name": "Rover house (kapitan, Tei Lete)",
+          "w": 34.0,
+          "d": 34.0,
+          "h": 24.0,
+          "variants": 2,
+          "family": "misc",
+          "wealth": "rich",
+          "types": [
+            "dwelling-single"
+          ]
+        },
+        "kr-cove": {
+          "name": "The Red Tails' cove (established)",
+          "w": 110.0,
+          "d": 284.0,
+          "h": 24.0,
+          "variants": 2,
+          "family": "misc",
+          "wealth": "middle",
+          "types": [
+            "military",
+            "dwelling-multi"
           ]
         }
       },
@@ -5830,7 +6105,7 @@
       "pack": "lizardmen",
       "defaultDoorH": 2.4,
       "access": "ground",
-      "pieceCount": 91,
+      "pieceCount": 103,
       "tradeCount": 27,
       "order": [
         "lz-warren",
@@ -5855,6 +6130,18 @@
         "lc-shield",
         "lc-seer",
         "lc-sail",
+        "lf-coil",
+        "lf-seat",
+        "lf-weighfloor",
+        "lf-granary",
+        "lf-mend",
+        "lf-perch",
+        "lf-gate",
+        "lf-haulrack",
+        "lf-larder",
+        "lf-cache",
+        "lf-blind",
+        "lf-hq",
         "lz-stela-pair",
         "lz-stela-turned",
         "lz-obelisk",
@@ -6203,6 +6490,157 @@
             "dwelling-multi",
             "military",
             "civic"
+          ]
+        },
+        "lf-coil": {
+          "name": "Lying-up coil",
+          "w": 80.0,
+          "d": 62.0,
+          "h": 11.0,
+          "variants": 2,
+          "family": "misc",
+          "wealth": "poor",
+          "types": [
+            "dwelling-multi",
+            "military"
+          ]
+        },
+        "lf-seat": {
+          "name": "Interdictor's seat",
+          "w": 11.0,
+          "d": 12.0,
+          "h": 12.0,
+          "variants": 2,
+          "family": "misc",
+          "wealth": "rich",
+          "types": [
+            "dwelling-single",
+            "military"
+          ]
+        },
+        "lf-weighfloor": {
+          "name": "Laying floor",
+          "w": 12.0,
+          "d": 12.0,
+          "h": 6.0,
+          "variants": 2,
+          "family": "misc",
+          "wealth": "middle",
+          "types": [
+            "military",
+            "industry"
+          ]
+        },
+        "lf-granary": {
+          "name": "Basket granary",
+          "w": 8.0,
+          "d": 6.0,
+          "h": 4.0,
+          "variants": 2,
+          "family": "misc",
+          "wealth": "poor",
+          "types": [
+            "military",
+            "farm"
+          ]
+        },
+        "lf-mend": {
+          "name": "Mending bench",
+          "w": 7.0,
+          "d": 6.0,
+          "h": 4.0,
+          "variants": 2,
+          "family": "misc",
+          "wealth": "middle",
+          "types": [
+            "military",
+            "industry"
+          ]
+        },
+        "lf-perch": {
+          "name": "Canopy perch",
+          "w": 6.0,
+          "d": 6.0,
+          "h": 11.0,
+          "variants": 2,
+          "family": "misc",
+          "wealth": "poor",
+          "types": [
+            "military"
+          ]
+        },
+        "lf-gate": {
+          "name": "Thorn gate",
+          "w": 26.0,
+          "d": 4.0,
+          "h": 7.0,
+          "variants": 2,
+          "family": "misc",
+          "wealth": "poor",
+          "types": [
+            "military",
+            "infrastructure"
+          ]
+        },
+        "lf-haulrack": {
+          "name": "Carrying-frame rack",
+          "w": 9.0,
+          "d": 3.0,
+          "h": 3.2,
+          "variants": 2,
+          "family": "misc",
+          "wealth": "poor",
+          "types": [
+            "military"
+          ]
+        },
+        "lf-larder": {
+          "name": "Field larder",
+          "w": 11.0,
+          "d": 6.0,
+          "h": 4.6,
+          "variants": 2,
+          "family": "misc",
+          "wealth": "poor",
+          "types": [
+            "industry"
+          ]
+        },
+        "lf-cache": {
+          "name": "Coil cache",
+          "w": 4.0,
+          "d": 4.0,
+          "h": 3.0,
+          "variants": 2,
+          "family": "misc",
+          "wealth": "poor",
+          "types": [
+            "military",
+            "infrastructure"
+          ]
+        },
+        "lf-blind": {
+          "name": "Ambush blind",
+          "w": 6.4,
+          "d": 4.4,
+          "h": 3.0,
+          "variants": 2,
+          "family": "misc",
+          "wealth": "poor",
+          "types": [
+            "military"
+          ]
+        },
+        "lf-hq": {
+          "name": "The Goldclaws HQ",
+          "w": 250.0,
+          "d": 250.0,
+          "h": 12.0,
+          "variants": 2,
+          "family": "misc",
+          "wealth": "middle",
+          "types": [
+            "military"
           ]
         },
         "lz-stela-pair": {
@@ -13371,7 +13809,7 @@
     "warden-cliff": {
       "id": "warden-cliff",
       "name": "Warden Tribe South-Rim Cliff-Town & Chaitya",
-      "culture": "kimr",
+      "culture": "warden",
       "lineage": "core_engine",
       "pack": "warden-cliff",
       "defaultDoorH": 2.1,
@@ -28028,7 +28466,7 @@
       "pack": "iziz",
       "defaultDoorH": 2.4,
       "access": "ground",
-      "pieceCount": 86,
+      "pieceCount": 87,
       "tradeCount": 41,
       "order": [
         "vern_house_poor_a",
@@ -28073,6 +28511,7 @@
         "vern_quarry",
         "vern_mill",
         "vern_fungus_shed",
+        "vern_sawpit",
         "vern_farmhouse",
         "vern_byre",
         "vern_pens",
@@ -28644,6 +29083,18 @@
           "wealth": "poor",
           "types": [
             "farm"
+          ]
+        },
+        "vern_sawpit": {
+          "name": "Saw pit and timber yard",
+          "w": 20.0,
+          "d": 14.0,
+          "h": 7.0,
+          "variants": 2,
+          "family": "works",
+          "wealth": "poor",
+          "types": [
+            "industry"
           ]
         },
         "vern_farmhouse": {
@@ -33598,6 +34049,190 @@
         ]
       }
     },
+    "iziz-halls": {
+      "id": "iziz-halls",
+      "name": "Iziz Vernacular Guild and Mercenary Halls (the Watch and the Reliquary)",
+      "culture": "iziz",
+      "lineage": "vernacular",
+      "pack": "iziz",
+      "defaultDoorH": 2.4,
+      "access": "ground",
+      "pieceCount": 6,
+      "tradeCount": 0,
+      "order": [
+        "vern_hall_lodge",
+        "vern_hall_town",
+        "vern_hall_great",
+        "vern_hall_company",
+        "vern_hall_watch",
+        "vern_hall_reliquary"
+      ],
+      "pieces": {
+        "vern_hall_lodge": {
+          "name": "Guild lodge",
+          "w": 24.0,
+          "d": 36.0,
+          "h": 14.0,
+          "variants": 2,
+          "family": "Guild and mercenary halls",
+          "wealth": "civic",
+          "types": [
+            "civic"
+          ]
+        },
+        "vern_hall_town": {
+          "name": "Guild hall",
+          "w": 26.0,
+          "d": 52.0,
+          "h": 15.0,
+          "variants": 2,
+          "family": "Guild and mercenary halls",
+          "wealth": "civic",
+          "types": [
+            "civic"
+          ]
+        },
+        "vern_hall_great": {
+          "name": "Great guild hall",
+          "w": 45.0,
+          "d": 111.0,
+          "h": 16.0,
+          "variants": 2,
+          "family": "Guild and mercenary halls",
+          "wealth": "civic",
+          "types": [
+            "civic"
+          ]
+        },
+        "vern_hall_company": {
+          "name": "Mercenary company's hall",
+          "w": 55.0,
+          "d": 66.0,
+          "h": 18.0,
+          "variants": 2,
+          "family": "Guild and mercenary halls",
+          "wealth": "civic",
+          "types": [
+            "civic",
+            "military",
+            "multi-family dwelling"
+          ]
+        },
+        "vern_hall_watch": {
+          "name": "The Watch (the hiring bourse in the Ancient police station)",
+          "w": 56.0,
+          "d": 72.0,
+          "h": 26.0,
+          "variants": 2,
+          "family": "Guild and mercenary halls",
+          "wealth": "civic",
+          "types": [
+            "civic",
+            "military",
+            "multi-family dwelling"
+          ]
+        },
+        "vern_hall_reliquary": {
+          "name": "The Reliquary (the Salvagers' hall in the Ancient laboratory)",
+          "w": 44.0,
+          "d": 58.0,
+          "h": 18.0,
+          "variants": 2,
+          "family": "Guild and mercenary halls",
+          "wealth": "civic",
+          "types": [
+            "civic",
+            "industry"
+          ]
+        }
+      },
+      "trades": {}
+    },
+    "republic-halls": {
+      "id": "republic-halls",
+      "name": "Iron Republic Guild and Mercenary Halls",
+      "culture": "republican",
+      "lineage": "vernacular",
+      "pack": "highlands",
+      "defaultDoorH": 2.5,
+      "access": "ground",
+      "pieceCount": 5,
+      "tradeCount": 0,
+      "order": [
+        "hl_rep_hall_lodge",
+        "hl_rep_hall_town",
+        "hl_rep_hall_great",
+        "hl_rep_hall_company",
+        "hl_rep_hall_bourse"
+      ],
+      "pieces": {
+        "hl_rep_hall_lodge": {
+          "name": "Guild lodge",
+          "w": 26.0,
+          "d": 44.0,
+          "h": 13.0,
+          "variants": 2,
+          "family": "Guild and mercenary halls",
+          "wealth": "civic",
+          "types": [
+            "civic"
+          ]
+        },
+        "hl_rep_hall_town": {
+          "name": "Guild hall",
+          "w": 30.0,
+          "d": 68.0,
+          "h": 16.0,
+          "variants": 2,
+          "family": "Guild and mercenary halls",
+          "wealth": "civic",
+          "types": [
+            "civic"
+          ]
+        },
+        "hl_rep_hall_great": {
+          "name": "Great guild hall",
+          "w": 62.0,
+          "d": 192.0,
+          "h": 17.0,
+          "variants": 2,
+          "family": "Guild and mercenary halls",
+          "wealth": "civic",
+          "types": [
+            "civic"
+          ]
+        },
+        "hl_rep_hall_company": {
+          "name": "Frikompani hall",
+          "w": 60.0,
+          "d": 108.0,
+          "h": 24.0,
+          "variants": 2,
+          "family": "Guild and mercenary halls",
+          "wealth": "civic",
+          "types": [
+            "civic",
+            "military",
+            "multi-family dwelling"
+          ]
+        },
+        "hl_rep_hall_bourse": {
+          "name": "Hiring bourse (the Roketstad kontor)",
+          "w": 52.0,
+          "d": 48.0,
+          "h": 16.0,
+          "variants": 2,
+          "family": "Guild and mercenary halls",
+          "wealth": "civic",
+          "types": [
+            "civic",
+            "military",
+            "multi-family dwelling"
+          ]
+        }
+      },
+      "trades": {}
+    },
     "highlands-rustic": {
       "id": "highlands-rustic",
       "name": "Highland Cantons (Rustic Log & Fachwerk)",
@@ -37428,7 +38063,7 @@
       "pack": "xanadu",
       "defaultDoorH": 2.5,
       "access": "ground",
-      "pieceCount": 169,
+      "pieceCount": 182,
       "tradeCount": 23,
       "order": [
         "xa_poor_a",
@@ -37597,6 +38232,19 @@
         "xa_sorting_shed",
         "xa_mine_bunkhouse",
         "xa_beast_stable",
+        "xa_poor_d",
+        "xa_mid_d",
+        "xa_rich_d",
+        "xa_lhakhang",
+        "xa_stupa",
+        "xa_wheel_house",
+        "xa_garden_walk",
+        "xa_garden_beds",
+        "xa_planters",
+        "xa_garden_gate",
+        "xa_screen_wall",
+        "xa_baradari",
+        "xa_stepped_tank",
         "xa_mod_poor",
         "xa_mod_middle",
         "xa_mod_rich"
@@ -40005,6 +40653,188 @@
           "fw": 15.2,
           "fd": 17.4
         },
+        "xa_poor_d": {
+          "name": "One-room house",
+          "w": 10.0,
+          "d": 10.0,
+          "h": 5.5,
+          "variants": 3,
+          "family": "Housing — poor",
+          "wealth": "poor",
+          "types": [
+            "single-family dwelling"
+          ],
+          "fw": 6.0,
+          "fd": 5.4
+        },
+        "xa_mid_d": {
+          "name": "Roof-court house",
+          "w": 18.0,
+          "d": 16.0,
+          "h": 10.5,
+          "variants": 3,
+          "family": "Housing — middle",
+          "wealth": "middle",
+          "types": [
+            "single-family dwelling"
+          ],
+          "fw": 11.0,
+          "fd": 10.0
+        },
+        "xa_rich_d": {
+          "name": "Haveli",
+          "w": 30.0,
+          "d": 32.0,
+          "h": 15.0,
+          "variants": 3,
+          "family": "Housing — rich",
+          "wealth": "rich",
+          "types": [
+            "single-family dwelling"
+          ],
+          "fw": 25.0,
+          "fd": 25.0
+        },
+        "xa_lhakhang": {
+          "name": "Village temple",
+          "w": 20.0,
+          "d": 22.0,
+          "h": 13.0,
+          "variants": 3,
+          "family": "Sacred",
+          "wealth": "civic",
+          "types": [
+            "religious"
+          ],
+          "fw": 12.0,
+          "fd": 13.0
+        },
+        "xa_stupa": {
+          "name": "Great chorten",
+          "w": 16.0,
+          "d": 16.0,
+          "h": 14.0,
+          "variants": 3,
+          "family": "Sacred",
+          "wealth": "civic",
+          "types": [
+            "religious"
+          ],
+          "fw": 13.0,
+          "fd": 13.0
+        },
+        "xa_wheel_house": {
+          "name": "Prayer-wheel house",
+          "w": 8.0,
+          "d": 8.0,
+          "h": 6.0,
+          "variants": 3,
+          "family": "Sacred",
+          "wealth": "civic",
+          "types": [
+            "religious"
+          ],
+          "fw": 6.0,
+          "fd": 6.0
+        },
+        "xa_garden_walk": {
+          "name": "Garden walk",
+          "w": 8.0,
+          "d": 8.0,
+          "h": 3.0,
+          "variants": 3,
+          "family": "Garden tiles",
+          "wealth": "civic",
+          "types": [
+            "infrastructure"
+          ],
+          "fw": 8.0,
+          "fd": 8.0
+        },
+        "xa_garden_beds": {
+          "name": "Raised beds",
+          "w": 8.0,
+          "d": 8.0,
+          "h": 3.0,
+          "variants": 3,
+          "family": "Garden tiles",
+          "wealth": "civic",
+          "types": [
+            "infrastructure"
+          ],
+          "fw": 8.0,
+          "fd": 8.0
+        },
+        "xa_planters": {
+          "name": "Planter court",
+          "w": 8.0,
+          "d": 8.0,
+          "h": 9.0,
+          "variants": 3,
+          "family": "Garden tiles",
+          "wealth": "civic",
+          "types": [
+            "infrastructure"
+          ],
+          "fw": 8.0,
+          "fd": 8.0
+        },
+        "xa_garden_gate": {
+          "name": "Garden gate house",
+          "w": 8.0,
+          "d": 4.0,
+          "h": 9.0,
+          "variants": 3,
+          "family": "Garden tiles",
+          "wealth": "civic",
+          "types": [
+            "infrastructure"
+          ],
+          "fw": 8.0,
+          "fd": 3.4
+        },
+        "xa_screen_wall": {
+          "name": "Screen wall",
+          "w": 9.0,
+          "d": 2.0,
+          "h": 3.0,
+          "variants": 3,
+          "family": "Garden tiles",
+          "wealth": "civic",
+          "types": [
+            "infrastructure"
+          ],
+          "fw": 8.0,
+          "fd": 0.6
+        },
+        "xa_baradari": {
+          "name": "Garden pavilion (baradari)",
+          "w": 8.0,
+          "d": 8.0,
+          "h": 8.0,
+          "variants": 3,
+          "family": "Garden tiles",
+          "wealth": "civic",
+          "types": [
+            "infrastructure"
+          ],
+          "fw": 8.0,
+          "fd": 8.0
+        },
+        "xa_stepped_tank": {
+          "name": "Stepped tank (kund)",
+          "w": 8.0,
+          "d": 8.0,
+          "h": 3.0,
+          "variants": 3,
+          "family": "Garden tiles",
+          "wealth": "civic",
+          "types": [
+            "infrastructure"
+          ],
+          "fw": 8.0,
+          "fd": 8.0
+        },
         "xa_mod_poor": {
           "name": "Modular house",
           "w": 12.0,
@@ -40543,7 +41373,7 @@
       "pack": "qiblai",
       "defaultDoorH": 2.5,
       "access": "ground",
-      "pieceCount": 53,
+      "pieceCount": 57,
       "tradeCount": 0,
       "order": [
         "qb_row_poor",
@@ -40569,6 +41399,10 @@
         "qb_monastery_half",
         "qb_monastery",
         "qb_college",
+        "qb_cell_range",
+        "qb_college_range",
+        "qb_college_range_m",
+        "qb_college_range_s",
         "qb_gate_temple",
         "qb_chorten",
         "qb_kora_arcade",
@@ -40934,6 +41768,66 @@
           ],
           "fw": 34.0,
           "fd": 32.0
+        },
+        "qb_cell_range": {
+          "name": "Range of cells",
+          "w": 48.0,
+          "d": 10.0,
+          "h": 6.0,
+          "variants": 3,
+          "family": "Sacred — the monasteries",
+          "wealth": "civic",
+          "types": [
+            "religious",
+            "multi-family dwelling"
+          ],
+          "fw": 48.0,
+          "fd": 6.6
+        },
+        "qb_college_range": {
+          "name": "College range (house of studies)",
+          "w": 80.0,
+          "d": 15.0,
+          "h": 9.0,
+          "variants": 3,
+          "family": "Sacred — the monasteries",
+          "wealth": "civic",
+          "types": [
+            "religious",
+            "civic"
+          ],
+          "fw": 80.0,
+          "fd": 11.6
+        },
+        "qb_college_range_m": {
+          "name": "College range (house of studies, side)",
+          "w": 50.0,
+          "d": 15.0,
+          "h": 9.0,
+          "variants": 3,
+          "family": "Sacred — the monasteries",
+          "wealth": "civic",
+          "types": [
+            "religious",
+            "multi-family dwelling"
+          ],
+          "fw": 50.0,
+          "fd": 11.6
+        },
+        "qb_college_range_s": {
+          "name": "College range (house of studies, gate side)",
+          "w": 31.0,
+          "d": 15.0,
+          "h": 9.0,
+          "variants": 3,
+          "family": "Sacred — the monasteries",
+          "wealth": "civic",
+          "types": [
+            "religious",
+            "multi-family dwelling"
+          ],
+          "fw": 31.0,
+          "fd": 11.6
         },
         "qb_gate_temple": {
           "name": "Gate temple",
@@ -41490,6 +42384,102 @@
       },
       "trades": {}
     },
+    "xanadu-halls": {
+      "id": "xanadu-halls",
+      "name": "Xanadu Guild and Mercenary Halls",
+      "culture": "xanadu",
+      "lineage": "xanadu",
+      "pack": "xanadu",
+      "defaultDoorH": 2.6,
+      "access": "ground",
+      "pieceCount": 5,
+      "tradeCount": 0,
+      "order": [
+        "xa_hall_lodge",
+        "xa_hall_town",
+        "xa_hall_great",
+        "xa_hall_company",
+        "xa_hall_bourse"
+      ],
+      "pieces": {
+        "xa_hall_lodge": {
+          "name": "Guild lodge",
+          "w": 26.0,
+          "d": 52.0,
+          "h": 8.0,
+          "variants": 2,
+          "family": "Guild and mercenary halls",
+          "wealth": "civic",
+          "types": [
+            "civic",
+            "industry"
+          ],
+          "fw": 25.0,
+          "fd": 51.0
+        },
+        "xa_hall_town": {
+          "name": "Guild hall",
+          "w": 28.0,
+          "d": 62.0,
+          "h": 11.0,
+          "variants": 2,
+          "family": "Guild and mercenary halls",
+          "wealth": "civic",
+          "types": [
+            "civic",
+            "industry"
+          ],
+          "fw": 27.0,
+          "fd": 61.0
+        },
+        "xa_hall_great": {
+          "name": "Great guild hall",
+          "w": 52.0,
+          "d": 96.0,
+          "h": 12.0,
+          "variants": 2,
+          "family": "Guild and mercenary halls",
+          "wealth": "civic",
+          "types": [
+            "civic",
+            "industry"
+          ],
+          "fw": 51.0,
+          "fd": 95.0
+        },
+        "xa_hall_company": {
+          "name": "Mercenary company's hall",
+          "w": 46.0,
+          "d": 112.0,
+          "h": 12.0,
+          "variants": 2,
+          "family": "Guild and mercenary halls",
+          "wealth": "civic",
+          "types": [
+            "military",
+            "multi-family dwelling"
+          ],
+          "fw": 45.0,
+          "fd": 111.0
+        },
+        "xa_hall_bourse": {
+          "name": "Hiring bourse",
+          "w": 40.0,
+          "d": 60.0,
+          "h": 12.0,
+          "variants": 1,
+          "family": "Guild and mercenary halls",
+          "wealth": "civic",
+          "types": [
+            "military",
+            "multi-family dwelling"
+          ],
+          "fw": 39.0,
+          "fd": 59.0
+        }
+      },
+      "trades": {}
+    },
     "xanadu-atitlan": {
       "id": "xanadu-atitlan",
       "name": "Xanadu Atitlan Block Houses (the lake towns)",
@@ -41562,6 +42552,1153 @@
           ],
           "fw": 4.0,
           "fd": 0.55
+        }
+      },
+      "trades": {}
+    },
+    "xanadu-garden": {
+      "id": "xanadu-garden",
+      "name": "Xanadu Tileable Gardens, Rills & Capital Monuments",
+      "culture": "xanadu",
+      "lineage": "xanadu",
+      "pack": "xanadu",
+      "defaultDoorH": 2.4,
+      "access": "ground",
+      "pieceCount": 73,
+      "tradeCount": 0,
+      "order": [
+        "xa_farmhouse",
+        "xa_dairy",
+        "xa_monastery",
+        "xa_grand_temple",
+        "xa_pleasure_dome",
+        "xa_guild_mine",
+        "xa_guild_gold",
+        "xa_guild_alch",
+        "xa_guild_mason",
+        "xa_gate",
+        "xa_arena",
+        "xa_amphitheatre",
+        "xa_grand_bath",
+        "xa_rill",
+        "xa_rill_bend",
+        "xa_rill_cross",
+        "xa_rill_pool",
+        "xa_rill_fountain",
+        "xa_rill_step",
+        "xa_rill_ramp",
+        "xa_rill_cascade",
+        "xa_rill_fall",
+        "xa_rill_tee",
+        "xa_rill_jets",
+        "xa_rill_weir",
+        "xa_star_court",
+        "xa_plunge_pool",
+        "xa_lily_pond",
+        "xa_cactus_court",
+        "xa_pergola",
+        "xa_brick_court",
+        "xa_kiosk",
+        "xa_vault_pavilion",
+        "xa_bath_pool",
+        "xa_gate_fall",
+        "xa_parterre",
+        "xa_guild_spicer",
+        "xa_prison",
+        "xa_ice_cave",
+        "xa_pleasure_dome_bay",
+        "xa_serai",
+        "xa_rich_a_palopo",
+        "xa_shops_palopo",
+        "xa_temple_palopo",
+        "xa_andean_rich_palopo",
+        "xa_mole_run",
+        "xa_harbour_warehouse",
+        "xa_garden_wall",
+        "xa_mid_a_badgir",
+        "xa_rich_a_badgir",
+        "xa_rich_c_badgir",
+        "xa_house_turk_a_badgir",
+        "xa_monastery_white",
+        "xa_lacquer_works",
+        "xa_mint_hall",
+        "xa_assessors_hall",
+        "xa_treasury",
+        "xa_grand_temple_gold",
+        "xa_monastery_violet",
+        "xa_beast_stable",
+        "xa_poor_d",
+        "xa_mid_d",
+        "xa_rich_d",
+        "xa_lhakhang",
+        "xa_stupa",
+        "xa_wheel_house",
+        "xa_garden_walk",
+        "xa_garden_beds",
+        "xa_planters",
+        "xa_garden_gate",
+        "xa_screen_wall",
+        "xa_baradari",
+        "xa_stepped_tank"
+      ],
+      "pieces": {
+        "xa_farmhouse": {
+          "name": "Farmstead",
+          "w": 30.0,
+          "d": 26.0,
+          "h": 10.0,
+          "variants": 5,
+          "family": "Farms and mills",
+          "wealth": "poor",
+          "types": [
+            "farm",
+            "single-family dwelling"
+          ],
+          "fw": 24.0,
+          "fd": 20.0
+        },
+        "xa_dairy": {
+          "name": "Dairy",
+          "w": 10.0,
+          "d": 7.0,
+          "h": 4.6,
+          "variants": 5,
+          "family": "Farms and mills",
+          "wealth": "poor",
+          "types": [
+            "farm",
+            "industry"
+          ],
+          "fw": 9.0,
+          "fd": 7.0
+        },
+        "xa_monastery": {
+          "name": "Monastery",
+          "w": 50.0,
+          "d": 50.0,
+          "h": 22.0,
+          "variants": 3,
+          "family": "Sacred",
+          "wealth": "civic",
+          "types": [
+            "religious",
+            "multi-family dwelling"
+          ],
+          "fw": 44.0,
+          "fd": 44.0
+        },
+        "xa_grand_temple": {
+          "name": "Grand Temple",
+          "w": 60.0,
+          "d": 64.0,
+          "h": 42.0,
+          "variants": 3,
+          "family": "Sacred",
+          "wealth": "civic",
+          "types": [
+            "religious",
+            "civic"
+          ],
+          "fw": 52.0,
+          "fd": 42.0
+        },
+        "xa_pleasure_dome": {
+          "name": "Garden Pleasure Dome",
+          "w": 106.0,
+          "d": 112.0,
+          "h": 50.0,
+          "variants": 3,
+          "family": "The Sultan",
+          "wealth": "civic",
+          "types": [
+            "civic"
+          ],
+          "fw": 105.0,
+          "fd": 110.0
+        },
+        "xa_guild_mine": {
+          "name": "Miners' Guild",
+          "w": 34.0,
+          "d": 30.0,
+          "h": 15.0,
+          "variants": 3,
+          "family": "Guilds",
+          "wealth": "civic",
+          "types": [
+            "civic",
+            "industry"
+          ],
+          "fw": 16.0,
+          "fd": 12.0
+        },
+        "xa_guild_gold": {
+          "name": "Goldsmiths' Guild",
+          "w": 30.0,
+          "d": 24.0,
+          "h": 20.0,
+          "variants": 3,
+          "family": "Guilds",
+          "wealth": "civic",
+          "types": [
+            "civic",
+            "industry"
+          ],
+          "fw": 15.0,
+          "fd": 12.0
+        },
+        "xa_guild_alch": {
+          "name": "Alchemists' Guild",
+          "w": 30.0,
+          "d": 22.0,
+          "h": 19.0,
+          "variants": 3,
+          "family": "Guilds",
+          "wealth": "civic",
+          "types": [
+            "civic",
+            "industry"
+          ],
+          "fw": 13.0,
+          "fd": 10.0
+        },
+        "xa_guild_mason": {
+          "name": "Masons' Guild",
+          "w": 34.0,
+          "d": 28.0,
+          "h": 16.0,
+          "variants": 3,
+          "family": "Guilds",
+          "wealth": "civic",
+          "types": [
+            "civic",
+            "industry"
+          ],
+          "fw": 17.0,
+          "fd": 12.0
+        },
+        "xa_gate": {
+          "name": "City gate",
+          "w": 38.0,
+          "d": 26.0,
+          "h": 20.0,
+          "variants": 3,
+          "family": "Military",
+          "wealth": "civic",
+          "types": [
+            "military",
+            "infrastructure"
+          ],
+          "fw": 30.0,
+          "fd": 8.0
+        },
+        "xa_arena": {
+          "name": "Arena",
+          "w": 58.0,
+          "d": 64.0,
+          "h": 19.0,
+          "variants": 3,
+          "family": "Public",
+          "wealth": "civic",
+          "types": [
+            "civic"
+          ],
+          "fw": 50.0,
+          "fd": 50.0
+        },
+        "xa_amphitheatre": {
+          "name": "Amphitheatre",
+          "w": 58.0,
+          "d": 46.0,
+          "h": 15.0,
+          "variants": 3,
+          "family": "Public",
+          "wealth": "civic",
+          "types": [
+            "civic"
+          ],
+          "fw": 50.0,
+          "fd": 40.0
+        },
+        "xa_grand_bath": {
+          "name": "Grand Baths",
+          "w": 62.0,
+          "d": 88.0,
+          "h": 26.0,
+          "variants": 3,
+          "family": "Public",
+          "wealth": "civic",
+          "types": [
+            "religious",
+            "infrastructure"
+          ],
+          "fw": 44.0,
+          "fd": 82.0
+        },
+        "xa_rill": {
+          "name": "Rill (straight)",
+          "w": 8.0,
+          "d": 8.0,
+          "h": 2.0,
+          "variants": 3,
+          "family": "Water",
+          "wealth": "civic",
+          "types": [
+            "infrastructure"
+          ],
+          "fw": 8.0,
+          "fd": 8.0
+        },
+        "xa_rill_bend": {
+          "name": "Rill (bend)",
+          "w": 8.0,
+          "d": 8.0,
+          "h": 2.0,
+          "variants": 3,
+          "family": "Water",
+          "wealth": "civic",
+          "types": [
+            "infrastructure"
+          ],
+          "fw": 8.0,
+          "fd": 8.0
+        },
+        "xa_rill_cross": {
+          "name": "Rill (cross)",
+          "w": 8.0,
+          "d": 8.0,
+          "h": 2.0,
+          "variants": 3,
+          "family": "Water",
+          "wealth": "civic",
+          "types": [
+            "infrastructure"
+          ],
+          "fw": 8.0,
+          "fd": 8.0
+        },
+        "xa_rill_pool": {
+          "name": "Rill (pool cap)",
+          "w": 8.0,
+          "d": 8.0,
+          "h": 2.0,
+          "variants": 3,
+          "family": "Water",
+          "wealth": "civic",
+          "types": [
+            "infrastructure"
+          ],
+          "fw": 8.0,
+          "fd": 8.0
+        },
+        "xa_rill_fountain": {
+          "name": "Rill (fountain cap)",
+          "w": 8.0,
+          "d": 8.0,
+          "h": 2.0,
+          "variants": 3,
+          "family": "Water",
+          "wealth": "civic",
+          "types": [
+            "infrastructure"
+          ],
+          "fw": 8.0,
+          "fd": 8.0
+        },
+        "xa_rill_step": {
+          "name": "Rill step (1.5 m)",
+          "w": 8.0,
+          "d": 8.0,
+          "h": 3.5,
+          "variants": 3,
+          "family": "Water — slopes",
+          "wealth": "civic",
+          "types": [
+            "infrastructure"
+          ],
+          "fw": 8.0,
+          "fd": 8.0
+        },
+        "xa_rill_ramp": {
+          "name": "Rill ramp (1.5 m)",
+          "w": 8.0,
+          "d": 8.0,
+          "h": 3.5,
+          "variants": 3,
+          "family": "Water — slopes",
+          "wealth": "civic",
+          "types": [
+            "infrastructure"
+          ],
+          "fw": 8.0,
+          "fd": 8.0
+        },
+        "xa_rill_cascade": {
+          "name": "Rill cascade (3 m)",
+          "w": 8.0,
+          "d": 8.0,
+          "h": 5.0,
+          "variants": 3,
+          "family": "Water — slopes",
+          "wealth": "civic",
+          "types": [
+            "infrastructure"
+          ],
+          "fw": 8.0,
+          "fd": 8.0
+        },
+        "xa_rill_fall": {
+          "name": "Rill waterfall (4 m)",
+          "w": 8.0,
+          "d": 8.0,
+          "h": 6.0,
+          "variants": 3,
+          "family": "Water — slopes",
+          "wealth": "civic",
+          "types": [
+            "infrastructure"
+          ],
+          "fw": 8.0,
+          "fd": 8.0
+        },
+        "xa_rill_tee": {
+          "name": "Rill T-junction",
+          "w": 8.0,
+          "d": 8.0,
+          "h": 4.0,
+          "variants": 3,
+          "family": "Garden tiles",
+          "wealth": "civic",
+          "types": [
+            "infrastructure",
+            "religious"
+          ],
+          "fw": 8.0,
+          "fd": 8.0
+        },
+        "xa_rill_jets": {
+          "name": "Jet allée",
+          "w": 8.0,
+          "d": 8.0,
+          "h": 4.0,
+          "variants": 3,
+          "family": "Garden tiles",
+          "wealth": "civic",
+          "types": [
+            "infrastructure",
+            "religious"
+          ],
+          "fw": 8.0,
+          "fd": 8.0
+        },
+        "xa_rill_weir": {
+          "name": "Weir terrace (1 m)",
+          "w": 8.0,
+          "d": 8.0,
+          "h": 5.0,
+          "variants": 3,
+          "family": "Water — slopes",
+          "wealth": "civic",
+          "types": [
+            "infrastructure",
+            "religious"
+          ],
+          "fw": 8.0,
+          "fd": 8.0
+        },
+        "xa_star_court": {
+          "name": "Star basin court",
+          "w": 8.0,
+          "d": 8.0,
+          "h": 4.0,
+          "variants": 3,
+          "family": "Garden tiles",
+          "wealth": "civic",
+          "types": [
+            "infrastructure",
+            "religious"
+          ],
+          "fw": 8.0,
+          "fd": 8.0
+        },
+        "xa_plunge_pool": {
+          "name": "Tiled plunge pool",
+          "w": 8.0,
+          "d": 8.0,
+          "h": 4.0,
+          "variants": 3,
+          "family": "Garden tiles",
+          "wealth": "civic",
+          "types": [
+            "infrastructure",
+            "religious"
+          ],
+          "fw": 8.0,
+          "fd": 8.0
+        },
+        "xa_lily_pond": {
+          "name": "Lily pond",
+          "w": 8.0,
+          "d": 8.0,
+          "h": 4.0,
+          "variants": 3,
+          "family": "Garden tiles",
+          "wealth": "civic",
+          "types": [
+            "infrastructure",
+            "religious"
+          ],
+          "fw": 8.0,
+          "fd": 8.0
+        },
+        "xa_cactus_court": {
+          "name": "Cactus court",
+          "w": 8.0,
+          "d": 8.0,
+          "h": 4.0,
+          "variants": 3,
+          "family": "Garden tiles",
+          "wealth": "civic",
+          "types": [
+            "infrastructure",
+            "religious"
+          ],
+          "fw": 8.0,
+          "fd": 8.0
+        },
+        "xa_pergola": {
+          "name": "Pergola walk",
+          "w": 8.0,
+          "d": 8.0,
+          "h": 4.0,
+          "variants": 3,
+          "family": "Garden tiles",
+          "wealth": "civic",
+          "types": [
+            "infrastructure",
+            "religious"
+          ],
+          "fw": 8.0,
+          "fd": 8.0
+        },
+        "xa_brick_court": {
+          "name": "Brick court",
+          "w": 8.0,
+          "d": 8.0,
+          "h": 4.0,
+          "variants": 3,
+          "family": "Garden tiles",
+          "wealth": "civic",
+          "types": [
+            "infrastructure",
+            "religious"
+          ],
+          "fw": 8.0,
+          "fd": 8.0
+        },
+        "xa_kiosk": {
+          "name": "Garden kiosk",
+          "w": 8.0,
+          "d": 8.0,
+          "h": 4.0,
+          "variants": 3,
+          "family": "Garden tiles",
+          "wealth": "civic",
+          "types": [
+            "infrastructure",
+            "religious"
+          ],
+          "fw": 8.0,
+          "fd": 8.0
+        },
+        "xa_vault_pavilion": {
+          "name": "Painted-vault pavilion",
+          "w": 8.0,
+          "d": 8.0,
+          "h": 7.0,
+          "variants": 3,
+          "family": "Garden tiles",
+          "wealth": "civic",
+          "types": [
+            "infrastructure",
+            "religious"
+          ],
+          "fw": 8.0,
+          "fd": 8.0
+        },
+        "xa_bath_pool": {
+          "name": "Bath pool",
+          "w": 8.0,
+          "d": 8.0,
+          "h": 6.0,
+          "variants": 3,
+          "family": "Garden tiles",
+          "wealth": "civic",
+          "types": [
+            "infrastructure",
+            "religious"
+          ],
+          "fw": 8.0,
+          "fd": 8.0
+        },
+        "xa_gate_fall": {
+          "name": "Gate waterfall (4 m)",
+          "w": 8.0,
+          "d": 8.0,
+          "h": 14.0,
+          "variants": 3,
+          "family": "Water — slopes",
+          "wealth": "civic",
+          "types": [
+            "infrastructure",
+            "religious"
+          ],
+          "fw": 8.0,
+          "fd": 8.0
+        },
+        "xa_parterre": {
+          "name": "Parterre",
+          "w": 8.0,
+          "d": 8.0,
+          "h": 5.0,
+          "variants": 3,
+          "family": "Garden tiles",
+          "wealth": "civic",
+          "types": [
+            "infrastructure",
+            "religious"
+          ],
+          "fw": 8.0,
+          "fd": 8.0
+        },
+        "xa_guild_spicer": {
+          "name": "Spicers' Guild",
+          "w": 54.0,
+          "d": 40.0,
+          "h": 24.0,
+          "variants": 3,
+          "family": "Guilds",
+          "wealth": "civic",
+          "types": [
+            "civic",
+            "industry"
+          ],
+          "fw": 24.0,
+          "fd": 17.0
+        },
+        "xa_prison": {
+          "name": "The prison",
+          "w": 40.0,
+          "d": 30.0,
+          "h": 26.0,
+          "variants": 3,
+          "family": "Military",
+          "wealth": "civic",
+          "types": [
+            "military",
+            "civic"
+          ],
+          "fw": 36.0,
+          "fd": 14.0
+        },
+        "xa_ice_cave": {
+          "name": "The Caves of Ice",
+          "w": 30.0,
+          "d": 32.0,
+          "h": 12.0,
+          "variants": 3,
+          "family": "Sacred",
+          "wealth": "civic",
+          "types": [
+            "religious",
+            "infrastructure"
+          ],
+          "fw": 24.0,
+          "fd": 26.0
+        },
+        "xa_pleasure_dome_bay": {
+          "name": "Pleasure Dome of the Bay",
+          "w": 76.0,
+          "d": 90.0,
+          "h": 44.0,
+          "variants": 3,
+          "family": "The Sultan",
+          "wealth": "civic",
+          "types": [
+            "civic"
+          ],
+          "fw": 56.0,
+          "fd": 56.0
+        },
+        "xa_serai": {
+          "name": "Caravanserai",
+          "w": 46.0,
+          "d": 46.0,
+          "h": 12.0,
+          "variants": 3,
+          "family": "Lake trades",
+          "wealth": "middle",
+          "types": [
+            "tavern/inn",
+            "market/shop"
+          ],
+          "fw": 41.0,
+          "fd": 41.0
+        },
+        "xa_rich_a_palopo": {
+          "name": "Manor (Palopó paint)",
+          "w": 26.0,
+          "d": 30.0,
+          "h": 19.0,
+          "variants": 5,
+          "family": "Palopó paint",
+          "wealth": "rich",
+          "types": [
+            "single-family dwelling"
+          ],
+          "fw": 19.0,
+          "fd": 14.0
+        },
+        "xa_shops_palopo": {
+          "name": "Bazaar row (Palopó paint)",
+          "w": 22.0,
+          "d": 16.0,
+          "h": 9.0,
+          "variants": 5,
+          "family": "Palopó paint",
+          "wealth": "middle",
+          "types": [
+            "market/shop",
+            "multi-family dwelling"
+          ],
+          "fw": 20.24,
+          "fd": 14.72
+        },
+        "xa_temple_palopo": {
+          "name": "Temple (Palopó paint)",
+          "w": 34.0,
+          "d": 32.0,
+          "h": 19.0,
+          "variants": 3,
+          "family": "Palopó paint",
+          "wealth": "civic",
+          "types": [
+            "religious"
+          ],
+          "fw": 31.28,
+          "fd": 29.44
+        },
+        "xa_andean_rich_palopo": {
+          "name": "Cholet palace (Palopó paint)",
+          "w": 26.0,
+          "d": 20.0,
+          "h": 32.0,
+          "variants": 5,
+          "family": "Palopó paint",
+          "wealth": "rich",
+          "types": [
+            "multi-family dwelling",
+            "tavern/inn"
+          ],
+          "fw": 16.6,
+          "fd": 13.6
+        },
+        "xa_mole_run": {
+          "name": "Mole",
+          "w": 34.0,
+          "d": 16.0,
+          "h": 4.0,
+          "variants": 3,
+          "family": "Dockyard",
+          "wealth": "civic",
+          "types": [
+            "infrastructure"
+          ],
+          "fw": 34.0,
+          "fd": 16.0
+        },
+        "xa_harbour_warehouse": {
+          "name": "Harbour warehouse",
+          "w": 33.0,
+          "d": 24.0,
+          "h": 15.0,
+          "variants": 5,
+          "family": "Dockyard",
+          "wealth": "middle",
+          "types": [
+            "industry",
+            "market/shop"
+          ],
+          "fw": 31.0,
+          "fd": 20.0
+        },
+        "xa_garden_wall": {
+          "name": "Garden wall",
+          "w": 9.0,
+          "d": 1.0,
+          "h": 3.2,
+          "variants": 2,
+          "family": "Garden tiles",
+          "wealth": "civic",
+          "types": [
+            "infrastructure"
+          ],
+          "fw": 8.0,
+          "fd": 0.7
+        },
+        "xa_mid_a_badgir": {
+          "name": "Town house (wind-catcher)",
+          "w": 14.0,
+          "d": 14.0,
+          "h": 16.0,
+          "variants": 5,
+          "family": "Housing — middle",
+          "wealth": "middle",
+          "types": [
+            "single-family dwelling"
+          ],
+          "fw": 10.0,
+          "fd": 9.4
+        },
+        "xa_rich_a_badgir": {
+          "name": "Manor (wind-catcher)",
+          "w": 26.0,
+          "d": 30.0,
+          "h": 21.0,
+          "variants": 5,
+          "family": "Housing — rich",
+          "wealth": "rich",
+          "types": [
+            "single-family dwelling"
+          ],
+          "fw": 19.0,
+          "fd": 14.0
+        },
+        "xa_rich_c_badgir": {
+          "name": "Merchant's konak (wind-catcher)",
+          "w": 32.0,
+          "d": 18.0,
+          "h": 17.0,
+          "variants": 5,
+          "family": "Housing — rich",
+          "wealth": "rich",
+          "types": [
+            "single-family dwelling"
+          ],
+          "fw": 16.0,
+          "fd": 12.0
+        },
+        "xa_house_turk_a_badgir": {
+          "name": "Konak (wind-catcher)",
+          "w": 22.0,
+          "d": 20.0,
+          "h": 14.0,
+          "variants": 5,
+          "family": "Housing — middle",
+          "wealth": "middle",
+          "types": [
+            "single-family dwelling"
+          ],
+          "fw": 13.4,
+          "fd": 10.4
+        },
+        "xa_monastery_white": {
+          "name": "Monastery (the White Monastery)",
+          "w": 50.0,
+          "d": 50.0,
+          "h": 22.0,
+          "variants": 3,
+          "family": "Sacred",
+          "wealth": "civic",
+          "types": [
+            "religious",
+            "multi-family dwelling"
+          ],
+          "fw": 44.0,
+          "fd": 44.0
+        },
+        "xa_lacquer_works": {
+          "name": "Lacquer workshop",
+          "w": 22.0,
+          "d": 18.0,
+          "h": 7.5,
+          "variants": 2,
+          "family": "Works",
+          "wealth": "middle",
+          "types": [
+            "industry"
+          ],
+          "fw": 20.0,
+          "fd": 16.0
+        },
+        "xa_mint_hall": {
+          "name": "The Sultan's Mint",
+          "w": 36.0,
+          "d": 28.0,
+          "h": 18.0,
+          "variants": 3,
+          "family": "Gihon",
+          "wealth": "civic",
+          "types": [
+            "industry",
+            "civic"
+          ],
+          "fw": 32.0,
+          "fd": 26.0
+        },
+        "xa_assessors_hall": {
+          "name": "The assessors' hall",
+          "w": 32.0,
+          "d": 32.0,
+          "h": 24.0,
+          "variants": 3,
+          "family": "Gihon",
+          "wealth": "civic",
+          "types": [
+            "civic"
+          ],
+          "fw": 28.0,
+          "fd": 28.0
+        },
+        "xa_treasury": {
+          "name": "The treasury",
+          "w": 26.0,
+          "d": 24.0,
+          "h": 15.0,
+          "variants": 3,
+          "family": "Gihon",
+          "wealth": "civic",
+          "types": [
+            "civic"
+          ],
+          "fw": 22.0,
+          "fd": 22.0
+        },
+        "xa_grand_temple_gold": {
+          "name": "Grand Temple (Gihon's, in gold and opal)",
+          "w": 60.0,
+          "d": 64.0,
+          "h": 42.0,
+          "variants": 3,
+          "family": "Gihon",
+          "wealth": "civic",
+          "types": [
+            "religious",
+            "civic"
+          ],
+          "fw": 52.0,
+          "fd": 42.0
+        },
+        "xa_monastery_violet": {
+          "name": "Monastery (the Violet Storm's daughter house)",
+          "w": 50.0,
+          "d": 50.0,
+          "h": 22.0,
+          "variants": 3,
+          "family": "Gihon",
+          "wealth": "civic",
+          "types": [
+            "religious",
+            "multi-family dwelling"
+          ],
+          "fw": 44.0,
+          "fd": 44.0
+        },
+        "xa_beast_stable": {
+          "name": "Caravan stable",
+          "w": 20.0,
+          "d": 23.0,
+          "h": 8.0,
+          "variants": 2,
+          "family": "Trade",
+          "wealth": "middle",
+          "types": [
+            "farm",
+            "industry"
+          ],
+          "fw": 15.2,
+          "fd": 17.4
+        },
+        "xa_poor_d": {
+          "name": "One-room house",
+          "w": 10.0,
+          "d": 10.0,
+          "h": 5.5,
+          "variants": 3,
+          "family": "Housing — poor",
+          "wealth": "poor",
+          "types": [
+            "single-family dwelling"
+          ],
+          "fw": 6.0,
+          "fd": 5.4
+        },
+        "xa_mid_d": {
+          "name": "Roof-court house",
+          "w": 18.0,
+          "d": 16.0,
+          "h": 10.5,
+          "variants": 3,
+          "family": "Housing — middle",
+          "wealth": "middle",
+          "types": [
+            "single-family dwelling"
+          ],
+          "fw": 11.0,
+          "fd": 10.0
+        },
+        "xa_rich_d": {
+          "name": "Haveli",
+          "w": 30.0,
+          "d": 32.0,
+          "h": 15.0,
+          "variants": 3,
+          "family": "Housing — rich",
+          "wealth": "rich",
+          "types": [
+            "single-family dwelling"
+          ],
+          "fw": 25.0,
+          "fd": 25.0
+        },
+        "xa_lhakhang": {
+          "name": "Village temple",
+          "w": 20.0,
+          "d": 22.0,
+          "h": 13.0,
+          "variants": 3,
+          "family": "Sacred",
+          "wealth": "civic",
+          "types": [
+            "religious"
+          ],
+          "fw": 12.0,
+          "fd": 13.0
+        },
+        "xa_stupa": {
+          "name": "Great chorten",
+          "w": 16.0,
+          "d": 16.0,
+          "h": 14.0,
+          "variants": 3,
+          "family": "Sacred",
+          "wealth": "civic",
+          "types": [
+            "religious"
+          ],
+          "fw": 13.0,
+          "fd": 13.0
+        },
+        "xa_wheel_house": {
+          "name": "Prayer-wheel house",
+          "w": 8.0,
+          "d": 8.0,
+          "h": 6.0,
+          "variants": 3,
+          "family": "Sacred",
+          "wealth": "civic",
+          "types": [
+            "religious"
+          ],
+          "fw": 6.0,
+          "fd": 6.0
+        },
+        "xa_garden_walk": {
+          "name": "Garden walk",
+          "w": 8.0,
+          "d": 8.0,
+          "h": 3.0,
+          "variants": 3,
+          "family": "Garden tiles",
+          "wealth": "civic",
+          "types": [
+            "infrastructure"
+          ],
+          "fw": 8.0,
+          "fd": 8.0
+        },
+        "xa_garden_beds": {
+          "name": "Raised beds",
+          "w": 8.0,
+          "d": 8.0,
+          "h": 3.0,
+          "variants": 3,
+          "family": "Garden tiles",
+          "wealth": "civic",
+          "types": [
+            "infrastructure"
+          ],
+          "fw": 8.0,
+          "fd": 8.0
+        },
+        "xa_planters": {
+          "name": "Planter court",
+          "w": 8.0,
+          "d": 8.0,
+          "h": 9.0,
+          "variants": 3,
+          "family": "Garden tiles",
+          "wealth": "civic",
+          "types": [
+            "infrastructure"
+          ],
+          "fw": 8.0,
+          "fd": 8.0
+        },
+        "xa_garden_gate": {
+          "name": "Garden gate house",
+          "w": 8.0,
+          "d": 4.0,
+          "h": 9.0,
+          "variants": 3,
+          "family": "Garden tiles",
+          "wealth": "civic",
+          "types": [
+            "infrastructure"
+          ],
+          "fw": 8.0,
+          "fd": 3.4
+        },
+        "xa_screen_wall": {
+          "name": "Screen wall",
+          "w": 9.0,
+          "d": 2.0,
+          "h": 3.0,
+          "variants": 3,
+          "family": "Garden tiles",
+          "wealth": "civic",
+          "types": [
+            "infrastructure"
+          ],
+          "fw": 8.0,
+          "fd": 0.6
+        },
+        "xa_baradari": {
+          "name": "Garden pavilion (baradari)",
+          "w": 8.0,
+          "d": 8.0,
+          "h": 8.0,
+          "variants": 3,
+          "family": "Garden tiles",
+          "wealth": "civic",
+          "types": [
+            "infrastructure"
+          ],
+          "fw": 8.0,
+          "fd": 8.0
+        },
+        "xa_stepped_tank": {
+          "name": "Stepped tank (kund)",
+          "w": 8.0,
+          "d": 8.0,
+          "h": 3.0,
+          "variants": 3,
+          "family": "Garden tiles",
+          "wealth": "civic",
+          "types": [
+            "infrastructure"
+          ],
+          "fw": 8.0,
+          "fd": 8.0
         }
       },
       "trades": {}
@@ -44187,7 +46324,7 @@
           "name": "Arena",
           "w": 77.0,
           "d": 77.0,
-          "h": 27.5,
+          "h": 17.0,
           "variants": 1,
           "family": "civic",
           "wealth": 0.75,
@@ -45979,6 +48116,88 @@
           "variants": 4,
           "family": "housing",
           "wealth": 0.55,
+          "types": []
+        }
+      },
+      "trades": {}
+    },
+    "voth-colony": {
+      "id": "voth-colony",
+      "name": "Voth Throne Colonies (Stone-and-Timber, Planters & Blockhouses)",
+      "culture": "voth",
+      "lineage": "catalog",
+      "pack": "voth",
+      "defaultDoorH": 2.4,
+      "access": "ground",
+      "pieceCount": 6,
+      "tradeCount": 0,
+      "order": [
+        "voth_colony_clearing",
+        "voth_colony_bahay",
+        "voth_colony_rich",
+        "voth_colony_civic",
+        "voth_colony_lines",
+        "voth_colony_blockhouse"
+      ],
+      "pieces": {
+        "voth_colony_clearing": {
+          "name": "Throne Colony: Clearing Claims and Stilt Houses",
+          "w": 17.0,
+          "d": 13.55,
+          "h": 8.2,
+          "variants": 6,
+          "family": "housing",
+          "wealth": 0.16,
+          "types": []
+        },
+        "voth_colony_bahay": {
+          "name": "Throne Colony: Stone-and-Timber Houses",
+          "w": 31.8,
+          "d": 16.37,
+          "h": 11.23,
+          "variants": 6,
+          "family": "housing",
+          "wealth": 0.49,
+          "types": []
+        },
+        "voth_colony_rich": {
+          "name": "Throne Colony: Planters' Houses",
+          "w": 37.1,
+          "d": 24.3,
+          "h": 10.4,
+          "variants": 4,
+          "family": "housing",
+          "wealth": 0.8300000000000001,
+          "types": []
+        },
+        "voth_colony_civic": {
+          "name": "Throne Colony: Civic Buildings",
+          "w": 31.0,
+          "d": 19.8,
+          "h": 13.2,
+          "variants": 5,
+          "family": "housing",
+          "wealth": 0.75,
+          "types": []
+        },
+        "voth_colony_lines": {
+          "name": "Throne Colony: Labour Lines",
+          "w": 35.2,
+          "d": 10.35,
+          "h": 8.2,
+          "variants": 4,
+          "family": "housing",
+          "wealth": 0.1,
+          "types": []
+        },
+        "voth_colony_blockhouse": {
+          "name": "Throne Colony: Blockhouses",
+          "w": 26.2,
+          "d": 9.8,
+          "h": 13.96,
+          "variants": 4,
+          "family": "housing",
+          "wealth": 0.575,
           "types": []
         }
       },
@@ -50811,15 +53030,13 @@
       "pack": "iziz",
       "defaultDoorH": 2.6,
       "access": "ground",
-      "pieceCount": 73,
+      "pieceCount": 71,
       "tradeCount": 0,
       "order": [
         "port_voth_embassy",
         "port_order_chapterhouse",
         "anc_salvagers_guild",
         "anc_mercenary_guild",
-        "vern_shrine",
-        "vern_sawpit",
         "iziz_gate",
         "iziz_barracks",
         "iziz_statue",
@@ -50938,31 +53155,6 @@
           "types": [
             "civic",
             "military"
-          ]
-        },
-        "vern_shrine": {
-          "name": "Village shrine",
-          "w": 9.0,
-          "d": 12.0,
-          "h": 8.0,
-          "variants": 2,
-          "family": "civic",
-          "wealth": "civic",
-          "types": [
-            "religious",
-            "civic"
-          ]
-        },
-        "vern_sawpit": {
-          "name": "Saw pit and timber yard",
-          "w": 20.0,
-          "d": 14.0,
-          "h": 7.0,
-          "variants": 2,
-          "family": "works",
-          "wealth": "poor",
-          "types": [
-            "industry"
           ]
         },
         "iziz_gate": {
@@ -54313,1149 +56505,2639 @@
       },
       "trades": {}
     },
-    "xanadu-garden": {
-      "id": "xanadu-garden",
-      "name": "Xanadu Tileable Gardens, Rills & Capital Monuments",
+    "salt-thirsters": {
+      "id": "salt-thirsters",
+      "name": "Salt-Thirsters (BF-05) Culvert HQ & Sub-Camp Shacks",
+      "culture": "saltthirster",
+      "lineage": "core_engine",
+      "pack": "salt-thirsters",
+      "defaultDoorH": 2.2,
+      "access": "ground",
+      "pieceCount": 20,
+      "tradeCount": 0,
+      "order": [
+        "sth-culvert-raider",
+        "sth-culvert-sworn",
+        "sth-culvert-court",
+        "sth-highway-raider",
+        "sth-highway-sworn",
+        "sth-solta-raider",
+        "sth-solta-sworn",
+        "sthf-culvert",
+        "sthf-court",
+        "sthf-vault",
+        "sthf-stores",
+        "sthf-cistern",
+        "sthf-cages",
+        "sthf-forge",
+        "sthf-market",
+        "sthf-pen",
+        "sthf-gate",
+        "sthf-hide",
+        "sthf-cairn",
+        "sthf-barricade"
+      ],
+      "pieces": {
+        "sth-culvert-raider": {
+          "name": "Salt-Thirster shack (raider, culvert)",
+          "w": 12.0,
+          "d": 9.0,
+          "h": 5.5,
+          "variants": 2,
+          "family": "misc",
+          "wealth": "poor",
+          "types": [
+            "dwelling-single"
+          ]
+        },
+        "sth-culvert-sworn": {
+          "name": "Salt-Thirster shack (sworn, culvert)",
+          "w": 12.0,
+          "d": 9.0,
+          "h": 5.5,
+          "variants": 2,
+          "family": "misc",
+          "wealth": "middle",
+          "types": [
+            "dwelling-single"
+          ]
+        },
+        "sth-culvert-court": {
+          "name": "Salt-Thirster shack (court, culvert)",
+          "w": 12.0,
+          "d": 9.0,
+          "h": 5.5,
+          "variants": 2,
+          "family": "misc",
+          "wealth": "rich",
+          "types": [
+            "dwelling-single"
+          ]
+        },
+        "sth-highway-raider": {
+          "name": "Salt-Thirster shack (raider, highway)",
+          "w": 9.0,
+          "d": 9.0,
+          "h": 4.0,
+          "variants": 2,
+          "family": "misc",
+          "wealth": "poor",
+          "types": [
+            "dwelling-single"
+          ]
+        },
+        "sth-highway-sworn": {
+          "name": "Salt-Thirster shack (sworn, highway)",
+          "w": 12.0,
+          "d": 9.5,
+          "h": 4.0,
+          "variants": 2,
+          "family": "misc",
+          "wealth": "middle",
+          "types": [
+            "dwelling-single"
+          ]
+        },
+        "sth-solta-raider": {
+          "name": "Salt-Thirster shack (raider, solta)",
+          "w": 9.0,
+          "d": 9.0,
+          "h": 4.0,
+          "variants": 2,
+          "family": "misc",
+          "wealth": "poor",
+          "types": [
+            "dwelling-single"
+          ]
+        },
+        "sth-solta-sworn": {
+          "name": "Salt-Thirster shack (sworn, solta)",
+          "w": 12.0,
+          "d": 9.0,
+          "h": 4.0,
+          "variants": 2,
+          "family": "misc",
+          "wealth": "middle",
+          "types": [
+            "dwelling-single"
+          ]
+        },
+        "sthf-culvert": {
+          "name": "Salt-Thirsters the culvert, the HQ shell",
+          "w": 132.0,
+          "d": 32.0,
+          "h": 7.0,
+          "variants": 2,
+          "family": "misc",
+          "wealth": 0.5,
+          "types": [
+            "infrastructure"
+          ]
+        },
+        "sthf-court": {
+          "name": "Salt-Thirsters the court of Dry-Tongue under the light shaft",
+          "w": 19.4,
+          "d": 8.0,
+          "h": 5.4,
+          "variants": 2,
+          "family": "misc",
+          "wealth": 0.5,
+          "types": [
+            "civic"
+          ]
+        },
+        "sthf-vault": {
+          "name": "Salt-Thirsters the strongbox under the dais",
+          "w": 2.6,
+          "d": 1.8,
+          "h": 1.4,
+          "variants": 2,
+          "family": "misc",
+          "wealth": 0.5,
+          "types": [
+            "industry"
+          ]
+        },
+        "sthf-stores": {
+          "name": "Salt-Thirsters the dry store",
+          "w": 25.4,
+          "d": 8.0,
+          "h": 5.4,
+          "variants": 2,
+          "family": "misc",
+          "wealth": 0.5,
+          "types": [
+            "industry"
+          ]
+        },
+        "sthf-cistern": {
+          "name": "Salt-Thirsters the cistern behind the dam",
+          "w": 31.4,
+          "d": 8.0,
+          "h": 5.4,
+          "variants": 2,
+          "family": "misc",
+          "wealth": 0.5,
+          "types": [
+            "infrastructure"
+          ]
+        },
+        "sthf-cages": {
+          "name": "Salt-Thirsters the cells of the captives",
+          "w": 17.4,
+          "d": 8.0,
+          "h": 5.4,
+          "variants": 2,
+          "family": "misc",
+          "wealth": 0.5,
+          "types": [
+            "infrastructure"
+          ]
+        },
+        "sthf-forge": {
+          "name": "Salt-Thirsters the forge under the smoke hole",
+          "w": 13.4,
+          "d": 8.0,
+          "h": 5.4,
+          "variants": 2,
+          "family": "misc",
+          "wealth": 0.5,
+          "types": [
+            "industry"
+          ]
+        },
+        "sthf-market": {
+          "name": "Salt-Thirsters the dry market (the fence)",
+          "w": 14.0,
+          "d": 10.0,
+          "h": 3.4,
+          "variants": 2,
+          "family": "misc",
+          "wealth": 0.5,
+          "types": [
+            "market"
+          ]
+        },
+        "sthf-pen": {
+          "name": "Salt-Thirsters the donkey and camel pen",
+          "w": 18.0,
+          "d": 13.0,
+          "h": 2.4,
+          "variants": 2,
+          "family": "misc",
+          "wealth": 0.5,
+          "types": [
+            "farm"
+          ]
+        },
+        "sthf-gate": {
+          "name": "Salt-Thirsters the gate in the east mouth",
+          "w": 6.4,
+          "d": 3.0,
+          "h": 5.4,
+          "variants": 2,
+          "family": "misc",
+          "wealth": 0.5,
+          "types": [
+            "infrastructure"
+          ]
+        },
+        "sthf-hide": {
+          "name": "Salt-Thirsters a lookout hide on the scarp",
+          "w": 4.4,
+          "d": 4.4,
+          "h": 2.2,
+          "variants": 2,
+          "family": "misc",
+          "wealth": 0.5,
+          "types": [
+            "infrastructure"
+          ]
+        },
+        "sthf-cairn": {
+          "name": "Salt-Thirsters the drop cairn",
+          "w": 3.0,
+          "d": 3.0,
+          "h": 2.9,
+          "variants": 2,
+          "family": "misc",
+          "wealth": 0.5,
+          "types": [
+            "infrastructure"
+          ]
+        },
+        "sthf-barricade": {
+          "name": "Salt-Thirsters a barricade of wrecked wagons",
+          "w": 10.0,
+          "d": 4.0,
+          "h": 2.4,
+          "variants": 2,
+          "family": "misc",
+          "wealth": 0.5,
+          "types": [
+            "infrastructure"
+          ]
+        }
+      },
+      "trades": {}
+    },
+    "tin-skulls": {
+      "id": "tin-skulls",
+      "name": "Tin-Skulls (BF-07) Crashed Launch Segment HQ & Wreck Shacks",
+      "culture": "tinskull",
+      "lineage": "core_engine",
+      "pack": "tin-skulls",
+      "defaultDoorH": 2.2,
+      "access": "ground",
+      "pieceCount": 24,
+      "tradeCount": 0,
+      "order": [
+        "ts-wreck-unit",
+        "ts-wreck-senior",
+        "ts-wreck-prime",
+        "ts-rim-unit",
+        "ts-rim-senior",
+        "ts-rim-prime",
+        "ts-basin-unit",
+        "ts-basin-senior",
+        "ts-basin-prime",
+        "tsw-segment",
+        "tsw-crater",
+        "tsw-engines",
+        "tsw-crumple",
+        "tsw-terrace",
+        "tsw-overhang",
+        "tsf-gate",
+        "tsf-cistern",
+        "tsf-plateshop",
+        "tsf-chapel",
+        "tsf-mast",
+        "tsf-cages",
+        "tsf-declare",
+        "tsf-picket",
+        "tsf-sandbed"
+      ],
+      "pieces": {
+        "ts-wreck-unit": {
+          "name": "Tin-Skull shanty (unit, at the wreck)",
+          "w": 9.0,
+          "d": 10.0,
+          "h": 6.0,
+          "variants": 2,
+          "family": "misc",
+          "wealth": "poor",
+          "types": [
+            "dwelling-single"
+          ]
+        },
+        "ts-wreck-senior": {
+          "name": "Tin-Skull shanty (senior, at the wreck)",
+          "w": 12.5,
+          "d": 10.0,
+          "h": 6.0,
+          "variants": 2,
+          "family": "misc",
+          "wealth": "middle",
+          "types": [
+            "dwelling-single"
+          ]
+        },
+        "ts-wreck-prime": {
+          "name": "Tin-Skull shanty (prime, at the wreck)",
+          "w": 16.0,
+          "d": 10.0,
+          "h": 6.5,
+          "variants": 2,
+          "family": "misc",
+          "wealth": "rich",
+          "types": [
+            "dwelling-single"
+          ]
+        },
+        "ts-rim-unit": {
+          "name": "Tin-Skull shanty (unit, Catch rim sub-camp)",
+          "w": 9.0,
+          "d": 10.0,
+          "h": 6.0,
+          "variants": 2,
+          "family": "misc",
+          "wealth": "poor",
+          "types": [
+            "dwelling-single"
+          ]
+        },
+        "ts-rim-senior": {
+          "name": "Tin-Skull shanty (senior, Catch rim sub-camp)",
+          "w": 12.5,
+          "d": 10.0,
+          "h": 6.0,
+          "variants": 2,
+          "family": "misc",
+          "wealth": "middle",
+          "types": [
+            "dwelling-single"
+          ]
+        },
+        "ts-rim-prime": {
+          "name": "Tin-Skull shanty (prime, Catch rim sub-camp)",
+          "w": 16.0,
+          "d": 10.0,
+          "h": 6.5,
+          "variants": 2,
+          "family": "misc",
+          "wealth": "rich",
+          "types": [
+            "dwelling-single"
+          ]
+        },
+        "ts-basin-unit": {
+          "name": "Tin-Skull shanty (unit, SE basin sub-camp)",
+          "w": 9.0,
+          "d": 10.0,
+          "h": 6.0,
+          "variants": 2,
+          "family": "misc",
+          "wealth": "poor",
+          "types": [
+            "dwelling-single"
+          ]
+        },
+        "ts-basin-senior": {
+          "name": "Tin-Skull shanty (senior, SE basin sub-camp)",
+          "w": 12.5,
+          "d": 10.0,
+          "h": 6.0,
+          "variants": 2,
+          "family": "misc",
+          "wealth": "middle",
+          "types": [
+            "dwelling-single"
+          ]
+        },
+        "ts-basin-prime": {
+          "name": "Tin-Skull shanty (prime, SE basin sub-camp)",
+          "w": 16.0,
+          "d": 10.0,
+          "h": 6.5,
+          "variants": 2,
+          "family": "misc",
+          "wealth": "rich",
+          "types": [
+            "dwelling-single"
+          ]
+        },
+        "tsw-segment": {
+          "name": "Launch wreck, the HQ segment",
+          "w": 220.09,
+          "d": 170.0,
+          "h": 99.05,
+          "variants": 2,
+          "family": "misc",
+          "wealth": "poor",
+          "types": [
+            "military"
+          ]
+        },
+        "tsw-crater": {
+          "name": "Launch wreck, the gouge, the spring and the nose",
+          "w": 300.0,
+          "d": 560.0,
+          "h": 70.0,
+          "variants": 2,
+          "family": "misc",
+          "wealth": "poor",
+          "types": [
+            "infrastructure"
+          ]
+        },
+        "tsw-engines": {
+          "name": "Launch wreck, the engine block",
+          "w": 560.0,
+          "d": 560.0,
+          "h": 200.0,
+          "variants": 2,
+          "family": "misc",
+          "wealth": "poor",
+          "types": [
+            "infrastructure"
+          ]
+        },
+        "tsw-crumple": {
+          "name": "Launch wreck, the crumpled top of the body",
+          "w": 240.0,
+          "d": 160.0,
+          "h": 62.0,
+          "variants": 2,
+          "family": "misc",
+          "wealth": "poor",
+          "types": [
+            "infrastructure"
+          ]
+        },
+        "tsw-terrace": {
+          "name": "Launch wreck, a torn terrace",
+          "w": 46.0,
+          "d": 34.0,
+          "h": 14.0,
+          "variants": 2,
+          "family": "misc",
+          "wealth": "poor",
+          "types": [
+            "infrastructure"
+          ]
+        },
+        "tsw-overhang": {
+          "name": "Launch wreck, a hull vault over households",
+          "w": 100.0,
+          "d": 36.0,
+          "h": 9.0,
+          "variants": 2,
+          "family": "misc",
+          "wealth": "poor",
+          "types": [
+            "dwelling-multi"
+          ]
+        },
+        "tsf-gate": {
+          "name": "Tin-Skull the gate",
+          "w": 14.0,
+          "d": 6.0,
+          "h": 9.0,
+          "variants": 2,
+          "family": "misc",
+          "wealth": "poor",
+          "types": [
+            "military"
+          ]
+        },
+        "tsf-cistern": {
+          "name": "Tin-Skull the crater cistern",
+          "w": 16.0,
+          "d": 9.0,
+          "h": 6.6,
+          "variants": 2,
+          "family": "misc",
+          "wealth": "poor",
+          "types": [
+            "infrastructure"
+          ]
+        },
+        "tsf-plateshop": {
+          "name": "Tin-Skull the Plate Shop",
+          "w": 12.0,
+          "d": 9.0,
+          "h": 5.2,
+          "variants": 2,
+          "family": "misc",
+          "wealth": "poor",
+          "types": [
+            "industry"
+          ]
+        },
+        "tsf-chapel": {
+          "name": "Tin-Skull the Oil Chapel",
+          "w": 20.0,
+          "d": 22.0,
+          "h": 16.0,
+          "variants": 2,
+          "family": "misc",
+          "wealth": "poor",
+          "types": [
+            "religious"
+          ]
+        },
+        "tsf-mast": {
+          "name": "Tin-Skull the Listening Mast",
+          "w": 8.0,
+          "d": 8.0,
+          "h": 18.0,
+          "variants": 2,
+          "family": "misc",
+          "wealth": "poor",
+          "types": [
+            "military"
+          ]
+        },
+        "tsf-cages": {
+          "name": "Tin-Skull the yard cages",
+          "w": 8.0,
+          "d": 4.4,
+          "h": 2.8,
+          "variants": 2,
+          "family": "misc",
+          "wealth": "poor",
+          "types": [
+            "military"
+          ]
+        },
+        "tsf-declare": {
+          "name": "Tin-Skull the Declaration Post",
+          "w": 9.0,
+          "d": 7.0,
+          "h": 4.4,
+          "variants": 2,
+          "family": "misc",
+          "wealth": "poor",
+          "types": [
+            "market"
+          ]
+        },
+        "tsf-picket": {
+          "name": "Tin-Skull the picket line",
+          "w": 16.0,
+          "d": 5.0,
+          "h": 2.6,
+          "variants": 2,
+          "family": "misc",
+          "wealth": "poor",
+          "types": [
+            "farm"
+          ]
+        },
+        "tsf-sandbed": {
+          "name": "Tin-Skull a sand bed",
+          "w": 3.4,
+          "d": 1.8,
+          "h": 0.5,
+          "variants": 2,
+          "family": "misc",
+          "wealth": "poor",
+          "types": [
+            "military"
+          ]
+        }
+      },
+      "trades": {}
+    },
+    "dust-devils": {
+      "id": "dust-devils",
+      "name": "Dust-Devils (BF-12) Free Dasri Raider Camp",
+      "culture": "dustdevil",
+      "lineage": "core_engine",
+      "pack": "dust-devils",
+      "defaultDoorH": 2.2,
+      "access": "ground",
+      "pieceCount": 16,
+      "tradeCount": 0,
+      "order": [
+        "ddv-wickiup",
+        "ddv-blacktent",
+        "ddv-ramada",
+        "ddv-shelter",
+        "ddv-lodge",
+        "ddv-breastwork",
+        "ddv-tinaja",
+        "ddv-roastpit",
+        "ddv-remuda",
+        "ddv-forge",
+        "ddv-trade",
+        "ddv-handrock",
+        "ddv-sweat",
+        "ddv-dance",
+        "ddv-hq-summer",
+        "ddv-hq-winter"
+      ],
+      "pieces": {
+        "ddv-wickiup": {
+          "name": "Dust-Devil a wickiup",
+          "w": 6.4,
+          "d": 6.4,
+          "h": 3.0,
+          "variants": 2,
+          "family": "misc",
+          "wealth": "poor",
+          "types": [
+            "dwelling-single"
+          ]
+        },
+        "ddv-blacktent": {
+          "name": "Dust-Devil the black tent of Old Woman Crow",
+          "w": 11.0,
+          "d": 7.4,
+          "h": 3.2,
+          "variants": 2,
+          "family": "misc",
+          "wealth": "poor",
+          "types": [
+            "dwelling-single"
+          ]
+        },
+        "ddv-ramada": {
+          "name": "Dust-Devil a ramada",
+          "w": 7.0,
+          "d": 5.0,
+          "h": 3.0,
+          "variants": 2,
+          "family": "misc",
+          "wealth": "poor",
+          "types": [
+            "dwelling-single"
+          ]
+        },
+        "ddv-shelter": {
+          "name": "Dust-Devil the shelter, the vault",
+          "w": 8.0,
+          "d": 7.0,
+          "h": 4.8,
+          "variants": 2,
+          "family": "misc",
+          "wealth": "poor",
+          "types": [
+            "military"
+          ]
+        },
+        "ddv-lodge": {
+          "name": "Dust-Devil the captives lodge",
+          "w": 7.0,
+          "d": 4.4,
+          "h": 2.8,
+          "variants": 2,
+          "family": "misc",
+          "wealth": "poor",
+          "types": [
+            "military"
+          ]
+        },
+        "ddv-breastwork": {
+          "name": "Dust-Devil a breastwork",
+          "w": 14.0,
+          "d": 5.0,
+          "h": 3.6,
+          "variants": 2,
+          "family": "misc",
+          "wealth": "poor",
+          "types": [
+            "military"
+          ]
+        },
+        "ddv-tinaja": {
+          "name": "Dust-Devil the tinaja, a rock pool",
+          "w": 9.0,
+          "d": 9.0,
+          "h": 2.0,
+          "variants": 2,
+          "family": "misc",
+          "wealth": "poor",
+          "types": [
+            "infrastructure"
+          ]
+        },
+        "ddv-roastpit": {
+          "name": "Dust-Devil the roasting pit",
+          "w": 7.0,
+          "d": 7.0,
+          "h": 1.2,
+          "variants": 2,
+          "family": "misc",
+          "wealth": "poor",
+          "types": [
+            "industry"
+          ]
+        },
+        "ddv-remuda": {
+          "name": "Dust-Devil the remuda",
+          "w": 26.0,
+          "d": 26.0,
+          "h": 2.0,
+          "variants": 2,
+          "family": "misc",
+          "wealth": "poor",
+          "types": [
+            "farm"
+          ]
+        },
+        "ddv-forge": {
+          "name": "Dust-Devil the forge",
+          "w": 7.0,
+          "d": 6.0,
+          "h": 3.0,
+          "variants": 2,
+          "family": "misc",
+          "wealth": "poor",
+          "types": [
+            "industry"
+          ]
+        },
+        "ddv-trade": {
+          "name": "Dust-Devil the trade jacal",
+          "w": 7.0,
+          "d": 6.0,
+          "h": 3.2,
+          "variants": 2,
+          "family": "misc",
+          "wealth": "poor",
+          "types": [
+            "market"
+          ]
+        },
+        "ddv-handrock": {
+          "name": "Dust-Devil the hand rock",
+          "w": 6.0,
+          "d": 5.0,
+          "h": 3.2,
+          "variants": 2,
+          "family": "misc",
+          "wealth": "poor",
+          "types": [
+            "religious"
+          ]
+        },
+        "ddv-sweat": {
+          "name": "Dust-Devil a sweat lodge",
+          "w": 4.4,
+          "d": 4.4,
+          "h": 1.6,
+          "variants": 2,
+          "family": "misc",
+          "wealth": "poor",
+          "types": [
+            "religious"
+          ]
+        },
+        "ddv-dance": {
+          "name": "Dust-Devil the dance ground",
+          "w": 16.0,
+          "d": 16.0,
+          "h": 2.2,
+          "variants": 2,
+          "family": "misc",
+          "wealth": "poor",
+          "types": [
+            "religious"
+          ]
+        },
+        "ddv-hq-summer": {
+          "name": "Dust-Devil HQ at the Crows Table, summer",
+          "w": 86.0,
+          "d": 303.0,
+          "h": 9.0,
+          "variants": 2,
+          "family": "misc",
+          "wealth": "poor",
+          "types": [
+            "military"
+          ]
+        },
+        "ddv-hq-winter": {
+          "name": "Dust-Devil HQ at the Thorn, winter",
+          "w": 80.0,
+          "d": 282.0,
+          "h": 9.0,
+          "variants": 2,
+          "family": "misc",
+          "wealth": "poor",
+          "types": [
+            "military"
+          ]
+        }
+      },
+      "trades": {}
+    },
+    "highland-reivers": {
+      "id": "highland-reivers",
+      "name": "Red-Chalk Reivers (BF-04) Bastles, Peels, Code Pieces & Hold",
+      "culture": "rustic",
+      "lineage": "vernacular",
+      "pack": "highlands",
+      "defaultDoorH": 2.2,
+      "access": "ground",
+      "pieceCount": 6,
+      "tradeCount": 0,
+      "order": [
+        "rv_house_poor",
+        "rv_house_middle",
+        "rv_house_rich",
+        "rv_code",
+        "rv_lieup",
+        "rv_hold"
+      ],
+      "pieces": {
+        "rv_house_poor": {
+          "name": "Reivers' Shieling",
+          "w": 18.0,
+          "d": 12.0,
+          "h": 6.0,
+          "variants": 6,
+          "family": "Red-Chalk Reivers",
+          "wealth": "poor",
+          "types": [
+            "dwelling-single"
+          ]
+        },
+        "rv_house_middle": {
+          "name": "Reivers' Bastle",
+          "w": 18.0,
+          "d": 15.0,
+          "h": 10.0,
+          "variants": 6,
+          "family": "Red-Chalk Reivers",
+          "wealth": "middle",
+          "types": [
+            "dwelling-single"
+          ]
+        },
+        "rv_house_rich": {
+          "name": "Reivers' Half-Peel",
+          "w": 22.0,
+          "d": 15.0,
+          "h": 14.0,
+          "variants": 6,
+          "family": "Red-Chalk Reivers",
+          "wealth": "rich",
+          "types": [
+            "military"
+          ]
+        },
+        "rv_code": {
+          "name": "Reivers' Code and Camp Pieces",
+          "w": 24.0,
+          "d": 15.0,
+          "h": 8.0,
+          "variants": 16,
+          "family": "Red-Chalk Reivers",
+          "wealth": "civic",
+          "types": [
+            "landmark"
+          ]
+        },
+        "rv_lieup": {
+          "name": "Reivers' Lie-Up (Sub-Camp)",
+          "w": 46.0,
+          "d": 48.0,
+          "h": 8.0,
+          "variants": 3,
+          "family": "Red-Chalk Reivers",
+          "wealth": "civic",
+          "types": [
+            "military"
+          ]
+        },
+        "rv_hold": {
+          "name": "Red-Chalk Reivers' Hold",
+          "w": 380.0,
+          "d": 80.0,
+          "h": 24.0,
+          "variants": 5,
+          "family": "Red-Chalk Reivers",
+          "wealth": "civic",
+          "types": [
+            "military"
+          ]
+        }
+      },
+      "trades": {}
+    },
+    "lake-pirates": {
+      "id": "lake-pirates",
+      "name": "Lake Reavers (PF-07) & Bargewreckers (PF-08) Houses, Pieces & Coves",
+      "culture": "rustic",
+      "lineage": "vernacular",
+      "pack": "highlands",
+      "defaultDoorH": 2.2,
+      "access": "ground",
+      "pieceCount": 8,
+      "tradeCount": 0,
+      "order": [
+        "lr_house",
+        "bw_house",
+        "lr_piece",
+        "bw_piece",
+        "lr_cove",
+        "bw_cove",
+        "lr_post",
+        "bw_post"
+      ],
+      "pieces": {
+        "lr_house": {
+          "name": "Lake Reaver House",
+          "w": 24.0,
+          "d": 22.0,
+          "h": 10.0,
+          "variants": 4,
+          "family": "Lake Reavers",
+          "wealth": "middle",
+          "types": [
+            "dwelling-single"
+          ]
+        },
+        "bw_house": {
+          "name": "Bargewrecker House",
+          "w": 30.0,
+          "d": 28.0,
+          "h": 10.0,
+          "variants": 4,
+          "family": "Bargewreckers",
+          "wealth": "middle",
+          "types": [
+            "dwelling-single"
+          ]
+        },
+        "lr_piece": {
+          "name": "Lake Reavers Piece",
+          "w": 24.0,
+          "d": 34.0,
+          "h": 14.0,
+          "variants": 1,
+          "family": "Lake Reavers",
+          "wealth": "civic",
+          "types": [
+            "infrastructure"
+          ]
+        },
+        "bw_piece": {
+          "name": "Bargewreckers Piece",
+          "w": 24.0,
+          "d": 34.0,
+          "h": 14.0,
+          "variants": 1,
+          "family": "Bargewreckers",
+          "wealth": "civic",
+          "types": [
+            "infrastructure"
+          ]
+        },
+        "lr_cove": {
+          "name": "The Lake Reavers' cove",
+          "w": 140.0,
+          "d": 290.0,
+          "h": 20.0,
+          "variants": 4,
+          "family": "Lake Reavers",
+          "wealth": "civic",
+          "types": [
+            "military"
+          ]
+        },
+        "bw_cove": {
+          "name": "The Bargewreckers' hamlet",
+          "w": 140.0,
+          "d": 290.0,
+          "h": 20.0,
+          "variants": 4,
+          "family": "Bargewreckers",
+          "wealth": "civic",
+          "types": [
+            "military"
+          ]
+        },
+        "lr_post": {
+          "name": "A Lake Reaver skiff post",
+          "w": 380.0,
+          "d": 190.0,
+          "h": 12.0,
+          "variants": 2,
+          "family": "Lake Reavers",
+          "wealth": "civic",
+          "types": [
+            "military"
+          ]
+        },
+        "bw_post": {
+          "name": "A Bargewrecker reed post",
+          "w": 380.0,
+          "d": 190.0,
+          "h": 12.0,
+          "variants": 2,
+          "family": "Bargewreckers",
+          "wealth": "civic",
+          "types": [
+            "military"
+          ]
+        }
+      },
+      "trades": {}
+    },
+    "archmen": {
+      "id": "archmen",
+      "name": "Archmen (Ba-Aatzi) Rainforest, River & Lake Houses",
+      "culture": "archmen",
+      "lineage": "core_engine",
+      "pack": "archmen",
+      "defaultDoorH": 2.3,
+      "access": "ground",
+      "pieceCount": 17,
+      "tradeCount": 0,
+      "order": [
+        "am-strand-commoner",
+        "am-strand-lineage",
+        "am-strand-chief",
+        "am-laterite-commoner",
+        "am-laterite-lineage",
+        "am-laterite-chief",
+        "am-lake-commoner",
+        "am-lake-lineage",
+        "am-lake-chief",
+        "amf-great-house",
+        "amf-council-shade",
+        "amf-granaries",
+        "amf-platform-shrine",
+        "amf-flame-shrine",
+        "amf-canoe-shed",
+        "amf-greenstone",
+        "amf-refuge-mound"
+      ],
+      "pieces": {
+        "am-strand-commoner": {
+          "name": "Archmen cone house (commoner, strand)",
+          "w": 15.5,
+          "d": 16.5,
+          "h": 11.5,
+          "variants": 2,
+          "family": "misc",
+          "wealth": "poor",
+          "types": [
+            "dwelling-single"
+          ]
+        },
+        "am-strand-lineage": {
+          "name": "Archmen cone house (lineage, strand)",
+          "w": 16.5,
+          "d": 17.5,
+          "h": 12.5,
+          "variants": 2,
+          "family": "misc",
+          "wealth": "middle",
+          "types": [
+            "dwelling-single"
+          ]
+        },
+        "am-strand-chief": {
+          "name": "Archmen cone house (chief, strand)",
+          "w": 18.5,
+          "d": 19.5,
+          "h": 14.5,
+          "variants": 2,
+          "family": "misc",
+          "wealth": "rich",
+          "types": [
+            "dwelling-single"
+          ]
+        },
+        "am-laterite-commoner": {
+          "name": "Archmen compound (commoner, laterite)",
+          "w": 23.5,
+          "d": 24.5,
+          "h": 9.5,
+          "variants": 2,
+          "family": "misc",
+          "wealth": "poor",
+          "types": [
+            "dwelling-single"
+          ]
+        },
+        "am-laterite-lineage": {
+          "name": "Archmen compound (lineage, laterite)",
+          "w": 24.5,
+          "d": 25.5,
+          "h": 11.5,
+          "variants": 2,
+          "family": "misc",
+          "wealth": "middle",
+          "types": [
+            "dwelling-single"
+          ]
+        },
+        "am-laterite-chief": {
+          "name": "Archmen compound (chief, laterite)",
+          "w": 25.5,
+          "d": 26.5,
+          "h": 11.5,
+          "variants": 2,
+          "family": "misc",
+          "wealth": "rich",
+          "types": [
+            "dwelling-single"
+          ]
+        },
+        "am-lake-commoner": {
+          "name": "Archmen platform house (commoner, lake)",
+          "w": 17.0,
+          "d": 20.5,
+          "h": 10.0,
+          "variants": 2,
+          "family": "misc",
+          "wealth": "poor",
+          "types": [
+            "dwelling-single"
+          ]
+        },
+        "am-lake-lineage": {
+          "name": "Archmen platform house (lineage, lake)",
+          "w": 21.0,
+          "d": 23.5,
+          "h": 11.0,
+          "variants": 2,
+          "family": "misc",
+          "wealth": "middle",
+          "types": [
+            "dwelling-single"
+          ]
+        },
+        "am-lake-chief": {
+          "name": "Archmen platform house (chief, lake)",
+          "w": 26.0,
+          "d": 25.5,
+          "h": 11.0,
+          "variants": 2,
+          "family": "misc",
+          "wealth": "rich",
+          "types": [
+            "dwelling-single"
+          ]
+        },
+        "amf-great-house": {
+          "name": "Archmen chief's great house and its avenue",
+          "w": 17.0,
+          "d": 40.0,
+          "h": 19.0,
+          "variants": 2,
+          "family": "misc",
+          "wealth": 0.5,
+          "types": [
+            "civic"
+          ]
+        },
+        "amf-council-shade": {
+          "name": "Archmen council shade",
+          "w": 12.0,
+          "d": 9.5,
+          "h": 6.5,
+          "variants": 2,
+          "family": "misc",
+          "wealth": 0.5,
+          "types": [
+            "civic"
+          ]
+        },
+        "amf-granaries": {
+          "name": "Archmen granary group",
+          "w": 12.5,
+          "d": 12.5,
+          "h": 4.6,
+          "variants": 2,
+          "family": "misc",
+          "wealth": 0.5,
+          "types": [
+            "farm"
+          ]
+        },
+        "amf-platform-shrine": {
+          "name": "Archmen stepped platform shrine",
+          "w": 12.0,
+          "d": 15.0,
+          "h": 9.5,
+          "variants": 2,
+          "family": "misc",
+          "wealth": 0.5,
+          "types": [
+            "religious"
+          ]
+        },
+        "amf-flame-shrine": {
+          "name": "Archmen flame shrine at a hydrogen seep",
+          "w": 9.0,
+          "d": 9.0,
+          "h": 4.6,
+          "variants": 2,
+          "family": "misc",
+          "wealth": 0.5,
+          "types": [
+            "religious"
+          ]
+        },
+        "amf-canoe-shed": {
+          "name": "Archmen canoe shed",
+          "w": 14.0,
+          "d": 8.0,
+          "h": 6.0,
+          "variants": 2,
+          "family": "misc",
+          "wealth": 0.5,
+          "types": [
+            "industry"
+          ]
+        },
+        "amf-greenstone": {
+          "name": "Archmen greenstone workshop",
+          "w": 11.0,
+          "d": 10.5,
+          "h": 8.5,
+          "variants": 2,
+          "family": "misc",
+          "wealth": 0.5,
+          "types": [
+            "industry"
+          ]
+        },
+        "amf-refuge-mound": {
+          "name": "Archmen refuge mound",
+          "w": 22.0,
+          "d": 25.0,
+          "h": 10.0,
+          "variants": 2,
+          "family": "misc",
+          "wealth": 0.5,
+          "types": [
+            "infrastructure"
+          ]
+        }
+      },
+      "trades": {}
+    },
+    "hullfall": {
+      "id": "hullfall",
+      "name": "Hullfall Station-Crater Scrap Village (Dasri)",
+      "culture": "hullfall",
+      "lineage": "core_engine",
+      "pack": "hullfall",
+      "defaultDoorH": 2.3,
+      "access": "ground",
+      "pieceCount": 11,
+      "tradeCount": 0,
+      "order": [
+        "hlf-smith",
+        "hlf-hauler",
+        "hlf-buyers",
+        "hlf-forge",
+        "hlf-cutting",
+        "hlf-yard",
+        "hlf-well",
+        "hlf-rib",
+        "hlf-sealed",
+        "hlf-overhang",
+        "hlf-wall"
+      ],
+      "pieces": {
+        "hlf-smith": {
+          "name": "Hullfall a smith family house",
+          "w": 14.0,
+          "d": 12.0,
+          "h": 5.2,
+          "variants": 2,
+          "family": "misc",
+          "wealth": "poor",
+          "types": [
+            "dwelling-single",
+            "industry"
+          ]
+        },
+        "hlf-hauler": {
+          "name": "Hullfall a hauler house",
+          "w": 7.0,
+          "d": 7.0,
+          "h": 3.4,
+          "variants": 2,
+          "family": "misc",
+          "wealth": "poor",
+          "types": [
+            "dwelling-single"
+          ]
+        },
+        "hlf-buyers": {
+          "name": "Hullfall the Izani buyers house",
+          "w": 13.0,
+          "d": 10.0,
+          "h": 5.6,
+          "variants": 2,
+          "family": "misc",
+          "wealth": "middle",
+          "types": [
+            "market",
+            "shop"
+          ]
+        },
+        "hlf-forge": {
+          "name": "Hullfall the cutting forge",
+          "w": 12.0,
+          "d": 9.0,
+          "h": 6.0,
+          "variants": 2,
+          "family": "misc",
+          "wealth": "poor",
+          "types": [
+            "industry"
+          ]
+        },
+        "hlf-cutting": {
+          "name": "Hullfall the cutting ground",
+          "w": 18.0,
+          "d": 12.0,
+          "h": 3.2,
+          "variants": 2,
+          "family": "misc",
+          "wealth": "poor",
+          "types": [
+            "industry"
+          ]
+        },
+        "hlf-yard": {
+          "name": "Hullfall the loading yard",
+          "w": 20.0,
+          "d": 14.0,
+          "h": 3.6,
+          "variants": 2,
+          "family": "misc",
+          "wealth": "poor",
+          "types": [
+            "industry",
+            "infrastructure"
+          ]
+        },
+        "hlf-well": {
+          "name": "Hullfall the deep well",
+          "w": 10.0,
+          "d": 10.0,
+          "h": 5.4,
+          "variants": 2,
+          "family": "misc",
+          "wealth": "poor",
+          "types": [
+            "infrastructure"
+          ]
+        },
+        "hlf-rib": {
+          "name": "Hullfall the rib gate",
+          "w": 34.0,
+          "d": 10.0,
+          "h": 24.0,
+          "variants": 2,
+          "family": "misc",
+          "wealth": "poor",
+          "types": [
+            "infrastructure"
+          ]
+        },
+        "hlf-sealed": {
+          "name": "Hullfall the sealed compartment",
+          "w": 30.0,
+          "d": 16.0,
+          "h": 26.0,
+          "variants": 2,
+          "family": "misc",
+          "wealth": "poor",
+          "types": [
+            "religious"
+          ]
+        },
+        "hlf-overhang": {
+          "name": "Hullfall a hull plate overhang",
+          "w": 66.0,
+          "d": 52.0,
+          "h": 40.0,
+          "variants": 2,
+          "family": "misc",
+          "wealth": "poor",
+          "types": [
+            "dwelling-multi",
+            "industry"
+          ]
+        },
+        "hlf-wall": {
+          "name": "Hullfall, a stretch of the crater wall",
+          "w": 292.0,
+          "d": 143.0,
+          "h": 46.0,
+          "variants": 2,
+          "family": "misc",
+          "wealth": "poor",
+          "types": [
+            "dwelling-multi",
+            "industry"
+          ]
+        }
+      },
+      "trades": {}
+    },
+    "glass-eaters": {
+      "id": "glass-eaters",
+      "name": "Glass-Eaters (BF-06) Frontier Outlaw Houses & HQ",
+      "culture": "yuni",
+      "lineage": "yuni",
+      "pack": "yuni",
+      "defaultDoorH": 2.2,
+      "access": "ground",
+      "pieceCount": 19,
+      "tradeCount": 0,
+      "order": [
+        "yu_ge_poor",
+        "yu_ge_middle",
+        "yu_ge_rich",
+        "yu_ge_gatewall",
+        "yu_ge_booth",
+        "yu_ge_vault",
+        "yu_ge_cages",
+        "yu_ge_retort",
+        "yu_ge_kiln",
+        "yu_ge_magazine",
+        "yu_ge_sulfur",
+        "yu_ge_camp_chief",
+        "yu_ge_camp_tent",
+        "yu_ge_camp_leanto",
+        "yu_ge_camp_cache",
+        "yu_ge_camp_still",
+        "yu_ge_camp_cairn",
+        "yu_ge_camp_mounts",
+        "yu_ge_tribute"
+      ],
+      "pieces": {
+        "yu_ge_poor": {
+          "name": "Glass-Eaters: a raider's house",
+          "w": 14.4,
+          "d": 13.2,
+          "h": 5.0,
+          "variants": 8,
+          "family": "glass-eaters",
+          "wealth": 0.15,
+          "types": [
+            "dwelling-single"
+          ]
+        },
+        "yu_ge_middle": {
+          "name": "Glass-Eaters: an apprentice's or a lieutenant's house",
+          "w": 16.8,
+          "d": 15.6,
+          "h": 8.0,
+          "variants": 8,
+          "family": "glass-eaters",
+          "wealth": 0.45,
+          "types": [
+            "dwelling-single"
+          ]
+        },
+        "yu_ge_rich": {
+          "name": "Glass-Eaters: Cracked Davo's tower",
+          "w": 20.4,
+          "d": 18.0,
+          "h": 9.0,
+          "variants": 8,
+          "family": "glass-eaters",
+          "wealth": 0.8,
+          "types": [
+            "dwelling-single"
+          ]
+        },
+        "yu_ge_gatewall": {
+          "name": "Glass-Eaters: the gate wall across the slot",
+          "w": 14.4,
+          "d": 3.6,
+          "h": 5.0,
+          "variants": 1,
+          "family": "glass-eaters",
+          "wealth": 0.5,
+          "types": [
+            "defence"
+          ]
+        },
+        "yu_ge_booth": {
+          "name": "Glass-Eaters: the fence's booth",
+          "w": 4.8,
+          "d": 5.4,
+          "h": 3.6,
+          "variants": 1,
+          "family": "glass-eaters",
+          "wealth": 0.5,
+          "types": [
+            "shop"
+          ]
+        },
+        "yu_ge_vault": {
+          "name": "Glass-Eaters: the vault door in the rock",
+          "w": 6.0,
+          "d": 3.6,
+          "h": 5.0,
+          "variants": 1,
+          "family": "glass-eaters",
+          "wealth": 0.5,
+          "types": [
+            "store"
+          ]
+        },
+        "yu_ge_cages": {
+          "name": "Glass-Eaters: the captives' cages",
+          "w": 9.6,
+          "d": 3.6,
+          "h": 3.2,
+          "variants": 1,
+          "family": "glass-eaters",
+          "wealth": 0.5,
+          "types": [
+            "prison"
+          ]
+        },
+        "yu_ge_retort": {
+          "name": "Glass-Eaters: the retort row",
+          "w": 12.0,
+          "d": 5.4,
+          "h": 5.2,
+          "variants": 1,
+          "family": "glass-eaters",
+          "wealth": 0.5,
+          "types": [
+            "workshop"
+          ]
+        },
+        "yu_ge_kiln": {
+          "name": "Glass-Eaters: the kiln yard",
+          "w": 9.6,
+          "d": 7.2,
+          "h": 4.2,
+          "variants": 1,
+          "family": "glass-eaters",
+          "wealth": 0.5,
+          "types": [
+            "workshop"
+          ]
+        },
+        "yu_ge_magazine": {
+          "name": "Glass-Eaters: the naphtha magazine and its cistern",
+          "w": 14.4,
+          "d": 9.6,
+          "h": 3.4,
+          "variants": 1,
+          "family": "glass-eaters",
+          "wealth": 0.5,
+          "types": [
+            "store"
+          ]
+        },
+        "yu_ge_sulfur": {
+          "name": "Glass-Eaters: the sulfur shed",
+          "w": 7.2,
+          "d": 4.8,
+          "h": 3.4,
+          "variants": 1,
+          "family": "glass-eaters",
+          "wealth": 0.5,
+          "types": [
+            "store"
+          ]
+        },
+        "yu_ge_camp_chief": {
+          "name": "Glass-Eaters: sub-camp: the lieutenant's tent",
+          "w": 5.0,
+          "d": 4.5,
+          "h": 2.8,
+          "variants": 1,
+          "family": "glass-eaters",
+          "wealth": 0.5,
+          "types": [
+            "dwelling-single"
+          ]
+        },
+        "yu_ge_camp_tent": {
+          "name": "Glass-Eaters: sub-camp: a sleeping tent",
+          "w": 3.5,
+          "d": 3.0,
+          "h": 2.2,
+          "variants": 1,
+          "family": "glass-eaters",
+          "wealth": 0.5,
+          "types": [
+            "dwelling-single"
+          ]
+        },
+        "yu_ge_camp_leanto": {
+          "name": "Glass-Eaters: sub-camp: a lean-to over bedrolls",
+          "w": 3.2,
+          "d": 2.4,
+          "h": 1.8,
+          "variants": 1,
+          "family": "glass-eaters",
+          "wealth": 0.5,
+          "types": [
+            "dwelling-single"
+          ]
+        },
+        "yu_ge_camp_cache": {
+          "name": "Glass-Eaters: sub-camp: the loot cache under hides",
+          "w": 3.0,
+          "d": 3.0,
+          "h": 1.6,
+          "variants": 1,
+          "family": "glass-eaters",
+          "wealth": 0.5,
+          "types": [
+            "store"
+          ]
+        },
+        "yu_ge_camp_still": {
+          "name": "Glass-Eaters: sub-camp: the still cart",
+          "w": 2.4,
+          "d": 4.5,
+          "h": 2.6,
+          "variants": 1,
+          "family": "glass-eaters",
+          "wealth": 0.5,
+          "types": [
+            "workshop"
+          ]
+        },
+        "yu_ge_camp_cairn": {
+          "name": "Glass-Eaters: sub-camp: the toll cairn",
+          "w": 2.0,
+          "d": 2.0,
+          "h": 2.4,
+          "variants": 1,
+          "family": "glass-eaters",
+          "wealth": 0.5,
+          "types": [
+            "shrine"
+          ]
+        },
+        "yu_ge_camp_mounts": {
+          "name": "Glass-Eaters: sub-camp: the mount line",
+          "w": 12.0,
+          "d": 6.0,
+          "h": 1.6,
+          "variants": 1,
+          "family": "glass-eaters",
+          "wealth": 0.5,
+          "types": [
+            "stable"
+          ]
+        },
+        "yu_ge_tribute": {
+          "name": "Glass-Eaters: the tribute cairn",
+          "w": 3.0,
+          "d": 3.0,
+          "h": 3.6,
+          "variants": 1,
+          "family": "glass-eaters",
+          "wealth": 0.5,
+          "types": [
+            "shrine"
+          ]
+        }
+      },
+      "trades": {}
+    },
+    "xanadu-bandits": {
+      "id": "xanadu-bandits",
+      "name": "Black Ninth Bandit Camp (Xanadu, BF-11)",
       "culture": "xanadu",
       "lineage": "xanadu",
       "pack": "xanadu",
       "defaultDoorH": 2.4,
       "access": "ground",
-      "pieceCount": 73,
+      "pieceCount": 21,
       "tradeCount": 0,
       "order": [
-        "xa_farmhouse",
-        "xa_dairy",
-        "xa_monastery",
-        "xa_grand_temple",
-        "xa_pleasure_dome",
-        "xa_guild_mine",
-        "xa_guild_gold",
-        "xa_guild_alch",
-        "xa_guild_mason",
-        "xa_gate",
-        "xa_arena",
-        "xa_amphitheatre",
-        "xa_grand_bath",
-        "xa_rill",
-        "xa_rill_bend",
-        "xa_rill_cross",
-        "xa_rill_pool",
-        "xa_rill_fountain",
-        "xa_rill_step",
-        "xa_rill_ramp",
-        "xa_rill_cascade",
-        "xa_rill_fall",
-        "xa_rill_tee",
-        "xa_rill_jets",
-        "xa_rill_weir",
-        "xa_star_court",
-        "xa_plunge_pool",
-        "xa_lily_pond",
-        "xa_cactus_court",
-        "xa_pergola",
-        "xa_brick_court",
-        "xa_kiosk",
-        "xa_vault_pavilion",
-        "xa_bath_pool",
-        "xa_gate_fall",
-        "xa_parterre",
-        "xa_guild_spicer",
-        "xa_prison",
-        "xa_ice_cave",
-        "xa_pleasure_dome_bay",
-        "xa_serai",
-        "xa_rich_a_palopo",
-        "xa_shops_palopo",
-        "xa_temple_palopo",
-        "xa_andean_rich_palopo",
-        "xa_mole_run",
-        "xa_harbour_warehouse",
-        "xa_garden_wall",
-        "xa_mid_a_badgir",
-        "xa_rich_a_badgir",
-        "xa_rich_c_badgir",
-        "xa_house_turk_a_badgir",
-        "xa_monastery_white",
-        "xa_lacquer_works",
-        "xa_mint_hall",
-        "xa_assessors_hall",
-        "xa_treasury",
-        "xa_grand_temple_gold",
-        "xa_monastery_violet",
-        "xa_beast_stable",
-        "xa_poor_d",
-        "xa_mid_d",
-        "xa_rich_d",
-        "xa_lhakhang",
-        "xa_stupa",
-        "xa_wheel_house",
-        "xa_garden_walk",
-        "xa_garden_beds",
-        "xa_planters",
-        "xa_garden_gate",
-        "xa_screen_wall",
-        "xa_baradari",
-        "xa_stepped_tank"
+        "xa_xb_raider",
+        "xa_xb_sworn",
+        "xa_xb_ninth",
+        "xa_xb_tower",
+        "xb_gate",
+        "xb_wheelhouse",
+        "xb_cages",
+        "xb_forge",
+        "xb_corral",
+        "xb_lhato",
+        "xb_bazaar",
+        "xb_cistern",
+        "xb_tally",
+        "xb_court",
+        "xb_ropes",
+        "xb_hidden",
+        "xb_smoke",
+        "xa_xb_hq",
+        "xa_xb_dojo",
+        "xa_xb_range",
+        "xa_xb_monastery"
       ],
       "pieces": {
-        "xa_farmhouse": {
-          "name": "Farmstead",
-          "w": 30.0,
-          "d": 26.0,
-          "h": 10.0,
-          "variants": 5,
-          "family": "Farms and mills",
-          "wealth": "poor",
-          "types": [
-            "farm",
-            "single-family dwelling"
-          ],
-          "fw": 24.0,
-          "fd": 20.0
-        },
-        "xa_dairy": {
-          "name": "Dairy",
-          "w": 10.0,
-          "d": 7.0,
-          "h": 4.6,
-          "variants": 5,
-          "family": "Farms and mills",
-          "wealth": "poor",
-          "types": [
-            "farm",
-            "industry"
-          ],
-          "fw": 9.0,
-          "fd": 7.0
-        },
-        "xa_monastery": {
-          "name": "Monastery",
-          "w": 50.0,
-          "d": 50.0,
-          "h": 22.0,
-          "variants": 3,
-          "family": "Sacred",
-          "wealth": "civic",
-          "types": [
-            "religious",
-            "multi-family dwelling"
-          ],
-          "fw": 44.0,
-          "fd": 44.0
-        },
-        "xa_grand_temple": {
-          "name": "Grand Temple",
-          "w": 60.0,
-          "d": 64.0,
-          "h": 42.0,
-          "variants": 3,
-          "family": "Sacred",
-          "wealth": "civic",
-          "types": [
-            "religious",
-            "civic"
-          ],
-          "fw": 52.0,
-          "fd": 42.0
-        },
-        "xa_pleasure_dome": {
-          "name": "Garden Pleasure Dome",
-          "w": 106.0,
-          "d": 112.0,
-          "h": 50.0,
-          "variants": 3,
-          "family": "The Sultan",
-          "wealth": "civic",
-          "types": [
-            "civic"
-          ],
-          "fw": 105.0,
-          "fd": 110.0
-        },
-        "xa_guild_mine": {
-          "name": "Miners' Guild",
-          "w": 34.0,
-          "d": 30.0,
-          "h": 15.0,
-          "variants": 3,
-          "family": "Guilds",
-          "wealth": "civic",
-          "types": [
-            "civic",
-            "industry"
-          ],
-          "fw": 16.0,
-          "fd": 12.0
-        },
-        "xa_guild_gold": {
-          "name": "Goldsmiths' Guild",
-          "w": 30.0,
-          "d": 24.0,
-          "h": 20.0,
-          "variants": 3,
-          "family": "Guilds",
-          "wealth": "civic",
-          "types": [
-            "civic",
-            "industry"
-          ],
-          "fw": 15.0,
-          "fd": 12.0
-        },
-        "xa_guild_alch": {
-          "name": "Alchemists' Guild",
-          "w": 30.0,
-          "d": 22.0,
-          "h": 19.0,
-          "variants": 3,
-          "family": "Guilds",
-          "wealth": "civic",
-          "types": [
-            "civic",
-            "industry"
-          ],
-          "fw": 13.0,
-          "fd": 10.0
-        },
-        "xa_guild_mason": {
-          "name": "Masons' Guild",
-          "w": 34.0,
-          "d": 28.0,
-          "h": 16.0,
-          "variants": 3,
-          "family": "Guilds",
-          "wealth": "civic",
-          "types": [
-            "civic",
-            "industry"
-          ],
-          "fw": 17.0,
-          "fd": 12.0
-        },
-        "xa_gate": {
-          "name": "City gate",
-          "w": 38.0,
-          "d": 26.0,
-          "h": 20.0,
-          "variants": 3,
-          "family": "Military",
-          "wealth": "civic",
-          "types": [
-            "military",
-            "infrastructure"
-          ],
-          "fw": 30.0,
-          "fd": 8.0
-        },
-        "xa_arena": {
-          "name": "Arena",
-          "w": 58.0,
-          "d": 64.0,
-          "h": 19.0,
-          "variants": 3,
-          "family": "Public",
-          "wealth": "civic",
-          "types": [
-            "civic"
-          ],
-          "fw": 50.0,
-          "fd": 50.0
-        },
-        "xa_amphitheatre": {
-          "name": "Amphitheatre",
-          "w": 58.0,
-          "d": 46.0,
-          "h": 15.0,
-          "variants": 3,
-          "family": "Public",
-          "wealth": "civic",
-          "types": [
-            "civic"
-          ],
-          "fw": 50.0,
-          "fd": 40.0
-        },
-        "xa_grand_bath": {
-          "name": "Grand Baths",
-          "w": 62.0,
-          "d": 88.0,
-          "h": 26.0,
-          "variants": 3,
-          "family": "Public",
-          "wealth": "civic",
-          "types": [
-            "religious",
-            "infrastructure"
-          ],
-          "fw": 44.0,
-          "fd": 82.0
-        },
-        "xa_rill": {
-          "name": "Rill (straight)",
-          "w": 8.0,
-          "d": 8.0,
-          "h": 2.0,
-          "variants": 3,
-          "family": "Water",
-          "wealth": "civic",
-          "types": [
-            "infrastructure"
-          ],
-          "fw": 8.0,
-          "fd": 8.0
-        },
-        "xa_rill_bend": {
-          "name": "Rill (bend)",
-          "w": 8.0,
-          "d": 8.0,
-          "h": 2.0,
-          "variants": 3,
-          "family": "Water",
-          "wealth": "civic",
-          "types": [
-            "infrastructure"
-          ],
-          "fw": 8.0,
-          "fd": 8.0
-        },
-        "xa_rill_cross": {
-          "name": "Rill (cross)",
-          "w": 8.0,
-          "d": 8.0,
-          "h": 2.0,
-          "variants": 3,
-          "family": "Water",
-          "wealth": "civic",
-          "types": [
-            "infrastructure"
-          ],
-          "fw": 8.0,
-          "fd": 8.0
-        },
-        "xa_rill_pool": {
-          "name": "Rill (pool cap)",
-          "w": 8.0,
-          "d": 8.0,
-          "h": 2.0,
-          "variants": 3,
-          "family": "Water",
-          "wealth": "civic",
-          "types": [
-            "infrastructure"
-          ],
-          "fw": 8.0,
-          "fd": 8.0
-        },
-        "xa_rill_fountain": {
-          "name": "Rill (fountain cap)",
-          "w": 8.0,
-          "d": 8.0,
-          "h": 2.0,
-          "variants": 3,
-          "family": "Water",
-          "wealth": "civic",
-          "types": [
-            "infrastructure"
-          ],
-          "fw": 8.0,
-          "fd": 8.0
-        },
-        "xa_rill_step": {
-          "name": "Rill step (1.5 m)",
-          "w": 8.0,
-          "d": 8.0,
-          "h": 3.5,
-          "variants": 3,
-          "family": "Water — slopes",
-          "wealth": "civic",
-          "types": [
-            "infrastructure"
-          ],
-          "fw": 8.0,
-          "fd": 8.0
-        },
-        "xa_rill_ramp": {
-          "name": "Rill ramp (1.5 m)",
-          "w": 8.0,
-          "d": 8.0,
-          "h": 3.5,
-          "variants": 3,
-          "family": "Water — slopes",
-          "wealth": "civic",
-          "types": [
-            "infrastructure"
-          ],
-          "fw": 8.0,
-          "fd": 8.0
-        },
-        "xa_rill_cascade": {
-          "name": "Rill cascade (3 m)",
-          "w": 8.0,
-          "d": 8.0,
-          "h": 5.0,
-          "variants": 3,
-          "family": "Water — slopes",
-          "wealth": "civic",
-          "types": [
-            "infrastructure"
-          ],
-          "fw": 8.0,
-          "fd": 8.0
-        },
-        "xa_rill_fall": {
-          "name": "Rill waterfall (4 m)",
-          "w": 8.0,
-          "d": 8.0,
-          "h": 6.0,
-          "variants": 3,
-          "family": "Water — slopes",
-          "wealth": "civic",
-          "types": [
-            "infrastructure"
-          ],
-          "fw": 8.0,
-          "fd": 8.0
-        },
-        "xa_rill_tee": {
-          "name": "Rill T-junction",
-          "w": 8.0,
-          "d": 8.0,
-          "h": 4.0,
-          "variants": 3,
-          "family": "Garden tiles",
-          "wealth": "civic",
-          "types": [
-            "infrastructure",
-            "religious"
-          ],
-          "fw": 8.0,
-          "fd": 8.0
-        },
-        "xa_rill_jets": {
-          "name": "Jet allée",
-          "w": 8.0,
-          "d": 8.0,
-          "h": 4.0,
-          "variants": 3,
-          "family": "Garden tiles",
-          "wealth": "civic",
-          "types": [
-            "infrastructure",
-            "religious"
-          ],
-          "fw": 8.0,
-          "fd": 8.0
-        },
-        "xa_rill_weir": {
-          "name": "Weir terrace (1 m)",
-          "w": 8.0,
-          "d": 8.0,
-          "h": 5.0,
-          "variants": 3,
-          "family": "Water — slopes",
-          "wealth": "civic",
-          "types": [
-            "infrastructure",
-            "religious"
-          ],
-          "fw": 8.0,
-          "fd": 8.0
-        },
-        "xa_star_court": {
-          "name": "Star basin court",
-          "w": 8.0,
-          "d": 8.0,
-          "h": 4.0,
-          "variants": 3,
-          "family": "Garden tiles",
-          "wealth": "civic",
-          "types": [
-            "infrastructure",
-            "religious"
-          ],
-          "fw": 8.0,
-          "fd": 8.0
-        },
-        "xa_plunge_pool": {
-          "name": "Tiled plunge pool",
-          "w": 8.0,
-          "d": 8.0,
-          "h": 4.0,
-          "variants": 3,
-          "family": "Garden tiles",
-          "wealth": "civic",
-          "types": [
-            "infrastructure",
-            "religious"
-          ],
-          "fw": 8.0,
-          "fd": 8.0
-        },
-        "xa_lily_pond": {
-          "name": "Lily pond",
-          "w": 8.0,
-          "d": 8.0,
-          "h": 4.0,
-          "variants": 3,
-          "family": "Garden tiles",
-          "wealth": "civic",
-          "types": [
-            "infrastructure",
-            "religious"
-          ],
-          "fw": 8.0,
-          "fd": 8.0
-        },
-        "xa_cactus_court": {
-          "name": "Cactus court",
-          "w": 8.0,
-          "d": 8.0,
-          "h": 4.0,
-          "variants": 3,
-          "family": "Garden tiles",
-          "wealth": "civic",
-          "types": [
-            "infrastructure",
-            "religious"
-          ],
-          "fw": 8.0,
-          "fd": 8.0
-        },
-        "xa_pergola": {
-          "name": "Pergola walk",
-          "w": 8.0,
-          "d": 8.0,
-          "h": 4.0,
-          "variants": 3,
-          "family": "Garden tiles",
-          "wealth": "civic",
-          "types": [
-            "infrastructure",
-            "religious"
-          ],
-          "fw": 8.0,
-          "fd": 8.0
-        },
-        "xa_brick_court": {
-          "name": "Brick court",
-          "w": 8.0,
-          "d": 8.0,
-          "h": 4.0,
-          "variants": 3,
-          "family": "Garden tiles",
-          "wealth": "civic",
-          "types": [
-            "infrastructure",
-            "religious"
-          ],
-          "fw": 8.0,
-          "fd": 8.0
-        },
-        "xa_kiosk": {
-          "name": "Garden kiosk",
-          "w": 8.0,
-          "d": 8.0,
-          "h": 4.0,
-          "variants": 3,
-          "family": "Garden tiles",
-          "wealth": "civic",
-          "types": [
-            "infrastructure",
-            "religious"
-          ],
-          "fw": 8.0,
-          "fd": 8.0
-        },
-        "xa_vault_pavilion": {
-          "name": "Painted-vault pavilion",
-          "w": 8.0,
-          "d": 8.0,
-          "h": 7.0,
-          "variants": 3,
-          "family": "Garden tiles",
-          "wealth": "civic",
-          "types": [
-            "infrastructure",
-            "religious"
-          ],
-          "fw": 8.0,
-          "fd": 8.0
-        },
-        "xa_bath_pool": {
-          "name": "Bath pool",
-          "w": 8.0,
-          "d": 8.0,
-          "h": 6.0,
-          "variants": 3,
-          "family": "Garden tiles",
-          "wealth": "civic",
-          "types": [
-            "infrastructure",
-            "religious"
-          ],
-          "fw": 8.0,
-          "fd": 8.0
-        },
-        "xa_gate_fall": {
-          "name": "Gate waterfall (4 m)",
-          "w": 8.0,
-          "d": 8.0,
-          "h": 14.0,
-          "variants": 3,
-          "family": "Water — slopes",
-          "wealth": "civic",
-          "types": [
-            "infrastructure",
-            "religious"
-          ],
-          "fw": 8.0,
-          "fd": 8.0
-        },
-        "xa_parterre": {
-          "name": "Parterre",
-          "w": 8.0,
-          "d": 8.0,
-          "h": 5.0,
-          "variants": 3,
-          "family": "Garden tiles",
-          "wealth": "civic",
-          "types": [
-            "infrastructure",
-            "religious"
-          ],
-          "fw": 8.0,
-          "fd": 8.0
-        },
-        "xa_guild_spicer": {
-          "name": "Spicers' Guild",
-          "w": 54.0,
-          "d": 40.0,
-          "h": 24.0,
-          "variants": 3,
-          "family": "Guilds",
-          "wealth": "civic",
-          "types": [
-            "civic",
-            "industry"
-          ],
-          "fw": 24.0,
-          "fd": 17.0
-        },
-        "xa_prison": {
-          "name": "The prison",
-          "w": 40.0,
-          "d": 30.0,
-          "h": 26.0,
-          "variants": 3,
-          "family": "Military",
-          "wealth": "civic",
-          "types": [
-            "military",
-            "civic"
-          ],
-          "fw": 36.0,
-          "fd": 14.0
-        },
-        "xa_ice_cave": {
-          "name": "The Caves of Ice",
-          "w": 30.0,
-          "d": 32.0,
+        "xa_xb_raider": {
+          "name": "Black Ninth raider house",
+          "w": 17.0,
+          "d": 12.0,
           "h": 12.0,
-          "variants": 3,
-          "family": "Sacred",
-          "wealth": "civic",
-          "types": [
-            "religious",
-            "infrastructure"
-          ],
-          "fw": 24.0,
-          "fd": 26.0
-        },
-        "xa_pleasure_dome_bay": {
-          "name": "Pleasure Dome of the Bay",
-          "w": 76.0,
-          "d": 90.0,
-          "h": 44.0,
-          "variants": 3,
-          "family": "The Sultan",
-          "wealth": "civic",
-          "types": [
-            "civic"
-          ],
-          "fw": 56.0,
-          "fd": 56.0
-        },
-        "xa_serai": {
-          "name": "Caravanserai",
-          "w": 46.0,
-          "d": 46.0,
-          "h": 12.0,
-          "variants": 3,
-          "family": "Lake trades",
-          "wealth": "middle",
-          "types": [
-            "tavern/inn",
-            "market/shop"
-          ],
-          "fw": 41.0,
-          "fd": 41.0
-        },
-        "xa_rich_a_palopo": {
-          "name": "Manor (Palopó paint)",
-          "w": 26.0,
-          "d": 30.0,
-          "h": 19.0,
-          "variants": 5,
-          "family": "Palopó paint",
-          "wealth": "rich",
-          "types": [
-            "single-family dwelling"
-          ],
-          "fw": 19.0,
-          "fd": 14.0
-        },
-        "xa_shops_palopo": {
-          "name": "Bazaar row (Palopó paint)",
-          "w": 22.0,
-          "d": 16.0,
-          "h": 9.0,
-          "variants": 5,
-          "family": "Palopó paint",
-          "wealth": "middle",
-          "types": [
-            "market/shop",
-            "multi-family dwelling"
-          ],
-          "fw": 20.24,
-          "fd": 14.72
-        },
-        "xa_temple_palopo": {
-          "name": "Temple (Palopó paint)",
-          "w": 34.0,
-          "d": 32.0,
-          "h": 19.0,
-          "variants": 3,
-          "family": "Palopó paint",
-          "wealth": "civic",
-          "types": [
-            "religious"
-          ],
-          "fw": 31.28,
-          "fd": 29.44
-        },
-        "xa_andean_rich_palopo": {
-          "name": "Cholet palace (Palopó paint)",
-          "w": 26.0,
-          "d": 20.0,
-          "h": 32.0,
-          "variants": 5,
-          "family": "Palopó paint",
-          "wealth": "rich",
-          "types": [
-            "multi-family dwelling",
-            "tavern/inn"
-          ],
-          "fw": 16.6,
-          "fd": 13.6
-        },
-        "xa_mole_run": {
-          "name": "Mole",
-          "w": 34.0,
-          "d": 16.0,
-          "h": 4.0,
-          "variants": 3,
-          "family": "Dockyard",
-          "wealth": "civic",
-          "types": [
-            "infrastructure"
-          ],
-          "fw": 34.0,
-          "fd": 16.0
-        },
-        "xa_harbour_warehouse": {
-          "name": "Harbour warehouse",
-          "w": 33.0,
-          "d": 24.0,
-          "h": 15.0,
-          "variants": 5,
-          "family": "Dockyard",
-          "wealth": "middle",
-          "types": [
-            "industry",
-            "market/shop"
-          ],
-          "fw": 31.0,
-          "fd": 20.0
-        },
-        "xa_garden_wall": {
-          "name": "Garden wall",
-          "w": 9.0,
-          "d": 1.0,
-          "h": 3.2,
-          "variants": 2,
-          "family": "Garden tiles",
-          "wealth": "civic",
-          "types": [
-            "infrastructure"
-          ],
-          "fw": 8.0,
-          "fd": 0.7
-        },
-        "xa_mid_a_badgir": {
-          "name": "Town house (wind-catcher)",
-          "w": 14.0,
-          "d": 14.0,
-          "h": 16.0,
-          "variants": 5,
-          "family": "Housing — middle",
-          "wealth": "middle",
-          "types": [
-            "single-family dwelling"
-          ],
-          "fw": 10.0,
-          "fd": 9.4
-        },
-        "xa_rich_a_badgir": {
-          "name": "Manor (wind-catcher)",
-          "w": 26.0,
-          "d": 30.0,
-          "h": 21.0,
-          "variants": 5,
-          "family": "Housing — rich",
-          "wealth": "rich",
-          "types": [
-            "single-family dwelling"
-          ],
-          "fw": 19.0,
-          "fd": 14.0
-        },
-        "xa_rich_c_badgir": {
-          "name": "Merchant's konak (wind-catcher)",
-          "w": 32.0,
-          "d": 18.0,
-          "h": 17.0,
-          "variants": 5,
-          "family": "Housing — rich",
-          "wealth": "rich",
+          "variants": 8,
+          "family": "Black Ninth camp houses (modular) - raider",
+          "wealth": "poor",
           "types": [
             "single-family dwelling"
           ],
           "fw": 16.0,
-          "fd": 12.0
+          "fd": 11.0
         },
-        "xa_house_turk_a_badgir": {
-          "name": "Konak (wind-catcher)",
-          "w": 22.0,
-          "d": 20.0,
-          "h": 14.0,
-          "variants": 5,
-          "family": "Housing — middle",
+        "xa_xb_sworn": {
+          "name": "Black Ninth sworn house",
+          "w": 17.0,
+          "d": 12.0,
+          "h": 12.0,
+          "variants": 8,
+          "family": "Black Ninth camp houses (modular) - sworn",
           "wealth": "middle",
           "types": [
             "single-family dwelling"
           ],
-          "fw": 13.4,
-          "fd": 10.4
+          "fw": 16.0,
+          "fd": 11.0
         },
-        "xa_monastery_white": {
-          "name": "Monastery (the White Monastery)",
-          "w": 50.0,
-          "d": 50.0,
-          "h": 22.0,
-          "variants": 3,
-          "family": "Sacred",
-          "wealth": "civic",
-          "types": [
-            "religious",
-            "multi-family dwelling"
-          ],
-          "fw": 44.0,
-          "fd": 44.0
-        },
-        "xa_lacquer_works": {
-          "name": "Lacquer workshop",
-          "w": 22.0,
-          "d": 18.0,
-          "h": 7.5,
-          "variants": 2,
-          "family": "Works",
-          "wealth": "middle",
-          "types": [
-            "industry"
-          ],
-          "fw": 20.0,
-          "fd": 16.0
-        },
-        "xa_mint_hall": {
-          "name": "The Sultan's Mint",
-          "w": 36.0,
-          "d": 28.0,
-          "h": 18.0,
-          "variants": 3,
-          "family": "Gihon",
-          "wealth": "civic",
-          "types": [
-            "industry",
-            "civic"
-          ],
-          "fw": 32.0,
-          "fd": 26.0
-        },
-        "xa_assessors_hall": {
-          "name": "The assessors' hall",
-          "w": 32.0,
-          "d": 32.0,
-          "h": 24.0,
-          "variants": 3,
-          "family": "Gihon",
-          "wealth": "civic",
-          "types": [
-            "civic"
-          ],
-          "fw": 28.0,
-          "fd": 28.0
-        },
-        "xa_treasury": {
-          "name": "The treasury",
-          "w": 26.0,
-          "d": 24.0,
-          "h": 15.0,
-          "variants": 3,
-          "family": "Gihon",
-          "wealth": "civic",
-          "types": [
-            "civic"
-          ],
-          "fw": 22.0,
-          "fd": 22.0
-        },
-        "xa_grand_temple_gold": {
-          "name": "Grand Temple (Gihon's, in gold and opal)",
-          "w": 60.0,
-          "d": 64.0,
-          "h": 42.0,
-          "variants": 3,
-          "family": "Gihon",
-          "wealth": "civic",
-          "types": [
-            "religious",
-            "civic"
-          ],
-          "fw": 52.0,
-          "fd": 42.0
-        },
-        "xa_monastery_violet": {
-          "name": "Monastery (the Violet Storm's daughter house)",
-          "w": 50.0,
-          "d": 50.0,
-          "h": 22.0,
-          "variants": 3,
-          "family": "Gihon",
-          "wealth": "civic",
-          "types": [
-            "religious",
-            "multi-family dwelling"
-          ],
-          "fw": 44.0,
-          "fd": 44.0
-        },
-        "xa_beast_stable": {
-          "name": "Caravan stable",
-          "w": 20.0,
-          "d": 23.0,
-          "h": 8.0,
-          "variants": 2,
-          "family": "Trade",
-          "wealth": "middle",
-          "types": [
-            "farm",
-            "industry"
-          ],
-          "fw": 15.2,
-          "fd": 17.4
-        },
-        "xa_poor_d": {
-          "name": "One-room house",
-          "w": 10.0,
-          "d": 10.0,
-          "h": 5.5,
-          "variants": 3,
-          "family": "Housing — poor",
-          "wealth": "poor",
-          "types": [
-            "single-family dwelling"
-          ],
-          "fw": 6.0,
-          "fd": 5.4
-        },
-        "xa_mid_d": {
-          "name": "Roof-court house",
+        "xa_xb_ninth": {
+          "name": "Black Ninth keep",
           "w": 18.0,
           "d": 16.0,
-          "h": 10.5,
-          "variants": 3,
-          "family": "Housing — middle",
-          "wealth": "middle",
-          "types": [
-            "single-family dwelling"
-          ],
-          "fw": 11.0,
-          "fd": 10.0
-        },
-        "xa_rich_d": {
-          "name": "Haveli",
-          "w": 30.0,
-          "d": 32.0,
-          "h": 15.0,
-          "variants": 3,
-          "family": "Housing — rich",
+          "h": 18.0,
+          "variants": 8,
+          "family": "Black Ninth camp houses (modular) - ninth",
           "wealth": "rich",
           "types": [
             "single-family dwelling"
           ],
-          "fw": 25.0,
-          "fd": 25.0
+          "fw": 17.0,
+          "fd": 15.0
         },
-        "xa_lhakhang": {
-          "name": "Village temple",
-          "w": 20.0,
-          "d": 22.0,
-          "h": 13.0,
-          "variants": 3,
-          "family": "Sacred",
+        "xa_xb_tower": {
+          "name": "the Tower of the Ninth Spoke",
+          "w": 42.0,
+          "d": 76.0,
+          "h": 58.0,
+          "variants": 4,
+          "family": "Black Ninth - the Tower of the Ninth Spoke",
           "wealth": "civic",
+          "types": [
+            "religious",
+            "military"
+          ],
+          "fw": 41.0,
+          "fd": 75.0
+        },
+        "xb_gate": {
+          "name": "the Black Ninth gate",
+          "w": 12.0,
+          "d": 6.0,
+          "h": 8.0,
+          "variants": 2,
+          "family": "Black Ninth - the camp pieces",
+          "wealth": "poor",
+          "types": [
+            "military"
+          ],
+          "fw": 11.0,
+          "fd": 5.0
+        },
+        "xb_wheelhouse": {
+          "name": "the wheel house (the wheel turned widdershins)",
+          "w": 6.0,
+          "d": 6.0,
+          "h": 5.0,
+          "variants": 2,
+          "family": "Black Ninth - the camp pieces",
+          "wealth": "poor",
           "types": [
             "religious"
           ],
-          "fw": 12.0,
-          "fd": 13.0
+          "fw": 5.0,
+          "fd": 5.0
         },
-        "xa_stupa": {
-          "name": "Great chorten",
-          "w": 16.0,
-          "d": 16.0,
-          "h": 14.0,
-          "variants": 3,
-          "family": "Sacred",
-          "wealth": "civic",
+        "xb_cages": {
+          "name": "the cages (the ransomed wait here)",
+          "w": 9.0,
+          "d": 4.0,
+          "h": 3.0,
+          "variants": 2,
+          "family": "Black Ninth - the camp pieces",
+          "wealth": "poor",
           "types": [
-            "religious"
+            "military"
           ],
-          "fw": 13.0,
-          "fd": 13.0
+          "fw": 8.0,
+          "fd": 3.0
         },
-        "xa_wheel_house": {
-          "name": "Prayer-wheel house",
-          "w": 8.0,
-          "d": 8.0,
-          "h": 6.0,
-          "variants": 3,
-          "family": "Sacred",
-          "wealth": "civic",
+        "xb_forge": {
+          "name": "the forge (dung-fired, in its pit)",
+          "w": 7.0,
+          "d": 6.0,
+          "h": 3.0,
+          "variants": 2,
+          "family": "Black Ninth - the camp pieces",
+          "wealth": "poor",
           "types": [
-            "religious"
+            "industry"
           ],
           "fw": 6.0,
-          "fd": 6.0
+          "fd": 5.0
         },
-        "xa_garden_walk": {
-          "name": "Garden walk",
-          "w": 8.0,
-          "d": 8.0,
+        "xb_corral": {
+          "name": "the corral",
+          "w": 14.0,
+          "d": 10.0,
           "h": 3.0,
-          "variants": 3,
-          "family": "Garden tiles",
-          "wealth": "civic",
+          "variants": 2,
+          "family": "Black Ninth - the camp pieces",
+          "wealth": "poor",
           "types": [
-            "infrastructure"
+            "farm"
           ],
-          "fw": 8.0,
-          "fd": 8.0
+          "fw": 13.0,
+          "fd": 9.0
         },
-        "xa_garden_beds": {
-          "name": "Raised beds",
-          "w": 8.0,
-          "d": 8.0,
-          "h": 3.0,
-          "variants": 3,
-          "family": "Garden tiles",
-          "wealth": "civic",
-          "types": [
-            "infrastructure"
-          ],
-          "fw": 8.0,
-          "fd": 8.0
-        },
-        "xa_planters": {
-          "name": "Planter court",
-          "w": 8.0,
-          "d": 8.0,
-          "h": 9.0,
-          "variants": 3,
-          "family": "Garden tiles",
-          "wealth": "civic",
-          "types": [
-            "infrastructure"
-          ],
-          "fw": 8.0,
-          "fd": 8.0
-        },
-        "xa_garden_gate": {
-          "name": "Garden gate house",
-          "w": 8.0,
+        "xb_lhato": {
+          "name": "the lhato (the lookout post)",
+          "w": 4.0,
           "d": 4.0,
-          "h": 9.0,
-          "variants": 3,
-          "family": "Garden tiles",
-          "wealth": "civic",
+          "h": 5.0,
+          "variants": 2,
+          "family": "Black Ninth - the camp pieces",
+          "wealth": "poor",
           "types": [
-            "infrastructure"
+            "religious"
           ],
-          "fw": 8.0,
-          "fd": 3.4
+          "fw": 3.0,
+          "fd": 3.0
         },
-        "xa_screen_wall": {
-          "name": "Screen wall",
-          "w": 9.0,
-          "d": 2.0,
+        "xb_bazaar": {
+          "name": "the fence's bazaar",
+          "w": 12.0,
+          "d": 6.0,
           "h": 3.0,
-          "variants": 3,
-          "family": "Garden tiles",
-          "wealth": "civic",
+          "variants": 2,
+          "family": "Black Ninth - the camp pieces",
+          "wealth": "poor",
+          "types": [
+            "civic"
+          ],
+          "fw": 11.0,
+          "fd": 5.0
+        },
+        "xb_cistern": {
+          "name": "the cistern",
+          "w": 6.0,
+          "d": 6.0,
+          "h": 2.0,
+          "variants": 2,
+          "family": "Black Ninth - the camp pieces",
+          "wealth": "poor",
           "types": [
             "infrastructure"
           ],
-          "fw": 8.0,
-          "fd": 0.6
+          "fw": 5.0,
+          "fd": 5.0
         },
-        "xa_baradari": {
-          "name": "Garden pavilion (baradari)",
+        "xb_tally": {
+          "name": "the tally post (the toll of the Sixth)",
+          "w": 3.0,
+          "d": 3.0,
+          "h": 3.5,
+          "variants": 2,
+          "family": "Black Ninth - the camp pieces",
+          "wealth": "poor",
+          "types": [
+            "civic"
+          ],
+          "fw": 2.0,
+          "fd": 2.0
+        },
+        "xb_court": {
+          "name": "the practice court",
+          "w": 16.0,
+          "d": 10.0,
+          "h": 2.5,
+          "variants": 2,
+          "family": "Black Ninth - the camp pieces",
+          "wealth": "poor",
+          "types": [
+            "military"
+          ],
+          "fw": 15.0,
+          "fd": 9.0
+        },
+        "xb_ropes": {
+          "name": "the rope frame",
           "w": 8.0,
+          "d": 5.0,
+          "h": 7.0,
+          "variants": 2,
+          "family": "Black Ninth - the camp pieces",
+          "wealth": "poor",
+          "types": [
+            "military"
+          ],
+          "fw": 7.0,
+          "fd": 4.0
+        },
+        "xb_hidden": {
+          "name": "the hidden door",
+          "w": 8.0,
+          "d": 6.0,
+          "h": 4.0,
+          "variants": 2,
+          "family": "Black Ninth - the camp pieces",
+          "wealth": "poor",
+          "types": [
+            "military"
+          ],
+          "fw": 7.0,
+          "fd": 5.0
+        },
+        "xb_smoke": {
+          "name": "the smoke-pot store",
+          "w": 6.0,
+          "d": 6.0,
+          "h": 2.5,
+          "variants": 2,
+          "family": "Black Ninth - the camp pieces",
+          "wealth": "poor",
+          "types": [
+            "military"
+          ],
+          "fw": 5.0,
+          "fd": 5.0
+        },
+        "xa_xb_hq": {
+          "name": "the Hold in the Dry Hollow (the Black Ninth HQ)",
+          "w": 200.0,
+          "d": 380.0,
+          "h": 58.0,
+          "variants": 2,
+          "family": "Black Ninth - the HQ",
+          "wealth": "poor",
+          "types": [
+            "military"
+          ],
+          "fw": 199.0,
+          "fd": 379.0
+        },
+        "xa_xb_dojo": {
+          "name": "the dojo, the Hall of the Withheld Storm",
+          "w": 36.0,
+          "d": 18.0,
+          "h": 9.0,
+          "variants": 1,
+          "family": "Black Ninth - the monastery",
+          "wealth": "civic",
+          "types": [
+            "military"
+          ],
+          "fw": 35.0,
+          "fd": 15.0
+        },
+        "xa_xb_range": {
+          "name": "the ronin's range",
+          "w": 37.2,
+          "d": 11.0,
+          "h": 7.0,
+          "variants": 1,
+          "family": "Black Ninth - the monastery",
+          "wealth": "poor",
+          "types": [
+            "military"
+          ],
+          "fw": 36.2,
+          "fd": 9.0
+        },
+        "xa_xb_monastery": {
+          "name": "the monastery of the Ninth Spoke",
+          "w": 115.0,
+          "d": 157.0,
+          "h": 58.0,
+          "variants": 2,
+          "family": "Black Ninth - the monastery",
+          "wealth": "civic",
+          "types": [
+            "religious",
+            "military"
+          ],
+          "fw": 113.0,
+          "fd": 155.0
+        }
+      },
+      "trades": {}
+    },
+    "fellbands": {
+      "id": "fellbands",
+      "name": "Fellgang Raider Bands: the Fell-Fire",
+      "culture": "tungang",
+      "lineage": "core_engine",
+      "pack": "tungang",
+      "defaultDoorH": 2.2,
+      "access": "ground",
+      "pieceCount": 10,
+      "tradeCount": 0,
+      "order": [
+        "fg-ff-fire",
+        "fg-ff-cellar",
+        "fg-ff-sledges",
+        "fg-ff-pen",
+        "fg-ff-cairnpost",
+        "fg-ff-gate",
+        "fg-ff-featherpost",
+        "fg-ff-ring",
+        "fg-ff-deeds",
+        "fg-ff-trophies"
+      ],
+      "pieces": {
+        "fg-ff-fire": {
+          "name": "The fell-fire",
+          "w": 9.0,
+          "d": 9.0,
+          "h": 2.6,
+          "variants": 2,
+          "family": "tungang",
+          "wealth": 0.5,
+          "types": []
+        },
+        "fg-ff-cellar": {
+          "name": "The cold-cellar (the band's vault)",
+          "w": 5.0,
+          "d": 5.0,
+          "h": 2.4,
+          "variants": 2,
+          "family": "tungang",
+          "wealth": 0.5,
+          "types": []
+        },
+        "fg-ff-sledges": {
+          "name": "The sledge park (the band's store)",
+          "w": 12.0,
+          "d": 7.5,
+          "h": 2.0,
+          "variants": 2,
+          "family": "tungang",
+          "wealth": 0.5,
+          "types": []
+        },
+        "fg-ff-pen": {
+          "name": "The captives' pen",
+          "w": 7.0,
+          "d": 5.0,
+          "h": 3.0,
+          "variants": 2,
+          "family": "tungang",
+          "wealth": 0.5,
+          "types": []
+        },
+        "fg-ff-cairnpost": {
+          "name": "A lookout cairn",
+          "w": 3.4,
+          "d": 3.4,
+          "h": 3.4,
+          "variants": 2,
+          "family": "tungang",
+          "wealth": 0.5,
+          "types": []
+        },
+        "fg-ff-gate": {
+          "name": "The gate in the notch",
+          "w": 10.0,
+          "d": 3.0,
+          "h": 4.4,
+          "variants": 2,
+          "family": "tungang",
+          "wealth": 0.5,
+          "types": []
+        },
+        "fg-ff-featherpost": {
+          "name": "The token's post",
+          "w": 2.2,
+          "d": 1.2,
+          "h": 3.2,
+          "variants": 2,
+          "family": "tungang",
+          "wealth": 0.5,
+          "types": []
+        },
+        "fg-ff-ring": {
+          "name": "The wrestling ring",
+          "w": 9.0,
+          "d": 9.0,
+          "h": 1.6,
+          "variants": 2,
+          "family": "tungang",
+          "wealth": 0.5,
+          "types": []
+        },
+        "fg-ff-deeds": {
+          "name": "The Deeds wall",
+          "w": 8.0,
+          "d": 1.4,
+          "h": 2.6,
+          "variants": 2,
+          "family": "tungang",
+          "wealth": 0.5,
+          "types": []
+        },
+        "fg-ff-trophies": {
+          "name": "The trophy poles",
+          "w": 4.0,
+          "d": 4.0,
+          "h": 4.2,
+          "variants": 2,
+          "family": "tungang",
+          "wealth": 0.5,
+          "types": []
+        }
+      },
+      "trades": {}
+    },
+    "ifrilen": {
+      "id": "ifrilen",
+      "name": "Ifrilen Camp (the Red Frills, BF-14)",
+      "culture": "eastabyss",
+      "lineage": "yuni",
+      "pack": "locus",
+      "defaultDoorH": 2.3,
+      "access": "ground",
+      "pieceCount": 17,
+      "tradeCount": 0,
+      "order": [
+        "ifr_ostler_deck",
+        "ifr_salt_vault",
+        "ifr_feed_rack",
+        "ifr_stilt_cage",
+        "ifr_tack_shed",
+        "ifr_hammock_deck",
+        "ifr_shade_line",
+        "ifr_clutch_yard",
+        "ifr_wallow",
+        "ifr_breaking_ring",
+        "ifr_spur_post",
+        "ifr_causeway_gate",
+        "ifr_toll_post",
+        "ifr_lieup_sail",
+        "ifr_hammock",
+        "ifr_take",
+        "ifr_picket"
+      ],
+      "pieces": {
+        "ifr_ostler_deck": {
+          "name": "Ostler deck (held by Sixth)",
+          "w": 12.0,
+          "d": 10.0,
+          "h": 6.8,
+          "variants": 2,
+          "family": "abyss",
+          "wealth": 0.5,
+          "types": [
+            "military",
+            "single-family dwelling"
+          ]
+        },
+        "ifr_salt_vault": {
+          "name": "Salt-block vault",
+          "w": 7.0,
+          "d": 7.0,
+          "h": 2.4,
+          "variants": 1,
+          "family": "abyss",
+          "wealth": 0.5,
+          "types": [
+            "military"
+          ]
+        },
+        "ifr_feed_rack": {
+          "name": "Feed and fish racks",
+          "w": 12.0,
+          "d": 7.0,
+          "h": 3.6,
+          "variants": 2,
+          "family": "abyss",
+          "wealth": 0.5,
+          "types": [
+            "farm"
+          ]
+        },
+        "ifr_stilt_cage": {
+          "name": "Stilt cages over the brine",
+          "w": 9.0,
+          "d": 5.5,
+          "h": 4.4,
+          "variants": 1,
+          "family": "abyss",
+          "wealth": 0.5,
+          "types": [
+            "military"
+          ]
+        },
+        "ifr_tack_shed": {
+          "name": "Tack shed and lacquer bench",
+          "w": 10.0,
+          "d": 6.0,
+          "h": 3.8,
+          "variants": 2,
+          "family": "abyss",
+          "wealth": 0.5,
+          "types": [
+            "industry"
+          ]
+        },
+        "ifr_hammock_deck": {
+          "name": "Hammock deck",
+          "w": 16.0,
+          "d": 7.0,
+          "h": 5.6,
+          "variants": 2,
+          "family": "abyss",
+          "wealth": 0.5,
+          "types": [
+            "multi-family dwelling"
+          ]
+        },
+        "ifr_shade_line": {
+          "name": "Shade line (eight stalls)",
+          "w": 26.0,
           "d": 8.0,
+          "h": 3.6,
+          "variants": 1,
+          "family": "abyss",
+          "wealth": 0.5,
+          "types": [
+            "farm"
+          ]
+        },
+        "ifr_clutch_yard": {
+          "name": "Clutch yard (hatchery)",
+          "w": 14.0,
+          "d": 12.0,
+          "h": 3.6,
+          "variants": 1,
+          "family": "abyss",
+          "wealth": 0.5,
+          "types": [
+            "farm"
+          ]
+        },
+        "ifr_wallow": {
+          "name": "Mud wallow",
+          "w": 11.0,
+          "d": 8.0,
+          "h": 3.2,
+          "variants": 1,
+          "family": "abyss",
+          "wealth": 0.5,
+          "types": [
+            "farm"
+          ]
+        },
+        "ifr_breaking_ring": {
+          "name": "Breaking ring",
+          "w": 15.0,
+          "d": 15.0,
+          "h": 2.4,
+          "variants": 1,
+          "family": "abyss",
+          "wealth": 0.5,
+          "types": [
+            "farm"
+          ]
+        },
+        "ifr_spur_post": {
+          "name": "Spur lookout",
+          "w": 5.0,
+          "d": 5.0,
+          "h": 7.6,
+          "variants": 1,
+          "family": "abyss",
+          "wealth": 0.5,
+          "types": [
+            "military"
+          ]
+        },
+        "ifr_causeway_gate": {
+          "name": "Causeway gate",
+          "w": 12.0,
+          "d": 8.0,
+          "h": 6.4,
+          "variants": 1,
+          "family": "abyss",
+          "wealth": 0.5,
+          "types": [
+            "military",
+            "infrastructure"
+          ]
+        },
+        "ifr_toll_post": {
+          "name": "The Frill Toll post",
+          "w": 4.0,
+          "d": 3.0,
+          "h": 3.6,
+          "variants": 2,
+          "family": "abyss",
+          "wealth": 0.5,
+          "types": [
+            "military",
+            "infrastructure"
+          ]
+        },
+        "ifr_lieup_sail": {
+          "name": "Lie-up leader sail",
+          "w": 8.0,
+          "d": 6.0,
+          "h": 3.2,
+          "variants": 2,
+          "family": "abyss",
+          "wealth": 0.5,
+          "types": [
+            "military"
+          ]
+        },
+        "ifr_hammock": {
+          "name": "Lie-up hammock sail",
+          "w": 4.2,
+          "d": 3.2,
+          "h": 2.4,
+          "variants": 2,
+          "family": "abyss",
+          "wealth": 0.5,
+          "types": [
+            "military"
+          ]
+        },
+        "ifr_take": {
+          "name": "Lie-up take",
+          "w": 4.0,
+          "d": 4.0,
+          "h": 2.4,
+          "variants": 2,
+          "family": "abyss",
+          "wealth": 0.5,
+          "types": [
+            "military"
+          ]
+        },
+        "ifr_picket": {
+          "name": "Lie-up picket line",
+          "w": 16.0,
+          "d": 6.0,
+          "h": 3.2,
+          "variants": 1,
+          "family": "abyss",
+          "wealth": 0.5,
+          "types": [
+            "farm"
+          ]
+        }
+      },
+      "trades": {}
+    },
+    "yuni-frontier": {
+      "id": "yuni-frontier",
+      "name": "Yuni SE-Basin Frontier Homesteads & Civic",
+      "culture": "yuni",
+      "lineage": "yuni",
+      "pack": "yuni",
+      "defaultDoorH": 2.2,
+      "access": "ground",
+      "pieceCount": 4,
+      "tradeCount": 0,
+      "order": [
+        "yu_fr_poor",
+        "yu_fr_middle",
+        "yu_fr_rich",
+        "yu_fr_civic"
+      ],
+      "pieces": {
+        "yu_fr_poor": {
+          "name": "Yuni frontier homestead (claim)",
+          "w": 14.4,
+          "d": 13.2,
+          "h": 5.0,
+          "variants": 8,
+          "family": "frontier",
+          "wealth": 0.15,
+          "types": [
+            "dwelling-single"
+          ]
+        },
+        "yu_fr_middle": {
+          "name": "Yuni frontier homestead (homestead)",
+          "w": 16.8,
+          "d": 15.6,
+          "h": 7.0,
+          "variants": 8,
+          "family": "frontier",
+          "wealth": 0.45,
+          "types": [
+            "dwelling-single"
+          ]
+        },
+        "yu_fr_rich": {
+          "name": "Yuni frontier homestead (big house)",
+          "w": 20.4,
+          "d": 18.0,
+          "h": 8.0,
+          "variants": 8,
+          "family": "frontier",
+          "wealth": 0.8,
+          "types": [
+            "dwelling-single"
+          ]
+        },
+        "yu_fr_civic": {
+          "name": "Yuni frontier civic building (Gaudi)",
+          "w": 21.6,
+          "d": 19.2,
+          "h": 8.0,
+          "variants": 8,
+          "family": "frontier",
+          "wealth": 0.45,
+          "types": [
+            "civic"
+          ]
+        }
+      },
+      "trades": {}
+    },
+    "highlands-frontier": {
+      "id": "highlands-frontier",
+      "name": "Highland Cantons North-Basin Frontier Homesteads & Civic",
+      "culture": "rustic",
+      "lineage": "vernacular",
+      "pack": "highlands",
+      "defaultDoorH": 2.2,
+      "access": "ground",
+      "pieceCount": 4,
+      "tradeCount": 0,
+      "order": [
+        "hl_fr_poor",
+        "hl_fr_middle",
+        "hl_fr_rich",
+        "hl_fr_civic"
+      ],
+      "pieces": {
+        "hl_fr_poor": {
+          "name": "Highlander Frontier Homestead (Poor)",
+          "w": 20.0,
+          "d": 16.0,
+          "h": 7.0,
+          "variants": 6,
+          "family": "Frontier homesteads",
+          "wealth": "poor",
+          "types": [
+            "dwelling-single"
+          ]
+        },
+        "hl_fr_middle": {
+          "name": "Highlander Frontier Homestead (Middle)",
+          "w": 24.0,
+          "d": 22.0,
+          "h": 9.0,
+          "variants": 6,
+          "family": "Frontier homesteads",
+          "wealth": "middle",
+          "types": [
+            "dwelling-single"
+          ]
+        },
+        "hl_fr_rich": {
+          "name": "Highlander Frontier Homestead (Rich)",
+          "w": 30.0,
+          "d": 28.0,
+          "h": 12.0,
+          "variants": 6,
+          "family": "Frontier homesteads",
+          "wealth": "rich",
+          "types": [
+            "dwelling-single"
+          ]
+        },
+        "hl_fr_civic": {
+          "name": "Highlander Frontier Civic Building",
+          "w": 40.0,
+          "d": 34.0,
+          "h": 14.0,
+          "variants": 4,
+          "family": "Frontier homesteads",
+          "wealth": "civic",
+          "types": [
+            "civic"
+          ]
+        }
+      },
+      "trades": {}
+    },
+    "dilihan-frontier": {
+      "id": "dilihan-frontier",
+      "name": "Dilihan North-Basin Frontier Homesteads, Boatmurder & Wreck Camps",
+      "culture": "dilihan",
+      "lineage": "vernacular",
+      "pack": "jimjam",
+      "defaultDoorH": 2.3,
+      "access": "ground",
+      "pieceCount": 6,
+      "tradeCount": 0,
+      "order": [
+        "dil_fr_poor",
+        "dil_fr_middle",
+        "dil_fr_rich",
+        "dil_fr_civic",
+        "dil_fr_boatmurder",
+        "dil_fr_wreckcamp"
+      ],
+      "pieces": {
+        "dil_fr_poor": {
+          "name": "Dilihan Frontier Homestead (Poor)",
+          "w": 27.0,
+          "d": 12.0,
+          "h": 6.0,
+          "variants": 6,
+          "family": "dwellings-frontier",
+          "wealth": "poor",
+          "types": [
+            "dwelling-single"
+          ]
+        },
+        "dil_fr_middle": {
+          "name": "Dilihan Frontier Homestead (Middle)",
+          "w": 32.0,
+          "d": 14.0,
+          "h": 9.0,
+          "variants": 6,
+          "family": "dwellings-frontier",
+          "wealth": "middle",
+          "types": [
+            "dwelling-single"
+          ]
+        },
+        "dil_fr_rich": {
+          "name": "Dilihan Frontier Homestead (Rich)",
+          "w": 32.0,
+          "d": 16.0,
+          "h": 11.0,
+          "variants": 6,
+          "family": "dwellings-frontier",
+          "wealth": "rich",
+          "types": [
+            "dwelling-single"
+          ]
+        },
+        "dil_fr_civic": {
+          "name": "Dilihan Frontier Civic Building",
+          "w": 24.0,
+          "d": 13.0,
+          "h": 11.0,
+          "variants": 4,
+          "family": "civic-frontier",
+          "wealth": "civic",
+          "types": [
+            "civic"
+          ]
+        },
+        "dil_fr_boatmurder": {
+          "name": "Boatmurder in the boat graveyard",
+          "w": 880.0,
+          "d": 900.0,
+          "h": 20.0,
+          "variants": 1,
+          "family": "settlement-frontier",
+          "wealth": "civic",
+          "types": [
+            "dwelling-multi",
+            "civic"
+          ]
+        },
+        "dil_fr_wreckcamp": {
+          "name": "Hull-Breaker Wreck Camp",
+          "w": 100.0,
+          "d": 20.0,
           "h": 8.0,
           "variants": 3,
-          "family": "Garden tiles",
+          "family": "settlement-frontier",
           "wealth": "civic",
           "types": [
-            "infrastructure"
-          ],
-          "fw": 8.0,
-          "fd": 8.0
-        },
-        "xa_stepped_tank": {
-          "name": "Stepped tank (kund)",
-          "w": 8.0,
-          "d": 8.0,
-          "h": 3.0,
-          "variants": 3,
-          "family": "Garden tiles",
-          "wealth": "civic",
-          "types": [
-            "infrastructure"
-          ],
-          "fw": 8.0,
-          "fd": 8.0
+            "dwelling-multi",
+            "military"
+          ]
         }
       },
       "trades": {}

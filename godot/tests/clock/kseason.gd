@@ -60,3 +60,63 @@ static func flush(day: float, hour: float, o: Dictionary = {}) -> Dictionary:
 static func set_globals(day: float, hour: float, o: Dictionary = {}) -> void:
 	RenderingServer.global_shader_parameter_set("season_dry", float(season(day, hour, o)["dry"]))
 	RenderingServer.global_shader_parameter_set("season_flush", float(flush(day, hour, o)["flush"]))
+
+
+# ---- the caller (docs/FEATURE-GAP-2026-12-21.md: set_globals had none) ----------------------------------------------
+# A host calls KSeasonDriver.attach(self) once (krator/kseason_driver.gd, a node that calls tick below as the days pass),
+# or tick(source) itself. With no calendar the season is NEUTRAL: both globals 0, their values in project.godot, so a
+# scene with no clock looks as it did before anything called this.
+const NEUTRAL := {"dry": 0.0, "flush": 0.0}
+
+
+# a calendar's [day, hour], or [] where `src` is none:
+#   an Object with `day` and `hour` (KratorSky: days since game start, the hour 0..24)
+#   a Callable returning the game day as one number (KGameSession.game_day: the hour is its fraction), or [day, hour]
+#   a Dictionary {day, hour}, or a number (the game day)
+static func calendar_of(src: Variant) -> Array:
+	if src == null:
+		return []
+	if src is Callable:
+		if not (src as Callable).is_valid():
+			return []
+		return calendar_of((src as Callable).call())
+	if src is float or src is int:
+		var t := float(src)
+		if not is_finite(t):
+			return []
+		return [floor(t), (t - floor(t)) * 24.0]
+	if src is Array:
+		var a: Array = src
+		if a.size() >= 2 and (a[0] is float or a[0] is int) and (a[1] is float or a[1] is int):
+			return [float(a[0]), float(a[1])]
+		return []
+	if src is Dictionary:
+		var d: Dictionary = src
+		if d.get("day") == null:
+			return []
+		return [float(d["day"]), float(d.get("hour", 0.0))]
+	if src is Object:
+		if not is_instance_valid(src):
+			return []
+		var day: Variant = (src as Object).get("day")
+		if not (day is float or day is int):
+			return []
+		var hour: Variant = (src as Object).get("hour")
+		return [float(day), float(hour) if (hour is float or hour is int) else 0.0]
+	return []
+
+
+# the two numbers the leaf shader gets for a calendar: {dry, flush, calendar (false: neutral)}
+static func values(src: Variant, o: Dictionary = {}) -> Dictionary:
+	var c := calendar_of(src)
+	if c.is_empty():
+		return {"dry": float(NEUTRAL["dry"]), "flush": float(NEUTRAL["flush"]), "calendar": false}
+	return {"dry": float(season(float(c[0]), float(c[1]), o)["dry"]), "flush": float(flush(float(c[0]), float(c[1]), o)["flush"]), "calendar": true}
+
+
+# sets the two globals from a calendar (or to neutral where there is none) and returns values()
+static func tick(src: Variant = null, o: Dictionary = {}) -> Dictionary:
+	var v := values(src, o)
+	RenderingServer.global_shader_parameter_set("season_dry", float(v["dry"]))
+	RenderingServer.global_shader_parameter_set("season_flush", float(v["flush"]))
+	return v

@@ -4,7 +4,11 @@
    projects), plumb window columns, one window family per house, party-wall row runs sharing plinth line and storey heights,
    optional spoke colour (o.sp: 0-7 from QSPOKE, else lay white wash), small gilt roof ornament on rich houses only, a shrine
    room in every middle and rich house (shrine niche in every poor house), and some poor ground storeys kept as a stable/byre.
-     QMOD.house({id, world, wealth, seed, ends, sp, kind, run})
+     QMOD.house({id, world, wealth, seed, ends, sp, kind, run, drop})
+   A slope form (o.drop, QMOD.DROPS; settlements/theodiga/PLAN-PROVINCE.md 2d, as XSMOD 88s and XATMOD 88ob): the house's back steps
+   down the slope in one or two undercroft storeys of coursed stone under its street floor, the undercroft's own door (slot U.0.0)
+   in the back wall onto the terrace below; a cellar is a low store under grilles, no door. QMOD.takes(wealth) gives each form's
+   drop (how far the back's ground stands under the street) and the range of drops it takes.
      QMOD.validate(H)   QMOD.edit(H, delta)   QMOD.signature(H)   QMOD.interior(H)   QMOD.setFit(fn)
    Slot ids: <face>.<storey>.<bay> (F front, E east/+x, W west/-x), F.roof, step.0, top.<n>, F.awn.<bay>. */
 const QMOD=(function(){
@@ -43,13 +47,14 @@ const QMOD=(function(){
   giltFinial:   {slot:'top',wealth:['rich'],tris:160,name:'gilt roof finials'},
   victoryBanner:{slot:'top',wealth:['rich'],tris:260,name:'corner victory banners'},
   cloth:        {slot:'awn',proj:1.05,wealth:ALL,tris:60,name:'cloth awning'},
+  underDoor:    {slot:'under',wealth:ALL,tris:170,name:'undercroft door onto the terrace below'},
   mat:          {slot:'awn',proj:1.0,wealth:['poor'],tris:60,name:'reed mat awning'}
  };
 
  /* ---------------------------------------------------------------- menus by wealth: shared plinth & storey heights per wealth
     so party-wall runs align their plinth lines and string courses */
  const WEALTH={
-  poor:{lot:[7.2,10],W:7.2,D:8.6,back:.15,plinth:.45,plinthKind:'rubble',bays:[3,3],
+  poor:{lot:[7.2,10],W:7.2,D:8.6,Dhill:7.4,back:.15,plinth:.45,plinthKind:'rubble',bays:[3,3],
    hs:[2.8,2.6,2.5],storeys:[[2,6],[3,4]],frame:[['row',1]],
    family:[['tibShut',5],['tib',4]],groundUse:[['living',4],['stable',4],['store',2]],gstore:[['slit',5],['blank',5]],
    door:[['doorPlain',5],['door',3],['shopWin',2],['shop',2]],feature:[['none',1]],
@@ -58,7 +63,7 @@ const QMOD=(function(){
    awn:[['none',5],['mat',3],['cloth',2]],course:[['brown',6],['black',3],['none',2]],
    valance:[['none',6],['ground',3]],valC:[['white',4],['saffron',3],['red',3]],
    trim:[['blue',3],['red',3],['turquoise',2],['green',2]]},
-  middle:{lot:[9,12],W:9.0,Wcorner:7.8,D:10.6,back:.15,plinth:.5,plinthKind:'ashlar',bays:[3,3],
+  middle:{lot:[9,12],W:9.0,Wcorner:7.8,D:10.6,Dhill:8.6,back:.15,plinth:.5,plinthKind:'ashlar',bays:[3,3],
    hs:[3.2,3.0,2.9,2.8],storeys:[[3,7],[4,3]],frame:[['row',7],['corner',3]],
    family:[['tibVal',6],['tib',4],['tibShut',2]],groundUse:[['living',1]],gstore:[['blank',1]],
    door:[['door',5],['shopWin',3],['shop',2]],feature:[['none',1]],
@@ -67,7 +72,7 @@ const QMOD=(function(){
    awn:[['none',5],['cloth',4]],course:[['black',6],['none',2]],
    valance:[['all',5],['ground',4],['none',1]],valC:[['saffron',4],['white',3],['red',3]],
    trim:[['blue',3],['red',3],['turquoise',3],['green',2]]},
-  rich:{lot:[13,16],W:13.0,Wcorner:11.6,D:12.2,back:.15,plinth:.9,plinthKind:'ashlar',bays:[4,5],
+  rich:{lot:[13,16],W:13.0,Wcorner:11.6,D:12.2,Dhill:10.0,back:.15,plinth:.9,plinthKind:'ashlar',bays:[4,5],
    hs:[3.6,3.3,3.2,3.0],storeys:[[3,6],[4,4]],frame:[['row',8],['corner',2]],
    family:[['tibVal',7],['tib',3]],groundUse:[['living',1]],gstore:[['blank',1]],
    door:[['portico',5],['double',4]],feature:[['jharokha',7],['none',2]],
@@ -78,6 +83,9 @@ const QMOD=(function(){
    trim:[['blue',3],['red',3],['turquoise',3],['green',2]]}
  };
  const CAP={poor:5000,middle:12000,rich:30000};
+ /* a slope form's cap: the house's, and UNDER_CAP for each storey of undercroft or cellar under it (more building, not a richer one) */
+ const UNDER_CAP=600;
+ const capOf=H=>CAP[H.wealth]+(H.frame.lower?H.frame.lower.length*UNDER_CAP:0);
  const FRAME_TRIS={poor:360,middle:650,rich:1000};
 
  /* ---------------------------------------------------------------- helpers for ends, batter and storeys */
@@ -90,10 +98,33 @@ const QMOD=(function(){
  /* Qiblai's light batter (89q0 qnBatK): 98 % or 96 % */
  const batK=(w,h,d)=>1-2*h*.025/Math.min(w,d)>.97?.98:.96;
 
+ /* ---------------------------------------------------------------- the hill adaptation (settlements/theodiga/PLAN-PROVINCE.md 2d;
+    XSMOD's DROPS, 88s, and XATMOD's, 88ob): a slope house stands on the downhill side of its street, its front and street door at
+    the street's level, its back stepping down in undercroft storeys under the main body (never a tall plinth). The undercroft is a
+    store or a byre with its own door in the back wall; a cellar is a low store lit by grilles. A slope form is a row house (a
+    corner house's street side would hang over the fall) */
+ const DROPS={flat:{lower:[]},cellar:{lower:[1.2],cellar:true},one:{lower:[2.8]},'one-tall':{lower:[4.0]},two:{lower:[2.8,2.8]},'two-tall':{lower:[4.0,2.8]}};
+ const SILL=.15,UNDER_BACK=.9;
+ const dropOf=(wealth,id)=>{const d=DROPS[id];if(!d.lower.length)return 0;return r2(d.lower.reduce((a,b)=>a+b,0)-WEALTH[wealth].plinth+SILL);};
+ function takes(wealth){const L=Object.keys(DROPS).map(id=>[id,dropOf(wealth,id)]).sort((a,b)=>a[1]-b[1]),o={};
+  L.forEach((e,i)=>{o[e[0]]={drop:e[1],take:[e[1],i+1<L.length?L[i+1][1]:r2(e[1]+1.6)],undercrofts:DROPS[e[0]].cellar?0:DROPS[e[0]].lower.length};});return o;}
+ function addDrop(F,wealth,dk){const lower=DROPS[dk].lower;
+  F.dropKind=dk;F.lower=lower.slice();F.nd=DROPS[dk].cellar?0:lower.length;F.cellar=!!DROPS[dk].cellar;F.drop=dropOf(wealth,dk);
+  F.yU=lower.length?r2(F.plinth-lower.reduce((a,b)=>a+b,0)):F.plinth;}
+ /* the undercroft's back door: under the main body's middle, or the bay beside it on an even row */
+ function underDoorX(F){return r3(F.cx+(F.bays%2?0:-F.bayW/2));}
+
  /* ---------------------------------------------------------------- frame: dimensions, party walls, faces and shared run heights */
  function frameOf(seed,wealth,kind,o){o=o||{};const M=WEALTH[wealth];
+  const dk=o.drop||'flat';if(!DROPS[dk])throw new Error('QMOD: no drop '+dk);
   if(o.kind&&(o.kind==='row'||(o.kind==='corner'&&wealth!=='poor')))kind=o.kind;
-  const lot={w:M.lot[0],d:M.lot[1]};
+  if(dk!=='flat')kind='row';
+  /* an undercroft's back door steps out onto the terrace below: its stoop (0.8 m) stays on the house's lot */
+  const backPad=DROPS[dk].lower.length&&!DROPS[dk].cellar?UNDER_BACK:0;
+  /* a slope house is shallower (M.Dhill): the steep terrace band leaves about 10 m between a street and the bench below it, and
+     its lot shrinks with it (the front's margin kept) */
+  const D=dk!=='flat'&&M.Dhill?M.Dhill:M.D;
+  const lot={w:M.lot[0],d:r2(M.lot[1]-(M.D-D)+backPad)};
   const ends=parseEnds(o.ends,kind);
   const run=o.run||null;
   const storeys=run&&run.hs?run.hs.length:pickW(seed,'storeys',M.storeys);
@@ -102,10 +133,9 @@ const QMOD=(function(){
   const endPad=.36;
   let xL=-lot.w/2+(ends.l?endPad:0),xR=lot.w/2-(kind==='corner'?1.2:(ends.r?endPad:0));
   const W=r2(xR-xL),cx=r3((xL+xR)/2);
-  const D=M.D;
   const bays=wealth==='poor'&&storeys>=3?2:(kind==='corner'?M.bays[0]:irng(seed,'bays',M.bays[0],M.bays[1]));
   const bayW=r2(W/bays);
-  const cz=r2(-lot.d/2+M.back+D/2);
+  const cz=r2(-lot.d/2+M.back+backPad+D/2);
   const party=[];if(!ends.l)party.push('W');if(!ends.r)party.push('E');
   const sb=wealth==='poor'?1:wealth==='middle'?2:3;
   const faces=[{id:'F',storeys,bays}];
@@ -113,6 +143,7 @@ const QMOD=(function(){
   if(ends.l)faces.push({id:'W',storeys,bays:sb,side:-1,street:false});
   const stepPart=pickW(seed,'step',M.step);
   const F={kind,W,D,cx,cz,plinth,plinthKind:M.plinthKind,bays,bayW,storeys,hs,ends,party,faces,stepPart};
+  addDrop(F,wealth,dk);
   return{lot,frame:F};}
 
  /* ---------------------------------------------------------------- style: one window family per house, spoke colour, shrine */
@@ -165,6 +196,8 @@ const QMOD=(function(){
   slots['F.roof']=S.roof;
   slots['step.0']=S.step;
   S.top.forEach((t,i)=>{slots['top.'+i]=t;});
+  /* the undercroft's back door onto the terrace below (a cellar has grilles, no door) */
+  if(F.nd>0)slots['U.0.0']='underDoor';
   /* awnings: over ground doors/windows (not portico, not under jharokha, not on party edge if it would spill) */
   if(S.awn!=='none')for(let b=0;b<n;b++){const g=slots['F.0.'+b];if(g==='portico')continue;
    if(F.storeys>1&&slots['F.1.'+b]==='jharokha')continue;
@@ -179,7 +212,7 @@ const QMOD=(function(){
   if(H.slots['F.0.'+S.doorBay]==='portico')front=Math.max(front,1.6+Math.max(2,Math.round(F.plinth/.17))*.34+.2);
   else if(F.plinth>=.4)front=Math.max(front,.45);
   return{front:r2(front),right:r2(right),w:r2(F.W),d:r2(F.D)};}
- const extraTris=H=>{const S=H.style;return S.course!=='none'?60*(H.frame.storeys-1):0;};
+ const extraTris=H=>{const S=H.style,F=H.frame;return(S.course!=='none'?60*(F.storeys-1):0)+(F.lower?F.lower.length*(FRAME_TRIS[H.wealth]+40):0);};
 
  /* ---------------------------------------------------------------- storeys & interior (Q-M1b / Q-M4)
     One INSET body on the stack's top plan (with Qiblai's batter qnBatK), plus the roof step(s) as upper levels flush with the
@@ -242,7 +275,15 @@ const QMOD=(function(){
   const TS=ST[ST.length-1],roofY=r3(TS.y+TS.h+.3);
   const bodies=[{id:'house',poly:rect(g.w,g.d,g.cx,g.cz),y:F.plinth,levels:baseLevels.slice(),wall:t,slab:SLAB,roof:'flat',inset:true,
    doors,program:baseProg.slice()}];
-  const key='qb_mod_'+H.wealth+'@'+H.seed;
+  /* the undercroft (a slope form): a store under the main body, its door in the back wall onto the terrace below; a cellar is
+     solid (no room). Its own body under the house's, which keeps index 0 (the roof step's rule reads it) */
+  if(F.nd>0){const z0=F.cz-F.D/2;
+   bodies.push({id:'under',poly:rect(F.W,F.D,F.cx,F.cz),y:F.yU,levels:F.lower.map(hh=>({h:r3(hh-SLAB)})),wall:t,slab:SLAB,roof:'flat',inset:false,
+    doors:[{at:[underDoorX(F),r3(z0)],w:1.05}],program:F.nd>1?[[H.wealth==='poor'?'stable':'store','store'],['store']]:[[H.wealth==='poor'?'stable':'store','store']]});}
+  /* a slope form's key names its form: the hollow pass caches a plan by key (69e VHOLLOW.plans), and a slope house is shallower
+     than the flat house of its seed (M.Dhill), so a shared key drew the flat house's stair and floors a metre out of its back wall
+     (the owner, 2026-12-17, Theodiga: "these stairs dont go anywhere") */
+  const key='qb_mod_'+H.wealth+'@'+H.seed+(F.dropKind&&F.dropKind!=='flat'?'~'+F.dropKind:'');
   const item={key,set:'qiblai-mod',name:'Modular house, '+H.wealth+' ('+F.kind+')',culture:'qiblai',wealth:IXW[H.wealth],
    types:shop?['single-family dwelling','market/shop']:['single-family dwelling'],
    lot:[H.lot.w,H.lot.d],bodies,rooms:[],units:1,residence:true,house:H.id,shrineNiche:!!S.shrineNiche,
@@ -291,7 +332,7 @@ const QMOD=(function(){
   'known part':H=>Object.keys(H.slots).filter(k=>!PARTS[H.slots[k]]).map(k=>k+' '+H.slots[k]),
   'house vocabulary only':H=>Object.keys(H.slots).filter(k=>BANNED[H.slots[k]]).map(k=>k+' '+H.slots[k]),
   'part in its slot':H=>Object.keys(H.slots).filter(k=>{const p=PARTS[H.slots[k]];if(!p)return false;
-   if(k==='F.roof')return p.slot!=='roof';if(k==='step.0')return p.slot!=='step';
+   if(k==='F.roof')return p.slot!=='roof';if(k==='step.0')return p.slot!=='step';if(k==='U.0.0')return p.slot!=='under';if(p.slot==='under')return true;
    if(k.startsWith('top.'))return p.slot!=='top';if(k.indexOf('.awn.')>0)return p.slot!=='awn';
    const s=parse(k);if(p.slot==='door')return!(s.storey===0&&(s.face==='F'||(s.face==='E'&&H.frame.kind==='corner')));
    if(p.slot!=='window')return true;if(p.storeys==='upper'&&s.storey<1)return true;if(p.storeys==='ground'&&s.storey>0)return true;return false;}),
@@ -323,14 +364,19 @@ const QMOD=(function(){
    const front=H.lot.d/2-(F.cz+F.D/2);if(n.front>front+1e-9)bad.push('front needs '+n.front+', has '+r2(front));
    if(F.kind==='corner'){const right=H.lot.w/2-(F.cx+F.W/2);if(n.right>right+1e-9)bad.push('right needs '+n.right+', has '+r2(right));}
    if(F.cz-F.D/2<-H.lot.d/2-1e-9)bad.push('back past lot');return bad;},
-  'under its cap':H=>H.tris>CAP[H.wealth]?['tris '+H.tris+' over '+CAP[H.wealth]]:[]
+  'under its cap':H=>{const c=capOf(H);return H.tris>c?['tris '+H.tris+' over '+c]:[];},
+  /* a slope form: a row house; an undercroft has its door onto the terrace below, a cellar none; the street floor stands where it was */
+  'undercroft':H=>{const F=H.frame;if(!F.lower||!F.lower.length)return H.slots['U.0.0']?['a flat house has an undercroft door']:[];const o=[];
+   if(F.kind!=='row')o.push('a slope form on a '+F.kind+' frame');
+   if(F.nd>0&&H.slots['U.0.0']!=='underDoor')o.push('an undercroft with no door');if(F.cellar&&H.slots['U.0.0'])o.push('a cellar with a door');
+   if(Math.abs(F.yU+F.lower.reduce((a,b)=>a+b,0)-F.plinth)>.01)o.push('the undercroft does not reach the street floor');return o;}
  };
 
  function signature(H){const F=H.frame,S=H.style,ks=Object.keys(H.slots).sort();
-  return[H.wealth,F.kind,F.bays,F.storeys,F.party.join(''),S.sp==null?'lay':'sp'+S.sp,S.family,S.valance,S.valC,S.trim,S.course,S.groundUse].join('/')+'|'+ks.map(k=>k+'='+H.slots[k]).join(',');}
+  return[H.wealth,F.kind,F.bays,F.storeys,F.party.join(''),S.sp==null?'lay':'sp'+S.sp,S.family,S.valance,S.valC,S.trim,S.course,S.groundUse].concat(F.dropKind&&F.dropKind!=='flat'?[F.dropKind]:[]).join('/')+'|'+ks.map(k=>k+'='+H.slots[k]).join(',');}
 
  const E=KMH.create({name:'QMOD',idPrefix:'qmod-',defaultWealth:'middle',parts:PARTS,wealth:WEALTH,cap:CAP,frameTris:FRAME_TRIS,
   frameOf,styleOf,fill,needOf,extraTris,interior,rules:RULES,signature});
- return Object.assign(E,{batK,interior,storeysOf,parseEnds});
+ return Object.assign(E,{batK,interior,storeysOf,parseEnds,DROPS,takes,dropOf,SILL,UNDER_BACK,underDoorX,UNDER_CAP,capOf});
 })();
 if(typeof module!=='undefined')module.exports=QMOD;

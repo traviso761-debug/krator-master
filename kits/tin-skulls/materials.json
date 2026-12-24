@@ -1,0 +1,426 @@
+{
+ "build": "tin-skulls",
+ "note": "The Tin-Skulls kit's adapter onto the material library (core/materials/PLAN.md). Families are the kit's material keys (src/26k-kit.js SV_LIB): the Ancients' white hull composite (metal.ancient.white, its riveted panels 4 m at hull scale, 16 m a tile) and the bright alloy of the stringers, frames and bells (metal.steel.brushed), Stalker plate (metal.enamel.scoured: a stand-in, no Stalker set yet), machine-wax (wax.machine), yardang silt block and the SE basin's loess, Euphrates poplar poles and split planks, sewn hide, felt, reed mat and bundles, cord, the dune sand, the yardang rock, pitted iron, frosted glass, packed earth floors. tint.keep is low on the families the palette (26k SVPAL) colours. f_*: the catalog furniture's detail maps per render family, Coyote's picks (core/engine 91f-furnish.js svfDetail).",
+ "size": 512,
+ "families": {
+  "hull": {
+   "lib": "metal.ancient.white",
+   "scale": [
+    16.0,
+    16.0
+   ],
+   "tint": {
+    "keep": 0.15,
+    "mean": 0.82
+   },
+   "roughLift": 0.1,
+   "specular": 0.3
+  },
+  "alloy": {
+   "lib": "metal.steel.brushed",
+   "scale": [
+    2.0,
+    2.0
+   ],
+   "tint": {
+    "keep": 0.1,
+    "mean": 0.72
+   },
+   "roughLift": 0.05,
+   "specular": 0.45
+  },
+  "plate": {
+   "lib": "metal.enamel.scoured",
+   "scale": [
+    0.9,
+    0.9
+   ],
+   "tint": {
+    "keep": 0.1,
+    "mean": 0.85
+   },
+   "roughLift": 0.05,
+   "specular": 0.4
+  },
+  "wax": {
+   "lib": "wax.machine",
+   "scale": [
+    0.7,
+    0.7
+   ],
+   "tint": {
+    "keep": 0.35,
+    "mean": 0.6
+   },
+   "roughLift": 0,
+   "specular": 0.55
+  },
+  "silt": {
+   "lib": "rock.yardang.silt",
+   "scale": [
+    2.0,
+    2.0
+   ],
+   "tint": {
+    "keep": 0.15,
+    "mean": 0.72
+   },
+   "roughLift": 0.25,
+   "specular": 0.1
+  },
+  "loess": {
+   "lib": "rock.loess",
+   "scale": [
+    2.4,
+    2.4
+   ],
+   "tint": {
+    "keep": 0.25,
+    "mean": 0.62
+   },
+   "roughLift": 0.25,
+   "specular": 0.1
+  },
+  "pole": {
+   "lib": "bark.poplar.euphrates",
+   "scale": [
+    1.0,
+    1.0
+   ],
+   "tint": {
+    "keep": 0.2,
+    "mean": 0.5
+   },
+   "roughLift": 0.2,
+   "specular": 0.12
+  },
+  "wood": {
+   "lib": "wood.weathered_brown_planks",
+   "scale": [
+    1.4,
+    1.4
+   ],
+   "tint": {
+    "keep": 0.2,
+    "mean": 0.45
+   },
+   "roughLift": 0.2,
+   "specular": 0.15
+  },
+  "hide": {
+   "lib": "hide.panels.sewn",
+   "scale": [
+    1.6,
+    1.6
+   ],
+   "tint": {
+    "keep": 0.2,
+    "mean": 0.62
+   },
+   "roughLift": 0.25,
+   "specular": 0.15
+  },
+  "felt": {
+   "lib": "cloth.felt",
+   "scale": [
+    1.0,
+    1.0
+   ],
+   "tint": {
+    "keep": 0.1,
+    "mean": 0.55
+   },
+   "roughLift": 0.3,
+   "specular": 0.08,
+   "size": 256
+  },
+  "mat": {
+   "lib": "reed.mat.woven",
+   "scale": [
+    0.8,
+    0.8
+   ],
+   "tint": {
+    "keep": 0.2,
+    "mean": 0.62
+   },
+   "roughLift": 0.25,
+   "specular": 0.1
+  },
+  "rope": {
+   "lib": "fibre.rope",
+   "scale": [
+    0.3,
+    0.3
+   ],
+   "tint": {
+    "keep": 0.2,
+    "mean": 0.55
+   },
+   "roughLift": 0.3,
+   "specular": 0.1,
+   "size": 256
+  },
+  "sand": {
+   "lib": "ground.sand.dune",
+   "scale": [
+    6.0,
+    6.0
+   ],
+   "tint": {
+    "keep": 0.15,
+    "mean": 0.72
+   },
+   "roughLift": 0.3,
+   "specular": 0.08
+  },
+  "rock": {
+   "lib": "rock.sandstone.varnish",
+   "scale": [
+    4.0,
+    4.0
+   ],
+   "tint": {
+    "keep": 0.08,
+    "mean": 0.55
+   },
+   "roughLift": 0.25,
+   "specular": 0.1
+  },
+  "iron": {
+   "lib": "metal.iron.pitted",
+   "scale": [
+    0.6,
+    0.6
+   ],
+   "tint": {
+    "keep": 0.1,
+    "mean": 0.4
+   },
+   "roughLift": 0.1,
+   "specular": 0.4,
+   "size": 256
+  },
+  "glass": {
+   "lib": "glass.frosted",
+   "scale": [
+    1.0,
+    1.0
+   ],
+   "tint": {
+    "keep": 0.1,
+    "mean": 0.75
+   },
+   "roughLift": 0,
+   "specular": 0.6,
+   "size": 256
+  },
+  "earth": {
+   "lib": "earth.floor.packed",
+   "scale": [
+    2.4,
+    2.4
+   ],
+   "tint": {
+    "keep": 0.2,
+    "mean": 0.6
+   },
+   "roughLift": 0.25,
+   "specular": 0.1
+  },
+  "reed": {
+   "lib": "reed.bundle",
+   "scale": [
+    0.8,
+    0.8
+   ],
+   "tint": {
+    "keep": 0.15,
+    "mean": 0.62
+   },
+   "roughLift": 0.25,
+   "specular": 0.1
+  },
+  "f_cloth": {
+   "lib": "cloth.weave.twill",
+   "scale": [
+    0.22,
+    0.22
+   ],
+   "size": 256,
+   "tint": {
+    "keep": 0.0,
+    "mean": 0.62
+   },
+   "roughLift": 0.3,
+   "specular": 0.3
+  },
+  "f_wood": {
+   "lib": "wood.carved",
+   "scale": [
+    0.7,
+    0.7
+   ],
+   "size": 256,
+   "tint": {
+    "keep": 0.15,
+    "mean": 0.55
+   },
+   "roughLift": 0.3,
+   "specular": 0.3
+  },
+  "f_hide": {
+   "lib": "hide.leather009",
+   "scale": [
+    0.35,
+    0.35
+   ],
+   "size": 256,
+   "tint": {
+    "keep": 0.0,
+    "mean": 0.55
+   },
+   "roughLift": 0.3,
+   "specular": 0.3
+  },
+  "f_stone": {
+   "lib": "rock.rock035",
+   "scale": [
+    0.6,
+    0.6
+   ],
+   "size": 256,
+   "tint": {
+    "keep": 0.1,
+    "mean": 0.55
+   },
+   "roughLift": 0.3,
+   "specular": 0.3
+  },
+  "f_metal": {
+   "lib": "metal.iron.pitted",
+   "scale": [
+    0.4,
+    0.4
+   ],
+   "size": 256,
+   "tint": {
+    "keep": 0.0,
+    "mean": 0.5
+   },
+   "roughLift": 0.1,
+   "specular": 0.5
+  },
+  "f_bronze": {
+   "lib": "metal.bronze",
+   "scale": [
+    0.3,
+    0.3
+   ],
+   "size": 256,
+   "tint": {
+    "keep": 0.0,
+    "mean": 0.6
+   },
+   "roughLift": 0.0,
+   "specular": 0.5
+  },
+  "f_rope": {
+   "lib": "fibre.rope",
+   "scale": [
+    0.2,
+    0.2
+   ],
+   "size": 256,
+   "tint": {
+    "keep": 0.2,
+    "mean": 0.55
+   },
+   "roughLift": 0.3,
+   "specular": 0.3
+  },
+  "f_wicker": {
+   "lib": "fibre.wicker",
+   "scale": [
+    0.25,
+    0.25
+   ],
+   "size": 256,
+   "tint": {
+    "keep": 0.2,
+    "mean": 0.55
+   },
+   "roughLift": 0.3,
+   "specular": 0.3
+  },
+  "f_bone": {
+   "lib": "bone.horn",
+   "scale": [
+    0.3,
+    0.3
+   ],
+   "size": 256,
+   "tint": {
+    "keep": 0.2,
+    "mean": 0.6
+   },
+   "roughLift": 0.3,
+   "specular": 0.3
+  },
+  "f_food": {
+   "lib": "food.crust",
+   "scale": [
+    0.15,
+    0.15
+   ],
+   "size": 256,
+   "tint": {
+    "keep": 0.0,
+    "mean": 0.6
+   },
+   "roughLift": 0.3,
+   "specular": 0.3
+  },
+  "f_plant": {
+   "lib": "leaf.understorey",
+   "scale": [
+    0.4,
+    0.4
+   ],
+   "size": 256,
+   "tint": {
+    "keep": 0.0,
+    "mean": 0.55
+   },
+   "roughLift": 0.3,
+   "specular": 0.3
+  },
+  "f_ash": {
+   "lib": "ash.hearth",
+   "scale": [
+    0.4,
+    0.4
+   ],
+   "size": 256,
+   "tint": {
+    "keep": 0.3,
+    "mean": 0.5
+   },
+   "roughLift": 0.3,
+   "specular": 0.3
+  },
+  "ground": {
+   "lib": "ground.sand.dune",
+   "scale": [
+    6.0,
+    6.0
+   ],
+   "tint": {
+    "keep": 0.15,
+    "mean": 0.72
+   },
+   "roughLift": 0.3,
+   "specular": 0.08
+  }
+ }
+}

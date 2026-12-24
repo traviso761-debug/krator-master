@@ -17,7 +17,7 @@ const XT_MATTE='xWashB',XT_SHAFT='xDrumW';
 /* a flat roof as the kit's (xnFlatRoof), but open: the slab, an earth deck, a parapet of four walls with a coping on each, where
    the kit lays one painted lid over the whole roof. o: {band (a colour: the twig band under it), gold, parapet (m, or false),
    corner ('gold')}. Returns the parapet's top. */
-function xtFlatRoof(x,y,z,w,d,ry,c,o){o=o||{};if(o.band)xnBand(x,y-.75,z,w,d,0,.75,o.band===true?null:o.band,{gold:o.gold});
+function xtFlatRoof(x,y,z,w,d,ry,c,o){o=o||{};if(o.band)xnBand(x,y-.75,z,w,d,0,.75,o.band===true?null:o.band,{gold:o.gold,ring:true});
  vB('xWashB',x,y,z,w+.24,.3,d+.24,0,c);vB('xEarthB',x,y+.3,z,w-.36,.05,d-.36,0,xC(0xa89a80));
  const ph=o.parapet===false?0:(o.parapet==null?.6:o.parapet),t=.3,yy=y+.3,cap=c.clone().multiplyScalar(.84);
  if(ph)for(const s of[-1,1]){const pz=z+s*((d+.24)/2-t/2),px=x+s*((w+.24)/2-t/2);
@@ -102,7 +102,7 @@ XT_DRAW.beacon=c=>{xtReg('beacon lamp room (crown)',c.x,c.z,Math.max(c.w,c.d)/2,
  vnHipRoof('xHipG',c.x,y+.45,c.z,w,w,rise,0,c.col.gold,.5);xtFinial(c.x,y+.45+rise-.15,c.z,.8,c.col);};
 
 /* ---------------------------------------------------------------- the fronts (the frame of the way in) */
-const xtDoor=(c,w,h)=>vnDoor(c.x,c.y,c.z+.02,0,w,h,XT_MATTE,c.col.trim,c.col.dark,false);
+const xtDoor=(c,w,h)=>{if(c.hollow){for(const s of[-1,1])vB(XT_MATTE,c.x+s*(w/2+.16),c.y,c.z+.02,.28,h+.2,.78,0,c.col.trim);vB(XT_MATTE,c.x,c.y+h,c.z+.02,w+.6,.28,.82,0,c.col.trim);return;}vnDoor(c.x,c.y,c.z+.02,0,w,h,XT_MATTE,c.col.trim,c.col.dark,false);};
 XT_DRAW.portico=c=>{const w=Math.min(c.w-1.2,c.T.wealth==='temple'?11:6.5),h=Math.min(4.2,c.h-.2);xtReg('portico (front)',c.x,c.z+1.1,w/2,c.y+h+.5);
  xnPortico(c.x,c.y,c.z,0,w,2.1,h,c.col.wall,{band:true,valC:c.col.band,colC:c.col.hall,capC:c.col.trim});xtDoor(c,c.T.wealth==='temple'?2.2:1.6,Math.min(3.0,h-.9));
  if(c.w>7)for(const s of[-1,1])xnMural('xMosA',c.x+s*(w*.28),c.y+.5,c.z+.02,0,1.3,Math.min(2.2,h-1.4));

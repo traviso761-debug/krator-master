@@ -9,6 +9,7 @@ extends RefCounted
 ##     `flora.trail_bins` (`keep_plants`);
 ##   - Warms kit GLBs ahead and builds `ErehwonCity` on a serialized `WorkerThreadPool` task.
 
+const KWorkers := preload("res://krator/kworkers.gd")
 const XaErehwonCityTown := preload("res://xanadu/xa_erehwon_city_town.gd")
 
 const LAID_PATH := "res://data/erehwon-city/town-laid.json"
@@ -200,6 +201,37 @@ func keep_plants(flora: Object) -> void:
 	tb.merge(keep_bins)
 
 
+## the town's ways in the scene frame (the road grade's: krator/kroad_grade.gd, xanadu_open.gd)
+func ways_scene() -> Array:
+	var out: Array = []
+	for w_v: Variant in (laid.get("ways", []) as Array):
+		var w: Dictionary = (w_v as Dictionary).duplicate()
+		var pts: Array = []
+		for p_v: Variant in (w.get("pts", []) as Array):
+			var s := _town_to_scene2(float((p_v as Array)[0]), float((p_v as Array)[1]))
+			pts.append([s.x, s.y])
+		w["pts"] = pts
+		out.append(w)
+	return out
+
+
+## the building lots' footprints in the scene's frame, as the road grade keeps them (krator/kroad_grade.gd: {c, ax, az},
+## a centre and two half-axes; gardens left out)
+func lots_scene() -> Array:
+	var out: Array = []
+	for L_v: Variant in (laid.get("lots", []) as Array):
+		var L: Dictionary = L_v
+		if bool(L.get("garden", false)) or str(L.get("kind", "")) == "garden":
+			continue
+		var ry := float(L.get("ry", 0.0))
+		var c := Vector2(float(L["x"]), float(L["z"]))
+		var ax := Vector2(cos(ry), -sin(ry)) * float(L.get("w", 4.0)) * 0.5
+		var az := Vector2(sin(ry), cos(ry)) * float(L.get("d", 4.0)) * 0.5
+		var cs := _town_to_scene2(c.x, c.y)
+		out.append({"c": cs, "ax": _town_to_scene2(c.x + ax.x, c.y + ax.y) - cs, "az": _town_to_scene2(c.x + az.x, c.y + az.y) - cs})
+	return out
+
+
 func height_in_town_frame(x: float, z: float) -> float:
 	var s := xf * Vector3(x, 0.0, z)
 	return float(region.call("height_at", s.x, s.z))
@@ -224,7 +256,7 @@ func update(cam_global: Vector3) -> void:
 	var d := distance_to(cam_global)
 	if node != null and d > drop_r:
 		if _task >= 0:
-			WorkerThreadPool.wait_for_task_completion(_task)
+			KWorkers.join(_task)
 			_task = -1
 			_job = {}
 		node.queue_free()
@@ -233,27 +265,27 @@ func update(cam_global: Vector3) -> void:
 		stats["dropped"] += 1
 		return
 	if _task >= 0:
-		if not WorkerThreadPool.is_task_completed(_task):
+		if not KWorkers.pump(_task):
 			return
-		WorkerThreadPool.wait_for_task_completion(_task)
+		KWorkers.join(_task)
 		_task = -1
 		_finish()
 	if not auto or node != null or _failed:
 		return
 	if _city == null and not _warm_failed and d < maxf(mount_r * WARM_K, warm_r):
 		_job = {"warm": true, "t0": Time.get_ticks_msec()}
-		_task = WorkerThreadPool.add_task(_warm_worker.bind(_job), false, "erehwon city kit pack")
+		_task = KWorkers.track(WorkerThreadPool.add_task(_warm_worker.bind(_job), false, "erehwon city kit pack"), "erehwon city kit pack")
 		return
 	if d < mount_r:
 		_job = _new_build_job()
-		_task = WorkerThreadPool.add_task(_build_worker.bind(_job), false, "erehwon city")
+		_task = KWorkers.track(WorkerThreadPool.add_task(_build_worker.bind(_job), false, "erehwon city"), "erehwon city")
 
 
 func mount_now() -> void:
 	if holder == null or laid.is_empty() or node != null:
 		return
 	if _task >= 0:
-		WorkerThreadPool.wait_for_task_completion(_task)
+		KWorkers.join(_task)
 		_task = -1
 		_finish()
 		if node != null:

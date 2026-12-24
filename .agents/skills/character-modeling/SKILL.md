@@ -40,6 +40,7 @@ follow every slider for free, which is the thing a Kenshi-style "armour fits any
 
 Keep Meshy for what it is good at: **individual rigid hero pieces** (carved masks/helms, weapons, shields with handles spliced on, rigged beasts) and its animation library — never whole mix-and-match outfits.
 **Zero-Meshy Spend & Reference-View Limb/Stance Gate**: Never call paid Meshy generation (`text-to-3d`, `image-to-3d`, `text-to-motion`) without explicit owner sign-off; default to procedural IK/keyframe clip builders (`clips.json`) and Python/Blender 1K PBR builders first. Before spending 3D credits on any approved beast/arthropod, visually count legs and verify a grounded standing posture in every reference view (generators obey reference views over prompt text like `"eight legs"`, and pinned-specimen belly views produce models that cannot stand). In Godot 4.7, read `SkeletonModifier3D` output only inside the `skeleton_updated` signal and keep `Skeleton3D.scale == Vector3.ONE` whenever using `SpringBoneSimulator3D` (see `references/pitfalls.md`).
+**Hand-keyed signature clips need no paid motion**: start from `idle_4` and slerp the gesture in and out so the loop meets itself; `godot/tools/godot_native_garments/outlaw_signature_clips.py` stamps them onto the outfits and has a `--check` mode. (sweep 2026-12-16, bandit-outfits)
 
 **Choosing HTML-Parity (`core/charactermodels/`) vs. Godot-Native 1K PBR (`godot/tools/godot_native_garments/`)**:
 - **HTML-Parity (`core/charactermodels/tools/garments/`)**: Use when outfits must appear in the browser HTML labs (`cosmetic-lab`, `arms-lab`, `combat-lab`, `animation-lab`, `trade-lab`) as well as Godot. Every figure-math change must land in both `src/50-figure.js` and `godot/krator/character/` and pass `check_twin.py` + `sync_core.py --check`.
@@ -72,6 +73,10 @@ Keep Meshy for what it is good at: **individual rigid hero pieces** (carved mask
 - **Check every body, not just the one in the screenshot.** Man, woman, giant, short and tall ends of each.
   A clothing fix that helps the neutral man often breaks the short woman.
 - **One screenshot per meaningful change**, compared with the one before. Crop to the area in question.
+- **Preview raw geometry before compiling.** A 4-view matplotlib plot (front, side, back, 3/4) of a piece's raw
+  `Part.P` grids takes seconds and needs no compiler or Godot; it caught about ten shape faults (stacked-tyre turbans,
+  floating pelt scalps, oversized hats) before any GPU time. Keep one preview script per session, and write each round
+  to a new folder. (sweep 2026-12-16, bandit-outfits)
 - **Run the checks** (`verify.py --assert` on both pages, the golden test, the Godot test) before committing. They
   catch the things a shot misses: rest-pose drift, feet through the floor, figures floating, hidden skin wrong.
 

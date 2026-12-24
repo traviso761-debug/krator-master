@@ -225,6 +225,11 @@ func _sample_basin_floor(at: Vector3) -> float:
 func _process(delta: float) -> void:
 	if _blend < 1.0:
 		_blend = minf(1.0, _blend + delta / maxf(0.01, ease_s))
+	var lut_hr := float(sky_host.get("hour")) if sky_host != null and sky_host.get("hour") != null else 12.0
+	var lut_key := region_id + "|" + KratorLook.hour_band(lut_hr)
+	if lut_key != _lut_key:
+		_lut_key = lut_key
+		set_region_lut(region_id, lut_hr)
 	var A := get_node_or_null("/root/Atmos")
 	var w_vec: Vector2 = A.wind_now() if (A and A.has_method("wind_now")) else Vector2(0.80, -0.60)
 	_wind_off += w_vec * delta
@@ -277,9 +282,13 @@ func _apply(_t: float) -> void:
 		if show_slab:
 			slab_mat.set_shader_parameter("salt_slab", Vector4(s_dens, _floor_y, float(n["salt_h"]), 0.34))
 			slab_mat.set_shader_parameter("storm_slab", Vector4(st_dens, _floor_y, float(n["storm_h"]), 0.96))
-			slab_mat.set_shader_parameter("dust_colour", n["colour"])
 			var sdir := sun.global_transform.basis.z.normalized() if sun != null else Vector3(0.51, 0.56, 0.65)
-			slab_mat.set_shader_parameter("sun_scatter", Vector4(sdir.x, sdir.y, sdir.z, float(n["mie_w"])))
+			# the slab is unshaded: once the sun is down it takes the sky's light (KratorAir.mist_colour, as the valley
+			# mist), and its forward glow stops, or a dusk storm glows ochre over ground gone dark
+			var dusk := 1.0 - smoothstep(-4.0, 3.0, rad_to_deg(asin(clampf(sdir.y, -1.0, 1.0))))
+			var amb := env.environment.ambient_light_color if (env and env.environment) else Color(0.16, 0.22, 0.33)
+			slab_mat.set_shader_parameter("dust_colour", KratorAir.mist_colour(n["colour"], amb, dusk))
+			slab_mat.set_shader_parameter("sun_scatter", Vector4(sdir.x, sdir.y, sdir.z, float(n["mie_w"]) * (1.0 - dusk)))
 			slab_mat.set_shader_parameter("sun_colour", sun.light_color if sun != null else Color(1.0, 0.88, 0.68))
 			slab_mat.set_shader_parameter("wind_offset", _wind_off)
 
@@ -346,6 +355,23 @@ func _paint_sky(e: Environment, n: Dictionary) -> void:
 # that makes sun read as sun. The three scalars ease with the weather like everything else.
 var _ramp: GradientTexture1D
 var _ramp_warm := -1.0
+# A REGION'S 3D LUT (KratorLook.lut_for). PRECEDENCE: Environment.adjustment_color_correction holds one texture, so
+# while a region LUT is set it takes the slot and the weather's warmth ramp is not drawn; the weather's contrast,
+# saturation and brightness below go on easing beside it. null (the default, and what a region with no LUT file
+# gives) is the ramp as before.
+var region_lut: Texture3D = null
+# the host's region id (res://luts/<region_id>_<band>.png, lut_file's fallbacks after it). _process takes the region's
+# LUT whenever the id or the sky's hour band changes; with no file under res://luts nothing changes
+var region_id := ""
+var _lut_key := "-"
+
+
+# the LUT for a region id and an hour, when a file exists for them (res://luts); else back to the weather's ramp.
+# Returns true when a LUT file was taken. A host calls it when the region or the hour band (KratorLook.hour_band) changes
+func set_region_lut(region_id: String, hour: float) -> bool:
+	var L: Dictionary = KratorLook.lut_for(region_id, hour)
+	region_lut = null if bool(L["neutral"]) else (L["tex"] as Texture3D)
+	return region_lut != null
 
 
 func _grade(e: Environment) -> void:
@@ -368,4 +394,4 @@ func _grade(e: Environment) -> void:
 		_ramp = GradientTexture1D.new()
 		_ramp.gradient = gr
 		_ramp.width = 256
-	e.adjustment_color_correction = _ramp
+	e.adjustment_color_correction = region_lut if region_lut != null else _ramp

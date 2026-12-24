@@ -7,6 +7,7 @@ extends RefCounted
 
 const FOLIAGE := preload("res://shaders/foliage.gdshader")
 const BARK := preload("res://shaders/bark.gdshader")
+const KFruit := preload("res://krator/fruit/kfruit.gd")
 const ANIM := preload("res://shaders/anim.gdshader")
 const ANIM_ADD := preload("res://shaders/anim_add.gdshader")
 const ANIM_PHASE := preload("res://shaders/anim_phase.gdshader")
@@ -73,12 +74,24 @@ static func build(path: String) -> Node3D:
 	root.add_child(items)
 	var instances := 0
 	var moving := 0   # instances a KMotion player moves
+	var fruit_items := 0
 	var item_k := -1
 	for it in d["items"]:
 		item_k += 1
 		var m: Dictionary = mats[it["material"]]
-		var mat := _material(m, tex, texrec, true, report)
-		var mesh := KData.array_mesh(it["geometry"], mat, Vector3.ZERO)
+		var fspec := KFruit.resolve_kit_item(str(it.get("kit", "")), str(it.get("name", "")), str(it.get("label", "")), m)
+		var mat: Material
+		var mesh: ArrayMesh
+		if not fspec.is_empty():
+			mat = KFruit.kit_item_material(fspec, m)
+			var raw_mesh := KData.array_mesh(it["geometry"], null, Vector3.ZERO)
+			mesh = KFruit.build_kit_item_mesh(fspec, raw_mesh, absi(hash(str(fspec.get("kit_key", "")))) + 1)
+			if mesh.get_surface_count() > 0:
+				mesh.surface_set_material(0, mat)
+			fruit_items += 1
+		else:
+			mat = _material(m, tex, texrec, true, report)
+			mesh = KData.array_mesh(it["geometry"], mat, Vector3.ZERO)
 		var n: int = int(it["count"])
 		var groups := _item_cells(it, n)
 		# a moving item's baked motion (biomes/GODOT.md, "Motion"): each cell's MultiMesh gets a KMotion player
@@ -123,6 +136,8 @@ static func build(path: String) -> Node3D:
 			# (an LOD-chunked item is split into cells, and core/export splits a chunk's ranges into items of one name)
 			mmi.set_meta("krator", {"kit": it["kit"], "name": it["name"], "label": it["label"], "material": m.get("key"),
 				"kind": m["kind"], "dynamic": it["dynamic"], "count": sel.size(), "cell": key, "item": item_k})
+			if not fspec.is_empty():
+				mmi.set_meta("krator_fruit", str(fspec.get("catalog", "")))
 			mmi.set_meta("krator_sel", sel)
 			if recs.size() > 0:
 				var rs := PackedStringArray()
@@ -172,7 +187,7 @@ static func build(path: String) -> Node3D:
 		tris += int(b["triangles"])
 
 	report["counts"] = {"items": d["items"].size(), "item_nodes": items.get_child_count(), "instances": instances, "moving": moving,
-		"buckets": d["buckets"].size(), "bucket_nodes": buckets.get_child_count(), "triangles": tris,
+		"fruit_items": fruit_items, "buckets": d["buckets"].size(), "bucket_nodes": buckets.get_child_count(), "triangles": tris,
 		"materials": d["materials"].size(), "textures": d["textures"].size(), "load_ms": Time.get_ticks_msec() - t0}
 	report["ids"] = ids
 	if ids["items_with_record"] == 0:

@@ -5,14 +5,19 @@
 #   godot --headless --path godot --script res://tests/terrain/kfield_test.gd       exits 0 when every sample matches
 extends SceneTree
 
+const KResult := preload("res://tests/kresult.gd")
 const TOL := 1e-9   # metres; the arithmetic is the same, so the expected difference is 0 (the JSON parse may cost an ulp)
 
 
 func _init() -> void:
-	var g: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(get_script().resource_path.get_base_dir() + "/golden-field.json"))
+	var R := KResult.new("kfield_test")
+	var golden: String = get_script().resource_path.get_base_dir() + "/golden-field.json"
+	if not R.need_file(golden, "node core/terrain/test-field.js writes it"):
+		R.finish(self)
+		return
+	var g: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(golden))
 	var t0 := Time.get_ticks_msec()
 	var f := KField.from_export(g["field"])
-	var bad := 0
 	var worst := {"h": 0.0, "normal": 0.0, "lake": 0.0, "waterH": 0.0}
 	var cover_bad := 0
 	var pts: Array = g["points"]
@@ -28,11 +33,8 @@ func _init() -> void:
 		if f.cover_at(x, z) != int(g["cover"][k]):
 			cover_bad += 1
 	for key in worst:
-		var pass_: bool = worst[key] <= TOL
-		bad += 0 if pass_ else 1
-		print("%s  %-7s max |difference| %s m over %d points" % ["PASS" if pass_ else "FAIL", key, String.num_scientific(worst[key]), pts.size()])
-	print("%s  cover   %d of %d points differ" % ["PASS" if cover_bad == 0 else "FAIL", cover_bad, pts.size()])
-	bad += 0 if cover_bad == 0 else 1
+		R.ok(key, pts.size() > 0 and worst[key] <= TOL, "max |difference| %s m over %d points" % [String.num_scientific(worst[key]), pts.size()])
+	R.ok("cover", cover_bad == 0, "%d of %d points differ" % [cover_bad, pts.size()])
 	# negative control: a field shifted by one step must NOT match (a check that cannot fail is reported)
 	var d2: Dictionary = (g["field"] as Dictionary).duplicate()
 	d2["x0"] = float(d2["x0"]) + float(d2["step"])
@@ -40,14 +42,8 @@ func _init() -> void:
 	var moved := 0.0
 	for k in pts.size():
 		moved = max(moved, abs(f2.h(float(pts[k][0]), float(pts[k][1])) - float(g["h"][k])))
-	var neg_ok := moved > 1e-3
-	print("%s  negative: a field moved one step east differs by %.3f m" % ["PASS" if neg_ok else "FAIL (its negative passed)", moved])
-	bad += 0 if neg_ok else 1
-	var ins_ok := f.insets.size() == 1
-	print("%s  the inset is read (%d)" % ["PASS" if ins_ok else "FAIL", f.insets.size()])
-	bad += 0 if ins_ok else 1
-	var refused := KField.from_export({"format": "krator-heightfield"}) == null
-	print("%s  another format is refused" % ("PASS" if refused else "FAIL"))
-	bad += 0 if refused else 1
-	print("kfield: %d points, %dx%d grid, %d ms: %s" % [pts.size(), f.nx, f.nz, Time.get_ticks_msec() - t0, "all passed" if bad == 0 else "%d FAILED" % bad])
-	quit(0 if bad == 0 else 1)
+	R.ok("negative: a field moved one step east differs", moved > 1e-3, "%.3f m" % moved)
+	R.ok("the inset is read", f.insets.size() == 1, str(f.insets.size()))
+	R.ok("another format is refused", KField.from_export({"format": "krator-heightfield"}) == null)
+	print("  kfield: %d points, %dx%d grid, %d ms" % [pts.size(), f.nx, f.nz, Time.get_ticks_msec() - t0])
+	R.finish(self)

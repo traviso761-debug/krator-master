@@ -1,5 +1,10 @@
 # Krator to Godot: the audit and the port plan
 
+> **2026-12-15, owner: HTML pages are retired; Godot is the only target.** Godot-only methods (shaders, addons,
+> GDScript generators) are allowed and preferred. The "three.js generates and previews" split below is superseded:
+> new generators may be written in Godot directly, with no HTML twin. Existing pages and builds stay until the owner
+> rules on winding them down. Same note at the top of `CLAUDE.md`.
+>
 > **2026-11-29 Owner Direction Update (Post-All-Builds Rebuild):**
 > 1. **Final HTML Refresh -> Packaged Godot `.exe` Viewing Host:** The Stage 8 all-builds rebuild refreshes all `.html` pages one final time for porting fidelity; standalone `.html` viewers are then phased out in favor of a **single packaged Godot `.exe` viewing host** for all builds.
 > 2. **Great Godot Biome Port + Kit Refresh (`>= Oidong / High Rift` Bar):** Immediately post-rebuild, port **all biomes** to native Godot 4.7.2 using Forward+ graphical headroom to the fullest — denser canopies, thicker 3D foliage (no stick plants), **all plant growth stages**, open-world cut deployment scaffolding, and an **automated check guaranteeing 100% of biome features (travertines, prismatic springs, etc.) appear on the open-world map** — alongside refreshing previously ported building & vehicle/object kits *(character models/props stay with the character/props session)*.

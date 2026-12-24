@@ -1206,7 +1206,9 @@ def _build_monk_violet_storm_for_sex(sex, body_id):
     ], fabric='cloth.silk')
     zen_sash = _proud_crossed_sash(gid_t + '_zen_sash', zen_p,
                                    [cuirass_vest, coat_skirt, pl_L, pl_R] + sl_tempest,
-                                   width=0.056, clearance=0.0095)
+                                   width=0.056, clearance=0.0175)
+    # (17.5 mm, was 9.5: the cuirass's chahar-aina plates stand proud of its fitted surface, and the sash sank under them
+    # across the chest; the owner's review of 2026-12-14 "strap clips through upper-body garment")
     parts_t.append(zen_sash)
 
     belt_pt = _proud_belt(gid_t + '_belt', WAIST - 0.042, WAIST + 0.042,

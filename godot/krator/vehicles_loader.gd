@@ -208,6 +208,7 @@ func ensure_collection(col_id: String) -> bool:
 					am.add_surface_from_arrays(im.get_surface_primitive_type(si), arrays)
 					if mat != null:
 						am.surface_set_material(0, mat)
+					KratorCook.upload_throttle(KratorCook.mesh_bytes(arrays))   # a worker's uploads a slice a frame
 
 					var idx_arr: PackedInt32Array = arrays[Mesh.ARRAY_INDEX] if arrays[Mesh.ARRAY_INDEX] is PackedInt32Array else PackedInt32Array()
 					var tri_cnt := int(idx_arr.size() / 3) if idx_arr.size() > 0 else int((arrays[Mesh.ARRAY_VERTEX] as PackedVector3Array).size() / 3)

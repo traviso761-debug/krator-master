@@ -1,0 +1,41 @@
+{
+ "maps": {
+  "map": "albedo.png"
+ },
+ "processing": {
+  "options": {
+   "anchor": "none",
+   "key": "#ff00ff",
+   "pad": 0.03,
+   "size": 1024,
+   "spill": "unmix"
+  },
+  "script": "tools/textures/cards.py",
+  "source_size": [
+   1024,
+   1024
+  ],
+  "version": 1
+ },
+ "record": {
+  "colour": "#ffffff",
+  "family": "card",
+  "id": "card.sprig.boxleaf",
+  "kind": "card",
+  "metal": 0,
+  "roughness": 0.85,
+  "scale": [
+   0.6,
+   0.6
+  ],
+  "tint": true
+ },
+ "source": {
+  "file": "card.sprig.boxleaf.png",
+  "generator": "Meshy text-to-image (gpt-image-2, task 01a2a211-ce67-71d7-8a23-7a159b7a3b86), 2026-12-23, by tools/textures/gen_meshy.py",
+  "licence": "generated for this project by its owner",
+  "prompt": "Leaf card sheet on a fully transparent background, PNG with alpha, square,\n2048x2048, nine cells in a 3 x 3 grid, one sprig centred in each cell with a\nlittle margin. Viewed straight from above, flat even shadowless lighting, as\nif scanned. Each sprig: a short woody twig rising from the bottom centre of\nits cell, carrying 10 to 16 small oval evergreen leaves (boxwood, privet,\nmyrtle: 1.5 to 3 cm long), some overlapping, a few turned to show the paler\nunderside, alternate along the twig, the tip leaves smaller. Leaves a pale,\nslightly desaturated green-grey (#b8c2a8), so the card can be tinted; twigs\ngrey-brown. No flowers, no berries, no shadow, no text, no border. Only the\nsprigs are opaque; everything else is transparent.",
+  "prompt_sent": "Leaf card sheet, square, nine cells in an even 3 x 3 grid, one different sprig centred in each cell with a clear margin, on solid flat bright magenta (#ff00ff), crisp edges, no halo, no shadows, no text; no magenta or pink in the subject. Seen straight from above, flat shadowless scan light. Each: a short grey-brown woody twig rising from the bottom centre of its cell, carrying 10 to 16 small oval evergreen leaves (boxwood, privet), alternate, some overlapping, a few turned to show a paler underside, tip leaves smaller. Leaves pale desaturated green-grey (#b8c2a8). No flowers or berries.",
+  "sha1": "9547bb845ff85d72e52d31c582f8664bcf4b05e5"
+ }
+}

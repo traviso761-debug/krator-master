@@ -1,0 +1,21 @@
+{
+  "about": "The Kimr modular pueblos' seed menu for Godot (core/modhouse/PROPOSALS.md P3): tools/kit_rooms.py --mod-record kits/kimr/mod-record.json writes each entry <key>#v, the house extra/88r defMod's build draws for v: KMMOD.house({standing, seed: KMODHOUSE.seedFor(seedBase, v, 0), plinth, id}) (the def's base, then v, then 0; standing and plinth the def's own). The items are hollow with skip (KPUEBLO.furnish fills the plan in KMMOD.planOf), so kit_rooms writes no rooms for them: the pueblo's rooms are KMMOD.planOf's. A page's o.standing / o.plinth / o.rock override is not in the menu: an entry is the drawer's default house. lotPick's kit naming (KMODHOUSE.menuKit) takes the first def of a wealth by key, so haws names km-mod-bench (the plinth-free block) before km-mod-haws (the report). drawer: the drawer's lines that seed an entry (kits/kimr/tests/test-mod-p.js checks they are there). lot: false keeps km-mod-bench out of KMODHOUSE.menuKit's picks, so a haws lot takes km-mod-haws.",
+  "global": "KMMOD",
+  "files": ["core/rand/08-core-rand.js", "core/modhouse/10-core-modhouse.js", "core/space/20-core-space.js", "core/pueblo/10-pueblo-plan.js", "core/pueblo/20-pueblo-access.js", "core/pueblo/30-pueblo-court.js", "core/pueblo/40-pueblo-rooms.js", "kits/kimr/extra/88p-km-mod-record.js"],
+  "n": 24,
+  "drawer": [
+    {"file": "kits/kimr/extra/88r-km-mod-houses.js", "expr": "const v = o.v | 0;"},
+    {"file": "kits/kimr/extra/88r-km-mod-houses.js", "expr": "KMODHOUSE.seedFor(seedBase, v, 0)"},
+    {"file": "kits/kimr/extra/88r-km-mod-houses.js", "expr": "KMMOD.house({ standing: o.standing || standing, seed, plinth: o.plinth == null ? plinth : !!o.plinth, rock: o.rock, id: key + '#' + v })"}
+  ],
+  "defs": {
+    "km-mod-lesser": {"wealth": "lesser", "seed": [9811, "v", 0], "opts": {"standing": "lesser", "plinth": true},
+      "drawer": {"file": "kits/kimr/extra/88r-km-mod-houses.js", "expr": "defMod('km-mod-lesser', 'Modular Kimr knob house (lesser)', 'lesser', 9811, true,"}},
+    "km-mod-haws": {"wealth": "haws", "seed": [9812, "v", 0], "opts": {"standing": "haws", "plinth": true},
+      "drawer": {"file": "kits/kimr/extra/88r-km-mod-houses.js", "expr": "defMod('km-mod-haws', 'Modular Kimr clan haws (raised rock)', 'haws', 9812, true,"}},
+    "km-mod-greidhaws": {"wealth": "greidhaws", "seed": [9813, "v", 0], "opts": {"standing": "greidhaws", "plinth": true},
+      "drawer": {"file": "kits/kimr/extra/88r-km-mod-houses.js", "expr": "defMod('km-mod-greidhaws', 'Modular Kimr greidhaws / Hawrog wing', 'greidhaws', 9813, true,"}},
+    "km-mod-bench": {"lot": false, "wealth": "haws", "seed": [9814, "v", 0], "opts": {"standing": "haws", "plinth": false},
+      "drawer": {"file": "kits/kimr/extra/88r-km-mod-houses.js", "expr": "defMod('km-mod-bench', 'Modular Kimr mesa-bench block (plinth-free)', 'haws', 9814, false,"}}
+  }
+}

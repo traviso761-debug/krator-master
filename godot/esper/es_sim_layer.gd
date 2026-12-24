@@ -229,47 +229,72 @@ signal trade_requested(pid: String)
 
 # ================================================================================================================ setup
 func setup_simulation(p_town: RefCounted, p_ground: RefCounted, day: float, hour: float, p_crowd: Node3D) -> void:
+	for st: Array in setup_steps(p_town, p_ground, day, hour, p_crowd):
+		run_step(st)
+
+
+## one step of the setup, its time in metrics["step_ms"] and under its ms_ total
+func run_step(st: Array) -> void:
+	var t := Time.get_ticks_usec()
+	(st[1] as Callable).call()
+	var ms := (Time.get_ticks_usec() - t) / 1000.0
+	var by: Dictionary = metrics.get_or_add("step_ms", {})
+	by[st[0]] = maxf(float(by.get(st[0], 0.0)), ms)
+	metrics["ms_" + str(st[2])] = float(metrics.get("ms_" + str(st[2]), 0.0)) + ms
+
+
+## the setup as [name, call, total] in order: run at once (setup_simulation), or a few a frame where the town comes up beside
+## the player (xanadu/xa_placed_sites_mount.gd). The order is the sim's: the same steps give the same town either way
+const WARM_N := 12       # citizens a warm step
+func setup_steps(p_town: RefCounted, p_ground: RefCounted, day: float, hour: float, p_crowd: Node3D) -> Array:
 	town = p_town
 	ground = p_ground
 	laid = town.get("laid")
 	gmeta = ground.get("meta")
 	crowd = p_crowd
-	climate = EsperClimate.new()
-	var gpx: Array = gmeta.get("px", [1037, 1085])
-	metrics["climate_loaded"] = climate.load_region(float(gpx[0]), float(gpx[1]))
-	var t := Time.get_ticks_msec()
-	_build_nav()
-	_build_nav_grid()
-	metrics["ms_nav"] = Time.get_ticks_msec() - t
-	t = Time.get_ticks_msec()
-	_register_places()
-	_link_fields()
-	_lay_containers()
-	_open_accounts()
-	_setup_band()
-	_populate()
-	_seed_stocks()
-	reset_ledger()
-	dead_layer = EsDead.new()
-	add_child(dead_layer)
-	dead_layer.call("setup", self)
-	metrics["ms_people"] = Time.get_ticks_msec() - t
-	t = Time.get_ticks_msec()
-	_load_camels()
-	_draw_raid_camp()
-	_configure_pool()
-	metrics["ms_camels_pool"] = Time.get_ticks_msec() - t
-	t = Time.get_ticks_msec()
-	clock_min = day * 1440.0 + hour * 60.0
-	_last_hour_bucket = int(clock_min / 60.0)
-	_last_day_bucket = int(clock_min / 1440.0)
-	# warm the town into its hour: every citizen given a task for now
-	for c_v: Variant in citizens:
-		_choose_task(c_v as Dictionary)
-	metrics["ms_warm"] = Time.get_ticks_msec() - t
-	_spawn_due_caravans(true)
-	_plan_raid_day(_last_day_bucket)
-	metrics["population"] = citizens.size()
+	var out: Array = [
+		["climate", func() -> void:
+			climate = EsperClimate.new()
+			var gpx: Array = gmeta.get("px", [1037, 1085])
+			metrics["climate_loaded"] = climate.load_region(float(gpx[0]), float(gpx[1])), "climate"],
+		["nav", _build_nav, "nav"],
+		["nav_grid", _build_nav_grid, "nav"],
+		["places", _register_places, "people"],
+		["fields", _link_fields, "people"],
+		["containers", _lay_containers, "people"],
+		["accounts", _open_accounts, "people"],
+		["band", _setup_band, "people"],
+		["populate", _populate, "people"],
+		["stocks", _seed_stocks, "people"],
+		["dead", func() -> void:
+			reset_ledger()
+			dead_layer = EsDead.new()
+			add_child(dead_layer)
+			dead_layer.call("setup", self), "people"],
+		["camels", _load_camels, "camels_pool"],
+		["raid_camp", _draw_raid_camp, "camels_pool"],
+		["pool", _configure_pool, "camels_pool"],
+		["clock", func() -> void:
+			clock_min = day * 1440.0 + hour * 60.0
+			_last_hour_bucket = int(clock_min / 60.0)
+			_last_day_bucket = int(clock_min / 1440.0), "warm"],
+	]
+	# warm the town into its hour: every citizen given a task for now. (how many there are is known once they are made: the
+	# steps run to POP_MAX and those past the last citizen have nothing to do)
+	for k in range(0, POP_MAX, WARM_N):
+		out.append(["warm", func() -> void:
+			for i in range(k, mini(k + WARM_N, citizens.size())):
+				_choose_task(citizens[i] as Dictionary), "warm"])
+	out.append(["last", func() -> void:
+		for i in range(POP_MAX, citizens.size()):
+			_choose_task(citizens[i] as Dictionary)
+		_spawn_due_caravans(true)
+		_plan_raid_day(_last_day_bucket)
+		metrics["population"] = citizens.size(), "warm"])
+	return out
+
+
+const POP_MAX := 1200
 
 
 func _h(a: int, b: int, c: int = 0) -> float:
@@ -1092,7 +1117,7 @@ func _build_task_chain() -> void:
 		"play": KTownTask.step(func(c: Dictionary, t: Dictionary) -> bool:
 				return str(c["age"]) == "child" and float(t["h"]) >= 7.0 and float(t["h"]) < 18.0,
 			_task_play),
-	}, TASK_ORDER, func(c: Dictionary, _t: Dictionary) -> Dictionary: return KTownTask.act(_base(c), "RELAX"))
+	}, TASK_ORDER, _task_relax)
 
 
 func _choose_task(c: Dictionary) -> void:
@@ -1106,6 +1131,15 @@ func _choose_task(c: Dictionary) -> void:
 	if bool(t.get("done", false)):
 		return
 	_assign(c, str(t["dest"]), str(t["act"]), float(t["dur"]))
+
+
+## at ease at home; rested and the second shift still to come, at the works when home is far (as the midday rest is)
+func _task_relax(c: Dictionary, t: Dictionary) -> Dictionary:
+	var h: float = t["h"]
+	if h >= 11.0 and h < 16.0 and str(c["age"]) == "adult" and str(c["work"]) != "" and str(c["place"]) == str(c["work"]) \
+			and _walk_min(str(c["home"]), str(c["work"])) >= REST_AT_WORK_MIN:
+		return KTownTask.act(str(c["work"]), "RELAX")
+	return KTownTask.act(_base(c), "RELAX")
 
 
 func _task_sleep(c: Dictionary, t: Dictionary) -> Dictionary:
@@ -3804,8 +3838,28 @@ func _configure_pool() -> void:
 	# (and the mouse) all but frozen for the first half minute
 	crowd.set("spawn_batch_per_frame", 1)
 	crowd.set("far_mesh_dist", FAR_MESH_M)
+	crowd.set("carry_props", true)            # a carrier's bag is drawn in her hand (_update_embodiment, carry_prop)
 	for i in range(specs.size()):
 		_pool_groups[i] = str(specs[i]["group"])
+
+
+## the prop a citizen's bag is drawn as (character pieces/props): the good with the most kilograms in it decides; an empty
+## bag is empty hands. Grain, flour-like and dry goods go in a sack, dates and bread in a basket, fodder in the tall fuel
+## basket, water in a waterskin
+const CARRY_PROP := {"water": "qirba_waterskin", "dates": "basket", "bread": "basket", "fodder": "ds_dung_fuel_basket"}
+const CARRY_PROP_DEFAULT := "car_corded_burlap_bale_sack"
+
+
+static func carry_prop(bag: Dictionary) -> String:
+	var best := ""
+	var best_kg := 1e-6
+	for g: String in bag.keys():
+		if float(bag[g]) > best_kg:
+			best_kg = float(bag[g])
+			best = g
+	if best == "":
+		return ""
+	return str(CARRY_PROP.get(best, CARRY_PROP_DEFAULT))
 
 
 func _drover_actors() -> Array:
@@ -3915,6 +3969,7 @@ func _update_embodiment(viewer: Vector3, dt: float, reassign: bool) -> void:
 			yaw = float(dr2["yaw"])
 			moving = bool(dr2["moving"])
 			e["idle_clip"] = str(dr2.get("clip", "idle"))
+			e["carry"] = ""
 			ride = bool(dr2.get("ride", false))
 		else:
 			var c2 := _cit(cid)
@@ -3926,6 +3981,8 @@ func _update_embodiment(viewer: Vector3, dt: float, reassign: bool) -> void:
 			moving = bool(cp2["moving"])
 			# (a midday rest out of doors is taken sat on the ground, not standing in the plot)
 			e["idle_clip"] = KSeats.CROSS_CLIP if str(c2["act"]) == "REST" and not moving else "idle"
+			# what the bag holds is in the hand (the crowd's carry_props): a sack, a basket or a waterskin while it has goods
+			e["carry"] = carry_prop(c2.get("bag", {}))
 			# (a hero is his own figure, talked to through esper's heroes: nobody in the pool has lines)
 			if e.has("talk_lines"):
 				e.erase("talk_lines")
@@ -4047,8 +4104,15 @@ func _draw_raid_camp() -> void:
 			var mi := MeshInstance3D.new()
 			mi.mesh = am
 			node.add_child(mi)
-	# the fire: a ring of stones, the embers, its light at night
-	var fy: float = ground.height_at(raid_camp.x, raid_camp.y)
+	root.add_child(camp_fire(Vector3(raid_camp.x, ground.height_at(raid_camp.x, raid_camp.y), raid_camp.y)))
+
+
+## a camp's fire: a ring of stones, the embers, its light at night (the open world's camps take it too:
+## xanadu/xa_placed_sites_mount.gd)
+static func camp_fire(at: Vector3) -> Node3D:
+	var root := Node3D.new()
+	root.name = "Fire"
+	root.position = at
 	var stone := StandardMaterial3D.new()
 	stone.albedo_color = Color(0.45, 0.40, 0.34).srgb_to_linear()
 	stone.roughness = 0.9
@@ -4060,7 +4124,7 @@ func _draw_raid_camp() -> void:
 		sm.height = 0.22
 		mi2.mesh = sm
 		mi2.material_override = stone
-		mi2.position = Vector3(raid_camp.x + cos(a) * 0.6, fy + 0.05, raid_camp.y + sin(a) * 0.6)
+		mi2.position = Vector3(cos(a) * 0.6, 0.05, sin(a) * 0.6)
 		root.add_child(mi2)
 	var ember := StandardMaterial3D.new()
 	ember.albedo_color = Color(0.25, 0.08, 0.02)
@@ -4074,14 +4138,18 @@ func _draw_raid_camp() -> void:
 	cm.height = 0.1
 	em.mesh = cm
 	em.material_override = ember
-	em.position = Vector3(raid_camp.x, fy + 0.04, raid_camp.y)
+	em.position = Vector3(0.0, 0.04, 0.0)
 	root.add_child(em)
 	var fl := OmniLight3D.new()
 	fl.light_color = Color(1.0, 0.62, 0.3)
 	fl.light_energy = 1.4
 	fl.omni_range = 9.0
-	fl.position = Vector3(raid_camp.x, fy + 0.8, raid_camp.y)
+	fl.distance_fade_enabled = true
+	fl.distance_fade_begin = 220.0
+	fl.distance_fade_length = 60.0
+	fl.position = Vector3(0.0, 0.8, 0.0)
 	root.add_child(fl)
+	return root
 
 
 func _saddle_height(pk: String) -> float:

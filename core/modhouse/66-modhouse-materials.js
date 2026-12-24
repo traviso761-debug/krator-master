@@ -3,7 +3,8 @@
    materials.json, whose `lib` names a core/materials/library set (or a patterns/ sheet). One check lists every gap, so no face
    is drawn untextured by accident and each gap goes to core/materials/PROMPTS-NEEDED.md with its prompt.
 
-     KMODHOUSE.ROLES                          wall, trim, timber, metal, glass, cloth, roof, stone, paint, ground
+     KMODHOUSE.ROLES                          wall, trim, timber, metal, glass, cloth, roof, stone, paint, ground, bone (horn, skull, ivory:
+                                              the library's bone.* and organic.bone sets)
      KMODHOUSE.partRoles(E, o)                {part: [roles]}: a part's `roles` (declared), else o.infer(part id, part) (a kit's
                                               guess while it migrates); a part with neither is listed under `undeclared`
      KMODHOUSE.materialGaps(E, o)             [{part?, palette, role, family?, lib?, why}]: every gap, sorted
@@ -17,7 +18,7 @@
 (function(){
  'use strict';
  const KMH=typeof KMODHOUSE!=='undefined'?KMODHOUSE:require('./10-core-modhouse.js');
- const ROLES=['wall','trim','timber','metal','glass','cloth','roof','stone','paint','ground'];
+ const ROLES=['wall','trim','timber','metal','glass','cloth','roof','stone','paint','ground','bone'];
  function partRoles(E,o){o=o||{};const out={},undeclared=[];
   for(const id of Object.keys(E.PARTS).sort()){const P=E.PARTS[id];const r=P.roles||(o.infer?o.infer(id,P):null);
    if(!r||!r.length){undeclared.push(id);continue;}out[id]=r.slice();}

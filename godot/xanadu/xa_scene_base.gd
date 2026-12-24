@@ -351,6 +351,9 @@ func add_water_plane(nm: String, pos: Vector3, sz: Vector2, col := Vector3(0.022
 	wmat.shader = STILL_SHADER
 	wmat.set_shader_parameter("colour", col)
 	wmat.set_shader_parameter("roughness", roughness)
+	# a lake's or a sea's plane on the ground: the shore (krator/water_bake.gd; --no-water-shore off); not a tank's or a pan's
+	if sz.x * sz.y >= 2500.0:
+		KWaterBake.shore_material(wmat)
 	var mi := MeshInstance3D.new()
 	mi.name = nm
 	mi.mesh = pm
@@ -432,7 +435,7 @@ func place_runtime_glb_node(parent: Node3D, glb_path: String, node_name: String,
 		town_root.add_child(bundle_root)
 		_glb_cache[glb_path] = bundle_root
 
-	var src := bundle_root.find_child(node_name, true, false)
+	var src := KratorGltfNames.find_named(bundle_root, node_name)
 	if src == null or not (src is Node3D):
 		return null
 	var n3 := (src as Node3D).duplicate() as Node3D

@@ -11,6 +11,7 @@ const KitPbrHydrator := preload("res://krator/kit_pbr_hydrator.gd")
 const OrganicLoft := preload("res://krator/organic_loft.gd")
 const KCombatBestiary := preload("res://krator/combat/kcombat_bestiary.gd")
 const KScript := preload("res://krator/kscript_plaques.gd")
+const KLPlantSwap := preload("res://krator/lplant/lplant_swap.gd")
 
 const SPECIES_LIST: Array[String] = [
 	# 10 Native Woody & Ground Guilds
@@ -39,13 +40,17 @@ static func _grounded_xform(px: float, py: float, pz: float, nrm: Vector3, yaw: 
 	return Transform3D(Basis(right * sc, up * sc, fwd * sc), Vector3(px, py, pz))
 
 
-static func build_all_species_prototypes(flora_mat: Material, monkeycup_lure_mat: Material) -> Dictionary:
+static func build_all_species_prototypes(flora_mat: Material, monkeycup_lure_mat: Material, allow_lplant: bool = true) -> Dictionary:
 	var protos: Dictionary = {}
 	for sp: String in SPECIES_LIST:
 		var stages: Array[ArrayMesh] = []
 		for stg: int in range(5):
 			stages.append(_build_species_stage_mesh(sp, stg, flora_mat, monkeycup_lure_mat))
 		protos[sp] = stages
+	if allow_lplant:
+		var lp_keys := KLPlantSwap.wanted("nc")
+		if not lp_keys.is_empty():
+			KLPlantSwap.swap_nested_stage_meshes(protos, KLPlantSwap.keys_for(lp_keys, "nc."), "nc", 7)
 	return protos
 
 

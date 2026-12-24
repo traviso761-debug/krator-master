@@ -22,6 +22,7 @@ extends Node3D
 const LbSteppeFlora := preload("res://labyrinth/lb_steppe_flora.gd")
 const LbMegafauna := preload("res://labyrinth/lb_megafauna.gd")
 const RfGeo := preload("res://rift/rf_alien_flora.gd")
+const KLPlantSwap := preload("res://krator/lplant/lplant_swap.gd")
 const KRand := preload("res://tests/rand/krand.gd")
 
 var _tex_cache := {}
@@ -98,6 +99,9 @@ func _ensure_shared_assets() -> void:
 		_flora_ready = true
 		LbSteppeFlora.build_prototypes(_flora_protos, _flora_by_species)
 		_flora_mats = LbSteppeFlora.dress_materials(_flora_protos, repo, _tex_cache)
+		var lp_lb := KLPlantSwap.wanted("lb")
+		if not lp_lb.is_empty():
+			KLPlantSwap.swap_protos(_flora_protos, _flora_by_species, KLPlantSwap.keys_for(lp_lb, "lb."), 7, "lb.", KLPlantSwap.STAGE_TIERS)
 	if _fauna == null:
 		_fauna = LbMegafauna.new()
 	_fauna.call("ensure_prototypes", repo + "/core/materials/library/", Callable(self, "_tex"))

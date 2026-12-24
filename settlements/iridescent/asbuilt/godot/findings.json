@@ -1,0 +1,417 @@
+{
+ "counts": {
+  "D": 0,
+  "F": 6,
+  "H": 14,
+  "P": 0,
+  "R": 0,
+  "U": 14
+ },
+ "findings": [
+  {
+   "at": [
+    6.99,
+    1.0,
+    -10.5
+   ],
+   "code": "H",
+   "room": "qb_college.library-hall.school",
+   "unit": "qb_college#0",
+   "what": "floor: record 1.00, drawn [1.0, 1.0, 1.0, 1.0, 1.95]"
+  },
+  {
+   "at": [
+    6.99,
+    5.4,
+    -10.5
+   ],
+   "code": "H",
+   "room": "qb_college.library-hall.school",
+   "unit": "qb_college#0",
+   "what": "ceiling: record 5.40, drawn [5.4, 5.4, 5.4, 5.4, 3.41]"
+  },
+  {
+   "at": [
+    -7.66,
+    5.4,
+    -10.5
+   ],
+   "code": "H",
+   "room": "qb_college.library-hall.library",
+   "unit": "qb_college#0",
+   "what": "ceiling: record 5.40, drawn [5.4, 5.4, 5.4, 4.33, 5.4]"
+  },
+  {
+   "at": [
+    -9.14,
+    9.25,
+    -10.5
+   ],
+   "code": "H",
+   "room": "qb_college.library-hall.study",
+   "unit": "qb_college#0",
+   "what": "ceiling: record 9.25, drawn [9.4, 9.4, 9.4, 7.4, 9.4]"
+  },
+  {
+   "at": [
+    -14.0,
+    4.45,
+    -2.68
+   ],
+   "code": "H",
+   "room": "qb_college.west-wing.study2",
+   "unit": "qb_college#0",
+   "what": "floor: record 4.45, drawn [4.45, 4.45, 5.4, 4.45, 4.45]"
+  },
+  {
+   "at": [
+    -14.0,
+    7.25,
+    -2.68
+   ],
+   "code": "H",
+   "room": "qb_college.west-wing.study2",
+   "unit": "qb_college#0",
+   "what": "ceiling: record 7.25, drawn [7.4, 7.4, 5.53, 7.4, 7.4]"
+  },
+  {
+   "at": [
+    14.0,
+    4.45,
+    -2.56
+   ],
+   "code": "H",
+   "room": "qb_college.east-wing.library",
+   "unit": "qb_college#0",
+   "what": "floor: record 4.45, drawn [4.45, 5.4, 4.45, 4.45, 4.45]"
+  },
+  {
+   "at": [
+    14.0,
+    7.25,
+    -2.56
+   ],
+   "code": "H",
+   "room": "qb_college.east-wing.library",
+   "unit": "qb_college#0",
+   "what": "ceiling: record 7.25, drawn [7.4, 5.53, 7.4, 7.4, 7.4]"
+  },
+  {
+   "at": [
+    -9.0,
+    1.0,
+    13.0
+   ],
+   "code": "U",
+   "room": "",
+   "unit": "qb_college#0",
+   "what": "55 m2 no room claims at y 1.00, x -16..-1 z 12..16"
+  },
+  {
+   "at": [
+    8.0,
+    1.0,
+    13.0
+   ],
+   "code": "U",
+   "room": "",
+   "unit": "qb_college#0",
+   "what": "55 m2 no room claims at y 1.00, x 1..16 z 12..16"
+  },
+  {
+   "at": [
+    -5.86,
+    5.8,
+    -1.5
+   ],
+   "code": "H",
+   "room": "qb_gate_temple.temple.antechamber",
+   "unit": "qb_gate_temple#0",
+   "what": "ceiling: record 5.80, drawn [5.8, 5.8, 5.8, 2.7, 5.8]"
+  },
+  {
+   "at": [
+    -1.0,
+    9.45,
+    -3.0
+   ],
+   "code": "U",
+   "room": "",
+   "unit": "qb_gate_temple#0",
+   "what": "38 m2 no room claims at y 9.45, x -4..4 z -6..1"
+  },
+  {
+   "at": [
+    4.17,
+    10.3,
+    -1.0
+   ],
+   "code": "H",
+   "room": "qb_hostel.hostel.dormitory3",
+   "unit": "qb_hostel#0",
+   "what": "ceiling: record 10.30, drawn [9.59, 9.59, 9.59, 9.59, 9.59]"
+  },
+  {
+   "at": [
+    -7.49,
+    10.3,
+    -1.0
+   ],
+   "code": "H",
+   "room": "qb_hostel.hostel.bedroom",
+   "unit": "qb_hostel#0",
+   "what": "ceiling: record 10.30, drawn [9.59, 9.59, 9.59, 9.59, 9.59]"
+  },
+  {
+   "at": [
+    -3.25,
+    7.5,
+    -7.6
+   ],
+   "code": "F",
+   "room": "qb_hostel.hostel.dormitory3",
+   "unit": "qb_hostel#0",
+   "what": "dormitory, 196 m2, holds no piece"
+  },
+  {
+   "at": [
+    -15.39,
+    7.35,
+    -22.5
+   ],
+   "code": "H",
+   "room": "qb_monastery.back-cells.dormitory2",
+   "unit": "qb_monastery#0",
+   "what": "ceiling: record 7.35, drawn [6.79, 6.79, 6.79, 6.79, 6.79]"
+  },
+  {
+   "at": [
+    0.0,
+    7.35,
+    -22.5
+   ],
+   "code": "H",
+   "room": "qb_monastery.back-cells.study",
+   "unit": "qb_monastery#0",
+   "what": "ceiling: record 7.35, drawn [6.79, 6.79, 6.79, 6.79, 6.79]"
+  },
+  {
+   "at": [
+    15.39,
+    7.35,
+    -22.5
+   ],
+   "code": "H",
+   "room": "qb_monastery.back-cells.dormitory3",
+   "unit": "qb_monastery#0",
+   "what": "ceiling: record 7.35, drawn [6.79, 6.79, 6.79, 6.79, 6.79]"
+  },
+  {
+   "at": [
+    -1.0,
+    1.8,
+    0.0
+   ],
+   "code": "U",
+   "room": "",
+   "unit": "qb_monastery#0",
+   "what": "4 m2 no room claims at y 1.80, x -2..2 z 0..1"
+  },
+  {
+   "at": [
+    -1.0,
+    1.8,
+    3.0
+   ],
+   "code": "U",
+   "room": "",
+   "unit": "qb_monastery#0",
+   "what": "12 m2 no room claims at y 1.80, x -6..6 z 3..4"
+  },
+  {
+   "at": [
+    -14.0,
+    1.8,
+    22.0
+   ],
+   "code": "U",
+   "room": "",
+   "unit": "qb_monastery#0",
+   "what": "73 m2 no room claims at y 1.80, x -26..-1 z 19..26"
+  },
+  {
+   "at": [
+    13.0,
+    1.8,
+    22.0
+   ],
+   "code": "U",
+   "room": "",
+   "unit": "qb_monastery#0",
+   "what": "73 m2 no room claims at y 1.80, x 1..26 z 19..26"
+  },
+  {
+   "at": [
+    -1.0,
+    6.75,
+    22.0
+   ],
+   "code": "U",
+   "room": "",
+   "unit": "qb_monastery#0",
+   "what": "70 m2 no room claims at y 6.75, x -5..5 z 19..26"
+  },
+  {
+   "at": [
+    -1.0,
+    1.2,
+    0.0
+   ],
+   "code": "U",
+   "room": "",
+   "unit": "qb_monastery#0",
+   "what": "4 m2 no room claims at y 1.20, x -2..2 z 0..1"
+  },
+  {
+   "at": [
+    -1.0,
+    1.2,
+    3.0
+   ],
+   "code": "U",
+   "room": "",
+   "unit": "qb_monastery#0",
+   "what": "12 m2 no room claims at y 1.20, x -6..6 z 3..4"
+  },
+  {
+   "at": [
+    -14.0,
+    1.2,
+    22.0
+   ],
+   "code": "U",
+   "room": "",
+   "unit": "qb_monastery#0",
+   "what": "73 m2 no room claims at y 1.20, x -26..-1 z 19..26"
+  },
+  {
+   "at": [
+    13.0,
+    1.2,
+    22.0
+   ],
+   "code": "U",
+   "room": "",
+   "unit": "qb_monastery#0",
+   "what": "73 m2 no room claims at y 1.20, x 1..26 z 19..26"
+  },
+  {
+   "at": [
+    -1.0,
+    4.55,
+    22.0
+   ],
+   "code": "U",
+   "room": "",
+   "unit": "qb_monastery#0",
+   "what": "346 m2 no room claims at y 4.55, x -25..25 z 19..26"
+  },
+  {
+   "at": [
+    -1.0,
+    18.5,
+    -9.0
+   ],
+   "code": "U",
+   "room": "",
+   "unit": "qb_monastery#0",
+   "what": "24 m2 no room claims at y 18.50, x -4..4 z -10..-7"
+  },
+  {
+   "at": [
+    -11.55,
+    10.7,
+    -16.35
+   ],
+   "code": "F",
+   "room": "qb_monastery.dukhang.study2",
+   "unit": "qb_monastery#0",
+   "what": "study, 191 m2, holds no piece"
+  },
+  {
+   "at": [
+    0.43,
+    10.7,
+    -16.35
+   ],
+   "code": "F",
+   "room": "qb_monastery.dukhang.shrine2",
+   "unit": "qb_monastery#0",
+   "what": "shrine, 179 m2, holds no piece"
+  },
+  {
+   "at": [
+    -25.6,
+    4.55,
+    -25.6
+   ],
+   "code": "F",
+   "room": "qb_monastery.back-cells.dormitory2",
+   "unit": "qb_monastery#0",
+   "what": "dormitory, 127 m2, holds no piece"
+  },
+  {
+   "at": [
+    -5.06,
+    4.55,
+    -25.6
+   ],
+   "code": "F",
+   "room": "qb_monastery.back-cells.study",
+   "unit": "qb_monastery#0",
+   "what": "study, 63 m2, holds no piece"
+  },
+  {
+   "at": [
+    5.18,
+    4.55,
+    -25.6
+   ],
+   "code": "F",
+   "room": "qb_monastery.back-cells.dormitory3",
+   "unit": "qb_monastery#0",
+   "what": "dormitory, 127 m2, holds no piece"
+  }
+ ],
+ "units": {
+  "qb_college#0": {
+   "H": 8,
+   "U": 2,
+   "pieces": 110,
+   "rooms": 12
+  },
+  "qb_gate_temple#0": {
+   "H": 1,
+   "U": 1,
+   "pieces": 54,
+   "rooms": 4
+  },
+  "qb_hostel#0": {
+   "F": 1,
+   "H": 2,
+   "pieces": 73,
+   "rooms": 7
+  },
+  "qb_monastery#0": {
+   "F": 5,
+   "H": 3,
+   "U": 11,
+   "pieces": 225,
+   "rooms": 27
+  },
+  "qb_row_mid#0": {
+   "pieces": 42,
+   "rooms": 6
+  }
+ }
+}

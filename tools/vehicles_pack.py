@@ -2704,12 +2704,14 @@ function loadCatalogPropsCollection(genTexDir) {
   const tier4Cultures = new Set([
     'kimr', 'lizardmen', 'dalab', 'fellgang', 'jimjam', 'dasri', 'pylon', 'coyote',
     'tabisti', 'painted', 'korona', 'silkhead', 'fleet-born', 'shore-kin',
-    'islander', 'hookfleet', 'pirates'
+    'islander', 'hookfleet', 'pirates', 'delvers', 'outlaw'
   ]);
   const MUST_SHARD0 = new Set([
     'br_h_winged_totem', 'br_h_reviewing_dais', 'br_h_viewing_stand', 'br_h_guard_shelter', 'br_h_nest',
     'xanadu_court_peacock_throne', 'xanadu_court_bath_pool', 'xanadu_court_council_table',
     'xanadu_court_state_bed', 'xanadu_court_great_wheel', 'reedlake_common_bar',
+    'xanadu_court_prism_stand', 'xanadu_court_moonglass_screen', 'xanadu_common_colour_chart_rack',
+    'xanadu_common_lens_grinding_wheel', 'xanadu_court_bow_banner', 'eternian_common_arms_rack',
     'yuni_order_reading_table', 'generic_trade_bunk', 'generic_trade_trough', 'generic_trade_hayrack',
     'generic_trade_barrel', 'generic_trade_bin', 'generic_trade_weapon_rack', 'generic_trade_armour_stand',
     'generic_poor_hearth', 'generic_trade_larder', 'generic_trade_display', 'generic_trade_forge', 'generic_trade_anvil'
@@ -2721,7 +2723,8 @@ function loadCatalogPropsCollection(genTexDir) {
     const cu = A.culture || 'generic';
     const isPriority = MUST_SHARD0.has(A.key) || (
       ((tier4Cultures.has(cu) && !/_(trade|works|training)_/.test(A.key)) ||
-       /^(war_|dil_|iziz_vassal_|ard_|hl_rus_|solta_|esper_|guari_|htalei_|mantis_|dasri_|geo_|qiblai_|yuni_(court|common|sahelian|poor)_|coyote_|tabisti_|xanadu_caravan_|xanadu_expat_|twohorns_|br_court_|br_common_|painted_|korona_|silkhead_)/.test(A.key))
+       /^(anr_|dv_|ol_|ge_|arms_|war_|dil_|iziz_vassal_|ard_|hl_rus_|solta_|esper_|guari_|htalei_|mantis_|dasri_|geo_|qiblai_|yuni_(court|common|sahelian|poor)_|coyote_|tabisti_|xanadu_caravan_|xanadu_expat_|twohorns_|br_court_|br_common_|painted_|korona_|silkhead_)/.test(A.key) ||
+       /_(common|court|poor)_(weapon_rack|armour_stand)$/.test(A.key))
       && !/_training_/.test(A.key)
     );
     if (isPriority) {
@@ -3016,11 +3019,43 @@ async function run() {
 
     let glbBytes = 0;
     const shardFiles = [];
+    // One material object per distinct look before GLTFExporter (it shares a material only by object identity): the
+    // builders give every part its own copy, and the fauna head pass (eyes, lids, horn, mouth) wrote fauna.eye 38,612
+    // times (glb_readback: "material X is written N times identically"). The key is what the exporter writes.
+    const dedupeMaterials = (root) => {
+      const cache = new Map();
+      let shared = 0;
+      const tex = t => (t ? t.uuid : null);
+      const hex = c => (c && c.getHex ? c.getHex() : null);
+      const keyOf = m => {
+        try {
+          return JSON.stringify([m.type, m.name, hex(m.color), hex(m.emissive), m.emissiveIntensity, m.roughness,
+            m.metalness, m.opacity, m.transparent, m.alphaTest, m.side, m.vertexColors, m.flatShading, m.depthWrite,
+            tex(m.map), tex(m.normalMap), m.normalScale ? [m.normalScale.x, m.normalScale.y] : null,
+            tex(m.roughnessMap), tex(m.metalnessMap), tex(m.emissiveMap), tex(m.aoMap), m.aoMapIntensity,
+            tex(m.alphaMap), m.userData]);
+        } catch (e) { return 'uuid:' + m.uuid; }
+      };
+      const one = m => {
+        if (!m) return m;
+        const k = keyOf(m);
+        const hit = cache.get(k);
+        if (hit) { if (hit !== m) shared++; return hit; }
+        cache.set(k, m);
+        return m;
+      };
+      root.traverse(o => {
+        if (!o.isMesh || !o.material) return;
+        o.material = Array.isArray(o.material) ? o.material.map(one) : one(o.material);
+      });
+      return shared;
+    };
     if (cfg.exportGlb) {
       const sortedShardIdxs = Array.from(shardRoots.keys()).sort((a, b) => a - b);
       for (const sIdx of sortedShardIdxs) {
         const sRoot = shardRoots.get(sIdx);
         const sFile = sIdx === 0 ? (cid + '.glb') : (cid + '-' + sIdx + '.glb');
+        dedupeMaterials(sRoot);
         const ab = await new Promise((res, rej) => {
           try {
             const exp = new THREE_OUT.GLTFExporter();
@@ -3303,6 +3338,12 @@ def main(argv=None):
         print('updated %s (%d collections, %d classes, %d prototypes, %d generated sail/banner/deck PNGs)' % (
             rel(mpath), doc['collectionCount'], doc['totalPieces'], doc['totalPrototypes'], n_gen
         ))
+        # read what was written back (ASSET-PACK-NOTES.md, idea 1), ratcheted: a new fault in a written file fails the export
+        if HERE not in sys.path:
+            sys.path.insert(0, HERE)
+        import glb_readback
+        bad |= glb_readback.check([os.path.join(out_dir, cid + '.glb') for cid in ids
+                                   if os.path.isfile(os.path.join(out_dir, cid + '.glb'))])
         return 1 if bad else 0
 
     ap.print_help()

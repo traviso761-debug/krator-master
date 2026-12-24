@@ -32,7 +32,12 @@ var data_dir := DATA
 var laid_file := "esper-laid.json"
 var default_kit := "dasri"
 var preload_camel_protos := true
+var own_look := true          # false: a town placed in the open world leaves the region's own weathering and detail globals alone
 var kit_order := ["dasri", "iziz-vernacular", "yuni", "tents", "desert-nomads"]
+## the streets' junctions as one patch each (build_streets, krator/kways.gd); --no-junctions draws the overlapping strips as before
+var junction_patches := not OS.get_cmdline_user_args().has("--no-junctions")
+var junction_fill := true        # the patches draped in PATCH_STEP steps and their arms' missed carriageway filled (a test's negative turns it off)
+const PATCH_STEP := 2.2
 var laid: Dictionary = {}
 var ground: RefCounted = null
 var city: KratorMultikitCity = null
@@ -40,7 +45,7 @@ var city_root: Node3D = null
 var _lots_cache: Array = []
 var mats := {}
 var stats := {"lots_placed": 0, "kit_lots": 0, "massing_lots": 0, "wall_runs_built": 0, "wall_runs_scaffold": 0,
-	"merlons": 0, "scaffold_poles": 0, "street_strips": 0, "plots": 0, "palms": 0, "dead_palms": 0, "gate_houses": 0,
+	"merlons": 0, "scaffold_poles": 0, "street_strips": 0, "street_ways": 0, "plots": 0, "palms": 0, "dead_palms": 0, "gate_houses": 0,
 	"towers": 0, "tents": 0, "field_shades": 0, "field_huts": 0}
 
 
@@ -403,8 +408,9 @@ func _extra_protos() -> Array:
 
 
 func build_buildings(town_root: Node3D) -> void:
-	KratorWeather.apply({"weather": 0.55, "wet": 0.0, "aridity": 0.85})
-	KratorDetail.apply({"detail": 0.55, "tangents": true})
+	if own_look:
+		KratorWeather.apply({"weather": 0.55, "wet": 0.0, "aridity": 0.85})
+		KratorDetail.apply({"detail": 0.55, "tangents": true})
 	# Esper's own subset packs (settlements/esper/PLAN.md section 3: kit_pack.py --export-glb ... --only <its keys>), the full packs
 	# as the fallback: a quarter of the bytes to parse, the build's dominant cost
 	var kdir := data_dir + "kits" if (FileAccess.file_exists(data_dir + "kits/" + default_kit + ".glb") or FileAccess.file_exists(data_dir + "kits/dasri.glb")) else "res://data/kits"
@@ -779,12 +785,58 @@ func build_streets(town_root: Node3D) -> void:
 	var mb := MeshBuild.new()
 	var tb := MeshBuild.new()
 	var lift := {"avenue": 0.15, "main": 0.135, "side": 0.12, "alley": 0.105}
-	var wi := 0
-	for w_v: Variant in (laid.get("ways", []) as Array):
-		var w: Dictionary = w_v
-		_strip(mb, w["pts"], float(w.get("w", 5.0)), float(lift.get(str(w.get("cls", "side")), 0.06)) + 0.0015 * (wi % 7))
-		wi += 1
-		stats["street_strips"] += 1
+	var ways: Array = laid.get("ways", [])
+	if junction_patches:
+		# THE JUNCTIONS (2026-12-17; krator/kways.gd): each way cut where another meets it, each piece's strip stopped at its
+		# junction's mouth, one patch filling the junction, so strips no longer overlap there; a free end keeps its round cap
+		var G := KWays.graph(ways)
+		var J := KWays.mouths(G)
+		var r_at := {}   # "edge:end" -> the arm's mouth
+		for j_v: Variant in J:
+			for A: Dictionary in ((j_v as Dictionary)["arms"] as Array):
+				r_at["%d:%d" % [int(A["edge"]), int(A["end"])]] = float(A["r"])
+		var rows := {}
+		var e_lift := {}
+		var drawn_ways := {}   # the laid ways drawn (street_ways: a way cut at its junctions is still one way)
+		var edges: Array = G["edges"]
+		for e in edges.size():
+			var ed: Dictionary = edges[e]
+			var r0 := float(r_at.get("%d:0" % e, 0.0))
+			var r1 := float(r_at.get("%d:1" % e, 0.0))
+			var lf := float(lift.get(str(ed["cls"]), 0.06)) + 0.0015 * (int(ed["way"]) % 7)
+			e_lift[e] = lf
+			var pts := KWays.trimmed(ed["pts"], r0, r1)
+			var arr: Array = []
+			for q in pts:
+				arr.append([q.x, q.y])
+			var ends := _strip(mb, arr, float(ed["w"]), lf, [r0 <= 0.0, r1 <= 0.0])
+			rows["%d:0" % e] = ends[0]
+			rows["%d:1" % e] = ends[1]
+			stats["street_strips"] += 1
+			drawn_ways[int(ed["way"])] = true
+		# a lane no longer than its junction is wide has no edge there (kways.gd graph): drawn whole, or the ground lay bare between a
+		# bridge's deck and the patch (Theodiga's falls village, 1.3 m, 2026-12-24)
+		for i in ways.size():
+			var w1: Dictionary = ways[i]
+			if drawn_ways.has(i) or (w1.get("pts", []) as Array).size() < 2:
+				continue
+			_strip(mb, w1["pts"], float(w1.get("w", 5.0)), float(lift.get(str(w1.get("cls", "side")), 0.06)) + 0.0015 * (i % 7))
+			stats["street_strips"] += 1
+			drawn_ways[i] = true
+		stats["street_ways"] = drawn_ways.size()
+		for j_v: Variant in J:
+			if _junction_patch(mb, j_v, rows, e_lift, edges):
+				stats["junction_patches"] = int(stats.get("junction_patches", 0)) + 1
+			else:
+				stats["junctions_bare"] = int(stats.get("junctions_bare", 0)) + 1
+	else:
+		var wi := 0
+		for w_v: Variant in ways:
+			var w: Dictionary = w_v
+			_strip(mb, w["pts"], float(w.get("w", 5.0)), float(lift.get(str(w.get("cls", "side")), 0.06)) + 0.0015 * (wi % 7))
+			wi += 1
+			stats["street_strips"] += 1
+			stats["street_ways"] += 1
 	var gmeta: Dictionary = ground.get("meta")
 	for t_v: Variant in ((gmeta.get("tracks", {}) as Dictionary).values()):
 		var pts2: Array = []
@@ -796,10 +848,12 @@ func build_streets(town_root: Node3D) -> void:
 	_mi(town_root, "Tracks", tb.mesh(track), false)
 
 
-## a continuous, corner-smoothed, mitered, 4-column ground-hugging strip along pts, `w` wide, `lift` over the ground
-func _strip(mb: MeshBuild, pts: Array, w: float, lift: float) -> void:
+## a continuous, corner-smoothed, mitered, 4-column ground-hugging strip along pts, `w` wide, `lift` over the ground; `caps`
+## [start, end] round an open end off (a junction's patch meets it there). Returns its two end rows (the 7 vertices of its
+## cross-section at each open end, skirts included; [] where closed), which a junction's patch joins
+func _strip(mb: MeshBuild, pts: Array, w: float, lift: float, caps: Array = [true, true]) -> Array:
 	if pts.size() < 2:
-		return
+		return [[], []]
 	var raw: Array[Vector2] = []
 	for p_v: Variant in pts:
 		var p_arr := p_v as Array
@@ -807,7 +861,7 @@ func _strip(mb: MeshBuild, pts: Array, w: float, lift: float) -> void:
 		if raw.is_empty() or raw[-1].distance_to(q) > 0.05:
 			raw.append(q)
 	if raw.size() < 2:
-		return
+		return [[], []]
 	var closed := raw.size() >= 3 and raw[0].distance_to(raw[-1]) < 0.65
 	if closed and raw.size() > 3:
 		raw.pop_back()
@@ -852,7 +906,7 @@ func _strip(mb: MeshBuild, pts: Array, w: float, lift: float) -> void:
 		line.append(raw[-1])
 	var n_pts := line.size()
 	if n_pts < 2:
-		return
+		return [[], []]
 	# Compute continuous mitered half-width vectors at every station so outer curve edges never split open
 	var hw := w * 0.5
 	var seg_n: Array[Vector2] = []
@@ -914,6 +968,8 @@ func _strip(mb: MeshBuild, pts: Array, w: float, lift: float) -> void:
 	if not closed:
 		var cap_steps := 6
 		for end_idx in [0, n_pts - 1]:
+			if not bool(caps[0 if end_idx == 0 else 1]):
+				continue
 			var c2 := line[end_idx]
 			var out_dir: Vector2
 			var n_end: Vector2
@@ -939,6 +995,165 @@ func _strip(mb: MeshBuild, pts: Array, w: float, lift: float) -> void:
 					mb.quad(prev_v, cur_v, cur_sk, prev_sk, Vector3.UP)
 				prev_v = cur_v
 				prev_sk = cur_sk
+	if closed:
+		return [[], []]
+	return [rings[0], rings[n_pts - 1]]
+
+
+## THE JUNCTION'S PATCH (2026-12-17; krator/kways.gd mouths): one surface over a junction, from each arm's strip end (its own
+## vertices, so the seams are shared) round the corners between the arms (a curve from one arm's side to the next's, draped,
+## with a tucked verge as the strips have), up to a crown over the junction's middle; drawn at its arms' own lifts, so the
+## strips no longer overlap there. `rows` the strips' end rows ("edge:end"), `e_lift` each edge's lift; `edges` the graph's. An
+## arm with no row (a closed way) is passed over; false where none has one.
+## The fill is draped in PATCH_STEP steps: a patch is up to 24 m across, and with one ring between its middle and its edge the
+## ground's swells came up through it (Solta's street corners, 2026-12-22)
+func _junction_patch(mb: MeshBuild, J: Dictionary, rows: Dictionary, e_lift: Dictionary, edges: Array = []) -> bool:
+	var p: Vector2 = J["p"]
+	var arms: Array = J["arms"]
+	var road_y := func(qx: float, qz: float) -> float:
+		var h0 := _gy(qx, qz)
+		var hd1 := 0.5 * (_gy(qx - 1.8, qz - 1.8) + _gy(qx + 1.8, qz + 1.8))
+		var hd2 := 0.5 * (_gy(qx - 1.8, qz + 1.8) + _gy(qx + 1.8, qz - 1.8))
+		return maxf(h0, maxf(hd1, hd2))
+	# each arm's mouth: its five tread vertices right to left (seen looking out along the arm), its two skirts
+	var mouths: Array = []
+	var lift_max := 0.0
+	var hw_max := 0.0
+	for A: Dictionary in arms:
+		var row: Array = rows.get("%d:%d" % [int(A["edge"]), int(A["end"])], [])
+		if row.size() != 7:
+			continue
+		var dir: Vector2 = A["dir"]
+		var left := Vector2(-dir.y, dir.x)
+		var m := Vector2((row[3] as Vector3).x, (row[3] as Vector3).z)
+		var tread: Array = row.slice(1, 6)
+		tread.sort_custom(func(a: Vector3, b: Vector3) -> bool: return (Vector2(a.x, a.z) - m).dot(left) < (Vector2(b.x, b.z) - m).dot(left))
+		var sk_r: Vector3 = row[0] if (Vector2((row[0] as Vector3).x, (row[0] as Vector3).z) - m).dot(left) < 0.0 else row[6]
+		var sk_l: Vector3 = row[6] if sk_r == row[0] else row[0]
+		var lf := float(e_lift.get(int(A["edge"]), 0.06))
+		mouths.append({"tread": tread, "sk_r": sk_r, "sk_l": sk_l, "dir": dir, "lift": lf, "arm": A})
+		lift_max = maxf(lift_max, lf)
+		hw_max = maxf(hw_max, float(A["hw"]))
+	if mouths.is_empty():
+		return false
+	# the boundary, counter-clockwise: each mouth right to left, then the corner to the next mouth's right side
+	var loop: Array[Vector3] = []
+	var k := mouths.size()
+	for i in k:
+		var M: Dictionary = mouths[i]
+		var N: Dictionary = mouths[(i + 1) % k]
+		for v: Vector3 in (M["tread"] as Array):
+			loop.append(v)
+		var a3: Vector3 = (M["tread"] as Array)[4]
+		var b3: Vector3 = (N["tread"] as Array)[0]
+		var a := Vector2(a3.x, a3.z)
+		var b := Vector2(b3.x, b3.z)
+		var da: Vector2 = M["dir"]
+		var db: Vector2 = N["dir"]
+		var c := (a + b) * 0.5
+		var x: Variant = Geometry2D.line_intersects_line(a, da, b, db)
+		if x != null and (x as Vector2).distance_to(p) < 2.5 * hw_max and (da.dot(db) > KWays.STRAIGHT_COS):
+			c = x
+		var lf := 0.5 * (float(M["lift"]) + float(N["lift"]))
+		var prev_top := a3
+		var prev_sk: Vector3 = M["sk_l"]
+		var n_c := 4 if a.distance_to(b) > 0.6 else 0
+		if junction_fill and n_c > 0:
+			n_c = maxi(n_c, int(ceil((a.distance_to(c) + c.distance_to(b)) / PATCH_STEP)))
+		for s in range(1, n_c + 2):
+			var t := float(s) / float(n_c + 1)
+			var top: Vector3
+			var sk: Vector3
+			if s == n_c + 1:
+				top = b3
+				sk = N["sk_r"]
+			else:
+				var q := a * (1.0 - t) * (1.0 - t) + c * 2.0 * (1.0 - t) * t + b * t * t
+				top = Vector3(q.x, float(road_y.call(q.x, q.y)) + lf, q.y)
+				var out_d := (q - p).normalized() if q.distance_to(p) > 1e-3 else Vector2.RIGHT
+				var qs := q + out_d * maxf(0.3, hw_max * 0.08)
+				sk = Vector3(qs.x, _gy(qs.x, qs.y) - 0.18, qs.y)
+				loop.append(top)
+			mb.quad(prev_top, top, sk, prev_sk, Vector3.UP)
+			prev_top = top
+			prev_sk = sk
+	# the fill: a crown over the middle, a ring halfway, the boundary
+	var cy := float(road_y.call(p.x, p.y))
+	var C3 := Vector3(p.x, cy + lift_max + 0.038, p.y)
+	var m2 := loop.size()
+	var far := 0.0
+	for v: Vector3 in loop:
+		far = maxf(far, Vector2(v.x, v.z).distance_to(p))
+	var rings := maxi(2, int(ceil(far / PATCH_STEP))) if junction_fill else 2
+	var rise := PackedFloat32Array()      # each boundary vertex over the road's own ground
+	for v: Vector3 in loop:
+		rise.append(v.y - float(road_y.call(v.x, v.z)))
+	var last: Array[Vector3] = []
+	for r in range(1, rings + 1):
+		var t := float(r) / float(rings)
+		var ring: Array[Vector3] = []
+		for vi in m2:
+			var v := loop[vi]
+			if r == rings:
+				ring.append(v)
+				continue
+			var iq := p.lerp(Vector2(v.x, v.z), t)
+			var over := lerpf(C3.y - cy, rise[vi], t)
+			ring.append(Vector3(iq.x, float(road_y.call(iq.x, iq.y)) + over, iq.y))
+		for i in m2:
+			var j := (i + 1) % m2
+			if r == 1:
+				mb.tri(C3, ring[i], ring[j], Vector3.UP)
+			else:
+				mb.quad(last[i], ring[i], ring[j], last[j], Vector3.UP)
+		last = ring
+	if junction_fill and not edges.is_empty():
+		_patch_stubs(mb, p, loop, mouths, edges)
+	return true
+
+
+## the arms' carriageway between their mouths and the junction that the patch's fan does not reach (streets meeting at a sharp
+## angle: their mouths overlap, and the fan is thin beside them): that arm's own strip run on to the junction, a finger under
+## the patch
+func _patch_stubs(mb: MeshBuild, p: Vector2, loop: Array[Vector3], mouths: Array, edges: Array) -> void:
+	var fan: Array[Vector2] = []
+	for v: Vector3 in loop:
+		fan.append(Vector2(v.x, v.z))
+	for M: Dictionary in mouths:
+		var A: Dictionary = M["arm"]
+		var ed: Dictionary = edges[int(A["edge"])]
+		var L := float(ed["len"])
+		var r := minf(float(A["r"]), L)
+		var stub := KWays._sub(ed["pts"], 0.0, r) if int(A["end"]) == 0 else KWays._sub(ed["pts"], L - r, L)
+		if stub.size() < 2 or r < 0.5:
+			continue
+		var bare := false
+		var hw := float(A["hw"])
+		var n := maxi(1, int(ceil(r)))
+		for k in n:
+			var s := (float(k) + 0.5) * r / float(n)
+			var q := KWays._at(stub, s)
+			var d := (KWays._at(stub, minf(s + 0.3, r)) - KWays._at(stub, maxf(s - 0.3, 0.0))).normalized()
+			for u: float in [-0.85, -0.45, 0.45, 0.85]:
+				var c := q + Vector2(-d.y, d.x) * (u * hw)
+				var hit := false
+				for i in fan.size():
+					# (or a finger beside it: a point on the edge two of the fan's triangles share is in neither)
+					if Geometry2D.point_is_inside_triangle(c, p, fan[i], fan[(i + 1) % fan.size()]) \
+							or Geometry2D.point_is_inside_triangle(c + Vector2(0.021, 0.013), p, fan[i], fan[(i + 1) % fan.size()]):
+						hit = true
+						break
+				if not hit:
+					bare = true
+					break
+			if bare:
+				break
+		if bare:
+			var arr: Array = []
+			for q in stub:
+				arr.append([q.x, q.y])
+			_strip(mb, arr, hw * 2.0, float(M["lift"]) - 0.015, [false, false])
+			stats["junction_stubs"] = int(stats.get("junction_stubs", 0)) + 1
 
 
 # ------------------------------------------------------------------------------------------------------------ gardens

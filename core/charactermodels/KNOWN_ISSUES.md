@@ -344,3 +344,36 @@
 - **The giant's lower arms on the ladder** (`kchar_test.gd`, found 2026-10-23, the first run here with the Godot pieces):
   "on the ladder the lower arms copy the upper (0.32 rad apart)" fails, on main's own scripts and data as on the spike's
   branch. Not looked into.
+- **Open after the outfit review of 2026-12-14** (branch `claude/outfit-review-fixes-357bc7`; the owner's 26 Cosmetic Lab
+  comments on mpfb_male):
+  - *The Longsong abbot's kilt bulges at the belly on the walk: for the owner to judge again.* Measured with
+    `godot/tests/character/skirt_bulge_probe.gd`: the front stands about 12 cm out at the hem (the striding thigh holds it
+    out) and bows only 1.7 cm past the waist-to-hem line. A thinner thigh where it meets the hip and a stronger pull to
+    the hanging shape changed neither, so the ring sim (`kchar_skirt.gd`) is as it was. The gold's highlight makes it read
+    as a belly. If the owner still calls it a fault, the next thing to try is the sim's collision shape for the thigh.
+  - *The Longsong printer's shoulders and History Monk #08's specks are left as they are.* The RGB layer audit shows only
+    the torso's colour there: the printer's collar edge cuts its own robe and sleeves, and Monk #08's robe shows its
+    inside face in a few spots. Both are small. The same self-cut can be in any torso piece built from
+    `proud_collar_shawl` (the other Longsong robes) or `sweeping_bell_gown` (ten callers in `sculpted_hero_kit.py`).
+  - *The rebuilt pieces are git-ignored*: the integration rebuilds xan_m_tempest_coat, the Whistle Raider's neck seal, the
+    Vizier's torso and cloak, order_m_lutze_hat, order_m_pc_lancer_pack, fg_m_fowler_smock, ext_m_archon_ribbons,
+    ext_m_revenant_plate, s2h08_m_back, s2h08_m_torso and lsg_m_{monk,novice,elder,printer,abbot}_{robe,gloves}
+    (the Longsong ones with `--rebuild`, past the entry cache in `%TEMP%/krator_lsg_entry_cache_v1/`).
+  - *`check_twin.py` fails* (44 differences against an allowance of 25) with or without this branch's changes: not looked into.
+  - *Rebuilt on `claude/merge-1205` (2026-12-15)*: all of the pieces above, in krator-stage8. Three of them
+    (order_m_pc_lancer_pack, fg_m_fowler_smock, ext_m_revenant_plate) first came out identical to their old copies,
+    because `compiler.py`'s `compile_godot_garment` keeps a `core/charactermodels/pieces` copy's positions when the
+    topology matches and they differ by 0.4-85 mm. Their core copies were rebuilt first (only those three, then
+    `register_entries`), and the Godot pieces now match them, moved 3.3, 1.9 and 1.2 cm. **Do not commit what
+    `register_entries` does to both `kit.json`s as it stands**: its `conform_outfit_back_straps()` pass also set
+    `stiff` from 0.88 (and 0.18) to 0.002 on many cloth items, so those two files were restored from git.
+- **Registered props with no GLB in the checkout** (open; 2026-12-16): 289 of the 1,029 props in
+  `godot/data/characters/godot_native_props.json` have no GLB in krator-stage8's pack, among them
+  `rep_nauen_barge_boathook` (`iron_republic_props_native.py`), `scr_weighted_capture_net`
+  (`bandits_screamers_mercs_props_native.py`), `xw_caltrop_bag` (`xanadu_war_props_native.py`), `xg_toll_seal`
+  (`xanadu_guild_props_native.py`) and 8 older `bdt_` props (`bdt_skein_cutter_sickle`, `bdt_warrant_signet`...). The
+  registry is committed, `godot/data/characters/pieces/props/` is gitignored, and nothing reruns the builders after a
+  merge; nothing at registration or load says a GLB is missing, and `KCharFigure.hold` asserts on one. None needs
+  modelling or a new id: rerun each builder (Python only, no Godot), as `TODO.md` "Ride along with the next Godot refresh
+  build" step 1 now says. The same gap reaches `activities.json` bindings, stations' `npc_prop`s and hero holds. A
+  headless check that lists registered ids with no GLB is owed. (sweep 2026-12-16, bandit-outfits, bandit-props, integration)

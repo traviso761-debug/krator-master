@@ -99,7 +99,7 @@ func _mount_arcpile_and_loj_nahn() -> void:
 	arcpile_holder = Node3D.new()
 	arcpile_holder.name = "ArcpileMegastructure"
 	arcpile_holder.position = Vector3(0.0, BASE_Y, 0.0)
-	var built := KratorGltf.build(ARCPILE_GLB)
+	var built := KratorGltf.build(ARCPILE_GLB, 0.095)
 	built.name = "Model"
 	arcpile_holder.add_child(built)
 	town_root.add_child(arcpile_holder)
@@ -181,7 +181,7 @@ func _mount_arcpile_and_loj_nahn() -> void:
 		"yaw": deg_to_rad(50.6),
 	}, mats, town_root, Callable(self, "height_at"), B, Vector3.ZERO)
 
-	var seam_works := B.commit(town_root, mats, "PileSeamWorks", true)
+	var seam_works := B.commit(town_root, mats, "PileSeamWorks", true, 0.085)
 	seam_works.name = "PileSeamWorks"
 
 	# Flooded salvage basin in the collapsed SE corner (`x ~ 430, z ~ 430`)

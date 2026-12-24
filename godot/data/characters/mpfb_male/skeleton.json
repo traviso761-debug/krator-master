@@ -4499,6 +4499,111 @@
    "group": "work",
    "seconds": 2.6,
    "loop": true
+  },
+  {
+   "name": "sig_skein_cutter",
+   "label": "Skein-Cutter: the turned disc pressed to the chest",
+   "group": "social",
+   "seconds": 7.0,
+   "loop": true
+  },
+  {
+   "name": "sig_dry_tongue",
+   "label": "Dry-Tongue: shaking the cracked waterskin by the ear",
+   "group": "social",
+   "seconds": 6.0,
+   "loop": true
+  },
+  {
+   "name": "sig_davo",
+   "label": "Cracked Davo: peering through the cracked lens",
+   "group": "social",
+   "seconds": 7.0,
+   "loop": true
+  },
+  {
+   "name": "sig_zero_nine",
+   "label": "Unit Zero-Nine: a sentry scan, tapping the badge",
+   "group": "social",
+   "seconds": 6.0,
+   "loop": true
+  },
+  {
+   "name": "sig_black_annis",
+   "label": "Black Annis: the horn raised high in a boast",
+   "group": "social",
+   "seconds": 6.0,
+   "loop": true
+  },
+  {
+   "name": "sig_shadow_abbot",
+   "label": "The Shadow Abbot: stillness, head bowed",
+   "group": "social",
+   "seconds": 8.0,
+   "loop": true
+  },
+  {
+   "name": "sig_old_woman_crow",
+   "label": "Old Woman Crow: the painted hand raised, palm out",
+   "group": "social",
+   "seconds": 7.0,
+   "loop": true
+  },
+  {
+   "name": "sig_interdictor",
+   "label": "The Interdictor: weighing the oracle bone",
+   "group": "social",
+   "seconds": 8.0,
+   "loop": true
+  },
+  {
+   "name": "sig_ostler",
+   "label": "The Ostler: tapping the goad on his boot",
+   "group": "social",
+   "seconds": 4.0,
+   "loop": true
+  },
+  {
+   "name": "sig_aurel_stele",
+   "label": "Aurel Stele: holding up the forged pass",
+   "group": "social",
+   "seconds": 7.0,
+   "loop": true
+  },
+  {
+   "name": "sig_ashkara",
+   "label": "Ashkara: the halved charm touched to the brow",
+   "group": "social",
+   "seconds": 7.0,
+   "loop": true
+  },
+  {
+   "name": "sig_manua",
+   "label": "Kapitan Manuʻa: shading the eyes, scanning the horizon",
+   "group": "social",
+   "seconds": 8.0,
+   "loop": true
+  },
+  {
+   "name": "sig_torva",
+   "label": "Torva Lut-Hand: leaning on the planted oar",
+   "group": "social",
+   "seconds": 7.0,
+   "loop": true
+  },
+  {
+   "name": "sig_brann",
+   "label": "Brann: the Lake-Speaker's open hand",
+   "group": "social",
+   "seconds": 6.0,
+   "loop": true
+  },
+  {
+   "name": "sig_laughs_at_walls",
+   "label": "Laughs-at-Walls: the laugh he is named for",
+   "group": "social",
+   "seconds": 5.0,
+   "loop": true
   }
  ],
  "hands": {
@@ -6309,7 +6414,10 @@
     "9": -0.0008,
     "10": 0.0041,
     "11": -0.0052,
-    "12": 0.0006
+    "12": 0.0006,
+    "89": -0.0518,
+    "90": -0.0382,
+    "91": -0.0255
    },
    "ra": 0.1199,
    "rb": 0.0789
@@ -6331,7 +6439,10 @@
     "9": -0.0003,
     "10": 0.0047,
     "11": -0.0057,
-    "12": 0.0006
+    "12": 0.0006,
+    "89": -0.0514,
+    "90": -0.0372,
+    "91": -0.0248
    },
    "ra": 0.1205,
    "rb": 0.0789
@@ -6352,7 +6463,10 @@
     "8": 0.0002,
     "10": 0.0014,
     "11": -0.001,
-    "12": 0.001
+    "12": 0.001,
+    "89": -0.0276,
+    "90": -0.0167,
+    "91": -0.0091
    },
    "ra": 0.0859,
    "rb": 0.053
@@ -6373,7 +6487,10 @@
     "8": 0.0002,
     "10": 0.0014,
     "11": -0.001,
-    "12": 0.001
+    "12": 0.001,
+    "89": -0.0276,
+    "90": -0.0167,
+    "91": -0.0091
    },
    "ra": 0.0859,
    "rb": 0.053
@@ -6395,7 +6512,10 @@
     "9": 0.0017,
     "10": 0.0057,
     "11": -0.0079,
-    "12": 0.0024
+    "12": 0.0024,
+    "89": -0.0495,
+    "90": -0.0372,
+    "91": -0.0247
    },
    "ra": 0.1398,
    "rb": 0.1501
@@ -6416,7 +6536,10 @@
     "9": 0.0006,
     "10": 0.0066,
     "11": -0.0082,
-    "12": 0.0017
+    "12": 0.0017,
+    "89": -0.0628,
+    "90": -0.0419,
+    "91": -0.0242
    },
    "ra": 0.1682,
    "rb": 0.1142
@@ -6438,7 +6561,10 @@
     "9": 0.0057,
     "10": 0.003,
     "11": -0.0038,
-    "12": 0.0007
+    "12": 0.0007,
+    "89": -0.0309,
+    "90": -0.0224,
+    "91": -0.0151
    },
    "ra": 0.0976,
    "rb": 0.0532
@@ -6460,7 +6586,10 @@
     "9": 0.0057,
     "10": 0.003,
     "11": -0.0038,
-    "12": 0.0007
+    "12": 0.0007,
+    "89": -0.0309,
+    "90": -0.0224,
+    "91": -0.0151
    },
    "ra": 0.0976,
    "rb": 0.0532
@@ -6481,7 +6610,10 @@
     "8": -0.0003,
     "10": 0.002,
     "11": -0.0015,
-    "12": 0.0009
+    "12": 0.0009,
+    "89": -0.0156,
+    "90": -0.0118,
+    "91": -0.0084
    },
    "ra": 0.0488,
    "rb": 0.0299
@@ -6502,7 +6634,10 @@
     "8": -0.0003,
     "10": 0.002,
     "11": -0.0015,
-    "12": 0.0009
+    "12": 0.0009,
+    "89": -0.0156,
+    "90": -0.0118,
+    "91": -0.0084
    },
    "ra": 0.0488,
    "rb": 0.0299
@@ -6524,7 +6659,10 @@
     "9": 0.0057,
     "10": 0.003,
     "11": -0.0038,
-    "12": 0.0007
+    "12": 0.0007,
+    "89": -0.0309,
+    "90": -0.0224,
+    "91": -0.0151
    },
    "ra": 0.0976,
    "rb": 0.0532
@@ -6546,7 +6684,10 @@
     "9": 0.0057,
     "10": 0.003,
     "11": -0.0038,
-    "12": 0.0007
+    "12": 0.0007,
+    "89": -0.0309,
+    "90": -0.0224,
+    "91": -0.0151
    },
    "ra": 0.0976,
    "rb": 0.0532
@@ -6567,7 +6708,10 @@
     "8": -0.0003,
     "10": 0.002,
     "11": -0.0015,
-    "12": 0.0009
+    "12": 0.0009,
+    "89": -0.0156,
+    "90": -0.0118,
+    "91": -0.0084
    },
    "ra": 0.0488,
    "rb": 0.0299
@@ -6588,7 +6732,10 @@
     "8": -0.0003,
     "10": 0.002,
     "11": -0.0015,
-    "12": 0.0009
+    "12": 0.0009,
+    "89": -0.0156,
+    "90": -0.0118,
+    "91": -0.0084
    },
    "ra": 0.0488,
    "rb": 0.0299
@@ -6609,7 +6756,10 @@
     "8": -0.0003,
     "10": 0.0053,
     "11": -0.0072,
-    "12": 0.0013
+    "12": 0.0013,
+    "89": -0.0434,
+    "90": -0.026,
+    "91": -0.0117
    },
    "pa": [
     0.079,
@@ -6638,7 +6788,10 @@
     "8": -0.0003,
     "10": 0.0053,
     "11": -0.0072,
-    "12": 0.0014
+    "12": 0.0014,
+    "89": -0.0437,
+    "90": -0.0263,
+    "91": -0.012
    },
    "pa": [
     -0.0825,

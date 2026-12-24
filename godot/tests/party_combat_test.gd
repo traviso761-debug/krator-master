@@ -132,6 +132,9 @@ func _process(_dt: float) -> bool:
 	# the bound: per_s x the longest exchange x the heaviest weight (1.2) x the best outcome (1.25) x the stronger rule's
 	# top (6), the level damp at most 1: within it every gain of the fight
 	var per_s := KCombatStats.use_per_s()
+	# the registry's own number, read from its file here (the owner's day length moves it: 0.0005919 until 2026-12-13)
+	var reg: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://krator/sim/params.json"))
+	var reg_s := float(reg["params"]["growth.use"]["value"]["per_s"])
 	var bound := per_s * maxf(e_max[0], 0.3) * 1.2 * 1.25 * 6.0
 	var worst := 0.0
 	var any_g := false
@@ -139,7 +142,7 @@ func _process(_dt: float) -> bool:
 		var gd: float = (g_v as Array)[1]
 		worst = maxf(worst, gd)
 		any_g = any_g or gd > 0.0
-	ok("a fight's gains are the registry's pace (growth.use per_s x the exchange's seconds x its weight)", any_g and worst <= bound and absf(per_s - 0.0005919) < 1e-7,
+	ok("a fight's gains are the registry's pace (growth.use per_s x the exchange's seconds x its weight)", any_g and worst <= bound and reg_s > 0.0 and absf(per_s - reg_s) < 1e-9,
 		"%d gains, the largest %.6f, the bound %.6f (per_s %.7f, exchange %.2f s)" % [fight_gains.size(), worst, bound, per_s, e_max[0]])
 	# the old grant (0.85-1.2 an exchange, before the rate) at even skill 50, the weakest weight: far past the bound
 	var old_g := KCombatStats.skill_gain(50.0, 0.85, 50.0, 1.0)

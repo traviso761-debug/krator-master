@@ -65,10 +65,15 @@ func setup(p_scene: Node3D, p_ground: RefCounted, p_cam: Camera3D) -> void:
 			mmi.visibility_range_end = 0.0
 
 
-## the lake is no place for an outcrop or a stone: every cell under the water's level is excluded too
+## the lake is no place for an outcrop or a stone: every cell under the water's level is excluded too; nor the systemic
+## venues mn_town adds outside the wall (the transshipment yard on the caravan track), 4 m round
 func _build_exclusion() -> void:
 	super._build_exclusion()
 	_mark_rect(Rect2(-EX_HALF, -EX_HALF, 2.0 * EX_HALF, 2.0 * EX_HALF), func(x: float, z: float) -> bool: return height_at(x, z) < lake_level + 0.6)
+	for L_v: Variant in ((scene.get("town").get("laid") as Dictionary).get("lots", []) as Array):
+		var L: Dictionary = L_v
+		if L.has("venue"):
+			_mark_obb(float(L["x"]), float(L["z"]), float(L["w"]) * 0.5 + 4.0, float(L["d"]) * 0.5 + 4.0, float(L["ry"]))
 
 
 ## the base class's exclusion (the town, its plots and roads, 1.3 km round the datum), and out in the hinterland the estate's

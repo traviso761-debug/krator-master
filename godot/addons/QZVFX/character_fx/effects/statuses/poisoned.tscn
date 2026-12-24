@@ -1,0 +1,226 @@
+[gd_scene format=3]
+
+[ext_resource type="Texture2D" path="res://addons/QZVFX/character_fx/effects/core/noise.png" id="noise"]
+[ext_resource type="Texture2D" path="res://addons/QZVFX/character_fx/effects/core/surface.png" id="surface"]
+[ext_resource type="Script" path="res://addons/QZVFX/character_fx/effects/core/qz_character_fx.gd" id="script"]
+[ext_resource type="Shader" path="res://addons/QZVFX/character_fx/effects/core/character_fx_skin.gdshader" id="character_fx_skin"]
+[ext_resource type="Shader" path="res://addons/QZVFX/character_fx/effects/core/character_fx_blob.gdshader" id="blob"]
+[ext_resource type="Shader" path="res://addons/QZVFX/character_fx/effects/core/character_fx_smoke.gdshader" id="smoke"]
+[ext_resource type="Shader" path="res://addons/QZVFX/character_fx/effects/core/character_fx_ember.gdshader" id="ember"]
+[ext_resource type="Shader" path="res://addons/QZVFX/character_fx/effects/core/character_fx_ground.gdshader" id="character_fx_ground"]
+[ext_resource type="Shader" path="res://addons/QZVFX/character_fx/effects/core/character_fx_ground_wrap.gdshader" id="link_1"]
+[ext_resource type="Shader" path="res://addons/QZVFX/character_fx/effects/core/character_fx_blob_body.gdshader" id="link_2"]
+[ext_resource type="Shader" path="res://addons/QZVFX/character_fx/effects/core/character_fx_smoke_body.gdshader" id="link_3"]
+[ext_resource type="Shader" path="res://addons/QZVFX/character_fx/effects/core/character_fx_ember_body.gdshader" id="link_4"]
+
+[sub_resource type="Curve" id="C_taper"]
+_data = [Vector2(0, 1), 0.0, 0.0, 1, 1, Vector2(1, 0), 0.0, 0.0, 1, 1]
+point_count = 2
+
+[sub_resource type="CurveTexture" id="CT_taper"]
+curve = SubResource("C_taper")
+
+[sub_resource type="Gradient" id="G_life"]
+offsets = PackedFloat32Array(0, 1)
+colors = PackedColorArray(0, 0, 0, 1, 1, 0, 0, 1)
+
+[sub_resource type="GradientTexture1D" id="GT_life"]
+gradient = SubResource("G_life")
+
+[sub_resource type="ShaderMaterial" id="M_coat"]
+render_priority = -2
+shader = ExtResource("character_fx_skin")
+shader_parameter/surface_tex = ExtResource("surface")
+shader_parameter/col_core = Color(0.92, 1, 0.7, 1)
+shader_parameter/col_yellow = Color(0.62, 1, 0.18, 1)
+shader_parameter/col_orange = Color(0.25, 0.82, 0.06, 1)
+shader_parameter/col_red = Color(0.08, 0.45, 0.04, 1)
+shader_parameter/col_deep = Color(0.02, 0.14, 0.02, 1)
+shader_parameter/style = 1
+
+[sub_resource type="ParticleProcessMaterial" id="P_bubbles"]
+emission_shape = 1
+emission_sphere_radius = 0.2
+direction = Vector3(0, 1, 0)
+spread = 60
+initial_velocity_min = 0
+initial_velocity_max = 0.15
+gravity = Vector3(0, 0.45, 0)
+scale_min = 0.85
+scale_max = 1.15
+color_ramp = SubResource("GT_life")
+lifetime_randomness = 0.3
+
+[sub_resource type="ShaderMaterial" id="M_bubbles"]
+render_priority = 1
+shader = ExtResource("blob")
+shader_parameter/noise_tex = ExtResource("noise")
+shader_parameter/grid = 14.0
+shader_parameter/gain = 1.5
+shader_parameter/shrink = 0.15
+shader_parameter/col_core = Color(0.92, 1, 0.7, 1)
+shader_parameter/col_yellow = Color(0.62, 1, 0.18, 1)
+shader_parameter/col_orange = Color(0.25, 0.82, 0.06, 1)
+shader_parameter/col_red = Color(0.08, 0.45, 0.04, 1)
+shader_parameter/col_deep = Color(0.02, 0.14, 0.02, 1)
+
+[sub_resource type="QuadMesh" id="Q_bubbles"]
+material = SubResource("M_bubbles")
+size = Vector2(0.075, 0.075)
+
+[sub_resource type="ParticleProcessMaterial" id="P_fumes"]
+emission_shape = 1
+emission_sphere_radius = 0.2
+direction = Vector3(0, 1, 0)
+spread = 90
+initial_velocity_min = 0
+initial_velocity_max = 0.12
+gravity = Vector3(0, 0.42, 0)
+damping_min = 0.5
+damping_max = 0.5
+scale_min = 0.85
+scale_max = 1.15
+color_ramp = SubResource("GT_life")
+lifetime_randomness = 0.3
+
+[sub_resource type="ShaderMaterial" id="M_fumes"]
+shader = ExtResource("smoke")
+shader_parameter/noise_tex = ExtResource("noise")
+shader_parameter/grid = 14.0
+shader_parameter/erosion = 0.5
+shader_parameter/grow = 0.5
+shader_parameter/fade_start = 0.3
+shader_parameter/age_shift = 0.2
+shader_parameter/col_light = Color(0.62, 1, 0.18, 1)
+shader_parameter/col_mid = Color(0.25, 0.82, 0.06, 1)
+shader_parameter/col_dark = Color(0.08, 0.45, 0.04, 1)
+shader_parameter/col_rim = Color(0.02, 0.14, 0.02, 1)
+
+[sub_resource type="QuadMesh" id="Q_fumes"]
+material = SubResource("M_fumes")
+size = Vector2(0.36, 0.36)
+
+[sub_resource type="Gradient" id="G_drips"]
+offsets = PackedFloat32Array(0, 0.6, 1)
+colors = PackedColorArray(0.83, 1.0, 0.544, 1, 0.25, 0.82, 0.06, 1, 0.02, 0.14, 0.02, 0)
+
+[sub_resource type="GradientTexture1D" id="GT_drips"]
+gradient = SubResource("G_drips")
+
+[sub_resource type="ParticleProcessMaterial" id="P_drips"]
+emission_shape = 1
+emission_sphere_radius = 0.2
+direction = Vector3(0, 1, 0)
+spread = 60
+initial_velocity_min = 0
+initial_velocity_max = 0.05
+gravity = Vector3(0, -4, 0)
+metadata/qz_ember = true
+scale_min = 0.7
+scale_max = 1.4
+color_ramp = SubResource("GT_drips")
+scale_curve = SubResource("CT_taper")
+lifetime_randomness = 0.3
+
+[sub_resource type="ShaderMaterial" id="M_drips"]
+render_priority = 1
+shader = ExtResource("ember")
+shader_parameter/noise_tex = ExtResource("noise")
+
+[sub_resource type="QuadMesh" id="Q_drips"]
+material = SubResource("M_drips")
+size = Vector2(0.05, 0.05)
+
+[sub_resource type="ShaderMaterial" id="M_ground"]
+render_priority = -5
+shader = ExtResource("character_fx_ground")
+shader_parameter/surface_tex = ExtResource("surface")
+shader_parameter/col_core = Color(0.92, 1, 0.7, 1)
+shader_parameter/col_yellow = Color(0.62, 1, 0.18, 1)
+shader_parameter/col_orange = Color(0.25, 0.82, 0.06, 1)
+shader_parameter/col_red = Color(0.08, 0.45, 0.04, 1)
+shader_parameter/col_deep = Color(0.02, 0.14, 0.02, 1)
+shader_parameter/style = 0
+shader_parameter/gain = 0.7
+
+[sub_resource type="PlaneMesh" id="Q_ground"]
+size = Vector2(2, 2)
+
+[node name="Poisoned" type="Node3D"]
+script = ExtResource("script")
+ground_wrap_shaders = Dictionary[Shader, Shader]({
+ExtResource("character_fx_ground"): ExtResource("link_1")
+})
+body_shaders = Dictionary[Shader, Shader]({
+ExtResource("blob"): ExtResource("link_2"),
+ExtResource("smoke"): ExtResource("link_3"),
+ExtResource("ember"): ExtResource("link_4")
+})
+preview_model = "uid://b5n7tcfhiehcb"
+preview_animation = "Idle"
+coat = SubResource("M_coat")
+light_energy = 0.9
+light_flicker = 0.15
+palette = "toxic"
+fade_in = 1.2
+fade_out = 0.8
+metadata/palette_base = "toxic"
+
+[node name="Bubbles" type="GPUParticles3D" parent="."]
+cast_shadow = 0
+emitting = false
+amount = 18
+lifetime = 1.1
+one_shot = false
+explosiveness = 0.0
+fixed_fps = 60
+visibility_aabb = AABB(-4, -4, -4, 8, 8, 8)
+local_coords = false
+process_material = SubResource("P_bubbles")
+draw_pass_1 = SubResource("Q_bubbles")
+metadata/surface = "up"
+metadata/place = "center"
+
+[node name="Fumes" type="GPUParticles3D" parent="."]
+cast_shadow = 0
+emitting = false
+amount = 14
+lifetime = 1.7
+one_shot = false
+explosiveness = 0.0
+fixed_fps = 60
+visibility_aabb = AABB(-4, -4, -4, 8, 8, 8)
+local_coords = false
+process_material = SubResource("P_fumes")
+draw_pass_1 = SubResource("Q_fumes")
+metadata/surface = "up"
+metadata/place = "center"
+
+[node name="Drips" type="GPUParticles3D" parent="."]
+cast_shadow = 0
+emitting = false
+amount = 16
+lifetime = 0.8
+one_shot = false
+explosiveness = 0.0
+fixed_fps = 60
+visibility_aabb = AABB(-4, -4, -4, 8, 8, 8)
+local_coords = false
+process_material = SubResource("P_drips")
+draw_pass_1 = SubResource("Q_drips")
+metadata/surface = "up"
+metadata/place = "center"
+
+[node name="Floor" type="MeshInstance3D" parent="."]
+visible = false
+material_override = SubResource("M_ground")
+cast_shadow = 0
+mesh = SubResource("Q_ground")
+metadata/place = "feet"
+metadata/size = 1.5
+
+[node name="Light" type="OmniLight3D" parent="."]
+light_color = Color(0.4, 1, 0.15, 1)
+light_energy = 0.0
+omni_range = 4.0
+metadata/place = "center"

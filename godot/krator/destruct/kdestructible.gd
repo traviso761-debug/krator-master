@@ -233,14 +233,48 @@ func damage(at: Vector3, radius: float, force: float) -> void:
 	blast(at, radius, force)
 
 
-## a blast at world `at`: every standing chunk within `radius` of it takes p = force (1 - d/r)^2 kPa against its rupture.
-## Returns the ids it broke
+## what a masonry wall that holds lets through to what stands behind it, of a blast's pressure
+const LEE := 0.1
+
+
+## is the way from the blast (local l) to chunk i closed by masonry that holds: to its nearest point and to its middle, on
+## the walls' own triangles (a window or a door lets the blast in)
+func _in_lee(l: Vector3, i: int, holds: Array) -> bool:
+	var ab: AABB = chunks[i]["aabb"]
+	for to: Vector3 in [l.clamp(ab.position, ab.end), ab.get_center()]:
+		var shut := false
+		for h: int in holds:
+			if h == i or (chunks[h]["aabb"] as AABB).grow(0.05).intersects_segment(l, to) == null:
+				continue
+			var T := KDestructCut.tris(chunks[h])
+			for k in range(0, T.size() - 2, 3):
+				if Geometry3D.segment_intersects_triangle(l, to, T[k], T[k + 1], T[k + 2]) != null:
+					shut = true
+					break
+			if shut:
+				break
+		if not shut:
+			return false
+	return true
+
+
+## a blast at world `at`: every standing chunk within `radius` of it takes p = force (1 - d/r)^2 kPa against its rupture;
+## one behind a masonry wall that holds takes LEE of it (2026-12-22: a frag outside a stone house that stood broke the
+## partitions inside it, and the floor over them came down). Returns the ids it broke
 func blast(at: Vector3, radius: float, force: float) -> Array:
 	var out: Array = []
 	if not KDestructParams.on or radius <= 0.0:
 		return out
 	var xi := _world_xf().affine_inverse()
 	var l := xi * at
+	# the masonry in reach that this blast does not break
+	var holds: Array = []
+	for j in chunks.size():
+		if String(st[j]["state"]) != "standing" or not String(chunks[j]["cls"]) in KDestructCut.MASONRY:
+			continue
+		var dj := _dist_to_box(l, chunks[j]["aabb"])
+		if dj < radius and float(st[j]["hp"]) > force * pow(1.0 - dj / radius, 2.0) / float(KDestructParams.mat(String(chunks[j]["cls"]))["rupture"]):
+			holds.append(j)
 	for i in chunks.size():
 		if String(st[i]["state"]) != "standing" or String(chunks[i]["phase"]) == "foot":
 			continue
@@ -250,6 +284,9 @@ func blast(at: Vector3, radius: float, force: float) -> Array:
 			continue
 		var p := force * pow(1.0 - dist / radius, 2.0)
 		var m := KDestructParams.mat(String(chunks[i]["cls"]))
+		# (looked at only where it matters: what this blast would break)
+		if not holds.is_empty() and float(st[i]["hp"]) <= p / float(m["rupture"]) and _in_lee(l, i, holds):
+			p *= LEE
 		st[i]["hp"] = float(st[i]["hp"]) - p / float(m["rupture"])
 		if float(st[i]["hp"]) <= 0.0:
 			# flung from the blast: the impulse of p over its face for a few milliseconds, on its mass
@@ -528,6 +565,7 @@ func _fire_step(dt: float, fire: KFireFX) -> void:
 				s["burning"] = false
 				s["burnt"] = true
 				_fire_off(i)
+				_to_ash(i)
 		elif heat > 0.0:
 			s["char"] = minf(0.6, float(s["char"]) + heat * gm * 0.02)
 		_look(i, heat)
@@ -535,9 +573,32 @@ func _fire_step(dt: float, fire: KFireFX) -> void:
 			_break(i, "fire", Vector3(0.0, 0.3, 0.0))
 
 
+## a burnt-out chunk goes to ash (KBurnFx, krator/fx/burn_fx.gd; KFxSwitch "burn"): its char overlay gives way to the
+## burn's char, the cracks and embers in it dying over a few seconds to grey ash. Look only; at most ASH_MAX at once
+const ASH_MAX := 24
+static var _ashing := 0
+
+
+func _to_ash(i: int) -> void:
+	if not looks or not KFxSwitch.on("burn") or _ashing >= ASH_MAX:
+		return
+	var node := st[i]["node"] as GeometryInstance3D
+	if node == null or not node.is_inside_tree() or node.has_meta(KBurnFx.META):
+		return
+	node.material_overlay = null
+	_ashing += 1
+	var tw := KBurnFx.burn(node, 6.0, {"from": 0.72, "to": 1.0, "crumble": 0.03, "seed": float(i % 53) * 1.3})
+	if tw != null:
+		tw.tween_callback(func() -> void: _ashing -= 1)
+	else:
+		_ashing -= 1
+
+
 ## its char and embers (a ShaderMaterial of its own once it has any)
 func _look(i: int, heat: float) -> void:
 	var s: Dictionary = st[i]
+	if (s["node"] as Node).has_meta(KBurnFx.META):
+		return   # gone to ash under KBurnFx
 	if float(s["char"]) <= 0.0 and heat <= 0.0 and s["overlay"] == null:
 		return
 	if s["overlay"] == null:
@@ -558,6 +619,8 @@ func _break(i: int, cause: String, vel: Vector3) -> void:
 	s["cause"] = cause
 	s["burning"] = false
 	_fire_off(i)
+	if cause == "fire":
+		_to_ash(i)   # what the fire brought down goes to ash as it lies
 	_drop_proxies(i)
 	history.append({"t": _t, "id": chunks[i]["id"], "cause": cause})
 	# (a piece that falls shows every break face it has; the chunks still standing beside it show theirs toward it)
@@ -1028,6 +1091,8 @@ static func support_near(C: PackedVector2Array, m: Vector2) -> Array:
 
 func _land(i: int, pivot: Node3D, speed: float, rest_xf: Transform3D) -> void:
 	var s: Dictionary = st[i]
+	if pivot != null and pivot.is_inside_tree():
+		preload("res://krator/feel/kcam_feel.gd").add_trauma(clampf(speed / 30.0, 0.0, 0.4), pivot.global_position, 35.0)
 	s["state"] = "rubble"
 	# (what falls out of a fire, or was warm in it, lies charred; what a blow brought down, dusted)
 	s["char"] = maxf(float(s["char"]), 0.85 if (bool(s["burnt"]) or float(s["warm"]) > 1.0) else 0.35)

@@ -51,7 +51,15 @@ var ph_post := 0
 var ph_last := {}
 
 
+## --rs-light: none of the rendering server's figures read each frame (render times, draw counts, pipelines, video memory).
+## With the rendering on its own thread (thread model 2, "Separate") each such read waits for the render thread to catch
+## up, so the tool itself would hold the main thread back (2026-12-14)
+var rs_light := OS.get_cmdline_user_args().has("--rs-light")
+
+
 func _snap() -> Dictionary:
+	if rs_light:
+		return _snap_light()
 	var s := {"process_ms": snappedf(Performance.get_monitor(Performance.TIME_PROCESS) * 1000.0, 0.1),
 		"physics_ms": snappedf(Performance.get_monitor(Performance.TIME_PHYSICS_PROCESS) * 1000.0, 0.1),
 		"pipe_mesh": Performance.get_monitor(Performance.PIPELINE_COMPILATIONS_MESH),
@@ -73,13 +81,31 @@ func _snap() -> Dictionary:
 		s["flora_cx"] = snappedf((fl.get("_centre") as Vector2).x, 1.0)
 		s["flora_eye"] = snappedf((fl.call("_eye") as Vector2).x, 1.0)
 		s["flora_us"] = int((fl.get("process_us") as Dictionary).get("all", 0))
-	var rs: Dictionary = region.get("stats")
-	for k: String in ["ground_chunks", "tiles_loaded", "lakes_drawn", "streams_drawn", "sites_loaded", "collision_moves"]:
-		s[k] = int(rs.get(k, 0))
+	_snap_region(s)
 	return s
 
 
+## --rs-light's frame snapshot: the main thread's own figures only
+func _snap_light() -> Dictionary:
+	var s := {"process_ms": snappedf(Performance.get_monitor(Performance.TIME_PROCESS) * 1000.0, 0.1),
+		"physics_ms": snappedf(Performance.get_monitor(Performance.TIME_PHYSICS_PROCESS) * 1000.0, 0.1),
+		"objects": Performance.get_monitor(Performance.OBJECT_COUNT), "nodes": Performance.get_monitor(Performance.OBJECT_NODE_COUNT),
+		"phys_active": 0, "phys_pairs": 0, "phys_islands": 0, "render_cpu_ms": 0.0, "render_gpu_ms": 0.0}
+	var fl: Object = scene.get("flora")
+	if fl != null:
+		s["flora_us"] = int((fl.get("process_us") as Dictionary).get("all", 0))
+	_snap_region(s)
+	return s
+
+
+func _snap_region(s: Dictionary) -> void:
+	var rs: Dictionary = region.get("stats")
+	for k: String in ["ground_chunks", "tiles_loaded", "lakes_drawn", "streams_drawn", "sites_loaded", "collision_moves"]:
+		s[k] = int(rs.get(k, 0))
+
+
 func _initialize() -> void:
+	KratorLook.dyn_res_hold = true   # a timing run: the 3D scale stays the tier's (--dyn-res times the controller)
 	for a: String in OS.get_cmdline_user_args():
 		if a.begins_with("--out="):
 			out_dir = a.get_slice("=", 1)
@@ -150,6 +176,65 @@ func _make_stops() -> void:
 		if P != Vector2.INF:
 			var T := P + dir * 80.0
 			stops.append(["meadow", Vector3(P.x, _h(P.x, P.y) + 1.7, P.y), Vector3(T.x, _h(T.x, T.y) + 1.2, T.y)])
+	# theodiga (opt-in, --theodiga; PLAN-PROVINCE.md: "the xs01 performance test is held at Theodiga"): over the bench village's
+	# crossroads looking down the province toward the town, its fields and the dock village, at 60 m; in the dam frame
+	if OS.get_cmdline_user_args().has("--theodiga"):
+		var anc: Variant = scene.get("anchor")
+		var dw: Node3D = (anc as Node3D).get_node_or_null("TheodigaDam") if anc is Node3D else null
+		if dw != null:
+			var dx := Transform3D(Basis(Vector3.UP, dw.rotation.y), dw.position)
+			var e3: Vector3 = dx * Vector3(1150.0, 720.0, -380.0)
+			var t3: Vector3 = dx * Vector3(1050.0, 560.0, 200.0)
+			stops.append(["theodiga", e3, t3])
+	# twins tubes (opt-in, --twins-tubes): inside A1, at the summit skylight, and inside the Hall of the Tally-Marks
+	if OS.get_cmdline_user_args().has("--twins-tubes"):
+		var tt: Variant = scene.get("twins_tubes_mount")
+		if tt != null:
+			var a1e: Dictionary = (tt as Object).call("_find_leg", "a1_e")
+			if not a1e.is_empty():
+				var pts: Array = a1e["pts_scene"]
+				if pts.size() >= 3:
+					var mp: Array = pts[pts.size() / 2]
+					var np: Array = pts[mini(pts.size() - 1, pts.size() / 2 + 1)]
+					stops.append(["twins_a1", Vector3(float(mp[0]), float(mp[1]) + 3.2, float(mp[2])), Vector3(float(np[0]), float(np[1]) + 2.8, float(np[2]))])
+				var sks: Array = a1e.get("skylights", [])
+				if not sks.is_empty():
+					var sk: Dictionary = sks[0]
+					var sp: Array = sk["scene_pos"]
+					stops.append(["twins_skylight", Vector3(float(sp[0]) - 14.0, float(sk["ground_y"]) + 14.0, float(sp[2]) + 12.0), Vector3(float(sp[0]), float(sk["floor_y"]) + 3.0, float(sp[2]))])
+				var hs: Array = a1e.get("halls", [])
+				if not hs.is_empty():
+					var h0: Dictionary = hs[0]
+					var hp: Array = h0["scene_pos"]
+					stops.append(["twins_hall", Vector3(float(hp[0]) - 12.0, float(hp[1]) + 4.0, float(hp[2]) + 10.0), Vector3(float(hp[0]) + 4.0, float(hp[1]) + 2.5, float(hp[2]) - 4.0)])
+	# --south: southern Xanadu stops (Strongwall, House of the Tempest, Lāitwāl)
+	if OS.get_cmdline_user_args().has("--south"):
+		var sw_p: Vector2 = tw.get("sxan7r1sln", Vector2.ZERO)
+		if sw_p != Vector2.ZERO:
+			var sw_c := Vector2(sw_p.x + 80.0, sw_p.y)
+			stops.append(["strongwall", Vector3(sw_c.x, _h(sw_c.x, sw_c.y - 260.0) + 55.0, sw_c.y - 260.0), Vector3(sw_c.x, _h(sw_c.x, sw_c.y) + 12.0, sw_c.y)])
+		var tp_p: Vector2 = tw.get("stempest0001", Vector2.ZERO)
+		if tp_p != Vector2.ZERO:
+			stops.append(["tempest", Vector3(tp_p.x + 190.0, _h(tp_p.x + 190.0, tp_p.y + 310.0) + 75.0, tp_p.y + 310.0), Vector3(tp_p.x, _h(tp_p.x, tp_p.y) + 16.0, tp_p.y)])
+		var lw_p: Vector2 = tw.get("slaitwal0001", Vector2.ZERO)
+		if lw_p != Vector2.ZERO:
+			var lw_s := Vector2(lw_p.x, lw_p.y + 160.0)
+			stops.append(["laitwal", Vector3(lw_s.x + 420.0, 195.0, lw_s.y + 920.0), Vector3(lw_s.x, -90.0, lw_s.y)])
+	# qiblai (opt-in, --qiblai): inside Qiblai's SE outer mandala looking NW across lay rings, monasteries, Kora, Temple Mountain & walls
+	if OS.get_cmdline_user_args().has("--qiblai"):
+		var q_org: Vector2 = region.call("sphere_to_scene", -228240.0, -54940.0)
+		var qe := Vector3(q_org.x + 560.0, _h(q_org.x + 560.0, q_org.y + 620.0) + 52.0, q_org.y + 620.0)
+		var qt := Vector3(q_org.x - 40.0, _h(q_org.x - 40.0, q_org.y - 60.0) + 22.0, q_org.y - 60.0)
+		stops.append(["qiblai", qe, qt])
+	# gihon (opt-in, --gihon): from over Lake Qiblai harbour looking SSW over mole, lighthouse, quays, barges, walls, temple, gardens & Forbidden City / Mint
+	if OS.get_cmdline_user_args().has("--gihon"):
+		var g_org: Vector2 = region.call("sphere_to_scene", -224045.0, -55291.8)
+		var gxf := Transform3D(Basis(Vector3.UP, 0.1745329252), Vector3(g_org.x, 0.0, g_org.y))
+		var ge0 := gxf * Vector3(240.0, 0.0, -410.0)
+		var gt0 := gxf * Vector3(-10.0, 0.0, 480.0)
+		var ge := Vector3(ge0.x, maxf(_h(ge0.x, ge0.z), -780.48) + 48.0, ge0.z)
+		var gt := Vector3(gt0.x, maxf(_h(gt0.x, gt0.z), -780.48) + 22.0, gt0.z)
+		stops.append(["gihon", ge, gt])
 
 
 func _process(_dt: float) -> bool:
@@ -181,6 +266,7 @@ func _process(_dt: float) -> bool:
 		if (settle_frames > 5 and bool(region.call("is_settled")) and _life_settled()) or Time.get_ticks_msec() - settle_t0 > 90000:
 			settling = false
 			var st0: Array = stops[job / hours.size()]
+			_lplant_place(st0)
 			print("  settled in %d ms %s at eye %s -> %s" % [Time.get_ticks_msec() - settle_t0, JSON.stringify(_life()), str(st0[1]), str(st0[2])])
 			towns_wait = true
 			towns_t0 = Time.get_ticks_msec()
@@ -229,13 +315,13 @@ func _process(_dt: float) -> bool:
 		for k: String in snap.keys():
 			if not k.ends_with("_ms") and snap[k] != spike_prev.get(k, snap[k]):
 				d[k] = snap[k] - spike_prev.get(k, 0)
-		spikes.append({"frame": times.size(), "ms": snappedf(ms, 0.1), "process_ms": snap["process_ms"], "physics_ms": snap["physics_ms"], "render_cpu_ms": snap["render_cpu_ms"], "render_gpu_ms": snap["render_gpu_ms"], "prev_gpu_ms": spike_prev.get("render_gpu_ms", 0.0), "parts_us": ((scene.get("metrics") as Dictionary).get("last_us", {}) as Dictionary).duplicate(), "phases": ph_last.duplicate(), "changed": d, "phys": [snap["phys_active"], snap["phys_pairs"], snap["phys_islands"], snap["nodes"], snappedf(Performance.get_monitor(Performance.RENDER_VIDEO_MEM_USED) / 1048576.0, 1.0), snappedf(Performance.get_monitor(Performance.RENDER_BUFFER_MEM_USED) / 1048576.0, 1.0), snap.get("flora_us", 0)]})
+		spikes.append({"frame": times.size(), "ms": snappedf(ms, 0.1), "process_ms": snap["process_ms"], "physics_ms": snap["physics_ms"], "render_cpu_ms": snap["render_cpu_ms"], "render_gpu_ms": snap["render_gpu_ms"], "prev_gpu_ms": spike_prev.get("render_gpu_ms", 0.0), "parts_us": ((scene.get("metrics") as Dictionary).get("last_us", {}) as Dictionary).duplicate(), "phases": ph_last.duplicate(), "changed": d, "phys": [snap["phys_active"], snap["phys_pairs"], snap["phys_islands"], snap["nodes"], 0.0 if rs_light else snappedf(Performance.get_monitor(Performance.RENDER_VIDEO_MEM_USED) / 1048576.0, 1.0), 0.0 if rs_light else snappedf(Performance.get_monitor(Performance.RENDER_BUFFER_MEM_USED) / 1048576.0, 1.0), snap.get("flora_us", 0)]})
 	spike_prev = snap
 	if times.size() < MEASURE:
 		return false
 	_finish_job()
 	# --ablate: after the last stop, at its pose, each group hidden in turn and the render CPU measured without it
-	if job + 1 >= stops.size() * hours.size() and (OS.get_cmdline_user_args().has("--ablate") or OS.get_cmdline_user_args().has("--ablate=settings")) and abl_i < 0:
+	if job + 1 >= stops.size() * hours.size() and (OS.get_cmdline_user_args().has("--ablate") or OS.get_cmdline_user_args().has("--ablate=settings") or OS.get_cmdline_user_args().has("--ablate=ground")) and abl_i < 0:
 		_ablate_start()
 		return false
 	_next()
@@ -277,8 +363,21 @@ func _ablate_start() -> void:
 				for k: Node in c.get_children():
 					if k is Node3D:
 						cands.append(k)
+			# a town's parts (its furniture, gardens, lamps, stations) and its kit city's (the building MultiMeshes, the
+			# lights, the doors): the city block's render CPU hunt, 2026-12-14
+			if str(c.name) in ["ErehwonCity", "LakeTown", "QiblaiCity", "GihonCity"]:
+				for k: Node in c.get_children():
+					if k is Node3D:
+						cands.append(k)
+						if str(k.name) in ["Buildings", "GardenTiles", "OilfieldAndMission"]:
+							for k2: Node in k.get_children():
+								if k2 is Node3D:
+									cands.append(k2)
+	var abl_ground := OS.get_cmdline_user_args().has("--ablate=ground")
 	if OS.get_cmdline_user_args().has("--ablate=settings"):
 		cands = cands.filter(func(c: Node3D) -> bool: return str(c.name) in ["TerrainRoot", "XanaduWorld"])
+	if abl_ground:
+		cands = cands.filter(func(c: Node3D) -> bool: return str(c.name) == "TerrainRoot")
 	for c: Node3D in cands:
 		if c.visible:
 			abl.append([str(scene.get_path_to(c)), c])
@@ -294,8 +393,20 @@ func _ablate_start() -> void:
 		"objects_in_frame": Performance.get_monitor(Performance.RENDER_TOTAL_OBJECTS_IN_FRAME)}
 	print("  render state: ", JSON.stringify(st))
 	results[-1]["render_state"] = st
-	for k: String in ["sdfgi", "vol_fog", "ssr", "ssao", "ssil", "glow", "msaa", "sun_shadow", "sky_process", "root_process", "everything", "skip:super", "skip:rebase", "skip:region", "skip:air", "skip:water", "skip:town", "skip:strongbow", "skip:gate", "ground:1", "ground:2", "ground:4", "ground:8", "ground:16", "ground:31"]:
+	var keys: Array = ["sdfgi", "vol_fog", "ssr", "ssao", "ssil", "glow", "msaa", "sun_shadow", "sky_process", "root_process", "everything", "skip:super", "skip:rebase", "skip:region", "skip:air", "skip:water", "skip:town", "skip:strongbow", "skip:gate", "ground:1", "ground:2", "ground:4", "ground:8", "ground:16", "ground:31"]
+	# --ablate=ground: the ground's GPU cost taken apart (2026-12-14): its five blocks switched off by the uniform and
+	# compiled out, the shader cut to its base texture, the ground casting no shadow
+	var keys_given := false
+	for a: String in OS.get_cmdline_user_args():
+		if a.begins_with("--ablate-keys="):
+			keys = Array(a.substr(14).split(",", false))   # (with --ablate=ground) the steps named, e.g. gshader:const24,msaa
+			keys_given = true
+	if abl_ground and not keys_given:
+		keys = ["msaa", "msaa2", "gshader:const1", "gshader:const2", "gshader:const4", "gshader:const8", "gshader:const16", "gshader:const31", "gshader:base", "gshader:noshadow"]
+	for k: String in keys:
 		abl.append([k, k])
+		if abl_ground:
+			abl.append(["(baseline)", null])   # the GPU drifts up to 4 ms over a run: a baseline beside each step
 	abl.append(["(baseline again)", null])
 	abl_i = 0
 	abl_wait = 0
@@ -343,6 +454,8 @@ func _setting(k: String, on: bool) -> void:
 			if env: env.glow_enabled = abl_saved if on else false
 		"msaa":
 			vp.msaa_3d = abl_saved if on else Viewport.MSAA_DISABLED
+		"msaa2":
+			vp.msaa_3d = abl_saved if on else Viewport.MSAA_2X
 		"sun_shadow":
 			if sun: sun.shadow_enabled = abl_saved if on else false
 		"root_process":
@@ -350,6 +463,17 @@ func _setting(k: String, on: bool) -> void:
 		_ when k.begins_with("ground:"):
 			var gm: ShaderMaterial = (scene.get("region") as Object).get("mat_ground")
 			gm.set_shader_parameter("perf_off", 0 if on else int(k.substr(7)))
+		_ when k.begins_with("gshader:"):
+			_ground_variant(k.substr(8), not on)
+		_ when k.begins_with("ring:"):
+			var rg: Object = scene.get("region")
+			var lv_h := int(k.substr(5))
+			for c_v: Variant in (rg.get("chunks") as Dictionary).values():
+				var c: Dictionary = c_v
+				if int(c["lv"]) == lv_h and c.get("node") is MeshInstance3D:
+					(c["node"] as MeshInstance3D).visible = on
+			if on:
+				rg.call("_visibility")
 		_ when k.begins_with("skip:"):
 			var ps: Dictionary = scene.get("perf_skip")
 			if on:
@@ -364,6 +488,148 @@ func _setting(k: String, on: bool) -> void:
 		"sky_process":
 			var sky: Node = scene.get("sky") as Node
 			if sky: sky.process_mode = Node.PROCESS_MODE_INHERIT if on else Node.PROCESS_MODE_DISABLED
+		# the screen clouds (krator/sky_screen_clouds.gd, 2026-12-17): off is the sky's own march, as before
+		"cloud_ta", "cloud_front", "cloud_screen":
+			var sc: Object = _screen_clouds()
+			if sc:
+				var sv: Array = abl_saved if abl_saved is Array else [true, true]
+				if k != "cloud_front":
+					sc.set("ta_on", bool(sv[0]) if on else false)
+				if k != "cloud_ta":
+					sc.set("front_on", bool(sv[1]) if on else false)
+
+
+func _screen_clouds() -> Object:
+	var sky: Object = scene.get("sky")
+	return sky.get("screen") if sky != null and "screen" in sky else null
+
+
+## THE GROUND'S RINGS (--rings; the ground-geometry audit, 2026-12-14): per level the chunks drawn, those in the camera's
+## view, their triangles (and the skirts' share), and any coarse chunk still drawn inside the finer ring's square (a
+## fallback left under ground that is already built: drawn twice)
+func _ring_audit() -> Dictionary:
+	var rg: Object = scene.get("region")
+	var cam_v: Variant = scene.get("cam")
+	var planes: Array = (cam_v as Camera3D).get_frustum() if cam_v is Camera3D else []
+	var ch: Dictionary = rg.get("chunks")
+	var rows := {}
+	for c_v: Variant in ch.values():
+		var c: Dictionary = c_v
+		var mi: Variant = c.get("node")
+		if not (mi is MeshInstance3D) or not (mi as MeshInstance3D).is_visible_in_tree():
+			continue
+		var lv := int(c["lv"])
+		var row: Dictionary = rows.get_or_add(lv, {"drawn": 0, "in_view": 0, "tris_in_view": 0, "skirt_tris_in_view": 0, "under_finer": 0, "under_finer_in_view": 0})
+		row["drawn"] += 1
+		var m := (mi as MeshInstance3D).mesh
+		var tris := 0
+		if m is ArrayMesh and (m as ArrayMesh).get_surface_count() > 0:
+			tris = (m as ArrayMesh).surface_get_array_index_len(0) / 3
+		var ab: AABB = (mi as MeshInstance3D).global_transform * m.get_aabb()
+		var inside := true
+		for pl: Plane in planes:
+			var out := true
+			for k in 8:
+				if not pl.is_point_over(ab.get_endpoint(k)):
+					out = false
+					break
+			if out:
+				inside = false
+				break
+		# under the finer ring: its centre inside ring (lv - 1)'s square
+		var under := false
+		if lv > 0:
+			var cm: float = rg.call("chunk_m", lv)
+			var bx: Rect2 = rg.call("_ring_box", lv - 1)
+			under = bx.has_point(Vector2(float(c["i"]) * cm + cm * 0.5, float(c["j"]) * cm + cm * 0.5))
+		if under:
+			row["under_finer"] += 1
+		if inside:
+			row["in_view"] += 1
+			row["tris_in_view"] += tris
+			row["skirt_tris_in_view"] += 2 * (4 * 65 - 4)
+			if under:
+				row["under_finer_in_view"] += 1
+	var lvs := rows.keys()
+	lvs.sort()
+	var tot := 0
+	for lv2: Variant in lvs:
+		var r: Dictionary = rows[lv2]
+		tot += int(r["tris_in_view"])
+		print("    ring %d: %3d drawn, %3d in view, %8d tris in view (skirts %6d), %d drawn under the finer ring (%d in view)" % [
+			int(lv2), r["drawn"], r["in_view"], r["tris_in_view"], r["skirt_tris_in_view"], r["under_finer"], r["under_finer_in_view"]])
+	print("    rings: %d tris in view" % tot)
+	return rows
+
+
+## THE GROUND'S VARIANTS (--ablate=ground): "const31" the same shader with perf_off a constant (its five blocks compiled out,
+## where the uniform only skips them and the compiler still sizes the shader for them), "base" a shader of the base texture
+## alone (the floor: the ground's triangles, depth and MSAA), "noshadow" the ground's meshes casting no shadow
+var _gs_orig: Shader = null
+var _gs_cur := ""
+var _gs_cast := {}
+const GS_BASE := """shader_type spatial;
+render_mode blend_mix, cull_back, depth_draw_opaque;
+uniform sampler2D tex_base_albedo : source_color, filter_linear_mipmap_anisotropic, repeat_enable;
+uniform float tex_base_tile = 1.9;
+varying vec3 v_w;
+void vertex() { v_w = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz; }
+void fragment() { ALBEDO = texture(tex_base_albedo, v_w.xz / tex_base_tile).rgb * 0.6; ROUGHNESS = 0.9; }
+"""
+
+
+func _ground_variant(kind: String, active: bool) -> void:
+	var gm: ShaderMaterial = (scene.get("region") as Object).get("mat_ground")
+	var want := kind if active else ""
+	if want == _gs_cur or gm == null:
+		return
+	if _gs_orig == null:
+		_gs_orig = gm.shader
+	gm.shader = _gs_orig
+	if _gs_cur == "farlite_off":
+		(scene.get("region") as Object).call("set_far_lite", true)
+	# the near build (xa_region_ground.gd THE NEAR BUILD) is off under every variant, so a variant reaches every chunk;
+	# "nearlite_off" is the near build's own A/B
+	var rg: Object = scene.get("region")
+	if rg != null and rg.has_method("set_near_lite"):
+		rg.call("set_near_lite", want == "" and not OS.get_cmdline_user_args().has("--no-near-lite"))
+	for gi: Variant in _gs_cast.keys():
+		if is_instance_valid(gi):
+			(gi as GeometryInstance3D).cast_shadow = _gs_cast[gi]
+	_gs_cast.clear()
+	_gs_cur = want
+	match want:
+		_ when want.begins_with("const"):
+			var sh := Shader.new()
+			sh.code = _gs_orig.code.replace("uniform int perf_off = 0;", "const int perf_off = %d;" % int(want.substr(5)))
+			gm.shader = sh
+		"farlite_off":
+			(scene.get("region") as Object).call("set_far_lite", false)
+		"nearlite_off":
+			pass   # (the near build is switched off above for every variant)
+		"nodiscard":
+			# the skylight hole's discard taken out (a shader with a discard can lose the GPU's early depth test, so the ground
+			# would be shaded under the buildings too). Measured 2026-12-14 at city_block, water_ground and forest_edge, four
+			# times each against a baseline beside it: no gain beyond the GPU's drift
+			var sh4 := Shader.new()
+			var a4 := "\tif (skylight_hole.z > 0.0 && length(v_w.xz - skylight_hole.xy) < skylight_hole.z) {\n\t\tdiscard;\n\t}\n"
+			assert(_gs_orig.code.contains(a4))
+			sh4.code = _gs_orig.code.replace(a4, "")
+			gm.shader = sh4
+		_ when want.begins_with("file="):
+			var sh3 := Shader.new()   # another build of the ground's shader read from a file (an A/B: gshader:file=C:/.../x.gdshader)
+			sh3.code = FileAccess.get_file_as_string(want.substr(5))
+			gm.shader = sh3
+		"base":
+			var sh2 := Shader.new()
+			sh2.code = GS_BASE
+			gm.shader = sh2
+		"noshadow":
+			var tr: Node = (scene.get("anchor") as Node).get_node_or_null("TerrainRoot")
+			if tr != null:
+				for gi2: Node in tr.find_children("*", "GeometryInstance3D", true, false):
+					_gs_cast[gi2] = (gi2 as GeometryInstance3D).cast_shadow
+					(gi2 as GeometryInstance3D).cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 
 
 func _setting_get(k: String) -> Variant:
@@ -375,8 +641,11 @@ func _setting_get(k: String) -> Variant:
 		"ssao": return env.ssao_enabled if env else false
 		"ssil": return env.ssil_enabled if env else false
 		"glow": return env.glow_enabled if env else false
-		"msaa": return root.get_viewport().msaa_3d
+		"msaa", "msaa2": return root.get_viewport().msaa_3d
 		"sun_shadow": return _sun().shadow_enabled if _sun() else false
+		"cloud_ta", "cloud_front", "cloud_screen":
+			var sc: Object = _screen_clouds()
+			return [sc.get("ta_on"), sc.get("front_on")] if sc else null
 	return null
 
 
@@ -392,13 +661,18 @@ func _ablate_step() -> bool:
 	abl_wait += 1
 	var now := Time.get_ticks_usec()
 	if abl_wait > ABL_WARM:
-		abl_cpu.append(RenderingServer.viewport_get_measured_render_time_cpu(root.get_viewport_rid()) + RenderingServer.get_frame_setup_time_cpu())
+		var rsr := not rs_light
+		abl_cpu.append(RenderingServer.viewport_get_measured_render_time_cpu(root.get_viewport_rid()) + RenderingServer.get_frame_setup_time_cpu() if rsr else 0.0)
 		abl_ms.append(float(now - abl_t) / 1000.0)
-		abl_gpu.append(RenderingServer.viewport_get_measured_render_time_gpu(root.get_viewport_rid()))
-		abl_prims.append(Performance.get_monitor(Performance.RENDER_TOTAL_PRIMITIVES_IN_FRAME))
+		abl_gpu.append(RenderingServer.viewport_get_measured_render_time_gpu(root.get_viewport_rid()) if rsr else 0.0)
+		abl_prims.append(Performance.get_monitor(Performance.RENDER_TOTAL_PRIMITIVES_IN_FRAME) if rsr else 0.0)
 	abl_t = now
 	if abl_cpu.size() < ABL_FRAMES:
 		return false
+	var slow := 0   # the step's frames over SPIKE_MS (the stalls of a blocking call to the rendering server show here)
+	for f_ms: float in abl_ms:
+		if f_ms > SPIKE_MS:
+			slow += 1
 	abl_cpu.sort()
 	abl_ms.sort()
 	abl_gpu.sort()
@@ -407,8 +681,8 @@ func _ablate_step() -> bool:
 	var gpu: float = abl_gpu[abl_gpu.size() / 2]
 	abl_prims.sort()
 	var prims: float = abl_prims[abl_prims.size() / 2]
-	abl_res.append({"group": e[0], "render_cpu_ms": snappedf(cpu, 0.01), "gpu_ms": snappedf(gpu, 0.01), "prims": int(prims), "frame_ms": snappedf(ms, 0.01)})
-	print("    %-60s render cpu %6.2f ms  gpu %6.2f ms  frame %6.2f ms  prims %8d" % [str(e[0]).left(60), cpu, gpu, ms, int(prims)])
+	abl_res.append({"group": e[0], "render_cpu_ms": snappedf(cpu, 0.01), "gpu_ms": snappedf(gpu, 0.01), "prims": int(prims), "frame_ms": snappedf(ms, 0.01), "slow": slow})
+	print("    %-60s render cpu %6.2f ms  gpu %6.2f ms  frame %6.2f ms  prims %8d  slow %3d" % [str(e[0]).left(60), cpu, gpu, ms, int(prims), slow])
 	if e[1] is String:
 		_setting(e[1], true)
 	elif e[1] != null:
@@ -515,6 +789,35 @@ func _next() -> void:
 		host.call("set_chrome", false)
 
 
+## --lplant[=<radius m>]: KLPLANT's bushes (krator/lplant/README.md) in a disc round the stop's eye (40 m by default), on the
+## region's ground and off its lakes, under the scene's anchor; the stop's earlier field is dropped. The gate then holds the
+## new plants to the same 50 fps (the brief of 2026-12-15). KRATOR_LPLANT_GRAFT grafts twigs onto the kits' trees as well
+var lplant_field: Node3D = null
+
+
+func _lplant_place(st: Array) -> void:
+	var r := -1.0
+	for a: String in OS.get_cmdline_user_args():
+		if a == "--lplant":
+			r = 40.0
+		elif a.begins_with("--lplant="):
+			r = float(a.get_slice("=", 1))
+	if r <= 0.0:
+		return
+	if lplant_field != null:
+		lplant_field.free()
+	var eye: Vector3 = st[1]
+	var f: Node3D = preload("res://krator/lplant/lplant_field.gd").new()
+	f.name = "LPlantField"
+	var rg := region
+	f.call("setup", "bush", 7, Vector2(eye.x, eye.z), r, func(x: float, z: float) -> float: return float(rg.call("height_at", x, z)),
+		func(x: float, z: float) -> bool: return not (rg.call("lake_at", x, z) as Dictionary).is_empty())
+	(scene.get("anchor") as Node3D).add_child(f)
+	f.call("rebuild")
+	lplant_field = f
+	print("  lplant: %s" % JSON.stringify(f.get("stats")))
+
+
 ## the plants and the sward round the stop standing (01-FLORA-AIR-PLAN.md P5: the gate is measured with them on). The library
 ## reads on a worker (2.7 s warm, 12 s cold) and the sward builds on one: a stop measured before them measures a bare world
 ## (perf1, 2026-12-07: every stop passed with no tree or blade drawn)
@@ -536,11 +839,34 @@ func _towns_pending() -> int:
 			if T["node"] == null and not bool(T.get("failed", false)) \
 					and float((lt as Object).call("_centre_global", T).distance_to(cg)) < float(T["mount_r"]):
 				n += 1
-	for k: String in ["pher_mount", "thalaba_mount", "erehwon_mount", "caves_of_ice_mount"]:
+	for k: String in ["pher_mount", "thalaba_mount", "erehwon_mount", "caves_of_ice_mount", "qiblai_mount", "gihon_mount"]:
 		var m: Variant = scene.get(k)
 		if m != null and (m as Object).get("node") == null and not bool((m as Object).get("_failed")) \
 				and float((m as Object).call("distance_to", cg)) < float((m as Object).get("mount_r")):
 			n += 1
+	var tt_m: Variant = scene.get("twins_tubes_mount")
+	if tt_m != null:
+		if bool((tt_m as Object).call("is_busy")):
+			n += 1
+		var tt_mounted: Dictionary = (tt_m as Object).get("mounted")
+		var cam_sc: Vector2 = (tt_m as Object).call("_cam_to_scene2", cg)
+		for L_v: Variant in ((tt_m as Object).get("legs") as Array):
+			var L: Dictionary = L_v
+			if not tt_mounted.has(str(L["id"])) and float((tt_m as Object).call("_leg_distance", L, cam_sc)) < minf(float(L.get("mount_r", 3800.0)), 1800.0):
+				n += 1
+	var tm: Variant = scene.get("theodiga_mount")
+	if tm == null:
+		var anc: Variant = scene.get("anchor")
+		var dw: Node3D = (anc as Node3D).get_node_or_null("TheodigaDam") if anc is Node3D else null
+		if dw != null and dw.has_meta("town_mount"):
+			tm = dw.get_meta("town_mount")
+	if tm != null and (tm as Object).get("node") == null and not bool((tm as Object).get("_failed")) \
+			and float((tm as Object).call("distance_to", cg)) < float((tm as Object).get("mount_r")):
+		n += 1
+	var lw_n: Variant = scene.get("lightwall_mount")
+	if lw_n != null and (lw_n as Object).get("node") == null and not bool((lw_n as Object).get("_failed")) \
+			and float((lw_n as Object).call("distance_to", cg)) < float((lw_n as Object).get("mount_r")):
+		n += 1
 	var sm: Variant = scene.get("south_sites_mount")
 	if sm != null:
 		for S_v: Variant in ((sm as Object).get("sites") as Array):
@@ -616,6 +942,8 @@ func _finish_job() -> void:
 	for sp: Dictionary in spikes:
 		print("    spike frame %d: %.1f ms phases %s (gpu %.1f ms) %s" % [int(sp["frame"]), float(sp["ms"]), JSON.stringify(sp["phases"]), float(sp["render_gpu_ms"]), JSON.stringify(sp["changed"])])
 	spikes = []
+	if OS.get_cmdline_user_args().has("--rings"):
+		results[-1]["rings"] = _ring_audit()
 	var sn := _snap()
 	results[-1]["render_gpu_ms"] = sn["render_gpu_ms"]
 	results[-1]["render_cpu_ms"] = sn["render_cpu_ms"]

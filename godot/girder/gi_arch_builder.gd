@@ -1778,13 +1778,14 @@ func _build_palisade_market_and_town_civic(
 		var p_raw: String = str(cv["proto"]).split("#")[0]
 		br_lots.append({
 			"id": str(cv["id"]),
-			"key": "beast-riders:" + p_raw,
+			"key": str(cv.get("kit", "beast-riders")) + ":" + p_raw,
 			"v": 0,
 			"x": cpos.x, "y": cpos.y, "z": cpos.z,
 			"ry": cyaw,
 		})
 		interiors.call("register_civic_lot_sim_anchors", cv, interiors_root)
-		MRArch._spawn_tlaai_totem_post(grp, mat_lib, cpos + Vector3(sin(cyaw) * 6.8 + cos(cyaw) * 4.2, 0.0, cos(cyaw) * 6.8 - sin(cyaw) * 4.2), str(cv["label"]), "quetzal")
+		var t_off: float = float(cv.get("totem_off", 6.8)) # the big venue pieces set theirs past their front wall
+		MRArch._spawn_tlaai_totem_post(grp, mat_lib, cpos + Vector3(sin(cyaw) * t_off + cos(cyaw) * 4.2, 0.0, cos(cyaw) * t_off - sin(cyaw) * 4.2), str(cv["label"]), "quetzal")
 	town_br_city = br_city.build_plan({"lots": br_lots})
 	town_br_city.name = "TownBeastRidersCivicPrecinct"
 	town_root.add_child(town_br_city)

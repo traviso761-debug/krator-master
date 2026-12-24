@@ -129,6 +129,8 @@ func _load_staged() -> void:
 		_load_step(str((LOAD_STEPS[i] as Array)[0]))
 		ls.done(i, Time.get_ticks_msec() - t0)
 	await get_tree().process_frame
+	var _wu: Node = preload("res://krator/kwarmup.gd").warm(self, self)
+	await _wu.finished
 	ls.finish()
 	loading = false
 	set_process(true)

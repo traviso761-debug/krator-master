@@ -86,7 +86,7 @@ Heights decode with the data's own `lo`/`hi` (`smodel.page.heights`). The histor
 - Flatten a bump between fixed edges with a membrane: Jacobi on the zone mask, edge held, plus ±35 m seeded relief
   (`edit_545_rim_volcano.py`).
 - Before writing pins, probe each spot: ground, Köppen from `c.png`, rain from `p.png`, the regions holding it, the 3 nearest pins
-  (with `SETT_ADDED`/`SETT_MOVED`). (Owed: promote the scratch `ehi_probe.py` to `tools/scale-model/probe.py`.)
+  (with `SETT_ADDED`/`SETT_MOVED`). (`tools/scale-model/probe.py` does it, all but the rain.)
 - Pins with no fitting `SETT_TYPE` take the nearest (works -> outpost or village, necropolis -> ruin).
 - When a site moves, scale its linked costs (edit 47: caravan leg N6 40 -> 65 km, cost 65 -> 106) and re-check forts and towns
   against the new polygon edge.
@@ -2172,6 +2172,44 @@ dam frame). `edit_553_theodiga_pin.py`:
   2 km model seat for every X1-seated town, and the diff then touches eleven rows. Junction a sibling worktree's
   `godot/data/xanadu-ground` and `xanadu-drawn` in read-only (`mklink /J`), and re-bake before the edit to see that
   bake's own drift.
+
+## 5.1 edit 55 (2026-12-23, records only, key 5.1e55): the bandit camps that are scoped and built
+
+The owner: "it can start by pinning the bandit camps that have been scoped and had their assets built". `edit_555_bandit_camps.py`
+pins nine main HQs of eight bands (BF-04, 05, 08, 08b, 08c, 11, 12 and 13; the Dust-Devils have a summer and a winter camp) as
+outposts, as the Rare Devisers' camp is: the map has no camp type. Each stands at the px its kit's plan settled on, which for BF-05
+and BF-08 is later than the scope's first row or the sim's template. `MAP-LOG.md` lists the camps left out and why.
+- No raster, region or `SITES.json` row changed, and `towns.json` holds no camp. test_smodel section 45, with negatives.
+- **The resource re-bake was not run** (`geology.py`, the ledger): `MAP-LOG.md`, "Owed".
+- `probe.py "Name=px,py" ...` is new: ground, relief, water, regions and nearest pins at a px. Run it before writing any pin.
+
+**Lesson.** Check a camp's px against its plan's own height before pinning: BF-06's agreed px reads 5,425 m where its plan
+wants a graben floor at 1,680 to 2,450 m, and BF-14's reads -1,189 m for -1,700.
+
+## 5.1 edit 56 (2026-12-23, terrain, model key `edit_556`, key 5.1e56): the straight wall in the far west
+
+The owner: "Yes, fix the wall". Between rows 1209 and 1210 the ground stepped up about 1,900 m (2,900 m at most) in one cell, dead
+straight, from the canvas's west edge to px 60 (120 km).
+- **Cause**: commit 260b90d44. `build_425_master.py`'s Firebliss pass works in a box whose top row is 1210 (`y0_fb`), and its western
+  map-edge barrier (9,250 m and up) filled every row of the box, so it began at full height on the box's edge. The revision
+  before it (68b6aa22b) steps 37 m there.
+- **Repair** (`edit_556_west_barrier.py`): the barrier fades in southward from the old line over about 50 to 110 km along a noisy
+  front, over the ground that stood there before (`edit_556_old_ground.json`). Ground is only lowered; nothing changes north of row
+  1210, east of px 84, south of row 1290, or in or beside water. No pin or lake stands on it. Then edit 32's `finish`.
+- **The paint**: the old wall's colour line and shadows were in the four painted maps, and a relight does not take painted shadow out.
+  The terrain and satellite paint of 68b6aa22b comes back where the barrier is gone (`edit_556_old_paint.npz`), and the rain and
+  climate paint take today's colours under that revision's relief. 36 climate cells changed; river, vent, lake and pin records did not.
+- `python tools/scale-model/edit_556_west_barrier.py --dry preview.png` draws before and after. test_smodel section 46, with negatives.
+- Drawn tiles to bake again: `MAP-LOG.md`, "Told to others".
+
+**Lesson.** A pass that works in a box must reach zero before the box's edge, or it leaves a cliff the length of the box. Difference
+the row on each side of every box edge before saving.
+
+## 5.1 edit 57 (2026-12-23, records only, key 5.1e57): the last three built bandit camps
+
+The owner: "Pin all three". `edit_557_three_camps.py` pins BF-06 Glass-Eaters (1382,1128, 2,281 m), BF-07 Tin-Skulls (1119,1402,
+392 m) and BF-14 Ifrilen (1289,897, -1,720 m) as outposts, where the recorded spots did not fit their plans (edit 55's lesson). It
+uses edit 55's guards. test_smodel section 47; its negatives put each camp back on its old spot. The resource re-bake is still owed.
 
 ## Cutting a region out for the open world
 

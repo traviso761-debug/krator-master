@@ -144,7 +144,7 @@ func _place_kit_landmark(parent: Node3D, town: RefCounted, multikit: KratorMulti
 		var mat_use: Material = town.call("resolve_ys_surface_mat", fam, S.get("material") as Material, false)
 		var mi := MeshInstance3D.new()
 		mi.name = ("%s_s%d" % [piece_key, s_i]).validate_node_name()
-		mi.mesh = S["mesh"]
+		mi.mesh = KratorMultikitCity._surface_mesh(S)
 		mi.material_override = mat_use
 		parent.add_child(mi)
 		s_i += 1

@@ -1,0 +1,16 @@
+{
+ "name": "parasaurolophus",
+ "fbx": "C:/Users/travi/dino-trial/pack/Dinosaur Animated Pack - Dec 2018/FBX/Parasaurolophus.fbx",
+ "out_dir": "C:/Users/travi/dino-trial/out",
+ "length_m": 9.5,
+ "lod0_tris": 12000,
+ "res": 2048,
+ "crease_deg": 80,
+ "eye": {"pos01": [0.083, 0.93], "r": 0.045},
+ "mats": {
+  "Green": {"tex": "skin.reptile.plates", "tile": 0.9, "rough": [0.8, 0.95], "tint": [0.4, 0.46, 0.33], "normal_strength": 1.4},
+  "LightGreen": {"tex": "skin.reptile.scutes", "tile": 0.7, "rough": [0.78, 0.9], "tint": [0.58, 0.6, 0.45], "normal_strength": 1.4},
+  "LightYellow": {"tex": "skin.reptile.scutes", "tile": 0.6, "rough": [0.78, 0.9], "tint": [0.8, 0.74, 0.55], "normal_strength": 1.4},
+  "Red": {"tex": "skin.reptile.scutes", "tile": 0.5, "rough": [0.8, 0.95], "tint": [0.62, 0.27, 0.2], "normal_strength": 1.4}
+ }
+}

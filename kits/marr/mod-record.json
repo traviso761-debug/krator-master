@@ -1,0 +1,19 @@
+{
+  "about": "The Porta Marr modular houses' seed menu for Godot (core/modhouse/PROPOSALS.md P3): tools/kit_rooms.py --mod-record kits/marr/mod-record.json writes each entry mar_mod_<wealth>#v with its rooms, the house extra/88r marmodBuild draws for v (seed KMODHOUSE.seedFor(base, wealth index, v) with base 10071 poor, 10081 middle, 10091 rich; id 'mar_mod_<wealth>#v'), which KMODHOUSE.lotPick names with KMODHOUSE.menuKit(this json). marmodBuild passes o.kind (a forced frame) too; the menu, like the pack, passes none. fit: marmodBuild sets MARMOD's fit hook to the interiors planner (when VERN.interiors, as kit_pack sets it), so kit_rooms plans as the page does. drawer: the drawer's lines that seed an entry (kits/marr/tests/test-mod-p.js checks they are there). fit \"dropped\": the drawer's hook rejects a plan that drops a room too, so kit_rooms does.",
+  "global": "MARMOD",
+  "files": ["core/rand/08-core-rand.js", "core/modhouse/10-core-modhouse.js", "core/modhouse/20-modhouse-donors.js", "kits/marr/extra/88p-mar-mod-record.js"],
+  "n": 24,
+  "fit": "dropped",
+  "drawer": [
+    {"file": "kits/marr/extra/88r-mar-mod-houses.js", "expr": "const wi = ['poor', 'middle', 'rich'].indexOf(wealth), v = o.v | 0;"},
+    {"file": "kits/marr/extra/88r-mar-mod-houses.js", "expr": "const baseSeed = wealth === 'poor' ? 10071 : wealth === 'middle' ? 10081 : 10091;"},
+    {"file": "kits/marr/extra/88r-mar-mod-houses.js", "expr": "KMODHOUSE.seedFor(baseSeed, wi, v)"},
+    {"file": "kits/marr/extra/88r-mar-mod-houses.js", "expr": "'mar_mod_' + wealth + '#' + v"},
+    {"file": "kits/marr/extra/88r-mar-mod-houses.js", "expr": "MARMOD.setFit("}
+  ],
+  "defs": {
+    "mar_mod_poor": {"wealth": "poor", "base": 10071, "a": 0},
+    "mar_mod_middle": {"wealth": "middle", "base": 10081, "a": 1},
+    "mar_mod_rich": {"wealth": "rich", "base": 10091, "a": 2}
+  }
+}
