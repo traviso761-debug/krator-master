@@ -112,7 +112,8 @@ static func rug(k: Cd, key: String, w: float, l: float, edge := "rp.cr", fringe 
 ## two falls of cloth tied back at an opening's sides, a pelmet over them: w by h, clear between. They hang at z = 0 (they fill +-0.12)
 static func drapes(k: Cd, key: String, w: float, h: float, o := {}) -> String:
 	var line: String = o.get("line", key)
-	var nm := "drapes_%s_%s_%d_%d" % [key, line, int(w * 100), int(h * 100)]
+	var rod: String = o.get("rod", G)
+	var nm := "drapes_%s_%s_%d_%d%s" % [key, line, int(w * 100), int(h * 100), "" if rod == G else rod]
 	if k.has_part(nm):
 		return nm
 	var p := k.piece(nm)
@@ -130,10 +131,10 @@ static func drapes(k: Cd, key: String, w: float, h: float, o := {}) -> String:
 		for j in 13:
 			var a := TAU * j / 12.0
 			ring_.append(Vector3(s * (w * 0.5 - w * 0.06 + cos(a) * w * 0.066), tie + 0.03 * sin(a), sin(a) * 0.075))
-		p.tube(G, ring_, 0.014, 6)
+		p.tube(rod, ring_, 0.014, 6)
 		if str(o.get("tail", line)) != "":
 			tassel(p, str(o.get("tail", line)), Vector3(s * (w * 0.5 - w * 0.115), tie - 0.02, 0.085), 2.0)
-	p.tube(G, PackedVector3Array([Vector3(-w * 0.5, h, 0.0), Vector3(w * 0.5, h, 0.0)]), 0.022, 8)
+	p.tube(rod, PackedVector3Array([Vector3(-w * 0.5, h, 0.0), Vector3(w * 0.5, h, 0.0)]), 0.022, 8)
 	valance(p, line, w, float(o.get("drop", minf(0.45, h * 0.13))), Vector3(0, h + 0.03, 0.095))
 	return nm
 

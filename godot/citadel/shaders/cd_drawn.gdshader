@@ -98,12 +98,12 @@ void fragment() {
 		for (int k = 0; k < 4; k++) {
 			vec2 m = c + vec2((k & 1) == 0 ? -H : H, k < 2 ? -H : H);
 			vec2 e = o.xz - m;
-			float A = dot(d.xz, d.xz), B = dot(e, d.xz), E = dot(e, e);
-			float off = B * B - A * (E - 0.62 * 0.62);
+			float A = dot(d.xz, d.xz), B = dot(e, d.xz), ee = dot(e, e);
+			float off = B * B - A * (ee - 0.62 * 0.62);
 			if (off < 0.0) { continue; }
 			for (int s = 0; s < 3; s++) {
 				float R = s == 0 ? 0.36 : (s == 1 ? 0.54 : 0.60);
-				float disc = B * B - A * (E - R * R);
+				float disc = B * B - A * (ee - R * R);
 				if (disc < 0.0) { continue; }
 				float th = (-B - sqrt(disc)) / A;
 				float y = o.y + d.y * th;
@@ -111,7 +111,7 @@ void fragment() {
 				if (th > 0.05 && ok && th < best) {
 					best = th;
 					axis = m;
-					float bb = sqrt(max(E - B * B / A, 0.0));      // how near its middle
+					float bb = sqrt(max(ee - B * B / A, 0.0));      // how near its middle
 					uv = vec2(bb, y);
 					N = normalize(vec3(o.x + d.x * th - m.x, 0.0, o.z + d.z * th - m.y));
 					col = float(s);

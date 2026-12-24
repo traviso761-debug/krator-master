@@ -97,6 +97,7 @@ const CD := {
 	"till": {"lib": "ground.tilled", "tile": 2.2, "macro_k": 0.6, "nscale": 1.0, "spec": 0.1},
 	"dung": {"lib": "ground.stable.yard", "tile": 2.6, "macro_k": 0.6, "nscale": 0.9, "spec": 0.1},
 	"rake": {"cs": "cd_rake", "lib": "ground.sand.black"},
+	"dune": {"lib": "ground.coast_sand_01", "tile": 1.6, "tint": "e2c795", "sat": 0.5, "norm": true, "macro_k": 0.3, "nscale": 0.8, "spec": 0.2},
 	"smok": {"cs": "cd_smoke", "cast": false, "gi": Color(0, 0, 0)},
 	"gauz": {"cs": "cd_gauze", "cast": false, "gi": Color(0, 0, 0)}, "gauz.go": {"cs": "cd_gauze", "tint": Color(0.98, 0.76, 0.36), "cast": false, "gi": Color(0, 0, 0)}, "gauz.vi": {"cs": "cd_gauze", "tint": Color(0.66, 0.50, 0.90), "cast": false, "gi": Color(0, 0, 0)},
 	"pi.kora1": {"cs": "cd_pic", "art": "pi_kora1", "size": Vector2(8.8, 9.3), "tess": 0.0, "age": 0.32, "rough": 0.34, "sat": 1.0, "gi": Color(0.38, 0.30, 0.24)}, "pi.kora2": {"cs": "cd_pic", "art": "pi_kora2", "size": Vector2(8.8, 9.3), "tess": 0.0, "age": 0.32, "rough": 0.34, "sat": 1.0, "gi": Color(0.34, 0.30, 0.26)},      # (the kora's floor: UV 0..1 over four strips)
@@ -131,6 +132,7 @@ const CD := {
 	"rf.tq": {"lib": "roof.tile.zsolnay.teal", "tile": 2.0, "macro_k": 0.4, "nscale": 0.7, "rough_mul": 0.7},
 	"rf.cel": {"lib": "roof.tile.celadon", "tile": 2.0, "macro_k": 0.4, "nscale": 0.7, "rough_mul": 0.7},
 	"rf.go": {"lib": "roof.scale.gilt", "tile": 1.6, "metal": 0.95, "tint": "ffd888", "gain": 1.8, "sat": 1.15, "gi": Color(0.40, 0.26, 0.08), "macro_k": 0.25, "nscale": 0.7, "rough_mul": 0.8, "rough_add": 0.05},
+	"rf.sl": {"lib": "roof.scale.slate", "tile": 1.6, "sat": 0.35, "macro_k": 0.4, "nscale": 0.9, "rough_add": 0.05},
 	"rf.pb": {"lib": "metal.lead.sheet", "tile": 2.4, "metal": 0.6, "macro_k": 0.4, "nscale": 0.4},
 	# metal
 	"gilt": {"lib": "metal.gilt.leaf", "calm": 0.65, "tile": 1.4, "metal": 1.0, "tint": "ffe0a0", "gain": 1.25, "rough_mul": 0.8, "rough_add": 0.06, "nscale": 0.3, "macro_k": 0.2, "gi": Color(0.42, 0.27, 0.08)},
@@ -244,6 +246,15 @@ const CD := {
 	"rutt": {"lib": "ground.road.ruts", "tile": 3.0, "macro_k": 0.4, "nscale": 0.9, "spec": 0.15}, "hay": {"lib": "straw.bedding", "tile": 1.1, "macro_k": 0.4, "nscale": 1.1, "spec": 0.12, "tint": "f2cf74", "gain": 1.25}, "meado": {"lib": "ground.moss001", "tile": 2.2, "macro_k": 0.6, "nscale": 0.8, "spec": 0.1, "tint": "a9b060"},
 	"tow.0": {"cs": "cd_towel", "pat": 0, "gi": Color(0.62, 0.36, 0.34)}, "tow.1": {"cs": "cd_towel", "pat": 1, "gi": Color(0.62, 0.36, 0.34)}, "tow.2": {"cs": "cd_towel", "pat": 2, "gi": Color(0.62, 0.36, 0.34)}, "tow.3": {"cs": "cd_towel", "pat": 3, "gi": Color(0.70, 0.60, 0.56)}, "tow.4": {"cs": "cd_towel", "pat": 4, "gi": Color(0.50, 0.08, 0.08)},
 	"pearl": {"cs": "cd_pearl", "gi": Color(0.80, 0.72, 0.66)},
+	# the Envoys' House: the Republic's iron (plain, in riveted squares, bright, painted red), a beetle's back, a lizard's, the God's one eye, Voth's window, the pool made warm for a foe
+	"fe": {"lib": "metal.iron.pitted", "tile": 1.3, "metal": 0.62, "macro_k": 0.4, "nscale": 0.5, "gain": 0.9, "gi": Color(0.07, 0.07, 0.075)},
+	"fe.w": {"lib": "metal.iron", "tile": 2.0, "metal": 0.55, "macro_k": 0.4, "nscale": 0.9, "sat": 0.35, "gi": Color(0.10, 0.09, 0.085)},
+	"fe.b": {"lib": "metal.steel.hammered", "tile": 0.9, "metal": 0.88, "macro_k": 0.3, "nscale": 0.35, "rough_mul": 0.75, "both": true, "gi": Color(0.20, 0.20, 0.21)},
+	"fe.r": {"lib": "metal.steel.hammered", "tile": 1.2, "sat": 0.0, "norm": true, "tint": "a5161a", "metal": 0.25, "macro_k": 0.4, "nscale": 0.4, "both": true, "gi": Color(0.35, 0.02, 0.02)},
+	"elyt": {"cs": "cd_elyt", "gi": Color(0.10, 0.03, 0.18)},
+	"scal": {"lib": "skin.reptile.scales", "tile": 1.1, "sat": 0.0, "norm": true, "tint": "2c8a63", "macro_k": 0.5, "nscale": 1.1, "rough_mul": 0.7, "spec": 0.5, "gi": Color(0.04, 0.22, 0.13)},
+	"gl.eye": {"cs": "cd_glass", "art": "gl_eye", "size": Vector2(3.6, 2.0)}, "gl.loz": {"cs": "cd_glass", "art": "gl_loz", "size": Vector2(0.9, 1.35), "metres": true},
+	"wa.foe": {"cs": "cd_water", "lib": "roof.tile.celadon", "bed_size": Vector2(2.0, 2.0), "bed_tint": Vector3(0.75, 1.0, 0.85), "body": Vector3(0.006, 0.075, 0.055), "see": 0.62, "rip": 0.03, "scale": 1.0, "caustic": 0.35, "cast": false, "gi": Color(0.03, 0.12, 0.09)},
 	# the Treasury: coin by the heap (gold, silver, and the false ones nailed up flat), one coin at any size, an earlier Sultan's paper money, metal as it runs
 	"hoard": {"cs": "cd_hoard", "gi": Color(0.80, 0.54, 0.20)}, "hoard.s": {"cs": "cd_hoard", "tint": "d9d8d0", "other": "ffd98a", "some": 0.06, "gi": Color(0.6, 0.6, 0.58)},
 	"hoard.f": {"cs": "cd_hoard", "size": 0.052, "tint": "b56a3c", "other": "b9b4a4", "some": 0.42, "tip": 0.10, "gi": Color(0.42, 0.28, 0.18)},
@@ -274,6 +285,7 @@ const CD := {
 	"screen": {"cs": "cd_screen", "cast": false, "gi": Color(0.6, 0.55, 0.45)},
 	"inkb": {"cs": "cd_bottle", "cast": false, "lamp": Vector3(0.03, 0.02, 0.015), "gi": Color(0.3, 0.0, 0.01)},
 	"pi.garden": {"cs": "cd_pic", "art": "pi_garden", "size": Vector2(13.2, 3.3), "metres": true, "tess": 0.0, "age": 0.22, "rough": 0.86, "sat": 1.0, "gi": Color(0.62, 0.60, 0.55)},
+	"pi.plan": {"cs": "cd_pic", "art": "pi_plan", "size": Vector2(42.0, 16.0), "tess": 0.0, "age": 0.55, "rough": 0.95, "sat": 1.0, "gi": Color(0.55, 0.53, 0.48)},
 	"pi.front": {"cs": "cd_pic", "art": "pi_front", "size": Vector2(31.0, 7.6), "tess": 0.0, "age": 0.30, "rough": 0.88, "sat": 1.0, "gi": Color(0.62, 0.60, 0.55)},
 	"pi.cloth": {"cs": "cd_pic", "art": "pi_cloth", "size": Vector2(3.0, 1.6), "metres": true, "tess": 0.0, "age": 0.10, "rough": 0.90, "sat": 1.0, "gi": Color(0.70, 0.68, 0.63)},
 	"pi.beasts": {"cs": "cd_pic", "art": "pi_beasts", "size": Vector2(8.08, 1.2625), "metres": true, "tess": 0.0, "age": 0.22, "rough": 0.86, "sat": 1.0, "gi": Color(0.60, 0.58, 0.53)},

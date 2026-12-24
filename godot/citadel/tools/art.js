@@ -97,6 +97,20 @@ A.gl_flame = [512, 1024, (g, W, H) => {      // a flame of eyes on a stepped alt
   for (let k = 0; k < 8; k++) { const q = 1 - k * 0.112; g.beginPath(); g.moveTo(W / 2, H * (0.77 - 0.71 * q)); g.bezierCurveTo(W / 2 + 60 * q, H * (0.77 - .42 * q), W / 2 + 235 * q, H * (0.77 - .30 * q), W / 2 + 120 * q, H * 0.77); g.lineTo(W / 2 - 120 * q, H * 0.77); g.bezierCurveTo(W / 2 - 235 * q, H * (0.77 - .30 * q), W / 2 - 20 * q, H * (0.77 - .36 * q), W / 2, H * (0.77 - 0.71 * q)); g.closePath(); put(g, [C.cr, C.sf, C.go, C.wh, C.tq, C.bl, C.vi, C.pk][k], L); }
   eye(g, W / 2, H * 0.62, 46, [C.go, C.cr, C.sf], 4); eye(g, W / 2, H * 0.47, 26, [C.tq, C.go, C.gr], 3); eye(g, W / 2, H * 0.385, 14, [C.pk, C.vi, C.cr], 2.4);
   for (let k = 0; k < 5; k++) { g.beginPath(); g.rect(W / 2 - 100 - k * 34, H * (0.77 + k * 0.046), 200 + k * 68, H * 0.046); put(g, k % 2 ? C.tq : C.go, L); for (let j = 0; j < 5 + k; j++) { chakana(g, W / 2 + (j - (4 + k) / 2) * 38, H * (0.793 + k * 0.046), 15); put(g, k % 2 ? C.wh : C.cr, 3); } } blown(g, W, H, 23); }];
+A.gl_eye = [1296, 720, (g, W, H) => {      // the God's one eye, for the green people, who are said to live on being looked at: 3.6 x 2.0 m
+  const L = 6, cx = W / 2, cy = H / 2, r = H * 0.40;
+  for (let k = 0; k < 36; k++) { g.beginPath(); g.moveTo(cx, cy); g.arc(cx, cy, W, TAU * k / 36, TAU * (k + 1) / 36 + 0.003); g.closePath(); put(g, k % 2 ? mix(C.go, C.wh, 0.25) : mix(C.sf, C.go, 0.45), L * 0.7); }
+  const lid = q => { g.beginPath(); g.moveTo(cx - W * 0.47 * q, cy); g.bezierCurveTo(cx - W * 0.20 * q, cy - H * 0.60 * q, cx + W * 0.20 * q, cy - H * 0.60 * q, cx + W * 0.47 * q, cy); g.bezierCurveTo(cx + W * 0.20 * q, cy + H * 0.60 * q, cx - W * 0.20 * q, cy + H * 0.60 * q, cx - W * 0.47 * q, cy); g.closePath(); };
+  lid(1); put(g, C.gr, L); lid(0.93); put(g, C.wh, L);
+  g.save(); lid(0.93); g.clip();
+  circ(g, cx, cy, r); put(g, C.gr, L);
+  g.translate(cx, cy); sym(g, 32, i => { petal(g, r * 0.40, r * 0.97, r * 0.085); put(g, [C.gr, '#a8cc2c', C.go, C.tq][i % 4], L * 0.7); }); sym(g, 16, i => { petal(g, r * 0.34, r * 0.66, r * 0.07); put(g, i % 2 ? C.go : C.wh, L * 0.6); }, 0.5);
+  circ(g, 0, 0, r * 0.40); put(g, C.go, L); circ(g, 0, 0, r * 0.33); put(g, C.ink, L); circ(g, -r * 0.10, -r * 0.12, r * 0.085); put(g, C.wh, 0); g.restore();
+  blown(g, W, H, 91); }];
+A.gl_loz = [512, 768, (g, W, H) => {      // Voth's window as one imagines it: lozenges in lozenges; repeats
+  const L = 5, u = W / 2, v = H / 3; g.fillStyle = C.ink; g.fillRect(0, 0, W, H);
+  for (let y = -1; y < 8; y++) for (let x = -1; x < 4; x++) { const X = x * u + (y & 1 ? u / 2 : 0), Y = y * v / 2; const n = ((x * 2 + (y & 1)) % 4 + 4) % 4; [[1, [C.vi, C.mg, C.vi, C.nv][n]], [0.66, [C.pk, C.go, C.wh, C.go][n]], [0.34, [C.go, C.vi, C.mg, C.wh][n]]].forEach(q => { poly(g, [[X, Y - v / 2 * q[0]], [X + u / 2 * q[0], Y], [X, Y + v / 2 * q[0]], [X - u / 2 * q[0], Y]]); put(g, q[1], L); }); }
+  blown(g, W, H, 92, 0.2); }];
 A.gl_orosi = [512, 512, (g, W) => {      // the sashes' star and cross, for any window: repeats
   const S = W / 2, L = 7; g.fillStyle = C.ink; g.fillRect(0, 0, W, W); const cs = [C.cr, C.bl, C.go, C.gr, C.tq, C.pk, C.sf, C.vi];
   for (let y = -1; y < 3; y++) for (let x = -1; x < 3; x++) { g.save(); g.translate(x * S, y * S); const k = ((x + 4) % 2) * 2 + (y + 4) % 2; star(g, 8, S * .5, S * .36, TAU / 16 * 0); put(g, cs[k], L); star(g, 8, S * .30, S * .21); put(g, C.wh, L * .8); star(g, 8, S * .16, S * .11); put(g, cs[(k + 3) % 8], L * .6); g.restore();
@@ -475,6 +489,26 @@ A.pi_front = [4096, 1004, (g, W, H) => {      // the front of the house as it wa
   [[2.65, 4.4, 1.5, 2.9], [22.9, 5.75, 1.05, 1.0], [26.0, 5.75, 1.05, 1.0], [24.8, 3.35, 3.9, 1.0]].forEach(q => red.push([q[0] * M, G - q[1] * M, q[2] * M, q[3] * M])); red.forEach(q => strike(g, q[0] - q[2], q[1] - q[3], q[0] + q[2], q[1] + q[3], 15, r)); strike(g, c - 3.5 * M, G - 6.5 * M, c + 3.5 * M, G - .5 * M, 26, r);
   { const p = []; for (let i = 0; i <= 40; i++) { const t = i / 40; p.push([c - 3.3 * M - t * 5.6 * M, G - 5.6 * M - .85 * M * Math.sin(Math.PI * (t * .80 + .12)) + 2.0 * M * t * t]); } pen(g, p, 20, r, RED); const e = p[40]; pen(g, [[e[0] + .52 * M, e[1] - .34 * M], e], 18, r, RED); pen(g, [[e[0] + .50 * M, e[1] + .36 * M], e], 18, r, RED); }
   [[2.65, 7], [11.6, 5], [17.2, 15], [22.9, 5], [26.0, 5], [24.8, 12]].forEach((q, i) => price(g, q[0] * M, G - (i === 2 ? 6.42 : i === 5 ? 2.36 : i === 0 ? 2.2 : 4.55) * M, 34, q[1], r, i !== 1)); price(g, 7.4 * M, G - 3.24 * M, 34, 1, r, false);
+}];
+A.pi_plan = [4096, 1560, (g, W, H) => {      // the Vizier's garden, laid out at full size: 42 m by 16. It has been approved but for the plants
+  g.fillStyle = '#e9e4d8'; g.fillRect(0, 0, W, H); const r = rng(23), M = W / 42; for (let i = 0; i < 9000; i++) { const v = 205 + 40 * r() | 0; g.fillStyle = `rgba(${v},${v - 4},${v - 14},.5)`; g.fillRect(r() * W, r() * H, 2 + 5 * r(), 2 + 4 * r()); }
+  const box = (x0, y0, x1, y1, w) => { rule_(g, x0, y0, x1, y0, w, r); rule_(g, x1, y0, x1, y1, w, r); rule_(g, x1, y1, x0, y1, w, r); rule_(g, x0, y1, x0, y0, w, r); };
+  box(.5 * M, .5 * M, W - .5 * M, H - .5 * M, 9); box(.8 * M, .8 * M, W - .8 * M, H - .8 * M, 4);
+  // the long water and its cross, all in waves
+  const my = H / 2, q = .95 * M; [[1.2 * M, my - q, W - 1.2 * M, my + q]].concat([11, 21, 31].map(x => [x * M - q, 1.2 * M, x * M + q, H - 1.2 * M])).forEach(b => { g.fillStyle = '#e9e4d8'; g.fillRect(b[0], b[1], b[2] - b[0], b[3] - b[1]); box(...b, 7); const long = b[2] - b[0] > b[3] - b[1];
+    for (let k = 1; k < 5; k++) { const p = [], n = 160; for (let i = 0; i <= n; i++) { const t = i / n, s = Math.sin(t * (long ? 150 : 58) + k) * 5; p.push(long ? [b[0] + (b[2] - b[0]) * t, b[1] + (b[3] - b[1]) * k / 5 + s] : [b[0] + (b[2] - b[0]) * k / 5 + s, b[1] + (b[3] - b[1]) * t]); } pen(g, p, 3.4, r); } });
+  // eight beds, each with its order of planting
+  [1.7, 12.3, 22.3, 32.3].forEach((x, i) => [1.7, 9.4].forEach((y, j) => { const w = 7.9, h = 4.9, X = x * M, Y = y * M, c = [X + w * M / 2, Y + h * M / 2], k = (i * 2 + j * 3) % 4; box(X, Y, X + w * M, Y + h * M, 7); box(X + .28 * M, Y + .28 * M, X + (w - .28) * M, Y + (h - .28) * M, 3);
+    if (k === 0) for (let u = 0; u < 9; u++) for (let v = 0; v < 5; v++) { circ(g, X + (.8 + u * .79) * M, Y + (.7 + v * .87) * M, .25 * M); put(g, 0, 4, INK); circ(g, X + (.8 + u * .79) * M, Y + (.7 + v * .87) * M, .05 * M); put(g, INK); }
+    if (k === 1) { for (let n = 0; n < 6; n++) pen(g, bow_(c[0], c[1], (3.3 - n * .5) * M, (2.0 - n * .32) * M, 0, TAU + .05, r, 90, 2), n % 2 ? 3 : 7, r); for (let n = 0; n < 16; n++) { const a = TAU * n / 16; rule_(g, c[0] + Math.cos(a) * .8 * M, c[1] + Math.sin(a) * .42 * M, c[0] + Math.cos(a) * 3.3 * M, c[1] + Math.sin(a) * 2.0 * M, 3, r); } }
+    if (k === 2) for (let n = -9; n < 10; n++) { g.save(); g.beginPath(); g.rect(X + .3 * M, Y + .3 * M, (w - .6) * M, (h - .6) * M); g.clip(); rule_(g, c[0] + (n - 3) * .8 * M, Y, c[0] + (n + 3) * .8 * M, Y + h * M, n % 3 ? 3 : 7, r); rule_(g, c[0] + (n + 3) * .8 * M, Y, c[0] + (n - 3) * .8 * M, Y + h * M, n % 3 ? 3 : 7, r); g.restore(); }
+    if (k === 3) [2.0, 5.9].forEach(u => { g.save(); g.translate(X + u * M, c[1]); for (let n = 0; n < 8; n++) { g.save(); g.rotate(TAU * n / 8); pen(g, [[0, .25 * M], [.34 * M, .9 * M], [.22 * M, 1.6 * M], [0, 1.95 * M], [-.22 * M, 1.6 * M], [-.34 * M, .9 * M], [0, .25 * M]], 5, r); g.restore(); } circ(g, 0, 0, .25 * M); put(g, INK); g.restore(); });
+    price(g, X + w * M - .75 * M, Y + h * M - .55 * M, 40, 4 + k * 3, r, k === 2 || k === 1); }));
+  // the three basins where the waters meet
+  [11, 21, 31].forEach((x, i) => { g.save(); g.translate(x * M, my); const R = (i === 1 ? 2.35 : 1.7) * M; star(g, 8, R, R * .765, TAU / 16); put(g, '#e9e4d8', 9, INK); star(g, 8, R * .84, R * .64, TAU / 16); put(g, 0, 4, INK); for (let n = 1; n < 6; n++) pen(g, bow_(0, 0, R * .11 * n, R * .11 * n, 0, TAU + .1, r, 40, 2), 3.4, r); g.restore(); });
+  // it was measured, and then it was reckoned up
+  [[.5, 1.7], [1.7, 9.6], [9.6, 12.3], [12.3, 20.2]].forEach(p => { const y = 8.0 * M - 1.32 * M; rule_(g, p[0] * M, y, p[1] * M, y, 2.6, r, RED); [p[0], p[1]].forEach(e => rule_(g, e * M - 9, y + 13, e * M + 9, y - 13, 5, r, RED)); });
+  strike(g, 18.9 * M, my - 2.1 * M, 23.1 * M, my + 2.1 * M, 15, r); strike(g, 32.6 * M, 1.9 * M, 39.9 * M, 6.4 * M, 15, r); pen(g, bow_(36 * M, 11.8 * M, 4.3 * M, 2.9 * M, .4, TAU + .2, r, 90, 5), 12, r, RED);
 }];
 A.pi_cloth = [3072, 1638, (g, W, H) => {      // the cloth on the table for thirty: 3 m by 1.6, and again. Everybody is served; it is only that nobody comes
   g.fillStyle = '#f6f2e8'; g.fillRect(0, 0, W, H); const r = rng(8), M = W / 3;
