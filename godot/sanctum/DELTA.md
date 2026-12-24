@@ -196,5 +196,5 @@ In the order of what they would bring.
 4. A second model for what is seen from afar (arches, tags, storeys): the parts have distances, not levels.
 5. A third and a fourth lamp, bench and rail; a porter with a chest on their shoulder.
 6. The rest of the plan: five more bays of the Refuge and the Hall of the Call, the other five wells, twenty-nine of the thirty houses, the Conclave, the Works' plant halls.
-7. Small things known and left: a faint hatching of light beside some pilasters, a wobbly edge of light on one pier of the great hall, reflections on the side aisles' floors that end in a hard line
+7. Small things known and left: a faint hatching of light beside some pilasters, reflections on the side aisles' floors that end in a hard line
    (the engine's, for what is off the screen), a dark ring on the ceiling over two hanging lamps, and rivets on two narrow strips of the visor.

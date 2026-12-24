@@ -184,6 +184,7 @@ static func build(z: Node3D) -> void:
 	# the engines of the place
 	for s: float in [-1.0, 1.0]:
 		z.call("figure", "res://data/stations/eternian_state/eternian_pneumatic_tube_dispatch_rig.glb", Vector3(s * 5.6, 0, HZ + 4.6), 0.0, 2.7, {"solid": true})
+		_came_down(k, z, Vector3(s * 5.6, 1.1034, HZ + 4.6), s < 0.0)      # (its top is a slab of eight centimetres, on a body one metre high)
 	z.call("figure", "res://data/stations/eternian_state/eternian_anker_clock_parade_rig.glb", Vector3(0, GY, HZ + 0.80), 0.0, 3.4, {"solid": true})      # (against the wall, with a body: up there one walked through it)
 	z.call("figure", "res://data/stations/eternian_state/eternian_talking_head_terminal_rig.glb", Vector3(3.4, 0, -3.2), -0.82, 2.2, {"solid": true})
 	_spine(k)
@@ -368,6 +369,35 @@ static func _tallies(k: Kit, z: Node3D) -> void:
 		else:
 			host.call("toast", "Four thousand five hundred and ten", "They hang in the order they came. The first is green all over. Eleven hooks are empty, and the wood behind them is paler.", 11.0)
 		return true, {"sub": "A tag for every petition that is still being considered", "reach": 2.6})
+
+
+## what has come down last, on the bench of a dispatch: three capsules in a tray under a lamp of the desks' kind, and the one on top is open, with its
+## paper looking out. (One was asked to read the top capsule, and there was none to be seen)
+static func _came_down(k: Kit, z: Node3D, at: Vector3, open: bool) -> void:
+	k.push(Transform3D(Basis.IDENTITY, at))
+	k.bx("wood", -0.29, 0.0, 0.185, 0.09, 0.010, 0.375, 0.002, "b")
+	for q: Array in [[-0.29, 0.185, 0.09, 0.193], [-0.29, 0.367, 0.09, 0.375], [-0.29, 0.193, -0.282, 0.367], [0.082, 0.193, 0.09, 0.367]]:
+		k.bx("brass", q[0], 0.010, q[1], q[2], 0.024, q[3], 0.0, "b")
+	for q: Array in [[0.244, 0.046, 0.0], [0.318, 0.046, 0.7], [0.281, 0.110, 0.3]]:
+		var top: bool = q[1] > 0.1
+		k.push(Transform3D(Basis(Vector3.RIGHT, q[2]), Vector3(-0.10, q[1], q[0])))
+		k.tube("brass", PackedVector3Array([Vector3(-0.112, 0, 0), Vector3(0.112, 0, 0)]), 0.0315, 20, true)
+		k.tube("parch", PackedVector3Array([Vector3(-0.050, 0, 0), Vector3(0.050, 0, 0)]), 0.0320, 20)
+		for e: float in [-1.0, 1.0]:
+			if top and open and e > 0.0:
+				k.tube("parch", PackedVector3Array([Vector3(0.100, 0, 0), Vector3(0.176, 0, 0)]), 0.0225, 16, true)
+				k.tube("parch", PackedVector3Array([Vector3(0.100, 0, 0), Vector3(0.171, 0, 0)]), 0.0150, 12, true)
+				continue
+			k.tube("velv", PackedVector3Array([Vector3(e * 0.094, 0, 0), Vector3(e * 0.108, 0, 0)]), 0.0365, 20, true)
+			k.tube("brass", PackedVector3Array([Vector3(e * 0.108, 0, 0), Vector3(e * 0.130, 0, 0)]), 0.0345, 20, true)
+		k.pop()
+	if open:      # (its lid)
+		k.push(Transform3D(Basis(Vector3.UP, 0.5), Vector3(0.16, 0.0, 0.40)))
+		k.lathe("brass", PackedVector2Array([Vector2(0.0365, 0.0), Vector2(0.0365, 0.012), Vector2(0.0345, 0.012), Vector2(0.0345, 0.034), Vector2(0.030, 0.038), Vector2(0.0, 0.038)]), 20)
+		k.pop()
+	k.put(Parts.desk_lamp(k), Transform3D(Basis(Vector3.UP, 0.12), Vector3(0.06, 0.0, 0.06)))
+	k.pop()
+	z.call("omni", at + Vector3(0.0, 0.30, 0.22), Color(1.0, 0.72, 0.42).lerp(Color(0.62, 1.0, 0.72), 0.25), 0.24, 1.9, {"att": 1.0, "fog": 0.0, "far": 34.0, "spec": 0.15, "name": "Bench"})
 
 
 static func _light(z: Node3D) -> void:

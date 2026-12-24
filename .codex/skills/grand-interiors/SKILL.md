@@ -89,8 +89,8 @@ Commit and push at the end of steps 4, 6, 7 and 10 at least. A cloud container c
 | The host: walking, zones shown and hidden, air, figures, prompts, batch shots, cuts | `sanctum.gd` on `xanadu/xa_scene_base.gd` |
 | People | `sn_sim_layer.gd` (the town modules, `KMover`), `sn_folk.gd` (the near crowd), `KratorSimCrowd` where the character pieces are installed |
 | Sound without recordings | `sanctum/sn_audio.gd` |
-| Tests | `krator/walk_audit.gd` (where one can stand), `krator/look_audit.gd` (what one sees and walks into from there), `tests/sanctum_walk_test.gd` (names, reach, look, lamps, walk), `tests/sanctum_sim_test.gd`, `tests/sim/town_audit.gd` |
-| The same views after every round | `sanctum/views.json`, `sanctum/tools/views.py`; `beside.py` lays each beside the one that was approved |
+| Tests | `krator/walk_audit.gd` (where one can stand), `krator/look_audit.gd` (what one sees and walks into from there, and what is drawn that nobody can see), `tests/sanctum_walk_test.gd` (names, reach, look, lamps, unseen, walk), `tests/sanctum_sim_test.gd`, `tests/sim/town_audit.gd` |
+| The same views after every round | `sanctum/views.json`, `sanctum/tools/views.py`; `beside.py` lays each beside the one that was approved. **And a view from every prompt**: the walk test writes them (`--part=reach --prompts=<folder>`; critique.md, "The views") |
 | Drawings | `sanctum/tools/dump_plan.gd`, `draw_plan.py` |
 | What a view costs, and when it has come to rest | `sanctum/tools/shadow_cost.gd` (draw calls for the picture and for the shadows, the lamps drawn anew in every frame and what moves in their reach: run it once per zone, no picture shows this), `settle.gd` (a patch of a view, frame by frame, after one has come from elsewhere) |
 | Shaping one thing | `sanctum/tools/see_part.gd`: a statue, a curtain, a tree on a turntable, half a minute a try |

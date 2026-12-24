@@ -280,7 +280,9 @@ static func _near(k: Kit, z: Node3D) -> void:
 		var x := -8.0 + 2.0 * i
 		k.bx("brz", x - 0.96, DAIS + 0.05, Z1 - 1.12, x + 0.96, DAIS + 1.24, Z1 - 1.0, 0.012, "s")
 		k.bx("brzb", x - 0.66, DAIS + 0.22, Z1 - 1.16, x + 0.66, DAIS + 1.04, Z1 - 1.12, 0.012, "s")
-		k.lathe_z("brass", Vector3(x, DAIS + 0.63, Z1 - 1.16), 0.24, 0.10)
+		k.push(k.at(Vector3(x, DAIS + 0.63, Z1 - 1.16), PI))
+		k.lathe_z("brass", Vector3.ZERO, 0.24, 0.10)
+		k.pop()
 	k.tube("brass", PackedVector3Array([Vector3(-8.0, DAIS + 1.34, Z1 - 1.14), Vector3(8.0, DAIS + 1.34, Z1 - 1.14)]), 0.045, 8, true)
 	k.bx("brz", -9.05, DAIS + 1.24, Z1 - 1.2, 9.05, DAIS + 1.29, Z1 - 1.0, 0.01, "s")
 	# the wall behind: the State's grey ashlar in three courses, a lamp at each end

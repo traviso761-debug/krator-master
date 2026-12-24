@@ -191,7 +191,7 @@ static func _lock(k: Kit, z: Node3D) -> void:
 			k.bx("anc", minf(s * 2.5, s * 2.18), 0.0, zz - 0.16, maxf(s * 2.5, s * 2.18), 3.7, zz + 0.16, 0.05, "b")
 			k.bx("g.white", minf(s * 2.18, s * 2.165), 0.25, zz - 0.03, maxf(s * 2.18, s * 2.165), 3.5, zz + 0.03, 0.0, "e" if s > 0 else "w")
 			for q in 4:
-				k.push(k.at(Vector3(s * 2.182, 0.7 + 0.7 * q, zz + 0.10), s * PI * 0.5))      # (they look into the room, not into the rib)
+				k.push(k.at(Vector3(s * 2.182, 0.7 + 0.7 * q, zz + 0.10), -s * PI * 0.5))
 				k.lathe_z("ancd", Vector3(0, 0, 0), 0.028, 0.03)
 				k.pop()
 	for j in 5:

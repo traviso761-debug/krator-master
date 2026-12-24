@@ -12,6 +12,7 @@ uniform float k = 0.01;          // light a metre of it sends one's way
 uniform float fwd = 0.35;        // how much more of it when one looks up it
 uniform float dust = 0.35;
 uniform float streak = 0.5;
+uniform float inside = 0.4;      // how much of it is left for an eye that stands in it: what is a beam from without is milk from within, and an eye would stop down
 varying vec3 lp;
 varying flat vec3 cam;
 varying flat vec3 way;
@@ -49,6 +50,7 @@ void fragment() {
 	// ... and inside it: x2 + z2 < (its half width there)2
 	float g = (head.y - foot.y) / (head.x - foot.x);
 	float r0 = foot.y + g * (eye.y - foot.x);
+	float within = drawn ? 0.0 : (1.0 - smoothstep(1.0, 1.5, length(eye.xz) / max(r0, 0.05))) * (1.0 - smoothstep(head.x - 4.0, head.x, eye.y));
 	float qa = dot(d.xz, d.xz) - g * g * d.y * d.y;
 	float qb = dot(eye.xz, d.xz) - r0 * g * d.y;
 	float qc = dot(eye.xz, eye.xz) - r0 * r0;
@@ -77,5 +79,5 @@ void fragment() {
 		float mu = d.y;                                                    // looking up, one looks toward where it comes from
 		sum *= dt * (1.0 - fwd * fwd) / pow(1.0 + fwd * fwd - 2.0 * fwd * mu, 1.5);
 	}
-	ALBEDO = col * (1.0 - exp(-k * sum * (drawn ? 1.6 : 1.0)));
+	ALBEDO = col * (1.0 - exp(-k * sum * (drawn ? 1.6 : mix(1.0, inside, within))));
 }

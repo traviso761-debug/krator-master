@@ -168,12 +168,17 @@ A well 210 m deep and 50 m wide sees the noon sun for some minutes a year. The S
 - **... and it needs shadows, or everything on the floor hovers.** The darkening in corners (SSAO) does nothing for feet. But a shadow map that wide is drawn anew whenever anybody takes a step, with every storey of the
   well in it. So only what stands about on the floor is in it: `k.put(k.stands("table"), ...)` puts a part in a render layer of its own (people are in all of them), and the lamp has `"casts": Kit.STANDS`, `"soft": 0.12`.
   Shadows lie under tables and stools, lean away from the middle at people's feet, and a tree has a shade with holes in it.
+- **Somebody will stand in it.** What is a beam from without is milk from within, and the stone one stands on is burnt white: at the clock in the middle of the square one saw neither the storeys nor the lotus. A real eye stops
+  down there. So: a box of air round the foot of the shaft (zone meta `airs`: `eye` 0.54 for 1.1, `fog` 1.3 for 3.6), and a column that keeps 0.4 of itself for an eye inside it (`inside` in `sn_fall.gdshader`). From
+  within one then sees the *other* beams standing in the dark storeys, which is the best view of them there is. From without nothing changes: no view of the square had ever been taken from in there.
 - **Before adding a light, look for the one that drowns it**, and look at the room once with every fill lamp off (`tools/moods.gd`: any lamp's strength or colour by name, several moods from several places in one load). Among the places put one that is not about this light: the shaft was tuned on three views of the shaft, and the people at the tables beside it went black.
 - What the lit floor throws back, as one lamp without shine 7 m over it, cool white (0.97, 0.985, 1.0) and **strong** (4.0, reach 32): the square is lit from its own sunlit stone, marble reads as marble, and none of it reaches
   the storeys the beams stand before.
-- **The net of light that a pool lays on the ceilings round it**: a spot out of the pool with a picture in it (`light_projector`), swaying a hand's breadth a second. Make the picture as light does: rays bent by a
-  dozen small waves and counted where they land (`sn_z_well.gd`, `caustic`: 256 px, no seam, 0.15 s). Then **reckon its size where it lands**: a lamp of 74 degrees spreads its picture over 2 x tan 74 = 7
-  times the distance, so 256 px across a ceiling 18 m up were two to the metre and the meshes 11 m wide.
+- **The net of light that a pool throws**: a spot out of the pool with a picture in it (`light_projector`), swaying a hand's breadth a second. **Such a lamp needs a shadow, or it is dark**: the engine looks its picture up
+  with the matrix of the shadow. `"shadow": true, "casts": 0` gives it one that nothing is drawn into. Ours had none and was out for two drafts. Its meshes had been reckoned, put right in size and written up here, and
+  nobody had put the lamp out to see what it did (`tools/moods.gd`, energy 0: both pictures the same). Make the picture as light does: rays bent by a dozen small waves and counted where they land (`sn_z_well.gd`,
+  `caustic`: 256 px, no seam, 0.15 s). **Reckon its size where it lands** (2 x tan of the half cone x the distance), and **ask where the water can throw it**: this noon falls straight down, so it comes back straight up,
+  on the underside of the clock's head, and on nobody's ceiling.
 
 ## Slits between shutters
 

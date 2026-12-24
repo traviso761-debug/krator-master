@@ -99,7 +99,8 @@ static func build(z: Node3D) -> void:
 			if tall:
 				var kinds := [["censor", "brzd"], ["proxy", "hd.w"], ["steward", "hd.k"], ["quiet", "hd.b"]]
 				var q: Array = kinds[(TALL.find(i) + (2 if s > 0.0 else 0)) % 4]
-				k.put(Parts.statue(k, q[0], "stand", q[1]), t * Transform3D(Basis.from_scale(Vector3.ONE * 2.55), Vector3(0, 1.30, -0.62)))
+				# (cut in full: for two drafts these were the figures the crowd has at forty metres, a cone with five pleats, made four and a half metres high)
+				k.put(Parts.statue(k, q[0], "stand", q[1], 0, 1), t * Transform3D(Basis.from_scale(Vector3.ONE * 2.55), Vector3(0, 1.30, -0.62)))
 				k.put(_arm(k, "g.niche", 1.5), t * Transform3D(Basis.IDENTITY, Vector3(0, 7.55, 0)))
 				continue
 			for row in 2:

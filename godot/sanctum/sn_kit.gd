@@ -481,6 +481,13 @@ static func prof_coffer(n: int, dx: float, dy: float) -> PackedVector2Array:
 	return out
 
 
+## a line of gold on the lip of every step of a coffer: the same path, n, dx, dy and y as the prof_coffer it lies on; b wide under the step and up its
+## riser, t proud of both. (Four rooms had such lines, each reckoned by hand and each a centimetre short of the riser: in the plaster. Nobody ever saw one)
+func lips(key: String, path: PackedVector2Array, n: int, dx: float, dy: float, y: float, b := 0.045, t := 0.012, o := {}) -> void:
+	for q in n:
+		sweep(key, inset(path, dx * (q + 1)), PackedVector2Array([Vector2(-b, 0.0), Vector2(-b, -t), Vector2(t, -t), Vector2(t, b), Vector2(0.0, b)]), y + dy * q, o)
+
+
 # ------------------------------------------------------------------ walls
 ## the stepped outline of an opening grown by g: [[y0, y1, half width]]
 static func _op_rows(op: Dictionary, g: float) -> Array:
@@ -860,10 +867,12 @@ func lathe_at(key: String, c: Vector2, prof: PackedVector2Array, seg := 24) -> v
 	pop()
 
 
-## a shallow drum on a wall that faces -z, its middle at c: r across, d deep
-func lathe_z(key: String, c: Vector3, r: float, d: float, seg := 18) -> void:
-	push(Transform3D(Basis(Vector3.RIGHT, -PI * 0.5), c))
-	lathe(key, PackedVector2Array([Vector2(r, 0.0), Vector2(r, d * 0.6), Vector2(r, d * 0.6), Vector2(r * 0.7, d), Vector2(0.0, d)]), seg)
+## a shallow drum on what faces +z, as every frame of `at` does: from c out into the room, r across, d deep; both: its back can be seen too.
+## (Until 2026-12-24 it went the other way, alone of all the kit, and six of its ten callers had drawn their knobs into the wall they were to stand on)
+func lathe_z(key: String, c: Vector3, r: float, d: float, seg := 18, both := false) -> void:
+	push(Transform3D(Basis(Vector3.RIGHT, PI * 0.5), c))
+	var prof := PackedVector2Array([Vector2(r, 0.0), Vector2(r, d * 0.6), Vector2(r, d * 0.6), Vector2(r * 0.7, d), Vector2(0.0, d)])
+	lathe(key, (PackedVector2Array([Vector2(0.0, 0.0), Vector2(r, 0.0)]) + prof) if both else prof, seg)
 	pop()
 
 

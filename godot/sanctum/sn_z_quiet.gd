@@ -24,7 +24,7 @@ const NB := 6
 const WH := 4.5                  # the corridor's walls, and its crown
 const DN := Vector2(-0.5, -0.8660254)      # through the last door, toward the well
 
-const KEYS := ["g.cloth", "brass.l", "ash", "ashd", "blk", "bas", "brz", "brzb", "brass", "gilt", "verd", "obs", "obs.v", "mask", "musl", "dam", "velv", "blkc", "plas", "wood", "cel", "cal", "parch", "rug", "neph", "quilt", "felt.q", "carpet", "silk.wet", "parch.o", "parch.d", "w.sleep", "hd.w",
+const KEYS := ["g.cloth", "brass.l", "ash", "ashd", "blk", "bas", "brz", "brzb", "brass", "gilt", "verd", "obs", "obs.v", "mask", "musl", "dam", "velv", "blkc", "plas", "wood", "cel", "cal", "parch", "rug", "neph", "quilt", "felt.q", "carpet", "silk.wet", "parch.o", "parch.d", "parch.u", "w.sleep", "hd.w",
 	"f.black", "g.warm", "g.lamp", "g.dim", "g.neph", "g.white", "g.off", "glass"]
 
 
@@ -36,6 +36,7 @@ static func materials(mats: Object) -> void:
 	mats.call("add", "silk.wet", {"lib": "cloth.cotton.muslin", "tile": 0.8, "tint": "3a434b", "gain": 1.0, "sat": 0.0, "rough_mul": 0.62, "nscale": 0.30, "spec": 0.35})      # (white, it was milk on the water)
 	mats.call("add", "parch.o", {"lib": "paper.parchment", "tile": 0.9, "tint": "bda679"})      # (thirty years in one place)
 	mats.call("add", "parch.d", {"lib": "paper.parchment", "tile": 0.9, "tint": "5c513b"})      # (between them: the dark of a stack of paper)
+	mats.call("add", "parch.u", {"lib": "paper.parchment", "tile": 0.9, "tint": "9a8d70", "cast": false})      # (and under them: more letters. With the dark of the stack there too, a heap had black holes in it from close by)
 	var w := ShaderMaterial.new()
 	w.shader = preload("res://sanctum/shaders/sn_water.gdshader")
 	for q: Array in [["rough", 0.03], ["ripple", 0.0035], ["scale", 3.2], ["flow", 0.03], ["drop", Vector4(3.35 - 0.20, -146.0 - 5.75 - 0.36, 1.3, 0.085)], ["ring", Vector3(1.0 / 6.0, 6.0, 0.24)], ["ringk", Vector2(90.0, 14.0)]]:
@@ -131,17 +132,17 @@ static func slide(k: Kit, t: Transform3D, n: int, rx: float, rz: float, h: float
 	var top := func(u: float, v: float) -> float:      # u -1..1 along the wall, v 0..1 out from it
 		var r := Vector2(u, v).length()
 		return h * pow(maxf(0.0, 1.0 - r), 1.05) * (1.0 + 0.12 * sin(u * 8.0 + sd) * cos(v * 6.0)) + 0.010 * maxf(0.0, 1.0 - r)
-	if h > 0.10:       # what lies under them
+	if h > 0.10:       # what lies under them, round as they lie (a square of it had its corners on the carpet)
 		k.push(t)
 		var rows: Array = []
 		for j in 9:
 			var row := PackedVector3Array()
 			for i in 17:
-				var u := -0.94 + 1.88 * i / 16.0
-				var v := 0.94 * j / 8.0
+				var u := -cos(PI * i / 16.0) * lerpf(0.012, 0.97, j / 8.0)
+				var v := sin(PI * i / 16.0) * lerpf(0.012, 0.97, j / 8.0)
 				row.append(Vector3(u * rx, maxf(0.002, float(top.call(u, v)) - 0.022), v * rz))
 			rows.append(row)
-		k.sheet("parch.d", rows, false, -1.0)
+		k.sheet("parch.u", rows, false, -1.0)
 		k.pop()
 	for i in n:
 		var a := g.randf() * PI

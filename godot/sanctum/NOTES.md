@@ -15,6 +15,7 @@ the skill `.claude/skills/grand-interiors`; the plan is `PLAN.md`; how to run an
 | 5.4 to 6.4 | Sixty-five views, the drawings and a brief to a fresh agent | it ranked 56 findings, and layout stood above everything I had been polishing |
 | 6.4 to 27 | The second draft: layout, then light, then dressing; then every fault the tools could find from every place one can stand | the building took five hours and its faults twenty. Nearly half of them no picture had shown (section 5) |
 | 27 to 31 | A second fresh agent, without a word of the first report; one round of cures | 41 findings, eight of them on both lists: those are the building's habits, not accidents (section 6) |
+| 31 to 39 | Nobody asked any more, only tools: noon and the sky let into the Forum; a shadow under whatever stands on its floor; a picture from every prompt; a test for what is drawn and cannot be seen | the worst spot of the building was one that no picture had ever been taken from, and four ceilings had had gold lines in their plaster since the first day |
 
 ## 2. What it weighs
 
@@ -179,5 +180,12 @@ One round of cures was made of it, and no third critic was asked: what is open n
   and, right at last, the bars of the windows behind the wall. The kit cuts what stands before such a lamp now, and `tools/folded.py` asks (pitfalls.md, "Ask from everywhere one can stand").
 - **A cure has a bill.** With no lamp shining through a wall any more, half of the sleeping suite's antechamber was black: its neighbours had been lighting it. Its eye is opened while it sleeps (`eye` in the
   zone's spec) and closes as the lamps come up. That costs nothing, and lights nothing that ought to be dark.
+- **Stand where the building sends people.** The standard views are the maker's, and the maker stands where it is good. A picture from every one of the 117 prompts, from where the body stands that presses it, cost
+  two hours of a machine without a graphics card and found: at the Forum's clock, past which every way over the square leads, nothing but milk; under it a net of light off the pool that had been built, tuned and written
+  about and had never once been on (a lamp that projects a picture is dark unless it casts a shadow); black holes in the heap of letters nobody had claimed; the great dead of the Gallery made from the figure for a crowd
+  forty metres off; and in the House, over the words "count the lamps", a blank board.
+- **Then ask what is drawn and cannot be seen.** The lamps of that board were there, all forty-two, inside the board. No picture shows what is not in it. So a test draws lines of sight to every front of every surface from
+  wherever one can stand (`--part=unseen`): 8,800 things out of reach of any eye, nearly all of them honest, and among them the gold lines of four ceilings, in the plaster since the first day; a lamp above a lintel; books in a
+  cushion. It had been the same mistake each time: an offset worked out by hand beside a profile that knew it.
 - **The cures are where the new faults are.** Of the last round's own work the tests found a counter nobody could get behind, a stand across a way, two doors drawn inside out, a slit in a ceiling and a
   clock without a body. All of it was in pictures that had been looked at and passed.

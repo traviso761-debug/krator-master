@@ -445,9 +445,7 @@ static func _face(k: Kit) -> void:
 static func _ceiling(k: Kit) -> void:
 	var o := Plan.rect(-W, -D, W, 0.0)
 	k.sweep("cream", o, Kit.prof_coffer(4, 1.05, 0.70), EAVE, {"closed": true, "at": Vector2(0, -D * 0.5)})
-	for q in 4:
-		var g := 1.05 * (q + 1) - 0.06
-		k.sweep("gilt", Plan.rect(-W + g, -D + g, W - g, -g), PackedVector2Array([Vector2(-0.02, 0.0), Vector2(0.05, 0.0), Vector2(0.05, 0.05), Vector2(-0.02, 0.05)]), EAVE + 0.70 * (q + 1) - 0.052, {"closed": true, "at": Vector2(0, -D * 0.5)})
+	k.lips("gilt", o, 4, 1.05, 0.70, EAVE, 0.085, 0.016, {"closed": true, "at": Vector2(0, -D * 0.5)})
 	k.flat("plas", Plan.rect(-W + 4.1, -D + 4.1, W - 4.1, -4.1), EAVE + 2.8, false)
 	# three stepped lights in the flat of it, and beams between
 	for q in 3:

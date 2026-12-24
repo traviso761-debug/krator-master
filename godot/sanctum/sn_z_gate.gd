@@ -565,7 +565,7 @@ static func _wash(k: Kit, z: Node3D) -> void:
 	for i in 4:
 		var x := A + 0.55 + 0.93 * i
 		k.push(Transform3D(Basis.IDENTITY, Vector3(x, 1.18, -6.98)))      # a face the size of a hand; the water comes out from under it
-		k.lathe_z("brz", Vector3(0, 0, 0.02), 0.085, 0.03, 24)
+		k.lathe_z("brz", Vector3(0, 0, -0.02), 0.085, 0.051, 24)
 		k.push(Transform3D(Basis.IDENTITY, Vector3(0, 0.005, 0.03)))
 		Parts.face(k, "brz", 0.055, 0.055, 12, 16)
 		k.pop()

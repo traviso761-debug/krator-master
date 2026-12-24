@@ -53,7 +53,7 @@ game's character pieces where `data/characters/pieces/` is installed, and plain 
 | `tools/folded.py` | what an area lamp lights through a wall or a ceiling, because the engine folds its shadow: from the same `dump_tris.gd` |
 | `shaders/sn_page.gdshader` | everything written: the book of those withdrawn, forms, answers, letters, desk papers (`page.*` in `sn_mats.gd`) |
 | `../krator/walk_audit.gd`, `../krator/look_audit.gd` | know nothing of the Sanctum: every place where one can stand; what one sees and walks into from there (backs of faces, holes, things that are drawn and hollow); which lamps without a shadow light a room they are not in |
-| `views.json`, `tools/views.py` | the standard set of 66 views, as batches for the scene's own camera |
+| `views.json`, `tools/views.py` | the standard set of 67 views, as batches for the scene's own camera |
 | `tools/near.py` | what stands at a place: every drawn face within reach of a point, nearest first |
 | `tools/flood_map.gd` | one place drawn by its floor, a letter a cell, and what is in the way there |
 | `tools/find_holes.gd`, `tools/holes.py` | looks round from the middle of every room (with `--corners` from its corners; and from the places a zone names in its `look` meta) for places one sees out of the building through; with `--backs`, for faces one sees from behind (same file); `--rooms=<start of a name>` asks only those |
@@ -70,7 +70,7 @@ game's character pieces where `data/characters/pieces/` is installed, and plain 
 | `tools/settle.gd` | goes from view to view and prints how a patch of the picture settles, frame by frame: reflections, bounce, fog |
 | `tools/key_clash.gd` | names of materials that two zones give to two stuffs (the last one loaded wins); the walk test's `--part=names` has it, and also finds what a zone draws with and only another gives |
 | `tools/see_part.gd` | one thing out of the kit on a turntable, with one lamp and nothing round it: half a minute where its zone takes three |
-| `tools/frame_time.gd` | what each of the 66 views costs a real graphics card, in milliseconds, as a table. **Not run yet: there was no card** |
+| `tools/frame_time.gd` | what each of the 67 views costs a real graphics card, in milliseconds, as a table. **Not run yet: there was no card** |
 | `tools/grade_preview.py` | tries the colour table on pictures already taken |
 | `tools/zone_template.gd` | a room to start from |
 
@@ -85,8 +85,10 @@ timetable, eats from drawn stores, and stops twice a day for five minutes. The v
 ```
 L="python3 tools/harness.py lock --lane auto --stall 10 -- godot --headless --audio-driver Dummy --path godot"
 $L --script res://tests/sanctum_walk_test.gd -- --part=reach      # floods every floor: half a minute
+$L --script res://tests/sanctum_walk_test.gd -- --part=reach --prompts=<folder>      # and writes a batch of pictures for each zone: from every [E] prompt, where a body stands for it
 $L --script res://tests/sanctum_walk_test.gd -- --part=look --rays=0.3      # looks round from all of it: two and a half (0.05: one; a full million a zone: longer)
 $L --script res://tests/sanctum_walk_test.gd -- --part=lamps      # does a lamp shine through a wall into the next room? a minute and a half
+$L --script res://tests/sanctum_walk_test.gd -- --part=unseen     # what is drawn that nobody can see, and what it lies in: two and a quarter, 3.2 GB
 $L --script res://tests/sanctum_walk_test.gd -- --part=walk       # a visitor walks the whole way with real keys: two and a half
 $L --script res://tests/sanctum_walk_test.gd -- --part=walk --from=roll --to=forum
 $L --script res://tests/walker_corner_test.gd                     # is a visitor ever held at a corner? ten seconds

@@ -583,10 +583,10 @@ static func _top(k: Kit, z: Node3D) -> void:
 ## the lamp over a landing: a shallow bowl on an arm out of the wall, white in the old fabric, warm in the Heirs'
 static func _brackets(k: Kit) -> void:
 	for f: Dictionary in climb():
-		if f["name"] == "":
+		if f["name"] in ["", "visor"]:      # (the visors light their own landing. Until 2026-12-24 a lamp hung over their heads, where nobody could see it, and threw a second light)
 			continue
 		var warm: bool = f["name"] in ["eye", "robing"]
-		var a: float = (float(f["a1"]) + float(f["a2"])) * 0.5 if f["name"] != "visor" else float(f["a2"]) + deg_to_rad(3.6)
+		var a: float = (float(f["a1"]) + float(f["a2"])) * 0.5
 		var m := "brass.l" if warm else "ancd.l"
 		k.push(Kit.radial(a, float(f["y1"]) + 4.4))
 		k.tube(m, Kit.bend(PackedVector3Array([Vector3(AP + 0.1, 0.55, 0), Vector3(16.4, 1.35, 0), Vector3(16.4, 0.42, 0)]), 0.5, 7), 0.026, 8)
@@ -611,13 +611,10 @@ static func _light(z: Node3D) -> void:
 		var a := TAU * i / 4.0 + 0.3
 		z.call("omni", Vector3(cos(a) * 9.0, 84.0, sin(a) * 9.0), wh, 2.2, 26.0, {"att": 0.8, "fog": 0.4})
 	for f: Dictionary in climb():
-		if f["name"] == "":
+		if f["name"] in ["", "visor"]:
 			continue
 		var a: float = (float(f["a1"]) + float(f["a2"])) * 0.5
-		var c: Color = am if f["name"] in ["eye", "robing"] else wh
-		if f["name"] == "visor":
-			a = float(f["a2"]) + deg_to_rad(3.6)      # (clear of the frames one walks through: over their lintel it burnt a disc, and cut their shadow across the door)
-		z.call("omni", Kit.radial(a, float(f["y1"]) + 4.4) * Vector3(16.4, 0, 0), c, 2.6 if f["name"] != "visor" else 1.7, 12.0, {"att": 1.1, "fog": 0.8, "shadow": true, "cube": true, "size": 0.35, "blur": 1.4, "far": 70.0, "name": "Landing"})
+		z.call("omni", Kit.radial(a, float(f["y1"]) + 4.4) * Vector3(16.4, 0, 0), am if f["name"] in ["eye", "robing"] else wh, 2.6, 12.0, {"att": 1.1, "fog": 0.8, "shadow": true, "cube": true, "size": 0.35, "blur": 1.4, "far": 70.0, "name": "Landing"})
 	# the visor's passage is lit by its own frames, from inside their heads
 	var vf: Dictionary = gate(2)
 	var vt := Kit.radial(float(vf["a1"]) - deg_to_rad(16.5), vf["y1"])

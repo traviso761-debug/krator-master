@@ -87,6 +87,9 @@ static func build(z: Node3D) -> void:
 	sp.merge({"sky": true, "sun": false, "ambe": 0.22, "skyc": 0.6, "haze": 0.0, "foglen": 160.0}, true)
 	z.set("spec", sp)
 	z.set_meta("start", [Vector3(0, FY + 0.1, 21.0), 0.0])
+	# At the clock one stands IN the shaft, on stone in the full noon, and every way over the square leads past it: there the eye stops down, and the air before
+	# it is thinner (the shaft itself thins too: `inside` in sn_fall.gdshader). Until 2026-12-24 it was milk, with the kerb and the lotus burnt white in it
+	z.set_meta("airs", [{"box": AABB(Vector3(-7.4, FY - 0.5, -7.4), Vector3(14.8, 8.0, 14.8)), "eye": 0.54, "fog": 1.3}])
 	# (the five walkways are no rooms of the plan's, and the arcade's middle is the middle of the court; the tools that look for faults
 	# have eyes in both all the same)
 	var look: Array = []
@@ -1457,11 +1460,10 @@ static func _lift(z: Node3D) -> void:
 
 # ------------------------------------------------------------------ light
 ## The net of light that moving water throws on a ceiling, made as light makes it: a sheet of rays, each bent by the slope of a dozen small waves
-## and counted where it lands. The waves go a whole number of times into the tile, so it has no seam; it is laid four by four, and its meshes are a
-## good metre wide on the Balconies' ceiling, 18 m over the pool. (The first net was cells of noise, eleven metres wide up there: it read as blots)
+## and counted where it lands. The waves go a whole number of times into the tile, so it has no seam; its meshes are a foot wide under the clock's head, six metres
+## over the pool. (The first net was cells of noise: it read as blots)
 static func caustic() -> ImageTexture:
 	const N := 256
-	const LAID := 4
 	const WAVES := 12
 	var rng := RandomNumberGenerator.new()
 	rng.seed = 12
@@ -1523,10 +1525,7 @@ static func caustic() -> ImageTexture:
 			px8[i * 4] = v
 			px8[i * 4 + 1] = v
 			px8[i * 4 + 2] = v
-	var one := Image.create_from_data(N, N, false, Image.FORMAT_RGBA8, px8)
-	var im := Image.create(N * LAID, N * LAID, false, Image.FORMAT_RGBA8)
-	for q in LAID * LAID:
-		im.blit_rect(one, Rect2i(0, 0, N, N), Vector2i(q % LAID, q / LAID) * N)
+	var im := Image.create_from_data(N, N, false, Image.FORMAT_RGBA8, px8)
 	im.generate_mipmaps()
 	return ImageTexture.create_from_image(im)
 
@@ -1563,7 +1562,11 @@ static func _light(z: Node3D) -> void:
 			"att": 0.0, "edge": 0.6, "fog": 0.0, "spec": 0.15, "gi": 0.8, "name": "DownTheWell", "stands": "the sky over the well"}))
 	# back off the square: what the lit pool and floor throw up
 	thrown.append(z.call("omni", Vector3(0, FY + 7.0, 0), off if dim else sun, 4.0 if dim else 1.0, 32.0, {"att": 0.8, "fog": 0.05, "spec": 0.0, "nogi": true, "name": "OffTheIsland"}))
-	var ca: Light3D = z.call("spot", Vector3(0, FY + 0.4, 0), Vector3(0, FY + 30.0, 0.01), Color(0.86, 1.0, 0.95), 3.6, 48.0, 74.0, {"att": 0.5, "fog": 0.0, "spec": 0.0, "nogi": true, "name": "Caustic", "stands": "the water round the clock"})
+	# the pool throws the noon back up, as a net of light that sways. The noon falls straight down, so straight up is where it goes: under the clock's own head,
+	# and not on to anybody's ceiling. (The engine looks a projector's picture up with the matrix of the lamp's shadow: without a shadow such a lamp is simply out.
+	# This one was, for two drafts. It casts for nobody, so nothing is drawn into its map)
+	var ca: Light3D = z.call("spot", Vector3(0, FY + 0.35, 0), Vector3(0, FY + 30.0, 0.01), Color(0.86, 1.0, 0.95), 3.0, 14.0, 30.0, {"shadow": true, "casts": 0,
+		"att": 0.3, "fog": 0.0, "spec": 0.0, "nogi": true, "name": "Caustic", "stands": "the water round the clock"})
 	ca.light_projector = caustic()
 	thrown.append(ca)
 	# how much of it comes: 1 at noon, 0 with every mirror turned away (sn_z_roof.gd, the wheel)

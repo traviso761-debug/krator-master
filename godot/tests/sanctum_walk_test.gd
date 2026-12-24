@@ -2,12 +2,16 @@ extends SceneTree
 ## The Sanctum walked: the whole building is built without its light, its floors are flooded from the gate (krator/walk_audit.gd), and
 ## then a visitor goes the visitor's way with the host's own keys and a real body: gate, petition, threshold after threshold, the Roll,
 ## the Forum, a gold house, the last rites, the Quiet, the roof.
-##   godot --headless --fixed-fps 60 --audio-driver Dummy --path godot --script res://tests/sanctum_walk_test.gd [-- --part=reach|walk]
+##   godot --headless --fixed-fps 60 --audio-driver Dummy --path godot --script res://tests/sanctum_walk_test.gd [-- --part=names|reach|look|lamps|unseen|walk]
 ## `--part=reach`: every room, prompt and resident's spot can be walked to; no unguarded drop, no leak, nobody's way through a wall.
+## `--part=reach --prompts=<folder>`: and writes <folder>/<zone>.json, a batch of pictures: from every [E] prompt, where the body that presses it stands. The
+## standard views are the ones somebody chose; these are the places the building sends people to (views: sanctum.gd `--shot-batch=`).
 ## `--part=names`: only that every zone draws with materials of its own (tools/key_clash.gd); in the reach part too.
 ## `--part=look`: from wherever one can stand, nobody sees the back of a face or out of the house through a crack (krator/look_audit.gd, a
 ##   million rays a zone). `--in=a,b`: only from these zones; `--rays=0.3`: fewer; `--verbose`: the small finds as well.
 ## `--part=lamps`: no lamp lights a room through its wall (the same audit; `--in=`, `--rays=` as above).
+## `--part=unseen`: what is drawn and can be seen from nowhere one can stand, by part and stuff, and which of it lies IN something: a knob in its own
+##   wall, a line of gold in the plaster. Fails on light and gilding that is buried so; the rest is to be read (`--in=`, `--verbose` as above).
 ## `--part=walk`: the way itself, its doors and what they ask. `--from=<name>`, `--to=<name>`: only from one named step to another (gate,
 ##   petitions, register, undercroft, throat, roll, forum, house, kept, held, gallery, lastlight, quiet, ring, roof, down).
 const Plan := preload("res://sanctum/sn_plan.gd")
@@ -37,6 +41,7 @@ var trace := false
 var sweeps: Array = []
 var look_in: PackedStringArray = []
 var look_rays := 1.0
+var cards := ""
 
 
 func ok(name: String, cond: bool, why: String = "") -> void:
@@ -58,6 +63,8 @@ func _initialize() -> void:
 			to = q.get_slice("=", 1)
 		elif q.begins_with("--in="):
 			look_in = q.get_slice("=", 1).split(",", false)
+		elif q.begins_with("--prompts="):
+			cards = q.get_slice("=", 1)
 		elif q.begins_with("--rays="):
 			look_rays = float(q.get_slice("=", 1))
 		elif q == "--trace":         # (every tenth of a second of being held up: where, looking where, touching what)
@@ -85,6 +92,10 @@ func _physics_process(_dt: float) -> bool:
 		return false
 	if frame == 4:
 		_flood()
+		if part == "unseen":
+			_unseen()
+			_end()
+			return false
 		if part not in ["walk", "look", "lamps"]:
 			_reach()
 		if part == "look" or part == "":
@@ -229,6 +240,8 @@ func _reach() -> void:
 			if not met:
 				bad.append("%s \"%s\" at %s" % [id, u["prompt"], l(p)])
 	ok("every prompt (%d) is within reach of somewhere one can stand" % many, bad.is_empty(), _list(bad))
+	if cards != "":
+		_cards()
 	# the pictures the house is judged by. (The square was looked at for two drafts from a storey where no lift stopped: two critics wrote about
 	# that view, and nobody could ever have had it. "free" in views.json says why one of them may be from somewhere else)
 	var off: Array = []
@@ -550,6 +563,60 @@ func _look(share: float) -> void:
 	ok("nobody sees the back of a face, or out of the house through a crack", bad.is_empty(), _list(bad, 200))
 
 
+## what is drawn and cannot be seen from anywhere. Much of that is honest work (the end of a beam in its wall); a lamp is not
+func _unseen() -> void:
+	var t := Time.get_ticks_msec()
+	var L := _all_drawn()
+	var zones: Dictionary = host.get("zones")
+	var by := _by_room()
+	var eyes := {}
+	var sees := {"skin": ["shell"]}
+	for at: String in by:
+		var zn: String = by[at][0]
+		if not zones.has(zn):
+			continue
+		if not eyes.has(zn):
+			eyes[zn] = PackedVector3Array()
+			sees[zn] = ((zones[zn].get("spec") as Dictionary).get("sees", []) as Array) + (["skin"] if zn in OUT else [])
+		for p: Vector3 in (by[at][1] as PackedVector3Array):
+			eyes[zn].append(p + Vector3(0, 1.62, 0))
+	var got: Array = L.unseen(eyes, sees)
+	var kinds := {}
+	var lost: Array = []
+	var sunk: Array = []
+	for q: Dictionary in got:
+		var nm: Array = L.names[q["who"]]
+		var zn: String = q["id"]
+		if not (host.get("frames") as Dictionary).has(zn) or not look_in.is_empty() and not look_in.has(zn):
+			continue
+		var p3: Vector3 = ((host.get("frames") as Dictionary)[zn] as Transform3D).affine_inverse() * (q["p"] as Vector3)
+		var k := "%s %s/%s" % [zn, nm[0], nm[1]]
+		if int(q["asked"]) >= 8 and float(q["sunk"]) > 0.9 * float(q["asked"]):
+			var over: Array = (q["by"] as Dictionary).keys()
+			over.sort_custom(func(x: int, y: int) -> bool: return int(q["by"][x]) > int(q["by"][y]))
+			var lid: Array = L.names[over[0]]
+			sunk.append("%s at (%.2f, %.2f, %.2f), %.2f m across, %d faces, in %d places, under %s/%s" % [k, p3.x, p3.y, p3.z, q["size"], q["n"], q["of"], lid[0], lid[1]])
+			# (a sill with a floor laid over it is two to six faces, and honest; so is what a thing hides in itself, and a clock its works)
+			if (str(nm[1]).begins_with("g.") or nm[1] in ["gilt", "gilt.m", "gold.cast"]) and int(q["n"]) > 8 and nm[0] != lid[0] and not str(lid[0]).begins_with("C_"):
+				lost.append(sunk[sunk.size() - 1])
+		if not kinds.has(k):
+			kinds[k] = [0, 0, []]
+		kinds[k][0] += 1
+		kinds[k][1] += int(q["n"]) * int(q["of"])
+		if (kinds[k][2] as Array).size() < (24 if verbose else 5):
+			kinds[k][2].append("(%.2f, %.2f, %.2f) %.2f m" % [p3.x, p3.y, p3.z, q["size"]])
+	var keys: Array = kinds.keys()
+	keys.sort_custom(func(x: String, y: String) -> bool: return int(kinds[x][0]) > int(kinds[y][0]))
+	var faces := 0
+	for k: String in keys:
+		faces += int(kinds[k][1])
+		print("       %4d things, %6d faces: %s: %s" % [kinds[k][0], kinds[k][1], k, "; ".join(kinds[k][2])])
+	print("  %d things that nobody can see, %d faces of %d, in %.1f s; %d of them are IN something:" % [got.size(), faces, L.tris, (Time.get_ticks_msec() - t) / 1000.0, sunk.size()])
+	for s: String in sunk:
+		print("       in: ", s)
+	ok("no light and no gilding lies buried in something", lost.is_empty(), _list(lost, 80))
+
+
 ## what one may walk through: water (one wades), snow, a sheet of paper, a cloth hung in a door
 func _soft(nm: Array) -> bool:
 	for s: String in ["water", "snow", "parch", "packet", "musl", "curtain"]:
@@ -845,6 +912,41 @@ func _over() -> float:
 
 func _at_in(zone: String) -> Vector3:
 	return ((host.get("frames") as Dictionary)[zone] as Transform3D).affine_inverse() * (host.get("walker") as Node3D).global_position
+
+
+## a picture from every prompt: where one stands to press it, two good steps off if there is room and nothing is in the way
+func _cards() -> void:
+	DirAccess.make_dir_recursive_absolute(cards)
+	var space := host.get_world_3d().direct_space_state
+	var zones: Dictionary = host.get("zones")
+	for id: String in zones:
+		var out: Array = []
+		for u: Dictionary in (zones[id].get("uses") as Array):
+			if str(u["prompt"]) in ["Up", "Down"]:
+				continue
+			var p: Vector3 = (zones[id] as Node3D).transform * (u["p"] as Vector3)
+			var eye := Vector3.INF
+			for least: float in [2.0, 1.5, 1.0, 0.45]:
+				for f: RefCounted in [a] + fine:
+					var i: int = f.call("near", p - Vector3(0, 1.1, 0), float(u["reach"]) * 0.92, 1.9, least)
+					if i < 0:
+						continue
+					var e := (f.get("pos") as PackedVector3Array)[i] + Vector3(0, 1.62, 0)
+					var hit := space.intersect_ray(PhysicsRayQueryParameters3D.create(e, p))
+					if eye == Vector3.INF or hit.is_empty() or (hit["position"] as Vector3).distance_to(p) < 0.5:
+						eye = e
+						if hit.is_empty() or (hit["position"] as Vector3).distance_to(p) < 0.5:
+							break
+				if eye != Vector3.INF:
+					break
+			if eye == Vector3.INF:
+				continue
+			var nm := "%s_%02d_%s" % [id, out.size(), str(u["prompt"]).to_lower().replace(" ", "_").replace("'", "").left(28)]
+			out.append({"zone": id, "name": nm, "eye": [eye.x, eye.y, eye.z], "at": [p.x, p.y, p.z], "fov": 70, "hide_ui": true, "out": cards.path_join(nm + ".png")})
+		if not out.is_empty():
+			var fl := FileAccess.open(cards.path_join(id + ".json"), FileAccess.WRITE)
+			fl.store_string(JSON.stringify(out, " "))
+			print("       %s: %d prompts to look from" % [id, out.size()])
 
 
 ## what is left of the noon in the Forum: the least and the most, over every lamp that has its light from the mirrors on the roof

@@ -7,6 +7,7 @@ extends RefCounted
 ##   inside     one stands in a drawn thing: a pier, a cistern, a statue's base that nobody made solid
 ##   through    ... or in a low one, a bench or a desk, up to the waist: stands()
 ## and of the light: which lamps shine into a room through its wall: shines()
+## and of the things themselves: which of them nobody can see at all, from anywhere: unseen()
 ## No picture shows the first (it reads as a slightly odd version of the thing), and a picture shows the second only from where one thought of
 ## standing. This stands everywhere, needs no renderer (--headless) and names the part, the stuff and the place.
 ##
@@ -43,6 +44,10 @@ var _lo := 0.3
 var _hi := 1.6
 var _lamps: Array = []
 var _got: Array = []
+var _sees := {}
+var _from := {}             # place -> [its eyes, {a cube of three metres: the eyes in it}]
+var _what: Array = []
+var _least := 0.0
 var _lock := Mutex.new()
 
 
@@ -53,6 +58,7 @@ func add(id: String, root: Node3D, keep := Callable(), stuff := Callable()) -> i
 	var end := PackedInt32Array()      # (a run of faces from one surface of one piece ends here: whose they are is looked up when a ray asks)
 	var who := PackedInt32Array()
 	var two := PackedByteArray()
+	var one := PackedInt32Array()      # (how many faces of it are one standing of the piece)
 	var flat := {}
 	for n: Node in root.find_children("*", "GeometryInstance3D", true, false):
 		var gi := n as GeometryInstance3D
@@ -98,8 +104,9 @@ func add(id: String, root: Node3D, keep := Callable(), stuff := Callable()) -> i
 			end.append(f.size() / 3)
 			who.append(names.size())
 			two.append(how)
+			one.append(fs.size() / 3)
 			names.append([String(n.name), str(stuff.call(m)) if stuff.is_valid() else (m.resource_name if m != null else ""), _moves(n, root)])
-	var q := {"f": f, "end": end, "who": who, "two": two, "tm": null, "gl": null}
+	var q := {"f": f, "end": end, "who": who, "two": two, "one": one, "tm": null, "gl": null}
 	for w: Array in [["tm", f], ["gl", gl]]:
 		if not (w[1] as PackedVector3Array).is_empty():
 			var t := TriangleMesh.new()
@@ -200,6 +207,199 @@ func shines(ids: Array, eyes: PackedVector3Array, each: int, lamps: Array, salt 
 			o["p"] = q[5]
 			o["eye"] = q[6]
 	return out
+
+
+## WHAT IS DRAWN AND CANNOT BE SEEN. A thing laid into the wall it was to stand on is in no picture, and no other test misses it: forty-two little lamps were
+## built inside their own board, and for two drafts whoever stood before it was told that nine of them were lit. Every thing (faces of one stuff in one piece
+## that hang together at their corners) is asked whether anybody, anywhere, has it before him: from a place on its front to an eye, near ones first, and
+## whether anything drawn stands between. eyes: place -> where one stands in it; sees: place -> what else is drawn while one is there. What stands in many
+## places is seen when one of them is. least: the smallest worth asking. Returns [{who, p (its middle, of the first), size, n (faces), of (standings), asked (sight
+## lines), sunk (those that met the BACK of a face first, or a face right on it: nearly all, and it is IN something; few, and it only stands behind), by (who
+## stopped them: index into names -> how often)}], the largest first
+func unseen(eyes: Dictionary, sees: Dictionary, least := 0.02) -> Array:
+	_least = least
+	_sees = {}
+	_from = {}
+	for id: String in eyes:
+		var near := {}
+		for p: Vector3 in (eyes[id] as PackedVector3Array):
+			var c := Vector3i((p / 3.0).floor())
+			if not near.has(c):
+				near[c] = PackedVector3Array()
+			near[c].append(p)
+		_from[id] = [eyes[id], near]
+		_sees[id] = [id] + (sees.get(id, []) as Array).filter(func(o: String) -> bool: return _g.has(o))
+	_what = []
+	for id: String in _g:
+		var g: Dictionary = _g[id]
+		for run in (g["end"] as PackedInt32Array).size():
+			if not names[(g["who"] as PackedInt32Array)[run]][2]:
+				_what.append([id, run])
+	_what.sort_custom(func(x: Array, y: Array) -> bool: return (_g[x[0]]["one"] as PackedInt32Array)[x[1]] > (_g[y[0]]["one"] as PackedInt32Array)[y[1]])
+	var things: Array = []
+	for step: Array in [[_apart, _what.size()], [_sought, 0]]:
+		var many: int = step[1]
+		if many == 0:
+			_what = things
+			many = (things.size() + CHUNK - 1) / CHUNK
+		_got = []
+		_got.resize(many)
+		if many > 0:
+			WorkerThreadPool.wait_for_group_task_completion(WorkerThreadPool.add_group_task(step[0], many, -1, true, "look_audit"))
+		things = []
+		for q: Variant in _got:
+			if q != null:
+				things.append_array(q)
+	things.sort_custom(func(x: Dictionary, y: Dictionary) -> bool: return float(x["size"]) > float(y["size"]))
+	return things
+
+
+## one surface of one piece, taken apart into what hangs together
+func _apart(i: int) -> void:
+	var id: String = _what[i][0]
+	var run: int = _what[i][1]
+	var g: Dictionary = _g[id]
+	var f: PackedVector3Array = g["f"]
+	var end: PackedInt32Array = g["end"]
+	var was := 0 if run == 0 else end[run - 1]
+	var m: int = (g["one"] as PackedInt32Array)[run]
+	var at := {}
+	var up := PackedInt32Array()
+	var c := PackedInt32Array()
+	c.resize(m)
+	for j in m:
+		var r := -1
+		for q in 3:
+			var k := Vector3i((f[(was + j) * 3 + q] * 4000.0).round())
+			var v: int = at.get(k, -1)
+			if v < 0:
+				v = up.size()
+				at[k] = v
+				up.append(v)
+			while up[v] != v:
+				up[v] = up[up[v]]
+				v = up[v]
+			if r < 0:
+				r = v
+			elif v != r:
+				up[v] = r
+		c[j] = r
+	var by := {}
+	for j in m:
+		var v := c[j]
+		while up[v] != v:
+			v = up[v]
+		if not by.has(v):
+			by[v] = PackedInt32Array()
+		by[v].append(j)      # (not `as PackedInt32Array`: that is a copy)
+	var out: Array = []
+	for v: int in by:
+		var js: PackedInt32Array = by[v]
+		var box := AABB(f[(was + js[0]) * 3], Vector3.ZERO)
+		for j: int in js:
+			for q in 3:
+				box = box.expand(f[(was + j) * 3 + q])
+		if box.size.length() >= _least:
+			out.append({"id": id, "run": run, "was": was, "one": m, "of": (end[run] - was) / m, "js": js, "who": (g["who"] as PackedInt32Array)[run], "n": js.size(), "p": box.get_center(), "size": box.size.length(),
+				"asked": 0, "sunk": 0, "by": {}})
+	_lock.lock()
+	_got[i] = out
+	_lock.unlock()
+
+
+func _sought(i: int) -> void:
+	var rng := RandomNumberGenerator.new()
+	var out: Array = []
+	for e in range(i * CHUNK, mini((i + 1) * CHUNK, _what.size())):
+		rng.seed = hash([e, 0x5EE])
+		if not _is_seen(_what[e], rng):
+			out.append(_what[e])
+	_lock.lock()
+	_got[i] = out
+	_lock.unlock()
+
+
+func _is_seen(q: Dictionary, rng: RandomNumberGenerator) -> bool:
+	var id: String = q["id"]
+	var stands: Array = range(int(q["of"]))
+	var from: Array = [id] + _sees.keys().filter(func(o: String) -> bool: return o != id and (_sees[o] as Array).has(id))
+	for turn in 3:      # (what stands in many places is asked for in three of them)
+		var at: int = stands[0] if stands.size() == 1 else rng.randi() % stands.size()
+		var c := Vector3i(((q["p"] as Vector3) / 3.0).floor())
+		if at > 0:
+			var f: PackedVector3Array = _g[id]["f"]
+			c = Vector3i((f[(int(q["was"]) + int(q["one"]) * at + (q["js"] as PackedInt32Array)[0]) * 3] / 3.0).floor())
+		for zn: String in from:
+			if not _from.has(zn):
+				continue
+			var near: Dictionary = _from[zn][1]
+			for r in 4:      # the eyes in this cube of three metres, then those in the cubes round it
+				var some: Array = []
+				for x in range(-r, r + 1):
+					for y in range(-r, r + 1):
+						for z in range(-r, r + 1):
+							if maxi(absi(x), maxi(absi(y), absi(z))) == r and near.has(c + Vector3i(x, y, z)):
+								some.append(c + Vector3i(x, y, z))
+				for j in (0 if some.is_empty() else 7):
+					var there: PackedVector3Array = near[some[rng.randi() % some.size()]]
+					if _meets(q, at, zn, there[rng.randi() % there.size()], rng):
+						return true
+			var all: PackedVector3Array = _from[zn][0]
+			for j in (0 if all.is_empty() else 16):
+				if _meets(q, at, zn, all[rng.randi() % all.size()], rng):
+					return true
+		if stands.size() == 1 and turn == 1:
+			break
+	return false
+
+
+## does an eye at e have a face of this thing before it? (doors stand open for the question)
+func _meets(q: Dictionary, at: int, zn: String, e: Vector3, rng: RandomNumberGenerator) -> bool:
+	var g: Dictionary = _g[q["id"]]
+	var f: PackedVector3Array = g["f"]
+	var js: PackedInt32Array = q["js"]
+	var two: bool = (g["two"] as PackedByteArray)[q["run"]] == 1
+	for k in 6:
+		var j: int = (int(q["was"]) + int(q["one"]) * at + js[rng.randi() % js.size()]) * 3
+		var u := rng.randf_range(0.05, 0.9)
+		var v := rng.randf_range(0.05, 0.95 - u) if u < 0.9 else 0.05
+		var p := f[j] + (f[j + 1] - f[j]) * u + (f[j + 2] - f[j]) * v
+		var n := -(f[j + 1] - f[j]).cross(f[j + 2] - f[j]).normalized()
+		var d := e - p
+		if two and n.dot(d) < 0.0:
+			n = -n
+		if n.dot(d) < 0.03 * d.length():
+			continue
+		var from := p + n * 0.0015
+		var far := (e - from).length()
+		d = (e - from) / far
+		for w in 4:
+			var best := INF
+			var who := -1
+			var back := false
+			for id: String in _sees[zn]:
+				if _g[id]["tm"] == null:
+					continue
+				var hit: Dictionary = (_g[id]["tm"] as TriangleMesh).intersect_ray(from, d)
+				if not hit.is_empty():
+					var t := ((hit["position"] as Vector3) - from).dot(d)
+					if t < best:
+						best = t
+						var i := int(hit["face_index"])
+						var hf: PackedVector3Array = _g[id]["f"]
+						who = (_g[id]["who"] as PackedInt32Array)[_run(id, i)]
+						back = (hf[i * 3 + 1] - hf[i * 3]).cross(hf[i * 3 + 2] - hf[i * 3]).dot(d) < 0.0 and (_g[id]["two"] as PackedByteArray)[_run(id, i)] == 0
+			if best > far - 0.02:
+				return true
+			if not names[who][2]:
+				q["asked"] += 1
+				q["sunk"] += int(back or best < 0.02)
+				q["by"][who] = int((q["by"] as Dictionary).get(who, 0)) + 1
+				break
+			from += d * (best + 0.002)
+			far -= best + 0.002
+		return false
+	return false
 
 
 ## what a lamp gives a face at p that looks along n (the engine's falling off with distance, and with the angle in a spot's cone)

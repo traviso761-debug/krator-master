@@ -122,6 +122,8 @@ What was seen, why, and what cured it. Most cost an hour the first time.
 | Ninety treads between two rooms are a corridor | nothing happens on them | a landing every 30, each with one thing to look at or do |
 | A thing brought in from elsewhere glitters like sand at one metre | its scans have the full normal map of a model made to be seen at four metres in daylight | dress it by the names of its materials in the house's own stone and metal; give each surface its own size first (UV x the root of world area over UV area: `Smooth.metres`) |
 | Pipes end in the air between two piers | they were drawn as decoration | ask of each what it feeds. Here half of them now come down on the mains and half go into the wall |
+| The great dead in their niches are chess pieces | they were made from the crowd's figure for forty metres off (twenty corners, five folds), and enlarged to four metres and a half | a figure is made for the distance it is seen from, not for its kind: the crowd's near one here |
+| A heap of paper has two corners lying out on the carpet | the sheet under it was a rectangle and the heap a half round | an under-layer has the outline of what lies on it, a little less; and it casts no shadow, or one sheet lies in it and is grey |
 | A cloth over a head is an egg | a lathe has no folds | tight on the crown, straight across from ear to shoulder, then folds that begin where it stops touching: round outside, tight inside, unevenly spaced (`Parts._shroud`) |
 | Three small steps on a corner flicker lit and dark | each step has one face to the lamp and one away | one deep step |
 | A crown or hood has a black dot on top | the last row has shrunk to a point and has no normal of its own | set that normal by hand; and wind a lofted sheet one way round for all of it, never quad by quad from its normals |
@@ -179,7 +181,7 @@ finds mean and how to mend them; the picture finders are for looking at one.
   engine. The kit now cuts what stands before such a lamp (2 % more triangles; a part that stands in many places is left alone, or it is cut in all of them): 425 m2 are left, nearly all under the open sky, a hundred
   metres from the lamp.
 - **Name the shapes before naming the culprit.** Those marks had been explained twice: as somebody's shadow, then as the net of light off the pool, cast at the wrong size. It was at the wrong size, and was mended, and the
-  picture did not change by a hair. What found the lamp was asking what the shapes WERE. Two rails and three bars with a stepped end are not a balustrade but a window: so the light stood behind that wall, and lower. Then
+  picture did not change by a hair. (It could not: that lamp was out, and always had been; light.md, "The net of light". The hair was the hint.) What found the lamp was asking what the shapes WERE. Two rails and three bars with a stepped end are not a balustrade but a window: so the light stood behind that wall, and lower. Then
   a line drawn from there to the ceiling said what it had to go through. And lay the picture after a cure over the one before it: a cure that changes nothing has cured something else.
 - **A camera in a solid sees floating slabs.** Before believing a picture that shows the impossible, ask what stands where the camera does
   (`sanctum/tools/near.py`, nearest face first).
@@ -272,6 +274,41 @@ python3 godot/sanctum/tools/holes.py <dir> <sheet.png> --backs
   underside can come out facing up.
 - **An opening's orders widen it.** Openings 0.80 wide with two orders of 0.16, at 1.42 from one to the next, leave a mullion of minus 2 cm: inside
   out, and in no picture. The kit now warns when less than 2 cm of stone is left between two openings.
+
+## Drawn, and never seen
+
+What is missing shows in a picture. What is there and cannot be seen does not, and it is always something somebody wanted: nobody draws a line
+of gold for the inside of a wall. The Sanctum had had, for two drafts and through 97 findings by two critics:
+
+- **a line of gold on every step of four ceilings, all of it in the plaster.** Its offset had been reckoned by hand, `step x n - 0.05`, and the
+  step's face stands at `step x n`. A dressing that follows a profile takes the same path, count, tread and rise as the profile, and works the
+  offset out itself (`Kit.lips` beside `Kit.prof_coffer`);
+- **forty-two little lamps on a board, a knob, a lock's light, eight cloakroom checks**, each drawn into the wall it was to stand on. Every frame
+  of the kit faces +z, and one helper, the drum one puts on a wall, grew toward -z. Of its ten callers four had turned the frame round to make
+  it look right, and six had looked at a picture in which nothing was wrong. A helper that goes against the house's one convention is mended at
+  the helper, and every caller read again;
+- **a lamp over the visors**, hung clear of the frames one walks under, and so above their lintels: from nowhere one can stand is it to be
+  seen, and its light had no reason: a bright spot on the soffit of the last frame, which had been in every picture of that landing. Out with it,
+  and the landing is as light as before;
+- a cove's strip of light inside the step it was to lie on; four books inside the cushion they lay on.
+
+The check asks for them by sight, as a visitor would:
+
+```
+python3 tools/harness.py lock --desc "what nobody can see" --lane auto --stall 8 -- godot --headless --audio-driver Dummy --path godot --script res://tests/sanctum_walk_test.gd -- --part=unseen [--in=<zone>,...]
+```
+
+It takes every surface of every part apart into what hangs together at its corners (a drum, a bar, a book), and draws sight lines to each front
+of it from the places one can really stand (the flood's floors at eye height, the near ones first). What no line reaches is listed: two minutes
+for six million triangles, no picture. Then the question that sorts it: **what stopped the lines?** If nearly all of them ended on the *back* of
+a face, or right on the thing itself, it lies IN something; if they ended on fronts farther off, it only stands behind something, and that is
+an ordinary back of a bookcase. The test fails on light and gilding that lies in something, and prints the rest.
+
+- Nine in ten of what it lists is honest: the end of one wall in the next, the back of a row of books, the underside of a desk lamp, a sill with
+  a floor on it. Read it by stuff, not by size: *whatever is precious or gives light and lies in another stuff* is the short list (200 lines
+  here, five faults).
+- It is also the list of what to save. 6 % of all triangles here can be seen from nowhere; half of that is the far side of things repeated many
+  times, and that is where to begin.
 
 ## Faces in one plane
 

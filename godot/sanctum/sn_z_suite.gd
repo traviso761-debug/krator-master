@@ -373,9 +373,7 @@ static func _audience(c: Dictionary) -> void:
 	# the vault: five steps in, a gilt line on the lip of each
 	var r := Plan.rect(-HX, zb, HX, za)
 	k.sweep("cream", r, Kit.prof_coffer(5, 0.72, 0.42), AUD_EAVE, {"closed": true, "at": Vector2(0, -16.5)})
-	for q in 5:
-		var g := 0.72 * (q + 1) - 0.05
-		k.sweep("gilt", Plan.rect(-HX + g, zb + g, HX - g, za - g), PackedVector2Array([Vector2(-0.02, 0.0), Vector2(0.04, 0.0), Vector2(0.04, 0.04), Vector2(-0.02, 0.04)]), AUD_EAVE + 0.42 * (q + 1) - 0.042, {"closed": true, "at": Vector2(0, -16.5)})
+	k.lips("gilt", r, 5, 0.72, 0.42, AUD_EAVE, 0.045, 0.012, {"closed": true, "at": Vector2(0, -16.5)})
 	k.flat("neph", Plan.rect(-HX + 3.6, zb + 3.6, HX - 3.6, za - 3.6), AUD_EAVE + 2.1, false)
 	for zz: float in [-12.4, -20.6]:
 		k.put(Parts.pendant(k, 5.6, 0.66, _g(c, 1)), k.at(Vector3(0, AUD_EAVE + 2.1, zz)))
@@ -592,9 +590,7 @@ static func _heads(c: Dictionary) -> void:
 		k.bx(_g(c, 2), minf(s * (w - 0.012), s * (w - 0.040)), 0.9605, zb + 0.14, maxf(s * (w - 0.012), s * (w - 0.040)), 0.9660, za - 0.14, 0.0, "tnsew")      # (from above, its edge was a dotted line)
 	var r := Plan.rect(-w, zb, w, za)
 	k.sweep("cream", r, Kit.prof_coffer(4, 0.36, 0.25), 5.0, {"closed": true})
-	for q in 4:
-		var g := 0.36 * (q + 1) - 0.04
-		k.sweep("gilt", Plan.rect(-w + g, zb + g, w - g, za - g), PackedVector2Array([Vector2(-0.015, 0.0), Vector2(0.03, 0.0), Vector2(0.03, 0.03), Vector2(-0.015, 0.03)]), 5.0 + 0.25 * (q + 1) - 0.032, {"closed": true})
+	k.lips("gilt", r, 4, 0.36, 0.25, 5.0, 0.022, 0.006, {"closed": true})
 	k.flat("gilt", Plan.rect(-w + 1.44, zb + 1.44, w - 1.44, za - 1.44), 6.0, false)
 	z.call("bronze", "VisorDoor", k.at(Vector3(0, 0, -36.81)), 2.4, 4.4, _leaves(c, -36.8))
 
@@ -779,7 +775,7 @@ static func _library(c: Dictionary) -> void:
 	# the ceiling: a timber coffer, two bowls of light
 	var r := Plan.rect(-HX, zb, HX, za)
 	k.sweep("wood", r, Kit.prof_coffer(2, 0.55, 0.40), 8.2, {"closed": true})
-	k.sweep("gilt", Plan.rect(-HX + 0.5, zb + 0.5, HX - 0.5, za - 0.5), PackedVector2Array([Vector2(-0.015, 0.0), Vector2(0.04, 0.0), Vector2(0.04, 0.04), Vector2(-0.015, 0.04)]), 8.56, {"closed": true})
+	k.lips("gilt", r, 2, 0.55, 0.40, 8.2, 0.032, 0.009, {"closed": true})
 	k.flat("wood", Plan.rect(-HX + 1.1, zb + 1.1, HX - 1.1, za - 1.1), 9.0, false)
 	for j in 5:
 		var zz := za - 1.1 - 1.55 * (j + 1)
@@ -865,9 +861,9 @@ static func _nest(c: Dictionary) -> void:
 			leaf.append(row)
 		k.sheet("page.n", leaf, false, -1.0)
 	k.pop()
-	var yy := 0.0
+	var yy := 0.108      # (on the cushion, at the glass; and not in it, where they lay for two drafts)
 	for q: Array in [["bk.3", 0.27, 0.20, 0.034, 0.2], ["bk.w", 0.24, 0.18, 0.028, -0.15], ["bk.1", 0.22, 0.165, 0.022, 0.4], ["bk.2", 0.19, 0.13, 0.030, 0.1]]:
-		k.push(Transform3D(Basis(Vector3.UP, q[4]), Vector3(0.40, yy, -0.36)))
+		k.push(Transform3D(Basis(Vector3.UP, q[4]), Vector3(0.36, yy, -0.34)))
 		k.bx(q[0], -float(q[1]) * 0.5, 0.0, -float(q[2]) * 0.5, float(q[1]) * 0.5, q[3], float(q[2]) * 0.5, 0.003, "b")
 		k.quad("parch", Vector3(-float(q[1]) * 0.5 + 0.004, 0.004, float(q[2]) * 0.5 + 0.0006), Vector3(float(q[1]) * 0.5 - 0.004, 0.004, float(q[2]) * 0.5 + 0.0006), Vector3(float(q[1]) * 0.5 - 0.004, float(q[3]) - 0.004, float(q[2]) * 0.5 + 0.0006), Vector3(-float(q[1]) * 0.5 + 0.004, float(q[3]) - 0.004, float(q[2]) * 0.5 + 0.0006), Vector3.BACK)
 		k.pop()
@@ -1027,7 +1023,7 @@ static func _chamber(c: Dictionary) -> void:
 	var r := _rect(c, x1, zb, x0, za)
 	k.sweep("pnl", r, Kit.prof_steps(3, 0.12, 0.14, false), 4.16, {"closed": true})
 	k.sweep("gilt", r, PackedVector2Array([Vector2(0.10, 0.0), Vector2(0.135, 0.0), Vector2(0.135, 0.03), Vector2(0.10, 0.03)]), 4.27, {"closed": true})
-	k.sweep(glow, r, PackedVector2Array([Vector2(0.10, 0.0), Vector2(0.28, 0.0), Vector2(0.28, 0.02), Vector2(0.10, 0.02)]), 4.525, {"closed": true})
+	k.sweep(glow, r, PackedVector2Array([Vector2(0.10, 0.0), Vector2(0.28, 0.0), Vector2(0.28, 0.02), Vector2(0.10, 0.02)]), 4.584, {"closed": true})      # (it lies ON the third step; for two drafts it lay in it)
 	k.sweep("pnl", r, Kit.prof_coffer(3, 0.34, 0.12), 4.66, {"closed": true})
 	k.sweep("gilt", _rect(c, x1 + 1.04, zb + 1.04, x0 - 1.04, za - 1.04), PackedVector2Array([Vector2(0.0, 0.0), Vector2(0.05, 0.0), Vector2(0.05, 0.05), Vector2(0.0, 0.05)]), 4.965, {"closed": true})
 	k.flat("night", _rect(c, x1 + 1.0, zb + 1.0, x0 - 1.0, za - 1.0), 5.02, false)
@@ -1495,7 +1491,7 @@ static func _lamp_room(c: Dictionary, x1: float, x0: float, h: float, zb: float)
 	_b(c, "wood", a - 0.1, 1.46, d, b + 0.1, 1.49, d + 0.24, 0.0, "n")
 	for j in 3:
 		_b(c, ["felt", "musl", "felt"][j], -7.36 + 0.27 * j, 1.49, d + 0.03, -7.13 + 0.27 * j, 1.555 + 0.02 * (j % 2), d + 0.21, 0.012, "b")
-	k.lathe_z("brass", Vector3(-6.72 * m, 1.36, d + 0.05), 0.012, 0.09, 8)
+	k.lathe_z("brass", Vector3(-6.72 * m, 1.36, d), 0.012, 0.09, 8)
 	# the leaf, forty-eight degrees open, toward whoever comes
 	k.push(Transform3D(Basis(Vector3.UP, deg_to_rad(-48.0) * m), Vector3(a * m, 0, zb + 0.03)))
 	var w := b - a - 0.02

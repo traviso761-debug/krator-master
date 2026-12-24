@@ -13,6 +13,10 @@ with it, and what it will probably say, so that the next first draft does not ha
 - After the last change shoot every view again and lay each beside the approved one (`tools/beside.py`; without numbers it lists all pairs, the
   most changed first). What a change made for one room has done to another is found here, or by the owner.
 - A picture that needs something to have happened says so: a prompt pressed (`use`), a state set (`do`), a person waited for (`until`).
+- **And one from every place the building sends people to.** The views are the maker's choice, and the maker stands where it is good. A prompt is where a player will stop, stand close and look. After sixty-five views, two
+  critics and thirty rounds the worst spot of the Sanctum was the one that every way over the square leads past, and no picture had ever been taken there. The walk test knows where a body stands for each prompt and writes
+  the batches: `tests/sanctum_walk_test.gd -- --part=reach --prompts=<folder>` (one file a zone; 117 views; at 640 x 360 half a minute each even without a graphics card; look at them six to a sheet). Do it before the first critique, not after the second.
+- **Load the neighbours a player would have loaded.** The great hall shot without the gate was a sixth darker on the floor: the day that comes in by the open door is in its reflections and its bounce.
 - Freeze the draft that is under review (a copy of the project folder), or half the pictures will show the next one.
 - Add the building's own drawings. The best findings came from holding a picture against the section.
 

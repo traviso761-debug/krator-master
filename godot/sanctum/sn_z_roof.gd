@@ -584,8 +584,8 @@ static func _steps(k: Kit) -> String:
 		p.tube("brass", PackedVector3Array([Vector3(x, 0.16 + rise * n, run * n), Vector3(x, 1.02 + rise * n, run * n)]), 0.012, 6)
 		for zz: float in [0.06, run * n + 0.56]:
 			p.push(Transform3D(Basis(Vector3.UP, PI * 0.5), Vector3(x + s * 0.045, 0.085, zz)))
-			p.lathe_z("iron", Vector3(0, 0, 0.018), 0.085, 0.036, 18)
-			p.lathe_z("brass", Vector3(0, 0, 0.026), 0.030, 0.052, 12)
+			p.lathe_z("iron", Vector3(0, 0, -0.018), 0.085, 0.036, 18, true)
+			p.lathe_z("brass", Vector3(0, 0, -0.026), 0.030, 0.052, 12, true)
 			p.pop()
 	p.tube("brass", PackedVector3Array([Vector3(-0.46, 1.02 + rise * n, run * n + 0.62), Vector3(0.46, 1.02 + rise * n, run * n + 0.62)]), 0.016, 8)
 	for j in n:
