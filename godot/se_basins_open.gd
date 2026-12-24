@@ -9,7 +9,7 @@ extends "res://esper.gd"
 ## (the rebase, the settle, the batch's jump), and the plan says how the region joins Greater Xanadu later.
 ##
 ## --start=<station> (default pitfloor): the first view at that station's pin. --walk=x,z: the scene frame. --no-se-sites,
-## --no-se-flora, --no-rocks, --no-horizon: parts off. --se-only=<station,...>: only those stations built (tests, shots)
+## --no-se-flora, --no-grass, --no-se-air, --no-rocks, --no-horizon: parts off. --se-only=<station,...>: only those stations built (tests, shots)
 
 const SbRegion := preload("res://se_basins/sb_region_ground.gd")
 const SbHazardWorld := preload("res://se_basins/sb_hazard_world.gd")
@@ -18,6 +18,9 @@ const SbFlora := preload("res://se_basins/sb_flora.gd")
 const SbKyrene := preload("res://se_basins/sb_kyrene.gd")
 const SbTowns := preload("res://se_basins/sb_towns.gd")
 const XaLook := preload("res://xanadu/xa_look.gd")
+const SbAir := preload("res://se_basins/sb_air.gd")
+const SbGrass := preload("res://se_basins/sb_grass.gd")
+const SbSampler := preload("res://se_basins/sb_sampler.gd")
 const SiteGate := preload("res://xanadu/xa_site_gate.gd")
 const KRockStream := preload("res://krator/rocks/krock_stream.gd")
 const SE_PX := Vector2(1560.0, 1400.0)   # the sky's site: the basins' middle (scale-model px)
@@ -32,6 +35,9 @@ var kyrene: Node3D = null              # Kyrene's fall on the map (se_basins/sb_
 var flora: Node3D = null
 var rocks: Node3D = null
 var xlook: RefCounted = null
+var air: Node = null                    # the haze and the veil by the hour, the stations' own near them (se_basins/sb_air.gd)
+var grass: Node3D = null                # the 3D sward round the eye (se_basins/sb_grass.gd)
+var sampler: RefCounted = null          # where it grows (se_basins/sb_sampler.gd)
 var look: Dictionary = {}
 var _cli_start := "pitfloor"
 var _cli_only: Array = []
@@ -64,7 +70,7 @@ func _ready() -> void:
 	var t := Time.get_ticks_msec()
 	var t_all := t
 	for st: Array in [["args", _parse_cli_args], ["sky", _setup_sky], ["world", _setup_world], ["walker and camera", _setup_walker_and_camera],
-			["stations", _setup_sites], ["kyrene", _setup_kyrene], ["towns", _setup_towns], ["plants and rocks", _setup_flora], ["host", _setup_hud], ["first view", _apply_initial_view]]:
+			["stations", _setup_sites], ["kyrene", _setup_kyrene], ["towns", _setup_towns], ["plants and rocks", _setup_flora], ["grass", _setup_grass], ["air", _setup_air], ["host", _setup_hud], ["first view", _apply_initial_view]]:
 		(st[1] as Callable).call()
 		var now := Time.get_ticks_msec()
 		steps.append([st[0], now - t])
@@ -372,6 +378,37 @@ func _setup_flora() -> void:
 		metrics["rocks"] = (rocks.get("stats") as Dictionary).duplicate()
 
 
+## THE SWARD (PLAN issue 8): Greater Xanadu's 3D grass over this region's cover, under the anchor. --no-grass
+func _setup_grass() -> void:
+	if not metrics.get("ground_loaded", false) or OS.get_cmdline_user_args().has("--no-grass"):
+		return
+	var t0 := Time.get_ticks_msec()
+	var town_rects: Array = kyrene.call("keep_rects") if kyrene != null else []
+	if towns != null:
+		town_rects.append_array(towns.call("keep_rects"))
+	sampler = SbSampler.new(region)
+	sampler.call("setup", metrics.get("pits", []), town_rects,
+		(sites.get("looks") as Dictionary).values() if sites != null else [])
+	grass = SbGrass.new()
+	grass.name = "Sward"
+	grass.set("parent_frame", true)
+	anchor.add_child(grass)
+	# (not bind(): its first build is on this thread; the sward's own _process builds on its workers)
+	grass.set("sampler", sampler)
+	grass.set("cam", cam)
+	metrics["grass"] = {"ms": Time.get_ticks_msec() - t0, "footprints": int((sampler.get("stats") as Dictionary)["footprints"])}
+
+
+## THE AIR (PLAN issues 7 and 9). --no-se-air: the look as it was set up
+func _setup_air() -> void:
+	if not metrics.get("ground_loaded", false) or sky == null or OS.get_cmdline_user_args().has("--no-se-air"):
+		return
+	air = SbAir.new()
+	air.name = "SeAir"
+	add_child(air)
+	air.call("setup", sky, xlook, look, region, sites)
+
+
 ## THE MAARS' MICROCLIMATE (the owner, 2026-12-22: the pits' floors "a lusher yellow/green ... a unique microclimate"). Each
 ## landform maar (sb_sites.gd pits) with its floor's height and the plain's round it (the median of 24 points at 1.7 rims), to
 ## the ground shader (its sward and oxidised rim) and the plants (sb_flora.gd: the floors' understory and alien grass)
@@ -548,6 +585,8 @@ func _process(dt: float) -> void:
 	if _gate_tick % 8 == 0 and sites != null:
 		gate_stats["SeStations"] = SiteGate.update(sites, anchor.to_local(cam.global_position))
 	var eye_s: Vector3 = region.call("local_to_scene", cam.global_position)
+	if air != null:
+		air.call("frame", dt, eye_s, cam.global_position, _under(eye_s))
 	region.call("update_local", cam.global_position, walker.global_position if walk_mode and walker != null else Vector3(INF, 0.0, 0.0))
 	if flora != null:
 		flora.call("update", eye_s)
@@ -558,6 +597,13 @@ func _process(dt: float) -> void:
 	if Engine.get_process_frames() % 30 == 0:
 		for k: String in (region.get("stats") as Dictionary).keys():
 			stats[k] = (region.get("stats") as Dictionary)[k]
+
+
+## the ground under a scene point, or the water over it
+func _under(p: Vector3) -> float:
+	var y := float(region.call("height_at", p.x, p.z))
+	var L: Dictionary = region.call("lake_at", p.x, p.z)
+	return y if L.is_empty() else maxf(y, float(L["level"]))
 
 
 ## a piece of Kyrene (sb_kyrene.gd) or a settlement (sb_towns.gd) where it was set down, scene frame; INF if it is not built
@@ -637,4 +683,6 @@ func _next_batch_job() -> void:
 	if walk_mode:
 		_place_walker(walker.global_position.x, walker.global_position.z)
 		cam.global_position = walker.global_position + Vector3(0.0, 1.62, 0.0)
+	if grass != null:
+		grass.call("rebuild_now", grass.call("_eye"))
 	_batch_wait = maxi(_batch_wait, 90)

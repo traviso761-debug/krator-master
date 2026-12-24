@@ -19,6 +19,24 @@ func _init() -> void:
 			idx_dir = a.split("=", true, 1)[1].trim_suffix("/") + "/"
 
 
+## THE RIVERS FROM THE AIR (PLAN issue 9): every river here is 6 m wide, so past FOAM_FAR its white water is under a pixel
+## and drew as dotted white lines over the land; it fades out with distance (water_flow.gdshader foam_far)
+const FOAM_FAR := 1400.0
+
+
+func _ribbon(parent: Node3D, name: String, line: Array, width: float, lift: float, shallow: Color, deep: Color, S: Dictionary = {}) -> void:
+	var n0 := parent.get_child_count()
+	super._ribbon(parent, name, line, width, lift, shallow, deep, S)
+	for i in range(n0, parent.get_child_count()):
+		var mi := parent.get_child(i) as MeshInstance3D
+		var mat := mi.material_override as ShaderMaterial if mi != null else null
+		if mat == null and mi != null and mi.mesh != null and mi.mesh.get_surface_count() > 0:
+			mat = mi.mesh.surface_get_material(0) as ShaderMaterial
+		if mat != null:
+			mat.set_shader_parameter("foam_far", FOAM_FAR)
+			stats["foam_far_ribbons"] = int(stats.get("foam_far_ribbons", 0)) + 1
+
+
 ## THE LAKES' SHEETS (2026-12-23: the grey diamond in the sky over Terraces). The shared index keys a lake by its id's first
 ## three parts ("xd.lake.<k>", its rows "xd.lake.<k>.<row>"); this bake names rows "se.lake.<tile i>.<tile j>.<n>"
 ## (bake_se_drawn.py), so that key lumped a whole column of tiles, every lake in it at whatever level, into one sheet drawn
