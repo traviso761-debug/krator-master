@@ -84,11 +84,13 @@ then in 10, where the arena's own odds (`arena_plan.gd` `STR`) give him 14. So i
 (2026-12-24, at the owner's word; `hit`, in its row in `kcombat_bestiary.gd`), and he wins 17 of those 40, or 53 of 140 with a hundred more.
 Its shell and its hit points are what they were, so a ridden one is as hard to kill.
 
-The champion's card against that beetle and a lizard is not the beetle's to mend: he wins 1 bout of those 40, 6 of 140 in all, where the
-odds give him 10 of 40 and the old clock gave him 17. He goes for the beetle, the nearer of the two, and is felled while he is still at its
-shell: against a beetle whose blows do no harm at all he wins none of 40. Two things would bring him near, neither of them done. One is a
-tougher champion, by somewhat less than from 70 to 95 (`thunderdome_arena.gd` `_skills`): at 95 he wins 45 of 140, and still loses his
-other two cards every time. The other is a lizard whose blows are three fifths as heavy: 11 of 40.
+The champion's card against that beetle and a lizard was not the beetle's to mend. He goes for the beetle, the nearer of the two, and is
+felled while he is still at its shell: he won 6 bouts of 140, where the odds give him 35, and none of 40 against a beetle whose blows did no
+harm at all. So he is tougher in the arena, 90 where he was 70 (the same day, at the owner's word; `thunderdome_arena.gd` `_skills`), and
+wins 31 of 140. More are drawn, 20 where it was 8: he breaks and outruns them more often. His other two cards he still loses every time.
+
+These counts are of 60 steps a second. With frames as long as a full house's the arena takes 20, and there he wins 12 of 60 (7 at a
+toughness of 70) and 24 never finish (12): not mended, see `arena/README.md`, "Bouts that never finish".
 
 What the captured motion still adds: feet that hold to under half a centimetre and lie on the ground as it slopes, gaits blended with the
 speed and not switched, a lean into turns and stops, and heels that come down. (The walk clip carries each bearing heel 8 to 9 cm up, on

@@ -10,6 +10,7 @@ own; putting it in a town is the owner's choice.
 | `thunderdome_arena.gd` / `.tscn` | the scene: the building from the post-apoc pack with its old stands cut out, the new stands, stairs, box and banners, the gate rigs, the stage pieces on their sledges and their hands, the bouts on the combat engine, the attendants who drag the fallen off, the crowd on the shared pool |
 | `krator/sim/town/ktown_walk.gd` | the shared walk graph (RECONCILE step 5, the recon-walk session's file, taken as it stood: on a merge take theirs) |
 | `tests/arena/thunderdome_timetable_test.gd` | headless: the timetable, the stage swaps, the crowd's walk and the sight lines; `'--' --scene` also runs the scene's director for a session |
+| `tests/arena/arena_cards_test.gd` | headless: the two cards with the shell beetle fought out on the combat engine, 24 bouts of each with the scene's own marks and skills: neither side walks over the other. Needs the git-ignored `data/characters/pieces/mpfb_male` |
 
 ## Run
 
@@ -18,6 +19,7 @@ godot --path godot res://thunderdome_arena.tscn                         # keys 1
 godot --path godot res://thunderdome_arena.tscn -- --cam=seat --shots=shots/td --at=30,70,95
 godot --path godot res://thunderdome_arena.tscn -- --cam=floor --perf=10 --perf-at=75
 godot --headless --path godot --script res://tests/arena/thunderdome_timetable_test.gd
+godot --headless --path godot --script res://tests/arena/arena_cards_test.gd
 ```
 
 Every run takes a lane (`python tools/harness.py lock --lane auto ...`; shots and perf on `--lane rtx`).
@@ -84,6 +86,19 @@ world metres, double-sided, the wires antialiased near and at their true density
 the cage is see-through from the floor, the seats and the box, and a fine screen from far off. The kit's pit discs come
 out of the pack a dark green ground; they are cut with the stands and the scene lays the kit's sand (0xd8c088) in their
 place, flush with the floor.
+
+## Not mended: the pit does not hold its fighters
+
+Nothing in a bout stops a fighter at the pit wall (10.9 m from the middle). Fought out headless at 60 steps a second, ten bouts of each card
+(2026-12-24), someone still up went past it in 29 of 80, most of them one who broke and ran, to about 18 m. It was so before the fight's
+clock was put right that day (26 of 80).
+
+**Bouts that never finish.** A man strikes the shell beetle from 1.5 m or nearer; it strikes him from 1.6 m or farther. So it gives ground
+and he follows, both at a walk. At 36 steps a second and more one of them soon gets a blow in. At 30 and fewer they can go on so, never
+striking, until the 75 s are up and they are 110 m away: 35 of 40 bouts of one blade against the beetle were still open then at 30 steps a
+second, 18 of 40 at 20. The scene takes at most 0.05 s a frame, so frames of 77 to 80 ms (a full house on its feet, below) make 20 steps to
+the fight's second. What wants changing is how a fighter steps back (`krator/combat/kcombat_ai.gd`, `TOO_CLOSE`), which every fight in the
+game shares.
 
 ## Frame cost
 

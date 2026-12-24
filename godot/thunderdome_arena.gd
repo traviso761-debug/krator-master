@@ -909,7 +909,8 @@ func _on_fighter_down(_m: Node3D, _by: Node3D, _z: String) -> void:
 static func _skills(kind: String) -> Dictionary:
 	match kind:
 		"champion":
-			return {"melee_atk": 72.0, "melee_def": 66.0, "dodge": 55.0, "toughness": 70.0, "strength": 70.0}
+			# (at 90 he beats the beetle and the lizard about as often as the plan's STR says, 25 bouts in 100; at 70 it was 4)
+			return {"melee_atk": 72.0, "melee_def": 66.0, "dodge": 55.0, "toughness": 90.0, "strength": 70.0}
 		"unarmed":
 			return {"melee_atk": 28.0, "melee_def": 22.0, "dodge": 35.0, "toughness": 35.0, "strength": 45.0}
 		"netter":
