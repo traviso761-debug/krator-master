@@ -46,8 +46,8 @@ biome is where. A new biome is a new row, never a new block in the shader. It is
 
 Each biome shares its ground among a floor, patches, hollows, slopes, scree, rock, high ground and grass, by slope, height, hollows and
 rain. Near the eye a pixel draws the two soils that matter most there, and its rock from one side; where they overlap the higher relief
-shows. Where a stone is smaller than a pixel they lie in ragged drifts instead, some forty metres long and frayed down to one, each soil still
-on its share of the ground: mixed there by their shares they looked airbrushed. Past 600 m each soil is its mean colour. Changing a
+shows. Where a stone is smaller than a pixel they lie in ragged drifts instead, some forty metres long, frayed down to a metre and near the
+eye to 0.3 m, each soil still on its share of the ground: mixed there by their shares they looked airbrushed. Past 600 m each soil is its mean colour. Changing a
 colour, a soil, a share or a height needs no bake. Changing a border or an outline does.
 
 **Cliffs take the light in steps.** A row picks one of three builds for its rock. *Bedded*: hard beds stand out as ledges, soft ones slope
