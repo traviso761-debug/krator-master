@@ -1456,29 +1456,29 @@ static func _uses(c: Dictionary) -> void:
 			var sim: Object = host.get("sim")
 			if sim != null and sim.has_method("hush"):
 				sim.call("hush", 5.0)
-			host.call("toast", "They have found you", "Every mirror on the roof, all at once. Behind you, on every floor, whatever was moving has stopped. Under the cloud a city is looking up at a mask.", 10.0)
+			host.call("toast", "They have found me", "Every mirror on the roof, all at once. Behind me, on every floor, whatever was moving has stopped. Under the cloud a city is looking up at a mask.", 10.0)
 		if t > 23.5:
 			st["t"] = -1.0
 			set_.call(0.0)
 			if bool(st["show"]):
-				host.call("toast", "That was all of it", "The light goes back down the well. Nobody will ask who it was. Nobody ever has.", 9.0)
+				host.call("toast", "That was all of it", "The light has gone back down the well. Nobody will ask who it was. By tonight it will lie on my desk: “an Elder, seen standing”. I shall pass it.", 9.0)
 			else:
-				host.call("toast", "It is noon again", "Two of the gardeners have turned it back between them. They have not looked at you, either of them.", 8.0))
+				host.call("toast", "It is noon again", "Two of the gardeners have turned it back between them. They did not look at me, either of them.", 8.0))
 	var be_seen := func(_c: Dictionary) -> bool:
 		if float(st["t"]) >= 0.0:
 			return true
 		if not bool(host.call("has", "mask")):
-			host.call("toast", "Nothing turns", "Somebody is expected here at noon today, and is expected to have a face of porcelain. You are taken for one of the gardeners.", 8.0)
+			host.call("toast", "Nothing turns", "Somebody is expected here at noon today, and is expected to have a face of porcelain. I was taken for one of the gardeners.", 8.0)
 			return true
 		st["t"] = 0.0
 		st["show"] = true
 		st["told"] = false
 		host.call("set_flag", "seen", true)
 		host.call("sound", "choir", z.transform * Vector3(20, 6, 40), 1.0)
-		host.call("toast", "You stand on the last of the white stone", "It is noon, on the shortest day. A long way behind you something heavy has begun to turn.", 6.0)
+		host.call("toast", "The last of the white stone", "It is noon, on the shortest day. A long way behind me something heavy has begun to turn.", 6.0)
 		return true
 	z.set_meta("show", be_seen)
-	z.call("use", Vector3(0, 1.0, WZ + 0.9), "Let yourself be seen", be_seen, {"sub": "It has gone on for as long as anyone can walk on it, and stops", "reach": 2.2, "until": func() -> bool: return float(st["t"]) >= 0.0})
+	z.call("use", Vector3(0, 1.0, WZ + 0.9), "Stand where it ends", be_seen, {"sub": "It has gone on for as long as anyone can walk on it, and stops", "reach": 2.2, "until": func() -> bool: return float(st["t"]) >= 0.0})
 	var turn := func(_c: Dictionary) -> bool:
 		if float(st["t"]) >= 0.0:
 			return true
@@ -1486,7 +1486,7 @@ static func _uses(c: Dictionary) -> void:
 		st["show"] = false
 		host.call("set_flag", "sunfall_turned", true)
 		host.call("sound", "choir", z.transform * Vector3(0, 6, 40), 1.0)
-		host.call("toast", "You put your weight on the wheel", "Twenty-four mirrors look away. Two hundred and ten metres down, a square full of people looks up.", 9.0)
+		host.call("toast", "I put my weight on the wheel", "Twenty-four mirrors look away. Two hundred and ten metres down, a square full of people looks up.", 9.0)
 		return true
 	z.set_meta("ring", turn)
 	z.call("use", Vector3(0.0, 1.0, 33.6), "Look into the mirror", func(_c: Dictionary) -> bool:
@@ -1494,23 +1494,23 @@ static func _uses(c: Dictionary) -> void:
 		return true, {"sub": "It has been taken down, and will be put back before noon", "reach": 2.3})
 	z.call("use", WHEEL + Vector3(0, 1.1, -1.5), "Turn the wheel", turn, {"sub": "Every mirror in the choir is on it. One hand is enough", "reach": 2.8, "until": func() -> bool: return float(st["t"]) >= 0.0})
 	z.call("use", Vector3(-15.0, 1.1, -47.0), "Read the table", func(_c: Dictionary) -> bool:
-		host.call("toast", "What can be seen from here", "The six Ministries, by their spires; the mountains, by number. The bronze is worn in one place only: under the cloud, where the city is.", 10.0)
+		host.call("toast", "What can be seen from here", "The six Ministries, by their spires; the mountains, by number. The bronze is worn in one place only: under the cloud, where the city is. So they do look.", 10.0)
 		return true, {"sub": "Bronze, a hand high, and warm on the side toward the sun", "reach": 2.6})
 	for s: float in [-1.0, 1.0]:
 		z.call("use", Vector3(s * 5.6, 1.5, NZ + 1.4), "Look through the ancestor's eyes", func(_c: Dictionary) -> bool:
-			host.call("toast", "You put your face to the bronze", "The eyes are shut. That, it seems, is the view.", 7.0)
-			return true, {"sub": "It has been set at exactly your height. It is always exactly your height", "reach": 1.9})
+			host.call("toast", "I put my face to the bronze", "The eyes are shut. That, it seems, is the view.", 7.0)
+			return true, {"sub": "It has been set at exactly my height. It is always exactly one's height", "reach": 1.9})
 	z.call("use", fr(3) * Vector3(0.0, 1.0, -29.4), "Take a leaf of the tea", func(_c: Dictionary) -> bool:
 		host.call("set_flag", "tea_leaf", true)
-		host.call("toast", "Cold, and then bitter", "It is weighed every spring to the gram. Somebody will be asked about this.", 7.0)
+		host.call("toast", "Cold, and then bitter", "It is weighed every spring to the gram. Somebody will be asked about this, and I know who does the asking.", 7.0)
 		return true, {"sub": "The Administration's own", "reach": 2.2})
 	z.call("use", fr(TEA_F) * Vector3(TEA.x, 0.45, -TEA.y), "Unfold the bird", func(_c: Dictionary) -> bool:
 		host.call("set_flag", "bird_read", true)
-		host.call("toast", "“May those who grow the tea drink it?”", "Eleven seals, and no answer in any of them. Underneath, in a round hand that has not yet learned to join its letters: Yes.", 11.0)
+		host.call("toast", "“May those who grow the tea drink it?”", "Eleven seals, one of them mine, and no answer in any. Underneath, in a round hand, each letter standing by itself: yes. I know now where I have seen that hand before. It is on sheet nine." + (" Nine over the window, one on the chair, and this. I have been carrying a number about with me since the Register, and it has come out." if host.call("has", "birds") and host.call("has", "bird_chair") else ""), 11.0)
 		return true, {"sub": "It is under the foot of the pot, where the wind cannot have it", "reach": 2.3})
 	var az := float(c["away"]) - deg_to_rad(7.5)
-	z.call("use", Vector3(cos(az), 0.0, sin(az)) * 50.6 + Vector3(0, 1.4, 0), "Look for yourself in it", func(_c: Dictionary) -> bool:
-		host.call("toast", "Sky, seven times over", "Each piece is a different blue. It is set to look at the sun and at the crown, and at nothing lower: you would have to be carried up here on somebody's shoulders.", 10.0)
+	z.call("use", Vector3(cos(az), 0.0, sin(az)) * 50.6 + Vector3(0, 1.4, 0), "Look into the mirrors", func(_c: Dictionary) -> bool:
+		host.call("toast", "Sky, seven times over", "Each piece is a different blue. It is set to look at the sun and at the crown, and at nothing lower: one would have to be carried up here on somebody's shoulders.", 10.0)
 		return true, {"sub": "Seven mirrors in one frame, each trimmed by hand", "reach": 3.0})
 	for a: float in [-PI / 3.0, PI]:
 		var out := Vector3(cos(a), 0.0, sin(a))
@@ -1519,4 +1519,4 @@ static func _uses(c: Dictionary) -> void:
 	# the head of the terrace's stair, and the back of the mirror that stands there
 	z.call("use", Vector3(cos(c["away"]), 0.0, sin(c["away"])) * (R2 - 0.05) + Vector3(0, TER + 1.2, 0), "Lay a hand on its back", func(_c: Dictionary) -> bool:
 		host.call("toast", "Cold", "The other side of it is holding the sun. Through the bronze comes a slow ticking, as of a ship at anchor: the metal, growing on one side and not on the other.", 11.0)
-		return true, {"sub": "From up here the whole choir has its back to you", "reach": 2.4})
+		return true, {"sub": "From up here one sees the whole choir from behind", "reach": 2.4})

@@ -311,7 +311,7 @@ static func _round(k: Kit, z: Node3D) -> void:
 			k.pop()
 	z.call("figure", "res://data/statues/eternian/et_statue_orans_gold.glb", Vector3(c.x, 1.15, c.y), PI, 4.5, {"solid": false, "body": "hd.b", "foot": "blk"})
 	z.call("use", Vector3(0, 1.2, RC + 1.9), "Look up", func(_c: Dictionary) -> bool:
-		host.call("toast", "She has her back to you", "Everybody meets her that way. She went first, before there was a gallery, and it was built up to her from behind.", 9.0)
+		host.call("toast", "She has her back turned", "Everybody meets her that way. She went first, before there was a gallery, and it was built up to her from behind.", 9.0)
 		return true, {"sub": "One has to go round her", "reach": 2.8})
 
 
@@ -340,11 +340,11 @@ static func _fresh(k: Kit, z: Node3D) -> void:
 		k.bx("musl", -0.24 + 0.012 * q, 1.22 + 0.035 * q, -0.66, 0.24 - 0.01 * q, 1.253 + 0.035 * q, -0.34, 0.012, "b")
 	k.pop()
 	z.call("use", Vector3(3.6, 1.0, zz), "Read the plate", func(_c: Dictionary) -> bool:
-		host.call("toast", "It has already been cut", "The plate is new, and the letters in it are sharp. It is a number and not a name. You know the number: it is on the paper in your sleeve.", 10.0)
+		host.call("toast", "It has already been cut", "The plate is new, and the letters in it are sharp. It is a number and not a name. I know the number. It is on the paper in my sleeve.", 10.0)
 		return true, {"sub": "The niche is empty. A cloth is folded on the plinth", "reach": 2.8})
 	z.call("use", Vector3(-3.4, 1.0, bay_z(TALL[1])), "Bow", func(_c: Dictionary) -> bool:
 		host.call("bow")
-		host.call("toast", "You bow", "The lamp over its head stays lit a little longer than the others did.", 6.0)
+		host.call("toast", "I bowed", "The lamp over its head stayed lit a little longer than the others had. It is the first time today that I have bowed to one of them and known what for.", 6.0)
 		return true, {"sub": "Two metres and a half of a person of no height at all", "reach": 2.8})
 
 

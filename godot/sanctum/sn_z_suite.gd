@@ -247,6 +247,10 @@ static func _ante(c: Dictionary) -> void:
 				k.put(Parts.mask(k, "obs"), _at(c, -HX - 0.285, 1.62 + 0.80 * r, -2.36 - 0.455 * q, 1.0) * Transform3D(Basis.from_scale(Vector3(0.16, 0.12, 0.3)), Vector3.ZERO))
 				continue
 			k.put(Parts.mask(k, "mask"), _at(c, -HX - 0.285, 1.62 + 0.80 * r, -2.36 - 0.455 * q, 1.0))
+	# (and under them, at the height of a grown person's hip, two dozen for the cloaks: somebody a metre tall wished to hand them down)
+	_b(c, "wood", -HX, 0.885, -5.64, -HX + 0.024, 0.985, -2.26, 0.007, "w")
+	for j in 24:
+		k.put(_low_peg(k), _at(c, -HX + 0.024, 0.93, -2.37 - 0.1375 * j, 1.0))
 	_b(c, "brz", -HX - 0.02, 4.02, -5.6, -HX + 0.20, 4.10, -2.3, 0.01)
 	_b(c, _g(c, 0), -HX + 0.05, 4.005, -5.5, -HX + 0.15, 4.02, -2.4, 0.0, "t")
 	_b(c, _g(c, 0), -HX - 0.26, 2.735, -7.10, -HX - 0.16, 2.750, -6.34, 0.0, "t")      # (in the head of the niche the steward waits in: there stood a crown, and under it nothing)
@@ -304,6 +308,16 @@ static func _ante(c: Dictionary) -> void:
 	for x: float in [-3.1, 3.1]:
 		_piece(c, "eternian_court_gallery_bench", Vector3(x, 0, -7.08), 0.0, Vector3(1.8, 0.5, 0.5))
 	z.call("bronze", "AudienceDoor", k.at(Vector3(0, 0, -8.0)), 2.4, 4.4, _leaves(c, -8.0))
+
+
+static func _low_peg(k: Kit) -> String:
+	if k.has_part("peg_low"):
+		return "peg_low"
+	var p := k.part("peg_low", 14.0)
+	p.lathe_z("brass", Vector3.ZERO, 0.015, 0.005, 12)
+	p.tube("brass", PackedVector3Array([Vector3(0, 0, 0.004), Vector3(0, 0.004, 0.058)]), 0.0055, 7)
+	p.ball("brass", Vector3(0, 0.005, 0.062), 0.0095, 8)
+	return "peg_low"
 
 
 static func _peg(k: Kit) -> String:
@@ -875,7 +889,7 @@ static func _nest(c: Dictionary) -> void:
 		k.pop()
 		yy += float(q[3])
 	k.pop()
-	# the birds
+	# the birds, nine of them. (The Register has eleven empty hooks. One is on the chair across the solar, and one under the pot in the tea garden)
 	var g := RandomNumberGenerator.new()
 	g.seed = 909
 	var ax := Vector3(5.62 * m, 0, NEST)
@@ -883,13 +897,14 @@ static func _nest(c: Dictionary) -> void:
 	var turning: Array = []
 	for j in 5:
 		var q := Kit.new()
-		var r: float = [0.46, 0.40, 0.47, 0.38, 0.30][j]
+		var r: float = [0.46, 0.40, 0.47, 0.38, 0.0][j]
 		var y: float = [6.25, 5.30, 4.40, 3.52, 2.72][j]
-		q.tube("brass", PackedVector3Array([Vector3(-r, -0.02, 0), Vector3(0, 0.012, 0), Vector3(r, -0.02, 0)]), 0.0024, 5, true)
-		for i in (3 if j < 4 else 2):
-			var x: float = [-r, r, r * 0.15][i] if j < 4 else [-r, r][i]
-			var dn := g.randf_range(0.16, 0.30) + (0.22 if i == 2 else 0.0)
-			q.tube("parch", PackedVector3Array([Vector3(x, -0.02, 0), Vector3(x, -dn, 0)]), 0.0011, 3)
+		if r > 0.0:
+			q.tube("brass", PackedVector3Array([Vector3(-r, -0.02, 0), Vector3(0, 0.012, 0), Vector3(r, -0.02, 0)]), 0.0024, 5, true)
+		for i in (2 if r > 0.0 else 1):      # (and the last at the end of the cord, by itself)
+			var x: float = [-r, r][i]
+			var dn := g.randf_range(0.16, 0.42) if r > 0.0 else 0.12
+			q.tube("parch", PackedVector3Array([Vector3(x, -0.02 if r > 0.0 else 0.0, 0), Vector3(x, -dn, 0)]), 0.0011, 3)
 			q.push(Transform3D(Basis(Vector3.UP, g.randf() * TAU) * Basis(Vector3.BACK, g.randf_range(-0.2, 0.2)).scaled(Vector3.ONE * g.randf_range(0.9, 1.15)), Vector3(x, -dn, 0)))
 			Parts.bird(q, "bird")
 			q.pop()
@@ -904,10 +919,11 @@ static func _nest(c: Dictionary) -> void:
 		for q: Array in turning:
 			(q[0] as Node3D).rotation.y = float(q[1]) + float(st["t"]) * float(q[2]) + 0.7 * sin(float(st["t"]) * 0.21 + float(q[3])))
 	z.call("use", Vector3(4.75 * m, 1.75, NEST), "Unfold one", func(_c: Dictionary) -> bool:
-		host.call("toast", "It is a petition", "\"My grandmother is not in the Register. Could she be put back?\" And under it in pencil, in a round hand: Yes. You unfold the next one. Yes. They are all yes.", 13.0)
-		return true, {"sub": "Paper birds, hung where the sun is", "reach": 2.6})
+		host.call("set_flag", "birds", true)
+		host.call("toast", "It is a petition", "“My grandmother is not in the Register. Could she be put back?” Underneath, in pencil, there is one word, in the letters that we are not taught. There are two words of theirs which every clerk knows by sight, and has never admitted to knowing. One of them stands under everything that is refused. This is the other. It stands under all nine.", 13.0)
+		return true, {"sub": "Nine paper birds, hung where the sun is", "reach": 2.6, "box": [5.0, 2.25, -53.4, 6.3, 7.35, -52.1]})
 	z.call("use", Vector3(-4.45 * m, 1.45, -51.8), "Run a hand along the backs", func(_c: Dictionary) -> bool:
-		host.call("toast", "Up to here", "Below your chest every spine is cracked. Above it not one of them has been opened. It is as high as somebody of nine can reach.", 9.0)
+		host.call("toast", "Up to here", "Below my chest every spine is cracked. Above it not one of them has been opened. It is as high as somebody of nine can reach. At that age, I suppose, one is given reports instead.", 9.0)
 		return true, {"sub": "Four thousand books, dusted every morning", "reach": 2.6})
 
 
@@ -1710,53 +1726,54 @@ static func _uses(c: Dictionary) -> void:
 	var m: float = c["m"]
 	var held: bool = c["held"]
 	var host: Node = z.get("host")
-	z.call("use", Vector3(-m * 4.8, 1.7, -3.95), "Look for your own", func(_c: Dictionary) -> bool:
+	z.call("use", Vector3(-m * 4.8, 1.7, -3.95), "Look along the pegs" if held else "Look along the faces", func(_c: Dictionary) -> bool:
 		if held:
-			host.call("toast", "Twenty-four bare pegs", "Behind each of them the velvet is clean, in the shape of a face. They went out on one morning, all twenty-four, to look for somebody; and they were wearing what they were looking for.", 10.0)
+			host.call("toast", "Twenty-four bare pegs", "Behind each of them the velvet is clean, in the shape of a face. They went out on one morning, all twenty-four, to look for somebody; and they were wearing what they were looking for. It reached my desk as twenty-four pairs of winter boots. I queried the boots.", 10.0)
 		else:
-			host.call("toast", "Twenty-three are the same face", "The proxies of this suite all wear their Heir's. The one empty peg is at your height.", 8.0)
-		return true, {"sub": "Twenty-four pegs", "reach": 3.0})
+			host.call("toast", "Twenty-three are the same face", "The proxies of this suite all wear their Heir's, and so there it hangs, twenty-three times. It is a young face. One peg is empty, and it is at my height. I stood before it for longer than I had meant to.", 8.0)
+		return true, {"sub": "Twenty-four pegs", "reach": 3.0, "box": [minf(-m * 5.36, -m * 4.90), 1.30, -5.75, maxf(-m * 5.36, -m * 4.90), 3.65, -2.15]})
 	z.call("use", Vector3(0, 1.1, -14.7), "Address the Heir", func(_c: Dictionary) -> bool:
 		if held and not host.call("has", "held_awake"):
 			host.call("toast", "Nobody", "The screen stands open. Behind the chair there is a door that has been tied shut, and there is light under it.", 7.0)
 		else:
-			host.call("toast", "\"It is in hand.\"", ("What the lamp throws on the stone is a chair. The voice is kind all the same, and comes from everywhere." if held else "The voice is kind and comes from everywhere. The giant on the stone has not moved.") + " It has been in hand for eleven years.", 9.0)
+			host.call("toast", "“It is in hand.”", "What the lamp throws on the stone is a chair. The voice is kind all the same, and comes from everywhere. It has been in hand for eleven years, whatever it is." if held else "The voice is kind, and comes from everywhere. The giant on the stone did not move. I had not asked for anything.", 9.0)
 		return true, {"sub": "One kneels, and looks at the lower edge of the screen", "reach": 2.8})
 	z.call("use", Vector3(0, 1.45, GIANT_Z + 0.5), "Look at the giant", func(_c: Dictionary) -> bool:
 		if held and host.call("has", "held_awake"):
-			host.call("toast", "Nobody is on it", "A chair, and on the seat a bird folded out of a petition, no longer than your hand. On the floor behind it there is a lamp. There was never any more to the giant than that, and here they have not troubled to pretend.", 11.0)
+			host.call("set_flag", "bird_chair", true)
+			host.call("toast", "Nobody is on it", "A chair, and on the seat a bird folded out of a petition, no longer than my hand. On the floor behind it there is a lamp. There was never any more to the giant than that, and here they have not troubled to pretend. I left the bird folded. It had not been put there for me.", 11.0)
 			return true
-		host.call("toast", "Nobody is in it", "A robe on a frame, two gloves, a face. On the floor behind it there is a lamp. You put a hand up one of the sleeves, and there is nothing in there as far as the elbow." if not held else "Under the sheet there is a chair. There is something on the seat, too small to be a cushion.", 9.0)
+		host.call("toast", "Nobody is in it", "A robe on a frame, two gloves, a face. On the floor behind it there is a lamp. I put a hand up one of the sleeves, and there is nothing in there as far as the elbow. The frame is one of ours. I passed it as “clothes-horse, large”." if not held else "Under the sheet there is a chair. There is something on the seat, too small to be a cushion.", 9.0)
 		return true, {"sub": "It is this high", "reach": 2.6})
 	if held:
 		z.call("use", Vector3(0.18, 1.2, -24.9), "Look through the keyhole", func(_c: Dictionary) -> bool:
 			host.call("toast", "One lamp", "It burns at the far end of a gallery, in front of one covered head. There is oil in a lamp like that for a single night. The oldest of the ribbons is eleven years old.", 11.0)
 			return true, {"sub": "Eleven ribbons through the handles: ten of them yellowed, one white", "reach": 2.4})
 		z.call("use", Vector3(-12.85 * m, 0.9, CHAIR), "Read the letter", func(_c: Dictionary) -> bool:
-			host.call("toast", "To whoever opens this", "\"The suite is ready.\" It is dated the day after the Heir left, and every day since; this is the last of four thousand. Whoever puts it here each morning sits down to look at the tree. The seat is worn.", 11.0)
+			host.call("toast", "To whoever opens this", "“The suite is ready.” It is dated the day after the Heir left, and every day since; this is the last of four thousand. Whoever puts it here each morning sits down to look at the tree. The seat is worn.", 11.0)
 			return true, {"sub": "One chair, with its back to where the bed was", "reach": 2.4})
 		z.call("use", Vector3(-17.0 * m, 1.3, -20.5), "Look at the stand", func(_c: Dictionary) -> bool:
 			host.call("toast", "The only thing that was taken", "The rug has been rolled up and numbered, and the bed, and the curtains. What hung here was gone before anybody came to put it away. It would have fitted somebody nine years old.", 10.0)
 			return true, {"sub": "A stand for a small robe", "reach": 2.8})
 		return
 	z.call("use", Vector3(VC.x - 2.9 * m, 1.0, VC.y + 1.7), "Look along the stands", func(_c: Dictionary) -> bool:
-		host.call("toast", "Eight birthdays", "Every stand is as high as somebody's eyes were that year. The glass is wider each time, and each time a shade darker. The ninth is on the steps.", 10.0)
-		return true, {"sub": "The first would sit on your hip", "reach": 2.8})
+		host.call("toast", "Eight birthdays", "Every stand is as high as somebody's eyes were that year. The glass is wider each time, and each time a shade darker. I bent down to the first. It is the colour of honey, and through it the room looks as one would wish it to. The ninth is on the steps.", 10.0)
+		return true, {"sub": "The first comes up to my hip", "reach": 2.8})
 	z.call("use", Vector3(VC.x, 1.6, VC.y), "Look through the visor", func(_c: Dictionary) -> bool:
 		host.call("set_flag", "visor", not bool(host.call("has", "visor")))
-		host.call("toast", "Behind the glass" if host.call("has", "visor") else "You take it off", "Everybody in the building is a number and a colour of light. The ones without a number are not shown." if host.call("has", "visor") else "They are there again.", 8.0)
+		host.call("toast", "Behind the glass" if host.call("has", "visor") else "Without it", "Everybody in the building is a number and a colour of light. The ones without a number are not shown. I looked down at my own hands, and they were not there." if host.call("has", "visor") else "They are there again, and so are my hands.", 8.0)
 		return true, {"sub": "It has been made for one head", "reach": 2.6})
 	z.call("use", Vector3(-17.0, 1.3, -20.5), "Look at the robe", func(_c: Dictionary) -> bool:
-		host.call("toast", "Cut for somebody nine years old", "It was pressed this morning. It has been pressed every morning for eleven years.", 8.0)
+		host.call("toast", "Cut for somebody nine years old", "It was pressed this morning, as it has been every morning for eleven years. Under the iron the cloth has grown so thin that one can see the stand through it.", 8.0)
 		return true, {"sub": "It is the smallest thing in the suite", "reach": 2.8})
 	z.call("use", Vector3(-15.86, 1.0, -10.2), "Lay a hand on it", func(_c: Dictionary) -> bool:
 		host.call("toast", "It is warm", "The great bed is made every morning, and nobody has had to unmake it. On the hook is the twenty-fourth face. Whoever slept here has gone out without it.", 10.0)
 		return true, {"sub": "An ancestors' ward bed, in a room that is on no plan", "reach": 2.6})
 	z.call("use", Vector3(m * 0.55, 1.0, -51.4), "Read the letter", func(_c: Dictionary) -> bool:
-		host.call("toast", "To the occupant", "\"Honoured Heir: the petition you sent us in your ninth year is in hand.\" It is signed by this suite's own proxy.", 10.0)
+		host.call("toast", "To the occupant", "“Honoured Heir: the petition you sent us in your ninth year is in hand.” It is signed by this suite's own proxy. So they answer one another in the same way. I had always thought that it was only us.", 10.0)
 		return true, {"sub": "The capsule beside it has not been opened", "reach": 2.6})
-	z.call("use", Vector3(m * 0.55, 1.1, -53.0), "Find where you are", func(_c: Dictionary) -> bool:
-		host.call("toast", "One to six hundred and forty", "One window is lit, the size of a grain, two thirds of the way up the north-east point. The rest is dark, which is not a mistake of the model's.", 8.0)
+	z.call("use", Vector3(m * 0.55, 1.1, -53.0), "Look at the model", func(_c: Dictionary) -> bool:
+		host.call("toast", "One to six hundred and forty", "One window is lit, the size of a grain, two thirds of the way up the north-east point. The rest is dark, which is not a mistake of the model's. I looked for my own window, out beyond the edge of the table, and found that I was looking at the floor.", 8.0)
 		return true, {"sub": "The Sanctum, in alabaster", "reach": 2.4})
 
 
@@ -1860,12 +1877,12 @@ static func _held(c: Dictionary) -> void:
 	k.pop()
 	var ring := func(_c: Dictionary) -> bool:
 		if float(st["t"]) >= 0.0:
-			host.call("toast", "\"Welcome home.\"", "The steward bows to exactly the depth it bowed eleven years ago. It does not seem to have looked at your face." if float(st["t"]) > 6.0 else "Somewhere behind the panelling, a great many small things are starting.", 8.0)
+			host.call("toast", "“Welcome home.”", "The steward bows to exactly the depth to which it bowed eleven years ago. I said that there had been a mistake. It bowed again." if float(st["t"]) > 6.0 else "Somewhere behind the panelling, a great many small things are starting.", 8.0)
 			return true
 		st["t"] = 0.0
 		host.call("set_flag", "held_awake", true)
 		host.call("sound", "bell", (z as Node3D).transform * Vector3(-m * 4.9, 1.4, -2.0), 1.0)
-		host.call("toast", "You ring", "For a moment nothing happens. Then something in the wall lifts its head.", 6.0)
+		host.call("toast", "I rang", "For a moment nothing happened. Then something in the wall lifted its head.", 6.0)
 		return true
 	z.call("use", Vector3(-m * 4.8, 1.35, -2.0), "Ring for the steward", ring, {"sub": "A porcelain pull. It has not been touched in eleven years", "reach": 2.6})
 	z.set_meta("ring", ring)

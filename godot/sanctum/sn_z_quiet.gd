@@ -371,7 +371,7 @@ static func _sleeper(k: Kit, z: Node3D, at: Vector3) -> void:
 	a["bow"] = 0.9
 	(a["head"] as Node3D).rotation = Vector3(0.40, 0.0, 0.0)
 	z.call("use", at + Vector3(0.75, 0.9, 0.0), "Listen", func(_c: Dictionary) -> bool:
-		host.call("toast", "Four breaths a minute", "The silk comes up out of the water, and the water closes over it again. The servitor does not look round. It appears to have decided that you are a draught.", 10.0)
+		host.call("toast", "Four breaths a minute", "The silk comes up out of the water, and the water closes over it again. The servitor did not look round. It appears to have decided that I am a draught.", 10.0)
 		return true, {"sub": "The face is the one on the seals. The hands are the Refuge's work", "reach": 2.6})
 
 
@@ -403,13 +403,13 @@ static func _post(k: Kit, z: Node3D) -> void:
 		p += Vector3(-0.22, -0.135, 0.0) * s2
 		var sway := (1.0 - f) * sin(f * 11.0)
 		n.transform = Transform3D(Basis(Vector3(0, 0, 1), 0.52 * f + 0.7 * sway) * Basis(Vector3(1, 0, 0), 0.5 * (1.0 - f) * cos(f * 9.0)) * Basis(Vector3.UP, h * 5.0 + 2.2 * f), p + Vector3(0, 0.018, 0)))
-	z.call("use", Vector3(4.2, 0.7, 5.9), "Find your own", func(_c: Dictionary) -> bool:
+	z.call("use", Vector3(4.2, 0.7, 5.9), "Look through the letters", func(_c: Dictionary) -> bool:
 		if not host.call("has", "tally"):
-			host.call("toast", "There is none of yours", "You asked for nothing. Every one of the others did. No seal in the heap has been broken.", 10.0)
+			host.call("toast", "There is none of mine", "I asked for nothing. Every one of the others did. No seal in the heap has been broken.", 10.0)
 			return true
 		host.call("set_flag", "found_petition", true)
 		var f: Array = Petitions.FORMS[int(host.call("flag", "petition", 9))]
-		host.call("toast", "It is on the top", "Number %s: the form %s, in your own hand. It got here before you did. The seal has not been broken. None of them has been." % [Petitions.TALLY, f[2]], 13.0)
+		host.call("toast", "It is on the top", "Number %s: the form %s, in my own hand. It got here before I did. The seal has not been broken. None of them has been." % [Petitions.TALLY, f[2]], 13.0)
 		return true, {"sub": "Four thousand of the State's letters, as they fell", "reach": 3.0})
 
 
@@ -498,10 +498,10 @@ static func _proxy(k: Kit, z: Node3D) -> void:
 		host.call("set_flag", "proxy", true)
 		host.call("wear_mask", true)
 		hung.visible = false
-		host.call("toast", "It fits", "From here on you are whoever lives in this room. The State has forty years of letters in your hand.", 9.0)
+		host.call("toast", "It fits", "From here on I am whoever lives in this room. For forty years the State has had letters from me, in a good, plain hand. I have answered them.", 9.0)
 		return true, {"sub": "White, and shut. It is the face in the water", "reach": 2.6, "until": func() -> bool: return bool(host.call("has", "proxy"))})
 	z.call("use", (F.call(0, 0.9, 0.0, 1.0) as Transform3D).origin, "Read what is on the desk", func(_c: Dictionary) -> bool:
-		host.call("toast", "A fair copy", "\"The Heir thanks you for your patience. The matter is in hand.\" There are nine of these, and a place for a name on each. The ink on the last is wet.", 11.0)
+		host.call("toast", "A fair copy", "“The Heir thanks you for your patience. The matter is in hand.” There are nine of these, with a place for a name on each. The ink on the last is still wet, and the name on it is mine. I wrote to them once, by mistake, in my first year. I had asked whether one gets used to it.", 11.0)
 		return true, {"sub": "A good, plain hand", "reach": 2.4})
 
 
@@ -638,7 +638,7 @@ static func _way(k: Kit, z: Node3D) -> void:
 	var din := D - Vector3(DN.x, 0, DN.y) * 0.9
 	z.call("use", din + Vector3(0, 1.3, 0), "Push", func(_c: Dictionary) -> bool:
 		if host.call("has", "proxy"):
-			host.call("toast", "It lets you by", "A door that opens inward opens for a proxy. Behind it there are voices, and water.", 7.0)
+			host.call("toast", "It gives way", "A door that opens inward opens for a proxy. Behind it there are voices, and water.", 7.0)
 		else:
 			host.call("toast", "It opens inward", "There is no handle on this side. It would let somebody in. Under it there is a line of warm light, and it smells of tea.", 9.0)
 		return true, {"sub": "The only door here that has been used today", "reach": 2.4})
@@ -647,7 +647,7 @@ static func _way(k: Kit, z: Node3D) -> void:
 		host.call("toast", "Nothing", "The lamp over this one has gone out. The tray in front of it was set down this morning.", 8.0)
 		return true, {"sub": "Bronze, leather, forty centimetres of felt", "reach": 2.2})
 	z.call("use", P.call(-w + 0.4, 1.3, -0.5 - BAY * 1.5), "Listen at the door", func(_c: Dictionary) -> bool:
-		host.call("toast", "A page is turned", "You wait to hear the next one. After a while you understand that you are holding your breath, and that they may be too.", 9.0)
+		host.call("toast", "A page is turned", "I waited to hear the next one. After a while I understood that I was holding my breath, and that they might be too.", 9.0)
 		return true, {"sub": "There is a light over it", "reach": 2.2})
 	k.push(T * k.at(Vector3(w - 0.75, 0, -0.5 - BAY * 3.5), 0.3))
 	k.lathe("brz", PackedVector2Array([Vector2(0.0, 0.03), Vector2(0.22, 0.03), Vector2(0.24, 0.055), Vector2(0.23, 0.055), Vector2(0.21, 0.038), Vector2(0.0, 0.038)]), 24)

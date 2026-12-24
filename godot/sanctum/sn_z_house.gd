@@ -589,17 +589,17 @@ static func _uses(k: Kit, z: Node3D) -> void:
 		k.lathe_z("g.neph" if on else "g.off", p + Vector3(0, 0, 0.0), 0.030, 0.03, 10)
 	k.pop()
 	z.call("use", Vector3(-8.6, 1.3, -0.4), "Count the lamps", func(_c: Dictionary) -> bool:
-		host.call("toast", "Forty-two suites, nine lamps", "A lamp is lit while somebody lives behind it. The steward says the other thirty-three are expected.", 8.0)
+		host.call("toast", "Forty-two suites, nine lamps", "A lamp is lit while somebody lives behind it. The other thirty-three are expected: so says the steward, who has their beds made every morning. My office sends oil for forty-two. Nobody has ever written to say that it was too much.", 8.0)
 		return true, {"sub": "One for each suite of the house", "reach": 2.8})
 	z.call("use", Vector3(-W - 0.2, 0.8, float(BAYS[1])), "Pour a cup", func(_c: Dictionary) -> bool:
-		host.call("toast", "The tea is hot", "It is made fresh each morning at ten, for four. The cushions have never been sat on. You put the cup back exactly where it was.", 8.0)
+		host.call("toast", "The tea is hot", "It is made fresh each morning at ten, for four. The cushions have never been sat on. I put the cup back exactly where it had been. It took me three attempts.", 8.0)
 		return true, {"sub": "Four cups are laid", "reach": 2.8})
 	z.call("use", Vector3(W + 0.2, 0.8, float(BAYS[0])), "Sit down", func(_c: Dictionary) -> bool:
-		host.call("toast", "Nobody minds", "From here one sees the light come down the face, brow first. By eleven it will have gone from the chin, and the lamps will be lit again.", 8.0)
+		host.call("toast", "Nobody minds", "From here one sees the light come down the face, brow first. By eleven it will have gone from the chin, and the lamps will be lit again. I have sat through fourteen sessions on the lighting of this room. Nobody mentioned in any of them that it has a morning.", 8.0)
 		return true, {"sub": "The seat is warm from the sun", "reach": 2.8})
-	z.call("use", Vector3(0, 0.6, POOL.y + 2.4), "Put your hands in the water", func(_c: Dictionary) -> bool:
-		host.call("toast", "Snow, an hour ago", "It melts on the terrace over the window, falls through the wall, and crosses the room on its way to the farms. It is so cold it aches.", 7.0)
+	z.call("use", Vector3(0, 0.6, POOL.y + 2.4), "Put a hand in the water", func(_c: Dictionary) -> bool:
+		host.call("toast", "Snow, an hour ago", "It melts on the terrace over the window, falls through the wall, and crosses the room on its way to the farms. It is so cold that it aches. I left my hand in until I could no longer feel which was the water.", 7.0)
 		return true, {"sub": "It comes from under the window", "reach": 2.4})
 	z.call("use", Vector3(0, 1.2, -D + 0.3), "Look out", func(_c: Dictionary) -> bool:
-		host.call("toast", "Ten in the morning, midwinter", "The sun stands in the cleft of the star as if it had been hung there. Below, the gold roof of a Ministry, and then only cloud.", 8.0)
+		host.call("toast", "Ten in the morning, midwinter", "The sun stands in the cleft of the star as if it had been hung there. Below it is the gold roof of a Ministry, which is mine, and after that only cloud. I had never seen it from above. It wants sweeping.", 8.0)
 		return true, {"sub": "The window faces the valley between two arms of the star", "reach": 3.0})

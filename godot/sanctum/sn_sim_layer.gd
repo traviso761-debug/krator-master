@@ -1942,13 +1942,13 @@ func describe(c: Dictionary) -> Array:
 					var j := int(c["file"][1])
 					l = "\"I am next.\"" if j == 0 else ("\"%d before me. This morning it was more.\"" % j)
 				elif int(c["heard"]) > 0:
-					l = "\"I have been heard.\"  They show you nothing that says so."
+					l = "\"I have been heard.\"  They show me nothing that says so."
 				else:
 					l = "\"The file is full. I am keeping a place on the bench.\""
 			"clerk":
 				l = "Does not look up. The stamp comes down, and the next sheet is already there."
 			"runner":
-				l = "\"Up,\" they say, and show you the capsule. That is the whole of the answer."
+				l = "\"Up,\" they say, and show me the capsule. That is the whole of the answer."
 			"proxy":
 				l = ["\"The one I speak for is well.\"", "\"She prefers not to be described.\"", "\"He asked me to say that he agrees.\"", "\"I have not seen them. One does not.\""][int(c["i"]) % 4]
 			"shopkeeper":

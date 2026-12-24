@@ -153,14 +153,14 @@ static func build(z: Node3D) -> void:
 			k.pop()
 		k.pop()
 	z.call("use", C + Vector3(-5.6, 1.0, 1.2), "Touch one of the hands", func(_c: Dictionary) -> bool:
-		host.call("toast", "A left hand", "Porcelain over bronze, and it is warm. It closes on yours very gently, exactly as hard as you do.", 7.0)
+		host.call("toast", "A left hand", "Porcelain over bronze, and it is warm. It closed on mine very gently, exactly as hard as I did. I let go first.", 7.0)
 		(z.get_meta("watch") as Dictionary)["look"] = 8.0        # (and up behind the glass twelve faces turn from the table to whoever that was)
 		return true, {"sub": "They are laid out in pairs", "reach": 2.6})
 	z.call("use", C + Vector3(0, 1.3, 6.4), "Look up", func(_c: Dictionary) -> bool:
-		host.call("toast", "Twelve of them have come", "They come whenever somebody lies in the chair, and stand where a family would. Every one of them has lain in it. They were twelve people once, and it is no longer possible to say which.", 11.0)
+		host.call("toast", "Twelve of them have come", "They come whenever somebody lies in the chair, and stand where a family would. Every one of them has lain in it. They were twelve people once, and it is no longer possible to say which. In my lists they stand as one person, written out twelve times. I took it for a copying error once, and corrected it. Nobody complained.", 11.0)
 		return true, {"sub": "Somebody is standing behind the glass", "reach": 2.6})
 	z.call("use", C + Vector3(0, 0.9, 0.0), "Look at the one in the chair", func(_c: Dictionary) -> bool:
-		host.call("toast", "He is awake", "He asks what the weather is, outside. You tell him: snow, and sun on it. He thinks about it. Then he asks them to go on.", 8.0)
+		host.call("toast", "He is awake", "He asked me what the weather was, outside. I told him: snow, and sun on it. He thought about that for a while. Then he asked them to go on. It was laid down that I should not be asked anything here. I have not reported it.", 8.0)
 		return true, {"sub": "The left arm is already done", "reach": 3.0})
 	_light(z)
 

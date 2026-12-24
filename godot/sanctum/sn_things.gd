@@ -95,10 +95,13 @@ static func cut(z: Node3D) -> void:
 	var puts: Dictionary = k.get("puts")
 	for nm: String in puts:
 		var own := part_box(parts[nm])
-		if own.size.x > 8.0 or own.size.z > 8.0:
-			continue
 		for t: Transform3D in puts[nm]:
 			var m := t * own
+			for e in bs.size():            # (a window of a shop, a drawer of a wall of them: what lies in a part is cut out of it)
+				if m.has_point((bs[e][0] as AABB).get_center()) and not (bs[e][0] as AABB).encloses(m):
+					_cut_part(parts[nm], t, bs[e][0], bs[e][1])
+			if own.size.x > 8.0 or own.size.z > 8.0:
+				continue
 			var l: Variant = cells.get(Vector3i(m.get_center().floor()))
 			if l == null:
 				continue
@@ -107,6 +110,25 @@ static func cut(z: Node3D) -> void:
 					(bs[e][1] as Cut).parts.append([nm, t])
 					break
 	z.set("cuts", cuts)
+
+
+static func _cut_part(p: RefCounted, t: Transform3D, b: AABB, c: Cut) -> void:
+	var near := t.affine_inverse() * b        # (its box in the part's own axes: wider than it is, and quick to ask)
+	for key: String in (p.get("bufs") as Dictionary):
+		if _air(key):
+			continue
+		var v: PackedVector3Array = (p.get("bufs") as Dictionary)[key].v
+		var ix: PackedInt32Array = (p.get("bufs") as Dictionary)[key].i
+		for j in range(0, ix.size(), 3):
+			if not near.has_point(v[ix[j]]):
+				continue
+			var q0 := t * v[ix[j]]
+			var q1 := t * v[ix[j + 1]]
+			var q2 := t * v[ix[j + 2]]
+			if b.has_point(q0) and b.has_point(q1) and b.has_point(q2):
+				c.v.append(q0)
+				c.v.append(q1)
+				c.v.append(q2)
 
 
 static func part_box(p: RefCounted) -> AABB:
@@ -166,6 +188,8 @@ static func standing(z: Node3D) -> Array:
 			for j in mm.instance_count:
 				var t: Transform3D = xs[j] if j < xs.size() else mm.get_instance_transform(j)
 				out.append([t * mm.mesh.get_aabb(), [mm.mesh, z.global_transform * t], str(c.name)])
+		elif c is MeshInstance3D and (c as MeshInstance3D).mesh is QuadMesh:      # (a written sign)
+			out.append([node_box(c, inv), c, "sign"])
 	z.set_meta("standing", out)
 	return out
 

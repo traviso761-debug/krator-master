@@ -101,7 +101,7 @@ func _physics_process(_dt: float) -> bool:
 		if part == "look" or part == "":
 			_look(1.0 if part == "look" else 0.15)      # (on the way through everything a short look, on its own a long one)
 		if part == "lamps" or part == "":
-			_lamps(1.0 if part == "lamps" else 0.3)
+			_lamps(1.0)      # (with a third of its rays it calls a lamp a leak that is none)
 		if part in ["reach", "look", "lamps"]:
 			_end()
 		else:
@@ -845,9 +845,9 @@ func _route() -> void:
 	steps.append_array([
 		["use", "well", "Pick it up", 0],
 		["name", "house"],
-		["use", "house", "Put your hands in the water", 0], ["use", "house", "Look out", 0], ["use", "house", "Pour a cup", 0],
+		["use", "house", "Put a hand in the water", 0], ["use", "house", "Look out", 0], ["use", "house", "Pour a cup", 0],
 		["name", "kept"],
-		["use", "suite_kept", "Look for your own", 0], ["use", "suite_kept", "Address the Heir", 0], ["use", "suite_kept", "Push the screen", 0], ["wait", 2.0],
+		["use", "suite_kept", "Look along the faces", 0], ["use", "suite_kept", "Address the Heir", 0], ["use", "suite_kept", "Push the screen", 0], ["wait", 2.0],
 		["line", "suite_kept", Vector3(-2.1, 0, -15.5)], ["line", "suite_kept", Vector3(-2.1, 0, -18.4)],
 		["use", "suite_kept", "Look at the giant", 0], ["use", "suite_kept", "Look through the visor", 0], ["use", "suite_kept", "Read the letter", 0],
 		["use", "suite_kept", "Look at the robe", 0], ["use", "suite_kept", "Lay a hand on it", 0], ["wait", 1.0],
@@ -864,12 +864,12 @@ func _route() -> void:
 	steps.append_array([
 		["use", "gallery", "Look up", 0], ["use", "gallery", "Bow", 0], ["use", "gallery", "Read the plate", 0],
 		["name", "lastlight"],
-		["use", "lastlight", "Turn round", 0], ["use", "lastlight", "Take off your shoes", 0], ["use", "lastlight", "Wash your hands", 0], ["use", "lastlight", "Look behind the cloth", 0],
+		["use", "lastlight", "Turn round", 0], ["use", "lastlight", "Leave the shoes here", 0], ["use", "lastlight", "Dip both hands in", 0], ["use", "lastlight", "Look behind the cloth", 0],
 		["until", "the living's door has shut behind one", func() -> bool: return _open("lastlight", "Unrobe") < 0.05, 6.0],
-		["use", "lastlight", "Look into the slot", 0], ["use", "lastlight", "Look at the stone", 0], ["use", "lastlight", "Lie down and close your eyes", 0],
+		["use", "lastlight", "Look into the slot", 0], ["use", "lastlight", "Look at the stone", 0], ["use", "lastlight", "Lie down", 0],
 		["until", "one wakes in the Quiet", func() -> bool: return str(host.get("active")) == "quiet" and not (host.get("_ride") as Dictionary).has("t"), 20.0],
 		["name", "quiet"],
-		["use", "quiet", "Listen", 0], ["use", "quiet", "Find your own", 0], ["ok", "... and one's petition is there, unopened", func() -> bool: return host.call("has", "found_petition") or not host.call("has", "tally")],
+		["use", "quiet", "Listen", 0], ["use", "quiet", "Look through the letters", 0], ["ok", "... and one's petition is there, unopened", func() -> bool: return host.call("has", "found_petition") or not host.call("has", "tally")],
 		["use", "quiet", "Read what is on the desk", 0], ["use", "quiet", "Listen at the door", 0],
 		["use", "quiet", "Push", 0], ["wait", 2.0], ["ok", "the last door does not open to the one it keeps", func() -> bool: return _open("quiet", "Inward") < 0.02 or host.call("has", "proxy")],
 		["use", "quiet", "Put on the proxy's face", 0], ["use", "quiet", "Push", 0], ["until", "... and opens to a proxy", func() -> bool: return _open("quiet", "Inward") > 0.8, 8.0],
@@ -883,8 +883,8 @@ func _route() -> void:
 		["go", "roof", Vector3(-31.5, 0.05, 0.0)], ["ok", "... and comes back when one walks on", func() -> bool: return _over() > 5.0 and (host.get("_lean") as Dictionary).is_empty()],
 		["go", "roof", _stairhead(52.0, 0.05)], ["line", "roof", _stairhead(58.0, Roof.TER)], ["ok", "the stair behind the choir goes up to its terrace", func() -> bool: return absf(_at_in("roof").y - Roof.TER) < 0.15],
 		["use", "roof", "Lay a hand on its back", 0], ["line", "roof", _stairhead(58.0, Roof.TER)], ["line", "roof", _stairhead(52.0, 0.05)],
-		["until", "the mirrors come to rest, and one may be seen", func() -> bool: return _offered("roof", "Let yourself be seen"), 30.0],
-		["ok", "... and it is noon in the square again, to the last lamp", func() -> bool: return _noon().x > 0.999], ["use", "roof", "Let yourself be seen", 0],
+		["until", "the mirrors come to rest, and one may be seen", func() -> bool: return _offered("roof", "Stand where it ends"), 30.0],
+		["ok", "... and it is noon in the square again, to the last lamp", func() -> bool: return _noon().x > 0.999], ["use", "roof", "Stand where it ends", 0],
 		["name", "down"]])
 	steps.append_array(_ride(7, 1))
 	steps.append_array([["use", "refuge", "Touch one of the hands", 0], ["use", "refuge", "Look at the one in the chair", 0], ["use", "refuge", "Look up", 0]])

@@ -589,7 +589,7 @@ static func _arcade(k: Kit, z: Node3D) -> void:
 			k.pop()
 	z.call("figure", "res://data/stations/eternian_state/eternian_anker_clock_parade_rig.glb", Kit.facing_in(deg_to_rad(FACES[5]), FY, AR) * Vector3(8.4, 0, 0.62), atan2(-cos(deg_to_rad(FACES[5])), -sin(deg_to_rad(FACES[5]))), 2.5, {"solid": true})
 	z.call("use", Kit.facing_in(deg_to_rad(FACES[1]), FY + 1.5, AR) * Vector3(9.67, 0, 0.35), "Look at the masks", func(_c: Dictionary) -> bool:
-		(z.get("host") as Node).call("toast", "The mask maker's window", "He makes four a week. Three are for people who are still alive, and come in to try them.", 8.0)
+		(z.get("host") as Node).call("toast", "The mask maker's window", "He makes four a week, for over the door, where every house keeps the faces of its dead. Three of the four are for people who are still alive, and come in to try them on. There was one in the second row with something of my chin. I walked on.", 8.0)
 		return true, {"sub": "One peg is empty", "reach": 2.6})
 	# ... and by the open drawer the lamp somebody hung on the ladder
 	var lamp_f := Kit.facing_in(deg_to_rad(FACES[2]), 75.0, AP)
@@ -601,7 +601,7 @@ static func _arcade(k: Kit, z: Node3D) -> void:
 	k.pop()
 	z.call("omni", lamp_f * Vector3(DRAWER.x + 0.80, 1.86, DRAWER.z + 0.72), Color(1.0, 0.80, 0.54), 1.6, 3.4, {"att": 1.2, "fog": 0.4, "spec": 0.12})
 	z.call("use", Kit.facing_in(deg_to_rad(FACES[2]), 75.0, AP) * Vector3(DRAWER.x, DRAWER.y + 0.2, DRAWER.z + 0.45), "Look in the open drawer", func(_c: Dictionary) -> bool:
-		(z.get("host") as Node).call("toast", "The earth in it has been watered", "It is the only drawer of the three hundred and forty without a label. Somebody is trying it out in secret, and has been at it for some time.", 9.0)
+		(z.get("host") as Node).call("toast", "The earth in it has been watered", "It is the only one of the three hundred and forty without a label. Somebody is trying something out in it, and has been at it for some time. In the stock return it stands every year as “one drawer, error”. That is my hand. I shall let it stand.", 9.0)
 		return true, {"sub": "The seed of everything that was ever grown here", "reach": 3.0})
 	z.set_meta("sun_window", Kit.facing_in(deg_to_rad(FACES[4]), FY + 4.5, AR - 0.1))
 
@@ -891,7 +891,7 @@ static func _kiosk(k: Kit, z: Node3D, t: Transform3D) -> void:
 	k.put(k.stands("kiosk"), t)
 	z.call("prop", "et_common_tea_brazier", t * Vector3(-0.62, 0, -0.35), 0.0)
 	z.call("use", t * Vector3(0, 1.2, 1.5), "Take a bowl of tea", func(_c: Dictionary) -> bool:
-		(z.get("host") as Node).call("toast", "Tea", "Grown sixty metres under your feet, smoked over larch. Nobody asks for money. Nobody is there to ask.", 6.0)
+		(z.get("host") as Node).call("toast", "Tea", "Grown sixty metres below this floor, and smoked over larch. Nobody asks for money. I looked about for somebody to ask, and then for a box to put it in, and then I drank it rather quickly, as one drinks something one has taken.", 6.0)
 		return true, {"sub": "The kettle is hot", "reach": 2.6})
 	z.call("omni", t * Vector3(0, 2.4, 0.2), Color(1.0, 0.78, 0.5), 0.9, 5.0, {"att": 1.2, "fog": 0.3, "far": 60.0})
 
@@ -1093,8 +1093,8 @@ static func _screens(k: Kit, y: float, zb: float, xb: float, doors: Array, trim:
 ## PAPER BIRDS (*proposed*). On this floor they have stopped queueing: they fold the form, and let it go over the square. Each is a glider: it
 ## turns once round the well while it sinks fifteen metres, in and out of the noon light, and comes down on the pool round the clock, where it
 ## stays until it is needed again. A visitor lets one go himself; otherwise somebody does, now and then, from another side
-const FORMS := ["\"Could the lamp outside ward six be mended.\"", "\"My name is spelt wrong in the Register. I have begun to answer to it.\"",
-	"\"Nothing is the matter. I wanted somebody to read this.\"", "\"This is my ninth. I handed in the others.\""]
+const FORMS := ["“Could the lamp outside ward six be mended.”", "“My name is spelt wrong in the Register. I have begun to answer to it.”",
+	"“Nothing is the matter. I wanted somebody to read this.”", "“This is my ninth. I handed in the others.”"]
 static func _birds(z: Node3D) -> void:
 	var host: Node = z.get("host")
 	var g := RandomNumberGenerator.new()
@@ -1161,7 +1161,7 @@ static func _birds(z: Node3D) -> void:
 			host.call("sound", "cloth", z.transform * (Kit.facing_in(deg_to_rad(FACES[i]), BALC + 1.3, AP - 2.2).origin), 0.35)
 			var n: int = st["form"]
 			st["form"] = n + 1
-			host.call("toast", "It goes out over the square", "On the wing it said: %s%s" % [FORMS[n % 4], "" if n > 0 else " Nobody who lives up here queues any more. The forms are good paper."], 9.0)
+			host.call("toast", "It goes out over the square", "On the wing it said: %s%s" % [FORMS[n % 4], "" if n > 0 else " Nobody who lives up here queues any more, and the forms are good paper. I know what it costs by the sheet. It flew very well."], 9.0)
 			return true, {"sub": "Petition forms", "reach": 2.4})
 	# (a batch's "do": one in the air before the balcony one stands on, so many seconds out)
 	z.set_meta("bird", func(t: float) -> void:
@@ -1171,7 +1171,7 @@ static func _birds(z: Node3D) -> void:
 			step.call(b, 0.05))
 	# the warm air in the well goes up; one that has been carried as far as the Gold Houses, and what somebody did with it
 	z.call("use", Kit.facing_in(deg_to_rad(FACES[4]), 255.05, AP) * LOST, "Pick it up", func(_c: Dictionary) -> bool:
-		host.call("toast", "A form, folded into a bird", "The air in the well goes up at night, and now and then takes one along. This one has been opened, smoothed flat, and folded again along the same lines by somebody who was learning how.", 12.0)
+		host.call("toast", "A form, folded into a bird", "At night the air in the well goes up, and now and then it takes one along. This one has been opened, smoothed flat, and folded again along the same lines by somebody who was learning how. So one of the Illustrious has sat here on the floor with a petition on their knee, and given it their whole attention.", 12.0)
 		return true, {"sub": "On the floor by the rail", "reach": 2.0})
 
 

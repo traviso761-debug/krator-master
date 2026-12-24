@@ -910,32 +910,32 @@ static func _uses(k: Kit, z: Node3D) -> void:
 	for s: float in [-1.0, 1.0]:      # two in black cloth at the door, their faces under it
 		Servant.stand(z, Servant.steward(z, "Mourner%d" % int(s), Kit.facing_in(deg_to_rad(-60.0), 0.0, DAP - 0.55) * k.at(Vector3(s * 1.95, 0, 0), -s * 0.25), {"cloth": "blkc", "sash": "blkc", "glow": "g.off"}))
 	z.call("use", Vector3(0, 1.0, 0.0), "Turn round", func(_c: Dictionary) -> bool:
-		host.call("toast", "The Turn", "Whoever goes on has the window behind them. Your shadow lies on the floor in front of you and points at the opening with the gilt bars. The light goes straight through there. You go round.", 10.0)
+		host.call("toast", "The Turn", "Whoever goes on has the window behind them. My shadow lay on the floor in front of me, and pointed at the opening with the gilt bars. The light goes straight through there. I went round.", 10.0)
 		return true, {"sub": "The gallery's line ends here. The other begins", "reach": 2.2})
 	z.call("use", Vector3(0, 1.6, DAP - 0.6), "Look out", func(_c: Dictionary) -> bool:
 		host.call("toast", "The last window", "The prow of the star, and past it nothing but light. It is the only window in the building that nobody has ever been seen to look out of twice.", 8.0)
 		return true, {"sub": "Twenty-seven metres of glass, due north", "reach": 3.0})
-	z.call("use", Vector3(UC.x, 0.9, UC.y), "Wash your hands", func(_c: Dictionary) -> bool:
-		host.call("toast", "Very cold", "Over your head a bar of light as thick as a door crosses the room from wall to wall. It does not touch anything in here.", 8.0)
+	z.call("use", Vector3(UC.x, 0.9, UC.y), "Dip both hands in", func(_c: Dictionary) -> bool:
+		host.call("toast", "Very cold", "Over one's head a bar of light as thick as a door crosses the room from wall to wall. It does not touch anything in here.", 8.0)
 		return true, {"sub": "Black water, in the way", "reach": 2.4})
-	z.call("use", Vector3(8.6, 1.0, -15.2), "Take off your shoes", func(_c: Dictionary) -> bool:
-		host.call("toast", "Eight pairs" if not host.call("has", "barefoot") else "Nine pairs", "They stand side by side with their toes to the wall, and there is a space. The stone is not as cold as you thought." if not host.call("has", "barefoot") else "Yours are the ones that are still warm.", 9.0)
+	z.call("use", Vector3(8.6, 1.0, -15.2), "Leave the shoes here", func(_c: Dictionary) -> bool:
+		host.call("toast", "Eight pairs" if not host.call("has", "barefoot") else "Nine pairs", "They stand side by side with their toes to the wall, and there is a space. The stone is not as cold as I had expected." if not host.call("has", "barefoot") else "Mine are the ones that are still warm.", 9.0)
 		host.call("set_flag", "barefoot", true)
 		return true, {"sub": "Somebody has left a space on the shelf", "reach": 2.4})
 	z.call("use", Vector3(-5.0, 1.5, -28.6), "Look into the slot", func(_c: Dictionary) -> bool:
-		host.call("toast", "It goes by", "At the far end of the slot, as far off as you are tall and as far again, something white goes past without stopping. It has gone past there since before you were born, every fine day, on its way down.", 11.0)
+		host.call("toast", "It goes by", "At the far end of the slot, as far off as I am tall and as far again, something white goes past without stopping. It has gone past there since before I was born, every fine day, on its way down.", 11.0)
 		return true, {"sub": "As wide as a hand, and it runs uphill through the wall", "reach": 2.2})
 	z.call("use", Vector3(-3.95, 1.5, -18.9), "Look behind the cloth", func(_c: Dictionary) -> bool:
 		host.call("sound", "cloth", Vector3(-3.95, 1.5, -18.9), 0.3)
-		host.call("toast", "A wall", "The ancestors' gallery goes by on the other side of it. You put your ear to the stone. There are eight thousand of them, and nobody is walking up and down.", 9.0)
+		host.call("toast", "A wall", "The ancestors' gallery goes by on the other side of it. I put my ear to the stone. There are eight thousand of them, and nobody is walking up and down.", 9.0)
 		return true, {"sub": "Where a fourth robe would stand", "reach": 2.6})
 	z.call("use", FACE + Vector3(0, -0.4, 0), "Sit in the light", func(_c: Dictionary) -> bool:
 		host.call("set_flag", "carved", true)
-		host.call("toast", "It is noon", "Something cold and round comes to rest on your brow and begins, very gently, to go down the side of your nose. To your left you hear stone being cut.", 11.0)
-		return true, {"sub": "The seat faces the way you came. The machine is already moving", "reach": 2.4})
+		host.call("toast", "It is noon", "Something cold and round came to rest on my brow, and began, very gently, to go down the side of my nose. On my left I heard stone being cut.", 11.0)
+		return true, {"sub": "The seat faces the way one came. The machine is already moving", "reach": 2.4})
 	z.call("use", Vector3(1.95, 1.4, FACE.z), "Look at the stone", func(_c: Dictionary) -> bool:
-		host.call("toast", "Your own ear" if host.call("has", "carved") else "Half a face", "It is a good likeness. The eyes are shut." if host.call("has", "carved") else "The other half has not been met yet.", 8.0)
+		host.call("toast", "My own ear" if host.call("has", "carved") else "Half a face", "It is a good likeness. The eyes are shut." if host.call("has", "carved") else "The other half has not been met yet.", 8.0)
 		return true, {"sub": "It is still warm from the cutting", "reach": 2.2})
-	z.call("use", Vector3(VC.x, 0.7, VC.y), "Lie down and close your eyes", func(_c: Dictionary) -> bool:
-		host.call("ride", "quiet", Vector3(0.0, 0.1, 12.2), 0.0, "The door you came by is not there any more, and nobody has moved it. The stars do not move either. The floor does.")
+	z.call("use", Vector3(VC.x, 0.7, VC.y), "Lie down", func(_c: Dictionary) -> bool:
+		host.call("ride", "quiet", Vector3(0.0, 0.1, 12.2), 0.0, "The door by which I came is not there any more, and nobody has moved it. The stars do not move either. The floor does.")
 		return true, {"sub": "There is no handle on the door", "reach": 2.2})

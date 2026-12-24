@@ -17,7 +17,7 @@ const GY := 4.8          # the gallery's floor
 const GD := 3.2          # its depth
 const TOP := 13.2
 
-const KEYS := ["frost.r", "cream", "ash", "blk", "brz", "brzb", "brass", "brass.l", "wood", "parch", "velv", "blkc", "musl", "obs", "g.neph", "g.warm", "g.dim", "f.pale", "f.reg", "f.loz", "f.black", "carve", "gilt", "gilt.t", "rug", "dark", "g.shade", "woods", "mask", "tag0", "tag1", "tag2", "tag3", "tag4"]
+const KEYS := ["frost.r", "cream", "ash", "blk", "brz", "brzb", "brass", "brass.l", "wood", "parch", "velv", "blkc", "musl", "obs", "g.neph", "g.warm", "g.dim", "f.pale", "f.reg", "f.loz", "f.black", "carve", "gilt", "gilt.t", "rug", "dark", "g.shade", "woods", "mask", "tag0", "tag1", "tag2", "tag3", "tag4", "page.f"]
 const TAGS := 4511
 const COLS := 56
 const ROWS := 41

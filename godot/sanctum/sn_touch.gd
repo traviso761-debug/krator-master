@@ -21,6 +21,7 @@ const KItems := preload("res://krator/items/kitems.gd")
 
 ## of two things equally near, this much sooner (metres): what one has to look for goes before what one cannot miss
 const BIAS := {"take": -0.10, "store": -0.05, "use": 0.0, "read": 0.10, "talk": 0.0, "look": 0.40}
+const PROSPECT := 0.62                 # a whole prospect is offered to whoever looks at it, give or take this, radians
 const TALK_M := 11.0                   # as far off as people are outlined
 const TAKE_M := 22.0                   # and what can be taken
 const LEAVE_M := 2.6                   # from an open drawer it shuts itself
@@ -49,9 +50,12 @@ var _ahead: Array = []
 static func furnish(z: Node3D) -> void:
 	for q: Dictionary in Lore.of(str(z.get("id"))):
 		var o := {"kind": q["kind"], "id": q["id"], "name": q["name"], "reach": float(q.get("reach", 3.0)), "sub": str(q.get("sub", "")), "note": q}
-		for s: String in ["wide", "until", "view"] + SHAPE:
+		for s: String in ["wide", "until", "view", "toward"] + SHAPE:
 			if q.has(s):
 				o[s] = q[s]
+		if q.has("till"):      # (a note that is true only until something has happened)
+			var flag: String = q["till"]
+			o["until"] = func() -> bool: return bool((z.get("host") as Node).call("has", flag))
 		z.call("use", q["p"], str(q["say"]), func(_c: Dictionary) -> bool:
 			((z.get("host") as Node).get("touch") as Node).call("tell", q)
 			return true, o)
@@ -209,10 +213,15 @@ func offers(c: Dictionary) -> Array:
 			if absf(p.y - v.y) > 3.0:
 				continue
 			var f := KInteract.facing(c, p)
+			var off := _off(eye, c["ray_dir"], box_of(z, u))
+			if u.has("toward"):      # (a prospect: one stands where it is seen from, and looks there)
+				f.y = cos(off)
 			if f.x > float(u["reach"]) or (f.y < 0.1 and f.x > 1.2) or _gone(u) or not bool(host.call("sees", eye, p, u.get("wide", 1.0))):
 				continue
+			if u.has("toward") and off > PROSPECT:
+				continue
 			var kind := Things.kind_of(u)
-			out.append(KInteract.cand(kind, KInteract.score(f.x, f.y, 1.15, float(BIAS.get(kind, 0.0))) + 0.7 * _off(eye, c["ray_dir"], box_of(z, u)), str(u["prompt"]), str(u["sub"]), u["act"], {"u": u, "hl": hl_id(z, u)}))
+			out.append(KInteract.cand(kind, KInteract.score(f.x, f.y, 1.15, float(BIAS.get(kind, 0.0))) + 0.7 * off, str(u["prompt"]), str(u["sub"]), u["act"], {"u": u, "hl": hl_id(z, u)}))
 	var folk: Node = host.get("folk")
 	if folk != null and out.is_empty():
 		var who: Dictionary = folk.call("facing", eye, c["ray_dir"])
@@ -233,7 +242,7 @@ static func _off(eye: Vector3, fwd: Vector3, b: AABB) -> float:
 func box_of(z: Node3D, u: Dictionary) -> AABB:
 	var id := hl_id(z, u)
 	if not _boxes.has(id):
-		var b := AABB(u["p"], Vector3.ZERO).grow(0.12)
+		var b := AABB(u.get("toward", u["p"]), Vector3.ZERO).grow(0.12)
 		var first := true
 		if u.has("shapes"):
 			for n: Node3D in (u["shapes"] as Array):
