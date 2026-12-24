@@ -6,9 +6,11 @@ extends SceneTree
 ##   spectator walks in and out off the sand; each card's stage comes in before its bout and goes after it, outside the
 ##   fighting circle, and the next card's set replaces it; a beast hunt brings rocks and brush, a duel clears the floor;
 ##   the crowd rises when a fighter falls. Each check has a fault it must catch (a piece put in the circle, a wall raised).
+##   The gates' bars are up over every set and its hands, down in a bout, and in no seat's line to the fight.
 ##   <godot> --headless --path godot --script res://tests/arena/thunderdome_timetable_test.gd
 ## With '--' --scene it also loads thunderdome_arena.tscn headless and runs its director for a session (the stage pieces,
-## the bouts on the combat engine, the crowd bound to its pool).
+## the bouts on the combat engine, the crowd bound to its pool), and watches both gates every frame: nobody is in a gateway
+## while the portcullis bars, as the rig draws them, are lower than their head, and the bars are down while a bout is fought.
 
 const Plan := preload("res://arena/arena_plan.gd")
 
@@ -204,6 +206,12 @@ func _plan_checks() -> void:
 	# two sessions on a fast clock
 	var dt := 0.05
 	var on_sand := 0
+	var met := 0                      # the set and its hands between a gate's piers, a count a step
+	var hit := 0                      # ... the bars not right up
+	var stuck := false                # (and seen, if the bars stay down)
+	var fought_up := 0
+	var lifts := 0
+	var was := {"E": 0.0, "W": 0.0}
 	var full_at_enter := true
 	var empty_after := true
 	var rose := false
@@ -215,6 +223,7 @@ func _plan_checks() -> void:
 	var stage_by_bout: Array = []
 	while P.session < 2 and P.clock < 2000.0:
 		P.step(dt)
+		P.step_bars(dt)
 		var acts: Array = P.crowd_actors()
 		max_crowd = maxi(max_crowd, acts.size())
 		for a: Dictionary in acts:
@@ -241,6 +250,18 @@ func _plan_checks() -> void:
 				piece_seen_in = true
 		if P.pieces_in_circle() > 0:
 			stage_ok = false
+		var now := _passing(P)
+		met += int(now[0])
+		hit += int(now[1])
+		for g: String in P.bars:
+			var u: float = P.bars[g]
+			fought_up += int(P.phase == "fight" and u > 0.0)
+			lifts += int(u > 0.0 and float(was[g]) == 0.0)
+		was = P.bars.duplicate()
+		if int(now[0]) > 0 and not stuck:
+			P.bars = {"E": 0.0, "W": 0.0}
+			stuck = _passing(P) == [now[0], now[0]]
+			P.bars = was.duplicate()
 	var phases: Array = P.history.map(func(e: Dictionary) -> String: return String(e["phase"]))
 	print("PHASES ", phases)
 	print("BOUTS ", stage_by_bout)
@@ -253,6 +274,31 @@ func _plan_checks() -> void:
 	ok("each card's set stands on the floor when its bout begins", pieces_before_bout, str(stage_by_bout))
 	ok("pieces came in and stood", piece_seen_in)
 	ok("no piece ever in the fighting circle", stage_ok)
+	ok("the gates' bars are right up over every set and its hands between their piers", met > 0 and hit == 0, "%d of %d; %d lifts in two sessions" % [hit, met, lifts])
+	ok("bars that stay down on them are caught (fault)", stuck)
+	ok("the bars are down while a bout is fought", fought_up == 0, "%d" % fought_up)
+	ok("a body's way to the piers is measured down its path: before them, between them, past them, and away from them",
+		is_equal_approx(Plan.gate_ahead("E", Vector3(20, 0, 3), [Vector3(17, 0, 0), Vector3(11.4, 0, 0)], 0.3), 3.0 * sqrt(2.0) + 17.0 - 14.37)
+		and Plan.gate_ahead("W", Vector3(-13.6, 0, 0), [], 0.3) == 0.0 and Plan.gate_ahead("W", Vector3(-12.9, 0, 0), [Vector3(0, 0, 0)], 0.3) == INF
+		and Plan.gate_ahead("E", Vector3(-12.0, 0, 0), [Vector3(-20, 0, 0)], 0.3) == INF)
+	for pc: float in [0.25, 1.0, 2.0]:
+		var in_road: Array = P.gate_road("E") + [Vector3(3.2, 0, 0)]
+		var out_road: Array = P.gate_road("W")
+		out_road.reverse()
+		# (in at the show's pace; out at the fight engine's own run after the salute, from the far side and from right by the gate)
+		var runs := [_runner(P, pc, "E", in_road, KFightBody.RUN / pc, 0.0), _runner(P, pc, "W", [Vector3(5, 0, -3)] + out_road, KFightBody.RUN, 3.0 * pc),
+			_runner(P, pc, "W", [Vector3(-10.5, 0, 0)] + out_road, KFightBody.RUN, 3.0 * pc)]
+		ok("at pace %.2f a runner finds the bars right up, in and out, and they are down again soon after" % pc, runs.all(func(r: Array) -> bool: return r[0] > 0 and r[1] == 0 and r[2] < 1.4 * pc), str(runs))
+	P.bars = {"E": 0.0, "W": 1.0}
+	var ran: Vector3 = P.barred(Vector3(13.4, 0, 0.4), 0.3, HEAD)
+	ok("bars that are down stop a runner on the near side of them, and nobody beside them; bars that are up stop nobody",
+		ran.x < PIERS.x - 0.3 and ran.x > PIERS.x - 0.4 and P.barred(Vector3(14.2, 0, 0), 0.3, HEAD).x > PIERS.y + 0.3
+		and [Vector3(9, 0, 0), Vector3(13.4, 0, 2.2), Vector3(-13.4, 0, 0)].all(func(v: Vector3) -> bool: return P.barred(v, 0.3, HEAD) == v), str(ran))
+	ok("no seat's line to the fighting circle passes through a gate's bars or their frame over its lintel", _cut_lines(P, Plan.BARS_TOP) == 0, "%d" % _cut_lines(P, Plan.BARS_TOP))
+	ok("a frame 1 m taller is caught (fault)", _cut_lines(P, Plan.BARS_TOP + 1.0) > 0)
+	# the scene's own check on the gates sees bars left down on a man, and bars left up in a bout
+	ok("bars hanging lower than a head in the gateway are caught (fault)", _gate_faults(0.74, [HEAD, 0.6], "enter") == [1, 0] and _gate_faults(3.04, [HEAD], "enter") == [0, 0])
+	ok("bars up while a bout is fought are caught (fault)", _gate_faults(3.04, [], "fight") == [0, 1] and _gate_faults(0.74, [], "fight") == [0, 0])
 	ok("the whole pool came (and the box's guests)", max_crowd == P.seated.size() + P.box_places.size(), "%d of %d" % [max_crowd, P.seated.size() + P.box_places.size()])
 
 
@@ -260,6 +306,7 @@ func _process(_dt: float) -> bool:
 	if arena == null:
 		return false
 	f += 1
+	_watch_gates()
 	var ph := String(arena.call("phase_name"))
 	if scene_phases.is_empty() or scene_phases[scene_phases.size() - 1] != ph:
 		scene_phases.append(ph)
@@ -273,5 +320,161 @@ func _process(_dt: float) -> bool:
 		ok("scene: a bout ran on the fight engine", int(st.get("bouts_engine", 0)) > 0, str(st.get("bouts", [])))
 		ok("scene: the scene ran its session to the interval", ph == "interval", ph)
 		ok("scene: the crowd pool took its places", int(st.get("crowd_max", 0)) > 50, str(st.get("crowd_max", 0)))
+		_gate_checks()
 		_done()
 	return false
+
+
+# ---------------------------------------------------------------------------- the gates' bars
+
+const BARS_SHUT := 0.76           # the bars are down with their points no higher than this over the floor (the rig hangs them at 0.74)
+const PIERS := Vector2(13.29, 14.07)   # the gateway: between the rig's piers, from their pit side to their back (|x|)
+const PIERS_OUT := 1.3            # ... whose outer faces are this far from the gate's axis
+const HEAD := 2.0                 # a man's head, helmet and all
+var bars := {}                    # gate -> the rig's own meshes of its bars
+var tops := {}                    # set piece -> how high its top is on its sledge
+var gates := {"fighters in": 0, "fighters out": 0, "crew": 0, "pieces": 0, "fallen": 0}   # frames each was seen between a gate's piers
+var under := 0                    # ... with the bars lower than its head
+var least := INF                  # the least the bars have cleared a head by
+var least_at := ""
+var fight_frames := 0
+var up_in_fight := 0
+
+
+## the plan's set and its hands between a gate's piers now, and how many of them with its bars less than right up
+func _passing(P: RefCounted) -> Array:
+	var n := 0
+	var low := 0
+	for s: Dictionary in P.stage_now:
+		var at: Dictionary = P.piece_at(s)
+		var us: Array = (at["hands"] as Array).map(func(h: Dictionary) -> Vector2: return Vector2((h["pos"] as Vector3).x, 0.3))
+		if bool(at["shown"]) and bool(at["moving"]):
+			us.append(Vector2((at["pos"] as Vector3).x, float(Plan.PIECES[s["kind"]][2])))
+		for u: Vector2 in us:
+			if absf(u.x) + u.y > PIERS.x and absf(u.x) - u.y < PIERS.y:
+				n += 1
+				low += int(float(P.bars[s["gate"]]) < 1.0)
+	return [n, low]
+
+
+## a runner down `road` at `mps` after `wait` seconds, on a floor with no set: [steps spent between gate g's piers, how many of them with
+## the bars less than right up, the seconds from the last of them until the bars are down]
+func _runner(P: RefCounted, pace: float, g: String, road: Array, mps: float, wait: float) -> Array:
+	P.pace = pace
+	P.phase = "after"
+	P.stage_now = []
+	P.bars = {"E": 0.0, "W": 0.0}
+	var L := Plan.path_len(road)
+	var n := 0
+	var low := 0
+	var since := 0.0
+	var e := -wait
+	while e < 120.0 and (n == 0 or float(P.bars[g]) > 0.0):
+		e += 1.0 / 30.0
+		var at: Vector3 = Plan.along(road, minf(maxf(e, 0.0) * mps, L))[0]
+		var left: Array = road.filter(func(p: Vector3) -> bool: return absf(p.x) > absf(at.x)) if wait > 0.0 else road.filter(func(p: Vector3) -> bool: return absf(p.x) < absf(at.x))
+		P.step_bars(1.0 / 30.0, {g: maxf(0.0, -e) + Plan.gate_ahead(g, at, left, 0.3) / mps})
+		if absf(at.x) > PIERS.x - 0.3 and absf(at.x) < PIERS.y + 0.3:
+			n += 1
+			low += int(float(P.bars[g]) < 1.0)
+			since = e
+	return [n, low, e - since]
+
+
+## lines from a seated eye (every seat's, the box's) to the fighting circle that pass over a gate lower than `top`, where its bars rise
+func _cut_lines(P: RefCounted, top: float) -> int:
+	var n := 0
+	for pl: Dictionary in P.places + P.box_places:
+		var eye := (pl["pos"] as Vector3) + Vector3(0, Plan.EYE_SEATED, 0)
+		for k in range(25):
+			var s: Vector2 = Plan._sample(k)
+			var to := Vector3(s.x, Plan.SIGHT_Y, s.y)
+			for x: float in [-13.85, -13.5, 13.5, 13.85]:
+				var t := (x - eye.x) / (to.x - eye.x)
+				var p := eye.lerp(to, t)
+				n += int(t > 0.0 and t < 1.0 and absf(p.z) < Plan.BARS_HALF and p.y < top)
+	return n
+
+
+## how high over the floor the points of a gate's bars are, read off what is drawn, whatever moves it
+func _bars_low(g: String) -> float:
+	if not bars.has(g):
+		var slab := arena.find_child("Portcullis" + g, false, false).find_child("Pivot_BasaltSlab", true, false)
+		bars[g] = slab.find_children("*", "MeshInstance3D", true, false) + ([slab] if slab is MeshInstance3D else [])
+	var low := INF
+	for m: MeshInstance3D in bars[g]:
+		low = minf(low, (m.global_transform * m.get_aabb()).position.y)
+	return low
+
+
+## everyone the director has on the move, and every set piece: [what, where, half its length along the road, how high its head is]
+func _movers(ph: String) -> Array:
+	var out: Array = []
+	for fd: Dictionary in arena.get("fighters"):
+		var node: Node3D = fd["node"] if is_instance_valid(fd["node"]) else null
+		if node == null:
+			continue
+		var size: Vector3 = (node as KCombatCreature).spec["size"] if node is KCombatCreature else Vector3(0.6, HEAD, 0.6)
+		if bool(fd.get("down", false)):
+			out.append(["fallen", node.global_position, maxf(size.z, 1.8) * 0.5, minf(size.x, size.y)])
+		else:
+			out.append(["fighters in" if ph in ["enter", "fight"] else "fighters out", node.global_position, size.z * 0.5, size.y])
+	for h: Dictionary in (arena.get("drag_hands") as Dictionary).values():
+		out.append(["crew", h["pos"], 0.3, HEAD])
+	var P := arena.get("plan") as KArenaPlan
+	for s: Dictionary in P.stage_now:
+		var at: Dictionary = P.piece_at(s)
+		for h2: Dictionary in at["hands"]:
+			out.append(["crew", h2["pos"], 0.3, HEAD])
+		if bool(at["shown"]) and bool(at["moving"]):
+			out.append(["pieces", at["pos"], float(Plan.PIECES[s["kind"]][2]), _top(s)])
+	return out
+
+
+## a set piece's top on its sledge, off its own mesh; no higher than the rig's lintel (3.04 m), over which no bars can help it
+func _top(s: Dictionary) -> float:
+	if not tops.has(s["kind"]):
+		var top := 0.0
+		var rec: Dictionary = (arena.get("piece_nodes") as Dictionary).get(s["id"], {})
+		if rec.get("prop") == null:
+			return 0.0
+		for m: MeshInstance3D in (rec["prop"] as Node3D).find_children("*", "MeshInstance3D", true, false):
+			top = maxf(top, (m.global_transform * m.get_aabb()).end.y)
+		tops[s["kind"]] = minf(top, 3.04)
+	return tops[s["kind"]]
+
+
+## what is wrong at a gate with its bars' points `low` over the floor and these heads between its piers: how many heads the bars are
+## lower than (by more than a centimetre), and 1 if they are not down while a bout is fought
+static func _gate_faults(low: float, heads: Array, ph: String) -> Array:
+	return [heads.filter(func(h: float) -> bool: return low < h - 0.01).size(), int(ph == "fight" and low > BARS_SHUT)]
+
+
+func _watch_gates() -> void:
+	var ph := String(arena.call("phase_name"))
+	var all := _movers(ph)
+	fight_frames += int(ph == "fight")
+	for g: String in ["E", "W"]:
+		var low := _bars_low(g)
+		var heads: Array = []
+		for a: Array in all:
+			var p: Vector3 = a[1]
+			var u := p.x if g == "E" else -p.x
+			if u + float(a[2]) < PIERS.x or u - float(a[2]) > PIERS.y or absf(p.z) > PIERS_OUT:
+				continue
+			heads.append(a[3])
+			gates[a[0]] = int(gates[a[0]]) + 1
+			if low - float(a[3]) < least:
+				least = low - float(a[3])
+				least_at = "%s at the %s gate in %s, %.1f s: bars %.2f m, head %.2f m" % [a[0], g, ph, float((arena.get("plan") as KArenaPlan).clock), low, a[3]]
+		var bad := _gate_faults(low, heads, ph)
+		under += int(bad[0])
+		up_in_fight += int(bad[1])
+
+
+func _gate_checks() -> void:
+	print("GATES ", gates, " under=", under, " fight_frames=", fight_frames, " up_in_fight=", up_in_fight)
+	# (who walks out and who is dragged out is the fight's dice; a bout may end with neither)
+	ok("scene: fighters, crews and set pieces went through the gates", int(gates["fighters in"]) > 0 and int(gates["crew"]) > 0 and int(gates["pieces"]) > 0, str(gates))
+	ok("scene: nobody is in a gateway while its bars are lower than their head", under == 0, "%d times; the least room: %s" % [under, least_at])
+	ok("scene: the bars are down while a bout is fought", fight_frames > 0 and up_in_fight == 0, "up %d times in %d frames of fighting" % [up_in_fight, fight_frames])

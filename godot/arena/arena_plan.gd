@@ -9,7 +9,8 @@ extends RefCounted
 ##   the floor     sand inside the pit wall (earth core r 10.9-11.6, tyres on its face, a sheet fence to 2.5 m, a timber cap
 ##                 to 2.65 m, the cage's iron ring 0.5 m on it, chain-link above: the wall a layered one, as Rome's)
 ##   the gates     E (a = 0) and W (a = PI) face each other on one axis: side A comes in by the W gate, side B (and the
-##                 beasts) by the E; the S gate is the entry tunnel's
+##                 beasts) by the E; the S gate is the entry tunnel's. The bars in E and W rise for whoever is on the road
+##                 through them and are down while a bout is fought ("the gates' bars", below)
 ##   the box       the VIP loge on the north (-z), midway between the two gates, deck at 3.6 m
 ##   the stands    four quadrants (arQ): tier 1 three rows (chair, bench, chair) at r 13.3-17.05, decks 0.9-2.2 m; a walkway
 ##                 at r 17.05-17.95, 3.0 m; tier 2 five rows (stool, bench, stool, bench, stool) at r 17.95-23.7, 3.9-8.1 m
@@ -863,6 +864,7 @@ func _set_stage(c: Dictionary, at: float) -> void:
 		var s: Dictionary = spots[i]
 		s["state"] = "in"
 		s["t0"] = at + float(i) * PIECE_STAGGER_S * pace
+		s["passes"] = piece_passes(s)
 		s["hand"] = i                    # its two hands are the crew's 2i and 2i+1, in and out again
 		stage_now.append(s)
 	events.append({"t": clock, "kind": "stage_in", "stage": c["stage"], "n": spots.size()})
@@ -874,6 +876,7 @@ func _strike_stage(at: float) -> void:
 		if String(s["state"]) != "out":
 			s["state"] = "out"
 			s["t0"] = at + float(i) * PIECE_STAGGER_S * pace
+			s["passes"] = piece_passes(s)
 			i += 1
 	events.append({"t": clock, "kind": "stage_out", "n": i})
 
@@ -973,6 +976,116 @@ func pieces_in_circle() -> int:
 		if Vector2(sp.x, sp.z).length() - float(s["half"]) < FIGHT_R - 0.01:
 			n += 1
 	return n
+
+
+# ---------------------------------------------------------------------------- the gates' bars
+
+## The bars in the E and W gates (the scene draws them: the portcullis rig's own, and the frame they rise into). Down, they hang
+## where the rig hangs them. Up, their points are at the underside of the rig's lintel, 3.04 m, and the rest of them stands over
+## it: there is nothing but air above the corridor, and no seat's line to the floor comes as low as BARS_TOP there.
+##   They rise for whoever is on the road through the gate, in or out: they are up before the first of a party is between the
+## piers, stay up for one who comes close behind, and go down once the gateway is clear. While a bout is fought they are down,
+## and stop whoever runs at them.
+const GATEWAY := [13.29, 14.07]   # |x| between the rig's piers, from their pit side to their back
+const GATEWAY_HALF := 1.3         # |z| to the piers' outer faces
+const BARS_POINT := 0.74          # the bars' points over the floor when they are down, as the rig hangs them
+const BARS_LIFT := 2.3
+const BARS_TOP := 5.92            # the top of the frame over the lintel, BARS_HALF to each side of the gate's middle
+const BARS_HALF := 0.95
+const BARS_UP_S := 1.6            # (these four are the show's seconds: `pace` scales them)
+const BARS_DOWN_S := 1.2
+const BARS_LEAD_S := 2.5          # they start up this long before somebody is between the piers
+const BARS_NEXT_S := 6.0          # and stay up if the next one is no further off than this
+var bars := {"E": 0.0, "W": 0.0}  # how far each gate's are up: 0 down, 1 up
+var _calls := {"E": false, "W": false}
+
+
+## the bars' clock, stepped after `step`. `due` is gate -> seconds until the first of those the plan does not walk itself (the
+## fighters and beasts, the fallen and the attendants who drag them) is between its piers; the set and its hands it knows
+func step_bars(dt: float, due: Dictionary = {}) -> void:
+	for g: String in bars:
+		var soon: float = due.get(g, INF)
+		for s: Dictionary in stage_now:
+			if String(s["gate"]) == g:
+				soon = minf(soon, until(s.get("passes", [])))
+		_calls[g] = phase != "fight" and soon <= (BARS_NEXT_S if _calls[g] else BARS_LEAD_S) * pace
+		bars[g] = move_toward(float(bars[g]), 1.0 if _calls[g] else 0.0, dt / ((BARS_UP_S if _calls[g] else BARS_DOWN_S) * pace))
+
+
+## how high a gate's bars are drawn up now, in metres
+func bars_lift(g: String) -> float:
+	return BARS_LIFT * smoothstep(0.0, 1.0, float(bars[g]))
+
+
+## when a party that walks from off stage down `road` to its end and back again is between gate g's piers: [[from, to], ...], clock
+## times. It sets off at t0; `way_in` and `way_out` are how it goes: [m/s, how far it reaches ahead of the point that keeps to the
+## road, how far behind it]
+func gate_passes(t0: float, g: String, road: Array, way_in: Array, way_out: Array) -> Array:
+	var L := path_len(road)
+	var turn := L / float(way_in[0])
+	var out: Array = []
+	for sp: Array in gate_spans(g, road):
+		out.append([t0 + (float(sp[0]) - float(way_in[1])) / float(way_in[0]) * pace, t0 + (float(sp[1]) + float(way_in[2])) / float(way_in[0]) * pace])
+		out.append([t0 + (turn + (L - float(sp[1]) - float(way_out[1])) / float(way_out[0])) * pace, t0 + (turn + (L - float(sp[0]) + float(way_out[2])) / float(way_out[0])) * pace])
+	return out
+
+
+## a set piece's and its two hands' passes, as `piece_at` moves them: the hands a sledge's half and 1.6 m ahead of its middle
+func piece_passes(s: Dictionary) -> Array:
+	var half := float(PIECES[s["kind"]][2])
+	var haul := [HAUL_MPS, half + 1.9, half + 0.25]
+	var walk := [WALK_MPS, 0.3, 0.9]
+	var going_in := String(s["state"]) == "in"
+	return gate_passes(float(s["t0"]), String(s["gate"]), piece_road(s), haul if going_in else walk, walk if going_in else haul)
+
+
+## seconds until the next of these passes: 0 during one, INF when they are over
+func until(passes: Array) -> float:
+	var soon := INF
+	for p: Array in passes:
+		if clock <= float(p[1]):
+			soon = minf(soon, maxf(0.0, float(p[0]) - clock))
+	return soon
+
+
+## the stretches of a road that are between gate g's piers, or within `grow` of them: [[metres from its start, to], ...]
+static func gate_spans(g: String, road: Array, grow: float = 0.0) -> Array:
+	var sg := 1.0 if g == "E" else -1.0
+	var out: Array = []
+	var gone := 0.0
+	for i in range(1, road.size()):
+		var a: Vector3 = road[i - 1]
+		var b: Vector3 = road[i]
+		var du := (b.x - a.x) * sg
+		if absf(du) < 1e-6:
+			du = 1e-6
+		var p := (float(GATEWAY[0]) - grow - a.x * sg) / du
+		var q := (float(GATEWAY[1]) + grow - a.x * sg) / du
+		var f0 := maxf(0.0, minf(p, q))
+		var f1 := minf(1.0, maxf(p, q))
+		var L := a.distance_to(b)
+		if f0 <= f1 and absf(lerpf(a.z, b.z, f0)) < GATEWAY_HALF:
+			out.append([gone + f0 * L, gone + f1 * L])
+		gone += L
+	return out
+
+
+## how far a body has to go down its path (from `at` through `pts`) before any of it is between a gate's piers, reaching
+## `reach` ahead and behind: 0 if it is there now, INF if the path does not pass them
+static func gate_ahead(g: String, at: Vector3, pts: Array, reach: float) -> float:
+	var spans := gate_spans(g, [at] + (pts if not pts.is_empty() else [at]), reach)
+	return INF if spans.is_empty() else float(spans[0][0])
+
+
+## where a body that has come to `at` stands, `reach` long either way and `head` high: bars that are lower than its head keep it
+## on the side of them that it is on
+func barred(at: Vector3, reach: float, head: float) -> Vector3:
+	var lo := float(GATEWAY[0]) - reach - 0.02
+	var hi := float(GATEWAY[1]) + reach + 0.02
+	var u := absf(at.x)
+	if u <= lo or u >= hi or absf(at.z) > GATEWAY_HALF or BARS_POINT + bars_lift("E" if at.x > 0.0 else "W") >= head:
+		return at
+	return Vector3(signf(at.x) * (lo if u < (lo + hi) * 0.5 else hi), at.y, at.z)
 
 
 # ---------------------------------------------------------------------------- the clock

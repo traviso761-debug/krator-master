@@ -17,8 +17,9 @@ extends Node3D
 ##                canopy and chairs (BOX_COLOUR, used nowhere else in the arena), its own stair behind; its guests walk
 ##                in by the W gate and round the outer lane like everyone else
 ##   banners      hung at even steps from the cage's iron ring on the pit side, both ends on the ring
-##   the gates    the Cauldron's portcullis-and-gong rig (hero_station_rig.gd) in the E and W gate corridors, working as
-##                each bout's fighters come out; beast cages by the E (beast) gate
+##   the gates    the Cauldron's portcullis-and-gong rig (hero_station_rig.gd) in the E and W gate corridors, its bars drawn up
+##                into a frame over the lintel for whoever passes and down while a bout is fought (_step_bars), its gong
+##                struck as each bout's fighters come out; beast cages by the E (beast) gate
 ##   the stage    each card's pieces (props packs: rocks, a felled tree, barricades, stakes, braziers) hauled in on a sledge
 ##                through the E or W gate by two hands before the bout, and out after, outside the fighting circle
 ##   the bouts    each card's fighters (the captives_and_arena people, their tier's outfit and weapon) and beasts walk out of
@@ -36,6 +37,7 @@ const SPECTATOR_PEOPLES := [["hazmat_and_trades", 0.35], ["frogmen", 0.25], ["iz
 const HAULERS := 12
 const DRAGGERS := 8                    # four pairs of attendants who drag the fallen off
 const DRAG_MPS := 0.9
+const SALUTE_S := 3.0                  # a bout's survivors stand this long, and then walk out
 const WIN_CLIPS := ["fist_pump", "cheer_hands_up", "cheer_rally"]
 
 @export var show_pace := 1.0
@@ -51,6 +53,7 @@ var spawner: KratorCaravanSpawner = null
 var combat: Node = null
 var fighters: Array = []                 # [{node, side, kind, home (gate), creature}]
 var portcullis: Array = []
+var gate_bars := {}                      # gate -> its rig's bars and windlass, which the show moves, and the cable between: {slab, y (at rest), crank, cable}
 var piece_nodes := {}                    # piece id -> {node, sledge}
 var _glb_cache := {}
 var _slots := {}
@@ -71,7 +74,7 @@ var _perf_prims: Array = []
 var pool_max := 240
 var stats := {"arena_tris": 0, "pieces_drawn": 0, "bouts": [], "bouts_engine": 0, "crowd_max": 0, "fighters_missing": 0}
 var _after_walk := false
-var drags: Array = []                    # [{node, road, t0, pair}]: a fallen fighter or beast and the pair dragging it off
+var drags: Array = []                    # [{node, road, t0, pair, L, gate, passes}]: a fallen fighter or beast and the pair dragging it off
 var drag_hands := {}                     # attendant slot -> actor, this frame
 
 
@@ -630,6 +633,10 @@ func _build_gates() -> void:
 		rig.name = "Portcullis" + g
 		add_child(rig)
 		portcullis.append(rig)
+		# the rig itself only rocks its bars, a hand's breadth: here the show moves them
+		var slab: Node3D = rig.call("take_pivot", "Pivot_BasaltSlab")
+		if slab != null:
+			gate_bars[g] = {"slab": slab, "y": slab.position.y, "crank": rig.call("take_pivot", "Pivot_WindlassCrank"), "cable": _build_headframe(rig)}
 	var cage := _glb_node("res://data/props/trade/ironwood_arena_beast_cage.glb", "")
 	if cage != null:
 		for i in range(3):
@@ -639,6 +646,94 @@ func _build_gates() -> void:
 				c.position = Vector3(15.95, 0.46, 2.2)
 			c.rotation.y = -PI / 2
 			add_child(c)
+
+
+const MAN := Vector3(0.6, 2.0, 0.6)    # the room a man takes in a gateway, helmet and all
+const SHEAVE_Y := 5.78                 # the headframe's sheaves, over the floor
+const STEM_Y := 3.24                   # the top of the bars' stem, the bars down
+
+## what a gate's bars rise into: a slot through the rig's lintel and a frame standing on it, in the open air over the corridor
+## (up, 1.6 m of bars and their stem are over the lintel). Two posts they run between, stayed fore and aft, and a head of two
+## rails with a sheave at its middle and one at its end; the cable goes from the bars' stem over both and down through the lintel to
+## the windlass. In the rig's own space (+z the pit) and inside the plan's BARS_HALF and BARS_TOP, under every seat's line to the
+## floor. Returns the length of cable that hangs over the bars (_step_bars draws it out)
+func _build_headframe(rig: Node3D) -> MeshInstance3D:
+	var m := KProcMesh.new()
+	var z := -0.08                      # the bars' plane
+	for y: float in [3.03, 3.37]:
+		m.box("slot", Vector3(1.28, 0.02, 0.11), Transform3D(Basis.IDENTITY, Vector3(0, y, z)))
+		for sz: float in [-1.0, 1.0]:
+			m.box("iron", Vector3(1.4, 0.05, 0.03), Transform3D(Basis.IDENTITY, Vector3(0, y, z + sz * 0.07)))
+	for sx: float in [-1.0, 1.0]:
+		m.box("iron", Vector3(0.1, 2.32, 0.14), Transform3D(Basis.IDENTITY, Vector3(sx * 0.7, 4.52, z)))
+		for sz2: float in [-1.0, 1.0]:
+			_beam(m, "iron", Vector3(sx * 0.7, 4.9, z + sz2 * 0.06), Vector3(sx * 0.7, 3.36, z + sz2 * 0.36), 0.06)
+	for sz3: float in [-1.0, 1.0]:
+		m.box("iron", Vector3(1.66, 0.14, 0.05), Transform3D(Basis.IDENTITY, Vector3(-0.08, 5.74, z + sz3 * 0.095)))
+	for x: float in [-0.1, -0.76]:
+		m.ring("iron", 0.0, 0.1, -0.05, 0.05, 20, Transform3D(Basis.IDENTITY, Vector3(x, SHEAVE_Y, z)))
+	_beam(m, "cable", Vector3(-0.1, SHEAVE_Y + 0.105, z), Vector3(-0.76, SHEAVE_Y + 0.105, z), 0.025)
+	_beam(m, "cable", Vector3(-0.865, SHEAVE_Y, z), Vector3(-0.865, 3.36, z), 0.025)
+	rig.add_child(m.finish("Headframe", Callable(self, "_headframe_mat")))
+	var cable := MeshInstance3D.new()
+	var rope := BoxMesh.new()
+	rope.size = Vector3(0.025, 1.0, 0.025)
+	rope.material = _headframe_mat("cable")
+	cable.name = "Cable"
+	cable.mesh = rope
+	cable.position = Vector3(0, SHEAVE_Y, z)
+	rig.add_child(cable)
+	return cable
+
+
+func _headframe_mat(k: String) -> Material:
+	if k == "slot":
+		return KProcMesh.lib_mat("metal.iron", 1.0, "0c0a08", 0.0, 1.0)
+	return KProcMesh.lib_mat("metal.iron", 1.0, "8a857a" if k == "cable" else "4a4038", 0.4, 0.6)
+
+
+## the gates' bars (KArenaPlan.step_bars draws them up and lets them down). The plan knows when the set and its hands pass; it is
+## told here of the others: a fighter or a beast by the path it has before it, and at a bout's end by the one it will take
+## when it has saluted, the fallen by their attendants' times. Bars that are down stop a fighter (KArenaPlan.barred)
+func _step_bars(step: float) -> void:
+	var due := {"E": INF, "W": INF}
+	var up_and_about: Array = []
+	for f: Dictionary in fighters:
+		var node: Node3D = f["node"] if is_instance_valid(f["node"]) else null
+		if node == null:
+			continue
+		var g := String(f["home"])
+		var beast := node as KCombatCreature
+		var size: Vector3 = beast.spec["size"] if beast != null else MAN
+		if _is_down(node):
+			# (one who falls in the gateway holds the bars up until it has been dragged clear)
+			due[g] = minf(due[g], Plan.gate_ahead(g, node.position, [], maxf(size.z, 1.8) * 0.5))
+			continue
+		up_and_about.append([node, size])
+		var mps := (KCombatCreature.RUN if beast != null else KFightBody.RUN) * maxf(1.0, float(node.get("pace")))
+		var way: Array = node.get("path")
+		var wait := 0.0
+		if plan.phase == "enter":
+			mps /= plan.pace
+		elif plan.phase == "after" and not _after_walk:
+			wait = SALUTE_S * plan.pace - plan.t
+			way = plan.gate_road(g)
+			way.reverse()
+		due[g] = minf(due[g], wait + Plan.gate_ahead(g, node.position, way, size.z * 0.5) / mps)
+	for d: Dictionary in drags:
+		due[d["gate"]] = minf(due[d["gate"]], plan.until(d["passes"]))
+	plan.step_bars(step, due)
+	for u: Array in up_and_about:
+		(u[0] as Node3D).position = plan.barred((u[0] as Node3D).position, (u[1] as Vector3).z * 0.5, (u[1] as Vector3).y)
+	for g2: String in gate_bars:
+		var b: Dictionary = gate_bars[g2]
+		var up := plan.bars_lift(g2)
+		(b["slab"] as Node3D).position.y = float(b["y"]) + up
+		if b["crank"] != null:
+			(b["crank"] as Node3D).rotation.z = -up / 0.32       # its wheel's radius
+		var cable := b["cable"] as Node3D
+		cable.scale.y = SHEAVE_Y - STEM_Y - up
+		cable.position.y = SHEAVE_Y - cable.scale.y * 0.5
 
 
 # ---------------------------------------------------------------------------- props from the packs
@@ -954,7 +1049,9 @@ func _start_drags() -> void:
 		var L := KArenaPlan.path_len(road)
 		var pair := k % 4
 		var t0: float = float(pair_free[pair]) + 1.5 * plan.pace * float(k / 4)
-		drags.append({"node": node, "road": road, "t0": t0, "pair": pair, "L": L})
+		# (the fallen lies up to 1.8 m either way of the point that is drawn along the road, its attendants 1.3 m ahead)
+		drags.append({"node": node, "road": road, "t0": t0, "pair": pair, "L": L, "gate": g,
+			"passes": plan.gate_passes(t0, g, road, [Plan.WALK_MPS, 0.3, 0.3], [DRAG_MPS, 1.8, 1.8])})
 		pair_free[pair] = t0 + (L / Plan.WALK_MPS + L / DRAG_MPS) * plan.pace
 		k += 1
 	stats["dragged"] = int(stats.get("dragged", 0)) + k
@@ -1044,13 +1141,14 @@ func _process(dt: float) -> void:
 				if String(ev["phase"]) in ["change", "empty"]:
 					_start_drags()
 	if plan.phase == "enter":
+		# (at the show's own pace, as the set and its hands: they are through the gates, and the bars down, before the gong)
 		for f: Dictionary in fighters:
 			if is_instance_valid(f["node"]):
-				(f["node"] as Node3D).call("step", step)
+				(f["node"] as Node3D).call("step", step / plan.pace)
 	elif combat != null and plan.phase == "fight":
 		combat.call("step", step)
 	elif plan.phase == "after":
-		if not _after_walk and plan.t > 3.0 * plan.pace:
+		if not _after_walk and plan.t > SALUTE_S * plan.pace:
 			_after_walk = true
 			_walk_out()
 		if combat != null:
@@ -1065,6 +1163,7 @@ func _process(dt: float) -> void:
 	_step_drags()
 	for r: Node in portcullis:
 		r.call("step_station", step)
+	_step_bars(step)
 	var haul := _step_stage()
 	var t_c := Time.get_ticks_usec()
 	_step_crowd(step, haul)

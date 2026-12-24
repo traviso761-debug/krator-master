@@ -28,7 +28,7 @@ pieces use (`metal.iron`, `metal.steel.brushed`, `wood.reclaimed`, `earth.floor.
 ## The show
 
 One session: the house fills (75 s) while the first card's set is hauled in; then three bouts, each enter (14 s: the
-fighters come from behind the screen through the E and W gates, the portcullis rigs work), fight (on `kparty_combat.gd`,
+fighters come from behind the screen through the E and W gates, whose bars rise for them), fight (on `kparty_combat.gd`,
 until one side is down, 75 s at most), after (10 s: the crowd on its feet, the winners salute and walk out), change (140 s:
 the fallen dragged off by attendants and the set struck, then the next card's hauled in); after the third bout the house
 empties (80 s) while the floor is struck, a short interval, and the next session. `--pace=k` scales every time.
@@ -51,6 +51,45 @@ behind the stands and the box's stair. The off-stage points are on the plaza beh
 (E and W) and to the sides of the tunnel's plaza (S), where no seat watching the pit can see a standing head (tested); people
 start and end every walk there. The box's guests walk in by the W gate and up the box's own stair like everyone else. The
 fallen are dragged off by pairs of attendants; survivors walk off.
+
+## The gates' bars
+
+The portcullis in the E and W gates is the Cauldron's rig (`drum_cauldron_arena_portcullis_rig`). Left to itself it only
+rocks its bars, by 0.16 m at the most, and everyone walked through them. Here the show moves them (`_step_bars`): the scene
+takes the bars and the windlass of its own two rigs over (`take_pivot` in `hero_station_rig.gd`), and the one in The Drum
+moves as it did.
+
+**When they move** (`KArenaPlan.step_bars`). They rise for whoever is on the road through the gate: fighters and beasts
+coming in, survivors walking out, the hands with the set, the attendants with the fallen. They start up 2.5 s before the
+first of them is between the piers, and are up in 1.6 s. They stay up if the next is no more than 6 s off, and over anyone
+who falls there until the body has been dragged clear; then they come down in 1.2 s. While a bout is fought they are down,
+and stop whoever runs at them (`barred`). These are the show's seconds: `--pace` scales them.
+
+**Where they go.** Down, their points hang 0.74 m over the floor, as the rig has them. Up, the points are level with the
+underside of the rig's lintel, 3.04 m. There is only open air above the corridor, so the bars go up whole, through a slot in
+the lintel and into a frame that stands on it (`_build_headframe`), on a cable that runs over two sheaves to the windlass,
+whose wheel turns with them. The frame's top is at 5.92 m, below every seat's line to the fighting circle (tested). From the
+pit floor the raised bars show over the cage's ring and under the emblem plate.
+
+**What fits.** The rig is clear for 1.56 m between its piers (1.50 m at the windlass's wheel) and 3.04 m under its lintel.
+
+| | wide, high (m) | |
+|---|---|---|
+| a man; the tiger; the pit lizard | 0.6, 2.0; 0.95, 1.84; 0.95, 1.39 | go through |
+| the shell beetle | 1.52, 1.48 | goes through with 2 cm a side, and touches the windlass's wheel |
+| the brazier on its sledge | 1.04, 1.24 | goes through |
+| the other thirteen pieces on their sledges | from 1.70 (the bones) to 3.00 (the boulder) wide | do not: they are drawn through the piers, and the boulder (3.31 high) and the skull totem (3.11) through the lintel too |
+
+A rig for all of them would be 3.0 m wide and 3.4 m high in the clear; its size is the owner's choice. The pit's own gate,
+just inside, would not take them either. It is 3.74 m wide but only 2.40 m high, so the boulder, the stakes, the totem and
+the waterskin pole go through its lintel; and its chain-link leaf hangs half open to 0.7 m from the middle of the road, so
+the beetle brushes it and those thirteen sledges go through it. The rig stands on a plinth 0.18 m high, and everyone walks at
+the floor's height, their feet in it.
+
+**Tested** (`thunderdome_timetable_test.gd`). On the plan: the bars are up over every set and its hands and down in every bout
+of two sessions, and right up for a runner, in and out, at three paces. With `'--' --scene`, off the bars as they are drawn,
+every frame at both gates: nobody is between the piers while the bars are lower than their head, and they are down while a
+bout is fought.
 
 ## The seats
 

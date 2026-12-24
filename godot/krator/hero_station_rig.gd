@@ -4670,6 +4670,16 @@ func _bind_animation_or_pivots(inst: Node3D) -> void:
 	_stamp_step = TAU / maxf(4.0, float(n_st))
 
 
+## a pivot of this one rig given over to its host, who moves it from now on (the Thunderdome's gates: thunderdome_arena.gd);
+## the station's own motion leaves it alone. null if the rig has no such pivot
+func take_pivot(nm: String) -> Node3D:
+	for pv_v: Variant in _pivots:
+		if str((pv_v as Dictionary)["name"]) == nm:
+			_pivots.erase(pv_v)
+			return (pv_v as Dictionary)["node"] as Node3D
+	return null
+
+
 static func _classify_pivot_mode(nm: String, _st_id: String = "") -> String:
 	var low := nm.to_lower()
 	if low.begins_with("pivot_stamp_"):
