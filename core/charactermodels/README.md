@@ -729,6 +729,15 @@ vertices with the outer part within 8 cm straight outward of it takes that part'
 seated or crouching body cannot carry it out through the sheet the chains hold. Sleeves (weighted to the arms) and
 what lies outside the outer part (a belt across an open coat's gap) keep their own.
 
+**A sitter's lap** (Godot only: `kchar_figure.gd` `_lap_of`, `_on_lap`). A seated thigh lies across the way a long coat or a
+robe hangs, and the collisions alone threw some chains over it, some under it and some out behind, with the sheet torn
+between them. With both thighs out (from 40 degrees of swing, whole at 62) each chain is laid instead: with the body as far as
+the body's own weights carry the garment (its hold), straight down to the lap, on along the thighs at its own arc round them
+(the front over their tops, the back under them), over the knees and down. Thighs wide apart (astride, cross-legged on the
+ground) make no lap, nor does a leap. The push then takes the legs and the seat for what the cloth lies round (`kcB.w` -1): cloth
+leaves them the way it faces, and the seat is bridged from thigh to thigh. The chains are stepped with the clip, so a pose set
+once and then left (a captive out cold) calls `fig.drape()`. `godot/tests/captives_test.gd` measures the coat in the cage and the cell.
+
 **Clipping** (both runtimes, every frame after the clip): a garment marked `loose` in the kit (the Voth tunics, robes
 and skirts, the kimono, the long skirts) has every vertex pushed out of the thighs, shins and feet on the GPU after
 skinning (`pushOut` / `kchar_push.gdshader`, which in Godot also carries the garment's own look: albedo, alpha

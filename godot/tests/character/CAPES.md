@@ -158,6 +158,6 @@ point, at most 30 times a second:
   its chains from their rest. Nothing is written while no leg is raised and the air has settled.
 - Cost, a 21-chain robe: 0.06 ms a frame running, nothing standing.
 
-`chain_sway_test.gd` (headless, 7/7): at rest standing; the back swings out in a run and the front does not swing in;
-at rest when stopped, when far off and with it off. Still seen: a knee lifted forward makes a small notch at the front
+`chain_sway_test.gd` (headless, 8 checks): at rest standing; the back swings out in a run and the front does not swing in;
+at rest when stopped, when far off and with it off; one who sat close by leaves the lap behind walking on. Still seen: a knee lifted forward makes a small notch at the front
 hem (the shader's capsule), as before.

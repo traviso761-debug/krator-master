@@ -1343,6 +1343,8 @@ static func _slump(fig: KCharFigure, clip: String) -> void:
 	var face := fig.face_forward()
 	var down := front.rotated(left, deg_to_rad(SLUMP_FACE))
 	_turn(sk, "Head", face.cross(down), face.angle_to(down))
+	# his coat as it falls in that pose (nothing steps it from here on; it still hung as he stood or lay)
+	fig.drape()
 
 
 ## a body bent as it is carried: the spine forward by `spine_deg` (spread down it), the hips by `hips_deg` (the legs

@@ -7,6 +7,8 @@
 //   flaps and a robe's back at rest); a thigh's top third pushes nothing behind it (the buttock: the seat covers it); inside a leg a vertex leaves on the side
 //   away from the body's axis (kcH), never behind the knee. kcS draws each vertex to its nearest capsule only. The arms' capsules (kcB.w 1) are hard: only what is inside moves, so a raised arm lifts a
 //   mantle's hem (and a giant's lower arms, 10-13; the seat, 14-15). kcA / kcB: the capsules' ends in the skeleton's space, kcA.w the radius (_leg_caps).
+//   A sitter's legs and seat (kcB.w -1) have the cloth laid round them, over and under (kchar_figure.gd _lap_of): it leaves
+//   them on the side it is, and what is deep in them the way it faces. Godot's only: the page has no lap.
 // - kcT > 0 (trousers or a skirt under a top that closes round the waist, kit item 'tucks'): the band above the hips
 //   drawn in toward the trunk's axis (kcH up kcU) by up to kcT, so a waistband stays under the top in any pose.
 // - kcS > 0 (trousers under a loose top; to its hem, kcSH, unless it reaches below the knees, kit item 'long'): below the hips drawn in to
@@ -14,10 +16,11 @@
 //
 // The push itself, kc_push(VERTEX, NORMAL) in a vertex(): kchar_push.gdshader draws the garment with it, kchar_fur.gdshader
 // its fur shells (they stand on the cloth where it is pushed to).
-uniform vec4 kcA[16];
-uniform vec4 kcB[16];
+const int NCAP = 16;
+uniform vec4 kcA[NCAP];
+uniform vec4 kcB[NCAP];
 // the radius at b (kcA.w is at a): a limb tapers (make_mpfb.py colliders ra, rb)
-uniform float kcR[16];
+uniform float kcR[NCAP];
 uniform vec3 kcH;
 // the trunk's up (the hips to Spine1, turned from its rest way, applied to +y): +y standing as at rest
 uniform vec3 kcU = vec3(0.0, 1.0, 0.0);
@@ -56,7 +59,7 @@ void kc_push(inout vec3 kv, vec3 kn, float ry, float rr) {
 	float cshort = smoothstep(0.32, 0.44, kcHm);
 	if (cloose > 0.5) {
 		float ctier = clamp(rr - (0.24 - 0.12 * clamp(ry, 0.0, 0.80)), 0.0, 0.16) * smoothstep(0.15, 0.32, ry) * (1.0 - smoothstep(0.82, 1.04, ry));
-		for (int i = 0; i < 16; i++) {
+		for (int i = 0; i < NCAP; i++) {
 			// a chainless garment (ceo) takes the hull in place of every limb's capsule; the arms' hard capsules (kcB.w 1) push
 			// only what hangs out near them at rest (pushOut in 50-figure.js: |x| there, the rest distance from the axis here)
 			if (kcA[i].w <= 0.0 || (ceo > 0.5 && i < 14) || (kcB[i].w > 0.5 && (kcEO > 0.5 || rr < 0.20 || ry < 1.05))) {
@@ -65,6 +68,7 @@ void kc_push(inout vec3 kv, vec3 kn, float ry, float rr) {
 			vec3 a = kcA[i].xyz;
 			vec3 ab = kcB[i].xyz - a;
 			float sh = kcB[i].w > 0.5 ? 0.0 : 0.015;
+			bool clap = kcB[i].w < -sh;
 			float sl = kcSl > -0.5 && i < 6 ? smoothstep(kcK + kcSl - 0.08, kcK + kcSl + 0.02, ry) : 1.0;
 			if (sl <= 0.0) {
 				continue;
@@ -86,26 +90,36 @@ void kc_push(inout vec3 kv, vec3 kn, float ry, float rr) {
 			if (i >= 2 && i < 4) {
 				lift = max(lift, smoothstep(0.3, 0.6, 1.0 + ab.y / max(length(ab), 1e-5)));
 			}
-			// a thigh's top, behind: its capsule took in the buttock (faded, as pushOut in 50-figure.js)
+			// a thigh's top, behind: its capsule took in the buttock (faded, as pushOut in 50-figure.js; not a sitter's, whose
+			// seat is the thighs' round ends and what is between them, bridged as a coat bridges it: what faces out behind
+			// leaves it the way it faces)
 			float cu = 1.0;
+			float cseat = 0.0;
 			if (i < 2) {
-				cu = kcA[14].w <= 0.0 ? 0.0 : 1.0 - smoothstep(-0.05, 0.0, dot(kv - a, bk));
-				cu = max(cu, smoothstep(0.3, 0.4, t));
-				if (cu <= 0.0) {
-					continue;
+				if (clap) {
+					cseat = smoothstep(0.0, 0.5, -dot(kn, abn));
+				} else {
+					cu = kcA[14].w <= 0.0 ? 0.0 : 1.0 - smoothstep(-0.05, 0.0, dot(kv - a, bk));
+					cu = max(cu, smoothstep(0.3, 0.4, t));
+					if (cu <= 0.0) {
+						continue;
+					}
 				}
 			}
 			t = clamp(t, 0.0, 1.0);
+			t -= t * cseat * 0.5;
 			vec3 q = a + ab * t;
+			float cm = dot(kcH - q, clat);
+			q += clat * cseat * sign(cm) * clamp(sign(cm) * dot(kv - q, clat), 0.0, abs(cm));
 			vec3 d = kv - q;
 			float l = length(d);
 			float ccr = i < 2 ? smoothstep(0.42, 0.68, 1.0 + ab.y / max(length(ab), 1e-5)) * smoothstep(-0.04, 0.03, d.y) : (i >= 10 && kcB[i].w < 0.5 ? smoothstep(-0.02, 0.04, ry - 0.88) : 0.0);
 			float csup = i < 4 ? smoothstep(0.42, 0.68, 1.0 + ab.y / max(length(ab), 1e-5)) * smoothstep(-0.04, 0.03, d.y) : ccr;
 			float pd = sh > 0.0 ? kcP + cflap * 0.035 + kcPO * kcM + (i >= 14 ? (ctier + cflap * 0.035) * 0.9 * kcM : 0.0) + smoothstep(0.03, 0.04, kcP) * 0.075 * ccr : 0.0;
 			// (a raised thigh or shin is 3 cm wider for the cloth on it: the capsule is the bare limb's, and what is worn on the
-			// leg under the robe showed through it in patches)
-			float r = mix(kcA[i].w, kcR[i] > 0.0 ? kcR[i] : kcA[i].w, t) + pd + (i < 4 && sh > 0.0 ? 0.03 * smoothstep(0.5, 1.0, 1.0 + abn.y) : 0.0);
-			if (i < 4 && sh > 0.0) {
+			// leg under the robe showed through it in patches; on a lap only over its top, less and less to the knee)
+			float r = mix(kcA[i].w, kcR[i] > 0.0 ? kcR[i] : kcA[i].w, t) + pd + (i < 4 && sh > 0.0 ? 0.03 * smoothstep(0.5, 1.0, 1.0 + abn.y) * mix(max(csup, float(!clap)), float(!clap), t) : 0.0);
+			if (i < 4 && sh > 0.0 && !clap) {
 				// a bent knee's corner, which the thigh's and the shin's capsules leave uncovered (pushOut in 50-figure.js)
 				int th = i < 2 ? i : i - 2;
 				float bend = clamp(1.0 - dot(normalize(kcB[th].xyz - kcA[th].xyz), normalize(kcB[th + 2].xyz - kcA[th + 2].xyz)), 0.0, 1.0);
@@ -119,7 +133,14 @@ void kc_push(inout vec3 kv, vec3 kn, float ry, float rr) {
 				o -= clat * dot(o, clat) * cmid * 0.85;
 				float ol = length(o);
 				float r0 = r - pd * (1.0 - lift);
-				if (l < r0 && sh > 0.0 && ol > 1e-4) {
+				if (clap && l < r0) {
+					float cw = cseat - cseat * l / r0;
+					o = kn - abn * dot(kn, abn);
+					d = l + l < r0 && dot(d, o) < 0.0 && dot(o, o) > 0.5 ? normalize(o) * l : d;
+					// (in the middle of the seat straight out, and the last of it drawn together: a turned hip crosses the two halves)
+					d = mix(d / l, kn - clat * dot(kn, clat) * cmid, cw);
+					q -= clat * clamp(dot(kv - kcH, clat), -sh, sh) * cmid * sqrt(abs(cw));
+				} else if (l < r0 && sh > 0.0 && ol > 1e-4) {
 					o = normalize(mix(o / ol, cup, csup));
 					if (i < 14 && dot(kn, o) < 0.0 && csup < 0.5) {
 						o = -o;          // the side the cloth faces (pushOut in 50-figure.js)
