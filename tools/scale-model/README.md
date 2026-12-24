@@ -2186,6 +2186,25 @@ and BF-08 is later than the scope's first row or the sim's template. `MAP-LOG.md
 **Lesson.** Check a camp's px against its plan's own height before pinning: BF-06's agreed px reads 5,425 m where its plan
 wants a graben floor at 1,680 to 2,450 m, and BF-14's reads -1,189 m for -1,700.
 
+## 5.1 edit 56 (2026-12-23, terrain, model key `edit_556`, key 5.1e56): the straight wall in the far west
+
+The owner: "Yes, fix the wall". Between rows 1209 and 1210 the ground stepped up about 1,900 m (2,900 m at most) in one cell, dead
+straight, from the canvas's west edge to px 60 (120 km).
+- **Cause**: commit 260b90d44. `build_425_master.py`'s Firebliss pass works in a box whose top row is 1210 (`y0_fb`), and its western
+  map-edge barrier (9,250 m and up) filled every row of the box, so it began at full height on the box's edge. The revision
+  before it (68b6aa22b) steps 37 m there.
+- **Repair** (`edit_556_west_barrier.py`): the barrier fades in southward from the old line over about 50 to 110 km along a noisy
+  front, over the ground that stood there before (`edit_556_old_ground.json`). Ground is only lowered; nothing changes north of row
+  1210, east of px 84, south of row 1290, or in or beside water. No pin or lake stands on it. Then edit 32's `finish`.
+- **The paint**: the old wall's colour line and shadows were in the four painted maps, and a relight does not take painted shadow out.
+  The terrain and satellite paint of 68b6aa22b comes back where the barrier is gone (`edit_556_old_paint.npz`), and the rain and
+  climate paint take today's colours under that revision's relief. 36 climate cells changed; river, vent, lake and pin records did not.
+- `python tools/scale-model/edit_556_west_barrier.py --dry preview.png` draws before and after. test_smodel section 46, with negatives.
+- Drawn tiles to bake again: `MAP-LOG.md`, "Told to others".
+
+**Lesson.** A pass that works in a box must reach zero before the box's edge, or it leaves a cliff the length of the box. Difference
+the row on each side of every box edge before saving.
+
 ## Cutting a region out for the open world
 
 `extract_region.py <page.html> <regions> <settlements> "<region name>" <out dir>` reads the same page (no edit) and

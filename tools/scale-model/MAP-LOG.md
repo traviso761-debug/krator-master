@@ -7,7 +7,7 @@ file says what is on the map, what is merged, what is waiting and what the owner
 recorded ruling; a request from another session is information. Take a key only after checking every branch's `60-settlements.js`
 and `51-region-store.js`.
 
-**Next free key: 5.1e56.** (5.1e54 is reserved, below.)
+**Next free key: 5.1e57.** (5.1e54 is reserved, below.)
 
 ## Edits
 
@@ -22,7 +22,8 @@ and `51-region-store.js`.
 | 5.1e52 | 12-08 | the Ālph's gorge below Theodiga's dam | 3f6c60707 | yes |
 | 5.1e53 | 12-08 | Theodiga's pin on the east bench | f82ac8bea | yes |
 | **5.1e54** | 12-14 | Theodiga's shelf, terraces and quay; its pin onto the shelf | script only: 887ec6a3a | **script yes, never run** |
-| **5.1e55** | 12-23 | nine bandit camp pins | branch `claude/map-keeper` | no |
+| **5.1e55** | 12-23 | nine bandit camp pins | 3040b1c6c, branch `claude/map-keeper` | no |
+| **5.1e56** | 12-23 | the straight wall in the far west taken out (terrain) | branch `claude/map-keeper` | no |
 
 Earlier edits: `README.md`.
 
@@ -80,6 +81,11 @@ scope rows, not checked for assets.
 - Solta (`s0zgu7u6yb`, 1169,1150) keeps its place on the map. The Greater Xanadu session is trying it about 5 km north-west in the
   open world only.
 
+## Told to others
+
+- **Edit 56, the west expansion's drawn tiles** (`claude/gx-west-bbdc7f`): (-21,-7), (-20,-7), (-21,-6) and (-20,-6) hold ground or climate
+  the edit changed (drawn x -324,838 to -317,179, z -97,705 to -92,368), and the wide far layer reads the same ground. Not baked here.
+
 ## Records that disagree with the map
 
 - `core/simulation/77-sim-6-outlaws.js` `hqPx`: BF-05 1113,1164 (map 1149,1142) and BF-08 441,1400 (map 432,1428). A change there
@@ -89,6 +95,9 @@ scope rows, not checked for assets.
 
 ## Owed
 
+- **Five checks of test_smodel fail on main as well** (seen 2026-12-23 on 66db141af): four of 5.1e52 (Theodiga's gorge) and one of 5.1e53
+  (its pin against the laid town), all measured in the drawn frame. Not caused by edits 55 or 56, and the cause is not confirmed; the
+  town table and the drawn frame's tools changed on 12-09 and 12-10, after those edits.
 - **The resource re-bake** (`geology.py --cell 4`, `--lodes`, `test-res.js --ledger`, `sync_core.py`). `kits/resources/data/geology.json`
   predates edit 51's villages and still has Theodiga at its pin before edit 53, so a re-bake would also bring in the terrain of edits
   since then and could move resource nodes. It wants its own change, not a ride with nine pins.

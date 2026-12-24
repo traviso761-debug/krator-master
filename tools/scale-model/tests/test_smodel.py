@@ -1618,6 +1618,29 @@ if "'5.1e55':" in s_src:
     _low55 = list(E555.CAMPS[0])
     _low55[5] -= 500
     check('5.1e55 negative: a camp 500 m off its recorded height fails', bool(E555.faults(tuple(_low55), _pr55)))
+# ---- 46. 5.1 edit 56 (terrain): the straight wall in the far west taken out (the owner, 2026-12-23). Row 1210, px 0 to 60, was the top
+#          edge of the Firebliss work box. The seam and every row near it must step like natural ground, and nothing outside the window
+#          may differ from the recorded repair. The negatives put the wall back, and move it.
+if D.get('edit_556'):
+    import edit_556_west_barrier as E556   # noqa: E402
+    _r56 = json.load(open(os.path.join(TOOL, 'edit_556_west_barrier.report.json'), encoding='utf-8'))
+    _E56 = np.asarray(E, float)
+
+    def _wall56(E_):
+        return E556.seam(E_)[0] < 150 and E556.seam(E_)[1] < 400 and E556.straightest(E_)[0] < 300
+
+    def _put56(row_):
+        E_ = _E56.copy()
+        E_[row_:row_ + 40, :61] += 1900.0
+        return E_
+
+    check('5.1e56 no straight wall in the far west: the old line steps %.0f m (it was %d), the straightest row %.0f m'
+          % (E556.seam(_E56)[0], _r56['seam_m']['before'][0], E556.straightest(_E56)[0]), _wall56(_E56))
+    check('5.1e56 negative: the wall put back on its line fails', not _wall56(_put56(1210)))
+    check('5.1e56 negative: a wall moved 30 rows south fails', not _wall56(_put56(1240)))
+    _b56 = _r56['changed_box_px']
+    check('5.1e56 the repair kept to its window, lowered ground only, and moved no pin\'s ground',
+          _b56[1] >= E556.ROW and _b56[2] < E556.X1 and _b56[3] < E556.Y1 and _r56['raised_max_m'] <= 0 and not _r56['pins_on_changed_ground'])
 print('%d checks passed' % ok)
 
 
