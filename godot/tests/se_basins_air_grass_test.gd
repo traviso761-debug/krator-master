@@ -118,6 +118,8 @@ func _grass() -> void:
 	for i in 900:
 		var q3 := hb + Vector2.from_angle(2.399963 * i) * (1500.0 + 20.0 * i)
 		var real := float(scene.get("region").call("real_of_drawn", smp.call("terrain_h", q3.x, q3.y)))
+		if str(scene.get("region").call("region_of", q3.x, q3.y)) != "ricochetpeaks":
+			continue
 		var on := float(smp.call("shore_moisture", q3.x, q3.y)) > 0.05
 		if real < 5150.0:
 			gn += 1
@@ -126,6 +128,9 @@ func _grass() -> void:
 			pkn += 1
 			pk += int(on)
 	ok("Ricochet's hollows carry a sward", gn > 20 and g > gn * 0.7, "%d of %d points under 5,150 m" % [g, gn])
+	var nm: ShaderMaterial = scene.get("grass").get("_near_mat")
+	ok("the blades take the ranges' shade the ground takes", nm.get_shader_parameter("range_shade") == 1.0)
+	ok("negative: the shared shader leaves it off", ShaderMaterial.new().get_shader_parameter("range_shade") == null and FileAccess.get_file_as_string("res://shaders/grass_sward.gdshader").contains("range_shade = 0.0"))
 	ok("negative: its peaks above the plants' line carry none", pkn > 100 and pk == 0, "%d of %d" % [pk, pkn])
 	var tw: Array = smp.get("town_rects")
 	var inside := 0

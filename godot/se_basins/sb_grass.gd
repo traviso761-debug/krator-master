@@ -4,6 +4,13 @@ extends "res://krator/biome_testbed_grass.gd"
 ## tips are green whatever the root. A blade on a straw root (redder than green) takes the shader's steppe palette here
 
 
+## the grass's materials take the ranges' shade, as the ground under them does
+func shade_by_ranges() -> void:
+	for m: ShaderMaterial in [_near_mat, _mid_mat, _far_mat, _plume_mat, _fill_mat]:
+		if m != null and m.shader == GRASS_SHADER:
+			m.set_shader_parameter("range_shade", 1.0)
+
+
 func _cell_job(k: Vector3i, g: int, smp: RefCounted, ctx: Dictionary) -> void:
 	var t0 := Time.get_ticks_usec()
 	var cell := _build_cell(smp, ctx, k.x, k.y, k.z)

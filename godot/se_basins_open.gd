@@ -393,6 +393,7 @@ func _setup_grass() -> void:
 	grass.name = "Sward"
 	grass.set("parent_frame", true)
 	anchor.add_child(grass)
+	grass.call("shade_by_ranges")
 	# (not bind(): its first build is on this thread; the sward's own _process builds on its workers)
 	grass.set("sampler", sampler)
 	grass.set("cam", cam)

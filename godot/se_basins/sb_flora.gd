@@ -192,12 +192,8 @@ static func _tuft(nm: String, spec: Array, n_c: int = 1) -> ArrayMesh:
 					st.set_color(cc[vi])
 					st.set_normal(nrm)
 					st.add_vertex(q[vi])
-	var mat := StandardMaterial3D.new()
-	mat.vertex_color_use_as_albedo = true
-	mat.vertex_color_is_srgb = true
-	mat.cull_mode = BaseMaterial3D.CULL_DISABLED
-	mat.roughness = 0.82
-	mat.diffuse_mode = BaseMaterial3D.DIFFUSE_LAMBERT_WRAP
+	var mat := ShaderMaterial.new()
+	mat.shader = preload("res://se_basins/sb_tuft.gdshader")
 	st.set_material(mat)
 	return st.commit()
 
