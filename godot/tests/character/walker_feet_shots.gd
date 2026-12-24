@@ -1,10 +1,11 @@
 extends SceneTree
 ## How the feet meet the floor, for the eye: a figure walks past at the pace a walker keeps (krator/character/kchar_stride.gd), and
-## its feet are filmed from the side. walker_feet_test.gd measures the same thing. Windowed, on the GPU, a sheet for each figure:
+## its feet are filmed from the side, or from ahead. walker_feet_test.gd measures the same thing. Windowed, on the GPU, a sheet for each figure:
 ##   python tools/harness.py lock --priority --lane rtx --desc "feet shots" -- <godot> --path godot --resolution 480x240 --script res://tests/character/walker_feet_shots.gd
 ## FEET_OUT: the folder the sheets go to (<who>-<clip>-<view>.png). FEET_WHO: whom, with commas (WHO below; "man,woman,giant").
-## FEET_VIEW: "step", the camera standing on the ground beside one step of the right foot, "side", going along with the hips, or
-## "body", the whole figure going along (one that is dressed); several with commas ("step,side"). FEET_SPEED: metres a second (1.6).
+## FEET_VIEW: "step", the camera standing on the ground beside one step of the right foot, "side", going along with the hips, "front", the
+## feet from ahead, where one turned over to its side shows (from the side it does not), or "body", the whole figure going along (both of
+## one that is dressed); several with commas ("step,side"). FEET_SPEED: metres a second (1.6).
 ## FEET_CLIP: clips to play in place of the pace's own, each at the speed its feet hold ("walk_formal,crouch_walk"), or standing (idle_4).
 const Legs := preload("res://krator/character/kchar_stride.gd")
 const DIR := "res://data/characters"
@@ -74,6 +75,18 @@ func _film(z: float, wide: float, high: float) -> void:
 	cam.look_at_from_position(at + Vector3(-8.0, 0.55, 0.0), at)
 
 
+# the feet of `fig` from ahead, low, along the way its hips face
+func _film_ahead(fig: KCharFigure) -> void:
+	var at := Vector3.ZERO
+	for b: String in ["LeftFoot", "RightFoot"]:
+		at += (fig.skeleton.global_transform * fig._gp(fig.skeleton.find_bone(b))).origin / 2.0
+	at.y = 0.16 * fig.size
+	var hips := fig.skeleton.find_bone("Hips")
+	var way := (fig.skeleton.global_basis * fig._gp(hips).basis * fig.skeleton.get_bone_global_rest(hips).basis.inverse() * Vector3.BACK).slide(Vector3.UP).normalized()
+	cam.size = 0.9 * fig.size
+	cam.look_at_from_position(at + 3.0 * way + Vector3(0.0, 0.2 * fig.size, 0.0), at)
+
+
 func _figure(who: String) -> KCharFigure:
 	var spec: Array = WHO[who]
 	var f := KCharFigure.new()
@@ -103,7 +116,7 @@ func _run() -> void:
 		var legs := Legs.new(fig)
 		for clip: String in _env("FEET_CLIP", "").split(","):
 			for view: String in _env("FEET_VIEW", "step,side").split(","):
-				if view == "body" and not (WHO[who][1] as Dictionary).get("armour", {}).has("torso"):
+				if view in ["front", "body"] and not (WHO[who][1] as Dictionary).get("armour", {}).has("torso"):
 					continue
 				await _sheet(fig, legs, clip, speed, view, "%s/%s-%s-%s.png" % [out, who, clip if clip != "" else "%.1f" % speed, view])
 		fig.queue_free()
@@ -182,6 +195,8 @@ func _sheet(fig: KCharFigure, legs: Legs, clip: String, speed: float, view: Stri
 		var at := (fig.skeleton.global_transform * fig._gp(hips)).origin.z
 		if view == "step" and most < n:
 			_film(stands - 0.04 * k, 0.72 * k, 0.13 * k)
+		elif view == "front":
+			_film_ahead(fig)
 		elif view == "body":
 			_film(at, 4.0 * k, 0.95 * k)
 		else:

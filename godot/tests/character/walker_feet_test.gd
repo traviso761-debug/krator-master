@@ -3,7 +3,7 @@ extends SceneTree
 # party): the figure is walked over a plane, and how far the foot that bears it moves over that plane is measured, step by step,
 # on the skeleton as posed. And how each step treads (krator/character/kchar_tread.gd): on the heel, flat, and off the toes. The
 # people of a town (KratorSimCrowd's figures) and the clips the walker does not play are held to the same, and so are the feet of
-# those who stand, work, fight or sit; each of these clips as it came is found at fault.
+# those who stand, work, fight or sit, from heel to toe and from side to side; each of these clips as it came is found at fault.
 #   python tools/harness.py lock --lane auto --stall 60 --desc feet -- godot --headless --path godot --script res://tests/character/walker_feet_test.gd
 # Needs a body's pieces (data/characters/pieces/mpfb_male, mpfb_female, mpfb_giant); a body that is not there is skipped, and none at all fails.
 const PlayerAvatar := preload("res://krator/player_avatar.gd")
@@ -284,6 +284,11 @@ func _clips(who: String, body: String) -> void:
 				if not _keeps(r, PLACES[how]):
 					out.append("%s %.1f under, %.1f over, %.1f from flat" % [clip, r["under"], r["over"], r["tilt"]])
 			ok("%s %s" % [what, how], out.is_empty(), "%d clips%s" % [PLACES[how][0].size(), "" if out.is_empty() else "; in cm " + ", ".join(PackedStringArray(out))])
+		if f == fig:                             # (the crowd's go through all of them: _every)
+			var went := {}
+			for clip: String in _strikes(f):
+				went[clip] = _on_floor(f, clip, step)
+			_captured("%s strikes and blocks as captured, the soles flat on the floor" % what, went, 500)
 		if f == fig and body != "giant":         # and a child, on legs six tenths as long (a crowd's figures are none of them morphed)
 			var small := KChar.blank(f.kit)
 			small["age"] = 7.0
@@ -303,7 +308,7 @@ func _came(who: String, town: KCharFigure) -> void:
 	var clips := CLIPS.map(func(c: Array) -> String: return c[0])
 	for how: String in PLACES:
 		clips += PLACES[how][0]
-	town.player.add_animation_library("came", _as_they_came(town, clips + LEFT_UP))
+	town.player.add_animation_library("came", _as_they_came(town, clips + LEFT_UP + _strikes(town)))
 	var fair := []
 	for c: Array in CLIPS:
 		var t := _tread_of(town, "came/" + c[0], step)
@@ -325,6 +330,12 @@ func _came(who: String, town: KCharFigure) -> void:
 				if most > 0.3 or now.size() < 10:
 					moved.append("%s %.1f cm" % [clip, most])
 	ok("%s in each of these clips as it came is found at fault" % who, fair.is_empty(), ", ".join(PackedStringArray(fair)))
+	var went := {}
+	for clip: String in _strikes(town):
+		went[clip] = _on_floor(town, "came/" + clip, step)
+	var cuts := _amiss(went)
+	ok("%s in the strikes as they came is found on the sides of the feet, or off the floor" % who, cuts["share"] > 0.5 and cuts["out"].size() > 0.8 * went.size(),
+		"at %.0f of 100 steps; %d of %d strikes" % [100.0 * cuts["share"], cuts["out"].size(), went.size()])
 	for clip: String in LEFT_UP:
 		var now: Array = _on_floor(town, clip, step)["least"]
 		var then: Array = _on_floor(town, "came/" + clip, step)["least"]
@@ -334,24 +345,26 @@ func _came(who: String, town: KCharFigure) -> void:
 	ok("%s sits as high as before, and lies with the feet up" % who, moved.is_empty(), ", ".join(PackedStringArray(moved)))
 
 
-# and every clip that is put right, in short: none goes far into the floor; and a strike cut from a capture ends as the guard begins
+# and every clip that is put right, in short: none goes far into the floor; a capture stands on its soles; and a strike cut from one ends as
+# the guard begins
 func _every(who: String, town: KCharFigure) -> void:
 	var step := func(dt := DT) -> void: town.step_crowd_lod(dt)
 	var guard := town.player.get_animation("unarmed_guard")
 	var out := []
 	var off := []
 	var n := 0
-	var cuts := 0
+	var cuts := _strikes(town)
+	var captures := {}
 	for clip: String in town.player.get_animation_list():
 		var a := town.player.get_animation(clip)
-		if a.has_meta(KCharTread.MENDED) and not clip in JUMPS:
+		if (a.has_meta(KCharTread.MENDED) or clip.begins_with("cmu_")) and not clip in JUMPS:
 			n += 1
 			var r := _on_floor(town, clip, step)
 			if r["under"] > DEEP:
 				out.append("%s %.1f cm" % [clip, r["under"]])
-		var cut = town.clip_data.get(clip, {}).get("mocap")
-		if cut is Dictionary and cut.get("settle", "") == "unarmed_guard":
-			cuts += 1
+			if clip.begins_with("cmu_"):
+				captures[clip] = r
+		if clip in cuts:
 			for b: String in ["LeftUpLeg", "LeftLeg", "LeftFoot", "LeftToeBase", "RightUpLeg", "RightLeg", "RightFoot", "RightToeBase"]:
 				var at := NodePath("Skeleton3D:" + b)
 				var q := a.rotation_track_interpolate(a.find_track(at, Animation.TYPE_ROTATION_3D), a.length)
@@ -359,7 +372,8 @@ func _every(who: String, town: KCharFigure) -> void:
 				if turned > 1.0:
 					off.append("%s's %s %.1f degrees" % [clip, b, turned])
 	ok("%s has no sole deep in the floor in any clip put right" % who, n > 100 and out.is_empty(), "%d clips%s" % [n, "" if out.is_empty() else "; " + ", ".join(PackedStringArray(out))])
-	ok("%s ends each strike cut from a capture as the guard begins" % who, cuts > 10 and off.is_empty(), "%d strikes%s" % [cuts, "" if off.is_empty() else "; " + ", ".join(PackedStringArray(off))])
+	ok("%s ends each strike cut from a capture as the guard begins" % who, cuts.size() > 10 and off.is_empty(), "%d strikes%s" % [cuts.size(), "" if off.is_empty() else "; " + ", ".join(PackedStringArray(off))])
+	_captured("%s stands in every capture with the soles flat on the floor" % who, captures, 5000)
 
 
 # how low and how high the balls of the feet come in a clip that stands, cm for a figure of a man's size
@@ -392,6 +406,11 @@ const PLACES := {
 const LEFT_UP := ["sit_floor", "sleep_toss"]
 const DEEP := 3.0                          # cm: how deep a sole may get in any other clip,
 const JUMPS := ["ual_sword_heavy"]         # but one that jumps from strike to strike, the leg half way between them for a frame
+const WIDE := 7.0                          # cm: a sole, from side to side
+# the captures of real people (cmu_*). While one is upright the foot that is lower is not turned over to its side by more than LEANS degrees,
+# nor more than OFF cm off the floor or in it, but for a quarter of the time in any one of them (they hop, jump and push off), and hardly in all
+const LEANS := 5.0
+const OFF := 1.5
 
 
 func _keeps(r: Dictionary, to: Array) -> bool:
@@ -399,7 +418,8 @@ func _keeps(r: Dictionary, to: Array) -> bool:
 
 
 # `fig` once through `clip`, in cm for a figure of a man's size: how deep in the floor a sole gets, how far off it both are at once, how
-# far a sole is from lying flat, the lowest of each; and how high the hips are, step by step
+# far a sole is from lying flat, the lowest of each; how high the hips are, step by step; and at how many steps it is upright, and at how
+# many of these the lower foot is on its side, or not on the floor
 func _on_floor(fig: KCharFigure, clip: String, by: Callable) -> Dictionary:
 	var sk := fig.skeleton
 	var soles := _soles(fig)
@@ -408,6 +428,10 @@ func _on_floor(fig: KCharFigure, clip: String, by: Callable) -> Dictionary:
 	var tilt := 0.0
 	var least := [INF, INF]
 	var hips := PackedFloat32Array()
+	var stood := 0
+	var amiss := 0
+	var rest := KChar.fk(fig.skel, fig.morph["t"])
+	var tall: float = (rest["P"][sk.find_bone("LeftUpLeg")] as Vector3).y * 100.0
 	fig.play(clip)
 	for i in 6:                                  # (blended in)
 		by.call(STEP)
@@ -415,16 +439,54 @@ func _on_floor(fig: KCharFigure, clip: String, by: Callable) -> Dictionary:
 	for i in int(fig.player.get_animation(clip).length / (STEP * fig.cadence)) - 1:
 		by.call(STEP)
 		var low := INF
+		var leans := 0.0
+		var hip := 0.0
 		for side in 2:
 			var y := []
 			for p: Array in soles[side]:
 				y.append((sk.global_transform * (sk.get_bone_global_pose(p[0]) * (p[1] as Vector3))).y * cm)
+			var f := sk.find_bone(["LeftFoot", "RightFoot"][side])
+			var across := sk.get_bone_global_pose(f).basis.orthonormalized() * ((rest["R"][f] as Quaternion).inverse() * Vector3.RIGHT)
 			least[side] = minf(least[side], y.min())
-			low = minf(low, y.min())
-			tilt = maxf(tilt, absf(y[0] - y[1]))
+			tilt = maxf(tilt, maxf(absf(y[0] - y[1]), WIDE * absf(across.y)))
+			if y.min() < low:
+				low = y.min()
+				leans = rad_to_deg(asin(clampf(absf(across.y), 0.0, 1.0)))
+				hip = (sk.global_transform * sk.get_bone_global_pose(sk.find_bone(["LeftUpLeg", "RightUpLeg"][side])).origin).y * cm
 		over = maxf(over, low)
 		hips.append(sk.get_bone_global_pose(sk.find_bone("Hips")).origin.y * 100.0)
-	return {"under": maxf(0.0, -minf(least[0], least[1])), "over": over, "tilt": tilt, "least": least, "hips": hips}
+		if hip > 0.6 * tall and hip - low > 0.55 * tall and low < 15.0:      # (else it lies, kneels or is well off the floor)
+			stood += 1
+			amiss += 1 if leans > LEANS or absf(low) > OFF else 0
+	return {"under": maxf(0.0, -minf(least[0], least[1])), "over": over, "tilt": tilt, "least": least, "hips": hips, "stood": stood, "amiss": amiss}
+
+
+# of captures, each with what _on_floor found: how many of the steps at which they are upright are amiss, and in which it is over a quarter
+# (one that is thrown on its face within half a second, cmu_fall_face_cut, never stands)
+func _amiss(went: Dictionary) -> Dictionary:
+	var stood := 0
+	var amiss := 0
+	var out := []
+	for clip: String in went:
+		var r: Dictionary = went[clip]
+		stood += r["stood"]
+		amiss += r["amiss"]
+		if r["stood"] >= 12 and r["amiss"] * 4 > r["stood"]:
+			out.append("%s %d of %d" % [clip, r["amiss"], r["stood"]])
+	return {"share": float(amiss) / maxi(1, stood), "stood": stood, "out": out}
+
+
+func _captured(what: String, went: Dictionary, least: int) -> void:
+	var r := _amiss(went)
+	ok(what, r["stood"] > least and r["share"] < 0.05 and (r["out"] as Array).is_empty(), "%d clips; amiss at %.1f of 100 steps, of %d%s" % [
+		went.size(), 100.0 * r["share"], r["stood"], "" if (r["out"] as Array).is_empty() else "; " + ", ".join(PackedStringArray(r["out"]))])
+
+
+# the strikes and blocks cut from captures, which end in the guard
+func _strikes(fig: KCharFigure) -> Array:
+	return Array(fig.player.get_animation_list()).filter(func(clip: String) -> bool:
+		var cut = fig.clip_data.get(clip, {}).get("mocap")
+		return cut is Dictionary and cut.get("settle", "") == "unarmed_guard")
 
 
 # those of `clips` as they came, before KCharFigure.clip_library puts them right, in a library of the figure's own
