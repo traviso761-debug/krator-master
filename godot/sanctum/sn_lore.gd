@@ -331,7 +331,7 @@ static func of(zone: String) -> Array:
 				o["along"] = v3(q["along"])
 			if q.has("toward"):      # (given for the first of its places: from the others it lies as far off, to their own side)
 				var to := v3(q["toward"])
-				var p0 := ps[0] as Vector3
+				var p0 := v3(ps[0])
 				o["toward"] = to if ps.size() == 1 or q.has("one") else Vector3(p.x + (to.x - p0.x) * (signf(p.x * p0.x) if p.x * p0.x != 0.0 else 1.0), to.y, p.z + to.z - p0.z)
 			if q.has("wide_box"):
 				var b: Array = (q["box"] as Array).duplicate()

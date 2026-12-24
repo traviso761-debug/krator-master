@@ -25,6 +25,7 @@ const Audit := preload("res://krator/walk_audit.gd")
 const Look := preload("res://krator/look_audit.gd")
 const Light := preload("res://sanctum/sn_light.gd")
 const Clash := preload("res://sanctum/tools/key_clash.gd")
+const Lore := preload("res://sanctum/sn_lore.gd")
 
 var host: Node3D = null
 var a: RefCounted = null
@@ -398,6 +399,23 @@ func _names() -> void:
 	ok("no name of a material (%d given by the zones) stands for two" % (mats.get("gave") as Dictionary).size(), two.is_empty(), _list(two))
 	var not_own := Clash.borrowed(mats)
 	ok("every zone is drawn with materials of its own or the common ones (%d names)" % (mats.get("asked") as Dictionary).size(), not_own.is_empty(), _list(not_own))
+	_told()
+
+
+## what there is to read and to look at stands in its rooms. (An error while a room takes its notes in ends that quietly, and the building is mute)
+func _told() -> void:
+	var zones: Dictionary = host.get("zones")
+	var bad: Array = []
+	var n := 0
+	for id: String in Lore.NOTES:
+		var want := 0
+		for q: Dictionary in Lore.NOTES[id]:
+			want += (q["at"] as Array).size() if q.has("at") else 1
+		var have := (zones[id].get("uses") as Array).filter(func(u: Dictionary) -> bool: return u.has("note")).size()
+		n += have
+		if have != want:
+			bad.append("%s: %d of %d" % [id, have, want])
+	ok("every note stands in its room (%d in %d rooms)" % [n, Lore.NOTES.size()], bad.is_empty() and n > 0, _list(bad))
 
 
 ## the engine takes 32 lamps into a room's bounced light, the neighbours' that reach in from next door among them (sn_light.gd): of more than
