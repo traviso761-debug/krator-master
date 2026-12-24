@@ -113,7 +113,8 @@ func _ensure_assets() -> void:
 			"rgh": _tex(dir + "/roughness.png"),
 		}
 
-	_mats["flood_basalt"] = OhSereneFauna.make_pbr(lib + "rock.basalt.flowbanded", tf, Color(0.24, 0.24, 0.27), 0.85, 0.0, Vector3(0.36, 0.36, 0.36), true)
+	# the set is already basalt-dark (its albedo 0.11 linear): a tint of 0.24 (0.05 linear) over it drew the dikes, cistern and stones near-black
+	_mats["flood_basalt"] = OhSereneFauna.make_pbr(lib + "rock.basalt.flowbanded", tf, Color(0.9, 0.9, 0.93), 0.85, 0.0, Vector3(0.36, 0.36, 0.36), true)
 	_mats["obsidian_crust"] = OhSereneFauna.make_pbr(lib + "ground.obsidian", tf, Color(0.14, 0.15, 0.18), 0.58, 0.06, Vector3(0.42, 0.42, 0.42), true)
 	_mats["arid_loess"] = OhSereneFauna.make_pbr(lib + "rock.loess", tf, Color(0.62, 0.50, 0.38), 0.88, 0.0, Vector3(0.45, 0.45, 0.45), true)
 	_mats["ochre_cap"] = OhSereneFauna.make_pbr(lib + "rock.sandstone.navajo", tf, Color(0.76, 0.52, 0.26), 0.86, 0.0, Vector3(0.36, 0.36, 0.36), true)
