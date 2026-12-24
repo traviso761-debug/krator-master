@@ -107,7 +107,7 @@ The drawing `docs/00_route.jpg` is this table to scale.
 | | behind its panelling | a tin shade; a door ajar | the servitors' passage, the lamp room, and the cell of the one person who lives here, with two books read to pieces |
 | | the one beside it, held | slits of cold light, one lamp | the same rooms under sheets, the pegs empty. **Ring**: the steward wakes and the suite with it. One door stays tied |
 | XI | The Ancestors' Gallery | one lamp in ten | 79 m long; walking past, one is lit to the next. Half way a crossing under a round eye. The last bays are uncut |
-| XII | The Hall of Last Light | noon | the last window, and one ray that goes from it through three doors to a stone (section 2); the Unrobing, the Carving Room, the Chamber |
+| XII | The Hall of Last Light | noon | the last window, and one ray that goes from it, straight, through a gilded shaft in each wall to the carver's chair (section 2); the Unrobing, the Carving Room, the Chamber |
 | XIII | The Long Quiet | an onyx ceiling with no window behind it | someone breathing. The petition from II is here, in a tube nobody opened. The way out passes through the proxy's room and a mask one may put on |
 | XIV | The Lantern | noon, 40,000 lx | a wheel that turns the mirrors away from the square 210 m below; hedges, a stair to the terrace behind the mirrors, two places to lean out over the well, a tea garden and the gardeners' room, where one petition is answered; the tops of the clouds one walked in under. The white stripe from the gate ends at the north parapet, where a face looks out |
 

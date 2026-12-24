@@ -1,8 +1,8 @@
 # The Sanctum, inside: delta log and rubric (`VISUAL-BAR.md`)
 
-Two fresh agents have marked this building, neither of whom had seen the plan, the notes or the other's report. The first saw the first draft: 65 pictures,
-17 drawings, 56 findings (7 that broke the place, 26 that weakened a room, 23 finishing). The second saw the second draft, the same 65 views and 17 drawings: 41
-findings (4, 23 and 14). This file is what became of them. The first one's layout findings have a table of their own in `PLAN.md` 2; how the
+Two fresh agents have marked this building. Neither had seen the notes, the code or the other's report; both had the plan, with the order to look at every picture and write
+down their impressions before they opened it. The first saw the first draft: 65 pictures, 17 drawings, 56 findings (7 that broke the place, 26 that weakened a room, 23 finishing). The second saw
+the second draft, the same 65 views and 17 drawings: 41 findings (4, 23 and 14). This file is what became of them. The first one's layout findings have a table of their own in `PLAN.md` 2; how the
 second draft was made is in `NOTES.md` 5.
 
 All pictures are software-rendered (Mesa's lavapipe, 1280 x 720). None has been taken on a GPU.

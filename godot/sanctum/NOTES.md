@@ -170,5 +170,7 @@ One round of cures was made of it, and no third critic was asked: what is open n
 - **A lamp that is right in its own room can be wrong in the next** (`DELTA.md` 2b, the amber wall). It is the third thing that only a check over the whole building could find, after the holes and the backs, and the
   least visible of them: the picture was good.
 - **The sun is not a lamp far away.** Its size, its bias, its haze and the depth of its shadow map have each been wrong once, and each time a rule of the engine that holds at three metres did not hold at 150.
+- **A cure has a bill.** With no lamp shining through a wall any more, half of the sleeping suite's antechamber was black: its neighbours had been lighting it. Its eye is opened while it sleeps (`eye` in the
+  zone's spec) and closes as the lamps come up. That costs nothing, and lights nothing that ought to be dark.
 - **The cures are where the new faults are.** Of the last round's own work the tests found a counter nobody could get behind, a stand across a way, two doors drawn inside out, a slit in a ceiling and a
   clock without a body. All of it was in pictures that had been looked at and passed.
