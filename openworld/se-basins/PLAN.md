@@ -126,7 +126,7 @@ planned settlements"; Kyrene **at true scale** in the 1:20 drawn world; every se
   the GPU shots (scratchpad batches 28 and 29) show the wreck at true scale in its groove, Darling and the trail, the YSITES towns, the
   Leaner on its slope (a back row 16 m behind each street where the front lots fall too far) and the Sill drawn by its station.
 - **State (2026-12-24):** the three open issues of 12-23 closed. (1) The Great Chasm's feeder-dike fins were wound inside out (their
-  back faces showed, near-black, on the station's own page too): wound clockwise from outside. (2) The station-drawn camps sleep their
+  back faces showed, near-black, on the station's own page too): wound clockwise from outside, and the flood basalt's 0.24 tint over an already-dark set raised to 0.9. (2) The station-drawn camps sleep their
   census: `godot/krator/station_camps.gd` lays each camp's dwellings, in its own culture's pack, on rings round its anchor (dry, level,
   clear, on its side of a split station, inside the page), called by Ricochet's builder (five stations, the vents' two rival halves), the
   Great Chasm's (the Sill's Yuni and Coyote halves) and the basins' (the scarp tollhouse on terrace plinths, the Halves' outlaws) through
