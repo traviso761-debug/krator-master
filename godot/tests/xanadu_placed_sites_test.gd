@@ -92,7 +92,11 @@ func _run() -> void:
 	var over: Array = []
 	for S_v: Variant in sites:
 		var S: Dictionary = S_v
-		if not (S["rec"] as Dictionary).has("at") and float(M.call("weight_at", S, (S["pin"] as Vector2).x - (S["origin"] as Vector2).x, (S["pin"] as Vector2).y - (S["origin"] as Vector2).y)) < 0.97:
+		var rc_s: Dictionary = S["rec"]
+		if rc_s.has("off_pin"):
+			if ((S["pin"] as Vector2) - (S["origin"] as Vector2)).length() > float(rc_s["off_pin"]):
+				off.append(S["key"])
+		elif not rc_s.has("at") and float(M.call("weight_at", S, (S["pin"] as Vector2).x - (S["origin"] as Vector2).x, (S["pin"] as Vector2).y - (S["origin"] as Vector2).y)) < 0.97:
 			off.append(S["key"])
 		for f: Rect2 in _feet(S):
 			if _hits(f, boxes):
@@ -199,6 +203,37 @@ func _run() -> void:
 		if str((R_v as Dictionary)["id"]).begins_with("spur."):
 			spurs[str((R_v as Dictionary)["id"])] = true
 	ok("Esper, Mantis and Solta's roads are joined where a road is near", spurs.size() >= 1, str(spurs.keys()))
+	var so: Dictionary = M.call("site_of", "solta")
+	var salt: Array = []
+	var salt_parts := 0
+	var gap := INF
+	var in_lake := 0
+	for R_v: Variant in (M.get("roads") as Array):
+		if str((R_v as Dictionary)["id"]) == "lane.solta.salt":
+			salt_parts += 1
+			salt.append_array((R_v as Dictionary)["pts"])
+	for R_v: Variant in (M.get("roads") as Array):
+		if str((R_v as Dictionary)["id"]).begins_with("net.") and not salt.is_empty():
+			for q: Vector2 in ((R_v as Dictionary)["pts"] as Array):
+				gap = minf(gap, q.distance_to(salt[-1]))
+	for q: Vector2 in salt:
+		in_lake += int(not (region.call("lake_at", q.x, q.y) as Dictionary).is_empty())
+	ok("Solta's salt road runs whole from its pans to the highway, on dry land", salt_parts == 1 and gap < 40.0 and in_lake == 0,
+		"%d part(s), %.0f m from the highway, %d points in a lake" % [salt_parts, gap, in_lake])
+	var shore := INF
+	for ix in range(-2300, 401, 25):
+		for iz in range(500, 2401, 25):
+			if not (region.call("lake_at", (so["origin"] as Vector2).x + ix, (so["origin"] as Vector2).y + iz) as Dictionary).is_empty():
+				shore = minf(shore, Vector2(maxf(maxf(-1560 - ix, ix + 330), 0), maxf(maxf(1130 - iz, iz - 1630), 0)).length())
+	ok("Solta's pans lie near the lake", shore > 100.0 and shore < 400.0, "%.0f m" % shore)
+	var rain := func(c: Vector2) -> float:
+		var sum := 0.0
+		for q: Vector2 in [Vector2.ZERO, Vector2(-300, 600), Vector2(-1500, 1200), Vector2(-400, 1600)]:
+			sum += (region.call("clim_at", c.x + q.x, c.y + q.y) as Vector3).x * 0.25
+		return sum
+	var mm: float = rain.call(so["origin"])
+	ok("Solta stands on dry ground", mm > 100.0 and mm < 340.0, "%.0f mm" % mm)
+	ok("  negative: at its pin it did not", float(rain.call(so["pin"])) > 500.0, "%.0f mm" % float(rain.call(so["pin"])))
 	# each of the Estates' two joins is one unbroken run, from the end of Mantis's track (or the upper hamlet) to the lane it is carried to
 	var est: Dictionary = M.call("site_of", "estates")
 	var mt: Dictionary = M.call("site_of", "mantis")

@@ -193,7 +193,7 @@ The places that were built before the expansion was drawn, at their pins in the 
 | Mount Esper | its own builders, **with its sim** | its pin |
 | Mantis | its own builders, with its lake, springs and boats | 250 m south of its pin, so the Bowl's `mantis` station lies outside its wall |
 | Resinmonger Estates | Mantis's far village and hamlet | a place of their own 2.0 km SE of Mantis (5.5 km out at 1:1) |
-| Solta | its own builders, with its pans | its pin |
+| Solta | its own builders, with its pans | 6 km NW of its pin, by the Bowl's lake (scene 30167, -44511) |
 | Ranger HQ | an export of `kits/yuni`'s sites page | its pin |
 | Hub 01 | an export of `kits/ancients`' page | its pin; hidden: no name, no label, no road, nothing to enter |
 | Bani Qaht | the camp Esper's sim draws | its pin |
@@ -239,9 +239,10 @@ The places that were built before the expansion was drawn, at their pins in the 
 - **Not placed:** Parabola (Ruinsgate replaces it), Jabal, Eidolon, Ruinsgate (gx-new-settlements); Solta's salt lake, quarry
   and loading yard (they lie past its cut).
 - **Look issues (RTX shots, 2026-12-23).**
-  - Solta stands in savanna, with grass and trees to its streets. The map gives it 656 mm at 24 C, as its own plan does
-    (BSh, 659 mm), so the steppe rule (`STEPPE_MM`, under 540 mm) leaves it alone: drawn with session 1's steppe on, it looks the
-    same but for wildflowers. Its own scene draws desert scrub. A drier Solta is a choice for the owner, not a fault.
+  - Solta stood in savanna at its pin (815 mm over its ground, 656 at the pin). **Moved 2026-12-23 (owner: drier, and near the
+    lake):** 6 km north-west (`pin_at` 4125, 4375; `off_pin`), 324 mm, its pans 220 m from the lake. Its salt road runs 7.7 km round
+    the west shore to the highway outside Mantis (`SOLTA_ROAD`). The grass thins fully with the Bowl session's 300 mm steppe rule.
+    The map pin, the `jabal-solta` station and Solta's own scene stay where they were.
   - Leaves near a lit camp show square magenta patches by day: `shaders/realistic_tree.gdshader`'s leaf light assigns where it
     should add, so a lamp replaces the sun. Shared by every world; proposed as its own task.
   - Mantis's wall has a sharp corner on the lake side, and its spring rills run dead straight (the town's own plan).
