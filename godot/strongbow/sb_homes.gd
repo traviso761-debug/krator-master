@@ -10,12 +10,13 @@ extends Node3D
 ##     and the yard from its door to the street, where the host neither draws the ground nor stops a walker with it. Round it, where
 ##     the ground stands over its floor, a stone wall holds the hill: up the outside of the house's own walls (a window under the
 ##     ground looks on stone), and as low walls beside the yard. All stand open, with their own rooms' walls.
-##   - the kit draws no ground floors: boards are laid in the rooms.
+##   - the kit draws no ground floors: boards are laid in the rooms. Nor their partitions and stairs: sb_inner.gd does, and cuts the wells.
 ##   - a house stands level with the street at the middle of its front, so along a steep street the doors at a row's downhill end
 ##     stand over it: stone steps go up to those (_steps), beside the terrace's edge, uphill.
 
 const SbHuman := preload("res://strongbow/sb_human.gd")
 const SbFurnish := preload("res://strongbow/sb_furnish.gd")
+const SbInner := preload("res://strongbow/sb_inner.gd")
 const XaRooms := preload("res://xanadu/xa_rooms.gd")
 const XaShapeBody := preload("res://xanadu/xa_shape_body.gd")
 const XaPbrMaterials := preload("res://xanadu/xa_pbr_materials.gd")
@@ -41,11 +42,12 @@ const WALLS := {
 	"xa_scrap_bath": [-5.99, -13.0, 5.99, 6.9, 0.08, 0.0, 5.0, 0], "xa_scrap_tank_house": [-2.44, -2.44, 2.44, 0.0, 0.0, 0.0, 0.0, 1]}
 const MASK_CELL := 0.5
 const HOLD_STEP := 2.0                         # the stone holding the hill, in pieces this long at most
-## the steps up to a door that stands over the street: from this drop on, before a yard no deeper than this (a farm's door is far back
-## in its yard, which is entered at the middle); a riser, a tread, the landing's length, the flight's width, the terrace's top under
+## the steps up to a door that stands over the street: from this drop on, before a yard no deeper than this; a riser, a tread, the landing's length, the flight's width, the terrace's top under
 ## the floor; a flight straight out no longer than this (the verge between a plot and its street is about a metre)
 const STEP_FROM := 0.3
 const STEP_YARD := 6.0
+## a deeper yard is entered here (x): a farm's between its pen and its barn
+const YARDS := {"xa_scrap_farm": 4.1}
 const RISE := 0.17
 const TREAD := 0.3
 const LANDING := 1.3
@@ -89,7 +91,7 @@ func build(plots: Array, X: Transform3D, k: float, feet := false, ground := Call
 	var t0 := Time.get_ticks_msec()
 	var meta: Dictionary = (JSON.parse_string(FileAccess.get_file_as_string("%s/%s.glb.json" % [DIR, KIT])) as Dictionary)["prototypes"]
 	var city := KratorMultikitCity.new(DIR, KIT)
-	city.keep_arrays = false
+	city.keep_arrays = true                    # (until the wells are cut; it goes with the city, below)
 	city.enable_lighting = false
 	city.enable_fixtures = false
 	city.chunk_m = CHUNK_M
@@ -122,6 +124,7 @@ func build(plots: Array, X: Transform3D, k: float, feet := false, ground := Call
 		city.only_protos["%s:%s#0" % [KIT, key]] = true
 	city.only_protos["%s:xa_scrap_serai#0" % KIT] = true
 	city.ensure_kit(KIT)
+	metrics["wells_cut"] = SbInner.cut(city, KIT)
 	city_root = city.build_plan({"lots": lots})
 	city_root.name = "Houses"
 	add_child(city_root)
@@ -135,6 +138,7 @@ func build(plots: Array, X: Transform3D, k: float, feet := false, ground := Call
 	var body: StaticBody3D = XaShapeBody.new()
 	body.name = "HouseColliders"
 	_floors()
+	add_child(SbInner.build(lots))
 	if lots.any(func(L: Dictionary) -> bool: return L.has("mask")):
 		mask = _mask()
 		_hold(ground, body)
@@ -333,9 +337,11 @@ static func high_doors(L: Dictionary, ground: Callable) -> Array:
 		return out
 	var E := float(L["edge"])
 	for d: Array in street_doors(str(L["key"])):
-		if E - float(d[1]) > STEP_YARD:
-			continue
 		var x := float(d[0])
+		if E - float(d[1]) > STEP_YARD:
+			if not YARDS.has(L["key"]) or not out.is_empty():
+				continue
+			x = float(YARDS[L["key"]])
 		for at: float in STEPS_AT.get(L["key"], {}):
 			if absf(at - x) < 0.05:
 				x = float(STEPS_AT[L["key"]][at])

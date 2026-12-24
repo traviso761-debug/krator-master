@@ -520,46 +520,53 @@ static func _carve_mesh(mi: MeshInstance3D, all: Array, rep: Dictionary) -> void
 	var cut := 0
 	for s in mi.mesh.get_surface_count():
 		var arr := mi.mesh.surface_get_arrays(s)
-		var V: PackedVector3Array = arr[Mesh.ARRAY_VERTEX]
-		var I := index_of(arr)
-		var keep := PackedInt32Array()
-		var add := []                      # [i0, i1, i2, weights]: a new vertex on a face
-		var base := V.size()
-		for t in range(0, I.size(), 3):
-			var tri := [I[t], I[t + 1], I[t + 2]]
-			var A := AABB(V[I[t]], Vector3.ZERO).expand(V[I[t + 1]]).expand(V[I[t + 2]]).grow(0.0005)
-			var polys := [[Vector3(1, 0, 0), Vector3(0, 1, 0), Vector3(0, 0, 1)]]
-			var touched := false
-			for q: Array in all:
-				if not A.intersects(q[0]):
-					continue
-				var next := []
-				for p: Array in polys:
-					var o := _outside(p, V[tri[0]], V[tri[1]], V[tri[2]], q[1])
-					if o[1]:
-						touched = true
-						next.append_array(o[0])
-					else:
-						next.append(p)
-				polys = next
-			if not touched:
-				keep.append_array(PackedInt32Array(tri))
-				continue
-			cut += 1
-			for p: Array in polys:
-				for j in range(1, p.size() - 1):
-					for w: Vector3 in [p[0], p[j], p[j + 1]]:
-						keep.append(base + add.size())
-						add.append([tri[0], tri[1], tri[2], w])
-		if not add.is_empty():
-			_append(arr, add)
-		if keep.is_empty():
+		cut += cut_arrays(arr, all)
+		if (arr[Mesh.ARRAY_INDEX] as PackedInt32Array).is_empty():
 			continue
-		arr[Mesh.ARRAY_INDEX] = keep
 		out.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arr)
 	if cut > 0:
 		mi.mesh = KratorCook.cook_mesh(out)
 		rep["cut"] = int(rep["cut"]) + cut
+
+
+## a surface's arrays (changed in place) less what of its faces lies in any of `all` ([box, planes], as _sides gives): how many it cut
+static func cut_arrays(arr: Array, all: Array) -> int:
+	var V: PackedVector3Array = arr[Mesh.ARRAY_VERTEX]
+	var I := index_of(arr)
+	var cut := 0
+	var keep := PackedInt32Array()
+	var add := []                      # [i0, i1, i2, weights]: a new vertex on a face
+	var base := V.size()
+	for t in range(0, I.size(), 3):
+		var tri := [I[t], I[t + 1], I[t + 2]]
+		var A := AABB(V[I[t]], Vector3.ZERO).expand(V[I[t + 1]]).expand(V[I[t + 2]]).grow(0.0005)
+		var polys := [[Vector3(1, 0, 0), Vector3(0, 1, 0), Vector3(0, 0, 1)]]
+		var touched := false
+		for q: Array in all:
+			if not A.intersects(q[0]):
+				continue
+			var next := []
+			for p: Array in polys:
+				var o := _outside(p, V[tri[0]], V[tri[1]], V[tri[2]], q[1])
+				if o[1]:
+					touched = true
+					next.append_array(o[0])
+				else:
+					next.append(p)
+			polys = next
+		if not touched:
+			keep.append_array(PackedInt32Array(tri))
+			continue
+		cut += 1
+		for p: Array in polys:
+			for j in range(1, p.size() - 1):
+				for w: Vector3 in [p[0], p[j], p[j + 1]]:
+					keep.append(base + add.size())
+					add.append([tri[0], tri[1], tri[2], w])
+	if not add.is_empty():
+		_append(arr, add)
+	arr[Mesh.ARRAY_INDEX] = keep
+	return cut
 
 
 ## a face's piece p (corners as weights of the face's own) less what lies within the planes: [the pieces left, whether they took any of it]

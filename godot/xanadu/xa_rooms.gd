@@ -16,6 +16,13 @@ const EXTRA_PATHS: Array[String] = [
 	"res://data/lower-lake-survey/lower-lake-rooms.json",
 ]
 const MIN_OPEN := 0.5
+## Scrap houses whose rooms the records call solid though they stand empty behind open doors (measured on the pack's faces,
+## 2026-12-23): the probe counts the walls a ray crosses, and this kit draws many as single sheets. Each with the rooms that do
+## stay shut: the court's stair drum and the bath's back rooms have a wall across them, a tank's loft no way up, and the kit draws no
+## floor in a silo's upper room nor in the tower over its first storey, and no stair there.
+const SCRAP_OPEN := {"xa_scrap_bazaar": [], "xa_scrap_hull": [], "xa_scrap_shacks": [], "xa_scrap_tank_house": ["xa_scrap_tank_house.top"], "xa_scrap_silos": ["xa_scrap_silos.silo1.bedroom"],
+	"xa_scrap_tower": ["xa_scrap_tower.tower.barracks", "xa_scrap_tower.tower.store", "xa_scrap_tower.tower.barracks2",
+		"xa_scrap_tower.tower.store2", "xa_scrap_tower.tower.barracks3", "xa_scrap_tower.tower.xa_prism_work"], "xa_scrap_court": ["xa_scrap_court.drum"], "xa_scrap_bath": ["xa_scrap_bath.wash", "xa_scrap_bath.hot"]}
 const FLOOR_T := 0.2      # a storey's floor slab under its walking surface
 const STAIR_T := 0.25     # a flight's slab under its pitch line
 const ROOM_PAD := 0.12    # a room's furnished box inside its poly (the plaster and the skirting)
@@ -51,6 +58,9 @@ static func items() -> Dictionary:
 				var eitems: Dictionary = (ej as Dictionary).get("items", {})
 				for ek: Variant in eitems.keys():
 					base_items[ek] = eitems[ek]
+		for key: String in SCRAP_OPEN:
+			for R: Dictionary in (base_items.get(key, {}) as Dictionary).get("rooms", []):
+				R["open"] = not str(R["id"]) in (SCRAP_OPEN[key] as Array)
 		_doc["items"] = base_items
 	var res: Dictionary = _doc.get("items", {})
 	_mutex.unlock()
@@ -93,6 +103,8 @@ static func walkable(key: String, v: int = 0) -> bool:
 			return false   # never probed: not in a hollow pack
 		if bool(R["open"]):
 			n_open += 1
+	if SCRAP_OPEN.has(key):
+		return n_open > 0          # (the bath's great hall, though its back rooms are shut)
 	return float(n_open) >= MIN_OPEN * float(rooms.size())
 
 

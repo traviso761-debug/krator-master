@@ -8,7 +8,8 @@ extends Node3D
 ##   - A lamp a lamp the plan lays, and a low glow a hearth, each in its own room: seen from in it, through its doors to the next,
 ##     and from the street only by a street door.
 ##   - By day each room has its windows' light, a soft white fill: the kit's windows let none in, and at noon the rooms were black.
-##   - A house whose rooms the kit fills solid (XaRooms.walkable: the tanks, hulls, shacks, the bath, the tower) stays shut.
+##   - The bazaars, tanks, hulls, shacks, silos, the bath house and the tower have rooms the furnisher lays no lamp in, or (round and small) nothing:
+##     a lantern hangs in each, over a low table in a bare one. The open sheds have no rooms.
 ## In the frame of the node it is added to (sb_homes.gd's own).
 
 const XaFurnish := preload("res://xanadu/xa_furnish.gd")
@@ -57,7 +58,28 @@ static func plan(L: Dictionary) -> Dictionary:
 	var out := XaFurnish.plan_lot(L)
 	out["rooms"] = rooms_of(L)
 	out["lamps"] = lamps_of(out["records"]) + daylight(out["rooms"])
+	if XaRooms.SCRAP_OPEN.has(key):
+		_lanterns(out)
 	return out
+
+
+## a lantern hung in each room without a lamp, a low table under it in one with nothing at all
+static func _lanterns(p: Dictionary) -> void:
+	for R: Dictionary in p["rooms"]:
+		var id := str(R["id"])
+		var P: Array = R["poly"]
+		var y0 := float(R["y0"]) + 0.2       # (rooms_of's margins)
+		var y1 := float(R["y1"]) - 0.1
+		var at := func(y: float) -> Vector3:
+			return (R["inv_xf"] as Transform3D).affine_inverse() * Vector3((float(P[0][0]) + float(P[2][0])) * 0.5, y, (float(P[0][1]) + float(P[2][1])) * 0.5)
+		if not (p["records"] as Array).any(func(r: Dictionary) -> bool: return str(r["room"]).get_slice("~", 0) == id):
+			var t: Vector3 = at.call(y0)
+			p["records"].append({"key": "xanadu_common_low_table", "x": t.x, "y": t.y, "z": t.z, "ry": (R["inv_xf"] as Transform3D).affine_inverse().basis.get_euler().y, "q": 0, "room": id, "use": ""})
+		if (p["lamps"] as Array).any(func(l: Dictionary) -> bool: return str(l["room"]) == id and l["key"] != "day"):
+			continue
+		var h: Vector3 = at.call(y1 - 0.55)
+		p["records"].append(SbRooms._lantern("xaset_post_lantern", h, id))
+		p["lamps"].append({"at": [h.x, h.y - 0.1, h.z], "amp": 0.6, "color": "#ffeacb", "radius": maxf(5.5, (y1 - y0) * 1.5), "hours": [17.5, 31.0], "kind": "bulb", "room": id, "key": "lantern"})
 
 
 static func lamps_of(records: Array) -> Array:

@@ -11,6 +11,7 @@ const SbRefit := preload("res://strongbow/sb_refit.gd")
 const SbHomes := preload("res://strongbow/sb_homes.gd")
 const SbFurnish := preload("res://strongbow/sb_furnish.gd")
 const SbRooms := preload("res://strongbow/sb_rooms.gd")
+const SbInner := preload("res://strongbow/sb_inner.gd")
 const XaFurnish := preload("res://xanadu/xa_furnish.gd")
 const XaRooms := preload("res://xanadu/xa_rooms.gd")
 const SbMount := preload("res://xanadu/xa_strongbow_mount.gd")
@@ -84,6 +85,7 @@ func _process(_d: float) -> bool:
 	_lifts()
 	_doors()
 	_steps()
+	_ways()
 	_scree()
 	_rooms()
 	_arcology()
@@ -551,8 +553,91 @@ func _homes(homes: Node3D, P: Array, k: float, X: Transform3D) -> void:
 		float(fit.call("xa_scrap_house", "xa_scrap_house")) < 0.25 and float(fit.call("xa_scrap_row", "xa_scrap_row")) < 0.25)
 	ok("  negative: a row's are not a house's (%.2f m off)" % fit.call("xa_scrap_house", "xa_scrap_row"), float(fit.call("xa_scrap_house", "xa_scrap_row")) > 2.0)
 	ok("  their ground floors are boarded (%d rooms' floors)" % int(M.get("floors", 0)), int(M.get("floors", 0)) >= int(M["hollow"]) and homes.has_node("Floors"))
+	_inner(homes.get_node("Inner"), faces)
 	_hill(homes, P, k)
 	_inside(homes)
+
+
+## WHAT IS SOLID INSIDE A HOUSE IS DRAWN (strongbow/sb_inner.gd): `faces`, a name beginning with its kind -> what the kit draws of it
+func _inner(inner: Node3D, faces: Dictionary) -> void:
+	var F := {}
+	for id: String in faces:
+		var K: PackedVector3Array = F.get(id.get_slice(" ", 0), PackedVector3Array())
+		K.append_array(faces[id])
+		F[id.get_slice(" ", 0)] = K
+	var had := {}
+	for n: MultiMeshInstance3D in inner.get_children():
+		var key: String = n.get_meta("key")
+		if not had.has(key) and F.has(key):
+			had[key] = true
+			var G: PackedVector3Array = F[key]
+			G.append_array(n.multimesh.mesh.get_faces())
+			F[key] = G
+	var n := {"doors": 0, "gap": 0, "shut": 0, "flights": 0, "lid": 0, "beside": 0, "rooms": 0, "hole": 0, "air": 0, "airless": 0}
+	var bad := []
+	var lids := []
+	var holes := []
+	for key: String in F:
+		if not XaRooms.walkable(key, 0):
+			continue
+		var tm := TriangleMesh.new()
+		tm.create_from_faces(F[key])
+		var it: Dictionary = XaRooms.item(key, 0)
+		var by := {}
+		for R: Dictionary in it["rooms"]:
+			by[R["id"]] = R
+			if float(R["y"]) < 0.3:
+				continue
+			var b: Array = R["box"]
+			var under := 0
+			for i in 9:
+				var p := Vector3(lerpf(b[0], b[2], 0.15 + 0.35 * (i % 3)), float(R["y"]) + 0.3, lerpf(b[1], b[3], 0.15 + 0.35 * (i / 3)))
+				under += int(not tm.intersect_segment(p, p + Vector3.DOWN * 0.8).is_empty())
+			# (a well may take three of the nine)
+			if bool(R["open"]):
+				n["rooms"] += 1
+				if under < 6:
+					n["hole"] += 1
+					holes.append(R["id"])
+			else:
+				n["airless"] += 1
+				n["air"] += int(under < 6)
+		for R: Dictionary in it["rooms"]:
+			for d: Dictionary in R["doors"]:
+				var to: Dictionary = by.get(d["to"], {})
+				if to.is_empty() or not bool(R["open"]) or not bool(to["open"]):
+					continue
+				var at := Vector3(d["at"][0], float(R["y"]) + 1.2, d["at"][1])
+				var nr := Vector3(d["n"][0], 0.0, d["n"][1])
+				var al := Vector3(nr.z, 0.0, nr.x).abs()
+				n["doors"] += 1
+				if not tm.intersect_segment(at + nr * 0.3, at - nr * 0.45).is_empty():
+					n["shut"] += 1
+					bad.append("shut: %s to %s" % [R["id"], d["to"]])
+				for q: Vector3 in [al * (float(d["w"]) * 0.5 + 0.3), al * -(float(d["w"]) * 0.5 + 0.3), Vector3.UP * 1.1]:
+					if tm.intersect_segment(at + q + nr * 0.3, at + q - nr * 0.45).is_empty():
+						n["gap"] += 1
+						bad.append("%s to %s" % [R["id"], d["to"]])
+		for f: Array in (SbInner.data().get(key, {}) as Dictionary).get("flights", []):
+			n["flights"] += 1
+			var a := Vector3(f[0], f[2], f[1])
+			var b := Vector3(f[3], f[5], f[4])
+			var al := Vector3(b.z - a.z, 0.0, b.x - a.x).normalized().abs()
+			for t: float in [0.3, 0.5, 0.7, 0.85]:
+				var p := a.lerp(b, t)
+				var h := tm.intersect_segment(Vector3(p.x, b.y + 0.5, p.z), Vector3(p.x, p.y - 0.5, p.z))
+				if h.is_empty() or absf((h["position"] as Vector3).y - p.y) > 0.16:
+					n["lid"] += 1
+					lids.append("%s %s: %s" % [key, p, h.get("position", "none")])
+				for sg: float in [-1.0, 1.0]:
+					var o := Vector3(p.x, b.y + 0.5, p.z) + al * sg * 0.75
+					var g := tm.intersect_segment(o, o + Vector3.DOWN * 1.0)
+					n["beside"] += int(not g.is_empty() and absf((g["position"] as Vector3).y - b.y) < 0.1)
+	ok("  the walls between their rooms are drawn beside and over each door (%d gaps at %d), the doors open (%d shut)" % [n["gap"], n["doors"], n["shut"]], int(n["doors"]) > 40 and int(n["gap"]) + int(n["shut"]) == 0, str(bad.slice(0, 8)))
+	ok("  and their stairs, up through open wells (%d of %d places not)" % [n["lid"], int(n["flights"]) * 4], int(n["flights"]) > 15 and int(n["lid"]) == 0, str(lids.slice(0, 12)))
+	ok("    negative: beside them the floor is whole (%d places)" % n["beside"], int(n["beside"]) > int(n["flights"]) * 3)
+	ok("  each open room upstairs has a drawn floor (%d of %d not)" % [n["hole"], n["rooms"]], int(n["rooms"]) > 20 and int(n["hole"]) == 0, str(holes.slice(0, 12)))
+	ok("    negative: of the %d kept shut, %d have none" % [n["airless"], n["air"]], int(n["air"]) >= 5)
 
 
 ## THE ROOMS FURNISHED (strongbow/sb_furnish.gd): the town's houses and its farms
@@ -581,6 +666,8 @@ func _inside(homes: Node3D) -> void:
 		for r: Dictionary in p["records"]:
 			var id := str(r["room"]).get_slice("~", 0)
 			n["pieces"] += 1
+			if str(r.get("layer", "")) == "ceiling":
+				continue
 			if not by.has(id):
 				n["out"] += 1
 				continue
@@ -612,8 +699,8 @@ func _inside(homes: Node3D) -> void:
 		for l: Dictionary in p["lamps"]:
 			n["lamps"] += 1
 			n["astray"] += int(KratorLampPool.room_at(p["rooms"], Vector3(l["at"][0], l["at"][1], l["at"][2])) != str(l["room"]))
-	ok("  %d houses, %d of them farms: %d pieces in %d open rooms, %d rooms bare (%d houses the kit fills solid stay shut)" % [Ls.size(), n["farms"], n["pieces"], n["rooms"], n["bare"], St["shut"]],
-		not Ls.is_empty() and Ls.size() + int(St["shut"]) == all.size() and int(n["farms"]) == farms and farms > 0 and int(n["bare"]) == 0)
+	ok("  %d houses, %d of them farms: %d pieces in %d open rooms, %d rooms bare (%d are open sheds, and have none)" % [Ls.size(), n["farms"], n["pieces"], n["rooms"], n["bare"], St["shut"]],
+		not Ls.is_empty() and Ls.size() + int(St["shut"]) == all.size() and int(St["shut"]) == 3 and int(n["farms"]) == farms and farms > 0 and int(n["bare"]) == 0)
 	ok("  each inside its room (%d not), on its floor (%d not), no door blocked (%d)" % [n["out"], n["off"], n["door"]], int(n["out"]) + int(n["off"]) + int(n["door"]) == 0)
 	ok("  negative: 3 m along, %d are not" % n["out1"], int(n["out1"]) > int(n["pieces"]) / 2)
 	ok("  %d lamps and hearths, each in its own room (%d astray), no house without (%d)" % [n["lamps"], n["astray"], n["dark"]], int(n["lamps"]) > 1000 and int(n["astray"]) + int(n["dark"]) == 0)
@@ -1038,6 +1125,76 @@ func _steps() -> void:
 	ok("  they leave the streets open (%.2f m into the worst)" % into, into < 0.9)
 
 
+## THE WAY TO EVERY DOOR: from the street into each house's yard, over the level of it or by its steps, and through the yard to each of
+## its street doors (a person's capsule on a 0.4 m grid of the yard, filled from the way in; the yard's front half where it is deep)
+func _ways() -> void:
+	var homes: Node3D = sb.get("homes")
+	if homes == null:
+		return
+	const CELL := 0.4
+	var skip: Array[RID] = []
+	for n: String in ["_col_body", "_col_next"]:
+		var g: Variant = rg.get(n)
+		if g is StaticBody3D:
+			skip.append((g as StaticBody3D).get_rid())
+	var c := CapsuleShape3D.new()
+	c.radius = 0.3
+	c.height = 1.7
+	var doors_of := func(key: String) -> Array:
+		var o := []
+		for r: Dictionary in XaRooms.item(key, 0).get("rooms", []):
+			for d: Dictionary in r.get("doors", []):
+				if str(d.get("to", "")) == "street" and float(d["n"][1]) < -0.7 and float(r["y"]) < 1.0 and float(d["at"][1]) > -1.0:
+					o.append(d["at"])
+		return o
+	var fill := func(L: Dictionary, way_in: bool) -> Array:      # the street doors not come to
+		var E := float(L["edge"])
+		var Q := XaRooms._xf(L)
+		var doors: Array = doors_of.call(str(L["key"]))
+		if doors.is_empty():
+			return []
+		var stands := func(i: int, j: int) -> bool:
+			var p := Q * Vector3(float(i) * CELL, 0.0, E - 0.36 - float(j) * CELL)
+			return _under(p + Vector3(0.0, 0.5, 0.0), 0.8, skip) != -INF and _meets(c, p + Vector3(0.0, 0.93, 0.0), 0.0, skip).is_empty()
+		var seen := {}
+		var todo: Array[Vector2i] = []
+		for i in range(-34, 35):
+			var x := float(i) * CELL
+			var q := Q * Vector3(x, 0.0, E + 0.4)
+			var o := float(sb.call("land_at", q.x, q.z)) - q.y
+			var by_steps := (L.get("steps", []) as Array).any(func(s: Array) -> bool: return absf(float(s[0]) - x) < 0.5)
+			if way_in and (absf(o) < 0.35 or by_steps) and bool(stands.call(i, 0)):
+				# (nothing stands on the edge itself: the low wall)
+				if _meets(c, Q * Vector3(x, 1.25, E - 0.1), 0.0, skip).is_empty():
+					todo.append(Vector2i(i, 0))
+					seen[Vector2i(i, 0)] = true
+		var deep := int((E + 1.0) / CELL)
+		while not todo.is_empty():
+			var a: Vector2i = todo.pop_back()
+			for d: Vector2i in [Vector2i(1, 0), Vector2i(-1, 0), Vector2i(0, 1), Vector2i(0, -1)]:
+				var b := a + d
+				if b.y < 0 or b.y > deep or absi(b.x) > 40 or seen.has(b):
+					continue
+				if bool(stands.call(b.x, b.y)):
+					seen[b] = true
+					todo.append(b)
+		return doors.filter(func(d: Array) -> bool:
+			return not seen.keys().any(func(v: Vector2i) -> bool:
+				return absf(float(v.x) * CELL - float(d[0])) < 0.8 and absf(E - 0.36 - float(v.y) * CELL - float(d[1])) < 2.1))
+	var lost := []
+	var none := 0
+	var n := 0
+	for L: Dictionary in homes.get("lots"):
+		if not L.has("edge"):
+			continue
+		n += (doors_of.call(str(L["key"])) as Array).size()
+		for d: Array in fill.call(L, true):
+			lost.append("%s %s door %.1f, %.1f" % [L["id"], L["key"], d[0], d[1]])
+		none += int(L["key"] == "xa_scrap_farm" and not (fill.call(L, false) as Array).is_empty())
+	ok("every street door of the town is come to from its street (%d of %d are not)" % [lost.size(), n], n > 200 and lost.is_empty(), str(lost.slice(0, 20)))
+	ok("  negative: with no way into their yards the farms' are not (%d)" % none, none > 0)
+
+
 ## THE SCREE: the design stands the houses nearest the cliff on its scree; set on the ground under it they were sunk in it, to the
 ## eaves. Each stands on it, and none of it is left in their rooms (the walker meets the same mesh)
 func _scree() -> void:
@@ -1222,7 +1379,7 @@ func _arcology() -> void:
 		var c := str(L["storey"])
 		n["ring" if c.begins_with("T") else ("drum" if c[0] in ["5", "6"] else "block")] += 1
 	ok("the arcology has %d storeys of rooms: %d in the drums, %d in the pavilion rings, %d in the foot blocks" % [R.get("stats")["storeys"], n["drum"], n["ring"], n["block"]],
-		n["drum"] == 22 * 24 and n["ring"] == 3 * 29 - 6 and n["block"] == 1128 - 6)
+		n["drum"] == 22 * 24 and n["ring"] == 3 * 29 and n["block"] == 1128)
 	var h := float(R.call("_drum_h"))
 	ok("  a drum's storey is %.2f m, %.2f clear; a block's %.2f" % [h, h - SbRooms.SLAB, SbRooms.BLOCK_H], h - SbRooms.SLAB > 3.0 and h - SbRooms.SLAB < 3.6)
 	# each room is clear of the shell, has its floor, and a person walks in by its door
@@ -1232,6 +1389,7 @@ func _arcology() -> void:
 	var hit := []
 	var shut := []
 	var walls := 0
+	var through := 0
 	for L: Dictionary in rooms:
 		var W := XaRooms._xf(L)
 		var b: Array = L["bounds"]
@@ -1240,12 +1398,18 @@ func _arcology() -> void:
 		if not _meets(box, W * Vector3(0.0, float(b[4]) * 0.5, 0.0), float(L["ry"]), own).is_empty():
 			hit.append(L["id"])
 		var z := float(b[5])
-		var q := _blocked([W * Vector3(0.0, 0.0, z + 0.9), W * Vector3(0.0, 0.0, z - 1.0), W * Vector3(0.0, 0.0, 0.0)])
+		var P := [W * Vector3(0.0, 0.0, z + 0.9), W * Vector3(0.0, 0.0, z - 1.0), W * Vector3(0.0, 0.0, 0.0)]
+		var side := (L["item"]["rooms"][0]["doors"] as Array).filter(func(d: Dictionary) -> bool: return d["to"] == "side")
+		if side.size() == 2:         # (no door on the garden: through the room, from the one before it to the one after)
+			var dz := float(side[0]["at"][1])
+			P = [W * Vector3(-float(b[3]) - 1.0, 0.0, dz), W * Vector3(0.0, 0.0, dz), W * Vector3(float(b[3]) + 1.0, 0.0, dz), W * Vector3(0.0, 0.0, dz), W * Vector3(0.0, 0.0, 0.0)]
+			through += 1
+		var q := _blocked(P)
 		if not q.is_empty():
 			shut.append("%s %s" % [L["id"], q[0]])
 		walls += int(not _stands(W * Vector3(1.4, 0.06, z + 0.1)))
 	ok("  no part of the shell stands in any room (%d do)" % hit.size(), hit.is_empty(), str(hit.slice(0, 12)))
-	ok("  a person walks in by the door of every room (%d not)" % shut.size(), shut.is_empty(), str(shut.slice(0, 8)))
+	ok("  a person walks in by the door of every room (%d not), and through the %d under the tower's foot" % [shut.size(), through], shut.is_empty() and through == 4, str(shut.slice(0, 8)))
 	ok("  negative: 1.4 m along from the door the wall stops them (%d of %d)" % [walls, rooms.size()], walls == rooms.size())
 	# the drums: round every gallery, up every flight, and on round to the next
 	var stuck := []
@@ -1357,7 +1521,8 @@ func _arc_inside(Ls: Array) -> void:
 			n["out"] += int(absf(q.x) + hf.x > float(b[3]) + 0.05 or absf(q.z) + hf.y > float(b[5]) + 0.05)
 			n["along"] += int(absf(q.x + 3.0) + hf.x > float(b[3]) + 0.05)
 			if XaFurnish.height_of(r["key"]) >= 0.12 and not r["key"] in XaFurnish.RUGS:
-				n["door"] += int(absf(q.x) < hf.x + 0.3 and absf(q.z - float(b[5]) + 0.5) < hf.y + 0.3)
+				for d: Dictionary in L["item"]["rooms"][0]["doors"]:
+					n["door"] += int(absf(q.x - float(d["at"][0]) - float(d["n"][0]) * 0.5) < hf.x + 0.3 and absf(q.z - float(d["at"][1]) - float(d["n"][1]) * 0.5) < hf.y + 0.3)
 		if L.has("hall"):
 			n["halls"] += 1
 		elif laid == 0:
