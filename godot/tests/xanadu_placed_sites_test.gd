@@ -2,7 +2,7 @@ extends SceneTree
 ## GREATER XANADU'S BUILT PLACES in the open world (xanadu/xa_placed_sites_mount.gd): each at its pin, on the drawn ground,
 ## clear of the stations; streamed; Mount Esper's sim running. Headless:
 ##   & <godot> --headless --path godot --script res://tests/xanadu_placed_sites_test.gd '--' --drawn --no-grass --start=28465,-38607
-## --only=<key,...> builds only those sites. Checks, each with a negative:
+## --only=<key,...> builds only those sites; on 16 GB add --no-flora --no-rocks --no-bushes --no-life for a big town (Eidolon: 16 GB with them). Checks, each with a negative:
 ##   - every place is here (11 sites, 59 camps, 5 roads and the spurs) and each stands at its pin, or as near as its record says
 ##   - Jabal, Eidolon, Ruinsgate and Upsprings have their own works; the Winda Riba runs in Wadi Winda's own bed, off its plots
 ##   - the drawn ground is the town's own under it (negative: 2 m off is caught)
@@ -35,6 +35,9 @@ var waited := 0
 var back_only: Array = []
 var back_key := ""
 var back_t0 := 0
+var back_last := 0
+var back_worst := 0
+var back_frames := 0
 var sim_before: Variant = null
 
 
@@ -610,9 +613,14 @@ func _back_begin() -> void:
 	if back_only.has("esper"):
 		back_key = "esper"
 	back_t0 = Time.get_ticks_msec()
+	back_last = back_t0
 
 
 func _back_step() -> bool:
+	var now := Time.get_ticks_msec()
+	back_worst = maxi(back_worst, now - back_last)
+	back_last = now
+	back_frames += 1
 	var S: Dictionary = M.call("site_of", back_key)
 	var xf: Transform3D = (M.get("holder") as Node3D).global_transform * (S["xf"] as Transform3D)
 	var near := xf * Vector3((S["centre"] as Vector2).x, 60.0, (S["centre"] as Vector2).y)
@@ -621,7 +629,8 @@ func _back_step() -> bool:
 	M.call("update", near)
 	if (S["node"] == null or bool(S["asleep"])) and Time.get_ticks_msec() - back_t0 < limit:
 		return false
-	ok("back in range %s stands again" % back_key, S["node"] != null and (S["node"] as Node3D).visible, "%d ms" % (Time.get_ticks_msec() - back_t0))
+	ok("back in range %s stands again" % back_key, S["node"] != null and (S["node"] as Node3D).visible,
+			"%d ms, %d frames, the longest %d ms" % [Time.get_ticks_msec() - back_t0, back_frames, back_worst])
 	var sim: Variant = M.get("sim")
 	if back_key == "esper" and sim != null:
 		ok("Esper wakes with the same sim", sim == sim_before and is_instance_valid(sim))
