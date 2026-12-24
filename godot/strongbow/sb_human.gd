@@ -448,17 +448,28 @@ static func stalls(design: Node3D, k: float, clear := Rect2()) -> Dictionary:
 # ---------------------------------------------------------------- doorways
 
 ## cut boxes (AABBs, design metres) out of the shell's faces: what of a face lies in a box goes, the rest stays as it was; an
-## instance whose middle or whole sheet covers a box (the scrap glass hung over the lobby's door) goes. Returns faces cut
-static func carve(design: Node3D, boxes: Array) -> Dictionary:
+## instance whose middle or whole sheet covers a box (the scrap glass hung over the lobby's door) goes. Returns faces cut.
+## `rounds` ([middle x, z, radius, y0, y1]) are cut out of the faces alike, as upright drums of 64 sides
+static func carve(design: Node3D, boxes: Array, rounds: Array = []) -> Dictionary:
 	var rep := {"cut": 0, "sheets": 0}
+	var all := []                          # [its box, its planes]
+	for q: AABB in boxes:
+		all.append([q, _sides(q)])
+	for r: Array in rounds:
+		var q := AABB(Vector3(r[0] - r[2], r[3], r[1] - r[2]), Vector3(r[2] * 2.0, r[4] - r[3], r[2] * 2.0))
+		var pl := [Plane(Vector3.DOWN, -float(r[3])), Plane(Vector3.UP, float(r[4]))]
+		for i in 64:
+			var n := Vector3(cos(TAU * i / 64.0), 0.0, sin(TAU * i / 64.0))
+			pl.append(Plane(n, n.dot(Vector3(r[0], 0.0, r[1])) + float(r[2]) * cos(PI / 64.0)))
+		all.append([q, pl])
 	for b: Node in design.get_node("Buckets").get_children():
 		var mi := b as MeshInstance3D
 		if mi == null or mi.mesh == null:
 			continue
 		var A := mi.mesh.get_aabb()
-		if not boxes.any(func(q: AABB) -> bool: return A.intersects(q)):
+		if not all.any(func(q: Array) -> bool: return A.intersects(q[0])):
 			continue
-		_carve_mesh(mi, boxes, rep)
+		_carve_mesh(mi, all, rep)
 	for n: MultiMeshInstance3D in multis(design):
 		var mm := n.multimesh
 		if mm.mesh == null or mm.mesh.get_aabb().size[mm.mesh.get_aabb().size.min_axis_index()] > 0.001:
@@ -480,7 +491,12 @@ static func carve(design: Node3D, boxes: Array) -> Dictionary:
 	return rep
 
 
-static func _carve_mesh(mi: MeshInstance3D, boxes: Array, rep: Dictionary) -> void:
+static func _sides(q: AABB) -> Array:
+	return [Plane(Vector3.LEFT, -q.position.x), Plane(Vector3.RIGHT, q.end.x), Plane(Vector3.DOWN, -q.position.y), Plane(Vector3.UP, q.end.y),
+		Plane(Vector3.FORWARD, -q.position.z), Plane(Vector3.BACK, q.end.z)]
+
+
+static func _carve_mesh(mi: MeshInstance3D, all: Array, rep: Dictionary) -> void:
 	var out := ArrayMesh.new()
 	var cut := 0
 	for s in mi.mesh.get_surface_count():
@@ -495,12 +511,12 @@ static func _carve_mesh(mi: MeshInstance3D, boxes: Array, rep: Dictionary) -> vo
 			var A := AABB(V[I[t]], Vector3.ZERO).expand(V[I[t + 1]]).expand(V[I[t + 2]]).grow(0.0005)
 			var polys := [[Vector3(1, 0, 0), Vector3(0, 1, 0), Vector3(0, 0, 1)]]
 			var touched := false
-			for q: AABB in boxes:
-				if not A.intersects(q):
+			for q: Array in all:
+				if not A.intersects(q[0]):
 					continue
 				var next := []
 				for p: Array in polys:
-					var o := _outside(p, V[tri[0]], V[tri[1]], V[tri[2]], q)
+					var o := _outside(p, V[tri[0]], V[tri[1]], V[tri[2]], q[1])
 					if o[1]:
 						touched = true
 						next.append_array(o[0])
@@ -527,34 +543,34 @@ static func _carve_mesh(mi: MeshInstance3D, boxes: Array, rep: Dictionary) -> vo
 		rep["cut"] = int(rep["cut"]) + cut
 
 
-## a face's piece p (corners as weights of the face's own) less the box: [the pieces left, whether the box took any of it]
-static func _outside(p: Array, a: Vector3, b: Vector3, c: Vector3, q: AABB) -> Array:
+## a face's piece p (corners as weights of the face's own) less what lies within the planes: [the pieces left, whether they took any of it]
+static func _outside(p: Array, a: Vector3, b: Vector3, c: Vector3, planes: Array) -> Array:
 	var left := []
 	var inside := p
-	for ax in 3:
-		for side in 2:
-			var lim: float = q.position[ax] if side == 0 else q.end[ax]
-			var sg := -1.0 if side == 0 else 1.0
-			var o := []
-			var n := []
-			for i in inside.size():
-				var w0: Vector3 = inside[i]
-				var w1: Vector3 = inside[(i + 1) % inside.size()]
-				var d0: float = sg * (a[ax] * w0.x + b[ax] * w0.y + c[ax] * w0.z - lim)
-				var d1: float = sg * (a[ax] * w1.x + b[ax] * w1.y + c[ax] * w1.z - lim)
-				if d0 > 0.0:
-					o.append(w0)
-				else:
-					n.append(w0)
-				if (d0 > 0.0) != (d1 > 0.0):
-					var m := w0.lerp(w1, d0 / (d0 - d1))
-					o.append(m)
-					n.append(m)
-			if o.size() >= 3:
-				left.append(o)
-			inside = n
-			if inside.size() < 3:
-				return [left, false]
+	for q: Plane in planes:
+		var da := q.distance_to(a)
+		var db := q.distance_to(b)
+		var dc := q.distance_to(c)
+		var o := []
+		var n := []
+		for i in inside.size():
+			var w0: Vector3 = inside[i]
+			var w1: Vector3 = inside[(i + 1) % inside.size()]
+			var d0 := da * w0.x + db * w0.y + dc * w0.z
+			var d1 := da * w1.x + db * w1.y + dc * w1.z
+			if d0 > 0.0:
+				o.append(w0)
+			else:
+				n.append(w0)
+			if (d0 > 0.0) != (d1 > 0.0):
+				var m := w0.lerp(w1, d0 / (d0 - d1))
+				o.append(m)
+				n.append(m)
+		if o.size() >= 3:
+			left.append(o)
+		inside = n
+		if inside.size() < 3:
+			return [left, false]
 	return [left, true]
 
 

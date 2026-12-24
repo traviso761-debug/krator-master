@@ -13,9 +13,15 @@ extends Node3D
 
 const XaFurnish := preload("res://xanadu/xa_furnish.gd")
 const XaRooms := preload("res://xanadu/xa_rooms.gd")
+const SbRooms := preload("res://strongbow/sb_rooms.gd")
 const NEAR := 30.0                    # from a house's walls, metres
 const DROP := 46.0
 const VIS := 40.0
+## the arcology's rooms (sb_rooms.gd): a room at a time on the eye's own storey, a gallery on the storeys next to it too
+const ROOM_NEAR := 14.0
+const ROOM_DROP := 21.0
+const ON_STOREY := Vector2(-0.8, 3.4)  # the eye over a room's floor
+const BY_STOREY := Vector2(-4.6, 7.2)
 const TICK := 0.2
 ## a room's daylight
 const DAY := {"amp": 1.2, "color": "#f6f8ff", "reach": 1.1, "least": 4.5, "up": 0.6}      # reach: of the room's longer side; up: of its height
@@ -39,6 +45,12 @@ static func has_pack() -> bool:
 
 ## a house's furniture, lamps and lit rooms: {records, beds, dropped, lamps, rooms}, in the lot's own host frame; empty when shut
 static func plan(L: Dictionary) -> Dictionary:
+	if L.has("storey"):
+		var p := SbRooms.plan(L)
+		p["lamps"].append_array(lamps_of((p["records"] as Array).filter(func(r: Dictionary) -> bool: return str(r.get("layer", "")) != "ceiling")))
+		if bool(L.get("window", false)):
+			p["lamps"].append_array(daylight(p["rooms"]))
+		return p
 	var key := str(L["key"])
 	if not XaRooms.walkable(key, int(L.get("v", 0))):
 		return {}
@@ -117,6 +129,11 @@ func setup(all: Array) -> void:
 	add_child(pool)
 
 
+## the arcology's rooms, furnished with the houses'
+func add_lots(more: Array) -> void:
+	lots.append_array(more)
+
+
 func _enter_tree() -> void:
 	var n: Node = get_parent()
 	while n != null and pool != null and pool.hour_node == null:
@@ -134,11 +151,20 @@ static func off(L: Dictionary, p: Vector3) -> float:
 		maxf(maxf(float(b[2]) - q.z, q.z - float(b[5])), 0.0)).length()
 
 
+## whether a lot is within reach of the eye (this frame's): near metres of its walls, one of the arcology's on its own storey
+static func in_reach(L: Dictionary, eye: Vector3, near: float, room_near: float) -> bool:
+	if not L.has("storey"):
+		return off(L, eye) <= near
+	var dy := eye.y - float(L["y"])
+	var on := BY_STOREY if L.has("hall") else ON_STOREY
+	return dy > on.x and dy < on.y and off(L, Vector3(eye.x, float(L["y"]) + 1.0, eye.z)) <= room_near
+
+
 ## clears what the eye (this frame's) has left and furnishes up to `most` houses, the nearest first (0: all in reach)
 func update(eye: Vector3, most := 1) -> int:
 	var changed := false
 	for i: int in stood.keys():
-		if off(lots[i], eye) > DROP:
+		if not in_reach(lots[i], eye, DROP, ROOM_DROP):
 			(stood[i] as Node).queue_free()
 			stood.erase(i)
 			_plans.erase(i)
@@ -148,9 +174,8 @@ func update(eye: Vector3, most := 1) -> int:
 	for i in lots.size():
 		if stood.has(i) or Vector2(float(lots[i]["x"]) - eye.x, float(lots[i]["z"]) - eye.z).length_squared() > 4900.0:
 			continue
-		var d := off(lots[i], eye)
-		if d < NEAR:
-			want.append([d, i])
+		if in_reach(lots[i], eye, NEAR, ROOM_NEAR):
+			want.append([off(lots[i], eye), i])
 	want.sort()
 	if most > 0:
 		want = want.slice(0, most)

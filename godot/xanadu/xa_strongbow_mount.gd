@@ -22,6 +22,7 @@ const SbSeat := preload("res://strongbow/sb_seat.gd")
 const SbHuman := preload("res://strongbow/sb_human.gd")
 const SbRefit := preload("res://strongbow/sb_refit.gd")
 const SbHomes := preload("res://strongbow/sb_homes.gd")
+const SbRooms := preload("res://strongbow/sb_rooms.gd")
 const CASE := "res://data/world-oidong-highrift/places/sfgtxw10kr-arcology/world.json"
 const FACE_OUT := 26.0                # the design's foot line this far out: its face stands just before the drawn one
 const ROCK_TINT := Color(0.80, 0.80, 0.84)   # its basalt toward the drawn scarp's, over the ends' taper
@@ -34,6 +35,7 @@ var sb_lip_y: Variant = null          # the lip's height in this frame
 var arcology: Node3D = null            # the design (KratorWorld.build's root), seated
 var refit: Node3D = null               # the lifts, halls, caravan and line on it (sb_refit.gd)
 var homes: Node3D = null               # the houses, whole (sb_homes.gd); null without the kit's pack
+var rooms: Node3D = null                # the arcology's own storeys (sb_rooms.gd)
 var houses: Array = []                 # the houses standing: plot, floor level (sb_human.gd, design metres)
 var design_k := 0.69
 var design_z := 0.0
@@ -355,7 +357,7 @@ func build_now() -> void:
 	houses = (report["town"] as Dictionary)["plots"]
 	SbHuman.level(houses, land, BURY / k)
 	report["stalls"] = SbHuman.stalls(d, k, SbRefit.lobby_rect(k))
-	report["doors"] = SbHuman.carve(d, SbRefit.cuts(k))
+	report["doors"] = SbHuman.carve(d, SbRefit.cuts(k) + SbRooms.cuts(k), SbRooms.rounds())
 	report["cleared"] = SbRefit.clear(d)
 	var t1b := Time.get_ticks_msec()
 	report["drape"] = SbSeat.drape(d, ground, SbSeat.HILL_FOOT, houses)
@@ -374,6 +376,11 @@ func build_now() -> void:
 		add_child(homes)
 		homes.call("build", houses, design_xf(), k, false, land_at)
 		report["homes"] = homes.get("metrics")
+	rooms = SbRooms.new()
+	rooms.name = "ArcologyRooms"
+	add_child(rooms)
+	rooms.call("build", design_xf(), k, homes.get("rooms") if homes != null else null)
+	report["rooms"] = rooms.get("stats")
 	var t4 := Time.get_ticks_msec()
 	refit = SbRefit.new()
 	refit.name = "Refit"
@@ -506,6 +513,7 @@ func drop() -> void:
 	arcology = null
 	refit = null
 	homes = null
+	rooms = null
 	built = false
 	region.call("set_house_mask", {})
 	report["dropped"] = int(report["dropped"]) + 1
