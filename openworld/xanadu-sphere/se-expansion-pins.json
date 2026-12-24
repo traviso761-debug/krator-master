@@ -1,0 +1,475 @@
+{
+ "format": "krator-gx-se-pins",
+ "version": 1,
+ "map": "5.1",
+ "frame": "scale-model 5.1 px; the bake adds each pin's drawn point (sphere frame) to the drawn index (se_expansion.pins)",
+ "plan": "openworld/xanadu-sphere/PLAN-SE-EXPANSION.md",
+ "pins": {
+  "station:bowl-sedesert:bowl": {
+   "kind": "station",
+   "kit": "bowl-sedesert",
+   "station": "bowl",
+   "page_px": [
+    1138,
+    1156
+   ],
+   "px": [
+    1138.08,
+    1156.16
+   ],
+   "note": "sedesert-bowl page, site 4.21 px 866,826 (+272,+330)"
+  },
+  "station:bowl-sedesert:jabal-solta": {
+   "kind": "station",
+   "kit": "bowl-sedesert",
+   "station": "jabal-solta",
+   "page_px": [
+    1138,
+    1156
+   ],
+   "px": [
+    1161,
+    1150
+   ],
+   "note": "sedesert-bowl page, site 4.21 px 866,826 (+272,+330); moved off the bowl station: on the dry bench 0.8 km W of Solta town, 400 m from the soda lake (the first spot, 1158,1144, was in the lake)"
+  },
+  "station:bowl-sedesert:erg-kaluts": {
+   "kind": "station",
+   "kit": "bowl-sedesert",
+   "station": "erg-kaluts",
+   "page_px": [
+    1138,
+    1156
+   ],
+   "px": [
+    1098,
+    1124
+   ],
+   "note": "sedesert-bowl page, site 4.21 px 866,826 (+272,+330); moved off the bowl station: the erg on the bowl floor NW of the soda lake"
+  },
+  "station:bowl-sedesert:mantis": {
+   "kind": "station",
+   "kit": "bowl-sedesert",
+   "station": "mantis",
+   "page_px": [
+    1110,
+    1160
+   ],
+   "px": [
+    1109.44,
+    1160.34
+   ],
+   "note": "sedesert-mantis page, site 4.21 px 838,830"
+  },
+  "station:bowl-sedesert:parabola-apron": {
+   "kind": "station",
+   "kit": "bowl-sedesert",
+   "station": "parabola-apron",
+   "page_px": [
+    1072,
+    1020
+   ],
+   "px": [
+    1071.72,
+    1019.896
+   ],
+   "note": "sedesert-steppe page, provisional site 4.21 px 800,690"
+  },
+  "station:bowl-sedesert:steppe": {
+   "kind": "station",
+   "kit": "bowl-sedesert",
+   "station": "steppe",
+   "page_px": [
+    1072,
+    1020
+   ],
+   "px": [
+    1058,
+    1004
+   ],
+   "note": "sedesert-steppe page, provisional site 4.21 px 800,690; moved off parabola-apron: the steppe above the apron"
+  },
+  "station:seouterwall:babalhawa": {
+   "kind": "station",
+   "kit": "seouterwall",
+   "station": "babalhawa",
+   "page_px": [
+    1027.5,
+    1256
+   ],
+   "px": [
+    1027.5,
+    1256.0
+   ],
+   "note": "seouterwall page (the Godsgate divide), region/far.py"
+  },
+  "station:seouterwall:crest": {
+   "kind": "station",
+   "kit": "seouterwall",
+   "station": "crest",
+   "page_px": [
+    1027.5,
+    1256
+   ],
+   "px": [
+    1027.38,
+    1255.552
+   ],
+   "note": "seouterwall page (the Godsgate divide), region/far.py"
+  },
+  "station:seouterwall:gatetarn": {
+   "kind": "station",
+   "kit": "seouterwall",
+   "station": "gatetarn",
+   "page_px": [
+    1014.5,
+    1234.5
+   ],
+   "px": [
+    1014.32,
+    1234.34
+   ],
+   "note": "its page, region/far.py"
+  },
+  "station:seouterwall:ambertarn": {
+   "kind": "station",
+   "kit": "seouterwall",
+   "station": "ambertarn",
+   "page_px": [
+    1064,
+    1272
+   ],
+   "px": [
+    1064.06,
+    1271.86
+   ],
+   "note": "its page, region/far.py"
+  },
+  "station:seouterwall:mirrorscarp": {
+   "kind": "station",
+   "kit": "seouterwall",
+   "station": "mirrorscarp",
+   "page_px": [
+    1134,
+    1218
+   ],
+   "px": [
+    1134.06,
+    1218.24
+   ],
+   "note": "its page, region/far.py"
+  },
+  "station:seouterwall:jadecrest": {
+   "kind": "station",
+   "kit": "seouterwall",
+   "station": "jadecrest",
+   "page_px": [
+    1208,
+    1254
+   ],
+   "px": [
+    1207.992,
+    1253.792
+   ],
+   "note": "its page, region/far.py"
+  },
+  "station:seouterwall:coppertarn": {
+   "kind": "station",
+   "kit": "seouterwall",
+   "station": "coppertarn",
+   "page_px": [
+    1288,
+    1184
+   ],
+   "px": [
+    1287.972,
+    1183.84
+   ],
+   "note": "its page, region/far.py"
+  },
+  "station:stalker-gate:vapora": {
+   "kind": "station",
+   "kit": "stalker-gate",
+   "station": "vapora",
+   "page_px": [
+    1424,
+    1238
+   ],
+   "px": [
+    1431.7,
+    1239.9
+   ],
+   "note": "Lake Vapora: se_provinces VAPORA_PX 1152,908 (+272,+330); moved 0.8 km E onto dry ground: the page site stood its compound 1.7 m inside a tarn"
+  },
+  "station:stalker-gate:gatehouse": {
+   "kind": "station",
+   "kit": "stalker-gate",
+   "station": "gatehouse",
+   "page_px": [
+    1440,
+    1226
+   ],
+   "px": [
+    1440,
+    1226
+   ],
+   "note": "the four-way junction above Vapora (Pass 2A leaves Vapora NE), placed 2 km north-east of the lake"
+  },
+  "station:stalker-gate:north-col": {
+   "kind": "station",
+   "kit": "stalker-gate",
+   "station": "north-col",
+   "page_px": [
+    1444,
+    1146
+   ],
+   "px": [
+    1453.6,
+    1146.0
+   ],
+   "note": "Gate Tarn: se_provinces 1172,816 (+272,+330); moved 1 km E onto the col's dry shoulder: the page site stood its compound 1.5 m inside a tarn"
+  },
+  "station:stalker-gate:defiles": {
+   "kind": "station",
+   "kit": "stalker-gate",
+   "station": "defiles",
+   "page_px": [
+    1436,
+    1324
+   ],
+   "px": [
+    1436,
+    1324
+   ],
+   "note": "the slot of Pass 3A (Ostrukh Meander), 1164,994 at 2,190 m (+272,+330)"
+  },
+  "settlement:sq11desertw7": {
+   "kind": "settlement",
+   "id": "sq11desertw7",
+   "name": "Esper",
+   "type": "town",
+   "px": [
+    1037,
+    1085
+   ],
+   "session": "place-existing",
+   "note": "Mount Esper: the walled town and caravan stop on the Bruk cedra (800); godot/esper"
+  },
+  "settlement:slw9dufqfs": {
+   "kind": "settlement",
+   "id": "slw9dufqfs",
+   "name": "Mantis",
+   "type": "city",
+   "px": [
+    1113,
+    1164
+   ],
+   "session": "place-existing",
+   "note": "the Bowl's green-pocket city (15,000); the mantis station builds a few of its compounds"
+  },
+  "settlement:sodpa02bfv": {
+   "kind": "settlement",
+   "id": "sodpa02bfv",
+   "name": "Hub 01",
+   "type": "ruined arcology",
+   "px": [
+    1344,
+    1409
+   ],
+   "session": "place-existing",
+   "note": "the Stalkers' hub on the Stalker Peaks (4,351 m)"
+  },
+  "settlement:sz85a8i5js": {
+   "kind": "settlement",
+   "id": "sz85a8i5js",
+   "name": "Ranger HQ",
+   "type": "fort",
+   "px": [
+    1420,
+    1242
+   ],
+   "session": "place-existing",
+   "note": "Yuni's Stalker-watch on Lake Vapora's shore (500)"
+  },
+  "settlement:s0zgu7u6yb": {
+   "kind": "settlement",
+   "id": "s0zgu7u6yb",
+   "name": "Solta",
+   "type": "works",
+   "px": [
+    1169,
+    1150
+   ],
+   "session": "place-existing",
+   "note": "the Train of Jabal's Bowl salt works (400)"
+  },
+  "settlement:scyeauyek7": {
+   "kind": "settlement",
+   "id": "scyeauyek7",
+   "name": "Parabola",
+   "type": "arcology ruin",
+   "px": [
+    970,
+    1186
+   ],
+   "session": "place-existing",
+   "note": "the Bowl arcology and the north road's mustering ground (450)"
+  },
+  "settlement:sbabalhawa01": {
+   "kind": "settlement",
+   "id": "sbabalhawa01",
+   "name": "Bab al-Hawa",
+   "type": "serai",
+   "px": [
+    1027,
+    1258
+   ],
+   "session": "place-existing",
+   "note": "the Godsgate's Vent-Shaft Caravanserai (120); the babalhawa station builds its set pieces"
+  },
+  "settlement:sa5o6dvjdv": {
+   "kind": "settlement",
+   "id": "sa5o6dvjdv",
+   "name": "Jabal",
+   "type": "city",
+   "px": [
+    1225,
+    1149
+   ],
+   "session": "gx-new-settlements",
+   "note": "the Sheikhdom's seat (15,000): session gx-new-settlements plans and builds it"
+  },
+  "settlement:skz25tuq0w": {
+   "kind": "settlement",
+   "id": "skz25tuq0w",
+   "name": "Eidolon",
+   "type": "city",
+   "px": [
+    1016,
+    1058
+   ],
+   "session": "gx-new-settlements",
+   "note": "Iziz's garrison town round the Arckibuz (10,000): session gx-new-settlements"
+  },
+  "camp:BF-05.qaht": {
+   "kind": "bandit-camp",
+   "name": "the Bani Qaht (BF-05 sub-camp)",
+   "px": [
+    1040.9,
+    1080.4
+   ],
+   "session": "place-existing",
+   "note": "Esper's raiders, 12 km NE of the town (bowl-tune.js T.raiders camp x 7800, z -9200 real m)"
+  },
+  "trail-station:gate.w1": {
+   "kind": "trail-station",
+   "id": "gate.w1",
+   "name": "Wayhouse 1",
+   "px": [
+    1402,
+    1200
+   ],
+   "session": "place-existing",
+   "note": "core/region/data/stalker-tune.js waystations (yunicrown posts, 8-10 people)"
+  },
+  "trail-station:gate.w2": {
+   "kind": "trail-station",
+   "id": "gate.w2",
+   "name": "Wayhouse 2",
+   "px": [
+    1389,
+    1167
+   ],
+   "session": "place-existing",
+   "note": "core/region/data/stalker-tune.js waystations (yunicrown posts, 8-10 people)"
+  },
+  "trail-station:gate.w3": {
+   "kind": "trail-station",
+   "id": "gate.w3",
+   "name": "Wayhouse 3",
+   "px": [
+    1372,
+    1129
+   ],
+   "session": "place-existing",
+   "note": "core/region/data/stalker-tune.js waystations (yunicrown posts, 8-10 people)"
+  },
+  "trail-station:gate.w4": {
+   "kind": "trail-station",
+   "id": "gate.w4",
+   "name": "Wayhouse 4",
+   "px": [
+    1344,
+    1099
+   ],
+   "session": "place-existing",
+   "note": "core/region/data/stalker-tune.js waystations (yunicrown posts, 8-10 people)"
+  },
+  "trail-station:gate.w5": {
+   "kind": "trail-station",
+   "id": "gate.w5",
+   "name": "Wayhouse 5",
+   "px": [
+    1303,
+    1090
+   ],
+   "session": "place-existing",
+   "note": "core/region/data/stalker-tune.js waystations (yunicrown posts, 8-10 people)"
+  },
+  "trail-station:gate.e1": {
+   "kind": "trail-station",
+   "id": "gate.e1",
+   "name": "The High Wayhouse",
+   "px": [
+    1462,
+    1231
+   ],
+   "session": "place-existing",
+   "note": "core/region/data/stalker-tune.js waystations (yunicrown posts, 8-10 people)"
+  },
+  "trail-station:gate.ne1": {
+   "kind": "trail-station",
+   "id": "gate.ne1",
+   "name": "Wayhouse NE1",
+   "px": [
+    1504,
+    1225
+   ],
+   "session": "place-existing",
+   "note": "core/region/data/stalker-tune.js waystations (yunicrown posts, 8-10 people)"
+  },
+  "trail-station:gate.ne2": {
+   "kind": "trail-station",
+   "id": "gate.ne2",
+   "name": "The Loom Wayhouse",
+   "px": [
+    1509,
+    1185
+   ],
+   "session": "place-existing",
+   "note": "core/region/data/stalker-tune.js waystations (yunicrown posts, 8-10 people)"
+  },
+  "trail-station:gate.se1": {
+   "kind": "trail-station",
+   "id": "gate.se1",
+   "name": "Wayhouse SE1",
+   "px": [
+    1505,
+    1270
+   ],
+   "session": "place-existing",
+   "note": "core/region/data/stalker-tune.js waystations (yunicrown posts, 8-10 people)"
+  },
+  "trail-station:gate.se2": {
+   "kind": "trail-station",
+   "id": "gate.se2",
+   "name": "The Slabfield Wayhouse",
+   "px": [
+    1509,
+    1313
+   ],
+   "session": "place-existing",
+   "note": "core/region/data/stalker-tune.js waystations (yunicrown posts, 8-10 people)"
+  }
+ }
+}

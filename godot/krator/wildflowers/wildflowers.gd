@@ -79,6 +79,42 @@ const OPAL_MIXES := [
 	[["opal_violet", 0.50], ["harlequin_blue", 0.26], ["nacre_rose", 0.24]],
 ]
 
+## THE WEST EXPANSION'S PALETTES (openworld/xanadu-sphere/PLAN-WEST-EXPANSION.md, the owner 2026-12-21). "fire": the Firebliss
+## Range's red, orange and yellow flowers, no white and no magenta. "alien": the Rift's own flowers, the hues no meadow of
+## the old world has (teal, cyan, indigo, black-violet, bone blue), tall spikes leading; albedo only, nothing glows.
+const FIRE_FLOWERS := {
+	"scarlet": [POPPY, Color8(216, 30, 22), Vector2(0.60, 0.95), Vector2(0.080, 0.112)],
+	"ember": [POPPY, Color8(238, 96, 20), Vector2(0.56, 0.88), Vector2(0.074, 0.102)],
+	"tangerine": [DAISY, Color8(248, 138, 18), Vector2(0.54, 0.84), Vector2(0.066, 0.092)],
+	"sulphur": [STAR, Color8(250, 208, 26), Vector2(0.48, 0.76), Vector2(0.056, 0.082)],
+	"amber": [DAISY, Color8(250, 176, 20), Vector2(0.54, 0.84), Vector2(0.064, 0.090)],
+	"torch": [SPIKE, Color8(226, 58, 16), Vector2(0.90, 1.30), Vector2(0.064, 0.086)],
+}
+const FIRE_MIXES := [
+	[["scarlet", 0.58], ["ember", 0.26], ["sulphur", 0.16]],
+	[["tangerine", 0.56], ["amber", 0.26], ["scarlet", 0.18]],
+	[["sulphur", 0.58], ["amber", 0.24], ["ember", 0.18]],
+	[["ember", 0.52], ["torch", 0.26], ["sulphur", 0.22]],
+	[["amber", 0.46], ["tangerine", 0.28], ["torch", 0.26]],
+]
+const ALIEN_FLOWERS := {
+	"tealstar": [STAR, Color8(18, 206, 186), Vector2(0.50, 0.80), Vector2(0.060, 0.088)],
+	"cyanspire": [SPIKE, Color8(40, 190, 246), Vector2(1.05, 1.55), Vector2(0.066, 0.090)],
+	"voidbell": [SPIKE, Color8(52, 28, 150), Vector2(1.00, 1.45), Vector2(0.070, 0.094)],
+	"bruisecup": [POPPY, Color8(96, 22, 118), Vector2(0.58, 0.92), Vector2(0.084, 0.116)],
+	"boneray": [DAISY, Color8(206, 226, 250), Vector2(0.56, 0.86), Vector2(0.070, 0.098)],
+	"inkcup": [POPPY, Color8(26, 44, 96), Vector2(0.62, 0.96), Vector2(0.082, 0.112)],
+}
+const ALIEN_MIXES := [
+	[["tealstar", 0.56], ["boneray", 0.22], ["voidbell", 0.22]],
+	[["cyanspire", 0.54], ["inkcup", 0.26], ["tealstar", 0.20]],
+	[["voidbell", 0.56], ["bruisecup", 0.26], ["boneray", 0.18]],
+	[["bruisecup", 0.52], ["cyanspire", 0.28], ["tealstar", 0.20]],
+	[["boneray", 0.46], ["tealstar", 0.30], ["inkcup", 0.24]],
+]
+## a palette by name: its flowers and its mixes (palette_fn may return any of these keys)
+const TABLE_PALETTES := {"fire": [FIRE_FLOWERS, FIRE_MIXES], "alien": [ALIEN_FLOWERS, ALIEN_MIXES]}
+
 var seed := 7
 var centre := Vector2.ZERO
 var radius := 40.0
@@ -343,6 +379,22 @@ func _compute(at: Vector2) -> Dictionary:
 					if h_sh > 0.21 and h_sh < 0.44:
 						h_sh = _no_green(h_sh)
 					c = Color.from_hsv(h_sh, clampf(c.s + (_u(i, j, 12) - 0.5) * 0.08, 0.04, 0.48), clampf(c.v + (_u(i, j, 13) - 0.5) * 0.05, 0.90, 1.0))
+			elif TABLE_PALETTES.has(pal_here):
+				# a table palette (fire, alien): its cell's mix, a carpet's leading flower doubled; no stray magenta
+				var tfl: Dictionary = (TABLE_PALETTES[pal_here] as Array)[0]
+				var tmx: Array = (TABLE_PALETTES[pal_here] as Array)[1]
+				var mix_t: Array
+				if clusters and inside > 0.5:
+					mix_t = tmx[clampi(int((bigcell.get_noise_2d(x, z) * 0.5 + 0.5) * tmx.size()), 0, tmx.size() - 1)]
+					mix_t = [[(mix_t[0] as Array)[0], float((mix_t[0] as Array)[1]) * 2.0]] + mix_t.slice(1)
+					in_cluster += 1
+				else:
+					mix_t = tmx[clampi(int((cell.get_noise_2d(x, z) * 0.5 + 0.5) * tmx.size()), 0, tmx.size() - 1)]
+				var ft: Array = tfl[_pick(mix_t, _u(i, j, 4))]
+				form = int(ft[0])
+				c = ft[1]
+				hrng = ft[2]
+				rrng = ft[3]
 			else:
 				var mix: Array
 				if clusters and inside > 0.5:
@@ -452,6 +504,9 @@ func _far_colour(x: float, z: float, inside: float, nb: float, thr: float, cell:
 	elif pal == "opalescent":
 		fdict = OPAL_FLOWERS
 		mlist = OPAL_MIXES
+	elif TABLE_PALETTES.has(pal):
+		fdict = (TABLE_PALETTES[pal] as Array)[0]
+		mlist = (TABLE_PALETTES[pal] as Array)[1]
 	var mix: Array
 	if clusters and inside > 0.5:
 		mix = mlist[clampi(int((bigcell.get_noise_2d(x, z) * 0.5 + 0.5) * mlist.size()), 0, mlist.size() - 1)]

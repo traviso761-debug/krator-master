@@ -1,0 +1,184 @@
+# Greater Xanadu: the SE expansion (the Bowl, the SE outer wall, the Stalker range and gate)
+
+*2026-12-21, session 1 of the owner's Greater Xanadu wave (branch `claude/gx-bowl-se-00be0a`). Godot only (the owner, 2026-12-15).*
+
+Greater Xanadu's drawn open world (`godot/xanadu_open.gd --drawn`, data `godot/data/xanadu-drawn/`) now runs south-east past
+the Catch into the Bowl, along the SE outer wall and over the Stalker range to the Stalker Gate. This page says how the ground
+is made, what of the old Catch/Bowl pages runs in it, and **where the settlement pins go** for the sessions that place towns.
+
+## 1. The ground
+
+- **Where.** The scale model's regions (`tools/scale-model/model/src/51-region-store.js`): `the bowl`, `SE outer wall`,
+  `stalker range`, `Stalker Gate`, `Stalker Peaks`; drawn boxes (km, frame below) bowl x -230.5..-194.9 z -115.7..-100.2,
+  SE outer wall -221.4..-184.6, -105.4..-83.4, stalker range -200.4..-172.5, -103.4..-69.3, Stalker Gate -187..-164.4,
+  -109.8..-75.6. The Catch was already Greater Xanadu's (`xa_twins_sites.gd`).
+- **The bake.** `openworld/xanadu-sphere/tools/bake_se_expansion.py` (from the SE basins session's `bake_se_drawn.py`): the
+  same frame and heights as `bake_drawn_ground.py` (drawn metres east and south of 5.1 px 960,1540; height version c), 16 km
+  tiles of 16 m cells, the 14 tiles i -15..-11, j -8..-5 that Greater Xanadu's 12-09 bake does not have. The X1 real bake
+  ends at real z -350 km, so the real ground here is `XG.Land.raw` (the scale model bicubic with its relief) at 160 m.
+  Lithology in Greater Xanadu's five classes (its one `litho_palette`). Output `godot/data/xanadu-drawn-se/` (git-ignored).
+- **One level a lake.** A scale-model water with more than one level (15 of 417 here, like the Old Ice-Bowl) takes its
+  **lowest** level, as the SE basins session does; a lake row over dry ground is dropped (29 of 1404).
+- **Seams.** New tiles meet each other at their mean; a new tile meets Greater Xanadu's tile one-sided (Greater Xanadu's
+  ground is never moved), feathered over a width set by the step (4 % grade, 1.5 to 8 km). Stitch passes alternate up to
+  four rounds for the corner tiles. Each tile breaches its pits toward its own edge, so two tiles can each cut a cell-wide
+  gully along their shared edge (one was 93 m deep): `_relax_seams` blurs the band of 6 cells each side across such a notch
+  (held off the tiles' last 8 cells, which the stitch rounds then meet again). Greater Xanadu's seams: worst 0.27 m over its
+  own step; the expansion's own: within 1 m plus a quarter of the ground's step (steep slopes).
+- **The merge.** `bake_se_expansion.py --merge` copies the tiles into `godot/data/xanadu-drawn/tiles` (temp name and
+  replace: the folder can be hard links shared with other checkouts) and adds them, the lakes (`gxse.lake.*`), rivers
+  (`gxse.river.*`) and `se_expansion` (tiles, regions, pins, water rule) to its `index.json`. It is idempotent, and
+  `bake_drawn_ground.py` runs it after a full re-bake of Greater Xanadu (and its terraces pass skips the expansion's tiles).
+- **Commands.** `python openworld/xanadu-sphere/tools/bake_se_expansion.py` (bake, stitch, index, merge; about 15 min),
+  `--tiles=a:b`, `--index-only` (pins or lakes changed: about 30 s), `--merge`, `--check` (48 checks, each with a negative).
+
+## 2. The look
+
+- **Ground.** `es_ground.gdshader` gains `desert_arid` (Greater Xanadu sets 1; `--no-desert-arid` off): the existing desert
+  variety (pavement, drift, ruddy) rises as the climate's rain falls from 420 to 160 mm, so the Bowl's floor and the dry
+  wall read as desert and the wet Erewhon side does not change. Default 0 keeps every other scene as it was.
+- **Rock.** The stations' near felsenmeer and talus (`sw_mountain_relief.gd`), seated by its own rule (lowest corner of the
+  footprint, sunk 22 % of the height) and tested (none floating). `KRockStream` stays idle on this machine: the licensed
+  rock packs (`godot/assets/third-party/licensed`) are not checked out here.
+- **Wildflowers** (off by default elsewhere, the owner 12-16): masked meadows round the SE outer wall's five tarns, the
+  Stalker Gate's Vapora and north col and the Bowl's steppe (`xa_flora.gd` `_se_meadows`, 1.1 km discs;
+  `KRATOR_SE_WILDFLOWERS=0` off), where the biome plans put grass and water. None on the Bowl's floor.
+
+## 3. What of the Catch/Bowl pages runs here (CLAUDE.md rule 8: the stations' own builders, in place)
+
+`godot/xanadu/xa_bowl_se_sites.gd` runs the biome testbed's own builder (`catch_twins_bowl/bc_region_look.gd`
+`apply_station`) for 17 stations, on the region's ground (a sampler over `height_at` and the lakes):
+the Bowl's six (`bowl-sedesert`: bowl, erg-kaluts, jabal-solta, mantis, parabola-apron, steppe), the SE outer wall's seven
+(`seouterwall`: babalhawa, crest, gatetarn, ambertarn, mirrorscarp, jadecrest, coppertarn) and the Stalker Gate's four
+(`stalker-gate`: vapora, gatehouse, north-col, defiles). Each keeps its set pieces, cargo stages, vernacular compounds,
+hero rigs, flora, fauna and near boulders, seated on the drawn ground. One builder sets pieces at a fixed page height
+(jadecrest's karst shore terrace, 1.25 m): its terrace is laid into the drawn ground (`SHELVES`, flat within 70 m, eased out
+to 170 m, at the drawn ground's mean) and its look stands that much up, as the Twins' page grounds do. Three Bowl stations
+shared one page site (and two Parabola ones): their pins are spread onto their own ground (erg-kaluts on the erg NW of the
+soda lake, jabal-solta on the dry bench west of Solta, steppe above the apron). `--no-bowl-se-sites` turns them off,
+`--bowl-se-only=<kit>:<sid>,...` builds a few.
+
+**Dropped, and why:**
+- the stations' **mid and far massifs** (cordilleran ranges, the far peak ring): page skyline stand-ins; the open world's
+  own ground is the range (`SwMountainRelief.near_only`).
+- the Catch page's **Stalkers under the sand** (`biomes/catch/src/80-host-stalkers.js`): the station builders keep the lore
+  rule (Catch and the Gate are caravan country, no Stalker in sight). The Stalkers' models are `godot/data/mechs/stalker_rigs.glb`;
+  they belong with Hub 01 (pin below), the settlement session's to place.
+- `sedesert`'s `oasis` and `abyss-cataract` stations: their site is the High Desert, north of this expansion.
+- the old pages' horizons, skies and HUDs: the open world has its own.
+
+The Catch's HTML build is marked superseded (`biomes/catch/README.md`, `INDEX.md`); it is kept and still built.
+
+## 4. The pins (`openworld/xanadu-sphere/se-expansion-pins.json`)
+
+The one file of pins for the expansion, in scale-model 5.1 px; the bake writes each one's drawn point into the index
+(`se_expansion.pins`). Scene x, z = drawn minus the Erewhon seat (-238000, -64200). Ground is the drawn height at the pin.
+**Sessions add or move pins here, then run `bake_se_expansion.py --index-only`** (about 30 s, no tiles touched); keep the
+key form `<kind>:<id>` and the `session` field. The pins from `openworld/north-basin/source/settlements.json` (towns),
+`core/region/data/stalker-tune.js` (the trail stations) and the bandit file (camps).
+
+
+#### settlement 
+
+| Pin | Name | 5.1 px | Scene x, z (m) | Drawn ground (m) | Who places it |
+|---|---|---|---|---|---|
+| `settlement:s0zgu7u6yb` | Solta | 1169, 1150 | 34292, -40136 | -654 | place-existing |
+| `settlement:sa5o6dvjdv` | Jabal | 1225, 1149 | 40029, -40096 | -674 | gx-new-settlements |
+| `settlement:sbabalhawa01` | Bab al-Hawa | 1027, 1258 | 19909, -29494 | 416 | place-existing |
+| `settlement:scyeauyek7` | Parabola | 970, 1186 | 13624, -37035 | -19 | place-existing |
+| `settlement:skz25tuq0w` | Eidolon | 1016, 1058 | 18191, -49848 | 69 | gx-new-settlements |
+| `settlement:slw9dufqfs` | Mantis | 1113, 1164 | 28555, -38857 | -622 | place-existing |
+| `settlement:sodpa02bfv` | Hub 01 | 1344, 1409 | 52549, -12832 | 567 | place-existing |
+| `settlement:sq11desertw7` | Esper | 1037, 1085 | 20441, -47083 | -234 | place-existing |
+| `settlement:sz85a8i5js` | Ranger HQ | 1420, 1242 | 59971, -30116 | 39 | place-existing |
+
+#### bandit-camp 
+
+| Pin | Name | 5.1 px | Scene x, z (m) | Drawn ground (m) | Who places it |
+|---|---|---|---|---|---|
+| `camp:BF-05.qaht` | the Bani Qaht (BF-05 sub-camp) | 1040.9, 1080.4 | 20839, -47539 | -170 | place-existing |
+
+#### trail-station 
+
+| Pin | Name | 5.1 px | Scene x, z (m) | Drawn ground (m) | Who places it |
+|---|---|---|---|---|---|
+| `trail-station:gate.e1` | The High Wayhouse | 1462, 1231 | 64182, -31192 | 229 | place-existing |
+| `trail-station:gate.ne1` | Wayhouse NE1 | 1504, 1225 | 68397, -31756 | 127 | place-existing |
+| `trail-station:gate.ne2` | The Loom Wayhouse | 1509, 1185 | 68848, -35866 | 111 | place-existing |
+| `trail-station:gate.se1` | Wayhouse SE1 | 1505, 1270 | 68550, -27114 | 81 | place-existing |
+| `trail-station:gate.se2` | The Slabfield Wayhouse | 1509, 1313 | 68996, -22667 | 76 | place-existing |
+| `trail-station:gate.w1` | Wayhouse 1 | 1402, 1200 | 58092, -34480 | 20 | place-existing |
+| `trail-station:gate.w2` | Wayhouse 2 | 1389, 1167 | 56723, -37902 | 20 | place-existing |
+| `trail-station:gate.w3` | Wayhouse 3 | 1372, 1129 | 54935, -41838 | 5 | place-existing |
+| `trail-station:gate.w4` | Wayhouse 4 | 1344, 1099 | 52039, -44967 | 6 | place-existing |
+| `trail-station:gate.w5` | Wayhouse 5 | 1303, 1090 | 47853, -45969 | -3 | place-existing |
+
+#### station 
+
+| Pin | Name | 5.1 px | Scene x, z (m) | Drawn ground (m) | Who places it |
+|---|---|---|---|---|---|
+| `station:bowl-sedesert:bowl` | bowl-sedesert / bowl | 1138.08, 1156.16 | 31125, -39588 | -641 | built here |
+| `station:bowl-sedesert:erg-kaluts` | bowl-sedesert / erg-kaluts | 1098, 1124 | 26890, -42981 | -618 | built here |
+| `station:bowl-sedesert:jabal-solta` | bowl-sedesert / jabal-solta | 1161, 1150 | 33470, -40157 | -644 | built here |
+| `station:bowl-sedesert:mantis` | bowl-sedesert / mantis | 1109.44, 1160.34 | 28176, -39241 | -658 | built here |
+| `station:bowl-sedesert:parabola-apron` | bowl-sedesert / parabola-apron | 1071.72, 1019.9 | 23927, -53586 | 405 | built here |
+| `station:bowl-sedesert:steppe` | bowl-sedesert / steppe | 1058, 1004 | 22473, -55214 | 399 | built here |
+| `station:seouterwall:ambertarn` | seouterwall / ambertarn | 1064.06, 1271.86 | 23841, -27908 | 477 | built here |
+| `station:seouterwall:babalhawa` | seouterwall / babalhawa | 1027.5, 1256 | 19953, -29698 | 410 | built here |
+| `station:seouterwall:coppertarn` | seouterwall / coppertarn | 1287.97, 1183.84 | 46524, -36364 | 452 | built here |
+| `station:seouterwall:crest` | seouterwall / crest | 1027.38, 1255.55 | 19939, -29745 | 410 | built here |
+| `station:seouterwall:gatetarn` | seouterwall / gatetarn | 1014.32, 1234.34 | 18480, -31975 | 422 | built here |
+| `station:seouterwall:jadecrest` | seouterwall / jadecrest | 1207.99, 1253.79 | 38563, -29315 | 576 | built here |
+| `station:seouterwall:mirrorscarp` | seouterwall / mirrorscarp | 1134.06, 1218.24 | 30894, -33217 | 519 | built here |
+| `station:stalker-gate:defiles` | stalker-gate / defiles | 1436, 1324 | 61686, -21602 | 704 | built here |
+| `station:stalker-gate:gatehouse` | stalker-gate / gatehouse | 1440, 1226 | 61961, -31739 | 261 | built here |
+| `station:stalker-gate:north-col` | stalker-gate / north-col | 1444, 1146 | 62242, -39969 | 145 | built here |
+| `station:stalker-gate:vapora` | stalker-gate / vapora | 1424, 1238 | 60368, -30523 | 21 | built here |
+
+### Notes for the sessions
+
+- **Placing existing settlements, camps and trail stations** (Mount Esper, Mantis, Hub 01, the ranger HQ, Solta, Parabola,
+  Bab al-Hawa, the Bani Qaht, the Gate's ten wayhouses): use the pins above. Mantis's pin is 0.5 km from the Bowl's `mantis`
+  station, which builds four compounds of its own: put the town round them or ask to drop the station's compounds. Bab
+  al-Hawa sits on the `babalhawa` and `crest` stations (both the wall's pass): the town is the pass's, the stations its
+  approach. Ranger HQ and Vapora are 0.6 km apart. Mount Esper's town (`settlements/esper`) is already its own Godot scene:
+  the pin is where it goes in this world. Hub 01 is on the Stalker Peaks' high ground (567 m drawn).
+- **`claude/gx-new-settlements-a899ee`** (Jabal, Eidolon, Ruinsgate): Jabal and Eidolon are pinned; **Ruinsgate has no pin
+  yet**: add it to the pins file (`settlement:<id>`, `session: gx-new-settlements`) and run `--index-only`.
+- **The westward session** (the Rift, the Labyrinth, the Copper Glacier, Firebliss): copy this pattern (a bake of its own
+  tiles, `--merge` into the shared index, its own key prefix, its own `<region>_expansion` block); never re-bake or move
+  Greater Xanadu's or this expansion's tiles, and let the seam stitch feather into the new tiles only. Two merges are
+  independent as long as their tile sets do not overlap: check `index.json` `tiles` first.
+- **The SE basins session** (`claude/se-basin-ricochet-9a4e30`) bakes the basins east of here into its own region; this
+  bake takes its one-level-a-lake rule and its land function, so the two agree where they meet.
+
+## 5. Known issues (the RTX shots of 2026-12-21: the Bowl from the wall, Mantis, the erg, the wall from the Bowl, the
+## Godsgate, jadecrest, ambertarn, the Gate's gatehouse and Vapora, the north col)
+
+- **The open world's planting has no cold desert.** `xa_flora.gd` `zones` makes a cell arid only above 10.5 deg C, and
+  subalpine only under about 7 deg C: the wall's and the Gate's cool, dry ground (4-11 deg C, 80-400 mm) falls between and is
+  planted as hill woodland with grass; where it is arid, the desert-rose enrichment is dense. The climate bytes are right
+  (`bake_se_expansion.py`, from the model's `p.png` and `tm.png`, as PLAN-BOWL.md's bands); the fix is in the planter and
+  moves every Greater Xanadu region, so it is its own task.
+- **The rock faces** draw as smooth pale strata (the region shader's rock): no ledges, no blocks; the felsenmeer is the
+  only rock in hand. The licensed rock packs (`KRockStream`) are not checked out on this machine.
+- **Ambertarn**: a flat disc with sheer edges by its tarn, likely a dry hollow the bake lifted to its lake's level ("the dry
+  basins under a lake's level", up to 51 m): the lift wants an eased rim.
+- The Bowl's floor near the soda lake reads green (Mantis's pocket: PLAN-BOWL.md's savanna, 1,000-1,550 mm, as designed);
+  the erg and the floor further out read as steppe, not the BWh of the plan's 74 %.
+
+## 6. The SE basins' tiles
+
+The SE basins session (`claude/se-basin-ricochet-9a4e30`) bakes tiles i -14..-9, j -8..-4 into `godot/data/se-basins-drawn/`
+on the same lattice; 16 of them (i -14..-11, j -8..-5) are this expansion's too. Both come from the same land function and
+the same one-level rule, but their seams and fills differ: **a merge of both into `xanadu-drawn` takes each shared tile from
+one bake** (this one's, already merged and seamed to Greater Xanadu's; the basins' bake should read them as fixed
+neighbours, as this one reads Greater Xanadu's).
+
+## 7. Tests
+
+- `godot/tests/xanadu_bowl_se_test.gd` (headless, `--drawn --no-grass --start=31125,-39588`): merge and streaming, seams,
+  the Bowl a basin, one level a lake, lakes over beds, 17 stations placed with no massif left, every element and boulder
+  seated, none under water, every pin on baked ground; each with a negative.
+- `bake_se_expansion.py --check` (48).
+- `xanadu_twins_test.gd` still passes (the Catch stations beside the new ones).

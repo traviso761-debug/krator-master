@@ -201,6 +201,7 @@ void fragment() {
 }
 """
 
+var near_only := false                 # the open world: the near felsenmeer only (build_station_relief)
 var _mats: Dictionary = {}
 var _mtn_mats: Dictionary = {}
 var _mtn_shader: Shader = null
@@ -1001,6 +1002,10 @@ func _scatter_near_felsenmeer(
 			th = maxf(th, shelf_y)
 		if not is_finite(th) or wh > th - 0.05:
 			continue
+		# talus rests below its angle of repose: no block on a face steeper than 42 deg (the open world's drawn faces reach 55,
+		# where the seat's 2.6 m corner cap would leave a block's downhill side standing off the ground)
+		if sampler.has_method("slope_deg") and float(sampler.call("slope_deg", px, pz)) > 42.0:
+			continue
 		var sx := 0.75 + pow(rng.next(), 1.7) * 2.8
 		var sy := sx * (0.55 + rng.next() * 0.55)
 		var sz := sx * (0.75 + rng.next() * 0.45)
@@ -1028,6 +1033,8 @@ func _scatter_near_felsenmeer(
 		var mmi := MultiMeshInstance3D.new()
 		mmi.name = "FelsenmeerMM_%d" % bi
 		mmi.multimesh = mm
+		# the instances as data too: a headless run's dummy renderer keeps no MultiMesh transforms (the open world's seat test)
+		mmi.set_meta("xforms", xfs)
 		mmi.material_override = b_mat
 		mmi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_ON
 		grp.add_child(mmi)
@@ -1254,6 +1261,16 @@ func build_station_relief(
 				near_rocks += _scatter_near_felsenmeer(root, sampler, Vector2(-118.0, 74.0), cam_2d, tgt_2d, "tibasalt", 52, 115.0, 588)
 				far_peaks += _build_far_cordilleran_ring(root, sampler, Vector2.ZERO, "granite_gneiss", 1140.0, 350.0, 10, 589)
 
+	# THE OPEN WORLD (xanadu/xa_bowl_se_sites.gd): the drawn ground is the mountains there, so the page's mid massifs and far
+	# ring (its skyline, stood up round a page with no land past its edge) are taken out and only the near felsenmeer is kept
+	if near_only:
+		for ch: Node in root.get_children():
+			var nm := str(ch.name)
+			if nm.begins_with("CordilleranRange_") or nm.begins_with("MountainMassif_") or nm == "FarCordilleranPeakRing":
+				root.remove_child(ch)
+				ch.free()
+		mid_massifs = 0
+		far_peaks = 0
 	stats["mountain_near_boulders"] = near_rocks
 	stats["mountain_mid_massifs"] = mid_massifs
 	stats["mountain_far_peaks"] = far_peaks

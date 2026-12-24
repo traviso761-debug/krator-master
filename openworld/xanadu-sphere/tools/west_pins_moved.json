@@ -1,0 +1,12 @@
+{
+ "copperglacier:snout": {"px": [148.5, 1141.5], "why": "the site (148,1148) is in the Copper Tarn (level 128 m drawn); on its north shore 3 m over the water, by the Copper Tarn outpost"},
+ "copperglacier:azurite": {"px": [164.0, 1147.5], "why": "shared the snout's site, in the tarn; on the bench by the Ancient Mines (168,1146), the copper ground"},
+ "firebliss:glen": {"px": [229.9, 1318.5], "why": "the site is in the Glen's oasis lake (level 70 m drawn); on its west bank"},
+ "riftrim:escarpment": {"px": [442.2, 1323.7], "why": "shared the Ledge's page site (24 m apart drawn); on the rim's top over the Ledge, 0.8 km NE"},
+ "riftrim:ledge": {"px": [436.7, 1330.2], "why": "the least steep ground within 0.5 km of the site (the rim's wall: 41 deg at worst over 400 m)"},
+ "rift:highland": {"px": [629.4, 1490.2], "why": "the site stands on a 45 deg face; the least steep ground within 0.4 km"},
+ "rift:jungle": {"px": [690.0, 1584.2], "why": "the site stands on a 32 deg slope; the floor 0.4 km south (12 deg at worst)"},
+ "riftrim:fowlers": {"px": [572.3, 1394.9], "why": "the site stands on a 37 deg face; the least steep ground within 0.4 km (the north rim's wall)"},
+ "riftrim:hearths": {"px": [521.5, 1401.0], "why": "the site stands on a 29 deg slope; the bench 0.35 km west"},
+ "riftrim:lakes": {"px": [541.9, 1401.1], "why": "the site stands on a 23 deg slope; the bench 0.3 km west"}
+}

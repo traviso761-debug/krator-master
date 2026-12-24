@@ -97,6 +97,10 @@ var _sun_w := Vector3.ZERO
 const SUN_W_EPS := 0.9999995            # cos of the sun's move (0.06 deg, about 15 s of the day) before sun_w is set again
 var gate_stats := {}                    # the last gate: site root's name -> [shown, hidden, changed]
 var twins_sites: Node3D = null          # the Twins' and the Catch's stations, each its own builder (xanadu/xa_twins_sites.gd)
+var west_rocks: Node3D = null           # the west expansion's own boulder scatter (xanadu/xa_west_rocks.gd)
+var west_lava: Node3D = null            # the Copper-Fissure Vent's lava (xanadu/xa_west_lava.gd)
+var west_sites: Node3D = null           # the Rift's, the rift rim's, the Labyrinth's, the Copper Glacier's and Firebliss's stations (xanadu/xa_west_sites.gd)
+var bowl_se_sites: Node3D = null        # the Bowl's, the SE outer wall's and the Stalker Gate's stations (xanadu/xa_bowl_se_sites.gd)
 var twins_relief: RefCounted = null     # the Twins' mountain relief on the ground (xanadu/xa_twins.gd)
 var twins_tubes_mount: RefCounted = null # the Twins' KCAVERN lava tubes streamer (xanadu/xa_twins_tubes_mount.gd)
 var oh_sites: Node3D = null            # Oidong's and the High Rift's stations, their own builder (xanadu/xa_oh_sites.gd)
@@ -261,6 +265,10 @@ func _setup_life() -> void:
 		flora.name = "XanaduFlora"
 		anchor.add_child(flora)
 		metrics["flora_loaded"] = bool(flora.call("setup", self, region, cam))
+		# the Rift's own plants, as its stations' builder made them, lent to the open country's placer (the stations are placed
+		# in _setup_world, before this layer exists, so the loan is made here)
+		if west_sites != null:
+			metrics["west_sites"]["rift_flora"] = flora.call("lend_rift", west_sites.call("rift_library"))
 		metrics["flora_ms"] = Time.get_ticks_msec() - t0
 		var overland_trails: Dictionary = (flora.get("trail_bins") as Dictionary).duplicate()
 		# the lake towns' lots and ways kept clear of the wild forest trees (into flora.trail_bins)
@@ -496,6 +504,29 @@ func _setup_world() -> void:
 			if twins_relief != null and mg != null:
 				_bind_twins_ice_shader(mg)
 			_wlap("twins lay_grounds")
+		# THE SE EXPANSION'S STATIONS (openworld/xanadu-sphere/PLAN-SE-EXPANSION.md; xanadu/xa_bowl_se_sites.gd: the Bowl's, the SE
+		# outer wall's and the Stalker Gate's stations, catch_twins_bowl/bc_region_look.gd run in place at the expansion's pins,
+		# the drawn index's se_expansion): framed here, before the rivers; built after the Twins'. --no-bowl-se-sites
+		if not OS.get_cmdline_user_args().has("--no-bowl-se-sites") and (region.get("idx") as Dictionary).has("se_expansion"):
+			bowl_se_sites = (load("res://xanadu/xa_bowl_se_sites.gd") as GDScript).new()
+			bowl_se_sites.name = "BowlSESites"
+			anchor.add_child(bowl_se_sites)
+			bowl_se_sites.call("lay_grounds", region)
+			_wlap("bowl-se lay_grounds")
+		# THE WEST EXPANSION'S STATIONS (openworld/xanadu-sphere/PLAN-WEST-EXPANSION.md; xanadu/xa_west_sites.gd: the Rift's, the
+		# rift rim's, the Labyrinth's, the Copper Glacier's and Firebliss's stations, each biome's own builder run in place at
+		# the expansion's pins, the drawn index's west_expansion): framed here, before the rivers. --no-west-sites
+		if not OS.get_cmdline_user_args().has("--no-west-sites") and (region.get("idx") as Dictionary).has("west_expansion"):
+			west_sites = (load("res://xanadu/xa_west_sites.gd") as GDScript).new()
+			west_sites.name = "WestSites"
+			anchor.add_child(west_sites)
+			west_sites.call("lay_grounds", region)
+			_wlap("west lay_grounds")
+		# THE WEST'S SURFACE (xanadu/xa_west.gd: the bake's rock, ice and lava masks) on the ground's material. --no-west-surface
+		if (region.get("idx") as Dictionary).has("west_expansion") and not OS.get_cmdline_user_args().has("--no-west-surface"):
+			var XaWestS: GDScript = load("res://xanadu/xa_west.gd")
+			if XaWestS.load_mask(region.get("idx")):
+				metrics["west_surface"] = XaWestS.bind(region.get("mat_ground"), region.get("off"))
 		metrics["tree_line_m"] = snappedf(tree_line_m(region.get("meta")), 1.0)
 		if OS.get_cmdline_user_args().has("--no-far-forest"):
 			mg.set_shader_parameter("forest_far", 0.0)
@@ -750,6 +781,34 @@ func _setup_world() -> void:
 				built += int((SiteGate.update(root, Vector3(s0.x, 0.0, s0.y)) as Array)[3])
 		metrics["deferred_stations"] = {"built_at_start": built}
 		_wlap("stations at the start")
+	if bowl_se_sites != null:
+		var t_bse := Time.get_ticks_msec()
+		var bse_only: Array = []
+		for a: String in OS.get_cmdline_user_args():
+			if a.begins_with("--bowl-se-only="):
+				bse_only = Array(a.trim_prefix("--bowl-se-only=").split(",", false))
+		bowl_se_sites.call("place", region, bse_only)
+		metrics["bowl_se_sites"] = {"placed": bowl_se_sites.get("placed"), "missing": bowl_se_sites.get("missing"),
+			"notes": bowl_se_sites.get("notes"), "ms": Time.get_ticks_msec() - t_bse}
+		print("xanadu_open: Bowl, SE wall and Stalker Gate stations ", metrics["bowl_se_sites"])
+		_wlap("bowl-se sites")
+	if west_sites != null:
+		var t_ws := Time.get_ticks_msec()
+		var ws_only: Array = []
+		for a: String in OS.get_cmdline_user_args():
+			if a.begins_with("--west-only="):
+				ws_only = Array(a.trim_prefix("--west-only=").split(",", false))
+		west_sites.call("place", region, ws_only)
+		metrics["west_sites"] = {"placed": west_sites.get("placed"), "missing": west_sites.get("missing"),
+			"notes": west_sites.get("notes"), "ms": Time.get_ticks_msec() - t_ws}
+		if (region.get("idx") as Dictionary)["west_expansion"].has("lava"):
+			west_lava = (load("res://xanadu/xa_west_lava.gd") as GDScript).new()
+			west_lava.name = "WestLava"
+			anchor.add_child(west_lava)
+			west_lava.call("setup", region)
+			metrics["west_lava"] = west_lava.get("stats")
+		print("xanadu_open: the west expansion's stations ", metrics["west_sites"])
+		_wlap("west sites")
 	# THE ROCKS (krator/rocks/krock_stream.gd; the rock placement research, phase D): the owner's rock packs placed by the ground's
 	# own roles (talus under what the ground draws as rock, riverbed bars, cold-flat erratics, tors and outcrops on crests), on
 	# the drawn world's slope shift, planned on a worker round the eye. Kept out of every station's box (its own builder places
@@ -777,6 +836,14 @@ func _setup_world() -> void:
 		anchor.add_child(rocks)
 		rocks.call("setup", region, {"seed": 0x524F434B, "slope_shift": 0.15, "keep_rects": keep_rects, "keep_discs": keep_discs})
 		metrics["rocks"] = {"keep_rects": keep_rects.size(), "station_rects": station_rects.size(), "keep_discs": keep_discs.size()}
+		# THE WEST EXPANSION'S OWN ROCKS (xanadu/xa_west_rocks.gd; PLAN-WEST-EXPANSION.md): the rock stream above places the
+		# licensed packs and is idle without them; the west regions scatter rocks made here, by region and slope, seated on the
+		# drawn ground, out of the same keep-outs. --no-west-rocks
+		if (region.get("idx") as Dictionary).has("west_expansion") and not OS.get_cmdline_user_args().has("--no-west-rocks"):
+			west_rocks = (load("res://xanadu/xa_west_rocks.gd") as GDScript).new()
+			west_rocks.name = "WestRocks"
+			anchor.add_child(west_rocks)
+			west_rocks.call("setup", region, {"keep_rects": keep_rects, "keep_discs": keep_discs})
 	_wlap("rocks")
 	# the first look: the origin at the start, the rings round it built before the scene is shown
 	var start := _start_point()
@@ -1146,6 +1213,26 @@ func _station_views() -> Array:
 			var span := maxf(absf(bx.z - bx.x), absf(bx.w - bx.y))
 			var back := clampf(span * 0.9, 320.0, 900.0)
 			out.append(_view_rec("%s · %s" % [grp[0], str(st_v).replace("-", " ").capitalize()], o, back, back * 0.47, 4.0))
+	# the SE expansion's stations (xanadu/xa_bowl_se_sites.gd frames), the same way
+	if bowl_se_sites != null:
+		var bfr: Dictionary = bowl_se_sites.get("frames")
+		var bnames := {"bowl-sedesert": "The Bowl", "seouterwall": "SE outer wall", "stalker-gate": "Stalker Gate"}
+		for sid: String in bfr.keys():
+			var bf: Dictionary = bfr[sid]
+			var bbx: Vector4 = bf.get("box", Vector4.ZERO)
+			var bspan := maxf(absf(bbx.z - bbx.x), absf(bbx.w - bbx.y))
+			var bback := clampf(bspan * 0.9, 320.0, 900.0)
+			out.append(_view_rec("%s · %s" % [bnames.get(str(bf["kit"]), "SE"), sid.replace("-", " ").capitalize()], bf["drawn_point"], bback, bback * 0.47, 4.0))
+	# the west expansion's stations (xanadu/xa_west_sites.gd frames), the same way
+	if west_sites != null:
+		var wfr: Dictionary = west_sites.get("frames")
+		var wnames: Dictionary = (west_sites.get_script() as GDScript).get_script_constant_map().get("NAMES", {})
+		for wkey: String in wfr.keys():
+			var wf: Dictionary = wfr[wkey]
+			var wbx: Vector4 = wf.get("box", Vector4.ZERO)
+			var wspan := maxf(absf(wbx.z - wbx.x), absf(wbx.w - wbx.y))
+			var wback := clampf(wspan * 0.9, 320.0, 900.0)
+			out.append(_view_rec("%s · %s" % [wnames.get(str(wf["kit"]), "West"), str(wf["sid"]).replace("-", " ").capitalize()], wf["drawn_point"], wback, wback * 0.47, 4.0))
 	return out
 
 
@@ -1440,6 +1527,9 @@ static func ground_look(mat: ShaderMaterial, meta: Dictionary) -> void:
 	mat.set_shader_parameter("green_rain", Vector2(500.0, 1300.0))
 	mat.set_shader_parameter("green_k", 0.6)
 	mat.set_shader_parameter("desert_variety", 0.2)
+	# the desert where the climate is one (es_ground.gdshader desert_arid: the Bowl's, the Catch's and the SE wall's dry floors,
+	# under 420 mm of rain, take the pavement, drifts and rust by 160 mm; the Vale keeps its 0.2). --no-desert-arid: off
+	mat.set_shader_parameter("desert_arid", 0.0 if OS.get_cmdline_user_args().has("--no-desert-arid") else 1.0)
 	# THE FAR FOREST and THE TREE LINE (the owner, 2026-12-07: "distant mountains look forested up to the tree-line instead of
 	# bare"). The line is where the trees' growing season averages TREE_LINE_C (Koerner's global isotherm, 6.4 C); the sphere's
 	# lowland climate has little season, so the season's mean is the year's: the site's mean (tm at the datum) carried up by the
@@ -1501,7 +1591,7 @@ func gate_sites() -> void:
 	if cam == null or anchor == null:
 		return
 	var p := anchor.to_local(cam.global_position)
-	for root: Node3D in [gh_sites, oh_sites, twins_sites]:
+	for root: Node3D in [gh_sites, oh_sites, twins_sites, bowl_se_sites, west_sites]:
 		if root != null and is_instance_valid(root):
 			gate_stats[str(root.name)] = SiteGate.update(root, p)
 	gate_stats["Theodiga"] = XaDam.gate(anchor, cam.global_position)   # the levels and the town (the ruin stays)
@@ -2095,6 +2185,38 @@ func _next_batch_job() -> void:
 		flora.call("settle")
 		flora.call("_request", flora.call("_eye"))
 		flora.call("settle")
+	# "flowers_frame": true: the camera moved to look across the nearest wildflower carpet's heart (the layer's cluster_points
+	# round the eye), from "flowers_dist" m (5) at "flowers_eye" m over the ground (1.1): a flower close-up finds its flowers
+	var fj: Dictionary = _batch_jobs[_batch_i]
+	if flora != null and bool(fj.get("flowers_frame", false)):
+		var wf: Node3D = flora.get("wildflowers")
+		var cpts: PackedVector2Array = wf.get("cluster_points") if wf != null else PackedVector2Array()
+		var best := Vector3.INF
+		var bd := INF
+		for q: Vector2 in cpts:
+			var gp := wf.to_global(Vector3(q.x, 0.0, q.y))
+			var dd := Vector2(gp.x - cam.global_position.x, gp.z - cam.global_position.z).length()
+			if dd < bd and dd > 4.0:
+				bd = dd
+				best = gp
+		if bd < INF:
+			var fs: Vector3 = region.call("local_to_scene", best)
+			var fdist := float(fj.get("flowers_dist", 5.0))
+			var fdir := Vector2(cam.global_position.x - best.x, cam.global_position.z - best.z).normalized()
+			var fe := Vector3(best.x + fdir.x * fdist, 0.0, best.z + fdir.y * fdist)
+			var fes: Vector3 = region.call("local_to_scene", fe)
+			fe.y = float(region.call("height_at", fes.x, fes.z)) + float(fj.get("flowers_eye", 1.1))
+			cam.global_position = fe
+			cam.look_at(Vector3(best.x, float(region.call("height_at", fs.x, fs.z)) + 0.35, best.z))
+			flora.call("settle")
+			flora.call("_request", flora.call("_eye"))
+			flora.call("settle")
+			print("xanadu_open: flowers_frame on a carpet at scene %.0f, %.0f (%.0f m off, %d carpets' points round the eye)" % [fs.x, fs.z, bd, cpts.size()])
+		else:
+			print("xanadu_open: flowers_frame finds no carpet round the eye (%d points)" % cpts.size())
+	if west_rocks != null:
+		var wr_at: Vector3 = region.call("local_to_scene", cam.global_position)
+		west_rocks.call("settle_at", Vector2(wr_at.x, wr_at.z))
 	if rocks != null:
 		rocks.call("plan_now", region.call("local_to_scene", cam.global_position),
 			region.call("local_to_scene", walker.global_position) if walk_mode else Vector3(INF, 0.0, 0.0))

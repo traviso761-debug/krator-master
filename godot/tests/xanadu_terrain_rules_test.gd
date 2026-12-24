@@ -212,6 +212,8 @@ func _initialize() -> void:
 	for l in code.split("\n"):
 		if l == "#ifdef BIOME_SOILS":
 			part = "on"
+		elif l.begins_with("#ifndef BIOME_SOILS"):
+			part = "off"
 		elif l == "#else" and part != "":
 			part = "off"
 		elif l == "#endif" and part != "":
