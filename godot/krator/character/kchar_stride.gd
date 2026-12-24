@@ -3,18 +3,24 @@ extends RefCounted
 ## back under the hips. At any other the feet slide, so a figure on its legs takes its clip by the speed it really goes at,
 ## and plays it at (that speed / the clip's own).
 ##
-## The clip's own speed is measured here on the figure's own legs, once for each clip: a tall man's walk covers half as much
-## again as a short one's, and what skeleton.json says of a clip (root_speed) is up to half out.
+## The clip's own speed is measured here on the figure's own legs: a tall man's walk covers half as much again as a short one's, and
+## what skeleton.json says of a clip (root_speed) is up to half out. It is measured once for each body, clip and length of leg, to a
+## centimetre, and shared by all who have them: a town's crowd is a few hundred figures on two pairs of legs.
 ##
 ##   legs = KCharStride.new(fig)                   # one for each figure, kept as long as the figure
-##   var p := legs.pace(metres_a_second)           # [clip, rate]
+##   var p := legs.pace(metres_a_second)           # [clip, rate]; or legs.gait(clip, metres_a_second) for one with a load, or a clip of his own
 ##   if fig._clip != p[0]: legs.change(p[0])       # in place of fig.play: the same foot goes on being the one that bears
 ##   legs.step(dt, p[1])                           # in place of fig._process
+## A crowd's people are stepped by KratorSimCrowd.step_person, each at the rate that holds his feet to the ground he has covered.
+const KCharLaden := preload("res://krator/character/kchar_laden.gd")
 
 const WALK_TO := 2.9            # m/s on legs a metre long, and with the root of their length on others: a walk up to here, then a run
 const KEEP := 0.9               # and a walk again under this much of it, so a speed near the line does not flicker between the two
 const SLOWEST := 0.4            # a clip slower than this looks stopped, not slow
 const FASTEST := 1.6            # five steps a second, a sprinter's most: past 9 m/s a man's feet slide again, for want of a longer stride
+const SHUFFLE := 2.0            # but the captured carrying walk, whose steps are so slow: two a second even so
+# the clips somebody on the move goes from the one into the other of, in the middle of a stride
+const GAITS := ["walk", "run", "walk_carry", "walk_laden", "walk_sack", "pull_handcart"]
 const SAMPLES := 48
 const BEARS := 0.02             # a foot this near the lowest it gets, metres, is on the floor
 const SIDES := ["Left", "Right"]
@@ -23,6 +29,7 @@ var fig: KCharFigure
 var _of := {}                   # clip -> [metres a second at its plain pace, where in it (0 to 1) the left foot is under the hips]
 var _shape: Dictionary          # the figure's joints as they were when that was measured
 var _leg := 1.0                 # hip to ankle, metres
+static var _known := {}         # "body clip leg" -> what _measure found
 
 
 func _init(figure: KCharFigure) -> void:
@@ -37,21 +44,37 @@ func pace(speed: float) -> Array:
 	return [clip, rate(clip, speed)]
 
 
+## the same for somebody who goes in a clip of his own: `clip`, but one with a load (walk_carry) only shuffles along in it while he is
+## that slow, and from a walk's slowest on goes at a walk with it (kchar_laden.gd). `most`: the fastest it may play
+func gait(clip: String, speed: float, most := FASTEST) -> Array:
+	var walk: String = KCharLaden.WALK_WITH.get(clip, "")
+	if walk == "":
+		return [clip, rate(clip, speed, most)]
+	if speed >= walks_from(walk) * (KEEP if fig._clip == walk else 1.0):
+		return [walk, rate(walk, speed, most, SLOWEST * KEEP)]
+	return [clip, rate(clip, speed, maxf(most, SHUFFLE))]
+
+
+## how fast somebody with a load has to go for the walk with it, `walk`, metres a second (and KEEP of that to stay in it)
+func walks_from(walk: String) -> float:
+	return SLOWEST * float(_own(walk)[0]) if fig.player.has_animation(walk) else INF
+
+
 ## how fast `clip` plays for its feet to hold at `speed`; 1 for a clip that goes nowhere
-func rate(clip: String, speed: float) -> float:
+func rate(clip: String, speed: float, most := FASTEST, least := SLOWEST) -> float:
 	var own: float = _own(clip)[0]
-	return clampf(speed / own, SLOWEST, FASTEST) if own > 0.1 else 1.0
+	return clampf(speed / own, least, most) if own > 0.1 else 1.0
 
 
 ## the figure put into `clip`: from one gait into another at the same point of the stride, else with a foot under the hips
 func change(clip: String) -> void:
 	var from := fig._clip
-	var at := 0.0
-	if from in ["walk", "run"] and fig.player.is_playing():
-		at = fig.player.current_animation_position / fig.player.current_animation_length - float(_own(from)[1])
+	var at := 0.0                              # strides since the left foot was under the hips
+	if from in GAITS and fig.player.is_playing():
+		at = (fig.player.current_animation_position / fig.player.current_animation_length - float(_own(from)[1])) * KCharLaden.strides(from)
 	fig.play(clip)
-	if clip in ["walk", "run"] and fig._clip == clip:
-		fig.player.seek(fposmod(at + float(_own(clip)[1]), 1.0) * fig.player.current_animation_length)
+	if clip in GAITS and fig._clip == clip:
+		fig.player.seek(fposmod(at / KCharLaden.strides(clip) + float(_own(clip)[1]), 1.0) * fig.player.current_animation_length)
 
 
 ## the figure stepped, its clip at `rate`. A long frame is cut short for the cloth's sake, but not for the legs, or they
@@ -75,11 +98,55 @@ func _fit() -> void:
 func _own(clip: String) -> Array:
 	_fit()
 	if not _of.has(clip):
-		_of[clip] = _measure(clip) if fig.player.has_animation(clip) else [0.0, 0.0]
+		var key := "%s %s %.2f %.2f" % [fig.body, clip, _leg / fig.size, fig.hips_scale(clip)]
+		if not _known.has(key):
+			_known[key] = _measure(clip) if fig.player.has_animation(clip) else [0.0, 0.0]
+		var known: Array = _known[key]
+		_of[clip] = [known[0] * fig.size * fig.cadence, fposmod(known[1], 1.0 / KCharLaden.strides(clip))]
 	return _of[clip]
 
 
-# the clip run through on the figure's joints: how far the foot on the floor goes back, over how long it is there
+## the same of a clip on a skeleton that is no KCharFigure's (a hero's own model): how fast the end of the foot that is down goes back,
+## metres a second at the skeleton's own size
+static func of_rig(sk: Skeleton3D, a: Animation) -> float:
+	var turns := {}
+	var places := {}
+	for i in a.get_track_count():
+		var b := sk.find_bone(a.track_get_path(i).get_concatenated_subnames())
+		if a.track_get_type(i) == Animation.TYPE_ROTATION_3D:
+			turns[b] = i
+		elif a.track_get_type(i) == Animation.TYPE_POSITION_3D:
+			places[b] = i
+	var ways: Array[PackedVector3Array] = []
+	var low := INF
+	for b in sk.get_bone_count():
+		if not sk.get_bone_name(b).ends_with("ToeBase"):
+			continue
+		var way := PackedVector3Array()
+		for s in SAMPLES:
+			var when := a.length * s / SAMPLES
+			var at := Vector3.ZERO
+			var j := b
+			while j >= 0:
+				var rest := sk.get_bone_rest(j)
+				at = Basis(a.rotation_track_interpolate(turns[j], when)) * at if turns.has(j) else rest.basis * at
+				at += a.position_track_interpolate(places[j], when) if places.has(j) else rest.origin
+				j = sk.get_bone_parent(j)
+			way.append(at)
+			low = minf(low, at.y)
+		ways.append(way)
+	var back := 0.0
+	var n := 0
+	for way in ways:
+		for s in SAMPLES:
+			var gone := way[s].z - way[(s + 1) % SAMPLES].z
+			if way[s].y < low + BEARS and gone > 0.0:
+				back += gone
+				n += 1
+	return back / (n * a.length / SAMPLES) if n > 0 else 0.0
+
+
+# the clip run through on the figure's joints: how far the foot on the floor goes back, over how long it is there, on a body of its plain size
 func _measure(clip: String) -> Array:
 	var sk := fig.skeleton
 	var a := fig.player.get_animation(clip)
@@ -147,4 +214,4 @@ func _measure(clip: String) -> Array:
 			if i0 == 0 and absf(p.z - (at[s][0] as Vector3).z) < under:
 				under = absf(p.z - (at[s][0] as Vector3).z)
 				phase = float(s) / SAMPLES
-	return [back / (n * a.length / SAMPLES) * fig.size * fig.cadence if n > 0 else 0.0, phase]
+	return [back / (n * a.length / SAMPLES) if n > 0 else 0.0, phase]

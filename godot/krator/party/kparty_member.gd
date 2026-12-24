@@ -55,6 +55,8 @@ var _arrow: Sprite3D
 var _idle := "idle"
 var _once_t := 0.0
 var _legs: KCharStride = null               # which clip her legs take at the speed she goes at, and how fast, so her feet hold the ground
+var _legs_at := Vector3.ZERO                 # where she was when they were last stepped,
+var _went := 0.0                             # and how fast she went then
 
 
 func setup(p_preset: Dictionary, p_ground: Callable) -> void:
@@ -250,7 +252,14 @@ func step(dt: float, manual_vel: Vector3 = Vector3.ZERO) -> void:
 		_legs = KCharStride.new(fig)
 	var want := _idle
 	var rate := 1.0
-	var spd := vel.length() if not slaved else (1.2 if moving else 0.0)
+	var spd := vel.length()
+	if slaved and moving and dt > 0.0:           # (as fast as the haul has taken her along)
+		spd = Vector2(position.x - _legs_at.x, position.z - _legs_at.z).length() / dt
+	_legs_at = position
+	var went := _went
+	_went = spd
+	if moving and spd < 0.5 * went:              # (a point of her path passed: in that frame she goes no farther than it, but her legs go on)
+		spd = went
 	if mount != null and fig.player.has_animation("sit"):
 		want = "sit"                          # (in the saddle, going or standing: the beast's legs do the walking)
 	elif _once_t > 0.0:
@@ -259,13 +268,14 @@ func step(dt: float, manual_vel: Vector3 = Vector3.ZERO) -> void:
 	elif moving:
 		if pull_clip and fig.player.has_animation("pull_handcart"):
 			want = "pull_handcart"
-			rate = clampf(spd / 1.3, 0.5, 1.4)
+			rate = _legs.rate(want, spd)
 		elif carry_clip and carry_walk != "" and fig.player.has_animation(carry_walk):
 			want = carry_walk
 			rate = _legs.rate(want, spd)
 		elif carry_clip and fig.player.has_animation("walk_carry"):
-			want = "walk_carry"
-			rate = clampf(spd / 1.3, 0.6, 1.4)
+			var laden := _legs.gait("walk_carry", spd)   # (a shuffle under it, or a walk, by how fast it goes)
+			want = laden[0]
+			rate = laden[1]
 		elif sneaking and fig.player.has_animation("crouch_walk"):
 			want = "crouch_walk"
 			rate = _legs.rate(want, spd)

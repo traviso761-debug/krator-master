@@ -903,6 +903,7 @@ func step(dt: float, manual_vel: Vector3 = Vector3.ZERO) -> void:
 				pos.x = goal.x
 				pos.z = goal.z
 				path.pop_front()
+				going = not path.is_empty()          # (past a point of the way they go on in their stride)
 			else:
 				pos += to / dd * stride
 				h["yaw"] = lerp_angle(float(h["yaw"]), atan2(to.x, to.z), clampf(dt * 2.2, 0.0, 1.0))

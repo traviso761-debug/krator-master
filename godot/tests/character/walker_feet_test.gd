@@ -212,7 +212,7 @@ func _giant() -> KCharFigure:
 
 # the walking clips held to that by hand: [clip, the most its heel may be up in the middle half of a step (a solemn walk's long slow
 # step and a crouch's bent knee take it up sooner), whether a town's crowd walks so]
-const CLIPS := [["walk", HEEL_UP, true], ["walk_sack", HEEL_UP, false], ["walk_carry", HEEL_UP, true], ["walk_formal", 3.5, false], ["crouch_walk", 5.5, false]]
+const CLIPS := [["walk", HEEL_UP, true], ["walk_sack", HEEL_UP, false], ["walk_carry", HEEL_UP, true], ["walk_laden", HEEL_UP, true], ["walk_formal", 3.5, false], ["crouch_walk", 5.5, false]]
 
 
 # `fig` in `clip` through some steps of it, carried over the ground at the clip's own speed

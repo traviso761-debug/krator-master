@@ -9417,9 +9417,11 @@ func _step_caravaneer_actor(ce: Dictionary, pos_w: Vector3, yaw_r: float, is_mv:
 	if actor == null:
 		return false
 	var cam_dist: float = pos_w.distance_to(viewer_pos)
-	actor.position = pos_w
+	KratorSimCrowdScript.move_person(ce, pos_w)
+	ce["moving"] = is_mv
 	actor.rotation.y = yaw_r
 	if cam_dist >= 108.0:
+		ce["way"] = 0.0
 		actor.visible = false
 		return false
 	var fig: Variant = ce.get("fig", null)
@@ -9431,12 +9433,9 @@ func _step_caravaneer_actor(ce: Dictionary, pos_w: Vector3, yaw_r: float, is_mv:
 	actor.visible = true
 	if fig.has_method("set_shadow_casting"):
 		fig.set_shadow_casting(cam_dist <= 30.0)
-	var want_clip: String = move_clip_s if is_mv else idle_clip_s
+	var want_clip: String = KratorSimCrowdScript.gait_of(ce, move_clip_s if is_mv else idle_clip_s)
 	var clamped_dt: float = clampf(dt, 0.0, 0.1)
-	if str(ce["playing_clip"]) != want_clip:
-		var resolved: String = KratorSimCrowdScript._resolve_anim(fig, want_clip)
-		fig.play(resolved)
-		ce["playing_clip"] = want_clip
+	if str(ce["playing_clip"]) != want_clip and not KratorSimCrowdScript.change_clip(ce, want_clip):
 		var init_dt: float = 0.05 + fmod(float(ce["seed"]) * 0.037, 0.30)
 		if cam_dist < 7.5:
 			fig.cloth = true
@@ -9448,18 +9447,18 @@ func _step_caravaneer_actor(ce: Dictionary, pos_w: Vector3, yaw_r: float, is_mv:
 		return true
 	if cam_dist < 7.5:
 		fig.cloth = true
-		fig._process(clamped_dt * float(ce["cadence_jitter"]))
+		KratorSimCrowdScript.step_person(ce, clamped_dt, true)
 	elif cam_dist < 18.0:
 		fig.cloth = false
-		fig.step_crowd_lod(clamped_dt * float(ce["cadence_jitter"]), true)
+		KratorSimCrowdScript.step_person(ce, clamped_dt, false)
 	elif cam_dist < 38.0:
 		fig.cloth = false
-		fig.step_crowd_lod(clamped_dt * float(ce["cadence_jitter"]), false)
+		KratorSimCrowdScript.step_person(ce, clamped_dt, false, false)
 	else:
 		fig.cloth = false
 		var acc: float = float(ce["pose_acc"]) + clamped_dt
 		if acc >= 0.14:
-			fig.step_crowd_lod(acc * float(ce["cadence_jitter"]), false)
+			KratorSimCrowdScript.step_person(ce, acc, false, false)
 			acc = 0.0
 		ce["pose_acc"] = acc
 	return true

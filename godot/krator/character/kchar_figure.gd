@@ -25,6 +25,7 @@ const EYE_SHADER := preload("res://krator/character/kchar_eye.gdshader")
 const KCharNativeKits := preload("res://krator/character/kchar_native_kits.gd")
 const KCharExtraplanar := preload("res://krator/character/kchar_extraplanar.gd")
 const KCharTread := preload("res://krator/character/kchar_tread.gd")
+const KCharLaden := preload("res://krator/character/kchar_laden.gd")   # the walk of somebody with a load
 const SKIN_SHADER := preload("res://krator/character/kchar_skin.gdshader")
 const PATTERN_SHADER := preload("res://krator/character/kchar_pattern.gdshader")
 # a frog's pattern kinds (kit item pattern, record pattern; KP_KIND in 50-figure.js)
@@ -125,6 +126,7 @@ func load_body(data_dir: String, body_id: String) -> void:
 			for c in cj.get("clips", []):
 				cd_d[c["key"]] = c
 			clip_pack_data(dir, cd_d)
+			KCharLaden.records(cd_d)
 			afc_d = cj.get("faces", {})
 			fc_d = afc_d.get(kt_d.get("body", ""), afc_d.get("mpfb_male", {}))
 			lk_d = cj.get("look", {})
@@ -144,6 +146,7 @@ func load_body(data_dir: String, body_id: String) -> void:
 			for c in pc:
 				if pc[c].has(pk):
 					pclips[c] = pc[c][pk]
+			KCharLaden.records(pclips)
 		_body_meta_cache[meta_key] = {
 			"skel": sk_d, "kit": kt_d, "ibg": ibg, "props": pr_d,
 			"clip_data": cd_d, "faces": fc_d, "all_faces": afc_d, "look": lk_d,
@@ -219,6 +222,7 @@ func clip_library(data: Dictionary) -> AnimationLibrary:
 					a.loop_mode = Animation.LOOP_NONE if once.get(nm, false) else Animation.LOOP_LINEAR
 					lib.add_animation(nm, a)
 		scene.free()
+	KCharLaden.add(lib, skeleton)
 	_anim_lib_cache[anim_key] = lib
 	return lib
 
@@ -6603,7 +6607,9 @@ func play(clip: String) -> void:
 			once = c.get("loop", true) == false
 	if not once:
 		looping = clip
-	player.get_animation(clip).loop_mode = Animation.LOOP_NONE if once else Animation.LOOP_LINEAR
+	var mode := Animation.LOOP_NONE if once else Animation.LOOP_LINEAR
+	if player.get_animation(clip).loop_mode != mode:   # (set, if only to what it was, it has every figure on this body find its tracks again: a millisecond each)
+		player.get_animation(clip).loop_mode = mode
 	player.play(clip, 0.25)
 
 
