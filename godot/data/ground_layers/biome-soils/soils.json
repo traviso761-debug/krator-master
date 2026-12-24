@@ -1,0 +1,503 @@
+{
+ "format": "krator-biome-soils",
+ "size": 512,
+ "tone": 0.42,
+ "tool": "godot/tools/pack_biome_soils.py",
+ "source": "core/materials/library (its licences: each set's meta.json)",
+ "soils": [
+  {
+   "id": "grass",
+   "lib": "ground.grass.lush",
+   "tile": 1.65,
+   "rock": false,
+   "hue": [
+    0.565,
+    1.211,
+    0.191
+   ],
+   "rough": 0.947,
+   "tone": 0.42
+  },
+  {
+   "id": "turf",
+   "lib": "ground.turf.native",
+   "tile": 1.75,
+   "rock": false,
+   "hue": [
+    1.088,
+    1.019,
+    0.552
+   ],
+   "rough": 0.913,
+   "tone": 0.42
+  },
+  {
+   "id": "steppe",
+   "lib": "ground.steppe",
+   "tile": 1.9,
+   "rock": false,
+   "hue": [
+    1.172,
+    0.975,
+    0.743
+   ],
+   "rough": 0.925,
+   "tone": 0.42
+  },
+  {
+   "id": "puna",
+   "lib": "ground.puna",
+   "tile": 2.2,
+   "rock": false,
+   "hue": [
+    1.369,
+    0.935,
+    0.558
+   ],
+   "rough": 0.924,
+   "tone": 0.42
+  },
+  {
+   "id": "tundra",
+   "lib": "ground.tundra",
+   "tile": 2.2,
+   "rock": false,
+   "hue": [
+    1.207,
+    0.973,
+    0.656
+   ],
+   "rough": 0.904,
+   "tone": 0.42
+  },
+  {
+   "id": "moss",
+   "lib": "ground.moss002",
+   "tile": 2.6,
+   "rock": false,
+   "hue": [
+    0.66,
+    1.187,
+    0.153
+   ],
+   "rough": 0.922,
+   "tone": 0.42
+  },
+  {
+   "id": "peat",
+   "lib": "ground.peat.hag",
+   "tile": 1.8,
+   "rock": false,
+   "hue": [
+    1.708,
+    0.827,
+    0.627
+   ],
+   "rough": 0.739,
+   "tone": 0.42
+  },
+  {
+   "id": "litter",
+   "lib": "ground.savanna.litter",
+   "tile": 2.0,
+   "rock": false,
+   "hue": [
+    1.532,
+    0.894,
+    0.485
+   ],
+   "rough": 0.954,
+   "tone": 0.42
+  },
+  {
+   "id": "lichen",
+   "lib": "ground.lichen.crust",
+   "tile": 1.6,
+   "rock": false,
+   "hue": [
+    1.193,
+    0.979,
+    0.641
+   ],
+   "rough": 0.904,
+   "tone": 0.42
+  },
+  {
+   "id": "fines",
+   "lib": "ground.fellfield.fines",
+   "tile": 2.1,
+   "rock": false,
+   "hue": [
+    1.078,
+    0.988,
+    0.893
+   ],
+   "rough": 0.907,
+   "tone": 0.42
+  },
+  {
+   "id": "scree",
+   "lib": "ground.gravel019",
+   "tile": 1.4,
+   "rock": false,
+   "hue": [
+    1.122,
+    0.988,
+    0.761
+   ],
+   "rough": 0.907,
+   "tone": 0.42
+  },
+  {
+   "id": "gravel",
+   "lib": "ground.gravel042",
+   "tile": 1.8,
+   "rock": false,
+   "hue": [
+    1.111,
+    1.0,
+    0.676
+   ],
+   "rough": 0.907,
+   "tone": 0.42
+  },
+  {
+   "id": "cobble",
+   "lib": "ground.wadi.cobble",
+   "tile": 2.4,
+   "rock": false,
+   "hue": [
+    1.304,
+    0.943,
+    0.663
+   ],
+   "rough": 0.847,
+   "tone": 0.42
+  },
+  {
+   "id": "shingle",
+   "lib": "ground.shingle",
+   "tile": 1.5,
+   "rock": false,
+   "hue": [
+    1.009,
+    1.0,
+    0.978
+   ],
+   "rough": 0.772,
+   "tone": 0.42
+  },
+  {
+   "id": "grit",
+   "lib": "ground.gravelly_sand",
+   "tile": 1.9,
+   "rock": false,
+   "hue": [
+    1.531,
+    0.895,
+    0.477
+   ],
+   "rough": 0.957,
+   "tone": 0.42
+  },
+  {
+   "id": "dune",
+   "lib": "ground.sand.dune",
+   "tile": 2.4,
+   "rock": false,
+   "hue": [
+    1.188,
+    0.974,
+    0.707
+   ],
+   "rough": 0.938,
+   "tone": 0.42
+  },
+  {
+   "id": "salt",
+   "lib": "ground.salt",
+   "tile": 3.0,
+   "rock": false,
+   "hue": [
+    1.138,
+    0.982,
+    0.774
+   ],
+   "rough": 0.889,
+   "tone": 0.42
+  },
+  {
+   "id": "playa",
+   "lib": "ground.playa.red",
+   "tile": 3.4,
+   "rock": false,
+   "hue": [
+    1.413,
+    0.912,
+    0.658
+   ],
+   "rough": 0.899,
+   "tone": 0.42
+  },
+  {
+   "id": "scoria",
+   "lib": "ground.scoria",
+   "tile": 2.6,
+   "rock": false,
+   "hue": [
+    1.288,
+    0.934,
+    0.803
+   ],
+   "rough": 0.959,
+   "tone": 0.42
+  },
+  {
+   "id": "aa",
+   "lib": "ground.lava.aa",
+   "tile": 3.0,
+   "rock": false,
+   "hue": [
+    1.205,
+    0.95,
+    0.89
+   ],
+   "rough": 0.919,
+   "tone": 0.42
+  },
+  {
+   "id": "ash",
+   "lib": "ground.ash.soil",
+   "tile": 2.6,
+   "rock": false,
+   "hue": [
+    1.327,
+    0.944,
+    0.591
+   ],
+   "rough": 0.96,
+   "tone": 0.42
+  },
+  {
+   "id": "sinter",
+   "lib": "ground.sinter",
+   "tile": 3.0,
+   "rock": false,
+   "hue": [
+    1.288,
+    0.954,
+    0.611
+   ],
+   "rough": 0.837,
+   "tone": 0.42
+  },
+  {
+   "id": "ironstone",
+   "lib": "ground.ironstone",
+   "tile": 2.8,
+   "rock": false,
+   "hue": [
+    1.863,
+    0.782,
+    0.619
+   ],
+   "rough": 0.725,
+   "tone": 0.42
+  },
+  {
+   "id": "mat",
+   "lib": "ground.mat.thermal",
+   "tile": 2.5,
+   "rock": false,
+   "hue": [
+    1.766,
+    0.837,
+    0.363
+   ],
+   "rough": 0.306,
+   "tone": 0.42
+  },
+  {
+   "id": "tuff",
+   "lib": "rock.tuff",
+   "tile": 4.0,
+   "rock": true,
+   "hue": [
+    1.282,
+    0.946,
+    0.7
+   ],
+   "rough": 0.867,
+   "tone": 0.42
+  },
+  {
+   "id": "gneiss",
+   "lib": "rock.gneiss.banded",
+   "tile": 4.0,
+   "rock": true,
+   "hue": [
+    1.081,
+    0.985,
+    0.906
+   ],
+   "rough": 0.555,
+   "tone": 0.42
+  },
+  {
+   "id": "granite",
+   "lib": "rock.granite.tor",
+   "tile": 3.6,
+   "rock": true,
+   "hue": [
+    1.158,
+    0.972,
+    0.813
+   ],
+   "rough": 0.891,
+   "tone": 0.42
+  },
+  {
+   "id": "marble",
+   "lib": "rock.marble012",
+   "tile": 5.0,
+   "rock": true,
+   "hue": [
+    0.987,
+    0.994,
+    1.099
+   ],
+   "rough": 0.813,
+   "tone": 0.42
+  },
+  {
+   "id": "basalt",
+   "lib": "rock.basalt.titanium",
+   "tile": 4.5,
+   "rock": true,
+   "hue": [
+    1.032,
+    0.988,
+    1.019
+   ],
+   "rough": 0.832,
+   "tone": 0.42
+  },
+  {
+   "id": "flowband",
+   "lib": "rock.basalt.flowbanded",
+   "tile": 4.0,
+   "rock": true,
+   "hue": [
+    0.945,
+    1.004,
+    1.126
+   ],
+   "rough": 0.918,
+   "tone": 0.42
+  },
+  {
+   "id": "redbed",
+   "lib": "rock.sandstone.bedded.red",
+   "tile": 5.0,
+   "rock": true,
+   "hue": [
+    1.905,
+    0.776,
+    0.551
+   ],
+   "rough": 0.843,
+   "tone": 0.42
+  },
+  {
+   "id": "badland",
+   "lib": "rock.badland.bedded",
+   "tile": 6.0,
+   "rock": true,
+   "hue": [
+    1.105,
+    0.987,
+    0.818
+   ],
+   "rough": 0.896,
+   "tone": 0.42
+  },
+  {
+   "id": "opal",
+   "lib": "rock.opal.matrix",
+   "tile": 3.0,
+   "rock": true,
+   "hue": [
+    1.582,
+    0.867,
+    0.605
+   ],
+   "rough": 0.846,
+   "tone": 0.42
+  },
+  {
+   "id": "megabreccia",
+   "lib": "rock.megabreccia",
+   "tile": 5.0,
+   "rock": true,
+   "hue": [
+    1.302,
+    0.936,
+    0.746
+   ],
+   "rough": 0.85,
+   "tone": 0.42
+  },
+  {
+   "id": "karst",
+   "lib": "rock.limestone.karst",
+   "tile": 5.0,
+   "rock": true,
+   "hue": [
+    1.322,
+    0.944,
+    0.609
+   ],
+   "rough": 0.835,
+   "tone": 0.42
+  },
+  {
+   "id": "obsidian",
+   "lib": "stone.obsidian",
+   "tile": 3.2,
+   "rock": true,
+   "hue": [
+    1.015,
+    0.996,
+    0.999
+   ],
+   "rough": 0.2,
+   "tone": 0.42
+  },
+  {
+   "id": "mirror",
+   "lib": "rock.hematite.mirror",
+   "tile": 3.4,
+   "rock": true,
+   "hue": [
+    1.042,
+    0.984,
+    1.037
+   ],
+   "rough": 0.202,
+   "tone": 0.42
+  },
+  {
+   "id": "malachite",
+   "lib": "rock.malachite",
+   "tile": 3.0,
+   "rock": true,
+   "hue": [
+    0.673,
+    1.114,
+    0.838
+   ],
+   "rough": 0.766,
+   "tone": 0.42
+  }
+ ]
+}

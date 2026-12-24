@@ -20,6 +20,7 @@ extends "res://esper.gd"
 
 const SiteGate := preload("res://xanadu/xa_site_gate.gd")
 const XaRegion := preload("res://krator/xa_region_ground.gd")
+const BiomeSoils := preload("res://krator/biome_soils.gd")
 const KBuildCacheEnv := preload("res://krator/kbuild_cache.gd")
 const XaLook := preload("res://xanadu/xa_look.gd")
 const XaFlora := preload("res://xanadu/xa_flora.gd")
@@ -374,6 +375,12 @@ func _setup_world() -> void:
 	_wlap("horizon")
 	ground_look(region.get("mat_ground"), region.get("meta"))
 	_wlap("ground_look")
+	# THE BIOMES' SOILS (krator/biome_soils.gd; openworld/xanadu-sphere/PLAN-TERRAIN-ROLLOUT.md): each biome's own ground and the
+	# borders between them, from the terrain rules. A trial, off by default: --drawn --soils. Before the first chunk, so the near and
+	# far builds of the ground's shader are copied from it
+	if drawn and BiomeSoils.wanted():
+		metrics["biome_soils"] = BiomeSoils.switch_on(region.get("mat_ground"), region.get("off"))
+		_wlap("biome soils")
 	if _cli_ground_debug > 0:
 		(region.get("mat_ground") as ShaderMaterial).set_shader_parameter("debug_mode", _cli_ground_debug)
 	# THE TWINS' MOUNTAIN RELIEF (xanadu/xa_twins.gd: the Catch-Bowl region's catch_bowl_relief.gd, built as its host builds it and

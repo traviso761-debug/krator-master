@@ -296,6 +296,12 @@ float vn(vec2 p) {
 	return mix(mix(a, b, u.x), mix(c, d, u.x), u.y);
 }
 
+#ifdef BIOME_SOILS
+// THE BIOMES' SOILS: krator/biome_soils.gd draws the ground with a build of this file that defines BIOME_SOILS. Without it every
+// #else below is the ground as it was, to the letter (tests/xanadu_terrain_rules_test.gd)
+#include "res://shaders/lib/biome_soils.gdshaderinc"
+
+#endif
 // a normal-roughness tap that moves to the set's mean by far (0 near, 1 far); the mean is the last mip
 vec4 nr_tap(sampler2D s, vec2 uv, vec2 dx, vec2 dy, float far) {
 	vec4 m = far > 0.0 ? textureLod(s, uv, 16.0) : vec4(0.0);
@@ -333,13 +339,33 @@ void fragment() {
 	float steep = clamp((0.93 - slope_shift - up) / (0.12 * soft), 0.0, 1.0);
 	float rocky = clamp((0.80 - slope_shift - up) / (0.15 * soft), 0.0, 1.0);
 	float macro = vn(v_w.xz * macro_scale) * 0.6 + vn(v_w.xz * macro_scale * 3.7) * 0.4;
+#ifdef BIOME_SOILS
+	float sand = 0.0;
+#else
 	float sand = smoothstep(0.35, 0.75, macro * (0.55 + 0.45 * v_c.g)) * (1.0 - steep);
+#endif
 	// THE WIDER DESERT'S VARIETY (the owner, 2026-11-30: "it's very montonous"). Two coarser fields (about 900 m and 160 m)
 	// make the flats read as country, not one sheet: dark desert pavement where the wind took the sand off the gravel
 	// (varnished stone, browner), pale drifted sand in the low lee ground, ruddy iron-stained patches. And the textures'
 	// repeat is broken at distance by blending each with itself at 6.3x its scale (anti-tiling).
 	float eye_d0 = length(v_w - INV_VIEW_MATRIX[3].xyz);
 	float far_k = smoothstep(40.0, 260.0, eye_d0) * 0.55;
+#ifdef BIOME_SOILS
+	// (the 4 mm, and lf after it: nothing the ground does not need itself is worked out before it and held through it)
+	BsGround bs = bs_ground(vec3(p.x, v_w.y, p.y), vec3(v_w.x + (noise_off.x + 0.004), v_w.y, v_w.z + (noise_off.y + 0.004)), dFdx(v_w), dFdy(v_w), v_n, up,
+		clamp(v_c.r, 0.0, 1.0), eye_d0, (1.0 - clamp(v_c.b * 1.4, 0.0, 1.0)) * (1.0 - smoothstep(25.0, 140.0, eye_d0)), macro);
+	float lf = far_lite_d > 0.0 ? 1.0 - smoothstep(0.7 * far_lite_d, far_lite_d, eye_d0) : 1.0;
+	vec3 alb = bs.alb;
+	vec4 nr = vec4(0.5, 0.5, bs.rough, 1.0);
+#ifdef BIOME_SOILS_MAPS
+	vec3 a_base = bs.dbg;
+#else
+	vec3 a_base = vec3(0.0);
+#endif
+	float pave = 0.0;
+	float drift = 0.0;
+	float ruddy = 0.0;
+#else
 	float lf = far_lite_d > 0.0 ? 1.0 - smoothstep(0.7 * far_lite_d, far_lite_d, eye_d0) : 1.0;
 	float pave = 0.0;
 	float drift = 0.0;
@@ -411,7 +437,11 @@ void fragment() {
 	nr = mix(nr, n_scree, steep * (1.0 - rocky));
 	alb = mix(alb, a_rock, rocky);
 	nr = mix(nr, n_rock, rocky);
+#endif
 	float wet = clamp(v_c.r, 0.0, 1.0) * (1.0 - rocky) * (climate_on > 0.5 ? smoothstep(0.86, 0.96, up) : 1.0);
+#ifdef BIOME_SOILS
+	wet = smoothstep(0.30, 0.55, wet * (1.0 + 3.0 * bs.slow));      // (its edge as ragged as the soils': from vertex to vertex it is a smear)
+#endif
 	float snow = 0.0;
 	float forest_k = 0.0;
 vec2 forest_tilt = vec2(0.0);
@@ -431,6 +461,11 @@ vec2 forest_tilt = vec2(0.0);
 		} else {
 			lit = vn(v_w.xz * 0.00045 + vec2(41.0, 17.0));
 		}
+#ifdef BIOME_SOILS
+		vec3 rockc = bs.rockc;
+		float rgrain = bs.grain;
+		alb -= rockc * bs.rock;      // (the opal seams below are laid on the rock the soils drew, and it goes back on after them)
+#else
 		float lum = dot(alb, vec3(0.3, 0.5, 0.2));
 		float grain = clamp(lum / 0.30, 0.55, 1.6);
 		float rgrain = grain;
@@ -500,6 +535,7 @@ vec2 forest_tilt = vec2(0.0);
 			shade *= mix(0.80 + 0.20 * part, 1.0, smoothstep(150.0, 500.0, ed));
 			rockc *= mix(1.0, shade, strata_k * smoothstep(0.15, 0.6, max(rocky, steep)));
 		}
+#endif
 		if (opal_on > 0.5 && (perf_off & 16) == 0) {
 			vec3 ps0 = vec3(v_w.x + noise_off.x, v_w.y, v_w.z + noise_off.y);
 			vec2 muv = (ps0.xz - opal_box.xy) / (opal_box.zw - opal_box.xy);
@@ -574,6 +610,11 @@ vec2 forest_tilt = vec2(0.0);
 				rockc = mix(rockc, oc, ow * face);
 			}
 		}
+#ifdef BIOME_SOILS
+		alb += rockc * bs.rock;
+		float grass = bs.sward;
+		float green = bs.lush;
+#else
 		if (twr_on > 0.5 && (perf_off & 16) == 0) {
 			// THE TWINS' RANGE (xanadu/xa_twins.gd: catch_bowl_relief.gd carried through the world map): where the relief stands,
 			// its faces bare black basalt banded where the flows stack (catch_bowl_ground.gdshader's range faces), its gentler
@@ -632,6 +673,7 @@ vec2 forest_tilt = vec2(0.0);
 		}
 		alb = mix(alb, gm * (0.6 + lum * 2.0), green * green_k);
 		alb *= mlit;
+#endif
 		if (meadow_var > 0.001 && forest_far > 0.001) {
 			// THE SWARD'S BODY (the owner, 2026-12-08: past the drawn grass the meadow read flat). From where the blades end
 			// (about 200 m) the ground itself carries the sward: tussocks (2.2 m cells, each a low dome with a dark seam
@@ -720,10 +762,19 @@ vec2 forest_tilt = vec2(0.0);
 				float jag = (vn(q * 0.0031 + vec2(5.0, 23.0)) - 0.5) * 2.4 * tree_line_soft;
 				float below = 1.0 - smoothstep(tree_line - tree_line_soft + jag, tree_line + 0.25 * tree_line_soft + jag, v_w.y);
 				float krumm = smoothstep(tree_line - 2.2 * tree_line_soft + jag, tree_line - 0.4 * tree_line_soft + jag, v_w.y);
+#ifdef BIOME_SOILS
+				float dens = mix(0.64, 0.92, smoothstep(0.985, 0.90, up)) * mix(1.0, smoothstep(forest_low.x, forest_low.y, v_w.y), bs_flats(q));
+#else
 				float dens = mix(0.64, 0.92, smoothstep(0.985, 0.90, up)) * smoothstep(forest_low.x, forest_low.y, v_w.y);
+#endif
 				dens *= 1.0 - 0.55 * krumm;
 				// far off, the clearings close (2026-12-08): a 300 m meadow at 15 km drew a pale blotch, and the walls read as lichen, not woods
 				dens = mix(dens, max(dens, 1.0 - 0.3 * krumm), smoothstep(3000.0, 9000.0, eye_d0) * 0.9);
+#ifdef BIOME_SOILS
+				// each biome's own share of woods, near and far (gv's own spread makes it the share of the ground)
+				dens = bs.woods > 0.995 ? dens : clamp(0.48 + BS_SPREAD * log(max(bs.woods, 1.0e-5) / (1.0 - bs.woods)), 0.0, dens);
+				dens *= 1.0 - bs.rock;
+#endif
 				if (forest_thin.z > 0.0) {
 					// scattered groves, not none (2026-12-08, the owner: Abora read untextured): at .22 the woods' threshold drew nothing
 					dens *= mix(0.5, 1.0, smoothstep(forest_thin.z * 0.8, forest_thin.z * 1.2, length(q - forest_thin.xy)));
@@ -846,6 +897,9 @@ vec2 forest_tilt = vec2(0.0);
 		// THE SNOW: patches, not a coat: above the line a 160 m field and a 40 m one decide where it lies, thickening with the
 		// height (all of it 500 m up); the gentler ground only (a face steeper than ~35 degrees sheds it)
 		// (sn reaches at most 1.35 snow_soft, so 2.4 snow_soft under the line no patch lies: its fields are not worked out there)
+#ifdef BIOME_SOILS
+#define snow_line bs.snow_y
+#endif
 		if (v_w.y > snow_line - 2.4 * snow_soft) {
 			float sn = (vn(v_w.xz * 0.004 + vec2(3.0, 9.0)) + 0.5 * vn(v_w.xz * 0.019 + vec2(13.0, 5.0)) - 0.75) * snow_soft * 1.8;
 			float above = smoothstep(snow_line - snow_soft, snow_line + snow_soft, v_w.y + sn);
@@ -853,6 +907,27 @@ vec2 forest_tilt = vec2(0.0);
 			float deep = clamp((v_w.y - snow_line) / 500.0, 0.0, 1.0);
 			// the slope's share as a wide ramp (a narrow one draws a sawtooth contour across a cliff's long triangles)
 			snow = above * smoothstep(0.62 - deep * 0.5, 0.74 - deep * 0.4, patchy) * pow(smoothstep(0.30, 0.97, up), 1.6);
+#ifdef BIOME_SOILS
+			// its edge breaks up from sixteen metres down to one, more of it lies on the side the sun leaves in the shade (the sun stands
+			// north, -z), and far off, where a patch is a few pixels wide, the edge softens, so it does not glitter; a dry year keeps none
+			patchy += 0.75 * bs.slow + 0.30 * clamp(v_n.z, -0.6, 0.6);
+			float se = mix(0.05, 0.34, smoothstep(1200.0, 6000.0, eye_d0));
+			// (by the ground's smooth slope: a triangle's own, which up takes on steep land, laid it in panels, a triangle each)
+			float su = mix(up, max(v_n.y, 0.0), smoothstep(0.30, 0.53, up));
+			snow = above * smoothstep(0.68 - deep * 0.45 - se, 0.68 - deep * 0.45 + se, patchy) * pow(smoothstep(0.30, 0.97, su + 0.5 * bs.shelf), 1.6) * bs.snow_k;      // (and on a cliff's ledges)
+			// where the rules say it is a glacier it lies whole from the line up, lower down a hollow and higher on a rib, on all but the walls
+			vec3 ice = bs_glacier_at(v_w.xz + noise_off);
+			if (ice.x > 0.0) {
+				// (it breaks off ragged at the wall's lip and at its foot: a slope's own slow ramp drew it as mist)
+				float lie = (v_w.y + 0.45 * sn - snow_line) / snow_soft + 0.9 * ice.z + bs.slow + 0.5 * (patchy - 0.5);
+				float hang = su + 0.40 * bs.slow + 0.14 * (patchy - 0.5) + 0.05 * ice.z + 0.30 * bs.shelf;
+				snow = mix(snow, smoothstep(-1.3 * se, 1.3 * se, lie) * smoothstep(0.545, 0.605, hang), ice.x);
+			}
+			// (and whatever share of the ground is its own, it covers that in drifts, whole or bare: a share laid on as it is, is a veil)
+			if (snow > 0.0) {
+				snow = bs_torn(snow, patchy - 0.5 + 0.6 * bs.slow, 2.2 * (1.0 - smoothstep(3000.0, 12000.0, eye_d0)));
+			}
+#endif
 		}
 	}
 	alb *= mix(ground_tint, vec3(1.0), climate_on > 0.5 ? max(rocky, steep * 0.85) : 0.0);
@@ -955,9 +1030,24 @@ vec2 forest_tilt = vec2(0.0);
 			}
 		}
 	}
+#ifdef BIOME_SOILS
+	float px_m = 0.5 * max(length(dFdx(v_w * 2.0)), length(dFdy(v_w * 2.0)));      // (outside the branch: derivatives only in uniform control flow)
+#endif
 	if (snow > 0.001) {
+#ifdef BIOME_SOILS
+		vec4 lies = vec4(snow_color * (0.92 + 0.12 * vn(v_w.xz * 0.05)), 0.42);
+		vec3 ice = bs_glacier_at(v_w.xz + noise_off);
+		if (ice.x > 0.0) {
+			lies = mix(lies, bs_glacier(vec3(v_w.x + noise_off.x, v_w.y, v_w.z + noise_off.y), v_n, up, ice.y, px_m), ice.x);
+			sward_t *= 1.0 - snow * ice.x;
+			relief_t *= 1.0 - 0.6 * snow * ice.x;
+		}
+		alb = mix(alb, lies.rgb, snow);
+		nr = mix(nr, vec4(0.5, 0.5, lies.a, nr.a), snow * 0.8);
+#else
 		alb = mix(alb, snow_color * (0.92 + 0.12 * vn(v_w.xz * 0.05)), snow);
 		nr = mix(nr, vec4(0.5, 0.5, 0.42, nr.a), snow * 0.8);
+#endif
 	}
 	ALBEDO = alb;
 	// the detail normal only near the eye: at distance its mip-averaged bias would light the ground in blocks by layer mix
@@ -966,12 +1056,21 @@ vec2 forest_tilt = vec2(0.0);
 	// (top-projected: off a sheer face, where it would run in streaks down the wall)
 	vec2 tn = clamp(nr.rg * 2.0 - 1.0, vec2(-1.0), vec2(1.0)) * detail * smoothstep(0.25, 0.5, up);
 	// top-projected detail: tilt the world normal by the texture's xy (the mesh has no tangents), then into view space
+#ifdef BIOME_SOILS
+	AO = mix(bs.occ, 1.0, snow);
+	vec3 nw = normalize(v_n + bs.lean * (1.0 - 0.8 * snow) + vec3(forest_tilt.x, 0.0, forest_tilt.y) * forest_k + vec3(relief_t.x, 0.0, relief_t.y) + vec3(sward_t.x, 0.0, sward_t.y));
+#else
 	vec3 nw = normalize(v_n + vec3(tn.x, 0.0, tn.y) * 0.55 + vec3(forest_tilt.x, 0.0, forest_tilt.y) * forest_k + vec3(relief_t.x, 0.0, relief_t.y) + vec3(sward_t.x, 0.0, sward_t.y));
+#endif
 	// A SHEER FACE'S OWN RELIEF (2026-12-15, the owner: the dam gorge's 300 m wall read as falling water): a heightfield's
 	// wall is long thin triangles whose normals step from one 4 m column to the next, so its light ran in vertical stripes.
 	// A bump laid on the face itself (across it and up it, longer along the beds than up them) tilts it in blocks and
 	// ledges, the way a bedded cliff takes the light
+#ifdef BIOME_SOILS
+	float sheer = 0.0;      // (each rock's own ledges and blocks do it here: bs.lean)
+#else
 	float sheer = rock_triplanar > 0.5 ? smoothstep(0.55, 0.25, up) * (1.0 - smoothstep(1500.0, 4000.0, eye_d)) : 0.0;
+#endif
 	if (sheer > 0.0) {
 		vec2 hn2 = v_n.xz;
 		float hl2 = length(hn2);

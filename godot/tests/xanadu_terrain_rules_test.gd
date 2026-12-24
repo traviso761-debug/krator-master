@@ -1,0 +1,330 @@
+extends SceneTree
+## The terrain rules (data/xanadu-sphere/terrain_rules.json) and what the ground's shader is given of them (krator/biome_soils.gd,
+## shaders/lib/biome_soils.gdshaderinc), headless, in a few seconds; every check has a negative:
+##   godot --headless --path godot --script res://tests/xanadu_terrain_rules_test.gd
+## The control map itself is held to the land by openworld/xanadu-sphere/tools/bake_terrain_control.py --check, the soils' pictures by
+## tools/pack_biome_soils.py --check. The look, and that the shader compiles: tests/xanadu_terrain_look.gd, never headless.
+
+const BiomeSoils := preload("res://krator/biome_soils.gd")
+const ASKED: Array[String] = ["xanadu", "oidong", "opal", "twins", "catch", "bowl", "stalker_range", "se_outer_wall", "high_rift", "rift",
+	"rift_rim_n", "rift_rim_s", "rift_rim_w", "labyrinth", "firebliss", "copper_glacier", "gods_hearth"]
+const M := 0xFFFFFFFF
+
+var fails := 0
+var passes := 0
+
+
+func ok(what: String, good: bool, note := "") -> void:
+	if good:
+		passes += 1
+	else:
+		fails += 1
+	print("PASS  " if good else "FAIL  ", what, "  (%s)" % note if note != "" else "")
+
+
+## what is wrong with a set of rules, in words
+func faults(rules: Dictionary, pack: Dictionary) -> Array[String]:
+	var out: Array[String] = []
+	var soils := {}
+	for s_v: Variant in pack["soils"]:
+		soils[(s_v as Dictionary)["id"]] = true
+	var carriers: Dictionary = rules["carriers"]
+	for id: String in ASKED:
+		if not (rules["biomes"] as Dictionary).has(id):
+			out.append("no " + id)
+	for id: String in rules["biomes"]:
+		var b: Dictionary = rules["biomes"][id]
+		for k: String in BiomeSoils.SLOTS + ["rock", "sward"]:
+			if not b.has(k):
+				out.append("%s has no %s" % [id, k])
+			elif not soils.has((b[k] as Dictionary)["soil"]):
+				out.append("%s %s: no soil %s" % [id, k, (b[k] as Dictionary)["soil"]])
+		if out.is_empty():
+			var sl: Array = b["slope"]["deg"]
+			var sc: Array = b["scree"]["deg"]
+			var rk: Array = b["rock"]["deg"]
+			if not (sl[0] < sl[1] and sc[0] < sc[1] and rk[0] < rk[1] and sl[0] < sc[0] and sc[0] < rk[0]):
+				out.append("%s: slope, scree and rock do not follow each other" % id)
+			if (b["hollow"] as Dictionary).has("level_deg") and float(b["hollow"]["level_deg"]) > 15.0:
+				out.append("%s: a pan on a slope of %d degrees" % [id, int(b["hollow"]["level_deg"])])
+			var ice: Variant = b["ice_m"]
+			if not (ice == null or (ice is String and ice == "climate") or (ice is Array and (ice as Array).size() == 2 and ice[0] < ice[1])):
+				out.append("%s: no snow line in \"%s\"" % [id, ice])
+			if (b["rock"] as Dictionary).has("cap_m") and (b["rock"]["style"] != "bedded" or b["rock"]["cap_m"][0] >= b["rock"]["cap_m"][1]):
+				out.append("%s: a cap on a rock without beds, or upside down" % id)
+			if not is_equal_approx(b["rock"]["shares"].reduce(func(a: float, c: float) -> float: return a + c), 1.0):
+				out.append("%s: the beds' shares are not 1" % id)
+	for e_v: Variant in rules["borders"]:
+		var e: Dictionary = e_v
+		if not (rules["biomes"] as Dictionary).has(e["a"]) or not (rules["biomes"] as Dictionary).has(e["b"]) or e["a"] == e["b"]:
+			out.append("a border of %s and %s" % [e["a"], e["b"]])
+		if not carriers.has(e["carried_by"]):
+			out.append("%s to %s: no carrier %s" % [e["a"], e["b"], e["carried_by"]])
+		if e.get("between") is Dictionary and not soils.has(e["between"]["soil"]):
+			out.append("%s to %s: no soil %s" % [e["a"], e["b"], e["between"]["soil"]])
+	return out
+
+
+# the shader's noise (es_ground.gdshader hsh and vn), to the bit
+func hsh(x: int, z: int) -> float:
+	var h := ((x * 73856093) & M) ^ ((z * 19349663) & M)
+	h = ((h ^ (h >> 13)) * 1274126177) & M
+	h = h ^ (h >> 16)
+	return float(h & 16777215) / 16777215.0
+
+
+func vn(p: Vector2) -> float:
+	var i := p.floor()
+	var f := p - i
+	var u := f * f * (Vector2(3, 3) - 2.0 * f)
+	var x := int(i.x)
+	var z := int(i.y)
+	return lerpf(lerpf(hsh(x, z), hsh(x + 1, z), u.x), lerpf(hsh(x, z + 1), hsh(x + 1, z + 1), u.x), u.y)
+
+
+## how much of a plain the shader's patches cover at a threshold (its own three octaves, 25 m patches)
+func covered(level: float) -> float:
+	var n := 0.0
+	for k in 6000:
+		var q := Vector2(fposmod(k * 137.31, 9000.0), fposmod(k * 811.7, 9000.0))
+		var pn := 0.50 * vn(q / 25.0 + Vector2(13, 29)) + 0.30 * vn(q * 2.9 / 25.0 + Vector2(41, 3)) + 0.20 * vn(q * 8.3 / 25.0 + Vector2(7, 61))
+		n += smoothstep(level - BiomeSoils.PATCH_SOFT, level + BiomeSoils.PATCH_SOFT, pn)
+	return n / 6000.0
+
+
+func luma(c: Array) -> float:
+	return 0.2126 * float(c[0]) + 0.7152 * float(c[1]) + 0.0722 * float(c[2])
+
+
+## how far a rock's four tones are from their shares, laid as the shader lays them (bs_bed), or each blended from its middle to the next's
+func tones_off(s: Array[float], middles: bool) -> float:
+	var half := 0.0
+	for l in FileAccess.get_file_as_string("res://shaders/lib/biome_soils.gdshaderinc").split("\n"):
+		if l.begins_with("const float BS_TONES = "):
+			half = l.get_slice(" = ", 1).to_float()
+	var got: Array[float] = [0.0, 0.0, 0.0, 0.0]
+	for n in 2000:
+		var u := (n + 0.5) / 2000.0
+		var k: Array[float] = []
+		var t := 0.0
+		for b in 3:
+			var mid := t + 0.5 * s[b]
+			t += s[b]
+			var h := maxf(0.5 * minf(s[b], s[b + 1]), half)
+			k.append(clampf((u - mid) / (0.5 * (s[b] + s[b + 1])), 0.0, 1.0) if middles else clampf((u - t) / (2.0 * h) + 0.5, 0.0, 1.0))
+		got[3] += k[2]
+		got[2] += (1.0 - k[2]) * k[1]
+		got[1] += (1.0 - k[2]) * (1.0 - k[1]) * k[0]
+		got[0] += (1.0 - k[2]) * (1.0 - k[1]) * (1.0 - k[0])
+	var off := 0.0
+	for b in 4:
+		off = maxf(off, absf(got[b] / 2000.0 - s[b]))
+	return off
+
+
+func _initialize() -> void:
+	var rules := BiomeSoils.read(BiomeSoils.RULES)
+	var map := BiomeSoils.read(BiomeSoils.MAP + ".json")
+	var pack := BiomeSoils.read(BiomeSoils.PACK + "soils.json")
+
+	# the rules
+	var bad := faults(rules, pack)
+	ok("the rules hold every biome asked for, each with its soils, and every border names two of them", bad.is_empty(), "%d biomes, %d borders %s" % [
+		(rules["biomes"] as Dictionary).size(), (rules["borders"] as Array).size(), ", ".join(bad)])
+	var broken: Dictionary = rules.duplicate(true)
+	broken["biomes"]["bowl"]["floor"]["soil"] = "dunes"
+	broken["borders"][3]["carried_by"] = "wind"
+	ok("  negative: a misspelt soil and a carrier that is not there are both caught", faults(broken, pack).size() == 2, ", ".join(faults(broken, pack)))
+	var steep_pan: Dictionary = rules.duplicate(true)
+	steep_pan["biomes"]["catch"]["hollow"]["level_deg"] = 80
+	ok("  negative: so is a salt pan let onto a mountainside", faults(steep_pan, pack).size() == 1, ", ".join(faults(steep_pan, pack)))
+
+	# the table
+	var img := BiomeSoils.table(rules, map, pack)
+	var ids: Array = map["biomes"]
+	ok("the table has a row a biome and a row a border", img.get_height() == ids.size() + (map["pairs"] as Array).size() and img.get_width() == BiomeSoils.COLS)
+	ok("the map's biomes are the rules', in their order", ids == (rules["biomes"] as Dictionary).keys())
+	var wrong := 0
+	var turned := 0
+	for i in (map["pairs"] as Array).size():
+		var p: Array = map["pairs"][i]
+		var c := img.get_pixel(0, ids.size() + i)
+		wrong += int(ids[int(c.r)] != p[0] or ids[int(c.g)] != p[1])
+		turned += int(ids[int(c.r)] == p[1])
+	ok("every border's row names its own two biomes", wrong == 0)
+	ok("  negative: read the other way round none does", turned == 0)
+	var i_catch := ids.find("catch")
+	var fl := img.get_pixel(0, i_catch)
+	ok("the Catch's floor is the soil the rules name", (pack["soils"][int(fl.r)] as Dictionary)["id"] == rules["biomes"]["catch"]["floor"]["soil"], (pack["soils"][int(fl.r)] as Dictionary)["id"])
+	var odd: Array[String] = []
+	for s_v: Variant in pack["soils"]:
+		var t := BiomeSoils.tile(float((s_v as Dictionary)["tile"]))
+		if not is_equal_approx(fposmod(64.0 / t + 0.5, 1.0), 0.5):
+			odd.append((s_v as Dictionary)["id"])
+	ok("every soil's tile goes a whole number of times into the 64 m the origin moves by", odd.is_empty(), ", ".join(odd))
+	ok("  negative: a 2.3 m tile as it stands does not", not is_equal_approx(fposmod(64.0 / 2.3 + 0.5, 1.0), 0.5))
+
+	# a jointed or a banded rock's tones: dark to light in the table, the second picture still on its own, and each over its own share
+	var rocks := 0
+	var in_order := 0
+	var as_written := 0
+	var on_bed := 0
+	var off_share := 0.0
+	var off_old := 0.0
+	for r in ids.size():
+		var rock: Dictionary = rules["biomes"][ids[r]]["rock"]
+		if rock["style"] == "bedded":
+			continue
+		rocks += 1
+		var tone: Array[float] = []
+		var share: Array[float] = []
+		var last := 0.0
+		for k in 4:
+			var c := img.get_pixel(27 + k, r)
+			tone.append(luma([c.r, c.g, c.b]))
+			var upto := img.get_pixel(39, r)
+			share.append([upto.r, upto.g, upto.b, 1.0][k] - last)
+			last += share[k]
+		in_order += int(tone[0] <= tone[1] and tone[1] <= tone[2] and tone[2] <= tone[3])
+		var own: Array = (rock["beds"] as Array).map(luma)
+		as_written += int(own[0] <= own[1] and own[1] <= own[2] and own[2] <= own[3])
+		on_bed += int(is_equal_approx(tone[int(img.get_pixel(39, r).a)], own[int(rock["on_bed"])]))
+		off_share = maxf(off_share, tones_off(share, false))
+		off_old = maxf(off_old, tones_off(share, true))
+	ok("a jointed or a banded rock's tones run from dark to light", in_order == rocks and on_bed == rocks, "%d rocks" % rocks)
+	ok("  negative: as the rules write them they do not", as_written < rocks, "%d of %d do" % [as_written, rocks])
+	ok("each covers the share the rules give it", off_share < 0.03, "%.3f off at most" % off_share)
+	ok("  negative: turned into one another from middle to middle they do not", off_old > 0.10, "%.2f off" % off_old)
+
+	# the shader reads no column the table does not have
+	var inc := FileAccess.get_file_as_string("res://shaders/lib/biome_soils.gdshaderinc")
+	var re := RegEx.create_from_string("bs_t\\((\\d+),")
+	var top := 0
+	for m in re.search_all(inc):
+		top = maxi(top, int(m.get_string(1)))
+	ok("the shader reads the table's columns and no more", top == BiomeSoils.COLS - 1, "the last is %d of %d" % [top, BiomeSoils.COLS])
+
+	# off, the ground is what it was
+	var code := FileAccess.get_file_as_string("res://esper/es_ground.gdshader")
+	var off := PackedStringArray()
+	var on := PackedStringArray()
+	var part := ""
+	for l in code.split("\n"):
+		if l == "#ifdef BIOME_SOILS":
+			part = "on"
+		elif l == "#else" and part != "":
+			part = "off"
+		elif l == "#endif" and part != "":
+			part = ""
+		else:
+			(on if part == "on" else off).append(l)
+	var ours := RegEx.create_from_string("\\bbs\\b|\\bbs_|\\bbiome_soils")
+	ok("with the soils off nothing of them is in the ground's shader", ours.search("\n".join(off)) == null and off.size() > 900)
+	ok("  negative: with them on there is", ours.search("\n".join(on)) != null)
+	ok("switching them on defines what the shader asks for", BiomeSoils.build_code(code).contains("#define BIOME_SOILS\n") and not code.contains("#define BIOME_SOILS"))
+
+	# a share is a share
+	var worst := 0.0
+	var plain := 0.0
+	for s: float in [0.15, 0.3, 0.5, 0.7]:
+		worst = maxf(worst, absf(covered(BiomeSoils.patch_level(s)) - s))
+		plain = maxf(plain, absf(covered(1.0 - s) - s))
+	ok("a patch's share is the share of the ground it covers", worst < 0.05, "%.3f off at most" % worst)
+	ok("  negative: the noise cut at 1 less the share is not", plain > 0.1, "%.2f off" % plain)
+
+	# heights
+	var y0 := BiomeSoils.drawn_y(rules, -520.0)
+	var y1 := BiomeSoils.drawn_y(rules, 3480.0)
+	ok("a real height stands where the drawn world has it", is_equal_approx(y0, -520.0) and absf(y1 - (-520.0 + 4000.0 / sqrt(20.0))) < 0.01, "3,480 m at %.0f" % y1)
+
+	# the map read on the CPU
+	var ctl := Image.load_from_file(BiomeSoils.MAP + ".png")
+	var st := 0
+	var own := 0
+	var far := 0
+	for f: String in {"godshearth": "gods_hearth", "high_rift": "high_rift", "the_catch": "catch", "oidong_valley": "oidong"}:
+		var b: String = {"godshearth": "gods_hearth", "high_rift": "high_rift", "the_catch": "catch", "oidong_valley": "oidong"}[f]
+		var d := BiomeSoils.read("res://data/xanadu-sphere/biomes/%s.json" % f)
+		for q_v: Variant in (d["stations"] as Dictionary).values():
+			var q: Array = (q_v as Dictionary)["drawn"]
+			st += 1
+			own += int(BiomeSoils.at(map, ctl, q[0], q[1])["own"] == b)
+			far += int(BiomeSoils.at(map, ctl, q[0], float(q[1]) - 25000.0)["own"] == b)
+	ok("at a station the map gives its biome", own == st, "%d of %d" % [own, st])
+	ok("  negative: 25 km north of it, not", far == 0, "%d" % far)
+
+	# the woods, the snow and the ice pass from biome to biome without a step: their maps, against each cell taking its own biome's number
+	var world := Vector2(BiomeSoils.drawn_y(rules, 5200.0), BiomeSoils.drawn_y(rules, 7000.0))
+	var two := BiomeSoils.climate(rules, map, ctl, world)
+	var air := two[0]
+	var cold := BiomeSoils.frost(map)
+	var line := func(id: String, i: int, j: int) -> float:      # where the biome's own snow lies from, in the cell of 1,024 m i, j
+		var ice: Variant = rules["biomes"][id]["ice_m"]
+		if ice == null:
+			return world.y
+		return minf(world.y, BiomeSoils.drawn_y(rules, 0.5 * (float(ice[0]) + float(ice[1])) if ice is Array else cold.get_pixel(i, j).r8 * float(map["frost"]["step_m"])))
+	ok("the maps and the frost line are cells of 1,024 m", air.get_size() == cold.get_size() and air.get_width() == ctl.get_width() / 16, str(air.get_size()))
+	var step := 0.0
+	var cliff := 0.0
+	var deep := 0
+	var kept := 0
+	var flats := 0
+	var crossed := 0
+	for j in air.get_height():
+		for i in air.get_width():
+			if i > 0:
+				step = maxf(step, absf(air.get_pixel(i, j).r - air.get_pixel(i - 1, j).r) / 16.0)
+			var p := ctl.get_pixel(16 * i + 8, 16 * j + 8)
+			var pair: Array = map["pairs"][p.r8]
+			if absi(p.g8 - 128) < 60:
+				cliff = maxf(cliff, absf(float(line.call(pair[0], i, j)) - float(line.call(pair[1], i, j))))
+			if absi(p.g8 - 128) < 126:      # (a kilometre in and more, as far as the map counts)
+				continue
+			var whole := true
+			for q: Vector2i in [Vector2i(-7, -7), Vector2i(7, -7), Vector2i(-7, 7), Vector2i(7, 7)]:
+				whole = whole and ctl.get_pixel(16 * i + 8 + q.x, 16 * j + 8 + q.y).r8 == p.r8
+			if not whole:
+				continue
+			deep += 1
+			var b: String = pair[0 if p.g8 < 128 else 1]
+			var row: Dictionary = rules["biomes"][b]
+			var at := air.get_pixel(i, j)
+			var sheet := two[1].get_pixel(i, j)
+			var lies: Dictionary = row.get("ice", {})
+			kept += int(absf(at.g - float(row["woods"]["share"])) < 0.01 and absf(at.r - float(line.call(b, i, j))) < 1.0
+				and sheet.r8 == (255 if lies.get("sheet", false) else 0) and sheet.g8 == (255 if lies.get("ore_veins", false) else 0))
+			flats += int((at.a > 0.5) == (b == "xanadu"))
+			crossed += int((at.a > 0.5) == (b == "rift"))
+	ok("the snow line passes from biome to biome without a step", step < 0.1 * cliff, "%.0f m at most in a cell of %d m" % [step, int(map["cell"])])
+	ok("  negative: were each cell its own biome's it would jump", cliff > 100.0, "%.0f m" % cliff)
+	ok("deep in a biome the woods, the snow line and the ice are its own", deep > 100 and kept == deep, "%d of %d places" % [kept, deep])
+	ok("the woods keep off the flats on Xanadu's ground and on no other: the Rift's floor, lower still, has its jungle", flats == deep, "%d of %d places" % [flats, deep])
+	ok("  negative: asked the same of the Rift, they do not", crossed < deep, "%d of %d" % [crossed, deep])
+
+	# the ice by the climate: at the Copper Glacier the model's own frost line, not a number from here
+	var cg := Vector2.ZERO
+	var most := Vector2(-INF, INF)
+	for j in air.get_height():
+		for i in air.get_width():
+			var p := ctl.get_pixel(16 * i + 8, 16 * j + 8)
+			if (map["pairs"][p.r8] as Array)[0 if p.g8 < 128 else 1] == "copper_glacier":
+				var h := cold.get_pixel(i, j).r8 * float(map["frost"]["step_m"])
+				cg += Vector2(h, 1.0)
+				most = Vector2(maxf(most.x, h), minf(most.y, h))
+	ok("over the Copper Glacier the frost line moves with the land", cg.y > 100.0 and most.x - most.y > 1000.0 and cg.x / cg.y > 4600.0 and cg.x / cg.y < 5800.0,
+		"%.0f to %.0f m, %.0f on the mean" % [most.y, most.x, cg.x / maxf(cg.y, 1.0)])
+	var lost: Dictionary = rules.duplicate(true)
+	lost["biomes"]["copper_glacier"]["ice_m"] = "climat"
+	ok("  negative: a snow line that is neither the climate's nor two heights is caught", faults(lost, pack).size() == 1, ", ".join(faults(lost, pack)))
+
+	# a cap on the walls
+	var capped := 0
+	for r in ids.size():
+		var cap := img.get_pixel(19, r)
+		var want: Array = (rules["biomes"][ids[r]]["rock"] as Dictionary).get("cap_m", [])
+		capped += int(cap.g > BiomeSoils.NONE - 1.0 if want.is_empty() else is_equal_approx(cap.g, BiomeSoils.drawn_y(rules, want[0])) and is_equal_approx(cap.b, BiomeSoils.drawn_y(rules, want[1])))
+	ok("a rock is capped where the rules say, and no other", capped == ids.size() and (rules["biomes"]["labyrinth"]["rock"] as Dictionary).has("cap_m"), "%d of %d" % [capped, ids.size()])
+	ok("  negative: read as the row next to it, one is wrong", not is_equal_approx(img.get_pixel(19, ids.find("labyrinth")).g, img.get_pixel(19, ids.find("labyrinth") + 1).g))
+
+	print("%d passed, %d failed" % [passes, fails])
+	quit(1 if fails > 0 else 0)
