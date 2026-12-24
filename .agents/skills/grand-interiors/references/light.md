@@ -243,3 +243,8 @@ the forbidden hue to the nearest allowed one and caps the saturation of darks. C
 Keep it still and tune the lamps: the Sanctum is at 1.0 nearly everywhere, 0.86 on the roof and 1.1 in the darkest rooms, though its
 real lux run from 8 to 40,000. Change zones over about a second at the threshold, exposure, fog and ambient together. Check each zone's hero frame for burnt whites round lamps
 and for a floor that is black without a reflection in it.
+
+**A room that is meant to be dark goes black once its leaks are shut.** The sleeping suite had been lit, without anybody knowing, by its neighbours' lamps
+through the walls (`--part=lamps`); with those stopped, half of its antechamber was 0. Do not raise the ambient (it greys the whole room and the blades of sun
+lose what they are bright against) and do not hang a lamp nobody can see: open the eye. `"eye": 1.6` in the zone's spec multiplies the exposure of every room of it,
+and it closes to 1.0 as the lamps come up, as a visitor's would. A box of air with an `exp` of its own (`airs`) needs the factor too, or the change does nothing there.

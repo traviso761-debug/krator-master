@@ -1458,6 +1458,7 @@ static func _passage(c: Dictionary) -> void:
 		return
 	# (at the head of it, before the jib door, a lamp of the house's own: whoever carries a tray has light to turn the handle by)
 	k.put(Parts.bowl(k, 0.24, 0.10), k.at(Vector3(-7.0 * m, h - 0.02, -3.20)))
+	k.shadeless(Parts.bowl(k, 0.24, 0.10))      # (its lamp hangs below it, clear of the glass: the rim drew a dotted ring on the ceiling)
 	z.call("omni", Vector3(-7.0 * m, h - 0.46, -3.20), Color(1.0, 0.82, 0.56), 1.0, 6.0, {"att": 1.0, "fog": 0.3, "spec": 0.12, "shadow": true, "cube": true, "size": 0.05, "name": "HeadLamp"})
 	_lamp_room(c, x1, x0, h, zb)
 	_b(c, "g.cyan", x0 - 0.012, 0.30, -44.0, x0, 0.345, -36.4, 0.0, "e")
