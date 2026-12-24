@@ -126,8 +126,8 @@ const TEAM_GOODS: Array[String] = ["bronze_ingots", "precision_parts", "lens_bla
 const TEAM_CRATE_GLB := "res://data/props/trade/container_slatted_crate.glb"
 const TEAM_CRATE_TARE_KG := 14.0
 const TEAM_LOAD_SHARE := 0.55              # of what the two can lift: they have a stair to climb with it
-const TEAM_STAND_OFF := 0.30               # how far from the crate's end each stands
-const TEAM_GRIP_H := 0.92                  # how high its handholds ride: hip height
+const TEAM_STAND_OFF := [0.38, 0.30]       # how far from the crate's end the mate stands, with it before her, and the lead, with it behind her
+const TEAM_GRIP_H := 1.02                  # how high its handholds ride: at the waist, where her arms reach them
 const TEAM_LIFT_MIN := 0.05                # sim minutes the two stand with their hands on it as it comes up
 ## the porters' dock, where they wait when there is nothing to carry, and how long a cart stands to be unloaded
 const DOCK := "sw_mesa_cliff_vault"
@@ -2528,7 +2528,7 @@ func _end_team(lead: Dictionary) -> void:
 	lead["team_mate"] = -1
 
 
-## a team's crate drawn where it is: between its carriers at hip height while they walk, set down beside the lead when
+## a team's crate drawn where it is: between its carriers at the waist while they walk, set down beside the lead when
 ## they stand; hidden far from the viewer
 func _update_team_crates(viewer_pos: Vector3, dt: float) -> void:
 	for th_v: Variant in team_hauls:
@@ -2615,7 +2615,7 @@ func _team_pose(th: Dictionary) -> Dictionary:
 	var lp: Vector3 = la["pos"]
 	var grip_y: float = minf(half.y * 2.0, 0.78) * 0.86
 	var carried: bool = bool(th.get("carried", false))
-	var base: Vector3 = lp - fwd * (len_h + TEAM_STAND_OFF)
+	var base: Vector3 = lp - fwd * (len_h + TEAM_STAND_OFF[1])
 	base.y = (lp.y + float((ma["pos"] as Vector3).y)) * 0.5 + clampf(TEAM_GRIP_H - grip_y, 0.05, 0.6) * smoothstep(0.0, 1.0, float(th.get("up", 0.0)))
 	return {"center": base, "yaw": yw + (PI * 0.5 if long_x else 0.0), "carried": carried, "fwd": fwd, "left": left, "len": len_h, "wid": wid_h, "grip_y": grip_y}
 
@@ -7938,7 +7938,7 @@ func _evaluate_all_poses(motion_min: float) -> void:
 			th["synced"] = true
 		var tp: Dictionary = _team_pose(th)
 		var lp_t: Vector3 = la["pos"]
-		var rear: Vector3 = lp_t - (tp["fwd"] as Vector3) * ((float(tp["len"]) + TEAM_STAND_OFF) * 2.0)
+		var rear: Vector3 = lp_t - (tp["fwd"] as Vector3) * (float(tp["len"]) * 2.0 + TEAM_STAND_OFF[0] + TEAM_STAND_OFF[1])
 		var hands_on_at: float = float(th["depart"]) - TEAM_LIFT_MIN
 		ma["hidden"] = bool(la["hidden"])
 		if motion_min < hands_on_at:

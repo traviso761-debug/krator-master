@@ -3,8 +3,8 @@ extends RefCounted
 ##
 ## The captured carrying walk (walk_carry) is a shuffle: six small steps in six and a half seconds, a third of a metre a second. At the
 ## pace a porter goes at it would have to run four times as fast. So there is a second one for a walker's pace, walk_laden: the hips and
-## the legs of `walk` under the back, the head and the arms of walk_carry. Which of the two a carrier takes goes by the speed
-## (KCharStride.gait); who asks for walk_carry need not know.
+## the legs of `walk` under the back, the head and the arms of walk_carry, its steps shorter and lower: the load hangs where the knees
+## would come up. Which of the two a carrier takes goes by the speed (KCharStride.gait); who asks for walk_carry need not know.
 ##
 ## The load stays where the captured clip holds it: the lowest joint of the spine keeps its turn in the figure's own space whatever the
 ## hips under it do, and every joint above it its own turn. The two clips go step for step: at any share of their length the same foot is
@@ -19,6 +19,11 @@ const LEGS := ["Hips", "LeftUpLeg", "LeftLeg", "LeftFoot", "LeftToeBase", "Right
 # how much of the captured swing of the trunk and the arms is left. A porter's strides come 1.7 times as fast as the shuffle's: swung a
 # third as far, the load pulls at him no harder
 const SWING := 0.35
+# the steps are so much of the walk's steps long, the foot rolls so much of its roll from heel to toe, and it swings no higher than so many
+# metres (near the floor it clears as much as in the walk)
+const LONG := 0.75
+const ROLL := 0.5
+const HIGH := 0.15
 
 
 ## the walks with a load added to a body's clips, once those they are made of are in it
@@ -91,9 +96,58 @@ static func _made(legs: Animation, load: Animation, strides: int, sk: Skeleton3D
 			if bone == "Spine":
 				q = (legs.track_get_key_value(hips, (k + first) % n) as Quaternion).inverse() * q
 			out.track_insert_key(to, legs.length * k / n, q.normalized())
+	_step_short(out, sk)
 	if legs.has_meta(KCharTread.MENDED):
 		out.set_meta(KCharTread.MENDED, true)
 	return out
+
+
+# a walk's steps made shorter and lower (LONG, ROLL, HIGH), the legs solved again to them. The point a foot turns on, its heel or its
+# toes' joint, still goes back at one speed all the while it is on the floor. The hips go up and down by the square of a step's length, as
+# they do in walking, and ride as high as the legs under them reach: legs that need not bend keep the knees back, and the load goes level
+static func _step_short(a: Animation, sk: Skeleton3D) -> void:
+	var legs := KCharTread._legs(a, sk)
+	var place := a.find_track(NodePath("Skeleton3D:Hips"), Animation.TYPE_POSITION_3D)
+	if legs.is_empty():
+		return
+	var n := legs[0].hip.size()
+	var mean := 0.0
+	for k in n:
+		mean += (a.track_get_key_value(place, k) as Vector3).y / n
+	var drop := PackedFloat32Array()
+	for k in n:
+		drop.append(((a.track_get_key_value(place, k) as Vector3).y - mean) * (1.0 - LONG * LONG))
+	for g in legs:
+		var mid := 0.0
+		for k in n:
+			mid += g.hip[k].z / n
+		g.clear.resize(n)
+		for k in n:
+			var foot := g.foot[k]
+			var up := KCharTread._pitch(foot)
+			var turns_on := g.heel if up > 0.0 else g.joint
+			var side := (foot * Vector3.RIGHT).normalized()
+			var flat := Quaternion(side, deg_to_rad(up)) * foot * turns_on
+			var stands := g.ankle[k] + foot * turns_on - flat     # (where the ankle is with the foot laid flat about that point)
+			var high := g.ankle[k].y + g.lowest(foot, g.toes[k])
+			g.bears.append(1.0 if high < 0.01 else 0.0)
+			g.ahead.append(KCharTread._ahead(foot))
+			g.foot[k] = Quaternion(side, deg_to_rad(up * (1.0 - ROLL))) * foot
+			g.toes[k] = Quaternion((g.toes[k] * Vector3.RIGHT).normalized(), deg_to_rad(KCharTread._pitch(g.toes[k]) * (1.0 - ROLL))) * g.toes[k]
+			var at := stands + flat - g.foot[k] * turns_on
+			at.z += (mid - stands.z) * (1.0 - LONG)
+			at.y = high / (1.0 + maxf(high, 0.0) / HIGH) - g.lowest(g.foot[k], g.toes[k])
+			g.to.append(at)
+	var spare := INF                             # what the leg that has the farthest to reach has to spare
+	for k in n:
+		for g in legs:
+			if g.bears[k] > 0.0:
+				var by := g.to[k] - g.hip[k]
+				spare = minf(spare, by.y + drop[k] + sqrt(maxf(0.0, g.reach * g.reach - by.x * by.x - by.z * by.z)))
+	if spare < INF:
+		for k in n:
+			drop[k] -= spare
+	KCharTread._solve(a, legs, drop)
 
 
 # the key of the walk at which the captured clip begins, so that the same foot is ahead in both all through; -1 if they cannot be told

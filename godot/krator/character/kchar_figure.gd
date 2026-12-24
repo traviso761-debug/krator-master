@@ -2944,6 +2944,8 @@ var hands_on := {}                       # "R" / "L" -> Vector3 (world)
 var hands_short := {"R": 0.0, "L": 0.0}
 var _hands_w := {"R": 0.0, "L": 0.0}
 var _hands_at := {}
+var _hands_bow := Quaternion()           # how far the trunk has come round to them (_hands_lean),
+var _hands_spare := 0.0                  # and what the arms have had to spare since, at the least
 
 
 ## the trunk turned about the vertical by `rad` (positive: the left shoulder forward), over the clip's pose, spread over
@@ -3020,7 +3022,7 @@ func _hands_on(dt: float) -> void:
 		_hands_w[side0] = move_toward(float(_hands_w[side0]), 1.0 if want else 0.0, dt / HANDS_EASE)
 		if want:
 			_hands_at[side0] = hands_on[side0]
-	_hands_lean(to_skel)
+	_hands_lean(to_skel, dt)
 	for side in ["R", "L"]:
 		if not skel["hands"].has(side) or not skel["hands"][side].has("arm"):
 			continue
@@ -3037,55 +3039,79 @@ func _hands_on(dt: float) -> void:
 
 
 ## the trunk comes round to the hands: where a hold is farther from its shoulder than the arm is long (a clip that walks
-## leaning back, its shoulders up, with the hold at the hips), the lowest joint of the spine turns, about the axis that
-## swings that shoulder toward its hold, until the arm reaches with a little bend left in the elbow, or by HANDS_LEAN_MAX
-## at most. Nothing where both arms reach as the clip has them.
+## leaning back, its shoulders up, with the hold at the hips), the lowest joint of the spine turns until the arms reach
+## with a little bend left in the elbow, or by HANDS_LEAN_MAX at most. It is the smallest turn that does for both arms at
+## once: a load before her bends her forward. (Turned for the arm that was farther off, and then for the other, she tipped
+## from one side to the other, by thirty degrees between two frames, and neither hand got there.) Nothing where both arms
+## reach as the clip has them.
+## The shoulders go up and down with every step and the load does not: she stays bowed as far as the top of the step asks,
+## and the elbows take up the rest. (Bowed anew each frame, by what that frame asked, she nodded at every step.) She comes
+## up again by what the arms have to spare at the top of the step too.
 const HANDS_LEAN_MAX := 0.7
 const HANDS_REACH := 0.985
+const HANDS_BOW := 4.0                   # how fast she bows, and how fast she comes up once her hands are her own, radians a second
+const HANDS_RISE := 160.0                # and with a load, times the square of the metres the arms have had to spare: soon after
+                                         # it is up, and hardly at all in the time of one step
+const HANDS_FORGET := 0.06               # how fast it is forgotten that they had less to spare, metres a second
 
 
-func _hands_lean(to_skel: Transform3D) -> void:
+func _hands_lean(to_skel: Transform3D, dt: float) -> void:
 	var sp := skeleton.find_bone("Spine")
 	if sp < 0:
 		return
-	var total := 0.0
-	for _it in range(6):
-		var worst := 0.0
-		var s_w := Vector3.ZERO
-		var t_w := Vector3.ZERO
+	_turn(sp, _hands_bow)
+	var left := HANDS_BOW * dt
+	for it in range(6):
+		var P := _gp(sp).origin
+		var short: Array[float] = []             # how far each arm falls short of its hold (below 0: what it has to spare),
+		var by: Array[Vector3] = []              # and how much nearer its hold a turn about each axis brings its shoulder
 		for side in ["R", "L"]:
-			if not skel["hands"].has(side) or not skel["hands"][side].has("arm") or not _hands_at.has(side):
-				continue
-			var w := smoothstep(0.0, 1.0, float(_hands_w[side]))
-			if w <= 0.0:
+			if not hands_on.has(side) or not skel["hands"].has(side) or not skel["hands"][side].has("arm"):
 				continue
 			var arm: Array = skel["hands"][side]["arm"]
 			var S := _gp(int(arm[0])).origin
 			var E := _gp(int(arm[1])).origin
 			var reach := (S.distance_to(E) + E.distance_to(_gp(int(arm[2])).origin)) * HANDS_REACH
-			var target: Vector3 = to_skel * (_hands_at[side] as Vector3)
-			var short := (S.distance_to(target) - reach) * w
-			if short > worst:
-				worst = short
-				s_w = S
-				t_w = target
-		if worst <= 0.002:
+			var target: Vector3 = to_skel * (hands_on[side] as Vector3)
+			short.append(S.distance_to(target) - reach)
+			by.append((S - P).cross((target - S).normalized()))
+		var bowed := _hands_bow.get_angle()
+		if it == 0:
+			_hands_spare = 0.0 if short.is_empty() else clampf(-float(short.max()), 0.0, _hands_spare + HANDS_FORGET * dt)
+		if short.is_empty() or short.max() <= 0.0:
+			if it == 0 and bowed > 0.0:
+				var up := HANDS_BOW if short.is_empty() else HANDS_RISE * _hands_spare * _hands_spare
+				_hands_bow = _hands_bow.slerp(Quaternion(), minf(1.0, up * dt / bowed))
 			break
-		var P := _gp(sp).origin
-		var a := s_w - P
-		var axis := a.cross(t_w - P)
-		if axis.length_squared() < 1e-10:
-			break
-		axis = axis.normalized()
-		# how much nearer its hold a small turn brings the shoulder: the part of its swing that lies along the way to the hold
-		var gain := axis.cross(a).dot((t_w - s_w).normalized())
-		if gain < 0.02:
-			break
-		var ang := minf(worst / gain, HANDS_LEAN_MAX - total)
+		var turn := _least_turn(short, by)
+		var ang := minf(turn.length(), minf(left, HANDS_LEAN_MAX - bowed))
 		if ang <= 1e-4:
 			break
-		_turn(sp, Quaternion(axis, ang))
-		total += ang
+		var q := Quaternion(turn.normalized(), ang)
+		_turn(sp, q)
+		_hands_bow = (q * _hands_bow).normalized()
+		left -= ang
+
+
+## the smallest turn (its axis, as long as its angle) that brings every shoulder nearer its hold by at least what it is
+## short of it: by the one arm's need if that does for the other too, or by both together
+static func _least_turn(short: Array[float], by: Array[Vector3]) -> Vector3:
+	for i in short.size():
+		var g := by[i].length_squared()
+		if short[i] <= 0.0 or g < 4e-4:          # (a shoulder right over its hold: no turn brings it nearer)
+			continue
+		var turn := by[i] * (short[i] / g)
+		if short.size() < 2 or by[1 - i].length_squared() < 4e-4 or by[1 - i].dot(turn) >= short[1 - i]:
+			return turn
+	if short.size() < 2:
+		return Vector3.ZERO
+	var a := by[0].length_squared()
+	var b := by[0].dot(by[1])
+	var c := by[1].length_squared()
+	var det := a * c - b * b
+	if det < 1e-3 * a * c or a < 4e-4 or c < 4e-4:
+		return Vector3.ZERO                       # (the one's gain is the other's loss)
+	return by[0] * ((short[0] * c - short[1] * b) / det) + by[1] * ((short[1] * a - short[0] * b) / det)
 
 
 # ---- the eyes left clear ----

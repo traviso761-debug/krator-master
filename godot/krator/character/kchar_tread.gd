@@ -80,6 +80,7 @@ class Leg:
 	var reach := 0.0                         # the longest the leg is to be, hip to ankle, metres
 	var stood := 0.0                         # how high over the floor the clip has the sole, once it is flat
 	var on := 0.0                            # how far ahead of there the foot is set down, metres
+	var to: PackedVector3Array               # where the ankle is to be, key by key, if somebody has settled that already (kchar_laden.gd)
 
 	# how far under the ankle the sole's lowest point is (the toes' end apart)
 	func lowest(f: Quaternion, t: Quaternion) -> float:
@@ -467,8 +468,12 @@ static func _solve(a: Animation, legs: Array[Leg], drop: PackedFloat32Array) -> 
 			var hip := g.hip[k] + down
 			var knee := g.knee[k] + down
 			var ankle := g.ankle[k] + down
-			var to := ankle.lerp(g.set_down(k, g.foot[k], g.toes[k], g.pitch[k]), g.bears[k])
-			to.y = maxf(to.y, g.clear[k] - g.lowest(g.foot[k], g.toes[k]))
+			var to: Vector3
+			if g.to.is_empty():
+				to = ankle.lerp(g.set_down(k, g.foot[k], g.toes[k], g.pitch[k]), g.bears[k])
+				to.y = maxf(to.y, g.clear[k] - g.lowest(g.foot[k], g.toes[k]))
+			else:
+				to = g.to[k]
 			var long := clampf(hip.distance_to(to), absf(g.thigh_long - g.shin_long) + 0.001, (g.thigh_long + g.shin_long) * 0.9985)
 			var way := (to - hip).normalized()
 			to = hip + way * long

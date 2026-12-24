@@ -2,7 +2,8 @@ extends "res://tests/character/walker_feet_test.gd"
 # The feet of those who carry loads, and of a town's people, hold the ground they are moved over: the party's haulers and the one
 # between a cart's shafts (krator/party/kparty.gd), the crowd's walkers and haulers in each of the ways it steps them
 # (krator/sim_crowd.gd), the bearers of a palanquin and Skywatch's people with its carts. Measured as walker_feet_test.gd measures the
-# player's: how far the foot that bears moves over the floor, step by step, on the skeleton as posed.
+# player's: how far the foot that bears moves over the floor, step by step, on the skeleton as posed. And the walk fits the load: the
+# legs of two with a crate between them stay out of it, their hands on it and their backs still.
 #   python tools/harness.py lock --lane auto --stall 60 --desc "carriers' feet" -- godot --headless --path godot --script res://tests/character/carrier_feet_test.gd
 const KParty := preload("res://krator/party/kparty.gd")
 const SkywatchSim := preload("res://skywatch/sw_sim_layer.gd")
@@ -12,6 +13,8 @@ const HEAVY := 5.2                         # and those whose load slows them to 
 # the towns' paces, metres a second: step_crowd's slowest walker, town.walk_ms (KGamePace), Girder's and Mav's Refuge's
 const TOWN := [1.24, 1.43, 1.65]
 const HAUL := [1.35, 1.65]                 # and their porters with a load, and their people hauling
+const CRATE := Vector3(0.38, 0.36, 0.46)   # half of data/props/trade/container_slatted_crate.glb, the crate the party's yard and Skywatch have
+const LEG := 0.06                          # metres from the middle of a leg to its front, or its back
 
 
 func _run() -> void:
@@ -23,6 +26,7 @@ func _run() -> void:
 		walked += 1
 		_load(who[0], who[1])
 		_hauls(who[0], who[1])
+		_clear(who[0], who[1])
 		_cart(who[0], who[1])
 		_points(who[0], who[1])
 		_pool(who[0], who[1])
@@ -83,7 +87,7 @@ func _party_of(sexes: Array) -> Node3D:
 
 # a crate of `kg` lifted by those of the party and carried off along +Z
 func _lifted(party: Node3D, kg: float) -> bool:
-	var id: String = party.add_haulable(Node3D.new(), Vector3.ZERO, "a crate", kg, Vector3(0.3, 0.25, 0.4))
+	var id: String = party.add_haulable(Node3D.new(), Vector3.ZERO, "a crate", kg, CRATE)
 	var asked: Dictionary = party.order_interact(id, party.members, true)
 	for i in 400:
 		party.step(DT)
@@ -113,6 +117,50 @@ func _hauls(who: String, g: String) -> void:
 	else:
 		ok("two of the party lift a coffer", false)
 	pair.queue_free()
+
+
+# the shoulders go up and down with every step and the crate between the two does not: it is their elbows that give, not their backs
+func _clear(who: String, g: String) -> void:
+	var party := _party_of([g, g])
+	if not _lifted(party, KParty.KInventory.lift_cap_kg(party.members[0].strength)):
+		ok("two of the party lift a crate", false)
+		return
+	for i in 180:                              # (they straighten up once it is off the ground)
+		party.step(DT)
+	var crate: Dictionary = party.things[party.hauls[0]["thing"]]
+	var room := [INF, INF]                     # from each one's legs to the crate's end, metres
+	var short := [0.0, 0.0]
+	var least := [Vector2.INF, Vector2.INF]    # how far each back is tipped, sideways and forward, degrees
+	var most := [-Vector2.INF, -Vector2.INF]
+	var jerk := [0.0, 0.0]
+	var was := [Vector2.INF, Vector2.INF]
+	for i in int(HEAVY / DT):
+		party.step(DT)
+		for k in 2:
+			var fig: KCharFigure = party.members[k].fig
+			var sk := fig.skeleton
+			for side: String in ["Left", "Right"]:
+				var at := []
+				for joint: String in ["UpLeg", "Leg", "Foot"]:
+					at.append(sk.global_transform * sk.get_bone_global_pose(sk.find_bone(side + joint)).origin - (crate["pos"] as Vector3))
+				for s in 16:
+					var p: Vector3 = (at[0] as Vector3).lerp(at[1], s / 8.0) if s < 8 else (at[1] as Vector3).lerp(at[2], s / 8.0 - 1.0)
+					if p.y > 0.0 and p.y < CRATE.y * 2.0:
+						room[k] = minf(room[k], absf(p.z) - LEG - CRATE.z)
+			var back := sk.get_bone_global_pose(sk.find_bone("Neck")).origin - sk.get_bone_global_pose(sk.find_bone("Spine")).origin
+			var tip := Vector2(rad_to_deg(atan2(back.x, back.y)), rad_to_deg(atan2(back.z, back.y)))
+			least[k] = (least[k] as Vector2).min(tip)
+			most[k] = (most[k] as Vector2).max(tip)
+			jerk[k] = maxf(jerk[k], (tip - (was[k] as Vector2)).length() if i > 0 else 0.0)
+			was[k] = tip
+			short[k] = maxf(short[k], maxf(fig.hands_short["R"], fig.hands_short["L"]))
+	for k in 2:
+		var one := "%s of two with a crate between them, the one %s" % [who, ["behind", "before"][k]]
+		var sway: Vector2 = most[k] - least[k]
+		ok("%s: the legs stay out of it" % one, room[k] > 0.0, "%.1f cm to spare" % (room[k] * 100.0))
+		ok("%s: the hands on it, the back still" % one, short[k] < 0.01 and sway[sway.max_axis_index()] < 10.0 and jerk[k] < 3.0,
+			"a hand %.0f mm off; the back %.1f to %.1f degrees forward, %.1f to %.1f sideways, %.1f between two frames" % [short[k] * 1000.0, least[k].y, most[k].y, least[k].x, most[k].x, jerk[k]])
+	party.queue_free()
 
 
 func _cart(who: String, g: String) -> void:
@@ -196,7 +244,7 @@ func _pool(who: String, g: String) -> void:
 		for v: float in HAUL:
 			_holds("%s of a town, hauling (%s)" % [who, clip], _walk(fig, go.call(v, clip, 12.0), STRIDES))
 	(e["actor"] as Node3D).scale = Vector3(1.35, 1.36, 1.35)     # Skywatch's sasquatch
-	_holds("%s of a town, a third larger" % who, _walk(fig, go.call(1.33, "walk", 12.0), STRIDES), 1.35)
+	_holds("%s of a town, a third larger" % who, _walk(fig, go.call(1.33, "walk", 12.0), STRIDES * 1.35), 1.35)
 	(e["actor"] as Node3D).scale = Vector3.ONE
 	# farther off the pose is taken a few times a second, so there the clip is held to the ground covered
 	for off: float in [30.0, 55.0]:

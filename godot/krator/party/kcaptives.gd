@@ -263,7 +263,7 @@ func _carry(m: Node3D, id: String, carriers: Array, to: String) -> Dictionary:
 	proxy.position = at
 	proxy.rotation.y = yaw
 	tb.merge({"kind": "haul", "node": proxy, "pos": at, "yaw": yaw, "fixed": false, "half": Vector3(0.9, 0.3, 0.3), "mass_kg": kg, "tare_kg": kg,
-		"ease": CARRY_EASE, "store_inv": tb.get("inv")}, true)
+		"ease": CARRY_EASE, "store_inv": tb.get("inv"), "stand_off": [0.30, 0.30]}, true)      # (no crate before her knees: she stands nearer)
 	tb.erase("inv")
 	var res: Dictionary = party.call("order_interact", id, carriers, true)
 	if not bool(res.get("ok", false)):
