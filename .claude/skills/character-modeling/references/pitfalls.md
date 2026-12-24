@@ -315,6 +315,12 @@ area you are about to change.
   body weights) tilts with the clip's lean: a back panel sank into the buttocks, a cloak's front stood out like a shelf.
   Below the hips: placed by the hips, heading only. Above them, loose cloth: its fitted shape from its top point,
   heading only; stiff mantles that lie on the body keep following it.
+- **A long garment on one who sits on the ground is laid, not hung** (`KCharSit.lay`, Godot): the hips tip back there,
+  and strands aimed with them all go forward and down through the floor; let fall onto it they sagged and trembled. Take
+  a strand's bearing from `p`, its own shape: `rest` is bent for the posture that plays. The cloth past a joint is stiff
+  on it: joints set closer together do not shorten it. A hand on a lap goes up by the cloth that is laid under it.
+- **The trouser squeeze pulls a flap to the legs** (`kc_push`: a legs garment under a loose top), so a back flap laid out
+  behind came out as spikes: leave it where it is sat on.
 - **A pauldron (an arc round the arm) on the wrong side of one arm** → a frame chosen from the arm's direction is not
   mirror-symmetric; centre the arc on the side facing up.
 - **Painted round things in a stretched cell** (buttons in a 3 x 7 cm cell) come out oval: draw them round in metres.
@@ -456,6 +462,15 @@ area you are about to change.
   joint not in `LOOSE` adds it there, and one that moves a joint files it in `_shifted`.
 - **Never read a joint's scale back to write it again**: a rounding error a step grew into a head 18 m off (`KRagdoll`,
   a body left lying in a ruin). Keep the size it began with.
+- **A seated clip sits on its actor's seat, and its name does not say on what**: `sit_floor` is a *chair's* (on the
+  ground the seat hangs 40 cm up), `sit_crosslegged` is the ground's (the knees 7 cm in it), `ual_sit` a stool's, up on
+  its toes and looking up; and a tall or a short build is 10 to 15 cm off again. One sat down on a thing goes through
+  `fig.sits_on(clip, high, back, room)` (`kchar_sit.gd`), which brings the seat, legs, feet and hands onto what is there.
+  Measure the skin against the thing itself (`tests/captive_seat_test.gd`) before believing a clip's name.
+- **A clip's pelvis may be turned 40 degrees from its chest and its knees** (`sit_crosslegged`): what is narrow and hangs
+  before or behind (an apron, a cloak) goes with the chest, what goes all round with the pelvis.
+- **What no clip moves (a second pair of arms, a beast's legs) has no pose of the clip's to turn from**: a pass that
+  moves it gives it a pose of its own, after the pass that sets it (`bring_own`).
 - **A clip's frame put on the bones by hand is the bare clip**: no pass has run (the posture, the hips of its build, the
   arms out of the trunk, the cloth, the eyes), and what is aimed on top of it goes where that pose leads. A captive out
   cold had the head bent over the back, or in the trunk, and the coat hung straight as on one who stands. One held still
