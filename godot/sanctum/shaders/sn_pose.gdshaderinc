@@ -47,3 +47,13 @@ void pose(inout vec3 v, inout vec3 n, vec4 how, vec3 v_sat, vec3 v_knelt, vec3 n
 	v.z = q.y;
 	n.yz = turn(n.yz, lean);
 }
+
+// it hangs, and there is somebody breathing in it. v: the posed place of the thread that lies at v0 on one who stands; o: where the figure is;
+// give: how far its hem may swing; t: TIME
+void sway(inout vec3 v, vec3 v0, vec3 o, float walk, float give, float t) {
+	float ph = walk > 0.001 ? 0.0 : o.x * 1.7 + o.z * 2.3;
+	float hang = clamp(1.0 - v0.y, 0.0, 1.0);
+	v.xz += vec2(sin(t * 0.9 + ph + v0.z * 5.0), cos(t * 0.7 + ph * 1.3 + v0.x * 5.0)) * give * hang * hang * (1.0 + walk);
+	v.xz += vec2(sin(t * 0.33 + ph), cos(t * 0.27 + ph)) * 0.006 * v0.y * (1.0 - walk);
+	v.z += 0.004 * sin(t * 1.35 + ph) * smoothstep(1.05, 1.3, v0.y) * smoothstep(1.5, 1.35, v0.y);
+}

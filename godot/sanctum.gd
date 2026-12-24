@@ -22,6 +22,7 @@ const SimLayer := preload("res://sanctum/sn_sim_layer.gd")
 const Folk := preload("res://sanctum/sn_folk.gd")
 const Smooth := preload("res://sanctum/sn_smooth.gd")
 const SnWalker := preload("res://sanctum/sn_walker.gd")
+const Touch := preload("res://sanctum/sn_touch.gd")
 const PROMPT := preload("res://krator/interact_prompt.gd")
 
 const BUILDERS := {
@@ -70,6 +71,7 @@ var _lean := {}                 # an eye that has gone out over a rail: {eye, fr
 var sim: Node3D = null           # the residents (sanctum/sn_sim_layer.gd), and who draws them
 var folk: Node3D = null
 var audio: Node3D = null         # what is heard (sanctum/sn_audio.gd)
+var touch: Node3D = null         # what a hand can do: [E], [Alt], [Ctrl], the bag, what is read (sanctum/sn_touch.gd)
 var sim_day := float(Plan.DAY)   # the residents' clock: it runs at the game's pace (KGamePace) from ten in the morning. The LIGHT of
 var sim_hour := 10.0             # a zone is the hour the zone was drawn for (Plan.ZONES) and does not move
 var _view: ShaderMaterial = null
@@ -118,10 +120,13 @@ func _ready() -> void:
 	add_child(hud)
 	_setup_title()
 	_setup_view()
-	picker.add("sanctum", _uses_provider)
 	audio = Audio.new()
 	add_child(audio)
 	audio.call("setup", self)
+	touch = Touch.new()
+	add_child(touch)
+	touch.call("setup", self)
+	picker.add("sanctum", func(c: Dictionary) -> Array: return touch.call("offers", c))
 	var first: Array = _start()
 	_place_walker((first[0] as Vector3).x, (first[0] as Vector3).z, (first[0] as Vector3).y)
 	safe = first[0]
@@ -160,9 +165,13 @@ func _build_zones() -> void:
 		for key: String in km.get("KEYS", []):
 			if not keys.has(key):
 				keys.append(key)
+	for key: String in Touch.Goods.KEYS:
+		if not keys.has(key):
+			keys.append(key)
 	var t0 := Time.get_ticks_msec()
 	mats.call("load_all", keys)
 	mats.call("common")
+	Touch.Goods.materials(mats)
 	for id: String in scripts:
 		mats.set("who", id)
 		scripts[id].call("materials", mats)
@@ -178,6 +187,7 @@ func _build_zones() -> void:
 		z.call("setup", id, frames[id], mats, self, 1 + ORDER.find(id))
 		interiors_root.add_child(z)
 		scripts[id].call("build", z)
+		Touch.furnish(z)
 		built[id] = [z, Time.get_ticks_msec() - t1]
 		for q: Dictionary in (z.get("props") as Array):
 			want_props[q["key"]] = true
@@ -661,6 +671,8 @@ func _enter(id: String, now := false) -> void:
 	_set_air(sp, 1.0 if now else 0.0)
 	if audio != null:
 		audio.call("enter", id)
+	if touch != null:
+		touch.call("entered", id)
 	if not _seen.has(id):
 		_seen[id] = true
 		_show_title(str(sp.get("title", id)), str(sp.get("sub", "")))
@@ -843,7 +855,7 @@ func _process(dt: float) -> void:
 	_tick_sim(dt)
 	_tick_body(dt)
 	_tick_own(dt)
-	_tick_prompt()
+	_tick_prompt(dt)
 	_tick_title(dt)
 	_tick_probes(eye)
 	if _rest > 0:
@@ -1067,6 +1079,8 @@ func _on_batch_hook(j: Dictionary) -> void:
 			for q: String in ["ticks", "pticks"]:
 				for c: Callable in ((zones[active] as Node3D).get(q) as Array):
 					c.call(0.05)
+	if touch != null:
+		touch.call("batch", j, active)
 
 
 ## (a batch's "do") the Balconies: a paper bird in the air before one, let go so many seconds ago
@@ -1294,8 +1308,11 @@ func stand(zone: String, lp: Vector3, lyaw := 0.0) -> void:
 	_enter(_zone_at(g + Vector3(0, 1.0, 0)), true)
 
 
+## what is said. What the key's own act says stays until one has done with it; what happens by itself passes
 func toast(a: String, b: String, secs := 6.0) -> void:
-	if hud != null:
+	if touch != null and bool(touch.get("acting")):
+		(touch.get("rd") as CanvasLayer).call("observe", a, b)
+	elif hud != null:
 		hud.call("show_toast", a, b, secs)
 
 
@@ -1314,30 +1331,6 @@ func sees(v: Vector3, p: Vector3, wide := 1.0) -> bool:
 	return false
 
 
-func _uses_provider(c: Dictionary) -> Array:
-	var out: Array = []
-	var v: Vector3 = c["viewer"]
-	for id: String in zones:
-		var z: Node3D = zones[id]
-		if not z.visible:
-			continue
-		for u: Dictionary in (z.get("uses") as Array):
-			if u.get("off", false) or (u.has("until") and bool((u["until"] as Callable).call())):
-				continue
-			var p := z.transform * (u["p"] as Vector3)
-			if absf(p.y - v.y) > 3.0:
-				continue
-			var f := KInteract.facing(c, p)
-			if f.x > float(u["reach"]) or (f.y < 0.1 and f.x > 1.2) or not sees(cam.global_position, p, u.get("wide", 1.0)):
-				continue
-			out.append(KInteract.cand("use", KInteract.score(f.x, f.y, 1.15), str(u["prompt"]), str(u["sub"]), u["act"]))
-	if folk != null and out.is_empty():
-		var who: Dictionary = folk.call("facing", cam.global_position, -cam.global_transform.basis.z)
-		if not who.is_empty():
-			out.append(KInteract.cand("talk", 0.6, "Speak", str(who["says"]), func(_c: Variant = null) -> void: _speak(who)))
-	return out
-
-
 ## a word with a resident: they turn, they bow, and they say what one says
 func _speak(who: Dictionary) -> void:
 	who["greet"] = float(sim.get("clock_min")) + 5.0 * KGamePace.game_min_per_s()
@@ -1345,24 +1338,19 @@ func _speak(who: Dictionary) -> void:
 	toast(str(d[0]), str(d[1]), 6.0)
 
 
-func _tick_prompt() -> void:
-	if hud == null:
+func _tick_prompt(dt: float) -> void:
+	if hud == null or touch == null:
 		return
 	hud.set("suppressed", not _batch_jobs.is_empty() or _shot_path != "")
-	var fwd := -cam.global_transform.basis.z
-	ctx_now = KInteract.ctx(cam.global_position - Vector3(0, 1.62, 0), fwd, {}, {"hud": hud, "host": self})
-	var b := picker.pick(ctx_now) if walk_mode else {}
-	if b.is_empty():
-		hud.call("set_prompt", "")
-	else:
-		hud.call("set_prompt", str(b["prompt"]), str(b["sub"]), KInput.glyph("k_interact"))
+	ctx_now = KInteract.ctx(cam.global_position - Vector3(0, 1.62, 0), -cam.global_transform.basis.z, {}, {"hud": hud, "host": self})
+	touch.call("step", dt, ctx_now, walk_mode and not _ride.has("t"), hud)
 
 
 func _unhandled_input(ev: InputEvent) -> void:
+	if touch != null and bool(touch.call("input", ev, walk_mode and not _ride.has("t"))):
+		get_viewport().set_input_as_handled()
+		return
 	super._unhandled_input(ev)
-	if ev is InputEventKey and (ev as InputEventKey).pressed and not (ev as InputEventKey).echo and walk_mode:
-		if (ev as InputEventKey).keycode == KEY_E:
-			picker.interact(ctx_now)
 
 
 func _setup_view() -> void:

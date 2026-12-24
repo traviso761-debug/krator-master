@@ -1,0 +1,428 @@
+extends Node3D
+## WHAT A HAND CAN DO HERE (2026-12-24): the interface of the Sanctum, for one visitor. The key the host's map calls k_interact ([E]) does the nearest
+## thing one faces (KInteract); with k_reveal ([Alt]) held everything it works on is outlined, with k_goods ([Ctrl]) held only what holds things and
+## what can be taken (krator/interact/khighlight.gd); what is looked at or read stays until one is done with it (krator/interact/kreading.gd); what is
+## taken goes into a bag like the party yard's, [I] (krator/items/kbag.gd), and the chests and drawers are the yard's (furniture_compartments.gd).
+## Everything a hand can do is a `use` of its zone (sn_zone.gd): the builders' own, and those this adds before the zones are finished:
+##   sn_lore.gd    what is looked at and read, and what the visitor makes of it
+##   sn_goods.gd   what can be taken, where it lies, and what stands here to be opened
+##   sn_things.gd  the shape of each, for its outline
+## A use may say: kind (use, read, look, talk, store, take; else from its first word), id, name (what it is called while Alt is held), shapes.
+
+const Things := preload("res://sanctum/sn_things.gd")
+const Lore := preload("res://sanctum/sn_lore.gd")
+const Goods := preload("res://sanctum/sn_goods.gd")
+const Folk := preload("res://sanctum/sn_folk.gd")
+const KHighlight := preload("res://krator/interact/khighlight.gd")
+const KReading := preload("res://krator/interact/kreading.gd")
+const KBag := preload("res://krator/items/kbag.gd")
+const KInventory := preload("res://krator/items/kinventory.gd")
+const KItems := preload("res://krator/items/kitems.gd")
+
+## of two things equally near, this much sooner (metres): what one has to look for goes before what one cannot miss
+const BIAS := {"take": -0.10, "store": -0.05, "use": 0.0, "read": 0.10, "talk": 0.0, "look": 0.40}
+const TALK_M := 11.0                   # as far off as people are outlined
+const TAKE_M := 22.0                   # and what can be taken
+const LEAVE_M := 2.6                   # from an open drawer it shuts itself
+
+var host: Node = null
+var hl: Node3D = null
+var rd: CanvasLayer = null
+var bag: CanvasLayer = null
+var inv: RefCounted = null
+var wood: Node = null                  # the drawers, lids and doors
+var acting := false                    # the key's own act is running: what it says is a caption, and stays
+var forced := ""                       # a picture's: "all" or "goods" as if that key were held
+var best := {}                         # what the key would do now
+var _by := ""                          # what opened the caption that is up
+var _open := {}                        # the use whose drawer is open
+var _boxes := {}                       # use id -> its box in the world
+var _flash := 0.0
+var _flash_what := ""
+var _ghosts := 0                       # frames since the zone was entered: its outlines are drawn ahead of the key
+var _ahead: Array = []
+
+
+# ------------------------------------------------------------------ before the zones are finished
+## a zone's notes, its chests and what lies about in it, as uses
+static func furnish(z: Node3D) -> void:
+	for q: Dictionary in Lore.of(str(z.get("id"))):
+		var o := {"kind": q["kind"], "id": q["id"], "name": q["name"], "reach": float(q.get("reach", 3.0)), "sub": str(q.get("sub", "")), "note": q}
+		for s: String in ["wide", "until", "r", "max", "only", "seek", "box", "flat"]:
+			if q.has(s):
+				o[s] = q[s]
+		z.call("use", q["p"], str(q["say"]), func(_c: Dictionary) -> bool:
+			((z.get("host") as Node).get("touch") as Node).call("tell", q)
+			return true, o)
+	Goods.furnish(z)
+
+
+func setup(p_host: Node) -> void:
+	host = p_host
+	name = "Touch"
+	KInput.ensure()
+	Goods.register(host.get("mats"))
+	rd = KReading.new()
+	add_child(rd)
+	rd.connect("opened", func(_t: String) -> void:
+		if rd.get("is_page"):
+			_sound("paper"))
+	var sim: Node = host.get("sim")
+	inv = sim.call("get_player_inv") if sim != null else KInventory.new(15.0)
+	for id: String in Goods.BROUGHT:
+		if int(inv.call("count", id)) == 0:
+			inv.call("add", id, 1)
+	bag = KBag.new()
+	add_child(bag)
+	bag.call("setup", inv, Lore.WHO)
+	bag.set("put", put_down)
+	bag.set("on_use", look_at_own)
+	bag.connect("said", func(why: String) -> void: host.call("toast", why, "", 3.0))
+	bag.connect("store_closed", func(_st: Dictionary) -> void: _shut())
+	wood = KratorFurnitureCompartments.new()
+	add_child(wood)
+	Goods.open_up(host.get("zones"), wood)
+	hl = KHighlight.new()
+	add_child(hl)
+	hl.call("family", "robe", load("res://sanctum/shaders/sn_hl_fill.gdshader"), load("res://sanctum/shaders/sn_hl_line.gdshader"))
+	hl.set("gain", func() -> float: return 1.0 / maxf(float(((host.get("sky") as Node).get("env") as Environment).tonemap_exposure), 0.01))
+	hl.set("sees", func(eye: Vector3, at: Vector3) -> bool: return bool(host.call("sees", eye, at, 1.4)))
+	hl.call("add", "things", _things)
+	hl.call("add", "people", _people)
+	var ui: Node = host.get("ui")
+	if ui != null:
+		for q: Array in [["sn_use", "Use, Read, Look At or Take What Is Before You", "k_interact", func() -> void: use()],
+			["sn_reveal", "Show What Can Be Used, Read or Spoken To (hold)", "k_reveal", func() -> void: flash("all")],
+			["sn_goods", "Show What Holds Things and What Can Be Taken (hold)", "k_goods", func() -> void: flash("goods")],
+			["sn_bag", "What You Carry", "k_bag", func() -> void: bag.call("toggle")]]:
+			ui.call("register_shortcut", q[0], "Settlement & Simulation", q[1], KInput.glyph(q[2], false), KEY_NONE, q[3], false, false)
+
+
+# ------------------------------------------------------------------ each frame, and the keys
+func step(dt: float, ctx: Dictionary, walking: bool, hud: CanvasLayer) -> void:
+	best = (host.get("picker") as RefCounted).call("pick", ctx) if walking else {}
+	var feet: Vector3 = ctx["viewer"]
+	rd.call("step", dt, feet)
+	if not _open.is_empty() and (_open["at"] as Vector3).distance_to(feet + Vector3(0, 1.0, 0)) > LEAVE_M:
+		bag.call("close_store")
+	var shown := {"p": "", "s": ""}
+	if _over():
+		shown = {"p": rd.call("prompt"), "s": ""}
+	elif not best.is_empty():
+		var u: Dictionary = best.get("u", {})
+		var open: bool = not _open.is_empty() and u.get("id", "-") == _open["id"]
+		shown = {"p": "Close" if open else str(best["prompt"]), "s": "" if open else str(best["sub"])}
+	hud.call("set_prompt", shown["p"], shown["s"], KInput.glyph("k_interact"))
+	_flash = maxf(0.0, _flash - dt)
+	var what: String = forced if forced != "" else (KHighlight.asked() if _flash <= 0.0 else _flash_what)
+	hl.set("focus", str(best.get("hl", "")))
+	hl.call("step", dt, ctx.merged({"eye": (host.get("cam") as Node3D).global_position}), what)
+	if not _ahead.is_empty():
+		if not bool(hl.call("prepare", _ahead)):
+			_ahead = []
+
+
+## the key belongs to what is open: a page always, a caption as long as one still faces what it is about (or nothing else)
+func _over() -> bool:
+	return bool(rd.call("open")) and (bool(rd.get("is_page")) or best.is_empty() or str(best.get("hl", "")) == _by)
+
+
+## what the key does
+func use() -> bool:
+	if _over():
+		return bool(rd.call("advance"))
+	if best.is_empty():
+		return false
+	rd.call("close")
+	_by = str(best.get("hl", ""))
+	acting = true
+	var did: bool = (host.get("picker") as RefCounted).call("interact", host.get("ctx_now"))
+	acting = false
+	return did
+
+
+## an event of the host's that nobody has taken. True: it was one of ours
+func input(ev: InputEvent, walking: bool) -> bool:
+	KInput.note(ev)
+	if ev.is_action_pressed("k_interact") and walking:
+		use()
+		return true
+	if ev.is_action_pressed("k_bag"):
+		bag.call("toggle")
+		return true
+	return false
+
+
+## before the panel sees it: Escape shuts what is open here first
+func _input(ev: InputEvent) -> void:
+	if ev.is_action_pressed("k_cancel") and (bool(rd.call("close")) or bool(bag.call("close"))):
+		get_viewport().set_input_as_handled()
+
+
+## the panel's own button for a key that is held: four seconds of it
+func flash(what: String) -> void:
+	_flash = 4.0
+	_flash_what = what
+
+
+## the zone one has come into: its outlines are made now, a few a frame, and not when the key goes down
+func entered(id: String) -> void:
+	var z: Node3D = (host.get("zones") as Dictionary).get(id)
+	if z == null or DisplayServer.get_name() == "headless":
+		return
+	_ahead = _records(z)
+
+
+func _sound(n: String, at := Vector3.INF, k := 0.7) -> void:
+	host.call("sound", n, (host.call("eye_feet") as Vector3) + Vector3(0, 1.2, 0) if at == Vector3.INF else at, k)
+
+
+# ------------------------------------------------------------------ what the key could do
+static func _gone(u: Dictionary) -> bool:
+	return bool(u.get("off", false)) or (u.has("until") and bool((u["until"] as Callable).call()))
+
+
+func hl_id(z: Node3D, u: Dictionary) -> String:
+	if not u.has("hl"):
+		u["hl"] = "%s/%s" % [z.get("id"), Things.id_of(u)]
+	return u["hl"]
+
+
+## (for the host's picker) what is within reach, by how near it is and how nearly one looks at it
+func offers(c: Dictionary) -> Array:
+	var out: Array = []
+	var v: Vector3 = c["viewer"]
+	var eye: Vector3 = (host.get("cam") as Node3D).global_position
+	var zones: Dictionary = host.get("zones")
+	for id: String in zones:
+		var z: Node3D = zones[id]
+		if not z.visible:
+			continue
+		for u: Dictionary in (z.get("uses") as Array):
+			var p := z.transform * (u["p"] as Vector3)
+			if absf(p.y - v.y) > 3.0:
+				continue
+			var f := KInteract.facing(c, p)
+			if f.x > float(u["reach"]) or (f.y < 0.1 and f.x > 1.2) or _gone(u) or not bool(host.call("sees", eye, p, u.get("wide", 1.0))):
+				continue
+			var kind := Things.kind_of(u)
+			out.append(KInteract.cand(kind, KInteract.score(f.x, f.y, 1.15, float(BIAS.get(kind, 0.0))) + 0.7 * _off(eye, c["ray_dir"], box_of(z, u)), str(u["prompt"]), str(u["sub"]), u["act"], {"u": u, "hl": hl_id(z, u)}))
+	var folk: Node = host.get("folk")
+	if folk != null and out.is_empty():
+		var who: Dictionary = folk.call("facing", eye, c["ray_dir"])
+		if not who.is_empty():
+			out.append(KInteract.cand("talk", 0.6, "Speak", str(who["says"]), func(_c: Variant = null) -> bool:
+				host.call("_speak", who)
+				return true, {"hl": "folk/" + str(who["id"])}))
+	return out
+
+
+## by how much one looks past it, radians
+static func _off(eye: Vector3, fwd: Vector3, b: AABB) -> float:
+	var q := (eye + fwd * maxf((b.get_center() - eye).dot(fwd), 0.1)).clamp(b.position, b.end)
+	return minf(fwd.angle_to(q - eye), 1.2) if q.distance_squared_to(eye) > 1e-4 else 0.0
+
+
+## a thing's box in the world
+func box_of(z: Node3D, u: Dictionary) -> AABB:
+	var id := hl_id(z, u)
+	if not _boxes.has(id):
+		var b := AABB(u["p"], Vector3.ZERO).grow(0.12)
+		var first := true
+		if u.has("shapes"):
+			for n: Node3D in (u["shapes"] as Array):
+				var q := Things.node_box(n, z.global_transform.affine_inverse())
+				b = q if first else b.merge(q)
+				first = false
+		else:
+			for q: Array in (Things.boxes(str(z.get("id"))).get(Things.id_of(u), []) as Array):
+				var a := Things.box(q)
+				b = a if first else b.merge(a)
+				first = false
+		_boxes[id] = z.transform * b
+	return _boxes[id]
+
+
+# ------------------------------------------------------------------ what is outlined
+func _record(z: Node3D, u: Dictionary) -> Dictionary:
+	var kind := Things.kind_of(u)
+	return {"id": hl_id(z, u), "kind": kind, "at": box_of(z, u).get_center(), "name": str(u.get("name", u["prompt"])), "far": TAKE_M if kind == "take" else 48.0,
+		"shapes": u["shapes"] if u.has("shapes") else func() -> Array: return Things.shapes(z, Things.id_of(u))}
+
+
+func _records(z: Node3D) -> Array:
+	var out: Array = []
+	for u: Dictionary in (z.get("uses") as Array):
+		if not _gone(u):
+			out.append(_record(z, u))
+	return out
+
+
+func _things(_c: Dictionary) -> Array:
+	var out: Array = []
+	var zones: Dictionary = host.get("zones")
+	for id: String in zones:
+		if (zones[id] as Node3D).visible:
+			out.append_array(_records(zones[id]))
+	return out
+
+
+## whoever is near enough to be spoken to in a step or two: the same robe, posed as it is posed
+func _people(c: Dictionary) -> Array:
+	var out: Array = []
+	var folk: Node = host.get("folk")
+	if folk == null:
+		return out
+	var st: Dictionary = folk.get("_st")
+	for id: String in st:
+		var s: Dictionary = st[id]
+		var at: Vector3 = s["at"]
+		if not bool(s.get("on", false)) or at.distance_to(c["viewer"]) > TALK_M:
+			continue
+		var cit: Dictionary = (host.get("sim") as Node).call("_cit", id)
+		out.append({"id": "folk/" + id, "kind": "talk", "at": at + Vector3(0, 1.2, 0), "name": str(((host.get("sim") as Node).call("describe", cit) as Array)[0]), "far": TALK_M + 2.0,
+			"make": _figure.bind(cit), "pose": _pose.bind(id)})
+	return out
+
+
+func _figure(h: Node3D, ref: int, cit: Dictionary) -> Node3D:
+	var mm := MultiMesh.new()
+	mm.transform_format = MultiMesh.TRANSFORM_3D
+	mm.use_custom_data = true
+	mm.mesh = Folk.shape(str(cit["look"]), int(cit["i"]) % Folk.CUTS, 1, host.get("mats"))
+	mm.instance_count = 1
+	var n := MultiMeshInstance3D.new()
+	n.multimesh = mm
+	h.call("dress", n, ref, "robe")
+	return n
+
+
+func _pose(n: Node3D, id: String) -> void:
+	var s: Dictionary = ((host.get("folk") as Node).get("_st") as Dictionary).get(id, {})
+	if s.is_empty():
+		return
+	var mm := (n as MultiMeshInstance3D).multimesh
+	mm.set_instance_transform(0, Transform3D(Basis(Vector3.UP, float(s["yaw"])) * float(s["tall"]), s["at"]))
+	mm.set_instance_custom_data(0, Color(s["walk"], fposmod(float(s["stride"]), TAU), s["bow"], s["pose"]))
+
+
+# ------------------------------------------------------------------ looked at, and read
+func tell(q: Dictionary) -> void:
+	if q["kind"] == "read" and (q.has("pages") or q.has("page")):
+		rd.call("read", {"title": q.get("title", q["name"]), "pages": q.get("pages", [q.get("page", "")]), "note": q.get("note", ""), "hand": q.get("hand", false)})
+	else:
+		rd.call("observe", str(q.get("title", q["name"])), str(q["text"]))
+
+
+## a double click on what one carries: a letter is read, anything else is looked at
+func look_at_own(id: String) -> bool:
+	var q: Dictionary = Goods.ITEMS.get(id, {})
+	if q.has("read"):
+		rd.call("read", (q["read"] as Dictionary).merged({"x": 0.32}))
+	elif q.has("say"):
+		rd.call("observe", str(q["n"]), str(q["say"]))
+	else:
+		return false
+	_by = ""
+	return true
+
+
+# ------------------------------------------------------------------ taken, put down, opened
+## (the act of a thing that lies here) into the bag, or it stays where it is
+func take(z: Node3D, u: Dictionary) -> bool:
+	var left := int(inv.call("add", u["item"], int(u["n"])))
+	if left > 0:
+		if left < int(u["n"]):
+			u["n"] = left
+		host.call("toast", "There is no room for it", "I have to put something down first.", 4.0)
+		return false
+	_sound("take", z.transform * (u["p"] as Vector3))
+	(z.get("uses") as Array).erase(u)
+	hl.call("forget", hl_id(z, u))
+	_boxes.erase(hl_id(z, u))
+	for n: Node3D in (u["shapes"] as Array):
+		n.queue_free()
+	host.call("toast", KItems.label(u["item"]).capitalize() if int(u["n"]) == 1 else "%s, %d" % [KItems.label(u["item"]).capitalize(), int(u["n"])], str((Goods.ITEMS.get(u["item"], {}) as Dictionary).get("say", "")), 6.0)
+	return true
+
+
+## out of the bag onto the floor, an arm's length ahead: false when there is no floor to lay it on
+func put_down(id: String, n: int) -> bool:
+	if not bool(host.get("walk_mode")):
+		return false
+	var feet: Vector3 = host.call("eye_feet")
+	var yaw: float = host.get("yaw")
+	var ahead := Vector3(-sin(yaw), 0.0, -cos(yaw))
+	var space := (host as Node3D).get_world_3d().direct_space_state
+	for d: float in [0.8, 0.6, 1.0, 0.45]:
+		for side: float in [0.0, 0.35, -0.35, 0.7, -0.7]:
+			var to := feet + ahead.rotated(Vector3.UP, side) * d
+			var over := PhysicsRayQueryParameters3D.create(feet + Vector3(0, 0.5, 0), to + Vector3(0, 0.5, 0))
+			over.exclude = [(host.get("walker") as CollisionObject3D).get_rid()]
+			if not space.intersect_ray(over).is_empty():
+				continue
+			var down := PhysicsRayQueryParameters3D.create(to + Vector3(0, 0.5, 0), to + Vector3(0, -0.5, 0))
+			down.exclude = over.exclude
+			var hit := space.intersect_ray(down)
+			if hit.is_empty() or (hit["normal"] as Vector3).y < 0.9:
+				continue
+			var at: Vector3 = hit["position"]
+			var zid: String = host.call("zone_of", at + Vector3(0, 0.8, 0))
+			if not (host.get("zones") as Dictionary).has(zid) or _crowded(at):
+				continue
+			var z: Node3D = (host.get("zones") as Dictionary)[zid]
+			Goods.lay(z, id, n, z.transform.affine_inverse() * at, yaw - z.transform.basis.get_euler().y)
+			_sound("take", at, 0.5)
+			return true
+	return false
+
+
+func _crowded(at: Vector3) -> bool:
+	for id: String in (host.get("zones") as Dictionary):
+		var z: Node3D = (host.get("zones") as Dictionary)[id]
+		if z.visible:
+			for u: Dictionary in (z.get("uses") as Array):
+				if u.has("item") and (z.transform * (u["p"] as Vector3)).distance_to(at) < 0.22:
+					return true
+	return false
+
+
+## (the act of a chest, a drawer, a cupboard) opened, or shut if it is the one that is open
+func open(z: Node3D, u: Dictionary) -> bool:
+	if not _open.is_empty() and _open["id"] == u["id"]:
+		bag.call("close_store")
+		return true
+	if u.has("comp"):
+		wood.call("open_compartment", u["comp"])
+		_sound("wood", z.transform * (u["p"] as Vector3))
+	bag.call("open_store", {"id": u["id"], "inv": u["inv"], "label": str(u["name"]), "note": str(u.get("says", "")), "sealed": bool(u.get("sealed", false))})
+	_open = {"id": u["id"], "at": z.transform * (u["p"] as Vector3)}
+	return true
+
+
+func _shut() -> void:
+	if _open.is_empty():
+		return
+	if str((wood.call("active_compartment") as Dictionary).get("id", "")) != "":
+		_sound("wood", _open["at"], 0.6)
+	wood.call("close_compartment")
+	_open = {}
+
+
+# ------------------------------------------------------------------ for a picture (a line of a batch)
+## "hold": "all" | "goods" as if the key were down; "act": the id of one of the room's things, as if [E] had been pressed at it; "bag": true: open
+func batch(j: Dictionary, zone: String) -> void:
+	forced = str(j.get("hold", ""))
+	rd.call("close")
+	bag.call("close")
+	rd.set("suppressed", not (j.has("act") or j.has("bag")))
+	if j.has("act"):
+		var z: Node3D = (host.get("zones") as Dictionary)[zone]
+		for u: Dictionary in (z.get("uses") as Array):
+			if Things.id_of(u) == str(j["act"]):
+				acting = true
+				(u["act"] as Callable).call({})
+				acting = false
+				break
+	if j.has("bag"):
+		bag.call("toggle", true)

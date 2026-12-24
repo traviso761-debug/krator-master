@@ -8,6 +8,7 @@ const Kit := preload("res://sanctum/sn_kit.gd")
 const Plan := preload("res://sanctum/sn_plan.gd")
 const SimPlan := preload("res://sanctum/sn_sim_plan.gd")
 const PARTS := preload("res://sanctum/sn_parts.gd")
+const Things := preload("res://sanctum/sn_things.gd")
 
 var id := ""
 var spec := {}
@@ -28,6 +29,8 @@ var figures: Array = []          # {glb, pos, ry, h, solid}: statues, stations, 
 var uses: Array = []             # what a person can do here: {pos, r, prompt, sub, act, title, body}
 var leans: Array = []            # where an eye gets to by leaning out over a rail (lean)
 var doors: Array = []
+var cuts := {}                   # the shapes of what a hand can touch, cut out of the kit before it is spent (sn_things.gd)
+var kept: Kit = null             # (the kit itself, when a tool has asked for it: Things.keep)
 var stats := {}
 var cast_only: Array = []        # [Transform3D, Vector3 size]: walls the sun must not pass, drawn as shadow only
 var bake_only: Array = []        # [Transform3D, Vector3 size, key]: solids the bake must know (parts are drawn by MultiMesh)
@@ -60,6 +63,9 @@ func finish(static_root: Node3D) -> void:
 				folded.append([l.position, (l as AreaLight3D).area_range, -l.basis.z])
 			elif l is OmniLight3D and (l as OmniLight3D).omni_shadow_mode == OmniLight3D.SHADOW_DUAL_PARABOLOID:
 				folded.append([l.position, (l as OmniLight3D).omni_range, Vector3.ZERO])
+	Things.cut(self)
+	if Things.keep:
+		kept = k
 	stats = k.build(self, mats, body, layers(), folded)
 	for c: Array in cast_only:
 		var mi := MeshInstance3D.new()

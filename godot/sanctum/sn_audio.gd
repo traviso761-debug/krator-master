@@ -32,7 +32,7 @@ const ROOMS := {
 }
 const BEDS := ["air", "murmur", "wind", "water", "hum", "keys", "tubes", "clock", "glass", "leaves", "breath"]
 const CUES := ["step.stone.0", "step.stone.1", "step.stone.2", "step.soft.0", "step.soft.1", "step.wood.0", "step.wood.1", "step.gravel.0", "step.gravel.1", "door", "cloth", "chime",
-	"lift_go", "lift_stop", "bell", "scan", "hiss", "capsule", "choir"]
+	"lift_go", "lift_stop", "bell", "scan", "hiss", "capsule", "choir", "paper", "wood", "take"]
 const STRIDE := 0.74
 
 var host: Node
@@ -245,6 +245,9 @@ static func make(n: String) -> AudioStreamWAV:
 		"hiss": return _wav(_hiss(g, 1.6, 0.5), RATE)
 		"capsule": return _wav(_capsule(g), RATE)
 		"choir": return _wav(_choir(g), RATE)
+		"paper": return _wav(_paper(g), RATE)
+		"wood": return _wav(_drawer(g), RATE)
+		"take": return _wav(_taken(g), RATE)
 	if n.begins_with("step."):
 		return _wav(_step(g, n.get_slice(".", 1)), RATE)
 	return null
@@ -298,6 +301,46 @@ static func _noise(g: RandomNumberGenerator, n: int, rate: int, hz: float, low :
 		y2 += a * (y - y2)
 		z += b * (y2 - z)
 		s[i] = y2 - z
+	return s
+
+
+## a sheet picked up: it takes the air twice, and crackles where it bends
+static func _paper(g: RandomNumberGenerator) -> PackedFloat32Array:
+	var n := int(0.62 * RATE)
+	var s := _noise(g, n, RATE, 5200.0, 900.0)
+	var crisp := 0.0
+	for i in n:
+		var t := float(i) / RATE
+		var e := exp(-pow((t - 0.09) / 0.050, 2.0)) + 0.62 * exp(-pow((t - 0.31) / 0.085, 2.0))
+		if g.randf() < 0.0035:
+			crisp = g.randf_range(-1.0, 1.0)
+		crisp *= 0.90
+		s[i] = (s[i] * 0.8 + crisp * 0.32) * e
+	return s
+
+
+## a drawer, or a lid: wood runs on wood, and stops
+static func _drawer(g: RandomNumberGenerator) -> PackedFloat32Array:
+	var n := int(0.72 * RATE)
+	var run := _noise(g, n, RATE, 900.0, 160.0)
+	var s := _buf(0.72, RATE)
+	for i in n:
+		var t := float(i) / RATE
+		var slide := smoothstep(0.0, 0.10, t) * (1.0 - smoothstep(0.30, 0.42, t)) * (0.75 + 0.25 * sin(TAU * 31.0 * t + 2.0 * sin(TAU * 4.0 * t)))
+		var q := maxf(t - 0.40, 0.0)
+		var stop := (sin(TAU * 148.0 * q) + 0.6 * sin(TAU * 263.0 * q) + 0.3 * sin(TAU * 611.0 * q)) * exp(-q * 30.0) * (1.0 if t > 0.40 else 0.0)
+		s[i] = run[i] * slide * 0.9 + stop * 0.34
+	return s
+
+
+## something small lifted off stone or wood, and the cloth it goes into
+static func _taken(g: RandomNumberGenerator) -> PackedFloat32Array:
+	var n := int(0.42 * RATE)
+	var s := _noise(g, n, RATE, 2400.0, 300.0)
+	for i in n:
+		var t := float(i) / RATE
+		var tick := (sin(TAU * 1240.0 * t) + 0.5 * sin(TAU * 2130.0 * t)) * exp(-t * 95.0)
+		s[i] = s[i] * 0.55 * exp(-pow((t - 0.20) / 0.075, 2.0)) + tick * 0.22
 	return s
 
 

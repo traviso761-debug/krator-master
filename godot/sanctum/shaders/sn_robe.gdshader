@@ -20,22 +20,10 @@ varying vec4 tone;
 #include "res://sanctum/shaders/sn_pose.gdshaderinc"
 
 void vertex() {
-	float walk = INSTANCE_CUSTOM.x;
-	vec3 o = MODEL_MATRIX[3].xyz;
-	float ph = o.x * 1.7 + o.z * 2.3;
-	if (walk > 0.001) {
-		ph = 0.0;
-	}
-	float h0 = VERTEX.y;
-	float x0 = VERTEX.x;
 	vec3 v = VERTEX;
 	vec3 n = NORMAL;
 	pose(v, n, INSTANCE_CUSTOM, CUSTOM0.xyz, CUSTOM1.xyz, CUSTOM2.xyz, CUSTOM3.xyz);
-	// it hangs, and there is somebody breathing in it
-	float hang = clamp(1.0 - h0, 0.0, 1.0);
-	v.xz += vec2(sin(TIME * 0.9 + ph + VERTEX.z * 5.0), cos(TIME * 0.7 + ph * 1.3 + x0 * 5.0)) * hem * hang * hang * (1.0 + walk);
-	v.xz += vec2(sin(TIME * 0.33 + ph), cos(TIME * 0.27 + ph)) * 0.006 * h0 * (1.0 - walk);
-	v.z += 0.004 * sin(TIME * 1.35 + ph) * smoothstep(1.05, 1.3, h0) * smoothstep(1.5, 1.35, h0);
+	sway(v, VERTEX, MODEL_MATRIX[3].xyz, INSTANCE_CUSTOM.x, hem, TIME);
 	VERTEX = v;
 	NORMAL = normalize(n);
 	tone = COLOR;

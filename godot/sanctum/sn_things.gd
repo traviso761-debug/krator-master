@@ -1,0 +1,181 @@
+extends RefCounted
+## THE SHAPES OF WHAT A HAND CAN TOUCH (2026-12-24), for the outlines that Alt and Ctrl draw (krator/interact/khighlight.gd). A room here is a few
+## great meshes, one a material: the desk, the chest and the lamp on it are not things by themselves. So everything that can be used, read, looked
+## at, opened or taken has its boxes in things.json (its own places, in its zone's axes; tools/outline_boxes.gd finds them), and as a zone is
+## finished the triangles that lie wholly in a box are copied out, before its kit is spent. What stands in a box as a thing of its own, a part drawn
+## many times, a statue, a piece of the catalogue's furniture, something that moves, is taken as it is.
+##   Things.cut(zone)              called by sn_zone.gd finish(): zone.cuts = {id: {v, parts}}
+##   Things.shapes(zone, id)       for a KHighlight record, worked out when it is first wanted
+##   Things.id_of(use)             what a use goes by in things.json
+
+const Highlight := preload("res://krator/interact/khighlight.gd")
+const DATA := "res://sanctum/things.json"
+const SKIN := 0.006                    # metres a box is taken wider than it is written
+## what a prompt's first word says of the thing (a use may say otherwise: "kind")
+const VERBS := {"Look": "look", "Lean": "look", "Watch": "look", "Listen": "look", "Read": "read", "Speak": "talk", "Address": "talk", "Open": "store", "Take": "use"}
+
+static var keep := false               # (tools/outline_boxes.gd: the raw triangles stay with their zone)
+static var _all := {}
+
+
+static func boxes(zone: String) -> Dictionary:
+	if _all.is_empty():
+		var d: Variant = JSON.parse_string(FileAccess.get_file_as_string(DATA)) if FileAccess.file_exists(DATA) else null
+		_all = d if d is Dictionary else {"-": {}}
+	return _all.get(zone, {})
+
+
+static func id_of(u: Dictionary) -> String:
+	if u.has("id"):
+		return str(u["id"])
+	var p: Vector3 = u["p"]
+	return "%s@%.1f,%.1f,%.1f" % [str(u["prompt"]).to_lower(), p.x, p.y, p.z]
+
+
+static func kind_of(u: Dictionary) -> String:
+	return str(u["kind"]) if u.has("kind") else str(VERBS.get(str(u["prompt"]).get_slice(" ", 0), "use"))
+
+
+static func box(q: Array) -> AABB:
+	var lo := Vector3(q[0], q[1], q[2])
+	return AABB(lo, Vector3(q[3], q[4], q[5]) - lo).grow(SKIN)
+
+
+class Cut:
+	var v := PackedVector3Array()
+	var parts: Array = []              # [name, Transform3D]
+
+
+## stuffs that are no part of any thing's shape
+static func _air(key: String) -> bool:
+	return key.begins_with("water") or key.begins_with("mist") or key.begins_with("shaft") or key == "glass"
+
+
+## out of the kit's buffers, by a grid of one metre: a corner that lies in no cell a box touches costs one look
+static func cut(z: Node3D) -> void:
+	var by: Dictionary = boxes(str(z.get("id")))
+	if by.is_empty():
+		return
+	var cells := {}
+	var bs: Array = []                 # [AABB, Cut]
+	var cuts := {}
+	for id: String in by:
+		var c := Cut.new()
+		cuts[id] = c
+		for q: Array in by[id]:
+			var b := box(q)
+			var lo := Vector3i(b.position.floor())
+			var hi := Vector3i(b.end.floor())
+			for x in range(lo.x, hi.x + 1):
+				for y in range(lo.y, hi.y + 1):
+					for w in range(lo.z, hi.z + 1):
+						(cells.get_or_add(Vector3i(x, y, w), []) as Array).append(bs.size())
+			bs.append([b, c])
+	var k: RefCounted = z.get("k")
+	var bufs: Dictionary = k.get("bufs")
+	for key: String in bufs:
+		if _air(key):
+			continue
+		var v: PackedVector3Array = bufs[key].v
+		var ix: PackedInt32Array = bufs[key].i
+		for j in range(0, ix.size(), 3):
+			var a := v[ix[j]]
+			var l: Variant = cells.get(Vector3i(a.floor()))
+			if l == null:
+				continue
+			for e: int in (l as Array):
+				var b: AABB = bs[e][0]
+				if b.has_point(a) and b.has_point(v[ix[j + 1]]) and b.has_point(v[ix[j + 2]]):
+					var c: Cut = bs[e][1]
+					c.v.append(a)
+					c.v.append(v[ix[j + 1]])
+					c.v.append(v[ix[j + 2]])
+					break
+	var parts: Dictionary = k.get("parts")
+	var puts: Dictionary = k.get("puts")
+	for nm: String in puts:
+		var own := part_box(parts[nm])
+		if own.size.x > 8.0 or own.size.z > 8.0:
+			continue
+		for t: Transform3D in puts[nm]:
+			var m := t * own
+			var l: Variant = cells.get(Vector3i(m.get_center().floor()))
+			if l == null:
+				continue
+			for e: int in (l as Array):
+				if (bs[e][0] as AABB).encloses(m):
+					(bs[e][1] as Cut).parts.append([nm, t])
+					break
+	z.set("cuts", cuts)
+
+
+static func part_box(p: RefCounted) -> AABB:
+	var b := AABB()
+	var first := true
+	for key: String in (p.get("bufs") as Dictionary):
+		for v: Vector3 in ((p.get("bufs") as Dictionary)[key].v as PackedVector3Array):
+			if first:
+				b = AABB(v, Vector3.ZERO)
+				first = false
+			else:
+				b = b.expand(v)
+	return b
+
+
+## what KHighlight is to draw round
+static func shapes(z: Node3D, id: String) -> Array:
+	var out: Array = []
+	var cuts: Dictionary = z.get("cuts")
+	if cuts.has(id):
+		var c: Cut = cuts[id]
+		if not c.v.is_empty():
+			var ix := PackedInt32Array(range(c.v.size()))
+			out.append(Highlight.cut_ready(c.v, ix, z.global_transform))
+		for q: Array in c.parts:
+			for tail: String in ["", "_lit"]:
+				var n := z.get_node_or_null(NodePath(("P_" + str(q[0]) + tail).validate_node_name())) as MultiMeshInstance3D
+				if n != null:
+					out.append([n.multimesh.mesh, z.global_transform * (q[1] as Transform3D)])
+	for q: Array in (boxes(str(z.get("id"))).get(id, []) as Array):
+		var b := box(q)
+		for t: Array in standing(z):
+			if b.encloses(t[0]):
+				out.append(t[1])
+	return out
+
+
+## what stands in a zone as a thing of its own: [its box, a Node3D or [Mesh, Transform3D]]
+static func standing(z: Node3D) -> Array:
+	if z.has_meta("standing"):
+		return z.get_meta("standing")
+	var out: Array = []
+	var inv := z.global_transform.affine_inverse()
+	for f: Dictionary in (z.get("figures") as Array):
+		if f.get("node") != null:
+			var b := node_box(f["node"], inv)
+			if b.size != Vector3.ZERO:
+				out.append([b, f["node"], str(f["glb"]).get_file().get_basename()])
+	for c: Node in z.get_children():
+		if c is Node3D and c.has_meta("moves"):
+			var b := node_box(c, inv)
+			if b.size != Vector3.ZERO:
+				out.append([b, c, str(c.name)])
+		elif c is MultiMeshInstance3D and str(c.name).begins_with("C_"):
+			var mm := (c as MultiMeshInstance3D).multimesh
+			var xs: Array = c.get_meta("xfs", [])
+			for j in mm.instance_count:
+				var t: Transform3D = xs[j] if j < xs.size() else mm.get_instance_transform(j)
+				out.append([t * mm.mesh.get_aabb(), [mm.mesh, z.global_transform * t], str(c.name)])
+	z.set_meta("standing", out)
+	return out
+
+
+static func node_box(n: Node3D, inv: Transform3D) -> AABB:
+	var b := AABB()
+	var first := true
+	for g: Node in ([n] + n.find_children("*", "MeshInstance3D", true, false)):
+		if g is MeshInstance3D and (g as MeshInstance3D).mesh != null:
+			var m := inv * (g as MeshInstance3D).global_transform * (g as MeshInstance3D).get_aabb()
+			b = m if first else b.merge(m)
+			first = false
+	return b
