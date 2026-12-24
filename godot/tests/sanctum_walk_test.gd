@@ -630,8 +630,8 @@ func _unseen() -> void:
 			over.sort_custom(func(x: int, y: int) -> bool: return int(q["by"][x]) > int(q["by"][y]))
 			var lid: Array = L.names[over[0]]
 			sunk.append("%s at (%.2f, %.2f, %.2f), %.2f m across, %d faces, in %d places, under %s/%s" % [k, p3.x, p3.y, p3.z, q["size"], q["n"], q["of"], lid[0], lid[1]])
-			# (a sill with a floor laid over it is two to six faces, and honest; so is what a thing hides in itself, and a clock its works)
-			if (str(nm[1]).begins_with("g.") or nm[1] in ["gilt", "gilt.m", "gold.cast"]) and int(q["n"]) > 8 and nm[0] != lid[0] and not str(lid[0]).begins_with("C_"):
+			# (a sill with a floor laid over it is two to six faces, and honest; so is what a thing hides in itself, a clock its works, and gold let into gold: a joint)
+			if (str(nm[1]).begins_with("g.") or nm[1] in ["gilt", "gilt.m", "gold.cast"]) and int(q["n"]) > 8 and nm[0] != lid[0] and nm[1] != lid[1] and not str(lid[0]).begins_with("C_"):
 				lost.append(sunk[sunk.size() - 1])
 		if not kinds.has(k):
 			kinds[k] = [0, 0, []]

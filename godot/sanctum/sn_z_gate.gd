@@ -46,6 +46,13 @@ static func materials(mats: Object) -> void:
 	for q: Array in [["alab.off", 0.95, 0.06, Vector3(1.0, 0.76, 0.46)], ["alab.cold", 0.20, 0.10, Vector3(1.0, 0.70, 0.40)]]:
 		mats.call("add", q[0], {"s": "sn_onyx", "lib": "stone.alabaster", "size": Vector2(5.0, 20.4), "slab": Vector2(1.25, 1.7), "tile": 2.4, "lamp": Vector4(0.4, 2.0, 7.0, 1.0), "glow": q[3],
 			"energy": q[1], "dark": q[2], "thick": 0.8, "lit": 1.0, "emit": Color(q[3].x, q[3].y, q[3].z), "e": float(q[1]) * 0.35})
+	# the washroom's spouts: water that falls. (With the shader of still water each was a dark ribbon: it mirrored the room, as a pool does)
+	var jt := ShaderMaterial.new()
+	jt.shader = load("res://shaders/fountain_jet.gdshader")
+	jt.set_shader_parameter("flow_rate", 1.7)
+	jt.set_shader_parameter("flutter_amp", 0.0)
+	jt.set_shader_parameter("opacity", 0.80)
+	mats.call("add", "jet.w", {"mat": jt, "gi": Color(0.40, 0.45, 0.46), "cast": false})
 	# out of doors, under the cloud: basalt with water standing on it, and the Heirs' way
 	mats.call("add", "f.wet", {"s": "sn_floor", "lib": "stone.basalt.polished", "tile": 2.6, "slab": Vector2(2.4, 1.2), "rough_mul": 0.9, "rough_add": 0.10, "vary": 0.28, "joint": 0.022, "joint_metal": 0.0,
 		"joint_col": Vector3(0.012, 0.012, 0.013), "pools": 0.55, "gi": Color(0.05, 0.05, 0.055)})
@@ -571,7 +578,7 @@ static func _wash(k: Kit, z: Node3D) -> void:
 		k.pop()
 		k.tube("brz", PackedVector3Array([Vector3(0, -0.085, 0.0), Vector3(0, -0.085, 0.13), Vector3(0, -0.105, 0.17)]), 0.013, 8)
 		k.pop()
-		k.tube("water", PackedVector3Array([Vector3(x, 1.075, -6.808), Vector3(x, 1.00, -6.796), Vector3(x, 0.90, -6.786), Vector3(x, 0.826, -6.780)]), [0.0095, 0.0085, 0.0070, 0.0065], 7)
+		k.tube("jet.w", PackedVector3Array([Vector3(x, 1.075, -6.808), Vector3(x, 1.00, -6.796), Vector3(x, 0.90, -6.786), Vector3(x, 0.826, -6.780)]), [0.0095, 0.0085, 0.0070, 0.0065], 7)
 	# a shelf of folded cloths over it, a rail with two that are wet, a basket for the used; a drain
 	k.bx("cel", A + 0.2, 1.62, -6.98, B - 0.2, 1.655, -6.76, 0.008, "n")
 	for i in 5:
