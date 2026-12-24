@@ -31,6 +31,7 @@ extends Node3D
 const Plan := preload("res://arena/arena_plan.gd")
 const Gate := preload("res://arena/arena_gate.gd")
 const PitGate := preload("res://arena/arena_pit_gate.gd")
+const Ways := preload("res://arena/arena_ways.gd")
 const PartyCombat := preload("res://krator/party/kparty_combat.gd")
 const SkyScript := preload("res://krator/sky.gd")
 
@@ -201,6 +202,7 @@ func _build_arena() -> void:
 			chain_mats.erase(k)
 	stats["stands_tris_cut"] = _strip_stands(arena_root, Transform3D.IDENTITY)
 	PitGate.raise(arena_root, fam)
+	Ways.open(arena_root, fam)
 	stats["chain_surfaces"] = chains
 	stats["chain_mats"] = chain_mats.size()
 	stats["arena_surfaces"] = surf_info.duplicate()
@@ -564,7 +566,10 @@ func _build_box_and_banners() -> void:
 	_quad(m, "box", cp[0], cp[1], cp[2], cp[3], canopy_n)
 	_quad(m, "box", cp[0] - Vector3(0, 0.04, 0), cp[1] - Vector3(0, 0.04, 0), cp[2] - Vector3(0, 0.04, 0), cp[3] - Vector3(0, 0.04, 0), -canopy_n)
 	m.box("box", Vector3(Plan.BOX_W * 1.02 + 0.6, 0.35, 0.03), Transform3D(Basis.IDENTITY, Vector3(0, y_f - 0.15, zf + 0.42)))   # valance
-	m.box("box", Vector3(Plan.BOX_W - 0.3, y_b - dy - 0.1, 0.03), Transform3D(Basis.IDENTITY, Vector3(0, dy + (y_b - dy) * 0.5, zb + 0.05)))
+	# the back cloth in two, apart where the stair comes up between them
+	var cloth := hw - 0.15 - 0.65
+	for sx3: float in [-1.0, 1.0]:
+		m.box("box", Vector3(cloth, y_b - dy - 0.1, 0.03), Transform3D(Basis.IDENTITY, Vector3(sx3 * (0.65 + cloth * 0.5), dy + (y_b - dy) * 0.5, zb + 0.05)))
 	# the chairs: an iron frame, a purple seat and back
 	for bp: Dictionary in plan.box_places:
 		var feet: Vector3 = bp["pos"]

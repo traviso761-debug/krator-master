@@ -40,6 +40,8 @@ const FIGHT_R := 6.0              # the clear fighting circle: no stage piece in
 const STAGE_R0 := 7.0             # stage pieces stand between these radii (their own half-size kept inside)
 const STAGE_R1 := 9.9
 const RING_R := 12.5              # the ring corridor's walking line, between the pit wall's tyres (to r 12.1) and the podium stairs
+const RING_BY_ARCH := 12.36       # ... and where the posts of the S arch stand into it
+const ARCH := Vector2(4.15, 11.95)    # those posts' inner corner (|x|, z)
 const GATE_R := 11.4
 const SEAT_UP := 0.48             # the `sit` clip's seat over the figure's feet
 const EYE_SEATED := 1.26          # a seated figure's eyes over its feet (0.48 seat + 0.78)
@@ -608,24 +610,34 @@ func build_walk() -> void:
 	walk_key.clear()
 	row_nodes.clear()
 	ring_ids.clear()
-	# the ring corridor
+	# the ring corridor: shut off at E and W by the walls of the gates' corridors
 	for k in range(RING_N):
-		var p := _xz(RING_R, TAU * float(k) / float(RING_N))
+		var a := TAU * float(k) / float(RING_N)
+		var p := _xz(RING_R, a)
+		if Vector2(absf(p.x), p.y).distance_to(ARCH) < 0.8:
+			p = _xz(RING_BY_ARCH, a)
 		ring_ids.append(_wk(Vector3(p.x, 0, p.y), "ring"))
 	for k in range(RING_N):
-		walk.link(int(ring_ids[k]), int(ring_ids[(k + 1) % RING_N]), "walk")
+		var k1 := int(ring_ids[k])
+		var k2 := int(ring_ids[(k + 1) % RING_N])
+		if (absf(walk.pos[k1].z) < CORRIDOR_HALF) == (absf(walk.pos[k2].z) < CORRIDOR_HALF):
+			walk.link(k1, k2, "walk")
 	# the E and W gates: off stage round to the opening, in by the corridor to the ring; the mouth on the sand
 	for g: String in ["E", "W"]:
 		var sx := 1.0 if g == "E" else -1.0
 		var l1 := _wk_line([offstage(g), gate_pos(g, 25.6), gate_pos(g, 22.0)], 1.5, "corridor")
-		# the crowd's way down the corridor keeps to its north side, between the portcullis's pier and the wall; the fighters',
-		# the hands' and the attendants' way runs down its middle through the gate ("gate")
+		# the crowd's way down the corridor keeps to its north side, between the portcullis's pier and the wall, and goes out by the
+		# doorway in that wall, into the ring corridor at the foot of the podium's stairs; the fighters', the hands' and the attendants'
+		# way runs down its middle through the gate ("gate")
 		var by := (PIER_OUT + CORRIDOR_HALF) * 0.5
-		var l2 := _wk_line([gate_pos(g, 22.0), Vector3(sx * 16.0, 0, -by), Vector3(sx * 12.45, 0, -by)], 1.2, "corridor")
+		var dx: float = sx * (DOORWAY[0] + DOORWAY[1]) * 0.5
+		var out := Vector3(dx, 0, -CORRIDOR_HALF - 0.46)
+		var l2 := _wk_line([gate_pos(g, 22.0), Vector3(sx * 16.0, 0, -by), Vector3(dx, 0, -by), out], 1.2, "corridor")
 		walk.link(int(l1[l1.size() - 1]), int(l2[0]), "walk")
 		walk_key["off:" + g] = l1[0]
 		walk_key["yard:" + g] = l1[l1.size() - 1]
-		walk.link(int(l2[l2.size() - 1]), _ring_at(atan2(-2.9, sx * 12.2)), "walk")
+		walk_key["door:" + g] = l2[l2.size() - 1]
+		walk.link(int(l2[l2.size() - 1]), _ring_at(atan2(out.z, dx) - sx * TAU / float(RING_N)), "walk")
 		var gl := _wk_line([gate_pos(g, 22.0), gate_pos(g, 14.8), gate_pos(g, GATE_R)], 1.2, "gate", "gate")
 		walk.link(int(l1[l1.size() - 1]), int(gl[0]), "gate")
 		walk_key["mouth:" + g] = gl[gl.size() - 1]
@@ -668,11 +680,14 @@ func build_walk() -> void:
 			flight.append(_wk(Vector3(p3.x, top0 * float(k) / float(n0), p3.y), "stair"))
 		for k in range(flight.size() - 1):
 			walk.link(int(flight[k]), int(flight[k + 1]), "stair")
-		walk.link(int(flight[0]), _ring_at(am - sg * ((float(n0 - 1) + 0.3) * STAIR_GOING + 0.45) / r_st), "walk")
+		# to its foot from the doorway beside it, or from the ring corridor a step short of it, round the first post of its handrail
+		var foot_a := am - sg * ((float(n0 - 1) + 0.3) * STAIR_GOING + 0.45) / r_st
+		var door := "" if is_equal_approx(QUAD_DOOR[qi], PI / 2) else ("door:E" if is_equal_approx(QUAD_DOOR[qi], 0.0) else "door:W")
+		walk.link(int(flight[0]), _ring_at(foot_a - sg * 0.06) if door == "" else int(walk_key[door]), "walk")
 		var prev_aisle := int(flight[flight.size() - 1])
 		for ri in range(rows.size()):
 			var row: Array = rows[ri]
-			var rw := float(row[2]) + 0.2
+			var rw := float(row[2]) + (0.235 if ri == 0 else 0.2)         # (the first: midway from the podium's rail to the bench)
 			var top: float = row[4]
 			var pa := _xz(rw, am)
 			var aisle := _wk(Vector3(pa.x, top, pa.y), "aisle")
@@ -1058,6 +1073,9 @@ const GATEWAY := [13.29, 14.07]   # |x| between the piers, from their pit side t
 const PIER_IN := 1.58             # |z| to the piers' inner faces
 const PIER_OUT := 2.0             # ... and to their outer ones
 const CORRIDOR_HALF := 2.69       # ... and to the corridor's walls
+const DOORWAY := [11.98, 13.14]   # the crowd's doorway in the corridor's N wall (arena_ways.gd): |x| from jamb to jamb ...
+const DOORWAY_TOP := 2.3          # ... and how high it is
+const TUNNEL_OUT := 0.9           # how far the S tunnel stands further out than the kit's
 const LINTEL := 3.4               # the lintel's underside, over the floor
 const BARS_POINT := 0.08          # the bars' points over the floor when they are down
 const BARS_LIFT := 3.34

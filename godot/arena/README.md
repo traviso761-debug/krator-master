@@ -10,6 +10,8 @@ own; putting it in a town is the owner's choice.
 | `thunderdome_arena.gd` / `.tscn` | the scene: the building from the post-apoc pack with its old stands cut out, the new stands, stairs, box and banners, the gate rigs, the stage pieces on their sledges and their hands, the bouts on the combat engine, the attendants who drag the fallen off, the crowd on the shared pool |
 | `arena/arena_gate.gd` | a gate of the arena: the Cauldron's portcullis rig, built wide and high enough for every set piece, and its bars |
 | `arena/arena_pit_gate.gd` | the gate in the pit's wall before it: the kit's cut out of the building's mesh, and one as high as the portcullis built in its place |
+| `arena/arena_ways.gd` | the crowd's ways in where the kit's walls stood in them: the doorways through the corridors' walls, the S tunnel and the S gate |
+| `arena/arena_kit_work.gd` | what the last two share: triangles taken out of the building's mesh, moved or cut, and new boxes drawn in the kit's manner |
 | `krator/sim/town/ktown_walk.gd` | the shared walk graph (RECONCILE step 5, the recon-walk session's file, taken as it stood: on a merge take theirs) |
 | `tests/arena/thunderdome_timetable_test.gd` | headless: the timetable, the stage swaps, the crowd's walk and the sight lines; `'--' --scene` also runs the scene's director for a session |
 
@@ -54,6 +56,23 @@ behind the stands and the box's stair. The off-stage points are on the plaza beh
 start and end every walk there. The box's guests walk in by the W gate and up the box's own stair like everyone else. The
 fallen are dragged off by pairs of attendants; survivors walk off.
 
+**Nobody walks through a wall either.** The kit gives its stands no way in but over the sand: from the E and W corridors and from
+the S tunnel to the ring corridor round the pit there is a wall, or the pit's own wall, in the way. So the ways are made, at load,
+in the building's mesh (`arena_ways.gd`; the kit and its page are as they were):
+
+- **E and W.** A doorway in the corridor's N wall, a step inside the portcullis (`DOORWAY`): 1.16 m wide, 2.3 m high, with a
+  frame of the kit's timber. The crowd comes past the pier along the north side, through it, and is in the ring corridor at
+  the foot of its flight. (The box's guests go round by the outer lane.)
+- **S.** The tunnel's containers ran up to the pit's wall and shut the ring corridor off on both sides. The tunnel stands
+  0.9 m further out now (`TUNNEL_OUT`), and people turn left and right between its end and the wall. The S gate in the pit's
+  wall, which would let them onto the sand, is shut: the kit's leaf is hung square across it, and its mirror image beside it.
+- **In the stands.** What was left of the kit's old stands and stood in a way is cleared. The box's back cloth is in two
+  halves, open where its stair comes up. The first row walks midway between the podium's rail and its bench.
+
+**Tested.** On the plan: every way in, from off stage to the seat, keeps clear of the building's walls, posts and tyres (0.27 m
+to spare at the least, at the posts of the S gate). With `'--' --scene`: a body, trunk and legs, is taken down every
+different way in, and meets nothing that the scene draws.
+
 ## The gates and their bars
 
 The portcullis in the E and W gates is the Cauldron's rig (`drum_cauldron_arena_portcullis_rig`), made big enough here for the
@@ -96,7 +115,7 @@ pieces are higher than that: the boulder, the stakes, the totem, the waterskin p
 Behind each hung a chain-link leaf, half open, in the way of the beetle and of every sledge but the brazier's. So at load
 `arena_pit_gate.gd` cuts the kit's posts, lintel and leaf, and the foot of the cage over them, out of the building's mesh, and
 builds a gate of the same iron there: 3.58 m clear between its posts and 3.40 m under its lintel. Only this scene's building is
-changed. The kit and its page are as they were, and so is the S gate, which is the tunnel's.
+changed. The kit and its page are as they were. The S gate, which is the tunnel's, is as high as the kit has it, and is shut.
 
 - The lintel stands over the cage's ring, where the seats look down through the mesh, so it goes up in steps (`PIT_STEPS`): on the
   pit's side a thin lip, with the cut mesh and its middle rib standing on it, and behind that, on the outer half of the posts, a

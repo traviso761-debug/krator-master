@@ -8,12 +8,13 @@ extends SceneTree
 ##   the crowd rises when a fighter falls. Each check has a fault it must catch (a piece put in the circle, a wall raised).
 ##   The gates' bars are up over every set and its hands, down in a bout, and in no seat's line to the fight, nor is the frame of the pit's
 ##   own gates. Every set piece on its sledge keeps between a gate's piers and the pit's own gateposts, and clear of the others, and the
-##   crowd goes by beside them. Whoever leaves the pit goes out between those posts, not through them.
+##   crowd goes by beside them. Whoever leaves the pit goes out between those posts, not through them. The crowd's ways in go by the
+##   doorways in the corridors' walls and before the ends of the S tunnel, through nothing that stands there.
 ##   <godot> --headless --path godot --script res://tests/arena/thunderdome_timetable_test.gd
 ## With '--' --scene it also loads thunderdome_arena.tscn headless and runs its director for a session (the stage pieces,
 ## the bouts on the combat engine, the crowd bound to its pool), and watches both gates every frame, as they are drawn: whoever and
 ## whatever goes through clears the piers, the lintel and the bars, and the pit's own gate before them, and while a bout is fought the
-## bars are down and close the gateway.
+## bars are down and close the gateway. And it walks every way in, to each row and to the box, through all that the scene draws.
 
 const Plan := preload("res://arena/arena_plan.gd")
 
@@ -178,6 +179,13 @@ func _plan_checks() -> void:
 	ok("the crowd goes by the gates on their north side, clear of the pier and of the corridor's wall", by_gate.size() > 50 and by_gate.all(_clear_by),
 		"%.2f to %.2f m from the axis" % [-float(by_gate.max()), -float(by_gate.min())])
 	ok("a way that brushes the pier or the wall is caught (fault)", not [-2.2, -2.5, 0.0].any(_clear_by))
+	# and through nothing on the ground: the corridors' walls but for their doorways, the ends of the S tunnel, its gate and its arch
+	var ways := _ways_in(P)
+	var room := _room(ways)
+	ok("the crowd's ways in go through the doorways and before the tunnel's ends, a body clear of all that stands there", ways.size() > 50 and room[0] >= TRUNK[0], "the least room %.2f m, at %s" % room)
+	var off_door := ways.duplicate()
+	off_door.append([[Vector3(14.6, 0, -2.345), Vector3(14.6, 0, -3.4), false]])
+	ok("a way through the corridor's wall beside its doorway is caught (fault)", _room(off_door)[0] < TRUNK[0])
 	# stage spots: never in the fighting circle, for every card the show could draw
 	var bad := 0
 	var lane_bad := 0
@@ -364,6 +372,8 @@ func _process(_dt: float) -> bool:
 	if arena == null:
 		return false
 	f += 1
+	if f == 1:
+		_way_checks()
 	_watch_gates()
 	var ph := String(arena.call("phase_name"))
 	if scene_phases.is_empty() or scene_phases[scene_phases.size() - 1] != ph:
@@ -938,3 +948,138 @@ func _gate_checks() -> void:
 	var own: AABB = _drawn(rig).reduce(func(a: AABB, b: AABB) -> AABB: return a.merge(b))
 	ok("scene: the rig itself keeps its size, 3.24 m across and 3.36 m high", absf(own.size.x - 3.24) < 0.02 and absf(own.end.y - 3.36) < 0.02, str(own))
 	rig.free()
+
+
+# ---------------------------------------------------------------------------- the crowd's ways in
+
+const TRUNK := [0.24, 0.8, 1.7]   # one of the crowd: the trunk's half width, and from how high over the feet to how high ...
+const LEGS := [0.15, 0.3, 0.8]    # ... and the legs'
+const EDGEWAYS := 0.13            # ... and half of one from front to back: along a row they edge past the bench
+const CELL := 0.5
+const STANDS_THERE := [           # what stands on the ground by the crowd's ways, on both sides (|x| from and to, z from and to)
+	[11.0, 11.98, -2.81, -2.69], [13.14, 20.0, -2.81, -2.69],         # the N walls of the E and W corridors, either side of their doorways
+	[11.0, 20.0, 2.69, 2.81],                                         # ... and the S walls, which have none
+	[1.23, 3.67, 13.2, 25.4],                                         # the containers of the S tunnel
+	[0.0, 1.9, 11.4, 11.8],                                           # its gate, shut
+	[4.15, 4.45, 11.95, 12.25],                                       # the posts of its arch
+]
+const TYRES := 12.08              # ... and the tyres on the pit's wall, all the way round (r)
+
+
+## the least room these ways leave to what stands on the ground beside them, and where: [m, the spot]
+static func _room(ways: Array) -> Array:
+	var least := [INF, Vector3.ZERO]
+	for way: Array in ways:
+		for leg: Array in way:
+			if maxf(leg[0].y, leg[1].y) > 0.3 or minf(Vector2(leg[0].x, leg[0].z).length(), Vector2(leg[1].x, leg[1].z).length()) > 27.0:
+				continue
+			for q in range(11):
+				var at: Vector3 = (leg[0] as Vector3).lerp(leg[1], float(q) / 10.0)
+				var r := INF if absf(at.z) < 2.69 else Vector2(at.x, at.z).length() - TYRES
+				for b: Array in STANDS_THERE:
+					r = minf(r, Vector2(maxf(maxf(b[0] - absf(at.x), absf(at.x) - b[1]), 0.0), maxf(maxf(b[2] - at.z, at.z - b[3]), 0.0)).length())
+				if r < least[0]:
+					least = [r, at.snapped(Vector3(0.01, 0.01, 0.01))]
+	return least
+
+
+## every way in there is, the crowd's to their rows and the box guests' to their chairs, as its legs on the walk graph: [from, to, whether it
+## is along a row]. (The last step, down onto the seat, is not among them: whoever sits there touches it)
+static func _ways_in(P: RefCounted) -> Array:
+	var out: Array = []
+	for i: int in P.seated:
+		P.path_to(P.places[i])
+	for guest: Dictionary in P.box_places:
+		P.box_path(guest)
+	for of: Dictionary in P.seated.map(func(i: int) -> Dictionary: return P.places[i]) + P.box_places:
+		var ids: PackedInt32Array = of["_ids"]
+		out.append(range(1, ids.size()).map(func(k: int) -> Array:
+			return [P.walk.pos[ids[k - 1]], P.walk.pos[ids[k]], String(P.walk.tag[ids[k]]).begins_with("row:")]))
+	return out
+
+
+## what these ways go through of all that is drawn in `place`, somebody of the crowd's size walking them: [how many of them meet anything,
+## where (each half metre of it once): what]
+static func _walled(place: Array, ways: Array) -> Array:
+	# the ways' own legs, each once, in a grid by plan
+	var legs := {}
+	for i in range(ways.size()):
+		for leg: Array in ways[i]:
+			(legs.get_or_add(leg, []) as Array).append(i)
+	var spots := {}
+	for leg: Array in legs:
+		var n := maxi(1, int(ceil((leg[0] as Vector3).distance_to(leg[1]) / 0.1)))
+		for q in range(n + 1):
+			var at: Vector3 = (leg[0] as Vector3).lerp(leg[1], float(q) / float(n))
+			(spots.get_or_add(Vector2i(floori(at.x / CELL), floori(at.z / CELL)), []) as Array).append([at, leg])
+	# what is drawn near them
+	var near := {}
+	for of: Node in place:
+		for n: Node in [of] + of.find_children("*", "GeometryInstance3D", true, false):
+			if not (n is Node3D and (n as Node3D).is_visible_in_tree()):
+				continue
+			var mesh: Mesh = null
+			var at: Array = [(n as Node3D).global_transform]
+			if n is MeshInstance3D:
+				mesh = (n as MeshInstance3D).mesh
+			elif n is MultiMeshInstance3D and (n as MultiMeshInstance3D).multimesh != null:
+				var mm := (n as MultiMeshInstance3D).multimesh
+				mesh = mm.mesh
+				at = range(mm.instance_count).map(func(i: int) -> Transform3D: return (n as Node3D).global_transform * mm.get_instance_transform(i))
+			if mesh == null:
+				continue
+			var v := mesh.get_faces()
+			for xf: Transform3D in at:
+				var w: PackedVector3Array = xf * v
+				for i in range(0, w.size(), 3):
+					var box := AABB(w[i], Vector3.ZERO).expand(w[i + 1]).expand(w[i + 2])
+					if box.end.y < 0.3 or box.position.y > 9.0:
+						continue
+					box = box.grow(TRUNK[0])
+					var tri := [w.slice(i, i + 3), String(n.name)]
+					for x in range(floori(box.position.x / CELL), floori(box.end.x / CELL) + 1):
+						for z in range(floori(box.position.z / CELL), floori(box.end.z / CELL) + 1):
+							if spots.has(Vector2i(x, z)):
+								(near.get_or_add(Vector2i(x, z), []) as Array).append(tri)
+	var met := {}
+	var where := {}
+	for cell: Vector2i in spots:
+		for spot: Array in spots[cell]:
+			for tri: Array in near.get(cell, []):
+				if _meets(spot[0], tri[0], spot[1][2]):
+					for i: int in legs[spot[1]]:
+						met[i] = true
+					where[(spot[0] as Vector3).snapped(Vector3(0.5, 0.5, 0.5))] = tri[1]
+					break
+	return [met.size(), where]
+
+
+## does a triangle reach into somebody of the crowd standing at `at`?
+static func _meets(at: Vector3, tri: PackedVector3Array, edgeways: bool = false) -> bool:
+	for part: Array in [TRUNK, LEGS]:
+		var half := minf(part[0], EDGEWAYS) if edgeways else float(part[0])
+		var cut := Geometry3D.clip_polygon(tri, Plane(Vector3.DOWN, -(at.y + part[1])))
+		if not cut.is_empty():
+			cut = Geometry3D.clip_polygon(cut, Plane(Vector3.UP, at.y + part[2]))
+		if cut.is_empty():
+			continue
+		var flat := PackedVector2Array()
+		for p: Vector3 in cut:
+			flat.append(Vector2(p.x - at.x, p.z - at.z))
+		for i in range(flat.size()):
+			if Geometry2D.get_closest_point_to_segment(Vector2.ZERO, flat[i], flat[(i + 1) % flat.size()]).length() < half:
+				return true
+		if Geometry2D.is_point_in_polygon(Vector2.ZERO, flat):
+			return true
+	return false
+
+
+## the scene as it stands before anybody comes in: every way in walked through all of it
+func _way_checks() -> void:
+	var ways := _ways_in(arena.get("plan"))
+	var stands := arena.get_children().filter(func(c: Node) -> bool:
+		return not c in [arena.get("crowd"), arena.get("sky"), arena.get("spawner")] and not String(c.name).begins_with("Piece_"))
+	var got := _walled(stands, ways)
+	ok("scene: nobody walks through anything on the way to a row or to the box", ways.size() > 50 and got[0] == 0, "%d of %d ways do; where: %s" % [got[0], ways.size(), got[1]])
+	var by := _walled(stands, [[[Vector3(14.4, 0, -2.345), Vector3(14.4, 0, -3.2), false]]])
+	ok("scene: a way through the corridor's wall is caught (fault)", by[0] == 1, str(by[1]))
