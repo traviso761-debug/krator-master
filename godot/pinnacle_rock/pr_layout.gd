@@ -216,7 +216,8 @@ func river_half_at(s: float) -> float:
 	return 7.6 + 1.4 * sin(s * 0.021) + 0.55 * cos(s * 0.049) - 0.75 * cataract_k(s)
 
 
-func _make_brook_bridge(br_id: String, br_name: String, target_pt: Vector2, bw: float) -> Dictionary:
+## a bridge over the brook at the point of it nearest target_pt; reach: how far past the water's edge its ends lie, rise: how high over it
+func _make_brook_bridge(br_id: String, br_name: String, target_pt: Vector2, bw: float, reach: float = 8.0, rise: float = 2.05) -> Dictionary:
 	var rv: Vector2 = river_near(target_pt.x, target_pt.y)
 	var s_br: float = rv.y
 	var rp: Dictionary = river_at(s_br)
@@ -224,8 +225,8 @@ func _make_brook_bridge(br_id: String, br_name: String, target_pt: Vector2, bw: 
 	var hw: float = river_half_at(s_br)
 	var nx: float = -float(rp["tz"])
 	var nz: float = float(rp["tx"])
-	var span_half: float = hw + 8.0
-	var deck_y: float = wl + 2.05
+	var span_half: float = hw + reach
+	var deck_y: float = wl + rise
 	return {
 		"id": br_id,
 		"name": br_name,
@@ -722,8 +723,10 @@ func _build_floor_terraces_hamlets_and_18_bands() -> void:
 			],
 		],
 		[
+			# on the brook's far bank, 65 m clear of it (until 2026-12-24 it lay across the water at (-940, 1020)): a house or piece nearer
+			# the bank than a ground cell (12.5 m) stands on drawn ground that slopes into the bed (tests/pinnacle_clearings_test.gd)
 			"clearing_hardshell_sw", "Hardshell Southwest Clearing", "Ch'osh-Ntł'iz Dá'ák'eh",
-			Vector2(-940.0, 1020.0), 66.0, 56.0, 229, "hardshell",
+			Vector2(-1050.0, 1020.0), 66.0, 56.0, 229, "hardshell",
 			[
 				{"proto": "br_bldg_great_house", "trade": "orchard_farmer", "off": Vector2(  0.0, -24.0), "yaw": 0.0},
 				{"proto": "br_bldg_farmhouse",   "trade": "bough_farmer",   "off": Vector2(-28.0,  -8.0), "yaw": 1.45},
@@ -964,11 +967,13 @@ func _build_pads_and_roads() -> void:
 		"radius": 44.0,
 	}
 
-	# 3 walkable bridges where the forest road and the western and dragonfly tracks cross the brook
+	# 4 walkable bridges where the forest road, the western and dragonfly tracks and the Hardshell clearing's track cross the brook
+	# (the last one's reach and rise lay its ends on the ground as it is drawn there: tests/pinnacle_clearings_test.gd)
 	brook_bridges = [
 		_make_brook_bridge("pr_bridge_south_road", "South Forest-Road Bridge", Vector2(0.0, 1565.0), 5.2),
 		_make_brook_bridge("pr_bridge_west_seep",  "West Pasture Ford Bridge", Vector2(-990.0, 520.0), 5.0),
 		_make_brook_bridge("pr_bridge_se_pond",    "Southeast Dragonfly Bridge", Vector2(700.0, 1480.0), 5.0),
+		_make_brook_bridge("pr_bridge_sw_clearing", "Hardshell Clearing Bridge", Vector2(-954.8, 927.7), 5.0, 12.0, 1.85),
 	]
 
 	# THE FLOOR'S WAYS, the station's own: the Stair's path down the debris slope, the lift road to the north-west gate, the
@@ -1012,11 +1017,33 @@ func _build_pads_and_roads() -> void:
 				if d4 < bd:
 					bd = d4
 					best = q4
-		ground_trails.append({"id": "track_out_%d_%d" % [int(o.x), int(o.y)], "pts": _thin2([best, o], 40.0)})
+		var ends: Array = _bridge_between(best, o)
+		ground_trails.append({"id": "track_out_%d_%d" % [int(o.x), int(o.y)],
+			"pts": _thin2([best, o], 40.0) if ends.is_empty() else _thin2([best, ends[0]], 40.0) + _thin2([ends[1], o], 40.0)})
 	# the transshipment yard's spur in from the east gate
 	for gt_t: Dictionary in floor_palisade_gates:
 		if str(gt_t["name"]).begins_with("the east gate"):
 			ground_trails.append({"id": "track_transship_yard", "pts": [Vector2(float(gt_t["x"]), float(gt_t["z"])), TRANSSHIP_YARD]})
+
+
+## the two ends, in the order walked, of the bridge that takes a straight track from p to q over the brook (none: it stays dry)
+func _bridge_between(p: Vector2, q: Vector2) -> Array:
+	var n: int = maxi(1, int(ceil(p.distance_to(q) / 4.0)))
+	for i: int in range(n + 1):
+		var w: Vector2 = p.lerp(q, float(i) / float(n))
+		if river_dist(w.x, w.y) >= 0.0:
+			continue
+		var ends: Array = []
+		var bd: float = INF
+		for br: Dictionary in brook_bridges:
+			var a := Vector2((br["a"] as Vector3).x, (br["a"] as Vector3).z)
+			var b := Vector2((br["b"] as Vector3).x, (br["b"] as Vector3).z)
+			var d: float = Geometry2D.get_closest_point_to_segment(w, a, b).distance_to(w)
+			if d < bd:
+				bd = d
+				ends = [a, b] if p.distance_to(a) < p.distance_to(b) else [b, a]
+		return ends
+	return []
 
 
 static func _thin2(pts: Array, step: float) -> Array:
