@@ -130,11 +130,13 @@ outfit is called done.
    0.02 to 0.2 s at the start. The room between cloth and skin shrinks by 3.3 mm at the worst of 18 builds; the clothes unfitted stood 30 to
    107 mm inside the heaviest. What it does not do is drape again: the folds are the first man's.
 2. **Folds of its own (done, 2026-12-24: `tools/hero_cloth/regrade.py`; the game: `hero_fit.gd`, `folds`; off: `--no-folds`).** The cut let out or
-   taken in to the body, and the cloth let fall again from where the refit has it. **53 to 59 s a body** (here, two processes on a loaded machine),
+   taken in to the body, and the cloth let fall again from where the refit has it. **59 to 76 s a body** (here, two processes on a loaded machine),
    unattended, and half a minute once for all, where a whole bake was put at 17 minutes. 10 MB a body in place of 41. It needs no thought:
-   a build without a file wears the refit. Against one full simulation of a heavy, strong, tall man the coat is 12 to 15 mm off (half of its points;
-   the refit 23 to 29), and the trousers no longer come through the skirt as they walk (0.2 in 1,000 of its pixels over all paces, none at 1.4 m/s; the refit 8). It has 5 folds round
-   the hem where the simulation has 6 to 7, as the first man's own bake does. `tools/hero_cloth/README.md`, "Folds of its own".
+   a build without a file wears the refit. Against one full simulation of a heavy, strong, tall man the coat is 12 to 14 mm off (half of its points;
+   the refit 23 to 29), and the trousers hardly come through the skirt any more (0.1 in 1,000 of its pixels over all paces, none at a walk; the refit 8).
+   It has 5 to 6 folds round the hem where the simulation has 6 to 7. From behind, at a jog and a run, the band of the side vent no longer comes through
+   the back panel. Where a skirt still goes through itself there more than the refit's does, the tool gives it the refit's folds back at that gait and
+   says so (of four bodies tried, the heavy woman's run). `tools/hero_cloth/README.md`, "Folds of its own".
 3. **Which figures get a file.** The 28 player characters (`RECRUITABLE_PC_SPECS`) are 28 builds: about half an hour of one unattended run and 280 MB
    in git LFS. Two are made so far, to try it by: that heavy man and the plain woman, neither of them a player character. Not run for the rest, because
    the size is the owner's to say, and because a change to the outfit makes every file anew. A character the player makes gets the refit; the same

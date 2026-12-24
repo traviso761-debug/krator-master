@@ -3,9 +3,10 @@
 fit.py lays the first man's clothes on another body point by point. They fit, but every fold is still his, only drawn wider or narrower
 with the skin under it. Here the cloth itself is let out or taken in: the flat pattern, by how much the body grew under each part of it.
 Then it is let fall, not from the cutting table (that is bake.py's quarter of an hour) but from where the refit has it, moving as the refit
-moves: half a stride of each gait to settle, one stride to keep, and a moment's standing. What it does otherwise than the refit is all that is
-kept: a new average, and a few more shapes with their own amounts for each point of the stride. The light, the wind and what lies under the
-belt and the boots stay the first man's. The game adds them to the refit when it finds the file (krator/hero/hero_fit.gd, folds).
+moves: half a stride of each gait to settle, a stride and a half of the jog and the run, then one stride to keep, and a moment's standing. What
+it does otherwise than the refit is all that is kept: a new average, and a few more shapes with their own amounts for each point of the stride.
+The light, the wind and what lies under the belt and the boots stay the first man's. The game adds them to the refit when it finds the file
+(krator/hero/hero_fit.gd, folds).
 
 python regrade.py <man.glb> <man.morph.bin> <woman.glb> <woman.morph.bin> <godot/data/characters> <gaits.npz> <godot/data/hero/char> <work folder> <build> ... [--jobs 4]
   a build: a character record (krator/character/kchar.gd) as JSON, of which its body, sliders and ancestry count:
@@ -41,6 +42,11 @@ RACES = ('african', 'asian', 'caucasian')
 GAITS = ('stroll', 'walk', 'brisk', 'jog', 'run')
 MORE = {'braccae': 12, 'tunica': 24, 'focale': 16, 'lacinia': 12}      # shapes of its own; the game's pass has room for 96 with the first man's
 LEAD, LIGHT = .5, 2.5                                                  # how much of a stride they have to settle; and the scarf's loose end, which swings for longer
+FLIES, RUNUP = ('jog', 'run'), 1.5                                     # the gaits at which the skirt flies: what they have to settle in, and there
+APART, AHEAD = .012, .024                                              # its own layers are kept this far apart, and looked for this much farther off: at the solver's 8 and 6 mm a corner went through the panel between two looks
+OVER, LED = (.6, 0.), .12                                              # and where it turns over (its face from the way the refit's looks, by the cosine: a little, wholly) it is led to the refit's place, so much of the way a frame
+TORN = 1.25, .03                                                       # what the back of the skirt may still go through itself there, metres of cut a moment: so many times what the refit does, and so much; else it is the refit there again
+WALKS, FASTEST = 2.25, 6.                                              # m/s: up to where the game walks (hero_motion.gd, _choose; in the metres of the man the strides are of), and the player's run. Past the brisk walk's and the run's own pace it lengthens the step
 STAND, STILL = (0, 1 / 3, 2 / 3), 36                                    # the points of the idle it is let stand at, the frames it has to come to rest in
 SUB = 14                                                               # small steps a frame, as in dress.py
 EVERY = 2                                                              # of the frames simulated, how many go by for each one kept
@@ -89,7 +95,7 @@ class First:
             w.lay = St.Layered(st, w.under.g if w.under else None, w.hide); w.rounds = rounds(w.g); d = B.tangents(w.g); q = fast.turned(w.g.UVc.astype('f8'), *w.rounds[:4], w.rounds[5]); e = [sp.csr_matrix((q[:, c], w.rounds[4], w.rounds[3]), shape=(w.g.n, w.g.n)) for c in (0, 1)]; assert max(abs(x - y).max() for x, y in zip(d, e)) < 1e-6 * abs(d[0]).max()
             w.sewn, w.drawn = net_of(w.g.T, w.g.n), net_of(w.g.Tuv, len(w.g.of))
         st.b.g = None                                                       # the open file
-        v = self.W[0].c.uvn[:, 1]; self.thigh = np.flatnonzero((v > .298) & (v < .92)); self.skirt = np.flatnonzero(self.W[1].c.uvn[:, 1] < 1.02)      # what is drawn of the trousers, and the tunic below the belt
+        v = self.W[0].c.uvn[:, 1]; self.thigh = np.flatnonzero((v > .298) & (v < .92)); low = self.W[1].c.uvn[:, 1] < 1.02; self.skirt = np.flatnonzero(low); g = self.W[1].g; on = low[g.T].all(1); self.hem = g.T[on], (g.pid[g.Tuv[:, 0]] == g.names.index('B'))[on]      # what is drawn of the trousers, and the tunic below the belt: its points, its triangles and which are behind
         # ---- what the game plays: average, shapes, amounts, bones, and how each point follows the skin; by sewn points, as the nets are
         self.worn = {}
         for w in self.W:
@@ -128,6 +134,11 @@ def first(a, work):
 
 
 # ------------------------------------------------------------------------------------------------------------------- the build
+def arc(a, b):
+    """the least turn that takes one direction to another"""
+    v = np.cross(a, b); K = np.array([[0, -v[2], v[1]], [v[2], 0, -v[0]], [-v[1], v[0], 0]]); return np.eye(3) + K + K @ K / (1 + a @ b)
+
+
 class Build:
     """a body, how it moves, and the refit on it: hero_fit.gd's own sums"""
 
@@ -151,6 +162,18 @@ class Build:
             G = self.st.b.world(q, t); q = q.copy()
             for bone, s in (('LeftArm', out), ('RightArm', -out)):
                 i = self.st.b.ix[bone]; p = G[self.st.b.parent[i], :3, :3]; R = np.array([[np.cos(s), -np.sin(s), 0], [np.sin(s), np.cos(s), 0], [0, 0, 1.]]); q[i] = St.mat_quat(p.T @ R @ G[i, :3, :3])
+        return q, t
+
+    def longer(self, q, t, by):
+        """a pose with its steps by so much longer about the hips, as the game lengthens them past the run's own pace (hero_motion.gd, _feet): the ankles moved, the knees after them"""
+        if by == 1:
+            return q, t
+        ix = self.st.b.ix; G = self.st.b.world(q, t); q = q.copy(); one_ = lambda v: v / np.linalg.norm(v)
+        for side in ('Left', 'Right'):
+            u, l, f, e = (ix[side + n] for n in ('UpLeg', 'Leg', 'Foot', 'ToeBase')); h, k, a = (G[i, :3, 3] for i in (u, l, f)); m, n = np.linalg.norm(k - h), np.linalg.norm(a - k)
+            way = a + np.array([0, 0, (G[e, 2, 3] - G[ix['Hips'], 2, 3]) * (by - 1)]) - h; far = min(np.linalg.norm(way), .991 * (m + n)); way = one_(way); bend = (k - h) - ((k - h) @ way) * way + np.array([0, 0, 1e-6]); c = np.clip((m * m + far * far - n * n) / (2 * m * far), -1, 1); knee = h + m * (c * way + np.sqrt(1 - c * c) * one_(bend))
+            A = arc(one_(k - h), one_(knee - h)) @ G[u, :3, :3]; B_ = arc(one_(a - k), one_(h + far * way - knee)) @ G[l, :3, :3]
+            q[u] = St.mat_quat(G[self.st.b.parent[u], :3, :3].T @ A); q[l] = St.mat_quat(A.T @ B_); q[f] = St.mat_quat(B_.T @ G[f, :3, :3])
         return q, t
 
     def amounts(self, n, gait, ph):
@@ -208,8 +231,8 @@ class Job:
             n = int(round(bld.T['idle'] * D.FPS)); self.dt = 1 / D.FPS; self.first = -STILL; at = lambda f: what[1] + f / n; self.loop = None; last = 12
             self.frames = [(*bld.pose('idle', 'idle', 0, at(f), 0, 0), 'idle', at(f)) for f in range(self.first, last + 1)]; self.kept = {f: at(f) for f in range(0, last + 1, 4)}
         else:
-            K = int(round(bld.T[what] * D.FPS)); self.dt = bld.T[what] / K; self.first = -int(K * LEAD); self.loop = K, np.array([0, 0, bld.len[what] * bld.metre]); last = K
-            self.frames = [(*bld.pose(what, what, 0, f / K, 0, bld.len[what] * f / K), what, f / K) for f in range(self.first, last + 1)]; self.kept = {f: f / K for f in range(K, self.first // 2, -EVERY)}
+            K = int(round(bld.T[what] * D.FPS)); self.dt = bld.T[what] / K; self.first = -int(K * (RUNUP if what in FLIES else LEAD)); self.over = int(K * LEAD) // 2; self.loop = K, np.array([0, 0, bld.len[what] * bld.metre]); last = K
+            self.frames = [(*bld.pose(what, what, 0, f / K, 0, bld.len[what] * f / K), what, f / K) for f in range(self.first, last + 1)]; self.kept = {f: f / K for f in range(K, -int(K * LEAD) // 2, -EVERY)}
         self.last = last
 
     def way(self, light):
@@ -226,7 +249,7 @@ class Job:
         """a garment's frames with the end of the stride led into its beginning, so that they can be gone through again and again"""
         if self.loop is None:
             return X
-        K, on = self.loop; X = list(X); n = -self.first // 2; o = -self.first
+        K, on = self.loop; X = list(X); n = self.over; o = -self.first
         for i in range(n):
             k = float(B.ss(0, 1, (i + .5) / n)); f = o + K - n + i; X[f] = X[f] * (1 - k) + (X[f - K] + on) * k
         X[o + K] = X[o] + on; return X
@@ -244,15 +267,21 @@ def chase(suit, J_, keep):
             if i not in seen:
                 seen[i] = lay.at(V[i], None if U[i] is None else over(U[i]))
             return seen[i][0] + go(k), seen[i][1]
+        flies = n == 'tunica' and J_.what in FLIES; was = c.sth, c.ahead
+        if flies:
+            c.sth, c.ahead = APART, AHEAD; hangs = c.uvn[:, 1] < 1.02
         (_, i, k), (_, i1, k1) = way[:2]; c.x = put(i, k); c.v = (put(i1, k1) - c.x) / J_.dt; c.loose[:] = False; c.hold[:] = 0; c.let = 1.42; c.deep = .10; c.net = None; X0, N0 = body(i, k); p0 = c.x[c.pin].copy(); out = [c.x.copy()]
         for f, i, k in way[1:]:
             X1, N1 = body(i, k); p1 = put(i, k)[c.pin]; ledge = None
             if hasattr(w, 'ledge'):
                 o, ring, low = w.ledge; ledge = (o, D.girdle(p0[ring]), D.girdle(p1[ring]), .010, low)
-            c.frame(X0, X1, N0, N1, dt=J_.dt, sub=SUB, damp=.7, vsmooth=.03, pin=(c.pin, p0, p1), ledge=ledge); X0, N0, p0 = X1, N1, p1; out.append(c.x.copy())
-            if f in J_.kept and (J_.loop is None or f > J_.first // 2):
+            c.frame(X0, X1, N0, N1, dt=J_.dt, sub=SUB, damp=.7, vsmooth=.03, pin=(c.pin, p0, p1), ledge=ledge); X0, N0, p0 = X1, N1, p1
+            if flies:                                                       # led back as it turns: once a corner lies doubled under the panel there is no telling which is to be on top
+                y = put(i, k); a, b = (fast.smoothed(fast.normals(q, w.g.T), *w.sewn, 2) for q in (c.x, y)); t = np.clip((OVER[0] - (a * b).sum(1)) / (OVER[0] - OVER[1]), 0, 1) * hangs; t = fast.smoothed(np.c_[t, t, t], *w.sewn, 6)[:, :1]; t[c.pin] = 0; c.x += (y - c.x) * (LED * t)
+            out.append(c.x.copy())
+            if f in J_.kept:
                 keep(n, f, F_[i], c.x - go(k), P[i][1], R[i])
-        done[n] = out[-len(F_):]
+        done[n] = out[-len(F_):]; c.sth, c.ahead = was
     return done
 
 
@@ -297,6 +326,23 @@ def shaped(n, runs, r, area):
     return Told(name=n, mean=mean, shapes=shapes, tab=tab, amt=amt, u=u, Y=Y)
 
 
+def torn(q):
+    """a job: the metres along which the skirt, posed so, goes through itself behind"""
+    M, X = q; bld = STATE['suit'].bld; o = bld.one.worn['tunica']; T, back = bld.one.hem; x = fast.carried(M, o['J'], o['Wt'], bld.F['tunica'], bld.c['tunica'], X)[0]; c = x[T].mean(1); r = np.sqrt(((x[T] - c[:, None]) ** 2).sum(2).max(1))
+    return fast.cuts(x, T, back, cKDTree(c).query_pairs(2 * np.percentile(r, 99.5), output_type='ndarray'))
+
+
+def mended(suit, runs, r, area, pool):
+    """The tunic told by its shapes; and for a gait at which the back of its skirt then goes through itself more than the refit's does, the refit's folds again
+    below the belt: folds that are not its own are better than a corner doubled through the panel. Gives it, and by gait the metres of cut a moment: the refit's, as
+    first told, as kept."""
+    bld = suit.bld; P = bld.one.worn['tunica']['rest']; when = [(g, g, 0., ph) for g in FLIES for ph in np.arange(16) / 16]; Ms = [bld.st.mats(*bld.pose(a, a, 0, ph, ph, 0))[bld.one.keep] for a, _, _, ph in when]
+    ask = lambda X: np.array(pool.map(torn, list(zip(Ms, X)), 2)).reshape(len(FLIES), -1).mean(1); t = shaped('tunica', runs, r, area); X, A, C = t.at(bld, when, slice(None)); his = ask(X - (A @ C.reshape(len(C), -1)).reshape(X.shape)); first_ = kept = ask(X); bad = [g for g, h, x in zip(FLIES, his, first_) if x > TORN[0] * h + TORN[1]]
+    if bad:
+        own = B.ss(0, .1, cKDTree(P[bld.one.skirt]).query(P)[0])[suit.W[1].g.of].astype('f4'); t = shaped('tunica', [(g, ph, d * own[None, :, None] if g in bad else d) for g, ph, d in runs], r, area); kept = ask(t.at(bld, when, slice(None))[0])
+    return t, {g: (his[i], first_[i], kept[i], g in bad) for i, g in enumerate(FLIES)}
+
+
 class Told(dict):
     """a garment as it is kept: name, mean, shapes, tab (amounts by gait); and what that was made from: amt, u (a frame's weight), Y (differences)"""
     __getattr__ = dict.__getitem__
@@ -314,14 +360,16 @@ def lifted(suit, nets, under, t):
     """Told by a few shapes, and led from the end of a stride into its beginning, a skirt that lay on a thigh comes to lie in it here and there, and the
     trousers show through. So the game's own moments are gone through, and where the skirt would be inside the trousers as they are drawn (13 mm in, where the
     tunic hides them) its shapes are moved by as little as brings it out. Half-way between two gaits as well: there a leg stands on the arc between its two
-    places, and the skirt on the chord. It is moved as cloth, a point with those round it: each by itself, off the nearest thigh, they were pushed at each
-    other between the legs, into a crumpled crease. Gives how much of it was inside, and is."""
+    places, and the skirt on the chord. And with the longest steps it takes, at a walk and at a run. It is moved as cloth, a point with those round it: each by
+    itself, off the nearest thigh, they were pushed at each other between the legs, into a crumpled crease. Gives how much of it was inside, and is."""
     bld = suit.bld; one = bld.one; w = suit.W[1]; i = one.skirt; T = suit.W[0].g.T; o, q = one.worn['tunica'], one.worn['braccae']; pull = .013 * B.ss(.52, .68, q['rest'][:, 1]); free = -.06
-    when = [(g, g, 0., ph) for g in GAITS for ph in np.arange(32) / 32] + [('idle', 'idle', 0., ph) for ph in np.arange(6) / 6] + [(a, b, .5, ph) for a, b in BETWEEN for ph in np.arange(32) / 32]
+    when = [(g, g, 0., ph) for g in GAITS for ph in np.arange(32) / 32] + [('idle', 'idle', 0., ph) for ph in np.arange(6) / 6] + [(a, b, .5, ph) for a, b in BETWEEN for ph in np.arange(32) / 32]; far = [1.] * len(when)
+    for g, v in ('brisk', WALKS), ('run', FASTEST / bld.metre):
+        when += [(g, g, 0., ph) for ph in np.arange(32) / 32]; far += [min(1.5, max(1., v * bld.T[g] / bld.len[g]) ** .45)] * 32
     X, A, C = t.at(bld, when, i); Y, _, _ = under.at(bld, when, slice(None)); gap = np.ones((len(i), len(when)), 'f4'); way = np.zeros((len(i), 3, len(when)), 'f4'); need = np.full(gap.shape, free, 'f4')
     at = np.full(w.g.n, -1); at[i] = np.arange(len(i)); near_, by_ = w.sewn; own = [by_[near_[p]:near_[p + 1]] for p in i]; net = np.cumsum([0] + [len(x) for x in own]), at[np.concatenate(own)]; out = fast.smoothed(fast.normals(o['rest'], w.g.T), near_, by_, 60)[i]; out /= np.linalg.norm(out, axis=1)[:, None]
     for v, (a, b, half, ph) in enumerate(when):
-        M = bld.st.mats(*bld.pose(a, b, half, ph, ph, 0))[one.keep]; y = fast.carried(M, q['J'], q['Wt'], bld.F['braccae'], bld.c['braccae'], Y[v])[0]; x, by = fast.carried(M, o['J'][i], o['Wt'][i], bld.F['tunica'][i], bld.c['tunica'][i], X[v])
+        M = bld.st.mats(*bld.longer(*bld.pose(a, b, half, ph, ph, 0), far[v]))[one.keep]; y = fast.carried(M, q['J'], q['Wt'], bld.F['braccae'], bld.c['braccae'], Y[v])[0]; x, by = fast.carried(M, o['J'][i], o['Wt'][i], bld.F['tunica'][i], bld.c['tunica'][i], X[v])
         N = fast.normals(y, T); y -= N * pull[:, None]; d, k = cKDTree(y[one.thigh], 32, False, balanced_tree=False).query(x, distance_upper_bound=.06); near = np.isfinite(d); k = one.thigh[np.where(near, k, 0)]; g = ((x - y[k]) * N[k]).sum(1); u = np.einsum('nji,nj->ni', by[:, :, :3], N[k]); c = (u * out).sum(1); gap[near, v] = g[near]
         deep = np.flatnonzero(near & (g < 0) & ((c < 0) | (c < .35) & (g < -.006)))      # inside, and nearest to a face that looks at the other thigh or under him: out is past the nearest that looks out
         if len(deep):
@@ -363,7 +411,7 @@ def run(one, rec, out, jobs, log=print):
     t0 = time.time(); bld = Build(one, rec); suit = Suit(bld); nets = nets_of(suit); t1 = time.time(); todo = sorted(GAITS, key=lambda g: -one.gaits.T[g]) + [('stand', p) for p in STAND]; pool = mp.get_context('fork' if 'fork' in mp.get_all_start_methods() else 'spawn').Pool(jobs, given, (suit, nets))
     try:
         got = pool.map(job, todo, 1); t2 = time.time()
-        parts = [shaped(w.name, [(g, p, d[w.name]) for g, p, d, *_ in got], MORE[w.name], np.bincount(w.g.Tuv.ravel(), np.repeat(flat_slopes(w.g)[1], 3), len(w.g.of))) for w in suit.W]; said = lifted(suit, nets, parts[0], parts[1])
+        parts = [(w.name, [(g, p, d[w.name]) for g, p, d, *_ in got], MORE[w.name], np.bincount(w.g.Tuv.ravel(), np.repeat(flat_slopes(w.g)[1], 3), len(w.g.of))) for w in suit.W]; parts = [mended(suit, *p[1:], pool) if p[0] == 'tunica' else shaped(*p) for p in parts]; parts[1], tears = parts[1]; said = lifted(suit, nets, parts[0], parts[1])
         t3 = time.time(); skirt = one.worn['tunica']['one'][one.skirt]
         for g, ph, d, *_ in got:
             far = np.percentile(np.linalg.norm(d['tunica'][:, skirt, :3], axis=2), 95, axis=1)
@@ -374,6 +422,8 @@ def run(one, rec, out, jobs, log=print):
     z = write(os.path.join(out, file_of(rec)), bld, suit, parts); frames = sum(g[4] for g in got)
     log('%s\n  %s: %.1f s (cut %.1f, %d frames in %d at once %.1f, for one processor %.0f; shapes %.1f, written %.1f), %.1f MB' % (name_of(rec), file_of(rec), time.time() - t0, t1 - t0, frames, jobs, t2 - t1, sum(g[3] for g in got), t3 - t2, time.time() - t3, z / 1e6))
     log('  of the skirt, inside the trousers as they are drawn: %.2f in 100 as first told, %.2f as kept' % tuple(100 * x for x in said))
+    for g, (his, first_, kept, given_) in tears.items():
+        log('  %-4s the skirt goes through itself behind along %.0f cm a moment, the refit %.0f' % (g, 100 * first_, 100 * his) + (': so it is the refit here again, %.0f' % (100 * kept) if given_ else ''))
     for w, p in zip(suit.W, parts):
         s = suit.wider[w.name]; o = p.off(); log('  %-8s let out: across %.2f to %.2f, along %.2f to %.2f   from the refit, mm half/95: %s   not told by its %d shapes, 50/95/99.9: %s' % (w.name, *np.percentile(s[:, 0], [2, 98]), *np.percentile(s[:, 1], [2, 98]), o[0].round(1), len(p.shapes), o[1].round(1)))
     return got, parts, suit

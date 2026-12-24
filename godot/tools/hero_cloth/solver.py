@@ -402,7 +402,7 @@ class Cloth:
         self.np_, self.nv, adj = csr(n, E[:, 0], E[:, 1])
         r2 = (adj @ adj + adj); r3 = (r2 @ adj + r2).tocsr(); r3.sort_indices()
         self.xp = r3.indptr.astype(np.int64); self.xi = r3.indices.astype(np.int64)
-        self.thick = np.full(n, thick); self.mu = np.full(n, friction); self.sth = self_thick
+        self.thick = np.full(n, thick); self.mu = np.full(n, friction); self.sth = self_thick; self.ahead = .006      # how far apart its own layers are kept; and how much farther off, at the most, they are looked for, once a frame
         self.hold = np.zeros(n); self.gap = np.full(n, 1.)
         self.mid = 0.                                          # tight cloth: how much of the thickness the middle of a triangle keeps
         self.deep = .10                                        # a point farther behind the skin than this is not inside, but past it
@@ -459,7 +459,7 @@ class Cloth:
             self._look(B0)                                     # where the body IS: a running thigh is 16 cm on by the end of the frame, and the cloth before it would be matched to its back
         if self_on:
             sp_ = np.percentile(np.linalg.norm(self.v, axis=1), 98) * dt
-            pr = cKDTree(self.x).query_pairs(self.sth + min(.006, .002 + .3 * sp_), output_type='ndarray').astype(np.int64)
+            pr = cKDTree(self.x).query_pairs(self.sth + min(self.ahead, .002 + .3 * sp_), output_type='ndarray').astype(np.int64)
             pr = pr[_filter(pr, self.xp, self.xi, 0)] if len(pr) else pr
             if len(pr):
                 pr = pr[np.lexsort((pr[:, 1], pr[:, 0]))]

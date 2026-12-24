@@ -73,13 +73,22 @@ python regrade.py <man.glb> <man.morph.bin> <woman.glb> <woman.morph.bin> <godot
 ```
 
 It writes `folds/<16 letters>.bin` (10 MB, named after the build) beside `hero.bin`. The game takes it when it builds that figure (`hero_fit.gd`, `folds`) and
-wears the refit when there is none; `--no-folds` leaves them all unread. A file made for another build, or before `hero.bin` was made anew, is refused.
+wears the refit when there is none; `--no-folds` leaves them all unread, and `--folds=<folder>` reads them from elsewhere, to see new ones before they go
+in. A file made for another build, or before `hero.bin` was made anew, is refused.
 To load it takes 0.20 to 0.26 s more than to load his alone, once, when the figure is built.
 
 What it does: the flat pattern is let out or taken in by how much the body grew under each part of it, and laid flat again, on the same net. The
-clothes start where the refit has them, moving as it moves, and are let fall through half a stride of each gait and then the one stride that is kept,
-and three short stands: 573 frames instead of 4,000. What they do otherwise than the refit is kept as an average and 12 to 24 shapes a garment beside
-the first man's own, and last the skirt is moved clear of the trousers at the moments the game shows. The light, the wind, the boots and the belt stay his.
+clothes start where the refit has them, moving as it moves, and are let fall through half a stride of each gait, a stride and a half of the jog and the
+run, and then the one stride that is kept, and three short stands: 662 frames instead of 4,000. What they do otherwise than the refit is kept as an
+average and 12 to 24 shapes a garment beside the first man's own, and last the skirt is moved clear of the trousers at the moments the game shows, with the
+longer steps in which it walks up to 2.25 m/s and runs at 6 among them. The light, the wind, the boots and the belt stay his.
+
+At a jog and a run the skirt flies, and a corner that once lies doubled under the panel stays there: its band came through the back, on the woman above
+all, and in her full simulation too, because a cloth's own layers are kept apart point from point and were looked for 6 mm ahead, less than they move in a
+frame. So at those two gaits the tunic's layers are kept 12 mm apart instead of 8 and looked for up to 24 mm ahead, and where the skirt's face turns more
+than 53 degrees from the refit's it is led back to the refit's place, up to 12 in 100 of the way a frame. When the shapes are taken, the tool measures how
+far the back of the skirt still goes through itself (cm of cut a moment, seen or not). Where that is a quarter and 3 cm more than the refit does, the
+skirt gets the refit's folds back at that gait, and the log says so: of four bodies tried, the heavy woman at a run (53 cm, the refit 16, as kept 15).
 
 Measured on a heavy, strong, tall man (weight, muscle and height at 1), 2026-12-24, four slow cores with other jobs on them:
 
@@ -87,26 +96,34 @@ Measured on a heavy, strong, tall man (weight, muscle and height at 1), 2026-12-
 |---|---|---|
 | idle, walks and runs in full, one processor each | 337, 594 and 467 | 79, 155 and 103 |
 | the same, processor time in all | 1,337 | 321 |
-| the quick way: cut, simulated by 2 processes (81 to 100 s of processor), shapes and lift, written | | 0.9 + 46.3 + 4.1 + 1.3 = 53; other runs, and the woman, 55 to 59 |
+| the quick way: cut, simulated by 2 processes (82 to 99 s of processor), shapes and lift, written | | 0.4 + 52.0 + 5.8 + 1.2 = 59; other runs, and the woman, 63 to 76 |
 | once for all builds (the nets, cut and tied on the first man) | | 28 to 54 |
 
 How far from the full simulation of that same man, with the pattern let out as here (mm; half of the points, and 95 in 100, over the gaits of each part):
 
 | | walks: refit | walks: own folds | runs: refit | runs: own folds | standing: refit | standing: own folds |
 |---|---|---|---|---|---|---|
-| tunica | 24 to 27, 78 to 80 | 12 to 14, 46 to 50 | 26 to 29, 131 to 153 | 14 to 15, 105 to 133 | 23, 69 | 15, 73 |
+| tunica | 24 to 27, 78 to 80 | 12 to 13, 44 to 52 | 26 to 29, 131 to 153 | 14, 87 to 111 | 23, 69 | 14, 74 |
 | braccae | 12 to 13, 32 to 34 | 3 to 4, 12 to 13 | 11 to 12, 28 to 31 | 5, 15 to 16 | 7.5, 21 | 2, 15 |
-| focale | 18 to 21, 48 to 51 | 12 to 15, 39 to 48 | 20 to 21, 54 | 15 to 20, 42 | 11, 34 | 10, 32 |
-| lacinia | 37 to 43, 96 to 105 | 9 to 32, 23 to 90 | 48 to 91, 134 to 196 | 15 to 26, 43 to 92 | 24, 41 | 10, 22 |
+| focale | 18 to 21, 48 to 51 | 12 to 13, 41 to 46 | 20 to 21, 54 | 16 to 23, 43 to 49 | 11, 34 | 10, 32 |
+| lacinia | 37 to 43, 96 to 105 | 9 to 19, 23 to 65 | 48 to 91, 134 to 196 | 23 to 25, 60 to 83 | 24, 41 | 10, 22 |
 
 Two full simulations of him, by the old solver and the new, are themselves 10 and 66 to 86 mm apart in the tunic at a run: it is chaotic, and no two
 strides of it are the same. Trousers showing through the skirt, in 1,000 of its pixels over 558 of the game's own frames at nine paces: 8.0 with the
-refit, 0.17 with his own folds; on the woman 1.9 and 0.15.
+refit, 0.12 with his own folds; on the woman 1.9 and 0.08.
 
-What it does not do: the shapes are few, so the folds round the hem are 5 where the simulation has 6 to 7, at a walk and at a run (the first man's own
-bake loses as many). Where the skirt doubles over, the shapes cannot keep its two layers apart: at a run the woman's back panel folds one corner under
-itself, in the simulation already, and for a few frames of each stride the band of the side vent comes through from behind. The cure would be to count the
-skirt through itself as it is counted through the trousers, and to give the jog and the run one more stride to settle (a sixth more frames); neither is done.
+How far the skirt goes through itself where it shows from behind, cm of cut a moment, the mean of three views (and the worst moment of any):
+
+| | woman, jog | woman, run | heavy man, jog | heavy man, run |
+|---|---|---|---|---|
+| refit | 10 (34) | 8 (40) | 14 (39) | 9 (47) |
+| own folds, as first made | 19 (91) | 50 (129) | 16 (70) | 18 (67) |
+| own folds, now | 4 (12) | 8 (23) | 3 (9) | 7 (33) |
+
+What it does not do: the shapes are few, so the folds round the hem are 5 to 6 where the simulation has 6 to 7, at a walk and at a run (the first man's own
+bake loses as many). In front, at a jog and a run, the skirt still goes through itself in the crease from the hip to the fork: a ragged line a hand or two
+long on the inside of the lifted thigh, for some frames of each stride (38 to 98 cm of cut a moment, seen or not; as first made 113 to 383, the refit 6 to
+11). From behind, the woman's right hem corner turns up on itself for a third of the run's stride, with its own band on it, and pinches at the vent.
 Only the man and the woman have their way in `fit.bin`: a giant keeps the refit. Only this one build was simulated in full.
 
 What it prints says how far the cut was let out, how far the clothes are from the refit and how much the few shapes leave untold.
@@ -133,7 +150,10 @@ Things learned, each of which cost a broken bake:
 - **Tie the truth where the game ties.** A full simulation to measure by has to hold the cuffs, the neck and the belt line where the refit holds them, or the
   difference is all in the ties.
 - **Look at the game's frames, not at the gaits' own.** At every phase of every gait the trousers were hidden; in the game they came through. It mixes two
-  gaits, and half-way a leg stands on the arc between its two places and the skirt on the chord; and it sets the feet on the ground, which turns a leg.
+  gaits, and half-way a leg stands on the arc between its two places and the skirt on the chord; it sets the feet on the ground, which turns a leg; and past
+  a gait's own pace it lengthens the step, by a third for the woman at 6 m/s: her thigh came through the front until the lift had seen that too (`longer`).
+- **Look as far ahead as the cloth can move.** At a run one layer went through another between two looks, and after that nothing knows which was to be on
+  top. And a list of near pairs that is full drops the rest without a word: 200,000 were too few at a run, so it grows now (`fast.py`).
 - **Move cloth as cloth.** Lifted off the thigh a point at a time, the skirt was pushed from both sides into the gap between the legs and crumpled there, and
   its corners at the slits with it. The sum is one for the whole skirt, in which a difference between neighbours counts (`lifted`, `HOLD`). And the way out
   is not always off the nearest face: deep between the legs that one looks at the other thigh (`fast.facing`).

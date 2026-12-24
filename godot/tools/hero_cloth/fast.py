@@ -193,6 +193,37 @@ def facing(x, f, y, N, reach):
 
 
 @njit(fastmath=True, cache=True, error_model='numpy')
+def cuts(x, T, want, pair):
+    """the metres along which triangles cut others that they do not hang together with. pair: those that lie near each other, of which one has to be wanted"""
+    o = 0.; e = np.empty((4, 3)); d = np.empty(3)
+    for k in range(len(pair)):
+        a = T[pair[k, 0]]; b = T[pair[k, 1]]; n = 0
+        if not (want[pair[k, 0]] or want[pair[k, 1]]) or a[0] == b[0] or a[0] == b[1] or a[0] == b[2] or a[1] == b[0] or a[1] == b[1] or a[1] == b[2] or a[2] == b[0] or a[2] == b[1] or a[2] == b[2]:
+            continue
+        for side in range(2):                                               # the sides of each through the face of the other
+            u, v = (a, b) if side == 0 else (b, a); p0 = x[v[0], 0]; p1 = x[v[0], 1]; p2 = x[v[0], 2]
+            s0 = x[v[1], 0] - p0; s1 = x[v[1], 1] - p1; s2 = x[v[1], 2] - p2; t0 = x[v[2], 0] - p0; t1 = x[v[2], 1] - p1; t2 = x[v[2], 2] - p2
+            n0 = s1 * t2 - s2 * t1; n1 = s2 * t0 - s0 * t2; n2 = s0 * t1 - s1 * t0; q = n0 * n0 + n1 * n1 + n2 * n2
+            for i in range(3):
+                d[i] = (x[u[i], 0] - p0) * n0 + (x[u[i], 1] - p1) * n1 + (x[u[i], 2] - p2) * n2
+            if q < 1e-24 or (d[0] > 0) == (d[1] > 0) == (d[2] > 0):
+                break
+            for i in range(3):
+                j = (i + 1) % 3
+                if (d[i] > 0) != (d[j] > 0):
+                    f = d[i] / (d[i] - d[j]); c0 = x[u[i], 0] + (x[u[j], 0] - x[u[i], 0]) * f; c1 = x[u[i], 1] + (x[u[j], 1] - x[u[i], 1]) * f; c2 = x[u[i], 2] + (x[u[j], 2] - x[u[i], 2]) * f
+                    w0 = c0 - p0; w1 = c1 - p1; w2 = c2 - p2; g = ((w1 * t2 - w2 * t1) * n0 + (w2 * t0 - w0 * t2) * n1 + (w0 * t1 - w1 * t0) * n2) / q; h = ((s1 * w2 - s2 * w1) * n0 + (s2 * w0 - s0 * w2) * n1 + (s0 * w1 - s1 * w0) * n2) / q
+                    if g >= 0 and h >= 0 and g + h <= 1 and n < 4:
+                        e[n, 0] = c0; e[n, 1] = c1; e[n, 2] = c2; n += 1
+        far = 0.
+        for i in range(n):
+            for j in range(i):
+                far = max(far, (e[i, 0] - e[j, 0]) ** 2 + (e[i, 1] - e[j, 1]) ** 2 + (e[i, 2] - e[j, 2]) ** 2)
+        o += np.sqrt(far)
+    return o
+
+
+@njit(fastmath=True, cache=True, error_model='numpy')
 def normals(P, T):
     o = np.zeros((len(P), 3))
     for t in range(len(T)):
@@ -781,7 +812,9 @@ def frame(c, B0, B1, N0, N1, dt=1 / 60, sub=14, g=(0, -9.81, 0), wind=(0, 0, 0),
     _seek(x, q.w, k.S0, live, k.cls, al, q.near, k.np_, k.nv, q.slk, q.turn, k.start, k.item, k.cell)
     na = 0
     if self_on:
-        r = c.sth + min(.006, .002 + .3 * _quick(v, .98) * dt); na = _pairs(x, r, q.xp, q.xi, q.start, q.item, q.cell, q.X, q.A)
+        r = c.sth + min(c.ahead, .002 + .3 * _quick(v, .98) * dt); na = _pairs(x, r, q.xp, q.xi, q.start, q.item, q.cell, q.X, q.A)
+        while na == len(q.A):                                               # more of them than there was room for
+            q.A = np.zeros((2 * na, 2), 'i4'); na = _pairs(x, r, q.xp, q.xi, q.start, q.item, q.cell, q.X, q.A)
     pi, p0, dp = (ints(pin[0]), pad(pin[1] - o), pad(pin[2] - pin[1])) if pin is not None else (NONE[1], NONE[0], NONE[0]); f = lambda a: np.asarray(a, 'f4')
     if ledge is not None:
         (a0, R0, r0), (a1, R1, r1) = ledge[1:3]; bag = (ints(ledge[0]), f(a0 - o), f(a1 - a0), f(R0), f(R1 - R0), f(r0), f(r1 - r0), f32(ledge[3]), f(ledge[4]))

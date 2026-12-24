@@ -113,7 +113,13 @@ func build(opts := {}) -> bool:
 		m.set_shader_parameter("eye_r", float(p.head["eyes"][0]["r"]) * (1.0 if own or fit == null else fit.eye_k))
 	_make_leather(p, skin, land)
 	_weave = Weave.new()
-	var worn: RefCounted = fit.folds(p) if fit != null and not OS.get_cmdline_user_args().has("--no-folds") else null      # a build with folds of its own (hero_fit.gd); --no-folds: the first man's, refitted
+	var worn: RefCounted = null            # a build with folds of its own (hero_fit.gd); --no-folds: the first man's, refitted; --folds=<folder>: new ones, seen before they go into the game's
+	if fit != null and not OS.get_cmdline_user_args().has("--no-folds"):
+		var from: String = Fit.file_of(fit.build)
+		for a in OS.get_cmdline_user_args():
+			if a.begins_with("--folds="):
+				from = a.trim_prefix("--folds=").path_join(from.get_file())
+		worn = fit.folds(p, from)
 	for n: String in p.head["cloth"]:
 		_make_cloth(p if worn == null else worn, n, land)
 	drive(0.0, Vector3.ZERO, rotation.y)
