@@ -758,6 +758,15 @@ func build_streets(town_root: Node3D) -> void:
 			rows["%d:1" % e] = ends[1]
 			stats["street_strips"] += 1
 			drawn_ways[int(ed["way"])] = true
+		# a lane no longer than its junction is wide has no edge there (kways.gd graph): drawn whole, or the ground lay bare between a
+		# bridge's deck and the patch (Theodiga's falls village, 1.3 m, 2026-12-24)
+		for i in ways.size():
+			var w1: Dictionary = ways[i]
+			if drawn_ways.has(i) or (w1.get("pts", []) as Array).size() < 2:
+				continue
+			_strip(mb, w1["pts"], float(w1.get("w", 5.0)), float(lift.get(str(w1.get("cls", "side")), 0.06)) + 0.0015 * (i % 7))
+			stats["street_strips"] += 1
+			drawn_ways[i] = true
 		stats["street_ways"] = drawn_ways.size()
 		for j_v: Variant in J:
 			if _junction_patch(mb, j_v, rows, e_lift, edges):
