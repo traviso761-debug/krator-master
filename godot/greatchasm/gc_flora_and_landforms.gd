@@ -6,6 +6,14 @@ extends RefCounted
 ## Geode Clusters on `eastrim`, Emerald/Turquoise Pegmatite Veins on `headwall`, 5 Trade Goods &
 ## `KScript` Steles (`godot/greatchasm/gc_flora_and_landforms.gd`).
 
+const StationCamps := preload("res://krator/station_camps.gd")
+## the stations' camps by their census (krator/station_camps.gd): the Sill's two halves, divided at x = 0 by the boundary stones
+const CAMPS := {
+	"sill": [{"id": "the-sill-yuni", "people": 150, "at": Vector2(-50.0, 22.0), "side": -1,
+		"homes": [["yuni", "poor_mud_house#0", 6], ["yuni", "mid_djenne_house#0", 8], ["yuni", "poor_musgum#1", 5], ["yuni", "poor_mud_house#1", 6]]},
+		{"id": "the-sill-coyote", "people": 100, "at": Vector2(42.0, 22.0), "side": 1,
+		"homes": [["coyote", "cy_house_poor#0", 6], ["coyote", "cy_house_mid#0", 8], ["coyote", "cy_room#1", 4], ["coyote", "cy_house_poor#1", 6]]}],
+}
 const KRand := preload("res://tests/rand/krand.gd")
 const KitPbrHydrator := preload("res://krator/kit_pbr_hydrator.gd")
 const OrganicLoft := preload("res://krator/organic_loft.gd")
@@ -293,11 +301,22 @@ static func build_landforms_culture_and_trade(
 			if buildings_placed == 1:
 				camp_anchor = Vector2(bx, bz)
 
+	# 2b. the Sill's 250 housed (openworld/se-basins/settlements.json "the-sill"): the Yuni west of the boundary stones, the Coyote east,
+	# clear of the qanat line, the cistern and the graben's edge (its fall hazard at 0, -134)
+	if station_id == "sill":
+		avoid_2d.append(Vector3(0.0, -134.0, 55.0))
+		for qi2: int in range(5):
+			avoid_2d.append(Vector3(-115.0 + float(qi2) * 18.0, -20.6 + float(qi2) * 2.8, 6.0))
+	var census := StationCamps.house(grp, station_id, CAMPS.get(station_id, []), kits, b_specs, sampler, avoid_2d,
+		mats["flood_basalt"] as Material)
+	buildings_placed += int(census.placed)
+
 	# 3. 5 Canonical Great Chasm 1K-PBR Trade Goods + Non-ASCII `KScript` Plaque (`0` English Label3Ds!)
 	trade_placed = _spawn_trade_goods_and_plaque(grp, sampler, camp_anchor, station_id, mats)
 	avoid_2d.append(Vector3(camp_anchor.x + 7.0, camp_anchor.y - 6.5, 7.0))
 
 	return {
+		"census": census.groups,
 		"dike_fins": dike_fins,
 		"qanat_shafts": qanat_shafts,
 		"cistern_built": cistern_built,
@@ -404,7 +423,8 @@ static func _build_feeder_dike_fin(parent: Node3D, sampler: RefCounted, cx: floa
 
 	for iu2: int in range(nu):
 		for iv2: int in range(nv):
-			for qp: Array in [[iu2, iv2], [iu2 + 1, iv2], [iu2, iv2 + 1], [iu2, iv2 + 1], [iu2 + 1, iv2], [iu2 + 1, iv2 + 1]]:
+			# clockwise seen from outside (Godot's front face: (v1-v0)x(v2-v0) . N < 0); the old order showed the fin's back faces, near-black
+			for qp: Array in [[iu2, iv2], [iu2, iv2 + 1], [iu2 + 1, iv2], [iu2, iv2 + 1], [iu2 + 1, iv2 + 1], [iu2 + 1, iv2]]:
 				var uu := int(qp[0])
 				var vv := int(qp[1])
 				var vp: Vector3 = grid_p[uu][vv]

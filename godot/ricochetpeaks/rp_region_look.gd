@@ -217,6 +217,7 @@ func apply_station(
 		"snow_overroofs": int(lf_stats["snow_overroofs"]),
 		"abatis_built": int(lf_stats["abatis_built"]),
 		"buildings_placed": int(lf_stats["buildings_placed"]),
+		"census": lf_stats.get("census", {}),
 		"trade_cargo_placed": int(lf_stats["trade_cargo_placed"]),
 		"total_flora": int(fl_stats["total_flora"]),
 		"species_present": int(fl_stats["species_present"]),

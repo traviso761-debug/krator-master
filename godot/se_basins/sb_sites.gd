@@ -112,6 +112,7 @@ var looks := {}                        # station -> its look
 var frames := {}                       # station -> {kit, origin (scene), drawn_point (scene), box (Vector4, page frame), dy, px}
 var records: Array = []                # [G data] {station, kit, at (scene), dy, px, stats}
 var placed := {}                       # WANT kind -> count
+var census := {}                       # [G data] camp id -> {people, housed, dwellings_added}: station-drawn camps housed by their census (krator/station_camps.gd)
 var missing: Array = []                # stations with no pin or no station data
 var notes: Array = []
 var _borrowers: Array = []             # rp looks holding the first look's kit packs
@@ -273,6 +274,7 @@ func place(p_region: RefCounted, only: Array = [], cam: Camera3D = null, hazard_
 		records.append({"station": sid, "kit": kit, "at": [dp.x, float(region.call("height_at", dp.x, dp.y)), dp.y], "dy": dy,
 			"px": F["px"], "ms": Time.get_ticks_msec() - t0, "stats": stats})
 		placed["stations"] += 1
+		census.merge(stats.get("census", {}) as Dictionary, true)
 		if is_rp:
 			placed["flora"] += int(stats.get("total_flora", 0))
 			placed["fauna"] += int(stats.get("fauna_total", 0))

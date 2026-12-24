@@ -10,6 +10,7 @@ extends Node3D
 ## articulated endemic hexapods with glossy 3D eyes (`roughness <= 0.03`), embodied Yuni homesteads & hero rigs,
 ## and sky-coupled atmosphere with strictly zero night-haze glow (`volumetric_fog_emission_energy = 0.0`).
 
+const StationCamps := preload("res://krator/station_camps.gd")
 const TbTerrain := preload("res://tectonic_basin/tb_terrain.gd")
 const TbFlora := preload("res://tectonic_basin/tb_flora.gd")
 const TbFaunaHome := preload("res://tectonic_basin/tb_fauna_and_homesteads.gd")
@@ -601,6 +602,7 @@ func apply_station(biome_id: String, station_id: String, world_root: Node3D, sam
 			_fh.call("place_yuni_piece", _tb_root, sampler, "yuni", "park_gatehouse", tx_s - 12.0, tz_s + 9.0, 0.42, 0, 0.28, 8.0)
 			_fh.call("place_bespoke_rig", _tb_root, sampler, "yuni_trailside", "Yuni_GateStencilMilestoneAndArcPost", tx_s - 18.0, tz_s + 15.0, 0.42, 0.14, 1.0, 4.5)
 			_fh.call("spawn_yuni_livestock_and_caravan", _tb_root, sampler, Vector2(tx_s, tz_s), 0.42, true, false)
+			_house_camp(station_id, sampler, [["yuni", "mid_round_tower_house#0", tx_s, tz_s], ["yuni", "trade_tavern#0", tx_s + 14.0, tz_s + 6.0]])
 			# Wild Woolly Ghaunt-Ox migrating herd (7 individuals: 5 adults + 2 juveniles)!
 			for gi: int in 7:
 				var ga := float(gi) * 0.92
@@ -765,6 +767,10 @@ func apply_station(biome_id: String, station_id: String, world_root: Node3D, sam
 		elif station_id == "halves":
 			# The Halves (+3,102 -> +4,875 m): Yuni *Ranjos/Bushis* Outlaws' Seat (`PLAN.md` §12 & `NOTES.md` l. 128)!
 			_fh.call("build_ranjos_outlaw_fortress", _tb_root, sampler, Vector2(335.0, 435.0), 0.38)
+			# the fortress's beds (keep, musgum, tavern, two tents) count first; its rampart ring (about 21 m) is kept clear
+			(_fh.get("structure_exclusions") as Array).append(Vector3(335.0, 435.0, 24.0))
+			_house_camp(station_id, sampler, [["yuni", "rich_tower_house#0", 335.0, 435.0], ["yuni", "poor_musgum#0", 335.0, 435.0],
+				["yuni", "trade_tavern#0", 335.0, 435.0], ["tents", "tn-dress-yuni#0", 335.0, 435.0], ["tents", "tn-dress-yuni#1", 335.0, 435.0]])
 			_fh.call("spawn_yuni_livestock_and_caravan", _tb_root, sampler, Vector2(335.0, 435.0), 0.38, true, false)
 			_fh.call("spawn_ground_hexapod", _tb_root, sampler, "slabhorn", 405.0, 495.0, -0.9, 1.04, 9.0, 0.70)
 			_fh.call("spawn_ground_hexapod", _tb_root, sampler, "slabhorn", 416.0, 504.0, -1.2, 0.96, 9.0, 0.70)
@@ -880,6 +886,7 @@ func apply_station(biome_id: String, station_id: String, world_root: Node3D, sam
 		"upgraded_buckets": upgraded_buckets,
 		"hydrated_sites": hydrated_sites,
 		"homestead_pieces": int(_fh.get("homestead_count")),
+		"census": camp_census.duplicate(true),
 		"cables_built": cables_built,
 		"cable_ends_walled": [_ends_walled, _ends_all],
 		"alien_flora": int(flora_totals["alien"]),
@@ -1008,6 +1015,26 @@ static func curated_hero_override(biome_id: String, station_id: String, sampler:
 		if station_id == "relay-corridor":
 			return {"eye": _pt_agl(sampler, -112.0, 46.0, 9.5), "target": _pt_agl(sampler, 76.0, -12.0, 6.0)}
 	return {}
+
+
+
+## THE CAMPS' CENSUS (openworld/se-basins/settlements.json): the settlement a station's builder draws the heart of, housed round it in
+## its culture's dwellings by krator/station_camps.gd, through this builder's own place_yuni_piece (its seating and hillside plinths)
+const CAMPS := {
+	"scarp": [{"id": "scarp-toll", "people": 40, "at": Vector2(-585.0, -185.0), "side": 0,
+		"homes": [["yuni", "poor_mud_house#0", 6], ["yuni", "poor_shack#0", 4], ["yuni", "poor_mud_house#1", 6]]}],
+	"halves": [{"id": "halves-outlaws", "people": 80, "at": Vector2(335.0, 435.0), "side": 0,
+		"homes": [["yuni", "poor_musgum#1", 5], ["tents", "tn-dress-yuni#0", 5], ["yuni", "poor_shack#1", 4], ["tents", "tn-dress-yuni#1", 5]]}],
+}
+var camp_census := {}
+
+
+func _house_camp(station_id: String, sampler: RefCounted, set_pieces: Array) -> void:
+	var spawn := func(kit: String, key: String, x: float, z: float, yaw: float) -> Node3D:
+		return _fh.call("place_yuni_piece", _tb_root, sampler, kit, key.get_slice("#", 0), x, z, yaw, int(key.get_slice("#", 1)), 0.24, 0.0)
+	var got := StationCamps.house(_tb_root, station_id, CAMPS.get(station_id, []), {}, set_pieces, sampler,
+		_fh.get("structure_exclusions") as Array, null, 2000.0, Callable(), spawn)
+	camp_census.merge(got.groups as Dictionary, true)
 
 
 static func extra_station_pois(biome_id: String, station_id: String, sampler: RefCounted) -> Array:

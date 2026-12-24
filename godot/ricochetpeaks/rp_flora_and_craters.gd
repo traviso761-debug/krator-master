@@ -4,6 +4,7 @@ extends RefCounted
 ## Boreal-Yuni `62 deg` Snow-Shingle Over-Roof Homesteads, *The Skippers* Bandit Toll-Gate + Spruce
 ## *Chevaux-de-Frise* Abatis & 5 Canonical Trade Goods (`godot/ricochetpeaks/rp_flora_and_craters.gd`).
 
+const StationCamps := preload("res://krator/station_camps.gd")
 const KRand := preload("res://tests/rand/krand.gd")
 const OrganicLoft := preload("res://krator/organic_loft.gd")
 const KitPbrHydrator := preload("res://krator/kit_pbr_hydrator.gd")
@@ -474,6 +475,16 @@ static func build_landforms_culture_and_trade(
 				_attach_62deg_larch_snow_roof(grp, inst, mats["larch_shingle"] as Material, bi)
 				snow_overroofs += 1
 
+	# 2b. the camps' people housed: each camp's census (openworld/se-basins/settlements.json) in its culture's dwellings round its anchor
+	var snow_roof := func(inst: Node3D, snow: bool, n: int) -> bool:
+		if snow:
+			_attach_62deg_larch_snow_roof(grp, inst, mats["larch_shingle"] as Material, 100 + n)
+		return snow
+	var census := StationCamps.house(grp, station_id, CAMPS.get(station_id, []), {"yuni": yuni_kit, "postapoc": postapoc_kit, "tents": tents_kit},
+		b_specs, sampler, avoid_2d, mats["suevite_rock"] as Material, 290.0, snow_roof)
+	buildings_placed += int(census.placed)
+	snow_overroofs += int(census.dressed)
+
 	var trade_placed := _spawn_trade_goods_and_plaque(grp, sampler, camp_anchor, station_id, mats)
 	avoid_2d.append(Vector3(camp_anchor.x + 5.5, camp_anchor.y - 4.5, 6.5))
 
@@ -486,9 +497,28 @@ static func build_landforms_culture_and_trade(
 		"abatis_built": abatis_built,
 		"buildings_placed": buildings_placed,
 		"trade_cargo_placed": trade_placed,
+		"census": census.groups,
 	}
 
 
+
+## THE CAMPS' CENSUS (openworld/se-basins/settlements.json, the station's settlement): who lives here, round which anchor, on which side
+## of the station (the vents' rival halves), in which dwellings (kit, key, people it sleeps, a snow over-roof). A camp's fixed pieces
+## above count first; krator/station_camps.gd lays the rest on rings round the anchor.
+const CAMPS := {
+	"ringlake": [{"id": "pioneer-homestead", "people": 30, "at": Vector2(-120.0, -26.0), "side": 0,
+		"homes": [["yuni", "poor_mud_house#0", 6, true], ["yuni", "poor_mud_house#1", 6, true], ["tents", "tn-dress-yuni#0", 5, false]]}],
+	"notch": [{"id": "bandit-gate", "people": 40, "at": Vector2(18.0, 16.0), "side": 0,
+		"homes": [["tents", "tn-bell-m#0", 6, false], ["tents", "tn-wedge-m#0", 4, false], ["postapoc", "dw-box#0", 5, false]]}],
+	"vents": [{"id": "bath-claim", "people": 90, "at": Vector2(-44.0, -28.0), "side": -1,
+		"homes": [["yuni", "poor_mud_house#0", 6, true], ["yuni", "poor_mud_house#1", 6, true], ["tents", "tn-dress-yuni#0", 5, false]]},
+		{"id": "bandit-shore", "people": 50, "at": Vector2(50.0, -24.0), "side": 1,
+		"homes": [["tents", "tn-bell-m#0", 6, false], ["tents", "tn-wedge-m#0", 4, false], ["postapoc", "dw-box#0", 5, false], ["postapoc", "dw-bus#0", 6, false]]}],
+	"glasssheet": [{"id": "glass-claim", "people": 25, "at": Vector2(-30.0, 16.0), "side": 0,
+		"homes": [["yuni", "poor_mud_house#0", 6, true], ["tents", "tn-dress-yuni#0", 5, false]]}],
+	"highbowl": [{"id": "ice-refuge", "people": 12, "at": Vector2(-24.0, -30.0), "side": 0,
+		"homes": [["tents", "tn-yurt-m#0", 6, false]]}],
+}
 static func _attach_62deg_larch_snow_roof(parent: Node3D, b_inst: Node3D, shingle_mat: Material, idx: int) -> void:
 	# Boreal-Yuni adaptation: steep 62 deg pitched split-larch snow-shingle over-roof gable frame above flat desert Yuni roof!
 	var aabb := AABB(Vector3(-2.4, 0.0, -2.2), Vector3(4.8, 3.4, 4.4))

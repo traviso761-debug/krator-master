@@ -210,6 +210,7 @@ func apply_station(
 		"gem_veins": int(lf_stats["gem_veins"]),
 		"micro_clasts": micro_clasts,
 		"buildings_placed": int(lf_stats["buildings_placed"]),
+		"census": lf_stats.get("census", {}),
 		"trade_cargo_placed": int(lf_stats["trade_cargo_placed"]),
 		"total_flora": int(fl_stats["total_flora"]),
 		"species_present": int(fl_stats["species_present"]),
