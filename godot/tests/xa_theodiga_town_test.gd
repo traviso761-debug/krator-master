@@ -124,8 +124,9 @@ func _initialize() -> void:
 							up[on] += 1
 						elif back > float(b_v["w"]) * 0.5 and back <= float(K[0][0]) + 0.3:
 							# (in front of the wall: the strip's middle and its edges on the street's level, not turned up the face)
-							for e: float in [-0.5, 0.0, 0.5]:
-								var pe := p + (c - a).normalized() * e * float(w_v["w"])
+							var end: bool = p_v == (w_v["pts"] as Array)[0] or p_v == (w_v["pts"] as Array)[-1]
+							for e: Vector2 in [Vector2(-0.5, 0.0), Vector2.ZERO, Vector2(0.5, 0.0), Vector2(0.0, 0.5 if end else 0.0)]:   # (its round cap)
+								var pe := p + ((c - a).normalized() * e.x - nd * e.y) * float(w_v["w"])
 								if float(T.ground.call("height_at", pe.x, pe.y)) > maxf(float(BP[i][2]), float(BP[i - 1][2])) + 0.4:
 									up[on] += 1
 									break

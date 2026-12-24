@@ -1178,7 +1178,7 @@ func build_streets_bridged(parent: Node3D) -> void:
 	_over_on = false
 
 
-## a lane's strip ends this far short of a wall's foot, under the flight's first steps: the town's 1 m ground climbs to the wall's
+## a lane's strip, its round cap in, ends this far short of a wall's foot, under the flight's first steps: the town's 1 m ground climbs to the wall's
 ## top in the cell at the foot, and a strip reaching into it turned its end up the face
 const STAIR_SHORT := 1.5
 
@@ -1219,6 +1219,7 @@ func stair_pieces(ways: Array) -> Array:
 		if str(w.get("cls", "")) != "stair":
 			out.append(w)
 			continue
+		var cap := float(w.get("w", 5.0)) * 0.5   # (a free end's round cap reaches this far on: es_town.gd _strip)
 		var piece: Array = []
 		var n := 0
 		for p_v: Variant in (w["pts"] as Array):
@@ -1234,7 +1235,7 @@ func stair_pieces(ways: Array) -> Array:
 						if u < -0.25 or u > 1.25:   # (a little past its ends: a bend opens a wedge behind it)
 							continue
 						var back := -(pp - (bd[0] as Vector2) - ab * u).dot((bd[2] as Vector2).lerp(bd[3], clampf(u, 0.0, 1.0)))
-						if back > float(bd[4]) and back < float(bd[5]):
+						if back > float(bd[4]) - cap and back < float(bd[5]) + cap:
 							inside = true
 			if inside:
 				if piece.size() >= 2:
