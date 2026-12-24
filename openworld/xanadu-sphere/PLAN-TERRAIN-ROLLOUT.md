@@ -143,9 +143,9 @@ shader's own work was estimated with Mesa's compiler set to an AMD card of that 
 |---|---|---|
 | Today's | 28,400 | 94 |
 | The rules', first version | 86,600 | 194 |
-| The rules', now | 30,900 | 94 |
+| The rules', now | 31,300 | 94 |
 
-That is 8% more work in fewer registers, and an estimate, not a time. (Over about 96 registers the card runs fewer pixels at once and
+That is 10% more work in as many registers, and an estimate, not a time. (Over about 96 registers the card runs fewer pixels at once and
 the estimate jumps by a quarter. What holds registers is any value worked out early and used again late, and the compiler joins equal
 expressions by itself: work a value out where it is used, and write it a hair differently the second time.) This prints the milliseconds a
 frame for both, from the same five eyes in one run, the high rift among them (the quotes are for PowerShell):
@@ -200,6 +200,7 @@ rift", and most of it was in every place on the coarse layer:
 | square and eight-sided pits, streams with corners | the scale model's own pixels, 100 m of drawn ground each | the tiles round its steps, let its outlines wander by less than a pixel, and stand each wall over its talus (`NaturalLand`) |
 | salt and pepper where snowy land folds away from the eye | a pixel there is sixty metres of ground long, and one look into it finds a drift or none | the mean of three looks along the pixel (`es_ground.gdshader`, the snow) |
 | a dead straight row of blue dots across a plain | a river six metres wide seen from six kilometres off is thinner than a pixel, caught by one and missed by the next | it fades as it comes down to a pixel's width (`shaders/water_flow.gdshader` `use_thin`; `--no-water-thin`) |
+| dark patches with hard edges, and rows of dots, on the Godthrone's black flanks | the gloss of a face turned from the eye is whole up to the edge of the light and gone past it, and black rock is all gloss | there it comes in with the light (`es_ground.gdshader`, `light()`) |
 | a stream in straight and 45 degree pieces, a gorge with ruled walls | the river's line is the model's, and its walls were one slope drawn along it | the line goes where the ground round it has wandered to, its corners rounded; the walls run in and out and are cut by gullies |
 | walls sunk under the lakes' rims | the shore's grading, made for hills, cut cones back into 2,500 m walls | it shapes a wall's foot alone |
 | a straight step of up to 924 m where the baked ground ends | nothing joined a tile's open side to the coarse layer | brought together: 0.15 m at most now |
@@ -267,7 +268,7 @@ cobbles. `pack_biome_soils.py --relief` makes them again (it needs the model, ab
 `godot/data/ground_layers/biome-soils/relief/`, so nobody has to). The four sets that were scanned keep their own.
 
 **What it costs is not known yet**: it needs the laptop (T1's command, with `--states=on`, times it with everything on). By the compiler's estimate the shader of the
-ground underfoot takes 30,900 cycles in 95 registers against today's 28,600 in 95; the stones and the grass come on top.
+ground underfoot takes 31,200 cycles in 95 registers against today's 28,600 in 95; the stones and the grass come on top.
 
 **T5b. Cliffs.** Beds, cracks and ledges are drawn now, but only as light and colour: against the sky, or from 30 m, a face is still smooth.
 The western session found the same thing on its own and calls it the biggest gain left: detail that follows the fall line and the
@@ -296,6 +297,11 @@ world around it match.
   walks over stays as it lay, a snow drift has a thickness and no stones on it, and the plants ask the same ground.
 - `godot/tests/xanadu_field_stones_test.gd` (headless, 14 checks on the real land, with their negatives): the field stones lie where the soil is
   stony, seated, in their biome's colours, and none on a steep slope, in water or in a yard.
+- **The river tests do not all pass on the land of the cloud checkout this was written in** (baked there, 2026-12-24): `xanadu_rivers_test` 9 of
+  16 (water that climbs on six rivers, the Ālph's source out of Lake Erehwon's water), `river_widths_test` 10 of 12 (two rivers),
+  `river_rapids_test` 16 of 20 (two counts of white water; the rocks' shapes late and one slow frame, on four shared cores). Every river named
+  is on the middle tiles, which nothing in this plan bakes, and the first two tests say the same with `--no-wide-smooth --no-water-thin`. Run
+  them on the owner's land before looking for a fault.
 - `godot/tests/xanadu_near_ground_look.gd`: the ground from a walker's eye at six spots of the real land, on and off, two to five minutes a spot
   without a card.
 - `godot/tests/xanadu_terrain_swatches.gd`: every biome on the same small hill, a picture each, in under a minute; with `--wall`, every

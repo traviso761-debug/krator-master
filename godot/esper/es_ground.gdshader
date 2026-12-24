@@ -1296,6 +1296,14 @@ vec2 forest_tilt = vec2(0.0);
 
 // the engine's light written out (lib/klight), so the sun alone takes the clouds' shade
 void light() {
+#ifdef BIOME_SOILS
+	// The gloss of a face turned from the eye (a gully's lee, seen along its slope) is whole up to the edge of the light and gone past it.
+	// Black rock is all gloss, and the Godthrone's tip had hard-edged holes and rows of dots in it. There it comes in with the light
+	float lit = max(dot(NORMAL, LIGHT), 0.0);
+	klight_std(NORMAL, LIGHT, VIEW, LIGHT_COLOR, klight_att(ATTENUATION, LIGHT_IS_DIRECTIONAL, LIGHT, VIEW_MATRIX, k_sun_shade), ROUGHNESS, METALLIC,
+		SPECULAR_AMOUNT * lit / (lit + max(0.1 - dot(NORMAL, VIEW), 1.0e-5)), k_specular, ALBEDO, BACKLIGHT, DIFFUSE_LIGHT, SPECULAR_LIGHT);
+#else
 	klight_std(NORMAL, LIGHT, VIEW, LIGHT_COLOR, klight_att(ATTENUATION, LIGHT_IS_DIRECTIONAL, LIGHT, VIEW_MATRIX, k_sun_shade),
 		ROUGHNESS, METALLIC, SPECULAR_AMOUNT, k_specular, ALBEDO, BACKLIGHT, DIFFUSE_LIGHT, SPECULAR_LIGHT);
+#endif
 }
