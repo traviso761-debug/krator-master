@@ -1,6 +1,6 @@
 # KCombatDirector: Squad Attack Slot Manager (default 2, configurable 1..3 per defender with priority wait queue),
 # Paired Exchange Coordinator (reaction lead_s, contact hit_t, spacing glide to dist_m, 100 ms grapple align),
-# and RTWP Tactical Pause controller.
+# and RTWP Tactical Pause controller. It keeps no time of its own: its owner calls tick(dt), once a frame.
 class_name KCombatDirector
 extends Node
 
@@ -40,10 +40,6 @@ func _init(p_links: KCombatLinks = null) -> void:
 	links = p_links if p_links != null else KCombatLinks.new()
 	default_attack_slots = clampi(int(links.rules.get("default_attack_slots", 2)), 1, 3)
 	rng.seed = 0x4B524154
-
-
-func _process(dt: float) -> void:
-	tick(dt)
 
 
 # ---- Fighter Registration & RTWP Tactical Pause ----
@@ -427,6 +423,9 @@ func _pick_clip(list: Array) -> String:
 
 # ---- Per-Frame Simulation & Paired Spacing Sync ----
 
+## the fight goes on by dt: every strike under way, every registered fighter (its brain, and the clip its figure plays) and every body
+## thrown. The owner's to call, once a frame, and nobody else's. There is no _process here on purpose: Godot switches a node's own on
+## as it enters the tree, whatever set_process(false) said before that, and every fight then ran at double speed (until 2026-12-24)
 func tick(dt: float) -> void:
 	if dt <= 0.0 or tactical_paused:
 		return

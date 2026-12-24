@@ -933,9 +933,6 @@ func _start_fight() -> void:
 	combat.name = "Bout%d" % plan.n_bouts
 	add_child(combat)
 	combat.call("setup", null, false)
-	# (its director also ticks by itself every frame. Before the arena does: else a strike's glide takes a fighter on into the bars after
-	# _step_bars has stopped him at them)
-	(combat.get("director") as Node).process_priority = -1
 	var sides := {"party": 0, "foe": 0}
 	for f: Dictionary in fighters:
 		var node: Node3D = f["node"] if is_instance_valid(f["node"]) else null
