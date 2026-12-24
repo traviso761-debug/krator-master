@@ -277,10 +277,11 @@ func _clips(who: String, body: String) -> void:
 			var s := _lies(f, "talk_open", 60, func(dt: float) -> void: f._process(dt))
 			ok("... and talking stands flat on the floor", _flat_footed(s, "talk_open"), "%.0f %% of the time" % (s["flat"] * 100.0))
 			f.apply(KChar.blank(f.kit))
-	fig.player.add_animation_library("came", _raw(fig))
-	_all(who, fig)
+	var raw := _raw(fig)
+	_all(who, fig, fig.player.get_animation_library(""), raw)
 	# the measure has teeth: the walk as it came, before KCharFigure.clip_library puts it right, is up on its toes
-	var t := _tread_of(fig, "came/walk", func() -> void: fig._process(DT))
+	_from(fig, raw)
+	var t := _tread_of(fig, "walk", func() -> void: fig._process(DT))
 	ok("%s in the walk as it came is found on tiptoe" % who, t["heel"] > 4.0, _trod(t))
 	fig.queue_free()
 	town.queue_free()
@@ -385,6 +386,13 @@ static func _raw(fig: KCharFigure) -> AnimationLibrary:
 	return out
 
 
+# `fig` on the clips of `lib` from here on, the raw ones or the others, under the names by which it looks up how to hold itself
+static func _from(fig: KCharFigure, lib: AnimationLibrary) -> void:
+	fig.play("")
+	fig.player.remove_animation_library("")
+	fig.player.add_animation_library("", lib)
+
+
 # what a clip has besides its legs, that is not as it came: "" if all of it is. So whatever its hands hold, or touch, is where it was
 # to the hips, and these have gone nowhere but up or down; those of one that sits, not even that
 func _lost(was: Animation, now: Animation, sits: bool) -> String:
@@ -405,8 +413,8 @@ func _lost(was: Animation, now: Animation, sits: bool) -> String:
 	return ""
 
 
-# every clip KCharTread's lists name and every one made from those, on `fig`: each as it is now and, as "came/<clip>", as it came
-func _all(who: String, fig: KCharFigure) -> void:
+# every clip KCharTread's lists name and every one made from those, on `fig`: each as it is `now` and as it `came`
+func _all(who: String, fig: KCharFigure, now: AnimationLibrary, came: AnimationLibrary) -> void:
 	var process := func(dt: float) -> void: fig._process(dt)
 	var listed: Array = KCharTread.WALKS + KCharTread.STANDS
 	for still: String in KCharTread.MOVES:
@@ -415,14 +423,14 @@ func _all(who: String, fig: KCharFigure) -> void:
 	var names := []
 	var lost := []
 	var out := []
-	for nm: String in fig.player.get_animation_library("").get_animation_list():
+	for nm: String in now.get_animation_list():
 		var of: String = nm if nm in listed else str(((fig.clip_data.get(nm, {}) as Dictionary).get("derive", {}) as Dictionary).get("from", ""))
 		if not of in listed:
 			continue
 		names.append(nm)
 		goes[nm] = of in KCharTread.WALKS or of in KCharTread.GOES
-		var a := fig.player.get_animation(nm)
-		var less := _lost(fig.player.get_animation("came/" + nm), a, of in KCharTread.SITS or of in KCharTread.FLIES)
+		var a := now.get_animation(nm)
+		var less := _lost(came.get_animation(nm), a, of in KCharTread.SITS or of in KCharTread.FLIES)
 		if less != "":
 			lost.append("%s: %s" % [nm, less])
 		if a.has_meta(KCharTread.MENDED) == (of in KCharTread.FLIES):
@@ -440,14 +448,15 @@ func _all(who: String, fig: KCharFigure) -> void:
 			fig.position += pace * DT
 			fig._process(DT)
 		var t: Array[Dictionary] = []
-		for clip: String in [g[0], "came/" + g[0]]:
-			fig.play("")
-			fig.play(clip)
+		for lib: AnimationLibrary in [now, came]:
+			_from(fig, lib)
+			fig.play(g[0])
 			t.append(_walk(fig, step, secs)["tread"])
 			fig.position = Vector3.ZERO
 		ok("%s in %s: the foot that bears lies flat, and comes down and goes as that walk has it" % [who, g[0]], _good(t[0], g.slice(1)), _trod(t[0]))
 		if t[1]["steps"] < 1 or t[1]["heel"] <= HEEL_ON and t[1]["under"] <= UNDER:
 			toe.append("%s: %s" % [g[0], _trod(t[1])])
+		_from(fig, now)
 	ok("... and each of those walks as it came is found on its toes or in the floor", toe.is_empty(), "; ".join(PackedStringArray(toe)))
 	var judged := 0
 	var least := 1.0
@@ -463,10 +472,15 @@ func _all(who: String, fig: KCharFigure) -> void:
 			least = minf(least, s["flat"])
 		if not _flat_footed(s, nm):
 			out.append("%s: still %.2f, flat %.2f of that, in the floor %.2f" % [nm, s["still"], s["flat"], s["under"]])
-		var c := _lies(fig, "came/" + nm, 30, process)
-		best = maxf(best, c["flat"])
-		if _flat_footed(c, nm):
-			toe.append("%s: still %.2f, flat %.2f of that, in the floor %.2f" % [nm, c["still"], c["flat"], c["under"]])
+	_from(fig, came)
+	for nm: String in names:
+		if goes[nm] or nm in KCharTread.FLIES:
+			continue
+		var s := _lies(fig, nm, 30, process)
+		best = maxf(best, s["flat"])
+		if _flat_footed(s, nm):
+			toe.append("%s: still %.2f, flat %.2f of that, in the floor %.2f" % [nm, s["still"], s["flat"], s["under"]])
+	_from(fig, now)
 	ok("%s has a foot that stands still flat on the floor in all the rest" % who, out.is_empty() and judged > 100, "%d clips, the least of them %.0f %% of that time" % [judged, least * 100.0] if out.is_empty() else "; ".join(PackedStringArray(out)))
 	ok("... and in none of them as it came", toe.is_empty(), "the most %.0f %%" % (best * 100.0) if toe.is_empty() else "; ".join(PackedStringArray(toe)))
 

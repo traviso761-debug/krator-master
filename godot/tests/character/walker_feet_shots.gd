@@ -51,13 +51,14 @@ func _stage() -> void:
 	sun.shadow_enabled = true
 	sun.directional_shadow_max_distance = 30.0
 	root.add_child(sun)
-	# a floor banded every 10 cm across the way they go: a foot that slides shows against it
-	for i in 300:
+	# a floor banded every 10 cm across the way they go, and some way behind them for one that walks backward: a foot that slides
+	# shows against it
+	for i in 500:
 		var band := MeshInstance3D.new()
 		var bm := BoxMesh.new()
-		bm.size = Vector3(6.0, 0.1, 0.1)
+		bm.size = Vector3(24.0, 0.1, 0.1)
 		band.mesh = bm
-		band.position = Vector3(0.0, -0.05, -2.0 + i * 0.1)
+		band.position = Vector3(0.0, -0.05, -20.0 + i * 0.1)
 		var m := StandardMaterial3D.new()
 		m.albedo_color = Color(0.50, 0.45, 0.38) if i % 2 == 0 else Color(0.42, 0.38, 0.32)
 		m.roughness = 1.0
@@ -71,9 +72,9 @@ func _stage() -> void:
 
 
 # `wide` metres across, its middle `high` over the floor, the way they go to the right of the picture
-func _film(z: float, wide: float, high: float) -> void:
+func _film(z: float, wide: float, high: float, x := 0.0) -> void:
 	cam.size = wide
-	var at := Vector3(0.0, high, z)
+	var at := Vector3(x, high, z)
 	cam.look_at_from_position(at + Vector3(-8.0, 0.55, 0.0), at)
 
 
@@ -103,32 +104,32 @@ func _run() -> void:
 	for who: String in _env("FEET_WHO", "man,woman,giant").split(","):
 		var fig := _figure(who)
 		fig.play("idle")
+		var libs: Array[AnimationLibrary] = [fig.player.get_animation_library("")]
 		if came:
-			fig.player.add_animation_library("came", Feet._raw(fig))
+			libs.push_front(Feet._raw(fig))
 		var legs := Legs.new(fig)
 		for clip: String in _env("FEET_CLIP", "").split(","):
 			for view: String in _env("FEET_VIEW", "step,side").split(","):
 				if view == "body" and not (WHO[who][1] as Dictionary).get("armour", {}).has("torso"):
 					continue
-				await _sheet(fig, legs, clip, speed, view, "%s/%s-%s-%s.png" % [out, who, clip if clip != "" else "%.1f" % speed, view])
+				await _sheet(fig, legs, libs, clip, speed, view, "%s/%s-%s-%s.png" % [out, who, clip if clip != "" else "%.1f" % speed, view])
 		fig.queue_free()
 	quit(0)
 
 
-func _sheet(fig: KCharFigure, legs: Legs, clip: String, speed: float, view: String, path: String) -> void:
+# (`libs`: the clips it plays, or as they came and as they are)
+func _sheet(fig: KCharFigure, legs: Legs, libs: Array[AnimationLibrary], clip: String, speed: float, view: String, path: String) -> void:
 	var v := Vector3(0.0, 0.0, speed)
 	var rate := 1.0
-	var both: Array[String] = [clip]
+	var halves := 1
 	if clip == "":
 		var p: Array = legs.pace(speed)
 		clip = p[0]
 		rate = p[1]
-		both = [clip]
 	elif fig.player.has_animation(clip):
 		v = Feet._pace(fig, clip)
 		v = v if v.length() > 0.1 else Vector3.ZERO
-		if came:
-			both.push_front("came/" + clip)
+		halves = libs.size()
 	else:
 		print("     no clip %s" % clip)
 		return
@@ -169,7 +170,7 @@ func _sheet(fig: KCharFigure, legs: Legs, clip: String, speed: float, view: Stri
 			most = m
 			first = i
 	var from := 0
-	var shots := COLS * ROWS / both.size()
+	var shots := COLS * ROWS / halves
 	var every := n / float(shots)
 	var stands := 0.0
 	if view == "step" and most < n:
@@ -179,17 +180,18 @@ func _sheet(fig: KCharFigure, legs: Legs, clip: String, speed: float, view: Stri
 		stands = (went[mid % n] as Vector3).z + v.z * DT * n * (1 + mid / n + (1 if from < 0 else 0))
 	from = posmod(from, n)
 	var sheet: Image = null
-	for b in both.size():
-		if b > 0 or both.size() > 1:           # (each of the two from the same place, as far into it)
+	for b in halves:
+		if halves > 1:                         # (each of the two from the same place, as far into it)
 			fig.position = Vector3.ZERO
-			fig.play("")
-			fig.play(both[b])
+			Feet._from(fig, libs[b])
+			fig.play(clip)
 			for i in 45 + n:
 				step.call()
 		if own.loop_mode == Animation.LOOP_NONE:   # (a kick is over by now: from its start)
 			from = 0
-			fig.play("" if both.size() > 1 else clip)
-			fig.play(both[b])
+			if halves > 1:
+				fig.play("")
+			fig.play(clip)
 		for i in from:
 			step.call()
 		var done := 0.0
@@ -197,13 +199,13 @@ func _sheet(fig: KCharFigure, legs: Legs, clip: String, speed: float, view: Stri
 			while done < s * every:
 				step.call()
 				done += 1.0
-			var at := (fig.skeleton.global_transform * fig._gp(hips)).origin.z
+			var at := (fig.skeleton.global_transform * fig._gp(hips)).origin
 			if view == "step" and most < n:
 				_film(stands - 0.04 * k, 0.72 * k, 0.13 * k)
 			elif view == "body":
-				_film(at, 4.0 * k, 0.95 * k)
+				_film(at.z, 4.0 * k, 0.95 * k, at.x)
 			else:
-				_film(at, 1.5 * k, minf(0.32 * k, seat - 0.6 * k))
+				_film(at.z, 1.5 * k, minf(0.32 * k, seat - 0.6 * k), at.x)
 			for i in 2:
 				await process_frame
 			await RenderingServer.frame_post_draw
@@ -215,4 +217,4 @@ func _sheet(fig: KCharFigure, legs: Legs, clip: String, speed: float, view: Stri
 			sheet.blit_rect(im, Rect2i(Vector2i.ZERO, im.get_size()), Vector2i(cell % COLS * im.get_width(), cell / COLS * im.get_height()))
 	sheet.save_png(path)
 	print("shot %s: %s at %.2f m/s, rate %.2f, the right foot down %.0f%% of a stride of %.2f s%s" % [path, clip, v.length(), rate, 100.0 * most / n, turn,
-		"; above, as it came" if both.size() > 1 else ""])
+		"; above, as it came" if halves > 1 else ""])
