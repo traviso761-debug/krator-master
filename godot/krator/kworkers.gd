@@ -51,6 +51,11 @@ static func join(id: int, label := "", max_ms := -1) -> bool:
 ## worker's render server calls for PUMP_MS of the frame: each call that returns a value otherwise waits for the frame's end,
 ## and a town makes over a thousand (Wadi Winda in a window at 60 frames a second, 2026-12-23: 20.6 s, 2.4 s with this, 1.5 s on
 ## the main thread). The time is one allowance a frame for every caller together: any caller's sync answers every worker
+##
+## NOT WITHOUT A WINDOW: --headless draws with Godot's dummy renderer, whose lists of meshes, multimeshes and materials take no lock
+## (servers/rendering/dummy/storage/*.h, RID_Owner without THREAD_SAFE): a worker makes a mesh while the main thread runs another's
+## command, and the process ends with signal 11 (2026-12-23, the pump's own test) or logs "Attempting to initialize the wrong RID".
+## A frame's one flush makes that rare, a tight loop common. There the build waits on the frames, as before
 const PUMP_MS := 2.0
 static var _pump_frame := -1
 static var _pump_us := 0
@@ -59,7 +64,7 @@ static var _pump_us := 0
 static func pump(id: int) -> bool:
 	if WorkerThreadPool.is_task_completed(id):
 		return true
-	if OS.get_thread_caller_id() != OS.get_main_thread_id():
+	if OS.get_thread_caller_id() != OS.get_main_thread_id() or DisplayServer.get_name() == "headless":
 		return false
 	var f := Engine.get_process_frames()
 	if f != _pump_frame:

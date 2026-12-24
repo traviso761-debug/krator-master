@@ -1,6 +1,7 @@
 extends SceneTree
 ## KWorkers.pump (krator/kworkers.gd): a build on a worker whose render server calls are answered inside the frame, not one a frame:
-##   godot --headless --path godot --script res://tests/kworkers_pump_test.gd
+##   godot --path godot --script res://tests/kworkers_pump_test.gd      in a window: with --headless the pump is off (kworkers.gd
+##   says why), and what is checked is that it is
 const KWorkers := preload("res://krator/kworkers.gd")
 const CALLS := 150
 var fails := 0
@@ -68,7 +69,10 @@ func _process(_dt: float) -> bool:
 			return false
 		KWorkers.join(id)
 		var n := tick - began
-		ok("pumped, the same build takes a few frames (%d)" % n, finished and n * 5 <= plain, "%d without" % plain)
+		if DisplayServer.get_name() == "headless":
+			ok("headless, the pump leaves the build to the frames (%d)" % n, finished and n >= CALLS / 3)
+		else:
+			ok("pumped, the same build takes a few frames (%d)" % n, finished and n * 5 <= plain, "%d without" % plain)
 		ok("eight callers in one frame keep to one allowance", worst < KWorkers.PUMP_MS * 3.0, "%.1f ms at the most, the allowance %.1f" % [worst, KWorkers.PUMP_MS])
 		print("%d passed, %d failed" % [passes, fails])
 		quit(1 if fails > 0 else 0)
