@@ -31,6 +31,11 @@ const HAND_M := 2.4                       # walked by hand: a body this near is 
 const KNEEL_CLIP := "guari_captive_kneel_bound"
 const SIT_CLIP := "sit_floor"
 const GETUP_CLIP := "ual_get_up"
+## one out cold at a restraint (_slump), in degrees below level or below his chest's front. Taken from the skin of the man's
+## and the woman's body: with the face lower than about 55 below the chest's front the chin goes into the chest
+const SLUMP_CHEST := 15.0                 # the chest's front, below level, at least (the sitting clip leans him back)
+const SLUMP_NECK := 10.0                  # from the neck to the head, below level
+const SLUMP_FACE := 45.0                  # the face, below the chest's front: the chin on the chest
 ## a restraint's places: where each captive is held, in its own frame (+Z its front), and how he is held there
 const KINDS := {
 	"pole": {"label": "prisoner pole", "places": [Vector3(0.0, 0.0, 0.42)], "hold": "kneel", "r": 0.75, "h": 0.7, "verb": "Tie %s to the pole"},
@@ -585,13 +590,7 @@ func _hold_pose(rec: Dictionary) -> void:
 		fig.play(clip)
 		fig.looping = clip
 	else:
-		_still_clip(fig, clip, 0.35)
-		# senseless: the head down on the chest
-		var sk := fig.skeleton
-		var down_s := (sk.global_transform.basis.inverse() * Vector3.DOWN).normalized()
-		var fwd_s := (sk.global_transform.basis.inverse() * (b * Vector3.BACK * -1.0)).normalized()
-		_aim(sk, "Neck", "Head", (down_s + fwd_s * 0.6).normalized(), 0.75)
-		_aim(sk, "Head", "HeadTop_End", (down_s + fwd_s * 0.3).normalized(), 0.5)
+		_slump(fig, clip)
 
 
 ## a captive's figure, each frame: awake, his held clip plays; out cold, he is still
@@ -1305,6 +1304,45 @@ static func _aim(sk: Skeleton3D, bone: String, child: String, dir_s: Vector3, k:
 	if axis.length() < 1e-5:
 		return
 	_turn(sk, bone, axis.normalized(), cur.angle_to(want))
+
+
+## one out cold at a restraint: a frame of his held clip, his back let forward and his head down, the chin on the chest
+static func _slump(fig: KCharFigure, clip: String) -> void:
+	var sk := fig.skeleton
+	# (his own joints: reset_bone_poses leaves the base body's, and the chin meets the chest where his own are)
+	for i in range((fig.morph["t"] as Array).size()):
+		sk.set_bone_pose_position(i, fig.morph["t"][i])
+	_still_clip(fig, clip, 0.35)
+	# (what the awake one has over the clip each frame, once: the posture, without which the man's clip has his chin in his
+	# chest, and the clothes' push, which still has the legs where the fall left them)
+	fig._pose_fade = KCharFigure.POSTURE_FADE
+	fig._process(0.0)
+	var chest := sk.find_bone("Spine2")
+	if chest < 0:
+		return
+	var up := (sk.global_transform.basis.inverse() * Vector3.UP).normalized()
+	var turned := fig._turned(chest)
+	var left := turned * Vector3.RIGHT
+	var front := turned * Vector3.BACK
+	# his back, where the clip leans him back; his hands stay where it lays them
+	var over := asin(clampf(front.dot(up), -1.0, 1.0)) + deg_to_rad(SLUMP_CHEST)
+	if over > 0.0:
+		var laid: Array = []
+		for side: String in fig._hands():
+			var arm: Array = fig.skel["hands"][side]["arm"]
+			laid.append([arm, sk.get_bone_global_pose(int(arm[2]))])
+		for sb: String in ["Spine", "Spine1", "Spine2"]:
+			_turn(sk, sb, left, over / 3.0)
+		for l_v: Variant in laid:
+			var a: Array = (l_v as Array)[0]
+			var hand: Transform3D = (l_v as Array)[1]
+			fig._reach_arm(int(a[0]), int(a[1]), int(a[2]), hand.origin, hand.basis.get_rotation_quaternion())
+		front = front.rotated(left, over)
+	# his head, against his own chest however he leans. (No joint ends the head: it is turned by the way the face looks)
+	_aim(sk, "Neck", "Head", left.cross(up).rotated(left, deg_to_rad(SLUMP_NECK)), 1.0)
+	var face := fig.face_forward()
+	var down := front.rotated(left, deg_to_rad(SLUMP_FACE))
+	_turn(sk, "Head", face.cross(down), face.angle_to(down))
 
 
 ## a body bent as it is carried: the spine forward by `spine_deg` (spread down it), the hips by `hips_deg` (the legs

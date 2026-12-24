@@ -1,8 +1,8 @@
 extends SceneTree
 ## The fallen dead or out cold, carried and held (krator/party/kcaptives.gd in party_yard.tscn): the dead-or-out rule,
 ## one carrier over the shoulder or two between them, a body taken to the prisoner pole and tied, coming to, questioned,
-## a ransom sent for and paid, a place offered and taken, let go, one left lying who wakes and runs, and an ally who
-## carries a foe off when the fight is won. Headless:
+## a ransom sent for and paid, a place offered and taken, let go, one left lying who wakes and runs, an ally who
+## carries a foe off when the fight is won, and how the head hangs of one out cold at each restraint. Headless:
 ##   <godot> --headless --path godot --script res://tests/captives_test.gd
 var yard: Node3D = null
 var party: Node3D = null
@@ -61,6 +61,22 @@ func held(rid: String) -> Array:
 
 func rec(m: Node3D) -> Dictionary:
 	return (cap.get("captives") as Dictionary).get(m, {})
+
+
+## how the head hangs of one held: the way from the neck to the head, and the way the face looks, each along the chest's
+## front (Spine2's front at rest, as the pose has turned it) and down
+func hang(m: Node3D) -> Dictionary:
+	var fig := m.get("fig") as KCharFigure
+	if fig == null or fig.skeleton == null:
+		return {"head_fwd": 0.0, "head_down": 0.0, "face_fwd": 0.0, "face_down": 0.0}
+	var sk := fig.skeleton
+	var to_world := sk.global_transform.basis.orthonormalized()
+	var c := sk.find_bone("Spine2")
+	var turned := sk.get_bone_global_pose(c).basis.get_rotation_quaternion() * sk.get_bone_global_rest(c).basis.get_rotation_quaternion().inverse()
+	var chest := to_world * (turned * Vector3.BACK)
+	var head := (to_world * (sk.get_bone_global_pose(sk.find_bone("Head")).origin - sk.get_bone_global_pose(sk.find_bone("Neck")).origin)).normalized()
+	var face := to_world * fig.face_forward()
+	return {"head_fwd": head.dot(chest), "head_down": -head.y, "face_fwd": face.dot(chest), "face_down": -face.y}
 
 
 func _process(_dt: float) -> bool:
@@ -205,6 +221,23 @@ func _process(_dt: float) -> bool:
 	var won := run(4.0, func() -> bool: return not (cap.get("carries") as Dictionary).is_empty())
 	var brought := run(60.0, func() -> bool: return not rec(foe).is_empty())
 	ok("the fight won, the ally carries the out-cold foe to a free place and he is held (%.1f + %.1f s)" % [won, brought], not rec(foe).is_empty())
+
+	# out cold at each restraint, both bodies: the head let down on the chest. Not thrown back behind the shoulders, nor
+	# bowed so far that the face goes into the chest
+	cap.call("release", foe)
+	cap.set("allies_take_captives", false)
+	for sex: String in ["male", "female"]:
+		for kind: String in ["pole", "cage", "cell"]:
+			var m := spawn("fellgangs", "hostile", Vector3(-9.0, 0.0, -5.0), {"sex": sex})
+			yard.call("knock_out", m, false)
+			run(0.3)
+			var bound := bool(cap.call("bind", m, str(ids[kind]))) and not bool(rec(m)["awake"])
+			var h := hang(m)
+			ok("out cold at the %s (%s), the head is in front of the neck and a little down (%.2f along the chest's front, %.2f down)" % [kind, sex, float(h["head_fwd"]), float(h["head_down"])],
+				bound and float(h["head_fwd"]) > 0.7 and float(h["head_down"]) > 0.0 and float(h["head_down"]) < 0.5)
+			ok("... and the face looks down, not back into the chest (%.2f along the chest's front, %.2f down)" % [float(h["face_fwd"]), float(h["face_down"])],
+				bound and float(h["face_fwd"]) > 0.3 and float(h["face_down"]) > 0.5)
+			cap.call("release", m)
 
 	print("captives_test: %d passed, %d failed" % [passes, fails])
 	quit(1 if fails > 0 else 0)
