@@ -360,7 +360,7 @@ func _every(who: String, town: KCharFigure) -> void:
 	var n := 0
 	var cuts := _strikes(town)
 	var captures := {}
-	var others := 0
+	var all := 0
 	var trod := 0
 	var edged := 0
 	var edgy := []
@@ -376,12 +376,12 @@ func _every(who: String, town: KCharFigure) -> void:
 				out.append("%s %.1f cm" % [clip, r["under"]])
 		if clip.begins_with("cmu_"):
 			captures[clip] = r
-		elif not floorless:
-			others += 1
+		if not floorless:
+			all += 1
 			trod += r["trod"]
 			edged += r["edged"]
 			if _on_edge(r):
-				edgy.append("%s %d of %d" % [clip, r["edged"], r["trod"]])
+				edgy.append("%s %d of %d, %.2f s at a time" % [clip, r["edged"], r["trod"], r["longest"]])
 		if clip in cuts:
 			for b: String in ["LeftUpLeg", "LeftLeg", "LeftFoot", "LeftToeBase", "RightUpLeg", "RightLeg", "RightFoot", "RightToeBase"]:
 				var at := NodePath("Skeleton3D:" + b)
@@ -392,13 +392,13 @@ func _every(who: String, town: KCharFigure) -> void:
 	ok("%s has no sole deep in the floor in any clip put right" % who, n > 100 and out.is_empty(), "%d clips%s" % [n, "" if out.is_empty() else "; " + ", ".join(PackedStringArray(out))])
 	ok("%s ends each strike cut from a capture as the guard begins" % who, cuts.size() > 10 and off.is_empty(), "%d strikes%s" % [cuts.size(), "" if off.is_empty() else "; " + ", ".join(PackedStringArray(off))])
 	_captured("%s stands in every capture with the soles flat on the floor" % who, captures, 5000)
-	ok("%s has no foot on its edge, nor stands with the toes up, in any other clip" % who, others > 300 and edged * 200 < trod and edgy.is_empty(),
-		"%d clips; at %.2f of 100 steps, of %d%s" % [others, 100.0 * edged / maxi(1, trod), trod, "" if edgy.is_empty() else "; " + ", ".join(PackedStringArray(edgy))])
+	ok("%s has no foot on its edge, nor stands with the toes up, in any clip" % who, all > 300 and edged * 200 < trod and edgy.is_empty(),
+		"%d clips; at %.2f of 100 steps, of %d%s" % [all, 100.0 * edged / maxi(1, trod), trod, "" if edgy.is_empty() else "; " + ", ".join(PackedStringArray(edgy))])
 
 
 # whether a foot is on its edge, or stands with its toes up, for longer than it takes to set it down or pivot on it
 func _on_edge(r: Dictionary) -> bool:
-	return r["edged"] > 3 and r["edged"] * 10 > r["trod"]
+	return (r["edged"] > 3 and r["edged"] * 10 > r["trod"]) or r["longest"] > FOR_LONG
 
 
 # how low and how high the balls of the feet come in a clip that stands, cm for a figure of a man's size
@@ -444,6 +444,9 @@ const WRUNG := 90.0
 const OVER_IT := 0.42
 const STANDS := 0.6
 const HEELED := 20.0
+const FOR_LONG := 0.25          # and seconds of the clip: for this long at a time it does neither
+const UPRIGHT := 0.55           # (the captures have people who get up off the floor, or roll over on it: either the hips are this far up, or the
+const SHIN_UP := 0.75           # shin stands so upright, as one's who squats: else they lie, or are on all fours)
 const TAPS := ["ual_arms_folded"]
 const LEAPS := ["ual_jump"]
 const SEVERAL_WAYS := ["jab_r", "counterstrike", "wave_big", "idle_15", "xp_stagger"]       # some that stand several ways in one clip
@@ -456,7 +459,8 @@ func _keeps(r: Dictionary, to: Array) -> bool:
 # `fig` once through `clip`, in cm for a figure of a man's size: how deep in the floor a sole gets, how far off it both are at once, how
 # far a sole is from lying flat, the lowest of each; how high the hips are, step by step; at how many steps a foot is to be on the floor, the
 # figure upright, and at how many of these it is on its side, or not there; at how many one is on the floor, upright or not, and at how many
-# of these on its edge, or standing with its toes up; and how far a foot is turned on its shin, in degrees
+# of these on its edge, or standing with its toes up, and for how many seconds of the clip at a time; and how far a foot is turned on its shin,
+# in degrees
 func _on_floor(fig: KCharFigure, clip: String, by: Callable) -> Dictionary:
 	var sk := fig.skeleton
 	var soles := _soles(fig)
@@ -469,6 +473,9 @@ func _on_floor(fig: KCharFigure, clip: String, by: Callable) -> Dictionary:
 	var amiss := 0
 	var trod := 0
 	var edged := 0
+	var since := [0, 0]
+	var longest := 0
+	var captured := clip.trim_prefix("came/").begins_with("cmu_")
 	var was := [Vector3.INF, Vector3.INF]
 	var wrung := 0.0
 	var rest := KChar.fk(fig.skel, fig.morph["t"])
@@ -492,9 +499,15 @@ func _on_floor(fig: KCharFigure, clip: String, by: Callable) -> Dictionary:
 				(sk.global_transform * sk.get_bone_global_pose(sk.find_bone(["LeftUpLeg", "RightUpLeg"][side])).origin).y * cm])
 			var ankle := sk.get_bone_global_pose(f).origin * 100.0
 			var toes_up := rad_to_deg(asin(clampf(turn.z.y, -1.0, 1.0)))
-			if y.min() < OFF and feet[-1][2] - y.min() > OVER_IT * tall and turn.y.y > 0.0 and toes_up < HEELED:
-				trod += 1
-				edged += 1 if feet[-1][1] > LEANS or (toes_up > LEANS and ankle.distance_to(was[side]) < STANDS and not clip in TAPS) else 0
+			var shin := sk.get_bone_global_pose(sk.get_bone_parent(f)).origin * 100.0 - ankle
+			var hip_up: float = (feet[-1][2] - y.min()) / tall
+			var on: bool = y.min() < OFF and hip_up > OVER_IT and (not captured or hip_up > UPRIGHT or shin.y > SHIN_UP * shin.length())
+			on = on and turn.y.y > 0.0 and toes_up < HEELED
+			var tilted: bool = on and (feet[-1][1] > LEANS or (toes_up > LEANS and ankle.distance_to(was[side]) < STANDS and not clip in TAPS))
+			trod += int(on)
+			edged += int(tilted)
+			since[side] = since[side] + 1 if tilted else 0
+			longest = maxi(longest, since[side])
 			was[side] = ankle
 			var on_shin := (rest["R"][sk.get_bone_parent(f)] as Quaternion).inverse() * (rest["R"][f] as Quaternion)
 			wrung = maxf(wrung, rad_to_deg(on_shin.angle_to(sk.get_bone_pose_rotation(f))))
@@ -509,7 +522,7 @@ func _on_floor(fig: KCharFigure, clip: String, by: Callable) -> Dictionary:
 					stood += 1
 					amiss += 1 if foot[1] > LEANS or absf(foot[0]) > OFF else 0
 	return {"under": maxf(0.0, -minf(least[0], least[1])), "over": over, "tilt": tilt, "least": least, "hips": hips, "stood": stood, "amiss": amiss,
-		"trod": trod, "edged": edged, "wrung": wrung}
+		"trod": trod, "edged": edged, "longest": longest * STEP * fig.cadence, "wrung": wrung}
 
 
 # of captures, each with what _on_floor found: how many of the steps at which a foot is to be on the floor are amiss, in which it is over a
