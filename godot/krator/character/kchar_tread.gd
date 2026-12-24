@@ -438,8 +438,11 @@ static func _find_down(g: Leg, foot: Quaternion, toes: Quaternion, dt: float, lo
 	g.held = _between(g.sole, down, loops)
 	var stood := _between(low, down, loops)
 	for k in n:
-		# a foot that steps is as far off the floor as the clip has it over where it stands, up to CLEAR
-		g.clear[k] = clampf(low[k] - stood[k], BRUSH if ground != Vector3.ZERO else 0.0, CLEAR) * (1.0 - g.bears[k])
+		# a foot that steps is as far off the floor as the clip has it over where it stands, up to CLEAR; with its toes up, as its heel is
+		var over := low[k] - stood[k]
+		if _pitch(g.foot[k]) > 0.0:
+			over = minf(over, g.sole[k] - g.held[k])
+		g.clear[k] = clampf(over, BRUSH if ground != Vector3.ZERO else 0.0, CLEAR) * (1.0 - g.bears[k])
 
 
 # `x` where a foot is `down`, and from the last of those keys to the next in a straight line
