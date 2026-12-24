@@ -36,6 +36,7 @@ var towns := {}                             # id -> {node, origin (scene), plan,
 var report := {}                            # [G data] id -> {at, moved, stats, missing}
 var notes: Array = []
 var dims := {}
+const PLINTH_TEX := "res://data/ground_layers/tex/layer_4_rock_granite.albedo.webp"
 var _plinth_mat := StandardMaterial3D.new()
 var _road_mat := ShaderMaterial.new()
 
@@ -52,8 +53,18 @@ func setup(p_region: RefCounted, avoid: Array, only: Array = []) -> void:
 	places = JSON.parse_string(FileAccess.get_file_as_string(PLACES))
 	if FileAccess.file_exists(YSITES):
 		ysites = JSON.parse_string(FileAccess.get_file_as_string(YSITES))
-	_plinth_mat.albedo_color = STONE
+	_plinth_mat.albedo_color = STONE.lerp(Color.WHITE, 0.55)
 	_plinth_mat.roughness = 0.95
+	# laid stone, not a flat grey: the ground layers' granite at world metres (godot/data is not imported: read the webp itself)
+	var im := Image.load_from_file(PLINTH_TEX)
+	if im != null and not im.is_empty():
+		if im.is_compressed():
+			im.decompress()
+		im.generate_mipmaps()
+		_plinth_mat.albedo_texture = ImageTexture.create_from_image(im)
+		_plinth_mat.uv1_triplanar = true
+		_plinth_mat.uv1_world_triplanar = true
+		_plinth_mat.uv1_scale = Vector3.ONE / 2.4
 	_road_mat.shader = ROAD
 	_dims()
 	city = KratorMultikitCity.new(KITS, "yuni")

@@ -423,7 +423,10 @@ static func _rock_place_k(x: float, z: float, cls: String, rg: RefCounted) -> Ve
 
 ## the station's pin in the scene frame (INF where it has none)
 func station_point(sid: String) -> Vector2:
-	return region.call("station_point", sid) if region != null else Vector2(INF, INF)
+	var p: Vector2 = region.call("station_point", sid) if region != null else Vector2(INF, INF)
+	if p.x == INF and sites != null and (sites.get("frames") as Dictionary).has(sid):
+		p = ((sites.get("frames") as Dictionary)[sid] as Dictionary).drawn_point    # a pin the SE bake has not (the Great Chasm's sill)
+	return p
 
 
 func _start_point() -> Vector2:
