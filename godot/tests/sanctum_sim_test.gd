@@ -1,0 +1,204 @@
+extends SceneTree
+## The Sanctum's residents (sanctum/sn_sim_layer.gd) by the rules every town's sim answers to, and by the house's own:
+## KMover alone writes where a person is drawn, at the pace of KGamePace, stepped as a game steps it (a frame at a time); the
+## two peoples never meet; the Stillness; the shared pool of dressed bodies (KratorSimCrowd) bound through a stand-in, since the
+## character pieces are not in a plain checkout. The shared audit is tests/sim/town_audit.gd -- --town=sanctum.
+##   godot --headless --path godot --script res://tests/sanctum_sim_test.gd          (about half a minute)
+const SimPlan := preload("res://sanctum/sn_sim_plan.gd")
+const SimLayer := preload("res://sanctum/sn_sim_layer.gd")
+const KMover := preload("res://krator/kmover.gd")
+
+
+## what the layer needs of KratorSimCrowd in its external mode: its specs, one entry a spec, and the step it is given
+class PoolStub:
+	extends Node3D
+	var spawn_specs: Array[Dictionary] = []
+	var external_sim_driven := false
+	var spawn_batch_per_frame := 0
+	var npcs: Array = []
+	var bound := {}
+	var steps := 0
+
+	func fill() -> void:
+		for s: Dictionary in spawn_specs:
+			npcs.append({"spec": s, "world_pos": Vector3.INF, "yaw": 0.0, "moving": false, "idle_clip": ""})
+
+	func step_external_pool(_dt: float, _cam: Vector3, slots: Dictionary) -> void:
+		bound = slots.duplicate()
+		steps += 1
+
+
+var passed := 0
+var failed := 0
+var done := false
+
+
+func ok(name: String, cond: bool, why: String = "") -> void:
+	if cond:
+		passed += 1
+		print("  ok   ", name)
+	else:
+		failed += 1
+		print("  FAIL ", name, "  ", why)
+
+
+func _process(_d: float) -> bool:
+	if done:
+		return true
+	done = true
+	_run()
+	print("sanctum_sim: %d passed, %d failed" % [passed, failed])
+	print("KTEST-END code=%d" % (1 if failed > 0 else 0))
+	quit(1 if failed > 0 else 0)
+	return true
+
+
+func _run() -> void:
+	var pool := PoolStub.new()
+	root.add_child(pool)
+	var sim: Node3D = SimLayer.new()
+	root.add_child(sim)
+	sim.call("setup_simulation", SimPlan.make(), 277.0, 10.0, pool)
+	pool.fill()
+	var cits: Array = sim.get("citizens")
+	var mt: Dictionary = sim.get("metrics")
+	# ------------------------------------------------------------------ who they are
+	ok("a few hundred live here", cits.size() > 300, str(cits.size()))
+	ok("a bed each", int(mt["homeless"]) == 0, "%d without" % int(mt["homeless"]))
+	var named := 0
+	var names := {}
+	for c: Dictionary in cits:
+		if str(c.get("person_name", "")).length() > 2:
+			named += 1
+			names[c["person_name"]] = true
+	ok("every one has a name of his people", named == cits.size() and names.size() > cits.size() * 0.6, "%d named, %d different" % [named, names.size()])
+	ok("and is found by it", not (sim.call("find_actors_by_name", str(cits[7]["person_name"])) as Array).is_empty())
+	# ------------------------------------------------------------------ the mover, a frame at a time at the game's own pace
+	sim.set("side_seen", "far")
+	var eye := Vector3(55.0, 136.6, -90.0)
+	var dt := 1.0 / 60.0
+	var h := 10.0
+	var was := {}
+	var fast := 0
+	var worst := 0.0
+	var walked := 0
+	var skipped := {}
+	for f in 1200:
+		h += dt * KGamePace.game_min_per_s() / 60.0
+		sim.call("tick_frame", dt, 277.0, h, eye)
+		for c: Dictionary in cits:
+			if str(c["side"]) != "far" or not (c.get("mv_at") is Vector3):
+				continue
+			var at: Vector3 = c["mv_at"]
+			var frames := int(skipped.get(c["id"], 0)) + 1
+			if was.has(c["id"]):
+				var d := at.distance_to(was[c["id"]])
+				if d < 1e-6 and frames < 5:
+					skipped[c["id"]] = frames
+					continue
+				var may: float = KMover.m_min("walk") * dt * KGamePace.game_min_per_s() * frames * KMover.REACH_K + KMover.SLACK_M
+				walked += 1 if d > 0.001 else 0
+				if d > may:
+					fast += 1
+					worst = maxf(worst, d)
+			was[c["id"]] = at
+			skipped[c["id"]] = 0
+	ok("they walk while one looks", walked > 2000, "%d steps" % walked)
+	ok("nobody is drawn faster than a walk", fast == 0, "%d times, %.1f m the longest" % [fast, worst])
+	sim.call("_pose_pass", true)
+	var mv: Dictionary = mt["mover"]
+	ok("the mover had nobody to catch up", int(mv["catchups"]) == 0, str(mv))
+	ok("and set each down once", int((mv["warps"] as Dictionary).get("setup", 0)) == cits.size() and (mv["warps"] as Dictionary).size() == 1, str(mv["warps"]))
+	# ------------------------------------------------------------------ the shared pool of dressed bodies
+	ok("the pool is given its people", pool.spawn_specs.size() > 0 and pool.external_sim_driven and str((pool.spawn_specs[0] as Dictionary)["people"]) == "eternian")
+	ok("and is stepped each frame", pool.steps == 1200, str(pool.steps))
+	var wrong := 0
+	var off := 0
+	var by := {}
+	for i: int in pool.bound:
+		var c: Dictionary = sim.call("_cit", str(pool.bound[i]))
+		var cp: Dictionary = sim.call("citizen_pos", c)
+		var e: Dictionary = pool.npcs[i]
+		wrong += 0 if str((e["spec"] as Dictionary)["tier"]) == str(c["tier"]) else 1
+		var want: Vector3 = (sim.get("seats") as RefCounted).call("frame", str(cp["seat"]), str(cp["purpose"]), 9.0)["pos"] if cp.has("seat") else cp["pos3"]
+		off += 0 if (e["world_pos"] as Vector3).distance_to(want) < 1.0 else 1
+		by[c["id"]] = true
+	ok("the nearest are in it, each in a body of his own rank", pool.bound.size() > 5 and wrong == 0, "%d bound, %d of another rank" % [pool.bound.size(), wrong])
+	ok("where the mover has them", off == 0, "%d elsewhere" % off)
+	ok("nobody has two bodies", by.size() == pool.bound.size() and (sim.call("in_pool") as Dictionary).size() == pool.bound.size())
+	# ------------------------------------------------------------------ the Stillness
+	sim.call("jump_to", 277.0, 11.9)
+	var going := 0
+	while float(sim.get("clock_min")) < 277.0 * 1440.0 + 722.0:
+		sim.call("step_minutes", 0.25)
+	for c: Dictionary in cits:
+		going += 1 if bool((sim.call("citizen_pos", c) as Dictionary)["moving"]) else 0
+	ok("at noon everyone stops where he is", bool(sim.call("is_still")) and going == 0, "%d still walking" % going)
+	var pts: Array[Vector3] = []
+	var close := 0
+	for c: Dictionary in cits:
+		var cp: Dictionary = sim.call("citizen_pos", c)
+		if bool(cp["drawn"]) and bool(cp["outdoor"]) and not cp.has("seat"):
+			for q: Vector3 in pts:
+				close += 1 if q.distance_to(cp["pos3"]) < 0.5 else 0
+			pts.append(cp["pos3"])
+	ok("and nobody inside another", close <= 1, "%d pairs" % close)
+	sim.call("step_minutes", 6.0)
+	ok("then they go on", not bool(sim.call("is_still")))
+	# ------------------------------------------------------------------ one gives way
+	sim.set("side_seen", "far")
+	var walker := {}
+	for m in 40:
+		sim.call("step_minutes", 0.5)
+		for c: Dictionary in cits:
+			var path: Array = c["path"]
+			if str(c["side"]) == "far" and bool((sim.call("citizen_pos", c) as Dictionary)["moving"]) and not bool(c.get("hid", false)) and float(c["t1"]) - float(sim.get("clock_min")) > 4.0 and path.size() >= 2:
+				walker = c
+				break
+		if not walker.is_empty():
+			break
+	if walker.is_empty():
+		ok("somebody was on his way", false)
+	else:
+		var at: Vector3 = walker["mv_at"]
+		var y := float(walker["ry"])
+		var stand := at + Vector3(sin(y), 0, cos(y)) * 0.9
+		for k in 20:
+			sim.call("set_viewer", stand)
+			sim.call("step_minutes", 0.02)
+		ok("a walker waits for one in his way", (walker["mv_at"] as Vector3).distance_to(stand) > 0.4 and float(walker.get("gave", 0.0)) > 0.0, "%.2f m" % (walker["mv_at"] as Vector3).distance_to(stand))
+		sim.call("set_viewer", Vector3.INF)
+	# ------------------------------------------------------------------ a day and a night
+	var crossed := {}
+	var hungry0 := int(mt["hungry"])
+	var hungry_from := float(sim.get("clock_min"))
+	var bed_off := -1
+	for q in 30 * 4:
+		sim.call("step_minutes", 15.0)
+		var hr := fposmod(float(sim.get("clock_min")) / 60.0, 24.0)
+		if absf(hr - 2.0) < 0.13:
+			bed_off = int(sim.call("off_bed_sleepers"))
+		for c: Dictionary in cits:
+			var p: Vector3 = (sim.call("citizen_pos", c) as Dictionary)["pos3"]
+			if (str(c["side"]) == "near") != (p.z > 40.0):
+				crossed[c["id"]] = p
+	ok("at two in the morning every sleeper is in his bed", bed_off == 0, str(bed_off))
+	ok("nobody of one people is ever on the other's side", crossed.is_empty(), str(crossed).left(200))
+	var who := PackedStringArray()
+	for c: Dictionary in cits:
+		if float(c.get("went_hungry", -1.0)) > hungry_from and who.size() < 4:
+			var hh: Dictionary = (sim.get("households") as Array)[int(((sim.get("places") as Dictionary)[str(c["home"])] as Dictionary)["hh"])]
+			who.append("%s (%s) at %.2f h, his %s holds %s" % [c["id"], c["role"], fposmod(float(c["went_hungry"]) / 60.0, 24.0), c["home"], hh["pantry"]])
+	ok("nobody goes hungry", int(mt["hungry"]) == hungry0, "%d: %s" % [int(mt["hungry"]) - hungry0, "; ".join(who)])
+	var rep: Dictionary = sim.call("get_ledger_report")
+	ok("the books close: goods", float(rep["max_abs_residual"]) < 1e-4, str(rep["max_abs_residual"]))
+	ok("the books close: money", absf(float(rep["money_residual"])) < 1e-4, str(rep["money_residual"]))
+	ok("the mover still had nobody to catch up", int((mt["mover"] as Dictionary)["catchups"]) == 0, str(mt["mover"]))
+	# ------------------------------------------------------------------ a clock set by hand
+	sim.call("jump_to", 278.0, 21.0)
+	sim.call("tick_frame", dt, 278.0, 21.0, eye)
+	sim.call("_pose_pass", true)
+	ok("a clock set by hand is a warp, not a chase", int(((mt["mover"] as Dictionary)["warps"] as Dictionary).get("jump", 0)) >= cits.size() and int((mt["mover"] as Dictionary)["catchups"]) == 0, str(mt["mover"]))
+	# ------------------------------------------------------------------ one writer
+	var src := FileAccess.get_file_as_string("res://sanctum/sn_sim_layer.gd") + FileAccess.get_file_as_string("res://sanctum/sn_folk.gd") + FileAccess.get_file_as_string("res://sanctum.gd")
+	ok("KMover is the only one who writes where they are", src.count("\"mv_at\"] =") == 0 and src.count("KMover.follow(") == 1, "%d writes, %d follows" % [src.count("\"mv_at\"] ="), src.count("KMover.follow(")])

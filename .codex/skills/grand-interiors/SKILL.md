@@ -1,0 +1,117 @@
+---
+name: grand-interiors
+description: Method, tools, light recipes and pitfall list for building a large walkable interior in Godot at the Sanctum's level (an arcology, a monastery, a palace, a temple, a station): the plan audited as data before a wall is drawn, one light idea a room, a mason's kit instead of boxes, residents from the sim, floors flooded by physics tests, the building drawing its own sections, and a critique by a fresh agent. Activate whenever designing, building, extending or reviewing a multi-room interior in godot/, turning an interior plan into rooms, or when an interior looks flat, black, leaky, empty or cannot be walked.
+---
+
+# Grand interiors
+
+How `godot/sanctum.tscn` (Fulcrum's arcology: 15 zones, 50 rooms, 465 residents, 101 things to do, one walk from the road to the roof) was made, so
+that the next arcology, monastery or palace starts where it ended. The Sanctum's own facts are in `godot/sanctum/NOTES.md` and its
+plan in `godot/sanctum/PLAN.md`; read those two for a worked example, and these when you need them:
+
+- [references/briefs.md](references/briefs.md): the brief to write first; what an arcology, a monastery and a palace each want
+- [references/stories.md](references/stories.md): how rooms tell something without text; arrivals, staff, twin rooms
+- [references/building-a-zone.md](references/building-a-zone.md): the kit, the zone, the host; a small complete zone to copy
+- [references/light.md](references/light.md): the light recipes, with the numbers that worked
+- [references/critique.md](references/critique.md): the views, the brief for a fresh critic, what to do with its report, and what it will
+  probably say. Read section 4 **before** the first draft
+- [references/pitfalls.md](references/pitfalls.md): symptom, cause, cure
+
+It stands beside `godot-worldbuilding` (settlements, kits, biomes) and `sim-integration` (a town's economy); their rules hold here.
+
+## The order of work
+
+Each step has a gate. Do not start the next one with the gate open: every fault costs about ten times more one step later.
+
+| | Step | Gate |
+|---|---|---|
+| 1 | **Read the plan and check it by arithmetic**: sky view down each shaft, front per dwelling, people per minute at each way out, structure per floor, walking times (`godot/sanctum/tools/audit_plan.py` is the pattern: no engine, under a second) | every number either holds or has a revision written beside it |
+| 2 | **Say the building in one sentence**, and each zone in one image and one light (briefs.md) | a stranger could tell two zones apart from the sentence alone |
+| 3 | **The plan as data** (`sn_plan.gd`): zones with frames, rooms as polygons with heights, links with widths; an `audit()` that finds a room in the outer wall, two rooms in one volume, a way too narrow, a room not reached or not left | 0 faults, in the engine, headless |
+| 4 | **Two zones end to end**, the darkest and the brightest, with final materials and light. All the technical risk is here | both looked at, both walked |
+| 5 | **The residents' plan as data** (`sn_sim_plan.gd`): walk graph, places, seats, stores, homes; people drawn by `KMover` from the first day | the shared town audit passes |
+| 6 | **The other zones**, two to six views of each while the next is written | each has its hero frame and nothing broken behind it |
+| 7 | **Flood the floors** (`krator/walk_audit.gd`) as soon as two zones join, then drive a visitor along the whole way with real keys and a real body | reach: 0 faults, every prompt within reach, every part beside its own rooms. Walk: unbroken, once, after every safety fix |
+| 7b | **What no eye can check**, after every round of building, a minute or two each (pitfalls.md says how to read them): **look round from everywhere one can stand** (`tests/sanctum_walk_test.gd --part=look`, on `krator/look_audit.gd`: holes, backs of faces, drawn things one walks through); faces in **one plane** (`sanctum/tools/coplanar.py`, room by room and then with `--doors` every two rooms that are seen together); things **inside out** (`inside_out.py`: the volume a piece encloses); scans **drawn out** (`stretched.py`). Then the reach test again, whatever was moved or given a body | nothing of two stuffs over 0.1 m2 in one plane; no hole, no back and nothing hollow from anywhere one can stand; a cure is checked by the same tool that found the fault: every round of cures here made a new one |
+| 8 | **The building draws itself**: plans and sections by the scene's own camera, kilometres off, at a cut (`tools/draw_plan.py`) | an architect could read the sheets |
+| 9 | **A fresh agent's critique** of 50 to 70 views and the sheets, with the brief of critique.md. Give it the idea and the laws, not your own list of faults | a ranked list you did not write |
+| 10 | **Second draft**: fix by rank; layout before light, light before dressing; shoot the same views again. It cost as much as the first draft and is worth more | each finding fixed, or answered with a reason |
+
+Commit and push at the end of steps 4, 6, 7 and 10 at least. A cloud container can vanish.
+
+## What makes it read as architecture
+
+1. **One idea of movement for the whole building.** The Sanctum: one way up for people, six round for servants, six down for light.
+2. **Compress, then release.** A 2.2 m passage before a 90 m shaft. Write the heights and the lux of the way in a row; if two
+   neighbours are alike, change one (`draw_plan.py` draws that row: `00_route.jpg`).
+3. **One light idea a room**, and it is never "bright enough". A backlit screen; one shaft on black water; names as lamps; slits of
+   cold daylight on dust sheets. Say where the light comes from before you say what the room holds.
+4. **Every threshold does something**: narrows, drops, turns, asks for something, takes something.
+5. **Served and serving.** The second network (servants', machines', monks' night stair) is drawn and can be entered.
+6. **Walls have thickness.** Openings with reveals and orders, piers with base and head, a coffer or a vault, a skirting, a string.
+   A wall that is one plane with a texture is a wall not yet designed.
+7. **A long view ends on something**, and what one sees through a door is composed as carefully as the room.
+8. **Backstage.** Behind each spectacle, the room that makes it work: it is where a visitor learns what the building is for.
+9. **One object met three times.** A form filled in in the first hall, on a wall, in the last room. It costs three small props and makes
+   fifteen rooms one place.
+10. **When a room fails, look at its composition before its lamps.** The Sanctum's worst room was cured by one axis across the way in
+    (a bed under a crown at one end, a court with one tree at the other), an order of pilasters and panels, a lit cove, a pale shell
+    with dark furniture, and, facing the door, a niche with the smallest thing that tells the story. The lamps came last.
+11. **One thing runs through all of it.** A strip of white stone from the road to the hall's door ties four spaces into one sequence;
+    before it, they were four pictures.
+12. **A blank wall is a place for something true**: 4,511 tags, one for each case not answered, beats a tapestry.
+13. **The way on shows itself**: lit unlike its neighbours, one inlaid line on a plain floor, somebody whose errand goes through it.
+14. **The section moves.** Down three metres into the dark and up again by a ramp nobody explains. A building on one level is a plan.
+15. **What stands outside belongs to the room.** Look out of every window from the middle of the floor, and along the line of its sun.
+16. **Things meet by overlapping**, stone into stone by centimetres, never edge to edge in one plane; and every end has a piece made for it: a newel
+    where a curved parapet meets a wall, a corbel under a beam, a pier at the last bay, a collar under a head.
+
+## What makes it a place to play
+
+- Something to do every 20 to 40 m, each with a verb of its own (push, ring, pour, wear, bow, ride, turn). Reading is not a verb.
+- A closed door opens from both sides, or says why not. A one-way door is a story and needs a second way out.
+- What must not be entered is made interesting instead: people climbed the undercroft's kerb, so it got steps and a boat.
+- The first room teaches the building's manners (here: bow) and a late one rewards them.
+- A resident gives way when leaned on, turns when greeted, and is on the way to somewhere.
+- What one did in one room changes another (a wheel turned on the roof takes the sun from the square 210 m below; a form given up in the first hall
+  hangs on a wall two rooms on).
+- A hidden room answers a gap that was shown earlier. A hidden thing is within reach of somebody who only looked closely.
+
+## Reuse these; do not write them again
+
+| Need | Take |
+|---|---|
+| Walls, openings, mouldings, stairs, vaults, lathes, colliders, repeated parts | `sanctum/sn_kit.gd`, which knows nothing of the Sanctum |
+| Lamps, rails, benches, shelves, curtains, statues' niches, books, banners | `sanctum/sn_parts.gd` (Eternian in taste: recolour by material key) |
+| A zone: its layer, lamps, bakes, probes, doors, movers, prompts | `sanctum/sn_zone.gd`, `sanctum/sn_light.gd` (the bake and its cache) |
+| Materials by key, over the library | `sanctum/sn_mats.gd`, `sanctum/shaders/` |
+| The host: walking, zones shown and hidden, air, figures, prompts, batch shots, cuts | `sanctum.gd` on `xanadu/xa_scene_base.gd` |
+| People | `sn_sim_layer.gd` (the town modules, `KMover`), `sn_folk.gd` (the near crowd), `KratorSimCrowd` where the character pieces are installed |
+| Sound without recordings | `sanctum/sn_audio.gd` |
+| Tests | `krator/walk_audit.gd` (where one can stand), `krator/look_audit.gd` (what one sees and walks into from there), `tests/sanctum_walk_test.gd` (reach, walk, look), `tests/sanctum_sim_test.gd`, `tests/sim/town_audit.gd` |
+| The same views after every round | `sanctum/views.json`, `sanctum/tools/views.py`; `beside.py` lays each beside the one that was approved |
+| Drawings | `sanctum/tools/dump_plan.gd`, `draw_plan.py` |
+| What a view costs, and when it has come to rest | `sanctum/tools/shadow_cost.gd` (draw calls for the picture and for the shadows, the lamps drawn anew in every frame and what moves in their reach: run it once per zone, no picture shows this), `settle.gd` (a patch of a view, frame by frame, after one has come from elsewhere) |
+| Finding what is wrong with a picture | `sanctum/tools/`: `pixel.py` (what is behind this pixel: ask first), `near.py` (what stands at this place), then `culprit.gd` (which lamp or effect makes the mark); `dump_tris.gd` with `coplanar.py`, `plane.py`, `inside_out.py`, `stretched.py`; `flood_map.gd` (one place, drawn by its floor); `find_holes.gd` with `holes.py`, `who.py` (the look test's finds as pictures) |
+
+These still live in the Sanctum's folder because it is their only user. **The second building to use them moves them** to
+`godot/krator/interior/` (a rename of the `preload` paths, then the three tests), so that there is never a fork.
+
+## Working rhythm
+
+- Render small and often: 960 x 540, two to six views a zone, about 20 s a view on a CPU renderer after a minute's start. Write the
+  next zone meanwhile. One render at a time; one headless job beside it.
+- Compute camera positions from the plan. A guessed camera stands in a wall one time in four.
+- Compile-check a shared script before a queued render reads it (`--check-only`).
+- **Know what a job weighs before starting a second.** On 16 GB two jobs of two large zones each go beside one another; one of three or more goes alone,
+  or the system kills the younger (a headless test beside either is fine).
+- Look at every picture, and say what is wrong with it before what is right.
+- **A test room for whatever is seen from one metre** (`--try=<zone>=<script>`: a script of rows and lamps in another zone's place): every robe in every
+  pose, every statue in every metal, old beside new. One such picture settled what five rounds in the room had not.
+- **Measure one change at a time.** When a lamp behaves strangely, a probe script that sets one number, reads the brightness up a wall and prints a line is
+  quicker than looking (it is how 16 bits of shadow depth were found out).
+- Cameras in the room's own axes, in a file, one line a view: a moved room keeps its views. Prompts can be pressed from the batch.
+- **Every switch has an off** (`KFxSwitch`): a look that cannot be turned off cannot be judged, nor its cost measured.
+- When a room is wrong, change the light first, then the largest surface, then the dressing.
+- A test that finds nothing must have been seen to find something: feed it one fault on purpose. And it says who, when and what, not only how many.
+- Say in every report how the pictures were made (GPU or software), what was measured and what was only heard or seen by a machine.

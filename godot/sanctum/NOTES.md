@@ -1,0 +1,145 @@
+# The Sanctum's interior: the build log
+
+How the scene was made, in order, with what it cost and what each step taught. The method drawn from it, freed of this building, is
+the skill `.claude/skills/grand-interiors`; the plan is `PLAN.md`; how to run and test it is `README.md`.
+
+## 1. In order (2026-12-23, one session, one container: 4 cores, no GPU)
+
+| Hours in | What | What it taught |
+|---|---|---|
+| 0 to 0.5 | Read the source plan, the exterior's geometry, the lore, the nearest finished interiors. Audited the plan by arithmetic | the plan's two loveliest rooms could not both exist (18 findings in the end, `PLAN.md` 2). Half an hour here saved the Forum from being built on a floor that shuts its own light |
+| 0.5 to 1.2 | The renderer in a container; materials; the mason's kit; the plan as data with its own audit | SDFGI is nearly black indoors and LightmapGI cannot be called: VoxelGI from plain stand-ins, cached by a hash, is the way |
+| 1.2 to 2.7 | Two zones to the end (the Hall of Petitions, the Undercroft), then five more; the residents on `KMover` and the shared town modules | a zone takes 25 to 40 minutes once the kit exists: 300 to 600 lines, three to five rounds of pictures |
+| 2.7 to 4.4 | The other eight zones; sounds; the way joined up; the flood test | the flood test found 23 faults in a building that looked finished: ways 2 m wide in the plan and 0.6 m wide in fact, a lift that stood 1.2 m off its door |
+| 4.4 to 5.4 | One unbroken walk with real keys; the drawings; the residents give way | after ten minutes the residents are elsewhere, and two of them had the visitor by the elbows |
+| 5.4 on | 64 views to a fresh agent; the second draft | section 5 |
+
+## 2. What it weighs
+
+| | First draft | Second |
+|---|---|---|
+| Whole building, every zone built | 3.07 M triangles, 13,601 parts, 3,639 colliders, 374 residents | 4.91 M triangles, 18,556 parts, 6,161 colliders, 740 lamps, 465 residents |
+| Shown at once | the zone one is in and the ones it `sees`: 2 to 5 of 16 | the same |
+| Time to build | 13 to 16 s on this CPU; a zone's bake 1 to 4 s, once | the same |
+| A picture, software-rendered | 40 to 60 s to start, then 10 to 60 s a view at 1280 x 720 | the same |
+| Script | about 14,000 lines | about 22,000 lines, of which 4,300 (the kit, the zone, the parts, the bake, the walk audit, the tools) know nothing of the Sanctum |
+
+The heaviest zone is the well (1.37 M triangles, 162 lamps, seven storeys of it in sight at once), then the roof (1.05 M, nearly all of it leaves).
+
+**Never measured: a frame's time on a GPU.** The likeliest costs, in the order to look: the volumetric fog's froxels on the Forum,
+shadowed area lights (the petitions' hall has two), 130 residents within sight on the Forum, SSR on black floors.
+
+## 3. Decisions, and why
+
+- **One continuous way, not a set of rooms.** The source plan has seven grammars; fifteen zones show one worked example of each, in
+  the order a petitioner would never be allowed to see them. The building is understood by crossing it.
+- **Compress and release** sets every height. The way's row, in metres: sky, 24, 29.5, 13, 25, 18 behind the screen and 5 in the lobbies beside it,
+  14, 5, 26 (seen from a landing 3 m up), 7 (climbing 3), 90, 10, 30 with 210 more above it, 4, 12, 28, 9, 14, 6, 8, 9, 10 (14 at the crossing), 28,
+  then 15, 8 and 4.6 with a turn between each two (4.6, 4.2, 3.8), 4.8, 4.6, 5.4, sky.
+- **The light idea of each room was written before its walls**, one line each (`PLAN.md` 3). Where a room was reworked it was nearly
+  always because its light had two ideas.
+- **The kit draws masonry, not boxes.** An opening knows its orders and its reveal; a pier has a stepped plan. It is why a plain
+  wall here has something at every height, and it is quick: the Hall of Petitions is 490 lines with its near side.
+- **A render layer a zone.** The first attempt at joining two zones had lamps of one on the walls of the other. Layers end that for
+  lamps and for the shadows they take.
+- **Residents before dressing.** Desks face the way clerks walk because the walk graph existed first.
+- **Sound is synthesised**, because the repo's rule is that no clip enters until a cue names it, and none was chosen here.
+- **No character pieces in a container** (they are git-ignored), so residents near by are robed figures of our own, cut in cloth
+  with folds; where the pieces are installed the same people wear them, through the shared pool.
+
+## 4. Proposed, not canon
+
+The Sunfall, the Descents, the Trunk's car, the two-axis suite, the Chamber as lift, the mask that lets one out, the wall of tallies
+and the coin's name ("tally"), the Stillness at noon and at six, the names of residents' offices, every number in `PLAN.md`. The
+owner rules on them (`PLAN.md` 6).
+
+## 5. The critique, and the second draft
+
+Sixty-five views of the frozen first draft, the drawings and a brief went to a fresh agent (the brief is in the skill, `references/critique.md`). It
+opened every picture and came back with 56 findings, a mark for each zone and five things not to touch. Verdict: "As a story told in space it works. As a
+building it does not work yet." Its layout findings, with what was done, are in `PLAN.md` 2; how it marked and what became of the marks is in `DELTA.md`.
+
+What the second draft taught, beyond the single cures:
+
+- **The plan's audit had a hole in it.** It compared floors. Two rooms stood in each other by the depth of a niche, and every test was green. Niches,
+  alcoves and what a wall must be thick enough for are now in the data, with a case that must fail (`behind()` in `sn_plan.gd`).
+- **An effect has to be explained by what stands behind it.** The giant's shadow was a picture painted on the front of a stone. Once the lamp, the flat
+  figure and the visitor's own shadow stood on one line, the room behind it went from a store with a story attached to the best discovery in the building.
+- **The ray first, then the openings.** The noon light through the funerary rooms had been placed by eye and could not have happened at any latitude. Drawn
+  as `y(z)` it fixed three rooms, their doors and their lobbies in an hour. (And then a pinnacle of our own roof turned out to stand in front of the window.)
+- **Four real faults were in the engine's defaults, not in the lamps**: 16 bits of depth for a lamp's shadow, eight samples for a soft one, a bounce
+  that has room for 32 lamps, a fog that remembers the last room. Each looked like bad taste until it was measured.
+- **A cure that works is not yet an explanation.** Halls entered second had no bounced light. "The engine loses it when a room is hidden", we wrote, set
+  the volume up again each time, and it helped. It helped because that gave out the 32 places anew. The next hall was still dark beside a great
+  neighbour, and only a probe with one gallery and a row of dark lamps (8, 28, 48 of them) showed the rule. Then every room could be given its own light,
+  on purpose, and the cure was taken out again.
+- **Faces in one plane** were everywhere (3,000 m2 in the well alone) and in no still. A tool finds them (`tools/dump_tris.gd`, `tools/coplanar.py`).
+- **Holes** were in every zone but two, mostly floors missing in the thickness of a wall, and the two pale strips over the nave that
+  everybody took for rooflights. Another tool finds those (`tools/find_holes.gd`, `tools/holes.py`).
+- **A check sees only where it has eyes, and only what is built.** Every room of the plan passed; the Well's four covered walks are no rooms, so nobody had
+  asked them. They held two walls in one place at three doors, a walk without a ceiling at its ends and a front that stopped in the open sky.
+- **A wall between two rooms has two faces, and someone has to draw the other one.** The kit draws the face towards the room. For the Gold House's
+  front that left a hole of 14 by 20 m in the side of the Well, seen from everywhere but the Forum, and no picture had been taken from there. What
+  was put into it (a front, and in it the House's window lit from inside) is now the one thing in the Well that shows a visitor the way up.
+- **What is switched off is still seen.** Only the rooms near one's own floor are drawn, or the Well would cost nine rooms. Each took its door with it,
+  and across the Well stood five pale doorways with the sky in them. Every such room now has a stand-in for exactly that (`blind` in its script).
+- **Backs** were the third kind and the best hidden. A solid wound inside out is not missing: one looks through its near side at the inside of its far one.
+  The Throat's parapets had been like that from the first hour. The critic had seen their edge ("teeth"), the maker had treated the teeth. The same tool
+  with `--backs` shows every face one sees from behind, and `tools/who.py` says whose it is: some forty things in fourteen zones, all of them "a little odd"
+  in pictures that had been looked at and passed.
+- **A room that is clean by itself can still be drawn twice at its door.** Every zone had passed the check for faces in one plane; compared two and two
+  (`tools/coplanar.py --doors`) they shared a jamb, a sill or a floor at ten doorways, and at the Gold House a pier of the Well came through the wall and stood
+  before the steps of its great window. Each doorway needs one line: here the one room's stone ends and the other's begins.
+- **What nobody sees, nobody misses.** Seventeen palms, the loose leaves of a hundred and seventy hedges and most of the bronze heads on the front
+  were set out in the first draft and never drawn: the engine hides a repeated part by the distance to the middle of the whole group, and these groups
+  were strewn over a hundred metres. No picture can show it; a count can ("is each copy drawn for somebody three metres off?"), and that is a step
+  of the reach test now. The same holds for the gaps in the corners behind the arcade's piers: whoever checks only the picture checks what is there.
+- **An option that does nothing is worse than none.** The cornices of the tower's three terraces were swept inward. The call said `"flip": true`; the kit read
+  that as the number one, which is "as it is". The tower had no edge from the road, in every picture since the first, and it passed for the design.
+- **A mark is not always light.** Fine stripes on the walls of the drum looked like shadows, and an hour went into lamps: a probe that switches off one
+  thing at a time and measures the same patch acquitted them one by one. Then a ray through the pixel (`tools/pixel.py`) said in a second what it was:
+  the wall's own recesses, three steps of 14 cm, four pixels each from across the room. Two broad ones read as a moulding. **Ask what is there before
+  asking what lights it.**
+- **A check has to be checked.** The hole finder had passed three rooms whose eye stood inside a solid and saw nothing but its inside. It now wants a
+  free sphere round the eye, steps aside, and says that it did. The check for drawn-out scans had been called twice without the zones' names, looked
+  at none of them, printed nothing, and nothing was taken for "nothing found". It now takes them all, and says how many stuffs it looked at.
+  **A check that finds nothing must say how much it looked at.**
+- **The walk found what no flood could.** Every floor had been flooded with questions after each change, and was green. The whole way had not been walked
+  since the second draft began. Walked again, the visitor stood still at the Gate's portal for a minute and a half with nothing in the way: a capsule's
+  straight side is parallel to every jamb, and within a millimetre of one the engine calls the two stuck, whichever way one pushes. It had been so in
+  every draft, and is so in every world that uses the same walker; a way had simply never led along an edge that exactly. The visitor has a round foot
+  and a straight side now (`sn_walker.gd`), and `tests/walker_corner_test.gd` keeps the capsule as the case that must fail. **Walk it whole whenever a
+  wall has moved.**
+- **Asked from everywhere, the building had another hundred faults.** All the finders had looked from the middle and the corners of rooms. The last one takes the floor
+  the flood has walked, 153,000 cells of it, and looks round from each with rays at the drawn triangles (`--part=look`): backs, slits, and things one stands
+  inside. Its worst finds were not to be seen at all. The great piers in the Well's corners, the Undercroft's cisterns, the clipped trees on the roof were
+  air; and in the servants' passage of both suites one could step out of the building through the back of a niche. The flood had walked out there from its
+  first run on and printed it where nobody looked.
+- **A thing made solid changes the way round it.** The first pier that got a body cut the Refuge off: a palm tub stood across from it, and what everybody had
+  taken for the way round had led through the stone. Eight residents' ways went through the tub's next place. It took three tries to put six palms where a
+  palace has them, in the corners.
+- **The last look is a comparison.** With everything done, all 65 views were shot once more and each laid beside the one that had been approved
+  (`tools/beside.py`). Nobody had meant to change any of these: the great hall was eleven steps brighter, in the very picture that was not to be touched; the
+  giant's shadow had gone pale on its lamp's side; the held suite still woke at the old strength, because its animation had that number written into it a
+  second time. **Good is not a state a building stays in.**
+- **Five small faults can be one large one.** A glint on a post, a highlight that should not be there, a gold patch by a door, a stripe down a pier, a shadow that
+  began a hand from its foot: each had been cured where it showed. Asked together, they had one cause, and it was arithmetic: what the engine forgives
+  a shadow grows with the lamp's distance, and at 150 m it forgave a wall of 1.4 m. One line where lamps are made mended it in every room, and the
+  cures came out again. The same distance explained the brown air of the closed rooms, which had been thinned three times. **The third cure of one kind is a
+  sign that the cause is elsewhere.**
+- **Taking a wrong effect out is half of it.** Without the false haze the sunlit rooms were clean and a little dead. What they had seemed to have (light
+  hanging in the air) is now there for a reason: a shaft a window, worked out from the window's own outline. It took an hour, and did more for the
+  library and the drum than all the lamps moved in a week.
+- **The drawings had a fault of their own, and it was the engine's.** In the Register's plan the light stopped dead on a line across the hall. No such line is
+  in the room. Switching off one thing at a time (`tools/culprit.gd`, which can now look at a drawing too) named the bounce light, and the engine's
+  source the reason: under a parallel camera Godot 4.7.2 looks its bounce light up at a point mirrored about the line of sight, so every plan and
+  section had been lit by the wrong half of its room. The drawings are taken from four kilometres off now, through a lens as narrow as the sheet: the
+  same picture to a millimetre, and the right light. **A drawing is checked against the room, not only for its look.**
+- **People were the least looked at.** Three rounds in the rooms did not show what one test room at one metre showed: a hole in every crown, a veil with
+  ears, a sleeve that turned over in the elbow.
+- **The best new rooms answered no finding**: the workshop for the giant's hands, the servant's cell, the gardeners' tea room, the seed drawers. They came of
+  going back into rooms with the question "and who works here?".
+- **What was declined**: a lens before the lamp (a bare arc explains it to anyone); lowering the noon sun to fit the openings (the site is where it is);
+  taking the Heir's chair round to face the petitioners (nobody is in it, and it faces the stone they see from the other side).
+
+What it cost: about as long as the first draft, and more pictures: the first draft was built in rooms, the second in faults.

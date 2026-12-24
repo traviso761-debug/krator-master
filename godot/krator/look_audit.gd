@@ -1,0 +1,463 @@
+extends RefCounted
+## WHAT NOBODY SHOULD SEE: the back of a face, or out of the house through a crack. walk_audit.gd knows every place where a person can stand in a
+## built place; from each of them this looks round, with rays, at the very triangles that are drawn:
+##   back       a face is drawn from its one side only. Whoever meets it from behind looks into a thing: it is wound inside out, or it lacks a side
+##              (a box without its end, a beam without its underside, a cloth in two skins open at the edge), or the wall was drawn for the next room
+##   nothing    no face in that direction, and no glass either: a slit, a corner nobody closed. It is told by what stands at its rim
+##   inside     one stands in a drawn thing: a pier, a cistern, a statue's base that nobody made solid
+##   through    ... or in a low one, a bench or a desk, up to the waist: stands()
+## No picture shows the first (it reads as a slightly odd version of the thing), and a picture shows the second only from where one thought of
+## standing. This stands everywhere, needs no renderer (--headless) and names the part, the stuff and the place.
+##
+##   var a := preload("res://krator/look_audit.gd").new()
+##   a.add("hall", hall_node)                                       (every zone once: its triangles in the world's axes)
+##   var got: Array = a.look(["hall", "court"], eyes, 60)           (what is drawn together; from where; rays from each)
+##   for q: Dictionary in a.gathered(got): print(q)
+##   for q: Dictionary in a.gathered(a.stands(["hall"], feet)): print(q)
+##
+## What is meant to be seen from both sides (cull_disabled, or a cloth drawn as two skins in one place) has no back; what is cut out of a card or is
+## glass (ALPHA, discard, blend_) is looked through; a door (whatever hangs on an AnimatableBody3D, or on a node with the meta "moves") is not where
+## it is drawn while somebody stands beside it. The rays are drawn from a seed: the same building gives the same list. Used by tests/sanctum_walk_test.gd (--part=look).
+
+const HAND := 0.12          # a back with a front this close behind it is two rooms' walls standing back to back, and the one a finger through the other
+const NOSE := 0.3            # nearer than this one's face is in it: a leaf of a door that stands open in the plan, a curtain one walks through
+const CHUNK := 256          # eyes to a task
+const DOOR := 2.6           # a door is open for whoever is this near to it
+const RIM: Array[float] = [0.004, 0.012, 0.035, 0.09, 0.2, 0.45]      # how wide a hole is, in radians: the nearest thing round it
+const TEN: Array[Vector3] = [Vector3(1, 0.02, 0), Vector3(0.7071, 0.02, 0.7071), Vector3(0, 0.02, 1), Vector3(-0.7071, 0.02, 0.7071), Vector3(-1, 0.02, 0),
+	Vector3(-0.7071, 0.02, -0.7071), Vector3(0, 0.02, -1), Vector3(0.7071, 0.02, -0.7071), Vector3(0.80, 0.52, 0.30), Vector3(-0.80, 0.52, -0.30)]
+
+var names: Array = []       # [part, stuff, does it move]
+var tris := 0
+var rays := 0
+var _g := {}                # id -> {tm, gl, f, end, who, two}
+var _ids: Array = []
+var _eyes := PackedVector3Array()
+var _each := 0
+var _salt := 0
+var _holes := true
+var _lo := 0.3
+var _hi := 1.6
+var _got: Array = []
+var _lock := Mutex.new()
+
+
+## keep(node) -> bool: left out where false. stuff(material) -> String: what to call it
+func add(id: String, root: Node3D, keep := Callable(), stuff := Callable()) -> int:
+	var f := PackedVector3Array()
+	var gl := PackedVector3Array()
+	var end := PackedInt32Array()      # (a run of faces from one surface of one piece ends here: whose they are is looked up when a ray asks)
+	var who := PackedInt32Array()
+	var two := PackedByteArray()
+	var flat := {}
+	for n: Node in root.find_children("*", "GeometryInstance3D", true, false):
+		var gi := n as GeometryInstance3D
+		if gi.cast_shadow == GeometryInstance3D.SHADOW_CASTING_SETTING_SHADOWS_ONLY or not _shown(n, root) or (keep.is_valid() and not bool(keep.call(n))):
+			continue
+		var mesh: Mesh = null
+		var xfs: Array = []
+		var turned := false
+		if n is MultiMeshInstance3D and (n as MultiMeshInstance3D).multimesh != null:
+			var mm := (n as MultiMeshInstance3D).multimesh
+			mesh = mm.mesh
+			var own: Array = n.get_meta("xfs", [])      # (headless, a MultiMesh forgets its places: whoever made it says them)
+			if own.is_empty():
+				for i in mm.instance_count:
+					own.append(mm.get_instance_transform(i))
+			if mm.visible_instance_count >= 0:      # (goods: as many are drawn as the sim has)
+				own = own.slice(0, mm.visible_instance_count)
+			for x: Transform3D in own:
+				xfs.append(gi.global_transform * x)
+		elif n is MeshInstance3D:
+			mesh = (n as MeshInstance3D).mesh
+			xfs.append(gi.global_transform)
+			turned = gi.global_transform.basis.determinant() < 0.0      # (the renderer turns a mirrored piece the right way out; a MultiMesh's places it does not)
+		if mesh == null or xfs.is_empty():
+			continue
+		for s in mesh.get_surface_count():
+			if mesh is ArrayMesh and (mesh as ArrayMesh).surface_get_primitive_type(s) != Mesh.PRIMITIVE_TRIANGLES:
+				continue
+			var m: Material = gi.material_override if gi.material_override != null else (n as MeshInstance3D).get_active_material(s) if n is MeshInstance3D else mesh.surface_get_material(s)
+			var key := [mesh, s]
+			if not flat.has(key):
+				flat[key] = _faces(mesh, s, turned)
+			var fs: PackedVector3Array = flat[key]
+			if fs.is_empty():
+				continue
+			var how := sides(m)
+			if how == 2:
+				for x: Transform3D in xfs:
+					gl.append_array(x * fs)
+				continue
+			for x: Transform3D in xfs:
+				f.append_array(x * fs)
+			end.append(f.size() / 3)
+			who.append(names.size())
+			two.append(how)
+			names.append([String(n.name), str(stuff.call(m)) if stuff.is_valid() else (m.resource_name if m != null else ""), _moves(n, root)])
+	var q := {"f": f, "end": end, "who": who, "two": two, "tm": null, "gl": null}
+	for w: Array in [["tm", f], ["gl", gl]]:
+		if not (w[1] as PackedVector3Array).is_empty():
+			var t := TriangleMesh.new()
+			t.create_from_faces(w[1])
+			q[w[0]] = t
+	_g[id] = q
+	tris += f.size() / 3
+	return f.size() / 3
+
+
+static func _faces(mesh: Mesh, s: int, turned: bool) -> PackedVector3Array:
+	var a := mesh.surface_get_arrays(s)
+	if a.is_empty() or a[Mesh.ARRAY_VERTEX] == null:
+		return PackedVector3Array()
+	var v: PackedVector3Array = a[Mesh.ARRAY_VERTEX]
+	var ix: PackedInt32Array = a[Mesh.ARRAY_INDEX] if a[Mesh.ARRAY_INDEX] != null else PackedInt32Array()
+	var out := v
+	if not ix.is_empty():
+		out = PackedVector3Array()
+		out.resize(ix.size())
+		for i in ix.size():
+			out[i] = v[ix[i]]
+	if turned:
+		out = out.duplicate()
+		for i in range(0, out.size() - 2, 3):
+			var b := out[i + 1]
+			out[i + 1] = out[i + 2]
+			out[i + 2] = b
+	return out
+
+
+## 0: drawn from its front only; 1: from both sides; 2: looked through
+static func sides(m: Material) -> int:
+	if m is ShaderMaterial and (m as ShaderMaterial).shader != null:
+		var c := (m as ShaderMaterial).shader.code
+		return 2 if c.contains("ALPHA") or c.contains("discard") or c.contains("blend_") else (1 if c.contains("cull_disabled") else 0)
+	if m is BaseMaterial3D:
+		var b := m as BaseMaterial3D
+		return 2 if b.transparency != BaseMaterial3D.TRANSPARENCY_DISABLED else (1 if b.cull_mode == BaseMaterial3D.CULL_DISABLED else 0)
+	return 0
+
+
+static func _moves(g: Node, top: Node) -> bool:
+	while g != top and g != null:
+		if g is AnimatableBody3D or g.has_meta("moves"):
+			return true
+		g = g.get_parent()
+	return false
+
+
+static func _shown(g: Node, top: Node) -> bool:
+	while g != top and g != null:
+		if g is Node3D and not (g as Node3D).visible:
+			return false
+		g = g.get_parent()
+	return true
+
+
+## `each` rays from every eye, in every direction alike; what is drawn while one stands there is in `ids`. holes = false under the open sky.
+## Returns {what: back | nothing | inside, p (where), eye, d (which way), who (an index into names; of a hole: what stands at its rim),
+## wide (of a hole: radians)}
+func look(ids: Array, eyes: PackedVector3Array, each: int, salt := 0, holes := true) -> Array:
+	_each = each
+	_salt = salt
+	_holes = holes
+	rays += eyes.size() * each
+	return _one_skinned(_ask(_task, ids, eyes))
+
+
+## whoever stands at `feet` stands in something drawn, up to the knee or to the chest: a look straight down inside the body, along its middle
+## and a hand's breadth to every side, meets a top between lo and hi over the floor. {what: through, p, eye (the feet), who}
+func stands(ids: Array, feet: PackedVector3Array, lo := 0.3, hi := 1.6) -> Array:
+	_lo = lo
+	_hi = hi
+	rays += feet.size() * 5
+	return _ask(_down, ids, feet)
+
+
+func _ask(what: Callable, ids: Array, eyes: PackedVector3Array) -> Array:
+	_ids = ids.filter(func(i: String) -> bool: return _g.has(i) and _g[i]["tm"] != null)
+	_eyes = eyes
+	if eyes.is_empty() or _ids.is_empty():
+		return []
+	var many := (eyes.size() + CHUNK - 1) / CHUNK
+	_got = []
+	_got.resize(many)
+	var t := WorkerThreadPool.add_group_task(what, many, -1, true, "look_audit")
+	WorkerThreadPool.wait_for_group_task_completion(t)
+	var out: Array = []
+	for q: Variant in _got:
+		if q != null:
+			out.append_array(q)
+	return out
+
+
+func _down(i: int) -> void:
+	var out: Array = []
+	for e in range(i * CHUNK, mini((i + 1) * CHUNK, _eyes.size())):
+		var p := _eyes[e]
+		for o: Vector3 in [Vector3.ZERO, Vector3(0.2, 0, 0), Vector3(-0.2, 0, 0), Vector3(0, 0, 0.2), Vector3(0, 0, -0.2)]:
+			var hit := _first(p + o + Vector3(0, _hi, 0), Vector3.DOWN)
+			if hit.is_empty() or hit[0] > _hi - _lo:
+				continue
+			var run := _run(hit[1], hit[2])
+			var nm: int = (_g[hit[1]]["who"] as PackedInt32Array)[run]
+			if not names[nm][2]:
+				out.append({"what": "through", "p": p + o + Vector3(0, _hi - float(hit[0]), 0), "eye": p, "d": Vector3.DOWN, "who": nm, "wide": 0.0})
+				break
+	_lock.lock()
+	_got[i] = out
+	_lock.unlock()
+
+
+## the first face on the way: [how far, in which place, its index], or []
+func _first(from: Vector3, d: Vector3) -> Array:
+	var best := INF
+	var out: Array = []
+	for id: String in _ids:
+		var hit: Dictionary = (_g[id]["tm"] as TriangleMesh).intersect_ray(from, d)
+		if not hit.is_empty():
+			var t := ((hit["position"] as Vector3) - from).dot(d)
+			if t < best:
+				best = t
+				out = [t, id, int(hit["face_index"])]
+	return out
+
+
+## which surface of which piece a face belongs to
+func _run(id: String, face: int) -> int:
+	return (_g[id]["end"] as PackedInt32Array).bsearch(face, false)
+
+
+## without the backs that are the fronts of their own twins: a cloth drawn as two skins in one place, of which a ray meets whichever it likes
+func _one_skinned(list: Array) -> Array:
+	var by := {}      # [place, run] -> {cell: [normals of the faces whose middles lie there]}
+	for q: Dictionary in list:
+		if q["what"] == "back":
+			var k := [q["id"], _run(q["id"], q["face"])]
+			if not by.has(k):
+				by[k] = {}
+			var c := _middle(q["id"], q["face"])
+			for x in range(-1, 2):
+				for y in range(-1, 2):
+					for z in range(-1, 2):
+						by[k][c + Vector3i(x, y, z)] = null
+	for k: Array in by:
+		var f: PackedVector3Array = _g[k[0]]["f"]
+		var end: PackedInt32Array = _g[k[0]]["end"]
+		var cells: Dictionary = by[k]
+		for i in range(0 if k[1] == 0 else end[k[1] - 1], end[k[1]]):
+			var c := _middle(k[0], i)
+			if cells.has(c):
+				if cells[c] == null:
+					cells[c] = PackedVector3Array()
+				cells[c].append((f[i * 3 + 1] - f[i * 3]).cross(f[i * 3 + 2] - f[i * 3]).normalized())
+	var asked := {}
+	return list.filter(func(q: Dictionary) -> bool:
+		if q["what"] != "back":
+			return true
+		var me := [q["id"], q["face"]]
+		if not asked.has(me):
+			asked[me] = _twin(q)
+		if asked[me]:
+			return false
+		var f: PackedVector3Array = _g[q["id"]]["f"]
+		var i: int = q["face"]
+		var n := (f[i * 3 + 1] - f[i * 3]).cross(f[i * 3 + 2] - f[i * 3]).normalized()
+		var cells: Dictionary = by[[q["id"], _run(q["id"], i)]]
+		var c := _middle(q["id"], i)
+		for x in range(-1, 2):
+			for y in range(-1, 2):
+				for z in range(-1, 2):
+					var there: Variant = cells.get(c + Vector3i(x, y, z))
+					if there != null:
+						for v: Vector3 in there:
+							if v.dot(n) < -0.95:
+								return false
+		return true)
+
+
+## is there a face of the same thing in the same place that looks this way? (Two skins cut along different diagonals have no middles in common, and
+## a statue's stone and its dark lining are two materials on one triangle)
+func _twin(q: Dictionary) -> bool:
+	var f: PackedVector3Array = _g[q["id"]]["f"]
+	var end: PackedInt32Array = _g[q["id"]]["end"]
+	var who: PackedInt32Array = _g[q["id"]]["who"]
+	var i: int = q["face"]
+	var me := _run(q["id"], i)
+	var p: Vector3 = q["p"]
+	var n := (f[i * 3 + 1] - f[i * 3]).cross(f[i * 3 + 2] - f[i * 3]).normalized()
+	for run in end.size():
+		if run == me or names[who[run]][0] == names[who[me]][0]:
+			if _lies(f, 0 if run == 0 else end[run - 1], end[run], p, n):
+				return true
+	return false
+
+
+static func _lies(f: PackedVector3Array, from: int, to: int, p: Vector3, n: Vector3) -> bool:
+	for j in range(from, to):
+		var a := f[j * 3]
+		if absf((a - p).dot(n)) > 0.004:
+			continue
+		var u := f[j * 3 + 1] - a
+		var v := f[j * 3 + 2] - a
+		var m := u.cross(v)
+		if m.dot(n) > -0.95 * m.length() or m.is_zero_approx():
+			continue
+		var w := p - a
+		var l := m.length_squared()
+		var s := w.cross(v).dot(m) / l
+		var t := u.cross(w).dot(m) / l
+		if s > -0.01 and t > -0.01 and s + t < 1.01:
+			return true
+	return false
+
+
+func _middle(id: String, i: int) -> Vector3i:
+	var f: PackedVector3Array = _g[id]["f"]
+	return Vector3i(((f[i * 3] + f[i * 3 + 1] + f[i * 3 + 2]) * 16.6667).round())      # (cells of two centimetres)
+
+
+func _task(i: int) -> void:
+	var rng := RandomNumberGenerator.new()
+	rng.seed = hash([_salt, i, 0x5A17])
+	var out: Array = []
+	for e in range(i * CHUNK, mini((i + 1) * CHUNK, _eyes.size())):
+		var p := _eyes[e]
+		var asked := false
+		for q in _each:
+			var y := rng.randf_range(-1.0, 1.0)
+			var a := rng.randf() * TAU
+			var s := sqrt(1.0 - y * y)
+			var d := Vector3(cos(a) * s, y, sin(a) * s)
+			var r := _see(p, d)
+			if r.is_empty():
+				continue
+			if r[0] > 0:
+				if names[r[2]][2] and (r[1] as Vector3).distance_to(p) < DOOR:
+					continue
+				if not asked:      # (backs to every side: one stands in the thing. That is said once, and nothing else is asked from there)
+					asked = true
+					var shut := 0
+					for v: Vector3 in TEN:
+						var o := _see(p, v.normalized())
+						shut += int(not o.is_empty() and o[0] > 0 and not names[o[2]][2])
+					if shut >= 7:
+						out.append({"what": "inside", "p": r[1], "eye": p, "d": d, "who": r[2], "wide": 0.0})
+						break
+				if r[0] == 2:
+					continue
+			# (a ray may slip between two faces that share an edge. What is really there is there for its neighbours too)
+			var side := d.cross(Vector3.UP if absf(d.y) < 0.9 else Vector3.RIGHT).normalized() * 0.0012
+			var up := side.cross(d)
+			var same := 0
+			for o: Vector3 in [side, -side, up, -up]:
+				same += int(not _see(p, (d + o).normalized()).is_empty())
+			if same < 2:
+				continue
+			if r[0] == 1:
+				out.append({"what": "back", "p": r[1], "eye": p, "d": d, "who": r[2], "wide": 0.0, "id": r[3], "face": r[4]})
+			else:
+				var rim := _rim(p, d)
+				if not rim.is_empty():
+					out.append({"what": "nothing", "p": rim[0], "eye": p, "d": d, "who": rim[1], "wide": rim[2]})
+	_lock.lock()
+	_got[i] = out
+	_lock.unlock()
+
+
+## [] when what this ray meets first is as it should be; [1, where, who, in which place, its index]: a back; [2, ...]: one right before the nose;
+## [0]: nothing at all
+func _see(p: Vector3, d: Vector3) -> Array:
+	var from := p
+	var first: Array = []      # the back that was met
+	for k in 5:
+		var hit := _first(from, d)
+		if hit.is_empty():
+			if not first.is_empty():
+				return first
+			if not _holes:
+				return []
+			for id: String in _ids:
+				if _g[id]["gl"] != null and not (_g[id]["gl"] as TriangleMesh).intersect_ray(p, d).is_empty():
+					return []
+			return [0]
+		var best: float = hit[0]
+		var bf: int = hit[2]
+		if not first.is_empty() and (from - (first[1] as Vector3)).length() + best > HAND:
+			return first
+		var g: Dictionary = _g[hit[1]]
+		var run := _run(hit[1], bf)
+		if (g["two"] as PackedByteArray)[run] == 1:
+			return []
+		var f: PackedVector3Array = g["f"]
+		var a := f[bf * 3]
+		if (f[bf * 3 + 1] - a).cross(f[bf * 3 + 2] - a).dot(d) >= 0.0:      # (clockwise from in front: the outward normal is the other way round)
+			return []
+		if first.is_empty():
+			first = [2 if best < NOSE else 1, from + d * best, (g["who"] as PackedInt32Array)[run], hit[1], bf]
+		from += d * (best + 0.0015)
+	return first
+
+
+## what stands nearest round a direction in which there is nothing: [where, who, how wide the hole is about this ray]
+func _rim(p: Vector3, d: Vector3) -> Array:
+	var side := d.cross(Vector3.UP if absf(d.y) < 0.9 else Vector3.RIGHT).normalized()
+	var up := side.cross(d)
+	for w: float in RIM:
+		var best := INF
+		var got: Array = []
+		for i in 12:
+			var a := TAU * i / 12.0
+			var v := (d + (side * cos(a) + up * sin(a)) * tan(w)).normalized()
+			for id: String in _ids:
+				var hit: Dictionary = (_g[id]["tm"] as TriangleMesh).intersect_ray(p, v)
+				if hit.is_empty():
+					continue
+				var t := ((hit["position"] as Vector3) - p).dot(v)
+				if t < best:
+					best = t
+					var g: Dictionary = _g[id]
+					got = [hit["position"], (g["who"] as PackedInt32Array)[_run(id, int(hit["face_index"]))], w]
+		if not got.is_empty():
+			return got
+	return []
+
+
+## finds by the thing alone: {what, who, n (how often), at: [where, and from where, the first few that lie apart]}, the most met first
+func things(list: Array, few := 6, apart := 2.0) -> Array:
+	var by := {}
+	for q: Dictionary in list:
+		var nm: Array = names[q["who"]]
+		var k := [q["what"], nm[0], nm[1]]
+		if not by.has(k):
+			by[k] = {"what": q["what"], "who": q["who"], "n": 0, "at": []}
+		var o: Dictionary = by[k]
+		o["n"] += 1
+		if (o["at"] as Array).size() < few and (o["at"] as Array).all(func(e: Array) -> bool: return (e[0] as Vector3).distance_to(q["p"]) > apart):
+			o["at"].append([q["p"], q["eye"]])
+	var out: Array = by.values()
+	out.sort_custom(func(x: Dictionary, y: Dictionary) -> bool: return int(x["n"]) > int(y["n"]))
+	return out
+
+
+## the finds that belong together: {what, who, p, n (rays), eyes (places it is seen from), near (the closest, in metres), eye, d, wide}, most seen first
+func gathered(list: Array, cell := 1.0) -> Array:
+	var by := {}
+	for q: Dictionary in list:
+		var nm: Array = names[q["who"]]
+		var k := [q["what"], nm[0], nm[1], Vector3i(((q["p"] as Vector3) / cell).round())]
+		var t: float = (q["p"] as Vector3).distance_to(q["eye"])
+		if not by.has(k):
+			by[k] = {"what": q["what"], "who": q["who"], "p": q["p"], "n": 0, "at": {}, "near": INF, "eye": q["eye"], "d": q["d"], "wide": 0.0}
+		var o: Dictionary = by[k]
+		o["n"] += 1
+		o["at"][Vector3i(q["eye"])] = true
+		o["wide"] = maxf(o["wide"], q["wide"])
+		if t < float(o["near"]):
+			o.merge({"near": t, "eye": q["eye"], "d": q["d"], "p": q["p"]}, true)
+	var out: Array = by.values()
+	for o: Dictionary in out:
+		o["eyes"] = (o["at"] as Dictionary).size()
+		o.erase("at")
+	out.sort_custom(func(x: Dictionary, y: Dictionary) -> bool: return int(x["n"]) > int(y["n"]))
+	return out

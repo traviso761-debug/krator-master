@@ -1,0 +1,108 @@
+# The Sanctum, inside (Godot)
+
+The interior of Fulcrum's central arcology, the True Heirs' house, as one walk: from the forecourt under the clouds to the roof
+garden over them. 15 zones, 50 rooms, 101 things to do, 465 residents who live there by the sim layer's rules. `PLAN.md` says what it is and why;
+`NOTES.md` says how it was made; `DELTA.md` what a critic thought of it, before and after; the skill `.claude/skills/grand-interiors` turns that into a method for the next one.
+
+Its plan was `kits/ancients/targets/sanctum/PLAN-INTERIORS.md`; its outside is that folder's build. **Names, rites and numbers are
+proposals**; nothing here is in `LORE.md`.
+
+## Run
+
+```
+godot --path godot res://sanctum.tscn                          # start on the forecourt, and walk
+godot --path godot res://sanctum.tscn -- --zones=well,shell    # only these zones (quicker to start)
+godot --path godot res://sanctum.tscn -- --no-gi               # without the light bake; --rebake makes it anew
+```
+
+Every run takes a lane (`CLAUDE.md`: `python3 tools/harness.py lock --lane rtx --priority -- godot ...`). The first run bakes each
+zone's bounce (some seconds) and keeps it in `user://sanctum/`.
+
+Walk with WASD, Shift to hurry, Space to jump, **[E]** to do what the line at the foot of the screen says; F to fly and back, H to
+hide the panel. The places in the menu go straight to a zone.
+
+It needs these Git LFS files in place: `data/statues/eternian/`, `data/stations/eternian_state/`, `data/props/trade/`,
+`data/vehicles/catalog-props.glb`, `-1` and `-3` (and `-2`, `-4` if a zone comes to use a piece in them) and the library sets named by each zone's `KEYS`. The residents wear the
+game's character pieces where `data/characters/pieces/` is installed, and plain robes where it is not.
+
+## The two acceptance frames
+
+| Frame | Zone | Eye (zone's own metres) | Looks at | FOV |
+|---|---|---|---|---|
+| ground level | `petitions`, the nave | 0, 1.62, -9.5 | 0, 6.5, -60 | 70 |
+| vista | `roof`, from behind the choir | 15, 4.02, 59.6 | -10, 9.5, -30 | 76 |
+
+## Files
+
+| File | What |
+|---|---|
+| `../sanctum.gd`, `.tscn` | the host: zones shown and hidden, air, figures, prompts, batch shots, drawings |
+| `sn_plan.gd` | the plan as data: zones, frames, rooms, ways, and its own audit |
+| `sn_kit.gd`, `sn_parts.gd`, `sn_mats.gd`, `shaders/` | the mason's kit, its repeated parts, the materials |
+| `sn_face.gd`, `sn_smooth.gd` | faces, modelled (never a skull, eyes always shut); rough low-poly statues made round at load, their edges kept |
+| `sn_zone.gd`, `sn_light.gd`, `sn_grade.gd` | a zone's lamps, bake, probes, doors, movers; the bake and its cache; the last colour table (no red) |
+| `sn_z_<zone>.gd`, `sn_forum.gd` | the rooms themselves; the Forum's shops, water clock, lantern and green line |
+| `sn_sim_plan.gd`, `sn_sim_layer.gd` | the residents' plan, and their sim on the shared town modules |
+| `sn_walker.gd` | the visitor's body: a round foot and a straight side, because a capsule can be wedged at any upright edge |
+| `sn_folk.gd`, `sn_person.gd`, `sn_servant.gd` | who one sees: the crowd near by, the robed figure, the steward |
+| `sn_audio.gd` | thirty sounds made at start-up; no recordings. `--fx-off=sn_sound` turns them off |
+| `tools/audit_plan.py` | the plan's arithmetic |
+| `docs/`, `tools/dump_plan.gd`, `tools/draw_plan.py` | the drawings: the route and the levels, then a section over a plan for each zone (`PLAN.md` 5) |
+| `tools/dump_tris.gd`, `tools/coplanar.py` | finds faces that lie in one plane and would flicker (the skill's pitfalls.md says how to read it) |
+| `shaders/sn_page.gdshader` | everything written: the book of those withdrawn, forms, answers, letters, desk papers (`page.*` in `sn_mats.gd`) |
+| `../krator/walk_audit.gd`, `../krator/look_audit.gd` | know nothing of the Sanctum: every place where one can stand; what one sees and walks into from there (backs of faces, holes, things that are drawn and hollow) |
+| `views.json`, `tools/views.py` | the standard set of 65 views, as batches for the scene's own camera |
+| `tools/near.py` | what stands at a place: every drawn face within reach of a point, nearest first |
+| `tools/flood_map.gd` | one place drawn by its floor, a letter a cell, and what is in the way there |
+| `tools/find_holes.gd`, `tools/holes.py` | looks round from the middle of every room (with `--corners` from its corners; and from the places a zone names in its `look` meta) for places one sees out of the building through; with `--backs`, for faces one sees from behind (same file); `--rooms=<start of a name>` asks only those |
+| `tools/who.py` | names the part, the stuff and the place behind each point those pictures mark |
+| `tools/inside_out.py` | lists the small things whose faces enclose less than nothing: drawn inside out, or a lining (read it once, then compare) |
+| `tools/stretched.py` | finds faces on which a scan is drawn out or laid at the wrong size, in every zone or in those named |
+| `tools/plane.py` | names every face lying in one plane near one point: which two flicker, and which edge to move |
+| `tools/pixel.py` | what stands behind a pixel of a picture (part, stuff, place, facing), or along a line of pixels: ask this first. `--also=<zone>` looks on through a door |
+| `tools/beside.py` | the approved picture beside the new one; or all pairs, the most changed first: after the last change, before saying "done" |
+| `tools/red.py` | the law that nothing is red, measured on pictures: the share of red in each, and where |
+| `tools/culprit.gd` | stripes or a stain that no geometry explains: switches off effects and lamps one at a time and measures the mark, in a view or in a drawing (`cut`) |
+| `tools/shadow_cost.gd` | what a view asks for: draw calls for the picture and for the shadows, then every lamp that is drawn anew in every frame and what moves in its reach (`NOTES.md` 2) |
+| `tools/settle.gd` | goes from view to view and prints how a patch of the picture settles, frame by frame: reflections, bounce, fog |
+| `tools/grade_preview.py` | tries the colour table on pictures already taken |
+| `tools/zone_template.gd` | a room to start from |
+
+## The residents
+
+People are drawn only where `KMover` (`krator/kmover.gd`) puts them; the sim wishes, the mover walks. The town modules are the
+shared ones (`krator/sim/town/`), the walk graph is `KTownWalk`, money is `KMoney`, trade `KTrade`, names `KSimNames`. A house keeps a
+timetable, eats from drawn stores, and stops twice a day for five minutes. The visitor can greet, trade and be bowed to.
+
+## Tests
+
+```
+L="python3 tools/harness.py lock --lane auto --stall 10 -- godot --headless --audio-driver Dummy --path godot"
+$L --script res://tests/sanctum_walk_test.gd -- --part=reach      # floods every floor: half a minute
+$L --script res://tests/sanctum_walk_test.gd -- --part=look --rays=0.3      # looks round from all of it: two and a half (0.05: one; a full million a zone: longer)
+$L --script res://tests/sanctum_walk_test.gd -- --part=walk       # a visitor walks the whole way with real keys: two and a half
+$L --script res://tests/sanctum_walk_test.gd -- --part=walk --from=roll --to=forum
+$L --script res://tests/walker_corner_test.gd                     # is a visitor ever held at a corner? ten seconds
+$L --script res://tests/sanctum_sim_test.gd                       # the residents: half a minute
+$L --script res://tests/sim/town_audit.gd -- --town=sanctum --days=2 --no-crowd --zones=none
+python3 godot/sanctum/tools/audit_plan.py
+```
+
+## Switches
+
+Each look that costs something can be left out: `--fx-off=<name>[,<name>]`. `sn_calm` the glitter's damping, `sn_depth32` the lamps' 32 bits of
+shadow depth, `sn_soft` 24 samples in a soft shadow, `sn_full` reflections and bounced light at the screen's full size, `sn_sorted` the choice of lamps
+that bounce, `sn_own` the visitor's shadow, `sn_round` the statues' rounding, `sn_grade` the colour table, `sn_airs` a room's own air, `sn_grille` the
+openwork rails, `sn_shafts` the sunlight one sees in a room's air, `sn_sunbias` the shadow allowance that no longer grows with a lamp's distance, `sn_sound` the sound.
+
+A picture batch (`--shot-batch=<file>.json`) takes a list of `{zone, eye, at, fov, out}` in world metres. A line may also `use` prompts, `run` for some
+seconds, stage a state (`do`), wait `until` somebody comes by, say where the visitor stands whose shadow falls (`me`) or how strong the bounced light is
+in this one picture (`gi`, a factor). Before each picture the view is drawn 60 times at an eighth of its size (`rest`, a number), until every reflection in
+sight has been made; then `wait` frames at full size, for the fog and the edges.
+
+## Known limits
+
+- Every picture so far is software-rendered (Mesa's llvmpipe). Frame time has not been measured on a GPU.
+- The sounds have been measured, never heard by a person.
+- The mix of robed figures with the game's dressed characters has been tested with stand-ins only.
+- One house of thirty, one bay of six and one gallery stand for the rest. The doors to the others say so.
