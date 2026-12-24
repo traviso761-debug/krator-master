@@ -20,7 +20,7 @@ const HEIGHT_TOL := 0.01         # of the hand-made child's: the head joint abov
 const LEG_TOL := 0.02            # hip to knee to ankle
 const SKIN_TOL := 0.02           # the drawn skin's height, sole to crown
 const SKIN_MEAN := 0.012         # metres: how far a drawn skin vertex lies from the hand-made child's, on average
-const NOD_TOL := 0.05            # metres the head goes in the step a nod ends (the full step leaves the posture off in it: 3 cm)
+const NOD_TOL := 0.01            # metres the head goes in the step a nod ends
 
 var crowd: Node3D = null
 var cam: Camera3D = null

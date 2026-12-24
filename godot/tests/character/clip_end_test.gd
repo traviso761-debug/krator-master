@@ -8,8 +8,8 @@ extends SceneTree
 ## jumps as it ends and nothing creeps after; the body lies as the clip lays it, near the camera as far from it, having let
 ## the posture go little by little (kept, it held the head 10 cm off the ground), and takes it up so again as it gets up;
 ## one laid down there at once lies the same; a player a host has stopped is left as it stands. The same step for a child,
-## for the hem of a coat and, in the crowd's light step too, for hands on an axe. PASS or FAIL per check; a garment whose
-## git-ignored piece is not in the checkout is skipped.
+## for the hem of a coat, a kilt and a skirt, for a cape, for the fingers of a fist and, in the crowd's light step too, for
+## hands on an axe or a sword. PASS or FAIL per check; a garment whose git-ignored piece is not in the checkout is skipped.
 const Lap := preload("res://tests/character/crowd_lap_test.gd")
 const BODIES := ["mpfb_male", "mpfb_female"]
 const FALLS := ["knock_down", "fall_down", "die", "dead", "ual_death", "cmu_fall_face_cut", "cmu_rug_pull_fall_cut"]
@@ -21,7 +21,8 @@ const JOINTS := ["Hips", "Spine", "Spine1", "Spine2", "Neck", "Head", "LeftShoul
 const DT := 1.0 / 60.0
 const STEP := 0.02               # metres a joint may go in the step a clip ends in, and in the next ...
 const MORE := 1.5                # ... or this many times its longest of the three steps before (a clip that ends in a swing)
-const HEM := 0.06                # and a hem (cloth in a swing goes as far in a step of its own accord)
+const CLOTH := 0.01              # and the middle of a hem or of a cape, which may go no further out and back either
+const FLASH := 0.03              # and a finger, seen from its hand, may go out and back in one step
 const CREEP := 0.002             # and a joint in the second after a fall
 const LAID := 0.01               # and the back and the head of one who lies may be off where the clip lays them
 
@@ -49,6 +50,7 @@ func _process(_dt: float) -> bool:
 			["mpfb_male", 0, "brn_m_noble_deel", "brn_m_trade_trousers"], ["mpfb_male", 0, "tng_m_bookman_coat", "brn_m_trade_trousers"],
 			["mpfb_female", 0, "brn_f_noble_deel", "brn_f_trade_trousers"]]:
 		_dressed(row)
+	_caped()
 	print("clip_end_test: %d passed, %d failed" % [passes, fails])
 	quit(1 if fails > 0 else 0)
 	return true
@@ -78,10 +80,31 @@ func _bare(body: String) -> void:
 			worst = [r["jump"], "%s, %s" % [clip, JOINTS[r["at"]]]]
 	ok("%s: back to the idle, no joint jumps in the step a clip ends in" % body, bad.is_empty() and once.size() > 100,
 		"%d of %d clips; at most %.0f mm more than before it (%s)" % [bad.size(), once.size(), worst[0] * 1000.0, worst[1]])
+	# the head by the fade itself, in two clips that end at rest
+	for clip: String in ["axe_chop", "attack"]:
+		var r := _through(fig, clip, true, _head)
+		var fade := 0.0
+		for k in 12:
+			var was: Vector3 = _head(fig)[0]
+			fig._process(DT)
+			fade = maxf(fade, was.distance_to(_head(fig)[0]))
+		ok("%s: %s: the head goes no further into that step or out of it than in a step of the fade" % [body, clip],
+			not r.is_empty() and r["step"] <= fade, "%.0f mm, in the fade %.0f" % [INF if r.is_empty() else r["step"] * 1000.0, fade * 1000.0])
+	# (a fist opens in one step where the next clip has none: that is the grip's way. It may not open for that step only)
+	var flash := [0.0, ""]
+	var fists := once.filter(func(n: String) -> bool: return fig.clip_data.get(n, {}).has("fist"))
+	for clip: String in fists:
+		var r := _through(fig, clip, true, _fingers)
+		var back: float = INF if r.is_empty() else float(r["back"])
+		if back > flash[0]:
+			flash = [back, clip]
+	ok("%s: no fist opens or shuts for one frame as its clip ends" % body, flash[0] <= FLASH and fists.size() > 20,
+		"%d clips; a finger at most %.0f mm out and back (%s)" % [fists.size(), flash[0] * 1000.0, flash[1]])
 	# hands on an axe (a stand-in for the tool itself: where the hands go is in props.json)
-	var glb := "%s/%s" % [fig.dir, String(fig.props["axe"].get("glb", "pieces/props/axe.glb"))]
-	if not KCharFigure._prop_cache.has(glb):
-		KCharFigure._prop_cache[glb] = Node3D.new()
+	for tool: String in ["axe", "sword"]:
+		var glb := "%s/%s" % [fig.dir, String(fig.props[tool].get("glb", "pieces/props/%s.glb" % tool))]
+		if not KCharFigure._prop_cache.has(glb):
+			KCharFigure._prop_cache[glb] = Node3D.new()
 	fig.hold({"R": "axe", "both": true})
 	for full: bool in [true, false]:
 		var most := 0.0
@@ -94,6 +117,14 @@ func _bare(body: String) -> void:
 				most = r["jump"]
 				what = "%s, %s" % [clip, JOINTS[r["at"]]]
 		ok("%s: nor do hands on an axe, %s" % [body, "stepped in full" if full else "in the crowd's light step"], good, "at most %.0f mm more (%s)" % [most * 1000.0, what])
+	# a two-handed parry has the left hand lead on a sword's hilt, the idle has it the other way round, and the parry has its
+	# way to its last pose. (They change over in the step after, at once, as when it starts: that is the hold's way)
+	fig.hold({"R": "sword", "both": true})
+	for full: bool in [true, false]:
+		var r := _through(fig, "parry_2h", full, _joints)
+		var into: float = INF if r.is_empty() else float(r["into"])
+		ok("%s: a parry with a sword ends in its own hold, %s" % [body, "stepped in full" if full else "in the crowd's light step"],
+			into <= STEP, "%.0f mm in that step" % (into * 1000.0))
 	fig.hold({})
 	_falls(fig, body)
 	fig.free()
@@ -156,16 +187,43 @@ func _dressed(row: Array) -> void:
 		return
 	fig.cloth = true
 	for full: bool in [true, false]:
-		var good := true
-		var most := [0.0, 0.0]
-		for clip: String in WORN:
-			for e in 2:
-				var r := _through(fig, clip, full, _joints if e == 0 else _hems)
-				good = good and _smooth(r, STEP if e == 0 else HEM)
-				most[e] = maxf(most[e], INF if r.is_empty() else float(r["jump"]))
-		ok("%s: %s, no joint and no hem jumps" % [who, "in full" if full else "in the light step"], good,
-			"at most %.0f mm more than before it, a hem %.0f mm" % [most[0] * 1000.0, most[1] * 1000.0])
+		var how := "%s: %s" % [who, "in full" if full else "in the light step"]
+		_worn(how + ", no joint jumps", fig, full, _joints)
+		_worn(how + ", no hem jumps", fig, full, _hems)
 	fig.free()
+
+
+## a woman of the crowd in a cape that is a sheet of cloth (kchar_cape.gd; the crowd's light step leaves it be)
+func _caped() -> void:
+	var fig := KratorSimCrowd.create_cached_figure("mpfb_female")
+	root.add_child(fig)
+	fig.set_process(false)
+	var rec: Dictionary = KratorSimCrowd.build_cultural_record(7100, fig.kit, "yonni", "trident_reef_champion", null)
+	for slot: String in rec["armour"]:
+		var it: Variant = KChar.item(rec, fig.kit, slot)
+		if it != null and not FileAccess.file_exists("%s/%s" % [fig.dir, it["glb"]]):
+			print("SKIP  mpfb_female in a cape: a piece of it is not in this checkout")
+			fig.free()
+			return
+	fig.apply(rec)
+	fig.cloth = true
+	_worn("mpfb_female in a cape: in full, it does not jump", fig, true, _capes)
+	fig.free()
+
+
+## each clip of WORN through its end on a dressed figure. Cloth is given the clip's last second to come to rest in: still
+## swinging from the long steps before, a cape hid the jump
+func _worn(name: String, fig: KCharFigure, full: bool, places: Callable) -> void:
+	var cloth := places != _joints
+	var good := true
+	var most := [-INF, "", 0.0]
+	for clip: String in WORN:
+		var r := _through(fig, clip, full, places, 1.0 if cloth else 0.1)
+		good = good and _smooth(r, CLOTH if cloth else STEP) and (not cloth or r["back"] <= CLOTH)
+		if r.is_empty() or r["jump"] > most[0]:
+			most = [INF if r.is_empty() else r["jump"], clip, most[2]]
+		most[2] = maxf(most[2], INF if r.is_empty() else r["back"])
+	ok(name, good, "at most %.0f mm more than before it (%s), %.0f out and back" % [most[0] * 1000.0, most[1], most[2] * 1000.0])
 
 
 ## the same fall in the crowd's light step (which shows the clip's bare pose) and in full: how far the full step has the back
@@ -227,38 +285,47 @@ func _stand(fig: KCharFigure, full: bool) -> void:
 		_one_step(fig, full, 0.05)
 
 
-## to a tenth of a second before the clip's end (the first step after play() only starts it)
-func _to_the_end(fig: KCharFigure, clip: String, full: bool) -> void:
-	var left := maxf(0.0, fig.player.get_animation(clip).length / fig.cadence - 0.1)
+## to a tenth of a second, or `rest` seconds, before the clip's end (the first step after play() only starts it)
+func _to_the_end(fig: KCharFigure, clip: String, full: bool, rest := 0.1) -> void:
+	var left := maxf(0.0, fig.player.get_animation(clip).length / fig.cadence - rest)
 	_one_step(fig, full, DT)
 	for k in 6:
 		_one_step(fig, full, left / 6.0)
 
 
 ## the clip played through and back to the idle. Of the place that jumps the most as it ends: how far it goes in that step
-## or in the next ("step"), at most in the three before ("before"), and the one over the other ("jump"); {} if it never ends
-func _through(fig: KCharFigure, clip: String, full: bool, places: Callable) -> Dictionary:
+## or in the next ("step"), at most in the three before ("before"), and the one over the other ("jump"); of any place, how
+## far it goes in that step alone ("into"), and out and back through one of the two ("back"); {} if the clip never ends, or
+## there is nothing to look at
+func _through(fig: KCharFigure, clip: String, full: bool, places: Callable, rest := 0.1) -> Dictionary:
 	_stand(fig, full)
 	fig.play(clip)
-	_to_the_end(fig, clip, full)
+	_to_the_end(fig, clip, full, rest)
 	var at := []
 	var end := -1
-	for k in 40:
+	for k in 40 + ceili(rest / DT):
 		_one_step(fig, full, DT)
 		at.append(places.call(fig))
 		if end < 0 and fig._clip != clip:
 			end = k
-		if end >= 0 and k > end:
+		if end >= 0 and k > end + 1:
 			break
-	if end < 4 or at.size() < end + 2:
+	if end < 4 or at.size() < end + 3 or at[end].is_empty():
 		return {}
 	var out := {"jump": -INF, "at": 0, "step": 0.0, "before": 0.0}
+	var into := 0.0
+	var back := 0.0
 	for j in at[0].size():
 		var go := func(k: int) -> float: return (at[k][j] as Vector3).distance_to(at[k - 1][j])
 		var before: float = maxf(go.call(end - 3), maxf(go.call(end - 2), go.call(end - 1)))
 		var step: float = maxf(go.call(end), go.call(end + 1))
 		if step - before > out["jump"]:
 			out = {"jump": step - before, "at": j, "step": step, "before": before}
+		into = maxf(into, go.call(end))
+		for k in [end, end + 1]:
+			back = maxf(back, go.call(k) + go.call(k + 1) - (at[k + 1][j] as Vector3).distance_to(at[k - 1][j]))
+	out["into"] = into
+	out["back"] = back
 	return out
 
 
@@ -271,13 +338,49 @@ func _joints(fig: KCharFigure) -> Array:
 	return JOINTS.map(func(n: String) -> Vector3: return sk.transform * sk.get_bone_global_pose(sk.find_bone(n)).origin)
 
 
-## the last joint of every chain
+func _head(fig: KCharFigure) -> Array:
+	return [_joints(fig)[JOINTS.find("Head")]]
+
+
+## the middle of each garment's hem (the last joints of its chains). Not its points one by one: one of them or another goes
+## 6 cm or more, off a leg it hung on, in 2 to 58 steps of each of these clips, whether it ends there or not
 func _hems(fig: KCharFigure) -> Array:
 	var out := []
 	for id: String in fig._cloth:
-		for ch: Dictionary in fig._cloth[id]["chains"]:
+		var chains: Array = fig._cloth[id]["chains"]
+		var mid := Vector3.ZERO
+		for ch: Dictionary in chains:
 			var bones: Array = ch["bones"]
-			out.append(fig.skeleton.transform * fig.skeleton.get_bone_global_pose(bones[bones.size() - 1]).origin)
+			mid += fig.skeleton.get_bone_global_pose(bones[bones.size() - 1]).origin / chains.size()
+		if not chains.is_empty():
+			out.append(fig.skeleton.transform * mid)
+	return out
+
+
+## the middle of each cape as the shader draws it: as far off the skin as it was last stepped to (_x off _a), on the skin
+## where the bones have it now
+func _capes(fig: KCharFigure) -> Array:
+	var out := []
+	for cape: RefCounted in fig._capes:
+		var x: PackedVector3Array = cape.get("_x")
+		var was := (cape.get("_a") as PackedVector3Array).duplicate()
+		cape.call("_animated")
+		var now: PackedVector3Array = cape.get("_a")
+		var mid := Vector3.ZERO
+		for i in x.size():
+			mid += (now[i] + x[i] - was[i]) / x.size()
+		out.append(fig.skeleton.transform * mid)
+	return out
+
+
+## the ends of the fingers, each seen from its own hand: what the arm does is left out
+func _fingers(fig: KCharFigure) -> Array:
+	var sk := fig.skeleton
+	var out := []
+	for side: String in ["LeftHand", "RightHand"]:
+		var from := sk.get_bone_global_pose(sk.find_bone(side)).affine_inverse()
+		for n: String in ["Thumb3", "Index3", "Middle3", "Ring3", "Pinky3"]:
+			out.append(from * sk.get_bone_global_pose(sk.find_bone(side + n)).origin)
 	return out
 
 

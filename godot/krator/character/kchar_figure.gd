@@ -2217,10 +2217,15 @@ func _grip() -> void:
 				curl = h["curls"].get(style, h["curls"]["fist"]) if h.has("curls") else h["curl"]
 		if curl == null:
 			# the fingers a curl set last frame go back to rest: a clip without finger tracks (Meshy's) does not
-			# write them, so they stayed a fist after a strike (the page starts every bone from the clip each frame)
+			# write them, so they stayed a fist after a strike (the page starts every bone from the clip each frame).
+			# Those the clip has moved since are its own: put to rest, the hands of a punch with fingers of its own (UAL's)
+			# opened flat for one frame as it ended
 			if _curled.has(side):
 				for c in _curled[side]:
-					skeleton.set_bone_pose_rotation(int(c[0]), KChar._q(J[int(c[0])]["r"]))
+					var fi: int = int(c[0])
+					var rest_q := KChar._q(J[fi]["r"])
+					if skeleton.get_bone_pose_rotation(fi).is_equal_approx(rest_q * Quaternion(c[1], c[2], c[3], c[4])):
+						skeleton.set_bone_pose_rotation(fi, rest_q)
 				_curled.erase(side)
 			continue
 		_curled[side] = curl
@@ -3307,7 +3312,7 @@ func _hang_turn(side: String, h: Dictionary, first: bool) -> void:
 	var ax: Vector3 = h["axis"]
 	var ci := _clip_info()
 	var aim_keys = ci.get("hang_aim")
-	if aim_keys is Array and not (aim_keys as Array).is_empty() and player != null and player.current_animation != "" and player.current_animation_length > 1e-4:
+	if aim_keys is Array and not (aim_keys as Array).is_empty() and _in_clip() and player.current_animation_length > 1e-4:
 		var dur := player.current_animation_length
 		var pos := player.current_animation_position
 		var u := clampf(fmod(pos, dur) / dur, 0.0, 1.0)
@@ -6809,7 +6814,9 @@ func play(clip: String) -> void:
 
 # ---- a clip's end. One that plays once goes back to the last loop (`looping`), or stays in its last pose where it is
 # itself the one to go back to (a fall: krator/party/kparty_combat.gd). The step it ends in shows that last pose, and the
-# passes go over it as over any other: without them the posture dropped for a frame and the head flicked 10 cm forward
+# passes go over it as over any other, by that clip's own settings (_clip_info): the loop is put on after them. Without
+# them the posture dropped for a frame and the head flicked 10 cm forward; by the loop's settings the hands changed places
+# on a sword's hilt over the last pose of a two-handed parry
 var _at_end := false                     # the clip is over and its last pose held
 
 
@@ -6819,14 +6826,10 @@ func _in_clip() -> bool:
 	return player != null and (player.is_playing() or _at_end)
 
 
-## the clip has been moved on (`ran`: it was playing until then): what comes after it, if it is over
-func _clip_over(ran: bool) -> void:
-	if player.is_playing():
-		return
-	if _clip != looping:
+## the step is done, its passes with it: one that is over goes back to the loop
+func _clip_over() -> void:
+	if not player.is_playing() and _clip != looping:
 		play(looping)
-	elif ran:
-		_at_end = true
 
 
 ## the playing clip's last pose at once, and held there as if it had been played through (one who is down already)
@@ -7339,13 +7342,12 @@ func _process(dt: float) -> void:
 	_pose_fade += dt * cadence
 	# the clip writes the hips where the base body's are; the morph moves them (in the step a clip ends too)
 	skeleton.set_bone_pose_position(_hips, _hips_clip() + morph["d"][_hips])
-	_clip_over(t0 >= 0.0)
-	if _clip == "":                      # (no loop to go back to: play() has put it at rest)
-		return
+	_at_end = not player.is_playing() and (t0 >= 0.0 or _at_end)
 	_after_clip(dt)
 	_capes_step(dt)
 	_skirts_step(dt)
 	_chain_fresh = true
+	_clip_over()
 
 
 ## the cloth alone stepped on the pose as it stands, no clip advanced: a body held in a pose and moved (carried over a
@@ -7971,8 +7973,8 @@ func step_crowd_lod(dt: float, near_ik: bool = true) -> void:
 	_pose_fade += dt * cadence
 	# (the morph moves the hips the clip has set, in the step a clip ends too: a child stood a grown one's height for it)
 	skeleton.set_bone_pose_position(_hips, _hips_clip() + morph["d"][_hips])
-	_clip_over(ran)
-	if near_ik and _clip != "":          # (in that step too: the hands left an axe by half a metre for it)
+	_at_end = not player.is_playing() and (ran or _at_end)
+	if near_ik:                          # (in the step a clip ends too: the hands left an axe by half a metre for it)
 		_grip()
 		if held["R"] != null or held["L"] != null:
 			_two_hands(dt)
@@ -7980,12 +7982,12 @@ func step_crowd_lod(dt: float, near_ik: bool = true) -> void:
 			_stand_up()
 		_hands_on(dt)                      # (nothing unless a host laid the hands on a load)
 	_crowd_cloth(dt, near_ik)
-	if not near_ik:
-		return
-	if not _hangs.is_empty():
-		_hang(dt)
-	if not _tassel_map.is_empty():
-		_tassels(dt)
+	if near_ik:
+		if not _hangs.is_empty():
+			_hang(dt)
+		if not _tassel_map.is_empty():
+			_tassels(dt)
+	_clip_over()
 
 
 # Welds coincident 0.25 mm vertices on procedural low-poly outfit meshes (`nv <= 10000`) to round off sharp 90° edges & facet seams
