@@ -79,6 +79,7 @@ every other thing on that strip out of the 3 to 5 mm where a threshold lies.
 | `prop(key, p, yaw)`, `figure(glb, p, yaw, height, o)` | catalogue pieces, statues, machines, dressed in this building's palette by `z.set_meta("dress", {...})` |
 | `stores()`, `portieres(...)` | what the residents' plan puts here: goods, curtained doors |
 | `dust(...)` | motes in the light |
+| `shafts(name, frame, windows, sun, lo, hi, {...})` | the sun in a room's air, one body of light a window (light.md, "The sun in the air"); null when the switch `sn_shafts` is off |
 | `set_meta("airs", [{"box", "fog", "exp", "gif", ...}])` | a room's own air and exposure: a small room in a tall zone wants a third of its fog |
 | `set_meta("look", [[name, eye], ...])` | where the hole finder is to stand besides the plan's rooms: every walk, bridge and gallery that is no room |
 | `static func blind(k)` beside `build` | a room that opens on a great court and is not always drawn: what its doorway looks like from far off (its door, shut). The host shows it exactly while the room is away |

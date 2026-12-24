@@ -80,8 +80,10 @@ static func _landing(k: Kit, z: Node3D) -> void:
 	k.sol_box(-4.5, UP - 0.62, -2.55, 4.5, UP, 0.0)
 	k.sol_box(-2.4, UP - 0.62, -4.4, 2.4, UP, -2.55)
 	Parts.rails(k, Vector2(-2.32, -4.32), Vector2(2.32, -4.32), UP, 2.32)
-	# ... under whose hand rail runs a line of light, for the floor one is about to stand on
+	# ... under whose hand rail runs a line of light, for the floor one is about to stand on; behind a lip, so that one sees the floor and
+	# not the lamp (bare, it ruled a white line under the face at the end of the causeway, the one thing there is to look at from here)
 	k.bx("g.warm", -2.24, UP + 0.968, -4.294, 2.24, UP + 0.990, -4.262, 0.0, "tn")
+	k.bx("brz", -2.24, UP + 0.950, -4.261, 2.24, UP + 1.0, -4.253, 0.0, "t")
 	z.call("area", Vector3(0, UP + 0.95, -4.25), Vector3(0, -1.0, 0.42), 4.4, 0.05, am, 5.0, 4.2, {"att": 1.0, "fog": 0.2, "spec": 0.4, "far": 40.0, "nogi": true, "name": "RailLight"})
 	for s: float in [-1.0, 1.0]:
 		k.pier("bas", Vector2(s * 1.95, -3.95), 0.0, UP - 0.62, 0.26, 0.26, 2, 0.07, {"base": 2, "bs": 0.06, "bh": 0.10, "head": 3, "hs": 0.09, "hh": 0.12})
@@ -89,6 +91,7 @@ static func _landing(k: Kit, z: Node3D) -> void:
 		Parts.rails(k, Vector2(s * 4.42, -2.47), Vector2(s * 2.32, -2.47), UP, 2.1)
 		Parts.rails(k, Vector2(s * 2.32, -2.47), Vector2(s * 2.32, -4.32), UP, 1.85)
 		k.bx("g.warm", s * 3.37 - 0.98, UP + 0.968, -2.444, s * 3.37 + 0.98, UP + 0.990, -2.412, 0.0, "tn")
+		k.bx("brz", s * 3.37 - 0.98, UP + 0.950, -2.411, s * 3.37 + 0.98, UP + 1.0, -2.403, 0.0, "t")
 		z.call("area", Vector3(s * 3.37, UP + 0.95, -2.40), Vector3(0, -1.0, 0.42), 2.0, 0.05, am, 5.0, 3.6, {"att": 1.0, "fog": 0.2, "spec": 0.4, "far": 40.0, "nogi": true, "name": "RailLight"})
 		# the flight, eighteen risers, and its cheek, that comes down in six
 		k.push(k.at(Vector3(s * 9.9, 0, -1.15), s * PI * 0.5))

@@ -122,6 +122,14 @@ What the second draft taught, beyond the single cures:
   (`tools/beside.py`). Nobody had meant to change any of these: the great hall was eleven steps brighter, in the very picture that was not to be touched; the
   giant's shadow had gone pale on its lamp's side; the held suite still woke at the old strength, because its animation had that number written into it a
   second time. **Good is not a state a building stays in.**
+- **Five small faults can be one large one.** A glint on a post, a highlight that should not be there, a gold patch by a door, a stripe down a pier, a shadow that
+  began a hand from its foot: each had been cured where it showed. Asked together, they had one cause, and it was arithmetic: what the engine forgives
+  a shadow grows with the lamp's distance, and at 150 m it forgave a wall of 1.4 m. One line where lamps are made mended it in every room, and the
+  cures came out again. The same distance explained the brown air of the closed rooms, which had been thinned three times. **The third cure of one kind is a
+  sign that the cause is elsewhere.**
+- **Taking a wrong effect out is half of it.** Without the false haze the sunlit rooms were clean and a little dead. What they had seemed to have (light
+  hanging in the air) is now there for a reason: a shaft a window, worked out from the window's own outline. It took an hour, and did more for the
+  library and the drum than all the lamps moved in a week.
 - **People were the least looked at.** Three rounds in the rooms did not show what one test room at one metre showed: a hole in every crown, a veil with
   ears, a sleeve that turned over in the elbow.
 - **The best new rooms answered no finding**: the workshop for the giant's hands, the servant's cell, the gardeners' tea room, the seed drawers. They came of

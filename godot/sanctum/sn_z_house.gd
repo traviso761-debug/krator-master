@@ -540,7 +540,11 @@ static func _doors(k: Kit, z: Node3D) -> void:
 static func _light(z: Node3D) -> void:
 	var sun := Color(1.0, 0.80, 0.50)
 	var to := Vector3(0, 10.0, -13.0)
-	z.call("spot", to + SUN * 150.0, to, sun, 6.4, 260.0, 6.0, {"shadow": true, "fog": 0.9, "att": 0.0, "edge": 0.25, "size": 1.3, "gi": 1.0, "spec": 0.26, "bias": 0.03, "nbias": 1.0, "blur": 0.8, "name": "Ten"})      # (size: the sun's own disc at that distance)
+	var ten: Light3D = z.call("spot", to + SUN * 150.0, to, sun, 6.4, 260.0, 6.0, {"shadow": true, "fog": 0.0, "att": 0.0, "edge": 0.25, "size": 1.3, "gi": 1.0, "spec": 0.26, "bias": 0.03, "nbias": 1.0, "blur": 0.8, "name": "Ten"})      # (size: the sun's own disc at that distance)
+	# ... and in the air: one body of light, in the window's own shape. (A shaft from each of its five lights fanned out over it, from the door, and a fan
+	# of rays over a gate is the one figure nobody here may draw)
+	z.call("shafts", "Air", Transform3D(Basis(Vector3(-1, 0, 0), Vector3.UP, Vector3(0, 0, -1)), Vector3(0, 0, -D)),
+		[[0.0, WIN["w"], WIN["y"], WIN["h"], WIN["rise"], WIN["n"]]], ten, Vector3(-W, 0, -D), Vector3(W, H, 0.0), {"thick": 3.0, "k": 0.0006, "fwd": 0.2, "dust": 0.35, "grey": 0.0})
 	z.call("area", Vector3(0, 12.5, -D - 1.2), Vector3(0, -0.12, 1), 7.6, 22.0, Color(0.74, 0.86, 1.0), 0.13, 34.0, {"fog": 0.4, "spec": 0.5, "att": 0.9, "nogi": true})
 	for s: float in [-1.0, 1.0]:
 		for zz: float in [-4.07, -16.33]:

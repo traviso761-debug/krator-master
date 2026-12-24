@@ -47,6 +47,9 @@ And by asking why one gallery was always darker beside the Well than alone: the 
 them, and which 32 it was had hung on the way one came. Eight zones of the fifteen had been over (the kept suite with 79). Every zone names its lamps now, each carrying the
 light of those it stands for, and every room was matched again by eye.
 And by walking the whole of it again: a visitor who could be wedged at any upright edge in the building until they jumped (`tests/walker_corner_test.gd`).
+And, last, by asking why a shuttered room had five small golden faults: the engine's allowance for shadows grows with the lamp's distance, and the sun, 150 m
+away, shone through a wall 1.4 m thick. The same distance had filled every closed room behind a sunlit one with a brown haze. The sleeping suite is blue now, the
+carving room black round its lamp, and what one sees of the sunlight in the air is worked out from the windows (`shaders/sn_shaft.gdshader`).
 
 ## 3. Rubric (`VISUAL-BAR.md` section 7)
 

@@ -107,7 +107,12 @@ func omni(p: Vector3, col: Color, e: float, r: float, o := {}) -> OmniLight3D:
 
 ## (`att` 0: a lamp far away that stands for the sun. Three things make it one: the host's shadow atlas keeps 32 bits of depth (sanctum.gd
 ## `_deep`; at 16 its own wall cuts it off along a ruled line); its cone is no wider than the windows it is for, since a shadow map is
-## 1024 across however much it covers; and its `size` is the sun's own disc at that distance, 0.0093 of it, which hides what steps are left)
+## 1024 across however much it covers; and its `size` is the sun's own disc at that distance, 0.0093 of it, which hides what steps are left.
+## And the two biases, of any lamp that is far or narrow. The engine looks a surface's shadow up at a point lifted off it by distance x `nbias` /
+## 100, as if every cone were a right angle wide, and forgives a blocker that is within 0.4 x distance x `bias` before it. From 150 m, through a
+## cone of four degrees, that made 1.2 m of the one and 1.8 m of the other: shadows let go of the chairs that threw them, and the sun came
+## through a wall 1.4 m thick to lie as a dotted line on a post behind it. So here `nbias` is measured in the lamp's own cone, and `bias` is
+## what it would be from ten metres: 4 x it, in metres)
 func spot(p: Vector3, to: Vector3, col: Color, e: float, r: float, ang: float, o := {}) -> SpotLight3D:
 	var l := SpotLight3D.new()
 	l.spot_range = r
@@ -117,7 +122,54 @@ func spot(p: Vector3, to: Vector3, col: Color, e: float, r: float, ang: float, o
 	var d := (to - p).normalized()
 	l.transform = Transform3D(Basis.looking_at(d, Vector3.UP if absf(d.y) < 0.99 else Vector3.FORWARD), p)
 	_lamp(l, col, e, o)
+	if KFxSwitch.on("sn_sunbias"):
+		l.shadow_normal_bias *= minf(1.0, tan(deg_to_rad(ang)))
+		l.shadow_bias *= minf(1.0, 10.0 / p.distance_to(to))
 	return l
+
+
+## THE SUN IN A ROOM'S AIR (sn_shaft.gdshader). The engine's fog cannot tell a wall from a window when the lamp is 150 m off: a sun with `fog` lit the
+## air of every room inside its cone, the shuttered ones too, and they stood in brown soup. So a sun lights nothing in the fog, and what it
+## would have lit is drawn here, window by window. `fr`: axes in the windows' own wall (x along it, y up, z out toward the sun; the origin on its
+## inner face), in the zone; wins: [middle, width, sill, height, how much of that is a stepped head, in how many steps, (from x, to x: where its
+## light may be)]; lo and hi: the room, in the zone. `k`: how thick its air is; `thick`: the wall; `grey`: how much of the sun's colour the dust takes
+func shafts(nm: String, fr: Transform3D, wins: Array, lamp: Light3D, lo: Vector3, hi: Vector3, o := {}) -> MeshInstance3D:
+	if not KFxSwitch.on("sn_shafts"):
+		return null
+	var box := (fr.affine_inverse() * AABB(lo, hi - lo)).abs()
+	var cube := BoxMesh.new()
+	cube.size = box.size
+	var arr := cube.get_mesh_arrays()
+	var vs: PackedVector3Array = arr[Mesh.ARRAY_VERTEX]
+	for j in vs.size():
+		vs[j] += box.get_center()
+	arr[Mesh.ARRAY_VERTEX] = vs
+	var am := ArrayMesh.new()
+	am.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arr)
+	var a := PackedVector4Array()
+	var b := PackedVector4Array()
+	for w: Array in wins:
+		a.append(Vector4(w[0], float(w[1]) * 0.5, w[2], float(w[2]) + float(w[3])))
+		b.append(Vector4(w[4], w[5], w[6] if w.size() > 6 else -1e4, w[7] if w.size() > 7 else 1e4))
+	a.resize(8)
+	b.resize(8)
+	var m := ShaderMaterial.new()
+	m.shader = load("res://sanctum/shaders/sn_shaft.gdshader")
+	var c := lamp.light_color.srgb_to_linear()
+	c = c.lerp(Color(c.get_luminance(), c.get_luminance(), c.get_luminance()), o.get("grey", 0.3)) * lamp.light_energy      # (dust is grey. In a dark room a thin orange light is brown)
+	for q: Array in [["count", wins.size()], ["win", a], ["more", b], ["sun", fr.affine_inverse() * lamp.position], ["lo", box.position], ["hi", box.end],
+			["thick", o.get("thick", 1.0)], ["col", Vector3(c.r, c.g, c.b)], ["k", o.get("k", 0.015)], ["fwd", o.get("fwd", 0.35)], ["dust", o.get("dust", 0.55)]]:
+		m.set_shader_parameter(q[0], q[1])
+	var mi := MeshInstance3D.new()
+	mi.name = nm
+	mi.mesh = am
+	mi.material_override = m
+	mi.transform = fr
+	mi.layers = layers()
+	mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	mi.gi_mode = GeometryInstance3D.GI_MODE_DISABLED
+	add_child(mi)
+	return mi
 
 
 ## a panel of light w by h at p, shining along d: a window, a lit screen, a light slot

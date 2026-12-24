@@ -1563,7 +1563,19 @@ static func _light(c: Dictionary) -> void:
 	# are two, each as wide as the windows it is for, and as big as the sun is at that distance: an edge five metres off is 45 mm soft)
 	for q: Array in ([["Ten", -13.0, 6.3, 4.6]] if held else [["Ten", -13.0, 6.3, 4.6], ["TenOn", -52.75, 4.6, 2.75]]):
 		var to := Vector3(m * HX, q[2], q[1])
-		z.call("spot", to + S * 150.0, to, Color(1.0, 0.80, 0.50), 6.4, 230.0, q[3], {"shadow": true, "fog": 1.5 if held else 1.0, "att": 0.0, "edge": 0.12, "size": 1.3, "gi": 0.6, "spec": 0.35, "bias": 0.03, "nbias": 0.8, "blur": 0.8, "name": q[0]})
+		var sun: Light3D = z.call("spot", to + S * 150.0, to, Color(1.0, 0.80, 0.50), 6.4, 230.0, q[3], {"shadow": true, "fog": 0.0, "att": 0.0, "edge": 0.12, "size": 1.3, "gi": 0.6, "spec": 0.35, "bias": 0.03, "nbias": 0.8, "blur": 0.8, "name": q[0]})
+		# what it lights in the air: in the antechamber and in the audience room, or in the library. (The two windows behind the screen light
+		# what is behind the screen)
+		var fr := Transform3D(Basis(Vector3(0, 0, -m), Vector3.UP, Vector3(m, 0, 0)), Vector3(m * HX, 0, 0))
+		for r: Array in ([["AirOn", [5, 6, 7], -58.5, -47.0, 8.2]] if q[0] == "TenOn" else [["AirIn", [0], -7.5, 0.0, 8.5], ["Air", [1, 2, 3, 4], -24.5, -8.5, 14.4]]):
+			var ws := []
+			for j: int in r[1]:
+				var l: Array = LANCETS[j]
+				ws.append([-m * float(l[0]), l[1], l[2], l[3], l[5], l[4]] + ([-m * -24.5, -m * SCREEN] if float(l[0]) < SCREEN and j < 5 else []))
+			# (in the antechamber one stands in it, and it lies between the eye and the masks: a third)
+			var air: MeshInstance3D = z.call("shafts", r[0], fr, ws, sun, Vector3(-HX, 0, r[2]), Vector3(HX, r[4], r[3]), {"thick": TW, "k": 0.0012 if r[0] == "AirIn" else 0.0036})
+			if air != null and held:
+				(c.get_or_add("air", []) as Array).append(air.material_override)
 	var warm := Color(1.0, 0.76, 0.48)
 	# the antechamber
 	_lit(c, z.call("omni", Vector3(0, 5.6, -3.75), warm, 1.7, 10.5, {"att": 1.0, "fog": 0.5, "spec": 0.4, "shadow": true, "size": 0.1, "cube": true}), -3.0)
@@ -1762,8 +1774,8 @@ static func _held(c: Dictionary) -> void:
 		for a: Array in slits:
 			(a[0] as Light3D).light_energy = float(a[1]) * (1.0 - k)          # (a slit is there only while the leaves are shut)
 		ten.light_size = 1.3 * smoothstep(0.15, 0.6, k)
-		ten.shadow_normal_bias = lerpf(3.0, 0.8, k)          # (and the sheets, which it only grazes, do not shade themselves in scratches)
-		ten.light_specular = 0.35 * k          # (nor does the bevel of every post, thinner than a pixel, answer it with a dotted line)
+		for q: ShaderMaterial in c.get("air", []):      # (while they are shut a blade of light still stands in each gap)
+			q.set_shader_parameter("open", lerpf(0.016, 1.0, 1.0 - cos(k * PI * 0.5)))
 	var ease_ := func(at_z: float, dur: float, t: float) -> float:
 		return smoothstep(0.0, 1.0, clampf((t - 2.2 - absf(at_z) / rate) / dur, 0.0, 1.0))
 	z.call("tick", func(dt: float) -> void:

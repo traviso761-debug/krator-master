@@ -13,7 +13,8 @@ for a room of the same size, and scale by area.
 4. **VoxelGI for the bounce**, one box a zone, baked at run time from plain-coloured stand-ins and cached by a hash of the geometry.
    SDFGI gave almost black; LightmapGI cannot be baked from a script.
 5. **One `ReflectionProbe` a room** (box projection, updated once), and SSR over it on polished floors.
-6. **Volumetric fog**, thin: it is what makes a shaft a shaft. `volumetric_fog_emission_energy` stays 0.
+6. **Volumetric fog**, thin: it makes the glow round a lamp and the beam of one that stands near. (Not the sun's: see "The sun in the air".)
+   `volumetric_fog_emission_energy` stays 0.
 7. **A small ambient that is not black**: cool where the lamps are warm.
 
 | Light | Size | Energy |
@@ -64,7 +65,7 @@ What to do, and where it is done:
 
 ## A lamp that stands for the sun
 
-A room cannot have a `DirectionalLight3D` of its own, so the sun in it is a `SpotLight3D` far out on the ray. Five things make it a sun:
+A room cannot have a `DirectionalLight3D` of its own, so the sun in it is a `SpotLight3D` far out on the ray. Six things make it a sun:
 
 1. **It stands on the ray it is to throw**: `position = target + sun_direction * distance`. At any other place the light diverges from the
    axis one has cut all the openings to.
@@ -84,6 +85,33 @@ A room cannot have a `DirectionalLight3D` of its own, so the sun in it is a `Spo
    soft across the room, as it should be.
 5. **24 samples a pixel for soft shadows** (`RenderingServer.positional_soft_shadow_filter_set_quality(SHADOW_QUALITY_SOFT_HIGH)`, and the
    directional one). At the default 8 a penumbra is a halftone.
+6. **Its two shadow biases are scaled down, because both grow with the distance.** Godot asks for the shadow of a point lifted off its surface by
+   about `distance x shadow_normal_bias / 100`, and lets go anything that stands less than about `0.4 x distance x shadow_bias` metres before it.
+   With the values that look harmless on a lamp in the room (0.8 and 0.03), at 150 m that is **1.2 m and 1.8 m**: the sun came through a wall 1.4 m thick,
+   as dotted lines along posts and gold patches in shuttered rooms, and nothing threw a shadow at its own foot. `spot()` in `sn_zone.gd` does it for
+   every lamp: `shadow_normal_bias *= min(1, tan(half angle))`, `shadow_bias *= min(1, 10 / distance)`. Checked by turning the one number
+   in the shuttered suite: 0.029 no change, 0.024 one of two leaks shut, 0.01 both; no scratches appeared at 0.002. The same fault sat in
+   every lamp that hangs high: 91 m up a shaft, 56 m over a pool.
+
+   **How it hid for so long**: it looked like five small faults (a glint, a wrong highlight, a patch by a door, a stripe on a post, a soft foot) and each
+   had been cured where it showed: gloss off, a larger normal bias while the shutters are shut, one more box that only casts. The third cure of
+   one kind in one room is the sign that the cause sits elsewhere.
+
+## The sun in the air
+
+The fog cannot do this. For a lamp 150 m away its shadow test lets the light through nearly everything, so a sun with `light_volumetric_fog_energy`
+above 0 **lights the air of every room inside its cone**, closed ones too: brown soup in a shuttered antechamber, a grey veil in a cellar with one lamp,
+and in the sunlit room itself an even haze with no shape. It looks like "atmosphere" until one switches it off.
+
+- The sun gets fog energy 0, and the light one sees between a window and the floor is drawn: `z.shafts(name, frame, windows, lamp, lo, hi, {...})`,
+  `sn_shaft.gdshader`. A box the size of the room; for each pixel, for each window, the stretch of the line of sight that lies inside that window's prism of
+  light, ten samples on it, each traced back to the window's own stepped outline on both faces of the wall. No shadow map, no grain, soft edges that widen with the
+  distance; ends at whatever solid thing stands in the way. One to four windows a room.
+- **Strength is a hair**: `k` 0.0036 a metre in a small room, 0.0008 in a hall thirty metres long. At three times that the statue at the back is gone.
+- Its colour is the sun's with a third of the saturation taken out: thin orange light on a dark wall is brown.
+- **Look at what the shafts draw.** One for each light of a great window fanned out over it like a sunburst (perspective does that to parallel beams), in a
+  house where a sunburst is the enemy's sign. One body of light in the window's outline does not.
+- Shutters: the same outline with its width times `open`; at 0.016 a blade of light stands in the gap.
 
 ## A bar of light through a door
 

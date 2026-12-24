@@ -9,8 +9,11 @@ extends SceneTree
 ## job: {"zone": "lastlight", "eye": [x, y, z], "at": [x, y, z], "fov": 72, "crops": [[x0, y0, x1, y1]], "out": "<a folder that exists>",
 ##       "only": [...]}                    eye and at in the world's metres, crops in the picture's pixels
 ## only (all of them when left out): ssao, ssr, fog, gi, gi_full_size (tries half), roughness_limiter, all_lamps, lamps (by halves),
-##       lamp:<part of a name>, noshadow:<part of a name>, probes, probes:<part of a name>, bare (no light at all), normals
+##       lamp:<part of a name>, noshadow:<part of a name>, probes, probes:<part of a name>, bare (no light at all), normals, msaa:<0 to 3>,
+##       set:<name>:<property>=<value>     once the lamp is known: the same lamp with one thing about it altered (set:Ten:shadow_normal_bias=0.0)
 ## It prints one line a step and keeps each crop five times enlarged in <out>: look at them side by side, the number is only a pointer.
+## "whole": true keeps the whole picture of each step as well. (The fog needs some forty frames to forget what a lamp gave it: a step that
+## changes only a lamp's light in the fog shows nothing here. Shoot two pictures for that)
 var host: Node = null
 var job := {}
 var n := 0
@@ -45,6 +48,8 @@ func _go() -> void:
 func _fine(nm: String) -> PackedFloat64Array:
 	var im := root.get_texture().get_image()
 	im.convert(Image.FORMAT_RGB8)
+	if nm != "" and job.get("whole", false):      # (the whole picture as well, for a change that is not a pattern but a mood)
+		im.save_png(str(job["out"]) + "/%s_whole.png" % nm)
 	var out := PackedFloat64Array()
 	var i := 0
 	for c: Array in (job["crops"] as Array):
@@ -64,6 +69,12 @@ func _fine(nm: String) -> PackedFloat64Array:
 		out.append(sqrt(e / (q.get_width() * q.get_height())) * 1000.0)
 		i += 1
 	return out
+
+
+## the lamps of that very name, or, when there is none, those whose name holds it
+func _named(part: String) -> Array:
+	var exact := lamps.filter(func(l: Light3D) -> bool: return String(l.name) == part)
+	return exact if not exact.is_empty() else lamps.filter(func(l: Light3D) -> bool: return String(l.name).contains(part))
 
 
 func _set_lamps(a: Array, on: bool) -> void:
@@ -103,10 +114,23 @@ func _process(_d: float) -> bool:
 				_halve(lamps)
 			for q: String in (job["only"] as Array):
 				if q.begins_with("lamp:"):      # (one lamp by its name, or by a part of it)
-					var some := lamps.filter(func(l: Light3D) -> bool: return String(l.name).contains(q.substr(5)))
+					var some := _named(q.substr(5))
 					steps.append([q.replace(":", "_"), _set_lamps.bind(some, false), _set_lamps.bind(some, true)])
+				elif q.begins_with("set:"):
+					var w := q.split(":")
+					var pv := w[2].split("=")
+					var some := _named(w[1])
+					var was := some.map(func(l: Light3D) -> Variant: return l.get(pv[0]))
+					steps.append([q.replace(":", "_"), func() -> void:
+						for l: Light3D in some:
+							l.set(pv[0], str_to_var(pv[1])), func() -> void:
+						for j in some.size():
+							(some[j] as Light3D).set(pv[0], was[j])])
+				elif q.begins_with("msaa:"):
+					var ms := root.msaa_3d
+					steps.append([q.replace(":", "_"), func() -> void: root.msaa_3d = int(q.substr(5)) as Viewport.MSAA, func() -> void: root.msaa_3d = ms])
 				elif q.begins_with("noshadow:"):
-					var some := lamps.filter(func(l: Light3D) -> bool: return String(l.name).contains(q.substr(9)))
+					var some := _named(q.substr(9))
 					steps.append([q.replace(":", "_"), func() -> void:
 						for l: Light3D in some:
 							l.shadow_enabled = false, func() -> void:
