@@ -206,14 +206,30 @@ water and Ricochet alone grows boreal trees.
    Half done (2026-12-24): the decks meet the sky. `sb_sites.gd tick_fog` reads the sun from the region's `sky` (the sky
    model's altitude, the light's direction) and hands every deck's sea and fog volume `u_daylight` (smoothstep over -6 to
    +6 degrees) and `u_sun_dir`; at night the decks are dark, with no glow (the shader's default of 1 had lit them white).
-   Tested both ways (dark at 23 h, lit at 13 h; the shader default as negative). Still open: blending the nearest station's
-   fog colour into the region's environment.
+   Tested both ways (dark at 23 h, lit at 13 h; the shader default as negative).
+   Done (2026-12-24): `sb_air.gd` asks each basin look's own `_sync_tb_env` for its haze once, on a scratch Environment, and
+   blends the nearest into the region's by distance to its box (gone 900 m past it, and as the eye climbs 180 to 620 m):
+   hue and density only, at the region's brightness, thinner once the maar's fog has burnt off. The Siphon floor stands in
+   amber haze (`new_pitfloor_*_36.png`); at night it is no brighter than the region's.
 8. ~~No collision on plants or boulders~~ (2026-12-24): `sb_flora.gd` builds bodies for the streamed blocks within 160 m of
    the eye (as `krock_stream.gd` does for the licensed rocks): every boulder of scale 0.8 and up a convex hull with its
    scale baked in, every tree of stage 2 and up a trunk cylinder; past 200 m they are freed. Tested at Ring Lake (bodies, a
-   shape per record, hulls and trunks; the far blocks hold records and no bodies as negative). Still open: 3D grass.
-9. Long diagonal light stripes across the ground in the Ricochet aerials (volumetric fog shafts or the shadow cascades
-   at that range): to trace. Thin white lines on the Loom overview (river ribbons seen from far, or a page's outline): to trace.
+   shape per record, hulls and trunks; the far blocks hold records and no bodies as negative).
+   3D grass is in (2026-12-24): `sb_grass.gd` (Greater Xanadu's sward module) over `sb_sampler.gd`'s cover: closed and green
+   on the maars' floors, straw tussocks in drifts on the open basins by the rain, cold turf in Ricochet's hollows up to its
+   own plants' 5,600 m real; off lakes, rivers, steep ground, towns, Kyrene and every builder's footprint. It grows inside
+   the stations' boxes too, where the floors were bare (issue 1). `--no-grass`. The blades and the tufts take the far ranges'
+   shade (`grass_sward.gdshader range_shade`, `sb_tuft.gdshader`). Still open: the clasts and the kits' plants are
+   StandardMaterials and stand sunlit in a mountain's shadow (High Bowl, 9.3 h); Greater Xanadu's own sward leaves
+   `range_shade` at 0 and will show the same; the sward's frame cost here is not measured.
+9. ~~Long diagonal light stripes in the Ricochet aerials; thin white lines on the Loom overview~~ (2026-12-24). The veil: the
+   scene set up Greater Xanadu's look but never ran its frame, so 300 m of volumetric fog stood at its set-up density at
+   every hour and height; `sb_air.gd` runs KratorAir and `xa_look.gd frame`, and the brown film on the near ground is gone
+   (`base_*_35.png`, `new_*_36.png`; the hard stripes of 2026-12-21 were already gone from the baseline). The white lines:
+   the foam of 6 m rivers, under a pixel wide from the air; it fades out by 1.4 km (`water_flow.gdshader foam_far`, 0
+   elsewhere). To look at in Greater Xanadu: `xa_look.gd frame` reads the sun's height from the light's direction and takes the
+   veil off by day; the SE follows whatever it does.
+   Tests: `tests/se_basins_air_grass_test.gd`, two parts that run at once (its header has the two commands).
 10. **Ricochet was a plain with craters in it** (owner, 2026-12-21: "make ricochet peaks an actual region of peaks and
     valleys/depressions - like twins set up but even more rugged"). Done in the bake (`bake_se_drawn.py RELIEF`): a
     ridged, domain-warped multifractal range (massifs on a 6 km field; horns 1.5-3 km apart; up to 640 drawn m) and closed
