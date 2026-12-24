@@ -461,6 +461,11 @@ func mat(key: String) -> Material:
 	var m := ShaderMaterial.new()
 	m.resource_name = key
 	m.shader = load(S + str(s.get("s", "sn_stone")) + ".gdshader")
+	if str(s.get("s", "")) in ["sn_leaf", "sn_grille"]:
+		if KFxSwitch.on("sn_edges"):
+			m.render_priority = -50      # (before the glass, the water's fall and every shaft of light, which else came and went behind a tree)
+		else:
+			m.shader = _hard(m.shader)
 	var lib: String = s.get("lib", "")
 	if lib != "":
 		m.set_shader_parameter("alb", tex(lib, "albedo"))
@@ -489,6 +494,16 @@ func mat(key: String) -> Material:
 		m.shader = _open(m.shader)
 	_m[key] = m
 	return m
+
+
+## the same shader with its edges cut hard (--fx-off=sn_edges)
+var _cut := {}
+func _hard(sh: Shader) -> Shader:
+	if not _cut.has(sh.resource_path):
+		var o := Shader.new()
+		o.code = sh.code.replace("#define SMOOTH 1", "#define SMOOTH 0")
+		_cut[sh.resource_path] = o
+	return _cut[sh.resource_path]
 
 
 ## a figure cast in one skin has openings (a neck under its crown, a sleeve, a hood seen from below), and a skin with one side is not there

@@ -162,7 +162,10 @@ A well 210 m deep and 50 m wide sees the noon sun for some minutes a year. The S
 - **Five patches that have gone astray**, each from one leaf that hangs askew, lying among the tables with a thin leaning column of its own (`"xf"`). They do more than the great one: people sit in them.
 - **It is a contrast, so make the room darker and not the shaft thicker.** For two rounds the Forum's column was a haze. Three times its density made milk of it; a sharper edge changed nothing. What did it: the storeys
   behind it lit a tenth as strongly (the hoops give off 2.0 at the crown and 0.2 low down, as daylight dies in a well), and the sky shut out of the bounced light (pitfalls.md, "A white square at the foot of a deep well").
-  The beams were there at once; they had been there all along. **Before adding a light, look for the one that drowns it**, and look at the room once with every fill lamp off (`tools/moods.gd`: any lamp's strength or colour by name, several moods from several places in one load).
+  The beams were there at once; they had been there all along.
+- **What comes down a well besides the sun is the sky, and it lands on what lies flat.** With the storeys dark the shaft was there, and the people under it were not: black robes on a grey floor. One wide lamp
+  from 45 m up, pale blue, no shadow, its cone no wider than the square (36 degrees; `att` 0, strength 1.1): floor, tables, hoods and trees have it, the storeys do not. At twice that the shaft began to go again.
+- **Before adding a light, look for the one that drowns it**, and look at the room once with every fill lamp off (`tools/moods.gd`: any lamp's strength or colour by name, several moods from several places in one load). Among the places put one that is not about this light: the shaft was tuned on three views of the shaft, and the people at the tables beside it went black.
 - What the lit floor throws back, as one lamp without shine 7 m over it, cool white (0.97, 0.985, 1.0) and **strong** (4.0, reach 32): the square is lit from its own sunlit stone, marble reads as marble, and none of it reaches
   the storeys the beams stand before.
 - **The net of light that a pool lays on the ceilings round it**: a spot out of the pool with a picture in it (`light_projector`), swaying a hand's breadth a second. Make the picture as light does: rays bent by a

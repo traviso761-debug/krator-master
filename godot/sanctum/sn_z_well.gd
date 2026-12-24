@@ -1556,6 +1556,10 @@ static func _light(z: Node3D) -> void:
 		var e := 0.2 + 1.8 * pow(clampf((float(q[0]) - 220.0) / 112.0, 0.0, 1.0), 1.5)
 		thrown.append(z.call("omni", Vector3(0, float(q[0]) - 3.0, 0), off if dim else sun, e if dim else 2.0, 44.0, {"att": 0.6, "fog": 0.05, "spec": 0.1, "nogi": true, "name": "Hoop%d" % int(q[0])}))
 	thrown.append(z.call("omni", Vector3(0, 170.0, 0), off if dim else sun, 0.28 if dim else 1.9, 58.0, {"att": 0.6, "fog": 0.05, "spec": 0.1, "gi": 0.5}))
+	# what else comes down a well: the sky, on whatever lies flat. From high up and no wider than the square, so that floor, tables, hoods and trees have it
+	# and the storeys do not. (Without it one could not see the people at the tables for the sun behind them)
+	if dim:
+		thrown.append(z.call("spot", Vector3(0, FY + 45.0, 0.01), Vector3(0, FY, 0), Color(0.92, 0.965, 1.0), 1.1, 100.0, 36.0, {"att": 0.0, "edge": 0.6, "fog": 0.0, "spec": 0.15, "gi": 0.8, "name": "DownTheWell", "stands": "the sky over the well"}))
 	# back off the square: what the lit pool and floor throw up
 	thrown.append(z.call("omni", Vector3(0, FY + 7.0, 0), off if dim else sun, 4.0 if dim else 1.0, 32.0, {"att": 0.8, "fog": 0.05, "spec": 0.0, "nogi": true, "name": "OffTheIsland"}))
 	var ca: Light3D = z.call("spot", Vector3(0, FY + 0.4, 0), Vector3(0, FY + 30.0, 0.01), Color(0.86, 1.0, 0.95), 3.6, 48.0, 74.0, {"att": 0.5, "fog": 0.0, "spec": 0.0, "nogi": true, "name": "Caustic", "stands": "the water round the clock"})
@@ -1588,7 +1592,7 @@ static func _light(z: Node3D) -> void:
 		var a := deg_to_rad(FACES[i])
 		for x: float in [-11.2, 0.0, 11.2]:
 			# (paler than the lamps upstairs: with no white light over it, the arcade was orange)
-			z.call("omni", Kit.facing_in(a, FY + 6.4, 31.1) * Vector3(x, 0, 0), Color(1.0, 0.90, 0.74) if dim else am, 0.95 if dim else 0.75, 11.0, {"att": 1.0, "fog": 0.2, "far": 80.0, "gi": 0.7, "spec": 0.08, "name": "Arch%d_%d" % [i, roundi(x)]})
+			z.call("omni", Kit.facing_in(a, FY + 6.4, 31.1) * Vector3(x, 0, 0), Color(1.0, 0.90, 0.74) if dim else am, 0.72 if dim else 0.75, 11.0, {"att": 1.0, "fog": 0.2, "far": 80.0, "gi": 0.7, "spec": 0.08, "name": "Arch%d_%d" % [i, roundi(x)]})
 		for y: float in [105.0, BALC, 255.0, 285.0, 315.0]:
 			var c: Color = {105.0: day, BALC: am, 255.0: am, 285.0: am, 315.0: Color(0.7, 0.82, 0.95)}[y]
 			var e: float = {105.0: 1.0, BALC: 0.8, 255.0: 1.0, 285.0: 0.42, 315.0: 0.30}[y]

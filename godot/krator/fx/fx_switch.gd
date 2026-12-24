@@ -36,6 +36,7 @@ const NAMES := {
 	"sn_sorted": "the Sanctum's bounced light: each zone names the lamps that bounce, no more than the engine takes (sn_light.gd choose)",
 	"sn_folds": "the Sanctum: what stands before an area lamp laid in pieces, so that its light does not go through it (sanctum/sn_kit.gd fit)",
 	"sn_noon": "the Sanctum's Forum: dim storeys behind the noon light, and no sky in a closed well's bounced light (sanctum/sn_z_well.gd _light)",
+	"sn_edges": "the Sanctum: leaves and openwork blended along their edges, not cut (sanctum/shaders/sn_leaf.gdshader, sn_grille.gdshader)",
 	"sn_sunbias": "the Sanctum's far and narrow lamps: their two shadow biases in metres, so that a shadow begins at the foot of what throws it (sn_zone.gd spot)",
 	"sn_sunedge": "the Sanctum's sunlight through windows: the edge of its shadows a hand wide, as the sun's is, not half a metre (sn_zone.gd spot)",
 	"sn_shafts": "the Sanctum's sunlit rooms: the light one sees in the air between a window and the floor (sn_zone.gd shafts, sn_shaft.gdshader)",

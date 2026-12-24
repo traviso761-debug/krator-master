@@ -1,5 +1,9 @@
 shader_type spatial;
 render_mode cull_disabled, diffuse_burley, specular_schlick_ggx;
+#define SMOOTH 1
+#if SMOOTH == 1
+render_mode depth_prepass_alpha;      // (a bar covers as much of a pixel as it covers: sn_leaf.gdshader has why. Off: --fx-off=sn_edges)
+#endif
 // AN OPENWORK PARAPET on one flat plate: upright bars, and in each panel the stepped lozenge with a shut eye in it that every rail in
 // the house has (sn_parts.gd rail): it is there where the bars change direction, and every slat of it ends on an upright. (It was drawn
 // over the uprights once, four bars across seven, and nobody could read it.) UV is metres along it and up it. Cut out near by; from across the well, where a bar would be less
@@ -42,7 +46,9 @@ void fragment() {
 	float d = figure(UV);
 	float far = max(1.0 - open, smoothstep(shut.x, shut.y, w));
 	ALPHA = max(smoothstep(0.5 * w, -0.5 * w, d), far);
+#if SMOOTH == 0
 	ALPHA_SCISSOR_THRESHOLD = 0.5;
+#endif
 	vec3 a = texture(alb, UV / tile).rgb;
 	ALBEDO = a * tint * mix(1.0, 0.55, far);
 	// the bars are drawn round: their edges turn away
