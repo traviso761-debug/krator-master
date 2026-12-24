@@ -86,7 +86,7 @@ Heights decode with the data's own `lo`/`hi` (`smodel.page.heights`). The histor
 - Flatten a bump between fixed edges with a membrane: Jacobi on the zone mask, edge held, plus ±35 m seeded relief
   (`edit_545_rim_volcano.py`).
 - Before writing pins, probe each spot: ground, Köppen from `c.png`, rain from `p.png`, the regions holding it, the 3 nearest pins
-  (with `SETT_ADDED`/`SETT_MOVED`). (Owed: promote the scratch `ehi_probe.py` to `tools/scale-model/probe.py`.)
+  (with `SETT_ADDED`/`SETT_MOVED`). (`tools/scale-model/probe.py` does it, all but the rain.)
 - Pins with no fitting `SETT_TYPE` take the nearest (works -> outpost or village, necropolis -> ruin).
 - When a site moves, scale its linked costs (edit 47: caravan leg N6 40 -> 65 km, cost 65 -> 106) and re-check forts and towns
   against the new polygon edge.
@@ -2172,6 +2172,19 @@ dam frame). `edit_553_theodiga_pin.py`:
   2 km model seat for every X1-seated town, and the diff then touches eleven rows. Junction a sibling worktree's
   `godot/data/xanadu-ground` and `xanadu-drawn` in read-only (`mklink /J`), and re-bake before the edit to see that
   bake's own drift.
+
+## 5.1 edit 55 (2026-12-23, records only, key 5.1e55): the bandit camps that are scoped and built
+
+The owner: "it can start by pinning the bandit camps that have been scoped and had their assets built". `edit_555_bandit_camps.py`
+pins nine main HQs of eight bands (BF-04, 05, 08, 08b, 08c, 11, 12 and 13; the Dust-Devils have a summer and a winter camp) as
+outposts, as the Rare Devisers' camp is: the map has no camp type. Each stands at the px its kit's plan settled on, which for BF-05
+and BF-08 is later than the scope's first row or the sim's template. `MAP-LOG.md` lists the camps left out and why.
+- No raster, region or `SITES.json` row changed, and `towns.json` holds no camp. test_smodel section 45, with negatives.
+- **The resource re-bake was not run** (`geology.py`, the ledger): `MAP-LOG.md`, "Owed".
+- `probe.py "Name=px,py" ...` is new: ground, relief, water, regions and nearest pins at a px. Run it before writing any pin.
+
+**Lesson.** Check a camp's px against its plan's own height before pinning: BF-06's agreed px reads 5,425 m where its plan
+wants a graben floor at 1,680 to 2,450 m, and BF-14's reads -1,189 m for -1,700.
 
 ## Cutting a region out for the open world
 

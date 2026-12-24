@@ -1590,6 +1590,34 @@ if "'5.1e53':" in _src53:
     check('5.1e53 negative: the old pin draws away from it', not _drawn53(_old53))
     check('5.1e53 the town table (towns.json) carries the new pin, its frame and a real seat, on 5.1e53', _table53(_T53))
     check('5.1e53 negative: a table left on the old pin fails', not _table53(_neg53))
+# ---- 45. 5.1 edit 55 (records): the scoped and built bandit camps pinned (the owner, 2026-12-23). Each is an outpost on dry ground at
+#          the height its record says, 6 km or more from any other pin, on its plan's side of the border. The negatives run the same
+#          guard on a camp moved into a lake, onto a town, off its height and inside the Sultanate.
+if "'5.1e55':" in s_src:
+    import edit_555_bandit_camps as E555   # noqa: E402
+    _pr55 = E555.probe.Probe(D)
+    _by55 = {s_['id']: s_ for s_ in P.settlements()}
+    _i55 = s_src.index("'5.1e55':") + len("'5.1e55':")
+    _add55 = _json.JSONDecoder().raw_decode(s_src, _i55)[0]
+    check('5.1e55 the %d bandit camps are pinned as outposts, the same record in defSetts and SETT_ADDED' % len(E555.CAMPS),
+          _add55 == [E555.record(c_) for c_ in E555.CAMPS] and all(_by55.get(r_['id']) == r_ and r_['type'] == 'outpost' for r_ in _add55))
+    check('5.1e55 every camp is dry, at its recorded height, 6 km clear of other pins and on its side of the border',
+          not any(E555.faults(c_, _pr55) for c_ in E555.CAMPS))
+
+    def _moved55(i_, px_, py_):
+        c_ = list(next(c_ for c_ in E555.CAMPS if c_[0] == i_))
+        c_[3], c_[4] = px_, py_
+        c_[5] = _pr55.at(px_, py_)['ground_m']
+        return E555.faults(tuple(c_), _pr55)
+
+    _wet55 = _pr55.wet[len(_pr55.wet) // 2]
+    check('5.1e55 negative: a camp in a lake fails', 'in the water' in _moved55('sbf12summer1', int(_wet55[1]), int(_wet55[0])))
+    check('5.1e55 negative: a camp on a town fails (the Salt-Thirsters on Mantis, the scope\'s old px)',
+          any('Mantis' in f_ for f_ in _moved55('sbf05culv001', 1113, 1164)))
+    check('5.1e55 negative: the Black Ninth inside the Sultanate fails', 'inside Xanadu Sultanate' in _moved55('sbf11ninth01', 942, 1630))
+    _low55 = list(E555.CAMPS[0])
+    _low55[5] -= 500
+    check('5.1e55 negative: a camp 500 m off its recorded height fails', bool(E555.faults(tuple(_low55), _pr55)))
 print('%d checks passed' % ok)
 
 
