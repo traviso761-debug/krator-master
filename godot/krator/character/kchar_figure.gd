@@ -7175,6 +7175,12 @@ const CHAIN_HZ := 30.0
 func _chains_sway(dt: float) -> void:
 	if _cloth.is_empty() or spring_sim:
 		return
+	if _chain_fresh:
+		# the rest as fitted: the posture is the full step's (_posture). At the postured rest a man's coat, hung on the spine
+		# his posture bends 36 degrees forward, was thrown back off his legs, standing or walking
+		for key in _cloth:
+			if _cloth[key]["on"]:
+				_place_chains(_cloth[key], false)
 	if dt < 0.0 or not chain_sway:
 		# at rest (once): what the full step or the lean left on the bones goes
 		_chain_has_prev = false

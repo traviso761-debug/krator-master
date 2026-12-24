@@ -156,6 +156,8 @@ point, at most 30 times a second:
   10 ms a robe a frame in GDScript, mostly the layering and the collisions; not a crowd's.
 - Farther off, or with `chain_sway` off, the chains are put to their rest once; a figure stepped in full again starts
   its chains from their rest. Nothing is written while no leg is raised and the air has settled.
+- **The rest is the fitted one** (2026-12-24): these steps do not pose the trunk (`_posture` is the full step's), and from the
+  rest worked out for that posture a man's coat was thrown back off his legs, standing and walking.
 - Cost, a 21-chain robe: 0.06 ms a frame running, nothing standing.
 
 `chain_sway_test.gd` (headless, 7/7): at rest standing; the back swings out in a run and the front does not swing in;
