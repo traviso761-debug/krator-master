@@ -52,8 +52,8 @@ func _soles(fig: KCharFigure) -> Array:
 
 
 # the rest of a running game's frame, after its world has stepped what it steps: the engine calls each _process that is on. Godot turns
-# a script's on when its node gets ready, whatever was set before, so what was switched off too early is moved twice a frame there. (A
-# fight's director is: every brain in the game is ticked twice)
+# a script's on when its node gets ready, whatever was set before, so what was switched off too early is moved twice a frame there (as
+# every brain in a fight was: tests/fight_clock_test.gd)
 func _engine(nodes: Array) -> void:
 	for n: Node in nodes:
 		if n.is_processing():

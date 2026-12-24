@@ -70,11 +70,17 @@ step to the side or back, 3 % of it, nearly all while the body turns about. No c
 man's foot) is there and not used, and `fight_step_l` and `fight_step_r` go as far ahead as they go aside. Missing are loops that walk and
 run straight to the left and to the right, and a run backwards. One walked by hand in first person faces where it looks and needs them most.
 
-Found on the way and left alone, being the owner's to decide: in a running game every brain in a fight is ticked twice a frame, by
-`combat.step` and by its director's own `_process`. `kparty_combat.gd` `setup` switches that off before the director is in the tree, and
-Godot switches a script's `_process` on again when its node gets ready. So a blow lands in about half the time that its clip and the headless
-tests say, and its fighter's stamina, bleeding and statuses run twice as fast. Switched off once the director is ready, a fight would go as
-the tests do, and every blow would take twice as long as it does in the game today.
+The fight's clock was put right the same day, at the owner's word (`tests/fight_clock_test.gd`). In a running game every brain in a fight was
+ticked twice a frame, by `combat.step` and by its director's own `_process`, which `kparty_combat.gd` `setup` switched off before the
+director was in the tree: Godot switches a script's `_process` on when its node gets ready, whatever was set before. So a blow landed in
+half its clip's time, and a beast's while its clip, which went at its right speed, was not half way to the strike; stamina, bleeding and
+statuses ran twice as fast; and a fight went on through a pause. It is ticked once now, as the headless tests always had it, and a blow
+takes about twice as long as it did. What fighters think, wait and walk between blows was never doubled, so a bout in the arena is up to
+three fifths longer, not twice as long.
+
+One thing it tips, left as it is: from one blow to the next less of the beetle's time is that clock's than of a man's (1.8 s to 2.4), so
+he got in a quarter more blows than it, and now they strike as often. With the arena's weapons one blade beats it in 10 bouts of 40, where
+it was 39, and a champion beats it and a lizard in 1, where it was 17. By the arena's own odds (`arena_plan.gd` `STR`) it would be 14 and 10.
 
 What the captured motion still adds: feet that hold to under half a centimetre and lie on the ground as it slopes, gaits blended with the
 speed and not switched, a lean into turns and stops, and heels that come down. (The walk clip carries each bearing heel 8 to 9 cm up, on

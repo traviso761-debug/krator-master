@@ -88,8 +88,13 @@ func setup(p_party: Node3D, sound: bool = true) -> void:
 	links = KCombatLinks.new()
 	director = KCombatDirector.new(links)
 	director.name = "Director"
-	director.set_process(false)
 	add_child(director)
+	# (step() ticks it, so its own _process stays off, once it is ready: Godot turns a script's on as its node gets ready. Switched off
+	# before that, a fight in a running game was ticked twice a frame, its blows landing in half their clips' time, and went on in a pause)
+	if director.is_node_ready():
+		director.set_process(false)
+	else:
+		director.ready.connect(director.set_process.bind(false), CONNECT_ONE_SHOT)
 	director.exchange_contact.connect(_on_contact)
 	director.knocked_down.connect(_on_knocked)
 	director.unaware = _unaware

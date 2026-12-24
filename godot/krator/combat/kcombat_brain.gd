@@ -629,7 +629,7 @@ func tick(dt: float) -> void:
 	if figure != null and drive_figure:
 		if legs_rate > 0.0 and (state == State.IDLE or state == State.APPROACH):
 			# (on its legs its clip goes on for as long as its body has gone, and once for that, whatever its own clock does and
-			# however often it is ticked: in a running game that is twice a frame, by combat.step and the director's own _process)
+			# however often it is ticked)
 			if legs_dt > 0.0:
 				legs.step(legs_dt, legs_rate)
 				legs_dt = 0.0
