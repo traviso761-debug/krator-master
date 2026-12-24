@@ -23,7 +23,9 @@ func ok(name: String, good: bool, detail: String = "") -> void:
 	print(("PASS  " if good else "FAIL  "), name, ("  (" + detail + ")") if detail != "" else "")
 
 
-## CALLS meshes made and read back: every read waits for the main thread
+## CALLS meshes made and asked for their surface count: every answer waits for the main thread. (Not surface_get_arrays: in a window
+## that is a read back from the GPU, some milliseconds each on the main thread, and one command cannot be cut short: 2026-12-23,
+## 50 frames against 82 and a frame of 19 ms)
 func _work() -> void:
 	var got := 0
 	for i in CALLS:
@@ -32,7 +34,7 @@ func _work() -> void:
 		a[Mesh.ARRAY_VERTEX] = PackedVector3Array([Vector3.ZERO, Vector3.RIGHT, Vector3(0, 1, i)])
 		var m := ArrayMesh.new()
 		m.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, a)
-		got += int((m.surface_get_arrays(0)[Mesh.ARRAY_VERTEX] as PackedVector3Array).size() == 3)
+		got += int(RenderingServer.mesh_get_surface_count(m.get_rid()) == 1)
 	finished = got == CALLS
 
 
