@@ -202,7 +202,7 @@ func fall(nm: String, c: Vector3, foot: Vector2, head: Vector2, lamp: Light3D, o
 	mi.name = nm
 	mi.mesh = am
 	mi.material_override = m
-	mi.position = c
+	mi.transform = o.get("xf", Transform3D(Basis.IDENTITY, c))      # (xf: one that leans)
 	mi.layers = layers()
 	mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	mi.gi_mode = GeometryInstance3D.GI_MODE_DISABLED

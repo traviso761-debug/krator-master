@@ -65,6 +65,7 @@ static func y_at(a: float) -> float:
 
 static func materials(mats: Object) -> void:
 	mats.call("add", "musl.t", (mats.call("spec", "musl") as Dictionary).merged({"both": true}, true))
+	mats.call("add", "ancd.l", (mats.call("spec", "ancd") as Dictionary).merged({"cast": false}, true))      # (the arm of a lamp: it would throw its own shadow round the shaft)
 	mats.call("add", "g.line", (mats.call("spec", "g.white") as Dictionary).merged({"energy": 1.9}, true))      # (the line under the parapet: one leans over it, a hand's breadth away)
 	mats.call("add", "g.wake", {"s": "sn_glow", "lib": "stone.alabaster", "glow": Vector3(0.10, 0.80, 1.0), "energy": 0.03, "tile": 0.8, "lit": 0.5, "gi": Color(0.05, 0.10, 0.12)})
 
@@ -79,6 +80,7 @@ static func build(z: Node3D) -> void:
 	_robing(k, z)
 	_visor(k, z)
 	_top(k, z)
+	_brackets(k)
 	_light(z)
 
 
@@ -121,12 +123,14 @@ static func _shaft(k: Kit) -> void:
 		if i != 5:
 			k.sol_box(-2.6, -1.0, -1.0, 2.6, H, 0.0)
 		else:
-			k.sol_box(-2.6, 7.0, -1.0, 2.6, H, 0.0)
+			# (the Cut comes in through a door a person's size, in a stepped surround: one has to have been in something small)
+			k.sol_box(-2.6, 3.0, -1.0, 2.6, H, 0.0)
 			for s: float in [-1.0, 1.0]:
-				k.sol_box(minf(s * 2.6, s * 2.2), -1.0, -1.0, maxf(s * 2.6, s * 2.2), 7.0, 0.0)
-			k.wall("dark", Vector2(-2.48, 0), Vector2(2.48, 0), 0.6, 0.0, 10.0, [{"s": 2.48, "w": 4.4, "h": 7.0}], {"at": Vector2(0, 5), "sillkey": "bas", "solid": false})
-			k.bx("ashd", -2.6, 7.0, 0.0, 2.6, 7.5, 0.5, 0.05, "n")
-			k.bx("ashd", -2.6, 7.5, 0.0, 2.6, 8.1, 0.3, 0.05, "n")
+				k.sol_box(minf(s * 2.6, s * 1.1), -1.0, -1.0, maxf(s * 2.6, s * 1.1), 3.0, 0.0)
+			k.wall("dark", Vector2(-2.48, 0), Vector2(2.48, 0), 0.6, 0.0, 10.0, [{"s": 2.48, "w": 2.2, "h": 3.0}], {"at": Vector2(0, 5), "sillkey": "bas", "solid": false, "orders": 3, "od": 0.12, "os": 0.22})
+			k.bx("ashd", -2.6, 4.3, 0.0, 2.6, 4.8, 0.5, 0.05, "n")
+			k.bx("ashd", -2.6, 4.8, 0.0, 2.6, 5.4, 0.3, 0.05, "n")
+			k.bx("gilt", -1.9, 4.26, 0.02, 1.9, 4.30, 0.46, 0.0, "tn")
 		k.pop()
 	# where the Heirs' lining stops: three steps back to the white
 	for j in 3:
@@ -464,15 +468,15 @@ static func _robing(k: Kit, z: Node3D) -> void:
 	k.tube("brass", PackedVector3Array([Vector3(-1.9, 2.05, 0.55), Vector3(1.9, 2.05, 0.55)]), 0.022, 6)
 	for x: float in [-1.85, 1.85]:
 		k.tube("brass", PackedVector3Array([Vector3(x, 2.05, 0.0), Vector3(x, 2.05, 0.55)]), 0.022, 6)
-	k.sol_box(-1.9, 0.0, 0.0, 1.9, 2.1, 0.72)
+	k.sol_box(-1.9, 0.0, 0.0, 1.9, 2.1, 0.80)
 	k.pop()
-	var rb := k.part("robe", 60.0)
-	rb.push(Transform3D(Basis(Vector3.UP, PI * 0.5), Vector3(0, 1.88, 0)))
-	Parts.curtain(rb, "blkc", 0.52, 1.55, 4, 0.055, 0.7)
-	rb.pop()
-	rb.tube("brass", PackedVector3Array([Vector3(0, 2.05, 0), Vector3(0, 1.9, 0)]), 0.008, 5)
 	for j in 9:
-		k.put("robe", fr2 * Transform3D(Basis(Vector3.UP, 0.12 * sin(j * 2.1)), Vector3(-1.6 + 0.4 * j, 0, 0.55)))
+		var at := fr2 * Transform3D(Basis(Vector3.UP, [0.10, -0.22, 0.05, 0.0, 0.31, -0.08, 0.0, 0.16, -0.27][j]), Vector3(-1.62 + 0.405 * j, 0, 0.55))
+		if j in [3, 6]:      # (two are out)
+			k.put("hook", at)
+		else:
+			k.put(Parts.cape(k, "felt", [0, 2, 1, 0, 1, 0, 0, 2, 1][j]), at)
+	k.part("hook", 30.0).tube("brass", PackedVector3Array([Vector3(0, 1.925, 0), Vector3(0, 2.045, 0), Vector3(0.022, 2.075, 0), Vector3(0.030, 2.055, 0)]), 0.0055, 5)
 	var mp := Kit.facing_in(mid, y, AP)
 	z.call("use", mp * Vector3(0, 1.4, 0.8), "Take a mask", func(_c: Dictionary) -> bool:
 		host.call("wear_mask", true)
@@ -494,6 +498,7 @@ static func _visor(k: Kit, z: Node3D) -> void:
 		k.push(t * Transform3D(Basis.IDENTITY, Vector3(16.7, 0, 1.0 + 1.05 * j)))
 		k.rib("anc", Vector2(-1.95, 0), Vector2(1.95, 0), 0.36, 0.0, 4.6, {"s": 1.95, "w": 2.9, "h": 3.9}, {"orders": 1, "od": 0.05, "os": 0.14, "revkey": "ancd"})
 		k.bx("anc", -1.95, 4.6, -0.18, 1.95, 4.75, 0.18, 0.02)
+		k.bx("g.white", -1.30, 3.885, -0.035, 1.30, 3.902, 0.035, 0.0, "t")
 		for s: float in [-1.0, 1.0]:
 			k.bx("anc", minf(s * 1.95, s * 1.96), 0.0, -0.18, maxf(s * 1.95, s * 1.96), 4.6, 0.18, 0.0, "tb")
 			k.bx("g.cyan" if (j + int(s > 0.0)) % 4 in [0, 3] else "ancd", minf(s * 1.435, s * 1.45), 0.4, -0.02, maxf(s * 1.435, s * 1.45), 3.0, 0.02, 0.0)
@@ -501,8 +506,8 @@ static func _visor(k: Kit, z: Node3D) -> void:
 		k.pop()
 	var sc := Kit.new()
 	sc.panel("scan", Vector3(-1.42, 0, 0), Vector3(1.42, 0, 0), Vector3(1.42, 3.9, 0), Vector3(-1.42, 3.9, 0), Vector3.BACK)
-	var sm: Node3D = z.call("mover", "Scan", sc, t * Transform3D(Basis.IDENTITY, Vector3(16.7, 0.02, 2.6)))
-	var scl: Light3D = z.call("omni", t * Vector3(16.7, 1.8, 2.6), Color(0.2, 0.85, 1.0), 0.0, 7.0, {"nogi": true, "fog": 1.5, "name": "ScanLamp"})
+	var sm: Node3D = z.call("mover", "Scan", sc, t * Transform3D(Basis.IDENTITY, Vector3(16.7, 0.02, 2.05)))
+	var scl: Light3D = z.call("omni", t * Vector3(16.7, 1.8, 2.05), Color(0.2, 0.85, 1.0), 0.0, 7.0, {"nogi": true, "fog": 1.5, "name": "ScanLamp"})
 	var st := {"t": -1.0}
 	var gate := func() -> bool: return bool(host.call("has", "read"))
 	z.call("tick", func(dt: float) -> void:
@@ -520,10 +525,10 @@ static func _visor(k: Kit, z: Node3D) -> void:
 				host.call("set_flag", "read", true)
 				host.call("toast", "Read", "One mask. No name behind it that the Roll knows. You are given a number, and the door.", 7.0)
 		var q := float(st["t"])
-		var on := 0.10 if q < 0.0 else (0.35 + 0.65 * absf(sin(q * 2.2)))
-		sm.transform = t * Transform3D(Basis.IDENTITY, Vector3(16.7, 0.02, (2.6 if q < 0.0 else 4.0 - 3.0 * absf(sin(q * 1.9)))))
+		var on := 0.30 if q < 0.0 else (0.35 + 0.65 * absf(sin(q * 2.2)))
+		sm.transform = t * Transform3D(Basis.IDENTITY, Vector3(16.7, 0.02, (2.05 if q < 0.0 else 4.0 - 3.0 * absf(sin(q * 1.9)))))
 		scl.position = sm.position + Vector3(0, 1.8, 0)
-		scl.light_energy = on * 1.6
+		scl.light_energy = on * 0.9
 		((z.get("mats") as Object).call("mat", "scan") as ShaderMaterial).set_shader_parameter("k", on))
 	z.call("door", "Visor", t * Transform3D(Basis.IDENTITY, Vector3(16.7, 0, -0.95)), 2.6, 4.4, func(q: Kit) -> void: _white_leaf(q, 1.296, 4.4, -1.0), func(q: Kit) -> void: _white_leaf(q, 1.296, 4.4, 1.0), {"near": 4.0, "when": gate, "speed": 1.4})
 	z.set_meta("visor", t)
@@ -572,6 +577,27 @@ static func _top(k: Kit, z: Node3D) -> void:
 	k.flat("anc", Plan.ngon(24, 4.6, 7.5), H + 3.2, false)
 
 
+## the lamp over a landing: a shallow bowl on an arm out of the wall, white in the old fabric, warm in the Heirs'
+static func _brackets(k: Kit) -> void:
+	for f: Dictionary in climb():
+		if f["name"] == "":
+			continue
+		var warm: bool = f["name"] in ["eye", "robing"]
+		var a: float = (float(f["a1"]) + float(f["a2"])) * 0.5 if f["name"] != "visor" else float(f["a2"]) + deg_to_rad(3.6)
+		var m := "brass.l" if warm else "ancd.l"
+		k.push(Kit.radial(a, float(f["y1"]) + 4.4))
+		k.tube(m, Kit.bend(PackedVector3Array([Vector3(AP + 0.1, 0.55, 0), Vector3(16.4, 1.35, 0), Vector3(16.4, 0.42, 0)]), 0.5, 7), 0.026, 8)
+		k.tube(m, PackedVector3Array([Vector3(AP + 0.1, 1.55, 0), Vector3(16.95, 1.16, 0)]), 0.014, 6)
+		k.push(Transform3D(Basis.IDENTITY, Vector3(16.4, 0.0, 0)))
+		k.lathe("g.bowl" if warm else "g.white", PackedVector2Array([Vector2(0.0, 0.10), Vector2(0.20, 0.115), Vector2(0.38, 0.17), Vector2(0.48, 0.26)]), 32)
+		k.lathe(m, PackedVector2Array([Vector2(0.475, 0.25), Vector2(0.505, 0.26), Vector2(0.505, 0.30), Vector2(0.46, 0.30)]), 32)
+		for j in 3:
+			var b := TAU * j / 3.0
+			k.tube(m, PackedVector3Array([Vector3(cos(b) * 0.02, 0.62, sin(b) * 0.02), Vector3(cos(b) * 0.48, 0.29, sin(b) * 0.48)]), 0.008, 5)
+		k.pop()
+		k.pop()
+
+
 static func _light(z: Node3D) -> void:
 	var am := Color(1.0, 0.76, 0.48)
 	var wh := Color(0.86, 0.94, 1.0)
@@ -586,7 +612,13 @@ static func _light(z: Node3D) -> void:
 			continue
 		var a: float = (float(f["a1"]) + float(f["a2"])) * 0.5
 		var c: Color = am if f["name"] in ["eye", "robing"] else wh
-		z.call("omni", Kit.radial(a, float(f["y1"]) + 4.4) * Vector3(16.4, 0, 0), c, 2.6, 12.0, {"att": 1.1, "fog": 0.8, "shadow": true, "far": 70.0})
+		if f["name"] == "visor":
+			a = float(f["a2"]) + deg_to_rad(3.6)      # (clear of the frames one walks through: over their lintel it burnt a disc, and cut their shadow across the door)
+		z.call("omni", Kit.radial(a, float(f["y1"]) + 4.4) * Vector3(16.4, 0, 0), c, 2.6 if f["name"] != "visor" else 1.7, 12.0, {"att": 1.1, "fog": 0.8, "shadow": true, "cube": true, "size": 0.35, "blur": 1.4, "far": 70.0, "name": "Landing"})
+	# the visor's passage is lit by its own frames, from inside their heads
+	var vf: Dictionary = gate(2)
+	var vt := Kit.radial(float(vf["a1"]) - deg_to_rad(16.5), vf["y1"])
+	z.call("area", vt * Vector3(16.7, 3.80, 2.55), vt.basis * Vector3(0, -1, 0.0001), 2.2, 3.3, wh, 1.5, 7.0, {"att": 1.0, "fog": 0.3, "spec": 0.2, "nogi": true, "far": 70.0, "name": "Frames"})
 	for a: float in [deg_to_rad(112.0), deg_to_rad(68.0)]:
 		z.call("omni", Kit.radial(a, 3.4) * Vector3(17.6, 0, 0), am, 1.6, 10.0, {"att": 1.2, "fog": 0.8})
 	for i in 6:   # under the kerb of the pool

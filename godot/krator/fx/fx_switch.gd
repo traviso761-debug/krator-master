@@ -30,6 +30,7 @@ const NAMES := {
 	"sn_round": "the Sanctum's statues finished round, not left in the 1,900 flat planes they were roughed out in (sanctum/sn_smooth.gd)",
 	"sn_soft": "the Sanctum's soft shadows asked for at twenty-four points, not eight (sanctum.gd _deep)",
 	"sn_full": "the Sanctum's reflections and bounced light at the screen's full size, not half (sanctum.gd _deep)",
+	"sn_atlas": "the Sanctum's shadow maps twice as fine, and room for 148 lamps' of them, not 88 (sanctum.gd _deep)",
 	"sn_depth32": "the Sanctum's lamps: 32 bits of depth in their shadows, not 16 (sanctum.gd _deep)",
 	"sn_own": "the Sanctum: the visitor throws a shadow like anybody else (sanctum.gd _tick_own)",
 	"sn_sorted": "the Sanctum's bounced light: each zone names the lamps that bounce, no more than the engine takes (sn_light.gd choose)",

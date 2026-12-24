@@ -83,6 +83,8 @@ const ROLES := [
 	{"role": "lanterner", "n": 4, "side": "far", "work": "roof.garden", "day": "gardener", "look": "quiet", "labour": 0.5, "tier": "canal_citizen", "cls": "works", "says": "a gardener of the lantern"},
 	{"role": "glasskeeper", "n": 1, "side": "far", "work": "roof.choir", "day": "gardener", "look": "steward", "labour": 0.5, "tier": "canal_citizen", "cls": "works", "says": "the keeper of the mirrors"},
 	{"role": "pensioner", "n": 34, "side": "far", "work": "", "day": "elder", "look": "proxy", "labour": 0.0, "tier": "canal_citizen", "cls": "proxy", "says": "one who has served, and may sit", "age": "elder"},
+	{"role": "writer", "n": 1, "side": "near", "work": "near.letters", "day": "clerk", "look": "clerk", "labour": 0.2, "tier": "archivist", "cls": "register", "says": "the one who writes for those who cannot"},
+	{"role": "cloakkeeper", "n": 1, "side": "near", "work": "near.cloaks", "day": "clerk", "look": "steward", "labour": 0.3, "tier": "canal_citizen", "cls": "works", "says": "the keeper of the cloaks"},
 ]
 const SHOPS := ["shop.provisions", "shop.lamps", "shop.masks", "shop.brushes", "shop.cloth", "shop.clocks"]
 
@@ -1955,6 +1957,10 @@ func describe(c: Dictionary) -> Array:
 				l = "\"There is never anything on them. That is the work.\""
 			"joiner":
 				l = "\"I have made nine pairs. They only ever ask for the one.\""
+			"writer":
+				l = "\"What did you lose? Slowly. I have to put it in their words.\""
+			"cloakkeeper":
+				l = "\"Keep the check in your left hand. They will want to see the right one.\""
 			"surgeon":
 				l = "\"They ask us to stop at the elbow. Then they come back.\""
 			"kin":

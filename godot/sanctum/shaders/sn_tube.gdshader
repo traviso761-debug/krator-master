@@ -1,6 +1,6 @@
 shader_type spatial;
 render_mode cull_back, diffuse_burley, specular_schlick_ggx;
-// A PNEUMATIC MAIN: burnished brass, a glass length every few metres, and the petitions going by inside as sparks of lamp light. The
+// A PNEUMATIC MAIN: brushed brass, a glass length every few metres, and the petitions going by inside as sparks of lamp light. The
 // glass is a dark hollow with a bright rim, not a pale pipe: what one sees is the edge of it, a line of the room on it, and the spark.
 // UV from sn_kit.tube: y is metres along the pipe (falling), x metres round it.
 uniform sampler2D alb : source_color, filter_linear_mipmap_anisotropic, repeat_enable;
@@ -22,8 +22,12 @@ void fragment() {
 	float w = fwidth(s) + 1e-4;
 	float g = smoothstep(0.0, w, m - ring) * (1.0 - smoothstep(0.0, w, m - glass + ring));
 	float collar = smoothstep(0.0, w, m + 1e-3) * (1.0 - smoothstep(0.0, w, m - ring)) + smoothstep(0.0, w, m - glass + ring) * (1.0 - smoothstep(0.0, w, m - glass));
-	vec3 a = texture(alb, UV / tile).rgb;
-	float r = texture(rgh, UV / tile).r;
+	// (brushed, along the pipe, by somebody who does it every week: the sheet's own stains read as rust, and nothing rusts in this house)
+	vec3 a = mix(textureLod(alb, vec2(0.5), 12.0).rgb, texture(alb, UV / tile).rgb, 0.22) * vec3(1.22, 1.24, 1.30);
+	float br = h1(floor(UV.x * 900.0)) - 0.5;
+	float bw = smoothstep(0.55, 0.12, fwidth(UV.x) * 900.0);
+	a *= 1.0 + 0.10 * br * bw;
+	float r = mix(0.36, texture(rgh, UV / tile).r, 0.25) + 0.06 * br * bw;
 	float t = TIME * speed;
 	float k = floor((s - t) / gap);
 	float at = (s - t) - (k + 0.2 + 0.6 * h1(k)) * gap;

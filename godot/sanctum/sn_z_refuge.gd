@@ -281,8 +281,9 @@ static func _hand(k: Kit, m: float, key := "mask", joint := "brass") -> void:
 	k.pop()
 
 
-## what the bays send the table, and it sends them: five runs of cable under glass, let into the ring; at the brink they come out, go
-## down the steps in three hoses, and in under the couch
+## what the bays send the table, and it sends them: five runs of cable under glass, let into the ring, down both steps and on through the
+## floor of the pit to the foot of the couch. (Below the brink they lay loose, three hoses each, across the one floor in the building
+## where somebody walks with a knife)
 static func _feeds(k: Kit) -> void:
 	for j in 6:
 		if j == 1:
@@ -290,19 +291,29 @@ static func _feeds(k: Kit) -> void:
 		var a := deg_to_rad(30.0 + 60.0 * j)
 		k.push(Transform3D(Basis(Vector3.UP, atan2(-cos(a), -sin(a))), Vector3.ZERO))       # (-z is out, to the bay)
 		var fz := -AP + 0.1      # (where the bay's own floor begins)
-		k.bx("cab", -0.24, 0.0, fz, 0.24, 0.003, -7.12, 0.0, "bnsew")
-		k.bx("glass", -0.27, 0.0, fz, 0.27, 0.007, -7.12, 0.0, "bnsew")
-		for s: float in [-1.0, 1.0]:
-			k.bx("anc", minf(s * 0.25, s * 0.33), 0.0, fz, maxf(s * 0.25, s * 0.33), 0.009, -7.10, 0.0, "bs")
-		for q in 5:
-			k.bx("anc", -0.33, 0.0, -AP + 0.9 + 1.0 * q, 0.33, 0.009, -AP + 0.98 + 1.0 * q, 0.0, "b")
-		k.bx("anc", -0.40, 0.0, -7.32, 0.40, 0.17, -7.03, 0.03, "b")
-		for q in 3:
-			var x := -0.2 + 0.2 * q
-			k.tube("cab", Kit.bend(PackedVector3Array([Vector3(x, 0.09, -7.10), Vector3(x, 0.09, -6.90), Vector3(x, -0.30, -6.20), Vector3(x * 0.9, -0.297, -3.2), Vector3(x * 0.6, -0.294, -1.60)]), 0.16, 3), 0.032 if q != 1 else 0.045, 7)
-		k.bx("ancd", -0.21, -0.338, -1.80, 0.21, -0.232, -1.70, 0.012, "")      # (the socket in the step's side)
-		for zz: float in [-5.4, -4.0, -2.6]:
-			k.bx("anc", -0.30, -0.34, zz - 0.04, 0.30, -0.255, zz + 0.04, 0.012, "b")
+		var z1 := -8.2 * 0.8660254       # the edges of the two steps
+		var z2 := -7.75 * 0.8660254
+		for q: Array in [[0.0, fz, z1], [-0.17, z1, z2], [-0.34, z2, -1.74]]:      # [the floor it lies in, from, to]
+			var y: float = q[0]
+			var a0: float = q[1]
+			var a1: float = q[2]
+			k.bx("cab", -0.24, y, a0, 0.24, y + 0.003, a1, 0.0, "bnsew")
+			k.bx("glass", -0.27, y, a0, 0.27, y + 0.007, a1, 0.0, "bnsew")
+			for s: float in [-1.0, 1.0]:
+				k.bx("anc", minf(s * 0.25, s * 0.33), y, a0, maxf(s * 0.25, s * 0.33), y + 0.009, a1, 0.0, "bns")
+			var n := maxi(1, roundi((a1 - a0) / 1.0))
+			for i in range(1, n):
+				var zz := lerpf(a0, a1, float(i) / n)
+				k.bx("anc", -0.33, y, zz - 0.04, 0.33, y + 0.009, zz + 0.04, 0.0, "b")
+		for q: Array in [[z1, 0.0], [z2, -0.17]]:      # down the faces of the steps, a white lip over each
+			var zf: float = q[0]
+			var y: float = q[1]
+			k.bx("cab", -0.24, y - 0.17, zf, 0.24, y, zf + 0.006, 0.0, "tbnew")
+			k.bx("glass", -0.27, y - 0.17, zf, 0.27, y, zf + 0.010, 0.0, "tbnew")
+			for s: float in [-1.0, 1.0]:
+				k.bx("anc", minf(s * 0.25, s * 0.33), y - 0.17, zf, maxf(s * 0.25, s * 0.33), y, zf + 0.012, 0.0, "tbn")
+			k.bx("anc", -0.33, y - 0.012, zf - 0.03, 0.33, y + 0.010, zf + 0.014, 0.0, "b")
+		k.bx("ancd", -0.36, -0.34, -1.78, 0.36, -0.245, -1.66, 0.012, "b")      # (the socket in the side of the step)
 		k.pop()
 
 
@@ -617,10 +628,13 @@ static func _light(z: Node3D) -> void:
 			z.call("area", t * Vector3(0, G + 0.10, -1.45), t.basis * Vector3(0, 0.72, -0.69), 10.8, 0.12, Color(0.62, 0.96, 0.88), 1.6, 4.2, {"fog": 0.0, "spec": 0.0, "name": "Behind"})
 		elif j in [0, 2, 5]:
 			for x: float in [-3.6, 3.6]:
-				z.call("omni", t * Vector3(x, G + 2.05, -2.85), Color(1.0, 0.78, 0.50), 0.42, 5.0, {"att": 1.0, "fog": 0.2, "spec": 0.3})
+				z.call("omni", t * Vector3(x, G + 2.05, -2.75), Color(1.0, 0.78, 0.50), 0.95, 6.5, {"att": 0.9, "fog": 0.2, "spec": 0.15})
 		var e: float = [0.10, 0.0, 0.10, 0.22, 0.30, 0.42][j]
 		if e > 0.0:
 			z.call("omni", t * Vector3(0, 3.5, -1.5), w, e, 5.0, {"att": 1.0, "fog": 0.2, "spec": 0.4})
+	# ... and what so much light on so pale a floor throws back at the room: the galleries' edges, the walls between, the steps of the
+	# ceiling. It says that they are there and no more
+	z.call("omni", C + Vector3(0, 0.9, 0), Color(0.80, 0.95, 0.93), 0.75, 20.0, {"att": 0.35, "fog": 0.0, "spec": 0.0, "nogi": true, "name": "Room"})
 	for j in 3:
 		z.call("omni", Vector3(0, 3.1, -1.2 - 2.4 * j), w, 0.6, 5.0, {"att": 1.0, "fog": 0.5})
 	z.call("bounce", C + Vector3(0, H * 0.5, 2.15), Vector3(36.0, H + 3.0, 36.3), {"interior": true, "energy": 1.0, "prop": 0.6})

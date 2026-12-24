@@ -1075,11 +1075,19 @@ func _exit_tree() -> void:
 
 ## how finely the lamps' shadow maps measure depth. A lamp that stands for the sun stands 150 m off, and at that distance one step of the
 ## engine's 16 bits is several metres: walls shadow themselves in blocks, and a window's light arrives with pieces cut out of it along
-## ruled lines. 32 bits end that (they cost the shadow atlas twice its memory: 64 MB at 4096)
+## ruled lines. 32 bits end that. And how fine the maps are: a sun covers fourteen metres of window, and in the engine's own atlas its map is
+## 1,024 points wide at best, so the edges of every patch of sunlight had teeth. At 8192 it is 2,048, and any other lamp's twice what it was
+## (four places of 2048, thirty-two of 1024, sixty-four of 512; 256 MB, against the 32 the engine takes unasked)
 func _deep(on: bool, calm: bool, soft: bool, full: bool) -> void:
 	var vp := get_viewport()
 	if vp != null:
 		vp.positional_shadow_atlas_16_bits = not on
+		var fine := on and KFxSwitch.on("sn_atlas")
+		vp.positional_shadow_atlas_size = 8192 if fine else 4096
+		vp.positional_shadow_atlas_quad_0 = Viewport.SHADOW_ATLAS_QUADRANT_SUBDIV_4
+		vp.positional_shadow_atlas_quad_1 = Viewport.SHADOW_ATLAS_QUADRANT_SUBDIV_16 if fine else Viewport.SHADOW_ATLAS_QUADRANT_SUBDIV_4
+		vp.positional_shadow_atlas_quad_2 = Viewport.SHADOW_ATLAS_QUADRANT_SUBDIV_16
+		vp.positional_shadow_atlas_quad_3 = Viewport.SHADOW_ATLAS_QUADRANT_SUBDIV_64
 	# (and what of a stone's grain falls between two pixels goes into its roughness, four times as readily as the engine's default: a
 	# honed wall seen from thirty metres glittered like foil)
 	RenderingServer.screen_space_roughness_limiter_set_active(true, 1.0 if calm else 0.25, 0.40 if calm else 0.18)

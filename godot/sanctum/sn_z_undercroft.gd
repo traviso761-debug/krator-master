@@ -27,12 +27,17 @@ const UP := 3.0           # the level of the hall before it, which is the landin
 const CUT0 := -93.6       # the Cut climbs from here ...
 const CUT1 := -131.2      # ... to here, one in twelve and a half
 const GRADE := UP / (CUT0 - CUT1)
+const CUT_W := [2.2, 1.92, 1.52, 1.22]                    # half as wide as it is, from frame to frame (the frames themselves stand 12 cm inside) ...
+const CUT_H := [7.0, 5.72, 4.32, 3.12]                    # ... and as high ...
+const CUT_Z := [-93.6, -96.0, -102.0, -108.0, -130.563]   # ... and where each begins
 const KEYS := ["cream", "gilt", "dark", "ash", "ashd", "bas", "blk", "brz", "brzb", "brass", "verd", "iron", "f.flag", "f.court", "g.warm", "g.neph", "g.cyan", "g.day", "anc", "ancd", "conc", "moss", "cab", "woods", "cel", "dam", "velv", "mask", "obs", "blkc", "g.lamp", "parch"]
 
 
 static func materials(mats: Object) -> void:
 	var w := (((mats.call("spec", "water") as Dictionary)["mat"]) as ShaderMaterial).duplicate() as ShaderMaterial
 	w.set_shader_parameter("drop", Vector4(2.6, 150.0 + PLZ + 4.2, 5.0, 0.10))
+	# the Sleeper's stone: the light on it is the hall's own, and no lamp of its own to turn down. In the walls' cream it was burnt white from brow to chin
+	mats.call("add", "sleep", {"lib": "stone.marble.ashlar", "tile": 5.0, "tint": "b59f7e", "macro_k": 0.5, "rough_add": 0.10, "calm": 0.8, "nscale": 0.12, "gain": 0.62})
 	mats.call("add", "sleepw", {"mat": w, "gi": Color(0.02, 0.03, 0.03), "cast": false})
 	mats.call("add", "sign.post", {"mat": preload("res://krator/kscript_plaques.gd").eternian_plaque_mat(["letter", "up"], "h", "heir"), "gi": Color(0.10, 0.09, 0.06), "cast": false})
 
@@ -141,12 +146,20 @@ static func _forest(k: Kit) -> void:
 		for x: float in [-38.5, -24.5, -10.5, 10.5, 24.5, 38.5]:
 			k.put("croft_pier", k.at(Vector3(x, 0, -7.0 - GRID * i)))
 	# over the piers, and the slots between: a dark lid, open where the shaft comes down
+	# (its mouth steps in three times, in the dark stone: a bare hole's lit far wall ended in a ruled line across the light)
+	for r: Array in [[-HX, HZ, -4.55, 0.0], [4.55, HZ, HX, 0.0], [-4.55, PLZ + 4.55, 4.55, 0.0], [-4.55, HZ, 4.55, PLZ - 4.55]]:
+		k.flat("dark", Plan.rect(r[0], r[1], r[2], r[3]), TOP - 1.8, false)
+	for j in 3:
+		var e := 4.55 - 0.35 * j
+		var y := TOP - 1.8 + 0.9 * j
+		for q: Array in [[Vector2(-e, PLZ + e), Vector2(e, PLZ + e)], [Vector2(-e, PLZ - e), Vector2(e, PLZ - e)], [Vector2(-e, PLZ + e), Vector2(-e, PLZ - e)], [Vector2(e, PLZ + e), Vector2(e, PLZ - e)]]:
+			k.wall("dark", q[0], q[1], 0.5, y, y + 0.9, [], {"at": Vector2(0, PLZ), "solid": false})
+		var i2 := e - 0.35
+		k.band("dark", PackedVector2Array([Vector2(-e, PLZ - e), Vector2(e, PLZ - e), Vector2(e, PLZ + e), Vector2(-e, PLZ + e)]), PackedVector2Array([Vector2(-i2, PLZ - i2), Vector2(i2, PLZ - i2), Vector2(i2, PLZ + i2), Vector2(-i2, PLZ + i2)]), y + 0.9, false)
 	var a := PLZ + 3.5
 	var b := PLZ - 3.5
-	for r: Array in [[-HX, HZ, -3.5, 0.0], [3.5, HZ, HX, 0.0], [-3.5, a, 3.5, 0.0], [-3.5, HZ, 3.5, b]]:
-		k.flat("dark", Plan.rect(r[0], r[1], r[2], r[3]), TOP - 1.8, false)
 	for q: Array in [[Vector2(-3.5, a), Vector2(3.5, a)], [Vector2(-3.5, b), Vector2(3.5, b)], [Vector2(-3.5, a), Vector2(-3.5, b)], [Vector2(3.5, a), Vector2(3.5, b)]]:
-		k.wall("ash", q[0], q[1], 0.6, TOP - 1.8, 58.0, [], {"at": Vector2(0, PLZ), "solid": false, "back": true})
+		k.wall("ash", q[0], q[1], 0.6, TOP + 0.9, 58.0, [], {"at": Vector2(0, PLZ), "solid": false, "back": true})
 	k.flat("g.day", Plan.rect(-3.5, b, 3.5, a), 57.9, false)
 	# its walls: south, where one comes in, and the two sides
 	k.wall("dark", Vector2(-HX, 0), Vector2(HX, 0), 1.0, -2.0, TOP, [{"s": HX, "w": 5.0, "y": UP, "h": 5.0}, {"s": HX, "w": 3.2, "y": 0.0, "h": 1.7, "shut": true, "nosill": true, "fill": "bas", "fill_d": 0.95, "metres": true}],
@@ -202,11 +215,20 @@ static func _way(k: Kit, z: Node3D) -> void:
 		k.pop()
 	k.flat("sleepw", pool, -0.55)
 	k.push(Transform3D(Basis(Vector3.RIGHT, deg_to_rad(-54.0)), Vector3(0, 1.05, PLZ + 1.0)))
-	Parts.face(k, "cream", 3.35, 3.3, 56, 80)
-	for s: float in [-1.0, 1.0]:   # the cap that frames it, in three steps each side
-		k.bx("verd", minf(s * 2.75, s * 3.5), -2.6, -3.2, maxf(s * 2.75, s * 3.5), 4.3, 0.35, 0.05, "")
-		k.bx("verd", minf(s * 3.5, s * 4.0), -1.7, -3.2, maxf(s * 3.5, s * 4.0), 3.6, -0.35, 0.05, "")
-	k.bx("verd", -2.76, -2.6, -3.15, 2.76, 3.8, -2.9, 0.0, "")      # (and its back, which the way home looks at)
+	Parts.face(k, "sleep", 3.35, 3.3, 56, 80)
+	for s: float in [-1.0, 1.0]:   # the cap that frames it, in three steps each side (cut away under the water, or its corner came out under the causeway)
+		k.bx("verd", minf(s * 2.75, s * 3.5), -0.9, -2.75, maxf(s * 2.75, s * 3.5), 4.3, 0.35, 0.05, "")
+		k.bx("verd", minf(s * 2.75, s * 3.5), -2.6, -1.5, maxf(s * 2.75, s * 3.5), -0.9, 0.35, 0.05, "")
+		k.bx("verd", minf(s * 3.5, s * 4.0), -0.9, -2.70, maxf(s * 3.5, s * 4.0), 3.6, -0.35, 0.05, "")
+		k.bx("verd", minf(s * 3.5, s * 4.0), -1.7, -1.9, maxf(s * 3.5, s * 4.0), -0.9, -0.35, 0.05, "")
+		# an ear on either side of the cap, as long as such ears are: from the water it was a pile of steps and not a head
+		k.push(Transform3D(Basis(Vector3(0, 0, -s), Vector3.UP, Vector3(s, 0, 0)), Vector3(s * 4.0, 0.60, -1.25)))      # (x: toward the back of the head, times s)
+		k.bx("sleep", minf(-s * 0.36, s * 0.58), -1.35, -0.06, maxf(-s * 0.36, s * 0.58), 1.05, 0.06, 0.05, "n")
+		k.tube("sleep", Kit.bend(PackedVector3Array([Vector3(-s * 0.30, -0.35, 0.12), Vector3(-s * 0.34, 0.75, 0.14), Vector3(s * 0.10, 1.12, 0.18), Vector3(s * 0.62, 0.92, 0.16), Vector3(s * 0.66, 0.10, 0.14), Vector3(s * 0.36, -0.72, 0.12)]), 0.34, 5), 0.155, 9, true)
+		k.tube("sleep", Kit.bend(PackedVector3Array([Vector3(s * 0.05, 0.62, 0.10), Vector3(s * 0.36, 0.50, 0.12), Vector3(s * 0.34, -0.10, 0.12), Vector3(s * 0.02, -0.42, 0.10)]), 0.22, 5), 0.085, 8, true)
+		k.tube("sleep", PackedVector3Array([Vector3(s * 0.16, -0.60, 0.10), Vector3(s * 0.20, -1.10, 0.14), Vector3(s * 0.16, -1.52, 0.12)]), [0.17, 0.25, 0.16], 10, true)
+		k.pop()
+	k.bx("verd", -2.76, -0.5, -2.70, 2.76, 3.8, -2.45, 0.0, "")      # (and its back, which the way home looks at)
 	for q: Array in [[2.9, 3.75, 4.9, 0.95], [2.3, 4.9, 5.9, 0.55], [1.6, 5.9, 6.8, 0.15], [0.8, 6.8, 7.6, -0.25]]:
 		k.bx("verd", -float(q[0]), q[1], -2.8, q[0], q[2], q[3], 0.06, "")
 		k.bx("gilt", -float(q[0]) - 0.02, float(q[1]) + 0.12, -2.0, float(q[0]) + 0.02, float(q[1]) + 0.24, float(q[3]) + 0.03, 0.0, "")
@@ -226,6 +248,22 @@ static func _way(k: Kit, z: Node3D) -> void:
 			continue
 		for s: float in [-1.0, 1.0]:
 			k.put("bollard", k.at(Vector3(s * 4.3, 0.34, zz)))
+	# ... and a chain from each to the next, open where the steps go down
+	var ch := k.part("chain", 0.0)
+	for j in 44:
+		var a := Vector3(0, _sag(j / 44.0), 6.9 * (j / 44.0 - 0.5))
+		var b := Vector3(0, _sag((j + 1) / 44.0), 6.9 * ((j + 1) / 44.0 - 0.5))
+		ch.tube("brass", PackedVector3Array([a.lerp(b, 0.10), b.lerp(a, 0.10)]), 0.010, 4)
+		ch.tube("brass", PackedVector3Array([a.lerp(b, -0.09), a.lerp(b, 0.12)]), 0.019, 5, true)
+	for i in range(0, 12):
+		var z0 := -3.5 - GRID * 0.5 * i
+		var z1 := z0 - GRID * 0.5
+		if absf(z0 - PLZ) < 9.0 or absf(z1 - PLZ) < 9.0:
+			continue
+		for s: float in [-1.0, 1.0]:
+			if STEPS.any(func(q: Array) -> bool: return float(q[0]) == s and float(q[1]) < z0 and float(q[1]) > z1):
+				continue
+			k.put("chain", k.at(Vector3(s * 4.3, 1.19, (z0 + z1) * 0.5)))
 	# the mains: three a side over the causeway's edge, yoked to the piers
 	for s: float in [-1.0, 1.0]:
 		for j in 3:
@@ -236,9 +274,15 @@ static func _way(k: Kit, z: Node3D) -> void:
 		for i in 6:
 			var zz := -7.0 - GRID * i
 			for dz: float in [-1.5, 1.5]:
-				k.bx("iron", minf(s * 6.5, s * 8.6), 6.15, zz + dz - 0.12, maxf(s * 6.5, s * 8.6), 6.35, zz + dz + 0.12, 0.02)
+				k.bx("iron", minf(s * 6.5, s * 9.3), 6.15, zz + dz - 0.12, maxf(s * 6.5, s * 9.3), 6.35, zz + dz + 0.12, 0.02)
 				k.bx("iron", minf(s * 6.5, s * 6.72), 6.35, zz + dz - 0.12, maxf(s * 6.5, s * 6.72), 9.7, zz + dz + 0.12, 0.02)
-				k.bx("iron", minf(s * 6.5, s * 8.6), 9.7, zz + dz - 0.12, maxf(s * 6.5, s * 8.6), 9.9, zz + dz + 0.12, 0.02)
+				k.bx("iron", minf(s * 6.5, s * 9.3), 9.7, zz + dz - 0.12, maxf(s * 6.5, s * 9.3), 9.9, zz + dz + 0.12, 0.02)
+				for y: float in [6.25, 9.8]:      # (they ended two feet short of the pier, and held up six pipes from there)
+					k.bx("iron", minf(s * 9.12, s * 9.26), y - 0.30, zz + dz - 0.26, maxf(s * 9.12, s * 9.26), y + 0.30, zz + dz + 0.26, 0.02, "e" if s > 0.0 else "w")
+
+
+static func _sag(t: float) -> float:
+	return -0.24 * 4.0 * t * (1.0 - t)
 
 
 ## a flight through the kerb down to a stage a hand over the water, and from the stage's end another down into it
@@ -538,28 +582,59 @@ static func _stalk(k: Kit) -> void:
 		k.sol_box(x - 0.7, -1.8, HZ + 0.6, x + 0.7, 8.0, HZ + 1.2)
 		var live := i in [3, 9, 10]
 		k.bx("g.cyan" if live else "ancd", x - 0.05, 1.0, HZ + 1.2, x + 0.05, 15.0 + 3.0 * (i % 3), HZ + 1.23, 0.0, "n")
-	# the Cut: everything in it leans with its floor
+	# THE CUT: everything in it leans with its floor. It comes in as high and as wide as the way through the stalk, and three frames, one inside
+	# the other, bring it down to a door's measure: 2.2 m by 3 for its last 22, so that what comes after it is high. (It was a comfortable
+	# corridor 4.4 m by 7 all the way, and the shaft at its end was one more large room)
 	k.sol_box(-2.4, -1.0, CUT0, 2.4, 0.0, HZ + 1.0)
 	k.sol_hull(PackedVector3Array([Vector3(-2.4, 0, CUT0), Vector3(2.4, 0, CUT0), Vector3(-2.4, UP, CUT1), Vector3(2.4, UP, CUT1), Vector3(-2.4, -1, CUT0), Vector3(2.4, -1, CUT0), Vector3(-2.4, -1, CUT1), Vector3(2.4, -1, CUT1)]))
-	for s: float in [-1.0, 1.0]:
-		k.sol_box(minf(s * 2.2, s * 2.8), -1.0, CUT1, maxf(s * 2.2, s * 2.8), 10.0, CUT0)
+	for j in 4:      # (what stops one: the frames' own inner line, all along)
+		var w: float = CUT_W[j] - (0.12 if j > 0 else 0.0)
+		var h: float = CUT_H[j] - (0.12 if j > 0 else 0.0)
+		var z0: float = CUT_Z[j]
+		var z1: float = CUT_Z[j + 1]
+		for s: float in [-1.0, 1.0]:
+			k.sol_box(minf(s * w, s * 2.8), -1.0, z1, maxf(s * w, s * 2.8), 10.6, z0)
+		k.sol_hull(PackedVector3Array([Vector3(-2.8, h + rise(z0), z0), Vector3(2.8, h + rise(z0), z0), Vector3(-2.8, h + rise(z1), z1), Vector3(2.8, h + rise(z1), z1),
+			Vector3(-2.8, 10.7, z0), Vector3(2.8, 10.7, z0), Vector3(-2.8, 10.7, z1), Vector3(2.8, 10.7, z1)]))
 	k.push(Transform3D(Basis(Vector3(1, 0, 0), Vector3(0, 1, 0), Vector3(0, -GRADE, 1)), Vector3(0, GRADE * CUT0, 0)))
-	k.flat("f.flag", Plan.rect(-2.2, CUT1, 2.2, CUT0), 0.0)
-	k.flat("anc", Plan.rect(-2.2, CUT1, 2.2, CUT0), 7.0, false)
-	for i in 6:      # a band of basalt from rib to rib, for the foot
-		k.bx("bas", -2.08, 0.0, HZ - 4.6 - 6.0 * i - 0.22, 2.08, 0.008, HZ - 4.6 - 6.0 * i + 0.22, 0.0, "bew")
-	for s: float in [-1.0, 1.0]:
-		k.wall("anc", Vector2(s * 2.2, HZ - 1.6), Vector2(s * 2.2, -130.563), 0.6, 0.0, 7.0, [], {"at": Vector2(0, -110), "solid": false})      # (where the Throat's wall begins)
-		var bk := "e" if s > 0.0 else "w"
-		k.bx("ancd", minf(s * 2.2, s * 2.08), 0.0, -130.563, maxf(s * 2.2, s * 2.08), 0.30, HZ - 1.6, 0.02, "b" + bk)
-		for i in 6:
-			var zz := HZ - 4.6 - 6.0 * i
-			k.bx("anc", minf(s * 2.2, s * 1.98), 0.0, zz - 0.6, maxf(s * 2.2, s * 1.98), 7.0, zz + 0.6, 0.05, "tb" + bk)
-			k.bx("g.cyan" if (i == 1 and s < 0) or (i == 4 and s > 0) else "obs", minf(s * 1.98, s * 1.96), 1.0, zz - 0.03, maxf(s * 1.98, s * 1.96), 6.2, zz + 0.03, 0.0)
-			# a lamp at its foot: this is a slope in the dark, and one looks where one treads
-			k.bx("ancd", minf(s * 1.98, s * 1.89), 0.40, zz - 0.42, maxf(s * 1.98, s * 1.89), 0.46, zz + 0.42, 0.01, bk)
-			k.bx("g.warm", minf(s * 1.98, s * 1.965), 0.33, zz - 0.36, maxf(s * 1.98, s * 1.965), 0.395, zz + 0.36, 0.0, "tns" + bk)
-		k.bx("g.warm", minf(s * 2.2, s * 2.12), 6.75, -131.0, maxf(s * 2.2, s * 2.12), 6.85, HZ - 2.0, 0.0, bk)
+	k.flat("f.flag", Plan.rect(-2.2, CUT_Z[3], 2.2, CUT0), 0.0)
+	k.flat("f.flag", Plan.rect(-1.24, CUT1, 1.24, CUT_Z[3]), 0.0)
+	for j in 4:
+		var w: float = CUT_W[j]
+		var h: float = CUT_H[j]
+		var z0: float = CUT_Z[j]
+		var z1: float = CUT_Z[j + 1]
+		k.flat("anc", Plan.rect(-w, z1, w, z0), h, false)
+		for s: float in [-1.0, 1.0]:
+			k.wall("anc", Vector2(s * w, z0), Vector2(s * w, z1), 0.6, 0.0, h, [], {"at": Vector2(0, -110), "solid": false})      # (where the Throat's wall begins)
+			k.bx("ancd", minf(s * w, s * (w - 0.12)), 0.0, z1, maxf(s * w, s * (w - 0.12)), 0.30, z0, 0.0, "bns" + ("e" if s > 0.0 else "w"))
+		if j == 0:
+			for s: float in [-1.0, 1.0]:
+				k.bx("g.warm", minf(s * 2.2, s * 2.12), 6.75, z1, maxf(s * 2.2, s * 2.12), 6.85, z0, 0.0, "ns" + ("e" if s > 0.0 else "w"))
+			continue
+		# the front of the next frame, with a dark line let into it round the way through; in the last, the line is alive
+		var u := w - 0.12
+		var v := h - 0.12
+		var pw: float = CUT_W[j - 1]
+		var ph: float = CUT_H[j - 1]
+		for s: float in [-1.0, 1.0]:
+			k.quad("anc", Vector3(minf(s * u, s * pw), 0, z0), Vector3(maxf(s * u, s * pw), 0, z0), Vector3(maxf(s * u, s * pw), ph, z0), Vector3(minf(s * u, s * pw), ph, z0), Vector3.BACK)
+			k.bx("g.cyan" if j == 3 else "obs", minf(s * (u + 0.12), s * (u + 0.15)), 0.34, z0, maxf(s * (u + 0.12), s * (u + 0.15)), v + 0.15, z0 + 0.012, 0.0, "n")
+		k.quad("anc", Vector3(-u, v, z0), Vector3(u, v, z0), Vector3(u, ph, z0), Vector3(-u, ph, z0), Vector3.BACK)
+		k.bx("g.cyan" if j == 3 else "obs", -u - 0.12, v + 0.12, z0, u + 0.12, v + 0.15, z0 + 0.012, 0.0, "nwe")
+	for i in 6:      # a band of basalt from side to side, for the foot; and over it a rib, with a lamp at each foot: a slope in the dark, and one looks where one treads
+		var zz := HZ - 4.6 - 6.0 * i
+		var j := mini(i + 1, 3)
+		var u: float = CUT_W[j] - 0.12
+		var v: float = CUT_H[j] - 0.12
+		k.bx("bas", -u, 0.0, zz - 0.22, u, 0.008, zz + 0.22, 0.0, "bew")
+		k.bx("anc", -u, v, zz - 0.6, u, CUT_H[j], zz + 0.6, 0.0, "tew" + ("s" if i < 3 else ""))
+		for s: float in [-1.0, 1.0]:
+			var bk := "e" if s > 0.0 else "w"
+			k.bx("anc", minf(s * CUT_W[j], s * u), 0.0, zz - 0.6, maxf(s * CUT_W[j], s * u), v, zz + 0.6, 0.0, "tb" + bk + ("s" if i < 3 else ""))
+			k.bx("g.cyan" if i == 4 and s > 0.0 else "obs", minf(s * u, s * (u - 0.012)), 0.9, zz - 0.02, maxf(s * u, s * (u - 0.012)), v - 0.3, zz + 0.02, 0.0, bk)
+			k.bx("ancd", minf(s * u, s * (u - 0.08)), 0.40, zz - 0.42, maxf(s * u, s * (u - 0.08)), 0.46, zz + 0.42, 0.01, bk)
+			k.bx("g.warm", minf(s * u, s * (u - 0.015)), 0.33, zz - 0.36, maxf(s * u, s * (u - 0.015)), 0.395, zz + 0.36, 0.0, "tns" + bk)
 	k.pop()
 
 
@@ -584,12 +659,12 @@ static func _light(z: Node3D) -> void:
 		z.call("omni", Vector3(q[0], 2.6, float(q[1]) + 1.0), Color(0.45, 1.0, 0.66), 0.5, 7.0, {"att": 1.2, "fog": 1.0})
 	for x: float in [-21.0, 21.0, 28.0]:
 		z.call("omni", Vector3(x, 8.0, HZ + 2.4), Color(0.15, 0.82, 0.95), 0.9, 13.0, {"att": 1.1, "fog": 1.0})
-	for i in 3:
-		z.call("omni", Vector3(0, 5.6 + rise(-100.0 - 11.0 * i), -100.0 - 11.0 * i), am, 0.5, 9.0, {"fog": 0.6})
+	for q: Array in [[-94.6, 5.4, 0.5, 9.0], [-105.0, 3.2, 0.22, 7.0], [-118.0, 2.4, 0.16, 7.0]]:
+		z.call("omni", Vector3(0, float(q[1]) + rise(q[0]), q[0]), am, q[2], q[3], {"fog": 0.4, "spec": 0.0})
 	for i in 6:
 		var zz := HZ - 4.6 - 6.0 * i
 		for s: float in [-1.0, 1.0]:
-			z.call("omni", Vector3(s * 1.66, 0.34 + rise(zz), zz), am, 0.55, 3.8, {"att": 1.1, "spec": 0.25, "fog": 0.3, "far": 60.0, "nogi": true, "name": "RibFoot"})
+			z.call("omni", Vector3(s * (float(CUT_W[mini(i + 1, 3)]) - 0.44), 0.34 + rise(zz), zz), am, 0.55 if i < 2 else 0.40, 3.8, {"att": 1.1, "spec": 0.25, "fog": 0.3, "far": 60.0, "nogi": true, "name": "RibFoot"})
 	# the sparks in the mains: four lamps that run with them
 	var run: Array = []
 	for i in 4:

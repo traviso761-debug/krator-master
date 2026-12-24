@@ -10,6 +10,7 @@ uniform float tile = 2.6;
 uniform float plate = 1.25;                     // metres
 uniform float rough = 0.34;
 uniform float metal = 0.82;
+uniform float seam_k = 1.0;                     // 1 plates with a gap round them, 0 one casting
 varying vec3 p;
 varying vec3 wn;
 
@@ -34,12 +35,12 @@ void fragment() {
 	float seam = smoothstep(0.5 - 0.016 - wy, 0.5 - 0.004, fy);
 	float per = length(p.xz) * 6.2831853 / n;
 	seam = max(seam, smoothstep(0.5 - 0.020 / max(per, 0.2) - 0.012, 0.5, fx) * step(0.7, length(p.xz)));
-	seam *= clamp(1.0 - wy * 3.0, 0.0, 1.0);
+	seam *= clamp(1.0 - wy * 3.0, 0.0, 1.0) * seam_k;
 	float id = fract(sin(floor(row) * 12.98 + floor(col) * 78.23) * 43758.5);
 	float under = clamp(-normalize(wn).y * 0.6 + 0.12, 0.0, 1.0);
-	vec3 c = tint * mix(0.80, 1.14, l) * mix(0.88, 1.10, id);
+	vec3 c = tint * mix(0.80, 1.14, l) * mix(1.0, mix(0.88, 1.10, id), seam_k);
 	ALBEDO = mix(c, low, clamp(seam * 0.75 + under * 0.55, 0.0, 0.9));
 	METALLIC = metal;
-	ROUGHNESS = clamp(rough * mix(0.75, 1.35, r) + 0.10 * id + seam * 0.25, 0.08, 1.0);
+	ROUGHNESS = clamp(rough * mix(0.75, 1.35, r) + 0.10 * id * seam_k + seam * 0.25, 0.08, 1.0);
 	SPECULAR = 0.5;
 }

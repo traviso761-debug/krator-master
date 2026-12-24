@@ -23,7 +23,7 @@ const FACES := [30.0, 90.0, 150.0, 210.0, 270.0, 330.0]    # 1: the Roll; 3: the
 const LIFT_A := -2.0943951    # the cage's corner: between the faces 3 and 4
 const LIFT_R := 25.9
 const STOPS := [[75.0, "the Hanging Farms", -1], [105.0, "the Refuge", 1], [135.0, "the Forum", -1], [255.0, "the Gold Houses", 1], [285.0, "the Ancestors' Gallery", 1], [315.0, "the Long Quiet", 1], [345.0, "the Lantern", 1]]
-const KEYS := ["gr.brz", "brass.l", "gr.iron", "gr.ancd", "gr.gilt", "gr.anc", "cream", "ash", "ashd", "sand", "dark", "blk", "bas", "brz", "brzb", "brass", "gilt", "iron", "verd", "scale", "anc", "ancd", "cer", "cel", "neph", "dam", "velv", "musl", "wood", "carve", "alab", "obs", "cal",
+const KEYS := ["gr.brz", "brass.l", "gr.iron", "gr.ancd", "gr.gilt", "gr.anc", "cream", "ash", "ashd", "sand", "dark", "blk", "bas", "brz", "brzb", "brass", "gilt", "gilt.t", "iron", "verd", "scale", "anc", "ancd", "cer", "cel", "neph", "dam", "velv", "musl", "wood", "carve", "alab", "obs", "cal",
 	"f.pale", "f.ring", "f.check", "f.flag", "f.black", "f.cer", "f.loz", "g.warm", "g.white", "g.farm", "g.baf", "g.cyan", "g.dim", "g.neph", "g.day", "soil", "moss", "bark", "parch", "rug",
 	"l.ginkgo", "l.willow", "l.fern", "l.frond", "l.palm", "l.greens", "l.tea", "l.grain", "l.vine0", "l.vine1", "l.vine4", "l.lotus",
 	"cal", "alab", "obs", "wood", "mask", "blkc", "felt", "pack.a", "pack.b", "glass", "g.lamp"]      # (the last line: what the Forum's shops sell, sn_forum.gd)
@@ -56,7 +56,7 @@ static func materials(mats: Object) -> void:
 	ward.call("w.gold", "stone.marble.ashlar", "f4ead6", {"lit": 0.05, "kind": 0, "energy": 1.6, "trim": Vector3(0.50, 0.33, 0.10)})
 	ward.call("w.public", "stone.marble.ashlar", "efe6d4", {"lit": 0.72, "kind": 1, "energy": 1.5})
 	ward.call("w.white", "cyber.ceramic.surgical", "ffffff", {"lit": 0.42, "kind": 2, "energy": 1.7, "glow": Vector3(0.82, 0.95, 1.0), "trim": Vector3(0.30, 0.32, 0.33), "tile": 2.0})
-	ward.call("w.shut", "stone.ashlar.tuff", "8a857c", {"lit": 0.0, "kind": 3, "trim": Vector3(0.10, 0.12, 0.09)})
+	ward.call("w.log", "stone.marble.ashlar", "efe6d4", {"lit": 0.62, "kind": 4, "energy": 1.15})
 	var sl := ShaderMaterial.new()
 	sl.shader = load("res://sanctum/shaders/sn_sunleaf.gdshader")
 	sl.set_shader_parameter("alb", mats.call("tex", "stone.alabaster", "albedo"))
@@ -67,7 +67,7 @@ static func materials(mats: Object) -> void:
 	w.set_shader_parameter("scale", 1.6)
 	mats.call("add", "lens", {"mat": w, "gi": Color(0.05, 0.16, 0.13), "cast": false})
 	mats.call("add", "day.big", {"s": "sn_onyx", "lib": "stone.alabaster", "size": Vector2(7.6, 8.4), "slab": Vector2(1.26, 1.4), "tile": 2.6, "lamp": Vector4(0, 6.0, 9.0, 0.7), "glow": Vector3(0.95, 0.96, 0.92),
-		"energy": 2.1, "dark": 0.5, "thick": 0.7, "lit": 1.0, "emit": Color(0.95, 0.96, 0.92), "e": 0.9})
+		"energy": 0.62, "dark": 0.5, "thick": 0.7, "lit": 1.0, "emit": Color(0.95, 0.96, 0.92), "e": 0.9})
 	Forum.materials(mats)
 	# the storeys over the square empty by degrees, not at a line: four shares of lit panes between the public floors' and the houses'
 	for q: Array in [["w.house1", 0.50], ["w.house2", 0.32], ["w.house3", 0.18]]:
@@ -89,7 +89,7 @@ static func build(z: Node3D) -> void:
 	for i in 6:
 		look.append(["well.arcade", Kit.radial(deg_to_rad(FACES[i]) + PI / 6.0, FY + 1.62, 37.2).origin])
 	z.set_meta("look", look)
-	_walls(k)
+	_walls(k, z)
 	_arcade(k, z)
 	_deck(k, z)
 	Forum.clock(k, z, FY)
@@ -128,7 +128,8 @@ static func _st(k: Kit, nm: String, stone: String, trim: String, ward: String, x
 	for z: float in [0.050, 0.098]:      # (openwork: one leans on it to look down, and it must not be all that one sees)
 		p.quad("gr." + trim, Vector3(x0, 0.0, z), Vector3(x1, 0.0, z), Vector3(x1, 0.94, z), Vector3(x0, 0.94, z), Vector3.BACK)
 	p.bx(trim, x0, 0.0, 0.03, x1, 0.055, 0.12, 0.0, "bwe")
-	p.bx(trim, x0, 0.94, -0.04, x1, 1.05, 0.19, 0.0, "we")
+	p.bx(trim, x0, 0.94, 0.04, x1, 0.96, 0.11, 0.0, "we")
+	p.bx(trim, x0, 1.02, 0.0, x1, 1.05, 0.15, 0.0, "we")      # (slim, and a line of light under it: whoever leans here has come to look down)
 	p.bx(stone, x0, 4.12, -0.45, x1, 4.55, 0.10, 0.0, "twe")
 	var n := int(roundf((x1 - x0) / 4.0))
 	for j in n + 1:
@@ -144,6 +145,82 @@ static func _st(k: Kit, nm: String, stone: String, trim: String, ward: String, x
 		# from the House; only its cheek toward the walk goes on to the walk's own back wall)
 		p.bx(stone, e - 0.6, -0.45, -2.3, e + 0.6, 4.55, 0.3, 0.0, "tb")
 		p.bx(stone, e - 0.6, -0.45, -3.0, e + 0.6, 4.55, -2.3, 0.0, "tbns" + ("e" if x1 < 13.9 else "w"))
+
+
+## THE GARDENS (second draft). Twenty-two storeys of one bay were one storey twenty-two times. So on each face, once in every rank, two storeys
+## are thrown into one: tall windows, piers the height of both, and before them a terrace with trees in it, a metre and a half out over the
+## square. Each stands one storey higher than its neighbour's: they climb the well as a stair does, one turn to a rank
+static func garden(i: int, y: float) -> int:      # -1: none; 0: its floor is here; 1: its upper half
+	for t in 3:
+		var b := 165.0 + 30.0 * t + 5.0 * i
+		if b + 10.0 <= 255.0:
+			if absf(y - b) < 0.1:
+				return 0
+			if absf(y - b - 5.0) < 0.1:
+				return 1
+	return -1
+
+
+static func _garden(k: Kit, nm: String, trim: String) -> void:
+	var p := k.part(nm, 0.0)
+	p.quad("w.log", Vector3(-15.74, 0, -3.0), Vector3(15.74, 0, -3.0), Vector3(15.74, 9.6, -3.0), Vector3(-15.74, 9.6, -3.0), Vector3.BACK)
+	p.quad("ash.u", Vector3(-14.14, 0, -0.25), Vector3(14.14, 0, -0.25), Vector3(15.732, 0, -3.0), Vector3(-15.732, 0, -3.0), Vector3.UP)
+	p.quad("ashd", Vector3(-14.26, 9.55, -0.45), Vector3(14.26, 9.55, -0.45), Vector3(15.732, 9.55, -3.0), Vector3(-15.732, 9.55, -3.0), Vector3.DOWN)
+	p.bx("cream", -14.0, -0.45, -0.25, 14.0, 0.0, 0.24, 0.0, "nwe")
+	p.bx("cream", -14.0, 9.12, -0.45, 14.0, 9.55, 0.10, 0.0, "twe")
+	for s: float in [-1.0, 1.0]:      # (to both sides of the terrace the parapet goes on as below)
+		for z: float in [0.050, 0.098]:
+			p.quad("gr." + trim, Vector3(minf(s * 12.0, s * 14.0), 0.0, z), Vector3(maxf(s * 12.0, s * 14.0), 0.0, z), Vector3(maxf(s * 12.0, s * 14.0), 0.94, z), Vector3(minf(s * 12.0, s * 14.0), 0.94, z), Vector3.BACK)
+		p.bx(trim, minf(s * 12.0, s * 14.0), 0.94, -0.005, maxf(s * 12.0, s * 14.0), 1.05, 0.155, 0.0, "")
+	# the terrace on its brackets, and the trough along its edge
+	p.bx("cream", -12.0, -0.34, 0.24, 12.0, 0.0, 1.62, 0.0, "n")
+	p.bx("cream", -12.0, 0.0, 0.94, 12.0, 0.62, 1.58, 0.0, "tb")
+	p.bx(trim, -12.05, 0.62, 0.90, 12.05, 0.70, 1.64, 0.0, "b")
+	p.quad("soil", Vector3(-11.9, 0.705, 1.52), Vector3(11.9, 0.705, 1.52), Vector3(11.9, 0.705, 1.02), Vector3(-11.9, 0.705, 1.02), Vector3.UP)
+	for j in 7:
+		var x := -12.0 + 4.0 * j
+		var e := 0.24 if absf(x) > 11.0 else 0.30
+		var c := clampf(x, -12.0 + e, 12.0 - e)
+		for q: Array in [[-0.34, -0.72, 1.40], [-0.72, -1.14, 0.92], [-1.14, -1.62, 0.50]]:
+			p.bx("cream", c - e, q[1], 0.10, c + e, q[0], q[2], 0.0, "tn")
+	# piers, and between them the stepped head of everything else in this house
+	for j in 6:
+		var x := -10.0 + 4.0 * j
+		p.bx("cream", x - 0.24, 0.0, -0.45, x + 0.24, 9.12, 0.02, 0.0, "tb")
+		for q: Array in [[7.22, 7.92, 0.44], [7.92, 8.54, 0.74], [8.54, 9.12, 1.10]]:
+			p.bx("cream", x - float(q[2]), q[0], -0.45, x + float(q[2]), q[1], 0.05, 0.0, "t" if float(q[1]) > 9.0 else "")
+	for s: float in [-1.0, 1.0]:
+		for q: Array in [[7.22, 7.92, 12.96], [7.92, 8.54, 12.66], [8.54, 9.12, 12.30]]:
+			p.bx("cream", minf(s * float(q[2]), s * 14.0), q[0], -0.45, maxf(s * float(q[2]), s * 14.0), q[1], 0.05, 0.0, "t" if float(q[1]) > 9.0 else "")
+	for j in 7:      # a lamp in every bay, on a long rod
+		var x := -12.0 + 4.0 * j
+		p.bx("g.warm", x - 0.10, 5.10, -1.62, x + 0.10, 5.50, -1.42, 0.0, "")
+		p.bx("brz", x - 0.13, 5.50, -1.65, x + 0.13, 5.56, -1.39, 0.0, "")
+		p.bx("brz", x - 0.014, 5.56, -1.534, x + 0.014, 9.55, -1.506, 0.0, "tb")
+
+
+static func _gardens(k: Kit, z: Node3D) -> void:
+	for q: Array in [["st_grd0", "iron"], ["st_grd1", "brz"], ["st_grd2", "ancd"]]:
+		_garden(k, q[0], q[1])
+	var g := RandomNumberGenerator.new()
+	g.seed = 1607
+	for i in 6:
+		for n in 18:
+			var y := 165.0 + 5.0 * n
+			if garden(i, y) != 0:
+				continue
+			var f := Kit.facing_in(deg_to_rad(FACES[i]), y, AP)
+			k.put("st_grd%d" % clampi(int((y - 165.0) / 30.0), 0, 2), f)
+			var lf: String = ["l.ginkgo", "l.tea"][(i + n) % 2]
+			for j in 4:
+				var s := g.randf_range(0.86, 1.18)
+				k.put(Parts.tree(k, lf, 4.4, 1.6, 20 + (i + j) % 3, 0.50, 1.5), f * Transform3D(Basis(Vector3.UP, g.randf() * TAU).scaled(Vector3(s, s * g.randf_range(0.9, 1.12), s)), Vector3(-8.0 + 8.0 * j * 0.6667 + g.randf_range(-0.5, 0.5), 0.55, 1.27)))
+			for j in 14:
+				var s := g.randf_range(0.8, 1.25)
+				k.put(Parts.clump(k, ["l.willow", "l.fern", "l.greens"][(j + i) % 3], 0.9, 0.7, 9, j % 3), f * Transform3D(Basis(Vector3.UP, g.randf() * TAU).scaled(Vector3(s, s, s)), Vector3(-11.4 + 1.754 * j + g.randf_range(-0.3, 0.3), 0.62, 1.27)))
+			for j in 7:
+				k.put(Parts.vine(k, 1.9, 2.6 + (j * 5 + i) % 3 * 0.8, (j + n) % 3), f * Transform3D(Basis.IDENTITY, Vector3(-11.0 + 3.6 * j + g.randf_range(-0.7, 0.7), 0.66, 1.66)))
+			z.call("omni", f * Vector3(0, 4.6, 0.6), Color(1.0, 0.84, 0.60), 1.5, 13.0, {"att": 0.8, "fog": 0.0, "spec": 0.0, "nogi": true, "far": 190.0, "name": "Garden%d_%d" % [i, n]})
 
 
 ## what people have hung out over the square: an awning, a lamp, a cloth to air. Every bay of the four public floors has something, and
@@ -185,6 +262,8 @@ static func _bays(k: Kit) -> void:
 				var a := g.randf()
 				var b := g.randf()
 				var c := g.randf()
+				if garden(i, y) >= 0:
+					continue
 				if a < share and not ((j == 0 or j == 6) and n in [2, 3]):      # (a banner hangs on the pier there)
 					k.put("awn%d" % ([0, 0, 0, 2, 2, 1, 3][int(a / share * 6.99)]), f)
 				if b < share * 0.95:
@@ -297,7 +376,7 @@ static func _sheaves(k: Kit, f: Transform3D, v: int) -> void:
 				k.put(Parts.clump(k, what, 0.55, 1.05, 7, n % 3), f * Transform3D(Basis(Vector3.UP, g.randf() * TAU) * Basis(Vector3.RIGHT, PI) * Basis.from_scale(Vector3(s, s, s)), Vector3(-12.0 + 4.0 * j - 1.4 + 0.70 * n, 3.72, -1.05 - 1.05 * r)))
 
 
-static func _walls(k: Kit) -> void:
+static func _walls(k: Kit, z: Node3D) -> void:
 	_st(k, "st_pub", "cream", "brz", "w.public", -14, 14)
 	for q: Array in [["st_gun1", "iron", "w.house1"], ["st_gun2", "iron", "w.house2"], ["st_brz2", "brz", "w.house2"], ["st_brz3", "brz", "w.house3"]]:
 		_st(k, q[0], "cream", q[1], q[2])
@@ -316,16 +395,18 @@ static func _walls(k: Kit) -> void:
 		d.push(Transform3D(Basis.IDENTITY, Vector3(-12.0 + 4.0 * j, 0.6, -0.5)))
 		d.lathe("musl" if j % 3 != 1 else "brzb", PackedVector2Array([Vector2(0.46, 0.0), Vector2(0.44, 0.5), Vector2(0.38, 1.1), Vector2(0.44, 1.5), Vector2(0.22, 1.95), Vector2(0.24, 2.25), Vector2(0.14, 2.55), Vector2(0.0, 2.62)]), 10)
 		d.pop()
-	# the sealed: tall doors with a bar across, no light
+	# the sealed: the same stepped heads as below them, and in each two tall leaves with a bar across; no light
 	var s := k.part("st_shut", 0.0)
-	s.quad("w.shut", Vector3(-14, 0, -0.5), Vector3(14, 0, -0.5), Vector3(14, 5, -0.5), Vector3(-14, 5, -0.5), Vector3.BACK)
-	for j in 8:
-		var x := -14.0 + 4.0 * j
-		s.bx("dark", maxf(x - 0.62, -14.0), 0.0, -0.5, minf(x + 0.62, 14.0), 5.0, 0.0, 0.0, "ntb")
-	s.bx("dark", -14, 4.35, -0.5, 14, 4.985, 0.12, 0.0, "nwe")      # (a finger under what lies on it: the topmost carries the roof's paving)
-	s.bx("dark", -14, 0.0, -0.5, 14, 0.3, 0.08, 0.0, "nwe")
+	var sh: Array = []
 	for j in 7:
-		s.bx("verd", -12.0 + 4.0 * j - 1.2, 1.9, -0.5, -12.0 + 4.0 * j + 1.2, 2.12, -0.32, 0.0, "n")
+		sh.append({"s": 2.0 + 4.0 * j, "w": 2.1, "y": 0.34, "h": 4.0, "head": "step", "n": 3, "rise": 0.9, "shut": true, "fill": "brzb", "metres": true, "fill_d": 0.62})
+	s.wall("ashd", Vector2(-14, 0), Vector2(14, 0), 0.7, 0.0, 5.0, sh, {"at": Vector2(0, 9), "orders": 1, "od": 0.14, "os": 0.2, "solid": false})
+	s.bx("ash", -14, 4.6, 0.0, 14, 4.985, 0.26, 0.0, "nwe")      # (a finger under what lies on it: the topmost carries the roof's paving)
+	s.bx("ash", -14, 0.0, 0.0, 14, 0.30, 0.10, 0.0, "nwe")
+	for j in 7:
+		var x := -12.0 + 4.0 * j
+		s.bx("dark", x - 0.012, 0.36, -0.62, x + 0.012, 4.2, -0.612, 0.0, "tbn")
+		s.bx("verd", x - 1.04, 1.95, -0.62, x + 1.04, 2.12, -0.50, 0.0, "new")
 	for q in 4:
 		_works(k, q)
 	for i in 6:
@@ -359,9 +440,10 @@ static func _walls(k: Kit) -> void:
 				nm = "st_ded" if y > 286.0 else ""
 			else:
 				nm = "st_shut" if y > 316.0 else ""
-			if nm != "":
+			if nm != "" and garden(i, y) < 0:
 				k.put(nm, Kit.facing_in(a, y, AP))
 	_bays(k)
+	_gardens(k, z)
 	# the corners: five stepped piers the whole height, a band of metal where the rank changes
 	for i in 6:
 		var th := TAU * i / 6.0
@@ -393,23 +475,29 @@ static func _walls(k: Kit) -> void:
 	for q in 90:
 		var i := g.randi() % 6
 		var y := 146.0 + 5.0 * (g.randi() % 24)
-		if i == 4 and y > 254.0:
+		if i == 4 and y > 254.0 or garden(i, y - 1.0) >= 0:
 			continue
 		k.put(Parts.vine(k, 1.8, 2.8 + g.randi() % 2, q % 3), Kit.facing_in(deg_to_rad(FACES[i]), y + 0.05, AP) * Transform3D(Basis.IDENTITY, Vector3(g.randf_range(-12.5, 12.5), 0, 0.32)))
 
 
 # ------------------------------------------------------------------ the arcade
 static func _arcade(k: Kit, z: Node3D) -> void:
-	var ops := [{"s": 2.9, "w": 3.5, "y": FY, "h": 7.8, "head": "arc", "n": 5, "rise": 1.9}, {"s": 7.9, "w": 3.5, "y": FY, "h": 7.8, "head": "arc", "n": 5, "rise": 1.9},
-		{"s": 14.0, "w": 5.6, "y": FY, "h": 8.8, "head": "arc", "n": 6, "rise": 2.8}, {"s": 20.1, "w": 3.5, "y": FY, "h": 7.8, "head": "arc", "n": 5, "rise": 1.9}, {"s": 25.1, "w": 3.5, "y": FY, "h": 7.8, "head": "arc", "n": 5, "rise": 1.9}]
+	# (four steps to a side, all of one width, one deep order in a greyer stone and one line of gold round it: with two shallow ones and the
+	# steps of a true arc the heads were a crumble of little corners from across the square)
+	var ops: Array = []
+	for s: float in [2.9, 7.9, 14.0, 20.1, 25.1]:
+		var wide := s == 14.0
+		ops.append({"s": s, "w": 5.6 if wide else 3.5, "y": FY, "h": 8.8 if wide else 7.8, "head": "arc", "n": 6 if wide else 4, "rise": 2.8 if wide else 1.9, "even": true})
 	for i in 6:
 		var a := deg_to_rad(FACES[i])
 		k.push(Kit.facing_in(a, 0.0, AP))
-		k.wall("cream", Vector2(-14, 0), Vector2(14, 0), 3.0, FY, 145.0, ops, {"at": Vector2(0, 9), "orders": 2, "od": 0.24, "os": 0.2, "back": true, "long": 1.734, "sillkey": "blk"})
+		k.wall("cream", Vector2(-14, 0), Vector2(14, 0), 3.0, FY, 145.0, ops, {"at": Vector2(0, 9), "orders": 1, "od": 0.45, "os": 0.3, "back": true, "long": 1.734, "sillkey": "blk", "revkey": "ash"})
+		for op: Dictionary in ops:
+			k.fillet("gilt", op, 0.3, float(op["s"]) - 14.0, 0.0, 0.07, 0.04)
 		k.sweep("cream", PackedVector2Array([Vector2(-14, 0), Vector2(14, 0)]), Kit.prof_string(0.6, 0.4), 144.4, {"at": Vector2(0, 9)})
-		for x: float in [-8.6, -3.45, 3.45, 8.6]:       # pilasters between the arches, a lamp on each
-			k.sb("cream", x - 0.42 if absf(x) > 5.0 else x - 0.36, FY, 0.0, x + 0.42 if absf(x) > 5.0 else x + 0.36, 144.4, 0.24, 0.02, "b")      # (its back too: it overhangs the opening by a hand)
-			k.bx("brz", x - 0.44, FY + 0.6, 0.0, x + 0.44, FY + 0.72, 0.28, 0.01, "n")
+		for x: float in [-8.6, -3.575, 3.575, 8.6]:       # pilasters between the arches, a lamp on each
+			k.sb("cream", x - 0.36, FY, 0.0, x + 0.36, 144.4, 0.24, 0.02, "bn")
+			k.bx("brz", x - 0.375, FY + 0.6, 0.0, x + 0.375, FY + 0.72, 0.28, 0.01, "n")
 			k.put(Parts.sconce(k), Transform3D(Basis.IDENTITY, Vector3(x, FY + 2.4, 0.24)))
 		for s: Vector2 in [Vector2(-9.35, -7.85), Vector2(-4.35, -2.8), Vector2(2.8, 4.35), Vector2(7.85, 9.35)]:      # (their feet on the walk's side: the shops' own base)
 			k.sweep("blk", PackedVector2Array([Vector2(s.x, -3.0), Vector2(s.y, -3.0)]), Kit.prof_skirt(0.4, 0.08), FY, {"at": Vector2(0, -9), "caps": true})
@@ -532,6 +620,7 @@ static func _shop(k: Kit, v: int, bench := true) -> String:
 	p.panel("sign%d" % v, Vector3(-1.38, 4.15, 0.106), Vector3(1.38, 4.15, 0.106), Vector3(1.38, 5.05, 0.106), Vector3(-1.38, 5.05, 0.106), Vector3.BACK)
 	for j in 3:
 		p.bx("cream", -2.35 + 0.3 * j, 5.5 + 0.34 * j, 0.0, 2.35 - 0.3 * j, 5.84 + 0.34 * j, 0.16 + 0.1 * j, 0.02, "n")
+		p.bx("gilt.t", -2.35 + 0.3 * j, 5.494 + 0.34 * j, 0.05, 2.35 - 0.3 * j, 5.532 + 0.34 * j, 0.172 + 0.1 * j, 0.0, "n")      # (white steps on a white wall were six loose chips: their ends)
 	p.sol_box(-2.4, 0.0, 0.0, 2.4, 3.8, 0.2)
 	if v % 2 == 0 and bench:       # (the provisioner has his sacks there)
 		p.bx("blk", 1.0, 0.40, 0.55, 2.3, 0.48, 0.95, 0.015)
@@ -568,6 +657,8 @@ static func _deck(k: Kit, z: Node3D) -> void:
 			if absf(x) > 7.6:
 				zi = -(absf(x) * 1.7320508 + 0.4)
 			k.bx("ash", x - 0.35, -2.1, -AP, x + 0.35, -1.2, zi, 0.0, "t")
+			for q: Array in [[-2.1, -2.8, 3.0], [-2.8, -3.6, 2.1], [-3.6, -4.5, 1.2]]:      # (and what carries the beam: three stones out of the wall, each a stride farther than the one under it)
+				k.bx("ash", x - 0.45, q[1], -AP, x + 0.45, q[0], -AP + float(q[2]), 0.0, "tn")
 		k.pop()
 	# three bridges to a platform in the light; where there is none the rail runs on
 	var gaps := [1, 3, 5]
@@ -1145,27 +1236,35 @@ static func caustic() -> ImageTexture:
 
 
 static func _light(z: Node3D) -> void:
-	var sun := Color(1.0, 0.95, 0.86)
+	var sun := Color(1.0, 0.985, 0.95)      # (white, and it has to look it: everything behind one was amber, green or black)
 	var day := Color(0.86, 0.94, 1.0)
 	var am := Color(1.0, 0.82, 0.58)
-	var fall: Light3D = z.call("spot", Vector3(0, 366.0, 0.01), Vector3(0, FY, 0), sun, 3.5, 420.0, 3.3, {"shadow": true, "fog": 1.6, "att": 0.0, "edge": 0.5, "size": 1.8, "gi": 1.6, "name": "Sunfall", "bias": 0.08, "nbias": 2.0})
+	var fall: Light3D = z.call("spot", Vector3(0, 366.0, 0.01), Vector3(0, FY, 0), sun, 5.2, 420.0, 3.0, {"shadow": true, "fog": 1.6, "att": 0.0, "edge": 0.5, "size": 1.8, "gi": 1.6, "name": "Sunfall", "bias": 0.08, "nbias": 2.0})
 	# ... and what one sees of it on its way: from hoop to hoop, on to the island and the clock
-	z.call("fall", "SunfallAir", Vector3.ZERO, Vector2(FY + 0.8, 7.0), Vector2(344.0, 14.4), fall, {"k": 0.012, "e": 1.0})
+	z.call("fall", "SunfallAir", Vector3.ZERO, Vector2(FY + 0.8, 5.6), Vector2(344.0, 14.4), fall, {"k": 0.015, "e": 1.0, "edge": 0.35, "streak": 0.6})
+	# five leaves of the lowest hoop hang askew, and each throws a patch of it out on to the floor, among the tables. (From under the leaves' own feet:
+	# put among them, a lamp saw the back of a mirror and nothing else)
+	for q: Array in [[0, 3.4, 19.6, 3.4], [2, -4.6, 20.4, 3.0], [3, 6.2, 22.6, 2.5], [5, -7.0, 21.6, 2.8], [1, 9.0, 23.0, 2.2]]:
+		var to := Kit.facing_in(deg_to_rad(FACES[q[0]]), FY, q[2]) * Vector3(q[1], 0, 0)
+		var from := Vector3(to.x, 0, to.z).normalized() * 8.0 + Vector3(0, 185.6, 0)
+		var one: Light3D = z.call("spot", from, to, sun, q[3], 80.0, 3.1, {"shadow": true, "fog": 0.6, "att": 0.0, "edge": 0.35, "size": 0.5, "gi": 1.0, "spec": 0.2, "name": "Astray%d" % int(q[0])})
+		var len := from.distance_to(to)
+		z.call("fall", "AstrayAir%d" % int(q[0]), Vector3.ZERO, Vector2(0.4, 2.7), Vector2(len, 0.7), one, {"k": 0.020, "e": 0.9, "edge": 0.5, "xf": Transform3D(Basis(Quaternion(Vector3.UP, (from - to).normalized())), to)})
 	for q: Array in rings():      # what each hoop of leaves gives off
 		z.call("omni", Vector3(0, float(q[0]) - 3.0, 0), sun, 2.0, 44.0, {"att": 0.6, "fog": 0.05, "spec": 0.1, "nogi": true, "name": "Hoop%d" % int(q[0])})
 	z.call("omni", Vector3(0, 170.0, 0), sun, 1.9, 58.0, {"att": 0.6, "fog": 0.05, "spec": 0.1, "gi": 0.5})
 	# back off the square: what the lit pool and floor throw up
-	z.call("omni", Vector3(0, FY + 7.0, 0), sun, 1.1, 32.0, {"att": 0.8, "fog": 0.05, "spec": 0.0, "nogi": true})
+	z.call("omni", Vector3(0, FY + 7.0, 0), sun, 1.0, 32.0, {"att": 0.8, "fog": 0.05, "spec": 0.0, "nogi": true})
 	var ca: Light3D = z.call("spot", Vector3(0, FY + 0.4, 0), Vector3(0, FY + 30.0, 0.01), Color(0.86, 1.0, 0.95), 3.6, 48.0, 74.0, {"att": 0.5, "fog": 0.0, "spec": 0.0, "nogi": true, "name": "Caustic"})
 	ca.light_projector = caustic()
 	z.call("tick", func(dt: float) -> void:
 		ca.rotate_object_local(Vector3.BACK, dt * 0.035))
 	var sw: Transform3D = z.get_meta("sun_window")
-	z.call("area", sw.origin, sw.basis.z, 7.2, 8.0, day, 1.5, 26.0, {"shadow": true, "fog": 0.8, "spec": 0.10})      # (more, and every step of the arches has a white line under it)
+	z.call("area", sw.origin, sw.basis.z, 7.2, 8.0, day, 0.55, 26.0, {"shadow": true, "fog": 0.8, "spec": 0.0, "name": "SunWindow"})      # (more, and every step of the arches has a white line under it)
 	for i in 6:
 		var a := deg_to_rad(FACES[i])
 		for x: float in [-11.2, 0.0, 11.2]:
-			z.call("omni", Kit.facing_in(a, FY + 6.4, 31.1) * Vector3(x, 0, 0), am, 1.25, 11.0, {"att": 1.0, "fog": 0.2, "far": 80.0, "gi": 0.7, "spec": 0.08})
+			z.call("omni", Kit.facing_in(a, FY + 6.4, 31.1) * Vector3(x, 0, 0), am, 0.75, 11.0, {"att": 1.0, "fog": 0.2, "far": 80.0, "gi": 0.7, "spec": 0.08})
 		for y: float in [105.0, 255.0, 285.0, 315.0]:
 			var c: Color = {105.0: day, 255.0: am, 285.0: am, 315.0: Color(0.7, 0.82, 0.95)}[y]
 			var e: float = {105.0: 1.0, 255.0: 1.0, 285.0: 0.42, 315.0: 0.30}[y]

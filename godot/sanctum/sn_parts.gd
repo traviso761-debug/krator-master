@@ -68,30 +68,32 @@ static func sconce(k: Kit, glow := "g.warm") -> String:
 
 
 ## a hanging lantern: hexagonal, stepped above and below, the origin at its ceiling; drop: how far its middle hangs
-static func pendant(k: Kit, drop := 4.0, r := 0.6, glow := "g.warm") -> String:
+static func pendant(k: Kit, drop := 4.0, r := 0.6, glow := "g.warm", frame := "brz") -> String:
 	var nm := "pendant_%d_%d_%s" % [int(drop * 10), int(r * 100), glow.replace(".", "")]
+	if frame != "brz":
+		nm += "_" + frame.replace(".", "")
 	if k.has_part(nm):
 		return nm
 	var p := k.part(nm, 0.0)
 	var y := -drop
-	p.prism("brz", _hex(r * 0.3), -0.12, 0.0, {"bot": true})
-	p.tube("brz", PackedVector3Array([Vector3(0, -0.1, 0), Vector3(0, y + r * 1.5, 0)]), 0.025, 6)
+	p.prism(frame, _hex(r * 0.3), -0.12, 0.0, {"bot": true})
+	p.tube(frame, PackedVector3Array([Vector3(0, -0.1, 0), Vector3(0, y + r * 1.5, 0)]), 0.025, 6)
 	for s: Array in [[1.0, -0.75, 0.75], [0.72, 0.8, 1.1], [0.42, 1.14, 1.36], [0.72, -1.1, -0.8], [0.42, -1.36, -1.14]]:
 		var rr: float = r * float(s[0])
 		var y0: float = y + r * float(s[1])
 		var y1: float = y + r * float(s[2])
 		p.prism(glow, _hex(rr * 0.94), y0, y1, {"top": false})
-		p.prism("brz", _hex(rr * 1.04), y0 - r * 0.045, y0, {"bot": true})
-		p.prism("brz", _hex(rr * 1.04), y1, y1 + r * 0.045, {"bot": true})
+		p.prism(frame, _hex(rr * 1.04), y0 - r * 0.045, y0, {"bot": true})
+		p.prism(frame, _hex(rr * 1.04), y1, y1 + r * 0.045, {"bot": true})
 		for j in 6:
 			var a := TAU * j / 6.0
 			var c := Vector3(cos(a) * rr * 0.97, 0, sin(a) * rr * 0.97)
-			p.bx("brz", c.x - 0.022, y0, c.z - 0.022, c.x + 0.022, y1, c.z + 0.022, 0.0, "tb")
+			p.bx(frame, c.x - 0.022, y0, c.z - 0.022, c.x + 0.022, y1, c.z + 0.022, 0.0, "tb")
 			if float(s[0]) == 1.0:
 				var c2 := Vector3(cos(a + PI / 6.0) * rr * 0.83, 0, sin(a + PI / 6.0) * rr * 0.83)
 				p.push(Transform3D(Basis(Vector3.UP, -(a + PI / 6.0)), c2))
-				p.bx("brz", -0.01, y0, -0.012, 0.012, y1, 0.012, 0.0, "tb")
-				p.bx("brz", -0.01, y - 0.012, -rr * 0.46, 0.012, y + 0.012, rr * 0.46, 0.0)
+				p.bx(frame, -0.01, y0, -0.012, 0.012, y1, 0.012, 0.0, "tb")
+				p.bx(frame, -0.01, y - 0.012, -rr * 0.46, 0.012, y + 0.012, rr * 0.46, 0.0)
 				p.pop()
 	p.prism("brass", _hex(r * 0.1), y - r * 1.62, y - r * 1.4, {"bot": true})
 	return nm
@@ -460,6 +462,39 @@ static func giant(p: Kit, h: float, o := {}) -> void:
 		b.call("brass", minf(s * 0.070, s * 0.124), 0.814, -0.012, maxf(s * 0.070, s * 0.124), 0.838, 0.012, 0.002)
 		b.call("brass", minf(s * 0.092, s * 0.124), 0.620, -0.010, maxf(s * 0.092, s * 0.124), 0.830, 0.010, 0.003)
 		b.call(trim, minf(s * 0.101, s * 0.115), 0.632, -0.0125, maxf(s * 0.101, s * 0.115), 0.806, 0.0125, 0.0)
+
+
+## A CHAIR OF STATE WITH NOBODY'S ROBE IN IT, h as for `giant` (whose throne it is, with a back one can see through), and on its seat a bird
+## folded out of a petition. What the lamp behind it throws on the stone is `chair` in shaders/sn_onyx.gdshader, measure for measure
+static func empty_chair(p: Kit, h: float) -> void:
+	var b := func(key: String, x: float, y: float, z: float, hx: float, hy: float, hz: float, ch := 0.0) -> void:
+		p.bx(key, (x - hx) * h, (y - hy) * h, (z - hz) * h, (x + hx) * h, (y + hy) * h, (z + hz) * h, ch * h)
+	b.call("brzb", 0.0, 0.0775, -0.025, 0.190, 0.0775, 0.135, 0.006)
+	b.call("velv", 0.0, 0.160, -0.020, 0.182, 0.008, 0.125, 0.004)
+	for s: float in [-1.0, 1.0]:
+		b.call("brzb", s * 0.262, 0.111, -0.005, 0.040, 0.111, 0.145, 0.004)
+		b.call("brz", s * 0.262, 0.236, -0.0025, 0.052, 0.016, 0.1625, 0.004)
+		b.call("brz", s * 0.170, 0.430, -0.140, 0.014, 0.270, 0.014, 0.002)
+		for x: float in [0.043, 0.086, 0.129]:
+			b.call("brz", s * x, 0.530, -0.140, 0.0055, 0.150, 0.006)
+	b.call("brz", 0.0, 0.530, -0.140, 0.0055, 0.150, 0.006)
+	b.call("brz", 0.0, 0.375, -0.140, 0.170, 0.010, 0.010, 0.002)
+	for q: Array in [[0.696, 0.200, 0.018], [0.732, 0.152, 0.018], [0.768, 0.098, 0.018], [0.804, 0.046, 0.018]]:
+		b.call("brz", 0.0, q[0], -0.140, q[1], q[2], 0.018, 0.003)
+		b.call("gilt", 0.0, float(q[0]) + 0.004, -0.1215, float(q[1]) - 0.006, 0.002, 0.0008)
+	b.call("gilt", 0.0, 0.838, -0.140, 0.009, 0.016, 0.009)
+	# the bird: a body like a boat, two wings up, a neck, a tail (paper has two sides)
+	var o := Vector3(0.0, 0.168, 0.02)
+	var tri := func(q: Array) -> void:
+		var v := PackedVector3Array()
+		for e: Vector3 in q:
+			v.append((o + e) * h)
+		p.sheet("parch", [PackedVector3Array([v[0], v[1]]), PackedVector3Array([v[2], v[3]])], false, 1.0, true)
+	for s: float in [-1.0, 1.0]:
+		tri.call([Vector3(s * 0.010, 0.014, 0.018), Vector3(s * 0.010, 0.014, -0.016), Vector3(s * 0.058, 0.052, 0.006), Vector3(s * 0.054, 0.050, -0.010)])
+		tri.call([Vector3(0.0, 0.0, 0.0), Vector3(0.0, 0.002, 0.020), Vector3(s * 0.011, 0.018, -0.014), Vector3(s * 0.009, 0.018, 0.020)])
+		tri.call([Vector3(s * 0.004, 0.012, 0.018), Vector3(0.0, 0.004, 0.022), Vector3(0.0, 0.046, 0.032), Vector3(0.0, 0.040, 0.036)])
+		tri.call([Vector3(s * 0.004, 0.012, -0.012), Vector3(0.0, 0.004, -0.018), Vector3(0.0, 0.036, -0.036), Vector3(0.0, 0.030, -0.038)])
 
 
 ## a mask on its peg, 0.34 m high, the wall at z = 0
@@ -1055,14 +1090,18 @@ static func cape_on(p: Kit, key: String, v := 0) -> void:
 
 static func curtain(p: Kit, key: String, w: float, h: float, folds := 5, amp := 0.07, seed := 1.0, from_hem := false) -> void:
 	var rows: Array = []
-	var nx := folds * 6
-	for j in 7:
-		var t := j / 6.0
+	var nx := folds * 8
+	for j in 8:
+		var t := j / 7.0
 		var row := PackedVector3Array()
 		for i in nx + 1:
 			var u := float(i) / nx
-			var a := amp * (0.45 + 0.55 * t) * (0.75 + 0.35 * sin(u * 9.0 + seed * 3.0))
-			row.append(Vector3((u - 0.5) * w * (1.0 + 0.03 * t), -h * t, sin(u * TAU * folds + seed + 0.5 * sin(t * 2.0 + seed)) * a))
+			# the rings are at one distance from each other; further down each fold goes where it likes, takes from the one beside it, and no two
+			# are as deep. And a fold is a loop, wider at its crest than where it comes from: a sine is a sheet of tin
+			var way := u + t * (0.30 * sin(u * 11.0 + seed * 4.1) + 0.17 * sin(u * 23.0 + seed * 1.7)) / folds * smoothstep(0.0, 0.06, u) * smoothstep(1.0, 0.94, u)
+			var a := amp * (0.40 + 0.60 * sqrt(t)) * (0.84 + 0.22 * sin(u * 9.0 + seed * 3.0) + 0.16 * t * sin(u * 31.0 + seed * 5.0))
+			var f := way * TAU * folds + seed + 0.5 * sin(t * 2.0 + seed)
+			row.append(Vector3((u - 0.5) * w * (1.0 + 0.03 * t) - minf(0.34 * a, 0.13 * w / folds) * sin(2.0 * f), -h * t, (sin(f) + 0.14 * sin(3.0 * f)) * a))
 		rows.append(row)
 	if from_hem:
 		rows.reverse()
@@ -1147,7 +1186,22 @@ static func card(p: Kit, key: String, c: Vector3, d: Vector3, side: Vector3, w: 
 	p.panel(key, c - s, c + s, c + s + d.normalized() * h, c - s + d.normalized() * h, n)
 
 
-## a tree h high, its crown r across: a trunk that forks, limbs, sprigs of leaf cards at their ends. v: which one
+## a spray: a twig s long from c along d, and on it six sprigs of the card, each as large as the plant's own (a sprig of ginkgo is a hand and a
+## half; drawn three times that, one to a card, the leaves in the House were as big as plates)
+static func _spray(p: Kit, leaf: String, c: Vector3, d: Vector3, side: Vector3, s: float, lit: Vector3, g: RandomNumberGenerator) -> void:
+	var u := side.normalized()
+	p.tube("bark", PackedVector3Array([c, c + d * s * 0.93]), [0.0075, 0.003], 3)
+	var n := d.cross(u)
+	for j in 6:
+		var t := 0.18 + 0.15 * j
+		var turn := (1.0 if j % 2 == 0 else -1.0) * lerpf(1.15, 0.15, t) + g.randf_range(-0.22, 0.22)
+		var e := (d * cos(turn) + u * sin(turn)).rotated(d, g.randf_range(-0.8, 0.8)).normalized()
+		var w := s * g.randf_range(0.36, 0.48)
+		card(p, leaf, c + d * s * t, e, n.cross(e).rotated(e, g.randf_range(-0.6, 0.6)), w, w, lit)
+
+
+## a tree h high, its crown r across: a trunk that forks and goes on, limbs, twigs, sprigs of leaf at their ends (a card over 0.4 m is a spray of
+## six). v: which one
 static func tree(k: Kit, leaf: String, h := 6.0, r := 2.4, v := 0, size := 0.75, fill := 1.0) -> String:
 	var nm := "tree_%s_%d_%d" % [leaf.replace(".", ""), int(h * 10), v] + ("" if fill >= 1.0 else "_f%d" % int(fill * 100.0))
 	if k.has_part(nm):
@@ -1165,22 +1219,24 @@ static func tree(k: Kit, leaf: String, h := 6.0, r := 2.4, v := 0, size := 0.75,
 	p.tube("bark", trunk, rr, 9)
 	var cen := Vector3(top.x, h * 0.70, top.z)
 	var n := 7
-	for i in n:
+	for i in n + 1:      # (the last is the trunk itself, going on: it used to end where its limbs began, sawn off)
+		var lead := i == n
 		var a := TAU * i / n + g.randf_range(-0.3, 0.3)
-		var f := g.randf_range(0.55, 1.0)
+		var f := 1.0 if lead else g.randf_range(0.55, 1.0)
 		var st := mid.lerp(top, f)
 		var out := Vector3(cos(a), 0, sin(a))
-		var en := st + out * r * g.randf_range(0.62, 0.95) + Vector3(0, h * g.randf_range(0.12, 0.40), 0)
-		var kn := st.lerp(en, 0.45) + Vector3(0, h * 0.045, 0) + out * r * 0.08
+		var en := st + out * r * (0.16 if lead else g.randf_range(0.62, 0.95)) + Vector3(0, h * (0.36 if lead else g.randf_range(0.12, 0.40)), 0)
+		var kn := st.lerp(en, 0.45) + Vector3(0, h * (0.0 if lead else 0.045), 0) + out * r * (0.12 if lead else 0.08)
 		var lb := Kit.bend(PackedVector3Array([st, kn, en]), r * 0.4, 3)
 		var r2: Array = []
 		for j in lb.size():
-			r2.append(tk * lerpf(0.52, 0.12, float(j) / (lb.size() - 1)))
+			r2.append(tk * lerpf(0.61 if lead else 0.52, 0.055, float(j) / (lb.size() - 1)))
 		p.tube("bark", lb, r2, 6)
 		for q in 6:
-			var t := 0.34 + 0.66 * (q + g.randf()) / 6.0
-			var c := lb[mini(int(t * (lb.size() - 1)), lb.size() - 1)].lerp(lb[mini(int(t * (lb.size() - 1)) + 1, lb.size() - 1)], fposmod(t * (lb.size() - 1), 1.0))
-			c += Vector3(g.randf_range(-0.3, 0.3), g.randf_range(-0.12, 0.3), g.randf_range(-0.3, 0.3)) * r * 0.42
+			var t := minf(1.0, 0.34 + 0.66 * (q + g.randf()) / 6.0) if q < 5 else 1.0
+			var on := lb[mini(int(t * (lb.size() - 1)), lb.size() - 1)].lerp(lb[mini(int(t * (lb.size() - 1)) + 1, lb.size() - 1)], fposmod(t * (lb.size() - 1), 1.0))
+			var c := on + Vector3(g.randf_range(-0.3, 0.3), g.randf_range(-0.12, 0.3), g.randf_range(-0.3, 0.3)) * r * 0.42
+			p.tube("bark", PackedVector3Array([on, on.lerp(c, 0.55) + Vector3(0, 0.12 * on.distance_to(c), 0), c]), [tk * 0.10, tk * 0.075, tk * 0.045], 4)      # (what it grows on: a clump of leaves beside a branch floats)
 			for m in 6:
 				var th := g.randf() * TAU
 				var up := g.randf_range(-0.35, 0.9)
@@ -1190,7 +1246,10 @@ static func tree(k: Kit, leaf: String, h := 6.0, r := 2.4, v := 0, size := 0.75,
 				var s := size * g.randf_range(0.75, 1.3)
 				if fill < 1.0 and g.randf() > fill:      # (a tree that has dropped most of it)
 					continue
-				card(p, leaf, c, d, side, s, s, lit)
+				if size > 0.40:
+					_spray(p, leaf, c, d, side, s, lit, g)
+				else:
+					card(p, leaf, c, d, side, s, s, lit)
 	p.sol_cyl(Vector3.ZERO, tk * 1.6, h * 0.5)
 	return nm
 

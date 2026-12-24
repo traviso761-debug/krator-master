@@ -188,6 +188,9 @@ static func rooms() -> Array:
 	add.call("gate.fore", "gate", "The Forecourt", -0.5, 60.0, rect(-60, 47, 60, 121), {"open": true})
 	add.call("gate.passage", "gate", "The Gate of the Heirs", 0.0, 24.0, rect(-14, 29.5, 14, 46.4))
 	add.call("gate.atrium", "gate", "The South Atrium", 0.0, 29.5, hexagon(34.0, 0.0), {"open": true})
+	# (behind two of its doors. The first draft had four lit ones and no room behind any: nobody can wait all day without either of these)
+	add.call("gate.cloaks", "gate", "The Cloakroom", 0.0, 3.2, beside_atrium(2), {"density": 6.0})
+	add.call("gate.wash", "gate", "The Washroom", 0.0, 3.2, beside_atrium(3), {"density": 6.0})
 	add.call("pet.portal", "petitions", "The Petitioners' Door", 0.0, 13.0, rect(-3.5, -4.56, 3.5, 0))
 	add.call("pet.hall", "petitions", "The Hall of Petitions", 0.0, 25.0, rect(-23, -58.4, 23, -4.56), {"density": 14.0})
 	add.call("pet.near", "petitions", "The Near Side", 1.6, 18.0, rect(-12, -66, 12, -59.4), {"density": 8.0})
@@ -197,7 +200,9 @@ static func rooms() -> Array:
 	add.call("reg.hall", "register", "The Register", 0.0, 14.0, rect(-15, -36, 15, 0), {"density": 7.0})
 	add.call("reg.gate", "register", "The Paper Gate", 0.0, 5.0, rect(-2.5, -52, 2.5, -36))
 	add.call("und.hall", "undercroft", "The Undercroft", 0.0, 26.0, rect(-45.5, -92, 45.5, 0), {"state": "machine", "density": 40.0, "low": 1.6})      # (low: the floor under its water)
-	add.call("und.cut", "undercroft", "The Cut", 0.0, 10.0, rect(-2.2, -131, 2.2, -92))      # (its floor climbs three metres)
+	# (its floor climbs three metres, and three frames bring it from 4.4 m by 7 down to 2.2 by 3)
+	add.call("und.cut", "undercroft", "The Cut", 0.0, 7.0, PackedVector2Array([Vector2(-1.1, -131), Vector2(1.1, -131), Vector2(1.1, -108), Vector2(1.4, -108), Vector2(1.4, -102), Vector2(1.8, -102), Vector2(1.8, -96), Vector2(2.2, -96),
+		Vector2(2.2, -92), Vector2(-2.2, -92), Vector2(-2.2, -96), Vector2(-1.8, -96), Vector2(-1.8, -102), Vector2(-1.4, -102), Vector2(-1.4, -108), Vector2(-1.1, -108)]))
 	# the stalk
 	add.call("thr.shaft", "throat", "The Throat", 0.0, 90.0, ngon(24, 19.0, 7.5), {"density": 40.0})
 	# C: the Roll and the Forum
@@ -246,6 +251,15 @@ static func rooms() -> Array:
 	return R
 
 
+## a room of 6.4 by 4.6 m behind the wall (2.4 m of it) of the atrium's side j
+static func beside_atrium(j: int) -> PackedVector2Array:
+	var a := deg_to_rad(60.0 * j + 30.0)
+	var u := Vector2(cos(a), sin(a))
+	var v := Vector2(-u.y, u.x)
+	var r := 34.0 * sqrt(0.75) + 2.4
+	return PackedVector2Array([u * r - v * 3.2, u * (r + 4.6) - v * 3.2, u * (r + 4.6) + v * 3.2, u * r + v * 3.2])
+
+
 ## THE LONG QUIET runs from the proxy's hexagon (QM) out of its flat at 210 degrees to the one door in the well's wall at 315 m,
 ## which stands 30 degrees across it (measured from the well's own drawing: face 3, 4.4 m from its end)
 const QM := Vector2(0, -3.036)
@@ -275,6 +289,8 @@ const TURNS := [
 const LINKS := [
 	{"a": "gate.fore", "b": "gate.passage", "kind": "gate", "w": 28.0, "h": 24.0},
 	{"a": "gate.passage", "b": "gate.atrium", "kind": "gate", "w": 28.0, "h": 24.0},
+	{"a": "gate.atrium", "b": "gate.cloaks", "kind": "door", "w": 2.2, "h": 2.7, "span": 2.4},
+	{"a": "gate.atrium", "b": "gate.wash", "kind": "door", "w": 2.2, "h": 2.7, "span": 2.4},
 	{"a": "gate.atrium", "b": "pet.portal", "kind": "door", "w": 5.0, "h": 10.5},
 	{"a": "pet.portal", "b": "pet.hall", "kind": "door", "w": 5.0, "h": 10.5},
 	{"a": "pet.hall", "b": "pet.near", "kind": "screen", "w": 0.0, "h": 0.0, "who": "light"},
@@ -286,7 +302,7 @@ const LINKS := [
 	{"a": "reg.hall", "b": "reg.gate", "kind": "door", "w": 3.0, "h": 4.4},
 	{"a": "reg.gate", "b": "und.hall", "kind": "door", "w": 5.0, "h": 5.0},
 	{"a": "und.hall", "b": "und.cut", "kind": "open", "w": 4.4, "h": 7.0},
-	{"a": "und.cut", "b": "thr.shaft", "kind": "open", "w": 4.4, "h": 7.0},
+	{"a": "und.cut", "b": "thr.shaft", "kind": "open", "w": 2.2, "h": 3.0},
 	{"a": "thr.shaft", "b": "roll.lobby", "kind": "lift", "w": 2.4, "h": 3.0},
 	{"a": "roll.lobby", "b": "roll.hall", "kind": "open", "w": 12.0, "h": 10.0},
 	{"a": "roll.hall", "b": "well.arcade", "kind": "open", "w": 12.0, "h": 10.0},

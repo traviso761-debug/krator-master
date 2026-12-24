@@ -429,6 +429,17 @@ func _near_side() -> void:
 		for j in 4:
 			var a := float(q[2]) + TAU * (j + 0.5) / 4.0
 			seat("sn_mat_seat", at("gate", Vector3(float(q[0]) + sin(a) * 1.02, -0.5, float(q[1]) + cos(a) * 1.02)), yaw_of("gate", a + PI), Vector3(0.8, 0.05, 0.6), "near.fore", 0.05, "fore." + str(q[3]))
+	# bread at the second counter; and whoever writes for those who cannot, at a high desk of their own, two stools before it
+	for q: Array in [[-13.95, 78.1, -0.5, "w.2"], [-13.9, 79.4, -0.44, "w.2"]]:
+		spot(fc, at("gate", Vector3(q[0], -0.5, q[1])), yaw_of("gate", PI * float(q[2])), "fore." + str(q[3]))
+	node("fore.let.a", at("gate", Vector3(13.7, -0.5, 56.1)))
+	node("fore.let.b", at("gate", Vector3(16.15, -0.5, 56.1)))
+	node("fore.let", at("gate", Vector3(16.15, -0.38, 58.4)))
+	chain(["fore.e.0", "fore.let.a", "fore.let.b", "fore.let"])
+	var lt := place("near.letters", "post", "the counter where letters are written", "gate", "fore.let", {"side": "near", "posts": 1})
+	spot(lt, at("gate", Vector3(16.15, -0.38, 58.55)), yaw_of("gate", -PI * 0.5), "fore.let")
+	for x: float in [-0.62, 0.62]:
+		seat("sn_letter_stool", at("gate", Vector3(13.98, -0.5, 58.6 + x)), yaw_of("gate", PI * 0.5), Vector3(0.42, 0.45, 0.42), "near.fore", 0.45, "fore.e.0")
 	var am := place("near.atrium", "yard", "the south atrium", "gate", "gate.a4", {"side": "near", "acts": ["READ", "SOCIALIZE"]})
 	for j in 6:
 		var a := TAU * (j + 0.5) / 6.0
@@ -442,6 +453,23 @@ func _near_side() -> void:
 			spot(am, at("gate", out * 10.35 - along * (0.4 - 0.5 * (j % 2))), face, nn)
 		if j in [0, 2, 3]:
 			knot(am, at("gate", out * 18.6 + along * (3.0 - 2.0 * j)), 0.85, 3 + j % 2, 0.7 * j, nn)
+	# the two rooms off it (sn_z_gate.gd `_room`): someone who keeps the cloaks, whoever is giving one up, whoever is at the water
+	var f2: Transform3D = Gate.side_frame(2)
+	var f3: Transform3D = Gate.side_frame(3)
+	node("gate.cl.o", at("gate", f2 * Vector3(0.0, 0, 1.4)))
+	node("gate.cl.i", at("gate", f2 * Vector3(0.55, 0, -3.1)))
+	node("gate.cl.f", at("gate", f2 * Vector3(2.45, 0, -3.4)))
+	node("gate.cl.g", at("gate", f2 * Vector3(2.45, 0, -4.72)))
+	node("gate.cl.k", at("gate", f2 * Vector3(0.0, 0, -4.72)))
+	chain(["gate.a2", "gate.cl.o", "gate.cl.i", "gate.cl.f", "gate.cl.g", "gate.cl.k"])
+	node("gate.wa.o", at("gate", f3 * Vector3(0.0, 0, 1.4)))
+	node("gate.wa.i", at("gate", f3 * Vector3(0.6, 0, -4.4)))
+	chain(["gate.a4", "gate.wa.o", "gate.wa.i"])
+	var ck := place("near.cloaks", "post", "the cloakroom", "gate", "gate.cl.k", {"side": "near", "posts": 1})
+	spot(ck, at("gate", f2 * Vector3(-0.35, 0, -4.72)), yaw_of("gate", f2.basis.get_euler().y), "gate.cl.k")
+	spot(am, at("gate", f2 * Vector3(0.55, 0, -3.44)), yaw_of("gate", f2.basis.get_euler().y + PI), "gate.cl.i")
+	for x: float in [0.48, 2.34]:
+		spot(am, at("gate", f3 * Vector3(x, 0, -6.02)), yaw_of("gate", f3.basis.get_euler().y + PI), "gate.wa.i")
 	# the Register: an axis, a way between the desks, the stools; its wards over the near side, up two stairs in the entrance wall
 	node("reg.in", R.call(0.0, -1.6))
 	link("paper.stair.foot", "reg.in")

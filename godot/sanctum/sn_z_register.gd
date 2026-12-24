@@ -9,6 +9,7 @@ extends RefCounted
 const Kit := preload("res://sanctum/sn_kit.gd")
 const Parts := preload("res://sanctum/sn_parts.gd")
 const Plan := preload("res://sanctum/sn_plan.gd")
+const Servant := preload("res://sanctum/sn_servant.gd")
 
 const HX := 15.0
 const HZ := -36.0
@@ -16,7 +17,7 @@ const GY := 4.8          # the gallery's floor
 const GD := 3.2          # its depth
 const TOP := 13.2
 
-const KEYS := ["frost.r", "cream", "ash", "blk", "brz", "brzb", "brass", "wood", "parch", "velv", "blkc", "musl", "obs", "g.neph", "g.warm", "g.dim", "f.pale", "f.reg", "f.loz", "f.black", "carve", "gilt", "rug", "dark", "g.shade", "woods", "tag0", "tag1", "tag2", "tag3", "tag4"]
+const KEYS := ["frost.r", "cream", "ash", "blk", "brz", "brzb", "brass", "wood", "parch", "velv", "blkc", "musl", "obs", "g.neph", "g.warm", "g.dim", "f.pale", "f.reg", "f.loz", "f.black", "carve", "gilt", "gilt.t", "rug", "dark", "g.shade", "woods", "mask", "tag0", "tag1", "tag2", "tag3", "tag4"]
 const TAGS := 4511
 const COLS := 56
 const ROWS := 41
@@ -117,7 +118,7 @@ static func build(z: Node3D) -> void:
 		if absf(x) > 4.0:
 			k.put(Parts.shelf(k, 3.0, 4.1, int(absf(x) + 2) % 5), k.at(Vector3(x, 0, HZ), 0.0))
 	# ladders on rails
-	for q: Array in [[-1.0, -14.0, 0.0], [1.0, -22.0, 0.0], [1.0, -10.0, GY]]:
+	for q: Array in [[-1.0, -14.0, 0.0], [1.0, -15.4, 0.0], [1.0, -10.0, GY]]:
 		var s: float = q[0]
 		for dz: float in [-0.24, 0.24]:
 			k.tube("wood", PackedVector3Array([Vector3(s * (HX - 1.25), q[2], float(q[1]) + dz), Vector3(s * (HX - 0.55), float(q[2]) + 4.0, float(q[1]) + dz)]), 0.026, 6)
@@ -130,21 +131,26 @@ static func build(z: Node3D) -> void:
 				leans.append(Vector3(s * (HX - 1.25) + d, q[2], float(q[1]) + e))
 				leans.append(Vector3(s * (HX - 0.55) + d, float(q[2]) + 4.0, float(q[1]) + e))
 		k.sol_hull(leans)
-	# the desks, and over every one its tube
-	var dt := k.part("drop", 90.0)
-	dt.tube("tube", PackedVector3Array([Vector3(0, 11.0, 0), Vector3(0, 1.18, 0)]), 0.042, 8)
-	dt.lathe("brass", PackedVector2Array([Vector2(0.10, 1.04), Vector2(0.055, 1.12), Vector2(0.042, 1.2)]), 14)
-	dt.lathe("brass", PackedVector2Array([Vector2(0.10, 1.04), Vector2(0.055, 1.12), Vector2(0.042, 1.2)]), 14, 0.0, TAU, true)
+	_shelver(k, z)
+	# the desks, and over every one its tube: one main comes down to four of them
 	for s: float in [-1.0, 1.0]:
 		for c in 3:
 			var x := s * (4.0 + 2.55 * c)
-			k.tube("tube", PackedVector3Array([Vector3(x + 0.72, 11.0, -1.0), Vector3(x + 0.72, 11.0, HZ + 0.2)]), 0.11, 10)
-			for i in 8:
-				k.bx("brz", x + 0.70, 11.1, -2.25 - 4.5 * i - 0.02, x + 0.74, TOP - 0.8, -2.25 - 4.5 * i + 0.02)
 			for j in 9:
 				var zd := -7.0 - 2.7 * j
 				k.put(Parts.desk(k, (j * 3 + c * 5 + (7 if s > 0 else 0)) % 7), k.at(Vector3(x, 0, zd)))
-				k.put("drop", k.at(Vector3(x + 0.72, 0, zd + 0.1)))
+		for pair: bool in [true, false]:      # (the inner two rows of desks have a main between them, the outer one has its own beside it)
+			var x := s * (5.275 if pair else 9.82)
+			k.tube("tube", PackedVector3Array([Vector3(x, 11.0, -1.0), Vector3(x, 11.0, HZ + 0.2)]), 0.11, 10)
+			for i in 8:
+				k.bx("brz", x - 0.02, 11.1, -2.25 - 4.5 * i - 0.02, x + 0.02, TOP - 0.8, -2.25 - 4.5 * i + 0.02)
+			for j in 5:
+				var last := j == 4
+				var to: Array = []
+				for dx: float in ([-0.555, 0.555] if pair else [0.0]):
+					for dz: float in ([0.0] if last else [-1.35, 1.35]):
+						to.append(Vector2(dx, dz))
+				k.put(_branch(k, "drop%d%d" % [int(pair), int(last)], to), k.at(Vector3(x, 0, -7.0 - 5.4 * j + 0.1 - (0.0 if last else 1.35))))
 	z.call("portieres", k, {"ward": ["port.s", "brass", 0.14, Vector2.ZERO, "cream", 0.02]})
 	# the Paper Gate's passage
 	# (as far as -51, where the metre of the Undercroft's wall begins: that brings its own sill, jambs and head)
@@ -153,6 +159,10 @@ static func build(z: Node3D) -> void:
 		k.wall("ash", Vector2(s * 2.5, HZ - 0.8), Vector2(s * 2.5, -51), 0.5, 0.0, 5.0, [], {"at": Vector2(0, -44)})
 		k.sweep("blk", PackedVector2Array([Vector2(s * 2.5, HZ - 0.8), Vector2(s * 2.5, -51)]), Kit.prof_skirt(0.4, 0.1), 0.0, {"at": Vector2(0, -44)})
 		k.bx("blk", minf(s * 2.5, s * 2.36), 0.0, -51.0, maxf(s * 2.5, s * 2.36), 0.44, -50.82, 0.012, "b" + ("e" if s > 0.0 else "w"))      # (the skirting's stop)
+		for i in 5:      # (a line of metal along its foot, from pier to pier: a black skirting on a black floor is no edge at all)
+			var za := HZ - 0.8 if i == 0 else HZ - 2.4 - 4.0 * (i - 1) - 0.35
+			var zb := -50.82 if i == 4 else HZ - 2.4 - 4.0 * i + 0.35
+			k.bx("gilt.t", minf(s * 2.395, s * 2.375), 0.0, zb, maxf(s * 2.395, s * 2.375), 0.022, za, 0.0, "bns" + ("e" if s > 0.0 else "w"))
 		for j in 3:
 			k.tube("tube", PackedVector3Array([Vector3(s * (2.25 - 0.3 * j), 4.6, HZ - 0.6), Vector3(s * (2.25 - 0.3 * j), 4.6, -52.0)]), 0.11, 10)
 		for i in 4:
@@ -180,6 +190,74 @@ static func build(z: Node3D) -> void:
 		(z.get("host") as Node).call("toast", "Routing slip", "Received at the screen. Sorted. Copied twice. Sent up. No reply is on file for any petition sent higher than the ninth floor.")
 		return true, {"sub": "Dispatch bank"})
 	_light(z)
+
+
+## where one main serves several desks: a bulb of brass a head above the clerks' heads, a branch from it over the corner of each desk, an
+## elbow, and the bell the capsule falls out of. (Every desk had a pipe of its own from the ceiling. There were fifty-four, and whoever
+## stood on the gallery saw the room through a fence.) to: where the desks' corners are, from the middle of the main
+static func _branch(k: Kit, nm: String, to: Array) -> String:
+	if k.has_part(nm):
+		return nm
+	var p := k.part(nm, 90.0)
+	var y := 2.74
+	var straight: bool = to.size() == 1 and (to[0] as Vector2).length() < 0.01
+	p.tube("tube", PackedVector3Array([Vector3(0, 11.0, 0), Vector3(0, 1.18 if straight else y + 0.16, 0)]), 0.042 if straight else 0.055, 9)
+	if not straight:
+		p.lathe("brass", PackedVector2Array([Vector2(0.0, y - 0.22), Vector2(0.05, y - 0.20), Vector2(0.125, y - 0.10), Vector2(0.150, y), Vector2(0.125, y + 0.10), Vector2(0.078, y + 0.16), Vector2(0.078, y + 0.20), Vector2(0.058, y + 0.24)]), 20)
+		p.lathe("gilt", PackedVector2Array([Vector2(0.146, y - 0.018), Vector2(0.158, y), Vector2(0.146, y + 0.018)]), 20)
+	for v: Vector2 in to:
+		if not straight:
+			var d := v.normalized() * 0.12
+			p.tube("tube", Kit.bend(PackedVector3Array([Vector3(d.x, y, d.y), Vector3(v.x, y - 0.05, v.y), Vector3(v.x, 1.18, v.y)]), 0.24, 6), 0.036, 8)
+		p.push(Transform3D(Basis.IDENTITY, Vector3(v.x, 0, v.y)))
+		for inn: bool in [false, true]:
+			p.lathe("brass", PackedVector2Array([Vector2(0.10, 1.04), Vector2(0.055, 1.12), Vector2(0.042, 1.2)]), 14, 0.0, TAU, inn)
+		p.pop()
+	return nm
+
+
+## the shelves go up to four metres, and what is asked for is always at the top: a stair on wheels, seven steps and a stage with a rail
+## round it, and on the stage a servitor with its arms up, taking a box down
+static func _shelver(k: Kit, z: Node3D) -> void:
+	var f := k.at(Vector3(HX, 0, -21.2), -PI * 0.5)      # (its z from the wall into the room, its x back to the door; clear of the two places where people stand and read)
+	var top := 1.89
+	k.push(f)
+	k.bx("wood", -0.44, top - 0.05, 0.50, 0.44, top, 1.24, 0.008, "")
+	k.bx("brass", -0.445, top - 0.036, 1.235, 0.445, top - 0.014, 1.246, 0.0, "n")
+	for x: float in [-0.41, 0.41]:
+		for zz: float in [0.54, 1.20]:
+			k.bx("wood", x - 0.026, 0.10, zz - 0.026, x + 0.026, top - 0.05, zz + 0.026, 0.004, "tb")
+			k.tube("brass", PackedVector3Array([Vector3(x - 0.018, 0.05, zz), Vector3(x + 0.018, 0.05, zz)]), 0.05, 16, true)
+			k.bx("brass", x - 0.030, 0.085, zz - 0.030, x + 0.030, 0.12, zz + 0.030, 0.0, "t")
+	for zz: float in [0.54, 1.20]:      # a brace either side, corner to corner
+		k.tube("wood", PackedVector3Array([Vector3(-0.41, 0.24, zz), Vector3(0.41, top - 0.12, zz)]), 0.016, 6)
+		k.bx("wood", -0.41, 0.20, zz - 0.018, 0.41, 0.25, zz + 0.018, 0.004, "ew")
+	var rise := top / 7.0
+	for i in 6:
+		var x := 0.44 + 0.25 * i
+		var y := top - rise * (i + 1)
+		k.bx("wood", x - 0.01, y - 0.03, 0.55, x + 0.26, y, 1.19, 0.004, "")
+		k.bx("brass", x + 0.252, y - 0.012, 0.55, x + 0.264, y + 0.002, 1.19, 0.0, "w")
+	var ang := atan2(top, 1.75)
+	for zz: float in [0.53, 1.21]:
+		k.push(Transform3D(Basis(Vector3.BACK, -ang), Vector3(0.42, top - 0.02, zz)))
+		k.bx("wood", 0.0, -0.12, -0.02, Vector2(top, 1.75).length() - 0.03, 0.05, 0.02, 0.004, "")
+		k.pop()
+	# the rail: round the stage on the three sides that are not the shelf's, and down the steps
+	var rh := top + 0.94
+	k.tube("brass", Kit.bend(PackedVector3Array([Vector3(-0.41, top, 0.56), Vector3(-0.41, rh, 0.56), Vector3(-0.41, rh, 1.20), Vector3(0.41, rh, 1.20), Vector3(2.10, 0.98, 1.20), Vector3(2.10, 0.0, 1.20)]), 0.09, 5), 0.016, 9)
+	k.tube("brass", PackedVector3Array([Vector3(-0.41, top + 0.48, 0.56), Vector3(-0.41, top + 0.48, 1.20), Vector3(0.41, top + 0.48, 1.20)]), 0.010, 7)
+	for q: Array in [[-0.41, top, rh], [0.41, top, rh], [1.25, 0.95, 1.92]]:
+		k.tube("brass", PackedVector3Array([Vector3(q[0], q[1], 1.20), Vector3(q[0], q[2], 1.20)]), 0.013, 8)
+	k.sol_box(-0.46, 0.0, 0.46, 0.46, top, 1.26)
+	k.sol_hull(PackedVector3Array([Vector3(0.44, 0, 0.5), Vector3(2.16, 0, 0.5), Vector3(0.44, top, 0.5), Vector3(0.44, 0, 1.24), Vector3(2.16, 0, 1.24), Vector3(0.44, top, 1.24), Vector3(2.16, 0.98, 1.24), Vector3(2.16, 0.98, 0.5)]))
+	# the box, already off its board
+	k.push(Transform3D(Basis(Vector3.RIGHT, 0.16), Vector3(0, 3.46, 0.44)))
+	k.bx("parch", -0.075, 0.0, -0.04, 0.075, 0.31, 0.27, 0.004, "")
+	k.bx("brass", -0.04, 0.17, 0.27, 0.04, 0.23, 0.273, 0.0, "n")
+	k.pop()
+	k.pop()
+	Servant.stand(z, Servant.steward(z, "Shelver", f * k.at(Vector3(0, top, 0.86), PI), {"s": 0.90, "reach": true, "cloth": "velv"}))
 
 
 ## the ancestor's other side: it faces whoever comes in, so the clerks see this. What it says comes down a pipe
@@ -301,6 +379,7 @@ static func _light(z: Node3D) -> void:
 	z.call("spot", Vector3(0, 10.5, HZ + 7.0), Vector3(0, GY + 1.6, HZ + 1.2), am, 2.4, 12.0, 26.0, {"shadow": true, "fog": 0.6})
 	for i in 3:
 		z.call("omni", Vector3(0, 3.4, HZ - 4.4 - 4.0 * i), am, 0.5, 5.0, {"far": 40.0})
+	z.call("omni", Vector3(0, 1.3, HZ - 8.0), am.lerp(Color.WHITE, 0.35), 0.30, 13.0, {"att": 0.5, "fog": 0.0, "far": 40.0, "spec": 0.0, "nogi": true, "name": "Passage"})      # (what its six lamps throw back between two pale walls)
 	z.call("bounce", Vector3(0, 7.2, -18.0), Vector3(31.5, 16.0, 37.0), {"interior": true, "energy": 0.30, "prop": 0.4})
 	z.call("probe", Vector3(0, 7.0, -18.0), Vector3(30.0, 14.0, 36.0), {"off": Vector3(0, -3.0, 4.0)})
 	z.call("dust", Vector3(0, 5.0, -18.0), Vector3(26, 9, 32), 240, Color(1.0, 0.85, 0.6))

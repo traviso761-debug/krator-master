@@ -24,7 +24,7 @@ const NB := 6
 const WH := 4.5                  # the corridor's walls, and its crown
 const DN := Vector2(-0.5, -0.8660254)      # through the last door, toward the well
 
-const KEYS := ["g.cloth", "brass.l", "ash", "ashd", "blk", "bas", "brz", "brzb", "brass", "gilt", "verd", "obs", "mask", "musl", "dam", "velv", "blkc", "plas", "wood", "cel", "cal", "parch", "rug", "neph", "quilt", "felt.q", "carpet", "silk.wet", "parch.o", "parch.d", "w.sleep", "hd.w",
+const KEYS := ["g.cloth", "brass.l", "ash", "ashd", "blk", "bas", "brz", "brzb", "brass", "gilt", "verd", "obs", "obs.v", "mask", "musl", "dam", "velv", "blkc", "plas", "wood", "cel", "cal", "parch", "rug", "neph", "quilt", "felt.q", "carpet", "silk.wet", "parch.o", "parch.d", "w.sleep", "hd.w",
 	"f.black", "g.warm", "g.lamp", "g.dim", "g.neph", "g.white", "g.off", "glass"]
 
 

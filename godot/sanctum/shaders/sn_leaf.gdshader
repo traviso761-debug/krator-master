@@ -26,8 +26,10 @@ void fragment() {
 	vec2 c = floor(vec2(h1(id) * grid.x, h1(id + 17.0) * grid.y));
 	vec2 gx = dFdx(vec2(UV.x, UV.y)) / grid;
 	vec2 gy = dFdy(vec2(UV.x, UV.y)) / grid;
-	vec4 t = textureGrad(alb, (c + u) / grid, gx, gy);
-	float lod = log2(max(length(gx), length(gy)) * 1024.0 + 1.0);
+	float far = max(length(gx), length(gy)) * 1024.0;
+	float hold = min(1.0, 14.0 / max(far, 1e-3));          // (a card seen on edge asked for a picture so small that the whole of it was one pale leaf)
+	vec4 t = textureGrad(alb, (c + u) / grid, gx * hold, gy * hold);
+	float lod = log2(min(far, 14.0) + 1.0);
 	float rd = max(0.0, t.r - max(t.g, t.b) * 1.12);      // no red in this house, and its gardens know it: a red vein turns to straw
 	t.rgb += vec3(-0.35, 0.42, 0.05) * rd;
 	float l = dot(t.rgb, vec3(0.2126, 0.7152, 0.0722));

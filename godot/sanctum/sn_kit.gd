@@ -499,6 +499,18 @@ static func _op_rows(op: Dictionary, g: float) -> Array:
 		return rr
 	var n: int = op.get("n", 5)
 	var rise: float = op.get("rise", w * 0.9)
+	if op.get("even", false) and head != "step":
+		# steps as WIDE as each other. By height alone (below) the first ones over the springing are a hand wide, and from twenty metres the
+		# risers of three such orders are loose white squares and no arch
+		var up := func(f: float) -> float: return pow(1.0 - f, 1.0 / 1.7) if head == "lancet" else pow(1.0 - f * f, 1.0 / 1.35)
+		var ev: Array = []
+		var was := y
+		for j in n + 1:
+			var f := 1.0 - float(j) / (n + 1.0)
+			var top := y + h - rise + g + rise * (float(up.call(f - 0.5 / (n + 1.0))) if j < n else 1.0)
+			ev.append([was, top, w * 0.5 * f + g])
+			was = top
+		return ev
 	var out: Array = [[y, y + h - rise + g, w * 0.5 + g]]
 	for j in n:
 		var t := (j + 1.0) / (n + 1.0)
@@ -507,6 +519,22 @@ static func _op_rows(op: Dictionary, g: float) -> Array:
 			f = 1.0 - pow(t, 1.7)
 		out.append([y + h - rise + g + rise * j / n, y + h - rise + g + rise * (j + 1) / n, w * 0.5 * f + g])
 	return out
+
+
+## one line of metal along the outline of a stepped head, up one jamb and down the other: it draws the curve the steps only hint at. Laid
+## on the wall's face (z, the room at +z), x the opening's middle, g how far out from the opening it runs (orders x os), w its width
+func fillet(key: String, op: Dictionary, g: float, x: float, z: float, w := 0.10, d := 0.05) -> void:
+	var rows := _op_rows(op, g)
+	for j in rows.size():
+		var hw: float = rows[j][2]
+		var y1: float = rows[j][1]
+		for s: float in [-1.0, 1.0]:
+			bx(key, x + minf(s * hw, s * (hw + w)), rows[j][0], z, x + maxf(s * hw, s * (hw + w)), y1, z + d, 0.0, "n" if j == 0 else "nb")
+			if j < rows.size() - 1:
+				var nx := float(rows[j + 1][2]) + w
+				bx(key, x + minf(s * nx, s * (hw + w)), y1, z, x + maxf(s * nx, s * (hw + w)), y1 + w, z + d, 0.0, "nw" if s > 0.0 else "ne")
+		if j == rows.size() - 1:
+			bx(key, x - hw - w, y1, z, x + hw + w, y1 + w, z + d, 0.0, "n")
 
 
 static func _sub(A: Array, B: Array) -> Array:
@@ -919,7 +947,7 @@ static func bend(pts: PackedVector3Array, rad: float, n := 5) -> PackedVector3Ar
 ## n treads from (x0, y0, z0) climbing toward -z, each run deep and rise high, w wide (x centred); a ramp for the feet
 func stair(key: String, x0: float, y0: float, z0: float, w: float, rise: float, run: float, n: int, o := {}) -> void:
 	var nose: String = o.get("nose", "")
-	for j in n:
+	for j in (n - 1 if o.get("to_edge", false) else n):      # (to_edge: the last riser is the landing's own face, and is not drawn)
 		var y := y0 + rise * (j + 1)
 		var z := z0 - run * j
 		var under := y0 + (rise * j - 0.35 if o.get("open", false) else 0.0)

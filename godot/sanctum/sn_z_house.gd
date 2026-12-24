@@ -9,6 +9,7 @@ const Kit := preload("res://sanctum/sn_kit.gd")
 const Parts := preload("res://sanctum/sn_parts.gd")
 const Plan := preload("res://sanctum/sn_plan.gd")
 const Fountains := preload("res://krator/kit_fountains.gd")
+const Water := preload("res://krator/water_bake.gd")
 
 const W := 11.0
 const D := 23.75
@@ -29,6 +30,9 @@ const KEYS := ["gilt.m", "blk.h", "g.bowl", "cream", "ash", "ashd", "cal", "blk"
 
 
 static func materials(mats: Object) -> void:
+	# the basin is tiled, and lit from under its rim. (Of black stone it mirrored the window and nothing else, and was a hole in the floor)
+	mats.call("add", "tile.b", {"s": "sn_floor", "lib": "ceramic.celadon.glazed", "lib2": "ceramic.celadon.glazed", "tile": 0.9, "slab": Vector2(0.10, 0.10), "pat": 0, "rough_mul": 0.8, "vary": 0.30, "calm": 0.35, "joint": 0.006, "joint_metal": 0.0, "joint_col": Vector3(0.52, 0.56, 0.50), "gi": Color(0.30, 0.38, 0.31)})
+	mats.call("add", "g.rim", {"s": "sn_glow", "lib": "stone.alabaster", "glow": Vector3(1.0, 0.86, 0.58), "energy": 1.8, "tile": 0.9, "lit": 1.0})
 	for q: Array in [["ony.sun", Vector2(13.0, 17.3), 0.5, 0.30], ["ony.nook", Vector2(1.7, 2.3), 1.1, 0.35]]:
 		var m := ShaderMaterial.new()
 		m.shader = load("res://sanctum/shaders/sn_onyx.gdshader")
@@ -91,10 +95,13 @@ static func _floor(k: Kit, z: Node3D) -> void:
 		var p := c[j]
 		var q := c[(j + 1) % 6]
 		var m := (p + q) * 0.5
-		k.quad("blk", Vector3(p.x, 0.02, p.y), Vector3(q.x, 0.02, q.y), Vector3(q.x, 0.46, q.y), Vector3(p.x, 0.46, p.y), Vector3(-m.x, 0, -m.y))
+		k.quad("tile.b", Vector3(p.x, 0.02, p.y), Vector3(q.x, 0.02, q.y), Vector3(q.x, 0.355, q.y), Vector3(p.x, 0.355, p.y), Vector3(-m.x, 0, -m.y))
+		k.quad("blk", Vector3(p.x, 0.355, p.y), Vector3(q.x, 0.355, q.y), Vector3(q.x, 0.46, q.y), Vector3(p.x, 0.46, p.y), Vector3(-m.x, 0, -m.y))
+		k.quad("g.rim", Vector3(p.x, 0.325, p.y) * Vector3(0.995, 1, 0.995), Vector3(q.x, 0.325, q.y) * Vector3(0.995, 1, 0.995), Vector3(q.x, 0.345, q.y) * Vector3(0.995, 1, 0.995), Vector3(p.x, 0.345, p.y) * Vector3(0.995, 1, 0.995), Vector3(-m.x, 0, -m.y))
+		# (what the strip under the rim gives: down the tiles beneath it, and out over the floor)
+		z.call("omni", k.xf * Vector3(m.x * 0.90, 0.315, m.y * 0.90), Color(1.0, 0.92, 0.70), 0.62, 1.7, {"att": 1.0, "fog": 0.0, "spec": 0.15, "gi": 0.0, "nogi": true, "far": 45.0, "name": "Rim%d" % j})
 		k.quad("gilt", Vector3(p.x, 0.415, p.y) * Vector3(0.996, 1, 0.996), Vector3(q.x, 0.415, q.y) * Vector3(0.996, 1, 0.996), Vector3(q.x, 0.44, q.y) * Vector3(0.996, 1, 0.996), Vector3(p.x, 0.44, p.y) * Vector3(0.996, 1, 0.996), Vector3(-m.x, 0, -m.y))
-	k.flat("blk", c, 0.03)
-	k.flat("water", c, 0.36)
+	k.flat("tile.b", c, 0.03)
 	k.lathe("cal", PackedVector2Array([Vector2(0.0, 0.0), Vector2(0.34, 0.0), Vector2(0.34, 0.24), Vector2(0.20, 0.30), Vector2(0.16, 0.52), Vector2(0.62, 0.66), Vector2(0.66, 0.70), Vector2(0.60, 0.70), Vector2(0.0, 0.64)]), 24)
 	k.lathe("gilt", PackedVector2Array([Vector2(0.0, 0.64), Vector2(0.05, 0.66), Vector2(0.035, 0.80), Vector2(0.0, 0.82)]), 10)
 	var ring := PackedVector3Array()
@@ -103,9 +110,15 @@ static func _floor(k: Kit, z: Node3D) -> void:
 		ring.append(Vector3(p.x, 0.46, p.y))
 	k.sol_hull(ring)
 	k.pop()
-	var jets: Node3D = Fountains.build_fountains_for_proto([{"pos": [0.0, 0.37, 0.0], "r": 2.15, "sides": 6, "spoutY": 0.82, "jetH": 0.55, "bowlR": 0.60, "bowlY": 0.70}], 60.0)
+	var jets: Node3D = Fountains.build_fountains_for_proto([{"pos": [0.0, 0.37, 0.0], "r": 2.19, "sides": 6, "spoutY": 0.82, "jetH": 0.55, "bowlR": 0.60, "bowlY": 0.70}], 60.0)
 	if jets != null:
-		jets.position = Vector3(POOL.x, 0, POOL.y)
+		jets.transform = Transform3D(Basis(Vector3.UP, PI / 6.0), Vector3(POOL.x, 0, POOL.y))      # (its corners in the kerb's)
+		for g: Node in jets.find_children("BasinWater*", "MeshInstance3D", true, false):      # its bed seen through it, and the net of light a moving surface lays there
+			var wm := (g as MeshInstance3D).material_override as ShaderMaterial
+			for u: Array in [["colour", Vector3(0.030, 0.085, 0.060)], ["metal", 0.0], ["shore", true], ["shore_foam", 0.0], ["clear_sigma", Vector3(1.4, 0.35, 0.55)], ["glow", 0.5], ["caustic_scale", 1.1]]:
+				wm.set_shader_parameter(u[0], u[1])
+			Water.clear_material(wm, 1.1)
+			wm.set_shader_parameter("caustic_k", 1.6)
 		for g: Node in jets.find_children("WaterPlume*", "GeometryInstance3D", true, false):      # (its water, its rings; the spray is ours: drops)
 			g.get_parent().remove_child(g)
 			g.free()
@@ -135,9 +148,11 @@ static func _floor(k: Kit, z: Node3D) -> void:
 	k.bx("gilt", -0.16, 0.62, -D, 0.16, 0.66, -D + 0.34, 0.01, "n")
 	k.quad("water", Vector3(-0.12, 0.35, -D + 0.33), Vector3(0.12, 0.35, -D + 0.33), Vector3(0.12, 0.645, -D + 0.33), Vector3(-0.12, 0.645, -D + 0.33), Vector3.BACK)
 	k.sol_box(-0.9, 0.0, -D, 0.9, 0.34, -22.76)
-	# runners at the edges of the beam, where people walk
+	# runners at the edges of the beam, where people walk: from the way in to a suite's own door (they used to stop three metres short of it)
 	for s: float in [-1.0, 1.0]:
-		k.bx("rug", minf(s * 6.5, s * 8.3), 0.0, -19.0, maxf(s * 6.5, s * 8.3), 0.018, -5.2, 0.0, "b")
+		k.bx("rug", minf(s * 6.5, s * 8.3), 0.0, SUITE_Z - 0.9, maxf(s * 6.5, s * 8.3), 0.018, -5.2, 0.0, "b" + ("e" if s > 0.0 else "w"))
+		k.bx("rug", minf(s * 8.3, s * (W + 0.02)), 0.0, SUITE_Z - 0.9, maxf(s * 8.3, s * (W + 0.02)), 0.018, SUITE_Z + 0.9, 0.0, "bwe")
+		k.quad("rug", Vector3(s * 8.3, 0.0, -5.2), Vector3(s * 8.3, 0.0, SUITE_Z + 0.9), Vector3(s * 8.3, 0.018, SUITE_Z + 0.9), Vector3(s * 8.3, 0.018, -5.2), Vector3(s, 0, 0))
 
 
 # ------------------------------------------------------------------ the two long walls: six alcoves, then the suites' loggias
@@ -339,6 +354,11 @@ static func _window(k: Kit, z: Node3D) -> void:
 		k.pop()
 		for x: float in [-1.28, 1.28]:
 			k.bx("gilt", s * 8.14 + x - 0.02, 3.4, -D - 1.06, s * 8.14 + x + 0.02, 18.6, -D - 1.02, 0.0, "nb")
+	# in each, from under its steps down to the face, a hanging: the State's own, seven metres of it
+	for s: float in [-1.0, 1.0]:
+		k.push(Transform3D(Basis.IDENTITY, Vector3(s * 8.14, 14.9, -D - 0.86)))
+		Parts.banner(k, 2.1, 7.2)
+		k.pop()
 	k.wall("cream", Vector2(-W, -D), Vector2(W, -D), 3.0, 0.0, EAVE, [WIN, b0, b1], {"at": Vector2(0, -10), "orders": 3, "od": 0.34, "os": 0.34, "revkey": "cream", "sillkey": "cal"})
 	k.sol_box(-4.4, 0.0, -D - 2.2, 4.4, 8.0, -D - 1.2)
 	k.push(Transform3D(Basis.IDENTITY, Vector3(0, 0, -D - 2.45)))

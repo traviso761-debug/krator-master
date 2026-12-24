@@ -27,12 +27,14 @@ const SPEC := {
 	"alab": {"lib": "stone.alabaster", "tile": 1.8, "rough_mul": 0.8, "macro_k": 0.2, "nscale": 0.25},
 	"neph": {"lib": "stone.nephrite", "tile": 1.6, "rough_mul": 0.6, "macro_k": 0.2, "tint": "c8e6d0", "nscale": 0.30},
 	"obs": {"lib": "stone.obsidian", "tile": 2.0, "rough_mul": 0.6, "calm": 0.55, "nscale": 0.04, "rough_min": 0.12},
+	"obs.v": {"lib": "stone.obsidian", "tile": 4.9, "turn_k": 0.55, "rough_mul": 0.6, "calm": 0.55, "nscale": 0.04, "rough_min": 0.12},      # (a room of sixteen panels: at two metres there was one white feather in each of them)
 	"carve": {"lib": "stone.carved.spiral.circuit", "tile": 1.6, "tint": "e6dcc6", "nscale": 1.5, "macro_k": 0.3},
 	"conc": {"lib": "concrete.ancient", "tile": 4.0, "macro_k": 0.5, "tint": "c8c6c0"},
 	"plas": {"lib": "plaster.white_stucco_02", "tile": 2.4, "tint": "ece4d4", "macro_k": 0.25, "nscale": 0.28, "calm": 0.3},
 	# metal
 	# (one bronze, clean: the burnished scan calmed and drawn to a hue of 44 degrees. A scan with a patina in it reads as rust under a warm lamp)
 	"brz": {"lib": "metal.brass.burnished", "tile": 1.6, "metal": 1.0, "tint": "aec5ff", "gain": 1.55, "sat": 0.86, "calm": 0.72, "nscale": 0.06, "macro_k": 0.15, "rough_mul": 0.4, "rough_add": 0.25, "gi": Color(0.24, 0.20, 0.11)},
+	"brz.l": {"lib": "metal.brass.burnished", "tile": 1.6, "metal": 1.0, "tint": "aec5ff", "gain": 1.55, "sat": 0.86, "calm": 0.72, "nscale": 0.06, "macro_k": 0.15, "rough_mul": 0.4, "rough_add": 0.25, "gi": Color(0.24, 0.20, 0.11), "cast": false},      # (a lantern's frame, where its lamp is asked for shadows: milk glass lights a room evenly, and a bare lamp behind bars papered the walls with squares)
 	"brzd": {"both": true, "lib": "metal.brass.burnished", "tile": 1.6, "metal": 1.0, "tint": "a4bbff", "gain": 1.25, "sat": 0.86, "calm": 0.72, "nscale": 0.06, "macro_k": 0.15, "rough_mul": 0.4, "rough_add": 0.27, "gi": Color(0.17, 0.14, 0.08)},
 	# ... and what a head is made of: bronze, honed stone, celadon, basalt, each without its veins
 	"hd.b": {"both": true, "lib": "metal.brass.burnished", "tile": 1.6, "metal": 1.0, "tint": "b5caff", "gain": 2.49, "sat": 0.86, "calm": 0.72, "nscale": 0.05, "macro_k": 0.12, "rough_mul": 0.4, "rough_add": 0.24, "gi": Color(0.40, 0.32, 0.17)},
@@ -113,9 +115,9 @@ const SPEC := {
 	"l.greens": {"s": "sn_leaf", "lib": "card.crop.greens", "pin": 1.0, "back": 0.6},
 	"l.tea": {"s": "sn_leaf", "lib": "card.crop.tea", "pin": 1.0, "back": 0.5},
 	"l.grain": {"s": "sn_leaf", "lib": "card.crop.grainhead", "pin": 1.0, "back": 0.6, "tint": "f0e2b0"},
-	"l.vine0": {"s": "sn_leaf", "lib": "card.vine.hanging.0", "grid": Vector2(1, 1), "pin": 2.0, "back": 0.6, "sway": 0.06},
-	"l.vine1": {"s": "sn_leaf", "lib": "card.vine.hanging.1", "grid": Vector2(1, 1), "pin": 2.0, "back": 0.6, "sway": 0.06},
-	"l.vine4": {"s": "sn_leaf", "lib": "card.vine.hanging.4", "grid": Vector2(1, 1), "pin": 2.0, "back": 0.6, "sway": 0.06},
+	"l.vine0": {"s": "sn_leaf", "lib": "card.vine.hanging.0", "tint": "d4e6b4", "gain": 1.75, "grid": Vector2(1, 1), "pin": 2.0, "back": 1.3, "sway": 0.06},
+	"l.vine1": {"s": "sn_leaf", "lib": "card.vine.hanging.1", "tint": "d4e6b4", "gain": 1.75, "grid": Vector2(1, 1), "pin": 2.0, "back": 1.3, "sway": 0.06},
+	"l.vine4": {"s": "sn_leaf", "lib": "card.vine.hanging.4", "tint": "d4e6b4", "gain": 1.75, "grid": Vector2(1, 1), "pin": 2.0, "back": 1.3, "sway": 0.06},
 	"l.lotus": {"s": "sn_leaf", "lib": "card.lotus", "back": 0.2, "sway": 0.006},
 	# lamp glass, and light through stone
 	"g.warm": {"s": "sn_glow", "lib": "stone.alabaster", "glow": Vector3(1.0, 0.62, 0.30), "energy": 2.6, "tile": 0.9, "lit": 1.0},

@@ -31,6 +31,7 @@ const TER := 2.4                 # the back row's terrace
 const CR := 13.0                 # the crown's ring
 const CY := 22.0                 # ... its height
 const WZ := -66.6                # where the white way stops
+const WHEEL := Vector3(-10.4, 0.0, -26.05)      # what turns the choir
 const TEA_F := Plan.TEA_F        # the tea room: its face, its table
 const TEA := Plan.TEA
 
@@ -56,7 +57,9 @@ static func materials(mats: Object) -> void:
 	mats.call("add", "l.late", {"s": "sn_leaf", "lib": "card.ginkgo", "tint": "ffdf86", "back": 0.8, "sway": 0.02, "sat": 1.15})
 	mats.call("add", "snow", {"lib": "ground.snow.drift", "tile": 1.7, "macro_k": 0.08, "rough_mul": 1.0, "rough_add": 0.05, "nscale": 0.55, "gi": Color(0.8, 0.84, 0.9)})
 	mats.call("add", "l.fallen", {"s": "sn_leaf", "lib": "card.ginkgo", "tint": "f3cf74", "back": 0.1, "sway": 0.0, "sat": 1.1})
-	for q: Array in [["beam", 0.060, 0.22], ["beam.down", 0.050, 0.10], ["beam.show", 0.075, 0.22]]:
+	# (none are drawn between the mirrors and the crown: twenty-four beams running together on a golden face are a sun with rays, and that is the
+	# one sign nobody here may make. The light goes down the well as one column)
+	for q: Array in [["beam.down", 0.050, 0.10]]:
 		var b := ShaderMaterial.new()
 		b.shader = load("res://sanctum/shaders/sn_beam.gdshader")
 		b.set_shader_parameter("dens", q[1])
@@ -70,7 +73,7 @@ static func build(z: Node3D) -> void:
 	z.set_meta("no_gi", true)
 	z.set_meta("start", [Vector3(cos(LIFT_A), 0.0, sin(LIFT_A)) * 32.0 + Vector3(0, 0.1, 0), 150.0])
 	var sp: Dictionary = (z.get("spec") as Dictionary).duplicate()
-	sp.merge({"sky": true, "sun": true, "skyc": 1.0, "ambe": 0.85, "haze": 0.00012, "fog": 0.35, "foglen": 120.0, "exp": 0.86, "sunfar": 230.0}, true)
+	sp.merge({"sky": true, "sun": true, "skyc": 0.70, "ambc": Color(0.94, 0.86, 0.76), "ambe": 0.85, "haze": 0.00012, "fog": 0.35, "foglen": 120.0, "exp": 0.86, "sunfar": 230.0}, true)
 	z.set("spec", sp)
 	var c := {"k": k, "z": z, "keep": _keep(z)}
 	_deck(c)
@@ -110,8 +113,7 @@ static func _keep(z: Node3D) -> Array:
 				(out[i] as Array).append([l.x - 1.25, l.x + 1.25, minf(-l.z - 1.1, 40.0), maxf(-l.z + 1.1, 42.0)])
 	for i: int in CORES:
 		(out[i] as Array).append([CORE_X - 3.1, CORE_X + 3.1, 34.2, 42.0])
-	(out[TEA_F] as Array).append([TEA.x - 1.25, TEA.x + 1.25, 35.2, 42.0])
-	(out[TEA_F] as Array).append([TEA.x - 2.3, TEA.x + 2.5, TEA.y - 1.85, 35.3])
+	(out[TEA_F] as Array).append([TEA.x - 2.3, TEA.x + 2.5, TEA.y - 1.85, 42.0])
 	return out
 
 
@@ -430,7 +432,7 @@ static func choir(s: Vector3) -> Array:
 			var C := Vector3(cos(a) * r, y0 + (5.5 if row == 0 else 6.9), sin(a) * r)
 			var T := Vector3(cos(a) * 7.6, CY - 2.6, sin(a) * 7.6)
 			var n := ((T - C).normalized() + s).normalized()
-			out.append({"c": C, "n": n, "to": T, "y0": y0, "a": a, "j": C - n * 0.95, "row": row})
+			out.append({"c": C, "n": n, "y0": y0, "a": a, "j": C - n * 0.95, "row": row})
 	return out
 
 
@@ -465,7 +467,6 @@ static func _choir(c: Dictionary) -> void:
 	var kd := Kit.new()
 	_dish(kd)
 	var kb := Kit.new()
-	var ks := Kit.new()
 	var at0: Array = []
 	var at1: Array = []
 	var at2: Array = []
@@ -479,21 +480,13 @@ static func _choir(c: Dictionary) -> void:
 		# ... and turned on whoever stands at the end of the white way
 		var n2: Vector3 = ((tip - (q["c"] as Vector3)).normalized() + s).normalized()
 		at2.append(aim((q["c"] as Vector3) + (n2 - (q["n"] as Vector3)) * 0.95, n2))
-		ks.pid = 0      # (each beam measured from its own mirror: sn_beam lets it come up over its first metres)
-		kb.pid = 0
-		ks.tube("beam.show", PackedVector3Array([(q["c"] as Vector3).move_toward(tip, 0.5), (q["c"] as Vector3).lerp(tip, 0.5), tip]), [3.3, 1.9, 0.5], 12)
 		kd.put("dish", t)
 		k.put(_yoke(k, (q["j"] as Vector3).y - float(q["y0"])), Transform3D(Basis(Vector3.UP, -float(q["a"])), Vector3((q["j"] as Vector3).x, q["y0"], (q["j"] as Vector3).z)))
-		var A: Vector3 = q["c"]
-		var B: Vector3 = q["to"]
-		kb.tube("beam", PackedVector3Array([A + (B - A).normalized() * 0.4, A.lerp(B, 0.5), B]), [3.3, 2.1, 1.0], 12)
 	# down the well: what they make together
 	kb.pid = 0
 	kb.tube("beam.down", PackedVector3Array([Vector3(0, CY - 5.0, 0), Vector3(0, -30.0, 0), Vector3(0, -120.0, 0), Vector3(0, -209.0, 0)]), [8.4, 9.0, 11.0, 13.0], 24)
 	c["dishes"] = z.call("mover", "Choir", kd)
 	c["beams"] = z.call("mover", "Beams", kb)
-	c["show"] = z.call("mover", "Shown", ks)
-	(c["show"] as Node3D).visible = false
 	c["at0"] = at0
 	c["at1"] = at1
 	c["at2"] = at2
@@ -523,7 +516,7 @@ static func _choir(c: Dictionary) -> void:
 		if absf(a) < 0.045 or a > deg_to_rad(94.0):
 			continue
 		n += 1
-		_plant(k, Kit.radial(away + a, TER, 58.9) * Transform3D(Basis(Vector3.UP, PI * 0.5), Vector3.ZERO), 0.8, j)
+		_plant(k, Kit.radial(away + a, TER, 58.9) * Transform3D(Basis(Vector3.UP, PI * 0.5), Vector3.ZERO), 0.45, j)
 	# the steps of whoever keeps them, pushed aside between two, and what one does it with
 	k.put(_steps(k), Transform3D(Basis(Vector3.UP, PI * 0.5 - away - deg_to_rad(15.0)), Vector3(cos(away + deg_to_rad(15.0)), 0, sin(away + deg_to_rad(15.0))) * 48.1))
 	# raked gravel at their feet, a ring of moss round each foot
@@ -603,7 +596,7 @@ static func _hedge(k: Kit, h: float, w := 1.0, v := 0) -> String:
 	n.seed = 77 + v * 13
 	n.frequency = 1.15
 	# its section, from the ground on one side over the top to the ground on the other
-	var r := 0.24
+	var r := minf(0.24, h * 0.34)
 	var sec := PackedVector2Array([Vector2(-w * 0.5 + 0.05, 0.0), Vector2(-w * 0.5 + 0.01, h * 0.30), Vector2(-w * 0.5, h * 0.62), Vector2(-w * 0.5 + 0.015, h - r)])
 	for i in range(1, 5):
 		var a := PI * 0.5 * i / 5.0
@@ -732,6 +725,40 @@ static func _bed(k: Kit, poly: PackedVector2Array, keep: Array, top := "moss") -
 			k.flat(top, q, 0.185)
 
 
+## one face of a mirror on two trestles, turned up, and what it is cleaned with: the middle of it at the height of a table
+static func _facet(k: Kit) -> void:
+	k.push(Transform3D(Basis(Vector3.UP, 0.30), Vector3(0.0, 0.0, -33.6)))
+	for s: float in [-1.0, 1.0]:
+		for t: float in [-1.0, 1.0]:
+			k.tube("wood", PackedVector3Array([Vector3(s * 0.62 - 0.17, 0.0, t * 0.52), Vector3(s * 0.62, 0.70, t * 0.44)]), 0.024, 6)
+			k.tube("wood", PackedVector3Array([Vector3(s * 0.62 + 0.17, 0.0, t * 0.52), Vector3(s * 0.62, 0.70, t * 0.44)]), 0.024, 6)
+			k.tube("wood", PackedVector3Array([Vector3(s * 0.62 - 0.12, 0.21, t * 0.50), Vector3(s * 0.62 + 0.12, 0.21, t * 0.50)]), 0.012, 5)
+		k.bx("wood", s * 0.62 - 0.045, 0.68, -0.72, s * 0.62 + 0.045, 0.755, 0.72, 0.008, "")
+	k.push(Transform3D(Basis.IDENTITY, Vector3(0, 0.955, 0)))
+	k.prism("cel", Plan.hexagon(1.40), -0.11, 0.004, {"bot": true, "top": false})
+	k.prism("gilt", Plan.hexagon(0.85), -0.135, -0.11, {"bot": true, "top": false})
+	k.prism("brz", Plan.hexagon(0.78), -0.20, -0.135, {"bot": true, "top": false})
+	k.flat("mir.d", Plan.hexagon(1.33), 0.002)
+	k.band("gilt", Plan.hexagon(1.40), Plan.hexagon(1.33), 0.004)
+	# a cloth, where it was put down
+	var rows: Array = []
+	for j in 7:
+		var row := PackedVector3Array()
+		for i in 8:
+			var u := i / 7.0 - 0.5
+			var v := j / 6.0 - 0.5
+			row.append(Vector3(0.66 + u * 0.44 + 0.05 * v, 0.012 + 0.020 * absf(sin(u * 9.0 + v * 5.0)) * (1.0 - 3.0 * v * v), 0.52 + v * 0.30 + 0.04 * u))
+		rows.append(row)
+	k.sheet("musl", rows, false, 1.0, true)
+	k.pop()
+	k.push(k.at(Vector3(1.55, 0.0, 0.55)))
+	k.lathe("verd", PackedVector2Array([Vector2(0.10, 0.0), Vector2(0.135, 0.25), Vector2(0.142, 0.25), Vector2(0.128, 0.24), Vector2(0.10, 0.02)]), 18)
+	k.flat("water", Plan.ngon(16, 0.122), 0.20)
+	k.pop()
+	k.sol_cyl(Vector3.ZERO, 1.30, 0.96)
+	k.pop()
+
+
 static func _beds(c: Dictionary) -> void:
 	var k: Kit = c["k"]
 	for i in 6:
@@ -740,7 +767,8 @@ static func _beds(c: Dictionary) -> void:
 		match i:
 			4:      # over the valley: black water between two hedges
 				_pool(k)
-			1:      # toward the spire: paved; the wheel that turns the choir
+			1:      # toward the spire: paved, and one of the mirrors' hundred and sixty-eight faces taken down to be cleaned
+				_facet(k)
 				k.flat("f.loz", _trap(29.4, 38.4, 2.1), 0.006)
 				for x: float in [-13.5, 13.5]:
 					_bed(k, Plan.rect(x - 3.4, -37.6, x + 3.4, -31.0), [])
@@ -754,7 +782,8 @@ static func _beds(c: Dictionary) -> void:
 					for j in n:
 						var x := -L + 2.0 * L * (j + 0.5) / n
 						if _free(keep, x, ap) and Vector2(x - 3.0, ap - 33.5).length() > 2.1 and Vector2(x + 7.0, ap - 33.5).length() > (2.1 if i == 3 or i == 5 else 0.0):
-							_plant(k, Transform3D(Basis.IDENTITY, Vector3(x, 0.15, -ap)), 0.8, j + int(ap * 7.0) + i)
+							# (knee-high beside a walk, a hand higher behind: at the height of a chest they hid the garden from whoever walks round it)
+							_plant(k, Transform3D(Basis.IDENTITY, Vector3(x, 0.15, -ap)), 0.62 if ap > 32.0 and ap < 36.0 else 0.45, j + int(ap * 7.0) + i)
 				k.put(Parts.tree(k, "l.late", 7.5, 3.0, i % 3, 0.30, 0.92), Transform3D(Basis(Vector3.UP, i * 1.7), Vector3(3.0, 0.15, -33.5)))
 				if i == TEA_F:
 					# (on its own moss; and what the wind has carried over the kerb lies on the stones of the tea room)
@@ -778,10 +807,10 @@ static func _beds(c: Dictionary) -> void:
 			for j in 18:
 				var x := -18.9 + 2.1 * j
 				if _free(keep, x, 44.9) and absf(x) > 2.0:
-					_plant(k, Transform3D(Basis.IDENTITY, Vector3(x, 0.0, -45.2)), 0.8, j * 2 + i)
+					_plant(k, Transform3D(Basis.IDENTITY, Vector3(x, 0.0, -45.2)), 0.6, j * 2 + i)
 		# seats on the inner walk, their backs to the tea
 		for x: float in [-9.0, 9.0]:
-			if i != 1:
+			if i != 4 or x > 0.0:      # (there somebody stands who turns the wheel)
 				k.put(Parts.bench(k, 2.6, "bas", "ash"), Transform3D(Basis.IDENTITY, Vector3(x, 0, -28.75)))
 		k.pop()
 
@@ -794,10 +823,10 @@ static func _tea_room(c: Dictionary) -> void:
 	g.seed = 2207
 	var x0 := TEA.x - 2.3
 	var x1 := TEA.x + 2.5
-	var z0 := -35.3
 	var z1 := -(TEA.y - 1.85)
 	# raked gravel, five stones to walk on, a flat one to sit round
-	k.flat("sand", Plan.rect(x0, z0, x1, z1), 0.022)
+	k.flat("sand", Plan.rect(x0, -38.32, x1, z1), 0.022)
+	k.sb("bas", x0, 0.0, -38.40, x1, 0.030, -38.28, 0.0, "b")
 	for q: Array in [[0.10, -5.3, 0.46], [-0.16, -4.45, 0.40], [0.14, -3.55, 0.47], [-0.10, -2.72, 0.42]]:
 		k.prism("bas", Plan.ngon(7, q[2], g.randf() * 50.0, Vector2(TEA.x + float(q[0]), -TEA.y + float(q[1]))), 0.0, 0.05 + 0.01 * g.randf(), {})
 	k.prism("ashd", Plan.hexagon(1.72, 0.0, Vector2(TEA.x, -TEA.y)), 0.0, 0.09, {"top": false})
@@ -1131,19 +1160,23 @@ static func _white_way(c: Dictionary) -> void:
 ## snow against the foot of something, a to b, going out into its shade: w how far, h how deep where it leans
 static func _drift(k: Kit, a: Vector2, b: Vector2, out: Vector2, w: float, h: float, sd: float) -> void:
 	var L := a.distance_to(b)
-	var n := maxi(4, int(L / 0.33))
+	var n := maxi(4, int(L / 0.28))
+	var g := FastNoiseLite.new()
+	g.seed = 40 + int(sd * 10.0)
+	g.frequency = 0.40
+	g.fractal_octaves = 3
 	var rows: Array = []
 	for i in n + 1:
 		var s := L * i / n
 		var p := a.lerp(b, float(i) / n)
-		var e := smoothstep(0.0, 1.1, s) * smoothstep(0.0, 1.1, L - s)
-		var ww := w * (0.60 + 0.24 * sin(s * 0.83 + sd) + 0.11 * sin(s * 2.1 + sd * 1.7) + 0.05 * sin(s * 5.3 + sd)) * (0.12 + 0.88 * e)
-		var hh := h * (0.62 + 0.38 * sin(s * 0.61 + sd * 2.1)) * e
+		var e := sqrt(clampf(minf(s, L - s) / 0.8, 0.0, 1.0))
+		var ww := w * clampf(0.76 + 0.62 * g.get_noise_1d(s), 0.32, 1.25) * (0.25 + 0.75 * e)
+		var hh := h * clampf(0.80 + 0.70 * g.get_noise_1d(s * 0.8 + 60.0), 0.30, 1.25) * e
 		var row := PackedVector3Array()
-		for j in 7:
-			var v := j / 6.0
+		for j in 11:      # (deep where it leans, and at its edge a lip as thick as three fingers: as a sheet of no thickness it was a blue card)
+			var v := 1.0 - pow(1.0 - j / 10.0, 1.7)
 			var q := p + out * ww * v
-			row.append(Vector3(q.x, hh * pow(1.0 - v, 1.7) + (0.022 * (1.0 - v * 0.4) if j < 6 else -0.02), q.y))
+			row.append(Vector3(q.x, hh * pow(1.0 - v, 1.6) + e * (0.052 * sqrt(maxf(1.0 - pow(v, 5.0), 0.0)) + 0.010 * g.get_noise_2d(s * 5.0, v * 6.0)) if j < 10 else -0.02, q.y))
 		rows.append(row)
 	var up := (Vector3(out.x, 0, out.y)).cross(Vector3(b.x - a.x, 0, b.y - a.y)).y
 	k.sheet("snow", rows, false, 1.0 if up > 0.0 else -1.0)
@@ -1152,14 +1185,14 @@ static func _drift(k: Kit, a: Vector2, b: Vector2, out: Vector2, w: float, h: fl
 ## it lies where nothing north of it lets the sun in: under the last parapet all winter, behind the wells' walls, behind the tea
 static func _snow(c: Dictionary) -> void:
 	var k: Kit = c["k"]
-	for q: Array in [[-47.6, -29.6, 1.35, 0.20, 0.3], [-25.6, -8.4, 1.15, 0.13, 2.0], [8.6, 24.8, 1.25, 0.15, 3.1], [29.0, 47.4, 1.4, 0.22, 5.2]]:
+	for q: Array in [[-47.6, -29.6, 1.35, 0.40, 0.3], [-25.6, -8.4, 1.15, 0.27, 2.0], [8.6, 24.8, 1.25, 0.31, 3.1], [29.0, 47.4, 1.4, 0.42, 5.2]]:
 		_drift(k, Vector2(q[0], NZ + 0.13), Vector2(q[1], NZ + 0.13), Vector2(0, 1), q[2], q[3], q[4])
 	for i in 6:
 		var lee := cos(deg_to_rad(FACES[i] - 60.0))       # (noon's shadows fall toward sixty degrees)
 		if lee > 0.5:
 			k.push(Kit.facing_in(deg_to_rad(FACES[i]), 0.0, AP))
 			for s: float in [-1.0, 1.0]:
-				_drift(k, Vector2(s * 2.2, -0.61), Vector2(s * 12.0, -0.61), Vector2(0, -1), 0.95, 0.11, i * 1.3 + s)
+				_drift(k, Vector2(s * 2.2, -0.61), Vector2(s * 12.0, -0.61), Vector2(0, -1), 0.95, 0.20, i * 1.3 + s)
 			k.pop()
 		if absf(lee) < 0.5 or i == 4:
 			continue
@@ -1168,7 +1201,7 @@ static func _snow(c: Dictionary) -> void:
 		var keep: Array = c["keep"][i]
 		for x0: float in [-18.0, -6.0, 6.0]:
 			if _free(keep, x0 + 6.0, 44.9, 5.0):
-				_drift(k, Vector2(x0, -45.2 + o * 0.42), Vector2(x0 + 11.4, -45.2 + o * 0.42), Vector2(0, o), 0.85, 0.09, x0 + i)
+				_drift(k, Vector2(x0, -45.2 + o * 0.42), Vector2(x0 + 11.4, -45.2 + o * 0.42), Vector2(0, o), 0.85, 0.15, x0 + i)
 		k.pop()
 	# somebody has begun on it
 	k.push(Transform3D(Basis.IDENTITY, Vector3(26.9, 0, NZ + 1.05)))
@@ -1319,7 +1352,9 @@ static func _uses(c: Dictionary) -> void:
 	var host: Node = z.get("host")
 	var mats: Object = z.get("mats")
 	# the wheel
-	z.call("figure", "res://data/stations/eternian_state/eternian_canal_miter_lock_winch_rig.glb", Vector3(0, 0, 33.6), PI, 0.0, {"solid": true, "live": true})
+	# (against the well's parapet by the lift's gate, so it is the first thing beside whoever comes up; and whoever turns it has the crown and the
+	# whole choir before him. It stood behind the well, sixty metres from the door, and from there one saw no mirror move)
+	z.call("figure", "res://data/stations/eternian_state/eternian_canal_miter_lock_winch_rig.glb", WHEEL, PI, 0.0, {"solid": true, "live": true})
 	var st := {"t": -1.0, "k": 0.0, "show": false, "told": false}
 	z.set_meta("turn", st)
 	# what all twenty-four together make of one person
@@ -1343,12 +1378,9 @@ static func _uses(c: Dictionary) -> void:
 			var t: Transform3D = (at0[i] as Transform3D).interpolate_with(at2[i] if show else at1[i], ei)
 			for m: MultiMesh in mms:
 				m.set_instance_transform(i, t)
-		for q: String in ["beam", "beam.down"]:
-			(mats.call("mat", q) as ShaderMaterial).set_shader_parameter("k", thrown)
+		(mats.call("mat", "beam.down") as ShaderMaterial).set_shader_parameter("k", thrown)
 		(mats.call("mat", "mir.hot") as ShaderMaterial).set_shader_parameter("k", thrown)
 		var sh := smoothstep(0.80, 1.0, e) if show else 0.0
-		(mats.call("mat", "beam.show") as ShaderMaterial).set_shader_parameter("k", sh)
-		(c["show"] as Node3D).visible = sh > 0.002
 		shown.visible = sh > 0.002
 		shown.light_energy = 7.0 * sh
 		var l := z.find_child("OnTheCone", true, false) as Light3D
@@ -1406,7 +1438,10 @@ static func _uses(c: Dictionary) -> void:
 		host.call("toast", "You put your weight on the wheel", "Twenty-four mirrors look away. Two hundred and ten metres down, a square full of people looks up.", 9.0)
 		return true
 	z.set_meta("ring", turn)
-	z.call("use", Vector3(0, 1.1, 32.0), "Turn the wheel", turn, {"sub": "Every mirror in the choir is on it. One hand is enough", "reach": 2.8, "until": func() -> bool: return float(st["t"]) >= 0.0})
+	z.call("use", Vector3(0.0, 1.0, 33.6), "Look into the mirror", func(_c: Dictionary) -> bool:
+		host.call("toast", "One of a hundred and sixty-eight", "Down to be cleaned. There is all the sky in it, and somebody in a hood leaning over the edge. Whoever has polished it left one print of a thumb, where it does not count.", 9.0)
+		return true, {"sub": "It has been taken down, and will be put back before noon", "reach": 2.3})
+	z.call("use", WHEEL + Vector3(0, 1.1, -1.5), "Turn the wheel", turn, {"sub": "Every mirror in the choir is on it. One hand is enough", "reach": 2.8, "until": func() -> bool: return float(st["t"]) >= 0.0})
 	z.call("use", Vector3(-15.0, 1.1, -47.0), "Read the table", func(_c: Dictionary) -> bool:
 		host.call("toast", "What can be seen from here", "The six Ministries, by their spires; the mountains, by number. The bronze is worn in one place only: under the cloud, where the city is.", 10.0)
 		return true, {"sub": "Bronze, a hand high, and warm on the side toward the sun", "reach": 2.6})

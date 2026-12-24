@@ -34,6 +34,10 @@ const DROP := {"stand": 0.0, "sit": 0.43, "kneel": 0.76}
 const HANDS := {"stand": Vector3(0.0, 1.050, 0.222), "sit": Vector3(0.0, 1.005, 0.285), "kneel": Vector3(0.0, 1.150, 0.240)}
 const LAP := {"stand": [[0.82, 0.076, 0.206], [0.56, 0.084, 0.252]], "sit": [[0.962, 0.076, 0.250], [0.890, 0.084, 0.455]], "kneel": [[0.968, 0.076, 0.226], [0.862, 0.084, 0.306]]}
 const TILT := {"stand": 0.05, "sit": 0.24, "kneel": 0.55}
+## three ways to stand, one a cut: hands in the sleeves before the breast; hands let down, the head as well; hands high, holding what he came
+## with, and an eye on whoever is next to him. (A file of eighty in one pose is a file of one man.) Where the hands are, how far the head is
+## bent, how far it is turned
+const STANDS := [[Vector3(0.0, 1.050, 0.222), 0.05, 0.0], [Vector3(0.0, 0.932, 0.206), 0.19, -0.05], [Vector3(0.0, 1.112, 0.232), 0.11, 0.22]]
 
 var k: Kit = Kit.new()
 var tilt := 0.0
@@ -44,6 +48,13 @@ static func build(kind: String, pose: String, v: int, lod: int) -> RefCounted:
 	var s: RefCounted = (load("res://sanctum/sn_person.gd") as Script).new()
 	s.call("_build", kind, pose, v, lod)
 	return s
+
+
+## one of them into a kit of one's own (tools/see_part.gd)
+static func see(kit: RefCounted, kind: String, pose: String, v: int) -> void:
+	var s: RefCounted = (load("res://sanctum/sn_person.gd") as Script).new()
+	s.set("k", kit)
+	s.call("_build", kind, pose, v, 1)
 
 
 ## everything drawn in `key` since the last call is this much in the light
@@ -73,6 +84,7 @@ func _build(kind: String, pose: String, v: int, lod: int) -> void:
 	var ph := g.randf() * TAU
 	var p2 := g.randf() * TAU
 	var drop: float = DROP[pose]
+	var st: Array = STANDS[v % 3] if pose == "stand" else [HANDS[pose], TILT[pose], 0.0]
 	# the robe
 	var n := 88 if hi else 20
 	var pl: float = [9.0, 8.0, 10.0][v % 3] if hi else 5.0
@@ -109,7 +121,12 @@ func _build(kind: String, pose: String, v: int, lod: int) -> void:
 		rows.append(row)
 	_sheet(f[0], rows, lit, true, -1.0)
 	k.push(Transform3D(Basis.IDENTITY, Vector3(0, -drop, 0)))
-	_sleeves(f, trim, HANDS[pose], hi)
+	_sleeves(f, trim, st[0], hi)
+	if hi and v % 3 == 2 and (f[4] as Array).is_empty():      # (those who ask: the paper it is written on)
+		k.push(Transform3D(Basis(Vector3.UP, -0.12) * Basis(Vector3.RIGHT, -0.70), (st[0] as Vector3) + Vector3(-0.012, 0.022, 0.056)))
+		k.bx("robe.w", -0.056, 0.0, 0.0, 0.056, 0.158, 0.005, 0.0)
+		k.bx("robe.w", -0.056, 0.006, 0.005, 0.054, 0.082, 0.009, 0.0)      # (folded once, the lower half forward)
+		k.pop()
 	_stole(f, trim, LAP[pose], hi)
 	if trim != "":
 		k.push(Transform3D(Basis.IDENTITY.scaled(Vector3(1.0, 1.0, 0.80)), Vector3(0, 1.0, 0)))
@@ -117,8 +134,8 @@ func _build(kind: String, pose: String, v: int, lod: int) -> void:
 		k.pop()
 	_mantle(f, trim, hi, ph, p2)
 	_worn(f, trim, hi)
-	tilt = TILT[pose]
-	var head := Transform3D(Basis(Vector3.RIGHT, tilt), Vector3(0, 1.53, 0.0))
+	tilt = st[1]
+	var head := Transform3D(Basis(Vector3.UP, st[2]) * Basis(Vector3.RIGHT, tilt), Vector3(0, 1.53, 0.0))
 	k.push(head)
 	_hood(f, trim, hi)
 	k.pop()

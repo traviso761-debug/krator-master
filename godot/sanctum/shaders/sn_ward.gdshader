@@ -2,7 +2,8 @@ shader_type spatial;
 render_mode cull_back, diffuse_burley, specular_schlick_ggx;
 // THE WARDS: the back wall of one storey of a well's galleries, a door every four metres and whether anybody is in. Drawn, not built
 // (there are three hundred storeys of it); its recess, floor, columns and parapet are real. kind 0 a house: a tall door and a window;
-// 1 a public floor: one wide lit window with people behind it; 2 the Refuge: white, a low window, a line of cyan; 3 sealed doors.
+// 1 a public floor: one wide lit window with people behind it; 2 the Refuge: white, a low window, a line of cyan; 3 sealed doors;
+// 4 a garden's: one window two storeys high, stepped at its head.
 uniform sampler2D alb : source_color, filter_linear_mipmap_anisotropic, repeat_enable;
 uniform sampler2D rgh : hint_default_white, filter_linear_mipmap_anisotropic, repeat_enable;
 uniform float tile = 2.4;
@@ -33,6 +34,7 @@ void fragment() {
 	if (kind == 0) { door = bx(p, vec2(-0.85, 1.35), vec2(0.62, 1.35)); win = bx(p, vec2(0.80, 1.95), vec2(0.62, 1.15)); }
 	else if (kind == 1) { win = bx(p, vec2(0.0, 1.95), vec2(1.62, 1.65)); }
 	else if (kind == 2) { win = length(max(abs(p - vec2(0.0, 1.75)) - vec2(1.05, 0.45), 0.0)) - 0.28; }
+	else if (kind == 4) { win = min(bx(p, vec2(0.0, 3.35), vec2(1.16, 3.25)), min(bx(p, vec2(0.0, 7.0), vec2(0.84, 0.44)), bx(p, vec2(0.0, 7.8), vec2(0.48, 0.42)))); }
 	else { door = bx(p, vec2(0.0, 1.9), vec2(1.05, 1.9)); }
 	float iw = 1.0 - smoothstep(-w, w, win);
 	float id2 = 1.0 - smoothstep(-w, w, door);
@@ -45,7 +47,7 @@ void fragment() {
 	vec2 q = p - vec2(x, 0.0);
 	float d = min(length(q - vec2(0.0, 1.6)) - 0.12, min(cap(q, vec2(0.0, 0.9), vec2(0.0, 1.3), 0.19), cap(q, vec2(0.0, 0.0), vec2(0.0, 0.9), 0.17)));
 	float who = mix(1.0, smoothstep(-0.05, 0.12, d), step(h1(id + 3.0), kind == 1 ? 0.8 : 0.3));
-	float pool = 1.0 / (1.0 + 0.5 * dot(p - vec2(0.7 * (b - 0.5), 2.6), p - vec2(0.7 * (b - 0.5), 2.6)));
+	float pool = 1.0 / (1.0 + (kind == 4 ? 0.13 : 0.5) * dot(p - vec2(0.7 * (b - 0.5), 2.6), p - vec2(0.7 * (b - 0.5), 2.6)));
 	vec3 lamp = glow * energy * (0.3 + 0.9 * pool) * mix(0.25, 1.0, who) * (1.0 - 0.85 * bars);
 	float leaf = smoothstep(0.0, w * 2.0, abs(p.x - (kind == 3 ? 0.0 : -0.85)) - 0.012);
 	vec3 dcol = trim * mix(0.35, 0.9, leaf) * (0.8 + 0.4 * step(0.09, abs(fract(p.y / 0.62) - 0.5)));
@@ -58,6 +60,7 @@ void fragment() {
 	ROUGHNESS = mix(mix(r, 0.4, max(fr, id2)), 0.10, iw);
 	EMISSION = lamp * iw * on;
 	if (kind == 2) EMISSION += vec3(0.08, 0.62, 0.75) * 1.6 * (1.0 - smoothstep(0.0, w, abs(p.y - 3.5) - 0.02)) * step(h1(floor(m.x / 12.0) + inst * 77.0), 0.3);
-	AO = mix(0.45, 1.0, smoothstep(0.0, 0.8, p.y) * smoothstep(5.0, 3.6, p.y));
+	float hi = kind == 4 ? 10.0 : 5.0;
+	AO = mix(0.45, 1.0, smoothstep(0.0, 0.8, p.y) * smoothstep(hi, hi - 1.4, p.y));
 	AO_LIGHT_AFFECT = 0.5;
 }
