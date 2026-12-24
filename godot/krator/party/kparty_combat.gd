@@ -88,8 +88,13 @@ func setup(p_party: Node3D, sound: bool = true) -> void:
 	links = KCombatLinks.new()
 	director = KCombatDirector.new(links)
 	director.name = "Director"
-	director.set_process(false)
 	add_child(director)
+	# (step() ticks it, so its own _process stays off, once it is ready: Godot turns a script's on as its node gets ready. Switched off
+	# before that, a fight in a running game was ticked twice a frame, its blows landing in half their clips' time, and went on in a pause)
+	if director.is_node_ready():
+		director.set_process(false)
+	else:
+		director.ready.connect(director.set_process.bind(false), CONNECT_ONE_SHOT)
 	director.exchange_contact.connect(_on_contact)
 	director.knocked_down.connect(_on_knocked)
 	director.unaware = _unaware
@@ -301,7 +306,7 @@ func enlist(m: Node3D, side: String, skill: float = 1.0, stats: Dictionary = {})
 	# "manual_arms" its arms fire only by the player's hand, "all_moves" every style's strikes are its: the test wizard)
 	if stats.is_empty() and m.has_meta("combat_stats"):
 		stats = m.get_meta("combat_stats")
-	# its skills: `stats` given ({martial_arts, melee_atk, melee_def, dodge, toughness, strength, dexterity}), or its preset's
+	# its skills: `stats` given ({martial_arts, melee_atk, melee_def, dodge, toughness, strength, dexterity} and `armour`), or its preset's
 	var spec := {"stats": stats} if not stats.is_empty() else PlayerAvatar.build_combat_spec_from_preset(m.get("preset") as Dictionary)
 	var st := KCombatStats.new("human", 100.0)
 	var br := KCombatBrain.new()
@@ -326,6 +331,8 @@ func enlist(m: Node3D, side: String, skill: float = 1.0, stats: Dictionary = {})
 	st.stealth = float(m.get("stealth")) if m.get("stealth") != null else float(sd.get("stealth", 50.0)) * skill
 	st.sneaking = m.get("sneaking") == true
 	st.leadership = float(sd.get("leadership", 35.0)) * skill
+	if sd.has("armour"):
+		st.clad(sd["armour"])                      # (what it wears, as a beast's hide is given: [cut, pierce, blunt])
 	st.morale = float(m.get_meta("morale", 70.0))
 	st.limb_damaged.connect(func(_l: String, _hp: float, _mx: float, dmg: float): KCombatMorale.shift(st, -dmg * KCombatMorale.HURT_K))
 	var band := String(m.get_meta("band", "")) if m.has_meta("band") else _side_band(side)
@@ -349,6 +356,7 @@ func enlist(m: Node3D, side: String, skill: float = 1.0, stats: Dictionary = {})
 	ai.light_fn = func(p: Vector3) -> float: return hazards.light_at(p) if hazards != null else 1.0
 	var f := {"member": m, "brain": br, "stats": st, "ai": ai, "side": side, "down_t": 0.0, "band": band}
 	fighters.append(f)
+	_fence_in(f)
 	by_member[m] = f
 	by_brain[br] = f
 	m.set("pose_by", Callable(self, "_pose"))
@@ -1566,6 +1574,7 @@ func enlist_mech(m: KMechBody, side: String, skill: float = 1.0) -> Dictionary:
 	ai.light_fn = func(p: Vector3) -> float: return hazards.light_at(p) if hazards != null else 1.0
 	var f := {"member": m, "brain": br, "stats": st, "ai": ai, "side": side, "down_t": 0.0, "mech": true}
 	fighters.append(f)
+	_fence_in(f)
 	by_member[m] = f
 	by_brain[br] = f
 	m.pose_by = Callable(self, "_pose_mech")
@@ -1659,10 +1668,12 @@ func add_creature(c: KCombatCreature, side: String, skill: float = 1.0) -> Dicti
 	c.brain = br
 	var ai := KCombatAI.new().setup(br, c, side, String(c.spec["style"]), c.who)
 	ai.route = func(from: Vector3, to: Vector3) -> Array: return _round_known(from, [to], side)
+	ai.give_s = float(c.spec.get("give_s", KCombatAI.GIVE_S))
 	var f := {"member": c, "brain": br, "stats": st, "ai": ai, "side": side, "down_t": 0.0}
 	if c.crew != null:
 		f["crew"] = c.crew
 	fighters.append(f)
+	_fence_in(f)
 	by_member[c] = f
 	by_brain[br] = f
 	if not bodies.has(c):
@@ -2386,6 +2397,7 @@ func step(dt: float) -> void:
 			m.set("activity", "Fighting" if ai.target != null else "On guard")
 	director.tick(dt)
 	_ease_apart(dt)
+	_keep_in()
 	for f_v3: Variant in fighters:
 		var f3: Dictionary = f_v3
 		var ai3 := f3["ai"] as KCombatAI
@@ -2413,6 +2425,35 @@ func step(dt: float) -> void:
 				(f4["member"] as Node3D).set("activity", "Idle")
 		fight_over.emit(winner)
 		said.emit("The fight is over" if winner == "party" else "The party is down")
+
+
+## what holds the fight in, where something does (the arena's pit: arena/arena_plan.gd `hold`): (at: Vector3, m: Node3D) -> the nearest
+## place to `at` where `m` can stand. Nobody walks, runs or is thrown past it, and one who runs has nowhere to go but to it: with it at
+## his back one of the party's stands again, and one of a broken band gives up. Unset, a fight may go anywhere
+var fence: Callable = Callable():
+	set(v):
+		fence = v
+		for f_v: Variant in fighters:
+			_fence_in(f_v)
+
+
+func _fence_in(f: Dictionary) -> void:
+	var m := f["member"] as Node3D
+	(f["ai"] as KCombatAI).fence = (func(at: Vector3) -> Vector3: return fence.call(at, m)) if fence.is_valid() else Callable()
+
+
+func _keep_in() -> void:
+	if not fence.is_valid():
+		return
+	for f_v: Variant in fighters:
+		var f: Dictionary = f_v
+		var m := f["member"] as Node3D
+		if f.has("aboard") or ragdolls.has(m):
+			continue                                  # (carried by its walker; loose, it lies where it is thrown)
+		var was: Vector3 = m.call("feet")
+		var at: Vector3 = fence.call(was, m)
+		if not at.is_equal_approx(was):
+			m.position += at - was
 
 
 ## two of a side who have come to stand in each other (each drawn to its own enemy, mid strike, where its head does
@@ -2877,21 +2918,29 @@ func _pose(m: Node3D, vel: Vector3, _dt: float) -> bool:
 		if fa != null:
 			fa._process(clampf(_dt, 0.0, 0.05))
 		return true
-	if f.is_empty() or not _in_fight(f):
+	if f.is_empty():
+		return false
+	var br := f["brain"] as KCombatBrain
+	br.legs_rate = 0.0                            # (its legs are given a pace below, if it is on them, and for this frame only)
+	if not _in_fight(f):
 		return false
 	var ai := f["ai"] as KCombatAI
 	if ai.out:
 		return true
-	var br := f["brain"] as KCombatBrain
 	var fig := m.get("fig") as KCharFigure
 	if br.state == KCombatBrain.State.IDLE or br.state == KCombatBrain.State.APPROACH:
 		var want := br.resolve_clip(br.idle_clip)
 		if m.get("mount") != null and fig.player.has_animation("sit"):
 			want = "sit"                              # (in the saddle: the beast goes; her strikes play from the waist up)
 		elif bool(m.get("moving")):
-			want = "run" if vel.length() > 3.2 and fig.player.has_animation("run") else "walk"
+			# (the clip by the speed it goes at, and how fast it plays, so that the foot on the ground stays put. The brain has
+			# the figure's clock: it takes this pace while it stands or closes in, never for a blow)
+			var gait := br.legs.pace(vel.length())
+			want = gait[0]
+			br.legs_rate = gait[1]
+			br.legs_dt = _dt
 		if fig.player.has_animation(want) and fig._clip != want:
-			fig.play(want)
+			br.legs.change(want)
 	return true
 
 
@@ -2929,6 +2978,7 @@ func _on_contact(ex: Dictionary, report: Dictionary) -> void:
 # ---------------------------------------------------------------------------
 
 var routs := true                    # NPC bands break as a whole and leave the field (a test may hold them)
+var breaks: Array = ["foe"]          # the sides whose bands do (both, where neither is the player's: the arena's men)
 var _band_broken: Dictionary = {}    # band -> true once it has broken (fighters carry "band": a raid's, or their side's)
 var _band_gen: Dictionary = {}       # side -> the number of its present band, for one that comes without a band
 
@@ -3025,7 +3075,7 @@ func _step_morale(dt: float) -> void:
 	var bands := {}
 	for f_v: Variant in fighters:
 		var o: Dictionary = f_v
-		if String(o["side"]) == "foe" and not (o["stats"] as KCombatStats).fearless:
+		if breaks.has(String(o["side"])) and not (o["stats"] as KCombatStats).fearless:
 			bands[String(o.get("band", ""))] = String(o["side"])
 	for s: String in bands:
 		var all := fighters.filter(func(o): return String(o.get("band", "")) == s and not (o["stats"] as KCombatStats).fearless)
@@ -3055,6 +3105,9 @@ func _step_morale(dt: float) -> void:
 				# (clear of them all; or running a while with none close: it slips away, a wall at its back or not)
 				if _clear_of_foes(o, LEAVE_M) or (float(o["routed_t"]) > SLIP_S and _clear_of_foes(o, SLIP_M)):
 					said.emit("%s has fled the field" % _who(o))
+					discharge(o["member"])
+				elif (o["ai"] as KCombatAI).at_bay:
+					said.emit("%s gives up" % _who(o))            # (shut in with them, it has run as far as it can)
 					discharge(o["member"])
 
 

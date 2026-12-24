@@ -8,8 +8,8 @@ extends Node
 ## A blow on its way to it is a red ring closing on the cross. The engine lets a blow be parried in its last tenth or two of a second only,
 ## by skill (KCombatBrain.get_parry_window_sec): there the ring is gold.
 ## The bout stays the engine's (krator/party/kparty_combat.gd): it is given orders as for a party's member walked by hand (`manual`, strike,
-## defend, use_guard), and its fighter has the skills and the wounds it had. What the engine does not know of is the pit, so this keeps
-## the fighter off its wall, off the set and off the others; and one in hand does not lose its nerve, which is the player's.
+## defend, use_guard), and its fighter has the skills and the wounds it had. The pit holds it as it holds everyone (KArenaPlan.hold); this
+## keeps it off the others besides, whom one led by the engine walks round; and it does not lose its nerve, which is the player's.
 
 const Plan := preload("res://arena/arena_plan.gd")
 
@@ -142,12 +142,13 @@ func ask(side: String, i: int) -> void:
 	elif not arena.plan.phase in ["enter", "fight"]:
 		booked = [side, i]
 	elif not take(side, i):
-		say("That one is down")
+		var one := of_side(side).slice(i, i + 1)
+		say("That one has given up" if not one.is_empty() and stands(one[0]) else "That one is down")
 
 
 func take(side: String, i: int) -> bool:
 	var list := of_side(side)
-	if not arena.plan.phase in ["enter", "fight"] or i >= list.size() or not stands(list[i]):
+	if not arena.plan.phase in ["enter", "fight"] or i >= list.size() or not fights(list[i]):
 		return false
 	let_go()
 	booked = []
@@ -172,13 +173,13 @@ func take(side: String, i: int) -> bool:
 	return true
 
 
-## the next fighter of the bout who stands, the W gate's before the E gate's
+## the next fighter who is in the bout, the W gate's before the E gate's
 func take_next() -> void:
 	var all := of_side("a") + of_side("b")
 	var at := all.find(rec)
 	for k in range(1, all.size() + 1):
 		var f: Dictionary = all[(at + k) % all.size()]
-		if stands(f):
+		if fights(f):
 			var side := "a" if f["side"] == "party" else "b"
 			take(side, of_side(side).find(f))
 			return
@@ -186,6 +187,11 @@ func take_next() -> void:
 
 func stands(f: Dictionary) -> bool:
 	return is_instance_valid(f["node"]) and not arena._is_down(f["node"])
+
+
+## he stands, and from the gong on he is in the bout still: one whose heart fails him gives it up and stands by until it is over
+func fights(f: Dictionary) -> bool:
+	return stands(f) and (arena.combat == null or not arena.combat.fighter(f["node"]).is_empty())
 
 
 ## its own again, where it stands; and the camera free to fly from where it is
@@ -368,7 +374,7 @@ func _steer(dt: float) -> void:
 		node.go_to([node.position + way.normalized() * (node.RUN_OVER + 2.0 if Input.is_key_pressed(KEY_SHIFT) else 1.0)])
 	elif not node.path.is_empty():
 		node.stop()
-	node.position = kept(node.position)
+	node.position = arena.plan.hold(apart(node.position), arena.half_of(node))       # (in hand it stays in the pit, its gates open or not)
 	_aim()
 	if way == Vector3.ZERO and free and not on.is_empty():
 		var to: Vector3 = on["node"].position - node.position
@@ -380,24 +386,16 @@ static func girth(n: Node3D) -> float:
 	return (n.spec["size"].x + n.spec["size"].z) * 0.25 if n is KCombatCreature else MAN_R
 
 
-## the nearest place to `at` where the one in hand can stand: off the others, out of the set's pieces, and off the pit's wall
-func kept(at: Vector3) -> Vector3:
-	var r := girth(node)
+## the nearest place to `at` where the one in hand is not in any of the others who stand
+func apart(at: Vector3) -> Vector3:
 	for f: Dictionary in arena.fighters:
 		if f["node"] == node or not stands(f):
 			continue
 		var off: Vector3 = (at - f["node"].position) * Vector3(1, 0, 1)
-		var room := r + girth(f["node"])
+		var room := girth(node) + girth(f["node"])
 		if off.length() < room and off.length() > 0.01:
 			at += off.normalized() * (room - off.length())
-	for s: Dictionary in arena.plan.stage_now:
-		var lie := Transform3D(Basis(Vector3.UP, s["yaw"]), s["spot"])
-		var p := lie.affine_inverse() * at
-		var past := Vector2(Plan.PIECES[s["kind"]][2] + r - absf(p.x), Plan.PIECES[s["kind"]][3] + r - absf(p.z))
-		if past.x > 0.0 and past.y > 0.0:
-			p += Vector3(signf(p.x) * past.x, 0, 0) if past.x < past.y else Vector3(0, 0, signf(p.z) * past.y)
-			at = lie * p
-	return (at * Vector3(1, 0, 1)).limit_length(Plan.PIT_R - r - 0.1) + Vector3(0, at.y, 0)
+	return at
 
 
 ## what a blow would go at: the foe under the cross and the part of him it is on; or, with nobody under it or only one out of reach, the
@@ -408,7 +406,7 @@ func _aim() -> void:
 	var under := {}
 	var before := {}
 	for f: Dictionary in arena.fighters:
-		if f["side"] == rec["side"] or not stands(f):
+		if f["side"] == rec["side"] or not fights(f):
 			continue
 		var foe: Node3D = f["node"]
 		var to: Vector3 = (foe.position - node.position) * Vector3(1, 0, 1)
@@ -509,7 +507,7 @@ func _tell(dt: float) -> void:
 	cross.visible = leads and _fell <= 0.0
 	var goes := "%d s to the gong" % ceili(plan.left())
 	if plan.phase == "fight":
-		goes = "%d against you   ·   %d s" % [of_side("b" if rec["side"] == "party" else "a").filter(stands).size(), ceili(plan.left())]
+		goes = "%d against you   ·   %d s" % [of_side("b" if rec["side"] == "party" else "a").filter(fights).size(), ceili(plan.left())]
 	elif plan.phase == "after":
 		goes = verdict()
 	_who_lbl.text = "%s   ·   %s" % [called(rec), goes]

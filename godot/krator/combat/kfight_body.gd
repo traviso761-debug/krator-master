@@ -17,6 +17,7 @@ static var WALK: float = KGamePace.WALK_MPS
 static var RUN: float = float(KGamePace.RUN["base"])        # (4.2 until the ruling)
 static var RUN_OVER: float = KGamePace.RUN_OVER_M
 const TURN := 9.0
+const KCharStride := preload("res://krator/character/kchar_stride.gd")
 
 var pid := ""
 var who := ""
@@ -37,6 +38,7 @@ var idle := "idle"
 var pace := 1.0                       # its statuses and stance (kparty_combat sets it)
 var _run := false
 var _once_t := 0.0
+var _legs: KCharStride = null         # which clip its legs take at the speed it goes at, and how fast, so its feet hold the ground
 
 
 ## take up a figure where its holder stands
@@ -54,6 +56,13 @@ func take(p_holder: Node3D, p_fig: KCharFigure, p_who: String, p_ground: Callabl
 	# (whatever moves this node moves the figure's holder with it, the same frame: a body laid, carried or held by
 	# krator/party/kcaptives.gd is posed through this node, and its bones read back at once)
 	set_notify_transform(true)
+	# (step() moves its clip on from here, so its own _process stays off. Godot turns that on again when a figure gets ready, as one
+	# dressed before it was put on its holder has just done: a gladiator's walk in went twice as fast as his body)
+	if fig != null:
+		if fig.is_node_ready():
+			fig.set_process(false)
+		else:
+			fig.ready.connect(fig.set_process.bind(false), CONNECT_ONE_SHOT)
 	return self
 
 
@@ -159,15 +168,20 @@ func step(dt: float, _manual_vel: Vector3 = Vector3.ZERO) -> void:
 		return
 	if pose_by.is_valid() and bool(pose_by.call(self, vel, dt)):
 		return
-	# (no fight on: it stands or walks, and its clip is advanced here)
-	var want := "walk" if moving else idle
+	# (no fight on: it stands, or goes at the clip its speed calls for, and the clip is advanced here)
+	if _legs == null or _legs.fig != fig:
+		_legs = KCharStride.new(fig)
+	var want := idle
+	var rate := 1.0
 	if _once_t > 0.0:
 		_once_t -= dt
 		want = fig._clip
-	elif moving and _run and fig.player.has_animation("run"):
-		want = "run"
+	elif moving:
+		var gait := _legs.pace(vel.length())
+		want = gait[0]
+		rate = gait[1]
 	if not fig.player.has_animation(want):
 		want = "idle"
 	if fig._clip != want:
-		fig.play(want)
-	fig._process(clampf(dt, 0.0, 0.05))
+		_legs.change(want)
+	_legs.step(dt, rate)

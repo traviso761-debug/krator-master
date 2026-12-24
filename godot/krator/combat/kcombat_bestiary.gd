@@ -67,7 +67,8 @@ const FAMILIES := {
 		"moves": ["jaw_snap", "acid_engulf"]},
 }
 
-## the fauna rigs (krator/caravan_spawner.gd FAUNA_SPECS) by family; their box (w, h, l: metres, from the rigs)
+## the fauna rigs (krator/caravan_spawner.gd FAUNA_SPECS) by family; their box (w, h, l: metres, from the rigs). A third
+## entry is what a species has of its own, over what those two give it: `hit`, the weight of its blows beside another's of its bulk (1)
 const FAUNA := {
 	"yak": ["grazer", [1.25, 1.44, 2.70]],
 	"water-buffalo": ["grazer", [1.30, 1.47, 2.67]],
@@ -96,7 +97,8 @@ const FAUNA := {
 	"lodestar_moth": ["small", [0.45, 0.24, 0.34]],
 	"slot_glider": ["small", [2.60, 0.38, 1.23]],
 	"br_ridge_raptor": ["lizard", [1.18, 2.05, 3.15]],
-	"br_staghorn_beetle": ["armoured", [1.52, 1.48, 2.75]],
+	# (its blows a twenty-fifth lighter than its bulk makes them, at the owner's word; the arena's own strikes harder: thunderdome_arena.gd `_beast`)
+	"br_staghorn_beetle": ["armoured", [1.52, 1.48, 2.75], {"hit": 0.96}],
 	"br_threehorn_tricorn": ["grazer", [1.68, 2.15, 3.85]],
 	"br_loyalist_land_crab": ["crab", [1.62, 1.18, 1.54]],
 	"br_quetzalcoatlus": ["flyer", [4.80, 3.53, 3.90]],
@@ -177,7 +179,10 @@ static func fauna(key: String) -> Dictionary:
 	if not FAUNA.has(key):
 		return {}
 	var e: Array = FAUNA[key]
-	return _spec(key, "fauna", String(e[0]), e[1])
+	var sp := _spec(key, "fauna", String(e[0]), e[1])
+	if e.size() > 2:
+		sp.merge(e[2], true)
+	return sp
 
 
 ## a stationary predatory carnivorous plant's fighting record ({} if unknown)
@@ -211,11 +216,7 @@ static func stats_for(spec: Dictionary) -> KCombatStats:
 	st.dexterity = float(sk.get("dexterity", 30))
 	st.perception = float(sk.get("perception", 40))
 	st.ranged = 0.0
-	var a: Array = spec.get("armour", [0.0, 0.0, 0.0])
-	for l: String in KCombatStats.LIMBS:
-		st.limbs[l]["armor_cut"] = float(a[0])
-		st.limbs[l]["armor_pierce"] = float(a[1])
-		st.limbs[l]["armor_blunt"] = float(a[2])
+	st.clad(spec.get("armour", [0.0, 0.0, 0.0]))
 	# a beast's limbs are not cut off as a man's are; a machine's are plate
 	st.sever_mode = "never" if String(spec.get("kind")) in ["fauna", "flora"] else "rare"
 	st.armor_weight_kg = 0.0
@@ -240,7 +241,7 @@ static func zone_for(spec: Dictionary, move_zone: String) -> String:
 ## "kc_<move>" (KCombatCreature makes it on the rig; an animation's name takes no colon)
 static func links_for(spec: Dictionary) -> Array:
 	var out: Array = []
-	var scale := clampf(float(spec.get("hp", 100.0)) / 110.0, 0.45, 2.2)
+	var scale := clampf(float(spec.get("hp", 100.0)) / 110.0, 0.45, 2.2) * float(spec.get("hit", 1.0))
 	for mv: String in spec.get("moves", []):
 		var m: Dictionary = MOVES[mv]
 		var zone := zone_for(spec, String(m["zone"]))
@@ -256,7 +257,7 @@ static func links_for(spec: Dictionary) -> Array:
 			"hit_t": float(m["hit_t"]),
 			"hit_y": float(ZONE_Y.get(String(m["zone"]), 1.2)) if zone.find("leg") < 0 else 0.5,
 			"dist_m": float(spec["reach"]),
-			# a big body hits harder: by its bulk, within reason
+			# a big body hits harder: by its bulk, within reason (and by its own `hit`)
 			"base_dmg": float(m["base_dmg"]) * scale,
 			"poise_dmg": float(m["poise_dmg"]) * scale,
 			"dmg_type": String(m["dmg_type"]),

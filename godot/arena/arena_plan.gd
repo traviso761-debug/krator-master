@@ -23,9 +23,9 @@ extends RefCounted
 ## bout and taken out after, all outside the clear fighting circle (FIGHT_R).
 ##
 ## WHEN (one session, then the next): the house fills while the first card's stage is set; then each bout is enter (the
-## fighters walk out of their gates, the gong), fight, after (the winners' salute, the crowd on its feet), change (the
-## stage struck and the next one set); after the last bout the house empties while the floor is struck, and the next
-## session begins. Every time is in seconds of the show (`pace` scales them all).
+## fighters walk out of their gates, the gong), fight, after (the crowd on its feet; whoever is still up walks out, and the
+## floor waits for him: `leaving`), change (the stage struck and the next one set); after the last bout the house empties
+## while the floor is struck, and the next session begins. Every time is in seconds of the show (`pace` scales them all).
 ##
 ## THE CROWD (Voth's, rigged): each place is taken by one of the pool, its arrival and leaving hashed off the place (no
 ## draw order); it walks in from the nearest opening, round the ring corridor, up its aisle and along its row. Seated it
@@ -85,7 +85,8 @@ const QUADS := [[0.2, PI / 2 - 0.34], [PI / 2 + 0.34, PI - 0.2], [PI + 0.2, 1.5 
 ## each quadrant's opening: the axis angle its people come in on (SE, SW from the S tunnel; NW by the W gate; NE by the E)
 const QUAD_DOOR := [PI / 2, PI / 2, PI, 0.0]
 
-## the strength of each kind (Voth's ARENA_STR), the fighters' kinds and what each is drawn as
+## the strength of each kind (Voth's ARENA_STR; bouts fought on the engine are tuned to it: README.md, "The odds"), the fighters' kinds and
+## what each is drawn as
 const STR := {"armed": 1.0, "netter": 1.1, "champion": 1.35, "unarmed": 0.42, "tiger": 1.8, "lizard": 1.2, "beetle": 1.45}
 const KINDS := {
 	"armed": {"tier": "span_bone_myrmillo"}, "netter": {"tier": "arena_retiarius_netter"},
@@ -134,7 +135,8 @@ const STAGES := {
 const FILL_S := 75.0
 const ENTER_S := 14.0             # the fighters come in from outside the screen (OFFSTAGE_R) to their marks
 const FIGHT_MAX_S := 75.0
-const AFTER_S := 10.0
+const AFTER_S := 10.0             # at the least: nobody comes in by the gates while one of the bout is still on his way out (`leaving`) ...
+const AFTER_MAX_S := 45.0         # ... unless something keeps him so long
 const CHANGE_S := 140.0          # the old set out and the fallen dragged off (first half), the next set in (second half)
 const EMPTY_S := 80.0
 const INTERVAL_S := 6.0
@@ -204,6 +206,8 @@ var events: Array = []            # [{t, kind, ...}] since the host last took th
 var history: Array = []               # every phase change: {clock, phase, session, bout, card}
 var stage_now: Array = []         # the pieces of the set on the floor or coming/going: {id, kind, gate, spot, yaw, state, t0}
 var external_fights := false      # a fight engine decides the bout (bout_over is called); else Voth's roll
+var leaving := false              # one of the bout's fighters is still walking out, where the house can see him (its host says so)
+var edge := PackedFloat32Array()  # how far from the middle the sand is open to this bout, by direction (`edge_of` its set)
 
 
 func _init(p_seed: int = 5610, p_pace: float = 1.0) -> void:
@@ -280,11 +284,16 @@ static func side_str(list: Array) -> float:
 	return s
 
 
-## Voth's roll: side a wins with probability sa^1.6 / (sa^1.6 + sb^1.6)
-static func roll_winner(c: Dictionary, u: float) -> String:
+## the odds that side a of a card wins it: sa^1.6 / (sa^1.6 + sb^1.6)
+static func odds(c: Dictionary) -> float:
 	var wa := pow(side_str(c["a"]), 1.6)
 	var wb := pow(side_str(c["b"]), 1.6)
-	return "a" if u < wa / (wa + wb) else "b"
+	return wa / (wa + wb)
+
+
+## Voth's roll
+static func roll_winner(c: Dictionary, u: float) -> String:
+	return "a" if u < odds(c) else "b"
 
 
 # ---------------------------------------------------------------------------- the stands
@@ -908,6 +917,64 @@ func stage_spots(stage: String, n_card: int) -> Array:
 	return out
 
 
+## what holds a bout in: how far from the middle the sand is open in each of EDGE_N directions (radians, x to z), to the pit wall or to the
+## near side of the set piece that stands before it. Beside a piece the edge runs out to the wall at 45 degrees and does not turn in behind
+## it, so that there is a straight way back to the middle from everywhere, and a body kept in by it slides along and is never caught
+const EDGE_N := 360
+const BODY_HALF := 0.35           # half a man's breadth: what he keeps between himself and the wall
+const GATE_HALF := 1.8            # half a gate's way through the wall
+
+
+static func edge_of(pieces: Array) -> PackedFloat32Array:
+	var bare := PackedFloat32Array()
+	bare.resize(EDGE_N)
+	for i in range(EDGE_N):
+		var way := Vector2.from_angle(TAU * float(i) / float(EDGE_N))
+		var r := PIT_R
+		for s: Dictionary in pieces:
+			r = minf(r, _reach_box(way, s))
+		bare[i] = r
+	var out := bare.duplicate()
+	for i in range(EDGE_N):
+		for k in range(-EDGE_N / 4, EDGE_N / 4 + 1):
+			var r2 := bare[posmod(i + k, EDGE_N)]
+			if r2 < out[i]:
+				out[i] = minf(out[i], r2 + maxf(0.0, absf(float(k)) * TAU / float(EDGE_N) * r2 - BODY_HALF))
+	return out
+
+
+## how far one goes from the middle that way before the piece stops him (INF if it does not stand there)
+static func _reach_box(way: Vector2, s: Dictionary) -> float:
+	var yaw: float = s["yaw"]
+	var spot: Vector3 = s["spot"]
+	var near := 0.0
+	var far := INF
+	for ax: Array in [[Vector2(cos(yaw), -sin(yaw)), PIECES[s["kind"]][2]], [Vector2(sin(yaw), cos(yaw)), PIECES[s["kind"]][3]]]:
+		var c: float = (ax[0] as Vector2).dot(Vector2(spot.x, spot.z))
+		var v: float = (ax[0] as Vector2).dot(way)
+		if absf(v) < 1e-6:
+			if absf(c) > float(ax[1]):
+				return INF
+			continue
+		near = maxf(near, minf((c - float(ax[1])) / v, (c + float(ax[1])) / v))
+		far = minf(far, maxf((c - float(ax[1])) / v, (c + float(ax[1])) / v))
+	return near if near <= far else INF
+
+
+## the place nearest `at`, on the way back to the middle, where a body `half` a breadth wide stands clear of the wall and the set. With the
+## gates open there is a way through the wall at the E and the W, and nothing holds one who has gone out by it
+func hold(at: Vector3, half: float = BODY_HALF, gates_open: bool = false) -> Vector3:
+	var r := Vector2(at.x, at.z).length()
+	if r < 0.01 or (gates_open and (r > GATE_R or (absf(at.x) > FIGHT_R and absf(at.z) < GATE_HALF - half))):
+		return at
+	var most := PIT_R
+	if not edge.is_empty():
+		var a := fposmod(atan2(at.z, at.x), TAU) / TAU * float(EDGE_N)
+		most = lerpf(edge[int(a) % EDGE_N], edge[(int(a) + 1) % EDGE_N], a - floorf(a))
+	var k := minf(1.0, (most - half) / r)
+	return Vector3(at.x * k, at.y, at.z * k)
+
+
 func _set_stage(c: Dictionary, at: float) -> void:
 	var spots := stage_spots(String(c["stage"]), n_bouts)
 	var starts := piece_starts(spots, true)
@@ -1102,7 +1169,7 @@ func pieces_in_circle() -> int:
 ## nothing but air above the corridor, and no seat's line to the floor comes as low as BARS_TOP there.
 ##   They rise for whoever is on the road through the gate, in or out: they are up before the first of a party is between the
 ## piers, stay up for one who comes close behind, and go down once the gateway is clear. While a bout is fought they are down,
-## and stop whoever runs at them.
+## and nobody gets as far as them (`hold`).
 const GATEWAY := [13.29, 14.07]   # |x| between the piers, from their pit side to their back
 const PIER_IN := 1.58             # |z| to the piers' inner faces
 const PIER_OUT := 2.0             # ... and to their outer ones
@@ -1207,17 +1274,6 @@ static func gate_ahead(g: String, at: Vector3, pts: Array, reach: float) -> floa
 	return INF if spans.is_empty() else float(spans[0][0])
 
 
-## where a body that has come to `at` stands, `reach` long either way and `head` high: bars that are lower than its head keep it
-## on the side of them that it is on
-func barred(at: Vector3, reach: float, head: float) -> Vector3:
-	var lo := float(GATEWAY[0]) - reach - 0.02
-	var hi := float(GATEWAY[1]) + reach + 0.02
-	var u := absf(at.x)
-	if u <= lo or u >= hi or absf(at.z) > PIER_OUT or BARS_POINT + bars_lift("E" if at.x > 0.0 else "W") >= head:
-		return at
-	return Vector3(signf(at.x) * (lo if u < (lo + hi) * 0.5 else hi), at.y, at.z)
-
-
 # ---------------------------------------------------------------------------- the clock
 
 func _log() -> void:
@@ -1261,6 +1317,7 @@ func step(dt: float) -> void:
 				_begin_bout()
 		"enter":
 			if t >= ENTER_S * pace:
+				edge = edge_of(stage_now)
 				_go("fight")
 				events.append({"t": clock, "kind": "gong"})
 				roar(0.35)
@@ -1273,7 +1330,7 @@ func step(dt: float) -> void:
 			elif t >= FIGHT_MAX_S * pace:
 				bout_over("draw")
 		"after":
-			if t >= AFTER_S * pace:
+			if t >= AFTER_S * pace and (not leaving or t >= AFTER_MAX_S * pace):
 				_strike_stage(clock)
 				if bout_i + 1 >= BOUTS_PER_SESSION:
 					_go("empty")

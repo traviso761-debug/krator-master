@@ -5,6 +5,8 @@ extends SceneTree
 ##   followed by empty and the interval, then the next session's fill); the house fills, stays full and empties; every
 ##   spectator walks in and out off the sand; each card's stage comes in before its bout and goes after it, outside the
 ##   fighting circle, and the next card's set replaces it; a beast hunt brings rocks and brush, a duel clears the floor;
+##   the pit holds a man and a beast clear of its wall and of the set, and lets them out by an open gate; the floor waits for
+##   whoever is still walking out;
 ##   the crowd rises when a fighter falls. Each check has a fault it must catch (a piece put in the circle, a wall raised).
 ##   The gates' bars are up over every set and its hands, down in a bout, and in no seat's line to the fight, nor is the frame of the pit's
 ##   own gates. Every set piece on its sledge keeps between a gate's piers and the pit's own gateposts, and clear of the others, and the
@@ -24,6 +26,7 @@ var with_scene := false
 var arena: Node3D = null
 var f := 0
 var scene_phases: Array = []
+var far := 0.0                    # the furthest from the middle that a fighter of the scene's has stood in a bout
 
 
 func ok(name: String, good: bool, detail: String = "") -> void:
@@ -218,6 +221,46 @@ func _plan_checks() -> void:
 	Q.stage_now.append({"id": "fault", "kind": "boulder", "spot": Vector3(2, 0, 1), "yaw": 0.0, "gate": "E", "half": 1.4, "state": "in", "t0": 0.0})
 	ok("a piece in the circle is caught (fault)", Q.pieces_in_circle() == base_in + 1 and base_in == 0)
 	ok("every set fits its ring (no piece left out)", P.dropped == 0, "%d dropped" % P.dropped)
+	# what holds a bout in: a man (0.35 m from his middle to what he stands before) and a beetle (1.38 m), in every card's set
+	var through := 0
+	var pushed := 0
+	var caught := 0
+	for n3 in range(40):
+		var set3: Array = P.stage_spots(String(P.pick_card(n3)["stage"]), n3)
+		P.edge = Plan.edge_of(set3)
+		for half: float in [Plan.BODY_HALF, 1.38]:
+			for i4 in range(72):
+				var way := Vector3(cos(TAU * float(i4) / 72.0), 0, sin(TAU * float(i4) / 72.0))
+				var at := P.hold(way * 30.0, half)
+				through += int(at.length() > Plan.PIT_R - half + 0.01 or _in_set(at, set3) or _in_set(at + way * (half - 0.02), set3))
+				pushed += int(not P.hold(way * (Plan.FIGHT_R - half), half).is_equal_approx(way * (Plan.FIGHT_R - half)))
+				# from there he walks out by his gate, a step at a time, straight for its mouth and held in all the way
+				var mouth := Plan.gate_pos("E" if n3 % 2 == 0 else "W")
+				var strides := 0
+				while at.distance_to(mouth) > 0.1 and strides < 800:
+					at = P.hold(at.move_toward(mouth, 0.05), half, true)
+					strides += 1
+				caught += int(strides == 800)
+	ok("the pit holds a man and a beast clear of its wall and of every piece, 40 cards", through == 0, "%d places" % through)
+	ok("... leaves them the whole of the fighting circle", pushed == 0, "%d places" % pushed)
+	ok("... and is never in the way of one who leaves by an open gate", caught == 0, "%d caught" % caught)
+	ok("... whom a shut gate keeps in", P.hold(Plan.gate_pos("E")).length() < Plan.PIT_R)
+	P.edge = Plan.edge_of([])
+	var sees := {"id": "fault", "kind": "boulder", "spot": Vector3(0, 0, -8.0), "yaw": 0.0, "gate": "E", "half": 1.4}
+	ok("a pit that does not know of a piece on its floor is caught (fault)", _in_set(P.hold(Vector3(0, 0, -8.0)), [sees]))
+	P.edge = PackedFloat32Array()
+
+	# the floor after a bout: changed in ten seconds, or as soon as whoever is up has walked out, or in the end whether he has or not
+	var waits: Array = []
+	for walks_s: float in [0.0, 20.0, INF]:
+		var W := Plan.new()
+		W._go("after")
+		while W.phase == "after" and W.t < 100.0:
+			W.leaving = W.t < walks_s
+			W.step(0.05)
+		waits.append(snappedf(W.clock, 0.1))
+	ok("the floor waits for whoever is still walking out, but not for ever", absf(waits[0] - Plan.AFTER_S) < 0.15 and absf(waits[1] - 20.0) < 0.15
+		and absf(waits[2] - Plan.AFTER_MAX_S) < 0.15, "changed after %s s" % str(waits))
 
 	# two sessions on a fast clock
 	var dt := 0.05
@@ -237,6 +280,7 @@ func _plan_checks() -> void:
 	var max_crowd := 0
 	var prev_phase: String = P.phase
 	var stage_by_bout: Array = []
+	var held_ok := true
 	while P.session < 2 and P.clock < 2000.0:
 		P.step(dt)
 		P.step_bars(dt)
@@ -255,6 +299,8 @@ func _plan_checks() -> void:
 				var arrived := P.stage_now.filter(func(s: Dictionary) -> bool: return String(s["state"]) == "in" and not bool(P.piece_at(s)["moving"]) and bool(P.piece_at(s)["shown"]))
 				pieces_before_bout = pieces_before_bout and arrived.size() == want
 				stage_by_bout.append([P.card["key"], st, arrived.size()])
+			if P.phase == "fight":
+				held_ok = held_ok and P.stage_now.all(func(s: Dictionary) -> bool: return not _in_set(P.hold(s["spot"]), P.stage_now))
 			if P.phase == "interval":
 				empty_after = empty_after and acts.is_empty() and P.stage_now.is_empty()
 			prev_phase = P.phase
@@ -288,6 +334,7 @@ func _plan_checks() -> void:
 	ok("nobody of the crowd walks on the sand", on_sand == 0, "%d" % on_sand)
 	ok("the crowd rises when a fighter falls", rose)
 	ok("each card's set stands on the floor when its bout begins", pieces_before_bout, str(stage_by_bout))
+	ok("... and holds its fighters off it", held_ok)
 	ok("pieces came in and stood", piece_seen_in)
 	ok("no piece ever in the fighting circle", stage_ok)
 	ok("the gates' bars are right up over every set and its hands between their piers", met > 0 and hit == 0, "%d of %d; %d lifts in two sessions" % [hit, met, lifts])
@@ -337,15 +384,10 @@ func _plan_checks() -> void:
 		var in_road: Array = P.gate_road("E") + [Vector3(3.2, 0, 0)]
 		var out_road: Array = P.gate_road("W")
 		out_road.reverse()
-		# (in at the show's pace; out at the fight engine's own run after the salute, from the far side and from right by the gate)
-		var runs := [_runner(P, pc, "E", in_road, KFightBody.RUN / pc, 0.0), _runner(P, pc, "W", [Vector3(5, 0, -3)] + out_road, KFightBody.RUN, 3.0 * pc),
-			_runner(P, pc, "W", [Vector3(-10.5, 0, 0)] + out_road, KFightBody.RUN, 3.0 * pc)]
-		ok("at pace %.2f a runner finds the bars right up, in and out, and they are down again soon after" % pc, runs.all(func(r: Array) -> bool: return r[0] > 0 and r[1] == 0 and r[2] < 2.0 * pc), str(runs))
-	P.bars = {"E": 0.0, "W": 1.0}
-	var ran: Vector3 = P.barred(Vector3(13.4, 0, 0.4), 0.3, HEAD)
-	ok("bars that are down stop a runner on the near side of them, and nobody beside them; bars that are up stop nobody",
-		ran.x < PIERS.x - 0.3 and ran.x > PIERS.x - 0.4 and P.barred(Vector3(14.2, 0, 0), 0.3, HEAD).x > PIERS.y + 0.3
-		and [Vector3(9, 0, 0), Vector3(13.4, 0, -2.34), Vector3(-13.4, 0, 0)].all(func(v: Vector3) -> bool: return P.barred(v, 0.3, HEAD) == v), str(ran))
+		# (in at a run, at the show's pace; out at a walk after the salute, from the far side and from right by the gate)
+		var runs := [_runner(P, pc, "E", in_road, KFightBody.RUN / pc, 0.0), _runner(P, pc, "W", [Vector3(5, 0, -3)] + out_road, KFightBody.WALK, 3.0 * pc),
+			_runner(P, pc, "W", [Vector3(-10.5, 0, 0)] + out_road, KFightBody.WALK, 3.0 * pc)]
+		ok("at pace %.2f a fighter finds the bars right up, in and out, and they are down again soon after" % pc, runs.all(func(r: Array) -> bool: return r[0] > 0 and r[1] == 0 and r[2] < 2.0 * pc), str(runs))
 	var rack := func(top: float) -> AABB: return AABB(Vector3(13.5, 0, -Plan.BARS_HALF), Vector3(0.35, top, Plan.BARS_HALF * 2.0))
 	ok("no seat's line to the fighting circle passes through a gate's bars or their frame over its lintel", _cut_lines(P, [rack.call(Plan.BARS_TOP)]) == 0, "%d" % _cut_lines(P, [rack.call(Plan.BARS_TOP)]))
 	ok("a frame 1 m taller is caught (fault)", _cut_lines(P, [rack.call(Plan.BARS_TOP + 1.0)]) > 0)
@@ -368,6 +410,13 @@ func _plan_checks() -> void:
 	ok("the whole pool came (and the box's guests)", max_crowd == P.seated.size() + P.box_places.size(), "%d of %d" % [max_crowd, P.seated.size() + P.box_places.size()])
 
 
+## is this place inside a piece of the set (its box on the floor)?
+func _in_set(at: Vector3, pieces: Array) -> bool:
+	return pieces.any(func(s: Dictionary) -> bool:
+		var o := (at - (s["spot"] as Vector3)).rotated(Vector3.UP, -float(s["yaw"]))
+		return absf(o.x) < float(Plan.PIECES[s["kind"]][2]) - 0.01 and absf(o.z) < float(Plan.PIECES[s["kind"]][3]) - 0.01)
+
+
 func _process(_dt: float) -> bool:
 	if arena == null:
 		return false
@@ -378,6 +427,11 @@ func _process(_dt: float) -> bool:
 	var ph := String(arena.call("phase_name"))
 	if scene_phases.is_empty() or scene_phases[scene_phases.size() - 1] != ph:
 		scene_phases.append(ph)
+	if ph == "fight":
+		for g: Dictionary in arena.get("fighters"):
+			if is_instance_valid(g["node"]):
+				var at := (g["node"] as Node3D).position
+				far = maxf(far, Vector2(at.x, at.z).length())
 	if ph == "interval" or f > 40000:
 		var st: Dictionary = arena.call("report")
 		print("SCENE ", st)
@@ -386,6 +440,7 @@ func _process(_dt: float) -> bool:
 		ok("scene: the cage's chain-link is cut into see-through mesh (not solid sheet)", int(st.get("chain_surfaces", 0)) >= 1, str(st.get("chain_surfaces", 0)))
 		ok("scene: stage pieces were drawn and moved", int(st.get("pieces_drawn", 0)) > 0)
 		ok("scene: a bout ran on the fight engine", int(st.get("bouts_engine", 0)) > 0, str(st.get("bouts", [])))
+		ok("scene: its fighters stayed in the pit", far > 0.0 and far <= Plan.PIT_R, "%.1f m from the middle at the most; the wall is at %.1f m" % [far, Plan.PIT_R])
 		ok("scene: the scene ran its session to the interval", ph == "interval", ph)
 		ok("scene: the crowd pool took its places", int(st.get("crowd_max", 0)) > 50, str(st.get("crowd_max", 0)))
 		_gate_checks()
@@ -409,13 +464,7 @@ var bars := {}                    # gate -> its own meshes of its bars
 var opening := {}                 # gate -> its opening as it is drawn, the bars up (_opening)
 var gaps := {}                    # gate -> the widest gap in it as it is drawn, the bars down (_gap)
 var sledges := {}                 # set piece -> it and its sledge as drawn: half the length, half the width, the top
-var gates := {"fighters in": 0, "fighters out": 0, "crew": 0, "pieces": 0, "fallen": 0, "strays": 0}   # frames each was seen between a gate's piers
-# who got out in a bout through the wall beside a gate, by its id. Its way home, or its attendants' to its body, goes through walls and
-# piers: that is not held against the piers, though the bars are checked for it as for anyone. (Nothing holds a fighter in the pit yet:
-# take this out when something does.)
-var strays := {}
-# who was in or through the pit's wall in a bout, by its id: the same, for the pit's own gate
-var loose := {}
+var gates := {"fighters in": 0, "fighters out": 0, "crew": 0, "pieces": 0, "fallen": 0}   # frames each was seen between a gate's piers
 var in_road := {}                 # gate -> what the building has standing in its road, as it is drawn (_building_in)
 var pit_open := {}                # gate -> the opening of the pit's own gate, as it is drawn (_pit_opening)
 var pit_seen := {"fighters in": 0, "fighters out": 0, "crew": 0, "pieces": 0, "fallen": 0}   # frames each was seen in the pit's own gates
@@ -486,8 +535,9 @@ static func _corners_cut(way: Callable) -> Array:
 	var out := [0, 0]
 	for g: String in ["E", "W"]:
 		for who: Vector2 in [Vector2(0.3, 0.3), Vector2(0.9, 0.3), Vector2(1.38, 0.76)]:
+			var far_out := Plan.PIT_R - (who.x if who.y > 0.5 else Plan.BODY_HALF)      # (as far as the pit lets a beast or a man)
 			for k in range(24 * 10):
-				var from := Vector3(Plan.PIT_R - 0.35 - who.y, 0, 0).rotated(Vector3.UP, TAU * float(k % 24) / 24.0) * float(k / 24 + 1) / 10.0
+				var from := Vector3(far_out, 0, 0).rotated(Vector3.UP, TAU * float(k % 24) / 24.0) * float(k / 24 + 1) / 10.0
 				var road: Array = [from] + way.call(g, from)
 				var bad := false
 				var d := 0.0
@@ -805,7 +855,7 @@ func _bars_low(g: String) -> float:
 
 
 ## everyone the director has on the move, and every set piece: [what, who, by which gate, the box it takes on the floor (_box), how high
-## its head is, whether the director leads it (in a bout the fight engine does, and one who was in the pit's wall then starts out of it)]
+## its head is, whether the director leads it (in a bout the fight engine does)]
 func _movers(ph: String) -> Array:
 	var out: Array = []
 	var add := func(what: String, who: String, at: Vector3, yaw: float, size: Vector3, led: bool = true) -> void:
@@ -816,26 +866,14 @@ func _movers(ph: String) -> Array:
 		var node: Node3D = fd["node"] if is_instance_valid(fd["node"]) else null
 		if node == null:
 			continue
-		var out_by_wall := absf(node.global_position.x) > PIERS.x and absf(node.global_position.z) > PIERS_OUT
-		if out_by_wall and bout:
-			strays[node.get_instance_id()] = true
-		if bout and Vector2(node.global_position.x, node.global_position.z).length() > Plan.PIT_R - 0.3:
-			loose[node.get_instance_id()] = true
-		var stray := strays.has(node.get_instance_id())
-		var led := not bout and not loose.has(node.get_instance_id())
 		var big: Vector3 = (node as KCombatCreature).spec["size"] if node is KCombatCreature else Vector3(0.6, HEAD, 0.6)
 		if bool(fd.get("down", false)):
-			add.call("strays" if stray else "fallen", fd["kind"], node.global_position, node.rotation.y - PI / 2, Vector3(maxf(big.z, 1.8) * 0.5, big.x * 0.5, minf(big.x, big.y)), led)
+			add.call("fallen", fd["kind"], node.global_position, node.rotation.y - PI / 2, Vector3(maxf(big.z, 1.8) * 0.5, big.x * 0.5, minf(big.x, big.y)), not bout)
 		else:
-			add.call("strays" if stray else "fighters in" if ph in ["enter", "fight"] else "fighters out", fd["kind"], node.global_position, 0.0, Vector3(big.z * 0.5, big.x * 0.5, big.y), led)
-	var gone_for := func(whom: Dictionary) -> Array: return (arena.get("drags") as Array).filter(func(d: Dictionary) -> bool:
-		return P.clock >= float(d["t0"]) and is_instance_valid(d["node"]) and whom.has((d["node"] as Node3D).get_instance_id())).map(
-		func(d: Dictionary) -> int: return int(d["pair"]))
-	var after_strays: Array = gone_for.call(strays)
-	var after_loose: Array = gone_for.call(loose)
+			add.call("fighters in" if ph in ["enter", "fight"] else "fighters out", fd["kind"], node.global_position, 0.0, Vector3(big.z * 0.5, big.x * 0.5, big.y), not bout)
 	var attendants: Dictionary = arena.get("drag_hands")
 	for i: int in attendants:
-		add.call("strays" if after_strays.has(i / 2) else "crew", "attendant", attendants[i]["pos"], 0.0, Vector3(0.3, 0.3, HEAD), not after_loose.has(i / 2))
+		add.call("crew", "attendant", attendants[i]["pos"], 0.0, Vector3(0.3, 0.3, HEAD))
 	for s: Dictionary in P.stage_now:
 		var at: Dictionary = P.piece_at(s)
 		for h2: Dictionary in at["hands"]:
@@ -890,7 +928,7 @@ func _watch_gates() -> void:
 			if low - float(a[4]) < least:
 				least = low - float(a[4])
 				least_at = "%s: bars %.2f m, head %.2f m" % [where, low, a[4]]
-			if a[0] != "strays" and opening.has(g) and float(opening[g][0]) - reach < tight:
+			if opening.has(g) and float(opening[g][0]) - reach < tight:
 				tight = float(opening[g][0]) - reach
 				tight_at = "%s: pier %.2f m, reaches %.2f m" % [where, opening[g][0], reach]
 		var bad := _gate_faults(low, heads, ph)
@@ -922,21 +960,21 @@ func _watch_pit_gates(all: Array, now: String) -> void:
 
 
 func _gate_checks() -> void:
-	print("GATES ", gates, " under=", under, " fight_frames=", fight_frames, " up_in_fight=", up_in_fight, " strays=", strays.size(), " openings=", opening, " gaps=", gaps)
+	print("GATES ", gates, " under=", under, " fight_frames=", fight_frames, " up_in_fight=", up_in_fight, " openings=", opening, " gaps=", gaps)
 	# (who walks out and who is dragged out is the fight's dice; a bout may end with neither)
 	ok("scene: fighters, crews and set pieces went through the gates", int(gates["fighters in"]) > 0 and int(gates["crew"]) > 0 and int(gates["pieces"]) > 0, str(gates))
 	ok("scene: nobody is in a gateway while its bars are lower than their head", under == 0, "%d times; the least room: %s" % [under, least_at])
 	ok("scene: nobody and nothing that goes through a gate brushes its piers", tight >= 0.0,
-		"the least room %.2f m: %s%s" % [tight, tight_at, "" if strays.is_empty() else "; not counted, %d who got out by the wall in a bout" % strays.size()])
+		"the least room %.2f m: %s" % [tight, tight_at])
 	ok("scene: the bars are down while a bout is fought", fight_frames > 0 and up_in_fight == 0, "up %d times in %d frames of fighting" % [up_in_fight, fight_frames])
 	ok("scene: ... and close the gateway from the floor to the lintel", gaps.size() == 2 and gaps.values().all(func(w: float) -> bool: return w < GAP), str(gaps))
 	ok("scene: a gate with its bars up stands under every seat's line to the fighting circle", opening.size() == 2 and opening.values().all(func(o: Array) -> bool: return o[2] <= Plan.BARS_TOP and o[3] <= Plan.BARS_HALF), str(opening))
-	print("PIT_GATES ", pit_seen, " open=", pit_open, " in_road=", in_road, " in_leaf=", in_leaf, " loose=", loose.size(), " leaf E=", _leaf("E"), " W=", _leaf("W"))
+	print("PIT_GATES ", pit_seen, " open=", pit_open, " in_road=", in_road, " in_leaf=", in_leaf, " leaf E=", _leaf("E"), " W=", _leaf("W"))
 	ok("scene: nothing of the building stands in a gate's road, from the sand to the corridor's end, as high as the tallest set piece",
 		in_road.size() == 2 and in_road.values().all(func(d: Dictionary) -> bool: return d.is_empty()), str(in_road))
 	ok("scene: fighters, crews and set pieces go through the pit's own gates and brush neither their posts nor their lintels",
 		int(pit_seen["fighters in"]) > 0 and int(pit_seen["crew"]) > 0 and int(pit_seen["pieces"]) > 0 and pit_tight >= 0.0,
-		"%s; the least room %.2f m: %s%s" % [pit_seen, pit_tight, pit_tight_at, "" if loose.is_empty() else "; not counted, %d who were in the wall in a bout" % loose.size()])
+		"%s; the least room %.2f m: %s" % [pit_seen, pit_tight, pit_tight_at])
 	for g: String in ["E", "W"]:
 		var lf := _leaf(g)
 		ok("scene: the leaf of the pit's %s gate is laid back on the wall, where the plan has it" % g, lf[0] < 0.08 and lf[1] < 0.08 and lf[2] < Plan.WALL_IN + 0.06 and lf[3] < 0.1 and lf[4] > 2.0, str(lf))

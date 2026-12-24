@@ -2,8 +2,8 @@ extends SceneTree
 ## Animals and machines in the fight (krator/combat/kcombat_bestiary.gd, kcombat_creature.gd; kparty_combat.add_creature),
 ## headless:   <godot> --headless --path godot --script res://tests/creature_fight_test.gd
 ## Every fauna rig the bestiary knows and the Mechs kit's walkers get stats and strikes, and the clips those strikes
-## play; then fights with nobody at the keys: a lynx against a horse, a walker against two mules. PASS or FAIL per check;
-## any FAIL exits 1.
+## play; then fights with nobody at the keys: a lynx against a horse, two pairs whose reaches do not meet, a walker against
+## two mules. PASS or FAIL per check; any FAIL exits 1.
 const PartyCombat := preload("res://krator/party/kparty_combat.gd")
 
 var fails := 0
@@ -57,6 +57,15 @@ func _initialize() -> void:
 		"%.0f < %.0f < %.0f" % [sp_moth["hp"], sp_horse["hp"], sp_mam["hp"]])
 	var low := KCombatBestiary.links_for(KCombatBestiary.fauna("rust_crab"))[0] as Dictionary
 	ok("a low animal goes for the legs", String(low["target_zone"]).ends_with("_leg"), String(low["target_zone"]))
+	var own := {}
+	for k3: String in KCombatBestiary.FAUNA.keys():
+		var e: Array = KCombatBestiary.FAUNA[k3]
+		var mine := KCombatBestiary.links_for(KCombatBestiary.fauna(k3))
+		var kin := KCombatBestiary.links_for(KCombatBestiary._spec(k3, "fauna", String(e[0]), e[1]))
+		if mine != kin:
+			own[k3] = float(mine[0]["base_dmg"]) / float(kin[0]["base_dmg"])
+	ok("a species' blows are what its family and its bulk make them; the shell beetle's alone are a little lighter",
+		own.size() == 1 and float(own.get("br_staghorn_beetle", 1.0)) < 1.0 and float(own.get("br_staghorn_beetle", 0.0)) > 0.9, str(own))
 	var m_small := KCombatBestiary.mech("x", {"w": 1.0, "d": 1.0, "h": 1.6})
 	var m_large := KCombatBestiary.mech("y", {"w": 4.0, "d": 4.0, "h": 9.0})
 	ok("a walker's family by its height", m_small["family"] == "mech_small" and m_large["family"] == "mech_large")
@@ -137,6 +146,43 @@ func _initialize() -> void:
 		combat.call("step", 0.05)
 	ok("the one down falls onto its side and lies there", absf(loser.pose.rotation.z) > 1.2, "roll %.2f" % loser.pose.rotation.z)
 	combat.queue_free()
+
+	# ---- one that has got inside the other's reach, and is after it as fast as it backs off: they do not walk away so for good ----
+	var two_met := func(pair: Array, off_m: float) -> Array:
+		var c0 := new_fight()
+		var both: Array = pair.map(func(key: String) -> KCombatCreature: return KCombatCreature.fauna(spawner, key, flat0))
+		for i2 in 2:
+			c0.add_child(both[i2])
+			both[i2].position = Vector3(off_m * (i2 - 0.5), 0, 0)
+			c0.call("add_creature", both[i2], ["party", "foe"][i2])
+		return [c0] + both
+	for pair: Array in [["mule", "great-aurochs"], ["suevite_lynx", "br_staghorn_beetle"]]:
+		var two: Array = two_met.call(pair, 6.0)
+		var c1: Node = two.pop_front()
+		var over := [false]
+		c1.connect("fight_over", func(_w: String) -> void: over[0] = true)
+		var t1 := 0.0
+		var off := 0.0
+		while t1 < 60.0 and not over[0]:
+			c1.call("step", 0.05)
+			t1 += 0.05
+			off = maxf(off, maxf(two[0].position.length(), two[1].position.length()))
+		ok("a %s and a %s, whose reaches do not meet, do not walk off but fight it out" % pair, over[0] and off < 40.0, "%.0f m off after %.0f s, %d blows" % [off, t1, c1.get("exchanges")])
+		c1.queue_free()
+	var close: Array = two_met.call(["mule", "great-aurochs"], 1.0)
+	var c1n: Node = close.pop_front()
+	var big: Dictionary = c1n.get("by_member")[close[1]]
+	var blow: Dictionary = (big["ai"] as KCombatAI).moves()[0]
+	(big["brain"] as KCombatBrain).queue_action({"type": "attack", "attack": blow["attack"], "target": c1n.get("by_member")[close[0]]["brain"]})
+	var stood: Vector3 = close[1].position
+	var hit := [false]
+	(c1n.get("director") as KCombatDirector).exchange_contact.connect(func(_e: Dictionary, _r: Dictionary) -> void: hit[0] = true)
+	for i3 in 60:
+		if not hit[0]:
+			c1n.call("step", 0.05)
+	var drew: float = (close[1].position - stood).length()
+	ok("one that strikes from metres too near draws back for its blow by a stride, no more", hit[0] and drew > 0.3 and drew <= KCombatDirector.BACK_M + 0.01, "%.2f m; it strikes from %.1f m and stood at 1.0" % [drew, blow["dist_m"]])
+	c1n.queue_free()
 
 	# ---- a walker against two mules ----
 	var c2f := new_fight()

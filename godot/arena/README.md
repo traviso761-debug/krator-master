@@ -6,7 +6,7 @@ own; putting it in a town is the owner's choice.
 
 | File | What |
 |---|---|
-| `arena/arena_plan.gd` | `KArenaPlan`: plain data and pure functions. The kit's geometry (pit, cage, gates), the re-raked rows and the box (each from sight lines), every place and its sight line, the stairs, the walk graph, the eight cards, the stage sets and their spots, the crews, the timetable and the crowd's schedule |
+| `arena/arena_plan.gd` | `KArenaPlan`: plain data and pure functions. The kit's geometry (pit, cage, gates), the re-raked rows and the box (each from sight lines), every place and its sight line, the stairs, the walk graph, the eight cards, the stage sets and their spots, what holds a bout in, the crews, the timetable and the crowd's schedule |
 | `thunderdome_arena.gd` / `.tscn` | the scene: the building from the post-apoc pack with its old stands cut out, the new stands, stairs, box and banners, the gate rigs, the stage pieces on their sledges and their hands, the bouts on the combat engine, the attendants who drag the fallen off, the crowd on the shared pool |
 | `arena/arena_gate.gd` | a gate of the arena: the Cauldron's portcullis rig, built wide and high enough for every set piece, and its bars |
 | `arena/arena_pit_gate.gd` | the gate in the pit's wall before it: the kit's cut out of the building's mesh, and one as high as the portcullis built in its place |
@@ -15,8 +15,9 @@ own; putting it in a town is the owner's choice.
 | `arena/arena_host.gd` | the toolbar: the shared one with its fly camera, and the arena's rows on it: who fights next, and whom to fight as |
 | `arena/arena_hand.gd` | a fighter in hand: the camera over its shoulder, its walk, its blows and its guard |
 | `krator/sim/town/ktown_walk.gd` | the shared walk graph (RECONCILE step 5, the recon-walk session's file, taken as it stood: on a merge take theirs) |
-| `tests/arena/thunderdome_timetable_test.gd` | headless: the timetable, the stage swaps, the crowd's walk and the sight lines; `'--' --scene` also runs the scene's director for a session |
+| `tests/arena/thunderdome_timetable_test.gd` | headless: the timetable, the floor's wait for whoever is still walking out, the stage swaps, the pit's edge round each set, the crowd's walk and the sight lines; `'--' --scene` also runs the scene's director for a session |
 | `tests/arena/arena_host_test.gd` | headless: a card called at any point of the show; `'--' --scene` plays the scene by its keys and its mouse |
+| `tests/arena/arena_cards_test.gd` | headless: the eight cards fought out on the combat engine, 24 of the scene's own bouts of each: every card comes out near its odds ("The odds", below), the bouts end, and nobody leaves the pit, not even one who breaks and runs; the terms they are fought on; that a winner walks out of the pit on his own feet, however he bled, before anyone comes in by the gates; that a bout called on time is over; and that whoever and whatever passes a gate finds its bars drawn up. Needs the git-ignored `data/characters/pieces/mpfb_male` |
 
 ## Run
 
@@ -27,6 +28,7 @@ godot --path godot res://thunderdome_arena.tscn -- --cam=floor --perf=10 --perf-
 godot --headless --path godot --script res://tests/arena/thunderdome_timetable_test.gd
 godot --headless --path godot --script res://tests/arena/arena_host_test.gd
 godot --headless --fixed-fps 30 --path godot --script res://tests/arena/arena_host_test.gd -- --scene --part=pick
+godot --headless --path godot --script res://tests/arena/arena_cards_test.gd
 ```
 
 Every run takes a lane (`python tools/harness.py lock --lane auto ...`; shots and perf on `--lane rtx`).
@@ -71,25 +73,27 @@ does not work again for a fifth of a second.
 
 The bout stays the engine's (`krator/party/kparty_combat.gd`). It is given the orders a party's member walked by hand gets, and the
 fighter has the skill, the breath and the wounds it had. Two things are different while it is in hand. It does not lose its nerve
-and run, which is the player's to do. And as the engine knows nothing of the pit, `arena_hand.gd` keeps it off the pit's wall, off
-the set and off the others. (The others are not held in the pit yet: see "Not right yet", below.)
+and run, which is the player's to do. And `arena_hand.gd` keeps it off the others, whom one led by the engine walks round. The pit
+holds it as it holds everyone ("The pit holds its fighters", below), its gates open or not, until it is let go. One who gives up is
+not against the player any more: no blow goes at him, and he is not to be fought as.
 
 The camera stays over the sand, out of the pieces of the set, and in the gate under the raised bars; who gets between it and the
 fighter is not drawn as long as he is there.
 
-**Tested** (`arena_host_test.gd`; its head says what each of its six parts plays, by the same keys and mouse the player has).
+**Tested** (`arena_host_test.gd`; its head says what each of its seven parts plays, by the same keys and mouse the player has).
 
 **Put right on the way.** A bout was ticked twice in every frame, by the scene and by its own director: blows landed in half their
-time, and it went on in a pause. It is ticked once now. And a fighter who was only worn out counted as fallen: he was left standing
-in the pit after his win, or dragged off.
+time, and it went on in a pause. The director's own clock is off now, in every fight of the game (`kparty_combat.gd` `setup`). And a
+fighter who was only worn out counted as fallen: he was left standing in the pit after his win, or dragged off.
 
 ## The show
 
 One session: the house fills (75 s) while the first card's set is hauled in; then three bouts, each enter (14 s: the
 fighters come from behind the screen through the E and W gates, whose bars rise for them), fight (on `kparty_combat.gd`,
-until one side is down, 75 s at most), after (10 s: the crowd on its feet, the winners salute and walk out), change (140 s:
-the fallen dragged off by attendants and the set struck, then the next card's hauled in); after the third bout the house
-empties (80 s) while the floor is struck, a short interval, and the next session. `--pace=k` scales every time.
+until one side is down, 75 s at most), after (the crowd on its feet; the winners salute, and whoever is still up walks out: until
+he is out of sight, 10 s at least), change (140 s: the fallen dragged off by attendants and the set struck, then the next card's
+hauled in); after the third bout the house empties (80 s) while the floor is struck, a short interval, and the next session.
+`--pace=k` scales every time, but nobody walks out the faster for it.
 
 The cards are Voth's (`settlements/voth/src/78j-life-arena.js`): one even duel, seven mismatches, weighted. A bout the engine
 cannot run (a missing rig) falls by Voth's roll, weighted by side strength to the 1.6.
@@ -103,7 +107,7 @@ empty before a strike.
 ## Nobody appears or vanishes
 
 Everyone who moves walks on the walk graph (`ktown_walk.gd`): the plaza's off-stage points, the E and W corridors (the crowd
-along their north side past the portcullis, the fighters and hands down the middle through it), the S tunnel, the ring
+along their north side past the portcullis, the fighters and hands down the middle, under its bars), the S tunnel, the ring
 corridor, the podium flights and aisles a node a tread ("stair"), every row's walking line, the cross-aisles, the outer lane
 behind the stands and the box's stair. The off-stage points are on the plaza behind solid screen beside the gate openings
 (E and W) and to the sides of the tunnel's plaza (S), where no seat watching the pit can see a standing head (tested); people
@@ -158,8 +162,8 @@ the fighting circle (tested). One leaf as high as the gate would stand 6.8 m hig
 **When they move** (`KArenaPlan.step_bars`). They rise for whoever is on the road through the gate: fighters and beasts
 coming in, survivors walking out, the hands with the set, the attendants with the fallen. They start up 3.2 s before the
 first of them is between the piers, and are up in 2.3 s. They stay up if the next is no more than 6 s off, and over anyone
-who falls there until the body has been dragged clear; then they come down in 1.7 s. While a bout is fought they are down,
-and stop whoever runs at them (`barred`). These are the show's seconds: `--pace` scales them.
+who falls there until the body has been dragged clear; then they come down in 1.7 s. While a bout is fought they are down, and nobody
+gets as far as them ("The pit holds its fighters", below). These are the show's seconds: `--pace` scales them.
 
 **The crowd** goes by on the north side, through the 0.69 m between the pier and the corridor's wall. The gong and the windlass
 are both on the south pier, out of its way.
@@ -184,12 +188,8 @@ from the pit's middle, and then go straight out (`way_out`); making for it from 
 or the leaf. The two who haul a piece out go ahead of it on a curve (`_hands_out`): straight ahead of a long one, as it swings
 round from its spot, they went through the post.
 
-**Not right yet: a fighter is not held in the pit.** One who breaks and runs in a bout, and is stopped by the bars, can still
-get out through the pit's wall beside the gate. At the end they come back in through a pier to leave by the gate. The test counts
-them (`strays`) and does not hold that against the piers; the bars it checks for them as for anyone.
-
 **Tested** (`thunderdome_timetable_test.gd`). On the plan: the bars are up over every set and its hands and down in every bout
-of two sessions, and right up for a runner, in and out, at three paces; the sledges keep clear of the piers and of one another,
+of two sessions, and right up for a fighter, in at a run and out at a walk, at three paces; the sledges keep clear of the piers and of one another,
 and the crowd of the pier and the wall. With `'--' --scene`, off the gates as they are drawn, every frame at both of them: nobody
 and nothing is between the piers while the bars are lower than its head, or brushes a pier, a post of the pit's gate or its lintel,
 or goes through its leaf; nothing of the building stands in the road; and the bars are down while a bout is fought.
@@ -226,6 +226,92 @@ world metres, double-sided, the wires antialiased near and at their true density
 the cage is see-through from the floor, the seats and the box, and a fine screen from far off. The kit's pit discs come
 out of the pack a dark green ground; they are cut with the stands and the scene lays the kit's sand (0xd8c088) in their
 place, flush with the floor.
+
+## The pit holds its fighters
+
+A bout is fenced (`kparty_combat.gd` `fence`; `KArenaPlan.hold` and `edge_of`): nobody walks, runs or draws back past the pit wall (10.9 m
+from the middle, less half a man's breadth or half a beast's length) or into a piece of the set. When the bout is over the gates are open
+again. One who breaks runs to the wall. There, or after 8 s of running (two beasts can hem him in, so that he runs from each towards the
+other), a man who fights men gives up, stands by, and walks out with the rest; one who fights beasts stands again.
+On a clock much faster than the show's (`--pace`) those still on their road in when the gong goes are drawn into the pit.
+
+**Every bout comes to its end.** A man strikes the shell beetle from 1.5 m or nearer; it strikes him from 1.6 m or farther. So it gave
+ground as fast as he came on, and with few steps to the second neither ever struck. Now a fighter gives ground for a second in all between
+two of its blows (`krator/combat/kcombat_ai.gd` `GIVE_S`), then strikes from where it stands, drawing back for the blow by 0.8 m at the
+most (`kcombat_director.gd` `BACK_M`). That is the rule of every fight in the game. It tells where a man fights a beast, or two beasts whose
+reaches do not meet; men who fight men do as they did (Esper's raid, eight lancers against twelve, five times over: the same blow for blow).
+
+Fought out headless (2026-12-24; by men without their outfits, which are armour in a fight: "The odds"). The scene takes at most 0.05 s a
+frame, so a full house (77 to 80 ms a frame then: "Frame cost") makes 20 steps to the fight's second.
+
+| | before | now |
+|---|---|---|
+| someone up went past the wall, 20 bouts of each card: at 60 steps a second; at 20 | 58 of 160; 88 of 160 | none; none |
+| one blade against the beetle, not over in 75 s: at 60; at 30; at 20 | 0; 35; 18 of 40 | none; none; none |
+| one man against two beasts, not over in 75 s: at 60; at 30; at 20 | 20 of 140; 7 of 10; 24 of 60 | 1 of 120; 2 of 50; 1 of 70 |
+| an unarmed man against the tiger, not over in 75 s: at 60; at 30; at 20 | none; 8 of 10; 36 of 60 | none; none; none |
+
+## The odds
+
+Each card comes out within 5 in 100 of the odds the plan gives it (`arena_plan.gd` `odds`: what the fighters of a gate are worth, `STR`,
+added up, to the power of 1.6; Voth's roll), and at 60, 30 and 20 steps to the second alike. `thunderdome_arena.gd` `call_out` puts a bout on
+the engine on the arena's own terms:
+
+- **All the dice of a bout are its own**, by its number and the show's. Every fight in the game starts from the same ones
+  (`kcombat_director.gd`), and a fighter's go by his name: "tiger 1" did the same things in the same order each time it was let in.
+- **The gates take turns at being called out first.** Of two who come within reach together, the one called out first strikes first.
+- **Before men, a man of either gate gives up**, each for himself, when his heart falls under 25 (`kparty_combat.gd` `breaks`). It was the E
+  gate's men alone, as a band. Before beasts no man does: there is nobody to give up to. The beasts of a gate still break as a band, those
+  of the W gate too in a match of one's own, but not with a man among them.
+- **The condemned man has nothing in his hands** (`dress`). His outfit names nothing for them, so in nine bouts of ten he held what the
+  stranger he is drawn from had: a sickle, an oar, a sword and shield.
+- **The arena's fighters have numbers of their own** (`_skills`, `_beast`); the wild beasts keep theirs. Two men at once are worth far more
+  than twice one, so the champion has a better blade, a harness, and the nerve to stand when he is outnumbered. The lizard's scales turn the
+  netters' points and it hits harder. So does the beetle: both its blows go for the legs, and the armed man wears greaves. No one tiger fits
+  both its cards, so there are two: an old slow one for the condemned man alone, and a killer, thick of hide, for two men. The condemned
+  man's fists had more skill in them than the armed man's blade, and have less now.
+- **Neither tiger gives ground.** Its reach is the longer, and it would back off for its second (above) and turn to strike just as the man
+  came within his own, so the length of a step settled who struck first: the condemned man beat one that did in 56 bouts of 120 at 60 steps
+  and in 19 at 20.
+
+| card | the W gate should win, in 100 | it won before | it wins now | now at 60, 30, 20 steps |
+|---|---|---|---|---|
+| duel | 50 | 68 | 54 | 58, 57, 46 |
+| two against one | 65 | 100 | 66 | 66, 64, 68 |
+| three against two | 71 | 98 | 69 | 69, 69, 68 |
+| an unarmed man against the tiger | 9 | 20 | 9 | 11, 7, 11 |
+| two netters against the lizard | 73 | 100 | 71 | 72, 72, 68 |
+| one blade against the beetle | 36 | 100 | 40 | 42, 41, 35 |
+| one man against two beasts | 25 | 44 | 30 | 29, 30, 31 |
+| a blade and an unarmed man against the tiger | 41 | 100 | 43 | 42, 41, 46 |
+
+The scene's own bouts, 160 of each card at each rate (8001 to 8480), fought on the code before this and on this; all but 7 of the 3,840
+are fought to an end now. So many are good to 5 in 100 either way, and 160 to 8. A change to how anyone fights moves them all:
+`arena_cards_test.gd` says when a card is far off, and `-- --bouts=200 --from=1001 --cards=hunt --fps=20` fights one as often as it takes to
+set a number by. Set it at 60 steps and at 20, by other bouts at each (one bout starts from the same dice at both), and by the scene's own, as
+that test does. An outfit is armour in a fight (`KCombatStats.configure_from_kchar`): on the code before, men without theirs beat the beetle
+in 43 bouts of 100, and the men in the pit, who have theirs on, in all but 1 of 480.
+
+## The winners walk out
+
+When a bout ends, those who won it have their wounds bound there and then, man or beast (`thunderdome_arena.gd` `tend`). Three seconds later
+whoever is still up, one who gave up too, leaves by his own gate at a walk (`_walk_out`: 1.9 m/s, a beast about 1.6; `go_to` alone would
+have him run, his way being longer than 6 m, and until 2026-12-24 it did). Of two who go by one gate the nearer goes first, and the other as
+soon as he will not walk into him.
+
+The floor waits for them (`KArenaPlan` `leaving`). It is changed once the last of them is out of the house's sight, 10 to 23 s after the end
+over 96 bouts, and the crew and the attendants, who need 7 s to come into sight themselves, meet nobody. With the floor changed after 10 s
+whatever they did, the crew came in on one who was still walking out in 9 bouts of 28, once within half a metre of him. After 45 s it is
+changed all the same, should something ever keep him.
+
+**A bout called on time is over** (`_call_off`): the fighters let each other be and walk out. Until 2026-12-24 nobody told them. They fought
+on, and those still up when the floor was changed stood in the pit until the next bout.
+
+Left to bleed, the winners dropped: of 831 on their feet at the end (2026-12-24, 80 bouts of each card), 207 were down ten seconds later, 53
+of the duel's 80 among them, all of them by bleeding and more than half within five seconds. An attendant could not walk in so soon, so
+nobody is seen to bind the wounds. The fallen lie until their attendants come: in 1 bout of 96 one who came to had got up and the fight began
+again, and the winner, turned back by it, stood in the pit until the next. In those 96 bouts 85 of 122 winners got away while that was so; now
+all 122 do, and the same side wins each.
 
 ## Frame cost
 

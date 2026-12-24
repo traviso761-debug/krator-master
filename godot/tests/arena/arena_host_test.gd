@@ -12,9 +12,10 @@ extends SceneTree
 ##                 further than the pit's wall and the set, and does nothing unasked; the bout is ticked once a frame, and a pause holds it
 ##       blows     he guards, dodges, parries a blow in its last moment and strikes when he is told, and is his own again when he is let go
 ##       beast     the same for a tiger, to the end of the bout
+##       yields    one whose heart fails him gives up: he is not fought any more, nor fought as
 ##       fall      one who falls is let go, and the camera is free
 const Plan := preload("res://arena/arena_plan.gd")
-const PARTS := ["toolbar", "pick", "man", "blows", "beast", "fall"]
+const PARTS := ["toolbar", "pick", "man", "blows", "yields", "beast", "fall"]
 const DT := 1.0 / 30.0
 
 var fails := 0
@@ -606,6 +607,53 @@ func _blows() -> void:
 		ok("blows: and its x lets him go", hand.node == null and not win.visible)
 
 
+## the champion against two, one of whom loses heart: he runs to the wall and stands there until the bout is over
+func _yields() -> void:
+	for i in [2, 1, 0]:
+		choose(host.who_opt["a"][i], ["Champion", "—", "—"][i])
+		choose(host.who_opt["b"][i], ["Blade", "Netter", "—"][i])
+	await come_in()
+	tap(KEY_J)
+	await to_the_gong()
+	var man: Node3D = hand.of_side("a")[0]["node"]
+	var blade: Node3D = hand.of_side("b")[0]["node"]
+	var netter: Node3D = hand.of_side("b")[1]["node"]
+	await frames(2)
+	var two: String = hand._who_lbl.text
+	(arena.combat.fighter(netter)["stats"] as KCombatStats).morale = 1.0
+	while plan.phase == "fight" and plan.t < 40.0 and not arena.combat.fighter(netter).is_empty():
+		man.position = Vector3.ZERO
+		blade.position = Vector3(0, 0, 9.0)
+		await process_frame
+	ok("yields: one whose heart fails him gives up, on his feet", plan.phase == "fight" and arena.combat.fighter(netter).is_empty() and not arena._is_down(netter), "after %.1f s" % plan.t)
+	# (he is looked at from three steps off, and then from close by)
+	var at_him := 0
+	for gap: float in [3.0, 1.2]:
+		for i in range(20):
+			blade.position = Vector3(0, 0, 9.0)
+			man.position = netter.position - netter.position.normalized() * gap
+			aim(netter.position)
+			await process_frame
+			at_him += int(hand.on.get("node") == netter)
+	ok("yields: he is not against the player any more, and no blow goes at him", two.contains("2 against you") and hand._who_lbl.text.contains("1 against you") and at_him == 0,
+		"%s; at him in %d frames" % [hand._who_lbl.text, at_him])
+	hand.ask("b", 1)
+	ok("yields: nor is he to be fought as", hand.node == man and hand.booked.is_empty() and hand._said_lbl.text == "That one has given up", hand._said_lbl.text)
+	hand.take("b", 0)
+	hand.take_next()
+	ok("yields: Shift+J goes past him", hand.node == man)
+	# he is in the way all the same
+	face(netter.position)
+	key(KEY_W, true)
+	var near := INF
+	for i in range(45):
+		blade.position = Vector3(0, 0, 9.0)
+		await process_frame
+		near = minf(near, man.position.distance_to(netter.position))
+	key(KEY_W, false)
+	ok("yields: but nobody walks through him", near > hand.MAN_R * 2.0 - 0.02 and near < 1.2, "%.2f m" % near)
+
+
 ## the fight's own clocks over some frames of a bout, and of a pause
 func _clocks(man: Node3D) -> void:
 	var most := 0.0
@@ -648,7 +696,7 @@ func _beast() -> void:
 			if not refused and arena._is_down(hand.of_side("a")[i]["node"]):
 				hand.ask("a", i)
 				refused = hand.node == tiger and hand.booked.is_empty()
-		var foes: Array = hand.of_side("a").filter(hand.stands)
+		var foes: Array = hand.of_side("a").filter(hand.fights)
 		if foes.is_empty():
 			break
 		var foe: Node3D = foes[0]["node"]
@@ -668,6 +716,17 @@ func _beast() -> void:
 	ok("beast: nobody fights as a man who is down", refused)
 	if plan.phase == "after":
 		ok("beast: the bout won, it is in hand while the crowd cheers", hand.node == tiger and plan.winner == "b", plan.winner)
+		tiger.position = Vector3(8.0, 0, 0)
+		face(Vector3(14.0, 0, 0))
+		key(KEY_SHIFT, true)
+		key(KEY_W, true)
+		var out := 0.0
+		while plan.phase == "after" and plan.t < arena.SALUTE_S - 0.1:
+			await process_frame
+			out = maxf(out, tiger.position.x)
+		key(KEY_W, false)
+		key(KEY_SHIFT, false)
+		ok("beast: but does not run out by its gate ahead of the bars", out > 9.0 and out < Plan.PIT_R, "%.1f m from the middle" % out)
 		while plan.phase == "after" and plan.t < arena.SALUTE_S + 0.1:
 			await process_frame
 		await frames(2)

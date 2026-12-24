@@ -21,6 +21,9 @@ static var AGGRO_M: float = float(KGamePace.read("sense.notice_m", 14.0))   # ho
 const HOLD_LEASH := 4.5          # how far from its post one who holds will go to fight
 const REACH_TOL := 0.22          # how near its strike's own distance it must stand to throw it
 const TOO_CLOSE := 0.45          # nearer than its strike's distance by this, it steps back
+const GIVE_S := 1.0              # how long it gives ground in all before it stands and strikes from where it is
+const BAY_M := 0.4               # one that runs, shut in, has its back to the wall when it can get no further than this
+const RUN_S := 8.0               # ... and does not run for longer than this
 const STANDOFF_M := 2.6          # where it waits when its enemy has no room for another attacker
 const SWITCH_M := 1.5            # a nearer enemy takes over only if nearer by this
 const ELBOW_M := 1.0             # how much room it leaves a comrade
@@ -48,6 +51,10 @@ var attacks := 0                 # strikes it has thrown
 var _rng := RandomNumberGenerator.new()
 var _think := 0.5                # seconds before it may strike again
 var _repath := 0.0
+var _gave := 0.0                 # seconds it has given ground since it last struck
+var give_s := GIVE_S             # ... of so many (0: it stands, however near its enemy comes)
+var _ran := 0.0                  # seconds it has run
+var at_bay := false              # shut in, it has run as far as it can
 var _next: Dictionary = {}       # the strike it means to throw
 var _moves: Array = []
 var _moves_skill := -1.0
@@ -60,9 +67,14 @@ func setup(p_brain: KCombatBrain, p_body: Node3D, p_side: String, p_style: Strin
 	style = p_style
 	label = p_label
 	# (its own stream: the same fighters meet the same way every time)
-	_rng.seed = hash("%s|%s|%s" % [p_side, p_label, p_style])
-	_think = 0.35 + _rng.randf() * 0.5
+	roll(hash("%s|%s|%s" % [p_side, p_label, p_style]))
 	return self
+
+
+## its own dice: when it first strikes, which strike it throws, how long it waits between two
+func roll(from: int) -> void:
+	_rng.seed = from
+	_think = 0.35 + _rng.randf() * 0.5
 
 
 func pos() -> Vector3:
@@ -165,6 +177,8 @@ func step(dt: float, everyone: Array) -> void:
 	if brain.stats != null and brain.stats.routed:
 		_flee(dt, everyone)                                   # (its blow done, it runs)
 		return
+	at_bay = false
+	_ran = 0.0
 	_think = maxf(0.0, _think - dt)
 	if marching:
 		var there := post as Vector3
@@ -195,12 +209,17 @@ func step(dt: float, everyone: Array) -> void:
 	var to := Vector3(tp.x - pos().x, 0.0, tp.z - pos().z)
 	var d := to.length()
 	var rooted := brain.stats != null and brain.stats.status.rooted()
+	# (one who could strike gives ground to an enemy that is too near, but not for ever: one whose arm is the shorter comes on as fast as it
+	# backs off, and the two of them would walk so, never striking, until something parted them)
+	var give := d < stand - TOO_CLOSE and (_gave < give_s or not room)
 	if rooted:
 		body.call("stop")                     # (held: it strikes what is in reach, and walks nowhere)
 		if d > stand + REACH_TOL:
 			_face(tp, dt, FACE_RATE)
 			return
-	elif d > stand + REACH_TOL or d < stand - TOO_CLOSE or _crowded(pos(), everyone):
+	elif d > stand + REACH_TOL or give or _crowded(pos(), everyone):
+		if give:
+			_gave += dt
 		_repath -= dt
 		if _repath <= 0.0 or (body.get("path") as Array).is_empty():
 			_repath = 0.25
@@ -233,6 +252,7 @@ func step(dt: float, everyone: Array) -> void:
 		attacks += 1
 		last_attack = key
 		_next = {}
+		_gave = 0.0
 		_think = _pause()
 	elif brain.state == KCombatBrain.State.APPROACH:
 		brain._set_state(KCombatBrain.State.IDLE, 0.0)
@@ -264,7 +284,7 @@ func _crowded(at: Vector3, everyone: Array) -> bool:
 func _stand_spot(enemy: Vector3, away: Vector3, reach: float, everyone: Array) -> Vector3:
 	for a: float in SPREAD:
 		var at := enemy + away.rotated(Vector3.UP, a) * reach
-		var taken := false
+		var taken := _flat(at, _within(at)) > 0.05            # (past what holds the fight in)
 		for o_v: Variant in everyone:
 			var o := o_v as KCombatAI
 			if o == null or o == self or o.out or o.side != side:
@@ -274,14 +294,21 @@ func _stand_spot(enemy: Vector3, away: Vector3, reach: float, everyone: Array) -
 				break
 		if not taken:
 			return at
-	return enemy + away * reach
+	return _within(enemy + away * reach)
 
 
 ## a way round what its side knows to be dangerous (kparty_combat sets it: KHazardSet.path); unset, a straight line
 var route: Callable = Callable()
+## what holds the fight in (kparty_combat sets it: its own `fence`): (at: Vector3) -> the nearest place it can stand; unset, it may go anywhere
+var fence: Callable = Callable()
+
+
+func _within(at: Vector3) -> Vector3:
+	return fence.call(at) if fence.is_valid() else at
 
 
 func _go(to: Vector3) -> void:
+	to = _within(to)
 	var pts: Array = [to]
 	if route.is_valid():
 		pts = route.call(pos(), to)
@@ -342,7 +369,7 @@ func _pick_target(everyone: Array) -> KCombatAI:
 		if post != null:
 			if _flat(post as Vector3, o.pos()) > HOLD_LEASH:
 				continue
-		elif d > AGGRO_M or not notices(o, d):
+		elif (d > AGGRO_M and not fence.is_valid()) or not notices(o, d):          # (shut in together, nobody is lost sight of)
 			continue
 		elif o.brain != null and o.brain.stats != null and o.brain.stats.routed and d > 1.6:
 			continue                          # (one that runs is let go once out of reach)
@@ -434,7 +461,8 @@ func _pause() -> float:
 	return p
 
 
-## routed: away from the nearest foe, striking at nothing, until none is within SAFE_M; then it stands again
+## routed: away from the nearest foe, striking at nothing, until none is within SAFE_M; then it stands again. Shut in with them, it stands
+## again with its back to the wall, or when it has run long enough (`at_bay`)
 func _flee(dt: float, everyone: Array) -> void:
 	if target != null and target.brain != null:
 		(brain.director as KCombatDirector).release_slot(brain, target.brain)
@@ -451,17 +479,22 @@ func _flee(dt: float, everyone: Array) -> void:
 		if d < nd:
 			nd = d
 			near = o
-	if near == null or nd > KCombatMorale.SAFE_M:
+	_ran += dt
+	var to := pos()
+	if near != null:
+		var away := pos() - near.pos()
+		away.y = 0.0
+		away = away.normalized() if away.length() > 0.01 else Vector3(0.0, 0.0, 1.0)
+		to = _within(pos() + away * 8.0)
+	at_bay = fence.is_valid() and near != null and (_flat(pos(), to) < BAY_M or _ran > RUN_S)
+	if near == null or nd > KCombatMorale.SAFE_M or at_bay:
 		body.call("stop")
 		KCombatMorale.recover(brain.stats)
 		return
 	_repath -= dt
 	if _repath <= 0.0 or (body.get("path") as Array).is_empty():
 		_repath = 0.5
-		var away := pos() - near.pos()
-		away.y = 0.0
-		away = away.normalized() if away.length() > 0.01 else Vector3(0.0, 0.0, 1.0)
-		_go(pos() + away * 8.0)
+		_go(to)
 
 
 ## turn the body toward a place; returns how far off it still faces, radians

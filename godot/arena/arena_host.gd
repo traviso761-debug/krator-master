@@ -161,9 +161,9 @@ func _pick_own() -> void:
 
 ## the rows as the show is now: which card is next, who is on it, and whom one may fight as
 func _sync_rows() -> void:
-	var left := plan.left()
-	now_lbl.text = "%s%s  ·  %d s%s" % ["Bout %d of %d: " % [plan.bout_i + 1, Plan.BOUTS_PER_SESSION] if plan.phase in ["enter", "fight", "after"] else "",
-		PHASES[plan.phase], ceili(left), "  ·  PAUSED" if arena.paused else ""]
+	var left := ceili(plan.left())
+	now_lbl.text = "%s%s  ·  %s%s" % ["Bout %d of %d: " % [plan.bout_i + 1, Plan.BOUTS_PER_SESSION] if plan.phase in ["enter", "fight", "after"] else "",
+		PHASES[plan.phase], "%d s" % left if left > 0 else "they walk out", "  ·  PAUSED" if arena.paused else ""]
 	btn_bring.set_pressed_no_signal(bringing)
 	btn_bring.disabled = hand.node != null
 	btn_crowd.set_pressed_no_signal(arena.crowd_on)
@@ -210,7 +210,7 @@ func look(view: String) -> void:
 	arena.cam.look_from(v[0], v[1])
 
 
-## J: the first of the bout who stands, or, between two bouts, the first of the next; again, and it is let go
+## J: the first who is in the bout, or, between two bouts, the first of the next; again, and it is let go
 func jump_in() -> void:
 	if hand.node != null:
 		hand.let_go()

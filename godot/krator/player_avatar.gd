@@ -10,6 +10,7 @@ extends RefCounted
 
 const KCharNativeKits := preload("res://krator/character/kchar_native_kits.gd")
 const StudioData := preload("res://krator/character_lab/studio_data.gd")
+const KCharStride := preload("res://krator/character/kchar_stride.gd")
 
 const CHAR_DIR := "res://data/characters"
 const RES_THUMB_DIR := "res://data/characters/preset_thumbs"
@@ -1912,6 +1913,69 @@ class WalkerAvatarRig extends Node3D:
 	var current_yaw: float = 0.0
 	var current_clip: String = "idle"
 	var _yaw_initialized: bool = false
+	var hero: Node3D = null            # --hero-pc: krator/hero/hero_stand_in.gd stands where the figure would (the figure stays, hidden)
+	var _hero_asked: int = -1
+	var legs: KCharStride = null       # the clip and its pace by the speed gone at, so the feet hold the ground
+	var strides: Node3D = null         # --hero-gait: the same, moving this figure (krator/hero/hero_gait.gd): his strides, feet that hold
+	var _strides_for: KCharFigure = null
+
+	func _asked(flag: String, env: String, data: String) -> bool:
+		return (flag in OS.get_cmdline_user_args() or flag in OS.get_cmdline_args() or OS.get_environment(env) == "1") and FileAccess.file_exists(data)
+
+	# the hero, made on first use; null when nobody asked for him or he cannot be built (then the figure is shown as ever)
+	func _hero_here() -> Node3D:
+		if _hero_asked < 0:
+			_hero_asked = 0
+			if _asked("--hero-pc", "KRATOR_HERO_PC", "res://data/hero/char/hero.bin"):
+				var h: Node3D = (load("res://krator/hero/hero_stand_in.gd") as GDScript).new()
+				add_child(h)
+				if bool(h.call("setup", get_parent())):
+					hero = h
+					_hero_asked = 1
+				else:
+					h.queue_free()
+		return hero
+
+	# this figure's captured strides, made anew for each figure; null when nobody asked or it is not built like a man
+	func _strides_here() -> Node3D:
+		if fig != _strides_for:
+			_strides_for = fig
+			if strides != null:
+				strides.queue_free()
+				strides = null
+			if _asked("--hero-gait", "KRATOR_HERO_GAIT", "res://data/hero/char/gaits.bin"):
+				var s: Node3D = (load("res://krator/hero/hero_stand_in.gd") as GDScript).new()
+				add_child(s)
+				if bool(s.call("setup", get_parent(), fig)):
+					strides = s
+				else:
+					s.queue_free()
+		return strides
+
+	func _show_hero(on: bool) -> void:
+		if hero != null:
+			hero.visible = on
+		if fig != null and is_instance_valid(fig):
+			fig.visible = not on
+
+	func _sync_hero(dt: float, vel: Vector3, cam_yaw_rad: float) -> void:
+		visible = not _hidden_for_portrait()
+		_show_hero(true)
+		if fallback_mesh != null and is_instance_valid(fallback_mesh):
+			fallback_mesh.visible = false
+		if not _yaw_initialized:
+			current_yaw = wrapf(cam_yaw_rad + PI, -PI, PI)
+			_yaw_initialized = true
+		if Vector2(vel.x, vel.z).length() >= 0.25:
+			current_yaw = atan2(vel.x, vel.z)      # he turns to it on a spring of his own
+		hero.call("sync", dt, global_position, vel, current_yaw)
+		current_clip = "hero"
+
+	func _hidden_for_portrait() -> bool:
+		if is_inside_tree() and get_tree() != null and get_tree().root != null:
+			var talk_hud := get_tree().root.find_child("NpcTalkHUD", true, false)
+			return talk_hud != null and bool(talk_hud.get("_walker_hidden_for_portrait"))
+		return false
 
 	func reload_from_active_preset() -> void:
 		var api: Script = _api if _api != null else load("res://krator/player_avatar.gd")
@@ -1956,10 +2020,14 @@ class WalkerAvatarRig extends Node3D:
 		is_first_person: bool,
 		world_horiz_vel: Vector3,
 		cam_yaw_rad: float,
-		is_sprinting: bool = false
+		_is_sprinting: bool = false        # (the legs go by the speed itself, whatever was asked for)
 	) -> void:
 		position = Vector3(0.0, foot_offset_y, 0.0)
 		var should_show := is_walk_mode and (not is_first_person)
+
+		if should_show and _hero_here() != null:
+			_sync_hero(dt, world_horiz_vel, cam_yaw_rad)
+			return
 
 		if fig == null or not is_instance_valid(fig):
 			visible = false
@@ -1975,17 +2043,23 @@ class WalkerAvatarRig extends Node3D:
 			_yaw_initialized = false
 			return
 
-		var portrait_hid := false
-		if is_inside_tree() and get_tree() != null and get_tree().root != null:
-			var talk_hud := get_tree().root.find_child("NpcTalkHUD", true, false)
-			if talk_hud != null and bool(talk_hud.get("_walker_hidden_for_portrait")):
-				portrait_hid = true
-		visible = not portrait_hid
+		visible = not _hidden_for_portrait()
 
 		var h_spd := Vector2(world_horiz_vel.x, world_horiz_vel.z).length()
 		if not _yaw_initialized:
 			current_yaw = wrapf(cam_yaw_rad + PI, -PI, PI)
 			_yaw_initialized = true
+		if _strides_here() != null:
+			if h_spd >= 0.25:
+				current_yaw = atan2(world_horiz_vel.x, world_horiz_vel.z)
+			var stands := idle_clip if idle_clip != "" and fig.player != null and fig.player.has_animation(idle_clip) else "idle"
+			if fig._clip != stands:
+				fig.seat_legs("")
+				fig.play(stands)
+				current_clip = stands
+			fig.cloth = true
+			strides.call("sync", dt, global_position, world_horiz_vel, current_yaw)
+			return
 		if h_spd >= 0.25:
 			var want_yaw := atan2(world_horiz_vel.x, world_horiz_vel.z)
 			current_yaw = lerp_angle(current_yaw, want_yaw, clampf(dt * 12.0, 0.0, 1.0))
@@ -1995,28 +2069,24 @@ class WalkerAvatarRig extends Node3D:
 		else:
 			rotation = Vector3(0.0, current_yaw, 0.0)
 
+		if legs == null or legs.fig != fig:
+			legs = KCharStride.new(fig)
 		var want_clip := idle_clip if idle_clip != "" else "idle"
-		var anim_speed_scale := 1.0
+		var clip_rate := 1.0
 		if h_spd >= 0.25:
-			var wants_run := is_sprinting or h_spd > 8.5
-			if wants_run and fig.player != null and fig.player.has_animation("run"):
-				want_clip = "run"
-				anim_speed_scale = clampf(h_spd / 8.8, 0.82, 1.50)
-			else:
-				want_clip = "walk"
-				anim_speed_scale = clampf(h_spd / 5.4, 0.72, 1.80)
+			var gait := legs.pace(h_spd)
+			want_clip = gait[0]
+			clip_rate = gait[1]
+		if not fig.player.has_animation(want_clip):
+			want_clip = "idle"
 
-		var resolved_clip := want_clip
-		if fig.player != null and not fig.player.has_animation(resolved_clip):
-			resolved_clip = "walk" if (want_clip == "run" and fig.player.has_animation("walk")) else "idle"
-
-		if fig._clip != resolved_clip:
+		if fig._clip != want_clip:
 			fig.seat_legs("")
-			fig.play(resolved_clip)
-			current_clip = resolved_clip
+			legs.change(want_clip)
+			current_clip = want_clip
 
 		fig.cloth = true
-		fig._process(clampf(dt, 0.0, 0.05) * anim_speed_scale)
+		legs.step(dt, clip_rate)
 
 	func sync_mounted(
 		dt: float,
@@ -2026,6 +2096,13 @@ class WalkerAvatarRig extends Node3D:
 		beast_pitch_rad: float = 0.0,
 		beast_bank_rad: float = 0.0
 	) -> void:
+		_show_hero(false)                  # he has no seat of his own yet: the figure rides
+		if strides != null:                # nor have his strides: the figure sits by its own clip, and is given them again on the ground
+			strides.hero.call("take_off")
+			strides.queue_free()
+			strides = null
+			_strides_for = null
+			fig.transform = Transform3D.IDENTITY
 		if fig == null or not is_instance_valid(fig):
 			visible = false
 			return

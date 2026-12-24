@@ -279,6 +279,9 @@ func begin_exchange(attacker: KCombatBrain, defender: KCombatBrain, link_or_key:
 		base_dist *= attacker.stats.lunge_multiplier()
 	# (a rider in the saddle, or the beast under her, keeps a foe on foot its girth further off: KCombatAI.girth_of)
 	base_dist += KCombatAI.girth_of(attacker.actor_3d) + KCombatAI.girth_of(defender.actor_3d)
+	# (one too near draws back to its strike's distance as it winds up, a long beast that is metres too near by no more than BACK_M)
+	if attacker.actor_3d != null and defender.actor_3d != null:
+		base_dist = minf(base_dist, _between(attacker, defender).length() + BACK_M)
 
 	_exchange_seq += 1
 	var ex := {
@@ -515,8 +518,7 @@ func _step_shoves(dt: float) -> void:
 func _away(a: KCombatBrain, b: KCombatBrain) -> Vector3:
 	if a == null or b == null or a.actor_3d == null or b.actor_3d == null:
 		return Vector3.FORWARD
-	var d := b.actor_3d.global_position - a.actor_3d.global_position if a.actor_3d.is_inside_tree() and b.actor_3d.is_inside_tree() else b.actor_3d.position - a.actor_3d.position
-	d.y = 0.0
+	var d := _between(a, b)
 	return d.normalized() if d.length() > 0.01 else Vector3.FORWARD
 
 
@@ -562,6 +564,15 @@ func _step_exchange(ex: Dictionary, dt: float) -> void:
 	if bool(ex["contacted"]) and t >= float(ex["contact_t"]) + 0.12:
 		ex["done"] = true
 		exchange_finished.emit(ex)
+
+
+const BACK_M := 0.8              # how far one that strikes from too near draws back for it at most
+
+
+## the way from one to the other along the ground
+static func _between(a: KCombatBrain, b: KCombatBrain) -> Vector3:
+	var way := b.actor_3d.global_position - a.actor_3d.global_position if a.actor_3d.is_inside_tree() and b.actor_3d.is_inside_tree() else b.actor_3d.position - a.actor_3d.position
+	return Vector3(way.x, 0.0, way.z)
 
 
 func _glide_spacing(atk: KCombatBrain, def: KCombatBrain, want_dist: float, tau: float, dt: float) -> void:
