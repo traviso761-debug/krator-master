@@ -2211,6 +2211,16 @@ The owner: "Pin all three". `edit_557_three_camps.py` pins BF-06 Glass-Eaters (1
 392 m) and BF-14 Ifrilen (1289,897, -1,720 m) as outposts, where the recorded spots did not fit their plans (edit 55's lesson). It
 uses edit 55's guards. test_smodel section 47; its negatives put each camp back on its old spot. The resource re-bake is still owed.
 
+## 5.1 edit 58 (2026-12-24, records only, key 5.1e58): Solta's pin on the lake's north side
+
+The owner: "Move the pin", "Jabal's shore" (in the Greater Xanadu session), then "Yes, match the game". `edit_558_solta_pin.py` moves
+Solta from 1169,1150 to **1168,1124** (-962 m, 52 km north), where the game stands the town (`se-expansion-pins.json`, f67c6ecc1), in
+all copies of its record and in `SETT_MOVED`. `towns.json` holds no Solta row. test_smodel section 48, with negatives; `MAP-LOG.md` lists
+the files that still hold the old spot.
+
+**Lesson.** A pin marks the town, not its works: Solta's pin is 32 km from the lake, and its pans lie south of it by the water. Ask what
+stands at a px before calling it wrong.
+
 ## Cutting a region out for the open world
 
 `extract_region.py <page.html> <regions> <settlements> "<region name>" <out dir>` reads the same page (no edit) and

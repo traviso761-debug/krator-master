@@ -1,0 +1,49 @@
+{
+ "edit": "5.1 edit 58: Solta's pin moved to the lake's north side, as in the game (2026-12-24)",
+ "date": "2026-12-24",
+ "key": "5.1e58",
+ "records_only": true,
+ "id": "s0zgu7u6yb",
+ "from_px": [
+  1169,
+  1150
+ ],
+ "to_px": [
+  1168,
+  1124
+ ],
+ "copies": 2,
+ "moved_km": 52.0,
+ "jabal_km": 124.5,
+ "ground_m": -962,
+ "water_km": 31.6,
+ "near": [
+  {
+   "km": 52.3,
+   "name": "The Salt-Thirsters' culvert",
+   "type": "outpost",
+   "px": [
+    1149,
+    1142
+   ]
+  },
+  {
+   "km": 124.5,
+   "name": "Jabal",
+   "type": "city",
+   "px": [
+    1225,
+    1149
+   ]
+  },
+  {
+   "km": 136.0,
+   "name": "Mantis",
+   "type": "town",
+   "px": [
+    1113,
+    1164
+   ]
+  }
+ ]
+}
