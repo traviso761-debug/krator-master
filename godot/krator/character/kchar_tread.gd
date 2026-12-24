@@ -14,12 +14,12 @@ extends RefCounted
 ## clip (where one foot is then 1.5 cm higher than the other, as in idle_1 and idle_5, the clip goes the next way).
 ## One that does more (MOVES), whose feet leave the floor or whose pelvis bends so far that its feet do: they are turned back at every
 ## key by what their rig has them out by, which a clip of the same rig that only stands shows. A foot that is down goes to the floor,
-## flat or on its toes, the hips up or down with it, and the legs are solved again; a foot in the air goes with the hips, and none
-## goes under the floor. Where there is a seat (SITS) the hips stay on it, where there is no floor (FLIES) the feet are only turned.
+## flat or on its toes, the hips up or down with it as far as knees and hands have room, and the legs are solved again; a foot in the
+## air goes with the hips, and none goes under the floor. Where there is a seat (SITS) the hips stay on it until they rise from it,
+## where there is no floor (FLIES) the feet are only turned.
 ##
-## The arms and the back are the clip's own in all of these, so whatever two hands hold is held as it was. `idle` itself, `combat_idle`
-## and what is made from them, the runs, the short Meshy library clips on idle_3's rig (blows, parries, falls, picking up) and the clip
-## packs but for the few named here are left as they are.
+## The arms and the back are the clip's own in all of these, so whatever two hands hold is held as it was. `idle` and what is made
+## from it, the runs and the clip packs but for the few named here are left as they are.
 ##
 ## tests/character/walker_feet_test.gd holds all this, on every body.
 
@@ -31,7 +31,12 @@ const STANDS := ["idle_1", "idle_3", "idle_4", "idle_5", "idle_6", "idle_7", "id
 	"ual_sword_idle", "ual_pistol_idle", "ual_pistol_aim", "ual_pistol_shoot", "ual_pistol_reload", "spell_cast", "spell_ready", "nod", "lean_rail"]
 # what does more than walk or stand, by the clip of its rig that only stands, whose feet show what that rig has them all out by
 const MOVES := {
-	"idle_3": ["walk_limp", "walk_injured", "walk_back", "walk_bucket", "bow_walk", "spear_walk"],
+	"idle_3": ["walk_limp", "walk_injured", "walk_back", "walk_bucket", "bow_walk", "spear_walk",
+		"combat_idle", "attack", "combo", "slash_up", "slash_right", "slash_charged", "axe_chop", "axe_spin", "blunt_swing", "shield_push", "block", "block_2",
+		"parry", "parry_2h", "dodge_back", "dodge_step", "dodge_spin", "dodge_roll", "hit", "hit_2", "hit_body", "die", "dead", "fall_down", "knock_down", "get_up",
+		"bow_draw", "bow_shot", "bow_scan", "pistol_draw", "pistol_shot", "reload", "gun_shot", "reload_kneel", "throw",
+		"drink", "pick_up", "pick_up_side", "pick_fruit", "collect", "harvest", "open_door", "confused", "mirror", "lie_bed",
+		"sit", "sit_drink", "sit_down", "stand_up", "dozing"],
 	"talk_open": ["agree", "wave_big", "shout", "cheer", "cheer_rally", "cheer_hands_up", "stomp", "bow_formal", "bow_court", "kneel", "taunt_chest", "draw_water",
 		"double_dark_raise_goblet", "clap_sit", "sit_answer",
 		"jab_l", "jab_r", "hook_l", "hook_l_short", "hook_r_upper", "uppercut_l", "uppercut_r", "punch_combo_1", "punch_combo_2", "punch_combo_3", "shadow_box",
@@ -42,11 +47,15 @@ const MOVES := {
 		"ual_cross", "ual_punch", "ual_throw", "ual_hook_rec", "ual_sword_a", "ual_sword_b", "ual_sword_c", "ual_sword_combo", "ual_sword_heavy", "ual_sword_dash",
 		"ual_sword_block", "claw_swipe",
 		"ual_sit", "ual_sit_talk", "ual_drive", "ual_sit_down", "ual_sit_up",
-		"ual_jump", "ual_climb_up", "ual_swim", "ual_swim_idle", "ual_knockback", "ual_death", "ual_jog", "xp_rift_cast", "xp_frozen_strain"]}
+		"ual_jump", "ual_climb_up", "ual_swim", "ual_swim_idle", "ual_knockback", "ual_death", "ual_jog", "xp_rift_cast", "xp_frozen_strain",
+		"xp_unfreeze_shatter"]}
 const GOES := ["walk_limp", "walk_injured", "walk_back", "walk_bucket", "bow_walk", "spear_walk"]   # those of them that go over the ground,
-const SITS := ["clap_sit", "sit_answer", "ual_sit", "ual_sit_talk", "ual_drive", "ual_sit_down", "ual_sit_up"]   # that have a seat, and keep their hips on it,
+# that have a seat, or a bed, and keep their hips on it,
+const SITS := ["clap_sit", "sit_answer", "ual_sit", "ual_sit_talk", "ual_drive", "ual_sit_down", "ual_sit_up", "sit", "sit_drink", "sit_down", "stand_up",
+	"dozing", "lie_bed"]
 # and that have no floor under them, or meet it as they should once the feet are turned: nothing else is done to them
-const FLIES := ["ual_jump", "ual_climb_up", "ual_swim", "ual_swim_idle", "ual_jog", "xp_rift_cast", "xp_frozen_strain"]
+const FLIES := ["ual_jump", "ual_climb_up", "ual_swim", "ual_swim_idle", "ual_jog", "xp_rift_cast", "xp_frozen_strain", "cyberlich_float_manifold_cast"]
+const ANEW := ["xp_stagger"]     # made from a clip in these lists, but on feet of its own that are right as they are
 
 const HEEL := 0.045              # metres: the heel meets the floor this far behind the ankle,
 const TOES := 0.055              # and the toes end this far ahead of their joint
@@ -74,6 +83,9 @@ const LEANS := 22.0              # (or stands as still as this, rolled over or w
 const STILL := 0.15              # and is laid flat)
 const HANGS := 0.14              # and no higher than this over its lowest: so far off the floor some of them hold their feet as they bend
 const KNEE := 0.055              # metres: the middle of a knee that rests on the floor is this high
+const KNEELS := 0.2              # (as one does all through a clip that never has it higher than this, nor a foot down),
+const HAND := 0.02               # and the joints of a hand this
+const RISEN := 0.1               # metres: so far up from their seat the hips begin to go with the feet again
 const MENDED := "treads"         # the mark on a clip that has been put right
 
 
@@ -88,24 +100,24 @@ static func mend(clips: Dictionary, sk: Skeleton3D, clip_data: Dictionary) -> vo
 	var jobs: Array[Callable] = []
 	for nm: String in clips:
 		var from: Variant = ((clip_data.get(nm, {}) as Dictionary).get("derive", {}) as Dictionary).get("from")
-		var how := _how(nm, clips[nm], sk, out_by)
-		if not how.is_valid() and from is String:
-			how = _how(from, clips[nm], sk, out_by)
+		var how := _how(nm, nm, clips[nm], sk, out_by)
+		if not how.is_valid() and from is String and not nm in ANEW:
+			how = _how(from, nm, clips[nm], sk, out_by)
 		if how.is_valid():
 			jobs.append(how)
 	var task := WorkerThreadPool.add_group_task(func(i: int) -> void: jobs[i].call(), jobs.size(), -1, true, "krator feet")
 	WorkerThreadPool.wait_for_group_task_completion(task)
 
 
-# what puts `a` right, if it stands on the legs of clip `of`
-static func _how(of: String, a: Animation, sk: Skeleton3D, out_by: Dictionary) -> Callable:
+# what puts `a`, the clip `nm`, right, if it stands on the legs of clip `of`
+static func _how(of: String, nm: String, a: Animation, sk: Skeleton3D, out_by: Dictionary) -> Callable:
 	if of in WALKS:
 		return _walk.bind(a, sk)
 	if of in STANDS:
 		return _stand.bind(a, sk)
 	for still: String in out_by:
 		if of in MOVES[still]:
-			return _turn_feet.bind(a, sk, out_by[still]) if of in FLIES else _move.bind(a, sk, out_by[still], of in SITS, of in GOES)
+			return _turn_feet.bind(a, sk, out_by[still]) if of in FLIES or nm in FLIES else _move.bind(a, sk, out_by[still], of in SITS, of in GOES)
 	return Callable()
 
 
@@ -328,54 +340,95 @@ static func _move(a: Animation, sk: Skeleton3D, out_by: Array, sit: bool, goes: 
 	var ground := _ground(legs, dt) if goes else Vector3.ZERO
 	for i in 2:
 		_find_down(legs[i], out_by[i * 2], out_by[i * 2 + 1], dt, loops, ground)
-	var lift := PackedFloat32Array()
-	lift.resize(n)
-	if not sit:
-		for k in n:
-			var by := 0.0
-			var all := 0.0
-			for g in legs:
-				if not g.held.is_empty():
-					by -= g.held[k] * (g.bears[k] + 0.001)
-					all += g.bears[k] + 0.001
-			lift[k] = by / maxf(all, 0.001)
-		var wide := maxf(SETTLE / dt, 0.5)
-		lift = _smooth(lift, wide, loops)
-		# lower where a leg that bears cannot reach the floor, higher where a knee would be in it
-		for i in 3:
-			var need := PackedFloat32Array()
-			for k in n:
-				var low := 0.0
-				var high := 0.0
-				for g in legs:
-					if g.bears[k] > 0.0:
-						low = maxf(low, g.too_high(k, lift[k]) * g.bears[k])
-					high = maxf(high, KNEE - g.knee[k].y - lift[k])
-				need.append(high if high > 0.0 else -low)
-			var more := PackedFloat32Array()
-			for k in n:
-				var most := need[k]
-				for j: int in [k - 1 if k > 0 or loops else 0, (k + 1) % n if loops else mini(k + 1, n - 1)]:
-					if absf(need[j]) > absf(most):
-						most = need[j]
-				more.append(most)
-			more = _smooth(more, wide, loops)
-			for k in n:
-				lift[k] += more[k]
-	var hips := a.find_track(NodePath("Skeleton3D:Hips"), Animation.TYPE_ROTATION_3D)
 	var place := a.find_track(NodePath("Skeleton3D:Hips"), Animation.TYPE_POSITION_3D)
+	var seat := INF
+	var kneels := legs[0].held.is_empty() and legs[1].held.is_empty()        # on both knees all through
+	for k in n:
+		seat = minf(seat, (a.track_get_key_value(place, k) as Vector3).y)
+		kneels = kneels and minf(legs[0].knee[k].y, legs[1].knee[k].y) < KNEELS
+	var lift := PackedFloat32Array()
+	var free := PackedFloat32Array()         # 0 while the hips are on their seat, 1 while they go with the feet
+	for k in n:
+		var high := (a.track_get_key_value(place, k) as Vector3).y
+		free.append(smoothstep(RISEN, RISEN * 2.5, high - seat) if sit else 1.0)
+		if kneels:
+			lift.append(KNEE - minf(legs[0].knee[k].y, legs[1].knee[k].y))
+			continue
+		var by := 0.0
+		var all := 0.0
+		var with := smoothstep(0.3, 0.6, high / (legs[0].thigh_long + legs[0].shin_long))      # (hips that lie on the floor go with no foot in the air)
+		for g in legs:
+			if not g.held.is_empty():
+				by -= g.held[k] * (g.bears[k] + 0.001)
+				all += g.bears[k] + 0.001
+				with = maxf(with, g.bears[k])
+		lift.append(by / maxf(all, 0.001) * with)
+	var wide := maxf(SETTLE / dt, 0.5)
+	lift = _smooth(lift, wide, loops)
+	for k in n:
+		lift[k] *= free[k]
+	var hands := _hands(a, sk, lift)
+	# lower where a leg that bears cannot reach the floor, higher where a knee would be in it, or a hand that the clip has over it
+	for i in 3:
+		var need := PackedFloat32Array()
+		for k in n:
+			var low := 0.0
+			var high := minf(0.0, HAND - hands[k]) - lift[k]
+			for g in legs:
+				if g.bears[k] > 0.0:
+					low = maxf(low, g.too_high(k, lift[k]) * g.bears[k])
+				high = maxf(high, KNEE - g.knee[k].y - lift[k])
+			need.append((high if high > 0.0 else -low) * free[k])
+		var more := PackedFloat32Array()
+		for k in n:
+			var most := need[k]
+			for j: int in [k - 1 if k > 0 or loops else 0, (k + 1) % n if loops else mini(k + 1, n - 1)]:
+				if absf(need[j]) > absf(most):
+					most = need[j]
+			more.append(most)
+		more = _smooth(more, wide, loops)
+		for k in n:
+			lift[k] += more[k] * free[k]
+	var hips := a.find_track(NodePath("Skeleton3D:Hips"), Animation.TYPE_ROTATION_3D)
 	for k in n:
 		var hip_turn: Quaternion = a.track_get_key_value(hips, k)
 		var up := Vector3(0.0, lift[k], 0.0)
 		for g in legs:
-			# a foot that is down goes to the floor, one in the air with the hips, but never under it
-			var by := lift[k] if g.held.is_empty() else lerpf(lift[k], -g.held[k], g.bears[k])
+			# a foot that is down goes to the floor, one in the air with the hips (or, from a seat, as when it is down), but never under it
+			var by := lift[k] if g.held.is_empty() else lerpf(lift[k], -g.held[k], maxf(g.bears[k], 1.0 - free[k]))
 			var leg := _bend(g, k, up, g.ankle[k] + Vector3(0.0, maxf(by, g.clear[k] - g.sole[k]), 0.0))
 			_write(a, g, k, hip_turn, leg, g.clear[k])
 		a.track_set_key_value(place, k, (a.track_get_key_value(place, k) as Vector3) + up)
 	if loops:
 		_close(a, legs, n, sit)
 	a.set_meta(MENDED, true)
+
+
+# how high over the floor the lower hand is at the keys where the hips are to be let down (as `lift` has it); anywhere else, well out of its reach
+static func _hands(a: Animation, sk: Skeleton3D, lift: PackedFloat32Array) -> PackedFloat32Array:
+	var out := PackedFloat32Array()
+	out.resize(lift.size())
+	out.fill(9.0)
+	var place := a.find_track(NodePath("Skeleton3D:Hips"), Animation.TYPE_POSITION_3D)
+	for side: String in ["Left", "Right"]:
+		var arm := []                            # from the hips to the last joint of its middle finger: [track or -1, the bone's rest, whether it is the hand's]
+		for bone: String in ["Hips", "Spine", "Spine1", "Spine2", side + "Shoulder", side + "Arm", side + "ForeArm", side + "Hand", side + "HandMiddle1",
+				side + "HandMiddle2", side + "HandMiddle3"]:
+			arm.append([a.find_track(NodePath("Skeleton3D:" + bone), Animation.TYPE_ROTATION_3D), sk.get_bone_rest(sk.find_bone(bone)), bone.contains("Hand")])
+		for k in lift.size():
+			if lift[k] > -HAND / 2.0:
+				continue
+			var t := a.track_get_key_time(place, k)
+			var at: Vector3 = a.track_get_key_value(place, k)
+			var turn := Quaternion()
+			for b: Array in arm:
+				var rest: Transform3D = b[1]
+				if b != arm[0]:
+					at += turn * rest.origin
+				turn *= a.rotation_track_interpolate(b[0], t) if b[0] >= 0 else rest.basis.get_rotation_quaternion()
+				if b[2]:
+					out[k] = minf(out[k], at.y)
+	return out
 
 
 # a foot of such a clip turned, where it is down, laid flat there, and how far off the floor it goes between

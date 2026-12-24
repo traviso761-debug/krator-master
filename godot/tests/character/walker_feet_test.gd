@@ -23,6 +23,8 @@ const STILL := 0.12                        # metres a second: a foot whose heel 
 const FLAT := 1.5                          # and lies flat while both are within this of the floor, in cm;
 const LIES := 0.45                         # the least of the time it stands still that it is to (some stand on the toes of one foot, or kneel),
 const SUNK := 0.1                          # and the most of a clip that a sole may be more than UNDER down (between two keys of a quick turn it cuts the corner)
+const ON_KNEES := ["harvest"]              # on both knees all through,
+const TOES_ON := 3.5                       # and the ends of its toes no further than this from the floor, in cm
 # [metres a second, asked to sprint, what it is, the most cm a step (0: said, not judged)]
 const PACES := [[1.5, false, "a walk", HELD], [2.1, false, "with Ctrl", HELD], [4.4, false, "the party's run", HELD],
 	[6.0, false, "the worlds' own pace", HELD], [6.5, false, "the fastest of them", HELD], [11.8, true, "Skywatch, with Shift", 50.0], [30.0, true, "a region, with Shift", 0.0]]
@@ -325,31 +327,40 @@ static func _through(fig: KCharFigure, clip: String, frames: int, step: Callable
 
 
 # how the feet are in a clip that stays where it is: the share of it that they stand still, the share of that which they lie flat on the
-# floor, heel and ball, and the share of the clip that a sole is in the floor
+# floor, heel and ball (or stand on it with the ends of their toes, where it kneels on both knees), the share of the clip that a sole is
+# in the floor, and how far in one is as it begins, in cm
 func _lies(fig: KCharFigure, clip: String, frames: int, step: Callable) -> Dictionary:
 	var r := _through(fig, clip, frames, step)
 	var at: Array[PackedVector3Array] = r[0]
 	var still := 0
 	var flat := 0
 	var under := 0
+	var first := 0.0
 	for i in frames:
 		for heel: int in [0, 3]:
 			var goes := 0.0
 			for k: int in [maxi(i - 1, 0), mini(i + 1, frames - 1)]:
 				goes = maxf(goes, maxf(at[i][heel].distance_to(at[k][heel]), at[i][heel + 1].distance_to(at[k][heel + 1])))
 			var low := minf(minf(at[i][heel].y, at[i][heel + 1].y), at[i][heel + 2].y)
+			if i == 0:
+				first = maxf(first, -low)
 			if low < -UNDER:
 				under += 1
 			if goes < STILL * 100.0 * r[1]:
 				still += 1
-				if low > -FLAT and maxf(at[i][heel].y, at[i][heel + 1].y) < FLAT:
+				if low > -FLAT and (at[i][heel + 2].y < TOES_ON if clip in ON_KNEES else maxf(at[i][heel].y, at[i][heel + 1].y) < FLAT):
 					flat += 1
-	return {"still": still / (2.0 * frames), "flat": flat / maxf(1.0, still), "under": under / (2.0 * frames)}
+	return {"still": still / (2.0 * frames), "flat": flat / maxf(1.0, still), "under": under / (2.0 * frames), "first": first}
 
 
-# (one whose feet hardly ever stand still is held only to keeping them out of the floor; ual_death ends on its back, its toes up)
+# (one whose feet hardly ever stand still is held only to keeping them out of the floor; ual_death ends on its back, its toes up, and
+# xp_unfreeze_shatter hangs in the air to begin with)
 func _flat_footed(s: Dictionary, clip: String) -> bool:
-	return s["under"] <= SUNK and (s["still"] < 0.1 or s["flat"] >= (0.3 if clip == "ual_death" else LIES))
+	return s["under"] <= SUNK and s["first"] <= UNDER and (s["still"] < 0.1 or s["flat"] >= (0.3 if clip in ["ual_death", "xp_unfreeze_shatter"] else LIES))
+
+
+func _lay(clip: String, s: Dictionary) -> String:
+	return "%s: still %.2f, flat %.2f of that, in the floor %.2f, %.1f cm as it begins" % [clip, s["still"], s["flat"], s["under"], s["first"]]
 
 
 # how fast the ground goes by under a walk in place, by the soles that lie on it (walker_feet_shots.gd too)
@@ -394,8 +405,12 @@ static func _from(fig: KCharFigure, lib: AnimationLibrary) -> void:
 
 
 # what a clip has besides its legs, that is not as it came: "" if all of it is. So whatever its hands hold, or touch, is where it was
-# to the hips, and these have gone nowhere but up or down; those of one that sits, not even that
-func _lost(was: Animation, now: Animation, sits: bool) -> String:
+# to the hips, and these have gone nowhere but up or down, and not even that where they are no more than `seat` over their lowest
+func _lost(was: Animation, now: Animation, seat: float) -> String:
+	var low := INF
+	var hips := was.find_track(NodePath("Skeleton3D:Hips"), Animation.TYPE_POSITION_3D)
+	for k in was.track_get_key_count(hips):
+		low = minf(low, (was.track_get_key_value(hips, k) as Vector3).y)
 	for t in was.get_track_count():
 		var bone := String(was.track_get_path(t).get_concatenated_subnames())
 		if bone.trim_prefix("Left").trim_prefix("Right") in ["UpLeg", "Leg", "Foot", "ToeBase"]:
@@ -406,7 +421,7 @@ func _lost(was: Animation, now: Animation, sits: bool) -> String:
 		for k in was.track_get_key_count(t):
 			var a: Variant = was.track_get_key_value(t, k)
 			var b: Variant = now.track_get_key_value(i, k)
-			if a is Vector3 and bone == "Hips" and not sits:
+			if a is Vector3 and bone == "Hips" and a.y > low + seat:
 				a.y = b.y
 			if a != b:
 				return bone
@@ -425,15 +440,16 @@ func _all(who: String, fig: KCharFigure, now: AnimationLibrary, came: AnimationL
 	var out := []
 	for nm: String in now.get_animation_list():
 		var of: String = nm if nm in listed else str(((fig.clip_data.get(nm, {}) as Dictionary).get("derive", {}) as Dictionary).get("from", ""))
-		if not of in listed:
+		if not of in listed or nm in KCharTread.ANEW:
 			continue
 		names.append(nm)
 		goes[nm] = of in KCharTread.WALKS or of in KCharTread.GOES
+		var flies: bool = of in KCharTread.FLIES or nm in KCharTread.FLIES
 		var a := now.get_animation(nm)
-		var less := _lost(came.get_animation(nm), a, of in KCharTread.SITS or of in KCharTread.FLIES)
+		var less := _lost(came.get_animation(nm), a, INF if flies else KCharTread.RISEN / 2.0 if of in KCharTread.SITS else -INF)
 		if less != "":
 			lost.append("%s: %s" % [nm, less])
-		if a.has_meta(KCharTread.MENDED) == (of in KCharTread.FLIES):
+		if a.has_meta(KCharTread.MENDED) == flies:
 			out.append(nm)
 	for nm: String in listed:
 		if not nm in names:
@@ -471,7 +487,7 @@ func _all(who: String, fig: KCharFigure, now: AnimationLibrary, came: AnimationL
 		if s["still"] >= 0.1:
 			least = minf(least, s["flat"])
 		if not _flat_footed(s, nm):
-			out.append("%s: still %.2f, flat %.2f of that, in the floor %.2f" % [nm, s["still"], s["flat"], s["under"]])
+			out.append(_lay(nm, s))
 	_from(fig, came)
 	for nm: String in names:
 		if goes[nm] or nm in KCharTread.FLIES:
@@ -479,7 +495,7 @@ func _all(who: String, fig: KCharFigure, now: AnimationLibrary, came: AnimationL
 		var s := _lies(fig, nm, 30, process)
 		best = maxf(best, s["flat"])
 		if _flat_footed(s, nm):
-			toe.append("%s: still %.2f, flat %.2f of that, in the floor %.2f" % [nm, s["still"], s["flat"], s["under"]])
+			toe.append(_lay(nm, s))
 	_from(fig, now)
 	ok("%s has a foot that stands still flat on the floor in all the rest" % who, out.is_empty() and judged > 100, "%d clips, the least of them %.0f %% of that time" % [judged, least * 100.0] if out.is_empty() else "; ".join(PackedStringArray(out)))
 	ok("... and in none of them as it came", toe.is_empty(), "the most %.0f %%" % (best * 100.0) if toe.is_empty() else "; ".join(PackedStringArray(toe)))
