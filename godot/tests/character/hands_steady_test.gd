@@ -14,6 +14,8 @@ extends SceneTree
 ## step than they do in that cross-fade with the hold left as it is. All the while the left hand is on the haft or beside the
 ## right one, and the forearms stay apart. A fist closes and opens without a jump. And hold() and rest_pose() still put
 ## everything in its place at once, whatever was on its way, and a clip begun with hold() has its hold from the first step.
+## A still (the clip put at a moment of it and a step of no time: the Character Lab's slider, clip_strip_shots.gd) has that
+## moment's hold, whatever was shown before; and in a step of no time with the clip where it was, a pause, nothing moves.
 ## PASS or FAIL per check. The tools are stand-ins (they are git-ignored; where the hands go is in props.json).
 const BODIES := ["mpfb_male", "mpfb_female"]
 const TOOLS := ["mace", "warhammer"]
@@ -27,6 +29,8 @@ const OFF := 0.01                # metres off the haft a hand may be that is not
 const SWAY := 0.03               # metres a hand may go in one step of the idle
 const FINGER := 0.02             # metres a finger's end may go in one step, seen from its hand
 const FADE := 40                 # steps looked at after a clip begins, and after it ends
+const STILLS := 12               # moments of a clip looked at as stills
+const STILL := 0.001             # metres a still's hold may be off its moment's own, along the haft and in the fingers
 
 var f := 0
 var fails := 0
@@ -56,6 +60,7 @@ func _process(_dt: float) -> bool:
 				_idle(fig, "%s: the idle with %s, %s" % [body, _a(tool), _how(full)], tool, full)
 			_parry(fig, "%s: parry_2h with a sword, %s" % [body, _how(full)], full)
 			_fist(fig, "%s: jab_l, %s" % [body, _how(full)], full)
+			_stills(fig, "%s: a still of" % body, full)
 		_at_once(fig, body)
 		fig.free()
 	print("hands_steady_test: %d passed, %d failed" % [passes, fails])
@@ -209,6 +214,69 @@ func _fist(fig: KCharFigure, name: String, full: bool) -> void:
 		fig.hold({})
 		var off := _apart(was, _tips(fig))
 		ok("%s: they are all the way %s in 20 steps" % [name, "closed" if part == 0 else "open"], off < 0.001, "%.1f mm off" % (off * 1000.0))
+
+
+## Stills of a clip and of the idle, which has another hold, each beside the hands put in place at once at that moment: one
+## after the other, and one after another moment of the same clip. Then a pause while the hands are on their way
+func _stills(fig: KCharFigure, name: String, full: bool) -> void:
+	for c: Array in [["axe_chop", "mace"], ["blunt_swing", "mace"], ["parry_2h", "sword"], ["jab_l", ""]]:
+		var clip: String = c[0]
+		fig.hold({"R": c[1], "both": true} if c[1] != "" else {})
+		fig.body_fix_off = true              # (the arms' way out of the body goes by the clip's own time: it is not the hold's)
+		var own := {"idle": [], clip: []}
+		for of: String in own:
+			for i in STILLS:
+				_still(fig, of, i)
+				if full:
+					fig._after_clip(-1.0)
+				else:
+					fig._grip(-1.0)
+					fig._two_hands(-1.0)
+				own[of].append(_look(fig))
+		var off := 0.0
+		for i in STILLS:
+			for one: Array in [["idle", i], [clip, i], [clip, STILLS - 1 - i]]:
+				_still(fig, one[0], one[1])
+				_nought(fig, full)
+				off = maxf(off, _hold_off(_look(fig), own[one[0]][one[1]], c[1] != ""))
+		ok("%s %s, %s: the hold of its own moment, whatever was shown before" % [name, clip, _how(full)], off <= STILL, "%.1f cm off it" % (off * 100.0))
+		fig.body_fix_off = false
+		_stand(fig, full)
+		fig.play(clip)
+		for k in 6:
+			_one_step(fig, full)
+		# (the first step of no time moves the pose a little: the player's fade is half a step behind in it. Not the hold)
+		var was := _look(fig)
+		_nought(fig, full)
+		var first := _look(fig)
+		_nought(fig, full)
+		_nought(fig, full)
+		var held := _hold_off(was, first, c[1] != "")
+		var after := (first["L"] as Vector3).distance_to(_look(fig)["L"])
+		ok("%s %s in a pause, %s: the hands stay where they are on their way" % [name, clip, _how(full)], held <= 0.005 and after <= 0.001,
+			"the hold %.1f mm off, the left hand %.1f in two steps more" % [held * 1000.0, after * 1000.0])
+
+
+## a clip put at one of its STILLS moments, without a fade (a step of no time never moves one on), as the lab's slider does
+func _still(fig: KCharFigure, clip: String, i: int) -> void:
+	if fig._clip != clip:
+		fig.player.stop()
+		fig.play(clip)
+	fig._pose_fade = KCharFigure.POSTURE_FADE
+	fig.player.seek(fig.player.get_animation(clip).length * (0.02 + 0.96 * float(i) / float(STILLS - 1)), true)
+
+
+func _nought(fig: KCharFigure, full: bool) -> void:
+	if full:
+		fig._process(0.0)
+	else:
+		fig.step_crowd_lod(0.0, true)
+
+
+## how far one hold is from another: the left hand along the haft and off it, the fingers each in its own hand
+func _hold_off(a: Dictionary, b: Dictionary, haft: bool) -> float:
+	var d := _apart(a["tips"], b["tips"])
+	return maxf(d, Vector2(a["along"], a["off"]).distance_to(Vector2(b["along"], b["off"]))) if haft else d
 
 
 ## hold() and rest_pose(), called with the hands on their way: nothing is remembered

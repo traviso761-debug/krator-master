@@ -1325,7 +1325,9 @@ const BAND := 0.05                      # metres short of the left arm's reach a
 const SLIDE := 3.0                      # metres a second the left hand slides along the haft at most (a step of a fade moved it 16 cm; at 2 the forearms closed to 5 cm as Blunt swing began)
 var _two_way := NAN                     # where the left hand is on its way along the haft and round the right one (_two_hands); NAN: nothing to remember
 var _lead := 0.0                        # how far the hold is over into lead_left's (0..1)
-var _afresh := true                     # the next step takes its clip's hold at once (_slide): hold() or rest_pose() has just put it in place, or the step before had no grip
+var _afresh := true                     # the next step takes its clip's hold at once (_slide): hold(), rest_pose() or a still has just put it in place, or the step before had no grip
+var _seen := ""                         # the clip the last step with a grip had, and the moment of it (_grip)
+var _seen_at := -1.0
 const MOVE := 0.45
 const TWIST := 0.5                      # the share of the hand's twist about the forearm the forearm takes (_untwist)
 var _h_ax := Vector3.ZERO                # the left hand's axis (wrist to knuckles) in its grip frame (_two_hands)
@@ -2209,6 +2211,13 @@ var _curled := {}                       # side -> { curl: the curl _grip lays on
 func _grip(dt: float) -> void:
 	if not skel.has("hands"):
 		return
+	# a step of no time with the clip at another moment is a still of it (the lab's slider, a strip of stills): the hands as
+	# they are at that moment, not where the still before had them. (With the clip where it was, a pause: nothing moves)
+	var at := player.current_animation_position if player.is_animation_active() else -1.0
+	if dt == 0.0 and (_clip != _seen or at != _seen_at):
+		dt = -1.0
+	_seen = _clip
+	_seen_at = at
 	_slide(dt)
 	var J: Array = skel["joints"]
 	for side in _hands():
@@ -2320,6 +2329,8 @@ func _turn(b: int, q: Quaternion) -> void:
 # The page's hand takes its place on the haft afresh each frame. This one keeps to the side of the right hand it was on,
 # and goes to the other over OVER seconds, off the haft and round the right hand (dt < 0: at once, nothing remembered)
 func _two_hands(dt: float) -> void:
+	if _afresh:                          # (this step's hold is put in place at once, a still's too: _grip)
+		dt = -1.0
 	var sp := _support()
 	if sp.is_empty():
 		_hold2 = 1.0
