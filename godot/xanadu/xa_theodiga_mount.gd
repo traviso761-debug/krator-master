@@ -149,6 +149,16 @@ func _cut_benches(L: Dictionary) -> void:
 		lows.append({"key": BENCH_CUT_KEY, "box": bx, "inv": to_region.affine_inverse(), "at": Callable(G, "col_low_at"), "dy": to_region.origin.y})
 		region.call("set_col_lows", lows)
 		stats["bench_col_low"] = true
+	# the ground as drawn split to the town's 1 m at the walls (krator/kground_fine.gd): its 4 m cells sloped through the faces
+	if not G.col_body.is_empty() and region.has_method("set_fine_grounds") and not OS.get_cmdline_user_args().has("--no-fine-ground"):
+		var fines: Array = []
+		for r_v: Variant in (region.get("fine_grounds") as Array):
+			if str((r_v as Dictionary).get("key", "")) != BENCH_CUT_KEY:
+				fines.append(r_v)
+		fines.append({"key": BENCH_CUT_KEY, "box": bx, "inv": to_region.affine_inverse(), "grid": XaTown.draw_ground(G, L), "n": G.cn, "cell": G.ccell,
+			"x0": G.cx0, "z0": G.cz0, "dy": to_region.origin.y})
+		region.call("set_fine_grounds", fines)
+		stats["bench_fine_ground"] = true
 
 
 ## THE FIELDS IN THE REGION'S GROUND (xanadu/xa_fields.gd cut_records): the town's fields and the villages' farmland drawn on the

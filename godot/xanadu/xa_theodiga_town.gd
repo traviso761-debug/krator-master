@@ -390,12 +390,9 @@ const WALK_LIFT := 0.06
 
 static func _top_walk(st: SurfaceTool, P: Array, SA: Array, i0: int, hw0: float, ap0: float, bat: float, wt: float, G: RefCounted) -> int:
 	var top := float((P[i0] as Array)[5])
-	var lo := i0
-	var hi := i0
-	while lo > 0 and absf(float((P[lo - 1] as Array)[5]) - top) < 1e-6:
-		lo -= 1
-	while hi < P.size() - 1 and absf(float((P[hi + 1] as Array)[5]) - top) < 1e-6:
-		hi += 1
+	var span := _top_span(P, i0)
+	var lo := span.x
+	var hi := span.y
 	var L := float(SA[hi]) - float(SA[lo])
 	var ns := maxi(1, ceili(L))
 	var nd := ceili(WALK_PAVE)
@@ -424,6 +421,77 @@ static func _top_walk(st: SurfaceTool, P: Array, SA: Array, i0: int, hw0: float,
 				n += 1
 		prev = row
 	return n
+
+
+## THE GROUND AS THE OPEN WORLD DRAWS IT AT THE WALLS (krator/kground_fine.gd, set by xa_theodiga_mount.gd): the cut grid, NAN where
+## the town's body does not stand (there the region's ground is not surely the town's), and
+##   - no node within FACE_R of a course's foot over that foot: the grid's step from foot to top then falls inside the wall, not
+##     out through its face, whichever way the region's vertices fall on it (they are turned to the dam's frame);
+##   - sunk WALK_SINK under the paved walks along the tops (_top_walk), so no grass comes up between the flags
+const FACE_R := 1.3
+const WALK_SINK := 0.3
+
+static func draw_ground(G: TownGround, L: Dictionary) -> PackedFloat32Array:
+	var A := G.cut.duplicate()
+	var n := G.cn
+	for k in range(A.size()):
+		if G.col_body[k] < G.cut[k] - 1.0:   # (sunk: not the town's)
+			A[k] = NAN
+	for b_v: Variant in (L.get("benches", []) as Array):
+		var B: Dictionary = b_v
+		var P: Array = B["pts"]
+		var hw0 := float(B["w"]) * 0.5
+		var ap0 := float(B.get("apron", 0.0))
+		var wt := float(B["wall_t"])
+		var bat := float(B["batter"])
+		var SA: Array = [0.0]
+		for i in range(1, P.size()):
+			var a := Vector2(float(P[i - 1][0]), float(P[i - 1][1]))
+			var c := Vector2(float(P[i][0]), float(P[i][1]))
+			SA.append(float(SA[i - 1]) + a.distance_to(c))
+			var na := Vector2(float(P[i - 1][3]), float(P[i - 1][4]))
+			var nc := Vector2(float(P[i][3]), float(P[i][4]))
+			var CA := _courses(P[i - 1], hw0, ap0)
+			var CC := _courses(P[i], hw0, ap0)
+			var m := maxi(1, ceili(a.distance_to(c) / 0.5))
+			for k in range(mini(CA.size(), CC.size())):
+				for t in range(m + 1):
+					var u := float(t) / m
+					var foot := lerpf(float(CA[k][1]), float(CC[k][1]), u)
+					if lerpf(float(CA[k][2]), float(CC[k][2]), u) - foot < 0.35:
+						continue
+					var p := a.lerp(c, u) - na.lerp(nc, u) * lerpf(float(CA[k][0]), float(CC[k][0]), u) - Vector2(G.cx0, G.cz0)
+					for j in range(maxi(0, ceili((p.y - FACE_R) / G.ccell)), mini(n - 1, floori((p.y + FACE_R) / G.ccell)) + 1):
+						for ii in range(maxi(0, ceili((p.x - FACE_R) / G.ccell)), mini(n - 1, floori((p.x + FACE_R) / G.ccell)) + 1):
+							if A[j * n + ii] > foot and Vector2(ii, j).distance_to(p / G.ccell) * G.ccell <= FACE_R:
+								A[j * n + ii] = foot
+		for f_v: Variant in flight_plan(B, L.get("ways", []) as Array):
+			var win := _top_span(P, int((f_v as Dictionary)["i"]))
+			var s := float(SA[win.x]) + 1.0
+			while s < float(SA[win.y]) - 1.0:
+				var Fr := _bench_at(P, SA, s, 1.0)
+				var cop := _cop_at(P, SA, s, hw0, ap0, bat, wt)
+				var d := 0.0
+				while d <= WALK_PAVE - 1.0:
+					var q := ((Fr[0] as Vector2) - (Fr[1] as Vector2) * (cop + d) - Vector2(G.cx0, G.cz0)) / G.ccell
+					var k := roundi(q.y) * n + roundi(q.x)
+					if q.x > 0.0 and q.y > 0.0 and q.x < n - 1 and q.y < n - 1:
+						A[k] = minf(A[k], G.cut[k] - WALK_SINK) if not is_nan(A[k]) else NAN
+					d += 0.5
+				s += 0.5
+	return A
+
+
+## the points about i0 held to its top (lay_town.js: a flight's window), first and last
+static func _top_span(P: Array, i0: int) -> Vector2i:
+	var top := float((P[i0] as Array)[5])
+	var lo := i0
+	var hi := i0
+	while lo > 0 and absf(float((P[lo - 1] as Array)[5]) - top) < 1e-6:
+		lo -= 1
+	while hi < P.size() - 1 and absf(float((P[hi + 1] as Array)[5]) - top) < 1e-6:
+		hi += 1
+	return Vector2i(lo, hi)
 
 
 ## a point's courses: [foot (m from the street's line), base, top] for each, lower first (one where the wall is not stepped)
