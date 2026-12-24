@@ -698,7 +698,11 @@ static func _act_over(m, k) -> Variant:
 	return {"clips": [o]} if o is String else o
 
 
-static func activity(table: Dictionary, act: String, ctx: Dictionary = {}) -> Dictionary:
+# activity_layers(table, act, ctx): the entry act stands for (its aliases followed, or the table's fallback) and what ctx lays
+# over it, nearest first: { act, entry, mapped, layers, by_furniture (the first layer is the furniture's) }. activity() takes
+# the first clips and the first prop it finds in them; a caller that has to choose among the clips itself reads the layers
+# (sim_crowd.gd: only what a person can do where they stand)
+static func activity_layers(table: Dictionary, act: String, ctx: Dictionary = {}) -> Dictionary:
 	var A: Dictionary = table.get("activities", {})
 	var id := act
 	var e = A.get(id)
@@ -712,8 +716,9 @@ static func activity(table: Dictionary, act: String, ctx: Dictionary = {}) -> Di
 		id = table.get("fallback", "IDLE")
 		e = A.get(id, {"clips": ["idle"]})
 	var layers: Array = []
+	var furniture_over = _act_over(e.get("by_furniture"), ctx.get("furniture"))
 	for cand in [
-		_act_over(e.get("by_furniture"), ctx.get("furniture")),
+		furniture_over,
 		_act_over(e.get("by_trade"), ctx.get("trade")),
 		_act_over(e.get("by_role"), ctx.get("role")),
 		_act_over(e.get("by_people"), ctx.get("people")),
@@ -721,16 +726,26 @@ static func activity(table: Dictionary, act: String, ctx: Dictionary = {}) -> Di
 	]:
 		if cand is Dictionary:
 			layers.append(cand)
+	return {"act": id, "entry": e, "mapped": mapped, "layers": layers, "by_furniture": furniture_over is Dictionary}
+
+
+# one clip of a list per person, the same one every time they are asked
+static func act_pick(clips: Array, act: String, seed: int) -> String:
+	if clips.size() < 2:
+		return clips[0]
+	return clips[floori(KRand.unit(KRand.hash_ints(seed, [act_salt(act)])) * clips.size())]
+
+
+static func activity(table: Dictionary, act: String, ctx: Dictionary = {}) -> Dictionary:
+	var at := activity_layers(table, act, ctx)
+	var layers: Array = at["layers"]
 	var clips: Array = ["idle"]
 	for lay in layers:
 		if (lay as Dictionary).has("clips"):
 			clips = lay["clips"]
 			break
 	var seed := int(ctx.get("seed", 0)) if ctx.get("seed") != null else 0
-	var clip: String = clips[0]
-	if clips.size() > 1:
-		clip = clips[floori(KRand.unit(KRand.hash_ints(seed, [act_salt(id)])) * clips.size())]
-	var out := {"act": id, "clip": clip, "gap": e.get("gap"), "mapped": mapped}
+	var out := {"act": at["act"], "clip": act_pick(clips, at["act"], seed), "gap": at["entry"].get("gap"), "mapped": at["mapped"]}
 	for k in ["prop", "enter", "exit"]:
 		var val = null
 		for lay in layers:
