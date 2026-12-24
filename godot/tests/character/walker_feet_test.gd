@@ -43,7 +43,7 @@ func _initialize() -> void:
 
 # the soles' points as each foot and its toes carry them: under the heel, under the ball, the end of the toes (on this figure's own
 # joints: a tall man's ankle is a centimetre higher, a child's foot two thirds as long)
-func _soles(fig: KCharFigure) -> Array:
+static func _soles(fig: KCharFigure) -> Array:
 	var sk := fig.skeleton
 	var rest := KChar.fk(fig.skel, fig.morph["t"])
 	var ground := -sk.position.y / fig.size
@@ -61,9 +61,11 @@ func _soles(fig: KCharFigure) -> Array:
 	return out
 
 
-# `step`ped for `secs` after half a second to settle into it: each step's drift, the clips, the speed it went at, and how far
-# over level a shin comes (at 54 degrees, as the run had it, the heel went up through the tail of a long coat)
-func _walk(fig: KCharFigure, step: Callable, secs: float) -> Dictionary:
+# `step`ped for `secs` after half a second to settle into it: each step's drift, and all the ground the foot goes over in one, there and back
+# (`path`); the two again without the frame in which it leaves the floor (`down`: for somebody moved in hops that one is a good part of a
+# stride); the clips, the speed it went at, and how far over level a shin comes (at 54 degrees, as the run had it, the heel went up through
+# the tail of a long coat)
+static func _walk(fig: KCharFigure, step: Callable, secs: float) -> Dictionary:
 	var sk := fig.skeleton
 	var soles := _soles(fig)
 	var at := []
@@ -105,8 +107,10 @@ func _walk(fig: KCharFigure, step: Callable, secs: float) -> Dictionary:
 			low = minf(low, p.y)
 	var drift := []
 	var path := 0.0
+	var down := Vector2.ZERO
 	for side in 2:
 		var sum := Vector3.ZERO
+		var go := Vector3.ZERO
 		var gone := 0.0
 		var n := 0
 		var whole := false                       # (a step already begun when the count did is left out)
@@ -116,7 +120,7 @@ func _walk(fig: KCharFigure, step: Callable, secs: float) -> Dictionary:
 				if (at[i][k] as Vector3).y < (at[i][on] as Vector3).y:
 					on = k
 			if (at[i][on] as Vector3).y < low + ON_FLOOR * fig.size:
-				var go := ((at[i + 1][on] as Vector3) - (at[i][on] as Vector3)) * Vector3(1, 0, 1)
+				go = ((at[i + 1][on] as Vector3) - (at[i][on] as Vector3)) * Vector3(1, 0, 1)
 				sum += go
 				gone += go.length()
 				n += 1
@@ -124,6 +128,7 @@ func _walk(fig: KCharFigure, step: Callable, secs: float) -> Dictionary:
 				if n > 2 and whole:
 					drift.append(sum.length() * 100.0)
 					path += gone * 100.0
+					down += Vector2((sum - go).length(), gone - go.length()) * 100.0
 				sum = Vector3.ZERO
 				gone = 0.0
 				n = 0
@@ -131,7 +136,7 @@ func _walk(fig: KCharFigure, step: Callable, secs: float) -> Dictionary:
 	var mean := 0.0
 	for d: float in drift:
 		mean += d / drift.size()
-	return {"drift": mean, "path": path / maxf(1.0, drift.size()), "steps": drift.size(), "clips": clips.keys(), "still": turned, "over": over,
+	return {"drift": mean, "path": path / maxf(1.0, drift.size()), "down": down / maxf(1.0, drift.size()), "steps": drift.size(), "clips": clips.keys(), "still": turned, "over": over,
 		"speed": (fig.global_position.z - from) / secs_on, "tread": _tread(at, low, fig.size, (fig.global_position.z - from) / secs_on)}
 
 
@@ -139,7 +144,7 @@ func _walk(fig: KCharFigure, step: Callable, secs: float) -> Dictionary:
 # middle half of its step, on average and at the most; the lowest of its sole there; how much lower than the ball the heel is as the
 # foot comes down; and how high the heel is as the toes leave. A foot bears while it is near the floor and stands on the ground: a
 # load is carried with short slow steps (walk_carry), the other foot going through as low
-func _tread(at: Array, low: float, size: float, speed: float) -> Dictionary:
+static func _tread(at: Array, low: float, size: float, speed: float) -> Dictionary:
 	var heel := 0.0
 	var most := -INF
 	var under := INF

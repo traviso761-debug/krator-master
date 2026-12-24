@@ -31,6 +31,7 @@ func _run() -> void:
 		_cart(who[0], who[1])
 		_points(who[0], who[1])
 		_pool(who[0], who[1])
+		_now_and_then(who[0], who[1])
 		_far(who[0], who[1])
 		_routes(who[0], who[1])
 		_crate_of_skywatch(who[0], who[1])
@@ -304,6 +305,42 @@ func _pool(who: String, g: String) -> void:
 	# farther off the pose is taken a few times a second, so there the clip is held to the ground covered
 	for off: float in [30.0, 55.0]:
 		_keeps_up("%s of a town %d m off" % [who, off], e, go.call(TOWN[1], "walk", off))
+	c.queue_free()
+
+
+# people whom a town moves only now and then: ten times a second; all but every sixth frame (Girder and Mav's Refuge set their sim's clock by
+# the sky each time they renew the sky: no time is left for that frame); or by the coarse steps a place has 600 km out, along each axis by
+# itself (to the side the feet go with the body, there it is the way end to end that has to hold). Between two moves the feet stay where they
+# are, and nobody is taken for one who stopped and set off anew
+func _now_and_then(who: String, g: String) -> void:
+	var specs: Array[Dictionary] = [_person(g, 4100, [KratorSimCrowd._wp(Vector3.ZERO, 5.0)])]
+	var c := _crowd(specs)
+	var e: Dictionary = c.npcs[0]
+	e["exact_y"] = true
+	var f := [0]
+	var at := [Vector3.ZERO]                   # where he would be by now
+	for how: String in ["ten times a second", "all but every sixth frame", "on a grid of 6 cm"]:
+		for by: Array in [["walk", 1.24], ["walk_carry", 0.9], ["walk_carry", 1.35], ["walk_sack", 0.9]]:
+			for said: bool in [true, false]:   # (the children of a camp who bring in fuel: nobody says that they are moving)
+				if not said and by[0] != "walk_carry":
+					continue
+				e["moving"] = said
+				e["move_clip" if said else "idle_clip"] = by[0]
+				var step := func() -> void:
+					f[0] += 1
+					var sixth: bool = f[0] % 6 == 0
+					if how != "all but every sixth frame" or not sixth:
+						at[0] += (Vector3(0.6, 0.0, 0.8) if how == "on a grid of 6 cm" else Vector3(0.0, 0.0, 1.0)) * float(by[1]) * DT
+					if how == "on a grid of 6 cm":
+						e["world_pos"] = (at[0] as Vector3).snapped(Vector3.ONE * 0.0625)
+						e["yaw"] = atan2(0.6, 0.8)
+					elif how != "ten times a second" or sixth:
+						e["world_pos"] = at[0]
+					c.step_external_pool(DT, (e["world_pos"] as Vector3) + Vector3(12.0, 0.0, 0.0), {0: "one"})
+				var r := _walk(e["fig"], step, HEAVY)
+				ok("%s of a town moved %s, in %s at %.2f m/s%s: the foot that bears holds" % [who, how, by[0], by[1], "" if said else ", nobody said to be moving"],
+					r["steps"] >= 2 and (r["clips"] as Array).size() == 1 and (r["drift"] <= HELD if how == "on a grid of 6 cm" else r["down"].x <= HELD and r["down"].y <= 2.0 * HELD),
+					"%s; while it is down %.1f, there and back %.1f" % [_said(r), r["down"].x, r["down"].y])
 	c.queue_free()
 
 
