@@ -11,7 +11,7 @@ own; putting it in a town is the owner's choice.
 | `arena/arena_gate.gd` | a gate of the arena: the Cauldron's portcullis rig, built wide and high enough for every set piece, and its bars |
 | `arena/arena_pit_gate.gd` | the gate in the pit's wall before it: the kit's cut out of the building's mesh, and one as high as the portcullis built in its place |
 | `krator/sim/town/ktown_walk.gd` | the shared walk graph (RECONCILE step 5, the recon-walk session's file, taken as it stood: on a merge take theirs) |
-| `tests/arena/thunderdome_timetable_test.gd` | headless: the timetable, the stage swaps, the crowd's walk and the sight lines; `'--' --scene` also runs the scene's director for a session |
+| `tests/arena/thunderdome_timetable_test.gd` | headless: the timetable, the stage swaps and the hands' steps, the crowd's walk and the sight lines; `'--' --scene` also runs the scene's director for a session |
 
 ## Run
 
@@ -42,7 +42,19 @@ The sets: a duel clears the floor; a beast hunt brings rocks, a felled tree and 
 condemned man's bout brings stakes, a skull totem and braziers. Every piece stands between 7 and 10 m from the centre,
 outside the 6 m fighting circle, clear of the gates' lanes, laid along the ring longest first into the free arcs, and is
 hauled long side first through its gate on a sledge by its two hands (1.2 m/s), who walk back out after a set and walk in
-empty before a strike.
+empty before a strike. It lies on the sledge the way round it stands, so it is not turned about as it is set down (tested).
+
+**The hands** walk every step of their way, no faster than a walk (1.43 m/s), and clear of their own piece and of those that
+stand (tested). Each one's way is worked out with the set (`hand_ways`). On the road they pull the piece from 1.6 m in front
+of it. On the sand their way parts from its own: it goes on out to its spot, and they stop on the pit's side of that, 4.4 m
+from the middle, turn round there and walk home. To strike it they walk in to 2 m before the end it leaves by, wait there
+until it is due, and pull it off; for a piece that stands far round from its gate they wait at the edge of the fighting
+circle, since a nearer one may still be in the way.
+
+**The props' colliders** are meshes in the packs, named `*-convcolonly`. Godot's import makes shapes of them, but the scene
+reads its glbs at run time, where they are meshes like the rest and would be drawn as solid blocks. `_glb_scene` drops them,
+from the set pieces, the beasts' cages and every other prop (tested). None is made into a body: nothing in the arena asks
+the physics about a prop.
 
 ## Nobody appears or vanishes
 
@@ -67,14 +79,14 @@ Everyone and everything that goes through it does so with room on every side (te
 | | wide, high (m) | room a side, and over it (m) |
 |---|---|---|
 | a man; the tiger; the pit lizard; the shell beetle | 0.60, 2.00; 0.95, 1.84; 0.95, 1.39; 1.52, 1.48 | 0.77 or more, 1.40 or more |
-| the boulder on its sledge, the widest and the highest of the fourteen pieces | 3.00, 3.31 | 0.03, 0.09 |
+| the boulder on its sledge, the widest and the highest of the fourteen pieces | 3.00, 3.29 | 0.03, 0.11 |
 | the others | from 1.04 (the brazier) to 2.90 (the rockfall); up to 3.11 (the skull totem) | 0.08 or more, 0.29 or more |
 
 A piece with its sledge is up to 5.7 m long. It is hauled straight on through the gate to 7.2 m from the pit's middle
 (`TURN_R`) and comes round by degrees on its way from there to its spot: turned any sooner it swings its tail into the piers.
 The pieces of a set follow one another at each gate as close as their lengths let them, 4 m apart (`piece_starts`, `FOLLOW_M`).
-In, the one for the farthest spot goes first, and out the nearest, so none is hauled through another. The longest haul is over in
-66 s of the 70 that half a change gives it.
+In, the one for the farthest spot goes first, and out the nearest, so none is hauled through another. The longest set is in or
+out, and its hands off stage, in 68 s of the 70 that half a change gives it.
 
 **The bars** are in two leaves, one behind the other, that run in guides on the piers. Down, they close the gate from the floor
 to the lintel. The lower one goes up on two cables, which run over sheaves to the windlass, whose wheel turns with them; 1.5 m
@@ -108,12 +120,16 @@ changed. The kit and its page are as they were, and so is the S gate, which is t
 
 **The way out** goes by the middle of the pit's gate. Survivors, and the attendants with the fallen, come before it first, 9.4 m
 from the pit's middle, and then go straight out (`way_out`); making for it from beside it they would cut the corner, through a post
-or the leaf. The two who haul a piece out go ahead of it on a curve (`_hands_out`): straight ahead of a long one, as it swings
-round from its spot, they went through the post.
+or the leaf. The two who haul a piece out make for the middle of the gate from where they took hold of it (`hand_ways`), not straight
+ahead of it: before a long one, as it swings round from its spot, they went through the post.
 
 **Not right yet: a fighter is not held in the pit.** One who breaks and runs in a bout, and is stopped by the bars, can still
 get out through the pit's wall beside the gate. At the end they come back in through a pier to leave by the gate. The test counts
 them (`strays`) and does not hold that against the piers; the bars it checks for them as for anyone.
+
+**Nor do the crews make way for one another.** One that walks in to strike, or home again, goes through the sledges it meets on
+the sand, and in some sets two crews walk in together, one inside the other. The attendants still jump, too: 1.3 m, to the front
+of a fallen body, in the frame they take hold of it.
 
 **Tested** (`thunderdome_timetable_test.gd`). On the plan: the bars are up over every set and its hands and down in every bout
 of two sessions, and right up for a runner, in and out, at three paces; the sledges keep clear of the piers and of one another,

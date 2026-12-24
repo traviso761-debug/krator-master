@@ -689,6 +689,10 @@ func _step_bars(step: float) -> void:
 
 # ---------------------------------------------------------------------------- props from the packs
 
+## a glb's scene. The packs carry their props' colliders as meshes named *-convcolonly, which the editor's import turns into shapes; read
+## at run time they are meshes like the rest and would be drawn as solid blocks. Nothing in the arena asks the physics about a prop (the
+## pieces stand clear of the fighting circle, and everyone walks the plan's own ways), so here they are dropped, not made into bodies
+## that would have to be moved with every haul
 func _glb_scene(path: String) -> Node3D:
 	if _glb_cache.has(path):
 		return _glb_cache[path]
@@ -698,6 +702,8 @@ func _glb_scene(path: String) -> Node3D:
 		var st := GLTFState.new()
 		if doc.append_from_file(path, st) == OK:
 			root = doc.generate_scene(st) as Node3D
+			for mi: Node in root.find_children("*colonly*", "MeshInstance3D", true, false):
+				mi.free()
 	_glb_cache[path] = root
 	return root
 
@@ -927,6 +933,9 @@ func _start_fight() -> void:
 	combat.name = "Bout%d" % plan.n_bouts
 	add_child(combat)
 	combat.call("setup", null, false)
+	# (its director also ticks by itself every frame. Before the arena does: else a strike's glide takes a fighter on into the bars after
+	# _step_bars has stopped him at them)
+	(combat.get("director") as Node).process_priority = -1
 	var sides := {"party": 0, "foe": 0}
 	for f: Dictionary in fighters:
 		var node: Node3D = f["node"] if is_instance_valid(f["node"]) else null
@@ -977,11 +986,9 @@ func _clear_fighters() -> void:
 	fighters.clear()
 
 
+## (the fight engine's word for the fallen, whole: one who stands may be "unhurt, worn out")
 func _is_down(node: Node3D) -> bool:
-	if combat == null or not is_instance_valid(node):
-		return false
-	var cond := String(combat.call("condition", node)).to_lower()
-	return cond.contains("down") or cond.contains("dead") or cond.contains("out")
+	return combat != null and is_instance_valid(node) and String(combat.call("condition", node)) == "down"
 
 
 ## the fallen, each dragged off by a pair of attendants: they walk in from off stage through the fallen's own gate,
@@ -1059,13 +1066,7 @@ func _step_drags() -> void:
 func _walk_out() -> void:
 	for f: Dictionary in fighters:
 		var node: Node3D = f["node"] if is_instance_valid(f["node"]) else null
-		if not is_instance_valid(node):
-			continue
-		var down := false
-		if combat != null:
-			var cond := String(combat.call("condition", node))
-			down = cond.to_lower().contains("down") or cond.to_lower().contains("dead") or cond.to_lower().contains("out")
-		if down:
+		if not is_instance_valid(node) or _is_down(node):
 			continue
 		node.call("go_to", plan.way_out(String(f["home"]), node.position))
 

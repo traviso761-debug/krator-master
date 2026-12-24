@@ -8,12 +8,14 @@ extends SceneTree
 ##   the crowd rises when a fighter falls. Each check has a fault it must catch (a piece put in the circle, a wall raised).
 ##   The gates' bars are up over every set and its hands, down in a bout, and in no seat's line to the fight, nor is the frame of the pit's
 ##   own gates. Every set piece on its sledge keeps between a gate's piers and the pit's own gateposts, and clear of the others, and the
-##   crowd goes by beside them. Whoever leaves the pit goes out between those posts, not through them.
+##   crowd goes by beside them. Its hands walk every step of their way, to it, with it and home again, and round the pieces that stand.
+##   Whoever leaves the pit goes out between those posts, not through them.
 ##   <godot> --headless --path godot --script res://tests/arena/thunderdome_timetable_test.gd
 ## With '--' --scene it also loads thunderdome_arena.tscn headless and runs its director for a session (the stage pieces,
 ## the bouts on the combat engine, the crowd bound to its pool), and watches both gates every frame, as they are drawn: whoever and
 ## whatever goes through clears the piers, the lintel and the bars, and the pit's own gate before them, and while a bout is fought the
-## bars are down and close the gateway.
+## bars are down and close the gateway. It watches the hands' steps the same way, and looks at every kind of set piece and all the rest
+## of the arena for collision meshes.
 
 const Plan := preload("res://arena/arena_plan.gd")
 
@@ -312,19 +314,42 @@ func _plan_checks() -> void:
 	var straight := _corners_cut(func(g: String, _from: Vector3) -> Array: return [Plan.gate_pos(g), Plan.offstage(g)])
 	ok("one who makes straight for the gate's middle from beside it is caught (fault)", straight[0] > 0, "%d of %d" % straight)
 	# ... and the pieces of a set after one another
-	var jam := [0, 0.0]
+	var jam := [0, 0.0, INF, INF]
 	for st3: String in Plan.STAGES:
 		for n4 in range(3):
 			for way2: String in ["in", "out"]:
 				var set2: Array = Q.stage_spots(st3, n4)
 				var now2 := _together(Q, set2, way2, Q.piece_starts(set2, way2 == "in"))
-				jam = [jam[0] + now2[0], maxf(jam[1], now2[1])]
+				jam = [jam[0] + now2[0], maxf(jam[1], now2[1]), minf(jam[2], now2[2]), minf(jam[3], now2[3])]
 	ok("the pieces of a set follow one another clear on the road, in and out, and none is hauled through one that stands", jam[0] == 0 and jam[1] < 0.6,
-		"%d times; past one that stands a corner brushes it by %.2f m at the most" % jam)
+		"%d times; past one that stands a corner brushes it by %.2f m at the most" % jam.slice(0, 2))
+	ok("no hand walks through his own piece, standing or on its sledge", jam[2] > 0.2, "%.2f m from it to the middle of him at the least" % jam[2])
+	ok("... nor through another that stands", jam[3] > 0.2, "%.2f m" % jam[3])
 	var close: Array = Q.stage_spots("hunt", 0)
 	var fault := _together(Q, close, "in", range(close.size()).map(func(i: int) -> float: return 2.5 * i))
 	ok("pieces that start 2.5 s apart, in any order and however long they are, are caught (fault)", fault[0] > 0 and fault[1] > 0.6, str(fault))
-	ok("a piece is hauled round by degrees and set down as it stands", haul[2] < 30.0 and haul[3] < 3.0, "%.0f degrees a second at the most, %.0f at the end" % [haul[2], haul[3]])
+	ok("a piece is hauled round by degrees, and set down and taken hold of the way round it stands", haul[2] < 30.0 and haul[3] < 3.0,
+		"%.0f degrees a second at the most, %.0f in the frame it is set down or taken hold of" % [haul[2], haul[3]])
+	# ... and its hands, frame by frame, for one piece of every kind
+	var strides := [0, 0.0, 0.0, INF]
+	var one := {}
+	for st4: String in Plan.STAGES:
+		for s4: Dictionary in Q.stage_spots(st4, 0) + Q.stage_spots(st4, 1) + Q.stage_spots(st4, 2):
+			if one.has(s4["kind"]):
+				continue
+			one[s4["kind"]] = s4
+			for way4: String in ["in", "out"]:
+				var h4 := _hands(Q, s4, way4)
+				strides = [strides[0] + h4[0], _worse(strides[1], h4[1]), _worse(strides[2], h4[2]), minf(strides[3], h4[3])]
+	ok("no hand moves further in a frame than a walk allows: with his piece, as it is set down or taken hold of, or on his own",
+		one.size() == Plan.PIECES.size() and strides[0] > 0 and strides[1] < WALK_STEP, "%d kinds, %d frames; the longest step %.3f m, a walk's is %.3f m" % [one.size(), strides[0], strides[1], Plan.WALK_MPS / 30.0])
+	ok("... nor is he turned round in one", strides[2] < 15.0, "%.0f degrees at the most" % strides[2])
+	ok("the hands come and go off stage, behind the screen", strides[3] > Plan.SCREEN_R, "%.1f m from the pit's middle at the least" % strides[3])
+	var jump: Dictionary = one["wagon_wreck"].duplicate(true)
+	var jumps := [[0.0, Vector3(27, 0, 0)], [30.0, Vector3(4, 0, 0)], [30.0, Vector3(6, 0, 4)], [50.0, Vector3(27, 0, 0)]]
+	jump["ways"] = {"in": [jumps, jumps]}
+	var caught := _hands(Q, jump, "in")
+	ok("a hand who is put at his piece's middle as it is set down is caught (fault)", caught[1] > 4.0, "%.2f m" % caught[1])
 	for pc: float in [0.25, 1.0, 2.0]:
 		var in_road: Array = P.gate_road("E") + [Vector3(3.2, 0, 0)]
 		var out_road: Array = P.gate_road("W")
@@ -364,8 +389,14 @@ func _process(_dt: float) -> bool:
 	if arena == null:
 		return false
 	f += 1
+	if f == 1:
+		_look_at_props()
 	_watch_gates()
+	_watch_hands()
 	var ph := String(arena.call("phase_name"))
+	if ph == "fight" and arena.get("combat") != null and not tired:
+		tired = true
+		_tire_one()
 	if scene_phases.is_empty() or scene_phases[scene_phases.size() - 1] != ph:
 		scene_phases.append(ph)
 	if ph == "interval" or f > 40000:
@@ -379,8 +410,98 @@ func _process(_dt: float) -> bool:
 		ok("scene: the scene ran its session to the interval", ph == "interval", ph)
 		ok("scene: the crowd pool took its places", int(st.get("crowd_max", 0)) > 50, str(st.get("crowd_max", 0)))
 		_gate_checks()
+		_hand_checks()
+		ok("scene: nothing of the arena's is drawn that is there for the physics only", _solids(arena).is_empty(), str(_solids(arena)))
 		_done()
 	return false
+
+
+# ---------------------------------------------------------------------------- the props, and the hands who haul them, as they are drawn
+
+## the meshes drawn under a node that are there for the physics only: a pack names them *-convcolonly, and they are its props' boxes
+static func _solids(under: Node) -> Array:
+	return under.find_children("*", "MeshInstance3D", true, false).filter(func(m: MeshInstance3D) -> bool:
+		return m.is_visible_in_tree() and (String(m.name) + (m.mesh.resource_name if m.mesh != null else "")).contains("colonly")).map(
+		func(m: MeshInstance3D) -> String: return String(m.name))
+
+
+## every kind of set piece, as the arena makes it (it lets go of them again in its next frame: no set has them)
+func _look_at_props() -> void:
+	var boxed: Array = []
+	var off: Array = []
+	for kind: String in Plan.PIECES:
+		var rec: Dictionary = arena.call("_piece_node", {"id": "look." + kind, "kind": kind})
+		boxed.append_array(_solids(rec["node"]))
+		var big := _half(rec["prop"]) if rec["prop"] != null else Vector3.ZERO
+		var a := big.x / float(Plan.PIECES[kind][2])
+		var b := big.z / float(Plan.PIECES[kind][3])
+		if minf(a, b) < 0.85 or maxf(a, b) > 1.02:
+			off.append("%s %.2f x %.2f" % [kind, big.x, big.z])
+	ok("scene: no set piece's collision mesh is drawn, all %d kinds" % Plan.PIECES.size(), boxed.is_empty(), "%d drawn %s" % [boxed.size(), boxed.slice(0, 3)])
+	ok("scene: ... and the piece itself is, as big as the plan has it", off.is_empty(), str(off))
+	var doc := GLTFDocument.new()
+	var st := GLTFState.new()
+	doc.append_from_file("res://data/props/" + String(Plan.PIECES["boulder"][0]), st)
+	var raw := doc.generate_scene(st)
+	root.add_child(raw)
+	ok("scene: a pack drawn with all that is in its file is caught (fault)", not _solids(raw).is_empty(), "%d" % _solids(raw).size())
+	raw.free()
+
+
+## half the length and depth of what is drawn of a prop, about its own middle, and its top
+static func _half(prop: Node3D) -> Vector3:
+	var big := Vector3.ZERO
+	for m: MeshInstance3D in prop.find_children("*", "MeshInstance3D", true, false) + ([prop] if prop is MeshInstance3D else []):
+		var b := prop.global_transform.affine_inverse() * m.global_transform * m.get_aabb()
+		big = big.max(Vector3(maxf(-b.position.x, b.end.x), b.end.y, maxf(-b.position.z, b.end.z)))
+	return big
+
+
+var crew := {}                    # the hands who are out, by their place in the crew -> where each was drawn in the last frame
+var walked := [0, 0.0, ""]        # the steps they took, the longest of them (metres), and whose it was
+
+## every step of every hand, from where he was drawn in the last frame to where he is drawn now
+func _watch_hands() -> void:
+	var P := arena.get("plan") as KArenaPlan
+	var npcs: Array = (arena.get("crowd") as Node).get("npcs")
+	var first := P.seated.size() + P.box_places.size()
+	# (the pool makes its figures a few a frame as the arena loads, and the arena has not placed one before its next frame)
+	for h in range(clampi(npcs.size() - first, 0, int(arena.get("HAULERS")))):
+		var actor := npcs[first + h]["actor"] as Node3D
+		var at := actor.global_position
+		if not actor.visible or not (arena.get("_slots") as Dictionary).has(first + h):
+			crew.erase(h)
+			continue
+		if crew.has(h):
+			walked[0] += 1
+			var step := _worse(walked[1], at.distance_to(crew[h]))
+			if step != float(walked[1]):
+				walked[1] = step
+				walked[2] = "hand %d in %s, %.1f s, at %.1f, %.1f" % [h, arena.call("phase_name"), P.clock, at.x, at.z]
+		crew[h] = at
+
+
+func _hand_checks() -> void:
+	var a_walk := Plan.WALK_MPS / 30.0 / (arena.get("plan") as KArenaPlan).pace
+	ok("scene: no hand moves further in a frame than a walk allows", walked[0] > 0 and walked[1] < a_walk + 0.0005, "%d steps; the longest %.3f m (%s), a walk's is %.3f m" % [walked[0], walked[1], walked[2], a_walk])
+
+
+var tired := false
+
+## a fighter whose poise is gone still stands (the bars hold him, and he walks out himself); one who is out of the fight does not
+func _tire_one() -> void:
+	var node: Node3D = arena.get("fighters")[0]["node"]
+	var combat := arena.get("combat") as Node
+	var rec: Dictionary = (combat.get("by_member") as Dictionary)[node]
+	var poise: float = rec["stats"].poise
+	rec["stats"].poise = 0.0
+	var word := String(combat.call("condition", node))
+	var stands := not bool(arena.call("_is_down", node))
+	rec["stats"].poise = poise
+	rec["ai"].out = true
+	var falls := bool(arena.call("_is_down", node))
+	rec["ai"].out = false
+	ok("scene: a fighter who is worn out is not taken for a fallen one, and a fallen one is", stands and falls, word)
 
 
 # ---------------------------------------------------------------------------- the gates' bars
@@ -497,8 +618,9 @@ static func _corners_cut(way: Callable) -> Array:
 
 
 ## a set piece hauled in and out again: [how far to a side its sledge reaches between a gate's piers, and between the pit's own gateposts;
-## the fastest it is turned there and on the sand, degrees a second; how far from the way it stands it is set down, degrees; how many times
-## (every 0.2 s) it is in the leaf of the pit's gate; and how many times one of its hands is in the pit's wall, a post or that leaf]
+## the fastest it is turned there and on the sand, degrees a second; how far it is turned, in the one frame, as it is set down or taken
+## hold of, degrees: 180 for one that comes in back to front; how many times (every 0.2 s) it is in the leaf of the pit's gate; and how
+## many times one of its hands is in the pit's wall, a post or that leaf]
 func _haul(Q: RefCounted, s: Dictionary) -> Array:
 	Q.pace = 1.0
 	s["t0"] = 0.0
@@ -508,9 +630,9 @@ func _haul(Q: RefCounted, s: Dictionary) -> Array:
 		s["state"] = way
 		var tt: Array = Q.piece_times(s)
 		var was := INF
-		var set_down := 0.0
+		var lay := INF               # the way it lay on its sledge next to where it stands
 		Q.clock = 0.0
-		for i in range(int((float(tt[0]) + float(tt[1])) / 0.2)):
+		for i in range(int((float(tt[0]) + maxf(tt[1], tt[-1])) / 0.2)):
 			Q.clock += 0.2
 			var at: Dictionary = Q.piece_at(s)
 			for h: Dictionary in at["hands"]:
@@ -526,30 +648,67 @@ func _haul(Q: RefCounted, s: Dictionary) -> Array:
 			if was != INF:
 				out[2] = maxf(out[2], rad_to_deg(absf(wrapf(float(at["yaw"]) - was, -PI, PI))) / 0.2)
 			was = at["yaw"]
-			set_down = was
-		if way == "in":
-			var off := absf(wrapf(set_down - float(s["yaw"]), -PI, PI))
-			out[3] = rad_to_deg(minf(off, PI - off))
+			if way == "in" or lay == INF:
+				lay = was
+		out[3] = maxf(out[3], rad_to_deg(absf(angle_difference(lay, float(s["yaw"])))))
+	return out
+
+
+const WALK_STEP := Plan.WALK_MPS / 30.0 + 0.0005      # as far as a walk goes in a frame, 30 to the second (and half a millimetre)
+
+
+## the greater of two, and one that is no number the greatest of all
+static func _worse(a: float, b: float) -> float:
+	return INF if is_nan(a) or is_nan(b) else maxf(a, b)
+
+
+## a set piece's hands from the frame they come to the frame they are gone: [the frames, the longest step of any, the most he turns in
+## one (degrees), the nearest to the pit's middle that any of them comes from or goes to]
+func _hands(Q: RefCounted, s: Dictionary, way: String) -> Array:
+	Q.pace = 1.0
+	Q.clock = 0.0
+	s["state"] = way
+	s["t0"] = 0.0
+	var out := [0, 0.0, 0.0, INF]
+	var was: Array = []
+	while Q.clock < 100.0:
+		var now: Array = Q.piece_at(s)["hands"]
+		if was.is_empty() != now.is_empty():
+			for h: Dictionary in was + now:
+				out[3] = minf(out[3], Vector2((h["pos"] as Vector3).x, (h["pos"] as Vector3).z).length())
+			if now.is_empty():
+				break
+		for k in range(mini(was.size(), now.size())):
+			out[0] += 1
+			out[1] = _worse(out[1], (now[k]["pos"] as Vector3).distance_to(was[k]["pos"]))
+			out[2] = _worse(out[2], rad_to_deg(absf(angle_difference(float(was[k]["yaw"]), float(now[k]["yaw"])))))
+		was = now
+		Q.clock += 1.0 / 30.0
 	return out
 
 
 ## a set hauled `way`, its pieces started at `starts`, this side of the screen: [how many times (every 0.2 s) two on the move are in one
-## another, how deep one on the move goes into one that stands]
+## another, how deep one on the move goes into one that stands, the nearest a hand's middle comes to his own piece, and to another that
+## stands (metres; less than none inside it)]
 func _together(Q: RefCounted, spots: Array, way: String, starts: Array) -> Array:
 	Q.pace = 1.0
-	var out := [0, 0.0]
+	var out := [0, 0.0, INF, INF]
 	var until := 0.0
 	for i in range(spots.size()):
 		spots[i]["state"] = way
 		spots[i]["t0"] = starts[i]
-		until = maxf(until, float(starts[i]) + float(Q.piece_times(spots[i])[0]) + float(Q.piece_times(spots[i])[1]))
+		var tt: Array = Q.piece_times(spots[i])
+		until = maxf(until, float(starts[i]) + float(tt[0]) + float(tt[-1] if way == "in" else tt[1]))
 	Q.clock = 0.0
 	while Q.clock < until:
 		Q.clock += 0.2
 		var lies := {}
 		var goes := {}
+		var hands := {}
+		var from := {}                # a piece -> what turns a place on the floor into its own space, and its half-size
 		for i in range(spots.size()):
 			var at: Dictionary = Q.piece_at(spots[i])
+			hands[i] = at["hands"]
 			if not bool(at["shown"]) or absf((at["pos"] as Vector3).x) > Plan.SCREEN_R:
 				continue
 			goes[i] = bool(at["moving"])
@@ -559,6 +718,7 @@ func _together(Q: RefCounted, spots: Array, way: String, starts: Array) -> Array
 			lies[i] = PackedVector2Array([Vector2(-1, -1), Vector2(1, -1), Vector2(1, 1), Vector2(-1, 1)].map(func(k: Vector2) -> Vector2:
 				var p: Vector3 = at["pos"] + Basis(Vector3.UP, at["yaw"]) * Vector3(half.x * k.x, 0, half.y * k.y)
 				return Vector2(p.x, p.z)))
+			from[i] = [Transform3D(Basis(Vector3.UP, at["yaw"]), at["pos"]).affine_inverse(), half]
 		for i: int in lies:
 			for j: int in lies:
 				if j >= i or not (goes[i] or goes[j]):
@@ -573,6 +733,16 @@ func _together(Q: RefCounted, spots: Array, way: String, starts: Array) -> Array
 						lo = lo.min(v)
 						hi = hi.max(v)
 					out[1] = maxf(out[1], minf(hi.x - lo.x, hi.y - lo.y))
+		for i: int in hands:
+			for h: Dictionary in hands[i]:
+				if absf((h["pos"] as Vector3).x) > Plan.SCREEN_R:
+					continue
+				for j: int in from:
+					if i == j or not goes[j]:
+						var p: Vector3 = (from[j][0] as Transform3D) * (h["pos"] as Vector3)
+						var by := Vector2(absf(p.x), absf(p.z)) - (from[j][1] as Vector2)
+						var k := 2 if i == j else 3
+						out[k] = minf(out[k], by.max(Vector2.ZERO).length() + minf(0.0, maxf(by.x, by.y)))
 	return out
 
 
