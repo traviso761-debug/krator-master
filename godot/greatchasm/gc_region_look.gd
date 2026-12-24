@@ -346,15 +346,11 @@ func _register_hazards(station_id: String, sampler: RefCounted, hazard_world: Va
 	var added := 0
 
 	if station_id == "sill":
-		var id1 := "gc_sill_qanat_shaft_pit"
-		hz_set.call("add", KHazard.record(id1, [-87.0, 1695.0, -5.0], {"kind": "pit", "radius": 38.0, "dose": 0.75}))
-		_hazard_ids.append(id1)
-		var id2 := "gc_sill_cistern_drown"
-		hz_set.call("add", KHazard.record(id2, [-20.0, 1696.0, -6.0], {"kind": "drown", "radius": 8.0, "dose": 0.45}))
-		_hazard_ids.append(id2)
-		var id3 := "gc_sill_graben_fall"
-		hz_set.call("add", KHazard.record(id3, [0.0, 1690.0, -134.0], {"kind": "fall", "radius": 45.0, "dose": 0.90}))
-		_hazard_ids.append(id3)
+		# on the ground the sampler gives (the page's own, or an open world's drawn ground) and into the set's frame,
+		# as Ricochet's look does: the sill also stands in the SE basins' world (se_basins/sb_sites.gd)
+		_hz_ground(hz_set, sampler, "gc_sill_qanat_shaft_pit", -87.0, -5.0, {"kind": "pit", "radius": 38.0, "dose": 0.75})
+		_hz_ground(hz_set, sampler, "gc_sill_cistern_drown", -20.0, -6.0, {"kind": "drown", "radius": 8.0, "dose": 0.45})
+		_hz_ground(hz_set, sampler, "gc_sill_graben_fall", 0.0, -134.0, {"kind": "fall", "radius": 45.0, "dose": 0.90})
 		added = 3
 	elif station_id == "bench":
 		var id4 := "gc_bench_2900m_abyss_fall"
@@ -403,6 +399,17 @@ func _register_hazards(station_id: String, sampler: RefCounted, hazard_world: Va
 			hz_set.call("provide", "pressure", func(_p: Vector3) -> float: return 0.68)
 			hz_set.call("provide", "temperature", func(_p: Vector3) -> float: return -16.0)
 	return added
+
+
+## a record on the sampler's ground at a page point, taken through this look's transform into the set's parent (the
+## identity on the station page; in an open world the look stands at the station's drawn point under a floating anchor)
+func _hz_ground(hz_set: Variant, sampler: RefCounted, id: String, x: float, z: float, opts: Dictionary) -> void:
+	var p := Vector3(x, float(sampler.call("terrain_h", x, z)), z)
+	var hs := hz_set as Node3D
+	if hs != null and hs.is_inside_tree() and is_inside_tree():
+		p = hs.to_local(to_global(p))
+	hz_set.call("add", KHazard.record(id, [p.x, p.y, p.z], opts))
+	_hazard_ids.append(id)
 
 
 func _sync_clock() -> void:

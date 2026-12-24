@@ -618,7 +618,7 @@ func _audit() -> void:
 	# 7. Ricochet's hazards: eleven records in the anchor's frame, on the drawn ground, met by the walker after a rebase
 	var hw: Node = scene.get("hazard_world")
 	var recs_h: Array = (hw.get("hazards") as Node).get("records") if hw != null and hw.get("hazards") != null else []
-	ok("Ricochet's builder registers its hazards (11)", recs_h.size() == 11, "%d" % recs_h.size())
+	ok("Ricochet's builder registers its hazards (11) and the sill's its own (3)", recs_h.size() == 14, "%d" % recs_h.size())
 	var off_g: Array = []
 	for r_v: Variant in recs_h:
 		var at_v: Array = (r_v as Dictionary)["at"]
