@@ -234,7 +234,8 @@ ground" is metres in the drawn frame. Stations are built by this session; every 
 - **The Rift's east wall is a ramp at the seam** ((-17,-5) east: 473.5 m over 8 km). The honest fix is to re-bake Greater
   Xanadu's two west edge tiles from the scale model too, which changes tiles other sessions build on: not done.
 - **A straight pink wall about 5 km long stands in the far west** (tile (-21,-7), drawn z about -97408, x -324 to -319 km):
-  it is in the scale model itself (px x 0 to 45, py about 1209). Fix it there, then re-bake.
+  it was in the scale model. Fixed there by edit 56 (d5e897cc9b on `claude/map-keeper`, not merged as of 2026-12-23); the bake
+  here is older and still has it. Section 7, "With scale-model edit 56".
 - **From more than about 900 m up, the ground under the camera shows square patches** of another green (`rift_1`, `lake_1`).
   `xa_region_ground.gd` `_near_step` picks the near material by flat distance and ignores the eye's height. Not
   changed: it would alter the look of every region.
@@ -310,3 +311,11 @@ Then, in the merged checkout:
 3. One windowed load, since the shader does not compile headless, and the shots of section 6.
 
 The crash fix (d61fd01fee) and the air test (f07de8f9f7) are already on `claude/merge-1205` as f48b5a6e91 and f782ff9d90.
+
+### With scale-model edit 56
+
+Merge the edit before the west is baked. The bake does not notice a changed model: `_work/real_h.npy` and `real_clim.npy` are keyed by box and
+cell only, and a tile on disk is kept. In a `godot/data/xanadu-drawn-west/` baked before the edit (this branch's is), first
+delete `_work/real_h.*`, `_work/real_clim.*` and the files of four tiles, `tiles/t_<i>_<j>_{h,c,w}.z` and `_work/tile_<i>_<j>.json`
+for (-21,-7), (-20,-7), (-21,-6), (-20,-6); then run `bake_west_expansion.py` with no arguments (its merge redoes the far layer,
+`extend_wide`) and `--check`. A checkout that never baked the west needs none of this. Not run yet.
