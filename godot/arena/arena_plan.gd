@@ -200,6 +200,7 @@ var events: Array = []            # [{t, kind, ...}] since the host last took th
 var history: Array = []               # every phase change: {clock, phase, session, bout, card}
 var stage_now: Array = []         # the pieces of the set on the floor or coming/going: {id, kind, gate, spot, yaw, state, t0}
 var external_fights := false      # a fight engine decides the bout (bout_over is called); else Voth's roll
+var edge := PackedFloat32Array()  # how far from the middle the sand is open to this bout, by direction (`edge_of` its set)
 
 
 func _init(p_seed: int = 5610, p_pace: float = 1.0) -> void:
@@ -857,6 +858,64 @@ func stage_spots(stage: String, n_card: int) -> Array:
 	return out
 
 
+## what holds a bout in: how far from the middle the sand is open in each of EDGE_N directions (radians, x to z), to the pit wall or to the
+## near side of the set piece that stands before it. Beside a piece the edge runs out to the wall at 45 degrees and does not turn in behind
+## it, so that there is a straight way back to the middle from everywhere, and a body kept in by it slides along and is never caught
+const EDGE_N := 360
+const BODY_HALF := 0.35           # half a man's breadth: what he keeps between himself and the wall
+const GATE_HALF := 1.8            # half a gate's way through the wall
+
+
+static func edge_of(pieces: Array) -> PackedFloat32Array:
+	var bare := PackedFloat32Array()
+	bare.resize(EDGE_N)
+	for i in range(EDGE_N):
+		var way := Vector2.from_angle(TAU * float(i) / float(EDGE_N))
+		var r := PIT_R
+		for s: Dictionary in pieces:
+			r = minf(r, _reach_box(way, s))
+		bare[i] = r
+	var out := bare.duplicate()
+	for i in range(EDGE_N):
+		for k in range(-EDGE_N / 4, EDGE_N / 4 + 1):
+			var r2 := bare[posmod(i + k, EDGE_N)]
+			if r2 < out[i]:
+				out[i] = minf(out[i], r2 + maxf(0.0, absf(float(k)) * TAU / float(EDGE_N) * r2 - BODY_HALF))
+	return out
+
+
+## how far one goes from the middle that way before the piece stops him (INF if it does not stand there)
+static func _reach_box(way: Vector2, s: Dictionary) -> float:
+	var yaw: float = s["yaw"]
+	var spot: Vector3 = s["spot"]
+	var near := 0.0
+	var far := INF
+	for ax: Array in [[Vector2(cos(yaw), -sin(yaw)), PIECES[s["kind"]][2]], [Vector2(sin(yaw), cos(yaw)), PIECES[s["kind"]][3]]]:
+		var c: float = (ax[0] as Vector2).dot(Vector2(spot.x, spot.z))
+		var v: float = (ax[0] as Vector2).dot(way)
+		if absf(v) < 1e-6:
+			if absf(c) > float(ax[1]):
+				return INF
+			continue
+		near = maxf(near, minf((c - float(ax[1])) / v, (c + float(ax[1])) / v))
+		far = minf(far, maxf((c - float(ax[1])) / v, (c + float(ax[1])) / v))
+	return near if near <= far else INF
+
+
+## the place nearest `at`, on the way back to the middle, where a body `half` a breadth wide stands clear of the wall and the set. With the
+## gates open there is a way through the wall at the E and the W, and nothing holds one who has gone out by it
+func hold(at: Vector3, half: float = BODY_HALF, gates_open: bool = false) -> Vector3:
+	var r := Vector2(at.x, at.z).length()
+	if r < 0.01 or (gates_open and (r > GATE_R or (absf(at.x) > FIGHT_R and absf(at.z) < GATE_HALF - half))):
+		return at
+	var most := PIT_R
+	if not edge.is_empty():
+		var a := fposmod(atan2(at.z, at.x), TAU) / TAU * float(EDGE_N)
+		most = lerpf(edge[int(a) % EDGE_N], edge[(int(a) + 1) % EDGE_N], a - floorf(a))
+	var k := minf(1.0, (most - half) / r)
+	return Vector3(at.x * k, at.y, at.z * k)
+
+
 func _set_stage(c: Dictionary, at: float) -> void:
 	var spots := stage_spots(String(c["stage"]), n_bouts)
 	for i in range(spots.size()):
@@ -1018,6 +1077,7 @@ func step(dt: float) -> void:
 				_begin_bout()
 		"enter":
 			if t >= ENTER_S * pace:
+				edge = edge_of(stage_now)
 				_go("fight")
 				events.append({"t": clock, "kind": "gong"})
 				roar(0.35)

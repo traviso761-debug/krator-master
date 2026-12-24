@@ -89,8 +89,10 @@ felled while he is still at its shell: he won 6 bouts of 140, where the odds giv
 harm at all. So he is tougher in the arena, 90 where he was 70 (the same day, at the owner's word; `thunderdome_arena.gd` `_skills`), and
 wins 31 of 140. More are drawn, 20 where it was 8: he breaks and outruns them more often. His other two cards he still loses every time.
 
-These counts are of 60 steps a second. With frames as long as a full house's the arena takes 20, and there he wins 12 of 60 (7 at a
-toughness of 70) and 24 never finish (12): not mended, see `arena/README.md`, "Bouts that never finish".
+Then, the same day and at the owner's word, the pit was made to hold its fighters, and no fighter gives ground for ever any more
+(`arena/README.md`, "The pit holds its fighters"; `kcombat_ai.gd`, `kcombat_director.gd`). Hardly a bout goes undecided now, at 60 steps a
+second or at the 20 of a full house. But he can no longer outrun them, and beasts strike more often: he won 16 bouts of 100. So his guard in
+the arena is 84 where it was 66, and he wins 24 of those 100, or 54 of 240 in all. The man against the beetle wins 52 of 120.
 
 What the captured motion still adds: feet that hold to under half a centimetre and lie on the ground as it slopes, gaits blended with the
 speed and not switched, a lean into turns and stops, and heels that come down. (The walk clip carries each bearing heel 8 to 9 cm up, on

@@ -354,6 +354,7 @@ func enlist(m: Node3D, side: String, skill: float = 1.0, stats: Dictionary = {})
 	ai.light_fn = func(p: Vector3) -> float: return hazards.light_at(p) if hazards != null else 1.0
 	var f := {"member": m, "brain": br, "stats": st, "ai": ai, "side": side, "down_t": 0.0, "band": band}
 	fighters.append(f)
+	_fence_in(f)
 	by_member[m] = f
 	by_brain[br] = f
 	m.set("pose_by", Callable(self, "_pose"))
@@ -1571,6 +1572,7 @@ func enlist_mech(m: KMechBody, side: String, skill: float = 1.0) -> Dictionary:
 	ai.light_fn = func(p: Vector3) -> float: return hazards.light_at(p) if hazards != null else 1.0
 	var f := {"member": m, "brain": br, "stats": st, "ai": ai, "side": side, "down_t": 0.0, "mech": true}
 	fighters.append(f)
+	_fence_in(f)
 	by_member[m] = f
 	by_brain[br] = f
 	m.pose_by = Callable(self, "_pose_mech")
@@ -1668,6 +1670,7 @@ func add_creature(c: KCombatCreature, side: String, skill: float = 1.0) -> Dicti
 	if c.crew != null:
 		f["crew"] = c.crew
 	fighters.append(f)
+	_fence_in(f)
 	by_member[c] = f
 	by_brain[br] = f
 	if not bodies.has(c):
@@ -2391,6 +2394,7 @@ func step(dt: float) -> void:
 			m.set("activity", "Fighting" if ai.target != null else "On guard")
 	director.tick(dt)
 	_ease_apart(dt)
+	_keep_in()
 	for f_v3: Variant in fighters:
 		var f3: Dictionary = f_v3
 		var ai3 := f3["ai"] as KCombatAI
@@ -2418,6 +2422,35 @@ func step(dt: float) -> void:
 				(f4["member"] as Node3D).set("activity", "Idle")
 		fight_over.emit(winner)
 		said.emit("The fight is over" if winner == "party" else "The party is down")
+
+
+## what holds the fight in, where something does (the arena's pit: arena/arena_plan.gd `hold`): (at: Vector3, m: Node3D) -> the nearest
+## place to `at` where `m` can stand. Nobody walks, runs or is thrown past it, and one who runs has nowhere to go but to it: with it at
+## his back one of the party's stands again, and one of a broken band gives up. Unset, a fight may go anywhere
+var fence: Callable = Callable():
+	set(v):
+		fence = v
+		for f_v: Variant in fighters:
+			_fence_in(f_v)
+
+
+func _fence_in(f: Dictionary) -> void:
+	var m := f["member"] as Node3D
+	(f["ai"] as KCombatAI).fence = (func(at: Vector3) -> Vector3: return fence.call(at, m)) if fence.is_valid() else Callable()
+
+
+func _keep_in() -> void:
+	if not fence.is_valid():
+		return
+	for f_v: Variant in fighters:
+		var f: Dictionary = f_v
+		var m := f["member"] as Node3D
+		if f.has("aboard") or ragdolls.has(m):
+			continue                                  # (carried by its walker; loose, it lies where it is thrown)
+		var was: Vector3 = m.call("feet")
+		var at: Vector3 = fence.call(was, m)
+		if not at.is_equal_approx(was):
+			m.position += at - was
 
 
 ## two of a side who have come to stand in each other (each drawn to its own enemy, mid strike, where its head does
@@ -3068,6 +3101,9 @@ func _step_morale(dt: float) -> void:
 				# (clear of them all; or running a while with none close: it slips away, a wall at its back or not)
 				if _clear_of_foes(o, LEAVE_M) or (float(o["routed_t"]) > SLIP_S and _clear_of_foes(o, SLIP_M)):
 					said.emit("%s has fled the field" % _who(o))
+					discharge(o["member"])
+				elif (o["ai"] as KCombatAI).at_bay:
+					said.emit("%s gives up" % _who(o))            # (shut in with them, it has run as far as it can)
 					discharge(o["member"])
 
 

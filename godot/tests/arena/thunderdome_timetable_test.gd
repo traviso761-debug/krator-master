@@ -5,6 +5,7 @@ extends SceneTree
 ##   followed by empty and the interval, then the next session's fill); the house fills, stays full and empties; every
 ##   spectator walks in and out off the sand; each card's stage comes in before its bout and goes after it, outside the
 ##   fighting circle, and the next card's set replaces it; a beast hunt brings rocks and brush, a duel clears the floor;
+##   the pit holds a man and a beast clear of its wall and of the set, and lets them out by an open gate;
 ##   the crowd rises when a fighter falls. Each check has a fault it must catch (a piece put in the circle, a wall raised).
 ##   <godot> --headless --path godot --script res://tests/arena/thunderdome_timetable_test.gd
 ## With '--' --scene it also loads thunderdome_arena.tscn headless and runs its director for a session (the stage pieces,
@@ -18,6 +19,7 @@ var with_scene := false
 var arena: Node3D = null
 var f := 0
 var scene_phases: Array = []
+var far := 0.0                    # the furthest from the middle that a fighter of the scene's has stood in a bout
 
 
 func ok(name: String, good: bool, detail: String = "") -> void:
@@ -200,6 +202,34 @@ func _plan_checks() -> void:
 	Q.stage_now.append({"id": "fault", "kind": "boulder", "spot": Vector3(2, 0, 1), "yaw": 0.0, "gate": "E", "half": 1.4, "state": "in", "t0": 0.0})
 	ok("a piece in the circle is caught (fault)", Q.pieces_in_circle() == base_in + 1 and base_in == 0)
 	ok("every set fits its ring (no piece left out)", P.dropped == 0, "%d dropped" % P.dropped)
+	# what holds a bout in: a man (0.35 m from his middle to what he stands before) and a beetle (1.38 m), in every card's set
+	var through := 0
+	var pushed := 0
+	var caught := 0
+	for n3 in range(40):
+		var set3: Array = P.stage_spots(String(P.pick_card(n3)["stage"]), n3)
+		P.edge = Plan.edge_of(set3)
+		for half: float in [Plan.BODY_HALF, 1.38]:
+			for i4 in range(72):
+				var way := Vector3(cos(TAU * float(i4) / 72.0), 0, sin(TAU * float(i4) / 72.0))
+				var at := P.hold(way * 30.0, half)
+				through += int(at.length() > Plan.PIT_R - half + 0.01 or _in_set(at, set3) or _in_set(at + way * (half - 0.02), set3))
+				pushed += int(not P.hold(way * (Plan.FIGHT_R - half), half).is_equal_approx(way * (Plan.FIGHT_R - half)))
+				# from there he walks out by his gate, a step at a time, straight for its mouth and held in all the way
+				var mouth := Plan.gate_pos("E" if n3 % 2 == 0 else "W")
+				var strides := 0
+				while at.distance_to(mouth) > 0.1 and strides < 800:
+					at = P.hold(at.move_toward(mouth, 0.05), half, true)
+					strides += 1
+				caught += int(strides == 800)
+	ok("the pit holds a man and a beast clear of its wall and of every piece, 40 cards", through == 0, "%d places" % through)
+	ok("... leaves them the whole of the fighting circle", pushed == 0, "%d places" % pushed)
+	ok("... and is never in the way of one who leaves by an open gate", caught == 0, "%d caught" % caught)
+	ok("... whom a shut gate keeps in", P.hold(Plan.gate_pos("E")).length() < Plan.PIT_R)
+	P.edge = Plan.edge_of([])
+	var sees := {"id": "fault", "kind": "boulder", "spot": Vector3(0, 0, -8.0), "yaw": 0.0, "gate": "E", "half": 1.4}
+	ok("a pit that does not know of a piece on its floor is caught (fault)", _in_set(P.hold(Vector3(0, 0, -8.0)), [sees]))
+	P.edge = PackedFloat32Array()
 
 	# two sessions on a fast clock
 	var dt := 0.05
@@ -213,6 +243,7 @@ func _plan_checks() -> void:
 	var max_crowd := 0
 	var prev_phase: String = P.phase
 	var stage_by_bout: Array = []
+	var held_ok := true
 	while P.session < 2 and P.clock < 2000.0:
 		P.step(dt)
 		var acts: Array = P.crowd_actors()
@@ -230,6 +261,8 @@ func _plan_checks() -> void:
 				var arrived := P.stage_now.filter(func(s: Dictionary) -> bool: return String(s["state"]) == "in" and not bool(P.piece_at(s)["moving"]) and bool(P.piece_at(s)["shown"]))
 				pieces_before_bout = pieces_before_bout and arrived.size() == want
 				stage_by_bout.append([P.card["key"], st, arrived.size()])
+			if P.phase == "fight":
+				held_ok = held_ok and P.stage_now.all(func(s: Dictionary) -> bool: return not _in_set(P.hold(s["spot"]), P.stage_now))
 			if P.phase == "interval":
 				empty_after = empty_after and acts.is_empty() and P.stage_now.is_empty()
 			prev_phase = P.phase
@@ -251,9 +284,17 @@ func _plan_checks() -> void:
 	ok("nobody of the crowd walks on the sand", on_sand == 0, "%d" % on_sand)
 	ok("the crowd rises when a fighter falls", rose)
 	ok("each card's set stands on the floor when its bout begins", pieces_before_bout, str(stage_by_bout))
+	ok("... and holds its fighters off it", held_ok)
 	ok("pieces came in and stood", piece_seen_in)
 	ok("no piece ever in the fighting circle", stage_ok)
 	ok("the whole pool came (and the box's guests)", max_crowd == P.seated.size() + P.box_places.size(), "%d of %d" % [max_crowd, P.seated.size() + P.box_places.size()])
+
+
+## is this place inside a piece of the set (its box on the floor)?
+func _in_set(at: Vector3, pieces: Array) -> bool:
+	return pieces.any(func(s: Dictionary) -> bool:
+		var o := (at - (s["spot"] as Vector3)).rotated(Vector3.UP, -float(s["yaw"]))
+		return absf(o.x) < float(Plan.PIECES[s["kind"]][2]) - 0.01 and absf(o.z) < float(Plan.PIECES[s["kind"]][3]) - 0.01)
 
 
 func _process(_dt: float) -> bool:
@@ -263,6 +304,11 @@ func _process(_dt: float) -> bool:
 	var ph := String(arena.call("phase_name"))
 	if scene_phases.is_empty() or scene_phases[scene_phases.size() - 1] != ph:
 		scene_phases.append(ph)
+	if ph == "fight":
+		for g: Dictionary in arena.get("fighters"):
+			if is_instance_valid(g["node"]):
+				var at := (g["node"] as Node3D).position
+				far = maxf(far, Vector2(at.x, at.z).length())
 	if ph == "interval" or f > 40000:
 		var st: Dictionary = arena.call("report")
 		print("SCENE ", st)
@@ -271,6 +317,7 @@ func _process(_dt: float) -> bool:
 		ok("scene: the cage's chain-link is cut into see-through mesh (not solid sheet)", int(st.get("chain_surfaces", 0)) >= 1, str(st.get("chain_surfaces", 0)))
 		ok("scene: stage pieces were drawn and moved", int(st.get("pieces_drawn", 0)) > 0)
 		ok("scene: a bout ran on the fight engine", int(st.get("bouts_engine", 0)) > 0, str(st.get("bouts", [])))
+		ok("scene: its fighters stayed in the pit", far > 0.0 and far <= Plan.PIT_R, "%.1f m from the middle at the most; the wall is at %.1f m" % [far, Plan.PIT_R])
 		ok("scene: the scene ran its session to the interval", ph == "interval", ph)
 		ok("scene: the crowd pool took its places", int(st.get("crowd_max", 0)) > 50, str(st.get("crowd_max", 0)))
 		_done()

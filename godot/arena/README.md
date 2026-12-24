@@ -6,11 +6,11 @@ own; putting it in a town is the owner's choice.
 
 | File | What |
 |---|---|
-| `arena/arena_plan.gd` | `KArenaPlan`: plain data and pure functions. The kit's geometry (pit, cage, gates), the re-raked rows and the box (each from sight lines), every place and its sight line, the stairs, the walk graph, the eight cards, the stage sets and their spots, the crews, the timetable and the crowd's schedule |
+| `arena/arena_plan.gd` | `KArenaPlan`: plain data and pure functions. The kit's geometry (pit, cage, gates), the re-raked rows and the box (each from sight lines), every place and its sight line, the stairs, the walk graph, the eight cards, the stage sets and their spots, what holds a bout in, the crews, the timetable and the crowd's schedule |
 | `thunderdome_arena.gd` / `.tscn` | the scene: the building from the post-apoc pack with its old stands cut out, the new stands, stairs, box and banners, the gate rigs, the stage pieces on their sledges and their hands, the bouts on the combat engine, the attendants who drag the fallen off, the crowd on the shared pool |
 | `krator/sim/town/ktown_walk.gd` | the shared walk graph (RECONCILE step 5, the recon-walk session's file, taken as it stood: on a merge take theirs) |
-| `tests/arena/thunderdome_timetable_test.gd` | headless: the timetable, the stage swaps, the crowd's walk and the sight lines; `'--' --scene` also runs the scene's director for a session |
-| `tests/arena/arena_cards_test.gd` | headless: the two cards with the shell beetle fought out on the combat engine, 24 bouts of each with the scene's own marks and skills: neither side walks over the other. Needs the git-ignored `data/characters/pieces/mpfb_male` |
+| `tests/arena/thunderdome_timetable_test.gd` | headless: the timetable, the stage swaps, the pit's edge round each set, the crowd's walk and the sight lines; `'--' --scene` also runs the scene's director for a session |
+| `tests/arena/arena_cards_test.gd` | headless: the two cards with the shell beetle fought out on the combat engine, 24 bouts of each with the scene's own marks and skills: neither side walks over the other, the bouts end, and nobody leaves the pit, not even one who breaks and runs. Needs the git-ignored `data/characters/pieces/mpfb_male` |
 
 ## Run
 
@@ -87,18 +87,45 @@ the cage is see-through from the floor, the seats and the box, and a fine screen
 out of the pack a dark green ground; they are cut with the stands and the scene lays the kit's sand (0xd8c088) in their
 place, flush with the floor.
 
-## Not mended: the pit does not hold its fighters
+## The pit holds its fighters
 
-Nothing in a bout stops a fighter at the pit wall (10.9 m from the middle). Fought out headless at 60 steps a second, ten bouts of each card
-(2026-12-24), someone still up went past it in 29 of 80, most of them one who broke and ran, to about 18 m. It was so before the fight's
-clock was put right that day (26 of 80).
+A bout is fenced (`kparty_combat.gd` `fence`; `KArenaPlan.hold` and `edge_of`): nobody walks, runs or draws back past the pit wall (10.9 m
+from the middle, less half a man's breadth or half a beast's length) or into a piece of the set. When the bout is over the gates are open
+again. One who breaks runs to the wall. There, or after 8 s of running (two beasts can hem him in, so that he runs from each towards the
+other), a man of the W gate stands again; one of the E gate, whose side breaks as a whole, gives up, stands by, and walks out with the rest.
+On a clock much faster than the show's (`--pace`) those still on their road in when the gong goes are drawn into the pit.
 
-**Bouts that never finish.** A man strikes the shell beetle from 1.5 m or nearer; it strikes him from 1.6 m or farther. So it gives ground
-and he follows, both at a walk. At 36 steps a second and more one of them soon gets a blow in. At 30 and fewer they can go on so, never
-striking, until the 75 s are up and they are 110 m away: 35 of 40 bouts of one blade against the beetle were still open then at 30 steps a
-second, 18 of 40 at 20. The scene takes at most 0.05 s a frame, so frames of 77 to 80 ms (a full house on its feet, below) make 20 steps to
-the fight's second. What wants changing is how a fighter steps back (`krator/combat/kcombat_ai.gd`, `TOO_CLOSE`), which every fight in the
-game shares.
+**Every bout comes to its end.** A man strikes the shell beetle from 1.5 m or nearer; it strikes him from 1.6 m or farther. So it gave
+ground as fast as he came on, and with few steps to the second neither ever struck. Now a fighter gives ground for a second in all between
+two of its blows (`krator/combat/kcombat_ai.gd` `GIVE_S`), then strikes from where it stands, drawing back for the blow by 0.8 m at the
+most (`kcombat_director.gd` `BACK_M`). That is the rule of every fight in the game. It tells where a man fights a beast, or two beasts whose
+reaches do not meet; men who fight men do as they did (Esper's raid, eight lancers against twelve, five times over: the same blow for blow).
+
+Fought out headless (2026-12-24). The scene takes at most 0.05 s a frame, so a full house (77 to 80 ms a frame, below) makes 20 steps to the
+fight's second.
+
+| | before | now |
+|---|---|---|
+| someone up went past the wall, 20 bouts of each card: at 60 steps a second; at 20 | 58 of 160; 88 of 160 | none; none |
+| one blade against the beetle, not over in 75 s: at 60; at 30; at 20 | 0; 35; 18 of 40 | none; none; none |
+| one man against two beasts, not over in 75 s: at 60; at 30; at 20 | 20 of 140; 7 of 10; 24 of 60 | 1 of 120; 2 of 50; 1 of 70 |
+| an unarmed man against the tiger, not over in 75 s: at 60; at 30; at 20 | none; 8 of 10; 36 of 60 | none; none; none |
+
+| card | the W gate should win (`STR`), in 100 | it won, at 60, 30 and 20 steps together |
+|---|---|---|
+| duel | 50 | 103 of 140 |
+| two against one | 65 | 60 of 60 |
+| three against two | 71 | 60 of 60 |
+| an unarmed man against the tiger | 9 | 49 of 180 |
+| two netters against the lizard | 73 | 60 of 60 |
+| one blade against the beetle | 36 | 52 of 120 |
+| one man against two beasts | 25 | 54 of 240 |
+| a blade and an unarmed man against the tiger | 41 | 60 of 60 |
+
+**Not mended: the other cards are not near their odds**, and were not before the pit held anyone. The four the W gate always wins it always
+won. That is not because the E gate's side loses heart sooner (`_step_morale`: a band breaks at a mean of 25, the W gate's men each at 5):
+with that rule off they come out the same. The even duel leans to the W gate as it did, 73 of 100 at 60 steps, and 63 with that rule off. The
+unarmed man beats the tiger too often, if less often than he did (43 of 60 at 60 steps, now 20 of 60).
 
 ## Frame cost
 
