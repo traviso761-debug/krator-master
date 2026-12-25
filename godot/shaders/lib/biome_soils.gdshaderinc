@@ -640,9 +640,10 @@ BsGround bs_ground(vec3 pw, vec3 ps, vec3 dx, vec3 dy, vec3 nrm, float up, float
 			// dashes. Each runs on for thirty times its height and thins out to nothing, one rock's beds let into the other's; ten times, and they were
 			// torn patches of old paint. Where either is not laid in beds, in steep tongues of the one up into the other: benches were panels there)
 			vec3 lie = min(bs_t(32, ra).w, bs_t(32, rb).w) > 0.5 ? vec3(0.00068, 0.020, 1.0) : vec3(0.0061, 0.0017, 1.35);
-			float br = (0.50 * bs_vn(vec2((ps.x - ps.z) * lie.x, ps.y * lie.y) + vec2(6.7, 3.1), pxm * max(lie.x, lie.y))
-				+ 0.33 * bs_vn(vec2((ps.x + ps.z) * 3.1 * lie.z * lie.x, ps.y * 3.75 * lie.y) + vec2(2.3, 0.7), pxm * 3.75 * max(lie.x, lie.y))
-				+ 0.17 * bs_vn(vec2((ps.x - ps.z) * 9.0 * lie.z * lie.x, ps.y * 12.0 * lie.y) + vec2(8.1, 4.9), pxm * 12.0 * max(lie.x, lie.y)) - 0.5) * 3.8;
+			// (the three sizes lean three ways, and the drifts' noise pushes the middle one about: plumb, all of them, they were a row of posts)
+			float br = (0.50 * bs_vn(vec2((ps.x - ps.z + 0.27 * ps.y) * lie.x, ps.y * lie.y) + vec2(6.7, 3.1), pxm * max(lie.x, lie.y))
+				+ 0.33 * bs_vn(vec2((ps.x + ps.z - 0.41 * ps.y + 44.0 * n40) * 3.1 * lie.z * lie.x, ps.y * 3.75 * lie.y) + vec2(2.3, 0.7), pxm * 3.75 * max(lie.x, lie.y))
+				+ 0.17 * bs_vn(vec2((ps.x - ps.z + 0.60 * ps.y) * 9.0 * lie.z * lie.x, ps.y * 12.0 * lie.y) + vec2(8.1, 4.9), pxm * 12.0 * max(lie.x, lie.y)) - 0.5) * 3.8;
 			kr = smoothstep(-0.25 * q1.x, 0.25 * q1.x, d + q0.z * clamp(br, -1.0, 1.0));
 		}
 	}
