@@ -13,7 +13,7 @@ const Old := preload("res://citadel/cd_old.gd")
 const Shed := preload("res://citadel/cd_yard_shed.gd")
 const Way := preload("res://citadel/cd_z_way.gd")
 
-const WOOD := "wal.p"
+const WOOD := "wd.#7d735f"
 const DARK := "wal.o"
 const WHITE := "wd.#a79f8c"
 const DAY := Color(0.94, 0.94, 0.92)
@@ -454,7 +454,7 @@ static func _trimming(z: Node3D, k: Cd) -> void:
 		k.lathe_at("rope", v2(1.95, -0.05), PackedVector2Array([v2(0.0, 0.856), v2(0.13, 0.856), v2(0.145, 0.88), v2(0.145, 0.97), v2(0.13, 0.99), v2(0.0, 0.99)]), 20)      # wick, by the drum
 		k.pop()
 		k.put(Old.flame(k), Transform3D(Basis.IDENTITY, Vector3(float(q[0]) - 0.1, 0.856, float(q[1]))))
-		z.omni(Vector3(float(q[0]) - 0.1, 1.10, float(q[1])), Old.WARM, 0.6, 5.0, {"nogi": true, "spec": 0.6, "fog": 0.6, "flick": 0.3, "size": 0.02})
+		z.omni(Vector3(float(q[0]) - 0.1, 1.10, float(q[1])), Old.WARM, 1.7, 9.0, {"nogi": true, "spec": 0.5, "fog": 0.6, "flick": 0.2, "size": 0.02})
 	for j in 9:      # the lighters' poles: a hook, a snuffer, and a wick at the end
 		var zz := -51.6 + 0.24 * j
 		k.tube(WOOD, PackedVector3Array([Vector3(-21.6, 0.0, zz), Vector3(-20.85, 2.9, zz)]), 0.012, 7)
@@ -482,4 +482,7 @@ static func _oil(z: Node3D, k: Cd) -> void:
 	for j in 6:
 		k.put(Parts.jar(k, 0.62, "terrw", "terrw"), Transform3D(Basis(Vector3.UP, j), Vector3(-53.6 + 0.55 * (j % 3), 0.0, -53.9 + 0.6 * int(j / 3))))
 		k.sol_box(-53.8 + 0.55 * (j % 3), 0, -54.1 + 0.6 * int(j / 3), -53.4 + 0.55 * (j % 3), 0.6, -53.7 + 0.6 * int(j / 3))
+	k.put(_lantern(k), Transform3D(Basis.IDENTITY, Vector3(-55.0, 2.72, -44.8)))      # (glass all round: nobody brings a bare flame in here)
+	k.tube("iron", PackedVector3Array([Vector3(-55.0, 2.72, -44.8), Vector3(-55.0, 4.6, -44.8)]), 0.005, 5)
+	z.omni(Vector3(-55.0, 2.45, -44.8), Old.WARM, 2.0, 10.0, {"nogi": true, "spec": 0.4, "fog": 0.5, "size": 0.05})
 	z.thing({"id": "under.lamps.oil", "p": Vector3(-57.2, 1.0, -44.6), "kind": "look", "reach": 3.0})

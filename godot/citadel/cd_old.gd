@@ -241,6 +241,9 @@ static func wall(z: Node3D, a: Vector2, b: Vector2, c: Vector2, top: float, ops:
 	for op: Dictionary in ops:
 		if not op.get("mine", false):
 			k.opening(op)
+			if not op.has("y") and op.get("sill", "") != "":      # (its jambs step back: there is a floor under each step)
+				var hw := float(op["w"]) * 0.5 + 0.45
+				k.quad(str(op["sill"]), Vector3(float(op["s"]) - hw, -0.004, 0.02), Vector3(float(op["s"]) + hw, -0.004, 0.02), Vector3(float(op["s"]) + hw, -0.004, -0.20), Vector3(float(op["s"]) - hw, -0.004, -0.20), Vector3.UP)
 		if op.get("lit", false):
 			var s: float = op["s"]
 			var y: float = op["y"]

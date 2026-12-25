@@ -505,7 +505,7 @@ static func ceiling(z: Node3D, r: Dictionary, top: PackedVector2Array, y: float,
 					q.append(Vector3(l[i].x, l[i].y, zz))
 					nr.append(Cd.on_vault(l, l[i].x)[1])
 				k.strap(str(c.get("rib", "gilt")), q, nr, c.get("rw", 0.22), c.get("rd", 0.12))
-			for s: float in [-1.0, 1.0]:
+			for s: float in ([-1.0, 1.0] if str(c.get("end", c["key"])) != "" else []):      # ("": the end walls go up into it themselves)
 				k.push(Transform3D(Basis(Vector3.UP, 0.0 if s < 0 else PI), Vector3(0, 0, s * Z)))
 				k.plate(str(c.get("end", c["key"])), l, 0.0)
 				k.pop()

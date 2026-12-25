@@ -199,7 +199,7 @@ const CD := {
 	"maho": {"lib": "wood.mahogany", "tile": 1.6, "sat": 0.46, "gain": 0.70, "tint": "e2cdb8", "macro_k": 0.35, "nscale": 0.3, "rough_mul": 0.9},
 	"horn": {"lib": "bone.horn", "tile": 0.5, "macro_k": 0.4, "nscale": 0.4, "rough_mul": 0.7, "spec": 0.45},
 	"wal": {"lib": "wood.timber", "tile": 1.3, "tint": "6f4b34", "gain": 0.62, "macro_k": 0.45, "nscale": 0.5, "rough_mul": 0.8, "spec": 0.35},      # (walnut, waxed)
-	"wal.o": {"lib": "wood.timber", "tile": 1.3, "tint": "988f86", "macro_k": 0.6, "nscale": 0.7, "rough_add": 0.10, "spec": 0.22},      # (the same out of doors: the rain has had the wax and the red)
+	"wal.o": {"lib": "wood.timber", "tile": 1.3, "tint": "988f86", "macro_k": 0.6, "nscale": 0.42, "rough_add": 0.10, "spec": 0.22},      # (the same out of doors: the rain has had the wax and the red)
 	"smok.w": {"lib": "wood.plank.smoked", "tile": 2.2, "tint": "b08a68", "gain": 0.62, "macro_k": 0.4, "nscale": 0.8},      # boards that have been smoked under
 	"floorw": {"lib": "wood.old_wooden_floor_02", "tile": 2.4, "sat": 0.65, "tint": "c8a88c", "gain": 0.75, "macro_k": 0.4, "nscale": 0.5, "rough_mul": 0.9},
 	"beam": {"lib": "wood.beam", "tile": 1.6, "macro_k": 0.4, "nscale": 0.7}, "beam.k": {"lib": "wood.beam", "tile": 1.6, "tint": "7a5f49", "gain": 0.60, "macro_k": 0.5, "nscale": 0.7},      # (.k: under a roof with a fire below it)
@@ -332,9 +332,18 @@ const CD := {
 	"one": {"cs": "cd_plank", "lib": "wood.weathered_brown_planks", "tile": 1.7, "gi": Color(0.26, 0.20, 0.13)},      # a plank thirty metres long (the table of the servants' hall)
 	"boro": {"cs": "cd_boro", "lib": "cloth.linen.sea", "tile": 0.34, "gi": Color(0.10, 0.12, 0.17)},      # the quilt over forty beds
 	"smoky": {"lib": "stone.obsidian", "tile": 1.4, "gain": 0.9, "calm": 0.5, "nscale": 0.02, "rough_mul": 0.12, "rough_min": 0.05, "spec": 0.62},      # the lamps' glass: nobody has yet got all the smoke out of it
-	"scrub": {"lib": "wood.medieval_wood", "tile": 2.3, "sat": 0.12, "norm": true, "tint": "7b705e", "macro_k": 0.5, "nscale": 0.8, "calm": 0.10, "rough_add": 0.10, "spec": 0.22},      # boards that are scrubbed with sand on Ṭyūsḍē
+	"scrub": {"lib": "wood.medieval_wood", "tile": 2.3, "sat": 0.12, "norm": true, "tint": "7b705e", "macro_k": 0.5, "nscale": 0.26, "calm": 0.22, "rough_add": 0.10, "spec": 0.22},      # boards that are scrubbed with sand on Ṭyūsḍē
 	"old.h": {"lib": "stone.chiselled", "tile": 1.9, "sat": 0.0, "norm": true, "tint": "4c4c45", "macro_k": 0.6, "nscale": 0.35, "calm": 0.4, "rough_mul": 0.42, "rough_min": 0.24, "spec": 0.45},      # ... where hands go round a column
 	# the kitchens (cd_z_kitchen.gd): scrubbed white as high as the tallest scullion reaches, and black from there on
+	"thin": {"cs": "cd_thin", "share": 1.0, "energy": 0.20, "cast": false, "gi": Color(0.55, 0.50, 0.42)},      # stone sawn a finger thick, with the day behind it (the Water Tower)
+	"thin.o": {"cs": "cd_thin", "share": 0.0, "lamp": Vector3(0.95, 0.56, 0.25), "energy": 0.55, "cast": false, "gi": Color(0.45, 0.42, 0.36)},      # ... from without: by night the lamps are behind it
+	"slit": {"cs": "cd_thin", "share": 1.0, "plain": 1.0, "energy": 3.4, "cast": false, "gi": Color(0.6, 0.65, 0.7)},      # nothing but the day, between two doors
+	"breath": {"cs": "cd_breath", "cast": false, "gi": Color(0, 0, 0)},
+	"pipe": {"lib": "metal.pewter", "tile": 0.9, "metal": 0.92, "sat": 0.1, "tint": "a9a9a3", "gain": 0.72, "calm": 0.65, "nscale": 0.10, "rough_mul": 0.55, "rough_add": 0.16, "macro_k": 0.6, "gi": Color(0.16, 0.16, 0.16)},      # lead with a little tin in it
+	"tarr": {"lib": "wood.tarred", "tile": 1.8, "sat": 0.15, "tint": "8a857c", "gain": 0.75, "nscale": 0.55, "rough_mul": 0.8, "macro_k": 0.4, "spec": 0.35},      # a door that has been tarred, and tarred again
+	"flag.n": {"lib": "stone.flag.basalt", "tile": 3.4, "sat": 0.25, "macro_k": 0.4, "nscale": 0.22, "gain": 0.62, "spec": 0.5, "rough_mul": 0.26, "rough_add": 0.03},      # wet, always
+	"moss.d": {"lib": "ground.moss002", "tile": 2.2, "norm": true, "tint": "464c31", "sat": 0.6, "macro_k": 0.8, "nscale": 0.9, "rough_mul": 1.0, "spec": 0.1},      # moss in a place nobody goes to
+	"trod": {"lib": "earth.adobe.pale", "tile": 2.2, "norm": true, "sat": 0.75, "tint": "b79a72", "macro_k": 0.6, "nscale": 0.5, "rough_add": 0.1, "spec": 0.12},      # clay a great many feet have been over
 	"kit": {"cs": "cd_wall", "lib": "stone.chiselled", "tile": 1.5, "norm": true, "nscale": 0.9, "flake": 0.30, "below": "57544c", "cloud": 0.26, "brush": 0.60, "tint": "b9b2a2", "spec": 0.30, "smoke": Vector3(2.36, 2.47, 1.0), "arm": 0.92, "gi": Color(0.28, 0.27, 0.24)},
 	"kit.l": {"cs": "cd_wall", "lib": "plaster.limewash.red", "tile": 2.6, "norm": true, "nscale": 0.55, "flake": 0.20, "below": "6b6253", "cloud": 0.26, "brush": 0.30, "tint": "c2baa8", "spec": 0.28, "smoke": Vector3(2.36, 2.47, 1.0), "arm": 0.92, "gi": Color(0.28, 0.27, 0.24)},
 	"kit.w": {"cs": "cd_wall", "lib": "stone.chiselled", "tile": 1.5, "norm": true, "nscale": 0.9, "flake": 0.30, "below": "57544c", "cloud": 0.26, "brush": 0.60, "tint": "b9b2a2", "spec": 0.30, "gi": Color(0.42, 0.40, 0.36)},      # (the same where nothing burns)
@@ -797,7 +806,7 @@ func mat(key: String) -> Material:
 			m.set_shader_parameter("song", _song())
 		"cd_dye":
 			m.set_shader_parameter("grain", tex(lib, "roughness"))
-		"cd_paper", "cd_towel", "cd_lens", "cd_bottle":
+		"cd_paper", "cd_towel", "cd_lens", "cd_bottle", "cd_thin":
 			m.set_shader_parameter("day", _day * float(s.get("share", 1.0)))
 			suns.append([m, float(s.get("share", 1.0)), s.get("lamp", Vector3.ZERO)])
 		"cd_drawn":

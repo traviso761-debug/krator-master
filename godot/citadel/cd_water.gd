@@ -16,7 +16,7 @@ const PLACES := {
 	"corner": [208.0, 241.0, 20.4, "the corner tower"],
 	"basin": [0.0, 238.0, 19.5, "the basin"],
 	# the household's
-	"upper": [0.0, 222.0, 5.6, "the upper garden's pool"],
+	"upper": [0.0, 222.0, 5.12, "the upper garden's pool"],
 	"cups": [44.0, 182.5, 7.3, "the Stair of Cups"],
 	"still": [0.0, 193.0, 4.72, "the Still Water"],
 	"rill": [0.0, 146.0, 4.47, "the rill's head, under the throne"],

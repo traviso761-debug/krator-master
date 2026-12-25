@@ -264,7 +264,8 @@ static func flight(z: Node3D, at: Vector3, way: Vector2, w: float, drop: float, 
 			k.flat(key, Cd.rect2(-w * 0.5, zz, w * 0.5, zz + land), y + drop / n)
 			zz += land
 		k.quad(key, Vector3(-w * 0.5, y, zz), Vector3(w * 0.5, y, zz), Vector3(w * 0.5, y + drop / n, zz), Vector3(-w * 0.5, y + drop / n, zz), Vector3(0, 0, 1))
-		k.quad(key, Vector3(-w * 0.5, y, zz), Vector3(w * 0.5, y, zz), Vector3(w * 0.5, y, zz + g), Vector3(-w * 0.5, y, zz + g), Vector3.UP)
+		var yt := y + (0.005 if j == n - 1 else 0.0)      # (the last one lies on the floor it leads to, not in it)
+		k.quad(key, Vector3(-w * 0.5, yt, zz), Vector3(w * 0.5, yt, zz), Vector3(w * 0.5, yt, zz + g), Vector3(-w * 0.5, yt, zz + g), Vector3.UP)
 		k.bx(str(o.get("nose", "gilt.2")), -w * 0.5, y + drop / n - 0.025, zz - 0.004, w * 0.5, y + drop / n + 0.003, zz + 0.012, 0.0, "ewn") if o.has("nose") else null
 		zz += g
 	var mid := drop * float(n / 2) / n

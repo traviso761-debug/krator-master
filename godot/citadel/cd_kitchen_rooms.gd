@@ -16,6 +16,7 @@ const Flow := preload("res://citadel/cd_flow.gd")
 const Old := preload("res://citadel/cd_old.gd")
 const Shed := preload("res://citadel/cd_yard_shed.gd")
 const Way := preload("res://citadel/cd_z_way.gd")
+const Stores := preload("res://citadel/cd_under_stores.gd")
 
 const COOL := Color(0.86, 0.92, 1.0)
 const EVE := {"role": {"role": "eve", "by": 0.0}}
@@ -351,6 +352,13 @@ static func _larder(z: Node3D) -> void:
 	var over: Cd = z.stand_in("feast")      # (what one looks up into while the hall above is not drawn)
 	for q: PackedVector2Array in [hole, shaft]:
 		over.flat("void", Cd.inset(q, -0.3), 7.02, false)
+		var m := Cd.inset(q, -0.28)
+		var c := (m[0] + m[2]) * 0.5
+		for e in m.size():
+			var a := m[e]
+			var b := m[(e + 1) % m.size()]
+			var n := c - (a + b) * 0.5
+			over.quad("void", Vector3(a.x, H - 0.1, a.y), Vector3(b.x, H - 0.1, b.y), Vector3(b.x, 7.03, b.y), Vector3(a.x, 7.03, a.y), Vector3(n.x, 0, n.y).normalized())
 	Sets.flight(z, Vector3(-3.4634, 6.146, 26.0), v2(-1, 0), 1.8, 6.146, 10.537, {"key": "old.d", "open": true, "rail": "iron"})
 	k.sol_hull(PackedVector3Array([Vector3(-13.9, 0, 25.1), Vector3(-13.9, 0, 26.9), Vector3(-9.4, 2.3, 25.1), Vector3(-9.4, 2.3, 26.9), Vector3(-9.4, 0, 25.1), Vector3(-9.4, 0, 26.9)]))
 	for x: float in [-15.6, -9.4, -3.2, 3.0, 9.2, 15.4]:      # what the beams lie on
@@ -361,6 +369,10 @@ static func _larder(z: Node3D) -> void:
 			k.sol_box(x - 0.34, 0, w - 0.34, x + 0.34, 3.0, w + 0.34)
 	for w: float in [24.3, 27.7]:
 		k.bx("beam.k", -19.0, 5.60, w - 0.17, 19.0, 5.88, w + 0.17, 0.02, "ew")
+	for q: Array in [[-16.7, 26.0, 1.0], [-13.2, 23.4, 0.0], [-9.2, 29.3, 1.0], [-0.4, 26.0, 0.0], [6.1, 26.0, 1.0], [16.9, 26.0, 0.0]]:      # lanterns, and it is still dark: what is kept here is kept from the light
+		k.put(Stores._lantern(k), Transform3D(Basis.IDENTITY, Vector3(q[0], 3.30, q[1])))
+		k.tube("iron", PackedVector3Array([Vector3(q[0], 3.30, q[1]), Vector3(q[0], 5.95, q[1])]), 0.005, 5)
+		z.omni(Vector3(q[0], 3.02, q[1]), Old.WARM, 1.45, 10.5, {"nogi": q[2] == 0.0, "spec": 0.25, "fog": 0.4, "size": 0.05})
 	z.probe(Vector3(0, 2.9, 26.1), Vector3(38.4, 6.6, 12.2), {"box": true, "interior": true, "off": Vector3(4.0, -1.0, 0.0), "ambc": Color(0.74, 0.66, 0.58), "ambe": 0.12})
 	z.bounce(Vector3(0, 2.9, 26.1), Vector3(38.8, 6.8, 12.4), {"sub": 0, "interior": true, "energy": 1.0, "prop": 0.6})
 	_jars(z, k)

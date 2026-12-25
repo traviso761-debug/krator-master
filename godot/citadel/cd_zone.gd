@@ -83,16 +83,27 @@ func finish(static_root: Node3D) -> void:
 		add_child(n)
 		(stands[nm] as CdKit).build(n, mats, null, layers())
 		stands[nm] = n
+	var h := 0
 	for m: Dictionary in more:
-		var n := Node3D.new()
-		n.name = "Room"
-		n.set_meta("room", true)
-		add_child(n)
+		var n: Node3D = m.get("node")
+		if n == null:
+			n = Node3D.new()
+			n.name = "Room"
+			n.set_meta("room", true)
+			add_child(n)
 		var st: Dictionary = (m["kit"] as CdKit).build(n, mats, body, layers())
 		for q: String in st:
 			stats[q] = int(stats.get(q, 0)) + int(st[q])
-		upside_down(n, float(m["y"]), int(m["bit"]))
+		for c: Node in n.get_children():
+			if c is MeshInstance3D and c.has_meta("key") and (c as MeshInstance3D).mesh is ArrayMesh:
+				var am: ArrayMesh = (c as MeshInstance3D).mesh
+				h = hash([h, str(c.get_meta("key")), am.get_aabb().size.snappedf(0.01), am.surface_get_array_len(0) if am.get_surface_count() > 0 else 0])
+		if m.has("bit"):
+			upside_down(n, float(m["y"]), int(m["bit"]))
 		m.erase("kit")
+	if h != 0 and not (gi_spec as Dictionary).is_empty():      # (the bake's name is made of what hangs under the zone itself: a room under a node of its own has to say that it has changed)
+		for g: Dictionary in [gi_spec] + (gi_more as Array):
+			g["rooms"] = h
 
 
 # ------------------------------------------------------------------ still water
@@ -103,6 +114,28 @@ func mirrored(y: float, bit: int) -> CdKit:
 	var q := CdKit.new()
 	more.append({"kit": q, "y": y, "bit": bit})
 	return q
+
+
+## A STOREY OF ITS OWN: draw() fills z.k as ever, but all it draws, its lamps and whatever else it makes hang under one node, to be put out of sight as a whole (where
+## a world under still water lies in the room below: cd_z_tower.gd). -> the node
+func apart(nm: String, draw: Callable) -> Node3D:
+	var keep := k
+	var had := get_child_count()
+	k = CdKit.new()
+	draw.call()
+	var n := Node3D.new()
+	n.name = nm
+	n.set_meta("room", true)
+	more.append({"kit": k, "node": n})
+	k = keep
+	var own: Array = []
+	for j in range(had, get_child_count()):
+		own.append(get_child(j))
+	for c: Node in own:
+		remove_child(c)
+		n.add_child(c)
+	add_child(n)
+	return n
 
 
 ## for the bake: what stands over still water hangs under nodes of its own, where the Sanctum's bake (sn_light.gd) does not think to look; in its own shaders it

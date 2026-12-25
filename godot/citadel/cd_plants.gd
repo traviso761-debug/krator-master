@@ -21,7 +21,9 @@ const TREES := {
 	"mossball": ["oi.mossball", 2, 0.45, 0.65], "lattice": ["oi.lattice", 1, 0.45, 0.60], "cloud": ["oi.cloudpad", 2, 0.45, 0.62],
 	"veil": ["rs.th_pink_veil_tree", 2, 0.45, 0.65], "candelabra": ["rs.hj_candelabra_cecropia", 1, 0.45, 0.62], "bliss": ["fb.blisspine", 1, 0.40, 0.55],
 	"cedar": ["oi.cedar", 2, 0.42, 0.66, 1.0, 0.56], "cedar.s": ["oi.temple_cedar", 2, 0.40, 0.75, 1.0, 0.56], "pagfir": ["oi.pagodafir", 2, 0.45, 0.70, 1.0, 0.56], "larch": ["oi.rift_larch", 2, 0.55, 0.85, 1.0, 0.70],
-	"cypress": ["dd.bluffcypress", 2, 0.60, 0.70, 0.40, 0.46],      # (the fifth: how slim it is kept; the sixth: how much of its light it gives back)
+	# (drawn here, spray by spray: `_cypress`. The number: how tall. One key for a grown tree, one for an old one, one for a young one, so that the sprays keep their size)
+	"cypress": ["made:9.6", 3, 0.94, 1.06], "cypress.t": ["made:14.0", 2, 0.98, 1.02], "cypress.s": ["made:4.4", 2, 0.98, 1.02],
+	"cypress.lib": ["dd.bluffcypress", 2, 0.60, 0.70, 0.40, 0.46],      # (the library's. The fifth: how slim it is kept; the sixth: how much of its light it gives back)
 	"spire": ["hl.nwl_blue_spire_cypress", 2, 0.34, 0.40, 0.8],
 	"bush": ["bush", 3, 0.8, 1.2],
 }
@@ -31,6 +33,7 @@ const RIFT := {"lacecap": "lacecap_pagoda", "frill": "abyssal_frill_column", "ma
 ## card: [set, grid, form, height, width, n, {cells, tint, tint2, up, sway, back, sat}]. Forms: tuft (cards across one another), leaf (leaves out of a crown,
 ## bending over), pad (flat on the water), bloom (a flower that lies on the water, petals up), mat (low, on the ground), hang (down from an edge)
 const CARDS := {
+	"cyps": ["card.juniper", 3, "tuft", 0.46, 0.46, 1, {"cells": [1, 3, 5, 7], "tint": Vector3(0.165, 0.235, 0.150), "tint2": Vector3(0.270, 0.350, 0.205), "sat": 0.70, "back": 0.10, "up": 0.0, "sway": 0.012}],      # (a cypress's sprays)
 	"flag": ["card.flower.bluebell", 3, "tuft", 0.62, 0.55, 3, {}], "firelily": ["card.firelily", 3, "tuft", 0.78, 0.60, 3, {}], "saffron": ["card.crop.saffron", 3, "tuft", 0.24, 0.26, 3, {}],
 	"fireweed": ["card.fireweed", 3, "tuft", 1.05, 0.70, 3, {}], "spike": ["card.flowerspike", 3, "tuft", 0.80, 0.55, 3, {}], "lobelia": ["card.lobelia.lantern", 3, "tuft", 1.30, 0.80, 3, {}],
 	"spider": ["card.flower.spiderlily", 3, "tuft", 0.55, 0.60, 3, {"up": 0.4}], "triplet": ["card.triplets", 3, "tuft", 0.95, 1.0, 3, {}], "snow": ["card.snowball", 3, "tuft", 0.60, 0.50, 2, {}],
@@ -124,6 +127,9 @@ func _init(seed_ := 1816) -> void:
 # ------------------------------------------------------------------ to plant
 ## one plant standing at p (in the zone's axes). s: its size over its kind's own
 func put(key: String, p: Vector3, yaw := INF, s := 1.0) -> void:
+	if key.begins_with("cypress") and key != "cypress.lib" and not KFxSwitch.on("cd_cypress"):
+		s *= float(str(TREES[key][0]).get_slice(":", 1)) / 9.6
+		key = "cypress.lib"
 	var t: Array = TREES.get(key, [])
 	var size := s * (rng.randf_range(t[2], t[3]) if t.size() > 3 else rng.randf_range(0.86, 1.16))
 	if not at.has(key):
@@ -342,6 +348,120 @@ static func _clump(key: String, few := false) -> ArrayMesh:
 	return out_
 
 
+## THE CYPRESS OF THE OLD GARDENS: a flame. A dark body, fluted, and standing up against it its sprays, some hundreds of them, so that the outline is torn and the light runs down
+## it in strands. H: how tall. -> [near, middle, far], each [[mesh, material, casts]...]
+static func _cypress(H: float, seed_: int) -> Array:
+	var R := 0.30 + 0.034 * H
+	var y0 := 0.035 * H
+	var g := RandomNumberGenerator.new()
+	g.seed = seed_
+	var ph := g.randf() * TAU
+	var ph2 := g.randf() * TAU
+	var tip := Vector3(cos(ph) * 0.012 * H, 0.0, sin(ph) * 0.012 * H)      # (no two lean alike)
+	var wide := func(u: float) -> float: return R * pow(maxf(sin(PI * pow(clampf(u, 0.0, 1.0), 0.62)), 0.0), 0.78)
+	var lobe := func(a: float, y: float) -> float: return 1.0 + 0.13 * sin(a * 5.0 + y * 0.55 + ph) + 0.07 * sin(a * 9.0 - y * 0.9 + ph2)
+	# where on its height a spray stands, so that they lie equally close all over
+	var cum: Array = [0.0]
+	for i in 64:
+		cum.append(float(cum[i]) + float(wide.call((i + 0.5) / 64.0)) + 0.05 * R)
+	var lods: Array = []
+	for li in 3:
+		var n := int([1050, 330, 120][li] * pow(H / 9.6, 1.45))
+		var size: float = [0.44, 0.80, 1.32][li] * pow(H / 9.6, 0.25)
+		var V := PackedVector3Array()
+		var N := PackedVector3Array()
+		var U := PackedVector2Array()
+		var I := PackedInt32Array()
+		g.seed = seed_ + 100
+		for j in n:
+			var c := (j + g.randf()) / n * float(cum[64])
+			var i := 0
+			while i < 63 and float(cum[i + 1]) < c:
+				i += 1
+			var u := (i + clampf((c - float(cum[i])) / (float(cum[i + 1]) - float(cum[i])), 0.0, 1.0)) / 64.0
+			var y := lerpf(y0, H, u)
+			var a := j * 2.399963 + g.randf_range(-0.2, 0.2)
+			var o := Vector3(cos(a), 0, sin(a))
+			var r: float = wide.call(u) * lobe.call(a, y)
+			var lean := lerpf(0.05, 0.42, g.randf()) * (1.0 - 0.75 * smoothstep(0.86, 1.0, u))
+			var d := (Vector3.UP * cos(lean) + o * sin(lean)).normalized()
+			var t := Vector3(-o.z, 0, o.x)
+			var turn := g.randf_range(-0.95, 0.95)
+			var b := (t * cos(turn) + d.cross(t) * sin(turn)).normalized()
+			var s := size * g.randf_range(0.78, 1.18)
+			var p := o * maxf(r - 0.16 * s, 0.0) + Vector3.UP * (y - 0.55 * s) + tip * u * u
+			var nn := (o * 0.92 + Vector3.UP * 0.22 + b * g.randf_range(-0.25, 0.25)).normalized()
+			var base := V.size()
+			for e: Array in [[-0.5, 0.0], [0.5, 0.0], [0.5, 1.0], [-0.5, 1.0]]:
+				V.append(p + b * s * float(e[0]) + d * s * float(e[1]))
+				N.append((nn + b * float(e[0]) * 0.5).normalized())
+				U.append(Vector2(j + (0.001 if float(e[0]) < 0.0 else 0.999), 1.0 - float(e[1])))
+			I.append_array(PackedInt32Array([base, base + 2, base + 1, base, base + 3, base + 2]))
+		# the body: what one would see between them is dark
+		var bV := PackedVector3Array()
+		var bN := PackedVector3Array()
+		var bI := PackedInt32Array()
+		var m := 14
+		var rows := [18, 12, 8][li] as int
+		for q in rows + 1:
+			var u := pow(float(q) / rows, 1.25)
+			var y := lerpf(y0 + 0.02 * H, H * 0.985, u)
+			for q2 in m:
+				var a := TAU * q2 / m
+				var o := Vector3(cos(a), 0, sin(a))
+				bV.append(o * (0.80 * float(wide.call(u)) * float(lobe.call(a, y)) + 0.01) + Vector3.UP * y + tip * u * u)
+				bN.append((o + Vector3.UP * 0.2).normalized())
+		for q in rows:
+			for q2 in m:
+				var a0 := q * m + q2
+				var a1 := q * m + (q2 + 1) % m
+				bI.append_array(PackedInt32Array([a0, a1, a0 + m, a1, a1 + m, a0 + m]))
+		# and what it stands on
+		var tV := PackedVector3Array()
+		var tN := PackedVector3Array()
+		var tU := PackedVector2Array()
+		var tI := PackedInt32Array()
+		var rt := 0.035 + 0.0085 * H
+		for q in 3:
+			for q2 in 11:
+				var a := TAU * q2 / 10.0
+				tV.append(Vector3(cos(a), 0, sin(a)) * rt * ([1.55, 1.05, 0.95][q] as float) * (1.0 + 0.10 * sin(a * 3.0 + ph)) + Vector3.UP * ([-0.25, 0.10, y0 + 0.10 * H][q] as float))
+				tN.append(Vector3(cos(a), 0, sin(a)))
+				tU.append(Vector2(q2 * 0.1, -([-0.25, 0.10, y0 + 0.10 * H][q] as float) * 0.7))
+		for q in 2:
+			for q2 in 10:
+				var a0 := q * 11 + q2
+				tI.append_array(PackedInt32Array([a0, a0 + 1, a0 + 11, a0 + 1, a0 + 12, a0 + 11]))
+		lods.append([[_mesh_of(V, N, U, I), _card_mat("cyps"), li < 2], [_mesh_of(bV, bN, PackedVector2Array(), bI), _plain_mat("cypress body", Color(0.075, 0.105, 0.070), ""), true], [_mesh_of(tV, tN, tU, tI), _plain_mat("cypress bark", Color(0.62, 0.58, 0.54), "bark.juniper"), li == 0]])
+	return lods
+
+
+static func _mesh_of(V: PackedVector3Array, N: PackedVector3Array, U: PackedVector2Array, I: PackedInt32Array) -> ArrayMesh:
+	var arr := []
+	arr.resize(Mesh.ARRAY_MAX)
+	arr[Mesh.ARRAY_VERTEX] = V
+	arr[Mesh.ARRAY_NORMAL] = N
+	if not U.is_empty():
+		arr[Mesh.ARRAY_TEX_UV] = U
+	arr[Mesh.ARRAY_INDEX] = I
+	var out := ArrayMesh.new()
+	out.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arr)
+	return out
+
+
+static func _plain_mat(nm: String, col: Color, set_: String) -> StandardMaterial3D:
+	if _mats.has(nm):
+		return _mats[nm]
+	var m := StandardMaterial3D.new()
+	m.albedo_color = col
+	m.roughness = 1.0
+	m.metallic_specular = 0.15
+	if set_ != "":
+		m.albedo_texture = _tex(set_)
+	_mats[nm] = m
+	return m
+
+
 static func _station(which: String, name_: String) -> Array:
 	var st: Dictionary = _ov if which == "ov" else _rf
 	if st.is_empty():
@@ -381,7 +501,13 @@ static func species(key: String) -> Dictionary:
 	if _species.has(key):
 		return _species[key]
 	var d := {"kinds": [], "far": [], "h": 1.0}
-	if TREES.has(key):
+	if TREES.has(key) and str(TREES[key][0]).begins_with("made:"):
+		var H := float(str(TREES[key][0]).get_slice(":", 1))
+		for j in int(TREES[key][1]):
+			(d["kinds"] as Array).append(_cypress(H, 71 + j * 13))
+		d["h"] = H
+		d["far"] = [24.0, 80.0, 460.0]
+	elif TREES.has(key):
 		var t: Array = TREES[key]
 		var lib: Array = Lib.variants(t[0], 1816, t[1], 3)
 		for v: Dictionary in lib:
