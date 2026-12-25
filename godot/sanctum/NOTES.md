@@ -242,7 +242,7 @@ is worth reading or looking at, "from the POV of a high ranking member of the st
 - **What holds a thing and what one sees in it are two questions.** All twenty-three drawers opened, gave and took what they should, and in fourteen of them things lay that nobody could see: the picture-maker had been asked
   for a model before the list of things was made, and remembered "none". The test asks both now, and looks for the mesh.
 - **And whether one can see it is a third.** With models in every drawer, the picture of an open one was still empty: the drawer is a forearm deep, the two brass carriers lay on its floor behind its own front, and the hall
-  is lamplit. Every drawer has a lined tray now, a hand under the rim, things lie past what the front hides, and a breath of light stands in whatever is open, as much as the room's exposure asks for (`sn_glim`).
+  is lamplit. Every drawer and every big chest has a lined tray now, a hand under the rim, things lie past what the front hides, and a breath of light stands in whatever is open, as much as the room's exposure asks for (`sn_glim`).
   What settled it was not the building. All six sorts of chest, opened one after the other in a small room in twenty seconds, showed in one sheet what three pictures of half an hour each had not.
 - **Look at a thing from where nobody planned it.** A chest of drawers had an outline round each drawer's front, and from the side a name and no line at all. The giant's stone, the largest thing in the building, had none:
   it lies a metre deep in its arch, and its line ran behind the jambs. The case has a line of its own now, and the stone's is drawn at the front of its reveal (`"lift"`).

@@ -23,7 +23,8 @@ const PRE := "sanctum_"
 ## the library stones the pieces and the things are made of, over what every zone has
 const KEYS := ["wood", "woods", "blk.h", "obs", "brass", "brz", "gilt", "iron", "silv", "cel", "cer", "cal", "hd.w", "mask", "parch", "musl", "velv", "felt", "dam", "page.f", "page.h", "page.d", "brzb", "gd.wick", "gd.crust", "gd.leaf", "gd.pear", "gd.deal", "gd.baize"]
 const TRAY := 0.12                     # metres under the rim of a drawer's sides
-const BEHIND := 0.09                   # and as much of it as a front board hides from whoever stands before it
+const TILL := 0.16                     # and of a chest's
+const BEHIND := 0.09                   # as much of it as a front board hides from whoever stands before it
 const HOLDS := Text.HOLDS
 const LIES := Text.LIES
 const BROUGHT := Text.BROUGHT
@@ -483,6 +484,15 @@ static func _coffer(z: Node3D, nm: String, xf: Transform3D, o: Dictionary) -> Ar
 		for s: float in [-1.0, 1.0]:
 			k.bx("musl", minf(s * (hw - T), s * (hw - T - li)), foot + 0.0102, -hd + T + li, maxf(s * (hw - T), s * (hw - T - li)), hb - 0.004, hd - T - li, 0.0, "bns")
 	k.bx(m, -hw, hb, -hd, hw, hb + lid, -hd + bk, 0.003, "b")
+	var y0 := foot + 0.010
+	var rim := 0.0
+	if not small and hb - TILL - y0 > 0.06:      # (a chest is deeper still: what one wants at hand lies in the tray at the top of it, of light wood, and lined)
+		y0 = hb - TILL
+		rim = 0.008
+		k.bx("musl", -hw + T, y0 - 0.002, -hd + T, hw - T, y0, hd - T, 0.0, "bnews")
+		for s: float in [-1.0, 1.0]:
+			k.bx("gd.deal", -hw + T, y0, minf(s * (hd - T), s * (hd - T - rim)), hw - T, y0 + 0.052, maxf(s * (hd - T), s * (hd - T - rim)), 0.0, "bew" + ("s" if s > 0.0 else "n"))
+			k.bx("gd.deal", minf(s * (hw - T), s * (hw - T - rim)), y0, -hd + T + rim, maxf(s * (hw - T), s * (hw - T - rim)), y0 + 0.052, hd - T - rim, 0.0, "bns" + ("e" if s > 0.0 else "w"))
 	var sx := hw * 0.60
 	if small:      # threads of gold round it, and an eye
 		for y: float in [foot + 0.010, hb - 0.008]:
@@ -513,7 +523,7 @@ static func _coffer(z: Node3D, nm: String, xf: Transform3D, o: Dictionary) -> Ar
 			q.bx(t, s * sx - 0.018, 0.010, D + 0.006, s * sx + 0.018, lid - 0.010, D + 0.0086, 0.0, "n")
 		q.bx(t, -0.022, -0.030, D + 0.006, 0.022, lid - 0.010, D + 0.0100, 0.0, "n")
 	var part := _sub(z, root, "Pivot_Lid", q, Transform3D(Basis.IDENTITY, Vector3(0, hb, -hd + bk)))
-	return [{"node": part, "at": Vector3(0, hb + lid * 0.5, 0.05), "shapes": [root], "floors": [[root, AABB(Vector3(-hw + T + 0.006, foot + 0.0102, -hd + T + 0.006), Vector3((hw - T - 0.006) * 2.0, hb - foot, (hd - T - 0.006) * 2.0))]]}]
+	return [{"node": part, "at": Vector3(0, hb + lid * 0.5, 0.05), "shapes": [root], "floors": [[root, AABB(Vector3(-hw + T + rim + 0.006, y0 + 0.0002, -hd + T + rim + 0.006), Vector3((hw - T - rim - 0.006) * 2.0, hb - 0.002 - y0, (hd - T - rim - 0.006) * 2.0))]]}]
 
 
 ## a cupboard with one door, hung on its left, and shelves
@@ -776,7 +786,7 @@ static func show_in(u: Dictionary, z: Node3D) -> void:
 			if q[0] == r[0]:
 				used = maxf(used, float(q[3]) + float(q[2]))
 		var slides := str((u["part"] as Node3D).name).begins_with("Slide")      # (a drawer is never all the way out, and the first hand's breadth of it is behind its own front)
-		var hid := BEHIND if slides else 0.0
+		var hid := BEHIND if slides or (str((u["part"] as Node3D).name).begins_with("Pivot_Lid") and b.size.z > 0.30) else 0.0
 		var front := b.end.z - minf(hid + maxf((b.size.z * (0.70 if slides else 1.0) - hid - used) * 0.5, 0.0), b.size.z - used)
 		for q: Array in r[4]:
 			var m: Node3D = q[0]

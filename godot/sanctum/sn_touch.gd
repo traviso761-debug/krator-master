@@ -30,7 +30,7 @@ const TALK_M := 11.0                   # as far off as people are outlined
 const TAKE_M := 22.0                   # and what can be taken
 const FIRST := ["use", "store", "take", "talk", "read", "look"]
 const VIEW_M := 95.0                   # a whole wall, a mirror of the choir: as far off as one looks at it from
-const GLIM := 0.06                     # the light in what is open, at an exposure of one
+const GLIM := 0.10                     # the light in what is open, at an exposure of one
 const LEAVE_M := 2.6                   # from an open drawer it shuts itself
 const SHAPE := ["plate", "mark", "r", "max", "only", "seek", "box", "boxes", "flat", "like", "along", "top", "lift"]      # how tools/outline_boxes.gd finds a thing
 
@@ -600,7 +600,7 @@ func _look_in(dt: float) -> void:
 		for f: Array in fl:
 			b = b.merge(f[1])
 		var at := Vector3(b.get_center().x, b.position.y + 0.32, b.get_center().z) if fl.size() == 1 else Vector3(b.get_center().x, b.get_center().y + 0.25, b.end.z + 0.40)
-		_glim.omni_range = 0.66 if fl.size() == 1 else 1.0      # (no farther than the thing itself: the floor round it stays as dark as it was)
+		_glim.omni_range = 0.30 + 0.36 * maxf(b.size.x, b.size.z) if fl.size() == 1 else 1.0      # (no farther than the thing itself: the floor round it stays as dark as it was)
 		_glim.global_position = (fl[0][0] as Node3D).global_transform * at
 		var env: Environment = (host.get("sky") as Object).get("env") if host.get("sky") != null else null
 		want = GLIM / maxf(env.tonemap_exposure if env != null else 1.0, 0.05)
