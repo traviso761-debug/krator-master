@@ -1,0 +1,441 @@
+extends RefCounted
+## WHAT IS LOOKED AT, READ, SAT ON AND TRIED IN THE CITADEL, and what the visitor makes of it (PLAN.md 9). The interface is the Sanctum's (sanctum/sn_touch.gd,
+## sn_things.gd; krator/interact/); this file and its three neighbours have the words:
+##   cd_words.gd         the way in, the palace, the head of the waters; and how a zone's things and its words are put together
+##   cd_words_house.gd   the Dome, the household, everything under the floors
+##   cd_words_state.gd   the ministries, the Vizier, the envoys, the guard, the baths, the yard, the street
+##   cd_words_ground.gd  the gardens, the temple, the Chasm
+## ONE VOICE *(p)*: THE VALUER of the House of Pledges, the pawn-house by the harbour steps: thirty years behind a counter, tells true from false by thumb, tooth and ring,
+## and knows what people part with last. The Grand Vizier has sent them in with a seal to put a figure on every single thing, on the long form, which is the one that is
+## used when a house means to be pledged whole. Dry, exact, no friend of adjectives. A pledge is not a sale: it is something one means to come back for.
+## Rules for whoever adds to it:
+##   begin with what is before one's eyes, from where the body stands; one thing, and the one that only this person would see
+##   what is described is there to be seen; what is told may be hearsay, and then the voice says whose
+##   no "you" but in what somebody else says; nothing about keys or games; no word of our own world
+##   numbers agree with the builders (cd_plan.gd, cd_z_*.gd); a qud is four grams of gold, a working day's wage fifty-four of them: it is the hours that cost, not the gold
+##   nothing is said here that sums the house up. What runs through it (the lamp, the bridge, the hum of the red ink) is told in things that do not mention one another
+##   what a visitor has not done yet is not taken for done: the notes are read in any order
+## The table: zone -> {thing's id (its zone's name before it, if it has not got it already): what is said}. By its kind (the builders say which, z.thing):
+##   look, read  [name, text, {…}]                          "Look at " / "Read " and the name is the prompt
+##   read        [name, [page, …], what is thought of it, {…}]
+##   sit         [name, what one thinks there, "Sit down"]
+##   take        [name, item (cd_wares.gd), how many, what one thinks of it]
+##   use         [name, prompt ("" if the thing has an act and a prompt of its own), what is said]
+##   open        [name, what is said, [[item, how many], …]]
+## An id that ends in a number may be written with # for all of its fellows. In {…} anything a note may have (sanctum/sn_lore.gd): say, sub, title, hand, max, box, seek, view…
+
+const WHO := "The Valuer"
+const House := preload("res://citadel/cd_words_house.gd")
+const State := preload("res://citadel/cd_words_state.gd")
+const Ground := preload("res://citadel/cd_words_ground.gd")
+
+const W := {
+	# ------------------------------------------------------------------ the stairs up the cliff
+	"walls": {
+		"fore.drum.w": ["the drum at the turn", "Set it going", "Some eighty steps lie behind one here, and as many before. Everybody gives the drum a push, so as to have a reason for standing still. I have entered it under benches."],
+		"fore.drum.e": ["the drum at the turn", "Set it going", "The same drum as in the other tower, and not half as worn. Whoever comes up takes the side with the river. This side is for coming down, and nobody needs a rest from that, or nobody says so."],
+		"fore.grille": ["the mouth behind the bars", "A river's mouth without a river. In spring, when there is more of it than the palace has uses for, it is let out on this side as well, nine days long. The bars are for the rest of the year. I have known houses with a second purse. It was not always more money."],
+		"fore.spring": ["the spring under the stairs", "Drink", "The first cup is free. Nothing says so. A porter told me, and watched me look for the box with the slot. There is none. It is very cold and tastes of iron, and for the next four days it was the last thing I understood at once."],
+		"fore.blades": ["the visitors' blades", "What is worn at the belt is left here. Every blade has a tag of bone with notches in it, and the other half of the tag goes up the stairs in a pocket. I know the system. It is mine, but for the interest.", [["blade", 1], ["tally", 2]]],
+		"fore.fall": ["the river", "It leaps out of the wall overhead and goes down past the stairs, and one walks up behind it. The Ālph is sacred from end to end; from here down it is also the town's water. I have drunk it for fifty years and had never seen its back."],
+	},
+	# ------------------------------------------------------------------ the north gate
+	"gate": {
+		"kiosk": ["a seat over the lake", "Cushions, and the whole of the lake. A good many people come as far as this, sit down, and find that now they have seen it. So they have. And the stairs down are easier.", "Sit down"],
+		"beast.w": ["the western beast", "Elsewhere lions do this. Nobody here has ever met one, so they took the animal that had carried up the stone. Bronze, hollow, some four tonnes by the knock. It looks at the lake as it would look at any other hill."],
+		"beast.e": ["the eastern beast", "What one pays for in a cast beast is not the bronze. It is somebody who knew when to stop filing. This is the better of the two. I would not say so in front of the other."],
+		"lake": ["the lake and the town", "From up here one sees the whole town at once, and that every street in it runs downhill to the harbour. My house stands at the bottom. For thirty years I had put our trade down to hard times. It may only be the slope."],
+		"tongue": ["the red stone underfoot", "Red sandstone, laid out of the gate as far as the stairs, with the winds of the lake in brass where it ends. I asked three people what it was meant to be. All three said: a carpet. All three said it quickly."],
+		"face": ["the gate", "Brick and blue tile, twenty metres, and by day a gate. From the water, at night, it is another matter: two round lights that go slowly over the lake, something long and red open under them, and hair. “It is only so that one knows where one is,” said a boatman once, who was rowing with his back to it."],
+		"sleeper": ["the gate from within", "The same front again, smaller, with the same blue, and the Song round the arch. What it has not got is the lights. Whoever is in is not looked at any more."],
+		"throat": ["the vault", "Oxblood lime, eleven coats of it, rubbed with a river stone until it shines. It draws in at every rib and lets go again behind it, so that one walks faster and slower without having meant to. I paced it: under forty. Everybody I asked had thought it was longer."],
+		"hatch": ["the hatch", "Knock at it", "The panel went up by a hand. “In or out?” I said that I had come to put a value on the building. The panel thought about that. “In,” it said, and I heard a pen."],
+		"wheel.w": ["the wheel for going in", "", "Fourteen metres high, with the whole Song on it in five rings. Whoever has leaned on the bar once has sung all forty lines. This is the wheel for going in. I have had less for more."],
+		"wheel.e": ["the wheel for going out", "", "This is the one for going out, and its bars are worn thinner than the other's. It is the same people. They must push harder."],
+		"windlass": ["the windlass", "Try it", "It takes four, and a quarter of an hour. It has been let down in earnest once. Everybody was very calm about it until somebody noticed that the cook was outside."],
+		"horns": ["the long horns", "Blow the lower one", "I have a good chest, from thirty years of saying no. What came out was a beast behind a door. Somewhere along the wall a chair was pushed back, and after a while pulled in again."],
+		"names": ["the book of names", ["MANḌĒ.  IN\n\nNāijal Xop, cooper, of the Harbour Steps, and a boy.\nḌoris Garĩ, with a petition for a bridge.\nGwẽ Garĩ, her sister, with a petition about the same bridge.\nThe envoy of the Iron Republic, his secretary, and his secretary's secretary.\nA person from the House of Pledges, to value everything.",
+			"MANḌĒ.  OUT\n\nThe boy.\nThe other sister.\nThe other sister again. (She had come back for her stick. This was not noticed at the time.)"],
+			"“To value everything.” I had said: the building. It is a good round hand, and somebody has told it something.", {"hand": true}],
+		"oldbooks": ["the earlier volumes", "Everybody who has ever gone in is in one of these, and by now the walls are made of them. I thought that I would look up one name, as I was here: sixty-one years back, second shelf. It is not in it. Children were not written down then, says the keeper of the book. They were counted."],
+	},
+	# ------------------------------------------------------------------ the court of the thousand
+	"court": {
+		"stone": ["the numbered stones", "A thousand of them along the water, each with its number in pips of brass. One moves up by standing still until somebody else does not. It takes two days, and it is meant to: by the time two neighbours have reached the stairs together there is often nothing left to ask."],
+		"blank": ["the last stone", "Three cells for the pips: hundreds, tens and ones. The thousandth has nothing in any of them. It is the last place in the queue, and by the look of the brass people would rather come again tomorrow. I stood on it for a while. It is a good place. One has not begun yet."],
+		"fountain": ["the fountain", "For a minute nothing, and then for half a minute five jets as high as a house, which come down on the bronze like a threshing. Everybody stops in the middle of a word. I watched two families settle a dowry across it. Neither had heard the other's last figure, and both went away content."],
+		"swallow": ["the Swallow", "Here goes the water that has been past a thousand people. It turns round a stone that it leaves dry, and is gone. A boy told me that whatever is dropped into it comes out in the sea under the palace, and that a woman in a boat picks it up and asks no questions. So there are two of us."],
+		"tree.cr": ["the red tree", "Red in every season, and not only in the leaves: from the bells at its foot to the top there is nothing on that island that is not. The gardeners say that it is a habit. It stands where the queue comes past at about noon, and I am told that petitions about boundaries are best thought over somewhere else."],
+		"tree.vi": ["the violet tree", "A maple that was brought up from the Rift in a basket, by a porter who shared the water with it and asked for the basket back. The basket is in the accounts, returned, with thanks. The tree is in them every year since, as a loan."],
+		"tree.bl": ["the pale tree", "It has hardly more colour than milk with a drop of ink in it. It is from Oidong, where the air is thinner. They planted it at the height of a man. It has been going up ever since, as if it knew where the rest of it was."],
+		"tree.gr": ["the white tree", "White, on black wood. It flowers when it likes, for about a week, and in that week the queue grows shorter. Nobody has told me why. People look at it, and then they pick up their things and go home."],
+		"portal.w": ["the western arch", "The arch is lined with cells, tier over tier, like the inside of something that bees would have built if they had had to pay for it by the hour. Through it one sees a dark blue room, and evening in it. I looked at the sky. It was eleven."],
+		"portal.e": ["the eastern arch", "The same arch as over there, and daylight in it. This one goes to the Treasury. Whoever comes back through it does not look up. It is the finest ceiling in the court, and I have it from the sweepers that nobody has ever stopped under it but on the way out."],
+		"bluewall.w": ["the blue wall", "Forty kilos of lapis, says the account. I scraped a little into my palm. It is glass, powdered, and it holds the light better than lapis does. Somebody was paid for the one and had the wit to use the other. I have written: genuine."],
+		"bluewall.e": ["what stands against the blue", "A cypress, a strawberry tree, a palm, and between them things with spines that flower once in their lives and are then carried out. None of them comes from the same weather as its neighbour. They are watered at different hours, so that each may think it is at home."],
+		"tokens": ["a token from the bowl", "token", 1, "Clay, with pips on it for a number. It is good for one place on the stones and may on no account be sold. The going rate is on a slip in my drawer at home."],
+		"petitions.answers": ["the answer on the shelf", ["TO WHOEVER ASKED BY THE SECOND MOUTH,\nin the thirteenth year of the twelfth reign, on a Firaiḍē, toward evening:\n\nYes."],
+			"There are eight holes in the shelf, and this is the only answer. On the back are the stamps of eight ministries, one after the other, and the last of them is from this spring. It does not say what the question was. I folded it as it had been folded."],
+		"sorter": ["the wheel of trays", "Eight trays on a wheel, and in them the petitions of a week. On Firaiḍē somebody gives it a push, and where it stops they have to answer. This has been compared with the years in which every petition was read first. It is not worse, and it is quicker."],
+		"petitions.wall": ["the wall with the mouths", "Eight mouths at eight heights, so that there is one to suit everybody, and nobody is seen. Breath has darkened the lime round them, and foreheads have; and in the floor under each two feet have worn themselves in. I looked at the feet for longer than at the wall."],
+		"petitions.high": ["the highest mouth", "Two metres and thirty-four from the floor. It was made for whoever might come mounted. There is not a smear on the lime round it. It has been dusted every Manḍē for a hundred and ninety years, like the rest."],
+		"petitions.low": ["the lowest mouth", "It is at the height of somebody on their knees, and the two hollows before it are round. I got down, to measure them. From here one sees that the bronze is brightest on the inside of the lip, where nobody polishes."],
+		"petitions.ledger": ["the register of petitions", ["MANḌĒ\n\nFirst mouth: a man. Wants his neighbour's wall moved.\nFourth mouth: the neighbour. Wants it left.\nFifth mouth: a woman, about water.\nFifth mouth: a woman, about the same water, louder.\nSeventh mouth: nobody, as ever.\nEighth mouth: laughed, and went away.",
+			"(An older volume, open beside it at a ribbon.)\n\nTWELFTH REIGN, THIRTEENTH YEAR.  FIRAIḌĒ\n\nThird mouth: a widow. Her pension.\nSecond mouth: a child, by the voice. Asks whether one may go back for something one has left behind. Was asked what. Would not say. Was asked where. Said: inside.\nSixth mouth: a soldier. Boots."],
+			"They write what they hear, and no names, since they have not seen anybody. The ink of the older one has gone brown. The ribbon in it is new.", {"hand": true}],
+		"company.beds": ["a bed by the wall", "Straw, felt, and the hollow of somebody who sleeps on the left side with the knees drawn up. I did not fit it. For as long as I lay there I kept to my edge.", "Lie down"],
+		"company.cap": ["the peg without a cap", "Eight pegs and seven caps. The eighth is on a head, somewhere along the wall in the wind. One hears no names in here. They say “the cap is out”."],
+		"company.pikes": ["the pikes", "Places for three and twenty, and two and twenty pikes. It is at the smith's, said one of them. It is with his widow, said another, and after that nobody said anything, and somebody put wood on the fire."],
+		"company.drum": ["the hour drum", "", "Calfskin, drawn over oak. When it is struck out of its hour nobody comes, and nobody is cross. I have rarely been so completely expected not to matter."],
+		"company.cloaks": ["the eight cloaks", "They stand round the fire with nobody in them. The felt is as thick as a hand and can do it by itself. Seven look at the fire and one looks at the door, and that is the one on watch. I said good morning to it. One does."],
+		"company.ring": ["the polished track", "Whoever goes on watch walks three times round the fire first and then out into the cold. It has put a shine on the flags. They could not tell me what it is for. “It gives one time,” said the youngest, and the others looked at him."],
+		"valves": ["the eight valves", "Try the nearest", "It went round by a quarter, as lightly as a key in butter, and under my feet something drew a long breath. I turned it back by exactly as much. Then I stood there with my hands behind me until somebody should come. Nobody did."],
+		"keeper.pen": ["the pen", "A float lies on the sea under the palace. Out of the float comes a rod, up through the floor, and at the end of the rod is a pen. It writes all day and all night and has only the one subject. I would know the hand anywhere now."],
+		"keeper.sea": ["the paper on the walls", "She has papered the room with what the sea writes. Twice a day, at the same two hours, the line goes up by a hand and comes down again. The giant has hung where it hangs since the world was made, and a tide wants something that moves. “Then something does,” she said, and pasted up the next strip."],
+		"keeper.quiet": ["the nine days", "On this strip the line runs level for nine days, as if somebody had ruled it. Then it goes on as before. It has no date. It hangs beside the bed, where it is the first thing one sees on waking. I did not ask, and saw that she had noticed."],
+		"keeper.shaft": ["the shaft in the floor", "There are steps in it, and eight metres down there is the sea that the Song says cannot be measured. She goes every morning, with a lamp and a line. I asked how much of it there was. She asked how much I had in my till."],
+		"waterbook": ["the Keeper's day book", ["SANḌĒ. All open. Basin full at noon. Storks: two.\n\nMANḌĒ. The Vizier's clerk. Asks how much there is. Told him: enough.\n\nṬYŪSḌĒ. The laundry. Basin down to the fourth rod by three.\n\nVENSḌĒ. The Waters. Fountains off until noon, channels swept. Found: eleven coins, one shoe, one ring. Shoe returned.",
+			"TARSḌĒ. The Vizier's clerk. Asks whether “enough” could be put in figures. Told him: no.\n\nFIRAIḌĒ. The Vizier. Asks politely. Gave him tea.\n\nSA'ARḌĒ. The Feast. All open. Basin down to the last rod but one at midnight. Nobody asked."],
+			"She writes as she speaks. I have made a note of the ring.", {"hand": true}],
+		"iwan.w": ["the room of night", "Dark blue, silver, and a floor laid like a river. It is night in here at every hour. Whoever sits down speaks lower, and one's own affairs look smaller. I had three figures to add up, and added them, and then stayed."],
+		"iwan.e": ["the room of day", "Stone for stone the room across the court, with the sun out: brick for lapis, jars for lamps. Here everybody talks at once. One may choose in which of the two to wait. Those from over there are said to get the shorter answers and to be the better pleased with them."],
+		"lung": ["the bellows", "Three bags of black hide, each with a stone on its lid. One after the other they lift the stone, hold it, and let it down, and that is what the fountain breathes with. I stayed until I noticed that I was doing it in time with them."],
+		"breath": ["the wheel on the pipe", "Close it", "Up in the yard the fountain missed a breath. Somebody laughed, as people do when a singer coughs. I opened it again, and it came in late, and they clapped."],
+		"@Give it a turn": ["the wheel of trays"],
+		"@Say something into it": ["a mouth in the wall", "I said my name, and that the counter would be shut until Firaiḍē. On the other side a pen began to write."],
+		"@Put an ear to it": ["the small end of a mouth"],
+		"@Step into it": ["a cloak nobody is in"],
+		"@Strike the hour": ["the hour drum"],
+	},
+	# ------------------------------------------------------------------ the porch
+	"talar": {
+		"col.0": ["the first column", "Red stone and buff by turns, from the village that has the quarry. They had two colours and used them both. It is the only one of the eighteen that came with an invoice."],
+		"col.1": ["the second column", "Six strands of green marble twisted into a rope, and no joint that a nail can find. The village has four hundred people in it and no other stone that is not a wall. I asked what it had cost them. The winter, I was told."],
+		"col.2": ["the third column", "Tile, blue on white, on eight sides. The pattern goes round all eight and meets itself again as if it had never been away. I once tried to have that done with a carpet. I still have the carpet."],
+		"col.3": ["the fourth column", "White, fluted, and nothing else whatever. It is the dearest of the eighteen. I had to go round it three times to be certain that I had not been told so."],
+		"col.4": ["the fifth column", "Alabaster, ten strands, and twisted the other way. Every other rope here goes with the sun. I asked in the kitchens, where they know such things. “They are left-handed up there,” was the answer. “The whole village.”"],
+		"col.5": ["the sixth column", "Oxblood lacquer with a hair of gilt at each joint. That is wood under forty coats, and it has stood out of doors for three generations. Whoever sent it sends a man with a cloth every spring. The village has gone; the man still comes."],
+		"col.6": ["the seventh column", "Black and white, course by course, from a village by the masons' road. It is the pattern of the Dome's floor. They say in the village that it is the other way about."],
+		"col.7": ["the eighth column", "Carved mahogany and painted cedar by turns, and it smells of both when the sun is on it. I saw an envoy come up the stairs, look round, and lay a cheek against it. There is a place for that. It shines."],
+		"col.8": ["the ninth column", "One trunk, twisted in four, and not cut but grown so: two people walked round it with a rope once a month for sixty years. The second pair were the first pair's children. It is not in my tables, and I have put down the rope."],
+		"col.9": ["the tenth column", "Amazon stone, the green of shallow water, on a white foot. It is thirty pieces with nothing between them but lead. It hums, very slightly, before rain. The usher moves his desk then."],
+		"col.10": ["the eleventh column", "Dark stones with many corners, fitted without mortar: an old wall, taken from wherever it stood and made to go round. I tried a sheet of paper in the joints. Paper is too thick."],
+		"col.11": ["the twelfth column", "Ammon shells, cut and polished and set in black. They come out of the ground above the opal workings, and the diggers throw them away, since they are only pretty. This village had nothing else to send."],
+		"col.12": ["the thirteenth column", "Two sorts of tile by turns. Two villages, then, who could not agree and were told that there was room for one column. They have not spoken since. They come on different days to look at it."],
+		"col.13": ["the fourteenth column", "Lapis, and this time it is lapis. I cut myself a splinter from the back, where it will not show, and put it back again. There are three months of the Miners' guild in this one, and they sent it without a word, on a cart with straw, between two loads of turnips."],
+		"col.14": ["the fifteenth column", "Onyx, seven strands, against the sun again. The same left-handed village? They are said to have been asked for one, sent two, and refused to say which was meant."],
+		"col.15": ["the sixteenth column", "Mud, ochre and white, laid on by hand. It is from the plain, where there is no stone. It has to be done again after every rain, and somebody does it, before anybody is up. It is the only one that has never been repaired."],
+		"col.16": ["the seventeenth column", "Mirrors, in gilt. From close by there is nothing to be seen on it but the other seventeen, and somebody in a brown coat with a pencil."],
+		"col.17": ["the eighteenth column", "White stone and opal, from Lāiṭwāl, where they dig it. It is next to the door, on the side the sun comes to. The opal in it would buy the porch. They chose the stones that have a crack, and have turned the crack to the wall, and I have said so on the form and then struck it out."],
+		"wheel": ["the wheel by the door", "Set it going", "One gives it a push in passing, going in. I saw nobody do so coming out. Either it is enough once, or by then people have their hands full."],
+		"gong": ["the noon gong", "Let the ram go", "At noon it is struck because it is noon. I struck it at another hour. In the hall behind the door somebody began to put away their papers, stopped, and took them out again."],
+		"ewers": ["the five spouts", "Wash one's hands", "Water with a little rose in it, and towels, which are counted. Everybody washes here before going in, and I have been told by a man who has gone in often that it is worth noticing who does it again afterwards."],
+		"lip": ["the tray of water", "The water comes out from under the hall's door, down the middle of the porch, and lies here in a tray without an edge before it goes over. In it one sees who is coming up the stairs behind one. The usher never turns round. I had thought that he was good at voices."],
+		"stair": ["the stairs", "Thirty-six risers, a maker to each. One is said to be a hair higher than the others. Nobody will tell one which, but everybody stumbles once on the way up, and arrives with the right expression."],
+		"ceiling": ["the ceiling of mirrors", "Small mirrors, some thousands, a finger long, each set a little askew. The water throws the sun up there and they throw it on. I tried to find myself in it. One is in all of them, but nowhere more than a thumbnail."],
+		"book": ["the usher's book", ["MANḌĒ.  TO BE LET IN\n\nThe ambassador of Voth. (He will say that he is early.)\nḌoris Garĩ, Upper Steps. A bridge.\nThe Goldsmiths. All of them.\nThe astronomer, if he comes. He will have forgotten.",
+			"NOT TO BE LET IN\n\nThe other Garĩ.\nWhoever says that he is expected.\nThe duck."], "It is a small clear hand with no pity in it. I looked for myself in both lists. Under the second somebody has written in pencil: “Pledges? Ask.”", {"hand": true}],
+		"rest": ["the two black stones", "The litter is set down on these when he is carried out this way. In the top of each there is a dip for the pole, and it has been cut deeper twice. I took the measure of both cuttings. One should not be able to read such a thing in a stone, and I am sorry that I can."],
+		"tree": ["the tree on the terrace", "The paving goes out from it in rings, red and pale, as if the tree had been dropped into the terrace from a height. The people who have been in come and stand here afterwards. They do not say anything. They look at the tree as if it had asked them something."],
+	},
+	# ------------------------------------------------------------------ the hall of the decree
+	"decree": {
+		"floor": ["the white lines", "Two and seventy strings of white stone let into black, from the throne to the door. They part a little way ahead of me and close again behind, round a place where nobody is standing. I have seen water do that to a post."],
+		"stone": ["the place without a line", "A slab like its neighbours, only a little lower. Feet have done that, one pair a week. I have stood behind a pair of scales all my life and know what it is to be told to keep still. I stood beside it."],
+		"thread": ["the end of the thread", "One petition is heard in a week. Whoever asks holds up this end of a red thread, and the Sultan has the other for as long as it takes. Between the two are some fifty metres of it, up to the vault and down again. I asked whether he feels anything. Two of his people said no. The third was one of the bearers, and looked at his shoes."],
+		"scissors": ["the scissors", "They are the Vizier's. If the answer is no, the thread is cut, above the raised hand. They are oiled every Manḍē, and in this reign nobody has heard them close. Good steel, from Iziz; a hundred and forty quds, if it were not for the edge. The edge has gone. A blade wants using."],
+		"window": ["the wheel window", "It is not the window that one looks at, it is what it does to the floor. All day a wheel of coloured light goes over the lines from one side to the other. In the short days it stands so low that it climbs the throne, and then he has to receive in eight colours."],
+		"net": ["the net overhead", "Four and twenty metres up, the lines of the floor begin again, drawn together. I looked for the place where they cross, lost it, and began again, and when I looked down the usher had been standing beside me for some time. “Everybody does,” he said. “We allow for it.”"],
+		"ring": ["the ring of lamps", "Six and thirty dishes of oil on two hoops of bronze, straight over the stone. It is there so that whoever stands under it can be seen from both galleries. They will tell one that it is there so that one can see."],
+		"steps": ["the steps to the throne", "Black, and polished so well that one sees somebody coming up to meet one. Nobody goes up them. He is brought in from behind, on the level."],
+		"tails": ["the eight standards", "Eight poles, and black hair on them, one to an Order. An army carried them once. They have stood here for a hundred and ninety years, and in every one of those years the same family has got the moth out of them. It has become a rank."],
+		"throne": ["the throne", "The strings of the floor go on, up behind the seat, in gold. I counted them, as I count everything. There are two and seventy in the floor and three and seventy here. One of them comes from nowhere, then. I suppose that this is what is meant."],
+		"train": ["the gold behind the throne", "The train of a peacock, leaf on black lacquer, every barb by itself: nine years' work for two people. The gold in it would go into my purse. It is the nine years that one looks at. One of the feathers is a door, and one can tell which by the thumb marks."],
+		"back": ["the back of the gold", "Studs, rails, braces, bare lime. The gold is as thick as a hand. I do not say that against it. I have known gold for thirty years, and have never yet met any that went further down."],
+		"places": ["the western seats", "A cushion on black stone, one of a row. From this side one looks across at the present reign, which is red from the beam to the bar. The older officers sit on the other side.", "Sit down"],
+		"places.e": ["the eastern seats", "From here one has the first nine reigns before one: red above, all of it, and further along, below the height of a raised hand, black. One draws in one's feet.", "Sit down"],
+		"screens": ["the screens upstairs", "Lattices, eleven metres up, and nobody behind them, says the usher. The nobody has cushions, and coughs."],
+		"wager": ["the tray behind the screen", "A bowl of white beans for yes and a bowl of black ones for no, and in front what has been laid today. The black have not been paid out once in twenty-two years, and there are six of them on the tray. The bank is the Valide's. I should like to see her books."],
+		"wager.e": ["the other tray", "The same two bowls on this side. Here one bets on how long it will take. That is the better game, I was told. On the first question there has been no news for twenty-two years."],
+		"clerk": ["the record", ["THIRD MANḌĒ OF THE WINTER.\nXariyaṭ Phalem, lamp oil. That there be a lamp at the corner of her street.\nGranted.\n\nFOURTH MANḌĒ.\nThe street. That there be no lamp at the corner.\nGranted.",
+			"FIFTH MANḌĒ.\nḌoris Garĩ. A bridge, since her sister lives on the other side.\nGranted.\n\nSIXTH MANḌĒ.\nThe sister.\nGranted before she had begun."],
+			"The clerk writes a round hand, and after every “granted” there is a very small blot.", {"hand": true}],
+		"tongues": ["the interpreter's sheet", ["THE SULTAN HAS HEARD YOU.\n\nTo Voth: add “with pleasure”.\nTo the Iron Republic: leave out “heard”.\nTo the Islanders: to be sung.\nTo the Beast Riders: say it to the animal.\nTo Yuni: say it twice. They will think that the first was a figure of speech.\nTo Longsong: they know. Bow."],
+			"Seven years at the desk have gone into that, I should say, and one war that did not happen."],
+		"hanks": ["a hank of red thread", "thread", 1, "Madder, nine baths of it. One is strung in a week, and what hangs here is enough for years and years. On the wall there is room for seven. The two departments cannot have spoken."],
+		"first": ["the first thread", "It has a niche of black stone to itself. On the first day there was one petitioner, they say, an old woman, and she would not come any nearer, for she thought that a throne must be hot. So somebody gave her the end of a thread to hold. That is all there was to it. There are nine books on the subject."],
+		"ladder": ["the ladder", "It stands where the last thread hangs. Once a week somebody goes up with the new one and ties it to the beam, and comes down, and looks at the wall that is left. The rungs are worn. The top one is not."],
+		"mirrors": ["the three mirrors", "Three glasses side by side, for one is not enough. He is dressed before them by four people and a stool. The one on the left has been turned out by a finger's breadth, so that from the middle he does not see all three at once."],
+		"coats": ["the coats", "Two coats, and each of them hangs on four pegs. I have had tents through my hands with less in them. The linings have been mended by somebody who loved the work, or the man. From a lining one can never tell which."],
+		"clock": ["the water clock", "It drips, and when the float is at the mark the gong is struck and the doors are opened. Sometimes at one o'clock the petition is not finished. Then somebody holds a finger under the drip. It is in the duties of the post."],
+		"reign.one": ["the first reign", "Seventeen years, and not one thread cut. He had come over the pass and had a whole valley to give away. It is easy to be open-handed with what one has only just got."],
+		"reign.two": ["the second reign", "Not three years, and a thread here and a thread there. The second had nothing left to give. People notice that sooner than one would think. We see it in the shop: first they stop coming in, and then they stop greeting."],
+		"reign.nine": ["the ninth reign", "Twenty years, hung as close as they will go, and nearly every one of them cut off at the height of a raised hand. Nobody has ever listened to more people. It has been called the just reign, and also the long one."],
+		"reign.ten": ["the tenth reign", "Three years and a half, and the threads far apart. This one was carried in, they say, and heard whoever had brought a story. At the end there is a gap of some weeks. After it the knots are another person's."],
+		"reign.twelve": ["the white thread", "Between the red ones hangs a white one. One Manḍē the twelfth Sultan came down, took the end out of somebody's hand, and stood on the stone, for as long as a petition takes, before an empty throne. What was asked is not in the record. The thread is whole from top to bottom. I should like to know who decided that."],
+		"reign.now": ["the present reign", "Twenty-two years. From across the hall it is a red wall. Close to, one sees what it is: every single thing that anybody has asked for. I have known three houses go that way. They were the nicest people."],
+		"reign.chalk": ["the sums in chalk", "On the bare wall after the last thread somebody has worked out in a small tired hand how much wall there is, and how many threads go into a year. It comes to seven years. They are marked off, one after the other, and each is a little wider than the one before. That is not arithmetic. I have done it myself, for customers."],
+		"@Draw a finger along the threads": ["the threads", "It goes along the wall like wind through barley, and it has a sound. I would not have thought that anything a state owes could be in tune."],
+		"@Take the end of the thread": ["the end of the thread", "It weighs nothing. Somewhere up in the vault a small wheel turned, and at the other end somebody, or a chair, had noticed."],
+		"@Put an ear to it": ["the small end of something"],
+		"@Strike the gong": ["the gong of the hours", "Far off three doors were opened that should not have been, and after a while shut again, by people who hoped that it had been somebody else."],
+	},
+	# ------------------------------------------------------------------ where one waits
+	"waiting": {
+		"dial": ["the dial", ["(Lines of brass in the lime, a finger apart. A line for every hour, and on each a bead for every hour since noon. Across them the days: the longest below, the shortest above, and the straight one between them.)\n\n(By the door, in pencil, very small:)\n\nWe came at one."],
+			"A ball of brass hangs in the arch behind one, and its shadow goes over the wall by these. So everybody in the loggia is told, by the house itself, and with great exactness, how long they have been here."],
+		"columns": ["the twisted columns", "Sixteen ropes of one pale stone, turned to the left and to the right by turns, so that no two neighbours lean the same way. One begins to follow them with the eye, and is at the end, and begins again. It passes a quarter of an hour. I believe that they were ordered by the quarter of an hour."],
+		"hearth": ["the fire in the tent", "The family came in with this tent, and the fire in it has not been out since. That makes a hundred and ninety-four years, and one person sitting up with it on every night of them. I worked out the wages. Then I worked out the wood, to have something smaller to write down."],
+		"saddle": ["the saddle", "For the first Sultan this was the throne. There was no other. Nobody sits there; the felt has kept the shape of him, and it was not a large shape."],
+		"ring": ["the ring of the roof", "Ninety-six poles meet in a ring of bent wood with the sky in it. I began to count the sticks that cross it. “Whoever counts them lets the smoke out before the count is done,” an old woman told me. I had got to nineteen. My eyes were running."],
+		"salsabil": ["the water on the scales", "It comes down a slab cut in scales, so that it chatters, and the merchants have their places on either side. One can agree on a price here two paces from one's rival. It was the Spicers who paid for the slab."],
+		"tiles": ["the gardens in gold", "Below the niches the wall is one garden behind another, gold on green, and every door in every garden stands open. It is the room for people who have come to sell. They have a long time to look at it, and it has been found that they come down by about a tenth."],
+		"jars": ["the blue and white", "Nobody has counted them twice and got the same. I did it once, and wrote it down, and I shall not do it again."],
+		"visitors": ["the visitors' cards", ["XIYŪGO XĀI, of the Miners.  To speak about the lower gallery.\nXIYŪGO XĀI.  To speak about the lower gallery. The second time.\n\nTHE AMBASSADOR OF VOTH.  With compliments.\n(On the back, in another hand: He counted the spoons.)\n\nA lady.  No card. Left a glove.",
+			"THE GOLDEN TEARS, merchants.  To ask after an account.\nTHE GOLDEN TEARS, merchants.  To ask after an account.\nTHE GOLDEN TEARS.  An account.\nTHE HOUSE OF PLEDGES, by the harbour steps.  To wait upon the Grand Vizier, at his wish."],
+			"The last one is ours. It is dated from the spring before last. Nobody at home told me that anybody had been here before me."],
+		"panes": ["the coloured light", "The room has no colour in it but what the sun brings in by the glass. From two o'clock it goes over the south wall, and by five it has come to the east one. It is the best room in the house. I have never been so well entertained by being kept waiting, and I have noticed that I am being entertained."],
+		"fountain": ["the still fountain", "The water hardly moves, and whatever comes in by the window lies on it as well. A petal had come in, too. Three of us watched it go round. When it reached the edge, the man on my left let out his breath."],
+		"bells": ["the board of bells", "Ring one", "Nine bells, and on each a tongue of its own stuff, felt, velvet, rope, leather, so that in the dark an usher knows by the hand which room it is. I pulled the leather one. Two rooms away somebody said “At once, Excellency,” to nobody."],
+		"rules": ["what the ushers know", ["Whoever is angry gets the Tile Room. It is the water.\n\nWhoever is important gets the Glass Room, and is told that it is seldom opened.\n\nWhoever is really important is not told anything. They are given a chair.\n\nWhoever weeps gets the tent. Do not speak to them. See to the fire.",
+			"Nobody is told how long.\n\nShould anybody ask, it is always “directly”.\n\nWhoever comes in a brown coat with a pencil may go everywhere. Count things afterwards."],
+			"The coat was my father-in-law's. I had thought that it looked like nothing in particular."],
+		"silver": ["the silver book", ["Spoons, 1,212.\nSpoons, 1,212.\nSpoons, 1,211. (Voth.)\nSpoons, 1,212. (Returned by the ambassador's servant, who asked us to say nothing.)\nSpoons, 1,213."],
+			"It is counted every night. I know plate, and I should put down the odd one as tin. It has come from somewhere, and been told it is silver, and it has a better polish than the rest."],
+	},
+	# ------------------------------------------------------------------ the hall of the two horns
+	"feast": {
+		"niches": ["the treaty cups", "One cup to a niche, with a lamp on either side, and a great deal of gold round it in which there is nothing. Each was drunk from once, when something was sworn. One of them is two bowls grown together, so that neither side could drink without the other. That treaty is still in force."],
+		"columns": ["the red columns", "Ten, of one stone, from the high plain, with their corners cut back in steps. They sent for masons from there to set them. The masons looked at the ceiling when it was up, and took off their caps, and did not say what they thought."],
+		"floor": ["the rings in the floor", "Something has fallen into the middle of the floor and the rings are still going out from it. They have corners. It is only stone, laid in stone. I walked round it all the same."],
+		"horns": ["the two horns", "Beaten copper, nine metres, resting on the gallery's rail and pointing at the high table. Whoever sits there feels them before hearing them. It is held to be an honour. Speeches here are short, and nobody has ever had to say that they should be."],
+		"cloth": ["the cloths on the rail", "Five cloths, from five valleys, hung out for the day. The weavers' marks are along the lower edge, where the guests do not see them and the servants do. One of the five is from Theodiga and very old, and hangs a little apart, as grandmothers do."],
+		"sun": ["the sun that is out", "A disc of black glass with all its light behind it. It is the sun as one has it here on most mornings in the season, with the giant before it. The only one that can be looked at, and everybody at the table does. The gold of the crown is leaf. The black is worth more: there is no other piece of that size."],
+		"chasm": ["the way down", "Beyond the arches there is nothing, and a good deal of it. The river goes down there with a noise like an audience. The rail is at the height of my belt. After the second toast the footmen stand in front of it, without being told, with their backs to the view."],
+		"gong": ["the servery's gong", "Strike it", "One stroke, and it means: clear away. I heard the whole passage draw in its breath. Then a head came round the door, looked at the table, looked at me, and said very kindly that they would count that as a practice."],
+		"count": ["the count of the table", ["TARSḌĒ.  FOR THE ENVOYS, 64 AT TABLE.\n\nOut: 64 pilaf. 64 birds. 64 sweets.\nBack: 31 pilaf. 2 birds. No sweets.\n\nOut: spoons, 128. Back: 127.\n(Voth.)"],
+			"What a house sends out is on the left, and what comes back to it is on the right. I have kept books like that for thirty years, only the other way round."],
+	},
+	# ------------------------------------------------------------------ the long passage
+	"spine": {
+		"window": ["the pale window", "Alabaster, in one sheet, and the afternoon comes through it like milk. This is the bright end. I turned over the little glass that I use for customers. They say that it is two minutes to the other, for anybody in no hurry, and that on the way it gets dark, and that nobody has ever been able to say where."],
+		"sultans": ["the five portraits", "Five Sultans over five benches, and each has been hung a little further into the dark than the last. The painter was the same for all of them. By the fifth one goes by the frame. I am told it is a good likeness."],
+		"crossing": ["the middle of the passage", "On one side the great hall, on the other the Sultan's own rooms, and the lime under my feet is no colour that I could give a name to. Here it is still light, I said to myself. I said it again some way further on, and then I noticed that I was holding my hand out in front of me."],
+		"dark": ["the dark end", "Here the lamps burn by day. I walked back twice to find the place where it stops being light. Everybody has tried. A scholar from Voth did it for nine days, with a candle in a box, and has it in print that it is near the middle, or a little before that, according to what one has on one's mind."],
+		"urn": ["the vessel in the hollow", "Alabaster, thin enough to see a hand through. Up to the middle they are empty, and beyond it each has a lamp inside. I looked into the last of the empty ones. Somebody has laid a wick ready."],
+	},
+	# ------------------------------------------------------------------ the wheel house
+	"wheel": {
+		"water": ["the black water", "Eight rooms stand round it, and in it, a long way down, hangs the dome. It is kept so still that people walk round it on their toes. I dropped nothing, and touched nothing, and all the same it moved when I breathed out."],
+		"plumb": ["the plumb on its cord", "Five and twenty metres of red cord, and a gilt weight a finger over the water. The masons left it to show that the house stands straight. It has not touched yet. It is a finger now, says the man with the lamps; it was a hand in his father's time. Cord stretches, I told him. He looked at the walls."],
+		"tree": ["the tree of birds", "Wind it", "Twenty birds on a golden tree, under a glass of its own. When it is wound each of them sings its line, one after the other, and then all twenty at once, and that is the end. Outside in the court there are some that do it for nothing. Those get the crumbs."],
+		"globe": ["the globe from Yuni", "A present from the Order at Yuni. It shows the world as the Ancients had it from above: all of the land, and no names. Visitors have begun to put them in, in pencil, in seven tongues, and somebody has rubbed them out again. One can still read the Xanadui, where we are. It says “here”."],
+		"egg": ["the egg in its cradle", "From the Lizardmen, whose raids are in the ledger two rooms away. It lies on warm sand, and there is somebody to turn it. Nobody has been able to say whether it was meant as a present or left here to be looked after. It has been twelve years. The sand is changed on Tarsḍē."],
+		"clock": ["the Ancients' clock", "It is right twice a day, like the others of its make, and there is a man who knows which two times they are and brings visitors in accordingly. I came at the wrong moment. He was very much embarrassed, on its behalf."],
+		"maps": ["the maps on the table", ["THE VALE OF XANADU, FROM THE PASS TO THE OUTLET\n\n(Along the northern edge, in red:)\nTo here in the third reign.\nTo here in the eighth.\n\n(Along the same edge, in pencil:)\nand back to here."],
+			"It is a good map. It has been folded so often in the same place that the river has come apart, and the ford with it. Whoever governs by this has had some trouble with that ford."],
+		"rehal": ["the book on the stand", ["OF THE BROKEN WHEEL\n\nThe Ancients hung it up there, that the Khan might have his dome in air. It turned. It turns now only as a dead leaf does. One sees it go over, every two hours and a half, and one spoke catches the light.\n\nEvery wheel that is turned down here is turned for that one. When the Song has once been sung whole, it will go round again.",
+			"(In the margin, in another hand:)\n\nHow is it to be known that it was whole?"],
+			"The margins of a holy book are the best of it. Whoever wrote that was fined, I am told, and then promoted."],
+		"tea": ["the tea copper", "Take a cup", "Green, from the scarp, with salt and butter in it, and hot enough to be offered to an enemy. They tell one that the Sultan does not drink tea. They tell one a great many things about what he does not eat and drink, unasked."],
+		"vines": ["the arbour", "Vines on cane, up the wall and over the ceiling, with panes of frosted glass behind them for a sky. It is a garden for days when he is not carried out to the other one. There are nine gardeners for the vines. There is one for the panes, and she has the harder work."],
+		"opal": ["the opals", "A stone to a niche, on black velvet, each with a light of its own. A fifth of what the Glaziers find is the Sultan's; the great one is the fifth of the best year there ever was. I have held opals for thirty years and have a way of not looking at them for too long. I had to use it."],
+		"fifth": ["the book of the Fifth", ["Weighed at Lāiṭwāl in the presence of both parties.\n\nThe Glaziers: that they have been fair.\nThe Sultan's man: that they have been fair.\nThe Glaziers: that he has been fair.\nThe Sultan's man: thanks.\n\nThat somebody should buy better scales: agreed by both."],
+			"In a good trade both sides cheat by the same amount and it comes out even. Here for sixty pages nobody has. I had not met with it before. I read it twice, like a novel."],
+		"dreams": ["the register of dreams", ["Brought from the Hall of Dreaming on the long isle, where the blue monks write them down at the bed's foot.\n\nThat he was a bowl, and was filled.\nThat she knew the end of the Song, and was asked for it, and had her mouth full.\nThat there was a room more than there had been.\nThat there was a room more.\nThat it was only water, and he was not wet."],
+			"The physicians set some store by it. There is a column for what became of the people. In that one somebody has written “well”, every time, in the same ink and at one sitting."],
+		"starlamp": ["the pierced lamp", "A globe of black silver, full of holes, with one flame in it. It throws the stars over the couches and the wheel among them, whole. In the sky it is broken. The people who lie here look at it on the ceiling for as long as it takes, and some of them turn on their side so as not to."],
+		"echo": ["the wall of flasks", "Flasks and lutes, cut out of thin plaster, and behind them nothing but air and a lamp. They drink the echo. I clapped my hands, and there was one clap. It is a peculiar thing to have said something and to be the only one who said it."],
+		"swords": ["the swords of the Violet Storm", "The order of the sword and the bow; they make no war, the Decree forbids it. They ride out and chase raids. These have been ground so often that they are a thumb narrower than they were. Nobody could show me the entry for the grinding. One of the monks said that it is what they do instead of singing."],
+		"scales": ["the great scales", "A beam five metres long. At the turn of the year he sits down in the one pan, and coin is poured into the other until he rises, and it goes to the poor of the town. I have stood in that queue. We used to say to each other: eat well, Sultan."],
+		"drawers": ["the drawers of the physicians", "The white lilies' own drawers, a label to each, and the labels turned in, so that nobody can learn what somebody has by watching which is opened.", [["lozenge", 3], ["linen", 1], ["bead", 1]]],
+		"hoist": ["the litter's hoist", "Try the gate", "A floor of cedar on four chains, for the litter with somebody in it. It was at the other end. I stood at the shaft and listened. It breathes a little, warm, with tallow in it, and a long way below someone was counting steps under their breath."],
+		"robes": ["the robes of state", "The room is all mirrors with doors, and in the presses hang the robes, crimson, by the metre. In a corner stands a fat red column that is much too fat. I put my hand on it, and it was warm; and somebody inside it, going up, said “Sorry.”"],
+	},
+	# ------------------------------------------------------------------ the sultan's own rooms
+	"sultan": {
+		"ring": ["the painted sky", "The passage round the well is a day long. It is dawn in the east and noon in the north, and here in the south it is night, all of it lime and pigment. He has himself carried round when he cannot sleep, always the same way about. The bearers call it a week's work."],
+		"day": ["his day", ["Is woken.\nIs asked whether he has slept.\nIs dressed.\nHears a petition (Manḍē).\nHears nothing (Ṭyūsḍē, behind the lattice).\nDines.\nIs asked whether he has dined.\nRests.\nIs carried in the garden, if dry.\nThe Feast (Sa'arḍē).\nIs undressed.\nIs left."],
+			"Twelve lines, and in ten of them something is done to him. I looked for the verb again when I had finished with the rest of the house, and it is still only the one: he hears."],
+		"litter": ["the litter", "Walnut, black lacquer, undyed silk and a roof of leather, to be carried by four. It is lighter than it looks, and has been made lighter three times. The poles are ash, two years old. There is a rack for the old ones behind the stable, and nobody goes near it with visitors."],
+		"peacock": ["the bronze peacock", "Bronze, its tail let down, and the head turned back, as if somebody had called it by its name. It has no colours at all. It is the one creature in the house that seems to have been asked."],
+		"hoist": ["the platform", "Try the gate", "This is the upper end of it. The chains go up over two wheels and down again into the dark. When it is let down with him the lamps in the passage underneath lean over a little. One of the winders told me that. He said that it was the draught, and then that it was not."],
+		"dice": ["the pair of dice", "Sit down at the small end", "The room is not square. It is built so that whoever sits at the one end is a giant and whoever sits at the other is a child. I took the small seat and threw a nine. It was the largest nine that I ever saw. He plays here with ambassadors. It is a well-known fact that he always loses."],
+		"quipu": ["the knotted wall", ["(Cords, some hundreds, on a rail to either side of the door. A knot is a sum; red, that it is owed. Nothing here is not red.)\n\n(On a tag of bone at the end of the last one:)\n\nHe asked me to stop.\nI said that I could stop tying."],
+			"I have the same thing at home, in a book, in ink. I had never thought what it would be to have it for curtains."],
+		"form": ["the robe for no day", "A robe hangs ready for every day of the year but one. The press for that one is empty and has a lamp in it. I asked which day it was. “He chooses it,” they said. “Later in the year.” They have said it every year for eleven years."],
+		"turbans": ["the turbans", "On their shelves, by weight. The great one is wound out of forty metres, on wire, and can be worn for an hour. The one at the end is grey, and is soft, and has been washed. It is at the height of his hand. All the others are at the height of somebody else's."],
+		"bed": ["the barge", "It lies on a floor of black and white stone that parts before the bow and closes again behind. Silk, cushions, gauze the colour of smoke. The sheets are changed every morning. They showed me the fold: it is eleven years old. The bed is without price, and I should say it is as good as new."],
+		"stars": ["the stars of one night", "Bits of glass let into the dome, one for each star that he had learnt the name of when he was a boy. There are not very many, and they are not the bright ones. I stood under them for a while and tried to think who had taught him, and whether that person is on any list that I have seen."],
+		"bath": ["the bath", "A pool in green stone, wide enough to turn him, and a chair on a crane. The seat has been padded, and padded again, each time by a better upholsterer. The brake is worked with the foot, and the pedal is bound in flannel, so that he shall not hear it."],
+		"plain": ["the plain room", "Whitewash. A cot that has been slept in, a stool, a bowl with a little milk in the bottom, a grey coat, a pair of slippers side by side. The window looks on the kitchen garden. It is on no plan, and I have been asked to put a figure on everything. Cot, eleven quds. Stool, two. I have not written it down."],
+	},
+	# ------------------------------------------------------------------ the divan and the library
+	"divan": {
+		"realm": ["the realm in stone", "Every hill is where it is, and the lake is a piece of black glass. Eight officers sit round it, and half of them have the country before them upside down. One of those has asked for it to be turned. It has been put to the vote every spring since: four and four."],
+		"seat": ["the empty seat", "He is always present, so there is always a seat. It is dusted before each sitting and looked at during it. I have sat across a counter from people who were speaking to somebody who was not there. They were all much more honest than the ones who came with a friend."],
+		"minutes": ["the minutes", ["ṬYŪSḌĒ\n\nPresent: eight. And His Majesty (seat).\n\nThe Treasury: that there is nothing.\nThe guard: that nothing will not do for the north road.\nThe Vizier: that nothing can be moved from the baths to the north road, but then there is nothing for the baths.\nThe Keeper of Waters: that there is enough.\nOn being asked of what: enough.\n\nResolved: a dinner."],
+			"There is a mark in the margin by the last line, made with a thumb nail. I think that it was the Vizier's. It goes through to the next sheet, and the next."],
+		"ear": ["the ear behind the lattice", "Listen", "A brass flower at the lattice, and one lies on carpets with one's head in it. Below in the empty room something ticked. It was my own pencil, which I had put down on the table an hour before and which was rolling, a little at a time, toward the lake."],
+		"heard": ["what has been heard", ["That it will not do.\nThat it will have to do.\nThat it will not do. (The same.)\nThat somebody should tell him.\nThat somebody has told him.\nThat he knows.\nThat he does not know that they know.\n(Here nothing for a page.)\nThat it will have to do."],
+			"There are four lattices with a lamp behind each, and the officers have never been told which is the one. Beside the couch lies a knitting needle. I do not think that the Sultan knits."],
+		"abacus": ["the counting frame", "Push a bead across", "Six metres of it, and two people to work it. I pushed one bead, on the lowest rod, a unit. Somewhere upstairs a chair was moved back. I pushed it home again. It is only a unit; but I know the sound of somebody who has the whole sum in his head."],
+		"wheelso": ["the wheel of what is so", "", "Two wheels of books, as high as the gallery. This one is for what is so. It goes round by itself for a good while, once one has leaned on it. The books in it are the smaller ones."],
+		"wheelsaid": ["the wheel of what is said", "", "This one is for what is said. It is heavier by about a third, and somebody has oiled it. A book that is taken out of the one and put back into the other is not a mistake, says the librarian. It is a finding."],
+		"song": ["the Song on the ceiling", ["(One line of letters, wound inward from the walls, forty times round the room and smaller at every turn. It breaks off where the light comes in, in the middle of a word.)"],
+			"They read it in the sounds, and what it means they have had to work out since. Some of it is quite certain: there was a dome, and a river, and a woman wailing. Then somebody came to the door, about some business, and after that there is no more. It is the only passage on which all the commentaries agree."],
+		"returned": ["the case that came back", ["RETURNED FROM LONGSONG, WITH THANKS\n\nThe Brothers have compared it with their own. They do not wish to say in how many places it differs.\n\nThey do not wish to say from what."],
+			"The case has been opened and shut again, and the seal set exactly on the place of the old one. In my trade that is done when something has been taken out. In theirs, says the librarian, it is done when something has been understood."],
+	},
+	# ------------------------------------------------------------------ the court of cups
+	"cups": {
+		"birds": ["the birds", "They are in the boughs and the cages are open. They were let out one summer, and stayed for the bowls. When the water is turned off for the scouring they begin on the tune by themselves, a little flat, and somebody always comes running to see who has turned it on."],
+		"bowl": ["a bowl on the stair", "Lay a finger on it", "Eighty-one bowls, each running over into the one below, and each with its note. I held my finger to one of them and it left the tune. It is astonishing how quickly one hears what is missing. I took the finger away, and it came in again as if nothing had been said."],
+		"stair": ["the stair of bowls", "Blue at the foot and white at the head. The big notes are at the top, where nobody can reach, and the gardeners' boys do the others with a finger, for a new tune, each standing on his own step. I asked who conducts. The water, they said. One only has to not be there at the right moment."],
+		"bells": ["the bells on springs", "Nine, with a colour under each, for the rooms of the wheel and one for the bed. They are six men and have learnt to hear in their sleep which one it is. The ninth has rung every night at the same hour for eleven years, twice, softly. It is not for anything. They ring back."],
+		"boots": ["the boots", "Seven pairs along the wall, brushed. The golden ones are on the table. They have never been on the ground; one can see that by the soles, which are painted with a small garden. “He can't see it either,” said the valet. “But he knows.”"],
+		"sheet": ["the chair under the sheet", "Somebody has put a sheet over this one, and has pinned it. By the shape there are horns. I lifted the corner far enough to see a tag: “Fellgangs. With thanks. Not to be shown until we know for what.”"],
+		"chair.voth_court_sun_throne": ["the chair from Voth", "Eight-sided, gilt, with a sun on top of it and a roof over the sun. They had to leave off a part of it to get it in. The ambassador comes by now and then and stands where one sees that it is the tallest."],
+		"chair.iziz_vassal_governor_throne": ["the chair from Iziz", "It is a very good chair, and of a kind that the Izani give to governors. The letter with it said that it was a chair for a king. Somebody here can read furniture. It stands a little further back than its fellows."],
+		"chair.br_court_quetzal_council_throne": ["the chair of the Beast Riders", "Mahogany and bone, and a crest of feathers that moves when one goes past. It came with a word of advice: not to put it where the wind can reach it, since it was made for people who are used to leaning."],
+		"chair.kimr_court_hawrog_skull_throne": ["the chair of the Kimr", "Two tusks, and the skull of an ox that must have been as large as a shed. A king of theirs has to have eaten the heart of it. The accompanying letter hopes that he will enjoy the chair, and says nothing more. It was read aloud here twice."],
+		"chair.korona_court_tepui_whistle_throne": ["the chair from Korona", "There are five pipes in the back, and no metal in it anywhere. Whoever leans back is played by the wind. They sent somebody with it to explain which way it has to face. He looked at the room, and at the windows, and went home without having unpacked."],
+		"chair.tabisti_court_ahedman_throne_divan": ["the chair of the Tabisti", "Elm and glazed tile under a high canopy, and broad enough for a conversation. It is the only one of them that he sat in. He is said to have got up again by himself, and the valets have a word for that day."],
+		"chair.ria_sovereign_throne": ["the chair from the crooked coast", "Every leg is of another length, and it stands. The coast that it comes from is all inlets, and they have never seen a floor that was level. It is wedged now, with three folded letters. All three are from them."],
+		"chair.vrivolci_hero_council_throne": ["the chair of the Free Giants", "There are two seats in it, one for a giant and one, high up at the side, for whoever speaks to him. They did not know what size a Sultan is. They had heard, they wrote, and had taken care."],
+		"chair.dv_throne_mepe": ["the chair from the seven gorges", "Seven kingdoms, and none of them is a day's walk long. This is the chair of one of the seven. The other six have asked, in six letters, whether it is the best of them."],
+		"chair.coyote_court_runnerbird_throne_bench": ["the bench of the Coyote people", "Wings of cut wood with turquoise in them, for a bird that hardly uses its own. It is a bench: a chief of theirs sits with somebody next to him. It has been put against the wall, so that the question does not arise."],
+		"chair.guari_court_bench_throne": ["the bench of the Guari", "Stone, and two owls with their arms folded. It took eleven men and a sledge, and the floor under it has been shored up from below. I have seen it from below, too. It is just over the table where the valets play cards."],
+		"chair.hykkousoi_court_nacre_throne": ["the chair of the Hykkousoi", "Mother of pearl, laid so fine that it seems wet. They were lords of a sea once, and one may sit in that chair and hear about it. There are nineteen pages. Nobody has thought of asking what became of the ships."],
+		"chair.yuni_court_hyperboloid_throne": ["the chair from Yuni", "It is all straight rods, and there is not a straight line to be seen in it. The Order had a demonstration sent along, with a string and two hoops. I tried it for a quarter of an hour. The usher tells me that everybody does, and that nobody has yet sat down."],
+		"chair.yonni_court_twin_throne": ["the double chair of the Yonni", "For two who rule together. The two seats look past each other, so that between them they see the whole room. It has been said here that this would be an improvement on eight officers. It was said quite low."],
+		"chair.islander_buffalo_horn_chief_stool": ["the stool of an island chief", "The smallest of the lot: a stool with horns, black from hands. He had it from his grandfather. The others were made to be given. He gave his own."],
+		"stool": ["the milking stool", "Eighteen kings heard of a man who will not stand if he can sit, and had the same idea. Sixteen of the chairs are here; two would not go through the door. In the middle is a milking stool, for company, and the light falls on that. One sits very well on it. One can see nothing but backs.", "Sit down"],
+	},
+	# ------------------------------------------------------------------ the physicians' garden
+	"upper": {
+		"water": ["the black water", "It lies a hand's breadth under my hand, and it is level, all the way along. He said that the path went uphill. So they put this beside it, to show him. He looked at it for some time, I am told, and said that the water went uphill as well."],
+		"bridge": ["the bridge", "Flat, and as wide as six people with something between them. For a garden where one man was meant to walk up and down by himself, somebody has thought a good way ahead."],
+		"prints": ["the footprints", "He came once, when the clay was wet. There are eight and seventy of them, a long heavy foot, turned out. By the thirtieth they come closer together. Nobody is allowed to rake here. I walked beside them as far as they go, and was careful, I do not know why, to keep in step."],
+		"chair": ["the marks of a chair", "Here the steps stop, and here are the four feet of a chair, pressed in deep. From this place one sees for the first time what lies at the end of the walk. He sat and looked at it. Then he was carried back."],
+		"trees": ["the sixteen cypresses", "They have been planted one at a time, each in the week in which there was a new Sultan. The oldest have their heads in the sun and the youngest has not. One can walk along them and read how long everybody stayed. The gap that one notices is between the ninth and the tenth."],
+		"line": ["the red line", "The gardener has laid out the next place with a string, as a good gardener does. It is red. He was given the end of it, he says, by somebody from the hall. He says it as he might tell one where he gets his dung."],
+		"hole": ["the seventeenth place", "Seven cuts of the spade to a side, the earth beside it under a cloth, and the moss set aside in squares, to be put back. It was dug in the first year. It always is, so that nobody has to be seen digging. The gardener has been told that it is for a lemon tree."],
+		"pot": ["the tree in the pot", "It stands behind the corner of the tower, where one does not see it from the path: a cypress, as high as my shoulder. It has been repotted lately. It is doing very well. He asked me not to put that down."],
+		"fall": ["the wall of water", "It comes down a black stone without a sound. The stone has been leaned back a little further, and then a little further, until nothing more was to be heard. What he had asked for was to have it stopped. Everybody here is very proud of the stone."],
+		"blue": ["the blue border", "Blue things, all along, since blue is good for the breath. In front of each stands a pin with beads on it, and they are not a price. I went by six of them before I understood that. I am not used to a row of things with little numbers that is not for sale."],
+		"dose": ["the last pin", ["(On every pin in the border as many beads as one may take drops: three, six, two. On the last of them one, and that one is red.)"],
+			"It has no name on it. I asked the gardener what the plant was. “That's not from the physicians,” he said. “It was here before.” There is a very low rail round it, of the kind that one puts round a child's bed."],
+		"pears": ["the pear trees", "Trained flat, five arms to a tree, like candlesticks. Nothing ripens in this shade. The physicians think well of that: fruit on the bough is good for the eye, and off it, for him, it is not good. They have eleven sorts."],
+		"count": ["the rods of beads", ["(Ten rods with ten beads on each. A bead is one time up the path and down again, and all hundred are the cure. Ninety-nine beads are at the left. One is at the right.)"],
+			"The one was moved on the day on which the frame was hung up, by the carpenter, to show how it is done."],
+		"bronzes": ["the bronzes along the water", "On low stones along the walk, in bronze, half as large again as life: a grape. An almond. A date, a fig, an egg, a small honey cake. They are what whoever has come so far has walked off. I have an idea that none of the physicians has ever been hungry."],
+		"cake": ["the silver cover", "Lift it", "A honey cake, still warm. It is put here every morning, at the far end, so that there should be something to walk to. Every evening it is gone, and he has been nowhere near. It is good cake. I put the cover back as it had been."],
+		"roar": ["the rail at the end", "Below lies the Chasm, and one hears her from here without seeing her. The physicians had this end walled off, because it might upset him. Then they had it opened again. On the days on which he was carried here he had been asking for it."],
+	},
+	# ------------------------------------------------------------------ the head of the waters
+	"tower": {
+		"lamp": ["the lamp in the niche", "Lamps stand in niches like this all through the old walls, and all of them are lit. This one is not. It is one of the lamp room's: dark glass, a bronze foot, and on the foot, scratched with a nail, 417. The wick is new, and there is oil in it to the brim.", {"till": "lamp:taken"}],
+		"gate": ["the two black doors", "Tarred, nailed, and they do not quite meet. The whole light in here is what comes in between them. The town calls it the back door and does not use the street. In here it is the Gate of Going Out. In a hundred and ninety-four years it has been opened sixteen times."],
+		"seals": ["the seals on the doors", ["(Across the joint, one under the other, sixteen seals of black wax as broad as a hand. Fifteen are broken down the middle. The last is whole.)"],
+			"Each was laid over the joint when the doors had been shut behind somebody, and the next one to go out breaks them all. That is how it is known who it was. I put out my thumb, as I do, to try the wax, and took it back."],
+		"sill": ["the threshold", "Every sill in this palace has a hollow in it, some as deep as a plate. This one has an edge that one could cut bread on. I have stepped over it in my mind several times since."],
+		"pipes": ["the lead pipes", "Eight of them, as thick as a leg, wet with cold, and round each as many rings as it has a number. Everything that runs, falls or boils in the house goes past here. One has to stand still, in this room of all rooms, to hear how much of it there is."],
+		"bier": ["what they are carried on", "Oak, leather straps, eight handles. It has been let out twice; the new wood is paler. I sat on the end of it, since there is nowhere else, and got up again. Somebody had aired the blanket.", "Sit down"],
+		"shoes": ["the shoes along the wall", "Eight pairs, of felt, so that nothing is heard. They are of eight sizes. That is, they belong to somebody. There are eight men in this house who know that their shoes stand here, and who have their dinner with the others."],
+		"stairs": ["the broad stairs", "Broad and low, for eight people and what they carry. Nobody could miss a step on them in the dark. On every other stair in the palace they have thought of who goes up."],
+		"pipes.organ": ["the pipes", "Two hundred and thirty of them, lead, black, in ranks to the ceiling. When the tank goes over they all breathe out together. It is not music, says the Keeper. It is what is left when one has taken away everything that people put in. I noticed that I had taken my hat off."],
+		"stone": ["the walls of stone", "Marble, sawn a finger thick, so that the day comes through it. I put my hand against it from inside and saw the bones. From the town one sees nothing of this at all but a row of pale squares. We had always taken it for a store room."],
+		"tank": ["the tank", "It fills for a minute, goes over by itself, and is empty in half of one. Nobody does anything. Far off in the court a fountain stands up, and a thousand people stop in the middle of a word. The Keeper was drinking tea. She had not looked round."],
+		"wheels": ["the eight wheels", "One to a colour, and nothing written on any of them. Whoever turns one has done something to somebody a long way off, and it takes a minute before anybody cries out. I have a signature at home that works in the same way."],
+		"book": ["the Keeper's book", ["(Hand after hand, back to the first, and every one of them a woman's. The newest:)\n\nIn from the river, 300. Out by the town pipe, 275. Down the drain, 25. It comes out even, and I have told nobody that it does.\n\nThe Vizier's clerk was here. He wished to know what it would cost to have less.",
+			"(And an older one, further back:)\n\nThe gate was opened below at the second hour. I shut the violet one, so that there should be no noise. Afterwards a little girl sat out there on the step until it was dark. Let her down some bread on a string, through the slit. She called up to ask whether it opens from outside."],
+			"It has a very long ribbon in it. I read on until somebody coughed.", {"hand": true}],
+		"basin": ["the basin", "The upper half of the egg is lime and the lower is water, and one stands on the rim between, with a dome over one's head and another under one's feet. Nobody speaks loud in here. She says that the sky in it is a finger deeper than the other."],
+		"noon": ["the wire in the wall", "The sun comes in by the eye in the crown and goes round the wall, and a wire of bronze marks how far down it gets. On the longest day it comes as far as the walk, and stands there for as long as it takes to say so. It has never yet touched the water. The Keeper goes up every year to see that it does not."],
+		"rods": ["the eight rods", "Bronze, and they go down to eight mouths, each as deep as somebody has thought that it mattered. When the water sinks they fall dry one after the other. I went along them with my pencil. The Roar goes first, then the fountain's breath, then the water that the physicians ordered. The last of all is the servants' tap."],
+		"marks": ["the marks on the wall", ["(Eight rods, a ring on each at the height of its mouth. From the highest:)\n\nthe Roar\nthe Breath\nthe Still Water\nthe Turning\nthe first garden\nthe Dome's shadow\nthe Lamps\nours"],
+			"So it has been settled in advance who is to go without first. Upstairs they have asked what the rings mean, and have been told: rings."],
+		"@Turn the crimson wheel": ["the crimson wheel"],
+		"@Turn the gold wheel": ["the gold wheel"],
+		"@Turn the saffron wheel": ["the saffron wheel"],
+		"@Turn the green wheel": ["the green wheel"],
+		"@Turn the turquoise wheel": ["the turquoise wheel"],
+		"@Turn the blue wheel": ["the blue wheel"],
+		"@Turn the violet wheel": ["the violet wheel"],
+		"@Turn the white wheel": ["the white wheel"],
+	},
+}
+
+
+# ------------------------------------------------------------------ how a zone's things and its words come together
+static var here := {}          # zone -> what its builder has put there (z.thing). cd_things.gd fills it before anybody asks
+
+
+static func table(zone: String) -> Dictionary:
+	for t: Dictionary in [W, House.W, State.W, Ground.W]:
+		if t.has(zone):
+			return t[zone]
+	return {}
+
+
+## what is said of one of a zone's things: by its id, with or without the zone's name before it, or by the id its whole family has
+static func entry(zone: String, id: String) -> Array:
+	var t := table(zone)
+	for k: String in [id.trim_prefix(zone + "."), id]:
+		if t.has(k):
+			return t[k]
+		var fam := k.rstrip("0123456789")
+		if fam != k and t.has(fam + "#"):
+			return t[fam + "#"]
+	return []
+
+
+## the options at the end of an entry
+static func more(q: Array) -> Dictionary:
+	return q[-1] if not q.is_empty() and q[-1] is Dictionary else {}
+
+
+## a kind of things that sounds right behind "Look at", "Take": the names have their articles with them already
+static func of(zone: String) -> Array:
+	var out: Array = []
+	for t: Dictionary in here.get(zone, []):
+		if not str(t["kind"]) in ["look", "read"]:
+			continue
+		var q := entry(zone, str(t["id"]))
+		if q.is_empty():
+			continue
+		var o := {"kind": t["kind"], "id": t["id"], "name": q[0], "p": t["p"], "reach": float(t.get("reach", 2.6)), "say": ("Read " if t["kind"] == "read" else "Look at ") + str(q[0])}
+		if q[1] is Array:
+			o["pages"] = q[1]
+			if q.size() > 2 and q[2] is String:
+				o["note"] = q[2]
+		else:
+			o["text"] = q[1]
+		o.merge(more(q), true)
+		out.append(o)
+	return out
+
+
+## what one of the builders' own uses is called, and what is thought of it: by its prompt, or by the thing that stands where it is
+static func hint(zone: String, prompt: String, at := Vector3.INF) -> Dictionary:
+	var t := table(zone)
+	var q: Array = t.get("@" + prompt, [])
+	var out := {}
+	var near := 0.75
+	for th: Dictionary in here.get(zone, []):
+		var d := at.distance_to(th["p"])
+		if str(th["kind"]) in ["use", "sit"] and d < near and not th.get("act") is Callable:
+			var e := entry(zone, str(th["id"]))
+			if not e.is_empty() and str(th["kind"]) == "use":
+				near = d
+				out = {"id": th["id"], "name": e[0]}
+				if e.size() > 2 and e[2] is String and e[2] != "":
+					out["text"] = e[2]
+				out.merge(more(e))
+	if not q.is_empty():
+		out["name"] = q[0]
+		if q.size() > 1 and q[1] is String:
+			out["text"] = q[1]
+		out.merge(more(q), true)
+	return out
