@@ -27,6 +27,8 @@ const WAY_CLIMB := [
 	[40.5, -1.3, 9.115], [49.1, -1.3, 12.061], [48.9, 1.9, 12.061], [47.0, 2.5, NAN], [40.6, 2.6, 15.181], [31.0, 2.7, 18.3],
 	[12.0, 2.9, 18.3], [5.0, 4.3, 18.3], [0.0, 6.4, 18.3],
 ]
+## the two workshops beside the rill have the ground for a floor and stand open in front: their walls in the piece's frame, [x0, x1, z0, z1]
+const WORKSHOPS := {"er.lot.52": [-4.5, 4.5, -3.5, 3.5], "er.lot.55": [-8.0, 8.0, -5.3, 1.7]}
 ## the plan before 2026-12-25: the way end on to its slope, the rill's line, the quays' seat
 const OLD_WAY := {"x": 0.0, "z": 255.0, "ry": PI / 2.0, "y": -495.75}
 const OLD_RILL := [[285.0, 310.0], [255.0, 210.0], [220.0, 100.0], [200.0, 0.0], [192.0, -125.0]]
@@ -344,6 +346,25 @@ func _check_rill() -> void:
 	var walks := _tris("RillWalks", scene.get("town_root"))
 	var on := _over_lots(walks)
 	ok("nor do its walks lie over one", walks.size() > 0 and on.is_empty(), "%d triangles, over %s" % [walks.size() / 3, str(on.keys())])
+	for id: String in WORKSHOPS.keys():
+		var L: Dictionary = lots[id]
+		var R: Array = WORKSHOPS[id]
+		var lo := INF
+		var hi := -INF
+		for i in range(9):
+			for j in range(9):
+				var g := _ground_at(_world(L, lerpf(float(R[0]), float(R[1]), i / 8.0), lerpf(float(R[2]), float(R[3]), j / 8.0))) - float(L["y"])
+				lo = minf(lo, g)
+				hi = maxf(hi, g)
+		ok("%s %s stands clear on its yard" % [id, str(L["key"])], lo > -0.1 and hi < 0.13, "the ground %.2f to %.2f m over its floor" % [lo, hi])
+	# from the street over the rill to the smithy's gate (the 3 m gap in the middle of its yard's fence; the town collides the
+	# building itself as one box, 0.92 of its footprint, as every ordinary lot), which is no step up or down from the path
+	var sm: Dictionary = lots["er.lot.52"]
+	var to_gate: Array = [_world(sm, 0.0, 26.5), _world(sm, 0.0, 15.0), _world(sm, 0.0, 8.2)]
+	jobs.append({"label": "the player walks over the rill to the smithy's gate", "pts": to_gate, "y": [NAN, NAN, float(sm["y"])]})
+	var from_gate := to_gate.duplicate()
+	from_gate.reverse()
+	jobs.append({"label": "and back from it to the street", "pts": from_gate, "y": [NAN, NAN, NAN]})
 	# what stands in it: the works' stations and hero props
 	var W := Plan.new()
 	W.add(T)

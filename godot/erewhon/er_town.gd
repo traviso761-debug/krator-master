@@ -192,7 +192,7 @@ func _plan_lots() -> Array:
 		var L: Dictionary = L_v
 		var k: String = str(L.get("key", ""))
 		if L.has("seat"):
-			L["y"] = float(L["seat"])       # set by the plan: a piece between two grounds (the golden way, its gate)
+			L["y"] = float(L["seat"])       # set by the plan: a piece on ground made for it (the golden way, its gate, the smithy)
 		elif k == XaShore.QUAY:
 			L["y"] = XaShore.quay_y(LAKE_Y)
 		elif k in ["xa_harbour_quay", "xa_ghat"]:

@@ -103,7 +103,7 @@ function placeLot(spec, force = false) {
     d: dm.d,
     h: dm.h,
     people: spec.people !== undefined ? spec.people : 6,
-    // a lot whose floors must meet two grounds is set at a height of its own (er_town.gd _plan_lots): any other is set down
+    // a lot whose floors must meet the ground made for it is set at a height of its own (er_town.gd _plan_lots): any other is set down
     // on the lowest ground under it when the town is built, whatever its y says here
     ...(spec.seat !== undefined ? { seat: spec.seat } : {}),
   });
@@ -219,7 +219,8 @@ placeLot({ kit: 'xanadu', key: 'xa_shops', cls: 'shop', civic: false, x: 102, z:
 placeLot({ kit: 'xanadu', key: 'xa_granary', cls: 'trade', civic: true, x: -162, z: 18, ry: 0, people: 4 });
 placeLot({ kit: 'xanadu', key: 'xa_granary', cls: 'trade', civic: true, x: 158, z: -36, ry: 0, people: 4 });
 placeLot({ kit: 'xanadu', key: 'xa_smithy', cls: 'trade', civic: false, x: -195, z: -36, ry: 0, people: 5 });
-placeLot({ kit: 'xanadu', key: 'xa_smithy', cls: 'trade', civic: false, x: 196, z: -36, ry: 0, people: 5 });
+// (its yard is level under it, bake_erewhon_ground.py YARDS -513.5: not set down on the slope beside it)
+placeLot({ kit: 'xanadu', key: 'xa_smithy', cls: 'trade', civic: false, x: 196, z: -36, ry: 0, people: 5, seat: -513.55 });
 placeLot({ kit: 'xanadu', key: 'xa_dye_works', cls: 'trade', civic: false, x: 222, z: -4, ry: 0, people: 6 });
 placeLot({ kit: 'xanadu', key: 'xa_loom_house', cls: 'trade', civic: false, x: 166, z: 22, ry: Math.PI / 2, people: 6 });
 placeLot({ kit: 'xanadu', key: 'xa_reeling_house', cls: 'trade', civic: false, x: 215, z: 62, ry: 0, people: 6 });
@@ -282,10 +283,11 @@ ways.push(
   // the Grand Avenue again, from the Golden Way's balcony over the Citadel's terrace to the palace plaza
   { cls: 'avenue', w: 14.0, pts: [[0, 249], [0, 315]] },
   // footpaths over the Alph's rill, each to a door or a house beyond it (the town bridges every way that crosses the rill):
-  // the caves path to the east quarter's upper houses, the caves path to the tea factory, the boulevard to the smithy
+  // the caves path to the east quarter's upper houses, the caves path to the tea factory, the boulevard to the gate in the
+  // middle of the smithy's fence
   { cls: 'side', w: 3.0, pts: [[234.2, 226], [252, 227.2], [278, 227.2], [292.5, 223.2]] },
   { cls: 'side', w: 3.0, pts: [[171.5, 118.5], [203, 124.8], [229, 112.4], [240, 112]] },
-  { cls: 'side', w: 3.0, pts: [[197.6, -8.3], [197.6, -25.6]] },
+  { cls: 'side', w: 3.0, pts: [[196, -8.3], [196, -25.6]] },
 );
 
 // Add garden plots / courtyard monuments outside Citadel/temple

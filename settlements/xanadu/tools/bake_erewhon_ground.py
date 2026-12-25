@@ -74,6 +74,14 @@ ALPH_UNDER = 0.28       # its water under the ground it runs through
 ALPH_FALL = 0.0015      # and falling at least this much a metre
 ALPH_WALK = (2.45, 3.9) # the stone walk either side of it, from the water's edge outward (godot/erewhon/er_rill.gd draws it)
 
+# ------------------------------------------------------------------------------------------------ the two workshops beside it
+# The smithy (er.lot.52) and the reeling house (er.lot.55) stand open in front and have the ground for a floor. The town sets a
+# lot down on its lowest corner, which on this slope leaves the lawn over its uphill side (1.4 m at the smithy's front), so these
+# two have level yards: x0, x1, z0, z1, height. The bonded warehouse stands under the smithy's west corners, whose ground is
+# left alone: lay_erewhon.js gives the smithy its seat.
+YARDS = [(187.0, 205.0, -44.0, -29.0, -513.5), (203.0, 229.0, 51.0, 69.0, -507.45)]
+YARD_BANK = 0.5         # their banks, metres a metre
+
 
 def smoothstep(edge0, edge1, x):
     t = np.clip((x - edge0) / (edge1 - edge0), 0.0, 1.0)
@@ -332,6 +340,11 @@ def sculpt_ground(X, Z, ras, fallback_E):
     lat = lat + (1.0 - smoothstep(48.0, 64.0, ax) - lat) * smoothstep(180.0, 196.0, Z)
     lat = np.where(Z > 224.0, (ax < 50.0) * 1.0, lat)                  # beside the way its wing walls hold the banks
     h = np.where(Z < 246.0, h + (front - h) * lat * smoothstep(150.0, 166.0, Z), h)
+
+    # 4b) The two workshops' yards (YARDS above), level, a bank round each
+    for x0, x1, z0, z1, y in YARDS:
+        off = np.hypot(np.maximum(np.maximum(x0 - X, X - x1), 0.0), np.maximum(np.maximum(z0 - Z, Z - z1), 0.0))
+        h = np.where(off < 12.0, np.clip(h, y - YARD_BANK * off, y + YARD_BANK * off), h)
 
     # 5) Caves of Ice Karst Ravine (x ~ 280, z ~ 290..380), where the Alph rises (its channel: alph())
     ice_d = np.hypot((X - 285.0) / 52.0, (Z - 325.0) / 55.0)
