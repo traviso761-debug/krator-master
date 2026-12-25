@@ -165,6 +165,38 @@ func _test_0_stored_pcs_match_their_specs() -> void:
 	ok("A saved PC copy older than its spec's rev is replaced on load (%d revised PCs)" % revised.size(),
 		not revised.is_empty() and not_replaced.is_empty(), "kept stale: " + ", ".join(not_replaced))
 
+	# what the roster says of a body is what is drawn, a 0 too (2026-12-25: Kiri and Kamal, 0, stood at their outfits' weight);
+	# and in a copy that lost its 0 it is 0 again: one saved before that day, or one whose slider the creator put back to 0
+	var off := PackedStringArray()
+	var off_copy := PackedStringArray()
+	var at_stake := PackedStringArray()        # (a 0 of the roster's where the outfit has a value: without any, this checks nothing)
+	for spec: Dictionary in specs:
+		var kit := PlayerAvatar.get_kit_dict("mpfb_female" if String(spec["gender"]) == "female" else "mpfb_male")
+		var says: Dictionary = spec["morph"]
+		var drawn: Dictionary = PlayerAvatar.build_kchar_record(spec, kit)["morph"]
+		var lost := spec.duplicate(true)
+		lost["id"] = "a_copy"
+		for k: String in says:
+			if float(says[k]) == 0.0:
+				(lost["morph"] as Dictionary).erase(k)
+		(lost["morph"] as Dictionary).erase("weight")
+		var drawn_copy: Dictionary = PlayerAvatar.build_kchar_record(lost, kit)["morph"]
+		var own := KChar.blank(kit)
+		KratorCharStudioData.apply_outfit_set_overrides(own, PlayerAvatar.get_people_dict(String(spec["culture"])), String(kit.get("body", "")), String(spec["tier"]))
+		var own_m: Dictionary = own["morph"] if own.get("morph") is Dictionary else {}
+		for k: String in says:
+			var want := float(says[k])
+			if not is_equal_approx(float(drawn.get(k, 0.0)), want):
+				off.append("%s %s %.2f for %.2f" % [spec["id"], k, float(drawn.get(k, 0.0)), want])
+			if k == "weight" or want == 0.0:
+				if float(drawn_copy.get(k, 0.0)) != 0.0:
+					off_copy.append("%s %s %.2f for 0" % [spec["id"], k, float(drawn_copy[k])])
+				if want == 0.0 and float(own_m.get(k, 0.0)) != 0.0:
+					at_stake.append("%s %s %.2f" % [spec["id"], k, float(own_m[k])])
+	ok("Every Recruitable PC is drawn with the roster's own shape values, a 0 too (%s in the outfits)" % ", ".join(at_stake),
+		off.is_empty() and not at_stake.is_empty(), "; ".join(off))
+	ok("In a copy that lost a 0, or whose slider went back to 0, it is 0", off_copy.is_empty(), "; ".join(off_copy))
+
 	# the owner's store, read only
 	var own_path := ProjectSettings.globalize_path(PlayerAvatar.DEFAULT_STORE_PATH)
 	if FileAccess.file_exists(own_path):

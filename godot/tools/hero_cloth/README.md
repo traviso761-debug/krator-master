@@ -91,8 +91,9 @@ far the back of the skirt still goes through itself (cm of cut a moment, seen or
 skirt gets the refit's folds back at that gait, and the log says so: of four bodies tried, the heavy woman at a run (53 cm, the refit 16, as kept 15).
 
 **The player characters have theirs** (2026-12-24): the 28 of `krator/player_avatar.gd` (`RECRUITABLE_PC_SPECS`), 34 to 56 s each by four processes on four
-slow cores, 284 MB in all. Six of them have the refit's folds at a run, where their own went through themselves (Ogadei 64 cm, the refit 18; Dawron 36, Kira 24,
-Kiri 29, Rigo 31, Howl Trickster Runner 35, the refit 15 to 18). `tests/hero/hero_folds_test.gd` fails when a character of the roster has none, so a new one, or an
+slow cores, 284 MB in all. Five of them have the refit's folds at a run, where their own went through themselves (Ogadei 64 cm, the refit 18; Dawron 36, Kira 24,
+Rigo 31, Howl Trickster Runner 35, the refit 15 to 18). Kiri's and Kamal's were made again on 2026-12-25 for the weight the roster gives them, 0: the game had
+drawn their outfits', 0.48 and 0.54. Slim, both keep their own folds at every gait. `tests/hero/hero_folds_test.gd` fails when a character of the roster has none, so a new one, or an
 old one with another build, wants these two lines:
 
 ```

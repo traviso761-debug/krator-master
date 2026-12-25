@@ -1244,9 +1244,16 @@ static func sanitize_preset(raw: Dictionary) -> Dictionary:
 			continue
 		var v = morph_in[k]
 		if v is float or v is int:
-			var fv := clampf(float(v), -1.0, 1.0)
-			if absf(fv) > 1e-4:
-				morph_out[ks] = snappedf(fv, 0.001)
+			morph_out[ks] = snappedf(clampf(float(v), -1.0, 1.0), 0.001)
+	# A 0 is a choice too. Left out, the outfit's own value stands in its place (build_kchar_record): Kiri and Kamal, 0 in the
+	# roster, were drawn at their outfits' weight, 0.48 and 0.54, until 2026-12-25. A copy saved before that lacks its 0, and so
+	# does one whose slider the creator put back to 0: what the roster names of a character and its preset leaves out is 0
+	if tier_check != "":
+		for spec: Dictionary in RECRUITABLE_PC_SPECS:
+			if String(spec["tier"]) == tier_check:
+				for k0: String in (spec["morph"] as Dictionary):
+					if not morph_out.has(k0):
+						morph_out[k0] = 0.0
 
 	var pid := String(raw.get("id", "")).strip_edges()
 	if pid == "":
