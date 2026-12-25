@@ -213,8 +213,9 @@ func setup(p_monastery: RefCounted, p_people_root: Node3D, day: int = 0, hour: f
 			(places_by_act[act_k] as Array).append(pl)
 	_build_seats()
 	# the kitchens (the econ's refectory store in the ward): where the cooks work
-	places_by_id["kitchens"] = {"id": "kitchens", "x": 36.0, "y": -7.5, "z": -62.0, "spots": [[30, -58, -7.5], [33, -56, -7.5], [36, -56, -7.5], [39, -56, -7.5], [42, -58, -7.5], [33, -66, -7.5], [39, -66, -7.5], [36, -60, -7.5], [33, -60, -7.5], [39, -60, -7.5], [36, -64, -7.5], [33, -63, -7.5], [39, -63, -7.5]]}
-	place_node["kitchens"] = nearest_node(Vector3(36.0, -7.5, -62.0))
+	# (on the ward's second terrace: at -7.5 they stood 3 to 6 m inside it, some of them in its bank)
+	places_by_id["kitchens"] = {"id": "kitchens", "x": 36.0, "y": -4.5, "z": -68.0, "spots": [[30, -66, -4.5], [33, -64, -4.5], [36, -64, -4.5], [39, -64, -4.5], [42, -66, -4.5], [33, -74, -4.5], [39, -74, -4.5], [36, -68, -4.5], [33, -68, -4.5], [39, -68, -4.5], [36, -72, -4.5], [33, -71, -4.5], [39, -71, -4.5]]}
+	place_node["kitchens"] = nearest_node(Vector3(36.0, -4.5, -68.0))
 	places_by_id["works-stall"] = {"id": "works-stall", "x": -136.0, "y": -7.5, "z": -126.0, "spots": [[-139, -123, -7.5], [-136, -122, -7.5], [-133, -123, -7.5], [-139, -129, -7.5], [-136, -130, -7.5], [-133, -129, -7.5], [-140, -126, -7.5], [-132, -126, -7.5]]}
 	place_node["works-stall"] = nearest_node(Vector3(-136.0, -7.5, -126.0))
 	for k in range(72):
@@ -282,17 +283,40 @@ func setup(p_monastery: RefCounted, p_people_root: Node3D, day: int = 0, hour: f
 	metrics["mat_sleepers"] = 0
 	metrics["housed_out"] = housed_out
 
-	if p_people_root != null:
-		crowd = KratorSimCrowdScript.new()
-		crowd.name = "MonasteryCrowd"
-		p_people_root.add_child(crowd)
-		_configure_pool()
+	setup_crowd(p_people_root)
 
 	now_min = day * 1440 + int(floor(fposmod(hour, 24.0) * 60.0))
 	for p_v: Variant in people:
 		(p_v as Dictionary)["fed_min"] = now_min - 60 - int((p_v as Dictionary)["idx"]) % 120
 	_snap_all()
 	return true
+
+
+## the drawn people, under `p_people_root` (none: a sim nobody sees). Apart from `setup`, which is plain data and may run on a
+## worker (xanadu/xa_longsong_mount.gd): these are rigged figures, the main thread's
+func setup_crowd(p_people_root: Node3D) -> void:
+	if p_people_root == null:
+		return
+	crowd = KratorSimCrowdScript.new()
+	crowd.name = "MonasteryCrowd"
+	p_people_root.add_child(crowd)
+	_configure_pool()
+
+
+## a load in someone's arms when the clock skips: set down where it was going, what that has no room for where it came from
+func _set_down(p: Dictionary) -> void:
+	var cg: Dictionary = p["cargo"]
+	var pt: Dictionary = p["port"]
+	if econ != null and not pt.is_empty():
+		for g: String in cg:
+			var left := float(cg[g])
+			for end: String in ["dst", "src"]:
+				left -= float(econ.call("put", str(pt[end]), g, left))
+			if left > 0.0:
+				var stk: Dictionary = ((econ.get("depots") as Dictionary)[str(pt["src"])] as Dictionary)["stock"]
+				stk[g] = float(stk.get(g, 0.0)) + left
+	p["port"] = {}
+	p["cargo"] = {}
 
 
 ## the econ this clock drives, and what it reads of the people
@@ -577,8 +601,14 @@ func nearest_node(v: Vector3) -> int:
 	return walk.nearest_level(v, 3.0)
 
 
-static func _kora_at(a: float) -> Vector3:
-	return Vector3(KORA_C.x + cos(a) * KORA_R.x, KORA_Y, KORA_C.y + sin(a) * KORA_R.y)
+## the kora's way at an angle, on the ground it goes over (it was one height all round: under the rises, over the dips)
+func _kora_at(a: float) -> Vector3:
+	var v := Vector3(KORA_C.x + cos(a) * KORA_R.x, KORA_Y, KORA_C.y + sin(a) * KORA_R.y)
+	var w: Vector3 = monastery.call("to_world", v)
+	var h := float(monastery.call("terrain_h", w.x, w.z))
+	if not is_nan(h):
+		v.y = h - float(monastery.get("y"))
+	return v
 
 
 func _kora_entry(seed: int) -> Array:
@@ -1180,8 +1210,7 @@ func _snap_all() -> void:
 	place_load.clear()
 	for p_v: Variant in people:
 		var p: Dictionary = p_v
-		p["port"] = {}
-		p["cargo"] = {}
+		_set_down(p)
 		p["meal_until"] = -1
 		_free_seat(p)
 		p["load_pid"] = ""

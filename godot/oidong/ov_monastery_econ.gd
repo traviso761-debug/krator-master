@@ -251,7 +251,7 @@ const DEPOT_DEFS := {
 	"printing_house": {"name": "The Printing House & Scriptorium", "kind": "workshop", "pos": Vector3(-152.0, -7.5, -134.0), "bay": Vector3(-136.0, -7.5, -134.0), "cap": 500.0,
 		# the presses print the sutras; the scribes copy the chronicles by hand, eighty hours a kilo
 		"lines": [["books_print", 14, "print_press", "hand", {"books": "sutras"}], ["books_scribe", 26, "scribe_desk", "hand", {"books": "chronicles"}]]},
-	"refectory": {"name": "The Refectory Kitchens", "kind": "workshop", "pos": Vector3(36.0, -7.5, -62.0), "bay": Vector3(28.0, -7.5, -72.0), "cap": 600.0,
+	"refectory": {"name": "The Refectory Kitchens", "kind": "workshop", "pos": Vector3(36.0, -4.5, -68.0), "bay": Vector3(28.0, -4.5, -72.0), "cap": 600.0,
 		"lines": [["tsampa", 20, "kitchen", "hand"], ["butter_tea", 10, "chai_kitchen", "hand"]]},
 	"market": {"name": "The Ward Market & Tea Houses", "kind": "market", "pos": Vector3(84.0, -7.5, -88.0), "bay": Vector3(72.0, -7.5, -94.0), "cap": 550.0},
 	"assembly": {"name": "The Great Assembly & Shrines", "kind": "temple", "pos": Vector3(0.0, -7.5, -18.0), "bay": Vector3(12.0, -7.5, -24.0), "cap": 300.0},   # (its seals are cut at the Restoration Halls' bench now)
@@ -275,6 +275,7 @@ const DEPOT_DEFS := {
 }
 
 # Waypoints along the valley approach road & ward avenues (page frame)
+const GATE_Z := -196.0               # the Great Gate on the approach road
 const APPROACH_ROAD := [
 	Vector3(0.0, -7.5, -340.0),
 	Vector3(0.0, -7.5, -275.0),
@@ -1201,6 +1202,18 @@ func _execute_caravan_trade(cv: Dictionary) -> void:
 	metrics["caravan_trades"] = int(metrics["caravan_trades"]) + 1
 
 
+## the road's height outside the Great Gate: the ground's own, which falls away 10 m below the avenue's line there
+var ground_fn := Callable()          # the scene's ground past the monastery's box: (x, z) -> metres, in the frame it stands in
+func _road_y(p: Vector3) -> float:
+	if p.z > GATE_Z or monastery == null:
+		return p.y
+	var w: Vector3 = monastery.call("to_world", p)
+	var h := float(monastery.call("terrain_h", w.x, w.z))
+	if is_nan(h) and ground_fn.is_valid():
+		h = float(ground_fn.call(w.x, w.z))
+	return p.y if is_nan(h) else h - float(monastery.get("y"))
+
+
 func _refresh_vehicle_visuals() -> void:
 	var road_len := _polyline_len(APPROACH_ROAD)
 	var travel_min := road_len / CARAVAN_SPEED_M_MIN
@@ -1234,16 +1247,22 @@ func _refresh_vehicle_visuals() -> void:
 			var nd := animals[b] as Node3D
 			var pos: Vector3
 			var yaw: float
-			if st == "docked":
+			# (the file's tail not yet on the road when it comes in, or its head gone off the far end: not drawn. Held to the
+			# road's end, a whole file stood on one point. One still to leave waits in its bay)
+			var d_b := lead_dist - float(b) * CARAVAN_HEADWAY if forward else lead_dist + float(b) * CARAVAN_HEADWAY
+			if st != "docked" and d_b < 0.0:
+				nd.visible = false
+				continue
+			if st == "docked" or (not forward and d_b > road_len):
 				# Parked in orderly parallel caravan lanes beside the Caravanserai, spaced CARAVAN_HEADWAY apart
 				pos = Vector3(152.0 + float(lane) * 6.4, -7.5, -160.0 - float(b) * CARAVAN_HEADWAY)
 				yaw = 0.0
 			else:
-				var d_b := lead_dist - float(b) * CARAVAN_HEADWAY if forward else lead_dist + float(b) * CARAVAN_HEADWAY
 				var u := clampf(d_b / maxf(1.0, road_len), 0.0, 1.0)
 				var s := _sample_polyline(APPROACH_ROAD, u)
 				pos = (s["pos"] as Vector3) + Vector3(float(lane - 2) * 1.6, 0.0, 0.0)
 				yaw = float(s["yaw"]) + (0.0 if forward else PI)
+				pos.y = _road_y(pos)
 			nd.position = pos
 			nd.rotation.y = yaw
 			nd.visible = true

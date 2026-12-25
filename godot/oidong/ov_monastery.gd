@@ -54,6 +54,16 @@ static func present(meta: Dictionary) -> bool:
 
 ## the case built and seated under `parent`; false if the case is not in the checkout
 func build(parent: Node3D, meta: Dictionary) -> bool:
+	if not build_shell(parent, meta):
+		return false
+	dress()
+	return true
+
+
+## the building alone, its rooms' light and its solids: safe on a worker while `parent` is outside the tree (the open world's
+## mount, xanadu/xa_longsong_mount.gd). `dress` then puts in its props, its Vault and its ramps: with `defer_figures` the
+## Vault's sealed ones wait for its `spawn_next` on the main thread, and it is a worker's too
+func build_shell(parent: Node3D, meta: Dictionary) -> bool:
 	M = meta
 	if not present(M):
 		return false
@@ -87,16 +97,22 @@ func build(parent: Node3D, meta: Dictionary) -> bool:
 	KratorWorldStream.collide_case(node)
 	_build_meadow_mask()
 	_setup_lamp_pool()
+	stats["ms"] = Time.get_ticks_msec() - t0
+	return true
+
+
+func dress(defer_figures := false) -> void:
+	var t0 := Time.get_ticks_msec()
 	props = MonasteryProps.new()
 	stats["props"] = props.call("build", node)
 	vault = MonasteryVault.new()
+	vault.set("defer_figures", defer_figures)
 	stats["vault"] = vault.call("build", node)
 	stats["ramps"] = MonasteryRamps.new().build(node)
 	var items := node.get_node_or_null("Items")
 	stats["items"] = items.get_child_count() if items != null else 0
 	stats["rooms"] = (imeta.get("rooms", []) as Array).size()
-	stats["ms"] = Time.get_ticks_msec() - t0
-	return true
+	stats["ms"] = int(stats["ms"]) + Time.get_ticks_msec() - t0
 
 
 ## the case's terrain grid (world.json terrain.grid: 2 m cells, row j column i from x0, z0), for `terrain_h`

@@ -631,6 +631,10 @@ func _carve_box(x0: float, z0: float, x1: float, z1: float) -> bool:
 		var sb: Rect2 = Sc["box"]
 		if x1 > sb.position.x and x0 < sb.end.x and z1 > sb.position.y and z0 < sb.end.y:
 			return true
+	# (left out until 2026-12-24: a chunk only a shape touched was drawn uncut, while height_at gave the shape's ground)
+	for R: Dictionary in shapes:
+		if (R["box"] as Rect2).intersects(Rect2(x0, z0, x1 - x0, z1 - z0)):
+			return true
 	for S: Dictionary in steps:
 		var sl: Vector2 = S["lip"]
 		var sr: float = float(S["run"]) + float(S["half"]) + float(S["depth"]) * 1.6

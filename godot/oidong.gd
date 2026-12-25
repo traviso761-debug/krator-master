@@ -471,6 +471,7 @@ func _setup_sim() -> void:
 	var me := ValleyMonasteryEcon.new()
 	me.name = "MonasteryEcon"
 	add_child(me)
+	me.set("ground_fn", Callable(self, "height_at"))
 	if me.call("setup", monastery, shot_hour):
 		monastery_econ = me
 		metrics["monastery_econ"] = me.get("metrics")

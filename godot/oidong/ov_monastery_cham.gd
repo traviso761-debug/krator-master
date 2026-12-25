@@ -76,7 +76,8 @@ func setup(p_monastery: RefCounted, p_econ: Node3D = null, p_affairs: Node3D = n
 	(monastery.get("node") as Node3D).add_child(root)
 
 	_build_festival_stage()
-	_spawn_cham_dancers()
+	if not defer_dancers:
+		_spawn_cham_dancers()
 
 	metrics["loaded"] = true
 	metrics["dancers_spawned"] = dancers.size()
@@ -242,11 +243,22 @@ func _build_festival_stage() -> void:
 		root.add_child(t)
 
 
-func _spawn_cham_dancers() -> void:
+## set, `setup` leaves the dancers to `spawn_next`, one a call, on the main thread (xanadu/xa_longsong_mount.gd)
+var defer_dancers := false
+
+
+func spawn_next() -> bool:
+	if dancers.size() < DANCER_COUNT:
+		_spawn_cham_dancers(dancers.size() + 1)
+		metrics["dancers_spawned"] = dancers.size()
+	return dancers.size() < DANCER_COUNT and KratorSimCrowdScript.has_character_pieces()
+
+
+func _spawn_cham_dancers(upto := DANCER_COUNT) -> void:
 	if not KratorSimCrowdScript.has_character_pieces():
 		return
 	KratorSimCrowdScript._ensure_peoples()
-	for i in range(DANCER_COUNT):
+	for i in range(dancers.size(), upto):
 		var a := float(i) / float(DANCER_COUNT) * TAU
 		var holder := Node3D.new()
 		holder.name = "ChamDancer_%02d" % i

@@ -1395,7 +1395,7 @@ The audit comes first, so every later step is measured. Each step keeps every to
   pack and draw 135 to 218 boxes each); `data/xanadu-drawn` (the open world's ground: copy it, then `bake_se_expansion.py
   --pins-only`). `--no-life` also leaves out the plants, so the placed sites test's two plant checks fail with it.
 - **A town's sim in the open world has a pattern now:** Esper's, in `xanadu/xa_placed_sites_mount.gd` `_start_sim` and
-  `xa_placed_esper_sim.gd`. Erehwon City has its own now (below); Longsong is not placed there.
+  `xa_placed_esper_sim.gd`. Erehwon City has its own now (below); Longsong has its own too (below).
 
 **Erehwon City's people in the open world (2026-12-24, `claude/town-audit-adapters-c95cc8`; the owner: "the whole city").**
 `xanadu/xa_placed_erehwon_sim.gd` is Erewhon's sim (`er_sim_layer.gd`) on the 1,524 buildings the open world draws. The mount
@@ -1436,6 +1436,28 @@ The audit comes first, so every later step is measured. Each step keeps every to
     `erewhon_test` failed 5 lake-town checks on massing. Alone it is 45 / 0. Look for `"mem" is null` before believing one.
   - **Dropping the drawn city (13 km off) blocks a frame for about 82 s headless**, the sim's part 0.2 s. It was so before the
     sim. Not timed in a windowed run; cause not found.
+
+**Longsong in the open world, with its people (2026-12-24, `claude/town-audit-adapters-c95cc8`).**
+`xanadu/xa_longsong_mount.gd` stands the case and runs the monastery's own parts there (people, economy, affairs, ops,
+cham), called in place. Its seat, ground and far blocks are `data/longsong-open/site.json`
+(`openworld/xanadu-sphere/tools/bake_longsong_site.py`, `--check`).
+- **Seat:** 407 m from its map pin, 83 m clear of the Lotus Mirror's box. The case's ground is laid in the region as one
+  shape, 3 m under the case's own, eased out over 240 m.
+- **A bug in the shared ground:** `xa_region_ground.gd` `_carve_box` left `shapes` out, so a chunk that only a shape
+  touched was drawn uncut while `height_at` gave the shape's ground. Fixed; the test asks `_carve_box` over the box.
+- **Defects of its own scene mended:** the kitchens' spots stood 3-6 m inside the ward's second terrace; the kora ran at one
+  height all round; caravans outside the gate floated up to 12 m; animals bunched under the headway; a load in hand on a
+  clock skip was lost from the books (`_set_down`).
+- **Loading:** built on a worker, then a step a frame. Asleep past 3400 m it is hidden, not freed; the economy catches up.
+- **Known:** the first sealed figure in each outfit takes 2-4 s on the main thread (headless; `KCharFigure`'s caches are not
+  safe on a worker); waking after two days away takes about 10 s in one frame; the ground's colour changes at the box's
+  straight edge; the Shingkha lodge, the navmesh and the grass in its courts are left out.
+- **Not looked at:** the econ's other ward stores (granary, market, assembly, gardens, orchard, restoration halls) still have
+  `pos` at y -7.5 where the ward stands 3 to 6 m higher.
+- **Test:** `tests/xanadu_longsong_test.gd -- --drawn` 27 / 0; its own scene's full test 38 / 0 (with the character
+  models). Two days' audit in its own scene 23 / 2: I2 (4 loads set down at the refectory hall from 29 m off) and I3 (514 uses
+  of goods, the first at the printing house and restoration halls, with nobody counted at work there). The committed version
+  before this fails the same two and C9 (22 / 3), so they are older than this work; cause not traced.
 
 ## 6. Keeping it from drifting again
 
