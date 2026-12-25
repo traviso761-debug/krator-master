@@ -26,6 +26,8 @@ const SWITCH_M := 1.5            # a nearer enemy takes over only if nearer by t
 const ELBOW_M := 1.0             # how much room it leaves a comrade
 const SPREAD := [0.0, 0.7, -0.7, 1.4, -1.4, 2.1, -2.1, PI]   # round its enemy, radians off its own line, tried in turn
 const FACE_RATE := 12.0
+const Room := preload("res://krator/combat/kbody_room.gd")
+const BESIDE_M := 0.2            # in a solid fight: what is left clear between a beast's place and a comrade
 
 var brain: KCombatBrain = null
 var body: Node3D = null
@@ -194,6 +196,9 @@ func step(dt: float, everyone: Array) -> void:
 	var tp := target.pos()
 	var to := Vector3(tp.x - pos().x, 0.0, tp.z - pos().z)
 	var d := to.length()
+	if solid:
+		stand = reach_of(body, float(_next.get("dist_m", 1.1))) if room else STANDOFF_M
+		d = _apart(target)
 	var rooted := brain.stats != null and brain.stats.status.rooted()
 	if rooted:
 		body.call("stop")                     # (held: it strikes what is in reach, and walks nowhere)
@@ -204,7 +209,7 @@ func step(dt: float, everyone: Array) -> void:
 		_repath -= dt
 		if _repath <= 0.0 or (body.get("path") as Array).is_empty():
 			_repath = 0.25
-			var away := (-to / d) if d > 0.01 else Vector3(0.0, 0.0, 1.0)
+			var away := (-to / to.length()) if to.length() > 0.01 else Vector3(0.0, 0.0, 1.0)
 			spot = _stand_spot(tp, away, stand, everyone)
 			_go(spot as Vector3)
 		return
@@ -246,11 +251,58 @@ static func girth_of(b: Object) -> float:
 	return float(b.get("girth"))
 
 
+## set, nobody in its fight stands in anybody else (krator/party/kparty_combat.gd `solid`): how far off one is, and where to stand, go by
+## the bodies as they are drawn, not from middle to middle
+var solid := false
+
+
+## how far off another is, counted as two men are, from middle to middle: a beast, by what is clear between the two once it has turned to it.
+## (As it stands it may be turned any way: it walked there. Out of reach by that, it would wait at its own mark for ever, and never turn)
+func _apart(o: KCombatAI) -> float:
+	if not solid:
+		return _flat(pos(), o.pos())
+	return float(Room.gap(Room.there(body, pos(), _yaw_to(pos(), o.pos())), Room.of(o.body))["m"]) + Room.MAN_R * 2.0
+
+
+static func _yaw_to(from: Vector3, to: Vector3) -> float:
+	return atan2(to.x - from.x, to.z - from.z)
+
+
+## a strike's distance counted the same way. (A beast's is given from its own middle: half its listed length, and what it strikes with)
+static func reach_of(b: Node3D, dist_m: float) -> float:
+	if b is KCombatCreature:
+		var size: Vector3 = (b as KCombatCreature).spec["size"]
+		return dist_m - maxf(size.z, size.x) * 0.5 + Room.MAN_R
+	return dist_m
+
+
+## how far apart the middles of two are, the one off the other along `away`, when it stands `reach` off (counted as two men are), facing it
+static func between(b: Node3D, enemy: Node3D, enemy_at: Vector3, away: Vector3, reach: float) -> float:
+	var own := (b as KCombatCreature).drawn_box().end.z if b is KCombatCreature else Room.MAN_R
+	return Room.edge(Room.of(enemy), Vector2(enemy_at.x, enemy_at.z), Vector2(away.x, away.z), reach - Room.MAN_R) + own - Room.MAN_R
+
+
+## a comrade is, or means to be, in the way of one who stands at this place turned `yaw`
+func _in_way(o: KCombatAI, at: Vector3, yaw: float, clear: float) -> bool:
+	if not (body is KCombatCreature or o.body is KCombatCreature):
+		return _flat(at, o.pos()) < ELBOW_M or (o.spot != null and _flat(at, o.spot as Vector3) < ELBOW_M)
+	var mine := Room.there(body, at, yaw)
+	if float(Room.gap(mine, Room.of(o.body))["m"]) < clear:
+		return true
+	if o.spot == null or o.target == null:
+		return false
+	return float(Room.gap(mine, Room.there(o.body, o.spot as Vector3, _yaw_to(o.spot as Vector3, o.target.pos())))["m"]) < clear
+
+
 ## a comrade stands, or means to stand, within elbow room of this place
 func _crowded(at: Vector3, everyone: Array) -> bool:
 	for o_v: Variant in everyone:
 		var o := o_v as KCombatAI
 		if o == null or o == self or o.out or o.side != side:
+			continue
+		if solid and (body is KCombatCreature or o.body is KCombatCreature):
+			if _in_way(o, at, float(body.get("yaw")), 0.0) and (label > o.label or (label == o.label and get_instance_id() > o.get_instance_id())):
+				return true
 			continue
 		if _flat(at, o.pos()) < ELBOW_M or (o.spot != null and _flat(at, o.spot as Vector3) < ELBOW_M):
 			# (of two who crowd each other one gives way: the one whose name sorts later)
@@ -263,18 +315,30 @@ func _crowded(at: Vector3, everyone: Array) -> bool:
 ## nearest place round him that is free
 func _stand_spot(enemy: Vector3, away: Vector3, reach: float, everyone: Array) -> Vector3:
 	for a: float in SPREAD:
-		var at := enemy + away.rotated(Vector3.UP, a) * reach
+		var by := away.rotated(Vector3.UP, a)
+		var at := enemy + by * (between(body, target.body, enemy, by, reach) if solid else reach)
+		if _flat(at, _within(at)) > 0.01:
+			continue                              # (out of bounds: it goes round its enemy, not back over the edge)
 		var taken := false
 		for o_v: Variant in everyone:
 			var o := o_v as KCombatAI
 			if o == null or o == self or o.out or o.side != side:
 				continue
-			if _flat(at, o.pos()) < ELBOW_M or (o.spot != null and _flat(at, o.spot as Vector3) < ELBOW_M):
+			if _in_way(o, at, atan2(-by.x, -by.z), BESIDE_M) if solid else (_flat(at, o.pos()) < ELBOW_M or (o.spot != null and _flat(at, o.spot as Vector3) < ELBOW_M)):
 				taken = true
 				break
 		if not taken:
 			return at
-	return enemy + away * reach
+	return _within(enemy + away * (between(body, target.body, enemy, away, reach) if solid else reach))
+
+
+## the bounds of its fight, which it does not step out of of itself (the arena's fighting circle): (at: Vector3) -> Vector3, the
+## nearest place within them; unset, it stands where it likes
+var bounds: Callable = Callable()
+
+
+func _within(at: Vector3) -> Vector3:
+	return bounds.call(at) if bounds.is_valid() else at
 
 
 ## a way round what its side knows to be dangerous (kparty_combat sets it: KHazardSet.path); unset, a straight line
@@ -338,7 +402,7 @@ func _pick_target(everyone: Array) -> KCombatAI:
 		var o := o_v as KCombatAI
 		if o == null or o == self or o.out or o.side == side or o.side == "neutral":
 			continue
-		var d := _flat(from, o.pos())
+		var d := _apart(o)
 		if post != null:
 			if _flat(post as Vector3, o.pos()) > HOLD_LEASH:
 				continue

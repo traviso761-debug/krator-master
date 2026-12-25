@@ -274,6 +274,10 @@ func _fight() -> void:
 
 func _back() -> void:
 	var xp := _xp()
+	# (the foes may have killed every hired horse: then she hires another, for there to be one the ferry can refuse and she can give back)
+	if not (xp.get("mounts") as Array).any(func(k: KMount) -> bool: return k.hired):
+		var r: Dictionary = xp.call("hire_mount", "horse", _members()[0])
+		ok("(the hired horses all killed: another hired)", bool(r["ok"]), str(r))
 	var g: Dictionary = xp.call("ride_board")
 	ok("the ferry takes no beasts", not bool(g.get("ok", true)) and (str(g.get("why", "")) == "beasts with the party" or str(g.get("why", "")) in ["no transport in this world", "no quay here"]), str(g))
 	var out := (xp.get("hire_book") as Array).filter(func(b: Dictionary) -> bool: return str(b["state"]) == "out").size()

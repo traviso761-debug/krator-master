@@ -8,8 +8,13 @@ own; putting it in a town is the owner's choice.
 |---|---|
 | `arena/arena_plan.gd` | `KArenaPlan`: plain data and pure functions. The kit's geometry (pit, cage, gates), the re-raked rows and the box (each from sight lines), every place and its sight line, the stairs, the walk graph, the eight cards, the stage sets and their spots, the crews, the timetable and the crowd's schedule |
 | `thunderdome_arena.gd` / `.tscn` | the scene: the building from the post-apoc pack with its old stands cut out, the new stands, stairs, box and banners, the gate rigs, the stage pieces on their sledges and their hands, the bouts on the combat engine, the attendants who drag the fallen off, the crowd on the shared pool |
+| `arena/arena_gate.gd` | a gate of the arena: the Cauldron's portcullis rig, built wide and high enough for every set piece, and its bars |
+| `arena/arena_pit_gate.gd` | the gate in the pit's wall before it: the kit's cut out of the building's mesh, and one as high as the portcullis built in its place |
+| `krator/combat/kbody_room.gd` | the room a man or a beast takes up, seen from above, and the way round it: what keeps the fighters out of one another |
 | `krator/sim/town/ktown_walk.gd` | the shared walk graph (RECONCILE step 5, the recon-walk session's file, taken as it stood: on a merge take theirs) |
-| `tests/arena/thunderdome_timetable_test.gd` | headless: the timetable, the stage swaps, the crowd's walk and the sight lines; `'--' --scene` also runs the scene's director for a session |
+| `tests/arena/thunderdome_timetable_test.gd` | headless: the timetable, the stage swaps and the hands' steps, the crowd's walk and the sight lines; `'--' --scene` also runs the scene's director for a session |
+| `tests/arena/solid_bodies_test.gd` | headless: whole bouts, in by the gates and out again, on foot or dragged: nobody stands, walks or lies in anybody else |
+| `tests/arena/bout_odds_test.gd` | headless: every card fought by the arena's own fighters: nobody leaves the pit and nobody runs; and the beast bout over and over, and who wins. `'--' --card=<key>` does it for any card and prints the count (`--bouts=<n>`, `--skill=<k>`), to set its odds by |
 
 ## Run
 
@@ -28,7 +33,7 @@ pieces use (`metal.iron`, `metal.steel.brushed`, `wood.reclaimed`, `earth.floor.
 ## The show
 
 One session: the house fills (75 s) while the first card's set is hauled in; then three bouts, each enter (14 s: the
-fighters come from behind the screen through the E and W gates, the portcullis rigs work), fight (on `kparty_combat.gd`,
+fighters come from behind the screen through the E and W gates, whose bars rise for them), fight (on `kparty_combat.gd`,
 until one side is down, 75 s at most), after (10 s: the crowd on its feet, the winners salute and walk out), change (140 s:
 the fallen dragged off by attendants and the set struck, then the next card's hauled in); after the third bout the house
 empties (80 s) while the floor is struck, a short interval, and the next session. `--pace=k` scales every time.
@@ -36,11 +41,51 @@ empties (80 s) while the floor is struck, a short interval, and the next session
 The cards are Voth's (`settlements/voth/src/78j-life-arena.js`): one even duel, seven mismatches, weighted. A bout the engine
 cannot run (a missing rig) falls by Voth's roll, weighted by side strength to the 1.6.
 
+**A bout stays in the pit** (the owner, 2026-12-25). The fighters choose their ground in the fighting circle (`in_circle`,
+`KCombatAI.bounds`): one with its edge at their back goes round their enemy, not out over it. So the fight is in every seat's
+sight and clear of the set. A blow that throws a man can lay him out about 2 m past the edge, and he comes back in. The pit's
+wall holds whoever is carried as far as that, men and beasts, standing or tumbling, every part of them (`held`,
+`KRagdoll.bounds`). And nobody runs: one whose nerve breaks fights on, slower to strike and wider of the mark
+(`KCombatStats.cornered`), until one side is all down. Before this somebody was in the wall or past it in about one bout in three.
+
+**Nobody stands in anybody else** (the owner, 2026-12-25). Each takes up a room on the floor: a man half a metre across, a beast as
+long and as wide as its rig is drawn, or as it lies once it has fallen (`KCombatCreature.room`). By those rooms they choose their
+places, count their reach and go round one another, comrades and foes, and two who come to be in one another are parted, the lighter
+giving way the more (`solid` on `krator/party/kparty_combat.gd`: only the arena sets it, and the other fights go by the fighters'
+middles as before). Over a man who is down one steps; round a beast that is down one goes. Before this the condemned man stood in the
+tiger for three quarters of their bout, and the swordsman in the beetle for a third of theirs.
+
+Those of a side come in one behind the other, 0.8 m between them (`FILE_M`), and leave so: whoever will be off first goes first, and
+the next when there is room behind (`_may_go`). The fallen are dragged off the same way, the nearest to the gate first. The attendants
+take a man by the shoulders and a beast by the end nearer them, and bring it round as they set off (`_start_drags`).
+
+A bout that has no winner after 75 s (`FIGHT_MAX_S`) is a draw: the fight is called off (`call_off`) and both sides walk out. It
+is rare: none of the last 268 beast bouts came to it, nor any other. After every bout the survivors salute for 3 s and leave by
+their own gates, each as soon as the last of their own blow is over.
+
+**The beast bout's odds are set on its card** (one man, two beasts; the owner, 2026-12-24: he wins about one in four, the roll's
+odds for it). At his own skill he won one bout in 20. In this card he fights at 1.33 times his skill (`skill`), and won 27 of 100.
+Whatever changes how fighters stand moves it: before the two beasts were kept out of him, and out of each other, it took 1.45, at which
+he now wins half. `bout_odds_test.gd` checks it, and fights any other card to set its odds by. Those come out as the fight engine has
+them. (Put fighters on their marks for such a count as they come in, facing the way they walked: the test does)
+
 The sets: a duel clears the floor; a beast hunt brings rocks, a felled tree and bones; a fight of many brings barricades; a
 condemned man's bout brings stakes, a skull totem and braziers. Every piece stands between 7 and 10 m from the centre,
 outside the 6 m fighting circle, clear of the gates' lanes, laid along the ring longest first into the free arcs, and is
 hauled long side first through its gate on a sledge by its two hands (1.2 m/s), who walk back out after a set and walk in
-empty before a strike.
+empty before a strike. It lies on the sledge the way round it stands, so it is not turned about as it is set down (tested).
+
+**The hands** walk every step of their way, no faster than a walk (1.43 m/s), and clear of their own piece and of those that
+stand (tested). Each one's way is worked out with the set (`hand_ways`). On the road they pull the piece from 1.6 m in front
+of it. On the sand their way parts from its own: it goes on out to its spot, and they stop on the pit's side of that, 4.4 m
+from the middle, turn round there and walk home. To strike it they walk in to 2 m before the end it leaves by, wait there
+until it is due, and pull it off; for a piece that stands far round from its gate they wait at the edge of the fighting
+circle, since a nearer one may still be in the way.
+
+**The props' colliders** are meshes in the packs, named `*-convcolonly`. Godot's import makes shapes of them, but the scene
+reads its glbs at run time, where they are meshes like the rest and would be drawn as solid blocks. `_glb_scene` drops them,
+from the set pieces, the beasts' cages and every other prop (tested). None is made into a body: nothing in the arena asks
+the physics about a prop.
 
 ## Nobody appears or vanishes
 
@@ -51,6 +96,77 @@ behind the stands and the box's stair. The off-stage points are on the plaza beh
 (E and W) and to the sides of the tunnel's plaza (S), where no seat watching the pit can see a standing head (tested); people
 start and end every walk there. The box's guests walk in by the W gate and up the box's own stair like everyone else. The
 fallen are dragged off by pairs of attendants; survivors walk off.
+
+## The gates and their bars
+
+The portcullis in the E and W gates is the Cauldron's rig (`drum_cauldron_arena_portcullis_rig`), made big enough here for the
+set pieces (the owner's choice). The rig itself is 1.56 m clear between its piers and stays so in The Drum: `arena_gate.gd` cuts
+the arena's two gates at load out of the rig's own parts (`PARTS`), the same stone, steel and iron at the same scale, longer
+where the gate is wider or higher. The sizes are the plan's (`KArenaPlan`, from `GATEWAY` to `BARS_TOP`).
+
+**What fits.** The gate is clear for 3.16 m between its piers, 3.06 m between the two stops on them, and 3.40 m under its lintel.
+Everyone and everything that goes through it does so with room on every side (tested):
+
+| | wide, high (m) | room a side, and over it (m) |
+|---|---|---|
+| a man; the tiger; the pit lizard; the shell beetle (as they are drawn) | 0.60, 2.00; 0.97, 1.70; 0.95, 1.38; 2.39, 1.21 | 0.33 or more, 1.40 or more |
+| the boulder on its sledge, the widest and the highest of the fourteen pieces | 3.00, 3.29 | 0.03, 0.11 |
+| the others | from 1.04 (the brazier) to 2.90 (the rockfall); up to 3.11 (the skull totem) | 0.08 or more, 0.29 or more |
+
+A piece with its sledge is up to 5.7 m long. It is hauled straight on through the gate to 7.2 m from the pit's middle
+(`TURN_R`) and comes round by degrees on its way from there to its spot: turned any sooner it swings its tail into the piers.
+The pieces of a set follow one another at each gate as close as their lengths let them, 4 m apart (`piece_starts`, `FOLLOW_M`).
+In, the one for the farthest spot goes first, and out the nearest, so none is hauled through another. The longest set is in or
+out, and its hands off stage, in 68 s of the 70 that half a change gives it.
+
+**The bars** are in two leaves, one behind the other, that run in guides on the piers. Down, they close the gate from the floor
+to the lintel. The lower one goes up on two cables, which run over sheaves to the windlass, whose wheel turns with them; 1.5 m
+up it lifts the upper one off its stops and takes it along. Up, their points are level with the lintel's underside and both
+leaves stand in a frame on top of it, in the open air over the corridor. The frame's top is at 5.45 m, under every seat's line to
+the fighting circle (tested). One leaf as high as the gate would stand 6.8 m high there, in the way of the seats.
+
+**When they move** (`KArenaPlan.step_bars`). They rise for whoever is on the road through the gate: fighters and beasts
+coming in, survivors walking out, the hands with the set, the attendants with the fallen. They start up 3.2 s before the
+first of them is between the piers, and are up in 2.3 s. They stay up if the next is no more than 6 s off, and over anyone
+who falls there until the body has been dragged clear; then they come down in 1.7 s. While a bout is fought they are down.
+Wherever they are lower than a head they stop whoever comes to them (`barred`). These are the show's seconds: `--pace` scales them.
+
+**The crowd** goes by on the north side, through the 0.69 m between the pier and the corridor's wall. The gong and the windlass
+are both on the south pier, out of its way.
+
+**The pit's own gates**, 2 m further in, are as high (the owner's choice). The kit's are 2.40 m under the lintel, and five of the
+pieces are higher than that: the boulder, the stakes, the totem, the waterskin pole and, by a centimetre, the rock with the horns.
+Behind each hung a chain-link leaf, half open, in the way of the beetle and of every sledge but the brazier's. So at load
+`arena_pit_gate.gd` cuts the kit's posts, lintel and leaf, and the foot of the cage over them, out of the building's mesh, and
+builds a gate of the same iron there: 3.58 m clear between its posts and 3.40 m under its lintel. Only this scene's building is
+changed. The kit and its page are as they were, and so is the S gate, which is the tunnel's.
+
+- The lintel stands over the cage's ring, where the seats look down through the mesh, so it goes up in steps (`PIT_STEPS`): on the
+  pit's side a thin lip, with the cut mesh and its middle rib standing on it, and behind that, on the outer half of the posts, a
+  girder, 3.68 m high at its top. No seat's line to the fighting circle passes through it (tested). As high as that on the pit's
+  side too, it would be in the way of 56 of them.
+- The cage's ring and the timber on the wall end in a collar on each post.
+- The leaf is the kit's. It is turned back against the wall inside the pit (`PIT_LEAF`), S of the E gate and N of the W, on two
+  hinges on the post, and hooked to the wall.
+
+**The way out** goes by the middle of the pit's gate. Survivors, and the attendants with the fallen, come before it first, 9.4 m
+from the pit's middle, and then go straight out (`way_out`); making for it from beside it they would cut the corner, through a
+post or the leaf. A long beast comes before it farther in (the tiger is 4.8 m with its tail: at 8.4 m), so that it has come
+round before its head is between the posts. The two who haul a piece out make for the middle of the gate from where they took
+hold of it (`hand_ways`), not straight ahead of it: before a long one, as it swings round from its spot, they went through the
+post.
+
+**Not right yet: the crews do not make way for one another, nor for the fallen.** One that walks in to strike, or home again, goes
+through the sledges it meets on the sand, and in some sets two crews walk in together, one inside the other. And the fallen are dragged
+off while the set is hauled out by the same gates, and through it: somebody is in one of its pieces for 6 to 22 s of the change after
+every bout but a duel, which has no set.
+
+**Tested** (`thunderdome_timetable_test.gd`; for the fighters among themselves, `solid_bodies_test.gd`). On the plan: the bars
+are up over every set and its hands and down in every bout of two sessions, and right up for a runner, in and out, at three
+paces; the sledges keep clear of the piers and of one another, and the crowd of the pier and the wall. With `'--' --scene`, off
+the gates as they are drawn, every frame at both of them: nobody and nothing is between the piers while the bars are lower than
+its head, or brushes a pier, a post of the pit's gate or its lintel, or goes through its leaf; nothing of the building stands in
+the road; and while a bout is fought the bars are down, and nobody in it is in the pit's wall, past it or in its gates.
 
 ## The seats
 

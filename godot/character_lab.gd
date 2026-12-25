@@ -1584,8 +1584,6 @@ func _ensure_combat_systems() -> void:
 		combat_director = KCombatDirector.new(combat_links)
 		combat_director.name = "KCombatDirector"
 		combat_root.add_child(combat_director)
-		# IMPORTANT: call set_process(false) AFTER add_child() so Node._ready() does not re-enable _process!
-		combat_director.set_process(false)
 		combat_director.exchange_started.connect(_on_exchange_started)
 		combat_director.exchange_reaction.connect(_on_exchange_reaction)
 		combat_director.exchange_contact.connect(_on_exchange_contact)
