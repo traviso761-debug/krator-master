@@ -8,6 +8,7 @@ const KTownSpoil := preload("res://krator/sim/town/ktown_spoil.gd")
 const KTownMoney := preload("res://krator/sim/town/ktown_money.gd")
 const KTownRota := preload("res://krator/sim/town/ktown_rota.gd")
 const KTownFacing := preload("res://krator/sim/town/ktown_facing.gd")
+const KTownPlaces := preload("res://krator/sim/town/ktown_places.gd")
 
 var passed := 0
 var failed := 0
@@ -31,6 +32,7 @@ func _initialize() -> void:
 	_abstract()
 	_trade()
 	_facing()
+	_places()
 	print("ktown: %d passed, %d failed" % [passed, failed])
 	quit(1 if failed > 0 else 0)
 
@@ -305,3 +307,26 @@ func _facing() -> void:
 		g.stand(0, 0.5, sq, Vector2.ZERO, "RELAX")
 		g.turn([a, b], {0: "ann"}, 1.0 / 30.0)
 	ok("facing: ... and back when they have gone", is_equal_approx(float(a["yaw"]), 0.5), str(a))
+
+
+## a spot each, and none that is somebody's
+func _places() -> void:
+	var t := KTownPlaces.new()
+	var quay := {"spots": [Vector2(0, 0), Vector2(1, 0), Vector2(2, 0), Vector2(3, 0)], "taken": {}}      # the first two are its work
+	var well := {"spots": [Vector2(9, 9)], "taken": {}}
+	ok("places: who come one after another each have a spot, the first that is free", t.claim("ann", quay) == Vector2(0, 0) and t.claim("bo", quay) == Vector2(1, 0) and quay["taken"] == {0: "ann", 1: "bo"}, str(quay["taken"]))
+	t.leave("ann")
+	ok("places: one who comes for company has none of those before", t.claim("cy", quay, 2) == Vector2(2, 0) and quay["taken"] == {1: "bo", 2: "cy"}, str(quay["taken"]))
+	ok("places: who has one keeps it, though one before it is free", t.claim("bo", quay) == Vector2(1, 0) and t.claim("cy", quay) == Vector2(2, 0) and quay["taken"].size() == 2, str(quay["taken"]))
+	ok("places: ... and gives it up where they may not have it", t.claim("bo", quay, 2) == Vector2(3, 0) and quay["taken"] == {2: "cy", 3: "bo"}, str(quay["taken"]))
+	ok("places: whether one who comes finds room", t.room(quay) and not t.room(quay, 2) and t.room(well), str(quay["taken"]))
+	ok("places: who goes elsewhere leaves the spot to the next", t.claim("cy", well) == Vector2(9, 9) and t.claim("di", quay, 2) == Vector2(2, 0), str(quay["taken"]))
+	ok("places: at a full place there is none, and who asked has what they had", not t.room(well) and t.claim("di", well) == Vector2.INF and quay["taken"][2] == "di" and well["taken"] == {0: "cy"}, str([quay["taken"], well["taken"]]))
+	t.leave("cy")
+	t.leave("cy")
+	ok("places: ... until somebody leaves it", t.claim("di", well) == Vector2(9, 9) and quay["taken"] == {3: "bo"}, str([quay["taken"], well["taken"]]))
+
+	var r: Array = KTownPlaces.rounds([[10.0, 5.0, 2], [20.0, 5.0, 3], [30.0, 5.0, 5]])
+	var gaps: Array = [[0, 1], [2, 3], [3, 4], [4, 2], [5, 6], [9, 5]].map(func(k: Array) -> float: return (r[k[0]] as Vector2).distance_to(r[k[1]]))
+	ok("places: in a round each stands a pace from the next", r.size() == 10 and gaps.all(func(d: float) -> bool: return is_equal_approx(d, KTownPlaces.PACE)), str(gaps))
+	ok("places: ... about its middle", ((r[2] + r[3] + r[4]) / 3.0 as Vector2).distance_to(Vector2(20, 5)) < 1e-4, str(r))

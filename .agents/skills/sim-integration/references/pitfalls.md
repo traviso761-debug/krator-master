@@ -124,6 +124,13 @@ Each of these hid behind unbounded stores and showed as hunger or empty shops on
   first in what is done together (talk, play, rest, meals), and at a market the buyer for the seller and the seller for the buyer. In the loop,
   a standing body goes to `facing.stand`, and `facing.turn` is called before `step_external_pool`: do not write `e["yaw"]` for it, or it jumps
   round, and never comes round to a player who talks to it.
+- **A spot for each** (2026-12-25, `krator/sim/town/ktown_places.gd`): `spots[seed % 6]` had up to 769 of Erewhon's people on six points of its square.
+  Claim one in `_assign`, and send nobody to a place without room. Lay the spots by hand round what is drawn there: those of the work first, then
+  rounds of three to five, who face one another by themselves. Check each in the scene (`tests/erewhon_test.gd`): a ray finds the floor, a body
+  touches nothing, the player gets there on foot. A piece's foot is not its deck (the harbour quay's lies 0.28 m under it, the small quay's 1.15 m
+  over): measure the drawn mesh.
+- **Needs that fall in step** send the whole town to one place in one hour and leave it empty the next: start each person's at a number of their own,
+  and let nobody miss company in their sleep.
 
 ## 9. Loj Twenny (2026-12-13)
 - **Meters too slow for C9**: C9 counts a meal as `needs.eat` rising more than 0.2 in a minute, so the meter must climb

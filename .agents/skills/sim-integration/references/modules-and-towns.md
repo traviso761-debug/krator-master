@@ -17,6 +17,7 @@
 | `ktown_meetings.gd` | `new(list [{id, name, day, every, hour, hours, cheer, days}], call_min)`; `call_due(minute)` (once, call_min ahead), `sitting(minute)`, `hands(minute, n)`, `report()` |
 | `ktown_crisis.gd` | `new(kinds)` (blight, flood, fever by default); `start(kind, minute, days, opt)`, `factor(work_kind, minute)` (multiply production), `active`, `ended`, `report`. The host applies `mood` with `add_mod` |
 | `ktown_facing.gd` | `new(FACING)` (what there is to look at, `[u, v]` or `[u0, v0, u1, v1]` in the lot's frame, or a field's row angle, by the lot's key or the place's kind; what is in the place's `containers` counts too, and with neither its middle). `at(place, spot, seed, act)` in `_assign`: the heading to keep (`c["face"]`); `leg(path, i, otherwise)` for who waits to set off. Each frame `stand(slot, heading, place, spot, act)` for a body that stands, `here(...)` for one that sits, then `turn(npcs, _slot_to_cit, dt)` before `step_external_pool`. A place's `look` is the one point its people look to |
+| `ktown_places.gd` | a spot for each: `claim(who, place, first)` in `_assign` (the spot they have, or the first free one from number `first` on; `Vector2.INF` when there is none), `leave(who)` when they are sent where none is held, `room(place, first)` before anybody is sent; `rounds([[x, z, n], ...])` lays the spots of people who stand and talk. The place needs `spots` and `taken`. On Erewhon (`SPOTS`) |
 
 Money and trade, `godot/krator/items/`:
 

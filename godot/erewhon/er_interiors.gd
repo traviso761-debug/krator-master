@@ -11,7 +11,8 @@ const XaInteriorBuilder := preload("res://xanadu/xa_interior_builder.gd")
 const XaFurnish := preload("res://xanadu/xa_furnish.gd")
 const XaStreetTimes := preload("res://xanadu/xa_street_times.gd")
 const COL := "catalog-props"
-## the market square's middle and the Great Caravan Halt (er_sim_layer's er.square and er.halt), with their sim spots
+## the market square's middle and the Great Caravan Halt (er_sim_layer's er.square and er.halt), and points there the street furniture
+## keeps clear of. People stand at er_sim_layer's SPOTS, laid round what these points placed: move one and the furniture moves onto them
 const SQUARE := Vector2(0.0, 42.0)
 const HALT := Vector2(-320.0, 145.0)
 const SIM_SPOTS := [Vector2(-10, 38), Vector2(10, 38), Vector2(-12, 48), Vector2(12, 48), Vector2(0, 52), Vector2(0, 34),

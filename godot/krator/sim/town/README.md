@@ -23,6 +23,7 @@ no `class_name`.
 | `ktown_meetings.gd` | meetings on a calendar (the weekly loj meeting, the yearly Big Meeting): called ahead, sitting, hands counted, a cheer; `summon` a meeting out of the calendar (a steward's), `held_at` its record | Loj Twenny `40-lt-sim.js` meetings |
 | `ktown_crisis.gd` | crises (blight, flood, fever): a kind of works' output cut for some days, the mood it costs | Loj Twenny PLAN.md 1.2, the blight |
 | `ktown_facing.gd` | which way the people who stand about look: the nearest thing of the place (the host's `FACING` table, what is laid there), the rows of a field, or whom they are with; the drawn body comes round to it | Skywatch's `look_target`, no JS |
+| `ktown_places.gd` | a spot of one's own at a place, so that no two people stand on one: claim the first free one from a number on, leave it, is there room; and the spots of people who stand in rounds and talk (Erewhon's `SPOTS`) | Esper's slot claim, no JS |
 
 ## Skywatch (`godot/skywatch/sw_sim_layer.gd`)
 

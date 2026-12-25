@@ -11,6 +11,7 @@ const KratorWatercraftSplineScript := preload("res://krator/watercraft_spline.gd
 const EsperClimate := preload("res://esper/es_climate.gd")
 const XaFurnish := preload("res://xanadu/xa_furnish.gd")
 const KTownFacing := preload("res://krator/sim/town/ktown_facing.gd")
+const KTownPlaces := preload("res://krator/sim/town/ktown_places.gd")
 
 const WALK_M_MIN := 72.0
 const GLYP_M_MIN := 48.0
@@ -338,23 +339,40 @@ func _register_places() -> void:
 		}
 		place_ids.append(id)
 
-	# Add open Market Square & Great Caravan Halt gathering places
+	# Add open Market Square & Great Caravan Halt gathering places (their spots: SPOTS)
 	places["er.square"] = {
 		"id": "er.square", "key": "er.square", "kind": "square", "acts": ["SOCIALIZE", "PLAY", "DRINK"],
 		"hours": [0, 24], "posts": 0, "outdoor": true, "shop": [], "recipe": {}, "store": false,
 		"door": Vector2(0.0, 42.0), "centre": Vector2(0.0, 42.0), "beds": [],
-		"spots": [Vector2(-10, 38), Vector2(10, 38), Vector2(-12, 48), Vector2(12, 48), Vector2(0, 52), Vector2(0, 34)],
-		"taken": {}, "residents": [], "workers": [], "stock": {}, "cash": 0.0, "is_isle": false,
+		"spots": [], "taken": {}, "residents": [], "workers": [], "stock": {}, "cash": 0.0, "is_isle": false,
 	}
 	place_ids.append("er.square")
 	places["er.halt"] = {
 		"id": "er.halt", "key": "er.halt", "kind": "halt", "acts": ["WORK", "SOCIALIZE"],
 		"hours": [0, 24], "posts": 4, "outdoor": true, "shop": [], "recipe": {}, "store": false,
 		"door": Vector2(-320.0, 145.0), "centre": Vector2(-320.0, 145.0), "beds": [],
-		"spots": [Vector2(-325, 142), Vector2(-315, 148), Vector2(-322, 152), Vector2(-312, 140)],
-		"taken": {}, "residents": [], "workers": [], "stock": {}, "cash": 0.0, "is_isle": false,
+		"spots": [], "taken": {}, "residents": [], "workers": [], "stock": {}, "cash": 0.0, "is_isle": false,
 	}
 	place_ids.append("er.halt")
+	for id: String in place_ids:
+		if bool(places[id]["outdoor"]):
+			_lay_spots(places[id])
+	_meets = place_ids.filter(func(id: String) -> bool: return bool(places[id]["outdoor"]) and (places[id]["acts"] as Array).has("SOCIALIZE") and not bool(places[id]["is_isle"]))
+
+
+## a place in the open: its spots out of SPOTS, in the world. Those of its work come first, then one for each who lives there, then those of
+## whoever comes
+func _lay_spots(p: Dictionary) -> void:
+	var at: Dictionary = SPOTS.get(p["id"], SPOTS.get(p["key"]))
+	var L: Dictionary = p.get("lot", {"x": 0.0, "z": 0.0})
+	var them: Array = (at["work"] as Array).map(func(q: Array) -> Vector2: return Vector2(q[0], q[1])) + KTownPlaces.rounds(at["rounds"])
+	p["spots"] = them.map(func(q: Vector2) -> Vector2: return _lot_local(L, q.x, q.y))
+	p["work_spots"] = (at["work"] as Array).size()
+	p["others_from"] = int(p["work_spots"]) + int(L.get("people", 0))
+	if at.has("look"):
+		p["look"] = _lot_local(L, at["look"][0], at["look"][1])
+	if p.has("lot"):
+		p["door"] = p["spots"][0]      # (out through the front of a quay is the lake)
 
 
 func _tier_for_place(p: Dictionary, i: int) -> String:
@@ -441,7 +459,7 @@ func _populate() -> void:
 				"group": "town",
 				"work": w,
 				"shift": "early" if _h(ci, 5) < 0.6 else "late",
-				"needs": {"eat": 0.75, "drink": 0.75, "sleep": 0.65, "social": 0.65, "rest": 0.75},
+				"needs": {"eat": 0.75, "drink": 0.75, "sleep": 0.65, "social": 0.55 + 0.45 * _h(ci, 23), "rest": 0.75},
 				"act": "IDLE",
 				"place": id,
 				"spot": p["door"],
@@ -615,25 +633,48 @@ func _choose_task(c: Dictionary) -> void:
 		dest = str(c["work"])
 		act = "WORK"
 		dur = 60.0
-	elif not bool(c.get("is_isle", false)) and float(n["social"]) < 0.55:
-		dest = "er.square"
-		act = "SOCIALIZE"
-		dur = 35.0
 	else:
-		dest = str(c["home"])
-		act = "RELAX"
-		dur = 35.0
+		dur = 25.0 + 20.0 * _h(int(c["seed"]), int(clock_min))      # (no two for as long, or they would all come and go at once)
+		if not bool(c.get("is_isle", false)) and float(n["social"]) < 0.55:
+			var at := _meeting_place(places[c["home"]]["centre"])
+			if at != "":
+				dest = at
+				act = "SOCIALIZE"
 
 	if not places.has(dest):
 		dest = str(c["home"])
 	_assign(c, dest, act, dur)
 
 
+## where one goes for company: the square while there is room on it, then the place in the open nearest to `from` that has some. "": none has
+func _meeting_place(from: Vector2) -> String:
+	var best := ""
+	var near := INF
+	for id: String in _meets:
+		var p: Dictionary = places[id]
+		var d := 0.0 if id == "er.square" else from.distance_to(p["centre"])
+		if d < near and stands.room(p, int(p["others_from"])):
+			near = d
+			best = id
+	return best
+
+
 func _assign(c: Dictionary, dest: String, act: String, dur: float) -> void:
 	var p: Dictionary = places[dest]
 	var here: Vector2 = (citizen_pos(c)["pos"] as Vector2) if clock_min < float(c.get("t1", 0.0)) else (c["spot"] as Vector2)
-	var spots: Array = p["spots"]
-	var target: Vector2 = c["bed"] if (act == "SLEEP" or act == "REST") else (spots[int(c["seed"]) % maxi(1, spots.size())] as Vector2 if not spots.is_empty() else (p["door"] as Vector2))
+	var target: Vector2 = c["bed"]
+	if bool(p["outdoor"]) and not act in UNSEEN:
+		# in the open each stands on a spot of their own: one for work, one for those at home there, or one of the others
+		var first := 0
+		if act != "WORK":
+			first = int(p["work_spots"]) if dest == str(c["home"]) else int(p["others_from"])
+		target = stands.claim(str(c["id"]), p, first)
+		if not target.is_finite():
+			target = p["door"]
+	else:
+		stands.leave(str(c["id"]))
+		if not bool(p["outdoor"]) and act != "SLEEP" and act != "REST":
+			target = p["spots"][int(c["seed"]) % (p["spots"] as Array).size()]
 	var route := find_route(here, p["door"] if not bool(p["outdoor"]) else target)
 	if not bool(p["outdoor"]):
 		route.append(target)
@@ -752,7 +793,8 @@ func step_minutes(m: float) -> void:
 			n["eat"] = maxf(0.0, float(n["eat"]) - dtm / 420.0)
 			n["drink"] = maxf(0.0, float(n["drink"]) - dtm / 260.0)
 			n["sleep"] = maxf(0.0, float(n["sleep"]) - dtm / 1080.0)
-			n["social"] = maxf(0.0, float(n["social"]) - dtm / 600.0)
+			if str(c["act"]) != "SLEEP":      # (or the whole town would want company at the same hour of the morning)
+				n["social"] = maxf(0.0, float(n["social"]) - dtm / 600.0)
 			n["rest"] = maxf(0.0, float(n["rest"]) - dtm / 500.0)
 			if clock_min >= float(c["task_end"]):
 				_complete(c)
@@ -999,10 +1041,36 @@ const DOING := {
 ## quay's edge, the ghat's washing slabs, the fish on the racks and the smokehouse, the garden's wall, the parterre's beds
 const FACING := {
 	"xa_quay": [[-7.0, 5.5], [0.0, 5.5], [7.0, 5.5], [-5.5, 3.5]], "xa_harbour_quay": [[-17.0, 5.0, 17.0, 5.0]], "xa_ghat": [[-7.4, 6.6], [7.4, 6.6]],
-	"xa_fish_racks": [[-4.5, 1.5, 4.5, 1.5], [-4.5, -2.5, 4.5, -2.5], [5.6, 0.0]], "xa_garden": [[-21.0, 15.0, 21.0, 15.0]],
+	"xa_fish_racks": [[-4.5, 1.5, 4.5, 1.5], [-4.5, -2.5, 4.5, -2.5], [5.6, 0.0]], "xa_garden": [[-21.0, 15.0, 21.0, 15.0], [-19.0, -14.5, 19.0, -14.5]],
 	"xa_parterre": [[-2.3, -2.3], [2.3, -2.3], [-2.3, 2.3], [2.3, 2.3]],
 }
 var facing := KTownFacing.new(FACING)
+## what nobody is seen at, wherever their home is
+const UNSEEN := ["SLEEP", "REST", "EAT"]
+## where people stand in the open, by a place's id or its lot's key, in the lot's own frame (u along its front, v out of it; the square and the halt in the
+## world's x and z). "work": a spot for each who works there, at what they work on. "rounds": then those who are there for company,
+## [u, v, how many] (KTownPlaces.rounds), the first of them filled first. "look": what all there look to. Laid round the stalls, trees and
+## goods that stand there and off the ways (tests/erewhon_test.gd checks them against what is solid)
+const SPOTS := {
+	"er.square": {"work": [], "rounds": [
+		[-4.6, 38.0, 4], [4.6, 38.2, 3], [4.6, 44.8, 3], [-4.6, 44.6, 4], [-9.6, 41.0, 5], [9.3, 41.0, 4], [-14.2, 42.0, 2], [-10.4, 36.6, 4], [4.6, 52.8, 4], [-4.6, 52.9, 3],
+		[-9.0, 45.6, 3], [9.2, 45.0, 3], [-4.2, 32.4, 3], [4.2, 32.4, 3], [9.2, 55.6, 4], [-9.4, 55.2, 4], [-14.2, 36.4, 4], [9.4, 36.8, 2], [-8.6, 28.8, 4], [8.4, 29.2, 3],
+		[15.6, 45.0, 4], [-18.8, 46.8, 5], [-18.8, 35.6, 4], [-3.6, 24.8, 3], [3.6, 24.8, 3], [-4.8, 59.6, 3], [4.8, 59.8, 4], [-10.6, 60.0, 5], [10.8, 60.2, 5],
+		[-24.4, 39.0, 3], [-24.2, 46.4, 4], [-16.2, 57.0, 4], [20.4, 45.2, 3], [-5.4, 64.6, 4], [-12.0, 65.2, 4], [12.2, 65.4, 3]]},
+	"er.halt": {"work": [[-325.0, 142.0], [-315.0, 148.0], [-322.0, 152.0], [-312.0, 140.0]], "rounds": []},
+	"xa_quay": {"work": [[-5.5, 1.9], [0.4, 2.1], [7.2, 1.9], [3.7, 2.0]], "rounds": [[10.2, 0.7, 4], [-10.4, -0.2, 4], [-2.2, -6.2, 4], [5.6, -6.6, 3]]},
+	"xa_harbour_quay": {"work": [[-2.6, 1.6], [4.0, 1.2], [-9.6, 2.6], [9.4, 2.6], [0.6, 2.6], [13.2, 1.8]],
+		"rounds": [[-12.6, 0.6, 3], [7.0, 0.2, 3], [1.0, -3.4, 4], [-13.4, -4.6, 4], [12.6, -3.4, 4], [-4.6, -6.4, 4]]},
+	# on the lowest dry stair, at the washing slabs
+	"xa_ghat": {"work": [[-7.4, 5.08], [7.4, 5.08]], "rounds": [[-4.0, -4.6, 2], [3.4, -4.6, 4], [-1.0, -8.2, 3]]},
+	# the isle's has its stair to the hill and the lake behind it: on the bank there
+	"er.lot.16": {"work": [[-1.8, -11.3], [1.8, -11.3], [-5.4, -11.3], [5.4, -11.3]], "rounds": [[-3.0, -3.8, 2], [3.4, -3.8, 3]], "look": [0.0, -60.0]},
+	"xa_fish_racks": {"work": [[-3.3, -0.5], [0.6, -0.5], [-1.2, 3.1]], "rounds": [[2.8, 4.6, 3], [-5.0, 5.6, 2]]},
+	"xa_garden": {"work": [[-6.6, -13.2], [6.6, -13.2]], "rounds": [[-6.4, -5.0, 4], [6.6, -4.6, 4], [0.0, -5.6, 3], [-13.0, -6.4, 4], [13.0, -5.6, 3]]},
+	"xa_parterre": {"work": [[0.0, -2.3]], "rounds": [[-6.6, -2.8, 4], [6.6, -3.2, 4], [0.4, -7.4, 4]]},
+}
+var stands := KTownPlaces.new()
+var _meets: Array = []      # the ids of the places people go to for company
 
 
 func _configure_pool() -> void:
@@ -1047,7 +1115,7 @@ func citizen_pos(c: Dictionary) -> Dictionary:
 				var d: Vector2 = (b - a).normalized()
 				return {"pos": q, "yaw": atan2(d.x, d.y), "moving": true, "outdoor": true}
 			acc += sl
-	var indoor: bool = not bool(p.get("outdoor", false)) or str(c["act"]) in ["SLEEP", "REST", "EAT"]
+	var indoor: bool = not bool(p.get("outdoor", false)) or str(c["act"]) in UNSEEN
 	return {"pos": c["spot"], "yaw": float(c.get("face", 0.0)), "moving": false, "outdoor": not indoor}
 
 
@@ -1100,7 +1168,7 @@ func tick_frame(dt: float, day: float, hour: float, viewer_pos: Vector3) -> void
 		var pos2: Vector2 = cp2["pos"]
 		var e: Dictionary = npcs[i]
 		e["exact_y"] = false
-		e["world_pos"] = Vector3(pos2.x, ground.height_at(pos2.x, pos2.y), pos2.y)
+		e["world_pos"] = Vector3(pos2.x, town.floor_y(pos2.x, pos2.y), pos2.y)
 		e["moving"] = bool(cp2["moving"]) and time_moves
 		e["idle_clip"] = "idle"
 		var place: Dictionary = places.get(str(c2["place"]), {}) if clock_min >= float(c2["t1"]) and bool(cp2["outdoor"]) else {}
