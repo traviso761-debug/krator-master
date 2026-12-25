@@ -659,7 +659,7 @@ func _populate_named_citizens_and_households() -> void:
 		})
 	metrics["named_npcs"] = named_npcs.size()
 	var places := interiors.places
-	places.block_routes(convoys, canopy_porters, layout.terrain_h)
+	places.block_routes(convoys, canopy_porters, ground_at)
 	_seat_claims = places.hold_posts(named_npcs, seats_reg)
 	places.block_beasts(fauna_stations.ground_beasts)
 	places.block_lifts(layout.lifts)
@@ -678,8 +678,8 @@ func _populate_named_citizens_and_households() -> void:
 	if canopy_ws.is_empty():
 		canopy_ws = interiors.workstation_slots
 
-	var nav_cnt: int = maxi(1, layout.nav_nodes.size())
-	var rig_nodes := layout.nav_nodes.filter(func(n: Dictionary) -> bool: return n["tag"] != "spiral")          # (there is no room to work on a stair)
+	var nav_cnt: int = maxi(1, layout.nav_places)
+	var rig_nodes := layout.nav_nodes.slice(0, nav_cnt).filter(func(n: Dictionary) -> bool: return n["tag"] != "spiral")          # (there is no room to work on a stair)
 	var st_cnt: int = maxi(1, interiors.market_stalls.size())
 	var hh_size: int = 4
 	var n_hh: int = int(ceilf(float(POPULATION_TARGET) / float(hh_size)))
@@ -869,7 +869,7 @@ func _init_ground_convoys_and_porters() -> void:
 
 	for ti: int in range(layout.ground_trails.size()):
 		var tr_d: Dictionary = layout.ground_trails[ti]
-		var pts2: Array = tr_d["pts"]
+		var pts2: Array = layout.beasts_way(tr_d)
 		if pts2.size() < 2:
 			continue
 		var poly := PackedVector2Array()
@@ -2077,8 +2077,7 @@ func _step_convoys_visual(dt: float, viewer_pos: Vector3) -> void:
 			var pose: Dictionary = _sample_poly(cv["poly"] as PackedVector2Array, cv["cum"] as PackedFloat32Array, us)
 			var p2: Vector2 = pose["pos"]
 			var d2: Vector2 = (pose["dir"] as Vector2) * dir_f
-			var py: float = layout.terrain_h(p2.x, p2.y)
-			root.position = Vector3(p2.x, py, p2.y)
+			root.position = Vector3(p2.x, ground_at.call(p2.x, p2.y), p2.y)
 			root.rotation.y = atan2(d2.x, d2.y)
 
 			var ap: AnimationPlayer = frec.get("anim_player") as AnimationPlayer

@@ -1957,7 +1957,9 @@ func game_highways() -> Array[Dictionary]:
 		return []
 	var out: Array[Dictionary] = []
 	for tr_d: Dictionary in layout.ground_trails:
-		out.append({"name": str(tr_d["name"]), "pts": tr_d["pts"]})
+		var way: Array = layout.beasts_way(tr_d)
+		if way.size() > 1:
+			out.append({"name": str(tr_d["name"]), "pts": way})
 	return out
 
 

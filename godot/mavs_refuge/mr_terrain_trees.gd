@@ -31,6 +31,7 @@ const SPECIES_HAB := [
 ]
 
 var _near_h: PackedFloat32Array = PackedFloat32Array()
+var floor_wood: Array[PackedVector4Array] = []       # the giant trees' roots and the fallen logs as drawn, (x, y, z, radius) along each: they have no collider
 var river_mat: ShaderMaterial = null
 var ferry_raft_node: AnimatableBody3D = null
 
@@ -200,6 +201,17 @@ static func road_and_yard_mask(layout: MavsRefugeLayout, x: float, z: float) -> 
 		if d_nc < nr_nc + 6.0:
 			w = maxf(w, (1.0 - MavsRefugeLayout.smooth01(nr_nc * 0.45, nr_nc + 4.0, d_nc)) * 0.86)
 	return clampf(w, 0.0, 1.0)
+
+
+## whether the line from a to b comes nearer than `least` to the middle of a road
+static func _near_road(layout: MavsRefugeLayout, a: Vector2, b: Vector2, least: float) -> bool:
+	for tr_d: Dictionary in layout.ground_trails:
+		var pts: Array = tr_d["pts"]
+		for i: int in range(1, pts.size()):
+			var near := Geometry2D.get_closest_points_between_segments(pts[i - 1], pts[i], a, b)
+			if near[0].distance_to(near[1]) < least:
+				return true
+	return false
 
 
 static func root_shade_mask(layout: MavsRefugeLayout, x: float, z: float) -> float:
@@ -1390,6 +1402,7 @@ func _build_hypertrees_and_boughs(
 				rt_pts.append(Vector4(rx_p, ry_p, rz_p, rr_p))
 			if rt_pts.size() >= 3:
 				_emit_tapered_tube(st, rt_pts, 6)
+				floor_wood.append(PackedVector4Array(rt_pts))
 
 		# Climbers hugging the trunk's own drawn mesh (KVines.grow_hug on _trunk_surface), from the foot up, stopping short
 		# of any platform, bridge or lift; never on the gate baobabs (their portals are cut through the trunk)
@@ -2526,7 +2539,9 @@ func _build_understory_fungi_and_grass(
 				if layout.river_dist(cx_n, cz_n) < r0_n + 14.0 or _is_flora_keepout(layout, cx_n, cz_n, r0_n + 6.0):
 					ok_n = false
 					break
-			if not ok_n:
+			var half_n := Vector2(hx, hz) * len_n * 0.5
+			# (it bends 4.5 m to one side, and a road wants 3.5 m to either side of its middle)
+			if not ok_n or _near_road(layout, Vector2(mx, mz) - half_n, Vector2(mx, mz) + half_n, r0_n + 4.5 + 3.5):
 				continue
 			var n_pts_log: Array[Vector4] = []
 			var px_n: float = -hz
@@ -2546,6 +2561,7 @@ func _build_understory_fungi_and_grass(
 					var sd_br: float = 1.0 if sk_n % 2 == 0 else -1.0
 					bracket_xfs.append(Transform3D(Basis.from_euler(Vector3(0.0, yaw_n, 0.0)).scaled(Vector3(2.2, 0.48, 2.2)), Vector3(lx_n + px_n * sd_br * rn_k * 0.92, gy_n + rn_k * 0.75, lz_n + pz_n * sd_br * rn_k * 0.92)))
 			_emit_tapered_tube(sub_bark_st, n_pts_log, 8)
+			floor_wood.append(PackedVector4Array(n_pts_log))
 			logs_built += 1
 			found_log = true
 			break

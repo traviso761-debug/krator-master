@@ -576,7 +576,7 @@ func _populate_named_citizens_and_households() -> void:
 		})
 	metrics["named_npcs"] = named_npcs.size()
 	var places: KTownPlaces = interiors.get("places")
-	places.block_routes(convoys, town_porters, Callable(layout, "terrain_h"))
+	places.block_routes(convoys, town_porters, road_h)
 	_seat_claims = places.hold_posts(named_npcs, seats_reg)
 	places.block_beasts(fauna_stations.get("ground_beasts"))
 	places.block_lifts(layout.get("lifts"))
@@ -1949,6 +1949,11 @@ func _update_nomad_poses_for_hour(hr: float, dt_m: float = 0.0) -> void:
 			nm["outdoor"] = true
 
 
+## how high a beast on a road stands here: on the ground as it is drawn, or on the planks over a brook
+func road_h(x: float, z: float) -> float:
+	return maxf(ground_at.call(x, z), layout.call("bridge_h", x, z))
+
+
 func _step_convoys_visual(dt: float, viewer_pos: Vector3) -> void:
 	for cv: Dictionary in convoys:
 		var s: float = float(cv["head_s"])
@@ -1965,7 +1970,7 @@ func _step_convoys_visual(dt: float, viewer_pos: Vector3) -> void:
 			var pose: Dictionary = _sample_poly(cv["poly"] as PackedVector2Array, cv["cum"] as PackedFloat32Array, us)
 			var p2: Vector2 = pose["pos"]
 			var d2: Vector2 = (pose["dir"] as Vector2) * dir_f
-			root.position = Vector3(p2.x, float(layout.call("terrain_h", p2.x, p2.y)), p2.y)
+			root.position = Vector3(p2.x, road_h(p2.x, p2.y), p2.y)
 			root.rotation.y = atan2(d2.x, d2.y)
 			var ap: AnimationPlayer = frec.get("anim_player") as AnimationPlayer
 			if ap != null and root.position.distance_to(viewer_pos) < 520.0:

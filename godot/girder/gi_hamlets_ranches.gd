@@ -14,7 +14,10 @@ extends RefCounted
 
 const MRTerrain := preload("res://mavs_refuge/mr_terrain_trees.gd")
 const MRArch := preload("res://mavs_refuge/mr_arch_builder.gd")
+const PAVE_STEP: float = 2.0          # a road's paving has a row of points every so many metres
+const PAVE_ROW: Array[Vector2] = [Vector2(-2.5, -0.1), Vector2(-2.2, 0.05), Vector2(0.0, 0.07), Vector2(2.2, 0.05), Vector2(2.5, -0.1)]          # (how far from the middle of the road, how high over the ground: its rim is in it)
 
+var ground_at: Callable          # (x, z) -> how high the ground is drawn there, set by the scene: up to 1.2 m off `terrain_h`
 var rural_br_city: Node3D = null
 var rural_iz_city: Node3D = null
 var herd_beasts: Array[Dictionary] = []
@@ -57,33 +60,9 @@ func build_all(
 	var br_lots: Array = []
 	var iz_lots: Array = []
 
-	# 1. Radial Country Road Verges & Paving Stones (`layout.ground_trails`)
+	# 1. Radial Country Road Paving (`layout.ground_trails`)
 	for tr_v: Variant in layout.get("ground_trails"):
-		var tr_d: Dictionary = tr_v
-		var pts: Array = tr_d["pts"]
-		for pi: int in range(pts.size() - 1):
-			var p0: Vector2 = pts[pi]
-			var p1: Vector2 = pts[pi + 1]
-			var seg_l: float = p0.distance_to(p1)
-			var n_s: int = maxi(2, int(roundf(seg_l / 14.0)))
-			for si: int in range(n_s):
-				var u0: float = float(si) / float(n_s)
-				var u1: float = float(si + 1) / float(n_s)
-				var qm: Vector2 = p0.lerp(p1, 0.5 * (u0 + u1))
-				var rv_rd: Vector2 = layout.call("river_near", qm.x, qm.y)
-				if rv_rd.x < float(layout.call("river_half_at", rv_rd.y)) + 7.5:
-					continue
-				var q0: Vector2 = p0.lerp(p1, u0)
-				var q1: Vector2 = p0.lerp(p1, u1)
-				var a3 := Vector3(q0.x, float(layout.call("terrain_h", q0.x, q0.y)) - 0.06, q0.y)
-				var b3 := Vector3(q1.x, float(layout.call("terrain_h", q1.x, q1.y)) - 0.06, q1.y)
-				var dv: Vector3 = b3 - a3
-				var dl: float = dv.length()
-				if dl < 0.2:
-					continue
-				var fdir: Vector3 = dv / dl
-				var side := Vector3(-fdir.z, 0.0, fdir.x).normalized()
-				MRTerrain._add_oriented_box_mesh(road_st, (a3 + b3) * 0.5, fdir, side, dl + 0.35, 0.18, 4.8)
+		_lay_paving(road_st, (tr_v as Dictionary)["pts"])
 
 	# 2. Four Named Rural Hamlets (`1,100` pop total = `290 + 280 + 270 + 260`)
 	for hm_v: Variant in layout.get("hamlets"):
@@ -274,7 +253,52 @@ func build_all(
 	MRArch._commit_st(grp, "RuralKraalFences", timber_st, mat_lib.get_mat("timber_dark"), 1)
 	MRArch._commit_st(grp, "RuralKraalTroughs", stone_st, mat_lib.get_mat("concrete_plinth"), 1)
 	MRArch._commit_st(grp, "RuralHamletCrops", crop_st, mat_lib.get_mat("crop_leaf"), 1)
-	MRArch._commit_st(grp, "RuralCountryRoads", road_st, mat_lib.get_mat("road_laterite"), 1)
+	MRArch._commit_st(grp, "RuralCountryRoads", road_st, mat_lib.get_mat("road_laterite"), 1, false)
+
+
+## a road's paving, a sheet on the ground as that is drawn, where the caravans walk: none in the brook, nor under the planks and the ramps
+func _lay_paving(road_st: SurfaceTool, pts: Array) -> void:
+	for pi: int in range(pts.size() - 1):
+		var p0: Vector2 = pts[pi]
+		var way: Vector2 = pts[pi + 1] - p0
+		var along := way.normalized()
+		var side := Vector2(-along.y, along.x)
+		var past := Vector2.ZERO          # (it goes on as far past the bend behind it and the one ahead as the outer edges of two legs need to meet)
+		if pi > 0:
+			past.x = PAVE_ROW[3].x * minf(1.0, absf(tan(way.angle_to(p0 - pts[pi - 1]) / 2.0)))
+		if pi < pts.size() - 2:
+			past.y = PAVE_ROW[3].x * minf(1.0, absf(tan(way.angle_to(pts[pi + 2] - pts[pi + 1]) / 2.0)))
+		var len_m: float = way.length() + past.x + past.y
+		var n_s := maxi(1, ceili(len_m / PAVE_STEP))
+		var rows: Array[Array] = []
+		var shut: Array[bool] = []
+		var up: Array[Vector3] = []
+		var dry := 0.0          # (so many metres on, the brook may be there: until then nobody needs to ask, which takes long)
+		for si: int in range(-1, n_s + 2):          # (the first row and the last are the rim)
+			var q := p0 + along * (len_m * float(clampi(si, 0, n_s)) / float(n_s) - past.x + (-0.3 if si < 0 else 0.3 if si > n_s else 0.0))
+			var row := []
+			for o: Vector2 in PAVE_ROW:
+				var c := q + side * o.x
+				row.append(Vector3(c.x, ground_at.call(c.x, c.y) + (o.y if si >= 0 and si <= n_s else -0.1), c.y))
+			rows.append(row)
+			up.append(Vector3(ground_at.call(q.x - 2.0, q.y) - ground_at.call(q.x + 2.0, q.y), 4.0, ground_at.call(q.x, q.y - 2.0) - ground_at.call(q.x, q.y + 2.0)).normalized())
+			dry -= PAVE_STEP
+			if dry <= 0.0:
+				var rv: Vector2 = layout_ref.call("river_near", q.x, q.y)
+				dry = rv.x - float(layout_ref.call("river_half_at", rv.y))
+			shut.append(dry <= 0.0 or float(layout_ref.call("bridge_h", q.x, q.y)) > row[2].y)
+		for ri: int in range(2, rows.size() - 1):          # (where the ground rises between two points, at the top of a bank, they rise with it)
+			for k: Vector2i in [Vector2i(1, 1), Vector2i(1, 2), Vector2i(2, 2), Vector2i(2, 3), Vector2i(3, 3)]:
+				var mid: Vector3 = (rows[ri - 1][k.x] + rows[ri][k.y]) / 2.0
+				var by: float = maxf(0.0, ground_at.call(mid.x, mid.z) + 0.02 - mid.y)
+				rows[ri - 1][k.x].y += by
+				rows[ri][k.y].y += by
+		for ri: int in range(1, rows.size()):
+			if shut[ri - 1] and shut[ri]:
+				continue
+			for k: int in range(PAVE_ROW.size() - 1):
+				MRTerrain._emit_quad_outward(road_st, rows[ri - 1][k], up[ri - 1], Vector2.ZERO, rows[ri][k], up[ri], Vector2.ZERO,
+					rows[ri][k + 1], up[ri], Vector2.ZERO, rows[ri - 1][k + 1], up[ri - 1], Vector2.ZERO)
 
 
 static func _emit_kraal_fence(timber_st: SurfaceTool, col_sb: StaticBody3D, center: Vector3, w: float, d: float, south_gate: bool) -> void:

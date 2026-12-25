@@ -196,7 +196,7 @@ func _populate_named_citizens_and_households() -> void:
 		})
 	metrics["named_npcs"] = named_npcs.size()
 	var places: KTownPlaces = interiors.get("places")
-	places.block_routes(convoys, town_porters, Callable(layout, "terrain_h"))
+	places.block_routes(convoys, town_porters, road_h)
 	_seat_claims = places.hold_posts(named_npcs, seats_reg)
 	places.block_beasts(fauna_stations.get("ground_beasts"))
 	places.block_lifts(layout.get("lifts"))

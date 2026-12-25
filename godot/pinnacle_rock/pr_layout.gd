@@ -59,7 +59,6 @@ const FIN_NAMES := {
 	"garden-4": ["Heart Pinnacle Roost", "Ats'íís-Tsé"], "garden-7": ["Garden Pinnacle South Roost", "Dá'ák'eh-Tsé III"],
 }
 var water_ponds: Array[Dictionary] = []
-var brook_bridges: Array[Dictionary] = []
 
 var assembly_hall: Dictionary = {}
 var market_stall_defs: Array[Dictionary] = []

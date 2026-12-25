@@ -42,7 +42,6 @@ var market_stall_defs: Array[Dictionary] = []
 var town_civic_lots: Array[Dictionary] = []
 var town_houses: Array[Dictionary] = []
 var town_plots: Array[Dictionary] = []
-var brook_bridges: Array[Dictionary] = []
 var hamlets: Array[Dictionary] = []
 var ranches: Array[Dictionary] = []
 
@@ -156,6 +155,14 @@ func _make_brook_bridge(br_id: String, br_name: String, target_pt: Vector2, bw: 
 		"a": Vector3(ax, deck_y, az),
 		"b": Vector3(bx, deck_y, bz),
 	}
+
+
+## a road's points over a bridge, from its end "a" to "b", with the last `straight` m before it and the first beyond in line with the deck
+static func _over(br: Dictionary, straight: float) -> Array[Vector2]:
+	var a := Vector2(br["a"].x, br["a"].z)
+	var b := Vector2(br["b"].x, br["b"].z)
+	var out := a.direction_to(b) * straight
+	return [a - out, a, b, b + out]
 
 
 # ---------------------------------------------------------------------------
@@ -816,55 +823,49 @@ func _build_girder_pads_and_roads() -> void:
 		_make_brook_bridge("bridge_east_ford",  "East Talia-Ford Bridge", Vector2(365.0, 355.0), 5.0),
 	]
 
-	var br_s: Dictionary = brook_bridges[0]
-	var br_w: Dictionary = brook_bridges[1]
-	var br_e: Dictionary = brook_bridges[2]
+	var over_s := _over(brook_bridges[0], 4.0)
+	var over_w := _over(brook_bridges[1], BRIDGE_RAMP)          # (its ramps are the long ones)
+	var over_e := _over(brook_bridges[2], 5.0)
 
-	# Radial Country Roads & Town Avenues (`ground_trails` -> drives trodden laterite terrain mask + rural pack convoys!)
+	# Radial Country Roads (`ground_trails` -> drives trodden laterite terrain mask + rural pack convoys!)
+	# The beasts on the first six are 3 m wide and stop for nobody, so the middle of a road keeps some 3 m or more from every house, pen, tent,
+	# hearth, trunk and root, and a road ends in front of a ranch's gate (tests/town_seats_test.gd goes along the six with the caravans)
 	ground_trails = [
-		# 0: North Highway (North Gate -> North Salvage Hamlet -> Mammoth Ranch & Raptor Ranch)
-		{"id": "road_north", "pts": [Vector2(0.0, -PAL_R), Vector2(18.0, -360.0), Vector2(38.0, -555.0), Vector2(-240.0, -610.0)]},
-		# 1: Northeast Raptor Spur
-		{"id": "road_ne_raptor", "pts": [Vector2(38.0, -555.0), Vector2(220.0, -505.0), Vector2(395.0, -455.0)]},
-		# 2: South Brook Road (South Gate -> South Bridge -> Threehorn Ranch & Cascade Mill Hamlet)
-		{"id": "road_south", "pts": [
-			Vector2(0.0, PAL_R),
-			Vector2((br_s["a"] as Vector3).x, (br_s["a"] as Vector3).z),
-			Vector2((br_s["b"] as Vector3).x, (br_s["b"] as Vector3).z),
-			Vector2(-65.0, 410.0),
-			Vector2(-135.0, 540.0),
+		# 0: North Highway (North Gate -> the street of North Salvage Hamlet -> Mammoth Ranch)
+		{"id": "road_north", "pts": [
+			Vector2(0.0, -PAL_R), Vector2(18.0, -360.0), Vector2(24.0, -515.0), Vector2(22.0, -541.0), Vector2(15.0, -551.0), Vector2(9.0, -552.3),
+			Vector2(-20.0, -552.3), Vector2(-190.0, -574.0), Vector2(-222.0, -577.0), Vector2(-241.0, -577.0),
 		]},
-		# 3: Southwest Cascade Mill Spur
+		# 1: Northeast Raptor Spur, off the highway south of the hamlet
+		{"id": "road_ne_raptor", "pts": [
+			Vector2(24.0, -512.0), Vector2(52.0, -511.0), Vector2(220.0, -505.0), Vector2(300.0, -463.0), Vector2(366.0, -427.0), Vector2(395.0, -423.0),
+		]},
+		# 2: South Brook Road (South Gate -> South Bridge -> round the houses of the Threehorn Ranch)
+		{"id": "road_south", "pts": [Vector2(0.0, PAL_R)] + over_s + [
+			Vector2(-65.0, 410.0), Vector2(-84.0, 520.0), Vector2(-88.0, 553.0), Vector2(-104.0, 572.0), Vector2(-136.0, 574.0),
+		]},
+		# 3: Southwest Cascade Mill Spur, into the hamlet's south yard
 		{"id": "road_sw_mill", "pts": [
-			Vector2((br_s["b"] as Vector3).x, (br_s["b"] as Vector3).z),
-			Vector2(-190.0, 315.0),
-			Vector2(-345.0, 250.0),
+			over_s[3], Vector2(-190.0, 315.0), Vector2(-322.0, 298.0), Vector2(-338.0, 293.0), Vector2(-345.0, 283.0),
 		]},
-		# 4: West Moot & Kraal Road (West Gate -> West Bridge -> Migratory Band Moot -> Longcrawler & Staghorn Ranches)
-		{"id": "road_west", "pts": [
-			Vector2(-PAL_R, 0.0),
-			Vector2(-245.0, -45.0),
-			Vector2((br_w["b"] as Vector3).x, (br_w["b"] as Vector3).z),
-			Vector2((br_w["a"] as Vector3).x, (br_w["a"] as Vector3).z),
-			Vector2(-385.0, 35.0),
-			Vector2(-535.0, -255.0),
+		# 4: West Moot & Kraal Road (West Gate -> West Bridge -> north of the Migratory Band Moot -> Longcrawler Ranch)
+		{"id": "road_west", "pts": [Vector2(-PAL_R, 0.0), Vector2(-222.0, -4.0), Vector2(-231.0, -58.0)] + over_w + [
+			Vector2(-325.0, -66.0), Vector2(-383.0, -9.0), Vector2(-500.0, -172.0), Vector2(-528.0, -212.0), Vector2(-536.0, -222.0),
 		]},
-		# 5: West Staghorn Spur
-		{"id": "road_w_staghorn", "pts": [Vector2(-385.0, 35.0), Vector2(-505.0, 115.0), Vector2(-615.0, 185.0)]},
-		# 6: East Orchard & Talia-Ford Road (East Gate -> East Orchard Hamlet & Hardshell Ranch -> East Bridge -> Talia-Ford Hamlet)
+		# 5: West Staghorn Spur, through the moot between the bands' pads and west of its fire
+		{"id": "road_w_staghorn", "pts": [
+			Vector2(-383.0, -9.0), Vector2(-380.7, 12.5), Vector2(-383.0, 18.0), Vector2(-397.5, 31.0), Vector2(-396.0, 44.0), Vector2(-389.5, 53.0),
+			Vector2(-389.5, 65.0), Vector2(-405.0, 75.0), Vector2(-505.0, 115.0), Vector2(-572.0, 196.0), Vector2(-590.0, 212.0), Vector2(-616.0, 218.0),
+		]},
+		# 6: East Orchard & Talia-Ford Road (East Gate -> East Orchard Hamlet; Hardshell Ranch -> East Bridge -> Talia-Ford Hamlet)
 		{"id": "road_east", "pts": [
-			Vector2(PAL_R, 0.0),
-			Vector2(380.0, -55.0),
-			Vector2(585.0, -135.0),
+			Vector2(PAL_R, 0.0), Vector2(224.0, -3.0), Vector2(380.0, -55.0), Vector2(535.0, -95.0), Vector2(560.0, -100.0), Vector2(567.0, -112.0),
+			Vector2(577.0, -124.0),
 		]},
 		{"id": "road_se_ford", "pts": [
-			Vector2(PAL_R, 0.0),
-			Vector2(355.0, 120.0),
-			Vector2(490.0, 165.0),
-			Vector2((br_e["a"] as Vector3).x, (br_e["a"] as Vector3).z),
-			Vector2((br_e["b"] as Vector3).x, (br_e["b"] as Vector3).z),
-			Vector2(365.0, 525.0),
-		]},
+			Vector2(PAL_R, 0.0), Vector2(224.0, 4.0), Vector2(355.0, 120.0), Vector2(445.0, 186.0), Vector2(480.0, 197.0), Vector2(484.0, 203.0),
+			Vector2(455.0, 225.0),
+		] + over_e + [Vector2(362.0, 480.0), Vector2(361.0, 508.0)]},
 	]
 
 

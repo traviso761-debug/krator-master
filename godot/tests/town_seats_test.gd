@@ -6,10 +6,12 @@ extends SceneTree
 ## on a way of his own: of 2414, 4068 and 3622 at ten in the morning 1471, 1100 and 2941 stood in somebody else. And when the refuge bell
 ## rings (Mav's Refuge has none) everybody has a place of his own there: of 2600 in Girder 539 stood in a wall, of 3916 in Pinnacle Rock 1183
 ## in somebody else and 475 in the Garden's rock. None of these places and no seat is where a caravan or a porter comes along: 338, 526 and 128
-## were. The towns run in their own scenes; two at a time in lanes:
+## were. And the caravans of Girder and Mav's Refuge go round the houses, the tents, the trees and whatever else is built: 370 m of 2655 and
+## 992 m of 5983 of their roads led through them. The towns run in their own scenes; two at a time in lanes:
 ##   godot --headless --path godot --script res://tests/town_seats_test.gd [-- --town=girder]
 
 const KSeats := preload("res://krator/kseats.gd")
+const KTownPlaces := preload("res://krator/sim/town/ktown_places.gd")
 const TOWNS := {"girder": "res://girder.tscn", "mavs_refuge": "res://mavs_refuge.tscn", "pinnacle_rock": "res://pinnacle_rock.tscn"}
 const ON_M := 0.05            # as near to the seat's place as counts as on it
 const FRAME_S := 0.05         # the longest frame the towns step at once
@@ -17,6 +19,10 @@ const PUT_M := 0.7            # whoever goes farther than this in a frame did no
 const BODY_M := 0.6           # nearer than this to each other two people are in each other
 const FLOOR_M := 0.2          # farther from the floor than this he is in the air, or sunk into it
 const CELL := 4.0             # the grid the pieces of furniture are kept in
+const STEP_M := 0.12          # what is lower than this a beast steps over
+const DRAWN := 1 << 19        # the physics layer of what _drawn_near makes solid, and all the others
+const SOLID := 0xFFFFFFFF ^ DRAWN
+const NOT_BUILT := ["TerrainRoot", "WaterRoot", "HypertreesRoot", "FloraRoot", "SimRoot", "RuralCountryRoads"]     # the land and what grows on it, whoever goes about, the paving
 const KEPT_CLEAR := {"girder": Vector3(60.0, 35.2, 60.0), "pinnacle_rock": Vector3(0.0, 250.0, -186.0)}      # a tower's stairs, the Garden's rock
 
 var fails := 0
@@ -92,14 +98,22 @@ func _town(town: String) -> void:
 		one["refuge_pos"] = his
 
 	# the caravans and the porters come along day and night, and stop for nobody
-	var by := _passers()
+	var beasts := _beasts()
+	ok("every caravan has its beasts", beasts.all(func(b: Array) -> bool: return b[1].size.x > 1.5), "looked at %d" % beasts.size())
+	if town != "pinnacle_rock":            # (there one still goes through the moot's pavilion, and a beast, always upright, cuts into the steep path to the Great Stair)
+		await _roads_clear(beasts)
+	var paving := _paving_off()
+	if paving[1] > 0.0:
+		ok("the country roads are paved where the ground is drawn, and the caravans walk on that", paving[0] < paving[1] / 30.0, "%d of %d m2 off it" % paving)
+		ok("NEG paved a foot over the ground they are found", _paving_off(0.3)[0] > paving[1] * 0.8, "")
+	var by := _passers(beasts)
 	var run_over := _run_over(by)
 	ok("nobody has a place where a caravan or a porter comes along", run_over.is_empty(), "%d, looked at %d cells %s" % [run_over.size(), by.size(), str(run_over).left(120)])
 	var two := (sim.get("citizens") as Array).slice(0, 2)
 	var road: PackedVector2Array = sim.get("convoys")[0]["poly"]
 	var on_road := road[0].lerp(road[1], 0.5)
 	var theirs := two.map(func(c: Dictionary) -> Vector3: return c["social_pos"])
-	two[0]["social_pos"] = Vector3(on_road.x, sim.get("layout").call("terrain_h", on_road.x, on_road.y), on_road.y)
+	two[0]["social_pos"] = Vector3(on_road.x, sim.get("ground_at").call(on_road.x, on_road.y), on_road.y)
 	two[1]["social_pos"] = (_porters()[0]["path"] as PackedVector3Array)[1]
 	ok("NEG two of them who meet the others on a road and on a porter's path are found", _run_over(by) == [two[0]["id"], two[1]["id"]], str(_run_over(by)))
 	for i: int in 2:
@@ -278,25 +292,40 @@ func _porters() -> Array:
 	return sim.get("canopy_porters") if sim.get("town_porters") == null else sim.get("town_porters")
 
 
-## the beasts of the caravans as they are drawn, with their loads, and the porters, put every half metre of their ways, and round each of them
-## the half breadth of one who stands there (BODY_M is that of two)
-func _passers() -> Dictionary:
-	var grid := {}
-	var narrowest := INF
-	for cv: Dictionary in sim.get("convoys"):
+## the caravans led along the whole of their roads, half a metre at a time -> [where the first beast is drawn, how big the bulkiest of them is with
+## its load, whichever way they go] each time
+func _beasts() -> Array:
+	var caravans: Array = sim.get("convoys")
+	var boxes := []
+	for cv: Dictionary in caravans:
 		var box := AABB()
 		for unit: Dictionary in cv["units"]:
 			var beast: Node3D = unit["root"]
 			for m: MeshInstance3D in beast.find_children("*", "MeshInstance3D", true, false):
 				if m.is_visible_in_tree():
 					box = box.merge(beast.global_transform.affine_inverse() * m.global_transform * m.get_aabb())
-		narrowest = minf(narrowest, box.size.x)
-		box = box.merge(Transform3D.FLIP_X * Transform3D.FLIP_Z * box).grow(BODY_M / 2)        # (it goes both ways)
-		for i: int in ceili(cv["len"] * 2.0):
-			var on: Dictionary = sim.call("_sample_poly", cv["poly"], cv["cum"], i * 0.5)
-			var p: Vector2 = on["pos"]
-			_keep(grid, Transform3D(Basis(Vector3.UP, atan2(on["dir"].x, on["dir"].y)), Vector3(p.x, sim.get("layout").call("terrain_h", p.x, p.y), p.y)), box)
-	ok("every caravan has its beasts", narrowest > 1.5, "the narrowest %.1f m" % narrowest)
+		boxes.append(box.merge(Transform3D.FLIP_X * Transform3D.FLIP_Z * box))
+	var heads := caravans.map(func(cv: Dictionary) -> float: return cv["head_s"])
+	var all := []
+	for i: int in ceili(caravans.map(func(cv: Dictionary) -> float: return cv["len"]).max() * 2.0):
+		for cv: Dictionary in caravans:
+			cv["head_s"] = i * 0.5
+		sim.call("_step_convoys_visual", 0.0, Vector3.INF)
+		for c: int in caravans.size():
+			if i * 0.5 < caravans[c]["len"]:
+				all.append([(caravans[c]["units"][0]["root"] as Node3D).global_transform, boxes[c]])
+	for c: int in caravans.size():
+		caravans[c]["head_s"] = heads[c]
+	sim.call("_step_convoys_visual", 0.0, Vector3.INF)
+	return all
+
+
+## where these beasts and the porters come by, every half metre, and round each of them the half breadth of one who stands there (BODY_M is that
+## of two)
+func _passers(beasts: Array) -> Dictionary:
+	var grid := {}
+	for b: Array in beasts:
+		_keep(grid, b[0], (b[1] as AABB).grow(BODY_M / 2))
 	var paths := {}
 	for pt: Dictionary in _porters():
 		paths[pt["path"]] = true
@@ -327,6 +356,168 @@ func _run_over(by: Dictionary) -> Array:
 		if not under_way.has(s["id"]) and _hit(by, s["pos"]):
 			hit[s["id"]] = true
 	return hit.keys()
+
+
+## the caravans go through nothing, and on the ground or a bridge's planks
+func _roads_clear(beasts: Array) -> void:
+	var hit := await _run_into(beasts, scene)
+	for what: Array in [["wall", "into a wall, a tent or a trunk"], ["kept", "over what a builder keeps clear"], ["drawn", "into anything else that is built, a bench or a rope"],
+			["wood", "through a giant root or a fallen log"], ["air", "off the ground and the planks"]]:
+		var bad: Dictionary = hit[what[0]]
+		ok("no caravan runs %s" % what[1], beasts.size() > 4000 and bad.is_empty(), "%d, looked at %d %s" % [bad.size(), beasts.size(), str(bad).left(160)])
+	# a negative: roads that lead straight from their one end to the other, a bench and a log on a road, and a beast a foot over the ground
+	var shelf := Node3D.new()
+	scene.add_child(shelf)
+	var roads := (sim.get("convoys") as Array).map(func(cv: Dictionary) -> Array: return [cv["poly"], cv["cum"], cv["len"]])
+	for cv: Dictionary in sim.get("convoys"):
+		var ends := PackedVector2Array([cv["poly"][0], cv["poly"][-1]])
+		cv.merge({"poly": ends, "cum": PackedFloat32Array([0.0, ends[0].distance_to(ends[1])]), "len": ends[0].distance_to(ends[1])}, true)
+	hit = await _run_into(_beasts(), shelf)
+	for c: int in roads.size():
+		(sim.get("convoys")[c] as Dictionary).merge({"poly": roads[c][0], "cum": roads[c][1], "len": roads[c][2]}, true)
+	ok("NEG on straight roads they run into walls and what is kept clear", hit["wall"].size() > 20 and hit["kept"].size() > 20, "%d and %d times" % [hit["wall"].size(), hit["kept"].size()])
+	var at: Vector3 = beasts[0][0].origin
+	var bench := MeshInstance3D.new()
+	bench.mesh = BoxMesh.new()
+	bench.mesh.size = Vector3(1.2, 0.4, 0.4)
+	bench.position = at + Vector3(0, 0.2, 0)
+	shelf.add_child(bench)
+	var on_bench: Dictionary = await _run_into([beasts[0]], shelf)
+	ok("NEG a bench on a road is found", on_bench["drawn"].size() == 1 and on_bench["wall"].is_empty(), str(on_bench["drawn"]))
+	var wood: Array[PackedVector4Array] = scene.get("terrain_trees").get("floor_wood")
+	wood.append(PackedVector4Array([Vector4(at.x - 5.0, at.y, at.z, 1.0), Vector4(at.x + 5.0, at.y, at.z, 1.0)]))
+	ok("NEG a log across a road is found", (await _run_into([beasts[0]], shelf))["wood"].size() == 1, "%d roots and logs" % wood.size())
+	wood.pop_back()
+	ok("NEG one a foot over the ground is found", (await _run_into([[beasts[0][0].translated(Vector3(0, 0.3, 0)), beasts[0][1]]], shelf))["air"].size() == 1, "")
+	shelf.free()
+
+
+## how much of the country roads' paving is farther from the ground as that is drawn than a beast steps, and how much there is, in m2. (Mav's
+## Refuge has none)
+func _paving_off(up := 0.0) -> Array:
+	var m2 := [0.0, 0.0]
+	for m: MeshInstance3D in scene.find_children("RuralCountryRoads", "MeshInstance3D", true, false):
+		var f := m.mesh.get_faces()
+		for k: int in range(0, f.size(), 3):
+			var at := (f[k] + f[k + 1] + f[k + 2]) / 3.0
+			var size := (f[k + 1] - f[k]).cross(f[k + 2] - f[k]).length() / 2.0
+			m2[1] += size
+			if absf(at.y + up - sim.get("ground_at").call(at.x, at.z)) > STEP_M:
+				m2[0] += size
+	return m2
+
+
+## what `among` these nodes is built and drawn near the beasts, made solid on the layer DRAWN: a moot's benches and a lift's rope ladder have no
+## collider
+func _drawn_near(beasts: Array, among: Node) -> Array[StaticBody3D]:
+	var near := {}
+	var top := -INF
+	for b: Array in beasts:
+		var p: Vector3 = b[0].origin
+		top = maxf(top, p.y + 5.0)
+		for i: int in range(-3, 4):
+			for j: int in range(-3, 4):
+				near[Vector2i(floori(p.x) + i, floori(p.z) + j)] = p.y
+	var bodies: Array[StaticBody3D] = []
+	for m: MeshInstance3D in among.find_children("*", "MeshInstance3D", true, false):
+		var path := str(scene.get_path_to(m))
+		if m.mesh == null or m.skin != null or not m.is_visible_in_tree() or NOT_BUILT.any(func(n: String) -> bool: return path.contains(n)):
+			continue
+		if not _on_way(near, m.global_transform * m.mesh.get_aabb()):
+			continue
+		var faces := m.global_transform * m.mesh.get_faces()
+		var some := PackedVector3Array()
+		for k: int in range(0, faces.size(), 3):
+			if faces[k].y > top and faces[k + 1].y > top and faces[k + 2].y > top:          # (most of a town in the trees)
+				continue
+			if _on_way(near, AABB(faces[k], Vector3.ZERO).expand(faces[k + 1]).expand(faces[k + 2])):
+				some.append_array(faces.slice(k, k + 3))
+		if some.is_empty():
+			continue
+		var body := StaticBody3D.new()
+		body.name = path.validate_node_name()
+		body.collision_layer = DRAWN
+		body.collision_mask = 0
+		var shape := CollisionShape3D.new()
+		shape.shape = ConcavePolygonShape3D.new()
+		shape.shape.backface_collision = true
+		shape.shape.set_faces(some)
+		body.add_child(shape)
+		scene.add_child(body)
+		bodies.append(body)
+	await physics_frame
+	await physics_frame
+	return bodies
+
+
+## whether this box in the scene reaches a cell where a beast comes along, at its height. (One that is longer than a hundred metres may well)
+func _on_way(near: Dictionary, box: AABB) -> bool:
+	if maxf(box.size.x, box.size.z) > 100.0:
+		return true
+	for i: int in range(floori(box.position.x), floori(box.end.x) + 1):
+		for j: int in range(floori(box.position.z), floori(box.end.z) + 1):
+			var y: float = near.get(Vector2i(i, j), INF)
+			if box.position.y < y + 5.0 and box.end.y > y - 1.0:
+				return true
+	return false
+
+
+## what these beasts are in: from half a metre over the ground on anything that has a collider (but the ground and the bridges), and what a
+## builder keeps clear of people (but for the routes themselves); from STEP_M on whatever `among` these nodes is built, a giant root or a
+## fallen log; and which of them stand on nothing
+func _run_into(beasts: Array, among: Node) -> Dictionary:
+	var r := {"wall": {}, "kept": {}, "drawn": {}, "wood": {}, "air": {}}
+	var drawn := await _drawn_near(beasts, among)
+	var space := (scene as Node3D).get_world_3d().direct_space_state
+	var slice := PhysicsShapeQueryParameters3D.new()
+	slice.shape = BoxShape3D.new()
+	slice.collision_mask = DRAWN
+	var body := PhysicsShapeQueryParameters3D.new()
+	body.shape = BoxShape3D.new()
+	body.collision_mask = SOLID
+	var floors: Array[RID] = []
+	for floor_name: String in ["GroundCol", "BrookBridgesBody", "LogBridgeWalkBody"]:
+		for f: Node in scene.find_children(floor_name, "StaticBody3D", true, false):
+			floors.append((f as StaticBody3D).get_rid())
+	body.exclude = floors
+	var kept := KTownPlaces.new()
+	var blocks: Dictionary = sim.get("interiors").get("places").get("_blocks")
+	for k: Vector2i in blocks:
+		kept._blocks[k] = (blocks[k] as Array).filter(func(b: Dictionary) -> bool: return not b["route"])
+	var wood := {}
+	for line: PackedVector4Array in scene.get("terrain_trees").get("floor_wood"):
+		for i: int in range(1, line.size()):
+			var parts := ceili((line[i] - line[i - 1]).length() / 2.0)          # (they taper)
+			for k: int in parts:
+				var a := line[i - 1].lerp(line[i], float(k) / parts)
+				var way := (line[i] - line[i - 1]) / parts
+				var along := Vector3(way.x, way.y, way.z)
+				_keep(wood, Transform3D(Basis.looking_at(along), Vector3(a.x, a.y, a.z) + along / 2.0),
+					AABB(Vector3(-a.w, -a.w, -along.length() / 2.0), Vector3(a.w * 2.0, a.w * 2.0, along.length())))
+	for b: Array in beasts:
+		var at: Transform3D = b[0]
+		var box: AABB = b[1]
+		var p := at.origin
+		body.shape.size = Vector3(box.size.x, box.end.y - 0.5, box.size.z)
+		body.transform = at.translated_local(Vector3(box.get_center().x, 0.5 + body.shape.size.y / 2.0, box.get_center().z))
+		for h: Dictionary in space.intersect_shape(body, 1):
+			r["wall"][p.snappedf(0.1)] = str(scene.get_path_to(h["collider"]))
+		slice.shape.size = Vector3(box.size.x, box.end.y - STEP_M, 0.5)             # (the ground under its head and its tail is not as high as under its middle)
+		slice.transform = at.translated_local(Vector3(box.get_center().x, STEP_M + slice.shape.size.y / 2.0, 0))
+		for h: Dictionary in space.intersect_shape(slice, 1):
+			r["drawn"][p.snappedf(0.1)] = str(h["collider"].name)
+		for i: int in 7:             # (across it: it is as long as it is on the way)
+			var side := at * Vector3(lerpf(box.position.x, box.end.x, i / 6.0), 0.3, 0)
+			if not (kept.is_free(side, 0) and kept.is_free(side + Vector3(0, 1.9, 0), 0)):
+				r["kept"][p.snappedf(0.1)] = ""
+			if _hit(wood, side):
+				r["wood"][p.snappedf(0.1)] = ""
+		var ground := space.intersect_ray(PhysicsRayQueryParameters3D.create(p + Vector3(0, 1, 0), p - Vector3(0, FLOOR_M, 0), SOLID))
+		if ground.is_empty() or ground["position"].y > p.y + FLOOR_M:
+			r["air"][p.snappedf(0.1)] = ""
+	for b: StaticBody3D in drawn:
+		b.free()
+	return r
 
 
 ## those who have arrived where they meet the others, those at work or at the refuge, and those who have a post

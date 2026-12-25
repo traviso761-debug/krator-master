@@ -219,6 +219,7 @@ func _load_step(id: String) -> void:
 			fauna_stations = FaunaScript.new()
 			fauna_stations.build_all(layout, fauna_root, stations_root)
 			rural_builder = RuralScript.new()
+			rural_builder.ground_at = height_at
 			rural_builder.build_all(layout, mat_lib, interiors, fauna_stations, outskirts_root, fauna_root, interiors_root)
 			interiors.commit_batches(interiors_root)
 			micro_fauna = MicroFaunaScript.new()

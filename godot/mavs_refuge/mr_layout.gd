@@ -25,6 +25,8 @@ const WORLD_HALF := 1600.0
 const FAR_HALF := 3400.0
 const SLAB := 0.80
 const LANE_W := 3.20
+const BRIDGE_ARCH := 0.55               # m the middle of a brook bridge's deck is higher than its ends
+const BRIDGE_RAMP := 12.0               # m of planks from either end down to the bank, falling 1 in 6: the ends stand up to 2.6 m over the ground
 
 const SPECIES := [
 	{"id": 0, "name": "Ironbark",    "h_min": 410.0, "h_max": 470.0, "rb_min": 25.0, "rb_max": 29.0, "crown0": 0.50, "cr_min": 170.0, "cr_max": 215.0, "bark_mat": "bark_ironbark", "leaf_mat": "foliage_ironbark"},
@@ -151,6 +153,7 @@ var izani_village: Dictionary = {}
 var river_quays: Dictionary = {}
 var public_council_auditorium: Dictionary = {}
 var ground_trails: Array[Dictionary] = []
+var brook_bridges: Array[Dictionary] = []  # the plank bridges of Girder's and Pinnacle Rock's roads (none in Mav's Refuge)
 var _nomad_pad_xz := Vector2(235.0, 325.0)
 
 # Connected 3D navigation graph (ground + lifts + ramps + galleries + stairs + bridges + council)
@@ -158,6 +161,7 @@ var nav_nodes: Array[Dictionary] = [] # {id, pos: Vector3, plat: int, lvl: int, 
 var nav_edges: Array[Dictionary] = [] # {id, a: int, b: int, len: float, kind: String, bridge_id: int, lift_id: int}
 var nav_adj: Array = []               # Array[PackedInt32Array]
 var nav_reachable_count: int = 0
+var nav_places: int = 0                # how many of nav_nodes are places; the bends of the ground trails come after them
 
 
 # ---------------------------------------------------------------------------
@@ -735,6 +739,23 @@ func raw_terrain_h(x: float, z: float, apply_pads: bool = true) -> float:
 
 func terrain_h(x: float, z: float) -> float:
 	return raw_terrain_h(x, z, true)
+
+
+## how much higher than the ends of its deck a brook bridge's planks are, `s` m along a deck of `span` m (below 0 and beyond `span`: its ramps)
+static func plank_rise(s: float, span: float) -> float:
+	return sin(s / span * PI) * BRIDGE_ARCH if s > 0.0 and s < span else minf(s, span - s) / 6.0
+
+
+## how high the planks of a brook bridge are here, -INF beside them
+func bridge_h(x: float, z: float) -> float:
+	for br: Dictionary in brook_bridges:
+		var a: Vector3 = br["a"]
+		var way := Vector2(br["b"].x - a.x, br["b"].z - a.z)
+		var at := Vector2(x - a.x, z - a.z)
+		var s := at.dot(way.normalized())
+		if s >= -BRIDGE_RAMP and s <= way.length() + BRIDGE_RAMP and absf(at.cross(way.normalized())) <= float(br["w"]) / 2.0:
+			return a.y + plank_rise(s, way.length())
+	return -INF
 
 
 # ---------------------------------------------------------------------------
@@ -1838,12 +1859,6 @@ func _build_ground_precincts_and_camps() -> void:
 		"local_oil_discount": 0.20,
 	}
 
-	# Ground trail polylines connecting all 3 Gate Yards, River Landing, Log-Bridge, Clan Camps, Nomad Campground & Geomancer Oil Enclave
-	var nw_p := Vector2(float(lifts[0]["x"]), float(lifts[0]["z"]))
-	var so_p := Vector2(float(lifts[1]["x"]), float(lifts[1]["z"]))
-	var ea_p := Vector2(float(lifts[2]["x"]), float(lifts[2]["z"]))
-	var lb_n: Vector2 = log_bridge["north"] as Vector2
-	var lb_s: Vector2 = log_bridge["south"] as Vector2
 	var nc_y: float = terrain_h(_nomad_pad_xz.x, _nomad_pad_xz.y)
 	var nc_center := Vector3(_nomad_pad_xz.x, nc_y, _nomad_pad_xz.y)
 	var nc_pads: Array[Dictionary] = []
@@ -2000,38 +2015,49 @@ func _build_ground_precincts_and_camps() -> void:
 		"canoe_waypoints": river_wps,
 	}
 
+	# The roads of the forest floor. Their caravans' beasts are 3 m wide and stop for nobody, so the middle of a road keeps 3 m or more from every
+	# house, tent, fence, trunk, giant root and shore, and no road ends on another (tests/town_seats_test.gd goes along them with the caravans).
+	#   "stops"  the points that are places of the path graph (all of them where it is left out); the others are only bends
+	#   "foot"   from this point on it is a way for people (0: a street, no caravan and no highway)
 	ground_trails = [
-		{"name": "North Forest Road", "pts": [
-			Vector2(-1060.0, oil_jetty_pos.z - 6.0),
-			Vector2(-1000.0, -110.0),
-			Vector2(-934.0, -92.0),
-			Vector2(-875.0, -92.0),
-			Vector2(-875.0, coterie_quay_pos.z - 5.0),
-			Vector2(-875.0, -92.0),
-			Vector2(-875.0, -152.0),
-			Vector2(-875.0, -92.0),
-			Vector2(-815.0, -92.0),
-			Vector2(-720.0, -280.0),
-			Vector2(-525.0, west_portage_pos.z - 6.0),
-			Vector2(-720.0, -280.0),
-			nw_p,
-			Vector2(-340.0, -440.0), Vector2(-140.0, -430.0), Vector2(-175.0, -272.5), Vector2(-210.0, -115.0), Vector2(nq.x, nq.y - 18.0), lb_n, Vector2(440.0, -135.0), ea_p, Vector2(835.0, -210.0)
+		# the oil yard and its gate -> under the coterie's palisade to its quay -> the west portage quay -> past the NW clan camp and gate lift, round
+		# the gate tree's roots -> sanctuary, hollow, ferry landing -> the works' yard -> along the shore round the east gate tree -> its lift and camp
+		{"name": "North Forest Road", "stops": [0, 5, 7, 12, 14, 25, 30, 33, 35, 38, 40, 43, 57, 58, 62], "pts": [
+			Vector2(-1040.0, -73.5), Vector2(-1013.0, -74.0), Vector2(-1009.0, -80.0), Vector2(-1009.0, -101.0), Vector2(-1007.5, -109.5),
+			Vector2(-996.0, -110.5), Vector2(-978.0, -104.0), Vector2(-943.0, -88.0), Vector2(-943.0, -60.0), Vector2(-938.0, -45.0),
+			Vector2(-926.0, -38.5), Vector2(-900.0, -32.0), Vector2(-868.0, -29.5), Vector2(-560.0, -30.0), Vector2(-536.0, -31.0),
+			Vector2(-525.0, -39.0), Vector2(-526.0, -51.0), Vector2(-545.0, -59.0), Vector2(-592.0, -80.0), Vector2(-744.0, -438.0),
+			Vector2(-796.0, -545.0), Vector2(-797.0, -566.0), Vector2(-783.0, -622.0), Vector2(-719.0, -716.0), Vector2(-695.0, -739.0),
+			Vector2(-666.0, -736.0), Vector2(-560.0, -800.0), Vector2(-480.0, -750.0), Vector2(-440.0, -640.0), Vector2(-172.0, -461.0),
+			Vector2(-155.0, -435.5), Vector2(-146.5, -422.0), Vector2(-148.0, -400.0), Vector2(-175.0, -272.5), Vector2(-199.0, -146.0),
+			Vector2(-196.0, -133.0), Vector2(-180.0, -124.0), Vector2(0.0, -64.0), Vector2(124.0, -64.0), Vector2(154.0, -64.0),
+			Vector2(297.0, -31.0), Vector2(400.0, -129.0), Vector2(416.0, -134.0), Vector2(430.0, -135.5), Vector2(431.5, -141.0),
+			Vector2(431.0, -154.0), Vector2(444.0, -158.0), Vector2(495.0, -149.0), Vector2(552.0, -137.0), Vector2(605.0, -70.0),
+			Vector2(624.5, -47.5), Vector2(762.5, -69.5), Vector2(784.5, -56.5), Vector2(791.5, -57.5), Vector2(796.5, -69.5),
+			Vector2(799.0, -95.0), Vector2(797.5, -115.0), Vector2(797.5, -128.0), Vector2(798.5, -160.0), Vector2(798.0, -184.0),
+			Vector2(807.5, -204.0), Vector2(813.5, -207.7), Vector2(823.0, -214.5),
 		]},
-		{"name": "South Cataract Trail", "pts": [
-			lb_s,
-			Vector2(490.0, 160.0),
-			_nomad_pad_xz,
-			Vector2(float(lifts[lifts.size() - 1]["x"]), float(lifts[lifts.size() - 1]["z"])),
-			_nomad_pad_xz,
-			Vector2(sq.x, sq.y + 14.0),
-			Vector2(65.0, 450.0),
-			so_p,
-			Vector2(-160.0, 760.0),
+		# the ferry's south landing -> log bridge -> timber camp -> between the nomad moot and its lift -> stables -> the south clan camp -> south gate lift
+		{"name": "South Cataract Trail", "stops": [0, 1, 4, 7, 8, 10, 17, 20], "pts": [
+			Vector2(117.0, 60.0), Vector2(286.0, 92.0), Vector2(440.0, 132.0), Vector2(455.0, 143.0), Vector2(455.0, 163.0), Vector2(445.0, 200.0),
+			Vector2(290.0, 337.0), Vector2(264.0, 361.0), Vector2(263.5, 389.0), Vector2(250.0, 396.0), Vector2(72.0, 417.0), Vector2(28.0, 424.0),
+			Vector2(18.0, 446.0), Vector2(4.0, 466.0), Vector2(-141.0, 610.0), Vector2(-144.0, 722.0), Vector2(-131.0, 738.0), Vector2(-126.0, 753.0),
+			Vector2(-117.0, 766.0), Vector2(-100.0, 768.0), Vector2(-14.0, 760.0),
 		]},
-		{"name": "NW Envoy Spur", "pts": [nw_p, Vector2(-740.0, -540.0)]},
-		# the Queue 3 venues' spurs: the Free-Soil moot court off the forest road, the transshipment staging off the East Gate
+		# the forest road -> past a rope ladder to the NW gate lift's inner yard -> the clan camp's gate
+		{"name": "NW Envoy Spur", "stops": [0, 2, 5], "pts": [
+			Vector2(-667.0, -727.0), Vector2(-676.0, -715.0), Vector2(-672.0, -706.0), Vector2(-688.0, -676.0), Vector2(-744.0, -584.0), Vector2(-746.5, -552.0),
+		]},
+		# the Queue 3 venues' spurs: the Free-Soil moot court off the forest road, the transshipment staging off the East Gate (the beasts stop at its front)
 		{"name": "Free-Soil Moot Spur", "pts": [Vector2(-175.0, -272.5), Vector2(-153.5, -267.7)]},
-		{"name": "Longcrawler Staging Spur", "pts": [ea_p, Vector2(880.0, -150.0)]},
+		{"name": "Longcrawler Staging Spur", "stops": [0, 4], "foot": 3, "pts": [
+			Vector2(808.0, -128.0), Vector2(822.0, -132.0), Vector2(840.0, -133.0), Vector2(864.0, -149.0), Vector2(880.0, -150.0),
+		]},
+		# the coterie's own streets: from its west gate to its middle, quay, orchard and east gate
+		{"name": "Coterie Streets", "foot": 0, "pts": [
+			Vector2(-934.0, -92.0), Vector2(-875.0, -92.0), Vector2(-875.0, coterie_quay_pos.z - 5.0), Vector2(-875.0, -92.0),
+			Vector2(-875.0, -152.0), Vector2(-875.0, -92.0), Vector2(-815.0, -92.0),
+		]},
 	]
 
 
@@ -2286,13 +2312,14 @@ func _build_nav_graph() -> void:
 		lf["nav_top_id"] = t_id
 		lift_ground_nodes[lfid] = g_id
 
-	# 4. Ground trails, Log-Bridge & Rope-Ferry linking all Gate Yards, River Landing, Camps & Geomancer Enclave
+	# 4. Ground trails, Log-Bridge & Rope-Ferry linking all Gate Yards, River Landing, Camps & Geomancer Enclave: first the trails' stops
 	var trail_wp_ids: Array[int] = []
+	var trail_stops: Array[Dictionary] = []       # of each trail: the number of a point -> its node
 	for tr_d: Dictionary in ground_trails:
 		var pts: Array = tr_d["pts"]
-		var prev_g: int = -1
-		for pt_v: Variant in pts:
-			var pt: Vector2 = pt_v
+		var stop_ids := {}
+		for pi_g: int in tr_d.get("stops", range(pts.size())):
+			var pt: Vector2 = pts[pi_g]
 			# Reuse nearby ground node within 14 m so trails stitch seamlessly into Gate Lifts & Log-Bridge
 			var best_g: int = -1
 			var best_d: float = 14.0
@@ -2312,9 +2339,22 @@ func _build_nav_graph() -> void:
 			if best_g < 0:
 				best_g = _nav_add(Vector3(pt.x, terrain_h(pt.x, pt.y), pt.y), -1, -2, "ground")
 				trail_wp_ids.append(best_g)
+			stop_ids[pi_g] = best_g
+		trail_stops.append(stop_ids)
+	nav_places = nav_nodes.size()
+
+	# ... then the ways between them, bend by bend
+	for ti_g: int in range(ground_trails.size()):
+		var bends: Array = ground_trails[ti_g]["pts"]
+		var prev_g: int = -1
+		for pi_g: int in range(bends.size()):
+			var bd: Vector2 = bends[pi_g]
+			var next_g: int = trail_stops[ti_g].get(pi_g, -1)
+			if next_g < 0:
+				next_g = _nav_add(Vector3(bd.x, terrain_h(bd.x, bd.y), bd.y), -1, -2, "bend")
 			if prev_g >= 0:
-				_nav_edge(prev_g, best_g, "ground")
-			prev_g = best_g
+				_nav_edge(prev_g, next_g, "ground")
+			prev_g = next_g
 
 	# Link North <-> South Ferry Quays across Béesh Baatar
 	var fnq: Vector2 = ferry_crossing["north_quay"] as Vector2
@@ -2344,6 +2384,12 @@ func _build_nav_graph() -> void:
 				reach_n += 1
 				queue.append(v)
 	nav_reachable_count = reach_n
+
+
+## the points of a ground trail that its caravans go along, fewer than two where it is a street for people
+func beasts_way(trail: Dictionary) -> Array:
+	var pts: Array = trail["pts"]
+	return pts.slice(0, int(trail.get("foot", pts.size())) + 1)
 
 
 func nearest_nav_node(world_pos: Vector3, max_dist: float = 1e9) -> int:
