@@ -366,7 +366,7 @@ static func _work(z: Node3D, k: Cd, r: Dictionary) -> void:
 	k.lathe("straw", PackedVector2Array([v2(0.15, 0.0), v2(0.10, 0.22), v2(0.03, 0.40), v2(0.0, 0.41)]), 12)
 	k.pop()
 	z.thing({"id": "press.strips", "p": Vector3(15.8, 1.0, 14.2), "kind": "look", "reach": 2.6})
-	z.thing({"id": "press.bars", "p": Vector3(21.0, 0.3, 13.2), "kind": "take", "reach": 2.4})
+	z.thing({"id": "press.bars", "p": Vector3(21.0, 0.3, 13.2), "kind": "use", "reach": 2.4})
 	z.thing({"id": "press.broom", "p": Vector3(21.8, 0.9, 16.2), "kind": "look", "reach": 2.4})
 
 

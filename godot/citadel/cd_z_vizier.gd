@@ -103,7 +103,6 @@ static func _ante(z: Node3D) -> void:
 	z.thing({"id": "viz.ante.hat", "p": Vector3(-17.2, 1.8, -24.1), "kind": "look", "reach": 2.2})
 	z.use(Vector3(-6.62, 1.0, -32.6), "Ring the bell", func() -> bool:
 		z.host.sound("bell_small", z.to_global(Vector3(-6.62, 1.0, -32.6)), -6.0)
-		z.host.toast("It is a real one.")
 		return true, {"reach": 2.4, "sub": "or the drawing of one"})
 
 
@@ -500,10 +499,9 @@ static func _doll(z: Node3D, k: Cd) -> void:
 	z.use(pull, "Pull the string", func() -> bool:
 		z.set_meta("asked", 2.6)
 		z.host.sound("wood_creak", z.to_global(pull), -10.0)
-		return true, {"reach": 2.4, "sub": "The Vizier lifts the pen."})
+		return true, {"reach": 2.4, "sub": "the arm goes up"})
 	z.use(Vector3(LAMP.x + 2.35, 1.2, SCREEN + 1.1), "Say Hm", func() -> bool:
 		z.host.sound("horn_low", z.to_global(Vector3(LAMP.x + 2.35, 1.2, SCREEN)), -8.0)
-		z.host.toast("On the other side somebody bows.")
 		return true, {"reach": 2.0})
 
 
@@ -594,7 +592,22 @@ static func _study(z: Node3D) -> void:
 		Ledgers.volume(k, 0.32, 0.43, 0.060, i)
 		k.pop()
 	k.put(Bath.stem(k, 0.42), Transform3D(Basis.IDENTITY, Vector3(-0.30, 0.793, -0.86)))
+	for j in 3:      # (what is to be paid next, under a glass weight)
+		k.push(Transform3D(Basis(Vector3.UP, 0.10 - 0.09 * j), Vector3(-0.29, 0.793 + 0.0015 * j, 0.06)))
+		k.bx("pp.#%s" % ["b9ad94", "a89b80", "c4b9a2"][j], -0.085, 0.0, -0.13, 0.085, 0.0012, 0.13, 0.0, "b")
+		k.pop()
+	k.lathe_at("glass", v2(-0.29, 0.10), PackedVector2Array([v2(0.0, 0.799), v2(0.034, 0.799), v2(0.039, 0.806), v2(0.036, 0.822), v2(0.024, 0.836), v2(0.0, 0.841)]), 20)
 	k.pop()
+	var left := Cd.new()
+	for j in 4:
+		left.push(Transform3D(Basis(Vector3.UP, -0.16 + 0.03 * j), Vector3(0.0, 0.0012 * j, 0.0)))
+		left.bx("pp.#cfc6b0", -0.105, 0.0, -0.15, 0.105, 0.0010, 0.15, 0.0, "b")
+		left.pop()
+	var form: Node3D = z.mover("LongForm", left, Transform3D(Basis.IDENTITY, Vector3(14.21, 0.7975, -14.94)))
+	form.visible = false
+	z.tick(func(_dt: float) -> void:
+		if z.host != null:
+			form.visible = bool(z.host.flags.get("form:desk", false)))
 	z.omni(Vector3(14.2, 1.36, -15.86), TALLOW, 1.3, 6.5, {"role": "eve", "by": 0.15, "gi": 1.0, "fog": 0.4, "flick": 0.25, "spec": 0.2})
 	k.put(Ledgers.chair(k), Transform3D(Basis(Vector3.UP, -PI * 0.5), Vector3(15.45, 0, -15.0)))
 	z.probe(Vector3(14.7, 2.5, -15.0), Vector3(8.8, 5.2, 12.2), {"interior": true, "box": true, "off": Vector3(-1.0, -0.6, 1.4)})

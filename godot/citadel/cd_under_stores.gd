@@ -351,29 +351,24 @@ static func _lamps(z: Node3D) -> void:
 		k.pop()
 	# the thousand less one, in a drawing of their own: they are not here at night
 	var c := Cd.new()
-	var spots: Array = []
-	for e in 4:
-		var fr := Transform3D(Basis(Vector3.UP, PI * 0.5 * e), Vector3(C.x, 0, C.y))
-		for i in TIERS:
-			for s: Array in ([[-HALF, -GATE], [GATE, HALF]] if e < 2 else [[-HALF, HALF]]):
-				var a: float = float(s[0]) + 0.13
-				var b: float = float(s[1]) - 0.13
-				var n := int((b - a) / 0.205)
-				for j in n + 1:
-					spots.append(fr * Vector3(lerpf(a, b, float(j) / n), STEP * (i + 1) + 0.002, FAR + STEP * (i + 0.5)))
 	var rng := RandomNumberGenerator.new()
 	rng.seed = 999
-	var spare := spots.size() - 999
-	while spare > 0:
-		spots.remove_at(rng.randi() % spots.size())
-		spare -= 1
-	for p: Vector3 in spots:
-		c.put(_lamp(c, rng.randi() % 3), Transform3D(Basis(Vector3.UP, rng.randf() * TAU), p + Vector3(rng.randf_range(-0.012, 0.012), 0, rng.randf_range(-0.012, 0.012))))
+	for p: Vector3 in places():
+		if p.distance_to(GAP) > 0.05:
+			c.put(_lamp(c, rng.randi() % 3), Transform3D(Basis(Vector3.UP, rng.randf() * TAU), p + Vector3(rng.randf_range(-0.012, 0.012), 0, rng.randf_range(-0.012, 0.012))))
 	var all: Node3D = z.mover("Thousand", c, Transform3D.IDENTITY)
 	all.remove_meta("moves")
+	# the thousandth has its place in the second row, and it is kept clean. Whoever finds the lamp can put it there
+	k.lathe_at("wal", v2(GAP.x, GAP.z), PackedVector2Array([v2(0.066, GAP.y), v2(0.0, GAP.y)]), 24)
+	var one := Cd.new()
+	one.put(_lamp(one, 0), Transform3D.IDENTITY)
+	var last: Node3D = z.mover("Lamp417", one, Transform3D(Basis.IDENTITY, GAP))
+	last.visible = false
 	z.tick(func(_dt: float) -> void:
-		var h: float = z.host.sim_hour if z.host != null else 14.5
-		all.visible = h > 6.6 and h < 17.4)
+		if z.host == null:
+			return
+		all.visible = float(z.host.daylight["dark"]) < 0.5
+		last.visible = bool(z.host.flags.get("lamp:home", false)))
 	# the flame
 	k.push(Transform3D(Basis(Vector3.UP, PI * 0.25), Vector3(C.x, 0, C.y)))
 	k.taper("old.d", Cd.rect2(-0.40, -0.40, 0.40, 0.40), 0.0, Cd.rect2(-0.30, -0.30, 0.30, 0.30), 0.86, {"top": true})
@@ -396,6 +391,30 @@ static func _lamps(z: Node3D) -> void:
 	z.thing({"id": "under.lamps.one", "p": Vector3(C.x - FAR - 0.2, 0.55, C.y + 1.0), "kind": "take"})
 	_trimming(z, k)
 	_oil(z, k)
+
+
+## where they stand: a thousand places, on nine steps round the flame, a hand's breadth apart. (There would be room for eight more: the top rows stand a little wider for it.)
+## GAP is one of them
+const GAP := Vector3(-39.8958, 0.722, -47.42)
+static func places() -> Array:
+	var runs: Array = []
+	var n := 0
+	for i in TIERS:
+		for e in 4:
+			for s: Array in ([[-HALF, -GATE], [GATE, HALF]] if e < 2 else [[-HALF, HALF]]):
+				var a: float = float(s[0]) + 0.13
+				var b: float = float(s[1]) - 0.13
+				var m := int((b - a) / 0.205) + 1
+				runs.append([e, i, a, b, m])
+				n += m
+	for j in n - 1000:
+		runs[runs.size() - 1 - j % runs.size()][4] -= 1
+	var out: Array = []
+	for q: Array in runs:
+		var fr := Transform3D(Basis(Vector3.UP, PI * 0.5 * float(q[0])), Vector3(C.x, 0, C.y))
+		for j in int(q[4]):
+			out.append(fr * Vector3(lerpf(q[2], q[3], float(j) / (int(q[4]) - 1)), STEP * (int(q[1]) + 1) + 0.002, FAR + STEP * (int(q[1]) + 0.5)))
+	return out
 
 
 ## a bank of steps for lamps from a to b along x; it rises away from the flame, which is towards -z
@@ -454,13 +473,18 @@ static func _trimming(z: Node3D, k: Cd) -> void:
 		k.lathe_at("rope", v2(1.95, -0.05), PackedVector2Array([v2(0.0, 0.856), v2(0.13, 0.856), v2(0.145, 0.88), v2(0.145, 0.97), v2(0.13, 0.99), v2(0.0, 0.99)]), 20)      # wick, by the drum
 		k.pop()
 		k.put(Old.flame(k), Transform3D(Basis.IDENTITY, Vector3(float(q[0]) - 0.1, 0.856, float(q[1]))))
-		z.omni(Vector3(float(q[0]) - 0.1, 1.10, float(q[1])), Old.WARM, 1.7, 9.0, {"nogi": true, "spec": 0.5, "fog": 0.6, "flick": 0.2, "size": 0.02})
+		z.omni(Vector3(float(q[0]) - 0.1, 1.52, float(q[1])), Old.WARM, 1.7, 9.0, {"nogi": true, "spec": 0.5, "fog": 0.6, "flick": 0.2, "size": 0.02})
 	for j in 9:      # the lighters' poles: a hook, a snuffer, and a wick at the end
 		var zz := -51.6 + 0.24 * j
 		k.tube(WOOD, PackedVector3Array([Vector3(-21.6, 0.0, zz), Vector3(-20.85, 2.9, zz)]), 0.012, 7)
 		k.tube("bron", PackedVector3Array([Vector3(-20.85, 2.9, zz), Vector3(-20.80, 3.08, zz)]), 0.007, 6, true)
 	k.bx(DARK, -20.95, 2.30, -52.0, -20.66, 2.36, -49.3, 0.006)
 	z.thing({"id": "under.lamps.bench", "p": Vector3(-24.2, 0.95, -38.0), "kind": "use"})
+	# the book of what goes out, and with whom: open on the far bench, at an old page
+	k.push(Transform3D(Basis(Vector3.UP, -PI * 0.5 + 0.10), Vector3(-24.16, 0.856, -45.05)))
+	(load("res://citadel/cd_z_seals.gd") as GDScript).call("_book", k, 0.21, 0.30, 0.040)
+	k.pop()
+	z.thing({"id": "under.lamps.book", "p": Vector3(-24.16, 0.92, -45.05), "kind": "read", "reach": 2.2})
 	z.thing({"id": "under.lamps.poles", "p": Vector3(-21.2, 1.4, -50.6), "kind": "take"})
 
 

@@ -1,7 +1,8 @@
 shader_type spatial;
 render_mode cull_back, diffuse_burley, specular_schlick_ggx;
 // PRECIOUS OPAL: a milky stone packed with grains, each a stack of tiny spheres set its own way. A grain sends back one colour, and only to an eye in the right
-// place: as one walks past, the red ones go out and the green ones light. It gives no light of its own: the colour is all in what it reflects.
+// place: as one walks past, the red ones go out and the green ones light. It gives no light of its own: the colour is all in what it reflects. At any moment
+// four in five are only milk, and those that answer lie much the same way, so that a stone is mostly green, or mostly blue (all of them lit at once is a mosaic).
 uniform float cell = 0.028;                                  // a grain, metres
 uniform vec3 body : source_color = vec3(0.74, 0.84, 0.88);   // the milk
 uniform vec3 deep : source_color = vec3(0.10, 0.24, 0.34);   // what is under it
@@ -61,8 +62,8 @@ void fragment() {
 		vec3 h = h3(id + 91.0);
 		vec3 ax = normalize(h * 2.0 - 1.0 + 0.001);
 		float a = abs(dot(ax, -R));                              // how it lies to the eye
-		float t = fract(h.x * 0.55 + (1.0 - a) * 0.85);
-		float on = smoothstep(0.30, 0.62, h.y + 0.35 * a) * smoothstep(0.0, 0.14, e);
+		float t = clamp(0.30 + (h.x - 0.5) * 0.42 + (1.0 - a) * 0.62, 0.0, 1.0);
+		float on = smoothstep(0.86, 1.16, h.y + 0.38 * a) * smoothstep(0.0, 0.34, e);
 		on *= mix(1.0, 0.45, far) * (l == 0 ? 0.9 : 0.55) * fire;
 		c = mix(c, spectrum(t) * 1.05 + 0.02, clamp(on, 0.0, 1.0) * 0.82);
 		metal = max(metal, on * 0.5);

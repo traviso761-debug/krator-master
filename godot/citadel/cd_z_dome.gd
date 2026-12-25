@@ -576,7 +576,7 @@ static func _moon(z: Node3D) -> void:
 			st["v"] = float(st["v"]) + (-0.654 * sin(float(st["a"])) - 0.035 * float(st["v"])) * dt / n
 			st["a"] = float(st["a"]) + float(st["v"]) * dt / n
 		moon.transform = Transform3D(Basis(Vector3.RIGHT, float(st["a"])), hook))
-	z.thing({"id": "dome.moon", "p": Vector3(0.0, 1.3, -20.8), "kind": "use", "reach": 3.2, "rides": moon, "act": func() -> void: st["v"] = clampf(float(st["v"]) - 0.13 * (1.0 if float(st["v"]) <= 0.0 else -1.0), -0.24, 0.24)})
+	z.thing({"id": "dome.moon", "p": Vector3(0.0, 1.3 - up, 0.0), "kind": "use", "reach": 3.2, "rides": moon, "act": func() -> void: st["v"] = clampf(float(st["v"]) - 0.13 * (1.0 if float(st["v"]) <= 0.0 else -1.0), -0.24, 0.24)})
 	# the red cord by which two men keep it going
 	k.tube("vt.cr", PackedVector3Array([Vector3(4.9, 1.1, -19.7), Vector3(4.88, 0.9, -19.6), Vector3(4.92, 1.4, -19.62), Vector3(4.9, 1.1, -19.7)]), 0.022, 6)
 

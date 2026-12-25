@@ -452,7 +452,6 @@ static func _table(z: Node3D, k: Cd) -> void:
 	z.use(TABLE + Vector3(0.62, 0.9, -0.14), "Ring", func() -> bool:
 		if z.host != null:
 			z.host.sound("bell_small", TABLE + Vector3(0.62, 0.9, -0.14), 0.8)
-			z.host.toast("Somewhere behind a door somebody turns over.")
 		return true, {"reach": 1.6})
 
 

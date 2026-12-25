@@ -413,7 +413,10 @@ static func _tower(z: Node3D, k: Cd, e: float) -> void:
 			var at := fr * Vector3(float((win[j][q] as Dictionary)["x"]) + float(L["L"]) * 0.5, SLOT[1] + SLOT[2] * 0.5, -0.5)
 			z.area(at, fr.basis.z, SLOT[0] * 0.9, SLOT[2] * 0.92, DAY, 0.55, 14.0, {"role": "day", "gi": 1.0})
 	z.probe(Rooms.p3(r, 0, 10.2, 0), Vector3(14.2, 21.4, 14.2), {"box": true, "interior": true, "ambc": Color(1.0, 0.82, 0.56) if warm else Color(0.66, 0.80, 1.0), "ambe": 0.16, "off": Vector3(4.6, -7.4, 4.6)})
-	z.thing({"id": rid.replace("_", "."), "p": Rooms.p3(r, -e * 3.0, 1.2, 0.0), "kind": "use", "act": "Push", "reach": 2.6})
+	z.thing({"id": rid.replace("_", "."), "p": Rooms.p3(r, -e * 3.0, 1.2, 0.0), "kind": "use", "reach": 2.6, "act": func() -> void:
+		var n := z.get_node_or_null("GreatWheel" + ("In" if warm else "Out"))
+		if n != null:                  # (it is on its way in any case. Somebody's shoulder helps it along)
+			n.set_meta("spin", minf(float(n.get_meta("spin")) + 1.5, 5.0))})
 
 
 ## from without

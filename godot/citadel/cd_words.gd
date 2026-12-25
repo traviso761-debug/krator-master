@@ -22,7 +22,10 @@ extends RefCounted
 ##   take        [name, item (cd_wares.gd), how many, what one thinks of it]
 ##   use         [name, prompt ("" if the thing has an act and a prompt of its own), what is said]
 ##   open        [name, what is said, [[item, how many], …]]
-## An id that ends in a number may be written with # for all of its fellows. In {…} anything a note may have (sanctum/sn_lore.gd): say, sub, title, hand, max, box, seek, view…
+## An id that ends in a number may be written with # for all of its fellows; several things with one id get numbers of their own, and one entry does for them all.
+## In {…} anything a note may have (sanctum/sn_lore.gd): say, sub, title, hand, max, box, seek, view…; dark: what is said instead of it at night; sets: a flag that is up once it has been
+## read; till: a flag that ends it; then: [a flag, the text or the pages, the text at night or the note] in its place when that flag is up; to: what one has before one in a seat, in the
+## zone's axes (without it one looks back to where one came from)
 
 const WHO := "The Valuer"
 const House := preload("res://citadel/cd_words_house.gd")
@@ -41,7 +44,7 @@ const W := {
 	},
 	# ------------------------------------------------------------------ the north gate
 	"gate": {
-		"kiosk": ["a seat over the lake", "Cushions, and the whole of the lake. A good many people come as far as this, sit down, and find that now they have seen it. So they have. And the stairs down are easier.", "Sit down"],
+		"kiosk": ["a seat over the lake", "Cushions, and the whole of the lake. A good many people come as far as this, sit down, and find that now they have seen it. So they have. And the stairs down are easier.", "Sit down", {"to": [0.0, -14.0, -220.0]}],
 		"beast.w": ["the western beast", "Elsewhere lions do this. Nobody here has ever met one, so they took the animal that had carried up the stone. Bronze, hollow, some four tonnes by the knock. It looks at the lake as it would look at any other hill."],
 		"beast.e": ["the eastern beast", "What one pays for in a cast beast is not the bronze. It is somebody who knew when to stop filing. This is the better of the two. I would not say so in front of the other."],
 		"lake": ["the lake and the town", "From up here one sees the whole town at once, and that every street in it runs downhill to the harbour. My house stands at the bottom. For thirty years I had put our trade down to hard times. It may only be the slope."],
@@ -50,8 +53,8 @@ const W := {
 		"sleeper": ["the gate from within", "The same front again, smaller, with the same blue, and the Song round the arch. What it has not got is the lights. Whoever is in is not looked at any more."],
 		"throat": ["the vault", "Oxblood lime, eleven coats of it, rubbed with a river stone until it shines. It draws in at every rib and lets go again behind it, so that one walks faster and slower without having meant to. I paced it: under forty. Everybody I asked had thought it was longer."],
 		"hatch": ["the hatch", "Knock at it", "The panel went up by a hand. “In or out?” I said that I had come to put a value on the building. The panel thought about that. “In,” it said, and I heard a pen."],
-		"wheel.w": ["the wheel for going in", "", "Fourteen metres high, with the whole Song on it in five rings. Whoever has leaned on the bar once has sung all forty lines. This is the wheel for going in. I have had less for more."],
-		"wheel.e": ["the wheel for going out", "", "This is the one for going out, and its bars are worn thinner than the other's. It is the same people. They must push harder."],
+		"wheel.w": ["the wheel for going in", "Lean on the bar", "Fourteen metres high, with the whole Song on it in five rings. Whoever has leaned on the bar once has sung all forty lines. This is the wheel for going in. I have had less for more."],
+		"wheel.e": ["the wheel for going out", "Lean on the bar", "This is the one for going out, and its bars are worn thinner than the other's. It is the same people. They must push harder."],
 		"windlass": ["the windlass", "Try it", "It takes four, and a quarter of an hour. It has been let down in earnest once. Everybody was very calm about it until somebody noticed that the cook was outside."],
 		"horns": ["the long horns", "Blow the lower one", "I have a good chest, from thirty years of saying no. What came out was a beast behind a door. Somewhere along the wall a chair was pushed back, and after a while pulled in again."],
 		"names": ["the book of names", ["MANḌĒ.  IN\n\nNāijal Xop, cooper, of the Harbour Steps, and a boy.\nḌoris Garĩ, with a petition for a bridge.\nGwẽ Garĩ, her sister, with a petition about the same bridge.\nThe envoy of the Iron Republic, his secretary, and his secretary's secretary.\nA person from the House of Pledges, to value everything.",
@@ -103,8 +106,8 @@ const W := {
 		"breath": ["the wheel on the pipe", "Close it", "Up in the yard the fountain missed a breath. Somebody laughed, as people do when a singer coughs. I opened it again, and it came in late, and they clapped."],
 		"@Give it a turn": ["the wheel of trays"],
 		"@Say something into it": ["a mouth in the wall", "I said my name, and that the counter would be shut until Firaiḍē. On the other side a pen began to write."],
-		"@Put an ear to it": ["the small end of a mouth"],
-		"@Step into it": ["a cloak nobody is in"],
+		"@Put an ear to it": ["the small end of a mouth", "Somebody was breathing, close by, and had not begun yet. I took my ear away. It seemed to me that they should have the first word."],
+		"@Step into it": ["a cloak nobody is in", "It was still warm. I stood in it for a while and looked at the fire with the others. It had not needed me."],
 		"@Strike the hour": ["the hour drum"],
 	},
 	# ------------------------------------------------------------------ the porch
@@ -152,8 +155,8 @@ const W := {
 		"throne": ["the throne", "The strings of the floor go on, up behind the seat, in gold. I counted them, as I count everything. There are two and seventy in the floor and three and seventy here. One of them comes from nowhere, then. I suppose that this is what is meant."],
 		"train": ["the gold behind the throne", "The train of a peacock, leaf on black lacquer, every barb by itself: nine years' work for two people. The gold in it would go into my purse. It is the nine years that one looks at. One of the feathers is a door, and one can tell which by the thumb marks."],
 		"back": ["the back of the gold", "Studs, rails, braces, bare lime. The gold is as thick as a hand. I do not say that against it. I have known gold for thirty years, and have never yet met any that went further down."],
-		"places": ["the western seats", "A cushion on black stone, one of a row. From this side one looks across at the present reign, which is red from the beam to the bar. The older officers sit on the other side.", "Sit down"],
-		"places.e": ["the eastern seats", "From here one has the first nine reigns before one: red above, all of it, and further along, below the height of a raised hand, black. One draws in one's feet.", "Sit down"],
+		"places": ["the western seats", "A cushion on black stone, one of a row. From this side one looks across at the present reign, which is red from the beam to the bar. The older officers sit on the other side.", "Sit down", {"to": [15.2, 2.4, -4.0]}],
+		"places.e": ["the eastern seats", "From here one has the first nine reigns before one: red above, all of it, and further along, below the height of a raised hand, black. One draws in one's feet.", "Sit down", {"to": [-15.2, 2.4, -4.0]}],
 		"screens": ["the screens upstairs", "Lattices, eleven metres up, and nobody behind them, says the usher. The nobody has cushions, and coughs."],
 		"wager": ["the tray behind the screen", "A bowl of white beans for yes and a bowl of black ones for no, and in front what has been laid today. The black have not been paid out once in twenty-two years, and there are six of them on the tray. The bank is the Valide's. I should like to see her books."],
 		"wager.e": ["the other tray", "The same two bowls on this side. Here one bets on how long it will take. That is the better game, I was told. On the first question there has been no news for twenty-two years."],
@@ -280,8 +283,8 @@ const W := {
 		"heard": ["what has been heard", ["That it will not do.\nThat it will have to do.\nThat it will not do. (The same.)\nThat somebody should tell him.\nThat somebody has told him.\nThat he knows.\nThat he does not know that they know.\n(Here nothing for a page.)\nThat it will have to do."],
 			"There are four lattices with a lamp behind each, and the officers have never been told which is the one. Beside the couch lies a knitting needle. I do not think that the Sultan knits."],
 		"abacus": ["the counting frame", "Push a bead across", "Six metres of it, and two people to work it. I pushed one bead, on the lowest rod, a unit. Somewhere upstairs a chair was moved back. I pushed it home again. It is only a unit; but I know the sound of somebody who has the whole sum in his head."],
-		"wheelso": ["the wheel of what is so", "", "Two wheels of books, as high as the gallery. This one is for what is so. It goes round by itself for a good while, once one has leaned on it. The books in it are the smaller ones."],
-		"wheelsaid": ["the wheel of what is said", "", "This one is for what is said. It is heavier by about a third, and somebody has oiled it. A book that is taken out of the one and put back into the other is not a mistake, says the librarian. It is a finding."],
+		"wheelso": ["the wheel of what is so", "Lean on it", "Two wheels of books, as high as the gallery. This one is for what is so. It goes round by itself for a good while, once one has leaned on it. The books in it are the smaller ones."],
+		"wheelsaid": ["the wheel of what is said", "Lean on it", "This one is for what is said. It is heavier by about a third, and somebody has oiled it. A book that is taken out of the one and put back into the other is not a mistake, says the librarian. It is a finding."],
 		"song": ["the Song on the ceiling", ["(One line of letters, wound inward from the walls, forty times round the room and smaller at every turn. It breaks off where the light comes in, in the middle of a word.)"],
 			"They read it in the sounds, and what it means they have had to work out since. Some of it is quite certain: there was a dome, and a river, and a woman wailing. Then somebody came to the door, about some business, and after that there is no more. It is the only passage on which all the commentaries agree."],
 		"returned": ["the case that came back", ["RETURNED FROM LONGSONG, WITH THANKS\n\nThe Brothers have compared it with their own. They do not wish to say in how many places it differs.\n\nThey do not wish to say from what."],
@@ -335,7 +338,7 @@ const W := {
 	},
 	# ------------------------------------------------------------------ the head of the waters
 	"tower": {
-		"lamp": ["the lamp in the niche", "Lamps stand in niches like this all through the old walls, and all of them are lit. This one is not. It is one of the lamp room's: dark glass, a bronze foot, and on the foot, scratched with a nail, 417. The wick is new, and there is oil in it to the brim.", {"till": "lamp:taken"}],
+		"lamp": ["the lamp in the niche", "Lamps stand in niches like this all through the old walls, and all of them are lit. This one is not. It is one of the lamp room's: dark glass, a bronze foot, and on the foot, scratched with a nail, 417. The wick is new, and there is oil in it to the brim.", {"till": "lamp:seen", "sets": "lamp:seen"}],
 		"gate": ["the two black doors", "Tarred, nailed, and they do not quite meet. The whole light in here is what comes in between them. The town calls it the back door and does not use the street. In here it is the Gate of Going Out. In a hundred and ninety-four years it has been opened sixteen times."],
 		"seals": ["the seals on the doors", ["(Across the joint, one under the other, sixteen seals of black wax as broad as a hand. Fifteen are broken down the middle. The last is whole.)"],
 			"Each was laid over the joint when the doors had been shut behind somebody, and the next one to go out breaks them all. That is how it is known who it was. I put out my thumb, as I do, to try the wax, and took it back."],
@@ -386,8 +389,10 @@ static func entry(zone: String, id: String) -> Array:
 		if t.has(k):
 			return t[k]
 		var fam := k.rstrip("0123456789")
-		if fam != k and t.has(fam + "#"):
-			return t[fam + "#"]
+		if fam != k:                   # (one of several: by what all of them are called)
+			for q: String in [fam + "#", fam.trim_suffix(".")]:
+				if t.has(q):
+					return t[q]
 	return []
 
 
@@ -405,7 +410,7 @@ static func of(zone: String) -> Array:
 		var q := entry(zone, str(t["id"]))
 		if q.is_empty():
 			continue
-		var o := {"kind": t["kind"], "id": t["id"], "name": q[0], "p": t["p"], "reach": float(t.get("reach", 2.6)), "say": ("Read " if t["kind"] == "read" else "Look at ") + str(q[0])}
+		var o := {"zone": zone, "kind": t["kind"], "id": t["id"], "name": q[0], "p": t["p"], "reach": float(t.get("reach", 2.6)), "say": ("Read " if t["kind"] == "read" else "Look at ") + str(q[0])}
 		if q[1] is Array:
 			o["pages"] = q[1]
 			if q.size() > 2 and q[2] is String:

@@ -515,7 +515,7 @@ static func _ten(z: Node3D, k: Cd) -> void:
 			k.tube("wal.p", PackedVector3Array([Vector3(s * 0.10, 0.562, -0.10), Vector3(s * 0.05, 0.566, 0.10)]), [0.0030, 0.0046], 6, true)
 		k.pop()
 		if i % 2:
-			z.use(Vector3(x, 0.7, w), "Play what you know", func() -> bool:
+			z.use(Vector3(x, 0.7, w), "Try the strings", func() -> bool:
 				if z.host != null:
 					z.host.sound("dulcimer", Vector3(x, 0.7, w), 0.8)
 				return true, {"reach": 1.9, "sub": "somebody is always listening"})

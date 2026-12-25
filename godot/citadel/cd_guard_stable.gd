@@ -497,7 +497,6 @@ static func _nursery(z: Node3D) -> void:
 	k.put(Shed.bucket(k, "copp"), Transform3D(Basis.IDENTITY, Vector3(c.x + 1.3, 0, c.z + 1.4)))
 	z.thing({"id": "guard.stable.calf", "p": c + Vector3(0, 0.9, 0.3), "kind": "look", "reach": 4.0})
 	z.use(c + Vector3(0.75, 0.3, 1.55), "Give it a piece of melon", func() -> bool:
-		z.host.toast("It holds still for exactly as long as the melon lasts.")
 		return true, {"reach": 3.6, "sub": "it was born in the spring"})
 
 
@@ -610,7 +609,6 @@ static func _gear(z: Node3D) -> void:
 	_trough(k, Vector3(bay(3) - 1.5, 0, 5.2))
 	z.use(Vector3(X1 - 0.2, 1.6, 3.1), "Shake the bells", func() -> bool:
 		z.host.sound("bell_small", z.to_global(Vector3(X1 - 0.2, 1.6, 3.1)), 0.0)
-		z.host.toast("Seven heads turn round.")
 		return true, {"reach": 2.6, "sub": "it means: we are going"})
 	z.thing({"id": "guard.stable.bells", "p": Vector3(X1 - 0.2, 1.6, 3.1), "kind": "use", "reach": 2.6})
 	z.thing({"id": "guard.stable.frames", "p": Vector3(c + 1.6, 0.9, 0.6), "kind": "look", "reach": 3.0})

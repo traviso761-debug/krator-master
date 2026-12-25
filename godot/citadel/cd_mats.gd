@@ -66,10 +66,10 @@ const CD := {
 	"poly": {"lib": "rock.basalt.polygonal", "tile": 3.6, "tint": "f4e8d8", "gain": 1.5, "macro_k": 0.6, "nscale": 0.8, "sat": 0.6},                                 # the platform: stones of many corners, fitted dry
 	"ablaq": {"lib": "masonry.ablaq.basalt", "tile": 2.4, "macro_k": 0.35, "nscale": 0.5},
 	"amaz": {"lib": "stone.amazonite", "tile": 1.8, "rough_mul": 0.6, "macro_k": 0.2, "nscale": 0.18, "sat": 0.95},
-	"ammo": {"lib": "stone.ammolite.opalshell", "tile": 1.5, "rough_mul": 0.5, "macro_k": 0.2, "nscale": 0.2, "gain": 1.3, "spec": 0.7},
-	"opal": {"cs": "cd_opal", "cell": 0.034, "gi": Color(0.42, 0.55, 0.60)},                                      # (cut and polished: cd_opal.gdshader)
+	"ammo": {"lib": "stone.ammolite.opalshell", "tile": 1.5, "rough_mul": 0.5, "macro_k": 0.2, "nscale": 0.2, "spec": 0.7},
+	"opal": {"cs": "cd_opal", "cell": 0.034, "fire": 0.60, "gi": Color(0.42, 0.55, 0.60)},                                      # (cut and polished: cd_opal.gdshader)
 	"opal.b": {"cs": "cd_opal", "cell": 0.060, "body": Color(0.10, 0.16, 0.26), "deep": Color(0.01, 0.02, 0.05), "fire": 1.15, "gi": Color(0.08, 0.14, 0.24)},      # black opal
-	"opal.m": {"lib": "rock.opal.matrix", "tile": 1.6, "rough_mul": 0.6, "macro_k": 0.2, "nscale": 0.4, "gain": 1.2},
+	"opal.m": {"lib": "rock.opal.matrix", "tile": 1.6, "rough_mul": 0.6, "macro_k": 0.2, "nscale": 0.4},
 	"laz": {"lib": "stone.amazonite", "tile": 1.6, "sat": 0.0, "norm": true, "tint": "1b3a96", "rough_mul": 0.6, "macro_k": 0.2, "nscale": 0.15},                   # lazuli
 	"pdur": {"lib": "stone.pietra-dura", "tile": 1.6, "rough_mul": 0.6, "macro_k": 0.15, "nscale": 0.2},
 	"yes": {"lib": "stone.stucco.yeseria", "tile": 1.6, "macro_k": 0.2, "nscale": 1.0},
@@ -79,15 +79,15 @@ const CD := {
 	"ramm": {"lib": "earth.rammed", "tile": 2.8, "macro_k": 0.5, "nscale": 0.7, "spec": 0.2, "tint": "e8b088", "gain": 1.2},
 	"brk": {"lib": "brick.buff", "tile": 2.0, "macro_k": 0.6, "nscale": 0.8, "spec": 0.3},
 	"brkr": {"lib": "brick.red", "tile": 1.8, "macro_k": 0.6, "nscale": 0.8, "spec": 0.3},
-	"trav": {"lib": "stone.travertine", "tile": 3.4, "macro_k": 0.40, "nscale": 0.6, "rough_mul": 0.9, "spec": 0.35, "gain": 0.86, "sat": 0.9},      # travertine, sawn
-	"trav.f": {"lib": "stone.travertine", "tile": 4.6, "macro_k": 0.40, "nscale": 0.16, "rough_mul": 0.36, "rough_add": 0.04, "spec": 0.5, "gain": 0.74, "sat": 0.9},      # and walked on until it shines
-	"tuffa": {"lib": "stone.ashlar.tuff", "tile": 2.22, "macro_k": 0.4, "nscale": 0.9, "rough_mul": 0.95, "spec": 0.3, "gain": 0.86, "sat": 0.7, "calm": 0.52},      # dark tuff in courses 37 cm high
-	"noir": {"lib": "stone.marble.black", "tile": 2.4, "sat": 0.4, "calm": 0.45, "macro_k": 0.2, "nscale": 0.10, "rough_mul": 0.45, "rough_min": 0.10, "spec": 0.5, "gain": 1.05},      # the black of the Hall of the Decree: its floor's stone, everywhere
-	"basp": {"lib": "stone.basalt.polished", "tile": 1.9, "macro_k": 0.3, "nscale": 0.14, "rough_mul": 0.40, "rough_min": 0.11, "spec": 0.5, "gain": 0.55},
+	"trav": {"lib": "stone.travertine", "tile": 3.4, "macro_k": 0.40, "nscale": 0.6, "rough_mul": 0.9, "spec": 0.35, "sat": 0.9},      # travertine, sawn
+	"trav.f": {"lib": "stone.travertine", "tile": 4.6, "macro_k": 0.40, "nscale": 0.16, "rough_mul": 0.36, "rough_add": 0.04, "spec": 0.5, "sat": 0.9},      # and walked on until it shines
+	"tuffa": {"lib": "stone.ashlar.tuff", "tile": 2.22, "macro_k": 0.4, "nscale": 0.9, "rough_mul": 0.95, "spec": 0.3, "sat": 0.7, "calm": 0.52},      # dark tuff in courses 37 cm high
+	"noir": {"lib": "stone.marble.black", "tile": 2.4, "sat": 0.4, "calm": 0.45, "macro_k": 0.2, "nscale": 0.10, "rough_mul": 0.45, "rough_min": 0.10, "spec": 0.5},      # the black of the Hall of the Decree: its floor's stone, everywhere
+	"basp": {"lib": "stone.basalt.polished", "tile": 1.9, "macro_k": 0.3, "nscale": 0.14, "rough_mul": 0.40, "rough_min": 0.11, "spec": 0.5, "tint": "ffffff", "gain": 0.55},
 	"porph": {"lib": "stone.basalt.polished", "tile": 1.4, "sat": 0.0, "norm": true, "tint": "4d2036", "macro_k": 0.35, "nscale": 0.14, "rough_mul": 0.42, "rough_min": 0.12, "spec": 0.5},
-	"serp": {"lib": "stone.soapstone", "tile": 2.2, "macro_k": 0.3, "nscale": 0.18, "rough_mul": 0.5, "rough_min": 0.14, "spec": 0.5, "gain": 0.62},
-	"ghat": {"lib": "stone.ghat.wet", "tile": 2.0, "macro_k": 0.45, "nscale": 1.1, "spec": 0.45, "gain": 1.1},
-	"blkw": {"lib": "wood.plank.smoked", "tile": 2.4, "sat": 0.1, "gain": 0.20, "macro_k": 0.4, "nscale": 0.6, "rough_mul": 0.55, "spec": 0.45},      # boards rubbed with soot and oil
+	"serp": {"lib": "stone.soapstone", "tile": 2.2, "macro_k": 0.3, "nscale": 0.18, "rough_mul": 0.5, "rough_min": 0.14, "spec": 0.5},
+	"ghat": {"lib": "stone.ghat.wet", "tile": 2.0, "macro_k": 0.45, "nscale": 1.1, "spec": 0.45},
+	"blkw": {"lib": "wood.plank.smoked", "tile": 2.4, "sat": 0.1, "tint": "ffffff", "gain": 0.27, "macro_k": 0.4, "nscale": 0.6, "rough_mul": 0.55, "spec": 0.45},      # boards rubbed with soot and oil
 	"gl.alab": {"cs": "cd_glass", "lib": "stone.alabaster", "size": Vector2(1.2, 1.2), "metres": true},      # panes of alabaster
 	"gl.crown": {"cs": "cd_glass", "art": "gl_crown", "size": Vector2(3.1, 3.1)},
 	"haz": {"lib": "brick.hazarbaf.buff_rose", "tile": 2.0, "macro_k": 0.4, "nscale": 0.8, "spec": 0.3},
@@ -117,7 +117,7 @@ const CD := {
 	"cal.o": {"lib": "stone.marble.calacatta", "tile": 2.6, "turn_k": 0.8, "rough_mul": 1.3, "rough_add": 0.10, "macro_k": 0.1, "nscale": 0.18},      # (marble that has stood out in the weather)
 	"lawn": {"lib": "ground.leafy_grass", "tile": 1.7, "tint": "d8ffb0", "macro_k": 0.7, "nscale": 0.8, "spec": 0.12},
 	"marm": {"lib": "rock.marble.white", "tile": 3.4, "macro_k": 0.35, "nscale": 0.7, "rough_mul": 0.85, "spec": 0.35},      # marble that has lain a long time in the rain, with what grows in its cracks
-	"marm.r": {"lib": "rock.marble.white", "tile": 1.3, "macro_k": 0.3, "nscale": 1.5, "gain": 1.08, "spec": 0.25},      # ... and where it is broken
+	"marm.r": {"lib": "rock.marble.white", "tile": 1.3, "macro_k": 0.3, "nscale": 1.5, "spec": 0.25},      # ... and where it is broken
 	"sint": {"lib": "ground.travertine.white", "tile": 1.7, "macro_k": 0.3, "nscale": 1.0, "sat": 0.75, "spec": 0.35},      # what hot water leaves behind it: small white terraces
 	"grav": {"lib": "ground.gravel019", "tile": 1.5, "tint": "fff4e4", "gain": 1.2, "macro_k": 0.5, "nscale": 0.8, "spec": 0.2},
 	"grav.r": {"lib": "ground.gravel019", "tile": 1.5, "tint": "f0a078", "gain": 1.1, "macro_k": 0.5, "nscale": 0.8, "spec": 0.2},
@@ -137,7 +137,7 @@ const CD := {
 	"till": {"lib": "ground.tilled", "tile": 2.2, "macro_k": 0.6, "nscale": 1.0, "spec": 0.1},
 	"dung": {"lib": "ground.stable.yard", "tile": 2.6, "macro_k": 0.6, "nscale": 0.9, "spec": 0.1},
 	"rake": {"cs": "cd_rake", "lib": "ground.sand.black"},
-	"rake.d": {"lib": "ground.sand.black", "tile": 1.6, "sat": 0.2, "gain": 0.9, "macro_k": 0.4, "nscale": 0.9, "spec": 0.2},      # (its beds: black grit)
+	"rake.d": {"lib": "ground.sand.black", "tile": 1.6, "sat": 0.2, "macro_k": 0.4, "nscale": 0.9, "spec": 0.2},      # (its beds: black grit)
 	"rake.v": {"cs": "cd_rake", "lib": "ground.sand.black", "dye": Vector3(0.185, 0.172, 0.152), "gap": 0.16},      # (the paths of the Vizier's garden)
 	"rake.p": {"cs": "cd_rake", "lib": "ground.sand.black", "dye": Vector3(0.215, 0.195, 0.165), "gap": 0.21},
 	"dune": {"lib": "ground.coast_sand_01", "tile": 1.6, "tint": "e2c795", "sat": 0.5, "norm": true, "macro_k": 0.3, "nscale": 0.8, "spec": 0.2},
@@ -150,7 +150,7 @@ const CD := {
 	"g.nook": {"s": "sn_glow", "lib": "plaster.white_stucco_02", "glow": Vector3(1.0, 0.58, 0.26), "energy": 0.55, "tile": 1.6, "flick": 1.0, "lit": 1.0},      # (a niche with a lamp in it)
 	"woodw": {"lib": "wood.weathered_brown_planks", "tile": 2.0, "tint": "c8b8a8", "macro_k": 0.5, "nscale": 0.8, "spec": 0.25}, "wetm": {"lib": "wood.tarred", "tile": 1.6, "tint": "7a8a58", "gain": 1.5, "rough_mul": 0.45, "macro_k": 0.5, "nscale": 0.8, "spec": 0.5},      # (timber by the water, and in it)
 	"leath": {"lib": "leather.buckskin", "tile": 1.2, "macro_k": 0.3, "nscale": 0.6, "spec": 0.25}, "strapl": {"lib": "leather.polished", "tile": 0.5, "macro_k": 0.2, "nscale": 0.4, "rough_mul": 1.0, "spec": 0.35},
-	"relic": {"lib": "metal.titanium", "tile": 1.1, "metal": 0.9, "rough_mul": 0.9, "rough_add": 0.18, "macro_k": 0.5, "nscale": 0.5, "gain": 0.8, "gi": Color(0.10, 0.10, 0.11)},
+	"relic": {"lib": "metal.titanium", "tile": 1.1, "metal": 0.9, "rough_mul": 0.9, "rough_add": 0.18, "macro_k": 0.5, "nscale": 0.5, "gi": Color(0.10, 0.10, 0.11)},
 	"gl.lantern": {"cs": "cd_glass", "art": "pi_lantern", "size": Vector2(7.5, 3.75), "share": 0.0, "lamp": Vector3(1.0, 0.80, 0.56) * 3.2},
 	"cave": {"lib": "rock.limestone.karst", "tile": 4.2, "tint": "fff0dc", "macro_k": 0.6, "nscale": 1.1, "rough_mul": 0.72},
 	"cavef": {"lib": "stone.travertine.tufa", "tile": 3.0, "tint": "e8d8c0", "macro_k": 0.6, "nscale": 1.0, "rough_mul": 0.7},
@@ -255,13 +255,13 @@ const CD := {
 	"felt.m": {"lib": "cloth.felt", "tile": 0.9, "sat": 0.0, "norm": true, "tint": "6d5640", "gain": 1.0, "macro_k": 0.7, "nscale": 0.9, "rough_add": 0.2, "spec": 0.06},      # brown sheep, walked on
 	"willow": {"lib": "wood.beam", "tile": 1.6, "tint": "6b5542", "gain": 0.52, "macro_k": 0.5, "nscale": 0.5, "rough_add": 0.35, "spec": 0.05}, "willow.w": {"lib": "wood.softwood", "tile": 0.6, "sat": 0.0, "norm": true, "tint": "b9b2a2", "nscale": 0.3, "rough_mul": 0.95, "spec": 0.08},      # rods and poles, sooty: thin things that must not glint
 	"felt.b": {"lib": "cloth.felt", "tile": 0.9, "sat": 0.0, "norm": true, "tint": "3a2a1e", "gain": 1.0, "macro_k": 0.6, "nscale": 0.9, "rough_add": 0.2, "spec": 0.08},      # brown, smoked for some centuries
-	"goat": {"lib": "cloth.tent.black", "tile": 0.55, "sat": 0.8, "gain": 0.8, "macro_k": 0.4, "nscale": 0.9, "spec": 0.12},      # black goats' hair cloth
+	"goat": {"lib": "cloth.tent.black", "tile": 0.55, "sat": 0.8, "tint": "ffffff", "gain": 0.8, "macro_k": 0.4, "nscale": 0.9, "spec": 0.12},      # black goats' hair cloth
 	"zel.w": {"lib": "patterns/common/zellige-rosette", "tile": 2.6, "macro_k": 0.2, "nscale": 0.3, "rough_mul": 0.6, "spec": 0.5},      # black and white: leaves that turn into a well
 	"zel.k": {"lib": "patterns/common/zellige-black", "tile": 1.7, "macro_k": 0.2, "nscale": 0.3, "rough_mul": 0.6, "spec": 0.5},
 	"zel.t": {"lib": "patterns/common/zellige-lotus-teal", "tile": 0.96, "sat": 0.95, "gain": 0.74, "tint": "cfe6e0", "macro_k": 0.2, "nscale": 0.35, "rough_mul": 0.55, "spec": 0.5},      # lotus and stairs in teal, black and old white
 	"zel.r": {"lib": "patterns/common/zellige-rosette-colour", "tile": 2.4, "sat": 0.86, "macro_k": 0.2, "nscale": 0.35, "rough_mul": 0.6, "spec": 0.5},
 	"tile.s": {"lib": "patterns/common/tile-step-black", "tile": 1.5, "macro_k": 0.25, "nscale": 0.3, "rough_mul": 0.6, "spec": 0.45}, "tile.q": {"lib": "patterns/common/tile-quatrefoil-black", "tile": 1.6, "macro_k": 0.25, "nscale": 0.3, "rough_mul": 0.6, "spec": 0.45},
-	"marq": {"lib": "patterns/court/marquetry", "tile": 0.74, "sat": 0.62, "gain": 0.56, "macro_k": 0.2, "nscale": 0.3, "rough_mul": 0.8, "spec": 0.35},      # stairs and suns let into walnut
+	"marq": {"lib": "patterns/court/marquetry", "tile": 0.74, "sat": 0.62, "tint": "ffffff", "gain": 0.56, "macro_k": 0.2, "nscale": 0.3, "rough_mul": 0.8, "spec": 0.35},      # stairs and suns let into walnut
 	"zel.b": {"lib": "patterns/common/zellige-blue", "tile": 1.35, "sat": 0.92, "macro_k": 0.2, "nscale": 0.35, "rough_mul": 0.6, "spec": 0.5},      # twelve-pointed stars in blue, white and brick
 	"rg.temple": {"cs": "cd_hang", "lib": "cloth.rug.temple", "size": Vector2(2.4, 2.4), "metres": true, "sway": 0.0, "fold": 0.0, "sheen": 0.15, "rough": 0.95, "gold": 0.0},
 	# hangings: the Song in pictures, and the Sultan as he would like it known
@@ -323,7 +323,7 @@ const CD := {
 	"dyed": {"cs": "cd_dyed", "n": 57.0, "gi": Color(0.10, 0.13, 0.22)},
 	"suds": {"cs": "cd_suds", "gi": Color(0.8, 0.82, 0.85)}, "bubb": {"cs": "cd_bubble", "cast": false, "gi": Color(0.5, 0.5, 0.5)},
 	# below stairs: brick black with two hundred years of lamps, the same limed; dark flags, where they walk, where the wheels go; tin; wicker; linen; staves
-	"brk.s": {"lib": "brick.dark", "tile": 1.05, "sat": 0.20, "calm": 0.35, "gain": 0.70, "macro_k": 0.7, "nscale": 1.0, "rough_mul": 1.0, "spec": 0.25},
+	"brk.s": {"lib": "brick.dark", "tile": 1.05, "sat": 0.20, "calm": 0.35, "tint": "ffffff", "gain": 0.70, "macro_k": 0.7, "nscale": 1.0, "rough_mul": 1.0, "spec": 0.25},
 	"brk.w": {"lib": "brick.buff", "tile": 0.74, "sat": 0.10, "norm": true, "tint": "8f8571", "calm": 0.35, "macro_k": 0.8, "nscale": 0.9, "spec": 0.25},
 	"old.a": {"lib": "stone.chiselled", "tile": 1.5, "sat": 0.0, "norm": true, "tint": "5f5f57", "macro_k": 0.7, "nscale": 1.1, "calm": 0.1, "rough_mul": 0.82, "spec": 0.36},      # the terrace: stones of many corners, laid without mortar by nobody knows whom (cd_old.gd)
 	"old.b": {"lib": "stone.chiselled", "tile": 1.5, "sat": 0.0, "norm": true, "tint": "52534e", "macro_k": 0.7, "nscale": 1.1, "calm": 0.1, "rough_mul": 0.80, "spec": 0.36},
@@ -335,7 +335,7 @@ const CD := {
 	"lime.w": {"cs": "cd_wall", "lib": "plaster.limewash.red", "tile": 2.6, "norm": true, "nscale": 0.55, "flake": 0.10, "below": "8a8272", "cloud": 0.22, "brush": 0.35, "pour": 0.15, "tint": "cbc4b2", "spec": 0.25},
 	"one": {"cs": "cd_plank", "lib": "wood.weathered_brown_planks", "tile": 1.7, "gi": Color(0.26, 0.20, 0.13)},      # a plank thirty metres long (the table of the servants' hall)
 	"boro": {"cs": "cd_boro", "lib": "cloth.linen.sea", "tile": 0.34, "gi": Color(0.10, 0.12, 0.17)},      # the quilt over forty beds
-	"smoky": {"lib": "stone.obsidian", "tile": 1.4, "gain": 0.9, "calm": 0.5, "nscale": 0.02, "rough_mul": 0.12, "rough_min": 0.05, "spec": 0.62},      # the lamps' glass: nobody has yet got all the smoke out of it
+	"smoky": {"lib": "stone.obsidian", "tile": 1.4, "calm": 0.5, "nscale": 0.02, "rough_mul": 0.12, "rough_min": 0.05, "spec": 0.62},      # the lamps' glass: nobody has yet got all the smoke out of it
 	"scrub": {"lib": "wood.medieval_wood", "tile": 2.3, "sat": 0.12, "norm": true, "tint": "7b705e", "macro_k": 0.5, "nscale": 0.26, "calm": 0.22, "rough_add": 0.10, "spec": 0.22},      # boards that are scrubbed with sand on Ṭyūsḍē
 	"old.h": {"lib": "stone.chiselled", "tile": 1.9, "sat": 0.0, "norm": true, "tint": "4c4c45", "macro_k": 0.6, "nscale": 0.35, "calm": 0.4, "rough_mul": 0.42, "rough_min": 0.24, "spec": 0.45},      # ... where hands go round a column
 	# the kitchens (cd_z_kitchen.gd): scrubbed white as high as the tallest scullion reaches, and black from there on
@@ -348,7 +348,7 @@ const CD := {
 	"breath": {"cs": "cd_breath", "cast": false, "gi": Color(0, 0, 0)},
 	"pipe": {"lib": "metal.pewter", "tile": 0.9, "metal": 0.92, "sat": 0.1, "tint": "a9a9a3", "gain": 0.72, "calm": 0.65, "nscale": 0.10, "rough_mul": 0.55, "rough_add": 0.16, "macro_k": 0.6, "gi": Color(0.16, 0.16, 0.16)},      # lead with a little tin in it
 	"tarr": {"lib": "wood.tarred", "tile": 1.8, "sat": 0.15, "tint": "8a857c", "gain": 0.75, "nscale": 0.55, "rough_mul": 0.8, "macro_k": 0.4, "spec": 0.35},      # a door that has been tarred, and tarred again
-	"flag.n": {"lib": "stone.flag.basalt", "tile": 3.4, "sat": 0.25, "macro_k": 0.4, "nscale": 0.22, "gain": 0.62, "spec": 0.5, "rough_mul": 0.26, "rough_add": 0.03},      # wet, always
+	"flag.n": {"lib": "stone.flag.basalt", "tile": 3.4, "sat": 0.25, "macro_k": 0.4, "nscale": 0.22, "tint": "ffffff", "gain": 0.62, "spec": 0.5, "rough_mul": 0.26, "rough_add": 0.03},      # wet, always
 	"moss.d": {"lib": "ground.moss002", "tile": 1.7, "norm": true, "tint": "3f3f27", "sat": 0.30, "macro_k": 1.0, "nscale": 1.0, "rough_mul": 1.0, "spec": 0.08},      # moss in a place nobody goes to: old, brown under its green
 	"moss.k": {"lib": "ground.moss002", "tile": 1.3, "norm": true, "tint": "2c3420", "sat": 0.35, "macro_k": 0.8, "nscale": 1.0, "rough_mul": 1.0, "spec": 0.08},      # ... in the wet
 	"moss.o": {"lib": "ground.moss002", "tile": 1.2, "norm": true, "tint": "454729", "sat": 0.30, "macro_k": 0.8, "nscale": 1.0, "rough_mul": 1.0, "spec": 0.08},      # ... young
@@ -371,13 +371,13 @@ const CD := {
 	"sugar": {"cs": "cd_sugar", "lib": "stone.alabaster", "gi": Color(0.55, 0.40, 0.24)},
 	"loaf": {"lib": "ground.gypsum.crust", "tile": 1.3, "sat": 0.0, "norm": true, "tint": "cfcac0", "nscale": 0.35, "calm": 0.4, "macro_k": 0.4, "rough_add": 0.10, "spec": 0.35},      # sugar as it comes, in a cone
 	"fish": {"cs": "cd_fish", "cast": false, "gi": Color(0.02, 0.02, 0.02)},
-	"flag": {"lib": "stone.flag.basalt", "tile": 2.7, "sat": 0.35, "macro_k": 0.5, "nscale": 0.9, "gain": 0.92, "spec": 0.35, "rough_mul": 0.85},
-	"flag.w": {"lib": "stone.flag.basalt", "tile": 2.7, "sat": 0.35, "macro_k": 0.4, "nscale": 0.35, "gain": 0.80, "spec": 0.5, "rough_mul": 0.42, "rough_add": 0.04},
-	"flag.t": {"lib": "stone.basalt.polished", "tile": 1.4, "sat": 0.3, "nscale": 0.4, "gain": 0.55, "spec": 0.5, "rough_mul": 0.6},
+	"flag": {"lib": "stone.flag.basalt", "tile": 2.7, "sat": 0.35, "macro_k": 0.5, "nscale": 0.9, "spec": 0.35, "rough_mul": 0.85},
+	"flag.w": {"lib": "stone.flag.basalt", "tile": 2.7, "sat": 0.35, "macro_k": 0.4, "nscale": 0.35, "spec": 0.5, "rough_mul": 0.42, "rough_add": 0.04},
+	"flag.t": {"lib": "stone.basalt.polished", "tile": 1.4, "sat": 0.3, "nscale": 0.4, "tint": "ffffff", "gain": 0.55, "spec": 0.5, "rough_mul": 0.6},
 	"tin": {"lib": "metal.pewter", "tile": 0.9, "metal": 1.0, "sat": 0.1, "tint": "dfe0dc", "gain": 1.25, "calm": 0.4, "nscale": 0.35, "rough_mul": 0.55, "rough_add": 0.10, "macro_k": 0.2, "gi": Color(0.30, 0.30, 0.29)},
 	"wick": {"lib": "fibre.wicker", "tile": 0.42, "sat": 0.30, "norm": true, "tint": "6d5a40", "nscale": 1.2, "spec": 0.25},
 	"linen": {"lib": "cloth.linen.sea", "tile": 0.30, "sat": 0.0, "norm": true, "tint": "cfc8b8", "nscale": 0.5, "spec": 0.2},
-	"stave": {"lib": "wood.oak.coopered", "tile": 1.1, "sat": 0.55, "gain": 0.80, "nscale": 0.8, "macro_k": 0.4, "spec": 0.3},
+	"stave": {"lib": "wood.oak.coopered", "tile": 1.1, "sat": 0.55, "tint": "ffffff", "gain": 0.80, "nscale": 0.8, "macro_k": 0.4, "spec": 0.3},
 	"lime.c": {"cs": "cd_wall", "lib": "plaster.limewash.red", "tile": 2.6, "norm": true, "nscale": 0.60, "flake": 0.22, "below": "6b5f4d", "cloud": 0.30, "brush": 0.30, "pour": 0.35, "tint": "b9ad94", "spec": 0.25},      # a cellar's lime, some years old
 	"hands.n": {"cs": "cd_hands", "art": "sg_hands", "lib": "plaster.limewash.red", "gi": Color(0.20, 0.16, 0.12)},      # (the Under-Way's two walls: tools/make_fine.py hands)
 	"hands.s": {"cs": "cd_hands", "art": "sg_hands", "lib": "plaster.limewash.red", "side": 1.0, "from": Vector2(119.0, 1.0), "gi": Color(0.20, 0.16, 0.12)},
@@ -391,7 +391,7 @@ const CD := {
 	"sheet.d": {"cs": "cd_shroud", "lib": "cloth.cotton.muslin", "tint": Vector3(0.460, 0.420, 0.355), "gi": Color(0.38, 0.35, 0.30)},
 	"bag.a": {"cs": "cd_shroud", "lib": "cloth.cotton.muslin", "tint": Vector3(0.600, 0.550, 0.460), "hem": 0.0, "gi": Color(0.48, 0.44, 0.37)},
 	"bag.b": {"cs": "cd_shroud", "lib": "cloth.cotton.muslin", "tint": Vector3(0.500, 0.450, 0.370), "hem": 0.0, "gi": Color(0.40, 0.36, 0.30)},
-	"haz.d": {"lib": "brick.hazarbaf.buff_rose", "tile": 2.0, "macro_k": 0.4, "nscale": 0.8, "spec": 0.25, "sat": 0.55, "gain": 0.80},      # (the same under a vault, two hundred years of lamps ago)
+	"haz.d": {"lib": "brick.hazarbaf.buff_rose", "tile": 2.0, "macro_k": 0.4, "nscale": 0.8, "spec": 0.25, "sat": 0.55, "tint": "ffffff", "gain": 0.80},      # (the same under a vault, two hundred years of lamps ago)
 	"li.d0": {"cs": "cd_water", "lib": "stone.marble.calacatta", "body": Vector3(0.36, 0.012, 0.012), "see": 0.0, "flow": Vector2(0.0, 0.5), "rip": 0.07, "scale": 3.4, "cast": false, "gi": Color(0.3, 0.02, 0.02)},      # (the red ink of the Vizier's house)
 	"li.d3": {"cs": "cd_water", "lib": "stone.marble.calacatta", "body": Vector3(0.006, 0.012, 0.045), "see": 0.0, "flow": Vector2(0.0, 0.50), "rip": 0.018, "scale": 2.0, "cast": false, "gi": Color(0.01, 0.015, 0.05)},      # (what is let out of the indigo vats)
 	"li.grain": {"cs": "cd_water", "lib": "stone.marble.calacatta", "body": Vector3(0.46, 0.30, 0.12), "see": 0.0, "flow": Vector2(0.0, 1.6), "rip": 0.12, "scale": 5.0, "cast": false, "gi": Color(0.4, 0.26, 0.10)},
@@ -405,7 +405,7 @@ const CD := {
 	"tow.2": {"cs": "cd_towel", "pat": 2, "white": Vector3(0.665, 0.620, 0.525), "cast": false, "gi": Color(0.62, 0.58, 0.49)}, "tow.3": {"cs": "cd_towel", "pat": 3, "white": Vector3(0.560, 0.530, 0.455), "cast": false, "gi": Color(0.55, 0.52, 0.45)}, "tow.4": {"cs": "cd_towel", "pat": 4, "white": Vector3(0.600, 0.555, 0.470), "cast": false, "gi": Color(0.58, 0.54, 0.46)},
 	"pearl": {"cs": "cd_pearl", "gi": Color(0.80, 0.72, 0.66)},
 	# the Envoys' House: the Republic's iron (plain, in riveted squares, bright, painted red), a beetle's back, a lizard's, the God's one eye, Voth's window, the pool made warm for a foe
-	"fe": {"lib": "metal.iron.pitted", "tile": 1.3, "metal": 0.62, "macro_k": 0.4, "nscale": 0.5, "gain": 0.9, "gi": Color(0.07, 0.07, 0.075)},
+	"fe": {"lib": "metal.iron.pitted", "tile": 1.3, "metal": 0.62, "macro_k": 0.4, "nscale": 0.5, "gi": Color(0.07, 0.07, 0.075)},
 	# the guard's: bright steel, blued steel, and the leaf their night watch sleeps under
 	"steel": {"lib": "metal.steel.brushed", "tile": 0.7, "metal": 1.0, "sat": 0.25, "tint": "eef2f6", "gain": 1.45, "rough_mul": 0.55, "rough_add": 0.10, "nscale": 0.12, "macro_k": 0.15, "calm": 0.5, "gi": Color(0.36, 0.37, 0.39)},
 	"blued": {"lib": "metal.steel.brushed", "tile": 0.7, "metal": 1.0, "sat": 0.25, "tint": "3b57b4", "gain": 1.2, "rough_mul": 0.55, "rough_add": 0.10, "nscale": 0.12, "macro_k": 0.15, "calm": 0.5, "gi": Color(0.05, 0.08, 0.18)},
@@ -418,7 +418,7 @@ const CD := {
 	"rosso": {"lib": "stone.basalt.polished", "tile": 1.7, "sat": 0.0, "norm": true, "tint": "6a302c", "macro_k": 0.45, "nscale": 0.14, "rough_mul": 0.45, "rough_min": 0.13, "spec": 0.5},      # the red stone of the south, polished
 	"andf": {"lib": "stone.carved.glyph.sandstone", "tile": 2.1, "sat": 0.0, "norm": true, "tint": "5e3a2c", "macro_k": 0.3, "nscale": 1.5, "rough_mul": 0.9, "spec": 0.35}, "andf.r": {"lib": "stone.carved.glyph.sandstone", "tile": 1.05, "sat": 0.0, "norm": true, "tint": "7a352c", "macro_k": 0.3, "nscale": 1.4, "rough_mul": 0.8, "spec": 0.4},      # cut work of the high plain
 	"jet": {"lib": "stone.basalt.polished", "tile": 0.9, "sat": 0.0, "norm": true, "tint": "1c1817", "nscale": 0.05, "rough_mul": 0.38, "rough_min": 0.09, "spec": 0.6},      # black ware, black lacquer: whatever is black and shines
-	"obs.m": {"lib": "stone.obsidian", "tile": 3.4, "gain": 0.55, "calm": 0.4, "nscale": 0.0, "rough_mul": 0.10, "rough_min": 0.03, "spec": 0.30},      # a mirror of it
+	"obs.m": {"lib": "stone.obsidian", "tile": 3.4, "tint": "ffffff", "gain": 0.55, "calm": 0.4, "nscale": 0.0, "rough_mul": 0.10, "rough_min": 0.03, "spec": 0.30},      # a mirror of it
 	"gl.honey": {"cs": "cd_glass", "lib": "stone.alabaster", "size": Vector2(1.6, 1.6), "metres": true, "tint": "f2b765", "deep": 1.7},      # alabaster that has yellowed
 	"void": {"cs": "cd_void", "cast": false, "gi": Color(0.002, 0.002, 0.002)},
 	"goldm": {"lib": "metal.gold.sheet.beaten", "tile": 1.2, "metal": 0.30, "sat": 0.62, "tint": "fff3c8", "gain": 1.45, "rough_mul": 0.7, "rough_add": 0.34, "nscale": 0.8, "macro_k": 0.3, "gi": Color(0.55, 0.36, 0.12)},      # leaf laid on plaster and never burnished: it does not mirror a lamp, it takes its light
@@ -551,7 +551,7 @@ const CD := {
 	"win.b": {"s": "sn_glow", "lib": "stone.basalt.polished", "glow": Vector3(0.22, 0.55, 1.0), "energy": 1.2, "tile": 1.1, "lit": 1.0, "eve": 0.03},
 	"win.g": {"s": "sn_glow", "lib": "stone.basalt.polished", "glow": Vector3(0.35, 0.95, 0.45), "energy": 1.1, "tile": 1.1, "lit": 1.0, "eve": 0.03},
 	"g.ice": {"s": "sn_glow", "lib": "glass.frosted", "glow": Vector3(0.62, 0.88, 1.0), "energy": 0.95, "tile": 1.4, "lit": 1.0},
-	"snow": {"lib": "ground.snow.drift", "tile": 2.2, "macro_k": 0.2, "nscale": 0.9, "gain": 1.1},
+	"snow": {"lib": "ground.snow.drift", "tile": 2.2, "macro_k": 0.2, "nscale": 0.9},
 	"straw": {"lib": "straw.bedding", "tile": 1.3, "macro_k": 0.4, "nscale": 1.0, "spec": 0.15},
 	"mist.1": {"cs": "cd_mist", "seed": 0.0, "cast": false, "gi": Color(0, 0, 0)},
 	"mist.2": {"cs": "cd_mist", "seed": 1.7, "cast": false, "gi": Color(0, 0, 0)},

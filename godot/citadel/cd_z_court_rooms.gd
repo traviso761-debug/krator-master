@@ -91,12 +91,10 @@ static func _clerks(z: Node3D) -> void:
 	z.use(Vector3(FRONT + 0.05, 1.50, mouth(2)), "Say something into it", func() -> bool:
 		if z.host != null:
 			z.host.sound("paper", z.to_global(Vector3(BACK, 1.2, mouth(2))), -10.0)
-			z.host.toast("On the other side a pen begins to write.")
 		return true, {"reach": 1.9, "sub": "It is worn as smooth as a lip."})
 	z.use(Vector3(BACK - 0.2, EAR, mouth(4) + 0.50), "Put an ear to it", func() -> bool:
 		if z.host != null:
 			z.host.sound("breath", z.to_global(Vector3(BACK, EAR, mouth(4))), -12.0)
-			z.host.toast("Somebody is breathing. They have not begun yet.")
 		return true, {"reach": 1.9})
 
 
@@ -405,8 +403,6 @@ static func _company(z: Node3D) -> void:
 		k.put(_cloak(k, j), Transform3D(Basis(Vector3.UP, atan2(face.x, face.y) + 0.10 * sin(j * 3.1)), Vector3(at.x, 0, at.y)))
 		k.sol_cyl(Vector3(at.x, 0, at.y), 0.40, 1.7)
 	z.use(Vector3(C.x + AWAY * cos(PI * 0.75), 1.3, C.y - AWAY * sin(PI * 0.75)), "Step into it", func() -> bool:
-		if z.host != null:
-			z.host.toast("It is still warm.", "It stands no differently with somebody in it.")
 		return true, {"reach": 1.9, "sub": "a cloak of felt, as stiff as a board"})
 	_shelf(z, k, r)
 	_mess(z, k, r)
@@ -563,9 +559,8 @@ static func _mess(z: Node3D, k: Cd, r: Dictionary) -> void:
 	z.use(Vector3(c.x + 3.2, 1.0, -40.3), "Strike the hour", func() -> bool:
 		if z.host != null:
 			z.host.sound("drum_low", z.to_global(Vector3(c.x + 3.2, 1.0, -40.3)), 0.0)
-			z.host.toast("Nobody comes.", "It is not the hour.")
 		return true, {"reach": 2.0})
-	z.thing({"id": "court.company.drum", "p": Vector3(c.x + 3.2, 1.0, -40.3), "kind": "look", "reach": 2.6})
+	z.thing({"id": "court.company.drum", "p": Vector3(c.x + 3.2, 1.0, -40.3), "kind": "use", "reach": 2.6})
 
 
 # ------------------------------------------------------------------ the Keeper of Waters

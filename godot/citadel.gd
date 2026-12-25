@@ -18,6 +18,10 @@ const Dress := preload("res://citadel/cd_dress.gd")
 const Light := preload("res://sanctum/sn_light.gd")
 const SnWalker := preload("res://sanctum/sn_walker.gd")
 const PROMPT := preload("res://krator/interact_prompt.gd")
+const Touch := preload("res://citadel/cd_things.gd")
+const Things := preload("res://sanctum/sn_things.gd")
+const Goods := preload("res://sanctum/sn_goods.gd")
+const Wares := preload("res://citadel/cd_wares.gd")
 
 const B := "res://citadel/cd_z_"
 ## the builders, in the order one is likely to come to them. What is not a zone of the plan ("land", "shell_...") is drawn always
@@ -32,6 +36,7 @@ var rooms: Array = []            # the plan's rooms
 var boxes := {}                  # id -> AABB of a zone
 var frames := {}
 var hud: CanvasLayer = null
+var touch: Node3D = null         # what a hand can do: [E], [Alt], [Ctrl], the bag, what is read (citadel/cd_things.gd, on the Sanctum's sn_touch.gd)
 var picker := KInteract.Picker.new()
 var ctx_now := {}
 var safe := Vector3.ZERO
@@ -85,6 +90,7 @@ func _ready() -> void:
 		boxes[r["zone"]] = (boxes[r["zone"]] as AABB).merge(b) if boxes.has(r["zone"]) else b
 	mats = Mats.new()
 	dress = Dress.new(mats)
+	Things.data = "res://citadel/things.json"
 	_build_zones()
 	print("CITADEL built in %d ms" % (Time.get_ticks_msec() - t0))
 	_tick_day(0.0, true)
@@ -97,7 +103,10 @@ func _ready() -> void:
 	hud = PROMPT.new()
 	add_child(hud)
 	_setup_title()
-	picker.add("citadel", _uses_provider)
+	touch = Touch.new()
+	add_child(touch)
+	touch.call("setup", self)
+	picker.add("citadel", func(c: Dictionary) -> Array: return touch.call("offers", c))
 	var first := _start()
 	if _cli_walk.x == INF:
 		_cli_walk = Vector2((first[0] as Vector3).x, (first[0] as Vector3).z)
@@ -148,19 +157,24 @@ func _build_zones() -> void:
 		for q: String in (z.get("wants") as Array):
 			keys[q] = true
 		for q: Dictionary in (z.get("props") as Array):
-			want[q["key"]] = true
+			if not Wares.SWAP.has(q["key"]):      # (chests and cabinets are our own: they open)
+				want[q["key"]] = true
 		made[id] = [z, Time.get_ticks_msec() - t]
 	var t0 := Time.get_ticks_msec()
 	dress.call("fetch", want.keys())
 	for id: String in made:
 		for q: Dictionary in (made[id][0].get("props") as Array):
-			for g: String in dress.call("wears", q["key"], q["pal"]):
+			for g: String in ([] if Wares.SWAP.has(q["key"]) else dress.call("wears", q["key"], q["pal"])):
 				keys[g] = true
+	Goods.materials(mats)
+	for q: String in Wares.keys():
+		keys[q] = true
 	mats.call("load_all", keys.keys())
 	print("CITADEL %d stuffs read in %d ms; missing %s; furniture missing %s" % [keys.size(), Time.get_ticks_msec() - t0, str(mats.get("missing")), str(dress.get("missing"))])
 	for id: String in made:
 		var z: Node3D = made[id][0]
 		var t1 := Time.get_ticks_msec()
+		Touch.dress(z)
 		z.call("finish", town_root)
 		_place_figures(z)
 		_place_props(z)
@@ -264,6 +278,7 @@ func _place_props(z: Node3D) -> void:
 				mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 			mi.visibility_range_end = 45.0 + (hi - lo).length() * 16.0
 			mi.set_meta("key", "maho")
+			mi.set_meta("piece", key)
 			if DisplayServer.get_name() == "headless":
 				mi.set_meta("xfs", xfs)
 			z.add_child(mi)
@@ -404,6 +419,8 @@ func _enter(id: String, now := false) -> void:
 	_set_air(sp, 1.0 if now else 0.0)
 	if audio != null:
 		audio.call("enter", id)
+	if touch != null:
+		touch.call("entered", id)
 	if not _seen.has(id) and str(sp.get("title", "")) != "":
 		_seen[id] = true
 		_show_title(str(sp.get("title", id)), str(sp.get("sub", "")))
@@ -625,7 +642,8 @@ func _process(dt: float) -> void:
 				for c: Callable in ((zones[id] as Node3D).get("ticks") as Array):
 					c.call(dt)
 	_tick_day(dt)
-	_tick_prompt()
+	_tick_seat(dt)
+	_tick_prompt(dt)
 	_tick_title(dt)
 	_tick_probes(eye)
 	if _rest > 0:
@@ -661,8 +679,12 @@ func someone_near(t: Transform3D, hw: float, dz: float) -> bool:
 	return sim != null and bool(sim.call("someone_near", t, hw, dz))
 
 
+## what is said. What the key's own act says stays until one has done with it; what happens by itself passes
 func toast(a: String, b := "", secs := 6.0) -> void:
-	if hud != null:
+	if touch != null and bool(touch.get("acting")):
+		touch.set("spoke", true)
+		(touch.get("rd") as CanvasLayer).call("observe", a, b)
+	elif hud != null:
 		hud.call("show_toast", a, b, secs)
 
 
@@ -676,43 +698,100 @@ func stand(zone: String, lp: Vector3, lyaw := 0.0) -> void:
 	_enter(_zone_at(g + Vector3(0, 1.0, 0)), true)
 
 
-func _uses_provider(c: Dictionary) -> Array:
-	var out: Array = []
-	var v: Vector3 = c["viewer"]
-	for id: String in zones:
-		var z: Node3D = zones[id]
-		if not z.visible:
-			continue
-		for u: Dictionary in (z.get("uses") as Array):
-			if u.get("off", false) or (u.has("until") and bool((u["until"] as Callable).call())):
-				continue
-			var p := z.transform * (u["p"] as Vector3)
-			if absf(p.y - v.y) > 3.0:
-				continue
-			var f := KInteract.facing(c, p)
-			if f.x > float(u["reach"]) or (f.y < 0.1 and f.x > 1.2):
-				continue
-			out.append(KInteract.cand("use", KInteract.score(f.x, f.y, 1.15), str(u["prompt"]), str(u["sub"]), u["act"]))
-	return out
+# ------------------------------------------------------------------ what a hand can do (as in sanctum.gd, where the reasons are)
+func has(flag: String) -> bool:
+	return bool(flags.get(flag, false))
 
 
-func _tick_prompt() -> void:
-	if hud == null:
+func set_flag(flag: String, v: Variant = true) -> void:
+	flags[flag] = v
+
+
+## (a room's act) something is put into the visitor's hand; is it in the bag; and out of the bag again
+func give(item: String, n := 1) -> bool:
+	return touch != null and bool(touch.call("receive", item, n))
+
+
+func carries(item: String) -> bool:
+	return touch != null and bool(touch.call("has", item))
+
+
+func hand_over(item: String) -> bool:
+	return carries(item) and int((touch.get("inv") as RefCounted).call("remove", Wares.PRE + item, 1)) > 0
+
+
+func zone_of(p: Vector3) -> String:
+	return _zone_at(p)
+
+
+## nothing is offered through a wall. What stops the look less than a metre from the thing is the thing itself; the second look, half a metre higher, is over a rail
+func sees(v: Vector3, p: Vector3, wide := 1.0) -> bool:
+	var space := get_world_3d().direct_space_state
+	for up: float in [0.0, 0.55]:
+		var q := PhysicsRayQueryParameters3D.create(v, p + Vector3(0, up, 0))
+		q.exclude = [(walker as CollisionObject3D).get_rid()]
+		var hit := space.intersect_ray(q)
+		if hit.is_empty() or (hit["position"] as Vector3).distance_to(p) < wide:
+			return true
+	return false
+
+
+## down on a seat, the eye where a head would be, and the look to `at`; once one sits one looks where one likes. A step, and one is up again
+var _sits := {}
+func sit(eye: Vector3, at: Vector3) -> void:
+	var d := at - eye
+	_sits = {"eye": eye, "from": walker.global_position, "yaw0": yaw, "pitch0": pitch, "yaw": atan2(-d.x, -d.z), "pitch": clampf(atan2(d.y, Vector2(d.x, d.z).length()), -1.2, 1.2),
+		"t": float(_sits.get("t", 0.0)), "down": true}
+	sound("cloth", eye, 0.5)
+
+
+func rise() -> void:
+	if seated():
+		_sits["down"] = false
+		sound("cloth", cam.global_position, 0.4)
+
+
+func seated() -> bool:
+	return bool(_sits.get("down", false))
+
+
+func _tick_seat(dt: float) -> void:
+	if _sits.is_empty():
+		return
+	if not walk_mode:
+		_sits = {}
+		return
+	if walker.global_position.distance_to(_sits["from"]) > 0.06:
+		_sits["down"] = false
+	var down: bool = _sits["down"]
+	var was: float = _sits["t"]
+	var t := move_toward(was, 1.0 if down else 0.0, dt / (1.1 if down else 0.55))
+	_sits["t"] = t
+	var s := smoothstep(0.0, 1.0, t)
+	if down and was < 1.0:
+		yaw = lerp_angle(_sits["yaw0"], _sits["yaw"], s)
+		pitch = lerpf(_sits["pitch0"], _sits["pitch"], s)
+	var from := walker.global_position + Vector3(0.0, 1.62, 0.0)
+	if not first_person:
+		from += Vector3(sin(yaw) * cos(pitch), -sin(pitch), cos(yaw) * cos(pitch)).normalized() * 3.8
+	cam.global_position = from.lerp(_sits["eye"], s)
+	if t <= 0.0:
+		_sits = {}
+
+
+func _tick_prompt(dt: float) -> void:
+	if hud == null or touch == null:
 		return
 	hud.set("suppressed", not _batch_jobs.is_empty() or _shot_path != "")
-	ctx_now = KInteract.ctx(cam.global_position - Vector3(0, 1.62, 0), -cam.global_transform.basis.z, {}, {"hud": hud, "host": self})
-	var b := picker.pick(ctx_now) if walk_mode else {}
-	if b.is_empty():
-		hud.call("set_prompt", "")
-	else:
-		hud.call("set_prompt", str(b["prompt"]), str(b["sub"]), KInput.glyph("k_interact"))
+	ctx_now = KInteract.ctx(eye_feet(), -cam.global_transform.basis.z, {}, {"hud": hud, "host": self})      # (whoever sits is still where they stood: the seat is in reach, to get up from)
+	touch.call("step", dt, ctx_now, walk_mode, hud)
 
 
 func _unhandled_input(ev: InputEvent) -> void:
+	if touch != null and bool(touch.call("input", ev, walk_mode)):
+		get_viewport().set_input_as_handled()
+		return
 	super._unhandled_input(ev)
-	if ev is InputEventKey and (ev as InputEventKey).pressed and not (ev as InputEventKey).echo and walk_mode:
-		if (ev as InputEventKey).keycode == KEY_E:
-			picker.interact(ctx_now)
 
 
 func _setup_title() -> void:
@@ -868,6 +947,8 @@ func _on_batch_hook(j: Dictionary) -> void:
 					for q: String in ["ticks", "pticks"]:
 						for c: Callable in ((zones[id] as Node3D).get(q) as Array):
 							c.call(0.05)
+	if touch != null:      # ("hold": "all"|"goods" as if [Alt] or [Ctrl] were down; "act": a thing's id, as if [E] had been pressed at it; "bag": true)
+		touch.call("batch", j, _fixed_zone)
 
 
 func _capture(out: String) -> void:

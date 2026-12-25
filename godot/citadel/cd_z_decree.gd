@@ -1119,7 +1119,6 @@ static func _things(z: Node3D) -> void:
 			return true, {"reach": 2.2})
 	z.use(Vector3(0.05, 1.0, STONE + 1.55), "Take the end of the thread", func() -> bool:
 		if z.host != null:
-			z.host.toast("It weighs nothing.", "Somewhere over your head a small wheel turns, and somebody at the other end has noticed.", 7.0)
 			z.host.sound("brass_turn", z.to_global(Vector3(0, 23.0, STONE + 1.5)), 0.4)
 		return true, {"reach": 2.0})
 	z.use(Vector3(8.0, 1.1, 24.2), "Put an ear to it", func() -> bool:
@@ -1131,5 +1130,4 @@ static func _things(z: Node3D) -> void:
 	z.use(Vector3(13.7, 1.3, 25.1), "Strike the gong", func() -> bool:
 		if z.host != null:
 			z.host.sound("gong", z.to_global(Vector3(13.7, 1.4, 25.0)), 1.0)
-			z.host.toast("Far off, three doors are opened that should not be.", "", 5.0)
 		return true, {"reach": 1.9})

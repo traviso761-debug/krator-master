@@ -104,7 +104,13 @@ static func _gate(z: Node3D) -> void:
 		if j == 3:
 			fw = fr
 	Rooms.ceiling(z, r, P, SPRING, {"k": "vault", "key": LIME, "kind": "persian", "rib": STONE, "gap": 3.9, "rw": 0.34, "rd": 0.10, "end": ""})
-	k.put(Stores._lamp(k, 0), fw * Transform3D(Basis.IDENTITY, Vector3(5.9, 1.455, -0.12)))
+	var lamp := Cd.new()
+	lamp.put(Stores._lamp(lamp, 0), Transform3D.IDENTITY)
+	var stood := fw * Vector3(5.9, 1.455, -0.12)
+	var node: Node3D = z.mover("Lamp417", lamp, Transform3D(Basis.IDENTITY, stood))
+	k.lathe_at("old.k", v2(stood.x, stood.z), PackedVector2Array([v2(0.060, stood.y + 0.001), v2(0.050, stood.y + 0.001)]), 28)      # (and the ring that its foot has left)
+	z.tick(func(_dt: float) -> void:
+		node.visible = z.host == null or not bool(z.host.flags.get("lamp:taken", false)))
 	z.thing({"id": "tower.lamp", "p": Vector3(-4.2, 1.6, 2.7), "kind": "look"})
 	_doors(z, k, Cd.wall_frame(P[2], P[3], r["c"], 0.0))
 	# what comes down: four pipes on either hand, cold and wet, as thick as a leg, and round each as many rings as it has a number

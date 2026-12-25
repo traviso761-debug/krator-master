@@ -402,10 +402,9 @@ static func _measure(z: Node3D, k: Cd) -> void:
 	Sets.flight(z, Vector3(st.x, y, st.y), v2(-Q, Q), 2.5, y, 1.75, {"key": BLACK, "nose": BLACK, "land": 0.0})
 	var e2 := own(0, -73.0 - inn + 0.55)
 	z.thing({"id": "night.measure", "p": Vector3(e2.x, y + 0.6, e2.y), "kind": "sit", "reach": 2.4})
-	z.use(Vector3(e2.x, y + 1.2, e2.y), "Put your head between them", func() -> bool:
+	z.use(Vector3(e2.x, y + 1.2, e2.y), "Lean in between", func() -> bool:
 		if z.host != null:
 			z.host.sound("breath", z.to_global(Vector3(e2.x, y + 1.2, e2.y)), -4.0)
-			z.host.toast("On the left something draws in its breath.", "On the right something lets it go. They are not the same thing.")
 		return true, {"reach": 2.4})
 
 
