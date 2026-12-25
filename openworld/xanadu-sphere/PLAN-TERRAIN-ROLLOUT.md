@@ -281,9 +281,7 @@ The control map (`terrain_control.png`, which biome's ground is where) goes by t
 committed with it. On a machine that has not run the step yet the borders of `--soils` lie a pixel or so beside the old hollows, and nothing else differs.
 Where one biome's loose rock runs down into the next it now keeps to the hollows a little more (`runout()`): on the rounder land it had spread too evenly.
 
-**Do not bake the middle tiles anew (`bake_drawn_ground.py`) before its river numbers are mended.** It numbers rivers by their order in the scale
-model, which has changed since: the Ālph would come out as river 1, and the dam, Oidong's Great Cataract, Lightwall, The Landing and Qiblai go by the
-old numbers (`xd.river.0`, 17, 18, 16).
+The middle tiles may be baked anew (`bake_drawn_ground.py`): its river numbers are mended (2026-12-25; each river the game goes by keeps its number by its scale-model id, `bake_corridor.RIVER_NUMBERS`).
 
 **T5a. The ground underfoot: done 2026-12-24, on with `--soils`** (`--no-near-ground` leaves the flat ground, `--no-near-grass` only the
 blades). The owner: "i'd like to get the microterrain looking as impressive as the hero slice too". From a walker's eye the ground was a
