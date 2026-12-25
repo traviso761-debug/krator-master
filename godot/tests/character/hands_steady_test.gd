@@ -30,10 +30,17 @@ extends SceneTree
 ## when it is over. (Each did, by as much as half a turn, wherever the clip's arm says nothing of that way: 169 degrees in a
 ## plain fall.) Nor does the forearm go round to and fro in a walk that has it near there all along. A body that rolls over
 ## takes the left arm along: that is as the pose has it all the way.
+## In a wood chop both hands come down out of the face, and neither elbow goes off by itself as they do. (The right hand passes
+## close by its shoulder, and that elbow came out now on this side and now on that, 33 cm off in a step with the hand all but still.)
 ## In a swing that takes the haft out of its reach the left hand lets go, and it does not flick there either (it went half
 ## way round, and 84 cm, in one step). The hold brings a weapon nearer and never turns it: that is as with one hand on it
 ## all the way, in a clip with no track for the hands too (by up to half a turn off it, in the crowd's light step).
 ## Where a host lays the thing elsewhere after each step (KCharFigure.aim_hold), the next step goes on from its own hold.
+## In the idle, and in those falls, walks and swings on the whole, the left wrist is bent no more than the haft asks: that lies
+## at some angle to the forearm, and the hand can turn round it and no other way. (Turned to the clip's own forearm, and not
+## to the arm as it is drawn, it was folded back by 86 degrees on average in a plain idle.) Nor is it with the Ancients' tube
+## on the shoulder (KDestructLauncherArm.lay), standing, walking and running, where the arm does not flick either (the forearm
+## went half way round, twice in a walk).
 ## PASS or FAIL per check. The tools are stand-ins (they are git-ignored; where the hands go is in props.json).
 const BODIES := ["mpfb_male", "mpfb_female"]
 const TOOLS := ["mace", "warhammer"]
@@ -66,10 +73,16 @@ const FRO := 250.0               # and degrees the forearm may turn round itself
 const LETS_GO := [["slash_left", "spear"], ["ual_sword_combo", "spear"]]
 const FLICK := 60.0              # degrees the left hand may turn in one step of these, as the chest sees it,
 const LEAP := 0.45               # and metres it may go
+const CHOP := ["ual_chop", "axe"]  # the hands come down out of the face in it (clear_jaw),
+const STRAY := 0.14              # and metres an elbow may go further than its hand in one step there
 const NO_HANDS := [["draw_water", "mace"], ["kk_death_b", "mace"]]  # with no track for them
 const ROLLS := ["cmu_get_up_floor", "mace"]
 const SPIN := 17.0               # degrees the left hand, its forearm or an elbow may turn round its own line in one step (the right one does 16 in the clip)
 const SAME := 1.0                # degrees they may be off where the pose has them, once they are said to be there
+const BENT := 2.0                # degrees the left wrist may be bent more than the haft asks in any step of the idle,
+const BENT_ON := 15.0            # and on average in the clips of SPUN (half way round in some, no faster than SPIN allows: twice in a fall)
+const TUBE := "ancient_launcher_hand"  # laid on the shoulder,
+const TUBE_IN := ["idle", "walk", "run", "sprint", "ual_jog"]  # in these
 const LOOP := 100                # steps looked at of a clip that goes on and on
 
 var f := 0
@@ -106,10 +119,12 @@ func _process(_dt: float) -> bool:
 			_parry(fig, "%s: parry_2h with a sword, %s" % [body, _how(full)], full)
 			for c: Array in SPUN:
 				_spin(fig, "%s: %s with %s, %s" % [body, c[0], _a(c[1]), _how(full)], c[0], c[1], full)
+			_chop(fig, "%s: %s with %s, %s" % [body, CHOP[0], _a(CHOP[1]), _how(full)], full)
 			for c: Array in LETS_GO + NO_HANDS:
 				_let_go(fig, "%s: %s with %s, %s" % [body, c[0], _a(c[1]), _how(full)], c[0], c[1], full, c in LETS_GO)
 			_roll(fig, "%s: %s with %s, %s" % [body, ROLLS[0], _a(ROLLS[1]), _how(full)], full)
 			_over(fig, body, full)
+			_tube(fig, "%s: the tube on the shoulder, %s" % [body, _how(full)], full)
 			_fist(fig, "%s: jab_l, %s" % [body, _how(full)], full)
 			_stills(fig, "%s: a still of" % body, full)
 		_at_once(fig, body)
@@ -140,7 +155,7 @@ func _figure(body: String) -> KCharFigure:
 		rec["armour"][slot] = null
 	fig.apply(rec)
 	fig.cloth = false
-	for tool: String in TOOLS + ["axe", "spear", "sword"]:
+	for tool: String in TOOLS + ["axe", "spear", "sword", TUBE]:
 		var glb := "%s/%s" % [fig.dir, String(fig.props[tool].get("glb", "pieces/props/%s.glb" % tool))]
 		if not KCharFigure._prop_cache.has(glb):
 			KCharFigure._prop_cache[glb] = Node3D.new()
@@ -184,6 +199,8 @@ func _idle(fig: KCharFigure, name: String, tool: String, full: bool) -> void:
 	var l := _longest(at, "L", 1, at.size())
 	var r := _longest(at, "R", 1, at.size())
 	ok("%s: the hands only sway" % name, at.size() > 60 and maxf(l, r) <= SWAY, "left %.1f cm in a step at most, right %.1f (%d steps)" % [l * 100.0, r * 100.0, at.size()])
+	var bent := _bent(at)
+	ok("%s: the left wrist is bent no more than the haft asks" % name, bent[1] <= BENT, "%.1f degrees more at most (step %d), and %.0f in all on average" % [bent[1], bent[2], bent[3]])
 	_held(name, at)
 
 
@@ -376,10 +393,36 @@ func _spin(fig: KCharFigure, name: String, clip: String, tool: String, full: boo
 				fro += by
 	ok("%s: neither the left hand, its forearm nor an elbow spins" % name, most.values().all(func(m: Array) -> bool: return m[0] <= SPIN),
 		"degrees in a step at most: %s" % ", ".join(most.keys().map(func(part: String) -> String: return "%s %.0f (step %d)" % [part, most[part][0], most[part][1]])))
+	var bent := _bent(at)
+	ok("%s: nor is the left wrist bent much more than the haft asks" % name, bent[0] <= BENT_ON, "%.1f degrees more on average, and %.0f in all" % [bent[0], bent[3]])
 	if clip == CALM:
 		ok("%s: nor does the forearm go round to and fro" % name, fro <= FRO, "%.0f degrees in all" % fro)
 	var late := _late(fig, full)
 	ok("%s: and all are where the pose has them when it is over" % name, late <= SAME, "%.1f degrees off that" % late)
+
+
+func _chop(fig: KCharFigure, name: String, full: bool) -> void:
+	fig.hold({"R": CHOP[1], "both": true})
+	var at := _through(fig, CHOP[0], full)
+	var most := [-INF, 0]
+	for k in range(1, at.size()):
+		for side: String in ["L", "R"]:
+			var went: float = (at[k][side] as Vector3).distance_to(at[k - 1][side])
+			most = _more(most, (at[k]["elbow_" + side] as Vector3).distance_to(at[k - 1]["elbow_" + side]) - went, k)
+	ok("%s: neither elbow goes off without its hand" % name, most[0] <= STRAY, "%.1f cm further than that in a step at most (step %d)" % [most[0] * 100.0, most[1]])
+
+
+## how much more the left wrist is bent than the haft asks, on average, at most and in which step; and how far in all, on average
+func _bent(at: Array) -> Array:
+	var most := [-INF, 0]
+	var more := 0.0
+	var all := 0.0
+	for k in at.size():
+		var by: float = at[k]["bent"] - at[k]["least"]
+		most = _more(most, by, k)
+		more += by / at.size()
+		all += at[k]["bent"] / at.size()
+	return [more, most[0], most[1], all]
 
 
 ## how far they are from where the pose has them: the same moment again, the hold put in place at once
@@ -692,6 +735,36 @@ func _over(fig: KCharFigure, body: String, full: bool) -> void:
 	fig.hold({})
 
 
+## the Ancients' launcher, which its host lays on the shoulder after each step
+func _tube(fig: KCharFigure, name: String, full: bool) -> void:
+	var host := KDestructLauncherArm.new()
+	var most := {}
+	var bent := [0.0, 0.0, ""]
+	var off := 0.0
+	for clip: String in TUBE_IN:
+		fig.hold({"R": TUBE, "both": true})
+		_stand(fig, full)
+		fig.play(clip)
+		var at := []
+		for k in LOOP:
+			_one_step(fig, full)
+			var laid: Array = host.lay(fig)
+			off = maxf(off, laid[1])
+			at.append(_look(fig))
+			for part: String in ["hand", "forearm", "left elbow"]:
+				if k > 0:
+					var by := _round(at[k - 1]["round"][part], at[k]["round"][part])
+					if not most.has(part) or by > most[part][0]:
+						most[part] = [by, clip, k]
+		var now := _bent(at)
+		if now[1] > bent[0]:
+			bent = [now[1], now[3], "%s, step %d" % [clip, now[2]]]
+	ok("%s: neither the left hand, its forearm nor its elbow spins" % name, off < 0.01 and most.values().all(func(m: Array) -> bool: return m[0] <= SPIN),
+		"degrees in a step at most: %s" % ", ".join(most.keys().map(func(part: String) -> String: return "%s %.0f (%s, step %d)" % [part, most[part][0], most[part][1], most[part][2]])))
+	ok("%s: the left wrist is bent no more than the tube asks" % name, bent[0] <= BENT, "%.1f degrees more at most (%s), and %.0f in all on average there" % [bent[0], bent[2], bent[1]])
+	fig.hold({})
+
+
 # ---- steps and measures
 
 func _one_step(fig: KCharFigure, full: bool) -> void:
@@ -742,17 +815,19 @@ func _through(fig: KCharFigure, clip: String, full: bool, once := false) -> Arra
 ## both hands and elbows where they are, how the left hand and forearm are turned; the left grip in the right one's frame
 ## (along the haft, off it, how far apart); the gap between the forearms; the fingers' ends, each seen from its hand; and as
 ## the chest sees them, what turns round a line of its own (the line, and which way it points), the left hand and the
-## weapon's turn
+## weapon's turn; and how far the left wrist is bent, in degrees, and how far it is at the least with the haft at that angle
+## to the forearm: the hand can go round the haft, and no other way
 func _look(fig: KCharFigure) -> Dictionary:
 	var sk := fig.skeleton
 	var at := {}
-	for n: String in ["Spine2", "LeftArm", "RightArm", "LeftHand", "RightHand", "LeftForeArm", "RightForeArm"]:
+	for n: String in ["Spine2", "LeftArm", "RightArm", "LeftHand", "RightHand", "LeftForeArm", "RightForeArm", "LeftHandMiddle1"]:
 		at[n] = sk.get_bone_global_pose(sk.find_bone(n))
 		if not (at[n] as Transform3D).is_finite():
 			broken += 1
 	var c: Basis = (at["Spine2"] as Transform3D).basis.orthonormalized().inverse()
 	var on: Basis = c * (at["LeftHand"] * fig._grip_t("L")).basis
 	var fore: Vector3 = c * (at["LeftHand"].origin - at["LeftForeArm"].origin)
+	var knuckles: Vector3 = c * (at["LeftHandMiddle1"].origin - at["LeftHand"].origin)
 	var way := {"hand": [on.y, on.z], "forearm": [fore.normalized(), c * at["LeftForeArm"].basis.x]}
 	for side: String in ["Left", "Right"]:
 		var from: Vector3 = at[side + "Arm"].origin
@@ -763,7 +838,8 @@ func _look(fig: KCharFigure) -> Dictionary:
 	return {"L": to * at["LeftHand"].origin, "R": to * at["RightHand"].origin, "elbow_L": to * at["LeftForeArm"].origin, "elbow_R": to * at["RightForeArm"].origin,
 		"turn": (to.basis * at["LeftHand"].basis).get_rotation_quaternion(), "arm": (to.basis * at["LeftForeArm"].basis).get_rotation_quaternion(),
 		"along": by.y, "off": Vector2(by.x, by.z).length(), "apart": by.length(), "fore": gap[0].distance_to(gap[1]), "tips": _tips(fig), "round": way,
-		"palm": Transform3D(c * at["LeftHand"].basis, c * (at["LeftHand"].origin - at["Spine2"].origin)), "weapon": (c * at["RightHand"].basis).get_rotation_quaternion()}
+		"palm": Transform3D(c * at["LeftHand"].basis, c * (at["LeftHand"].origin - at["Spine2"].origin)), "weapon": (c * at["RightHand"].basis).get_rotation_quaternion(),
+		"bent": rad_to_deg(fore.angle_to(knuckles)), "least": rad_to_deg(absf(fore.angle_to(on.y) - knuckles.angle_to(on.y)))}
 
 
 func _tips(fig: KCharFigure) -> Array:
