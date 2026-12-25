@@ -7,19 +7,27 @@ extends "res://esper/es_town.gd"
 ##               lintel and a chiselled blank basalt slab set in its place; no gold leaf: gold surfaces take the piece's stone)
 ##   seating     every lot set on its footprint's ground with at most 0.5 m of it cut into the slope; the rest of the fall is a
 ##               terrace: a battered masonry plinth (scoria, or columnar basalt on Bare-Stone Head) from below the lowest
-##               ground up to the floor. The vault's lots stand on the cave's gallery; the boom towers on piers out of the sea
+##               ground up to the floor. The vault's lots stand on the cave's gallery, its wharf on a pier out of the cave's bed;
+##               the boom towers on piers out of the sea
+##   landings    the quays, docks and stages, collided by their own drawn solids (krator/kit_solids.gd), so one walks on the decks,
+##               the steps and the low parts as they are drawn. The quays, the ferry's stage and the fishers' jetties are given the
+##               steps up on to them that the kit does not draw (FLIGHTS); tests/landing_walk_test.gd walks over each
 ##   streets     ground-hugging strips along core/city's ways (flagstones on the avenues and main streets, packed earth on the
-##               lanes); the Hoist 2 cliff stair as stone flights on its own graded profile, with parapets
+##               lanes), an alley ending where it would run into the vault; the Hoist 2 cliff stair as stone flights on its own
+##               graded profile, with parapets
 ##   hoists      four inclined cliff hoists: graded rail beds on piers where the line stands off the cliff, iron rails and
 ##               sleepers, parapets either side, twin chains, a cradle at the foot and a winding house at the head with the
 ##               tsunami-hoist hero rig (data/stations/eternian_state/battered_port_tsunami_cliff_hoist_rig.glb)
 ##   the gong    the seamount watch's tsunami gong on its basalt frame beside the beacon tower
 ##   cisterns    the four tuff-contact springs' cisterns: a basalt ring round still water (core/water's still shader)
 ##   the vault   Da-wò-hò, the sea cave under the west rim: its vaulted shell, the gallery quay along its wall, the mouth (the
-##               ground's triangles inside the cave cut away, its collision replaced) and the bolt-hole tunnel west to the sea
-##   colliders   volumetric boxes: a box a building (a wall ring with a door gap for the two walked-in interiors), a box a
-##               plinth, the stair's flights, the hoists' beds and parapets, the winding houses, the cradles, the gong's posts
+##               ground's triangles inside the cave cut away, its collision replaced), the bolt-hole tunnel west to the sea, and
+##               the mole along which one walks from the beach at the mouth to the wharf (WHARF_MOLE)
+##   colliders   volumetric: a box a building (a wall ring with a door gap for the two walked-in interiors), a landing's solids, a
+##               box a plinth, the stair's flights, the hoists' beds and parapets, the winding houses, the cradles, the gong's posts
 ## No English text in the world; every surface a library PBR set at world-metre scale (es_triplanar.gdshader).
+
+const KKitSolids := preload("res://krator/kit_solids.gd")
 
 const DIG_M := 0.5            # the most a building's floor is cut into its slope; the rest is terrace
 const PLINTH_FOOT := 0.8      # how far a plinth runs under the lowest ground
@@ -27,6 +35,20 @@ const CELL_M := 240.0         # the procedural meshes' cells (culling and shadow
 const STAIR_W := 3.4
 const RAIL_GAUGE := 3.2
 const BED_W := 5.6
+## the pieces that are walked on: they are collided by their own drawn solids
+const LANDINGS := ["et_quay", "et_dock", "et_canal_landing", "et_fish_landing", "et_ferry_landing"]
+## and the way up on to those the kit draws none for, from the landward side (KKitSolids.add_flight): a quay stands 2.25 m over its yard,
+## a ferry's stage 1.3 m; a jetty 1.18 m, with a gap between it and its bank
+const FLIGHTS := {
+	"et_quay": {"of": "stone", "x": [3.0, 7.0], "z": -7.0, "y": 2.25, "steps": 8, "rise": 0.25, "run": -0.5, "foot": -2.5},
+	"et_ferry_landing": {"of": "timber", "x": [-1.0, 2.0], "z": -1.4, "y": 1.30, "steps": 4, "rise": 0.26, "run": -0.4, "foot": 0.0},
+	"et_fish_landing": {"of": "timber", "x": [-1.4, 1.4], "z": -1.1, "y": 1.18, "steps": 2, "rise": 0.26, "run": -0.45, "foot": 0.0},
+}
+## the way on to the wharf in the sea vault (cove:16): from the beach at the cave's mouth along the line the alley is laid on, to
+## the wharf's north side: [x, z, height]
+const WHARF_MOLE := [[-227.2, -22.8, 1.45], [-227.9, -18.6, 1.65], [-229.6, -15.9, 1.95], [-232.6, -14.7, 2.6], [-236.5, -14.0, 3.45],
+	[-242.4, -12.95, 3.6], [-248.6, -11.85, 3.6]]
+const MOLE_BATTER := 0.06     # how much a mole's sides lean out, a metre down
 
 var walk_in_lots := {}        # lot id -> true: the interiors (bp_interiors.gd) the walker goes into: a wall ring, not a box
 var vault: Dictionary = {}
@@ -79,7 +101,7 @@ func _clear_stairs() -> void:
 	var moved: Array = []
 	for L_v: Variant in (laid.get("lots", []) as Array):
 		var L: Dictionary = L_v
-		if str(L.get("key", "")) in ["et_quay", "et_dock", "et_canal_landing", "et_fish_landing", "et_ferry_landing"]:
+		if str(L.get("key", "")) in LANDINGS:
 			continue   # a landing stage is walked on: the stair may come down onto it
 		var fd := _foot_dims(L)
 		var ry: float = float(L.get("ry", 0.0))
@@ -282,6 +304,16 @@ func _col_beam(a: Vector3, b: Vector3, w: float, t: float) -> void:
 	_col_box((a + b) * 0.5 - y * (t * 0.5), Vector3(w, t, L + 0.05), Basis(x, y, z))
 
 
+## a collider round points of the world (a convex solid)
+func _col_hull(pts: PackedVector3Array) -> void:
+	var cs := CollisionShape3D.new()
+	var hull := ConvexPolygonShape3D.new()
+	hull.points = pts
+	cs.shape = hull
+	_body.add_child(cs)
+	stats["colliders"] = int(stats.get("colliders", 0)) + 1
+
+
 # ------------------------------------------------------------------------------------------------------------ seating
 ## a lot's footprint (the larger of the laid box and the kit piece's own: the two disagree for some keys, laid notes)
 func _foot_dims(L: Dictionary) -> Vector2:
@@ -369,6 +401,10 @@ func _plan_lots() -> Array:
 			L["y"] = laid_y
 			L["lo"] = minf(r.x, laid_y)
 			L["plinth"] = 0.0
+			if laid_y < float(vault.get("galleryY", 5.2)) - 1.0:
+				# lower than the gallery, over the cave's water: the wharf, on a pier out of the cave's bed
+				L["lo"] = vault_bed()
+				L["plinth"] = laid_y - vault_bed()
 		elif laid_y > r.y + 3.0:
 			# laid above the water on its own pier (the boom's towers on the jaws' tips)
 			L["seat"] = "pier"
@@ -394,6 +430,10 @@ func _plan_lots() -> Array:
 func _strip_kit_folk() -> void:
 	super._strip_kit_folk()
 	_exile_dress()
+	for pid: String in city.protos:
+		var key := pid.get_slice(":", 1).get_slice("#", 0)
+		if FLIGHTS.has(key):
+			KKitSolids.add_flight(city.protos[pid], FLIGHTS[key])
 
 
 func _exile_dress() -> void:
@@ -439,7 +479,7 @@ func _exile_dress() -> void:
 			continue
 		for site_v: Variant in cut_at:
 			var st: Vector3 = site_v
-			if _append_box(surfs[stone_i], Vector3(st.x, st.y + 0.62, st.z + 0.07), Vector3(0.48, 0.32, 0.07)):
+			if KKitSolids.add_box(surfs[stone_i], Vector3(st.x, st.y + 0.62, st.z + 0.07), Vector3(0.48, 0.32, 0.07)):
 				blanked += 1
 	mask_sites = blanked
 	stats["masks_blanked"] = blanked
@@ -497,68 +537,6 @@ func _cut_masks(S: Dictionary, sites: Array) -> Array:
 	return hit
 
 
-## a box appended to a surface's own arrays (every attribute it carries filled), so it batches with that surface
-func _append_box(S: Dictionary, c: Vector3, h: Vector3) -> bool:
-	var arr: Array = S["arrays"]
-	for k in [Mesh.ARRAY_BONES, Mesh.ARRAY_WEIGHTS, Mesh.ARRAY_CUSTOM0, Mesh.ARRAY_CUSTOM1, Mesh.ARRAY_CUSTOM2, Mesh.ARRAY_CUSTOM3]:
-		if arr[k] != null:
-			return false
-	if not (arr[Mesh.ARRAY_INDEX] is PackedInt32Array):
-		return false
-	var V: PackedVector3Array = arr[Mesh.ARRAY_VERTEX]
-	var N: PackedVector3Array = arr[Mesh.ARRAY_NORMAL] if arr[Mesh.ARRAY_NORMAL] != null else PackedVector3Array()
-	var T: PackedFloat32Array = arr[Mesh.ARRAY_TANGENT] if arr[Mesh.ARRAY_TANGENT] != null else PackedFloat32Array()
-	var UV: PackedVector2Array = arr[Mesh.ARRAY_TEX_UV] if arr[Mesh.ARRAY_TEX_UV] != null else PackedVector2Array()
-	var UV2: PackedVector2Array = arr[Mesh.ARRAY_TEX_UV2] if arr[Mesh.ARRAY_TEX_UV2] != null else PackedVector2Array()
-	var C: PackedColorArray = arr[Mesh.ARRAY_COLOR] if arr[Mesh.ARRAY_COLOR] != null else PackedColorArray()
-	var I: PackedInt32Array = arr[Mesh.ARRAY_INDEX]
-	var faces := [[Vector3.RIGHT, Vector3.FORWARD], [Vector3.LEFT, Vector3.BACK], [Vector3.UP, Vector3.RIGHT], [Vector3.DOWN, Vector3.RIGHT],
-		[Vector3.BACK, Vector3.RIGHT], [Vector3.FORWARD, Vector3.LEFT]]
-	for f_v: Variant in faces:
-		var n: Vector3 = (f_v as Array)[0]
-		var u: Vector3 = (f_v as Array)[1]
-		var v: Vector3 = n.cross(u)
-		var hu: float = absf(u.dot(h))
-		var hv: float = absf(v.dot(h))
-		var hn: float = absf(n.dot(h))
-		var base := V.size()
-		var corners := [Vector2(-1, -1), Vector2(1, -1), Vector2(1, 1), Vector2(-1, 1)]
-		for q_v: Variant in corners:
-			var q: Vector2 = q_v
-			V.append(c + n * hn + u * (q.x * hu) + v * (q.y * hv))
-			if arr[Mesh.ARRAY_NORMAL] != null:
-				N.append(n)
-			if arr[Mesh.ARRAY_TANGENT] != null:
-				T.append_array([u.x, u.y, u.z, 1.0])
-			if arr[Mesh.ARRAY_TEX_UV] != null:
-				UV.append(Vector2(q.x * hu + hu, q.y * hv + hv) * 0.5)
-			if arr[Mesh.ARRAY_TEX_UV2] != null:
-				UV2.append(Vector2(q.x, q.y))
-			if arr[Mesh.ARRAY_COLOR] != null:
-				C.append(Color(0.82, 0.80, 0.78, 1.0))
-		# Godot's front face is clockwise seen from outside: a, c, b order on a counter-clockwise quad
-		var a := base
-		var tri := [a, a + 1, a + 2, a, a + 2, a + 3]
-		if ((V[a + 1] - V[a]).cross(V[a + 2] - V[a])).dot(n) > 0.0:
-			tri = [a, a + 2, a + 1, a, a + 3, a + 2]
-		I.append_array(PackedInt32Array(tri))
-	arr[Mesh.ARRAY_VERTEX] = V
-	if arr[Mesh.ARRAY_NORMAL] != null:
-		arr[Mesh.ARRAY_NORMAL] = N
-	if arr[Mesh.ARRAY_TANGENT] != null:
-		arr[Mesh.ARRAY_TANGENT] = T
-	if arr[Mesh.ARRAY_TEX_UV] != null:
-		arr[Mesh.ARRAY_TEX_UV] = UV
-	if arr[Mesh.ARRAY_TEX_UV2] != null:
-		arr[Mesh.ARRAY_TEX_UV2] = UV2
-	if arr[Mesh.ARRAY_COLOR] != null:
-		arr[Mesh.ARRAY_COLOR] = C
-	arr[Mesh.ARRAY_INDEX] = I
-	S["arrays"] = arr
-	S["tris"] = I.size() / 3
-	return true
-
-
 # ------------------------------------------------------------------------------------------------------------ terraces
 ## the terraces: a battered plinth under every lot that stands over its lowest ground (its dress names the stone), and the
 ## piers of the boom's towers out of the sea
@@ -566,10 +544,10 @@ func build_plinths() -> void:
 	for L_v: Variant in _plan_lots():
 		var L: Dictionary = L_v
 		var ph: float = float(L.get("plinth", 0.0))
-		if ph < 0.15 or str(L.get("seat", "")) == "vault":
+		if ph < 0.15:
 			continue
 		var dress: Dictionary = L.get("dress", {}) if L.get("dress") is Dictionary else {}
-		var mat := "basalt" if str(dress.get("plinth", "")) == "plinth_basalt" or str(L.get("seat", "")) == "pier" else "scoria"
+		var mat := "basalt" if str(dress.get("plinth", "")) == "plinth_basalt" or str(L.get("seat", "")) in ["pier", "vault"] else "scoria"
 		var x: float = float(L["x"])
 		var z: float = float(L["z"])
 		var ry: float = float(L.get("ry", 0.0))
@@ -615,6 +593,11 @@ func build_streets(town_root: Node3D) -> void:
 		var pts: Array = w["pts"]
 		if str(w.get("tier", "")) == "cave":
 			continue
+		# (the alley laid on into the sea vault has no ground under it from the mouth on: WHARF_MOLE goes on from there)
+		for i in pts.size():
+			if _in_vault_rock(Vector3(pts[i][0], _gy(pts[i][0], pts[i][1]), pts[i][1])):
+				pts = pts.slice(0, i)
+				break
 		var lf: float = float(lift.get(cls, 0.06)) + 0.0015 * (wi % 7)
 		_strip(mb if cls in ["avenue", "main"] else eb, pts, float(w.get("w", 5.0)), lf)
 		wi += 1
@@ -974,6 +957,11 @@ func vault_roof_y(x: float, z: float) -> float:
 	return f0 + (float(vault.get("crownY", 18.0)) - f0) * sqrt(q)
 
 
+## how deep the cave goes down
+func vault_bed() -> float:
+	return float(vault.get("floorY", -6.5)) - 1.0
+
+
 ## the mouth: the cave's east end past the cliff, open where the dome would close it
 func _vault_open(x: float, y: float) -> bool:
 	var m: Dictionary = vault.get("mouth", {})
@@ -990,7 +978,7 @@ func build_vault(parent: Node3D) -> void:
 	var cz: float = float(vault["cz"])
 	var rx: float = float(vault["rx"])
 	var rz: float = float(vault["rz"])
-	var f0: float = float(vault.get("floorY", -6.5)) - 1.0
+	var f0: float = vault_bed()
 	var crown: float = float(vault.get("crownY", 18.0))
 	var gal: float = float(vault.get("galleryY", 5.2))
 	var NU := 64
@@ -1028,6 +1016,13 @@ func build_vault(parent: Node3D) -> void:
 	cps.set_faces(col)
 	cs.shape = cps
 	cbody.add_child(cs)
+	# its bed, under the water: who falls off the wharf stands on it
+	var bed := PackedVector3Array()
+	for u in range(NU):
+		var rim: Vector3 = P.call(u, 0)
+		bed.append_array([rim, rim + Vector3.DOWN * 2.0])
+	_col_hull(bed)
+	_mole(WHARF_MOLE, 3.8, f0)
 	# the gallery: a basalt ledge 7 m wide round the north, west and south walls at galleryY, and its walk to the mouth
 	var gw := 7.0
 	var segs := 40
@@ -1105,6 +1100,50 @@ func build_vault(parent: Node3D) -> void:
 		cbody.add_child(tcs)
 
 
+## a mole along a line ([x, z, its height] a point): a battered basalt wall `w` wide, flagged on top, up from `foot`. Level where it
+## turns and a ramp between, so every part of its top is a plane, and each part's collider is the part
+func _mole(line: Array, w: float, foot: float) -> void:
+	var hw := w * 0.5
+	var P: Array[Vector3] = []
+	for q: Array in line:
+		P.append(Vector3(q[0], q[2], q[1]))
+	var n := P.size()
+	var dir: Array[Vector3] = []        # along each stretch, level
+	for i in n - 1:
+		dir.append(Vector3(P[i + 1].x - P[i].x, 0.0, P[i + 1].z - P[i].z).normalized())
+	var turn := PackedFloat32Array()    # how far a turn reaches along the stretches either side of it
+	for i in n:
+		turn.append(hw * tan(dir[i - 1].angle_to(dir[i]) * 0.5) if i > 0 and i < n - 1 else 0.0)
+	for i in n - 1:
+		var a := P[i] + dir[i] * turn[i]
+		var b := P[i + 1] - dir[i] * turn[i + 1]
+		var s := dir[i].cross(Vector3.UP)
+		_mole_part([a - s * hw, a + s * hw, b + s * hw, b - s * hw], [-s, s, s, -s], foot, [i == 0, true, i == n - 2, true])
+		if i < n - 2:
+			# the turn: a kite, its sharp end on the inner side
+			var t := dir[i + 1].cross(Vector3.UP)
+			var o := -1.0 if dir[i].cross(dir[i + 1]).y < 0.0 else 1.0
+			var m := (s + t).normalized()
+			_mole_part([P[i + 1] - m * (o * hw / m.dot(s)), b + s * (o * hw), P[i + 1] + m * (o * hw / m.dot(s)), P[i + 1] + dir[i + 1] * turn[i + 1] + t * (o * hw)],
+				[Vector3.ZERO, s * o, m * (o / m.dot(s)), t * o], foot, [false, true, true, false])
+
+
+## one part of a mole: its top's four corners in turn, which way each corner's edge leans out below, and the sides that are seen
+func _mole_part(top: Array, lean: Array, foot: float, seen: Array) -> void:
+	var c: Vector3 = (top[0] + top[1] + top[2] + top[3]) * 0.25
+	var low: Array = []
+	for k in 4:
+		var q: Vector3 = top[k] + lean[k] * MOLE_BATTER * (top[k].y - foot)
+		low.append(Vector3(q.x, foot, q.z))
+	_mb("flag", c.x, c.z).quad(top[0], top[1], top[2], top[3], (top[1] - top[0]).cross(top[3] - top[0]).normalized() * signf((top[1] - top[0]).cross(top[3] - top[0]).y))
+	for k in 4:
+		if seen[k]:
+			var j := (k + 1) % 4
+			var out: Vector3 = (top[j] - top[k]).cross(Vector3.UP).normalized()
+			_mb("basalt", c.x, c.z).quad(low[k], low[j], top[j], top[k], out * signf(out.dot((top[k] + top[j]) * 0.5 - c)))
+	_col_hull(PackedVector3Array(top + low))
+
+
 ## the ground's own triangles inside the cave cut away (the near ring's chunks over the vault), so the mouth opens on the cave
 ## and the cave is not roofed by the hill's underside; returns the triangles cut
 func cut_ground_for_vault(terrain_root: Node3D) -> int:
@@ -1161,8 +1200,8 @@ func _in_vault_rock(c: Vector3) -> bool:
 	return vault_roof_y(c.x, c.z) > c.y - 0.5
 
 
-## the collision the ground's hole over the vault leaves (es_ground's meta.holes): the ground's own surface on its 4 m cells
-## there, less the cells inside the cave, as a two-sided trimesh
+## the collision the ground's hole over the vault leaves (es_ground's meta.holes): the ground's own triangles there as its mesh
+## has them (es_ground._triangle), less those cut_ground_for_vault cuts, as a two-sided trimesh
 func vault_hole() -> Dictionary:
 	if vault.is_empty():
 		return {}
@@ -1192,10 +1231,12 @@ func build_vault_hole_collision(parent: Node3D) -> void:
 			var b: Vector3 = gp.call(i + 1, j)
 			var cc: Vector3 = gp.call(i + 1, j + 1)
 			var d: Vector3 = gp.call(i, j + 1)
-			var m := (a + b + cc + d) * 0.25
-			if vault_roof_y(m.x, m.z) > m.y - 0.5:
-				continue
-			faces.append_array([a, cc, b, a, d, cc])
+			var cell: Array[Vector3] = [a, cc, b, a, d, cc]
+			if not (bool(ground.call("_adaptive")) and absf(b.y - d.y) > absf(a.y - cc.y)):
+				cell = [a, d, b, b, d, cc]
+			for t in [0, 3]:
+				if not _in_vault_rock((cell[t] + cell[t + 1] + cell[t + 2]) / 3.0):
+					faces.append_array(cell.slice(t, t + 3))
 	var body := StaticBody3D.new()
 	body.name = "VaultHoleGround"
 	parent.add_child(body)
@@ -1208,7 +1249,8 @@ func build_vault_hole_collision(parent: Node3D) -> void:
 
 
 # ------------------------------------------------------------------------------------------------------------ quay
-## the quay's sea wall: a basalt face along the bench's edge where the bench stands over the water, bollards every 12 m
+## the quay's sea wall: a basalt face along the bench's edge where the bench stands over the water, bollards every 12 m; open where a
+## landing's yard lies against it
 func build_quay() -> void:
 	var ex: Dictionary = laid.get("extras", {})
 	var q: Dictionary = ex.get("quay", {})
@@ -1231,6 +1273,8 @@ func build_quay() -> void:
 		if top > 9.0 or top < 1.0:
 			continue
 		var c := p + out * 0.6
+		if in_lot(c.x, c.y, 1.3):
+			continue   # (the ferry's: one walks on to it from the street, and back)
 		_box("basalt", Vector3(c.x, (top - 6.0) * 0.5 + 0.05, c.y), Vector3(2.05, (top + 6.0) * 0.5, 0.9), atan2(dir.x, dir.y) + PI * 0.5)
 		_col_box(Vector3(c.x, (top - 6.0) * 0.5, c.y), Vector3(4.1, top + 6.0, 1.8), Basis(Vector3.UP, atan2(dir.x, dir.y) + PI * 0.5))
 		if i % 3 == 0:
@@ -1251,9 +1295,9 @@ func build_colliders(parent: Node3D) -> void:
 		if walk_in_lots.has(str(L["id"])):
 			_walk_in_colliders(L)
 			continue
-		if key in ["et_quay", "et_dock", "et_canal_landing", "et_fish_landing", "et_ferry_landing"]:
-			# a landing stage is walked on: a slab, not a block
-			_col_box(Vector3(float(L["x"]), y + 0.2, float(L["z"])), Vector3(w * 0.96, 0.8, d * 0.96), Basis(Vector3.UP, ry))
+		if key in LANDINGS:
+			# a landing stage is walked on: its decks, steps and low parts, each as it is drawn
+			stats["colliders"] = int(stats.get("colliders", 0)) + KKitSolids.collide(_body, Transform3D(Basis(Vector3.UP, ry), Vector3(float(L["x"]), y, float(L["z"]))), _proto(L))
 			continue
 		# down to the footprint's low ground (the plinth under a house on a slope), so nothing walks in under its floor
 		var yb: float = y if str(L.get("seat", "ground")) != "ground" else minf(y, float(L.get("lo", y))) - 0.3
@@ -1297,9 +1341,13 @@ func _walk_in_colliders(L: Dictionary) -> void:
 		add.call(dx0 - 0.4, dx1 + 0.4, z1 + float(s) * 0.5, z1 + float(s + 1) * 0.5 + (0.0 if s < nst - 1 else 0.5), -1.0, top)
 
 
+## a lot's kit piece as the city keeps it
+func _proto(L: Dictionary) -> Dictionary:
+	return city.protos.get("eternian:%s#%d" % [str(L["key"]), int(L.get("v", 0))], city.protos.get("eternian:%s#0" % str(L["key"]), {})) if city != null else {}
+
+
 func _interior_box(L: Dictionary) -> Array:
-	var P: Dictionary = city.protos.get("eternian:%s#%d" % [str(L["key"]), int(L.get("v", 0))], city.protos.get("eternian:%s#0" % str(L["key"]), {})) if city != null else {}
-	var lm: Dictionary = (P.get("meta", {}) as Dictionary).get("lighting", {})
+	var lm: Dictionary = (_proto(L).get("meta", {}) as Dictionary).get("lighting", {})
 	return lm.get("interiorBox", []) as Array
 
 

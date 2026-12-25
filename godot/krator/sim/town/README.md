@@ -60,6 +60,14 @@ lie over it, and past a shore it is the bed. A town takes this in three steps:
 
 Test: `godot --headless --path godot --script res://tests/character/town_footing_test.gd -- battered_port` (or erewhon).
 
+The player is a body and stands on colliders. A house has one box; a landing (a quay, a dock, a stage, a ghat) is walked on, so
+it has its own drawn solids, by `krator/kit_solids.gd` (`KKitSolids`): the town calls `collide(body, at, proto)` for the lot in
+`build_colliders` or `_lot_colliders`. A deck the kit draws no way up on to is given a flight of steps before the town is built
+(`add_flight`, in `_strip_kit_folk`): it goes into the piece's own mesh, so it is drawn, the people walk on it, and it is solid.
+
+Test: `godot --headless --path godot --script res://tests/landing_walk_test.gd -- battered_port` (or erewhon). A landing laid
+since is asked for there: give it its way from the shore in `WAYS`.
+
 ## For Xanadu, and the rest of the JS sim
 
 Already here for a settlement to opt into: abstract towns (`ktown_abstract.gd`), trade between them

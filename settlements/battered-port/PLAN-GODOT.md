@@ -65,7 +65,7 @@ Node, from the repo root:
 
 Godot 4.7.2 headless runs from `godot/`, as `godot --headless --path . --script res://tests/<name>.gd`. The tests are
 `battered_port_test`, `battered_port_sim_test`, `battered_port_fight_test`, `battered_port_party_test`,
-`batter_phys_test` and `biome_testbed_test`, with `esper_fight_test` and `party_test` as Esper's controls. In a fresh
+`landing_walk_test` (`-- battered_port`), `batter_phys_test` and `biome_testbed_test`, with `esper_fight_test` and `party_test` as Esper's controls. In a fresh
 checkout, run `--import` once first.
 
 The figures need assets that git ignores: the garment pieces (the Battered Isle `bti_*` and the Eternian `etn_*`) and

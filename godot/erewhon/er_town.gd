@@ -7,6 +7,7 @@ extends "res://esper/es_town.gd"
 ## (found by a search over the laid lots and ways, 2026-12-05). Not in erewhon-laid.json (settlements/xanadu/tools/
 ## lay_erewhon.js writes that): added on load, so the town, the sim and the furnishing all see the same lot.
 const XaRooms := preload("res://xanadu/xa_rooms.gd")
+const KKitSolids := preload("res://krator/kit_solids.gd")
 
 const STABLE_LOT := {"id": "er.lot.stable", "kit": "xanadu", "key": "xa_beast_stable", "v": 0, "cls": "trade", "civic": false,
 	"x": -344.0, "z": 166.0, "ry": PI, "w": 20.0, "d": 23.0, "h": 8.0, "people": 0}
@@ -24,6 +25,11 @@ const VENUE_LOTS := [
 	{"id": "er.lot.divan", "kit": "xanadu", "key": "xa_governor", "v": 0, "cls": "civic", "civic": true,
 		"x": -79.0, "z": 420.0, "ry": 0.0, "w": 30.0, "d": 26.0, "h": 14.0, "people": 0, "venue": "magistrate_court"},
 ]
+
+## the waterfront's pieces, which are walked on: they are collided by their own drawn solids
+const LANDINGS := ["xa_harbour_quay", "xa_quay", "xa_ghat"]
+## the way up on to the harbour's quays, which the kit draws none for: their flags stand 1.1 m over the shore behind them
+const QUAY_FLIGHT := {"of": "stone", "x": [2.5, 5.5], "z": -3.7, "y": 1.10, "steps": 4, "rise": 0.22, "run": -0.4, "foot": -0.6}
 
 
 func load_data() -> bool:
@@ -43,10 +49,20 @@ func load_data() -> bool:
 	return true
 
 
+func _strip_kit_folk() -> void:
+	super._strip_kit_folk()
+	if city.protos.has("xanadu:xa_quay#0"):
+		KKitSolids.add_flight(city.protos["xanadu:xa_quay#0"], QUAY_FLIGHT)
+
+
+## a landing is collided by its decks, steps and low parts, each as it is drawn.
 ## the stable is hollow (kits/xanadu 88m: 15.2 x 17.4 m, walls 0.6 m, 5.4 m to the roof deck, a 3.4 m gate in each end):
 ## collided by its walls, gate jambs, lintels and roof, so a laden glyptodont and the player walk in
 func _lot_colliders(L: Dictionary, add_box: Callable, body: StaticBody3D) -> int:
-	if str(L.get("key", "")) != "xa_beast_stable":
+	var key := str(L.get("key", ""))
+	if key in LANDINGS and city.protos.has("xanadu:%s#0" % key):
+		return KKitSolids.collide(body, Transform3D(Basis(Vector3.UP, float(L.get("ry", 0.0))), Vector3(float(L["x"]), float(L["y"]), float(L["z"]))), city.protos["xanadu:%s#0" % key])
+	if key != "xa_beast_stable":
 		# a hollow kit building (its pack drawn round its interior set item's rooms): its walls, floors and stairs
 		return XaRooms.add_colliders(L, body)
 	var ry: float = float(L.get("ry", 0.0))
@@ -69,7 +85,7 @@ func _plan_lots() -> Array:
 	for L_v: Variant in out:
 		var L: Dictionary = L_v
 		var k: String = str(L.get("key", ""))
-		if k in ["xa_harbour_quay", "xa_quay", "xa_ghat"]:
+		if k in LANDINGS:
 			var land_y: float = _gy(float(L["x"]), float(L["z"]) + 4.0)
 			L["y"] = maxf(land_y - 0.1, -517.8)
 	return out

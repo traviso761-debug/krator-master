@@ -416,6 +416,9 @@ func _place_walker(x: float, z: float) -> void:
 
 
 func _min_walker_y(x: float, z: float) -> float:
+	if town != null and bool(town.call("in_vault", x, z)):
+		# (height_at says the gallery's height all over the sea vault: its wharf, the beach at its mouth and its bed are lower)
+		return float(town.call("vault_bed")) - 2.0
 	return height_at(x, z) - 2.0
 
 
