@@ -52,6 +52,12 @@ area you are about to change.
 - **A body much smaller than the adult (children)** → the clip's hips motion and the face's points (`facePoint`, the
   mouth's ball and teeth) are in the adult's metres: the child sinks through the floor in a sit and the mouth ball
   stands out of its face. Scale the first by the hip height and the second by the head height (`CHILDREN.md`).
+- **A pack leans, turns or loses its lid on heavy, muscular, old or thin bodies**, neutral fine (every culture's back
+  pieces, 2026-12-25) → each rigid part turned with the one triangle of skin it was nearest, and beside the spine that
+  triangle shears as the muscles grow. All the parts of a back piece on one joint now ride the back as one body
+  (`_eval_back_ride_deltas` in `garments/core.py`): upright, tipping only forward and back with its slope. Pieces built
+  before then, and git ignores them all, need `python godot/tools/godot_native_garments/refresh_back_shapes.py` once in
+  each checkout (`--check` counts the ones still behind). Test: `tools/tests/test_back_pieces_upright.py`.
 
 ## 3. Clothing fit and clipping
 

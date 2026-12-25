@@ -432,6 +432,46 @@ def _eval_rigid_triad_deltas(pool, c_query, P_piece, host_anchor=None):
     return D_piece.astype(np.float32)
 
 
+def _eval_back_ride_deltas(P_ride):
+    """Deltas for the rigid parts of a back piece that hang from one joint: one ride for all of them.
+
+    They move as one body with the patch of back they rest on, so a lid stays on its basket and arrows stay in their
+    quiver. The patch, averaged over both sides of the body, says how far they go and how much they tip forward or back
+    with the slope of the back: a back piece never leans or turns to a side. (`_eval_rigid_triad_deltas` reads one
+    triangle of skin. Beside the spine that triangle shears as the muscles there grow, and each part leaned its own way.)
+    """
+    P_f = np.asarray(P_ride, dtype=np.float64).reshape(-1, 3)
+
+    # The patch: the trunk within 3 cm of the parts' closest approach (each vertex once: the UV seams split some)
+    d_b = cKDTree(P_f).query(BP_GL[TRUNK_IDX])[0]
+    patch = TRUNK_IDX[d_b <= d_b.min() + 0.03]
+    patch = patch[np.unique(BASE_VIDX[patch], return_index=True)[1]]
+    S0, vid = BP_GL[patch].astype(np.float64), BASE_VIDX[patch]
+
+    # How far each target moves it, averaged with the same place on the other side
+    mirror = np.array([-1.0, 1.0, 1.0])
+    twin = BASE_VIDX[BASE_TREE_GL.query(S0 * mirror)[1]]
+    d_s = 0.5 * (BASE_MORPH_D[:, vid, :].astype(np.float64) + BASE_MORPH_D[:, twin, :] * mirror)
+
+    # What faces straight back carries the piece; the flanks beside it hardly count
+    w = np.maximum(0.0, -BASE_VN0_VID[vid, 2]) ** 2 + 1e-3
+    w /= w.sum()
+    ctr = w @ S0
+    move = np.einsum('k,tki->ti', w, d_s)
+    rise = S0[:, 1] - ctr[1]
+    # (a patch under some 10 cm tall says little about the slope, so it counts for less)
+    slope = ((d_s[:, :, 2] - move[:, None, 2]) @ (w * rise)) / max(float(w @ rise ** 2), 0.03 ** 2)
+    ang = np.arctan(slope)[:, None]
+    c, s = np.cos(ang), np.sin(ang)
+
+    y, z = (P_f[:, 1] - ctr[1])[None, :], (P_f[:, 2] - ctr[2])[None, :]
+    D_ride = np.empty((len(ang), len(P_f), 3), dtype=np.float64)
+    D_ride[:, :, 0] = move[:, 0:1]
+    D_ride[:, :, 1] = move[:, 1:2] + (c - 1.0) * y - s * z
+    D_ride[:, :, 2] = move[:, 2:3] + s * y + (c - 1.0) * z
+    return D_ride.astype(np.float32)
+
+
 def _pull_exterior_trunk_queries(Q_arr):
     """Keep normal clothing/armor queries (`r_xz <= 0.24 m`) outside the body surface (avoiding interior ribcage
     medial-axis jumps!) while gently drawing wide flaring cape/skirt hems (`r_xz > 0.24 m`) toward the outer hip silhouette.
@@ -458,7 +498,8 @@ def compute_mhclo_morph_deltas(
     """Compute dense `D_garment` (`(N_targets, max_vi + 1, 3)` float32) using:
     1. `.mhclo` 3-vertex triangle barycentric interpolation + C0-smooth vertex-normal standoff tilt,
     2. Multi-layer host-follower locks (collars, waist bands, sleeve-shoulder blends, barycentric overlay tabards),
-    3. `*rigid` 3-vertex reference triad affine frame rotation for surface hardware (`acc_mounts` & compact/dorsal `rigid_overrides`).
+    3. `*rigid` 3-vertex reference triad affine frame rotation for surface hardware (`acc_mounts` & compact `rigid_overrides`),
+    4. one upright ride with the back for the rigid parts of a `back` piece (`_eval_back_ride_deltas`).
     """
     P_f = np.asarray(P_arr, dtype=np.float64)
     VI_i = np.asarray(VI_arr, dtype=np.int32).reshape(-1)
@@ -539,6 +580,16 @@ def compute_mhclo_morph_deltas(
 
     if rigid_overrides:
         pool_tr = MHCLO_POOL_TRUNK if MHCLO_POOL_TRUNK is not None else MHCLO_POOL_ALL
+        if slot == 'back':
+            # What hangs from one joint rides as one: never leaning or turning to a side, never coming apart
+            rides = {}
+            for gs_r, ge_r, jn_r in rigid_overrides:
+                if ge_r > gs_r and (int(gs_r), int(ge_r)) not in done_rigid:
+                    rides.setdefault(jn_r, []).append(np.arange(int(gs_r), int(ge_r)))
+                    done_rigid.add((int(gs_r), int(ge_r)))
+            for ranges in rides.values():
+                gi_r = np.concatenate(ranges)
+                D_gi[:, gi_r, :] = _eval_back_ride_deltas(P_f[gi_r])
         for gs_r, ge_r, _jn in rigid_overrides:
             key_r = (int(gs_r), int(ge_r))
             if key_r in done_rigid or ge_r <= gs_r:
@@ -558,9 +609,9 @@ def compute_mhclo_morph_deltas(
                 D_gi[:, gs_r:ge_r, :] = d_sym
             else:
                 ptp = np.ptp(P_sub, axis=0)
-                is_full_wrap_ring = bool(ptp[0] > 0.20 and ptp[2] > 0.16) and slot != 'back'
-                if not is_full_wrap_ring and (float(ptp.max()) <= 0.24 or slot == 'back'):
-                    pool_rg = pool_tr if (slot in ('torso', 'legs', 'back') and use_trunk_arr[gs_r:ge_r].any()) else MHCLO_POOL_ALL
+                is_full_wrap_ring = bool(ptp[0] > 0.20 and ptp[2] > 0.16)
+                if not is_full_wrap_ring and float(ptp.max()) <= 0.24:
+                    pool_rg = pool_tr if (slot in ('torso', 'legs') and use_trunk_arr[gs_r:ge_r].any()) else MHCLO_POOL_ALL
                     if pool_rg is pool_tr:
                         r_c = math.hypot(float(q_ctr[0]), float(q_ctr[2]))
                         if r_c > 0.24:
@@ -3130,9 +3181,10 @@ def assemble_garment(gid, label, slot, culture, parts, covers_hair=False, covers
 
     # Check #11 (Rigid Part Zero Morph Shear — Master of Mines Chain Explosion Guard):
     # every morph target moves a rigid part as a rigid body: compute_mhclo_morph_deltas gives it a triad's rotation and a
-    # translation (`_eval_rigid_triad_deltas`), so its shape under each target must match its rest shape after the best
-    # rotation and translation (Kabsch). A full wrap ring (a fauld hoop) and an over-wide part keep their per-vertex
-    # deltas there on purpose, to swell with the body, and are skipped as that function skips them. (Until 2026-12-14
+    # translation (`_eval_rigid_triad_deltas`; on a back piece `_eval_back_ride_deltas`), so its shape under each target
+    # must match its rest shape after the best rotation and translation (Kabsch). A full wrap ring (a fauld hoop) and an
+    # over-wide part keep their per-vertex deltas there on purpose, to swell with the body, and are skipped as that
+    # function skips them; a back piece's parts never are. (Until 2026-12-14
     # this asked for identical deltas, which the triad rotation of 2026-12-13, 38298894d, never gives: the Violet Storm
     # coat, the Whistle Raider's wraps and the Longsong monk gloves could not be rebuilt.)
     for gs, ge, jname in rigid_overrides:
