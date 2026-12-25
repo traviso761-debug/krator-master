@@ -1256,6 +1256,15 @@ def _drop_degenerate_tris_and_orphan_verts(glb_path: Path) -> int:
     return int(n_verts - used.sum())
 
 
+def _replace_file(path: Path, data: bytes) -> None:
+    """Write `data` under a temporary name and move it into `path`'s place. A piece can be a hard link shared by several
+    worktrees (`godot/tools/link_pieces.py`): a write in place would change theirs too. What rewrites `path` later in the
+    same compile then writes to this worktree's own file."""
+    tmp = path.with_name(path.name + ".tmp")
+    tmp.write_bytes(data)
+    os.replace(tmp, path)
+
+
 def _write_direct_gshapes(
     glb_path: Path,
     gsh_out: Path,
@@ -1276,7 +1285,7 @@ def _write_direct_gshapes(
     else:
         D_garment = gcore.compute_mhclo_morph_deltas(P_arr=P_arr, VI_arr=VI_arr, slot=slot)
     gsh_bytes = make_mpfb.godot_shapes(str(glb_path), lambda _n: gid, {"d_" + gid: D_garment})
-    gsh_out.write_bytes(gsh_bytes)
+    _replace_file(gsh_out, gsh_bytes)
     return len(gsh_bytes)
 
 
@@ -1563,7 +1572,7 @@ def compile_godot_garment(
                 legged=legged,
                 allow_floating=allow_floating,
             )
-            dst_glb.write_bytes((tmp_root / "pieces" / body_id / f"{gid}.glb").read_bytes())
+            _replace_file(dst_glb, (tmp_root / "pieces" / body_id / f"{gid}.glb").read_bytes())
             tmp_morph = tmp_root / "pieces" / body_id / f"{gid}.morph.bin"
             if tmp_morph.exists():
                 m_ents = make_mpfb.unpack_morphs(tmp_morph.read_bytes())
