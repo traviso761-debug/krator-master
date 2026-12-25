@@ -1577,6 +1577,9 @@ static func ground_look(mat: ShaderMaterial, meta: Dictionary) -> void:
 	mat.set_shader_parameter("tree_line", tree_line_m(meta))
 	mat.set_shader_parameter("forest_far", 1.0)
 	mat.set_shader_parameter("woods_turn", 0.0 if OS.get_cmdline_user_args().has("--no-woods-turn") else 1.0)
+	# the ground's pictures begin in a corner of their own every metre and a half, so near the eye they lie in no rows (es_ground.gdshader
+	# near_detile). --no-near-detile: as they repeat
+	mat.set_shader_parameter("near_detile", 0.0 if OS.get_cmdline_user_args().has("--no-near-detile") else 1.0)
 	mat.set_shader_parameter("forest_low", Vector2(float(meta.get("datum_m", -512.0)), float(meta.get("datum_m", -512.0)) + 42.0))
 
 

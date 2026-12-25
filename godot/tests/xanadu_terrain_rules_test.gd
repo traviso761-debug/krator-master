@@ -241,6 +241,32 @@ func along_rows(f: Callable) -> float:
 	return by / all
 
 
+## how much of the ground lies as the ground one picture further on does, by the shader's own numbers (es_ground.gdshader own_corner, `slot` the
+## call it is read by): all of it, in rows, where a picture only repeats
+func alike(code: String, slot: String, picture_m: float) -> float:
+	var body := code.get_slice("vec2 own_corner(", 1).get_slice("\n}", 0) if code.contains("vec2 own_corner(") else ""
+	var call_at := code.find(slot)
+	if body == "" or call_at < 0:
+		return 1.0
+	var f := code.substr(call_at + slot.length(), 12).to_float()
+	var turn := RegEx.create_from_string("const vec2 PATCH_A = vec2\\(([^)]*)\\)").search(code).get_string(1).split_floats(",")
+	var bends: Array[PackedFloat64Array] = []
+	for m in RegEx.create_from_string("([0-9.]+) \\* sin\\(a\\.yx \\* ([0-9.]+)(?: \\+ vec2\\(([0-9.]+), ([0-9.]+)\\))?\\)").search_all(body):
+		bends.append(PackedFloat64Array([m.get_string(1).to_float(), m.get_string(2).to_float(), m.get_string(3).to_float(), m.get_string(4).to_float()]))
+	var cell := func(w: Vector2) -> Vector2:
+		var a := Vector2(w.x * turn[0] - w.y * turn[1], w.x * turn[1] + w.y * turn[0]) * f
+		for b in bends:
+			a += Vector2(sin(a.y * b[1] + b[2]), sin(a.x * b[1] + b[3])) * b[0]
+		return a.floor()
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 5
+	var same := 0
+	for k in 4000:
+		var w := Vector2(rng.randf(), rng.randf()) * 900.0
+		same += int(cell.call(w) == cell.call(w + (Vector2(picture_m, 0.0) if k % 2 == 0 else Vector2(0.0, picture_m))))
+	return same / 4000.0 if bends.size() == 3 else 1.0
+
+
 ## the lines of a ground's shader that cut a noise laid square to the map at a level: each a patchwork of squares from any hill. Not the
 ## far bushes' numbers (a density of dots, which xanadu/xa_bushes.gd plants by too) nor the far crowns' (under their own cells)
 func squares(code: String) -> Array[String]:
@@ -390,6 +416,18 @@ func _initialize() -> void:
 	ok("  negative: they did", square > 0.30, "%.2f" % square)
 	ok("no patch of the ground is cut from a noise laid square to the map", squares(code).is_empty(), str(squares(code)))
 	ok("  negative: read as they were, a good many are", squares(code.replace("patch(", "vn(")).size() > 10, "%d" % squares(code.replace("patch(", "vn(")).size())
+	# the plain look's two pictures of the ground lie in no rows, near and far, in both open worlds
+	var asks := 0
+	for f: String in ["res://xanadu_open.gd", "res://se_basins_open.gd"]:
+		asks += int(FileAccess.get_file_as_string(f).contains("set_shader_parameter(\"near_detile\", 0.0 if OS.get_cmdline_user_args().has(\"--no-near-detile\") else 1.0)"))
+	var near_reads := code.count("p * it + own, pdx * it, pdy * it")
+	var far_reads := code.count("vec2 u = p * itf + (near_detile > 0.5 ? own_corner(v_w.xz, ")
+	ok("the plain ground's pictures begin in corners of their own, bumps and far copies too", near_reads == 4 and far_reads == 2 and asks == 2, "%d reads near, %d far, %d worlds" % [near_reads, far_reads, asks])
+	var near_a := alike(code, "own_corner(v_w.xz, ", 1.5)
+	var far_a := alike(code, "p * itf + (near_detile > 0.5 ? own_corner(v_w.xz, ", 1.5 * 6.3)
+	ok("so a place seldom lies as the place one picture further on does", maxf(near_a, far_a) < 0.2, "%.0f %% near, %.0f %% far" % [100.0 * near_a, 100.0 * far_a])
+	var wide := alike(code.replace("own_corner(v_w.xz, 0.625)", "own_corner(v_w.xz, 0.0625)"), "own_corner(v_w.xz, ", 1.5)
+	ok("  negative: in cells of 16 m it mostly does", wide > 0.6, "%.0f %%" % (100.0 * wide))
 	# the pictures' small copies are calm (no weave of a soil from the air), the rest of them as it came
 	var calm := 0.0
 	var came := 0.0

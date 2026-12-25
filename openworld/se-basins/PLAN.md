@@ -170,6 +170,8 @@ water and Ricochet alone grows boreal trees.
    floor is still one colour. Dithered (owner, 2026-12-21): `near_detile` also mixes the two taps by a noise field
    jittered per pixel and mottles the albedo on the flats; the batch `*_6.png` shows the floor broken into light and dark
    patches near the eye, rows still faint farther out. Near ground cover (low plants, stones) is what is left.
+   The rows are gone near and far (2026-12-25): the second tap left half the floor in rows, and gave way to cells that each begin in a corner
+   of their own (`own_corner`; `--no-near-detile`). The drifts of light and dark are `near_mottle` now, on here only.
 2. ~~Snow on every rim.~~ The snow line is Greater Xanadu's (owner, 2026-12-21: "snow line is same as neighboring
    regions"): `se_basins_open.gd` reads the climate's `snowline_m` as `xanadu_open.gd` does, and GX's drawn bake sets none,
    so neither holds ground snow. Shots `*_6.png`: the rims are bare.

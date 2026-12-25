@@ -182,12 +182,15 @@ uniform float tex_salt_tile = 3.0;
 // (core/materials/PROMPTS-NEEDED.md 75). 0 by default: Esper's and Solta's ground is unchanged.
 uniform float verdure = 0.0;
 uniform float macro_scale = 0.0035;
-// THE NEAR GROUND'S SECOND SAMPLE (2026-12-21, openworld/se-basins/PLAN.md: the basins' floors read as one tile repeated
-// in rows to the horizon). Off at 0 (Greater Xanadu, Esper and every other scene unchanged: the branch is on a uniform).
-// At 1 the base and the sand slots each take a second tap, turned 37 degrees, 1.37x larger and shifted, mixed in by a
-// 9 m noise field, out to near_detile_d metres, where the far blend (6.3x) takes over the anti-tiling
+// THE GROUND'S PICTURES WITHOUT ROWS (2026-12-25). The base's and the sand's are 1.5 to 2.4 m across and repeat square to the map: from
+// 40 m up a floor reads as woven cloth, from the ground as rows to the horizon (openworld/se-basins/PLAN.md); and their far copies, 6.3 times
+// as large, as rows of 10 m on a long slope. At 1 the ground is cut into bent, ragged cells about as large as the picture, and each begins in
+// a corner of its own (own_corner; the near ones out to near_detile_d metres): as many reads as before. No picture is turned, so its bumps
+// keep their light. At 0 (Esper and every scene that does not ask) they repeat. (Until then a second copy, turned and larger, was mixed in by
+// a 9 m noise: half of the ground still lay in rows, for two reads more)
 uniform float near_detile = 0.0;
 uniform float near_detile_d = 260.0;
+uniform float near_mottle = 0.0;      // lighter and darker drifts on the flats, 3 m and 22 m across (the basins' floors ask for them)
 uniform int debug_mode = 0;   // 1 macro, 2 sand, 3 wet, 4 base albedo only, 5 normal
 
 varying vec3 v_w;
@@ -402,10 +405,15 @@ const vec2 SWELL_D_TO = vec2(0.9877, 0.1564);
 #include "res://shaders/lib/biome_soils.gdshaderinc"
 
 #endif
-// a second tap of an albedo, turned and shifted (near_detile)
-vec3 detile_tap(sampler2D t, vec2 uv, vec2 dx, vec2 dy) {
-	mat2 R = mat2(vec2(0.5829, 0.4393), vec2(-0.4393, 0.5829));   // 37 degrees, 1 / 1.37
-	return textureGrad(t, R * uv + vec2(0.37, 0.71), R * dx, R * dy).rgb;
+// (near_detile) the corner of its picture a place begins in, 0 to 1 each way: one for each cell of 1 / f metres
+vec2 own_corner(vec2 w, float f) {
+	vec2 a = (w + noise_off) * f;
+	a = vec2(a.x * PATCH_A.x - a.y * PATCH_A.y, a.x * PATCH_A.y + a.y * PATCH_A.x);
+	a += 0.30 * sin(a.yx * 2.0 + vec2(0.7, 2.1));
+	a += 0.07 * sin(a.yx * 14.0);
+	a = floor(a + 0.03 * sin(a.yx * 41.0 + vec2(1.0, 2.0)));
+	float h = hsh_fin(uint(int(a.x) * 73856093) ^ uint(int(a.y) * 19349663));
+	return vec2(h, fract(h * 4096.0));
 }
 
 // a normal-roughness tap that moves to the set's mean by far (0 near, 1 far); the mean is the last mip
@@ -557,8 +565,7 @@ void fragment() {
 	// past the detail normal's reach (140 m) a normal-roughness tap gives only its roughness: from 150 to 220 m it moves to the
 	// set's mean (its last mip, one texel), so the far ground pays no anisotropic tap for a channel it shows only as gloss
 	float nr_far = smoothstep(150.0, 220.0, eye_d0);
-	// (near_detile) a per-pixel dither on the second tap's mask: its edges break into grain, not lines the eye can follow
-	float dith = near_detile > 0.5 ? hsh_fin((uint(FRAGCOORD.x) * 73856093u) ^ (uint(FRAGCOORD.y) * 19349663u)) : 0.5;
+	vec2 own = near_detile > 0.5 && eye_d0 < near_detile_d ? own_corner(v_w.xz, 0.625) : vec2(0.0);
 	vec3 a_base = vec3(0.0);
 	vec3 a_sand = vec3(0.0);
 	vec3 a_rock = vec3(0.0);
@@ -569,28 +576,22 @@ void fragment() {
 	vec4 n_scree = vec4(0.0);
 	if (need_base) {
 		float it = 1.0 / tex_base_tile;
-		a_base = textureGrad(tex_base_albedo, p * it, pdx * it, pdy * it).rgb;
-		n_base = nr_tap(tex_base_nr, p * it, pdx * it, pdy * it, nr_far);
-		if (near_detile > 0.5 && eye_d0 < near_detile_d) {
-			float dk = smoothstep(0.30, 0.70, patch(v_w.xz * 0.11 + vec2(11.0, 23.0), 0.11, PATCH_B) + (dith - 0.5) * 0.22) * (1.0 - smoothstep(0.6 * near_detile_d, near_detile_d, eye_d0));
-			a_base = mix(a_base, detile_tap(tex_base_albedo, p * it, pdx * it, pdy * it), dk);
-		}
+		a_base = textureGrad(tex_base_albedo, p * it + own, pdx * it, pdy * it).rgb;
+		n_base = nr_tap(tex_base_nr, p * it + own, pdx * it, pdy * it, nr_far);
 		if (far_k > 0.0) {
 			float itf = it / 6.3;
-			a_base = mix(a_base, textureGrad(tex_base_albedo, p * itf, pdx * itf, pdy * itf).rgb, far_k);
+			vec2 u = p * itf + (near_detile > 0.5 ? own_corner(v_w.xz, 0.1) : vec2(0.0));
+			a_base = mix(a_base, textureGrad(tex_base_albedo, u, pdx * itf, pdy * itf).rgb, far_k);
 		}
 	}
 	if (need_sand) {
 		float it = 1.0 / tex_sand_tile;
-		a_sand = textureGrad(tex_sand_albedo, p * it, pdx * it, pdy * it).rgb;
-		n_sand = nr_tap(tex_sand_nr, p * it, pdx * it, pdy * it, nr_far);
-		if (near_detile > 0.5 && eye_d0 < near_detile_d) {
-			float dk = smoothstep(0.30, 0.70, patch(v_w.xz * 0.11 + vec2(11.0, 23.0), 0.11, PATCH_B) + (dith - 0.5) * 0.22) * (1.0 - smoothstep(0.6 * near_detile_d, near_detile_d, eye_d0));
-			a_sand = mix(a_sand, detile_tap(tex_sand_albedo, p * it, pdx * it, pdy * it), dk);
-		}
+		a_sand = textureGrad(tex_sand_albedo, p * it + own, pdx * it, pdy * it).rgb;
+		n_sand = nr_tap(tex_sand_nr, p * it + own, pdx * it, pdy * it, nr_far);
 		if (far_k > 0.0) {
 			float itf = it / 6.3;
-			a_sand = mix(a_sand, textureGrad(tex_sand_albedo, p * itf, pdx * itf, pdy * itf).rgb, far_k);
+			vec2 u = p * itf + (near_detile > 0.5 ? own_corner(v_w.xz, 0.1) : vec2(0.0));
+			a_sand = mix(a_sand, textureGrad(tex_sand_albedo, u, pdx * itf, pdy * itf).rgb, far_k);
 		}
 	}
 	if (need_scree) {
@@ -604,9 +605,7 @@ void fragment() {
 		n_rock = nr_tap(tex_rock_nr, p * it, pdx * it, pdy * it, nr_far);
 	}
 	vec3 alb = mix(a_base, a_sand, sand);
-	if (near_detile > 0.5) {
-		// (near_detile) the floor's mottle: lighter and darker drifts at about 3 m and 22 m on the flats, so a repeat of the
-		// tile lands on a different shade each time it comes round
+	if (near_mottle > 0.5) {
 		float mot = 0.6 * patch(v_w.xz * 0.31 + vec2(5.0, 17.0), 0.31, PATCH_A) + 0.4 * patch(v_w.xz * 0.045 + vec2(29.0, 7.0), 0.045, PATCH_B);
 		alb *= mix(1.0, 0.84 + 0.32 * mot, 1.0 - steep);
 	}
