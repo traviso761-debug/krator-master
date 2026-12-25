@@ -3,15 +3,17 @@ extends RefCounted
 ## What an animal or a machine is in a fight: its stats (KCombatStats), the strikes it makes (KCombatLinks links) and how
 ## those strikes move its body (the clips KCombatCreature makes for it). Plain data and pure functions.
 ##
-##   KCombatBestiary.fauna("horse")            -> {key, kind:"fauna", family, size, hp, skills, armour, moves:[...]}
+##   KCombatBestiary.fauna("horse")            -> {key, kind:"fauna", family, size, body, hp, front, reach, skills, armour, moves:[...]}
 ##   KCombatBestiary.mech("iz_lictor", meta)   -> the same for a walker of the Mechs kit (meta: its prototype's w/d/h)
 ##   KCombatBestiary.stats_for(spec)           -> a KCombatStats
 ##   KCombatBestiary.links_for(spec)           -> its strikes as combat-links rows, style "creature:<key>" (a style of its own,
 ##                                                so KCombatAI.moves finds only its own strikes)
 ##
-## A species' size comes from its rig (fauna_rigged.glb and the other packs: the probe in tests/combat/creature_fight_test.gd
-## prints them): it sets the hit points (by the cube root of its box), the reach of its strikes (half its length and a
-## metre), and what it can reach on a person (an animal under 0.6 m goes for the legs).
+## A species' size is its rig's (fauna_rigged.glb and the other packs; tests/fauna_sizes_test.gd holds the two together), and it has two:
+##   size   its box as it is drawn, wings, tail and all. Its height says what it can reach on a person (an animal under 0.6 m goes for the
+##          legs). Its length says where its nose is, and a strike reaches 0.7 m past that
+##   body   the box of what is bulk: without the wings, the tail and legs that stand out to the sides. It sets the hit points (by the cube
+##          root of the box), by them how hard it hits, and how far a strike throws it. The same as `size` unless its row gives one
 
 ## per family: skills (0..100), natural armour (cut, pierce, blunt), and the strikes it knows
 const FAMILIES := {
@@ -67,25 +69,29 @@ const FAMILIES := {
 		"moves": ["jaw_snap", "acid_engulf"]},
 }
 
-## the fauna rigs (krator/caravan_spawner.gd FAUNA_SPECS) by family; their box (w, h, l: metres, from the rigs)
+## the fauna rigs (krator/caravan_spawner.gd FAUNA_SPECS) by family; their box as they are drawn (w, h, l: metres, off the rigs), and for
+## some more: `body`, the box of the body alone, from the ground up (so far the Beast Riders' animals have one; of the others tails, and
+## the glider's and the moth's wings, still count as bulk); `loads`, the rig's Slot_ nodes that are on in the box. (The pack beasts are
+## listed laden, and a horse so listed is what the hit points and the blows were set by. In a fight they go bare.)
+## When a rig changes, tests/fauna_sizes_test.gd fails and prints the row it should have
 const FAUNA := {
-	"yak": ["grazer", [1.25, 1.44, 2.70]],
-	"water-buffalo": ["grazer", [1.30, 1.47, 2.67]],
+	"yak": ["grazer", [1.25, 1.44, 2.70], {"loads": ["Slot_Tack_Oidong"]}],
+	"water-buffalo": ["grazer", [1.30, 1.47, 2.67], {"loads": ["Slot_Tack_Dairy", "Slot_Tack_Plough"]}],
 	"great-aurochs": ["grazer", [1.75, 3.50, 7.20]],
 	"crater_caribou": ["grazer", [0.87, 2.13, 2.08]],
-	"pack-glyptodont": ["armoured", [2.07, 2.51, 3.20]],
-	"two-snout-mammoth": ["giant", [2.33, 4.60, 6.80]],
-	"mule": ["equid", [1.13, 1.79, 2.22]],
-	"donkey": ["equid", [1.01, 1.52, 1.84]],
-	"horse": ["equid", [1.19, 2.04, 2.46]],
-	"fc_jarnhold_highland_garron": ["equid", [1.07, 1.83, 2.34]],
-	"strongbow_basalt_mule": ["equid", [1.25, 1.87, 2.33]],
-	"bactrian-camel": ["camel", [0.77, 1.97, 2.61]],
-	"dasri_train_salt_dromedary": ["camel", [1.09, 2.25, 2.79]],
+	"pack-glyptodont": ["armoured", [2.07, 2.51, 3.20], {"loads": ["Slot_Tack_Howdah", "Slot_Tack_WildcatSalvage"]}],
+	"two-snout-mammoth": ["giant", [2.33, 4.60, 6.80], {"loads": ["Slot_Ochre_FuneralPaint"]}],
+	"mule": ["equid", [1.13, 1.79, 2.22], {"loads": ["Slot_Tack_FellDrover"]}],
+	"donkey": ["equid", [1.01, 1.52, 1.84], {"loads": ["Slot_Tack_SaltPanniers"]}],
+	"horse": ["equid", [1.19, 2.04, 2.46], {"loads": ["Slot_Tack_FellDrover"]}],
+	"fc_jarnhold_highland_garron": ["equid", [1.07, 1.83, 2.34], {"loads": ["Slot_Tack_FreeClans"]}],
+	"strongbow_basalt_mule": ["equid", [1.02, 1.90, 2.40], {"loads": ["Slot_Tack_TwoHornsSupply"]}],
+	"bactrian-camel": ["camel", [0.69, 2.02, 2.61]],
+	"dasri_train_salt_dromedary": ["camel", [1.09, 2.25, 2.79], {"loads": ["Slot_Tack_SaltTrain"]}],
 	"suevite_lynx": ["cat", [0.29, 1.05, 1.18]],
 	"thermal_macaque": ["ape", [0.27, 0.69, 0.75]],
 	"dalab-lizard": ["lizard", [0.95, 1.39, 2.60]],
-	"rift-pack-hexapod": ["lizard", [1.48, 1.62, 2.90]],
+	"rift-pack-hexapod": ["lizard", [1.48, 1.62, 2.90], {"loads": ["Slot_Tack_LizBronzeCradle"]}],
 	"abyss_riding_lizard": ["lizard", [0.91, 1.16, 2.91]],   # the East Abyss riding lizard (its rig: caravan_spawner.gd; the Ifrilen's mount)
 	"rust_crab": ["crab", [1.36, 0.41, 0.93]],
 	"chamber_climber": ["small", [0.75, 0.30, 1.28]],
@@ -95,18 +101,18 @@ const FAUNA := {
 	"vapora_wader": ["small", [0.34, 1.51, 0.82]],
 	"lodestar_moth": ["small", [0.45, 0.24, 0.34]],
 	"slot_glider": ["small", [2.60, 0.38, 1.23]],
-	"br_ridge_raptor": ["lizard", [1.18, 2.05, 3.15]],
-	"br_staghorn_beetle": ["armoured", [1.52, 1.48, 2.75]],
-	"br_threehorn_tricorn": ["grazer", [1.68, 2.15, 3.85]],
-	"br_loyalist_land_crab": ["crab", [1.62, 1.18, 1.54]],
-	"br_quetzalcoatlus": ["flyer", [4.80, 3.53, 3.90]],
-	"br_wingclaw_archaeopteryx": ["flyer", [4.20, 4.29, 3.40]],
-	"br_nightwing_bat": ["flyer", [3.60, 2.47, 2.50]],
-	"br_giant_dragonfly": ["flyer", [3.90, 1.52, 3.40]],
-	"br_jungle_mammoth": ["giant", [2.45, 4.77, 6.40]],
-	"br_draught_millipede": ["armoured", [1.35, 1.71, 4.80]],
-	"br_hardshell_glyptodont": ["armoured", [2.05, 1.88, 3.10]],
-	"br_arena_tiger": ["cat", [0.95, 1.84, 2.65]],   # the Beast Riders' jungle tiger (its rig: caravan_spawner.gd)
+	"br_ridge_raptor": ["lizard", [0.77, 2.00, 4.10], {"body": [0.77, 2.00, 2.01]}],
+	"br_staghorn_beetle": ["armoured", [2.39, 1.21, 3.70], {"body": [1.81, 1.21, 3.50]}],
+	"br_threehorn_tricorn": ["grazer", [1.96, 2.40, 4.50], {"body": [1.96, 2.40, 3.40]}],
+	"br_loyalist_land_crab": ["crab", [3.20, 2.43, 2.42], {"body": [2.70, 2.43, 2.03]}],
+	"br_quetzalcoatlus": ["flyer", [9.60, 3.53, 4.13], {"body": [1.39, 3.53, 3.76]}],
+	"br_wingclaw_archaeopteryx": ["flyer", [7.50, 4.29, 7.53], {"body": [1.75, 4.29, 2.80]}],
+	"br_nightwing_bat": ["flyer", [4.20, 2.75, 1.19], {"body": [1.18, 2.61, 1.16]}],
+	"br_giant_dragonfly": ["flyer", [8.20, 1.30, 6.20], {"body": [1.59, 1.30, 5.00]}],
+	"br_jungle_mammoth": ["giant", [2.05, 4.00, 6.00], {"body": [2.05, 4.00, 5.52]}],
+	"br_draught_millipede": ["armoured", [2.91, 0.90, 7.30]],
+	"br_hardshell_glyptodont": ["armoured", [1.73, 1.60, 3.50], {"body": [1.73, 1.60, 2.45]}],
+	"br_arena_tiger": ["cat", [0.97, 1.70, 4.80], {"body": [0.97, 1.70, 3.41]}],   # the Beast Riders' jungle tiger (its rig: caravan_spawner.gd)
 }
 
 ## stationary predatory carnivorous flora (kept separate from FAUNA so GLB fauna-pack probes stay untouched)
@@ -154,18 +160,19 @@ const MOVES := {
 const ZONE_Y := {"head": 1.55, "chest": 1.30, "stomach": 1.05, "arm": 1.18, "legs": 0.50}
 
 
-static func _spec(key: String, kind: String, family: String, box: Array) -> Dictionary:
+static func _spec(key: String, kind: String, family: String, box: Array, body_box: Array = []) -> Dictionary:
 	var fam: Dictionary = FAMILIES[family]
-	var w := float(box[0])
-	var h := float(box[1])
-	var l := float(box[2])
+	var size := Vector3(float(box[0]), float(box[1]), float(box[2]))
+	var body := size if body_box.is_empty() else Vector3(float(body_box[0]), float(body_box[1]), float(body_box[2]))
 	# hit points by its bulk: a horse ~110, a mammoth ~250, a moth 15. A machine's plate holds more than flesh of its size
-	var bulk := pow(maxf(0.001, w * h * l), 1.0 / 3.0)
+	var bulk := pow(maxf(0.001, body.x * body.y * body.z), 1.0 / 3.0)
 	var hp := clampf(60.0 * bulk, 15.0, 420.0) * (1.6 if kind == "mech" else 1.0)
-	# its reach from its own middle: half its length (or width, for one wider than long) and what it strikes with
-	var reach := maxf(l, w) * 0.5 + (0.9 if kind == "mech" else 0.7)
+	# its reach from its own middle: out to its front, and what it strikes with. A rig stands on the middle of its whole length, so its nose is
+	# half of that ahead, tail and all (or its side half its body's width, for one wider than long; its span is no reach)
+	var front := maxf(size.z, body.x) * 0.5
+	var reach := front + (0.9 if kind == "mech" else 0.7)
 	return {
-		"key": key, "kind": kind, "family": family, "size": Vector3(w, h, l), "hp": hp, "reach": reach,
+		"key": key, "kind": kind, "family": family, "size": size, "body": body, "hp": hp, "front": front, "reach": reach,
 		"skills": (fam["skills"] as Dictionary).duplicate(), "armour": (fam["armour"] as Array).duplicate(), "moves": (fam["moves"] as Array).duplicate(),
 		"style": "creature:" + key,
 		"species": "mech" if kind == "mech" else "beast",
@@ -177,7 +184,8 @@ static func fauna(key: String) -> Dictionary:
 	if not FAUNA.has(key):
 		return {}
 	var e: Array = FAUNA[key]
-	return _spec(key, "fauna", String(e[0]), e[1])
+	var more: Dictionary = e[2] if e.size() > 2 else {}
+	return _spec(key, "fauna", String(e[0]), e[1], more.get("body", []))
 
 
 ## a stationary predatory carnivorous plant's fighting record ({} if unknown)

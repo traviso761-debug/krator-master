@@ -157,7 +157,7 @@ func _motion_keys(motion: String, hit: float, ln: float, s: float, w: float) -> 
 		"sidestep":
 			return [[0.0, Vector3.ZERO, Vector3.ZERO], [0.2, Vector3(0.6 * s, 0, -0.1 * s), Vector3(0, 0.2, 0.08)], [ln, Vector3.ZERO, Vector3.ZERO]]
 		"fall":
-			# onto its side about its feet: lifted by half its width, so the side it falls on lies on the ground
+			# onto its side about its feet: lifted by half its width (`w`), so the side it falls on lies on the ground
 			return [[0.0, Vector3.ZERO, Vector3.ZERO], [ln * 0.4, Vector3(0, 0.15 * w, 0), Vector3(0, 0, 0.7)], [ln, Vector3(0, 0.5 * w, 0), Vector3(0, 0, 1.50)]]
 		"rise":
 			return [[0.0, Vector3(0, 0.5 * w, 0), Vector3(0, 0, 1.50)], [ln * 0.6, Vector3(0, 0.2 * w, 0), Vector3(0, 0, 0.5)], [ln, Vector3.ZERO, Vector3.ZERO]]
@@ -196,9 +196,12 @@ func _make_clips() -> void:
 		for nm: StringName in old.get_animation_list():
 			lib.add_animation(nm, old.get_animation(nm))
 		ap.remove_animation_library("")
-	var size: Vector3 = spec["size"]
-	var s := clampf(maxf(size.z, size.x) * 0.18, 0.06, 0.9)
-	var w := size.x
+	var body: Vector3 = spec["body"]
+	var s := clampf(maxf(body.z, body.x) * 0.18, 0.06, 0.9)
+	# what a beast comes down on is its side as it is drawn, its legs too. (A pack beast is listed with its loads on, and fights bare.) A
+	# winged one comes down on its body, not on the tip of its wing: that goes into the ground under it
+	var w := body.x if spec["kind"] != "fauna" or spec["family"] == "flyer" else drawn_box().size.x
+	_box = AABB()                                    # (read again when it is next asked for: it may be saddled by then)
 	var base := "trot" if ap.has_animation("trot") else ("walk" if ap.has_animation("walk") else "")
 	for mv: String in spec.get("moves", []):
 		var m: Dictionary = KCombatBestiary.MOVES[mv]
@@ -249,8 +252,8 @@ func room_at(at: Vector3, p_yaw: float, lies: Transform3D = Transform3D.IDENTITY
 
 var _box := AABB()
 
-## the rig's own box, standing: +z ahead of its middle, -z behind. Read off its meshes, for the bestiary's size is not always what the rig
-## has become. (A mesh on a skeleton is where any one of its bones puts it at rest: at rest they all agree)
+## the rig's own box, standing: +z ahead of its middle, -z behind. Read off its meshes, as it is dressed: the bestiary lists a pack beast with
+## its loads on. (A mesh on a skeleton is where any one of its bones puts it at rest: at rest they all agree)
 func drawn_box() -> AABB:
 	if _box.has_volume():
 		return _box

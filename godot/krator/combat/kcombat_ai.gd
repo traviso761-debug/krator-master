@@ -268,11 +268,10 @@ static func _yaw_to(from: Vector3, to: Vector3) -> float:
 	return atan2(to.x - from.x, to.z - from.z)
 
 
-## a strike's distance counted the same way. (A beast's is given from its own middle: half its listed length, and what it strikes with)
+## a strike's distance counted the same way. (A beast's is given from its own middle: out to its front, and what it strikes with)
 static func reach_of(b: Node3D, dist_m: float) -> float:
 	if b is KCombatCreature:
-		var size: Vector3 = (b as KCombatCreature).spec["size"]
-		return dist_m - maxf(size.z, size.x) * 0.5 + Room.MAN_R
+		return dist_m - float((b as KCombatCreature).spec["front"]) + Room.MAN_R
 	return dist_m
 
 
