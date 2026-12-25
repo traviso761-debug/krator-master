@@ -830,6 +830,7 @@ func apply(rec: Dictionary) -> void:
 	skeleton.scale = Vector3.ONE * size
 	_face_off.clear()
 	_legs_held.clear()
+	_ease_s = 0.0
 	_jaw_set = false
 	_blink_mis_ready = false
 	_capes_set = false
@@ -1862,6 +1863,12 @@ func _after_clip(dt: float) -> void:
 	_hands_on(dt)
 	if dt > 0.0:
 		_nh_t += dt
+	_ease(dt)
+	_go_along(dt)
+
+
+# what goes with the bones as they stand: an animal's legs, the clothes, a tail, the jaw, what is in the hands
+func _go_along(dt: float) -> void:
 	_digitigrade(dt)
 	if not _kx.is_empty():
 		KCharExtraplanar.pre_cloth(self, dt)
@@ -2550,6 +2557,15 @@ func _hips_in(clip: String, t: float) -> Vector3:
 	var a := player.get_animation(clip)
 	var place := a.find_track(NodePath("Skeleton3D:Hips"), Animation.TYPE_POSITION_3D)
 	return a.position_track_interpolate(place, t) if place >= 0 else KChar._v(skel["joints"][_hips]["t"])
+
+
+## how far ahead (z) and to its left (x) of where the figure stands `clip` first has the hips, metres
+func hips_off(clip: String) -> Vector3:
+	if not player.has_animation(clip):
+		return Vector3.ZERO
+	var r := KChar._v(skel["joints"][_hips]["t"])
+	var p := r + (_hips_in(clip, 0.0) - r) * hips_scale(clip) + (morph["d"][_hips] as Vector3)
+	return Vector3(p.x, 0.0, p.z) * size
 
 
 # how far on the clip is
@@ -7002,6 +7018,7 @@ func play(clip: String) -> void:
 		_sole_to = {}
 		_mixed = 0.0
 		_mix = 0.0
+	var goes_on := _clip == clip and player.is_playing() and _lay.is_empty()      # (asked for again, as some do in every frame)
 	_clip = clip
 	if clip == "" or not player.has_animation(clip):
 		_clip = ""
@@ -7018,7 +7035,135 @@ func play(clip: String) -> void:
 	elif KCharTread.KSeats.THEN.has(clip):
 		looping = KCharTread.KSeats.THEN[clip]       # (sat down it does not stand up again, nor sit down once it has got up)
 	player.get_animation(clip).loop_mode = Animation.LOOP_NONE if once else Animation.LOOP_LINEAR
-	player.play(clip, _fade)
+	if _ease_s <= 0.0 or goes_on:
+		player.play(clip, _fade)
+	else:
+		ease_from_here(maxf(_ease_s - _ease_t, POSTURE_FADE))
+		player.stop(true)
+		player.play(clip)
+		settle()
+
+
+# ---- out of a pose that no clip put it in (a body thrown loose, krator/combat/kragdoll.gd): play() would fade from the clip before that
+var _lay: Array[Transform3D] = []        # that pose, each bone in its parent's, until the next clip has its first frame;
+var _ease_by: Dictionary = {}            # from then on how far off that frame it was, bone -> [turn, place], as it gives way
+var _ease_was: Dictionary = {}           # its joints as they were in that pose (_rolls)
+var _ease_way: Dictionary = {}           # and the way each part of its arms and legs goes from there, bone -> [level, about, up, rest]
+var _ease_t := 0.0
+var _ease_s := 0.0                       # seconds it takes, 0 when there is none
+# what it may roll over, and what hangs on that, joint by joint
+const ROLLS := [["Head"], ["LeftArm", "LeftForeArm", "LeftHand", "LeftHandMiddle1"], ["RightArm", "RightForeArm", "RightHand", "RightHandMiddle1"],
+	["LeftUpLeg", "LeftLeg", "LeftFoot", "LeftToeBase"], ["RightUpLeg", "RightLeg", "RightFoot", "RightToeBase"]]
+const ROLL_H := 0.07                     # a joint rolled over is this high (metres, on a body of a man's size)
+
+
+## whatever plays next comes out of the pose as it stands, over `s` seconds
+func ease_from_here(s: float) -> void:
+	_lay.clear()
+	for b in (skel["joints"] as Array).size():
+		_lay.append(skeleton.get_bone_pose(b))
+	_ease_was = _rolls()
+	_ease_t = 0.0
+	_ease_s = s
+
+
+# (what fades is the one difference from the clip's first frame: a blend with the clip as it goes on would take the other way round where
+# an arm of it swings past half a turn off)
+func _ease(dt: float) -> void:
+	if dt < 0.0:
+		_ease_s = 0.0                        # (a still pose: the clip as it is)
+	if _ease_s <= 0.0:
+		return
+	var to := _rolls()
+	if not _lay.is_empty():
+		_ease_by.clear()
+		for b in _lay.size():
+			var turn := _lay[b].basis.get_rotation_quaternion() * skeleton.get_bone_pose_rotation(b).inverse()
+			var off := _lay[b].origin - skeleton.get_bone_pose_position(b)
+			if turn.get_angle() > 0.001 or off.length() > 0.0001:
+				_ease_by[b] = [turn if turn.w >= 0.0 else -turn, off]
+		_lay.clear()
+		_ease_ways(to)
+	_ease_t += maxf(dt, 0.0)
+	var left := 1.0 - smoothstep(0.0, _ease_s, _ease_t)
+	if left <= 0.0:
+		_ease_s = 0.0
+		return
+	for b: int in _ease_by:
+		var turn: Quaternion = _ease_by[b][0]
+		var part := Quaternion.IDENTITY.slerp(turn, left)
+		if b == _hips and turn.z * turn.z + turn.w * turn.w > 0.01:
+			# (over about its length, as it lies, and tilted besides: the one turn that does both would take it over head first)
+			var over := Quaternion(0.0, 0.0, turn.z, turn.w).normalized()
+			part = Quaternion.IDENTITY.slerp(turn * over.inverse(), left) * Quaternion(Vector3.BACK, 2.0 * atan2(turn.z, turn.w) * left)
+		skeleton.set_bone_pose_rotation(b, (part * skeleton.get_bone_pose_rotation(b)).normalized())
+		var p := skeleton.get_bone_pose_position(b)
+		skeleton.set_bone_pose_position(b, p + (_ease_by[b][1] as Vector3) * left)
+		if b != _hips:
+			_shifted.append([b, p, skeleton.get_bone_pose_position(b)])
+	# (from its front onto its back it goes over a shoulder, not through the ground)
+	var ground := -skeleton.position.y / size
+	var low := {}
+	for n: String in to:
+		low[n] = ground + minf(ROLL_H, minf(_ease_was[n][0], to[n][0]))
+	var up := 0.0
+	for l: Array in ROLLS:
+		up = maxf(up, float(low[l[0]]) - _gp(skeleton.find_bone(l[0])).origin.y)
+	skeleton.set_bone_pose_position(_hips, skeleton.get_bone_pose_position(_hips) + Vector3(0.0, up, 0.0))
+	for l: Array in ROLLS:
+		for i in l.size() - 1:
+			var b := skeleton.find_bone(l[i])
+			var way: Array = _ease_way[l[i]]
+			var about := Quaternion(Vector3.UP, float(way[1]) * left)
+			var level: Vector3 = way[0]
+			var turn := about * Quaternion(level.cross(Vector3.UP), float(way[2]) * left) * Quaternion.IDENTITY.slerp(way[3], left) * (to[l[i]][1] as Quaternion)
+			var from := _gp(skeleton.get_bone_parent(b)).basis.get_rotation_quaternion().inverse()
+			skeleton.set_bone_pose_rotation(b, (from * turn).normalized())
+			var at := _gp(b).origin
+			var goes := _gp(skeleton.find_bone(l[i + 1])).origin - at
+			var rise := float(low[l[i + 1]]) - at.y
+			if goes.y < rise:
+				rise = clampf(rise / goes.length(), -1.0, 1.0)
+				goes = goes.normalized()
+				var flat := (Vector3(goes.x, 0.0, goes.z) + about * level * (rise - goes.y)).normalized()
+				turn = Quaternion(goes, flat * sqrt(1.0 - rise * rise) + Vector3.UP * rise) * turn
+				skeleton.set_bone_pose_rotation(b, (from * turn).normalized())
+
+
+# An arm or a leg that lies does not go from there straight to where the clip has it, which may be through the ground: it goes round over
+# the ground (about the vertical) and up or down besides, and what is left of its turn it makes on the way
+func _ease_ways(to: Dictionary) -> void:
+	for l: Array in ROLLS:
+		var about := 0.0
+		for i in l.size() - 1:
+			var a: Vector3 = to[l[i]][2]
+			var b: Vector3 = _ease_was[l[i]][2]
+			var flat_a := Vector3(a.x, 0.0, a.z)
+			var flat_b := Vector3(b.x, 0.0, b.z)
+			if minf(flat_a.length(), flat_b.length()) > 0.4:
+				# (an arm by its side, not past its head, if that is no great way about; the forearm along with the arm)
+				var by := atan2(b.x, b.z) - atan2(a.x, a.z)
+				if i > 0:
+					about += wrapf(by - about, -PI, PI)
+				else:
+					about = by if absf(by) < 3.7 else wrapf(by, -PI, PI)
+			var turn := Quaternion(Vector3.UP, about)
+			var level := (flat_a if flat_a.length() > flat_b.length() else turn.inverse() * flat_b).normalized()
+			var up := atan2(b.y, b.dot(turn * level)) - atan2(a.y, a.dot(level))
+			var rest := Quaternion(level.cross(Vector3.UP), up).inverse() * turn.inverse() * (_ease_was[l[i]][1] as Quaternion) * (to[l[i]][1] as Quaternion).inverse()
+			_ease_way[l[i]] = [level, about, up, rest if rest.w >= 0.0 else -rest]
+
+
+# what it may roll over as it is: [how high over the ground, how it is turned, which way the next joint is]
+func _rolls() -> Dictionary:
+	var out := {}
+	for l: Array in ROLLS:
+		for i in l.size():
+			var at := _gp(skeleton.find_bone(l[i]))
+			out[l[i]] = [at.origin.y + skeleton.position.y / size, at.basis.get_rotation_quaternion(), Vector3.ZERO]
+			if i < l.size() - 1:
+				out[l[i]][2] = (_gp(skeleton.find_bone(l[i + 1])).origin - at.origin).normalized()
+	return out
 
 
 # ---- blinks (the twin of blinks in 50-figure.js): drives mesh 'blink' shapes on animal heads (therians, lizards, frogs)
@@ -7568,6 +7713,42 @@ func settle_cloth(dt: float) -> void:
 	_chain_fresh = true
 
 
+## a step without a clip: something else has the bones (a body thrown loose, krator/combat/kragdoll.gd), and all that goes with them follows.
+## `still`: it lies as it did the step before, and only what it wears falls on
+func step_loose(dt: float, still := false) -> void:
+	if skeleton == null or dt <= 0.0:
+		return
+	if still:
+		_cloth_step(dt)
+		_tail(dt)
+		_leg_caps()
+		_tassels(dt)
+	else:
+		_go_along(dt)
+	_capes_step(dt)
+	_skirts_step(dt)
+	_chain_fresh = true
+
+
+## its node has been put somewhere else under a body that stays where it is, and so does what it wears. `was`: the skeleton's
+## global_transform before (capes and skirts see to it themselves)
+func stay_put(was: Transform3D) -> void:
+	var by := skeleton.global_transform.affine_inverse() * was
+	var par := skeleton.get_bone_parent(_hips)
+	var held := _gp(par) if par >= 0 else Transform3D()
+	var hips := held.affine_inverse() * by * _gp(_hips)
+	skeleton.set_bone_pose_position(_hips, hips.origin)
+	skeleton.set_bone_pose_rotation(_hips, hips.basis.get_rotation_quaternion())
+	var strings: Array = [_tl] if _tl.has("x") else []
+	for key: String in _cloth:
+		strings.append_array(_cloth[key]["chains"])
+	for s: Dictionary in strings:
+		for k: String in ["x", "xp"]:
+			var pts: Array = s.get(k, [])
+			for i in pts.size():
+				pts[i] = by * (pts[i] as Vector3)
+
+
 # ---- kilts and skirts as a ring of cloth (kchar_skirt.gd): a legs piece that is a closed tube, a grid in UV, with no
 # cloth joints (the Godot-native kilts) wears its repaired mesh (_live_meshes) and, for a figure stepped in full
 # (_process, with `cloth` on), hangs from the hips and is pushed out by the legs. `skirt_sim` off: the piece as built
@@ -7946,6 +8127,7 @@ func _chain_rest(ch: Dictionary) -> void:
 
 # Fast C++ skeletal animation + distance-tiered garment/prop IK for ambient crowd NPCs
 func step_crowd_lod(dt: float, near_ik: bool = true) -> void:
+	_ease_s = 0.0
 	_talk_jaw(dt)          # shut again once the talk is over (a talking figure is stepped by _process)
 	if near_ik:
 		_capes_sway(dt)

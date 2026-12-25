@@ -511,6 +511,11 @@ func _step_shoves(dt: float) -> void:
 		s["vel"] = v * exp(-dt * 3.2)
 
 
+## a body that a ragdoll has (KPartyCombat) goes where that takes it, and does not slide as well
+func end_shove(f: KCombatBrain) -> void:
+	_shoves = _shoves.filter(func(s: Dictionary) -> bool: return s["brain"] != f)
+
+
 ## the flat direction from a to b (a blow's push)
 func _away(a: KCombatBrain, b: KCombatBrain) -> Vector3:
 	if a == null or b == null or a.actor_3d == null or b.actor_3d == null:

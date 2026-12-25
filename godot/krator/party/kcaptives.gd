@@ -633,15 +633,6 @@ func _pose_still(_m: Node3D, _vel: Vector3, _dt: float) -> bool:
 func _take_from_fight(m: Node3D) -> void:
 	if combat == null:
 		return
-	var rds: Dictionary = combat.get("ragdolls")
-	var fig := m.get("fig") as KCharFigure
-	if rds.has(m):
-		# (a ragdoll's stop puts the bones back at rest: the pose it left is kept)
-		var keep: Array = _get_pose(fig.skeleton) if fig != null and fig.skeleton != null else []
-		(rds[m] as Object).call("stop")
-		rds.erase(m)
-		if not keep.is_empty():
-			_set_pose(fig.skeleton, keep)
 	if not (combat.call("fighter", m) as Dictionary).is_empty():
 		combat.call("discharge", m)
 	(combat.get("bodies") as Array).erase(m)
