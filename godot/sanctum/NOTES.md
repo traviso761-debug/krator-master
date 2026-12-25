@@ -24,7 +24,7 @@ the skill `.claude/skills/grand-interiors`; the plan is `PLAN.md`; how to run an
 | Whole building, every zone built | 3.07 M triangles, 13,601 parts, 3,639 colliders, 374 residents | 6.20 M triangles, 19,119 parts, 6,487 colliders, 816 lamps, 467 residents |
 | Shown at once | the zone one is in and the ones it `sees`: 2 to 5 of 16 | the same; behind a lock whose outer door is shut, none |
 | Time to build | 13 to 16 s on this CPU; a zone's bake 1 to 4 s, once | the same |
-| Everything at once, as anybody starts it (first start, textures as set by default) | | 100 s to `SANCTUM ready` on four cores without a graphics card, 80 of them images and materials; 9 GB in memory, textures included. The Hall and the Register drawn from it are the pictures made with two zones (1.1 and 0.5 of 255 apart: people, and a spark in a tube) |
+| Everything at once, as anybody starts it (first start, textures as set by default) | | 100 s to `SANCTUM ready` on four cores without a graphics card, 80 of them images and materials; 9 GB in memory, textures included. The Hall, the Register and the Forum drawn from it are the pictures made with a few zones (1.1, 0.5 and 3.1 of 255 apart: people, a spark in a tube, leaves and water) |
 | A picture, software-rendered | 40 to 60 s to start, then 10 to 60 s a view at 1280 x 720 | a minute more a view, for the reflections to be made and the fog to settle |
 | Script | about 14,000 lines | 25,200 lines, with 2,200 of shaders, 3,200 of tools and 2,700 of tests; about 9,300 of all that (the kit, the zone, the parts, the bake, the audits, the tools) know nothing of the Sanctum |
 
