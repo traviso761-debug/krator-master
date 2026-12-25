@@ -1016,10 +1016,13 @@ func build_vault(parent: Node3D) -> void:
 	cps.set_faces(col)
 	cs.shape = cps
 	cbody.add_child(cs)
-	# its bed, under the water: who falls off the wharf stands on it
+	# its bed, deep under the water: who falls off the wharf stands on it, and walks out over the sea's floor, up to which it comes
+	# at the mouth
 	var bed := PackedVector3Array()
 	for u in range(NU):
 		var rim: Vector3 = P.call(u, 0)
+		if _vault_open(rim.x, rim.y):
+			rim.y = clampf(_gy(rim.x, rim.z) + 0.2, f0, -5.0)
 		bed.append_array([rim, rim + Vector3.DOWN * 2.0])
 	_col_hull(bed)
 	_mole(WHARF_MOLE, 3.8, f0)

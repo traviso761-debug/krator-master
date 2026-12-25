@@ -4,8 +4,11 @@ extends SceneTree
 ## (or erewhon). Over every quay, dock, stage and ghat the scene's own walker, its CharacterBody3D, is walked by the W key: from
 ## the shore up on to the deck, over it, down into its low parts, and back to the shore. All the way its feet are measured against
 ## the town as it is drawn: the dry triangles of the ground, the streets, the masonry and the kit's pieces are put in a space of
-## their own, and a body like the player's is let down on them where the player is. Then such a body is let down all over the
+## their own, and a body like the player's is let down on them where the player is. The player comes down on it out of flight as
+## well, and stands on it in company (the port's party, which moves the player itself). Then such a body is let down all over the
 ## landing in both spaces, on what is drawn and on what the town collides with, and must come to rest at one height.
+
+const KTownFooting := preload("res://krator/sim/town/ktown_footing.gd")
 
 const HAND := 0.10                  # m: a hand's width: how far feet may be from what is drawn
 const NEAR := 0.15                  # m: a point of the way is reached
@@ -32,6 +35,8 @@ const XA_QUAY := [[4.0, -3.0, 1.18], [4.0, 2.8, 1.10], [-10.8, 2.2, 1.18], [-11.
 const HARBOUR_QUAY := [[2.0, 3.5, -0.27], [-15.0, 3.5, -0.27], [15.0, 3.5, -0.27], [8.1, 3.5, -0.27], [8.1, 5.97, -0.30], [11.0, 5.97, S],
 	[8.1, 5.97, -0.30], [8.1, 3.5, -0.27], [2.0, 3.5, -0.27]]
 const GHAT := [[0.0, 0.0, S], [0.0, 7.6, -2.64], [0.0, 3.0, S], [-6.0, 3.0, S], [5.0, 0.0, S], [0.0, 0.0, S]]
+## from the water before the vault's wharf (cove:16) out at the cave's mouth and up the sea's floor to the beach: the world's x and z
+const WADE_OUT := [[-222.0, -4.0], [-212.0, -6.0], [-213.0, -18.0], [-222.0, -24.0], [-227.2, -23.5]]
 ## a landing -> [the way on to it from the shore, the round over it]; back by the way it came
 const WAYS := {
 	"battered_port": {
@@ -267,11 +272,13 @@ func _initialize() -> void:
 		await physics_frame
 	for L: Dictionary in landings:
 		_walk_over(L)
+		_come_down(L)
 		_everywhere(L, lots)
-	_key(false)
 	for L: Dictionary in landings.filter(func(l: Dictionary) -> bool: return str(l["id"]) == "cove:16"):
 		_fall(L)
 	_control()
+	if town == "battered_port":
+		_in_company(landings)
 	drawn.free_space()
 	print("landing_walk_test %s: %d passed, %d failed" % [town, passes, fails])
 	quit(1 if fails > 0 else 0)
@@ -310,26 +317,36 @@ func _step() -> void:
 	scene.call("_physics_process", 1.0 / 60.0)
 
 
+## the W key held until the player is at a point of the world, or has had half as long again as it takes: whether they are there. Where
+## they were on the way is told
+func _go(to: Vector3, told: Array) -> bool:
+	var been := walker.global_position
+	var left := int(_level(to) / 6.0 * 60.0 * 1.5) + 60
+	_key(true)
+	while left > 0 and _level(to) > NEAR:
+		scene.set("yaw", atan2(walker.global_position.x - to.x, walker.global_position.z - to.z))
+		_step()
+		left -= 1
+		if walker.is_on_floor() and walker.global_position.distance_to(been) > PACE:
+			been = walker.global_position
+			told.append(been)
+	_key(false)
+	return _level(to) <= NEAR
+
+
+## how far the player is from a point, on the level
+func _level(to: Vector3) -> float:
+	return Vector2(to.x - walker.global_position.x, to.z - walker.global_position.z).length()
+
+
 ## the player walked along the way. One who does not get to a point of it is told, set down there and goes on
 func _walk_over(L: Dictionary) -> void:
 	var way := _way(L)
 	var missed := PackedStringArray()
 	var told: Array = []
-	var been := walker.global_position
 	for i in way.size():
 		var to := _at(L, way[i])
-		if i > 0:
-			var steps := int(Vector2(to.x - walker.global_position.x, to.z - walker.global_position.z).length() / 6.0 * 60.0 * 1.5) + 60
-			_key(true)
-			while steps > 0 and Vector2(to.x - walker.global_position.x, to.z - walker.global_position.z).length() > NEAR:
-				scene.set("yaw", atan2(walker.global_position.x - to.x, walker.global_position.z - to.z))
-				_step()
-				steps -= 1
-				if walker.is_on_floor() and walker.global_position.distance_to(been) > PACE:
-					been = walker.global_position
-					told.append(been)
-			_key(false)
-		var there := i > 0 and Vector2(to.x - walker.global_position.x, to.z - walker.global_position.z).length() <= NEAR
+		var there := i > 0 and _go(to, told)
 		if i > 0 and not there:
 			missed.append("stops at %s %.2f, on the way to %s" % [_in(L, walker.global_position), walker.global_position.y - float(L["y"]), _in(L, to)])
 		if way[i].size() > 3:
@@ -351,6 +368,45 @@ func _walk_over(L: Dictionary) -> void:
 	ok("%s: the player gets from the shore up on the deck, over it and back" % who, missed.is_empty(), "; ".join(missed.slice(0, 4)) + (" and %d more" % (missed.size() - 4) if missed.size() > 4 else ""))
 	told = told.map(func(p: Vector3) -> Array: return [p] + drawn.off(p)).filter(func(r: Array) -> bool: return not Drawn.land(r[2]))
 	_say("%s: and has their feet on what is drawn all over it" % who, L, told)
+
+
+## the player out of flight (F: the scene sets the walker down under the camera) at the points of the round
+func _come_down(L: Dictionary) -> void:
+	_at_the_points(L, "and who comes down on it out of flight stands on it", func(to: Vector3) -> Vector3:
+		scene.call("_place_walker", to.x, to.z)
+		for k in 40:
+			_step()
+		return walker.global_position)
+
+
+## the player with a companion, as in the port's two ventures: it is the party that moves their body then, and no collider stops or
+## bears it. (Of the town's sim only what knows the floors is here: the whole of it is longer in the making than all the rest)
+func _in_company(landings: Array) -> void:
+	var layer: Node3D = (load("res://battered_port/bp_sim_layer.gd") as Script).new()
+	layer.set("town", scene.get("town"))
+	layer.set("footing", KTownFooting.new(scene.get("town"), scene.get("ground")))
+	scene.set("sim", layer)
+	scene.call("_make_party", "")
+	var me: Node3D = (scene.get("party") as Node3D).call("leader")
+	for L: Dictionary in landings:
+		_at_the_points(L, "and who has company there stands on it", func(to: Vector3) -> Vector3:
+			me.call("place", to)
+			_step()
+			return me.call("feet"))
+	scene.set("sim", null)
+	layer.free()
+
+
+## where the player's feet are when they are brought to the points of the round whose height is known
+func _at_the_points(L: Dictionary, what: String, bring: Callable) -> void:
+	var missed := PackedStringArray()
+	var on: Array = WAYS[town][L["id"]][1].filter(func(p: Array) -> bool: return not is_nan(p[2]))
+	for p: Array in on:
+		var to := _at(L, p)
+		var feet: Vector3 = bring.call(to)
+		if absf(feet.y - to.y) > HAND or feet.distance_to(to) > 2.0 * NEAR:
+			missed.append("%.2f at %s, not %.2f at %s" % [feet.y - float(L["y"]), _in(L, feet), p[2], _in(L, to)])
+	ok("%s %s: %s" % [L["id"], L["key"], what], missed.is_empty() and not on.is_empty(), "%d of %d places wrong%s" % [missed.size(), on.size(), "; " + "; ".join(missed.slice(0, 3)) if missed else ""])
 
 
 ## a body let down wherever the landing is drawn with room over it, on what is drawn and on what the town collides with. (Not where a
@@ -398,7 +454,8 @@ func _say(what: String, L: Dictionary, told: Array) -> void:
 	ok(what, bad.is_empty() and told.size() > 4, "%d of %d places off%s" % [bad.size(), told.size(), worst])
 
 
-## the water before the wharf in the sea vault is over the cave's bed: who falls in stands on that, and is not lost under the world
+## the water before the wharf in the sea vault is over the cave's bed: who falls in stands on that, is not lost under the world, and
+## walks out over the sea's floor to the beach by the mouth
 func _fall(L: Dictionary) -> void:
 	walker.global_position = _at(L, [0.0, 9.0, 1.0])
 	walker.velocity = Vector3.ZERO
@@ -406,6 +463,8 @@ func _fall(L: Dictionary) -> void:
 		_step()
 	var bed := float(scene.get("town").get("vault")["floorY"])
 	ok("cove:16: who falls off the wharf comes to stand on the cave's bed", walker.is_on_floor() and walker.global_position.y > bed - 1.5, "at %.1f m, its floor laid at %.1f m" % [walker.global_position.y, bed])
+	var out := WADE_OUT.all(func(p: Array) -> bool: return _go(Vector3(p[0], 0.0, p[1]), []))
+	ok("cove:16: and walks out of the cave to the beach", out and walker.global_position.y > -0.5, "at %.1f m, x %.1f z %.1f" % [walker.global_position.y, walker.global_position.x, walker.global_position.z])
 
 
 ## a measure that calls everything right is no check: feet on a deck are, a step lower or higher they are not

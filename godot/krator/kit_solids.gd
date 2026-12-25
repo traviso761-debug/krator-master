@@ -10,12 +10,14 @@ extends RefCounted
 ## A piece is taken apart once and what was found is kept in its record, so the lots it stands on share the shapes. Water is not
 ## solid, nor is a single sheet (a cloth, a gable's face). A deck the kit draws no way up on to is given a flight of steps before
 ## the town is built (add_flight): of the piece's own stone, so it is drawn, walked on by the town's people and collided with as
-## the rest of the piece is. Plain data but for collide(): no node is read.
+## the rest of the piece is. Plain data but for collide() and set_down().
 
 const WELD := 0.001                 # m: corners no further apart than this are one
 const FLAT := 0.01                  # m: what is no thicker than this is a sheet
 const HOLLOW := 0.05                # m: how far a solid may fall short of its hull and still be taken for it
 const SMALL := 1.0                  # m: a hollow thing no bigger than this (a hoop on a barrel, a mooring ring) is taken for its hull
+const ROOFS := 2.6                  # m: a landing's decks are lower than this over its lot's own y, its roofs and crane arms higher
+const ROUND := 5.0                  # m: how far a landing may reach beyond the rectangle it is laid in
 
 
 ## a shape in `body` for every solid of a piece that stands at `at`; returns how many
@@ -28,6 +30,22 @@ static func collide(body: CollisionObject3D, at: Transform3D, proto: Dictionary)
 		cs.transform = at * (s[1] as Transform3D)
 		body.add_child(cs)
 	return (proto["solids"] as Array).size()
+
+
+## somebody who comes down at a point of the world on one of `lots` whose piece is in `landings` (out of flight: the ground's height is no
+## help there, it lies under the stone or the water): their body is let down on its deck, from under its roofs or from as high as
+## `from`. False, and they are where they were: no landing is there
+static func set_down(who: CharacterBody3D, lots: Array, landings: Array, x: float, z: float, from := -INF) -> bool:
+	for L: Dictionary in lots:
+		var q := Vector2(x - float(L["x"]), z - float(L["z"])).rotated(float(L.get("ry", 0.0))).abs()
+		if not str(L["key"]) in landings or q.x > float(L["w"]) * 0.5 + ROUND or q.y > float(L["d"]) * 0.5 + ROUND:
+			continue
+		var was := who.global_position
+		who.global_position = Vector3(x, maxf(float(L["y"]) + ROOFS, from), z)
+		if who.move_and_collide(Vector3.DOWN * 8.0) != null:
+			return true
+		who.global_position = was
+	return false
 
 
 ## [[Shape3D, its Transform3D in the piece], ...]

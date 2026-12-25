@@ -275,7 +275,10 @@ func foot_y(x: float, z: float) -> float:
 	if not _foot_y.has(q):
 		if _foot_y.size() > 4000:
 			_foot_y.clear()
-		_foot_y[q] = footing.floor_at(q, town.call("floor_at", x, z))
+		var near: float = town.call("floor_at", x, z)
+		var y: float = footing.floor_at(q, near)
+		# (none about the gallery's height, in the sea vault: the wharf's low part and the foot of the way to it lie deeper)
+		_foot_y[q] = minf(y, footing.floor_at(q)) if y == near else y
 	return _foot_y[q]
 
 

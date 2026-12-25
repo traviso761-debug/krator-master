@@ -8,6 +8,7 @@ const ErewhonInteriors := preload("res://erewhon/er_interiors.gd")
 const ErewhonSim := preload("res://erewhon/er_sim_layer.gd")
 const ErewhonHost := preload("res://erewhon/er_host.gd")
 const ErewhonTown := preload("res://erewhon/er_town.gd")
+const KKitSolids := preload("res://krator/kit_solids.gd")
 
 var works: RefCounted = null
 var works_root: Node3D = null
@@ -162,6 +163,12 @@ func _setup_hud() -> void:
 	add_child(host)
 	host.setup(self)
 	host.set_chrome(not _cli_hide_ui)
+
+
+func _place_walker(x: float, z: float) -> void:
+	super._place_walker(x, z)
+	if town != null and is_inside_tree():
+		KKitSolids.set_down(walker, town.call("_plan_lots"), town.get("LANDINGS"), x, z)
 
 
 func _apply_initial_view() -> void:

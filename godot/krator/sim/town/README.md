@@ -64,6 +64,9 @@ The player is a body and stands on colliders. A house has one box; a landing (a 
 it has its own drawn solids, by `krator/kit_solids.gd` (`KKitSolids`): the town calls `collide(body, at, proto)` for the lot in
 `build_colliders` or `_lot_colliders`. A deck the kit draws no way up on to is given a flight of steps before the town is built
 (`add_flight`, in `_strip_kit_folk`): it goes into the piece's own mesh, so it is drawn, the people walk on it, and it is solid.
+Two ways past the colliders are the scene's own to close. Who comes down out of flight is put at the height of the ground, which
+lies under a deck: the scene's `_place_walker` calls `KKitSolids.set_down`. And a player in a party (`esper.gd` `_make_party`) is
+moved by the party, at its `ground_y`: the scene gives it the sim's `foot_y`, the floor its heroes and its fights have.
 
 Test: `godot --headless --path godot --script res://tests/landing_walk_test.gd -- battered_port` (or erewhon). A landing laid
 since is asked for there: give it its way from the shore in `WAYS`.

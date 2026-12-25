@@ -19,6 +19,7 @@ const BpHost := preload("res://battered_port/bp_host.gd")
 const BpFlora := preload("res://battered_port/bp_flora.gd")
 const BpHarbour := preload("res://battered_port/bp_harbour.gd")
 const BpInteriors := preload("res://battered_port/bp_interiors.gd")
+const KKitSolids := preload("res://krator/kit_solids.gd")
 const LoadScreen := preload("res://krator/load_screen.gd")
 const SIM_LAYER := "res://battered_port/bp_sim_layer.gd"
 const HEROES := "res://battered_port/bp_heroes.gd"
@@ -364,6 +365,16 @@ func _on_hero_recruited(ci: int) -> void:
 		start_defence(ci)
 
 
+## the party stands on what is drawn, as the captain who joins it and all the town do: on the quay's deck, not on the ground under it
+func _make_party(hero_id: String, who: Dictionary = {}) -> void:
+	super._make_party(hero_id, who)
+	if sim != null and sim.get("footing") != null:
+		var floor_y := Callable(sim, "foot_y")
+		party.set("ground_y", floor_y)
+		for m: Node3D in party.get("members"):
+			m.set("ground_y", floor_y)
+
+
 # ------------------------------------------------------------------------------------------------------------ the vault
 ## under the ground is allowed in the sea vault (under its dome) and along the bolt-hole (within its width, under its crown)
 func _under_ground_ok(p: Vector3) -> bool:
@@ -386,8 +397,8 @@ func _under_ground_ok(p: Vector3) -> bool:
 	return false
 
 
-## the walker set down on what is under it: a walked-in room's floor, else the first solid face down from 3 m over the ground
-## (a terrace, a quay, the stair), else the ground
+## the walker set down on what is under it: a walked-in room's floor, a landing's deck, else the first solid face down from 3 m over
+## the ground (a terrace, the stair), else the ground
 func _place_walker(x: float, z: float) -> void:
 	var y: float = height_at(x, z) + 0.6
 	if town != null:
@@ -407,9 +418,12 @@ func _place_walker(x: float, z: float) -> void:
 	if y == height_at(x, z) + 0.6 and is_inside_tree():
 		var ss := get_world_3d().direct_space_state
 		var g := height_at(x, z)
-		var hit := ss.intersect_ray(PhysicsRayQueryParameters3D.create(Vector3(x, g + 3.0, z), Vector3(x, g - 4.0, z)))
-		if not hit.is_empty():
-			y = (hit["position"] as Vector3).y + 0.05
+		if town != null and KKitSolids.set_down(walker, town.call("_plan_lots"), town.get("LANDINGS"), x, z, g + 3.0):
+			y = walker.global_position.y
+		else:
+			var hit := ss.intersect_ray(PhysicsRayQueryParameters3D.create(Vector3(x, g + 3.0, z), Vector3(x, g - 4.0, z)))
+			if not hit.is_empty():
+				y = (hit["position"] as Vector3).y + 0.05
 	walker.global_position = Vector3(x, y, z)
 	walker.velocity = Vector3.ZERO
 	_vel_y = 0.0
