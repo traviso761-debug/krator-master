@@ -100,7 +100,28 @@
 - **129 tops still hide the skin up to their sleeve openings** (`open_sleeves`): no checkout or published lab holds
   their GLBs as build-manifest.json has them (the 2026-11-06 garment checkpoint), so `make_mpfb.py hides` refreshed the
   other 52 man's and 45 woman's tops and the giant's harness (2026-11-26) and left these. The next whole build
-  (`tools/rebuild.sh`) or a `hides` run on those pieces takes them.
+  (`tools/rebuild.sh`) or a `hides` run on those pieces takes them. (The made ones that a builder in the repo makes are
+  done since 2026-12-25: the next entry.)
+- **The made garments' cuffs and long sleeves: what the wrist rule leaves** (2026-12-25; this takes the place of "look
+  hollow at the wrist up close"). `open_cuffs` (README, step 2) draws the arm into a long sleeve's or an open cuff's end;
+  `godot/tools/godot_native_garments/refresh_cuff_hides.py` put 7,499 records of the kits and manifests through it from
+  the pieces' GLBs, none compiled again. **Every checkout's skin regions have to follow**: run
+  `python godot/tools/godot_native_garments/merge_native_overlay.py --base-only` (a minute; it writes only the git-ignored
+  `pieces/<body>/base_godot_native.gshapes.bin`) or copy that file from a checkout that has it. Until then
+  `refresh_base_cover.py --check` fails and Godot draws the arm as before. What is left:
+  - 70 made pieces of the shared kit had no GLB in that run and keep their old hides: 34 `pmn_*` that no builder in the
+    repo makes, and Meshy's and Blender's (`rep_m_peasant_tunic`, `iziz_*_phil_*`, `voth_f_tzintzun_*`,
+    `fell_*_wildcat_*` and others). The tool takes them in a checkout that has them, and counts what it does not find.
+  - Not opened: a short sleeve's end on the upper arm, an end within 5.5 cm of the elbow, a half glove's edge at the
+    knuckles, and a full glove.
+  - A coat's sleeve still comes through a cuff worn over it (the Beast Riders' council cuffs, in slivers at the rim and in
+    patches toward the elbow): the push stands a man's loose sleeve 4.5 cm off the bone and moves no cuff.
+  - Folded back past a right angle (the right hand in `write`), the heel of the hand comes through a narrow cuff's rim (the
+    Fellgangs' grips), as before, but by 2 to 3 cm2 more: 71 of the 897 cuffs opened, most in the sheriff's and the
+    lancer's gloves (5 to 11). Hidden again, that skin leaves a notch in the ring at rest.
+  - The browser labs and Longsong's packed pieces were not rebuilt (the pages are retired). Rebuilt, they would show the
+    arm through a robe's sleeve on the lap: only Godot leaves a sleeve out of the legs' push (`tests/twin-baseline.json`
+    went from 25 to 33 for it).
 - **The elbow limit is a fixed hinge.** `make_pieces.elbow_limit` reads the elbow's bend about an axis fixed in the
   upper arm at rest; an upper arm turned far on its own axis (an overhead wind-up) reads as a bend backwards, so
   readings past 45 degrees backwards are left alone, and the runtime passes (two-hand solve, `bodyFix`) can still

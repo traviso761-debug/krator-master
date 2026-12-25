@@ -109,7 +109,7 @@ def refresh(char_dir: Path, body: str, check: bool) -> bool:
     moved = sum(1 for r in range(nreg) if sorted(old[r] if r < len(old) else []) != sorted(cover[r]))
     if split:
         print(f"[{body}] STALE REGIONS: {len(split)} (item, region) pairs hide part of a region, e.g. {split[:3]}; "
-              f"rebuild with merge_native_overlay.py")
+              f"rebuild with merge_native_overlay.py --base-only")
         return False
     if moved == 0 and old_ids == ids:
         print(f"[{body}] cover current ({nreg} regions, {len(items)} items)")

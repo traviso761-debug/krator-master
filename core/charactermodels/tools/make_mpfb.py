@@ -966,14 +966,22 @@ def legged_trousers(it):
 # 2026-10-23, the woman's plain tee): no skin is hidden within SLEEVE_OPEN of a sleeve's opening, out on the arm (beyond
 # the shoulder joint), so a lifted sleeve shows the arm inside it
 SLEEVE_OPEN = 0.04
+LOOK_IN = 1.73    # 1 / tan(30 degrees): how far into an opening's width a look that far off the arm goes (open_cuffs)
+ELBOW_CLEAR = 0.055    # open_cuffs draws no skin nearer the elbow than this: the arm brings it through as it bends
+PUSH_FROM = 1.05       # kchar_push.gdshaderinc: the arms' capsules push what a loose top has above this height at rest
 
 
-def openings(path):
-    """the open edges of a garment as loops of positions (welded by position: a UV seam is not an edge)"""
-    P, T = all_triangles(path)
+def open_loops(P, T):
+    """a mesh's open edges, one at a time: (the loop's vertices, the number of the piece of cloth it is the edge of). The
+    vertices are welded by position: a UV seam is not an edge"""
+    from scipy.sparse import coo_matrix
+    from scipy.sparse.csgraph import connected_components
     _, w = np.unique(np.round(P, 5), axis=0, return_inverse=True)
     w = w.reshape(-1)
-    E = np.sort(np.concatenate([w[T][:, [0, 1]], w[T][:, [1, 2]], w[T][:, [2, 0]]]), 1)
+    t = w[T]
+    _, piece = connected_components(coo_matrix((np.ones(2 * len(t)), (t[:, [0, 1]].ravel(), t[:, [1, 2]].ravel())),
+                                               shape=(w.max() + 1,) * 2), directed=False)
+    E = np.sort(np.concatenate([t[:, [0, 1]], t[:, [1, 2]], t[:, [2, 0]]]), 1)
     u, n = np.unique(E, axis=0, return_counts=True)
     adj = {}
     for a, b in u[n == 1]:
@@ -993,8 +1001,14 @@ def openings(path):
                 seen.add(v)
                 loop.append(first[v])
                 stack += adj[v]
-        out.append(P[loop])
+        out.append((loop, int(piece[s])))
     return out
+
+
+def openings(path):
+    """the open edges of a garment as loops of positions"""
+    P, T = all_triangles(path)
+    return [P[loop] for loop, _ in open_loops(P, T)]
 
 
 def open_sleeves(BP, BT, tris, path, shoulder_x, reach=SLEEVE_OPEN):
@@ -1006,6 +1020,98 @@ def open_sleeves(BP, BT, tris, path, shoulder_x, reach=SLEEVE_OPEN):
     C = BP[BT[tris]].mean(1)
     d, _ = cKDTree(np.concatenate(rims)).query(C)
     return tris[~((d < reach) & (np.abs(C[:, 0]) > shoulder_x))]
+
+
+def along_arm(c, side, Q, n):
+    """points beside an arm at rest: how far along it (metres past the wrist joint: the elbow is at minus the forearm's
+    length), how far from its axis, and in which of n sectors round it"""
+    A, E, W = (np.asarray(c.jpos[c.J[side + k]], float) for k in ('Arm', 'ForeArm', 'Hand'))
+    L = np.linalg.norm(W - E)
+    v, u = (W - E) / L, (E - A) / np.linalg.norm(E - A)
+    a = np.cross(v, (0.0, 0.0, 1.0))
+    a /= np.linalg.norm(a)
+    d = np.cross(v, a)
+    t = (Q - E) @ v
+    up = t < 0                                    # above the elbow: along the upper arm
+    t = np.where(up, np.minimum((Q - E) @ u, 0.0), t)
+    D = Q - E - np.where(up[:, None], u, v) * t[:, None]
+    return t - L, np.linalg.norm(D, axis=1), ((np.arctan2(D @ d, D @ a) + np.pi) / (2 * np.pi) * n).astype(int) % n
+
+
+def open_cuffs(c, BP, BT, tris, path, cuff=False, loose=False, n=16):
+    """tris less the skin an eye meets inside the ends of a long sleeve or an open cuff (cuff=True: the gloves slot). The
+    made garments' sleeves and cuffs stand 1 to 5 cm off the arm and the rays hide it to 1 or 2 cm inside their edge, so
+    up close the arm stopped short of the hand, a dark ring round the wrist (Skyroost's elders, 2026-12-24). Per arm:
+
+      - an end is a loop round the arm that no other piece of the item's cloth runs past: a sleeve's rim, both rims of a
+        cuff, a bracer's before a palm piece. The edges of the bands a cuff is built of are not (12 rims on the elders'
+        cuffs; open_sleeves, which takes them all, left 44 of its 648 hidden triangles)
+      - inside an end the skin is drawn for SLEEVE_OPEN, measured along the arm and not straight to the edge (a wide
+        sleeve's edge can stand further off the arm than the 4 cm, and then nothing was near it), and as deep as a look
+        30 degrees off the arm goes in: LOOK_IN * sqrt(R^2 - r^2). R is the end's radius as worn: the figure's shader pushes
+        a loose top (loose=True: with cloth chains) out of the arms' capsules above PUSH_FROM, so a man's sleeve, however
+        tight it was made, stands 4.5 cm off the bone
+      - only the forearm and the hand, nothing nearer the elbow than ELBOW_CLEAR (in 12 frames that bend elbow and wrist
+        30% of the triangles within 2 cm of it came through a cuff, 13% at 4 cm, 1% at 5.5). A cuff that reaches the elbow
+        keeps its hollow end there
+      - past a top's last end no skin of the arm is hidden: what the rays hid there lies beside a robe's skirt
+      - never skin that lies outside the cloth at rest, nor the hand from a half glove's edges (it comes through at the
+        knuckles as the fingers curl); an item that hides the hand itself is left alone (a full glove, a claw)
+
+    It only takes skin out of a hide, by the mesh alone, so a second run changes nothing. c: the skeleton (jpos, J)"""
+    if not len(tris):
+        return tris
+    from make_kit import ray_hits
+    P, T = mesh = all_triangles(path)
+    loops = [(P[loop], piece) for loop, piece in open_loops(P, T) if len(loop) >= 6]
+    C, hid, free = BP[BT].mean(1), np.zeros(len(BT), bool), np.zeros(len(BT), bool)
+    hid[tris] = True
+    for side in ('Left', 'Right'):
+        x0 = c.jpos[c.J[side + 'Arm']][0]
+        L = np.linalg.norm(np.subtract(c.jpos[c.J[side + 'Hand']], c.jpos[c.J[side + 'ForeArm']]))
+        t, r, k = along_arm(c, side, C, n)
+        # the arm's skin: beyond the shoulder joint and near its axis (the hand spreads to 0.45 of a forearm from it, the
+        # hips, beyond that joint too, begin at 1.27)
+        arm = (C[:, 0] * np.sign(x0) > abs(x0)) & (r < 0.7 * L)
+        if hid[arm & (t > 0.02)].mean() > 0.5:
+            continue
+        tube = np.quantile(r[arm & (t > -0.85 * L) & (t < -0.15 * L)], 0.65) + 0.01 if loose else 0.0     # (colliders; _leg_caps)
+        rims = {}                                 # by piece of cloth: (place, its edge toward the hand, toward the elbow, radius)
+        for q, piece in loops:
+            if q[:, 0].mean() * np.sign(x0) <= abs(x0):
+                continue
+            m, R, s = along_arm(c, side, q, n)
+            R = np.where(q[:, 1] > PUSH_FROM, np.maximum(R, tube), R)
+            have = np.unique(s)
+            if np.diff(np.r_[have, have[0] + n]).max() > n // 3:
+                continue                          # a plate's or a panel's edge: it does not go round the arm
+            by = lambda x: np.interp(np.arange(n), np.r_[have - n, have, have + n], np.tile(x, 3))
+            rims.setdefault(piece, []).append((np.median(m), by([m[s == j].max() for j in have]),
+                                               by([m[s == j].min() for j in have]), by([np.median(R[s == j]) for j in have])))
+        if not rims:
+            continue
+        clear = ELBOW_CLEAR - L
+        ends = {p: (min(v, key=lambda e: e[0]), max(v, key=lambda e: e[0])) for p, v in rims.items()}
+        span = {p: (a[0] if len(rims[p]) > 1 else -9.0, b[0]) for p, (a, b) in ends.items()}
+        covered_at = lambda p, at: any(u < at < w for o, (u, w) in span.items() if o != p)
+        deep = lambda e: np.maximum(SLEEVE_OPEN, LOOK_IN * np.sqrt(np.maximum(e[3][k] ** 2 - r ** 2, 0.0)))
+        for p, (a, b) in ends.items():
+            if span[p][1] > clear and (not cuff or b[0] <= SLEEVE_OPEN) and not covered_at(p, b[0] + 0.005):
+                free |= arm & (t <= b[1][k]) & (t > np.maximum(b[1][k] - deep(b), clear))
+            if span[p][0] > clear and not covered_at(p, a[0] - 0.005):
+                free |= arm & (t >= a[2][k]) & (t < np.minimum(a[2][k] + deep(a), 0.0))
+        if not cuff:
+            last = max((b for _, b in ends.values()), key=lambda e: e[0])
+            free |= arm & (t > np.maximum(last[1][k], clear))
+    f = np.nonzero(free & hid)[0]
+    if len(f):
+        a = BP[BT[f]]
+        N = np.cross(a[:, 1] - a[:, 0], a[:, 2] - a[:, 0])
+        N /= np.maximum(np.linalg.norm(N, axis=1, keepdims=True), 1e-12)
+        over = np.isfinite(ray_hits(C[f], N, *mesh, 0.055, step=0.01)[0])
+        under = np.isfinite(ray_hits(C[f], -N, *mesh, 0.025, step=0.01)[0])
+        free[f[under & ~over]] = False
+    return tris[~free[tris]]
 
 
 def parts_under(path, BP, BT):
@@ -1039,10 +1145,36 @@ def hide_parts(entry, under, ntris):
     return sorted(m for m, tris in under.items() if len(tris) and h[tris].all())
 
 
+def hidden(e, n):
+    """the base's triangles an item hides (its 'hide' bits)"""
+    return np.nonzero(np.unpackbits(np.frombuffer(base64.b64decode(e['hide']), np.uint8), bitorder='little')[:n])[0]
+
+
+def set_hidden(e, n, tris):
+    """an item's hide bits and their count; no hide at all when no triangle is left (a short cuff, both its ends open), as
+    assemble_garment leaves it"""
+    if len(tris):
+        e['hide'], e['hides'] = bits(n, tris), int(len(tris))
+    else:
+        for k in ('hide', 'hides', 'hide_by'):
+            e.pop(k, None)
+
+
+def open_ends(e, c, BP, BT, tris, path):
+    """tris less the skin at an item's own openings, by the rule its maker uses: the library's tops open_sleeves, the made
+    garments' tops and cuffs open_cuffs (which leaves a full glove alone). Not a hide its builder set by hand after the
+    rays (hide_by *_custom: a replaced arm, a spirit's body): that skin is not there"""
+    if e.get(MADE_BY) == 'mpfb':
+        return open_sleeves(BP, BT, tris, path, abs(c.jpos[c.J['LeftArm']][0])) if e['slot'] == 'torso' else tris
+    if str(e.get('hide_by', '')).endswith('_custom'):
+        return tris
+    return open_cuffs(c, BP, BT, tris, path, cuff=e['slot'] == 'gloves', loose=bool(e.get('loose') and e.get('cloth')))
+
+
 def refresh_hides(body, pieces):
     """python3 tools/make_mpfb.py hides <male|female|giant> <dir of GLBs>: with no Blender and no export, rederive from
     the pieces' GLBs (a dir of <id>.glb and base.glb) what the pack derives from them alone: the rays' hide of the
-    trousers (TROUSERS_COVER: legged_trousers), the tops' sleeve openings (open_sleeves: it only takes skin out of a
+    trousers (TROUSERS_COVER: legged_trousers), the sleeves' and cuffs' openings (open_ends: it only takes skin out of a
     hide, so a second run changes nothing) and every item's hide_parts. data/mpfb_<body>/kit.json is rewritten in place;
     the Godot twin's skin regions (base.gshapes.bin) follow at the next whole build"""
     path = os.path.join(HERE, 'data', 'mpfb_' + body, 'kit.json')
@@ -1051,7 +1183,6 @@ def refresh_hides(body, pieces):
     assert len(BT) == kit['base_tris'], 'make_mpfb.py hides: %s is not this kit\'s base' % pieces
     under = parts_under(os.path.join(pieces, 'base.glb'), BP, BT)
     c = mp.load(os.path.join(pieces, 'base.glb'))
-    shoulder = abs(c.jpos[c.joints.index('LeftArm')][0])
     for e in kit['items']:
         g = os.path.join(pieces, e['id'] + '.glb')
         hide0 = e.get('hide')
@@ -1059,13 +1190,12 @@ def refresh_hides(body, pieces):
             tris = covered(BP, BT, g, **TROUSERS_COVER)
             print('%-8s %-34s hides %5d (was %d)' % (body, e['id'], len(tris), e.get('hides', 0)))
             e['hide'], e['hides'] = bits(len(BT), tris), int(len(tris))
-        if e['slot'] == 'torso' and 'hide' in e and os.path.exists(g):
-            h = np.unpackbits(np.frombuffer(base64.b64decode(e['hide']), np.uint8), bitorder='little')[:len(BT)]
-            was = np.nonzero(h)[0]
-            tris = open_sleeves(BP, BT, was, g, shoulder)
+        if e['slot'] in ('torso', 'gloves') and 'hide' in e and os.path.exists(g):
+            was = hidden(e, len(BT))
+            tris = open_ends(e, c, BP, BT, was, g)
             if len(tris) != len(was):
                 print('%-8s %-34s sleeves open: hides %5d (was %d)' % (body, e['id'], len(tris), len(was)))
-                e['hide'], e['hides'] = bits(len(BT), tris), int(len(tris))
+                set_hidden(e, len(BT), tris)
         # only the parts this derives (HIDE_PARTS: the nipples); a head's lips, brows and ears (heads.py, mods.py) and a
         # digitigrade foot's nails (digitigrade.py) are their tools' to set, and stay. An item whose hide this run left
         # as it was keeps the parts the pack gave it (the harnesses' nipples: the pack set them by another path)

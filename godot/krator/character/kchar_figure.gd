@@ -278,6 +278,18 @@ static func _gsh(path: String) -> Dictionary:
 	return {"h": JSON.parse_string(b.slice(8, 8 + n).get_string_from_utf8()), "b": b, "base": 8 + n}
 
 
+# per bind of a skin: 1 on an arm's, from the upper arm to the fingertips (either pair of arms), else 0
+static func _arm_binds(skin: Skin, gen: Skeleton3D) -> PackedByteArray:
+	var out := PackedByteArray()
+	out.resize(skin.get_bind_count() if skin != null else 0)
+	for k in out.size():
+		var bn := String(skin.get_bind_name(k))
+		if bn == "" and gen != null and skin.get_bind_bone(k) >= 0:
+			bn = gen.get_bone_name(skin.get_bind_bone(k))
+		out[k] = 1 if bn.contains("Arm") or bn.contains("Hand") else 0
+	return out
+
+
 # one built mesh per MeshInstance3D of the GLB: { mesh: ArrayMesh, skin: Skin, shapes: PackedInt32Array (target per
 # blend shape), regions: Array (per surface: whether it is the joined skin), cover: per skin region the kit.items indices
 # that hide it, ground: the skin's lowest vertices or null }
@@ -353,6 +365,7 @@ static func _build(glb: String, lite: bool = false) -> Array:
 			mesh.add_blend_shape("brow_up")
 			brow_extra_idx = next_extra
 			next_extra += 1
+		var arms := _arm_binds(mi.skin, gen)
 		var regions := []                 # per surface: whether it is the joined skin (hidden by region)
 		var joined := {}
 		var verts0 = null                 # the first surface's positions and shapes (the cloth chains' rest)
@@ -426,13 +439,21 @@ static func _build(glb: String, lite: bool = false) -> Array:
 				if arr[Mesh.ARRAY_BONES] != null and arr[Mesh.ARRAY_BONES].size() == arr[Mesh.ARRAY_VERTEX].size() * 8:
 					flags |= Mesh.ARRAY_FLAG_USE_8_BONE_WEIGHTS
 				# each vertex's rest height and rest distance from the axis (CUSTOM1), and the piece's lowest and highest:
-				# the fur shells' band (_fur), the hull (kc_push)
+				# the fur shells' band (_fur), the hull (kc_push). The distance is less than 0 on a sleeve, which goes with its arm
 				var pv: PackedVector3Array = arr[Mesh.ARRAY_VERTEX]
+				var bi := PackedInt32Array() if arms.is_empty() or arr[Mesh.ARRAY_BONES] == null else PackedInt32Array(arr[Mesh.ARRAY_BONES])
+				var bw := PackedFloat32Array() if bi.is_empty() else PackedFloat32Array(arr[Mesh.ARRAY_WEIGHTS])
+				var per: int = bi.size() / maxi(pv.size(), 1)
 				var ys := PackedFloat32Array()
 				ys.resize(pv.size() * 2)
 				for q in pv.size():
 					ys[q * 2] = pv[q].y
-					ys[q * 2 + 1] = Vector2(pv[q].x, pv[q].z).length()
+					var off := Vector2(pv[q].x, pv[q].z).length()
+					var on_arm := 0.0
+					if off > 0.15:
+						for k in range(q * per, (q + 1) * per):
+							on_arm += bw[k] * arms[bi[k]]
+					ys[q * 2 + 1] = -off if on_arm > 0.5 else off
 					y_lo = minf(y_lo, pv[q].y)
 					y_hi = maxf(y_hi, pv[q].y)
 				arr[Mesh.ARRAY_CUSTOM1] = ys

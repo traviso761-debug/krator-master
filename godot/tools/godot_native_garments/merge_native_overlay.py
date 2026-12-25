@@ -1,6 +1,13 @@
-"""Merge per-culture & legacy-module Godot-native v2 manifests into runtime overlay JSONs & `base_godot_native.gshapes.bin`."""
+"""Merge per-culture & legacy-module Godot-native v2 manifests into runtime overlay JSONs & `base_godot_native.gshapes.bin`.
+
+    python godot/tools/godot_native_garments/merge_native_overlay.py               # the whole merge
+    python godot/tools/godot_native_garments/merge_native_overlay.py --base-only   # only the skin's regions, no JSON written
+--base-only is what a checkout needs after a pull that moved any item's `hide` (refresh_base_cover.py --check then says
+STALE REGIONS): the kits stay as they are, and the bin, which git does not carry, is split again by them.
+"""
 from __future__ import annotations
 
+import argparse
 import base64
 import copy
 from decimal import Decimal, ROUND_HALF_UP
@@ -53,7 +60,9 @@ def build_base_godot_native_gshapes(body_id: str, merged_items: List[Dict[str, A
     cover = [[hid[k] for k in np.nonzero(r)[0]] for r in rows]
 
     out_bytes = make_mpfb.godot_shapes(str(base_glb), key_fn, npz, tri_mask.reshape(-1), mat, cover)
-    out_gsh.write_bytes(out_bytes)
+    tmp = out_gsh.with_name(out_gsh.name + ".tmp")  # a new file, not in place: it can be a hard link another checkout shares
+    tmp.write_bytes(out_bytes)
+    tmp.replace(out_gsh)
     # name the items by id beside their indices (cover_items), so the figure reads them right after the kit moves on
     import refresh_base_cover
     refresh_base_cover.refresh(GODOT_CHAR_DIR, body_id, False)
@@ -62,6 +71,22 @@ def build_base_godot_native_gshapes(body_id: str, merged_items: List[Dict[str, A
 
 ALL_SEXES = ("male", "female", "giant")
 BODY_SPECS = (("male", "mpfb_male"), ("female", "mpfb_female"), ("giant", "mpfb_giant"))
+
+
+def rebuild_bases() -> None:
+    """--base-only: `base_godot_native.gshapes.bin` of every body this checkout has the pieces of, from its kits as they stand"""
+    import refresh_base_cover
+    for _, body_id in BODY_SPECS:
+        need = [GODOT_CHAR_DIR / body_id / "kit_godot_native.json", GODOT_CHAR_DIR / "pieces" / body_id / "base.glb",
+                CORE_CHAR_DIR / "pieces" / body_id / "base.morph.bin"]
+        missing = [p.relative_to(REPO_ROOT).as_posix() for p in need if not p.exists()]
+        if missing:
+            print(f"  [{body_id}] skipped, not here: {', '.join(missing)}")
+            continue
+        items = refresh_base_cover.merged_items(GODOT_CHAR_DIR, body_id)
+        n_targets = len(json.loads((GODOT_CHAR_DIR / body_id / "kit.json").read_text(encoding="utf-8"))["morph"]["targets"])
+        gsh_p = build_base_godot_native_gshapes(body_id, items, n_targets)
+        print(f"  [{body_id}] {gsh_p.name}: {gsh_p.stat().st_size / 1024.0:.1f} KB, {len(items)} items")
 
 
 def normalize_delete_outfits(raw: Any, default_people_id: str = "") -> List[Dict[str, Any]]:
@@ -336,4 +361,9 @@ def main() -> None:
 
 
 if __name__ == "__main__":
-    main()
+    ap = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
+    ap.add_argument("--base-only", action="store_true", help="rebuild only the skin's regions, from the kits as they are")
+    if ap.parse_args().base_only:
+        rebuild_bases()
+    else:
+        main()

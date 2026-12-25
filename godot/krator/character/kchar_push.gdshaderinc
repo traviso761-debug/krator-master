@@ -43,8 +43,24 @@ uniform float kcHm = 0.0;
 uniform float kcEO = 0.0;
 uniform mat3 kcTl = mat3(1.0);
 
-// kv the skinned vertex, kn its normal, ry and rr its rest height and its rest distance from the axis (CUSTOM1)
+// kv the skinned vertex, kn its normal, ry and rr its rest height and its rest distance from the axis (CUSTOM1; rr less than
+// 0 on a sleeve: KCharFigure._build)
 void kc_push(inout vec3 kv, vec3 kn, float ry, float rr) {
+	if (rr < 0.0) {
+		// a sleeve goes with its arm, which nothing here moves: pushed out of a thigh, a robe's sleeve left the wrist, and the
+		// arm stood out through the cloth (a woman feeding, kneeling, chanting seated). Of the push below it takes the arms'
+		// hard capsules alone, as that has them
+		for (int i = 6; i < 14; i++) {
+			vec3 sa = kcA[i].xyz;
+			vec3 sab = kcB[i].xyz - sa;
+			vec3 sd = kv - sa - sab * clamp(dot(kv - sa, sab) / max(dot(sab, sab), 1e-8), 0.0, 1.0);
+			float sl = length(sd);
+			if (kcL > 0.5 && kcEO < 0.5 && rr <= -0.20 && ry >= 1.05 && sl < kcA[i].w && sl > 1e-5) {
+				kv += sd * (kcA[i].w / sl - 1.0);
+			}
+		}
+		return;
+	}
 	// behind the hips: the seat's capsules (14, 15) lie behind them
 	vec3 bk = (kcA[14].xyz + kcA[15].xyz) * 0.5 - kcH;
 	bk -= kcU * dot(bk, kcU);
