@@ -46,6 +46,108 @@ func _walk_sweep(w: CharacterBody3D, start_p: Vector3, step_xz: Vector3, steps: 
 	return {"end": w.global_position, "min_y": min_y, "floored": floored_frames}
 
 
+# ---------------------------------------------------------------------------
+# The stairs of the eleven large decks
+# ---------------------------------------------------------------------------
+## The spot `r` from a deck's middle and `side` metres from the middle of one of its stairs, at the level the stair goes down from
+static func _over_stair(p: Dictionary, st: Dictionary, r: float, side: float = 0.0) -> Vector3:
+	var a: float = 0.5 * (float(st["angA"]) + float(st["angB"]))
+	var q: Vector2 = MavsRefugeLayout.plat_xz(p, r, a) + Vector2(-sin(a), cos(a)) * side
+	return Vector3(q.x, float(st["yTop"]), q.y)
+
+
+## How far under a level's floor the first thing is that a ray finds at `at`, from half a metre over it: 0 is the floor itself.
+## (What is higher than the floor is the flight that comes down to it from the level above: the ray goes on beneath that.)
+static func _depth_at(space: PhysicsDirectSpaceState3D, at: Vector3) -> float:
+	var from_y: float = at.y + 0.5
+	for _i: int in range(4):
+		var hit: Dictionary = space.intersect_ray(PhysicsRayQueryParameters3D.create(Vector3(at.x, from_y, at.z), at - Vector3(0.0, 12.0, 0.0)))
+		if hit.is_empty():
+			break
+		var y: float = (hit["position"] as Vector3).y
+		if y < at.y + 0.1:
+			return at.y - y
+		from_y = y - 0.01
+	return INF
+
+
+## The large decks' stairs by what is wrong with them: `closed` (halfway down, a ray does not come through the deck to the stair, over its whole
+## breadth), `wide` (the opening goes on past its handrails), `tight` (the walker does not fit somewhere on it) and `footless` (no floor where
+## it ends). `turned` looks for them at another angle, where there are none.
+static func _stair_faults(space: PhysicsDirectSpaceState3D, layout: MavsRefugeLayout, turned: float = 0.0) -> Dictionary:
+	var fit := PhysicsShapeQueryParameters3D.new()
+	fit.shape = CapsuleShape3D.new()
+	(fit.shape as CapsuleShape3D).radius = 0.36
+	(fit.shape as CapsuleShape3D).height = 1.80
+	var out: Dictionary = {"n": 0, "closed": [], "wide": [], "tight": [], "footless": []}
+	for p: Dictionary in layout.plats:
+		if not bool(p.get("main", false)):
+			continue
+		for bv: Variant in p["bays"]:
+			for k: int in range((p["levels"] as Array).size() - 1):
+				var st: Dictionary = MavsRefugeLayout.stair_of(p, float((bv as Dictionary)["ang"]) + turned, k)
+				var id: String = "%s %d° %d" % [p["name"], roundi(rad_to_deg(float((bv as Dictionary)["ang"]))), k]
+				var r_top: float = float(st["rTop"])
+				var r_bot: float = float(st["rBot"])
+				var slope: float = float(st["rise"]) / float(st["run"])
+				out["n"] += 1
+				if [-1.5, 0.0, 1.5].any(func(side: float) -> bool:
+						return absf(_depth_at(space, _over_stair(p, st, 0.5 * (r_top + r_bot), side)) - 0.5 * float(st["rise"])) > 0.2):
+					out["closed"].append(id)
+				if [-2.1, 2.1].any(func(side: float) -> bool:
+						return absf(_depth_at(space, _over_stair(p, st, 0.5 * (r_top + r_bot), side))) > 0.05):
+					out["wide"].append(id)
+				for i: int in range(ceili((r_top - r_bot) / 0.3)):
+					var r: float = r_top - 0.3 * i
+					fit.transform.origin = _over_stair(p, st, r) + Vector3(0.0, 1.06 - (r_top - r) * slope, 0.0)          # (its feet just clear of the slope)
+					if not space.intersect_shape(fit, 1).is_empty():
+						out["tight"].append(id)
+						break
+				for a: float in [float(st["angA"]), float(st["angB"])]:                    # (the town's graph has a point at either side of the foot)
+					var q: Vector2 = MavsRefugeLayout.plat_xz(p, r_bot - 0.6, a)
+					if absf(_depth_at(space, Vector3(q.x, float(st["yBot"]), q.y))) > 0.05:
+						out["footless"].append(id)
+						break
+	return out
+
+
+func _key(code: Key, down: bool) -> void:
+	var e := InputEventKey.new()
+	e.keycode = code
+	e.physical_keycode = code
+	e.pressed = down
+	Input.parse_input_event(e)
+	Input.flush_buffered_events()
+
+
+## The player's own walker, on the scene's own frames with W held down (and Shift, `quick`), from the deck over a stair to the stair's foot, where he
+## lets go: how high over the lower level he then stands, and the fastest he fell on the way (on his feet it is 0.6 m/s)
+func _player_down(mr: Node3D, p: Dictionary, st: Dictionary, quick: bool) -> Dictionary:
+	var w: CharacterBody3D = mr.get("walker")
+	var a: float = 0.5 * (float(st["angA"]) + float(st["angB"]))
+	var out: Dictionary = {"fall": 0.0, "frames": 0}
+	w.global_position = _over_stair(p, st, float(st["rTop"]) + 1.5) + Vector3(0.0, 0.95, 0.0)
+	mr.call("_set_walk_mode", true)
+	mr.set("yaw", atan2(cos(a), sin(a)))          # (he looks to the trunk)
+	mr.set_physics_process(true)
+	_key(KEY_SHIFT, quick)
+	_key(KEY_W, true)
+	for i: int in range(630):
+		if i == 600 or Vector2(w.global_position.x - float(p["x"]), w.global_position.z - float(p["z"])).length() < float(st["rBot"]) - 0.5:
+			_key(KEY_W, false)
+			_key(KEY_SHIFT, false)
+			if out["frames"] == 0:
+				out["frames"] = i
+			elif i > out["frames"] + 30:
+				break
+		await physics_frame
+		out["fall"] = maxf(float(out["fall"]), -float(mr.get("_vel_y")))
+	mr.set_physics_process(false)
+	mr.call("_set_walk_mode", false)
+	out["over"] = w.global_position.y - 0.9 - float(st["yBot"])
+	return out
+
+
 func _run() -> void:
 	print("=== mavs_refuge_test ===")
 	var mr: Node3D = (load("res://mavs_refuge.tscn") as PackedScene).instantiate() as Node3D
@@ -182,13 +284,30 @@ func _run() -> void:
 			open_porters[pt["id"]] = "%d spots from %s" % [gaps.size(), str(gaps[0])]
 	var crown_pl: Dictionary = layout.crown_plat
 	var crown_st: Dictionary = MavsRefugeLayout.stair_of(crown_pl, float((crown_pl["bays"] as Array)[0]["ang"]), 0)
-	var over_stair := PackedVector3Array()
-	for r_st: float in [float(crown_st["rTop"]), float(crown_st["rBot"])]:
-		var q_st: Vector2 = MavsRefugeLayout.plat_xz(crown_pl, r_st, float(crown_st["angB"]))
+	var over_stair := PackedVector3Array()                    # (straight across the opening, a metre out from the stair's foot, which is 5.3 m down there)
+	for a_st: float in [float(crown_st["angA"]) - 0.01, float(crown_st["angB"]) + 0.01]:
+		var q_st: Vector2 = MavsRefugeLayout.plat_xz(crown_pl, float(crown_st["rBot"]) + 1.0, a_st)
 		over_stair.append(Vector3(q_st.x, float(crown_pl["y"]), q_st.y))
 	var neg_open: Array = open_under.call(over_stair)
 	ok("Canopy porters have a deck or a bridge under them all the way; a way across the Crown's stairwell is caught",
 		open_porters.is_empty() and neg_open.size() > 5, "%s neg=%d" % [str(open_porters), neg_open.size()])
+
+	# Every stair of the large decks goes down through an opening of its own breadth in the deck above it, on every level, onto a floor
+	var stairs: Dictionary = _stair_faults(space_st, layout)
+	var no_stairs: Dictionary = _stair_faults(space_st, layout, PI / 3.0)
+	ok("Large decks: an opening over every stair on every level, no broader than the stair; where there is no stair the deck is found closed",
+		int(stairs["n"]) == 108 and (stairs["closed"] as Array).is_empty() and (stairs["wide"] as Array).is_empty() and (no_stairs["closed"] as Array).size() == 108,
+		"stairs=%d closed=%d wide=%d neg=%d %s" % [stairs["n"], stairs["closed"].size(), stairs["wide"].size(), no_stairs["closed"].size(), str((stairs["closed"] + stairs["wide"]).slice(0, 4))])
+	ok("Large decks: the walker fits on every stair all the way down, and it ends on a floor",
+		(stairs["tight"] as Array).is_empty() and (stairs["footless"] as Array).is_empty(),
+		"tight=%d footless=%d %s" % [stairs["tight"].size(), stairs["footless"].size(), str((stairs["tight"] + stairs["footless"]).slice(0, 4))])
+	for dk: Array in [["Prism Hold", false], ["Northwest Gate", true]]:
+		var dk_p: Dictionary = layout.plat_by_name[dk[0]]
+		var dk_st: Dictionary = MavsRefugeLayout.stair_of(dk_p, float((dk_p["bays"] as Array)[0]["ang"]), 0)
+		var down: Dictionary = await _player_down(mr, dk_p, dk_st, bool(dk[1]))
+		ok("The player's walker %s from the deck of %s down the stair to its first gallery" % ["runs" if dk[1] else "walks", dk[0]],
+			absf(float(down["over"])) < 0.1 and float(down["fall"]) < 2.0,
+			"%.2f m over the gallery (%.1f m below the deck), fastest fall %.1f m/s, %d frames" % [down["over"], float(dk_st["rise"]), down["fall"], down["frames"]])
 
 	# 6. Kinematic CharacterBody3D Walk & Lift Ride Verification (`0` fall-throughs!)
 	var w: CharacterBody3D = mr.get("walker")

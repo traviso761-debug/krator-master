@@ -785,7 +785,7 @@ func _populate_named_citizens_and_households() -> void:
 				var cs_d: Dictionary = interiors.council_seats[ci % interiors.council_seats.size()]
 				social_pos = places.stand(cs_d["pos"], crown_deck)
 			else:
-				# (the next walkway node along that is nobody's; not a stair's foot or a corridor, where many have no floor, nor under a lift)
+				# (the next walkway node along that is nobody's; not a stair's foot or a corridor, where some satellites have no floor, nor under a lift)
 				for k: int in range(nav_cnt):
 					var social_nn: Dictionary = layout.nav_nodes[(ci * 29 + 7 + k) % nav_cnt]
 					social_pos = social_nn["pos"]

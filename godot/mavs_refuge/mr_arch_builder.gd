@@ -234,18 +234,79 @@ func try_interact_lift_or_door(world_pos: Vector3) -> String:
 # ---------------------------------------------------------------------------
 # 1. All 79 Canopy Platforms, Radial Stairs, Lower Galleries/Rooms & Deck Lots
 # ---------------------------------------------------------------------------
+## A level's ring in parts, going round: its `n_seg` sectors, and in a large deck the sectors a stair goes down through cut again at the stair's own edges
+## (`angA`, `angB`), so that the opening is as broad as the stair with its handrails, at whatever angle the stair stands.
+## A part has its borders `a0`, `a1` and those of the sector it is of, `s0`, `s1`.
+static func _ring_parts(p: Dictionary, k: int, n_seg: int) -> Array[Dictionary]:
+	var cuts: Array[float] = []
+	if bool(p.get("main", false)) and k < (p["levels"] as Array).size() - 1:
+		for bv: Variant in p["bays"]:
+			var st: Dictionary = MavsRefugeLayout.stair_of(p, float((bv as Dictionary)["ang"]), k)
+			cuts.append(fposmod(float(st["angA"]), TAU))
+			cuts.append(fposmod(float(st["angB"]), TAU))
+	cuts.sort()
+	var parts: Array[Dictionary] = []
+	for s_i: int in range(n_seg):
+		var s0: float = float(s_i) / float(n_seg) * TAU
+		var s1: float = float(s_i + 1) / float(n_seg) * TAU
+		var a0: float = s0
+		for cut: float in cuts:
+			if cut > a0 + 1e-4 and cut < s1 - 1e-4:
+				parts.append({"a0": a0, "a1": cut, "s0": s0, "s1": s1})
+				a0 = cut
+		parts.append({"a0": a0, "a1": s1, "s0": s0, "s1": s1})
+	return parts
+
+
+## The point of a ring at radius `r` on the border `a` of one of its parts. A cut inside a sector lies on the straight edge between the sector's own borders,
+## so it moves neither the rim with its ropes nor the bands beside it.
+static func _ring_xz(p: Dictionary, pt: Dictionary, r: float, a: float) -> Vector2:
+	var s0: float = pt["s0"]
+	var s1: float = pt["s1"]
+	if a == s0 or a == s1:
+		return MavsRefugeLayout.plat_xz(p, r, a)
+	return MavsRefugeLayout.plat_xz(p, r, s0).lerp(MavsRefugeLayout.plat_xz(p, r, s1), sin(a - s0) / (sin(a - s0) + sin(s1 - a)))
+
+
 static func _sector_in_stairwell(p: Dictionary, k: int, a_mid: float, r_in: float, r_out: float) -> bool:
 	var levels: Array = p["levels"]
 	if k >= levels.size() - 1:
 		return false
+	# (a large deck's ring is cut at the stair's edges: a part lies inside or outside. A satellite's is not: whole sectors go, those whose middle is near enough)
+	var margin: float = 0.0 if bool(p.get("main", false)) else 0.012
 	for bv: Variant in p["bays"]:
 		var st: Dictionary = MavsRefugeLayout.stair_of(p, float((bv as Dictionary)["ang"]), k)
 		var sc: float = 0.5 * (float(st["angA"]) + float(st["angB"]))
-		var half_a: float = 0.5 * absf(float(st["angB"]) - float(st["angA"])) + 0.012
+		var half_a: float = 0.5 * absf(float(st["angB"]) - float(st["angA"])) + margin
 		if MavsRefugeLayout.ang_dist(a_mid, sc) < half_a:
 			if r_out > float(st["rBot"]) + 0.15 and r_in < float(st["rTop"]) - 0.15:
 				return true
 	return false
+
+
+## The landing of the flight that comes down to level `k` of a large deck, over the part `pt` of the ring. All flights of a bay stand under one another, so the foot
+## of one is in the opening over the next: planks level with the floor, from side to side of that opening. They go on to its inner end where that is near;
+## over the long last stairs, which reach further in, they are 1.2 m deep and the opening goes on behind them.
+static func _add_foot_landing(p: Dictionary, k: int, pt: Dictionary, deck_st: SurfaceTool, trim_st: SurfaceTool, col_deck_tris: SurfaceTool) -> void:
+	var y: float = float(((p["levels"] as Array)[k] as Dictionary)["y"])
+	var foot_r: float = float(MavsRefugeLayout.stair_of(p, 0.0, k - 1)["rBot"])
+	var end_r: float = float(MavsRefugeLayout.stair_of(p, 0.0, k)["rBot"])
+	var to_end: bool = foot_r - end_r < 3.2
+	var q: Array[Vector3] = []
+	for r: float in [end_r if to_end else foot_r - 1.2, foot_r + 0.3]:
+		for a: float in [float(pt["a0"]), float(pt["a1"])]:
+			var c2: Vector2 = _ring_xz(p, pt, r, a)
+			q.append(Vector3(c2.x, y, c2.y))
+	var dn := Vector3(0.0, -0.2, 0.0)
+	var out2: Vector2 = MavsRefugeLayout.plat_out_dir(p, 0.5 * (float(pt["s0"]) + float(pt["s1"])))
+	var out3 := Vector3(out2.x, 0.0, out2.y)
+	var uv: Array[Vector2] = [Vector2(0.0, 0.0), Vector2(1.0, 0.0), Vector2(1.0, 0.4), Vector2(0.0, 0.4)]          # (its timber is laid by the metre of the world)
+	for st: SurfaceTool in [deck_st, col_deck_tris]:
+		MavsRefugeTerrainTrees._emit_quad_outward(st, q[0], Vector3.UP, uv[0], q[2], Vector3.UP, uv[1], q[3], Vector3.UP, uv[2], q[1], Vector3.UP, uv[3])
+	MavsRefugeTerrainTrees._emit_quad_outward(trim_st, q[0] + dn, Vector3.DOWN, uv[0], q[1] + dn, Vector3.DOWN, uv[1], q[3] + dn, Vector3.DOWN, uv[2], q[2] + dn, Vector3.DOWN, uv[3])
+	MavsRefugeTerrainTrees._emit_quad_outward(trim_st, q[2] + dn, out3, uv[0], q[3] + dn, out3, uv[1], q[3], out3, uv[2], q[2], out3, uv[3])
+	if not to_end:
+		MavsRefugeTerrainTrees._emit_quad_outward(trim_st, q[0] + dn, -out3, uv[0], q[1] + dn, -out3, uv[1], q[1], -out3, uv[2], q[0], -out3, uv[3])
 
 
 func _build_platforms_stairs_and_rooms(
@@ -341,12 +402,19 @@ func _build_platforms_stairs_and_rooms(
 				var gp_r: float = clampf(float((p["gatePassage"] as Dictionary)["r0"]) + 5.8, r_in + 1.0, r_out - 1.0)
 				r_bands = [r_in, gp_r, r_out]
 
-			for s_i: int in range(n_seg):
-				var a0: float = float(s_i) / float(n_seg) * TAU
-				var a1: float = float(s_i + 1) / float(n_seg) * TAU
+			# The slab, part by part of its ring
+			var parts: Array[Dictionary] = _ring_parts(p, k, n_seg)
+			for pt_i: int in range(parts.size()):
+				var pt: Dictionary = parts[pt_i]
+				var pt_prev: Dictionary = parts[pt_i - 1]
+				var pt_next: Dictionary = parts[(pt_i + 1) % parts.size()]
+				var a0: float = pt["a0"]
+				var a1: float = pt["a1"]
 				var a_mid: float = 0.5 * (a0 + a1)
-				var prev_a_mid: float = (float((s_i - 1 + n_seg) % n_seg) + 0.5) / float(n_seg) * TAU
-				var next_a_mid: float = (float((s_i + 1) % n_seg) + 0.5) / float(n_seg) * TAU
+				var prev_a_mid: float = 0.5 * (float(pt_prev["a0"]) + float(pt_prev["a1"]))
+				var next_a_mid: float = 0.5 * (float(pt_next["a0"]) + float(pt_next["a1"]))
+				var out_sec2: Vector2 = MavsRefugeLayout.plat_out_dir(p, 0.5 * (float(pt["s0"]) + float(pt["s1"])))
+				var out_sec3 := Vector3(out_sec2.x, 0.0, out_sec2.y)
 
 				for bi_r: int in range(r_bands.size() - 1):
 					var rb0: float = r_bands[bi_r]
@@ -357,13 +425,17 @@ func _build_platforms_stairs_and_rooms(
 					if str(p["kind"]) == "gate" and k == levels.size() - 1 and bi_r == 0 and p.has("gatePassage"):
 						if MavsRefugeLayout.ang_dist(a_mid, float((p["gatePassage"] as Dictionary)["ang"])) < 0.36:
 							in_gate_spiral_cut = true
-					if in_gate_spiral_cut or _sector_in_stairwell(p, k, a_mid, rb0, rb1):
+					if in_gate_spiral_cut:
+						continue
+					if _sector_in_stairwell(p, k, a_mid, rb0, rb1):
+						if is_main and k >= 1:
+							_add_foot_landing(p, k, pt, deck_st, trim_st, col_deck_tris)
 						continue
 
-					var p00_2: Vector2 = MavsRefugeLayout.plat_xz(p, rb0, a0)
-					var p10_2: Vector2 = MavsRefugeLayout.plat_xz(p, rb1, a0)
-					var p11_2: Vector2 = MavsRefugeLayout.plat_xz(p, rb1, a1)
-					var p01_2: Vector2 = MavsRefugeLayout.plat_xz(p, rb0, a1)
+					var p00_2: Vector2 = _ring_xz(p, pt, rb0, a0)
+					var p10_2: Vector2 = _ring_xz(p, pt, rb1, a0)
+					var p11_2: Vector2 = _ring_xz(p, pt, rb1, a1)
+					var p01_2: Vector2 = _ring_xz(p, pt, rb0, a1)
 
 					var t00 := Vector3(p00_2.x, y_top, p00_2.y)
 					var t10 := Vector3(p10_2.x, y_top, p10_2.y)
@@ -397,8 +469,6 @@ func _build_platforms_stairs_and_rooms(
 					)
 
 					# Seal vertical slab edge fascias at `r_in` and around stairwell cutouts so `cull_back` slabs never look paper-thin or transparent!
-					var out_sec2: Vector2 = MavsRefugeLayout.plat_out_dir(p, a_mid)
-					var out_sec3 := Vector3(out_sec2.x, 0.0, out_sec2.y)
 					if bi_r == 0 or _sector_in_stairwell(p, k, a_mid, r_bands[bi_r - 1], rb0):
 						MavsRefugeTerrainTrees._emit_quad_outward(
 							trim_st, b00, -out_sec3, Vector2(0.0, 0.0), b01, -out_sec3, Vector2(1.0, 0.0), t01, -out_sec3, Vector2(1.0, 0.4), t00, -out_sec3, Vector2(0.0, 0.4)
@@ -417,6 +487,24 @@ func _build_platforms_stairs_and_rooms(
 						MavsRefugeTerrainTrees._emit_quad_outward(
 							trim_st, b01, n_a1, Vector2(0.0, 0.0), b11, n_a1, Vector2(1.0, 0.0), t11, n_a1, Vector2(1.0, 0.4), t01, n_a1, Vector2(0.0, 0.4)
 						)
+
+				# Outer rim fascia
+				var rim_a: Vector2 = _ring_xz(p, pt, r_out, a0)
+				var rim_b: Vector2 = _ring_xz(p, pt, r_out, a1)
+				MavsRefugeTerrainTrees._emit_quad_outward(
+					trim_st,
+					Vector3(rim_a.x, y_bot, rim_a.y), out_sec3, Vector2(0.0, 0.0),
+					Vector3(rim_b.x, y_bot, rim_b.y), out_sec3, Vector2(1.0, 0.0),
+					Vector3(rim_b.x, y_top, rim_b.y), out_sec3, Vector2(1.0, 0.4),
+					Vector3(rim_a.x, y_top, rim_a.y), out_sec3, Vector2(0.0, 0.4),
+					Vector2(0.0, -1.0), Vector2(0.0, -1.0), Vector2(0.0, 1.0), Vector2(0.0, 1.0)
+				)
+
+			# What stands on the ring, sector by sector
+			for s_i: int in range(n_seg):
+				var a0: float = float(s_i) / float(n_seg) * TAU
+				var a1: float = float(s_i + 1) / float(n_seg) * TAU
+				var a_mid: float = 0.5 * (a0 + a1)
 
 				# Close stepped ceiling shelf `[r_in .. prev_rin]` at `y_top + lv["H"]` on `k >= 2` so stepped inner walls have zero sky/ceiling gap!
 				if k >= 2 and prev_rin > r_in + 0.25 and str(lv["kind"]) not in ["roost", "hangar"]:
@@ -440,21 +528,13 @@ func _build_platforms_stairs_and_rooms(
 						Vector3(cs01_2.x, y_ceil + 0.16, cs01_2.y), Vector3.UP, cs01_2 * 0.25
 					)
 
-				# Outer rim fascia & perimeter safety posts/ropes (skipping bridgeheads, lift landings & roost bays!)
+				# Perimeter safety posts/ropes (skipping bridgeheads, lift landings & roost bays!)
 				var rim0_2: Vector2 = MavsRefugeLayout.plat_xz(p, r_out, a0)
 				var rim1_2: Vector2 = MavsRefugeLayout.plat_xz(p, r_out, a1)
 				var out_n2: Vector2 = MavsRefugeLayout.plat_out_dir(p, a_mid)
 				var out_n3 := Vector3(out_n2.x, 0.0, out_n2.y)
 				# (nobody stands at the rim, in its ropes and posts and the columns behind them)
 				interiors.places.block(Vector3(rim0_2.x + rim1_2.x, y_top * 2.0, rim0_2.y + rim1_2.y) * 0.5 - out_n3 * 0.2, -(rim1_2 - rim0_2).angle(), Vector3(rim0_2.distance_to(rim1_2), 1.8, 0.4))
-				MavsRefugeTerrainTrees._emit_quad_outward(
-					trim_st,
-					Vector3(rim0_2.x, y_bot, rim0_2.y), out_n3, Vector2(0.0, 0.0),
-					Vector3(rim1_2.x, y_bot, rim1_2.y), out_n3, Vector2(1.0, 0.0),
-					Vector3(rim1_2.x, y_top, rim1_2.y), out_n3, Vector2(1.0, 0.4),
-					Vector3(rim0_2.x, y_top, rim0_2.y), out_n3, Vector2(0.0, 0.4),
-					Vector2(0.0, -1.0), Vector2(0.0, -1.0), Vector2(0.0, 1.0), Vector2(0.0, 1.0)
-				)
 
 				var is_roost_lvl: bool = str(lv["kind"]) in ["roost", "hangar"]
 				var open_rim: bool = is_roost_lvl
