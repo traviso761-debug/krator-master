@@ -57,7 +57,15 @@ area you are about to change.
   triangle shears as the muscles grow. All the parts of a back piece on one joint now ride the back as one body
   (`_eval_back_ride_deltas` in `garments/core.py`): upright, tipping only forward and back with its slope. Pieces built
   before then, and git ignores them all, need `python godot/tools/godot_native_garments/refresh_back_shapes.py` once in
-  each checkout (`--check` counts the ones still behind). Test: `tools/tests/test_back_pieces_upright.py`.
+  each checkout (`--check` counts the ones still behind). Test: `tools/tests/test_back_pieces.py`.
+- **A basket's wall comes out through its lid, an arrow stands beside its quiver, or a lid is black** (back pieces,
+  2026-12-25) → two rules of `assemble_garment`. `Rule D_back` slid each small part of a pack onto the nearest *corner* of
+  another part, though a lid stands 4 mm off its basket and only their corners are 2 cm apart; and which way a closed part
+  faces went by a vote against the skin, a toss-up for what stands off the back, so one in five faced in and Godot drew it
+  as a lining. Now only a part that floats is pulled in, surface to surface (`_seat_small_parts`; the compiler's own
+  `[seat]` step asks the same of a back piece), a hoop named `..._band` goes where its tank goes (`_pack_parts`), and a
+  closed part faces out by the space it holds (`_space_held`). Pieces built before then: the same refresh command, which
+  reads the way back from `back_part_moves.json`. Same test.
 
 ## 3. Clothing fit and clipping
 

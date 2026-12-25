@@ -1,13 +1,23 @@
 #!/usr/bin/env python3
-"""Give the back pieces that are already built the body shapes of today's rule, without rebuilding them.
+"""Bring the back pieces that are already built up to today's rules, without rebuilding them.
 
-The rigid parts of a back piece (a basket, its lid, the arrows of a quiver) ride the back as one body and never lean or
-turn to a side (`_eval_back_ride_deltas` in core/charactermodels/tools/garments/core.py). A piece built before
-2026-12-25 still holds the old shapes in its `.gshapes.bin`. Rebuilding it means running its culture's whole builder;
-this rewrites its rigid parts' shapes from the finished piece. A rigid part is one that hangs whole from one joint and
-that every shape in the old file moves as one stiff body. Straps, capes and cloth keep their shapes byte for byte, and
-the `.glb` is only read. The pieces can be hard links shared by several worktrees, so a new file replaces the old one
-and is never written into it.
+Rebuilding a back piece means running its culture's whole builder. This puts three things right in the finished files
+of a piece built before 2026-12-25:
+
+  1. Where its small parts lie. The assembler used to slide a basket's lid, a quiver's rim or an arrow onto the nearest
+     corner of another part, so a basket's wall came out through its lid (`_seat_small_parts` in
+     core/charactermodels/tools/garments/core.py leaves them where their builder put them). `back_part_moves.json` says
+     for each piece, and for each way its builders make it, which vertices slid and the way back. It was made by
+     assembling every back piece under both rules (its "about"). Only those vertices of the `.glb` move; a piece that is
+     built another way keeps its small parts where they are, and is named if one of them has slid.
+  2. Which way its closed parts face. One in five faced in, and Godot draws what faces in as a dark lining: the lid came
+     out black (`_space_held`, same file). Their triangles, normals and tangents are turned round.
+  3. Its body shapes, in its `.gshapes.bin`. The rigid parts of a back piece ride the back as one body and never lean or
+     turn to a side (`_eval_back_ride_deltas`, same file). A rigid part is one that hangs whole from one joint and that
+     every shape in the old file moves as one stiff body. Straps, capes and cloth keep their shapes byte for byte.
+
+The pieces can be hard links shared by several worktrees, so a new file replaces the old one and is never written into
+it: run this once in every worktree. A second run changes nothing.
 
     python godot/tools/godot_native_garments/refresh_back_shapes.py [--check] [--body mpfb_male] [--only isl2_]
                                                                     [--data <godot/data>] [--workers 4]
@@ -28,6 +38,7 @@ from typing import Any, Dict, List, Optional, Tuple
 import numpy as np
 from scipy.sparse import coo_matrix
 from scipy.sparse.csgraph import connected_components
+from scipy.spatial import cKDTree
 
 HERE = Path(__file__).resolve().parent
 REPO_ROOT = HERE.parents[2]
@@ -39,9 +50,90 @@ for d in (HERE, CHAR_TOOLS):
 import glbio
 from refresh_base_cover import merged_items, read_gsh
 
+MOVES_LIST = HERE / "back_part_moves.json"
+NEAR = 1e-3         # metres: a small part lies where the list has it when it is this close
 STIFF = 3e-4        # metres: a part that keeps its shape this closely under every body shape is rigid
 BEHIND = 5e-4       # metres: a rigid part further than this from today's rule is behind it
-MOVES = 2e-4        # metres: a body shape that moves nothing further than this is left out (make_mpfb.godot_shapes)
+LEAST = 2e-4        # metres: a body shape that moves nothing further than this is left out (make_mpfb.godot_shapes)
+
+
+def grids(P: np.ndarray, T: np.ndarray) -> np.ndarray:
+    """which part each vertex is of: a part is one grid, and its triangles hold together"""
+    e = np.concatenate([T[:, [0, 1]], T[:, [1, 2]]])
+    return connected_components(coo_matrix((np.ones(len(e)), (e[:, 0], e[:, 1])), shape=(len(P), len(P))), directed=False)[1]
+
+
+def slid_parts(P: np.ndarray, builds: List[Dict[str, Any]]) -> Optional[List[Tuple[int, int, np.ndarray]]]:
+    """the parts that still lie where the old assembler slid them: (first vertex, end, the way back); None when the piece
+    is built like none of `builds`. A part's place is its middle, seen from the middle of the one part the list measures
+    from, which nothing moved."""
+    for built in builds:
+        if len(P) != built["n"]:
+            continue
+        first, end = built["pack"]
+        home = P[first:end].astype(np.float64).mean(axis=0)
+        out: List[Tuple[int, int, np.ndarray]] = []
+        alike = True
+        for a, b, *at in built["parts"]:
+            here = P[a:b].astype(np.float64).mean(axis=0) - home
+            slid, back = np.array(at[:3]), np.array(at[3:])
+            off, done = float(np.linalg.norm(here - slid)), float(np.linalg.norm(here - slid - back))
+            alike = alike and min(off, done) <= NEAR
+            if off < done:
+                out.append((a, b, back))
+        if alike:
+            return out
+    return None
+
+
+def has_slid(P: np.ndarray, T: np.ndarray, part: np.ndarray) -> bool:
+    """does a small part lie where the old assembler slid it: one of its corners exactly 1.5 mm from another part's"""
+    used = np.unique(T)
+    count = np.bincount(part[used])
+    for k in np.nonzero(count)[0]:
+        ix, rest = used[part[used] == k], used[part[used] != k]
+        if k == count.argmax() or np.ptp(P[ix], axis=0).max() > 0.241:
+            continue
+        for i, near in zip(ix, cKDTree(P[rest]).query_ball_point(P[ix], 0.00151)):
+            if near and np.abs(np.linalg.norm(P[rest[near]].astype(np.float64) - P[i], axis=1) - 0.0015).min() < 1e-5:
+                return True
+    return False
+
+
+def inside_out(P: np.ndarray, UV: np.ndarray, T: np.ndarray, part: np.ndarray, gcore: Any) -> List[int]:
+    """the closed parts whose triangles face in. A closed part is a grid whose every row ends where it began."""
+    out = []
+    for k in np.unique(part[T[:, 0]]):
+        ix = np.nonzero(part == k)[0]
+        ix = ix[np.lexsort((UV[ix, 0], UV[ix, 1]))]
+        first = np.nonzero(np.diff(UV[ix, 1], prepend=-1.0))[0]
+        last = np.append(first[1:], len(ix)) - 1
+        wide = (np.maximum.reduceat(P[ix], first) - np.minimum.reduceat(P[ix], first)).max(axis=1) > 1e-5
+        ends = np.abs(P[ix[first]] - P[ix[last]]).max(axis=1)
+        if wide.any() and (ends[wide] < 1e-6).all():
+            at = np.sort(ix)
+            if gcore._space_held(P[at], np.searchsorted(at, T[part[T[:, 0]] == k])) < 0:
+                out.append(int(k))
+    return out
+
+
+def with_data(j: Dict[str, Any], b: bytes, new: Dict[int, np.ndarray]) -> bytes:
+    """the .glb again, with new numbers for some of its accessors"""
+    b = bytearray(b)
+    for i, A in new.items():
+        a = j["accessors"][i]
+        v = j["bufferViews"][a["bufferView"]]
+        data = A.astype(glbio.CT[a["componentType"]]).tobytes()
+        if "byteStride" in v or a.get("normalized") or len(data) != a["count"] * glbio.NC[a["type"]] * np.dtype(glbio.CT[a["componentType"]]).itemsize:
+            raise ValueError("it does not store its mesh as plain numbers")
+        o = v.get("byteOffset", 0) + a.get("byteOffset", 0)
+        b[o:o + len(data)] = data
+        if "min" in a:
+            A = A.reshape(a["count"], -1)
+            a["min"], a["max"] = A.min(axis=0).tolist(), A.max(axis=0).tolist()
+    js = json.dumps(j, separators=(",", ":")).encode()
+    js += b" " * ((-len(js)) % 4)
+    return struct.pack("<4sII", b"glTF", 2, 28 + len(js) + len(b)) + struct.pack("<I4s", len(js), b"JSON") + js + struct.pack("<I4s", len(b), b"BIN\0") + bytes(b)
 
 
 def stiff_fit(P: np.ndarray, Q: np.ndarray) -> Tuple[np.ndarray, float]:
@@ -61,11 +153,9 @@ def write_shapes(head: Dict[str, Any], arrays: List[np.ndarray]) -> bytes:
     return b"GSH1" + struct.pack("<I", len(js)) + js + b"".join(a.tobytes() for a in arrays)
 
 
-def rigid_parts(P: np.ndarray, T: np.ndarray, J: np.ndarray, W: np.ndarray, names: List[str], pos: np.ndarray) -> Dict[int, np.ndarray]:
+def rigid_parts(P: np.ndarray, part: np.ndarray, J: np.ndarray, W: np.ndarray, names: List[str], pos: np.ndarray) -> Dict[int, np.ndarray]:
     """the vertices of the rigid parts, by the joint they hang from"""
     n = len(P)
-    e = np.concatenate([T[:, [0, 1]], T[:, [1, 2]]])
-    _, part = connected_components(coo_matrix((np.ones(len(e)), (e[:, 0], e[:, 1])), shape=(n, n)), directed=False)
     top = W.argmax(axis=1)
     joint = J[np.arange(n), top].astype(int)
     whole = W[np.arange(n), top] >= 0.99 * W.sum(axis=1)
@@ -80,14 +170,16 @@ def rigid_parts(P: np.ndarray, T: np.ndarray, J: np.ndarray, W: np.ndarray, name
     return {jn: np.concatenate(v) for jn, v in out.items()}
 
 
-def refreshed(glb: Path, gcore: Any) -> Tuple[str, float, Optional[bytes]]:
-    """(what is the case, how far the worst rigid vertex was from the rule in metres, the new shapes file)"""
+def refreshed(glb: Path, gcore: Any, builds: Optional[List[Dict[str, Any]]] = None, unseen: bool = False) -> Tuple[Dict[str, Any], Optional[bytes], Optional[bytes]]:
+    """(what was behind in a piece, its new .glb, its new shapes file); None for a file that is right as it is. `builds`:
+    what the list of moves has of it. `unseen`: it could not be built when the list was made, so nothing is known of its
+    small parts"""
     j, b = glbio.read_glb(glb.read_bytes())
     head, blob = read_gsh(glb.with_name(glb.stem + ".gshapes.bin"))
     prims = [p for m in j["meshes"] for p in m["primitives"]]
     surfs = [s for m in head["meshes"].values() for s in m["surfaces"]]
     if len(prims) != 1 or len(surfs) != 1 or not head.get("whole") or "skins" not in j or surfs[0].get("keep") is not None:
-        return "other", 0.0, None
+        return {"other": True}, None, None
     at, sf, mesh = prims[0]["attributes"], surfs[0], next(iter(head["meshes"].values()))
     P = glbio.accessor(j, b, at["POSITION"]).astype(np.float32)
     N = glbio.accessor(j, b, at["NORMAL"]).astype(np.float32)
@@ -96,54 +188,81 @@ def refreshed(glb: Path, gcore: Any) -> Tuple[str, float, Optional[bytes]]:
     T = glbio.accessor(j, b, prims[0]["indices"]).reshape(-1, 3).astype(int)
     J, W = glbio.accessor(j, b, at["JOINTS_0"]), glbio.accessor(j, b, at["WEIGHTS_0"]).astype(np.float64)
     names = [j["nodes"][k].get("name", "") for k in j["skins"][0]["joints"]]
+    part = grids(P, T)
 
     def arrays(key: str) -> np.ndarray:
         return np.stack([np.frombuffer(blob, "<f4", 3 * len(P), o).reshape(-1, 3) for o in sf[key]]) if sf[key] else np.zeros((0, len(P), 3), np.float32)
 
     old_pos, old_nrm = arrays("pos"), arrays("nrm")
-    rides = rigid_parts(P, T, J, W, names, old_pos)
-    if not rides:
-        return "nothing rigid", 0.0, None
+    was: Dict[str, Any] = {}
+    new: Dict[int, np.ndarray] = {}
+    slid = slid_parts(P, builds) if builds else []
+    if slid:
+        was["slid"], new[at["POSITION"]] = len(slid), P
+        for first, end, back in slid:
+            P[first:end] += back.astype(np.float32)
+            old_pos[:, first:end] += back.astype(np.float32)
+    if (unseen or slid is None) and has_slid(P, T, part):
+        was["rebuild"] = True
+    turn = inside_out(P, glbio.accessor(j, b, at["TEXCOORD_0"]), T, part, gcore)
+    if turn:
+        was["inside out"] = len(turn)
+        T = np.where(np.isin(part[T[:, 0]], turn)[:, None], T[:, [0, 2, 1]], T)
+        N[np.isin(part, turn)] *= -1
+        new[prims[0]["indices"]], new[at["NORMAL"]] = T, N
+        if "TANGENT" in at:
+            new[at["TANGENT"]] = glbio.accessor(j, b, at["TANGENT"]).copy()
+            new[at["TANGENT"]][np.isin(part, turn), 3] *= -1
+    # a part's shading under a body shape looks the way it does on the piece itself
+    away = np.stack([np.bincount(part, (nr * N).sum(axis=1)) < 0 for nr in old_nrm]) if len(old_nrm) else np.zeros((0, part.max() + 1), bool)
+    old_nrm[away[:, part]] *= -1
     n_t = gcore.BASE_MORPH_D.shape[0]
     pos, nrm = np.repeat(P[None], n_t, 0), np.repeat(N[None], n_t, 0)
     pos[mesh["shapes"]], nrm[mesh["shapes"]] = old_pos, old_nrm
-    was = pos.copy()
-    for ix in rides.values():
+    then = pos.copy()
+    for ix in rigid_parts(P, part, J, W, names, old_pos).values():
         pos[:, ix] = P[ix] + gcore._eval_back_ride_deltas(P[ix])
         nrm[:, ix] = np.einsum("tij,mj->tmi", stiff_fit(P[ix].astype(np.float64), pos[:, ix].astype(np.float64))[0], N[ix])
-    off = float(np.abs(pos - was).max())
-    if off <= BEHIND:
-        return "already right", off, None
-    keep = np.nonzero(np.abs(pos - P).max(axis=(1, 2)) > MOVES)[0]
+    off = float(np.abs(pos - then).max())
+    if off > BEHIND:
+        was["off"] = off
+    glb_data = with_data(j, b, new) if new else None
+    if not ("slid" in was or "off" in was or away.any()):
+        return was, glb_data, None
+    keep = np.nonzero(np.abs(pos - P).max(axis=(1, 2)) > LEAST)[0]
     size = 12 * len(P)
     mesh["shapes"] = [int(t) for t in keep]
     sf["pos"] = [size * k for k in range(len(keep))]
     sf["nrm"] = [size * (len(keep) + k) for k in range(len(keep))]
-    return "refreshed", off, write_shapes(head, [pos[keep], nrm[keep]])
+    return was, glb_data, write_shapes(head, [pos[keep], nrm[keep]])
 
 
-def refresh(glb: Path, gcore: Any, check: bool = False) -> Tuple[str, float]:
-    what, off, data = refreshed(glb, gcore)
-    if data is not None and not check:
-        dst = glb.with_name(glb.stem + ".gshapes.bin")
-        tmp = dst.with_name(dst.name + ".tmp")
-        tmp.write_bytes(data)
+def refresh(glb: Path, gcore: Any, builds: Optional[List[Dict[str, Any]]] = None, unseen: bool = False, check: bool = False) -> Dict[str, Any]:
+    was, *data = refreshed(glb, gcore, builds, unseen)
+    files = [(dst, dst.with_name(dst.name + ".tmp"), d) for dst, d in zip((glb, glb.with_name(glb.stem + ".gshapes.bin")), data) if d is not None and not check]
+    for _, tmp, d in files:
+        tmp.write_bytes(d)
+    for dst, tmp, _ in files:
         os.replace(tmp, dst)
-    return what, off
+    if any(d is not None for d in data):
+        was["behind"] = True
+    return was
 
 
-def work(job: Tuple[str, List[str], bool]) -> List[Tuple[str, str, float]]:
+def work(job: Tuple[str, List[str], bool]) -> List[Tuple[str, Dict[str, Any]]]:
     body, glbs, check = job
     from garments import core as gcore
 
     gcore.set_body(body)
+    listed = json.loads(MOVES_LIST.read_text(encoding="utf-8"))
+    moves, unseen = listed["moves"].get(body, {}), set(listed["unseen"].get(body, []))
     out = []
     for glb in map(Path, glbs):
         try:
-            what, off = refresh(glb, gcore, check)
+            was = refresh(glb, gcore, moves.get(glb.stem), glb.stem in unseen, check)
         except Exception as e:
-            what, off = f"failed: {type(e).__name__}: {e}", 0.0
-        out.append((glb.stem, what, off))
+            was = {"failed": f"{type(e).__name__}: {e}"}
+        out.append((glb.stem, was))
     return out
 
 
@@ -169,16 +288,19 @@ def main(argv: Optional[List[str]] = None) -> int:
         rows = []
         if jobs:
             with ProcessPoolExecutor(max_workers=len(jobs)) as pool:
-                rows = sorted(r for part in pool.map(work, jobs) for r in part)
-        n = Counter(what.split(":")[0] for _, what, _ in rows)
-        worst = max((off for _, what, off in rows if what == "refreshed"), default=0.0)
-        print(f"{body}: {len(ids)} back pieces; {n['refreshed']} {'behind' if opt.check else 'refreshed'}"
-              f"{f' (a rigid part was up to {worst * 100:.1f} cm off)' if worst else ''}, {n['already right']} already right, "
-              f"{n['nothing rigid']} with no rigid part, {n['other']} made another way, {len(ids) - len(here)} not on this machine, {n['failed']} failed")
-        for name, what, _ in rows:
-            if what.startswith("failed"):
-                print(f"  {name}: {what}")
-        bad += n["failed"] + (n["refreshed"] if opt.check else 0)
+                rows = sorted((r for part in pool.map(work, jobs) for r in part), key=lambda r: r[0])
+        n = Counter(k for _, was in rows for k in was)
+        worst = max((was.get("off", 0.0) for _, was in rows), default=0.0)
+        print(f"{body}: {len(ids)} back pieces, {len(ids) - len(here)} of them not on this machine; {n['behind']} {'behind' if opt.check else 'refreshed'}"
+              f" ({n['slid']} had small parts out of place, {n['inside out']} had parts inside out, {n['off']} had shapes up to {worst * 100:.1f} cm off), "
+              f"{len(rows) - n['behind'] - n['other'] - n['failed']} already right, {n['other']} made another way, {n['failed']} failed")
+        for name, was in rows:
+            if "failed" in was:
+                print(f"  {name}: failed: {was['failed']}")
+        again = [name for name, was in rows if "rebuild" in was]
+        if again:
+            print(f"  {len(again)} have small parts out of place that {MOVES_LIST.name} does not know; only their own builders can put them right: " + ", ".join(again))
+        bad += n["failed"] + (n["behind"] if opt.check else 0)
     return 1 if bad else 0
 
 
