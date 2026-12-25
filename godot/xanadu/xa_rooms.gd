@@ -159,6 +159,7 @@ static func _rect_of(poly: PackedVector2Array) -> Rect2:
 
 
 ## Shared Shape3D template per `(key, v)` prototype so 2,000+ mounted houses reuse ~3,000 Shape3D RIDs instead of overflowing 65,536
+const SHAPE_COST := 65536   # one shape as the limiter counts it: about 250 a frame
 static func _proto_shapes(key: String, v: int) -> Dictionary:
 	var ck := "%s#%d" % [key, v]
 	_mutex.lock()
@@ -241,6 +242,8 @@ static func _proto_shapes(key: String, v: int) -> Dictionary:
 	_mutex.lock()
 	_shape_cache[ck] = built
 	_mutex.unlock()
+	# a worker's shapes are set up on the main thread at the next physics step: a slice of them a frame (the upload limiter's)
+	KratorCook.upload_throttle(entries.size() * SHAPE_COST)
 	return built
 
 

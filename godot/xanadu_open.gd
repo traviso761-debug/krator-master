@@ -1707,7 +1707,7 @@ func _process(dt: float) -> void:
 		var lt_busy := lake_towns != null and bool(lake_towns.call("is_busy"))
 		var ph_busy := pher_mount != null and int(pher_mount.get("_task")) >= 0
 		var tb_busy := thalaba_mount != null and int(thalaba_mount.get("_task")) >= 0
-		var er_busy := erehwon_mount != null and int(erehwon_mount.get("_task")) >= 0
+		var er_busy := erehwon_mount != null and bool(erehwon_mount.call("is_busy"))
 		var ci_busy := caves_of_ice_mount != null and int(caves_of_ice_mount.get("_task")) >= 0
 		var ss_busy := south_sites_mount != null and int(south_sites_mount.get("_task")) >= 0
 		var tt_busy := twins_tubes_mount != null and bool(twins_tubes_mount.call("is_busy"))
@@ -1722,7 +1722,7 @@ func _process(dt: float) -> void:
 			lw_busy = int(lightwall_mount.get("_task")) >= 0
 		if erehwon_mount != null and not lt_busy and not ph_busy and not tb_busy and not ci_busy and not ss_busy and not tt_busy and not lw_busy and not qb_busy and not gh_busy and not ks_busy and not ld_busy and not lv_busy:
 			erehwon_mount.call("update", cam.global_position)
-			er_busy = int(erehwon_mount.get("_task")) >= 0
+			er_busy = bool(erehwon_mount.call("is_busy"))
 		if caves_of_ice_mount != null and not lt_busy and not ph_busy and not tb_busy and not er_busy and not ss_busy and not tt_busy and not lw_busy and not qb_busy and not gh_busy and not ks_busy and not ld_busy and not lv_busy:
 			caves_of_ice_mount.call("update", cam.global_position)
 			ci_busy = int(caves_of_ice_mount.get("_task")) >= 0

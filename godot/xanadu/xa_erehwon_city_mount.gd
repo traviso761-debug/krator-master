@@ -11,6 +11,7 @@ extends RefCounted
 
 const KWorkers := preload("res://krator/kworkers.gd")
 const XaErehwonCityTown := preload("res://xanadu/xa_erehwon_city_town.gd")
+const XsLakeTownsMount := preload("res://xsphere/xs_lake_towns_mount.gd")
 
 const LAID_PATH := "res://data/erehwon-city/town-laid.json"
 const GROUND_META_PATH := "res://data/erehwon-city/town-ground.json"
@@ -44,6 +45,7 @@ var _task := -1
 var _warm_failed := false
 var _failed := false
 var _job: Dictionary = {}
+var _stage: Dictionary = {}   # THE STAGED ADD, the city half in: {node, q, i, job, frames, max_us, t0}
 
 
 func setup(p_region: RefCounted, p_holder: Node3D, table: Array) -> bool:
@@ -254,6 +256,13 @@ func update(cam_global: Vector3) -> void:
 	if holder == null or not holder.is_inside_tree() or laid.is_empty():
 		return
 	var d := distance_to(cam_global)
+	if not _stage.is_empty():
+		if d > drop_r:
+			_stage_cancel()
+			stats["dropped"] += 1
+		else:
+			_stage_step(XsLakeTownsMount.STAGE_MS)
+		return
 	if node != null and d > drop_r:
 		if _task >= 0:
 			KWorkers.join(_task)
@@ -270,6 +279,8 @@ func update(cam_global: Vector3) -> void:
 		KWorkers.join(_task)
 		_task = -1
 		_finish()
+		if not _stage.is_empty():
+			return
 	if not auto or node != null or _failed:
 		return
 	if _city == null and not _warm_failed and d < maxf(mount_r * WARM_K, warm_r):
@@ -278,16 +289,27 @@ func update(cam_global: Vector3) -> void:
 		return
 	if d < mount_r:
 		_job = _new_build_job()
+		_job["staged"] = true
 		_task = KWorkers.track(WorkerThreadPool.add_task(_build_worker.bind(_job), false, "erehwon city"), "erehwon city")
 
 
+## building on its worker, or still being added over frames
+func is_busy() -> bool:
+	return _task >= 0 or not _stage.is_empty()
+
+
+## at once, in this frame (a shot's jump, a test)
 func mount_now() -> void:
+	if not _stage.is_empty():
+		_stage_step(-1.0)
 	if holder == null or laid.is_empty() or node != null:
 		return
 	if _task >= 0:
 		KWorkers.join(_task)
 		_task = -1
 		_finish()
+		if not _stage.is_empty():
+			_stage_step(-1.0)
 		if node != null:
 			return
 	if _city == null:
@@ -323,6 +345,11 @@ func _build_worker(J: Dictionary) -> void:
 	if _city == null:
 		_city = T.new_city()
 	T.build(J["node"] as Node3D, _city, Callable(self, "height_in_town_frame"))
+	# the staged add's queue, made here off the main thread (the city is not in the tree yet)
+	if bool(J.get("staged", false)):
+		var q: Array = []
+		XsLakeTownsMount._strip(J["node"] as Node, q)
+		J["q"] = q
 	J["town"] = T
 
 
@@ -344,11 +371,58 @@ func _finish() -> void:
 		push_warning("xa_erehwon_city_mount: Erehwon City did not build")
 		_job = {}
 		return
-	node = _job["node"] as Node3D
-	town = _job["town"] as RefCounted
-	XaErehwonCityTown.add_lamp_lights(node, laid, Callable(self, "height_in_town_frame"), 28)
-	holder.add_child(node)
-	stats["mounted"] += 1
-	stats["build_ms"] = Time.get_ticks_msec() - int(_job["t0"])
-	stats["town"] = (town.get("stats") as Dictionary).duplicate()
+	var nd := _job["node"] as Node3D
+	XaErehwonCityTown.add_lamp_lights(nd, laid, Callable(self, "height_in_town_frame"), 28)
+	if _job.has("q"):
+		# THE STAGED ADD (2026-12-24, as the lake towns': xs_lake_towns_mount.gd): the city whole in one frame held it, and the
+		# first draws after it, 0.7 to 1.7 s each. Its parts come in a few milliseconds a frame, its walls' shapes a cell at a time
+		_stage = {"node": nd, "q": _job["q"], "i": 0, "job": _job, "frames": 0, "max_us": 0, "t0": Time.get_ticks_msec()}
+		_job = {}
+		holder.add_child(nd)
+		_stage_step(XsLakeTownsMount.STAGE_MS)
+		return
+	holder.add_child(nd)
+	_mounted(nd, _job)
 	_job = {}
+
+
+## the whole city stands: it counts as mounted
+func _mounted(nd: Node3D, J: Dictionary) -> void:
+	node = nd
+	town = J["town"] as RefCounted
+	stats["mounted"] += 1
+	stats["build_ms"] = Time.get_ticks_msec() - int(J["t0"])
+	stats["town"] = (town.get("stats") as Dictionary).duplicate()
+
+
+## parts added until `budget_ms` of this frame is spent (< 0: all of them)
+func _stage_step(budget_ms: float) -> void:
+	var q: Array = _stage["q"]
+	var i := int(_stage["i"])
+	var t0 := Time.get_ticks_usec()
+	while i < q.size():
+		var u: Array = q[i]
+		i += 1
+		(u[0] as Node).add_child(u[1] as Node)
+		if budget_ms >= 0.0 and Time.get_ticks_usec() - t0 > int(budget_ms * 1000.0):
+			break
+	_stage["i"] = i
+	_stage["frames"] = int(_stage["frames"]) + 1
+	_stage["max_us"] = maxi(int(_stage["max_us"]), Time.get_ticks_usec() - t0)
+	if i < q.size():
+		return
+	stats["stage"] = {"parts": q.size(), "frames": int(_stage["frames"]), "max_ms": snappedf(int(_stage["max_us"]) / 1000.0, 0.1),
+		"ms": Time.get_ticks_msec() - int(_stage["t0"])}
+	_mounted(_stage["node"] as Node3D, _stage["job"])
+	_stage = {}
+
+
+## the city dropped before it was all in: the parts not yet added freed with it
+func _stage_cancel() -> void:
+	var q: Array = _stage["q"]
+	for k in range(int(_stage["i"]), q.size()):
+		var c: Node = (q[k] as Array)[1]
+		if is_instance_valid(c) and c.get_parent() == null:
+			c.free()
+	(_stage["node"] as Node).queue_free()
+	_stage = {}
