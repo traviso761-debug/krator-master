@@ -26,6 +26,19 @@
   - the ring of hand-over spots round a door overflowed at 64. Use rings: an arc of 8 at 1.3 m, 0.56 rad apart, then
     rings 1.1 m apart with 8 x (ring + 1) slots, up to 600;
   - name the stacked pairs in the audit (`_who_stacked`) so the cause is visible.
+- **A spot to wait in is looked for where things are drawn, not on their paths** (Skywatch's porters, 2026-12-25): a cart
+  is shoved aside where two meet and stands metres off its `path_pts`, and a walk of 20 seconds falls between two looks
+  two minutes apart. The first spot that looked clear had carts through it 16 times a day. Note each journey when its
+  `travel_start_min` changes, and each vehicle as it is drawn every 0.1 min (3 ms a look with `citizens` swapped for an
+  empty array meanwhile).
+- **A ring of people is open on the side they come in by**, and every walk that starts or ends there takes the same
+  points (`_dock_via`): a task within the place, a route over the walk graph (it starts at the place's door, not where
+  one sat), and the walk of the second of a pair to a load. That one was a straight line, through the dock's wall.
+- **A walker's own side of the way ends with the walk**: people keep up to 0.6 m to a side of it so that they do not
+  go in file. Dropped at once, it makes everyone hop as they arrive: it fades over the first and last 3 m
+  (`WALK_EDGE_M`).
+- **Who rests on the ground sits on it**: with a ground clip and `on_ground` in the pool's entry (the character skill's
+  pitfalls). Skywatch's porters sat at a chair's height, in the foot of a stair.
 
 ## 3. Containers
 - **Unit caps never checked**: Longsong's depots counted units against a cap nobody tested (refectory 712 of 600). A
