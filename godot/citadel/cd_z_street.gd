@@ -669,7 +669,7 @@ static func _bath_walk(z: Node3D, k: Cd) -> void:
 		k.bx("plank", -0.045, 0.0, 0.05, 0.045, 0.05, 0.08, 0.0, "b")
 		k.tube("leath", PackedVector3Array([Vector3(-0.045, 0.075, 0.05), Vector3(0, 0.11, 0.045), Vector3(0.045, 0.075, 0.05)]), 0.009, 5)
 		k.pop()
-	z.thing({"id": "baths.clogs", "p": Vector3(b - 0.7, 1.2, 43.4), "kind": "take", "reach": 2.0})
+	z.thing({"id": "baths.clogs", "p": Vector3(b - 0.7, 1.2, 43.4), "kind": "take", "reach": 2.4})
 	z.thing({"id": "baths.cats", "p": Vector3(38.0, 1.1, 31.0), "kind": "look", "reach": 2.6})
 	z.thing({"id": "baths.towels", "p": Vector3(38.0, 3.4, 38.6), "kind": "look", "reach": 4.0})
 	for w: float in [22.6, 48.0]:

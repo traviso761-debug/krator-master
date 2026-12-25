@@ -215,6 +215,11 @@ static func behind(z: Node3D, a: Vector2, b: Vector2, at: Vector2, y0: float, y1
 	return out
 
 
+## a hole where a passage of the rooms goes through an outer wall that nobody sees from without (it stands inside a neighbour): no surround, only lime
+static func gap(x: float, y: float, w: float, h: float, deep := 0.5, rev := "lime.w") -> Dictionary:
+	return {"x": x, "y": y, "w": w, "h": h, "head": "flat", "orders": [], "rev": rev, "deep": deep, "door": true, "shut": false, "sill": ""}
+
+
 ## a window of the house's kind: black frame, lattice, a lamp behind it at night
 static func window(x: float, y: float, w := 1.1, h := 1.7, o := {}) -> Dictionary:
 	var op := {"x": x, "y": y, "w": w, "h": h, "head": "trap", "orders": [[0.20, -0.03, "pt.bk"]], "rev": "pt.bk", "deep": 0.42, "fill": "ja.k", "fill_d": 0.16, "pic": false, "shut": true, "glow": "win", "brow": "wh"}
@@ -231,7 +236,7 @@ static func row(n: int, gap: float, y: float, w := 1.1, h := 1.7, o := {}) -> Ar
 
 
 ## a whole block on `poly` (its corners as seen from above, either way round). ops: {edge: [openings]}; o: {skip: [edges that stand against something], roof, gold: corners' finials,
-## bare: true: no roof, from: {edge: the height of the lower roof it rises from}, reach: how far behind the wall its rooms may be; behind: false = plain, whatever is there}.
+## bare: true: no roof, wells: [polygons where a stair of the rooms goes up through it], hollow: [edges nobody runs into: the rooms behind have walls of their own there], from: {edge: the height of the lower roof it rises from}, reach: how far behind the wall its rooms may be; behind: false = plain, whatever is there}.
 ## The windows and doors of the rooms behind it are cut in it by themselves (`behind`)
 static func block(z: Node3D, poly: PackedVector2Array, y0: float, y1: float, st: Dictionary, ops := {}, o := {}) -> Array:
 	var k: Cd = z.k
@@ -261,7 +266,7 @@ static func block(z: Node3D, poly: PackedVector2Array, y0: float, y1: float, st:
 		var all: Array = ops.get(j, []).duplicate()
 		if o.get("behind", true):
 			all.append_array(behind(z, a, b, m + n * 5.0, foot, y1, st2, o))
-		out.append(wall(z, a, b, m + n * 5.0, foot, y1, st2, all, {"ends": [not skip.has((j + poly.size() - 1) % poly.size()), not skip.has((j + 1) % poly.size())], "t": o.get("t", 0.5), "solid": o.get("solid", true)}))
+		out.append(wall(z, a, b, m + n * 5.0, foot, y1, st2, all, {"ends": [not skip.has((j + poly.size() - 1) % poly.size()), not skip.has((j + 1) % poly.size())], "t": o.get("t", 0.5), "solid": o.get("solid", true) and not (o.get("hollow", []) as Array).has(j)}))
 	var top := inset(poly, lean * (y1 - y0), skip)
 	coping(z, top, y1, st, o)
 	return out
@@ -443,8 +448,9 @@ static func coping(z: Node3D, top: PackedVector2Array, y: float, st: Dictionary,
 		var hole: PackedVector2Array = o.get("hole", PackedVector2Array())
 		Rooms.flat_hole(k, str(o.get("roof", "clay")), inn, hole, y - 0.6, true)
 		if o.get("solid", true) and hole.is_empty():
-			for p: PackedVector2Array in Geometry2D.decompose_polygon_in_convex(inn):
-				k.sol_floor(p, y - 0.6, 0.4)
+			for q: PackedVector2Array in (Rooms.cut(inn, o["wells"]) if o.has("wells") else [inn]):
+				for p: PackedVector2Array in Geometry2D.decompose_polygon_in_convex(q):
+					k.sol_floor(p, y - 0.6, 0.4)
 	if st.get("crest", "") != "":
 		for j in top.size():
 			if not skip.has(j):

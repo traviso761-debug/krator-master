@@ -5,6 +5,7 @@ extends RefCounted
 ## swords), white (the physicians), crimson (robes and arms). Axes: the zone's own (0, 4.5, 193): x east, z south, floors at 0; the upper storey at 7.4 is
 ## cd_z_sultan.gd.
 const Cd := preload("res://citadel/cd_kit.gd")
+const Plan := preload("res://citadel/cd_plan.gd")
 const Rooms := preload("res://citadel/cd_rooms.gd")
 const Parts := preload("res://citadel/cd_parts.gd")
 const Sets := preload("res://citadel/cd_sets.gd")
@@ -516,23 +517,28 @@ static func bag(k: Cd) -> String:
 # ------------------------------------------------------------------ crimson: robes and arms; the hoist
 static func _crimson(z: Node3D) -> void:
 	var k: Cd = z.k
+	# the fat red column in the corner: the winders' own stair is in it, and nobody asks why it is so fat
+	var fat := Plan.WINDERS
+	const FAT := Plan.WINDERS_R + 0.20
+	var shaft := Cd.ring(20, FAT - 0.03, fat)
 	var r := Rooms.dress(z, "wheel.crimson", {
-		"floor": {"key": "maho", "border": [[0.30, "blk"], [0.04, "brass"]]},
+		"floor": {"key": "maho", "border": [[0.30, "blk"], [0.04, "brass"]], "wells": [shaft]},
 		"bands": [[0.0, 0.2, "blk"], [0.2, 0.30, "gilt"], [0.30, 4.3, "da.cr"], [4.3, 4.42, "gilt"], [4.42, 5.2, "ink.r"], [5.2, 99.0, "ta.ma"]],
 		"frieze": {"ids": ["flashing"], "y": 4.46, "h": 0.70, "key": "ink.r"},
 		"door": {"h": {"orders": [[0.08, -0.05, "gilt"], [0.24, 0.05, "gn.cr"], [0.06, 0.06, "gilt"]], "rev": "ta.cr"}, "g": {"orders": [[0.08, -0.05, "gilt"], [0.24, 0.05, "gn.cr"], [0.06, 0.06, "gilt"]], "rev": "ta.cr"}},
 		"wall": [], "corn": {"mould": "gilt", "h": 0.34, "d": 0.22},
-		"ceil": {"k": "beams", "beam": "lq.cr", "bracket": "lq.go", "gap": 1.1, "board": "gceil", "wells": [Cd.rect2(-19.6, -17.8, -16.4, -14.2)]}})
-	# the fat red column in the corner: the winders' own stair is in it, and nobody asks why it is so fat
-	var fat := v2(-14.4, -11.0)
-	k.lathe_at("lq.cr", fat, PackedVector2Array([v2(0.98, 0.0), v2(0.98, 6.4)]), 40)
+		"ceil": {"k": "beams", "beam": "lq.cr", "bracket": "lq.go", "gap": 1.1, "board": "gceil", "wells": [Cd.rect2(-19.6, -17.8, -16.4, -14.2), shaft]}})
+	k.lathe_at("lq.cr", fat, PackedVector2Array([v2(FAT, 0.0), v2(FAT, 6.4)]), 40)
 	for y: float in [0.0, 1.2, 4.35, 6.2]:
-		k.lathe_at("gilt", fat, PackedVector2Array([v2(0.98, y), v2(1.05, y + 0.03), v2(1.05, y + 0.15), v2(0.98, y + 0.18)]), 40)
+		k.lathe_at("gilt", fat, PackedVector2Array([v2(FAT, y), v2(FAT + 0.07, y + 0.03), v2(FAT + 0.07, y + 0.15), v2(FAT, y + 0.18)]), 40)
 	for q in 24:
 		k.push(Transform3D(Basis(Vector3.UP, TAU * q / 24.0), Vector3(fat.x, 2.75, fat.y)))
-		k.put(k.wheel_part("gilt", 8, 0.08), Transform3D(Basis.IDENTITY.scaled(Vector3.ONE * 0.10), Vector3(0, 0.55 * (q % 3 - 1), 0.985)))
+		k.put(k.wheel_part("gilt", 8, 0.08), Transform3D(Basis.IDENTITY.scaled(Vector3.ONE * 0.10), Vector3(0, 0.55 * (q % 3 - 1), FAT + 0.005)))
 		k.pop()
-	k.sol_cyl(Vector3(fat.x, 0, fat.y), 1.0, 6.4)
+	for q in 20:      # (a shell and no more: they go up inside it)
+		k.push(Transform3D(Basis(Vector3.UP, TAU * q / 20.0), Vector3(fat.x, 0, fat.y)))
+		k.sol_box(FAT - 0.06, 0.0, -FAT * 0.17, FAT, 6.4, FAT * 0.17)
+		k.pop()
 	# the hoist: a floor of cedar on four chains, carried up to the bedchamber's door with the litter on it
 	var c := Vector3(-18.0, 0, -16.0)
 	k.bx("cedar", c.x - 1.5, 0.004, c.z - 1.7, c.x + 1.5, 0.06, c.z + 1.7, 0.01, "b")

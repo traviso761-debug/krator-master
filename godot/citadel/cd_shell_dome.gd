@@ -134,6 +134,12 @@ static func _block(z: Node3D) -> void:
 				gaps.append(Cd.hole(op))
 		Shell.course(k, "blk", LL, 0.0, 3.76, gaps, 0.0, 0.15, 0.15)
 		k.pop()
+		var core := PackedVector3Array()      # (nobody walks in under the house)
+		for q: Array in [[W + 0.62, G - 1.0], [W + 0.62, G], [W + 0.08, -0.05], [W - 0.8, G - 1.0], [W - 0.8, -0.05]]:
+			for s: float in [-1.0, 1.0]:
+				var c := d * float(q[0]) + t * s * minf(float(q[0]), W + 0.62)
+				core.append(Vector3(c.x, q[1], c.y))
+		k.sol_hull(core)
 	k.band("blk", Cd.rect2(-W - 0.10, -W - 0.10, W + 0.10, W + 0.10), Cd.rect2(-W + 0.05, -W + 0.05, W - 0.05, W - 0.05), 0.0)
 	# the roof: a terrace nobody goes to but the man who oils the Moon's winch
 	Shell.coping(z, Cd.rect2(-W, -W, W, W), TOP, {"cap": "blk", "body": "cal", "crest": ""}, {"roof": "cu.gy", "gold": "", "hole": Cd.ring(32, 13.6, Vector2.ZERO)})
@@ -299,7 +305,7 @@ static func _rotunda(z: Node3D) -> void:
 	k.sol_box(ROT.x - 3.1, 4.1, f, ROT.x + 3.1, 6.6, -8.0)
 	for i in 20:
 		var a := TAU * (i + 0.5) / 20.0
-		if absf(wrapf(a + PI * 0.5, -PI, PI)) < 0.34:
+		if absf(wrapf(a + PI * 0.5, -PI, PI)) < 0.34 or absf(wrapf(a - PI, -PI, PI)) < 0.34:      # (its own door, and the way over to the Dome)
 			continue
 		k.push(Transform3D(Basis(Vector3.UP, -a), Vector3(ROT.x, 0, 0)))
 		k.sol_box(r - 0.8, G, -1.4, r, 21.0, 1.4)

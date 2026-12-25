@@ -585,7 +585,7 @@ static func _mouth(z: Node3D) -> void:
 		for j in 5:
 			k.put("seapin", Transform3D(Basis.IDENTITY, Vector3(x, y * j / 4.0, z1 - 5.0 * j / 4.0))) if k.has_part("seapin") else _pin3(k, Vector3(x, y * j / 4.0, z1 - 5.0 * j / 4.0))
 	k.sol_box(-13.04, y, z1 - 5.0, -12.96, 1.0, z1)
-	k.sol_box(-11.54, y, z1 - 5.0, -11.46, 1.0, z1)
+	k.sol_box(-11.54, y, z1 - 5.0, -11.46, 1.0, -29.9)
 	k.sol_box(-11.72, y, z0, -11.66 + 0.5, y + 1.0, z1 - 5.2)
 	k.sol_box(c1, y, z0, c1 + 0.1, y + 1.0, z1)
 	# its vault, and the wall it begins in
@@ -613,6 +613,8 @@ static func _mouth(z: Node3D) -> void:
 	k.push(Transform3D(Basis(Vector3.UP, PI), Vector3(0, 0, z1 + 0.02)))
 	k.skin("haz", -3.5, 3.5, y, 3.4, [gate], 0.0)
 	k.pop()
+	for s: float in [-1.0, 1.0]:
+		k.sol_box(minf(s * 1.5, s * 3.5), y, z1, maxf(s * 1.5, s * 3.5), 3.4, z1 + 0.3)
 	k.pop()
 	# the end of it: a rail of bronze, and nothing beyond
 	k.parapet("cu.cm", "ja.c", PackedVector3Array([Vector3(-15.0, y, z0 + 0.35), Vector3(-11.6, y, z0 + 0.35)]), 1.05, {"gold": "brz"})
@@ -708,12 +710,16 @@ static func shaft(k: Cd, s: Vector2, top: float) -> void:
 		if j == 0:
 			holes.append(Cd.moved(Cd.outline("persian", 0.98, 2.2, 8), v2(L * 0.5, 0)))
 		k.skin("tuffa", 0.0, L, 0.0, top, holes, 0.0)
+		k.walls_solid(L, 0.0, top, [] if j > 0 else [{"s": L * 0.5, "w": 0.98, "h": 2.2, "head": "persian"}], 0.3)
 		k.pop()
 	k.flat("wetr", Cd.ring(seg, 2.6 / cos(PI / seg), s, -PI / seg), 0.0)
 	k.sol_floor(Cd.ring(seg, 3.0, s), 0.0)
 	var turn := -TAU / 22.0
 	var steps := 42
 	k.helix("wetr", s, 0.20, 1.55, 0.0, 0.35, turn, top / steps, steps, {"thick": 0.24, "per": 3})
+	k.helix_head("wetr", s, 0.20, 1.70, top, 0.35 + turn * steps, turn * 2.6, {"thick": 0.18})
+	var e := Vector2.from_angle(0.35 + turn * (steps + 2.6))      # (across its end a rail, to where the one round the hole begins)
+	k.handrail("iron", PackedVector3Array([Vector3(s.x + e.x * 0.22, top, s.y + e.y * 0.22), Vector3(s.x + e.x * 1.86, top, s.y + e.y * 1.86)]), 0.55, 0.016)
 	k.push(Transform3D(Basis.IDENTITY, Vector3(s.x, 0, s.y)))
 	k.lathe("old.d", PackedVector2Array([v2(0.21, 0.0), v2(0.21, top + 1.0), v2(0.26, top + 1.04), v2(0.0, top + 1.2)]), 20)
 	k.sol_cyl(Vector3.ZERO, 0.21, top + 1.0)
@@ -805,7 +811,7 @@ static func _cave(z: Node3D) -> void:
 		var j1 := mini(j + 2, m - 1)
 		var a: PackedVector3Array = bed[j]
 		var b: PackedVector3Array = bed[j1]
-		for i in range(4, 36, 4):
+		for i in range(0, 40, 4):
 			k.sol_hull(PackedVector3Array([a[i], a[i + 4], b[i], b[i + 4], a[i] - Vector3(0, 0.6, 0), a[i + 4] - Vector3(0, 0.6, 0), b[i] - Vector3(0, 0.6, 0), b[i + 4] - Vector3(0, 0.6, 0)]))
 		var s0: PackedVector3Array = shell[j]
 		var s1: PackedVector3Array = shell[j1]

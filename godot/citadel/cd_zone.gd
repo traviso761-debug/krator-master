@@ -64,6 +64,10 @@ func finish(static_root: Node3D) -> void:
 		for g: Dictionary in [gi_spec] + (gi_more as Array):
 			b.append(AABB((g["c"] as Vector3) - (g["s"] as Vector3) * 0.5, g["s"]))
 		cut = CdKit.parting(b)
+	if not (gi_spec as Dictionary).is_empty() and KFxSwitch.on("cd_meet"):
+		_meet()
+	if k != null:
+		_sills()
 	super(static_root)
 	if plants != null:
 		var got: Dictionary = plants.build(self, layers(), body, float(get_meta("plants_far", 1.0)))
@@ -108,6 +112,153 @@ func finish(static_root: Node3D) -> void:
 	if h != 0 and not (gi_spec as Dictionary).is_empty():      # (the bake's name is made of what hangs under the zone itself: a room under a node of its own has to say that it has changed)
 		for g: Dictionary in [gi_spec] + (gi_more as Array):
 			g["rooms"] = h
+
+
+## TWO ROOMS' BOXES OF BOUNCED LIGHT HAVE TO MEET inside the wall between them. Where they do not, the reveal of the door has the sky's light on it: a blue seam in a
+## lamplit house (tools/gi_gaps.gd walks through every door and says so). So each box is made to reach a hand's breadth past the middle of every passage that leaves it.
+## Only sideways, and not more than FAR on a side: a longer passage needs a light of its own
+func _meet() -> void:
+	const FAR := 2.8
+	const P := preload("res://citadel/cd_plan.gd")
+	var rooms := {}
+	for r: Dictionary in P.rooms():
+		rooms[r["id"]] = r
+	var home := P.frame(id).affine_inverse()
+	var boxes: Array = [gi_spec] + (gi_more as Array)
+	var was: Array = boxes.map(func(g: Dictionary) -> AABB: return AABB((g["s"] as Vector3) * -0.5, g["s"]))
+	var now: Array = was.duplicate()
+	for q: Array in P.LINKS:
+		if str(q[6]) == "hoist" or not rooms.has(q[0]) or not rooms.has(q[1]):
+			continue
+		for e in 2:
+			var a: Dictionary = rooms[q[e]]
+			var b: Dictionary = rooms[q[1 - e]]
+			if str(a["zone"]) != id or bool(a.get("open", false)) or bool(b.get("open", false)) or bool((P.ZONES.get(b["zone"], {}) as Dictionary).get("out", false)):
+				continue
+			var c := Vector2(float(q[2]), float(q[3]))
+			var pa := _nearest(a["poly"], c)
+			var pb := _nearest(b["poly"], c)
+			if pa.distance_to(pb) < 0.05:
+				continue
+			var t := (pb - pa).normalized()
+			var m := (pa + pb) * 0.5 + t * 0.12
+			var n := Vector2(-t.y, t.x) * float(q[4]) * 0.5
+			var y := float(a["y"])
+			# whose is it: the box this side's threshold lies deepest in
+			var j := -1
+			var most := -0.75
+			for i in boxes.size():
+				var g: Dictionary = boxes[i]
+				var to := (Transform3D(Basis(Vector3.UP, float(g.get("yaw", 0.0))), g["c"]) as Transform3D).affine_inverse() * home
+				var p := to * Vector3(pa.x - t.x * 0.3, y + 1.0, pa.y - t.y * 0.3)
+				var s: Vector3 = (was[i] as AABB).size * 0.5
+				var into := minf(s.x - absf(p.x), minf(s.y - absf(p.y), s.z - absf(p.z)))
+				if into > most:
+					most = into
+					j = i
+			if j < 0:
+				continue
+			var h: Dictionary = boxes[j]
+			var fr := (Transform3D(Basis(Vector3.UP, float(h.get("yaw", 0.0))), h["c"]) as Transform3D).affine_inverse() * home
+			for p2: Vector2 in [pa + n, pa - n, m + n, m - n]:
+				var p := fr * Vector3(p2.x, y + 1.0, p2.y)
+				var w: AABB = was[j]
+				var lo := Vector3(maxf(p.x, w.position.x - FAR), w.position.y, maxf(p.z, w.position.z - FAR))
+				var hi := Vector3(minf(p.x, w.end.x + FAR), w.end.y, minf(p.z, w.end.z + FAR))
+				now[j] = (now[j] as AABB).expand(Vector3(minf(lo.x, w.end.x + FAR), w.position.y, minf(lo.z, w.end.z + FAR))).expand(Vector3(maxf(hi.x, w.position.x - FAR), w.end.y, maxf(hi.z, w.position.z - FAR)))
+	for i in boxes.size():
+		if now[i] != was[i]:
+			var g: Dictionary = boxes[i]
+			g["c"] = Transform3D(Basis(Vector3.UP, float(g.get("yaw", 0.0))), g["c"]) * (now[i] as AABB).get_center()
+			g["s"] = (now[i] as AABB).size
+
+
+## THE FLOOR IN A DOORWAY (2026-12-25): a room's floor ends at its wall and the next one's begins behind it. What lies between them the jambs draw, and nobody had laid anything
+## there to stand on: a visitor went through the kitchens' doors and down into the water under the house (tests/citadel_walk_test.gd). Between any two rooms of one level
+func _sills() -> void:
+	const P := preload("res://citadel/cd_plan.gd")
+	var rooms := {}
+	for r: Dictionary in P.rooms():
+		rooms[r["id"]] = r
+	var home := P.frame(id).affine_inverse()
+	for q: Array in P.LINKS:
+		if str(q[6]) == "hoist" or not rooms.has(q[0]) or not rooms.has(q[1]):
+			continue
+		var a: Dictionary = rooms[q[0]]
+		var b: Dictionary = rooms[q[1]]
+		var high: Variant = (q[8] as Dictionary).get("at_y", null)      # (a door up on a landing)
+		var ya := float(a["y"] if high == null else high)
+		var yb := float(b["y"] if high == null else high)
+		if str(a["zone"]) != id and str(b["zone"]) != id:
+			continue
+		for e in 2:      # (each room's floor runs on through its own wall, where the plan says so)
+			var on: float = ((q[8] as Dictionary).get("sill", [0.0, 0.0]) as Array)[e]
+			var own: Dictionary = [a, b][e]
+			if on > 0.0 and str(own["zone"]) == id:
+				var c0 := Vector2(float(q[2]), float(q[3]))
+				var p0 := _nearest(own["poly"], c0)
+				var u := (c0 - p0).normalized()
+				var s0 := Vector2(-u.y, u.x) * float(q[4]) * 0.5
+				var h := PackedVector3Array()
+				for w: Vector2 in [p0 - u * 0.2 - s0, p0 - u * 0.2 + s0, p0 + u * on - s0, p0 + u * on + s0]:
+					h.append(home * Vector3(w.x, [ya, yb][e], w.y))
+					h.append(home * Vector3(w.x, float([ya, yb][e]) - 0.3, w.y))
+				k.sol_hull(h)
+		var c := Vector2(float(q[2]), float(q[3]))
+		var pa := _end(a, c)
+		var pb := _end(b, c)
+		for e in 2:      # (a ground has its houses standing in it: it ends at their doors)
+			if Geometry2D.is_point_in_polygon(c, ([a, b][e] as Dictionary)["poly"]) and not ([a, b][e] as Dictionary).has("hole"):
+				if e == 0:
+					pa = c + (c - pb).normalized() * 0.25
+				else:
+					pb = c + (c - pa).normalized() * 0.25
+		var d := pa.distance_to(pb)
+		var o: Dictionary = q[8]
+		if o.get("own", false):
+			continue
+		if absf(ya - yb) > maxf(0.13, minf(0.32, d * 0.12)):      # (a hand's difference is a slope no one notices)
+			continue
+		if d < 0.02 or d > maxf(8.0 if str(q[6]) in ["arch", "door", "secret"] else 4.0, float(o.get("deep", 0.0)) + 0.6):      # (a longer way is somebody's own work)
+			continue
+		var t := (pb - pa) / d
+		var n := Vector2(-t.y, t.x) * float(q[4]) * 0.5
+		var pts := PackedVector3Array()
+		for e: Array in [[pa - t * 0.2, ya], [pb + t * 0.2, yb]]:
+			for s: float in [-1.0, 1.0]:
+				var p2: Vector2 = (e[0] as Vector2) + n * s
+				pts.append(home * Vector3(p2.x, e[1], p2.y))
+				pts.append(home * Vector3(p2.x, float(e[1]) - 0.3, p2.y))
+		k.sol_hull(pts)
+		if d < 1.3 or not (str(q[6]) in ["arch", "door", "secret"]):
+			continue
+		for s: float in [-1.0, 1.0]:      # (a passage longer than its two walls are thick has sides, or one walks off its floor into nothing)
+			var side := PackedVector3Array()
+			for p: Vector2 in [pa, pb]:
+				for w: float in [1.0, 1.0 + 0.4 / float(q[4])]:
+					var p3 := p + n * s * w
+					side.append(home * Vector3(p3.x, minf(ya, yb) - 0.3, p3.y))
+					side.append(home * Vector3(p3.x, maxf(ya, yb) + float(q[5]), p3.y))
+			k.sol_hull(side)
+
+
+## where a room ends towards a door: on its outline, or on that of what it goes round
+static func _end(r: Dictionary, c: Vector2) -> Vector2:
+	var p := _nearest(r["poly"], c)
+	if r.has("hole"):
+		var q := _nearest(r["hole"], c)
+		if q.distance_squared_to(c) < p.distance_squared_to(c):
+			return q
+	return p
+
+
+static func _nearest(poly: PackedVector2Array, c: Vector2) -> Vector2:
+	var best := poly[0]
+	for j in poly.size():
+		var p := Geometry2D.get_closest_point_to_segment(c, poly[j], poly[(j + 1) % poly.size()])
+		if p.distance_squared_to(c) < best.distance_squared_to(c):
+			best = p
+	return best
 
 
 ## (sanctum/sn_things.gd asks: whatever this zone is drawn with, the storeys of their own too, and the rooms that stand in black water)

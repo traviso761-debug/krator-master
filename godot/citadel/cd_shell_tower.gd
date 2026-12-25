@@ -145,7 +145,7 @@ static func _flanks(z: Node3D, k: Cd) -> void:
 	w = Shell.wall(z, v2(E, N), v2(E, 244.0), v2(60, MID), 3.8, LOW, BODY, [slit((N + 244.0) * 0.5 - 234.8, 8.25 - 3.8), slit((N + 244.0) * 0.5 - 238.5, 6.05 - 3.8)], {"ends": [false, false], "solid": false})
 	Shell.wall(z, v2(E, A), v2(E, 244.0), v2(60, MID), LOW, DUCT, BODY, [], {"ends": [false, false], "solid": false})
 	k.sol_box(E - 0.5, 3.8, N, E, LOW, 238.6)
-	k.sol_box(W, 3.8, 238.6, E, DUCT, 244.0)
+	k.sol_box(E - 0.5, 3.8, 238.6, E, DUCT, 244.0)      # (hollow behind it: the Keeper's stair goes up there)
 	_foot(k, w, 3.2, 821, [])
 	Shell.wall(z, v2(W, N), v2(E, N), v2(11, 200), SILL, LOW, BODY, [], {"ends": [false, false], "solid": false})
 	Shell.wall(z, v2(W, N), v2(W, S), v2(60, MID), LOW - 0.4, SHOULDER, BODY, [], {"ends": [false, false], "solid": false})
@@ -234,8 +234,8 @@ static func _shoulders(z: Node3D, k: Cd) -> void:
 	_stairs_roof(z, k)
 	var m := (N + S) * 0.5
 	var none := {"behind": false, "gold": "", "roof": "terrw", "solid": true}
-	var west := Shell.block(z, Cd.rect2(-W, N, -R, S), SHOULDER, TOP, BODY, {3: [slit(232.6 - m, 2.45), slit(239.4 - m, 2.45), hole(241.6 - m)]}, none)
-	var east := Shell.block(z, Cd.rect2(R, N, W, S), SHOULDER, TOP, BODY, {1: [slit(m - 234.6, 2.45), hole(m - 241.6), hole(m - 239.5)]}, none)
+	var west := Shell.block(z, Cd.rect2(-W, N, -R, S), SHOULDER, TOP, BODY, {3: [slit(232.6 - m, 2.45), slit(239.4 - m, 2.45), hole(241.6 - m)], 1: [Shell.gap(m - MID, 0.0, 2.7, 3.2, 0.1)]}, none.merged({"hollow": [1]}))
+	var east := Shell.block(z, Cd.rect2(R, N, W, S), SHOULDER, TOP, BODY, {1: [slit(m - 234.6, 2.45), hole(m - 241.6), hole(m - 239.5)], 3: [Shell.gap(MID - m, 0.0, 2.7, 3.2, 0.1)]}, none.merged({"hollow": [3]}))
 	for w: Dictionary in [west[0], east[0], west[2], east[2]]:
 		_putlogs(k, w, [1.6, 3.6], 1.2, func(_x: float, _y: float) -> bool: return true)
 	for s: float in [-1.0, 1.0]:
@@ -294,7 +294,7 @@ static func _drum(z: Node3D, k: Cd) -> void:
 		prof.append(v2(R + 0.02, 0.0).bezier_interpolate(v2(R + 0.62, 2.55), v2(5.05, 4.75), v2(1.40, CROWN - DRUM), t))
 	k.dome([LINE], Vector3(0, DRUM, MID), prof, 36, {"lobe": 0.085, "per": 6})
 	k.lathe_at("bron", c, PackedVector2Array([v2(1.62, CROWN - 0.10), v2(1.60, CROWN + 0.04), v2(1.46, CROWN + 0.16), v2(1.28, CROWN + 0.16), v2(1.18, CROWN + 0.08), v2(1.17, CROWN - 0.20)]), 48)
-	k.sol_cyl(Vector3(0, SHOULDER, MID), R, DRUM - SHOULDER)
+	k.sol_cyl(Vector3(0, SHOULDER + 3.3, MID), R, DRUM - SHOULDER - 3.3)      # (under that one walks about in it: the basin's room has walls of its own)
 	k.sol_cyl(Vector3(0, DRUM, MID), 6.2, 3.4)
 	# somebody has to go up there: rungs of iron
 	var a := deg_to_rad(-62.0)

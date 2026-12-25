@@ -90,6 +90,8 @@ static func _well(z: Node3D) -> void:
 	k.pop()
 	k.flat("flag", Cd.rect2(x0, z0, x0 + 2.42, z1), -3.0)
 	k.sol_box(x0, -3.3, z0 - 1.7, x0 + 2.42, -3.0, z1)
+	for x: float in [x0 - 0.3, x0 + 2.42]:      # (the wall between the two is a metre and a half thick)
+		k.sol_box(x, -3.3, z0 - 1.6, x + 0.3, -0.5, z0)
 	k.sol_box(x0 + 2.42, -3.0, z0 - 0.3, x1, 0.0, z0)
 	k.sol_box(x0 - 0.3, -3.0, z0, x0, 0.0, z1)
 	k.sol_box(x0, -3.0, z1, x1, -0.02, z1 + 0.3)

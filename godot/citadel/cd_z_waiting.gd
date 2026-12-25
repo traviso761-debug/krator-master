@@ -883,21 +883,23 @@ static func _ledge(z: Node3D) -> void:
 		"bands": [[0.0, 0.2, "porph"], [0.2, 1.5, "gn.cm"], [1.5, 1.6, "gilt.2"], [1.6, 9.6, "lime"], [9.6, 10.6, "gn.cm"], [10.6, 99.0, "ta.#2a2034"]],
 		"wall": [], "corn": {"steps": ["ta.#2a2034", "ta.#20182a"], "n": 3, "dx": 0.18, "dy": 0.2, "gold": "gilt"},
 		"ceil": {"k": "flat", "key": "nstar", "border": [[0.3, "gilt"]]}})
-	# three flights round the room to a landing at nine metres, by the gallery's door (22.7, 17.0)
+	# three flights round the room to a landing at nine metres, by the gallery's door (22.7, 17.36). Each flight ends exactly at the edge of its landing
 	var key := "cal"
-	var w := 1.7
+	var w := 1.5
 	var open := {"key": key, "nose": "gilt.2", "open": true, "soffit": "ta.wh", "line": "gilt"}
-	Sets.flight(z, Vector3(19.2, 3.0, 24.95), v2(-1, 0), w, 3.0, 6.4, open)
+	Sets.flight(z, Vector3(18.7, 3.0, 25.1), v2(-1, 0), w, 3.0, 6.0, open)
 	k.sb(key, 18.7, 2.7, 24.1, 20.4, 3.0, 25.95, 0.0)
-	Sets.flight(z, Vector3(19.55, 6.0, 17.9), v2(0, 1), w, 3.0, 6.2, open)
+	Sets.flight(z, Vector3(19.6, 6.0, 17.9), v2(0, 1), w, 3.0, 6.2, open)
 	k.sb(key, 18.7, 5.7, 15.2, 20.4, 6.0, 17.9, 0.0)
-	Sets.flight(z, Vector3(12.2, 9.0, 16.1), v2(1, 0), w, 3.0, 6.5, open)
-	k.sb(key, 10.6, 8.7, 15.2, 12.2, 9.0, 19.4, 0.0)
-	k.sb(key, 10.6, 8.7, 17.6, 20.38, 9.0, 19.4, 0.0)
+	Sets.flight(z, Vector3(12.2, 9.0, 16.0), v2(1, 0), w, 3.0, 6.5, open)
+	k.sb(key, 10.6, 8.7, 15.2, 12.2, 9.0, 18.5, 0.0)
+	k.sb(key, 12.2, 8.7, 16.76, 20.38, 9.0, 18.5, 0.0)
 	# what holds it up
-	for q: Array in [[13.0, 24.3, 0.6], [16.0, 24.3, 1.9], [18.85, 24.2, 2.7], [18.85, 21.0, 4.2], [18.85, 18.0, 5.7], [15.6, 16.8, 7.1], [12.3, 19.2, 8.7], [15.6, 19.2, 8.7]]:
+	for q: Array in [[16.0, 24.45, 1.36], [18.85, 24.25, 2.7], [18.95, 21.0, 4.22], [18.85, 17.75, 5.7], [15.6, 16.62, 7.12], [12.3, 18.35, 8.7], [15.6, 18.35, 8.7]]:
 		k.put(k.column("flute", q[2], 0.12, {"key": "porph", "gold": "gilt.2", "name": "led_%d" % roundi(float(q[2]) * 10)}), Transform3D(Basis.IDENTITY, Vector3(q[0], 0, q[1])))
-	for q: Array in [[Vector3(12.8, 0.0, 24.18), Vector3(19.0, 2.95, 24.18)], [Vector3(18.78, 3.0, 24.1), Vector3(18.78, 6.0, 17.9)], [Vector3(18.7, 6.0, 16.90), Vector3(12.2, 9.0, 16.90)], [Vector3(12.2, 9.0, 16.9), Vector3(12.2, 9.0, 17.6)], [Vector3(12.2, 9.0, 17.6), Vector3(20.3, 9.0, 17.6)], [Vector3(10.65, 9.0, 19.35), Vector3(20.3, 9.0, 19.35)], [Vector3(10.65, 9.0, 15.3), Vector3(10.65, 9.0, 19.35)]]:
+		k.sol_cyl(Vector3(q[0], 0, q[1]), 0.13, q[2])
+	for q: Array in [[Vector3(12.7, 0.0, 24.42), Vector3(18.7, 3.0, 24.42)], [Vector3(18.92, 3.0, 24.1), Vector3(18.92, 6.0, 17.9)], [Vector3(18.77, 6.0, 17.85), Vector3(18.77, 6.0, 16.72)], [Vector3(18.7, 6.0, 16.68), Vector3(12.2, 9.0, 16.68)],
+			[Vector3(12.25, 9.0, 16.83), Vector3(20.3, 9.0, 16.83)], [Vector3(10.65, 9.0, 18.43), Vector3(20.3, 9.0, 18.43)], [Vector3(10.67, 9.0, 15.3), Vector3(10.67, 9.0, 18.43)]]:
 		k.parapet("cal", "ja.g", PackedVector3Array([q[0], q[1]]), 0.95, {"gold": "gilt", "bay": 1.0})
 	# one long lamp: nine stars on nine cords, turning down the well
 	for j in 9:

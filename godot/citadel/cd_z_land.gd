@@ -13,7 +13,7 @@ const SHADER := preload("res://citadel/shaders/cd_land.gdshader")
 const TEX := "res://data/ground_layers/xanadu/tex/"
 const FINE := Rect2(-240, -140, 480, 144)
 const MID := Rect2(-400, -420, 800, 940)
-const FORE := Rect2(-32, -35, 64, 44)        # under the great stairs there is no need of ground
+const FORE := Rect2(-32, -38, 64, 47)        # under the great stairs there is no need of ground (from the face of the lower flight on: any further and it lies in the porch's mouth)
 const WALLS := Rect2(-206, 0, 412, 242)
 const GATE := Rect2(168, 240, 12, 8)          # nor under the Gate of Loads, whose floor lies lower (cd_z_yard.gd draws it)
 const TOWER := Rect2(-8, 240, 20, 8)          # nor under the Water Tower's gate (cd_shell_tower.gd draws what lies before it)
@@ -126,6 +126,20 @@ static func _solid(z: Node3D) -> void:
 	cs.scale = Vector3.ONE * 4.0
 	cs.position = Vector3(MID.get_center().x, 0.0, MID.get_center().y)
 	solid(z, cs)
+	# and at their foot, where the great map above is too coarse
+	var g := PackedFloat32Array()
+	for j in 9:
+		for i in 81:
+			g.append(_cliff(-40.0 + i, -46.0 + j).y)
+	var s2 := HeightMapShape3D.new()
+	s2.map_width = 81
+	s2.map_depth = 9
+	s2.map_data = g
+	var c2 := CollisionShape3D.new()
+	c2.name = "Foot"
+	c2.shape = s2
+	c2.position = Vector3(0.0, 0.0, -42.0)
+	solid(z, c2)
 
 
 static func solid(z: Node3D, cs: CollisionShape3D) -> void:

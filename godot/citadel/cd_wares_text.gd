@@ -159,7 +159,7 @@ const HOLDS := {
 			{"name": "the catalogue: of bridges", "says": "Eleven works on bridges. Nine of them are for, and two against, and those are the better written.", "with": [["slip", 3]]}]},
 	],
 	"gate": [
-		{"at": [-5.7, 11.2], "name": "the watch's chest", "says": "Dice, which are forbidden, and the order that forbids them. The order is nearly through at the folds. It has been consulted a good deal more often than the dice.",
+		{"at": [-5.7, 11.5], "name": "the watch's chest", "says": "Dice, which are forbidden, and the order that forbids them. The order is nearly through at the folds. It has been consulted a good deal more often than the dice.",
 			"with": [["bone_die", 3], ["paper", 1]]},
 		{"at": [5.75, 11.9], "name": "what was left at the lodge", "says": "Things left behind, with the day on each. The spectacles have been here for nineteen years. Whoever it was must have gone home by the sound of the water.",
 			"with": [["spectacles", 1], ["glove", 1], ["child_shoe", 1], ["key", 2]]},
@@ -256,7 +256,7 @@ const HOLDS := {
 			"with": [["ring", 5], ["comb", 1], ["child_shoe", 1], ["spectacles", 1]]},
 	],
 	"under": [
-		{"p": [36.22, 0.0, 4.873], "yaw": 180.0, "is": "chest", "o": {"w": 0.84, "d": 0.46, "h": 0.42, "of": "wal", "trim": "iron", "lined": "ln.sd"}, "name": "a trunk in the loft", "says": "Two shirts, a comb, and at the bottom one of our tickets. I looked at the number, and shut the lid again. One meets them in the street for years, and never learns where they keep it.",
+		{"p": [36.22, 0.0, 4.873], "yaw": 180.0, "is": "chest", "o": {"w": 0.84, "d": 0.46, "h": 0.42, "of": "wal", "trim": "iron", "lined": "mu.#8a7c66"}, "name": "a trunk in the loft", "says": "Two shirts, a comb, and at the bottom one of our tickets. I looked at the number, and shut the lid again. One meets them in the street for years, and never learns where they keep it.",
 			"with": [["shirt", 2], ["comb", 1], ["ticket", 1]]},
 	],
 }

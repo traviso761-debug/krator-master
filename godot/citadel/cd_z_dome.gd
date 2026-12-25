@@ -593,11 +593,13 @@ static func _dais(z: Node3D) -> void:
 			a.append(c + v2(cos(t), sin(t)) * r)
 		k.prism(BW[j % 2], a, 0.15 * j - (0.0 if j == 0 else 0.02), 0.15 * (j + 1))
 		k.sweep("gilt", a, PackedVector2Array([v2(-0.012, 0.15 * (j + 1) - 0.035), v2(-0.02, 0.15 * (j + 1) - 0.01), v2(-0.008, 0.15 * (j + 1) + 0.004), v2(0.03, 0.15 * (j + 1) + 0.004)]), 0.0, {"at": c})
-		var hull := PackedVector3Array()
-		for p in a:
-			hull.append(Vector3(p.x, 0.0, p.y))
-			hull.append(Vector3(p.x, 0.15 * (j + 1), p.y))
-		k.sol_hull(hull)
+	var hull := PackedVector3Array()      # (a body goes up them as up a slope)
+	for i in 17:
+		var t := PI + PI * i / 16.0
+		for q: Array in [[7.3 + 0.36, 0.0], [7.3 - 0.42 * 4 - 0.02, 0.75]]:
+			hull.append(Vector3(c.x + cos(t) * float(q[0]), q[1], c.y + sin(t) * float(q[0])))
+	hull.append_array(PackedVector3Array([Vector3(-5.6, 0.0, 20.0), Vector3(5.6, 0.0, 20.0)]))
+	k.sol_hull(hull)
 	# a round couch four metres across, under a tent of the same gores on six gilt reeds, a wheel on its top
 	var m := Vector3(0, 0.75, 17.0)
 	k.push(Transform3D(Basis.IDENTITY, m))
@@ -874,9 +876,17 @@ static func _rotunda(z: Node3D) -> void:
 	k.tube("gilt", out, 0.026, 8, true)
 	k.tube("gilt", inn, 0.022, 8, true)
 	k.tube("blk", under, 0.07, 8, true)
-	for j in 20:      # the parapet round the well: all but the four treads where one steps on
-		var a0 := th1 + TAU * (j + 2.2) / 24.0
-		var a1 := th1 + TAU * (j + 3.2) / 24.0
+	# its landing: a piece of the floor over the well, from the last tread to where one steps off it on to the ring; a rail goes round its two open sides
+	var land := deg_to_rad(33.0)
+	k.helix_head("blk", Vector2.ZERO, 0.78, well + 0.03, 0.0, th1, -land, {"thick": 0.10})      # (the stair goes round against the angle)
+	var hand := PackedVector3Array()
+	for j in 5:
+		hand.append(Vector3(cos(th1 - land * j / 4.0), 0.0, sin(th1 - land * j / 4.0)) * 0.80)
+	hand.append(Vector3(cos(th1 - land), 0.0, sin(th1 - land)) * well)
+	k.handrail("gilt", hand, 0.24)
+	for j in 22:      # the parapet round the well: all but the landing's width
+		var a0 := th1 + (TAU - land) * j / 22.0
+		var a1 := th1 + (TAU - land) * (j + 1) / 22.0
 		var p0 := Vector3(cos(a0) * well, 0, sin(a0) * well)
 		var p1 := Vector3(cos(a1) * well, 0, sin(a1) * well)
 		k.tube("gilt", PackedVector3Array([p0 + Vector3(0, 0.95, 0), p1 + Vector3(0, 0.95, 0)]), 0.03, 8)
@@ -961,7 +971,7 @@ static func _servery(z: Node3D) -> void:
 		"door": {"s": {"orders": [[0.17, -0.025, "pt.bk"]], "rev": "pt.wh"}}, "wall": [], "ceil": {"k": "beams", "beam": "beam", "bracket": "beam", "gold": "beam", "board": "plank", "gap": 1.4, "h": 0.28, "w": 0.18}}, {"win": {2: win}})
 	Rooms.shade_top(z, r["poly"], 5.8)
 	Sets.square_stair(z, c, 0.0, 4.6, 1.2, 6, 8.0, {"key": "plank", "rail": "brass", "soffit": "beam"})
-	for q: Array in [[c + v2(-1.1, -2.3), c + v2(2.3, -2.3)], [c + v2(2.3, -2.3), c + v2(2.3, 2.3)], [c + v2(2.3, 2.3), c + v2(-2.3, 2.3)], [c + v2(-2.3, 2.3), c + v2(-2.3, -1.1)]]:
+	for q: Array in [[c + v2(-1.1, -2.3), c + v2(2.3, -2.3)], [c + v2(2.3, -2.3), c + v2(2.3, 2.3)], [c + v2(2.3, 2.3), c + v2(-2.3, 2.3)], [c + v2(-2.3, 2.3), c + v2(-2.3, -1.1)], [c + v2(-2.3, -1.1), c + v2(-1.1, -1.1)]]:
 		k.parapet("beam", "ja.k", PackedVector3Array([Vector3((q[0] as Vector2).x, 0, (q[0] as Vector2).y), Vector3((q[1] as Vector2).x, 0, (q[1] as Vector2).y)]), 0.95, {"gold": "brass", "bay": 1.5})
 	# the lift that goes up the middle of the stair, with tonight's first course on it
 	k.bx("beam", c.x - 1.0, 4.2, c.y - 0.1, c.x + 1.0, 4.42, c.y + 0.1, 0.01)
@@ -1000,12 +1010,12 @@ static func _terrace(z: Node3D) -> void:
 		var a1 := -PI * (j + 1) / 32.0
 		for p: PackedVector2Array in Geometry2D.intersect_polygons(PackedVector2Array([m, m + v2(cos(a0), sin(a0)) * 20.0, m + v2(cos(a1), sin(a1)) * 20.0]), deck):
 			k.flat(BW[j % 2], p, -0.02)
-	k.sol_floor(deck, -0.02, 0.4)
+	k.sol_floor(Cd.rect2(-7.2, -25.7, 7.2, -20.2), -0.02, 0.4)      # (and in under the arch, as far as the hall's own floor)
 	k.bx("cal", -7.2, y, -25.7, 7.2, -0.02, -25.4, 0.0, "stb")
 	k.sol_box(-7.2, y, -25.7, 7.2, -0.1, -25.4)
 	k.parapet("cal", "ja.w", PackedVector3Array([Vector3(-7.2, -0.02, -25.55), Vector3(7.2, -0.02, -25.55)]), 0.98, {"gold": "gilt", "bay": 1.8})
 	for s: float in [-1.0, 1.0]:
-		Sets.flight(z, Vector3(7.2 * s, -0.02, -23.65), v2(s, 0), 3.4, 3.68, 8.4, {"key": "cal", "nose": "blk"})
+		Sets.flight(z, Vector3(7.2 * s, -0.02, -23.45), v2(s, 0), 3.8, 3.68, 8.4, {"key": "cal", "nose": "blk"})      # (it runs into the house's foot, which leans out to it)
 		# its outer side: a wall that goes down with it, a rail on that
 		var p0 := Vector3(7.2 * s, -0.02, -25.45)
 		var p1 := Vector3(15.6 * s, y, -25.45)

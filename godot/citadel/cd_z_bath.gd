@@ -298,30 +298,8 @@ static func _gallery(z: Node3D, r: Dictionary) -> void:
 	r["gallery"] = Y
 
 
-## a plain curtain on rings, w wide and h high: drawn, or pushed to its left. Its foot is at y 0
 static func _curtain(k: Cd, w: float, h: float, open: bool) -> String:
-	var nm := "bath_curtain_%d_%d_%d" % [int(w * 100), int(h * 100), int(open)]
-	if k.has_part(nm):
-		return nm
-	var p := k.piece(nm, 60.0)
-	p.tube("bron", PackedVector3Array([Vector3(-w * 0.5, h, 0), Vector3(w * 0.5, h, 0)]), 0.013, 8, true)
-	var W := 0.40 if open else w - 0.03
-	var folds := 8 if open else roundi(w / 0.19)
-	var deep := 0.092 if open else 0.036
-	var f := func(u: float, v: float) -> Vector3:
-		var full := 0.55 + 0.45 * smoothstep(0.0, 0.35, v)
-		var a := u * folds * TAU
-		var lean := 0.06 * sin(PI * v) if open else 0.0      # (pushed aside it bellies a little)
-		return Vector3(-w * 0.5 + 0.02 + W * u + lean * u + 0.014 * sin(a * 2.0 + 0.6) * full, h - 0.045 - (h - 0.075 - 0.010 * sin(a + u * 5.0)) * v, deep * full * (sin(a) + 0.22 * sin(a * 0.5 + 1.3) + 0.10 * sin(v * 5.0 + u * 11.0)))
-	Parts.cloth(p, "tow.3", w * 1.5, h - 0.08, folds * 10, 14, f, true, true)
-	for j in folds + 1:
-		var x := -w * 0.5 + 0.02 + W * j / folds
-		var ring := PackedVector3Array()
-		for i in 9:
-			var a := TAU * i / 8.0
-			ring.append(Vector3(x, h + cos(a) * 0.024 - 0.008, sin(a) * 0.024))
-		p.tube("bron", ring, 0.0035, 4)
-	return nm
+	return Parts.curtain(k, "tow.3", w, h, open)
 
 
 ## the pegs, all of one height. From the door: the kitchens', the guard's, the clerks', the court's; and at the end of them one robe on four

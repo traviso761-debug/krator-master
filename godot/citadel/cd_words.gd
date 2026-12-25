@@ -216,6 +216,9 @@ const W := {
 		"cloth": ["the cloths on the rail", "Five cloths, from five valleys, hung out for the day. The weavers' marks are along the lower edge, where the guests do not see them and the servants do. One of the five is from Theodiga and very old, and hangs a little apart, as grandmothers do."],
 		"sun": ["the sun that is out", "A disc of black glass with all its light behind it. It is the sun as one has it here on most mornings in the season, with the giant before it. The only one that can be looked at, and everybody at the table does. The gold of the crown is leaf. The black is worth more: there is no other piece of that size."],
 		"chasm": ["the way down", "Beyond the arches there is nothing, and a good deal of it. The river goes down there with a noise like an audience. The rail is at the height of my belt. After the second toast the footmen stand in front of it, without being told, with their backs to the view."],
+		"embers": ["the warming bench", "Sixteen small fires, and over each a lid, and in each lid a dent that belongs to it. They are lit two hours before the first guest sits down and go out when the last has stopped talking. I was shown which is the longer."],
+		"mirror": ["the bronze by the door", "A strip of bronze beside the way into the hall. Every carrier looks into it in passing, to see that there is nothing in the face. At one height it has been rubbed thin. By the door they come out of there is none."],
+		"tracks": ["the hollows in the floor", "Two paths in the flags: from the stairs to the one door, from the other door to the hoist. They do not cross anywhere. The second is not half as deep as the first, though it is the same people, and as many."],
 		"gong": ["the servery's gong", "Strike it", "One stroke, and it means: clear away. I heard the whole passage draw in its breath. Then a head came round the door, looked at the table, looked at me, and said very kindly that they would count that as a practice."],
 		"count": ["the count of the table", ["TARSḌĒ.  FOR THE ENVOYS, 64 AT TABLE.\n\nOut: 64 pilaf. 64 birds. 64 sweets.\nBack: 31 pilaf. 2 birds. No sweets.\n\nOut: spoons, 128. Back: 127.\n(Voth.)"],
 			"What a house sends out is on the left, and what comes back to it is on the right. I have kept books like that for thirty years, only the other way round."],
@@ -258,6 +261,7 @@ const W := {
 	},
 	# ------------------------------------------------------------------ the sultan's own rooms
 	"sultan": {
+		"@Draw it aside": ["a sheet between the shelves", "A sheet on a rail, between the shelves, hung like the others to air. This one is dry, and the rail over it has been greased."],
 		"ring": ["the painted sky", "The passage round the well is a day long. It is dawn in the east and noon in the north, and here in the south it is night, all of it lime and pigment. He has himself carried round when he cannot sleep, always the same way about. The bearers call it a week's work."],
 		"day": ["his day", ["Is woken.\nIs asked whether he has slept.\nIs dressed.\nHears a petition (Manḍē).\nHears nothing (Ṭyūsḍē, behind the lattice).\nDines.\nIs asked whether he has dined.\nRests.\nIs carried in the garden, if dry.\nThe Feast (Sa'arḍē).\nIs undressed.\nIs left."],
 			"Twelve lines, and in ten of them something is done to him. I looked for the verb again when I had finished with the rest of the house, and it is still only the one: he hears."],

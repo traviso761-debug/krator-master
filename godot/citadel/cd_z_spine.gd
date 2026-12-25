@@ -82,7 +82,7 @@ static func _part(z: Node3D, rid: String, xs: Array, which: int) -> void:
 	if at.has("divan.lattice"):      # (one that is not there)
 		at["divan.lattice"] = {"head": "flat", "orders": [], "rev": tone(-56.0, 0.9), "deep": 0.42, "sill": tone(-56.0, 0.62)}
 	if at.has("chasm.hill"):
-		(at["chasm.hill"] as Dictionary).merge({"h": 3.6, "head": "persian"}, true)
+		(at["chasm.hill"] as Dictionary).merge({"h": 3.6, "head": "persian", "deep": 0.68}, true)
 	var st := {"door": {}, "at": at}
 	# the floor, a slab to a bay
 	k.sol_floor(P, 0.0)

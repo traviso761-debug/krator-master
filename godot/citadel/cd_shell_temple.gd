@@ -239,6 +239,8 @@ static func _works(z: Node3D) -> void:
 	(ops[3] as Array).append(Shell.window(0.1, 2.1 - FOOT, 0.95, 1.7, win))
 	for s: float in [-1.0, 1.0]:      # (where the two arches look out at the wheels the frames have the say)
 		(ops[2] as Array).append({"x": s * 3.35, "y": 0.90 - FOOT, "w": 3.7, "h": 4.25, "head": "flat", "bare": true})
+	# the way in from the wood, up the ramp (the house counts as open to the sky, so that nobody else cuts it)
+	ops[1] = [{"x": 21.7 - 24.0, "y": -FOOT, "w": 2.0, "h": 3.0, "head": "trap", "door": true, "shut": false, "orders": [[0.22, -0.03, "pt.bk"]], "rev": "pt.wh", "deep": 0.45, "sill": "cu.sl"}]
 	for e: int in ops:
 		for op: Dictionary in ops[e]:
 			for q: String in ["glow", "fill"]:

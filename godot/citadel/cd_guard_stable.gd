@@ -640,7 +640,7 @@ static func _cloth(k: Cd, j: int) -> String:
 # ------------------------------------------------------------------ the hay lane
 static func _lane(z: Node3D) -> void:
 	var k: Cd = z.k
-	var P := PackedVector2Array([v2(-22.42, -13.6), v2(-18.9, -13.6), v2(-18.9, -5.0), v2(-5.0, -5.0), v2(-5.0, -1.36), v2(-21.4, -1.36), v2(-22.42, -4.0)])
+	var P := PackedVector2Array([v2(-22.42, -13.6), v2(-18.9, -13.6), v2(-18.9, -5.0), v2(-5.0, -5.0), v2(-5.0, -1.36), v2(-22.42, -1.36)])
 	k.flat("cobb", P, 0.0, true)
 	k.sol_floor(P, 0.0)
 	# two ruts, from the gate round the corner to the hay door

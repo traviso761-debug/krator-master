@@ -159,7 +159,7 @@ func _tables() -> void:
 
 
 # ------------------------------------------------------------------ and what the builders have put there
-var bad := {"words": [], "shape": [], "thing": [], "prompt": [], "id": [], "item": [], "three": [], "name": [], "hold": [], "hint": []}
+var bad := {"words": [], "shape": [], "thing": [], "prompt": [], "id": [], "item": [], "three": [], "name": [], "hold": [], "hint": [], "stuff": []}
 var n := {"look": 0, "read": 0, "sit": 0, "take": 0, "use": 0, "open": 0, "uses": 0, "store": 0}
 
 
@@ -178,6 +178,21 @@ func _zone(id: String) -> void:
 		due += maxi(1, (h.get("real", []) as Array).size())
 	if stores != due:
 		bad["hold"].append("%s: %d lids and drawers open, %d are written (%d of the catalogue's stood there)" % [id, stores, due, before])
+	var stuffs := {}      # (whatever it is drawn with: a stuff or a colour nobody has heard of is a loud magenta)
+	for kit: Object in (z.call("kits") as Array) + (z.get("stands") as Dictionary).values():
+		for key: String in (kit.get("bufs") as Dictionary):
+			stuffs[key] = ""
+		for nm: String in (kit.get("parts") as Dictionary):
+			for key: String in (((kit.get("parts") as Dictionary)[nm] as Object).get("bufs") as Dictionary):
+				stuffs[key] = nm
+	for u: Dictionary in z.get("uses"):
+		if u.get("part") is Dictionary and (u["part"] as Dictionary).get("node") is Node:
+			for m: Node in ((u["part"] as Dictionary)["node"] as Node).find_children("*", "MeshInstance3D", true, false):
+				if m.has_meta("key"):
+					stuffs[str(m.get_meta("key"))] = u["name"]
+	for key: String in stuffs:
+		if (mats.call("spec", key) as Dictionary).is_empty():
+			bad["stuff"].append("%s: “%s” (%s)" % [id, key, stuffs[key]])
 	var t := Words.table(id)
 	var met := {}
 	var told := 0
@@ -259,6 +274,7 @@ func _process(_d: float) -> bool:
 	ok("every place has three things that can be looked at", bad["three"])
 	ok("every chest stands where it is written, and opens", bad["hold"])
 	ok("every hint for a shape is some thing's", bad["hint"])
+	ok("every stuff has been heard of", bad["stuff"])
 	print("%d passed, %d failed (%.1f s)" % [passed, failed, (Time.get_ticks_msec() - t0) * 0.001])
 	Words.here.clear()
 	Wares._mats = null

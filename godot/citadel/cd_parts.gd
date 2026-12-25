@@ -71,6 +71,32 @@ static func tassel(p: Cd, key: String, at: Vector3, s := 1.0) -> void:
 	turn(p, key, [[0.0, -0.15 * s], [0.021 * s, -0.15 * s], [0.017 * s, -0.09 * s], [0.010 * s, -0.045 * s]], 8, at)
 
 
+## a plain curtain on rings, w wide and h high: drawn, or pushed to its left. Its foot is at y 0
+static func curtain(k: Cd, key: String, w: float, h: float, open: bool) -> String:
+	var nm := "curtain_%s_%d_%d_%d" % [key, int(w * 100), int(h * 100), int(open)]
+	if k.has_part(nm):
+		return nm
+	var p := k.piece(nm, 60.0)
+	p.tube("bron", PackedVector3Array([Vector3(-w * 0.5, h, 0), Vector3(w * 0.5, h, 0)]), 0.013, 8, true)
+	var W := 0.40 if open else w - 0.03
+	var folds := 8 if open else roundi(w / 0.19)
+	var deep := 0.092 if open else 0.036
+	var f := func(u: float, v: float) -> Vector3:
+		var full := 0.55 + 0.45 * smoothstep(0.0, 0.35, v)
+		var a := u * folds * TAU
+		var lean := 0.06 * sin(PI * v) if open else 0.0      # (pushed aside it bellies a little)
+		return Vector3(-w * 0.5 + 0.02 + W * u + lean * u + 0.014 * sin(a * 2.0 + 0.6) * full, h - 0.045 - (h - 0.075 - 0.010 * sin(a + u * 5.0)) * v, deep * full * (sin(a) + 0.22 * sin(a * 0.5 + 1.3) + 0.10 * sin(v * 5.0 + u * 11.0)))
+	cloth(p, key, w * 1.5, h - 0.08, folds * 10, 14, f, true, true)
+	for j in folds + 1:
+		var x := -w * 0.5 + 0.02 + W * j / folds
+		var ring := PackedVector3Array()
+		for i in 9:
+			var a := TAU * i / 8.0
+			ring.append(Vector3(x, h + cos(a) * 0.024 - 0.008, sin(a) * 0.024))
+		p.tube("bron", ring, 0.0035, 4)
+	return nm
+
+
 ## a picture hung from a rod: its hem at y = 0, its rod at y = h, in the wall's frame
 static func hanging(k: Cd, key: String, w: float, h: float, rod := G, way := 0.0, tail := "vt.cr") -> String:
 	var nm := "hanging_%s_%d_%d" % [key, int(w * 100), int(h * 100)]
@@ -488,16 +514,27 @@ static func dish(k: Cd, what: String, r := 0.24, ware := "gz.wh") -> String:
 	turn(p, ware, [[r * 0.5, 0.0], [r * 0.52, 0.012], [r * 0.7, 0.022], [r * 0.97, 0.045], [r, 0.050], [r * 0.97, 0.054], [r * 0.68, 0.032], [0.0, 0.028]], 24)
 	turn(p, G, [[r * 0.985, 0.0475], [r * 1.006, 0.050], [r * 0.985, 0.0552]], 24)
 	match what:
-		"pilaf":
+		"pilaf":      # turned out of its pot: a mound that has settled, saffron over the top of it, and what was browned in the butter
 			var pr: Array = []
 			for j in 9:
 				var t := j / 8.0
-				pr.append([r * 0.76 * cos(t * PI * 0.5) * (1.0 + 0.05 * sin(j * 2.3)), 0.03 + r * 0.62 * sin(t * PI * 0.5)])
-			turn(p, "food.rice", pr, 20)
-			for j in 46:
+				pr.append([r * 0.74 * cos(t * PI * 0.5) * (1.0 + 0.04 * sin(j * 2.3)), 0.03 + r * 0.42 * pow(sin(t * PI * 0.5), 0.86)])
+			turn(p, "food.ricew", pr, 20)
+			var cap: Array = []
+			for q: Array in pr:
+				if float(q[0]) < r * 0.46:
+					cap.append([float(q[0]) * (1.0 + 0.10 * sin(float(q[0]) * 90.0)) if float(q[0]) > 0.001 else 0.0, float(q[1]) + 0.004])
+			turn(p, "food.rice", cap, 20)
+			for j in 40:
 				var a := g.randf() * TAU
-				var t := g.randf_range(0.1, 1.45)
-				p.ball(["food.ruby", "food.saff", "food.green", "food.nut"][j % 4], Vector3(cos(a) * cos(t) * r * 0.76, 0.032 + sin(t) * r * 0.62, sin(a) * cos(t) * r * 0.76), r * g.randf_range(0.028, 0.045), 5)
+				var d := r * 0.44 * pow(g.randf(), 0.8)
+				var h := 0.034 + r * 0.42 * pow(sqrt(maxf(0.0, 1.0 - pow(d / (r * 0.74), 2.0))), 0.86)
+				p.push(Transform3D(Basis(Vector3.UP, a * 5.0), Vector3(cos(a) * d, h, sin(a) * d)))
+				if j % 5 < 2:
+					p.ball("food.ruby", Vector3.ZERO, r * 0.022, 5, 0.8)
+				else:
+					p.bx("food.nut" if j % 5 < 4 else "food.date", -r * 0.045, -0.002, -r * 0.012, r * 0.045, r * 0.016, r * 0.012, 0.001)
+				p.pop()
 		"birds":
 			for j in 5:
 				var a := TAU * j / 5.0
@@ -511,7 +548,7 @@ static func dish(k: Cd, what: String, r := 0.24, ware := "gz.wh") -> String:
 				var a := g.randf() * TAU
 				p.ball("food.green", Vector3(cos(a) * r * g.randf_range(0.1, 0.7), 0.045, sin(a) * r * g.randf_range(0.1, 0.7)), 0.018, 5, 0.5)
 		"fruit":
-			var kinds := ["food.pome", "food.orange", "food.pear", "food.plum", "food.saff"]
+			var kinds: Array = [["food.pome", "food.pome", "food.pome", "food.plum"], ["food.orange"], ["food.pear", "food.pear", "food.plum"]][int(r * 100) % 3]      # (as they are picked: a tree at a time)
 			for lv: Array in [[8, 0.62, 0.0], [7, 0.44, 0.09], [4, 0.24, 0.17], [1, 0.0, 0.25]]:
 				for j in int(lv[0]):
 					var a := TAU * (j + 4.0 * float(lv[2])) / int(lv[0])
@@ -521,15 +558,17 @@ static func dish(k: Cd, what: String, r := 0.24, ware := "gz.wh") -> String:
 					p.ball(kd, c, s, 9, 0.94 if kd != "food.pear" else 1.2)
 					if kd == "food.pome":
 						turn(p, kd, [[s * 0.16, s * 0.86], [s * 0.20, s * 1.0], [s * 0.30, s * 1.16]], 6, c)
-		"sweets":
-			for lv in 6:
-				var n := 7 - lv
-				for j in n:
-					for i in 2:
-						var a := TAU * (j + 0.5 * lv) / n
-						var c := Vector3(cos(a), 0, sin(a)) * r * (0.66 - 0.115 * lv) * (1.0 - 0.4 * i)
-						p.bx(["food.rose", "food.pist", "food.white", "food.saff"][(j + lv + i) % 4], c.x - 0.02, 0.034 + 0.034 * lv, c.z - 0.02, c.x + 0.02, 0.034 + 0.034 * (lv + 1), c.z + 0.02, 0.006)
-			p.ball(G, Vector3(0, 0.034 * 7 + 0.02, 0), 0.02, 8)
+		"sweets":      # a tray of thin leaves and honey, cut into lozenges
+			p.lathe("food.crust", PackedVector2Array([Vector2(r * 0.70, 0.030), Vector2(r * 0.70, 0.046), Vector2(0.0, 0.046)]), 28)
+			for i in range(-7, 8):
+				for j in range(-9, 10):
+					var c := Vector2((j + 0.5 * (i & 1)) * r * 0.205, i * r * 0.118)
+					if c.length() > r * 0.60:
+						continue
+					var u := r * 0.092
+					var v := r * 0.106
+					p.prism("food.crust", PackedVector2Array([c + Vector2(-u, 0), c + Vector2(0, -v), c + Vector2(u, 0), c + Vector2(0, v)]), 0.044, 0.058 + 0.003 * g.randf(), {"bot": false})
+					p.ball("food.pist", Vector3(c.x, 0.060, c.y), r * 0.026, 5, 0.5)
 		"bread":
 			for j in 6:
 				var c := Vector3(g.randf_range(-0.03, 0.03), 0.034 + 0.017 * j, g.randf_range(-0.03, 0.03))

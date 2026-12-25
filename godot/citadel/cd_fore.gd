@@ -10,6 +10,7 @@ const Sets := preload("res://citadel/cd_sets.gd")
 const Rooms := preload("res://citadel/cd_rooms.gd")
 const Parts := preload("res://citadel/cd_parts.gd")
 const Flow := preload("res://citadel/cd_flow.gd")
+const Garden := preload("res://citadel/cd_garden.gd")
 const BENCH := -29.4             # where the town's road ends
 const MIDWAY := -15.5
 const TOP := -1.5
@@ -236,6 +237,7 @@ static func _balcony(z: Node3D, k: Cd) -> void:
 				var y := -5.6 - 3.4 * row
 				if y > upper(d - 1.2) + 1.6 + (0.6 if d < 20.0 else 0.0):
 					front.append(Shell.window(-s * d, y - y0, 1.05, 1.7, {"brow": "wh"}))
+	front.append(Shell.gap(0.0, BENCH - y0, 7.34, 9.4, 0.5, "pt.cm"))      # (the porch goes in under it as far as its spring: `_porch`)
 	ops[0] = front
 	for e: int in [1, 3]:
 		ops[e] = Shell.row(4, 3.4, 23.6, 1.05, 1.7, {"brow": "wh"}) + Shell.row(3, 3.4, 19.6, 1.05, 1.7, {"brow": "wh"})
@@ -273,11 +275,11 @@ static func _porch(z: Node3D, k: Cd) -> void:
 	var a := 3.6
 	var zn := Z0 + 1.6
 	var zs := -27.6
-	var fl := Cd.rect2(-IN, Z0 - 1.4, IN, zs)
-	for p: PackedVector2Array in Rooms.cut(fl, [Cd.rect2(-0.8, Z0 - 1.4, 0.8, zs + 1.6)]):
+	var fl := Cd.rect2(-IN, Z0 - 1.62, IN, zs)
+	for p: PackedVector2Array in Rooms.cut(fl, [Cd.rect2(-0.8, Z0 - 1.62, 0.8, zs + 1.6)]):
 		k.flat("cu.sl", p, BENCH)
-	k.flat("reda", Cd.rect2(-0.8, Z0 - 1.4, 0.8, zs + 1.6), BENCH)
-	k.sol_floor(fl, BENCH, 0.6)
+	k.flat("reda", Cd.rect2(-0.8, Z0 - 1.62, 0.8, zs + 1.6), BENCH)
+	k.sol_floor(Cd.rect2(-IN, Z0 - 1.62, IN, zs), BENCH, 0.9)      # (out to the head of the town's stair, cd_z_land.gd)
 	var y1 := BENCH + 5.0
 	var door := {"s": 0.0, "w": 2.6, "h": 4.0, "head": "round", "n": 10, "orders": [[0.10, -0.03, "cal"], [0.26, 0.06, "gz.tq"], [0.06, 0.04, "cal"]], "rev": "cu.cm", "deep": 0.1}
 	for s: float in [-1.0, 1.0]:
@@ -336,13 +338,15 @@ static func _river(z: Node3D, k: Cd) -> void:
 	f.sheet(edge, Vector3(0, 0.0, -3.1), y1, {"seg": 22, "dense": 0.55, "air": 0.65, "grain": 2.2})
 	var rng := RandomNumberGenerator.new()
 	rng.seed = 5
-	for j in 26:
-		f.arc(edge[rng.randi() % 13], Vector3(rng.randf_range(-0.35, 0.35), rng.randf_range(0.0, 0.5), -rng.randf_range(2.7, 4.0)), y1, 0.05, rng.randf_range(0.10, 0.24), 5, 16)
+	for j in 60:      # (loose water: thin, white, and one sees through it)
+		f.arc(edge[rng.randi() % 13], Vector3(rng.randf_range(-0.35, 0.35), rng.randf_range(0.0, 0.5), -rng.randf_range(2.7, 4.0)), y1, 0.03, rng.randf_range(0.05, 0.12), 5, 16, rng.randf_range(0.28, 0.60), 0.70)
 	f.build(z, "Outfall", {"rate": 1.0, "opacity": 0.9, "far": 900.0})
 	var foot := Vector3(x, y1, Z1 - 1.0 - 3.4 * sqrt(2.0 * (float(LIP[0]) - y1) / 9.81))
 	Flow.foam(z, foot + Vector3(0, 0.05, 0), 2.6)
-	Flow.spray(z, foot, 1.6, {"amount": 90, "wide": 1.1, "spread": 55.0, "size": 5.0, "far": 220.0})
-	Flow.spray(z, foot + Vector3(0, 6.0, 1.0), 0.0, {"amount": 60, "wide": 1.6, "spread": 80.0, "size": 6.0, "far": 220.0, "more": 1.6})
+	# (what hangs about it is a mist; the drops in it are drops: blown up to be seen from the road they were white balls)
+	Flow.spray(z, foot, 1.6, {"amount": 320, "wide": 1.1, "spread": 55.0, "size": 0.38, "far": 120.0})
+	Garden.steam(z, foot + Vector3(0, 0.5, 0), 1.2, {"n": 22, "size": 3.0, "up": 1.0, "a": 0.13, "life": 2.6, "far": 260.0})
+	Garden.steam(z, foot + Vector3(0, 6.0, 1.0), 1.3, {"n": 16, "size": 3.4, "up": -0.9, "a": 0.07, "life": 3.2, "far": 260.0})
 	# the upper town's basin: it hangs out over the cliff on a wall of its own; six spouts for the water carriers
 	var r := Cd.rect2(x - 5.0, -44.6, x + 4.4, Z0 - 0.7)
 	var inn := Cd.inset(r, 0.55)

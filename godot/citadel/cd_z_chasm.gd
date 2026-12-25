@@ -209,7 +209,8 @@ static func land(x: float, z: float) -> float:
 		if d <= 0.0:
 			return floor_y(x, -58.9)
 	elif z > 64.0:
-		d = maxf(d if q.x < q.y else 0.0, (z - 64.0) * 3.0)
+		var e: Vector2 = _side[clampi(roundi((63.5 + 59.0) * 4.0), 0, _side.size() - 1)]
+		d = maxf(maxf(e.x - x, x - e.y), (z - 64.0) * 3.0)
 	if d <= 0.0:
 		return floor_y(x, z)
 	return minf(top(x, z), floor_y(clampf(x, -14.0, 6.0), clampf(z, -58.9, 63.0)) + d * 3.4)
@@ -235,6 +236,7 @@ static func build(z: Node3D) -> void:
 	_athwart(z, k)
 	_waiting(z, k)
 	_hill(z, k)
+	_ropes(k)
 	_cover(z, k)
 
 
@@ -881,8 +883,8 @@ static func _lamphouse(z: Node3D, k: Cd) -> void:
 	var c := HOUSE
 	var y := SHELF
 	# the ledge under the hill: what holds the hill back, what one stands on, a rope along the edge
-	k.sb("poly", 8.45, y - 0.5, 47.25, 8.85, 1.06, 66.3, 0.0, "b")
-	k.bx(COPE, 8.38, 1.06, 47.25, 8.95, 1.18, 66.3, 0.02, "")
+	k.sb("poly", 8.45, y - 0.5, 48.75, 8.85, 1.06, 66.3, 0.0, "b")      # (it begins behind the stair that comes down through it)
+	k.bx(COPE, 8.38, 1.06, 48.75, 8.95, 1.18, 66.3, 0.02, "")
 	for q: Array in [[4.75, 47.1, 53.4], [4.9, 53.4, 59.4], [4.1, 59.4, 61.4], [2.5, 61.4, 63.95]]:
 		k.sol_box(q[0], y - 6.5, q[1], 8.6, y + 0.012, q[2])
 	# a round house of fitted stone standing in the pool, a gallery round it on brackets, a lantern under a cap of lead on its head: the first of all the lamps to be lit
@@ -1067,8 +1069,8 @@ static func _wallway(z: Node3D, k: Cd) -> void:
 	_grotto(z, k, Vector3(6.35, -4.998, 21.4), 2.0, true)
 	z.thing({"id": "chasm.siphon", "p": Vector3(6.2, -3.9, 21.4), "kind": "look", "reach": 2.2})
 	# a seat with a view of the face
-	k.put(Garden.bench(k, 1.6, "rockd"), Transform3D(Basis(Vector3.UP, PI * 1.25), Vector3(5.9, -4.998, 26.4)))
-	z.thing({"id": "chasm.bench", "p": Vector3(5.7, -4.4, 26.3), "kind": "sit", "reach": 1.8})
+	k.put(Garden.bench(k, 1.6, "rockd"), Transform3D(Basis(Vector3.UP, -PI * 0.5), Vector3(6.08, -4.998, 26.4)))
+	z.thing({"id": "chasm.bench", "p": Vector3(5.95, -4.4, 26.4), "kind": "sit", "reach": 1.8})
 	for q: Array in [[Vector3(6.3, SHELF, 46.4)], [Vector3(6.2, -2.949, 32.0)], [Vector3(6.2, -4.998, 16.4)]]:
 		Garden.lamp(z, q[0], 1.35, "g.amber", "bron", 1.3, 8.0)
 
@@ -1103,12 +1105,12 @@ static func _grotto(z: Node3D, k: Cd, p: Vector3, w: float, wet: bool) -> void:
 		k.bx("rockh", s * (w * 0.5 + 0.75) - 0.18, 0.0, -0.6, s * (w * 0.5 + 0.75) + 0.18, 3.1, 0.24, 0.05, "nb")
 	k.bx("rockh", -w * 0.5 - 1.0, 3.0, -0.6, w * 0.5 + 1.0, 3.3, 0.34, 0.06, "n")
 	if wet:
-		var inn := Cd.rect2(-w * 0.5 + 0.12, 0.16, w * 0.5 - 0.12, 0.82)
-		k.prism("cu.gy", Cd.rect2(-w * 0.5 - 0.06, -0.02, w * 0.5 + 0.06, 1.0), 0.0, 0.52, {"top": false, "bot": false})
-		k.band(COPE, Cd.rect2(-w * 0.5 - 0.08, -0.02, w * 0.5 + 0.08, 1.02), inn, 0.52)
+		var inn := Cd.rect2(-w * 0.5 + 0.12, 0.14, w * 0.5 - 0.12, 0.60)      # (no deeper: the ledge is two metres broad, and one goes past)
+		k.prism("cu.gy", Cd.rect2(-w * 0.5 - 0.06, -0.02, w * 0.5 + 0.06, 0.74), 0.0, 0.52, {"top": false, "bot": false})
+		k.band(COPE, Cd.rect2(-w * 0.5 - 0.08, -0.02, w * 0.5 + 0.08, 0.76), inn, 0.52)
 		k.prism(WET, inn, 0.1, 0.52, {"top": false, "bot": false, "in": true})
 		k.flat("wa.pool", inn, 0.42)
-		k.sol_box(-w * 0.5 - 0.06, 0.0, -0.1, w * 0.5 + 0.06, 0.52, 1.0)
+		k.sol_box(-w * 0.5 - 0.06, 0.0, -0.1, w * 0.5 + 0.06, 0.52, 0.74)
 		# the ear-shaped mouth it breathes through
 		k.lathe_z("bron", Vector3(0, 1.45, -0.50), 0.30, 0.10, 26)
 		k.lathe_z("blk", Vector3(0, 1.45, -0.44), 0.19, 0.055, 24)
@@ -1382,7 +1384,7 @@ static func _kitchens(z: Node3D, k: Cd) -> void:
 	var fz := KITCHEN - 3.0
 	var gy := floor_y(-14.35, fz - 9.0) + 0.02
 	var run := (sy - gy) * 12.0 / 7.0
-	Sets.flight(z, Vector3(-14.35, sy, fz), v2(0, -1), 1.25, sy - gy, run, {"key": "cu.gy", "rail": "bron", "sides": [1.0]})
+	Sets.flight(z, Vector3(-14.35, sy, fz), v2(0, -1), 1.25, sy - gy, run, {"key": "cu.gy", "rail": "bron", "sides": [-1.0, 1.0]})
 	_flank(k, -13.725, fz - run, gy, fz, sy, gy - 1.2, 1.0)
 	_flank(k, -14.975, fz - run, gy, fz, sy, gy - 1.2, -1.0)
 	k.tube("bron", PackedVector3Array([Vector3(-13.68, sy + 0.92, fz), Vector3(-13.68, sy + 0.92, KITCHEN - 1.62)]), 0.024, 8, true)
@@ -1510,11 +1512,13 @@ static func _athwart(z: Node3D, k: Cd) -> void:
 		last = h
 	# and out of its upper side have grown five young trees, straight up
 	var g: RefCounted = z.grow()
+	var bodies: int = g.body.size()
 	for q: Array in [[0.16, 0.95], [0.33, 1.2], [0.52, 0.8], [0.70, 1.05], [0.86, 0.75]]:
 		var t: float = q[0]
 		var c := a + d * L * t - Vector3(0, 0.55 * sin(t * PI), 0)
 		var r := lerpf(0.78, 0.46, t)
 		g.put("cedar.s", c + side * (0.62 if side.z > 0.0 else -0.62) * (r / 0.62) + up * r * 0.25, INF, q[1])
+	g.body.resize(bodies)      # (they give way to whoever goes over)
 	z.thing({"id": "chasm.cedar", "p": Vector3(11.8, 2.4, 24.6), "kind": "look", "reach": 2.8})
 
 
@@ -1578,14 +1582,23 @@ static func _hill(z: Node3D, k: Cd) -> void:
 	for w: float in [-52.0, -28.0, 14.0, 30.0, 45.0, 60.0]:
 		Garden.lamp(z, Vector3(15.2, yw(w), w), 1.5, "g.amber", "bron", 1.4, 9.0)
 	# a hedge along the ministries' side
-	for q: Array in [[-60.0, -24.0], [-16.4, -7.0]]:
+	var way: Array = []      # (between them the way to the Vizier's garden)
+	for j in 5:
+		var w := -12.0 + lerpf(-0.86, 0.86, j / 4.0)
+		var row := PackedVector3Array()
+		for i in 5:
+			var x := lerpf(14.90, 18.25, i / 4.0)
+			row.append(Vector3(x, maxf(top(x, w), yw(w)) + 0.022, w))
+		way.append(row)
+	k.sheet("grav", way, false, -1.0)
+	for q: Array in [[-60.0, -24.0], [-16.4, -13.2], [-10.8, -7.0]]:
 		z.grow().hedge(k, Vector3(17.7, top(17.7, (float(q[0]) + float(q[1])) * 0.5) - 0.1, q[0]), Vector3(17.7, top(17.7, (float(q[0]) + float(q[1])) * 0.5) - 0.1, q[1]), 0.8, 1.3)
 	var g: RefCounted = z.grow()
 	var ns := FastNoiseLite.new()
 	ns.seed = 3
 	ns.frequency = 0.10
 	Garden.field(z, Rect2(15.1, -60.0, 2.2, 126.0), 0.42, func(x: float, w: float) -> Variant:
-		if w > F0 - 0.3 and w < F1 + 0.3 or absf(w - KITCHEN) < 3.0 or absf(w + 34.0) < 1.3 or absf(w - 34.0) < 1.3 or x < 15.4 and g.rng.randf() < 0.5:
+		if w > F0 - 0.3 and w < F1 + 0.3 or absf(w + 12.0) < 1.0 or absf(w - KITCHEN) < 3.0 or absf(w + 34.0) < 1.3 or absf(w - 34.0) < 1.3 or x < 15.4 and g.rng.randf() < 0.5:
 			return ""
 		var u := ns.get_noise_2d(x * 3.0, w)
 		if x > 16.4:
@@ -1596,6 +1609,41 @@ static func _hill(z: Node3D, k: Cd) -> void:
 			return ""
 		var u := ns.get_noise_2d(x * 2.0 + 90.0, w)
 		return "fern" if u > 0.10 else (["themeda", 0.8] if u > -0.04 else ("mossh" if g.rng.randf() < 0.4 else "")), top)
+
+
+## along the brink, a long step back from it, posts of oak and two ropes. Where a way goes over they leave off; behind the walk's south end they close it
+static func _ropes(k: Cd) -> void:
+	var p := k.piece("ropepost", 90.0)
+	p.bx("oak.d", -0.05, -0.35, -0.05, 0.05, 0.98, 0.05, 0.008, "b")
+	p.taper("oak.d", Cd.rect2(-0.05, -0.05, 0.05, 0.05), 0.98, Cd.rect2(-0.014, -0.014, 0.014, 0.014), 1.025, {"bot": false})
+	for run: PackedVector2Array in [PackedVector2Array([v2(9.05, -67.7), v2(9.05, -22.1)]), PackedVector2Array([v2(9.05, -17.9), v2(9.05, -3.0)]), PackedVector2Array([v2(9.05, 0.15), v2(9.05, 21.7)]),
+			PackedVector2Array([v2(9.05, 23.3), v2(9.05, 47.05)]), PackedVector2Array([v2(9.05, 48.98), v2(9.05, 66.3), v2(18.2, 66.3)])]:
+		var last := Vector3.INF
+		for c in run.size() - 1:
+			var n := ceili(run[c].distance_to(run[c + 1]) / 1.7)      # (the brink is lumpy: any longer and the rope runs into the grass)
+			for j in range(0 if c == 0 else 1, n + 1):
+				var w := run[c].lerp(run[c + 1], float(j) / n)
+				var q := Vector3(w.x, top(w.x, w.y), w.y)
+				k.put("ropepost", Transform3D(Basis(Vector3.UP, sin((w.x + w.y) * 7.0) * 0.16), q))
+				if last != Vector3.INF:
+					var m := last.lerp(q, 0.5)
+					var hump := maxf(top(m.x, m.z) - m.y, 0.0)      # (it is drawn tighter over a hump)
+					for h: Array in [[0.90, 0.050], [0.46, 0.035]]:
+						var l := PackedVector3Array()
+						for i in 9:
+							var t := i / 8.0
+							l.append(last.lerp(q, t) + Vector3(0, float(h[0]) + (hump * 0.6 - float(h[1]) * (0.7 + 0.5 * absf(sin(w.y * 3.0)))) * sin(t * PI), 0))
+						k.tube("rope", l, 0.013, 6)
+					var side := Vector3(q.z - last.z, 0, last.x - q.x).normalized() * 0.04
+					m.y += hump
+					for e: Array in [[last, m], [m, q]]:
+						var h8 := PackedVector3Array()
+						for u: Vector3 in e:
+							for s: float in [-1.0, 1.0]:
+								h8.append(u + side * s - Vector3(0, 0.4, 0))
+								h8.append(u + side * s + Vector3(0, 0.95, 0))
+						k.sol_hull(h8)
+				last = q
 
 
 # ------------------------------------------------------------------ what grows in it

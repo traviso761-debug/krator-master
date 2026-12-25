@@ -11,6 +11,7 @@ const Rooms := preload("res://citadel/cd_rooms.gd")
 const Flow := preload("res://citadel/cd_flow.gd")
 const Ground := preload("res://citadel/cd_ground.gd")
 const Land := preload("res://citadel/cd_z_land.gd")
+const Garden := preload("res://citadel/cd_garden.gd")
 const Fore := preload("res://citadel/cd_fore.gd")
 const Facade := preload("res://citadel/cd_facade.gd")
 const FIGURES := ["loz", "strap", "rug", "star", "reed"]      # what the towers wear, in this order all the way round
@@ -77,23 +78,7 @@ static func _ground(z: Node3D) -> void:
 		var edge := minf(X - 4.0 - absf(x), minf(zz - 4.0, Z - 4.0 - zz))
 		return Color(0.55 * (1.0 - smoothstep(1.0, 4.5, edge)), 0.85 * smoothstep(62.0, 72.0, x), 0.0)
 	Land.add(z, "Between", Ground.patch(-206, 2, 206, 242, 2.0, [], at, col), Land.stuff())
-	var nx := 207
-	var nz := 121
-	var h := PackedFloat32Array()
-	h.resize(nx * nz)
-	for j in nz:
-		for i in nx:
-			h[j * nx + i] = maxf(-60.0, (at.call(-206.0 + i * 2.0, 2.0 + j * 2.0) as Vector3).y) / 2.0
-	var sh := HeightMapShape3D.new()
-	sh.map_width = nx
-	sh.map_depth = nz
-	sh.map_data = h
-	var cs := CollisionShape3D.new()
-	cs.name = "Between"
-	cs.shape = sh
-	cs.scale = Vector3.ONE * 2.0
-	cs.position = Vector3(0, 0, 122)
-	Land.solid(z, cs)
+	Garden.floor_(z, -206, 2, 206, 242, 2.0, func(x: float, zz: float) -> float: return (at.call(x, zz) as Vector3).y, "Between")
 
 
 # ------------------------------------------------------------------ a curtain

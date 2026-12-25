@@ -367,6 +367,7 @@ const CD := {
 	"fire": {"cs": "cd_fire", "cast": false, "gi": Color(0, 0, 0)},
 	"ash": {"lib": "ash.hearth", "tile": 0.9, "sat": 0.4, "macro_k": 0.3, "nscale": 1.2, "spec": 0.1},
 	"burnt": {"lib": "wood.tarred", "tile": 0.8, "sat": 0.0, "norm": true, "tint": "1c1a18", "nscale": 1.6, "rough_add": 0.2, "spec": 0.25},
+	"bron.m": {"lib": "metal.brass.burnished", "tile": 1.1, "metal": 1.0, "sat": 0.35, "tint": "b0895e", "gain": 0.85, "calm": 0.6, "rough_mul": 0.30, "rough_add": 0.05, "nscale": 0.03, "macro_k": 0.5, "gi": Color(0.26, 0.19, 0.11)},      # bronze rubbed until it shows a face
 	"copp.k": {"both": true, "lib": "metal.brass.burnished", "tile": 1.2, "metal": 1.0, "sat": 0.3, "tint": "c48a72", "gain": 0.78, "calm": 0.4, "rough_mul": 0.8, "rough_add": 0.12, "nscale": 0.14, "macro_k": 0.5, "gi": Color(0.20, 0.10, 0.07)},      # (pans that hang by the fire all day)
 	"sugar": {"cs": "cd_sugar", "lib": "stone.alabaster", "gi": Color(0.55, 0.40, 0.24)},
 	"loaf": {"lib": "ground.gypsum.crust", "tile": 1.3, "sat": 0.0, "norm": true, "tint": "cfcac0", "nscale": 0.35, "calm": 0.4, "macro_k": 0.4, "rough_add": 0.10, "spec": 0.35},      # sugar as it comes, in a cone
@@ -473,6 +474,7 @@ const CD := {
 	"stain.r": {"cs": "cd_stain", "kind": 0, "tint": Vector3(0.44, 0.215, 0.165), "wide": 0.17, "tall": 1.22, "cast": false, "gi": Color(0, 0, 0)},      # what a thread of red ink has done to the lime under it
 	"stain.k": {"cs": "cd_stain", "kind": 1, "tint": Vector3(0.16, 0.15, 0.155), "reach": 0.35, "cast": false, "gi": Color(0, 0, 0)},      # what a clerk's sleeves have
 	"worn": {"cs": "cd_worn", "cast": false, "gi": Color(0, 0, 0)},      # polished by feet: a place where one stands
+	"worn.l": {"cs": "cd_worn", "kind": 1, "much": 0.52, "body": Vector3(0.115, 0.108, 0.097), "polish": 0.20, "cast": false, "gi": Color(0, 0, 0)},      # ... on a floor that is darker than what is trodden into it
 	"worn.p": {"cs": "cd_worn", "kind": 1, "much": 0.55, "cast": false, "gi": Color(0, 0, 0)},      # ... and a path
 	"stain.b": {"cs": "cd_stain", "kind": 2, "tint": Vector3(0.300, 0.225, 0.150), "wide": 0.40, "tall": 0.75, "cast": false, "gi": Color(0, 0, 0)},      # ... and breath, and foreheads, and hands
 	"slab.w": {"lib": "rock.marble.white", "tile": 2.4, "sat": 0.12, "norm": true, "tint": "68665f", "nscale": 0.05, "rough_mul": 0.42, "rough_add": 0.02, "spec": 0.5, "macro_k": 0.4, "calm": 0.3},      # a slab worn hollow by feet: they have polished it
@@ -575,6 +577,7 @@ const CD := {
 	"food.leaf": {"lib": "ceramic.terracotta", "tile": 0.25, "sat": 0.0, "norm": true, "tint": "2e381f", "macro_k": 0.9, "nscale": 1.4, "spec": 0.25},
 	"food.rice": {"lib": "plaster.white_stucco_02", "tile": 0.35, "sat": 0.0, "norm": true, "tint": "ecc060", "macro_k": 0.0, "nscale": 1.0, "spec": 0.35},
 	"food.ruby": {"lib": "ceramic.glaze", "tile": 0.5, "sat": 0.0, "norm": true, "tint": "8a0614", "macro_k": 0.0, "nscale": 0.1, "spec": 0.6},
+	"food.ricew": {"lib": "plaster.white_stucco_02", "tile": 0.35, "sat": 0.0, "norm": true, "tint": "ddd0b2", "macro_k": 0.0, "nscale": 1.0, "spec": 0.30},
 	"food.saff": {"lib": "ceramic.glaze", "tile": 0.5, "sat": 0.0, "norm": true, "tint": "e08a08", "macro_k": 0.0, "nscale": 0.1, "rough_add": 0.2, "spec": 0.45},
 	"food.green": {"lib": "ceramic.glaze", "tile": 0.5, "sat": 0.0, "norm": true, "tint": "3a6a18", "macro_k": 0.0, "nscale": 0.1, "rough_add": 0.3, "spec": 0.4},
 	"food.nut": {"lib": "ceramic.terracotta", "tile": 0.3, "sat": 0.0, "norm": true, "tint": "a8763c", "macro_k": 0.0, "nscale": 0.5, "spec": 0.3},
@@ -603,6 +606,8 @@ const CD := {
 	"g.dice": {"s": "sn_glow", "lib": "stone.alabaster", "glow": Vector3(1.0, 0.72, 0.42), "energy": 0.95, "tile": 0.7, "lit": 1.0},      # a lamp inside a block of alabaster
 	"g.moon": {"s": "sn_glow", "lib": "stone.alabaster", "glow": Vector3(0.74, 0.86, 1.0), "energy": 0.66, "tile": 0.8, "lit": 1.0, "eve": 0.02},      # an alabaster disc with a lamp behind it, once it is dark
 	"g.star": {"s": "sn_glow", "lib": "metal.steel.hammered", "glow": Vector3(0.52, 0.70, 1.0), "energy": 0.55, "tile": 0.5, "lit": 1.0},      # a lamp of pierced silver, seen from outside
+	"g.coal": {"s": "sn_glow", "lib": "rock.wet.dark", "glow": Vector3(1.0, 0.115, 0.008), "energy": 0.62, "tile": 0.3, "flick": 1.0, "lit": 1.0},      # charcoal, not a log fire
+	"g.dull": {"s": "sn_glow", "lib": "rock.wet.dark", "glow": Vector3(1.0, 0.13, 0.015), "energy": 0.20, "tile": 0.5, "flick": 0.7, "lit": 1.0},      # what is round the embers, and has grown hot itself
 	"g.ember": {"s": "sn_glow", "lib": "rock.wet.dark", "glow": Vector3(1.0, 0.17, 0.03), "energy": 1.7, "tile": 0.7, "flick": 1.0, "lit": 1.0},
 }
 

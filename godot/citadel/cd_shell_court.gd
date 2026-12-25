@@ -55,7 +55,9 @@ static func _iwan(z: Node3D, e: float) -> void:
 	var st := {"lean": 0.0, "foot": [["cu.bk", 0.5, 0.06]], "body": "bk.net", "frieze": {}, "cap": "cu.bk", "crest": ""}
 	Shell.block(z, Cd.rect2(a, 52.2, b, 67.8), G, 9.2, st, {}, {"skip": [out, 1 if night else 3], "behind": false, "gold": "", "solid": false})
 	# its front: a portal, taller than the house, with the way through in it
-	var L := k.on_wall(v2(e * 69.75, 51.6), v2(e * 69.75, 68.4), v2(e * 120.0, 60.0), G)
+	var zc := 60.0 if night else 64.0      # (the street's stands across the end of the street, four metres off the court's axis)
+	var hw := 8.4 if night else 8.0
+	var L := k.on_wall(v2(e * 69.75, zc - hw), v2(e * 69.75, zc + hw), v2(e * 120.0, zc), G)
 	k.push(Transform3D(Basis.IDENTITY, Vector3(L * 0.5, 0, 0)))
 	Facade.portal(k, {"hw": L * 0.5, "h": 12.0, "aw": 5.0, "ah": 7.0, "t": 0.75, "side": 1.0, "rear": 8.0, "rev": "mbro", "span": "haft" if night else "kash", "ids": [["midway"], ["mingled"], ["shadow"]] if night else [["sunny"], ["forests"], ["rills"]]})
 	k.pop()
@@ -63,4 +65,4 @@ static func _iwan(z: Node3D, e: float) -> void:
 	Shell.cupola(z, v2(e * 64.0, 60.0), 8.7, {"r": 4.9, "drum": 2.4, "n": 16, "dkey": "haft", "gold": metal, "eave": "cu.cm", "win": [0.7, 1.1, 0.5], "glass": ["gl.frost" if night else "gl.warm"], "jamb": "gz.wh",
 		"dome": ["persian", 5.0, 6.0], "rows": 20, "keys": ["gz.nv"] if night else ["gz.tq"], "gores": 24, "lobe": 0.07, "rib": metal, "rw": 0.06, "every": 3, "fin": 1.9, "solid": false})
 	for s: float in [-1.0, 1.0]:
-		z.omni(Vector3(e * 71.0, 3.0, 60.0 + s * 4.6), Color(0.66, 0.80, 1.0) if night else WARM, 2.0, 9.0, {"role": "eve", "by": 0.0, "nogi": true})
+		z.omni(Vector3(e * 71.0, 3.0, zc + s * 4.6), Color(0.66, 0.80, 1.0) if night else WARM, 2.0, 9.0, {"role": "eve", "by": 0.0, "nogi": true})

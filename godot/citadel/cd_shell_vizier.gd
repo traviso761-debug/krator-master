@@ -12,6 +12,7 @@ const Craft := preload("res://citadel/cd_craft.gd")
 const Shell := preload("res://citadel/cd_shell.gd")
 const Ledgers := preload("res://citadel/cd_vizier_ledgers.gd")
 const Vizier := preload("res://citadel/cd_z_vizier.gd")
+const Garden := preload("res://citadel/cd_garden.gd")
 const Ground := preload("res://citadel/cd_ground.gd")
 const Shed := preload("res://citadel/cd_yard_shed.gd")
 
@@ -267,7 +268,9 @@ static func _before(k: Cd) -> void:
 
 
 # ------------------------------------------------------------------ the garden: it has been approved, but for the plants
-const PLOT := Rect2(100.0, 142.0, 42.0, 16.0)
+## It lies between Smoke Lane's back wall and the house, level, four steps lower than the walk on the hill
+const PLOT := Rect2(100.3, 149.93, 42.9, 8.42)
+const LOW := 0.33
 
 
 static func _g(x: float, z: float) -> float:      # the ground as it is drawn: flat between corners two metres apart
@@ -278,44 +281,43 @@ static func _g(x: float, z: float) -> float:      # the ground as it is drawn: f
 	return lerpf(lerpf(Ground.inner(i, j).x, Ground.inner(i + 2.0, j).x, u), lerpf(Ground.inner(i, j + 2.0).x, Ground.inner(i + 2.0, j + 2.0).x, u), v) - 0.07
 
 
-## THE PLOT'S OWN AXES: u east, v south, y up, leaning with the ground, so that what is level in them lies on it
+## THE PLOT'S OWN AXES: u east, v south
 static func _plot() -> Transform3D:
-	var o := PLOT.position
-	var a := _g(o.x, o.y)
-	return Transform3D(Basis(Vector3(1, (_g(o.x + 42.0, o.y) - a) / 42.0, 0), Vector3.UP, Vector3(0, (_g(o.x, o.y + 16.0) - a) / 16.0, 1)), Vector3(o.x, a, o.y))
+	return Transform3D(Basis.IDENTITY, Vector3(PLOT.position.x, LOW, PLOT.position.y))
 
 
-## Everything in it has been approved but for the plants, eleven winters ago: twelve beds edged in slate, each with its figure, a stake for every plant and on every stake a slip
+## Everything in it has been approved but for the plants, eleven winters ago: six beds edged in slate, each with its figure, a stake for every plant and on every stake a slip
 ## that says which; frames for clipping the yews in; the basin, with its jet, and the jet with a plug in it. There is a gardener. He rakes
 static func _garden(z: Node3D, k: Cd) -> void:
 	var fr := _plot()
 	k.push(fr)
-	var ring_ := Cd.ring(32, 3.1, v2(21, 8))
+	const MID := Vector2(20.2, 4.21)      # the basin's
+	var W2 := PLOT.size
+	var ring_ := Cd.ring(32, 3.1, MID)
 	var beds: Array = []
-	for j in 2:
-		for i in 6:
-			var u: float = [1.6, 8.1, 14.6, 22.2, 28.7, 35.2][i]
-			var v: float = [1.6, 9.2][j]
-			var b := Cd.rect2(u, v, u + 5.2, v + 5.2)
-			if i in [2, 3]:      # (the four about the basin make room for it)
-				b = Geometry2D.clip_polygons(b, ring_)[0]
-			beds.append([b, v2(u + 2.6, v + 2.6), i, j])
-	for p: PackedVector2Array in Rooms.cut(Cd.rect2(0, 0, 42, 16), beds.map(func(q: Array) -> PackedVector2Array: return q[0])):
+	for i in 6:
+		var u: float = [1.6, 7.7, 13.8, 21.4, 27.5, 33.6][i]
+		var b := Cd.rect2(u, MID.y - 2.6, u + 5.2, MID.y + 2.6)
+		if i in [2, 3]:      # (the two about the basin make room for it)
+			b = Geometry2D.clip_polygons(b, ring_)[0]
+		beds.append([b, v2(u + 2.6, MID.y), i])
+	for p: PackedVector2Array in Rooms.cut(Cd.rect2(0, 0, W2.x, W2.y), beds.map(func(q: Array) -> PackedVector2Array: return q[0])):
 		k.flat("rake.v", p, 0.075, true)
+	k.sol_floor(Cd.rect2(0, 0, W2.x + 0.4, W2.y + 0.25), 0.075, 0.5)
 	k.xf = k.xf * Transform3D(Basis(Vector3.RIGHT, -PI * 0.5), Vector3.ZERO)      # (u, -v, up)
 	var up2 := func(p: PackedVector2Array) -> PackedVector2Array:
 		var l := PackedVector2Array()
 		for q in p:
 			l.append(v2(q.x, -q.y))
 		return l
-	k.mould("cu.sl", _sun_wise(up2.call(Cd.rect2(0, 0, 42, 16))), Cd.prof_flat(0.0, 0.18, 0.125, 0.008), true)
+	k.mould("cu.sl", _sun_wise(up2.call(Cd.rect2(0, 0, W2.x, W2.y))), Cd.prof_flat(0.0, 0.18, 0.085, 0.004), true)
 	for q: Array in beds:
 		var b: PackedVector2Array = _sun_wise(up2.call(q[0]))
 		var c: Vector2 = q[1]
 		c.y = -c.y
 		k.plate("rake.d", b, 0.055)
 		k.mould("cu.sl", b, Cd.prof_flat(-0.10, 0.10, 0.115, 0.006), true)
-		var lines := _figure([0, 1, 2, 3, 4, 5, 3, 4, 5, 0, 1, 2][int(q[3]) * 6 + int(q[2])])
+		var lines := _figure(q[2])
 		for n in lines.size():
 			var l: PackedVector2Array = Cd.moved(lines[n], c)
 			if int(q[2]) in [2, 3]:
@@ -332,16 +334,16 @@ static func _garden(z: Node3D, k: Cd) -> void:
 			var a := i * 2.39996
 			var r := 0.62 * sqrt(float(i)) * 1.02
 			var p := c + v2(cos(a), sin(a)) * r
-			if p.distance_to(v2(21, 8)) > 3.5:
+			if p.distance_to(MID) > 3.5:
 				k.put(_stake(k), Transform3D(Basis(Vector3.UP, sin(i * 7.0 + c.x) * 0.5), Vector3(p.x, 0.05, p.y)))
 	k.pop()
-	for q: Array in [[4.2, 4.2, 1.0], [4.2, 11.8, 1.0], [37.8, 4.2, 1.0], [37.8, 11.8, 1.0], [10.7, 4.2, 0.72], [10.7, 11.8, 0.72], [31.3, 4.2, 0.72], [31.3, 11.8, 0.72]]:
+	for q: Array in [[4.2, MID.y, 1.0], [36.2, MID.y, 1.0], [10.3, MID.y, 0.72], [30.1, MID.y, 0.72]]:
 		var s: float = q[2]
 		var p := fr * Vector3(float(q[0]) + 0.31, 0.05, float(q[1]) + 0.27)
 		k.put(_frame(k), Transform3D(Basis(Vector3.UP, float(q[0])).scaled(Vector3.ONE * s), p))
 		k.sol_cyl(p, 0.5 * s, 2.6 * s)
 	# the basin: dry. The jet has been let in and stopped up again, and the plug has the Treasury's seal on it
-	var c := fr * Vector3(21, 0.05, 8)
+	var c := fr * Vector3(MID.x, 0.05, MID.y)
 	k.push(Transform3D(Basis.IDENTITY, c))
 	k.lathe("cu.sl", PackedVector2Array([v2(1.52, -0.10), v2(1.52, 0.30), v2(1.56, 0.32), v2(1.56, 0.38), v2(1.22, 0.38), v2(1.22, 0.32), v2(1.26, 0.30), v2(1.26, 0.06), v2(0.30, 0.03)]), 48)
 	k.lathe("bron", PackedVector2Array([v2(0.30, 0.02), v2(0.24, 0.10), v2(0.10, 0.16), v2(0.060, 0.30), v2(0.055, 0.62), v2(0.085, 0.68), v2(0.060, 0.74), v2(0.034, 0.78), v2(0.030, 0.92), v2(0.0, 0.92)]), 24)
@@ -355,7 +357,7 @@ static func _garden(z: Node3D, k: Cd) -> void:
 		k.sol_box(-0.18, -0.2, -0.62, 0.17, 0.38, 0.62)
 		k.pop()
 	# at the end of the walk the summer house: its frame
-	var h := fr * Vector3(38.0, 0.075, 8.0)
+	var h := fr * Vector3(41.0, 0.075, MID.y)
 	k.put(_house(k), Transform3D(Basis.IDENTITY, h))
 	for i in 6:
 		var a := TAU * (i + 0.5) / 6.0
@@ -370,12 +372,75 @@ static func _garden(z: Node3D, k: Cd) -> void:
 	var m: ShaderMaterial = z.mats.mat("rake.v")
 	m.set_shader_parameter("at", PackedVector3Array([Vector3(c.x, c.z, 1.56), Vector3(w.x, w.z, 0.10), Vector3(h.x + 0.45, h.z - 0.55, 0.26)]))
 	m.set_shader_parameter("n", 3)
-	z.thing({"id": "viz.garden.plan", "p": fr * Vector3(18.0, 0.4, 8.0), "kind": "look", "reach": 4.0})
-	z.thing({"id": "viz.garden.stakes", "p": fr * Vector3(17.2, 0.5, 11.0), "kind": "read", "reach": 3.0})
-	z.thing({"id": "viz.garden.frames", "p": fr * Vector3(4.5, 1.3, 11.8), "kind": "look", "reach": 3.4})
+	z.thing({"id": "viz.garden.plan", "p": fr * Vector3(10.3, 0.4, 2.6), "kind": "look", "reach": 4.0})
+	z.thing({"id": "viz.garden.stakes", "p": fr * Vector3(15.6, 0.5, 5.6), "kind": "read", "reach": 3.0})
+	z.thing({"id": "viz.garden.frames", "p": fr * Vector3(4.5, 1.3, MID.y + 0.3), "kind": "look", "reach": 3.4})
 	z.thing({"id": "viz.garden.jet", "p": c + Vector3(0, 0.9, 0), "kind": "look", "reach": 2.6})
 	z.thing({"id": "viz.garden.house", "p": h + Vector3(0.45, 0.5, -0.55), "kind": "sit", "reach": 2.0})
 	z.thing({"id": "viz.garden.weed", "p": w + Vector3(0, 0.25, 0), "kind": "look", "reach": 2.2})
+	_gate(z, k)
+
+
+## its gate, at the house's corner: one leaf of it hangs, the other has been put down against the wall, till it is mended
+static func _gate(z: Node3D, k: Cd) -> void:
+	const X := 98.95
+	const M := 154.0
+	const TOP := 1.0
+	var op := {"w": 1.7, "h": 2.2, "head": "round", "n": 9, "orders": [[0.17, 0.05, "cu.sl"]], "rev": "cu.sl", "sill": "cu.sl"}
+	Garden.arch(k, Transform3D(Basis(Vector3.UP, -PI * 0.5), Vector3(X, TOP, M)), 1.35, 3.25, 0.6, op, {"foot": "cu.sl", "key": "pt.wh", "frieze": "pt.wh", "cap": "cu.sl"})
+	for q: Array in [[149.86, M - 1.33], [M + 1.33, 158.62]]:
+		Garden.wall(z, v2(X, q[0]), v2(X, q[1]), TOP - 0.85, 3.35, "pt.wh", {"t": 0.5, "cap": "cu.sl", "foot": "cu.sl"})
+	k.flat("cu.sl", Cd.rect2(98.2, M - 0.86, 99.3, M + 0.86), TOP + 0.004, true)
+	k.sol_box(98.0, 0.2, M - 1.0, 99.3, TOP, M + 1.0)
+	for i in 2:      # (up to it from the hill's walk, which dips here: two steps)
+		k.bx("cu.sl", 98.06 - 0.40 * (i + 1), -0.2, M - 1.0, 98.07 - 0.40 * i, TOP - 0.15 * (i + 1), M + 1.0, 0.012, "b")
+	k.sol_hull(PackedVector3Array([Vector3(98.2, TOP, M - 1.0), Vector3(98.2, TOP, M + 1.0), Vector3(96.6, 0.50, M - 1.0), Vector3(96.6, 0.50, M + 1.0),
+		Vector3(98.2, 0.0, M - 1.0), Vector3(98.2, 0.0, M + 1.0), Vector3(96.6, 0.0, M - 1.0), Vector3(96.6, 0.0, M + 1.0)]))
+	for i in 4:      # and four steps
+		var x := 99.3 + 0.27 * i
+		var y := TOP - 0.149 * (i + 1)
+		if i < 3:
+			k.bx("cu.sl", x - 0.02, y - 0.17, M - 1.0, x + 0.29, y, M + 1.0, 0.008, "b")
+	k.sol_hull(PackedVector3Array([Vector3(99.3, TOP, M - 1.0), Vector3(99.3, TOP, M + 1.0), Vector3(100.4, LOW + 0.075, M - 1.0), Vector3(100.4, LOW + 0.075, M + 1.0),
+		Vector3(99.3, 0.1, M - 1.0), Vector3(99.3, 0.1, M + 1.0), Vector3(100.4, 0.1, M - 1.0), Vector3(100.4, 0.1, M + 1.0)]))
+	for s: float in [-1.0, 1.0]:
+		k.bx("cu.sl", 99.2, 0.1, M + s * 1.11 - 0.11, 100.32, TOP + 0.02, M + s * 1.11 + 0.11, 0.01, "b")
+		k.sol_box(99.2, 0.1, M + s * 1.11 - 0.11, 100.32, TOP + 0.02, M + s * 1.11 + 0.11)
+	var leaf := _leaf(k)
+	var hung := Transform3D(Basis(Vector3.UP, 0.12), Vector3(99.20, TOP + 0.03, M - 0.79))      # (it stands open against the garden)
+	k.put(leaf, hung)
+	k.push(hung)
+	k.sol_box(0.0, 0.0, -0.03, 0.80, 2.0, 0.03)
+	k.pop()
+	var put := Transform3D(Basis(Vector3.UP, PI * 0.5) * Basis(Vector3.RIGHT, 0.17), Vector3(98.26, TOP + 0.0, M + 2.75))
+	k.put(leaf, put)
+	k.push(put)
+	k.sol_box(0.0, 0.0, -0.04, 0.80, 2.0, 0.04)
+	k.sheet("pp.cm", [PackedVector3Array([Vector3(0.36, 1.12, -0.022), Vector3(0.48, 1.12, -0.030)]), PackedVector3Array([Vector3(0.36, 1.22, -0.022), Vector3(0.48, 1.22, -0.022)])], false, 1.0, true)
+	k.pop()
+	z.thing({"id": "viz.garden.gate", "p": put * Vector3(0.4, 1.2, 0.0), "kind": "look", "reach": 2.4})
+
+
+## a leaf of it: flat iron, seven bars, a row of rings; hung at x 0
+static func _leaf(k: Cd) -> String:
+	if k.has_part("vg_leaf"):
+		return "vg_leaf"
+	var p := k.piece("vg_leaf", 70.0)
+	for x: float in [0.0, 0.76]:
+		p.bx("iron", x, 0.0, -0.012, x + 0.04, 2.0, 0.012, 0.003)
+	for y: float in [0.10, 1.02, 1.60, 1.80]:
+		p.bx("iron", 0.0, y, -0.010, 0.80, y + 0.035, 0.010, 0.003)
+	for i in 6:
+		var x := 0.114 * (i + 1)
+		p.tube("iron", PackedVector3Array([Vector3(x, 0.03, 0), Vector3(x, 1.61, 0)]), 0.0075, 6)
+		var ring := PackedVector3Array()
+		for j in 13:
+			ring.append(Vector3(x + cos(TAU * j / 12.0) * 0.050, 1.717 + sin(TAU * j / 12.0) * 0.075, 0))
+		p.tube("iron", ring, 0.005, 5)
+	for y: float in [0.22, 1.72]:
+		p.tube("iron", PackedVector3Array([Vector3(-0.02, y - 0.05, 0), Vector3(-0.02, y + 0.05, 0)]), 0.018, 8, true)
+	p.bx("bron", 0.735, 1.08, -0.03, 0.80, 1.16, 0.03, 0.006)
+	return "vg_leaf"
 
 
 ## an outline going round the way Cd.outline does (clockwise as seen from in front), whichever way it came
@@ -525,6 +590,16 @@ static func _alley(z: Node3D, k: Cd) -> void:
 	k.put(Shed.cart(k, "sacks"), Transform3D(Basis(Vector3.UP, 0.1), Vector3(139.75, _g(139.7, 208.0) + 0.06, 208.0)))
 	k.sol_box(138.9, 0.0, 206.4, 140.6, 1.9, 209.6)
 	k.put(Ledgers.cat(k), Transform3D(Basis(Vector3.UP, 0.8), Vector3(139.3, y + 0.06, 182.5)))
+	# where the carter comes in, on Firaiḍē after dark
+	var e := _g(141.0, 231.5)
+	for q: Array in [[138.3, 139.55], [142.25, 143.7]]:
+		Garden.wall(z, v2(q[0], 231.5), v2(q[1], 231.5), e, 2.9, "pt.gy", {"t": 0.5, "cap": "cu.sl", "foot": "cu.sl"})
+	for s: float in [-1.0, 1.0]:
+		k.bx("oak.d", minf(140.9 + s * 0.01, 140.9 + s * 1.36), e + 0.03, 231.44, maxf(140.9 + s * 0.01, 140.9 + s * 1.36), e + 2.7, 231.51, 0.006)
+		for up: float in [0.45, 1.40, 2.30]:
+			k.bx("iron", minf(140.9 + s * 0.35, 140.9 + s * 1.36), e + up, 231.425, maxf(140.9 + s * 0.35, 140.9 + s * 1.36), e + up + 0.055, 231.445, 0.004)
+	k.bx("beam.k", 139.95, e + 1.18, 231.33, 141.85, e + 1.30, 231.43, 0.01)
+	k.sol_box(139.4, e - 0.2, 231.25, 142.4, e + 2.9, 231.75)
 	z.thing({"id": "viz.alley.red", "p": Vector3(138.75, y + 0.8, 183.4), "kind": "look", "reach": 3.0})
 
 

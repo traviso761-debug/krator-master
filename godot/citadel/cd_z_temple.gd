@@ -1284,7 +1284,7 @@ static func _cell(z: Node3D, k: Cd, j: int) -> void:
 			z.prop("xanadu_common_chest", at.call(1.1, 0.0, 3.4), face, 1.0, PALE)
 			z.prop("xanadu_common_chest", at.call(2.5, 0.0, 3.7), face + PI * 0.5, 1.0, PALE)
 			z.prop("xanadu_court_strongbox", at.call(3.3, 0.0, 0.9), face + PI, 1.0, PALE)
-	z.thing({"id": "temple.cell.%d" % (j + 1), "p": at.call(1.6, 1.0, 3.2), "kind": "look", "reach": 2.0})
+	z.thing({"id": "temple.cell.%d" % (j + 1), "p": at.call(1.6, 1.0, 3.2), "kind": "look", "reach": 2.8})
 
 
 ## a figure of clay as long as a thumb

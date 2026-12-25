@@ -270,7 +270,8 @@ static func _men(z: Node3D) -> void:
 	var k: Cd = z.k
 	Old.room(z, "under.men", {"nx": 5, "nz": 3, "floor": "scrub", "wall": {"old": 2.0, "e": 1.3, "reach": 8.5}, "day": [COOL, 2.4, 22.0, 0.7],
 		"more": {
-			0: [Old.lamp(-6.6).merged({"x": -6.6}), Old.lamp(13.2).merged({"x": 13.2})],
+			0: [Old.lamp(-6.6).merged({"x": -6.6}), Old.lamp(13.2).merged({"x": 13.2}),
+				{"x": -13.5, "w": 1.44, "h": 2.6, "head": "flat", "orders": [], "rev": "pt.wh", "deep": 0.02, "sill": "", "door": true}],      # (the foot of the valets' stair, that comes down over the first beds)
 			1: [Old.slot(0, 1.4, 1.2, 2.2, 0.45, 0.45).merged({"x": -7.5}), Old.slot(0, 1.2, 1.9, 2.9, 0.65, 0.45).merged({"x": 0.0, "day": [COOL, 5.6, 42.0, 1.0]}), Old.slot(0, 1.4, 1.2, 2.2, 0.45, 0.45).merged({"x": 7.5})],
 			2: [Old.lamp(-9.9).merged({"x": -9.9}), Old.lamp(3.3).merged({"x": 3.3})]}})
 	z.bounce(Vector3(43.5, 3.0, 9.7), Vector3(33.6, 6.8, 23.2), {"sub": 1, "interior": true, "energy": 1.0, "prop": 0.7})

@@ -415,7 +415,7 @@ static func _galleries(z: Node3D, k: Cd) -> void:
 		var fl := Cd.rect2(minf(s * AISLE, s * WALL), Z0, maxf(s * AISLE, s * WALL), -Z0)
 		if s > 0.0:
 			Rooms.flat_hole(k, "floorw", fl, _hole(), GAL)
-			for q: PackedVector2Array in Geometry2D.clip_polygons(Cd.rect2(AISLE, Z0, WALL, -18.0), _hole()):
+			for q: PackedVector2Array in Rooms.cut(Cd.rect2(AISLE, Z0, WALL, -18.0), [_hole()]):
 				k.sol_floor(q, GAL)
 			k.sol_floor(Cd.rect2(AISLE, -18.0, WALL, -Z0), GAL)
 			_spiral(z, k)
@@ -495,6 +495,8 @@ static func _spiral(z: Node3D, k: Cd) -> void:
 		var a := PI * 0.5 + 1.15 + (TAU - 1.25) * j / 23.0
 		g.append(Vector3(SC.x + cos(a) * 1.52, GAL, SC.y + sin(a) * 1.52))
 	k.parapet("net", "ja.wh", g, 0.98, {"gold": "net", "bay": 0.42})
+	var e := Vector2.from_angle(PI * 0.5 + 1.15)      # (and across the landing's end, from the newel to where that begins)
+	k.handrail("bron", PackedVector3Array([Vector3(SC.x + e.x * 0.18, GAL, SC.y + e.y * 0.18), Vector3(SC.x + e.x * 1.52, GAL, SC.y + e.y * 1.52)]), 0.45)
 
 
 # ------------------------------------------------------------------ the two ends of the nave
@@ -1013,7 +1015,7 @@ static func _back(z: Node3D, k: Cd) -> void:
 			k.bx("leafg.v", minf(s * 2.92, s * 3.80), 2.02, 0.004, maxf(s * 2.92, s * 3.80), 2.32, 0.016, 0.0, "n"))
 	k.put(_dish(k, 1.45), Transform3D(Basis.IDENTITY, Vector3(0, 4.55, 27.2)))
 	z.omni(Vector3(0, 3.0, 27.2), WARM, 1.5, 7.0, {})
-	for q: Array in [["xanadu_common_bench", 4.45, 26.3, -90.0], ["xanadu_common_bench", -4.45, 28.6, 90.0], ["xanadu_common_stool", 3.9, 29.2, 200.0]]:
+	for q: Array in [["xanadu_common_bench", 4.45, 25.4, -90.0], ["xanadu_common_bench", -4.45, 28.6, 90.0], ["xanadu_common_stool", 3.9, 29.2, 200.0]]:
 		z.prop(q[0], Vector3(q[1], 0, q[2]), deg_to_rad(q[3]), 1.0, PALE)
 	# THE ROBING ROOM: walnut and dark damask, and three glasses side by side, for one is not enough
 	var rob := Rooms.dress(z, "decree.robing", {"floor": {"key": "floorw", "border": [[0.3, "wal"]]}, "bands": [[0.0, 0.95, "wal"], [0.95, 0.965, G, 0.010], [0.965, 99.0, "da.#1b3a3c"]], "corn": {"mould": "wal", "h": 0.22, "d": 0.16},

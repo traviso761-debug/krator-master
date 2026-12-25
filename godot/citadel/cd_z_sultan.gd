@@ -4,6 +4,7 @@ extends RefCounted
 ## pair of dice, the wardrobe, and the state bedchamber, where a barge lies under a dome pierced for stars and nobody has slept for eleven years. Behind a painted
 ## panel, on no plan: a cot, a bowl, a window. Axes: the zone's own (0, 11.9, 193): x east, z south, floors at 0.
 const Cd := preload("res://citadel/cd_kit.gd")
+const Plan := preload("res://citadel/cd_plan.gd")
 const Rooms := preload("res://citadel/cd_rooms.gd")
 const Parts := preload("res://citadel/cd_parts.gd")
 const Sets := preload("res://citadel/cd_sets.gd")
@@ -189,7 +190,7 @@ static func _stair(z: Node3D) -> void:
 static func _hoist(z: Node3D) -> void:
 	var k: Cd = z.k
 	var well := Cd.rect2(-19.6, -17.8, -16.4, -14.2)
-	var eye := Cd.ring(20, 0.74, v2(-14.4, -11.0))
+	var eye := Cd.ring(20, Plan.WINDERS_R + 0.04, Plan.WINDERS)
 	var r := Rooms.dress(z, "sultan.hoist", {
 		"floor": {"key": "maho", "border": [[0.30, "blk"], [0.04, "brass"]], "wells": [well, eye]},
 		"bands": [[0.0, 0.2, "blk"], [0.2, 2.6, "da.cr"], [2.6, 2.7, "gilt"], [2.7, 99.0, "ta.ma"]],
@@ -219,27 +220,29 @@ static func _hoist(z: Node3D) -> void:
 	k.parapet("lq.cr", "ja.g", PackedVector3Array([Vector3(-16.38, 0, -14.18), Vector3(-19.62, 0, -14.18), Vector3(-19.62, 0, -17.82), Vector3(-16.38, 0, -17.82)]), 1.05, {"gold": "gilt"})
 	k.parapet("lq.cr", "ja.g", PackedVector3Array([Vector3(-16.36, 0, -17.8), Vector3(-16.36, 0, -14.2)]), 1.05, {"gold": "gilt"})
 	# the winders' stair: from the winch room under the Wheel House, up inside the fat red column of the Room of Robes
-	var o := v2(-14.4, -11.0)
+	var o := Plan.WINDERS
+	const R := Plan.WINDERS_R + 0.04
 	var n := 80
-	k.helix("cedar", o, 0.09, 0.70, -14.4, PI * 0.5, TAU / 16.0, 14.4 / n, n, {"thick": 0.05})
+	k.helix("oak", o, 0.09, Plan.WINDERS_R, -14.4, PI * 0.5, TAU / 16.0, 14.4 / n, n, {"thick": 0.05})
+	k.helix_head("oak", o, 0.09, R + 0.01, 0.0, PI * 0.5, 1.24)
 	k.tube("iron", PackedVector3Array([Vector3(o.x, -14.4, o.y), Vector3(o.x, 0.95, o.y)]), 0.085, 14, true)
 	for j in 20:      # (its well: a drum, seen from inside, open at the foot toward the winch)
 		var a0 := TAU * j / 20.0
 		var a1 := TAU * (j + 1) / 20.0
-		var p0 := o + v2(cos(a0), sin(a0)) * 0.74
-		var p1 := o + v2(cos(a1), sin(a1)) * 0.74
+		var p0 := o + v2(cos(a0), sin(a0)) * R
+		var p1 := o + v2(cos(a1), sin(a1)) * R
 		var foot := -14.4
 		var open := j >= 2 and j <= 7      # (south, where the first step is)
 		k.quad("pt.oc", Vector3(p0.x, -12.2 if open else foot, p0.y), Vector3(p1.x, -12.2 if open else foot, p1.y), Vector3(p1.x, 0.0, p1.y), Vector3(p0.x, 0.0, p0.y), Vector3(o.x - (p0.x + p1.x) * 0.5, 0, o.y - (p0.y + p1.y) * 0.5).normalized())
 		k.push(Transform3D(Basis(Vector3.UP, -(a0 + a1) * 0.5), Vector3(o.x, 0, o.y)))
-		k.sol_box(0.74, -12.2 if open else foot, -0.13, 0.86, 0.0, 0.13)
+		k.sol_box(R, -12.2 if open else foot, -0.17, R + 0.12, 0.0, 0.17)
 		k.pop()
 	for j in 5:
 		z.omni(Vector3(o.x + 0.45 * cos(j * 2.4), -12.2 + 2.7 * j, o.y + 0.45 * sin(j * 2.4)), WARM, 0.25, 3.0, {"nogi": true, "fog": 0.0})
 	var rail := PackedVector3Array()
 	for j in range(4, 21):
 		var a := PI * 0.5 + TAU * j / 20.0
-		rail.append(Vector3(o.x + cos(a) * 0.80, 0.0, o.y + sin(a) * 0.80))
+		rail.append(Vector3(o.x + cos(a) * (R + 0.06), 0.0, o.y + sin(a) * (R + 0.06)))
 	k.parapet("maho", "ja.r", rail, 1.0, {"gold": "brass", "solid": true})
 	Rooms.furnish(z, r, [["xanadu_common_bench", 2.9, 0.0, -90.0], ["xanadu_common_stool", -3.4, 4.9, 0.0], ["xanadu_common_tool_rack", -4.1, 4.0, 90.0]])
 	Sets.hung(z, r, "glass", 2.0, -2.6, 5.2, 1.6, 1.0, 7.0, {"role": {"role": "eve", "by": 0.6}})
@@ -299,7 +302,7 @@ static func _dice(z: Node3D) -> void:
 			k.put(Craft.quipu(k, 4.0, 1.9, q[1]), Transform3D(Basis.IDENTITY, Vector3(q[0], 3.75, 0.02)))
 			k.tube("silv", PackedVector3Array([Vector3(float(q[0]) - 2.05, 3.79, 0.03), Vector3(float(q[0]) + 2.05, 3.79, 0.03)]), 0.014, 8, true))
 	Rooms.furnish(z, r, [["xanadu_court_milk_altar", 0.0, -7.4, 0.0], ["xanadu_court_nard_table", -2.4, 5.0, 20.0], ["xanadu_court_nard_table", 2.3, 5.4, -30.0], ["xanadu_common_hour_drum", -3.4, -6.9, 0.0]], {"cr": "bk", "tq": "wh"})
-	Sets.seat(z, r, 2, -3.4, 0.0, {"base": "lq.bk", "bed": "vt.wh", "cushions": ["vt.bk", "sk.wh", "vt.bk"], "roll": "sk.bk", "d": 0.8})
+	Sets.seat(z, r, 2, -4.2, -0.8, {"base": "lq.bk", "bed": "vt.wh", "cushions": ["vt.bk", "sk.wh", "vt.bk"], "roll": "sk.bk", "d": 0.8})
 	Sets.hung(z, r, "star", 0.0, -4.4, 5.5, 1.7, 0.7, 6.0, {"glow": "g.white", "key": "silv", "r": 0.26, "col": Color(1.0, 0.93, 0.82)})
 	Sets.hung(z, r, "star", 0.0, 4.9, 5.5, 1.7, 0.7, 6.0, {"glow": "g.white", "key": "silv", "r": 0.26, "col": Color(1.0, 0.93, 0.82)})
 	z.probe(Rooms.p3(r, 0, 2.8, 0), Vector3(9.0, 5.8, 16.2), {"box": true, "interior": true, "off": Vector3(0, -0.6, -2.0)})
@@ -583,7 +586,27 @@ static func _linen(z: Node3D) -> void:
 		"floor": {"key": "plank"}, "bands": [[0.0, 0.9, "pt.oc"], [0.9, 0.95, "beam"], [0.95, 99.0, "pt.wh"]], "wall": [], "ceil": {"k": "beams", "beam": "beam", "bracket": "beam", "gold": "beam", "gap": 1.2, "w": 0.16, "h": 0.18, "board": "plank"},
 		"door": {"h": {"orders": [], "rev": "pt.wh", "head": "flat"}, "s": {"orders": [], "rev": "pt.wh", "head": "flat"}}},
 		{"win": {1: [{"x": 0.0, "y": 1.2, "w": 0.8, "h": 1.2, "head": "flat", "orders": [], "deep": 0.6, "rev": "pt.wh", "fill": "gl.frost", "fill_d": 0.4, "lamp": [DAY, 1.2, 6.0, 0.5]}]}})
-	Sets.shelves(z, r, 2, 0.4, 4.1, 2.3, ["cloth"], {"n": 5, "d": 0.55, "wood": "plank"})
+	# two presses with an arm's length between them, and a sheet hung there to air: behind it is the door to the plain room, which nobody mentions
+	Sets.shelves(z, r, 2, 0.35, 1.09, 2.3, ["cloth"], {"n": 5, "d": 0.55, "wood": "plank"})
+	Sets.shelves(z, r, 2, 2.11, 4.1, 2.3, ["cloth"], {"n": 5, "d": 0.55, "wood": "plank"})
+	Sets.on(z, r, 2, func(_L: float) -> void: _sheet(z, 1.60))
 	Rooms.furnish(z, r, [["xanadu_common_table", 1.6, 0.2, 0.0], ["xanadu_common_stool", 0.2, 0.6, 0.0], ["xanadu_common_creel", 3.6, 1.6, 0.0], ["xanadu_bath_copper_tub", -3.0, -1.6, 90.0]])
 	Sets.arm(z, r, 3, 0.0, 1.9, 0.6, 5.0, {"role": {}})
 	z.probe(Rooms.p3(r, 0, 1.5, 0), Vector3(9.0, 3.2, 5.2), {"box": true, "interior": true})
+
+
+## the sheet between the two presses, at s along the wall it hangs before: drawn, or pushed to one side
+static func _sheet(z: Node3D, s: float) -> void:
+	var on: Transform3D = (z.k as Cd).xf * Transform3D(Basis.IDENTITY, Vector3(s, 0.02, 0.49))
+	var both: Array[Node3D] = []
+	for open: bool in [false, true]:
+		var m := Cd.new()
+		m.put(Parts.curtain(m, "tow.3", 1.02, 2.12, open), Transform3D.IDENTITY)
+		var node: Node3D = z.mover("Sheet%d" % int(open), m, on)
+		node.visible = not open
+		both.append(node)
+	z.use(on * Vector3(0.0, 1.2, 0.1), "Draw it aside", func() -> bool:
+		both[0].visible = not both[0].visible
+		both[1].visible = not both[0].visible
+		z.host.call("sound", "cloth", z.transform * (on * Vector3(0.0, 1.2, 0.0)), 0.4)
+		return true, {"reach": 2.2, "id": "sultan.sheet"})

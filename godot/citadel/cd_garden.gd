@@ -4,7 +4,6 @@ extends RefCounted
 const Cd := preload("res://citadel/cd_kit.gd")
 const Flow := preload("res://citadel/cd_flow.gd")
 const Parts := preload("res://citadel/cd_parts.gd")
-const Land := preload("res://citadel/cd_z_land.gd")
 const Plants := preload("res://citadel/cd_plants.gd")
 const WARM := Color(1.0, 0.78, 0.50)
 const COOL := Color(0.78, 0.88, 1.0)
@@ -127,7 +126,8 @@ static func walk(k: Cd, line: PackedVector2Array, w: float, y: float, key: Strin
 			k.sweep(o["edge"], line, PackedVector2Array(q), y, {"closed": o.get("closed", false)})
 
 
-## the ground one walks on, over a rectangle: f(x, z) -> its height (under -90: none there)
+## the ground one walks on, over a rectangle: f(x, z) -> its height (under -90: none there). Round a hole it is laid in several maps: a map with holes in it (NAN) makes
+## the engine warn at every step anybody takes, and one whose holes are pits has cliffs a hundred metres deep through whatever lies under the garden
 static func floor_(z: Node3D, x0: float, z0: float, x1: float, z1: float, cell: float, f: Callable, nm := "Garden") -> void:
 	var nx := roundi((x1 - x0) / cell) + 1
 	var nz := roundi((z1 - z0) / cell) + 1
@@ -135,17 +135,52 @@ static func floor_(z: Node3D, x0: float, z0: float, x1: float, z1: float, cell: 
 	h.resize(nx * nz)
 	for j in nz:
 		for i in nx:
-			h[j * nx + i] = float(f.call(x0 + i * cell, z0 + j * cell)) / cell
-	var sh := HeightMapShape3D.new()
-	sh.map_width = nx
-	sh.map_depth = nz
-	sh.map_data = h
-	var cs := CollisionShape3D.new()
-	cs.name = nm
-	cs.shape = sh
-	cs.scale = Vector3.ONE * cell
-	cs.position = Vector3(x0 + (nx - 1) * cell * 0.5, 0, z0 + (nz - 1) * cell * 0.5)
-	Land.solid(z, cs)
+			h[j * nx + i] = float(f.call(x0 + i * cell, z0 + j * cell))
+	var w := nx - 1
+	var free := PackedByteArray()
+	free.resize(w * (nz - 1))
+	for j in nz - 1:
+		for i in w:
+			var q := j * nx + i
+			free[j * w + i] = 1 if h[q] > -90.0 and h[q + 1] > -90.0 and h[q + nx] > -90.0 and h[q + nx + 1] > -90.0 else 0
+	var body := StaticBody3D.new()
+	body.name = nm + "Body"
+	z.add_child(body)
+	for j in nz - 1:
+		var i := 0
+		while i < w:
+			if free[j * w + i] == 0:
+				i += 1
+				continue
+			var e := i
+			while e < w and free[j * w + e] == 1:
+				e += 1
+			var b := j
+			var whole := true
+			while whole and b < nz - 1:
+				for q in range(i, e):
+					if free[b * w + q] == 0:
+						whole = false
+						break
+				if whole:
+					for q in range(i, e):
+						free[b * w + q] = 0
+					b += 1
+			var part := PackedFloat32Array()
+			for y in range(j, b + 1):
+				for q in range(i, e + 1):
+					part.append(h[y * nx + q] / cell)
+			var sh := HeightMapShape3D.new()
+			sh.map_width = e - i + 1
+			sh.map_depth = b - j + 1
+			sh.map_data = part
+			var cs := CollisionShape3D.new()
+			cs.name = nm
+			cs.shape = sh
+			cs.scale = Vector3.ONE * cell
+			cs.position = Vector3(x0 + (i + e) * 0.5 * cell, 0, z0 + (j + b) * 0.5 * cell)
+			body.add_child(cs)
+			i = e
 
 
 # ------------------------------------------------------------------ what grows as it is told

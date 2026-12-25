@@ -170,6 +170,8 @@ static func _back(z: Node3D, k: Cd) -> void:
 	# the door: four arches of tile, one in the other, lapis and turquoise by turns, a hair of alabaster between them. The arch over the roof is the same, four times as large
 	var orders: Array = [[0.10, -0.08, "cal"], [0.24, 0.17, "gz.tq"], [0.06, 0.04, "cal"], [0.38, 0.20, "haft"], [0.06, 0.04, "cal"], [0.24, 0.17, "bk.t"], [0.06, 0.04, "cal"], [0.24, 0.15, "kash"], [0.06, 0.05, "gilt"]]
 	_wall(k, -12.0, 12.0, BACK, [{"x": 0.0, "w": 4.4, "h": 8.0, "head": "persian", "n": 14, "deep": 1.30, "rev": "gn.wh", "sill": "", "orders": orders}], bands, {"t": 0.7})
+	for s: float in [-1.0, 1.0]:
+		k.sol_box(minf(s * (HALF - 0.4), s * HALF), 0.0, BACK, maxf(s * (HALF - 0.4), s * HALF), TOP, WINGS + 0.15)      # (the end of it, as far as the wing's front)
 	for s: float in [-1.0, 1.0]:      # the two piers, a prayer wheel as tall as a house in each
 		var a := minf(s * 12.0, s * 18.5)
 		var b := maxf(s * 12.0, s * 18.5)
@@ -369,7 +371,7 @@ static func _stairs(z: Node3D, k: Cd) -> void:
 				k.flat("cu.cm", Cd.rect2(c - SW, zz - g, c + SW, zz), y + 0.002)
 		k.bx("cu.cm", c - SW, -0.035, EDGE - 0.018, c + SW, 0.0, EDGE + 0.02, 0.007, "ewsb")
 		k.push(Transform3D(Basis(Vector3.UP, PI), Vector3(c, 0.0, EDGE)))
-		k.sol_hull(Sets._ramp(SW * 2.0, 0.0, 0.0, RUN, -DOWN))
+		k.sol_hull(PackedVector3Array([Vector3(-SW, 0, 0), Vector3(SW, 0, 0), Vector3(-SW, -0.5, 0), Vector3(SW, -0.5, 0), Vector3(-SW, -DOWN, RUN), Vector3(SW, -DOWN, RUN), Vector3(-SW, -DOWN - 0.5, RUN), Vector3(SW, -DOWN - 0.5, RUN)]))      # (a slab: the Lung is under it)
 		k.pop()
 	# the walls beside them go down with the steps in four strides, a pot of flowers on every one
 	var pots := ["bush", "snow", "bush", "snow"]
@@ -383,13 +385,18 @@ static func _stairs(z: Node3D, k: Cd) -> void:
 				var zb := EDGE - 3.0 * (j + 1) - (0.5 if j == 3 else 0.0)
 				var foot := -DOWN
 				var lung := s > 0.0 and bool(q[2]) and j < 2      # (the Lung's door goes through the eastern one)
-				k.bx("reda", x0, -3.72 if lung else foot, zb, x1, y1 - 0.16, za, 0.0, "t" + ("" if lung else "b") + ("s" if j > 0 else ""))
+				var over := not bool(q[2]) and j < 2      # (the two in the middle stand on its beams)
+				k.bx("reda", x0, -3.2 if over else -3.72 if lung else foot, zb, x1, y1 - 0.16, za, 0.0, "t" + ("" if lung or over else "b") + ("s" if j > 0 else ""))
+				if over:
+					k.sol_box(x0, -3.2, zb, x1, y1, za)
+					if j == 1:
+						k.sb("reda", x0, foot, zb, x1, -3.2, -10.95, 0.0, "tb")
 				if lung:
 					k.bx("reda", x0, foot, zb if j == 1 else -8.12, x1, -3.72, za if j == 0 else -9.08, 0.0, "tb")
 					k.sol_box(x0, foot, zb if j == 1 else -8.12, x1, -3.72, za if j == 0 else -9.08)
 					k.sol_box(x0, -3.72, zb, x1, y1, za)
 				k.bx("cu.cm", x0 - 0.06, y1 - 0.16, zb - 0.06, x1 + 0.06, y1, za + (0.0 if j > 0 else 0.06), 0.02, "s" if j > 0 else "")
-				if not lung:
+				if not lung and not over:
 					k.sol_box(x0, foot, zb, x1, y1, za)
 				var pz := (za + zb) * 0.5 - (0.0 if j < 3 else 0.2)
 				var px := (x0 + x1) * 0.5
@@ -451,11 +458,11 @@ static func _chadar(z: Node3D, k: Cd) -> void:
 			k.tube("cal", PackedVector3Array([Vector3(x, ye - FALL + 0.12, wall_z), Vector3(x, ye - FALL + 0.12, zt), Vector3(x, ye - STEP + 0.09, zn + 0.1)]), 0.13, 12)
 			k.quad("reda", Vector3(s * 3.0, ye - FALL - 0.02, wall_z), Vector3(s * 3.0, ye - STEP - 0.02, zn), Vector3(s * (WIDE + 0.1), ye - STEP - 0.02, zn), Vector3(s * (WIDE + 0.1), ye - FALL - 0.02, wall_z), Vector3(0, 1, 0))
 		spr.append(Vector3(0.0, ye - FALL + 0.08, ze - 0.28))
-		k.sol_hull(PackedVector3Array([Vector3(-3, ye - FALL, ze), Vector3(3, ye - FALL, ze), Vector3(-3, ye - STEP, zn), Vector3(3, ye - STEP, zn), Vector3(-3, -DOWN - 0.2, ze), Vector3(3, -DOWN - 0.2, ze), Vector3(-3, -DOWN - 0.2, zn), Vector3(3, -DOWN - 0.2, zn)]))
+		k.sol_hull(PackedVector3Array([Vector3(-3, ye - FALL, ze), Vector3(3, ye - FALL, ze), Vector3(-3, ye - STEP, zn), Vector3(3, ye - STEP, zn), Vector3(-3, ye - FALL - 0.55, ze), Vector3(3, ye - FALL - 0.55, ze), Vector3(-3, ye - STEP - 0.55, zn), Vector3(3, ye - STEP - 0.55, zn)]))      # (this too: a slab)
 	f.build(z, "Falls", {"rate": 1.2, "opacity": 0.72, "tint": Vector3(0.42, 0.66, 0.70), "flutter": 0.008})
 	for p: Vector3 in spr:
 		for x: float in [-1.6, 0.0, 1.6]:
-			Flow.spray(z, p + Vector3(x, 0, 0), 0.16, {"amount": 26, "wide": 0.5, "spread": 55.0, "size": 0.7, "far": 45.0})
+			Flow.spray(z, p + Vector3(x, 0, 0), 0.16, {"amount": 60, "wide": 0.5, "spread": 55.0, "size": 0.32, "far": 45.0})
 	# the pool at its foot, from which it goes on to the fountain
 	var p0 := Cd.rect2(-3.6, -21.0, 3.6, -17.1)
 	var kerb := Cd.inset(p0, -0.42)

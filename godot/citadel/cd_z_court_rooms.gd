@@ -703,15 +703,27 @@ static func _iwan(z: Node3D, e: float) -> void:
 	var metal := "silv" if night else "bron"
 	var wall := "ta.#161b28.m" if night else "bk.plain.b"
 	var cells: Array = ["st.#5b626e", "st.#262c3a"] if night else ["st.#d2c8b2", "st.#b3a385"]
-	var jamb := {"head": "persian", "orders": [[0.07, -0.05, metal], [0.36, 0.04, "mbro" if night else "opart"], [0.05, 0.06, metal]], "rev": "cu.#30343b" if night else "cu.#8c8371"}
+	var jamb := {"head": "persian", "orders": [[0.07, -0.05, metal], [0.36, 0.04, "mbro" if night else "kash"], [0.05, 0.06, metal]], "rev": "cu.#30343b" if night else "cu.#8c8371"}
 	var r := Rooms.dress(z, "court.iwan_w" if night else "court.iwan_e", {
 		"floor": {"key": "cu.sl" if night else "cu.#8c8371", "border": [[0.4, "noir" if night else "cu.#5f584b"], [0.05, "silv" if night else "brass"]], "pic": ["fi.wave" if night else "fi.waved", 6.4, 6.4, "circle"], "rim": "silv" if night else "brass"},
-		"bands": [[0.0, 0.2, "noir" if night else "cu.#4a4336", 0.03], [0.2, 1.7, "opart"], [1.7, 1.76, metal, 0.03], [1.76, 7.4, wall], [7.4, 7.44, metal, 0.03], [7.44, 9.0, wall]],
+		"bands": [[0.0, 0.2, "noir" if night else "cu.#4a4336", 0.03], [0.2, 1.7, "zel.k" if night else "kash"], [1.7, 1.76, metal, 0.03], [1.76, 7.4, wall], [7.4, 7.44, metal, 0.03], [7.44, 9.0, wall]],
 		"frieze": {"ids": ["midway", "mingled"] if night else ["miles", "mazy"], "y": 7.55, "h": 0.72, "key": "ink.o" if night else "ink.s", "gold": metal},
 		"at": {"court.arc_w": jamb, "court.arc_e": jamb, "night.garden": jamb.merged({"deep": 0.9}), "street.count": jamb.merged({"deep": 0.9})},
 		"wall": [{"what": "niche", "w": 1.3, "h": 2.7, "y": 2.3, "head": "persian", "gap": 1.1, "orders": [[0.04, -0.03, metal], [0.11, 0.04, "cu.#30343b" if night else "cu.#5b5140"]], "niche": {"back": "pi.deep" if night else "ta.#6a5b44.m", "hood": cells, "edge": metal, "deep": 0.55, "tiers": 4, "cells": 5, "floor": "noir" if night else "cu.cm"}}],
 		"wall_h": 8.5, "ceil": {"k": "dome", "r": 3.8, "soffit": wall if night else "lime.w", "ring": cells, "tiers": 4, "hi": 1.3, "out": 0.2, "drum": 0.6, "dkey": wall if night else "lime.w", "h": 2.9, "cells_dome": cells, "dtiers": 9, "dcells": 24, "edge": metal}})
 	k.sol_floor(r["poly"], 0.0)
+	# the gardens lie a foot higher: a step across the arch, and its sill. (On the street's side the way bends in here: the arch out stands four metres south of the one in,
+	# so that nobody in the street looks into the court)
+	var zc := 0.0 if night else 4.0
+	var sill := "cu.#30343b" if night else "cu.#8c8371"
+	k.bx(sill, minf(e * 67.95, e * 68.5), 0.0, zc - 2.75, maxf(e * 67.95, e * 68.5), 0.15, zc + 2.75, 0.02, "b")
+	k.bx(sill, minf(e * 68.49, e * 69.85), 0.0, zc - 2.5, maxf(e * 68.49, e * 69.85), 0.302, zc + 2.5, 0.015, "b")
+	var ramp := PackedVector3Array()
+	for q: Array in [[67.7, 0.0], [68.5, 0.302], [69.85, 0.302]]:
+		for s: float in [-2.75, 2.75]:
+			ramp.append(Vector3(e * float(q[0]), q[1], zc + s))
+			ramp.append(Vector3(e * float(q[0]), -0.2, zc + s))
+	k.sol_hull(ramp)
 	Sets.niches(z, r, func(j: int, _op: Dictionary) -> void:
 		if j % 2 == 0:
 			k.put(Parts.jar(k, 1.15, "gz.#141c2c" if night else "terr", metal), Transform3D(Basis.IDENTITY, Vector3(0, 0, -0.28)))
@@ -767,11 +779,12 @@ static func _lung(z: Node3D) -> void:
 	k.sol_floor(r["poly"], 0.0)
 	var c: Vector2 = r["c"]
 	# the pipe from the tank on the south wall, forty centimetres of lead, and what goes on to the fountain
-	k.tube("pipe", PackedVector3Array([Vector3(c.x - 13.4, 0.55, c.y + 1.35), Vector3(c.x + 9.8, 0.55, c.y + 1.35)]), 0.20, 20, true)
+	const PIPE := 1.61      # how far off the room's middle it lies: between it and the bellows somebody has to get past with a can of grease
+	k.tube("pipe", PackedVector3Array([Vector3(c.x - 13.4, 0.55, c.y + PIPE), Vector3(c.x + 9.8, 0.55, c.y + PIPE)]), 0.20, 20, true)
 	for j in 12:
-		k.tube("bron.d", PackedVector3Array([Vector3(c.x - 12.6 + 2.0 * j, 0.55, c.y + 1.35), Vector3(c.x - 12.5 + 2.0 * j, 0.55, c.y + 1.35)]), 0.245, 20, true)
-		k.bx("old.d", c.x - 12.65 + 2.0 * j, 0.0, c.y + 1.12, c.x - 12.45 + 2.0 * j, 0.34, c.y + 1.58, 0.01, "b")
-	k.sol_box(c.x - 13.5, 0.0, c.y + 1.05, c.x + 9.9, 0.8, c.y + 1.7)
+		k.tube("bron.d", PackedVector3Array([Vector3(c.x - 12.6 + 2.0 * j, 0.55, c.y + PIPE), Vector3(c.x - 12.5 + 2.0 * j, 0.55, c.y + PIPE)]), 0.245, 20, true)
+		k.bx("old.d", c.x - 12.65 + 2.0 * j, 0.0, c.y + PIPE - 0.23, c.x - 12.45 + 2.0 * j, 0.34, c.y + PIPE + 0.23, 0.01, "b")
+	k.sol_box(c.x - 13.5, 0.0, c.y + PIPE - 0.23, c.x + 9.9, 0.8, c.y + 1.95)
 	# three bellows of black oxhide with iron hoops: they fill for a minute, and then they are let go
 	var bag := Cd.new()
 	var prof := PackedVector2Array([v2(0.0, 0.0), v2(0.84, 0.0)])
@@ -784,10 +797,14 @@ static func _lung(z: Node3D) -> void:
 		bag.lathe("iron", PackedVector2Array([v2(0.946, 0.11 * j + 0.044), v2(0.964, 0.11 * j + 0.055), v2(0.946, 0.11 * j + 0.066)]), 48)
 	var bags: Array = []
 	for j in 3:
-		var p := Vector3(c.x - 7.4 + 5.2 * j, 0.34, c.y - 0.45)
+		var p := Vector3(c.x - 7.4 + 5.2 * j, 0.34, c.y - 0.72)
 		k.push(Transform3D(Basis.IDENTITY, p))
 		k.lathe("old.d", PackedVector2Array([v2(1.12, -0.34), v2(1.12, -0.08), v2(1.02, -0.02), v2(0.0, -0.02)]), 40)
-		k.tube("pipe", PackedVector3Array([Vector3(0, -0.12, 0.9), Vector3(0, -0.12, 1.4), Vector3(0, 0.21, 1.8)]), 0.10, 14)
+		k.tube("pipe", Cd.bend(PackedVector3Array([Vector3(0, -0.17, 1.0), Vector3(0, -0.17, 1.24), Vector3(0, -0.46, 1.24)]), 0.09, 4), 0.09, 14)      # (it goes over under the floor)
+		k.bx("iron", -0.20, -0.36, 1.32, 0.20, -0.325, 1.98, 0.006, "b")
+		for i in 5:
+			k.bx("fe", -0.16, -0.326, 1.40 + i * 0.115, 0.16, -0.318, 1.44 + i * 0.115, 0.0, "b")
+		k.tube("pipe", PackedVector3Array([Vector3(0, -0.46, 2.12), Vector3(0, 0.16, 2.12), Vector3(0, 0.21, 2.30)]), 0.09, 14)
 		for a in 3:      # the guides its lid runs on
 			var th := TAU * a / 3.0 + 0.5
 			k.tube("iron", PackedVector3Array([Vector3(cos(th) * 1.06, -0.05, sin(th) * 1.06), Vector3(cos(th) * 1.06, 2.05, sin(th) * 1.06)]), 0.020, 8)

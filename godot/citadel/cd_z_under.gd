@@ -9,6 +9,7 @@ extends RefCounted
 ##   the linen cellar    a labyrinth of folded white; the lamp room: a thousand lamps and one flame (cd_under_stores.gd)
 
 const Cd := preload("res://citadel/cd_kit.gd")
+const Plan := preload("res://citadel/cd_plan.gd")
 const Rooms := preload("res://citadel/cd_rooms.gd")
 const Parts := preload("res://citadel/cd_parts.gd")
 const Sets := preload("res://citadel/cd_sets.gd")
@@ -344,28 +345,30 @@ static func _winch(z: Node3D) -> void:
 		for i in int(len / 0.16):
 			k.ball("rope", Vector3(x + 0.002, 2.20 - 0.16 * i, -21.83), 0.013, 8)
 	# the winders' stair up to the Room of Robes: its drum (the stair is the Sultan's zone's; this is what one sees of it from here)
-	var o := v2(-14.4, -11.0)
-	k.helix("cedar", o, 0.09, 0.70, 0.0, PI * 0.5, TAU / 16.0, 0.18, 26, {"thick": 0.05})
+	var o := Plan.WINDERS
+	const R0 := Plan.WINDERS_R + 0.04
+	const R1 := R0 + 0.16
+	k.helix("oak", o, 0.09, Plan.WINDERS_R, 0.0, PI * 0.5, TAU / 16.0, 0.18, 26, {"thick": 0.05})
 	k.tube("iron", PackedVector3Array([Vector3(o.x, 0, o.y), Vector3(o.x, H, o.y)]), 0.085, 14)
 	for j in 20:
 		var open := j >= 2 and j <= 7
 		var a0 := TAU * j / 20.0
 		var a1 := TAU * (j + 1) / 20.0
 		var y0 := 2.2 if open else 0.0
-		for q: Array in [[0.74, -1.0, "pt.oc"], [0.90, 1.0, "lime.c"]]:
+		for q: Array in [[R0, -1.0, "pt.oc"], [R1, 1.0, "lime.c"]]:
 			var p0 := o + v2(cos(a0), sin(a0)) * float(q[0])
 			var p1 := o + v2(cos(a1), sin(a1)) * float(q[0])
 			k.quad(str(q[2]), Vector3(p0.x, y0, p0.y), Vector3(p1.x, y0, p1.y), Vector3(p1.x, H, p1.y), Vector3(p0.x, H, p0.y), Vector3(cos((a0 + a1) * 0.5), 0, sin((a0 + a1) * 0.5)) * float(q[1]))
 		if open:
 			var m := func(a: float, q: float, yy: float) -> Vector3: return Vector3(o.x + cos(a) * q, yy, o.y + sin(a) * q)
-			k.quad("lime.c", m.call(a0, 0.74, 2.2), m.call(a0, 0.90, 2.2), m.call(a1, 0.90, 2.2), m.call(a1, 0.74, 2.2), Vector3.DOWN)
+			k.quad("lime.c", m.call(a0, R0, 2.2), m.call(a0, R1, 2.2), m.call(a1, R1, 2.2), m.call(a1, R0, 2.2), Vector3.DOWN)
 		if j == 1 or j == 8:
 			var a := a1 if j == 1 else a0
 			var n := Vector3(-sin(a), 0, cos(a)) * (1.0 if j == 1 else -1.0)
-			k.quad("lime.c", Vector3(o.x + cos(a) * 0.74, 0, o.y + sin(a) * 0.74), Vector3(o.x + cos(a) * 0.90, 0, o.y + sin(a) * 0.90), Vector3(o.x + cos(a) * 0.90, 2.2, o.y + sin(a) * 0.90), Vector3(o.x + cos(a) * 0.74, 2.2, o.y + sin(a) * 0.74), n)
+			k.quad("lime.c", Vector3(o.x + cos(a) * R0, 0, o.y + sin(a) * R0), Vector3(o.x + cos(a) * R1, 0, o.y + sin(a) * R1), Vector3(o.x + cos(a) * R1, 2.2, o.y + sin(a) * R1), Vector3(o.x + cos(a) * R0, 2.2, o.y + sin(a) * R0), n)
 		if not open:
 			k.push(Transform3D(Basis(Vector3.UP, -(a0 + a1) * 0.5), Vector3(o.x, 0, o.y)))
-			k.sol_box(0.76, 0.0, -0.13, 0.90, H, 0.13)
+			k.sol_box(R0 + 0.01, 0.0, -0.18, R1, H, 0.18)
 			k.pop()
 	z.omni(Vector3(o.x, 1.9, o.y + 0.35), Old.WARM, 0.25, 2.6, {"nogi": true, "fog": 0.0})
 	# its lamp stands behind the wheel

@@ -325,7 +325,8 @@ static func rooms() -> Array:
 
 ## what joins them: [a, b, x, z, wide, high, kind, whose, more].
 ## kind: arch, door, stair, spiral, ramp, hoist, gate, secret, bridge. whose: g guests, h household, s servants, w water's, o officials
-## (a way may be used by those above it in the house; the audit walks each net by itself). more: at y; "later" for what is shut; "litter"
+## (a way may be used by those above it in the house; the audit walks each net by itself). more: at y; "later" for what is shut; "litter"; "sill": how far each room's own floor runs on
+## through the wall, where the two lie at different heights; "own": its zone lays its floor and walls itself (cd_zone.gd _sills)
 const LINKS := [
 	["gate.terrace", "gate.passage", 0, -10.3, 5.0, 8.0, "gate", "g", {"litter": true}],
 	["gate.passage", "court.yard", 0, 13.9, 5.0, 8.0, "arch", "g", {"litter": true}],
@@ -359,7 +360,7 @@ const LINKS := [
 	["decree.dock", "decree.closet", 5.6, 159, 0.9, 2.1, "secret", "h", {}],
 	["decree.dock", "spine.mid", 0, 162.6, 2.8, 3.6, "door", "h", {"litter": true}],
 	["decree.gongs", "spine.mid", 13.6, 162.6, 1.2, 2.4, "door", "s", {}],
-	["waiting.ledge", "decree.gal_w", -18.3, 153, 1.2, 2.2, "door", "h", {"at_y": 13.5, "deep": 4.6}],
+	["waiting.ledge", "decree.gal_w", -18.3, 153.36, 1.2, 2.2, "door", "h", {"at_y": 13.5, "deep": 4.6}],
 	["waiting.loggia", "waiting.felt", -58.3, 118, 2.4, 3.4, "arch", "g", {}],
 	["waiting.loggia", "waiting.tile", -58.3, 134, 2.6, 3.8, "arch", "g", {}],
 	["waiting.loggia", "waiting.glass", -58.3, 157.6, 2.4, 3.4, "arch", "g", {"litter": true}],
@@ -368,7 +369,7 @@ const LINKS := [
 	["waiting.cabinet", "waiting.glass", -51.7, 152.6, 2.4, 3.0, "door", "g", {}],
 	["waiting.glass", "spine.west", -51.7, 162.6, 2.4, 3.4, "door", "g", {"litter": true}],
 	["waiting.back", "waiting.felt", -42.2, 118.5, 0.9, 2.1, "secret", "s", {}],
-	["waiting.back", "waiting.tile", -42.2, 134, 0.9, 2.1, "secret", "s", {}],
+	["waiting.back", "waiting.tile", -42.2, 139.5, 0.9, 2.1, "secret", "s", {}],
 	["waiting.back", "waiting.cabinet", -43.6, 147, 0.9, 2.1, "secret", "s", {"deep": 4.2}],
 	["waiting.back", "waiting.glass", -43.6, 157.6, 0.9, 2.1, "secret", "s", {"deep": 4.2}],
 	["waiting.back", "waiting.ushers", -38.2, 117, 1.0, 2.2, "door", "s", {}],
@@ -392,7 +393,7 @@ const LINKS := [
 	["spine.mid", "wheel.gold", 0, 169.6, 2.8, 4.0, "door", "g", {"litter": true, "deep": 3.0}],
 	["spine.west", "divan.ante", -31.6, 169.6, 2.4, 3.2, "door", "o", {"litter": true, "deep": 3.0}],
 	["spine.east", "cups.court", 42, 169.6, 2.8, 4.0, "arch", "h", {"litter": true, "deep": 3.0}],
-	["spine.east", "chasm.hill", 76, 164.6, 2.6, 9.0, "bridge", "o", {"deep": 28.0, "run": 26.0}],
+	["spine.east", "chasm.hill", 61.65, 164.6, 2.6, 3.6, "bridge", "o", {"deep": 2.0, "run": 26.0, "sill": [1.3, 0.0]}],
 	["wheel.gold", "wheel.hub", 0, 184.2, 3.6, 5.2, "arch", "g", {"litter": true}],
 	["wheel.hub", "wheel.green", 8.8, 193, 3.6, 5.2, "arch", "g", {"litter": true}],
 	["wheel.hub", "wheel.blue", 0, 201.8, 3.6, 5.2, "arch", "g", {"litter": true}],
@@ -406,7 +407,7 @@ const LINKS := [
 	["wheel.saffron", "sultan.stair", 18, 177, 3.0, 2.6, "stair", "h", {"run": 14.0}],
 	["wheel.crimson", "sultan.hoist", -18, 177, 2.6, 3.0, "hoist", "h", {"litter": true}],
 	["wheel.blue", "upper.garden", 0, 216.3, 2.8, 4.0, "door", "h", {"litter": true}],
-	["wheel.green", "cups.court", 24.5, 193, 2.4, 3.4, "arch", "h", {"litter": true, "deep": 5.2}],
+	["wheel.green", "cups.court", 24.5, 192.6, 2.4, 3.4, "arch", "h", {"litter": true, "deep": 5.2}],
 	["sultan.stair", "sultan.ante", 12.6, 174.5, 2.4, 3.2, "door", "h", {}],
 	["sultan.hoist", "sultan.ante", -12.6, 174.5, 2.4, 3.2, "door", "h", {"litter": true}],
 	["sultan.ante", "sultan.ring", 0, 180.6, 2.8, 3.4, "arch", "h", {"litter": true}],
@@ -426,7 +427,7 @@ const LINKS := [
 	["upper.garden", "tower.steps", 9, 230.6, 2.6, 3.0, "stair", "h", {"run": 9.0}],
 	["tower.steps", "tower.gate", 5.05, 238, 2.6, 3.0, "arch", "h", {}],
 	["tower.steps", "tower.organ", 11.6, 238, 1.1, 2.2, "stair", "w", {"run": 16.0}],
-	["tower.organ", "tower.basin", 8, 243, 0.9, 2.1, "spiral", "w", {}],
+	["tower.organ", "tower.basin", 7.9, 243.24, 0.9, 2.1, "spiral", "w", {}],
 	["kitchen.great", "kitchen.sweet", 30, 135.6, 1.4, 2.4, "arch", "s", {}],
 	["kitchen.great", "kitchen.wash", 50, 135.6, 1.8, 2.6, "arch", "s", {}],
 	["kitchen.sweet", "kitchen.larder", 30, 149.6, 1.4, 2.4, "door", "s", {}],
@@ -435,7 +436,7 @@ const LINKS := [
 	["kitchen.wash", "street.smoke", 80, 146, 2.4, 2.6, "bridge", "s", {"deep": 40.0, "run": 38.0}],
 	["under.long", "under.hall", 43, 169.6, 2.0, 2.8, "door", "s", {"deep": 3.0}],
 	["under.long", "under.winch", -17.6, 169.6, 1.4, 2.4, "door", "s", {"deep": 3.0}],
-	["under.winch", "sultan.hoist", -14.4, 182, 1.2, 2.2, "spiral", "s", {}],
+	["under.winch", "sultan.hoist", -14.32, 182.7, 1.2, 2.2, "spiral", "s", {}],
 	["sultan.hoist", "sultan.robes", -17.6, 184.4, 0.9, 2.1, "door", "s", {}],
 	["under.hall", "under.men", 43, 190.7, 1.4, 2.4, "door", "s", {}],
 	["under.long", "under.linen", -43, 169.6, 1.8, 2.6, "door", "s", {"deep": 3.0}],
@@ -445,20 +446,20 @@ const LINKS := [
 	["way.steps", "way.south", -72, 165.6, 2.4, 2.6, "arch", "s", {}],
 	["kitchen.great", "way.main", 26, 110.2, 2.4, 2.6, "stair", "s", {"run": 8.0}],
 	["way.south", "way.main", -73.7, 109.9, 2.4, 2.6, "arch", "s", {}],
-	["way.main", "way.lift", -141, 100, 2.0, 2.6, "arch", "s", {"deep": 14.0}],
+	["way.main", "way.lift", -141, 100, 2.0, 2.6, "arch", "s", {"deep": 14.0, "own": true}],
 	["way.lift", "dome.servery", -145, 89, 2.0, 2.6, "stair", "s", {"run": 13.0}],
 	["night.garden", "night.kiosk", -77.5, 21.5, 2.4, 3.0, "arch", "g", {}],
-	["court.iwan_w", "night.garden", -69, 60, 5.0, 7.0, "arch", "g", {"litter": true}],
-	["night.garden", "dome.rotunda", -93.9, 90.9, 2.8, 4.0, "stair", "g", {"litter": true, "run": 12.0}],
+	["court.iwan_w", "night.garden", -69, 60, 5.0, 7.0, "arch", "g", {"litter": true, "own": true}],
+	["night.garden", "dome.rotunda", -93.9, 90.9, 2.8, 4.0, "stair", "g", {"litter": true, "run": 12.0, "sill": [0.0, 1.22]}],
 	["dome.rotunda", "dome.door", -104.8, 91.2, 3.6, 6.0, "arch", "g", {"litter": true}],
 	["dome.door", "dome.hall", -111.4, 84.6, 7.0, 9.6, "arch", "g", {"litter": true}],
 	["dome.hall", "dome.lattice", -140.8, 55.2, 2.6, 3.4, "door", "h", {"litter": true}],
 	["dome.hall", "dome.servery", -146.3, 78.8, 1.6, 2.6, "door", "s", {}],
-	["dome.hall", "night.garden", -111.5, 55.5, 9.0, 12.0, "stair", "g", {"run": 8.0}],
+	["dome.hall", "night.garden", -111.5, 55.5, 9.0, 12.0, "stair", "g", {"run": 14.0, "sill": [1.8, 0.0]}],
 	["dome.rotunda", "ice.foot", -99.5, 96.5, 1.6, 2.4, "spiral", "g", {}],
 	["ice.foot", "ice.neck", -104.9, 91.1, 1.6, 2.6, "arch", "g", {}],
 	["ice.neck", "ice.pits", -114.2, 81.8, 1.6, 2.6, "arch", "g", {}],
-	["dome.lattice", "harem.golden", -146.9, 49.1, 2.4, 3.2, "ramp", "h", {"litter": true, "run": 14.6}],
+	["dome.lattice", "harem.golden", -146.9, 49.1, 2.4, 3.2, "ramp", "h", {"litter": true, "run": 14.6, "sill": [1.4, 0.0]}],
 	["harem.golden", "harem.lodge", -160.9, 53, 2.4, 3.2, "door", "h", {"litter": true}],
 	["harem.lodge", "harem.school", -166, 59.3, 1.4, 2.4, "door", "h", {}],
 	["harem.lodge", "harem.court", -173.4, 59.3, 2.4, 3.2, "arch", "h", {"litter": true}],
@@ -472,7 +473,7 @@ const LINKS := [
 	["harem.princes", "harem.vision", -198, 84.8, 1.2, 2.4, "door", "h", {}],
 	["harem.winter", "harem.first", -187.5, 46.7, 1.6, 2.6, "door", "h", {}],
 	["harem.winter", "harem.second", -180, 46.7, 1.6, 2.6, "door", "h", {}],
-	["harem.night", "night.garden", -158.2, 92, 1.2, 2.4, "door", "h", {"deep": 7.0, "run": 6.0}],
+	["harem.night", "night.garden", -158.2, 92, 1.2, 2.4, "door", "h", {"deep": 7.0, "run": 6.0, "sill": [1.45, 0.0]}],
 	["court.keeper", "sea.shaft", -63.5, 78.4, 1.2, 2.2, "spiral", "w", {}],
 	["sea.shaft", "sea.adit", -60.3, 78.4, 1.2, 2.2, "arch", "w", {}],
 	["sea.adit", "sea.water", -18.5, 78.4, 1.6, 2.4, "arch", "w", {}],
@@ -492,10 +493,10 @@ const LINKS := [
 	["envoys.hall", "envoys.wet", -194, 152.7, 1.6, 3.2, "door", "g", {}],
 	["envoys.hall", "envoys.pass", -173.3, 137.3, 1.2, 2.2, "door", "s", {}],
 	["envoys.pass", "envoys.back", -173.3, 123.4, 1.2, 2.2, "door", "s", {}],
-	["envoys.back", "rills.garden", -159, 117, 1.4, 2.4, "door", "s", {"deep": 9.0}],
+	["envoys.back", "rills.garden", -159, 117, 1.4, 2.4, "door", "s", {"deep": 9.0, "sill": [1.0, 0.0]}],
 	["forest.wood", "temple.kora", -112, 190.6, 2.8, 4.0, "arch", "g", {"litter": true}],
 	["temple.kora", "temple.core", -112, 195.3, 2.4, 4.0, "arch", "g", {"litter": true}],
-	["forest.wood", "temple.mill", -97.4, 228, 2.0, 3.0, "arch", "w", {}],
+	["forest.wood", "temple.mill", -97.4, 228, 2.0, 3.0, "arch", "w", {"sill": [0.0, 1.1]}],      # (a ramp goes up to it)
 	["forest.wood", "temple.cells", -131.4, 222, 1.2, 2.4, "door", "o", {}],
 	["forest.wood", "guard.yard", -157.5, 198, 3.0, 4.0, "gate", "o", {"deep": 5.4}],
 	["guard.yard", "guard.barrack", -185.3, 196, 1.6, 2.6, "door", "o", {}],
@@ -504,7 +505,7 @@ const LINKS := [
 	["guard.hay", "guard.gate", -203.7, 196.8, 3.2, 4.2, "gate", "o", {}],
 	["guard.hay", "guard.stable", -193.9, 205.3, 3.2, 4.2, "gate", "o", {}],
 	["guard.hay", "guard.yard", -185.3, 202.8, 1.6, 2.6, "door", "o", {}],
-	["court.iwan_e", "street.count", 69, 64, 5.0, 7.0, "arch", "g", {"litter": true}],
+	["court.iwan_e", "street.count", 69, 64, 5.0, 7.0, "arch", "g", {"litter": true, "own": true}],
 	["street.count", "mint.count", 83, 59.2, 2.4, 3.6, "door", "o", {}],
 	["mint.count", "mint.office", 83, 33.3, 1.2, 2.4, "door", "o", {}],
 	["mint.count", "mint.strong", 93, 40, 1.1, 2.2, "door", "o", {}],
@@ -529,7 +530,7 @@ const LINKS := [
 	["yard.fuel", "yard.yard", 182.4, 145.6, 3.0, 3.4, "gate", "s", {}],
 	["yard.fuel", "yard.shells", 177.5, 136, 2.0, 2.6, "gate", "s", {}],
 	["street.smoke", "yard.yard", 162.7, 146.6, 3.0, 4.0, "gate", "s", {}],
-	["street.smoke", "chasm.hill", 98.5, 146, 3.0, 3.0, "arch", "s", {}],
+	["street.smoke", "chasm.hill", 98.5, 146, 3.0, 3.0, "arch", "s", {"at_y": 0.0}],      # (the hill's walk dips to it)
 	["yard.yard", "yard.granary", 187.3, 164, 2.4, 3.4, "door", "s", {}],
 	["yard.yard", "yard.laundry", 162.7, 157, 1.8, 2.8, "door", "s", {}],
 	["yard.yard", "yard.families", 162.7, 217, 1.4, 2.4, "door", "s", {}],
@@ -632,6 +633,8 @@ static func walk(from: String, to: String, ls: Array, nets: String) -> float:
 	return INF
 
 
+const WINDERS := Vector2(-14.32, -10.30)      # the winders' stair, from the winch room up through the Room of Robes to the litter hoist: its newel (the wheel's axes), how wide it is
+const WINDERS_R := 1.02
 const WALLS_OUT := ["gate.terrace", "sea.mouth", "yard.gate", "tower.gate", "gate.passage", "gate.wheel_w", "gate.wheel_e", "tower.steps", "tower.organ", "tower.basin", "guard.gate"]
 const LITTER_TO := ["decree.hall", "feast.hall", "dome.hall", "harem.court", "temple.core", "bath.pool", "court.yard", "waiting.glass", "upper.garden", "cups.court", "divan.ante", "gate.terrace"]
 const SERVED := ["waiting.felt", "waiting.tile", "waiting.cabinet", "waiting.glass", "feast.hall", "dome.hall", "decree.hall", "envoys.hall", "cups.court"]
@@ -683,7 +686,7 @@ static func audit(rs := rooms(), ls := LINKS, zs := ZONES) -> Dictionary:
 		if not ["stair", "ramp", "spiral", "hoist"].has(l[6]):
 			for id: String in [l[0], l[1]]:
 				var d := gap(p, byid[id]["poly"])
-				if d > reach:
+				if d > reach + (float(o.get("run", 0.0)) if l[6] == "bridge" and id == l[1] else 0.0):      # (a bridge's mark is its head: its foot lies as far off as it is long)
 					faults.append("%s: %.1f m from %s" % [nm, d, id])
 		if (float(l[4]) < 0.9 or float(l[5]) < 2.1) and not bool(o.get("goods", false)):
 			faults.append("%s: %.1f by %.1f" % [nm, l[4], l[5]])

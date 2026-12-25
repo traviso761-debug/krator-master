@@ -364,4 +364,4 @@ static func _tent(z: Node3D) -> void:
 	z.thing({"id": "harem.valide.tent", "p": HEN + Vector3(0, 3.6, -3.0), "kind": "look", "reach": 9.0})
 	z.thing({"id": "harem.valide.seat", "p": HEN + Vector3(0, 0.6, 2.3), "kind": "sit", "reach": 2.2})
 	z.thing({"id": "harem.valide.knitting", "p": HEN + Vector3(0.86, 0.6, 2.12), "kind": "look", "reach": 2.0})
-	z.thing({"id": "harem.valide.nuts", "p": HEN + Vector3(-0.62, 0.8, 0.86), "kind": "take", "reach": 2.0})
+	z.thing({"id": "harem.valide.nuts", "p": HEN + Vector3(-0.62, 0.8, 0.86), "kind": "take", "reach": 2.5})

@@ -579,7 +579,7 @@ static func _arcade(z: Node3D, k: Cd, e: float) -> void:
 	var x0 := e * 51.0
 	var x1 := e * 58.0
 	var xm := (x0 + x1) * 0.5
-	k.sol_box(minf(x0, x1), -0.6, N0, maxf(x0, x1), 0.0, S0)
+	k.sol_box(minf(e * 49.95, x1), -0.6, N0, maxf(e * 49.95, x1), 0.0, S0)      # (the sills under the arches as well)
 	for j in list.size():
 		var q: Array = list[j]
 		var zz: float = q[0]

@@ -43,7 +43,8 @@ static func _divan(z: Node3D) -> void:
 		"door": {"o": {"orders": [[0.08, -0.05, "gilt"], [0.26, 0.05, "lq.bk"], [0.06, 0.06, "gilt"]], "rev": "ta.dg"}},
 		"skip": ["divan.lattice"], "wall": [{"what": "niche", "w": 0.95, "h": 2.0, "y": 3.35, "head": "cusp", "gap": 1.5, "orders": [[0.05, -0.03, "gilt"]], "niche": {"back": "lq.bk", "hood": ["gz.em", "blk"], "edge": "gilt", "tiers": 3, "cells": 5, "deep": 0.36, "floor": "verd"}}],
 		"corn": {"steps": ["ta.dg", "blk"], "n": 3, "dx": 0.14, "dy": 0.14, "gold": "gilt"}, "ceil": {"k": "none"}},
-		{"win": {3: [glass.call(0.0, 2.6, 4.0, "gl.tree", 1.5), glass.call(-5.2, 1.1, 3.6, "gl.cool", 0.9), glass.call(5.2, 1.1, 3.6, "gl.cool", 0.9)]}, "keep": {0: [[8.0, 5.0, 4.0, 4.0]], 2: [[8.0, 5.0, 4.0, 4.0], [-8.0, 5.0, 4.0, 4.0]], 1: [[8.0, 5.0, 4.0, 4.0], [-8.0, 5.0, 4.0, 4.0]], 3: [[-8.0, 5.0, 4.0, 4.0], [8.0, 5.0, 4.0, 4.0]]}})
+		{"win": {0: [{"x": -8.0, "y": 6.6, "w": 0.94, "h": 2.12, "head": "flat", "orders": [], "rev": "maho", "deep": 0.30, "door": true, "sill": "plank"}],      # (behind the first oriel: his way in to it)
+			3: [glass.call(0.0, 2.6, 4.0, "gl.tree", 1.5), glass.call(-5.2, 1.1, 3.6, "gl.cool", 0.9), glass.call(5.2, 1.1, 3.6, "gl.cool", 0.9)]}, "keep": {0: [[8.0, 5.0, 4.0, 4.0]], 2: [[8.0, 5.0, 4.0, 4.0], [-8.0, 5.0, 4.0, 4.0]], 1: [[8.0, 5.0, 4.0, 4.0], [-8.0, 5.0, 4.0, 4.0]], 3: [[-8.0, 5.0, 4.0, 4.0], [8.0, 5.0, 4.0, 4.0]]}})
 	Sets.fill(z, r, ["books", "plate", "lamp", "jars"], {"jar": "gz.dg", "trim": "gilt", "s": 0.8, "max": 12})
 	# the ceiling: black, an octagon of beams on eight columns, the dome's green and black turning up into it
 	var R := 6.9
@@ -199,8 +200,15 @@ static func _ears(z: Node3D) -> void:
 	Rooms.walls(z, r, plush, {"only": [0, 3], "h": 3.0})
 	# the winding stair to it, in the thickness of the wall behind the passage
 	var o := v2(-13.0, -23.5)
-	var n := 40
-	k.helix("plank", o, 0.08, 1.0, 0.0, -PI * 0.5 - TAU / 32.0, TAU / 16.0, 6.6 / n, n, {"thick": 0.05})
+	var n := 37
+	var from := -PI * 0.5 + 0.576      # (it begins beside the panel and ends beside the lattice's way in: before either there is a yard of level floor)
+	k.helix("plank", o, 0.08, 1.0, 0.0, from, TAU / 16.0, 6.6 / n, n, {"thick": 0.05})
+	k.helix_head("plank", o, 0.08, 1.06, 6.6, from + TAU / 16.0 * n, 1.44)
+	var off := v2(cos(from + TAU / 16.0 * n + 1.42), sin(from + TAU / 16.0 * n + 1.42))
+	k.tube("brass", PackedVector3Array([Vector3(o.x, 7.5, o.y), Vector3(o.x + off.x * 1.05, 7.5, o.y + off.y * 1.05)]), 0.017, 8)
+	k.sol_hull(PackedVector3Array([Vector3(o.x, 6.6, o.y), Vector3(o.x, 7.6, o.y), Vector3(o.x + off.x * 1.05, 6.6, o.y + off.y * 1.05), Vector3(o.x + off.x * 1.05, 7.6, o.y + off.y * 1.05),
+		Vector3(o.x - off.y * 0.04, 6.6, o.y + off.x * 0.04), Vector3(o.x - off.y * 0.04, 7.6, o.y + off.x * 0.04), Vector3(o.x + off.x * 1.05 - off.y * 0.04, 6.6, o.y + off.y * 1.05 + off.x * 0.04), Vector3(o.x + off.x * 1.05 - off.y * 0.04, 7.6, o.y + off.y * 1.05 + off.x * 0.04)]))
+	k.sb("plank", o.x - 0.55, 6.45, o.y + 0.98, o.x + 0.55, 6.6, -21.95, 0.0)
 	k.tube("beam", PackedVector3Array([Vector3(o.x, 0, o.y), Vector3(o.x, 9.4, o.y)]), 0.08, 12)
 	for j in 24:
 		var a := TAU * (j + 0.5) / 24.0
@@ -215,6 +223,7 @@ static func _ears(z: Node3D) -> void:
 	k.flat("pt.oc", Cd.ring(24, 1.06, o), 9.5, false)
 	k.flat("plank", Cd.ring(24, 1.06, o), 0.0)
 	k.sol_floor(Cd.ring(8, 1.2, o), 0.0)
+	k.sol_box(o.x - 0.6, -0.3, o.y - 1.6, o.x + 0.6, 0.0, o.y - 0.8)      # (and under the panel, out to the passage's own floor)
 	for q: Array in [[1.9, 0.6], [5.2, 2.6], [8.7, 1.2]]:
 		z.omni(Vector3(o.x + 0.7 * cos(q[1]), q[0], o.y + 0.7 * sin(q[1])), WARM, 0.3, 3.0, {"nogi": true, "fog": 0.0})
 	# what is in it: carpet on carpet, so that nobody below hears a foot; a couch; a tray; a brass flower at the lattice; a book of what has been said

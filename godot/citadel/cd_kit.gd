@@ -580,18 +580,84 @@ static func _across(l: PackedVector2Array, y: float) -> Vector2:
 func walls_solid(L: float, y0: float, y1: float, ops: Array, t: float) -> void:
 	var iv: Array = []
 	for op: Dictionary in ops:
-		if op.get("shut", false) or float(op.get("y", 0.0)) > 0.6 or op.has("fill"):
+		if op.get("shut", false) or (float(op.get("y", 0.0)) > 0.6 and not op.get("door", false)) or op.has("fill"):      # (a window; but a door may lie at the head of a stair)
 			continue
-		var w := float(op["w"]) * (0.8 if str(op.get("head", "")) == "trap" else 1.0)
+		var w := float(op["w"])
+		if str(op.get("head", "")) == "trap":      # (its jambs lean in. But whoever is seventy-two centimetres through must get through it, and with a hand's breadth to spare)
+			w = maxf(w * 0.8, minf(w, 0.86))
 		var s := float(op["s"])
 		iv.append(Vector2(s - w * 0.5, s + w * 0.5))
-		var top := float(op["h"]) - (rise_of(str(op.get("head", "persian")), op["w"]) * 0.45)
+		var top := float(op.get("y", 0.0)) + float(op["h"]) - (rise_of(str(op.get("head", "persian")), op["w"]) * 0.45)
 		if top < y1 - 0.05:
 			sol_box(s - w * 0.5, top, -t, s + w * 0.5, y1, 0.0)
 		if op.has("y") and float(op["y"]) > 0.02:
 			sol_box(s - w * 0.5, y0, -t, s + w * 0.5, float(op["y"]), 0.0)
 	for s: Vector2 in _sub([Vector2(0, L)], iv):
 		sol_box(s.x, y0, -t, s.y, y1, 0.0)
+
+
+## A winding stair one can walk up. The parent lays one solid piece under five treads: round a thin newel such a piece stands up like a wall at its lower edge, and a
+## body does not get past it. Here no piece is wider than nine degrees, and from one to the next it is a finger's breadth
+func helix(key: String, c: Vector2, r0: float, r1: float, y0: float, th0: float, dth: float, rise: float, n: int, o := {}) -> void:
+	var was := cols.size()
+	super(key, c, r0, r1, y0, th0, dth, rise, n, o)
+	cols.resize(was)
+	var th: float = o.get("thick", 0.4)
+	var m := ceili(n * absf(dth) / deg_to_rad(9.0))
+	for i in m:
+		var pts := PackedVector3Array()
+		for e: float in [float(i) / m, float(i + 1) / m]:
+			var a := th0 + dth * n * e
+			var y := y0 + rise * minf(n * e + 0.45, n)
+			for r: float in [r0, r1]:
+				pts.append(Vector3(c.x + cos(a) * r, y, c.y + sin(a) * r))
+				pts.append(Vector3(c.x + cos(a) * r, y - th, c.y + sin(a) * r))
+		sol_hull(pts)
+
+
+## THE LANDING AT A WINDING STAIR'S HEAD: the sector from angle a on by `turn` (the way the stair goes round), r0 to r1, its top at y. Without one the last tread ends at the
+## open well, and whoever comes up it steps off into the air or finds no floor within a hand of it
+func helix_head(key: String, c: Vector2, r0: float, r1: float, y: float, a: float, turn: float, o := {}) -> void:
+	var th: float = o.get("thick", 0.12)
+	var m := maxi(2, ceili(absf(turn) / deg_to_rad(9.0)))
+	var poly := PackedVector2Array()
+	for i in m + 1:
+		poly.append(c + Vector2.from_angle(a + turn * i / m) * r1)
+	for i in m + 1:
+		poly.append(c + Vector2.from_angle(a + turn * (m - i) / m) * r0)
+	prism(key, poly, y - th, y, {"bot": true})
+	for i in m:
+		var pts := PackedVector3Array()
+		for e: float in [float(i) / m, float(i + 1) / m]:
+			for r: float in [r0, r1]:
+				var p := c + Vector2.from_angle(a + turn * e) * r
+				pts.append(Vector3(p.x, y, p.y))
+				pts.append(Vector3(p.x, y - th, p.y))
+		sol_hull(pts)
+
+
+
+## a rail on posts along the edge of a floor (pts lie on the floor), and what stops one there: across the end of a landing, beside the head of a stair
+func handrail(key: String, pts: PackedVector3Array, bay := 0.9, r := 0.022, h := 0.95) -> void:
+	var line := PackedVector3Array()
+	for p in pts:
+		line.append(p + Vector3(0, h, 0))
+	tube(key, line, r, 8, true)
+	for i in pts.size() - 1:
+		var a := pts[i]
+		var b := pts[i + 1]
+		var n := maxi(1, ceili(a.distance_to(b) / bay))
+		for j in n + (1 if i == pts.size() - 2 else 0):
+			var p := a.lerp(b, float(j) / n)
+			tube(key, PackedVector3Array([p, p + Vector3(0, h, 0)]), r * 0.6, 6)
+		var d := b - a
+		var s := Vector3(d.z, 0, -d.x).normalized() * 0.03
+		var up := Vector3(0, h + 0.06, 0)
+		sol_hull(PackedVector3Array([a + s, a - s, b + s, b - s, a + s + up, a - s + up, b + s + up, b - s + up]))
+
+
+func helix_guard(c: Vector2, r: float, h: float, y0: float, th0: float, dth: float, rise: float, j0: int, j1: int, per := 2) -> void:
+	super(c, r, h, y0, th0, dth, rise, j0, j1, clampi(int(deg_to_rad(24.0) / absf(dth)), 1, per))
 
 
 # ------------------------------------------------------------------ straps, nets, vaults

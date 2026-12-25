@@ -555,10 +555,14 @@ static func square_stair(z: Node3D, c: Vector2, y: float, S: float, w: float, n:
 		var d: Vector2 = ways[j % 4]
 		var a: Vector2 = c + (corner[j % 4] as Vector2) * (h - w * 0.5) + d * w * 0.5
 		var y0 := y - drop / n * j
-		flight(z, Vector3(a.x, y0, a.y), d, w, drop / n, run, {"key": key, "nose": o.get("nose", "brass"), "open": true, "soffit": o.get("soffit", key), "rail": o.get("rail", "brass"), "sides": [1.0]})
+		flight(z, Vector3(a.x, y0, a.y), d, w, drop / n, run, {"key": key, "nose": o.get("nose", "brass"), "open": true, "soffit": o.get("soffit", key), "rail": o.get("rail", "brass"), "sides": [-1.0, 1.0]})
 		if j > 0:
 			var m: Vector2 = c + (corner[j % 4] as Vector2) * (h - w * 0.5)
 			k.sb(key, m.x - w * 0.5, y0 - 0.16, m.y - w * 0.5, m.x + w * 0.5, y0, m.y + w * 0.5, 0.0)
+			var e: Vector2 = c + (corner[j % 4] as Vector2) * (h - 0.05)      # (and round the landing's corner)
+			var e0: Vector2 = e - (ways[(j - 1) % 4] as Vector2) * (w - 0.05)
+			var e1: Vector2 = e + d * (w - 0.05)
+			k.handrail(str(o.get("rail", "brass")), PackedVector3Array([Vector3(e0.x, y0, e0.y), Vector3(e.x, y0, e.y), Vector3(e1.x, y0, e1.y)]), 0.6)
 	for q: Vector2 in corner:
 		var m := c + q * (h - w + 0.06)
 		k.bx(post, m.x - 0.06, y - drop, m.y - 0.06, m.x + 0.06, y + 1.1, m.y + 0.06, 0.008)

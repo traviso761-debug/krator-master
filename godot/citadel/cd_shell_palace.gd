@@ -273,6 +273,7 @@ static func _hall(z: Node3D) -> void:
 			l.append(Shell.window((j - 3.5) * 6.7, 9.8, 1.7, 6.6, TALL))
 		ops[e] = l
 	ops[2] = Shell.row(3, 9.0, 9.8, 1.7, 6.6, TALL)
+	(ops[3] as Array).append(Shell.gap(153.36 - 135.5, 2.5, 1.3, 2.3, 1.2))      # (from the ledge to the gallery behind the screen: under the west wing's roof)
 	Shell.block(z, Cd.rect2(-18.6, 107.4, 18.6, 163.6), 11.0, HALL, RED, ops, {"behind": false, "skip": [0], "solid": true, "t": 1.5})
 	# where the throne is, a roof of the old kind: beaten gold, turned up at its corners as if it were about to leave
 	var c := Vector3(0, HALL - 0.6, 148.6)
@@ -299,7 +300,7 @@ static func _west(z: Node3D) -> void:
 		up.append(Shell.window(-(x + 38.5), 5.0, 1.15, 1.8))
 	for x: float in [-45.4, -40.4, -35.4]:
 		up.append(Shell.window(-(x + 38.5), 1.7, 1.15, 1.9))
-	Shell.block(z, Cd.rect2(-58.5, 109.5, -18.5, 163.0), F, 13.0, WHITE, {0: up}, {"skip": [1], "from": {2: 10.9, 3: 10.5}, "brow": "wh", "solid": true})
+	Shell.block(z, Cd.rect2(-58.5, 109.5, -18.5, 163.0), F, 13.0, WHITE, {0: up}, {"skip": [1], "from": {2: 10.9, 3: 10.5}, "brow": "wh", "solid": true, "wells": [Cd.rect2(-37.9, 151.0, -19.0, 162.4)]})      # (the stair of the ledge goes up through it, under the higher roof)
 	Shell.block(z, Cd.rect2(-38.3, 150.6, -18.5, 163.1), 11.8, 17.4, WHITE.merged({"foot": []}, true), {3: Shell.row(3, 3.4, 1.6, 1.0, 1.7), 0: Shell.row(4, 4.2, 1.6, 1.0, 1.7)}, {"skip": [1], "behind": false, "gold": "gilt"})
 	# the loggia's roof is a walk along the garden
 	_eave_of(z, v2(-62.35, 109.5), v2(-62.35, 163.0), v2(-90, 136), 10.55, 1.0, "pt.ox", "cal")
@@ -309,6 +310,7 @@ static func _west(z: Node3D) -> void:
 	k.opening(gate)
 	for q: Array in [[0.0, 1.1, "poly"], [1.1, 6.1, "pt.wh"], [6.1, 7.0, "pt.ox"]]:
 		k.skin(q[2], 0.0, 3.95, q[0], q[1], [Cd.hole(gate)])
+	k.walls_solid(3.95, 0.0, 7.0, [gate], 0.5)
 	k.bx("cu.bk", -0.12, 7.0, -0.4, 4.0, 7.16, 0.22, 0.01)
 	k.pop()
 	# over the Tile Room a dome of nothing but stars; over the Felt Room the hole its smoke goes out by; over the Glass Room four ribs of iron and the sky
@@ -393,6 +395,7 @@ static func _east(z: Node3D) -> void:
 	k.opening(gate)
 	for q: Array in [[0.0, 1.2, "poly"], [1.2, 9.2, CLAY], [9.2, 10.1, "gbeat"]]:
 		k.skin(q[2], 0.0, 5.15, q[0], q[1], [Cd.hole(gate)])
+	k.walls_solid(5.15, 0.0, 10.1, [gate], 0.5)
 	k.bx("cu.bk", -0.12, 10.1, -0.4, 5.2, 10.26, 0.22, 0.01)
 	k.pop()
 	Shell.block(z, Cd.rect2(20.4, 150.2, 62.3, 163.2), F, 10.4, WHITE, {1: Shell.row(2, 5.0, 2.2, 1.1, 1.7, {"brow": "wh"})}, {"skip": [0, 2, 3], "behind": false, "gold": ""})
@@ -401,10 +404,11 @@ static func _east(z: Node3D) -> void:
 # ------------------------------------------------------------------ the passage across
 static func _spine(z: Node3D) -> void:
 	var k: Cd = z.k
-	Shell.block(z, Cd.rect2(-62.3, 162.9, 62.3, 169.4), F, 11.4, WHITE, {}, {"skip": [0, 2], "brow": "", "gold": "gilt", "solid": true})
+	Shell.block(z, Cd.rect2(-62.3, 162.9, 62.3, 169.4), F, 11.4, WHITE, {}, {"skip": [0, 2], "brow": "", "gold": "gilt", "solid": true, "doors": {"spine.east": {"head": "persian", "n": 14}}, "wells": [Cd.rect2(-57.25, 168.3, -54.75, 169.5)]})
 	for q: Array in [[-62.3, -59.5], [-25.0, -23.5], [23.5, 25.6], [59.4, 62.3]]:      # (the slits of it that show between the houses to the south)
 		k.on_wall(v2(q[0], 169.4), v2(q[1], 169.4), v2((float(q[0]) + float(q[1])) * 0.5, 200.0), F)
 		k.skin("pt.wh", 0.0, float(q[1]) - float(q[0]), 0.0, 6.9)
+		k.sol_box(0.0, 0.0, -0.4, float(q[1]) - float(q[0]), 6.9, 0.0)
 		k.pop()
 	# its eyes: little lanterns of coloured glass along the roof
 	for q: Array in Shell.eyes("spine"):
@@ -446,7 +450,9 @@ static func _wheel(z: Node3D) -> void:
 # ------------------------------------------------------------------ the Divan and the Library
 static func _divan(z: Node3D) -> void:
 	var k: Cd = z.k
-	Shell.block(z, Cd.rect2(-59.6, 169.4, -37.3, 191.8), F, 15.6, OCHRE, {}, {"skip": [], "from": {0: 11.0, 1: 11.2, 2: 15.4}, "brow": "wh", "t": 0.8})
+	# the hidden stair to the listening room comes up out of the corridor's roof here, in a blind bay of its own
+	Shell.block(z, Cd.rect2(-57.45, 168.15, -54.55, 169.7), 10.8, 14.8, OCHRE.merged({"foot": [], "frieze": {}}, true), {}, {"skip": [2], "behind": false, "solid": false, "brow": "", "gold": ""})
+	Shell.block(z, Cd.rect2(-59.6, 169.4, -37.3, 191.8), F, 15.6, OCHRE, {0: [Shell.gap(-(-56.0 + 48.45), 0.0, 2.3, 3.2, 0.5)]}, {"skip": [], "from": {0: 11.0, 1: 11.2, 2: 15.4}, "brow": "wh", "t": 0.8})
 	Shell.block(z, Cd.rect2(-37.3, 169.4, -25.0, 191.8), F, 11.7, OCHRE, {1: Shell.row(3, 5.2, 1.6, 1.0, 1.6, {"brow": "wh"})}, {"skip": [0, 2, 3], "behind": false, "gold": ""})
 	Shell.block(z, Cd.rect2(-59.6, 191.8, -25.0, 215.6), F, 16.0, WHITE, {}, {"from": {0: 11.3}, "brow": "wh", "t": 0.8})
 	# the council's dome is wound like a turban, green and black
@@ -485,7 +491,10 @@ static func _cups(z: Node3D) -> void:
 			st["foot"] = []
 			st["frieze"] = {}
 		if float(heads[e]) - foot > 0.05:
-			Shell.wall(z, a, b, (a + b) * 0.5 + n * 9.0, foot, float(heads[e]), st, Shell.row(4, 5.6, 2.4, 1.0, 1.6, {"brow": "wh"}) if e == 1 else [], {"solid": e % 2 == 1, "ends": [false, false]})
+			var ops: Array = Shell.row(4, 5.6, 2.4, 1.0, 1.6, {"brow": "wh"}) if e == 1 else []
+			if e == 3:
+				ops = [Shell.gap(192.6 - 182.5, 0.0, 2.5, 3.5)]      # (the white passage from the Wheel House)
+			Shell.wall(z, a, b, (a + b) * 0.5 + n * 9.0, foot, float(heads[e]), st, ops, {"solid": e % 2 == 1, "ends": [false, false]})
 		k.on_wall(a, b, (a + b) * 0.5 + n * 9.0, float(heads[e]))
 		k.bx("cu.dg", -0.2 if e % 2 == 1 else 0.0, 0.0, -1.62, a.distance_to(b) + (0.2 if e % 2 == 1 else 0.0), 0.15, 0.24, 0.0, "")
 		k.pop()
@@ -538,6 +547,7 @@ static func _takht(z: Node3D) -> void:
 			var ops: Array = []      # (on this side the linen cellar and the women's loft look out, a hand over the ground)
 			for q: Array in [[174.17, 1.3, 0.92], [180.5, 1.3, 0.92], [186.83, 1.3, 0.92], [195.17, 1.3, 0.96], [202.7, 1.7, 0.98], [210.23, 1.3, 0.96]]:
 				ops.append(_loophole(float(q[0]) - 162.95, 3.62 - 2.5 + 1.5, q[1], q[2]))
+			ops.append(Shell.gap(165.6 - 162.95, 0.0, 2.6, 1.5, 1.0, "kit.w"))      # (under the ground: the steps down to the tunnel)
 			Shell.wall(z, v2(x - 0.44, 95.5), v2(x - 0.44, 230.4), v2(x - 30.0, 160.0), -1.5, F - 0.12, TAKHT, ops, {"ends": [false, false], "t": 1.2})
 		else:
 			_over_the_chasm(z, k, x)

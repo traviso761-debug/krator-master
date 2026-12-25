@@ -41,6 +41,8 @@ const EYE := 1.15
 const LIP := 4.95                 # how far the water reaches
 const GAP := 0.186                # half a doorway, seen from the middle (radians)
 const COLLAR := 0.42              # how thick the dome is at its eye
+const WIND := Vector2(7.90, 5.24)      # the winding stair from the organ to the basin: its newel
+const WR := 1.06                  # and how wide it is
 const NWIN := [-7.45, -4.55, -1.45, 1.45, 4.55, 7.45]      # the thin stones' middles, along the long walls
 const WWIN := [-4.65, -1.55, 1.55, 4.65]
 const PANE := [0.95, 2.3, 4.75]   # over the floor, wide, high
@@ -275,7 +277,7 @@ static func _steps(z: Node3D) -> void:
 			Vector3(9.0 + s * 1.22, 1.0, N + 9.0), Vector3(9.0 + s * 1.30, 1.0, N + 9.0)]))
 	z.thing({"id": "tower.stairs", "p": Vector3(9.0, 1.4, -0.6), "kind": "look", "reach": 3.0})
 	# and up to the organ: along the east wall, a landing, over the door
-	Sets.flight(z, Vector3(11.80, LAND, -5.2), v2(0, 1), 1.1, LAND, 11.3, {"key": STONE, "nose": "cu.#8b8475", "open": true, "soffit": LIME, "rail": "iron", "sides": [1.0]})
+	Sets.flight(z, Vector3(11.80, LAND, -5.2), v2(0, 1), 1.1, LAND, 10.3, {"key": STONE, "nose": "cu.#8b8475", "open": true, "soffit": LIME, "rail": "iron", "sides": [1.0]})
 	k.bx(STONE, 10.98, LAND - 0.24, N, X1, LAND, -5.2, 0.012, "n")
 	k.sol_box(10.98, LAND - 0.3, N, X1, LAND, -5.2)
 	k.sol_box(10.94, LAND, -5.24, 11.24, LAND + 1.0, -5.16)
@@ -347,7 +349,7 @@ static func _organ(z: Node3D) -> void:
 	_tank(z, k)
 	_wheels(z, k)
 	_desk(z, k)
-	Sets.well_rail(z, PackedVector2Array([well[1], well[0], well[3], well[2]]), F1, "wal.o", "ja.k", "iron")
+	k.parapet("wal.o", "ja.k", PackedVector3Array([Vector3(6.30, F1, -5.22), Vector3(X, F1, -5.22)]), 1.0, {"gold": "iron"})      # (its other sides are walls, and the stair's own head)
 	# light: what the stone lets through; by night four lamps, and the storey shines over the wall like a lantern
 	z.area(Vector3(-0.6, 13.3, -5.3), Vector3(0, 0, 1), 16.0, 4.4, Color(1.0, 0.90, 0.74), 0.120, 16.0, {"role": "day", "gi": 1.1, "fog": 0.15, "spec": 0.12, "name": "ThinN"})
 	z.area(Vector3(-0.6, 13.3, 5.3), Vector3(0, 0, -1), 16.0, 4.4, Color(0.95, 0.91, 0.82), 0.075, 16.0, {"role": "day", "gi": 1.1, "fog": 0.15, "spec": 0.12, "name": "ThinS"})
@@ -392,7 +394,7 @@ static func _pipes(z: Node3D, k: Cd) -> void:
 	const Y := F1 + 0.62
 	const IN := 0.52
 	var lines := [
-		PackedVector2Array([v2(5.70, -6.4 + IN), v2(-9.0 + IN, -6.4 + IN), v2(-9.0 + IN, 6.4 - IN), v2(6.30, 6.4 - IN)]),
+		PackedVector2Array([v2(4.60, -6.4 + IN), v2(-9.0 + IN, -6.4 + IN), v2(-9.0 + IN, 6.4 - IN), v2(6.30, 6.4 - IN)]),
 		PackedVector2Array([v2(9.0 - IN, 3.30), v2(9.0 - IN, -4.55)])]
 	var tot := 0.0
 	for l: PackedVector2Array in lines:
@@ -834,7 +836,7 @@ static func _sides(z: Node3D, k: Cd, X: float, W: float, IN: float) -> void:
 		for q: Array in runs:
 			holes.append(Cd.rect2(minf(s * IN, s * X) - 0.1, float(q[0]) - float(q[1]), maxf(s * IN, s * X) + 0.1, float(q[0]) + float(q[1])))
 		if s > 0.0:
-			holes.append(Cd.ring(20, 0.86, v2(8.0, 5.0)))
+			holes.append(Cd.ring(24, WR, WIND))
 		var parts: Array = [P]
 		for h: PackedVector2Array in holes:
 			var nx: Array = []
@@ -893,13 +895,16 @@ static func _sides(z: Node3D, k: Cd, X: float, W: float, IN: float) -> void:
 		Rooms.shade_top(z, P, CROWN + 0.6)
 		z.probe(Vector3(s * (IN + X) * 0.5, 20.9, 0.0), Vector3(2.6, 3.8, 13.2), {"box": true, "interior": true, "ambc": Color(0.80, 0.83, 0.86), "ambe": 0.14})
 	# the winding stair: a drum of lime through the organ's room, its door to the west
-	const C := Vector2(8.0, 5.0)
+	const C := WIND
 	const N := 50
 	var dth := deg_to_rad(23.4)
-	k.helix(STONE, C, 0.09, 0.86, F1, -PI * 0.5 - N * dth, dth, (F2 - F1) / N, N, {"thick": 0.07})
+	k.helix(STONE, C, 0.09, WR, F1, -PI * 0.5 - N * dth, dth, (F2 - F1) / N, N, {"thick": 0.07})
+	k.helix_head(STONE, C, 0.09, WR + 0.01, F2, -PI * 0.5, 0.80)
 	k.lathe_at(STONE, C, PackedVector2Array([v2(0.095, F1), v2(0.095, F2 + 0.95), v2(0.0, F2 + 1.0)]), 12)
-	var gap := deg_to_rad(42.0)
-	for q: Array in [[0.90, true], [1.02, false]]:
+	var gap := deg_to_rad(36.0)
+	const R0 := WR + 0.03
+	const R1 := WR + 0.13
+	for q: Array in [[WR + 0.03, true], [WR + 0.13, false]]:
 		var r: float = q[0]
 		k.push(Transform3D(Basis.IDENTITY, Vector3(C.x, 0, C.y)))
 		k.lathe(LIME, PackedVector2Array([v2(r, F1), v2(r, F1 + 2.35)]), 40, PI + gap, PI * 3.0 - gap, q[1])
@@ -908,12 +913,12 @@ static func _sides(z: Node3D, k: Cd, X: float, W: float, IN: float) -> void:
 	for t: float in [-1.0, 1.0]:      # its door's two cheeks and its head
 		var a := PI + t * gap
 		var u := v2(cos(a), sin(a))
-		k.quad(STONE, Vector3(C.x + u.x * 0.90, F1, C.y + u.y * 0.90), Vector3(C.x + u.x * 1.02, F1, C.y + u.y * 1.02), Vector3(C.x + u.x * 1.02, F1 + 2.35, C.y + u.y * 1.02), Vector3(C.x + u.x * 0.90, F1 + 2.35, C.y + u.y * 0.90), Vector3(u.y * t, 0, -u.x * t))
+		k.quad(STONE, Vector3(C.x + u.x * R0, F1, C.y + u.y * R0), Vector3(C.x + u.x * R1, F1, C.y + u.y * R1), Vector3(C.x + u.x * R1, F1 + 2.35, C.y + u.y * R1), Vector3(C.x + u.x * R0, F1 + 2.35, C.y + u.y * R0), Vector3(u.y * t, 0, -u.x * t))
 	var head := PackedVector2Array()
 	for i in 7:
-		head.append(C + Vector2.from_angle(PI + lerpf(-gap, gap, i / 6.0)) * 0.90)
+		head.append(C + Vector2.from_angle(PI + lerpf(-gap, gap, i / 6.0)) * R0)
 	for i in 7:
-		head.append(C + Vector2.from_angle(PI + lerpf(gap, -gap, i / 6.0)) * 1.02)
+		head.append(C + Vector2.from_angle(PI + lerpf(gap, -gap, i / 6.0)) * R1)
 	k.flat(STONE, head, F1 + 2.35, false)
 	for i in 16:      # what one leans on
 		var a0 := PI + gap + (TAU - gap * 2.0) * i / 16.0
@@ -921,17 +926,24 @@ static func _sides(z: Node3D, k: Cd, X: float, W: float, IN: float) -> void:
 		var h := PackedVector3Array()
 		for y: float in [F1, F2]:
 			for a: float in [a0, a1]:
-				for r: float in [0.90, 1.04]:
+				for r: float in [WR + 0.02, WR + 0.16]:
 					h.append(Vector3(C.x + cos(a) * r, y, C.y + sin(a) * r))
 		k.sol_hull(h)
-	k.sol_cyl(Vector3(C.x, F1, C.y), 0.10, F2 - F1 + 0.95)
+	for i in 3:      # (over the door the drum goes round)
+		var h := PackedVector3Array()
+		for a: float in [PI - gap + gap * 2.0 * i / 3.0, PI - gap + gap * 2.0 * (i + 1) / 3.0]:
+			for y: float in [F1 + 2.35, F2]:
+				for r: float in [WR + 0.02, WR + 0.16]:
+					h.append(Vector3(C.x + cos(a) * r, y, C.y + sin(a) * r))
+		k.sol_hull(h)
+	k.sol_cyl(Vector3(C.x, F1, C.y), 0.09, F2 - F1 + 0.95)
 	for y: float in [F1 + 2.2, F1 + 5.6]:
 		z.omni(Vector3(C.x, y, C.y - 0.5), TALLOW, 0.5, 3.4, {"nogi": true, "spec": 0.2, "size": 0.03})
 	# round the hole where it comes out: a rail but for the way north
 	var rail := PackedVector3Array()
 	for i in 25:
 		var a := -PI * 0.5 + deg_to_rad(46.0) + (TAU - deg_to_rad(92.0)) * i / 24.0
-		rail.append(Vector3(C.x + cos(a) * 0.93, F2 + 0.95, C.y + sin(a) * 0.93))
+		rail.append(Vector3(C.x + cos(a) * (WR + 0.05), F2 + 0.95, C.y + sin(a) * (WR + 0.05)))
 	k.tube("iron", rail, 0.020, 8, true)
 	for i in range(0, 25, 3):
 		k.tube("iron", PackedVector3Array([rail[i] - Vector3(0, 0.95, 0), rail[i]]), 0.012, 6)

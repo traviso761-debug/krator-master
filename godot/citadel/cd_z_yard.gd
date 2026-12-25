@@ -44,7 +44,7 @@ static func ground(x: float, w: float) -> float:
 	if w > 46.0:
 		if x > -3.6 and x < 5.6 and w < 60.0:
 			return gate_y(w)
-		return 0.0 if w < 51.0 and x > -10.6 and x < 14.6 else -100.0
+		return 0.0 if w < 54.0 and x > -10.6 and x < 14.6 else -100.0
 	if w > -44.9:
 		return 0.0 if x > -29.8 and x < 30.8 else -100.0
 	return 0.0 if w > -47.4 and x > -10.4 and x < 4.7 else -100.0
@@ -82,8 +82,8 @@ static func _floor(k: Cd) -> void:
 	for p: PackedVector2Array in Rooms.cut(PackedVector2Array([v2(-10.2, -47.4), v2(4.8, -47.4), v2(4.8, -44.7), v2(14.4, -44.7), v2(14.4, 46.1), v2(-10.2, 46.1)]), holes):
 		k.flat("cobb", p, 0.0)
 	k.flat("cobb", Cd.rect2(14.4, -44.7, 30.7, -40.6), 0.0)
-	k.flat("cobb", Cd.rect2(-10.2, 46.1, -3.0, 51.0), 0.0)
-	k.flat("cobb", Cd.rect2(5.0, 46.1, 14.4, 51.0), 0.0)
+	k.flat("cobb", Cd.rect2(-10.2, 46.1, -3.0, 53.6), 0.0)
+	k.flat("cobb", Cd.rect2(5.0, 46.1, 14.4, 53.6), 0.0)
 	# two strips of slate as far apart as two wheels: whoever drives in is led, first over the balance, then to where the load is wanted
 	for way: Array in [[v2(1.0, 46.0), v2(1.0, 41.0), v2(1.0, 36.0)], [v2(1.0, 30.0), v2(1.6, 23.0), v2(4.0, 12.0), v2(5.6, 0.0), v2(5.8, -12.0), v2(5.8, -24.0), v2(6.4, -34.0), v2(9.0, -40.5), v2(9.4, -44.6)],
 			[v2(5.8, -26.0), v2(5.2, -36.0), v2(1.6, -42.4), v2(-4.0, -43.6), v2(-10.2, -43.4)]]:
@@ -207,6 +207,7 @@ static func _gate(z: Node3D, k: Cd) -> void:
 		var x0 := GX + minf(s * 5.44, s * 6.6)
 		var x1 := GX + maxf(s * 5.44, s * 6.6)
 		k.bx("bk.net", x0, 0.0, 50.0, x1, WALK, 54.0, 0.0, "bew")
+		k.sol_box(x0, -0.2, 50.0, x1, WALK, 54.0)
 		k.bx("bk.net", x0, WALK, 53.4, x1, 9.1, 54.0, 0.0, "bew")
 		k.bx("cal", x0, 9.1, 53.3, x1, 9.24, 54.16, 0.0, "ew")
 	for p: PackedVector2Array in [Cd.rect2(-1.0, -1.0, 1.0, 1.0)]:      # the kerb of the eye, and its grate

@@ -64,7 +64,8 @@ static func _walls(z: Node3D, k: Cd) -> void:
 	Shell.block(z, at(-21.9, -7.9, 18.9, 7.9), G, up(8.9), LIME, {0: row, 2: row.duplicate(true)}, {"behind": false, "gold": "", "from": {0: up(DECK - 0.1), 1: up(7.3), 2: up(DECK - 0.1)}, "bare": true})
 	# the north range: iron, earth, lime; and before its east end the monk's one window
 	var w := {"orders": [[0.14, -0.04, "cu.sl"]], "rev": "cu.sl", "deep": 0.36}
-	Shell.block(z, at(-21.9, -21.9, 18.9, -7.9), G, up(DECK + 0.6), LIME, {0: [hole(-1.5 + 17.4, 1.7, 1.6, 1.6, foot, w), hole(-1.5 + 8.6, 1.7, 1.6, 1.6, foot, w)],
+	Shell.block(z, at(-21.9, -21.9, 18.9, -7.9), G, up(DECK + 0.6), LIME, {0: [hole(-1.5 + 17.4, 1.7, 1.6, 1.6, foot, w), hole(-1.5 + 8.6, 1.7, 1.6, 1.6, foot, w),
+			{"x": -1.5 - 7.7, "y": -foot, "w": 1.3, "h": 2.3, "head": "flat", "door": true, "shut": false, "orders": [], "rev": "lime", "deep": 0.5, "sill": "brk"}],
 		1: [hole(0.1, 0.62, 1.15, 3.0, foot, {"orders": [], "deep": 0.26, "sill": "blkw"})]}, {"behind": false, "gold": "", "skip": [2], "bare": true})
 	# the kitchen, a little lower
 	var ops: Array = []

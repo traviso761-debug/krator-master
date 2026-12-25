@@ -95,7 +95,7 @@ static func _hall(z: Node3D, k: Cd) -> void:
 			k.pop()
 		for q: Array in [[-19.0, -16.6], [-12.4, -10.0], [-8.0, -5.6], [-0.9, 3.2], [4.8, 8.9], [14.4, 18.6]]:
 			bench(k, q[0], q[1]))
-	for q: Array in [[-5.5, -6.45], [7.8, -6.45], [-5.5, 6.45], [7.5, 6.45], [-18.9, -6.3], [-18.9, 6.3]]:      # lamps that stand
+	for q: Array in [[-5.5, -6.45], [9.05, -6.6], [-5.5, 6.45], [7.5, 6.45], [-18.9, -6.3], [-18.9, 6.3]]:      # lamps that stand
 		k.put(Parts.stand_lamp(k, 1.72, "g.oil", "brz"), Transform3D(Basis.IDENTITY, Vector3(q[0], 0, q[1])))
 		z.omni(Vector3(q[0], 1.95, q[1]), WARM, 0.8, 7.5, {"role": "eve", "by": 0.25, "gi": 1.2, "fog": 0.4})
 	_lines(k)

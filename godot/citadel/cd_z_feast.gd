@@ -10,6 +10,9 @@ const Cd := preload("res://citadel/cd_kit.gd")
 const Rooms := preload("res://citadel/cd_rooms.gd")
 const Parts := preload("res://citadel/cd_parts.gd")
 const Sets := preload("res://citadel/cd_sets.gd")
+const Garden := preload("res://citadel/cd_garden.gd")
+const Kitchen := preload("res://citadel/cd_z_kitchen.gd")
+const Backs := preload("res://citadel/cd_kitchen_rooms.gd")
 const XC := -2.0          # the hall's middle
 const COLS := [-14.2, -7.4, -0.6, 6.2, 13.0]
 const ROWS := [-10.5, 6.5]
@@ -363,7 +366,7 @@ static func _table(z: Node3D, l: float, w: float, at: Transform3D, seats: int) -
 		var x := -l * 0.5 + 0.25 + (l - 0.5) * j / m
 		k.bx("wal", x - 0.05, 0.0, -w * 0.5 + 0.10, x + 0.05, 0.325, w * 0.5 - 0.10, 0.006, "tb")
 	k.bx("wal", -l * 0.5 + 0.25, 0.07, -0.03, l * 0.5 - 0.25, 0.13, 0.03, 0.0)
-	k.bx("br.pang", -l * 0.5 + 0.04, 0.381, -w * 0.24, l * 0.5 - 0.04, 0.386, w * 0.24, 0.0, "b")
+	k.bx("kl.brown", -l * 0.5 + 0.04, 0.381, -w * 0.24, l * 0.5 - 0.04, 0.386, w * 0.24, 0.0, "b")
 	k.sol_box(-l * 0.5, 0.0, -w * 0.5, l * 0.5, 0.40, w * 0.5)
 	k.pop()
 	# what is on it is drawn apart: the hall is laid for the feast and cleared after it (`laid`)
@@ -445,50 +448,199 @@ static func open_side(k: Cd) -> void:
 
 
 # ------------------------------------------------------------------ the servery
-const PLAIN := {"floor": {"key": "terr"}, "bands": [[0.0, 0.12, "pt.sl"], [0.12, 1.9, "gz.wh"], [1.9, 1.98, "wal"], [1.98, 99.0, "pt.wh"]]}
+## The other side of a feast. Sixteen small fires under sixteen lids, all along the wall that the hall is behind: the room has hardly any other light.
+## Two hollows in the flags, from the stairs to the one door and from the other door to the hoist; they do not cross anywhere.
+const PLAIN := {"floor": {"key": "flag"}, "bands": [[0.0, 0.16, "old.d", 0.02], [0.16, 99.0, "kit.w"]], "at": {
+	"spine.east": {"orders": [[0.30, -0.06, "old.d"], [0.14, 0.04, "old.d"]], "rev": "kit.w"},
+	"feast.hall": {"orders": [[0.24, -0.06, "old.d"], [0.12, 0.05, "old.d"]], "rev": "old.d"},
+	"decree.hall": {"orders": [[0.22, -0.05, "old.d"]], "rev": "kit.w"}}}
+const LID := Vector3(-9.0, 0.96, 20.87)      # the first of the sixteen
+const APART := 0.95
 static func _servery(z: Node3D) -> void:
 	var k: Cd = z.k
 	var r := Rooms.rec(z, "feast.servery")
 	# the stair down to the larders leaves westward from (-2, 26); the hoist is by the south wall
 	var hole := Sets.well(v2(-2.0, 26.0), v2(-1, 0), 1.8, 7.0, 12.0, 2.5, 0.8)
 	var shaft := Cd.rect2(11.2, 25.2, 12.8, 26.8)
-	Rooms.floor_(z, r, {"key": "terr", "wells": [hole, shaft]})
+	Rooms.floor_(z, r, {"key": "flag", "wells": [hole, shaft]})
 	Rooms.walls(z, r, PLAIN)
-	Rooms.ceiling(z, r, r["poly"], 5.0, {"k": "beams", "beam": "beam", "bracket": "beam", "gold": "beam", "gap": 1.3, "board": "smok.w"})
-	Sets.flight(z, Vector3(-2.0, 0.0, 26.0), v2(-1, 0), 1.8, 0.8537, 1.4634, {"key": "cu.gy", "wall": "pt.wh"})
+	Rooms.ceiling(z, r, r["poly"], 5.0, {"k": "beams", "beam": "beam.k", "bracket": "beam.k", "gold": "beam.k", "gap": 1.3, "board": "smok.w"})
+	Sets.flight(z, Vector3(-2.0, 0.0, 26.0), v2(-1, 0), 1.8, 0.8537, 1.4634, {"key": "old.h", "wall": "kit.w"})
 	Sets.well_rail(z, hole, 0.0)
-	k.prism("cu.gy", Cd.rect2(11.0, 25.0, 13.0, 25.2), 0.0, 0.9)
-	for q: Array in [[11.0, 26.8, 13.0, 27.0], [11.0, 25.2, 11.2, 26.8], [12.8, 25.2, 13.0, 26.8]]:
-		k.sb("cu.gy", q[0], 0.0, q[1], q[2], 0.9, q[3], 0.0)
-	k.sol_box(11.0, 0.0, 25.0, 13.0, 0.9, 25.2)
-	for q: Array in [[11.1, 25.1], [12.9, 25.1], [11.1, 26.9], [12.9, 26.9]]:      # the hoist: four posts, a wheel, a tray on its ropes
-		k.bx("beam", q[0] - 0.07, 0.0, q[1] - 0.07, q[0] + 0.07, 4.6, q[1] + 0.07, 0.0)
-	k.bx("beam", 10.9, 4.45, 25.9, 13.1, 4.65, 26.1, 0.0)
-	k.push(Transform3D(Basis.IDENTITY, Vector3(12.0, 3.9, 26.0)))
-	k.put(k.wheel_part("beam", 8, 0.12), Transform3D(Basis.IDENTITY.scaled(Vector3(0.42, 0.42, 0.6)), Vector3.ZERO))
-	k.pop()
-	k.bx("beam", 11.3, 0.92, 25.3, 12.7, 0.98, 26.7, 0.0)
-	for x: float in [11.36, 12.64]:
-		k.tube("mu.oc", PackedVector3Array([Vector3(x, 0.98, 26.0), Vector3(12.0 + signf(x - 12.0) * 0.40, 3.9, 26.0)]), 0.016, 6)
-	# the long counters: what goes in is on the left, what comes back on the right
-	for q: Array in [[-6.4, 22.4, 7.6], [2.6, 22.4, 6.6]]:
-		var r2 := {"c": v2(q[0], q[1]), "y": 0.0}
-		k.sb("cu.gy", q[0] - float(q[2]) * 0.5, 0.0, q[1] - 0.45, q[0] + float(q[2]) * 0.5, 0.86, q[1] + 0.45, 0.02)
-		k.bx("mb.wh", q[0] - float(q[2]) * 0.5 - 0.04, 0.86, q[1] - 0.50, q[0] + float(q[2]) * 0.5 + 0.04, 0.92, q[1] + 0.50, 0.01)
-		for j in 7:
-			var x := -float(q[2]) * 0.5 + float(q[2]) * (j + 0.5) / 7
-			Sets.put(z, r2, Parts.dish(k, ["pilaf", "birds", "bread", "sweets", "soup", "fruit", "melon"][j], 0.26, ["silv", "gz.wh", "gz.wh"][j % 3]), x, 0.0, 40.0 * j, 0.925)
+	_way(k, [v2(-1.75, 26.05), v2(-0.75, 25.75), v2(-0.45, 24.95), v2(-1.6, 24.35), v2(-4.6, 24.15), v2(-7.9, 23.95), v2(-10.0, 22.95), v2(-10.85, 21.7), v2(-11.0, 20.2)], 0.86)
+	_way(k, [v2(7.0, 20.2), v2(7.05, 21.6), v2(7.5, 23.3), v2(8.7, 24.9), v2(9.9, 25.8), v2(10.95, 26.05)], 0.70)
+	_hoist(z, k)
+	_warm(z, k)
+	_counters(z, k, r)
 	Sets.shelves(z, r, 2, 3.6, 13.0, 2.7, ["plate", "jars", "loaves", "plate"], {"n": 5})
 	Sets.shelves(z, r, 2, -15.4, -3.4, 2.7, ["plate", "loaves", "jars", "cloth"], {"n": 5})
 	z.prop("xanadu_common_tea_copper", Vector3(-17.4, 0, 30.0), PI * 0.5)
 	z.prop("xanadu_common_tea_copper", Vector3(-17.4, 0, 28.0), PI * 0.5)
-	z.prop("xanadu_common_alarm_gong", Vector3(-14.4, 0, 21.2), 0.0)
+	_gong(k)
 	z.prop("xanadu_common_workbench", Vector3(-9.6, 0, 28.6), 0.0)
 	z.prop("xanadu_common_workbench", Vector3(5.6, 0, 27.8), 0.0)
 	z.prop("xanadu_common_robe_rack", Vector3(14.2, 0, 22.0), -PI * 0.5)
-	for x: float in [-12.0, -3.4, 5.4, 12.2]:
-		Sets.hung(z, {"c": v2(0, 0), "y": 0.0}, "glass", x, 25.4 if x < 8.0 else 23.6, 5.0, 1.9, 1.6, 9.0, {"key": "iron", "role": {}, "shadow": absf(x + 3.4) < 0.1})
+	for x: float in [-13.2, -3.4, 5.4, 13.4]:
+		Sets.hung(z, {"c": v2(0, 0), "y": 0.0}, "glass", x, 27.9 if absf(x) < 8.0 else 23.6, 5.0, 1.9, 1.7, 10.5, {"key": "iron", "s": 0.8, "col": TALLOW, "role": {}, "shadow": absf(x + 3.4) < 0.1})
+	z.thing({"id": "feast.embers", "p": Vector3(-1.8, 1.0, 21.2), "kind": "look", "reach": 3.4})
+	z.thing({"id": "feast.mirror", "p": Vector3(-12.62, 1.5, 20.5), "kind": "look", "reach": 2.6})
+	z.thing({"id": "feast.tracks", "p": Vector3(-7.9, 0.1, 23.95), "kind": "look", "reach": 3.0})
 	z.bounce(Vector3(XC, 2.4, 26.2), Vector3(35.0, 5.6, 12.6), {"sub": 0, "interior": true, "energy": 1.0, "prop": 0.7})
 	z.probe(Vector3(XC, 2.5, 26.2), Vector3(34.2, 5.4, 11.8), {"box": true, "interior": true})
-	z.thing({"id": "feast.gong", "p": Vector3(-14.4, 1.2, 21.4), "kind": "use"})
+	z.thing({"id": "feast.gong", "p": Vector3(-14.4, 1.4, 20.7), "kind": "use"})
 	z.thing({"id": "feast.count", "p": Vector3(5.6, 1.0, 27.8), "kind": "read"})
+
+
+const TALLOW := Color(1.0, 0.87, 0.68)
+const COAL := Color(1.0, 0.46, 0.18)
+
+
+## a path worn into the flags: through these points, w wide
+static func _way(k: Cd, P: Array, w: float) -> void:
+	var line := PackedVector2Array()
+	for j in P.size() - 1:
+		var a: Vector2 = P[j]
+		var b: Vector2 = P[j + 1]
+		var a0: Vector2 = P[maxi(0, j - 1)]
+		var b1: Vector2 = P[mini(P.size() - 1, j + 2)]
+		for i in 8:
+			line.append(a.cubic_interpolate(b, a0, b1, i / 8.0))
+	line.append(P[P.size() - 1])
+	var l := PackedVector3Array()
+	var r := PackedVector3Array()
+	for j in line.size():
+		var t := (line[mini(j + 1, line.size() - 1)] - line[maxi(j - 1, 0)]).normalized()
+		var n := v2(-t.y, t.x) * w * 0.5
+		l.append(Vector3(line[j].x - n.x, 0.004, line[j].y - n.y))
+		r.append(Vector3(line[j].x + n.x, 0.004, line[j].y + n.y))
+	k.ribbon("worn.l", l, r)
+
+
+## four posts, a wheel, a tray on its ropes
+static func _hoist(z: Node3D, k: Cd) -> void:
+	for q: Array in [[11.0, 25.0, 13.0, 25.2], [11.0, 26.8, 13.0, 27.0], [11.0, 25.2, 11.2, 26.8], [12.8, 25.2, 13.0, 26.8]]:
+		k.bx("kit", q[0], 0.0, q[1], q[2], 0.84, q[3], 0.0, "b")
+	for q: Array in [[10.95, 24.95, 13.05, 25.24], [10.95, 26.76, 13.05, 27.05], [10.95, 25.24, 11.24, 26.76], [12.76, 25.24, 13.05, 26.76]]:
+		k.bx("old.h", q[0], 0.84, q[1], q[2], 0.91, q[3], 0.012)
+	k.sol_box(11.0, 0.0, 25.0, 13.0, 0.9, 27.0)
+	for q: Array in [[11.1, 25.1], [12.9, 25.1], [11.1, 26.9], [12.9, 26.9]]:
+		k.bx("beam", q[0] - 0.07, 0.91, q[1] - 0.07, q[0] + 0.07, 4.6, q[1] + 0.07, 0.008)
+	k.bx("beam", 10.9, 4.45, 25.9, 13.1, 4.65, 26.1, 0.01)
+	for z_: float in [25.1, 26.9]:
+		k.bx("beam", 10.98, 4.44, z_ - 0.08, 13.02, 4.60, z_ + 0.08, 0.01)
+	k.push(Transform3D(Basis.IDENTITY, Vector3(12.0, 3.9, 26.0)))
+	k.put(k.wheel_part("beam", 8, 0.12), Transform3D(Basis.IDENTITY.scaled(Vector3(0.42, 0.42, 0.6)), Vector3.ZERO))
+	k.pop()
+	k.bx("beam", 11.3, 0.92, 25.3, 12.7, 0.98, 26.7, 0.006)      # the tray, and what has come back on it
+	for x: float in [11.36, 12.64]:
+		k.tube("mu.oc", PackedVector3Array([Vector3(x, 0.98, 26.0), Vector3(12.0 + signf(x - 12.0) * 0.40, 3.9, 26.0)]), 0.016, 6)
+	for q: Array in [[11.7, 25.75, 0.19, 9], [12.25, 26.25, 0.15, 14], [12.32, 25.70, 0.12, 5]]:
+		k.put(Backs._stack(k, q[2], q[3]), Transform3D(Basis.IDENTITY, Vector3(q[0], 0.98, q[1])))
+
+
+## the bench along the wall: under every lid a mouth with its embers. x -9.5 .. 5.7
+static func _warm(z: Node3D, k: Cd) -> void:
+	const W := 0.92
+	var x0 := LID.x - APART * 0.5
+	var x1 := x0 + APART * 16.0
+	k.push(Transform3D(Basis.IDENTITY, Vector3(0.0, 0.0, 20.41)))
+	k.bx("g.dull", x0, 0.0, 0.02, x1, 0.60, W - 0.46, 0.0, "tbnew")
+	for j in 17:      # the piers between
+		var x := x0 + APART * j
+		var h := 0.19 if j > 0 and j < 16 else 0.16
+		k.bx("kit", x - (h if j < 16 else 0.30), 0.0, 0.0, x + (h if j > 0 else 0.30), 0.70, W - 0.04, 0.012, "nbt")
+	for j in 16:
+		var x := x0 + APART * (j + 0.5)
+		var arch := PackedVector2Array()      # its front: a flat brick arch, blacker toward the mouth
+		for i in 13:
+			var a := PI * i / 12.0
+			arch.append(v2(x + cos(a) * 0.285, 0.36 + sin(a) * 0.17))
+		for i in 12:
+			var p := arch[i]
+			var q := arch[i + 1]
+			k.quad("old.d", Vector3(q.x, q.y, W - 0.04), Vector3(p.x, p.y, W - 0.04), Vector3(p.x, 0.70, W - 0.04), Vector3(q.x, 0.70, W - 0.04), Vector3(0, 0, 1))
+			k.quad("burnt", Vector3(p.x, p.y, W - 0.04), Vector3(q.x, q.y, W - 0.04), Vector3(q.x, q.y, 0.10), Vector3(p.x, p.y, 0.10), Vector3(-(p.x - x), -0.5, 0.0).normalized())
+		k.bx("old.d", x - 0.34, 0.0, W - 0.12, x + 0.34, 0.055, W + 0.03, 0.008, "b")      # the sill
+		var rng := RandomNumberGenerator.new()
+		rng.seed = 5100 + j
+		k.bx("ash", x - 0.285, 0.0, W - 0.20, x + 0.285, 0.070, W - 0.10, 0.0, "bn")
+		k.bx("g.dull", x - 0.285, 0.0, 0.12, x + 0.285, 0.085, W - 0.20, 0.0, "bn")
+		for i in 19:
+			var at := Vector3(x + rng.randf_range(-0.22, 0.22), 0.085 + 0.045 * rng.randf(), W - 0.17 - 0.40 * rng.randf())
+			k.ball(["g.coal", "g.coal", "burnt", "g.dull"][i % 4], at, rng.randf_range(0.026, 0.046), 7, 0.72)
+	k.bx("old.h", x0 - 0.33, 0.70, 0.0, x1 + 0.33, 0.80, W + 0.05, 0.018, "bn")
+	for j in 16:      # the lids: hammered copper, a flat crown, a ring to lift it by; no two have the same dent
+		k.put(_lid(k), Transform3D(Basis(Vector3.UP, 0.7 * sin(j * 5.1)), Vector3(x0 + APART * (j + 0.5), 0.80, 0.47)))
+	k.pop()
+	k.sol_box(x0 - 0.3, 0.0, 20.4, x1 + 0.3, 1.0, 20.41 + W)
+	z.area(Vector3((x0 + x1) * 0.5, 0.34, 20.41 + W + 0.10), Vector3(0, -0.16, 1), x1 - x0, 0.34, COAL, 5.2, 8.5, {"gi": 1.3, "spec": 0.5, "fog": 0.8, "flick": 0.16})
+	for j: int in [2, 7, 12]:
+		Garden.steam(z, Vector3(x0 + APART * (j + 0.5), 1.1, 20.9), 0.35, {"n": 9, "size": 0.7, "up": 0.30, "a": 0.055, "life": 4.0, "far": 22.0})
+	# a strip of bronze by the way in, rubbed bright at the height of a face. There is none by the other door
+	k.push(Cd.wall_frame(v2(-19.0, 20.4), v2(15.0, 20.4), v2(0, 26), 0.0))
+	k.bx("old.d", 6.12, 0.92, 0.0, 6.64, 2.08, 0.035, 0.008, "n")
+	k.bx("bron.m", 6.16, 0.96, 0.02, 6.60, 2.04, 0.045, 0.004, "n")
+	k.pop()
+
+
+## a disc of bronze between two hooks by the way in, and what it is struck with
+static func _gong(k: Cd) -> void:
+	k.push(Cd.wall_frame(v2(-19.0, 20.4), v2(15.0, 20.4), v2(0, 26), 0.0))
+	k.push(Transform3D(Basis.IDENTITY, Vector3(4.6, 1.44, 0.17)))
+	for s: float in [-1.0, 1.0]:
+		k.tube("iron", PackedVector3Array([Vector3(s * 0.25, 0.60, -0.17), Vector3(s * 0.25, 0.60, 0.02), Vector3(s * 0.25, 0.575, 0.04), Vector3(s * 0.25, 0.56, 0.02)]), 0.010, 7, true)
+		k.lathe_z("iron", Vector3(s * 0.25, 0.60, -0.17), 0.034, 0.010, 10)
+		k.tube("rope", PackedVector3Array([Vector3(s * 0.25, 0.575, 0.03), Vector3(s * 0.215, 0.30, 0.01)]), 0.007, 6)
+	k.push(Transform3D(Basis(Vector3.RIGHT, PI * 0.5), Vector3.ZERO))      # (its face to the room)
+	k.lathe("bron", PackedVector2Array([v2(0.365, -0.055), v2(0.375, -0.050), v2(0.380, 0.0), v2(0.366, 0.012), v2(0.34, 0.016), v2(0.24, 0.022), v2(0.150, 0.024)]), 44)
+	k.lathe("bron.m", PackedVector2Array([v2(0.150, 0.024), v2(0.112, 0.030), v2(0.095, 0.046), v2(0.060, 0.058), v2(0.0, 0.062)]), 32)
+	k.pop()
+	k.tube("wal", PackedVector3Array([Vector3(0.56, 0.22, -0.13), Vector3(0.565, -0.16, -0.12)]), [0.013, 0.010], 8, true)
+	k.ball("mu.#83745c", Vector3(0.565, -0.19, -0.12), 0.042, 12, 1.25)
+	k.tube("iron", PackedVector3Array([Vector3(0.56, 0.20, -0.17), Vector3(0.56, 0.20, -0.10), Vector3(0.56, 0.225, -0.09)]), 0.006, 6, true)
+	k.pop()
+	k.pop()
+
+
+static func _lid(k: Cd) -> String:
+	var nm := "feastlid"
+	if not k.has_part(nm):
+		var p := k.piece(nm, 40.0)
+		p.lathe("copp.k", PackedVector2Array([v2(0.365, 0.0), v2(0.372, 0.004), v2(0.360, 0.030), v2(0.345, 0.034), v2(0.345, 0.105), v2(0.356, 0.110), v2(0.352, 0.122), v2(0.330, 0.150), v2(0.262, 0.196), v2(0.168, 0.216), v2(0.050, 0.222), v2(0.0, 0.223)]), 34)
+		p.lathe("iron", PackedVector2Array([v2(0.026, 0.221), v2(0.026, 0.236), v2(0.0, 0.240)]), 10)
+		var ring := PackedVector3Array()
+		for i in 21:
+			var a := TAU * i / 20.0
+			ring.append(Vector3(cos(a) * 0.052, 0.240 + 0.022 * absf(sin(a)), sin(a) * 0.052))
+		p.tube("iron", ring, 0.0065, 6)
+		for s: float in [-1.0, 1.0]:      # and of the pan under it the two ears
+			p.tube("iron", PackedVector3Array([Vector3(s * 0.350, 0.070, -0.07), Vector3(s * 0.425, 0.075, -0.05), Vector3(s * 0.425, 0.075, 0.05), Vector3(s * 0.350, 0.070, 0.07)]), 0.008, 6, true)
+	return nm
+
+
+static func _napkins(k: Cd) -> String:
+	var nm := "feastnapkins"
+	if not k.has_part(nm):
+		var p := k.piece(nm, 30.0)
+		for i in 14:      # the fold toward whoever takes one
+			var d := 0.004 * sin(i * 2.7)
+			p.sb("mu.#c9bfa6", -0.20 + d, 0.0125 * i, -0.15 - d, 0.20 + d, 0.0125 * i + 0.0118, 0.15 - d, 0.0055)
+	return nm
+
+
+## one long table in the middle: what goes in lies on it in the order in which it goes in
+static func _counters(z: Node3D, k: Cd, r: Dictionary) -> void:
+	const TOP_ := 0.88
+	for q: Array in [[-8.2, -3.1], [1.0, 5.6]]:
+		k.bx("slab", q[0], TOP_ - 0.07, 22.72, q[1], TOP_, 23.52, 0.012)
+		for i in 3:
+			var x := lerpf(float(q[0]) + 0.45, float(q[1]) - 0.45, i * 0.5)
+			k.bx("kit", x - 0.16, 0.0, 22.80, x + 0.16, TOP_ - 0.068, 23.44, 0.02, "tb")
+		k.sol_box(q[0], 0.0, 22.72, q[1], TOP_, 23.52)
+	for i in 8:
+		var x := -7.85 + 0.62 * i
+		k.put(Kitchen.platter(k, ["food.roast", "food.date"][int(i / 2) % 2], 0.24) if i % 2 else Parts.dish(k, ["pilaf", "sweets", "pilaf", "bread"][int(i / 2)], 0.25, "tin"), Transform3D(Basis(Vector3.UP, i * 1.9), Vector3(x, TOP_, 23.12)))
+	for i in 5:
+		k.put(Backs._stack(k, 0.13 + 0.012 * (i % 3), 16 - 2 * i), Transform3D(Basis.IDENTITY, Vector3(1.45 + 0.36 * i, TOP_, 23.0 + 0.16 * (i % 2))))
+	for i in 3:
+		k.put(_napkins(k), Transform3D(Basis(Vector3.UP, 0.05 * sin(i * 4.0)), Vector3(3.75 + 0.55 * i, TOP_, 23.12)))

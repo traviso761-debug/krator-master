@@ -100,7 +100,7 @@ static func _terrace(z: Node3D, k: Cd) -> void:
 	# at its tip, a compass of the lake's winds
 	k.flat("fi.wave", Cd.ring(8, 2.9, v2(0, -33.6), PI / 8), 0.006)
 	# the parapets, open where the two stairs come up
-	for path: Array in [[v2(-30, -10.6), v2(-30, -25.86), v2(-4.36, -25.86), v2(-4.36, -29.9)], [v2(4.36, -29.9), v2(4.36, -25.86), v2(30, -25.86), v2(30, -10.6)], [v2(-4.36, -34.1), v2(-4.36, -37.86), v2(4.36, -37.86), v2(4.36, -34.1)]]:
+	for path: Array in [[v2(-28.68, -10.70), v2(-29.86, -10.70), v2(-29.86, -25.86), v2(-4.36, -25.86), v2(-4.36, -29.9)], [v2(4.36, -29.9), v2(4.36, -25.86), v2(29.86, -25.86), v2(29.86, -10.70), v2(28.68, -10.70)], [v2(-4.36, -34.1), v2(-4.36, -37.86), v2(4.36, -37.86), v2(4.36, -34.1)]]:
 		var line3 := PackedVector3Array()
 		for p: Vector2 in path:
 			line3.append(Vector3(p.x, 0.0, p.y))
@@ -611,12 +611,12 @@ static func _watch(z: Node3D, k: Cd) -> void:
 			for x: float in [-2.0, -0.4]:
 				k.bx("beam", x - 0.03, y - 0.13, 0.0, x + 0.03, y - 0.06, 0.34, 0.01)
 		)
-	Rooms.furnish(z, r, [["xanadu_common_table", 0.55, 0.8, 90.0], ["xanadu_common_stool", -0.55, 0.4, 20.0], ["xanadu_common_stool", -0.5, 1.3, 70.0], ["xanadu_common_weapon_rack", 1.75, -1.4, -90.0],
-		["xanadu_common_hearth", 0.0, 4.35, 180.0], ["xanadu_common_bench", -1.75, 2.6, 90.0], ["xanadu_common_chest", 1.6, 3.2, -90.0], ["xanadu_common_alarm_gong", -1.2, -1.2, 60.0, 0.0, 0.8]])
-	k.put(Craft.die(k, 0.05, "cal"), Transform3D(Basis(Vector3.UP, 0.4), Rooms.p3(r, 0.45, 0.83, 0.62)))
-	k.put(Craft.die(k, 0.05, "cal"), Transform3D(Basis(Vector3.UP, 1.1), Rooms.p3(r, 0.58, 0.83, 0.75)))
-	Sets.tray(z, r, 0.6, 1.3, ["bread", "nuts"], {"r": 0.24, "h": 0.80, "key": "copp"})
-	Sets.hung(z, r, "glass", 0.4, 0.8, 3.7, 1.35, 2.2, 7.0, {"glow": "g.ember", "shadow": true, "col": Color(1.0, 0.60, 0.32)})
+	Rooms.furnish(z, r, [["xanadu_common_table", -0.35, 0.8, 90.0], ["xanadu_common_stool", -1.3, 0.4, 20.0], ["xanadu_common_stool", -1.25, 1.3, 70.0], ["xanadu_common_weapon_rack", 1.75, -1.4, -90.0],
+		["xanadu_common_hearth", 0.0, 4.35, 180.0], ["xanadu_common_bench", -1.75, 2.9, 90.0], ["xanadu_common_chest", 1.6, 3.5, -90.0], ["xanadu_common_alarm_gong", -1.2, -1.2, 60.0, 0.0, 0.8]])
+	k.put(Craft.die(k, 0.05, "cal"), Transform3D(Basis(Vector3.UP, 0.4), Rooms.p3(r, -0.45, 0.83, 0.62)))
+	k.put(Craft.die(k, 0.05, "cal"), Transform3D(Basis(Vector3.UP, 1.1), Rooms.p3(r, -0.32, 0.83, 0.75)))
+	Sets.tray(z, r, -0.3, 1.3, ["bread", "nuts"], {"r": 0.24, "h": 0.80, "key": "copp"})
+	Sets.hung(z, r, "glass", -0.45, 0.8, 3.7, 1.35, 2.2, 7.0, {"glow": "g.ember", "shadow": true, "col": Color(1.0, 0.60, 0.32)})
 	z.omni(Rooms.p3(r, 0.0, 0.7, 3.6), Color(1.0, 0.40, 0.15), 2.0, 5.0, {"gi": 1.0})
 	z.probe(Rooms.p3(r, 0, 1.9, 0), Vector3(4.6, 4.2, 10.0), {"box": true, "interior": true, "ambc": Color(0.90, 0.56, 0.36), "ambe": 0.18, "off": Vector3(0, -0.3, 1.4)})
 	z.thing({"id": "gate.windlass", "p": Rooms.p3(r, 0.0, 1.2, -2.7), "kind": "use"})
