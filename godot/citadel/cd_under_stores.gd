@@ -179,8 +179,8 @@ static func _corner(k: Cd, j: int) -> String:
 	return nm
 
 
-static func _lantern(k: Cd) -> String:
-	var nm := "linenlantern"
+static func _lantern(k: Cd, lit := "sy.#d8c49a") -> String:      # (lit: "ln.#d8c49a" where it is lit at dusk only)
+	var nm := "linenlantern" + ("" if lit.begins_with("sy") else "_eve")
 	if k.has_part(nm):
 		return nm
 	var p := k.piece(nm, 90.0)
@@ -188,7 +188,7 @@ static func _lantern(k: Cd) -> String:
 	p.tube("iron", _ring_up(0.035), 0.004, 6)
 	p.prism("fe", Cd.ring(4, 0.130, Vector2.ZERO, PI / 4), -0.105, -0.085, {})
 	p.lathe("fe", PackedVector2Array([v2(0.088, -0.085), v2(0.030, -0.045), v2(0.022, -0.030), v2(0.0, -0.028)]), 8)
-	p.prism("sy.#d8c49a", Cd.rect2(-0.072, -0.072, 0.072, 0.072), -0.295, -0.105, {"top": false, "bot": false})
+	p.prism(lit, Cd.rect2(-0.072, -0.072, 0.072, 0.072), -0.295, -0.105, {"top": false, "bot": false})
 	p.prism("fe", Cd.ring(4, 0.130, Vector2.ZERO, PI / 4), -0.315, -0.295, {})
 	for a: float in [-1.0, 1.0]:
 		for b: float in [-1.0, 1.0]:

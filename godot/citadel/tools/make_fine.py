@@ -1225,6 +1225,202 @@ def calf():
     save('gl_hide', c, 88)
 
 
+def orchard():
+    """the shadows of an orchard, for a wall before which there is none: 32 m by 5.5 m, as the sun at two on the first day of the year would throw them. How dark:
+    white is full shadow. Every tree stands a little nearer the wall or further off, so that it is sharper or softer; whatever is low in it falls on the ground and not here"""
+    W, H, M, K = 4096, 704, 128.0, 2
+    out = np.ones((H, W), np.float32)                                                      # (what light is left)
+    rng = np.random.default_rng(1430)
+    xs = [5.1, 6.9, 9.0, 10.7, 15.4, 17.9, 19.6, 21.6, 23.9, 25.4, 27.2, 29.3, 30.9, 0.7]
+    for n, x0 in enumerate(xs):
+        far = [1.3, 2.6, 1.8, 4.6, 2.2, 1.5, 3.6, 2.0, 1.4, 5.2, 2.4, 1.7, 3.4, 2.2][n]
+        im = Image.new('L', (W * K, H * K), 0)
+        d = ImageDraw.Draw(im)
+        low = far * 0.445                                                                   # (so much of its foot is on the ground)
+
+        def P(x, y):
+            return ((x * M * K), (H - (y - low) * M) * K)
+
+        def line(a, b, wa, wb):
+            ax, ay = P(*a)
+            bx, by = P(*b)
+            q = math.hypot(bx - ax, by - ay) + 1e-6
+            nx, ny = -(by - ay) / q, (bx - ax) / q
+            wa, wb = wa * M * K * 0.5, wb * M * K * 0.5
+            for s in (-W * K, 0, W * K):
+                if -400 < ax + s < W * K + 400:
+                    d.polygon([(ax + s + nx * wa, ay + ny * wa), (bx + s + nx * wb, by + ny * wb), (bx + s - nx * wb, by - ny * wb), (ax + s - nx * wa, ay - ny * wa)], fill=255)
+                    d.ellipse([bx + s - wb, by - wb, bx + s + wb, by + wb], fill=255)
+
+        def leaf(x, y, a, l, w):
+            cx, cy = P(x, y)
+            l, w = l * M * K, w * M * K
+            c, s_ = math.cos(a), math.sin(a)
+            pts = [(0, 0), (.25, .8), (.55, 1.0), (.8, .62), (1, 0), (.8, -.62), (.55, -1.0), (.25, -.8)]
+            for s in (-W * K, 0, W * K):
+                if -100 < cx + s < W * K + 100:
+                    d.polygon([(cx + s + c * p * l - s_ * q * w, cy + s_ * p * l + c * q * w) for p, q in pts], fill=255)
+
+        def grow(x, y, a, l, w, g):
+            k = 5 if g < 2 else 3
+            for i in range(k):
+                a += rng.normal(0, 0.11 + 0.03 * g) + (math.pi / 2 - a) * 0.03
+                nx, ny = x + math.cos(a) * l / k, y + math.sin(a) * l / k
+                line((x, y), (nx, ny), w * (1 - 0.34 * i / k), w * (1 - 0.34 * (i + 1) / k))
+                x, y = nx, ny
+                if g >= 3:
+                    for _ in range(rng.integers(3, 7)):
+                        b = a + rng.choice([-1, 1]) * rng.uniform(0.3, 1.5)
+                        r = rng.uniform(0.02, 0.17)
+                        leaf(x + math.cos(b) * r, y + math.sin(b) * r, -b + rng.normal(0, 0.5), rng.uniform(0.055, 0.085), rng.uniform(0.013, 0.024))
+            if g < 5:
+                for i in range([3, 3, 3, 2, 2][g]):
+                    b = a + [-0.62, 0.55, 0.05][i] * rng.uniform(0.7, 1.45) + rng.normal(0, 0.12)
+                    grow(x, y, b, l * rng.uniform(0.60, 0.83), w * 0.60, g + 1)
+        grow(x0, 0.0, math.pi / 2 + rng.normal(0, 0.10), rng.uniform(1.25, 1.6), rng.uniform(0.13, 0.19), 0)
+        a = im.filter(ImageFilter.GaussianBlur((0.0093 * (far + 0.6) * M * 0.5 + 0.5) * K)).resize((W, H), Image.LANCZOS)
+        out *= 1.0 - np.asarray(a, np.float32) / 255.0 * 0.97
+    # and somebody who stands among them, a hand on a spade, and has stopped to listen
+    im = Image.new('L', (W * K, H * K), 0)
+    d = ImageDraw.Draw(im)
+    gx, far = 13.35, 1.1
+    low = far * 0.445
+    body = [(-.25, 0), (-.235, .5), (-.20, .95), (-.225, 1.22), (-.205, 1.38), (-.13, 1.455), (-.062, 1.485), (-.056, 1.54), (-.088, 1.60), (-.098, 1.665), (-.082, 1.735), (-.035, 1.775),
+            (.025, 1.77), (.066, 1.725), (.078, 1.66), (.090, 1.625), (.070, 1.60), (.066, 1.555), (.030, 1.53), (.036, 1.485), (.12, 1.452), (.19, 1.385), (.235, 1.26), (.30, 1.11), (.385, 1.02),
+            (.392, .985), (.355, .965), (.262, 1.035), (.205, 1.10), (.20, .92), (.225, .5), (.235, 0)]
+    d.polygon([((gx + p) * M * K, (H - (q - low) * M) * K) for p, q in body], fill=255)
+    for (ax, ay), (bx, by), w in [((.375, 1.07), (.415, .0), .030), ((.315, 1.075), (.44, 1.068), .032)]:
+        d.line([((gx + ax) * M * K, (H - (ay - low) * M) * K), ((gx + bx) * M * K, (H - (by - low) * M) * K)], fill=255, width=int(w * M * K))
+    a = im.filter(ImageFilter.GaussianBlur(1.35 * K)).resize((W, H), Image.LANCZOS)
+    out *= 1.0 - np.asarray(a, np.float32) / 255.0 * 0.94
+    # it was done with a brush, in four greys, and has had a good many winters
+    s = 1.0 - out
+    s *= 0.93 + 0.10 * soft(H, W, 90, rng) + 0.05 * soft(H, W, 14, rng)
+    s = np.clip(s, 0, 1)
+    save('sh_orchard', np.repeat((s * 255)[..., None], 3, 2), 86)
+
+
+def covers():
+    """a table-cloth of white damask in which the covers are woven: one place, .60 m of the table's length by 1.60 across it (so two that face each other), and it repeats"""
+    W, H = 640, 1706
+    m = 0.60 / W
+    yy, xx = np.mgrid[0:H, 0:W]
+    x, y = (xx + 0.5) * m - 0.30, (yy + 0.5) * m - 0.80
+    fig = np.zeros((H, W), np.float32)
+
+    def edge(v, w=0.0011):
+        return np.clip(0.5 - v / w, 0, 1)
+
+    def add(v):
+        np.maximum(fig, edge(v), out=fig)
+
+    def cut(v):
+        np.minimum(fig, 1 - edge(v), out=fig)
+    for s in (1.0, -1.0):
+        Y = 0.80 - y * s                                                                    # (from the table's edge inward)
+        X = x * s
+        r = np.hypot(X, Y - 0.205)
+        a = np.arctan2(Y - 0.205, X)
+        add(np.abs(r - 0.132) - 0.0022)                                                     # the plate: its rim, a wreath, its well
+        add(np.abs(r - 0.090) - 0.0013)
+        lf = np.abs(((a / TAU * 28) % 1) - 0.5) * 2                                          # (twenty-eight leaves)
+        add(np.maximum(np.abs(r - 0.111 - 0.004 * np.cos(a * 14)) - 0.0135 * (1 - lf ** 1.7), 0.0885 - r))
+        for k in range(4):                                                                  # in the well a rose of four rounds
+            rk = 0.018 + 0.018 * k
+            pt = np.abs(((a / TAU * (6 + 4 * k) + 0.5 * (k % 2)) % 1) - 0.5) * 2
+            add(np.maximum(np.abs(r - rk) - 0.0072 * (1 - pt ** 2.2), 0.0))
+        r2 = np.hypot(X + 0.168, Y - 0.375)                                                 # a cup, above it to the left
+        add(np.abs(r2 - 0.040) - 0.0018)
+        add(np.abs(r2 - 0.030) - 0.0010)
+        # a spoon and a knife, on the right
+        sp = np.hypot((X - 0.190) / 0.019, (Y - 0.300) / 0.033) - 1
+        add(sp * 0.02)
+        cut(np.abs(sp + 0.35) * 0.02 - 0.0010)
+        add(np.maximum(np.abs(X - 0.190) - 0.0032 - 0.0035 * np.clip((0.15 - Y) / 0.08, 0, 1), np.maximum(0.085 - Y, Y - 0.272)))
+        add(np.maximum(np.abs(X - 0.232) - np.where(Y > 0.205, 0.0095 * np.clip((0.335 - Y) / 0.05, 0, 1) ** 0.5, 0.0052), np.maximum(0.085 - Y, Y - 0.335)))
+        # its own border, along the edge
+        lz = np.abs((((X + 0.30) / 0.050) % 1) - 0.5) * 2
+        add(np.abs(Y - 0.036 - 0.011 * (1 - lz * 2) * np.sign(0.5 - lz) * 0) - 0.0009)
+        add(np.abs(np.abs(Y - 0.036) + 0.011 * lz - 0.011) - 0.0014)
+    # down the middle a branch that never ends
+    v = y + 0.060 * np.sin(x / 0.60 * TAU)
+    add(np.abs(v) - 0.0026)
+    for i in range(12):
+        cx = -0.30 + 0.05 * (i + 0.5)
+        for wrap in (-0.60, 0.0, 0.60):
+            side_ = 1 if i % 2 else -1
+            by = -0.060 * math.sin(cx / 0.60 * TAU)
+            u = (x - cx - wrap) * 0.80 + (y - by) * side_ * 0.60
+            w = -(x - cx - wrap) * 0.60 * side_ + (y - by) * 0.80
+            t = np.clip(u / 0.075, 0, 1)
+            add(np.maximum(np.abs(w - 0.004) - 0.0125 * np.sin(np.pi * t ** 0.8), np.maximum(-u, u - 0.075)))
+            cut(np.maximum(np.abs(w - 0.004) - 0.0007, np.maximum(0.010 - u, u - 0.062)))
+    rng = np.random.default_rng(30)
+    th = 0.5 + 0.5 * np.sin((xx + yy * 0.5) * 2.1)                                          # (its threads, as far as one can see them)
+    c = np.array([176, 169, 153.0]) + np.array([32, 33, 34.0]) * fig[..., None]
+    c = c * (0.965 + 0.045 * th[..., None]) * (1.0 + 0.035 * soft(H, W, 120, rng)[..., None])
+    save('pi_covers', c, 90)
+
+
+def rolled():
+    """the end of a roll of paper as it looks out of its hole: one sheet's edge, wound round and round, even and fine. (Rings of several tones and a dark rim make a sawn log of it.)"""
+    N = 256
+    yy, xx = np.mgrid[0:N, 0:N]
+    x, y = (xx + 0.5) / N * 2 - 1, (yy + 0.5) / N * 2 - 1
+    rng = np.random.default_rng(9)
+    # (it has lain under others for a century and is not quite round)
+    x, y = x + 0.030 * soft(N, N, 90, rng), y + 0.030 * soft(N, N, 90, rng)
+    r = np.hypot(x, y * 1.05)
+    a = np.arctan2(y, x) / TAU
+    t = r * 26.0 + a + 0.05 * soft(N, N, 60, rng)
+    gap = np.abs((t % 1) - 0.5) * 2                                            # (1 between two turns)
+    loose = np.clip(0.25 + 1.1 * soft(N, N, 70, rng), 0, 1)                    # (here and there two turns stand apart)
+    v = 0.94 + 0.035 * soft(N, N, 16, rng) + 0.03 * soft(N, N, 5, rng)
+    v = v * (1 - (0.13 + 0.30 * loose) * np.clip((gap - 0.62) / 0.30, 0, 1))
+    # where the sheet ends, on the outside: a step, and its shadow along the last quarter turn
+    last = np.clip((r - 0.905) / 0.02, 0, 1) * np.clip((a + 0.12) / 0.02, 0, 1) * np.clip((0.30 - a) / 0.30, 0, 1)
+    v = v * (1 - 0.55 * last)
+    # where it began, folded over once and pressed flat
+    c, s = np.cos(0.5), np.sin(0.5)
+    u, w = x * c + y * s, -x * s + y * c
+    v = v * (1 - 0.62 * np.exp(-(u / 0.115) ** 4 - (w / 0.020) ** 2))
+    v = np.where(r > 1.04, 0.62, v)
+    save('pi_roll', np.array([198, 192, 178.0]) * v[..., None], 92)
+
+
+def debts():
+    """how the paid and the unpaid lie in the nine hundred holes of the Ledger Hall: 248 rolls across by 60 up, in five ages of paper (0 the darkest). Read from a picture of the
+    house they paid for: $DEBTS, a photograph, and $CROP, its left, top, right, bottom ($HIDE: so many of its columns on the left are taken from $FROM on)"""
+    im = Image.open(os.environ['DEBTS']).convert('RGB').crop([int(v) for v in os.environ['CROP'].split(',')])
+    c = np.asarray(im, np.float32) / 255.0
+    g = c[..., 0] * 0.45 + c[..., 1] * 0.40 + c[..., 2] * 0.15                                # (as an old plate sees it: the sky dark, the stone light)
+    k = int(os.environ.get('HIDE', 0))                                                       # (what stands before the picture on the left: the land goes on behind it)
+    if k:
+        q = int(os.environ.get('FROM', 2 * k))
+        g[:, :k] = g[:, q:q + k]
+    im = Image.fromarray((np.clip(g, 0, 1) * 255).astype(np.uint8), 'L')
+    im = im.resize((248 * 2, 120), Image.LANCZOS).filter(ImageFilter.UnsharpMask(2.0, 130, 0)).resize((248, 60), Image.BOX)
+    a = np.asarray(im, np.float32) / 255.0
+    lo, hi = np.percentile(a, 4), np.percentile(a, 96)
+    a = np.clip((a - lo) / (hi - lo), 0, 1)
+    a = a ** 1.05
+    out = np.zeros((60, 248), np.uint8)
+    e = a * 4.0
+    rng = np.random.default_rng(8)
+    for y in range(60):
+        for q in range(248):
+            x = q if y % 2 == 0 else 247 - q
+            v = np.clip(np.round(e[y, x] + rng.uniform(-0.18, 0.18)), 0, 4)
+            out[y, x] = int(v)
+            er = (e[y, x] - v) * 0.80
+            s = 1 if y % 2 == 0 else -1
+            for dx, dy, w in ((s, 0, 7 / 16), (-s, 1, 3 / 16), (0, 1, 5 / 16), (s, 1, 1 / 16)):
+                if 0 <= x + dx < 248 and y + dy < 60:
+                    e[y + dy, x + dx] += er * w
+    Image.fromarray(out * 60, 'L').save(os.path.join(OUT, 'debts.png'))
+    print('debts', np.bincount(out.ravel(), minlength=5))
+
+
 DIM = ('2a2622', 1.2)          # what all eight have in common: smoked glass, and a little that has stayed clear
 EIGHT = [[('8e1018', 4), ('5c0a14', 3.4), DIM, ('b0483a', 1.2), (CLEAR, .5)], [('a85410', 4), ('7a340c', 3.4), DIM, ('d09448', 1.3), (CLEAR, .5)], [('ae7e18', 4), ('7c5410', 3.4), DIM, ('dcb868', 1.3), (CLEAR, .5)],
          [('1a5434', 4), ('0e3626', 3.4), DIM, ('72905a', 1.2), (CLEAR, .5)], [('0e6064', 4), ('0a3c46', 3.4), DIM, ('74aca8', 1.2), (CLEAR, .5)], [('142c74', 4), ('0c1a4a', 3.4), DIM, ('6488ba', 1.2), (CLEAR, .5)],
@@ -1237,10 +1433,10 @@ MAKE = {
     'gl_rose_warm': lambda: rose('gl_rose_warm', [(WINE, 1.6), (RUBY, 2.0), (AMBER, 2.2), (HONEY, 1.8), (CLEAR, 1.8)], 31),
     'gl_rose_cool': lambda: rose('gl_rose_cool', [('0c1c50', 1.6), (COBALT, 2.4), (TEAL, 1.6), (SKY, 1.4), (AQUA, 1.4), (CLEAR, 1.8)], 32),
     'gl_wheel': lambda: rose('gl_wheel', None, 41, 24, (0.13, 0.27, 0.42, 0.57, 0.71, 0.84), 3072, 7.5, (0.965, 0.60), 0.055, 2, EIGHT),
-    'gl_orosi': orosi, 'gl_peye': bullseye, 'sg_hands': hands, 'pi_giant': globe, 'pi_lantern': lantern, 'pi_peak': peak, 'pi_notes': notes, 'gl_hide': calf,
+    'gl_orosi': orosi, 'gl_peye': bullseye, 'sg_hands': hands, 'pi_giant': globe, 'pi_lantern': lantern, 'pi_peak': peak, 'pi_notes': notes, 'gl_hide': calf, 'sh_orchard': orchard, 'pi_covers': covers, 'pi_roll': rolled,
     'pi_vase': lambda: scroll('pi_vase', 1.0, 2.0, (14, 32, 25), (184, 140, 66), (18, 24, 20), (112, 116, 66), 51, [(196, 178, 140), (122, 42, 32)], 768),
 }
 
 if __name__ == '__main__':
     for q in (sys.argv[1:] or MAKE):
-        MAKE[q]()
+        (debts if q == 'debts' else MAKE[q])()

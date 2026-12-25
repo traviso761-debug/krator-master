@@ -2,9 +2,9 @@ shader_type spatial;
 render_mode cull_disabled, diffuse_burley, specular_schlick_ggx;
 // A BILL ON ITS THREAD, hung on the Vizier's tree: a slip of paper with some lines in black and the last one in red. The part hangs down from its own origin; the
 // wind turns each by itself. UV 0..1 across and down.
-uniform vec3 paper : source_color = vec3(0.93, 0.905, 0.85);
-uniform vec3 ink : source_color = vec3(0.09, 0.08, 0.10);
-uniform vec3 red : source_color = vec3(0.77, 0.09, 0.16);
+uniform vec3 paper : source_color = vec3(0.80, 0.755, 0.655);
+uniform vec3 ink : source_color = vec3(0.115, 0.095, 0.08);
+uniform vec3 red : source_color = vec3(0.42, 0.10, 0.075);
 uniform float wind = 1.0;
 varying float id;
 
@@ -32,7 +32,7 @@ void fragment() {
 	s = mix(s, 0.30 * step(0.0, line) * step(line, n - 1.0) * step(0.13, q.x) * step(q.x, to), smoothstep(0.35, 0.9, w));
 	bool last = line > n - 1.5;
 	float seal = step(0.55, id) * (1.0 - smoothstep(0.075, 0.095, length((q - vec2(0.76, 0.86)) * vec2(1.0, 1.9))));
-	vec3 c = paper * (0.94 + 0.08 * h1(vec2(id, 4.0)));
+	vec3 c = paper * mix(vec3(0.70, 0.63, 0.52), vec3(1.06), pow(h1(vec2(id, 4.0)), 0.7));      // (some have hung there for years)
 	c = mix(c, last ? red : ink, s * 0.86);
 	c = mix(c, red, seal * 0.95);
 	ALBEDO = c;

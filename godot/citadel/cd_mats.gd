@@ -466,16 +466,35 @@ const CD := {
 	"cont.w": {"cs": "cd_contour", "lib": "plaster.limewash.red", "tile": 2.6, "tint": "cbc4b2", "cloud": 0.22, "brush": 0.35, "nscale": 0.5, "every": 0.036, "wide": 0.0085, "dark": 0.95, "gi": Color(0.50, 0.47, 0.40)},      # the survey: lamp-black on lime
 	"cont.f": {"cs": "cd_contour", "lib": "stone.basalt.polished", "tile": 2.2, "tint": "34383b", "cloud": 0.3, "brush": 0.5, "nscale": 0.12, "metal": 1.0, "ink": "a8854e", "every": 0.036, "wide": 0.0070, "dark": 1.0, "rough": 0.42, "spec": 0.5, "gi": Color(0.045, 0.05, 0.055)},      # ... brass in slate
 	"cont.p": {"cs": "cd_contour", "lib": "paper.parchment", "tile": 0.9, "tint": "c2b596", "cloud": 0.3, "brush": 0.6, "nscale": 0.3, "every": 0.05, "wide": 0.0007, "grain": 3.4, "gone": 0.72, "dark": 0.80, "gi": Color(0.44, 0.39, 0.28)},      # ... ink on a sheet
+	"pack.o": {"cs": "cd_layers", "lib": "paper.parchment", "tile": 0.5, "tint": "93866c", "other": "695f4c", "board": 0.0035, "rough": 0.9, "gi": Color(0.25, 0.22, 0.16)},      # (... older: ledgers nobody has opened)
 	"pack": {"cs": "cd_layers", "lib": "paper.parchment", "tile": 0.5, "tint": "aea48c", "other": "8d8370", "board": 0.0035, "rough": 0.85, "gi": Color(0.36, 0.33, 0.25)},      # paper, seen from the side
 	"layers": {"cs": "cd_layers", "lib": "wood.timber", "tile": 0.8, "tint": "a2947b", "other": "4a3c2e", "gi": Color(0.27, 0.23, 0.165)},      # the valley, in boards
 	"g.melt": {"s": "sn_glow", "lib": "stone.alabaster", "glow": Vector3(1.0, 0.50, 0.10), "energy": 5.0, "tile": 0.3, "flick": 0.4, "lit": 1.0}, "g.cool": {"s": "sn_glow", "lib": "metal.gold", "glow": Vector3(1.0, 0.24, 0.03), "energy": 1.1, "tile": 0.4, "lit": 1.0},
 	# the Vizier's house: ink on lime, and one colour
-	"drawn": {"cs": "cd_drawn", "gi": Color(0.62, 0.60, 0.56)},
-	"drawn.l": {"cs": "cd_drawn", "share": 0.42, "lamp": Vector3(0.34, 0.31, 0.26), "gi": Color(0.62, 0.60, 0.56)},      # (its ceiling is oiled linen with the day behind it)
-	"bill": {"cs": "cd_bill", "cast": false, "gi": Color(0.6, 0.57, 0.52)},
-	"bill.f": {"cs": "cd_bill", "wind": 0.0, "cast": false, "gi": Color(0.6, 0.57, 0.52)},      # (one that has come down)
+	"two": {"cs": "cd_two", "art": "sh_orchard", "lib": "plaster.limewash.red", "tile": 2.6, "tint": "cbc4b2", "gi": Color(0.42, 0.39, 0.33)},      # the court of one tree: two in the afternoon, painted
+	"two.o": {"cs": "cd_two", "art": "sh_orchard", "lib": "plaster.limewash.red", "tile": 2.6, "tint": "cbc4b2", "at": Vector3(118, 1, 195), "gi": Color(0.42, 0.39, 0.33)},      # (... in the citadel's own axes)
+	"two.f": {"lib": "rock.marble.white", "tile": 2.4, "sat": 0.35, "norm": true, "tint": "aaa292", "nscale": 0.12, "rough_mul": 0.9, "rough_add": 0.12, "spec": 0.3, "macro_k": 0.5},      # (the patch of sun on its pavement: pale stone ...
+	"two.s": {"lib": "rock.marble.white", "tile": 2.4, "sat": 0.20, "norm": true, "tint": "696a69", "nscale": 0.12, "rough_mul": 0.9, "rough_add": 0.12, "spec": 0.3, "macro_k": 0.5},      # ... and the same in the shade: another stone)
+	"li.ink": {"cs": "cd_water", "lib": "stone.marble.black", "body": Vector3(0.150, 0.0075, 0.0070), "see": 0.0, "flow": Vector2(0.0, 0.2), "rip": 0.012, "scale": 2.6, "rough": 0.05, "cast": false, "gi": Color(0.10, 0.006, 0.006)},      # red ink, a trough full
+	"gl.dim": {"cs": "cd_glass", "lib": "glass.frosted", "size": Vector2(1.2, 1.2), "metres": true, "tint": Vector3(0.150, 0.138, 0.120), "gi": Color(0.05, 0.045, 0.04)},      # a pane nobody has washed (behind the year's red ink)
+	"stain.r": {"cs": "cd_stain", "kind": 0, "tint": Vector3(0.44, 0.215, 0.165), "wide": 0.17, "tall": 1.22, "cast": false, "gi": Color(0, 0, 0)},      # what a thread of red ink has done to the lime under it
+	"stain.k": {"cs": "cd_stain", "kind": 1, "tint": Vector3(0.16, 0.15, 0.155), "reach": 0.35, "cast": false, "gi": Color(0, 0, 0)},      # what a clerk's sleeves have
+	"stain.b": {"cs": "cd_stain", "kind": 2, "tint": Vector3(0.300, 0.225, 0.150), "wide": 0.40, "tall": 0.75, "cast": false, "gi": Color(0, 0, 0)},      # ... and breath, and foreheads, and hands
+	"slab.w": {"lib": "rock.marble.white", "tile": 2.4, "sat": 0.12, "norm": true, "tint": "68665f", "nscale": 0.05, "rough_mul": 0.42, "rough_add": 0.02, "spec": 0.5, "macro_k": 0.4, "calm": 0.3},      # a slab worn hollow by feet: they have polished it
+	"tide": {"cs": "cd_tide", "lib": "paper.parchment", "tile": 0.9, "tint": "b5aa91", "gi": Color(0.36, 0.32, 0.24)},      # what the sea has written, strip under strip
+	"rl.0": {"cs": "cd_pic", "art": "pi_roll", "size": Vector2(0.111, 0.111), "metres": true, "tess": 0.0, "age": 0.3, "rough": 0.9, "sat": 0.9, "tint": Vector3(0.085, 0.076, 0.066), "gi": Color(0.035, 0.028, 0.02)},      # rolls of accounts, end on, in five ages of paper
+	"rl.1": {"cs": "cd_pic", "art": "pi_roll", "size": Vector2(0.111, 0.111), "metres": true, "tess": 0.0, "age": 0.3, "rough": 0.9, "sat": 1.0, "tint": Vector3(0.225, 0.192, 0.152), "gi": Color(0.09, 0.068, 0.045)},
+	"rl.2": {"cs": "cd_pic", "art": "pi_roll", "size": Vector2(0.111, 0.111), "metres": true, "tess": 0.0, "age": 0.3, "rough": 0.9, "sat": 1.0, "tint": Vector3(0.50, 0.435, 0.345), "gi": Color(0.18, 0.14, 0.09)},
+	"rl.3": {"cs": "cd_pic", "art": "pi_roll", "size": Vector2(0.111, 0.111), "metres": true, "tess": 0.0, "age": 0.3, "rough": 0.9, "sat": 1.0, "tint": Vector3(0.95, 0.85, 0.69), "gi": Color(0.30, 0.24, 0.16)},
+	"rl.4": {"cs": "cd_pic", "art": "pi_roll", "size": Vector2(0.111, 0.111), "metres": true, "tess": 0.0, "age": 0.3, "rough": 0.9, "sat": 0.9, "tint": Vector3(1.62, 1.50, 1.26), "gi": Color(0.45, 0.38, 0.28)},
+	"pi.covers": {"cs": "cd_pic", "art": "pi_covers", "size": Vector2(0.60, 1.60), "metres": true, "tess": 0.0, "age": 0.12, "rough": 0.82, "sat": 0.9, "gi": Color(0.40, 0.36, 0.29)},      # damask: the covers are woven in
+	"inkf": {"lib": "wood.medieval_wood", "tile": 2.3, "sat": 0.08, "norm": true, "tint": "3b352d", "macro_k": 0.7, "nscale": 0.26, "calm": 0.15, "rough_mul": 0.78, "rough_add": 0.04, "spec": 0.3},      # boards ink has been spilt on for two hundred years
+	"drawn": {"cs": "cd_drawn", "gi": Color(0.50, 0.47, 0.41)},
+	"drawn.l": {"cs": "cd_drawn", "share": 0.25, "lamp": Vector3(0.22, 0.20, 0.17), "gi": Color(0.52, 0.49, 0.43)},      # (its ceiling is oiled linen with the day behind it)
+	"bill": {"cs": "cd_bill", "cast": false, "gi": Color(0.44, 0.39, 0.29)},
+	"bill.f": {"cs": "cd_bill", "wind": 0.0, "cast": false, "gi": Color(0.44, 0.39, 0.29)},      # (one that has come down)
 	"screen": {"cs": "cd_screen", "cast": false, "gi": Color(0.6, 0.55, 0.45)},
-	"inkb": {"cs": "cd_bottle", "cast": false, "lamp": Vector3(0.03, 0.02, 0.015), "gi": Color(0.3, 0.0, 0.01)},
+	"inkb": {"cs": "cd_bottle", "cast": false, "lamp": Vector3(0.12, 0.09, 0.07), "gi": Color(0.10, 0.004, 0.004)},
 	# the household
 	# the Valide's night room (cd_harem_night.gd): the flat, the same flat painted on the walls, the blocks her mother's house is built of, and the heaps
 	"salt.f": {"cs": "cd_salt", "lib": "ground.gypsum.crust", "mode": 0, "gi": Color(0.40, 0.40, 0.38)},
@@ -816,12 +835,12 @@ func mat(key: String) -> Material:
 			m.set_shader_parameter("mean_l", maxf(0.02, a.r * 0.2126 + a.g * 0.7152 + a.b * 0.0722))
 			if not s.has("pour"):
 				m.set_shader_parameter("pour", 0.0)
-		"cd_shroud", "cd_leafgold", "cd_salt", "cd_net", "cd_plank", "cd_boro", "cd_sugar", "cd_contour", "cd_layers":
+		"cd_shroud", "cd_leafgold", "cd_salt", "cd_net", "cd_plank", "cd_boro", "cd_sugar", "cd_contour", "cd_layers", "cd_tide":
 			m.set_shader_parameter("alb", tex(lib, "albedo"))
 			m.set_shader_parameter("nrm", tex(lib, "normal"))
 			var a := avg(lib)
 			m.set_shader_parameter("mean_l", maxf(0.02, a.r * 0.2126 + a.g * 0.7152 + a.b * 0.0722))
-		"cd_graff", "cd_hands":
+		"cd_graff", "cd_hands", "cd_two":
 			m.set_shader_parameter("pat", pic_)
 			m.set_shader_parameter("alb", tex(lib, "albedo"))
 			m.set_shader_parameter("nrm", tex(lib, "normal"))

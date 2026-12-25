@@ -6,11 +6,11 @@ render_mode diffuse_burley, specular_schlick_ggx;
 // VERTEX is in the room's (the zone's) axes; the hall runs along +x from the eye.
 uniform vec3 eye = vec3(-16.9, 1.65, -29.0);
 uniform vec3 ink : source_color = vec3(0.075, 0.068, 0.082);
-uniform vec3 paper : source_color = vec3(0.90, 0.875, 0.82);
+uniform vec3 paper : source_color = vec3(0.835, 0.805, 0.735);
 uniform float cell = 6.0;              // from column to column
 uniform float spring = 6.2;            // where the arches begin
 uniform float high = 10.6;             // the ceiling
-uniform vec3 red : source_color = vec3(0.70, 0.035, 0.075);
+uniform vec3 red : source_color = vec3(0.46, 0.17, 0.115);      // the chalk its lines were snapped with
 uniform vec3 day = vec3(0.0);           // the light behind it, where it is on oiled linen and not on plaster
 varying vec3 p;
 
@@ -31,43 +31,22 @@ float burin(float c, float t, float tone, float a, float gap) {
 	float y = 1.0 - smoothstep(-w, w, (1.0 - odd) - tone * 0.5 * (1.0 - f * 0.999));
 	return clamp(max(x, y * step(0.02, 1.0 - f)) * step(0.02, tone), 0.0, 1.0);
 }
-// what was struck out again: crosses, as they look from the eye (q: across and up at one metre). x, y: the middle; z, w: half as wide, half as high
-const vec4 X[8] = vec4[](vec4(-0.500, 0.02, 0.085, 0.36), vec4(0.500, 0.30, 0.075, 0.22), vec4(-0.3333, 0.09, 0.050, 0.21), vec4(0.2000, 0.03, 0.030, 0.125), vec4(-0.2000, 0.03, 0.030, 0.125),
-	vec4(0.1429, 0.015, 0.021, 0.088), vec4(-0.1111, 0.010, 0.016, 0.066), vec4(0.0, 0.62, 0.30, 0.10));
-float seg(vec2 q, vec2 a, vec2 b, float w) {      // a brush's stroke: thick where it was put down, thin where it was lifted
-	vec2 e = b - a;
-	float t = clamp(dot(q - a, e) / dot(e, e), 0.0, 1.0);
-	return length(q - a - e * t) - w * mix(1.25, 0.45, t) * (0.85 + 0.3 * vn(vec2(t * 7.0, w * 900.0)));
-}
-float struck(vec2 q, float a) {
-	float d = 1e3;
-	for (int i = 0; i < 8; i++) {
-		vec4 x = X[i];
-		vec2 e = q - x.xy;
-		if (abs(e.x) > x.z + 0.03 || abs(e.y) > x.w + 0.03) { continue; }
-		float w = clamp(x.w * 0.040, 0.0016, 0.0062);
-		d = min(d, min(seg(e, vec2(-x.z, x.w), vec2(x.z, -x.w), w), seg(e, x.zw, -x.zw, w)));
+// before there was ink there were strings: rubbed with red chalk, drawn tight over the wet lime and let go. The one at the height of the eye goes all the way round; the
+// others start from the feet and the heads of the columns and meet where the hall ends. q: across and up at one metre from the eye, a: a pixel
+float snapped(vec2 q, float a, vec3 w) {
+	float d = abs(q.y);
+	float k = 0.0;
+	const vec2 F[6] = vec2[](vec2(3.0, -1.65), vec2(3.0, 4.55), vec2(3.0, 8.95), vec2(9.0, -1.65), vec2(9.0, 4.55), vec2(0.0, 8.95));
+	float n = 1e3;
+	for (int i = 0; i < 6; i++) {
+		if (q.x > 8.5) { break; }
+		vec2 e = normalize(F[i]);
+		vec2 g = vec2(abs(q.x), q.y);
+		n = min(n, dot(g, e) > 0.0 ? abs(g.x * e.y - g.y * e.x) : 1e3);
 	}
-	return 1.0 - smoothstep(-a, a, d);
-}
-// a slip under each of them, with what it would have cost in pips
-vec2 slip(vec2 q, float a) {
-	vec2 o = vec2(0.0);
-	for (int i = 0; i < 7; i++) {
-		vec4 x = X[i];
-		float s = clamp(x.w * 0.10, 0.007, 0.022);
-		vec2 e = (q - vec2(x.x, x.y - x.w - s * 1.3)) / s;
-		if (abs(e.x) > 1.2 || abs(e.y) > 0.9) { continue; }
-		float b = max(abs(e.x) - 1.0, abs(e.y) - 0.6);
-		o.x = max(o.x, 1.0 - smoothstep(-a / s, a / s, b));
-		o.y = max(o.y, 1.0 - smoothstep(-a / s, a / s, abs(b) - 0.05));
-		vec2 g = vec2(e.x / 0.36, e.y / 0.42 + 0.5);
-		vec2 c = floor(g + vec2(0.5, 0.0));
-		if (abs(c.x) < 2.5 && c.y >= 0.0 && c.y <= 1.0 && c.x + 2.0 + 5.0 * (1.0 - c.y) < float(4 + (i * 3) % 6)) {
-			o.y = max(o.y, 1.0 - smoothstep(-a / s, a / s, length((g - c - vec2(0.0, 0.5)) * vec2(0.36, 0.42)) - 0.12));
-		}
-	}
-	return o;
+	float dust = smoothstep(-0.35, 0.75, vn(vec2(w.x + w.z, w.y) * 26.0) + 0.7 * vn(vec2(w.x - w.z, w.y) * 3.1) - 0.85);
+	k = max(ln(d, 0.0011, a) * 0.95, ln(n, 0.0008, a) * 0.60);
+	return k * mix(0.35, 1.0, dust);
 }
 float arch(float u) { float w = cell * 0.5 - 0.36; float c = 1.15, r = w + c; float q = abs(u) + c; return q < r ? spring + sqrt(r * r - q * q) : spring; }
 
@@ -75,7 +54,7 @@ void fragment() {
 	vec3 v = p - eye;
 	float D = length(v);
 	vec3 d = v / D;
-	float a = max(length(fwidth(p)) / D * 0.62, 0.0002);
+	float a = max(length(fwidth(v / D)) * 0.62, 0.0002);      // (one pixel, as an angle from the nail: floor and ceiling are drawn as sharply as the walls)
 	d = normalize(d + 0.0016 * (vec3(vn(p.zy * 5.0), vn(p.xz * 5.0 + 9.0), vn(p.xy * 5.0 + 17.0)) - 0.5));      // (a hand drew it)
 	d += vec3(1e-5, 1e-5, 1e-5);
 	vec3 o = vec3(0.0, 1.65, 0.0);
@@ -219,11 +198,33 @@ void fragment() {
 	float m0 = vn(vec2(p.x + p.z, p.y) * 1.3) * 0.5 + vn(vec2(p.x - p.z, p.y) * 5.1) * 0.3 + vn(vec2(p.x + p.z, p.y) * 31.0) * 0.2;
 	vec3 ground = paper * (0.93 + 0.10 * m0);
 	vec3 c1 = mix(ground, ink, clamp(i0, 0.0, 1.0));
-	if (v.x > 0.6) {
-		vec2 q1 = v.zy / v.x;
-		vec2 s1 = slip(q1, a);
-		c1 = mix(mix(c1, ground, s1.x), ink, s1.y);
-		c1 = mix(c1, red * (0.85 + 0.25 * m0), struck(q1, a) * 0.94);
+	// the strings' marks; behind the eye only the one at its height
+	vec2 q1 = v.x > 0.5 ? v.zy / v.x : vec2(9.0, v.y / max(length(v.xz), 0.5));
+	c1 = mix(c1, red * (0.80 + 0.35 * m0), snapped(q1, a * (v.x > 0.5 ? D / v.x : 1.0), p) * 0.62 * (1.0 - 0.6 * i0));
+	// plaster that has come down, at the foot of the walls and in the corners first; smoke under the ceiling; and where people walk from door to door the floor is bare
+	float up = p.y - (eye.y - 1.65);
+	vec2 fq = up <= 0.02 ? p.xz : vec2(p.x + p.z, p.y);
+	float fl = vn(fq * 0.9 + 3.0) * 0.55 + vn(fq * 3.7) * 0.30 + vn(fq * 13.0) * 0.15;
+	float lost = 0.0;
+	if (up > 0.02 && up < 4.97) {
+		float brink = fl + 0.20 * exp(-up * 2.2) + 0.05 * smoothstep(4.0, 5.0, up);
+		lost = smoothstep(0.795, 0.805, brink);
+		c1 = mix(c1 * (1.0 - 0.45 * smoothstep(0.765, 0.795, brink)), vec3(0.150, 0.118, 0.082) * (0.7 + 0.6 * m0), lost);
+		c1 *= mix(vec3(1.0), vec3(0.50, 0.44, 0.37), smoothstep(3.7, 5.2, up + 0.5 * fl) * 0.75);
+		c1 *= mix(vec3(1.0), vec3(0.62, 0.58, 0.50), exp(-up * 9.0));
+	} else if (up <= 0.02) {
+		vec2 w = p.xz;
+		vec2 a0 = vec2(eye.x - 1.6, eye.z), a1 = vec2(eye.x + 11.4, eye.z), a2 = vec2(eye.x + 4.9, eye.z + 6.4);
+		float h1_ = clamp(dot(w - a0, a1 - a0) / dot(a1 - a0, a1 - a0), 0.0, 1.0);
+		float d1 = length(w - a0 - (a1 - a0) * h1_);
+		vec2 b0 = vec2(eye.x + 1.2, eye.z);
+		float h2_ = clamp(dot(w - b0, a2 - b0) / dot(a2 - b0, a2 - b0), 0.0, 1.0);
+		float d2 = length(w - b0 - (a2 - b0) * h2_);
+		float way = exp(-pow(min(d1, d2 * 1.12) / 0.62, 2.0));
+		way = max(way, 0.95 * exp(-dot(w - eye.xz, w - eye.xz) / 0.20));      // (and where everybody stops)
+		float worn = clamp(way * (0.70 + 0.75 * fl), 0.0, 1.0);
+		c1 = mix(c1, ground * vec3(0.70, 0.665, 0.59) * (0.9 + 0.2 * m0), smoothstep(0.18, 0.72, worn) * 0.88);
+		c1 *= 1.0 - 0.18 * smoothstep(0.25, 0.75, fl);
 	}
 	ALBEDO = c1;
 	EMISSION = c1 * day * (0.80 + 0.35 * m0);

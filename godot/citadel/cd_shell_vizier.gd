@@ -531,11 +531,12 @@ static func _alley(z: Node3D, k: Cd) -> void:
 # ------------------------------------------------------------------ from afar, while the rooms are put away
 static func stand_in(k: Cd) -> void:
 	k.push(Transform3D(Basis.IDENTITY, AT))
-	k.flat("cu.sl", Cd.rect2(-4.6, -35.0, 9.0, -9.0), -0.01, true)
+	var sun := v2(Vizier.WING.x - Vizier.TO.x / Vizier.TO.y * Vizier.WING.y, Vizier.NORTH.x - Vizier.TO.z / Vizier.TO.y * Vizier.NORTH.y)
+	k.flat("two.s", Cd.rect2(-4.6, -35.0, 9.0, -9.0), -0.01, true)
+	k.flat("two.f", Cd.rect2(sun.x, sun.y, 9.0, -9.0), 0.0, true)
 	for q: Array in [[v2(-4.6, -35.0), v2(9.0, -35.0)], [v2(9.0, -35.0), v2(9.0, -9.0)], [v2(9.0, -9.0), v2(-4.6, -9.0)], [v2(-4.6, -9.0), v2(-4.6, -35.0)]]:
 		var L := k.on_wall(q[0], q[1], v2(2.2, -22.0), 0.0)
-		k.skin("pi.garden", 0.0, L, 0.0, 3.3)
-		k.skin("pt.wh", 0.0, L, 3.3, 5.4)
+		k.skin("two.o", 0.0, L, 0.0, 5.4)
 		k.pop()
 	k.flat("wa.black", Cd.rect2(Vizier.TREE.x - 2.3, Vizier.TREE.y - 2.3, Vizier.TREE.x + 2.3, Vizier.TREE.y + 2.3), 0.24, true)
 	Vizier.tree(k, 700)
