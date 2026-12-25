@@ -24,6 +24,7 @@ const BIAS := {"take": -0.10, "store": -0.05, "use": 0.0, "read": 0.10, "talk": 
 const PROSPECT := 0.62                 # a whole prospect is offered to whoever looks at it, give or take this, radians
 const TALK_M := 11.0                   # as far off as people are outlined
 const TAKE_M := 22.0                   # and what can be taken
+const VIEW_M := 95.0                   # a whole wall, a mirror of the choir: as far off as one looks at it from
 const LEAVE_M := 2.6                   # from an open drawer it shuts itself
 const SHAPE := ["plate", "mark", "r", "max", "only", "seek", "box", "boxes", "flat", "like", "along"]      # how tools/outline_boxes.gd finds a thing
 
@@ -351,7 +352,7 @@ func _record(z: Node3D, u: Dictionary) -> Dictionary:
 		shapes = _pieces.bind(z, u)
 	elif shapes == null:
 		shapes = func() -> Array: return Things.shapes(z, Things.id_of(u))
-	return {"id": id, "kind": kind, "at": box_of(z, u).get_center(), "name": str(u.get("name", u["prompt"])), "far": TAKE_M if kind == "take" else 48.0, "shapes": shapes}
+	return {"id": id, "kind": kind, "at": box_of(z, u).get_center(), "name": str(u.get("name", u["prompt"])), "far": TAKE_M if kind == "take" else (VIEW_M if u.get("view", false) else 48.0), "shapes": shapes}
 
 
 func _records(z: Node3D) -> Array:

@@ -428,6 +428,26 @@ func _told() -> void:
 		if have != want:
 			bad.append("%s: %d of %d" % [id, have, want])
 	ok("every note stands in its room (%d in %d rooms)" % [n, Lore.NOTES.size()], bad.is_empty() and n > 0, _list(bad))
+	# (what the visitor says is said by somebody of that State, to nobody: what others say to one, in quotation marks, may be anything)
+	var out := RegEx.create_from_string("(?i)\\b(you|your|yours|player|click|quest|inventory|npc|spawn|level up|save game)\\b")
+	var said := RegEx.create_from_string("“[^”]*”")
+	var words := 0
+	bad.clear()
+	for id: String in Lore.NOTES:
+		for q: Dictionary in Lore.NOTES[id]:
+			for f: String in ["text", "note"]:
+				var t := said.sub(str(q.get(f, "")), "", true)
+				words += t.split(" ", false).size()
+				if out.search(t) != null:
+					bad.append("%s %s: “%s”" % [id, q["id"], out.search(t).get_string()])
+			if str(q.get("text", q.get("note", ""))).length() < 40:
+				bad.append("%s %s: nothing is said of it" % [id, q["id"]])
+	for id: String in Goods.ITEMS:
+		var t := said.sub(str((Goods.ITEMS[id] as Dictionary).get("say", "")), "", true)
+		words += t.split(" ", false).size()
+		if out.search(t) != null:
+			bad.append("%s: “%s”" % [id, out.search(t).get_string()])
+	ok("nothing in them is said to whoever sits before the screen (%d words)" % words, bad.is_empty() and words > 5000, _list(bad))
 
 
 # ------------------------------------------------------------------ what a hand can do
@@ -473,6 +493,14 @@ func _things(ends := true) -> void:
 			if (u["shapes"] as Array).is_empty() if u.has("shapes") else (Things.boxes(id).get(Things.id_of(u), []) as Array).is_empty():
 				bad.append("%s %s" % [id, Things.id_of(u)])
 	ok("everything a hand can do something with has a shape to outline (%d: %s)" % [n, ", ".join(kinds.keys().map(func(k: String) -> String: return "%d to %s" % [kinds[k], k]))], bad.is_empty(), _list(bad))
+	bad = []
+	n = 0
+	for id: String in zones:
+		for q: String in Things.boxes(id):
+			n += 1
+			if Things.shapes(zones[id], q).is_empty():
+				bad.append("%s %s" % [id, q])
+	ok("and in every shape (%d) there is something to draw a line round" % n, bad.is_empty() and n > 200, _list(bad))
 	bad = []
 	for it: String in Goods.ITEMS:
 		var m := Goods.model(it)

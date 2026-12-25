@@ -87,6 +87,22 @@ every other thing on that strip out of the 3 to 5 mm where a threshold lies.
 
 The host gives `toast(title, text)`, `sound(name, at, loudness)`, `set_flag` / `has` / `flag` (a story's memory), `bow()`, `ride(...)`.
 
+## What a hand can do
+
+`z.use(p, prompt, callable, o)` is the one list. The key takes the nearest of it that one faces, Alt outlines all of it, Ctrl what holds things and what can be taken, the tests stand at each. Its options:
+
+| Option | For |
+|---|---|
+| `sub`, `reach` (3.2 m), `until` | the second line; how near; a Callable that is true once the thing is done with |
+| `kind` | `use`, `read`, `look`, `talk`, `store`, `take`; otherwise from the prompt's first word. It gives the colour, and whether Ctrl shows it |
+| `id`, `name` | what the shapes and the tests call it; what is said while Alt is held |
+| `shapes` | nodes to outline, for whatever has a node of its own (a chest, a cup, a lever) |
+| `toward`, `view`, `wide` | a prospect: offered only to whoever looks at it; not a thing that has a shape near by; not visible from any one spot |
+
+What has no `shapes` gets them from `things.json`: run `tools/outline_boxes.gd --of=<zones> --dump=<folder>` after the room has changed, then `tools/outline_sheet.py`, and look. Notes stand in one table by room (`sn_lore.gd`),
+chests and what lies about in another (`sn_goods_text.gd`): the builders know nothing of them, and a room can be furnished with words after it is finished. **What a visitor may take is put there for that**; what belongs to the residents is
+looked into and stays (`"sealed"`), or the sim's ledger no longer adds up.
+
 ## People
 
 Give each zone its places in the residents' plan before it is dressed: nodes, links, spots with a yaw, seats. Then:

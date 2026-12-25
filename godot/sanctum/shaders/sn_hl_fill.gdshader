@@ -5,7 +5,7 @@ stencil_mode write, compare_always, 77;
 #include "res://krator/interact/shaders/khl.gdshaderinc"
 #include "res://sanctum/shaders/sn_pose.gdshaderinc"
 uniform float hem = 0.012;
-uniform float wash = 0.04;
+uniform float wash = 0.10;
 varying float dist;
 
 void vertex() {

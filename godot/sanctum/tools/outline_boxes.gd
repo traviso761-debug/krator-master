@@ -4,7 +4,8 @@ extends SceneTree
 ## anything else longer than a tall man. A use can help (z.use's options): "r" how far from its point (1.1 m), "max" how long a piece may be (2.6 m),
 ## "only": the nearest piece and nothing else, "seek": the point to look from, if that is not the use's own, "box": [x0, y0, z0, x1, y1, z1]
 ## outright ("boxes": several), "like": every part so called (or by one of several names) within r of the seek (or of the line from there to
-## "along"), "plate": [x0, y, z0, x1, z1], a place on a floor, "view": it has no outline, being a whole prospect (its diamond stands at the "mark"). Run it after a room has been rebuilt; --part=things in tests/sanctum_walk_test.gd says when that is due.
+## "along"), "plate": [x0, y, z0, x1, z1], a place on a floor, "view": a prospect; with none of the others it has no outline, and its
+## diamond stands at the "mark". Run it after a room has been rebuilt; --part=things in tests/sanctum_walk_test.gd says when that is due.
 ##   python3 tools/harness.py lock --lane auto --stall 5 -- godot --headless --path godot --script res://sanctum/tools/outline_boxes.gd -- --no-gi [--of=gate,roof] [--dump=<dir>]
 const Things := preload("res://sanctum/sn_things.gd")
 var host: Node = null
@@ -115,8 +116,8 @@ func _zone(z: Node3D) -> Dictionary:
 	for ui in uses.size():
 		var u: Dictionary = uses[ui]
 		var id := Things.id_of(u)
-		if u.get("view", false):
-			print("   %s: a view" % id)
+		if u.get("view", false) and not ["box", "boxes", "like", "plate", "seek"].any(func(s: String) -> bool: return u.has(s)):
+			print("   %s: a view; %s" % [id, _about({"p": u.get("toward", u["p"])}, own, 7)])
 			continue
 		var res := _one(u, V, near[ui], own)
 		if (res[0] as Array).is_empty():
@@ -130,11 +131,11 @@ func _zone(z: Node3D) -> Dictionary:
 
 
 ## (what stands nearest, by name, for writing the hint)
-static func _about(u: Dictionary, own: Array) -> String:
+static func _about(u: Dictionary, own: Array, how_many := 4) -> String:
 	var p: Vector3 = u.get("seek", u["p"])
 	var l := own.map(func(o: Array) -> Array: return [_far(o[0], p), o])
 	l.sort_custom(func(a: Array, b: Array) -> bool: return a[0] < b[0])
-	return "; ".join(l.slice(0, 4).map(func(a: Array) -> String:
+	return "; ".join(l.slice(0, how_many).map(func(a: Array) -> String:
 		var b: AABB = a[1][0]
 		return "%s %.1f m off, %.1f x %.1f x %.1f at %.2f,%.2f,%.2f" % [a[1][1], a[0], b.size.x, b.size.y, b.size.z, b.get_center().x, b.get_center().y, b.get_center().z]))
 

@@ -225,3 +225,23 @@ One round of cures was made of it, and no third critic was asked: what is open n
   Roll, the Forum's tea and two of its shops without their keepers, for the first hour and forty minutes of every visit. Eight of 467, and all of them people one goes to see.
 - **The cures are where the new faults are.** Of the last round's own work the tests found a counter nobody could get behind, a stand across a way, two doors drawn inside out, a slit in a ceiling and a
   clock without a body. All of it was in pictures that had been looked at and passed.
+
+## 7. The interface, and a visitor who is somebody
+
+The owner walked it and asked for four things: E for whatever can be used, Alt to show it, Ctrl to show what holds things and what can be taken (with the party yard's inventory), and something to be said about what
+is worth reading or looking at, "from the POV of a high ranking member of the state bureaucracy that has been granted special dispensation to visit the Sanctum". The building had 118 prompts; it has 329 things now.
+
+- **One list.** Everything a hand can do was already a `use` of its zone. Notes, chests, drawers, loose things and the residents' stores became uses too, so E, Alt, Ctrl, the prompts and the tests all read the same list,
+  and nothing can be outlined that E does not work on, or the other way round.
+- **A room is one mesh, and a door in it has no shape of its own.** 220 of the things exist only as triangles in their room's mesh. A tool finds a box round each beforehand (it grows from the thing's own place over
+  what touches it), and the outline is cut out of the room inside that box, joined up and drawn a second time over the world. The first run was right by its own numbers. On a contact sheet, every thing
+  alone on grey, counters, desks and doors had been caught in part, and one row of books not at all. **No number had said so**; most were cured by a few centimetres of box or by one hint.
+- **What holds a thing and what one sees in it are two questions.** All twenty-three drawers opened, gave and took what they should, and in fourteen of them things lay that nobody could see: the picture-maker had been asked
+  for a model before the list of things was made, and remembered "none". The test asks both now, and looks for the mesh.
+- **Nothing may lie where somebody only thought it would.** A place for a loose thing was looked for on the drawn triangles (is it flat, is it level, is it free, can an arm get there), and a test drops a line from each of its corners.
+- **The residents' stores are looked into, and nothing leaves them.** Their sacks are the sim's, to the kilogram (`godot/krator/CARGO.md`). What a visitor may take was put there for a visitor, and is in no ledger.
+- **A note is somebody looking.** The rules it was written by are in the skill (`references/stories.md`, "What is said about a thing"). The one that did most: begin at what is in the picture, and let the person who looks
+  want something. The secretary has come to ask for a name. Only a few of the 123 notes touch on it, and it changes what the wall of masks is.
+- **Read all of them in one go, aloud if need be.** One at a time each was good. In a row, too many of them turned on the same joke ("I signed for this, and thought it was something else").
+- **A compile check sees neither a shader nor a cast.** A parameter with a uniform's name in a shader, `array[0] as Vector3` on what is an Array: both pass. One version was
+  pushed in which every room had quietly lost all of its notes, and nothing had complained. **Count what was put in**, and compare it with what should be there.

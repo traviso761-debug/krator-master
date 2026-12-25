@@ -5,7 +5,7 @@ description: Method, tools, light recipes and pitfall list for building a large 
 
 # Grand interiors
 
-How `godot/sanctum.tscn` (Fulcrum's arcology: 15 zones, 52 rooms, 467 residents, 118 things to do, one walk from the road to the roof) was made, so
+How `godot/sanctum.tscn` (Fulcrum's arcology: 15 zones, 52 rooms, 467 residents, 329 things to use, read, look at, open or take, one walk from the road to the roof) was made, so
 that the next arcology, monastery or palace starts where it ended. The Sanctum's own facts are in `godot/sanctum/NOTES.md` and its
 plan in `godot/sanctum/PLAN.md`; read those two for a worked example, and these when you need them:
 
@@ -39,6 +39,10 @@ Each step has a gate. Do not start the next one with the gate open: every fault 
 | 11 | **A second fresh critic**, who hears nothing of the first (critique.md 3b), and one round of cures | steps 7 and 7b once more, all of it: small cures all over a building break more than a new wing does |
 | 12 | **The last look is for signs** (critique.md 3c): the whole set in sheets of four, and one question, what a stranger would take each thing for | no cross, letter, emblem or crucifix that nobody meant: two critics passed seven of them here |
 
+Between 10 and 11, or as soon as the rooms stand still: **what a hand can do, and what is said**. One list (`z.use`) for the key, the outlines of Alt and Ctrl, the
+notes, chests and loose things; a shape for each (building-a-zone.md, "What a hand can do"); the words by one person who lives there (stories.md, "What is said about a thing").
+Gate: `--part=things` is green, somebody has looked through the contact sheets of the outlines, and all the notes have been read in a row.
+
 Commit and push at the end of steps 4, 6, 7 and 10 at least. A cloud container can vanish.
 
 ## What makes it read as architecture
@@ -70,7 +74,9 @@ Commit and push at the end of steps 4, 6, 7 and 10 at least. A cloud container c
 
 ## What makes it a place to play
 
-- Something to do every 20 to 40 m, each with a verb of its own (push, ring, pour, wear, bow, ride, turn). Reading is not a verb.
+- Something to do every 20 to 40 m, each with a verb of its own (push, ring, pour, wear, bow, ride, turn). Reading is not a verb: it comes on top, as what one is told when
+  one stops for a thing, and it is somebody who tells it (stories.md).
+- Alt shows what can be done here, Ctrl what holds things and what can be taken, and neither shows anything the key does not then do.
 - A closed door opens from both sides, or says why not. A one-way door is a story and needs a second way out.
 - What must not be entered is made interesting instead: people climbed the undercroft's kerb, so it got steps and a boat.
 - The first room teaches the building's manners (here: bow) and a late one rewards them.
@@ -88,6 +94,7 @@ Commit and push at the end of steps 4, 6, 7 and 10 at least. A cloud container c
 | A zone: its layer, lamps, bakes, probes, doors, movers, prompts | `sanctum/sn_zone.gd`, `sanctum/sn_light.gd` (the bake and its cache) |
 | Materials by key, over the library | `sanctum/sn_mats.gd`, `sanctum/shaders/` |
 | The host: walking, zones shown and hidden, air, figures, prompts, batch shots, cuts | `sanctum.gd` on `xanadu/xa_scene_base.gd` |
+| E, Alt, Ctrl, a page, a caption, a bag, chests | `krator/interact/` (`README.md` there: `KInteract`, `khighlight.gd`, `kreading.gd`), `krator/items/kbag.gd`, `KratorFurnitureCompartments`; joined for one house in `sanctum/sn_touch.gd`. Shapes out of a room's one mesh: `sanctum/sn_things.gd` with `tools/outline_boxes.gd`, `outline_sheet.py` |
 | People | `sn_sim_layer.gd` (the town modules, `KMover`), `sn_folk.gd` (the near crowd), `KratorSimCrowd` where the character pieces are installed |
 | Sound without recordings | `sanctum/sn_audio.gd` |
 | Tests | `krator/walk_audit.gd` (where one can stand), `krator/look_audit.gd` (what one sees and walks into from there, and what is drawn that nobody can see), `tests/sanctum_walk_test.gd` (names, reach, look, lamps, unseen, walk), `tests/sanctum_sim_test.gd`, `tests/sim/town_audit.gd` |

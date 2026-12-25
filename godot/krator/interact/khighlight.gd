@@ -15,18 +15,20 @@ extends Node3D
 ## (corners, joined normals and triangles worked out before: cut_ready()); `make`: a Callable(KHighlight, ref) -> Node3D instead, for a shape that
 ## poses itself (a figure). `shapes` may be a Callable that gives them, asked once, when the outline is first drawn. A thing without any gets a
 ## small mark in the air where it is.
+## The world goes a step darker meanwhile (`dusk`), so that a line can be read on marble in the sun as well as in a cellar.
 ## The shapes are drawn a second time over what is there (shaders/khl_*.gdshader): no material of the world is touched, nothing is left on when the
 ## key is let go, and while it is not held the whole of this costs nothing. Off for a picture: `KFxSwitch` name "khighlight".
 
 const FILL := preload("res://krator/interact/shaders/khl_fill.gdshader")
 const LINE := preload("res://krator/interact/shaders/khl_line.gdshader")
+const DUSK := preload("res://krator/interact/shaders/khl_dusk.gdshader")
 const KI := preload("res://krator/interact/kinteract.gd")
 
-const GOLD := Color(1.0, 0.80, 0.42)
-const CELADON := Color(0.56, 0.93, 0.76)
-const IVORY := Color(0.95, 0.94, 0.90)
-const ICE := Color(0.58, 0.78, 1.0)
-const APRICOT := Color(1.0, 0.66, 0.46)
+const GOLD := Color(1.0, 0.80, 0.30)
+const CELADON := Color(0.42, 0.95, 0.70)
+const IVORY := Color(0.97, 0.96, 0.92)
+const ICE := Color(0.44, 0.71, 1.0)
+const APRICOT := Color(1.0, 0.60, 0.36)
 const COLOURS := {"use": GOLD, "read": CELADON, "look": CELADON, "talk": IVORY, "store": ICE, "take": APRICOT}
 ## the line at the foot of the screen, by what is held
 const LEGEND := {
@@ -47,6 +49,7 @@ var gain := Callable()                 # -> 1 / the camera's exposure
 var sees := Callable()                 # (eye, at) -> bool, for the name of what one looks at; without one, nothing is asked
 var focus := ""                        # the id of what [E] would do now
 var legend := true
+var dusk := 0.45                       # how much darker the world goes behind the outlines while the key is down (0: not at all)
 var key := 0.0                         # how far the key is down, eased
 var showing := ""                      # "all" | "goods" | "": what is shown (or is going out)
 var _providers: Array = []             # [[name, Callable]]
@@ -57,6 +60,7 @@ var _wait := 0.0
 var _frame := 0
 var _mats := {}                        # "family|ref" -> [fill, dark, line]
 var _families := {"": [FILL, LINE]}
+var _veil: MeshInstance3D = null       # the dusk
 var _welded := {}                      # mesh -> its joined twin
 var _mark: ArrayMesh = null
 var _hud: CanvasLayer = null
@@ -98,6 +102,7 @@ func step(dt: float, ctx: Dictionary, asked_for: String) -> void:
 			_wait = 0.0
 		showing = asked_for
 	key = move_toward(key, 1.0 if asked_for != "" else 0.0, dt / (0.12 if asked_for != "" else 0.18))
+	_dim(key * key * (3.0 - 2.0 * key))
 	if key <= 0.0:
 		if showing != "":
 			showing = ""
@@ -142,6 +147,30 @@ func step(dt: float, ctx: Dictionary, asked_for: String) -> void:
 			gi.set_instance_shader_parameter("tint", c)
 			gi.set_instance_shader_parameter("boost", b)
 	_show_words(ctx)
+
+
+## the world a step darker, over everything that is drawn and under the outlines
+func _dim(k: float) -> void:
+	if _veil == null:
+		if k <= 0.0 or dusk <= 0.0:
+			return
+		var q := QuadMesh.new()
+		q.size = Vector2(2, 2)
+		var m := ShaderMaterial.new()
+		m.shader = DUSK
+		m.render_priority = 39
+		_veil = MeshInstance3D.new()
+		_veil.name = "Dusk"
+		_veil.mesh = q
+		_veil.material_override = m
+		_veil.layers = layers
+		_veil.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		_veil.gi_mode = GeometryInstance3D.GI_MODE_DISABLED
+		_veil.ignore_occlusion_culling = true
+		_veil.custom_aabb = AABB(Vector3.ONE * -2e4, Vector3.ONE * 4e4)      # (it is wherever one looks)
+		add_child(_veil)
+	_veil.visible = k > 0.0 and dusk > 0.0
+	(_veil.material_override as ShaderMaterial).set_shader_parameter("dusk", dusk * k)
 
 
 ## what there is, nearest first; called by itself every AGAIN seconds while the key is down
@@ -399,7 +428,7 @@ static func joined(v: PackedVector3Array, ix: PackedInt32Array) -> PackedVector3
 
 func _a_mark() -> ArrayMesh:
 	if _mark == null:
-		var r := 0.045
+		var r := 0.08
 		var v := PackedVector3Array([Vector3(r, 0, 0), Vector3(-r, 0, 0), Vector3(0, r * 1.5, 0), Vector3(0, -r * 1.5, 0), Vector3(0, 0, r), Vector3(0, 0, -r)])
 		var ix := PackedInt32Array()
 		for x: int in [0, 1]:

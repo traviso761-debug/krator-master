@@ -1,7 +1,7 @@
 # The Sanctum, inside (Godot)
 
 The interior of Fulcrum's central arcology, the True Heirs' house, as one walk: from the forecourt under the clouds to the roof
-garden over them. 15 zones, 52 rooms, 118 things to do, 467 residents who live there by the sim layer's rules. `PLAN.md` says what it is and why;
+garden over them. 15 zones, 52 rooms, 329 things a hand or an eye can do something with, 467 residents who live there by the sim layer's rules. `PLAN.md` says what it is and why;
 `NOTES.md` says how it was made; `DELTA.md` what a critic thought of it, before and after; the skill `.claude/skills/grand-interiors` turns that into a method for the next one.
 
 Its plan was `kits/ancients/targets/sanctum/PLAN-INTERIORS.md`; its outside is that folder's build. **Names, rites and numbers are
@@ -20,8 +20,19 @@ godot --path godot res://sanctum.tscn -- --no-gi               # without the lig
 Every run takes a lane (`CLAUDE.md`: `python3 tools/harness.py lock --lane rtx --priority -- godot ...`). The first run bakes each
 zone's bounce (some seconds) and keeps it in `user://sanctum/`.
 
-Walk with WASD, Shift to hurry, Space to jump, **[E]** to do what the line at the foot of the screen says; F to fly and back, H to
-hide the panel. At three rails [E] leans out over the drop, and the next step brings one back. The places in the menu go straight to a zone.
+Walk with WASD, Shift to hurry, Space to jump; F to fly and back, H to hide the panel. The places in the menu go straight to a zone.
+
+| Key (pad) | What it does |
+|---|---|
+| **E** (X) | the nearest thing one faces: use it, read it, look at it, open it, take it, speak to whoever it is. The line at the foot of the screen says which. At three rails it leans out over the drop, and the next step brings one back |
+| **Alt**, held (LB) | outlines everything E works on: gold to use, green to read or look at, ivory to speak to, blue for what holds things, apricot for what can be taken. What one looks straight at is named |
+| **Ctrl**, held (RB) | outlines only what holds things and what can be taken |
+| **I** (up) | what one carries, in the party yard's inventory; an open drawer stands beside it. A double click moves a thing across, or reads a letter; what is dragged off the page is put down on the floor |
+| **Esc** (Back) | shuts what is open |
+
+The visitor is somebody: a high official of the Ministry of Offices, thirty-one years in service, let in once by a special dispensation (in the bag, with a
+petition of their own). Whatever is looked at or read is told as that person sees it. The keys are the host map's (`krator/interact/kinput.gd`) and every one is
+in the panel's `Shortcuts` as well; `krator/interact/README.md` says how another place takes the same interface.
 
 If it ever stands still for good just after `SANCTUM ready` (seen on a machine of four cores, never tried on a larger one), every worker thread is waiting for
 one shader's lock: write `[threading]` and `worker_pool/max_threads=20` into a local `godot/override.cfg` and keep that file out of git.
@@ -49,6 +60,10 @@ game's character pieces where `data/characters/pieces/` is installed, and plain 
 | `sn_zone.gd`, `sn_light.gd`, `sn_grade.gd` | a zone's lamps, bake, probes, doors, movers; the bake and its cache; the last colour table (no red) |
 | `sn_z_<zone>.gd`, `sn_forum.gd` | the rooms themselves; the Forum's shops, water clock, lantern and green line |
 | `sn_sim_plan.gd`, `sn_sim_layer.gd` | the residents' plan, and their sim on the shared town modules |
+| `sn_touch.gd` | the interface: what E does, Alt and Ctrl, the bag, chests and drawers, joined out of the shared pieces in `krator/interact` and `krator/items` |
+| `sn_lore.gd` | the 123 notes, and the 145 places they stand in: what is looked at and read, where it is, and what the visitor makes of it. Its head says who that is and how they speak |
+| `sn_goods.gd`, `sn_goods_text.gd` | what can be taken and what holds it: 46 things, 17 chests with 23 drawers, lids and doors, 22 things that lie about |
+| `sn_things.gd`, `things.json` | the shape of each thing for its outline: triangles cut out of the room's own mesh, inside boxes worked out beforehand by `tools/outline_boxes.gd` (run it again for a zone whose things have moved: `--of=<zones>`); `tools/outline_sheet.py` draws them all on contact sheets |
 | `sn_walker.gd` | the visitor's body: a round foot and a straight side, because a capsule can be wedged at any upright edge |
 | `sn_folk.gd`, `sn_person.gd`, `sn_servant.gd` | who one sees: the crowd near by, the robed figure, the steward |
 | `sn_audio.gd` | thirty sounds made at start-up; no recordings. `--fx-off=sn_sound` turns them off |
@@ -96,6 +111,7 @@ $L --script res://tests/sanctum_walk_test.gd -- --part=lamps      # does a lamp 
 $L --script res://tests/sanctum_walk_test.gd -- --part=unseen     # what is drawn that nobody can see, and what it lies in: two and a quarter, 3.2 GB
 $L --script res://tests/sanctum_walk_test.gd -- --part=walk       # a visitor walks the whole way with real keys: two and a half
 $L --script res://tests/sanctum_walk_test.gd -- --part=walk --from=roll --to=forum
+$L --script res://tests/sanctum_walk_test.gd -- --part=things     # has everything a shape and words, does each drawer hold what it says, does what lies about lie; presses E, I, Alt, Ctrl and Esc: forty seconds
 $L --script res://tests/walker_corner_test.gd                     # is a visitor ever held at a corner? ten seconds
 $L --script res://tests/sanctum_sim_test.gd                       # the residents: half a minute
 $L --script res://tests/sim/town_audit.gd -- --town=sanctum --days=2 --no-crowd --zones=none
@@ -108,11 +124,11 @@ Each look that costs something can be left out: `--fx-off=<name>[,<name>]`. `sn_
 shadow depth, `sn_soft` 24 samples in a soft shadow, `sn_full` reflections and bounced light at the screen's full size, `sn_sorted` the choice of lamps
 that bounce, `sn_own` the visitor's shadow, `sn_round` the statues' rounding, `sn_grade` the colour table, `sn_airs` a room's own air, `sn_grille` the
 openwork rails, `sn_shafts` the light one sees in the air (a window's sun, the column down the well, the beam behind the lit screen), `sn_atlas` shadow maps given out by size in 256 MB in place of 64, `sn_sunbias` the shadow allowance that no longer grows with a lamp's distance, `sn_sunedge` the edge of a window's sun as wide as the real one's,
-`sn_folds` what stands before an area lamp laid in pieces, so that its light does not go through it, `sn_noon` the Forum's dim storeys behind the noon light, `sn_edges` leaves and openwork blended along their edges, `sn_sound` the sound.
+`sn_folds` what stands before an area lamp laid in pieces, so that its light does not go through it, `sn_noon` the Forum's dim storeys behind the noon light, `sn_edges` leaves and openwork blended along their edges, `sn_sound` the sound, `khighlight` the outlines of Alt and Ctrl.
 
 A picture batch (`--shot-batch=<file>.json`) takes a list of `{zone, eye, at, fov, out}` in world metres. A line may also `use` prompts, `run` for some
 seconds, stage a state (`do`: `ring`, `wheel`, `show`, `tally`, `push`; `boat` with the metres it has gone, `bird` with the seconds since it was let go), wait `until` somebody comes by, say where the visitor stands whose shadow falls (`me`) or how strong the bounced light is
-in this one picture (`gi`, a factor). Before each picture the view is drawn 60 times at an eighth of its size (`rest`, a number), until every reflection in
+in this one picture (`gi`, a factor). For the interface: `hold` (`all` as if Alt were down, `goods` as if Ctrl were), `act` (the id of a thing, as if E had been pressed at it), `bag` (true: open). Before each picture the view is drawn 60 times at an eighth of its size (`rest`, a number), until every reflection in
 sight has been made; then `wait` frames at full size, for the fog and the edges.
 
 ## Known limits

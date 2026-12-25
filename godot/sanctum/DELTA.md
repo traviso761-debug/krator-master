@@ -122,6 +122,17 @@ head, a face hung where the four panels of the last door meet), "YP" over the br
 was cured again: the sleeping suite's niche holds a tailor's form, for somebody nine years old. And the island under the water clock, one white shape in the noon seen from a gallery, has its edges
 inlaid in black.
 
+## 2c. The owner's notes on the interface
+
+| Asked for | There now | Where |
+|---|---|---|
+| "interactible things should use 'e' key from the host wrapper" | every one goes through `KInteract.Picker` and the host map's `k_interact`; the panel's `Shortcuts` has it too | `sn_touch.gd` |
+| "alt key to highlight interactible objects" | held, it outlines everything E works on, by colour, with a legend and the name of what one looks at; not through walls | `krator/interact/khighlight.gd`, shared: the Citadel can take it as it is |
+| "ctrl to highlight containers and objects that can be grabbed and put in inventory" | 39 that hold things, 22 that can be taken, and nothing else | the same |
+| "build off the party yard inventory system" | the yard's window, places, weights, pictures and furniture compartments, for a host with one walker | `krator/items/kbag.gd` |
+| "read (books, signs) or observed (statues, machinery, etc)" | 123 notes (110 to look at, 13 to read), standing in 145 places in 15 rooms | `sn_lore.gd` |
+| "non-fourth wall breaking lore ... from the POV of a high ranking member of the state bureaucracy" | one person, whom one gets to know; a test keeps the words of the keyboard out of their mouth | `sn_lore.gd`, `PLAN.md` 6.10 |
+
 ## 3. Rubric (`VISUAL-BAR.md` section 7)
 
 The first and third columns are the two critics', of the first and of the second draft. The middle one is what the maker had given the second draft before the

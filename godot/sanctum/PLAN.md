@@ -219,3 +219,7 @@ The source plan's ten forks stand. This build adds:
 9. **The Sunfall's beams.** The law is "no sun-rays". It is kept in every ornament here, but the noon light thrown down by the mirrors shows in
    the air as beams that spread, on the roof above all. That is light in mist and not a sign. If it reads as the sign, the roof's mist can go down
    to nothing and nothing else changes.
+10. **The visitor** (*proposed*, all of it): the Second Secretary of the Ministry of Offices, thirty-one years in service, let in once by a dispensation with a seal on it, who
+   "comes by the way that others go, in the dress that others wear". Every note in the building is this person's: dry, exact, loyal, and less sure on the roof than at the gate. What they carry, what they signed for in all
+   those years, and the sister who was given to the masks as a child and whose number they have come to ask, are inventions of this build. So is what the notes let one work out and never say: two Heirs born in one week,
+   one who left and one who stayed.

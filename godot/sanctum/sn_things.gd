@@ -12,6 +12,7 @@ extends RefCounted
 const Highlight := preload("res://krator/interact/khighlight.gd")
 const DATA := "res://sanctum/things.json"
 const SKIN := 0.006                    # metres a box is taken wider than it is written
+const WHOLE := 32.0                    # metres: a part wider than this is a piece of the building, and no thing
 ## what a prompt's first word says of the thing (a use may say otherwise: "kind")
 const VERBS := {"Look": "look", "Lean": "look", "Watch": "look", "Listen": "look", "Read": "read", "Speak": "talk", "Address": "talk", "Open": "store", "Take": "use"}
 
@@ -99,7 +100,6 @@ static func cut(z: Node3D) -> void:
 					c.v.append(a)
 					c.v.append(v[ix[j + 1]])
 					c.v.append(v[ix[j + 2]])
-					break
 	var parts: Dictionary = k.get("parts")
 	var puts: Dictionary = k.get("puts")
 	for nm: String in puts:
@@ -109,15 +109,14 @@ static func cut(z: Node3D) -> void:
 			for e in bs.size():            # (a window of a shop, a drawer of a wall of them: what lies in a part is cut out of it)
 				if m.has_point((bs[e][0] as AABB).get_center()) and not (bs[e][0] as AABB).encloses(m):
 					_cut_part(parts[nm], t, bs[e][0], bs[e][1])
-			if own.size.x > 8.0 or own.size.z > 8.0:
+			if maxf(own.size.x, own.size.z) > WHOLE:
 				continue
 			var l: Variant = cells.get(Vector3i(m.get_center().floor()))
 			if l == null:
 				continue
 			for e: int in (l as Array):
-				if (bs[e][0] as AABB).encloses(m):
+				if (bs[e][0] as AABB).encloses(m):      # (of two things in one, a mask and the wall it is taken from, each gets it)
 					(bs[e][1] as Cut).parts.append([nm, t])
-					break
 	z.set("cuts", cuts)
 
 
@@ -187,6 +186,8 @@ static func standing(z: Node3D) -> Array:
 			if b.size != Vector3.ZERO:
 				out.append([b, f["node"], str(f["glb"]).get_file().get_basename()])
 	for c: Node in z.get_children():
+		if str(c.name).begins_with("Lies_") or str(c.name).begins_with("Hold_"):      # (what can be taken, and what it lies in: outlined as themselves)
+			continue
 		if c is Node3D and c.has_meta("moves"):
 			_mover(out, c, inv)
 		elif c is Node3D and c.get_child_count() > 0 and c.get_child(0).has_meta("moves"):      # (a door: its leaves)

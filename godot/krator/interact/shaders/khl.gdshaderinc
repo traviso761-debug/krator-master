@@ -7,10 +7,10 @@ instance uniform vec4 tint : source_color, instance_index(0) = vec4(1.0);     //
 instance uniform float boost : instance_index(1) = 0.0;                       // 1: the one the key would act on now
 uniform float fade = 1.0;                // 0 .. 1: how far the key is down
 uniform float gain = 1.0;                // 1 / the camera's exposure: an outline is as bright in a dark room as on a roof at noon
-uniform float width = 3.1;               // px at 1080 lines, near by
+uniform float width = 3.5;               // px at 1080 lines, near by
 uniform float under = 0.0;               // 1: the dark one that lies under the line
 uniform vec2 near_far = vec2(7.0, 48.0); // full strength up to here; at its faintest from there on
-uniform float faint = 0.30;
+uniform float faint = 0.45;
 uniform float lift = 0.012;              // metres toward the eye: a thing's own surface does not hide its outline
 
 float khl_strength(float d) {
