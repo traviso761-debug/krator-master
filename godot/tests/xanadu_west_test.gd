@@ -321,16 +321,16 @@ func _audit_pit(region: RefCounted, ws: Node, idx: Dictionary) -> void:
 					low += 1
 	for R: Dictionary in region.get("region_lakes"):
 		var b: Array = R["box"]
-		if float(R["level"]) > level + 1.0 and Vector2(clampf(c.x, b[0], b[2]), clampf(c.y, b[1], b[3])).distance_to(c) < float(B["r"]):
+		if float(R["level"]) > level + 1.0 and Vector2(clampf(c.x, b[0], b[2]), clampf(c.y, b[1], b[3])).distance_to(c) < float(B["out"]) + 32.0:
 			over.append(R["id"])
 	ok("its tarn is the region's water, held by its bank", str(tarn.get("id", "")) == "gxw.tarn.pits" and low == 0, "level %.1f, %d points under it past its shore, and %d in the beck's mouth" % [level, low, beck])
-	ok("no other water stands over it", over.is_empty(), str(over))
+	ok("no other water stands over it, as far as the dig goes", over.is_empty(), str(over))
 	var baked := 0
-	# (read where the bakes left it: bake_natural_land.py has dried it there since, for it hung over held ground)
-	var was: Variant = JSON.parse_string(FileAccess.get_file_as_string("res://data/xanadu-drawn-natural/before/index.json"))
-	for R2: Dictionary in ((was if was is Dictionary else idx) as Dictionary)["lakes"]:
+	# (this land's own index, as it was read. bake_natural_land.py dries the lake where the pit's ground is held; its far strips, 413 m off and
+	# more, are left at the edge of the dig, and nobody saw them while the game and this check looked within the tarn's own shore: 2026-12-25)
+	for R2: Dictionary in idx["lakes"]:
 		var b2: Array = R2["box"]
-		if float(R2["level"]) > level + 1.0 and Vector2(clampf(c.x + off.x, b2[0], b2[2]), clampf(c.y + off.y, b2[1], b2[3])).distance_to(c + off) < float(B["r"]):
+		if float(R2["level"]) > level + 1.0 and Vector2(clampf(c.x + off.x, b2[0], b2[2]), clampf(c.y + off.y, b2[1], b2[3])).distance_to(c + off) < float(B["out"]) + 32.0:
 			baked += 1
 	ok("  negative: the bake's lake does", baked > 0, "%d rows" % baked)
 	var look: Node3D = (ws.get("looks") as Dictionary).get("labyrinth:pits")

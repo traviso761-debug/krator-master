@@ -161,7 +161,9 @@ func lay_grounds(p_region: RefCounted) -> void:
 				notes.append("%s: its tarn dug at %.1f m drawn (dy %.1f m)" % [key, level, float(F["dy"])])
 				if not old:
 					F["sheet"] = T["sheet"]
-					var gone := int(region.call("drop_lakes", c, r, level))
+					# (within all that the dig takes, and two of the land's cells more for the lake's own bank: bake_natural_land.py dries it where
+					# the pit's ground is held, and within the tarn's own shore alone what it left of it hung on at the edge of the dig)
+					var gone := int(region.call("drop_lakes", c, r + float(T["wall"]) + 32.0, level))
 					region.call("add_laguna", "gxw.tarn." + str(F["sid"]), level, [c.x - r, c.y - r, c.x + r, c.y + r])
 					if gone > 0:
 						notes.append("%s: the bake's lake over it gave way (%d rows)" % [key, gone])
