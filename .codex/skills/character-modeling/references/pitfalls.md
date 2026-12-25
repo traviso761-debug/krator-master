@@ -484,6 +484,23 @@ area you are about to change.
   round.
 - **Put the next clip on before the node is moved and turned**: what goes over from the old pose starts from where that
   was. A town turns a walker at once; turned first, one who got up spun a quarter round, sitting, in one step.
+- **On a stair the walk goes by the treads, not by the clock** (Godot, `kchar_climb.gd`): a walk is made for the level,
+  and on Skywatch's stairs the feet were up to half a metre in the stone before them or hung over the steps behind. The
+  host says each frame what is under one who walks there, `fig.climbs` (in a crowd's pool the entry's `climbs`, with
+  `exact_y` and a `world_pos` on the line through the middles of the treads): a stair's numbers or a slope's, no rays.
+  The clip is then as far on as its walker is, one tread a step, and a foot stays on its tread until it leaves it. The
+  light step does it, so it holds at every range. One who stops there to talk, or goes across, has both feet on one
+  tread.
+- **One whose feet go by where it is has to be there in that very frame, and to have steps of its own**: a town that
+  works out its people ten times a second moves a walker by hops of 12 cm, and the feet hop with it; a far figure that
+  shares its pose (`_far_pose`) has another's steps.
+- **What a ray meets on a stair may not be what is drawn**: Skywatch's flights are boxes to the eye and one smooth ramp
+  to a body, half a tread off. And a landing may reach out over the stair's last tread (by 30 and 54 cm on two of
+  them): a foot in the middle of that tread was in the landing. Measure heel, ball and tip against the drawn boxes,
+  from end to end: `tests/skywatch_stairs_test.gd` has the town's builder draw each flight once more for them.
+- **Two hands on one load want one turn of the trunk** (`_hands_lean`): turned for the hand that was worse off, then
+  for the other, the trunk of one behind a crate ended up bent to a side, and a hand up to 34 cm off its hold. It takes
+  the least turn that brings both within reach.
 - **A clip's pelvis may be turned 40 degrees from its chest and its knees** (`sit_crosslegged`): what is narrow and hangs
   before or behind (an apron, a cloak) goes with the chest, what goes all round with the pelvis.
 - **What no clip moves (a second pair of arms, a beast's legs) has no pose of the clip's to turn from**: a pass that

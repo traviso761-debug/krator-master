@@ -39,6 +39,19 @@
   (`WALK_EDGE_M`).
 - **Who rests on the ground sits on it**: with a ground clip and `on_ground` in the pool's entry (the character skill's
   pitfalls). Skywatch's porters sat at a chair's height, in the foot of a stair.
+- **A walk graph knows a stair by its two ends** (Skywatch, 2026-12-25): the straight line between them is in the
+  steps, beside a stair that winds, or through a rail. The builder notes each stair and bridge as it builds it
+  (`walkways`); `skywatch/sw_ways.gd` lays their lines into the graph's edges once, and says what is under one who
+  walks there (`climbs`: the character skill's pitfalls). A walk up a winding stair is longer for it.
+- **Look at every way of the graph in the lanes people walk in**, not along its line only: the floor and a body's room
+  at every 25 cm, in the middle and 60 cm to either side. 15 of the 20 ways on Skywatch's mesa went through steps, a
+  wall or over a hole, and some 500 walks a day waded up to 1.65 m deep through the Orrery's steps (`_crown` in
+  `tests/skywatch_stairs_test.gd`).
+- **Lanes meet at the corners** (`SkywatchWays.sides`): put out to the side of each leg by itself, a walker hops at
+  every corner.
+- **Who walks and is drawn is placed every frame** (`_walk_drawn`), the others ten times a second. A test that gives
+  `_evaluate_all_poses` a time of its own sets `sim_minute` to it too: else its walkers are drawn where the town's
+  clock has them.
 
 ## 3. Containers
 - **Unit caps never checked**: Longsong's depots counted units against a cap nobody tested (refectory 712 of 600). A
