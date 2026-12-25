@@ -1,12 +1,28 @@
 extends "res://esper/es_town.gd"
 ## Erehwon town overrides: seats waterfront quay/ghat decks cleanly at -517.8 m (+2.2 m above Lake Erehwon)
 ## even where their lakeward steps/boats overhang the submerged harbour basin; adds the caravan stable by the halt.
+## 2026-12-25: the golden way's terrace and floors (er_golden_way.gd), the palace gate's open passage (er_palace_gate.gd), the
+## rill's walks and bridges (er_rill.gd), and the quays at their own waterline (xanadu/xa_shore.gd). deck_at is what they put
+## over the ground: the scene's height_at (erewhon.gd) reads it for the walker, the townspeople and the camera.
 
 ## the Great Caravan's stable (kits/xanadu 88m, xa_beast_stable): on the halt's west side, its front gate (local +z, here
 ## facing -z) onto the caravan avenue's end at (-345, 145); the site clears every laid lot by 1 m and the ways by 2 m
 ## (found by a search over the laid lots and ways, 2026-12-05). Not in erewhon-laid.json (settlements/xanadu/tools/
 ## lay_erewhon.js writes that): added on load, so the town, the sim and the furnishing all see the same lot.
 const XaRooms := preload("res://xanadu/xa_rooms.gd")
+const XaShore := preload("res://xanadu/xa_shore.gd")
+const GoldenWay := preload("res://erewhon/er_golden_way.gd")
+const PalaceGate := preload("res://erewhon/er_palace_gate.gd")
+const Rill := preload("res://erewhon/er_rill.gd")
+
+const LAKE_Y := -520.0
+const GOLDEN_WAY := "er.lot.3"
+const PALACE_GATE := "er.lot.10"
+
+var way: GoldenWay = null
+var gate: PalaceGate = null
+var rill: Rill = null
+var _laying := false            # the streets are being laid: _gy is then the bed they lie on
 
 const STABLE_LOT := {"id": "er.lot.stable", "kit": "xanadu", "key": "xa_beast_stable", "v": 0, "cls": "trade", "civic": false,
 	"x": -344.0, "z": 166.0, "ry": PI, "w": 20.0, "d": 23.0, "h": 8.0, "people": 0}
@@ -40,12 +56,105 @@ func load_data() -> bool:
 		var L: Dictionary = A.duplicate()
 		L["y"] = _gy(float(L["x"]), float(L["z"]))
 		lots.append(L)
+	for L_v: Variant in lots:
+		if str((L_v as Dictionary).get("id", "")) == PALACE_GATE:
+			(L_v as Dictionary)["exact_room"] = PalaceGate.GUARD_ROOM
 	return true
+
+
+## the parts of the town that carry people over the ground, made once from the lots as seated and the rill as baked
+func _parts() -> void:
+	if way != null or ground == null:
+		return
+	for L_v: Variant in _plan_lots():
+		var L: Dictionary = L_v
+		match str(L.get("id", "")):
+			GOLDEN_WAY:
+				way = GoldenWay.new(L)
+			PALACE_GATE:
+				gate = PalaceGate.new(L)
+	for S_v: Variant in ((ground.get("meta") as Dictionary).get("streams_lines", []) as Array):
+		if (S_v as Dictionary).has("walk"):
+			rill = Rill.new(S_v, ground, laid.get("ways", []))
+
+
+## the floor people walk on where it is not the ground: the golden way and its terrace, the palace gate's passage, the rill's
+## bridges and walks. NAN everywhere else
+func deck_at(x: float, z: float) -> float:
+	_parts()
+	if x > 165.0:
+		return rill.deck_at(x, z) if rill != null else NAN
+	if absf(x) > 56.0 or z < 190.0 or z > 256.0:
+		return NAN
+	var y := way.deck_at(x, z) if way != null else NAN
+	return y if not is_nan(y) or gate == null else gate.deck_at(x, z)
+
+
+## while the streets are laid: a bridge's bed over the rill, and the golden way's terrace over the pit the way stands in, so
+## the avenue behind it starts level under the terrace's paving
+func _gy(x: float, z: float) -> float:
+	if _laying:
+		if x > 165.0 and rill != null:
+			var y := rill.level_at(x, z)
+			if not is_nan(y):
+				return y
+		elif way != null and absf(x) <= 52.0 and z > 240.0 and z < 248.5:
+			return way.xf.origin.y + way.TOP_Y - 0.25
+	return super._gy(x, z)
+
+
+func build_streets(town_root: Node3D) -> void:
+	_parts()
+	_laying = true
+	super.build_streets(town_root)
+	_laying = false
+	if way != null:
+		way.build(town_root)
+	if gate != null:
+		gate.build(town_root, lib_mat("stone.cut", 2.0, Vector3(0.47, 0.42, 0.34), 1.0))
+	if rill != null:
+		rill.build(town_root)
+		rill.build_bridges(town_root)
+		stats["rill_bridges"] = rill.bridges.size()
+
+
+func build_colliders(parent: Node3D) -> void:
+	super.build_colliders(parent)
+	if rill != null:
+		stats["colliders"] += rill.add_colliders(parent.get_node("TownCollision") as StaticBody3D)
+
+
+## the loaded pieces, before the town is drawn from them: the palace gate's stair out of its own passage
+func _strip_kit_folk() -> void:
+	super._strip_kit_folk()
+	stats["gate_stair_tris"] = PalaceGate.clear_passage(city)
+
+
+## the golden way is the avenue: its three pairs of gates always stand open
+func open_gates(open: bool) -> int:
+	var n := super.open_gates(open)
+	if city_root == null or not city_root.has_meta("door_rig"):
+		return n
+	for d_v: Variant in ((city_root.get_meta("door_rig") as Dictionary).get("doors", []) as Array):
+		var d: Dictionary = d_v
+		if str(d.get("id", "")).begins_with(GOLDEN_WAY + "_d"):
+			d["target"] = 1.0
+			d["open"] = 1.0
+			KratorKitDoors._pose_entry(d)
+			n += 1
+	return n
 
 
 ## the stable is hollow (kits/xanadu 88m: 15.2 x 17.4 m, walls 0.6 m, 5.4 m to the roof deck, a 3.4 m gate in each end):
 ## collided by its walls, gate jambs, lintels and roof, so a laden glyptodont and the player walk in
 func _lot_colliders(L: Dictionary, add_box: Callable, body: StaticBody3D) -> int:
+	_parts()
+	if str(L.get("id", "")) == GOLDEN_WAY:
+		return way.add_colliders(body)
+	if str(L.get("id", "")) == PALACE_GATE:
+		return gate.add_colliders(body)
+	if str(L.get("key", "")) == XaShore.QUAY:
+		return XaShore.add_quay_colliders(L, body)
 	if str(L.get("key", "")) != "xa_beast_stable":
 		# a hollow kit building (its pack drawn round its interior set item's rooms): its walls, floors and stairs
 		return XaRooms.add_colliders(L, body)
@@ -69,7 +178,11 @@ func _plan_lots() -> Array:
 	for L_v: Variant in out:
 		var L: Dictionary = L_v
 		var k: String = str(L.get("key", ""))
-		if k in ["xa_harbour_quay", "xa_quay", "xa_ghat"]:
+		if L.has("seat"):
+			L["y"] = float(L["seat"])       # set by the plan: a piece between two grounds (the golden way, its gate)
+		elif k == XaShore.QUAY:
+			L["y"] = XaShore.quay_y(LAKE_Y)
+		elif k in ["xa_harbour_quay", "xa_ghat"]:
 			var land_y: float = _gy(float(L["x"]), float(L["z"]) + 4.0)
 			L["y"] = maxf(land_y - 0.1, -517.8)
 	return out

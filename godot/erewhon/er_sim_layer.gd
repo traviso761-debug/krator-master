@@ -91,7 +91,9 @@ var places := {}
 var place_ids: Array = []
 var nav_pts := PackedVector2Array()
 var nav_adj: Array = []
+var _climb0 := 0                # from this one on nav_pts are the golden way's own: only who is inside it sets out from them
 var _route_cache := {}
+var _near_cache := {}           # a point (to the half metre) -> its nearest_nav: people set out from their doors, beds and spots
 var citizens: Array = []
 var households: Array = []
 var caravans: Array = []
@@ -150,6 +152,7 @@ func setup_simulation(p_town: RefCounted, p_ground: RefCounted, day: float, hour
 
 	t = Time.get_ticks_msec()
 	_register_places()
+	_house_the_way()
 	_populate()
 	_seed_stocks()
 	reset_ledger()
@@ -204,6 +207,7 @@ func _build_nav() -> void:
 		ids.append(_nav_add(Vector2(float((pts[-1] as Array)[0]), float((pts[-1] as Array)[1]))))
 		for i in range(ids.size() - 1):
 			_nav_link(int(ids[i]), int(ids[i + 1]))
+	_climb0 = nav_pts.size()
 
 	# Connect mainland street endpoints/components robustly so zero mainland routes fail
 	for i in range(nav_pts.size()):
@@ -212,26 +216,99 @@ func _build_nav() -> void:
 		for j in range(i + 1, nav_pts.size()):
 			if nav_pts[j].y < -300.0:
 				continue
-			if nav_pts[i].distance_to(nav_pts[j]) < 56.0:
+			if nav_pts[i].distance_to(nav_pts[j]) < 56.0 and _open(nav_pts[i], nav_pts[j]):
 				_nav_link(i, j)
+	_nav_climb()
 
 
+## THE CLIMB (2026-12-25): the avenue's two halves meet only by the golden way's stair (er_golden_way.gd climb), and its postern
+## court opens off its gate court. Its points are kept as they are, however near one another: its two lanes lie side by side
+func _nav_climb() -> void:
+	var way: RefCounted = town.get("way") if town != null else null
+	if way == null:
+		return
+	for line: Array in [way.call("climb"), way.call("postern")]:
+		var last := -1
+		for p: Vector2 in line:
+			var at := -1
+			for i in range(nav_pts.size()):
+				if nav_pts[i].distance_squared_to(p) < 0.25:
+					at = i
+					break
+			if at < 0:
+				at = nav_pts.size()
+				nav_pts.append(p)
+				nav_adj.append([])
+			if last >= 0:
+				_nav_link(last, at)
+			last = at
+
+
+## the ground the golden way and its terrace were cut into, and the drop between the avenue and the palace's level
+const HILL := Rect2(-110.0, 190.0, 220.0, 70.0)
+const STEEP := 0.6              # a floor that rises more than this a metre is a wall, or a bank nobody walks up
+
+
+## can they walk straight from a to b? Not through the rill but by its bridges (er_rill.gd), nor off the side of one, nor up
+## the terrace's wall
+func _open(a: Vector2, b: Vector2) -> bool:
+	if town == null or not town.has_method("deck_at"):
+		return true
+	var rill: RefCounted = town.get("rill")
+	if rill != null and maxf(a.x, b.x) > 165.0 and bool(rill.call("blocks", a, b)):
+		return false
+	if town.get("way") == null or not Rect2(a, Vector2.ZERO).expand(b).grow(0.1).intersects(HILL):
+		return true
+	var n := maxi(1, ceili(a.distance_to(b)))
+	var y := _floor_y(a)
+	for i in range(1, n + 1):
+		var y1 := _floor_y(a.lerp(b, float(i) / n))
+		if absf(y1 - y) > STEEP:
+			return false
+		y = y1
+	return true
+
+
+## the floor under somebody: the town's own over the ground (er_town.gd deck_at), else the ground
+func _floor_y(q: Vector2) -> float:
+	var y: float = town.call("deck_at", q.x, q.y) if town != null and town.has_method("deck_at") else NAN
+	return y if not is_nan(y) else float(ground.height_at(q.x, q.y))
+
+
+## the nearest point of the ways they can walk straight to (the nearest of all, where there is none)
 func nearest_nav(p: Vector2) -> int:
-	var best := -1
-	var bd := 1e18
+	var k := Vector2i((p * 2.0).round())
+	if not _near_cache.has(k):
+		_near_cache[k] = _find_near(p)
+	return _near_cache[k]
+
+
+func _find_near(p: Vector2) -> int:
+	var way: RefCounted = town.get("way") if town != null else null
+	var inside: bool = way != null and bool(way.call("holds", p))
 	var is_isle := p.y < -300.0
-	for i in range(nav_pts.size()):
-		if (nav_pts[i].y < -300.0) != is_isle:
-			continue
-		var d: float = nav_pts[i].distance_squared_to(p)
-		if d < bd:
-			bd = d
-			best = i
-	return best
+	var first := -1
+	var shut := {}
+	while shut.size() < 16:
+		var best := -1
+		var bd := 1e18
+		for i in range(nav_pts.size()):
+			if (nav_pts[i].y < -300.0) != is_isle or (i >= _climb0) != inside or shut.has(i):
+				continue
+			var d: float = nav_pts[i].distance_squared_to(p)
+			if d < bd:
+				bd = d
+				best = i
+		if best < 0 or inside or _open(p, nav_pts[best]):
+			return best if best >= 0 else first
+		if first < 0:
+			first = best
+		shut[best] = true
+	return first
 
 
 func find_route(from: Vector2, to: Vector2) -> Array:
-	if from.distance_to(to) < 28.0:
+	if from.distance_to(to) < 28.0 and _open(from, to):
 		return [from, to]
 	var s := nearest_nav(from)
 	var t := nearest_nav(to)
@@ -354,6 +431,20 @@ func _register_places() -> void:
 		"taken": {}, "residents": [], "workers": [], "stock": {}, "cash": 0.0, "is_isle": false,
 	}
 	place_ids.append("er.halt")
+
+
+## who lives in the golden way (its keepers) has its postern court, behind the gate in the gate court's west wall
+func _house_the_way() -> void:
+	var way: RefCounted = town.get("way") if town != null else null
+	for id: String in place_ids:
+		if way == null or str(places[id]["key"]) != "xa_cit_golden_way":
+			continue
+		places[id]["door"] = way.call("to_world", -9.9, -1.3)
+		var row: Array = []
+		for k in range(6):
+			row.append(way.call("to_world", -16.0 - 3.2 * k, -1.4))
+		places[id]["beds"] = row
+		places[id]["spots"] = row
 
 
 func _tier_for_place(p: Dictionary, i: int) -> String:
@@ -1082,7 +1173,7 @@ func tick_frame(dt: float, day: float, hour: float, viewer_pos: Vector3) -> void
 		var pos2: Vector2 = cp2["pos"]
 		var e: Dictionary = npcs[i]
 		e["exact_y"] = false
-		e["world_pos"] = Vector3(pos2.x, ground.height_at(pos2.x, pos2.y), pos2.y)
+		e["world_pos"] = Vector3(pos2.x, _floor_y(pos2), pos2.y)
 		e["yaw"] = float(cp2["yaw"])
 		e["moving"] = bool(cp2["moving"]) and time_moves
 		e["idle_clip"] = "idle"

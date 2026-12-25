@@ -120,8 +120,17 @@ func _build_flora(town: RefCounted, ground: RefCounted, flora_root: Node3D) -> v
 			var pad := 4.5
 			boxes.append([float(L["x"]), float(L["z"]), float(L.get("w", 14.0)) * 0.5 + pad, float(L.get("d", 14.0)) * 0.5 + pad])
 
+	# out of the rill, its walks and its verges (er_rill.gd), and off the golden way's terrace and the piers beside it
+	var rill: RefCounted = town.get("rill") if town != null else null
+	var wet := func(x: float, z: float, m: float) -> bool:
+		return rill != null and x > 165.0 and not bool(rill.call("clear_of", x, z, m))
+
 	var blocked := func(x: float, z: float) -> bool:
 		if absf(x) < 12.0 and z > -110.0 and z < 320.0:
+			return true
+		if absf(x) < 56.0 and z > 226.0 and z < 255.0:
+			return true
+		if wet.call(x, z, 1.8):
 			return true
 		if absf(z + 78.0) < 10.0 and absf(x) < 310.0:
 			return true
@@ -143,6 +152,8 @@ func _build_flora(town: RefCounted, ground: RefCounted, flora_root: Node3D) -> v
 			if h < -519.2:
 				continue
 			if h < -517.8 and _h(i + 9, j + 7) < 0.45:
+				if wet.call(fx, fz, 0.6):
+					continue
 				var sc := 0.8 + _h(i, j + 3) * 0.6
 				reed_xfs.append(Transform3D(Basis(Vector3.UP, _h(i + 2, j) * TAU).scaled(Vector3(sc, sc, sc)), Vector3(fx, h - 0.08, fz)))
 				continue

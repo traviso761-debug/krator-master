@@ -29,6 +29,26 @@ func _site_laid_file() -> String:
 	return "erewhon-laid.json"
 
 
+## the floor at a point: the town's own where it stands over the ground (the golden way and its terrace, the rill's bridges
+## and walks: er_town.gd deck_at), the ground elsewhere
+func height_at(x: float, z: float) -> float:
+	if town != null and town.has_method("deck_at"):
+		var y: float = town.call("deck_at", x, z)
+		if not is_nan(y):
+			return y
+	return super.height_at(x, z)
+
+
+## under those floors there are others (the golden way's court under its balcony), so what lifts a walker or a camera out of
+## the ground goes by the ground alone
+func _min_walker_y(x: float, z: float) -> float:
+	return super.height_at(x, z) - 2.0
+
+
+func _min_fly_y(x: float, z: float) -> float:
+	return super.height_at(x, z) + 0.8
+
+
 func site_title() -> String:
 	return "Erehwon — the Jewel of Lake Erehwon"
 
