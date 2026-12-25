@@ -1024,6 +1024,7 @@ static func _build_vehicles_loader_entry(vessel_key: String, wspec: Dictionary) 
 	if not _pack_cache.has(glb_path) or not is_instance_valid(_pack_cache[glb_path]) or _ringsea_state_cache == null:
 		var doc := GLTFDocument.new()
 		var st := GLTFState.new()
+		preload("res://krator/glb_mips.gd").want(st)
 		if doc.append_from_file(ProjectSettings.globalize_path(glb_path), st) != OK:
 			return {}
 		var sc := doc.generate_scene(st) as Node3D
@@ -1114,6 +1115,7 @@ static func _ensure_hull_entry(vessel_key: String) -> Dictionary:
 	if not _pack_cache.has(glb_path) or not is_instance_valid(_pack_cache[glb_path]):
 		var doc := GLTFDocument.new()
 		var state := GLTFState.new()
+		preload("res://krator/glb_mips.gd").want(state)
 		if doc.append_from_file(ProjectSettings.globalize_path(glb_path), state) != OK:
 			return {}
 		var sc := doc.generate_scene(state) as Node3D
@@ -1429,6 +1431,8 @@ func car_transform(si: int, k: int, t: float) -> Transform3D:
 	return Transform3D(basis, Vector3(P["x"], P["y"], P["z"]))
 
 
+const WC_AMP_EASE_S := 1.4   # seconds for a hull's moving parts to go from still to full travel
+
 static func _step_watercraft_hull(hull: Node3D, t: float, dt: float, is_moving: bool) -> void:
 	if hull == null or not is_instance_valid(hull):
 		return
@@ -1443,7 +1447,11 @@ static func _step_watercraft_hull(hull: Node3D, t: float, dt: float, is_moving: 
 		return
 	if hull.has_meta("_wc_pivots"):
 		var pivs: Array = hull.get_meta("_wc_pivots") as Array
-		var amp := 1.0 if is_moving else 0.12
+		# the travel grows and dies down over a second or so as the boat gets under way and stops; a hull's first pose has no easing
+		var want_amp := 1.0 if is_moving else 0.12
+		var amp := move_toward(float(hull.get_meta("_wc_amp", want_amp)), want_amp, maxf(dt, 0.0) / WC_AMP_EASE_S)
+		hull.set_meta("_wc_amp", amp)
+		var under := inverse_lerp(0.12, 1.0, amp)   # 0 at a stop, 1 under way
 		if hull.has_meta("row_t"):   # the long-tail ferry's oarsmen: their stroke's clock, which the oars and the figures follow
 			XaLongtailFerry.row_step(hull, maxf(dt, 0.0), is_moving)
 		for pv_v: Variant in pivs:
@@ -1461,10 +1469,12 @@ static func _step_watercraft_hull(hull: Node3D, t: float, dt: float, is_moving: 
 				if str(hull.get_meta("drive", "engine")) == "sweep":   # sculling: the sweep wagged across the wake
 					pn.rotation = Vector3(brot.x + sin(t * 1.3) * 0.05 * amp, brot.y + sin(t * 1.3) * 0.32 * amp, brot.z)
 				else:   # steering: the helmsman's slow corrections, the shaft dipped a little under way
-					pn.rotation = Vector3(brot.x + (0.04 if is_moving else 0.0), brot.y + sin(t * 0.35) * 0.10 * maxf(amp, 0.2), brot.z)
+					pn.rotation = Vector3(brot.x + 0.04 * under, brot.y + sin(t * 0.35) * 0.10 * maxf(amp, 0.2), brot.z)
 				continue
 			if nm.contains("propeller"):   # spins about the shaft: fast under way, idling at a stop
-				pn.rotation = Vector3(brot.x, brot.y, wrapf(t * (38.0 if is_moving else 7.0), -PI, PI))
+				var spin := float(pn.get_meta("_wc_spin", t * lerpf(7.0, 38.0, under))) + maxf(dt, 0.0) * lerpf(7.0, 38.0, under)
+				pn.set_meta("_wc_spin", fposmod(spin, TAU))
+				pn.rotation = Vector3(brot.x, brot.y, wrapf(spin, -PI, PI))
 				continue
 			if nm.contains("lantern"):   # a lamp hung from a boom (xa_fishing_boat.gd): swinging, more in a seaway
 				var l_amp := maxf(amp, 0.4)
@@ -1472,7 +1482,7 @@ static func _step_watercraft_hull(hull: Node3D, t: float, dt: float, is_moving: 
 				continue
 			if nm.contains("garland") or nm.contains("ribbons"):   # swaying from the bow post, streaming aft under way
 				var g_ph := t * 1.6 + float(nm.hash() % 7)
-				pn.rotation = Vector3(brot.x + sin(g_ph) * 0.07 + (0.10 if (is_moving and nm.contains("ribbons")) else 0.0), brot.y, brot.z + sin(g_ph * 0.83 + 1.1) * 0.09)
+				pn.rotation = Vector3(brot.x + sin(g_ph) * 0.07 + (0.10 * under if nm.contains("ribbons") else 0.0), brot.y, brot.z + sin(g_ph * 0.83 + 1.1) * 0.09)
 				continue
 			if nm.contains("gangway"):   # stowed along the rail under way, swung out and down to the quay at a stop, over a few seconds
 				var want := 0.0 if is_moving else 1.0
@@ -1498,8 +1508,9 @@ static func _step_watercraft_hull(hull: Node3D, t: float, dt: float, is_moving: 
 				pn.position = Vector3(bpos.x, bpos.y + sin(t * 0.55) * 0.24, bpos.z)
 				pn.rotation = Vector3(brot.x, brot.y + sin(t * 0.35) * 0.04, brot.z)
 			elif nm.contains("wheel_"):
-				if is_moving:
-					pn.rotation = Vector3(wrapf(t * 2.4, -PI, PI), brot.y, brot.z)
+				var roll := float(pn.get_meta("_wc_spin", 0.0)) + maxf(dt, 0.0) * 2.4 * under   # stops where it is and goes on from there
+				pn.set_meta("_wc_spin", fposmod(roll, TAU))
+				pn.rotation = Vector3(wrapf(brot.x + roll, -PI, PI), brot.y, brot.z)
 
 
 func set_time(t: float) -> void:

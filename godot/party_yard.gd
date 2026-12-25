@@ -547,6 +547,7 @@ static func trade_model(key: String) -> Node3D:
 		if FileAccess.file_exists(path):
 			var doc := GLTFDocument.new()
 			var st := GLTFState.new()
+			preload("res://krator/glb_mips.gd").want(st)
 			if doc.append_from_file(path, st) == OK:
 				node = doc.generate_scene(st) as Node3D
 		_trade_cache[key] = node
@@ -662,6 +663,7 @@ func _load_furniture_glb(res_path: String) -> Node3D:
 		return null
 	var doc := GLTFDocument.new()
 	var st := GLTFState.new()
+	preload("res://krator/glb_mips.gd").want(st)
 	if doc.append_from_file(abs_p, st) != OK:
 		return null
 	return doc.generate_scene(st) as Node3D

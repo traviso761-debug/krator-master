@@ -19,6 +19,11 @@ A room is in its house's own frame: origin at the plot centre on the ground, +z 
 `Basis(UP, ry)` (local (u, v) → (x + u cos + v sin, z − u sin + v cos)), the kit packs' and `XAK`'s frame. A house picks
 its layout by **FNV-1a of its id** (both engines), so a house has the same room on the page and in Godot.
 
+**A home's hearth.** The placer takes any stove or brazier for a `cottage`'s hearth, so `bake_rooms.js` keeps from homes the ones
+that neither warm nor cook for a family or that belong to a trade (`NOT_HOME`: censers, the smokehouse rack, a bakery's oven,
+forges, kilns, furnaces, beacons). `bake_rooms.js --out FILE` is a trial bake; an argument it does not know is refused.
+Re-bake after a change to the furniture or the placer: `test-rooms.js` fails until it is done.
+
 ## The set form: the Singing Gjar's chapel and chapter house
 
 `xa_temple` (the Order's chapel) and `xa_monastery` (its chapter house) are many rooms on several storeys, not one ground
@@ -62,6 +67,7 @@ runs the same `_hamletRooms` checks in its `verify.py --assert` (the owner, 2026
 
 ## Known limits
 
+- 35 of the 37 kinds get the same room from all three seeds, so two houses of a kind are furnished alike.
 - Ground storeys only, but for the set form; an upper storey is not furnished. Kinds with no room in the packs (the granaries, the wayside
   shrine, the sorting shed, the Qiblai shrine: a niche or no ground-storey door; main's hollow packs, 2026-12-07) are drawn solid as before.
 - The taverns (`xa_teahouse`, `qb_brewhouse`) get their table and counter but not their seats: the placer finds none it

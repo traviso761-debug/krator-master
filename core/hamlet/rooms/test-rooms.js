@@ -48,6 +48,11 @@ const MAY_MISS = { tavern: ['seats'] };
 /* a set's rooms the Godot catalog pack cannot furnish whole yet (README, "Owed"): the pack has no chair, and neither of its two
    shelves fits the chapter house's library */
 const SET_MAY_MISS = ['house.study: seat', 'hall.library: shelves', 'hall.library: required'];
+/* a home's three needs, by its pieces' keys (a chest with `brazier` in its name is no hearth, a censer or a smokehouse rack neither) */
+const HOME = { bed: k => /bed|bunk|kang|cot(_|$)|mat(_|$)/.test(k),
+  hearth: k => /hearth|stove|brazier|oven|cresset|galley|tea_copper|_fire(_ring)?$/.test(k) && !/chest|coffer|censer|smoke|bread_oven/.test(k),
+  container: k => /chest|coffer|box|cabinet|jar|crate|chuba|bin(_|$)|locker/.test(k) && !/smoke/.test(k) };
+const homeLacks = L => Object.keys(HOME).filter(n => !L.pieces.some(p => HOME[n](p.key)));
 const kinds = Object.keys(K), unf = [], short = [], homes = [];
 for (const k of kinds) {
   const R = D.rooms[k];
@@ -58,14 +63,15 @@ for (const k of kinds) {
     const fl = L.fails.filter(n => !(R.set && SET_MAY_MISS.includes(n)));
     if (m.length || fl.length) short.push(k + '.' + L.seed + ' ' + m.concat(fl).join('/'));
     if (R.kind === 'cottage') {
-      const has = re => L.pieces.some(p => re.test(p.role || '') || re.test(p.key));
-      if (!has(/bed|bunk|kang|cot|mat/) || !has(/hearth|stove|brazier|oven|kang|cresset/) || !has(/chest|coffer|box|cabinet|rack|jar|crate|chuba|bin/)) homes.push(k + '.' + L.seed);
+      const lacks = homeLacks(L); if (lacks.length) homes.push(k + '.' + L.seed + ' no ' + lacks.join('/'));
     }
   }
 }
 ok('every house kind is furnished: ' + kinds.length + ' kinds, three layouts each, three pieces or more (two in a room under 16 m2)', unf.length === 0 && kinds.length >= 30, kinds.some(k => !D.rooms['no_' + k]), unf.join(', '));
 ok('every layout holds its programme\'s required pieces and passes the placer\'s audit', short.length === 0, true, short.slice(0, 6).join('; '));
-ok('every home holds a bed, a hearth or stove and a container', homes.length === 0, true, homes.slice(0, 6).join(', '));
+ok('every home holds a bed, a hearth or stove and a container', homes.length === 0,
+  homeLacks({ pieces: ['qiblai_common_pilgrim_bunk_tier', 'xanadu_common_censer_stand', 'xanadu_common_smoke_rack', 'xanadu_caravan_brazier_chuba_chest'].map(key => ({ key })) }).join() === 'hearth',
+  homes.length + ' short: ' + homes.slice(0, 6).join(', '));
 const seen = new Set(kinds.map(k => D.rooms[k].layouts.map(L => L.pieces.map(p => p.key + p.x).join()).join('|')));
 ok('no two house kinds are furnished alike (' + seen.size + ' of ' + kinds.length + ')', seen.size === kinds.length, true);
 

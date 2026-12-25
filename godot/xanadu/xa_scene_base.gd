@@ -386,6 +386,7 @@ func place_runtime_glb(parent: Node3D, glb_path: String, nm: String, pos: Vector
 	else:
 		var doc := GLTFDocument.new()
 		var st := GLTFState.new()
+		preload("res://krator/glb_mips.gd").want(st)
 		if doc.append_from_file(glb_path, st) != OK:
 			return null
 		var node: Node = doc.generate_scene(st)
@@ -421,6 +422,7 @@ func place_runtime_glb_node(parent: Node3D, glb_path: String, node_name: String,
 	else:
 		var doc := GLTFDocument.new()
 		var st := GLTFState.new()
+		preload("res://krator/glb_mips.gd").want(st)
 		if doc.append_from_file(glb_path, st) != OK:
 			return null
 		var gen: Node = doc.generate_scene(st)

@@ -425,6 +425,19 @@ From the integration round (`claude/merge-1205`, 2026-12-08; reds it found on `m
   - a stray worker task at `river_rapids_test` exit;
   - `wk_plunge` is in the world frame when `plunge_local` is false.
 
+## Open after the prop audit *(2026-12-25, `claude/prop-audit-2d5508`; `docs/PROP-AUDIT-2026-12-22.md` has places and measures)*
+
+- **29 stations have parts joined to nothing** (cranes, winches, presses), and the pumpjack's rods go 43 cm below ground
+  (`locus_pumpjack_walking_beam_rig`). Fixes 4 to 10 of the report's table are all open.
+- **Portcullis gates lift only 16 cm**, so they never open; `fg_barricade_rail_portcullis_rig` still goes through its lintel.
+- **Machines built but never run**: Battered Port's cliff hoists (`bp_sim_layer.gd` `hoist_cradles()` has no caller), rigs loaded as plain meshes in
+  `er_works.gd` and `qb_city.gd`, and the fixed windmills in Skywatch and Oidong.
+- **35 of the 37 village house kinds have one room for all three seeds** (`core/hamlet/rooms/README.md`, known limits).
+- **The crude yak is still drawn** wherever `xa_fauna.gd` is used without `use_rigs`: for example Oidong High Rift and Opal Valley.
+- **`yuni_court_brass_washstand`'s mirror is an empty frame** (`kits/catalog/krator-master-furniture-yuni.js:1205`).
+- **Three pages carry the old village rooms**: Longsong, oidong-highrift, xanadu-oidong-highrift.
+- **Runtime loaders without mipmaps**: fauna, characters, building kits and town LODs were left out on purpose; check graphics memory before adding any.
+
 ## Ride along with the next Godot refresh build
 
 **The Godot refresh build** (the owner, 2026-12-14: the HTML pages are retired, and the final all-builds rebuild of every

@@ -4837,12 +4837,15 @@
         "kits/fauna/tex"
       ],
       "blurb": "Krator wildlife, domesticated stock, and Beast-Rider mounts across 18 ecological & cultural groups: salamanders, staghorn beetles, flyers, hyperjungle & abyssal megafauna, camels, cattle, and pack beasts.",
+      "shards": [
+        "fauna.glb"
+      ],
       "repairedPieces": 0,
       "repairedStrutsTotal": 0,
       "pieceCount": 215,
       "protoCount": 215,
       "totalTris": 1130587,
-      "bytes": 0,
+      "bytes": 157734204,
       "cultures": [
         "abyss",
         "ash",
@@ -13513,12 +13516,19 @@
         "kits/catalog/tex"
       ],
       "blurb": "Curated cross-cultural showcase of Krator placeable props: trade workstations, weapon racks & armor stands, market barrels/crates/provisions, biome fruits, and court furniture, samovars, lanterns & tapestries.",
+      "shards": [
+        "catalog-props.glb",
+        "catalog-props-1.glb",
+        "catalog-props-2.glb",
+        "catalog-props-3.glb",
+        "catalog-props-4.glb"
+      ],
       "repairedPieces": 897,
       "repairedStrutsTotal": 2393,
       "pieceCount": 4249,
       "protoCount": 4249,
       "totalTris": 5319712,
-      "bytes": 0,
+      "bytes": 267833940,
       "cultures": [
         "ancient",
         "ancients-salvage",
