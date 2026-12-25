@@ -6,12 +6,14 @@ extends RefCounted
 ## step, a turn of near half a circle went now round one way, now round the other.) On the way:
 ##
 ##   the feet     go straight from where they lay to where the clip has them, the knees round the line from hip to foot
-##   the hands    go with their joints, and are lifted where that leads through the ground
+##   the hands    go with their joints, and are lifted where that leads through the ground (one that lay in it, on a hilt,
+##                comes out of it on the way: lifted at once it jumped by 11 cm)
 ##   the elbows   round the line from shoulder to hand, however suddenly the pose has them on its other side
 ##
 ## Until the clip begins it is `held` as it lay, wherever its host stands its node.
 
 const CHEST_DOWN := {"ual_get_up": 0.5}  # a get-up begins on the back; one who lies on the face joins it from here on
+const LEFT_FREE := {"ual_get_up": 0.9, "get_up": 1.6}  # ... leaning on the left hand, which is free for a weapon's haft from here on (KCharFigure._left_free)
 const UP_S := 0.45                       # seconds it takes
 const HAND_OVER := 0.04                  # metres a wrist stays over the ground
 const FLIP := 0.35                       # radians an elbow goes round in a step at most
@@ -32,7 +34,8 @@ var _ways := PackedVector3Array()        # ... joint by joint,
 var _turns: Array[Quaternion] = []
 var _feet := []                          # ... of each foot [its way, its turn],
 var _knees := []                         # ... each knee as it lay (_bend) and the angle it is at round its leg's line,
-var _elbows := []                        # ... each elbow as it was in the last step (_bend) and how far it is off the pose's
+var _elbows := []                        # ... each elbow as it was in the last step (_bend) and how far it is off the pose's,
+var _under := PackedFloat32Array()       # ... and how much higher than it lay each hand should have been
 
 
 func _init(fig: KCharFigure) -> void:
@@ -107,8 +110,9 @@ func step(fig: KCharFigure, dt: float) -> bool:
 				fig._shifted.append([b, p, sk.get_bone_pose_position(b)])
 	for i in LEGS.size():
 		_leg(fig, i, k, was_feet[i], was_knees[i])
+	lift(fig)
 	for i in ARMS.size():
-		_arm(fig, i, left / had)
+		_elbow(fig, i, left / had)
 	return true
 
 
@@ -124,6 +128,7 @@ func _from_there(fig: KCharFigure) -> void:
 	_feet.clear()
 	_knees.clear()
 	_elbows.clear()
+	_under.clear()
 	for leg: Array in LEGS:
 		var g := fig._gp(sk.find_bone(leg[2]))
 		var lay: Transform3D = _on[sk.find_bone(leg[2])]
@@ -131,6 +136,7 @@ func _from_there(fig: KCharFigure) -> void:
 		_knees.append(_bend_of(sk, leg) + [NAN])
 	for arm: Array in ARMS:
 		_elbows.append(_bend_of(sk, arm) + [0.0])
+		_under.append(maxf(_in_ground(fig, (_on[sk.find_bone(arm[2])] as Transform3D).origin), 0.0))
 
 
 func _bend_of(sk: Skeleton3D, limb: Array) -> Array:
@@ -166,19 +172,28 @@ func _leg(fig: KCharFigure, i: int, k: float, g: Transform3D, knee: Array) -> vo
 		Quaternion.IDENTITY.slerp(_feet[i][1], k) * g.basis.get_rotation_quaternion(), by.rotated(ax, way), 1.0)
 
 
-func _arm(fig: KCharFigure, i: int, stays: float) -> void:
+## the hands over the ground
+func lift(fig: KCharFigure) -> void:
+	if held:
+		return
+	var sk := fig.skeleton
+	var k := smoothstep(0.0, 1.0, left)
+	for i in ARMS.size():
+		var hand := sk.find_bone(ARMS[i][2])
+		var g := fig._gp(hand)
+		var up := _in_ground(fig, g.origin) - _under[i] * k
+		if up > 0.0:
+			fig._reach_arm(sk.find_bone(ARMS[i][0]), sk.find_bone(ARMS[i][1]), hand, g.origin + Vector3(0.0, up, 0.0), g.basis.get_rotation_quaternion())
+
+
+func _elbow(fig: KCharFigure, i: int, stays: float) -> void:
 	var sk := fig.skeleton
 	var top := sk.find_bone(ARMS[i][0])
-	var mid := sk.find_bone(ARMS[i][1])
 	var hand := sk.find_bone(ARMS[i][2])
 	var g := fig._gp(hand)
-	var q := g.basis.get_rotation_quaternion()
-	var under := _floor(fig, g.origin) + HAND_OVER / fig.size - g.origin.y
-	if under > 0.0:
-		fig._reach_arm(top, mid, hand, g.origin + Vector3(0.0, under, 0.0), q)
 	# (an arm folded, or its hand lifted to where the elbow is, bends to one side now and to the other in the next step:
 	# such a turn is taken over what is left of the way)
-	var now := _bend(fig._gp(top).origin, fig._gp(mid).origin, fig._gp(hand).origin)
+	var now := _bend(fig._gp(top).origin, fig._gp(sk.find_bone(ARMS[i][1])).origin, g.origin)
 	var ax: Vector3 = now[0]
 	var by: Vector3 = now[1]
 	if by.length_squared() < 1e-8:
@@ -195,7 +210,12 @@ func _arm(fig: KCharFigure, i: int, stays: float) -> void:
 	_elbows[i] = [ax, by, off]
 	if absf(off) > 1e-3:
 		fig._turn(top, Quaternion(ax, off))
-		sk.set_bone_pose_rotation(hand, (fig._gp(sk.get_bone_parent(hand)).basis.get_rotation_quaternion().inverse() * q).normalized())
+		sk.set_bone_pose_rotation(hand, (fig._gp(sk.get_bone_parent(hand)).basis.get_rotation_quaternion().inverse() * g.basis.get_rotation_quaternion()).normalized())
+
+
+## how much higher a wrist there should be
+static func _in_ground(fig: KCharFigure, p: Vector3) -> float:
+	return _floor(fig, p) + HAND_OVER / fig.size - p.y
 
 
 ## the height of the ground there, in the skeleton's space

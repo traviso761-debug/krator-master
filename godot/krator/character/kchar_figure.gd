@@ -1368,6 +1368,11 @@ var _seen := ""                         # the clip the last step with a grip had
 var _seen_at := -1.0                    # ... NAN: it has been laid down at once since (stay_at_end)
 const MOVE := 0.45
 const TWIST := 0.5                      # the share of the hand's twist about the forearm the forearm takes (_untwist)
+const ONTO_S := 0.35                    # seconds the left hand takes from the ground onto the haft as one gets up (_onto)
+const ROLL := 10.0                      # radians a second it rolls round the haft at most, on that way
+var _onto := 1.0                        # how far it is onto the haft (0..1): one who gets up leans on it first (_left_free)
+var _onto_turn := Quaternion.IDENTITY   # ... on its way there: its turn off the hold's, as it was in the last step,
+var _onto_roll := NAN                   # ... and its roll round the haft (NAN: as the forearm has it)
 var _h_ax := Vector3.ZERO                # the left hand's axis (wrist to knuckles) in its grip frame (_two_hands)
 
 
@@ -2108,6 +2113,8 @@ func _after_clip(dt: float) -> void:
 	_body_fix()
 	for b: int in as_it_lies:
 		skeleton.set_bone_pose_rotation(b, skeleton.get_bone_pose_rotation(b).slerp(as_it_lies[b], down))
+	if _rise != null:
+		_rise.lift(self)                 # (an arm pushed out of the body: the hand went into the ground)
 	_hold_seat()
 	_toes_flat()
 	_grip(dt)
@@ -2420,7 +2427,7 @@ func _grip(dt: float) -> void:
 		if side.length() > 1 and _holders.has(side):
 			_holders[side].visible = four_arms
 		var id = held[side]
-		if id == null and side == "L" and _support().size() > 0:
+		if id == null and side == "L" and _support().size() > 0 and _onto > 0.3:      # (nearly there as it closes)
 			id = held["R"]
 		var curl = null
 		# an empty hand closes into a fist where the clip says so (clips.json fist), as in grip() in 50-figure.js
@@ -2524,6 +2531,7 @@ func _turn(b: int, q: Quaternion) -> void:
 # keeps the hands too far apart eases the arms back to its own pose.
 # The page's hand takes its place on the haft afresh each frame. This one keeps to the side of the right hand it was on,
 # and goes to the other over OVER seconds, off the haft and round the right hand (dt < 0: at once, nothing remembered)
+# One who gets up leans on it first, and it comes onto the haft from there in ONTO_S (_left_free, _onto_haft)
 func _two_hands(dt: float) -> void:
 	if _afresh:                          # (this step's hold is put in place at once, a still's too: _grip)
 		dt = -1.0
@@ -2536,7 +2544,7 @@ func _two_hands(dt: float) -> void:
 	# a clip with two_when holds with both hands only in those spans (eased over 0.25 s): Pistol quick draw
 	var info := _clip_info()
 	var w2 := _span_weight(info["two_when"], 0.25, player.current_animation_position, player.current_animation_length) if info.has("two_when") else 1.0
-	if w2 <= 0.0:
+	if w2 <= 0.0 or _onto <= 0.0:        # (as one gets up it leans on the ground)
 		_two_way = NAN
 		return
 	var h: Dictionary = skel["hands"]["L"]
@@ -2619,8 +2627,10 @@ func _two_hands(dt: float) -> void:
 	if Z.length_squared() < 1e-8:
 		Z = R.basis.z
 	Z = Z.normalized()
-	var X := Y.cross(Z)
-	var target := Transform3D(Basis(X, Y, Z), P) * gl.affine_inverse()
+	var on := Transform3D(Basis(Y.cross(Z), Y, Z), P)
+	if _onto < 1.0 or not is_nan(_onto_roll):
+		on = _onto_haft(on, M, R.basis.x, dt)
+	var target := on * gl.affine_inverse()
 	var W := target.origin
 	var qa := target.basis.get_rotation_quaternion()
 	var dW := W.distance_to(S)
@@ -2663,7 +2673,7 @@ func _two_hands(dt: float) -> void:
 	if dW > l1 + l2 - 0.01 and cj:
 		var rh3: int = int(r_arm[2])
 		_elbow_down(int(r_arm[0]), int(r_arm[1]), rh3, _gp(rh3).basis.get_rotation_quaternion(), true)
-	_untwist(fore, hand, qa)
+	_untwist(fore, hand, qa, smoothstep(0.0, 1.0, _onto))
 	reach = _gp(hand).origin.distance_to(W)
 	var want := clampf((0.16 - reach) / 0.1, 0.0, 1.0)
 	_hold2 = want if dt < 0.0 else _hold2 + clampf(want - _hold2, -dt * 4.0, dt * 4.0)
@@ -2673,9 +2683,32 @@ func _two_hands(dt: float) -> void:
 			skeleton.set_bone_pose_rotation(int(all[k]), _saved[k].slerp(skeleton.get_bone_pose_rotation(int(all[k])), hw))
 
 
+# as one gets up, the left grip on its way from where the clip has it (M) into the hold (on: its Y along the haft). palm: the
+# side the right one faces
+func _onto_haft(on: Transform3D, M: Transform3D, palm: Vector3, dt: float) -> Transform3D:
+	# a forearm nearly along the haft has no nearest roll to speak of: that went round by as much as 113 degrees in the step
+	# the hand arrived in, and is followed little by little until it is caught up with
+	var Y := on.basis.y
+	var side := (palm - Y * palm.dot(Y)).normalized()
+	var roll := side.signed_angle_to(on.basis.z, Y)
+	_onto_roll = roll if is_nan(_onto_roll) else rotate_toward(_onto_roll, roll, maxf(dt, 0.0) * ROLL)
+	var Z := side.rotated(Y, _onto_roll)
+	on.basis = Basis(Y.cross(Z), Y, Z)
+	if _onto >= 1.0:
+		if absf(angle_difference(_onto_roll, roll)) < 1e-4:
+			_onto_roll = NAN
+		return on
+	# the way round it began with: near half a turn the shorter one is now this, now that
+	var there := smoothstep(0.0, 1.0, _onto)
+	var q := on.basis.get_rotation_quaternion()
+	var turn := (M.basis.get_rotation_quaternion() * q.inverse()).normalized()
+	_onto_turn = turn if turn.dot(_onto_turn) >= 0.0 else -turn
+	return Transform3D(Basis(Quaternion.IDENTITY.slerpni(_onto_turn, 1.0 - there) * q), M.origin.lerp(on.origin, there))
+
+
 # twin of untwist: the forearm takes TWIST of the hand's turn about the forearm's line away from its rest turn on it, and
-# the hand keeps its turn q (skeleton space)
-func _untwist(fore: int, hand: int, q: Quaternion) -> void:
+# the hand keeps its turn q (skeleton space). share: of that, for a hand still on its way onto the haft
+func _untwist(fore: int, hand: int, q: Quaternion, share := 1.0) -> void:
 	var J: Array = skel["joints"]
 	var qg := q * (_gp(fore).basis.get_rotation_quaternion() * KChar._q(J[hand]["r"])).inverse()
 	var fl := (_gp(hand).origin - _gp(fore).origin).normalized()
@@ -2684,7 +2717,7 @@ func _untwist(fore: int, hand: int, q: Quaternion) -> void:
 		ang -= TAU
 	elif ang < -PI:
 		ang += TAU
-	_turn(fore, Quaternion(fl, ang * TWIST))
+	_turn(fore, Quaternion(fl, ang * TWIST * share))
 	var par := skeleton.get_bone_parent(hand)
 	skeleton.set_bone_pose_rotation(hand, (_gp(par).basis.get_rotation_quaternion().inverse() * q).normalized())
 
@@ -2793,6 +2826,16 @@ func _clip_info() -> Dictionary:
 	return clip_data.get(_clip, {}) if _clip != "" else {}
 
 
+## how much of the left hand the clip leaves for the haft (0..1). One who gets up has it on the ground: put on the haft from the
+## first step on, it jumped by as much as 80 cm, and the arm went after the weapon through the ground and the other arm
+func _left_free() -> float:
+	if _rise != null:
+		return 0.0
+	if not KCharRise.LEFT_FREE.has(_clip) or not player.is_animation_active():
+		return 1.0
+	return clampf((player.current_animation_position - float(KCharRise.LEFT_FREE[_clip])) / ONTO_S, 0.0, 1.0)
+
+
 # twin of leadLeft and slide in 50-figure.js: a clip with lead_left takes a prop with a one-point support the other
 # way round (the prop slides half the support's offset up through the right hand; the left hand holds above it). It goes
 # over into that hold in LEAD_IN seconds and back out of it in LEAD_OUT (the page's in one step), the left hand round the right one
@@ -2804,6 +2847,12 @@ func _lead_left() -> bool:
 func _slide(dt: float) -> void:
 	var to := 1.0 if _lead_left() else 0.0
 	_lead = to if dt < 0.0 or _afresh else move_toward(_lead, to, dt / (LEAD_IN if to > 0.0 else LEAD_OUT))
+	# (one who lay holding on has the hold in the pose it lay in, and lets go of it with that)
+	var free := _left_free()
+	_onto = free if dt < 0.0 or _afresh or _rise != null else move_toward(_onto, free, dt / ONTO_S)
+	if dt < 0.0 or _afresh or _onto <= 0.0:
+		_onto_turn = Quaternion.IDENTITY
+		_onto_roll = NAN
 	_afresh = dt < 0.0
 	if not _holders.has("R") or _holders["R"].get_child_count() == 0:
 		return
