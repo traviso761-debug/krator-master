@@ -16,8 +16,8 @@ extends SceneTree
 ## who he beat to lie until his attendants come. On a third the arena calls time, and all of them are to stop and walk out. And one bout is
 ## watched from its set coming in to the floor struck after it: whoever and whatever passes a gate is to find its bars drawn up, and who has
 ## fallen to be dragged from where he lies to behind the screen. Last, all the sets are hauled in and out by the gates as they are drawn.
-## Needs the man's pieces (data/characters/pieces/mpfb_male), the gate's rig and the sets' glbs; the pit wall's own gates are only drawn where the
-## post-apoc kit's pack is (data/kits). PASS or FAIL per check; any FAIL exits 1.
+## Needs the man's pieces (data/characters/pieces/mpfb_male), the gate's rig and the sets' glbs; the pit wall's own gates, and what the building
+## might leave lying on the sand, are only seen where the post-apoc kit's pack is (data/kits). PASS or FAIL per check; any FAIL exits 1.
 const PartyCombat := preload("res://krator/party/kparty_combat.gd")
 const Arena := preload("res://thunderdome_arena.gd")
 const BOUTS := 24
@@ -27,6 +27,7 @@ const DOWN_M := 0.12             # a gate's bars are down when their points are 
 
 var plan := KArenaPlan.new()
 var spawner := KratorCaravanSpawner.new()
+var errors := preload("res://tests/arena/arena_errors.gd").new()
 var pool := {}                   # figures of each kind that no bout has now
 var far := 0.0                   # the furthest from the middle that anyone has stood
 var bad := 0
@@ -613,6 +614,11 @@ func fits() -> void:
 			went.values().map(func(b: AABB) -> float: return b.end.y).max(), "" if bad_ones.is_empty() else "; not these: %s" % str(bad_ones)])
 	ok("... nor of their bars, drawn up", under > 0.0 and under < INF, "%.2f m under them at the least" % under)
 	ok("... and is drawn as it is, not in its collision boxes", boxed.is_empty(), "%d of %d kinds are" % [boxed.size(), KArenaPlan.PIECES.size()])
+	if show.arena_root != null:
+		const SAND := AABB(Vector3(-7.6, 0.06, -7.6), Vector3(15.2, 3.4, 15.2))
+		var by := drawn(show.arena_root, SAND)
+		var lying := range(0, by.size(), 3).filter(func(t: int) -> bool: return enters(by.slice(t, t + 3), SAND))
+		ok("... and finds nothing of the building's lying on the sand", lying.is_empty(), "%d triangles" % lying.size())
 	# (the model's own opening is 1.5 m wide)
 	var own := {}
 	for g: String in ["E", "W"]:
@@ -628,6 +634,7 @@ func fits() -> void:
 
 
 func _initialize() -> void:
+	OS.add_logger(errors)
 	if not FileAccess.file_exists("res://data/characters/pieces/mpfb_male/base.glb"):
 		print("FAIL  the man's pieces are in this checkout (data/characters/pieces/mpfb_male)")
 		quit(1)
@@ -657,6 +664,7 @@ func _run() -> void:
 		await fits()
 	ok("nobody leaves the pit", far <= KArenaPlan.PIT_R, "%.1f m from the middle at the most; the wall is at %.1f m" % [far, KArenaPlan.PIT_R])
 	ok("every part of this ran to its end", ended == parts, "%d of %d" % [ended, parts])
+	ok("nothing of the arena's own made a script error on the way", errors.seen.is_empty(), "; ".join(errors.seen.keys()))
 	for kind: String in pool:
 		for fig: Node in pool[kind]:
 			fig.free()

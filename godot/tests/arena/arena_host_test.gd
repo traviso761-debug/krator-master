@@ -19,6 +19,7 @@ const Plan := preload("res://arena/arena_plan.gd")
 const PARTS := ["toolbar", "pick", "man", "blows", "yields", "beast", "fall"]
 const DT := 1.0 / 30.0
 
+var errors := preload("res://tests/arena/arena_errors.gd").new()
 var fails := 0
 var passes := 0
 var arena: Node3D = null
@@ -37,6 +38,7 @@ func ok(name: String, good: bool, detail: String = "") -> void:
 
 
 func _initialize() -> void:
+	OS.add_logger(errors)
 	var args := OS.get_cmdline_user_args()
 	if not args.has("--scene"):
 		_calls()
@@ -47,6 +49,7 @@ func _initialize() -> void:
 
 
 func _done() -> void:
+	ok("nothing of the arena's own made a script error on the way", errors.seen.is_empty(), "; ".join(errors.seen.keys()))
 	print("SUMMARY arena_host passes=%d fails=%d" % [passes, fails])
 	quit(1 if fails > 0 else 0)
 

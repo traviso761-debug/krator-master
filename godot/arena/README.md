@@ -17,7 +17,8 @@ own; putting it in a town is the owner's choice.
 | `krator/sim/town/ktown_walk.gd` | the shared walk graph (RECONCILE step 5, the recon-walk session's file, taken as it stood: on a merge take theirs) |
 | `tests/arena/thunderdome_timetable_test.gd` | headless: the timetable, the floor's wait for whoever is still walking out, the stage swaps, every sledge's way in and out past everything else that stands, walks or lies there, the pit's edge round each set, the crowd's walk and the sight lines; `'--' --scene` also runs the scene's director for a session |
 | `tests/arena/arena_host_test.gd` | headless: a card called at any point of the show; `'--' --scene` plays the scene by its keys and its mouse |
-| `tests/arena/arena_cards_test.gd` | headless: the eight cards fought out on the combat engine, 24 of the scene's own bouts of each: every card comes out near its odds ("The odds", below), the bouts end, and nobody leaves the pit, not even one who breaks and runs; the terms they are fought on; that a winner walks out of the pit on his own feet, however he bled, before anyone comes in by the gates; that a bout called on time is over; that whoever and whatever passes a gate finds its bars drawn up; and that every piece of every set goes through the gates, as they are drawn, without touching them. `-- --rest` leaves out the 24 bouts of each. Needs the git-ignored `data/characters/pieces/mpfb_male` |
+| `tests/arena/arena_cards_test.gd` | headless: the eight cards fought out on the combat engine, 24 of the scene's own bouts of each: every card comes out near its odds ("The odds", below), the bouts end, and nobody leaves the pit, not even one who breaks and runs; the terms they are fought on; that a winner walks out of the pit on his own feet, however he bled, before anyone comes in by the gates; that a bout called on time is over; that whoever and whatever passes a gate finds its bars drawn up; that every piece of every set goes through the gates, as they are drawn, without touching them; and that nothing of the building's lies on the sand. `-- --rest` leaves out the 24 bouts of each. Needs the git-ignored `data/characters/pieces/mpfb_male` |
+| `tests/arena/arena_errors.gd` | what these three ask at their end: did one of the arena's own scripts make a script error on the way? It stops only the function it is in, and every check may pass all the same |
 
 ## Run
 
@@ -231,14 +232,15 @@ many of them more than 0.1 m:
 
 What still does not fit:
 
-- Where three or more fell in one heap, those who come for one may stand in another (in 6 of 24 such heaps that were tried).
-- With five or six on the sand it is crowded. In 1 of 18 such floors a crew went half a metre into one of them on its way to its piece.
-- Four of the building's loose tyres lie on the sand, 6 to 7 m from the middle. The crews, their sledges and the fighters go through them.
+- Where three or more fell in one heap, those who come for one may stand in another (in 5 of 24 such heaps that were tried).
+- With five or six on the sand it is crowded: in 18 such floors somebody on his way went up to 0.35 m into one of them, or into a crew.
+- One who lies in a gate's mouth leaves no room beside him, and whoever comes in by that gate walks over him. In 96 bouts (12 of each
+  card) nobody fell there.
 
-**Tested** (`thunderdome_timetable_test.gd`): every kind of piece is hauled in, and out past none, two, three and six who lie there. Nobody
-and nothing goes through a piece or anybody on his feet, touches a gate, its leaf or the wall, or jumps. By one who lies there a brush is let
-pass, 0.45 m at the most, and 0.15 m where two fell side by side. Hauls with a fault in them are caught. In `arena_cards_test.gd`, whoever
-walks out after a bout keeps clear of the crews that come in.
+**Tested** (`thunderdome_timetable_test.gd`): every kind of piece is hauled in, and out past none, two, three and six who lie there, past two
+side by side and past one in a gate's mouth. Nobody and nothing goes through a piece or anybody on his feet, touches a gate, its leaf or the
+wall, or jumps. By those who lie there a brush is let pass, 0.45 m at the most, and 0.15 m where two fell side by side. Hauls with a fault in
+them are caught. In `arena_cards_test.gd`, whoever walks out after a bout keeps clear of the crews that come in.
 
 ## The seats
 
@@ -271,7 +273,8 @@ surface families (`city.protos`, `fam == "chain"`) and draws them with `arena/ch
 world metres, double-sided, the wires antialiased near and at their true density far off (an ordered screen dither), so
 the cage is see-through from the floor, the seats and the box, and a fine screen from far off. The kit's pit discs come
 out of the pack a dark green ground; they are cut with the stands and the scene lays the kit's sand (0xd8c088) in their
-place, flush with the floor.
+place, flush with the floor. The four loose tyres the kit has lying on them are cut as well: until 2026-12-25 the upper half of
+each lay on the sand, 6 to 7 m from the middle, and the fighters, the crews and their sledges went through it.
 
 ## The pit holds its fighters
 

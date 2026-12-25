@@ -1008,7 +1008,9 @@ const DRAG_OFF := 0.4             # the attendants' distance from him, or from a
 const SCRAPE := 0.16              # his far end is put aside by no more than this at a step, where the wall or a post is in its way
 const HANDS_FREE := 0.8           # and to each side, from the middle of the two
 const STAND_FREE := 1.45          # from those who wait by their piece to whoever goes by
-const TIGHT := 0.55               # ... and so much less than either where there is no other way
+const TIGHT := 0.55               # ... and so much less than either where the other way is much longer
+const BY := 6.0                   # (a step so near costs them as much as so many elsewhere ...
+const OVER := 60.0                # ... and one nearer still, which they take only if there is no other)
 const DOOR_X := 12.0              # between the wall and the corridor: whoever is past here is out of the pit
 const PAIR_FREE := 1.7            # and from one pair to another
 const WAY_DS := 0.1
@@ -1090,8 +1092,8 @@ func haul(s: Dictionary, out: bool) -> Dictionary:
 		"push": at.size() if out else at.size() - int(bent / WAY_DS * 0.6)}
 
 
-## the sand as those who set and strike the floor walk it, in squares: shut by a set's pieces and the wall (`open`: its `edge_of`), and
-## by the fallen
+## the sand as those who set and strike the floor walk it, in squares: shut by a set's pieces and the wall (`open`: its `edge_of`). By the
+## fallen it is not, for one of them may lie in a gate's mouth, but costly
 func _floor(open: PackedFloat32Array) -> AStarGrid2D:
 	var grid := AStarGrid2D.new()
 	var n := int(PIT_R / SQUARE)
@@ -1109,22 +1111,20 @@ func _floor(open: PackedFloat32Array) -> AStarGrid2D:
 				grid.set_point_solid(Vector2i(x, y))
 	for d: Dictionary in fallen:
 		for k in range(-4, 5):
-			_shut(grid, _on_him(d, k * 0.25), float(d["wide"]) + HANDS_FREE)
+			_round(grid, _on_him(d, k * 0.25), float(d["wide"]) + HANDS_FREE)
 	return grid
 
 
-## ... and by this, so far round it (the outermost of it only if there is another way)
-static func _shut(grid: AStarGrid2D, o: Vector2, r: float) -> void:
+## ... and so far round this
+static func _round(grid: AStarGrid2D, o: Vector2, r: float) -> void:
 	var n := grid.region.end.x - 1
 	var m := int(r / SQUARE) + 1
 	var id := Vector2i(((o - grid.offset) / SQUARE).round())
 	for x in range(maxi(id.x - m, -n), mini(id.x + m, n) + 1):
 		for y in range(maxi(id.y - m, -n), mini(id.y + m, n) + 1):
 			var far := grid.get_point_position(Vector2i(x, y)).distance_to(o)
-			if far < r - TIGHT:
-				grid.set_point_solid(Vector2i(x, y))
-			elif far < r:
-				grid.set_point_weight_scale(Vector2i(x, y), 6.0)
+			if far < r:
+				grid.set_point_weight_scale(Vector2i(x, y), maxf(grid.get_point_weight_scale(Vector2i(x, y)), BY if far > r - TIGHT else OVER))
 
 
 ## how they walk from behind the screen to a place on the sand (the last of it from `past` that place): in by a gate, and by the shortest
@@ -1132,16 +1132,15 @@ static func _shut(grid: AStarGrid2D, o: Vector2, r: float) -> void:
 func hands_road(g: String, to: Vector2, ground: AStarGrid2D, stands: Array = [], past: Vector2 = Vector2.ZERO) -> Array:
 	var sx := 1 if g == "E" else -1
 	var half := ground.region.end.x - 1
-	var pit: PackedVector2Array
-	# (or from another side of it, where that is shut: the way to a shut square ends at the open one nearest to it, be that across somebody)
-	for turn: float in [0.0, 0.5, -0.5, 1.0, -1.0, 1.5, -1.5]:
-		var id := Vector2i(((to + past.rotated(turn) - ground.offset) / SQUARE).round()).clamp(Vector2i(-half, -half), Vector2i(half, half))
-		var way := ground.get_point_path(Vector2i(half * sx, 0), id, true)
-		var there := way[-1] == ground.get_point_position(id)
-		if there or turn == 0.0:
-			pit = way
-		if there:
-			break
+	var square := func(p: Vector2) -> Vector2i: return Vector2i(((p - ground.offset) / SQUARE).round()).clamp(Vector2i(-half, -half), Vector2i(half, half))
+	var over := func(id: Vector2i) -> bool: return ground.get_point_weight_scale(id) >= OVER
+	# (or from another side of it, where somebody else is in the way there; and straight to it, if they must go over somebody all the same)
+	var sides := [0.0, 0.5, -0.5, 1.0, -1.0, 1.5, -1.5].map(func(turn: float) -> Vector2i: return square.call(to + past.rotated(turn)))
+	var open := sides.filter(func(id: Vector2i) -> bool: return not over.call(id) and not ground.is_point_solid(id))
+	var way := ground.get_id_path(Vector2i(half * sx, 0), sides[0] if open.is_empty() else open[0], true)
+	if way.any(over):
+		way = ground.get_id_path(Vector2i(half * sx, 0), square.call(to), true)
+	var pit := PackedVector2Array(way.map(func(id: Vector2i) -> Vector2: return ground.get_point_position(id)))
 	pit.append(to)
 	for pass_ in range(6):
 		for i in range(1, pit.size() - 1):
@@ -1151,7 +1150,7 @@ func hands_road(g: String, to: Vector2, ground: AStarGrid2D, stands: Array = [],
 
 
 ## a place on the sand, or the nearest to it where two can walk clear of the fallen and of those who stand; but by where they go (`to`),
-## as near to them as that is
+## as near to them as that is, and no nearer to the wall and a gate's posts than they can go
 func _off_them(p: Vector2, to: Vector2, stands: Array) -> Vector2:
 	for d: Dictionary in fallen:
 		var free := float(d["wide"]) + HANDS_FREE
@@ -1159,7 +1158,8 @@ func _off_them(p: Vector2, to: Vector2, stands: Array) -> Vector2:
 			p = _off(p, _by_him(d, p), minf(free, to.distance_to(_by_him(d, to)) + p.distance_to(to)))
 	for q: Vector2 in stands:
 		p = _off(p, q, minf(STAND_FREE, to.distance_to(q) + p.distance_to(to)))
-	return p
+	var held := hold(Vector3(p.x, 0, p.y), HANDS_FREE, true)
+	return Vector2(held.x, held.z)
 
 
 static func _off(p: Vector2, o: Vector2, r: float) -> Vector2:
@@ -1277,7 +1277,7 @@ func order_out(spots: Array, at: float) -> void:
 	for s: Dictionary in spots:
 		var other := "W" if String(s["gate"]) == "E" else "E"
 		(stands[other] as Array).append(s["way"]["stand"])
-		_shut(ground[other], s["way"]["stand"], STAND_FREE)
+		_round(ground[other], s["way"]["stand"], STAND_FREE)
 	var file := {"E": [], "W": []}                          # those who walk in, one pair after another
 	for g: String in ["E", "W"]:
 		var line := _in_order(spots, g, true)
@@ -1287,7 +1287,7 @@ func order_out(spots: Array, at: float) -> void:
 			_send(s, s["way"], (s["way"]["hands"] as PackedVector2Array)[0], hands_road(g, stand, ground[g], stands[g]))
 			s["t0"] = at + _next_in(file[g], s["road"]) * pace
 			(stands[g] as Array).append(stand)              # ... and those of its own who went before
-			_shut(ground[g], stand, STAND_FREE)
+			_round(ground[g], stand, STAND_FREE)
 	var clear := {"pit": 0.0, "E": 0.0, "W": 0.0}
 	for g: String in ["E", "W"]:
 		_drag(g, at, file[g], clear, spots)
@@ -1479,6 +1479,7 @@ func drag_at(d: Dictionary) -> Dictionary:
 	var way: Array = d["way"]
 	var L := float(d["len"])
 	var by := float(d["by"])
+	var came := _road_yaw(way, minf(f * WALK_MPS, L - 3.0))
 	var form := _abreast(by, _road_yaw(way, L - 3.0))        # one on each side of him
 	var e := (clock - float(d["t1"])) / pace
 	if e < 0.0:
@@ -1487,7 +1488,7 @@ func drag_at(d: Dictionary) -> Dictionary:
 		var at: Vector3 = along(way, w)[0]
 		var yaw := _road_yaw(way, w)
 		var u := smoothstep(-HOLD_S, 0.0, e) if w == L else 0.0
-		got["hands"] = _pair(Vector2(at.x, at.z), yaw + PI * u, lerp_angle(yaw, form, smoothstep(L - 3.0, L, w)), "walk" if w < L else "idle")
+		got["hands"] = _pair(Vector2(at.x, at.z), yaw + PI * u, lerp_angle(came, form, smoothstep(L - 3.0, L, w)), "walk" if w < L else "idle")
 		return got
 	var tail: PackedVector2Array = d["tail"]
 	var s := e * HAUL_MPS
@@ -1687,11 +1688,13 @@ static func _road_yaw(road: Array, d: float) -> float:
 	return atan2(go.x, go.z)
 
 
-## two hands abreast of a line that goes the way of `form`
+## two hands abreast of a line that goes the way of `form`, neither of them in the pit's wall
 static func _pair(p: Vector2, yaw: float, form: float, clip: String) -> Array:
 	var apart := lerpf(ABREAST, CLOSE, smoothstep(23.0, 24.4, absf(p.x)))
 	return [-1.0, 1.0].map(func(sg: float) -> Dictionary:
 		var q := p + Vector2(cos(form), -sin(form)) * (apart * sg)
+		if absf(q.x) < float(PIT_GATE[0]) and absf(q.y - GATE_Z) > PIT_GATE_IN - BODY_HALF:
+			q = q.limit_length(WALL_IN - BODY_HALF)
 		return {"pos": Vector3(q.x, 0, q.y), "yaw": wrapf(yaw, -PI, PI), "clip": clip, "moving": clip != "idle"})
 
 

@@ -21,6 +21,7 @@ extends SceneTree
 
 const Plan := preload("res://arena/arena_plan.gd")
 
+var errors := preload("res://tests/arena/arena_errors.gd").new()
 var fails := 0
 var passes := 0
 var with_scene := false
@@ -39,6 +40,7 @@ func ok(name: String, good: bool, detail: String = "") -> void:
 
 
 func _initialize() -> void:
+	OS.add_logger(errors)
 	with_scene = OS.get_cmdline_user_args().has("--scene")
 	_plan_checks()
 	if not with_scene:
@@ -51,6 +53,7 @@ func _initialize() -> void:
 
 
 func _done() -> void:
+	ok("nothing of the arena's own made a script error on the way", errors.seen.is_empty(), "; ".join(errors.seen.keys()))
 	print("SUMMARY thunderdome_timetable passes=%d fails=%d" % [passes, fails])
 	quit(1 if fails > 0 else 0)
 
@@ -470,9 +473,13 @@ class Heedless extends "res://arena/arena_plan.gd":
 
 
 ## so many who lie on the sand after the n-th bout: of two the first is a beast; each lies in his own third of the pit, or half of it. SIDE:
-## a beast and a man who fell side by side, as they mostly do
+## a beast and a man who fell side by side, as they mostly do; MOUTH: one who fell in the mouth of a gate, where everybody comes in by him
 const SIDE := -2
+const MOUTH := -1
 func _dead(P: Plan, n: int, many: int) -> Array:
+	if many == MOUTH:
+		var at := Vector3((8.4 + 1.2 * Plan.h01(n, 1, 86)) * [1, -1][n % 2], 0, 1.6 * Plan.h01(n, 2, 86) - 0.8)
+		return [{"pos": P.hold(at, 0.9), "yaw": Plan.h01(n, 3, 86) * TAU, "half": 0.9, "wide": 0.6}]
 	if many == SIDE:
 		var mid := Vector2.from_angle(Plan.h01(n, 1, 81) * TAU) * 7.0 * sqrt(Plan.h01(n, 2, 82))
 		return range(2).map(func(k: int) -> Dictionary:
@@ -583,13 +590,13 @@ func _hauled(P: Plan, stage: String, n: int, out: bool, dead: int, spoil := Call
 
 func _haul_checks() -> void:
 	var P := Plan.new()
-	var most := {}                   # lot -> the worst of nine sets
+	var most := {}                   # lot -> the worst of nine sets, or twelve: one at each gate, and one farther out at each
 	var kinds := {}
 	for lot: Array in [["in", false, 0], ["out", true, 0], ["out past a beast and a man", true, 2], ["out past three men", true, 3],
-			["out past six", true, 6], ["out past two who fell side by side", true, SIDE]]:
+			["out past six", true, 6], ["out past two who fell side by side", true, SIDE], ["out past one in a gate's mouth", true, MOUTH]]:
 		var worst := {}
 		for stage: String in ["hunt", "barricades", "posts"]:
-			for n in range(3):
+			for n in range(4 if lot[2] == MOUTH else 3):
 				var got := _hauled(P, stage, n, lot[1], lot[2])
 				for s: Dictionary in P.stage_now:
 					kinds[s["kind"]] = true
@@ -613,6 +620,9 @@ func _haul_checks() -> void:
 	var long: Array = worst_of.call(most.keys(), ["long"])
 	ok("... and nobody has to come twice: the floor is struck in 100 s, however many fell", long[0] < 100.0 and Plan.CARDS.all(func(c: Dictionary) -> bool:
 		return c["a"].size() + c["b"].size() <= Plan.DRAG_PAIRS), "%.0f s at the most (%s)" % long)
+	var mouth: Array = worst_of.call(["out past one in a gate's mouth"], ["piece", "hand"])
+	ok("... nor when one lies in a gate's mouth: they come in over him if they must, and through nobody and nothing else", mouth[0] < 0.15,
+		"%.2f m at the most (%s)" % mouth)
 	var beside: Array = worst_of.call(["out past two who fell side by side"], ["piece", "hand", "body"])
 	ok("... nor when two fell side by side: whoever comes for the one does not stand in the other", beside[0] < 0.15, "%.2f m at the most (%s)" % beside)
 	var heedless: float = _hauled(Heedless.new(), "barricades", 3, true, SIDE)["body"][0]
@@ -623,8 +633,8 @@ func _haul_checks() -> void:
 	var shut: Array = worst_of.call(most.keys(), ["shut"])
 	ok("... none through the leaf of the pit's gate, laid back on the wall, and no hand through that, the wall or a post", shut[0] == 0.0, shut[1] if shut[0] > 0.0 else "")
 	ok("... or stands in it, and a sledge that comes round against the wall there is caught (fault)", _in_leaf(_box(Vector3(9.6, 0, 2.6), 0.6, 1.8, 0.9), "E") and not _in_leaf(_box(Vector3(9.6, 0, -2.6), -0.6, 1.8, 0.9), "E"))
-	ok("a hand in the wall or a post is caught (fault)", _in_wall(Vector3(10.7, 0, 2.4), 0.3) and _in_wall(Vector3(-11.3, 0, -1.6), 0.3) and _in_wall(Vector3(0, 0, -10.6), 0.3)
-		and not [Vector3(11.3, 0, 1.4), Vector3(-10.4, 0, -1.6), Vector3(0, 0, 10.5), Vector3(13, 0, 0)].any(func(v: Vector3) -> bool: return _in_wall(v, 0.3)))
+	ok("a hand in the wall, a post or the corner between them is caught (fault)", [Vector3(10.7, 0, 2.4), Vector3(-11.3, 0, -1.6), Vector3(0, 0, -10.6), Vector3(-10.55, 0, 1.6)].all(func(v: Vector3) -> bool: return _in_wall(v, 0.3))
+		and not [Vector3(11.3, 0, 1.4), Vector3(-10.4, 0, -1.6), Vector3(0, 0, 10.5), Vector3(13, 0, 0), Vector3(-10.48, 0, 1.49)].any(func(v: Vector3) -> bool: return _in_wall(v, 0.3)))
 	var fast: Array = worst_of.call(most.keys(), ["fast"])
 	var turn: Array = worst_of.call(most.keys(), ["turn"])
 	ok("... and nobody and nothing jumps or spins on the way", fast[0] < 2.5 and turn[0] < 5.5,
@@ -762,10 +772,14 @@ static func _in_leaf(box: PackedVector2Array, g: String) -> bool:
 	return not Geometry2D.intersect_polygons(box, leaf).is_empty()
 
 
-## is one who stands there, half as wide as `half`, in the pit's wall or a post of its gates?
+## is one who stands there, half as wide as `half`, in the pit's wall or a post of its gates? (He is round: where the wall ends at a gate it
+## is its corner that he must keep clear of, and not both its faces)
 static func _in_wall(at: Vector3, half: float) -> bool:
-	var r := Vector2(at.x, at.z).length()
-	return r + half > Plan.WALL_IN and r - half < POSTS.y and absf(at.z) + half > POSTS.z
+	var p := Vector2(absf(at.x), absf(at.z))
+	var r := p.length()
+	if r + half <= Plan.WALL_IN or r - half >= POSTS.y or p.y + half <= POSTS.z:
+		return false
+	return r > Plan.WALL_IN or p.y > POSTS.z or p.distance_to(Vector2(sqrt(Plan.WALL_IN ** 2 - POSTS.z ** 2), POSTS.z)) < half
 
 
 ## a man, a man dragged and the beetle on their way out by `way` (of a gate and a place: the points from there) from all over the pit:
