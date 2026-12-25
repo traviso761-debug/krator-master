@@ -355,7 +355,7 @@ water and Ricochet alone grows boreal trees.
       every bake; `--check`, `--undo`): the scale model's 100 m pixels are out of all 30 tiles, their weave of straight lines, stairs and ruled
       river reaches with them. What stands keeps its ground to the byte: 24 stations, the five towns, Darling (`openworld/se-basins/stands.json`,
       which the game writes: `godot/tools/se_basins_stands.gd`; run it again when one is moved or added). 19 km2 is held, 98.9% of 7,660 km2 is new; 47% of the
-      rivers' reaches ran dead straight and 9% do. 28 lakes whose water ended in the air, or whose rim let the game's flood through, have a lip of
+      rivers' reaches ran dead straight and 3% do, and of 240 steps ruled along the map (32 km) 10 are left (1 km). 28 lakes whose water ended in the air, or whose rim let the game's flood through, have a lip of
       rock; flooded as the game floods them, their edge stood over lower ground along 9.64 km, and does along 0.18 now, where streams run out.
       Their rows go to where the bank comes up through the water (these lakes are drawn by their rows). At the High Rift's lake `se.lake.-12.-4`
       a stream comes in 28 m lower than the water: it stands a kilometre up that valley now.
@@ -371,8 +371,8 @@ water and Ricochet alone grows boreal trees.
       with their neighbours are in the same table. The map: `godot/data/se-basins/terrain_control.png` (`bake_terrain_control.py --land=se-basins`,
       `--check`). Issue 15's block in `es_ground.gdshader` (`sbv_*`) is not drawn with it: its colours are in the rows.
     - **Grass, plants, field stones and the ground at the walker's feet** read the same rows (`krator/biome_lie.gd`, `krator/near_ground.gd`), each with its
-      switch: `--no-rules-plants`, `--no-near-ground`. The far woods stand turned against the grid and the far meadows run in swells, not in scales (`woods_turn`, `--no-woods-turn`), with or without
-      `--soils`.
+      switch: `--no-rules-plants`, `--no-near-ground`. With or without `--soils` the far woods, the ground's patches and the far slopes' gullies lie turned against the grid, and the far
+      meadows run in swells, not in scales (`woods_turn`, `--no-woods-turn`).
     - It answers issue 1 (one colour, rows of tiles), issue 4 (streaks down the steepest walls) and the rest of issue 10 (smooth domes).
 11. Load time on this machine (15 GB, mostly paged out): the stations build in 20 s, but the first view's ground and plants
     took 2 to 13 minutes to settle while other sessions held the memory.

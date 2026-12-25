@@ -8,7 +8,8 @@ hand-off of branch `claude/gx-west-bbdc7f` "may help guide how we set up terrain
 What the ground is made of is now a table: one row a biome, one row a border. The ground's shader reads the table and a map of which
 biome is where. A new biome is a new row, never a new block in the shader. It is built and tested, and **off by default**:
 `xanadu_open.tscn -- --drawn --soils` turns it on. Without `--soils` the shader is the old file, but for Opal Valley's
-seams, the far woods and the far meadows (T4b's second table; `--no-opal-far` and `--no-woods-turn` give those back as they were).
+seams, and for the outlines of its patches, gullies, far woods and far meadows (T4b's second table; `--no-opal-far` and `--no-woods-turn` give
+those back as they were).
 
 ## 0. Status
 
@@ -244,10 +245,15 @@ it off before it starts and runs it again when it is done. The land as the bakes
   Where a lake's water ended in the air it has a lip of rock (76 lakes: at the head of a gorge the model holds a lake by its pixels alone, up to 300
   m over the ground beside it), and where the land ends, a shore. A stream that runs out there leaves over a sill; beside a gorge that only passes by
   the lip stands in the lake; and where a stream comes in lower than its lake, the water stands up its valley.
+- **A brook bends by itself** (`brooks`). 100 m of brook are one pixel of the model, so between its corners it ran straight, and the bakes had cut its
+  bed cell by cell: three cells of floor, then a first step of 7 m. Its banks ran in stairs or dead straight along the map's rows, and from a hill a
+  row of even teeth stood along it. It has small bends now, every 100 to 200 m and up to 20 m out, and its channel is laid again round them: as deep
+  as it was, its edges wandering, its bank gentler inside a bend and steeper outside. Not the corridor's rivers (`xd.river.`: the game cuts those), nor
+  where one falls steeply, meets a lake, or runs by anything that stands.
 - **A rim must hold the game's own flood** (found last, by looking: a plank of water hung along the outside of nine rims). The game floods a lake from
   its rows over any ground under its level, in steps of up to 16 m. A rim one cell wide let it through, and a row that reached past a rim began a
   second water beyond it. So a rim is two cells wide where the ground falls away behind, and every row ends on it (`lips`, `to_rim`); `spills` is
-  the game's flood again, for the check.
+  the game's flood again, for the check. Its outer face wanders by itself, and a ruled wall of the model's close behind it goes under it (`walled`).
 - **Slopes** get spurs and gullies that run downhill and join, and the fine relief the rounding took.
 - **The map's end and the open sides**: past the scale model's edge the rolling upland instead of a flat sheet, and no step where the 16 m land ends.
 - **The west's masks go on past its tiles.** Its bake lays the Rift's bare rock, woods and flowers on its own tiles only, and they stopped in a ruled
@@ -256,31 +262,36 @@ it off before it starts and runs it again when it is done. The land as the bakes
 
 | Land | The weave | Streams dead straight for 200 m | Streams within 3 degrees of a 45 degree way (13% by chance) |
 |---|---|---|---|
-| Middle: Erehwon, Oidong, the Twins (16 tiles) | 3.67 -> 0.98 | 59% -> 27% | 24% -> 15% |
-| West: the Rift, its rims, the Labyrinth (16) | 2.24 -> 0.99 | 57% -> 11% | 44% -> 16% |
-| South-east: the Bowl, the wall, the Stalkers (13) | 1.90 -> 1.00 | 44% -> 8% | 44% -> 18% |
-| Godthrone's corner tile | 1.43 -> 0.96 | 40% -> 8% | 48% -> 19% |
-| High Rift (7), cured before | 1.08 -> 1.04 | 12% -> 11% | 19% -> 18% |
+| Middle: Erehwon, Oidong, the Twins (16 tiles) | 3.68 -> 1.00 | 59% -> 27% | 24% -> 15% |
+| West: the Rift, its rims, the Labyrinth (16) | 2.24 -> 0.99 | 57% -> 5% | 44% -> 15% |
+| South-east: the Bowl, the wall, the Stalkers (13) | 1.90 -> 0.98 | 44% -> 4% | 44% -> 17% |
+| Godthrone's corner tile | 1.43 -> 1.00 | 40% -> 2% | 48% -> 18% |
+| High Rift (7), its ground cured before | 1.08 -> 1.08 | 12% -> 1% | 19% -> 16% |
 
-(The weave: how much stronger the ground's waves of one model pixel are along the map than across it; 1 is none.) What is left of it: 27% of the length of
-the middle tiles' streams still run straight, most through held ground round the towns. Flooded as the game floods them, the lakes ended over
-ground 1.5 m and more lower along 26.0 km of their edge, 19.4 of it over a rim; now along 3.4 km, none of it over a rim: where a stream runs out on held
-ground or in the bed the game cuts itself (the corridor's `xd.` lakes: a ruled end up to 22 m over the stream, still to do, in `carve_rivers`), and one lake at the
-Labyrinth's pit that the game takes away. The pit was the game's own doing: its plumb rim, and that lake
-hung over its tarn, are cured where the game digs it (PLAN-WEST-EXPANSION.md section 3's list). Of the 142 basins the game digs it was the only one.
+(The weave: how much stronger the ground's waves of one model pixel are along the map than across it; 1 is none.) What is left of it: 27% of the
+length of the middle tiles' streams still run straight, most through held ground round the towns, and the corridor's rivers get no bends of their own.
+Banks and drops one cell wide that keep to a row of the map for 100 m and more, in open land and in sight: 382 before, 53 km of them, and 16 now, 2
+km. 36 more lie on held ground, which may not move. Flooded as the game floods them, the lakes ended over ground 1.5 m and more lower along 26.0 km of
+their edge, 19.4 of it over a rim; now along 3.6 km, none of it over a rim: where a stream runs out on held ground or in the bed the game cuts itself
+(the corridor's `xd.` lakes: a ruled end up to 22 m over the stream, still to do, in `carve_rivers`), and one lake at the Labyrinth's pit that the
+game takes away. The pit was the game's own doing: its plumb rim, and that lake hung over its tarn, are cured where the game digs it
+(PLAN-WEST-EXPANSION.md section 3's list). Of the 142 basins the game digs it was the only one.
 
 **The same look came out of the shader too.** With the land clean, what still ran ruled across the pictures was painted there, and is cured there
-(the first three with or without `--soils`):
+(the first five are in the plain look, without `--soils`, and so in every world on this ground shader):
 
 | What was seen | Why | The cure |
 |---|---|---|
 | Opal Valley's far walls in even rows, like brickwork | its seams of opal lie at one even spacing, and a line thinner than a pixel is caught or missed by rows | they lie uneven, some left out, and go over into their mean as they come down to a pixel (`es_ground.gdshader` `opal_far`; `--no-opal-far`) |
 | the far woods of a whole country in columns and rows, their edge in rows of dots where a slope runs away from the eye | the three sizes of the noise they are cut from all lay squared to the map, and the finest was thinner than a pixel | they lie turned against each other, and each goes over into its mean as it comes down to a pixel (`es_ground.gdshader` `woods_turn`; `--no-woods-turn`) |
+| without `--soils`: bare soil, turf, flowers, snow, desert pavement and ice in blocks with straight sides; and every far mountainside lit as a lattice of squares, like a circuit board | the old look cuts each kind of ground, and the far slopes' gullies, out of one or two sizes of a noise that all lay squared to the map | each is turned and bent, and every kind of ground covers as much as it did, to a part in a thousand (`es_ground.gdshader` `patch()`; `--no-woods-turn`). The patches lie still now when the world's origin moves; they were read at the moved place |
+| the woods above a lake's flats end in a dead level line all round the valley | the flats' line was one height | it rises and falls, by up to 130 m and only up from the flats (`low_y`; `--no-woods-turn`) |
 | the meadows from about 150 m on in scales, like a reptile's skin | past the last drawn blade the grass was a low dome with a dark seam round it in every cell of a 2.2 m grid, all of one size | the swells of uneven grass, of four sizes from 1 to 12 m, each turned against the others, that run into one another; as light on the whole as the domes were, near and far (`es_ground.gdshader` `SWELL_*`, THE SWARD'S BODY; `--no-woods-turn`) |
 | a wall of beds like a striped awning, and a fine hatching on it from afar | every fifth bed made a ledge from end to end, with snow on it, and its lip is a hard step | the ledges come and go along the wall, and are gone at four pixels a ledge, the snow on them sooner still (`bs_bed`) |
 | patches of sand, gravel and snow with straight sides and square ends, from some kilometres off | a noise is made on a grid, and cut at a level it shows it, where all its sizes lie the same way or the finer ones have gone under a pixel | each size is turned against the others and bent by another (`bs_patches`, `bs_snow`, the forty-metre drifts; the plants' twin in `krator/biome_lie.gd`) |
 | where two biomes' rocks meet, torn patches like old paint, or level panels with hard ends | the line between them was broken by noises ten times as long as they are tall, and level ones too where the rock has no beds | between bedded rocks the one thins out into the other in lenses thirty times as long as tall; where either is not bedded, in steep tongues, the three sizes of their noise leaning three ways: plumb, they were a row of posts on a far wall (`bs_ground`) |
 | a far cliff of jointed rock in speckles, like knitted cloth | each slab leans its own way and has its own stain, and from a kilometre off that is a mosaic of tiles a few pixels wide | from there the wall's own ribs carry the light and the slabs a third of it, its stains run in long upright streaks, and where it leans back to a slope they keep their hue and lose nearly all their dark: there they lay like a leopard's spots (`bs_bed`) |
+| a bank of bedded rock cut by upright joints at even steps, like a comb | its joints were ruled at one spacing | they lean, lie uneven, open and close, and some go through a whole bed and some through half (`bs_bed`) |
 | the trees in flower in the far woods as pink and orange tiles, all square to the north | each was a cell of the map's own grid | each is a whole crown of the canopy (`woods_turn`) |
 | a woven pattern over cobble, gneiss and salt, from the air | a soil's picture is a few metres wide, so from up there it lies across the view a hundred times, and the blotches left in its smallest copies line up | the small copies are drawn toward their mean where the pictures are cooked (`cook.gd` `calm`), so it costs nothing to draw; `--soil-weave` |
 | far flowers on a slope as round discs in ruled rows (Oidong, Opal Valley, the Bowl; with or without `--soils`) | every patch lay at the middle of its cell, and the shader's dice ran out of digits a few kilometres from the map's middle, so all came out alike | they lie anywhere in the cell, each with its own size and outline, on dice that hold everywhere (`krator/wildflowers/README.md`, "Out of rows"; `--flower-rows`) |
@@ -368,8 +379,8 @@ this plan gave the first land. `openworld/se-basins/PLAN.md` item 17 says what i
 
 - `bake_high_rift_expansion.py --check` (26 checks, each with its negative): no seam steps over 0.2 m, no open side stands off the coarse
   layer, no crease along its cells, no more wall along the model's pixels than chance gives, no climate run on.
-- `bake_natural_land.py --check` (37 checks, 32 on the basin's land, with their negatives): the ground under what stands and what lies on it are as they were, no weave,
-  no dead straight rivers, every river in its bed and every lake by its name and level, as large, each box of it with its middle on the water,
+- `bake_natural_land.py --check` (39 checks, 34 on the basin's land, with their negatives): the ground under what stands and what lies on it are as they were, no weave,
+  no dead straight rivers, no ruled steps, every river in its bed and every lake by its name and level, as large, each box of it with its middle on the water,
   and none ending in the air, by the map of its water and by the game's own flood; no seam, no step at an open side, no lake left dry, no mask cut
   off at its box.
 - `godot/tests/xanadu_natural_land_test.gd` (headless, 7 checks): `stands.json` is what the game lays out today, the land was made round it, and
@@ -378,8 +389,9 @@ this plan gave the first land. `openworld/se-basins/PLAN.md` item 17 says what i
 - `bake_terrain_control.py --check` (20 checks, with their negatives): the map is the rules' own, every built station keeps its own ground,
   no border steps more than 0.30 in 60 m, scree falls from the upper side, what climbs by the hollows is in them, and snow lies where the
   model stays frozen (99.0% of the map).
-- `godot/tests/xanadu_terrain_rules_test.gd` (headless, 39 checks): the rules name real soils, the table holds what the rules say, the
-  map and the shader agree, a patch covers the share it is given, and the snow line passes from biome to biome without a step.
+- `godot/tests/xanadu_terrain_rules_test.gd` (headless, 46 checks): the rules name real soils, the table holds what the rules say, the
+  map and the shader agree, a patch covers the share it is given, no noise that is cut at a level lies squared to the map, and the snow line passes from
+  biome to biome without a step.
 - `godot/tools/pack_biome_soils.py --check` (8 checks): where two soils meet each is drawn on its share, at any distance.
 - `godot/tests/xanadu_near_ground_test.gd` (29 checks on the real land, with their negatives; never headless, it reads the maps back off the card): it
   stands on the land the chunks draw to 3 mm, the grass that stands is the grass that is painted, nothing of it lies in a yard, the ground one

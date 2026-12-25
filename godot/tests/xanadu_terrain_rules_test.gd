@@ -210,6 +210,58 @@ func rings(f: Callable, cell: float) -> Vector2:
 	return Vector2((one - half) / all, tone)
 
 
+## how much bare soil shows at q (metres) in the plain look, by the ground shader's own numbers (es_ground.gdshader patch_at): how each
+## size of its noise is turned against the map and how far it is bent; with none of them as it was to 2026-12-24
+func bare_soil(q: Vector2, turned: Dictionary) -> float:
+	var n := 0.0
+	for o: Array in [["A", 0.0035, 0.6], ["B", 0.0035 * 3.7, 0.4]]:
+		var a: Vector2 = q * float(o[1])
+		if not turned.is_empty():
+			var c: float = turned[o[0]][0]
+			var s: float = turned[o[0]][1]
+			var b: PackedFloat64Array = turned["bend"]           # (how far in cells, how fast, and from where each way)
+			a = Vector2(a.x * c - a.y * s, a.x * s + a.y * c)
+			a += Vector2(sin(a.y * b[1] + b[2]), sin(a.x * b[1] + b[3])) * b[0]
+		n += vn(a) * float(o[2])
+	return smoothstep(0.35, 0.75, n)
+
+
+## how much of a pattern's edges runs along the map's rows or columns, to within 10 degrees: 0.22 for one that lies no way at all
+func along_rows(f: Callable) -> float:
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 11
+	var all := 0.0
+	var by := 0.0
+	for k in 20000:
+		var q := Vector2(rng.randf(), rng.randf()) * 60000.0
+		var c: float = f.call(q)
+		var g := Vector2(float(f.call(q + Vector2(0.5, 0.0))) - c, float(f.call(q + Vector2(0.0, 0.5))) - c)
+		all += g.length()
+		by += g.length() if minf(absf(g.x), absf(g.y)) < 0.1736 * g.length() else 0.0
+	return by / all
+
+
+## the lines of a ground's shader that cut a noise laid square to the map at a level: each a patchwork of squares from any hill. Not the
+## far bushes' numbers (a density of dots, which xanadu/xa_bushes.gd plants by too) nor the far crowns' (under their own cells)
+func squares(code: String) -> Array[String]:
+	var out: Array[String] = []
+	var place := RegEx.create_from_string("\\bvn\\((v_w\\.xz|ps\\.xz|tq|tq_i|wi|sq|q) \\*")
+	for l in code.split("\n"):
+		var c := l.get_slice("//", 0)
+		var i := -1 if c.contains("float bden =") or c.contains("vn(cq)") else c.find("smoothstep(")
+		while i >= 0:
+			var j := i + 11
+			var deep := 1
+			while j < c.length() and deep > 0:
+				deep += int(c[j] == "(") - int(c[j] == ")")
+				j += 1
+			if place.search(c.substr(i, j - i)) != null:
+				out.append(c.strip_edges().left(60))
+				break
+			i = c.find("smoothstep(", i + 1)
+	return out
+
+
 func _initialize() -> void:
 	var rules := BiomeSoils.read(BiomeSoils.RULES)
 	var map := BiomeSoils.read(BiomeSoils.MAP + ".json")
@@ -326,6 +378,18 @@ func _initialize() -> void:
 	ok("the far meadows' grass does not come round again every 2.2 m", sw.size() == 8 and swells.x < -0.05, "%.2f" % swells.x)
 	ok("  negative: in domes on their grid it did", scales.x > 0.03, "%.2f" % scales.x)
 	ok("they are as light as the domes were", absf(swells.y - scales.y) < 0.012, "%.3f, %.3f" % [swells.y, scales.y])
+	# the plain look's patches lie no way in particular, not square to the map
+	var turned := {}
+	for m in RegEx.create_from_string("const vec2 PATCH_(\\w) = vec2\\(([^)]*)\\)").search_all(code):
+		turned[m.get_string(1)] = m.get_string(2).split_floats(",")
+	var bend := RegEx.create_from_string("a \\+= ([0-9.]+) \\* sin\\(a\\.yx \\* ([0-9.]+) \\+ vec2\\(([0-9.]+), ([0-9.]+)\\)\\)").search(code)
+	turned["bend"] = PackedFloat64Array(Array(bend.strings).slice(1).map(func(v: String) -> float: return v.to_float())) if bend != null else PackedFloat64Array()
+	var free := along_rows(bare_soil.bind(turned)) if turned.size() == 3 and bend != null else 1.0
+	var square := along_rows(bare_soil.bind({}))
+	ok("the bare soil's edges run no more along the map's rows than any other way", free < 0.27, "%.2f of them within 10 degrees of a row, 0.22 by chance" % free)
+	ok("  negative: they did", square > 0.30, "%.2f" % square)
+	ok("no patch of the ground is cut from a noise laid square to the map", squares(code).is_empty(), str(squares(code)))
+	ok("  negative: read as they were, a good many are", squares(code.replace("patch(", "vn(")).size() > 10, "%d" % squares(code.replace("patch(", "vn(")).size())
 	# the pictures' small copies are calm (no weave of a soil from the air), the rest of them as it came
 	var calm := 0.0
 	var came := 0.0

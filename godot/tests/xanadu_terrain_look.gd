@@ -7,6 +7,7 @@ extends SceneTree
 ## --at=<name>:<x>,<z>,<up>,<x>,<z>,<up>[,<fov>]   another view: the eye, then what it looks at (the sphere's frame, metres over the ground)
 ## --states=off,on,biomes,slots,dished   which grounds: as it is, by the rules, and the rules' own maps (bs_debug)
 ## --states=dark,laid   the Rift by night without its plants' light (xanadu/xa_rift_glow.gd) and with it, in one run (--hour=23)
+## --states=squared,laid   the ground with its marks of a grid (as with --no-woods-turn) and without them, in one run
 ## --states=laid   the scene as it lays itself, nothing swapped: with --soils the biomes' ground, the near ground at the walker's feet
 ##                 (krator/near_ground.gd) and the plants by the rules; without it the world as it is
 ## --frames=<n>    frames drawn before a picture is kept (6)     --hour=<h> (8.6)
@@ -62,7 +63,7 @@ var basin := false
 var region: RefCounted
 var out_dir := ""
 var views: Array[Array] = []
-const LAID := ["laid", "dark"]
+const LAID := ["laid", "dark", "squared"]
 var states: Array[String] = ["off", "on"]
 var frames := 6
 var hour := 8.6
@@ -160,6 +161,7 @@ func _view(v: Array) -> void:
 	for s in states:
 		if LAID.has(s):
 			_rift_light(s != "dark")
+			(region.get("mat_ground") as ShaderMaterial).set_shader_parameter("woods_turn", 0.0 if s == "squared" or OS.get_cmdline_user_args().has("--no-woods-turn") else 1.0)
 		else:
 			_ground(s)
 		for i in 3:

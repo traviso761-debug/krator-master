@@ -19,7 +19,8 @@ trails, the stations' pins, Mount Abora, the vent's lava). It is let go over FAD
 
 THE REST, each tile with its neighbours' ground round it (natural()):
 - past the scale model's end the flat run-on becomes the rolling upland the wide layer already has there (past_map_end())
-- a river's corners come off, and its gorge goes with it (rivers(), carried())
+- a river's corners come off, and its gorge goes with it (rivers(), carried()); a brook gets small bends of its own, and a channel with banks
+  that wander round them (brooks())
 - every contour is rounded by its own bend, so teeth and stairs go while a wall stays as steep and a pit as wide (rounded())
 - the ground wanders by a pixel or two over kilometres, so nothing runs straight along the model's grid (bend_at(), WANDER)
 - a gorge's walls get spurs, and gullies between them (gullied()), and the slopes the fine relief the rounding took (roughened())
@@ -89,6 +90,11 @@ SHORE_EASE = 85.0                        # drawn metres: the corner that comes o
 SHORE_SWAY = ((1150.0, 58.0, 65), (540.0, 30.0, 63), (240.0, 10.0, 64))
 SHORE_REACH = (150.0, 440.0)             # from a shore: the ground goes all the way with it, and not at all
 REACH = (170.0, 560.0)                   # from its line: its gorge goes all the way with it as far as the first, not at all past the second
+MEANDER = ((190.0, 17.0, 9811), (105.0, 8.0, 9813))      # a brook's own small bends: size, how far at most, seed
+STEEP = (0.14, 0.28)                     # a reach that falls less than the first bends by itself and has its channel laid again, none past the second
+CHANNEL = (14.0, 11.0, 0.42, 38.0)       # a brook's bed: flat so far either side of its line, here and there so much farther; its banks' grade on the
+                                         # whole; no bank narrower than this, however low
+CHANNEL_TO = (72.0, 112.0)               # from its line: laid again so far whole, not at all past the second
 RIVER_CLEAR = (40.0, 170.0)              # from its line: nothing is rounded or roughened up to the first, all of it past the second
 ROUND = 85.0                             # drawn metres: the corner that comes off a contour
 OWN_BEND = 84.0                          # over about this far a contour's own bend is kept (a pit of 100 m stays one)
@@ -98,6 +104,8 @@ GULLY_WALL = 0.17                        # no deeper than this share of what lie
 FLOW = (26, 2.4, 0.8)                    # a cell's water course: so many steps of so many cells, and how much of the way to its end the pattern is read
 ROUGH = ((205.0, 1.0, 81), (104.0, 0.46, 82), (57.0, 0.2, 83))                 # the fine relief: size, share, seed
 LIP = (3.2, 2.0, 0.45, 1.5)              # a lake's lip where its water ended in the air: over the water, how much that varies, its slopes into the lake and out
+OUT = (34.0, 22.0, 14.0)                 # drawn metres its crest is broad behind the water, and how much that varies, over 260 m and over 90
+BEHIND = (8.0, 3.0, 6)                   # a wall one cell wide so near behind a rim, so high and so long goes under the rim's own slope
 SILL = (0.8, 0.9, 48.0)                  # where a river leaves a lake: so far under the water its sill, the slope it falls away at, how far out it begins to
 SHEET = {'': 1.0e7, 'gxw': 2.4e7}        # square metres of its rows up to which the game draws a lake as one sheet, that finds its own shore
 RIM = 0.35                               # the ground beside a lake's water, where it falls away behind: at least so far over it
@@ -107,7 +115,7 @@ WEST_ON = (5000.0, 1500.0, ((9500.0, 3400.0), (3300.0, 1300.0), (1050.0, 450.0))
                                          # rib and less in a hollow by so much; and how that wanders: size, how far
 MAP_FADE = 16.0                          # scale-model pixels: from here to the map's end the wide layer takes over
 SEAM = (96, 500, 0.04)                   # an open side brought to the wide layer over at least and at most so many cells, at this grade
-V = 2                                    # raise it when the land this gives changes
+V = 3                                    # raise it when the land this gives changes
 
 
 def smooth(a, b, x):
@@ -766,6 +774,138 @@ def rivers(idx):
     return {k: np.concatenate(v) for k, v in out.items() if isinstance(k, str)}, [out[k] for k in range(len(R))]
 
 
+def steepness(h):
+    """how steeply a line falls about each of its points, 8 m apart: the most within 60 m"""
+    return ndimage.maximum_filter1d(np.abs(np.gradient(ndimage.gaussian_filter1d(np.asarray(h, float), 2.0, mode='nearest'), 8.0)), 15, mode='nearest')
+
+
+def rambled(G, lab, lines, tiled, x0, z0):
+    """how far a point of a brook goes from where it was for its own small bends: a field, so that what meets in a point goes on meeting there. None
+    where anything stands, by a lake, by a river whose bed the game cuts itself (the corridor's), where one falls steeply, nor at the land's side"""
+    near = np.asarray(_J['near'], np.float32)
+    nz, nx = near.shape
+    no = ~tiled[:nz, :nx]
+    L = lab[::2, ::2] > 0
+    no[:L.shape[0], :L.shape[1]] |= L[:nz, :nx]
+    P, fast = lines['new'], lines['cut'].astype(bool).copy()
+    h = ndimage.map_coordinates(G, [(P[:, 1] - z0) / C, (P[:, 0] - x0) / C], order=1, mode='nearest')
+    for o in np.unique(lines['line']):
+        on = lines['line'] == o
+        fast[on] |= steepness(h[on]) > STEEP[0]
+    P = P[fast]
+    no[np.clip(np.round((P[:, 1] - z0) / (2 * C)).astype(int), 0, nz - 1), np.clip(np.round((P[:, 0] - x0) / (2 * C)).astype(int), 0, nx - 1)] = True
+    d = ndimage.distance_transform_edt(~no).astype(np.float32) * np.float32(2 * C) if no.any() else np.full(no.shape, 1e6, np.float32)
+    F = smooth(0.0, 0.7, near) * smooth(40.0, 190.0, d)
+
+    def by(x, z):
+        far = ndimage.map_coordinates(F, [(z - z0) / (2 * C), (x - x0) / (2 * C)], order=1, mode='nearest')
+        return np.stack([sum(a * noise(x, z, size, seed + k) for size, a, seed in MEANDER) for k in (0, 1)], -1) * far[:, None]
+    return by
+
+
+def channels(G, lab, lines, was, within, x0, z0):
+    """the brooks' channels laid again round their lines, by how far a cell truly is from one. The bakes cut them cell by cell, a floor of three
+    whole cells and a first step of 7 m: their banks ran in stairs or dead straight along the map's rows, and from a hill a row of even teeth stood
+    along every brook. The floor is the old one's height, its edges wander, its banks rise at the bakes' own grade, gentler inside a bend and steeper
+    outside, to the ground beside them, and what was cut and lies outside it now is filled to that. was: where each point of the lines lay. Not at a
+    lake, a fall, a bed the game cuts itself, nor on what stands. How many cells moved, and by how much at one in 20"""
+    from scipy.spatial import cKDTree
+    P, who, cut = lines['new'], lines['line'], lines['cut'].astype(bool)
+    nz, nx = G.shape
+    half, more, grade, least = CHANNEL
+    k = np.arange(-int(CHANNEL_TO[1] // C) - 1, int(CHANNEL_TO[1] // C) + 2)
+    dj, di = (q.ravel() for q in np.meshgrid(k, k, indexing='ij'))
+    got = []
+    for o in np.unique(who[~cut]):
+        on = who == o
+        p, old = P[on], was[on]
+        if len(p) < 6:
+            continue
+        i, j = np.round((p[:, 0] - x0) / C).astype(np.int64), np.round((p[:, 1] - z0) / C).astype(np.int64)
+        e = np.unique(j * nx + i)
+        r, c = ((e // nx)[:, None] + dj).ravel(), ((e % nx)[:, None] + di).ravel()
+        ok = (r > 0) & (c > 0) & (r < nz - 1) & (c < nx - 1)
+        q = np.unique(r[ok] * nx + c[ok])
+        r, c = q // nx, q % nx
+        X, Z = x0 + c * C, z0 + r * C
+        # the foot of each cell on the line: on the piece before its nearest point or the one after
+        n = cKDTree(p).query(np.stack([X, Z], 1))[1]
+        foot = []
+        for a in (np.clip(n - 1, 0, len(p) - 2), np.clip(n, 0, len(p) - 2)):
+            v = p[a + 1] - p[a]
+            t = np.clip(((X - p[a, 0]) * v[:, 0] + (Z - p[a, 1]) * v[:, 1]) / ((v ** 2).sum(1) + 1e-9), 0.0, 1.0)
+            foot.append((np.hypot(X - p[a, 0] - t * v[:, 0], Z - p[a, 1] - t * v[:, 1]), a + t, v[:, 0] * (Z - p[a, 1]) - v[:, 1] * (X - p[a, 0])))
+        d, s, side = (np.where(foot[1][0] < foot[0][0], u, w) for w, u in zip(*foot))
+        past = [np.maximum((X - p[e, 0]) * v[0] + (Z - p[e, 1]) * v[1], 0.0) / 8.0 * at for e, v, at in
+                ((0, p[0] - p[1], s <= 0.0), (-1, p[-1] - p[-2], s >= len(p) - 1.0))]      # (how far past its spring, or its end)
+        ok = d < CHANNEL_TO[1]
+        q, d, s, past, side = q[ok], d[ok], s[ok], (past[0] + past[1])[ok], np.where(side[ok] >= 0.0, 1.0, -1.0)
+        at = np.arange(len(p), dtype=float)
+        # its floor is the old one's: the ground on the old line (the game lays its water on the ground, whatever its record's bed says)
+        a, b = max(int(j.min()) - 12, 0), max(int(i.min()) - 12, 0)
+        W = np.asarray(G[a:int(j.max()) + 13, b:int(i.max()) + 13])
+        over = lambda v: ndimage.map_coordinates(W, [(v[:, 1] - z0) / C - a, (v[:, 0] - x0) / C - b], order=1, mode='nearest')
+        h = over(old)
+        low = ndimage.gaussian_filter1d(ndimage.minimum_filter1d(h, 3, mode='nearest'), 1.5, mode='nearest')
+        way = np.gradient(ndimage.gaussian_filter1d(p, 3.0, axis=0, mode='nearest'), axis=0)
+        way /= np.hypot(way[:, 0], way[:, 1])[:, None] + 1e-9
+        bow = np.gradient(way, axis=0) / 8.0
+        turn = np.clip(ndimage.gaussian_filter1d(way[:, 0] * bow[:, 1] - way[:, 1] * bow[:, 0], 3.0, mode='nearest') * 160.0, -1.0, 1.0)      # (1: a bend of 160 m, to the side counted as 1)
+        E, U = np.empty(len(q)), np.empty(len(q))
+        for e in (1.0, -1.0):
+            m = side == e
+            w = np.clip(0.5 + 0.9 * (noise(p[:, 0] + 3100.0 * e, p[:, 1] - 1700.0 * e, 150.0, 9801) + 0.6 * noise(p[:, 0] + 900.0 * e, p[:, 1] + 2300.0 * e, 66.0, 9802)), 0.0, 1.0)
+            g = grade * (1.0 - 0.45 * np.maximum(turn * e, 0.0) + 0.5 * np.maximum(-turn * e, 0.0))
+            # the ground beside it on this hand, that its bank rises to: past the old channel and the new. How high that is, and over how far it
+            # rises: a rounded foot and a rounded brow
+            u = np.stack([over(old + e * f * np.stack([-way[:, 1], way[:, 0]], 1)) for f in (56.0, 72.0, 88.0)])
+            u = ndimage.gaussian_filter1d(np.median(u, 0), 3.0, mode='nearest')
+            up = np.maximum(u - low, 0.0)
+            f = np.clip((d[m] - np.interp(s[m], at, half + more * w)) / np.interp(s[m], at, np.maximum(up / g, least * (0.8 + 0.5 * w[::-1]))), 0.0, 1.0)
+            E[m] = np.interp(s[m], at, low) + np.interp(s[m], at, up) * f * f * (3.0 - 2.0 * f)
+            U[m] = np.interp(s[m], at, u)
+        got.append((q, E, U, d, (1.0 - smooth(*STEEP, np.interp(s, at, steepness(h)))) * (1.0 - smooth(0.0, 40.0, past))))
+    if not got:
+        return 0, 0.0
+    q, E, U, d, t = (np.concatenate(v) for v in zip(*got))
+    k = np.lexsort((E, q))                                              # (where two meet, the lower channel's)
+    k = k[np.concatenate([[True], q[k][1:] != q[k][:-1]])]
+    q, E, U, d, t = q[k], E[k], U[k], d[k], t[k]
+    r, c = q // nx, q % nx
+    X, Z = x0 + c * C, z0 + r * C
+    t = t * (1.0 - smooth(CHANNEL_TO[0], CHANNEL_TO[1], d)) * smooth(0.0, 0.35, loose(X, Z, 'near', True)) * within(r, c)
+    if cut.any():
+        t = t * smooth(40.0, 90.0, cKDTree(P[cut]).query(np.stack([X, Z], 1))[0])
+    wet = np.full(len(q), 1e6)
+    for u in range(-5, 6):
+        for v in range(-5, 6):
+            on = lab[np.clip(r + u, 0, nz - 1), np.clip(c + v, 0, nx - 1)] > 0
+            wet[on] = np.minimum(wet[on], math.hypot(u, v) * C)
+    t = t * smooth(20.0, 72.0, wet)
+    H = G[r, c].astype(np.float64)
+    N = H + (E - H) * np.where((H > E) & (H > U) & (E > U - 0.3), 0.0, t)      # (past its brow the ground is what it was)
+    G[r, c] = N
+    m = np.abs(N - H) > 0.05
+    return int(m.sum()), float(np.percentile(np.abs(N - H)[m], 95)) if m.any() else 0.0
+
+
+def brooks(idx, G, lab, lines, runs, tiled, within, x0, z0):
+    """A BROOK'S OWN BENDS, and its channel round it (rambled(), channels()): 100 m of brook are one pixel of the model, so it ran straight or in
+    one wide curve from reach to reach, in a ditch as wide as a road. Every record's points go with the lines. The records' points, and how far
+    half of the lines' went, one in 20, how many cells of ground moved, and by how much at one in 20"""
+    was, own = lines['new'].copy(), ~lines['cut'].astype(bool)
+    by = rambled(G, lab, lines, tiled, x0, z0)
+    move = by(was[:, 0], was[:, 1]) * own[:, None]
+    out = []
+    for r, p in zip(idx['rivers'], runs):
+        p = np.asarray(p, float)
+        q = by(p[:, 0], p[:, 1]) if not str(r['id']).startswith('xd.river.') else np.zeros_like(p[:, :2])
+        out.append(np.where(np.abs(q).max(1)[:, None] < 0.06, p[:, :2], np.round(p[:, :2] + q, 1)))
+    lines['new'] = was + move
+    d = np.hypot(*move[own].T)
+    return out, (float(np.median(d)), float(np.percentile(d, 95))) + channels(G, lab, lines, was, within, x0, z0)
+
+
 def bent(x, z):
     """how far from drawn points their ground is read, the bend alone"""
     X = [ndimage.map_coordinates(B, [(z - _J['z0']) / (4 * C), (x - _J['x0']) / (4 * C)], order=3, mode='nearest', prefilter=False) for B in _J['bend']]
@@ -888,6 +1028,22 @@ def ways(L, k, x0, z0, lines):
     return [ndimage.distance_transform_edt(~a) * C if a.any() else np.full(L.shape, 1e6) for a in A]
 
 
+def walled(H, L, W, lv):
+    """the foot of a wall behind a lake's rim: a drop of one cell with nearly level ground over it and under it, as the model's pixels left it, no
+    further than BEHIND[0] cells from the water W and at least BEHIND[2] cells long"""
+    A = np.zeros(H.shape, bool)
+    near = ndimage.distance_transform_edt(~W) <= BEHIND[0]
+    for h, a in ((H, A), (H.T, A.T)):
+        d = np.diff(h, axis=0)                                     # from one row to the next
+        e = np.zeros(d.shape, bool)
+        e[1:-1] = np.maximum(np.abs(d[:-2]), np.abs(d[2:])) < 0.35 * np.abs(d[1:-1])
+        a[1:] |= e & (d < -BEHIND[1]) & (h[:-1] > lv - 0.5)
+        a[:-1] |= e & (d > BEHIND[1]) & (h[1:] > lv - 0.5)
+    A &= (L == 0) & near
+    n, k = ndimage.label(A, np.ones((3, 3), bool))
+    return (np.bincount(n.ravel(), minlength=k + 1) >= BEHIND[2])[n] & A
+
+
 def lips(G, lab, name, but, lines, x0, z0, within, w=None):
     """A LAKE'S LIP. The scale model holds a lake by its pixels, at the head of a gorge by nothing else, and there its water ended in the air
     in a ruled line, up to 300 m over the ground beside it. It gets a lip of rock there: a crest that wanders, a few metres over the water,
@@ -922,7 +1078,7 @@ def lips(G, lab, name, but, lines, x0, z0, within, w=None):
         gorge = (L == 0) & own & (H < lv - 0.3) & (off > 0.0) & (bed > 3.5 * C) & (free < 0.5)
         L = np.where((L == k) & (free > 0.0) & ndimage.binary_dilation(gorge, ring), 0, L).astype(lab.dtype)
         crest = lv + np.maximum(LIP[0] + LIP[1] * noise(X, Z, 230.0, 9601), 0.9)
-        into, out = 36.0 + 36.0 * noise(X, Z, 170.0, 9602), np.maximum(16.0 + 30.0 * noise(X, Z, 260.0, 9603), C)
+        into, out = 36.0 + 36.0 * noise(X, Z, 170.0, 9602), np.maximum(OUT[0] + OUT[1] * noise(X, Z, 260.0, 9603) + OUT[2] * noise(X, Z, 90.0, 9607), 8.0)
         fall = LIP[3] + 0.15 * noise(X, Z, 340.0, 9604)
         gap = smooth(56.0, 18.0, out_)                              # where a river leaves: its sill, and further out before it falls
         crest = crest + (lv - SILL[0] - crest) * gap
@@ -946,7 +1102,8 @@ def lips(G, lab, name, but, lines, x0, z0, within, w=None):
             L = np.where((L == k) & (free > 0.0) & ndimage.binary_dilation(held), 0, L).astype(lab.dtype)      # (the lip's own seat, beside it)
         for _ in range(3):
             W = L == k
-            low = ndimage.binary_dilation(W, ring) & (L == 0) & (H < np.minimum(lv - 0.3, crest - 0.2)) & (bed > 3.5 * C) & (free > 0.0) & own
+            low = ndimage.binary_dilation(W, ring) & (H < np.minimum(lv - 0.3, crest - 0.2)) | walled(H, L, W, lv)
+            low &= (L == 0) & (bed > 3.5 * C) & (free > 0.0) & own
             if not low.any():
                 break
             half = ndimage.maximum_filter(ndimage.distance_transform_edt(W), 7) * C           # (a narrow water keeps half its width)
@@ -1721,6 +1878,9 @@ def bake(jobs):
     say('the wide layer after them; the open sides up to %.0f m off, brought to it again' % off)
     more = lips(G, lab2, name, put, lines, x0, z0, within, w)
     on = run_on(G, lab2, name, put, lines, x0, z0, within)
+    runs, b = brooks(idx, G, lab2, lines, runs, tiled, within, x0, z0)
+    say('the brooks bend by themselves: half their points go %.0f m, one in 20 %.0f; their channels laid again round them: %.1f km2, by %.0f m at one cell in 20' % (
+        b[0], b[1], b[2] * C * C * 1e-6, b[3]))
     dried = water & (lab2[::2, ::2] == 0)
     for t in f.T if cooler is not None else []:
         d = cooler[f.at(t, 2)]
@@ -1823,6 +1983,24 @@ def straight(idx, theirs):
     return n[0] / max(n[1], 1)
 
 
+def ruled(G, wet, free, drop=5.0, least=6):
+    """the ruled steps one can see: a drop of one cell between nearly level ground over it and under it, that keeps to one row or column of the
+    map for `least` cells and more, its foot dry and nothing that stands near it. How many, and how many metres of them"""
+    n, long = 0, 0.0
+    for A, W, B in ((G, wet, free), (G.T, wet.T, free.T)):
+        for r0 in range(0, A.shape[0] - 3, 1000):                  # (in bands: the whole land at once is some gigabytes)
+            D = np.diff(np.asarray(A[r0:r0 + 1003]), axis=0)
+            for up in (1.0, -1.0):
+                on = np.zeros((D.shape[0], D.shape[1] + 2), np.int8)
+                on[1:-1, 1:-1] = (up * D[1:-1] > drop) & (np.maximum(np.abs(D[:-2]), np.abs(D[2:])) < 0.35 * np.abs(D[1:-1]))
+                e = np.diff(on, axis=1)
+                for r, c, m in zip(*np.nonzero(e == 1), np.nonzero(e == -1)[1] - np.nonzero(e == 1)[1]):
+                    foot = r0 + r + (up < 0.0)
+                    if m >= least and W[foot, c:c + m].mean() <= 0.5 and B[max(r0 + r - 8, 0) // 2:(r0 + r + 10) // 2 + 1, c // 2:(c + m) // 2 + 1].min() > 0.0:
+                        n, long = n + 1, long + m * C
+    return n, long
+
+
 def check():
     """the land as it stands against the land as the bakes left it, each check with its negative"""
     from concurrent.futures import ThreadPoolExecutor
@@ -1900,6 +2078,12 @@ def check():
     ok('  nor does the game, flooding it from its rows, get over a rim: its water ends over lower ground only on held ground and where a river runs out', a[0][1] < 60.0,
        '%.2f km of such edge, %.0f m of it not so%s' % (a[0][0] / 1e3, a[0][1], ' %s' % a[1] if a[1] else ''))
     ok('  negative: before', b[0][1] > 1000.0, '%.2f km, %.2f km' % (b[0][0] / 1e3, b[0][1] / 1e3))
+    free = np.zeros(f.half, np.float32)                            # (outside the tiles there is no ground: their sides are no steps)
+    for t in f.T:
+        free[f.at(t, 2)] = near[f.at(t, 2)]
+    a, b = (ruled(g, q[2] != 0, free) for g, q in zip(G, c))
+    ok('no bank, rim or cliff runs ruled along the map, one cell wide', a[1] < 0.2 * b[1], '%d such steps left, %.1f km' % (a[0], a[1] / 1e3))
+    ok('  negative: before', b[0] > 100, '%d, %.1f km' % (b[0], b[1] / 1e3))
     x, z, lv = np.array([(r['x'], r['z'], r['level']) for r in idx['lakes']]).T
     dry = lambda by: np.mean(ndimage.map_coordinates(G[0], [(z - f.z0) / C, (x + by - f.x0) / C], order=1) > lv + 2.0)
     ok('  each row of it with its middle on the water', dry(0.0) < 0.01, '%.1f %% of %d over dry land' % (100.0 * dry(0.0), len(lv)))

@@ -148,7 +148,7 @@ uniform vec3 sun_w = vec3(0.0, 1.0, 0.0);   // the way to the sun, world space (
 uniform float tree_line = 99999.0;                // metres above sea level (the site's climate by the lapse rate: xanadu_open.gd)
 uniform float tree_line_soft = 160.0;            // the krummholz band under it
 uniform vec2 forest_fade = vec2(900.0, 1700.0);  // the eye distance it comes in over (the lattice's trees thin out to 1.5 km)
-uniform float woods_turn = 1.0;     // 0: the far woods' noises all squared to the map, and the far sward in even tussocks, as they were to 2026-12-24 (--no-woods-turn)
+uniform float woods_turn = 1.0;     // 0: the ground's patches, the far slopes' gullies and the far woods all squared to the map, the woods' lower line level, and the far sward in even tussocks, as they were to 2026-12-24 (--no-woods-turn)
 // THE NEAR BUILD (the perf gate, 2026-12-17; krator/xa_region_ground.gd NEAR_LITE): a chunk wholly nearer the eye than
 // forest_fade.x draws a build of this shader with this true, the far forest compiled out. There its share is 0 to the pixel
 // (smoothstep of a distance under forest_fade.x), so nothing drawn changes; the compiler no longer sizes the shader for that
@@ -357,6 +357,25 @@ vec3 vnd(vec2 p) {
 	return vec3(a + b * u.x + (c + e * u.x) * u.y, 6.0 * f * (1.0 - f) * (vec2(b, c) + e * u.yx));
 }
 
+// THE PATCHES (woods_turn). A noise of values cut at a level shows its lattice, and the plain look's all lay square to the map: bare soil in
+// squares of 290 and 77 m, turf and snow in a soldier's camouflage, the far slopes' gullies like a circuit board (2026-12-25). Now the large
+// sizes' lattice is turned one way and the small ones' another, each bent by a third of its cell, and they are read at the scene's own place,
+// so they lie still when the origin moves. a: the place in cells as it was read; f: cells to the metre, for the origin's own way (0 where a
+// has it); t: the turn. (Nothing of it is kept from one noise to the next: the shader is at its bar of registers)
+const vec2 PATCH_A = vec2(0.8572, 0.5150);     // the large sizes' turn, 31 degrees (cosine, sine)
+const vec2 PATCH_B = vec2(0.9063, -0.4226);    // the small ones', -25
+vec2 patch_at(vec2 a, float f, vec2 t) {
+	if (woods_turn > 0.5) {
+		a += noise_off * f;
+		a = vec2(a.x * t.x - a.y * t.y, a.x * t.y + a.y * t.x);
+		a += 0.30 * sin(a.yx * 2.0 + vec2(0.7, 2.1));
+	}
+	return a;
+}
+float patch(vec2 a, float f, vec2 t) {
+	return vn(patch_at(a, f, t));
+}
+
 // One size of the far sward's swells (THE SWARD'S BODY, below) at q, px the metres a pixel covers. s: how wide in metres, how much it
 // lights and darkens the grass, from which level of its noise, how far it leans it to the sun; t: which way it lies (cosine, sine),
 // turned against the map and the others. x: the tone, yz: the lean. (No loop over an array of them: an index that is not a constant
@@ -378,8 +397,8 @@ const vec2 SWELL_D_TO = vec2(0.9877, 0.1564);
 
 #ifdef BIOME_SOILS
 // THE BIOMES' SOILS: krator/biome_soils.gd draws the ground with a build of this file that defines BIOME_SOILS. Without it every
-// #else below is the ground as it was, to the letter (tests/xanadu_terrain_rules_test.gd); three marks of a grid are cured with and without it,
-// Opal's seams (opal_far), the far woods and the far sward (woods_turn)
+// #else below is the ground as it was (tests/xanadu_terrain_rules_test.gd) but for the marks of a grid, which are cured with and without it:
+// Opal's seams (opal_far), the patches, the far slopes' gullies, the far woods and the far sward (woods_turn)
 #include "res://shaders/lib/biome_soils.gdshaderinc"
 
 #endif
@@ -487,7 +506,7 @@ void fragment() {
 #ifdef BIOME_SOILS
 	float sand = 0.0;
 #else
-	float macro = vn(v_w.xz * macro_scale) * 0.6 + vn(v_w.xz * macro_scale * 3.7) * 0.4;
+	float macro = patch(v_w.xz * macro_scale, macro_scale, PATCH_A) * 0.6 + patch(v_w.xz * macro_scale * 3.7, macro_scale * 3.7, PATCH_B) * 0.4;
 	float sand = smoothstep(0.35, 0.75, macro * (0.55 + 0.45 * v_c.g)) * (1.0 - steep);
 #endif
 	// THE WIDER DESERT'S VARIETY (the owner, 2026-11-30: "it's very montonous"). Two coarser fields (about 900 m and 160 m)
@@ -517,10 +536,10 @@ void fragment() {
 		dvar = max(dvar, desert_arid * smoothstep(desert_arid_mm.x / 4080.0, desert_arid_mm.y / 4080.0, v_clim.x));
 	}
 	if (dvar != 0.0) {
-		float m2 = vn(v_w.xz * 0.0011 + vec2(17.0, 5.0)) * 0.6 + vn(v_w.xz * 0.0062 + vec2(3.0, 41.0)) * 0.4;
+		float m2 = patch(v_w.xz * 0.0011 + vec2(17.0, 5.0), 0.0011, PATCH_A) * 0.6 + patch(v_w.xz * 0.0062 + vec2(3.0, 41.0), 0.0062, PATCH_B) * 0.4;
 		pave = smoothstep(0.56, 0.80, m2) * (1.0 - steep) * dvar;
 		drift = smoothstep(0.34, 0.12, m2) * (1.0 - steep) * dvar;
-		ruddy = smoothstep(0.62, 0.86, vn(v_w.xz * 0.0021 + vec2(31.0, 9.0))) * dvar;
+		ruddy = smoothstep(0.62, 0.86, patch(v_w.xz * 0.0021 + vec2(31.0, 9.0), 0.0021, PATCH_A)) * dvar;
 	}
 	sand = clamp(sand + drift * 0.55 - pave * 0.6, 0.0, 1.0);
 	// THE TAPS BY WEIGHT (GPU, 2026-12-15, godot/krator/GROUND-SHADER-PERF.md): a set is read only where its weight in the mix
@@ -553,7 +572,7 @@ void fragment() {
 		a_base = textureGrad(tex_base_albedo, p * it, pdx * it, pdy * it).rgb;
 		n_base = nr_tap(tex_base_nr, p * it, pdx * it, pdy * it, nr_far);
 		if (near_detile > 0.5 && eye_d0 < near_detile_d) {
-			float dk = smoothstep(0.30, 0.70, vn(v_w.xz * 0.11 + vec2(11.0, 23.0)) + (dith - 0.5) * 0.22) * (1.0 - smoothstep(0.6 * near_detile_d, near_detile_d, eye_d0));
+			float dk = smoothstep(0.30, 0.70, patch(v_w.xz * 0.11 + vec2(11.0, 23.0), 0.11, PATCH_B) + (dith - 0.5) * 0.22) * (1.0 - smoothstep(0.6 * near_detile_d, near_detile_d, eye_d0));
 			a_base = mix(a_base, detile_tap(tex_base_albedo, p * it, pdx * it, pdy * it), dk);
 		}
 		if (far_k > 0.0) {
@@ -566,7 +585,7 @@ void fragment() {
 		a_sand = textureGrad(tex_sand_albedo, p * it, pdx * it, pdy * it).rgb;
 		n_sand = nr_tap(tex_sand_nr, p * it, pdx * it, pdy * it, nr_far);
 		if (near_detile > 0.5 && eye_d0 < near_detile_d) {
-			float dk = smoothstep(0.30, 0.70, vn(v_w.xz * 0.11 + vec2(11.0, 23.0)) + (dith - 0.5) * 0.22) * (1.0 - smoothstep(0.6 * near_detile_d, near_detile_d, eye_d0));
+			float dk = smoothstep(0.30, 0.70, patch(v_w.xz * 0.11 + vec2(11.0, 23.0), 0.11, PATCH_B) + (dith - 0.5) * 0.22) * (1.0 - smoothstep(0.6 * near_detile_d, near_detile_d, eye_d0));
 			a_sand = mix(a_sand, detile_tap(tex_sand_albedo, p * it, pdx * it, pdy * it), dk);
 		}
 		if (far_k > 0.0) {
@@ -588,7 +607,7 @@ void fragment() {
 	if (near_detile > 0.5) {
 		// (near_detile) the floor's mottle: lighter and darker drifts at about 3 m and 22 m on the flats, so a repeat of the
 		// tile lands on a different shade each time it comes round
-		float mot = 0.6 * vn(v_w.xz * 0.31 + vec2(5.0, 17.0)) + 0.4 * vn(v_w.xz * 0.045 + vec2(29.0, 7.0));
+		float mot = 0.6 * patch(v_w.xz * 0.31 + vec2(5.0, 17.0), 0.31, PATCH_A) + 0.4 * patch(v_w.xz * 0.045 + vec2(29.0, 7.0), 0.045, PATCH_B);
 		alb *= mix(1.0, 0.84 + 0.32 * mot, 1.0 - steep);
 	}
 	vec4 nr = mix(n_base, n_sand, sand);
@@ -745,12 +764,12 @@ vec2 forest_tilt = vec2(0.0);
 				float hy = dip_y * 0.062 + 0.25 + 0.55 * opal_far * vn(vec2(dip_y * 0.047, 13.0));
 				float h1 = floor(hy);
 				float cy1 = abs(fract(hy) - 0.5) * 2.0;
-				float l1 = smoothstep(0.28, 0.68, vn(ps.xz * 0.015 + vec2(h1 * 4.1, h1 * 1.7))) * step(0.25 * opal_far, hsh(vec2(h1, 53.0)));
+				float l1 = smoothstep(0.28, 0.68, patch(ps.xz * 0.015 + vec2(h1 * 4.1, h1 * 1.7), 0.0, PATCH_A)) * step(0.25 * opal_far, hsh(vec2(h1, 53.0)));
 				float s1 = mix(1.0 - smoothstep(0.035 * l1, 0.135 * l1 + 0.012, cy1), 0.085 * l1, smoothstep(0.5, 1.4, px_o)) * step(0.04, l1);
 				float r1 = mix(1.0 - smoothstep(0.11 * l1, 0.26 * l1 + 0.02, cy1), 0.185 * l1, smoothstep(1.0, 2.9, px_o)) * step(0.04, l1);
 				float h2 = floor(dip_y * 0.175 + 0.61);
 				float cy2 = abs(fract(dip_y * 0.175 + 0.61) - 0.5) * 2.0;
-				float l2 = smoothstep(0.40, 0.76, vn(ps.xz * 0.038 + vec2(h2 * 2.9, -h2 * 3.3)));
+				float l2 = smoothstep(0.40, 0.76, patch(ps.xz * 0.038 + vec2(h2 * 2.9, -h2 * 3.3), 0.0, PATCH_B));
 				float nearf = 1.0 - smoothstep(220.0, 680.0, ed_o);
 				float s2 = (1.0 - smoothstep(0.03 * l2, 0.12 * l2 + 0.01, cy2)) * step(0.05, l2) * nearf;
 				float r2 = (1.0 - smoothstep(0.10 * l2, 0.24 * l2 + 0.02, cy2)) * step(0.05, l2) * nearf;
@@ -798,7 +817,7 @@ vec2 forest_tilt = vec2(0.0);
 					// in even stripes)
 					float tm = vn(tq * 0.0021 + vec2(5.0, 29.0)) * 0.8 + vn(tq * 0.017 + vec2(3.0, 11.0)) * 0.9;
 					float flow_band = smoothstep(0.25, 0.75, fract(v_w.y / twr_band + tm));
-					float band_w = smoothstep(0.35, 0.8, vn(tq * 0.04 + vec2(17.0, 6.0)));
+					float band_w = smoothstep(0.35, 0.8, patch(tq * 0.04 + vec2(17.0, 6.0), 0.0, PATCH_B));
 					vec3 c_basalt = vec3(0.052, 0.050, 0.050);
 					vec3 c_scree = vec3(0.12, 0.105, 0.092);
 					vec3 tw_rock = mix(c_scree, c_basalt * mix(1.0, mix(0.84, 1.07, flow_band), band_w), smoothstep(0.15, 0.6, max(rocky, steep)));
@@ -812,13 +831,13 @@ vec2 forest_tilt = vec2(0.0);
 		// clumps in their own patches (a 290 m field), the texture's grain kept; where the cover is
 		float grass = cover * (1.0 - rocky) * (1.0 - steep * 0.6);
 		if (grass > 0.0) {   // (its only use is the mix below, at weight grass)
-			float pg = vn(v_w.xz * 0.008 + vec2(7.0, 2.0)) * 0.6 + vn(v_w.xz * 0.05 + vec2(1.0, 8.0)) * 0.4;
+			float pg = patch(v_w.xz * 0.008 + vec2(7.0, 2.0), 0.008, PATCH_A) * 0.6 + patch(v_w.xz * 0.05 + vec2(1.0, 8.0), 0.05, PATCH_B) * 0.4;
 			vec3 puna = mix(puna_gold, puna_straw, smoothstep(0.30, 0.80, pg));
 			// the olive of the greener swales and the cold slopes, the dark soil and rubble in patches, and the tussocks' own mottle
 			// (a 60 m and a 14 m field: their shadows and the bare ground between, which a far pixel averages into a darker gold)
-			puna = mix(puna, puna_olive, smoothstep(0.55, 0.85, vn(v_w.xz * 0.0021 + vec2(11.0, 4.0))) * 0.55);
-			puna = mix(puna, puna_soil, smoothstep(0.60, 0.86, vn(v_w.xz * 0.0035 + vec2(19.0, 23.0))) * 0.75);
-			float mott = vn(v_w.xz * 0.017 + vec2(2.0, 13.0)) * 0.6 + vn(v_w.xz * 0.07 + vec2(9.0, 1.0)) * 0.4;
+			puna = mix(puna, puna_olive, smoothstep(0.55, 0.85, patch(v_w.xz * 0.0021 + vec2(11.0, 4.0), 0.0021, PATCH_A)) * 0.55);
+			puna = mix(puna, puna_soil, smoothstep(0.60, 0.86, patch(v_w.xz * 0.0035 + vec2(19.0, 23.0), 0.0035, PATCH_A)) * 0.75);
+			float mott = patch(v_w.xz * 0.017 + vec2(2.0, 13.0), 0.017, PATCH_B) * 0.6 + patch(v_w.xz * 0.07 + vec2(9.0, 1.0), 0.07, PATCH_A) * 0.4;
 			puna *= 0.62 + 0.55 * smoothstep(0.25, 0.75, mott);
 			alb = mix(alb, puna * grain, grass * 0.88);
 		}
@@ -831,9 +850,9 @@ vec2 forest_tilt = vec2(0.0);
 			// THE MEADOW SEEN FROM AFAR (the Xanadu sphere's look, 01-FLORA-AIR-PLAN.md P4): past the sward's 200 m the flat
 			// green read as baize on every hill; here a 250 m and a 50 m field between a deep blue-green and a light
 			// yellow-green, and drifts of gold flowers, painterly and soft
-			float mv = vn(v_w.xz * 0.004 + vec2(41.0, 17.0)) * 0.6 + vn(v_w.xz * 0.019 + vec2(3.0, 57.0)) * 0.4;
+			float mv = patch(v_w.xz * 0.004 + vec2(41.0, 17.0), 0.004, PATCH_A) * 0.6 + patch(v_w.xz * 0.019 + vec2(3.0, 57.0), 0.019, PATCH_B) * 0.4;
 			vec3 mvc = mix(vec3(0.034, 0.088, 0.036), vec3(0.090, 0.160, 0.038), smoothstep(0.25, 0.75, mv));
-			float fl = smoothstep(0.70, 0.88, vn(v_w.xz * 0.011 + vec2(13.0, 71.0)));
+			float fl = smoothstep(0.70, 0.88, patch(v_w.xz * 0.011 + vec2(13.0, 71.0), 0.011, PATCH_A));
 			mvc = mix(mvc, vec3(0.15, 0.14, 0.035), fl * 0.45);
 			gm = mix(gm, mvc, meadow_var);
 			// and the patches' light and shade on the whole sward (the green alone moved too little under green_k to read)
@@ -937,16 +956,19 @@ vec2 forest_tilt = vec2(0.0);
 			// (near the eye, inside forest_fade.x, the woods' share is 0: their fields are not worked out there)
 			float f_fade = smoothstep(forest_fade.x, forest_fade.y, eye_d0);
 			if (!NEAR_BUILD && (f_fade * forest_far > 0.0 || debug_mode == 10)) {
-				float jag = (vn(q * 0.0031 + vec2(5.0, 23.0)) - 0.5) * 2.4 * tree_line_soft;
+				float jn = patch(q * 0.0031 + vec2(5.0, 23.0), 0.0, PATCH_B);
+				float jag = (jn - 0.5) * 2.4 * tree_line_soft;
+				// (the lake flats' line rises and falls too, only up from the flats: level, it ran round every valley as if ruled)
+				float low_y = v_w.y - 130.0 * woods_turn * jn;
 				float below = 1.0 - smoothstep(tree_line - tree_line_soft + jag, tree_line + 0.25 * tree_line_soft + jag, v_w.y);
 				float krumm = smoothstep(tree_line - 2.2 * tree_line_soft + jag, tree_line - 0.4 * tree_line_soft + jag, v_w.y);
 				// the Rift's floor lies under the lake flats' line (forest_low is Erehwon's): its woods run on down it, in groves
 				float west_r = west_on > 0.5 ? west_at(q).r : 0.0;
 				float rift_f = west_r * (1.0 - smoothstep(-470.0, 0.0, v_w.y));
 #ifdef BIOME_SOILS
-				float dens = mix(0.64, 0.92, smoothstep(0.985, 0.90, up)) * mix(1.0, smoothstep(forest_low.x, forest_low.y, v_w.y), bs_flats(q));
+				float dens = mix(0.64, 0.92, smoothstep(0.985, 0.90, up)) * mix(1.0, smoothstep(forest_low.x, forest_low.y, low_y), bs_flats(q));
 #else
-				float dens = mix(0.64, 0.92, smoothstep(0.985, 0.90, up)) * mix(smoothstep(forest_low.x, forest_low.y, v_w.y), 1.0, west_r);
+				float dens = mix(0.64, 0.92, smoothstep(0.985, 0.90, up)) * mix(smoothstep(forest_low.x, forest_low.y, low_y), 1.0, west_r);
 #endif
 				dens *= 1.0 - 0.26 * rift_f;
 				dens *= 1.0 - 0.55 * krumm;
@@ -1086,6 +1108,8 @@ vec2 forest_tilt = vec2(0.0);
 					float wl = oc == 0 ? 160.0 : (oc == 1 ? 60.0 : 24.0);   // 24 m: the rills a walker crosses
 					vec2 p = q / wl + vec2(41.0, 3.0) * float(oc + 1);
 					float raa = 1.0 - smoothstep(0.12, 0.4, length(fwidth(p)));
+					vec2 pt = oc == 1 ? PATCH_B : PATCH_A;
+					p = patch_at(p, 0.0, pt);
 					if (raa <= 0.0) {
 						continue;   // (an octave under a pixel adds nothing: both its terms are scaled by raa)
 					}
@@ -1094,7 +1118,8 @@ vec2 forest_tilt = vec2(0.0);
 					float rx = 1.0 - abs(vn(p + vec2(e, 0.0)) * 2.0 - 1.0);
 					float rz = 1.0 - abs(vn(p + vec2(0.0, e)) * 2.0 - 1.0);
 					float amp = oc == 0 ? 1.6 : (oc == 1 ? 0.9 : 0.5);
-					g += vec2(rx - r0, rz - r0) / e * amp * raa;   // the height's slope per wavelength
+					vec2 gp = vec2(rx - r0, rz - r0) / e * amp * raa;   // the height's slope per wavelength
+					g += woods_turn > 0.5 ? vec2(gp.x * pt.x + gp.y * pt.y, gp.y * pt.x - gp.x * pt.y) : gp;
 					cav += (1.0 - r0) * (oc == 0 ? 0.6 : (oc == 1 ? 0.4 : 0.2)) * raa;
 				}
 				g *= 0.22;
@@ -1148,9 +1173,9 @@ vec2 forest_tilt = vec2(0.0);
 		}
 #else
 		if (v_w.y > snow_line - 2.4 * snow_soft) {
-			float sn = (vn(v_w.xz * 0.004 + vec2(3.0, 9.0)) + 0.5 * vn(v_w.xz * 0.019 + vec2(13.0, 5.0)) - 0.75) * snow_soft * 1.8;
+			float sn = (patch(v_w.xz * 0.004 + vec2(3.0, 9.0), 0.004, PATCH_A) + 0.5 * patch(v_w.xz * 0.019 + vec2(13.0, 5.0), 0.019, PATCH_B) - 0.75) * snow_soft * 1.8;
 			float above = smoothstep(snow_line - snow_soft, snow_line + snow_soft, v_w.y + sn);
-			float patchy = vn(v_w.xz * 0.0062 + vec2(29.0, 3.0)) * 0.65 + vn(v_w.xz * 0.025 + vec2(5.0, 31.0)) * 0.35;
+			float patchy = patch(v_w.xz * 0.0062 + vec2(29.0, 3.0), 0.0062, PATCH_A) * 0.65 + patch(v_w.xz * 0.025 + vec2(5.0, 31.0), 0.025, PATCH_B) * 0.35;
 			float deep = clamp((v_w.y - snow_line) / 500.0, 0.0, 1.0);
 			// the slope's share as a wide ramp (a narrow one draws a sawtooth contour across a cliff's long triangles)
 			snow = above * smoothstep(0.62 - deep * 0.5, 0.74 - deep * 0.4, patchy) * pow(smoothstep(0.30, 0.97, up), 1.6);
@@ -1184,13 +1209,13 @@ vec2 forest_tilt = vec2(0.0);
 		float pw = 0.55 + 0.45 * vn(v_w.xz * 0.05 + vec2(17.0, 3.0));
 		float cm = vn(v_w.xz * 0.21 + vec2(4.0, 19.0));
 		vec3 bog = wet_color * (0.55 + wl * 2.2) * (0.70 + 0.55 * cm);
-		bog = mix(bog, bog * vec3(0.55, 0.62, 0.70), smoothstep(0.62, 0.82, vn(v_w.xz * 0.09 + vec2(23.0, 11.0))) * 0.6);
+		bog = mix(bog, bog * vec3(0.55, 0.62, 0.70), smoothstep(0.62, 0.82, patch(v_w.xz * 0.09 + vec2(23.0, 11.0), 0.09, PATCH_B)) * 0.6);
 		alb = mix(alb, bog, smoothstep(0.15, 0.75, wet) * wet_mix * pw);
 	}
 	alb *= 0.86 + 0.28 * macro;
 	if (verdure > 0.001) {
 		float gk = verdure * (1.0 - rocky) * (1.0 - steep * 0.7);
-		float patchy = smoothstep(0.30, 0.72, vn(v_w.xz * 0.021 + vec2(5.0, 61.0)) * 0.55 + vn(v_w.xz * 0.11 + vec2(23.0, 7.0)) * 0.45);
+		float patchy = smoothstep(0.30, 0.72, patch(v_w.xz * 0.021 + vec2(5.0, 61.0), 0.021, PATCH_A) * 0.55 + patch(v_w.xz * 0.11 + vec2(23.0, 7.0), 0.11, PATCH_B) * 0.45);
 		float lum = dot(alb, vec3(0.3, 0.5, 0.2));
 		vec3 loam = vec3(0.170, 0.092, 0.055) * (0.55 + lum * 1.9);
 		vec3 grass = vec3(0.085, 0.150, 0.040) * (0.55 + lum * 1.9);
@@ -1218,7 +1243,7 @@ vec2 forest_tilt = vec2(0.0);
 			}
 		}
 		float ridge = 1.0 - smoothstep(0.0, 0.09, d2 - d1);
-		float damp = smoothstep(0.55, 0.85, vn(v_w.xz * 0.012 + vec2(7.0, 3.0)));
+		float damp = smoothstep(0.55, 0.85, patch(v_w.xz * 0.012 + vec2(7.0, 3.0), 0.012, PATCH_A));
 		vec3 salt = a_salt * vec3(1.32, 1.30, 1.24);
 		salt = mix(salt, salt * vec3(1.12, 1.12, 1.10), ridge * 0.6);
 		salt = mix(salt, salt * vec3(0.62, 0.60, 0.58), damp * 0.55);
@@ -1232,7 +1257,7 @@ vec2 forest_tilt = vec2(0.0);
 			float de = length(tq_i - twins_ice_a.xy) + n_edge * 0.70 * (twins_ice_a.w - twins_ice_a.z);
 			float e_k = 1.0 - smoothstep(twins_ice_a.z, twins_ice_a.w, de);
 			if (e_k > 0.002) {
-				float rime_n = vn(tq_i * 0.032 + vec2(5.1, 14.3)) * 0.6 + vn(tq_i * 0.11 + vec2(19.0, 2.7)) * 0.4;
+				float rime_n = patch(tq_i * 0.032 + vec2(5.1, 14.3), 0.0, PATCH_A) * 0.6 + patch(tq_i * 0.11 + vec2(19.0, 2.7), 0.0, PATCH_B) * 0.4;
 				vec3 e_basalt = vec3(0.075, 0.072, 0.080) * (0.82 + 0.38 * rime_n);
 				vec3 e_rime = vec3(0.76, 0.80, 0.87) * (0.90 + 0.14 * rime_n);
 				float e_snow = smoothstep(0.55, 0.84, up);
@@ -1246,7 +1271,7 @@ vec2 forest_tilt = vec2(0.0);
 			float ds = length(tq_i - twins_ice_b.xy) + n_edge * 0.70 * (twins_ice_b.w - twins_ice_b.z);
 			float s_k = 1.0 - smoothstep(twins_ice_b.z, twins_ice_b.w, ds);
 			if (s_k > 0.002) {
-				float drift_n = vn(tq_i * 0.018 + vec2(8.4, 21.6)) * 0.65 + vn(tq_i * 0.065 + vec2(2.3, 13.7)) * 0.35;
+				float drift_n = patch(tq_i * 0.018 + vec2(8.4, 21.6), 0.0, PATCH_A) * 0.65 + patch(tq_i * 0.065 + vec2(2.3, 13.7), 0.0, PATCH_B) * 0.35;
 				vec3 blue_ice = vec3(0.20, 0.42, 0.64) * (0.82 + 0.34 * drift_n);
 				vec3 rime_drift = vec3(0.70, 0.78, 0.86) * (0.92 + 0.12 * drift_n);
 				vec3 wall_frost = vec3(0.11, 0.15, 0.20) * (0.85 + 0.30 * drift_n);
@@ -1270,7 +1295,7 @@ vec2 forest_tilt = vec2(0.0);
 		float vn_e = vn(wi * 0.0125 + vec2(9.0, 4.0)) * 0.6 + vn(wi * 0.061 + vec2(1.0, 7.0)) * 0.4 - 0.5;
 		float cinder = 1.0 - smoothstep(west_vent.z * 0.92, west_vent.z * 1.10, vent_d + vn_e * 260.0);
 		if (cinder > 0.002) {
-			float cn = vn(wi * 0.019 + vec2(31.0, 2.0)) * 0.55 + vn(wi * 0.13 + vec2(6.0, 27.0)) * 0.45;
+			float cn = patch(wi * 0.019 + vec2(31.0, 2.0), 0.0, PATCH_A) * 0.55 + patch(wi * 0.13 + vec2(6.0, 27.0), 0.0, PATCH_B) * 0.45;
 			vec3 cc = mix(vec3(0.040, 0.034, 0.033), vec3(0.135, 0.052, 0.032), smoothstep(0.45, 0.78, cn)) * (0.75 + 0.5 * vn(wi * 0.55));
 			alb = mix(alb, cc, cinder);
 			nr = mix(nr, vec4(0.5, 0.5, 0.92, nr.a), cinder * 0.6);
@@ -1281,24 +1306,24 @@ vec2 forest_tilt = vec2(0.0);
 #ifndef BIOME_SOILS      // (the rules bring their own glacier)
 		// THE ICE: firn on the gentle ground, blue ice where it steepens and breaks (crevasses across the slope, faded to their
 		// mean under a pixel), bare dark rock where a wall is too steep to hold any; its edge ragged by three fields
-		float ie = vn(wi * 0.0042 + vec2(3.0, 17.0)) * 0.42 + vn(wi * 0.021 + vec2(8.0, 5.0)) * 0.33 + vn(wi * 0.093 + vec2(14.0, 2.0)) * 0.25 - 0.5;
+		float ie = patch(wi * 0.0042 + vec2(3.0, 17.0), 0.0, PATCH_A) * 0.42 + patch(wi * 0.021 + vec2(8.0, 5.0), 0.0, PATCH_B) * 0.33 + patch(wi * 0.093 + vec2(14.0, 2.0), 0.0, PATCH_A) * 0.25 - 0.5;
 		// (a gully holds it lower down, a spur sheds it: the slope moves the line)
 		float ice = smoothstep(0.465, 0.535, west.g + ie * 0.62 - 0.35 * smoothstep(0.97, 0.80, up) * (1.0 - west.g)) * smoothstep(0.50, 0.66, up) * (1.0 - smoothstep(0.02, 0.3, westl.x));
 		ice *= smoothstep(west_vent.w * 0.80, west_vent.w * 0.86, vent_d + vn_e * 260.0);
 		if (ice > 0.002) {
-			float drift_i = vn(wi * 0.011 + vec2(8.4, 21.6)) * 0.65 + vn(wi * 0.057 + vec2(2.3, 13.7)) * 0.35;
+			float drift_i = patch(wi * 0.011 + vec2(8.4, 21.6), 0.0, PATCH_A) * 0.65 + patch(wi * 0.057 + vec2(2.3, 13.7), 0.0, PATCH_B) * 0.35;
 			float bluek = clamp(smoothstep(0.965, 0.80, up) * 0.85 + smoothstep(0.62, 0.86, drift_i) * 0.35, 0.0, 1.0);
 			vec3 firn = vec3(0.66, 0.72, 0.79) * (0.88 + 0.18 * drift_i);
 			vec3 blue_i = vec3(0.23, 0.43, 0.58) * (0.78 + 0.42 * drift_i);
 			vec3 ic = mix(firn, blue_i, bluek);
 			// malachite and azurite in the copper country's ice: thin wandering bands, only where the blue ice is bared
-			float vb = abs(vn(wi * vec2(0.0031, 0.0052) + vec2(41.0, 7.0)) - 0.5);
-			vec3 veinc = mix(vec3(0.05, 0.36, 0.24), vec3(0.05, 0.17, 0.46), smoothstep(0.35, 0.65, vn(wi * 0.0017 + vec2(5.0, 29.0))));
+			float vb = abs(patch(wi * vec2(0.0031, 0.0052) + vec2(41.0, 7.0), 0.0, PATCH_B) - 0.5);
+			vec3 veinc = mix(vec3(0.05, 0.36, 0.24), vec3(0.05, 0.17, 0.46), smoothstep(0.35, 0.65, patch(wi * 0.0017 + vec2(5.0, 29.0), 0.0, PATCH_A)));
 			ic = mix(ic, veinc, (1.0 - smoothstep(0.010, 0.045, vb)) * west.b * bluek * 0.6);
 			vec2 fall_i = length(v_n.xz) > 0.02 ? normalize(v_n.xz) : vec2(1.0, 0.0);
 			float cph = dot(wi, fall_i) / 19.0 + 2.2 * vn(wi * 0.013 + vec2(1.0, 31.0));
 			float caa_i = 1.0 - smoothstep(0.12, 0.5, fwidth(cph));
-			float crev = (1.0 - smoothstep(0.03, 0.11, abs(fract(cph) - 0.5))) * smoothstep(0.55, 0.75, vn(wi * 0.0083 + vec2(12.0, 3.0)));
+			float crev = (1.0 - smoothstep(0.03, 0.11, abs(fract(cph) - 0.5))) * smoothstep(0.55, 0.75, patch(wi * 0.0083 + vec2(12.0, 3.0), 0.0, PATCH_B));
 			ic = mix(ic, vec3(0.045, 0.12, 0.20), mix(0.10, crev, caa_i) * smoothstep(0.985, 0.93, up) * 0.8);
 			// the dirty margin: till melting out at the edge
 			ic = mix(mix(alb, ic, 0.55), ic, smoothstep(0.0, 0.9, ice));
@@ -1334,8 +1359,8 @@ vec2 forest_tilt = vec2(0.0);
 		float det = clamp(dot(alb, vec3(0.2126, 0.7152, 0.0722)) / 0.16, 0.6, 1.45);
 #ifndef BIOME_SOILS      // (the rules have a row for each of the basins' grounds)
 		float flat_k = (1.0 - steep) * (1.0 - snow);
-		float f1 = vn(tq * 0.0013 + vec2(5.3, 1.7)) * 0.6 + vn(tq * 0.0058 + vec2(2.9, 8.1)) * 0.4;
-		float f2 = vn(tq * 0.0021 + vec2(13.1, 4.4)) * 0.55 + vn(tq * 0.011 + vec2(1.2, 17.9)) * 0.45;
+		float f1 = patch(tq * 0.0013 + vec2(5.3, 1.7), 0.0, PATCH_A) * 0.6 + patch(tq * 0.0058 + vec2(2.9, 8.1), 0.0, PATCH_B) * 0.4;
+		float f2 = patch(tq * 0.0021 + vec2(13.1, 4.4), 0.0, PATCH_A) * 0.55 + patch(tq * 0.011 + vec2(1.2, 17.9), 0.0, PATCH_B) * 0.45;
 		vec3 c_scoria = vec3(0.26, 0.062, 0.030);
 		vec3 c_cinder = vec3(0.060, 0.056, 0.060);
 		vec3 pal = mix(vec3(0.30, 0.19, 0.20), vec3(0.32, 0.17, 0.07), smoothstep(0.35, 0.70, f2));
@@ -1347,7 +1372,7 @@ vec2 forest_tilt = vec2(0.0);
 		// the clasts near the eye: grains of a few decimetres, thicker in the drifts (f1), not a camouflage of metre blotches
 		float near_k = (1.0 - smoothstep(35.0, 150.0, eye_d0)) * flat_k;
 		if (near_k > 0.0) {
-			float drift = 0.35 + 0.65 * smoothstep(0.30, 0.75, vn(tq * 0.045 + vec2(3.0, 11.0)));
+			float drift = 0.35 + 0.65 * smoothstep(0.30, 0.75, patch(tq * 0.045 + vec2(3.0, 11.0), 0.0, PATCH_B));
 			float g1 = vn(tq * 6.5) * 0.7 + vn(tq * 17.0 + vec2(7.0, 3.0)) * 0.3;
 			float g2 = vn(tq * 5.3 + vec2(19.0, 5.0)) * 0.7 + vn(tq * 13.0 + vec2(2.0, 9.0)) * 0.3;
 			float clast = smoothstep(0.75 - 0.10 * drift, 0.81 - 0.10 * drift, g1);
@@ -1377,19 +1402,19 @@ vec2 forest_tilt = vec2(0.0);
 			if (kf > 0.0) {
 				// not a lawn: olive and deep green in drifts, gold where it dries, mottled at the tussocks' scale near the eye,
 				// and the cinder showing through in bare patches
-				float gn = vn(tq * 0.021 + vec2(float(pk), 9.0)) * 0.5 + vn(tq * 0.07 + vec2(4.0, float(pk))) * 0.3
+				float gn = patch(tq * 0.021 + vec2(float(pk), 9.0), 0.0, PATCH_A) * 0.5 + patch(tq * 0.07 + vec2(4.0, float(pk)), 0.0, PATCH_B) * 0.3
 					+ vn(tq * 0.33 + vec2(float(pk), 1.0)) * 0.2;
 				float tus = vn(tq * 1.7 + vec2(3.0, float(pk))) * (1.0 - smoothstep(30.0, 140.0, eye_d0));
 				vec3 lush = mix(vec3(0.15, 0.19, 0.030), vec3(0.035, 0.090, 0.020), smoothstep(0.38, 0.66, gn));
 				lush = mix(lush, vec3(0.27, 0.22, 0.045), smoothstep(0.70, 0.86, gn) * 0.8);
 				lush *= 0.80 + 0.45 * tus;
-				float bare = smoothstep(0.66, 0.80, vn(tq * 0.045 + vec2(float(pk) * 7.0, 31.0)));
+				float bare = smoothstep(0.66, 0.80, patch(tq * 0.045 + vec2(float(pk) * 7.0, 31.0), 0.0, PATCH_A));
 				alb = mix(alb, lush * clamp(det, 0.75, 1.25), kf * 0.85 * (1.0 - 0.75 * bare));
 			}
 #endif
 			// the lower walls: moss and lichen in the gullies, thinning up the slope
 			float kw = (1.0 - smoothstep(P.z * 0.95, P.w * 0.9, d)) * (1.0 - smoothstep(PH.x + 0.10 * wall, PH.x + 0.55 * wall, v_w.y))
-				* smoothstep(0.35, 0.75, vn(tq * 0.03 + vec2(float(pk) * 5.0, 3.0))) * (1.0 - snow);
+				* smoothstep(0.35, 0.75, patch(tq * 0.03 + vec2(float(pk) * 5.0, 3.0), 0.0, PATCH_B)) * (1.0 - snow);
 			alb = mix(alb, vec3(0.08, 0.12, 0.03) * det, kw * 0.45);
 		}
 	}

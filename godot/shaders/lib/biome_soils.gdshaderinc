@@ -130,10 +130,11 @@ vec4 bs_bed(int row, vec3 ps, vec3 nrm, float pxm, float pxy, out vec3 face, out
 		bool j0 = hsh(vec2(ui, 29.0)) < 0.40;
 		bool j1 = hsh(vec2(ui + 1.0, 29.0)) < 0.40;
 		float bi = j0 ? ui - 1.0 : ui;
-		// steep joints cut a hard bed at its own places (here for their noise: what follows is only sums)
+		// steep joints cut a hard bed at its own places, a few close together and then none for a while, with the bed's own lean (here for
+		// their noise: what follows is only sums)
 		float wd = m * (0.5 + 1.3 * hsh(vec2(bi, 61.0)));
-		float jx = (as + wob * 0.30 * m) / wd + 40.0 * hsh(vec2(bi, 83.0));
-		jx += 1.6 * vn(vec2(jx * 0.29, bi * 3.7));
+		float jx = (as + wob * 0.30 * m + (0.385 * wd / m - 0.442) * ps.y) / wd + 40.0 * hsh(vec2(bi, 83.0));
+		jx += 0.85 * vn(vec2(jx * 0.71, bi * 3.7));
 		u = hsh(vec2(bi, 41.0));
 		u_over = hsh(vec2(ui + 1.0, 41.0));
 		// (the cap comes in by whole beds, more and more of them)
@@ -163,7 +164,10 @@ vec4 bs_bed(int row, vec3 ps, vec3 nrm, float pxm, float pxy, out vec3 face, out
 		float fd = smoothstep(0.25, 0.75, hard) * (1.0 - smoothstep(0.20, 0.70, pxm / wd));
 		lean = r * 0.34 * fd + wob * 0.50 * near;
 		float crack = max(j0 ? 0.0 : bs_crack(bf * m, 0.05 * m, pxy), j1 ? 0.0 : bs_crack((1.0 - bf) * m, 0.05 * m, pxy));
-		crack = max(crack, 0.9 * fd * bs_crack(min(jx - ji, ji + 1.0 - jx) * wd, 0.045 * m, pxm));
+		// (a third of them gape, and seldom from the bed's foot to its lip: all drawn, end to end and evenly, they were posts in a wall)
+		float jn = floor(jx + 0.5);
+		float gape = smoothstep(-0.02, 0.20, wob + 0.5 * hsh(vec2(jn, bi)) - 0.25);
+		crack = max(crack, 0.9 * fd * gape * bs_crack(abs(jx - jn) * wd, 0.04 * m, pxm));
 		shade *= (1.0 + 0.10 * r * fd) * (1.0 - 0.40 * crack);
 	} else {
 		// (a round noise cut at a level draws rings on a face, so both of these are drawn out long, two of them across each other so a
