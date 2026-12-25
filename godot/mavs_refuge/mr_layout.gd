@@ -25,6 +25,8 @@ const WORLD_HALF := 1600.0
 const FAR_HALF := 3400.0
 const SLAB := 0.80
 const LANE_W := 3.20
+const HEADROOM := 2.3          # over a small platform's stair where it goes in under the slab
+const STEEPEST := 51.0         # of a stair, in degrees: at 52 the player's walker slides
 
 const SPECIES := [
 	{"id": 0, "name": "Ironbark",    "h_min": 410.0, "h_max": 470.0, "rb_min": 25.0, "rb_max": 29.0, "crown0": 0.50, "cr_min": 170.0, "cr_max": 215.0, "bark_mat": "bark_ironbark", "leaf_mat": "foliage_ironbark"},
@@ -877,12 +879,81 @@ static func stair_of(p: Dictionary, bay_ang: float, k: int) -> Dictionary:
 	var r_bot: float = r_top - run
 	var rm: float = maxf(3.0, (r_top + r_bot) * 0.5)
 	var da: float = (lane_w_of(p) * 0.5 + 0.15) / rm
+	# In the world: from "top" the way "in" for "len" metres. (The angles above are the platform's own: a satellite is turned by "ry" and stretched)
+	var top: Vector2 = plat_xz(p, r_top, bay_ang)
+	var way: Vector2 = plat_xz(p, r_bot, bay_ang) - top
 	return {
 		"rTop": r_top, "rBot": r_bot,
 		"yTop": float(l0["y"]), "yBot": float(l1["y"]),
 		"angA": bay_ang - da, "angB": bay_ang + da,
 		"run": run, "rise": rise,
+		"top": top, "in": way.normalized(), "len": maxf(way.length(), rise / tan(deg_to_rad(STEEPEST))),
 	}
+
+
+## The opening in level `k` of a small platform over its stair down, `more` metres larger all round: its corners, two at the stair's head and two at its inner
+## end. As broad as the stair with its handrails. As long as one needs to come in under the slab with HEADROOM over him, and past the middle of the stair:
+## the deck goes on over the rest of it, and with it what stands there. (No corners where no stair goes down)
+static func small_opening(p: Dictionary, k: int, more: float = 0.0) -> PackedVector2Array:
+	if bool(p.get("main", false)) or (p["bays"] as Array).is_empty() or k >= (p["levels"] as Array).size() - 1:
+		return PackedVector2Array()
+	var st: Dictionary = stair_of(p, float((p["bays"][0] as Dictionary)["ang"]), k)
+	var way: Vector2 = st["in"]
+	var length: float = float(st["len"]) * minf(1.0, maxf((SLAB + HEADROOM) / float(st["rise"]), 0.53))
+	var side: Vector2 = way.orthogonal() * (lane_w_of(p) * 0.5 + 0.15 + more)
+	var head: Vector2 = (st["top"] as Vector2) - way * more
+	var end: Vector2 = (st["top"] as Vector2) + way * (length + more)
+	return PackedVector2Array([head + side, end + side, end - side, head - side])
+
+
+## How far to either side of the stair level `k` of a small platform keeps free of rooms, as an angle: `half`, or more, so that whoever has come down gets out
+## between the foot of the stair and the walls of the rooms beside it
+static func _bay_half(p: Dictionary, k: int, half: float) -> float:
+	var ang: float = float((p["bays"][0] as Dictionary)["ang"])
+	var st: Dictionary = stair_of(p, ang, k - 1)
+	var middle := Vector2(float(p["x"]), float(p["z"]))
+	var foot: Vector2 = (st["top"] as Vector2) + (st["in"] as Vector2) * (float(st["len"]) + 0.4) - middle
+	for side: float in [-1.0, 1.0]:
+		while half < 1.2 and absf((plat_xz(p, 10.0, ang + side * half) - middle).normalized().cross(foot)) < lane_w_of(p) * 0.5 + 0.9:
+			half += 0.01
+	return half
+
+
+## The floor a small platform's hut takes, out to `more` metres from its walls: its corners
+static func hut_floor(p: Dictionary, sub: Dictionary, more: float = 0.0) -> PackedVector2Array:
+	var at: Vector2 = plat_xz(p, float(sub["r"]), float(sub["ang"]))
+	var ahead: Vector2 = Vector2.from_angle(float(sub["ang"])) * (float(sub["size"]) * 0.45 + 0.11 + more)
+	var side: Vector2 = ahead.orthogonal()
+	return PackedVector2Array([at + ahead + side, at - ahead + side, at - ahead - side, at + ahead - side])
+
+
+static func overlap(a: PackedVector2Array, b: PackedVector2Array) -> bool:
+	return not (a.is_empty() or b.is_empty() or Geometry2D.intersect_polygons(a, b).is_empty())
+
+
+## Where a small platform has its two benches (0 and 2) and its two stores (1 and 3)
+static func deck_seat(p: Dictionary, i: int) -> Vector2:
+	return plat_xz(p, maxf(3.8, float(p["R"]) - 2.6) * 0.62, float(i) / 4.0 * TAU + 0.55)
+
+
+## A hut that chance has put over the stair, or right beside its opening, goes round the platform to the nearest place clear of it, of the bridges, the
+## benches and the other huts. (No number is drawn for it: all that is laid out later hangs on the row of them)
+func _clear_huts_of_stair(p: Dictionary) -> void:
+	for sub: Dictionary in p["subs"]:
+		if not overlap(hut_floor(p, sub, 0.4), small_opening(p, 0)):
+			continue
+		var was: float = float(sub["ang"])
+		for i: int in range(2, 630):
+			sub["ang"] = was + 0.01 * floorf(i * 0.5) * (1.0 if i % 2 == 0 else -1.0)
+			var clear: bool = not overlap(hut_floor(p, sub, 0.4), small_opening(p, 0))
+			for h: Dictionary in p["heads"]:
+				clear = clear and ang_dist(float(h["ang"]), float(sub["ang"])) >= 0.75
+			for other: Dictionary in p["subs"]:
+				clear = clear and (is_same(other, sub) or not overlap(hut_floor(p, sub, 0.8), hut_floor(p, other, 0.8)))          # (their eaves neither)
+			for j: int in range(4):
+				clear = clear and not Geometry2D.is_point_in_polygon(deck_seat(p, j), hut_floor(p, sub, 0.9))
+			if clear:
+				break
 
 
 func _arc_free(p: Dictionary, r: float, min_w: float) -> Array:
@@ -1224,6 +1295,10 @@ func _build_platforms_and_bridges() -> void:
 				if sa1 - sa0 < 0.22:
 					continue
 				var sn_rm: int = maxi(1, int(roundf((sa1 - sa0) * srr1 / 9.5)))
+				if str(slv["kind"]) != "roost" and not (sp_p["bays"] as Array).is_empty():          # (a roost has no walls there)
+					var room_beside: float = _bay_half(sp_p, sk, float(sc0[1])) - float(sc0[1])
+					sa0 += room_beside
+					sa1 -= room_beside
 				var sda: float = (sa1 - sa0) / float(sn_rm)
 				for sqi: int in range(sn_rm):
 					(sp_p["rooms"] as Array).append({
@@ -1261,6 +1336,7 @@ func _build_platforms_and_bridges() -> void:
 					"kind": "hut",
 				})
 				placed_h += 1
+			_clear_huts_of_stair(sp_p)
 
 
 # ---------------------------------------------------------------------------
@@ -2061,7 +2137,9 @@ func _nav_edge(a: int, b: int, kind_s: String, bridge_id: int = -1, lift_id: int
 	return eid
 
 
-func _nav_ring(p: Dictionary, lvl: int, r: float, y: float, step_m: float, tag: String) -> Array[int]:
+## `opening`: the ring does not lead over it. (A point that is itself over it, as on the smallest platform, keeps one way: it can be reached, but no route
+## goes on from there)
+func _nav_ring(p: Dictionary, lvl: int, r: float, y: float, step_m: float, tag: String, opening := PackedVector2Array()) -> Array[int]:
 	var pid: int = int(p["id"])
 	var n: int = maxi(6, int(roundf(TAU * r / step_m)))
 	var ring: Array[int] = []
@@ -2070,16 +2148,29 @@ func _nav_ring(p: Dictionary, lvl: int, r: float, y: float, step_m: float, tag: 
 		var xz: Vector2 = plat_xz(p, r, a)
 		ring.append(_nav_add(Vector3(xz.x, y, xz.y), pid, lvl, tag, a, r))
 	for j: int in range(n):
-		_nav_edge(ring[j], ring[(j + 1) % n], "deck")
+		if not _leads_over(opening, ring[j], ring[(j + 1) % n]):
+			_nav_edge(ring[j], ring[(j + 1) % n], "deck")
+	for j: int in range(n):
+		if (nav_adj[ring[j]] as Array).is_empty():
+			_nav_edge(ring[j], ring[(j + 1) % n], "deck")
 	return ring
 
 
-func _ring_nearest(ring: Array[int], ang: float) -> int:
+func _leads_over(opening: PackedVector2Array, a: int, b: int) -> bool:
+	if opening.is_empty():
+		return false
+	var pa: Vector3 = (nav_nodes[a] as Dictionary)["pos"]
+	var pb: Vector3 = (nav_nodes[b] as Dictionary)["pos"]
+	return not Geometry2D.intersect_polyline_with_polygon(PackedVector2Array([Vector2(pa.x, pa.z), Vector2(pb.x, pb.z)]), opening).is_empty()
+
+
+## (from the point `from`: the nearest that it has a way to beside the `opening`)
+func _ring_nearest(ring: Array[int], ang: float, from: int = -1, opening := PackedVector2Array()) -> int:
 	var best: int = ring[0]
 	var bd: float = 1e9
 	for nid: int in ring:
 		var d: float = ang_dist(float((nav_nodes[nid] as Dictionary)["ang"]), ang)
-		if d < bd:
+		if d < bd and not (from >= 0 and _leads_over(opening, from, nid)):
 			bd = d
 			best = nid
 	return best
@@ -2194,7 +2285,7 @@ func _build_nav_graph() -> void:
 					var gk1_ring: Array[int] = (rings_by_lvl[k + 1] as Dictionary)["outer"]
 					_nav_edge(cor_id, _ring_insert(p, gk1_ring, float(st["angB"]), k + 1, float((levels[k + 1] as Dictionary)["y"]), "gallery"), "deck")
 		else:
-			var sring: Array[int] = _nav_ring(p, 0, maxf(2.5, float(p["R"]) * 0.62), y0, 10.0, "satdeck")
+			var sring: Array[int] = _nav_ring(p, 0, maxf(2.5, float(p["R"]) * 0.62), y0, 10.0, "satdeck", small_opening(p, 0))
 			rings_by_lvl[0] = {"inner": sring, "outer": sring}
 			for hv: Variant in p["heads"]:
 				var h: Dictionary = hv
@@ -2207,6 +2298,7 @@ func _build_nav_graph() -> void:
 				rings_by_lvl[k2] = {"outer": _nav_ring(p, k2, maxf(2.2, float(lv2["Rout"]) - float(lv2["gw"]) * 0.5), float(lv2["y"]), 10.0, "gallery")}
 			for bv: Variant in p["bays"]:
 				var ba2: float = float((bv as Dictionary)["ang"])
+				var foot_id: int = -1
 				for k2: int in range(levels.size() - 1):
 					var st2: Dictionary = stair_of(p, ba2, k2)
 					var pt2: Vector2 = plat_xz(p, float(st2["rTop"]), float(st2["angA"]))
@@ -2216,8 +2308,11 @@ func _build_nav_graph() -> void:
 					_nav_edge(tid2, bid2, "stair")
 					var r_top_arr: Array[int] = sring if k2 == 0 else ((rings_by_lvl[k2] as Dictionary)["outer"] as Array[int])
 					var r_bot_arr: Array[int] = (rings_by_lvl[k2 + 1] as Dictionary)["outer"] as Array[int]
-					_nav_edge(tid2, _ring_nearest(r_top_arr, float(st2["angA"])), "deck")
-					_nav_edge(bid2, _ring_nearest(r_bot_arr, float(st2["angB"])), "deck")
+					_nav_edge(tid2, _ring_nearest(r_top_arr, float(st2["angA"]), tid2, small_opening(p, k2, -0.2)), "deck")          # (at its edge, or a hand's breadth over it)
+					if k2 == levels.size() - 2:
+						_nav_edge(bid2, _ring_nearest(r_bot_arr, float(st2["angB"])), "deck")
+					_nav_edge(foot_id, tid2, "deck")          # (from the foot of a flight one goes along the side of the next opening to the head of the next flight)
+					foot_id = bid2
 
 		p["nav_rings"] = rings_by_lvl
 

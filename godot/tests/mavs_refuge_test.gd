@@ -47,12 +47,12 @@ func _walk_sweep(w: CharacterBody3D, start_p: Vector3, step_xz: Vector3, steps: 
 
 
 # ---------------------------------------------------------------------------
-# The stairs of the eleven large decks
+# The stairs of the large decks and of the small platforms
 # ---------------------------------------------------------------------------
-## The spot `r` from a deck's middle and `side` metres from the middle of one of its stairs, at the level the stair goes down from
-static func _over_stair(p: Dictionary, st: Dictionary, r: float, side: float = 0.0) -> Vector3:
-	var a: float = 0.5 * (float(st["angA"]) + float(st["angB"]))
-	var q: Vector2 = MavsRefugeLayout.plat_xz(p, r, a) + Vector2(-sin(a), cos(a)) * side
+## The spot `on` metres along a stair from its head and `side` metres to its side, at the level the stair goes down from
+static func _over_stair(st: Dictionary, on: float, side: float = 0.0) -> Vector3:
+	var way: Vector2 = st["in"]
+	var q: Vector2 = (st["top"] as Vector2) + way * on + way.orthogonal() * side
 	return Vector3(q.x, float(st["yTop"]), q.y)
 
 
@@ -71,43 +71,59 @@ static func _depth_at(space: PhysicsDirectSpaceState3D, at: Vector3) -> float:
 	return INF
 
 
-## The large decks' stairs by what is wrong with them: `closed` (halfway down, a ray does not come through the deck to the stair, over its whole
-## breadth), `wide` (the opening goes on past its handrails), `tight` (the walker does not fit somewhere on it) and `footless` (no floor where
-## it ends). `turned` looks for them at another angle, where there are none.
-static func _stair_faults(space: PhysicsDirectSpaceState3D, layout: MavsRefugeLayout, turned: float = 0.0) -> Dictionary:
+## The stairs of the large decks (`main`) or of the small platforms by what is wrong with them: `closed` (a quarter of the way down or halfway, a ray does not
+## come through the deck to the stair, over its whole breadth), `wide` (the opening goes on past its handrails), `leaning` (it is not level from side to side),
+## `tight` (the walker does not fit somewhere on it), `footless` (no floor where it ends) and `shut` (from its foot he does not get out beside it, on the one
+## side or the other). `turned` looks for them at another angle, where there are none.
+## (Halfway only where it is open there: in a small platform's lower levels the flight from above comes down just over the middle of the next.)
+static func _stair_faults(space: PhysicsDirectSpaceState3D, layout: MavsRefugeLayout, main: bool, turned: float = 0.0) -> Dictionary:
 	var fit := PhysicsShapeQueryParameters3D.new()
 	fit.shape = CapsuleShape3D.new()
 	(fit.shape as CapsuleShape3D).radius = 0.36
 	(fit.shape as CapsuleShape3D).height = 1.80
-	var out: Dictionary = {"n": 0, "closed": [], "wide": [], "tight": [], "footless": []}
+	var out: Dictionary = {"n": 0, "closed": [], "wide": [], "leaning": [], "tight": [], "footless": [], "shut": []}
 	for p: Dictionary in layout.plats:
-		if not bool(p.get("main", false)):
+		if bool(p.get("main", false)) != main:
 			continue
 		for bv: Variant in p["bays"]:
 			for k: int in range((p["levels"] as Array).size() - 1):
 				var st: Dictionary = MavsRefugeLayout.stair_of(p, float((bv as Dictionary)["ang"]) + turned, k)
 				var id: String = "%s %d° %d" % [p["name"], roundi(rad_to_deg(float((bv as Dictionary)["ang"]))), k]
-				var r_top: float = float(st["rTop"])
-				var r_bot: float = float(st["rBot"])
-				var slope: float = float(st["rise"]) / float(st["run"])
+				var length: float = float(st["len"])
+				var slope: float = float(st["rise"]) / length
+				var half: float = MavsRefugeLayout.lane_w_of(p) * 0.5
+				var landing: float = INF
+				if k > 0:
+					var above: Dictionary = MavsRefugeLayout.stair_of(p, float((bv as Dictionary)["ang"]) + turned, k - 1)
+					landing = ((above["top"] as Vector2) + (above["in"] as Vector2) * float(above["len"]) - (st["top"] as Vector2)).dot(st["in"])
 				out["n"] += 1
-				if [-1.5, 0.0, 1.5].any(func(side: float) -> bool:
-						return absf(_depth_at(space, _over_stair(p, st, 0.5 * (r_top + r_bot), side)) - 0.5 * float(st["rise"])) > 0.2):
-					out["closed"].append(id)
-				if [-2.1, 2.1].any(func(side: float) -> bool:
-						return absf(_depth_at(space, _over_stair(p, st, 0.5 * (r_top + r_bot), side))) > 0.05):
-					out["wide"].append(id)
-				for i: int in range(ceili((r_top - r_bot) / 0.3)):
-					var r: float = r_top - 0.3 * i
-					fit.transform.origin = _over_stair(p, st, r) + Vector3(0.0, 1.06 - (r_top - r) * slope, 0.0)          # (its feet just clear of the slope)
+				var wrong: Dictionary = {}
+				for on: float in [length * 0.25, length * 0.5]:
+					if on > landing - 0.2:
+						continue
+					var depths: Array = [-half + 0.1, 0.0, half - 0.1].map(func(side: float) -> float: return _depth_at(space, _over_stair(st, on, side)))
+					if depths.any(func(d: float) -> bool: return absf(d - on * slope) > 0.2):
+						wrong["closed"] = 1
+					elif absf(depths[0] - depths[2]) > 0.03:
+						wrong["leaning"] = 1
+					if [-half - 0.35, half + 0.35].any(func(side: float) -> bool: return absf(_depth_at(space, _over_stair(st, on, side))) > 0.05):
+						wrong["wide"] = 1
+				# (his feet just clear of the slope: a ball on it stands the higher the steeper it is. In a large deck a few inches of the floor's edge stand in the way)
+				var stand: float = 1.06 if main else 0.55 + 0.36 * sqrt(1.0 + slope * slope)
+				for i: int in range(ceili(length / 0.3)):
+					fit.transform.origin = _over_stair(st, 0.3 * i) + Vector3(0.0, stand - 0.3 * i * slope, 0.0)
 					if not space.intersect_shape(fit, 1).is_empty():
-						out["tight"].append(id)
+						wrong["tight"] = 1
 						break
-				for a: float in [float(st["angA"]), float(st["angB"])]:                    # (the town's graph has a point at either side of the foot)
-					var q: Vector2 = MavsRefugeLayout.plat_xz(p, r_bot - 0.6, a)
-					if absf(_depth_at(space, Vector3(q.x, float(st["yBot"]), q.y))) > 0.05:
-						out["footless"].append(id)
-						break
+				if not [-half - 0.39, half + 0.39].any(func(side: float) -> bool:
+						return range(ceili(length / 0.3) + 2).all(func(i: int) -> bool:
+							fit.transform.origin = _over_stair(st, length + 0.45 - 0.3 * i, side) + Vector3(0.0, 0.95 - float(st["rise"]), 0.0)
+							return space.intersect_shape(fit, 1).is_empty())):
+					wrong["shut"] = 1
+				for what: String in wrong:
+					out[what].append(id)
+				if absf(_depth_at(space, _over_stair(st, length + 0.3) - Vector3(0.0, float(st["rise"]), 0.0))) > 0.05:
+					out["footless"].append(id)
 	return out
 
 
@@ -122,18 +138,18 @@ func _key(code: Key, down: bool) -> void:
 
 ## The player's own walker, on the scene's own frames with W held down (and Shift, `quick`), from the deck over a stair to the stair's foot, where he
 ## lets go: how high over the lower level he then stands, and the fastest he fell on the way (on his feet it is 0.6 m/s)
-func _player_down(mr: Node3D, p: Dictionary, st: Dictionary, quick: bool) -> Dictionary:
+func _player_down(mr: Node3D, st: Dictionary, quick: bool) -> Dictionary:
 	var w: CharacterBody3D = mr.get("walker")
-	var a: float = 0.5 * (float(st["angA"]) + float(st["angB"]))
+	var way: Vector2 = st["in"]
 	var out: Dictionary = {"fall": 0.0, "frames": 0}
-	w.global_position = _over_stair(p, st, float(st["rTop"]) + 1.5) + Vector3(0.0, 0.95, 0.0)
+	w.global_position = _over_stair(st, -1.0) + Vector3(0.0, 0.95, 0.0)
 	mr.call("_set_walk_mode", true)
-	mr.set("yaw", atan2(cos(a), sin(a)))          # (he looks to the trunk)
+	mr.set("yaw", atan2(-way.x, -way.y))          # (he looks down the stair)
 	mr.set_physics_process(true)
 	_key(KEY_SHIFT, quick)
 	_key(KEY_W, true)
 	for i: int in range(630):
-		if i == 600 or Vector2(w.global_position.x - float(p["x"]), w.global_position.z - float(p["z"])).length() < float(st["rBot"]) - 0.5:
+		if i == 600 or (Vector2(w.global_position.x, w.global_position.z) - (st["top"] as Vector2)).dot(way) > float(st["len"]) + 0.5:
 			_key(KEY_W, false)
 			_key(KEY_SHIFT, false)
 			if out["frames"] == 0:
@@ -292,22 +308,64 @@ func _run() -> void:
 	ok("Canopy porters have a deck or a bridge under them all the way; a way across the Crown's stairwell is caught",
 		open_porters.is_empty() and neg_open.size() > 5, "%s neg=%d" % [str(open_porters), neg_open.size()])
 
-	# Every stair of the large decks goes down through an opening of its own breadth in the deck above it, on every level, onto a floor
-	var stairs: Dictionary = _stair_faults(space_st, layout)
-	var no_stairs: Dictionary = _stair_faults(space_st, layout, PI / 3.0)
-	ok("Large decks: an opening over every stair on every level, no broader than the stair; where there is no stair the deck is found closed",
-		int(stairs["n"]) == 108 and (stairs["closed"] as Array).is_empty() and (stairs["wide"] as Array).is_empty() and (no_stairs["closed"] as Array).size() == 108,
-		"stairs=%d closed=%d wide=%d neg=%d %s" % [stairs["n"], stairs["closed"].size(), stairs["wide"].size(), no_stairs["closed"].size(), str((stairs["closed"] + stairs["wide"]).slice(0, 4))])
-	ok("Large decks: the walker fits on every stair all the way down, and it ends on a floor",
-		(stairs["tight"] as Array).is_empty() and (stairs["footless"] as Array).is_empty(),
-		"tight=%d footless=%d %s" % [stairs["tight"].size(), stairs["footless"].size(), str((stairs["tight"] + stairs["footless"]).slice(0, 4))])
-	for dk: Array in [["Prism Hold", false], ["Northwest Gate", true]]:
+	# Every stair of the canopy goes down through an opening of its own breadth in the deck above it, on every level, level from side to side, onto a floor
+	for kind: Array in [["Large decks", true, 108], ["Small platforms", false, 79]]:
+		var stairs: Dictionary = _stair_faults(space_st, layout, kind[1])
+		var no_stairs: Dictionary = _stair_faults(space_st, layout, kind[1], PI / 3.0)
+		ok("%s: an opening over every stair on every level, no broader than the stair; where there is no stair the deck is found closed" % kind[0],
+			int(stairs["n"]) == int(kind[2]) and (stairs["closed"] as Array).is_empty() and (stairs["wide"] as Array).is_empty() and (no_stairs["closed"] as Array).size() == int(kind[2]),
+			"stairs=%d closed=%d wide=%d neg=%d %s" % [stairs["n"], stairs["closed"].size(), stairs["wide"].size(), no_stairs["closed"].size(), str((stairs["closed"] + stairs["wide"]).slice(0, 4))])
+		ok("%s: every stair is level from side to side, the walker fits on it all the way down, it ends on a floor, and he gets out beside it" % kind[0],
+			["leaning", "tight", "footless", "shut"].all(func(what: String) -> bool: return (stairs[what] as Array).is_empty()),
+			"leaning=%d tight=%d footless=%d shut=%d %s" % [stairs["leaning"].size(), stairs["tight"].size(), stairs["footless"].size(), stairs["shut"].size(), str((stairs["leaning"] + stairs["tight"] + stairs["footless"] + stairs["shut"]).slice(0, 4))])
+	for dk: Array in [["Prism Hold", false], ["Northwest Gate", true], ["Waystage 4.1", false], ["Highbough Bough 3", true]]:
 		var dk_p: Dictionary = layout.plat_by_name[dk[0]]
 		var dk_st: Dictionary = MavsRefugeLayout.stair_of(dk_p, float((dk_p["bays"] as Array)[0]["ang"]), 0)
-		var down: Dictionary = await _player_down(mr, dk_p, dk_st, bool(dk[1]))
+		var down: Dictionary = await _player_down(mr, dk_st, bool(dk[1]))
 		ok("The player's walker %s from the deck of %s down the stair to its first gallery" % ["runs" if dk[1] else "walks", dk[0]],
 			absf(float(down["over"])) < 0.1 and float(down["fall"]) < 2.0,
 			"%.2f m over the gallery (%.1f m below the deck), fastest fall %.1f m/s, %d frames" % [down["over"], float(dk_st["rise"]), down["fall"], down["frames"]])
+
+	# On the small platforms nothing stands over a stair, and the graph's ways go round the openings: but for the one to a point that is itself over an opening
+	# (it keeps one, to be reached at all) none comes more than 0.3 m in over its edge, as those do that go along it from the foot of a flight to the next.
+	# The points at the stairs' feet have a floor, there and in the large decks, or half a metre further in at the most (two do: their landing cannot
+	# reach out to them, or the next flight would have no headroom beneath it)
+	var on_stair: Array = []
+	for sp_h: Dictionary in layout.plats:
+		for hut: Dictionary in sp_h["subs"]:
+			if MavsRefugeLayout.overlap(MavsRefugeLayout.hut_floor(sp_h, hut), MavsRefugeLayout.small_opening(sp_h, 0)):
+				on_stair.append(str(sp_h["name"]))
+	var no_floor: Array = []
+	var over_point: Array = []
+	var bare_feet: Array = []
+	var at_edge: int = 0
+	for nd: Dictionary in layout.nav_nodes:
+		if not str(nd["tag"]) in ["stairfoot", "corridor"] or absf(_depth_at(space_st, nd["pos"])) < 0.05:
+			continue
+		var nd_p: Dictionary = layout.plats[int(nd["plat"])]
+		var further_in: Vector2 = (Vector2(float(nd_p["x"]) - nd["pos"].x, float(nd_p["z"]) - nd["pos"].z)).normalized() * 0.5
+		if absf(_depth_at(space_st, (nd["pos"] as Vector3) + Vector3(further_in.x, 0.0, further_in.y))) > 0.05:
+			bare_feet.append(int(nd["id"]))
+		else:
+			at_edge += 1
+	for way: Dictionary in layout.nav_edges:
+		var na: Dictionary = layout.nav_nodes[int(way["a"])]
+		var nb: Dictionary = layout.nav_nodes[int(way["b"])]
+		if str(way["kind"]) != "deck" or int(na["plat"]) < 0 or bool((layout.plats[int(na["plat"])] as Dictionary)["main"]):
+			continue
+		var hole: PackedVector2Array = MavsRefugeLayout.small_opening(layout.plats[int(na["plat"])], int(na["lvl"]), -0.3)
+		if hole.is_empty():
+			continue
+		var pa := Vector2(na["pos"].x, na["pos"].z)
+		var pb := Vector2(nb["pos"].x, nb["pos"].z)
+		if Geometry2D.intersect_polyline_with_polygon(PackedVector2Array([pa, pb]), hole).is_empty():
+			continue
+		var hung: Array = [na, nb].filter(func(nd2: Dictionary) -> bool:
+			return Geometry2D.is_point_in_polygon(Vector2(nd2["pos"].x, nd2["pos"].z), hole) and (layout.nav_adj[int(nd2["id"])] as Array).size() == 1)
+		(no_floor if hung.is_empty() else over_point).append("%s L%d %s-%s" % [layout.plats[int(na["plat"])]["name"], int(na["lvl"]), na["tag"], nb["tag"]])
+	ok("Small platforms: no hut stands over a stair and no way of the graph leads across an opening; every point at a stair's foot has a floor",
+		on_stair.is_empty() and no_floor.is_empty() and over_point.size() <= 1 and bare_feet.is_empty() and at_edge <= 2,
+		"huts=%d ways=%d (to a point over one: %d) feet=%d (at a landing's edge: %d) %s" % [on_stair.size(), no_floor.size(), over_point.size(), bare_feet.size(), at_edge, str((on_stair + no_floor + bare_feet).slice(0, 4))])
 
 	# 6. Kinematic CharacterBody3D Walk & Lift Ride Verification (`0` fall-throughs!)
 	var w: CharacterBody3D = mr.get("walker")

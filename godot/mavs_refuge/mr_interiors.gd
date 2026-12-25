@@ -737,7 +737,7 @@ func furnish_roost_bays_and_courtyards(layout: MavsRefugeLayout) -> void:
 			place_prop("br_common_weapon_rack#0", Vector3(float(ps["x"]), sy, float(ps["z"])) + Vector3(2.2, 0.0, -1.8), 0.4, 1.0, false)
 		for si_p: int in range(4):
 			var sa_p: float = float(si_p) / 4.0 * TAU + 0.55
-			var sxz_p: Vector2 = MavsRefugeLayout.plat_xz(ps, sr_max * 0.62, sa_p)
+			var sxz_p: Vector2 = MavsRefugeLayout.deck_seat(ps, si_p)
 			if si_p % 2 == 0:
 				place_prop("br_common_bench#0", Vector3(sxz_p.x, sy, sxz_p.y), sa_p + PI, 1.0, false)
 			else:
