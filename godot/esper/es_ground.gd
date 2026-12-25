@@ -88,6 +88,11 @@ var water_foam := {}
 var water_pillow := 0.7
 ## the ribbons wear KWaterBake's clear look (the bed seen through them, caustics) where a region sets it
 var water_clear := false
+## a town's word on a triangle of the near ring it has cut out of the mesh (its middle -> true: Battered Port's sea vault)
+var cut_out := Callable()
+## the streams as they are laid, for whoever sets this to [] before they are: [[vertices, indices], ...] (a sim that keeps its
+## people out of them: krator/sim/town/ktown_footing.gd)
+var laid_down: Variant = null
 
 
 func load_data() -> bool:
@@ -287,6 +292,50 @@ func height_at(x: float, z: float) -> float:
 	if absf(x) < h_mid - c_mid and absf(z) < h_mid - c_mid:
 		return _grid(mid, n_mid, c_mid, h_mid, x, z)
 	return _wide_at(x, z)
+
+
+## the height of the ground as it is DRAWN: on the triangle its ring's mesh has at the point (_chunk_mesh), where height_at is
+## the bilinear surface between the same nodes, up to 0.8 m off it on a cliff's cell. NAN where a town cut the triangle away
+func drawn_at(x: float, z: float) -> float:
+	if absf(x) <= h_near and absf(z) <= h_near:
+		return _triangle(near, n_near, c_near, h_near, x, z, cut_out)
+	if absf(x) <= h_mid and absf(z) <= h_mid:
+		return _triangle(mid, n_mid, c_mid, h_mid, x, z, Callable()) - 0.3     # (_build_ring: a coarser ring lies a little lower)
+	return _wide_at(x, z)
+
+
+## whether a quad is split along its flatter diagonal (ground.json mesh.diagonal "adaptive": _chunk_mesh)
+func _adaptive() -> bool:
+	return str((meta.get("mesh", {}) as Dictionary).get("diagonal", "")) == "adaptive"
+
+
+func _triangle(a: PackedFloat32Array, n: int, cell: float, half: float, x: float, z: float, cut: Callable) -> float:
+	var i: int = clampi(floori((x + half) / cell), 0, n - 2)
+	var j: int = clampi(floori((z + half) / cell), 0, n - 2)
+	var tx: float = (x + half) / cell - i
+	var tz: float = (z + half) / cell - j
+	var a0: float = a[j * n + i]
+	var b0: float = a[j * n + i + 1]
+	var c0: float = a[(j + 1) * n + i]
+	var d0: float = a[(j + 1) * n + i + 1]
+	var y: float
+	var mid3: Vector3                   # the triangle's middle: across and down the cell in thirds, and its height
+	if _adaptive() and absf(b0 - c0) > absf(a0 - d0):
+		if tx >= tz:
+			y = a0 + (b0 - a0) * tx + (d0 - b0) * tz
+			mid3 = Vector3(2.0, (a0 + b0 + d0) / 3.0, 1.0)
+		else:
+			y = a0 + (d0 - c0) * tx + (c0 - a0) * tz
+			mid3 = Vector3(1.0, (a0 + c0 + d0) / 3.0, 2.0)
+	elif tx + tz <= 1.0:
+		y = a0 + (b0 - a0) * tx + (c0 - a0) * tz
+		mid3 = Vector3(1.0, (a0 + b0 + c0) / 3.0, 1.0)
+	else:
+		y = d0 + (c0 - d0) * (1.0 - tx) + (b0 - d0) * (1.0 - tz)
+		mid3 = Vector3(2.0, (b0 + c0 + d0) / 3.0, 2.0)
+	if cut.is_valid() and bool(cut.call(Vector3(-half + (i + mid3.x / 3.0) * cell, mid3.y, -half + (j + mid3.z / 3.0) * cell))):
+		return NAN
+	return y
 
 
 func _wide_at(x: float, z: float) -> float:
@@ -504,7 +553,7 @@ func _chunk_mesh(sampler: Callable, i0: int, j0: int, i1: int, j1: int, cell: fl
 	# the climate pass's channels, when the site bakes them: UV (rain / 4080 mm, (temperature + 40) / 63.75), UV2 (lithology);
 	# (-1, -1) past the baked rings (the shader reads the far land's climate off its height)
 	var has_clim: bool = not near_clim.is_empty() or not mid_clim.is_empty() or not wide_clim.is_empty()
-	var adaptive: bool = str((meta.get("mesh", {}) as Dictionary).get("diagonal", "")) == "adaptive"
+	var adaptive: bool = _adaptive()
 	var UV := PackedVector2Array()
 	var UV2 := PackedVector2Array()
 	var LC := PackedByteArray()
@@ -1145,6 +1194,8 @@ func _ribbon(parent: Node3D, name: String, line: Array, width: float, lift: floa
 			var a0: int = r2 * stride + k2
 			var b0: int = a0 + stride
 			I.append_array([a0, b0, a0 + 1, a0 + 1, b0, b0 + 1])
+	if laid_down != null:
+		(laid_down as Array).append([V, I])
 	var arr := []
 	arr.resize(Mesh.ARRAY_MAX)
 	arr[Mesh.ARRAY_VERTEX] = V

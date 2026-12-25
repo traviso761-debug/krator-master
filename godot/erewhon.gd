@@ -56,7 +56,14 @@ func _make_town() -> RefCounted:
 	t.default_kit = "xanadu"
 	t.preload_camel_protos = false
 	t.kit_order = ["xanadu", "xanadu-citadel"]
+	t.laid_down = []                    # (the sim stands its people on the streets as they are drawn)
 	return t
+
+
+func _make_ground() -> RefCounted:
+	var g := super._make_ground()
+	g.set("laid_down", [])              # (and out of the rill)
+	return g
 
 
 ## the open-sided kit pieces whose ground is levelled under them (EsperGround.level_pads): a pavilion on columns shows
