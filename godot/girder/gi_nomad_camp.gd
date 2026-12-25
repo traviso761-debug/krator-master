@@ -404,7 +404,6 @@ func _build_migratory_band_berths(nc: Dictionary) -> void:
 			"pad_pos": p_pos,
 			"pad_yaw": p_yaw,
 			"mount_tether_pos": mount_p,
-			"market_pos": mkt_p,
 			"approach_poly": app_poly,
 			"approach_cum": app_cum,
 			"approach_len": maxf(1.0, app_len),
@@ -479,7 +478,6 @@ func _build_migratory_band_berths(nc: Dictionary) -> void:
 			"hangar_lip_pos": lip_p,
 			"hangar_out_v": out_v,
 			"sky_entry_pos": sky_entry,
-			"market_pos": mkt_p_f,
 			"approach_len": sky_entry.distance_to(lip_p),
 			"band": bspec_f,
 			"state": init_st_f,
@@ -623,10 +621,6 @@ func _set_slot_state(slot_d: Dictionary, new_state: String) -> void:
 				"set_nomad_band_pitched",
 				int(slot_d["pad_idx"]),
 				new_on,
-				slot_d["pad_pos"] as Vector3,
-				float(slot_d["pad_yaw"]),
-				slot_d["mount_tether_pos"] as Vector3,
-				slot_d["market_pos"] as Vector3,
 				slot_d["band"] as Dictionary
 			)
 		var landing_p: Vector3 = slot_d.get("hangar_bay_pos", slot_d["mount_tether_pos"]) as Vector3

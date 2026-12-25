@@ -2,7 +2,8 @@ extends SceneTree
 ## Whoever holds a seat sits on it. In Girder, Mav's Refuge and Pinnacle Rock one citizen in 20 (24) takes a seat near where he meets the
 ## others, at lunch and in the evening. Until 2026-12-24 the sims sent him back to that meeting place in the very next slice, and he sat
 ## there in the air: of 25, 77 and 52 with a seat at lunch, nobody was on it. And whoever has no seat stands beside the furniture, on a spot
-## of his own (sim/town/ktown_places.gd): 25 to 51 of them stood on one spot, the middle of a bench as a rule. The towns run in their own
+## of his own (sim/town/ktown_places.gd): 25 to 51 of them stood on one spot, the middle of a bench as a rule. Who is at work goes to and fro
+## on a way of his own: of 2414, 4068 and 3622 at ten in the morning 1471, 1100 and 2941 stood in somebody else. The towns run in their own
 ## scenes; two at a time in lanes:
 ##   godot --headless --path godot --script res://tests/town_seats_test.gd [-- --town=girder]
 
@@ -57,6 +58,16 @@ func _town(town: String) -> void:
 	seats = sim.get("seats_reg")
 	pieces = _pieces()
 
+	# at work: in the morning, at once after the hour is set and when half of them are on the way to the other end, and at night
+	_set_hour(10.0)
+	_stand_well("at work in the morning", _standing())
+	_live(12.0, 5.0)
+	_stand_well("twelve minutes later, half of them on their way,", _standing())
+	_set_hour(2.0)
+	_live(6.0, 5.0)
+	_stand_well("at work at night", _standing())
+	_stand_well("wherever at work anybody goes", _ways())
+
 	# lunch, the hour set in every frame: nobody gets to walk, everybody is put at his goal each time, as Pinnacle Rock's sky did it
 	# several times a second until 2026-12-24. Who looks for a seat is on it all the same
 	for i in range(10):
@@ -69,8 +80,8 @@ func _town(town: String) -> void:
 	# lunch, the hour set once: everybody is put where he meets the others, and who looks for a seat has two minutes' walk to it at most
 	_set_hour(12.2)
 	_sat_down("at lunch", _live(3.0, 1.0))
-	_stand_well("at lunch")
-	_negatives()
+	_stand_well("at lunch", _standing())
+	await _negatives()
 
 	# the hour set, by whatever means, is no reason to get up
 	_set_hour(float(scene.get("sky").hour) + 0.02)
@@ -104,7 +115,7 @@ func _town(town: String) -> void:
 	# the evening comes by itself, at 5x: who is at most 25 m off walks to where he meets the others first, 7.6 minutes at most
 	_set_hour(17.97)
 	_sat_down("in the evening", _live(15.0, 5.0))
-	_stand_well("in the evening")
+	_stand_well("in the evening", _standing())
 	ok("no seat has two sitters", (seats.call("audit") as Array).is_empty(), str(seats.call("audit")))
 
 	# a seat's height is its mesh's, not a guess from the piece's: half a hand too high is in the air as well
@@ -207,12 +218,29 @@ func _pieces() -> Dictionary:
 	return grid
 
 
-## those who have arrived where they meet the others and have no seat, and those who have a post: who of them stands where nobody can, in a
-## piece of furniture, in somebody else, off the floor, in a wall
+## those who have arrived where they meet the others, those at work, and those who have a post
 func _standing() -> Dictionary:
-	var r := {"n": 0, "piece": [], "other": [], "air": [], "wall": []}
-	var here: Array = (sim.get("citizens") as Array).filter(func(c: Dictionary) -> bool: return c["act"] == "SOCIALIZE" and not c["moving"])
-	here += (sim.get("named_npcs") as Array).filter(func(c: Dictionary) -> bool: return c["act"] != "SLEEP")
+	return _look(((sim.get("citizens") as Array) + (sim.get("named_npcs") as Array) + _bands()).filter(
+		func(c: Dictionary) -> bool: return c["act"] == "WORK" or c["act"] == "SOCIALIZE" and not c["moving"]))
+
+
+## the people of the travelling bands that have pitched their tents
+func _bands() -> Array:
+	return (sim.get("nomad_members") as Array).filter(func(c: Dictionary) -> bool: return c["present"] and c["override_pos"] == null)
+
+
+## every spot of everybody's way at work, as if he stood on all of them at once, and the posts
+func _ways() -> Dictionary:
+	var spots := (sim.get("named_npcs") as Array).map(func(c: Dictionary) -> Dictionary: return {"id": c["id"], "pos": c["duty_pos"]})
+	for c: Dictionary in (sim.get("citizens") as Array) + _bands():
+		for i: int in range(7):
+			spots.append({"id": c["id"], "pos": (c["work_pos"] as Vector3).lerp(c["work_pos_b"], i / 6.0)})
+	return _look(spots)
+
+
+## who of these has no seat and stands where nobody can, in a piece of furniture, in somebody else, off the floor, in a wall
+func _look(here: Array) -> Dictionary:
+	var r := {"n": 0, "piece": {}, "other": {}, "air": {}, "wall": {}}
 	var near := {}
 	for c: Dictionary in here:
 		(near.get_or_add(Vector2i(floori(c["pos"].x), floori(c["pos"].z)), []) as Array).append(c)
@@ -229,40 +257,53 @@ func _standing() -> Dictionary:
 		r["n"] += 1
 		for piece: Array in pieces.get(Vector2i(floori(p.x / CELL), floori(p.z / CELL)), []):
 			if (piece[1] as AABB).intersects_segment(piece[0] * (p + Vector3(0, 0.15, 0)), piece[0] * (p + Vector3(0, 1.5, 0))):
-				r["piece"].append(id)
+				r["piece"][id] = p
 				break
 		for k: Vector2i in [Vector2i(-1, -1), Vector2i(-1, 0), Vector2i(-1, 1), Vector2i(0, -1), Vector2i(0, 0), Vector2i(0, 1), Vector2i(1, -1), Vector2i(1, 0), Vector2i(1, 1)]:
 			for o: Dictionary in near.get(k + Vector2i(floori(p.x), floori(p.z)), []):
 				var d: Vector3 = o["pos"] - p
-				if o != c and Vector2(d.x, d.z).length() < BODY_M and absf(d.y) < 1.5 and not id in r["other"]:
-					r["other"].append(id)
+				if str(o["id"]) != id and Vector2(d.x, d.z).length() < BODY_M and absf(d.y) < 1.5:
+					r["other"][id] = p
 		var ground := space.intersect_ray(PhysicsRayQueryParameters3D.create(p + Vector3(0, 1, 0), p - Vector3(0, FLOOR_M, 0)))
 		if ground.is_empty() or ground["position"].y > p.y + FLOOR_M:
-			r["air"].append(id)
+			r["air"][id] = p
 		body.transform.origin = p + Vector3(0, 1.05, 0)
 		if not space.intersect_shape(body, 1).is_empty():
-			r["wall"].append(id)
+			r["wall"][id] = p
 	return r
 
 
-func _stand_well(when: String) -> void:
-	var s := _standing()
+func _stand_well(when: String, s: Dictionary) -> void:
 	for what: Array in [["piece", "in a bench or another piece"], ["other", "in somebody else"], ["air", "off the floor"], ["wall", "in a wall"]]:
-		ok("%s nobody stands %s" % [when, what[1]], s["n"] > 500 and s[what[0]].is_empty(), "%d of %d %s" % [s[what[0]].size(), s["n"], s[what[0]].slice(0, 3)])
+		var bad: Dictionary = s[what[0]]
+		ok("%s nobody is %s" % [when, what[1]], s["n"] > 200 and bad.is_empty(), "%d, looked at %d %s" % [bad.size(), s["n"], str(bad).left(120)])
 
 
-## the same look finds one who is put where they stood, in the middle of a bench, and one on another's spot, and one in the air
+## the same look finds one who is put where they stood, in the middle of a bench, and one on another's spot, one in the air and one in a wall
 func _negatives() -> void:
 	var stands := (sim.get("citizens") as Array).filter(func(c: Dictionary) -> bool: return c["act"] == "SOCIALIZE" and str(seats.call("seat_of", str(c["id"]))) == "")
 	var c: Dictionary = stands[0]
 	var was: Vector3 = c["pos"]
 	c["pos"] = (sim.get("interiors").get("council_seats") as Array).back()["pos"]
-	ok("NEG one of them in the middle of a bench is found", _standing()["piece"] == [c["id"]], str(_standing()["piece"]))
+	ok("NEG one of them in the middle of a bench is found", _standing()["piece"].keys() == [c["id"]], str(_standing()["piece"]))
 	c["pos"] = stands[1]["pos"]
 	ok("NEG one of them on another's spot is found", _standing()["other"].size() == 2, str(_standing()["other"]))
 	c["pos"] = was + Vector3(0, 0.3, 0)
-	ok("NEG one of them a foot over the floor is found", _standing()["air"] == [c["id"]], str(_standing()["air"]))
+	ok("NEG one of them a foot over the floor is found", _standing()["air"].keys() == [c["id"]], str(_standing()["air"]))
 	c["pos"] = was
+	var wall := StaticBody3D.new()
+	wall.add_child(CollisionShape3D.new())
+	wall.get_child(0).shape = BoxShape3D.new()
+	wall.position = was + Vector3(0.3, 1.0, 0)
+	scene.add_child(wall)
+	await physics_frame
+	await physics_frame
+	ok("NEG one of them in a wall is found", _standing()["wall"].has(c["id"]), str(_standing()["wall"]))
+	wall.free()
+	var far_end: Vector3 = c["work_pos_b"]
+	c["work_pos_b"] = stands[1]["work_pos"]
+	ok("NEG one of them whose way at work leads into another's is found", _ways()["other"].has(c["id"]), str(_ways()["other"].size()))
+	c["work_pos_b"] = far_end
 
 
 ## how far the seats' heights are off those of the pieces' own meshes, at the sizes they are placed in

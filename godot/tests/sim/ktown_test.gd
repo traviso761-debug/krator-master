@@ -32,6 +32,7 @@ func _initialize() -> void:
 	_abstract()
 	_trade()
 	_places()
+	_at_work()
 	print("ktown: %d passed, %d failed" % [passed, failed])
 	quit(1 if failed > 0 else 0)
 
@@ -230,3 +231,56 @@ func _places() -> void:
 	ok("places: whose post is a bench sits on it, and only he", sat.keys() == ["elder"] and named[0]["duty_pos"] == sat["elder"]["pos"] and named[1]["duty_yaw"] == 1.0, str(sat))
 	ok("places: a post and the front of a seat are somebody's", not p.is_free(Vector3(9.0, 0.0, 9.0)) and seats.seats.size() > 1
 		and seats.seats.all(func(s: Dictionary) -> bool: return not p.is_free(seats.stand_spot(s["id"]))))
+
+
+## a level yard that ends at a wall: what krator/kfloor.gd answers in a town
+class Yard:
+	func at(x: float, _z: float, _y: float) -> float:
+		return 0.0 if x < 5.0 else NAN
+
+	func room(x: float, z: float, y: float) -> float:
+		return at(x, z, y)
+
+	func clear(_a: Vector3, _b: Vector3) -> bool:
+		return true
+
+
+## 60 people who work at one bench, a third of them in each shift, and 20 who meet round it at lunch; a mount is tied beside it
+func _at_work() -> void:
+	var at := Vector3(3.0, 0.0, -2.0)
+	var mount := at + Vector3(-12.0, 0.0, 0.0)
+	var yard := Yard.new()
+	var p := KTownPlaces.new()
+	p.block(at, 0.0, Vector3(1.6, 0.9, 0.7))
+	p.block_beasts([{"home_pos": mount, "home_yaw": 0.0, "mountable": true, "fixed_deck": false}] as Array[Dictionary])
+	var meet := range(20).map(func(_i: int) -> Vector3: return p.stand(at, yard.at.bind(0.0)))
+	var team: Array[Dictionary] = []
+	for i: int in 60:
+		team.append({"shift": i % 3, "work_pos": at})
+	p.give_work(team, yard)
+
+	ok("work: everybody has a way to go to and fro", team.all(func(c: Dictionary) -> bool: return is_equal_approx(c["work_pos"].distance_to(c["work_pos_b"]), KTownPlaces.PACE)))
+	var gap := INF
+	for i: int in team.size():
+		for j: int in i:
+			var near := Geometry3D.get_closest_points_between_segments(team[i]["work_pos"], team[i]["work_pos_b"], team[j]["work_pos"], team[j]["work_pos_b"])
+			gap = minf(gap, near[0].distance_to(near[1]))
+	ok("work: no two ways cross, or come near each other", gap > 0.6, str(gap))
+	var past := func(c: Dictionary, q: Vector3) -> float: return Geometry3D.get_closest_point_to_segment(q, c["work_pos"], c["work_pos_b"]).distance_to(q)
+	var over := team.filter(func(c: Dictionary) -> bool: return meet.any(func(q: Vector3) -> bool: return past.call(c, q) < 0.6))
+	ok("work: over the places where the others meet only while they do not", not over.is_empty() and over.all(func(c: Dictionary) -> bool: return c["shift"] == 0), str(over))
+	ok("work: not in the wall, in the bench or under the mount", team.all(func(c: Dictionary) -> bool: return maxf(c["work_pos"].x, c["work_pos_b"].x) < 5.0)
+		and team.all(func(c: Dictionary) -> bool: return past.call(c, at) > 0.35 and past.call(c, mount) > 4.8))
+	ok("work: who asks first is nearest to it, and faces it", team[0]["work_pos"].distance_to(at) < 1.5 and team[59]["work_pos"].distance_to(at) > 4.0
+		and team.all(func(c: Dictionary) -> bool: return Vector3.BACK.rotated(Vector3.UP, c["yaw"]).dot(c["work_pos"] - c["work_pos_b"]) > 4.0),
+		"%s %s" % [team[0], team[59]])
+	var far := Vector3(60.0, 0.0, 0.0)
+	ok("work: where there is no room he stays at his work", p.pace(far, yard) == ([far, far] as Array[Vector3]))
+
+	p.block_lifts([{"x": -40.0, "z": 0.0, "y0": 0.0, "y_top": 90.0}] as Array[Dictionary])
+	ok("places: not in a lift's shaft, whatever the storey", not p.is_free(Vector3(-43.0, 50.0, 3.0)) and not p.is_free(Vector3(-40.0, 90.0, 0.0)) and p.is_free(Vector3(-45.0, 50.0, 0.0)))
+	var camp := Vector3(-80.0, 0.0, 40.0)
+	p.block_camp(camp, 1.0, camp + Vector3(0.0, 0.0, -20.0))
+	var beside := func(x: float, z: float) -> bool: return p.is_free(camp + Vector3(x, 0.0, z).rotated(Vector3.UP, 1.0))
+	ok("places: not in a band's two tents or its mount, but in front of them", not beside.call(0.0, 0.0) and not beside.call(5.5, 5.5) and not beside.call(-10.0, -1.2)
+		and not p.is_free(camp + Vector3(3.0, 0.0, -23.0)) and beside.call(0.0, 6.6) and beside.call(6.6, 0.0))

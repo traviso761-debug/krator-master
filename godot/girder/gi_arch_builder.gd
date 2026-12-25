@@ -779,13 +779,17 @@ func _build_tower_infill_dwellings(
 					var pp: Vector3 = cpos + right * (px_c * (bw * 0.5 - 0.16)) + fwd * (pz_c * (bd * 0.5 - 0.16))
 					MRTerrain._add_oriented_box_mesh(crimson_st, pp + Vector3(0.0, hh * 0.5, 0.0), Vector3.UP, right, hh, 0.28, 0.28)
 					MRTerrain._add_oriented_box_mesh(gilt_st, pp + Vector3(0.0, hh - 0.16, 0.0), Vector3.UP, right, 0.22, 0.42, 0.42)
+			var rail_yaw: float = atan2(fwd.x, fwd.z)
 			MRTerrain._add_oriented_box_mesh(wst, cpos - fwd * (bd * 0.5 - 0.10) + Vector3(0.0, 0.52, 0.0), right, fwd, bw, 1.04, 0.16)
+			interiors.get("places").block(cpos - fwd * (bd * 0.5 - 0.10), rail_yaw, Vector3(bw, 1.04, 0.3))
 			for sg_rl: float in [-1.0, 1.0]:
 				MRTerrain._add_oriented_box_mesh(wst, cpos + right * (sg_rl * (bw * 0.5 - 0.10)) + Vector3(0.0, 0.52, 0.0), fwd, right, bd - 0.3, 1.04, 0.16)
+				interiors.get("places").block(cpos + right * (sg_rl * (bw * 0.5 - 0.10)), rail_yaw, Vector3(0.3, 1.04, bd))         # (the posts too)
 
 		else: # shrine — miniature two-tier Tajug sanctuary with cool glow-fungus light!
 			var sw_s: float = minf(bw, 4.8)
 			MRTerrain._add_oriented_box_mesh(plank_st, cpos + Vector3(0.0, 0.15, 0.0), right, fwd, sw_s, 0.30, sw_s)
+			interiors.get("places").block(cpos, atan2(fwd.x, fwd.z), Vector3(sw_s, 2.4, sw_s))
 			for cx_s: float in [-1.0, 1.0]:
 				for cz_s: float in [-1.0, 1.0]:
 					MRTerrain._add_oriented_box_mesh(crimson_st, cpos + right * (cx_s * (sw_s * 0.5 - 0.3)) + fwd * (cz_s * (sw_s * 0.5 - 0.3)) + Vector3(0.0, 1.35, 0.0), Vector3.UP, right, 2.1, 0.24, 0.24)
@@ -1462,6 +1466,7 @@ func _build_tajug_assembly_hall(
 				"transform": Transform3D(Basis(tan_d, Vector3.UP, out_d), mid_w),
 				"lighting": {"portals": [{"id": "td_%d" % si, "pos": [0.0, 0.0, 0.0], "yaw": 0.0, "w": seg_w * 0.88, "h": 3.05, "t": 0.09, "doorKind": "swing", "pair": true, "kind": "door"}]},
 			}, true)
+			interiors.get("places").block(mid_w, atan2(out_d.x, out_d.z), Vector3(seg_w, 3.05, 2.6))         # (its leaves swing here)
 		else:
 			MRTerrain._add_oriented_box_mesh(wall_st, mid_w + Vector3(0.0, wh * 0.5, 0.0), tan_d, out_d, seg_w + 0.06, wh, 0.32)
 			MRTerrain._add_oriented_box_collider(col_sb, mid_w + Vector3(0.0, wh * 0.5, 0.0), tan_d, out_d, seg_w + 0.06, wh, 0.34)

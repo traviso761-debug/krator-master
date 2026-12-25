@@ -7,9 +7,11 @@ extends RefCounted
 ##   places.block(at, yaw, dims)                        # what nobody stands in: a bench, a stall, a house
 ##   var sat := places.hold_posts(named, seats)         # the posts of those who have one, and the spots in front of the seats
 ##   c["social_pos"] = places.stand(bench, floor_at)    # the free place nearest to the bench, and his from now on
+##   places.give_work(citizens, floors)                 # a way of his own beside where he works, for everybody, to go to and fro on
 ##
 ## `floor_at`: Callable(x, z) -> how high the floor is there, NAN where nobody can stand (a wall, a step). The same one
-## each time a place is asked for: what lies nearer than the last one given is not looked at again.
+## each time a place is asked for: what lies nearer than the last one given is not looked at again. `floors`: krator/kfloor.gd,
+## or whatever answers its three questions.
 ## Who asks first stands nearest. Deterministic: no draws. Plain data; nothing here touches a node.
 
 const KSeats := preload("res://krator/kseats.gd")
@@ -20,9 +22,17 @@ const STEP := 0.3           # how finely the ground round a place is looked over
 const TURN := 2.39996       # the golden angle: a spiral of such turns covers the ground evenly
 const LOOKS := 20000        # and so many spots of it reach 42 m out; past that there is no place
 const CELL := 4.0           # the grid the blocks are kept in
+const PACE := 4.2           # how far he goes to and fro who works: he is there, and back, long before he turns round
+const PARTS := 6            # his way is looked over in so many parts, none longer than APART: no two ways cross unseen
+const LEVEL := 0.15         # and the floor is as level along it
+const TURNS := [0.0, 0.7, -0.7, 1.4, -1.4, 2.1, -2.1, 2.8, -2.8]      # which way he can go, from straight out
+const NONE := []
+const DAY := 1              # when a spot is somebody's: while people work,
+const MEET := 2             # and while they meet, at lunch and in the evening; who works then, or has a post, has it at both times
+const MOUNT := Vector3(9.6, 3.0, 9.6)       # the room a beast takes, with its wings, whichever way it stands
 const AT_SEAT := 1.0        # as near to a seat as a post that is meant to be on it: a bench's middle is half a metre from its seats
 
-var _held := {}             # Vector2i (cells of APART) -> the spots in it that are somebody's
+var _held := {}             # Vector2i (cells of APART) -> the spots in it that are somebody's, and when: [Vector3, DAY | MEET]
 var _blocks := {}           # Vector2i (cells of CELL) -> the blocks that reach into it
 var _looked := {}           # a place asked for -> how many spots of the spiral round it are looked at
 
@@ -37,21 +47,41 @@ func block(at: Vector3, yaw: float, dims: Vector3) -> void:
 			(_blocks.get_or_add(Vector2i(i, j), []) as Array).append(b)
 
 
+## the beasts kept in a town ("ground_beasts" of its fauna_stations): a mount stands on its spot, any other strolls round its own
+func block_beasts(beasts: Array[Dictionary]) -> void:
+	for b: Dictionary in beasts:
+		block(b["home_pos"], b["home_yaw"], MOUNT if b["mountable"] or b["fixed_deck"] else Vector3(12.0, 3.0, 12.0))
+
+
+## the shafts of a town's lifts ("lifts" of its layout), each with its counterweight's
+func block_lifts(lifts: Array[Dictionary]) -> void:
+	for l: Dictionary in lifts:
+		block(Vector3(l["x"], l["y0"], l["z"]), 0.0, Vector3(7.4, l["y_top"] - l["y0"] + 2.0, 7.4))
+
+
+## where a band pitches its two tents, now or later, and where it ties its beast. (The largest reaches 6 m from its middle; the second stands
+## beside it, 5.8 m to the left)
+func block_camp(at: Vector3, yaw: float, tether: Vector3) -> void:
+	block(at + Vector3(-2.3, 0.0, 0.0).rotated(Vector3.UP, yaw), yaw, Vector3(16.6, 4.0, 12.0))
+	block(tether, yaw, MOUNT)
+
+
 ## this spot is somebody's
-func hold(p: Vector3) -> void:
-	(_held.get_or_add(_cell(p), []) as Array).append(p)
+func hold(p: Vector3, when := DAY | MEET) -> void:
+	(_held.get_or_add(_cell(p), []) as Array).append([p, when])
 
 
-func is_free(p: Vector3) -> bool:
-	for b: Dictionary in _blocks.get(Vector2i(floori(p.x / CELL), floori(p.z / CELL)), []):
+func is_free(p: Vector3, when := DAY | MEET) -> bool:
+	for b: Dictionary in _blocks.get(Vector2i(floori(p.x / CELL), floori(p.z / CELL)), NONE):
 		var q := (Vector2(p.x, p.z) - (b["at"] as Vector2)).rotated(b["yaw"])
 		if absf(q.x) < b["half"].x and absf(q.y) < b["half"].y and p.y < b["top"] and p.y + TALL > b["foot"]:
 			return false
 	var k := _cell(p)
 	for i: int in range(k.x - 1, k.x + 2):
 		for j: int in range(k.y - 1, k.y + 2):
-			for o: Vector3 in _held.get(Vector2i(i, j), []):
-				if Vector2(o.x - p.x, o.z - p.z).length() < APART and absf(o.y - p.y) < TALL:
+			for h: Array in _held.get(Vector2i(i, j), NONE):
+				var o: Vector3 = h[0]
+				if h[1] & when and Vector2(o.x - p.x, o.z - p.z).length() < APART and absf(o.y - p.y) < TALL:
 					return false
 	return true
 
@@ -72,19 +102,73 @@ func hold_posts(people: Array[Dictionary], seats: KSeats) -> Dictionary:
 	return sat
 
 
-## -> the free place nearest to `near`, held from now on; `near` itself if there is none for 42 m
+## -> the free place nearest to `near` to meet the others at, held from now on; `near` itself if there is none for 42 m
 func stand(near: Vector3, floor_at: Callable) -> Vector3:
 	for n: int in range(_looked.get(near, 0), LOOKS):
 		var out := Vector2.from_angle(n * TURN) * (STEP * sqrt(n))
 		var p := near + Vector3(out.x, 0.0, out.y)
-		if not is_free(p):                  # (at once, as if the floor were level: to ask for the floor takes twenty times as long)
+		if not is_free(p, MEET):            # (at once, as if the floor were level: to ask for the floor takes twenty times as long)
 			continue
 		p.y = floor_at.call(p.x, p.z)
-		if not is_nan(p.y) and is_free(p):
+		if not is_nan(p.y) and is_free(p, MEET):
 			_looked[near] = n + 1
-			hold(p)
+			hold(p, MEET)
 			return p
 	return near
+
+
+## everybody's work, once all have their places to meet the others: "work_pos" is where it is, and becomes the near end of a way of his own
+## there, "work_pos_b" the far end. By day it may lead over the places where people meet; whoever does not have the first shift works while
+## the others meet, and keeps clear of them
+func give_work(people: Array[Dictionary], floors: Object) -> void:
+	for c: Dictionary in people:
+		var way := pace(c["work_pos"], floors, DAY if c["shift"] == 0 else DAY | MEET)
+		c["work_pos"] = way[0]
+		c["work_pos_b"] = way[1]
+		c["pos"] = way[0]
+		c["yaw"] = atan2(way[0].x - way[1].x, way[0].z - way[1].z)          # (he faces his work)
+
+
+## -> [the near end, the far end] of the free way nearest to `near`, held from now on: PACE long, straight, away from `near` or as nearly so as
+## can be, with a floor and nothing and nobody on it. `near` twice if there is none for 42 m
+func pace(near: Vector3, floors: Object, when := DAY | MEET) -> Array[Vector3]:
+	var key := Vector4(near.x, near.y, near.z, when)
+	for n: int in range(_looked.get(key, 0), LOOKS / 4):
+		var out := Vector2.from_angle(n * TURN)
+		var a := near + Vector3(out.x, 0.0, out.y) * (STEP * 2.0 * sqrt(n))
+		if not is_free(a, when):
+			continue
+		a.y = floors.room(a.x, a.z, near.y)
+		if is_nan(a.y) or not is_free(a, when):
+			continue
+		for turn: float in TURNS:
+			var way := _way(a, out.rotated(turn) * PACE, floors, when)
+			if not way.is_empty():
+				for p: Vector3 in way:
+					hold(p, when)
+				_looked[key] = n + 1
+				return [a, way[PARTS]]
+	_looked[key] = LOOKS
+	return [near, near]
+
+
+## the spots of the way from `a` that far; none if he cannot go there
+func _way(a: Vector3, to: Vector2, floors: Object, when: int) -> Array[Vector3]:
+	var b := a + Vector3(to.x, 0.0, to.y)
+	if not is_free(b, when):
+		return []
+	b.y = floors.at(b.x, b.z, a.y)
+	if is_nan(b.y):
+		return []
+	var way: Array[Vector3] = [a]
+	for i: int in range(1, PARTS + 1):
+		var p := a.lerp(b, float(i) / PARTS)
+		if not is_free(p, when) or not absf(floors.at(p.x, p.z, p.y) - p.y) < LEVEL:      # (NAN is not less either)
+			return []
+		way.append(p)
+	if not floors.clear(a, b):
+		return []
+	return way
 
 
 func _cell(p: Vector3) -> Vector2i:

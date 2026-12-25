@@ -1403,6 +1403,7 @@ func _build_mesa_dwellings_civic_and_floor_terraces(
 				var qp: Vector2 = pa2.lerp(pb2, (float(si_p) + 0.5) / float(n_st))
 				var pyp: float = float(layout.call("terrain_h", qp.x, qp.y))
 				MRTerrain._add_oriented_box_mesh(stake_st, Vector3(qp.x, pyp + 2.1, qp.y), Vector3.UP, Vector3.RIGHT, 4.8, 0.36, 0.36)
+				interiors.get("places").block(Vector3(qp.x, pyp, qp.y), 0.0, Vector3(0.36, 4.5, 0.36))
 	for gt_v: Variant in layout.get("floor_palisade_gates"):
 		var gt: Dictionary = gt_v
 		var gyp: float = float(layout.call("terrain_h", float(gt["x"]), float(gt["z"])))

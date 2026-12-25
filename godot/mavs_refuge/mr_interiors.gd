@@ -416,6 +416,7 @@ func build_crown_market_and_plaza(
 					MavsRefugeTerrainTrees._add_oriented_box_mesh(post_st, cpos + side * px_s + fwd * pz_s + Vector3(0.0, ph * 0.5, 0.0), Vector3.UP, side, ph, 0.11, 0.11)
 			var roof_dir: Vector3 = (fwd * 2.35 - Vector3(0.0, 0.40, 0.0)).normalized()
 			MavsRefugeTerrainTrees._add_oriented_box_mesh(ast_cur, cpos + Vector3(0.0, 2.48, 0.0), roof_dir, side, 2.55, 0.08, 3.25)
+			places.block(cpos, atan2(fwd.x, fwd.z), Vector3(3.1, 2.65, 2.3))
 
 			place_prop("br_common_counter#0", cpos, syaw, 1.0, false)
 			var bed_nd := Node3D.new()

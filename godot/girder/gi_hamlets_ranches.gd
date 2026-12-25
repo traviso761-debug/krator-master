@@ -162,7 +162,9 @@ func build_all(
 			var f_c := Vector3(hpos.x + cp_s * 44.0, float(layout.call("terrain_h", hpos.x + cp_s * 44.0, hpos.z - 8.0)), hpos.z - 8.0)
 			_emit_kraal_fence(timber_st, col_sb, f_c, 16.0, 14.0, true)
 			for r_c: int in range(3):
-				MRTerrain._add_oriented_box_mesh(crop_st, f_c + Vector3(0.0, 0.45, -4.0 + float(r_c) * 4.0), Vector3.RIGHT, Vector3.BACK, 13.5, 0.85, 1.5)
+				var row := f_c + Vector3(0.0, 0.0, -4.0 + float(r_c) * 4.0)
+				MRTerrain._add_oriented_box_mesh(crop_st, row + Vector3(0.0, 0.45, 0.0), Vector3.RIGHT, Vector3.BACK, 13.5, 0.85, 1.5)
+				interiors.get("places").block(row, 0.0, Vector3(13.5, 0.85, 1.5))         # (whoever works here walks between the rows)
 
 		stats["hamlets_built"] = int(stats["hamlets_built"]) + 1
 

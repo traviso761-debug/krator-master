@@ -16,6 +16,7 @@ const KCorpsesScript := preload("res://krator/kcorpses.gd")
 const KSimNames := preload("res://krator/ksim_names.gd")
 const MRLayout := preload("res://mavs_refuge/mr_layout.gd")
 const KTownPlaces := preload("res://krator/sim/town/ktown_places.gd")
+const KFloor := preload("res://krator/kfloor.gd")
 
 signal trade_completed(good: String, kg: float, talents: float)
 signal container_theft_attempted(hold_id: String, good: String, kg: float, pos: Vector3)
@@ -511,7 +512,7 @@ func _populate_named_citizens_and_households() -> void:
 				"people": "izani" if pi_e == 2 else "beast_riders",
 				"tier": "trade",
 				"body": "mpfb_male" if pi_e % 2 == 0 else "mpfb_female",
-				"pos": (pd_e["pos"] as Vector3) + Vector3(0.0, 0.0, 3.2),
+				"pos": (pd_e["pos"] as Vector3) + Vector3(0.0, 0.0, 6.6).rotated(Vector3.UP, pd_e["yaw"]),
 				"yaw": float(pd_e["yaw"]),
 				"barter_good": "silk_cloth" if pi_e == 0 else "cured_hides",
 				"lines": ["Our migratory band camps on Gördar's western commons to trade hides and silk for salvaged tower iron. Press [N] to broker lots!"],
@@ -576,6 +577,10 @@ func _populate_named_citizens_and_households() -> void:
 	metrics["named_npcs"] = named_npcs.size()
 	var places: KTownPlaces = interiors.get("places")
 	_seat_claims = places.hold_posts(named_npcs, seats_reg)
+	places.block_beasts(fauna_stations.get("ground_beasts"))
+	places.block_lifts(layout.get("lifts"))
+	for pad: Dictionary in layout.get("nomad_campground").get("flyer_berths", []):
+		places.block_camp(pad["pos"], pad["yaw"], pad["hangar_bay_pos"])
 
 	# Build Exact `650` 4-Kin Households (`150` Town = `600` pop + `500` Rural = `2,000` pop -> `2,600` Total!)
 	var ws_all: Array = interiors.get("workstation_slots")
@@ -656,8 +661,7 @@ func _populate_named_citizens_and_households() -> void:
 		var shift: int = 2 if (hhi_c % 12 == 11) else (1 if (hhi_c % 4 == 3) else 0)
 
 		var bed_d: Dictionary
-		var work_pos: Vector3
-		var work_pos_b: Vector3
+		var work_pos: Vector3                     # (where his work is: `give_work`, below, makes it a way of his own there)
 		var social_pos: Vector3
 		var refuge_pos := Vector3(cos(float(ci) * 0.41) * (45.0 + float(ci % 90)), 34.6, sin(float(ci) * 0.41) * (45.0 + float(ci % 90)))
 		var role_s: String = "Ruin Rigger"
@@ -672,23 +676,13 @@ func _populate_named_citizens_and_households() -> void:
 			tribe_s = str(bed_d.get("tribe", "quetzal"))
 			is_izani = (hhi_c % 8 == 0) # Keep household ethnicity coherent so parents & kin share Izani heritage!
 			if ci % 3 == 0 and not m_stalls.is_empty():
-				var ms_c: Dictionary = m_stalls[ci % m_stalls.size()]
-				var ma_t: float = float(ci) * 0.85
-				work_pos = (ms_c["pos"] as Vector3) + Vector3(cos(ma_t) * 1.6, 0.0, sin(ma_t) * 1.5)
-				var ms_b: Dictionary = m_stalls[(ci + 3) % m_stalls.size()]
-				work_pos_b = (ms_b["pos"] as Vector3) + Vector3(-1.4, 0.0, 1.4)
+				work_pos = m_stalls[ci % m_stalls.size()]["pos"]
 				role_s = "Market Trader"
 				trade_key = "market"
 			else:
 				var tws: Dictionary = town_ws[ci % town_ws.size()]
 				var tw_raw: String = str(tws.get("trade", "scrap_smith"))
-				var ja: float = float(ci) * 1.13
-				var jr: float = 1.2 + float(ci % 3) * 1.1
-				work_pos = (tws["pos"] as Vector3) + Vector3(cos(ja) * jr, 0.0, sin(ja) * jr)
-				var tws_b: Dictionary = town_ws[(ci + 2) % town_ws.size()]
-				work_pos_b = (tws_b["pos"] as Vector3) + Vector3(sin(ja) * 1.8, 0.0, cos(ja) * 1.8)
-				if absf(work_pos_b.y - work_pos.y) > 2.5:
-					work_pos_b = work_pos + Vector3(cos(ja + 1.8) * 6.5, 0.0, sin(ja + 1.8) * 6.5)
+				work_pos = tws["pos"]
 				role_s = tw_raw.replace("_", " ").capitalize()
 				trade_key = "smith" if tw_raw.contains("smith") else ("salvage" if tw_raw.contains("salvage") else ("farm" if tw_raw.contains("farm") or tw_raw.contains("fungus") else "craft"))
 			if ci % 4 == 0 and not c_seats.is_empty():
@@ -714,29 +708,20 @@ func _populate_named_citizens_and_households() -> void:
 				var h_task: int = site_used % 5
 				if h_task <= 1:
 					# Work actively inside the two fenced crop/orchard terraces (`sp_base.x ± 44.0, sp_base.z - 8.0`)!
-					var side_f: float = -1.0 if (site_used % 2 == 0) else 1.0
-					var row_z: float = -4.0 + float((site_used / 2) % 3) * 4.0
-					var row_x0: float = lerpf(-5.8, 5.8, MRLayout.hash2_i(ci, 19))
-					var row_x1: float = clampf(-row_x0 + lerpf(-2.0, 2.0, MRLayout.hash2_i(ci, 23)), -6.0, 6.0)
-					work_pos = Vector3(sp_base.x + side_f * 44.0 + row_x0, 0.0, sp_base.z - 8.0 + row_z)
-					work_pos_b = Vector3(sp_base.x + side_f * 44.0 + row_x1, 0.0, sp_base.z - 8.0 + (-4.0 + float(((site_used / 2) + 1) % 3) * 4.0))
+					work_pos = sp_base + Vector3(-44.0 if site_used % 2 == 0 else 44.0, 0.0, -8.0)
 					role_s = "Terrace Farmer & Orchardist"
 					trade_key = "farm"
 				elif h_task <= 3 and not site_ws_list.is_empty():
-					# Work at the hamlet's craft workshops, smithies, looms & mills, shuttling to the workshop hold!
+					# Work at the hamlet's craft workshops, smithies, looms & mills!
 					var sw_d: Dictionary = site_ws_list[site_used % site_ws_list.size()]
 					var sw_tr: String = str(sw_d.get("trade", "weaver"))
-					var sw_ang: float = float(site_used) * 1.37
-					work_pos = (sw_d["pos"] as Vector3) + Vector3(cos(sw_ang) * 2.2, 0.0, sin(sw_ang) * 2.2)
-					var sw_b: Dictionary = site_ws_list[(site_used + 1) % site_ws_list.size()]
-					work_pos_b = (sw_b["pos"] as Vector3) + Vector3(3.0, 0.0, -1.5)
+					work_pos = sw_d["pos"]
 					role_s = "Hamlet " + sw_tr.replace("_", " ").capitalize()
 					trade_key = "smith" if sw_tr.contains("smith") else ("farm" if sw_tr.contains("farm") else "craft")
 				else:
-					# Timber / charcoal / granary haul circuit between outer woodyard & workshop holds!
+					# Timber, charcoal & granary hauling in the outer woodyard!
 					var out_a: float = float(site_used) * 0.79
 					work_pos = sp_base + Vector3(cos(out_a) * 28.0, 0.0, sin(out_a) * 22.0)
-					work_pos_b = (site_ws_list[0]["pos"] as Vector3) if not site_ws_list.is_empty() else (sp_base + Vector3(12.0, 0.0, -10.0))
 					role_s = "Charcoal & Timber Hauler"
 					trade_key = "salvage"
 			else:
@@ -745,28 +730,23 @@ func _populate_named_citizens_and_households() -> void:
 				var barn_f := sp_base + Vector3(0.0, 0.0, -15.5)
 				var r_task: int = site_used % 4
 				if r_task <= 1:
-					# Tend watering & fodder troughs (`kraal_c + (±11, -8)`) and kraal perimeter!
-					var tr_sg: float = -1.0 if (site_used % 2 == 0) else 1.0
-					work_pos = kraal_c + Vector3(tr_sg * (9.5 + lerpf(-2.4, 2.4, MRLayout.hash2_i(ci, 29))), 0.0, -8.5 + lerpf(-1.8, 2.2, MRLayout.hash2_i(ci, 31)))
-					work_pos_b = barn_f + Vector3(tr_sg * 5.5, 0.0, 2.5)
+					# Tend watering & fodder troughs (`kraal_c + (±11, -8)`) from outside the rails: inside is the herd!
+					work_pos = kraal_c + Vector3(-11.0 if site_used % 2 == 0 else 11.0, 0.0, -8.0)
 					role_s = "Beast-Ranch Herder"
 					trade_key = "herd"
 				elif r_task == 2:
 					# Harness & hide-curing work along the Great Byre / Barn apron!
-					work_pos = barn_f + Vector3(lerpf(-8.5, 8.5, MRLayout.hash2_i(ci, 37)), 0.0, lerpf(-2.0, 3.5, MRLayout.hash2_i(ci, 41)))
-					work_pos_b = kraal_c + Vector3(lerpf(-8.0, 8.0, MRLayout.hash2_i(ci, 43)), 0.0, -10.5)
+					work_pos = barn_f + Vector3(float(ci % 5 - 2) * 4.0, 0.0, 3.5)
 					role_s = "Byre Saddler & Rancher"
 					trade_key = "craft"
 				else:
 					# Pasture fence & fodder maintenance around the outer kraal rails
-					var fa_r: float = float(site_used) * 0.93
+					var fa_r: float = float(site_used / 4 % 12) * TAU / 12.0
 					work_pos = kraal_c + Vector3(cos(fa_r) * 19.5, 0.0, sin(fa_r) * 14.5)
-					work_pos_b = barn_f + Vector3(6.5, 0.0, 4.0)
 					role_s = "Kraal Warden & Drover"
 					trade_key = "herd"
 			bed_d = rural_beds[(ci - POP_TOWN_TARGET) % rural_beds.size()]
 			work_pos.y = float(layout.call("terrain_h", work_pos.x, work_pos.z))
-			work_pos_b.y = float(layout.call("terrain_h", work_pos_b.x, work_pos_b.z))
 			# Every 5th rural resident visits Gördar's central market plaza during market/social hours!
 			if ci % 5 == 0 and not m_stalls.is_empty():
 				var ms_v: Dictionary = m_stalls[ci / 5 % m_stalls.size()]
@@ -812,11 +792,10 @@ func _populate_named_citizens_and_households() -> void:
 			"bed_pos": bed_d["pos"] as Vector3,
 			"bed_yaw": float(bed_d["yaw"]),
 			"work_pos": work_pos,
-			"work_pos_b": work_pos_b,
 			"social_pos": social_pos,
 			"refuge_pos": refuge_pos,
 			"pos": work_pos,
-			"yaw": atan2(work_pos_b.x - work_pos.x, work_pos_b.z - work_pos.z),
+			"yaw": 0.0,
 			"act": "WORK",
 			"moving": false,
 			"outdoor": true,
@@ -833,6 +812,7 @@ func _populate_named_citizens_and_households() -> void:
 			},
 			"happiness": 83.0,
 		})
+	places.give_work(citizens, KFloor.new(get_world_3d(), ground_at, Callable(layout, "water_height_at")))
 
 	metrics["population"] = citizens.size()
 	metrics["town_pop"] = town_cnt
@@ -1235,6 +1215,9 @@ func register_nomad_band_unit(
 	var fwd_v := Vector3(sin(camp_yaw), 0.0, cos(camp_yaw))
 	var father_nm: Dictionary = {}
 	var mother_nm: Dictionary = {}
+	var places: KTownPlaces = interiors.get("places")
+	places.block_camp(camp_pos, camp_yaw, mount_pos)
+	var floors := KFloor.new(get_world_3d(), ground_at, Callable(layout, "water_height_at"))          # (it knows the tents that stand by now)
 
 	for mi: int in range(4):
 		var m_idx: int = nomad_members.size()
@@ -1259,7 +1242,7 @@ func register_nomad_band_unit(
 		elif mi == 3:
 			duty_p = camp_pos + fwd_v * 4.0 + right_v * 2.2
 			ntrade_k = "salvage"
-		var soc_p: Vector3 = camp_pos + fwd_v * 3.0 + right_v * (float(mi - 1.5) * 1.35)
+		var way := places.pace(duty_p, floors, KTownPlaces.DAY)
 		nomad_members.append({
 			"id": mem_id,
 			"is_nomad": true,
@@ -1285,12 +1268,12 @@ func register_nomad_band_unit(
 			"shift": 0,
 			"bed_pos": camp_pos + bed_off,
 			"bed_yaw": camp_yaw,
-			"work_pos": duty_p,
-			"work_pos_b": camp_pos + fwd_v * 1.6 - right_v * 2.0,
-			"social_pos": soc_p,
+			"work_pos": way[0],
+			"work_pos_b": way[1],
+			"social_pos": places.stand(camp_pos + fwd_v * 3.0 + right_v * (float(mi - 1.5) * 1.35), floors.room.bind(camp_pos.y)),
 			"override_pos": null,
 			"override_act": "",
-			"pos": duty_p,
+			"pos": way[0],
 			"yaw": camp_yaw,
 			"act": "TRANSIT",
 			"moving": false,
@@ -1303,17 +1286,13 @@ func register_nomad_band_unit(
 			},
 		})
 	metrics["nomad_members_total"] = nomad_members.size()
-	set_nomad_band_pitched(slot_idx, is_pitched, camp_pos, camp_yaw, mount_pos, market_pos, band_info)
+	set_nomad_band_pitched(slot_idx, is_pitched, band_info)
 	return nhh
 
 
 func set_nomad_band_pitched(
 	slot_idx: int,
 	is_pitched: bool,
-	camp_pos: Vector3,
-	camp_yaw: float,
-	mount_pos: Vector3,
-	market_pos: Vector3,
 	band_info: Dictionary = {}
 ) -> void:
 	var nhh_idx: int = -1
@@ -1348,8 +1327,6 @@ func set_nomad_band_pitched(
 			pantry[gs] = 0.0
 
 	nhh["pitched"] = is_pitched
-	var right_v := Vector3(cos(camp_yaw), 0.0, -sin(camp_yaw))
-	var fwd_v := Vector3(sin(camp_yaw), 0.0, cos(camp_yaw))
 	var cult_p: String = str(band_info.get("naming_culture", band_info.get("culture_pack", "beast_riders"))) if not band_info.is_empty() else "beast_riders"
 	var people_s: String = "izani" if cult_p == "izani" else ("geomancers" if cult_p in ["geomancers", "yuni"] else "beast_riders")
 	var role_titles: Array[String] = [
@@ -1386,18 +1363,6 @@ func set_nomad_band_pitched(
 			nm["people"] = people_s
 			nm["role"] = role_titles[mi]
 			nm["name"] = "%s · %s (%s)" % [str(nm.get("person_name", role_titles[mi])), role_titles[mi], str(nhh["band_name"])]
-		var bed_off: Vector3 = right_v * (float(mi - 1.5) * 0.85) - fwd_v * 0.45 + Vector3(0.0, 0.08, 0.0)
-		nm["bed_pos"] = camp_pos + bed_off
-		nm["bed_yaw"] = camp_yaw
-		var duty_p: Vector3 = camp_pos + fwd_v * 2.8
-		if mi == 1:
-			duty_p = mount_pos
-		elif mi == 2:
-			duty_p = market_pos
-		elif mi == 3:
-			duty_p = camp_pos + fwd_v * 4.0 + right_v * 2.2
-		nm["work_pos"] = duty_p
-		nm["social_pos"] = camp_pos + fwd_v * 3.0 + right_v * (float(mi - 1.5) * 1.35)
 		if not is_pitched:
 			nm["override_pos"] = null
 			nm["override_act"] = ""

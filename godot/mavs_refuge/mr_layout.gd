@@ -446,9 +446,18 @@ func river_dist(x: float, z: float) -> float:
 	return rv.x - river_half_at(rv.y)
 
 
+## how high water stands at a place: -INF away from the river (its banks have risen over its level 20 m from its bed)
 func water_height_at(x: float, z: float) -> float:
 	var rv: Vector2 = river_near(x, z)
-	return river_level(rv.y)
+	return river_level(rv.y) if rv.x < river_half_at(rv.y) + 20.0 else -INF
+
+
+## the ground at the river quays, where people land and work: nothing grows there and no boulder lies there
+func at_quay(x: float, z: float, pad: float) -> bool:
+	for q: Variant in river_quays.values():
+		if q is Vector3 and absf(x - q.x) < 20.0 + pad and absf(z - q.z) < 12.0 + pad:
+			return true
+	return false
 
 
 # ---------------------------------------------------------------------------

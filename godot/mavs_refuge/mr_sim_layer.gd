@@ -12,6 +12,8 @@ extends Node3D
 const KSeatsScript := preload("res://krator/kseats.gd")
 const KCorpsesScript := preload("res://krator/kcorpses.gd")
 const KSimNames := preload("res://krator/ksim_names.gd")
+const KTownPlaces := preload("res://krator/sim/town/ktown_places.gd")
+const KFloor := preload("res://krator/kfloor.gd")
 
 signal royalty_remitted(amount_talents: float, oil_kg: float)
 signal trade_completed(good: String, kg: float, talents: float)
@@ -586,7 +588,7 @@ func _populate_named_citizens_and_households() -> void:
 				"people": envoy_peoples[pi_e % envoy_peoples.size()],
 				"tier": envoy_tiers[pi_e % envoy_tiers.size()],
 				"body": "mpfb_male" if pi_e % 2 == 0 else "mpfb_female",
-				"pos": pp_e + Vector3(0.0, 0.0, 3.2),
+				"pos": pp_e + Vector3(0.0, 0.0, 6.6).rotated(Vector3.UP, pd_e["yaw"]),
 				"yaw": float(pd_e["yaw"]),
 				"barter_good": "iron_scrap" if pi_e == 1 else "grain",
 				"lines": [
@@ -658,8 +660,10 @@ func _populate_named_citizens_and_households() -> void:
 	metrics["named_npcs"] = named_npcs.size()
 	var places := interiors.places
 	_seat_claims = places.hold_posts(named_npcs, seats_reg)
+	places.block_beasts(fauna_stations.ground_beasts)
+	places.block_lifts(layout.lifts)
 	for pad: Dictionary in layout.flyer_camp_berths:
-		places.block(pad["pos"], pad["yaw"], Vector3(11.0, 4.0, 8.0))          # (where the flying bands pitch their tents)
+		places.block_camp(pad["pos"], pad["yaw"], pad["hangar_bay_pos"])
 	var crown_deck := func(_x: float, _z: float) -> float: return aud_rostrum.y
 
 	# 2. Build `~1,100` Households (`4` kin per household) & `4,400` Citizens (`880` = `20.0%` Assimilated Izani in Quetzal Tribe!)
@@ -674,6 +678,7 @@ func _populate_named_citizens_and_households() -> void:
 		canopy_ws = interiors.workstation_slots
 
 	var nav_cnt: int = maxi(1, layout.nav_nodes.size())
+	var rig_nodes := layout.nav_nodes.filter(func(n: Dictionary) -> bool: return n["tag"] != "spiral")          # (there is no room to work on a stair)
 	var st_cnt: int = maxi(1, interiors.market_stalls.size())
 	var hh_size: int = 4
 	var n_hh: int = int(ceilf(float(POPULATION_TARGET) / float(hh_size)))
@@ -722,8 +727,7 @@ func _populate_named_citizens_and_households() -> void:
 		if in_coterie:
 			coterie_count += 1
 
-		var work_pos: Vector3
-		var work_pos_b: Vector3
+		var work_pos: Vector3                     # (where his work is: `give_work`, below, makes it a way of his own there)
 		var social_pos: Vector3
 		var role_s: String = "Artisan"
 		var trade_key: String = "craft"
@@ -732,10 +736,7 @@ func _populate_named_citizens_and_households() -> void:
 			if ci % 3 == 0 and not coterie_ws.is_empty():
 				var cws: Dictionary = coterie_ws[ci % coterie_ws.size()]
 				var cws_tr: String = str(cws.get("trade", "orchard_farmer"))
-				var ca: float = float(ci) * 1.21
-				work_pos = (cws["pos"] as Vector3) + Vector3(cos(ca) * 1.8, 0.0, sin(ca) * 1.8)
-				var cws_b: Dictionary = coterie_ws[(ci + 1) % coterie_ws.size()]
-				work_pos_b = (cws_b["pos"] as Vector3) + Vector3(2.2, 0.0, -1.5)
+				work_pos = cws["pos"]
 				role_s = cws_tr.replace("_", " ").capitalize()
 				trade_key = "farm" if cws_tr.contains("farm") else ("fish" if cws_tr.contains("fish") else "craft")
 			elif ci % 3 == 1:
@@ -745,12 +746,6 @@ func _populate_named_citizens_and_households() -> void:
 					o_p.z + lerpf(-22.0, 22.0, MavsRefugeLayout.hash2_i(ci, 53))
 				)
 				work_pos.y = layout.terrain_h(work_pos.x, work_pos.z)
-				work_pos_b = Vector3(
-					o_p.x + lerpf(-46.0, 46.0, MavsRefugeLayout.hash2_i(ci, 57)),
-					0.0,
-					o_p.z + lerpf(-20.0, 20.0, MavsRefugeLayout.hash2_i(ci, 59))
-				)
-				work_pos_b.y = layout.terrain_h(work_pos_b.x, work_pos_b.z)
 				role_s = "Coterie Orchardist"
 				trade_key = "farm"
 			else:
@@ -758,11 +753,6 @@ func _populate_named_citizens_and_households() -> void:
 					iq_pos.x + lerpf(-12.0, 12.0, MavsRefugeLayout.hash2_i(ci, 61)),
 					iq_pos.y,
 					iq_pos.z - lerpf(1.5, 7.5, MavsRefugeLayout.hash2_i(ci, 73))
-				)
-				work_pos_b = Vector3(
-					iq_pos.x + lerpf(-10.0, 10.0, MavsRefugeLayout.hash2_i(ci, 79)),
-					iq_pos.y,
-					iq_pos.z - lerpf(2.0, 8.0, MavsRefugeLayout.hash2_i(ci, 81))
 				)
 				role_s = "Quay Fisher & Canoe-Hand"
 				trade_key = "fish"
@@ -772,37 +762,22 @@ func _populate_named_citizens_and_households() -> void:
 			var gp_o: Vector3 = layout.geomancer_enclave["pos"]
 			work_pos = gp_o + Vector3(lerpf(-32.0, 32.0, MavsRefugeLayout.hash2_i(ci, 17)), 0.0, lerpf(-22.0, 22.0, MavsRefugeLayout.hash2_i(ci, 29)))
 			work_pos.y = layout.terrain_h(work_pos.x, work_pos.z)
-			work_pos_b = gp_o + Vector3(lerpf(-26.0, 26.0, MavsRefugeLayout.hash2_i(ci, 31)), 0.0, lerpf(-16.0, 16.0, MavsRefugeLayout.hash2_i(ci, 37)))
-			work_pos_b.y = layout.terrain_h(work_pos_b.x, work_pos_b.z)
 			social_pos = places.stand(gp_o + Vector3(8.0, 0.0, 6.0), ground_at)
 			role_s = "Lease IV Oil Refiner"
 			trade_key = "oil"
 		else:
 			if ci % 4 == 0 and st_cnt > 0:
-				var ms: Dictionary = interiors.market_stalls[ci % st_cnt]
-				var ma: float = float(ci) * 0.7
-				work_pos = (ms["pos"] as Vector3) + Vector3(cos(ma) * 2.2, 0.0, sin(ma) * 2.2)
-				var ms2: Dictionary = interiors.market_stalls[(ci + 3) % st_cnt]
-				work_pos_b = (ms2["pos"] as Vector3) + Vector3(-1.8, 0.0, 1.8)
-				if absf(work_pos_b.y - work_pos.y) > 2.5:
-					work_pos_b = work_pos + Vector3(cos(ma + 2.0) * 5.0, 0.0, sin(ma + 2.0) * 5.0)
+				work_pos = interiors.market_stalls[ci % st_cnt]["pos"]
 				role_s = "Market Trader"
 				trade_key = "market"
 			elif ci % 2 == 0 and not canopy_ws.is_empty():
 				var wsd: Dictionary = canopy_ws[ci % canopy_ws.size()]
 				var wtr: String = str(wsd.get("trade", "weaver"))
-				var wa: float = float(ci) * 0.93
-				work_pos = (wsd["pos"] as Vector3) + Vector3(cos(wa) * 1.6, 0.0, sin(wa) * 1.6)
-				work_pos_b = work_pos + Vector3(cos(wa + 2.2) * 5.2, 0.0, sin(wa + 2.2) * 5.2)
+				work_pos = wsd["pos"]
 				role_s = wtr.replace("_", " ").capitalize()
 				trade_key = "smith" if wtr.contains("smith") else ("farm" if wtr.contains("farm") or wtr.contains("tapper") else "craft")
 			else:
-				var nn: Dictionary = layout.nav_nodes[(ci * 13) % nav_cnt]
-				work_pos = nn["pos"] as Vector3
-				var nn_b: Dictionary = layout.nav_nodes[(ci * 13 + 3) % nav_cnt]
-				work_pos_b = nn_b["pos"] as Vector3
-				if absf(work_pos_b.y - work_pos.y) > 3.0 or work_pos_b.distance_to(work_pos) > 36.0:
-					work_pos_b = work_pos + Vector3(cos(float(ci)) * 6.0, 0.0, sin(float(ci)) * 6.0)
+				work_pos = rig_nodes[(ci * 13) % rig_nodes.size()]["pos"]
 				role_s = "Canopy Rigger & Bough-Farmer"
 				trade_key = "farm" if (ci % 3 == 0) else "craft"
 			if ci % 6 == 0 and not interiors.council_seats.is_empty():
@@ -815,7 +790,7 @@ func _populate_named_citizens_and_households() -> void:
 					social_pos = social_nn["pos"]
 					if not str(social_nn["tag"]) in ["stairfoot", "corridor", "lift_ground"] and places.is_free(social_pos):
 						break
-				places.hold(social_pos)
+				places.hold(social_pos, places.MEET)
 
 		var cid_str: String = "cit_%04d" % ci
 		var sex_want: String = "m" if hh_mem_i == 0 else ("f" if hh_mem_i == 1 else ("m" if ci % 2 == 0 else "f"))
@@ -852,10 +827,9 @@ func _populate_named_citizens_and_households() -> void:
 			"bed_pos": bed_d["pos"] as Vector3,
 			"bed_yaw": float(bed_d["yaw"]),
 			"work_pos": work_pos,
-			"work_pos_b": work_pos_b,
 			"social_pos": social_pos,
 			"pos": work_pos,
-			"yaw": atan2(work_pos_b.x - work_pos.x, work_pos_b.z - work_pos.z),
+			"yaw": 0.0,
 			"act": "WORK",
 			"moving": false,
 			"outdoor": true,
@@ -872,6 +846,7 @@ func _populate_named_citizens_and_households() -> void:
 			},
 			"happiness": 82.0,
 		})
+	places.give_work(citizens, KFloor.new(get_world_3d(), ground_at, layout.water_height_at))
 
 	metrics["population"] = citizens.size()
 	metrics["coterie_village_pop"] = coterie_count
@@ -1300,6 +1275,9 @@ func register_nomad_band_unit(
 	var fwd_v := Vector3(sin(camp_yaw), 0.0, cos(camp_yaw))
 	var father_nm: Dictionary = {}
 	var mother_nm: Dictionary = {}
+	var places: KTownPlaces = interiors.places
+	places.block_camp(camp_pos, camp_yaw, mount_pos)
+	var floors := KFloor.new(get_world_3d(), ground_at, layout.water_height_at)          # (it knows the tents that stand by now)
 
 	for mi: int in range(4):
 		var m_idx: int = nomad_members.size()
@@ -1324,7 +1302,7 @@ func register_nomad_band_unit(
 		elif mi == 3:
 			duty_p = camp_pos + fwd_v * 4.2 + right_v * 2.4
 			ntrade_k = "craft"
-		var soc_p: Vector3 = camp_pos + fwd_v * 3.1 + right_v * (float(mi - 1.5) * 1.35)
+		var way := places.pace(duty_p, floors, KTownPlaces.DAY)
 		nomad_members.append({
 			"id": mem_id,
 			"is_nomad": true,
@@ -1350,12 +1328,12 @@ func register_nomad_band_unit(
 			"shift": 0,
 			"bed_pos": camp_pos + bed_off,
 			"bed_yaw": camp_yaw,
-			"work_pos": duty_p,
-			"work_pos_b": camp_pos + fwd_v * 1.6 - right_v * 2.0,
-			"social_pos": soc_p,
+			"work_pos": way[0],
+			"work_pos_b": way[1],
+			"social_pos": places.stand(camp_pos + fwd_v * 3.1 + right_v * (float(mi - 1.5) * 1.35), floors.room.bind(camp_pos.y)),
 			"override_pos": null,
 			"override_act": "",
-			"pos": duty_p,
+			"pos": way[0],
 			"yaw": camp_yaw,
 			"act": "TRANSIT",
 			"moving": false,
@@ -1368,17 +1346,13 @@ func register_nomad_band_unit(
 			},
 		})
 	metrics["nomad_members_total"] = nomad_members.size()
-	set_nomad_band_pitched(slot_idx, is_pitched, camp_pos, camp_yaw, mount_pos, market_pos, band_info)
+	set_nomad_band_pitched(slot_idx, is_pitched, band_info)
 	return nhh
 
 
 func set_nomad_band_pitched(
 	slot_idx: int,
 	is_pitched: bool,
-	camp_pos: Vector3,
-	camp_yaw: float,
-	mount_pos: Vector3,
-	market_pos: Vector3,
 	band_info: Dictionary = {}
 ) -> void:
 	var nhh_idx: int = -1
@@ -1415,8 +1389,6 @@ func set_nomad_band_pitched(
 			pantry[gs] = 0.0
 
 	nhh["pitched"] = is_pitched
-	var right_v := Vector3(cos(camp_yaw), 0.0, -sin(camp_yaw))
-	var fwd_v := Vector3(sin(camp_yaw), 0.0, cos(camp_yaw))
 	var cult_p: String = str(band_info.get("naming_culture", band_info.get("culture_pack", "beast_riders"))) if not band_info.is_empty() else "beast_riders"
 	var people_s: String = "izani" if cult_p == "izani" else ("geomancers" if cult_p in ["geomancers", "yuni"] else "beast_riders")
 	var role_titles: Array[String] = [
@@ -1453,18 +1425,6 @@ func set_nomad_band_pitched(
 			nm["people"] = people_s
 			nm["role"] = role_titles[mi]
 			nm["name"] = "%s · %s (%s)" % [str(nm.get("person_name", role_titles[mi])), role_titles[mi], str(nhh["band_name"])]
-		var bed_off: Vector3 = right_v * (float(mi - 1.5) * 0.85) - fwd_v * 0.45 + Vector3(0.0, 0.08, 0.0)
-		nm["bed_pos"] = camp_pos + bed_off
-		nm["bed_yaw"] = camp_yaw
-		var duty_p: Vector3 = camp_pos + fwd_v * 2.8
-		if mi == 1:
-			duty_p = mount_pos
-		elif mi == 2:
-			duty_p = market_pos
-		elif mi == 3:
-			duty_p = camp_pos + fwd_v * 4.2 + right_v * 2.4
-		nm["work_pos"] = duty_p
-		nm["social_pos"] = camp_pos + fwd_v * 3.1 + right_v * (float(mi - 1.5) * 1.35)
 		if not is_pitched:
 			nm["override_pos"] = null
 			nm["override_act"] = ""

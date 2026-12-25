@@ -197,8 +197,10 @@ func _populate_named_citizens_and_households() -> void:
 	metrics["named_npcs"] = named_npcs.size()
 	var places: KTownPlaces = interiors.get("places")
 	_seat_claims = places.hold_posts(named_npcs, seats_reg)
-	for beast: Dictionary in fauna_stations.get("mountable_beasts"):
-		places.block(beast["home_pos"], beast["home_yaw"], Vector3(4.2, 3.0, 7.6))          # (one stands beside the hall)
+	places.block_beasts(fauna_stations.get("ground_beasts"))
+	places.block_lifts(layout.get("lifts"))
+	for pad: Dictionary in layout.get("nomad_berths"):
+		places.block_camp(pad["pos"], atan2(-pad["pos"].x, -pad["pos"].z), pad["hangar_pos"])
 
 	# Build Exact `979` 4-Kin Households (`750` Town = `3,000` pop + `229` Clearings = `916` pop -> `3,916` Total!)
 	var ws_all: Array = interiors.get("workstation_slots")
@@ -262,8 +264,7 @@ func _populate_named_citizens_and_households() -> void:
 		var shift: int = 2 if (hhi_c % 12 == 11) else (1 if (hhi_c % 4 == 3) else 0)
 
 		var bed_d: Dictionary
-		var work_pos: Vector3
-		var work_pos_b: Vector3
+		var work_pos: Vector3                     # (where his work is: `give_work`, below, makes it a way of his own there)
 		var social_pos: Vector3
 		var refuge_pos := Vector3(cos(float(ci) * 0.41) * (45.0 + float(ci % 85)), 250.0, -240.0 + sin(float(ci) * 0.41) * 55.0)
 		var role_s: String = "Mesa Artisan"
@@ -286,25 +287,13 @@ func _populate_named_citizens_and_households() -> void:
 				ethnic_key = "yuni"
 
 			if ci % 5 == 0 and not m_stalls.is_empty():
-				var ms_c: Dictionary = m_stalls[ci % m_stalls.size()]
-				var ma_t: float = float(ci) * 0.85
-				work_pos = (ms_c["pos"] as Vector3) + Vector3(cos(ma_t) * 1.6, 0.0, sin(ma_t) * 1.5)
-				var ms_b: Dictionary = m_stalls[(ci + 3) % m_stalls.size()]
-				work_pos_b = (ms_b["pos"] as Vector3) + Vector3(-1.4, 0.0, 1.4)
-				if absf(work_pos_b.y - work_pos.y) > 2.5:
-					work_pos_b = work_pos + Vector3(3.2, 0.0, -2.6)
+				work_pos = m_stalls[ci % m_stalls.size()]["pos"]
 				role_s = "Crown & Caravan Trader"
 				trade_key = "market"
 			else:
 				var tws: Dictionary = town_ws[ci % town_ws.size()]
 				var tw_raw: String = str(tws.get("trade", "bough_farmer"))
-				var ja: float = float(ci) * 1.17
-				var jr: float = 1.4 + float(ci % 3) * 1.2
-				work_pos = (tws["pos"] as Vector3) + Vector3(cos(ja) * jr, 0.0, sin(ja) * jr)
-				var tws_b: Dictionary = town_ws[(ci + 2) % town_ws.size()]
-				work_pos_b = (tws_b["pos"] as Vector3) + Vector3(sin(ja) * 2.0, 0.0, cos(ja) * 2.0)
-				if absf(work_pos_b.y - work_pos.y) > 3.5:
-					work_pos_b = work_pos + Vector3(cos(ja + 1.9) * 7.5, 0.0, sin(ja + 1.9) * 7.5)
+				work_pos = tws["pos"]
 				role_s = ("Terrace Farmer" if work_pos.y < 80.0 else "Mesa " + tw_raw.replace("_", " ").capitalize())
 				site_label = "Floor Farm Ring" if work_pos.y < 80.0 else "Tsé-Íí'áh Mesa Town"
 				trade_key = "smith" if tw_raw.contains("smith") else ("farm" if (tw_raw.contains("farm") or tw_raw.contains("orchard") or tw_raw.contains("fungus")) else "craft")
@@ -331,36 +320,25 @@ func _populate_named_citizens_and_households() -> void:
 			var h_task: int = site_used % 4
 			if ethnic_key == "yuni":
 				work_pos = sp_base + Vector3(-4.0, 0.0, 2.0)
-				work_pos_b = sp_base + Vector3(5.0, 0.0, -2.0)
 				role_s = "Yuni Seep Distiller"
 				trade_key = "salvage"
 			elif h_task <= 1:
-				var side_f: float = -1.0 if (site_used % 2 == 0) else 1.0
-				var row_z: float = -4.0 + float((site_used / 2) % 3) * 4.0
-				var row_x0: float = lerpf(-5.8, 5.8, MRLayout.hash2_i(ci, 19))
-				var row_x1: float = clampf(-row_x0 + 1.5, -6.0, 6.0)
-				work_pos = Vector3(sp_base.x + side_f * 44.0 + row_x0, 0.0, sp_base.z - 8.0 + row_z)
-				work_pos_b = Vector3(sp_base.x + side_f * 44.0 + row_x1, 0.0, sp_base.z - 8.0 + (-4.0 + float(((site_used / 2) + 1) % 3) * 4.0))
+				work_pos = sp_base + Vector3(-44.0 if site_used % 2 == 0 else 44.0, 0.0, -8.0)
 				role_s = "Clearing Fonio & Orchard Farmer"
 				trade_key = "farm"
 			elif h_task == 2 and not site_ws_list.is_empty():
 				var sw_d: Dictionary = site_ws_list[site_used % site_ws_list.size()]
 				var sw_tr: String = str(sw_d.get("trade", "granary"))
-				work_pos = (sw_d["pos"] as Vector3) + Vector3(1.8, 0.0, 1.5)
-				var sw_b: Dictionary = site_ws_list[(site_used + 1) % site_ws_list.size()]
-				work_pos_b = (sw_b["pos"] as Vector3) + Vector3(-2.0, 0.0, 1.8)
+				work_pos = sw_d["pos"]
 				role_s = "Clearing " + sw_tr.replace("_", " ").capitalize()
 				trade_key = "smith" if sw_tr.contains("smith") else "craft"
 			else:
 				var kraal_ref: Dictionary = (layout.get("ranches") as Array)[ci % maxi(1, (layout.get("ranches") as Array).size())]
-				var kp_r: Vector3 = kraal_ref["pos"]
-				work_pos = kp_r + Vector3(lerpf(-9.0, 9.0, MRLayout.hash2_i(ci, 29)), 0.0, 2.0)
-				work_pos_b = kp_r + Vector3(lerpf(-7.0, 7.0, MRLayout.hash2_i(ci, 31)), 0.0, -14.0)
+				work_pos = (kraal_ref["pos"] as Vector3) + Vector3(lerpf(-9.0, 9.0, MRLayout.hash2_i(ci, 29)), 0.0, -14.0)
 				role_s = "Pasture Kraal Herder"
 				trade_key = "herd"
 			bed_d = rural_beds[(ci - PR_POP_TOWN) % rural_beds.size()]
 			work_pos.y = float(layout.call("terrain_h", work_pos.x, work_pos.z))
-			work_pos_b.y = float(layout.call("terrain_h", work_pos_b.x, work_pos_b.z))
 			social_pos = sp_base + Vector3(lerpf(-9.0, 9.0, MRLayout.hash2_i(ci, 47)), 0.0, lerpf(-8.0, 8.0, MRLayout.hash2_i(ci, 59)))
 			social_pos = places.stand(social_pos, ground_at)
 
@@ -398,11 +376,10 @@ func _populate_named_citizens_and_households() -> void:
 			"bed_pos": bed_d["pos"] as Vector3,
 			"bed_yaw": float(bed_d["yaw"]),
 			"work_pos": work_pos,
-			"work_pos_b": work_pos_b,
 			"social_pos": social_pos,
 			"refuge_pos": refuge_pos,
 			"pos": work_pos,
-			"yaw": atan2(work_pos_b.x - work_pos.x, work_pos_b.z - work_pos.z),
+			"yaw": 0.0,
 			"act": "WORK",
 			"moving": false,
 			"outdoor": true,
@@ -419,6 +396,7 @@ func _populate_named_citizens_and_households() -> void:
 			},
 			"happiness": 84.0,
 		})
+	places.give_work(citizens, KFloor.new(get_world_3d(), ground_at, Callable(layout, "water_height_at")))
 
 	metrics["population"] = citizens.size()
 	metrics["town_pop"] = town_cnt
