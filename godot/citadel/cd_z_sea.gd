@@ -687,7 +687,16 @@ static func _adit(z: Node3D) -> void:
 	z.bounce(Vector3((x0 + x1) * 0.5, 1.4, c), Vector3(x1 - x0 + 0.2, 3.4, 3.3), {"sub": 1, "interior": true, "energy": 0.9, "prop": 0.7})
 	# the shaft and its stair
 	var s := v2(-63.5, c)
-	var top := 7.0
+	z.set_meta("shaft", [s, 7.0])
+	shaft(k, s, 7.0)
+	for h: float in [1.9, 5.4]:
+		z.omni(Vector3(s.x - 2.2, h, s.y), WARM, 0.8, 6.0, {"gi": 1.0})
+		k.put(Parts.stand_lamp(k, 0.34, "g.oil", "brz"), Transform3D(Basis.IDENTITY, Vector3(s.x - 2.30, h - 0.42, s.y)))
+		k.bx("cu.cm", s.x - 2.6, h - 0.50, s.y - 0.16, s.x - 2.16, h - 0.42, s.y + 0.16, 0.01)
+
+
+## a round shaft in the rock, `top` high, and the stair that winds up in it round s (the Keeper's house is over it: cd_z_court_rooms.gd draws it too, for whoever looks down)
+static func shaft(k: Cd, s: Vector2, top: float) -> void:
 	var seg := 16
 	for j in seg:
 		var a0 := TAU * j / seg - PI / seg
@@ -698,16 +707,15 @@ static func _adit(z: Node3D) -> void:
 		var holes: Array = []
 		if j == 0:
 			holes.append(Cd.moved(Cd.outline("persian", 0.98, 2.2, 8), v2(L * 0.5, 0)))
-		k.skin("rock", 0.0, L, 0.0, top, holes, 0.0)
+		k.skin("tuffa", 0.0, L, 0.0, top, holes, 0.0)
 		k.pop()
 	k.flat("wetr", Cd.ring(seg, 2.6 / cos(PI / seg), s, -PI / seg), 0.0)
 	k.sol_floor(Cd.ring(seg, 3.0, s), 0.0)
-	z.set_meta("shaft", [s, top])
 	var turn := -TAU / 22.0
 	var steps := 42
 	k.helix("wetr", s, 0.20, 1.55, 0.0, 0.35, turn, top / steps, steps, {"thick": 0.24, "per": 3})
 	k.push(Transform3D(Basis.IDENTITY, Vector3(s.x, 0, s.y)))
-	k.lathe("cu.cm", PackedVector2Array([v2(0.21, 0.0), v2(0.21, top + 1.0), v2(0.26, top + 1.04), v2(0.0, top + 1.2)]), 20)
+	k.lathe("old.d", PackedVector2Array([v2(0.21, 0.0), v2(0.21, top + 1.0), v2(0.26, top + 1.04), v2(0.0, top + 1.2)]), 20)
 	k.sol_cyl(Vector3.ZERO, 0.21, top + 1.0)
 	k.pop()
 	k.helix_guard(s, 1.55, 1.0, 0.0, 0.35, turn, top / steps, 3, steps - 1)
@@ -717,11 +725,7 @@ static func _adit(z: Node3D) -> void:
 		rail.append(Vector3(s.x + cos(th) * 1.50, top / steps * (j * 0.5 + 0.5) + 0.92, s.y + sin(th) * 1.50))
 		if j % 4 == 0:
 			k.tube("brz", PackedVector3Array([rail[-1] - Vector3(0, 0.92, 0), rail[-1]]), 0.013, 6)
-	k.tube("vt.cr", rail, 0.019, 8)
-	for h: float in [1.9, 5.4]:
-		z.omni(Vector3(s.x - 2.2, h, s.y), WARM, 0.8, 6.0, {"gi": 1.0})
-		k.put(Parts.stand_lamp(k, 0.34, "g.oil", "brz"), Transform3D(Basis.IDENTITY, Vector3(s.x - 2.30, h - 0.42, s.y)))
-		k.bx("cu.cm", s.x - 2.6, h - 0.50, s.y - 0.16, s.x - 2.16, h - 0.42, s.y + 0.16, 0.01)
+	k.tube("rope", rail, 0.019, 8)
 
 
 # ------------------------------------------------------------------ the caverns

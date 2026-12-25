@@ -270,7 +270,7 @@ static func _ceiling(z: Node3D, k: Cd) -> void:
 	# the great beams along the rows, the lesser across; their undersides are painted
 	for y: float in [-4.5, 0.0, 4.0]:
 		k.bx("maho", -HALF, 9.62, y - 0.23, HALF, TOP + 0.02, y + 0.23, 0.02, "tew")
-		k.bx("pi.band", -HALF, 9.612, y - 0.17, HALF, 9.63, y + 0.17, 0.0, "tewns")
+		k.bx("marq", -HALF, 9.612, y - 0.17, HALF, 9.63, y + 0.17, 0.0, "tewns")
 		for e: float in [-1.0, 1.0]:
 			k.bx("gilt", -HALF, 9.90, y + e * 0.235 - 0.02, HALF, 9.94, y + e * 0.235 + 0.02, 0.008, "ew")
 	for x: float in [-27.0, -19.5, -12.0, -4.5, 4.5, 12.0, 19.5, 27.0]:

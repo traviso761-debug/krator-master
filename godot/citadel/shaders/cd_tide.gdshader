@@ -14,7 +14,7 @@ uniform vec4 room = vec4(-68.0, 13.4, 9.0, 10.0);    // its north-west corner (x
 uniform float top = 4.50;
 uniform float high = 0.17;                            // a strip
 uniform float beat = 0.060;                           // a breath, in metres of paper
-uniform float fat = 0.0019;                           // half the line's thickness
+uniform float fat = 0.0024;                           // half the line's thickness
 uniform vec2 now = vec2(9.0, 22.3);                   // the strip and the metre to which it has got: past it the paper is the last round's
 uniform vec3 quiet = vec3(17.0, 24.20, 24.62);        // the strip, and from where to where on it, the sea did not breathe
 varying vec3 p;
@@ -55,7 +55,7 @@ void fragment() {
 	float line = (1.0 - smoothstep(half_ - pix * 0.5, half_ + pix * 0.5, d)) * min(1.0, fat / (pix * 0.5));
 	// from far off it is a grey, as wide as the breaths are deep
 	float swell = size * (sqrt(1.0 + 0.1764 + 0.84 * cos(TAU * fract(t * 0.0345 + 0.19))) + 0.10);
-	float grey = min(4.0 * fat / beat, 0.6) * (1.0 - smoothstep(swell - 0.012, swell + 0.010, abs(y)));
+	float grey = min(6.5 * fat / beat, 0.6) * (1.0 - smoothstep(swell - 0.012, swell + 0.010, abs(y)));
 	float i0 = mix(line, grey, smoothstep(0.16, 0.42, length(ds) / beat));
 	i0 *= 0.80 + 0.20 * h1(vec2(floor(t * 0.31), row));
 	// the paper: sheets end to end, each a little another age
@@ -63,13 +63,13 @@ void fragment() {
 	float sheet = floor(sj / 1.12);
 	vec2 uv = vec2(s, p.y) / tile;
 	float l = dot(texture(alb, uv + h1(vec2(sheet, row)) * 7.0).rgb, L) / mean_l;
-	vec3 c = tint * mix(1.0, clamp(l, 0.4, 1.6), 0.55) * (0.90 + 0.20 * h1(vec2(sheet, row + 40.0)));
-	c *= young ? vec3(1.0) : vec3(0.76, 0.69, 0.56);
+	vec3 c = tint * mix(1.0, clamp(l, 0.4, 1.6), 0.55) * (0.86 + 0.28 * h1(vec2(sheet, row + 40.0)));
+	c *= young ? vec3(1.0) : vec3(0.74, 0.70, 0.62);
 	float e1 = abs(fract(sj / 1.12 + 0.5) - 0.5) * 1.12, e2 = high * 0.5 - abs(y);
 	float fine = max(0.0011, pix * 0.5);
 	c *= 1.0 - 0.42 * (1.0 - smoothstep(fine - pix * 0.5, fine + pix * 0.5, e1)) * min(1.0, 0.0022 / pix);
 	c *= 1.0 - 0.55 * (1.0 - smoothstep(fine - pix * 0.5, fine + pix * 0.5, e2)) * min(1.0, 0.0022 / pix);
-	c *= mix(vec3(1.0), vec3(0.72, 0.65, 0.54), smoothstep(3.3, 4.6, p.y + 0.5 * (l - 1.0)) * 0.8);      // (lamp smoke)
+	c *= mix(vec3(1.0), vec3(0.80, 0.76, 0.69), smoothstep(3.3, 4.6, p.y + 0.5 * (l - 1.0)) * 0.8);      // (lamp smoke)
 	ALBEDO = mix(c, ink, clamp(i0, 0.0, 1.0));
 	NORMAL_MAP = texture(nrm, uv).rgb;
 	NORMAL_MAP_DEPTH = 0.35;

@@ -602,6 +602,36 @@ static func tray_table(k: Cd, r := 0.42, h := 0.42, key := "brass") -> String:
 	return nm
 
 
+## a stone hollowed by feet: a flat of its own in the stuff of the floor round it, level along its edges, and the polish that goes with it. r: its place (x, z). They stand
+## side by side in z, facing x
+static func hollow(k: Cd, key: String, r: Rect2, y: float, deep: float, uo := Vector2.ZERO, apart := 0.12, polish := "worn") -> void:
+	var c := r.get_center()
+	var low := func(p: Vector2) -> float:
+		var q := p - c
+		var u := q / (r.size * 0.5)
+		var edge := pow(maxf(0.0, 1.0 - u.x * u.x), 2.0) * pow(maxf(0.0, 1.0 - u.y * u.y), 2.0)
+		var two := exp(-pow((absf(q.y) - apart) / 0.115, 2.0) - pow(q.x / 0.21, 2.0))
+		return deep * edge * minf(1.0, 0.62 * two + 0.62 * exp(-q.length_squared() / 0.13))
+	for e in 2:
+		var b: Variant = k.buf(key if e == 0 else polish)
+		var n := 20
+		var base: int = b.v.size()
+		for j in n + 1:
+			for i in n + 1:
+				var p := r.position + r.size * Vector2(float(i) / n, float(j) / n)
+				var h: float = low.call(p)
+				var s := Vector3(float(low.call(p + Vector2(0.002, 0))) - h, 0.002, float(low.call(p + Vector2(0, 0.002))) - h).normalized()
+				b.v.append(k.xf * Vector3(p.x, y - h + 0.0015 * e, p.y))
+				b.n.append((k.xf.basis * s).normalized())
+				var t: Vector3 = (k.xf.basis * Vector3(s.y, -s.x, 0.0)).normalized()
+				b.t.append_array(PackedFloat32Array([t.x, t.y, t.z, 1.0]))
+				b.u.append(p + uo if e == 0 else p - c)
+		for j in n:
+			for i in n:
+				var a: int = base + j * (n + 1) + i
+				b.i.append_array(PackedInt32Array([a, a + 1, a + n + 2, a, a + n + 2, a + n + 1]))
+
+
 # ------------------------------------------------------------------ jars, beasts
 ## a big jar h high in glaze, its neck and foot of another
 static func jar(k: Cd, h := 0.9, key := "gz.tq", trim := "gz.nv") -> String:

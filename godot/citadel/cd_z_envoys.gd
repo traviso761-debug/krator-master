@@ -416,7 +416,7 @@ static func _ancestors(z: Node3D, k: Cd) -> void:
 			var y := lerpf(0.0, up, j / 28.0)
 			row.append(Vector3(x, y, 0.007 + 0.004 * sin(x * 5.0 + 0.8 * sin(y * 1.1)) + 0.003 * sin(x * 13.0 + y * 0.7)))
 		rows.append(row)
-	k.sheet("wa.film", rows, false, 1.0)
+	k.sheet("wa.sheet", rows, false, 1.0)
 	k.pop()
 	# what it runs into: a trough, brim full
 	k.bx("basp", m - W - 0.45, 0.0, 0.03, m + W + 0.45, 0.42, 1.10, 0.016, "tb")

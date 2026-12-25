@@ -225,12 +225,8 @@ const CD := {
 	"pi.vase": {"cs": "cd_pic", "art": "pi_vase", "size": Vector2(1.2, 2.4), "tess": 0.0, "age": 0.35},
 	"pi.vaset": {"cs": "cd_pic", "art": "pi_vase", "size": Vector2(1.2, 2.4), "tess": 0.012, "age": 0.2},
 	"pi.peak": {"cs": "cd_pic", "art": "pi_peak", "size": Vector2(1.16, 0.80), "tess": 0.0, "age": 0.35, "rough": 0.8},
-	"pi.glypt": {"cs": "cd_pic", "art": "pi_glypt", "size": Vector2(4.0, 2.0), "tess": 0.0, "age": 0.35},
-	"pi.sea": {"cs": "cd_pic", "art": "pi_scale", "size": Vector2(1.7, 1.7), "metres": true, "tess": 0.0, "age": 0.25, "rough": 0.42, "sat": 0.85, "gi": Color(0.03, 0.12, 0.30)},      # (the painted sea in the province room)
-	"pi.scale": {"cs": "cd_pic", "art": "pi_scale", "size": Vector2(4.0, 4.0), "metres": true, "tess": 0.0, "age": 0.1, "rough": 0.16, "sat": 0.95, "gi": Color(0.03, 0.10, 0.35)},      # (a peacock's neck: UV in feathers)
 	"vnet": {"cs": "cd_net", "lib": "plaster.white_stucco_02", "gi": Color(0.60, 0.57, 0.50)},      # the hall's vault between its ribs
 	"pi.pips": {"cs": "cd_pic", "art": "pi_pips", "size": Vector2(1.2, 0.36), "tess": 0.0, "age": 0.35, "rough": 0.42, "sat": 1.0},      # (the place-stones' numbers)
-	"pi.band": {"cs": "cd_pic", "art": "pi_band", "size": Vector2(4.8, 0.6), "metres": true, "tess": 0.0, "age": 0.3},
 	"gl.wheel": {"cs": "cd_glass", "art": "gl_wheel", "size": Vector2(10.0, 10.0)},
 	"gl.warm": {"cs": "cd_glass", "art": "gl_rose_warm", "size": Vector2(2.0, 2.0)},
 	"gl.cool": {"cs": "cd_glass", "art": "gl_rose_cool", "size": Vector2(2.0, 2.0)},
@@ -294,7 +290,7 @@ const CD := {
 	"fi.star": {"cs": "cd_inlay", "art": "fl_star", "size": Vector2(1.6, 1.6), "metres": true, "libs": ["stone.marble.calacatta", "stone.marble.black", "stone.nephrite", "stone.onyx"], "slab": 0.0, "brass": 0.005, "calm": 0.6},
 	"fi.starb": {"cs": "cd_inlay", "art": "fl_star", "size": Vector2(1.6, 1.6), "metres": true, "libs": ["stone.amazonite", "stone.marble.calacatta", "stone.marble.black", "stone.onyx"], "slab": 0.0, "brass": 0.005, "t0": Vector3(0.9, 1.0, 1.0)},
 	"fi.wave": {"cs": "cd_inlay", "art": "fl_wave", "size": Vector2(2.4, 2.4), "metres": true, "libs": ["stone.marble.calacatta", "stone.marble.black", "stone.marble.black", "stone.marble.black"], "slab": 0.0, "brass": 0.0, "calm": 0.6},
-	"fi.chak": {"cs": "cd_inlay", "art": "fl_chak", "size": Vector2(1.8, 1.8), "metres": true, "libs": ["stone.travertine", "stone.marble.black", "rock.sandstone.red", "stone.onyx"], "slab": 0.0, "brass": 0.0, "calm": 0.5, "rough": Vector4(0.32, 0.2, 0.3, 0.2)},
+	"fi.waved": {"cs": "cd_inlay", "art": "fl_wave", "size": Vector2(2.4, 2.4), "metres": true, "libs": ["stone.travertine", "stone.marble.calacatta", "stone.marble.calacatta", "stone.marble.calacatta"], "slab": 0.0, "brass": 0.0, "calm": 0.6, "t0": Vector3(0.52, 0.47, 0.38)},      # (the same river by day)
 	# the Song (cd_kit.song): gilt on lazuli, gilt on crimson, ink on white, turquoise on brick
 	"ink.b": {"cs": "cd_ink", "lib": "ceramic.glaze", "tint": "1a3a9e", "gi": Color(0.10, 0.10, 0.16)},
 	"ink.r": {"cs": "cd_ink", "lib": "ceramic.glaze", "tint": "a01420", "gi": Color(0.16, 0.06, 0.04)},
@@ -332,6 +328,7 @@ const CD := {
 	"old.a": {"lib": "stone.chiselled", "tile": 1.5, "sat": 0.0, "norm": true, "tint": "5f5f57", "macro_k": 0.7, "nscale": 1.1, "calm": 0.1, "rough_mul": 0.82, "spec": 0.36},      # the terrace: stones of many corners, laid without mortar by nobody knows whom (cd_old.gd)
 	"old.b": {"lib": "stone.chiselled", "tile": 1.5, "sat": 0.0, "norm": true, "tint": "52534e", "macro_k": 0.7, "nscale": 1.1, "calm": 0.1, "rough_mul": 0.80, "spec": 0.36},
 	"old.c": {"lib": "stone.chiselled", "tile": 1.5, "sat": 0.0, "norm": true, "tint": "6b685d", "macro_k": 0.7, "nscale": 1.1, "calm": 0.1, "rough_mul": 0.84, "spec": 0.36},
+	"old.k": {"lib": "stone.chiselled", "tile": 1.9, "sat": 0.0, "norm": true, "tint": "232424", "macro_k": 0.5, "nscale": 0.55, "calm": 0.35, "rough_mul": 0.95, "spec": 0.16},      # the night garden's black stone
 	"old.d": {"lib": "stone.chiselled", "tile": 1.9, "sat": 0.0, "norm": true, "tint": "57574f", "macro_k": 0.6, "nscale": 0.8, "calm": 0.3, "rough_mul": 0.80, "spec": 0.36},      # its doors and columns
 	"old.p": {"lib": "stone.chiselled", "tile": 1.9, "sat": 0.0, "norm": true, "tint": "3d3c37", "macro_k": 0.3, "nscale": 0.25, "calm": 0.6, "rough_mul": 0.42, "spec": 0.5},      # and where everybody has touched it
 	"old.w": {"cs": "cd_wall", "lib": "plaster.limewash.red", "tile": 2.2, "norm": true, "nscale": 0.65, "flake": 0.16, "below": "6b675c", "cloud": 0.22, "brush": 0.42, "pour": 0.0, "tint": "cbc4b2", "spec": 0.25},      # (limed over, every spring)
@@ -418,7 +415,6 @@ const CD := {
 	"fe.r": {"lib": "metal.steel.hammered", "tile": 1.2, "sat": 0.0, "norm": true, "tint": "a5161a", "metal": 0.25, "macro_k": 0.4, "nscale": 0.4, "both": true, "gi": Color(0.35, 0.02, 0.02)},
 	"elyt": {"cs": "cd_elyt", "gi": Color(0.10, 0.03, 0.18)},
 	"scal": {"lib": "skin.reptile.scales", "tile": 1.1, "sat": 0.0, "norm": true, "tint": "2c8a63", "macro_k": 0.5, "nscale": 1.1, "rough_mul": 0.7, "spec": 0.5, "gi": Color(0.04, 0.22, 0.13)},
-	"wa.film": {"cs": "cd_water", "lib": "stone.basalt.polished", "bed_size": Vector2(1.8, 1.8), "bed_tint": Vector3(0.30, 0.30, 0.31), "body": Vector3(0.002, 0.0025, 0.003), "see": 0.6, "flow": Vector2(0.0, 1.15), "rip": 0.055, "scale": 1.5, "rough": 0.17, "caustic": 0.0, "cast": false, "gi": Color(0.012, 0.012, 0.013)},      # a skin of water on a black wall
 	"rosso": {"lib": "stone.basalt.polished", "tile": 1.7, "sat": 0.0, "norm": true, "tint": "6a302c", "macro_k": 0.45, "nscale": 0.14, "rough_mul": 0.45, "rough_min": 0.13, "spec": 0.5},      # the red stone of the south, polished
 	"andf": {"lib": "stone.carved.glyph.sandstone", "tile": 2.1, "sat": 0.0, "norm": true, "tint": "5e3a2c", "macro_k": 0.3, "nscale": 1.5, "rough_mul": 0.9, "spec": 0.35}, "andf.r": {"lib": "stone.carved.glyph.sandstone", "tile": 1.05, "sat": 0.0, "norm": true, "tint": "7a352c", "macro_k": 0.3, "nscale": 1.4, "rough_mul": 0.8, "spec": 0.4},      # cut work of the high plain
 	"jet": {"lib": "stone.basalt.polished", "tile": 0.9, "sat": 0.0, "norm": true, "tint": "1c1817", "nscale": 0.05, "rough_mul": 0.38, "rough_min": 0.09, "spec": 0.6},      # black ware, black lacquer: whatever is black and shines
@@ -441,9 +437,6 @@ const CD := {
 	"coin.w": {"cs": "cd_coin", "what": 0, "line": Vector4(0.0, 0.0, 0.2415, 0.05), "gi": Color(0.80, 0.54, 0.20)}, "coin.e": {"cs": "cd_coin", "what": 2, "line": Vector4(0.0, 0.05, 0.2545, 0.05), "gi": Color(0.80, 0.54, 0.20)},
 	"coin.d": {"cs": "cd_coin", "what": 1, "line": Vector4(0.0, 0.0, 0.2415, 0.05), "gi": Color(0.80, 0.54, 0.20)}, "coin.m": {"cs": "cd_coin", "what": 3, "gi": Color(0.80, 0.54, 0.20)},
 	"coin.s": {"cs": "cd_coin", "what": 0, "line": Vector4(0.0, 0.0, 0.2415, 0.05), "tint": "8d9a90", "metal": 0.0, "rough": 0.55, "worn": 0.75, "gi": Color(0.26, 0.30, 0.27)}, "coin.sm": {"cs": "cd_coin", "what": 3, "mill": 9.0, "tint": "8d9a90", "metal": 0.0, "rough": 0.6, "gi": Color(0.26, 0.30, 0.27)},
-	"pi.note": {"cs": "cd_pic", "art": "pi_note", "size": Vector2(1.8, 1.8), "metres": true, "tess": 0.0, "age": 0.30, "rough": 0.62, "sat": 1.0, "gi": Color(0.66, 0.58, 0.42)},
-	"pi.flame": {"cs": "cd_pic", "art": "pi_flame", "size": Vector2(2.7, 2.7), "metres": true, "tess": 0.0, "age": 0.22, "rough": 0.62, "sat": 1.05, "gi": Color(0.66, 0.36, 0.20)},
-	"pi.note.o": {"cs": "cd_pic", "art": "pi_note", "size": Vector2(1.8, 1.8), "metres": true, "tess": 0.0, "age": 0.5, "rough": 0.7, "sat": 0.75, "tint": "f0c98c", "gi": Color(0.58, 0.42, 0.24)},
 	"pi.money": {"cs": "cd_pic", "art": "pi_notes", "size": Vector2(1.2, 1.2), "metres": true, "tess": 0.0, "age": 0.15, "rough": 0.86, "sat": 0.95, "gi": Color(0.38, 0.34, 0.24)},      # an earlier Sultan's paper money, pasted up
 	"pi.money.d": {"cs": "cd_pic", "art": "pi_notes", "size": Vector2(1.2, 1.2), "metres": true, "tess": 0.0, "age": 0.45, "rough": 0.9, "sat": 0.9, "tint": Vector3(0.74, 0.69, 0.60), "gi": Color(0.27, 0.22, 0.14)},      # ... on the ceiling, where the lamp has been at it
 	"gl.money": {"cs": "cd_glass", "art": "pi_notes", "size": Vector2(1.2, 1.2), "metres": true, "deep": 1.25, "lead": 0.0, "share": 0.22, "lamp": Vector3(1.25, 0.92, 0.58), "gi": Color(0.30, 0.24, 0.16)},      # ... round a lamp
@@ -479,9 +472,11 @@ const CD := {
 	"gl.dim": {"cs": "cd_glass", "lib": "glass.frosted", "size": Vector2(1.2, 1.2), "metres": true, "tint": Vector3(0.150, 0.138, 0.120), "gi": Color(0.05, 0.045, 0.04)},      # a pane nobody has washed (behind the year's red ink)
 	"stain.r": {"cs": "cd_stain", "kind": 0, "tint": Vector3(0.44, 0.215, 0.165), "wide": 0.17, "tall": 1.22, "cast": false, "gi": Color(0, 0, 0)},      # what a thread of red ink has done to the lime under it
 	"stain.k": {"cs": "cd_stain", "kind": 1, "tint": Vector3(0.16, 0.15, 0.155), "reach": 0.35, "cast": false, "gi": Color(0, 0, 0)},      # what a clerk's sleeves have
+	"worn": {"cs": "cd_worn", "cast": false, "gi": Color(0, 0, 0)},      # polished by feet: a place where one stands
+	"worn.p": {"cs": "cd_worn", "kind": 1, "much": 0.55, "cast": false, "gi": Color(0, 0, 0)},      # ... and a path
 	"stain.b": {"cs": "cd_stain", "kind": 2, "tint": Vector3(0.300, 0.225, 0.150), "wide": 0.40, "tall": 0.75, "cast": false, "gi": Color(0, 0, 0)},      # ... and breath, and foreheads, and hands
 	"slab.w": {"lib": "rock.marble.white", "tile": 2.4, "sat": 0.12, "norm": true, "tint": "68665f", "nscale": 0.05, "rough_mul": 0.42, "rough_add": 0.02, "spec": 0.5, "macro_k": 0.4, "calm": 0.3},      # a slab worn hollow by feet: they have polished it
-	"tide": {"cs": "cd_tide", "lib": "paper.parchment", "tile": 0.9, "tint": "b5aa91", "gi": Color(0.36, 0.32, 0.24)},      # what the sea has written, strip under strip
+	"tide": {"cs": "cd_tide", "lib": "paper.parchment", "tile": 0.9, "tint": "c6c1b3", "gi": Color(0.44, 0.42, 0.36)},      # what the sea has written, strip under strip
 	"rl.0": {"cs": "cd_pic", "art": "pi_roll", "size": Vector2(0.111, 0.111), "metres": true, "tess": 0.0, "age": 0.3, "rough": 0.9, "sat": 0.9, "tint": Vector3(0.085, 0.076, 0.066), "gi": Color(0.035, 0.028, 0.02)},      # rolls of accounts, end on, in five ages of paper
 	"rl.1": {"cs": "cd_pic", "art": "pi_roll", "size": Vector2(0.111, 0.111), "metres": true, "tess": 0.0, "age": 0.3, "rough": 0.9, "sat": 1.0, "tint": Vector3(0.225, 0.192, 0.152), "gi": Color(0.09, 0.068, 0.045)},
 	"rl.2": {"cs": "cd_pic", "art": "pi_roll", "size": Vector2(0.111, 0.111), "metres": true, "tess": 0.0, "age": 0.3, "rough": 0.9, "sat": 1.0, "tint": Vector3(0.50, 0.435, 0.345), "gi": Color(0.18, 0.14, 0.09)},
@@ -508,12 +503,6 @@ const CD := {
 	"thatch.u": {"cs": "cd_thatch", "pale": Vector3(0.105, 0.083, 0.057), "dark": Vector3(0.022, 0.017, 0.013), "bundle": 0.052, "hump": 0.35, "gi": Color(0.05, 0.04, 0.03)},      # from under it: a hearth has smoked there
 	"g.starb": {"s": "sn_glow", "lib": "metal.steel.hammered", "glow": Vector3(0.66, 0.77, 1.0), "energy": 2.6, "tile": 0.5, "lit": 1.0}, "g.stary": {"s": "sn_glow", "lib": "metal.steel.hammered", "glow": Vector3(1.0, 0.82, 0.60), "energy": 2.2, "tile": 0.5, "lit": 1.0},
 	"tail": {"cs": "cd_tail", "gi": Color(0.03, 0.10, 0.09)}, "gl.peye": {"cs": "cd_glass", "art": "gl_peye", "size": Vector2(0.64, 0.64)}, "gl.peye.l": {"cs": "cd_glass", "art": "gl_peye", "size": Vector2(0.64, 0.64), "tint": Vector3(2.0, 2.0, 2.0), "deep": 1.1, "gi": Color(0.02, 0.12, 0.12)}, 
-	"pi.garden": {"cs": "cd_pic", "art": "pi_garden", "size": Vector2(13.2, 3.3), "metres": true, "tess": 0.0, "age": 0.22, "rough": 0.86, "sat": 1.0, "gi": Color(0.62, 0.60, 0.55)},
-	"pi.cloth": {"cs": "cd_pic", "art": "pi_cloth", "size": Vector2(3.0, 1.6), "metres": true, "tess": 0.0, "age": 0.10, "rough": 0.90, "sat": 1.0, "gi": Color(0.70, 0.68, 0.63)},
-	"pi.beasts": {"cs": "cd_pic", "art": "pi_beasts", "size": Vector2(8.08, 1.2625), "metres": true, "tess": 0.0, "age": 0.22, "rough": 0.86, "sat": 1.0, "gi": Color(0.60, 0.58, 0.53)},
-	"pi.leap": {"cs": "cd_pic", "art": "pi_leap", "size": Vector2(2.6, 1.95), "tess": 0.0, "age": 0.22, "rough": 0.86, "sat": 1.0, "gi": Color(0.62, 0.60, 0.55)},
-	"pi.blot": {"cs": "cd_pic", "art": "pi_blot", "size": Vector2(3.6, 2.7), "tess": 0.0, "age": 0.12, "rough": 0.90, "sat": 1.0, "gi": Color(0.45, 0.43, 0.40)},
-	"pi.inkwin": {"cs": "cd_pic", "art": "pi_inkwin", "size": Vector2(1.5, 2.125), "tess": 0.0, "age": 0.25, "rough": 0.88, "sat": 1.0, "gi": Color(0.55, 0.53, 0.49)},
 	"paper": {"cs": "cd_paper", "share": 0.9, "lamp": Vector3(0.30, 0.20, 0.10), "gi": Color(0.6, 0.58, 0.5)},      # (mulberry paper with the shadows of leaves)
 	"jar": {"cs": "cd_wall", "lib": "plaster.ochre", "tile": 3.4, "norm": true, "nscale": 0.12, "flake": 0.02, "cloud": 0.55, "brush": 0.35, "rough_mul": 0.5, "rough_add": 0.12, "rough_min": 0.20, "spec": 0.45, "tint": "45342a"},      # lime rubbed with black soap and a river stone, for nine days every spring (the bath's warm room)
 	"onedrop": {"cs": "cd_onedrop", "cast": false, "gi": Color(0, 0, 0)},

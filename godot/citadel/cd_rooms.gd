@@ -186,7 +186,7 @@ static func walls(z: Node3D, r: Dictionary, st: Dictionary, o := {}) -> Array:
 		for op: Dictionary in ops:
 			if op.get("window", false):
 				_window(z, fr, op)
-		_shade(z, L, h, fr, ops)
+		_shade(z, L, maxf(h, float(r["h"])) if st.has("ceil") else h, fr, ops)      # (up to the lid, however low the ceiling hangs: else the sun comes in between them)
 	return out
 
 
@@ -269,7 +269,7 @@ static func _shade(z: Node3D, L: float, h: float, fr: Transform3D, ops: Array) -
 
 
 static func shade_top(z: Node3D, poly: PackedVector2Array, y: float) -> void:
-	(z.sh as Cd).flat("shade", Cd.inset(poly, -0.45), y, true)
+	(z.sh as Cd).flat("shade", Cd.inset(poly, -0.52), y, true)
 
 
 # ------------------------------------------------------------------ floors

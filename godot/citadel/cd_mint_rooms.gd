@@ -16,7 +16,7 @@ const TALLOW := Color(1.0, 0.87, 0.68)
 const FIRE := Color(1.0, 0.75, 0.48)
 const DAY := Color(0.93, 0.97, 1.0)
 const STONE := "old.d"
-const PALE := {"lacquer": "oak", "gold": "bron", "brass": "bron", "cr": "br", "cloth": "mu.#7d7362", "wood": "oak", "stone": "cu.sl", "tile": "cu.sl", "ceramic": "cu.#54504a"}      # the catalogue's pieces, as they are here
+const PALE := {"lacquer": "oak", "gold": "bron", "brass": "bron", "cr": "br", "cloth": "mu.#7d7362", "wood": "oak", "stone": "cu.sl", "tile": "cu.sl", "ceramic": "cu.#54504a", "reed": "plait"}      # the catalogue's pieces, as they are here
 const HEARTHS := [Vector2(13.4, 9.6), Vector2(17.8, 9.6)]
 
 
