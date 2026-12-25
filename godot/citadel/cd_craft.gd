@@ -441,7 +441,7 @@ static func abacus(k: Cd, w: float, h: float, rods: int, seed_ := 1) -> String:
 
 
 # ------------------------------------------------------------------ books
-const SPINES := ["maho", "vt.cr", "lq.gr", "lq.nv", "vt.pk", "da.go", "terr", "vt.or", "lq.tq", "vt.vi", "mu.cm"]
+const SPINES := ["le.#4a2416", "le.#2b1a12", "le.#4f1c16", "le.#1f2c27", "le.#1d2433", "le.#6b5638", "le.#3a2a1c", "le.#8a7550", "le.#5b3a22", "wo.#7d6c55", "le.#241d1a"]      # (calf, goat, vellum; a few are dyed)
 
 
 ## a run of books w long, room high, d deep, from the origin along x, backs to +z

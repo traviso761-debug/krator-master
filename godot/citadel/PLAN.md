@@ -165,69 +165,91 @@ baths' warm water passes under the Bowl of Climates first and warms it.
 
 ## 7. The rooms and the grounds
 
-Each: the image; the light; the colour; what it is for; the way it is done. Lines of the Song in italics.
+Each place: its image, and what in it is told rather than shown. Lines of the Song in italics. What stands here is what is built (2026-12-25, after the pass for the tone, section 2a); places not yet built are marked.
 
 **The way in**
 
-- **The forebuilding and the North Gate.** Two water-white towers, open slots in them, a great prayer wheel turning in each; between them a throat of
-  crimson lacquer. *Light:* low, from the wheels' shafts. *For:* the gate company, who are called the **Biwēr** after their cry (*Biwer! Biwer!*) *(p)*.
-- **The Court of the Thousand.** *Five miles meandering with a mazy motion.* A court of red sandstone whose queue is a river. A thousand numbered place-stones along two
-  stepped channels; parasol trees in the figure's islands; the fountain that breathes in the middle. From the loggia above the figure is seen whole: an eight-spoked wheel.
-- **The stairs and the chadar.** Water comes down between you and those coming away.
-- **The Talar.** Eighteen thin columns, each carved by a different village, no two alike, under a ceiling of small mirrors that catches the water's light.
-- **The Hall of the Decree.** *A stately pleasure-dome decree.* A white net of ribs 24 m up; a black floor; one window, a wheel of eight coloured
-  glasses 10 m across, whose picture crawls over the floor and up the throne. Three circles in the floor round the petitioner's stone (*weave a circle round him thrice*), a red
-  thread wound three times on the wrist (*holy thread*) *(p)*. A brass line for noon. Behind the throne: the dock for the litter, the robing room, the silver room, the listening closet.
-- **The Dome in Air**, on the Hall's roof: *I would build that dome in air.* A dome of gilt ribs with nothing between them. Each Sultan adds one rib at his accession; seventeen of thirty-two stand *(p)*.
+- **The forebuilding and the North Gate.** Banded brick on the cliff, the road coming up inside it. In each tower a prayer wheel turns in an open slot; between them one deep front of tile, and a throat of dark oxblood lacquer behind it. The company is called the
+  **Biwēr** after its cry (*Biwer! Biwer!*) *(p)*. The towers' two round lights go slowly over the lake, so that the boats know where they are *(p)*. No two towers beside each other wear the same figure in their brick *(p)*.
+- **The Court of the Thousand.** *Five miles meandering with a mazy motion.* A court of red sandstone whose queue is a river: a thousand numbered stones along two stepped channels; from the loggia above one sees the figure whole. One queues against the stream *(p)*.
+- **The stairs and the chadar.** Water comes down between you and those coming away. Thirty-six risers, a maker to each *(p)*.
+- **The Talar.** Eighteen thin columns, each from another village *(p)*, under a ceiling of small mirrors that catches the water's light. The first cup at its spring is free *(p)*.
+- **The Hall of the Decree.** *A stately pleasure-dome decree.* A white net of ribs 24 m up; a black floor; one wheel window 10 m across, whose picture crawls over the floor and up the throne. Three circles in the floor round the petitioner's stone (*weave a circle round him
+  thrice*), a red thread wound three times on the wrist (*holy thread*) *(p)*. A brass line for noon. Behind the throne the dock for the litter, the robing room, the silver room, the listening closet.
+- **The Dome in Air**, on the Hall's roof: gilt ribs with nothing between them, a rib to each accession: whole from the court, half built from behind *(p)*.
 
-**The Waiting** (west wing; the best rooms, because one spends the longest in them)
+**The palace**
 
-- **The Felt Room**: rust and madder, a stove, adobe benches one sinks into: for those who have come up from the court.
-- **The Tile Room**: turquoise and cobalt, a rill, urns of blossom: for merchants.
-- **The Painted Cabinet**: a green so deep the gold seems to float: for the great families.
-- **The Glass Room**: an aviary cabinet of coloured panes over the garden: for envoys. By then it is an honour to be kept waiting.
+- **The Long Passage.** From noon to night in two minutes, and nobody can say where it gets dark, though everybody has tried. The lamps at its dark end burn by day; five Sultans have each been hung a little further in than the last *(p)*.
+- **The waiting wing.** One waits in order of what one has come for: a **loggia** whose whole wall is a sundial, so that it tells everybody how long they have been there; the **tent** the family came in, with the palace built round it, since nobody has found the moment to
+  take it down, its fire never out *(p)*; the **room of tile**; the **cabinet**; and last the **Glass Room**, whose light goes over the south wall from two and has come to the east one by five: nobody who has watched it all the way has waited less than three hours *(p)*.
+- **The Wheel House** (the Sultan's own). Eight rooms of one stone each round a white octagon with a black pool so still that the dome hangs in it: gold (gifts and automata: *a miracle of rare device*), saffron (maps), green (tea), opal, blue (dreams), violet (music and war),
+  white (physicians, the scales), crimson (robes, arms). It is the only place where the eight stand in their order.
+- **The state bedchamber** over it: a bed that is a barge on a lake of mist, under a dome pierced for the stars of one night; round it a ring that goes through the hours of the sky. Nobody has slept in the barge for eleven years *(p)*. The **room of the pair of dice**
+  (*the milk of Paradise*). The **plain room**: whitewash, a cot, a window on the kitchen garden, on no plan. He sleeps there *(p)*.
+- **The Divan**: eight seats under a low black-and-green dome, and four lattices with a lamp behind each, so that nobody knows behind which they are being listened to. The one who really listens is the Valide *(p)*. **The Library**: two storeys of walnut, a desk lit by a mirror.
+- **The Hall of the Two Horns** (feasts of state): the ceiling is a stepped mountain seen from within, turned over, hollow and lit, above a black floor; at its end hangs the sun, eclipsed. On the high plain they build stairs up to the sun; here somebody turned one over so
+  that it may come down *(p)*. Each niche keeps the cup a treaty was drunk from.
+- **The Cups' court**, and the room of what was given.
 
-**The Wheel House** (the Sultan's own). Eight rooms in eight colours round a white octagon with a black pool so still that the dome above hangs in it. Round the wheel from the north: gold
-(gifts and automata: *a miracle of rare device*), saffron (maps and chronicles), green (tea), turquoise (opals), blue (dreams), violet (music and war), white (physicians, the scales), crimson (robes and arms). Above:
+**The Dome**
 
-- **The state bedchamber**: a bed like a barge under a night-blue dome pierced for stars; the hoist; the robe rooms; the bath.
-- **The room of the pair of dice** (*the milk of Paradise*): a gaming table where the loser drinks milk *(p)*.
-- **The plain room.** Whitewash, a cot, a bowl, a window on the kitchen garden. Not on any plan. He sleeps here *(p)*.
+- **The Pleasure Dome.** Black, white, gold. The door of eight orders; the striped rotunda with its black stair; the **Hall of Feasts**, 40 m square under 28 m of black and white gores, its floor twenty-four rings that breathe cold; the great arch and the giant in it, twice
+  (*the shadow of the dome of pleasure floated midway on the waves*). The masons hold that *pelezhā* was a stone laid black and white by turns *(p)*.
+- **The Caves of Ice** below it: three pits of packed ice under brick cones; a wind tower drives the air through them and up the floor. Something is in the oldest ice for which nobody has a name *(p)*.
+- **The Night Garden** round its pool: white flowers, silver leaves, black sand, to be walked before dawn.
 
-**The Divan**: the council under a low black-and-green dome, eight seats, and the lattice above from which they are, or are not, being listened to. **The Library**, two storeys of cedar, its reading desk lit by a mirror.
+**The household** (the Valide's). *A damsel with a dulcimer in a vision once I saw.* It has its own court, offices and politics; nothing in it is a peep-show. It is commonly thought of as a place one would like to look into. It is the household that looks *(p)*.
 
-**The Hall of the Two Horns** (feasts of state, east wing): an Andean *cholet* ballroom: stepped columns in orange, magenta, lime and sky, mirrors, galleries, coloured glass. Everyone looks well in it. **The kitchens** below: six
-hearth domes, copper, white tile and soot, arches over the Chasm; hoists; the confectioner's cool room; the servants' hall, which has the best conversation in the palace.
-
-**The Pleasure Dome.** Black, white, gold. A passage from the court; the garden and the pool all at once; the checkered **door of eight orders**; the striped **rotunda** with its black stair; the **Hall of Feasts**, 40 m square under 28 m of black and white
-gores, its floor twenty-four rings that breathe cold; the great arch and the giant in it, twice (*the shadow of the dome of pleasure floated midway on the waves*). The masons hold that *pelezhā* was a stone laid black and white by turns *(p)*.
-**The Caves of Ice** below: three pits of packed ice under brick cones, blue light, mist; a wind tower drives the air through them and up the floor.
-**The household**: the Valide's salon in peacock and gold, the court of the consorts, the damsels' school of the dulcimer (*a damsel with a dulcimer*), the winter garden under moonglass, the princes' rooms with their painted horizon, the chamberlains' lodge. A household with its own court,
-offices and politics; nothing in it is a peep-show.
+- **From without** a long white house that tells nobody anything: eleven bays of dark timber in a row over the Night Garden, all alike. By night somebody goes by behind them with a lamp, always the same way; and there is no passage there *(p)*. Behind the lodge the Valide's
+  thirty salt pans, stepped as on the high plain, that have so far yielded what a hat holds, since here it rains *(p)*. In a yard that has no door stands a cherry; it is watered from the roof *(p)*. Twenty-four clipped yews, called the Council, because they stand there and are
+  cut once a year *(p)*.
+- **The Golden Way** from the Dome: gold leaf, worn to the red under it at the heights of poles, shoulders and skirts; eight lamps held out of the walls by eight cast arms, all left ones *(p)*.
+- **The lodge.** One door, fifty-four times: three ways out, which look like the rest, a broom cupboard, a wall of bricks, a door behind a door behind a door; and behind eight of them sleep the four who know. All fifty-four keys are alike *(p)*.
+- **The court of the consorts.** A game of pachisi as large as the court, played by four families for nine years; nobody has ever seen a piece move *(p)*. (They move when nobody looks.) The Sultan's litter stops at its north side: the walks were made a hand too narrow *(p)*.
+- **The consorts' rooms.** The same room twice, the second the photographic negative of the first: madder, black lacquer, a white bed; pale green, lime, a black one. Behind the Sultan's portrait in each is the same hole. They are the best of friends; it is their maids
+  who do not speak *(p)*. The first has heard of the hole over the second's bed: on her roof there is a circle, drawn with a string, and a heap of bricks *(p)*.
+- **The school of the dulcimer.** The inside of an old instrument, ten times too large: its ribs, its posts, its label; light through two roses. The inside of an instrument is never varnished. Twenty are taught to play as if any of them might be she.
+- **The princes' room.** A white box with three of everything and over it the sky as it is: a ball no larger than an orange, the giant, the lamp where the sun is; on walls and ceiling twenty-four curves for the edge of its shadow. Two windows and three princes, which has been the
+  cause of all their wars *(p)*.
+- **The Valide's salon.** A peacock's tail as wide as the wall and on over the ceiling, but no peacock. Each of its hundred eyes is a funnel aimed at one ring in the floor, where whoever comes in has to stand; there they have no shadow *(p)*. She sits in the dark in a plain
+  tent, and before her on a table lies the citadel, alive, thrown there by a lens on the roof.
+- **Her night room.** A poor house of salt blocks on a salt flat by night, inside a room; from one place the painted flat and the real one join. She was a salt farmer's child and had her mother's house fetched, block by block; in the Vale it rains, so it could stand nowhere but
+  indoors *(p)*. On Vensḍē evenings the most powerful man in the Vale shells beans on its bench *(p)*.
+- **The theatre of the Vision.** Thirty arches, each cut from one plank, that look a hundred metres and are seven paces deep; in the last, before a lit pane, a woman a span high with her back to the house. It is right from one stone only. Twice a year at noon the sun goes down the
+  whole of it and stands on her back, and on both days the theatre is locked, because the four families could not agree who was to watch *(p)*.
+- **The winter garden.** A table for two at the bottom of a pond: the roof is the underside of a great lily's leaf in bronze and opal glass, its stalk comes down through the table, and black water a hand deep doubles it all.
 
 **Under everything**
 
-- **The Sunless Sea.** *Through caverns measureless to man.* Forty-five columns from forty-five older buildings standing in black water; one lamp, on the Keeper's boat; at the far end a slot of cold blue day where it falls out of the cliff. The Song says no man
-  may measure it, so the Keeper of Waters is always a woman, and she will not tell the Vizier how much there is *(p)*.
-- **The under-way**: the servants' tunnel, magenta and yellow, because nobody told them not to.
+- **The Sunless Sea.** *Through caverns measureless to man.* Forty-five columns from forty-five older buildings in black water; one lamp, on the Keeper's boat; at the far end a slot of cold blue day. The Song says no man may measure it, so the Keeper of Waters is always a woman, and
+  she will not tell the Vizier how much there is *(p)*.
+- **The kitchens** (six hearth domes, copper, white tile and soot, arches over the Chasm), **the undercroft and the servants' under-way**, **the Water Tower**, **the Sultan's upper garden**: *not yet built.*
 
 **The grounds**
 
-- **The Garden of the Rills**: *gardens bright with sinuous rills, where blossomed many an incense-bearing tree.* A four-part garden in three terraces, its channels cut as snakes; braidcloud, wisteria, hazeblossom, ginkgo; censers hung in the boughs, since the Song says the trees bear them *(p)*.
-- **The Night Garden** round the Dome's pool: white flowers, silver leaves, to be walked before dawn.
-- **The Old Forest**: *forests ancient as the hills, enfolding sunny spots of greenery*: dawnredwood and oak, and seven round lawns. By old rule somebody must lie in each on a fine day. The Vizier has tried for years to abolish the seven posts *(p)*. In it the **temple**: a drum of a building round a wheel nine metres high.
-- **The Chasm**: *that deep romantic chasm which slanted down the green hill athwart a cedarn cover.* In Xanadui *kasam* is an oath: officers are sworn on its bridge *(p)*. A siphon that sobs (*woman wailing*).
-- **The Bowl of Climates**: rings of terraces going down 7 m, as at Moray: warm at the bottom, where the Rift's plants grow over the baths' pipes; Opal Valley's in the middle; Oidong's at the cool rim; strangers from further off in pots, sulking.
-- **The Mingled Measure**: a kiosk at the pool's end where the fountain and the caves are heard alike. **The wind tower**: its flues sing before a storm (*ancestral voices prophesying war*).
-- **Orchard and kitchen garden**, on the east bank, for use.
+- **The Garden of the Rills**: *gardens bright with sinuous rills.* One plane, tilted; four quarters: a snake, eight almonds of planting of which the last is dry, a stair, an ear. Nobody who is kept waiting is told what the almonds are like *(p)*. *Where blossomed many an
+  incense-bearing tree*: censers hang in the boughs, since the Song says the trees bear them *(p)*.
+- **The Old Forest**: *forests ancient as the hills, enfolding sunny spots of greenery*: its path is a slice of every tree that has fallen there *(p)*; in each of seven lawns somebody must lie on a fine day, and the Vizier has tried for years to abolish the seven posts *(p)*. In it
+  **the Temple of the Turning**, whose doors are three deep mouths: a well with a hundred and eight lamps in one line, three times round, about a wheel nine metres high. It does not call, it sings: what is sung in the well comes out of the openings in its neck *(p)*. The well was white once and the lamps have been painting it from the top down; the black has got as far as the third round, the abbot has worked out when it will reach the floor and has told nobody *(p)*. In the corridor's black floor lies the whole Song in brass, forty lines in three rounds, so whoever has walked the kora with lowered eyes has read it, or could have; and a lantern on top of the wheel, cut the wrong way round, throws it upon the soot again *(p)*. Black stone, soot, old bronze, one oxblood wool.
+- **The Chasm.** *Woman wailing.* A cloaked mourner as high as a house, cut from its own red rock. The cloak is empty: where the body would be a river falls, and in the hood there is nothing. By day she roars, by night the water is off and she weeps, and a lamp is put there so that she is
+  not empty *(p)*. In Xanadui *kasam* is an oath: officers are sworn in the middle of a bridge of grass *(p)*.
+- **The Bowl of Climates.** An amphitheatre with nobody in its seats but plants, and nothing on its stage but steam: eight rings, 7 m down, each warmer than the last. Over a black wall a great marble arm hangs in, as one lets an arm hang over the side of a bed. Behind the wall
+  there is no giant, only a broken stone and a pipe *(p)*. A bronze line was to show the year; then somebody built the tower in its sun *(p)*.
+- **The Grand Bath**: one deep front of tile over a door that drips, and behind it a landscape of white plaster, low domes with eyes of bottle glass; the Sultan's pool, whose bed is a picture; the furnace. Its roof is the finest walk in the citadel and nobody is allowed on it,
+  since whoever stands up there is seen from below by those who lie on their backs *(p)*.
 
 **The government** (east of the Chasm)
 
-- **The Vizier's house**: grey slate, white plaster, no gold, one colour: the red ink. The **Ledger Hall**, nine hundred pigeon-holes, a counting frame as long as a boat; the study with one chair.
-- **The Treasury and court mint**: a counting hall; a strongroom whose front rank of chests is full, and whose second is sand *(p)*.
-- **The Chancellery of Seals**: the map table, eight seals, wax. **The Grand Bath**: warm, hot, cold, under a dome of glass stars, open to all the citadel by turns; the Sultan's pool, whose bed is a picture; the furnace behind.
-- **The Envoys' House**: a room for each neighbour as the Xanadui imagine they like it. The Republic's has nothing in it but iron and right angles. The Lizardmen's has a wading pool and has never been slept in *(p)*.
-- **The guard, the armoury and the glyptodont stable; the yard** with its Gate of Loads, granary, laundry, ash heap and cats.
+- **The street**: fifty-one ropes of knotted cords, a rope a year, a cord a village, hung out to air; red is owed, and this year's is all red *(p)*. An **orchard**, the seven days' **kitchen garden**, a pigeon tower, clay hives, Smoke Lane.
+- **The Treasury and court mint**: its front is a year, three hundred and sixty-four niches with a lamp for each day whose books closed without a debt: eleven are lit *(p)*. A strongroom whose first rank of chests is full, whose second is sand, and whose rest is a painting *(p)*.
+- **The Chancellery of Seals**: eight equal doors for eight kinds of promise; one opens *(p)*. Within, every promise the state has made and still keeps hangs from the ceiling and sinks a finger's width a year *(p)*.
+- **The Grand Vizier's house**: it is lime; the marble is drawn on it, since the Treasury could not pay for any, and the drawing throws the shadows it would throw at half past two on the first day of the year: at every other hour the house lies *(p)*. Its garden has been approved but
+  for the plants *(p)*. Within, white, slate, black ink and red; nine hundred pigeon-holes, in whose filing of debts by date a clerk one day saw the Pleasure Dome *(p)*.
+- **The Envoys' House**: the house where war is put off. The hall's lines have the same number of steps from every door so that all arrive at one moment; the table's top is water: nothing can be laid on it *(p)*. A room for each neighbour as the Xanadui imagine they like it. The
+  Lizardmen's bath is made ready every evening and has never been used *(p)*. The envoys really live in the pantry *(p)*.
+- **The guard, the armoury and the glyptodont stable**: twenty-four men polish the helmets every morning, five apiece; the muskets are the ones that are used *(p)*.
+- **The yard** and its Gate of Loads: nobody may be asked their business until they have put down what they are carrying *(p)*. The Treasury allowed it one colour, and the dyers have so far found forty-five of it *(p)*.
 
 ## 8. The people and their week
 
@@ -243,7 +265,7 @@ About 160 are drawn and simulated by name, standing for a household of some 500.
 | Firaiḍē | **Accounts**: pay, the mint, the muster; the Vizier reads the week's ledger aloud | market at the Gate of Loads |
 | Sa'arḍē | **the Feast** in the Pleasure Dome, from the giant's half-light to midnight | the household's music and washing up |
 
-Every day: fires at five; the wheels and the first verse at sunrise; the Morning Dark in its season (lamps lit, nobody strikes a bargain); noon, when the wheel of light crosses the brass line and a gong is struck; rest from two; the stream turned at sunset, the lamps; the night watch.
+Every day: fires at five; the wheels and the first verse at sunrise; the Morning Dark in its season (lamps lit, nobody strikes a bargain); noon, when the wheel of light crosses the brass line and a gong is struck; rest from half past twelve till two; the stream turned at sunset, the lamps; the night watch.
 
 Offices: the Sultan and four bearers; the Grand Vizier, four officers of state and their clerks; the Valide, consorts, three princes, chamberlains, the mistress of music and her school; the Keeper of Waters and two hands; the head gardener and twelve, the Enfolded among them; the head cook, cooks, scullions, tray-bearers; laundry, lamps, wardrobe; the
 abbot and monks; two physicians; the astronomer; an ambassador or three with their people; a History Monk who knows what the Song is and has been asked not to say; the Biwēr; the stable; petitioners and stone-sitters.

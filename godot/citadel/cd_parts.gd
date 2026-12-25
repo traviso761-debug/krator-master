@@ -354,6 +354,19 @@ static func star_lamp(k: Cd, r := 0.32, drop := 2.0, glow := "g.oil", key := G) 
 	return nm
 
 
+## what a lamp has written on the wall behind it: lay it on the wall's face at the height of the flame (+z out of the wall). lit: a lamp that is never put out throws light there too
+static func soot(k: Cd, lit := false, h := 1.75, key := "") -> String:
+	if key == "":
+		key = "soot.g" if lit else "soot"
+	var nm := "%s_%d" % [key, int(h * 100.0)]
+	if k.has_part(nm):
+		return nm
+	var p := k.piece(nm, 60.0)
+	var a := 0.62
+	p.piece_of(key, Vector3(-a, -a, 0.0), Vector3(a, -a, 0.0), Vector3(a, h, 0.0), Vector3(-a, h, 0.0), Rect2(-a, -h, a * 2.0, h + a))
+	return nm
+
+
 ## a lamp on the wall: a leaf of gilt, an arm, a glass cup (the wall's frame, its arm at y = 0)
 static func arm_lamp(k: Cd, glow := "g.oil", key := G) -> String:
 	var nm := "arm_%s_%s" % [glow, key]
@@ -372,8 +385,8 @@ static func arm_lamp(k: Cd, glow := "g.oil", key := G) -> String:
 
 
 ## a row of butter lamps on a stepped stand, w long: `n` a step, three steps
-static func butter_lamps(k: Cd, w := 1.6, n := 9, steps := 3) -> String:
-	var nm := "butter_%d_%d_%d" % [int(w * 100), n, steps]
+static func butter_lamps(k: Cd, w := 1.6, n := 9, steps := 3, key := "lq.cr", edge := G) -> String:
+	var nm := "butter_%d_%d_%d%s" % [int(w * 100), n, steps, "" if key == "lq.cr" else key]
 	if k.has_part(nm):
 		return nm
 	var p := k.piece(nm, 70.0)
@@ -381,8 +394,8 @@ static func butter_lamps(k: Cd, w := 1.6, n := 9, steps := 3) -> String:
 	for s in steps:
 		var y := 0.62 + 0.13 * s
 		var z := 0.16 - 0.16 * s
-		p.bx("lq.cr", -w * 0.5, 0.0, z - 0.08, w * 0.5, y, z + 0.08, 0.004, "bn")
-		p.bx(G, -w * 0.5 - 0.004, y - 0.03, z + 0.08, w * 0.5 + 0.004, y - 0.008, z + 0.086, 0.0, "n")
+		p.bx(key, -w * 0.5, 0.0, z - 0.08, w * 0.5, y, z + 0.08, 0.004, "bn")
+		p.bx(edge, -w * 0.5 - 0.004, y - 0.03, z + 0.08, w * 0.5 + 0.004, y - 0.008, z + 0.086, 0.0, "n")
 		for j in n:
 			var c := Vector3((float(j) + 0.5) / n * w - w * 0.5, y, z)
 			turn(p, "brass", [[0.030, 0.0], [0.014, 0.012], [0.010, 0.030], [0.034, 0.058], [0.038, 0.072], [0.030, 0.070]], 10, c)

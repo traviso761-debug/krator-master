@@ -21,39 +21,6 @@ with tempfile.TemporaryDirectory() as t:
     from PIL import Image, ImageFilter
     for n in r.stdout.split():
         im = Image.open(os.path.join(t, n + '.png')).convert('RGB')
-        if n == 'pi_lantern':      # two lines of the Song go round it, each letter in the colour of its own side of the house
-            song = json.load(io.open(os.path.join(HERE, '..', 'data', 'song.json'), encoding='utf-8'))['lines']
-            sheet = Image.open(os.path.join(HERE, '..', 'data', 'song.png')).convert('L')
-            W, H = im.size
-            y0, h = int(H * .468), int(H * .138)
-            hues = [(255, 90, 74), (255, 154, 58), (255, 210, 74), (99, 224, 122), (79, 224, 220), (90, 140, 255), (178, 120, 255), (255, 244, 214)]
-            total = sum(song[q]['long'] for q in ('revive', 'symphony')) * h
-            gap = (W - total) / 2.0
-            x = gap * .5
-            for q in ('revive', 'symphony'):
-                c = song[q]
-                box = (int(c['x'] * sheet.width), int(c['y'] * sheet.height), int((c['x'] + c['w']) * sheet.width), int((c['y'] + c['h']) * sheet.height))
-                w = int(c['long'] * h)
-                m = sheet.crop(box).resize((w, h), Image.LANCZOS).point(lambda v: max(0, min(255, int((v - 96) * 3.2))))
-                ink = Image.new('RGB', (w, h))
-                for i in range(w):
-                    k = (x + i) / W * 8.0
-                    ink.paste(hues[int(k) % 8], (i, 0, i + 1, h))
-                im.paste(ink, (int(x), y0), m)
-                x += w + gap
-        if n == 'pi_progress':      # over the walking citadel, the two lines about its walls and towers
-            song = json.load(io.open(os.path.join(HERE, '..', 'data', 'song.json'), encoding='utf-8'))['lines']
-            sheet = Image.open(os.path.join(HERE, '..', 'data', 'song.png')).convert('L')
-            h, gap, x = 100, 70, 742
-            for q in ('miles', 'girdled'):
-                c = song[q]
-                box = (int(c['x'] * sheet.width), int(c['y'] * sheet.height), int((c['x'] + c['w']) * sheet.width), int((c['y'] + c['h']) * sheet.height))
-                w = int(c['long'] * h)
-                m = sheet.crop(box).resize((w, h), Image.LANCZOS).point(lambda v: max(0, min(255, int((v - 96) * 3.2))))
-                big = m.filter(ImageFilter.MaxFilter(9))
-                im.paste((23, 20, 24), (x, 72), big)
-                im.paste((251, 236, 196), (x, 72), m)
-                x += w + gap
         if n.startswith('fl_'):
             w, h = im.size      # (blurred as something that repeats: its edges run on)
             big = Image.new('RGB', (w + 32, h + 32))

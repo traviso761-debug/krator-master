@@ -854,6 +854,121 @@ def globe():
     save('pi_giant', c, 92)
 
 
+def lantern():
+    """what the lantern on the temple's wheel is pierced with: the whole Song in seven rows, and over them holes for stars. A panorama, 360 by 180 degrees; white is a hole"""
+    import json
+    W, H = 4096, 2048
+    d = json.load(open(os.path.join(OUT, '..', 'song.json'), encoding='utf-8'))['lines']
+    sheet = Image.open(os.path.join(OUT, '..', 'song.png')).convert('L')
+    sw, sh = sheet.size
+    out = Image.new('L', (W, H), 0)
+    ids = list(d)
+    at = [27.4, 19.0, 10.6, 2.2, -6.2, -14.6, -23.0]       # (one begins at the top)
+    high = 5.7                                             # degrees
+    hp = high / 180.0 * H
+    room = [W * np.cos(np.radians(e)) / hp for e in at]    # how many letter-heights go round
+    run = np.concatenate([[0.0], np.cumsum([d[i]['long'] for i in ids])])
+    best = {(0, 0): (0.0, [])}                             # where to break it, so that all rows are as full as each other
+    for r in range(len(at)):
+        for (q, a0), (cost, cut) in list(best.items()):
+            if q != r:
+                continue
+            for a1 in range(a0 + 3, len(ids) + 1):
+                g = (room[r] - (run[a1] - run[a0])) / (a1 - a0)
+                c = cost + (g - 0.9) ** 2 * (30.0 if g < 0.35 else 1.0)
+                if (r + 1, a1) not in best or best[(r + 1, a1)][0] > c:
+                    best[(r + 1, a1)] = (c, cut + [a1])
+    cuts = [0] + best[(len(at), len(ids))][1]
+    for r, e in enumerate(at):
+        row = ids[cuts[r]:cuts[r + 1]]
+        used = run[cuts[r + 1]] - run[cuts[r]]
+        sx = W / room[r]                                   # px of width to a letter's height, stretched as the row lies higher
+        k = min(1.0, (room[r] - 0.35 * len(row)) / used)   # (a full row is set a little closer)
+        gap = (room[r] - used * k) / len(row)
+        x = r * 611.0
+        y = int(round((90.0 - e - high * 0.5) / 180.0 * H))
+        for i in row:
+            c = d[i]
+            crop = sheet.crop((int(c['x'] * sw), int(c['y'] * sh), int((c['x'] + c['w']) * sw), int((c['y'] + c['h']) * sh)))
+            w = int(round(c['long'] * k * sx))
+            im = crop.resize((w, int(round(hp))), Image.LANCZOS)
+            for q in (0, -W):
+                out.paste(im, (int(round(x)) % W + q, y))
+            x += (c['long'] * k + gap) * sx
+        print(round(e, 1), len(row), 'close %.2f' % k, 'gap %.2f' % gap)
+    a = np.asarray(out, float) / 255.0
+    a = np.clip((a - 0.30) / 0.30, 0, 1)
+    rng = np.random.default_rng(108)
+    yy, xx = np.mgrid[0:H, 0:W]
+    for q in range(420):                                   # the holes: many small, few larger; evenly over the dome
+        e = np.degrees(np.arcsin(rng.uniform(np.sin(np.radians(35.5)), np.sin(np.radians(84.0)))))
+        r = 0.16 + 0.42 * rng.random() ** 5
+        cx, cy = rng.uniform(0, W), (90.0 - e) / 180.0 * H
+        ry = r / 180.0 * H
+        rx = ry / np.cos(np.radians(e))
+        y0, y1 = int(cy - ry - 2), int(cy + ry + 3)
+        x0, x1 = int(cx - rx - 2), int(cx + rx + 3)
+        ys = np.arange(max(0, y0), min(H, y1))
+        xs = np.arange(x0, x1)
+        v = np.clip((1.0 - np.hypot((xs[None, :] - cx) / rx, (ys[:, None] - cy) / ry)) * ry + 0.5, 0, 1)
+        a[np.ix_(ys, xs % W)] = np.maximum(a[np.ix_(ys, xs % W)], v)
+    save('pi_lantern', np.repeat((a * 255.0)[..., None], 3, axis=2), 88)
+
+
+def peak():
+    """the mountain one of the monks fell off, in ink, by himself. He has marked the place"""
+    W, H = 1160, 800
+    rng = np.random.default_rng(6)
+    paper = np.array([214, 203, 180.0]) * (1 + 0.03 * soft(H, W, 160, rng)[..., None] + 0.05 * (rng.random((H, W, 1)) - 0.5))
+    ink = np.array([38, 34, 32.0])
+    c = paper.copy()
+    yy = np.arange(H)[:, None] * 1.0
+
+    def ridge(base, amp, seed, peak_=None):
+        g = np.random.default_rng(seed)
+        y = np.zeros(W)
+        n, s = 5, 1.0
+        x = np.linspace(0, 1, W)
+        for o in range(7):
+            p = g.uniform(-1, 1, n + 2)
+            y += s * np.interp(x * n, np.arange(n + 2), p)
+            n, s = n * 2 + 1, s * 0.50
+        y = base - amp * y
+        if peak_:
+            px, ph, pw = peak_
+            t = np.clip(1 - np.abs(x - px) / pw, 0, 1)
+            y -= ph * (0.65 * t + 0.35 * t ** 3)
+        return y
+    for j, (base, amp, seed, pk, tone, fade) in enumerate([(430, 34, 61, None, 0.20, 90), (520, 30, 62, (0.58, 330, 0.36), 0.46, 210), (610, 38, 63, None, 0.30, 120), (690, 30, 64, (0.12, 120, 0.3), 0.62, 90)]):
+        y = ridge(base, amp, seed, pk)[None, :]
+        d = yy - y
+        inside = np.clip(d + 0.5, 0, 1)
+        c = c * (1 - inside[..., None]) + paper * inside[..., None] * 1.0      # (each lies before the last, in mist)
+        wash = inside * tone * np.exp(-np.clip(d, 0, None) / fade)
+        dry = np.clip(0.80 - 0.45 * soft(H, W, 26, np.random.default_rng(seed + 9)), 0, 1)
+        shade = np.ones((H, W))
+        if pk and pk[1] > 200:                             # (the great one has a lit side: a spur runs down from the top, wandering)
+            g2 = np.random.default_rng(seed + 29)
+            wand = np.cumsum(g2.normal(0, 1.5, H)) + 26 * np.sin(np.arange(H) / 47.0)
+            top = base - pk[1]
+            spur = pk[0] * W + (np.arange(H) - top) * 0.16 + (wand - wand[int(top)])
+            shade = 0.16 + 1.10 / (1.0 + np.exp(-(np.arange(W)[None, :] - spur[:, None] + 26 * soft(H, W, 30, np.random.default_rng(seed + 39))) / 9.0))
+        streak = 0.85 + 0.40 * soft(H, W, 11, np.random.default_rng(seed + 19))
+        wash = np.clip(wash * dry * shade * streak * 1.35, 0, 1)
+        line = np.clip(1.5 - np.abs(d) / 1.1, 0, 1) * (0.55 + 0.45 * tone) * np.clip(0.4 + dry * 0.7, 0, 1)
+        a = np.maximum(wash, line)[..., None]
+        c = c * (1 - a) + ink * a
+    # the place: a small red cross-hatch, not a letter: three strokes
+    y = ridge(520, 30, 62, (0.58, 330, 0.36))
+    px = 742
+    py = y[px] + 46
+    for q in range(3):
+        d = np.hypot((np.arange(W)[None, :] - px - 7 * (q - 1)) / 1.0, np.clip(np.abs(yy - py) - 9, 0, None))
+        a = np.clip(2.0 - d, 0, 1)[..., None] * 0.85
+        c = c * (1 - a) + np.array([134, 30, 22.0]) * a
+    save('pi_peak', c, 90)
+
+
 DIM = ('2a2622', 1.2)          # what all eight have in common: smoked glass, and a little that has stayed clear
 EIGHT = [[('8e1018', 4), ('5c0a14', 3.4), DIM, ('b0483a', 1.2), (CLEAR, .5)], [('a85410', 4), ('7a340c', 3.4), DIM, ('d09448', 1.3), (CLEAR, .5)], [('ae7e18', 4), ('7c5410', 3.4), DIM, ('dcb868', 1.3), (CLEAR, .5)],
          [('1a5434', 4), ('0e3626', 3.4), DIM, ('72905a', 1.2), (CLEAR, .5)], [('0e6064', 4), ('0a3c46', 3.4), DIM, ('74aca8', 1.2), (CLEAR, .5)], [('142c74', 4), ('0c1a4a', 3.4), DIM, ('6488ba', 1.2), (CLEAR, .5)],
@@ -866,7 +981,7 @@ MAKE = {
     'gl_rose_warm': lambda: rose('gl_rose_warm', [(WINE, 1.6), (RUBY, 2.0), (AMBER, 2.2), (HONEY, 1.8), (CLEAR, 1.8)], 31),
     'gl_rose_cool': lambda: rose('gl_rose_cool', [('0c1c50', 1.6), (COBALT, 2.4), (TEAL, 1.6), (SKY, 1.4), (AQUA, 1.4), (CLEAR, 1.8)], 32),
     'gl_wheel': lambda: rose('gl_wheel', None, 41, 24, (0.13, 0.27, 0.42, 0.57, 0.71, 0.84), 3072, 7.5, (0.965, 0.60), 0.055, 2, EIGHT),
-    'gl_orosi': orosi, 'gl_peye': bullseye, 'pi_giant': globe,
+    'gl_orosi': orosi, 'gl_peye': bullseye, 'pi_giant': globe, 'pi_lantern': lantern, 'pi_peak': peak,
     'pi_vase': lambda: scroll('pi_vase', 1.0, 2.0, (14, 32, 25), (184, 140, 66), (18, 24, 20), (112, 116, 66), 51, [(196, 178, 140), (122, 42, 32)], 768),
 }
 

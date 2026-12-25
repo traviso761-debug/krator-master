@@ -43,17 +43,18 @@ void fragment() {
 			float e = abs(t) / max(w, 1e-3);
 			float barb = (s - abs(t) * 1.25) * 15.0 + h1(vec2(float(j), i)) * 7.0;
 			float line = mix(0.5, abs(fract(barb) * 2.0 - 1.0), clamp(1.3 - px * 34.0, 0.0, 1.0));
-			float k = fract(0.55 * (1.0 - face) + 0.10 * v + 0.16 * e + 0.09 * h1(vec2(floor(barb), i * 3.1)) + 0.13 * float(j & 3));
-			vec3 green = mix(vec3(0.010, 0.150, 0.045), vec3(0.120, 0.230, 0.020), smoothstep(0.15, 0.55, k));
-			green = mix(green, vec3(0.330, 0.150, 0.020), smoothstep(0.62, 0.92, k));
-			vec3 blue = mix(vec3(0.004, 0.120, 0.170), vec3(0.006, 0.040, 0.210), smoothstep(0.2, 0.8, k));
+			// (what a barb throws back goes from green to blue to bronze as one walks by, and never jumps)
+			float k = 0.5 - 0.5 * cos(6.2831853 * (0.42 * (1.0 - face) + 0.055 * v + 0.12 * e + 0.05 * h1(vec2(floor(barb), i * 3.1)) + 0.09 * float(j & 3)));
+			vec3 green = mix(vec3(0.0045, 0.060, 0.036), vec3(0.042, 0.088, 0.016), smoothstep(0.10, 0.60, k));
+			green = mix(green, vec3(0.105, 0.066, 0.020), smoothstep(0.66, 1.0, k) * 0.8);
+			vec3 blue = mix(vec3(0.003, 0.062, 0.088), vec3(0.004, 0.022, 0.110), smoothstep(0.2, 0.8, k));
 			c = mix(green, blue, smoothstep(1.25, 0.70, length(vec2(t * 1.15, v))));
 			c *= mix(0.42, 1.18, line) * mix(1.0, 0.55, smoothstep(0.72, 1.0, e));
 			metal = 0.55 * line; rough = mix(0.46, 0.26, line);
 			shaft = smoothstep(0.026 + px, 0.026 - px, abs(t)) * step(v, -0.5);
 			float rim = smoothstep(0.93 - px * 2.0, 0.97, e) * step(-1.8, v);
-			c = mix(c, vec3(0.75, 0.48, 0.13), max(shaft, rim * 0.75));
-			metal = mix(metal, 1.0, max(shaft, rim)); rough = mix(rough, 0.28, shaft);
+			c = mix(c, vec3(0.47, 0.31, 0.105), max(shaft, rim * 0.35));
+			metal = mix(metal, 1.0, max(shaft, rim * 0.5)); rough = mix(rough, 0.28, shaft);
 		}
 	}
 	ALBEDO = c;

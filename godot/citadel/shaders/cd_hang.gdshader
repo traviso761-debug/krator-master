@@ -17,6 +17,7 @@ uniform float sheen = 0.35;             // silk: how much it lights up seen edge
 uniform float gold = 1.0;               // whether the art's gold is gold thread
 uniform float wtile = 0.35;
 uniform float thru = 0.18;              // a cloth that moves: how much light comes through it
+uniform float neg = 0.0;                // 1: the picture in the negative (the second consort has what the first has)
 const vec3 GOLD = vec3(0.694, 0.376, 0.0144);
 
 void vertex() {
@@ -33,7 +34,8 @@ void fragment() {
 	vec2 gy = metres ? dFdy(UV) / size : dFdy(UV);
 	vec2 p = uv * size;
 	vec3 c = textureGrad(alb, uv, gx, gy).rgb;
-	float g = gold * (1.0 - smoothstep(0.08, 0.20, distance(c, GOLD)));
+	float g = gold * (1.0 - neg) * (1.0 - smoothstep(0.08, 0.20, distance(c, GOLD)));
+	c = mix(c, pow(vec3(1.0) - pow(clamp(c, 0.0, 1.0), vec3(1.0 / 2.2)), vec3(2.2)), neg);
 	float l = dot(c, vec3(0.2126, 0.7152, 0.0722));
 	float t = texture(weave, p / wtile).r;
 	vec3 q = mix(vec3(l), c, sat) * tint * (0.72 + 0.5 * t);

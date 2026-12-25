@@ -125,8 +125,8 @@ const CD := {
 	# what hangs in the winter garden's leaf
 	"drop": {"cs": "cd_drop", "cast": false, "gi": Color(0, 0, 0)},
 	# the dulcimer's own two woods: its back and sides, and the board that sings
-	"mapl": {"lib": "wood.mahogany", "tile": 2.0, "tint": "d08a3c", "gain": 12.0, "sat": 0.1, "macro_k": 0.25, "nscale": 0.25, "rough_mul": 0.62, "spec": 0.5},
-	"spru": {"lib": "wood.timber", "tile": 1.4, "tint": "e8c081", "gain": 3.2, "sat": 0.2, "macro_k": 0.2, "nscale": 0.25, "rough_mul": 0.8, "spec": 0.35},
+	"mapl": {"lib": "wood.timber", "tile": 1.9, "norm": true, "tint": "66574a", "sat": 0.0, "calm": 0.22, "macro_k": 0.6, "nscale": 0.35, "rough_mul": 0.9, "rough_add": 0.28, "rough_min": 0.66, "spec": 0.10},      # (the inside of an instrument is never varnished: it goes grey)
+	"spru": {"lib": "wood.timber", "tile": 1.15, "norm": true, "tint": "85745d", "sat": 0.0, "calm": 0.30, "macro_k": 0.45, "nscale": 0.3, "rough_mul": 0.9, "rough_add": 0.25, "rough_min": 0.66, "spec": 0.10},
 	"gnarl": {"lib": "wood.gnarled", "tile": 2.3, "macro_k": 0.4, "nscale": 0.6, "rough_mul": 0.62, "spec": 0.4}, "gnarl.d": {"lib": "wood.gnarled", "tile": 1.3, "tint": "6a4a34", "macro_k": 0.6, "nscale": 0.8, "spec": 0.2},      # the inside of an old tree, rubbed by hands
 	"velm": {"lib": "organic.mossball", "tile": 1.3, "macro_k": 0.6, "nscale": 0.8, "rough_mul": 1.0, "spec": 0.12}, "boul": {"lib": "rock.granite.tor", "tile": 2.2, "macro_k": 0.6, "nscale": 0.8, "spec": 0.25}, "river": {"lib": "rock.granite.tor", "tile": 1.25, "sat": 0.22, "norm": true, "tint": "6b6c69", "macro_k": 0.6, "nscale": 0.22, "rough_mul": 0.55, "rough_min": 0.28, "spec": 0.42},
 	"needl": {"lib": "ground.needles", "tile": 2.4, "tint": "8f7b67", "gain": 1.35, "sat": 0.62, "macro_k": 0.7, "nscale": 0.9, "spec": 0.12},
@@ -138,8 +138,11 @@ const CD := {
 	"rake.p": {"cs": "cd_rake", "lib": "ground.sand.black", "dye": Vector3(0.215, 0.195, 0.165), "gap": 0.21},
 	"dune": {"lib": "ground.coast_sand_01", "tile": 1.6, "tint": "e2c795", "sat": 0.5, "norm": true, "macro_k": 0.3, "nscale": 0.8, "spec": 0.2},
 	"smok": {"cs": "cd_smoke", "cast": false, "gi": Color(0, 0, 0)},
-	"gauz": {"cs": "cd_gauze", "cast": false, "gi": Color(0, 0, 0)}, "gauz.go": {"cs": "cd_gauze", "tint": Color(0.98, 0.76, 0.36), "cast": false, "gi": Color(0, 0, 0)}, "gauz.sm": {"cs": "cd_gauze", "tint": Color(0.36, 0.40, 0.50), "thin": 0.15, "cast": false, "gi": Color(0, 0, 0)}, "gauz.vi": {"cs": "cd_gauze", "tint": Color(0.66, 0.50, 0.90), "cast": false, "gi": Color(0, 0, 0)},
-	"pi.kora1": {"cs": "cd_pic", "art": "pi_kora1", "size": Vector2(8.8, 9.3), "tess": 0.0, "age": 0.32, "rough": 0.34, "sat": 1.0, "gi": Color(0.38, 0.30, 0.24)}, "pi.kora2": {"cs": "cd_pic", "art": "pi_kora2", "size": Vector2(8.8, 9.3), "tess": 0.0, "age": 0.32, "rough": 0.34, "sat": 1.0, "gi": Color(0.34, 0.30, 0.26)},      # (the kora's floor: UV 0..1 over four strips)
+	"soot": {"cs": "cd_soot", "cast": false, "gi": Color(0, 0, 0)}, "soot.g": {"cs": "cd_soot", "halo": 0.16, "cast": false, "gi": Color(0, 0, 0)}, "soot.n": {"cs": "cd_soot", "halo": 0.62, "rise": 0.62, "wide": 0.13, "cast": false, "gi": Color(0.05, 0.03, 0.01)},      # (Parts.soot; .g: over a lamp that is never put out)
+	"leafg": {"cs": "cd_leafgold", "lib": "plaster.limewash.red", "gi": Color(0.40, 0.29, 0.14)},      # gold leaf on red bole, worn at the heights where things rub (UV in metres, v = -height)
+	"leafg.v": {"cs": "cd_leafgold", "lib": "plaster.limewash.red", "rub": Vector4(0.0, 0.0, 0.0, 0.0), "worn": -0.05, "gi": Color(0.42, 0.31, 0.15)},      # (the same where nobody can reach)
+	"wal.p": {"lib": "wood.timber", "tile": 1.3, "tint": "94714f", "gain": 0.86, "macro_k": 0.45, "nscale": 0.5, "rough_mul": 0.85, "spec": 0.32},      # (walnut that has been washed with sand every spring)
+	"gauz": {"cs": "cd_gauze", "cast": false, "gi": Color(0, 0, 0)}, "gauz.go": {"cs": "cd_gauze", "tint": Color(0.98, 0.76, 0.36), "cast": false, "gi": Color(0, 0, 0)}, "gauz.k": {"cs": "cd_gauze", "tint": Color(0.10, 0.10, 0.115), "thin": 0.40, "cast": false, "gi": Color(0, 0, 0)}, "gauz.sm": {"cs": "cd_gauze", "tint": Color(0.36, 0.40, 0.50), "thin": 0.15, "cast": false, "gi": Color(0, 0, 0)}, "gauz.vi": {"cs": "cd_gauze", "tint": Color(0.66, 0.50, 0.90), "cast": false, "gi": Color(0, 0, 0)},
 	"g.nook": {"s": "sn_glow", "lib": "plaster.white_stucco_02", "glow": Vector3(1.0, 0.58, 0.26), "energy": 0.55, "tile": 1.6, "flick": 1.0, "lit": 1.0},      # (a niche with a lamp in it)
 	"woodw": {"lib": "wood.weathered_brown_planks", "tile": 2.0, "tint": "c8b8a8", "macro_k": 0.5, "nscale": 0.8, "spec": 0.25}, "wetm": {"lib": "wood.tarred", "tile": 1.6, "tint": "7a8a58", "gain": 1.5, "rough_mul": 0.45, "macro_k": 0.5, "nscale": 0.8, "spec": 0.5},      # (timber by the water, and in it)
 	"leath": {"lib": "leather.buckskin", "tile": 1.2, "macro_k": 0.3, "nscale": 0.6, "spec": 0.25}, "strapl": {"lib": "leather.polished", "tile": 0.5, "macro_k": 0.2, "nscale": 0.4, "rough_mul": 1.0, "spec": 0.35},
@@ -180,7 +183,9 @@ const CD := {
 	"gilt.2": {"both": true, "lib": "metal.gilt.leaf", "calm": 0.65, "tile": 1.4, "metal": 1.0, "tint": "ffe0a0", "gain": 1.25, "rough_mul": 0.8, "rough_add": 0.06, "nscale": 0.3, "macro_k": 0.2, "gi": Color(0.42, 0.27, 0.08)},
 	"gbeat": {"lib": "metal.gold.sheet.beaten", "tile": 1.2, "metal": 1.0, "rough_mul": 0.8, "rough_add": 0.08, "nscale": 0.6, "macro_k": 0.2, "gi": Color(0.42, 0.27, 0.08)},
 	"copr": {"lib": "metal.copper.mantra", "tile": 1.6, "metal": 0.95, "rough_mul": 0.8, "rough_add": 0.08, "nscale": 0.6, "macro_k": 0.25, "gi": Color(0.30, 0.13, 0.07)},
+	"copp.o": {"lib": "metal.copper.mantra", "tile": 1.4, "sat": 0.35, "tint": "9a7f6d", "gain": 0.55, "metal": 0.75, "rough_mul": 0.8, "rough_add": 0.26, "nscale": 0.4, "macro_k": 0.7, "gi": Color(0.09, 0.06, 0.045)},      # (copper that has stood in the rain for a generation)
 	"copp": {"both": true, "lib": "metal.brass.burnished", "tile": 1.2, "metal": 1.0, "sat": 0.4, "tint": "ff9a70", "gain": 1.5, "calm": 0.5, "rough_mul": 0.6, "rough_add": 0.16, "nscale": 0.1, "macro_k": 0.2, "gi": Color(0.34, 0.15, 0.08)},      # a cook's copper
+	"bron.d": {"lib": "metal.bronze.cast", "tile": 2.2, "tint": "8a7058", "gain": 0.7, "metal": 0.9, "rough_mul": 0.7, "rough_add": 0.16, "nscale": 0.25, "macro_k": 0.4, "gi": Color(0.10, 0.065, 0.035)},
 	"bron": {"lib": "metal.bronze.cast", "tile": 1.6, "metal": 0.95, "rough_mul": 0.8, "rough_add": 0.1, "nscale": 0.4, "macro_k": 0.3, "gi": Color(0.16, 0.10, 0.05)},
 	# painted and made
 	"gceil": {"lib": X + "mughal-gilt-ceiling", "tile": 2.0, "macro_k": 0.1, "nscale": 0.4, "spec": 0.4},
@@ -193,6 +198,7 @@ const CD := {
 	"maho": {"lib": "wood.mahogany", "tile": 1.6, "sat": 0.46, "gain": 0.70, "tint": "e2cdb8", "macro_k": 0.35, "nscale": 0.3, "rough_mul": 0.9},
 	"horn": {"lib": "bone.horn", "tile": 0.5, "macro_k": 0.4, "nscale": 0.4, "rough_mul": 0.7, "spec": 0.45},
 	"wal": {"lib": "wood.timber", "tile": 1.3, "tint": "6f4b34", "gain": 0.62, "macro_k": 0.45, "nscale": 0.5, "rough_mul": 0.8, "spec": 0.35},      # (walnut, waxed)
+	"wal.o": {"lib": "wood.timber", "tile": 1.3, "tint": "988f86", "macro_k": 0.6, "nscale": 0.7, "rough_add": 0.10, "spec": 0.22},      # (the same out of doors: the rain has had the wax and the red)
 	"smok.w": {"lib": "wood.plank.smoked", "tile": 2.2, "tint": "b08a68", "gain": 0.62, "macro_k": 0.4, "nscale": 0.8},      # boards that have been smoked under
 	"floorw": {"lib": "wood.old_wooden_floor_02", "tile": 2.4, "sat": 0.65, "tint": "c8a88c", "gain": 0.75, "macro_k": 0.4, "nscale": 0.5, "rough_mul": 0.9},
 	"beam": {"lib": "wood.beam", "tile": 1.6, "macro_k": 0.4, "nscale": 0.7}, "beam.k": {"lib": "wood.beam", "tile": 1.6, "tint": "7a5f49", "gain": 0.60, "macro_k": 0.5, "nscale": 0.7},      # (.k: under a roof with a fire below it)
@@ -215,13 +221,11 @@ const CD := {
 	"pi.ink": {"cs": "cd_pic", "art": "pi_mand_ink", "size": Vector2(4.0, 4.0), "tess": 0.0, "age": 0.15},
 	"pi.vase": {"cs": "cd_pic", "art": "pi_vase", "size": Vector2(1.2, 2.4), "tess": 0.0, "age": 0.35},
 	"pi.vaset": {"cs": "cd_pic", "art": "pi_vase", "size": Vector2(1.2, 2.4), "tess": 0.012, "age": 0.2},
-	"pi.mount": {"cs": "cd_pic", "art": "pi_mount", "size": Vector2(4.0, 2.0), "tess": 0.0, "age": 0.35},
+	"pi.peak": {"cs": "cd_pic", "art": "pi_peak", "size": Vector2(1.16, 0.80), "tess": 0.0, "age": 0.35, "rough": 0.8},
 	"pi.glypt": {"cs": "cd_pic", "art": "pi_glypt", "size": Vector2(4.0, 2.0), "tess": 0.0, "age": 0.35},
 	"pi.sea": {"cs": "cd_pic", "art": "pi_scale", "size": Vector2(1.7, 1.7), "metres": true, "tess": 0.0, "age": 0.25, "rough": 0.42, "sat": 0.85, "gi": Color(0.03, 0.12, 0.30)},      # (the painted sea in the province room)
 	"pi.scale": {"cs": "cd_pic", "art": "pi_scale", "size": Vector2(4.0, 4.0), "metres": true, "tess": 0.0, "age": 0.1, "rough": 0.16, "sat": 0.95, "gi": Color(0.03, 0.10, 0.35)},      # (a peacock's neck: UV in feathers)
 	"pi.net": {"cs": "cd_pic", "art": "pi_net", "size": Vector2(19.3, 8.8), "metres": true, "tess": 0.0, "age": 0.2, "gi": Color(0.62, 0.62, 0.55)},      # (the hall's vault)
-	"pi.stair": {"cs": "cd_pic", "art": "pi_stair", "size": Vector2(4.5, 6.0), "tess": 0.0, "age": 0.12, "rough": 0.22, "sat": 1.12, "tint": Vector3(0.62, 0.62, 0.62), "gi": Color(0.30, 0.24, 0.26)},      # (thirty-six risers, a maker to each)
-	"pi.chalk": {"cs": "cd_pic", "art": "pi_chalk", "size": Vector2(2.8, 1.9), "tess": 0.0, "age": 0.25, "rough": 0.9, "sat": 1.0},      # (the servants' children's wall)
 	"pi.pips": {"cs": "cd_pic", "art": "pi_pips", "size": Vector2(1.2, 0.36), "tess": 0.0, "age": 0.35, "rough": 0.42, "sat": 1.0},      # (the place-stones' numbers)
 	"pi.band": {"cs": "cd_pic", "art": "pi_band", "size": Vector2(4.8, 0.6), "metres": true, "tess": 0.0, "age": 0.3},
 	"gl.wheel": {"cs": "cd_glass", "art": "gl_wheel", "size": Vector2(10.0, 10.0)},
@@ -240,13 +244,17 @@ const CD := {
 	"rg.still": {"cs": "cd_hang", "art": "rg_still", "size": Vector2(3.0, 4.5), "sway": 0.0, "fold": 0.0, "sheen": 0.12, "rough": 0.95, "gold": 0.0},
 	"rg.order": {"cs": "cd_hang", "lib": "patterns/order/rug", "size": Vector2(3.0, 3.0), "sway": 0.0, "fold": 0.0, "sheen": 0.12, "rough": 0.95, "gold": 0.0},      # madder and blue, from the Order's own looms
 	"rg.sun": {"cs": "cd_hang", "lib": "patterns/voth/carpet-palace", "size": Vector2(4.2, 2.8), "sway": 0.0, "fold": 0.0, "sheen": 0.12, "rough": 0.95, "gold": 0.0},      # (Voth's: the sun on wine red)
+	"rg.sun.d": {"cs": "cd_hang", "lib": "patterns/voth/carpet-palace", "size": Vector2(4.2, 2.8), "sat": 0.78, "tint": Vector3(0.62, 0.60, 0.58), "sway": 0.0, "fold": 0.0, "sheen": 0.12, "rough": 0.95, "gold": 0.0, "gi": Color(0.20, 0.07, 0.05)},      # the first consort's: older, darker
+	"rg.sun.n": {"cs": "cd_hang", "lib": "patterns/voth/carpet-palace", "size": Vector2(4.2, 2.8), "neg": 1.0, "sat": 0.30, "tint": Vector3(0.78, 0.78, 0.78), "sway": 0.0, "fold": 0.0, "sheen": 0.12, "rough": 0.95, "gold": 0.0, "gi": Color(0.42, 0.50, 0.51)},      # the second's: the same in the negative
+	"po.sitar.n": {"cs": "cd_hang", "lib": X + "portrait-sultan-sitar", "size": Vector2(1.6, 2.4), "neg": 1.0, "sat": 0.25, "sway": 0.0, "fold": 0.0, "gi": Color(0.40, 0.44, 0.46)},
 	"kl.brown": {"cs": "cd_hang", "lib": "patterns/common/kilim-banded-brown", "size": Vector2(1.7, 1.64), "metres": true, "sway": 0.0, "fold": 0.0, "sheen": 0.12, "rough": 0.95, "gold": 0.0},      # flat weaves, by the metre: undyed browns
+	"kl.hen": {"cs": "cd_hang", "lib": "patterns/common/kilim-banded-brown", "size": Vector2(0.86, 0.83), "metres": true, "sat": 0.75, "tint": Vector3(0.52, 0.48, 0.44), "sway": 0.0, "fold": 0.0, "sheen": 0.10, "rough": 0.95, "gold": 0.0, "gi": Color(0.07, 0.045, 0.03)},      # (finer and darker: the Valide's tent)
 	"kl.sadu": {"cs": "cd_hang", "lib": "patterns/nomad/sadu-band", "size": Vector2(1.5, 1.33), "metres": true, "sway": 0.0, "fold": 0.0, "sheen": 0.12, "rough": 0.95, "gold": 0.0},
 	"kl.awayo": {"cs": "cd_hang", "lib": "patterns/reedlake/awayo", "size": Vector2(1.1, 1.09), "metres": true, "sat": 0.82, "sway": 0.0, "fold": 0.0, "sheen": 0.12, "rough": 0.95, "gold": 0.0},
 	"bd.tent": {"cs": "cd_hang", "art": "bd_tent", "size": Vector2(0.44, 1.76), "sway": 0.0, "fold": 0.0, "sheen": 0.12, "rough": 0.95, "gold": 0.0},      # a tent band: laid with Cd.ribbon
 	"felt.w": {"lib": "cloth.felt", "tile": 0.9, "sat": 0.0, "norm": true, "tint": "a39478", "gain": 1.0, "macro_k": 0.5, "nscale": 0.9, "rough_add": 0.2, "spec": 0.08},      # felt of undyed wool: white, and
 	"felt.m": {"lib": "cloth.felt", "tile": 0.9, "sat": 0.0, "norm": true, "tint": "6d5640", "gain": 1.0, "macro_k": 0.7, "nscale": 0.9, "rough_add": 0.2, "spec": 0.06},      # brown sheep, walked on
-	"willow": {"lib": "wood.beam", "tile": 1.6, "tint": "6b5542", "gain": 0.52, "macro_k": 0.5, "nscale": 0.5, "rough_add": 0.35, "spec": 0.05},      # rods and poles, sooty: thin things that must not glint
+	"willow": {"lib": "wood.beam", "tile": 1.6, "tint": "6b5542", "gain": 0.52, "macro_k": 0.5, "nscale": 0.5, "rough_add": 0.35, "spec": 0.05}, "willow.w": {"lib": "wood.softwood", "tile": 0.6, "sat": 0.0, "norm": true, "tint": "b9b2a2", "nscale": 0.3, "rough_mul": 0.95, "spec": 0.08},      # rods and poles, sooty: thin things that must not glint
 	"felt.b": {"lib": "cloth.felt", "tile": 0.9, "sat": 0.0, "norm": true, "tint": "3a2a1e", "gain": 1.0, "macro_k": 0.6, "nscale": 0.9, "rough_add": 0.2, "spec": 0.08},      # brown, smoked for some centuries
 	"goat": {"lib": "cloth.tent.black", "tile": 0.55, "sat": 0.8, "gain": 0.8, "macro_k": 0.4, "nscale": 0.9, "spec": 0.12},      # black goats' hair cloth
 	"zel.w": {"lib": "patterns/common/zellige-rosette", "tile": 2.6, "macro_k": 0.2, "nscale": 0.3, "rough_mul": 0.6, "spec": 0.5},      # black and white: leaves that turn into a well
@@ -286,6 +294,7 @@ const CD := {
 	"ink.r": {"cs": "cd_ink", "lib": "ceramic.glaze", "tint": "a01420", "gi": Color(0.16, 0.06, 0.04)},
 	"ink.t": {"cs": "cd_ink", "lib": "ceramic.glaze", "tint": "128a82", "gi": Color(0.08, 0.16, 0.13)},
 	"ink.k": {"cs": "cd_ink", "lib": "ceramic.glaze", "tint": "141218", "gi": Color(0.08, 0.06, 0.04)},
+	"ink.o": {"cs": "cd_ink", "lib": "ceramic.glaze", "tint": "17120d", "letter": Vector3(0.80, 0.53, 0.20), "letter_metal": 0.45, "rough": 0.34, "gi": Color(0.08, 0.06, 0.04)},      # (on dark bronze, for places with little light: leaf gone dull)
 	"ink.w": {"cs": "cd_ink", "lib": "plaster.white_stucco_02", "tint": "f0e8d8", "letter": Vector3(0.02, 0.018, 0.022), "letter_metal": 0.0, "rough": 0.6, "gi": Color(0.5, 0.48, 0.43)},
 	"ink.v": {"cs": "cd_ink", "lib": "stone.travertine", "tint": "c9b99c", "letter": Vector3(0.030, 0.024, 0.019), "letter_metal": 0.0, "rough": 0.6, "gi": Color(0.38, 0.33, 0.26)},      # cut in travertine, and blackened
 	"ink.n": {"cs": "cd_ink", "lib": "ceramic.glaze", "tint": "1b3a7e", "letter": Vector3(0.70, 0.65, 0.54), "letter_metal": 0.0, "rough": 0.32, "gi": Color(0.10, 0.12, 0.22)},      # white on blue, cut out of tile
@@ -295,6 +304,7 @@ const CD := {
 	"wa.basin": {"cs": "cd_water", "lib": "stone.marble.black", "bed_size": Vector2(1.6, 1.6), "bed_tint": Vector3(0.5, 0.55, 0.56), "body": Vector3(0.002, 0.010, 0.012), "see": 0.5, "rip": 0.016, "scale": 2.0, "cast": false, "gi": Color(0.01, 0.015, 0.02)},
 	"wa.black": {"cs": "cd_water", "lib": "stone.marble.black", "bed_size": Vector2(2.4, 2.4), "bed_tint": Vector3(0.4, 0.4, 0.4), "body": Vector3(0.002, 0.004, 0.005), "see": 0.25, "rip": 0.006, "scale": 0.7, "cast": false, "gi": Color(0.01, 0.01, 0.01)},
 	"wa.run": {"cs": "cd_water", "lib": "patterns/xanadu/haft-rangi", "bed_size": Vector2(1.0, 1.0), "bed_tint": Vector3(0.55, 1.05, 1.05), "body": Vector3(0.004, 0.090, 0.095), "see": 0.72, "flow": Vector2(0.0, -0.6), "rip": 0.035, "scale": 2.6, "cast": false, "gi": Color(0.02, 0.05, 0.05)},
+	"wa.pan": {"cs": "cd_water", "lib": "ground.gypsum.crust", "bed_size": Vector2(1.5, 1.5), "bed_tint": Vector3(0.40, 0.345, 0.27), "body": Vector3(0.020, 0.024, 0.022), "see": 0.72, "rip": 0.006, "scale": 1.7, "cast": false, "gi": Color(0.10, 0.09, 0.08)},      # (brine, a finger deep)
 	"wa.trough": {"cs": "cd_water", "lib": "stone.cut", "bed_size": Vector2(2.0, 2.0), "bed_tint": Vector3(0.55, 0.60, 0.58), "body": Vector3(0.010, 0.030, 0.030), "see": 0.70, "flow": Vector2(0.0, -0.4), "rip": 0.045, "scale": 2.2, "cast": false, "gi": Color(0.05, 0.06, 0.06)},      # (clear water in a stone trough)
 	"wa.blue": {"cs": "cd_water", "lib": "stone.cut", "bed_size": Vector2(2.0, 2.0), "bed_tint": Vector3(0.35, 0.50, 0.85), "body": Vector3(0.020, 0.060, 0.200), "see": 0.35, "rip": 0.020, "scale": 1.2, "caustic": 0.1, "cast": false, "gi": Color(0.03, 0.06, 0.16)},      # (the laundry's last rinse)
 	"wa.still": {"cs": "cd_still", "cast": false, "gi": Color(0.004, 0.006, 0.006)},
@@ -338,7 +348,6 @@ const CD := {
 	"fe.r": {"lib": "metal.steel.hammered", "tile": 1.2, "sat": 0.0, "norm": true, "tint": "a5161a", "metal": 0.25, "macro_k": 0.4, "nscale": 0.4, "both": true, "gi": Color(0.35, 0.02, 0.02)},
 	"elyt": {"cs": "cd_elyt", "gi": Color(0.10, 0.03, 0.18)},
 	"scal": {"lib": "skin.reptile.scales", "tile": 1.1, "sat": 0.0, "norm": true, "tint": "2c8a63", "macro_k": 0.5, "nscale": 1.1, "rough_mul": 0.7, "spec": 0.5, "gi": Color(0.04, 0.22, 0.13)},
-	"gl.eye": {"cs": "cd_glass", "art": "gl_eye", "size": Vector2(3.6, 2.0)}, "gl.loz": {"cs": "cd_glass", "art": "gl_loz", "size": Vector2(0.9, 1.35), "metres": true},
 	"wa.film": {"cs": "cd_water", "lib": "stone.basalt.polished", "bed_size": Vector2(1.8, 1.8), "bed_tint": Vector3(0.30, 0.30, 0.31), "body": Vector3(0.002, 0.0025, 0.003), "see": 0.6, "flow": Vector2(0.0, 1.15), "rip": 0.055, "scale": 1.5, "rough": 0.17, "caustic": 0.0, "cast": false, "gi": Color(0.012, 0.012, 0.013)},      # a skin of water on a black wall
 	"rosso": {"lib": "stone.basalt.polished", "tile": 1.7, "sat": 0.0, "norm": true, "tint": "6a302c", "macro_k": 0.45, "nscale": 0.14, "rough_mul": 0.45, "rough_min": 0.13, "spec": 0.5},      # the red stone of the south, polished
 	"andf": {"lib": "stone.carved.glyph.sandstone", "tile": 2.1, "sat": 0.0, "norm": true, "tint": "5e3a2c", "macro_k": 0.3, "nscale": 1.5, "rough_mul": 0.9, "spec": 0.35}, "andf.r": {"lib": "stone.carved.glyph.sandstone", "tile": 1.05, "sat": 0.0, "norm": true, "tint": "7a352c", "macro_k": 0.3, "nscale": 1.4, "rough_mul": 0.8, "spec": 0.4},      # cut work of the high plain
@@ -350,6 +359,8 @@ const CD := {
 	"goldn": {"lib": "metal.gold.sheet.beaten", "tile": 0.62, "metal": 0.55, "sat": 0.72, "tint": "d8b878", "gain": 0.80, "calm": 0.35, "rough_mul": 0.7, "rough_add": 0.26, "nscale": 0.7, "macro_k": 0.6, "gi": Color(0.26, 0.18, 0.07)},      # leaf in the back of a niche, out of doors
 	"goldk": {"lib": "metal.gold.sheet.beaten", "tile": 1.2, "metal": 0.35, "sat": 0.55, "tint": "a98a55", "gain": 0.42, "rough_mul": 0.7, "rough_add": 0.30, "nscale": 0.9, "macro_k": 0.5, "gi": Color(0.10, 0.07, 0.035)},      # leaf that has hung over a kettle for a hundred years
 	"lime": {"cs": "cd_wall", "lib": "plaster.limewash.red", "tile": 2.6, "norm": true, "nscale": 0.55, "flake": 0.10, "cloud": 0.16, "brush": 0.30, "tint": "ece2cf", "spec": 0.25},      # whitewash put on last spring
+	"sootw": {"cs": "cd_wall", "lib": "plaster.limewash.red", "tile": 2.6, "norm": true, "nscale": 0.50, "flake": 0.12, "cloud": 0.20, "brush": 0.34, "tint": "e2d6be", "spec": 0.32, "smoke": Vector3(3.2, 10.0, 1.0), "gi": Color(0.26, 0.21, 0.16)},      # (the temple's well: white, and black from the top down)
+	"lay": {"cs": "cd_lay", "lib": "stone.basalt.polished", "tile": 2.1, "gi": Color(0.05, 0.04, 0.025)},
 	"pt.wh": {"cs": "cd_wall", "lib": "plaster.limewash.red", "tile": 2.6, "norm": true, "nscale": 0.55, "flake": 0.10, "cloud": 0.16, "brush": 0.30, "tint": "e6dcc8", "spec": 0.25},      # (white paint is lime too, a year older)
 	"wa.table": {"cs": "cd_still", "fall": Vector3(0.0, 0.0, 0.0), "seen": 0.50, "deep": Vector3(0.0010, 0.0014, 0.0016), "cast": false, "gi": Color(0.004, 0.005, 0.005)},
 	"wa.foe": {"cs": "cd_water", "lib": "roof.tile.celadon", "bed_size": Vector2(2.0, 2.0), "bed_tint": Vector3(0.75, 1.0, 0.85), "body": Vector3(0.006, 0.075, 0.055), "see": 0.62, "rip": 0.03, "scale": 1.0, "caustic": 0.35, "cast": false, "gi": Color(0.03, 0.12, 0.09)},
@@ -383,14 +394,19 @@ const CD := {
 	"screen": {"cs": "cd_screen", "cast": false, "gi": Color(0.6, 0.55, 0.45)},
 	"inkb": {"cs": "cd_bottle", "cast": false, "lamp": Vector3(0.03, 0.02, 0.015), "gi": Color(0.3, 0.0, 0.01)},
 	# the household
-	"tail": {"cs": "cd_tail", "gi": Color(0.03, 0.10, 0.09)}, "gl.peye": {"cs": "cd_glass", "art": "gl_peye", "size": Vector2(0.64, 0.64)}, "gl.leaf": {"cs": "cd_glass", "art": "gl_leaf", "size": Vector2(24.0, 20.0)},
-	"pi.home": {"cs": "cd_pic", "art": "pi_home", "size": Vector2(53.2, 6.0), "tess": 0.0, "age": 0.22, "rough": 0.92, "sat": 1.0, "gi": Color(0.09, 0.09, 0.16)}, "pi.scene": {"cs": "cd_pic", "art": "pi_scene", "size": Vector2(6.6, 5.5), "tess": 0.0, "age": 0.15, "rough": 0.92, "sat": 1.0, "gi": Color(0.16, 0.20, 0.32)},
-	"pi.vale1": {"cs": "cd_pic", "art": "pi_vale1", "size": Vector2(32.6, 4.0), "tess": 0.0, "age": 0.18, "rough": 0.9, "sat": 1.0, "gi": Color(0.40, 0.46, 0.36)}, "pi.vale2": {"cs": "cd_pic", "art": "pi_vale2", "size": Vector2(32.6, 4.0), "tess": 0.0, "age": 0.18, "rough": 0.9, "sat": 1.0, "gi": Color(0.40, 0.46, 0.36)},
-	"pi.hen": {"cs": "cd_pic", "art": "pi_hen", "size": Vector2(1.5, 1.5), "metres": true, "tess": 0.0, "age": 0.1, "rough": 0.85, "sat": 1.0, "gi": Color(0.20, 0.14, 0.09)},
-	"pi.progress": {"cs": "cd_pic", "art": "pi_progress", "size": Vector2(17.0, 4.65), "tess": 0.0, "age": 0.30, "rough": 0.86, "sat": 1.0, "gi": Color(0.42, 0.36, 0.28)},      # (the stable's: the citadel out for a walk)
+	# the Valide's night room (cd_harem_night.gd): the flat, the same flat painted on the walls, the blocks her mother's house is built of, and the heaps
+	"salt.f": {"cs": "cd_salt", "lib": "ground.gypsum.crust", "mode": 0, "gi": Color(0.40, 0.40, 0.38)},
+	"salt.w": {"cs": "cd_salt", "lib": "ground.gypsum.crust", "mode": 1, "gi": Color(0.07, 0.075, 0.085)},
+	"salt.b0": {"cs": "cd_salt", "lib": "ground.gypsum.crust", "mode": 2, "seed": 0.0, "gi": Color(0.44, 0.43, 0.40)}, "salt.b1": {"cs": "cd_salt", "lib": "ground.gypsum.crust", "mode": 2, "seed": 1.0, "gi": Color(0.44, 0.43, 0.40)},
+	"salt.b2": {"cs": "cd_salt", "lib": "ground.gypsum.crust", "mode": 2, "seed": 2.0, "gi": Color(0.44, 0.43, 0.40)}, "salt.b3": {"cs": "cd_salt", "lib": "ground.gypsum.crust", "mode": 2, "seed": 3.0, "gi": Color(0.44, 0.43, 0.40)},
+	"salt.c": {"lib": "ground.gypsum.crust", "tile": 0.95, "sat": 0.22, "macro_k": 0.5, "nscale": 1.1, "spec": 0.22}, "salt.e": {"lib": "ground.gypsum.crust", "tile": 1.4, "sat": 0.30, "tint": "c9bfae", "macro_k": 0.6, "nscale": 0.7, "spec": 0.30},      # (salt in its pans: a crust, a skin, the bed it lies on)
+	"salt.d": {"lib": "ground.gypsum.crust", "tile": 1.6, "sat": 0.45, "tint": "8d7d68", "gain": 0.8, "macro_k": 0.8, "nscale": 0.5, "rough_mul": 0.7, "spec": 0.35},
+	"salt.h": {"cs": "cd_salt", "lib": "ground.gypsum.crust", "mode": 3, "tile": 0.45, "gi": Color(0.50, 0.50, 0.47)},
+	"thatch": {"cs": "cd_thatch", "gi": Color(0.13, 0.11, 0.08)},
+	"thatch.u": {"cs": "cd_thatch", "pale": Vector3(0.105, 0.083, 0.057), "dark": Vector3(0.022, 0.017, 0.013), "bundle": 0.052, "hump": 0.35, "gi": Color(0.05, 0.04, 0.03)},      # from under it: a hearth has smoked there
+	"g.starb": {"s": "sn_glow", "lib": "metal.steel.hammered", "glow": Vector3(0.66, 0.77, 1.0), "energy": 2.6, "tile": 0.5, "lit": 1.0}, "g.stary": {"s": "sn_glow", "lib": "metal.steel.hammered", "glow": Vector3(1.0, 0.82, 0.60), "energy": 2.2, "tile": 0.5, "lit": 1.0},
+	"tail": {"cs": "cd_tail", "gi": Color(0.03, 0.10, 0.09)}, "gl.peye": {"cs": "cd_glass", "art": "gl_peye", "size": Vector2(0.64, 0.64)}, "gl.peye.l": {"cs": "cd_glass", "art": "gl_peye", "size": Vector2(0.64, 0.64), "tint": Vector3(2.0, 2.0, 2.0), "deep": 1.1, "gi": Color(0.02, 0.12, 0.12)}, 
 	"pi.garden": {"cs": "cd_pic", "art": "pi_garden", "size": Vector2(13.2, 3.3), "metres": true, "tess": 0.0, "age": 0.22, "rough": 0.86, "sat": 1.0, "gi": Color(0.62, 0.60, 0.55)},
-	"pi.plan": {"cs": "cd_pic", "art": "pi_plan", "size": Vector2(42.0, 16.0), "tess": 0.0, "age": 0.55, "rough": 0.95, "sat": 1.0, "gi": Color(0.55, 0.53, 0.48)},
-	"pi.front": {"cs": "cd_pic", "art": "pi_front", "size": Vector2(31.0, 7.6), "tess": 0.0, "age": 0.30, "rough": 0.88, "sat": 1.0, "gi": Color(0.62, 0.60, 0.55)},
 	"pi.cloth": {"cs": "cd_pic", "art": "pi_cloth", "size": Vector2(3.0, 1.6), "metres": true, "tess": 0.0, "age": 0.10, "rough": 0.90, "sat": 1.0, "gi": Color(0.70, 0.68, 0.63)},
 	"pi.beasts": {"cs": "cd_pic", "art": "pi_beasts", "size": Vector2(8.08, 1.2625), "metres": true, "tess": 0.0, "age": 0.22, "rough": 0.86, "sat": 1.0, "gi": Color(0.60, 0.58, 0.53)},
 	"pi.leap": {"cs": "cd_pic", "art": "pi_leap", "size": Vector2(2.6, 1.95), "tess": 0.0, "age": 0.22, "rough": 0.86, "sat": 1.0, "gi": Color(0.62, 0.60, 0.55)},
@@ -436,6 +452,8 @@ const CD := {
 	"ice.sun": {"cs": "cd_eclipse", "cast": false, "gi": Color(0, 0, 0), "emit": Color(0.72, 0.92, 1.0), "e": 0.6},
 	# a window seen from the court: dark polished glass by day, somebody's lamp by night
 	"win": {"s": "sn_glow", "lib": "stone.basalt.polished", "glow": Vector3(1.0, 0.56, 0.24), "energy": 1.5, "tile": 1.1, "lit": 1.0, "eve": 0.03},
+	"win.l": {"s": "sn_glow", "lib": "stone.basalt.polished", "glow": Vector3(0.56, 0.74, 0.60), "energy": 0.42, "tile": 1.1, "lit": 1.0, "eve": 0.03},      # (a great pane with little behind it but leaves)
+	"walk": {"cs": "cd_walk", "gi": Color(0.10, 0.08, 0.05)},      # (paper; somebody goes by behind it with a lamp: cd_shell_harem.gd)
 	"win.p": {"s": "sn_glow", "lib": "cloth.cotton.muslin", "glow": Vector3(1.0, 0.70, 0.40), "energy": 0.50, "tile": 1.0, "lit": 1.0, "eve": 0.03},      # (paper with a lamp behind it by night)
 	"win.r": {"s": "sn_glow", "lib": "stone.basalt.polished", "glow": Vector3(1.0, 0.20, 0.12), "energy": 1.3, "tile": 1.1, "lit": 1.0, "eve": 0.03},
 	"win.b": {"s": "sn_glow", "lib": "stone.basalt.polished", "glow": Vector3(0.22, 0.55, 1.0), "energy": 1.2, "tile": 1.1, "lit": 1.0, "eve": 0.03},
@@ -452,7 +470,7 @@ const CD := {
 	"ja.w": {"cs": "cd_jali", "lib": "stone.marble.calacatta", "tile": 1.6, "gi": Color(0.4, 0.4, 0.4)},
 	"ja.r": {"cs": "cd_jali", "lib": "rock.sandstone.red", "tile": 1.6, "pat": 1, "gi": Color(0.2, 0.1, 0.07)},
 	"ja.g": {"cs": "cd_jali", "lib": "metal.gilt.leaf", "tile": 1.6, "metal": 1.0, "rough": 0.34, "pat": 1, "tint": "ffe0a0", "gi": Color(0.3, 0.2, 0.06)},
-	"ja.k": {"cs": "cd_jali", "lib": "wood.mahogany", "tile": 1.6, "pat": 0, "cell": 0.16, "bar": 0.022, "gi": Color(0.1, 0.05, 0.03)},
+	"ja.k": {"cs": "cd_jali", "lib": "wood.timber", "tile": 1.6, "tint": "7b706a", "pat": 0, "cell": 0.16, "bar": 0.022, "gi": Color(0.045, 0.030, 0.020)},      # (dark walnut; it was the library's mahogany, which is crimson in the sun)
 	"ja.c": {"cs": "cd_jali", "lib": "stone.travertine", "tile": 1.6, "pat": 2, "cell": 0.42, "bar": 0.05, "gi": Color(0.35, 0.3, 0.25)},
 	"ja.wh": {"cs": "cd_jali", "lib": "stone.marble.calacatta", "tile": 1.6, "pat": 3, "cell": 0.5, "bar": 0.035, "gi": Color(0.4, 0.4, 0.4)},
 	# what is eaten
@@ -663,6 +681,12 @@ func mat(key: String) -> Material:
 			m.set_shader_parameter("rgh0", tex(L[0], "roughness"))
 			var a := avg(L[0])
 			m.set_shader_parameter("mean0", Vector3(a.r, a.g, a.b))
+		"cd_lay":
+			m.set_shader_parameter("ink", _song())
+			m.set_shader_parameter("alb", tex(lib, "albedo"))
+			m.set_shader_parameter("nrm", tex(lib, "normal"))
+			var a := avg(lib)
+			m.set_shader_parameter("mean_l", maxf(0.005, a.r * 0.2126 + a.g * 0.7152 + a.b * 0.0722))
 		"cd_ink":
 			m.set_shader_parameter("ink", _song())
 			m.set_shader_parameter("ground", tex(lib, "albedo"))
@@ -671,7 +695,8 @@ func mat(key: String) -> Material:
 			m.set_shader_parameter("tint", lin(s["tint"]) / l / 1.6)
 		"cd_glass":
 			m.set_shader_parameter("alb", pic_ if pic_ != null else tex(lib, "albedo"))
-			m.set_shader_parameter("tint", lin(str(s.get("tint", "ffffff"))))
+			if not (s.get("tint", "") is Vector3):      # (a tint given as three numbers is set below, as it is)
+				m.set_shader_parameter("tint", lin(str(s.get("tint", "ffffff"))))
 			m.set_shader_parameter("day", _day * float(s.get("share", 1.0)))
 			suns.append([m, float(s.get("share", 1.0)), s.get("lamp", Vector3.ZERO)])
 		"cd_hang":
@@ -693,7 +718,7 @@ func mat(key: String) -> Material:
 			m.set_shader_parameter("mean_l", maxf(0.02, a.r * 0.2126 + a.g * 0.7152 + a.b * 0.0722))
 			if not s.has("pour"):
 				m.set_shader_parameter("pour", 0.0)
-		"cd_shroud":
+		"cd_shroud", "cd_leafgold", "cd_salt":
 			m.set_shader_parameter("alb", tex(lib, "albedo"))
 			m.set_shader_parameter("nrm", tex(lib, "normal"))
 			var a := avg(lib)

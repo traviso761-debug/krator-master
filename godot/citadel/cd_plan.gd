@@ -60,7 +60,7 @@ const ZONES := {
 	"way": {"at": [-90.0, -5.5, 120.0], "bit": 15, "title": "The Under-Way", "sub": "nobody told them not to", "sees": ["under"]},
 	"dome": {"at": [-126.0, 2.5, 70.0], "yaw": -45.0, "bit": 16, "title": "The Pleasure Dome", "sub": "black, white and gold", "sees": ["night"], "exp": 1.05, "far": 80.0},
 	"ice": {"at": [-126.0, -9.0, 70.0], "yaw": -45.0, "bit": 17, "title": "The Caves of Ice", "sub": "", "sees": ["dome"], "exp": 1.1},
-	"harem": {"at": [-181.0, 0.9, 72.0], "bit": 4, "title": "The Household of the Dome", "sub": "the Valide's", "sees": ["night"]},
+	"harem": {"at": [-181.0, 0.9, 72.0], "bit": 4, "title": "The Household of the Dome", "sub": "the Valide's", "sees": ["night"], "far": 40.0},
 	"sea": {"at": [0.0, -8.5, 50.0], "bit": 18, "title": "The Sunless Sea", "sub": "measureless to man", "exp": 1.35, "fog": 9.0, "fogc": Color(0.72, 0.84, 1.0), "gif": 0.12, "amb": 0.07, "ambc": Color(0.42, 0.66, 1.0), "sees": []},
 	"temple": {"at": [-112.0, 1.5, 204.0], "bit": 6, "title": "The Temple of the Turning", "sub": "it does not call, it sings", "sees": ["forest"], "far": 45.0},
 	"envoys": {"at": [-181.0, 0.4, 145.0], "bit": 8, "title": "The Envoys' House", "sub": "as they surely like it", "sees": ["rills"]},
@@ -633,7 +633,7 @@ static func walk(from: String, to: String, ls: Array, nets: String) -> float:
 
 
 const WALLS_OUT := ["gate.terrace", "sea.mouth", "yard.gate", "tower.gate", "gate.passage", "gate.wheel_w", "gate.wheel_e", "tower.steps", "tower.organ", "tower.basin", "guard.gate"]
-const LITTER_TO := ["decree.hall", "feast.hall", "dome.hall", "harem.valide", "temple.core", "bath.pool", "court.yard", "waiting.glass", "upper.garden", "cups.court", "divan.ante", "gate.terrace"]
+const LITTER_TO := ["decree.hall", "feast.hall", "dome.hall", "harem.court", "temple.core", "bath.pool", "court.yard", "waiting.glass", "upper.garden", "cups.court", "divan.ante", "gate.terrace"]
 const SERVED := ["waiting.felt", "waiting.tile", "waiting.cabinet", "waiting.glass", "feast.hall", "dome.hall", "decree.hall", "envoys.hall", "cups.court"]
 
 

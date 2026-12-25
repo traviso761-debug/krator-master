@@ -26,6 +26,8 @@ const RINGS := [2.6, 3.1, 3.62, 4.16, 4.72, 5.30, 5.90, 6.54, 7.2, 7.92, 8.66, 9
 const STEPS := [[2.6, 7.2, -1.26], [7.2, 10.2, -0.84], [10.2, 13.2, -0.42]]
 
 
+const NIGHT := "ta.#211d19"      # the walls of the gallery behind the lattice: whoever looks out of it is not to be seen
+
 static func v2(x: float, y: float) -> Vector2:
 	return Vector2(x, y)
 
@@ -485,7 +487,7 @@ static func _egg_cluster(k: Cd, n: int, r: float, drop: float) -> String:
 		var q := v2(cos(a), sin(a)) * r * sqrt(float(j) / n)
 		var y := -drop + 0.9 * absf(sin(j * 2.4)) - 0.3
 		p.tube("gilt", PackedVector3Array([Vector3(q.x * 0.1, -0.05, q.y * 0.1), Vector3(q.x, y, q.y)]), 0.005, 4)
-		p.put(_egg(k), Transform3D(Basis.IDENTITY, Vector3(q.x, y, q.y)))
+		p.put_flat(_egg(k), Transform3D(Basis.IDENTITY, Vector3(q.x, y, q.y)), k)
 	return nm
 
 
@@ -923,25 +925,25 @@ static func _lattice(z: Node3D) -> void:
 	var k: Cd = z.k
 	var win: Array = []
 	for x: float in [-5.9, 5.9]:
-		win.append({"x": x, "y": 0.95, "w": 4.6, "h": 4.4, "head": "persian", "n": 10, "orders": [[0.09, -0.05, "gilt"], [0.20, 0.04, "lq.cr"]], "rev": "ta.cr", "deep": 0.9, "open": true, "sill": "ta.cr"})
+		win.append({"x": x, "y": 0.95, "w": 4.6, "h": 4.4, "head": "persian", "n": 10, "orders": [[0.05, -0.05, "gilt"], [0.20, 0.04, "basp"]], "rev": NIGHT, "deep": 0.9, "open": true, "sill": NIGHT})
 	var r := Rooms.dress(z, "dome.lattice", {
-		"floor": {"key": "maho", "border": [[0.30, "lq.cr"], [0.05, "brass"]]},
-		"bands": [[0.0, 0.9, "gn.cr"], [0.9, 0.97, "gilt"], [0.97, 4.9, "da.cr"], [4.9, 4.97, "gilt"], [4.97, 99.0, "ta.cr"]],
-		"at": {"dome.hall": {"orders": [[0.08, -0.05, "gilt"], [0.26, 0.05, "gn.cr"], [0.06, 0.06, "gilt"]], "rev": "ta.cr", "deep": 0.95}, "harem.golden": {"orders": [[0.08, -0.05, "gilt"], [0.26, 0.05, "gn.cr"], [0.06, 0.06, "gilt"]], "rev": "ta.go", "deep": 0.6}},
+		"floor": {"key": "blkw", "border": [[0.30, "basp"], [0.03, "brass"]]},
+		"bands": [[0.0, 0.9, "basp"], [0.9, 0.93, "gilt"], [0.93, 4.9, "da.#2c2824"], [4.9, 4.93, "gilt"], [4.93, 99.0, NIGHT]],
+		"at": {"dome.hall": {"orders": [[0.05, -0.05, "gilt"], [0.28, 0.05, "basp"], [0.04, 0.06, "gilt"]], "rev": NIGHT, "deep": 0.95}, "harem.golden": {"orders": [[0.05, -0.05, "gilt"], [0.28, 0.05, "basp"], [0.04, 0.06, "gilt"]], "rev": "ta.go", "deep": 0.6}},
 		"cut": ["harem.golden"], "wall": [],
-		"corn": {"honey": ["lq.cr", "gilt.2"], "edge": "gilt", "tiers": 2, "wide": 0.40, "hi": 0.28, "out": 0.20},
-		"ceil": {"k": "tent", "keys": ["sk.cr", "sk.mg"], "sag": 0.35}}, {"win": {1: win}})
+		"corn": {"honey": ["basp", "gilt.2"], "edge": "gilt", "tiers": 2, "wide": 0.40, "hi": 0.28, "out": 0.20},
+		"ceil": {"k": "tent", "keys": ["sk.#2b2723", "sk.#38332d"], "sag": 0.35}}, {"win": {1: win}})
 	Rooms.shade_top(z, r["poly"], 6.8)
-	Sets.carpet(z, r, "rg.river", 3.6, 5.4, 0.2, -6.0, 0.0)
-	Sets.carpet(z, r, "rg.river", 3.6, 5.4, 0.2, 6.0, 0.0)
+	Sets.carpet(z, r, "rg.still", 3.6, 5.4, 0.2, -6.0, 0.0)
+	Sets.carpet(z, r, "rg.still", 3.6, 5.4, 0.2, 6.0, 0.0)
 	# divans at the lattice, high enough to see over the sill; behind them what one needs on a long evening
 	for s: float in [-1.0, 1.0]:
-		Sets.seat(z, r, 1, 5.9 * s - 2.3, 5.9 * s + 2.3, {"base": "lq.cr", "bed": "vt.cr", "cushions": ["da.go", "sk.mg", "da.cr"], "d": 1.0, "h": 0.52})
+		Sets.seat(z, r, 1, 5.9 * s - 2.3, 5.9 * s + 2.3, {"base": "basp", "bed": "vt.#2a2622", "cushions": ["da.#8f8778", "da.#4a443c", "da.#b9b09c"], "d": 1.0, "h": 0.52})
 		Sets.tray(z, r, 1.0, 6.0 * s, ["sweets", "fruit", "nuts"], {"r": 0.42, "h": 0.40})
-		Sets.round_seats(z, r, 0.0, 6.0 * s, 1.35, 4, ["sk.mg", "vt.cr", "da.go"], 0.6)
-	Rooms.furnish(z, r, [["xanadu_court_great_divan", -2.4, -8.6, 90.0], ["xanadu_court_low_table", -1.0, -9.0, 0.0], ["xanadu_court_instrument_rack", -2.9, 8.6, 90.0], ["xanadu_court_censer", 2.6, 1.9, 0.0], ["xanadu_court_censer", 2.6, -1.9, 0.0], ["jimjam_court_telescope", 1.6, 9.9, 60.0]], {"tq": "cr", "bl": "mg"})
-	Sets.hung(z, r, "glass", 0.0, -6.0, 5.6, 2.1, 1.4, 8.0, {"glow": "g.rose", "role": {}, "shadow": true, "col": Color(1.0, 0.55, 0.42)})
-	Sets.hung(z, r, "glass", 0.0, 6.0, 5.6, 2.1, 1.4, 8.0, {"glow": "g.rose", "role": {}, "shadow": true, "col": Color(1.0, 0.55, 0.42)})
+		Sets.round_seats(z, r, 0.0, 6.0 * s, 1.35, 4, ["da.#8f8778", "vt.#2a2622", "da.#4a443c"], 0.6)
+	Rooms.furnish(z, r, [["xanadu_court_great_divan", -2.4, -8.6, 90.0], ["xanadu_court_low_table", -1.0, -9.0, 0.0], ["xanadu_court_instrument_rack", -2.9, 8.6, 90.0], ["xanadu_court_censer", 2.6, 1.9, 0.0], ["xanadu_court_censer", 2.6, -1.9, 0.0], ["jimjam_court_telescope", 1.6, 9.9, 60.0]], {"lacquer": "blkw", "cloth": "da.#4a443c", "wood": "blkw", "tile": "basp"})
+	Sets.hung(z, r, "glass", 0.0, -6.0, 5.6, 2.1, 1.4, 8.0, {"glow": "g.oil", "role": {}, "shadow": true, "col": Color(1.0, 0.78, 0.50)})
+	Sets.hung(z, r, "glass", 0.0, 6.0, 5.6, 2.1, 1.4, 8.0, {"glow": "g.oil", "role": {}, "shadow": true, "col": Color(1.0, 0.78, 0.50)})
 	z.probe(Rooms.p3(r, 0, 3.0, 0), Vector3(7.4, 6.2, 24.2), {"box": true, "interior": true, "off": Vector3(-1.0, -0.8, 0)})
 	z.thing({"id": "dome.behind", "p": Rooms.p3(r, 2.4, 1.6, -6.0), "kind": "look"})
 

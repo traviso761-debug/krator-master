@@ -31,7 +31,7 @@ const NEW := 9.45                  # the hour at which the sun stands behind it
 const HUB := 4.44
 const HOME := 59.47                # degrees south
 const INK := "pt.#3d4852"
-const SLATE := "cu.#42494f"
+const SLATE := "cu.#45443f"
 const WALL := "pt.wh"
 const BEDS := [-8.0, 0.0, 8.0]
 const TURN := 44.0                 # seconds for a day, when somebody turns the key
@@ -95,7 +95,7 @@ static func _lines(k: Cd, gone: Array, fr: Array) -> void:
 		k.quad(INK, a - s + up, b - s + up, b + s + up, a + s + up, N)
 		return true
 	for h in 24:
-		var wide := 0.0125 if h % 6 == 0 else 0.0085
+		var wide := 0.0190 if h % 6 == 0 else 0.0130
 		var line: Array = []
 		var was := edge(h, 0.0)
 		for i in range(1, M + 1):
@@ -155,7 +155,7 @@ static func build(z: Node3D) -> void:
 	k.sol_floor(P, 0.0)
 	k.flat(SLATE, P, 0.0, true)
 	k.flat(WALL, P, HIGH, false)
-	Rooms.shade_top(z, P, HIGH + 0.5)
+	Rooms.shade_top(z, P, HIGH + 0.25)
 	var st := {"door": {"h": {"head": "flat", "orders": [[0.085, -0.022, "wal"]], "rev": WALL, "sill": SLATE}}}
 	var sky := {"y": 1.25, "w": 1.5, "h": 1.7, "head": "round", "orders": [[0.030, -0.012, INK]], "rev": WALL, "deep": 0.62, "open": true, "sill": SLATE, "window": true}
 	var gone: Array = [[], [], [], []]
@@ -554,7 +554,7 @@ static func _desks(z: Node3D, k: Cd) -> void:
 
 ## a sheet with a piece of one of the curves on it
 static func _sheet(k: Cd, x: float, y: float, turn: float, j: int) -> void:
-	k.push(Transform3D(Basis(Vector3.UP, turn), Vector3(x, 0.0006 + 0.0007 * j, y)))
+	k.push(Transform3D(Basis(Vector3.UP, turn), Vector3(x, 0.0010 + 0.0022 * (j % 7), y)))
 	k.flat("pp.#d8cdb2", Cd.rect2(-0.115, -0.16, 0.115, 0.16), 0.0, true)
 	var was := v2(-0.095, 0.12)
 	for i in range(1, 17):
@@ -640,7 +640,7 @@ static func _south(z: Node3D, k: Cd, r: Dictionary) -> void:
 	k.bx("wal", -0.225, 0.0, -0.225, 0.225, 0.016, 0.225, 0.004, "b")
 	for a in 8:
 		for b in 8:
-			k.flat("horn" if (a + b) % 2 == 0 else "blkw", Cd.rect2(-0.2 + 0.05 * a, -0.2 + 0.05 * b, -0.15 + 0.05 * a, -0.15 + 0.05 * b), 0.0164, true)
+			k.flat("pt.#b09a72" if (a + b) % 2 == 0 else "pt.#2b221b", Cd.rect2(-0.2 + 0.05 * a, -0.2 + 0.05 * b, -0.15 + 0.05 * a, -0.15 + 0.05 * b), 0.0164, true)
 	# (white has the move, and has had it since the spring)
 	for q: Array in [[0, 6, 0, 0], [1, 5, 0, 0], [2, 6, 0, 0], [5, 6, 0, 0], [6, 5, 0, 0], [7, 6, 0, 0], [6, 7, 5, 0], [5, 7, 1, 0], [3, 7, 4, 0], [2, 4, 2, 0],
 			[0, 1, 0, 1], [1, 2, 0, 1], [5, 1, 0, 1], [6, 2, 0, 1], [7, 1, 0, 1], [4, 3, 0, 1], [6, 0, 5, 1], [4, 0, 1, 1], [5, 4, 3, 1], [7, 5, 4, 1]]:

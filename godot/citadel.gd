@@ -171,6 +171,9 @@ func _build_zones() -> void:
 			how = Light.bake(z, _opt["rebake"])
 			z.call("plain", false)
 			z.set_meta("gis", z.find_children("*", "VoxelGI", false, false))
+			if KFxSwitch.on("cd_trim"):
+				for v: VoxelGI in z.get_meta("gis"):
+					_trim(v)
 		zones[id] = z
 		for p: ReflectionProbe in (z.get("probes") as Array):
 			p.visible = false
@@ -180,6 +183,35 @@ func _build_zones() -> void:
 			tot[q] += int(st.get(q, 0))
 		print("  %s: %d ms drawn, %d ms made; %d tris, %d meshes, %d parts, %d colliders, %d lamps, %d pieces; light %s" % [id, made[id][1], Time.get_ticks_msec() - t1, st["tris"], st["meshes"], st["parts"], st["cols"], (z.get("lamps") as Array).size(), (z.get("props") as Array).size(), how])
 	stats["citadel"] = tot
+
+
+## a box of bounced light reaches further than was asked: the engine rounds its shorter sides up to a half, a quarter, an eighth of the longest, toward +x, +y and +z, and
+## whatever stands there under the sky takes the lamplight of the rooms (gi_mode "disabled" only keeps a thing out of the bake, not out of the light). Here its cells are
+## cut back to what was asked for
+func _trim(v: VoxelGI) -> void:
+	var d := v.data
+	if d == null:
+		return
+	var raw: Dictionary = d.get("_data")
+	var n := Vector3i(raw["octree_size"] as Vector3)
+	var cell := maxf(v.size.x, maxf(v.size.y, v.size.z)) / maxi(n.x, maxi(n.y, n.z))
+	var m := Vector3i.ZERO
+	for i in 3:
+		m[i] = clampi(ceili(v.size[i] / cell / 4.0 - 0.2) * 4, 4, n[i])      # (by fours, so that its coarser copies still lie on the finer)
+	if m == n or not raw.has("octree_df_png"):
+		return
+	var im := Image.new()
+	im.load_png_from_buffer(raw["octree_df_png"])
+	im.convert(Image.FORMAT_L8)
+	var df := im.get_data()
+	if df.size() != n.x * n.y * n.z:
+		return
+	var cut := PackedByteArray()
+	for q in m.z:
+		for r in m.y:
+			var o := (q * n.y + r) * n.x
+			cut.append_array(df.slice(o, o + m.x))
+	d.allocate(d.get_to_cell_xform(), d.get_bounds(), Vector3(m), d.get_octree_cells(), d.get_data_cells(), cut, d.get_level_counts())
 
 
 ## models of their own (a great prayer wheel, a statue): at the height the builder gives, on their zone's layer
@@ -404,6 +436,11 @@ func _show_neighbours(eye: Vector3) -> void:
 			z.call("sun_at", daylight["to"], (daylight["sun"] as Vector3).length() / 1.7, sky.sun.light_color)
 		elif not on:
 			z.visible = false
+	var roofed: bool = zones.has("shells") and (zones["shells"] as Node3D).visible and KFxSwitch.on("cd_shade")
+	for id: String in zones:      # a room's sun-blocker is for whoever stands in the room. From without the real roofs throw the shadow, and some of the sheets lie a hand
+		var sh := (zones[id] as Node3D).get_node_or_null("Shade") as Node3D      # above them: a roof lay in the shadow of nothing, and only as far as the near cascade goes
+		if sh != null:
+			sh.visible = id == active or not roofed
 	_nearest_light(eye)
 	for id: String in zones:      # ... and what stands for a zone while it is put away
 		for q: String in (zones[id].get("stands") as Dictionary):
@@ -790,11 +827,15 @@ func _on_batch_hook(j: Dictionary) -> void:
 			print("  eval ", e, " -> ", x.execute([load("res://citadel/tools/dbg.gd").new()], self))
 		else:
 			print("  eval ", e, ": ", x.get_error_text())
-	if j.has("use") and zones.has(_fixed_zone):      # somebody does something first: the first thing with this prompt
+	if j.has("use") and zones.has(_fixed_zone):      # somebody does something first: the first thing with this prompt; "Try the door#2" the third, "#0#2" both
+		var word := str(j["use"]).split("#")
+		var left: Array = Array(word).slice(1).map(func(t: String) -> int: return int(t)) if word.size() > 1 else [0]
+		var n := 0
 		for u: Dictionary in ((zones[_fixed_zone] as Node3D).get("uses") as Array):
-			if str(u["prompt"]) == str(j["use"]):
-				(u["act"] as Callable).call()
-				break
+			if str(u["prompt"]) == word[0]:
+				for again in left.count(n):
+					(u["act"] as Callable).call()
+				n += 1
 	if j.has("run"):      # so many seconds go by before the shot
 		for i in int(float(j["run"]) / 0.05):
 			for id: String in zones:

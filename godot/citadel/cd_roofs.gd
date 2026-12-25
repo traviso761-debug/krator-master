@@ -181,7 +181,7 @@ static func _cistern(k: Cd) -> String:
 		for sz: float in [-0.5, 0.5]:
 			p.bx("beam.k", sx - 0.06, 0.0, sz - 0.06, sx + 0.06, 0.9, sz + 0.06, 0.0, "b")
 	p.bx("beam.k", -0.68, 0.9, -0.68, 0.68, 0.98, 0.68, 0.01)
-	p.lathe("copp", PackedVector2Array([v2(0.60, 0.98), v2(0.64, 1.2), v2(0.64, 2.05), v2(0.58, 2.2), v2(0.0, 2.42)]), 20)
+	p.lathe("copp.o", PackedVector2Array([v2(0.60, 0.98), v2(0.64, 1.2), v2(0.64, 2.05), v2(0.58, 2.2), v2(0.0, 2.42)]), 20)
 	for y: float in [1.2, 1.62, 2.05]:
 		p.lathe("bron", PackedVector2Array([v2(0.645, y - 0.03), v2(0.668, y), v2(0.645, y + 0.03)]), 20)
 	p.tube("bron", PackedVector3Array([Vector3(0.6, 1.08, 0), Vector3(0.82, 1.08, 0), Vector3(0.82, 0.0, 0)]), 0.035, 6)

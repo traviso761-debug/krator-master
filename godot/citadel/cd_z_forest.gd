@@ -227,7 +227,7 @@ static func _gate(z: Node3D, k: Cd) -> void:
 	# its floor: one slice, wide as the room
 	var ring := Cd.ring(40, 2.3)
 	k.flat("endg", ring, 0.05, true, v2(0.5, 0.5))
-	k.lathe("gilt", PackedVector2Array([v2(1.02, 0.045), v2(1.02, 0.056), v2(0.98, 0.056), v2(0.98, 0.045)]), 48)
+	k.lathe("bron", PackedVector2Array([v2(1.02, 0.045), v2(1.02, 0.056), v2(0.98, 0.056), v2(0.98, 0.045)]), 48)
 	# a line of the Song round either wall
 	for s: float in [-1.0, 1.0]:
 		var a0 := 0.0 if s > 0.0 else PI
@@ -273,11 +273,11 @@ static func _hollow(z: Node3D, k: Cd) -> void:
 	# a seat grown out of the wall, a shelf with small lights, a blanket, a bowl, a string of beads on a nail
 	k.push(Transform3D(Basis(Vector3.UP, -way - PI), Vector3.ZERO))      # (x now runs from the door to the back)
 	k.prism("gnarl", PackedVector2Array([v2(0.30, -0.80), v2(0.62, -0.95), v2(1.05, -0.45), v2(1.05, 0.45), v2(0.62, 0.95), v2(0.30, 0.80), v2(0.42, 0.40), v2(0.46, 0.0), v2(0.42, -0.40)]), 0.0, 0.42, {"bot": false})
-	k.put(Parts.cushion(k, "vt.ro", 0.52, 0.52, 0.12), Transform3D(Basis.IDENTITY, Vector3(0.74, 0.43, 0.0)))
+	k.put(Parts.cushion(k, "wo.#6b4632", 0.52, 0.52, 0.12), Transform3D(Basis.IDENTITY, Vector3(0.74, 0.43, 0.0)))
 	k.bx("gnarl", 0.86, 1.18, -0.42, 1.05, 1.22, 0.42, 0.01)
 	k.put(Parts.butter_lamps(k, 0.62, 5, 1), Transform3D(Basis(Vector3.UP, -PI * 0.5), Vector3(0.95, 1.22, 0)))
 	k.put(Parts.ewer(k, 0.30, "copr"), Transform3D(Basis.IDENTITY, Vector3(0.52, 0.43, 0.66)))
-	k.put(Parts.cup(k, "gz.gr", 0.08), Transform3D(Basis.IDENTITY, Vector3(0.44, 0.43, 0.50)))
+	k.put(Parts.cup(k, "cu.#54402f", 0.08), Transform3D(Basis.IDENTITY, Vector3(0.44, 0.43, 0.50)))
 	k.pop()
 	k.pop()
 	_roots(k, v2(c.x, c.z), 2.05, 1, [way])
@@ -301,7 +301,7 @@ static func _lawns(z: Node3D, k: Cd) -> void:
 			return L[int(rng.randf() * rng.randf() * L.size())], func(x: float, w: float) -> float: return 0.045 + 0.08 * smoothstep(r - 0.5, r + 0.1, v2(x, w).distance_to(c)))
 		Garden.sunspot(z, Vector3(c.x, 0.0, c.y), r + 0.9, 2.6, 0.6)
 		Garden.ray(z, Vector3(c.x, 0.0, c.y), r + 0.2, 21.0, 0.012)
-		# its post: a little roof, a gilt sun, and a cord with a knot for everybody who has lain there
+		# its post: a little roof, a bronze sun, and a cord with a knot for everybody who has lain there
 		var a: float = [2.2, 1.3, 1.45, 0.9, 2.75, 2.6, 3.6][j]
 		var p := Vector3(c.x + cos(a) * (r + 0.25), 0.1, c.y + sin(a) * (r + 0.25))
 		k.put(_post(k), Transform3D(Basis(Vector3.UP, PI * 0.5 - a), p))
@@ -325,21 +325,18 @@ static func _post(k: Cd) -> String:
 	if k.has_part("fpost"):
 		return "fpost"
 	var p := k.piece("fpost")
-	p.taper("wd.cr", Cd.ring(8, 0.075), -0.3, Cd.ring(8, 0.055), 1.62)
+	p.taper("wal.o", Cd.ring(8, 0.075), -0.3, Cd.ring(8, 0.055), 1.62)
 	for s: float in [-1.0, 1.0]:
-		p.quad("rf.go", Vector3(-0.22, 1.60, s * 0.20), Vector3(0.22, 1.60, s * 0.20), Vector3(0.18, 1.80, 0), Vector3(-0.18, 1.80, 0), Vector3(0, 0.7, 0.7 * s))
-	p.quad("wd.cr", Vector3(-0.22, 1.60, -0.20), Vector3(0.22, 1.60, -0.20), Vector3(0.22, 1.60, 0.20), Vector3(-0.22, 1.60, 0.20), Vector3.DOWN)
-	p.ball("gilt", Vector3(0, 1.84, 0), 0.045, 10)
-	p.lathe_z("gilt", Vector3(0, 1.32, 0.055), 0.13, 0.02, 20)
-	for j in 12:
-		var a := TAU * j / 12.0
-		p.tube("gilt", PackedVector3Array([Vector3(cos(a) * 0.12, 1.32 + sin(a) * 0.12, 0.062), Vector3(cos(a) * 0.19, 1.32 + sin(a) * 0.19, 0.055)]), [0.012, 0.004], 4)
+		p.quad("wal.o", Vector3(-0.22, 1.60, s * 0.20), Vector3(0.22, 1.60, s * 0.20), Vector3(0.18, 1.80, 0), Vector3(-0.18, 1.80, 0), Vector3(0, 0.7, 0.7 * s))
+	p.quad("wal.o", Vector3(-0.22, 1.60, -0.20), Vector3(0.22, 1.60, -0.20), Vector3(0.22, 1.60, 0.20), Vector3(-0.22, 1.60, 0.20), Vector3.DOWN)
+	p.ball("bron", Vector3(0, 1.84, 0), 0.045, 10)
+	p.lathe_z("bron", Vector3(0, 1.32, 0.055), 0.13, 0.02, 20)
 	p.push(Transform3D(Basis.IDENTITY, Vector3(0, 1.12, 0.085)))
 	for j in 9:
-		p.tube(["sk.cr", "sk.go", "sk.gr", "mu.cm"][j % 4], PackedVector3Array([Vector3(-0.08 + 0.02 * j, 0, 0), Vector3(-0.085 + 0.021 * j, -0.28 - 0.05 * ((j * 7) % 5), 0.01)]), 0.005, 4)
+		p.tube(["wo.#5b2a20", "wo.#8a7a5c", "wo.#3c4a35", "wo.#b9ad8f"][j % 4], PackedVector3Array([Vector3(-0.08 + 0.02 * j, 0, 0), Vector3(-0.085 + 0.021 * j, -0.28 - 0.05 * ((j * 7) % 5), 0.01)]), 0.005, 4)
 		for i in 3 + (j * 5) % 4:
-			p.ball(["sk.cr", "sk.go", "sk.gr", "mu.cm"][j % 4], Vector3(-0.082 + 0.0205 * j, -0.05 - 0.052 * i, 0.006), 0.011, 6)
-	p.tube("wd.go", PackedVector3Array([Vector3(-0.10, 0, 0), Vector3(0.10, 0, 0)]), 0.012, 6, true)
+			p.ball(["wo.#5b2a20", "wo.#8a7a5c", "wo.#3c4a35", "wo.#b9ad8f"][j % 4], Vector3(-0.082 + 0.0205 * j, -0.05 - 0.052 * i, 0.006), 0.011, 6)
+	p.tube("wal.o", PackedVector3Array([Vector3(-0.10, 0, 0), Vector3(0.10, 0, 0)]), 0.012, 6, true)
 	p.pop()
 	return "fpost"
 
@@ -353,21 +350,21 @@ static func _at(j: int, turn := 0.0) -> Transform3D:
 static func _carpet(z: Node3D, k: Cd) -> void:
 	var T := _at(0, 0.35)
 	k.put(Parts.rug(k, "rg.eye", 3.0, 4.5), T * Transform3D(Basis(Vector3.UP, PI * 0.5), Vector3(0, 0.01, 0)))
-	for q: Array in [[-1.55, -0.95, 0.1, "vt.cr", 1.0], [0.1, -1.05, -0.04, "vt.go", 1.1]]:
+	for q: Array in [[-1.55, -0.95, 0.1, "wo.#5b2a20", 1.0], [0.1, -1.05, -0.04, "wo.#8a7a5c", 1.1]]:
 		k.put(Parts.bolster(k, q[3], 0.15, q[4]), T * Transform3D(Basis(Vector3.UP, q[2]), Vector3(q[0], 0.17, q[1])))
-	for q: Array in [[-1.1, -0.35, 0.3, "sk.bl"], [-0.4, -0.75, 0.9, "sk.sf"], [0.75, -0.55, 0.2, "sk.vi"], [1.35, 0.1, -0.5, "sk.gr"]]:
+	for q: Array in [[-1.1, -0.35, 0.3, "da.#3c4a35"], [-0.4, -0.75, 0.9, "wo.#8a7a5c"], [0.75, -0.55, 0.2, "da.#5b2a20"], [1.35, 0.1, -0.5, "wo.#6b5f49"]]:
 		k.put(Parts.cushion(k, q[3], 0.56, 0.56, 0.17), T * Transform3D(Basis(Vector3.UP, q[2]), Vector3(q[0], 0.03, q[1])))
 	var tr := T * Transform3D(Basis.IDENTITY, Vector3(0.25, 0.02, 0.35))
 	k.put(Parts.tray_table(k, 0.44, 0.26, "brass"), tr)
 	k.put(Parts.dish(k, "fruit", 0.20), tr * Transform3D(Basis.IDENTITY, Vector3(-0.14, 0.27, 0.02)))
-	k.put(Parts.dish(k, "sweets", 0.13, "gz.bl"), tr * Transform3D(Basis.IDENTITY, Vector3(0.17, 0.27, -0.12)))
-	k.put(Parts.ewer(k, 0.30, "gilt"), tr * Transform3D(Basis(Vector3.UP, 0.6), Vector3(0.18, 0.27, 0.17)))
-	k.put(Parts.cup(k, "gz.cr", 0.07), tr * Transform3D(Basis.IDENTITY, Vector3(0.02, 0.27, 0.27)))
+	k.put(Parts.dish(k, "nuts", 0.13, "cu.#54402f"), tr * Transform3D(Basis.IDENTITY, Vector3(0.17, 0.27, -0.12)))
+	k.put(Parts.ewer(k, 0.30, "bron"), tr * Transform3D(Basis(Vector3.UP, 0.6), Vector3(0.18, 0.27, 0.17)))
+	k.put(Parts.cup(k, "bron", 0.07), tr * Transform3D(Basis.IDENTITY, Vector3(0.02, 0.27, 0.27)))
 	var u := Transform3D(Basis(Vector3(0, 0, 1), -0.11), T * Vector3(-1.9, -0.2, -1.15))      # (the umbrella hangs from its finial: 2.3 m to its rim)
-	k.put(Regalia.umbrella(k, 1.55, "sk.or", "sk.go"), u * Transform3D(Basis.IDENTITY, Vector3(0, 4.75, 0)))
-	k.tube("lq.cr", PackedVector3Array([u * Vector3(0, 0, 0), u * Vector3(0, 2.0, 0), u * Vector3(0, 3.95, 0)]), [0.045, 0.040, 0.030], 10, true)
+	k.put(Regalia.umbrella(k, 1.55, "mu.#cbbfa3", "mu.#b3a788"), u * Transform3D(Basis.IDENTITY, Vector3(0, 4.75, 0)))
+	k.tube("wal", PackedVector3Array([u * Vector3(0, 0, 0), u * Vector3(0, 2.0, 0), u * Vector3(0, 3.95, 0)]), [0.045, 0.040, 0.030], 10, true)
 	for y: float in [0.24, 1.5, 2.6]:
-		k.ball("gilt", u * Vector3(0, y, 0), 0.062, 10)
+		k.ball("bron", u * Vector3(0, y, 0), 0.062, 10)
 	k.sol_cyl(u.origin, 0.10, 2.0)
 
 
@@ -377,8 +374,8 @@ static func _hammock(z: Node3D, k: Cd) -> void:
 	k.push(T)
 	for s: float in [-1.0, 1.0]:
 		k.tube("bark.r", PackedVector3Array([Vector3(s * 2.75, -0.3, 0), Vector3(s * 2.86, 1.2, 0.02), Vector3(s * 2.98, 2.5, -0.02)]), [0.13, 0.115, 0.10], 10, true)
-		k.lathe_at("gilt", v2(s * 2.93, 0.0), PackedVector2Array([v2(0.115, 1.78), v2(0.125, 1.80), v2(0.125, 1.86), v2(0.115, 1.88)]), 12)
-		k.ball("gz.gr", Vector3(s * 2.985, 2.58, -0.02), 0.13, 12)
+		k.lathe_at("bron", v2(s * 2.93, 0.0), PackedVector2Array([v2(0.115, 1.78), v2(0.125, 1.80), v2(0.125, 1.86), v2(0.115, 1.88)]), 12)
+		k.ball("bron", Vector3(s * 2.985, 2.58, -0.02), 0.09, 12)
 		k.sol_cyl(Vector3(s * 2.86, 0, 0), 0.13, 2.4)
 		for j in 7:      # the cords that gather it
 			var u := (j / 6.0 - 0.5)
@@ -388,28 +385,28 @@ static func _hammock(z: Node3D, k: Cd) -> void:
 		var w := 0.32 + 0.36 * pow(b, 0.7)
 		var c := u * 2.0 - 1.0
 		return Vector3(lerpf(-2.13, 2.13, v), 1.30 - 0.78 * pow(b, 0.8) + 0.30 * c * c * pow(b, 0.5) + 0.012 * sin(v * 60.0), c * w)
-	Parts.cloth(k, "da.cr", 1.4, 4.4, 12, 28, hang, true, true)
+	Parts.cloth(k, "da.#5b2a20", 1.4, 4.4, 12, 28, hang, true, true)
 	for j in 21:
 		var v := (j + 1.0) / 22.0
 		for e: float in [0.0, 1.0]:
-			Parts.tassel(k, "sk.go", hang.call(e, v), 0.8)
-	k.put(Parts.cushion(k, "sk.go", 0.50, 0.34, 0.14), Transform3D(Basis(Vector3(0, 0, 1), -0.5), Vector3(-1.35, 0.78, 0)))
+			Parts.tassel(k, "wo.#b9ad8f", hang.call(e, v), 0.8)
+	k.put(Parts.cushion(k, "wo.#b9ad8f", 0.50, 0.34, 0.14), Transform3D(Basis(Vector3(0, 0, 1), -0.5), Vector3(-1.35, 0.78, 0)))
 	k.pop()
 
 
-# 3: a bed of rope under a tent of gauze
+# 3: a bed of rope under a net
 static func _tent(z: Node3D, k: Cd) -> void:
 	var T := _at(2, -0.4)
 	k.push(T)
 	for sx: float in [-1.0, 1.0]:
 		for sz: float in [-1.0, 1.0]:
 			k.push(Transform3D(Basis.IDENTITY, Vector3(sx * 0.50, 0, sz * 1.0)))
-			k.lathe("lq.cr", PackedVector2Array([v2(0.032, 0.0), v2(0.045, 0.06), v2(0.026, 0.11), v2(0.052, 0.21), v2(0.030, 0.29), v2(0.046, 0.34), v2(0.046, 0.46), v2(0.0, 0.47)]), 12)
-			k.ball("gilt", Vector3(0, 0.49, 0), 0.03, 8)
+			k.lathe("wal", PackedVector2Array([v2(0.032, 0.0), v2(0.045, 0.06), v2(0.026, 0.11), v2(0.052, 0.21), v2(0.030, 0.29), v2(0.046, 0.34), v2(0.046, 0.46), v2(0.0, 0.47)]), 12)
+			k.ball("bron", Vector3(0, 0.49, 0), 0.03, 8)
 			k.pop()
-		k.tube("lq.cr", PackedVector3Array([Vector3(sx * 0.50, 0.40, -1.0), Vector3(sx * 0.50, 0.40, 1.0)]), 0.030, 8)
+		k.tube("wal", PackedVector3Array([Vector3(sx * 0.50, 0.40, -1.0), Vector3(sx * 0.50, 0.40, 1.0)]), 0.030, 8)
 	for sz: float in [-1.0, 1.0]:
-		k.tube("lq.cr", PackedVector3Array([Vector3(-0.50, 0.40, sz), Vector3(0.50, 0.40, sz)]), 0.030, 8)
+		k.tube("wal", PackedVector3Array([Vector3(-0.50, 0.40, sz), Vector3(0.50, 0.40, sz)]), 0.030, 8)
 	for j in 17:      # the net, which is knotted aslant
 		for s: float in [-1.0, 1.0]:
 			var a := v2(-0.5, -1.0 + j * 0.1875 - 1.0)
@@ -421,19 +418,36 @@ static func _tent(z: Node3D, k: Cd) -> void:
 			var p0 := a.lerp(b, f0)
 			var p1 := a.lerp(b, f1)
 			k.tube("mu.cm", PackedVector3Array([Vector3(p0.x * s, 0.415, p0.y), Vector3((p0.x + p1.x) * 0.5 * s, 0.385, (p0.y + p1.y) * 0.5), Vector3(p1.x * s, 0.415, p1.y)]), 0.009, 4)
-	Parts.cloth(k, "sk.tq", 0.9, 1.15, 8, 8, func(u: float, v: float) -> Vector3: return Vector3((u - 0.5) * 1.16, 0.432 - 0.20 * pow(absf(u - 0.5) * 2.0, 8.0), lerpf(-0.08, 1.02, v)), true, true)
-	k.put(Parts.bolster(k, "mu.wh", 0.11, 0.66), Transform3D(Basis.IDENTITY, Vector3(0, 0.53, -0.80)))
+	Parts.cloth(k, "mu.#a9a68c", 0.9, 1.15, 8, 8, func(u: float, v: float) -> Vector3: return Vector3((u - 0.5) * 1.16, 0.432 - 0.20 * pow(absf(u - 0.5) * 2.0, 8.0), lerpf(-0.08, 1.02, v)), true, true)
+	k.put(Parts.bolster(k, "mu.cm", 0.11, 0.66), Transform3D(Basis.IDENTITY, Vector3(0, 0.53, -0.80)))
 	k.sol_box(-0.5, 0.0, -1.0, 0.5, 0.43, 1.0)
-	# a bent pole holds the ring that holds the gauze
-	k.tube("wd.go", PackedVector3Array([Vector3(-1.95, -0.3, -1.25), Vector3(-1.98, 1.6, -1.26), Vector3(-1.75, 2.7, -1.12), Vector3(-1.1, 3.42, -0.70), Vector3(-0.35, 3.55, -0.22), Vector3(0, 3.42, 0)]), [0.045, 0.040, 0.036, 0.030, 0.024, 0.016], 8, true)
-	k.lathe("gilt", PackedVector2Array([v2(0.40, 3.10), v2(0.425, 3.125), v2(0.40, 3.15), v2(0.375, 3.125), v2(0.40, 3.10)]), 24)
-	for j in 3:
-		var a := TAU * j / 3.0
-		k.tube("gilt", PackedVector3Array([Vector3(0, 3.42, 0), Vector3(cos(a) * 0.40, 3.13, sin(a) * 0.40)]), 0.006, 4)
-	Parts.cloth(k, "gauz", 8.0, 3.3, 72, 10, func(u: float, v: float) -> Vector3:
-		var a := PI * 0.5 + 0.42 + u * (TAU - 0.84)
-		var r := lerpf(0.40, 1.62, pow(v, 0.75)) * (1.0 + (0.05 + 0.05 * v) * sin(a * 15.0))
-		return Vector3(cos(a) * r, 3.12 - 3.05 * v, sin(a) * r * 1.12), true, true)
+	# four thin posts and a frame; the net lies over that and falls to the grass on three sides. On the fourth it is put back, half to each post
+	const TOP := 2.12
+	var at := [v2(-0.56, -1.06), v2(0.56, -1.06), v2(0.56, 1.06), v2(-0.56, 1.06)]
+	for j in 4:
+		var a: Vector2 = at[j]
+		var b: Vector2 = at[(j + 1) % 4]
+		k.tube("wal.o", PackedVector3Array([Vector3(a.x, -0.2, a.y), Vector3(a.x, 1.0, a.y), Vector3(a.x, TOP + 0.03, a.y)]), [0.020, 0.018, 0.015], 8, true)
+		k.tube("wal.o", PackedVector3Array([Vector3(a.x, TOP, a.y), Vector3(b.x, TOP, b.y)]), 0.013, 6)
+		var d := (b - a).normalized()
+		var n := v2(d.y, -d.x)      # (outward)
+		var L := a.distance_to(b)
+		if j != 1:
+			Parts.cloth(k, "gauz", L, TOP + 0.06, int(L * 26.0), 9, func(u: float, v: float) -> Vector3:
+				var out := 0.020 + (0.012 + 0.030 * v) * sin(u * L * 15.0 + 2.0 * v) + 0.02 * v * sin(u * 5.0 + j)
+				return Vector3(a.x + d.x * L * u + n.x * out, TOP + 0.02 - (TOP + 0.04) * v, a.y + d.y * L * u + n.y * out), true, false)
+			continue
+		for s: float in [0.0, 1.0]:
+			var c := a if s == 0.0 else b
+			var e := d if s == 0.0 else -d
+			Parts.cloth(k, "gauz", L * 0.5, TOP + 0.06, 30, 16, func(u: float, v: float) -> Vector3:
+				var g := lerpf(1.0, 0.11, smoothstep(0.0, 0.52, v)) if v < 0.52 else lerpf(0.11, 0.24, smoothstep(0.52, 1.0, v))
+				var out := 0.018 + (0.010 + 0.034 * (1.0 - g)) * sin(u * 34.0)
+				var p := c + e * (L * 0.5 * u * g + 0.01) + n * out
+				return Vector3(p.x, TOP + 0.02 - (TOP + 0.04) * v - 0.10 * u * sin(PI * clampf(v / 0.52, 0.0, 1.0)), p.y), true, false)
+			var w := c + e * 0.05 + n * 0.02
+			k.tube("mu.cm", PackedVector3Array([Vector3(c.x, 1.06, c.y) - Vector3(n.x, 0, n.y) * 0.02, Vector3(w.x + e.x * 0.05, 1.00, w.y + e.y * 0.05) + Vector3(n.x, 0, n.y) * 0.05, Vector3(c.x, 1.04, c.y) + Vector3(n.x, 0, n.y) * 0.03]), 0.008, 5)
+	Parts.cloth(k, "gauz", 1.12, 2.12, 8, 14, func(u: float, v: float) -> Vector3: return Vector3((u - 0.5) * 1.14, TOP + 0.022 - 0.05 * sin(PI * u) * sin(PI * v), (v - 0.5) * 2.14), true, false)
 	k.pop()
 
 
@@ -481,7 +495,7 @@ static func _nest(z: Node3D, k: Cd) -> void:
 			var rr := r + 0.05 * sin(i * 2.1 + j)
 			var gate := smoothstep(0.55, 0.15, absf(angle_difference(b, 2.05)))
 			pts.append(Vector3(cos(b) * rr, 1.20 + (0.66 * h + tilt * (i / 6.0 - 0.5)) * (1.0 - 0.85 * gate) + 0.03 * sin(i * 1.3 + j), sin(b) * rr))
-		k.tube(["bark.r", "gnarl", "bark.r", "gnarl.d", "bark.o"][j % 5] if j % 11 != 0 else ["sk.cr", "sk.go", "sk.tq", "sk.vi"][j % 4], pts, rng.randf_range(0.012, 0.030) if j % 11 != 0 else 0.012, 5, true)
+		k.tube(["bark.r", "gnarl", "bark.r", "gnarl.d", "bark.o"][j % 5] if j % 11 != 0 else ["wo.#5b2a20", "wo.#8a7a5c", "wo.#b9ad8f", "wo.#3c4a35"][j % 4], pts, rng.randf_range(0.012, 0.030) if j % 11 != 0 else 0.012, 5, true)
 	k.lathe("rp.cm", PackedVector2Array([v2(1.52, 1.17), v2(1.40, 1.36), v2(1.10, 1.30), v2(0.0, 1.24)]), 36)
 	for j in 16:
 		var a := TAU * j / 16.0
@@ -491,8 +505,8 @@ static func _nest(z: Node3D, k: Cd) -> void:
 		k.push(Transform3D(Basis(Vector3(0, 0, 1), 1.2) * Basis(Vector3.UP, q[2]), Vector3(q[0], 1.42, q[1])))
 		k.ball("alab", Vector3.ZERO, 0.17, 18, 1.35)
 		k.pop()
-	k.put(Parts.cushion(k, "vt.gr", 0.62, 0.62, 0.20), Transform3D(Basis(Vector3.UP, 0.4), Vector3(0.55, 1.28, 0.35)))
-	k.put(Parts.cushion(k, "vt.pk", 0.50, 0.50, 0.17), Transform3D(Basis(Vector3.UP, 1.1), Vector3(-0.30, 1.27, 0.65)))
+	k.put(Parts.cushion(k, "wo.#3c4a35", 0.62, 0.62, 0.20), Transform3D(Basis(Vector3.UP, 0.4), Vector3(0.55, 1.28, 0.35)))
+	k.put(Parts.cushion(k, "wo.#8a7a68", 0.50, 0.50, 0.17), Transform3D(Basis(Vector3.UP, 1.1), Vector3(-0.30, 1.27, 0.65)))
 	k.pop()
 
 
@@ -504,23 +518,20 @@ static func _swing(z: Node3D, k: Cd) -> void:
 	for s: float in [-1.0, 1.0]:
 		for t: float in [-1.0, 1.0]:
 			k.tube("bark.r", PackedVector3Array([Vector3(s * 2.15, -0.4, t * 1.55), Vector3(s * 1.95, H + 0.35, t * -0.12)]), [0.13, 0.09], 10, true)
-		k.lathe_z("gilt", Vector3(s * 1.97, H + 0.02, 0.14), 0.16, 0.03, 16)
+		k.lathe_z("bron", Vector3(s * 1.97, H + 0.02, 0.14), 0.16, 0.03, 16)
 		k.sol_hull(PackedVector3Array([Vector3(s * 2.0, 0, -1.7), Vector3(s * 2.3, 0, -1.7), Vector3(s * 2.0, 0, 1.7), Vector3(s * 2.3, 0, 1.7), Vector3(s * 1.9, H, -0.1), Vector3(s * 2.1, H, 0.1)]))
 	k.tube("bark.r", PackedVector3Array([Vector3(-2.5, H + 0.12, 0), Vector3(2.5, H + 0.12, 0)]), 0.12, 12, true)
-	for j in 6:
-		var x := -1.65 + 0.55 * j
-		Parts.garland(k, Vector3(x, H + 0.02, 0.10), Vector3(x + 0.55, H + 0.02, 0.10), 0.22, ["sk.or", "sk.go"], 0.036)
 	k.pop()
 	var q := Cd.new()      # the bed, drawn from the beam it hangs from
-	q.bx("lq.gr", -1.18, -H + 0.44, -0.64, 1.18, -H + 0.56, 0.64, 0.02)
-	q.bx("vt.cr", -1.13, -H + 0.56, -0.59, 1.13, -H + 0.70, 0.59, 0.05, "b")
+	q.bx("wal", -1.18, -H + 0.44, -0.64, 1.18, -H + 0.56, 0.64, 0.02)
+	q.bx("wo.#5b2a20", -1.13, -H + 0.56, -0.59, 1.13, -H + 0.70, 0.59, 0.05, "b")
 	for s: float in [-1.0, 1.0]:
 		for t: float in [-1.0, 1.0]:
 			q.tube("mu.cm", PackedVector3Array([Vector3(s * 1.10, -H + 0.50, t * 0.56), Vector3(s * 1.45, -0.02, t * 0.05)]), 0.018, 6)
-			q.ball("gilt", Vector3(s * 1.10, -H + 0.62, t * 0.56), 0.05, 10)
-		q.put(Parts.bolster(q, "sk.go", 0.13, 0.95), Transform3D(Basis(Vector3.UP, PI * 0.5), Vector3(s * 1.0, -H + 0.83, 0)))
-		q.quad("lq.gr", Vector3(-1.18, -H + 0.56, s * 0.64), Vector3(1.18, -H + 0.56, s * 0.64), Vector3(1.18, -H + 0.60, s * 0.64), Vector3(-1.18, -H + 0.60, s * 0.64), Vector3(0, 0, s))
-	for w: Array in [[-0.55, -0.30, 0.3, "sk.tq"], [0.05, -0.34, -0.2, "sk.sf"], [0.6, -0.28, 0.5, "sk.vi"]]:
+			q.ball("bron", Vector3(s * 1.10, -H + 0.62, t * 0.56), 0.05, 10)
+		q.put(Parts.bolster(q, "da.#3c4a35", 0.13, 0.95), Transform3D(Basis(Vector3.UP, PI * 0.5), Vector3(s * 1.0, -H + 0.83, 0)))
+		q.quad("wal", Vector3(-1.18, -H + 0.56, s * 0.64), Vector3(1.18, -H + 0.56, s * 0.64), Vector3(1.18, -H + 0.60, s * 0.64), Vector3(-1.18, -H + 0.60, s * 0.64), Vector3(0, 0, s))
+	for w: Array in [[-0.55, -0.30, 0.3, "wo.#b9ad8f"], [0.05, -0.34, -0.2, "da.#3c4a35"], [0.6, -0.28, 0.5, "wo.#8a7a5c"]]:
 		q.put(Parts.cushion(q, w[3], 0.5, 0.5, 0.16), Transform3D(Basis(Vector3.UP, w[2]) * Basis(Vector3(1, 0, 0), 0.5), Vector3(w[0], -H + 0.82, w[1])))
 	var n: Node3D = z.mover("SwingBed", q, T * Transform3D(Basis.IDENTITY, Vector3(0, H, 0)))
 	var rest := n.transform
@@ -566,7 +577,7 @@ static func _stone(z: Node3D, k: Cd) -> void:
 		pts.append(Vector3(cos(a) * A * 0.92, 0.0, sin(a) * B * 0.92))
 		pts.append(Vector3(cos(a) * A * 0.78, 0.48, sin(a) * B * 0.78))
 	k.sol_hull(pts)
-	k.put(Parts.cushion(k, "vt.cr", 0.42, 0.30, 0.11), Transform3D(Basis(Vector3.UP, 0.1), Vector3(-1.15, 0.50, -0.95)))
+	k.put(Parts.cushion(k, "wo.#5b2a20", 0.42, 0.30, 0.11), Transform3D(Basis(Vector3.UP, 0.1), Vector3(-1.15, 0.50, -0.95)))
 	k.pop()
 
 
@@ -609,11 +620,11 @@ static func _log(z: Node3D, k: Cd) -> void:
 			k.tube("bark.r", PackedVector3Array([Vector3(x, lerpf(-0.02, 0.28, t), -hw), Vector3(x, lerpf(-0.02, 0.28, t) + 0.006, 0.0), Vector3(x, lerpf(-0.02, 0.28, t), hw)]), 0.088, 9, true)
 		k.sol_hull(PackedVector3Array([Vector3(s * L * 0.5, 0.36, -1.0), Vector3(s * L * 0.5, 0.36, 1.0), Vector3(s * L * 0.5, -0.2, -1.0), Vector3(s * L * 0.5, -0.2, 1.0), Vector3(s * (L * 0.5 + 1.8), 0.04, -0.8), Vector3(s * (L * 0.5 + 1.8), 0.04, 0.8), Vector3(s * (L * 0.5 + 1.8), -0.2, -0.8), Vector3(s * (L * 0.5 + 1.8), -0.2, 0.8)]))
 		k.sol_hull(PackedVector3Array([Vector3(-L * 0.5, 0, s * 1.05), Vector3(L * 0.5, 0, s * 1.05), Vector3(-L * 0.5, 0, s * 1.6), Vector3(L * 0.5, 0, s * 1.6), Vector3(-L * 0.5, 2.0, s * 1.35), Vector3(L * 0.5, 2.0, s * 1.35), Vector3(-L * 0.5, 2.0, s * 1.55), Vector3(L * 0.5, 2.0, s * 1.55)]))
-	k.bx("vt.vi", 1.6, 0.37, -0.58, 3.9, 0.55, 0.58, 0.06, "b")
+	k.bx("wo.#4a4650", 1.6, 0.37, -0.58, 3.9, 0.55, 0.58, 0.06, "b")
 	Parts.cloth(k, "da.gr", 1.3, 1.5, 8, 10, func(u: float, v: float) -> Vector3: return Vector3(lerpf(1.55, 3.0, v), 0.565 - 0.17 * pow(absf(u - 0.5) * 2.0, 9.0), (u - 0.5) * 1.24), true, true)
-	k.put(Parts.bolster(k, "sk.go", 0.12, 0.86), Transform3D(Basis(Vector3.UP, PI * 0.5), Vector3(3.62, 0.68, 0)))
-	k.put(Parts.stand_lamp(k, 0.34, "g.amber", "gilt"), Transform3D(Basis.IDENTITY, Vector3(4.25, 0.36, 0.55)))
-	k.put(Parts.cup(k, "gz.bl", 0.07), Transform3D(Basis.IDENTITY, Vector3(4.15, 0.36, -0.45)))
+	k.put(Parts.bolster(k, "wo.#8a7a5c", 0.12, 0.86), Transform3D(Basis(Vector3.UP, PI * 0.5), Vector3(3.62, 0.68, 0)))
+	k.put(Parts.stand_lamp(k, 0.34, "g.amber", "bron"), Transform3D(Basis.IDENTITY, Vector3(4.25, 0.36, 0.55)))
+	k.put(Parts.cup(k, "cu.#54402f", 0.07), Transform3D(Basis.IDENTITY, Vector3(4.15, 0.36, -0.45)))
 	z.omni((k.xf as Transform3D) * Vector3(4.2, 1.2, 0.3), WARM, 0.55, 4.5, {"nogi": true})
 	for q: Array in [[-3.2, 1.0, 0.5], [-0.4, 1.0, 0.9], [2.6, 1.0, 0.7], [-1.9, -1.0, 0.6], [4.2, -1.0, 0.9]]:
 		k.put(Garden.bracket(k), Transform3D(Basis(Vector3.UP, 0.0 if q[1] > 0.0 else PI).scaled(Vector3.ONE * 1.5), Vector3(q[0], q[2], float(q[1]) * 1.60)))
@@ -700,7 +711,7 @@ static func _wood(z: Node3D, k: Cd) -> void:
 		stand.append([p, 1.9])
 		n += 1
 		var y := ground(p.x, p.y)
-		var kind: String = "redwood" if rng.randf() < 0.82 else ["parrotia", "arbutus", "flame"][rng.randi() % 3]
+		var kind: String = "redwood" if rng.randf() < 0.86 else ["cedar.s", "arbutus", "larch"][rng.randi() % 3]
 		var s := rng.randf_range(0.75, 1.25)
 		g.put(kind, Vector3(p.x, y - 0.15, p.y), INF, s if kind == "redwood" else s * 0.95)
 		if kind == "redwood" and rng.randf() < 0.5:
@@ -715,7 +726,7 @@ static func _wood(z: Node3D, k: Cd) -> void:
 			return ""
 		var u := ns.get_noise_2d(x, w) + rng.randf_range(-0.10, 0.10)
 		if rng.randf() < (0.030 if u > 0.27 else 0.0012):      # (in rings of their own, where the ferns are thickest)
-			return ["mooncap", rng.randf_range(0.35, 1.15)]
+			return ["ghost", rng.randf_range(0.45, 0.95)]
 		if u > 0.02:
 			return ["fern" if rng.randf() < 0.6 else "ferng", rng.randf_range(0.75, 1.45)]
 		if u > -0.10 and rng.randf() < 0.55:
@@ -760,12 +771,12 @@ static func _walls(z: Node3D, k: Cd) -> void:
 	var rng: RandomNumberGenerator = g.rng
 	var a := v2(X0 - 5.4, Z0)
 	var b := v2(X1 + 2.0, Z0)
-	var ops: Array = [{"s": 28.0 - a.x, "w": 3.0, "h": 3.4, "head": "persian", "n": 14, "orders": [[0.08, -0.04, "gilt"], [0.34, 0.12, "tl.gr"], [0.08, 0.05, "gilt"]], "rev": "tl.go", "deep": 0.10, "sill": ""},
-		{"s": 0.0 - a.x, "y": 0.96, "w": 0.84, "h": 0.60, "head": "round", "n": 8, "orders": [[0.16, 0.06, "cal"]], "rev": "cu.bk", "deep": 0.6, "fill": "cu.bk", "fill_d": 0.6, "pic": false, "sill": ""}]
-	k.wall2(a, b, v2(0, 0), -0.4, 3.7, ops, [[-0.4, 0.75, "poly", 0.07], [0.75, 3.45, "pt.nv"], [3.45, 3.7, "tl.gr", 0.04]], {"t": 0.6})
+	var ops: Array = [{"s": 28.0 - a.x, "w": 3.0, "h": 3.4, "head": "persian", "n": 14, "orders": [[0.10, -0.05, "cu.#55514a"], [0.30, 0.10, "zel.t"], [0.05, 0.04, "bron"]], "rev": "pt.#23261f", "deep": 0.10, "sill": ""},
+		{"s": 0.0 - a.x, "y": 0.96, "w": 0.84, "h": 0.60, "head": "round", "n": 8, "orders": [[0.16, 0.06, "cu.#55514a"]], "rev": "cu.bk", "deep": 0.6, "fill": "cu.bk", "fill_d": 0.6, "pic": false, "sill": ""}]
+	k.wall2(a, b, v2(0, 0), -0.4, 3.7, ops, [[-0.4, 0.75, "poly", 0.07], [0.75, 3.45, "pt.#3a4036"], [3.45, 3.7, "cu.#55514a", 0.04]], {"t": 0.6})
 	var c := v2(X0, Z1 + 2.0)
 	var d := v2(X0, Z0)
-	k.wall2(c, d, v2(0, 0), -0.4, 3.7, [{"s": (Z1 + 2.0) + 2.0, "w": 3.0, "h": 3.3, "head": "persian", "n": 14, "orders": [[0.08, -0.04, "gilt"], [0.34, 0.12, "tl.cr"], [0.08, 0.05, "gilt"]], "rev": "pt.cr", "deep": 5.4, "sill": ""}], [[-0.4, 0.75, "poly", 0.07], [0.75, 3.45, "pt.nv"], [3.45, 3.7, "tl.gr", 0.04]], {"t": 0.6})
+	k.wall2(c, d, v2(0, 0), -0.4, 3.7, [{"s": (Z1 + 2.0) + 2.0, "w": 3.0, "h": 3.3, "head": "persian", "n": 14, "orders": [[0.10, -0.05, "cu.#55514a"], [0.30, 0.10, "zel.t"], [0.05, 0.04, "bron"]], "rev": "pt.#23261f", "deep": 5.4, "sill": ""}], [[-0.4, 0.75, "poly", 0.07], [0.75, 3.45, "pt.#3a4036"], [3.45, 3.7, "cu.#55514a", 0.04]], {"t": 0.6})
 	k.flat("cu.cm", Cd.rect2(X0 - 5.5, -3.5, X0 + 0.1, -0.5), 0.02)
 	k.flat("clay", Cd.rect2(X0 - 5.4, Z0, X0 + 0.1, Z1 + 2.0), 3.72)
 	k.sol_box(X0 - 5.4, -0.4, Z0, X0 - 0.5, 3.7, -3.55)

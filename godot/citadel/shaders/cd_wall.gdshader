@@ -21,12 +21,15 @@ uniform float rough_mul = 1.0;
 uniform float rough_add = 0.0;
 uniform float rough_min = 0.2;
 uniform float spec = 0.35;
+uniform vec3 smoke = vec3(0.0);                // lamps burn under it: from this height (the zone's metres) it is brown, from that it is black; how much
 varying float side;
+varying float tall;
 
 const vec3 L = vec3(0.2126, 0.7152, 0.0722);
 
 void vertex() {
 	side = 1.0 - smoothstep(0.35, 0.8, abs(NORMAL.y));
+	tall = VERTEX.y;
 }
 
 void fragment() {
@@ -47,6 +50,13 @@ void fragment() {
 		c = mix(c, c * silt * 2.2 + silt * 0.05, wet * 0.75);
 		c = mix(c, vec3(dot(c, L)) * 1.12, 0.20 * pour * clamp(0.5 + slow, 0.0, 1.0));      // (and the sun has had the rest)
 		r = mix(r, 1.0, wet * 0.5);
+	}
+	if (smoke.z > 0.0) {
+		float tongue = dot(textureLod(alb, vec2(uv.x * 1.3 + 0.2, uv.y * 0.10), 1.0).rgb, L) / mean_l - 1.0;
+		float s = clamp((tall - smoke.x) / (smoke.y - smoke.x) + slow * 0.16 + tongue * 0.22, 0.0, 1.0) * smoke.z;
+		c *= mix(vec3(1.0), vec3(0.42, 0.285, 0.175), smoothstep(0.0, 0.55, s));
+		c = mix(c, vec3(0.0110, 0.0088, 0.0068) * (0.75 + 0.5 * l), smoothstep(0.28, 1.0, s));
+		r = mix(r, 0.60, s);
 	}
 	ALBEDO = c;
 	NORMAL_MAP = texture(nrm, uv).rgb;

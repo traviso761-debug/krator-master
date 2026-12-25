@@ -4,7 +4,7 @@ extends RefCounted
 ## (cd_shell.gd `behind`, data/panes.json).
 const Cd := preload("res://citadel/cd_kit.gd")
 const Plan := preload("res://citadel/cd_plan.gd")
-const PARTS := ["palace", "dome", "court", "temple", "gov", "bath", "vizier", "envoys", "guard"]
+const PARTS := ["palace", "dome", "court", "temple", "gov", "bath", "vizier", "envoys", "guard", "harem"]
 
 
 static func v2(x: float, y: float) -> Vector2:
@@ -52,6 +52,7 @@ static func _stand_ins(z: Node3D) -> void:
 	(load("res://citadel/cd_shell_vizier.gd") as Script).call("stand_in", z.stand_in("vizier"))
 	(load("res://citadel/cd_shell_envoys.gd") as Script).call("stand_in", z.stand_in("envoys"))
 	(load("res://citadel/cd_shell_guard.gd") as Script).call("stand_in", z.stand_in("guard"))
+	(load("res://citadel/cd_shell_harem.gd") as Script).call("stand_in", z.stand_in("harem"))
 	k = z.stand_in("cups")
 	k.push(Plan.frame("cups"))
 	for j in 7:

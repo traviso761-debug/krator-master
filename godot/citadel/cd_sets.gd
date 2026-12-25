@@ -185,12 +185,20 @@ static func _goods(k: Cd, what: String, x0: float, x1: float, y: float, d: float
 					k.bx("brass", x - 0.001, y + hh * 0.17, d * 0.86, x + t + 0.001, y + hh * 0.19, d * 0.86 + 0.002, 0.0, "bn")
 				step = t + (0.002 if rng.randf() < 0.93 else 0.12)
 			"scrolls":
-				for q in 3:
-					k.lathe_z("mu.cm", Vector3(x + 0.045, y + 0.045 + 0.085 * q, d * 0.12), 0.042, d * 0.74, 12)
-					k.lathe_z("maho", Vector3(x + 0.045, y + 0.045 + 0.085 * q, d * 0.05), 0.016, d * 0.90, 8)
-					if 0.09 * (q + 2) > room:
+				var at_y := y      # a heap of them, no two alike; some lie in a cover of cloth
+				for q in 5:
+					var w := rng.randf_range(0.020, 0.034)
+					if at_y + w * 2.0 > y + room * 0.86 or q > 1 and rng.randf() < 0.22:
 						break
-				step = 0.092
+					var out := d * rng.randf_range(0.76, 0.90)
+					var c := Vector3(x + 0.036 + rng.randf_range(-0.006, 0.006), at_y + w, d * 0.10)
+					var key: String = ["pp.#b8a67f", "pp.#a3906a", "pp.#c4b48f", "wo.#4a2a20", "wo.#3b413a", "pp.#8f7d5b"][rng.randi() % 6]
+					k.tube(key, PackedVector3Array([c, c + Vector3(0, 0, out - d * 0.10)]), w, 12, true)
+					k.tube("wal", PackedVector3Array([c, c + Vector3(0, 0, out - d * 0.10 + 0.020)]), w * 0.26, 7, true)
+					if key.begins_with("pp") and rng.randf() < 0.6:
+						k.tube("wo.#5a1c16", PackedVector3Array([c + Vector3(0, 0, out * 0.80), c + Vector3(0, 0, out * 0.80 + 0.006)]), w + 0.0014, 12)
+					at_y += w * 1.94
+				step = 0.071
 			"jars":
 				var hh := minf(room * 0.86, rng.randf_range(0.20, 0.34))
 				var nm := Parts.jar(k, hh, ["gz.#143e46", "gz.#2b2622", "gz.wh", "cu.#6b4330", "gz.#6f7f74"][rng.randi() % 5], "gz.#2b2622" if rng.randf() < 0.5 else "cu.#54402f")

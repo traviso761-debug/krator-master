@@ -65,7 +65,7 @@ func finish(static_root: Node3D) -> void:
 		var got: Dictionary = plants.build(self, layers(), body, float(get_meta("plants_far", 1.0)))
 		stats["plants"] = got["plants"]
 		plants = null
-	if (gi_spec as Dictionary).is_empty():      # a place under the sky takes no light from the bakes of the rooms beside it: their boxes reach out through the walls
+	if (gi_spec as Dictionary).is_empty():      # a place under the sky is baked into nobody's box. (It is still lit by a box that reaches it: citadel.gd `_trim` cuts the boxes back to their rooms)
 		for c: Node in find_children("*", "GeometryInstance3D", true, false):
 			(c as GeometryInstance3D).gi_mode = GeometryInstance3D.GI_MODE_DISABLED
 	if not sh.bufs.is_empty():
@@ -273,7 +273,8 @@ func stars(nm: String, list: Array, room: Dictionary, o := {}) -> void:
 	var mid: Vector2 = room["mid"]
 	var ap: float = room["ap"]
 	mesh.custom_aabb = AABB(Vector3(mid.x - ap * 1.1, room["floor"], mid.y - ap * 1.1), Vector3(ap * 2.2, float(room["top"]) - float(room["floor"]) + 1.0, ap * 2.2))
-	for q: Array in [["Beams", "cd_starbeam", o.get("air", 0.10), 0.0], ["Lands", "cd_starspot", o.get("spot", 0.5), 0.0], ["Breath", "cd_starbeam", o.get("breath", 0.05), 1.0]]:
+	var goal: Vector4 = o.get("goal", Vector4.ZERO)      # (they do not follow the sun: each brings its bit of sky to one place, `goal.w` wide)
+	for q: Array in ([["Beams", "cd_starbeam", o.get("air", 0.10), 0.0]] if goal.w > 0.0 else [["Beams", "cd_starbeam", o.get("air", 0.10), 0.0], ["Lands", "cd_starspot", o.get("spot", 0.5), 0.0], ["Breath", "cd_starbeam", o.get("breath", 0.05), 1.0]]):
 		var m := ShaderMaterial.new()
 		m.shader = load("res://citadel/shaders/%s.gdshader" % q[1])
 		m.set_shader_parameter("energy", q[2])
@@ -297,6 +298,10 @@ func stars(nm: String, list: Array, room: Dictionary, o := {}) -> void:
 		mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		mi.gi_mode = GeometryInstance3D.GI_MODE_DISABLED
 		add_child(mi)
+		if goal.w > 0.0:
+			m.set_shader_parameter("goal", goal)
+			still.append([mi, o.get("col", Color(0.86, 0.95, 1.0)), 1.0])
+			continue
 		beams.append(m)
 
 
@@ -441,7 +446,8 @@ func leaves(nm: String, xform: Transform3D, w: float, h: float, make: Callable, 
 		var q := CdKit.new()
 		make.call(q, s)
 		if o.get("solid", true):
-			q.sol_box(0.0 if s < 0.0 else -w * 0.5, 0.0, -0.05, w * 0.5 if s < 0.0 else 0.0, h, 0.05)
+			var off: float = o.get("split", 0.0)      # (how far to the right of the middle the two leaves meet)
+			q.sol_box(0.0 if s < 0.0 else -w * 0.5 + off, 0.0, -0.05, w * 0.5 + off if s < 0.0 else 0.0, h, 0.05)
 		hinge.append([xform * Transform3D(Basis.IDENTITY, Vector3(s * w * 0.5, 0, 0)), s])
 		var m := mover("%s%s" % [nm, "L" if s < 0.0 else "R"], q, hinge[-1][0], bool(o.get("solid", true)))
 		for c: Node in m.get_children():

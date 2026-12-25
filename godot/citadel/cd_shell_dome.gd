@@ -322,11 +322,11 @@ static func star(k: Cd) -> String:
 # ------------------------------------------------------------------ behind: the household's gallery, the servery
 static func _behind(z: Node3D) -> void:
 	var k: Cd = z.k
-	var st := {"lean": 0.03, "foot": [["blk", 0.8, 0.08]], "body": "cal", "frieze": {"key": "pt.cr", "h": 0.8, "disc": 1.9}, "cap": "blk", "crest": ""}
-	Shell.block(z, Cd.rect2(-30.2, -13.0, -W + 0.1, 13.0), G, 7.0, st, {3: [{"x": 0.0, "y": -G, "w": 2.4, "h": 3.2, "head": "persian", "n": 10, "door": true, "deep": 0.9, "rev": "ta.cr", "sill": "blk",
-		"orders": [[0.09, -0.05, "gilt"], [0.30, 0.10, "gz.cr"], [0.07, 0.05, "gilt"], [0.18, 0.06, "blk"]]}].duplicate(true) + Shell.row(2, 13.6, 5.2, 1.1, 1.8, {"brow": "cr"})}, {"skip": [1], "behind": false, "roof": "cu.gy", "gold": "gilt", "solid": true, "t": 0.8})
-	for j in 3:      # three small domes, crimson and white: whose they are is no secret
-		Shell.cupola(z, v2(-26.0, -8.0 + 8.0 * j), 6.4, {"r": 1.9, "drum": 1.1, "n": 12, "dkey": "cal", "eave": "blk", "dome": ["onion", 2.05, 2.7], "rows": 14, "keys": ["gz.cr", "cal"], "gores": 16, "lobe": 0.12, "fin": 1.1, "solid": false})
+	var st := {"lean": 0.03, "foot": [["blk", 0.8, 0.08]], "body": "cal", "frieze": {"key": "blk", "h": 0.8, "disc": 1.9}, "cap": "blk", "crest": ""}
+	Shell.block(z, Cd.rect2(-30.2, -13.0, -W + 0.1, 13.0), G, 7.0, st, {3: [{"x": 0.0, "y": -G, "w": 2.4, "h": 3.2, "head": "persian", "n": 10, "door": true, "deep": 0.9, "rev": "ta.#26221e", "sill": "blk",
+		"orders": [[0.05, -0.05, "gilt"], [0.32, 0.10, "basp"], [0.03, 0.03, "gilt"], [0.18, 0.06, "blk"]]}].duplicate(true) + Shell.row(2, 13.6, 5.2, 1.1, 1.8, {"brow": "wh"})}, {"skip": [1], "behind": false, "roof": "cu.gy", "gold": "gilt", "solid": true, "t": 0.8})
+	for j in 3:      # three small domes, white
+		Shell.cupola(z, v2(-26.0, -8.0 + 8.0 * j), 6.4, {"r": 1.9, "drum": 1.1, "n": 12, "dkey": "cal", "eave": "blk", "dome": ["onion", 2.05, 2.7], "rows": 14, "keys": ["cal"], "gores": 16, "lobe": 0.12, "fin": 1.1, "solid": false})
 	var plain := {"lean": 0.03, "foot": [["cu.gy", 0.8, 0.08]], "body": "pt.wh", "frieze": {}, "cap": "cu.bk", "crest": ""}
 	var ops: Array = []
 	for x: float in [-7.4, 7.4]:

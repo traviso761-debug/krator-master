@@ -380,9 +380,9 @@ static func _wash(k: Cd, j: int) -> String:
 
 
 ## a pair of house shoes, toes to +z; s: a man's 1.0, a child's 0.55
-static func _shoes(k: Cd, j: int) -> String:
-	var key: String = ["le.#3f2313", "le.#22180f", "le.#5a3a22", "felt.b"][j % 4]
-	var nm := "shoes_%d" % (j % 4)
+static func _shoes(k: Cd, j: int, as_ := "") -> String:
+	var key: String = as_ if as_ != "" else ["le.#3f2313", "le.#22180f", "le.#5a3a22", "felt.b"][j % 4]
+	var nm := "shoes_%d" % (j % 4) + as_.replace("#", "").replace(".", "_")
 	if k.has_part(nm):
 		return nm
 	var p := k.piece(nm, 26.0)
