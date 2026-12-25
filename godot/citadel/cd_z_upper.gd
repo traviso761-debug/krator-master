@@ -85,7 +85,7 @@ static func _ground(z: Node3D) -> void:
 		var a: Vector2 = q[0]
 		var b: Vector2 = q[1]
 		k.push(Cd.wall_frame(b, a, a + v2(float(q[2]) * 5.0, 0.0), 0.0))
-		Old.lay(k, 4.68, HIGH - 0.06, 77 + int(q[2]), [], {"big": 0.6, "ragged": false})
+		Old.lay(k, 4.68, HIGH - 0.06, 77 + int(q[2]), [], {"big": 0.6, "ragged": false, "back": true})
 		k.bx("old.h", 0.0, HIGH - 0.10, -0.30, 4.68, HIGH, 0.06, 0.015, "ew")
 		k.pop()
 
@@ -96,7 +96,7 @@ static func _water(z: Node3D) -> void:
 	var y := level()
 	for s: float in [-1.0, 1.0]:
 		k.push(Cd.wall_frame(v2(-END * -s, N if s < 0.0 else S), v2(END * -s, N if s < 0.0 else S), v2(0, s * 20.0), 0.0) if s < 0.0 else Cd.wall_frame(v2(-END, S), v2(END, S), v2(0, 20.0), 0.0))
-		Old.lay(k, END * 2.0, HIGH - 0.06, 91 + int(s), [], {"big": 0.62, "ragged": false})
+		Old.lay(k, END * 2.0, HIGH - 0.06, 91 + int(s), [], {"big": 0.62, "ragged": false, "back": true})
 		k.pop()
 		# its head, rubbed smooth: block after block, no two of a length
 		var rng := RandomNumberGenerator.new()
@@ -299,6 +299,13 @@ static func _moss(z: Node3D) -> void:
 					row.append(Vector3(cos(a) * r, h - 0.022, sin(a) * r))
 				rows.append(row)
 			p.sheet(key, rows, false, 1.0)
+			var b: Variant = p.buf(key)      # (moss grows as it lies: its picture is the plan's, not wound about the middle)
+			for i in b.u.size():
+				b.u[i] = v2(b.v[i].x + 3.0 * t, b.v[i].z)
+				b.t[i * 4] = 1.0
+				b.t[i * 4 + 1] = 0.0
+				b.t[i * 4 + 2] = 0.0
+				b.t[i * 4 + 3] = 1.0
 	var put := func(at: Vector2, s: float) -> void:
 		if at.x > WEST - 0.5 and at.x < EAST + 0.5 or absf(at.x) > END - 0.6 or at.y < S + 0.5 or at.y > BACK - 0.4:
 			return
@@ -518,6 +525,6 @@ static func _ends(z: Node3D) -> void:
 		k.flat("cu.#8b8475", Cd.rect2(minf(s * END, s * 62.0), -7.0, maxf(s * END, s * 62.0), BACK), 0.0)
 		k.sol_floor(Cd.rect2(minf(s * END, s * 62.0), -7.0, maxf(s * END, s * 62.0), BACK), 0.0, 0.5)
 		k.push(Cd.wall_frame(v2(s * END, BACK if s > 0.0 else S), v2(s * END, S if s > 0.0 else BACK), v2(s * 70.0, 8.0), 0.0))      # (the far bank's end)
-		Old.lay(k, BACK - S, BANK, 31 + int(s), [], {"big": 0.6, "ragged": false})
+		Old.lay(k, BACK - S, BANK, 31 + int(s), [], {"big": 0.6, "ragged": false, "back": true})
 		k.pop()
 	z.thing({"id": "upper.roar", "p": Vector3(61.4, 1.0, -3.4), "kind": "look", "reach": 2.6})

@@ -232,7 +232,8 @@ static func _fire(z: Node3D) -> void:
 		for j in n:
 			out.append({"x": (j - (n - 1) * 0.5) * gap, "y": 2.9, "w": 1.5, "h": 0.8, "head": "flat", "shut": true, "orders": [[0.14, -0.03, "cu.gy"]], "rev": "cu.gy", "deep": 0.4, "fill": "ja.k", "fill_d": 0.2, "glow": "win", "sill": "cu.gy"})
 		return out
-	Shell.block(z, Cd.rect2(187.9, 111.8, 202.8, 128.7), 0.0, 5.2, WORKS, {0: vent.call(3, 4.2), 1: vent.call(4, 3.8)}, {"skip": [3], "gold": "", "doors": {"bath.fire": {"head": "flat"}}})
+	Shell.block(z, Cd.rect2(187.9, 111.8, 202.8, 128.7), 0.0, 5.2, WORKS, {0: vent.call(3, 4.2), 1: vent.call(4, 3.8),
+		2: [{"x": -4.35, "y": -1.6, "w": 1.8, "h": 2.6, "head": "flat", "door": true, "orders": [[0.32, -0.07, "old.d"]], "rev": "old.d", "deep": 0.42, "sill": ""}]}, {"skip": [3], "gold": "", "doors": {}})      # (its door is at the foot of the yard's ramp, under the wall's own foot: cut by hand)
 	Roofs.life(z, Rect2(193.4, 112.8, 8.6, 14.8), 4.6, 33, {"fill": 0.8, "kinds": ["dry", "dry", "line", "shade", "chim", "pots"]})
 	var at := Vector3(190.6, 4.4, 120.2)
 	var rows: Array = []
@@ -262,13 +263,13 @@ static func _fire(z: Node3D) -> void:
 	k.flat("pt.bk", Cd.ring(24, 0.88, v2(at.x, at.z)), at.y + 18.2)
 	k.sol_cyl(at, 1.6, 12.0)
 	Garden.steam(z, at + Vector3(0, 19.2, 0), 0.7, {"n": 22, "size": 3.6, "up": 1.3, "a": 0.20, "life": 9.0, "col": Color(0.40, 0.37, 0.36), "far": 260.0})
-	# seen from the yard while the room itself is put away: the dark, and two mouths in it
+	# seen from the yard while the room itself is put away: the dark, and on the floor of it what the fire throws out of its mouth round the corner
 	var s: Cd = z.stand_in("bath")
-	s.on_wall(v2(189.0, 126.0), v2(193.0, 126.0), v2(191, 200), -1.6)
-	s.skin("pt.bk", 0.0, 4.0, 0.0, 4.0)
-	for x: float in [1.1, 2.7]:
-		s.push(Transform3D(Basis.IDENTITY, Vector3(x, 0.7, 0.02)))
-		s.plate("g.ember", Cd.outline("round", 0.7, 0.6), 0.0)
-		s.pop()
+	s.on_wall(v2(188.6, 121.8), v2(194.2, 121.8), v2(191, 200), -1.6)
+	s.skin("pt.#14100d", 0.0, 5.6, 0.0, 3.4)
+	s.put(Parts.soot(s, true, 1.1), Transform3D(Basis.IDENTITY.scaled(Vector3(2.2, 1.2, 1.0)), Vector3(3.3, 0.55, 0.02)))
 	s.pop()
-	s.flat("brkr", Cd.rect2(189.0, 126.0, 193.0, 129.0), -1.61)
+	for x: float in [188.6, 194.2]:
+		s.quad("pt.#14100d", Vector3(x, -1.6, 121.8), Vector3(x, -1.6, 128.2), Vector3(x, 1.8, 128.2), Vector3(x, 1.8, 121.8), Vector3(1.0 if x < 190.0 else -1.0, 0, 0))
+	s.flat("pt.#14100d", Cd.rect2(188.6, 121.8, 194.2, 128.2), 1.6, false)
+	s.flat("old.d", Cd.rect2(188.6, 121.8, 194.2, 128.6), -1.61)

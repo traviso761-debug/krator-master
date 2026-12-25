@@ -28,6 +28,8 @@ static func lay(k: Cd, L: float, H: float, seed_: int, holes := [], o := {}) -> 
 	var keys: Array = o.get("keys", STONES)
 	var deep: float = o.get("deep", 0.050)
 	var ragged: bool = o.get("ragged", true)
+	if o.get("back", false):      # (a wall of nothing else: there is no lime behind it to be seen between the stones)
+		k.skin("void", 0.0, L, 0.0, H - 0.01, [], 0.002)
 	var h: float = o.get("big", 0.80)
 	var foot := PackedVector2Array([v2(0, 0), v2(L, 0)])      # what the next course has to stand on
 	var y := 0.0

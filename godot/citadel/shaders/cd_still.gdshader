@@ -7,6 +7,8 @@ uniform sampler2D screen : hint_screen_texture, repeat_disable, filter_linear_mi
 uniform vec3 deep = vec3(0.0012, 0.0024, 0.0028);
 uniform vec3 fall = vec3(0.0, -21.0, 1.0);
 uniform float seen = 0.16;
+uniform vec4 drop = vec4(0.0);          // one that falls always in the same place: x, z, how many seconds apart, how hard (cd_onedrop.gdshader)
+uniform float drop_fall = 0.662;        // ... and how long it is in the air
 varying vec3 wp;
 void vertex() { wp = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz; }
 float h1(vec2 p) { vec3 q = fract(vec3(p.xyx) * 0.1031); q += dot(q, q.yzx + 33.33); return fract((q.x + q.y) * q.z); }
@@ -28,6 +30,16 @@ vec2 slope(vec2 p) {
 		float q = length(e) + 1e-4;
 		float w = q - 0.42 * t;
 		g += e / q * 0.05 * exp(-w * w * 60.0) * sin(w * 42.0) * exp(-t * 0.75) * smoothstep(2.2, 1.6, q);
+	}
+	if (drop.w > 0.0) {
+		vec2 e = p - drop.xy;
+		float q = length(e) + 1e-4;
+		float t = mod(TIME - drop_fall, drop.z);
+		for (int k = 0; k < 2; k++) {      // (it runs out, and comes back from the rim)
+			float w = q - 0.30 * t + float(k) * 0.05;
+			g += e / q * drop.w * 0.05 * exp(-w * w * 420.0) * sin(w * 95.0 + float(k)) * exp(-t * 1.1);
+			g += e / q * drop.w * 0.016 * sin(q * 60.0 - t * 14.0 + float(k) * 2.0) * exp(-t * 0.9);
+		}
 	}
 	// and it is never quite level
 	g += 0.0022 * vec2(sin(p.x * 1.1 + p.y * 0.7 + TIME * 0.5), cos(p.y * 1.3 - p.x * 0.6 + TIME * 0.4));

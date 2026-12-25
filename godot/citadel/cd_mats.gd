@@ -314,8 +314,9 @@ const CD := {
 	"wa.still": {"cs": "cd_still", "cast": false, "gi": Color(0.004, 0.006, 0.006)},
 	"wa.eye": {"cs": "cd_still", "fall": Vector3(0, 0, 0), "seen": 0.17, "cast": false, "gi": Color(0.004, 0.006, 0.006)},
 	"wa.lily": {"cs": "cd_still", "fall": Vector3(0, 0, 0), "seen": 0.22, "cast": false, "gi": Color(0.004, 0.006, 0.006)},
-	"wa.cold": {"cs": "cd_still", "fall": Vector3(-5.6, -15.0, 0.30), "seen": 0.34, "deep": Vector3(0.0015, 0.0085, 0.0165), "cast": false, "gi": Color(0.01, 0.03, 0.05)},      # (the bath's cold pool, under its wave)
-	"wa.bed": {"cs": "cd_water", "art": "pi_bathbed", "lib": "stone.marble.calacatta", "bed_size": Vector2(9.6, 7.46), "depth": 1.05, "body": Vector3(0.002, 0.030, 0.034), "see": 0.94, "rip": 0.030, "scale": 0.9, "caustic": 0.75, "cast": false, "gi": Color(0.10, 0.22, 0.24)},      # (the Sultan's pool: its bed is a picture of itself)
+	"wa.cold": {"cs": "cd_still", "fall": Vector3(-7.3, -21.6, 0.05), "seen": 0.30, "deep": Vector3(0.0012, 0.0040, 0.0060), "cast": false, "gi": Color(0.006, 0.012, 0.016)},      # (the bath's cold pool: it closes the five rings, so it is let in without a ripple)
+	"wa.drop": {"cs": "cd_still", "fall": Vector3(0, 0, 0), "seen": 0.30, "drop": Vector4(-7.6, 0.2, 6.0, 1.0), "cast": false, "gi": Color(0.01, 0.012, 0.012)},      # (a bowl, and what falls into it)
+	"wa.sul": {"cs": "cd_still", "fall": Vector3(0, 0, 0), "seen": 0.24, "deep": Vector3(0.0010, 0.0022, 0.0020), "cast": false, "gi": Color(0.006, 0.010, 0.008)},      # (the Sultan's pool, which has no edge)
 	# the yard: dye, what has been in it, suds; the beasts' armour, soap, laths, ash
 	"dye": {"cs": "cd_dye", "mode": 0, "lib": "plaster.white_stucco_02", "cast": false, "gi": Color(0.03, 0.05, 0.10)}, "dye.p": {"cs": "cd_dye", "mode": 1, "lib": "plaster.white_stucco_02", "gi": Color(0.22, 0.22, 0.26)}, "dye.w": {"cs": "cd_dye", "mode": 2, "lib": "plaster.white_stucco_02", "gi": Color(0.10, 0.13, 0.22)},
 	"dyed": {"cs": "cd_dyed", "n": 57.0, "gi": Color(0.10, 0.13, 0.22)},
@@ -339,6 +340,7 @@ const CD := {
 	"egg": {"cs": "cd_wall", "lib": "plaster.limewash.red", "tile": 3.1, "norm": true, "nscale": 0.20, "flake": 0.03, "below": "9a9282", "cloud": 0.15, "brush": 0.20, "pour": 0.08, "tint": "cfc9bb", "spec": 0.22},      # the lime of the basin's shell: one skin, floated till it shone
 	"egg.l": {"cs": "cd_wall", "lib": "plaster.limewash.red", "tile": 3.1, "norm": true, "nscale": 0.20, "flake": 0.03, "below": "8d8676", "cloud": 0.18, "brush": 0.20, "pour": 0.10, "tint": "b9b3a2", "spec": 0.22},      # ... as high as the water once stood
 	"thin": {"cs": "cd_thin", "share": 1.0, "lamp": Vector3(0.10, 0.14, 0.22), "energy": 0.20, "cast": false, "gi": Color(0.55, 0.50, 0.42)},      # stone sawn a finger thick, with the day behind it (the Water Tower)
+	"thin.h": {"cs": "cd_thin", "share": 1.0, "lamp": Vector3(0.05, 0.07, 0.11), "energy": 0.30, "leaf": Vector2(0.75, 1.65), "cast": false, "gi": Color(0.55, 0.42, 0.24)},      # ... the darker beds of it, in the Sultan's bath
 	"thin.o": {"cs": "cd_thin", "share": 0.0, "lamp": Vector3(0.95, 0.56, 0.25), "energy": 0.55, "cast": false, "gi": Color(0.45, 0.42, 0.36)},      # ... from without: by night the lamps are behind it
 	"slit": {"cs": "cd_thin", "share": 1.0, "plain": 1.0, "energy": 3.4, "cast": false, "gi": Color(0.6, 0.65, 0.7)},      # nothing but the day, between two doors
 	"breath": {"cs": "cd_breath", "cast": false, "gi": Color(0, 0, 0)},
@@ -347,7 +349,7 @@ const CD := {
 	"flag.n": {"lib": "stone.flag.basalt", "tile": 3.4, "sat": 0.25, "macro_k": 0.4, "nscale": 0.22, "gain": 0.62, "spec": 0.5, "rough_mul": 0.26, "rough_add": 0.03},      # wet, always
 	"moss.d": {"lib": "ground.moss002", "tile": 1.7, "norm": true, "tint": "3f3f27", "sat": 0.30, "macro_k": 1.0, "nscale": 1.0, "rough_mul": 1.0, "spec": 0.08},      # moss in a place nobody goes to: old, brown under its green
 	"moss.k": {"lib": "ground.moss002", "tile": 1.3, "norm": true, "tint": "2c3420", "sat": 0.35, "macro_k": 0.8, "nscale": 1.0, "rough_mul": 1.0, "spec": 0.08},      # ... in the wet
-	"moss.o": {"lib": "ground.moss002", "tile": 1.2, "norm": true, "tint": "53512f", "sat": 0.35, "macro_k": 0.8, "nscale": 1.0, "rough_mul": 1.0, "spec": 0.08},      # ... young
+	"moss.o": {"lib": "ground.moss002", "tile": 1.2, "norm": true, "tint": "454729", "sat": 0.30, "macro_k": 0.8, "nscale": 1.0, "rough_mul": 1.0, "spec": 0.08},      # ... young
 	"trod": {"lib": "earth.adobe.pale", "tile": 2.2, "norm": true, "sat": 0.75, "tint": "b79a72", "macro_k": 0.6, "nscale": 0.5, "rough_add": 0.1, "spec": 0.12},      # clay a great many feet have been over
 	"trod.d": {"lib": "earth.adobe.pale", "tile": 0.9, "norm": true, "sat": 0.7, "tint": "6f5a42", "macro_k": 0.2, "nscale": 0.35, "rough_mul": 0.8, "spec": 0.2},      # ... pressed, and slow to dry
 	"wa.sheet": {"cs": "cd_water", "lib": "stone.chiselled", "bed_size": Vector2(2.2, 2.2), "bed_tint": Vector3(0.27, 0.30, 0.31), "body": Vector3(0.004, 0.007, 0.0075), "see": 0.88, "flow": Vector2(0.0, 0.70), "rip": 0.036, "scale": 2.2, "rough": 0.07, "caustic": 0.0, "cast": false, "gi": Color(0.012, 0.014, 0.014)},      # water that comes down a black stone and is not heard
@@ -395,7 +397,8 @@ const CD := {
 	"lath": {"lib": "wood.bamboo_wall", "tile": 0.8, "macro_k": 0.2, "nscale": 0.6, "spec": 0.3, "tint": "f2dcae"}, "reedm": {"lib": "fibre.reedmat", "tile": 1.2, "macro_k": 0.3, "nscale": 0.9, "spec": 0.15, "tint": "efdcb0"},
 	"bamb": {"lib": "bark.bamboo.jade", "tile": 0.8, "macro_k": 0.2, "nscale": 0.6, "spec": 0.4}, "ashe": {"lib": "ash.hearth", "tile": 1.1, "macro_k": 0.4, "nscale": 0.9, "spec": 0.1}, "husk": {"lib": "organic.husk.dry", "tile": 0.4, "sat": 0.2, "norm": true, "tint": "d9c08a", "macro_k": 0.2, "nscale": 0.8, "spec": 0.15, "both": true},
 	"rutt": {"lib": "ground.road.ruts", "tile": 3.0, "macro_k": 0.4, "nscale": 0.9, "spec": 0.15}, "hay": {"lib": "straw.bedding", "tile": 1.1, "macro_k": 0.4, "nscale": 1.1, "spec": 0.12, "tint": "f2cf74", "gain": 1.25}, "meado": {"lib": "ground.moss001", "tile": 2.2, "macro_k": 0.6, "nscale": 0.8, "spec": 0.1, "tint": "a9b060"},
-	"tow.0": {"cs": "cd_towel", "pat": 0, "gi": Color(0.62, 0.36, 0.34)}, "tow.1": {"cs": "cd_towel", "pat": 1, "gi": Color(0.62, 0.36, 0.34)}, "tow.2": {"cs": "cd_towel", "pat": 2, "gi": Color(0.62, 0.36, 0.34)}, "tow.3": {"cs": "cd_towel", "pat": 3, "gi": Color(0.70, 0.60, 0.56)}, "tow.4": {"cs": "cd_towel", "pat": 4, "gi": Color(0.50, 0.08, 0.08)},
+	"tow.0": {"cs": "cd_towel", "pat": 0, "cast": false, "gi": Color(0.58, 0.54, 0.46)}, "tow.1": {"cs": "cd_towel", "pat": 1, "white": Vector3(0.505, 0.480, 0.415), "cast": false, "gi": Color(0.50, 0.47, 0.41)},      # (linen, never dyed: the bath's)
+	"tow.2": {"cs": "cd_towel", "pat": 2, "white": Vector3(0.665, 0.620, 0.525), "cast": false, "gi": Color(0.62, 0.58, 0.49)}, "tow.3": {"cs": "cd_towel", "pat": 3, "white": Vector3(0.560, 0.530, 0.455), "cast": false, "gi": Color(0.55, 0.52, 0.45)}, "tow.4": {"cs": "cd_towel", "pat": 4, "white": Vector3(0.600, 0.555, 0.470), "cast": false, "gi": Color(0.58, 0.54, 0.46)},
 	"pearl": {"cs": "cd_pearl", "gi": Color(0.80, 0.72, 0.66)},
 	# the Envoys' House: the Republic's iron (plain, in riveted squares, bright, painted red), a beetle's back, a lizard's, the God's one eye, Voth's window, the pool made warm for a foe
 	"fe": {"lib": "metal.iron.pitted", "tile": 1.3, "metal": 0.62, "macro_k": 0.4, "nscale": 0.5, "gain": 0.9, "gi": Color(0.07, 0.07, 0.075)},
@@ -473,7 +476,8 @@ const CD := {
 	"pi.blot": {"cs": "cd_pic", "art": "pi_blot", "size": Vector2(3.6, 2.7), "tess": 0.0, "age": 0.12, "rough": 0.90, "sat": 1.0, "gi": Color(0.45, 0.43, 0.40)},
 	"pi.inkwin": {"cs": "cd_pic", "art": "pi_inkwin", "size": Vector2(1.5, 2.125), "tess": 0.0, "age": 0.25, "rough": 0.88, "sat": 1.0, "gi": Color(0.55, 0.53, 0.49)},
 	"paper": {"cs": "cd_paper", "share": 0.9, "lamp": Vector3(0.30, 0.20, 0.10), "gi": Color(0.6, 0.58, 0.5)},      # (mulberry paper with the shadows of leaves)
-	"agat": {"cs": "cd_agate", "gi": Color(0.42, 0.20, 0.09)}, "agat.2": {"cs": "cd_agate", "seed": 3.0, "leaf": Vector2(1.5, 3.4), "bands": 9.0, "gi": Color(0.42, 0.20, 0.09)},      # (sawn agate with a lamp behind it)
+	"jar": {"cs": "cd_wall", "lib": "plaster.ochre", "tile": 3.4, "norm": true, "nscale": 0.12, "flake": 0.02, "cloud": 0.55, "brush": 0.35, "rough_mul": 0.5, "rough_add": 0.12, "rough_min": 0.20, "spec": 0.45, "tint": "45342a"},      # lime rubbed with black soap and a river stone, for nine days every spring (the bath's warm room)
+	"onedrop": {"cs": "cd_onedrop", "cast": false, "gi": Color(0, 0, 0)},
 	"lens.wh": {"cs": "cd_lens", "tint": Vector3(1.0, 0.96, 0.88), "cast": false, "gi": Color(0, 0, 0)}, "lens.go": {"cs": "cd_lens", "tint": Vector3(1.0, 0.74, 0.32), "cast": false, "gi": Color(0, 0, 0)}, "lens.ro": {"cs": "cd_lens", "tint": Vector3(1.0, 0.56, 0.50), "cast": false, "gi": Color(0, 0, 0)},
 	"lens.aq": {"cs": "cd_lens", "tint": Vector3(0.50, 0.95, 0.88), "cast": false, "gi": Color(0, 0, 0)}, "lens.sk": {"cs": "cd_lens", "tint": Vector3(0.46, 0.72, 1.0), "cast": false, "gi": Color(0, 0, 0)}, "lens.am": {"cs": "cd_lens", "tint": Vector3(1.0, 0.50, 0.12), "energy": 6.5, "cast": false, "gi": Color(0, 0, 0)},
 	"wa.foam": {"cs": "cd_water", "lib": "stone.marble.calacatta", "bed_size": Vector2(1.6, 1.6), "body": Vector3(0.05, 0.08, 0.08), "see": 0.2, "rip": 0.10, "scale": 3.4, "foam": 0.95, "cast": false, "gi": Color(0.3, 0.33, 0.33)},
@@ -487,7 +491,7 @@ const CD := {
 	"wa.chute": {"cs": "cd_water", "lib": "stone.marble.calacatta", "bed_size": Vector2(1.6, 1.6), "bed_tint": Vector3(0.42, 0.78, 0.80), "body": Vector3(0.02, 0.09, 0.10), "see": 0.80, "flow": Vector2(0.0, 1.6), "rip": 0.045, "scale": 1.5, "foam": 0.06, "scales": 1.0, "caustic": 0.2, "cast": false, "gi": Color(0.42, 0.47, 0.47)},      # (a chute carved in scales, that the water breaks on)
 	"wa.milk": {"cs": "cd_water", "lib": "stone.marble.calacatta", "bed_size": Vector2(1.6, 1.6), "bed_tint": Vector3(0.6, 0.9, 0.9), "body": Vector3(0.24, 0.42, 0.44), "see": 0.10, "rip": 0.022, "scale": 0.9, "foam": 0.05, "rough": 0.10, "caustic": 0.0, "cast": false, "gi": Color(0.4, 0.5, 0.5)},      # (the Bowl's eye: hot, and white with what it has dissolved)
 	"wa.fall": {"cs": "cd_water", "lib": "stone.marble.calacatta", "bed_size": Vector2(1.6, 1.6), "bed_tint": Vector3(0.55, 0.62, 0.62), "body": Vector3(0.02, 0.05, 0.05), "see": 0.5, "flow": Vector2(0.0, 2.2), "rip": 0.12, "scale": 3.0, "foam": 0.55, "cast": false, "gi": Color(0.3, 0.33, 0.33)},
-	"mi": {"cs": "cd_mirror", "gi": Color(0.45, 0.45, 0.45)}, "mi.pool": {"cs": "cd_mirror", "cell": 0.72, "tilt": 0.012, "seam": 0.012, "gi": Color(0.35, 0.40, 0.42)},
+	"mi": {"cs": "cd_mirror", "gi": Color(0.45, 0.45, 0.45)},
 	# what else runs in the Dome: milk, honey, wine (*for he on honey-dew hath fed*), lying and falling
 	"li.milk": {"cs": "cd_water", "lib": "stone.marble.calacatta", "body": Vector3(0.62, 0.57, 0.49), "see": 0.0, "rip": 0.02, "scale": 1.2, "cast": false, "gi": Color(0.6, 0.56, 0.5)},
 	"li.milk.f": {"cs": "cd_water", "lib": "stone.marble.calacatta", "body": Vector3(0.66, 0.61, 0.53), "see": 0.0, "flow": Vector2(0.0, 1.3), "rip": 0.10, "scale": 3.0, "cast": false, "gi": Color(0.6, 0.56, 0.5)},
@@ -524,6 +528,8 @@ const CD := {
 	"mist.1": {"cs": "cd_mist", "seed": 0.0, "cast": false, "gi": Color(0, 0, 0)},
 	"mist.2": {"cs": "cd_mist", "seed": 1.7, "cast": false, "gi": Color(0, 0, 0)},
 	"mist.3": {"cs": "cd_mist", "seed": 4.1, "cast": false, "gi": Color(0, 0, 0)},
+	"cau.jar": {"cs": "cd_caustic", "col": Vector3(1.0, 0.70, 0.36), "energy": 0.115, "scale": 0.40, "speed": 0.10, "reach": 1000.0, "fade": Vector2(0.4, 4.6), "cast": false, "gi": Color(0, 0, 0)},      # (small flames on running water)
+	"cau.pool": {"cs": "cd_caustic", "col": Vector3(1.0, 0.72, 0.38), "energy": 0.10, "scale": 0.20, "speed": 0.05, "reach": 1000.0, "by_sun": 1.0, "cast": false, "gi": Color(0, 0, 0)},      # (honey-coloured windows on water that hardly moves)
 	"cau.sun": {"cs": "cd_caustic", "col": Vector3(1.0, 0.93, 0.80), "energy": 0.26, "scale": 0.42, "speed": 0.16, "at": Vector3(0.0, 0.0, 0.0), "reach": 1000.0, "by_sun": 1.0, "cast": false, "gi": Color(0, 0, 0)},      # (the sun, thrown up off water)
 	"mi.h": {"cs": "cd_mirror", "cut": 1, "cell": 0.09, "tilt": 0.16, "gi": Color(0.45, 0.45, 0.45)},
 	"mi.g": {"cs": "cd_mirror", "tint": "f0c070", "plaster": Vector3(0.40, 0.24, 0.08), "gi": Color(0.42, 0.32, 0.16)},

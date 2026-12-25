@@ -188,7 +188,6 @@ function pool(g, W, H, n, robe) { const b = Math.min(W, H) * .115; g.fillStyle =
     const a = Math.atan2(-y / H, -x / W); g.save(); g.translate(x, y); g.rotate(a + TAU / 4); g.beginPath(); g.ellipse(0, 0, b * .36, b * .22, 0, 0, TAU); put(g, EIGHT[(i + n) % 8], b * .03, ST.line); circ(g, 0, 0, b * .17); put(g, i % 3 ? ST.white : GOLD, b * .03, ST.line); g.restore(); }
   const a = -.55 + n * 1.38, R = .345; g.save(); g.translate(Math.cos(a) * w * R * 1.06, Math.sin(a) * h * R * 1.10); g.rotate(a + 1.9 + n * .7); floater(g, b * .0100, robe[n % robe.length]); g.restore();
   if (n < 7) { g.save(); g.rotate(.17); pool(g, W * .47, H * .47, n + 1, robe); g.restore(); } else { circ(g, 0, 0, b); put(g, GOLD, b * .1, ST.line); } }
-A.pi_bathbed = [2048, 1592, (g, W, H) => { g.save(); g.translate(W / 2, H / 2); pool(g, W, H, 0, [ST.red, ST.violet, '#c26a1e', ST.blue]); g.restore(); g.fillStyle = 'rgba(10,20,26,.20)'; for (let x = 0; x < W; x += 11) g.fillRect(x, 0, 1.3, H); for (let y = 0; y < H; y += 11) g.fillRect(0, y, W, 1.3); }];
 
 // ------------------------------------------------------------------ carpets
 function border(g, W, H, w, cols) { const n = cols.length; cols.forEach((c, i) => { const q = w * i / n; g.fillStyle = c; g.fillRect(q, q, W - 2 * q, H - 2 * q); }); }
