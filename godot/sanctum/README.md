@@ -24,7 +24,7 @@ Walk with WASD, Shift to hurry, Space to jump; F to fly and back, H to hide the 
 
 | Key (pad) | What it does |
 |---|---|
-| **E** (X) | the nearest thing one faces: use it, read it, look at it, open it, take it, speak to whoever it is. The line at the foot of the screen says which. At three rails it leans out over the drop, and the next step brings one back |
+| **E** (X) | what one looks straight at, or else the nearest thing one faces: use it, read it, look at it, open it, take it, speak to whoever it is. The line at the foot of the screen says which. At three rails it leans out over the drop, and the next step brings one back |
 | **Alt**, held (LB) | outlines everything E works on: gold to use, green to read or look at, ivory to speak to, blue for what holds things, apricot for what can be taken. What one looks straight at is named |
 | **Ctrl**, held (RB) | outlines only what holds things and what can be taken |
 | **I** (up) | what one carries, in the party yard's inventory; an open drawer stands beside it. A double click moves a thing across, or reads a letter; what is dragged off the page is put down on the floor |
