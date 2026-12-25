@@ -363,6 +363,14 @@ From the integration round (`claude/merge-1205`, 2026-12-08; reds it found on `m
 - **Theodiga's open items**: `xnBand` over Xanadu-lineage hollow buildings; the Qiblai modular houses' triangle caps
   (`test-modular-draw.js` 13/2); a paddy drawer; `foliage.tea.clipped` (PROMPTS-NEEDED §107); the as-built probe's budgets
   and nightly run; `settlements/theodiga` has no build.py (check_stale NO-MANIFEST).
+- **Theodiga's trails miss Gate Square** (2026-12-25, found while mending the drawn bake's river numbers; for the session on
+  Theodiga): `godot/data/theodiga/town-laid.json` has had no way tagged `the outer kora` since the town was laid again on
+  2026-12-15 (b7195097), though `settlements/theodiga/world/README.md` ("The corridor trails read the laid town") asks the
+  record to keep it. `bake_corridor.theodiga_arrival` looks the trails' arrival up by that tag and now finds nothing. By the
+  code (no bake was run), a fresh `bake_drawn_ground.py` ends both trails at the town's seat and its `--check` 10a2 fails.
+  Either `hill_town.js` tags the way the trails should meet (Bazaar Street, the avenue, passes 16.8 m from the square's
+  middle), or the README and `ARRIVE_WAY` change together. `test-th-town-world.js` should check the README's list, so the
+  next re-lay cannot drop it unseen. Then a new drawn bake. Take e4247cb5 first: it changed `theodiga_arrival` too.
 - **The Thunderdome**: a full house's crowd costs about 50 ms a frame (`step_external_pool`); `tools/kit_pack.py` drops
   canvas textures (post-apoc `chain`).
 - **Erehwon city_block with the full lake pack**: 33 fps at noon, render CPU 16-21 ms over about 7,500 draws
