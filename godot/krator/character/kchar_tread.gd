@@ -29,8 +29,7 @@ const KSeats := preload("res://krator/kseats.gd")
 # (and what is made on the legs of these: clips.json derive.from)
 const WALKS := ["walk", "walk_formal", "walk_carry", "crouch_walk", "walk_limp", "walk_injured", "walk_bucket", "bow_walk", "spear_walk",
 	"walk_shoot_high", "push", "ual_crouch_walk", "ual_carry", "ual_push"]
-const SEATS := ["ual_drive", "dozing", "sit_floor"]                    # sat down, beside those with their seat in clips.json's scene
-const GROUND := ["sit_floor"]                                          # as high as on a chair, but the worlds have it on the bare ground
+const SEATS := ["ual_drive", "dozing"]                                 # sat down, beside those with their seat in clips.json's scene
 const HANDS_ON := ["door", "handles", "bench", "hammer"]              # what clips.json's derive says of hands that hold on to something
 const SADDLES := ["camel_ride", "camel_ride_walk", "andaru_beetle_lance_couch"]
 const MOUNTS := ["camel_mount", "camel_dismount"]                      # from the floor up into one, and down: up there the feet hang
@@ -141,8 +140,7 @@ static func mend(nm: String, a: Animation, sk: Skeleton3D, clip_data: Dictionary
 	if _level(a, sk, rig, stays, aloft, nm in MOUNTS) and not stays:
 		a.set_meta(MENDED, true)
 	if sits:
-		if not nm in GROUND:
-			_onto_seat(a, sk, of, ((clip_data.get(nm, {}) as Dictionary).get("derive", {}) as Dictionary).has("trade"))
+		_onto_seat(a, sk, of, ((clip_data.get(nm, {}) as Dictionary).get("derive", {}) as Dictionary).has("trade"))
 		_sit(a, sk)
 	if nm == GUARD:
 		a.set_meta(GUARD, [was, _first_key(a)])

@@ -44,7 +44,7 @@ const DOWN_S := 1.3
 const UP_CLIP := "ual_sit_up"
 const UP_S := 1.0
 const SWAP_S := 0.45                # the origin's shift between two seated clips whose hips lie differently
-const LOW_SWAP_S := 0.2             # ... and between the floor and a low seat: as fast as the legs fold and unfold, or the hips dip into it, or hop
+const LOW_SWAP_S := 0.5             # ... and between the floor and a low seat: about as fast as the legs fold and unfold (KCharFigure.DOWN_FADE), or the hips dip into it, or hop
 const THEN := {DOWN_CLIP: "ual_sit", UP_CLIP: "idle"}      # these play once: what a figure goes on with, until it is told
 ## what each purpose is sat for with
 const CLIPS := {"eat": "sit_drink", "drink": "sit_drink", "relax": "ual_sit", "social": "ual_sit_talk", "sit": "ual_sit"}
@@ -52,7 +52,7 @@ const CLIPS := {"eat": "sit_drink", "drink": "sit_drink", "relax": "ual_sit", "s
 ## woman's do, is lifted up to them as it is loaded (character/kchar_tread.gd), so a new seated clip for another height of seat goes in here
 const HIPS := {"ual_sit": Vector2(0.62, -0.27), "ual_sit_talk": Vector2(0.62, -0.27), "ual_sit_down": Vector2(0.62, -0.27),
 	"ual_sit_up": Vector2(0.62, -0.27), "sit_drink": Vector2(0.57, 0.01), "clap_sit": Vector2(0.62, -0.05),
-	"sit_crosslegged": Vector2(0.19, -0.02)}
+	"sit_crosslegged": Vector2(0.13, -0.01)}
 
 var seats: Array = []               # [{id, piece, key, room, at, floor_y, h, yaw, backed, table, hearth, by}]
 var tables: Array = []              # [{id, key, room, at, yaw, hu, hv, top}]
@@ -316,7 +316,7 @@ func origin(id: String, clip: String) -> Vector3:
 	var f := Vector3(sin(float(s["yaw"])), 0.0, cos(float(s["yaw"])))
 	var at: Vector3 = s["at"]
 	var o := at - f * hp.y
-	o.y = at.y + HIP_OVER - hp.x if low(id) else float(s["floor_y"])
+	o.y = at.y if low(id) else float(s["floor_y"])       # (cross-legged one sits with all of it on the ground: character/kchar_ground.gd)
 	return o
 
 

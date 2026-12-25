@@ -80,7 +80,7 @@ Those exist but aren't wired to the bands and Solta yet. That wiring is my side,
 | 19 | **Carry a basket on the head or shoulder** (salt, dates, water jar) | Solta, Esper | `walk_carry` (box hold) |
 | 20 | **Swing a pick at a rock face**; **split with wedge and maul** (`QUARRY`'s row records this gap) | Solta's quarry | `dig` (not wired) |
 | 21 | **Tend a kiln**: feed brush, rake ash | Solta's gypsum kilns | none |
-| 22 | **Sit cross-legged on a rug** (the hearth, the majlis) | Camps, Esper's diwan | `sit_floor`, perhaps; not checked |
+| 22 | **Sit cross-legged on a rug** (the hearth, the majlis) | Camps, Esper's diwan | Done (2026-12-25): `sit_floor`, `sit_floor_talk` and `sit_floor_drink` sit on the ground (`godot/krator/character/kchar_ground.gd`); the bands' camps play the first |
 
 ## 3. Solta's works (salt and gypsum)
 

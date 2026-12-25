@@ -25,7 +25,7 @@ const ETERNIAN_HUMAN_SKINS: Array[String] = [
 	"#f0d5be", "#dfb896", "#c69670", "#9c6d4c",
 ]
 
-# Verified standing looping idle clips shared across both mpfb_male and mpfb_female rigs.
+# Verified standing looping idle clips shared across both mpfb_male and mpfb_female rigs (Dozing alone sits, on the ground).
 const ALLOWED_IDLE_CLIPS: Array[Dictionary] = [
 	{"id": "idle", "label": "Idle"},
 	{"id": "idle_1", "label": "Idle 1"},
@@ -46,7 +46,7 @@ const ALLOWED_IDLE_CLIPS: Array[Dictionary] = [
 	{"id": "stretch", "label": "Stretch"},
 	{"id": "confused", "label": "Confused Scratch"},
 	{"id": "mirror", "label": "Mirror Viewing"},
-	{"id": "dozing", "label": "Dozing"},
+	{"id": "sit_floor_doze", "label": "Dozing"},
 	{"id": "unarmed_guard", "label": "Martial Guard"},
 ]
 
@@ -1258,6 +1258,8 @@ static func sanitize_preset(raw: Dictionary) -> Dictionary:
 		nm = random_cultural_name(cid, gender, absi(sd))
 
 	var idle_raw := String(raw.get("idle_clip", "idle")).strip_edges()
+	if idle_raw == "dozing":                # (saved when Dozing was the chair's clip: they sit on the ground with it now)
+		idle_raw = "sit_floor_doze"
 	var idle_clean := idle_raw if is_allowed_idle_clip(idle_raw) else "idle"
 
 	var tier_s := String(raw.get("tier", "")).strip_edges()

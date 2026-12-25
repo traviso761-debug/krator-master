@@ -11,12 +11,11 @@ extends "res://tests/character/walker_feet_test.gd"
 const Ferry := preload("res://krator/xa_longtail_ferry.gd")
 const FRAME := 1.0 / 60.0
 const HEIGHTS := [-1.0, -0.4, 0.5, 1.0]
-# every clip that sits on a chair, a stool or a bench (gourd_pyrography, dozing, ual_drive and sit_floor say nothing of theirs in clips.json;
-# the last one, whatever its name, sits as high as they do, one leg over the other)
+# every clip that sits on a chair, a stool or a bench (gourd_pyrography, dozing and ual_drive say nothing of theirs in clips.json). Those that sit
+# on the ground are in ground_sitters_test.gd
 const CHAIRS := ["sit", "sit_f", "sit_drink", "sit_answer", "write", "read", "ual_sit", "ual_sit_talk", "clap_sit", "weave", "milk", "row", "paddle",
-	"gourd_pyrography", "dozing", "ual_drive", "sit_floor"]
+	"gourd_pyrography", "dozing", "ual_drive"]
 const MOMENTS := [0.1, 0.35, 0.6, 0.85]    # of a clip
-const GROUND := ["sit_floor"]              # these the worlds have on the bare ground, not on a seat
 const DOWN_UP := {"sit_down": true, "ual_sit_down": true, "stand_up": false, "ual_sit_up": false}      # whether it is down
 # clip after clip: down from a stand and up again, down by the clip for it, from one seat to another, and back up before down is over;
 # and clips that play once, to their end ("") and on to what was playing before
@@ -292,10 +291,10 @@ func _run() -> void:
 		for clip: String in sat:
 			var low: float = sat[clip][0].min() - _seat_of(clip)
 			var high: float = sat[clip][0].max() - _seat_of(clip)
-			if not clip in GROUND and (low < -IN_IT or (body == "female" and high > IN_IT)):
+			if low < -IN_IT or (body == "female" and high > IN_IT):
 				in_it.append("%s %+.1f" % [clip, low if low < -IN_IT else high])
 			var lows: Array = (sat[clip][1] as Array).reduce(func(all: Array, at: Array) -> Array: return all + at, [])
-			if not clip in GROUND and (lows.min() < -DEEP_IN or lows.max() > ON_IT):
+			if lows.min() < -DEEP_IN or lows.max() > ON_IT:
 				hangs.append("%s %.1f to %.1f" % [clip, lows.min(), lows.max()])
 		ok("... sits on the seat the worlds have for it, not in it", in_it.is_empty(), _list(in_it, "%d clips" % sat.size()))
 		ok("... with both soles on the floor", hangs.is_empty(), _list(hangs, ""))

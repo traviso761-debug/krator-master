@@ -21,6 +21,11 @@
   count C10.
 - **Feet in the floor, or over it, on a seat that is not 48 cm high**: give the crowd's entry the seat's height too
   (`e["seat_h"]`, from `KSeats.frame` or `KSeats.height`) and erase it from everyone who does not sit.
+- **A chair's clip where there is no chair**: Skywatch's readers, writers, weavers and drinkers and Skyroost's council sat
+  half a metre up in the air. Whoever has no seat under them sits on the ground: `sit_floor`, or `sit_floor_talk`,
+  `_drink`, `_read`, `_write`, `_weave`, `_doze` for `ual_sit_talk`, `sit_drink`, `read`, `write`, `weave`, `dozing`
+  (`godot/krator/character/kchar_ground.gd`). Look at what is drawn there first: a cage's captive has only its floor, a
+  cell's have a bench along the wall.
 - **I3 timing**: a citizen's act is completed a step after they reach the place. Record `last_done = [act, place,
   clock]` and accept the use within 1.5 minutes.
 - **Stacked people (C11)**:

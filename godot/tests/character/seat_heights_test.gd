@@ -163,7 +163,7 @@ func _cushions(who: String, fig: KCharFigure, S: KSeats, ids: Dictionary) -> voi
 			fig._process(FRAME)
 			var low := minf(_lows(fig, soles)[0], _lows(fig, soles)[1])
 			deep = maxf(deep, -low)
-			if t > 0.3:
+			if t > KSeats.LOW_SWAP_S:
 				over = maxf(over, low)
 			top = maxf(top, _hips_at(fig))
 			sinks = maxf(sinks, top - _hips_at(fig))
@@ -311,7 +311,7 @@ func _run() -> void:
 		ids[cm] = S.seats[-1]["id"]
 	var low := S.frame(ids[30], "relax", 9.0)
 	ok("cross-legged on a cushion of 30 cm all of the figure is up on it", low["clip"] == KSeats.CROSS_CLIP and is_nan(low["seat_h"])
-		and absf((low["pos"] as Vector3).y + (KSeats.HIPS[KSeats.CROSS_CLIP] as Vector2).x - 0.30 - KSeats.HIP_OVER) < 0.001, "its origin %.2f m up" % (low["pos"] as Vector3).y)
+		and absf((low["pos"] as Vector3).y - 0.30) < 0.001, "its origin %.2f m up" % (low["pos"] as Vector3).y)
 	var asked := OS.get_cmdline_user_args()
 	for body: String in ["male", "female"]:
 		if not asked.is_empty() and not body in asked:

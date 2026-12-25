@@ -9928,6 +9928,8 @@ func _reassign_rigged_pool(npcs_arr: Array, viewer_pos: Vector3) -> void:
 				_citizen_to_slot[tci] = far_slot
 
 
+## what a citizen is seen doing. No place here has seats of its own for them: who sits, sits on the floor (the clips of
+## character/kchar_ground.gd), never in a chair's pose
 static func _clip_for_citizen_activity(c: Dictionary) -> String:
 	var hk: String = str(c.get("hero_kind", ""))
 	var act: String = str(c["act"])
@@ -9942,7 +9944,7 @@ static func _clip_for_citizen_activity(c: Dictionary) -> String:
 		elif act == "EAT":
 			return "ual_consume"
 		elif pid == "sw_ephemeris_library":
-			return "read"
+			return "sit_floor_read"
 		elif pid == "sw_ceremonial_sanctuary":
 			return "kneel_pray"
 		elif pid == "sw_summit_observatory":
@@ -9970,7 +9972,7 @@ static func _clip_for_citizen_activity(c: Dictionary) -> String:
 					return ["sit_crosslegged", "ual_talk", "sit_floor", "talk_open", "idle_5"][int(c["idx"]) % 5]
 				return "give" if sd % 2 == 0 else "take"
 			elif r.contains("Watcher") or r.contains("Heliographer") or r.contains("Sight-Keeper") or r.contains("Astronomer") or r.contains("Observer"):
-				return "hold_astrolabe_sight" if sd % 2 == 0 else "write"
+				return "hold_astrolabe_sight" if sd % 2 == 0 else "sit_floor_write"
 			elif r.contains("Collimator") or r.contains("Astrolabe Maker"):
 				return "grind_lens_rotary"
 			elif r.contains("Smith") or r.contains("Farrier") or r.contains("Mechanician"):
@@ -9982,9 +9984,9 @@ static func _clip_for_citizen_activity(c: Dictionary) -> String:
 			elif r.contains("Hosteler") or r.contains("Cook") or r.contains("Miller"):
 				return "cook_stir" if sd % 3 != 0 else "give"
 			elif r.contains("Weaver") or r.contains("Tailor") or r.contains("Outfitter"):
-				return "weave"
+				return "sit_floor_weave"
 			elif r.contains("Clerk") or r.contains("Ephemerist") or r.contains("Factor") or r.contains("Tally") or r.contains("Binder"):
-				return "write" if sd % 2 == 0 else "read"
+				return "sit_floor_write" if sd % 2 == 0 else "sit_floor_read"
 			elif r.contains("Priest") or r.contains("Acolyte") or r.contains("Fire-Keeper"):
 				return "kneel_pray" if sd % 2 == 0 else "idle_5"
 			elif r.contains("Orchard"):
@@ -9997,11 +9999,11 @@ static func _clip_for_citizen_activity(c: Dictionary) -> String:
 				return "sweep" if sd % 2 == 0 else "walk_carry"
 			return ["talk_open", "ual_talk", "give", "idle_3"][sd % 4]
 		"EAT":
-			return ["ual_consume", "sit_drink", "take"][sd % 3]
+			return ["ual_consume", "sit_floor_drink", "take"][sd % 3]
 		"DRINK":
 			if pid in ["sw_well_north", "sw_well_south"] and sd % 2 == 0:
 				return "crank_windlass"
-			return ["drink", "sit_drink", "take"][sd % 3]
+			return ["drink", "sit_floor_drink", "take"][sd % 3]
 		"SLEEP":
 			return "sleep"
 		"BUY":

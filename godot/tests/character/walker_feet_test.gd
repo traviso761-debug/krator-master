@@ -432,7 +432,7 @@ const PLACES := {
 	"fights, stoops and kneels with a foot on the floor": [["unarmed_guard", "slash_up", "kick_front", "shield_push", "block", "bow_draw", "bow_formal", "collect", "pick_fruit",
 		"axe_chop", "draw_water", "kneel"], 1.5, 1.5, INF, false],
 	"sits with the soles flat": [["sit", "sit_drink", "ual_sit", "clap_sit", "sit_answer"], 1.5, 1.0, 2.0, true]}
-const LEFT_UP := ["sit_floor", "sleep_toss"]
+const LEFT_UP := ["sleep_toss"]
 const DEEP := 3.0                          # cm: how deep a sole may get in any other clip,
 const JUMPS := ["ual_sword_heavy"]         # but one that jumps from strike to strike, the leg half way between them for a frame
 const WIDE := 7.0                          # cm: a sole, from side to side
@@ -485,7 +485,7 @@ func _on_floor(fig: KCharFigure, clip: String, by: Callable) -> Dictionary:
 	var rest := KChar.fk(fig.skel, fig.morph["t"])
 	var tall: float = (rest["P"][sk.find_bone("LeftUpLeg")] as Vector3).y * 100.0
 	fig.play(clip)
-	for i in 6:                                  # (blended in)
+	for i in ceili(fig._fade / (STEP * fig.cadence)) + 1:        # (blended in: up from the ground that takes longer)
 		by.call(STEP)
 	fig.player.seek(0.0, true)
 	for i in int(fig.player.get_animation(clip).length / (STEP * fig.cadence)) - 1:

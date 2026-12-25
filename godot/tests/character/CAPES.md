@@ -159,6 +159,8 @@ point, at most 30 times a second:
 - Farther off, or with `chain_sway` off, the chains are put to their rest once; a figure stepped in full again starts
   its chains from their rest. Nothing is written while no leg is raised and the air has settled. One who sits farther
   off has them laid on the thighs instead, once a clip and seat (`_legs_far`): at their rest they hang through the seat.
+  On the ground the strips in front go up over the crossed legs and down to the ground beyond, joint by joint
+  (`_chain_lies`, 2026-12-25).
 - Cost, a 21-chain robe: 0.06 ms a frame running, nothing standing.
 
 `chain_sway_test.gd` (headless, 7/7): at rest standing; the back swings out in a run and the front does not swing in;
