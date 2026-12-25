@@ -15,7 +15,7 @@ extends RefCounted
 ##   lathe / tube / ball / sheet          turned, bent, round and draped things, smooth
 ##   stair                                treads and a ramp under them for the feet
 ##   part(name) -> kit; put(name, xf)     a part, and where it stands (its colliders with it)
-##   sol_box / sol_hull / sol_cyl         colliders: boxes, convex hulls, cylinders; never a one-sided trimesh
+##   sol_box / sol_hull / sol_cyl / sol_prism     colliders: boxes, convex hulls, cylinders, a level outline's hull; never a one-sided trimesh
 ## Winding: Godot's front face is clockwise; every face here is wound from its normal, whatever order its corners come in.
 
 const Self := preload("res://sanctum/sn_kit.gd")
@@ -377,7 +377,7 @@ func pier(key: String, c: Vector2, y0: float, y1: float, hw: float, hd: float, n
 		var pl := cruci(hw + g, hd + g, n, s, c)
 		prism(str(o.get("headkey", key)), pl, top + j * hh, top + (j + 1) * hh, {"top": j == head - 1 and bool(o.get("top", false)), "bot": true})
 	if o.get("solid", true):
-		sol_box(c.x - hw - bs * base, y0, c.y - hd - bs * base, c.x + hw + bs * base, minf(y1, y0 + 6.0), c.y + hd + bs * base)
+		sol_prism(cruci(hw + bs * base, hd + bs * base, n, s, c), y0, minf(y1, y0 + 6.0))
 
 
 # ------------------------------------------------------------------ mouldings
@@ -710,6 +710,19 @@ func wall(key: String, a: Vector2, b: Vector2, t: float, y0: float, y1: float, o
 				if not op.get("shut", false) and ym > float(op.get("y", 0.0)) and ym < float(op.get("y", 0.0)) + float(op["h"]) - float(op.get("rise", 0.0)) * 0.5:
 					iv.append(Vector2(float(op["s"]) - float(op["w"]) * 0.5, float(op["s"]) + float(op["w"]) * 0.5))
 			for s: Vector2 in _sub([Vector2(0, L)], iv):
+				var cut := os * orders      # (where the opening narrows in steps the wall's body goes in with it, along their corners: a square one stopped whoever came in aslant, at nothing)
+				if cut > 0.1 and iv.size() > 0:
+					var f0 := s.x + (cut if s.x > 1e-4 else 0.0)
+					var f1 := s.y - (cut if s.y < L - 1e-4 else 0.0)
+					if f1 < f0 + 0.02:
+						f0 = (f0 + f1) * 0.5
+						f1 = f0
+					var pts := PackedVector3Array()
+					for y: float in [ev[q], ev[q + 1]]:
+						for e: Vector2 in [Vector2(f0, 0.0), Vector2(f1, 0.0), Vector2(s.y, od * orders), Vector2(s.y, t), Vector2(s.x, t), Vector2(s.x, od * orders)]:
+							pts.append(P.call(e.x, y, e.y))
+					sol_hull(pts)
+					continue
 				var c: Vector3 = P.call((s.x + s.y) * 0.5, ym, t * 0.5)
 				cols.append({"k": "box", "xf": xf * Transform3D(Basis(Vector3.UP, yaw), c), "size": Vector3(s.y - s.x, ev[q + 1] - ev[q], t)})
 
@@ -1130,6 +1143,15 @@ func sol_box(x0: float, y0: float, z0: float, x1: float, y1: float, z1: float) -
 
 func sol_hull(pts: PackedVector3Array) -> void:
 	cols.append({"k": "hull", "xf": xf, "pts": pts})
+
+
+## the hull of a level outline: for a stepped pier, whose corners a box would fill with something nobody sees
+func sol_prism(poly: PackedVector2Array, y0: float, y1: float) -> void:
+	var p := PackedVector3Array()
+	for q: Vector2 in Geometry2D.convex_hull(poly):
+		p.append(Vector3(q.x, y0, q.y))
+		p.append(Vector3(q.x, y1, q.y))
+	sol_hull(p)
 
 
 func sol_cyl(c: Vector3, r: float, h: float) -> void:

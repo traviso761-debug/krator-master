@@ -514,8 +514,8 @@ func _down(i: int) -> void:
 	_lock.unlock()
 
 
-## nine ways over the half circle before it, at fourteen heights: each a little aside of the one below and over the one beside, so that neither a post nor
-## a rail as thick as a thumb stands between them
+## nine ways over the half circle before it, at fourteen heights: each a little aside of the one below and over the one beside. Where none of them meets
+## anything it looks again, every two degrees and every six centimetres: a rod as thick as a finger is something one sees
 func _felt(i: int) -> void:
 	var out: Array = []
 	for e in range(i * CHUNK, mini((i + 1) * CHUNK, _eyes.size())):
@@ -527,6 +527,11 @@ func _felt(i: int) -> void:
 			best = _near(_eyes[e] + Vector3(0, _hi * (h + 0.3 + a / 9.0) / 15.0, 0), way, best)
 			if best < _lo:
 				break
+		if best >= _lo:
+			for j in 91 * 29:
+				best = _near(_eyes[e] + Vector3(0, _hi * (float(j / 91) + 0.5) / 29.0, 0), _ways[e].rotated(Vector3.UP, deg_to_rad(-90.0 + 2.0 * (j % 91))), best)
+				if best < _lo:
+					break
 		if best >= _lo:
 			out.append({"what": "held", "p": _eyes[e], "eye": _eyes[e], "d": _ways[e], "who": -1, "wide": best - _least})
 	_lock.lock()

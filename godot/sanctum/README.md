@@ -114,6 +114,7 @@ L="python3 tools/harness.py lock --lane auto --stall 10 -- godot --headless --au
 $L --script res://tests/sanctum_walk_test.gd -- --part=reach      # floods every floor, and looks straight at everything one can use from where one can stand: half a minute
 $L --script res://tests/sanctum_walk_test.gd -- --part=reach --prompts=<folder>      # and writes a batch of pictures for each zone: from every [E] prompt, where a body stands for it
 $L --script res://tests/sanctum_walk_test.gd -- --part=look --rays=0.3      # looks round from all of it: two and a half (0.05: one; a full million a zone: longer)
+$L --script res://tests/sanctum_walk_test.gd -- --part=held       # and the other way about: is something drawn wherever one is stopped: a minute
 $L --script res://tests/sanctum_walk_test.gd -- --part=lamps      # does a lamp shine through a wall into the next room? a minute and a half
 $L --script res://tests/sanctum_walk_test.gd -- --part=unseen     # what is drawn that nobody can see, and what it lies in: two and a quarter, 3.2 GB
 $L --script res://tests/sanctum_walk_test.gd -- --part=walk       # a visitor walks the whole way with real keys: two and a half

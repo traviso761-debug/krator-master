@@ -1162,7 +1162,9 @@ static func _made(c: Dictionary) -> void:
 		k.push(k.at(Vector3((cx + s * 2.24) * m, 4.28, zb + 0.30)))
 		Parts.curtain(k, "silk", 0.62, 4.25, 5, 0.075, s * 5.0)
 		k.pop()
-	_s(c, cx - 2.6, 0.0, zb, cx + 2.6, 4.2, zb + 0.36)      # (they hang before the glass: one stands before them, not in them)
+	_s(c, cx - 2.6, 0.0, zb, cx + 2.6, 4.2, zb + 0.27)      # (they hang before the glass: one stands before them, not in them)
+	for s: float in [-1.0, 1.0]:
+		_s(c, cx + minf(s * 1.9, s * 2.6), 0.0, zb, cx + maxf(s * 1.9, s * 2.6), 4.2, zb + 0.38)
 	# the rug: a pale field, a dark border between two threads
 	_b(c, "velv", cx - 2.45, 0.0, -22.6, cx + 2.45, 0.014, -16.95, 0.0, "b")
 	_b(c, "pile", cx - 2.05, 0.013, -22.2, cx + 2.05, 0.022, -17.35, 0.0, "b")

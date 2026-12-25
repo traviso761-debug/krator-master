@@ -1136,22 +1136,23 @@ func _held() -> void:
 					ways.append(d)
 		asked += feet.size()
 		var ids: Array = [zn] + ((zones[zn].get("spec") as Dictionary).get("sees", []) as Array) + (["skin"] if zn in OUT else [])
-		var by_body := {}      # (one body, one line: how often, and where first)
-		for g: Dictionary in L.held(ids, feet, ways, 0.45):
-			var ray := PhysicsRayQueryParameters3D.create((g["p"] as Vector3) + Vector3(0, 1.1, 0), (g["p"] as Vector3) + Vector3(0, 1.1, 0) + (g["d"] as Vector3) * 0.9, 0xFFFFFFFF, q.exclude)
-			var hit := space.intersect_ray(ray)
-			var who := "?" if hit.is_empty() else "%s %s" % [(hit["collider"] as Node).name, hit["shape"]]
-			var cell := "%s %s" % [who, str(((g["p"] as Vector3) / 4.0).round()) if hit.is_empty() else ""]
-			if not by_body.has(cell):
-				by_body[cell] = [0, g["p"], g["d"], who, 0.0]
-			by_body[cell][0] += 1
-			if float(g["wide"]) > float(by_body[cell][4]):
-				by_body[cell] = [by_body[cell][0], g["p"], g["d"], who, g["wide"]]
+		var by_body := {}      # (one body, one line: how often, and where it is worst)
+		for g: Dictionary in L.held(ids, feet, ways, 0.3):
+			q.transform = Transform3D(Basis.IDENTITY, (g["p"] as Vector3) + Vector3(0, 1.10, 0) + (g["d"] as Vector3) * 0.08)
+			var hits := space.intersect_shape(q, 1)
+			if hits.is_empty():      # (it had only brushed what it was leaving: from here it goes on)
+				continue
+			var who := _thing(a.call("_what", hits[0]))
+			if not by_body.has(who):
+				by_body[who] = [0, g["p"], g["d"], who, 0.0]
+			by_body[who][0] += 1
+			if float(g["wide"]) > float(by_body[who][4]):
+				by_body[who] = [by_body[who][0], g["p"], g["d"], who, g["wide"]]
 		var inv: Transform3D = ((host.get("frames") as Dictionary)[zn] as Transform3D).affine_inverse()
 		for c: String in by_body:
 			var o: Array = by_body[c]
 			var d3: Vector3 = inv.basis * (o[2] as Vector3)
-			var line := "%s: stopped %.1f m before anything one sees, at %s going (%.1f, %.1f), %d times, by %s" % [at, o[4], l(o[1]), d3.x, d3.z, o[0], o[3]]
+			var line := "%s: stopped %.2f m before anything one sees, at %s going (%.1f, %.1f), %d times, by %s" % [at, o[4], l(o[1]), d3.x, d3.z, o[0], o[3]]
 			if int(o[0]) >= 3:
 				bad.append([o[4], line])
 			elif verbose:

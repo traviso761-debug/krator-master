@@ -55,7 +55,7 @@ Everything is drawn by material key, in metres, with UVs in metres, so stone is 
 | `lathe`, `tube`, `ball` | turned, bent and round things |
 | `stair`, `helix`, `helix_wall`, `helix_guard` | steps with a ramp under them for the feet |
 | `part(name)` + `put(name, xf)` | a thing drawn many times (one MultiMesh); its colliders go with it |
-| `sol_box`, `sol_floor`, `sol_hull`, `sol_cyl` | colliders. Never a one-sided trimesh |
+| `sol_box`, `sol_floor`, `sol_hull`, `sol_cyl`, `sol_prism` | colliders. Never a one-sided trimesh. A stepped pier or plinth gets `sol_prism` of the outline it is drawn with: a box stops one at its corners, at nothing |
 
 Traps: a wall is drawn only on the side of `at`, so put a `cast_only` box where the sun must not pass; recessed orders widen an
 opening outward, so its head plus `orders x os` must stay under the wall's top; a loop variable may not shadow a parameter.
@@ -154,5 +154,5 @@ The host's map (`KratorMinimap`) knows open country: relief, roads, houses as bo
 
 1. `--check-only` on its script. 2. The plan's `audit()`. 3. The reach half of the walk test (`-- --part=reach`, half a minute).
 4. Two to six views, one of them looking back. 5. The sheet: is the section as good as the view? 6. The look half (`-- --part=look --in=<zone>`): holes,
-backs, and drawn things one can walk through, asked from everywhere one can stand. 7. Faces in one plane (`tools/dump_tris.gd`, `coplanar.py`). 8. The reach half
+backs, and drawn things one can walk through, asked from everywhere one can stand; and `--part=held --in=<zone>`: things that stop one and are not drawn. 7. Faces in one plane (`tools/dump_tris.gd`, `coplanar.py`). 8. The reach half
 again, because 6 gave something a body. All in pitfalls.md; together they take five minutes and find what no picture shows.

@@ -210,7 +210,7 @@ static func _front(k: Kit, z: Node3D) -> void:
 		hoop(k, q[0], R + float(q[1]), R + float(q[2]), ZF - float(q[3]), ZF + float(q[4]), true, false)
 		_legs(k, R + float(q[1]), R + float(q[2]), ZF - float(q[3]), ZF + float(q[4]))
 	for s: float in [-1.0, 1.0]:
-		k.sol_box(minf(s * 14.0, s * 21.0), FORE, ZI, maxf(s * 14.0, s * 21.0), TOP, ZF + 0.6)
+		k.sol_box(minf(s * 14.0, s * 21.0), FORE, ZI, maxf(s * 14.0, s * 21.0), TOP, ZF)
 		k.sol_box(minf(s * 20.0, s * 156.0), FORE, ZF - 2.0, maxf(s * 20.0, s * 156.0), TOP, ZF + 0.1)
 		for i in 9:      # (six before the forecourt, and three that one sees down the street at its corner)
 			var x := s * (28.5 + 15.0 * i)
@@ -218,7 +218,7 @@ static func _front(k: Kit, z: Node3D) -> void:
 		for i in 10:
 			var x := s * (21.0 + 15.0 * i)
 			k.put(_buttress(k, i == 0), Transform3D(Basis.IDENTITY, Vector3(x, FORE, ZF)))
-			k.sol_box(x - 2.3, FORE, ZF, x + 2.3, 12.0, ZF + 2.9)
+			k.sol_prism(Kit.cruci(2.15, 2.8, 3, 0.24, Vector2(x, ZF)), FORE, 12.0)
 			var who := i * 3 + (1 if s > 0 else 0)
 			k.put(Parts.bust(k, ["hd.b", "hd.k", "hd.b", "hd.w"][who % 4], false, (who / 2) % 4), Transform3D(Basis.from_scale(Vector3.ONE * 5.75), Vector3(x, TOP + 3.1, ZF - 0.4)))
 	# the cornice and the parapet, broken by the buttresses
@@ -327,8 +327,16 @@ static func _passage(k: Kit, z: Node3D) -> void:
 			k.tube("gilt", PackedVector3Array([Vector3(a.x, a.y, z0), Vector3(a.x, a.y, z1)]), 0.13, 8)
 		if i % 2 == 1:
 			k.put(Parts.pendant(k, 8.5, 0.85, "g.warm"), k.at(Vector3(0, hx(R, 1).y, (z0 + z1) * 0.5)))
+	# (its walls lean outward behind the ribs, and one can step in between two of them, as far as the thread of gold that stands a hand before the
+	# stone: a wall along the ribs' own faces stopped one there at nothing)
+	var foot := hx(R - 0.145, 5).x
 	for s: float in [-1.0, 1.0]:
-		k.sol_hull(PackedVector3Array([Vector3(s * 5.9, 0, ZI), Vector3(s * 13.0, C, ZI), Vector3(s * 16.0, C, ZI), Vector3(s * 16.0, -0.4, ZI), Vector3(s * 5.9, 0, ZF), Vector3(s * 13.0, C, ZF), Vector3(s * 16.0, C, ZF), Vector3(s * 16.0, -0.4, ZF)]))
+		var p := PackedVector3Array()
+		for zz: float in [ZI, ZF]:
+			p.append_array([Vector3(s * foot, 0, zz), Vector3(s * (R - 0.145), C, zz), Vector3(s * 16.0, C, zz), Vector3(s * 16.0, -0.4, zz)])
+		k.sol_hull(p)
+	for i in RIB:
+		_legs(k, R - 0.95, R + 0.1, ZI + (pw + RW) * i, ZI + (pw + RW) * i + RW)
 
 
 # ------------------------------------------------------------------ the atrium
@@ -361,15 +369,16 @@ static func _atrium(k: Kit, z: Node3D) -> void:
 				k.sol_box(-17.0, 0.0, -2.0, -6.4, TOP, 0.0)
 				k.sol_box(6.4, 0.0, -2.0, 17.0, TOP, 0.0)
 			else:
-				for s: float in [-1.0, 1.0]:
-					k.sol_box(minf(s * 1.1, s * 17.0), 0.0, -WALL, maxf(s * 1.1, s * 17.0), TOP, 0.0)
+				for s: float in [-1.0, 1.0]:      # (a door's reveal narrows in two steps, and so does what stops one)
+					k.sol_prism(PackedVector2Array([Vector2(s * 1.82, 0.0), Vector2(s * 17.0, 0.0), Vector2(s * 17.0, -WALL), Vector2(s * 1.1, -WALL), Vector2(s * 1.1, -1.1)]), 0.0, TOP)
+				k.flat("bas", PackedVector2Array([Vector2(-1.46, -TH), Vector2(1.46, -TH), Vector2(1.46, -1.1), Vector2(-1.46, -1.1)]), 0.0)
 				k.sol_box(-1.1, 2.7, -WALL, 1.1, TOP, 0.0)
 				if j in [2, 3]:
 					_room(k, z, j == 2)
 				else:      # (shut, and one goes up to it: a wall straight across stopped one an arm's length and a half before the leaf, at nothing)
 					k.sol_box(-1.1, 0.0, -WALL, 1.1, 2.7, -1.25)
-					k.flat("bas", PackedVector2Array([Vector2(-1.1, -TH), Vector2(1.1, -TH), Vector2(1.1, -1.36), Vector2(-1.1, -1.36)]), 0.0)
-					k.bx("brass", -1.1, -0.02, -TH - 0.05, 1.1, 0.006, -TH + 0.05, 0.0, "bnsew")
+					k.flat("bas", PackedVector2Array([Vector2(-1.1, -1.1), Vector2(1.1, -1.1), Vector2(1.1, -1.36), Vector2(-1.1, -1.36)]), 0.0)
+				k.bx("brass", -1.46, -0.02, -TH - 0.05, 1.46, 0.006, -TH + 0.05, 0.0, "bnsew")
 				k.put(Parts.bench(k, 3.0, "bas", "blk"), Transform3D(Basis.IDENTITY, Vector3(-5.67, 0, 1.9)))
 				k.put(Parts.bench(k, 3.0, "bas", "blk"), Transform3D(Basis.IDENTITY, Vector3(5.67, 0, 1.9)))
 			for x: float in [-5.6667, 5.6667]:
@@ -397,8 +406,8 @@ static func _room(k: Kit, z: Node3D, coats: bool) -> void:
 	const Z1 := -WALL
 	const H := 3.2
 	var id := "cloaks" if coats else "wash"
-	k.flat("f.cloak" if coats else "f.wash", PackedVector2Array([Vector2(-1.1, -TH), Vector2(1.1, -TH), Vector2(1.1, Z1), Vector2(X, Z1), Vector2(X, Z0), Vector2(-X, Z0), Vector2(-X, Z1), Vector2(-1.1, Z1)]), 0.0)
-	k.bx("brass", -1.1, -0.02, -TH - 0.05, 1.1, 0.006, -TH + 0.05, 0.0, "bnsew")
+	k.flat("f.cloak" if coats else "f.wash", PackedVector2Array([Vector2(-1.1, -1.1), Vector2(1.1, -1.1), Vector2(1.1, Z1), Vector2(X, Z1), Vector2(X, Z0), Vector2(-X, Z0), Vector2(-X, Z1), Vector2(-1.1, Z1)]), 0.0)
+	k.bx("brass", -1.1, -0.02, -1.15, 1.1, 0.006, -1.05, 0.0, "bnsew")
 	k.sol_box(-X - 0.4, -1.2, Z0 - 0.4, X + 0.4, 0.0, -0.3)
 	k.quad("plas", Vector3(-X, H, Z0), Vector3(X, H, Z0), Vector3(X, H, Z1), Vector3(-X, H, Z1), Vector3.DOWN)
 	k.sol_box(-X - 0.4, H, Z0 - 0.4, X + 0.4, H + 0.4, Z1)
@@ -683,7 +692,7 @@ static func _portal(k: Kit, z: Node3D) -> void:
 	k.flat("blk", Plan.rect(-2.6, -29.44, 2.6, zf + 0.02), 0.004)      # (the hall's own sill goes on from there)
 	for s: float in [-1.0, 1.0]:
 		k.quad("pale", Vector3(s * W, 0, zf), Vector3(s * W, 0, -29.5), Vector3(s * W, TOP + 3.6, -29.5), Vector3(s * W, TOP + 3.6, zf), Vector3(s, 0, 0))
-		k.sol_box(minf(s * 2.5, s * W), 0.0, -29.6, maxf(s * 2.5, s * W), 11.0, zf)
+		k.sol_prism(PackedVector2Array([Vector2(s * 3.46, zf), Vector2(s * W, zf), Vector2(s * W, -29.6), Vector2(s * 2.5, -29.6), Vector2(s * 2.5, zf - 1.5)]), 0.0, 11.0)
 		k.put(_shaft(k), Transform3D(Basis.IDENTITY, Vector3(s * (W - 0.2), 0, zf - 0.4)))
 		k.sb("bas", minf(s * 3.4, s * 5.4), 0.0, zf - 0.1, maxf(s * 3.4, s * 5.4), 1.0, zf + 0.7, 0.03, "bn")
 		k.push(Transform3D(Basis.IDENTITY, Vector3(s * 9.2, 24.6, -28.2)))
@@ -764,7 +773,7 @@ static func _fore(k: Kit, z: Node3D) -> void:
 			var zz := 60.0 + 15.0 * i
 			k.put(_mast(k), Transform3D(Basis.IDENTITY, Vector3(s * 11.0, FORE, zz)))
 			if zz < 128.0:
-				k.sol_box(s * 11.0 - 0.9, FORE, zz - 0.9, s * 11.0 + 0.9, 6.0, zz + 0.9)
+				k.sol_prism(Kit.cruci(0.85, 0.85, 3, 0.16, Vector2(s * 11.0, zz)), FORE, 6.0)
 		for i in 5:
 			k.put(Parts.bench(k, 3.0, "bas", "blk"), k.at(Vector3(s * 16.5, FORE, 67.5 + 15.0 * i), s * PI * -0.5))
 	_parapet(k)
