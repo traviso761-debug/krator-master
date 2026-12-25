@@ -328,7 +328,7 @@ const CD := {
 	"old.a": {"lib": "stone.chiselled", "tile": 1.5, "sat": 0.0, "norm": true, "tint": "5f5f57", "macro_k": 0.7, "nscale": 1.1, "calm": 0.1, "rough_mul": 0.82, "spec": 0.36},      # the terrace: stones of many corners, laid without mortar by nobody knows whom (cd_old.gd)
 	"old.b": {"lib": "stone.chiselled", "tile": 1.5, "sat": 0.0, "norm": true, "tint": "52534e", "macro_k": 0.7, "nscale": 1.1, "calm": 0.1, "rough_mul": 0.80, "spec": 0.36},
 	"old.c": {"lib": "stone.chiselled", "tile": 1.5, "sat": 0.0, "norm": true, "tint": "6b685d", "macro_k": 0.7, "nscale": 1.1, "calm": 0.1, "rough_mul": 0.84, "spec": 0.36},
-	"old.k": {"lib": "stone.chiselled", "tile": 1.9, "sat": 0.0, "norm": true, "tint": "232424", "macro_k": 0.5, "nscale": 0.55, "calm": 0.35, "rough_mul": 0.95, "spec": 0.16},      # the night garden's black stone
+	"old.k": {"lib": "stone.chiselled", "tile": 1.9, "sat": 0.0, "norm": true, "tint": "191b1c", "macro_k": 0.5, "nscale": 0.55, "calm": 0.35, "rough_mul": 0.95, "spec": 0.16},      # the night garden's black stone
 	"old.d": {"lib": "stone.chiselled", "tile": 1.9, "sat": 0.0, "norm": true, "tint": "57574f", "macro_k": 0.6, "nscale": 0.8, "calm": 0.3, "rough_mul": 0.80, "spec": 0.36},      # its doors and columns
 	"old.p": {"lib": "stone.chiselled", "tile": 1.9, "sat": 0.0, "norm": true, "tint": "3d3c37", "macro_k": 0.3, "nscale": 0.25, "calm": 0.6, "rough_mul": 0.42, "spec": 0.5},      # and where everybody has touched it
 	"old.w": {"cs": "cd_wall", "lib": "plaster.limewash.red", "tile": 2.2, "norm": true, "nscale": 0.65, "flake": 0.16, "below": "6b675c", "cloud": 0.22, "brush": 0.42, "pour": 0.0, "tint": "cbc4b2", "spec": 0.25},      # (limed over, every spring)

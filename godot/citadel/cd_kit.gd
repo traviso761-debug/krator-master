@@ -1109,8 +1109,10 @@ func parapet(key: String, jali: String, pts: PackedVector3Array, h := 1.05, o :=
 	var post := "post_%s_%d" % [key, int(h * 100)]
 	if not has_part(post):
 		var p := piece(post)
-		p.bx(key, -0.09, 0, -0.09, 0.09, h + 0.06, 0.09, 0.012, "b")
-		p.loft(str(o.get("gold", key)), [[ring(12, 0.05), h + 0.06], [ring(12, 0.085), h + 0.13], [ring(12, 0.07), h + 0.21], [ring(12, 0.012), h + 0.30]])
+		# (a flat stone cap and a low pyramid of metal on it. It was a bulb, and a gilt bulb on a post is an egg in an eggcup)
+		p.bx(key, -0.09, 0, -0.09, 0.09, h + 0.04, 0.09, 0.012, "b")
+		p.bx(key, -0.112, h + 0.036, -0.112, 0.112, h + 0.066, 0.112, 0.008)
+		p.taper(str(o.get("gold", key)), rect2(-0.082, -0.082, 0.082, 0.082), h + 0.066, rect2(-0.010, -0.010, 0.010, 0.010), h + 0.118, {})
 	for j in pts.size() - 1:
 		var a := pts[j]
 		var b := pts[j + 1]
