@@ -619,6 +619,7 @@ static func _table(z: Node3D) -> void:
 				var s := float(j) / n
 				var p := a.lerp(b, s) + nrm * (1.0 - t) * (0.045 + 0.035 * sin(s * a.distance_to(b) * 8.0 + e) + 0.012 * sin(s * a.distance_to(b) * 21.0))
 				row.append(Vector3(p.x, 0.36 + 0.42 * t, p.y))
+		row.append(row[0])
 		rows.append(row)
 	k.sheet("mu.wh", rows, true, -1.0, true)
 	k.bx("mu.wh", x0 + 0.01, 0.735, zz - 0.79, x1 - 0.01, 0.775, zz + 0.79, 0.0)

@@ -215,6 +215,19 @@ static func up3(p: PackedVector2Array, z: float) -> PackedVector3Array:
 	return o
 
 
+## a closed sheet's rows end where they began. One that does not is closed here: left open it lacks a strip all the way up, and whoever looks at a pipe looks through it
+func sheet(key: String, rows: Array, closed := false, sg := 1.0, both := false, mid := false) -> void:
+	if closed and not ((rows[0] as PackedVector3Array)[0]).is_equal_approx((rows[0] as PackedVector3Array)[-1]) or closed and not ((rows[-1] as PackedVector3Array)[0]).is_equal_approx((rows[-1] as PackedVector3Array)[-1]):
+		push_warning("a closed sheet that was not (%s)" % key)
+		var whole: Array = []
+		for r: PackedVector3Array in rows:
+			var q := r.duplicate()
+			q.append(r[0])
+			whole.append(q)
+		rows = whole
+	super.sheet(key, rows, closed, sg, both, mid)
+
+
 ## a woven band laid along two lines (l its left edge, r its right one, up: the side it shows): across it u 0..1, along it v in lengths of `per` metres, so
 ## that its figures run on round every bend. For the cloths of tents, girths, the hems of hangings (cd_mats.gd: bd.*)
 func ribbon(key: String, l: PackedVector3Array, r: PackedVector3Array, up: Variant = Vector3.UP, per := 1.76, v0 := 0.0) -> void:

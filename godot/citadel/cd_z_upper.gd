@@ -32,6 +32,8 @@ const HOLE := 57.4
 const ROW := 7.4                  # they stand in this line
 const YEARS := 3.44               # a metre of thread in the Hall of the Decree (cd_z_decree.gd)
 const COOL := Color(0.86, 0.92, 1.0)
+const BLUE_BACK := ["sprig.n", "flaxb", "pleat.d", "lupin", "sprig.n", "lupin", "sprig.d", "flaxb"]
+const BLUE_FRONT := ["sprig.d", "flaxb", "sprig.n", "sprig.d", "lupin", "sprig.n"]
 
 
 static func v2(x: float, y: float) -> Vector2:
@@ -49,6 +51,8 @@ static func build(z: Node3D) -> void:
 	_bridge(z)
 	_prints(z)
 	_cypresses(z)
+	_moss(z)
+	_fall(z)
 	_blue(z)
 	_pears(z)
 	_orders(z)
@@ -65,13 +69,7 @@ static func _ground(z: Node3D) -> void:
 		k.bx("cu.#8b8475", q[0], -0.1, -5.36, q[1], 0.07, -5.20, 0.012, "b")
 	k.flat("cu.#8b8475", Cd.rect2(-2.4, -6.92, 2.4, -5.20), 0.0)
 	k.flat("cu.#8b8475", Cd.rect2(6.6, -6.92, 11.4, -5.20), 0.0)
-	var trodden := PackedVector2Array()      # (where he walked it is drawn by itself; it goes under this one's edge)
-	for s: float in [-1.0, 1.0]:
-		for i in 91:
-			var x := lerpf(0.96, 45.84, i / 90.0 if s < 0.0 else 1.0 - i / 90.0)
-			trodden.append(v2(x, way(x) + s * 0.54))
-	for q: PackedVector2Array in Rooms.cut(Cd.rect2(-END, -5.20, END, N + 0.1), [trodden]):
-		k.flat("trod", q, 0.0)
+	k.flat("trod", Cd.rect2(-END, -5.20, END, N + 0.1), 0.0)
 	k.sol_floor(Cd.rect2(-END, -7.0, END, N + 0.1), 0.0, 0.5)
 	# the court before the gate
 	k.flat("flag", Cd.rect2(WEST, S - 0.1, EAST, 6.6), 0.0)
@@ -79,7 +77,7 @@ static func _ground(z: Node3D) -> void:
 	# the far bank: moss. Nobody has been told to walk on it
 	for p: PackedVector2Array in [PackedVector2Array([v2(-END, S - 0.1), v2(WEST, S - 0.1), v2(WEST, 6.5), v2(-9.5, 6.5), v2(-9.5, BACK), v2(-END, BACK)]),
 			PackedVector2Array([v2(EAST, S - 0.1), v2(END, S - 0.1), v2(END, BACK), v2(12.9, BACK), v2(12.9, 6.5), v2(EAST, 6.5)])]:
-		var holes := [Cd.rect2(HOLE - 0.7, ROW - 0.7, HOLE + 0.7, ROW + 0.7)] if p[0].x > 0.0 else []
+		var holes := [_dug()] if p[0].x > 0.0 else []
 		for q: PackedVector2Array in Rooms.cut(p, holes):
 			k.flat("moss.d", q, BANK)
 			k.sol_floor(q, BANK, 0.4)
@@ -121,6 +119,42 @@ static func _water(z: Node3D) -> void:
 	z.thing({"id": "upper.water", "p": Vector3(-6.0, y, N + 0.2), "kind": "look", "reach": 3.0})
 
 
+## how the water gets here: it comes down the tower, in the blind arch (cd_shell_tower.gd), over a black stone that has been leaned back until it could no longer be heard. The
+## trough at its foot stands higher than the channel: from there a lead pipe brings it across under the flags
+static func _fall(z: Node3D) -> void:
+	var k: Cd = z.k
+	const Z0 := 6.30                 # the arch's back
+	const HW := 1.12
+	const Y0 := 0.78                 # the trough's water
+	const Y1 := 4.05
+	const LEAN := 0.30
+	k.quad("wa.sheet", Vector3(HW, Y0 - 0.10, Z0 - LEAN - 0.10), Vector3(-HW, Y0 - 0.10, Z0 - LEAN - 0.10), Vector3(-HW, Y1, Z0 - 0.10), Vector3(HW, Y1, Z0 - 0.10), Vector3(0, LEAN / (Y1 - Y0), -1).normalized())
+	for s: float in [-1.0, 1.0]:      # its two cheeks, and the lip it comes over
+		k.sol_hull(PackedVector3Array([Vector3(s * HW, 0, Z0), Vector3(s * (HW + 0.22), 0, Z0), Vector3(s * HW, 0, Z0 - LEAN - 0.22), Vector3(s * (HW + 0.22), 0, Z0 - LEAN - 0.22), Vector3(s * HW, Y1, Z0), Vector3(s * (HW + 0.22), Y1, Z0), Vector3(s * HW, Y1, Z0 - 0.2), Vector3(s * (HW + 0.22), Y1, Z0 - 0.2)]))
+		var a := Vector3(s * HW, Y0 - 0.15, Z0 - LEAN - 0.20)
+		var b := Vector3(s * (HW + 0.22), Y0 - 0.15, Z0 - LEAN - 0.20)
+		var c := Vector3(s * (HW + 0.22), Y1 + 0.30, Z0 - 0.17)
+		var d := Vector3(s * HW, Y1 + 0.30, Z0 - 0.17)
+		k.quad("old.p", a, b, c, d, Vector3(0, 0.09, -1).normalized())
+		k.quad("old.p", a, d, Vector3(s * HW, Y1 + 0.30, Z0 + 0.05), Vector3(s * HW, Y0 - 0.15, Z0 + 0.05), Vector3(-s, 0, 0))
+		k.quad("old.p", b, c, Vector3(c.x, c.y, Z0 + 0.05), Vector3(b.x, b.y, Z0 + 0.05), Vector3(s, 0, 0))
+	k.bx("old.p", -HW - 0.22, Y1 + 0.30, Z0 - 0.26, HW + 0.22, Y1 + 0.62, Z0 + 0.05, 0.02, "s")
+	k.quad("void", Vector3(HW, Y1, Z0 - 0.08), Vector3(-HW, Y1, Z0 - 0.08), Vector3(-HW, Y1 + 0.30, Z0 - 0.08), Vector3(HW, Y1 + 0.30, Z0 - 0.08), Vector3(0, 0, -1))
+	k.bx("bron.d", -HW, Y1 - 0.035, Z0 - 0.15, HW, Y1 + 0.012, Z0 + 0.02, 0.006, "s")
+	# the trough
+	var z1 := Z0 - LEAN - 0.92
+	k.bx("old.h", -HW - 0.34, 0.0, z1 - 0.20, HW + 0.34, Y0 + 0.09, z1, 0.055, "b")
+	for s: float in [-1.0, 1.0]:
+		k.bx("old.h", minf(s * (HW + 0.10), s * (HW + 0.34)), 0.0, z1 - 0.06, maxf(s * (HW + 0.10), s * (HW + 0.34)), Y0 + 0.088, Z0 + 0.05, 0.055, "bn")
+	k.flat("wa.basin", Cd.rect2(-HW - 0.11, z1 - 0.01, HW + 0.11, Z0 - LEAN - 0.09), Y0)
+	k.sol_box(-HW - 0.34, 0.0, z1 - 0.20, HW + 0.34, Y0 + 0.09, Z0)
+	# where the pipe lies: a seam of lead in the paving, dressed down flush
+	k.flat("rf.pb", Cd.rect2(-0.10, S + 0.02, 0.10, z1 - 0.19), 0.004)
+	for s: float in [-1.0, 1.0]:
+		k.quad("rf.pb", Vector3(s * 0.10, 0.0, S + 0.02), Vector3(s * 0.10, 0.0, z1 - 0.19), Vector3(s * 0.10, 0.004, z1 - 0.19), Vector3(s * 0.10, 0.004, S + 0.02), Vector3(s, 0, 0))
+	z.thing({"id": "upper.fall", "p": Vector3(0.0, 1.6, z1), "kind": "look", "reach": 4.0})
+
+
 ## four slabs up, one across, and down again: as wide as six people with something between them
 static func _bridge(z: Node3D) -> void:
 	var k: Cd = z.k
@@ -146,50 +180,74 @@ static func way(x: float) -> float:
 	return -3.54 - 1.08 * smoothstep(3.8, 6.8, x) * (1.0 - smoothstep(11.2, 14.2, x))
 
 
-## where he trod while the clay was wet: how deep the ground is at x, z (metres; the heavy foot has pushed up an edge round itself)
-static func trod(x: float, w: float) -> float:
-	var d := 0.0
-	var i := roundi((x - 1.2) / 0.56)
-	for j in range(i - 1, i + 2):
-		if j < 0 or j > 77:
-			continue
-		var side := 1.0 if j % 2 == 0 else -1.0
-		var xj := 1.2 + 0.56 * j
-		var th := atan2(way(xj + 0.2) - way(xj - 0.2), 0.4)
-		var c := v2(xj + 0.03 * sin(j * 5.1), way(xj) + side * (0.155 + 0.02 * sin(j * 3.3)) + 0.07 * sin(j * 0.21))
-		var p := (v2(x, w) - c).rotated(-(th + side * 0.22))
-		for q: Array in [[0.075, 0.115, 0.070, 0.036], [-0.110, 0.062, 0.050, 0.044]]:      # the ball, the heel
-			var r := v2((p.x - float(q[0])) / float(q[1]), p.y / float(q[2])).length()
-			d += -float(q[3]) * (1.0 - smoothstep(0.55, 1.05, r)) + 0.009 * exp(-pow((r - 1.32) / 0.20, 2.0))
-	for q: Array in [[44.72, -4.02], [44.72, -3.06], [45.5, -4.02], [45.5, -3.06]]:      # and here a chair was set down
-		var r := maxf(absf(x - float(q[0])), absf(w - float(q[1]))) / 0.060
-		d += -0.045 * (1.0 - smoothstep(0.80, 1.05, r)) + 0.008 * exp(-pow((r - 1.35) / 0.2, 2.0))
-	return d
+## a thing that has been set down in wet clay: what it stood on (seen from above, x the way it points), and the edge it has pushed up round itself. Drawn on the whole ground:
+## its floor is the ground, its brim a finger high, steep within and shallow without
+static func _dent(k: Cd, line: PackedVector2Array, at: Transform3D, seed_: int, high := 0.015, wide := 0.052) -> void:
+	var rng := RandomNumberGenerator.new()
+	rng.seed = seed_
+	var n := line.size()
+	var out := PackedVector2Array()
+	for j in n:
+		var d := (line[(j + 1) % n] - line[(j + n - 1) % n]).normalized()
+		out.append(v2(d.y, -d.x))
+	if Cd.area2(line) < 0.0:
+		for j in n:
+			out[j] = -out[j]
+	var up := PackedFloat32Array()
+	var far := PackedFloat32Array()
+	var a := rng.randf() * TAU
+	for j in n:
+		var t := TAU * j / n
+		up.append(high * (0.72 + 0.28 * sin(t * 2.0 + a) + rng.randf_range(-0.16, 0.16)))
+		far.append(wide * (1.0 + 0.30 * sin(t * 3.0 + a * 2.0) + rng.randf_range(-0.12, 0.12)))
+	# [how far out, how high, the way it faces: out, up]
+	var rings: Array = [[-0.004, 0.0, -0.75, 0.65], [0.006, 0.80, -0.70, 0.72], [0.012, 1.0, 0.0, 1.0], [0.026, 0.80, 0.42, 0.90], [0.55, 0.22, 0.20, 0.98], [1.0, 0.0, 0.06, 1.0]]
+	k.push(at)
+	var b: Variant = k.buf("trod")
+	var base: int = b.v.size()
+	for q: Array in rings:
+		for j in n:
+			var r := float(q[0]) * (1.0 if float(q[0]) < 0.05 else far[j])
+			var p := line[j] + out[j] * r
+			b.v.append(k.xf * Vector3(p.x, up[j] * float(q[1]) + 0.0012, p.y))
+			b.n.append((k.xf.basis * Vector3(out[j].x * float(q[2]), float(q[3]), out[j].y * float(q[2]))).normalized())
+			b.t.append_array(PackedFloat32Array([1, 0, 0, 1]))
+			var w: Vector3 = k.xf * Vector3(p.x, 0, p.y)
+			b.u.append(v2(w.x, w.z))
+	for i in rings.size() - 1:
+		for j in n:
+			var p0 := base + i * n + j
+			var p1 := base + i * n + (j + 1) % n
+			for t: Array in [[p0, p1, p0 + n], [p1, p1 + n, p0 + n]]:
+				var A: Vector3 = b.v[t[0]]
+				if (b.v[t[1]] - A).cross(b.v[t[2]] - A).y > 0.0:      # (front faces run clockwise)
+					b.i.append_array(PackedInt32Array([t[0], t[2], t[1]]))
+				else:
+					b.i.append_array(PackedInt32Array([t[0], t[1], t[2]]))
+	k.flat("trod.d", line, 0.0022)
+	k.pop()
 
 
+## where he went while the clay was wet: seventy-eight steps, and then a chair was brought. The boot of a man who has been let out three times
 static func _prints(z: Node3D) -> void:
 	var k: Cd = z.k
-	const C := 0.05
-	var b: Variant = k.buf("trod")
-	var nx := int(45.0 / C)
-	var nz := int(1.2 / C)
-	var base: int = b.v.size()
-	for j in nz + 1:
-		for i in nx + 1:
-			var x := 0.9 + i * C
-			var w := way(x) - 0.60 + j * C
-			var edge := minf(minf(i, nx - i), minf(j, nz - j)) * C
-			var f := smoothstep(0.0, 0.10, edge)
-			var y := trod(x, w) * f - 0.010 * (1.0 - smoothstep(0.02, 0.09, edge))
-			var n := Vector3((trod(x - 0.02, w) - trod(x + 0.02, w)) * f, 0.04, (trod(x, w - 0.02) - trod(x, w + 0.02)) * f).normalized()
-			b.v.append(k.xf * Vector3(x, y, w))
-			b.n.append((k.xf.basis * n).normalized())
-			b.t.append_array(PackedFloat32Array([1, 0, 0, 1]))
-			b.u.append(v2(x, w))
-	for j in nz:
-		for i in nx:
-			var a := base + j * (nx + 1) + i
-			b.i.append_array(PackedInt32Array([a, a + 1, a + nx + 1, a + 1, a + nx + 2, a + nx + 1]))
+	var sole := PackedVector2Array([v2(-0.168, 0.004), v2(-0.158, 0.034), v2(-0.128, 0.052), v2(-0.086, 0.052), v2(-0.040, 0.047), v2(0.010, 0.053), v2(0.056, 0.067), v2(0.102, 0.073), v2(0.143, 0.063), v2(0.174, 0.038), v2(0.186, 0.004),
+		v2(0.176, -0.029), v2(0.147, -0.052), v2(0.104, -0.060), v2(0.056, -0.050), v2(0.010, -0.033), v2(-0.040, -0.029), v2(-0.086, -0.040), v2(-0.128, -0.044), v2(-0.158, -0.028)])
+	var other := PackedVector2Array()
+	for j in range(sole.size() - 1, -1, -1):
+		other.append(v2(sole[j].x, -sole[j].y))
+	for j in 78:
+		var side := 1.0 if j % 2 == 0 else -1.0
+		var x := 1.2 + 0.56 * j
+		var th := atan2(way(x + 0.2) - way(x - 0.2), 0.4) + side * (0.20 + 0.05 * sin(j * 1.9))
+		var c := v2(x + 0.03 * sin(j * 5.1), way(x) + side * (0.165 + 0.02 * sin(j * 3.3)) + 0.07 * sin(j * 0.21))
+		_dent(k, sole if side > 0.0 else other, Transform3D(Basis(Vector3.UP, -th), Vector3(c.x, 0.0, c.y)), 100 + j)
+	var foot := PackedVector2Array()
+	for j in 12:
+		var d := Vector2.from_angle(TAU * j / 12.0)
+		foot.append(d * 0.034 / maxf(absf(d.x), absf(d.y)) * (0.90 if j % 3 == 0 else 0.97))
+	for q: Array in [[44.72, -4.02], [44.72, -3.06], [45.5, -4.02], [45.5, -3.06]]:
+		_dent(k, foot, Transform3D(Basis(Vector3.UP, 0.1), Vector3(q[0], 0.0, q[1])), 900 + int(float(q[0]) * 7.0 + float(q[1]) * 11.0), 0.019, 0.045)
 	z.thing({"id": "upper.prints", "p": Vector3(3.4, 0.1, -3.5), "kind": "look", "reach": 3.0})
 	z.thing({"id": "upper.chair", "p": Vector3(45.1, 0.1, -3.5), "kind": "look", "reach": 2.6})
 
@@ -203,6 +261,59 @@ static func age(j: int) -> float:
 
 static func tall(j: int) -> float:
 	return 14.6 * (1.0 - exp(-age(j) / 52.0))
+
+
+## the line the spade went: seven cuts to a side, none of them quite where the last one was
+static func _dug() -> PackedVector2Array:
+	var l := PackedVector2Array()
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 17
+	var c := [v2(-0.7, -0.7), v2(0.7, -0.7), v2(0.7, 0.7), v2(-0.7, 0.7)]
+	for i in 4:
+		var a: Vector2 = c[i]
+		var b: Vector2 = c[(i + 1) % 4]
+		var out := v2((b - a).y, -(b - a).x).normalized()
+		for j in 7:
+			l.append(v2(HOLE, ROW) + a.lerp(b, j / 7.0) + (out * rng.randf_range(-0.014, 0.014) if j > 0 else Vector2.ZERO))
+	return l
+
+
+## moss in cushions: where nobody goes it does not lie, it grows
+static func _moss(z: Node3D) -> void:
+	var k: Cd = z.k
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 616
+	for t in 3:
+		for key: String in ["moss.d", "moss.k", "moss.o"]:
+			var p := k.piece("moss%d%s" % [t, key.right(1)], 70.0)
+			var R: float = [0.42, 0.66, 0.95][t]
+			var H: float = [0.085, 0.115, 0.125][t]
+			var rows: Array = []
+			for i in 8:
+				var u := i / 7.0
+				var row := PackedVector3Array()
+				for j in 25:
+					var a := TAU * j / 24.0
+					var r := R * u * (1.0 + 0.13 * sin(a * 2.0 + t) + 0.08 * sin(a * 5.0 + t * 2.0))
+					var h := H * pow(maxf(1.0 - u * u, 0.0), 0.62) * (1.0 + 0.16 * sin(a * 3.0 + u * 5.0 + t) + 0.10 * sin(a * 7.0 - u * 9.0))
+					row.append(Vector3(cos(a) * r, h - 0.022, sin(a) * r))
+				rows.append(row)
+			p.sheet(key, rows, false, 1.0)
+	var put := func(at: Vector2, s: float) -> void:
+		if at.x > WEST - 0.5 and at.x < EAST + 0.5 or absf(at.x) > END - 0.6 or at.y < S + 0.5 or at.y > BACK - 0.4:
+			return
+		if at.distance_to(v2(HOLE, ROW)) < 1.9 or at.distance_to(v2(HOLE + 0.35, ROW + 3.0)) < 2.6 or absf(at.y - ROW) < 0.7 and at.x > 53.0:
+			return
+		var u := rng.randf()
+		k.put("moss%d%s" % [rng.randi() % 3, "d" if u < 0.45 else ("k" if u < 0.78 else "o")], Transform3D(Basis(Vector3.UP, rng.randf() * TAU).scaled(Vector3.ONE * s), Vector3(at.x, BANK, at.y)))
+	for j in 16:      # round the feet of the trees, outside of where the needles lie
+		var h := tall(j)
+		for i in 7:
+			var a := rng.randf() * TAU
+			put.call(v2(TREES[j], ROW) + Vector2.from_angle(a) * (0.75 + h * 0.10 + rng.randf() * 1.7), rng.randf_range(0.6, 1.15))
+	for i in 210:     # ... along the water, and in the wall's shade
+		var at := v2(rng.randf_range(-END, END), S + 0.55 + absf(rng.randfn(0.0, 1.5)) if i % 5 < 3 else BACK - 0.5 - absf(rng.randfn(0.0, 1.6)))
+		put.call(at, rng.randf_range(0.5, 1.25))
 
 
 static func _cypresses(z: Node3D) -> void:
@@ -224,18 +335,22 @@ static func _cypresses(z: Node3D) -> void:
 		k.put("cypressfall", Transform3D(Basis(Vector3.UP, rng.randf() * TAU).scaled(Vector3(0.5 + h * 0.10, 1, 0.5 + h * 0.10)), at))
 		k.sol_cyl(at, 0.16 + 0.02 * h, 2.4)
 	z.thing({"id": "upper.trees", "p": Vector3(-20.0, 2.4, ROW), "kind": "look", "reach": 14.0})
-	# the place that is ready: four stones round it, and it is swept
+	# the place that is ready. It was cut with a spade, along a line, and nothing has been put round it
 	var x := HOLE
-	k.push(Transform3D(Basis.IDENTITY, Vector3(x, BANK, ROW)))
-	for q: Array in [[-0.92, -0.92, 0.92, -0.70], [-0.92, 0.70, 0.92, 0.92], [-0.92, -0.70, -0.70, 0.70], [0.70, -0.70, 0.92, 0.70]]:
-		k.bx("cu.#8b8475", q[0], -0.10, q[1], q[2], 0.07, q[3], 0.012, "b")
-	for q: Array in [[Vector3(-0.7, 0, -0.7), Vector3(0.7, 0, -0.7), Vector3(0, 0, 1)], [Vector3(0.7, 0, 0.7), Vector3(-0.7, 0, 0.7), Vector3(0, 0, -1)], [Vector3(-0.7, 0, 0.7), Vector3(-0.7, 0, -0.7), Vector3(1, 0, 0)], [Vector3(0.7, 0, -0.7), Vector3(0.7, 0, 0.7), Vector3(-1, 0, 0)]]:
-		var a: Vector3 = q[0]
-		var b: Vector3 = q[1]
-		k.quad("soil", a + Vector3(0, -1.25, 0), b + Vector3(0, -1.25, 0), b, a, q[2])
-	k.flat("soil", Cd.rect2(-0.7, -0.7, 0.7, 0.7), -1.25)
-	k.sol_box(-0.72, 0.0, -0.72, 0.72, 0.30, 0.72)
-	k.pop()
+	var line := _dug()
+	var n := line.size()
+	for j in n:
+		var a := Vector3(line[j].x, BANK, line[j].y)
+		var b := Vector3(line[(j + 1) % n].x, BANK, line[(j + 1) % n].y)
+		var m := Vector3(x, BANK, ROW) - (a + b) * 0.5
+		var d := (b - a).normalized()
+		var nn := Vector3(-d.z, 0, d.x)
+		if nn.dot(m) < 0.0:
+			nn = -nn
+		for q: Array in [["moss.k", 0.0, 0.035], ["soil", 0.035, 0.55], ["pt.#1b130d", 0.55, 0.95], ["pt.#0c0805", 0.95, 1.42]]:      # (the light does not get down to the bottom of it)
+			k.quad(q[0], a - Vector3(0, q[2], 0), b - Vector3(0, q[2], 0), b - Vector3(0, q[1], 0), a - Vector3(0, q[1], 0), nn)
+	k.flat("pt.#080504", line, BANK - 1.42)
+	k.sol_box(x - 0.72, BANK, ROW - 0.72, x + 0.72, BANK + 0.30, ROW + 0.72)
 	# what came out of it lies beside it, black, and a cloth over the half of it, so that it does not blow about; the moss has been set aside in squares, to be put back
 	var heap := func(px: float, pz: float) -> float:
 		var q := v2(px / (1.55 + 0.10 * sin(pz * 5.0)), pz / (1.10 + 0.08 * sin(px * 6.0)))
@@ -269,7 +384,7 @@ static func _cypresses(z: Node3D) -> void:
 		for i in int(q[2]):
 			var at := Vector3(x - 1.55 - float(q[0]) + 0.02 * sin(i * 3.0), BANK + 0.085 * i, ROW + 2.6 + float(q[1]) + 0.02 * cos(i * 5.0))
 			k.bx("soil", at.x - 0.18, at.y, at.z - 0.18, at.x + 0.18, at.y + 0.070, at.z + 0.18, 0.012, "b")
-			k.bx("moss.d", at.x - 0.182, at.y + 0.060, at.z - 0.182, at.x + 0.182, at.y + 0.084, at.z + 0.182, 0.012, "b")
+			k.bx("moss.o", at.x - 0.182, at.y + 0.060, at.z - 0.182, at.x + 0.182, at.y + 0.084, at.z + 0.182, 0.012, "b")
 	k.sol_box(x - 2.2, BANK, ROW + 2.4, x - 1.35, BANK + 0.35, ROW + 3.25)
 	# the gardener's line, from the last of them to the middle of the place: a red one. He was given the end of it
 	for q: Array in [[52.4 + 1.25, 0.0], [x + 1.25, 0.0]]:
@@ -295,8 +410,8 @@ static func _blue(z: Node3D) -> void:
 	var k: Cd = z.k
 	var G = z.grow()
 	for q: Array in [[-END + 0.2, -2.6], [2.6, 6.4], [11.6, END - 0.2]]:
-		G.bed(["flag", "lupin", "flag", "flaxb", "lupin", "indigo"], Cd.rect2(q[0], -6.70, q[1], -5.95), 0.02, 0.40, {"drift": 3.4, "s": 0.95})
-		G.bed(["iris", "flaxb", "iris", "lupin", "iris"], Cd.rect2(q[0], -5.98, q[1], -5.44), 0.02, 0.34, {"drift": 2.6, "s": 0.62})
+		G.bed(BLUE_BACK, Cd.rect2(q[0], -6.70, q[1], -5.95), 0.02, 0.36, {"drift": 2.2, "s": 0.92})
+		G.bed(BLUE_FRONT, Cd.rect2(q[0], -5.98, q[1], -5.44), 0.02, 0.26, {"drift": 1.7, "s": 0.66})
 	# the dose, on a pin before every plant: so many beads, so many drops. The last has one, and it is red
 	for j in 29:
 		var x := lerpf(-END + 2.0, END - 2.0, j / 28.0)
@@ -360,7 +475,7 @@ static func _orders(z: Node3D) -> void:
 			var x := -0.262 + 0.036 * j
 			if i == 9 and j == 9:
 				x = 0.262
-			k.ball("pt.#b5a98e", Vector3(x, y, 0), 0.0170, 9, 0.86)
+			k.ball(["wd.#5d4a33", "wd.#4c3c2b", "wd.#6c573c"][(i * 7 + j * 3) % 3], Vector3(x, y, 0), 0.0170, 9, 0.86)
 	k.pop()
 	k.sol_box(-0.3, 0, -0.15, 0.3, 1.4, 0.15)
 	k.pop()

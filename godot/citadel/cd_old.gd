@@ -249,7 +249,7 @@ static func wall(z: Node3D, a: Vector2, b: Vector2, c: Vector2, top: float, ops:
 			var y: float = op["y"]
 			k.put(flame(k), Transform3D(Basis(Vector3.UP, s * 3.0), Vector3(s, y + 0.004, -0.10)))
 			k.put(Parts.soot(k, false, 0.62), Transform3D(Basis.IDENTITY, Vector3(s, y + float(op["h"]) + 0.16, float(o.get("deep", 0.05)) * 1.5 + 0.012)))
-			z.omni(fr * Vector3(s, y + 0.20, 0.42), WARM, o.get("e", 1.5), o.get("reach", 9.0), {"nogi": o.get("nogi", true), "spec": 0.4, "fog": 0.8, "flick": 0.3, "size": 0.02}.merged(o.get("lamps", {}), true))
+			z.omni(fr * Vector3(s, y + 0.20, 0.42), o.get("col", WARM), o.get("e", 1.5), o.get("reach", 9.0), {"nogi": o.get("nogi", true), "spec": 0.4, "fog": 0.8, "flick": 0.3, "size": 0.02}.merged(o.get("lamps", {}), true))
 	k.walls_solid(L, 0.0, top, ops, o.get("t", 0.4))
 	k.pop()
 	Rooms._shade(z, L, maxf(top, float(o.get("lid", 0.0))), fr, ops)

@@ -16,6 +16,7 @@ const MID := Rect2(-400, -420, 800, 940)
 const FORE := Rect2(-32, -35, 64, 44)        # under the great stairs there is no need of ground
 const WALLS := Rect2(-206, 0, 412, 242)
 const GATE := Rect2(168, 240, 12, 8)          # nor under the Gate of Loads, whose floor lies lower (cd_z_yard.gd draws it)
+const TOWER := Rect2(-8, 240, 20, 8)          # nor under the Water Tower's gate (cd_shell_tower.gd draws what lies before it)
 const ALPH := [[315, 476], [292, 276], [268, 86], [252, -39], [232, -199], [208, -319], [195, -428]]
 
 
@@ -51,7 +52,7 @@ static func build(z: Node3D) -> void:
 	var col := func(x: float, zz: float) -> Color: return Color(0.0, Town.lived(lived, x, zz), 0.0)
 	var fine_: Callable = func(x: float, zz: float) -> Vector3: return _cliff(x, zz)
 	add(z, "Bluff", Ground.patch(FINE.position.x, FINE.position.y, FINE.end.x, FINE.end.y, 1.0, [FORE, WALLS], fine_, col), stuff())
-	add(z, "Slopes", Ground.patch(MID.position.x, MID.position.y, MID.end.x, MID.end.y, 4.0, [FINE.grow(-8.0), WALLS, GATE], func(x: float, zz: float) -> Vector3:
+	add(z, "Slopes", Ground.patch(MID.position.x, MID.position.y, MID.end.x, MID.end.y, 4.0, [FINE.grow(-8.0), WALLS, GATE, TOWER], func(x: float, zz: float) -> Vector3:
 		return Vector3(x, Ground.town(x, zz) - (1.2 if FINE.grow(-0.5).has_point(v2(x, zz)) else 0.0), zz), col), stuff())
 	add(z, "Hills", Ground.patch(-1600, -2004, 1600, 1196, 16.0, [MID.grow(-24.0)], func(x: float, zz: float) -> Vector3:
 		return Vector3(x, Ground.far(x, zz) - (3.5 if MID.grow(-1.0).has_point(v2(x, zz)) else 0.0), zz), col), stuff())
@@ -114,7 +115,7 @@ static func _solid(z: Node3D) -> void:
 		for i in nx:
 			var x := MID.position.x + i * 4.0
 			var zz := MID.position.y + j * 4.0
-			h[j * nx + i] = (-60.0 if WALLS.grow(-1.0).has_point(v2(x, zz)) or FORE.has_point(v2(x, zz)) else -1.0 if GATE.grow(-1.0).has_point(v2(x, zz)) else Ground.town(x, zz)) / 4.0
+			h[j * nx + i] = (-60.0 if WALLS.grow(-1.0).has_point(v2(x, zz)) or FORE.has_point(v2(x, zz)) else -1.0 if GATE.grow(-1.0).has_point(v2(x, zz)) or TOWER.grow(-1.0).has_point(v2(x, zz)) else Ground.town(x, zz)) / 4.0
 	var sh := HeightMapShape3D.new()
 	sh.map_width = nx
 	sh.map_depth = nz

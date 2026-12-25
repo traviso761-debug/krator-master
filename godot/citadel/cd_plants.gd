@@ -72,7 +72,7 @@ const CARDS := {
 	"greens": ["card.crop.greens", 3, "tuft", 0.42, 0.46, 3, {}], "melon": ["card.crop.melon", 3, "tuft", 0.40, 0.66, 2, {}], "grain": ["card.crop.grainhead", 3, "tuft", 1.00, 0.70, 3, {}],
 	"beans": ["card.crop.bean", 3, "tuft", 1.90, 0.72, 3, {}], "tea": ["card.crop.tea", 3, "tuft", 0.62, 0.62, 4, {}], "dande": ["card.crop.rosette", 3, "tuft", 0.26, 0.30, 2, {}],
 	"clover": ["card.crop.clover", 3, "tuft", 0.17, 0.24, 2, {}], "turf": ["card.turf.native", 3, "tuft", 0.20, 0.28, 2, {"tint": Vector3(0.80, 1.05, 0.55), "tint2": Vector3(1.0, 1.15, 0.62)}],
-	"tussock": ["card.slotgrass", 3, "tuft", 0.55, 0.60, 3, {}], "mondo": ["card.slotgrass", 3, "tuft", 0.24, 0.34, 3, {"tint": Vector3(0.10, 0.07, 0.12), "tint2": Vector3(0.20, 0.13, 0.22)}],
+	"tussock": ["card.slotgrass", 3, "tuft", 0.55, 0.60, 3, {}], "bent": ["card.slotgrass", 3, "tuft", 0.36, 0.40, 3, {"tint": Vector3(0.20, 0.23, 0.08), "tint2": Vector3(0.42, 0.37, 0.15)}], "mondo": ["card.slotgrass", 3, "tuft", 0.24, 0.34, 3, {"tint": Vector3(0.10, 0.07, 0.12), "tint2": Vector3(0.20, 0.13, 0.22)}],
 	"lash": ["card.ichu", 3, "tuft", 0.95, 0.62, 3, {"tint": Vector3(0.035, 0.030, 0.045), "tint2": Vector3(0.10, 0.07, 0.13)}],
 	"quin": ["card.crop.plume", 3, "tuft", 1.30, 0.86, 3, {}], "quin.cr": ["card.crop.plume", 3, "tuft", 1.30, 0.86, 3, {"tint": Vector3(0.82, 0.05, 0.08), "tint2": Vector3(1.05, 0.15, 0.14)}],
 	"quin.sf": ["card.crop.plume", 3, "tuft", 1.30, 0.86, 3, {"tint": Vector3(1.02, 0.33, 0.04), "tint2": Vector3(1.12, 0.52, 0.10)}], "quin.go": ["card.crop.plume", 3, "tuft", 1.30, 0.86, 3, {"tint": Vector3(1.00, 0.68, 0.06), "tint2": Vector3(1.12, 0.88, 0.18)}],

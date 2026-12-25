@@ -24,6 +24,7 @@ const LIME := "lime.w"
 const WOOD := "wd.#6b5f4c"
 const DAY := Color(0.86, 0.92, 1.0)
 const WARM := Color(1.0, 0.78, 0.50)
+const TALLOW := Color(1.0, 0.87, 0.68)
 const HUE := {"crimson": "cr", "gold": "go", "saffron": "sf", "green": "gr", "turquoise": "tq", "blue": "bl", "violet": "vi", "white": "wh"}
 
 const SPRING := 3.4               # the gate's vault
@@ -60,7 +61,7 @@ static func build(z: Node3D) -> void:
 	_steps(z)
 	var organ: Node3D = z.apart("Organ", func() -> void: _organ(z))
 	_basin(z)
-	var deep: Node3D = z.apart("Deep", func() -> void: (z.k as Cd).lathe("void", PackedVector2Array([v2(A + 0.5, LEVEL - 5.0), v2(A + 0.5, LEVEL - 0.1)]), 32, 0.0, TAU, true))      # (behind the drowned doors)
+	var deep: Node3D = z.apart("Deep", func() -> void: _drowned(z))
 	var st := {"up": -1}
 	z.tick(func(_dt: float) -> void:
 		var cam: Camera3D = z.host.get("cam") if z.host != null else null
@@ -76,10 +77,10 @@ static func build(z: Node3D) -> void:
 		for n: Node in z.get_children():
 			if n.has_meta("room") and n.has_node("Under"):
 				(n.get_node("Under") as Node3D).visible = up == 1)
-	z.bounce(Vector3(0.0, 3.8, 0.8), Vector3(10.4, 8.6, 17.4), {"sub": 1, "interior": true, "energy": 1.0, "prop": 0.6})
-	z.bounce(Vector3(9.0, 6.0, 0.0), Vector3(8.0, 13.2, 14.4), {"sub": 1, "interior": true, "energy": 1.0, "prop": 0.6})
-	z.bounce(Vector3(0.0, 13.0, 0.0), Vector3(19.4, 7.0, 14.4), {"sub": 1, "interior": true, "energy": 1.0, "prop": 0.65})
-	z.bounce(Vector3(0.0, 23.6, 0.0), Vector3(19.4, 11.6, 14.4), {"sub": 1, "interior": true, "energy": 1.0, "prop": 0.75})
+	z.bounce(Vector3(0.0, 3.8, 0.8), Vector3(10.4, 8.6, 17.4), {"sub": 1, "interior": true, "energy": 0.85, "prop": 0.5})
+	z.bounce(Vector3(9.0, 6.0, 0.0), Vector3(8.0, 13.2, 14.4), {"sub": 1, "interior": true, "energy": 0.85, "prop": 0.5})
+	z.bounce(Vector3(0.0, 13.0, 0.0), Vector3(19.4, 7.0, 14.4), {"sub": 1, "interior": true, "energy": 0.8, "prop": 0.55})
+	# (the basin has no light box: its shell is a finger thick there, and the two small rooms behind it shone through in patches)
 	z.set_meta("start", [Vector3(9.0, 3.35, -6.2), 180.0])
 
 
@@ -249,7 +250,7 @@ static func _steps(z: Node3D) -> void:
 			ops.append_array(lit)
 		if j == 2:
 			ops.append(Old.lamp(5.4, 1.55))
-		var fr: Transform3D = Old.wall(z, a, b, r["c"], H, ops, {"seed": 721 + j, "lid": 12.9, "old": 2.35, "e": 1.6, "reach": 9.0, "lamps": Sets.EVE.merged({"by": 0.22}, true)})
+		var fr: Transform3D = Old.wall(z, a, b, r["c"], H, ops, {"seed": 721 + j, "lid": 12.9, "old": 2.35, "e": 1.6, "reach": 9.0, "col": TALLOW, "lamps": Sets.EVE.merged({"by": 0.22}, true)})
 		for op: Dictionary in lit:
 			Old.embrasure(z, fr, op, 0.55, [DAY, 2.4, 12.0, 1.2])
 	# down from the garden: broad and low, for eight and what they carry
@@ -348,7 +349,7 @@ static func _organ(z: Node3D) -> void:
 	for q: Array in [[-5.8, -3.4], [5.0, -1.6], [-5.8, 3.4], [4.8, 3.0]]:
 		k.put(Stores._lantern(k), Transform3D(Basis.IDENTITY, Vector3(q[0], 13.1, q[1])))
 		k.tube("iron", PackedVector3Array([Vector3(q[0], 13.1, q[1]), Vector3(q[0], TOP1, q[1])]), 0.005, 5)
-		z.omni(Vector3(q[0], 12.8, q[1]), WARM, 1.5, 10.0, {"role": "eve", "by": 0.12, "spec": 0.4, "fog": 0.5, "size": 0.05})
+		z.omni(Vector3(q[0], 12.8, q[1]), TALLOW, 1.0, 7.5, {"role": "eve", "by": 0.12, "spec": 0.4, "fog": 0.5, "size": 0.05})
 	z.probe(Vector3(0.0, 13.0, 0.0), Vector3(18.4, 6.4, 13.2), {"box": true, "interior": true, "off": Vector3(-1.2, -1.2, 3.4), "ambc": Color(0.80, 0.78, 0.72), "ambe": 0.10})
 
 
@@ -368,7 +369,7 @@ static func _pipe(k: Cd, j: int, l: float, r: float) -> String:
 		var ry := float(q[1]) if float(q[1]) > 0.0 else lerpf(0.018, r, y / FT)
 		var zmax := lerpf(minf(cutz, ry), ry, float(q[2]))
 		var row := PackedVector3Array()
-		for i in 20:
+		for i in 21:
 			var a := TAU * i / 20.0
 			row.append(Vector3(sin(a) * ry, y, minf(cos(a) * ry, zmax)))
 		rows.append(row)
@@ -627,13 +628,13 @@ static func _basin(z: Node3D) -> void:
 		var y := lerpf(F2 - 0.02, DOOR, i / 8.0)
 		low.append(v2(egg(y), y))
 	for q: Array in [[GAP, PI - GAP], [PI + GAP, TAU - GAP]]:
-		k.lathe("ta.#b5af9f.m", low, 60, q[0], q[1], true)      # (it has stood as high as the doors' heads, once: up to there the lime has a shade of its own)
+		k.lathe("egg.l", low, 60, q[0], q[1], true)      # (it has stood as high as the doors' heads, once: up to there the lime has a shade of its own)
 	var high := PackedVector2Array()
 	var end := LEVEL + B * sqrt(1.0 - pow(EYE / A, 2.0))
 	for i in 31:
 		var t := lerpf(asin((DOOR - LEVEL) / B), asin((end - LEVEL) / B), i / 30.0)
 		high.append(v2(A * cos(t), LEVEL + B * sin(t)))
-	k.lathe("ta.wh.m", high, 120, 0.0, TAU, true)
+	k.lathe("egg", high, 120, 0.0, TAU, true)
 	k.lathe(LIME, PackedVector2Array([v2(EYE, end), v2(EYE, end + COLLAR)]), 48, 0.0, TAU, true)
 	k.lathe("bron", PackedVector2Array([v2(EYE + 0.02, end - 0.035), v2(EYE - 0.03, end - 0.03), v2(EYE - 0.03, end + 0.05), v2(EYE + 0.01, end + 0.06)]), 48, 0.0, TAU, true)
 	# noon: a wire let into the lime from the ledge up to the eye. By how high on it the light stands the Keeper knows the day
@@ -652,7 +653,7 @@ static func _basin(z: Node3D) -> void:
 		var ro := egg(F2) + 0.05
 		k.flat("old.h", PackedVector2Array([p0 * LIP, p1 * LIP, p1 * ro, p0 * ro]), F2)
 	k.lathe("old.h", PackedVector2Array([v2(LIP, F2 - 0.10), v2(LIP, F2)]), seg, 0.0, TAU, true)
-	k.lathe("ta.wh.m", PackedVector2Array([v2(LIP + 0.06, LEVEL - 0.02), v2(LIP + 0.06, F2 - 0.10)]), seg, 0.0, TAU, true)
+	k.lathe("egg.l", PackedVector2Array([v2(LIP + 0.06, LEVEL - 0.02), v2(LIP + 0.06, F2 - 0.10)]), seg, 0.0, TAU, true)
 	k.lathe("old.h", PackedVector2Array([v2(LIP, F2 - 0.10), v2(LIP + 0.08, F2 - 0.10)]), seg)
 	# a rail at the height of a knee
 	var ring := PackedVector3Array()
@@ -676,29 +677,31 @@ static func _basin(z: Node3D) -> void:
 	for s: float in [-1.0, 1.0]:
 		var p := Vector3(s * 5.72, F2, 1.55)
 		k.put(Old.flame(k), Transform3D(Basis.IDENTITY, p))
-		z.lamp_under(z.omni(p + Vector3(-s * 0.10, 0.24, 0), WARM, 1.25, 11.0, {"role": "eve", "by": 0.0, "spec": 0.5, "fog": 0.4, "flick": 0.25, "size": 0.02, "nogi": true, "name": "Ledge%d" % int(s + 1)}), LEVEL, FAR_BIT)
-	z.k = own
-	k = own
-	# the doorways, through the thickness of it
+		z.lamp_under(z.omni(p + Vector3(-s * 0.10, 0.24, 0), TALLOW, 1.15, 11.0, {"role": "eve", "by": 0.0, "spec": 0.5, "fog": 0.4, "flick": 0.25, "size": 0.02, "nogi": true, "name": "Ledge%d" % int(s + 1)}), LEVEL, FAR_BIT)
+	# the doorways, through the thickness of it: they too are seen in the water
 	for s: float in [-1.0, 1.0]:
 		for t: float in [-1.0, 1.0]:
 			var rows: Array = []
 			for i in 9:
 				var y := lerpf(F2, DOOR, i / 8.0)
 				rows.append(PackedVector3Array([Vector3(s * egg(y) * cos(GAP), y, t * egg(y) * sin(GAP)), Vector3(s * IN, y, t * 1.12)]))
-			k.sheet(LIME, rows, false, s * t)
+			k.sheet("egg.l", rows, false, s * t)
 		var arc := PackedVector2Array()
 		for i in 9:
 			var a := lerpf(-GAP, GAP, i / 8.0)
 			arc.append(v2(s * egg(DOOR) * cos(a), egg(DOOR) * sin(a)))
 		arc.append(v2(s * IN, 1.12))
 		arc.append(v2(s * IN, -1.12))
-		k.flat(LIME, arc, DOOR, false)
+		k.flat("egg.l", arc, DOOR, false)
+	z.k = own
+	k = own
+	for s: float in [-1.0, 1.0]:
 		k.flat("old.h", PackedVector2Array([v2(s * 6.05, -1.13), v2(s * 6.05, 1.13), v2(s * IN, 1.13), v2(s * IN, -1.13)]), F2 + 0.002)
 		k.sol_floor(PackedVector2Array([v2(s * 6.05, -1.13), v2(s * 6.05, 1.13), v2(s * IN, 1.13), v2(s * IN, -1.13)]), F2, 0.4)
 	# the water, and what closes it below
 	var pool := Cd.ring(seg, LIP + 0.06)
-	k.flat("wa.still", pool, LEVEL)
+	k.flat("wa.eye", pool, LEVEL)
+	_adrift(z)
 	# what one walks on, what one walks against
 	for i in 24:
 		var a0 := TAU * i / 24.0
@@ -716,15 +719,60 @@ static func _basin(z: Node3D) -> void:
 	k.sol_floor(Cd.ring(12, LIP), LEVEL - 1.2)
 	# light: the sky through the eye; the sun, a round of it, going about the wall
 	var down := Transform3D(Basis(Vector3.RIGHT, PI * 0.5), Vector3(0, end + COLLAR, 0))
-	z.lamp_under(z.area(Vector3(0, end - 0.1, 0), Vector3(0, -1, 0), 2.0, 2.0, DAY, 1.7, 24.0, {"role": "day", "gi": 1.3, "fog": 0.6, "spec": 0.4, "att": 1.0, "name": "Sky"}), LEVEL, FAR_BIT)
-	z.lamp_under(z.area(Vector3(0, LEVEL + 0.12, 0), Vector3(0, 1, 0), 8.0, 8.0, DAY, 0.030, 15.0, {"role": "day", "gi": 0.6, "fog": 0.0, "spec": 0.0, "name": "OffTheWater"}), LEVEL, FAR_BIT)
-	z.glass_sun("Eye", down, EYE * 2.0, EYE * 2.0, "gl_open", 26.0, Vector3(-6.1, LEVEL + 0.4, -6.1), Vector3(6.1, end + 0.4, 6.1), {"k": 0.0010, "round": true, "back": 0.7, "back_r": 13.0, "floor": F2, "mean": Color(1.0, 0.94, 0.84), "sat": 1.0})
+	z.lamp_under(z.area(Vector3(0, end - 0.1, 0), Vector3(0, -1, 0), 2.0, 2.0, DAY, 1.5, 24.0, {"role": "day", "gi": 1.3, "fog": 0.6, "spec": 0.4, "att": 1.0, "name": "Sky"}), LEVEL, FAR_BIT)
+	z.lamp_under(z.area(Vector3(0, LEVEL + 0.12, 0), Vector3(0, 1, 0), 8.0, 8.0, DAY, 0.085, 15.0, {"role": "day", "gi": 0.6, "fog": 0.0, "spec": 0.0, "name": "OffTheWater"}), LEVEL, FAR_BIT)
+	z.glass_sun("Eye", down, EYE * 2.0, EYE * 2.0, "gl_open", 115.0, Vector3(-6.1, LEVEL + 0.4, -6.1), Vector3(6.1, end + 0.4, 6.1), {"k": 0.0010, "round": true, "back": 2.0, "back_r": 13.0, "floor": F2, "mean": Color(1.0, 0.94, 0.84), "sat": 1.0})
 	_under_sun(z)
-	z.probe(Vector3(0.0, 23.6, 0.0), Vector3(12.6, 11.6, 12.6), {"box": false, "interior": true, "off": Vector3(0, -2.0, 0), "ambc": Color(0.84, 0.87, 0.90), "ambe": 0.10, "far": 16.0})
+	z.probe(Vector3(0.0, 23.6, 0.0), Vector3(12.6, 11.6, 12.6), {"box": false, "interior": true, "off": Vector3(0, -2.0, 0), "ambc": Color(0.84, 0.87, 0.90), "ambe": 0.20, "far": 16.0})
 	z.thing({"id": "tower.basin", "p": Vector3(5.2, LEVEL, 0.0), "kind": "look", "reach": 3.2})
 	z.thing({"id": "tower.noon", "p": Vector3(0.0, F2 + 1.5, 5.9), "kind": "look", "reach": 3.0})
 	z.thing({"id": "tower.rods", "p": Vector3(-4.9, F2 + 0.8, 1.0), "kind": "look", "reach": 2.8})
 	_sides(z, k, X, W, IN)
+
+
+## what one sees through the doors in the water: the dark, and at the end of each short passage a piece of lit lime
+static func _drowned(z: Node3D) -> void:
+	var k: Cd = z.k
+	const RIM := A + 0.5
+	for q: Array in [[0.166, PI - 0.166], [PI + 0.166, TAU - 0.166]]:
+		k.lathe("void", PackedVector2Array([v2(RIM, LEVEL - 5.0), v2(RIM, LEVEL - 0.1)]), 32, q[0], q[1], true)
+	var top := 2.0 * LEVEL - F2
+	var foot := 2.0 * LEVEL - 22.05
+	for s: float in [-1.0, 1.0]:
+		var a := Vector3(s * 6.80, foot - 0.06, 1.16)
+		var b := Vector3(s * 6.80, foot - 0.06, -1.16)
+		k.quad("egg", a, b, b + Vector3(0, top - foot + 0.12, 0), a + Vector3(0, top - foot + 0.12, 0), Vector3(-s, 0, 0))
+		z.omni(Vector3(s * 5.7, (top + foot) * 0.5 - 0.3, 0.0), DAY, 0.42, 2.6, {"role": "day", "nogi": true, "spec": 0.0, "fog": 0.0, "name": "Drowned%d" % int(s + 1)})
+
+
+## what the storks let fall: it lies on the water, and since the water does not stand quite still it goes about, once in a quarter of an hour. Nobody fishes it out
+static func _adrift(z: Node3D) -> void:
+	var a := Cd.new()
+	a.push(Transform3D(Basis(Vector3.UP, 0.7), Vector3(2.35, 0.0, 0.6)))
+	for t: float in [-1.0, 1.0]:      # a feather, belly down, its two ends off the water
+		var rows: Array = []
+		for i in 15:
+			var u := i / 14.0
+			var x := lerpf(-0.085, 0.150, u)
+			var w := (0.030 if t > 0.0 else 0.019) * pow(sin(PI * clampf(u * 0.94 + 0.04, 0.0, 1.0)), 0.45)
+			var y := 0.004 + 1.45 * (x - 0.03) * (x - 0.03)
+			rows.append(PackedVector3Array([Vector3(x, y, 0.0), Vector3(x - 0.010, y + 0.0045, t * w * 0.55), Vector3(x - 0.026, y + 0.002, t * w)]))
+		a.sheet("pt.#cdc8bb.m", rows, false, -t, true)
+	var quill := PackedVector3Array()
+	for i in 12:
+		var x := lerpf(-0.150, 0.146, i / 11.0)
+		quill.append(Vector3(x, 0.0055 + 1.45 * (x - 0.03) * (x - 0.03), 0.0))
+	a.tube("pt.#8f8874.m", quill, [0.0022, 0.0022, 0.0021, 0.0020, 0.0018, 0.0016, 0.0014, 0.0012, 0.0010, 0.0008, 0.0006, 0.0004], 5)
+	a.pop()
+	for q: Array in [[1.72, 1.55, 0.4, 0.46], [1.86, 1.66, 1.5, 0.30], [1.60, 1.82, -0.3, 0.24], [-2.9, -1.9, 2.2, 0.38]]:      # and sticks that did not hold
+		var d := Vector3(cos(float(q[2])), 0, sin(float(q[2]))) * float(q[3]) * 0.5
+		var p := Vector3(q[0], 0.001, q[1])
+		a.tube("willow", PackedVector3Array([p - d, p - d * 0.2 + Vector3(0.012, 0.004, 0.008), p + d]), 0.0052, 5)
+	var n: Node3D = z.mover("Adrift", a, Transform3D(Basis.IDENTITY, Vector3(0, LEVEL + 0.002, 0)))
+	var st := {"t": 0.0}
+	z.tick(func(dt: float) -> void:
+		st["t"] = float(st["t"]) + dt
+		n.rotation.y = 0.0070 * float(st["t"]) + 0.05 * sin(float(st["t"]) * 0.031))
 
 
 static func _wedge(p0: Vector2, p1: Vector2, r0: float, r1: float, y0: float, y1: float) -> PackedVector3Array:
@@ -872,7 +920,7 @@ static func _sides(z: Node3D, k: Cd, X: float, W: float, IN: float) -> void:
 		k.sol_hull(h)
 	k.sol_cyl(Vector3(C.x, F1, C.y), 0.10, F2 - F1 + 0.95)
 	for y: float in [F1 + 2.2, F1 + 5.6]:
-		z.omni(Vector3(C.x, y, C.y - 0.5), WARM, 0.5, 3.4, {"nogi": true, "spec": 0.2, "size": 0.03})
+		z.omni(Vector3(C.x, y, C.y - 0.5), TALLOW, 0.5, 3.4, {"nogi": true, "spec": 0.2, "size": 0.03})
 	# round the hole where it comes out: a rail but for the way north
 	var rail := PackedVector3Array()
 	for i in 25:

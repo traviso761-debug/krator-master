@@ -291,7 +291,7 @@ static func _head(w: Cd, skin: String, trim: String, collar: String, asleep: boo
 		for i in 29:
 			var b := TAU * i / 28.0
 			var low := maxf(0.0, -sin(b))
-			var cheek := 0.055 * exp(-pow((t - 0.40) / 0.16, 2.0) - pow((b - PI * 0.5 - signf(b - PI * 0.5) * 1.95) / 0.42, 2.0))      # the cheekbones come down over the jaw
+			var cheek := 0.055 * exp(-pow((t - 0.40) / 0.16, 2.0) - pow((absf(wrapf(b - PI * 0.5, -PI, PI)) - 1.95) / 0.42, 2.0))      # the cheekbones come down over the jaw
 			var fold := 0.010 * sin(t * 46.0) * (1.0 - smoothstep(0.10, 0.34, t))
 			var q := pow(absf(cos(b)), 0.86) * signf(cos(b))
 			row.append(Vector3(q * (hw * (1.0 - 0.30 * low * low) + cheek + fold), sin(b) * (hh * (1.0 + 0.06 * low) + fold) - 0.05 * t, [0.0, 0.07, 0.15, 0.24, 0.34, 0.45, 0.56, 0.66, 0.74, 0.80, 0.832, 0.835][j] - 0.12))
