@@ -9486,11 +9486,14 @@ func _step_caravaneer_actor(ce: Dictionary, pos_w: Vector3, yaw_r: float, is_mv:
 	var cam_dist: float = pos_w.distance_to(viewer_pos)
 	ce["moving"] = is_mv
 	ce["idle_clip"] = idle_clip_s
-	var turn: KratorSimCrowdScript.KCharTurn = KratorSimCrowdScript.turn_person(ce, pos_w, yaw_r, clampf(dt, 0.0, 0.1)) if by_itself and ce.get("fig", null) != null else null
+	var want_clip: String = KratorSimCrowdScript.gait_of(ce, move_clip_s if is_mv else idle_clip_s)
+	var turn: KratorSimCrowdScript.KCharTurn = KratorSimCrowdScript.turn_person(ce, pos_w, yaw_r, clampf(dt, 0.0, 0.1), want_clip) if by_itself and ce.get("fig", null) != null else null
 	if turn == null:
 		KratorSimCrowdScript.put_round(ce)
+	var drawn_at: Vector3 = turn.at if turn != null else pos_w
+	var appears: bool = not actor.visible or actor.position.distance_to(drawn_at) > KratorSimCrowdScript.KCharTurn.AT_ONCE
 	actor.rotation.y = turn.yaw if turn != null else yaw_r
-	KratorSimCrowdScript.move_person(ce, turn.at if turn != null else pos_w)
+	KratorSimCrowdScript.move_person(ce, drawn_at)
 	if cam_dist >= 108.0:
 		ce.erase("way")
 		actor.visible = false
@@ -9504,12 +9507,11 @@ func _step_caravaneer_actor(ce: Dictionary, pos_w: Vector3, yaw_r: float, is_mv:
 	actor.visible = true
 	if fig.has_method("set_shadow_casting"):
 		fig.set_shadow_casting(cam_dist <= 30.0)
-	var want_clip: String = KratorSimCrowdScript.gait_of(ce, move_clip_s if is_mv else idle_clip_s)
 	if turn != null:
 		want_clip = turn.clip(want_clip)
-		turn.looked_at(cam_dist < KratorSimCrowdScript.FEET_SEEN)
+		turn.looked_at(true, cam_dist)
 	var clamped_dt: float = clampf(dt, 0.0, 0.1)
-	if str(ce["playing_clip"]) != want_clip and not KratorSimCrowdScript.change_clip(ce, want_clip) and turn == null:
+	if str(ce["playing_clip"]) != want_clip and not KratorSimCrowdScript.change_clip(ce, want_clip, appears) and appears:
 		var init_dt: float = 0.05 + fmod(float(ce["seed"]) * 0.037, 0.30)
 		if cam_dist < 7.5:
 			fig.cloth = true

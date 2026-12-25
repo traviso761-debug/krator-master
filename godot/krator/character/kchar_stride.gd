@@ -22,6 +22,7 @@ const FASTEST := 1.6            # five steps a second, a sprinter's most: past 9
 const SHUFFLE := 2.0            # but walk_carry, whose steps are so slow: two a second even so
 # the clips somebody on the move goes from the one into the other of, in the middle of a stride
 const GAITS := ["walk", "run", "walk_carry", "walk_laden", "walk_sack", "pull_handcart"]
+const ON_THE_SPOT := ["ual_carry", "ual_push", "push"]      # work done at a walk that goes nowhere: at a load, at a wheel
 const SAMPLES := 48             # of each stride
 const BEARS := 0.02             # a foot this near the lowest it gets, metres, is on the floor
 const SIDES := ["Left", "Right"]
@@ -69,6 +70,11 @@ func walks(clip: String) -> bool:
 		var made: Dictionary = (fig.clip_data.get(clip, {}) as Dictionary).get("derive", {})
 		clip = String(made.get("from", "")).get_slice("@", 0)
 	return false
+
+
+## and whether somebody in it is on his way
+func goes(clip: String) -> bool:
+	return walks(clip) and not clip in ON_THE_SPOT
 
 
 ## how fast `clip` plays for its feet to hold at `speed`; 1 for a clip that goes nowhere

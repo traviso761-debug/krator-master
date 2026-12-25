@@ -1,19 +1,24 @@
 extends RefCounted
-## Somebody who is to face another way goes round step by step. A town's sim turns its people from one frame to the next: at the end of a round the
-## place it has for somebody goes back the way it came, and he is to face that way with it. Drawn so, the foot he stands on sweeps over the ground.
-## With this his body comes round as fast as people turn, and each foot stays where it stands until he lifts it, and is set down where his body will
-## be over it next. That takes him a second, in which the town's place for him goes on without him; he makes up for it in the next few, going a
-## little faster than it does. The town knows nothing of it: only the figure that is drawn is somewhere else for as long.
+## Somebody who is to face another way goes round step by step, and so does whoever sets off, or comes to stand. A town's sim does all three from
+## one frame to the next: at the end of a round the place it has for somebody goes back the way it came, and he is to face that way with it; or it
+## stops dead, and he is to kneel there at his work; or it goes on at a walk from where he knelt. Drawn so, the foot he stands on sweeps over the
+## ground, and the other one is somewhere else.
+## With this his body comes round, gets going and stops as fast as people's do, and each foot stays where it stands until he lifts it, and is set
+## down where his body will be over it next: under him as he goes, and where the clip he is to stand in has it as he stops. Turning about takes him a
+## second, in which the town's place for him goes on without him; he makes up for it in the next few, going a little faster than it does. One who
+## stops goes on as far as his last step takes him, a hand's length or two, and settles back. The town knows nothing of it: only the figure that is
+## drawn is somewhere else for as long.
 ##
-## KratorSimCrowd.turn_person makes one for whoever it finds turned, keeps it as the entry's "turn", and lets go of it once he is where he should be:
-##   var turn := KCharTurn.begin(e, to, yaw, dt, legs)   # null: he is put there at once, as ever (who sits, who was put far away)
+## KratorSimCrowd.turn_person makes one for whoever it finds turned or in another clip (on_or_off), keeps it as the entry's "turn", and lets go of it
+## once he is where he should be:
+##   var turn := KCharTurn.begin(e, to, yaw, dt, legs)   # null: he is put there at once, as ever (who sits down, who was put far away)
 ##   if turn.go(e, to, yaw, dt):                         # false: he is there
 ##       ...drawn at turn.at, facing turn.yaw, in turn.clip(what the town has him do), his legs at turn.rate(...)
 ## and near by the figure asks it where its feet are (KCharFigure.goes_round, feet()).
 ##
 ## All of it is in his own time, in which nobody goes faster than a brisk walk: where the clock is hurried on he turns as much faster.
 ##
-## tests/character/turning_feet_test.gd holds it to the ground.
+## tests/character/turning_feet_test.gd and setting_off_test.gd hold it to the ground.
 const KCharStride := preload("res://krator/character/kchar_stride.gd")
 const KCharLaden := preload("res://krator/character/kchar_laden.gd")
 
@@ -33,22 +38,32 @@ const ASIDE := 0.35             # radians: whose place goes no further off the w
 const BY_HAND := 0.55           # this near to where he is to stand he steps there whichever way he faces, metres
 const AT_ONCE := 0.7            # somebody put further away than this from one frame to the next has not walked there
 const LOST := 2.6               # nor does anybody go after a place this far off
-const STRIDE := 0.76            # seconds a stride takes who turns on the spot (a walk's take one)
+const STRIDE := 0.76            # seconds a stride takes who turns on the spot (a walk's take one),
+const CALM := 1.05              # and who only puts his feet as he is to stand
+const HALTS := 0.3              # metres: this near to where he is to stand he stops,
+const DRAWS := 0.2              # and so far back he draws the foot he has in the air then, to where it is to be; from further on it is just put down
+const NEXT_TO := 0.04           # and as near as this to where it is to be nobody lifts one again
+const LEANS := 0.12             # metres: his hips get no further from between his feet than this, once he stands
 const TWIST := 0.85             # radians a foot on the ground may be turned against the body, before it goes round on its ball
 const OPENS := 0.7              # and how far ahead of the body it is set down
 const WIDE := 1.25              # the feet of one who turns are so much further apart than a walker's,
 const SMALL := 0.45             # and roll so much less, on the spot;
 const LIFTS := 0.05             # there he lifts them so high, metres
+const OFF_FLOOR := 0.024        # and no less than this
 const APART := 0.15             # metres: no foot goes by nearer to the other than this
 const DARTS := 5.0              # metres a second, and twice as fast as he goes himself: nor faster than that
 const HEEL_UP := 0.9            # radians: so far the heel of a foot left behind comes up, for the leg to reach it, before he lifts it
 const REACH := 0.985            # of a leg's length
 const EARLY := 0.15             # of a stride: and no sooner before its time than this
-const KNELT := 0.35             # a foot tipped further than this (the cosine) does not stand on its sole
+const KNELT := 0.35             # a foot tipped further than this (the cosine) does not stand on its sole,
+const TIPPED := 0.8             # and past this it is not laid flat first
+const TIPS := 8.0               # radians a second: how fast it tips over at the most
 const LEADS := 0.1              # seconds: his chest and his head are so far ahead of his hips
 const BLENDS := 0.28            # seconds from one clip into another (KCharFigure.play's, and a frame or two),
-const GIVES := 0.1              # and in which a foot that stands is given to the clip he stands in
+const GIVES := 0.1              # and in which a foot that stands is given to the clip he stands in,
+const SINKS := 0.05             # or one that the clip before had off the ground comes down on it
 const SAMPLES := 48             # of a stride
+const SEEN := 18.0              # metres: nearer than this the feet of somebody who turns are looked at
 # who does one of these is not on his feet, or not on his own
 const SITS := ["sit", "seated", "crosslegged", "recline", "ride", "mount", "dismount", "drive", "couch", "sleep", "lie", "dozing", "row", "paddle", "oar", "swim", "ladder",
 	"climb", "dead", "die", "death", "prostrate", "bound", "chaingang"]
@@ -65,6 +80,8 @@ class Body:
 	var yaw := 0.0
 	var spin := 0.0
 	var rem := 0.0                        # how far it still has to come round
+	var low := 0.0                        # seconds until he is up, who knelt or sat: he does not go off before
+	var may := INF                        # and how fast the leg he stands on lets him go
 
 	func like(o: Body) -> void:
 		x = o.x
@@ -73,6 +90,8 @@ class Body:
 		vz = o.vz
 		yaw = o.yaw
 		spin = o.spin
+		low = o.low
+		may = o.may
 
 	## `t` seconds on. px, pz: the town's place for him; to: the way he is to face there; speed: how fast it goes on, 0 if he is to stand there;
 	## slant: how far off the way he faces it goes then; side: the way he goes round, 1 to his left, -1 to his right, for as long as it is far
@@ -107,7 +126,7 @@ class Body:
 		var wz := dz * 5.0
 		var most := 0.7
 		if walks:
-			most = fast * lerpf(1.0, 0.14, smoothstep(0.35, 1.9, absf(rem)))
+			most = minf(may, fast * lerpf(1.0, 0.14, smoothstep(0.35, 1.9, absf(rem))) * lerpf(1.0, 0.2, smoothstep(0.0, 0.4, low)))
 			wx = sin(yaw + slant) * most
 			wz = cos(yaw + slant) * most
 		else:
@@ -126,6 +145,7 @@ class Body:
 		vz += az
 		x += vx * t
 		z += vz * t
+		low = maxf(0.0, low - t)
 
 
 ## the feet of a walk, sample by sample
@@ -139,7 +159,9 @@ class Gait:
 	var bend := []                        # how its toes are bent against it,
 	var clear := []                       # and how far its lowest point is over the ground, metres on a body of its plain size
 	var under: Array[Vector2] = [Vector2.ZERO, Vector2.ZERO]        # where its ankle is as the body goes over it, x and z,
-	var points := [0.0, 0.0]              # and which way it points then
+	var points := [0.0, 0.0]              # and which way it points then,
+	var steps := 0.0                      # how far from under the hip it is set down, metres,
+	var trails := 0.0                     # and lifted
 	var good := false
 
 
@@ -150,10 +172,19 @@ class Foot:
 	var tilt := Quaternion()              # how it is tipped,
 	var bend := Quaternion()              # and its toes against it,
 	var most := TWIST                     # how far it may be turned against the body
+	var goal := Vector3.ZERO              # and where it is to be set down, and turned which way,
+	var points := 0.0
+	var last := false                     # that is where it will be when he stands there: it is seen to in the first half of its way;
+	var ends := false                     # and was in the air as he stopped: that is where it will be when he stands there,
+	var halts := false                    # or, that being further back, it just comes down
+	var short := Vector3.ZERO             # here
+	var drawn := Vector3.ZERO             # where its ankle was drawn last
+	var rests := Quaternion()             # how it is tipped there, if he kneels on it: no other is but laid flat
 	var stays := false                    # it is where it will be when he stands there,
 	var given := 0.0                      # and does (at 1) as the clip does that he stands in
 	var on := 0.0                         # how much of its way through the air it has done,
 	var all := 0.0                        # and how long that is, in strides
+	var high := 0.0                       # how much higher than that it still is, for the clip had it there: who kneels has his feet off the ground
 	# at rest: from how it is turned, and how its toes are; where its heel, its ball and the joint of its toes are, from the ankle; the toes' end from that
 	var flat: Quaternion
 	var toes: Quaternion
@@ -187,13 +218,22 @@ var _side := 0.0                        # the way he goes round, 1 to his left, 
 var _trail := PackedVector3Array()      # where the town had him: the ground he goes over a little later
 var _level := true
 var _steep := 0                         # frames that it has gone straight up or down for
+var _borne := 0                         # and times that it went on though he stands there: something takes him along
+var _halts := false                     # he is to stand, and near enough to that place to stop;
+var _stops := false                     # and has just come so near, or been told so (until his feet have been seen to: he is not posed in every frame),
+var _was := []                          # his feet as he was drawn last then: [their frame, each one's ankle and turn, their toes, the way he faced]
+var _sorts := false                     # and is still to see which foot he puts right first
 var _hurry := 1.0
-var _on_spot := false                   # he is in the clip he stands in: any steps he takes are none of its
+var _in := ""                           # the clip his figure is in,
+var _on_spot := false                   # which is the one he stands in: any steps he takes are none of its,
+var _steps := "walk"                    # but this one's
 var _walk := ""                         # the clip he goes round in, as it was asked for
 var _wants := "idle"                    # and the one he will stand in
 var _rate := 1.0                        # how fast it plays
 var _busy := 0.0                        # 1 while he turns: his legs go quicker than the ground he covers would have them
-var _phase := 0.0                       # strides, on the spot
+var _phase := 0.0                       # strides, on the spot,
+var _per := 0.0                         # and the seconds that one takes him now
+var _trails := 0.0                      # how far behind him a foot may be before he lifts it
 var _calm := 0.0                        # seconds since there was nothing more to do
 var _lead := 0.0
 
@@ -201,19 +241,30 @@ var _looked := false                    # whether his feet are looked at: near b
 var _known := false                     # whether it is known where they are
 var _feet: Array[Foot] = []             # left and right
 var _of := {}                           # clip -> Gait, or how it stands, on this figure
+var _asked := ["", NAN, []]             # the clip and the moment asked for last, and how it has both feet then: each foot asks (_standing)
 
 
 ## somebody `e` of a crowd is to be at `to` and face `new_yaw`, `dt` seconds after he was drawn last: what takes him there step by step, or null
 static func begin(e: Dictionary, to: Vector3, new_yaw: float, dt: float, legs: KCharStride) -> RefCounted:
 	var actor: Node3D = e["actor"]
-	if not actor.visible or bool(e.get("fight", false)) or absf(angle_difference(actor.rotation.y, new_yaw)) < LEAST:
+	if not actor.visible or bool(e.get("fight", false)):
 		return null
 	var pace: float = e.get("pace", 0.0)
 	if pace > RACES or Vector2(to.x - actor.position.x, to.z - actor.position.z).length() > maxf(AT_ONCE, 3.0 * pace * dt) or absf(to.y - actor.position.y) > 1.0:
 		return null
-	if _bound(e) or sits(str(e["playing_clip"])):
+	if _bound(e) or sits(str(e["playing_clip"])) and not (_told_to_go(e) and _gets_up(str(e["playing_clip"]))):
 		return null
 	return new()._from(e, to, new_yaw, pace, legs)
+
+
+## whether somebody `e` who is to be in `clip` now sets off in it, or comes to stand in it
+static func on_or_off(e: Dictionary, clip: String, legs: KCharStride) -> bool:
+	if e["playing_clip"] == clip:
+		return false
+	var goes: bool = clip.contains("walk") if legs == null else legs.goes(clip)
+	if goes == (str(e["playing_clip"]).contains("walk") if legs == null else legs.goes(legs.fig._clip)):
+		return false
+	return not (goes and float(e.get("pace", 0.0)) > 0.2 and float(e.get("still", RESTS)) < RESTS)       # (not where he stood on something that goes)
 
 
 ## whether somebody in `clip` sits, lies, rides or climbs
@@ -224,6 +275,14 @@ static func sits(clip: String) -> bool:
 			is_so = is_so or word in SITS
 		_sits[clip] = is_so
 	return _sits[clip]
+
+
+# whether somebody who sits so has only to get up to go
+static func _gets_up(clip: String) -> bool:
+	for word: String in clip.split("_"):
+		if word in ["sit", "seated", "crosslegged"]:
+			return true
+	return false
 
 
 # whether he is where he is put by something else than his feet: on a seat, at a load that others carry with him, beside a cart or under a litter
@@ -248,7 +307,8 @@ func _from(e: Dictionary, to: Vector3, new_yaw: float, pace: float, legs: KCharS
 	var walking := clip_now.contains("walk")
 	if _fig is KCharFigure:
 		_legs = legs
-		walking = _legs.walks((_fig as KCharFigure)._clip)
+		_in = (_fig as KCharFigure)._clip
+		walking = _legs.goes(_in)
 	walking = walking and pace > 0.0 and float(e.get("still", RESTS)) < RESTS
 	if walking:
 		_speed = pace
@@ -264,9 +324,14 @@ func _from(e: Dictionary, to: Vector3, new_yaw: float, pace: float, legs: KCharS
 	return self
 
 
-# whether the town has him go somewhere (not every town says so of all who do)
+# whether the town has him go somewhere (not every town says so of all who do),
+static func _told_to_go(e: Dictionary) -> bool:
+	return not bool(e.get("talking", false)) and (bool(e.get("moving", false)) or str(e.get("idle_clip", "")).contains("walk"))
+
+
+# and he does
 func _on_its_way(e: Dictionary) -> bool:
-	return not bool(e.get("talking", false)) and _since < RESTS and (bool(e.get("moving", false)) or str(e.get("idle_clip", "")).contains("walk"))
+	return _since < RESTS and _told_to_go(e)
 
 
 # the way he is to face is another: which way round he goes. The shorter; but about, out to the side of the foot that he goes on next
@@ -289,7 +354,7 @@ func _next_foot() -> int:
 	var gait := _gait(fig._clip) if not _on_spot else null
 	if gait == null or not gait.good:         # (of one who stands, the foot behind)
 		return 0 if fig._gp(fig.skeleton.find_bone("LeftFoot")).origin.z < fig._gp(fig.skeleton.find_bone("RightFoot")).origin.z else 1
-	var k := _sample(gait)
+	var k := int(_sampled(gait))
 	for i in 2:
 		if gait.down[i][k] == 0:
 			return i if gait.left[i][k] > 0.5 * gait.whole[i][k] else 1 - i
@@ -312,6 +377,21 @@ func go(e: Dictionary, to: Vector3, new_yaw: float, dt: float) -> bool:
 		_trail = PackedVector3Array([to])
 		_level = true
 	if went > 1e-4:
+		_borne = 0 if _told_to_go(e) else _borne + 1
+	if _borne > 2:
+		if went > 1e-4:                         # (it takes his feet along too)
+			var on := Vector3(way.x, 0.0, way.y)
+			_body.x += on.x
+			_body.z += on.z
+			for foot in _feet:
+				foot.spot += on
+				foot.goal += on
+				foot.short += on
+		_speed = 0.0
+		_runs = Vector2.ZERO
+		_trail = PackedVector3Array([to])
+		_level = true
+	elif went > 1e-4:
 		# (the ways of a quarter of a second taken together: 600 km out a place moves along one axis at a time)
 		way /= maxf(_since, 1e-3)
 		if _speed == 0.0:
@@ -339,13 +419,20 @@ func go(e: Dictionary, to: Vector3, new_yaw: float, dt: float) -> bool:
 		return done()
 	if _goes:
 		_on_spot = false
+	var halts := not _goes and Vector2(_place_x() - _body.x, _place_z() - _body.z).length() < HALTS
+	_stops = halts and (_stops or not _halts)
+	if halts:
+		_stop()
+	_halts = halts
 	_hurry = maxf(1.0, _speed / BRISK)
 	var t := dt * _hurry
 	var aside := wrapf(atan2(_runs.x, _runs.y) - _faces, -PI, PI) if _goes and _speed > 0.0 else 0.0
 	_slant = move_toward(_slant, aside if absf(aside) > ASIDE else 0.0, SPIN * t)
 	var n := ceili(t / 0.04)
+	var to_be := _leans(Vector2(_place_x(), _place_z()))
+	_body.may = _may_go()
 	for i in n:
-		_body.go(_place_x(), _place_z(), _faces, _goes_at(), _slant, _side, t / n)
+		_body.go(to_be.x, to_be.y, _faces, _goes_at(), _slant, _side, t / n)
 	var off := Vector2(_place_x() - _body.x, _place_z() - _body.z)
 	var by := off.length()
 	if by < 0.12 and by > 0.0 and absf(_body.rem) < 0.2:        # (the last few centimetres of it he is let drift)
@@ -354,7 +441,8 @@ func go(e: Dictionary, to: Vector3, new_yaw: float, dt: float) -> bool:
 		_body.z += off.y
 	yaw = wrapf(_body.yaw, -PI, PI)
 	at = Vector3(_body.x, _ground(_body.x, _body.z), _body.z)
-	var there := absf(_body.rem) < 0.01 and absf(_body.spin) < 0.05 and by < maxf(0.012, 0.6 * _hop) and absf(angle_difference(yaw, _faces)) < 0.01
+	var there := absf(_body.rem) < 0.01 and absf(_body.spin) < 0.05 and by < maxf(0.012, 0.6 * _hop) and absf(angle_difference(yaw, _faces)) < 0.01 \
+		and absf(Vector2(_body.vx, _body.vz).length() - _goes_at()) < 0.15
 	var busy := 0.0 if there and _stood() else 1.0
 	if _goes:                                   # (his first steps are quick and short ones too)
 		busy = clampf(maxf(absf(_body.rem) / 0.8, 1.8 - 2.0 * Vector2(_body.vx, _body.vz).length() / _goes_at()), 0.0, 1.0)
@@ -365,7 +453,30 @@ func go(e: Dictionary, to: Vector3, new_yaw: float, dt: float) -> bool:
 	_calm += dt
 	if _calm <= (0.0 if _goes or not _looked else BLENDS) or _talks and Vector2(_to.x - at.x, _to.z - at.z).length() > 0.012:
 		return true                             # (whoever is spoken to stays where he is)
+	if _looked and not _goes and (_fig as KCharFigure).in_clip() < 1.0:
+		return true                             # (and who gets down on his knees is not there before he is on them)
 	return done()
+
+
+# he is as good as there, or was told to stand where he is: as soon as he faces about the way he is to, he is in the clip he is to stand in, and only
+# his feet have still to come to rest. They are taken from where they were drawn last
+func _stop() -> void:
+	var settles := false
+	if _fig is KCharFigure and not _on_spot and absf(angle_difference(_body.yaw, _faces)) < 0.5 and _legs.goes((_fig as KCharFigure)._clip):
+		var fig: KCharFigure = _fig
+		var gait := _gait(fig._clip)
+		if gait.good:
+			settles = true
+			_on_spot = true
+			_steps = fig._clip
+			_phase = _sampled(gait) / SAMPLES
+			_sorts = true
+	if (settles or _stops) and _fig is KCharFigure:
+		var fig: KCharFigure = _fig
+		var sk := fig.skeleton
+		_was = [(fig.get_parent() as Node3D).transform * fig.transform * sk.transform, fig._feet(), [], (fig.get_parent() as Node3D).rotation.y]
+		for side: String in ["LeftToeBase", "RightToeBase"]:
+			_was[2].append(sk.get_bone_pose_rotation(sk.find_bone(side)))
 
 
 ## he is let go of. -> false
@@ -382,6 +493,35 @@ func _place_x() -> float:
 
 func _place_z() -> float:
 	return _body.z if _talks else _to.z
+
+
+# and as near to that as he gets with his hips over his feet, or, as he goes down on his knees, as far from it as that has him, once he is to stand,
+func _leans(p: Vector2) -> Vector2:
+	if not _halts or not _looked or not _known or _stood():
+		return p
+	var ahead := Vector2(sin(yaw), cos(yaw)) * 0.05
+	var a := Vector2(_feet[0].goal.x, _feet[0].goal.z) + ahead
+	var by := Vector2(_feet[1].goal.x, _feet[1].goal.z) + ahead - a
+	var over := a + by * clampf((p - a).dot(by) / maxf(by.length_squared(), 1e-6), 0.0, 1.0)
+	var off := (p - over).length()
+	var most := LEANS
+	if _on_spot:
+		var fig: KCharFigure = _fig
+		most = maxf(LEANS, (_off(fig._clip) + 0.05) * fig.size * fig.in_clip())
+	return p if off <= most else over + (p - over) * (most / off)
+
+
+# how fast he may go for the foot he stands on, until the other one is down: it is not to be left farther behind than a walker leaves his
+func _may_go() -> float:
+	if not _looked or not _known:
+		return INF
+	for i in 2:
+		var foot := _feet[i]
+		var other := _feet[1 - i]
+		if foot.does == STANDS and (other.does == FLIES or other.does == COMES_HOME):
+			var behind := (_body.x - foot.spot.x) * sin(yaw + _slant) + (_body.z - foot.spot.z) * cos(yaw + _slant)
+			return maxf(0.05, _trails - behind) / maxf((1.0 - other.on) * other.all * _per, 0.02)
+	return INF
 
 
 # and how fast that goes on, in his own time
@@ -442,7 +582,10 @@ func clip(wants: String) -> String:
 
 ## his figure has just been put into another clip, `goes_on` in the middle of his stride, or from its beginning: then he begins with _first_foot()
 func changed(goes_on: bool) -> void:
-	if goes_on or not (_fig is KCharFigure):
+	if not (_fig is KCharFigure):
+		return
+	_in = (_fig as KCharFigure)._clip
+	if goes_on:
 		return
 	if not _goes:                               # (he stands in it now; one who stood in another already has to put his feet where this one has them)
 		if _on_spot:
@@ -451,14 +594,23 @@ func changed(goes_on: bool) -> void:
 		return
 	_busy = 1.0
 	var fig: KCharFigure = _fig
+	_body.low = maxf(0.0, fig.blends - BLENDS)
 	var gait := _gait(fig._clip)
 	if gait.good:
-		fig.player.seek(fig.player.current_animation_length * _lifts(gait) / (gait.down[0] as PackedByteArray).size())
+		fig.player.seek(fig.player.current_animation_length * _goes_on(gait) / (gait.down[0] as PackedByteArray).size())
 
 
 # the foot that somebody who stood lifts first: the one he knelt on, or the one that is behind where he goes, or else the one on the side he turns to
 func _first_foot() -> int:
 	var fig: KCharFigure = _fig
+	if _halts and _on_spot and _known:          # (who stands keeps the one that is under him; about halfway, he draws back rather than step up)
+		var far := []
+		var v := Vector3(_body.vx, 0.0, _body.vz)
+		var ahead := Vector3(sin(yaw), 0.0, cos(yaw))
+		for i in 2:
+			var by := _feet[i].spot + ahead * 0.05 - at - v * (v.length() / (2.0 * STOPS))
+			far.append(-1.0 if _feet[i].stays else Vector2(by.x, by.z).length() + (0.05 if (_ends(i, 0.0, fig.size)[0] - _feet[i].spot).dot(ahead) < 0.0 else 0.0))
+		return 0 if far[0] > far[1] else 1
 	for i in _feet.size():
 		if (fig._gp(_feet[i].bones[2]).basis.get_rotation_quaternion() * _feet[i].flat * Vector3.UP).y < KNELT:
 			return i
@@ -467,6 +619,17 @@ func _first_foot() -> int:
 	if absf(ahead) > 0.1:
 		return 1 if ahead > 0.0 else 0
 	return 0 if _side > 0.0 else 1
+
+
+# the sample of a walk that he sets off at: the one at which that foot is lifted; or, where one is in the air already, that has it as far on its way
+func _goes_on(gait: Gait) -> float:
+	for i in _feet.size():
+		if _known and _feet[i].does == FLIES and _feet[i].on < 1.0:
+			var down: PackedByteArray = gait.down[i]
+			for k in down.size():
+				if down[k] == 0 and down[k - 1] == 1:
+					return fposmod(k + _feet[i].on * float(gait.whole[i][k]) * SAMPLES, down.size())
+	return _lifts(gait)
 
 
 # the sample at which that foot is lifted
@@ -485,8 +648,13 @@ func rate(e: Dictionary, by_way: float) -> float:
 	if _on_spot or not (_fig is KCharFigure) or not _walks():
 		return by_way
 	var gait := _gait((_fig as KCharFigure)._clip)
-	_rate = lerpf(maxf(by_way, 0.0), maxf(by_way, gait.secs / STRIDE * _hurry), _busy)
+	_rate = lerpf(maxf(by_way, 0.0), maxf(by_way, gait.secs / _stride() * _hurry), _busy)
 	return _rate
+
+
+# the seconds a stride takes him at the most, as long as he has something to do with his feet
+func _stride() -> float:
+	return CALM if _body.low > 0.0 or not _goes and absf(_body.rem) < 0.3 else STRIDE
 
 
 # whether his clip is the one he goes in
@@ -496,8 +664,10 @@ func _walks() -> bool:
 
 # ---- the feet
 
-## whether his feet are looked at from now on
-func looked_at(near: bool) -> void:
+## he is so `far` from the camera, metres, `in_view` or behind it: whether his feet are looked at from now on. They are not let go of in the middle
+## of a step because he is just past that
+func looked_at(in_view: bool, far: float) -> void:
+	var near := in_view and far < SEEN * (1.2 if _looked else 1.0)
 	if near == _looked or not (_fig is KCharFigure):
 		return
 	_looked = near
@@ -527,8 +697,10 @@ func feet(feet: Array, dt: float) -> void:
 	if actor == null or not actor.position.is_equal_approx(at):        # (somebody else has him now)
 		done()
 		return
+	if fig._clip != _in:                        # (what he does once is over)
+		changed(false)
 	var walking := _walks()
-	var gait := _gait(fig._clip if walking else "walk")
+	var gait := _gait(fig._clip if walking else _steps)
 	if not gait.good:
 		return
 	var onto := actor.transform * fig.transform * sk.transform
@@ -537,49 +709,78 @@ func feet(feet: Array, dt: float) -> void:
 	var faces := Quaternion(Vector3.UP, yaw)
 	if not _known:
 		_known = true
-		_phase = float(_lifts(gait)) / SAMPLES
+		if _was.is_empty():
+			_phase = float(_lifts(gait)) / SAMPLES
 		for foot in _feet:
 			foot.does = ITS_OWN
 			foot.stays = false
 			foot.given = 0.0
 	var t := maxf(dt, 0.0) * _hurry
-	var k := 0
-	var per := STRIDE                          # seconds a stride takes him now
+	var now := 0.0                             # where in the stride he is, in samples,
+	var per := _stride()                       # and how many seconds one takes him now
 	var lively := 0.0                          # and how long it is, against the clip's
 	if walking:
-		k = _sample(gait)
+		now = _sampled(gait)
 		per = gait.secs / maxf(_rate / _hurry * fig.cadence, 0.05)
 		lively = clampf(Vector2(_body.vx, _body.vz).length() * per * fig.cadence / (float(_legs._own(fig._clip)[0]) * gait.secs), 0.0, 1.0)
 	else:
 		if not _stood():
-			_phase += t / STRIDE
-		k = int(fposmod(_phase, 1.0) * SAMPLES) % SAMPLES
+			_phase += t / per
+		now = fposmod(_phase, 1.0) * SAMPLES
+	_per = per
+	_trails = gait.trails * size
+	var k := int(now)
+	var past := now - k
 	var rolls := lerpf(SMALL, 1.0, lively)
 	var over := _over()
+	var way_in := Vector3(_body.vx, 0.0, _body.vz)
 	for i in 2:
 		var foot := _feet[i]
 		var own: Vector3 = onto * (feet[i][0] as Vector3)
 		var dev := faces * (feet[i][1] as Quaternion) * foot.flat
 		var bent := (foot.flat.inverse() * sk.get_bone_pose_rotation(foot.bones[3]) * foot.toes.inverse()).normalized()
+		if foot.does == ITS_OWN and not _was.is_empty():
+			own = _was[0] * (_was[1][i][0] as Vector3)
+			dev = Quaternion(Vector3.UP, _was[3]) * (_was[1][i][1] as Quaternion) * foot.flat
+			bent = (foot.flat.inverse() * (_was[2][i] as Quaternion) * foot.toes.inverse()).normalized()
 		var flies: bool = gait.down[i][k] == 0 and not foot.stays
-		var left: float = gait.left[i][k] if gait.down[i][k] == 0 else gait.left[i][k] + gait.after[i][k]       # strides, until it is to be down again
+		var stays: float = gait.left[i][k] - past / SAMPLES                       # (strides, where it is)
+		var left: float = stays if gait.down[i][k] == 0 else stays + gait.after[i][k]       # until it is to be down again
 		var fresh := foot.does == ITS_OWN
 		if fresh:
-			var on_clip: float = 1.0 - gait.left[i][k] / gait.whole[i][k]
-			if over or flies and on_clip > 0.6:            # (one that is nearly down comes down where it is going)
+			var on_clip: float = 1.0 - stays / gait.whole[i][k]
+			if over or flies and on_clip > (0.6 if _goes else (0.9 if walking else 1.0)):      # (one that is nearly down comes down where it is going)
+				foot.goal = own
 				continue
 			_plant(foot, own, dev, size)
 			foot.bend = bent
 			if flies:
 				foot.does = FLIES
 				foot.spot = own
+				foot.goal = Vector3.INF
 				foot.all = gait.whole[i][k]
 				foot.on = on_clip
+		if _halts:
+			if foot.does == STANDS and not foot.stays and absf(_body.rem) < 0.25:
+				var ends := _ends(i, 0.0, size)
+				foot.stays = absf(wrapf(foot.way - float(ends[1]), -PI, PI)) < 0.17 and Vector2(foot.spot.x - ends[0].x, foot.spot.z - ends[0].z).length() < NEXT_TO * size
+				flies = flies and not foot.stays
+			elif _stops and (foot.does == FLIES or foot.does == COMES_HOME):
+				if foot.does == COMES_HOME:                # (it is where it was drawn)
+					foot.does = FLIES
+					foot.spot = foot.drawn
+				foot.goal = Vector3.INF
+				foot.short = foot.spot + way_in * (0.3 * per * (1.0 - smoothstep(0.0, 1.0, foot.on)))
+				foot.ends = false
+				if absf(_body.rem) < 0.25:
+					var by: Vector3 = _ends(i, left * per, size)[0] - foot.spot
+					foot.ends = by.dot(way_in.normalized()) > -DRAWS * size and Vector2(by.x, by.z).length() < 0.03 + 3.0 * left * per
+				foot.halts = not foot.ends
 		var hip := onto * fig._gp(foot.bones[0]).origin
 		var reach := (sk.get_bone_pose_position(foot.bones[1]).length() + sk.get_bone_pose_position(foot.bones[2]).length()) * REACH * size
 		var up := 0.0
 		if foot.does == STANDS:
-			foot.tilt = foot.tilt.slerp(Quaternion() if foot.stays else Quaternion().slerp(gait.tilt[i][k], rolls), minf(1.0, t / 0.06))
+			foot.tilt = _tips(foot.tilt, foot.rests if foot.stays else Quaternion().slerp(gait.tilt[i][k], rolls), t)
 			if not foot.stays:
 				up = _reaches(foot, hip, reach, size)
 				if up > HEEL_UP:                       # (lifted a little early, if the other one has him)
@@ -591,6 +792,8 @@ func feet(feet: Array, dt: float) -> void:
 				foot.does = COMES_HOME if over else FLIES
 				foot.all = left
 				foot.on = 0.0
+				foot.halts = false
+				foot.ends = false
 		elif gait.down[i][k] == 1 and foot.on >= 1.0:
 			if foot.does == COMES_HOME:
 				foot.does = ITS_OWN
@@ -600,9 +803,10 @@ func feet(feet: Array, dt: float) -> void:
 		if gait.down[i][k] == 1:
 			long = gait.whole[i][k]
 			if left > foot.all + 0.1:                  # (its time is up)
-				long = gait.left[i][k]
+				long = stays
 				left = 0.0
 		var on := clampf(1.0 - (left - t / per) / foot.all, 0.0, 1.0) if foot.all > 0.0 else 1.0      # (by the end of this frame)
+		var clear := maxf(lerpf(gait.clear[i][k], gait.clear[i][(k + 1) % gait.clear[i].size()], past), OFF_FLOOR * minf(1.0, 12.0 * minf(on, 1.0 - on)))
 		var ankle: Vector3
 		var turn: Quaternion
 		match foot.does:
@@ -625,30 +829,46 @@ func feet(feet: Array, dt: float) -> void:
 					ankle = ankle.lerp(_placed(stands[0], size), w)
 					turn = turn.slerp(Quaternion(Vector3.UP, _faces) * (stands[1] as Quaternion), w)
 					foot.bend = foot.bend.slerp(stands[2], w)
-			FLIES:
-				var lands := _lands(i, gait, left * per, long * per, size)
+			FLIES, COMES_HOME:
+				var lands := _lands(i, gait, left * per, long * per, size, hip, reach)
+				foot.last = lands[2]
 				var share := _share(foot.on, on)
-				foot.tilt = foot.tilt.slerp(Quaternion().slerp(gait.tilt[i][k], rolls), minf(1.0, t / 0.06))
+				foot.rests = lands[3] if bool(lands[2]) else Quaternion()
+				foot.tilt = _tips(foot.tilt, foot.rests if foot.rests.w < 0.99 else Quaternion().slerp(gait.tilt[i][k], rolls), t)
 				foot.bend = foot.bend.slerp(Quaternion().slerp(gait.bend[i][k], rolls), minf(1.0, t / 0.06))
-				foot.way += wrapf(float(lands[1]) - foot.way, -PI, PI) * share
+				# (where that is going to be is not looked for any more as it comes down)
+				var looks := 1.0 if bool(lands[2]) or foot.on <= 0.0 or foot.goal == Vector3.INF else 1.0 - smoothstep(0.4, 0.9, on)
+				foot.points = lands[1] if looks == 1.0 else foot.points + wrapf(float(lands[1]) - foot.points, -PI, PI) * looks
+				foot.way += wrapf(foot.points - foot.way, -PI, PI) * share
 				var was := foot.spot
-				foot.spot = lands[0]
+				foot.spot = lands[0] if looks == 1.0 else foot.goal.lerp(lands[0], looks)
+				foot.goal = foot.spot
 				var to := _ankle(foot, foot.tilt, size)
 				var by := (to - was) * Vector3(1, 0, 1) * share
 				by *= minf(1.0, (DARTS * size + 2.0 * Vector2(_body.vx, _body.vz).length()) * t / maxf(by.length(), 1e-5))
 				ankle = _past(was + by, _feet[1 - i].spot, APART * size * sin(PI * on))
-				ankle.y = at.y + (lerpf(LIFTS * (1.0 - pow(1.0 - 2.0 * on, 4.0)), gait.clear[i][k], lively) - _lowest(foot, foot.tilt, foot.bend)) * size
+				ankle.y = at.y + (lerpf(LIFTS * (1.0 - pow(1.0 - 2.0 * on, 4.0)), clear, lively) - _lowest(foot, foot.tilt, foot.bend)) * size
 				foot.spot = ankle
 				if on >= 1.0 and bool(lands[2]) and Vector2(to.x - ankle.x, to.z - ankle.z).length() < 0.03:      # (it is down)
 					_plant(foot, ankle, Quaternion(Vector3.UP, foot.way) * foot.tilt, size, true)
 				turn = Quaternion(Vector3.UP, foot.way) * foot.tilt
-			COMES_HOME:
-				ankle = foot.spot.lerp(own, _share(foot.on, on))
-				foot.spot = ankle
-				turn = (Quaternion(Vector3.UP, foot.way) * foot.tilt).slerp(dev, smoothstep(0.0, 1.0, on))
-				foot.bend = foot.bend.slerp(bent, on)
-				ankle.y = maxf(ankle.y, at.y + (gait.clear[i][k] * minf(1.0, 4.0 * on) - _lowest(foot, turn, foot.bend)) * size)
+				if foot.does == COMES_HOME:             # (and is the clip's from then on)
+					var w := smoothstep(0.0, 1.0, on)
+					ankle = ankle.lerp(own, w)
+					turn = turn.slerp(dev, w)
+					foot.bend = foot.bend.slerp(bent, on)
+					ankle.y = maxf(ankle.y, at.y + (clear * minf(1.0, 4.0 * on) - _lowest(foot, turn, foot.bend)) * size)
+		if fresh:
+			foot.high = own.y - ankle.y
+		if foot.does != STANDS:                 # (one that is lifted is off the ground at once)
+			foot.high = maxf(foot.high, 0.0)
+		if absf(foot.high) > 1e-3:
+			ankle.y += foot.high
+			foot.high *= exp(-t / SINKS)
 		foot.on = on
+		foot.drawn = ankle
+		if foot.does == STANDS:
+			foot.goal = foot.spot
 		# into the skeleton's frame, and the thigh half the way with it
 		var by_way := wrapf(_heading(turn) - _heading(dev), -PI, PI)
 		if absf(by_way) > 0.01:
@@ -656,11 +876,21 @@ func feet(feet: Array, dt: float) -> void:
 		feet[i][0] = back * ankle
 		feet[i][1] = faces.inverse() * turn * foot.flat.inverse()
 		sk.set_bone_pose_rotation(foot.bones[3], (foot.flat * foot.bend * foot.toes).normalized())
+	_stops = false
+	_was = []
+	if _sorts and not walking and _feet[0].does == STANDS and _feet[1].does == STANDS:
+		_sorts = false
+		_phase = float(_lifts(gait)) / SAMPLES - 0.05
 	_lead = lerpf(_lead, _body.spin * LEADS, minf(1.0, t / 0.08))
 	if absf(_lead) > 0.005:
 		for joint: String in ["Spine", "Spine1", "Spine2"]:
 			fig._turn(sk.find_bone(joint), Quaternion(Vector3.UP, _lead / 3.0))
 		fig._turn(sk.find_bone("Neck"), Quaternion(Vector3.UP, _lead))
+
+
+# a foot tipped from one way into another, in no time if it is by little
+static func _tips(from: Quaternion, to: Quaternion, t: float) -> Quaternion:
+	return from.slerp(to, minf(minf(1.0, t / 0.06), TIPS * t / maxf(from.angle_to(to), 1e-3)))
 
 
 # the share of the way it has left that a foot does from one moment of its swing to another, for it to go off and come down gently
@@ -670,8 +900,9 @@ static func _share(was: float, now: float) -> float:
 	return 0.0 if now <= was else 1.0 - (1.0 - now) * (1.0 - now) * (1.0 + 2.0 * now) / ((1.0 - was) * (1.0 - was) * (1.0 + 2.0 * was))
 
 
-# where foot `i` is to be set down `left` seconds from now, to stand there for `long`: [the spot, which way it points, whether it is to stay there]
-func _lands(i: int, gait: Gait, left: float, long: float, size: float) -> Array:
+# where foot `i` is to be set down `left` seconds from now, to stand there for `long`: [the spot, which way it points, whether it is to stay there].
+# `hip`, where the leg is hung now, and how far it reaches: nobody steps farther than it does then, or than the clip has it do
+func _lands(i: int, gait: Gait, left: float, long: float, size: float, hip: Vector3, reach: float) -> Array:
 	_then.like(_body)
 	var px := _place_x()
 	var pz := _place_z()
@@ -679,6 +910,7 @@ func _lands(i: int, gait: Gait, left: float, long: float, size: float) -> Array:
 	var fx := sin(_faces + _slant) * speed
 	var fz := cos(_faces + _slant) * speed
 	var on_landing := yaw
+	var from := Vector2.ZERO
 	for part: float in [left, long * 0.5]:
 		var n := ceili(part / 0.08)
 		for s in n:
@@ -687,16 +919,34 @@ func _lands(i: int, gait: Gait, left: float, long: float, size: float) -> Array:
 			pz += fz * part / n
 		if part == left:
 			on_landing = _then.yaw
-	if not _goes and absf(wrapf(_faces - _then.yaw, -PI, PI)) < 0.25 and Vector2(px - _then.x, pz - _then.z).length() < 0.08:
-		# (where the clip he is to stand in will have it then, its sole laid flat)
-		var fig: KCharFigure = _fig
-		var stands: Array = (_standing(fig._clip, fig.player.current_animation_position + left / _hurry) if _on_spot else _standing(_wants, 0.0))[i]
-		var points := _heading(stands[1])
-		var by := _rolled(_feet[i], points, Quaternion(Vector3.UP, -points) * (stands[1] as Quaternion))
-		return [_placed((stands[0] as Vector3) - Vector3(by.x, 0.0, by.z), size), _faces + points, true]
+			from = Vector2(_then.x, _then.z) + Vector2(hip.x - at.x, hip.z - at.z).rotated(yaw - on_landing)
+	var foot := _feet[i]
+	if _halts and foot.halts:
+		return [foot.short, on_landing + clampf(float(gait.points[i]), -OPENS, OPENS), false]
+	if not _goes and (_halts and (foot.ends or _on_spot and absf(_body.rem) < 0.25)
+			or (foot.last or foot.on < 0.5) and absf(wrapf(_faces - _then.yaw, -PI, PI)) < 0.25 and Vector2(px - _then.x, pz - _then.z).length() < 0.08):
+		return _ends(i, left, size)
 	var off := gait.under[i]
 	var ways := on_landing + clampf(wrapf(_then.yaw + float(gait.points[i]) - on_landing, -PI, PI), -OPENS, OPENS)
-	return [Vector3(_then.x, at.y, _then.z) + Quaternion(Vector3.UP, _then.yaw) * Vector3(off.x * lerpf(1.0, WIDE, _busy), 0.0, off.y) * size, ways, false]
+	var spot := Vector3(_then.x, at.y, _then.z) + Quaternion(Vector3.UP, _then.yaw) * Vector3(off.x * lerpf(1.0, WIDE, _busy), 0.0, off.y) * size
+	var by := Vector2(spot.x, spot.z) - from
+	var high := hip.y - at.y + foot.ball.y * size
+	var most := maxf(gait.steps * size, sqrt(maxf(0.0, reach * reach - high * high)))
+	if by.length() > most:
+		by *= most / by.length()
+		spot = Vector3(from.x + by.x, at.y, from.y + by.y)
+	return [spot, ways, false]
+
+
+# and where it will be when he stands there: as the clip he is to stand in has it `left` seconds from now, its sole laid flat; and, last, how it is
+# tipped then, if he kneels on it
+func _ends(i: int, left: float, size: float) -> Array:
+	var fig: KCharFigure = _fig
+	var stands: Array = (_standing(fig._clip, fig.player.current_animation_position + left / _hurry) if _on_spot else _standing(_wants, 0.0))[i]
+	var points := _heading(stands[1])
+	var tilt := (Quaternion(Vector3.UP, -points) * (stands[1] as Quaternion)).normalized()
+	var by := _rolled(_feet[i], points, tilt)
+	return [_placed((stands[0] as Vector3) - Vector3(by.x, 0.0, by.z), size), _faces + points, true, tilt if (tilt * Vector3.UP).y < TIPPED else Quaternion()]
 
 
 # where a point of his figure, `p` in the skeleton's frame, is when he stands at the town's place for him and faces as he is to
@@ -794,11 +1044,11 @@ static func _shape(fig: KCharFigure) -> Array[Foot]:
 	return out
 
 
-# where in its gait his clip is
-func _sample(gait: Gait) -> int:
+# where in its gait his clip is, in samples
+func _sampled(gait: Gait) -> float:
 	var player: AnimationPlayer = (_fig as KCharFigure).player
 	var n := (gait.down[0] as PackedByteArray).size()
-	return int(player.current_animation_position / player.current_animation_length * n) % n
+	return fposmod(player.current_animation_position / player.current_animation_length, 1.0) * n
 
 
 func _gait(clip_name: String) -> Gait:
@@ -810,14 +1060,28 @@ func _gait(clip_name: String) -> Gait:
 	return _of[clip_name]
 
 
+# how far from over his feet a clip has him who stands in it, as it begins
+func _off(clip_name: String) -> float:
+	var key := "off " + clip_name
+	if not _of.has(key):
+		var feet := _standing(clip_name, 0.0)
+		var a := Vector2(feet[0][0].x, feet[0][0].z + 0.05)
+		var by := Vector2(feet[1][0].x, feet[1][0].z + 0.05) - a
+		_of[key] = (a + by * clampf(-a.dot(by) / maxf(by.length_squared(), 1e-6), 0.0, 1.0)).length()
+	return _of[key]
+
+
 # how a clip has its feet, `when` seconds into it: _posed()
 func _standing(clip_name: String, when: float) -> Array:
+	if _asked[1] == when and _asked[0] == clip_name:
+		return _asked[2]
 	var fig: KCharFigure = _fig
 	var res := clip_name if fig.player.has_animation(clip_name) else "walk"      # (as KratorSimCrowd._resolve_anim)
 	var a := fig.player.get_animation(res)
 	if not _of.has(a):
 		_of[a] = _tracks(fig, a)
-	return _posed(fig, a, _of[a], _feet, fmod(when, a.length) if a.loop_mode != Animation.LOOP_NONE else minf(when, a.length), fig.hips_scale(res))
+	_asked = [clip_name, when, _posed(fig, a, _of[a], _feet, fmod(when, a.length) if a.loop_mode != Animation.LOOP_NONE else minf(when, a.length), fig.hips_scale(res))]
+	return _asked[2]
 
 
 func _key(clip_name: String) -> String:
@@ -827,12 +1091,14 @@ func _key(clip_name: String) -> String:
 	return "%s %s %.2f %.2f" % [fig.body, clip_name, leg, fig.hips_scale(clip_name)]
 
 
-# the ankles, how the feet are turned against how they are at rest, and the toes against them, `when` seconds into a clip, on the figure's own joints
+# the ankles, how the feet are turned against how they are at rest, the toes against them, and the hips' joints, `when` seconds into a clip, on the
+# figure's own joints
 static func _posed(fig: KCharFigure, a: Animation, tracks: Array, shape: Array[Foot], when: float, hips_scale: float) -> Array:
 	var t: Array = fig.morph["t"]
 	var out := []
 	for i in 2:
 		var g := Transform3D.IDENTITY
+		var hip := Vector3.ZERO
 		for k in 4:
 			var b: int = tracks[i][k][0]
 			var track: int = tracks[i][k][1]
@@ -840,9 +1106,11 @@ static func _posed(fig: KCharFigure, a: Animation, tracks: Array, shape: Array[F
 			if k == 0 and int(tracks[i][4]) >= 0:
 				o += (a.position_track_interpolate(tracks[i][4], when) - KChar._v(fig.skel["joints"][b]["t"])) * hips_scale
 			g = g * Transform3D(Basis(a.rotation_track_interpolate(track, when) if track >= 0 else KChar._q(fig.skel["joints"][b]["r"])), o)
+			if k == 1:
+				hip = g.origin
 		var toes: int = tracks[i][5]
 		var bend: Quaternion = a.rotation_track_interpolate(toes, when) if toes >= 0 else KChar._q(fig.skel["joints"][shape[i].bones[3]]["r"])
-		out.append([g.origin, (g.basis.get_rotation_quaternion() * shape[i].flat).normalized(), (shape[i].flat.inverse() * bend * shape[i].toes.inverse()).normalized()])
+		out.append([g.origin, (g.basis.get_rotation_quaternion() * shape[i].flat).normalized(), (shape[i].flat.inverse() * bend * shape[i].toes.inverse()).normalized(), hip])
 	return out
 
 
@@ -900,6 +1168,13 @@ static func _measured(fig: KCharFigure, clip_name: String) -> Gait:
 		var points := 0.0
 		var amid := 0
 		for s in n:
+			if down[s] == 1 and down[s - 1] == 0:
+				var by: Vector3 = posed[s][i][0] - posed[s][i][3]
+				out.steps = maxf(out.steps, 1.1 * Vector2(by.x, by.z).length())
+			if down[s] == 1 and down[(s + 1) % n] == 0:
+				var points_so := _heading(posed[s][i][1])
+				var by: Vector3 = posed[s][i][0] - posed[s][i][3] - _rolled(shape[i], points_so, (Quaternion(Vector3.UP, -points_so) * (posed[s][i][1] as Quaternion)).normalized())
+				out.trails = maxf(out.trails, Vector2(by.x, by.z).length())
 			if down[s] == 1 and absf(left[s] / whole[s] - 0.5) < 0.12:
 				mid += Vector2((posed[s][i][0] as Vector3).x, (posed[s][i][0] as Vector3).z)
 				points += _heading(posed[s][i][1])

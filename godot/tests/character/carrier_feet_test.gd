@@ -298,13 +298,17 @@ func _pool(who: String, g: String) -> void:
 		e["moving"] = false
 		e["idle_clip"] = clip
 		on.call()
+		for i in 240:                          # (once he has come to stand there, or has got going)
+			if e.get("turn") == null:
+				break
+			on.call()
 		var from: float = fig.player.current_animation_position
 		for i in 30:
 			on.call()
 		var ran := fposmod(fig.player.current_animation_position - from, fig.player.current_animation_length) / (30.0 * DT * fig.cadence)
 		var asked: float = TOWN[1] / KCharStride.new(fig)._own(clip)[0] if clip == "walk_formal" else float(e["cadence_jitter"])
 		ok("%s of a town carried along in %s goes at its own time" % [who, clip] if clip != "walk_formal" else "%s of a town whom nobody said to be moving holds the ground in %s" % [who, clip],
-			fig._clip == clip and absf(ran / asked - 1.0) < 0.05, "%.2f times as fast as it is, for %.2f" % [ran, asked])
+			fig._clip == clip and e.get("turn") == null and absf(ran / asked - 1.0) < 0.05, "%.2f times as fast as it is, for %.2f" % [ran, asked])
 	e["moving"] = true
 	(e["actor"] as Node3D).scale = Vector3(1.35, 1.36, 1.35)     # Skywatch's sasquatch
 	_holds("%s of a town, a third larger" % who, _walk(fig, go.call(1.33, "walk", 12.0), STRIDES * 1.35), 1.35)
@@ -344,6 +348,10 @@ func _now_and_then(who: String, g: String) -> void:
 					elif how != "ten times a second" or sixth:
 						e["world_pos"] = at[0]
 					c.step_external_pool(DT, (e["world_pos"] as Vector3) + Vector3(12.0, 0.0, 0.0), {0: "one"})
+				for i in 120:                  # (until he has got going)
+					step.call()
+					if e.get("turn") == null:
+						break
 				var r := _walk(e["fig"], step, HEAVY)
 				ok("%s of a town moved %s, in %s at %.2f m/s%s: the foot that bears holds" % [who, how, by[0], by[1], "" if said else ", nobody said to be moving"],
 					r["steps"] >= 2 and (r["clips"] as Array).size() == 1 and (r["drift"] <= HELD if how == "on a grid of 6 cm" else r["down"].x <= HELD and r["down"].y <= 2.0 * HELD),

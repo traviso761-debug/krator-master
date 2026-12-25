@@ -1633,6 +1633,7 @@ var posture_joint := false
 var posture_clips := {}                 # clip -> degrees added while it plays
 var _pose_from := {}                    # the clip change when the last play() began
 var _pose_fade := POSTURE_FADE          # clip seconds since then
+var blends := POSTURE_FADE              # and how many it takes from that clip into this one
 var _hips_from := 1.0                   # and the hips_scale it went by then
 var _shifted := []                      # [bone, position before, position set] of the joints shifted last frame
 
@@ -1676,7 +1677,7 @@ func _turned(b: int) -> Quaternion:
 
 
 func _pose_change() -> Dictionary:
-	var t := clampf(_pose_fade / POSTURE_FADE, 0.0, 1.0)
+	var t := in_clip()
 	var to: Dictionary = posture_clips.get(_clip, {})
 	var out := {}
 	for k in POSTURE_KEYS:
@@ -1828,7 +1829,7 @@ func _after_clip(dt: float) -> void:
 		_let = 0.0
 	else:
 		_down_to(feet, dt)
-		_feet_back(feet)
+		_feet_back(feet, rounds)
 	if gait != null and dt >= 0.0:
 		gait.call("pose")
 	_look(dt)
@@ -2492,7 +2493,7 @@ func _slide() -> void:
 ## less than half as far as a man's); a grown figure's as the clip wrote them
 func _hips_clip() -> Vector3:
 	var p := skeleton.get_bone_pose_position(_hips)
-	var k := lerpf(_hips_from, hips_scale(_clip), clampf(_pose_fade / POSTURE_FADE, 0.0, 1.0))
+	var k := lerpf(_hips_from, hips_scale(_clip), in_clip())
 	if k == 1.0:
 		return p
 	var r: Vector3 = KChar._v(skel["joints"][_hips]["t"])
@@ -2503,6 +2504,24 @@ func _hips_clip() -> Vector3:
 ## any length only if its hips go up and down in the legs' own measure; the others go by hips_k
 func hips_scale(clip: String) -> float:
 	return legs_k if _treads(clip) else hips_k
+
+
+## how much of him is in the clip that plays, and no longer in the one before: 1, all
+func in_clip() -> float:
+	return clampf(_pose_fade / maxf(blends, 1e-3), 0.0, 1.0)
+
+
+## how high the hips are, in the skeleton's frame, as `clip` begins,
+func hips_in(clip: String) -> float:
+	var rest: Vector3 = KChar._v(skel["joints"][_hips]["t"])
+	var a := player.get_animation(clip) if player.has_animation(clip) else null
+	var track := a.find_track(NodePath("Skeleton3D:Hips"), Animation.TYPE_POSITION_3D) if a != null else -1
+	return morph["t"][_hips].y + (0.0 if track < 0 else (a.position_track_interpolate(track, 0.0).y - rest.y) * hips_scale(clip))
+
+
+## and as he was posed last
+func hips_now() -> float:
+	return skeleton.get_bone_pose_position(_hips).y
 
 
 func _treads(clip: String) -> bool:
@@ -2542,8 +2561,9 @@ func _down_to(feet: Array, dt: float) -> void:
 		skeleton.set_bone_pose_position(_hips, skeleton.get_bone_pose_position(_hips) - Vector3(0.0, _let, 0.0))
 
 
-# and the legs brought back to the feet, each knee going the way it did; a leg near straight hardly says, and has it from its thigh
-func _feet_back(feet: Array) -> void:
+# and the legs brought back to the feet, each knee going the way it did; a leg near straight hardly says, and has it from its thigh. Where the
+# feet go another way than the clip's (`far`) a leg may swing by more than a quarter turn, from under one who kneels, and its knee goes round with it
+func _feet_back(feet: Array, far := false) -> void:
 	for i in 2:
 		var side: String = ["Left", "Right"][i]
 		var thigh := skeleton.find_bone(side + "UpLeg")
@@ -2558,7 +2578,10 @@ func _feet_back(feet: Array) -> void:
 		if own == 1.0 and ankle.distance_squared_to(to) < 1e-7:
 			continue
 		var faces := (g.basis.get_rotation_quaternion() * skeleton.get_bone_global_rest(thigh).basis.get_rotation_quaternion().inverse()) * Vector3(0, 0, 1)
-		var turns := KCharTread.bend(g.origin, knee, ankle, to, faces.lerp(out.normalized(), own))
+		faces = faces.lerp(out.normalized(), own)
+		if far:
+			faces = Quaternion((ankle - g.origin).normalized(), (to - g.origin).normalized()) * faces
+		var turns := KCharTread.bend(g.origin, knee, ankle, to, faces)
 		_turn(thigh, turns[0])
 		_turn(shin, turns[1])
 		skeleton.set_bone_pose_rotation(foot, (_gp(shin).basis.get_rotation_quaternion().inverse() * (feet[i][1] as Quaternion)).normalized())
@@ -4414,7 +4437,9 @@ func _rigid(ch: Dictionary) -> Transform3D:
 			var o_ang := 0.0
 			if o_ul >= 0 and o_kn >= 0:
 				o_ang = acos(clampf(d0.dot((_gp(o_kn).origin - _gp(o_ul).origin).normalized()), -1.0, 1.0))
-			var w_one := (1.0 - smoothstep(deg_to_rad(50.0), deg_to_rad(75.0), o_ang)) * smoothstep(0.35, 0.55, hip_r)
+			# (who goes down on his knees or gets up from them, one leg after the other, has both out for a while: each of them
+			# then carries what hangs on its own side, w_own below)
+			var w_one := (1.0 - smoothstep(deg_to_rad(50.0), deg_to_rad(75.0), o_ang) if goes_round == null else 1.0) * smoothstep(0.35, 0.55, hip_r)
 			var w_e := smoothstep(deg_to_rad(LEG_FOLLOW_A0), deg_to_rad(LEG_FOLLOW_A1), ang) * w_one
 			if w_one <= 0.0 or ang < deg_to_rad(4.0):
 				continue
@@ -4437,12 +4462,18 @@ func _rigid(ch: Dictionary) -> Transform3D:
 				elif cp_f["a"] == kn_f:
 					sh_r = [float(cp_f.get("ra", cp_f["r"])), float(cp_f.get("rb", cp_f["r"]))]
 			var hip_c: Vector3 = _gp(hi).origin
+			var over_to := Vector3(hip_c.x - hj.x, 0.0, hip_c.z - hj.z).normalized() if goes_round != null else Vector3.ZERO
 			for k in range(1, tw.size()):
 				var out_h := Vector3((tw_rig[k] as Vector3).x - hip_c.x, 0.0, (tw_rig[k] as Vector3).z - hip_c.z)
 				if out_h.length_squared() < 1e-6:
 					continue
+				# (what hangs before the thigh he kneels on stays there, and does not go up with the other: it bared the one, and
+				# stayed caught behind it afterwards)
+				var w_own := 1.0 - smoothstep(-0.25, 0.35, out_h.normalized().dot(over_to)) if goes_round != null else 1.0
+				if w_own <= 0.0:
+					continue
 				# the chains the leg swings toward, and a little of their neighbours; more toward the hem than at the waist
-				var w_b := smoothstep(-0.05, 0.75, out_h.normalized().dot(sw_h))    # (not the back: a share of a side kick drew the robe's back into the buttocks)
+				var w_b := w_own * smoothstep(-0.05, 0.75, out_h.normalized().dot(sw_h))    # (not the back: a share of a side kick drew the robe's back into the buttocks)
 				var w_k := LEG_FOLLOW * w_e * w_b * lerpf(0.55, 1.0, float(k) / float(maxi(1, tw.size() - 1)))
 				# (no more than 50 degrees of it: a knee brought up to the chest threw the strips beside the leg up and round
 				# behind it, their insides to the eye. What the leg itself reaches is laid on it below; this is for the rest)
@@ -4463,7 +4494,7 @@ func _rigid(ch: Dictionary) -> Transform3D:
 				# reaches it (a wide ramp by the leg's angle left the knee through the robe's front in a kick's first instants,
 				# and the cloth crumpled between hanging and lying on the leg); only a walk's stride is left out, the
 				# collisions and the hull carry it (leg_lay_a0, a 14-degree ramp above it)
-				var w_top := w_one * smoothstep(0.0, 0.06 / size, drop) * smoothstep(-0.07 / size, 0.02 / size, front)
+				var w_top := w_own * w_one * smoothstep(0.0, 0.06 / size, drop) * smoothstep(-0.07 / size, 0.02 / size, front)
 				if leg_lay_a0 > 0.0:
 					w_top *= smoothstep(deg_to_rad(leg_lay_a0), deg_to_rad(leg_lay_a0 + LEG_LAY_SPAN), ang)
 				if w_top > 0.001:
@@ -4611,7 +4642,9 @@ func _cloth_step(dt: float) -> void:
 	var hm_up: float = ((_binds[_hips] as Transform3D).affine_inverse().origin.y if _binds.has(_hips) else skeleton.get_bone_global_rest(_hips).origin.y)
 	var hip_r_up := (_gp(_hips).origin.y + skeleton.position.y / size) / maxf(hm_up, 0.3)
 	var up_body := hu_y_up > 0.55 and hip_r_up > 0.60
-	var seated := {} if tilted else _seated_shelf()
+	# (who goes down on his knees or gets up from them has both thighs out as one who sits, and no bench under him: his
+	# skirts jumped half a metre up to it for a tenth of a second)
+	var seated := {} if tilted or goes_round != null else _seated_shelf()
 	var max_step := 0.07 / size
 	# cloth off: no swing; each frame starts from the rigid rest and only the collisions move the chains
 	_cacc = minf(_cacc + dt, 4 * C_STEP) if cloth else C_STEP
@@ -6700,10 +6733,12 @@ func _jaw() -> void:
 	skeleton.set_bone_pose_position(j, morph["t"][j] + pv - q * pv)
 
 
-func play(clip: String) -> void:
+## into `clip`, over so many seconds of it from the one that plays
+func play(clip: String, over := POSTURE_FADE) -> void:
 	_pose_from = _pose_change() if _clip != "" else posture_clips.get(clip, {})
-	_hips_from = lerpf(_hips_from, hips_scale(_clip), clampf(_pose_fade / POSTURE_FADE, 0.0, 1.0)) if _clip != "" else hips_scale(clip)
+	_hips_from = lerpf(_hips_from, hips_scale(_clip), in_clip()) if _clip != "" else hips_scale(clip)
 	_pose_fade = 0.0
+	blends = over
 	_clip = clip
 	if clip == "" or not player.has_animation(clip):
 		_clip = ""
@@ -6720,7 +6755,7 @@ func play(clip: String) -> void:
 	var mode := Animation.LOOP_NONE if once else Animation.LOOP_LINEAR
 	if player.get_animation(clip).loop_mode != mode:   # (set, if only to what it was, it has every figure on this body find its tracks again: a millisecond each)
 		player.get_animation(clip).loop_mode = mode
-	player.play(clip, 0.25)
+	player.play(clip, over)
 
 
 # ---- blinks (the twin of blinks in 50-figure.js): drives mesh 'blink' shapes on animal heads (therians, lizards, frogs)
@@ -7219,8 +7254,7 @@ func _process(dt: float) -> void:
 		_contacts(c0, t0, player.current_animation_position if player.is_playing() else player.get_animation(c0).length)
 	_pose_fade += dt * cadence
 	if not player.is_playing() and _clip != looping:
-		play(looping)
-		return
+		play(looping)                      # (from the pose that it ends in: he is still in that for this frame)
 	# the clip writes the hips where the base body's are; the morph moves them
 	skeleton.set_bone_pose_position(_hips, _hips_clip() + morph["d"][_hips])
 	_after_clip(dt)
@@ -7579,13 +7613,14 @@ func step_crowd_lod(dt: float, near_ik: bool = true) -> void:
 	_pose_fade += dt * cadence
 	if not player.is_playing() and _clip != looping:
 		play(looping)
-		return
 	skeleton.set_bone_pose_position(_hips, _hips_clip() + morph["d"][_hips])
 	if goes_round != null and goes_round.call("poses"):
 		var feet := _feet()
 		goes_round.call("feet", feet, dt)
 		_down_to(feet, dt)
-		_feet_back(feet)
+		_feet_back(feet, true)
+	else:
+		_let = 0.0
 	if not near_ik:
 		return
 	var on_load := maxf(float(_hands_w["R"]), float(_hands_w["L"]))
