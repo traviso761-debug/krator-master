@@ -1,8 +1,25 @@
 # Krator — notes for Codex
 
-Krator is a set of procedural Three.js worlds (settlements, building kits,
-biomes). Each one is built from numbered `src/` fragments by its own `build.py`
-into a single self-contained HTML file.
+> **HTML PAGES ARE RETIRED (owner, 2026-12-15). GODOT IS THE ONLY TARGET.**
+> Godot-only methods (shaders, addons, GDScript generators, engine features) are allowed and preferred from now on.
+> New work goes in `godot/`; nothing new has to run in three.js or the browser, and nothing needs an HTML twin.
+> Where a rule below asks for HTML/Godot parity, a three.js page, an HTML verify or a page rebuild for *new* work,
+> this ruling overrides it. The existing pages, `build.py`s and `test_all.py` steps stay until the owner says how to
+> wind them down: do not delete or stop building them unasked. Existing `src/` generators stay a source to port
+> from or bake out of. `GODOT-PLAN.md` carries the same ruling.
+
+> **EVERY GODOT RUN TAKES A LANE (owner, 2026-12-15): at most two Godot jobs on the machine at once.**
+> Headless tests, bakes, imports and probes use either lane:
+> `python tools/harness.py lock --lane auto --stall 60 -- godot --headless ...`. Screenshots and perf runs go to the
+> front of the RTX queue: `python tools/harness.py lock --priority --lane rtx -- godot ...` (`--priority` lives in the
+> scratchpad copy below until it is merged; a windowed non-RTX shot can take `--lane arc` with `--gpu-index 1`). Waiters queue first come, first served; `python tools/harness.py lanes`
+> shows who holds what. Never start Godot outside a lane, and don't wait on a free-memory rule instead: the lane is the
+> gate. If your worktree's `tools/harness.py` has no `lock`, write `origin/main`'s `tools/harness.py` and `tools/cloud_lane.py` into
+> one scratchpad folder and run that copy.
+
+Krator is a world in Godot 4.7.2 (`godot/`): its open world, biomes, settlements, simulation and combat. It began as a
+set of procedural three.js worlds (settlements, building kits, biomes), each built from numbered `src/` fragments by its
+own `build.py` into a single self-contained HTML file. Those builds are still here, as the source to port or bake from.
 
 Read `README.md` first: it holds the design rules for every build (tagging,
 modularity, the inspector and polygon tools, the standard skybox). `INDEX.md`
@@ -123,7 +140,7 @@ The catalog furniture batch keeps indices when a build asks (`KF.batch({indexed:
 | `core/city/` | the city builder and its infill (steps 6-12: civic, avenue lots, main streets, side streets, alleys, the infill of the blocks) as plain records, and their drawing. Voth's city plan (`settlements/voth`) and Verge's two levels (`settlements/verge`) are on it. **Every settlement should eventually be ported to it** (`core/city/README.md`, "Porting a settlement") |
 | `core/hamlet/` | small settlements: resource villages (salt, mining, lumber, ranching) and fishing and farming villages, at most 500 people, placed with the resources they work (`KHAMLET.village`); fields from the biome kits' `gather` tag, timber from the trees' `harvest.wood`. Nomad camps are `core/camp`. Plain records (`[G data]`). Read `README.md`, `PLAN.md` |
 | `core/camp/` | `KCAMP` (`PLAN.md`, owner's answers 2026-10-26; `README.md`): built so far the census and the ring/horseshoe pitch (`node core/camp/test-camp.js`) and the first camp, a Raptor band in the isle demo's east jungle (`openworld/isle-demo` 48k/88k, on the sim). Planned: the bands that move (nomad bands of 40-70 with their beasts, leaders' camps, the Beast Riders' bands and their seasonal homes, the flyers' canopy camps in trees) and the ventures (raids with balance caps, caravans as land `SIM.trade` carriers, expeditions, later armies); camp formations and pitch/strike as plain records; a world tick under the sim's levels; the record kinds go in `core/simulation/SCHEMA.md`. House names: `tools/names/izani.py` |
-| `godot/` | the Godot project (the port spike): importers for each export, shaders, `data/` exports made by `godot/tools/export_spike.py` (`godot/README.md`) |
+| `godot/` | **Krator itself**: the Godot 4.7.2 project, where new work goes (`godot/AGENTS.md` has its rules): native scenes and simulation, importers for each export, shaders, `data/` exports made by `godot/tools/export_spike.py` (`godot/README.md`) |
 | `gallery/` | the shareable gallery page and the script that publishes it |
 | `host/` | the LAN site server: the gallery (`host/README.md`). The Menagerie is its own private repository (`JAT117/WorldMenagerie`, separated 2026-12-23) with its own server; nothing of it is served here. Core never references it: `tools/check_insulation.py` |
 | `archive/` | old scratch and exported snippets. Do not build from it |
@@ -194,10 +211,9 @@ the browser. New browser-side code goes in the host fragments, not in data or bu
 
 ## Publishing
 
-Update and republish the Krator Worlds gallery automatically only when a brand new
-settlement, kit or biome goes to `main` (see the end of `README.md` and `gallery/README.md`).
-A fix to one settlement or biome republishes only that build's files. A wider change
-(several builds, shared `core/`): ask the user whether to update the gallery.
+Godot is the canonical version of Krator (owner, 2026-12-07): do not update or republish the Krator Worlds
+gallery any more, and do not ask whether to. The HTML builds are still rebuilt and checked as the rules above say.
+The local copy that `host/` serves on port 8001 is separate: the owner keeps it running as a reference while the port goes on (2026-12-24).
 
 ## Shared and vendored code
 

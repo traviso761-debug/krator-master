@@ -5,6 +5,10 @@ no programming. This guide is for anyone who wants to run the Krator site on the
 the same network (phones, tablets, other PCs). It covers Windows, Linux and macOS. The short reference for
 maintainers is [README.md](README.md).
 
+The gallery is the older three.js version of Krator. Godot is the only target since 2026-12-15 (`godot/`,
+`GODOT-PLAN.md`); the owner keeps the gallery running as a reference while the port goes on
+(2026-12-24).
+
 ## What you get
 
 One small web server, with no internet connection needed once it is set up:

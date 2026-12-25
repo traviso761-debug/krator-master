@@ -1,5 +1,9 @@
 # Krator: evaluation synthesis and roadmap (2026-10-08)
 
+> **Written before the Godot rulings; read it with them.** Since 2026-12-15 Godot is the only target and the HTML pages are
+> retired (`CLAUDE.md`, `GODOT-PLAN.md`). Where this file says three.js stays the authoring and preview renderer, that is
+> superseded. The findings and their evidence are kept as recorded.
+
 Three evaluations of this repository were made in the week of 2026-10-05: one by ChatGPT, one by Gemini
 (both in `evals/`, as the owner received them) and this one, made in a Claude Code session that read the other
 two, then checked every concrete claim they make against the code at `b772f2c7` with five verification passes.

@@ -1,6 +1,6 @@
 Note for all builds: when creating new flora or fauna, tag by biome (arid/mild/wet, hypertropic/tropic/temperate/cold, abyssal vs non, riparian vs non vs both), and harvestability/edibility. If making new flora to be part of a park or compound, don’t make it part of the building: make it a separate plant, with tags, then place it - if making a new building set without any biome specified, make a placeholder and expect it to be replaced later. When making furniture, tag by culture and type (table, chair etc); include outdoor furniture and decorations (fountains, statues, benches etc) as furniture for this purpose, tagged indoor, outdoor, or both. When making buildings, tag by culture, type (civic, market/shop, tavern/inn, industry, farm, single-family dwelling, multi-family dwelling, infrastructure, religious, funerary; buildings can have more than one tag eg a funerary temple would be funerary+religious). Keep dependencies as segregated as possible; the idea is it should be easy to swap in one culture's buildings or one biome’s flora without affecting anything else.  Modular is better! It should be as easy as possible for an agent to identify what components need to be exported to place an object in a different artifact.
 
-Write code with an eye to an eventual port to Godot.
+**Krator is a Godot project now** (owner, 2026-12-07 and 2026-12-15): Godot 4.7.2 is the only target, new work goes in `godot/`, and nothing new needs an HTML page. The three.js builds stay as the source to port from, and are kept building until the owner says how to wind them down. The rules below about pages, `build.py` and `verify.py` apply to those existing builds; the design rules (tags, core modules, streets, sky, interiors) apply to both. `CLAUDE.md` has the rulings in full.
 
 **CORE MODULES ARE NOT OPTIONAL** (a build that needs something `core/` already is takes the module; it does not write its own, copy it, or leave a "temporary" stand-in.  The rule is easy to drop halfway through a long session: re-read this table before each new fragment, and run the check at the end.)
 - **Before the first fragment**, write a `Core adoption` section in the build's `PLAN.md`: the modules the build takes (by name) and, for each module it does not, one line of reason. Start `build.py` from the nearest finished build of the same kind, not from a blank file: a biome from `biomes/swbay` (atmos host binding, water on `core/water`, fruit, tags, the export profile) or `biomes/nhighlands`; a Throne-style station set from `biomes/throne`; a settlement from `settlements/pinnacle-rock` or `settlements/isle-demo` (`CORE-ADOPTION.md` has every build's checklist).
@@ -188,18 +188,10 @@ the pillars, the banned outcomes, the measured gates, the delta loop and which e
 each part; read it before a new build or a lighting or texture pass. Settlements are in `settlements/`, building
 kits in `kits/`, biomes in `biomes/`, shared code in `core/`, and open worlds (a region of the scale model at 1:1,
 streamed, with the biome kits' flora, the built settlements placed in it as tiles baked from their own pages, and
-highways between them) in `openworld/` (`openworld/isle-demo/README.md`; the first, the eastern desert, is retired: `archive/little-demo`). The gallery of every
-built world is published from `gallery/` (see `gallery/README.md`).
+highways between them) in `openworld/` (`openworld/isle-demo/README.md`; the first, the eastern desert, is retired: `archive/little-demo`). The gallery of the
+three.js worlds is built from `gallery/` (see `gallery/README.md`).
 
-**Keep the Krator Worlds gallery current.** Update it automatically only when you
-push a brand new settlement, kit or biome to `main` (or change the location of an old one's
-.html render). Add the new pages to `ENTRIES` in `gallery/build_gallery.py` if they are
-not listed, run `python3 gallery/build_gallery.py`, and republish `gallery/site/` to
-the Krator Worlds artifact at the URL in `gallery/README.md` (same URL, every file
-in `gallery/site/worlds/` attached). Do not publish a new artifact.
-
-- A fix delivered to one settlement or biome: republish only that build's files.
-- A change wider than that (several builds, shared `core/` code, a refactor): ask
-  whether to update the gallery. Do not republish unasked.
+**Do not update or republish the Krator Worlds gallery** (owner, 2026-12-07): Godot is the canonical version of Krator.
+The local copy that `host/` serves is separate: the owner keeps it running as a reference while the port goes on (2026-12-24).
 
 When making changes to an existing or in-progress build, particurly after change that has wide impact or when trying to revise broken geometry, provide a link to the local version of the .html render or a mock.html.

@@ -17,9 +17,9 @@
 > gate. If your worktree's `tools/harness.py` has no `lock`, write `origin/main`'s `tools/harness.py` and `tools/cloud_lane.py` into
 > one scratchpad folder and run that copy.
 
-Krator is a set of procedural Three.js worlds (settlements, building kits,
-biomes). Each one is built from numbered `src/` fragments by its own `build.py`
-into a single self-contained HTML file.
+Krator is a world in Godot 4.7.2 (`godot/`): its open world, biomes, settlements, simulation and combat. It began as a
+set of procedural three.js worlds (settlements, building kits, biomes), each built from numbered `src/` fragments by its
+own `build.py` into a single self-contained HTML file. Those builds are still here, as the source to port or bake from.
 
 Read `README.md` first: it holds the design rules for every build (tagging,
 modularity, the inspector and polygon tools, the standard skybox). `INDEX.md`
@@ -208,7 +208,7 @@ The catalog furniture batch keeps indices when a build asks (`KF.batch({indexed:
 | `core/hall/` | `KHALL` (2026-12-07; `core/modhouse/PLAN-GUILD-AND-MERCENARY-HALLS.md`, steps H0-H3 and the groundwork for H4): guild halls and mercenary halls (`[G data]`). A hall is a programme: the rooms and yards a guild needs by its trade and rank (lodge, hall, great hall, by the census of its masters) or a mercenary band by its tradition (`core/region/MERCENARIES-SCOPE.md`, `MC-01` to `MC-12`), each sized by a count, and the ten hiring bourses (`10`); set out as ranges round a yard or fitted into an Ancient shell (`20`: the Watch's police station, the Reliquary's laboratory, at Iziz's measures); every counted thing laid in its room and lit (`30`); a kit's halls are `KHALL.spec(def)` on `core/modhouse` (`40`: Xanadu `XHALL`, the Iziz Vernacular `IZHALL`, the Iron Republic `RHALL`; the two on the Vernacular's helpers share one drawer, `kits/iziz-vernacular/extra/87ha` `vnhDraw`); `50` is the town groundwork (halls by a census, as a city's kit pieces, a band's lodging, a board of notices), called by no page yet. Read `README.md`; tests `node core/hall/test-hall.js`, `test-hall-plan.js`, `test-hall-town.js` |
 | `core/modhouse/` | `KMODHOUSE` (2026-12-05, the owner's ruling): the modular-house record engine every kit's ordinary houses share. A house is a frame cut into slots, a style, one part per slot, rules as plain functions, an edit as a delta by slot id, and the interior as a kits/interiors item from the record. A kit writes its spec with `KMODHOUSE.create(spec)` (Xanadu's `kits/xanadu/extra/88p` is the worked example; Qiblai, Yuni, the Fellgangs, the Lizardmen and Dalab are planned). Modular houses mix with each kit's fixed houses (`[G data]`). Read `README.md`; test `node core/modhouse/test-modhouse.js` |
 | `core/quest/` | `KQUEST` (2026-12-14): quest hooks as records (`[G data]`): a premise a place offers the player, its giver and steps on the site's plan ids, needs and rewards; `hooks/<site>.json` is the one place hooks are tracked (Pinnacle Rock first); Godot reads them with `KQuestHooks` (`godot/krator/quest/`). Read `README.md`; test `node core/quest/test-quest.js` |
-| `godot/` | the Godot project (the port spike): importers for each export, shaders, `data/` exports made by `godot/tools/export_spike.py` (`godot/README.md`) |
+| `godot/` | **Krator itself**: the Godot 4.7.2 project, where new work goes (`godot/CLAUDE.md` has its rules): native scenes and simulation, importers for each export, shaders, `data/` exports made by `godot/tools/export_spike.py` (`godot/README.md`) |
 | `gallery/` | the shareable gallery page and the script that publishes it |
 | `host/` | the LAN site server: the gallery (`host/README.md`). The Menagerie is its own private repository (`JAT117/WorldMenagerie`, separated 2026-12-23) with its own server; nothing of it is served here. Core never references it: `tools/check_insulation.py` |
 | `archive/` | old scratch and exported snippets. Do not build from it |
@@ -285,6 +285,7 @@ the browser. New browser-side code goes in the host fragments, not in data or bu
 
 Godot is the canonical version of Krator (owner, 2026-12-07): do not update or republish the Krator Worlds
 gallery any more, and do not ask whether to. The HTML builds are still rebuilt and checked as the rules above say.
+The local copy that `host/` serves on port 8001 is separate: the owner keeps it running as a reference while the port goes on (2026-12-24).
 
 ## Shared and vendored code
 
