@@ -241,8 +241,13 @@ it off before it starts and runs it again when it is done. The land as the bakes
 - **Streams and lakes** go with the ground. A stream loses its corners and its gorge follows it; its bed falls as it fell. A lake loses its square
   shores and keeps its level, its name and its size. No pond is lost. Where held ground had cut a lake off in a ruled line (five: the Gate-Bell tarn
   the plainest), its water runs on over that ground to the shore its own hollow gives it, no deeper than 8 m and no further than 170 (`run_on`).
-  Where a lake's water ended in the air it has a lip of rock (70 lakes: at the head of a gorge the model holds a lake by its pixels alone, up to 300
-  m over the ground beside it), and where the land ends, a shore.
+  Where a lake's water ended in the air it has a lip of rock (76 lakes: at the head of a gorge the model holds a lake by its pixels alone, up to 300
+  m over the ground beside it), and where the land ends, a shore. A stream that runs out there leaves over a sill; beside a gorge that only passes by
+  the lip stands in the lake; and where a stream comes in lower than its lake, the water stands up its valley.
+- **A rim must hold the game's own flood** (found last, by looking: a plank of water hung along the outside of nine rims). The game floods a lake from
+  its rows over any ground under its level, in steps of up to 16 m. A rim one cell wide let it through, and a row that reached past a rim began a
+  second water beyond it. So a rim is two cells wide where the ground falls away behind, and every row ends on it (`lips`, `to_rim`); `spills` is
+  the game's flood again, for the check.
 - **Slopes** get spurs and gullies that run downhill and join, and the fine relief the rounding took.
 - **The map's end and the open sides**: past the scale model's edge the rolling upland instead of a flat sheet, and no step where the 16 m land ends.
 - **The west's masks go on past its tiles.** Its bake lays the Rift's bare rock, woods and flowers on its own tiles only, and they stopped in a ruled
@@ -258,8 +263,10 @@ it off before it starts and runs it again when it is done. The land as the bakes
 | High Rift (7), cured before | 1.08 -> 1.04 | 12% -> 11% | 19% -> 18% |
 
 (The weave: how much stronger the ground's waves of one model pixel are along the map than across it; 1 is none.) What is left of it: 27% of the length of
-the middle tiles' streams still run straight, most through held ground round the towns. Of the lakes' shore 0.03% still ends over lower ground (4.1%
-before): all of it one lake at the Labyrinth's pit, and that one the game takes away. The pit was the game's own doing: its plumb rim, and that lake
+the middle tiles' streams still run straight, most through held ground round the towns. Flooded as the game floods them, the lakes ended over
+ground 1.5 m and more lower along 26.0 km of their edge, 19.4 of it over a rim; now along 3.4 km, none of it over a rim: where a stream runs out on held
+ground or in the bed the game cuts itself (the corridor's `xd.` lakes: a ruled end up to 22 m over the stream, still to do, in `carve_rivers`), and one lake at the
+Labyrinth's pit that the game takes away. The pit was the game's own doing: its plumb rim, and that lake
 hung over its tarn, are cured where the game digs it (PLAN-WEST-EXPANSION.md section 3's list). Of the 142 basins the game digs it was the only one.
 
 **The same look came out of the shader too.** With the land clean, what still ran ruled across the pictures was painted there, and is cured there
@@ -360,9 +367,10 @@ this plan gave the first land. `openworld/se-basins/PLAN.md` item 17 says what i
 
 - `bake_high_rift_expansion.py --check` (26 checks, each with its negative): no seam steps over 0.2 m, no open side stands off the coarse
   layer, no crease along its cells, no more wall along the model's pixels than chance gives, no climate run on.
-- `bake_natural_land.py --check` (35 checks, 30 on the basin's land, with their negatives): the ground under what stands and what lies on it are as they were, no weave,
+- `bake_natural_land.py --check` (37 checks, 32 on the basin's land, with their negatives): the ground under what stands and what lies on it are as they were, no weave,
   no dead straight rivers, every river in its bed and every lake by its name and level, as large, each box of it with its middle on the water,
-  and none ending in the air; no seam, no step at an open side, no lake left dry, no mask cut off at its box.
+  and none ending in the air, by the map of its water and by the game's own flood; no seam, no step at an open side, no lake left dry, no mask cut
+  off at its box.
 - `godot/tests/xanadu_natural_land_test.gd` (headless, 7 checks): `stands.json` is what the game lays out today, the land was made round it, and
   the ground under it is the ground it was set on.
 - `godot/tests/xanadu_wide_smooth_test.gd` (headless, 6 checks): the coarse layer's creases, against the straight reading.

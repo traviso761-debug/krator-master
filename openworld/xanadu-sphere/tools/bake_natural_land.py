@@ -23,7 +23,8 @@ THE REST, each tile with its neighbours' ground round it (natural()):
 - every contour is rounded by its own bend, so teeth and stairs go while a wall stays as steep and a pit as wide (rounded())
 - the ground wanders by a pixel or two over kilometres, so nothing runs straight along the model's grid (bend_at(), WANDER)
 - a gorge's walls get spurs, and gullies between them (gullied()), and the slopes the fine relief the rounding took (roughened())
-- a lake whose water ended in the air, held by the model's pixels alone, gets a lip of rock, and where the land ends a shore (lips(), banked())
+- a lake whose water ended in the air, held by the model's pixels alone, gets a lip of rock, and where the land ends a shore (lips(), banked()).
+  The game floods a lake from its rows over any ground under its level: they end on its rims (to_rim(); spills() is that flood, for --check)
 - a region that is a range of peaks and was drawn as domes is worn into one (RANGES, worn_range.py: Ricochet Peaks), its warmth with it.
   It is worn once: another land whose tiles hold the region too takes its ground from there (TAKEN, taken()), so make that land first
 The rivers, lakes, cascades, climate, wet ground and terraces go with the ground: a bed falls as it fell, a lake keeps its level and its
@@ -97,12 +98,16 @@ GULLY_WALL = 0.17                        # no deeper than this share of what lie
 FLOW = (26, 2.4, 0.8)                    # a cell's water course: so many steps of so many cells, and how much of the way to its end the pattern is read
 ROUGH = ((205.0, 1.0, 81), (104.0, 0.46, 82), (57.0, 0.2, 83))                 # the fine relief: size, share, seed
 LIP = (3.2, 2.0, 0.45, 1.5)              # a lake's lip where its water ended in the air: over the water, how much that varies, its slopes into the lake and out
-RUN_ON = (170.0, 8.0)                    # held water that ended in a ruled line goes on to its hollow's own shore: no further than this, no deeper
+SILL = (0.8, 0.9, 48.0)                  # where a river leaves a lake: so far under the water its sill, the slope it falls away at, how far out it begins to
+SHEET = {'': 1.0e7, 'gxw': 2.4e7}        # square metres of its rows up to which the game draws a lake as one sheet, that finds its own shore
+RIM = 0.35                               # the ground beside a lake's water, where it falls away behind: at least so far over it
+RUN_ON = (170.0, 8.0, 1200.0)            # held water that ended in a ruled line goes on to its hollow's own shore: no further than this, no deeper; up a
+                                         # river's valley that comes in lower than the lake no further than the third
 WEST_ON = (5000.0, 1500.0, ((9500.0, 3400.0), (3300.0, 1300.0), (1050.0, 450.0)))   # drawn metres: how far past the west's tiles its masks go on; further on a
                                          # rib and less in a hollow by so much; and how that wanders: size, how far
 MAP_FADE = 16.0                          # scale-model pixels: from here to the map's end the wide layer takes over
 SEAM = (96, 500, 0.04)                   # an open side brought to the wide layer over at least and at most so many cells, at this grade
-V = 1                                    # raise it when the land this gives changes
+V = 2                                    # raise it when the land this gives changes
 
 
 def smooth(a, b, x):
@@ -731,8 +736,8 @@ def rivers(idx):
             new[k] += t[:, None] * L[o]['off'][a]
         for q, n in zip(L, new):
             q['off'] = n
-    out = {'eased': [], 'move': [], 'new': [], 'bed': []}
-    for q in L:
+    out = {'eased': [], 'move': [], 'new': [], 'bed': [], 'line': [], 'cut': []}
+    for o, q in enumerate(L):
         w = loose(q['A'][:, 0], q['A'][:, 1], 'near')
         q['off'] = q['off'] * w[:, None]
         P = q['A'] + q['off']
@@ -744,6 +749,8 @@ def rivers(idx):
         out['eased'].append(P)
         out['move'].append(np.concatenate([-q['off'], w[:, None]], 1))
         out['new'].append(g)
+        out['line'].append(np.full(len(g), o))
+        out['cut'].append(np.full(len(g), str(R[q['c'][0]]['id']).startswith('xd.river.')))      # (the game cuts these beds itself)
         own = cKDTree(q['A'])
         bed, n = np.full(len(g), np.nan), []
         for k in q['c']:
@@ -844,13 +851,53 @@ def banked(w, S, lab, name, T, i0, j0):
     return n
 
 
-def lips(G, lab, name, but, R, x0, z0, within, w=None):
+def ways(L, k, x0, z0, lines):
+    """the rivers by a lake k of a window L, by what they are to it: cells' distances from where one comes in (and 40 m on in its water), from
+    those that only pass by, from where one leaves (120 m of its water, and as far as 240 m on), from where one is out of its water for a few
+    steps and in it again, and from all of those that run through. The game cuts the corridor's own beds, sills and all: where those leave
+    counts as where they come in"""
+    P, who = lines['new'], lines['line']
+    j, i = np.round((P[:, 1] - z0) / C).astype(int), np.round((P[:, 0] - x0) / C).astype(int)
+    at = np.nonzero((i >= 0) & (j >= 0) & (i < L.shape[1]) & (j < L.shape[0]))[0]
+    A = [np.zeros(L.shape, bool) for _ in range(5)]
+    for r in np.split(at, np.nonzero((np.diff(at) > 1) | (np.diff(who[at]) != 0))[0] + 1) if len(at) else []:
+        wet = np.concatenate([[False], L[j[r], i[r]] == k, [False]])
+        e = np.nonzero(np.diff(wet.astype(np.int8)))[0]
+        e = [list(v) for v in zip(e[::2], e[1::2])]
+        q, again = e[:1], []
+        for v in e[1:]:                              # (out of its water for 160 m and in again: one water)
+            if v[0] - q[-1][1] <= 20:
+                again.append((q[-1][1], v[0]))
+                q[-1][1] = v[1]
+            else:
+                q.append(v)
+        q = [v for v in q if v[1] - v[0] >= 6]       # (48 m of its water: a corner cut, no way through)
+        what = np.full(len(r), 0 if q else 1)
+        for v in q:
+            what[v[0] + 5:v[1] - (5 if lines['cut'][r[0]] else 0)] = 4
+        for v in again if q else []:
+            what[v[0]:v[1]] = 3
+        if not lines['cut'][r[0]]:
+            for v in q:
+                if v[1] < len(r):
+                    what[max(v[1] - 15, 0):v[1] + 30] = 2
+        for t in range(4):
+            A[t][j[r[what == t]], i[r[what == t]]] = True
+        if q:
+            A[4][j[r], i[r]] = True
+    return [ndimage.distance_transform_edt(~a) * C if a.any() else np.full(L.shape, 1e6) for a in A]
+
+
+def lips(G, lab, name, but, lines, x0, z0, within, w=None):
     """A LAKE'S LIP. The scale model holds a lake by its pixels, at the head of a gorge by nothing else, and there its water ended in the air
     in a ruled line, up to 300 m over the ground beside it. It gets a lip of rock there: a crest that wanders, a few metres over the water,
     down into the lake on the one side and falling away in gullies on the other to the ground that is there. At the land's open side (with the
-    wide layer w drawn past it) it is a shore. A river keeps its way out, what stands its ground (but: the ponds left as they were): over a
-    drop there the water goes back out of the held ground, and its lip stands at the edge. How many lakes, how many cells came dry"""
+    wide layer w drawn past it) it is a shore. A river that runs through it leaves over a sill a little under the water and falls to its bed from
+    there; beside a gorge that only passes by the lip stands in the lake, and the gorge stays as it is. What stands holds its ground (but: the
+    ponds left as they were): over a drop there the water goes back out of the held ground, and its lip stands at the edge. How many lakes, how
+    many cells came dry"""
     lakes, n = 0, 0
+    ring = np.ones((3, 3), bool)
     for k, b in enumerate(ndimage.find_objects(lab, max_label=len(name) - 1), start=1):
         if b is None or k in but:
             continue
@@ -860,17 +907,26 @@ def lips(G, lab, name, but, R, x0, z0, within, w=None):
         own = within(r[:, None], c[None, :])
         W = L == k
         by = ndimage.binary_dilation(W) & (L == 0)
-        if not (by & ((H < lv - 0.3) & own | ~own & (w is not None))).any():
+        thin = lambda L, H: ndimage.binary_dilation(L == k, ring, 2) & (L == 0) & own & (H < lv + RIM) & ndimage.binary_dilation((L != k) & (H < lv - 1.0), ring)
+        if not (by & ((H < lv - 0.3) & own | ~own & (w is not None)) | thin(L, H)).any():
             continue
         X, Z = np.meshgrid(x0 + c * C, z0 + r * C)
-        on = raster(L.shape, X[0, 0], Z[0, 0], R)[0]
-        bed = ndimage.distance_transform_edt(~on) * C if on.any() else np.full(L.shape, 1e6)
+        bed, past_, out_, in_, all_ = ways(L, k, X[0, 0], Z[0, 0], lines)
         off = ndimage.map_coordinates(_J['near'], [(Z - z0) / (2 * C), (X - x0) / (2 * C)], order=1, mode='nearest')
-        free = smooth(0.0, 0.2, off) * smooth(40.0, 72.0, bed)
-        crest = lv + np.maximum(LIP[0] + LIP[1] * noise(X, Z, 230.0, 9601), 0.9)
-        into, out = 36.0 + 36.0 * noise(X, Z, 170.0, 9602), np.maximum(16.0 + 30.0 * noise(X, Z, 260.0, 9603), 0.0)
-        fall = LIP[3] + 0.15 * noise(X, Z, 340.0, 9604)
         was, old = L > 0, H
+        # the rivers that pass by keep their gorges: water that lay over one is none; one that is in the water, out and in again is in it
+        L = np.where(W & (past_ < 20.0) & (off > 0.0), 0, L).astype(lab.dtype)
+        L = np.where((in_ < 26.0) & (L == 0) & (H < lv - 0.02) & own, k, L).astype(lab.dtype)
+        mine = L == k
+        free = smooth(0.0, 0.02, off) * smooth(40.0, 72.0, bed) * np.where(mine, 1.0, smooth(28.0, 64.0, past_))
+        gorge = (L == 0) & own & (H < lv - 0.3) & (off > 0.0) & (bed > 3.5 * C) & (free < 0.5)
+        L = np.where((L == k) & (free > 0.0) & ndimage.binary_dilation(gorge, ring), 0, L).astype(lab.dtype)
+        crest = lv + np.maximum(LIP[0] + LIP[1] * noise(X, Z, 230.0, 9601), 0.9)
+        into, out = 36.0 + 36.0 * noise(X, Z, 170.0, 9602), np.maximum(16.0 + 30.0 * noise(X, Z, 260.0, 9603), C)
+        fall = LIP[3] + 0.15 * noise(X, Z, 340.0, 9604)
+        gap = smooth(56.0, 18.0, out_)                              # where a river leaves: its sill, and further out before it falls
+        crest = crest + (lv - SILL[0] - crest) * gap
+        out, fall = np.maximum(out, SILL[2] * smooth(88.0, 40.0, out_)), fall + (SILL[1] - fall) * smooth(88.0, 40.0, out_)
         if w is not None and not own.all():                        # the shore at the land's open side, from the wide layer's ground there
             past = by & ~own
             if past.any():
@@ -879,17 +935,18 @@ def lips(G, lab, name, but, R, x0, z0, within, w=None):
                 e = w.at(x0 + c * C, z0 + r * C)
                 up = e + (crest - e) * smooth(0.0, 64.0, side) - LIP[2] * np.maximum(d - far, 0.0)
                 H = np.where(W, H + (np.maximum(up, H) - H) * np.where(side < 1.0, 1.0, free), H).astype(np.float32)
-                L = np.where(W & (H >= lv + 0.02), 0, L).astype(lab.dtype)
-        drop = by & own & (H < lv - RUN_ON[1]) & (free < 0.5) & (bed > 3.5 * C)
+                L = np.where((L == k) & (H >= lv + 0.02), 0, L).astype(lab.dtype)
+        drop = by & own & (H < lv - RUN_ON[1]) & (off < 0.1) & (all_ > 3.5 * C)
         if drop.any():
-            part = ndimage.label(W & (off <= 0.0))[0]
+            part = ndimage.label((L == k) & (off <= 0.0))[0]
             L = np.where(np.isin(part, np.setdiff1d(part[ndimage.binary_dilation(drop)], [0])), 0, L).astype(lab.dtype)
-            free = np.maximum(free, smooth(0.0, 0.01, off) * smooth(40.0, 72.0, bed) * smooth(420.0, 260.0, ndimage.distance_transform_edt(~drop) * C))
-            held = (L == 0) & own & (free <= 0.0) & (H < lv - RUN_ON[1]) & (bed > 3.5 * C)
+            free = np.maximum(free, smooth(0.0, 0.01, off) * smooth(40.0, 72.0, bed) * smooth(420.0, 260.0, ndimage.distance_transform_edt(~drop) * C) *
+                              np.where(mine, 1.0, smooth(28.0, 64.0, past_)))
+            held = (L == 0) & own & (free <= 0.0) & (H < lv - RUN_ON[1]) & (all_ > 3.5 * C)
             L = np.where((L == k) & (free > 0.0) & ndimage.binary_dilation(held), 0, L).astype(lab.dtype)      # (the lip's own seat, beside it)
         for _ in range(3):
             W = L == k
-            low = ndimage.binary_dilation(W) & (L == 0) & (H < lv - 0.3) & (bed > 3.5 * C) & (free > 0.0) & own
+            low = ndimage.binary_dilation(W, ring) & (L == 0) & (H < np.minimum(lv - 0.3, crest - 0.2)) & (bed > 3.5 * C) & (free > 0.0) & own
             if not low.any():
                 break
             half = ndimage.maximum_filter(ndimage.distance_transform_edt(W), 7) * C           # (a narrow water keeps half its width)
@@ -902,20 +959,24 @@ def lips(G, lab, name, but, R, x0, z0, within, w=None):
             dry = ndimage.distance_transform_edt(L == 0) * C
             H = np.where(L == 0, H + (roughened(gullied(H, X, Z, np.ones(H.shape, np.float32)), X, Z, np.ones(H.shape, np.float32)) - H) *
                          smooth(2.0, 14.0, ndimage.gaussian_filter(up, 1.5)) * smooth(24.0, 100.0, dry) * free, H).astype(np.float32)
+        # no chink in it, and nowhere thinner than two cells where the ground falls away behind: the game floods in steps of up to a cell
+        H = np.where(thin(L, H) & (off > 0.0) & (bed > 3.5 * C) & (out_ > 40.0) & (past_ > 28.0), lv + RIM, H).astype(np.float32)
         G[s], lab[s] = H, L
         lakes, n = lakes + 1, n + int((was & (L == 0)).sum())
     return lakes, n
 
 
-def run_on(G, lab, name, but, R, x0, z0, within):
+def run_on(G, lab, name, but, lines, x0, z0, within):
     """WATER THAT ENDED ON HELD GROUND. A lake that ended in a ruled line where something stands got no lip there (no ground may move). The
     hollow it lies in mostly has a shore of its own a few steps on: the water goes on to that, where it is near and the water no deeper than a
-    few metres. How many lakes, how many cells more"""
+    few metres. And where a river comes in lower than its lake the water stands up its valley as far as the ground lets it (half as much again as
+    the lake has, at most). How many lakes, how many cells more"""
     lakes, n = 0, 0
+    R = lines['new']
     for k, b in enumerate(ndimage.find_objects(lab, max_label=len(name) - 1), start=1):
         if b is None or k in but:
             continue
-        s = tuple(slice(max(q.start - 16, 0), min(q.stop + 16, m)) for q, m in zip(b, lab.shape))
+        s = tuple(slice(max(q.start - 80, 0), min(q.stop + 80, m)) for q, m in zip(b, lab.shape))
         L, H, lv = lab[s], G[s], name[k][1]
         r, c = np.arange(s[0].start, s[0].stop), np.arange(s[1].start, s[1].stop)
         W, low = L == k, (L == 0) & (H < lv - 0.02) & within(r[:, None], c[None, :])
@@ -932,6 +993,14 @@ def run_on(G, lab, name, but, R, x0, z0, within):
             rim = ndimage.binary_dilation(p) & ~p & ~W
             if d[p].max() <= RUN_ON[0] and lv - H[p].min() <= RUN_ON[1] and not (rim & (H < lv - 0.5) & (d > 1.5 * C)).any():
                 L[p] = k                        # (a view of lab)
+                more += int(p.sum())
+        held = _J['near'][np.ix_(r // 2, c // 2)] <= 0.0
+        part = ndimage.label((L == 0) & (H < lv - 0.02) & (d <= RUN_ON[2] + C))[0]
+        mouth = ways(L, k, x0 + c[0] * C, z0 + r[0] * C, lines)[0] < 24.0
+        for q in np.setdiff1d(part[by & mouth], [0]) if not name[k][0].startswith('xd.') else []:      # (the game cuts the corridor's own beds)
+            p = part == q
+            if d[p].max() <= RUN_ON[2] and 2 * p.sum() <= W.sum() and within(r[:, None], c[None, :])[p].all() and not held[p].any() and not (ndimage.binary_dilation(p) & (L > 0) & (L != k)).any():
+                L[p] = k
                 more += int(p.sum())
         lakes, n = lakes + (more > 0), n + more
     return lakes, n
@@ -950,21 +1019,72 @@ def cut_as(boxes, x0, z0, band):
     return first
 
 
-def dry_held(r, k, lab0, lab, G, beck, x0, z0):
+def falling(lab, G, name, boxes, beck):
+    """the ground by the lakes that is under a lake's level and none of its water, and falls away from there: a row must not touch it by a hair,
+    for the game's flood would run on over it"""
+    deep = np.zeros(lab.shape, bool)
+    for k, b in enumerate(boxes, start=1):
+        if b is None:
+            continue
+        s = tuple(slice(max(q.start - 12, 0), q.stop + 12) for q in b)
+        part, n = ndimage.label((lab[s] == 0) & (G[s] < name[k][1] - 0.02) & ~beck[s])
+        if n:
+            deep[s] |= np.concatenate([[False], np.atleast_1d(ndimage.minimum(G[s], part, np.arange(1, n + 1))) < name[k][1] - 1.0])[part]
+    return deep
+
+
+def dry_held(r, k, lab0, lab, G, beck, deep, x0, z0):
     """a row that would lay water on ground under its level that is none of its lake (a hollow beside it, behind its lip or on what is held)
     as its own cells' lines; any other as it is"""
     b = r['box']
     i, j = np.arange(math.ceil((b[0] - x0) / C), math.floor((b[2] - x0) / C) + 1), np.arange(math.ceil((b[1] - z0) / C), math.floor((b[3] - z0) / C) + 1)
     s = np.ix_(j, i)
-    if not ((lab[s] == 0) & ((G[s] < r['level'] - 0.3) & ~beck[s] | (_J['near'][np.ix_(j // 2, i // 2)] == 0.0) & (G[s] < r['level'] + 0.02) & (lab0[s] == 0))).any():
+    low = (G[s] < r['level'] - 0.3) & ~beck[s] | (G[s] < r['level'] - 0.02) & deep[s]
+    held = (G[s] < r['level'] + 0.02) & (lab0[s] == 0) & (_J['near'][np.ix_(j // 2, i // 2)] == 0.0)
+    if not ((lab[s] == 0) & (low | held)).any():
         return [r]
+    return own_lines(r, k, lab, x0, z0)
+
+
+def own_lines(r, k, lab, x0, z0):
+    """a row as its own cells' lines"""
+    b = r['box']
+    i, j = np.arange(math.ceil((b[0] - x0) / C), math.floor((b[2] - x0) / C) + 1), np.arange(math.ceil((b[1] - z0) / C), math.floor((b[3] - z0) / C) + 1)
     out = []
-    for q, wet in zip(j, lab[s] == k):
+    for q, wet in zip(j, lab[np.ix_(j, i)] == k):
         e = np.flatnonzero(np.diff(np.concatenate([[False], wet, [False]]).astype(np.int8)))
         for a, c in zip(e[::2], e[1::2]):
             box = [x0 + (i[0] + a - 0.5) * C, z0 + (q - 0.5) * C, x0 + (i[0] + c - 0.5) * C, z0 + (q + 0.5) * C]
             out.append(dict(r, box=box, x=0.5 * (box[0] + box[2]), z=0.5 * (box[1] + box[3])))
     return out
+
+
+def to_rim(r, k, lab, G, deep, x0, z0, plain=False):
+    """A ROW ENDS ON ITS RIM. It reached half a cell past its last water; where a rim ends there the ground beyond it fell into its box, and the
+    game, which floods from any ground under the level in a row, laid a strip of water along outside the rim. Such a side is drawn in to the
+    rim; where the lake's water goes on past that side somewhere else, None: the row is laid as its own cells' lines instead. And a lake that
+    is drawn by its rows (plain: too large for a sheet, which finds its own shore) stood in the air before a steep bank further off than half a
+    cell: its side goes on to where the bank comes up through the water"""
+    b, lv = list(r['box']), r['level']
+    for q in range(4):                               # its west, north, east and south side
+        x, way = q % 2 == 0, 1 if q > 1 else -1
+        e, o = (b[q] - (x0 if x else z0)) / C, z0 if x else x0
+        i = math.floor(e) if way > 0 else math.ceil(e)
+        s = slice(max(math.floor((b[1 if x else 0] - o) / C), 0), math.ceil((b[3 if x else 2] - o) / C) + 1)
+        if not 0 <= i + way < G.shape[1 if x else 0]:
+            continue
+        h, g, u, v, _, away = (A[s, n] if x else A[n, s] for A in (G, lab, deep) for n in (i, i + way))
+        m = (u != k) & (v != k) & (h >= lv) & (g < np.where(away, lv - 0.02, lv - 0.3))
+        t = max(float(((h[m] - lv) / (h[m] - g[m])).min()) - 0.05, 0.0) if m.any() else 1.0
+        m = (u == k) & (v != k) & (g >= lv) & (h < lv)
+        far = min(float(((lv - h[m]) / (g[m] - h[m])).max()) + 0.02, 1.0) if plain and m.any() else 0.0
+        if t < abs(e - i):
+            if ((u == k) & (v == k)).any():
+                return None
+            b[q] = round((x0 if x else z0) + (i + way * t) * C, 1)
+        elif far > abs(e - i):
+            b[q] = round((x0 if x else z0) + (i + way * min(far, t)) * C, 1)
+    return r if b == list(r['box']) else dict(r, box=b, x=round(0.5 * (b[0] + b[2]), 1), z=round(0.5 * (b[1] + b[3]), 1))
 
 
 def on_water(r, k, lab, G, x0, z0):
@@ -1000,6 +1120,7 @@ def lake_rows(idx, lab0, lab, G, name, put, R, x0, z0):
     BD = _hr().BD
     beck = ndimage.binary_dilation(raster(lab.shape, x0, z0, R)[0], iterations=3)
     old, new = ndimage.find_objects(lab0, max_label=len(name) - 1), ndimage.find_objects(lab, max_label=len(name) - 1)
+    deep = falling(lab, G, name, new, beck)
     keep_, again = [], []
     for k in range(1, len(name)):
         a, b = old[k - 1], new[k - 1]
@@ -1034,12 +1155,80 @@ def lake_rows(idx, lab0, lab, G, name, put, R, x0, z0):
         if not got:
             lost.append(name[k])
         u, n = used.setdefault(name[k][0], set()), 0
-        for r in [w for r in got for v in dry_held(r, k, lab0, lab, G, beck, x0, z0) for w in on_water(v, k, lab, G, x0, z0)]:
+        for r in [w for r in got for v in dry_held(r, k, lab0, lab, G, beck, deep, x0, z0) for w in on_water(v, k, lab, G, x0, z0)]:
             while n in u:
                 n += 1
             u.add(n)
             rows.append(dict(r, id='%s.%d' % (name[k][0], n), level=name[k][1]))
-    return rows, len(again), lost
+    num, out, area = {n: k for k, n in enumerate(name) if n}, [], {}
+    fam = lambda r: '.'.join(str(r['id']).split('.')[:3])
+    for r in rows:
+        b = r['box']
+        area[fam(r)] = area.get(fam(r), 0.0) + (b[2] - b[0]) * (b[3] - b[1])
+    for r in rows:
+        key = str(r['id']).rsplit('.', 1)[0]
+        k = num[key, float(r['level'])]
+        plain = LAND == 'se-basins' or area[fam(r)] > SHEET.get(key[:3], SHEET['']) and not key.startswith('xd.')
+        q = to_rim(r, k, lab, G, deep, x0, z0, plain)
+        for n, v in enumerate([q] if q else own_lines(r, k, lab, x0, z0)):
+            if n:
+                used[key].add(max(used[key]) + 1)
+                v = dict(v, id='%s.%d' % (key, max(used[key])))
+            out.append(q or to_rim(v, k, lab, G, deep, x0, z0, plain) or v)
+    return out, len(again), lost
+
+
+def spills(idx, G, x0, z0, near):
+    """THE GAME'S OWN WATER (xa_region_ground.gd _sheet_index, _sheet_cell, _lake_sheet): it floods a lake from its rows over any ground under its
+    level, as far as 40 m past them, in steps of some metres; a large lake is its rows as they are. Metres of its edge where that water ends
+    and the ground beyond it lies over 1.5 m lower: [all of it, what is neither on held ground nor at a river that runs out there nor the
+    corridor's (whose beds the game cuts itself)], and that by lakes"""
+    from scipy.spatial import cKDTree
+    fam = {}
+    for r in idx['lakes']:
+        q = str(r['id']).split('.')
+        if r.get('model_lake') and len(q) > 3:
+            fam.setdefault('.'.join(q[:3]), {}).setdefault(round(float(r['level']), 2), []).append(r['box'])
+    all_ = np.array([b + [lv] for v in fam.values() for lv, B in v.items() for b in map(list, B)], float)
+    whose = np.repeat(np.arange(sum(map(len, fam.values()))), [len(B) for v in fam.values() for B in v.values()])
+    line = np.concatenate([_along(np.asarray(r['pts'], float)[:, :2])[0] for r in idx['rivers']])
+    n, total, bad = -1, [0.0, 0.0], {}
+    for key, v in fam.items():
+        for lv, B in v.items():
+            n, B = n + 1, np.array(B, float)
+            a, c, e, g = B[:, 0].min(), B[:, 1].min(), B[:, 2].max(), B[:, 3].max()
+            wide, area = key.startswith('gxw.'), ((B[:, 2] - B[:, 0]) * (B[:, 3] - B[:, 1])).sum()
+            q = 16.0 if wide and area > 5.0e6 else min(max(max(e - a, g - c) / 160.0, 4.0), 10.0)
+            sheet = (len(v) == 1 and area <= SHEET['gxw' if wide else ''] and (e - a + 80.0) * (g - c + 80.0) / q ** 2 <= 1.6e6 and
+                     ((B[:, 2] - B[:, 0] + 80.0) * (B[:, 3] - B[:, 1] + 80.0)).sum() / q ** 2 <= 2.5e5)
+            q, over = q if sheet else 8.0, 40.0 if sheet else 0.0
+            x, z = a - over - q + (np.arange(math.ceil((e - a + 2 * over) / q) + 2) + 0.5) * q, c - over - q + (np.arange(math.ceil((g - c + 2 * over) / q) + 2) + 0.5) * q
+            H = ndimage.map_coordinates(G, np.meshgrid((z - z0) / C, (x - x0) / C, indexing='ij'), order=1, mode='nearest')
+            into, reach = np.zeros(H.shape, bool), np.zeros(H.shape, bool)
+            for b in B:
+                for m, o in ((into, 0.0), (reach, over)):
+                    m[np.searchsorted(z, b[1] - o):np.searchsorted(z, b[3] + o), np.searchsorted(x, b[0] - o):np.searchsorted(x, b[2] + o)] = True
+            part = ndimage.label((H < lv) & reach)[0]
+            wet = np.isin(part, np.setdiff1d(part[into & reach], [0]))
+            fall = np.zeros(H.shape, np.float32)
+            for ax, s in ((0, 1), (0, -1), (1, 1), (1, -1)):
+                fall = np.maximum(fall, np.where(wet & ~np.roll(wet | reach, s, ax), lv - np.roll(H, s, ax), 0.0))
+            j, i = np.nonzero(fall > 1.5)
+            if not len(j):
+                continue
+            X, Z = x[i], z[j]
+            other = all_[(whose != n) & (np.abs(all_[:, 4] - lv) < 0.6)]                   # (a seam between two waters of one level is none)
+            k = ~((other[:, 0] - 48.0 < X[:, None]) & (X[:, None] < other[:, 2] + 48.0) & (other[:, 1] - 48.0 < Z[:, None]) & (Z[:, None] < other[:, 3] + 48.0)).any(1)
+            X, Z = X[k], Z[k]
+            total[0] += len(X) * q
+            if len(X) and not key.startswith('xd.'):
+                at = [np.clip(np.round((v - o) / (2 * C)).astype(int), 3, m - 4) for v, o, m in ((Z, z0, near.shape[0]), (X, x0, near.shape[1]))]
+                stands = np.array([near[p - 3:p + 4, o - 3:o + 4].min() == 0.0 for p, o in zip(*at)])
+                k = ~stands & (cKDTree(line).query(np.stack([X, Z], 1))[0] > 80.0)
+                total[1] += k.sum() * q
+                if k.any():
+                    bad['%s@%.1f' % (key, lv)] = [int(k.sum() * q), int(X[k][0]), int(Z[k][0])]
+    return total, bad
 
 
 # ------------------------------------------------------------------------------------------------------------------ the masks
@@ -1502,7 +1691,7 @@ def bake(jobs):
     more = worn(G, lab2, lines['new'], x0, z0, say)                # (and its warmth: by the lapse, as the climate was made from the old heights)
     cooler = 4.0 * 0.0065 * math.sqrt(20.0) * ndimage.gaussian_filter(more, 1.5) if more.any() else None
     water = lab2[::2, ::2] > 0
-    lip = lips(G, lab2, name, put, lines['new'], x0, z0, within)
+    lip = lips(G, lab2, name, put, lines, x0, z0, within)
     # ---- the wide layer: inside the tiles it goes with their ground, outside it wanders too
     X, Z = np.meshgrid(w.x, w.z)
     ii, jj = np.round((X - x0) / C).astype(int), np.round((Z - z0) / C).astype(int)
@@ -1530,8 +1719,8 @@ def bake(jobs):
     past(G)
     off = brought(G, w, T, f.i0, f.j0, give(lab2, lines['new']), x0, z0)
     say('the wide layer after them; the open sides up to %.0f m off, brought to it again' % off)
-    more = lips(G, lab2, name, put, lines['new'], x0, z0, within, w)
-    on = run_on(G, lab2, name, put, lines['new'], x0, z0, within)
+    more = lips(G, lab2, name, put, lines, x0, z0, within, w)
+    on = run_on(G, lab2, name, put, lines, x0, z0, within)
     dried = water & (lab2[::2, ::2] == 0)
     for t in f.T if cooler is not None else []:
         d = cooler[f.at(t, 2)]
@@ -1707,6 +1896,10 @@ def check():
     ok('  with as much water', 0.9 < c[0][0] / c[1][0] < 1.12, '%.0f km2, %.0f before' % (c[0][0], c[1][0]))
     ok('  and none ends in the air, over the ground beside it, but where something stands', c[0][1] < 0.005, '%.2f %% of the shore' % (100.0 * c[0][1]))
     ok('  negative: before', c[1][1] > 0.01, '%.2f %%' % (100.0 * c[1][1]))
+    a, b = spills(idx, G[0], f.x0, f.z0, near), spills(was, G[1], f.x0, f.z0, near)
+    ok('  nor does the game, flooding it from its rows, get over a rim: its water ends over lower ground only on held ground and where a river runs out', a[0][1] < 60.0,
+       '%.2f km of such edge, %.0f m of it not so%s' % (a[0][0] / 1e3, a[0][1], ' %s' % a[1] if a[1] else ''))
+    ok('  negative: before', b[0][1] > 1000.0, '%.2f km, %.2f km' % (b[0][0] / 1e3, b[0][1] / 1e3))
     x, z, lv = np.array([(r['x'], r['z'], r['level']) for r in idx['lakes']]).T
     dry = lambda by: np.mean(ndimage.map_coordinates(G[0], [(z - f.z0) / C, (x + by - f.x0) / C], order=1) > lv + 2.0)
     ok('  each row of it with its middle on the water', dry(0.0) < 0.01, '%.1f %% of %d over dry land' % (100.0 * dry(0.0), len(lv)))

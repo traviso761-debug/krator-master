@@ -355,7 +355,10 @@ water and Ricochet alone grows boreal trees.
       every bake; `--check`, `--undo`): the scale model's 100 m pixels are out of all 30 tiles, their weave of straight lines, stairs and ruled
       river reaches with them. What stands keeps its ground to the byte: 24 stations, the five towns, Darling (`openworld/se-basins/stands.json`,
       which the game writes: `godot/tools/se_basins_stands.gd`; run it again when one is moved or added). 19 km2 is held, 98.9% of 7,660 km2 is new; 47% of the
-      rivers' reaches ran dead straight and 9% do. 21 lakes whose water ended in the air got a lip of rock.
+      rivers' reaches ran dead straight and 9% do. 28 lakes whose water ended in the air, or whose rim let the game's flood through, have a lip of
+      rock; flooded as the game floods them, their edge stood over lower ground along 9.64 km, and does along 0.18 now, where streams run out.
+      Their rows go to where the bank comes up through the water (these lakes are drawn by their rows). At the High Rift's lake `se.lake.-12.-4`
+      a stream comes in 28 m lower than the water: it stands a kilometre up that valley now.
     - **Ricochet Peaks is worn, not drawn** (`worn_range.py`; the open half of issue 10). The bake's relief is left as rain would leave it:
       streams cut back into a rough upland until only sharp crests stand between them, so every ridge branches and every valley drains. The summits
       fall away at 41 degrees (27 before), the twelve named craters keep their floors (within 80 m of their level) under walls of 900 to 2,300 m,
