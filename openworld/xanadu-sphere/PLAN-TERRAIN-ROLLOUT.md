@@ -8,7 +8,7 @@ hand-off of branch `claude/gx-west-bbdc7f` "may help guide how we set up terrain
 What the ground is made of is now a table: one row a biome, one row a border. The ground's shader reads the table and a map of which
 biome is where. A new biome is a new row, never a new block in the shader. It is built and tested, and **off by default**:
 `xanadu_open.tscn -- --drawn --soils` turns it on. Without `--soils` the shader is the old file, but for Opal Valley's
-seams and the far woods (T4b's second table; `--no-opal-far` and `--no-woods-turn` give those back as they were).
+seams, the far woods and the far meadows (T4b's second table; `--no-opal-far` and `--no-woods-turn` give those back as they were).
 
 ## 0. Status
 
@@ -120,7 +120,7 @@ Labyrinth, Firebliss and the Copper Glacier were baked and dressed there. It cha
 It also moved the Labyrinth's gate onto the Labyrinth's ground: it stands in the Kimr's country, which now borrows that row.
 
 **The two are one since 2026-12-24** (merge 89ee34c55). With the soils off, that branch's vent, lava and ice stand as it draws them: without
-`--soils` the ground's shader is that branch's file (but for Opal's seams and the far woods, T4b). On, the vent lies in Firebliss's ash and red scoria, the canyons have
+`--soils` the ground's shader is that branch's file (but for Opal's seams, the far woods and the far meadows, T4b). On, the vent lies in Firebliss's ash and red scoria, the canyons have
 their dark cap, red ribs and snow, and the rules draw the ice in place of its own block. The control map was baked again on the wider
 coarse sheet, and keeps the new stations on their own ground.
 
@@ -270,12 +270,13 @@ Labyrinth's pit that the game takes away. The pit was the game's own doing: its 
 hung over its tarn, are cured where the game digs it (PLAN-WEST-EXPANSION.md section 3's list). Of the 142 basins the game digs it was the only one.
 
 **The same look came out of the shader too.** With the land clean, what still ran ruled across the pictures was painted there, and is cured there
-(the first two with or without `--soils`):
+(the first three with or without `--soils`):
 
 | What was seen | Why | The cure |
 |---|---|---|
 | Opal Valley's far walls in even rows, like brickwork | its seams of opal lie at one even spacing, and a line thinner than a pixel is caught or missed by rows | they lie uneven, some left out, and go over into their mean as they come down to a pixel (`es_ground.gdshader` `opal_far`; `--no-opal-far`) |
 | the far woods of a whole country in columns and rows, their edge in rows of dots where a slope runs away from the eye | the three sizes of the noise they are cut from all lay squared to the map, and the finest was thinner than a pixel | they lie turned against each other, and each goes over into its mean as it comes down to a pixel (`es_ground.gdshader` `woods_turn`; `--no-woods-turn`) |
+| the meadows from about 150 m on in scales, like a reptile's skin | past the last drawn blade the grass was a low dome with a dark seam round it in every cell of a 2.2 m grid, all of one size | the swells of uneven grass, of four sizes from 1 to 12 m, each turned against the others, that run into one another; as light on the whole as the domes were, near and far (`es_ground.gdshader` `SWELL_*`, THE SWARD'S BODY; `--no-woods-turn`) |
 | a wall of beds like a striped awning, and a fine hatching on it from afar | every fifth bed made a ledge from end to end, with snow on it, and its lip is a hard step | the ledges come and go along the wall, and are gone at four pixels a ledge, the snow on them sooner still (`bs_bed`) |
 | patches of sand, gravel and snow with straight sides and square ends, from some kilometres off | a noise is made on a grid, and cut at a level it shows it, where all its sizes lie the same way or the finer ones have gone under a pixel | each size is turned against the others and bent by another (`bs_patches`, `bs_snow`, the forty-metre drifts; the plants' twin in `krator/biome_lie.gd`) |
 | where two biomes' rocks meet, torn patches like old paint, or level panels with hard ends | the line between them was broken by noises ten times as long as they are tall, and level ones too where the rock has no beds | between bedded rocks the one thins out into the other in lenses thirty times as long as tall; where either is not bedded, in steep tongues, the three sizes of their noise leaning three ways: plumb, they were a row of posts on a far wall (`bs_ground`) |

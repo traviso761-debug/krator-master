@@ -148,7 +148,7 @@ uniform vec3 sun_w = vec3(0.0, 1.0, 0.0);   // the way to the sun, world space (
 uniform float tree_line = 99999.0;                // metres above sea level (the site's climate by the lapse rate: xanadu_open.gd)
 uniform float tree_line_soft = 160.0;            // the krummholz band under it
 uniform vec2 forest_fade = vec2(900.0, 1700.0);  // the eye distance it comes in over (the lattice's trees thin out to 1.5 km)
-uniform float woods_turn = 1.0;     // 0: the far woods' noises all squared to the map, as they were to 2026-12-24 (--no-woods-turn)
+uniform float woods_turn = 1.0;     // 0: the far woods' noises all squared to the map, and the far sward in even tussocks, as they were to 2026-12-24 (--no-woods-turn)
 // THE NEAR BUILD (the perf gate, 2026-12-17; krator/xa_region_ground.gd NEAR_LITE): a chunk wholly nearer the eye than
 // forest_fade.x draws a build of this shader with this true, the far forest compiled out. There its share is 0 to the pixel
 // (smoothstep of a distance under forest_fade.x), so nothing drawn changes; the compiler no longer sizes the shader for that
@@ -341,10 +341,45 @@ float vn(vec2 p) {
 	return mix(mix(a, b, u.x), mix(c, d, u.x), u.y);
 }
 
+// vn and its slope (x: vn, yz: how it climbs along p)
+vec3 vnd(vec2 p) {
+	vec2 i = floor(p);
+	vec2 f = p - i;
+	vec2 u = f * f * (3.0 - 2.0 * f);
+	uint x0 = uint(int(i.x) * 73856093);
+	uint x1 = x0 + 73856093u;
+	uint z0 = uint(int(i.y) * 19349663);
+	uint z1 = z0 + 19349663u;
+	float a = hsh_fin(x0 ^ z0);
+	float b = hsh_fin(x1 ^ z0) - a;
+	float c = hsh_fin(x0 ^ z1) - a;
+	float e = hsh_fin(x1 ^ z1) - a - b - c;
+	return vec3(a + b * u.x + (c + e * u.x) * u.y, 6.0 * f * (1.0 - f) * (vec2(b, c) + e * u.yx));
+}
+
+// One size of the far sward's swells (THE SWARD'S BODY, below) at q, px the metres a pixel covers. s: how wide in metres, how much it
+// lights and darkens the grass, from which level of its noise, how far it leans it to the sun; t: which way it lies (cosine, sine),
+// turned against the map and the others. x: the tone, yz: the lean. (No loop over an array of them: an index that is not a constant
+// keeps Godot from shortening the whole shader before the driver has it)
+vec3 swell(vec2 q, float px, vec4 s, vec2 t) {
+	vec2 r = vec2(-t.y, t.x);
+	vec3 n = vnd(vec2(dot(q, t), dot(q, r)) / s.x + vec2(3.1, 1.7) * s.x);
+	return vec3((n.x - s.z) * s.y, -(t * n.y + r * n.z) * s.w) * (1.0 - smoothstep(0.25, 0.9, px / s.x));
+}
+// tests/xanadu_terrain_rules_test.gd reads them here
+const vec4 SWELL_A = vec4(1.0, 0.34, 0.34, 0.22);
+const vec4 SWELL_B = vec4(2.4, 0.26, 0.50, 0.20);
+const vec4 SWELL_C = vec4(5.3, 0.18, 0.50, 0.16);
+const vec4 SWELL_D = vec4(12.0, 0.12, 0.50, 0.10);
+const vec2 SWELL_A_TO = vec2(0.8525, 0.5227);
+const vec2 SWELL_B_TO = vec2(0.9131, -0.4078);
+const vec2 SWELL_C_TO = vec2(0.4976, 0.8674);
+const vec2 SWELL_D_TO = vec2(0.9877, 0.1564);
+
 #ifdef BIOME_SOILS
 // THE BIOMES' SOILS: krator/biome_soils.gd draws the ground with a build of this file that defines BIOME_SOILS. Without it every
-// #else below is the ground as it was, to the letter (tests/xanadu_terrain_rules_test.gd); two marks of a grid are cured with and without it,
-// Opal's seams (opal_far) and the far woods (woods_turn)
+// #else below is the ground as it was, to the letter (tests/xanadu_terrain_rules_test.gd); three marks of a grid are cured with and without it,
+// Opal's seams (opal_far), the far woods and the far sward (woods_turn)
 #include "res://shaders/lib/biome_soils.gdshaderinc"
 
 #endif
@@ -809,9 +844,9 @@ vec2 forest_tilt = vec2(0.0);
 #endif
 		if (meadow_var > 0.001 && forest_far > 0.001) {
 			// THE SWARD'S BODY (the owner, 2026-12-08: past the drawn grass the meadow read flat). From where the blades end
-			// (about 200 m) the ground itself carries the sward: tussocks (2.2 m cells, each a low dome with a dark seam
-			// round it) and scattered bushes (8 m cells, about one in five holding a dark rounded shrub that leans its normal
-			// to the sun on one side). Each fades to its mean where a cell falls under a pixel
+			// (about 200 m) the ground itself carries the sward: the swells of its uneven grass, and scattered bushes (8 m cells,
+			// about one in five holding a dark rounded shrub that leans its normal to the sun on one side). Each fades to its mean
+			// where it falls under a pixel
 			float sw0 = grass * green * smoothstep(120.0, 220.0, eye_d0);
 			float lf_s = (perf_off & 1) == 0 ? lf : 0.0;
 			float sw = sw0 * lf_s;
@@ -822,6 +857,16 @@ vec2 forest_tilt = vec2(0.0);
 				vec2 sq = v_w.xz + noise_off;
 				float s_sh = 1.0;
 				for (int lay = 0; lay < 3; lay++) {
+					if (lay == 0 && woods_turn > 0.5) {
+						// (to 2026-12-24 tussocks: a low dome with a dark seam round it in every cell of a 2.2 m grid. From a hill a whole
+						// meadow lay in scales, like a reptile's skin. The swells run into one another; their mean is the domes', near and far)
+						float px_m = length(fwidth(sq));
+						vec3 uneven = swell(sq, px_m, SWELL_A, SWELL_A_TO) + swell(sq, px_m, SWELL_B, SWELL_B_TO)
+							+ swell(sq, px_m, SWELL_C, SWELL_C_TO) + swell(sq, px_m, SWELL_D, SWELL_D_TO);
+						s_sh *= 0.91 + uneven.x;
+						sward_t += uneven.yz;
+						continue;
+					}
 					float csz = lay == 0 ? 2.2 : (lay == 1 ? 8.0 : 30.0);   // 30 m: the scrub's clumps, which still read where a bush is under a pixel (Abora's flanks from the valley)
 					vec2 cg = sq / csz + vec2(3.7, 11.9) * float(lay);
 					vec2 ci = floor(cg);

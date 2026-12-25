@@ -159,6 +159,57 @@ func uneven(id: String, role: String, side: int) -> float:
 	return sqrt(maxf(b - a * a, 0.0)) / a
 
 
+## the far sward at q (metres) as a low sun lights it: the swells of its grass, by the ground shader's own numbers (es_ground.gdshader
+## SWELL_A to _D), or the domes it had to 2026-12-24, one in every cell of a 2.2 m grid. x: its tone, y: its light
+const LOW_SUN := Vector3(0.763, 0.482, -0.432)
+func sward(q: Vector2, sizes: Dictionary) -> Vector2:
+	var tone := 0.91
+	var lean := Vector2.ZERO
+	for o: String in ["A", "B", "C", "D"]:
+		var s: PackedFloat64Array = sizes[o]                 # (how wide, how much light and dark, from which level, how far it leans)
+		var t := Vector2(sizes[o + "_TO"][0], sizes[o + "_TO"][1])
+		var r := Vector2(-t.y, t.x)
+		var p := Vector2(q.dot(t), q.dot(r)) / s[0]
+		var n := vn(p)
+		tone += (n - s[2]) * s[1]
+		lean -= (t * (vn(p + Vector2(0.01, 0.0)) - n) + r * (vn(p + Vector2(0.0, 0.01)) - n)) * 100.0 * s[3]
+	return Vector2(tone, tone * maxf(0.0, Vector3(lean.x, 1.0, lean.y).normalized().dot(LOW_SUN)))
+
+
+func domes(q: Vector2, cells: Image) -> Vector2:
+	var at := (q / 2.2 * 8.0).posmod(1024.0)
+	var c := cells.get_pixel(int(at.x), int(at.y))
+	var tone := lerpf(0.80, 1.05, sqrt(maxf(0.0, 1.0 - 4.0 * c.a * c.a)))
+	var lean := Vector2(c.r - 0.5, c.g - 0.5) * 4.0 * 0.35 * (1.0 if c.a < 0.5 else 0.0)
+	return Vector2(tone, tone * maxf(0.0, Vector3(lean.x, 1.0, lean.y).normalized().dot(LOW_SUN)))
+
+
+## x: how a field rings at a spacing: its likeness to itself one cell on, less that half a cell on (above 0 it comes round again, as a
+## grid does). y: its mean tone
+func rings(f: Callable, cell: float) -> Vector2:
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 7
+	var one := 0.0
+	var half := 0.0
+	var all := 0.0
+	var tone := 0.0
+	for l in 150:
+		var at := Vector2(rng.randf(), rng.randf()) * 500.0
+		var d := Vector2.from_angle(rng.randf() * PI) * cell / 4.0
+		var v: Array[float] = []
+		var mid := 0.0
+		for i in 64:
+			var s: Vector2 = f.call(at + d * i)
+			v.append(s.y)
+			mid += s.y / 64.0
+			tone += s.x / (64.0 * 150.0)
+		for i in 60:
+			all += (v[i] - mid) * (v[i] - mid)
+			half += (v[i] - mid) * (v[i + 2] - mid)
+			one += (v[i] - mid) * (v[i + 4] - mid)
+	return Vector2((one - half) / all, tone)
+
+
 func _initialize() -> void:
 	var rules := BiomeSoils.read(BiomeSoils.RULES)
 	var map := BiomeSoils.read(BiomeSoils.MAP + ".json")
@@ -265,6 +316,16 @@ func _initialize() -> void:
 	ok("with the soils off nothing of them is in the ground's shader", ours.search("\n".join(off)) == null and off.size() > 900)
 	ok("  negative: with them on there is", ours.search("\n".join(on)) != null)
 	ok("switching them on defines what the shader asks for", BiomeSoils.build_code(code).contains("#define BIOME_SOILS\n") and not code.contains("#define BIOME_SOILS"))
+	# the far meadows run in swells, not in scales (with the soils and without)
+	var sw := {}
+	for m in RegEx.create_from_string("const vec\\d SWELL_(\\w+) = vec\\d\\(([^)]*)\\)").search_all(code):
+		sw[m.get_string(1)] = m.get_string(2).split_floats(",")
+	var swells := rings(sward.bind(sw), 2.2)
+	var cells: Image = load("res://esper/cells/ground_cells.res")
+	var scales := rings(domes.bind(cells), 2.2)
+	ok("the far meadows' grass does not come round again every 2.2 m", sw.size() == 8 and swells.x < -0.05, "%.2f" % swells.x)
+	ok("  negative: in domes on their grid it did", scales.x > 0.03, "%.2f" % scales.x)
+	ok("they are as light as the domes were", absf(swells.y - scales.y) < 0.012, "%.3f, %.3f" % [swells.y, scales.y])
 	# the pictures' small copies are calm (no weave of a soil from the air), the rest of them as it came
 	var calm := 0.0
 	var came := 0.0
