@@ -343,8 +343,40 @@ func _process(_dt: float) -> bool:
 	var xf := FileAccess.get_file_as_string("res://xanadu/xa_flora.gd")
 	ok("xa_flora's hook is there and off by default (KRATOR_LPLANT_GRAFT)", xf.contains("KRATOR_LPLANT_GRAFT") and xf.contains("lplant_graft.gd") and OS.get_environment("KRATOR_LPLANT_GRAFT") == "")
 	var sh := FileAccess.get_file_as_string("res://shaders/realistic_tree.gdshader")
+	var crown := FileAccess.get_file_as_string("res://shaders/lib/crown_light.gdshaderinc")
 	ok("the shader keeps the page's wood test, alpha scissor 0.4 and cull_disabled, and sets distance_from_center_factor",
-		sh.contains("cull_disabled") and sh.contains("leaf_alpha_scissors_threshold : hint_range(0.0, 1.0, 0.01) = 0.4") and sh.contains("uniform float distance_from_center_factor = 1.0;") and sh.contains("c.r > 0.99"))
+		sh.contains("cull_disabled") and sh.contains("leaf_alpha_scissors_threshold : hint_range(0.0, 1.0, 0.01) = 0.4") and crown.contains("uniform float distance_from_center_factor = 1.0;") and sh.contains("c.r > 0.99"))
+	# THE LIGHT (2026-12-25): the sky holds a second lamp at no strength all day, after the sun; a shader that SETS its light keeps only that one
+	var li := sh.find("void light()")
+	var lo := sh.find("// THE LIGHT AS IT WAS", li)
+	var card := FileAccess.get_file_as_string("res://shaders/tree_card.gdshader")
+	var sets := RegEx.create_from_string("(DIFFUSE|SPECULAR)_LIGHT\\s*=[^=]")
+	ok("every lamp adds to a leaf's light, near and on the far card, and both take it from lib/crown_light",
+		li > 0 and lo > li and sets.search(sh.substr(li, lo - li)) == null and sets.search(card) == null
+		and sh.contains("lib/crown_light.gdshaderinc") and card.contains("lib/crown_light.gdshaderinc") and card.contains("DIFFUSE_LIGHT +=") )
+	ok("  negative: the light as it was (--old-crown-light) does set it, and the check sees that", sets.search(sh.substr(lo)) != null)
+	# THE CUTS (leaf_cuts.json): a crown keeps its leaf in the picture's smaller sizes
+	var bare := {}
+	var held := 0
+	var all_names: Array = ["bush", "twigs", "hazeblossom"]
+	for k: String in (load("res://krator/lplant/lplant_xanadu.gd") as Script).call("keys"):
+		all_names.append("xa." + k)
+	for pfx: String in KLPresets.SURVEY_SCRIPTS.keys():
+		for k: String in (load(str(KLPresets.SURVEY_SCRIPTS[pfx])) as Script).call("keys"):
+			all_names.append(pfx + k)
+	for pn: String in all_names:
+		var pr_c := KLPresets.by_name(pn)
+		if KLPlantLib.preset_cut_far(pr_c).x < 0.0:
+			bare[str(pr_c.get("leaf", ""))] = pn
+		else:
+			held += 1
+	ok("every preset's leaf picture (%d presets) has its cuts at the smaller sizes; none for %s (python3 godot/tools/lplant_leaf_cuts.py)" % [held, str(bare)], held > 200 and bare.is_empty())
+	var KI := preload("res://krator/kimpostor.gd")
+	ok("  negative: a picture nobody measured has none, and is cut as beside the eye", KLPlantLib.leaf_cut_far("card.nobody", 0.4, 3).x < 0.0
+		and is_equal_approx(KI.cut_at(0.4, KLPlantLib.leaf_cut_far("card.nobody", 0.4, 3), 0.0), 0.4))
+	var wc: Vector4 = KLPlantLib.preset_cut_far(KLPresets.by_name("xa.wisteria"))
+	ok("  the wisteria's blossom, cut at 0.82 beside the eye, is cut at %.2f far off" % KI.cut_at(0.82, wc, 0.0),
+		is_equal_approx(KI.cut_at(0.82, wc, -5.0), 0.82) and is_equal_approx(KI.cut_at(0.82, wc, 0.0), wc.w) and wc.w < 0.6)
 
 	# THE TREE SWAP: a kit prototype's parts become a KLPLANT variant at the prototype's own height; the dawn redwood is
 	# never swapped; a second swap changes nothing
@@ -545,9 +577,28 @@ func _process(_dt: float) -> bool:
 	var t_imp := Time.get_ticks_msec() - ti0
 	var imp2: Dictionary = SW._bake_impostor("arbutus", 4243, 0, iv[0])
 	var ip := SW._impostor_parts((iv[0]["meshes"] as Array)[2], LL.preset("xa.arbutus"))
-	ok("a variant's impostor bakes (%d ms, %d of 64 views drawn, radius %.1f m; %d parts) and is read back from the cache" % [t_imp, int(imp1.get("occupied_views", 0)), float(imp1.get("bound_radius", 0.0)), ip.size()],
-		not imp1.is_empty() and int(imp1["occupied_views"]) >= 60 and ip.size() == 2 and bool(imp2.get("cached", false))
+	# (one painted without its pictures, an LFS pointer in their place, is not kept)
+	var whole := SW._painted_from(LL.preset("xa.arbutus")) != ""
+	ok("a variant's impostor bakes (%d ms, %d of 64 views drawn, radius %.1f m; %d parts) and %s" % [t_imp, int(imp1.get("occupied_views", 0)), float(imp1.get("bound_radius", 0.0)), ip.size(),
+			"is read back from the cache" if whole else "is not kept, its pictures not being here"],
+		not imp1.is_empty() and int(imp1["occupied_views"]) >= 60 and ip.size() == 2 and bool(imp2.get("cached", false)) == whole
 		and is_equal_approx(float(imp1["bound_radius"]), float(imp2["bound_radius"])))
+	ok("  a card painted without its pictures has no name to be kept under", SW._painted_from({"bark": "bark.nobody", "leaf": "card.nobody"}) == ""
+		and SW._painted_from({"bark": "core/nowhere.png", "leaf": "card.nobody"}) == "")
+	# THE CARD IS LIT AS ITS TREE: the near tree's own light settings on the card, at its scale
+	var lp := {"lt|1": {"H": 9.0, "parts": [{}]}}
+	var lst: Dictionary = SW.adopt(lp, {"lt|1": {"mesh": (iv[0]["meshes"] as Array)[1], "key": "arbutus", "pname": "xa.arbutus", "seed": 4243, "lod": 2, "s": 0.8, "centre": iv[0]["centre"],
+		"radius": float(iv[0]["radius"]), "tris": 1, "kit_tris": 1, "imp": imp1}})
+	var lt_tree := (lp["lt|1"]["parts"] as Array)[0]["material"] as ShaderMaterial
+	var lt_card := (lp["lt|3"]["parts"] as Array)[0]["material"] as ShaderMaterial if lp.has("lt|3") else null
+	var unlike: Array = []
+	if lt_card != null:
+		for k: String in SW.IMP_COPY:
+			if lt_tree.get_shader_parameter(k) != null and lt_card.get_shader_parameter(k) != lt_tree.get_shader_parameter(k):
+				unlike.append(k)
+	ok("the far card is lit as its tree: tree_card.gdshader with the tree's own light settings (unlike: %s)" % str(unlike),
+		lt_card != null and lt_card.shader.resource_path.ends_with("tree_card.gdshader") and unlike.is_empty() and (lst["far"] as Dictionary).has("lt|1")
+		and lt_tree.get_shader_parameter("crown_thick") != null and is_equal_approx(float(lt_card.get_shader_parameter("bound_radius")), float(imp1["bound_radius"]) * 0.8))
 	var far := {"0|9|0|1": "0|9|0|3"}
 	ok("  the far tier: a swapped mid tree past IMP_R draws its impostor, nearer its mesh, and an unswapped one its own",
 		SW.far_key(far, "0|9|0|1", SW.IMP_R + 1.0) == "0|9|0|3" and SW.far_key(far, "0|9|0|1", SW.IMP_R - 1.0) == "0|9|0|1"

@@ -62,7 +62,7 @@ None open (2026-12-15): gaps 1 and 3-6 and 8 are in "Ported" below, each on its 
 |---|---|
 | Dawn redwood boughs (`BIO.beam`) | **theodiga-province owns this** (`_round_rods` in `_upgrade_crowns`, uncommitted on its branch). For the record: `BIO.beam` has no shader. It is `BIO.geo.rod` (a 7-sided `CylinderGeometry`, smooth normals) instanced at scale `[2 r0, L, 2 r1]`: an elliptical section, not a taper, which reads round on the page only through its smooth normals. Left alone here |
 | Leaf `backlit`, `ground` tint, `season`, `spin` | Not in the Xanadu flora export (above). `foliage.gdshader` takes `season`, but nothing sets `season_dry`; wire it when a Xanadu species carries `season`. `ground` would need `BIO.GROUND`'s texture, which no export carries |
-| Octahedral impostors | The open world's far woods are the mid prototype to 1.5 km, then `es_ground` paints `forest_far`; `octahedral_impostor.gdshader` serves `world_stream` only |
+| Octahedral impostors | The open world's grown trees past 320 m are `tree_card.gdshader` (`krator/lplant/README.md`, "The far tier"), then `es_ground` paints `forest_far`; `octahedral_impostor.gdshader` serves `world_stream` only |
 | Bush and maquis sway | `xa_bushes.gd`, `xa_maquis.gd` are Godot-native StandardMaterial3D with no HTML twin; a look task, not a port |
 | specAA (roughness by normal variance) | Godot has its own (`screen_space_roughness_limiter`); revisit only if the library surface sparkles far off |
 | KWARP (the Bend), KFADE | Ancient's Valley, the Cut and the underground pages only |

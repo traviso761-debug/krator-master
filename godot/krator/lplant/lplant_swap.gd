@@ -103,6 +103,7 @@ const STAGE_NAMES := ["seedling", "sapling", "juvenile", "mature", "veteran"]
 
 const VARIANTS := 3
 const KImpostor := preload("res://krator/kimpostor.gd")
+const KratorCook := preload("res://krator/cook.gd")
 const FRUIT_HERO_R := 25.0
 const FRUIT_MID_R := 95.0
 ## THE FAR TIER (the owner, 2026-12-17, from CosmoTreeGen's impostors): a mid tree past IMP_R draws as an octahedral
@@ -112,9 +113,17 @@ const IMP_R := 320.0
 const IMP_LOD := 2
 const IMP_GRID := 8
 const IMP_TILE := 48
-## the leaves' colour in the bake: realistic_tree lights a leaf as an edge-lit card through a crown's light gradient (dark at
-## its heart), so the mesh reads much darker and greener than its card lit plainly; the first bake (white) drew beige crowns
-## beside green ones (the owner's far shot, 2026-12-17). IMP_VER is in the cache's name: raise it when the bake changes
+## THE CARD TAKES THE TREE'S OWN LIGHT (the owner, 2026-12-25: "the medium distance plants here seem too pastel-colored and contrast with
+## the darker foreground green"): shaders/tree_card.gdshader, by lib/crown_light, with the near tree's settings copied from its material
+## (IMP_COPY). Until then a card was lit as one smooth surface and its leaves painted darker by a guess (IMP_LEAF_K); and a card painted
+## while its pictures were still LFS pointers (a fresh checkout) came out white and was kept for good: a card's file is now named by the
+## pictures it was painted from, and one with a picture missing is not kept. IMP_VER_TREE is in the name too: raise it when the bake changes.
+## --old-crown-light draws (and bakes) the cards as they were: IMP_LEAF_K, IMP_VER
+const IMP_VER_TREE := 3
+const IMP_COPY := ["light_gradient", "random_gradient", "random_scale_power", "leaf_roughness", "leaf_specular", "trunk_specular",
+	"distance_from_center_factor", "distance_from_center_factor_offset", "distance_from_center_factor_scale", "directional_shadows_power",
+	"edge_scattering_power", "edge_scattering_minimum_power", "distance_from_center_power", "back_scattering_minimum_power",
+	"back_scattering_power", "back_scattering_curve", "scattering_exposure", "ambient_k", "crown_thick"]
 const IMP_LEAF_K := Color(0.5, 0.6, 0.55)
 const IMP_VER := 2
 static var _mats := {}
@@ -413,7 +422,7 @@ static func adopt(protos: Dictionary, baked: Dictionary, part_flags: Dictionary 
 						f_acc.r += fc.r; f_acc.g += fc.g; f_acc.b += fc.b
 					f_acc.r /= float(fcols.size()); f_acc.g /= float(fcols.size()); f_acc.b /= float(fcols.size())
 					over["leaf_tint"] = base_lt.lerp(base_lt * 0.65 + f_acc * 0.75, fold_k)
-			_mats[mk] = KLPlantLib.material(pr, c * s, float(b["radius"]) * s, over)
+			_mats[mk] = KLPlantLib.material(pr, c * s, float(b["radius"]) * s, over, KLPlantLib.crown_half(b["mesh"], c * s))
 		var main_pt := {"mesh": b["mesh"], "material": _mats[mk], "use_colors": false, "lplant_tree": true}
 		for fk: String in part_flags.keys():
 			main_pt[fk] = part_flags[fk]
@@ -453,7 +462,7 @@ static func adopt(protos: Dictionary, baked: Dictionary, part_flags: Dictionary 
 		var imp: Dictionary = b.get("imp", {})
 		if not imp.is_empty() and pk.ends_with("|1"):
 			var ipk := pk.left(pk.length() - 1) + "3"
-			var im := _imp_material(imp, float(b["s"]))
+			var im := _imp_material(imp, float(b["s"]), _mats[mk])
 			var ipt := {"mesh": im[0], "material": im[1], "use_colors": false, "lplant_tree": true, "impostor": true}
 			for fk3: String in part_flags.keys():
 				ipt[fk3] = part_flags[fk3]
@@ -640,7 +649,11 @@ static func _bake_impostor(key: String, seed: int, vi: int, v: Dictionary, with_
 	var pr := KLPlantLib.preset(pname)
 	var dk := KLPlantLib._disk_key(pname, pr, seed, 3)
 	var f_suf := "_f1" if (with_fruit and int(v.get("fruit_count", 0)) > 0) else ""
+	var trees := not KLPlantLib.old_light()
 	var cp := "%s%s_v%d_imp%d_%d_c%d%s" % [KLPlantLib.DISK_DIR, dk, vi, IMP_GRID, IMP_TILE, IMP_VER, f_suf] if dk != "" else ""
+	if trees and cp != "":
+		var from := _painted_from(pr)
+		cp = "" if from == "" else "%s%s_v%d_card%d_%d_c%d_%s%s" % [KLPlantLib.DISK_DIR, dk, vi, IMP_GRID, IMP_TILE, IMP_VER_TREE, from, f_suf]
 	if cp != "" and FileAccess.file_exists(cp + ".json"):
 		var meta: Variant = JSON.parse_string(FileAccess.get_file_as_string(cp + ".json"))
 		var ai := Image.load_from_file(ProjectSettings.globalize_path(cp + ".alb.png"))
@@ -648,17 +661,17 @@ static func _bake_impostor(key: String, seed: int, vi: int, v: Dictionary, with_
 		if meta is Dictionary and ai != null and ni != null:
 			var m: Dictionary = meta
 			var bc: Array = m["c"]
-			var out := KImpostor._assemble_impostor_resources(ai, ni, IMP_GRID, IMP_TILE, Vector3(bc[0], bc[1], bc[2]), float(m["r"]), int(m["occ"]))
+			var out := KImpostor._assemble_impostor_resources(ai, ni, IMP_GRID, IMP_TILE, Vector3(bc[0], bc[1], bc[2]), float(m["r"]), int(m["occ"]), trees)
 			out["cached"] = true
 			return out
 	var meshes: Array = v["meshes"]
 	var mesh: Mesh = meshes[mini(IMP_LOD, meshes.size() - 1)]
 	var fms: Array = v.get("fruit_meshes", [])
 	var fm_imp: Mesh = (fms[1] as Mesh) if (with_fruit and fms.size() >= 2) else null
-	var parts := _impostor_parts(mesh, pr, fm_imp)
+	var parts := _impostor_parts(mesh, pr, fm_imp, trees)
 	if parts.is_empty():
 		return {}
-	var out := KImpostor.bake_octahedral(parts, IMP_GRID, IMP_TILE)
+	var out := KImpostor.bake_octahedral(parts, IMP_GRID, IMP_TILE, trees)
 	if cp != "" and not out.is_empty():
 		var ai: Image = (out["albedo_image"] as Image).duplicate()
 		var ni: Image = (out["normal_depth_image"] as Image).duplicate()
@@ -674,9 +687,39 @@ static func _bake_impostor(key: String, seed: int, vi: int, v: Dictionary, with_
 	return out
 
 
+## what a preset's card is painted from: eight letters of its two pictures' own content ("" while one is missing or still an LFS pointer)
+static var _pic_md5 := {}
+static func _painted_from(pr: Dictionary) -> String:
+	var sum := ""
+	for id: String in [str(pr.get("bark", "bark.smooth")), str(pr.get("leaf", "card.orchard.small"))]:
+		if not _pic_md5.has(id):
+			var root := ProjectSettings.globalize_path("res://").path_join("..")
+			var found := ""
+			for p: String in ([KratorCook.resolve_lfs_path(root.path_join(id))] if id.contains("/")
+					else [root.path_join("core/materials/library/%s/albedo.jpg" % id), root.path_join("core/materials/library/%s/albedo.png" % id)]):
+				if FileAccess.file_exists(p) and FileAccess.get_size(p) > 2048:
+					found = KratorCook.file_md5(p)
+					break
+			_pic_md5[id] = found
+		if str(_pic_md5[id]) == "":
+			return ""
+		sum += str(_pic_md5[id])
+	return sum.md5_text().left(8)
+
+
+## a tint as the shader ends up with it (linear), written back as a picture's colour: a Color given to a source_color uniform is taken as
+## sRGB, a Vector3 as it is
+static func _tint_painted(v: Variant) -> Color:
+	if v is Color:
+		return v
+	var t: Vector3 = v
+	return Color(t.x, t.y, t.z).linear_to_srgb()
+
+
 ## the baker's parts from one KLPLANT mesh: the wood (COLOR (1, 0, 0)) with the bark's albedo through its own UVs, the
-## leaves with their UVs moved into their atlas cell (realistic_tree.gdshader's KRATOR 3 / KRATOR 12), each in its preset's tint
-static func _impostor_parts(mesh: Mesh, pr: Dictionary, fruit_mesh: Mesh = null) -> Array:
+## leaves with their UVs moved into their atlas cell (realistic_tree.gdshader's KRATOR 3 / KRATOR 12), each in its preset's tint.
+## trees: for shaders/tree_card.gdshader: both in the tints the tree's own shader has them in
+static func _impostor_parts(mesh: Mesh, pr: Dictionary, fruit_mesh: Mesh = null, trees := false) -> Array:
 	var cells := 3.0 if int(pr.get("leaf_cells", 9)) == 9 else 1.0
 	var psh: Dictionary = pr.get("shader", {})
 	var uv_mode := int(psh.get("leaf_uv_mode", 0))
@@ -717,10 +760,19 @@ static func _impostor_parts(mesh: Mesh, pr: Dictionary, fruit_mesh: Mesh = null)
 					lv.append(vx[ii]); ln.append(n); lu.append(auv)
 	var out: Array = []
 	var bark := str(pr.get("bark", "bark.smooth"))
-	var bt: Color = psh.get("trunk_tint", pr.get("bark_tint", Color.WHITE))
-	var lt: Color = psh.get("leaf_tint", pr.get("tint", Color.WHITE))
-	for part: Array in [[wv, wn, wu, KLPlantLib._leaf_tex(bark, float(pr.get("bark_con", 1.0)), float(pr.get("bark_sat", 1.0))), bt, 0.0],
-			[lv, ln, lu, KLPlantLib._leaf_tex(str(pr.get("leaf", "card.orchard.small"))), lt * IMP_LEAF_K, 0.4]]:
+	var bt: Color
+	var lt: Color
+	if trees:
+		var pbt: Color = pr.get("bark_tint", Color.WHITE)
+		var plt: Color = pr.get("tint", Color.WHITE)
+		bt = _tint_painted(psh.get("trunk_tint", Vector3(pbt.r, pbt.g, pbt.b)))
+		lt = _tint_painted(psh.get("leaf_tint", Vector3(plt.r, plt.g, plt.b)))
+	else:
+		bt = psh.get("trunk_tint", pr.get("bark_tint", Color.WHITE))
+		lt = (psh.get("leaf_tint", pr.get("tint", Color.WHITE)) as Color) * IMP_LEAF_K
+	for part: Array in [[wv, wn, wu, KLPlantLib._leaf_tex(bark, float(pr.get("bark_con", 1.0)), float(pr.get("bark_sat", 1.0))), bt, 0.0, 0.0, 1.0],
+			[lv, ln, lu, KLPlantLib._leaf_tex(str(pr.get("leaf", "card.orchard.small"))), lt, float(psh.get("leaf_alpha_scissors_threshold", 0.4)) if trees else 0.4,
+				1.0, 1.0 if uv_mode == 1 else (2.0 if uv_mode == 2 else cells)]]:
 		if (part[0] as PackedVector3Array).is_empty():
 			continue
 		var a := []
@@ -732,7 +784,7 @@ static func _impostor_parts(mesh: Mesh, pr: Dictionary, fruit_mesh: Mesh = null)
 		am.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, a)
 		var tex: Texture2D = part[3]
 		out.append({"mesh": am, "image": tex.get_image() if tex != null else null, "tint": part[4], "alpha_cut": part[5],
-			"dome_center": Vector3.ZERO, "dome_k": 0.0})
+			"leaf": part[6], "cells": part[7], "cut_far": KLPlantLib.preset_cut_far(pr), "dome_center": Vector3.ZERO, "dome_k": 0.0})
 	if fruit_mesh != null and fruit_mesh.get_surface_count() > 0:
 		var farr := fruit_mesh.surface_get_arrays(0)
 		var fcol: PackedColorArray = farr[Mesh.ARRAY_COLOR]
@@ -754,9 +806,10 @@ static func _impostor_parts(mesh: Mesh, pr: Dictionary, fruit_mesh: Mesh = null)
 	return out
 
 
-## an impostor at a prototype's scale: its quad and a copy of its material with the bounds scaled (the textures shared)
-static func _imp_material(imp: Dictionary, s: float) -> Array:
-	var ck := "imp|%d|%.3f" % [(imp["albedo_tex"] as Object).get_instance_id(), s]
+## an impostor at a prototype's scale: its quad and a copy of its material with the bounds scaled (the textures shared), the leaf's
+## light as the near tree's own material (tree_mat, at the same scale) has it
+static func _imp_material(imp: Dictionary, s: float, tree_mat: ShaderMaterial = null) -> Array:
+	var ck := "imp|%d|%.3f|%d" % [(imp["albedo_tex"] as Object).get_instance_id(), s, tree_mat.get_instance_id() if tree_mat != null else 0]
 	if _mats.has(ck):
 		return _mats[ck]
 	var m := (imp["material"] as ShaderMaterial).duplicate() as ShaderMaterial
@@ -764,6 +817,11 @@ static func _imp_material(imp: Dictionary, s: float) -> Array:
 	var r := float(imp["bound_radius"])
 	m.set_shader_parameter("bound_center", c * s)
 	m.set_shader_parameter("bound_radius", r * s)
+	if tree_mat != null and m.shader == KImpostor.TREE_SHADER:
+		for k: String in IMP_COPY:
+			var pv: Variant = tree_mat.get_shader_parameter(k)
+			if pv != null:
+				m.set_shader_parameter(k, pv)
 	var q := KImpostor._build_impostor_quad_mesh(m, c * s, r * s)
 	_mats[ck] = [q, m]
 	return _mats[ck]

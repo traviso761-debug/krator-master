@@ -64,14 +64,26 @@ A preset is an axiom and rules, in the bracketed L-system notation with paramete
 - Alpha scissor 0.4, cull disabled. `distance_from_center_factor` (no default on the page) and `leaf_center_position` are set
   per variant to its crown's reach and centre.
 
-## Cloud and horizon shade (shader-parity's klight: claude/shader-parity-1-clouds 2ee8ef59d and -3-horizon; not merged here yet)
+## The light on a crown (2026-12-25, the owner: "the medium distance plants here seem too pastel-colored and contrast with the darker foreground green")
 
-`realistic_tree.gdshader` does not include `shaders/lib/klight.gdshaderinc` yet: neither the include nor the global
-`k_cloud_shade_on` exists on this branch (nor port 3's `k_hz_h`, `k_hz_box`, `k_hz_on`). Once both branches meet: `#include "res://shaders/lib/klight.gdshaderinc"`; in
-fragment() `k_specular = SPECULAR; k_sun_shade = klight_sun((MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz);` (the cloud shade times the horizon shade; `klight_cloud` alone before port 3); and in light() use
-`klight_att(ATTENUATION, LIGHT_IS_DIRECTIONAL, LIGHT, VIEW_MATRIX, k_sun_shade)` in place of ATTENUATION (both the diffuse's
-shadow clamp and the specular). Keep the page's leaf light (edge and back scattering, light gradient) rather than
-`klight_std`, which would replace it.
+`shaders/lib/crown_light.gdshaderinc` is one law for the grown trees (`realistic_tree.gdshader`) and for the flat cards they turn into past
+320 m (`tree_card.gdshader`). A crown is a body of leaves of one thickness: a light thins on its way in, so the side toward it is bright, the
+heart dim and the far side dark; a leaf is bright face on and glows in its own deeper colour with the light behind it; the sky's light thins
+toward the heart. `KLPlantLib.crown_half` gives each crown its own proportions (a column, a parasol), `CROWN_THICK` its thickness.
+The page's leaf light is kept in its terms (the edge and back scattering, the light gradient) rather than replaced by `klight_std`; the sun
+takes the clouds' and the ranges' shade through `lib/klight`, as the kit's foliage does.
+
+What was wrong with it as it stood, all of it still drawn by `--old-crown-light`:
+
+- The page SET the leaf's light (`DIFFUSE_LIGHT = ...`), and an engine calls light() once a lamp, so only the last lamp counted. The sky keeps
+  the giant's lamp in the scene at no strength all day, after the sun: **every leaf of every grown tree stood in the sky's shade alone by
+  day**. A shader's light() must add (`tests/lplant/lplant_test.gd` reads both shaders for it).
+- Its light gradient ("dark inside the crown") was read the wrong way round, and the 1 / PI of the engine's lamps was left out.
+- The cards were lit as one smooth surface, with a guessed darker leaf colour.
+
+See it without the open world: `tests/lplant/crown_studio.gd` (one species under the open world's own sky and grade: as it was, as it is, and the
+same leaves in the kit's shader) and `tests/lplant/far_card_look.gd` (each species beside its card under seven lights, the mean colours
+measured; both need a renderer).
 
 ## Textures
 
@@ -248,21 +260,28 @@ weather's falling snow and thaws it slowly; `Atmos.snow_hold` holds a value (`lp
 Frost reads as snow, not a grey cast: it settles crisply on faces turned up (a hand-wide hash breaks it into patches), and
 `realistic_tree`'s light() lights a frosted texel as a plain lambert surface instead of the leaf's translucency.
 
-## The far tier: impostors, and leaves that keep their cut-out (2026-12-17, from CosmoTreeGen)
+## The far tier: impostors, and leaves that keep their cut-out (2026-12-17, from CosmoTreeGen; the cards' own light 2026-12-25)
 
 Past `IMP_R` (320 m) a swapped mid tree draws as an octahedral impostor of its variant: two triangles where the mesh had
-thousands. The baker is `krator/kimpostor.gd`'s, in software, so it runs on the library's worker with the swap; CosmoTreeGen
+thousands. The baker is `krator/kimpostor.gd`'s (its `trees` mode), in software, so it runs on the library's worker with the swap; CosmoTreeGen
 (MIT, CosmonautFrog) bakes on the GPU through a SubViewport, which a worker cannot. `lplant_swap.gd` splits a variant's
-coarsest LOD into wood (the bark's albedo through its own UVs) and leaves (UVs moved into their atlas cell), bakes an 8x8
-grid of 48 px views, and keeps the atlases in `user://lplant_cache/` beside the meshes (`<key>_v<i>_imp8_48_c<IMP_VER>.*`), so
-the cost (about 1.1 s a variant, 63 variants) is paid once. The bake lights a card plainly, where `realistic_tree`'s light()
-darkens a crown towards its heart, so the leaves bake through `IMP_LEAF_K` (0.5, 0.6, 0.55) to sit green beside the mesh
-trees, not tan; raise `IMP_VER` when the bake changes and the old atlases are passed over. Each mid prototype gets a twin keyed `...|3` with the bounds scaled
-by its own `s`; `xa_flora._compute` sends a tree past `IMP_R` to its twin's tile (`Swap.far_key`). `KRATOR_LPLANT_IMPOSTORS=0`
-draws the mesh at every range.
+coarsest LOD into wood (the bark's albedo through its own UVs) and leaves (UVs moved into their atlas cell), each in the tint its shader
+gives it, and bakes an 8x8 grid of 48 px views: the root of the true colour, and the form (which way the leaf or limb faces, whether it is leaf
+or wood, how deep it lies). `tree_card.gdshader` lights that by the tree's own law with the tree's own settings (`IMP_COPY`), so a tree keeps its
+colour, tint, size, snow and cloud shade when it changes at 320 m: the mean colours of Xanadu's 27 species are within an eighth of their
+meshes' over seven lights, two fifths at worst in one of them (`tests/lplant/far_card_look.gd`).
 
-`realistic_tree`'s leaves cap their mip level (KRATOR 11, Cosmo's leaves shader): a far card's alpha no longer averages
-below the scissor, so a distant crown keeps its leaves instead of thinning to twigs.
+The atlases are kept in `user://lplant_cache/` beside the meshes (`<key>_v<i>_card8_48_c<IMP_VER_TREE>_<pictures>.*`): the last part is eight letters of
+the content of the pictures the card was painted from. A card painted while a picture was still an LFS pointer came out white and was kept for
+good (the pale "medium distance plants" in a fresh checkout); such a card is no longer kept. Raise `IMP_VER_TREE` when the bake changes. Each mid
+prototype gets a twin keyed `...|3` with the bounds scaled by its own `s`; `xa_flora._compute` sends a tree past `IMP_R` to its twin's tile
+(`Swap.far_key`). `KRATOR_LPLANT_IMPOSTORS=0` draws the mesh at every range. `octahedral_impostor.gdshader` stays the world stream's.
+
+**Leaves that keep their cover.** `realistic_tree`'s leaves cap their mip level (KRATOR 11, Cosmo's leaves shader), and since 2026-12-25 the alpha is
+cut at another height in the picture's smaller sizes (KRATOR 15, `leaf_cut_far`): `leaf_cuts.json`, measured by
+`godot/tools/lplant_leaf_cuts.py` on each picture so that its cover at every size is what it is at full size. With one threshold for all of them
+Xanadu's wisteria (cut at 0.82) lost three fifths of its blossom between 40 and 330 m and turned into a bare purple tree in front of its blooming card.
+**A new leaf picture: run the tool** (`--check` says whether the table is the pictures', LFS pointers included; the test names what is missing).
 
 ## Oidong Valley / High Rift and Opal Valley (2026-12-19, behind switches)
 

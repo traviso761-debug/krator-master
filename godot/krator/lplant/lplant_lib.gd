@@ -13,8 +13,25 @@ const KFruit := preload("res://krator/fruit/kfruit.gd")
 const KratorCook := preload("res://krator/cook.gd")
 const SHADER := preload("res://shaders/realistic_tree.gdshader")
 
+## THE CROWN'S LIGHT (the owner, 2026-12-25: "the medium distance plants here seem too pastel-colored and contrast with the darker foreground
+## green"): shaders/lib/crown_light.gdshaderinc, for the trees and their far cards alike. --old-crown-light draws both as they were
+const CROWN_THICK := 1.6            # what a light loses from a crown's rim to its heart, in e-folds
+static var _old_light := -1
+
 static var _cache := {}
 static var _shared := {}
+
+
+static func old_light() -> bool:
+	if _old_light < 0:
+		_old_light = 1 if OS.get_cmdline_user_args().has("--old-crown-light") else 0
+	return _old_light == 1
+
+
+## a crown's half width and its height over its centre (m), from a mesh of the tree: the wood stands inside its leaves
+static func crown_half(mesh: Mesh, centre: Vector3) -> Vector2:
+	var b := mesh.get_aabb()
+	return Vector2(maxf(0.05, (b.size.x + b.size.z) * 0.25), maxf(0.05, b.end.y - centre.y))
 
 
 ## the seed of variant v of a preset in a world: core/rand's hash of (the world, the preset's name, v)
@@ -45,7 +62,7 @@ static func variants(preset_name: String, world_seed: int, k: int, lods: int = 3
 			_disk_save(dk, v, b)
 		b["seed"] = vs
 		if with_mat:
-			b["material"] = material(pr, b["centre"], b["radius"])
+			b["material"] = material(pr, b["centre"], b["radius"], {}, crown_half((b["meshes"] as Array)[0], b["centre"]))
 			if pr.has("fruit"):
 				var wp := float(pr.get("wind_power", 0.08))
 				b["fruit_material"] = KFruit.material(pr["fruit"], {"tree_wind_power": wp})
@@ -199,8 +216,8 @@ static func _disk_save(dk: String, v: int, b: Dictionary) -> void:
 			ResourceSaver.save(fm, _disk_fruit_path(dk, v, fi), ResourceSaver.FLAG_COMPRESS)
 
 
-## the textures every material of the method shares: the light gradient (dark inside the crown, warm at its rim), the
-## per-plant tint gradient, the wind noise
+## the textures every material of the method shares: the light gradient (dark inside the crown, warm at its rim: read by how much of
+## the light comes through to the leaf), the per-plant tint gradient, the wind noise
 static func _shared_tex() -> Dictionary:
 	if not _shared.is_empty():
 		return _shared
@@ -239,8 +256,9 @@ static func preset(preset_name: String) -> Dictionary:
 
 
 ## the Realistic Tree material for one variant: its crown's centre and reach set (the page left
-## distance_from_center_factor without a default), the preset's library card and bark
-static func material(pr: Dictionary, centre: Vector3, radius: float, over: Dictionary = {}) -> ShaderMaterial:
+## distance_from_center_factor without a default), the preset's library card and bark. half: crown_half's, so a column's and a parasol's
+## crown are measured by their own shape (a ball of the crown's reach where it is not given)
+static func material(pr: Dictionary, centre: Vector3, radius: float, over: Dictionary = {}, half: Vector2 = Vector2.ZERO) -> ShaderMaterial:
 	var sh := _shared_tex()
 	var m := ShaderMaterial.new()
 	m.shader = SHADER
@@ -275,6 +293,14 @@ static func material(pr: Dictionary, centre: Vector3, radius: float, over: Dicti
 	m.set_shader_parameter("leaf_center_position", centre)
 	m.set_shader_parameter("distance_from_center_factor_offset", -centre)
 	m.set_shader_parameter("distance_from_center_factor", maxf(0.1, radius))
+	if old_light():
+		m.set_shader_parameter("old_crown_light", true)
+	elif half.x > 0.0 and half.y > 0.0:
+		var r := maxf(0.1, radius)
+		var k := Vector3(r / half.x, r / half.y, r / half.x)
+		m.set_shader_parameter("distance_from_center_factor_scale", k)
+		m.set_shader_parameter("distance_from_center_factor_offset", -centre * k)
+		m.set_shader_parameter("crown_thick", CROWN_THICK * r / pow(half.x * half.x * half.y, 1.0 / 3.0))
 	# a leaf's own wind is small: a bush is 1.5 m, the page's tree twenty (0.08 lifts an outer card's tip ~5 cm at most)
 	m.set_shader_parameter("wind_power", float(pr.get("wind_power", 0.08)))
 	m.set_shader_parameter("random_scale_power", 0.16)
@@ -284,7 +310,35 @@ static func material(pr: Dictionary, centre: Vector3, radius: float, over: Dicti
 		m.set_shader_parameter(k, psh[k])
 	for k: String in over.keys():
 		m.set_shader_parameter(k, over[k])
+	if not old_light():
+		m.set_shader_parameter("leaf_cut_far", preset_cut_far(pr, over))
 	return m
+
+
+## how high a leaf picture's alpha is cut in its smaller sizes, so that a crown keeps its leaf from afar: leaf_cuts.json, measured by
+## tools/lplant_leaf_cuts.py on each picture (Vector4(-1 ..): not measured, cut as beside the eye)
+static var _leaf_cuts: Dictionary = _read_leaf_cuts()
+
+
+static func _read_leaf_cuts() -> Dictionary:
+	var j: Variant = JSON.parse_string(FileAccess.get_file_as_string("res://krator/lplant/leaf_cuts.json"))
+	return (j as Dictionary).get("pictures", {}) if j is Dictionary else {}
+
+
+static func leaf_cut_far(pic: String, cut: float, cells: int) -> Vector4:
+	var by_cells: Dictionary = (_leaf_cuts.get(pic, {}) as Dictionary).get("cells", {})
+	var row: Variant = (by_cells.get(str(cells), {}) as Dictionary).get("%.2f" % cut)
+	if row is Array and (row as Array).size() == 4:
+		return Vector4(float(row[0]), float(row[1]), float(row[2]), float(row[3]))
+	return Vector4(-1.0, -1.0, -1.0, -1.0)
+
+
+## ... of a preset's own picture, its cut and the cells of its sheet as its shader values have them
+static func preset_cut_far(pr: Dictionary, over: Dictionary = {}) -> Vector4:
+	var psh: Dictionary = (pr.get("shader", {}) as Dictionary).merged(over, true)
+	var mode := int(psh.get("leaf_uv_mode", 0))
+	var cells := 1 if mode == 1 else (2 if mode == 2 else int(psh.get("leaf_atlas_cells", 3.0 if int(pr.get("leaf_cells", 9)) == 9 else 1.0)))
+	return leaf_cut_far(str(pr.get("leaf", "card.orchard.small")), float(psh.get("leaf_alpha_scissors_threshold", 0.4)), cells)
 
 
 static var _sheet_cache := {}
