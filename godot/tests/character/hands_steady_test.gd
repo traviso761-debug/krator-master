@@ -22,6 +22,15 @@ extends SceneTree
 ## it do, then comes onto the haft; neither hand nor elbow jumps, the hand does not spin or go into the ground, and it holds on
 ## in the end. (Put on the haft from the first step on, it went as far as 80 cm in that, turned half way round.) The limits
 ## are what the same get-ups keep to with nothing in the hands.
+## Falls, blows, walks and work with what they are done with: neither the left hand, nor its forearm, nor an elbow spins round
+## its own line in a step, beyond what the swing of the haft or the arm takes it along, and all are where the pose has them
+## when it is over. (Each did, by as much as half a turn, wherever the clip's arm says nothing of that way: 169 degrees in a
+## plain fall.) Nor does the forearm go round to and fro in a walk that has it near there all along. A body that rolls over
+## takes the left arm along: that is as the pose has it all the way.
+## In a swing that takes the haft out of its reach the left hand lets go, and it does not flick there either (it went half
+## way round, and 84 cm, in one step). The hold brings a weapon nearer and never turns it: that is as with one hand on it
+## all the way, in a clip with no track for the hands too (by up to half a turn off it, in the crowd's light step).
+## Where a host lays the thing elsewhere after each step (KCharFigure.aim_hold), the next step goes on from its own hold.
 ## PASS or FAIL per check. The tools are stand-ins (they are git-ignored; where the hands go is in props.json).
 const BODIES := ["mpfb_male", "mpfb_female"]
 const TOOLS := ["mace", "warhammer"]
@@ -45,10 +54,23 @@ const FIRST := 0.03              # metres a hand or an elbow may go before the g
 const RISE := 0.2                # and in any step after (the body goes from lying to standing)
 const TURN := 30.0               # degrees the left hand may turn in one step of it
 const OPEN := 0.05               # metres its fingers open to lean on the ground, at least
+const SPUN := [["knock_down", "mace"], ["ual_sword_c", "sword"], ["combo", "mace"], ["slash_right", "axe"], ["ladder_on", "mace"], ["ladder", "axe"],
+	["axe_chop", "axe"], ["spear_walk", "spear"], ["sprint", "mace"], ["walk_back", "warhammer"]]
+const CALM := "spear_walk"       # one of these with the hand near half way round on the forearm all along,
+const FRO := 250.0               # and degrees the forearm may turn round itself in the whole of that
+const LETS_GO := [["slash_left", "spear"], ["ual_sword_combo", "spear"]]
+const FLICK := 60.0              # degrees the left hand may turn in one step of these, as the chest sees it,
+const LEAP := 0.45               # and metres it may go
+const NO_HANDS := [["draw_water", "mace"], ["kk_death_b", "mace"]]  # with no track for them
+const ROLLS := ["cmu_get_up_floor", "mace"]
+const SPIN := 17.0               # degrees the left hand, its forearm or an elbow may turn round its own line in one step (the right one does 16 in the clip)
+const SAME := 1.0                # degrees they may be off where the pose has them, once they are said to be there
+const LOOP := 100                # steps looked at of a clip that goes on and on
 
 var f := 0
 var fails := 0
 var passes := 0
+var broken := 0                  # joints not at any place at all (NAN): no such number is ever the greater of two, so nothing below would tell
 
 
 func ok(name: String, good: bool, detail: String = "") -> void:
@@ -65,6 +87,7 @@ func _process(_dt: float) -> bool:
 		return false
 	KratorSimCrowd._ensure_peoples()
 	for body: String in BODIES:
+		broken = 0
 		var fig := _figure(body)
 		for full: bool in [true, false]:
 			for clip: String in ["axe_chop", "blunt_swing"]:
@@ -75,11 +98,18 @@ func _process(_dt: float) -> bool:
 			for tool: String in ["mace", "sword", "spear"]:
 				_up(fig, "%s: up from the ground with %s, %s" % [body, _a(tool), _how(full)], tool, full)
 			_parry(fig, "%s: parry_2h with a sword, %s" % [body, _how(full)], full)
+			for c: Array in SPUN:
+				_spin(fig, "%s: %s with %s, %s" % [body, c[0], _a(c[1]), _how(full)], c[0], c[1], full)
+			for c: Array in LETS_GO + NO_HANDS:
+				_let_go(fig, "%s: %s with %s, %s" % [body, c[0], _a(c[1]), _how(full)], c[0], c[1], full, c in LETS_GO)
+			_roll(fig, "%s: %s with %s, %s" % [body, ROLLS[0], _a(ROLLS[1]), _how(full)], full)
+			_over(fig, body, full)
 			_fist(fig, "%s: jab_l, %s" % [body, _how(full)], full)
 			_stills(fig, "%s: a still of" % body, full)
 		_at_once(fig, body)
 		for full: bool in [true, false]:
 			_laid(fig, body, full)
+		ok("%s: in none of all these looks was a joint of the arms nowhere" % body, broken == 0, "%d were" % broken)
 		fig.free()
 	print("hands_steady_test: %d passed, %d failed" % [passes, fails])
 	quit(1 if fails > 0 else 0)
@@ -291,6 +321,87 @@ func _down(fig: KCharFigure, way: Variant, full: bool) -> Array:
 	return at
 
 
+func _spin(fig: KCharFigure, name: String, clip: String, tool: String, full: bool) -> void:
+	fig.hold({"R": tool, "both": true})
+	var at := _through(fig, clip, full)
+	var most := {}
+	var fro := 0.0
+	for k in range(1, at.size()):
+		for part: String in at[k]["round"]:
+			var by := _round(at[k - 1]["round"][part], at[k]["round"][part])
+			if not most.has(part) or by > most[part][0]:
+				most[part] = [by, k]
+			if part == "forearm":
+				fro += by
+	ok("%s: neither the left hand, its forearm nor an elbow spins" % name, most.values().all(func(m: Array) -> bool: return m[0] <= SPIN),
+		"degrees in a step at most: %s" % ", ".join(most.keys().map(func(part: String) -> String: return "%s %.0f (step %d)" % [part, most[part][0], most[part][1]])))
+	if clip == CALM:
+		ok("%s: nor does the forearm go round to and fro" % name, fro <= FRO, "%.0f degrees in all" % fro)
+	var late := _late(fig, full)
+	ok("%s: and all are where the pose has them when it is over" % name, late <= SAME, "%.1f degrees off that" % late)
+
+
+## how far they are from where the pose has them: the same moment again, the hold put in place at once
+func _late(fig: KCharFigure, full: bool) -> float:
+	_nought(fig, full)
+	var last := _look(fig)
+	fig._seen_at = NAN
+	_nought(fig, full)
+	return _turned(last, _look(fig))
+
+
+func _let_go(fig: KCharFigure, name: String, clip: String, tool: String, full: bool, lets_go: bool) -> void:
+	fig.body_fix_off = true              # (it keeps the arms off each other, but for a hold of both hands)
+	fig.hold({"R": tool, "both": true})
+	var at := _through(fig, clip, full)
+	fig.hold({"R": tool})
+	var one := _through(fig, clip, full)
+	fig.body_fix_off = false
+	var off := [0.0, 0]
+	var turn := [0.0, 0]
+	var leap := [0.0, 0]
+	for k in at.size():
+		off = _more(off, rad_to_deg((at[k]["weapon"] as Quaternion).angle_to(one[k]["weapon"])), k)
+		if k > 0:
+			turn = _more(turn, _palm(at[k - 1], at[k]), k)
+			leap = _more(leap, (at[k]["palm"] as Transform3D).origin.distance_to((at[k - 1]["palm"] as Transform3D).origin), k)
+	ok("%s: the weapon is turned as with one hand on it" % name, off[0] <= SAME, "%.1f degrees off that at most (step %d)" % off)
+	if lets_go:
+		ok("%s: the left hand lets go of it without a flick" % name, turn[0] <= FLICK and leap[0] <= LEAP,
+			"%.0f degrees in a step at most (step %d), %.0f cm (step %d)" % [turn[0], turn[1], leap[0] * 100.0, leap[1]])
+
+
+func _more(most: Array, now: float, k: int) -> Array:
+	return [now, k] if now > most[0] else most
+
+
+func _roll(fig: KCharFigure, name: String, full: bool) -> void:
+	var runs := []
+	for once: bool in [false, true]:
+		fig.hold({"R": ROLLS[1], "both": true})
+		runs.append(_through(fig, ROLLS[0], full, once))
+	var off := [0.0, 0]
+	for k in runs[0].size() - FADE:      # (it falls back into the idle's hold in those)
+		for part: String in ["hand", "forearm", "left elbow"]:       # (the right one begins at the clip's, each time it forgets)
+			off = _more(off, _round(runs[0][k]["round"][part], runs[1][k]["round"][part]), k)
+	ok("%s: the left arm goes with a body that rolls over" % name, off[0] <= SAME, "%.1f degrees behind at most (step %d)" % off)
+
+
+## how far a part of the arms has turned round its line from one step to the next, in degrees, the line's own swing left out
+func _round(a: Array, b: Array) -> float:
+	var on: Vector3 = Quaternion(a[0], b[0]) * (a[1] as Vector3)
+	return rad_to_deg(on.slide(b[0]).angle_to((b[1] as Vector3).slide(b[0])))
+
+
+## the most any of them is turned from one look to the other, and the left hand every way
+func _turned(a: Dictionary, b: Dictionary) -> float:
+	return maxf(_palm(a, b), b["round"].keys().map(func(part: String) -> float: return _round(a["round"][part], b["round"][part])).max())
+
+
+func _palm(a: Dictionary, b: Dictionary) -> float:
+	return rad_to_deg((a["palm"] as Transform3D).basis.get_rotation_quaternion().angle_to((b["palm"] as Transform3D).basis.get_rotation_quaternion()))
+
+
 func _longest(at: Array, hand: String, from: int, steps := FADE) -> float:
 	var most := 0.0
 	for k in range(from, mini(from + steps, at.size())):
@@ -329,7 +440,7 @@ func _fist(fig: KCharFigure, name: String, full: bool) -> void:
 ## Stills of a clip and of the idle, which has another hold, each beside the hands put in place at once at that moment: one
 ## after the other, and one after another moment of the same clip. Then a pause while the hands are on their way
 func _stills(fig: KCharFigure, name: String, full: bool) -> void:
-	for c: Array in [["axe_chop", "mace"], ["blunt_swing", "mace"], ["parry_2h", "sword"], ["jab_l", ""], ["ual_get_up", "mace"]]:
+	for c: Array in [["axe_chop", "mace"], ["blunt_swing", "mace"], ["parry_2h", "sword"], ["jab_l", ""], ["ual_get_up", "mace"], [CALM, "spear"], LETS_GO[1]]:
 		var clip: String = c[0]
 		fig.hold({"R": c[1], "both": true} if c[1] != "" else {})
 		fig.body_fix_off = true              # (the arms' way out of the body goes by the clip's own time: it is not the hold's)
@@ -344,12 +455,16 @@ func _stills(fig: KCharFigure, name: String, full: bool) -> void:
 					fig._two_hands(-1.0)
 				own[of].append(_look(fig))
 		var off := 0.0
+		var turned := 0.0
 		for i in STILLS:
 			for one: Array in [["idle", i], [clip, i], [clip, STILLS - 1 - i]]:
 				_still(fig, one[0], one[1])
 				_nought(fig, full)
 				off = maxf(off, _hold_off(_look(fig), own[one[0]][one[1]], c[1] != ""))
-		ok("%s %s, %s: the hold of its own moment, whatever was shown before" % [name, clip, _how(full)], off <= STILL, "%.1f cm off it" % (off * 100.0))
+				if c[1] != "":
+					turned = maxf(turned, _turned(_look(fig), own[one[0]][one[1]]))
+		ok("%s %s, %s: the hold of its own moment, whatever was shown before" % [name, clip, _how(full)], off <= STILL and turned <= SAME,
+			"%.1f cm off it, an arm %.1f degrees" % [off * 100.0, turned])
 		fig.body_fix_off = false
 		_stand(fig, full)
 		fig.play(clip)
@@ -363,9 +478,11 @@ func _stills(fig: KCharFigure, name: String, full: bool) -> void:
 		_nought(fig, full)
 		_nought(fig, full)
 		var held := _hold_off(was, first, c[1] != "")
-		var after := (first["L"] as Vector3).distance_to(_look(fig)["L"])
-		ok("%s %s in a pause, %s: the hands stay where they are on their way" % [name, clip, _how(full)], (held <= 0.005 or clip == "ual_get_up") and after <= 0.001,
-			"the hold %.1f mm off, the left hand %.1f in two steps more" % [held * 1000.0, after * 1000.0])
+		var last := _look(fig)
+		var after := (first["L"] as Vector3).distance_to(last["L"])
+		ok("%s %s in a pause, %s: the hands stay where they are on their way" % [name, clip, _how(full)],
+			(held <= 0.005 or clip == "ual_get_up") and after <= 0.001 and _turned(first, last) <= 0.1,
+			"the hold %.1f mm off, the left hand %.1f in two steps more, an arm turned %.1f degrees" % [held * 1000.0, after * 1000.0, _turned(first, last)])
 
 
 ## a clip put at one of its STILLS moments, without a fade (a step of no time never moves one on), as the lab's slider does
@@ -449,6 +566,39 @@ func _at_once(fig: KCharFigure, body: String) -> void:
 		ok("%s: one of the crowd met again from far off in %s has the left hand in its place at once" % [body, c[0]],
 			met["off"] <= OFF and met["apart"] >= NEAR and (c[1] == "mace" or met["along"] > NEAR),
 			"%.1f cm along the haft, %.1f off it, %.1f from the right hand" % [met["along"] * 100.0, met["off"] * 100.0, met["apart"] * 100.0])
+	# nor are the arms on their way round then: they are as in a step that remembers nothing of the last one's
+	for how: String in ["taken", "met again"]:
+		var seen := []
+		for once: bool in [false, true]:
+			fig.hold({"R": "sword", "both": true})
+			_stand(fig, false)
+			fig.play("ual_sword_c")
+			for k in 20:
+				_one_step(fig, false)
+			if how == "taken":
+				fig.hold({"R": "axe", "both": true})
+			else:
+				for k in 6:
+					fig.step_crowd_lod(DT, false)
+			if once:
+				_forget(fig)
+			_one_step(fig, false)
+			seen.append(_look(fig))
+		var late := _turned(seen[0], seen[1])
+		ok("%s: %s in the middle of a swing: the arms are where the pose has them from the first step" % [body, "an axe taken" if how == "taken" else "one of the crowd met again"],
+			late <= SAME, "%.1f degrees off that" % late)
+	# and to be told again to hold what one holds turns none
+	fig.hold({"R": "mace", "both": true})
+	_stand(fig, false)
+	var most := [0.0, 0]
+	for k in 60:
+		_one_step(fig, false)
+		if k % 10 == 0:
+			var was := _look(fig)
+			fig.hold({"R": "mace", "both": true})
+			_one_step(fig, false)
+			most = _more(most, _turned(was, _look(fig)), k)
+	ok("%s: hold() again with the mace it stands there with: the arms stay as they are" % body, most[0] <= SPIN, "one turned %.0f degrees at most (step %d)" % most)
 	fig.hold({})
 
 
@@ -476,6 +626,31 @@ func _laid(fig: KCharFigure, body: String, full: bool) -> void:
 	fig.hold({})
 
 
+## a host that lays the thing elsewhere after each step (KCharFigure.aim_hold: the shoulder launcher)
+func _over(fig: KCharFigure, body: String, full: bool) -> void:
+	var c: Array = LETS_GO[0]
+	var seen := []
+	for laid: bool in [false, false, true]:              # (the first to have the same step before the other two)
+		fig.hold({"R": c[1], "both": true})
+		_stand(fig, full)
+		fig.play(c[0])
+		seen.append([])
+		for k in LOOP:
+			_one_step(fig, full)
+			seen[-1].append(_look(fig))
+			if laid:
+				var grip := fig.skeleton.global_transform * fig.skeleton.get_bone_global_pose(fig.skeleton.find_bone("RightHand")) * fig._grip_t("R")
+				fig.aim_hold(Transform3D(grip.basis.rotated(Vector3.UP, 0.8), grip.origin + Vector3.UP * 0.2), Vector3.DOWN, Vector3.DOWN, 0.5)
+	var off := 0.0
+	var turned := 0.0
+	for k in LOOP:
+		off = maxf(off, _hold_off(seen[1][k], seen[2][k], true))
+		turned = maxf(turned, _turned(seen[1][k], seen[2][k]))
+	ok("%s: %s laid elsewhere by a host after each step of %s, %s: the next one goes on from its own hold" % [body, _a(c[1]), c[0], _how(full)],
+		off <= STILL and turned <= SAME, "%.1f cm off that, an arm %.1f degrees" % [off * 100.0, turned])
+	fig.hold({})
+
+
 # ---- steps and measures
 
 func _one_step(fig: KCharFigure, full: bool) -> void:
@@ -483,6 +658,13 @@ func _one_step(fig: KCharFigure, full: bool) -> void:
 		fig._process(DT)
 	else:
 		fig.step_crowd_lod(DT, true)
+
+
+## the next step takes the arms' turns as the pose has them
+func _forget(fig: KCharFigure) -> void:
+	for what: String in ["_eased", "_going"]:
+		if fig.get(what) != null:
+			(fig.get(what) as Dictionary).clear()
 
 
 ## in the idle, always at the same moment of it, the hands come to rest
@@ -494,33 +676,53 @@ func _stand(fig: KCharFigure, full: bool) -> void:
 		_one_step(fig, full)
 
 
-## from the idle through a clip that plays once, and FADE steps on: how the hands are at each step, the idle's last one first
-func _through(fig: KCharFigure, clip: String, full: bool) -> Array:
+## from the idle through a clip that plays once, or LOOP steps of one that does not, and FADE steps on: how the hands are at
+## each step, the idle's last one first. once: the arms where the pose has them at once, in every one of them
+func _through(fig: KCharFigure, clip: String, full: bool, once := false) -> Array:
 	_stand(fig, full)
 	var at := [_look(fig)]
 	fig.play(clip)
-	while fig._clip == clip and at.size() < 2000:
+	var most := LOOP if fig.player.get_animation(clip).loop_mode != Animation.LOOP_NONE else 2000
+	while fig._clip == clip and at.size() < most:
+		if once:
+			_forget(fig)
 		_one_step(fig, full)
 		at.append(_look(fig))
+	if fig._clip == clip:
+		fig.play("idle")
 	for k in FADE:
+		if once:
+			_forget(fig)
 		_one_step(fig, full)
 		at.append(_look(fig))
 	return at
 
 
 ## both hands and elbows where they are, how the left hand and forearm are turned; the left grip in the right one's frame
-## (along the haft, off it, how far apart); the gap between the forearms; the fingers' ends, each seen from its hand
+## (along the haft, off it, how far apart); the gap between the forearms; the fingers' ends, each seen from its hand; and as
+## the chest sees them, what turns round a line of its own (the line, and which way it points), the left hand and the
+## weapon's turn
 func _look(fig: KCharFigure) -> Dictionary:
 	var sk := fig.skeleton
 	var at := {}
-	for n: String in ["LeftHand", "RightHand", "LeftForeArm", "RightForeArm"]:
+	for n: String in ["Spine2", "LeftArm", "RightArm", "LeftHand", "RightHand", "LeftForeArm", "RightForeArm"]:
 		at[n] = sk.get_bone_global_pose(sk.find_bone(n))
+		if not (at[n] as Transform3D).is_finite():
+			broken += 1
+	var c: Basis = (at["Spine2"] as Transform3D).basis.orthonormalized().inverse()
+	var on: Basis = c * (at["LeftHand"] * fig._grip_t("L")).basis
+	var fore: Vector3 = c * (at["LeftHand"].origin - at["LeftForeArm"].origin)
+	var way := {"hand": [on.y, on.z], "forearm": [fore.normalized(), c * at["LeftForeArm"].basis.x]}
+	for side: String in ["Left", "Right"]:
+		var from: Vector3 = at[side + "Arm"].origin
+		way[side.to_lower() + " elbow"] = [(c * (at[side + "Hand"].origin - from)).normalized(), c * (at[side + "ForeArm"].origin - from)]
 	var by: Vector3 = (at["RightHand"] * fig._grip_t("R")).affine_inverse() * (at["LeftHand"] * fig._grip_t("L")).origin
 	var gap := Geometry3D.get_closest_points_between_segments(at["LeftForeArm"].origin, at["LeftHand"].origin, at["RightForeArm"].origin, at["RightHand"].origin)
 	var to := sk.global_transform
 	return {"L": to * at["LeftHand"].origin, "R": to * at["RightHand"].origin, "elbow_L": to * at["LeftForeArm"].origin, "elbow_R": to * at["RightForeArm"].origin,
 		"turn": (to.basis * at["LeftHand"].basis).get_rotation_quaternion(), "arm": (to.basis * at["LeftForeArm"].basis).get_rotation_quaternion(),
-		"along": by.y, "off": Vector2(by.x, by.z).length(), "apart": by.length(), "fore": gap[0].distance_to(gap[1]), "tips": _tips(fig)}
+		"along": by.y, "off": Vector2(by.x, by.z).length(), "apart": by.length(), "fore": gap[0].distance_to(gap[1]), "tips": _tips(fig), "round": way,
+		"palm": Transform3D(c * at["LeftHand"].basis, c * (at["LeftHand"].origin - at["Spine2"].origin)), "weapon": (c * at["RightHand"].basis).get_rotation_quaternion()}
 
 
 func _tips(fig: KCharFigure) -> Array:
