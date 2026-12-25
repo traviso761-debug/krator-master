@@ -28,6 +28,11 @@ var _catalog_loader: RefCounted = null
 # Exact walkable waypoints exposed for the automated CharacterBody3D Walk Audit!
 var walk_audit_waypoints: Dictionary = {}
 
+# The stairs and bridges as they stand, for the town's people to go by (sw_ways.gd): {pts: the middle of each
+# from its foot up, in the town's own space, width, treads: how many are drawn on it, their tops at half a tread's height (0: it
+# is smooth)}
+var walkways: Array[Dictionary] = []
+
 var stats: Dictionary = {
 	"wings_and_halls": 0,
 	"walkable_chambers": 0,
@@ -2185,7 +2190,17 @@ func _build_continuous_spire_stairways(root: Node3D) -> void:
 	_build_helical_cliff_stair_smooth(st_grp, 53.000, 77.125, 15.16, 14.72, 25, 2, -2, 50, 3.12, 20.60, 14.72)
 
 
+func _note_walkway(parent: Node3D, pts: PackedVector3Array, width: float, treads: int = 0) -> void:
+	var to_town := Transform3D()
+	var n: Node = parent
+	while n is Node3D:                   # (nothing is in the tree yet)
+		to_town = (n as Node3D).transform * to_town
+		n = n.get_parent()
+	walkways.append({"pts": to_town * pts, "width": width, "treads": treads})
+
+
 func _build_straight_stair_flight(parent: Node3D, p0: Vector3, p1: Vector3, width: float, steps: int) -> void:
+	_note_walkway(parent, PackedVector3Array([p0, p1]), width, steps)
 	var horiz := Vector3(p1.x - p0.x, 0.0, p1.z - p0.z)
 	var yaw_f: float = atan2(horiz.x, horiz.z)
 	var step_d: float = horiz.length() / float(steps)
@@ -2269,6 +2284,7 @@ func _build_helical_cliff_stair_smooth(
 	var st_ramp := SurfaceTool.new()
 	st_ramp.begin(Mesh.PRIMITIVE_TRIANGLES)
 	var ramp_thick: float = 0.42
+	var way := PackedVector3Array()
 	for i: int in range(steps):
 		var t0: float = float(i) / float(steps)
 		var t1: float = float(i + 1) / float(steps)
@@ -2333,6 +2349,9 @@ func _build_helical_cliff_stair_smooth(
 		var p_a := Vector3(sin(ang0) * r_mid0, sy0, cos(ang0) * r_mid0)
 		var p_b := Vector3(sin(ang1) * r_mid1, sy1, cos(ang1) * r_mid1)
 		_add_walk_ramp(parent, p_a, p_b, width, "floor_flagstone", false)
+		if i == 0:
+			way.append(p_a)
+		way.append(p_b)
 
 		var ang_m: float = (ang0 + ang1) * 0.5
 		var dir_m := Vector3(sin(ang_m), 0.0, cos(ang_m))
@@ -2355,6 +2374,7 @@ func _build_helical_cliff_stair_smooth(
 	ramp_mi.mesh = st_ramp.commit()
 	ramp_mi.material_override = mat_lib.get_mat("floor_flagstone")
 	parent.add_child(ramp_mi)
+	_note_walkway(parent, way, width)
 
 
 # ---------------------------------------------------------------------------
@@ -2512,6 +2532,7 @@ func _build_flying_skybridge(parent: Node3D, id_s: String, name_s: String, p_fro
 	st_trim.begin(Mesh.PRIMITIVE_TRIANGLES)
 	var st_deck := SurfaceTool.new()
 	st_deck.begin(Mesh.PRIMITIVE_TRIANGLES)
+	var way := PackedVector3Array([Vector3(0.0, y_a, -0.5 * horiz_len)])
 
 	for i: int in range(segs):
 		var u0: float = float(i) / float(segs)
@@ -2534,6 +2555,7 @@ func _build_flying_skybridge(parent: Node3D, id_s: String, name_s: String, p_fro
 
 		# Smooth continuous physics ramp collider along walkway
 		_add_walk_ramp(bgrp, Vector3(0.0, yd0, z0), Vector3(0.0, yd1, z1), 3.8, "floor_flagstone", false)
+		way.append(Vector3(0.0, yd1, z1))
 
 		# Pitched seamless marble balustrades + brass coping following the deck slope
 		var dz: float = z1 - z0
@@ -2553,6 +2575,7 @@ func _build_flying_skybridge(parent: Node3D, id_s: String, name_s: String, p_fro
 			_spawn_lantern(bgrp, Vector3(1.78, ym + 1.04, zm), i == 21)
 
 	var mi_deck := MeshInstance3D.new()
+	_note_walkway(bgrp, way, 3.5)         # (between its balustrades)
 	mi_deck.name = "SkybridgeDeck"
 	mi_deck.mesh = st_deck.commit()
 	mi_deck.material_override = mat_lib.get_mat("floor_flagstone")

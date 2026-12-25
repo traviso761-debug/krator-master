@@ -16,6 +16,7 @@ const SkywatchTerrainFlora := preload("res://skywatch/sw_terrain_flora.gd")
 const SkywatchCelestial := preload("res://skywatch/sw_celestial.gd")
 const SkywatchItemCatalogScript := preload("res://skywatch/sw_item_catalog.gd")
 const SkywatchBeds := preload("res://skywatch/sw_beds.gd")
+const SkywatchWays := preload("res://skywatch/sw_ways.gd")
 const KratorVehiclesLoaderScript := preload("res://krator/vehicles_loader.gd")
 const KratorSimCrowdScript := preload("res://krator/sim_crowd.gd")
 const KWheeled := preload("res://krator/wheeled.gd")
@@ -127,7 +128,7 @@ const TEAM_CRATE_GLB := "res://data/props/trade/container_slatted_crate.glb"
 const TEAM_CRATE_TARE_KG := 14.0
 const TEAM_LOAD_SHARE := 0.55              # of what the two can lift: they have a stair to climb with it
 const TEAM_STAND_OFF := 0.30               # how far from the crate's end each stands
-const TEAM_GRIP_H := 0.92                  # how high its handholds ride: hip height
+const TEAM_GRIP_H := 1.05                  # how high its handholds ride: over the hips, where the arms of a tall one behind it reach them
 const TEAM_LIFT_MIN := 0.05                # sim minutes the two stand with their hands on it as it comes up
 ## the porters' dock, where they wait when there is nothing to carry, and how long a cart stands to be unloaded
 const DOCK := "sw_mesa_cliff_vault"
@@ -390,6 +391,7 @@ var _fauna_proto_nodes: Dictionary = {}
 # Simulation Clock, Royal Subsidy Money & Strict Zero-Residual Ledger
 var sim_minute: float = 0.0
 var _accum_min: float = 0.0
+var ways: SkywatchWays = null              # the stairs and bridges as they stand, under those who walk there
 var _last_sky_abs_min: float = -1e9
 var _last_hour_bucket: int = -1
 var _last_day_bucket: int = -1
@@ -560,8 +562,13 @@ func setup_simulation(
 
 	_bake_sim_height_grid()
 	_build_nav_graph()
+	ways = SkywatchWays.new()
+	ways.setup(citadel.get("walkways") if citadel != null else [])
+	ways.floor_at = _floor_near
+	ways.put_on(nav_nodes, ["st2_a", "st2_b", "st3_a", "st3_b"])
 	_register_all_places()
 	_connect_places_to_nav()
+	ways.lay(nav_nodes)
 	_register_goods_as_items()
 	_populate_village(TARGET_POPULATION)
 	_build_social_and_family_graph()
@@ -645,15 +652,18 @@ func _build_nav_graph() -> void:
 	_link_nav("orr_s", "orr_in", false, false)
 
 	# B. Natural Mesa Crown (`+28.03 m`) Cloister Ring & 7 Skybridges/Minarets
+	# (round the Orrery's steps and its corners in every lane, and before the two lodges' doors: nearer in one went through them)
 	var mesa_ring: Array = [
-		["mesa_s", Vector3(0.0, 28.03, 28.8)],
-		["mesa_sw", Vector3(-22.0, 28.03, 19.0)],
-		["mesa_w", Vector3(-28.0, 28.03, 8.0)],
-		["mesa_nw", Vector3(-21.5, 28.03, -18.5)],
-		["mesa_n", Vector3(0.0, 28.03, -29.5)],
-		["mesa_ne", Vector3(21.5, 28.03, -18.5)],
-		["mesa_e", Vector3(28.0, 28.03, 8.0)],
-		["mesa_se", Vector3(22.0, 28.03, 19.0)],
+		["mesa_s", Vector3(0.0, 28.03, 34.0)],
+		["mesa_sw", Vector3(-22.9, 28.03, 22.9)],
+		["mesa_w", Vector3(-31.5, 28.03, 8.0)],
+		["mesa_wn", Vector3(-31.3, 28.03, -6.5)],
+		["mesa_nw", Vector3(-22.0, 28.03, -21.5)],
+		["mesa_n", Vector3(0.0, 28.03, -33.6)],
+		["mesa_ne", Vector3(22.3, 28.03, -22.3)],
+		["mesa_en", Vector3(31.3, 28.03, -6.5)],
+		["mesa_e", Vector3(31.5, 28.03, 8.0)],
+		["mesa_se", Vector3(21.0, 28.03, 20.6)],
 	]
 	for mr_v: Variant in mesa_ring:
 		var mra: Array = mr_v as Array
@@ -664,7 +674,7 @@ func _build_nav_graph() -> void:
 		_link_nav(cur_k, nxt_k, false, false)
 	_link_nav("orr_s", "mesa_s", false, false)
 
-	_add_nav_node("mesa_torana", Vector3(0.0, 28.03, 49.5), false, false)
+	_add_nav_node("mesa_torana", Vector3(0.0, 28.03, 46.4), false, false)
 	_link_nav("mesa_s", "mesa_torana", false, false)
 	_add_nav_node("mesa_chief_door", Vector3(0.0, 28.10, -37.6), false, false)
 	_add_nav_node("mesa_chief_in", Vector3(0.6, 28.16, -43.0), false, false)
@@ -678,10 +688,10 @@ func _build_nav_graph() -> void:
 	_link_nav("mesa_chief_stair_top", "mesa_chief_up", false, false)
 	_add_nav_node("mesa_tel_lunar", Vector3(41.5, 28.04, -14.0), false, false)
 	_add_nav_node("mesa_tel_app", Vector3(47.5, 28.04, 21.0), false, false)
-	_link_nav("mesa_ne", "mesa_tel_lunar", false, false)
-	_link_nav("mesa_e", "mesa_tel_lunar", false, false)
-	_link_nav("mesa_e", "mesa_tel_app", false, false)
-	_link_nav("mesa_se", "mesa_tel_app", false, false)
+	_link_nav("mesa_en", "mesa_tel_lunar", false, false)
+	_add_nav_node("mesa_es", Vector3(32.0, 28.03, 18.5), false, false)      # (between the east lodge and the cellar's stairwell)
+	_link_nav("mesa_e", "mesa_es", false, false)
+	_link_nav("mesa_es", "mesa_tel_app", false, false)
 
 	if celestial != null and (celestial.get("minarets") is Array):
 		var mins: Array = celestial.get("minarets") as Array
@@ -698,8 +708,10 @@ func _build_nav_graph() -> void:
 			_add_nav_node(sum_id, wspot, false, false)
 			var best_mr: String = "mesa_n"
 			var best_md: float = 1e9
-			for mr_v2: Variant in mesa_ring:
+			for mr_v2: Variant in mesa_ring + [["mesa_es", (nav_nodes["mesa_es"] as Dictionary)["pos"]]]:
 				var mra2: Array = mr_v2 as Array
+				if str(mra2[0]) in ["mesa_w", "mesa_e"]:      # (straight on from there it is through the lodge)
+					continue
 				var d2: float = (mra2[1] as Vector3).distance_to(Vector3(dir_xz.x * 56.0, 28.05, dir_xz.y * 56.0))
 				if d2 < best_md:
 					best_md = d2
@@ -738,7 +750,7 @@ func _build_nav_graph() -> void:
 	_add_nav_node("terrace2_court", Vector3(-20.0, 19.12, 64.2), false, false)
 	_add_nav_node("terrace2_in", Vector3(-20.0, 19.26, 57.8), false, false)
 	_add_nav_node("terrace2_e", Vector3(-8.9, 19.12, 66.6), false, false)
-	_add_nav_node("terrace2_top", Vector3(-8.9, 28.03, 48.8), false, false)
+	_add_nav_node("terrace2_top", Vector3(-8.9, 28.03, 46.4), false, false)
 
 	# Mirror East Scarp Terraces (`+11.52 m` Folio-Scribes Lodge & `+19.12 m` Historian/Telegraph Atelier -> `+28.03 m` Mesa Crown)
 	_add_nav_node("eter_stair_bot", Vector3(8.3, 4.52, 88.6), false, false)
@@ -751,7 +763,7 @@ func _build_nav_graph() -> void:
 	_add_nav_node("eter2_court", Vector3(20.0, 19.12, 64.2), false, false)
 	_add_nav_node("eter2_in", Vector3(20.0, 19.26, 57.8), false, false)
 	_add_nav_node("eter2_w", Vector3(8.9, 19.12, 66.6), false, false)
-	_add_nav_node("eter2_top", Vector3(8.9, 28.03, 48.8), false, false)
+	_add_nav_node("eter2_top", Vector3(8.9, 28.03, 46.4), false, false)
 
 	_add_nav_node("stepwell_mid", Vector3(23.5, 4.10, 96.0), false, true)
 	_add_nav_node("stepwell_kund", Vector3(33.4, 3.28, 98.5), false, true)
@@ -821,7 +833,10 @@ func _build_nav_graph() -> void:
 	_link_nav("undercroft_e", "undercroft_stair_bot", false, false)
 	_link_nav("undercroft_stair_bot", "undercroft_stair_top", false, false, 1.15)
 	_link_nav("undercroft_stair_top", "mesa_torana", false, false)
-	_link_nav("undercroft_stair_top", "mesa_se", false, false)
+	# (round the parapet of its stairwell: straight there one walked over the open well)
+	_add_nav_node("undercroft_stair_w", Vector3(22.4, 28.03, 41.4), false, false)
+	_link_nav("undercroft_stair_top", "undercroft_stair_w", false, false)
+	_link_nav("undercroft_stair_w", "mesa_se", false, false)
 
 	_link_nav("priory_gate", "bridge_n", true, false)
 	_link_nav("bridge_n", "bridge_c", true, false)
@@ -2582,8 +2597,7 @@ func _update_team_crates(viewer_pos: Vector3, dt: float) -> void:
 		var tp: Dictionary = _team_pose(th)
 		var node := th["node"] as Node3D
 		node.visible = true
-		node.global_position = tp["center"] as Vector3
-		node.rotation.y = float(tp["yaw"])
+		node.global_transform = Transform3D(Basis(tp["left"] as Vector3, -float(tp["pitch"])) * Basis(Vector3.UP, float(tp["yaw"])), tp["center"] as Vector3)
 
 
 ## the hands of a crate's carrier on its handholds (KCharFigure.hands_on), for the figure that draws the citizen now;
@@ -2607,7 +2621,7 @@ func _team_hands(c: Dictionary, npc_e: Dictionary) -> void:
 			var gw: float = minf(float(tp["wid"]), 0.24)
 			# the lead holds the front end (behind her), the mate the rear end (before her); the wrists a little short
 			var end_s: float = 1.0 if role == "lead" else -1.0
-			var at: Vector3 = (tp["center"] as Vector3) + fwd * (end_s * (float(tp["len"]) - 0.02 + 0.07)) + Vector3(0.0, float(tp["grip_y"]), 0.0)
+			var at: Vector3 = (tp["center"] as Vector3) + (fwd * (end_s * (float(tp["len"]) - 0.02 + 0.07)) + Vector3(0.0, float(tp["grip_y"]), 0.0)).rotated(left, -float(tp["pitch"]))
 			goals = {"L": at + left * gw, "R": at - left * gw}
 	if not goals.is_empty():
 		kf.hands_on = goals
@@ -2615,7 +2629,22 @@ func _team_hands(c: Dictionary, npc_e: Dictionary) -> void:
 		kf.hands_on = {}
 
 
-## where a team's crate is and how its carriers hold it: {center (its base's middle), yaw, carried, fwd, left, len, wid, grip_y}
+## where a team's mate is to be: the crate's length behind the lead, and as they walk as high as their way is there
+func _team_rear(th: Dictionary, motion_min: float, drawn: bool) -> Vector3:
+	var la: Dictionary = citizens[int(th["lead"])]
+	var ma: Dictionary = citizens[int(th["mate"])]
+	var tp: Dictionary = _team_pose(th)
+	var gap: float = (float(tp["len"]) + TEAM_STAND_OFF) * 2.0
+	var rear: Vector3 = (la["pos"] as Vector3) - (tp["fwd"] as Vector3) * gap
+	ma["on_way"] = null
+	if bool(la["moving"]) and bool(th["synced"]):
+		_walk_place(ma, motion_min, drawn, gap)
+		rear.y = (ma["pos"] as Vector3).y if ma["on_way"] == null else ways.height(ma["on_way"], rear, (ma["pos"] as Vector3).y, drawn)
+	return rear
+
+
+## where a team's crate is and how its carriers hold it: {center (its base's middle), yaw, carried, fwd, left, len, wid, grip_y,
+## pitch: how far its front end is up over its rear end, on a stair}
 func _team_pose(th: Dictionary) -> Dictionary:
 	var la: Dictionary = citizens[int(th["lead"])]
 	var ma: Dictionary = citizens[int(th["mate"])]
@@ -2630,8 +2659,13 @@ func _team_pose(th: Dictionary) -> Dictionary:
 	var grip_y: float = minf(half.y * 2.0, 0.78) * 0.86
 	var carried: bool = bool(th.get("carried", false))
 	var base: Vector3 = lp - fwd * (len_h + TEAM_STAND_OFF)
+	var pitch: float = atan2(lp.y - float((ma["pos"] as Vector3).y), (len_h + TEAM_STAND_OFF) * 2.0) if carried else 0.0
 	base.y = (lp.y + float((ma["pos"] as Vector3).y)) * 0.5 + clampf(TEAM_GRIP_H - grip_y, 0.05, 0.6) * smoothstep(0.0, 1.0, float(th.get("up", 0.0)))
-	return {"center": base, "yaw": yw + (PI * 0.5 if long_x else 0.0), "carried": carried, "fwd": fwd, "left": left, "len": len_h, "wid": wid_h, "grip_y": grip_y}
+	# (it tilts about the middle of its handholds: its two ends stay as far from those who hold them. And the one who goes up
+	# before it cannot stoop for it behind her: its front end is as high over her feet as on the level, the other the higher)
+	base += Vector3(0.0, grip_y, 0.0) - Vector3(0.0, grip_y, 0.0).rotated(left, -pitch) + Vector3(0.0, maxf(0.0, tan(pitch)) * TEAM_STAND_OFF, 0.0)
+	return {"center": base, "yaw": yw + (PI * 0.5 if long_x else 0.0), "carried": carried, "fwd": fwd, "left": left, "len": len_h, "wid": wid_h, "grip_y": grip_y,
+		"pitch": pitch}
 
 
 # ---- porters with nothing to carry, and carts to unload ----------------------------------------------------------------
@@ -6091,6 +6125,7 @@ func _assign_task(c: Dictionary, dec: Dictionary, now_min: float, snap_in_progre
 
 	var pts: Array[Vector3] = []
 	var snaps: Array[bool] = []
+	var legs: Dictionary = {}                  # the number of a leg's last point -> the stair or bridge the leg is on (sw_ways.gd)
 	var via: Array = []
 	if src_id != dst_id and places.has(src_id):
 		var src_nav: String = str((places[src_id] as Dictionary)["nav_id"])
@@ -6105,10 +6140,7 @@ func _assign_task(c: Dictionary, dec: Dictionary, now_min: float, snap_in_progre
 			for q: Vector3 in via:
 				pts.append(q)
 				snaps.append(false)
-		for nid: String in nroute:
-			var nd: Dictionary = nav_nodes[nid] as Dictionary
-			pts.append(nd["pos"] as Vector3)
-			snaps.append(bool(nd["snap"]))
+		SkywatchWays.go_by(nav_nodes, nroute, pts, snaps, legs)
 		pts.append(dst_spot)
 		snaps.append((not bool(c["exact_y"])) and (not bool(dst_p["indoor"])) and float(dst_spot.y) < 12.0)
 	elif (bool(dec.get("walk_in_place", false)) or walk_here) and (c["pos"] as Vector3).distance_to(dst_spot) > 0.4:
@@ -6141,6 +6173,8 @@ func _assign_task(c: Dictionary, dec: Dictionary, now_min: float, snap_in_progre
 	c["path_snaps"] = snaps
 	c["path_cum"] = cum
 	c["path_total_m"] = total_m
+	c["path_side"] = ways.sides(pts, legs)
+	c["path_legs"] = legs
 	# the stretch of it where one keeps to one's own side: all of it but the porters' way, which is between carts and people
 	var narrow: int = via.size() - via.count(DOCK_DOOR)
 	c["lane_from_m"] = cum[narrow] if narrow > 0 and _in_rest_ring(pts[0]) else 0.0
@@ -7704,6 +7738,66 @@ func _sample_polyline_pose(pts: Array, snaps: Array, cum: PackedFloat32Array, to
 	return {"pos": p, "yaw": yaw_r}
 
 
+## where one who walks is at a moment: so far along its way (`behind`: less so much), out to its own side of it. `drawn`: on the
+## very floor of a stair
+func _walk_place(c: Dictionary, motion_min: float, drawn: bool, behind: float = 0.0) -> void:
+	var pts: Array = c["path_pts"]
+	var cum: PackedFloat32Array = c["path_cum"]
+	var side: PackedVector3Array = c["path_side"]
+	var t0: float = c["travel_start_min"]
+	var d: float = maxf(0.0, clampf((motion_min - t0) / (float(c["travel_end_min"]) - t0), 0.0, 1.0) * float(c["path_total_m"]) - behind)
+	var i: int = clampi(cum.bsearch(d), 1, pts.size() - 1)          # (the leg to this point)
+	var from: Vector3 = pts[i - 1]
+	var to: Vector3 = pts[i]
+	var f: float = clampf((d - cum[i - 1]) / maxf(0.001, cum[i] - cum[i - 1]), 0.0, 1.0)
+	# (out to that side as one sets off, and back in: a walk begins where one stood and ends where one is to stand)
+	var out: float = float(c["lane"]) * clampf(minf(d - float(c["lane_from_m"]), float(c["lane_to_m"]) - d) / WALK_EDGE_M, 0.0, 1.0)
+	var p: Vector3 = from.lerp(to, f) + side[i - 1].lerp(side[i], f) * out
+	var on: Variant = (c["path_legs"] as Dictionary).get(i)
+	if on != null and not ways.by(on, p):
+		on = null
+	if on != null:
+		p.y = ways.height(on, p, p.y, drawn)
+	elif terrain != null and bool((c["path_snaps"] as Array)[i - 1]) and bool((c["path_snaps"] as Array)[i]):
+		p.y = _terrain_y_fast(p.x, p.z)
+	c["pos"] = p
+	c["on_way"] = on
+	var dv: Vector3 = to - from
+	c["yaw"] = atan2(dv.x, dv.z) if Vector2(dv.x, dv.z).length_squared() > 1e-5 else 0.0
+
+
+## those who walk and are drawn are where they are in this very frame: the town works its people's places out ten times a
+## second, and a walker went by hops of 12 cm, which its feet on a stair would go by too
+func _walk_drawn() -> void:
+	var now_m: float = sim_minute + _accum_min
+	for ci_v: Variant in _citizen_to_slot:
+		var c: Dictionary = citizens[int(ci_v)]
+		if bool(c["moving"]) and str(c.get("team_role", "")) != "mate" and now_m < float(c["travel_end_min"]) and (c["path_pts"] as Array).size() >= 2:
+			_walk_place(c, now_m, true)
+	for th_v: Variant in team_hauls:
+		var th: Dictionary = th_v
+		var la: Dictionary = citizens[int(th["lead"])]
+		var ma: Dictionary = citizens[int(th["mate"])]
+		if not bool(th["carried"]) or not bool(la["moving"]) or not bool(th["synced"]) or now_m >= float(la["travel_end_min"]):
+			continue
+		if _citizen_to_slot.has(int(th["lead"])) or _citizen_to_slot.has(int(th["mate"])):
+			_walk_place(la, now_m, true)
+			ma["pos"] = _team_rear(th, now_m, true)
+			ma["yaw"] = float(la["yaw"])
+
+
+## the floor under a place, NAN where a ray meets none
+func _floor_near(p: Vector3) -> float:
+	if not is_inside_tree():
+		return NAN
+	var q := PhysicsRayQueryParameters3D.create(p + Vector3(0.0, 0.7, 0.0), p - Vector3(0.0, 0.7, 0.0))
+	q.hit_back_faces = false
+	if sim_crowd != null and sim_crowd.get("_talk_hitbox_rids") is Array:
+		q.exclude = sim_crowd.get("_talk_hitbox_rids")
+	var hit := get_world_3d().direct_space_state.intersect_ray(q)
+	return (hit["position"] as Vector3).y if not hit.is_empty() else NAN
+
+
 func _snap_vehicle_ground_y(pos: Vector3) -> float:
 	# 1. Priory Forecourt, Mesa Cliff-Vault Freight Apron & East Forecourt Print Shop Apron (`z = 50..103.5`)
 	if pos.x >= -33.2 and pos.x <= 32.0 and pos.z >= 77.5 and pos.z <= 103.5:
@@ -7817,8 +7911,6 @@ func _evaluate_all_poses(motion_min: float) -> void:
 		var t1: float = float(c["travel_end_min"])
 		var pts: Array = c["path_pts"] as Array
 		if motion_min < t1 and pts.size() >= 2 and t1 > t0 + 1e-4:
-			var u: float = clampf((motion_min - t0) / (t1 - t0), 0.0, 1.0)
-			var smp: Dictionary = _sample_polyline_pose(pts, c["path_snaps"] as Array, c["path_cum"] as PackedFloat32Array, float(c["path_total_m"]), u)
 			var lane_off: float = (float(ci % 5) - 2.0) * 0.30
 			# Phase C: Side-by-side `0.75 m` walking pairs when kin/friends walk toward the same venue!
 			for td_w: Dictionary in (c["ties"] as Array):
@@ -7828,13 +7920,8 @@ func _evaluate_all_poses(motion_min: float) -> void:
 					if bool(cw["moving"]) and str(cw["place_id"]) == str(c["place_id"]):
 						lane_off = -0.38 if ci < nb_w else 0.38
 						break
-			# (out to that side as one sets off, and back in: a walk begins where one stood and ends where one is to stand)
-			var d_w: float = u * float(c["path_total_m"])
-			lane_off *= clampf(minf(d_w - float(c["lane_from_m"]), float(c["lane_to_m"]) - d_w) / WALK_EDGE_M, 0.0, 1.0)
-			var yw: float = float(smp["yaw"])
-			var side_v := Vector3(cos(yw) * lane_off, 0.0, -sin(yw) * lane_off)
-			c["pos"] = (smp["pos"] as Vector3) + side_v
-			c["yaw"] = yw
+			c["lane"] = lane_off
+			_walk_place(c, motion_min, false)
 			c["moving"] = motion_min >= t0 - 1e-4          # (not yet set off: standing where the walk begins)
 			c["hidden"] = false
 			outdoor_cnt += 1
@@ -7981,12 +8068,10 @@ func _evaluate_all_poses(motion_min: float) -> void:
 			continue
 		if not bool(th["synced"]) and (la["path_pts"] as Array).size() >= 1 and float(la["travel_start_min"]) >= float(th["t_start"]) - 1e-4:
 			# the mate goes the lead's way, at the lead's times
-			for key: String in ["path_pts", "path_snaps", "path_cum", "path_total_m", "lane_from_m", "lane_to_m", "travel_start_min", "travel_end_min", "task_end_min"]:
+			for key: String in ["path_pts", "path_snaps", "path_cum", "path_total_m", "path_side", "path_legs", "lane_from_m", "lane_to_m", "travel_start_min", "travel_end_min", "task_end_min"]:
 				ma[key] = la[key]
 			th["synced"] = true
-		var tp: Dictionary = _team_pose(th)
-		var lp_t: Vector3 = la["pos"]
-		var rear: Vector3 = lp_t - (tp["fwd"] as Vector3) * ((float(tp["len"]) + TEAM_STAND_OFF) * 2.0)
+		var rear: Vector3 = _team_rear(th, motion_min, false)
 		var hands_on_at: float = float(th["depart"]) - TEAM_LIFT_MIN
 		ma["hidden"] = bool(la["hidden"])
 		if motion_min < hands_on_at:
@@ -7994,10 +8079,10 @@ func _evaluate_all_poses(motion_min: float) -> void:
 			var way_m: PackedFloat32Array = (th["gather_way"] as Array)[2]
 			way_g[-1] = rear
 			var u_g: float = clampf((motion_min - float(th["t_start"])) / maxf(1e-4, hands_on_at - float(th["t_start"])), 0.0, 1.0)
-			var on_way: Dictionary = _sample_polyline_pose(way_g, (th["gather_way"] as Array)[1] as Array, way_m, way_m[-1], u_g)
-			ma["pos"] = on_way["pos"]
+			var there: Dictionary = _sample_polyline_pose(way_g, (th["gather_way"] as Array)[1] as Array, way_m, way_m[-1], u_g)
+			ma["pos"] = there["pos"]
 			ma["moving"] = u_g < 1.0 and (way_g[0] as Vector3).distance_to(rear) > 0.2
-			ma["yaw"] = float(on_way["yaw"]) if bool(ma["moving"]) else float(la["yaw"])
+			ma["yaw"] = float(there["yaw"]) if bool(ma["moving"]) else float(la["yaw"])
 			th["carried"] = false
 		else:
 			ma["pos"] = rear
@@ -9655,6 +9740,7 @@ func _update_embodiment(viewer_pos: Vector3, dt: float, force_reassign: bool) ->
 		_pool_reassign_acc = 0.0
 		_reassign_rigged_pool(npcs_arr, viewer_pos)
 
+	_walk_drawn()
 	var rigged_cnt: int = 0
 	for slot_k_v: Variant in _slot_to_citizen.keys():
 		var slot_i: int = int(slot_k_v)
@@ -9670,13 +9756,15 @@ func _update_embodiment(viewer_pos: Vector3, dt: float, force_reassign: bool) ->
 			continue
 		rigged_cnt += 1
 		var c_pl: Dictionary = places.get(str(c["place_id"]), {}) as Dictionary
-		npc_e["exact_y"] = (not bool(c["moving"]) and bool(c.get("exact_y", false))) or bool(c_pl.get("subterranean", false)) or float((c["pos"] as Vector3).y) > 6.0
+		var on_way: Variant = c.get("on_way") if bool(c["moving"]) else null
+		npc_e["exact_y"] = (not bool(c["moving"]) and bool(c.get("exact_y", false))) or bool(c_pl.get("subterranean", false)) or float((c["pos"] as Vector3).y) > 6.0 or on_way != null
 		if not bool(npc_e.get("talking", false)):
 			var cit_changed: bool = int(npc_e.get("bound_cit_idx", -1)) != cit_i
 			npc_e["bound_cit_idx"] = cit_i
 			npc_e["world_pos"] = c["pos"] as Vector3
 			npc_e["yaw"] = float(c["yaw"])
 			npc_e["moving"] = bool(c["moving"])
+			npc_e["climbs"] = ways.climbs(on_way, c["pos"] as Vector3) if on_way != null else {}
 			npc_e["idle_clip"] = _clip_for_citizen_activity(c)
 			npc_e["on_ground"] = str(npc_e["idle_clip"]) in GROUND_SITS
 			# a carrier of a crate walks as one carrying a heavy load, hands on the crate's handholds

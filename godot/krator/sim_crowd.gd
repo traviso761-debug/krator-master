@@ -73,6 +73,8 @@ var _far_poses := {}                        # "body|clip|phase" (a child's body:
 ## that), and "ground_up", the ground's way up there, if it slopes. It sits down on it, and gets up again as "on_ground" goes
 ## or it moves, in DOWN_S seconds (KCharFigure.sit_down); without the flag a sitting clip has it a chair's height over it
 const DOWN_S := 0.9
+## external pool, for one who walks on a stair or a slope: its host sets the entry's "climbs" each frame (what is under it:
+## KCharFigure.climbs; {} on the level), its "world_pos" on the stair's own line, and "exact_y"
 ## external pool, opt-in per town (off: Skywatch's, Oidong's and every other crowd unchanged): a host that sets this puts
 ## a held prop's id in an entry's "carry" ("" for empty hands) each frame, and the crowd puts that prop in the hand its
 ## props.json record names (the left by default) while it is set, and gives the figure back its own hold when it is cleared
@@ -256,6 +258,12 @@ func step_external_pool(dt: float, cam_pos: Vector3, bound_slots: Dictionary) ->
 		var cam_dist: float = pos_ref.distance_to(cam_pos)
 		var is_prio: bool = bool(e.get("priority", false))
 		var low: bool = bool(e.get("on_ground", false)) and not is_talking and not bool(e["moving"]) and fig is KCharFigure
+		if fig is KCharFigure:
+			# (the stair or slope a town says it walks on, e["climbs"]; one who has stopped there stands on its tread)
+			var climbs: Dictionary = e.get("climbs", {})
+			(fig as KCharFigure).climbs = climbs if bool(e["moving"]) or not climbs.has("up") else climbs.merged({"up": 0}, true)
+			if not climbs.is_empty():
+				_far_unshare(e)                 # (its steps there are its own, however far off it is: _far_pose)
 		var want_clip: String = String(TALK_STEP_CLIPS[posmod(int(e.get("talk_step_idx", 0)), TALK_STEP_CLIPS.size())]) if is_talking else (String(e.get("move_clip", "walk")) if bool(e["moving"]) else String(e["idle_clip"]))
 		if cam_dist >= (maxf(115.0, cull_dist) if is_prio else cull_dist) and not is_talking:
 			if String(e["playing_clip"]) != want_clip or bool(e.get("low", false)) != low:
@@ -1569,7 +1577,7 @@ func _far_pose(e: Dictionary, fig: Variant, clip: String, low := false) -> Dicti
 	if far == null:
 		return {}
 	var base_n: int = (fig.skel["joints"] as Array).size()
-	if int(far.get_meta("max_bone", 1 << 20)) >= base_n or fig.held["R"] != null or fig.held["L"] != null:
+	if int(far.get_meta("max_bone", 1 << 20)) >= base_n or fig.held["R"] != null or fig.held["L"] != null or not fig.climbs.is_empty():
 		return {}
 	var key := "%s|%s%s|%d" % [String(fig.body) + ("~y%d" % fig.crowd_year if fig.crowd_year > 0 else ""), clip, "~low" if low else "", posmod(int(e["seed"]), FAR_PHASES)]
 	if _far_poses.has(key):

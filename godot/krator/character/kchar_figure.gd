@@ -892,6 +892,7 @@ func apply(rec: Dictionary) -> void:
 		_lie.clip = ""
 	if _sits != null:                    # (and how it sits)
 		_sits = _sits.again()
+	_climb = null                        # (and climbs)
 	_goes = {}
 	_face_off.clear()
 	_jaw_set = false
@@ -2129,6 +2130,37 @@ func lean_on(up: Vector3, some := 1.0) -> void:
 	skeleton.basis = Basis(q).scaled(Vector3.ONE * size)
 
 
+# ---- a stair or a slope under one who walks (krator/sim_crowd.gd: a town's people; Godot only, off unless a game asks): its
+# feet go on the treads (kchar_climb.gd)
+const KCharClimb := preload("res://krator/character/kchar_climb.gd")
+var _climb: KCharClimb = null
+## what its node is on, set by its host before each step ({}: the level). A stair, as seen up it, in metres: {at: how far past
+## its foot the node is, y: how high over it, deep, high: a tread's, treads: how many, heads: the yaw of the way up it, up: 1 it
+## goes up, -1 down, 0 it stands there or goes across, ends: {n: how high over its foot tread n is, where that is not
+## (n + 0.5) * high; -1 the ground before it, `treads` the landing past it}}: the node goes by the line through the treads'
+## middles. A landing may reach out over the stair: edge: where it begins, metres past the stair's foot, mids: {n: how far past
+## its middle a foot goes on a tread some of which is under it}. Or a slope: {slope: its rise over its run, heads: the yaw of the
+## way that goes so}
+var climbs := {}
+
+
+## how much further the clip goes in a step
+func _pace(dt: float) -> float:
+	if _climb == null:
+		if climbs.is_empty():
+			return dt * cadence
+		_climb = KCharClimb.new()
+	return _climb.pace(self, dt)
+
+
+func _climb_on(dt: float) -> void:
+	if _climb == null:
+		return
+	_climb.put(self, dt)
+	if climbs.is_empty() and _climb.over():
+		_climb = null
+
+
 # There is no clip of one who sits down on the ground or gets up from it, and in a cross-fade each joint goes the short way
 # from the one clip's turn to the other's: a foot went 20 cm through the ground. So the pose it was in goes over into the
 # clip's: the hips and the feet straight there, the legs bent between them; and all of it from where its node was to where
@@ -2246,6 +2278,7 @@ func _after_clip(dt: float) -> void:
 		skeleton.set_bone_pose_rotation(b, skeleton.get_bone_pose_rotation(b).slerp(as_it_lies[b], down))
 	_hold_seat()
 	_sit(dt)
+	_climb_on(maxf(0.0, dt))
 	_toes_flat()
 	_grip()
 	_blade_clear(dt)
@@ -3432,9 +3465,9 @@ func _hands_on(dt: float) -> void:
 
 
 ## the trunk comes round to the hands: where a hold is farther from its shoulder than the arm is long (a clip that walks
-## leaning back, its shoulders up, with the hold at the hips), the lowest joint of the spine turns, about the axis that
-## swings that shoulder toward its hold, until the arm reaches with a little bend left in the elbow, or by HANDS_LEAN_MAX
-## at most. Nothing where both arms reach as the clip has them.
+## leaning back, its shoulders up, with the hold at the hips), the lowest joint of the spine turns, as little as will do for
+## both hands at once (a load they both hold bends it over that, not to the one side and then to the other), until the arms
+## reach with a little bend left in the elbow, or by HANDS_LEAN_MAX at most. Nothing where both arms reach as the clip has them.
 const HANDS_LEAN_MAX := 0.7
 const HANDS_REACH := 0.985
 
@@ -3445,9 +3478,9 @@ func _hands_lean(to_skel: Transform3D) -> void:
 		return
 	var total := 0.0
 	for _it in range(6):
-		var worst := 0.0
-		var s_w := Vector3.ZERO
-		var t_w := Vector3.ZERO
+		var P := _gp(sp).origin
+		var short := PackedFloat32Array()        # how much too far each shoulder is from its hold
+		var by := PackedVector3Array()           # and what a turn of the trunk adds to that, about each axis
 		for side in ["R", "L"]:
 			if not skel["hands"].has(side) or not skel["hands"][side].has("arm") or not _hands_at.has(side):
 				continue
@@ -3458,28 +3491,31 @@ func _hands_lean(to_skel: Transform3D) -> void:
 			var S := _gp(int(arm[0])).origin
 			var E := _gp(int(arm[1])).origin
 			var reach := (S.distance_to(E) + E.distance_to(_gp(int(arm[2])).origin)) * HANDS_REACH
-			var target: Vector3 = to_skel * (_hands_at[side] as Vector3)
-			var short := (S.distance_to(target) - reach) * w
-			if short > worst:
-				worst = short
-				s_w = S
-				t_w = target
-		if worst <= 0.002:
+			var from: Vector3 = S - to_skel * (_hands_at[side] as Vector3)
+			short.append((from.length() - reach) * w)
+			by.append((S - P).cross(from.normalized()))
+		var worst := -1
+		for i in short.size():
+			if short[i] > 0.002 and (worst < 0 or short[i] > short[worst]):
+				worst = i
+		if worst < 0:
 			break
-		var P := _gp(sp).origin
-		var a := s_w - P
-		var axis := a.cross(t_w - P)
-		if axis.length_squared() < 1e-10:
-			break
-		axis = axis.normalized()
-		# how much nearer its hold a small turn brings the shoulder: the part of its swing that lies along the way to the hold
-		var gain := axis.cross(a).dot((t_w - s_w).normalized())
-		if gain < 0.02:
-			break
-		var ang := minf(worst / gain, HANDS_LEAN_MAX - total)
+		# the least turn that brings the worse one near enough; or, where that leaves the other too far, both
+		var g := by[worst]
+		var gg := g.length_squared() + 1e-3
+		var turn := g * (-short[worst] / gg)
+		if short.size() == 2:
+			var h := by[1 - worst]
+			var left := short[1 - worst] + h.dot(turn)
+			if left > 0.002:
+				var hh := h.length_squared() + 1e-3
+				var gh := g.dot(h)
+				var k := (short[1 - worst] * gg - short[worst] * gh) / maxf(1e-6, hh * gg - gh * gh)
+				turn = g * (-(short[worst] - k * gh) / gg) - h * k
+		var ang := minf(turn.length(), HANDS_LEAN_MAX - total)
 		if ang <= 1e-4:
 			break
-		_turn(sp, Quaternion(axis, ang))
+		_turn(sp, Quaternion(turn.normalized(), ang))
 		total += ang
 
 
@@ -7717,7 +7753,7 @@ func _process(dt: float) -> void:
 	skeleton.set_bone_pose_position(_hips, KChar._v(skel["joints"][_hips]["t"]))
 	var c0 := _clip
 	var t0 := player.current_animation_position if player.is_playing() else -1.0
-	player.advance(0.0 if out_cold else dt * cadence)
+	player.advance(0.0 if out_cold else _pace(dt))
 	if t0 >= 0.0:
 		_contacts(c0, t0, player.current_animation_position if player.is_playing() else player.get_animation(c0).length)
 	_pose_fade += dt * cadence
@@ -8367,7 +8403,7 @@ func step_crowd_lod(dt: float, near_ik: bool = true) -> void:
 		_unshift()
 	skeleton.set_bone_pose_position(_hips, KChar._v(skel["joints"][_hips]["t"]))
 	var ran := player.is_playing()
-	player.advance(0.0 if out_cold else dt * cadence)
+	player.advance(0.0 if out_cold else _pace(dt))
 	_pose_fade += dt * cadence
 	# (the morph moves the hips the clip has set, in the step a clip ends too: a child stood a grown one's height for it)
 	skeleton.set_bone_pose_position(_hips, _hips_clip() + morph["d"][_hips])
@@ -8379,6 +8415,7 @@ func step_crowd_lod(dt: float, near_ik: bool = true) -> void:
 	if _lie != null:
 		_lie.bring_own(self, _let, false)
 	_sit_own(false)
+	_climb_on(dt)
 	if near_ik and _clip != "":          # (in that step too: the hands left an axe by half a metre for it)
 		_grip()
 		if held["R"] != null or held["L"] != null:

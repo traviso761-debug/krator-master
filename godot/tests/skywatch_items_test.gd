@@ -467,7 +467,9 @@ func _shown(from: Vector3, seconds: float) -> void:
 func _goes(e: Dictionary, from: Vector3, t: float, seconds: float) -> Vector2:
 	var out := Vector2.ZERO
 	var was := PackedVector3Array()
+	var clock: float = sim.get("sim_minute")
 	for k in roundi(seconds / TICK):
+		sim.set("sim_minute", t + (k + 1) * TICK / 60.0)     # (one who walks is drawn where it is by then, each frame)
 		if k % 3 == 0:
 			sim.call("_evaluate_all_poses", t + (k + 1) * TICK / 60.0)
 		_shown(from, TICK)
@@ -480,6 +482,7 @@ func _goes(e: Dictionary, from: Vector3, t: float, seconds: float) -> Vector2:
 		was = now
 		var h := _over(e, ["Hips"]).x
 		out.y += 1.0 if h > SEAT.y + 0.05 and h < STANDS else 0.0
+	sim.set("sim_minute", clock)
 	return out
 
 
