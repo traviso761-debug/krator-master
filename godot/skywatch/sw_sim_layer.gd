@@ -126,8 +126,8 @@ const TEAM_GOODS: Array[String] = ["bronze_ingots", "precision_parts", "lens_bla
 const TEAM_CRATE_GLB := "res://data/props/trade/container_slatted_crate.glb"
 const TEAM_CRATE_TARE_KG := 14.0
 const TEAM_LOAD_SHARE := 0.55              # of what the two can lift: they have a stair to climb with it
-const TEAM_STAND_OFF := 0.30               # how far from the crate's end each stands
-const TEAM_GRIP_H := 0.92                  # how high its handholds ride: hip height
+const TEAM_STAND_OFF := [0.38, 0.30]       # how far from the crate's end the mate stands, with it before her, and the lead, with it behind her
+const TEAM_GRIP_H := 1.02                  # how high its handholds ride: at the waist, where her arms reach them
 const TEAM_LIFT_MIN := 0.05                # sim minutes the two stand with their hands on it as it comes up
 ## the porters' dock, where they wait when there is nothing to carry, and how long a cart stands to be unloaded
 const DOCK := "sw_mesa_cliff_vault"
@@ -2528,7 +2528,7 @@ func _end_team(lead: Dictionary) -> void:
 	lead["team_mate"] = -1
 
 
-## a team's crate drawn where it is: between its carriers at hip height while they walk, set down beside the lead when
+## a team's crate drawn where it is: between its carriers at the waist while they walk, set down beside the lead when
 ## they stand; hidden far from the viewer
 func _update_team_crates(viewer_pos: Vector3, dt: float) -> void:
 	for th_v: Variant in team_hauls:
@@ -2591,9 +2591,10 @@ func _team_hands(c: Dictionary, npc_e: Dictionary) -> void:
 			var fwd: Vector3 = tp["fwd"]
 			var left: Vector3 = tp["left"]
 			var gw: float = minf(float(tp["wid"]), 0.24)
-			# the lead holds the front end (behind her), the mate the rear end (before her); the wrists a little short
+			# the lead holds the front end (behind her, where her arms hang back to it), the mate the rear end (before her); the wrists a little short
 			var end_s: float = 1.0 if role == "lead" else -1.0
-			var at: Vector3 = (tp["center"] as Vector3) + fwd * (end_s * (float(tp["len"]) - 0.02 + 0.07)) + Vector3(0.0, float(tp["grip_y"]), 0.0)
+			var hold_y: float = float(tp["grip_y"]) - (maxf(TEAM_GRIP_H - kf.holds_behind(), 0.0) if role == "lead" else 0.0)
+			var at: Vector3 = (tp["center"] as Vector3) + fwd * (end_s * (float(tp["len"]) - 0.02 + 0.07)) + Vector3(0.0, hold_y, 0.0)
 			goals = {"L": at + left * gw, "R": at - left * gw}
 	if not goals.is_empty():
 		kf.hands_on = goals
@@ -2615,7 +2616,7 @@ func _team_pose(th: Dictionary) -> Dictionary:
 	var lp: Vector3 = la["pos"]
 	var grip_y: float = minf(half.y * 2.0, 0.78) * 0.86
 	var carried: bool = bool(th.get("carried", false))
-	var base: Vector3 = lp - fwd * (len_h + TEAM_STAND_OFF)
+	var base: Vector3 = lp - fwd * (len_h + TEAM_STAND_OFF[1])
 	base.y = (lp.y + float((ma["pos"] as Vector3).y)) * 0.5 + clampf(TEAM_GRIP_H - grip_y, 0.05, 0.6) * smoothstep(0.0, 1.0, float(th.get("up", 0.0)))
 	return {"center": base, "yaw": yw + (PI * 0.5 if long_x else 0.0), "carried": carried, "fwd": fwd, "left": left, "len": len_h, "wid": wid_h, "grip_y": grip_y}
 
@@ -4775,6 +4776,7 @@ func tick_frame(dt: float, sky_day: float, sky_hour: float, clock_rate: float, v
 		step_minutes(d_min)
 	else:
 		_accum_min += d_min
+		_carry_on(d_min)
 	var u1: int = Time.get_ticks_usec()
 	_law_step(viewer_pos)
 	var u2: int = Time.get_ticks_usec()
@@ -7772,8 +7774,6 @@ func _evaluate_all_poses(motion_min: float) -> void:
 		var t1: float = float(c["travel_end_min"])
 		var pts: Array = c["path_pts"] as Array
 		if motion_min < t1 and pts.size() >= 2 and t1 > t0 + 1e-4:
-			var u: float = clampf((motion_min - t0) / (t1 - t0), 0.0, 1.0)
-			var smp: Dictionary = _sample_polyline_pose(pts, c["path_snaps"] as Array, c["path_cum"] as PackedFloat32Array, float(c["path_total_m"]), u)
 			var lane_off: float = (float(ci % 5) - 2.0) * 0.30
 			# Phase C: Side-by-side `0.75 m` walking pairs when kin/friends walk toward the same venue!
 			for td_w: Dictionary in (c["ties"] as Array):
@@ -7783,11 +7783,8 @@ func _evaluate_all_poses(motion_min: float) -> void:
 					if bool(cw["moving"]) and str(cw["place_id"]) == str(c["place_id"]):
 						lane_off = -0.38 if ci < nb_w else 0.38
 						break
-			var yw: float = float(smp["yaw"])
-			var side_v := Vector3(cos(yw) * lane_off, 0.0, -sin(yw) * lane_off)
-			c["pos"] = (smp["pos"] as Vector3) + side_v
-			c["yaw"] = yw
-			c["moving"] = motion_min >= t0 - 1e-4          # (not yet set off: standing where the walk begins)
+			c["lane_off"] = lane_off
+			_walk_on(c, motion_min)
 			c["hidden"] = false
 			outdoor_cnt += 1
 		else:
@@ -7921,9 +7918,75 @@ func _evaluate_all_poses(motion_min: float) -> void:
 			if not paired_set.has(int(ci_u_v)):
 				citizens[int(ci_u_v)].erase("dyad")
 
-	# two porters with a crate. First the mate walks to the crate's rear end while the lead stands by it and the crate
-	# stays on the ground; then the two lift it; then they walk, the mate the crate's length behind the lead (the front
-	# end) and facing the way they go; where they stop it is set down between them.
+	_evaluate_team_poses(motion_min)
+
+	metrics["active_outdoor"] = outdoor_cnt
+
+	_evaluate_vehicle_poses(motion_min)
+	_evaluate_visitor_poses(motion_min)
+
+
+## one on his way, put where he is by now: along his path, in the lane he was given beside it (`lane_off`)
+func _walk_on(c: Dictionary, motion_min: float) -> void:
+	var t0: float = float(c["travel_start_min"])
+	var u: float = clampf((motion_min - t0) / (float(c["travel_end_min"]) - t0), 0.0, 1.0)
+	var smp: Dictionary = _sample_polyline_pose(c["path_pts"] as Array, c["path_snaps"] as Array, c["path_cum"] as PackedFloat32Array, float(c["path_total_m"]), u)
+	var yw: float = float(smp["yaw"])
+	var lane_off: float = float(c["lane_off"])
+	c["pos"] = (smp["pos"] as Vector3) + Vector3(cos(yw) * lane_off, 0.0, -sin(yw) * lane_off)
+	c["yaw"] = yw
+	c["moving"] = motion_min >= t0 - 1e-4          # (not yet set off: standing where the walk begins)
+
+
+## the whole town's poses cost milliseconds, so they are worked out ten times a second (_evaluate_all_poses). In the frames between,
+## whoever is drawn and on the way goes on along it: nobody walks smoothly who is moved in hops. The walkers and the crate pairs go to
+## where they are by now, the carts and wagons `by_min` minutes farther the way they head
+func _carry_on(by_min: float) -> void:
+	var now: float = sim_minute + _accum_min
+	for ci_v: Variant in _citizen_to_slot:
+		var c: Dictionary = citizens[int(ci_v)]
+		if c.has("lane_off") and now < float(c["travel_end_min"]) and (c["path_pts"] as Array).size() >= 2 and not bool(c["hidden"]):
+			_walk_on(c, now)
+	_evaluate_team_poses(now)
+	for ct: Dictionary in carts:
+		if bool(ct["moving"]):
+			_roll_on(ct, by_min)
+	for cv: Dictionary in caravans:
+		if bool(cv["visible"]) and bool(cv["moving"]):
+			for wd: Dictionary in (cv["wagon_poses"] as Array):
+				_roll_on(wd, by_min)
+	_evaluate_visitor_poses(now)
+
+
+func _roll_on(part: Dictionary, by_min: float) -> void:
+	var yw: float = float(part["yaw"])
+	var p: Vector3 = (part["pos"] as Vector3) + Vector3(sin(yw), 0.0, cos(yw)) * (float(part.get("goes", 0.0)) * by_min)
+	p.y = _snap_vehicle_ground_y(p)
+	part["pos"] = p
+
+
+## how fast each part of a vehicle `goes`, metres a minute the way it heads, until its next pose: as fast as it has come since its last
+## one, so that a cart held up behind another stands, and never faster than it takes its way
+func _clock_vehicle(veh: Dictionary, parts: Array, motion_min: float) -> void:
+	var was: Array = veh.get("posed", [])          # [when, where each part was]
+	var at := PackedVector3Array()
+	for part: Dictionary in parts:
+		at.append(part["pos"] as Vector3)
+	veh["posed"] = [motion_min, at]
+	if not bool(veh["moving"]):
+		return
+	var since: float = motion_min - float(was[0]) if not was.is_empty() else 0.0
+	var most: float = float(veh["path_total_m"]) / maxf(1e-4, float(veh.get("arrive_min", veh["travel_end_min"])) - float(veh["travel_start_min"]))
+	for k: int in range(parts.size()):
+		var part: Dictionary = parts[k]
+		var yw: float = float(part["yaw"])
+		part["goes"] = clampf((at[k] - (was[1] as PackedVector3Array)[k]).dot(Vector3(sin(yw), 0.0, cos(yw))) / since, 0.0, most) if since > 1e-5 and k < (was[1] as PackedVector3Array).size() else 0.0
+
+
+# two porters with a crate. First the mate walks to the crate's rear end while the lead stands by it and the crate
+# stays on the ground; then the two lift it; then they walk, the mate the crate's length behind the lead (the front
+# end) and facing the way they go; where they stop it is set down between them.
+func _evaluate_team_poses(motion_min: float) -> void:
 	for th_v: Variant in team_hauls:
 		var th: Dictionary = th_v
 		var la: Dictionary = citizens[int(th["lead"])]
@@ -7938,7 +8001,7 @@ func _evaluate_all_poses(motion_min: float) -> void:
 			th["synced"] = true
 		var tp: Dictionary = _team_pose(th)
 		var lp_t: Vector3 = la["pos"]
-		var rear: Vector3 = lp_t - (tp["fwd"] as Vector3) * ((float(tp["len"]) + TEAM_STAND_OFF) * 2.0)
+		var rear: Vector3 = lp_t - (tp["fwd"] as Vector3) * (float(tp["len"]) * 2.0 + TEAM_STAND_OFF[0] + TEAM_STAND_OFF[1])
 		var hands_on_at: float = float(th["depart"]) - TEAM_LIFT_MIN
 		ma["hidden"] = bool(la["hidden"])
 		if motion_min < hands_on_at:
@@ -7956,8 +8019,8 @@ func _evaluate_all_poses(motion_min: float) -> void:
 			# up it comes while they stand with their hands on it; it is carried while they walk; set down where they stop
 			th["carried"] = bool(la["moving"]) or motion_min < float(th["depart"]) + 0.02
 
-	metrics["active_outdoor"] = outdoor_cnt
 
+func _evaluate_vehicle_poses(motion_min: float) -> void:
 	# 1. A cart is on its way (in its lane on the road, on the way itself into and out of its bay), or in its bay
 	for ki: int in range(carts.size()):
 		var ct: Dictionary = carts[ki]
@@ -8045,7 +8108,10 @@ func _evaluate_all_poses(motion_min: float) -> void:
 
 	# 3. Enforce strict longitudinal headway & lateral clearance (`>= 6.0 m`) across all carts & caravan wagons
 	_resolve_vehicle_headway()
-	_evaluate_visitor_poses(motion_min)
+	for ct: Dictionary in carts:
+		_clock_vehicle(ct, [ct], motion_min)
+	for cv: Dictionary in caravans:
+		_clock_vehicle(cv, cv["wagon_poses"] as Array, motion_min)
 
 
 ## two citizens in conversation, at their pair's spots, facing each other, taking turns to speak
@@ -9417,9 +9483,11 @@ func _step_caravaneer_actor(ce: Dictionary, pos_w: Vector3, yaw_r: float, is_mv:
 	if actor == null:
 		return false
 	var cam_dist: float = pos_w.distance_to(viewer_pos)
-	actor.position = pos_w
 	actor.rotation.y = yaw_r
+	KratorSimCrowdScript.move_person(ce, pos_w)
+	ce["moving"] = is_mv
 	if cam_dist >= 108.0:
+		ce.erase("way")
 		actor.visible = false
 		return false
 	var fig: Variant = ce.get("fig", null)
@@ -9431,12 +9499,9 @@ func _step_caravaneer_actor(ce: Dictionary, pos_w: Vector3, yaw_r: float, is_mv:
 	actor.visible = true
 	if fig.has_method("set_shadow_casting"):
 		fig.set_shadow_casting(cam_dist <= 30.0)
-	var want_clip: String = move_clip_s if is_mv else idle_clip_s
+	var want_clip: String = KratorSimCrowdScript.gait_of(ce, move_clip_s if is_mv else idle_clip_s)
 	var clamped_dt: float = clampf(dt, 0.0, 0.1)
-	if str(ce["playing_clip"]) != want_clip:
-		var resolved: String = KratorSimCrowdScript._resolve_anim(fig, want_clip)
-		fig.play(resolved)
-		ce["playing_clip"] = want_clip
+	if str(ce["playing_clip"]) != want_clip and not KratorSimCrowdScript.change_clip(ce, want_clip):
 		var init_dt: float = 0.05 + fmod(float(ce["seed"]) * 0.037, 0.30)
 		if cam_dist < 7.5:
 			fig.cloth = true
@@ -9448,18 +9513,18 @@ func _step_caravaneer_actor(ce: Dictionary, pos_w: Vector3, yaw_r: float, is_mv:
 		return true
 	if cam_dist < 7.5:
 		fig.cloth = true
-		fig._process(clamped_dt * float(ce["cadence_jitter"]))
+		KratorSimCrowdScript.step_person(ce, clamped_dt, true)
 	elif cam_dist < 18.0:
 		fig.cloth = false
-		fig.step_crowd_lod(clamped_dt * float(ce["cadence_jitter"]), true)
+		KratorSimCrowdScript.step_person(ce, clamped_dt, false)
 	elif cam_dist < 38.0:
 		fig.cloth = false
-		fig.step_crowd_lod(clamped_dt * float(ce["cadence_jitter"]), false)
+		KratorSimCrowdScript.step_person(ce, clamped_dt, false, false)
 	else:
 		fig.cloth = false
 		var acc: float = float(ce["pose_acc"]) + clamped_dt
 		if acc >= 0.14:
-			fig.step_crowd_lod(acc * float(ce["cadence_jitter"]), false)
+			KratorSimCrowdScript.step_person(ce, acc, false, false)
 			acc = 0.0
 		ce["pose_acc"] = acc
 	return true

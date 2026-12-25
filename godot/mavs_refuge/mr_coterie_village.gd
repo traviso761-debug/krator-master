@@ -286,6 +286,7 @@ func _build_orchards_and_farms(op: Vector3, oh: Vector2, interiors_root: Node3D)
 			var ty: float = layout.terrain_h(tx, tz)
 			var th: float = 4.6 + 0.7 * fposmod(float(r_i * 7 + c_i * 3), 3.0) * 0.4
 			_add_box(st_trunk, Vector3(tx, ty + th * 0.45, tz), Basis(Vector3.UP, float(c_i) * 0.5), Vector3(0.42, th, 0.42))
+			interiors.places.block(Vector3(tx, ty, tz), float(c_i) * 0.5, Vector3(0.42, th, 0.42))
 			for br_k: int in range(3):
 				var ba: float = float(br_k) * TAU / 3.0 + float(c_i) * 0.7
 				var bp := Vector3(tx + cos(ba) * 1.15, ty + th + 0.35 + float(br_k % 2) * 0.35, tz + sin(ba) * 1.15)
@@ -303,6 +304,7 @@ func _build_orchards_and_farms(op: Vector3, oh: Vector2, interiors_root: Node3D)
 			var by: float = layout.terrain_h(bx, bz)
 			_add_box(st_bed, Vector3(bx, by + 0.24, bz), Basis.IDENTITY, Vector3(4.2, 0.48, 6.8))
 			_add_box(st_crop, Vector3(bx, by + 0.72, bz), Basis.IDENTITY, Vector3(3.6, 0.56, 6.2))
+			interiors.places.block(Vector3(bx, by, bz), 0.0, Vector3(4.2, 1.0, 6.8))
 			bed_cnt += 1
 
 	var mt := MeshInstance3D.new(); mt.mesh = st_trunk.commit(); mt.material_override = mat_lib.get_mat("bark_mahogany"); orch_root.add_child(mt)
@@ -355,6 +357,7 @@ func _build_quays_and_watercraft(interiors_root: Node3D) -> void:
 		for bi: int in range(-2, 3):
 			var bx_p: float = qp.x + float(bi) * (qsz.x * 0.21)
 			_add_box(st_post, Vector3(bx_p, wy - 0.4, pier_z + qsz.y * 0.44), Basis.IDENTITY, Vector3(0.42, 4.4, 0.42))
+			interiors.places.block(Vector3(bx_p, wy, pier_z + qsz.y * 0.44), 0.0, Vector3(0.42, 1.8, 0.42))
 
 	# Timber Cargo Derrick Crane & Fish-Drying Hurdles on Coterie Quay
 	var cq_top: float = wy + 1.35
@@ -427,4 +430,4 @@ func step_village(dt: float, viewer_pos: Vector3, sun_alt_rad: float, lighting_o
 
 
 func _build_lot_colliders(city: KratorMultikitCity, lots: Array, parent_node: Node3D) -> void:
-	MavsRefugeArchBuilder._build_kit_lot_colliders(city, lots, parent_node)
+	MavsRefugeArchBuilder._build_kit_lot_colliders(city, lots, parent_node, interiors.places)

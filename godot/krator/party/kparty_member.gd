@@ -4,6 +4,7 @@ extends Node3D
 ## any ground, and a small arrow over its head). KParty owns and steps its members.
 
 const PlayerAvatar := preload("res://krator/player_avatar.gd")
+const KCharStride := preload("res://krator/character/kchar_stride.gd")
 const KInventory := preload("res://krator/items/kinventory.gd")
 const KItems := preload("res://krator/items/kitems.gd")
 
@@ -53,6 +54,9 @@ var _ring: MeshInstance3D
 var _arrow: Sprite3D
 var _idle := "idle"
 var _once_t := 0.0
+var _legs: KCharStride = null               # which clip her legs take at the speed she goes at, and how fast, so her feet hold the ground
+var _legs_at := Vector3.ZERO                 # where she was when they were last stepped,
+var _went := 0.0                             # and how fast she went then
 
 
 func setup(p_preset: Dictionary, p_ground: Callable) -> void:
@@ -244,9 +248,18 @@ func step(dt: float, manual_vel: Vector3 = Vector3.ZERO) -> void:
 		redress()
 	if pose_by.is_valid() and bool(pose_by.call(self, vel, dt)):
 		return
+	if _legs == null or _legs.fig != fig:
+		_legs = KCharStride.new(fig)
 	var want := _idle
-	var scale_t := 1.0
-	var spd := vel.length() if not slaved else (1.2 if moving else 0.0)
+	var rate := 1.0
+	var spd := vel.length()
+	if slaved and moving and dt > 0.0:           # (as fast as the haul has taken her along)
+		spd = Vector2(position.x - _legs_at.x, position.z - _legs_at.z).length() / dt
+	_legs_at = position
+	var went := _went
+	_went = spd
+	if moving and spd < 0.5 * went:              # (a point of her path passed: in that frame she goes no farther than it, but her legs go on)
+		spd = went
 	if mount != null and fig.player.has_animation("sit"):
 		want = "sit"                          # (in the saddle, going or standing: the beast's legs do the walking)
 	elif _once_t > 0.0:
@@ -255,19 +268,21 @@ func step(dt: float, manual_vel: Vector3 = Vector3.ZERO) -> void:
 	elif moving:
 		if pull_clip and fig.player.has_animation("pull_handcart"):
 			want = "pull_handcart"
-			scale_t = clampf(spd / 1.3, 0.5, 1.4)
+			rate = _legs.rate(want, spd)
 		elif carry_clip and carry_walk != "" and fig.player.has_animation(carry_walk):
 			want = carry_walk
-			scale_t = clampf(spd / 1.5, 0.5, 1.4)
+			rate = _legs.rate(want, spd)
 		elif carry_clip and fig.player.has_animation("walk_carry"):
-			want = "walk_carry"
-			scale_t = clampf(spd / 1.3, 0.6, 1.4)
-		elif spd > 3.2 and fig.player.has_animation("run"):
-			want = "run"
-			scale_t = clampf(spd / 4.4, 0.7, 1.4)
+			var laden := _legs.gait("walk_carry", spd)   # (a shuffle under it, or a walk, by how fast it goes)
+			want = laden[0]
+			rate = laden[1]
+		elif sneaking and fig.player.has_animation("crouch_walk"):
+			want = "crouch_walk"
+			rate = _legs.rate(want, spd)
 		else:
-			want = "crouch_walk" if sneaking and fig.player.has_animation("crouch_walk") else "walk"
-			scale_t = clampf(spd / 1.7, 0.45, 1.6)
+			var gait_now := _legs.pace(spd)
+			want = gait_now[0]
+			rate = gait_now[1]
 	elif is_talking():
 		if fig.player.has_animation("ual_talk"):
 			want = "ual_talk"
@@ -276,10 +291,10 @@ func step(dt: float, manual_vel: Vector3 = Vector3.ZERO) -> void:
 	if not fig.player.has_animation(want):
 		want = "idle"
 	if fig._clip != want:
-		fig.play(want)
-	# a hitch's long frame is clamped for the cloth's sake; a figure with its cloth still (es_heroes.gd's far heroes, stepped
-	# every few frames with the time gathered) plays its whole time, or its feet slide under a body moved the full step
-	fig._process(clampf(dt, 0.0, 0.05 if fig.cloth else 0.25) * scale_t)
+		_legs.change(want)
+	# (a hitch's long frame is cut short for the cloth's sake, not for the legs; nor are they for es_heroes.gd's far heroes,
+	# stepped every few frames with the time gathered: a foot would slide under a body moved the full step)
+	_legs.step(dt, rate)
 
 
 ## speak a line with timed visemes & lip closures (KCharFigure.say), shutting when the sentence finishes

@@ -446,9 +446,18 @@ func river_dist(x: float, z: float) -> float:
 	return rv.x - river_half_at(rv.y)
 
 
+## how high water stands at a place: -INF away from the river (its banks have risen over its level 20 m from its bed)
 func water_height_at(x: float, z: float) -> float:
 	var rv: Vector2 = river_near(x, z)
-	return river_level(rv.y)
+	return river_level(rv.y) if rv.x < river_half_at(rv.y) + 20.0 else -INF
+
+
+## the ground at the river quays, where people land and work: nothing grows there and no boulder lies there
+func at_quay(x: float, z: float, pad: float) -> bool:
+	for q: Variant in river_quays.values():
+		if q is Vector3 and absf(x - q.x) < 20.0 + pad and absf(z - q.z) < 12.0 + pad:
+			return true
+	return false
 
 
 # ---------------------------------------------------------------------------
@@ -2102,6 +2111,7 @@ func _build_nav_graph() -> void:
 	nav_nodes.clear()
 	nav_edges.clear()
 	nav_adj.clear()
+	var rostrum: Vector3 = public_council_auditorium["rostrum_pos"]
 
 	# 1. Platform rings, radial streets, lower galleries & stairs
 	for p: Dictionary in plats:
@@ -2127,7 +2137,9 @@ func _build_nav_graph() -> void:
 				var on_in: int = _ring_insert(p, inner_ring, ha, 0, y0, "street")
 				var mid_xz: Vector2 = plat_xz(p, (inner_r + outer_r) * 0.5, ha)
 				var mid_id: int = _nav_add(Vector3(mid_xz.x, y0, mid_xz.y), pid, 0, "street", ha)
-				_nav_edge(on_out, mid_id, "deck")
+				# (the council's rostrum stands in one of these streets: from that bridge one goes round it, along the promenade)
+				if Geometry3D.get_closest_point_to_segment(rostrum, nav_nodes[on_out]["pos"], nav_nodes[mid_id]["pos"]).distance_to(rostrum) > 6.0:
+					_nav_edge(on_out, mid_id, "deck")
 				_nav_edge(mid_id, on_in, "deck")
 				var hn_id: int = _nav_add(Vector3(float(h["x"]), float(h["y"]), float(h["z"])), pid, 0, "bridgehead", ha)
 				_nav_edge(hn_id, on_out, "deck")
@@ -2141,9 +2153,7 @@ func _build_nav_graph() -> void:
 				var bi: int = _ring_insert(p, inner_ring, ab, 0, y0, "street")
 				var bm_xz: Vector2 = plat_xz(p, (inner_r + outer_r) * 0.5, ab)
 				var bm: int = _nav_add(Vector3(bm_xz.x, y0, bm_xz.y), pid, 0, "street", ab)
-				_nav_edge(bo, bm, "deck")
-				_nav_edge(bm, bi, "deck")
-				b["deck_mid"] = bm
+				_nav_edge(bm, bi, "deck")                # (not on to the promenade: the opening over the stair down lies between them)
 				b["deck_outer"] = bo
 				b["corridor"] = {}
 
@@ -2173,7 +2183,6 @@ func _build_nav_graph() -> void:
 					var bot_id: int = _nav_add(Vector3(pb_xz.x, float(st["yBot"]), pb_xz.y), pid, k + 1, "stairfoot", float(st["angA"]))
 					_nav_edge(top_id, bot_id, "stair")
 					if k == 0:
-						_nav_edge(top_id, int(b["deck_mid"]), "deck")
 						_nav_edge(top_id, int(b["deck_outer"]), "deck")
 					else:
 						var gk_ring: Array[int] = (rings_by_lvl[k] as Dictionary)["outer"]

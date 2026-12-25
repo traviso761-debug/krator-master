@@ -24,6 +24,8 @@ extends Node3D
 const EYE_SHADER := preload("res://krator/character/kchar_eye.gdshader")
 const KCharNativeKits := preload("res://krator/character/kchar_native_kits.gd")
 const KCharExtraplanar := preload("res://krator/character/kchar_extraplanar.gd")
+const KCharTread := preload("res://krator/character/kchar_tread.gd")
+const KCharLaden := preload("res://krator/character/kchar_laden.gd")   # the walk of somebody with a load
 const SKIN_SHADER := preload("res://krator/character/kchar_skin.gdshader")
 const PATTERN_SHADER := preload("res://krator/character/kchar_pattern.gdshader")
 # a frog's pattern kinds (kit item pattern, record pattern; KP_KIND in 50-figure.js)
@@ -73,9 +75,11 @@ var looping := "idle"                    # the clip a play-once clip returns to
 var size := 1.0                          # kit.scale: a giant's whole figure (times rec.scale and a child's stature)
 var cadence := 1.0                       # how fast clips play: 1 / sqrt(size x hips_k)
 var hips_k := 1.0                        # a child's hip height over the adult's (KChar.youth): its clips' hips motion is scaled by it
+var legs_k := 1.0                        # its legs' length, hip to ankle, over the body's own: the same for the clips KCharTread has mended (hips_scale)
 var head_k := 1.0                        # a child's head over the adult's: the face's points and the mouth are sized by it
 var stride := 1.0                        # size x hips_k: a game moving a figure by a clip's root speed scales that by it
 var body_fix_off := false                # tools: the clip without _body_fix
+var gait: Node3D = null                  # krator/hero/hero_gait.gd, if it moves this figure: captured strides and feet that hold, over the clip's pose
 var four_arms := false                   # a mod gives it a second pair of arms (KChar.arms)
 var debug_mode := 0                      # 0=PBR, 1=RGB Layer Audit, 2=Normals, 3=ORM, 4=Edge Bevel/Crease
 var _debug_mats: Array = []
@@ -122,6 +126,7 @@ func load_body(data_dir: String, body_id: String) -> void:
 			for c in cj.get("clips", []):
 				cd_d[c["key"]] = c
 			clip_pack_data(dir, cd_d)
+			KCharLaden.records(cd_d)
 			afc_d = cj.get("faces", {})
 			fc_d = afc_d.get(kt_d.get("body", ""), afc_d.get("mpfb_male", {}))
 			lk_d = cj.get("look", {})
@@ -141,6 +146,7 @@ func load_body(data_dir: String, body_id: String) -> void:
 			for c in pc:
 				if pc[c].has(pk):
 					pclips[c] = pc[c][pk]
+			KCharLaden.records(pclips)
 		_body_meta_cache[meta_key] = {
 			"skel": sk_d, "kit": kt_d, "ibg": ibg, "props": pr_d,
 			"clip_data": cd_d, "faces": fc_d, "all_faces": afc_d, "look": lk_d,
@@ -172,31 +178,7 @@ func load_body(data_dir: String, body_id: String) -> void:
 	size = float(kit.get("scale", 1.0))
 	cadence = 1.0 / sqrt(size)
 	skeleton.scale = Vector3.ONE * size
-	var anim_key := "%s|%s|%d" % [dir, String(kit.get("anims", body)), J.size()]
-	if not _anim_lib_cache.has(anim_key):
-		var lib := AnimationLibrary.new()
-		var anims := _scene("%s/pieces/%s/anims.glb" % [dir, kit.get("anims", body)])
-		var src: AnimationPlayer = anims.find_child("AnimationPlayer", true, false)
-		if src:
-			for lib_name in src.get_animation_library_list():
-				var from := src.get_animation_library(lib_name)
-				for nm in from.get_animation_list():
-					lib.add_animation(nm, _retarget(from.get_animation(nm)))
-		anims.free()
-		# the body's clip packs (tools/make_mpfb.py clip-pack): a few clips more in files of their own, the private ones in a
-		# folder git ignores (a source whose licence keeps its files out of a public repo); a build without them plays without
-		for pp: String in clip_pack_paths(dir, String(kit.get("anims", body))):
-			var pack := _scene(pp)
-			var psrc: AnimationPlayer = pack.find_child("AnimationPlayer", true, false)
-			if psrc:
-				for lib_name in psrc.get_animation_library_list():
-					var pfrom := psrc.get_animation_library(lib_name)
-					for nm in pfrom.get_animation_list():
-						if not lib.has_animation(nm):
-							lib.add_animation(nm, _retarget(pfrom.get_animation(nm)))
-			pack.free()
-		_anim_lib_cache[anim_key] = lib
-	player.add_animation_library("", _anim_lib_cache[anim_key] as AnimationLibrary)
+	player.add_animation_library("", clip_library(bm["clip_data"]))
 	morph = bm["morph0"]
 	_low_setup()
 	props = bm["props"]
@@ -209,6 +191,40 @@ func load_body(data_dir: String, body_id: String) -> void:
 	posture_frame = bm["posture_frame"]
 	posture_clip_frames = bm["posture_clip_frames"]
 	posture_clips = bm["posture_clips"]
+
+
+## the clips of this figure's body, anims.glb's and its clip packs', each put right once as it is loaded: one library for every figure
+## on that body, a town's crowd (KratorSimCrowd) with them. Wants dir, body, kit, skel and skeleton; `data` is clips.json's clips by key
+func clip_library(data: Dictionary) -> AnimationLibrary:
+	var clips_of := String(kit.get("anims", body))
+	var anim_key := "%s|%s|%d" % [dir, clips_of, (skel["joints"] as Array).size()]
+	if _anim_lib_cache.has(anim_key):
+		return _anim_lib_cache[anim_key]
+	var lib := AnimationLibrary.new()
+	var once := {}
+	for c: Dictionary in skel.get("clips", []):
+		once[c["name"]] = c.get("loop", true) == false
+	# the body's clip packs (tools/make_mpfb.py clip-pack): a few clips more in files of their own, the private ones in a
+	# folder git ignores (a source whose licence keeps its files out of a public repo); a build without them plays without
+	var own := "%s/pieces/%s/anims.glb" % [dir, clips_of]
+	var files := PackedStringArray([own] if FileAccess.file_exists(own) else [])
+	files.append_array(clip_pack_paths(dir, clips_of))
+	for path: String in files:
+		var scene := _scene(path)
+		var src: AnimationPlayer = scene.find_child("AnimationPlayer", true, false)
+		if src:
+			for lib_name in src.get_animation_library_list():
+				var from := src.get_animation_library(lib_name)
+				for nm in from.get_animation_list():
+					if lib.has_animation(nm):
+						continue
+					var a := KCharTread.mend(nm, _low_heel(nm, _cut_hold(nm, _retarget(from.get_animation(nm)))), skeleton, data, lib)
+					a.loop_mode = Animation.LOOP_NONE if once.get(nm, false) else Animation.LOOP_LINEAR
+					lib.add_animation(nm, a)
+		scene.free()
+	KCharLaden.add(lib, skeleton)
+	_anim_lib_cache[anim_key] = lib
+	return lib
 
 
 ## the clip packs' own records (<dir>/clip-packs/*.json clips: fist, hold, contact and the rest, as clips.json's) added to
@@ -266,6 +282,67 @@ func _retarget(a: Animation) -> Animation:
 			continue
 		b.track_set_path(i, NodePath("Skeleton3D:" + bone))
 	return b
+
+
+# a loop whose last frame only repeats the one before (the run's) stands still that long in every stride, its feet sliding: it
+# ends there instead. Only for the clips that go somewhere
+func _cut_hold(nm: String, a: Animation) -> Animation:
+	var goes := false
+	for c: Dictionary in skel.get("clips", []):
+		if c["name"] == nm:
+			goes = c.get("loop", true) and c.has("root_speed") and absf(float(c["root_speed"][2])) > 0.5
+	if not goes:
+		return a
+	var ends := a.length
+	for i in a.get_track_count():
+		var n := a.track_get_key_count(i)
+		if a.track_get_type(i) != Animation.TYPE_ROTATION_3D or n < 4:
+			continue
+		if (a.track_get_key_value(i, n - 1) as Quaternion).angle_to(a.track_get_key_value(i, n - 2)) > 0.004:
+			return a
+		ends = minf(ends, a.track_get_key_time(i, n - 2))
+	a.length = ends
+	return a
+
+
+# the run threw its heels at its own seat (the knee bent 146 degrees, the shin 54 over level), and up through the tail of any
+# long coat. The captured runner (krator/hero/) bends the knee to 115 and brings the shin level: from HEEL_FROM on, in degrees
+# over level, the shin here rises ever more slowly too, to HEEL_TO at most. The leg that bears never comes so far up
+const HEEL_FROM := -25.0
+const HEEL_TO := 2.0
+func _low_heel(nm: String, a: Animation) -> Animation:
+	if nm != "run":
+		return a
+	for side: String in ["Left", "Right"]:
+		var shin := skeleton.find_bone(side + "Leg")
+		var own := a.find_track(NodePath("Skeleton3D:" + side + "Leg"), Animation.TYPE_ROTATION_3D)
+		if own < 0:
+			continue
+		var straight := skeleton.get_bone_rest(shin).basis.get_rotation_quaternion()
+		var down := skeleton.get_bone_rest(skeleton.find_bone(side + "Foot")).origin.normalized()
+		for k in a.track_get_key_count(own):
+			var t := a.track_get_key_time(own, k)
+			var thigh := Quaternion()
+			var b := skeleton.get_bone_parent(shin)
+			while b >= 0:
+				var tr := a.find_track(NodePath("Skeleton3D:" + skeleton.get_bone_name(b)), Animation.TYPE_ROTATION_3D)
+				thigh = (a.rotation_track_interpolate(tr, t) if tr >= 0 else skeleton.get_bone_rest(b).basis.get_rotation_quaternion()) * thigh
+				b = skeleton.get_bone_parent(b)
+			var q: Quaternion = a.track_get_key_value(own, k)
+			var over := rad_to_deg(asin(clampf((thigh * (q * down)).y, -1.0, 1.0)))
+			if over <= HEEL_FROM:
+				continue
+			var want := deg_to_rad(HEEL_FROM + (HEEL_TO - HEEL_FROM) * (1.0 - exp((HEEL_FROM - over) / (HEEL_TO - HEEL_FROM))))
+			var lo := 0.0
+			var hi := 1.0
+			for i in 14:                     # how much of its bend the knee keeps
+				var s := (lo + hi) * 0.5
+				if asin(clampf((thigh * (straight.slerp(q, s) * down)).y, -1.0, 1.0)) > want:
+					hi = s
+				else:
+					lo = s
+			a.track_set_key_value(own, k, straight.slerp(q, lo))
+	return a
 
 
 # ---- reading the pieces ----
@@ -795,6 +872,10 @@ func apply(rec: Dictionary) -> void:
 	_morph_w = w
 	morph = KChar.morph_joints(skel, kit, w)
 	var d: Array = morph["d"]
+	var shank := skeleton.find_bone("LeftLeg")
+	var ankle := skeleton.find_bone("LeftFoot")
+	if shank >= 0 and ankle >= 0:
+		legs_k = ((morph["t"][shank] as Vector3).length() + (morph["t"][ankle] as Vector3).length()) / (KChar._v(skel["joints"][shank]["t"]).length() + KChar._v(skel["joints"][ankle]["t"]).length())
 	for i in skel["joints"].size():
 		if i != _hips:
 			skeleton.set_bone_pose_position(i, morph["t"][i])
@@ -1551,6 +1632,7 @@ var posture_joint := false
 var posture_clips := {}                 # clip -> degrees added while it plays
 var _pose_from := {}                    # the clip change when the last play() began
 var _pose_fade := POSTURE_FADE          # clip seconds since then
+var _hips_from := 1.0                   # and the hips_scale it went by then
 var _shifted := []                      # [bone, position before, position set] of the joints shifted last frame
 
 
@@ -1601,7 +1683,8 @@ func _pose_change() -> Dictionary:
 	return out
 
 
-func _posture(force := false) -> void:
+# (`share`: how much of it, for a figure that comes to it by degrees)
+func _posture(force := false, share := 1.0) -> void:
 	_unshift()
 	if posture.is_empty() or (not force and (player == null or not player.is_playing())):
 		return                              # the rest pose (the A-pose clothes are fitted in) stays as it is
@@ -1611,7 +1694,7 @@ func _posture(force := false) -> void:
 	posture_joint = pf == "joint"
 	var p := {}
 	for k in POSTURE_KEYS:
-		p[k] = float(posture.get(k, 0.0)) + float(ch.get(k, 0.0))
+		p[k] = (float(posture.get(k, 0.0)) + float(ch.get(k, 0.0))) * share
 	var arms := {}
 	for n in ["LeftArm", "RightArm"]:
 		var ai := skeleton.find_bone(n)
@@ -1735,13 +1818,24 @@ func _hold_seat() -> void:
 
 
 func _after_clip(dt: float) -> void:
+	var feet := _feet() if gait == null and _treads(_clip) else []
 	_posture()
+	if feet.is_empty():
+		_let = 0.0
+	else:
+		_down_to(feet, dt)
+		_feet_back(feet)
+	if gait != null and dt >= 0.0:
+		gait.call("pose")
 	_look(dt)
 	_nictitating_step(dt)
 	_arms2(dt)
-	_body_fix()
+	_body_fix(feet)
+	if gait != null and dt >= 0.0:
+		gait.call("hold")
 	_hold_seat()
-	_toes_flat()
+	if gait == null:
+		_toes_flat()                         # it lays them along the ground itself
 	_grip()
 	_blade_clear(dt)
 	_stock_arm(dt)
@@ -2394,10 +2488,76 @@ func _slide() -> void:
 ## less than half as far as a man's); a grown figure's as the clip wrote them
 func _hips_clip() -> Vector3:
 	var p := skeleton.get_bone_pose_position(_hips)
-	if hips_k == 1.0:
+	var k := lerpf(_hips_from, hips_scale(_clip), clampf(_pose_fade / POSTURE_FADE, 0.0, 1.0))
+	if k == 1.0:
 		return p
 	var r: Vector3 = KChar._v(skel["joints"][_hips]["t"])
-	return r + (p - r) * hips_k
+	return r + (p - r) * k
+
+
+## how much of `clip`'s hips motion this figure takes. A clip whose soles lie on the floor (KCharTread) keeps them there on legs of
+## any length only if its hips go up and down in the legs' own measure; the others go by hips_k
+func hips_scale(clip: String) -> float:
+	return legs_k if _treads(clip) else hips_k
+
+
+func _treads(clip: String) -> bool:
+	return player.has_animation(clip) and player.get_animation(clip).has_meta(KCharTread.MENDED)
+
+
+# the ankles as the clip has them, how the feet are turned, and how far the hips are from them
+func _feet() -> Array:
+	var out := []
+	for side: String in ["Left", "Right"]:
+		var g := _gp(skeleton.find_bone(side + "Foot"))
+		out.append([g.origin, g.basis.get_rotation_quaternion(), g.origin.distance_to(_gp(skeleton.find_bone(side + "UpLeg")).origin)])
+	return out
+
+
+# the posture leans the pelvis about the figure's own side axis, so where a clip has the hips turned to one side (crouch_walk, idle_5, a
+# fighter's stance) one hip goes up by as much as 3 cm and the other down. The hips are let down until the leg of a foot that stands is
+# no straighter than the clip has it: in LETS seconds or so, for a lunge puts its foot down within a frame
+const LETS := 0.06
+var _let := 0.0                          # how far they are let down
+
+
+func _down_to(feet: Array, dt: float) -> void:
+	var down := 0.0
+	for i in 2:
+		var side: String = ["Left", "Right"][i]
+		var hip := _gp(skeleton.find_bone(side + "UpLeg")).origin
+		var knee := _gp(skeleton.find_bone(side + "Leg")).origin
+		var long := maxf(feet[i][2], (hip.distance_to(knee) + knee.distance_to(_gp(skeleton.find_bone(side + "Foot")).origin)) * KCharTread.BENT)
+		var to: Vector3 = hip - feet[i][0]
+		var level := to.x * to.x + to.z * to.z
+		if to.length_squared() > long * long and level < long * long:
+			var high: float = (feet[i][0] as Vector3).y + skeleton.position.y / size
+			down = maxf(down, (to.y - sqrt(long * long - level)) * (1.0 - smoothstep(0.12, 0.2, high)))
+	_let = lerpf(down, _let, exp(-dt / LETS)) if dt > 0.0 else down
+	if _let > 1e-5:
+		skeleton.set_bone_pose_position(_hips, skeleton.get_bone_pose_position(_hips) - Vector3(0.0, _let, 0.0))
+
+
+# and the legs brought back to the feet, each knee going the way it did; a leg near straight hardly says, and has it from its thigh
+func _feet_back(feet: Array) -> void:
+	for i in 2:
+		var side: String = ["Left", "Right"][i]
+		var thigh := skeleton.find_bone(side + "UpLeg")
+		var shin := skeleton.find_bone(side + "Leg")
+		var foot := skeleton.find_bone(side + "Foot")
+		var to: Vector3 = feet[i][0]
+		var g := _gp(thigh)
+		var knee := _gp(shin).origin
+		var ankle := _gp(foot).origin
+		var out := (knee - g.origin).slide((ankle - g.origin).normalized())
+		var own := smoothstep(0.25 * KCharTread.BOWED, KCharTread.BOWED, out.length())
+		if own == 1.0 and ankle.distance_squared_to(to) < 1e-7:
+			continue
+		var faces := (g.basis.get_rotation_quaternion() * skeleton.get_bone_global_rest(thigh).basis.get_rotation_quaternion().inverse()) * Vector3(0, 0, 1)
+		var turns := KCharTread.bend(g.origin, knee, ankle, to, faces.lerp(out.normalized(), own))
+		_turn(thigh, turns[0])
+		_turn(shin, turns[1])
+		skeleton.set_bone_pose_rotation(foot, (_gp(shin).basis.get_rotation_quaternion().inverse() * (feet[i][1] as Quaternion)).normalized())
 
 
 func _face_point(nm: String) -> Array:
@@ -2824,6 +2984,8 @@ var hands_on := {}                       # "R" / "L" -> Vector3 (world)
 var hands_short := {"R": 0.0, "L": 0.0}
 var _hands_w := {"R": 0.0, "L": 0.0}
 var _hands_at := {}
+var _hands_bow := Quaternion()           # how far the trunk has come round to them (_hands_lean),
+var _hands_spare := 0.0                  # and what the arms have had to spare since, at the least
 
 
 ## the trunk turned about the vertical by `rad` (positive: the left shoulder forward), over the clip's pose, spread over
@@ -2887,6 +3049,28 @@ func aim_hold(xf: Transform3D, pole := Vector3.ZERO, pole_l := Vector3.ZERO, sup
 	return short
 
 
+# where the elbow of an arm on a load goes, from the line between its shoulder and its wrist: out, down and back, as a hanging arm's does.
+# (Left on the side it has in the clip, whose arms are held out before her, it bent forward over a load behind her, her upper arm
+# wrung half round, and her sleeve stood up beside her ear)
+const HANDS_ELBOW := Vector3(0.6, -0.5, -1.0)
+const HANG_BACK := 0.14                  # how far over where her wrists hang she holds a load behind her, on legs of the body's plain length
+var _behind := [null, 0.0]
+
+
+## how high over the ground she holds a load that is behind her, metres: as low as her arms, near straight, reach back to it (INF for a
+## body whose hands are not laid on loads)
+func holds_behind() -> float:
+	if not is_same(_behind[0], morph):
+		var arm: Array = skel.get("hands", {}).get("L", {}).get("arm", [])
+		if arm.is_empty():
+			return INF
+		var t: Array = morph["t"]
+		var shoulder: Vector3 = KChar.fk(skel, t)["P"][int(arm[0])]
+		var hang := shoulder.y - (t[int(arm[1])] as Vector3).length() - (t[int(arm[2])] as Vector3).length()
+		_behind = [morph, (hang + HANG_BACK * legs_k) * size + skeleton.position.y]
+	return _behind[1]
+
+
 func _hands_on(dt: float) -> void:
 	if hands_on.is_empty() and float(_hands_w["R"]) <= 0.0 and float(_hands_w["L"]) <= 0.0:
 		return
@@ -2900,7 +3084,7 @@ func _hands_on(dt: float) -> void:
 		_hands_w[side0] = move_toward(float(_hands_w[side0]), 1.0 if want else 0.0, dt / HANDS_EASE)
 		if want:
 			_hands_at[side0] = hands_on[side0]
-	_hands_lean(to_skel)
+	_hands_lean(to_skel, dt)
 	for side in ["R", "L"]:
 		if not skel["hands"].has(side) or not skel["hands"][side].has("arm"):
 			continue
@@ -2912,60 +3096,91 @@ func _hands_on(dt: float) -> void:
 		var hand := int(arm[2])
 		var target: Vector3 = to_skel * (_hands_at[side] as Vector3)
 		var from := _gp(hand).origin
-		_reach_arm(int(arm[0]), int(arm[1]), hand, from.lerp(target, smoothstep(0.0, 1.0, w)), _gp(hand).basis.get_rotation_quaternion())
+		var there := smoothstep(0.0, 1.0, w)
+		var elbow := HANDS_ELBOW * Vector3(1.0 if side == "L" else -1.0, 1.0, 1.0)
+		var own := skeleton.get_bone_pose_rotation(hand)
+		_reach_arm(int(arm[0]), int(arm[1]), hand, from.lerp(target, there), _gp(hand).basis.get_rotation_quaternion(), elbow, there)
+		# (a hand on a load before her points ahead, as in the clip; one that reaches behind her goes on from the forearm)
+		var behind := there * smoothstep(0.05, 0.15, _gp(int(arm[0])).origin.z - target.z)
+		if behind > 0.0:
+			skeleton.set_bone_pose_rotation(hand, skeleton.get_bone_pose_rotation(hand).slerp(own, behind))
 		hands_short[side] = _gp(hand).origin.distance_to(target) * size if w >= 1.0 else 0.0
 
 
 ## the trunk comes round to the hands: where a hold is farther from its shoulder than the arm is long (a clip that walks
-## leaning back, its shoulders up, with the hold at the hips), the lowest joint of the spine turns, about the axis that
-## swings that shoulder toward its hold, until the arm reaches with a little bend left in the elbow, or by HANDS_LEAN_MAX
-## at most. Nothing where both arms reach as the clip has them.
+## leaning back, its shoulders up, with the hold at the hips), the lowest joint of the spine turns until the arms reach
+## with a little bend left in the elbow, or by HANDS_LEAN_MAX at most. It is the smallest turn that does for both arms at
+## once: a load before her bends her forward. (Turned for the arm that was farther off, and then for the other, she tipped
+## from one side to the other, by thirty degrees between two frames, and neither hand got there.) Nothing where both arms
+## reach as the clip has them.
+## The shoulders go up and down with every step and the load does not: she stays bowed as far as the top of the step asks,
+## and the elbows take up the rest. (Bowed anew each frame, by what that frame asked, she nodded at every step.) She comes
+## up again by what the arms have to spare at the top of the step too.
 const HANDS_LEAN_MAX := 0.7
 const HANDS_REACH := 0.985
+const HANDS_BOW := 4.0                   # how fast she bows, and how fast she comes up once her hands are her own, radians a second
+const HANDS_RISE := 160.0                # and with a load, times the square of the metres the arms have had to spare: soon after
+                                         # it is up, and hardly at all in the time of one step
+const HANDS_FORGET := 0.06               # how fast it is forgotten that they had less to spare, metres a second
 
 
-func _hands_lean(to_skel: Transform3D) -> void:
+func _hands_lean(to_skel: Transform3D, dt: float) -> void:
 	var sp := skeleton.find_bone("Spine")
 	if sp < 0:
 		return
-	var total := 0.0
-	for _it in range(6):
-		var worst := 0.0
-		var s_w := Vector3.ZERO
-		var t_w := Vector3.ZERO
+	_turn(sp, _hands_bow)
+	var left := HANDS_BOW * dt
+	for it in range(6):
+		var P := _gp(sp).origin
+		var short: Array[float] = []             # how far each arm falls short of its hold (below 0: what it has to spare),
+		var by: Array[Vector3] = []              # and how much nearer its hold a turn about each axis brings its shoulder
 		for side in ["R", "L"]:
-			if not skel["hands"].has(side) or not skel["hands"][side].has("arm") or not _hands_at.has(side):
-				continue
-			var w := smoothstep(0.0, 1.0, float(_hands_w[side]))
-			if w <= 0.0:
+			if not hands_on.has(side) or not skel["hands"].has(side) or not skel["hands"][side].has("arm"):
 				continue
 			var arm: Array = skel["hands"][side]["arm"]
 			var S := _gp(int(arm[0])).origin
 			var E := _gp(int(arm[1])).origin
 			var reach := (S.distance_to(E) + E.distance_to(_gp(int(arm[2])).origin)) * HANDS_REACH
-			var target: Vector3 = to_skel * (_hands_at[side] as Vector3)
-			var short := (S.distance_to(target) - reach) * w
-			if short > worst:
-				worst = short
-				s_w = S
-				t_w = target
-		if worst <= 0.002:
+			var target: Vector3 = to_skel * (hands_on[side] as Vector3)
+			short.append(S.distance_to(target) - reach)
+			by.append((S - P).cross((target - S).normalized()))
+		var bowed := _hands_bow.get_angle()
+		if it == 0:
+			_hands_spare = 0.0 if short.is_empty() else clampf(-float(short.max()), 0.0, _hands_spare + HANDS_FORGET * dt)
+		if short.is_empty() or short.max() <= 0.0:
+			if it == 0 and bowed > 0.0:
+				var up := HANDS_BOW if short.is_empty() else HANDS_RISE * _hands_spare * _hands_spare
+				_hands_bow = _hands_bow.slerp(Quaternion(), minf(1.0, up * dt / bowed))
 			break
-		var P := _gp(sp).origin
-		var a := s_w - P
-		var axis := a.cross(t_w - P)
-		if axis.length_squared() < 1e-10:
-			break
-		axis = axis.normalized()
-		# how much nearer its hold a small turn brings the shoulder: the part of its swing that lies along the way to the hold
-		var gain := axis.cross(a).dot((t_w - s_w).normalized())
-		if gain < 0.02:
-			break
-		var ang := minf(worst / gain, HANDS_LEAN_MAX - total)
+		var turn := _least_turn(short, by)
+		var ang := minf(turn.length(), minf(left, HANDS_LEAN_MAX - bowed))
 		if ang <= 1e-4:
 			break
-		_turn(sp, Quaternion(axis, ang))
-		total += ang
+		var q := Quaternion(turn.normalized(), ang)
+		_turn(sp, q)
+		_hands_bow = (q * _hands_bow).normalized()
+		left -= ang
+
+
+## the smallest turn (its axis, as long as its angle) that brings every shoulder nearer its hold by at least what it is
+## short of it: by the one arm's need if that does for the other too, or by both together
+static func _least_turn(short: Array[float], by: Array[Vector3]) -> Vector3:
+	for i in short.size():
+		var g := by[i].length_squared()
+		if short[i] <= 0.0 or g < 4e-4:          # (a shoulder right over its hold: no turn brings it nearer)
+			continue
+		var turn := by[i] * (short[i] / g)
+		if short.size() < 2 or by[1 - i].length_squared() < 4e-4 or by[1 - i].dot(turn) >= short[1 - i]:
+			return turn
+	if short.size() < 2:
+		return Vector3.ZERO
+	var a := by[0].length_squared()
+	var b := by[0].dot(by[1])
+	var c := by[1].length_squared()
+	var det := a * c - b * b
+	if det < 1e-3 * a * c or a < 4e-4 or c < 4e-4:
+		return Vector3.ZERO                       # (the one's gain is the other's loss)
+	return by[0] * ((short[0] * c - short[1] * b) / det) + by[1] * ((short[1] * a - short[0] * b) / det)
 
 
 # ---- the eyes left clear ----
@@ -5643,7 +5858,8 @@ func _leg_out(o: Dictionary, R: float, side: Vector3) -> void:
 		_push_turn(thigh, _near["c1"], way, k)
 
 
-func _body_fix() -> void:
+# (`feet`: where the legs, having made way, have to leave them)
+func _body_fix(feet := []) -> void:
 	if _caps.is_empty() or _clip == "" or body_fix_off:
 		_bf_kept = {}
 		_bf_last = -1.0
@@ -5723,6 +5939,12 @@ func _body_fix() -> void:
 			sep = sep.normalized() * ((need - gap) / 2.0)
 			_turn(tl["a"], Quaternion((kl - hl).normalized(), (kl + sep - hl).normalized()))
 			_turn(tr["a"], Quaternion((kr - hr).normalized(), (kr - sep - hr).normalized()))
+	if not feet.is_empty():
+		for nm: String in ["LeftUpLeg", "RightUpLeg"]:
+			if _bf_clip.has(nm):
+				_bf_keep(nm)
+				_bf_clip.erase(nm)
+		_feet_back(feet)
 	# the arms, out of the trunk and the legs as these now stand. Above the pelvis the trunk is the chain through
 	# skel.trunk (each spine joint's cross-section, an ellipse whose middle lies forward of the joint), scaled as the
 	# chest capsule's radius by the morph; the hand keeps the wrist's radius
@@ -5854,16 +6076,20 @@ func _body_fix() -> void:
 			# a point at the elbow is the upper arm's to clear
 			if worst > 0.0 and p.distance_to(eA) > 0.05:
 				_push_turn(b1, p, way, worst)
-	# what this frame turned, kept for the next (a thigh's at most LEGSWING, an arm's BFARM)
 	for nm in _bf_clip:
-		var bi := skeleton.find_bone(nm)
-		var k: Quaternion = ((_bf_clip[nm] as Quaternion).normalized().inverse() * skeleton.get_bone_pose_rotation(bi).normalized()).normalized()
-		var lim := LEGSWING if String(nm).ends_with("UpLeg") else BFARM
-		var ang := 2.0 * acos(minf(1.0, absf(k.w)))
-		if ang > lim:
-			k = k.slerp(Quaternion(), 1.0 - lim / ang).normalized()
-			skeleton.set_bone_pose_rotation(bi, ((_bf_clip[nm] as Quaternion) * k).normalized())
-		_bf_kept[nm] = k
+		_bf_keep(nm)
+
+
+# what this frame turned a bone, kept for the next (a thigh's at most LEGSWING, an arm's BFARM)
+func _bf_keep(nm: String) -> void:
+	var bi := skeleton.find_bone(nm)
+	var k: Quaternion = ((_bf_clip[nm] as Quaternion).normalized().inverse() * skeleton.get_bone_pose_rotation(bi).normalized()).normalized()
+	var lim := LEGSWING if nm.ends_with("UpLeg") else BFARM
+	var ang := 2.0 * acos(minf(1.0, absf(k.w)))
+	if ang > lim:
+		k = k.slerp(Quaternion(), 1.0 - lim / ang).normalized()
+		skeleton.set_bone_pose_rotation(bi, ((_bf_clip[nm] as Quaternion) * k).normalized())
+	_bf_kept[nm] = k
 
 
 func _keep_len(ch: Dictionary) -> void:
@@ -6472,6 +6698,7 @@ func _jaw() -> void:
 
 func play(clip: String) -> void:
 	_pose_from = _pose_change() if _clip != "" else posture_clips.get(clip, {})
+	_hips_from = lerpf(_hips_from, hips_scale(_clip), clampf(_pose_fade / POSTURE_FADE, 0.0, 1.0)) if _clip != "" else hips_scale(clip)
 	_pose_fade = 0.0
 	_clip = clip
 	if clip == "" or not player.has_animation(clip):
@@ -6486,7 +6713,9 @@ func play(clip: String) -> void:
 			once = c.get("loop", true) == false
 	if not once:
 		looping = clip
-	player.get_animation(clip).loop_mode = Animation.LOOP_NONE if once else Animation.LOOP_LINEAR
+	var mode := Animation.LOOP_NONE if once else Animation.LOOP_LINEAR
+	if player.get_animation(clip).loop_mode != mode:   # (set, if only to what it was, it has every figure on this body find its tracks again: a millisecond each)
+		player.get_animation(clip).loop_mode = mode
 	player.play(clip, 0.25)
 
 
@@ -7350,13 +7579,16 @@ func step_crowd_lod(dt: float, near_ik: bool = true) -> void:
 	skeleton.set_bone_pose_position(_hips, _hips_clip() + morph["d"][_hips])
 	if not near_ik:
 		return
+	var on_load := maxf(float(_hands_w["R"]), float(_hands_w["L"]))
+	if on_load > 0.0:                      # (leaning back as the clip alone has her, her arms don't reach the load)
+		_posture(false, smoothstep(0.0, 1.0, on_load))
 	_grip()
-	_leg_caps()
 	if held["R"] != null or held["L"] != null:
 		_two_hands(dt)
 		_to_face()
 		_stand_up()
 	_hands_on(dt)                          # (nothing unless a host laid the hands on a load)
+	_leg_caps()                            # (last: the clothes make way for the arms where they stay)
 	if not _hangs.is_empty():
 		_hang(dt)
 	if not _tassel_map.is_empty():

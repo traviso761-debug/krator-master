@@ -247,7 +247,8 @@ func _build_three_tier_mesa_fins_spires_and_cavern(
 		func(a: float) -> float: return PRPlan.rim_r(gm_b, a),
 		true,
 		# the Deep Root's door is cut through this wall (the carved face stands round it)
-		{"p": Vector2(door_p.x, door_p.z), "n": door_n, "hw": 6.8, "y1": door_p.y + 8.0}
+		{"p": Vector2(door_p.x, door_p.z), "n": door_n, "hw": 6.8, "y1": door_p.y + 8.0},
+		interiors.get("places")
 	)
 
 	var heart_beds: Array = [
@@ -523,7 +524,8 @@ static func _emit_sculpted_mesa_tier(
 	n_flutes: int,
 	lobe_fn: Callable,
 	emit_cap_disc: bool,
-	cut: Dictionary = {}
+	cut: Dictionary = {},
+	places: RefCounted = null
 ) -> void:
 	# an opening cut through the wall (a door): the wall's quads and its colliders below cut.y1 within cut.hw of the door
 	var cut_fn := Callable()
@@ -574,6 +576,13 @@ static func _emit_sculpted_mesa_tier(
 				var lb: float = float(lobe_fn.call(a)) * _mesa_flute_factor(a, n_flutes, fl_here, b_seed)
 				rg[si] = Vector3(cx + cos(a) * rx * lb * ps, py, cz + sin(a) * rz * lb * ps)
 			rings.append(rg)
+		if bi == 0 and places != null:          # (nobody stands in the cliff: the physics panels, below, are halfway up its slope, metres farther in than its foot)
+			for si_b: int in range(n_seg):
+				var ft_a: Vector3 = rings[1][si_b]
+				var ft_b: Vector3 = rings[1][(si_b + 1) % n_seg]
+				var in_b := Vector3(ft_a.z - ft_b.z, 0.0, ft_b.x - ft_a.x).normalized()
+				var deep: float = 0.12 * Vector2(ft_a.x - cx, ft_a.z - cz).length()
+				places.call("block", (ft_a + ft_b) * 0.5 + in_b * deep * 0.5, atan2(in_b.x, in_b.z), Vector3(ft_a.distance_to(ft_b), y1 - y0, deep))
 
 		# Connect exposed bench ledge or overhang soffit between consecutive beds seamlessly!
 		if not prev_top_ring.is_empty():
@@ -1403,6 +1412,7 @@ func _build_mesa_dwellings_civic_and_floor_terraces(
 				var qp: Vector2 = pa2.lerp(pb2, (float(si_p) + 0.5) / float(n_st))
 				var pyp: float = float(layout.call("terrain_h", qp.x, qp.y))
 				MRTerrain._add_oriented_box_mesh(stake_st, Vector3(qp.x, pyp + 2.1, qp.y), Vector3.UP, Vector3.RIGHT, 4.8, 0.36, 0.36)
+				interiors.get("places").block(Vector3(qp.x, pyp, qp.y), 0.0, Vector3(0.36, 4.5, 0.36))
 	for gt_v: Variant in layout.get("floor_palisade_gates"):
 		var gt: Dictionary = gt_v
 		var gyp: float = float(layout.call("terrain_h", float(gt["x"]), float(gt["z"])))
@@ -1416,7 +1426,7 @@ func _build_mesa_dwellings_civic_and_floor_terraces(
 		town_br_city = br_city.build_plan({"lots": kit_lots})
 		town_br_city.name = "PinnacleKitCity"
 		grp.add_child(town_br_city)
-		MRArch._build_kit_lot_colliders(br_city, kit_lots, town_br_city)
+		MRArch._build_kit_lot_colliders(br_city, kit_lots, town_br_city, interiors.get("places"))
 		KratorMultikitCity.update_lighting(town_br_city, Vector3.ZERO, 0.4, KratorKitLighting.MODE_TRADITIONAL, 0.0)
 		# D. THE HOUSEHOLDS' LAMP PANES (the sim lights them while a household is up after dark,
 		# apply_room_occupancy_lights): two on each kit house's front, each laid on the house's own drawn wall (a ray from

@@ -8,6 +8,7 @@ extends SceneTree
 ## the goods ledger still closes to nothing. PASS or FAIL per check; any FAIL exits 1.
 const KItems := preload("res://krator/items/kitems.gd")
 const KInventory := preload("res://krator/items/kinventory.gd")
+const Feet := preload("res://tests/character/walker_feet_test.gd")
 var sw: Node3D = null
 var sim: Node3D = null
 var f := 0
@@ -42,6 +43,46 @@ func _physics_process(_dt: float) -> bool:
 	return true
 
 
+## the town by its own frames, its clock at 1: whoever is drawn on his way is moved in every frame, though the whole town's poses are worked
+## out only ten times a second, no cart hops along or is put back, and the feet of two porters with a crate hold the ground
+func _goes_on(lead: Dictionary, two: Array) -> void:
+	var cits: Array = sim.get("citizens")
+	sim.set("_last_sky_abs_min", -INF)         # (the day and night above were stepped without the sky)
+	var was := {}                              # citizen, or cart: where it was the frame before
+	var seen := {"moves": 0, "halts": 0, "who": {}, "carts": 0, "hops": 0}
+	var frame := func() -> void:
+		var now: float = float(sim.get("sim_minute")) + float(sim.get("_accum_min"))
+		sim.call("tick_frame", 1.0 / 60.0, floorf(now / 1440.0), fmod(now, 1440.0) / 60.0, 1.0, (lead["pos"] as Vector3) + Vector3(2.5, 1.6, 2.5))
+		now = float(sim.get("sim_minute")) + float(sim.get("_accum_min"))
+		for ci: int in (sim.get("_citizen_to_slot") as Dictionary):
+			var c: Dictionary = cits[ci]
+			var on: bool = bool(c["moving"]) and now < float((lead if str(c.get("team_role", "")) == "mate" else c)["travel_end_min"])
+			if on and was.has(ci):
+				seen["moves"] += 1
+				seen["who"][ci] = true
+				seen["halts"] += int((was[ci] as Vector3).distance_to(c["pos"]) < 1e-4)
+			if on:
+				was[ci] = c["pos"]
+			else:
+				was.erase(ci)
+		for ct: Dictionary in (sim.get("carts") as Array):
+			if bool(ct["moving"]) and was.has(ct["id"]):
+				var by: float = ((ct["pos"] as Vector3) - (was[ct["id"]] as Vector3)).dot(Vector3(sin(ct["yaw"]), 0.0, cos(ct["yaw"])))
+				seen["carts"] += 1
+				seen["hops"] += int(by < -0.005 or by > 0.06)
+			was[ct["id"]] = ct["pos"]
+	var held := true
+	var said := PackedStringArray()
+	for k in 2:
+		var r: Dictionary = Feet._walk(two[k], frame, 2.5)
+		var down: Vector2 = r["down"]
+		held = held and int(r["steps"]) >= 2 and down.x <= Feet.HELD and down.y <= 2.0 * Feet.HELD
+		said.append("the one %s %.1f cm a step, there and back %.1f, over %d steps, in %s" % [["before", "behind"][k], down.x, down.y, r["steps"], ", ".join(PackedStringArray(r["clips"]))])
+	ok("in the town's own frames everybody drawn on his way goes on in every one (%d of them, %d frames)" % [(seen["who"] as Dictionary).size(), seen["moves"]],
+		int(seen["moves"]) > 100 and int(seen["halts"]) == 0 and int(seen["hops"]) == 0, "%d frames without a move; carts: %d frames, %d hops" % [seen["halts"], seen["carts"], seen["hops"]])
+	ok("and the feet of the two with the crate hold the ground", held, "; ".join(said))
+
+
 ## what a citizen's inventory should hold of each good, from the sim's own books for that citizen
 func _expected(c: Dictionary) -> Dictionary:
 	var want := {}
@@ -60,6 +101,12 @@ func _expected(c: Dictionary) -> Dictionary:
 	if cg != "" and not bag.has(cg) and bag.is_empty():
 		want[cg] = float(want.get(cg, 0.0)) + 1.0
 	return want
+
+
+# how far one of two with a crate stands behind the other: its length, and what each keeps from its end
+func _team_gap(team_pose: Dictionary) -> float:
+	var off: Array = sim.get("TEAM_STAND_OFF")
+	return float(team_pose["len"]) * 2.0 + float(off[0]) + float(off[1])
 
 
 func _run() -> void:
@@ -149,7 +196,7 @@ func _run() -> void:
 			var ma: Dictionary = cits[int(th["mate"])]
 			var tp: Dictionary = sim.call("_team_pose", th)
 			var back: Vector3 = (la["pos"] as Vector3) - (ma["pos"] as Vector3)
-			var want_gap := (float(tp["len"]) + 0.30) * 2.0
+			var want_gap := _team_gap(tp)
 			var along := back.dot(tp["fwd"] as Vector3)
 			worst_gap = maxf(worst_gap, absf(along - want_gap))
 			if absf(along - want_gap) < 0.02 and absf(wrapf(float(la["yaw"]) - float(ma["yaw"]), -PI, PI)) < 0.01:
@@ -215,29 +262,34 @@ func _run() -> void:
 		var g1: bool = not bool(th2["carried"]) and not bool(pa["moving"]) and bool(pb["moving"]) and far0 > 2.0 and far0 < 7.6
 		sim.call("_evaluate_all_poses", t0 + wait - 0.02)
 		var tp2: Dictionary = sim.call("_team_pose", th2)
-		var at_end := absf(((pa["pos"] as Vector3) - (pb["pos"] as Vector3)).dot(tp2["fwd"] as Vector3) - (float(tp2["len"]) + 0.30) * 2.0)
+		var at_end := absf(((pa["pos"] as Vector3) - (pb["pos"] as Vector3)).dot(tp2["fwd"] as Vector3) - _team_gap(tp2))
 		var g2: bool = bool(th2["carried"]) and not bool(pa["moving"]) and not bool(pb["moving"]) and at_end < 0.02
 		sim.call("_evaluate_all_poses", t0 + wait + 0.4)
 		var g3: bool = bool(th2["carried"]) and bool(pa["moving"]) and bool(pb["moving"])
 		# walking: the litter's formation, and drawn with both figures' hands on the crate's ends
 		var tp3: Dictionary = sim.call("_team_pose", th2)
 		var gap3 := ((pa["pos"] as Vector3) - (pb["pos"] as Vector3)).dot(tp3["fwd"] as Vector3)
-		var form3: bool = absf(gap3 - (float(tp3["len"]) + 0.30) * 2.0) < 0.02 and absf(wrapf(float(pa["yaw"]) - float(pb["yaw"]), -PI, PI)) < 0.01
+		var form3: bool = absf(gap3 - _team_gap(tp3)) < 0.02 and absf(wrapf(float(pa["yaw"]) - float(pb["yaw"]), -PI, PI)) < 0.01
 		var eye3: Vector3 = (pa["pos"] as Vector3) + Vector3(2.5, 1.6, 2.5)
 		for k3 in range(6):
 			sim.call("_update_embodiment", eye3, 0.4, k3 == 0)
 		var fa: Variant = sim.call("get_citizen_figure", int(pa["idx"]), true)
 		var fb: Variant = sim.call("get_citizen_figure", int(pb["idx"]), true)
 		var hands3 := false
+		var off3 := 0.0                         # how far the wrist that misses its hold the most is from it, metres
 		if fa is KCharFigure and fb is KCharFigure:
 			var ha: Dictionary = (fa as KCharFigure).hands_on
 			var hb: Dictionary = (fb as KCharFigure).hands_on
 			hands3 = ha.has("R") and ha.has("L") and hb.has("R") and hb.has("L") and (ha["R"] as Vector3).distance_to(hb["R"] as Vector3) > float(tp3["len"]) and (fa as KCharFigure).held.get("R") == null
+			for f3: KCharFigure in [fa, fb]:
+				off3 = maxf(off3, maxf(f3.hands_short["R"], f3.hands_short["L"]))
 		var crate3: bool = th2.get("node") is Node3D and (th2["node"] as Node3D).visible
 		ok("carried as a litter: the mate the crate's length behind the lead (%.2f m), both facing the way they go" % gap3, form3)
-		ok("and drawn so: both figures' hands on the crate's ends, their own hands empty, the crate between them", hands3 and crate3, "figures %s %s, hands %s, crate %s" % [str(fa is KCharFigure), str(fb is KCharFigure), str(hands3), str(crate3)])
+		ok("and drawn so: both figures' hands on the crate's ends, their own hands empty, the crate between them", hands3 and off3 < 0.02 and crate3, "figures %s %s, hands %s, %.0f mm off, crate %s" % [str(fa is KCharFigure), str(fb is KCharFigure), str(hands3), off3 * 1000.0, str(crate3)])
 		ok("the crate stays on the ground while the second porter walks to it (%.1f m off, the lead standing by it %.2f minutes); with both at its ends it is lifted; then they set off together" % [far0, wait],
 			g1 and g2 and g3 and wait > 0.08, "walking to it %s, lifting %s, off %s" % [str(g1), str(g2), str(g3)])
+		sim.call("step_minutes", wait + 0.4)
+		_goes_on(pa, [fa, fb])
 		sim.call("_end_team", pa)
 	# with nothing to carry a porter waits with the others by the dock door, empty-handed
 	if not pa.is_empty():

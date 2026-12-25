@@ -7,6 +7,7 @@ extends RefCounted
 const CATALOG_GLB := "res://data/vehicles/catalog-props.glb"
 const CATALOG_META := "res://data/vehicles/catalog-props.glb.json"
 const KSeatsScript := preload("res://krator/kseats.gd")
+const KTownPlaces := preload("res://krator/sim/town/ktown_places.gd")
 
 const NEEDED_PROPS: Array[String] = [
 	"br_court_quetzal_council_throne#0",
@@ -71,11 +72,13 @@ const NEEDED_PROPS: Array[String] = [
 
 var _loaded_protos: Dictionary = {} # pkey -> Array[{arrays, material, non_structural}]
 var _proto_dims: Dictionary = {}    # pkey -> Vector3(w, h, d)
+var _seat_tops: Dictionary = {}     # pkey -> how high one sits on it (KSeats.seat_height)
 var _placements_indoor: Dictionary = {}  # pkey -> Array[Transform3D] (layers = 3)
 var _placements_outdoor: Dictionary = {} # pkey -> Array[Transform3D] (layers = 1)
 
 # Sim registries consumed by `mr_sim_layer.gd`
 var seats_reg: RefCounted = null
+var places := KTownPlaces.new()               # where somebody can stand: clear of every piece placed here
 var bed_slots: Array[Dictionary] = []         # {pos: Vector3, yaw: float, plat_id: int, tribe: String, indoor: bool}
 var market_stalls: Array[Dictionary] = []     # {id: String, pos: Vector3, yaw: float, bed_node: Node3D, category: String, good: String, tribe: String}
 var hold_anchors: Array[Dictionary] = []      # {id: String, kind: String, pos: Vector3, yaw: float, plat_id: int, node: Node3D, goods: Array[String]}
@@ -126,6 +129,8 @@ func load_catalog(_repo_root: String) -> void:
 					bmin = bmin.min(vp)
 					bmax = bmax.max(vp)
 			_proto_dims[pkey] = (bmax - bmin).max(Vector3(0.55, 0.48, 0.55))
+			if KSeatsScript.kind_of(clean_key) == "seat":
+				_seat_tops[pkey] = KSeatsScript.seat_height(surfs.map(func(sf: Dictionary) -> Array: return sf["arrays"]))
 
 	stats["catalog_protos_loaded"] = _loaded_protos.size()
 
@@ -139,9 +144,13 @@ func place_prop(pkey: String, pos: Vector3, yaw: float = 0.0, scale_f: float = 1
 	stats["props_placed"] = int(stats["props_placed"]) + 1
 	if seats_reg != null:
 		var clean_k: String = pkey.split("#")[0]
+		var d3: Vector3 = (_proto_dims.get(pkey, Vector3(1.4, 0.75, 0.6)) as Vector3) * scale_f
+		if clean_k.contains("totem"):
+			d3.x = d3.z                     # its plinth, which is square: the wings are overhead
+		if not (clean_k.contains("carpet") or clean_k.contains("rug")):
+			places.block(pos, yaw, d3)
 		if KSeatsScript.kind_of(clean_k) != "":
-			var d3: Vector3 = (_proto_dims.get(pkey, Vector3(1.4, 0.75, 0.6)) as Vector3) * scale_f
-			seats_reg.call("add_piece", clean_k, pos, yaw, d3, room_id)
+			seats_reg.call("add_piece", clean_k, pos, yaw, d3, room_id, float(_seat_tops.get(pkey, NAN)) * scale_f)
 
 
 func register_bed(pos: Vector3, yaw: float, plat_id: int, tribe: String, use_hammock_or_court: String = "common", indoor: bool = true) -> void:
@@ -407,6 +416,7 @@ func build_crown_market_and_plaza(
 					MavsRefugeTerrainTrees._add_oriented_box_mesh(post_st, cpos + side * px_s + fwd * pz_s + Vector3(0.0, ph * 0.5, 0.0), Vector3.UP, side, ph, 0.11, 0.11)
 			var roof_dir: Vector3 = (fwd * 2.35 - Vector3(0.0, 0.40, 0.0)).normalized()
 			MavsRefugeTerrainTrees._add_oriented_box_mesh(ast_cur, cpos + Vector3(0.0, 2.48, 0.0), roof_dir, side, 2.55, 0.08, 3.25)
+			places.block(cpos, atan2(fwd.x, fwd.z), Vector3(3.1, 2.65, 2.3))
 
 			place_prop("br_common_counter#0", cpos, syaw, 1.0, false)
 			var bed_nd := Node3D.new()
@@ -772,6 +782,7 @@ func _build_public_council_auditorium(
 	rost_cs.shape = rost_sh
 	rost_sb.add_child(rost_cs)
 	rost_mi.add_child(rost_sb)
+	places.block(Vector3(rost_p.x, deck_y, rost_p.z), rost_yaw, Vector3(10.8, 4.9, 10.8))
 
 	# Carved Formline Backing Backdrop & Acoustic Sounding Hood behind Speakers' Rostrum
 	var back_dir: Vector3 = -inward_dir
@@ -841,6 +852,7 @@ func _build_public_council_auditorium(
 				r_cs.shape = r_bx
 				r_sb.add_child(r_cs)
 				riser_mi.add_child(r_sb)
+				places.block(bp, byaw, r_bx.size)
 			var seat_pos := bp + Vector3(0.0, step_h, 0.0)
 			place_prop("br_common_bench#0", seat_pos, byaw, 1.08, false, "public_auditorium")
 			var tk: String = tribe_keys[s_idx % tribe_keys.size()]
@@ -854,6 +866,7 @@ func _build_public_council_auditorium(
 				var ab2: float = rost_yaw + ub2 * 2.15
 				var bpos := Vector3(rost_p.x, deck_y, rost_p.z) + Vector3(sin(ab2), 0.0, cos(ab2)) * (rad_t + 2.6)
 				var std_yaw: float = atan2(rost_p.x - bpos.x, rost_p.z - bpos.z)
+				places.block(bpos, std_yaw, Vector3(0.96, 4.1, 0.14))         # (the pole, and the cloth on it, which hangs to 1.5 m)
 				var pole_mi := MeshInstance3D.new()
 				pole_mi.mesh = MavsRefugeMaterials.make_chamfered_box_mesh(Vector3(0.14, 4.1, 0.14), 0.02)
 				pole_mi.position = bpos + Vector3(0.0, 2.05, 0.0)

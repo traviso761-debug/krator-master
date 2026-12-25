@@ -93,7 +93,7 @@ func build_all(
 		var htribe: String = str(hm["tribe"])
 		var is_izani: bool = bool(hm.get("is_mixed_izani", false))
 
-		MRArch._spawn_tlaai_totem_post(grp, mat_lib, hpos + Vector3(0.0, 0.0, -8.0), str(hm["tlaai"]), htribe)
+		MRArch._spawn_tlaai_totem_post(grp, mat_lib, hpos + Vector3(0.0, 0.0, -8.0), str(hm["tlaai"]), htribe, interiors.get("places"))
 		interiors.call("place_prop", "br_common_hearth#0", hpos + Vector3(0.0, 0.04, 0.0), 0.0, 1.15, false, hid)
 		for bi_h: int in range(3):
 			var ba_h: float = float(bi_h) / 3.0 * TAU + 0.3
@@ -162,7 +162,9 @@ func build_all(
 			var f_c := Vector3(hpos.x + cp_s * 44.0, float(layout.call("terrain_h", hpos.x + cp_s * 44.0, hpos.z - 8.0)), hpos.z - 8.0)
 			_emit_kraal_fence(timber_st, col_sb, f_c, 16.0, 14.0, true)
 			for r_c: int in range(3):
-				MRTerrain._add_oriented_box_mesh(crop_st, f_c + Vector3(0.0, 0.45, -4.0 + float(r_c) * 4.0), Vector3.RIGHT, Vector3.BACK, 13.5, 0.85, 1.5)
+				var row := f_c + Vector3(0.0, 0.0, -4.0 + float(r_c) * 4.0)
+				MRTerrain._add_oriented_box_mesh(crop_st, row + Vector3(0.0, 0.45, 0.0), Vector3.RIGHT, Vector3.BACK, 13.5, 0.85, 1.5)
+				interiors.get("places").block(row, 0.0, Vector3(13.5, 0.85, 1.5))         # (whoever works here walks between the rows)
 
 		stats["hamlets_built"] = int(stats["hamlets_built"]) + 1
 
@@ -199,10 +201,11 @@ func build_all(
 
 		var kraal_c := Vector3(rpos.x, float(layout.call("terrain_h", rpos.x, rpos.z + 10.0)), rpos.z + 10.0)
 		_emit_kraal_fence(timber_st, col_sb, kraal_c, 36.0, 26.0, true)
+		interiors.get("places").block(kraal_c, 0.0, Vector3(36.0, 2.0, 26.0))         # (the herd's)
 		# Watering & fodder troughs inside the kraal
 		MRTerrain._add_oriented_box_mesh(stone_st, kraal_c + Vector3(-11.0, 0.32, -8.0), Vector3.RIGHT, Vector3.BACK, 4.6, 0.58, 1.1)
 		MRTerrain._add_oriented_box_mesh(timber_st, kraal_c + Vector3(11.0, 0.42, -8.0), Vector3.RIGHT, Vector3.BACK, 4.4, 0.72, 1.0)
-		MRArch._spawn_tlaai_totem_post(grp, mat_lib, kraal_c + Vector3(6.5, 0.0, 14.2), str(rn["tlaai"]), rtribe)
+		MRArch._spawn_tlaai_totem_post(grp, mat_lib, kraal_c + Vector3(6.5, 0.0, 14.2), str(rn["tlaai"]), rtribe, interiors.get("places"))
 
 		var rgood: String = str(rn["good"])
 		interiors.call("register_hold_anchor", "hold_" + rid, "ranch", barn_p + Vector3(6.5, 0.08, 6.0), [rgood, "grain", "cured_hides"], interiors_root, "rural")
@@ -255,7 +258,7 @@ func build_all(
 	rural_br_city = br_city.build_plan({"lots": br_lots})
 	rural_br_city.name = "RuralBeastRidersBuildings"
 	grp.add_child(rural_br_city)
-	MRArch._build_kit_lot_colliders(br_city, br_lots, rural_br_city)
+	MRArch._build_kit_lot_colliders(br_city, br_lots, rural_br_city, interiors.get("places"))
 	KratorMultikitCity.update_lighting(rural_br_city, Vector3.ZERO, 0.4, KratorKitLighting.MODE_TRADITIONAL, 0.0)
 	stats["rural_br_lots"] = br_lots.size()
 
@@ -264,7 +267,7 @@ func build_all(
 		rural_iz_city = iz_city.build_plan({"lots": iz_lots})
 		rural_iz_city.name = "TaliaFordAssimilatedIzaniBuildings"
 		grp.add_child(rural_iz_city)
-		MRArch._build_kit_lot_colliders(iz_city, iz_lots, rural_iz_city)
+		MRArch._build_kit_lot_colliders(iz_city, iz_lots, rural_iz_city, interiors.get("places"))
 		KratorMultikitCity.update_lighting(rural_iz_city, Vector3.ZERO, 0.4, KratorKitLighting.MODE_TRADITIONAL, 0.0)
 		stats["rural_izani_lots"] = iz_lots.size()
 

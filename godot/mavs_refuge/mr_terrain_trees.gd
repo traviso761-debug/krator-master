@@ -90,9 +90,9 @@ func height_at(layout: MavsRefugeLayout, x: float, z: float) -> float:
 	var h10: float = _near_h[iz * row + ix + 1]
 	var h01: float = _near_h[(iz + 1) * row + ix]
 	var h11: float = _near_h[(iz + 1) * row + ix + 1]
-	if fx <= fz:
-		return h00 + fz * (h01 - h00) + fx * (h11 - h01)
-	return h00 + fx * (h10 - h00) + fz * (h11 - h10)
+	if fx + fz <= 1.0:          # (the two triangles the cell is drawn as)
+		return h00 + fx * (h10 - h00) + fz * (h01 - h00)
+	return h11 + (1.0 - fx) * (h01 - h11) + (1.0 - fz) * (h10 - h11)
 
 
 func step_ferry(dt: float) -> void:
@@ -742,6 +742,8 @@ void fragment() {
 		var bz_q: float = rz_q + lt_q.y * sd_q * off_q
 		var by_q: float = minf(layout.terrain_h(bx_q, bz_q), layout.river_level(s_q) + 0.4) - 0.35
 		var rk_q: float = lerpf(1.4, 4.2, hq2)
+		if layout.at_quay(bx_q, bz_q, rk_q):
+			continue
 		boulder_xf.append(Transform3D(Basis.from_euler(Vector3(0.0, hq1 * TAU, 0.0)).scaled(Vector3(rk_q, rk_q * 0.68, rk_q * 0.92)), Vector3(bx_q, by_q + rk_q * 0.25, bz_q)))
 
 	var ledge_m: ArrayMesh = KratorKmat.smooth_and_bevel_rock_mesh(ledge_st.commit(), 0.50)
@@ -2394,7 +2396,7 @@ static func _build_fan_banana_mesh() -> ArrayMesh:
 static func _is_flora_keepout(layout: MavsRefugeLayout, x: float, z: float, pad_extra: float = 0.0) -> bool:
 	if layout.has_method("is_site_flora_keepout") and bool(layout.call("is_site_flora_keepout", x, z, pad_extra)):
 		return true
-	if layout.river_dist(x, z) < 2.5 + pad_extra:
+	if layout.river_dist(x, z) < 2.5 + pad_extra or layout.at_quay(x, z, pad_extra):
 		return true
 	if road_and_yard_mask(layout, x, z) > (0.24 if pad_extra > 2.0 else 0.44):
 		return true

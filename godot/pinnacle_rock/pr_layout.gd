@@ -933,7 +933,7 @@ func _build_pads_and_roads() -> void:
 			# Offset permanent pasture kraal slightly south of the dynamic nomad tent pad so tents & kraal never overlap!
 			var kp := Vector3(np.x, ny, np.z + 28.0)
 			nb["pos"] = Vector3(np.x, ny, np.z - 14.0)
-			nb["hangar_pos"] = Vector3(np.x + 16.0, ny, np.z - 22.0)
+			nb["hangar_pos"] = Vector3(np.x + 16.0, ny, np.z - 22.0) if nb["is_flyer"] else Vector3(np.x - 7.5, ny, np.z - 9.5)          # (a ground band ties its beast beside its tents)
 			var sp_s: String = str(nb["beast"])
 			var tr_s: String = str(nb["tribe"])
 			ranches.append({

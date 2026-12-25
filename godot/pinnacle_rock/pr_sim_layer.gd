@@ -35,18 +35,20 @@ func _populate_named_citizens_and_households() -> void:
 	if rural_beds.is_empty():
 		rural_beds.append({"pos": Vector3(-1060.0, 28.2, -320.0), "yaw": 0.0, "zone": "rural", "tribe": "threehorn", "indoor": true})
 
+	var hall_d: Dictionary = layout.get("assembly_hall")
+	var hall_p := Vector3(hall_d["x"], hall_d["y"], hall_d["z"])
 	var named_defs: Array[Dictionary] = [
 		{"id": "named_wingclaw_host_chief", "name": "Host-Chieftain · Wingclaw Seat of Tsé-Íí'áh", "people": "beast_riders", "tier": "noble", "body": "mpfb_male",
-		 "pos": Vector3(0.0, 250.56, -273.0), "yaw": 0.0, "barter_good": "leather_tack",
+		 "pos": hall_p + Vector3(0.0, 0.56, -5.0), "yaw": 0.0, "barter_good": "leather_tack",
 		 "lines": ["Welcome to Tsé-Íí'áh—Pinnacle Rock, northern seat of the twelve free Beast-Rider tribes!", "Three thousand townsfolk hold the three sandstone tiers and six floor terraces, while eighteen bands muster here every monsoon."]},
 		{"id": "named_quetzal_wing_commander", "name": "Sky-Marshal · Posted Quetzal East Wing", "people": "beast_riders", "tier": "lancer", "body": "mpfb_female",
-		 "pos": Vector3(240.0, 250.05, -42.0), "yaw": -1.57, "barter_good": "silk_cloth",
+		 "pos": Vector3(234.0, 250.05, -14.0), "yaw": -1.57, "barter_good": "silk_cloth",
 		 "lines": ["Our Quetzal Wing holds the three eastern sandstone fins overlooking the Dasri caravan trail to Shade.", "Mount any saddled Quetzalcoatlus or Wingclaw Archaeopteryx [E] and soar above the Heart's spires!"]},
 		{"id": "named_nightwing_captain", "name": "Dusk-Captain · Posted Nightwing West Wing", "people": "beast_riders", "tier": "stalker", "body": "mpfb_male",
 		 "pos": Vector3(-240.0, 250.05, 16.0), "yaw": 1.57, "barter_good": "bone_spears",
 		 "lines": ["At sundown our Nightwing giant-bat riders launch off the west cliff roosts toward Port Goto and the Painted-Men march.", "Ride the West Seep Capstan Lift [E] straight down to the cliff spring or climb the Great South Stair."]},
 		{"id": "named_deep_root_keeper", "name": "Sanctuary Speaker · The Deep Root Cavern", "people": "beast_riders", "tier": "noble", "body": "mpfb_female",
-		 "pos": Vector3(-128.0, 232.06, -142.0), "yaw": 1.57, "barter_good": "glow_fungus",
+		 "pos": (layout.get("deep_root_cavern")["center"] as Vector3) + Vector3(0.0, 0.06, 0.0), "yaw": 1.57, "barter_good": "glow_fungus",
 		 "lines": ["Beneath the twelve standing stones and stack-fig skylight lies the Deep Root—holiest sanctuary of all five Beast-Rider nature shrines.", "Every clan leaves offerings beside the subterranean rain pool before riding out on dry-season ventures."]},
 		{"id": "named_shade_dasri_factor", "name": "Caravan Syndic · Shade Oasis & Dasri Factor", "people": "dasri", "tier": "trade", "body": "mpfb_male",
 		 "pos": Vector3(64.0, 250.05, 366.0), "yaw": 3.14, "barter_good": "grain",
@@ -94,7 +96,7 @@ func _populate_named_citizens_and_households() -> void:
 			"people": "beast_riders",
 			"tier": "trade",
 			"body": "mpfb_female" if hi % 2 == 0 else "mpfb_male",
-			"pos": hp + Vector3(3.5, 0.0, -3.5),
+			"pos": Vector3(hp.x + 3.5, ground_at.call(hp.x + 3.5, hp.z - 3.5), hp.z - 3.5),
 			"yaw": 0.4,
 			"barter_good": "grain",
 			"lines": ["%s counts two hundred twenty-nine homesteaders sending fonio, millet, and dried fruit up the road to Tsé-Íí'áh." % str(hm["name"])],
@@ -118,14 +120,17 @@ func _populate_named_citizens_and_households() -> void:
 	var berths_arr: Array = layout.get("nomad_berths")
 	for bi_e: int in range(mini(12, berths_arr.size())):
 		var nb_e: Dictionary = berths_arr[bi_e]
+		var inward := -Vector3(nb_e["pos"].x, 0.0, nb_e["pos"].z).normalized()           # (the way the tents look)
+		var front: Vector3 = nb_e["pos"] + inward * 6.6
+		front.y = ground_at.call(front.x, front.z)
 		named_defs.append({
 			"id": "named_nomad_envoy_%d" % bi_e,
 			"name": "Band Chieftain · %s" % str(nb_e["name"]),
 			"people": "beast_riders",
 			"tier": "lancer" if bool(nb_e["is_flyer"]) else "trade",
 			"body": "mpfb_male" if bi_e % 2 == 0 else "mpfb_female",
-			"pos": (nb_e["pos"] as Vector3) + Vector3(0.0, 0.0, 3.2),
-			"yaw": 0.0,
+			"pos": front,
+			"yaw": atan2(inward.x, inward.z),
 			"barter_good": "roasted_meat" if not bool(nb_e["is_flyer"]) else "leather_tack",
 			"lines": ["Our %s camps at Tsé-Íí'áh in the wet monsoon and ranges out to %s in the dry season!" % [str(nb_e["name"]), str(nb_e["range_target"])]],
 		})
@@ -134,7 +139,8 @@ func _populate_named_citizens_and_households() -> void:
 	var fill_i: int = 0
 	while named_defs.size() < POOL_NAMED and not m_stalls.is_empty():
 		var ms: Dictionary = m_stalls[(fill_i * 3) % m_stalls.size()]
-		var sp_m: Vector3 = (ms["pos"] as Vector3) - Vector3(sin(float(ms["yaw"])), 0.0, cos(float(ms["yaw"]))) * 1.25
+		var sp_m: Vector3 = (ms["pos"] as Vector3) - Vector3(sin(float(ms["yaw"])), 0.0, cos(float(ms["yaw"]))) * 0.1   # (between the counter and the shelf)
+		sp_m.y = ground_at.call(sp_m.x, sp_m.z)
 		var factor_ppl: String = "izani" if fill_i % 4 == 0 else ("dasri" if fill_i % 5 == 1 else "beast_riders")
 		named_defs.append({
 			"id": "named_market_factor_%02d" % fill_i,
@@ -189,6 +195,14 @@ func _populate_named_citizens_and_households() -> void:
 			"outdoor": true,
 		})
 	metrics["named_npcs"] = named_npcs.size()
+	var places: KTownPlaces = interiors.get("places")
+	places.block_routes(convoys, town_porters, Callable(layout, "terrain_h"))
+	_seat_claims = places.hold_posts(named_npcs, seats_reg)
+	places.block_beasts(fauna_stations.get("ground_beasts"))
+	places.block_lifts(layout.get("lifts"))
+	places.block(Vector3(7.0, 250.0, -223.0), 0.0, Vector3(22.0, 3.0, 7.0))          # (the player's party and its mounts start here: pr_party_mode.gd)
+	for pad: Dictionary in layout.get("nomad_berths"):
+		places.block_camp(pad["pos"], atan2(-pad["pos"].x, -pad["pos"].z), pad["hangar_pos"])
 
 	# Build Exact `979` 4-Kin Households (`750` Town = `3,000` pop + `229` Clearings = `916` pop -> `3,916` Total!)
 	var ws_all: Array = interiors.get("workstation_slots")
@@ -243,6 +257,7 @@ func _populate_named_citizens_and_households() -> void:
 	var site_idx: int = 0
 	var site_used: int = 0
 
+	var floors := KFloor.new(get_world_3d(), ground_at, Callable(layout, "water_height_at"))
 	for ci: int in range(PR_POP_TOTAL):
 		var hhi_c: int = ci / hh_size
 		var hh_mem_i: int = ci % hh_size
@@ -252,10 +267,10 @@ func _populate_named_citizens_and_households() -> void:
 		var shift: int = 2 if (hhi_c % 12 == 11) else (1 if (hhi_c % 4 == 3) else 0)
 
 		var bed_d: Dictionary
-		var work_pos: Vector3
-		var work_pos_b: Vector3
+		var work_pos: Vector3                     # (where his work is: `give_work`, below, makes it a way of his own there)
 		var social_pos: Vector3
-		var refuge_pos := Vector3(cos(float(ci) * 0.41) * (45.0 + float(ci % 85)), 250.0, -240.0 + sin(float(ci) * 0.41) * 55.0)
+		var refuge_pos := Vector3(cos(float(ci) * 0.41), 0.0, sin(float(ci) * 0.41) * 0.35) * (45.0 + float(ci % 85)) + Vector3(0.0, 250.0, -240.0)
+		refuge_pos = places.stand(refuge_pos, floors.room.bind(250.0), KTownPlaces.BELL)
 		var role_s: String = "Mesa Artisan"
 		var trade_key: String = "craft"
 		var site_label: String = "Tsé-Íí'áh Mesa Town"
@@ -276,32 +291,21 @@ func _populate_named_citizens_and_households() -> void:
 				ethnic_key = "yuni"
 
 			if ci % 5 == 0 and not m_stalls.is_empty():
-				var ms_c: Dictionary = m_stalls[ci % m_stalls.size()]
-				var ma_t: float = float(ci) * 0.85
-				work_pos = (ms_c["pos"] as Vector3) + Vector3(cos(ma_t) * 1.6, 0.0, sin(ma_t) * 1.5)
-				var ms_b: Dictionary = m_stalls[(ci + 3) % m_stalls.size()]
-				work_pos_b = (ms_b["pos"] as Vector3) + Vector3(-1.4, 0.0, 1.4)
-				if absf(work_pos_b.y - work_pos.y) > 2.5:
-					work_pos_b = work_pos + Vector3(3.2, 0.0, -2.6)
+				work_pos = m_stalls[ci % m_stalls.size()]["pos"]
 				role_s = "Crown & Caravan Trader"
 				trade_key = "market"
 			else:
 				var tws: Dictionary = town_ws[ci % town_ws.size()]
 				var tw_raw: String = str(tws.get("trade", "bough_farmer"))
-				var ja: float = float(ci) * 1.17
-				var jr: float = 1.4 + float(ci % 3) * 1.2
-				work_pos = (tws["pos"] as Vector3) + Vector3(cos(ja) * jr, 0.0, sin(ja) * jr)
-				var tws_b: Dictionary = town_ws[(ci + 2) % town_ws.size()]
-				work_pos_b = (tws_b["pos"] as Vector3) + Vector3(sin(ja) * 2.0, 0.0, cos(ja) * 2.0)
-				if absf(work_pos_b.y - work_pos.y) > 3.5:
-					work_pos_b = work_pos + Vector3(cos(ja + 1.9) * 7.5, 0.0, sin(ja + 1.9) * 7.5)
+				work_pos = tws["pos"]
 				role_s = ("Terrace Farmer" if work_pos.y < 80.0 else "Mesa " + tw_raw.replace("_", " ").capitalize())
 				site_label = "Floor Farm Ring" if work_pos.y < 80.0 else "Tsé-Íí'áh Mesa Town"
 				trade_key = "smith" if tw_raw.contains("smith") else ("farm" if (tw_raw.contains("farm") or tw_raw.contains("orchard") or tw_raw.contains("fungus")) else "craft")
 			if ci % 6 == 0 and not c_seats.is_empty():
 				social_pos = (c_seats[ci % c_seats.size()] as Dictionary)["pos"]
 			else:
-				social_pos = Vector3(cos(float(ci) * 0.63) * 26.0, 250.0, -268.0 + sin(float(ci) * 0.63) * 26.0)
+				social_pos = hall_p + Vector3(cos(float(ci) * 0.63), 0.0, sin(float(ci) * 0.63)) * (24.0 + float(ci % 30))
+			social_pos = places.stand(social_pos, _square_floor)
 		else:
 			rural_cnt += 1
 			while site_idx < hamlets_arr.size() - 1 and site_used >= int((hamlets_arr[site_idx] as Dictionary)["pop"]):
@@ -320,38 +324,27 @@ func _populate_named_citizens_and_households() -> void:
 			var h_task: int = site_used % 4
 			if ethnic_key == "yuni":
 				work_pos = sp_base + Vector3(-4.0, 0.0, 2.0)
-				work_pos_b = sp_base + Vector3(5.0, 0.0, -2.0)
 				role_s = "Yuni Seep Distiller"
 				trade_key = "salvage"
 			elif h_task <= 1:
-				var side_f: float = -1.0 if (site_used % 2 == 0) else 1.0
-				var row_z: float = -4.0 + float((site_used / 2) % 3) * 4.0
-				var row_x0: float = lerpf(-5.8, 5.8, MRLayout.hash2_i(ci, 19))
-				var row_x1: float = clampf(-row_x0 + 1.5, -6.0, 6.0)
-				work_pos = Vector3(sp_base.x + side_f * 44.0 + row_x0, 0.0, sp_base.z - 8.0 + row_z)
-				work_pos_b = Vector3(sp_base.x + side_f * 44.0 + row_x1, 0.0, sp_base.z - 8.0 + (-4.0 + float(((site_used / 2) + 1) % 3) * 4.0))
+				work_pos = sp_base + Vector3(-44.0 if site_used % 2 == 0 else 44.0, 0.0, -8.0)
 				role_s = "Clearing Fonio & Orchard Farmer"
 				trade_key = "farm"
 			elif h_task == 2 and not site_ws_list.is_empty():
 				var sw_d: Dictionary = site_ws_list[site_used % site_ws_list.size()]
 				var sw_tr: String = str(sw_d.get("trade", "granary"))
-				work_pos = (sw_d["pos"] as Vector3) + Vector3(1.8, 0.0, 1.5)
-				var sw_b: Dictionary = site_ws_list[(site_used + 1) % site_ws_list.size()]
-				work_pos_b = (sw_b["pos"] as Vector3) + Vector3(-2.0, 0.0, 1.8)
+				work_pos = sw_d["pos"]
 				role_s = "Clearing " + sw_tr.replace("_", " ").capitalize()
 				trade_key = "smith" if sw_tr.contains("smith") else "craft"
 			else:
 				var kraal_ref: Dictionary = (layout.get("ranches") as Array)[ci % maxi(1, (layout.get("ranches") as Array).size())]
-				var kp_r: Vector3 = kraal_ref["pos"]
-				work_pos = kp_r + Vector3(lerpf(-9.0, 9.0, MRLayout.hash2_i(ci, 29)), 0.0, 2.0)
-				work_pos_b = kp_r + Vector3(lerpf(-7.0, 7.0, MRLayout.hash2_i(ci, 31)), 0.0, -14.0)
+				work_pos = (kraal_ref["pos"] as Vector3) + Vector3(lerpf(-9.0, 9.0, MRLayout.hash2_i(ci, 29)), 0.0, -14.0)
 				role_s = "Pasture Kraal Herder"
 				trade_key = "herd"
 			bed_d = rural_beds[(ci - PR_POP_TOWN) % rural_beds.size()]
 			work_pos.y = float(layout.call("terrain_h", work_pos.x, work_pos.z))
-			work_pos_b.y = float(layout.call("terrain_h", work_pos_b.x, work_pos_b.z))
 			social_pos = sp_base + Vector3(lerpf(-9.0, 9.0, MRLayout.hash2_i(ci, 47)), 0.0, lerpf(-8.0, 8.0, MRLayout.hash2_i(ci, 59)))
-			social_pos.y = float(layout.call("terrain_h", social_pos.x, social_pos.z))
+			social_pos = places.stand(social_pos, ground_at)
 
 		var crowd_people: String = "izani" if ethnic_key == "izani" else "beast_riders"
 		var cid_str: String = "pr_cit_%04d" % ci
@@ -387,11 +380,10 @@ func _populate_named_citizens_and_households() -> void:
 			"bed_pos": bed_d["pos"] as Vector3,
 			"bed_yaw": float(bed_d["yaw"]),
 			"work_pos": work_pos,
-			"work_pos_b": work_pos_b,
 			"social_pos": social_pos,
 			"refuge_pos": refuge_pos,
 			"pos": work_pos,
-			"yaw": atan2(work_pos_b.x - work_pos.x, work_pos_b.z - work_pos.z),
+			"yaw": 0.0,
 			"act": "WORK",
 			"moving": false,
 			"outdoor": true,
@@ -408,6 +400,7 @@ func _populate_named_citizens_and_households() -> void:
 			},
 			"happiness": 84.0,
 		})
+	places.give_work(citizens, floors)
 
 	metrics["population"] = citizens.size()
 	metrics["town_pop"] = town_cnt

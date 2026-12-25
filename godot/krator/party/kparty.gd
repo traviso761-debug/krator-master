@@ -22,8 +22,8 @@ const KWheeled := preload("res://krator/wheeled.gd")
 const KPortrait := preload("res://krator/kportrait.gd")
 
 const REACH := 1.25                         # how near a hand must be
-const GRIP_H := 0.92                        # how high off the ground a carried thing's handholds ride: hip height
-const STAND_OFF := 0.30                     # how far from its end a carrier stands
+const GRIP_H := 1.02                        # how high off the ground a carried thing's handholds ride: at the waist, where her arms reach them
+const STAND_OFF := [0.38, 0.30]             # how far from its end a carrier stands, with it before her and behind her: her legs clear of it as she walks (a load can have its own, `stand_off`)
 const LIFT_S := 0.6                         # seconds a load takes to come up, or go down
 const HAUL_PACE := 1.25                     # m/s with a load between them, before the load slows them
 const ROLLING := 0.07                       # a cart's drag on level ground, of its weight
@@ -721,22 +721,32 @@ func order_interact(id: String, who: Array = [], haul: bool = false) -> Dictiona
 	var offsets: Array = []
 	var grips: Array = []
 	var n := who.size()
+	var ride := 0.0                                  # the handholds' height over the ground
+	var apart: Array = t.get("stand_off", STAND_OFF)
 	for i in range(n):
+		# (both are for somebody of the body's plain size: by as much more for somebody taller)
+		var fig := (who[i] as Node3D).get("fig") as KCharFigure
+		var tall := fig.size * fig.legs_k if fig != null else 1.0
+		ride += GRIP_H * tall / n
 		if i == 0:
-			offsets.append(Vector3(0.0, 0.0, -(L + STAND_OFF)))
+			offsets.append(Vector3(0.0, 0.0, -(L + float(apart[0]) * tall)))
 			grips.append({"L": Vector3(gw, grip_y, -L + 0.02), "R": Vector3(-gw, grip_y, -L + 0.02)})
 		elif i == 1:
-			offsets.append(Vector3(0.0, 0.0, L + STAND_OFF))
+			offsets.append(Vector3(0.0, 0.0, L + float(apart[1]) * tall))
 			grips.append({"L": Vector3(gw, grip_y, L - 0.02), "R": Vector3(-gw, grip_y, L - 0.02)})
 		else:
 			# along the sides, left and right by turns, spaced down its length: the hand next to it holds it
 			var k := i - 2
 			var sx := 1.0 if k % 2 == 0 else -1.0
 			var z := L * (0.0 if n <= 4 else lerpf(-0.6, 0.6, float(k / 2) / maxf(1.0, float((n - 3) / 2))))
-			offsets.append(Vector3(sx * (W + STAND_OFF + 0.05), 0.0, z))
+			offsets.append(Vector3(sx * (W + float(apart[1]) * tall + 0.05), 0.0, z))
 			grips.append({("R" if sx > 0.0 else "L"): Vector3(sx * (W - 0.02), grip_y, z + 0.12)})
+	var front := (who[1] as Node3D).get("fig") as KCharFigure if n > 1 else null
+	if front != null:                                # (she has it behind her, and holds it where her arms hang back to it)
+		for side: String in grips[1]:
+			grips[1][side].y = clampf(grip_y + front.holds_behind() - ride, minf(0.05, grip_y), grip_y)
 	var h := {"thing": id, "members": who.duplicate(), "offsets": offsets, "grips": grips, "path": [], "yaw": lie, "turn": rest_yaw - lie, "state": "gathering",
-		"need": mass, "have": float(cl["have"]), "at": 0, "lift": clampf(GRIP_H - grip_y, 0.05, 0.6), "up": 0.0}
+		"need": mass, "have": float(cl["have"]), "at": 0, "lift": maxf(ride - grip_y, 0.05), "up": 0.0}
 	hauls.append(h)
 	var basis := Basis(Vector3.UP, lie)
 	for i in range(n):
@@ -903,11 +913,12 @@ func step(dt: float, manual_vel: Vector3 = Vector3.ZERO) -> void:
 				pos.x = goal.x
 				pos.z = goal.z
 				path.pop_front()
+				going = not path.is_empty()          # (past a point of the way they go on in their stride)
 			else:
 				pos += to / dd * stride
 				h["yaw"] = lerp_angle(float(h["yaw"]), atan2(to.x, to.z), clampf(dt * 2.2, 0.0, 1.0))
 				going = true
-		# it comes up off the ground over a moment, to where its handholds ride at the carriers' hips
+		# it comes up off the ground over a moment, to where its handholds ride at the carriers' waists
 		h["up"] = minf(1.0, float(h["up"]) + dt / LIFT_S)
 		var base_y := float(ground_y.call(pos.x, pos.z)) + float(h["lift"]) * smoothstep(0.0, 1.0, float(h["up"]))
 		pos.y = base_y

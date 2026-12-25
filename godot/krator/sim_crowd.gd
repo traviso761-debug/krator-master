@@ -250,12 +250,12 @@ func step_external_pool(dt: float, cam_pos: Vector3, bound_slots: Dictionary) ->
 		var pos_ref: Vector3 = e["world_pos"]
 		var cam_dist: float = pos_ref.distance_to(cam_pos)
 		var is_prio: bool = bool(e.get("priority", false))
-		var want_clip: String = String(TALK_STEP_CLIPS[posmod(int(e.get("talk_step_idx", 0)), TALK_STEP_CLIPS.size())]) if is_talking else (String(e.get("move_clip", "walk")) if bool(e["moving"]) else String(e["idle_clip"]))
+		var want_clip: String = String(TALK_STEP_CLIPS[posmod(int(e.get("talk_step_idx", 0)), TALK_STEP_CLIPS.size())]) if is_talking else gait_of(e, String(e.get("move_clip", "walk")) if bool(e["moving"]) else String(e["idle_clip"]))
 		if cam_dist >= (maxf(115.0, cull_dist) if is_prio else cull_dist) and not is_talking:
 			if String(e["playing_clip"]) != want_clip:
-				fig.play(_resolve_anim(fig, want_clip))
-				e["playing_clip"] = want_clip
+				change_clip(e, want_clip)
 			actor.position = pos_ref
+			e.erase("way")
 			actor.rotation.y = float(e["yaw"])
 			actor.visible = false
 			continue
@@ -271,15 +271,20 @@ func step_external_pool(dt: float, cam_pos: Vector3, bound_slots: Dictionary) ->
 
 		# a far figure already on a shared pose, its clip unchanged: its place and nothing else (no pose of its own to run)
 		if far_share_dist > 0.0 and not is_talking and String(e.get("far_pose_clip", "")) == want_clip and cam_dist > far_share_dist * 0.92:
-			(e["far_pose_ref"] as Dictionary)["used"] = _far_frame
+			var on_pose: Dictionary = e["far_pose_ref"]
 			if not actor.visible:
 				actor.visible = true
-			if actor.position != pos_ref:
-				actor.position = pos_ref
 			var yaw_far: float = float(e["yaw"])
 			if float(e.get("far_yaw", INF)) != yaw_far:
 				actor.rotation.y = yaw_far
 				e["far_yaw"] = yaw_far
+			# (whoever on this pose is looked at first in a frame sets its pace: in a town all who go in one clip go about as fast)
+			if int(on_pose["used"]) != _far_frame:
+				on_pose["rate"] = _tread(on_pose, _way(actor, pos_ref), maxf(float(e["pose_acc"]) + clamped_dt, 0.001), float(on_pose["own"]) * actor.scale.z)
+				on_pose["used"] = _far_frame
+			if actor.position != pos_ref:
+				actor.position = pos_ref
+			e["pose_acc"] = 0.0
 			e["far_d"] = cam_dist
 			continue
 
@@ -298,12 +303,10 @@ func step_external_pool(dt: float, cam_pos: Vector3, bound_slots: Dictionary) ->
 				KCharMid.swap(fig, mid_want)
 				_far_spent_us += Time.get_ticks_usec() - t_mid
 				e["mid_on"] = mid_want
-		# a figure standing where it stood is not moved again (a set transform goes down to every mesh under it)
-		if actor.position != pos_ref:
-			actor.position = pos_ref
 		var yaw_now: float = float(e["yaw"])
 		if actor.rotation.y != yaw_now:
 			actor.rotation.y = yaw_now
+		move_person(e, pos_ref)
 		if fig is KCharFigure or fig.has_method("set_shadow_casting"):
 			fig.set_shadow_casting(cam_dist <= 28.0)
 		if moved_far:
@@ -317,10 +320,7 @@ func step_external_pool(dt: float, cam_pos: Vector3, bound_slots: Dictionary) ->
 			var to_npc: Vector3 = (actor.global_position - cam3d_pos).normalized()
 			in_front = to_npc.dot(cam_fwd) > -0.22
 
-		if String(e["playing_clip"]) != want_clip:
-			var resolved: String = _resolve_anim(fig, want_clip)
-			fig.play(resolved)
-			e["playing_clip"] = want_clip
+		if String(e["playing_clip"]) != want_clip and not change_clip(e, want_clip):
 			var init_dt: float = 0.05 + fmod(float(e["seed"]) * 0.037, 0.35)
 			if is_talking or (cam_dist < cloth_hero_dist and in_front):
 				fig.cloth = true
@@ -330,7 +330,7 @@ func step_external_pool(dt: float, cam_pos: Vector3, bound_slots: Dictionary) ->
 				fig.step_crowd_lod(init_dt, true)
 			e["pose_acc"] = 0.0
 			if bool(e.get("far_on", false)):
-				e["pose_acc"] = fmod(float(e["seed"]) * 0.6180339887, 1.0) * 0.2
+				_far_phase(e)
 			continue
 
 		if bool(e.get("far_on", false)) and not is_talking:
@@ -348,6 +348,7 @@ func step_external_pool(dt: float, cam_pos: Vector3, bound_slots: Dictionary) ->
 						e["far_pose_ref"] = pose
 					e["far_pose_clip"] = want_clip
 					e["far_yaw"] = INF
+					e["pose_acc"] = 0.0
 					pose["used"] = _far_frame
 					continue
 				if shared:
@@ -355,27 +356,27 @@ func step_external_pool(dt: float, cam_pos: Vector3, bound_slots: Dictionary) ->
 			var far_step: float = (0.033 if cam_dist < 38.0 else (0.10 if cam_dist < 60.0 else 0.20)) if in_front else 0.32
 			var far_acc: float = float(e["pose_acc"]) + clamped_dt
 			if far_acc >= far_step:
-				fig.step_crowd_lod(far_acc * float(e["cadence_jitter"]), false)
+				step_person(e, far_acc, false, false)
 				far_acc = 0.0
 			e["pose_acc"] = far_acc
 			continue
 
 		if is_talking or (cam_dist < cloth_hero_dist and in_front):
 			fig.cloth = true
-			fig._process(clamped_dt * float(e["cadence_jitter"]))
+			step_person(e, clamped_dt, true)
 		elif in_front and cam_dist < 18.0:
 			fig.cloth = false
 			ik_left -= 1
-			fig.step_crowd_lod(clamped_dt * float(e["cadence_jitter"]), ik_left >= 0)
+			step_person(e, clamped_dt, false, ik_left >= 0)
 		elif in_front and cam_dist < 38.0:
 			fig.cloth = false
-			fig.step_crowd_lod(clamped_dt * float(e["cadence_jitter"]), false)
+			step_person(e, clamped_dt, false, false)
 		else:
 			fig.cloth = false
 			var cadence_step: float = 0.10 if in_front else 0.32
 			var acc: float = float(e["pose_acc"]) + clamped_dt
 			if acc >= cadence_step:
-				fig.step_crowd_lod(acc * float(e["cadence_jitter"]), false)
+				step_person(e, acc, false, false)
 				acc = 0.0
 			e["pose_acc"] = acc
 	if far_share_dist > 0.0:
@@ -473,24 +474,18 @@ func step_crowd(dt: float, hour_24: float, clock_rate: float, cam_pos: Vector3) 
 		actor.visible = true
 		if fig.has_method("set_shadow_casting"):
 			fig.set_shadow_casting(cam_dist <= 32.0)
-		if mode == "oidong" and stream != null:
-			actor.position = stream.local(pos_ref.x, pos_ref.y, pos_ref.z)
-		else:
-			actor.position = pos_ref
 		actor.rotation.y = float(e["yaw"])
+		move_person(e, stream.local(pos_ref.x, pos_ref.y, pos_ref.z) if mode == "oidong" and stream != null else pos_ref)
 
 		# Ensure clip matches current talking/moving/dwelling state (steps through natural conversational gestures!)
 		var talk_clip_s := String(TALK_STEP_CLIPS[posmod(int(e.get("talk_step_idx", 0)), TALK_STEP_CLIPS.size())])
-		var want_clip: String = talk_clip_s if is_talking else (String(e.get("move_clip", "walk")) if bool(e["moving"]) else String(e["idle_clip"]))
+		var want_clip: String = talk_clip_s if is_talking else gait_of(e, String(e.get("move_clip", "walk")) if bool(e["moving"]) else String(e["idle_clip"]))
 		var in_front := true
 		if cam_fwd.length_squared() > 0.01 and cam_dist > 7.5:
 			var to_npc := (actor.global_position - get_viewport().get_camera_3d().global_position).normalized()
 			in_front = to_npc.dot(cam_fwd) > -0.22
 
-		if String(e["playing_clip"]) != want_clip:
-			var resolved := _resolve_anim(fig, want_clip)
-			fig.play(resolved)
-			e["playing_clip"] = want_clip
+		if String(e["playing_clip"]) != want_clip and not change_clip(e, want_clip):
 			# Advance immediately so skeleton assumes the clip's natural posture on frame 0 (zero T-pose!)
 			var init_dt := 0.05 + fmod(float(e["seed"]) * 0.037, 0.35)
 			if is_talking or (cam_dist < 10.5 and in_front):
@@ -504,27 +499,168 @@ func step_crowd(dt: float, hour_24: float, clock_rate: float, cam_pos: Vector3) 
 
 		if is_talking or (cam_dist < 10.5 and in_front):
 			fig.cloth = true
-			fig._process((clamped_dt if is_talking else step_dt) * float(e["cadence_jitter"]))
+			step_person(e, clamped_dt if is_talking else step_dt, true)
 		elif in_front and cam_dist < 34.0:
 			fig.cloth = false
-			fig.step_crowd_lod(step_dt * float(e["cadence_jitter"]))
+			step_person(e, step_dt, false)
 		elif in_front and cam_dist < ANIM_FULL_DIST:
 			fig.cloth = false
 			var acc := float(e["pose_acc"]) + step_dt
 			if acc >= 0.065:
-				fig.step_crowd_lod(acc * float(e["cadence_jitter"]))
+				step_person(e, acc, false)
 				acc = 0.0
 			e["pose_acc"] = acc
 		else:
 			fig.cloth = false
 			var far_acc := float(e["pose_acc"]) + step_dt
 			if far_acc >= 0.45:
-				fig.step_crowd_lod(far_acc)
+				step_person(e, far_acc, false)
 				far_acc = 0.0
 			e["pose_acc"] = far_acc
 
 	if not palanquin_parties.is_empty():
 		_step_palanquin_parties(step_dt, cam_pos)
+
+
+# ---------------------------------------------------------------------------
+# Feet that hold the ground (krator/character/kchar_stride.gd)
+# ---------------------------------------------------------------------------
+# Somebody who goes takes his clip by the ground he is really moved over, whoever moves him and however fast the clock runs: so many
+# metres since his last pose, so much of a stride. Not every town moves its people in every frame. In a frame without a move his legs wait
+# with his body, and take all that ground with the next one: a stride begun is not walked out on the spot under somebody who hops along.
+# An entry `e` (its "actor", "fig", "moving", "playing_clip", "cadence_jitter") keeps the ground covered in "way", the seconds since he was
+# last moved in "still", the speed he goes at in "pace", his KCharStride in "legs", what his clip covers in "own" and how fast he walks with
+# a load rather than shuffles in "walks_from".
+
+## his node, already turned the way he goes, put at `to`, and the ground he goes over counted
+static func move_person(e: Dictionary, to: Vector3) -> void:
+	var actor: Node3D = e["actor"]
+	if actor.position == to:                 # (one standing where he stood is not moved again: a set transform goes down to every mesh under him)
+		return
+	e["way"] = (e.get("way", Vector2.ZERO) as Vector2) + _way(actor, to)
+	actor.position = to
+
+
+# from where a node is to `to`, metres over the ground: x, along the way it faces, which is all that legs can take a body over (a step aside
+# into another lane, or a place that moves along one axis at a time, 600 km out, is no stride); y, all in all
+static func _way(node: Node3D, to: Vector3) -> Vector2:
+	var by := to - node.position
+	var ahead := node.basis.z
+	return Vector2((by.x * ahead.x + by.z * ahead.z) / Vector2(ahead.x, ahead.z).length(), Vector2(by.x, by.z).length())
+
+
+## the clip he takes for the one asked for: with a load (walk_carry) a shuffle or a walk, by how fast he goes
+static func gait_of(e: Dictionary, clip: String) -> String:
+	var walk: String = KCharLaden.WALK_WITH.get(clip, "")
+	if walk == "":
+		return clip
+	var speed: float = e.get("pace", 0.0)
+	if speed <= 0.0:                         # (not yet seen to go anywhere)
+		if not bool(e.get("moving", false)):
+			return clip
+		speed = GOES_AT
+	var from: float = e.get("walks_from", 0.0)
+	if from == 0.0:
+		from = _legs_of(e).walks_from(walk) if e["fig"] is KCharFigure else INF
+		e["walks_from"] = from
+	return walk if speed >= from * (KCharStride.KEEP if e["playing_clip"] == walk else 1.0) else clip
+
+
+## his figure put into `clip`. -> true if he goes on in it in the middle of his stride, from one gait into another; false if he starts it
+static func change_clip(e: Dictionary, clip: String) -> bool:
+	var fig: Variant = e["fig"]
+	var res := _resolve_anim(fig, clip)
+	e["playing_clip"] = clip
+	e["own"] = -1.0
+	if fig is KCharFigure and bool(e.get("moving", false)) and fig._clip in KCharStride.GAITS and res in KCharStride.GAITS:
+		_legs_of(e).change(res)
+		return true
+	fig.play(res)
+	e.erase("way")
+	return false
+
+
+## his figure stepped by `dt` seconds, `whole` (KCharFigure._process: cloth and posture) or as one of a crowd (step_crowd_lod): over the ground at
+## the rate that holds his feet to it, and where he stands at a cadence of his own
+static func step_person(e: Dictionary, dt: float, whole: bool, near_ik := true) -> void:
+	var fig: Variant = e["fig"]
+	var way: Vector2 = e.get("way", Vector2.ZERO)
+	var rate := -1.0
+	if way.y != 0.0:
+		e["way"] = Vector2.ZERO
+	if dt > 0.0 and (way.y > 0.0 or float(e.get("still", RESTS)) < RESTS):
+		var own: float = e.get("own", -1.0)
+		if own < 0.0:
+			own = _own_pace(e, fig)
+			e["own"] = own
+		rate = _tread(e, way, dt, own * (e["actor"] as Node3D).scale.z)
+	elif not bool(e.get("moving", false)):
+		e["pace"] = 0.0
+	if rate >= 0.0:
+		fig.player.speed_scale = rate
+	else:
+		dt *= float(e.get("cadence_jitter", 1.0))
+	if whole:
+		fig._process(dt)
+	else:
+		fig.step_crowd_lod(dt, near_ik)
+	if rate >= 0.0:
+		fig.player.speed_scale = 1.0
+
+
+## the figure of somebody who is in the seat `id` of `seats` (krator/kseats.gd), each frame, `dt` seconds on: drawn last at the spot in front
+## of the seat, it turns its back to it and sits down; drawn anywhere else (it is his only now, or the hour was set), it is sat already. By a clock
+## of its own: the town's may be held or hurried meanwhile. The host erases the entry's "seat" when he is in none
+static func seat_person(e: Dictionary, seats: RefCounted, id: String, purpose: String, dt: float) -> void:
+	var s: Dictionary = e.get("seat", {})
+	if s.get("id") == id:
+		s["t"] += dt
+	else:
+		var actor: Node3D = e["actor"]
+		var walked_up := actor.position.distance_to(seats.call("stand_spot", id)) < SIT_FROM_M
+		s = {"id": id, "t": 0.0 if walked_up else INF, "pos": actor.position, "yaw": actor.rotation.y}
+		e["seat"] = s
+	var f: Dictionary = seats.call("frame", id, purpose, s["t"])
+	var turned := smoothstep(0.0, SIT_TURN_S, s["t"])
+	e["world_pos"] = (s["pos"] as Vector3).lerp(f["pos"], turned)
+	e["yaw"] = lerp_angle(s["yaw"], f["yaw"], turned)
+	e["idle_clip"] = f["clip"]
+	if e["fig"] is KCharFigure:                # (the clip that sits down plays once: what he goes on in when it is done)
+		e["fig"].looping = seats.call("clip_at", id, purpose)
+
+
+# how fast a clip that covers `own` metres a second is to play for as long as `secs` seconds, so that it takes somebody over the `way` he has
+# come in them; -1 for one who stands, or whose clip goes nowhere: that has a time of its own. At a walker's speeds a clip that is slow in
+# itself is not raced to keep up; past a brisk walk it is the clock that hurries, and the legs with it. `of`, an entry or a pose that many
+# share, keeps "still" and "pace"
+static func _tread(of: Dictionary, way: Vector2, secs: float, own: float) -> float:
+	var still: float = of.get("still", RESTS)
+	if way.y <= 0.0:
+		of["still"] = still + secs
+		return 0.0 if own > 0.1 and still < RESTS else -1.0
+	var over := secs + (still if still < RESTS else 0.0)      # (one who stood set off only now)
+	var pace: float = of.get("pace", 0.0)
+	of["still"] = 0.0
+	of["pace"] = lerpf(pace, way.y / over, minf(over / RESTS, 1.0)) if pace > 0.0 else way.y / over
+	if own <= 0.1:
+		return -1.0
+	var speed := way.x / over
+	return clampf(speed / own, 0.0, minf(RACES, KCharStride.SHUFFLE * maxf(1.0, speed / BRISK))) * over / secs
+
+
+# how fast his clip goes over the ground at its plain pace, metres a second; 0 for one who stands, sits or works and is carried along
+static func _own_pace(e: Dictionary, fig: Variant) -> float:
+	if fig is KCharFigure:
+		return _legs_of(e)._own(fig._clip)[0] if bool(e.get("moving", false)) or _legs_of(e).walks(fig._clip) else 0.0
+	return fig.own_pace() if fig is HeroGlbFigure else 0.0
+
+
+static func _legs_of(e: Dictionary) -> KCharStride:
+	var legs: KCharStride = e.get("legs")
+	if legs == null or legs.fig != e["fig"]:
+		legs = KCharStride.new(e["fig"])
+		e["legs"] = legs
+	return legs
 
 
 # ---------------------------------------------------------------------------
@@ -1114,6 +1250,14 @@ class HeroGlbFigure extends Node3D:
 	func step_crowd_lod(dt: float, _near_ik: bool = true) -> void:
 		_process(dt)
 
+	## how fast the clip it is in goes over the ground at its plain pace, metres a second, measured once (KCharStride)
+	var _own := {}
+	func own_pace() -> float:
+		var clip := String(player.current_animation)
+		if not _own.has(clip):
+			_own[clip] = KCharStride.of_rig(skeleton, player.get_animation(clip)) * (global_transform.affine_inverse() * skeleton.global_transform).basis.get_scale().z if clip != "" and skeleton != null else 0.0
+		return _own[clip]
+
 
 static func _resolve_anim(fig: Variant, clip_name: String) -> String:
 	var p: AnimationPlayer = fig.get("player") as AnimationPlayer if "player" in fig else null
@@ -1147,6 +1291,14 @@ static func _resolve_anim(fig: Variant, clip_name: String) -> String:
 const KCharNativeKits = preload("res://krator/character/kchar_native_kits.gd")
 const KCharFar = preload("res://krator/character/kchar_far.gd")
 const KCharMid = preload("res://krator/character/kchar_mid.gd")
+const KCharLaden = preload("res://krator/character/kchar_laden.gd")
+const KCharStride = preload("res://krator/character/kchar_stride.gd")
+const GOES_AT := 1.4                        # metres a second: how fast somebody is taken to go until he has been seen to
+const BRISK := 1.5                          # past this it is the clock that is hurried on,
+const RACES := 8.0                          # and no clip plays faster than so many times its pace
+const RESTS := 0.3                          # seconds in one place after which somebody is taken to stand there, not to wait for his next move
+const SIT_FROM_M := 0.5                     # as near to the spot in front of a seat as a figure that has walked up to it was last drawn
+const SIT_TURN_S := 0.35                    # seconds it takes to turn its back to the seat
 
 static func _ensure_peoples() -> void:
 	if _activities_table.is_empty():
@@ -1173,40 +1325,6 @@ static func _get_body_template(body_id: String) -> Dictionary:
 
 	var skel: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("%s/%s/skeleton.json" % [CHAR_DIR, body_id]))
 	var kit: Dictionary = KCharNativeKits.merge_kit(CHAR_DIR, body_id, JSON.parse_string(FileAccess.get_file_as_string("%s/%s/kit.json" % [CHAR_DIR, body_id])))
-	var bone_set := {}
-	for j in skel["joints"]:
-		bone_set[String(j["name"])] = true
-	var loop_map := {}
-	for c in skel.get("clips", []):
-		loop_map[String(c.get("name", ""))] = bool(c.get("loop", true))
-
-	var lib := AnimationLibrary.new()
-	var anim_body := String(kit.get("anims", body_id))
-	var anims_path := "%s/pieces/%s/anims.glb" % [CHAR_DIR, anim_body]
-	# anims.glb, then the body's clip packs (KCharFigure.clip_pack_paths: a few clips more in files of their own)
-	var clip_files := PackedStringArray([anims_path] if FileAccess.file_exists(anims_path) else [])
-	clip_files.append_array(KCharFigure.clip_pack_paths(CHAR_DIR, anim_body))
-	for clip_file: String in clip_files:
-		var anims_scene := KCharFigure._scene(clip_file)
-		var src: AnimationPlayer = anims_scene.find_child("AnimationPlayer", true, false)
-		if src != null:
-			for lib_name in src.get_animation_library_list():
-				var from := src.get_animation_library(lib_name)
-				for nm in from.get_animation_list():
-					var b := from.get_animation(nm).duplicate(true) as Animation
-					for ti in range(b.get_track_count() - 1, -1, -1):
-						var tp := String(b.track_get_path(ti))
-						var bone := tp.get_slice(":", 1) if tp.contains(":") else tp.get_file()
-						bone = bone.trim_prefix("mixamorig_").trim_prefix("mixamorig:")
-						if bone == "" or not bone_set.has(bone):
-							b.remove_track(ti)
-							continue
-						b.track_set_path(ti, NodePath("Skeleton3D:" + bone))
-					var is_once: bool = loop_map.has(nm) and (not bool(loop_map[nm]))
-					b.loop_mode = Animation.LOOP_NONE if is_once else Animation.LOOP_LINEAR
-					if not lib.has_animation(nm):
-						lib.add_animation(nm, b)
-		anims_scene.free()
 
 	var props_map := {}
 	if FileAccess.file_exists(CHAR_DIR + "/props.json"):
@@ -1223,6 +1341,7 @@ static func _get_body_template(body_id: String) -> Dictionary:
 		for c in cj.get("clips", []):
 			clip_data_map[c["key"]] = c
 		KCharFigure.clip_pack_data(CHAR_DIR, clip_data_map)
+		KCharLaden.records(clip_data_map)
 		all_faces_map = cj.get("faces", {})
 		faces_map = all_faces_map.get(kit.get("body", ""), all_faces_map.get("mpfb_male", {}))
 		look_map = cj.get("look", {})
@@ -1246,13 +1365,13 @@ static func _get_body_template(body_id: String) -> Dictionary:
 		for ck in pc:
 			if pc[ck].has(pk):
 				posture_clips_map[ck] = pc[ck][pk]
+		KCharLaden.records(posture_clips_map)
 
 	var morph0 := KChar.morph_joints(skel, kit, KChar.morph_weights({}, kit))
 
 	var tpl := {
 		"skel": skel,
 		"kit": kit,
-		"anim_lib": lib,
 		"props": props_map,
 		"clip_data": clip_data_map,
 		"faces": faces_map,
@@ -1297,7 +1416,7 @@ static func create_cached_figure(body_id: String) -> KCharFigure:
 	fig.size = float(fig.kit.get("scale", 1.0))
 	fig.cadence = 1.0 / sqrt(fig.size)
 	fig.skeleton.scale = Vector3.ONE * fig.size
-	fig.player.add_animation_library("", tpl["anim_lib"])
+	fig.player.add_animation_library("", fig.clip_library(tpl["clip_data"]))
 	fig.morph = (tpl["morph0"] as Dictionary).duplicate(true)
 	fig._low_setup()
 	fig.props = tpl["props"]
@@ -1509,7 +1628,7 @@ func _far_swap(e: Dictionary, fig: Variant, cam_dist: float, near_forced: bool) 
 				hid.append(mi)
 		e["far_hid"] = hid
 		far.visible = true
-		e["pose_acc"] = fmod(float(e["seed"]) * 0.6180339887, 1.0) * 0.2
+		_far_phase(e)
 	else:
 		_far_unshare(e)
 		for mi_v: Variant in (e.get("far_hid", []) as Array):
@@ -1564,7 +1683,7 @@ func _far_pose(e: Dictionary, fig: Variant, clip: String) -> Dictionary:
 		pl.play(res)
 		pl.seek(float(posmod(int(e["seed"]), FAR_PHASES)) / float(FAR_PHASES) * src.get_animation(res).length, true)
 		pose = {"key": key, "holder": holder, "sk": sk, "player": pl, "hips": hips, "rest": KChar._v(fig.skel["joints"][hips]["t"]),
-			"d": fig.morph["d"][hips], "used": _far_frame}
+			"d": fig.morph["d"][hips], "used": _far_frame, "rate": -1.0, "own": _own_pace(e, fig) / fig.cadence}
 	_far_poses[key] = pose
 	return pose
 
@@ -1578,6 +1697,14 @@ func _far_unshare(e: Dictionary) -> void:
 	if fm != null:
 		fm.skeleton = NodePath("..")
 	e["pose_acc"] = 1.0          # its own pose is stale: taken again on its next look
+	e["way"] = Vector2(0.0, -INF)              # (how far he went meanwhile was not counted)
+
+
+# a far figure's poses begun at a time of its own, so that a crowd's are spread over the frames. That is not the time since its last pose,
+# so the ground it covers until the next one says nothing of its speed
+func _far_phase(e: Dictionary) -> void:
+	e["pose_acc"] = fmod(float(e["seed"]) * 0.6180339887, 1.0) * 0.2
+	e["way"] = Vector2(0.0, -INF)
 
 
 ## the shared poses in use moved on (once a frame, whatever the number of figures on each)
@@ -1588,7 +1715,7 @@ func _far_poses_step(dt: float) -> void:
 			continue
 		var sk: Skeleton3D = pose["sk"]
 		sk.set_bone_pose_position(int(pose["hips"]), pose["rest"])
-		(pose["player"] as AnimationPlayer).advance(dt)
+		(pose["player"] as AnimationPlayer).advance(dt * (float(pose["rate"]) if float(pose["rate"]) >= 0.0 else 1.0))
 		sk.set_bone_pose_position(int(pose["hips"]), sk.get_bone_pose_position(int(pose["hips"])) + (pose["d"] as Vector3))
 
 
@@ -1873,7 +2000,7 @@ func spawn_palanquin_party(route_pts: Array, noble_spec: Dictionary = {}) -> Dic
 			pfig.play(init_c)
 			pfig.cloth = false
 			pfig.step_crowd_lod(0.1 * float(idx_g + 1))
-			porters.append({"key": gk, "fig": pfig, "playing": init_c})
+			porters.append({"key": gk, "fig": pfig, "actor": root, "playing_clip": init_c})
 			idx_g += 1
 
 		if bool(noble_spec.get("spawn_rider", true)):
@@ -1888,7 +2015,7 @@ func spawn_palanquin_party(route_pts: Array, noble_spec: Dictionary = {}) -> Dic
 			nfig.play(sc)
 			nfig.cloth = false
 			nfig.step_crowd_lod(0.15)
-			porters.append({"key": "RIDER", "fig": nfig, "playing": sc, "rider": true})
+			porters.append({"key": "RIDER", "fig": nfig, "actor": root, "playing_clip": sc, "rider": true})
 
 	var pts: Array[Vector3] = []
 	for p_v in route_pts:
@@ -1952,8 +2079,10 @@ func _step_palanquin_parties(dt: float, cam_pos: Vector3) -> void:
 			root_n.visible = false
 			continue
 		root_n.visible = true
-		root_n.position = stream.local(pos.x, pos.y, pos.z) if (mode == "oidong" and stream != null) else pos
+		var to: Vector3 = stream.local(pos.x, pos.y, pos.z) if (mode == "oidong" and stream != null) else pos
 		root_n.rotation.y = float(pp["yaw"])
+		var went := _way(root_n, to)
+		root_n.position = to
 		var pa := pp.get("pal_anim") as AnimationPlayer
 		if pa != null and moving:
 			pa.advance(dt)
@@ -1962,12 +2091,13 @@ func _step_palanquin_parties(dt: float, cam_pos: Vector3) -> void:
 			if pfig == null:
 				continue
 			var is_rider := bool(pe.get("rider", false))
-			var want_c := "sit" if is_rider else ("walk_carry" if moving else "idle")
-			var res_c := _resolve_anim(pfig, want_c)
-			if String(pe.get("playing", "")) != res_c:
-				pfig.play(res_c)
-				pe["playing"] = res_c
-			pfig.step_crowd_lod(dt)
+			pe["moving"] = moving and not is_rider
+			var want_c := "sit" if is_rider else (gait_of(pe, "walk_carry") if moving else "idle")
+			if String(pe["playing_clip"]) != want_c:
+				change_clip(pe, want_c)
+			if not is_rider:
+				pe["way"] = went
+			step_person(pe, dt, false)
 
 
 # ---------------------------------------------------------------------------

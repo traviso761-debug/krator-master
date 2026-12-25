@@ -111,7 +111,6 @@ func _build_migratory_band_berths(_nc: Dictionary) -> void:
 				"hangar_lip_pos": lip_p,
 				"hangar_out_v": out_v,
 				"sky_entry_pos": sky_entry,
-				"market_pos": mkt_p,
 				"approach_len": sky_entry.distance_to(lip_p),
 				"band": bspec,
 				"state": init_st,
@@ -137,7 +136,7 @@ func _build_migratory_band_berths(_nc: Dictionary) -> void:
 			if sim_layer != null:
 				sim_layer.call("register_nomad_band_unit", int(sd_f["pad_idx"]), bspec, p_pos, p_yaw, bay_p, mkt_p, init_st == "pitched")
 		else:
-			var tether_p: Vector3 = nb["hangar_pos"] if is_upper else Vector3(p_pos.x - 7.5, p_pos.y, p_pos.z + 4.5)
+			var tether_p: Vector3 = nb["hangar_pos"]
 			var edge_dir: Vector2 = Vector2(p_pos.x, p_pos.z).normalized()
 			if edge_dir.length_squared() < 0.01:
 				edge_dir = Vector2(0.0, 1.0)
@@ -156,7 +155,6 @@ func _build_migratory_band_berths(_nc: Dictionary) -> void:
 				"hangar_lip_pos": tether_p + Vector3(edge_dir.x, 0.0, edge_dir.y) * 4.0,
 				"hangar_out_v": Vector3(edge_dir.x, 0.0, edge_dir.y),
 				"sky_entry_pos": tether_p + Vector3(edge_dir.x * 38.0, 0.0, edge_dir.y * 38.0),
-				"market_pos": mkt_p,
 				"approach_poly": app_poly,
 				"approach_cum": app_cum,
 				"approach_len": maxf(12.0, app_cum[app_cum.size() - 1]),
