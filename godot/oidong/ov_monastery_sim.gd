@@ -1551,11 +1551,10 @@ func _configure_pool() -> void:
 	if crowd == null:
 		return
 	var specs: Array[Dictionary] = []
-	var sd := 9100
+	# (the seeds are counted on the list: a lambda has its own copy of a local, and a count kept in one gave everybody one seed)
 	var mk := func(id: String, ppl: String, tier: String, body: String, grp: String) -> Dictionary:
-		sd += 41
 		return {
-			"id": id, "people": ppl, "tier": tier, "body": body, "seed": sd, "group": grp,
+			"id": id, "people": ppl, "tier": tier, "body": body, "seed": 9100 + 41 * (specs.size() + 1), "group": grp,
 			"schedules": {"day": [KratorSimCrowdScript._wp(Vector3(0.0, 2100.0, 0.0), 5.0)]}
 		}
 	# 16 monks/novices, 6 elders/keepers, 4 wardens, 6 townsfolk/pilgrims = 32 rigged characters (0 box NPCs)

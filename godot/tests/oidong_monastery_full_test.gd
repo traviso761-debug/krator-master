@@ -127,6 +127,19 @@ func _physics_process(_dt: float) -> bool:
 			int(sm.get("beds_assigned", 0)), int(sm.get("beds_total", 0)), int(sm.get("housed_out", 0)), int(sm.get("mat_sleepers", 0))],
 			int(sm.get("population", 0)) == 1494 and int(sm.get("beds_assigned", 0)) + int(sm.get("housed_out", 0)) == 1344 and int(sm.get("mat_sleepers", 0)) == 0)
 		ok("M3: zero box NPCs drawn", int(sm.get("box_npcs_vis", -1)) == 0)
+		# each of the 32 people drawn has a seed of their own (it decides their colouring, hair and timing): as the pool asks for them,
+		# and on the bodies the crowd has made (none where the character pieces are not built)
+		var crowd: Node3D = sim.get("crowd")
+		var asked: Array = crowd.get("spawn_specs")
+		var made: Array = crowd.get("npcs")
+		var seeds := {}
+		for sp_v: Variant in asked:
+			seeds[int((sp_v as Dictionary)["seed"])] = true
+		var made_seeds := {}
+		for e_v: Variant in made:
+			made_seeds[int((e_v as Dictionary)["seed"])] = true
+		ok("M3: the 32 people drawn have 32 different seeds (%d of %d asked for, %d of %d made)" % [seeds.size(), asked.size(), made_seeds.size(), made.size()],
+			asked.size() == 32 and seeds.size() == 32 and made_seeds.size() == made.size())
 		var debate_w: Vector3 = m.call("to_world", Vector3(0.0, 40.0, 51.0))
 		var d0 := int(floor(float(sim.get("now_min")) / 1440.0))
 		sim.call("step", 0.6, d0 + 1, 10.0, debate_w)

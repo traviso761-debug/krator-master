@@ -153,9 +153,10 @@ static func build_hall(parent: Node3D, body: StaticBody3D, cfg: Dictionary, mats
 	var shaft_bot := origin.y + 0.28
 	var shaft_top := origin.y + h - 0.48
 	var shaft_h := maxf(2.0, shaft_top - shaft_bot)
-	var pil_idx := 0
+	var pil := {"n": 0}          # (a Dictionary: the lambda has its own copy of a local int, and a count kept in one stayed at 0)
 
 	var place_pillar := func(sx: float, sz: float) -> void:
+		var pil_idx: int = pil["n"]
 		var mat_this: Material = m_pillar
 		if not pillar_mats.is_empty():
 			mat_this = pillar_mats[pil_idx % pillar_mats.size()] as Material
@@ -175,7 +176,7 @@ static func build_hall(parent: Node3D, body: StaticBody3D, cfg: Dictionary, mats
 		var cap_pos := origin + Vector3(sx, h - 0.36, sz)
 		_add_box_mesh(parent, "%s_Cap_%d" % [nm, pil_idx], cap_pos, Vector3(0.86, 0.34, 0.86), m_trim)
 		_add_box_collider(body, origin + Vector3(sx, h * 0.48, sz), Vector3(0.74, h * 0.96, 0.74))
-		pil_idx += 1
+		pil["n"] = pil_idx + 1
 		stats["meshes"] += 3
 		stats["box_colliders"] += 1
 

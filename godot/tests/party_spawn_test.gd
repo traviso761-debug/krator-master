@@ -121,19 +121,19 @@ func _process(_dt: float) -> bool:
 	ok("a neutral comes in worn out (poise %d of %d), a yellow ring; a hostile with an axe and a crippled leg, a red ring" % [int(stn.poise), int(stn.max_poise)],
 		stn.poise < stn.max_poise * 0.3 and (ring_color(neutral) as Color).g > 0.6 and (ring_color(foe) as Color).r > 0.5 and (ring_color(foe) as Color).g < 0.1
 		and bool(stf.limbs["left_leg"]["crippled"]) and str(ai_of(foe).style) == "axe")
-	var neutral_targeted := false
-	var neutral_struck_first := false
+	# (what the lambda sees is kept in a Dictionary: it has its own copy of a local bool, and one set there was lost)
+	var seen := {"neutral_targeted": false, "neutral_struck_first": false}
 	run(6.0, func() -> bool:
 		for fv: Variant in combat.get("fighters"):
 			var ai := (fv as Dictionary)["ai"] as KCombatAI
 			if ai.target == ai_of(neutral):
-				neutral_targeted = true
+				seen["neutral_targeted"] = true
 		if ai_of(neutral).target != null:
-			neutral_struck_first = true
+			seen["neutral_struck_first"] = true
 		return ai_of(foe).out)
 	var ally_on_foe := ai_of(ally).target == ai_of(foe) or ai_of(foe).out
-	ok("the fight is between the party's side and the hostile: the ally goes for him (%s); the neutral goes for nobody and nobody for her (%s, %s)" % [str(ally_on_foe), str(neutral_targeted), str(neutral_struck_first)],
-		ally_on_foe and not neutral_targeted and not neutral_struck_first)
+	ok("the fight is between the party's side and the hostile: the ally goes for him (%s); the neutral goes for nobody and nobody for her (%s, %s)" % [str(ally_on_foe), str(seen["neutral_targeted"]), str(seen["neutral_struck_first"])],
+		ally_on_foe and not seen["neutral_targeted"] and not seen["neutral_struck_first"])
 
 	# struck, the neutral takes a side
 	run(8.0, func() -> bool: return ai_of(foe).out)
