@@ -117,7 +117,8 @@ Give each zone its places in the residents' plan before it is dressed: nodes, li
 
 **Dressed bodies are a fixed cast.** A figure of the character system costs too much for 467 people, so some have one and the rest are robed figures drawn many at a time. Who has one is settled before the first
 frame and never changes (`CAST` in `sn_sim_layer.gd`: so many of each trade, by lot; of the clerks the front rows, which one walks past). One body may serve two people nobody can see together: here one of the near side and one of the far side, of
-the same rank and sex, 180 bodies for 227. What each body needs from the building:
+the same rank and sex, 186 bodies for 227. **And as soon as everybody has one, they are seen to wear the same thing**: draw each one's walk of life by lot too, by the shares the people's own file gives (`COMMONS`), and ask
+`KratorSimCrowd.has_tier_pieces` whether the clothes are on the machine before a body is told to wear them. What each body needs from the building:
 
 - **the light**: `KratorSimCrowd.light_layers` set to all the zones' layers (a zone's lamps light nothing else), and a reach for its shadows (`shadow_m`: 13 m under a roof, 28 m under the sky);
 - **the seat**: `KSeats` puts the clip's hips over the seat; a clip recorded beside its own origin has its offset there (`ASIDE`), and so has the smaller body (`BODY`);

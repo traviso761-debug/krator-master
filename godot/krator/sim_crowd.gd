@@ -123,6 +123,21 @@ static func has_character_pieces() -> bool:
 	return DirAccess.dir_exists_absolute(CHAR_DIR + "/pieces/mpfb_male") and DirAccess.dir_exists_absolute(CHAR_DIR + "/pieces/mpfb_female")
 
 
+## whether the clothes of one tier of a people are on this machine: the pieces are baked where they are wanted, and a body asked to wear what is not
+## there ends in a script error. A town that draws its people's walks of life by lot asks here first (sanctum/sn_sim_layer.gd `worn_tier`)
+static func has_tier_pieces(people_id: String, tier_id: String, body_id: String) -> bool:
+	_ensure_peoples()
+	var outs: Dictionary = (_peoples_by_id.get(people_id, {}) as Dictionary).get("outfits", {})
+	var o: Variant = (outs.get(body_id.trim_prefix("mpfb_"), {}) as Dictionary).get(tier_id)
+	if not o is Dictionary:
+		return false
+	for slot: String in ["head", "torso", "gloves", "legs", "feet", "back"]:
+		var id: Variant = (o as Dictionary).get(slot)
+		if id != null and not FileAccess.file_exists("%s/pieces/%s/%s.glb" % [CHAR_DIR, body_id, id]):
+			return false
+	return true
+
+
 # ---------------------------------------------------------------------------
 # Lifecycle & Per-Frame Simulation / Distance-Culled Animation
 # ---------------------------------------------------------------------------

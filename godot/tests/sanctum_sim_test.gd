@@ -139,11 +139,19 @@ func _run() -> void:
 	for c: Dictionary in cits:
 		if c.has("dressed"):
 			var sp: Dictionary = pool.spawn_specs[int(c["dressed"])]
-			wrong += 0 if str(sp["tier"]) == str(c["tier"]) and str(sp["body"]) == str(c["body"]) and str(c["age"]) == "adult" else 1
+			wrong += 0 if str(sp["tier"]) == str(sim.call("worn_tier", c)) and str(sp["body"]) == str(c["body"]) and str(c["age"]) == "adult" else 1
 			var k := "%d %s" % [c["dressed"], c["side"]]
 			owners[k] = int(owners.get(k, 0)) + 1
 	ok("a body is of its resident's rank and sex", wrong == 0 and owners.size() >= pool.spawn_specs.size(), "%d are not" % wrong)
 	ok("and serves one of a side at the most (%d bodies, %d residents)" % [pool.spawn_specs.size(), owners.size()], owners.values().max() == 1)
+	# whoever has come to ask is from anywhere in the State: sixty-four in one and the same outfit stood at the gate on 2026-12-25
+	var walks := {}
+	var asking := 0
+	for c: Dictionary in cits:
+		if str(c["role"]) == "asker" and c.has("dressed"):
+			walks[str(c["tier"])] = int(walks.get(str(c["tier"]), 0)) + 1
+			asking += 1
+	ok("the petitioners are of many walks of life", walks.size() >= 7 and int(walks.values().max()) * 2 < asking, "%d of them: %s" % [asking, walks])
 	var other := 0
 	var off := 0
 	for i: int in pool.bound:

@@ -105,7 +105,8 @@ timetable, eats from drawn stores, and stops twice a day for five minutes. The v
 
 Where the character pieces are installed, 227 of the 467 have a dressed body, and always the same one (`CAST` in `sn_sim_layer.gd` says how many of each trade). The rest are
 the robed figures, and stay so. Nobody is ever given another's body: that was tried first, by who stood nearest, and people changed their faces in plain view. A body may serve
-one resident of the near side and one of the far side, who are never seen together, so 180 are enough. They are all dressed before the first frame.
+one resident of the near side and one of the far side, who are never seen together, so 186 are enough. They are all dressed before the first frame. The petitioners wear
+what the State's walks of life wear, by lot (`COMMONS`); clothes that are not on the machine are left out (`worn_tier`), and without any of them everybody is a robed figure.
 
 ## Tests
 

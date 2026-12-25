@@ -107,7 +107,7 @@ func _people() -> void:
 		var k := "%s|%s" % [e["id"], c["side"]]
 		twice += 1 if whose.has(k) else 0
 		whose[k] = c["id"]
-		other += 0 if str(e["body"]) == str(c["body"]) and str((crowd.spawn_specs[int(c["dressed"])] as Dictionary)["tier"]) == str(c["tier"]) else 1
+		other += 0 if str(e["body"]) == str(c["body"]) and str((crowd.spawn_specs[int(c["dressed"])] as Dictionary)["tier"]) == str(sim.call("worn_tier", c)) else 1
 	ok("a body is one resident's of a side, of his rank and sex (%d bodies, %d residents)" % [crowd.npcs.size(), whose.size()], crowd.npcs.size() > 100 and twice == 0 and other == 0, "%d shared, %d of another rank or sex" % [twice, other])
 	# ------------------------------------------------------------------ a while at the game's pace, a frame at a time, from three places in turn
 	var eyes: Array = SIDES[side][2]

@@ -65,8 +65,8 @@ const ROLES := [
 	{"role": "censor", "n": 4, "side": "near", "work": "pet.screen", "day": "turn", "look": "censor", "labour": 0.2, "tier": "censor", "cls": "censorate", "says": "a censor of the screen"},
 	{"role": "usher", "n": 4, "side": "near", "work": "pet.round", "day": "turn", "look": "censor", "labour": 0.3, "tier": "censor", "cls": "censorate", "says": "an usher of the hall"},
 	{"role": "warden", "n": 4, "side": "near", "work": "und.round", "day": "turn", "look": "steward", "labour": 0.4, "tier": "canal_citizen", "cls": "works", "says": "a warden of the undercroft"},
-	{"role": "mainsman", "n": 1, "side": "near", "work": "und.mains", "day": "clerk", "look": "steward", "labour": 0.4, "tier": "canal_citizen", "cls": "works", "says": "the man at the great main"},
-	{"role": "joiner", "n": 1, "side": "near", "work": "near.bench", "day": "clerk", "look": "steward", "labour": 0.4, "tier": "canal_citizen", "cls": "works", "says": "the one who makes the giant"},
+	{"role": "mainsman", "n": 1, "side": "near", "work": "und.mains", "day": "clerk", "look": "steward", "labour": 0.4, "tier": "tube_runner", "cls": "works", "says": "the man at the great main"},
+	{"role": "joiner", "n": 1, "side": "near", "work": "near.bench", "day": "clerk", "look": "steward", "labour": 0.4, "tier": "glazier_mason", "cls": "works", "says": "the one who makes the giant"},
 	{"role": "porter", "n": 5, "side": "near", "work": "near.store", "day": "porter", "look": "steward", "labour": 0.8, "tier": "canal_citizen", "cls": "works", "says": "a porter of the near store"},
 	{"role": "asker", "n": 154, "side": "near", "work": "pet.hall", "day": "asker", "look": "asker", "labour": 0.1, "tier": "canal_citizen", "cls": "asker", "says": "one who has come to ask"},
 	{"role": "proxy", "n": 156, "side": "far", "work": "forum.exchange", "day": "proxy", "look": "proxy", "labour": 0.2, "tier": "withdrawn_proxy", "cls": "proxy", "says": "a proxy, speaking for someone upstairs"},
@@ -81,7 +81,7 @@ const ROLES := [
 	{"role": "lampkeeper", "n": 2, "side": "far", "work": "gallery.lamps", "day": "turn", "look": "quiet", "labour": 0.3, "tier": "archivist", "cls": "dead", "says": "the lamp keeper of the Ancestors' Gallery"},
 	{"role": "doorkeeper", "n": 2, "side": "far", "work": "quiet.door", "day": "turn", "look": "censor", "labour": 0.1, "tier": "censor", "cls": "dead", "says": "a keeper of the door that opens inward"},
 	{"role": "lanterner", "n": 4, "side": "far", "work": "roof.garden", "day": "gardener", "look": "quiet", "labour": 0.5, "tier": "canal_citizen", "cls": "works", "says": "a gardener of the lantern"},
-	{"role": "glasskeeper", "n": 1, "side": "far", "work": "roof.choir", "day": "gardener", "look": "steward", "labour": 0.5, "tier": "canal_citizen", "cls": "works", "says": "the keeper of the mirrors"},
+	{"role": "glasskeeper", "n": 1, "side": "far", "work": "roof.choir", "day": "gardener", "look": "steward", "labour": 0.5, "tier": "glazier_mason", "cls": "works", "says": "the keeper of the mirrors"},
 	{"role": "pensioner", "n": 34, "side": "far", "work": "", "day": "elder", "look": "proxy", "labour": 0.0, "tier": "canal_citizen", "cls": "proxy", "says": "one who has served, and may sit", "age": "elder"},
 	{"role": "writer", "n": 1, "side": "near", "work": "near.letters", "day": "clerk", "look": "clerk", "labour": 0.2, "tier": "archivist", "cls": "register", "says": "the one who writes for those who cannot"},
 	{"role": "cloakkeeper", "n": 1, "side": "near", "work": "near.cloaks", "day": "clerk", "look": "steward", "labour": 0.3, "tier": "canal_citizen", "cls": "works", "says": "the keeper of the cloaks"},
@@ -108,6 +108,13 @@ const HAND_ACTS := ["FETCH", "DELIVER", "BUY", "STOW"]
 ## sn_folk.gd, always. A body may serve one of the near side and one of the far side: the two peoples never meet, nor are ever seen together
 const CAST := {"asker": 64, "clerk": 24, "writer": 1, "runner": 6, "censor": 4, "usher": 4, "warden": 2, "mainsman": 1, "joiner": 1, "cloakkeeper": 1, "porter": 4,
 	"proxy": 60, "steward": 8, "shopkeeper": 12, "teaman": 2, "rollkeeper": 2, "gardener": 8, "surgeon": 6, "kin": 4, "lampkeeper": 2, "doorkeeper": 2, "lanterner": 4, "glasskeeper": 1}
+## WHO COMES TO ASK: the State's commons, each walk of life by its share of them (data/characters/godot_native_peoples.json) and by lot. With a body for
+## each, sixty-four petitioners stood there in one and the same bargeman's outfit. [the tier whose clothes he wears, its share, where from (*proposed*)]
+const COMMONS := [["canal_citizen", 0.220, "from the canal towns"], ["kiln_master", 0.064, "from the kilns"], ["wine_lacquer_factor", 0.054, "from the wine cellars"], ["glazier_mason", 0.042, "a glazier"],
+	["farside_kelper", 0.040, "from the Farside shore"], ["farside_goat_wrack_herder", 0.032, "a herder of the Farside"], ["hayrant_highlander", 0.040, "from the Hayrant"], ["matok_broker", 0.034, "from the dam basins"],
+	["farport_ma_ge_comprador", 0.024, "from Farport"]]
+## and who keeps which shop is dressed as whoever makes what it sells
+const SHOP_DRESS := {"shop.lamps": "glazier_mason", "shop.masks": "kiln_master", "shop.brushes": "wine_lacquer_factor", "shop.clocks": "glazier_mason", "shop.provisions": "matok_broker"}
 ## how the crowd draws them: no live cloth (a sitter's skirt jumped by half a metre a frame, and each costs as much as thirty people without), one mesh
 ## each past 22 m, and in sight as far as the robed figures are
 const CROWD := {"cloth_hero_dist": 0.0, "near_ik_max": 8, "far_mesh_dist": 22.0, "far_share_dist": 38.0, "mid_mesh_dist": 10.0, "cull_dist": 170.0}
@@ -120,6 +127,7 @@ const POSE_EVERY := 0.25                     # game minutes between the poses of
 var plan: RefCounted = null
 var walk: RefCounted = null
 var crowd: Node3D = null
+var _on_disk := {}                           # tier and body -> whether those clothes are on this machine
 var walk_m_min := 4.29
 var clock_min := 0.0
 var seed := 20261223
@@ -379,8 +387,17 @@ func _new_citizen(ci: int, k: int, R: Dictionary, work: String, b: Dictionary) -
 		"last_meal": clock_min - 240.0, "lane": 0.35 + 0.3 * _h(ci, 77)}
 	if str(R["role"]) == "porter":
 		c["speed"] = KMover.m_min("porter")
-	if str(R["role"]) == "asker" and k % 2 == 1:
-		c["look"] = "asker2"
+	if str(R["role"]) == "asker":
+		if k % 2 == 1:
+			c["look"] = "asker2"
+		var lot: float = _h(ci, 613) * float(COMMONS.reduce(func(a: float, q: Array) -> float: return a + float(q[1]), 0.0))
+		for q: Array in COMMONS:
+			lot -= float(q[1])
+			if lot < 0.0:
+				c["tier"] = q[0]
+				c["says"] = "%s, %s" % [c["says"], q[2]]
+				break
+	c["tier"] = SHOP_DRESS.get(work, c["tier"])
 	if str(R["role"]) in ["proxy", "pensioner"] and k % 3 == 1:
 		c["look"] = "clerk"
 	var sx := "f" if _h(ci, 5) < 0.5 else "m"
@@ -2066,7 +2083,10 @@ func _configure_pool() -> void:
 			if str(c["side"]) != side or str(c["age"]) != "adult" or int(n.get(role, 0)) >= int(CAST.get(role, 0)):
 				continue
 			n[role] = int(n.get(role, 0)) + 1
-			var like := "%s|%s" % [c["tier"], c["body"]]
+			var tier := worn_tier(c)
+			if tier == "":      # (none of the State's clothes on this machine: sn_folk.gd draws him in his robe)
+				continue
+			var like := "%s|%s" % [tier, c["body"]]
 			var free: Array = open.get_or_add(like, [])
 			if side == "far" and not free.is_empty():
 				c["dressed"] = free.pop_front()
@@ -2074,13 +2094,24 @@ func _configure_pool() -> void:
 			c["dressed"] = specs.size()
 			if side == "near":
 				free.append(specs.size())
-			specs.append({"id": "Sanctum_%03d" % specs.size(), "people": "eternian", "tier": str(c["tier"]), "body": str(c["body"]), "seed": int(c["seed"]), "group": str(c["tier"]),
+			specs.append({"id": "Sanctum_%03d" % specs.size(), "people": "eternian", "tier": tier, "body": str(c["body"]), "seed": int(c["seed"]), "group": tier,
 				"schedules": {"day": [KratorSimCrowdScript._wp(Vector3(0, -300.0, 0), 5.0)]}})
 	crowd.set("spawn_specs", specs)
 	crowd.set("external_sim_driven", true)
 	crowd.set("spawn_batch_per_frame", 1)
 	for k: String in CROWD:
 		crowd.set(k, CROWD[k])
+
+
+## the clothes he is drawn in: his own walk of life's where they are on this machine (each bakes its own), else a bargeman's, else "": none
+func worn_tier(c: Dictionary) -> String:
+	for t: String in [str(c["tier"]), "canal_citizen"]:
+		var k := "%s|%s" % [t, c["body"]]
+		if not _on_disk.has(k):
+			_on_disk[k] = bool(crowd.call("has_tier_pieces", "eternian", t, str(c["body"]))) if crowd != null and crowd.has_method("has_tier_pieces") else true
+		if _on_disk[k]:
+			return t
+	return ""
 
 
 ## who is in a dressed body of his own just now
