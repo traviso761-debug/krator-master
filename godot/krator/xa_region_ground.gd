@@ -45,9 +45,11 @@ var _far_seen := {}
 var far_lite_on := true               # (the perf gate's A/B: set_far_lite)
 ## THE NEAR BUILD (the perf gate, 2026-12-17; on by default, --no-near-lite off): a chunk wholly nearer the eye than the
 ## far forest's fade-in (es_ground.gdshader forest_fade.x, less NEAR_MARGIN) draws a build of the ground's shader with
-## NEAR_BUILD true, the far forest compiled out. Its share there is 0 to the pixel (eye_d0 is 3D, never under the flat distance
-## measured here), so nothing drawn changes; the GPU saves 1.6-2.0 ms at Erehwon's city_block. Chosen again whenever the eye
-## has moved NEAR_STEP or a chunk has been built; the build's parameters follow the ground's before every frame
+## NEAR_BUILD true, the far forest compiled out. Its share there is 0 to the pixel, so nothing drawn changes; the GPU saves
+## 1.6-2.0 ms at Erehwon's city_block. Chosen again whenever the eye has moved NEAR_STEP or a chunk has been built; the build's
+## parameters follow the ground's before every frame.
+## Nearer in height too (2026-12-25): it was measured on the map alone, and an eye more than 900 m up saw the ground right under it
+## without its woods, in squares of another green. --near-flat: as it was
 const NEAR_STEP := 8.0
 const NEAR_MARGIN := 2.0 * NEAR_STEP
 var near_lite_on := true
@@ -55,8 +57,9 @@ var mat_near: ShaderMaterial = null
 var _near_seen := {}
 var _near_names: Array = []
 var _near_followers: Array[ShaderMaterial] = []
-var _near_eye := Vector2(INF, INF)
+var _near_eye := Vector3(INF, INF, INF)
 var _near_built := -1
+var near_flat := false               # --near-flat
 var site_keeps: Array[Vector3] = []   # (x, z, r), scene frame: a station's own water or lava the plants keep off (dam_keep;
                                       # xa_twins_sites.gd sets the Red Cistern's lava pond before the flora is built)
 
@@ -66,6 +69,7 @@ func _init() -> void:
 	data_dir = STATION_DIR
 	# the rings morph into their parents' surfaces across their outer bands (eh_region_ground.gd geomorph); --no-geomorph off
 	geomorph = not OS.get_cmdline_user_args().has("--no-geomorph")
+	near_flat = OS.get_cmdline_user_args().has("--near-flat")
 	# the lakes' shores held still as the eye moves (eh_region_ground.gd THE SHORE BAND); --no-shore-band off
 	shore_band = not OS.get_cmdline_user_args().has("--no-shore-band")
 	# --morph-own: the geomorph's old target, each ring's own surface thinned (the before, for shots)
@@ -186,15 +190,15 @@ func follow_near(m: ShaderMaterial) -> void:
 		_near_followers.append(m)
 
 
-## a chunk wholly nearer the eye (flat distance to its farthest corner) than the far forest's fade-in gets the near build
+## a chunk wholly nearer the eye (to its farthest corner, the ground's own lowest and highest there) than the far forest's fade-in gets
+## the near build
 func _near_step(cam: Vector3) -> void:
 	if mat_ground == null or (not near_lite_on and mat_near == null):
 		return
-	var eye := Vector2(cam.x, cam.z)
 	var built := int(stats.get("ground_tris", 0))
-	if built == _near_built and eye.distance_to(_near_eye) < NEAR_STEP:
+	if built == _near_built and cam.distance_to(_near_eye) < NEAR_STEP:
 		return
-	_near_eye = eye
+	_near_eye = cam
 	_near_built = built
 	var near_m: ShaderMaterial = _near_material() if near_lite_on else null
 	var fv: Variant = mat_ground.get_shader_parameter("forest_fade")
@@ -209,11 +213,14 @@ func _near_step(cam: Vector3) -> void:
 		var cm := chunk_m(lv)
 		var x0 := float(c["i"]) * cm
 		var z0 := float(c["j"]) * cm
-		var dx := maxf(absf(eye.x - x0), absf(eye.x - x0 - cm))
-		var dz := maxf(absf(eye.y - z0), absf(eye.y - z0 - cm))
 		var mi: MeshInstance3D = c["node"]
+		var far := Vector3(maxf(absf(cam.x - x0), absf(cam.x - x0 - cm)), 0.0, maxf(absf(cam.z - z0), absf(cam.z - z0 - cm)))
+		if not near_flat:
+			var box := mi.get_aabb()
+			var y0 := mi.position.y + box.position.y
+			far.y = maxf(absf(cam.y - y0), absf(cam.y - y0 - box.size.y))
 		var want: Material = _chunk_material(lv)
-		if near_m != null and sqrt(dx * dx + dz * dz) < reach:
+		if near_m != null and far.length() < reach:
 			want = near_m
 			n_near += 1
 		var ck := _key(lv, int(c["i"]), int(c["j"]))
@@ -228,7 +235,7 @@ func set_near_lite(on: bool) -> void:
 	near_lite_on = on
 	_near_built = -1
 	if root != null and _near_eye.x != INF:
-		_near_step(Vector3(_near_eye.x, 0.0, _near_eye.y))
+		_near_step(_near_eye)
 
 
 ## THE CHUNK CACHE's skip list (krator/eh_region_ground.gd cache_begin): this frame's bookkeeping too, the far rings' sync,
@@ -237,7 +244,7 @@ func _cache_skip() -> Array:
 	return CACHE_SKIP + ["origin", "anchor", "rebases", "mat_far", "_far_names", "_far_seen", "far_lite_on", "sheet_stats",
 		"rock_col_budget_ms", "rock_collide",
 		# the near build's material and its sync (THE NEAR BUILD: a chunk's material, never its arrays)
-		"mat_near", "_near_names", "_near_seen", "_near_eye", "_near_built", "near_lite_on", "_near_followers", "keep_arrays",
+		"mat_near", "_near_names", "_near_seen", "_near_eye", "_near_built", "near_lite_on", "near_flat", "_near_followers", "keep_arrays",
 		# the lakes' sheet index and the dry list: built from region_lakes and the ground when a lake is first drawn, which
 		# may fall before or after the settle (a lake's sheet is drawn by the stream), so they are not state
 		"_sheet_of", "_sheet_rows", "_lake_family", "lakes_dry",

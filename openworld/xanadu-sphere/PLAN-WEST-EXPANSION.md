@@ -242,9 +242,10 @@ ground" is metres in the drawn frame. Stations are built by this session; every 
 - **A straight pink wall about 5 km long stands in the far west** (tile (-21,-7), drawn z about -97408, x -324 to -319 km):
   it was in the scale model. Fixed there by edit 56 (d5e897cc9b on `claude/map-keeper`, not merged as of 2026-12-23); the bake
   here is older and still has it. Section 7, "With scale-model edit 56".
-- **From more than about 900 m up, the ground under the camera shows square patches** of another green (`rift_1`, `lake_1`).
-  `xa_region_ground.gd` `_near_step` picks the near material by flat distance and ignores the eye's height. Not
-  changed: it would alter the look of every region.
+- ~~From more than about 900 m up, the ground under the camera shows square patches of another green (`rift_1`, `lake_1`).~~ Closed
+  2026-12-25: `xa_region_ground.gd` `_near_step` picked the ground's build without the far woods by the distance on the map alone. It
+  goes by the farthest corner with its height now, so nothing drawn from the ground changes (`--near-flat`: as it was; checked in
+  `xanadu_geomorph_test.gd`).
 - **The Rift's and the rim's walls** show more rock than before but are still partly smooth and green from the air.
 - **Between stations the plants of the rim, the Labyrinth, the glacier's margin and Firebliss are by climate**, not their own.
 - **No vent field on the rim's Hearths** beyond the builders' props (the overlay pass cannot run here).

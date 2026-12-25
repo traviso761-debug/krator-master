@@ -11,11 +11,14 @@ extends SceneTree
 ##     8 m and 64 m steps the morph before 2026-12-13, onto the ring's own surface thinned, is off it too).
 ##     --geo-debug prints the worst vertex, its parent's corners, and each step again without the shore band
 ##   - the shader takes it: es_ground.gdshader moves VERTEX.y by CUSTOM3.x (negative: the region without it carries none)
+##   - the ground's build without the far woods (xa_region_ground.gd THE NEAR BUILD) is drawn only where every point of it lies nearer the
+##     eye than where the woods come in, from a walker's eye and from 1,400 m up (negative: measured on the map alone it is not)
 
 var scene: Node3D = null
 var frame := 0
 var fails := 0
 var passes := 0
+var stepped := false
 const PLACES := [Vector2(14983, 9700), Vector2(300, 400), Vector2(10300, 7860)]
 
 
@@ -106,11 +109,48 @@ func step_worst(region: RefCounted, lv: int) -> Array:
 	return [worst, worst_raw, n]
 
 
+## the chunks that get the build without the far woods for an eye so high over the start: [how many, their farthest point from it, m]
+func near_build(region: RefCounted, up: float) -> Array:
+	var at: Vector3 = (scene.get("cam") as Camera3D).global_position
+	var org: Vector2 = region.get("origin")
+	var eye := Vector3(at.x + org.x, float(region.call("height_at", at.x + org.x, at.z + org.y)) + up, at.z + org.y)
+	region.set("_near_built", -1)      # (it is not measured again for an eye that has not moved)
+	region.call("_near_step", eye)
+	var n := 0
+	var far := 0.0
+	for c: Dictionary in (region.get("chunks") as Dictionary).values():
+		var mi := c.get("node") as MeshInstance3D
+		if mi == null or mi.material_override != region.get("mat_near"):
+			continue
+		n += 1
+		for v: Vector3 in (mi.mesh.surface_get_arrays(0)[Mesh.ARRAY_VERTEX] as PackedVector3Array):
+			far = maxf(far, eye.distance_to(mi.position + v))
+	return [n, far]
+
+
+func near_checks(region: RefCounted) -> void:
+	var fade: Vector2 = (region.get("mat_ground") as ShaderMaterial).get_shader_parameter("forest_fade") if (region.get("mat_ground") as ShaderMaterial).get_shader_parameter("forest_fade") is Vector2 else Vector2(900.0, 1700.0)
+	var foot := near_build(region, 1.7)
+	ok("the build without the far woods: from a walker's eye %d chunks have it, their farthest point at %.0f m" % foot, int(foot[0]) > 0 and float(foot[1]) < fade.x)
+	var air := near_build(region, 1400.0)
+	ok("  and from 1,400 m up none that reaches past %.0f m (%d chunks have it)" % [fade.x, air[0]], float(air[1]) < fade.x)
+	region.set("near_flat", true)
+	var flat := near_build(region, 1400.0)
+	region.set("near_flat", false)
+	ok("  negative: measured on the map alone %d have it, as far as %.0f m" % flat, int(flat[0]) > 0 and float(flat[1]) > fade.x)
+
+
 func _process(_dt: float) -> bool:
 	frame += 1
 	if frame < 5:
 		return false
 	var region: RefCounted = scene.get("region")
+	if stepped:
+		# (the rings' own checks are done: the chunks at the start must stand for these)
+		if int((region.get("stats") as Dictionary).get("ground_chunks", 0)) == 0 or not bool(region.get("ready_once")) and frame < 6000:
+			return false
+		near_checks(region)
+		return _end()
 	if region == null or not bool(region.get("geomorph")):
 		ok("the Xanadu region morphs its rings", false)
 		return _end()
@@ -137,7 +177,8 @@ func _process(_dt: float) -> bool:
 	var sh := FileAccess.get_file_as_string("res://esper/es_ground.gdshader")
 	ok("es_ground.gdshader moves the vertex by CUSTOM3.x", sh.contains("VERTEX.y += CUSTOM3.x"))
 	ok("  negative: the base region (geomorph off) carries no morph", not bool(load("res://krator/eh_region_ground.gd").new().get("geomorph")))
-	return _end()
+	stepped = true
+	return false
 
 
 func _end() -> bool:
