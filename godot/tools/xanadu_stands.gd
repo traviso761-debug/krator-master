@@ -11,11 +11,13 @@ extends SceneTree
 
 const Region := preload("res://krator/xa_region_ground.gd")
 const Dam := preload("res://xanadu/xa_dam.gd")
+const LakeMount := preload("res://xsphere/xs_lake_mount.gd")
 const FILE := "res://../openworld/xanadu-sphere/stands.json"
 const DAM_R := 1600.0           # the dam's cut with its slopes laid back, the plateau's fill and the gorge below it (DAM_UO + DAM_EASE, DAM_W1 + DAM_OPEN)
 const LONE_R := 300.0           # round what a biome's builder sets down with no box of its own
 const TRAIL_HALF := 72.0        # Mount Abora's trail, its bench and its cut
 const TRAIL_STEP := 20.0
+const GROUND := "res://data/xanadu-lake/ground/"
 
 var scene: Node3D = null
 var frame := 0
@@ -30,6 +32,11 @@ func _process(_dt: float) -> bool:
 	frame += 1
 	if not ready_of(scene, frame):
 		return false
+	var lack := not_fetched()
+	if not lack.is_empty():
+		print("stands: the ground of %d lake towns is not here (%s: Git LFS pointers), so the game lays none and a list would lack them. First: git lfs pull --include=\"godot/data/xanadu-lake/ground/*\"" % [lack.size(), ", ".join(lack)])
+		quit(1)
+		return true
 	var now := of(scene)
 	var file := read()
 	var bad := 0
@@ -58,6 +65,16 @@ func _process(_dt: float) -> bool:
 	return true
 
 
+## the lake towns' ground files that are only Git LFS pointers here (dir: another folder). The mount skips such a town's cut without a word
+## (xs_lake_mount.gd cut_records)
+static func not_fetched(dir := GROUND) -> PackedStringArray:
+	var out := PackedStringArray()
+	for n in DirAccess.get_files_at(dir):
+		if n.ends_with(".f32") and FileAccess.get_file_as_bytes(dir + n).slice(0, 20).get_string_from_ascii().begins_with("version https://git"):
+			out.append(n.get_basename())
+	return out
+
+
 ## the scene has laid everything out (the west's stations come last)
 static func ready_of(s: Node3D, n: int) -> bool:
 	if n < 5:
@@ -76,7 +93,7 @@ static func of(s: Node3D) -> Dictionary:
 	for r: Rect2 in (s.get_script() as GDScript).call("station_keep_rects", s.get("anchor")):
 		box.call(r, "station")
 	for c: Dictionary in region.get("town_cuts"):
-		box.call(c["box"], "cut:" + str(c.get("id", c.get("name", c.get("key", "")))))
+		box.call(cut_box(c), "cut:" + str(c.get("id", c.get("name", c.get("key", "")))))
 	for c: Dictionary in region.get("shapes"):
 		box.call(c["box"], "shape:" + str(c.get("id", "")))
 	for c: Dictionary in region.get("lake_carves"):
@@ -85,7 +102,7 @@ static func of(s: Node3D) -> Dictionary:
 	box.call(Rect2(t[0], t[1], t[2] - t[0], t[3] - t[1]), "theodiga")
 	box.call(_rect(Region.FILL_BOX), "fill")
 	for c: Dictionary in region.get("basins"):
-		disc.call(c["c"], c["out"], "basin")
+		disc.call(c["c"], c.get("held", c["out"]), "basin")
 	for c: Dictionary in region.get("scarps"):
 		disc.call(c["ctr"], c["r1"], "scarp")
 	for c: Dictionary in region.get("steps"):
@@ -110,6 +127,28 @@ static func of(s: Node3D) -> Dictionary:
 	var b := _rect(Region.MEANDER_BOX)
 	return {"boxes": boxes, "discs": discs, "lines": [{"name": "abora-trail", "half": TRAIL_HALF, "pts": line}],
 		"abora_r": _m(float(region.get("carve_r"))), "river_box": [_m(b.position.x + off.x), _m(b.position.y + off.y), _m(b.end.x + off.x), _m(b.end.y + off.y)]}
+
+
+## where a town's cut lays its ground: the cells its weight is over nothing on, and one round them. Its record's box is its whole page
+## (a lake town's is 5.6 km across), and past the weight the land is the world's own (xs_lake_mount.gd cut_h)
+static func cut_box(c: Dictionary) -> Rect2:
+	var mask: PackedFloat32Array = c["mask"]
+	var n := int(c["mn"])
+	var cell := float(c.get("mcell", LakeMount.CUT_CELL))
+	var half := float(c["ghalf"])
+	var ca := cos(float(c["rot"]))
+	var sa := sin(float(c["rot"]))
+	var at: Vector2 = c["pin"]
+	var lo := Vector2(INF, INF)
+	var hi := -lo
+	for k in mask.size():
+		if mask[k] > 0.0005:
+			var u := half - float(k % n) * cell - float(c["c0"])
+			var v := half - float(k / n) * cell - float(c["c1"])
+			var p := at + Vector2(u * ca + v * sa, v * ca - u * sa)
+			lo = lo.min(p)
+			hi = hi.max(p)
+	return Rect2(lo, hi - lo).grow(cell) if lo.x < INF else (c["box"] as Rect2)
 
 
 static func _m(v: float) -> float:

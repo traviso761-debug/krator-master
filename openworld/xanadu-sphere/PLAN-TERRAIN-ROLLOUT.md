@@ -226,17 +226,22 @@ python openworld/xanadu-sphere/tools/bake_natural_land.py --undo     # the land 
 it off before it starts and runs it again when it is done. The land as the bakes left it is kept, and the game still draws it:
 `--drawn-dir=res://data/xanadu-drawn-natural/before/`.
 
-- **Nothing that stands has moved.** The game writes down what stands (`godot/tools/xanadu_stands.gd`, into `stands.json`: 216 boxes, 230 discs and the trail). The
-  ground there and 48 m round it keeps its heights to the last step, its water and its climate; over the next 900 m it goes over into the new land.
-  That holds 2% of the land. **After placing or moving a town, a station or a trail, run that script, then the bake**:
-  `xanadu_natural_land_test.gd` fails until both are done. The game looks for some places itself, on the ground it finds (Opal Valley's canyon
-  pools): if the script's `--check` then names one that went elsewhere, `--hold` writes the new place down as a "spare" that is held too, and the
-  bake is run once more (two spares today).
+- **Nothing that stands has moved.** The game writes down what stands (`godot/tools/xanadu_stands.gd`, into `stands.json`: 236 boxes, 230 discs and
+  the trail). The ground there and 48 m round it keeps its heights to the last step and its climate; over the next 900 m it goes over into the new
+  land. That holds 2% of the land. A town that lays its own ground is held as far as it lays it, its easing strip with it. The twenty lake towns
+  bring theirs as files (`godot/data/xanadu-lake/ground/`, Git LFS): where those are pointers the game skips them without a word, and a list written
+  there lacks them (the first one did; no house stood wrong, but the strip round the lots did, by up to 32 m at Hive). The script stops there now
+  and says what to fetch. **After placing or moving a town, a station or a trail, run that script, then the bake**: `xanadu_natural_land_test.gd`
+  fails until both are done. The game looks for some places itself, on the ground it finds (Opal Valley's canyon pools): if the script's `--check`
+  then names one that went elsewhere, `--hold` writes the new place down as a "spare" that is held too, and the bake is run once more (two spares
+  today).
 - **Outlines**: every contour is rounded by its own bend, so stairs and saw teeth go while a wall stays as steep and a pit as wide; then the ground
   wanders by a pixel or two over kilometres, so nothing runs straight along the model's grid.
-- **Streams and lakes** go with the ground. A stream loses its corners and its gorge follows it; its bed falls as it fell. A lake loses its
-  square shores and keeps its level, its name and its size. No pond is lost. Where a lake's water ended in the air it has a lip of rock (70 lakes:
-  at the head of a gorge the model holds a lake by its pixels alone, up to 300 m over the ground beside it), and where the land ends, a shore.
+- **Streams and lakes** go with the ground. A stream loses its corners and its gorge follows it; its bed falls as it fell. A lake loses its square
+  shores and keeps its level, its name and its size. No pond is lost. Where held ground had cut a lake off in a ruled line (five: the Gate-Bell tarn
+  the plainest), its water runs on over that ground to the shore its own hollow gives it, no deeper than 8 m and no further than 170 (`run_on`).
+  Where a lake's water ended in the air it has a lip of rock (70 lakes: at the head of a gorge the model holds a lake by its pixels alone, up to 300
+  m over the ground beside it), and where the land ends, a shore.
 - **Slopes** get spurs and gullies that run downhill and join, and the fine relief the rounding took.
 - **The map's end and the open sides**: past the scale model's edge the rolling upland instead of a flat sheet, and no step where the 16 m land ends.
 - **The west's masks go on past its tiles.** Its bake lays the Rift's bare rock, woods and flowers on its own tiles only, and they stopped in a ruled
@@ -245,15 +250,16 @@ it off before it starts and runs it again when it is done. The land as the bakes
 
 | Land | The weave | Streams dead straight for 200 m | Streams within 3 degrees of a 45 degree way (13% by chance) |
 |---|---|---|---|
-| Middle: Erehwon, Oidong, the Twins (16 tiles) | 3.67 -> 0.98 | 59% -> 28% | 24% -> 15% |
+| Middle: Erehwon, Oidong, the Twins (16 tiles) | 3.67 -> 0.98 | 59% -> 27% | 24% -> 15% |
 | West: the Rift, its rims, the Labyrinth (16) | 2.24 -> 0.99 | 57% -> 11% | 44% -> 16% |
 | South-east: the Bowl, the wall, the Stalkers (13) | 1.90 -> 1.00 | 44% -> 8% | 44% -> 18% |
 | Godthrone's corner tile | 1.43 -> 0.96 | 40% -> 8% | 48% -> 19% |
 | High Rift (7), cured before | 1.08 -> 1.04 | 12% -> 11% | 19% -> 18% |
 
-(The weave: how much stronger the ground's waves of one model pixel are along the map than across it; 1 is none.) What is left of it: 28% of the length of
-the middle tiles' streams still run straight, most through held ground round the towns; and 0.2% of the lakes' shore still ends over lower ground (4.1%
-before), nearly all of it beside a station, whose ground stays.
+(The weave: how much stronger the ground's waves of one model pixel are along the map than across it; 1 is none.) What is left of it: 27% of the length of
+the middle tiles' streams still run straight, most through held ground round the towns. Of the lakes' shore 0.03% still ends over lower ground (4.1%
+before): all of it one lake at the Labyrinth's pit, and that one the game takes away. The pit was the game's own doing: its plumb rim, and that lake
+hung over its tarn, are cured where the game digs it (PLAN-WEST-EXPANSION.md section 3's list). Of the 142 basins the game digs it was the only one.
 
 **The same look came out of the shader too.** With the land clean, what still ran ruled across the pictures was painted there, and is cured there
 (the first two with or without `--soils`):
@@ -267,6 +273,8 @@ before), nearly all of it beside a station, whose ground stays.
 | where two biomes' rocks meet, torn patches like old paint, or level panels with hard ends | the line between them was broken by noises ten times as long as they are tall, and level ones too where the rock has no beds | between bedded rocks the one thins out into the other in lenses thirty times as long as tall; where either is not bedded, in steep tongues (`bs_ground`) |
 | a far cliff of jointed rock in speckles, like knitted cloth | each slab leans its own way and has its own stain, and from a kilometre off that is a mosaic of tiles a few pixels wide | from there the wall's own ribs carry the light and the slabs a third of it, its stains run in long upright streaks, and where it leans back to a slope they keep their hue and lose nearly all their dark: there they lay like a leopard's spots (`bs_bed`) |
 | the trees in flower in the far woods as pink and orange tiles, all square to the north | each was a cell of the map's own grid | each is a whole crown of the canopy (`woods_turn`) |
+| a woven pattern over cobble, gneiss and salt, from the air | a soil's picture is a few metres wide, so from up there it lies across the view a hundred times, and the blotches left in its smallest copies line up | the small copies are drawn toward their mean where the pictures are cooked (`cook.gd` `calm`), so it costs nothing to draw; `--soil-weave` |
+| far flowers on a slope as round discs in ruled rows (Oidong, Opal Valley, the Bowl; with or without `--soils`) | every patch lay at the middle of its cell, and the shader's dice ran out of digits a few kilometres from the map's middle, so all came out alike | they lie anywhere in the cell, each with its own size and outline, on dice that hold everywhere (`krator/wildflowers/README.md`, "Out of rows"; `--flower-rows`) |
 
 The control map (`terrain_control.png`, which biome's ground is where) goes by the land's hollows and heights, so it was baked again on the new land and is
 committed with it. On a machine that has not run the step yet the borders of `--soils` lie a pixel or so beside the old hollows, and nothing else differs.

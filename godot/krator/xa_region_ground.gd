@@ -328,7 +328,7 @@ const GULLY_D: Array[float] = [15.0, 5.0, 1.5]          # depth, metres (es_grou
 ## `level` out to `r`, a bank rising BASIN_BANK a metre beyond it until it meets the ground. The level is the lowest ground round
 ## its rim (add_basin's caller reads it), so the water never runs over the bank; the laguna drawn at it fills the bowl
 const BASIN_BANK := 0.45
-var basins: Array = []                # {c: Vector2, r, level, depth, out (the bank's reach)}
+var basins: Array = []                # {c: Vector2, r, level, depth, out (the bank's reach), wall (a pit's: held, the bank's reach)}
 
 
 const BASIN_BIN := 256.0
@@ -336,10 +336,17 @@ var _basin_bins := {}                 # Vector2i (BASIN_BIN cells) -> Array of b
                                       # basin, and the Great Cataract's broad reach (100 bowls) more than doubled the ground's bake
 
 
-func add_basin(c: Vector2, r: float, level: float, depth: float, reach: float) -> void:
+## `wall`: a pit dug into a slope (the Labyrinth's tarn, whose north side is cut 250 m deep into the foot of a cliff). Its bank ends at
+## `reach` under ground that stands far over it, a plumb ring that no grid can draw but as teeth; with a wall the bank steepens past
+## PIT_FOOT, and climbs PIT_LEAN more a metre out until it meets the ground, wandering in plan (buttresses and bays) as the steps' do
+func add_basin(c: Vector2, r: float, level: float, depth: float, reach: float, wall: float = 0.0) -> void:
 	var B := {"c": c, "r": r, "level": level, "depth": depth, "out": r + reach}
+	if wall > reach:
+		B["wall"] = true
+		B["held"] = r + reach                      # what tools/xanadu_stands.gd holds of the bake's ground: the wall takes any
+		B["out"] = r + wall
 	basins.append(B)
-	var o := r + reach
+	var o: float = B["out"]
 	for bj in range(floori((c.y - o) / BASIN_BIN), floori((c.y + o) / BASIN_BIN) + 1):
 		for bi in range(floori((c.x - o) / BASIN_BIN), floori((c.x + o) / BASIN_BIN) + 1):
 			var k := Vector2i(bi, bj)
@@ -347,6 +354,12 @@ func add_basin(c: Vector2, r: float, level: float, depth: float, reach: float) -
 				_basin_bins[k] = []
 			(_basin_bins[k] as Array).append(B)
 	_invalidate_box(c.x - o, c.y - o, c.x + o, c.y + o)
+
+
+const PIT_FOOT := 26.0                 # a pit's shore, on the plain bank, before its wall begins
+const PIT_TURN := 46.0                 # the metres over which the bank turns up into the wall
+const PIT_LEAN := 2.7                  # the wall's climb over the bank's own, metres a metre
+const PIT_ROUGH := 14.0                # its wander in plan, metres
 
 
 ## the dug bowl's height at a point (INF beyond its bank)
@@ -358,7 +371,13 @@ static func basin_h(B: Dictionary, x: float, z: float) -> float:
 	if d < r:
 		var q := d / r
 		return float(B["level"]) - float(B["depth"]) * (1.0 - q * q)
-	return float(B["level"]) + BASIN_BANK * (d - r)
+	var s := d - r
+	if B.has("wall") and s > PIT_FOOT:
+		s += PIT_ROUGH * smoothstep(PIT_FOOT, PIT_FOOT + 40.0, s) * (2.0 * vnoise(x / 70.0, z / 70.0, 821) - 1.0 + 0.45 * (2.0 * vnoise(x / 22.0, z / 22.0, 822) - 1.0))
+		var t := maxf(s - PIT_FOOT, 0.0)
+		var e := minf(t, PIT_TURN)
+		return float(B["level"]) + BASIN_BANK * s + PIT_LEAN * (e * e / (2.0 * PIT_TURN) + t - e)
+	return float(B["level"]) + BASIN_BANK * s
 
 
 ## THE CATARACT'S STEP (xa_opal_sites.gd): the drawn bed falls gently where the Opal Valley meets the rift, so its fall is cut:
@@ -3013,17 +3032,44 @@ func add_laguna(id: String, level: float, box: Array, clip: Array = []) -> void:
 	var L := {"id": id, "level": level, "box": box, "x": (float(box[0]) + float(box[2])) * 0.5, "z": (float(box[1]) + float(box[3])) * 0.5}
 	if clip.size() == 3 or clip.size() == 4:
 		L["clip"] = clip
-	var li := region_lakes.size()
 	region_lakes.append(L)
+	_hash_lake(region_lakes.size() - 1)
+	if Vector2(float(L["x"]), float(L["z"])).length() < 40000.0:
+		lakes.append(L)
+	_last_water = Vector2(INF, INF)
+
+
+func _hash_lake(li: int) -> void:
+	var box: Array = (region_lakes[li] as Dictionary)["box"]
 	for cj in range(int(floor(float(box[1]) / 2000.0)), int(floor(float(box[3]) / 2000.0)) + 1):
 		for ci in range(int(floor(float(box[0]) / 2000.0)), int(floor(float(box[2]) / 2000.0)) + 1):
 			var hk := ci * 100003 + cj
 			if not _lake_hash.has(hk):
 				_lake_hash[hk] = []
 			(_lake_hash[hk] as Array).append(li)
-	if Vector2(float(L["x"]), float(L["z"])).length() < 40000.0:
-		lakes.append(L)
+
+
+## A BAKE'S LAKE THAT GIVES WAY to a station's own water dug in its place (xanadu/xa_west_sites.gd): every bake's lake with a row
+## within `r` of `c` whose water would stand over `level` is taken out whole, all its rows, before the beds are cut. The rows gone
+func drop_lakes(c: Vector2, r: float, level: float) -> int:
+	var gone := {}
+	for L: Dictionary in region_lakes:
+		var b: Array = L["box"]
+		if bool(L.get("model_lake", false)) and float(L["level"]) > level \
+				and Vector2(clampf(c.x, float(b[0]), float(b[2])), clampf(c.y, float(b[1]), float(b[3]))).distance_to(c) < r:
+			gone[".".join(str(L["id"]).split(".").slice(0, 3))] = true
+	if gone.is_empty():
+		return 0
+	var stays := func(L: Dictionary) -> bool: return not gone.has(".".join(str(L["id"]).split(".").slice(0, 3)))
+	var n := region_lakes.size()
+	region_lakes = region_lakes.filter(stays)
+	lakes = lakes.filter(stays)
+	_lake_hash.clear()
+	for li in region_lakes.size():
+		_hash_lake(li)
+	_shore_n = -1
 	_last_water = Vector2(INF, INF)
+	return n - region_lakes.size()
 
 
 ## THEODIGA'S SHELF, ITS SLOPE AND THE QUAY (scale-model edit 5.1e54; settlements/theodiga/PLAN-PROVINCE.md section 2a; the owner,

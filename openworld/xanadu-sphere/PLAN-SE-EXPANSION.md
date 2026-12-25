@@ -62,7 +62,10 @@ soda lake, jabal-solta on the dry bench west of Solta, steppe above the apron). 
 
 **Dropped, and why:**
 - the stations' **mid and far massifs** (cordilleran ranges, the far peak ring): page skyline stand-ins; the open world's
-  own ground is the range (`SwMountainRelief.near_only`).
+  own ground is the range (`SwMountainRelief.near_only`). With them went what is draped on them, 2026-12-25 (`HUNG`): the falls of the
+  Gate-Bell tarn, jadecrest and the copper tarn, which had stayed and lay 31 to 84 m under the drawn slopes, and the Gate-Bell tarn's own
+  pond, a disc standing out of the slope beside the drawn tarn. That tarn is the bake's lake now, and its water has its own shore
+  (PLAN-TERRAIN-ROLLOUT.md T4b).
 - the Catch page's **Stalkers under the sand** (`biomes/catch/src/80-host-stalkers.js`): the station builders keep the lore
   rule (Catch and the Gate are caravan country, no Stalker in sight). The Stalkers' models are `godot/data/mechs/stalker_rigs.glb`;
   they belong with Hub 01 (pin below), the settlement session's to place.
@@ -154,6 +157,10 @@ key form `<kind>:<id>` and the `session` field. The pins from `openworld/north-b
 - **The SE basins session** (`claude/se-basin-ricochet-9a4e30`) bakes the basins east of here into its own region; this
   bake takes its one-level-a-lake rule and its land function, so the two agree where they meet.
 
+**A page's fixed height is not the drawn world's.** Lake Vapora's builder set its sinter shore, terrace and steam at 1,910 m, its page's lake,
+and in the open world they hung 1.8 km over the lake. Where `near_only` is set they lie on the ground (2026-12-25). A builder that names a height
+either takes it from the sampler or gets its shelf laid (`SHELVES`, jadecrest).
+
 ## 5. Known issues (the RTX shots of 2026-12-21: the Bowl from the wall, Mantis, the erg, the wall from the Bowl, the
 ## Godsgate, jadecrest, ambertarn, the Gate's gatehouse and Vapora, the north col)
 
@@ -181,6 +188,6 @@ neighbours, as this one reads Greater Xanadu's).
 
 - `godot/tests/xanadu_bowl_se_test.gd` (headless, `--drawn --no-grass --start=31125,-39588`): merge and streaming, seams,
   the Bowl a basin, one level a lake, lakes over beds, 17 stations placed with no massif left, every element and boulder
-  seated, none under water, every pin on baked ground; each with a negative.
+  seated, whatever else they stand up on the ground too, none under water, every pin on baked ground; each with a negative.
 - `bake_se_expansion.py --check` (48).
 - `xanadu_twins_test.gd` still passes (the Catch stations beside the new ones).

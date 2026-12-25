@@ -122,6 +122,23 @@ func tones_off(s: Array[float], middles: bool) -> float:
 	return off
 
 
+## how uneven a soil's picture is in its copy `side` pixels wide: the spread of its brightness in its mean
+func uneven(id: String, role: String, side: int) -> float:
+	var im := KratorCook.image_file("%stex/%s_c.webp" % [BiomeSoils.PACK, id], role, true)
+	var m := 0
+	while (im.get_width() >> m) > side:
+		m += 1
+	var d := im.get_data()
+	var o := im.get_mipmap_offset(m)
+	var a := 0.0
+	var b := 0.0
+	for i in side * side:
+		var v := 0.2126 * d[o + 4 * i] + 0.7152 * d[o + 4 * i + 1] + 0.0722 * d[o + 4 * i + 2]
+		a += v / (side * side)
+		b += v * v / (side * side)
+	return sqrt(maxf(b - a * a, 0.0)) / a
+
+
 func _initialize() -> void:
 	var rules := BiomeSoils.read(BiomeSoils.RULES)
 	var map := BiomeSoils.read(BiomeSoils.MAP + ".json")
@@ -224,6 +241,16 @@ func _initialize() -> void:
 	ok("with the soils off nothing of them is in the ground's shader", ours.search("\n".join(off)) == null and off.size() > 900)
 	ok("  negative: with them on there is", ours.search("\n".join(on)) != null)
 	ok("switching them on defines what the shader asks for", BiomeSoils.build_code(code).contains("#define BIOME_SOILS\n") and not code.contains("#define BIOME_SOILS"))
+	# the pictures' small copies are calm (no weave of a soil from the air), the rest of them as it came
+	var calm := 0.0
+	var came := 0.0
+	var other := 0.0
+	for q: Dictionary in pack["soils"]:
+		calm = maxf(calm, uneven(q["id"], "calm_albedo", 8))
+		came = maxf(came, uneven(q["id"], "albedo", 8))
+		other = maxf(other, absf(uneven(q["id"], "calm_albedo", 64) - uneven(q["id"], "albedo", 64)))
+	ok("a soil's picture is even once it is a few pixels wide, and itself while it is many", calm < 0.04 and other == 0.0, "%.3f at most" % calm)
+	ok("  negative: as it came it is not", came > 0.08, "%.3f" % came)
 
 	# a share is a share
 	var worst := 0.0

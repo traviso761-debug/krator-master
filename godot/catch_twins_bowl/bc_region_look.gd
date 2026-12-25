@@ -832,7 +832,7 @@ func _stage_stalker_gate_station(station_id: String, sampler: RefCounted, stats:
 
 		"vapora":
 			# Lake Vapora Steaming Sinter Shore & Caravan Watering Halt on Dry SW Hydrothermal Apron (`r ~ 130-155 m`)!
-			var vy := maxf(1910.45, CtbLiving._min_corner_y(sampler, -108.0, 66.0, 9.0))
+			var vy := maxf(-INF if bool(_mtn_relief.get("near_only")) else 1910.45, CtbLiving._min_corner_y(sampler, -108.0, 66.0, 9.0))      # (1910.45: its own page's lake)
 			var sinter := Node3D.new()
 			sinter.name = "VaporaSinterTerrace"
 			sinter.position = Vector3(-108.0, vy, 66.0)

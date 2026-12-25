@@ -145,6 +145,9 @@ var far_step := 2.4
 ## the coarse tier: far_step2 cells from far_mid out to far_r
 var far_mid := 200.0
 var far_step2 := 6.0
+## each far patch off its cell's middle, of its own size and outline (2026-12-25: in rows and alike, they drew the cells' grid on every slope
+## seen from above); --flower-rows: as they were
+static var far_rows := OS.get_cmdline_user_args().has("--flower-rows")
 var stats := {}
 
 var _mm_head: MultiMeshInstance3D = null
@@ -187,6 +190,7 @@ func _ensure_mat() -> void:
 		_mat_far.set_shader_parameter("in_end", radius * 0.92)
 		_mat_far.set_shader_parameter("out_start", far_r * 0.8)
 		_mat_far.set_shader_parameter("out_end", far_r)
+		_mat_far.set_shader_parameter("ragged", 0.0 if far_rows else 1.0)
 		# KRATOR_WF_FAR_DEBUG=1 paints every far patch solid magenta (where the field lies, whatever its stipple shows)
 		_mat_far.set_shader_parameter("debug_solid", OS.get_environment("KRATOR_WF_FAR_DEBUG") == "1")
 		_mat_far.set_shader_parameter("hue_drift", 0.035 if palette == "psychedelic" else 0.0)
@@ -449,8 +453,8 @@ func _compute(at: Vector2) -> Dictionary:
 		var fj1 := int(ceil((at.y + r_out) / fs))
 		for fj in range(fj0, fj1 + 1):
 			for fi in range(fi0, fi1 + 1):
-				var x := (float(fi) + 0.5) * fs
-				var z := (float(fj) + 0.5) * fs
+				var x := (float(fi) + (0.5 if far_rows else lerpf(-0.1, 1.1, _u(fi, fj, 32)))) * fs
+				var z := (float(fj) + (0.5 if far_rows else lerpf(-0.1, 1.1, _u(fi, fj, 33)))) * fs
 				var dd := Vector2(x, z).distance_to(at)
 				if dd > r_out or dd < r_in:
 					continue
@@ -478,8 +482,9 @@ func _compute(at: Vector2) -> Dictionary:
 				var tx := Vector3(1.0, 0.0, 0.0)
 				tx = (tx - n * n.dot(tx)).normalized()
 				var tz := tx.cross(n)
-				var sz := fs * 1.5
-				var b := Basis(tx * sz, n, tz * sz).rotated(n, _u(fi, fj, 31) * TAU)
+				var sz := fs * (1.5 if far_rows else lerpf(1.4, 2.9, _u(fi, fj, 34) * _u(fi, fj, 35)))
+				var long := 1.0 if far_rows else lerpf(1.0, 1.7, _u(fi, fj, 36))
+				var b := Basis(tx * sz * long, n, tz * sz).rotated(n, _u(fi, fj, 31) * TAU)
 				# lifted to the sward's tops (0.35 m), where the near flowers' heads stand; negative alpha flags opalescent far shimmer
 				var den_a := -clampf(p, 0.001, 1.0) if pal_far == "opalescent" else clampf(p, 0.0, 1.0)
 				far.append([Transform3D(b, Vector3(x, y + 0.35, z)), Color(c.r, c.g, c.b, den_a)])

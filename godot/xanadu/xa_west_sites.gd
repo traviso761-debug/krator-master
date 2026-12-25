@@ -43,8 +43,12 @@ const KITS := {
 const NAMES := {"rift": "The Rift", "riftrim": "Rift rim", "labyrinth": "Labyrinth", "copperglacier": "Copper Glacier", "firebliss": "Firebliss"}
 const WITH_KIT := ["copperglacier", "firebliss"]           # mvg_region_look.apply_station takes the biome first
 const SHARED := ["_flora_protos", "_flora_by_species", "_flora_mats", "_tex_cache", "_fb_lplant_protos"]
-## the Pit Tarn (labyrinth/lb_station_look.gd: a water sheet at page y 2,848.25 within 224 m of page -1700, -1050)
-const TARNS := {"labyrinth:pits": {"at": Vector2(-1700.0, -1050.0), "r": 224.0, "y": 2848.25, "depth": 2.25, "reach": 90.0}}
+## the Pit Tarn (labyrinth/lb_station_look.gd: a water sheet at page y 2,848.25 within 224 m of page -1700, -1050). Here it lies at
+## the foot of a cliff, so its bank goes on as the pit's `wall` until it meets the ground; the lake the bake drew beside it, 24 m over
+## the beck that feeds them both, gives way to it; and its water is the region's own laguna, seen from afar and known to the plants
+## and the walker (the look's sheet, the same water once more, is hidden). --old-pit-tarn: as it was
+const TARNS := {"labyrinth:pits": {"at": Vector2(-1700.0, -1050.0), "r": 224.0, "y": 2848.25, "depth": 2.25, "reach": 90.0, "wall": 200.0,
+	"sheet": "PitTarnGroundedWater"}}
 
 
 ## the station's sampler on the open world's ground: station-local x, z (the look's frame) to the scene's by OFF, heights
@@ -151,9 +155,16 @@ func lay_grounds(p_region: RefCounted) -> void:
 					lo = minf(lo, hq)
 			if is_finite(lo):
 				var level := lo - 0.4
-				region.call("add_basin", c, r, level, float(T["depth"]), float(T["reach"]))
+				var old := OS.get_cmdline_user_args().has("--old-pit-tarn")
+				region.call("add_basin", c, r, level, float(T["depth"]), float(T["reach"]), 0.0 if old else float(T["wall"]))
 				F["dy"] = level - float(T["y"])
 				notes.append("%s: its tarn dug at %.1f m drawn (dy %.1f m)" % [key, level, float(F["dy"])])
+				if not old:
+					F["sheet"] = T["sheet"]
+					var gone := int(region.call("drop_lakes", c, r, level))
+					region.call("add_laguna", "gxw.tarn." + str(F["sid"]), level, [c.x - r, c.y - r, c.x + r, c.y + r])
+					if gone > 0:
+						notes.append("%s: the bake's lake over it gave way (%d rows)" % [key, gone])
 				continue
 		if F.has("ref") and bool(F.get("ref_inside", false)):
 			var rp: Vector2 = F["ref"]
@@ -220,6 +231,10 @@ func place(p_region: RefCounted, only: Array = []) -> void:
 			else:
 				stats = look.call("apply_station", sid, empty, smp, cam)
 			empty.queue_free()
+			if F.has("sheet"):
+				var sheet := look.find_child(String(F["sheet"]), true, false) as Node3D
+				if sheet != null:
+					sheet.visible = false
 			feathered += _feather_edge(look, smp.core_box)
 			if not _first.has(path):
 				_first[path] = look

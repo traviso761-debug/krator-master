@@ -336,8 +336,31 @@ static func decode(bytes: PackedByteArray, name: String, role := "albedo", rgba8
 	if rgba8 and img.get_format() != Image.FORMAT_RGBA8:
 		img.convert(Image.FORMAT_RGBA8)
 	img.generate_mipmaps()
+	if role.begins_with("calm_"):
+		calm(img)
+		role = role.substr(5)
 	KratorKmat.vram(img, role)
 	return img
+
+
+# a tiled picture's small copies drawn toward its mean (roles "calm_albedo", "calm_data"): from the air a picture a few metres wide lies a
+# hundred times across the view, a dozen pixels each, and what blotches its small copies hold runs over the land as a weave
+const CALM := {32: 0.75, 16: 0.42, 8: 0.18, 4: 0.08, 2: 0.0, 1: 1.0}
+
+static func calm(img: Image) -> void:
+	if img.get_format() != Image.FORMAT_RGBA8 or not img.has_mipmaps() or img.get_width() != img.get_height():
+		return
+	var d := img.get_data()
+	var last := img.get_mipmap_offset(img.get_mipmap_count())
+	for m in range(1, img.get_mipmap_count() + 1):
+		var keep: float = CALM.get(img.get_width() >> m, 1.0)
+		if keep >= 1.0:
+			continue
+		var o := img.get_mipmap_offset(m)
+		for i in 4 * (img.get_width() >> m) * (img.get_width() >> m):
+			var mean := float(d[last + (i & 3)])
+			d[o + i] = roundi(mean + (float(d[o + i]) - mean) * keep)
+	img.set_data(img.get_width(), img.get_height(), true, Image.FORMAT_RGBA8, d)
 
 
 static func _write_image(path: String, img: Image) -> void:

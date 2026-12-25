@@ -78,6 +78,7 @@ GULLY_WALL = 0.17                        # no deeper than this share of what lie
 FLOW = (26, 2.4, 0.8)                    # a cell's water course: so many steps of so many cells, and how much of the way to its end the pattern is read
 ROUGH = ((205.0, 1.0, 81), (104.0, 0.46, 82), (57.0, 0.2, 83))                 # the fine relief: size, share, seed
 LIP = (3.2, 2.0, 0.45, 1.5)              # a lake's lip where its water ended in the air: over the water, how much that varies, its slopes into the lake and out
+RUN_ON = (170.0, 8.0)                    # held water that ended in a ruled line goes on to its hollow's own shore: no further than this, no deeper
 WEST_ON = (5000.0, 1500.0, ((9500.0, 3400.0), (3300.0, 1300.0), (1050.0, 450.0)))   # drawn metres: how far past the west's tiles its masks go on; further on a
                                          # rib and less in a hollow by so much; and how that wanders: size, how far
 MAP_FADE = 16.0                          # scale-model pixels: from here to the map's end the wide layer takes over
@@ -819,8 +820,8 @@ def lips(G, lab, name, but, R, x0, z0, within, w=None):
     """A LAKE'S LIP. The scale model holds a lake by its pixels, at the head of a gorge by nothing else, and there its water ended in the air
     in a ruled line, up to 300 m over the ground beside it. It gets a lip of rock there: a crest that wanders, a few metres over the water,
     down into the lake on the one side and falling away in gullies on the other to the ground that is there. At the land's open side (with the
-    wide layer w drawn past it) it is a shore. A river keeps its way out, what stands its ground (but: the ponds left as they were). How many
-    lakes, how many cells came dry"""
+    wide layer w drawn past it) it is a shore. A river keeps its way out, what stands its ground (but: the ponds left as they were): over a
+    drop there the water goes back out of the held ground, and its lip stands at the edge. How many lakes, how many cells came dry"""
     lakes, n = 0, 0
     for k, b in enumerate(ndimage.find_objects(lab, max_label=len(name) - 1), start=1):
         if b is None or k in but:
@@ -836,7 +837,8 @@ def lips(G, lab, name, but, R, x0, z0, within, w=None):
         X, Z = np.meshgrid(x0 + c * C, z0 + r * C)
         on = raster(L.shape, X[0, 0], Z[0, 0], R)[0]
         bed = ndimage.distance_transform_edt(~on) * C if on.any() else np.full(L.shape, 1e6)
-        free = smooth(0.0, 0.2, ndimage.map_coordinates(_J['near'], [(Z - z0) / (2 * C), (X - x0) / (2 * C)], order=1, mode='nearest')) * smooth(40.0, 72.0, bed)
+        off = ndimage.map_coordinates(_J['near'], [(Z - z0) / (2 * C), (X - x0) / (2 * C)], order=1, mode='nearest')
+        free = smooth(0.0, 0.2, off) * smooth(40.0, 72.0, bed)
         crest = lv + np.maximum(LIP[0] + LIP[1] * noise(X, Z, 230.0, 9601), 0.9)
         into, out = 36.0 + 36.0 * noise(X, Z, 170.0, 9602), np.maximum(16.0 + 30.0 * noise(X, Z, 260.0, 9603), 0.0)
         fall = LIP[3] + 0.15 * noise(X, Z, 340.0, 9604)
@@ -850,6 +852,13 @@ def lips(G, lab, name, but, R, x0, z0, within, w=None):
                 up = e + (crest - e) * smooth(0.0, 64.0, side) - LIP[2] * np.maximum(d - far, 0.0)
                 H = np.where(W, H + (np.maximum(up, H) - H) * np.where(side < 1.0, 1.0, free), H).astype(np.float32)
                 L = np.where(W & (H >= lv + 0.02), 0, L).astype(lab.dtype)
+        drop = by & own & (H < lv - RUN_ON[1]) & (free < 0.5) & (bed > 3.5 * C)
+        if drop.any():
+            part = ndimage.label(W & (off <= 0.0))[0]
+            L = np.where(np.isin(part, np.setdiff1d(part[ndimage.binary_dilation(drop)], [0])), 0, L).astype(lab.dtype)
+            free = np.maximum(free, smooth(0.0, 0.01, off) * smooth(40.0, 72.0, bed) * smooth(420.0, 260.0, ndimage.distance_transform_edt(~drop) * C))
+            held = (L == 0) & own & (free <= 0.0) & (H < lv - RUN_ON[1]) & (bed > 3.5 * C)
+            L = np.where((L == k) & (free > 0.0) & ndimage.binary_dilation(held), 0, L).astype(lab.dtype)      # (the lip's own seat, beside it)
         for _ in range(3):
             W = L == k
             low = ndimage.binary_dilation(W) & (L == 0) & (H < lv - 0.3) & (bed > 3.5 * C) & (free > 0.0) & own
@@ -870,6 +879,36 @@ def lips(G, lab, name, but, R, x0, z0, within, w=None):
     return lakes, n
 
 
+def run_on(G, lab, name, but, R, x0, z0, within):
+    """WATER THAT ENDED ON HELD GROUND. A lake that ended in a ruled line where something stands got no lip there (no ground may move). The
+    hollow it lies in mostly has a shore of its own a few steps on: the water goes on to that, where it is near and the water no deeper than a
+    few metres. How many lakes, how many cells more"""
+    lakes, n = 0, 0
+    for k, b in enumerate(ndimage.find_objects(lab, max_label=len(name) - 1), start=1):
+        if b is None or k in but:
+            continue
+        s = tuple(slice(max(q.start - 16, 0), min(q.stop + 16, m)) for q, m in zip(b, lab.shape))
+        L, H, lv = lab[s], G[s], name[k][1]
+        r, c = np.arange(s[0].start, s[0].stop), np.arange(s[1].start, s[1].stop)
+        W, low = L == k, (L == 0) & (H < lv - 0.02) & within(r[:, None], c[None, :])
+        by = ndimage.binary_dilation(W) & low & (H < lv - 0.3)
+        if not by.any():
+            continue
+        on = raster(L.shape, x0 + c[0] * C, z0 + r[0] * C, R)[0]
+        bed = ndimage.distance_transform_edt(~on) * C if on.any() else np.full(L.shape, 1e6)
+        low &= bed > 3.5 * C
+        part, d = ndimage.label(low)[0], ndimage.distance_transform_edt(~W) * C
+        more = 0
+        for q in np.setdiff1d(part[by & low], [0]):
+            p = part == q
+            rim = ndimage.binary_dilation(p) & ~p & ~W
+            if d[p].max() <= RUN_ON[0] and lv - H[p].min() <= RUN_ON[1] and not (rim & (H < lv - 0.5) & (d > 1.5 * C)).any():
+                L[p] = k                        # (a view of lab)
+                more += int(p.sum())
+        lakes, n = lakes + (more > 0), n + more
+    return lakes, n
+
+
 def cut_as(boxes, x0, z0, band):
     """where a piece of water's rows were counted from before (cells from z0), so that where nothing moved the rows are the same: a row
     begins half a cell before its first one, but the topmost, which reaches further"""
@@ -883,12 +922,13 @@ def cut_as(boxes, x0, z0, band):
     return first
 
 
-def dry_held(r, k, lab0, lab, G, x0, z0):
-    """a row that would lay water on held ground that was dry (a hollow beside a lake) as its own cells' lines; any other as it is"""
+def dry_held(r, k, lab0, lab, G, beck, x0, z0):
+    """a row that would lay water on ground under its level that is none of its lake (a hollow beside it, behind its lip or on what is held)
+    as its own cells' lines; any other as it is"""
     b = r['box']
     i, j = np.arange(math.ceil((b[0] - x0) / C), math.floor((b[2] - x0) / C) + 1), np.arange(math.ceil((b[1] - z0) / C), math.floor((b[3] - z0) / C) + 1)
     s = np.ix_(j, i)
-    if not ((_J['near'][np.ix_(j // 2, i // 2)] == 0.0) & (G[s] < r['level'] + 0.02) & (lab0[s] == 0)).any():
+    if not ((lab[s] == 0) & ((G[s] < r['level'] - 0.3) & ~beck[s] | (_J['near'][np.ix_(j // 2, i // 2)] == 0.0) & (G[s] < r['level'] + 0.02) & (lab0[s] == 0))).any():
         return [r]
     out = []
     for q, wet in zip(j, lab[s] == k):
@@ -925,11 +965,12 @@ def on_water(r, k, lab, G, x0, z0):
     return [p for s in (w + 2, w) for p in on_water(of([cut if t == s else e for t, e in enumerate(b)]), k, lab, G, x0, z0)]
 
 
-def lake_rows(idx, lab0, lab, G, name, put, x0, z0):
+def lake_rows(idx, lab0, lab, G, name, put, R, x0, z0):
     """the rows of the lakes that moved made anew by the drawn bake's rule (bake_drawn_ground.py lake_rows), those that did not as they were,
     a pond's (put) as they were where it went"""
     of = lambda k: [r for r in idx['lakes'] if (str(r['id']).rsplit('.', 1)[0], float(r['level'])) == name[k]]
     BD = _hr().BD
+    beck = ndimage.binary_dilation(raster(lab.shape, x0, z0, R)[0], iterations=3)
     old, new = ndimage.find_objects(lab0, max_label=len(name) - 1), ndimage.find_objects(lab, max_label=len(name) - 1)
     keep_, again = [], []
     for k in range(1, len(name)):
@@ -965,7 +1006,7 @@ def lake_rows(idx, lab0, lab, G, name, put, x0, z0):
         if not got:
             lost.append(name[k])
         u, n = used.setdefault(name[k][0], set()), 0
-        for r in [w for r in got for v in dry_held(r, k, lab0, lab, G, x0, z0) for w in on_water(v, k, lab, G, x0, z0)]:
+        for r in [w for r in got for v in dry_held(r, k, lab0, lab, G, beck, x0, z0) for w in on_water(v, k, lab, G, x0, z0)]:
             while n in u:
                 n += 1
             u.add(n)
@@ -1354,6 +1395,7 @@ def bake(jobs):
     off = brought(G, w, T, f.i0, f.j0, give(lab2, lines['new']), x0, z0)
     say('the wide layer after them; the open sides up to %.0f m off, brought to it again' % off)
     more = lips(G, lab2, name, put, lines['new'], x0, z0, within, w)
+    on = run_on(G, lab2, name, put, lines['new'], x0, z0, within)
     dried = water & (lab2[::2, ::2] == 0)
     for t in f.T:
         d = dried[f.at(t, 2)]
@@ -1361,8 +1403,9 @@ def bake(jobs):
             out[t]['wetness'] = np.where(d, 0, np.frombuffer(out[t]['wetness'], np.uint8).reshape(m, m)).astype(np.uint8).tobytes()
     say('%d lakes had water in the air: a lip of rock for each, %.1f km2 of it out of their water; %.1f km of shore where the land ends' % (
         max(lip[0], more[0]), (lip[1] + more[1]) * C * C * 1e-6, bank * 1e-3))
+    say('%d lakes that ended in a ruled line on held ground go on to a shore of their own: %.2f km2 more water' % (on[0], on[1] * C * C * 1e-6))
     # ---- written
-    rows, again, lost = lake_rows(idx, lab, lab2, G, name, put, x0, z0)
+    rows, again, lost = lake_rows(idx, lab, lab2, G, name, put, lines['new'], x0, z0)
     say('%d of %d lakes moved: %d rows (%d before)%s%s' % (again, len(name) - 1, len(rows), len(idx['lakes']), ', %d ponds set where their places went' % len(put) if put else '',
                                                         '; LOST: %s' % lost if lost else ''))
     where = {}
@@ -1476,7 +1519,7 @@ def check():
         held, big = fast(t)
         # (not its last row and column: they are the next tile's first, which two bakes could disagree on, and the next tile's holds now)
         lie = lambda folder, s: np.frombuffer(_part(folder, t, s), np.uint8).reshape(m, m, -1)[:-1, :-1][held[:-1, :-1]]
-        lie = sum(int((lie(GX, s) != lie(BEFORE, s)).any(-1).sum()) for s in 'cwt' if _part(BEFORE, t, s) is not None)
+        lie = sum(int((lie(GX, s) != lie(BEFORE, s)).any(-1).sum()) for s in 'ct' if _part(BEFORE, t, s) is not None)
         r = [int(big.sum()), int((a != b)[big].sum()), lie, 0, 0, None, None]
         if t not in theirs:
             free = np.repeat(np.repeat(v >= 1.0, 2, 0), 2, 1)[:N + 1, :N + 1]
@@ -1486,7 +1529,7 @@ def check():
         R = list(ex.map(one, f.T))
     s = [sum(r[k] for r in R) for k in range(5)]
     ok('the ground under what stands, and round it, is as it was to the last step', s[0] > 0 and s[1] == 0, '%.0f km2: %d cells differ' % (s[0] * C * C * 1e-6, s[1]))
-    ok('  and what lies on it: climate, rock, wet ground, terraces', s[2] == 0, '%d cells differ' % s[2])
+    ok('  and what lies on it: climate, rock, terraces', s[2] == 0, '%d cells differ' % s[2])
     ok('  negative: the open land is another', s[4] > 0.95 * s[3], '%.1f %% of %.0f km2' % (100.0 * s[4] / max(s[3], 1), s[3] * C * C * 1e-6))
     w = [math.exp(np.mean(np.concatenate([r[k] for r in R if r[k]]))) for k in (5, 6)]
     ok('no weave: waves of a scale-model pixel are no stronger along the map than across it', 0.75 < w[0] < 1.25, 'x %.2f' % w[0])
@@ -1517,9 +1560,34 @@ def check():
     dry = lambda by: np.mean(ndimage.map_coordinates(G[0], [(z - f.z0) / C, (x + by - f.x0) / C], order=1) > lv + 2.0)
     ok('  each row of it with its middle on the water', dry(0.0) < 0.01, '%.1f %% of %d over dry land' % (100.0 * dry(0.0), len(lv)))
     ok('  negative: not 200 m beside it', dry(200.0) > 0.1, '%.0f %%' % (100.0 * dry(200.0)))
-    n = [int(((c[0][2][f.at(t)] != c[1][2][f.at(t)]) & b).sum()) for t in f.T for b in fast(t)[1:]]
-    ok('  and over what stands it lies as it lay', sum(n) == 0, '%d cells differ' % sum(n))
-    ok('  negative: a lake 3 m higher does', f.water(G[0], idx, 3.0)[1] > c[0][1] + 0.05)
+    held = np.zeros(f.shape, bool)
+    for t in f.T:
+        held[f.at(t)] |= fast(t)[1]
+
+    def other(run):
+        """the cells of held ground whose water is not what it was, and how many of them were not meant: a lake that ended there in a ruled
+        line goes on to its shore (run_on: so far, so deep) or, over a drop, comes back out (lips)"""
+        P = ndimage.label(held & (c[0][2] != c[1][2]), np.ones((3, 3)))[0]
+        n, bad = 0, 0
+        for q, b in enumerate(ndimage.find_objects(P), start=1):
+            v = tuple(slice(max(e.start - 12, 0), e.stop + 12) for e in b)
+            p, a, l, o = P[v] == q, G[1][v], c[0][2][v], c[1][2][v]
+            for lv in np.unique(l[p & (o == 0)]):
+                w = p & (o == 0) & (l == lv)
+                bad += int((w & ((ndimage.distance_transform_edt(o != lv) * C > run[0]) | (a < lv - run[1]))).sum())
+            for lv in np.unique(o[p & (o != 0)]):
+                w = p & (o == lv)
+                bad += int(w.sum()) if (l[w] != 0).any() or not (ndimage.binary_dilation(w) & (o == 0) & (a < lv - run[1])).any() else 0
+            n += int(p.sum())
+        return n, bad
+    n = other(RUN_ON)
+    ok('  and over what stands it lies as it lay, but where it had ended there in a ruled line', n[1] == 0, '%d cells differ, %d of them not so' % n)
+    ok('  negative: with no such line let pass, they count', n[0] == 0 or other((0.0, 1e4))[1] == n[0])
+    ok('  negative: a lake 3 m higher does not', f.water(G[0], idx, 3.0)[1] > c[0][1] + 0.05)
+    lie = lambda folder, t: np.frombuffer(_part(folder, t, 'w'), np.uint8).reshape(m, m)[:-1, :-1]
+    came = (c[1][2] != 0) & (c[0][2] == 0)
+    n = sum(int(((lie(GX, t) != lie(BEFORE, t)) & fast(t)[0][:-1, :-1] & ~came[f.at(t)][:-1:2, :-1:2]).sum()) for t in f.T if _part(BEFORE, t, 'w') is not None)
+    ok('  and the ground there is as wet as it was, but where a lake came back', n == 0, '%d cells differ' % n)
     a, b, n = f.dry(G[0], idx), f.dry(G[1], was), f.dry(G[0], idx, 60.0)
     ok('  the game gives water to every one it gave to', not (a - b), '%d it holds dry, %d before%s' % (len(a), len(b), ': %s' % sorted(a - b)[:6] if a - b else ''))
     ok('  negative: not to one 60 m higher', len(n) > len(a) + 40, '%d of them dry' % len(n))

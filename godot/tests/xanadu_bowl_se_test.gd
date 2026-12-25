@@ -14,6 +14,8 @@ extends SceneTree
 ##   - every station is placed (17), none missing, no mid or far massif left (negative: a planted massif is counted), and every
 ##     set piece, compound, cargo stage and hero rig stands on the drawn ground (negative: each lifted 4 m is caught)
 ##   - every near boulder of the stations (the felsenmeer) sits in the drawn ground, none floating (negative: each lifted 2 m)
+##   - and whatever else a station stands up (terraces, plates, plumes, falls) lies on that ground too: Lake Vapora's shore hung 1.8 km
+##     over it, at the height of its own page's lake, and the tarns' falls on mountains that are not there (negative: each lifted)
 ##   - every settlement, camp and trail-station pin of the plan lies on baked ground
 
 const SEAT_TOL := 1.6
@@ -260,6 +262,29 @@ func _audit(region: RefCounted, bs: Node) -> void:
 	ok("the stations' boulders sit in the drawn ground (none floating)", n_rock > 50 and floating.is_empty(), "%d boulders, floating %d: %s" % [n_rock, floating.size(), str(floating.slice(0, 8))])
 	ok("  negative: each boulder lifted by its own height is caught", lifted_rock == n_rock, "%d of %d (sunk %s)" % [lifted_rock, n_rock, sink_note])
 
+	# 5c. the rest of what the builders stand up: none of it in the sky, none under the ground
+	var stray: Array = []
+	var n_rest := 0
+	var lifted_rest := 0
+	for sid: String in (bs.get("looks") as Dictionary).keys():
+		var lk: Node3D = (bs.get("looks") as Dictionary)[sid]
+		for at: String in ["BowlAndMountainCaravansPass", "BowlAndMountainCaravansPass/CordilleranMountainRelief"]:
+			for ch: Node in lk.get_node(at).get_children() if lk.has_node(at) else []:
+				var b := _mesh_box(lk, ch)
+				if str(ch.name) == "CordilleranMountainRelief" or b.size == Vector3.ZERO:
+					continue
+				var lo := INF
+				for k: int in 49:
+					var q := lk.position + b.position + b.size * Vector3((k % 7) / 6.0, 0.0, (k / 7) / 6.0)
+					lo = minf(lo, float(region.call("height_at", q.x, q.z)))
+				var foot := lk.position.y + b.position.y
+				n_rest += 1
+				lifted_rest += int(foot + b.size.y + 4.0 - lo > 3.0)
+				if foot - lo > 3.0 or foot + b.size.y < lo:
+					stray.append("%s/%s %+.0f m" % [sid, ch.name, foot - lo])
+	ok("whatever else a station stands up lies on the drawn ground", n_rest > 20 and stray.is_empty(), "%d things, off: %s" % [n_rest, str(stray.slice(0, 12))])
+	ok("  negative: each lifted by its own height and 4 m is caught", lifted_rest == n_rest, "%d of %d" % [lifted_rest, n_rest])
+
 	# 6. the pins
 	var off: Array = []
 	var n_pin := 0
@@ -273,6 +298,18 @@ func _audit(region: RefCounted, bs: Node) -> void:
 	ok("every pin of the plan lies on baked ground", n_pin >= 30 and off.is_empty(), "%d pins, off %s" % [n_pin, str(off)])
 	for nt: Variant in bs.get("notes"):
 		print("  note: ", nt)
+
+
+## the box round a node's meshes in its look's frame (MultiMeshes left out: the dummy renderer keeps none); an empty one where it has none
+func _mesh_box(look: Node3D, n: Node) -> AABB:
+	var out := AABB()
+	for m: Node in [n] + n.find_children("*", "MeshInstance3D", true, false):
+		var mi := m as MeshInstance3D
+		if mi == null or mi.mesh == null:
+			continue
+		var b := (look.global_transform.affine_inverse() * mi.global_transform) * mi.mesh.get_aabb()
+		out = b if out.size == Vector3.ZERO else out.merge(b)
+	return out
 
 
 ## the builders' seating rules (catch_twins_bowl/ctb_caravans_and_fauna.gd), read back on the drawn ground

@@ -72,3 +72,14 @@ ring.
   a ragged edge; the thin scatter between drifts stays a stipple;
 - a carpet's leading flower weighs four times in its far colour (twice read beige).
 `KRATOR_WF_FAR_DEBUG=1` draws every far patch solid magenta, to see where the field lies.
+
+**Out of rows (2026-12-25, the owner: "fix grid look everywhere").** From above, a slope of flowers showed the cells it is laid on: round discs of one
+size in ruled rows. Two faults in one:
+- every patch stood at its cell's middle, all alike. Each now stands anywhere in its cell, in its own size (1.4 to 2.9 cells, small ones the most),
+  longer than wide, turned its own way, and `wildflower_far.gdshader` gives it an outline of its own (`ragged`);
+- **the dice in the shader ran out of digits a few kilometres from the map's middle** (`fract(p * 123.34)` of a large number is 0): every blotch and
+  every dot's place came out the same, so the patches were plain discs and the dots stripes. The cells are wrapped (mod 2048) and thrown with small
+  numbers now (`rnd3`). The dots also grew evenly with the distance, which made the whole pattern swim as one walked; they double their size at
+  set distances instead.
+The far field shows as much colour as before (measured from above, from the side and near). `--flower-rows` draws it as it was.
+Look at it where it lies in the world, not at the origin: a bench at (0, 0) hides the second fault.

@@ -202,6 +202,7 @@ void fragment() {
 """
 
 var near_only := false                 # the open world: the near felsenmeer only (build_station_relief)
+const HUNG := ["GateBellTarn", "GateBellCirqueFall", "JadeKarstResurgenceSpring", "CopperVeinSkarnFall"]      # what is draped on the page's mountains
 var _mats: Dictionary = {}
 var _mtn_mats: Dictionary = {}
 var _mtn_shader: Shader = null
@@ -1116,6 +1117,7 @@ func build_station_relief(
 				# Grounded tarn surface (`min_corner_y` across basin + deep 8 m buried skirt so zero shoreline edge ever floats!)
 				var tarn_y := CtbLiving._min_corner_y(sampler, -348.0, -412.0, 42.0) + 0.32
 				var tarn := MeshInstance3D.new()
+				tarn.name = "GateBellTarn"
 				var pm := CylinderMesh.new()
 				pm.top_radius = 58.0; pm.bottom_radius = 64.0; pm.height = 8.0; pm.radial_segments = 36
 				tarn.mesh = pm
@@ -1249,7 +1251,7 @@ func build_station_relief(
 					var sa2 := -0.9 + float(si2) * 0.38
 					var sx2 := cos(sa2) * 116.0
 					var sz2 := sin(sa2) * 110.0
-					var sy2 := maxf(1909.8, CtbLiving._min_corner_y(sampler, sx2, sz2, 8.5))
+					var sy2 := maxf(-INF if near_only else 1909.8, CtbLiving._min_corner_y(sampler, sx2, sz2, 8.5))      # (1909.8: its own page's lake)
 					var sdisc := MeshInstance3D.new()
 					var scm2 := CylinderMesh.new()
 					scm2.top_radius = 10.5; scm2.bottom_radius = 13.8; scm2.height = 3.6; scm2.radial_segments = 20
@@ -1262,11 +1264,13 @@ func build_station_relief(
 				far_peaks += _build_far_cordilleran_ring(root, sampler, Vector2.ZERO, "granite_gneiss", 1140.0, 350.0, 10, 589)
 
 	# THE OPEN WORLD (xanadu/xa_bowl_se_sites.gd): the drawn ground is the mountains there, so the page's mid massifs and far
-	# ring (its skyline, stood up round a page with no land past its edge) are taken out and only the near felsenmeer is kept
+	# ring (its skyline, stood up round a page with no land past its edge) are taken out and only the near felsenmeer is kept. With them
+	# goes what is draped on them (HUNG): their falls, in the air there or under the ground, and the Gate-Bell pond at the foot of one, a disc
+	# standing out of the drawn slope beside the real tarn
 	if near_only:
 		for ch: Node in root.get_children():
 			var nm := str(ch.name)
-			if nm.begins_with("CordilleranRange_") or nm.begins_with("MountainMassif_") or nm == "FarCordilleranPeakRing":
+			if nm.begins_with("CordilleranRange_") or nm.begins_with("MountainMassif_") or nm == "FarCordilleranPeakRing" or nm in HUNG:
 				root.remove_child(ch)
 				ch.free()
 		mid_massifs = 0

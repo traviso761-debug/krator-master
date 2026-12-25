@@ -11,6 +11,7 @@ extends SceneTree
 ##   - the Rift's floor lies under its rims
 ##   - one level a lake, every lake row over its bed
 ##   - every station is placed (28), none missing, each built something, and what each built stands by its ground
+##   - the Labyrinth's pit: its wall climbs to the cliff it is dug into, its tarn is one water, the region's
 ##   - the regions' rocks: none floating, none on a face steeper than 34 deg, none in water or in a station's box
 ##   - the wildflowers: the Rift alien, the Labyrinth the meadow's, Firebliss red, orange and yellow only, the rim both,
 ##     the Copper Glacier and Greater Xanadu's own ground none from this expansion
@@ -191,6 +192,7 @@ func _audit(region: RefCounted, ws: Node) -> void:
 	ok("the west expansion's stations are mounted (xanadu/xa_west_sites.gd)", ws != null)
 	if ws != null:
 		_audit_stations(region, ws)
+		_audit_pit(region, ws, idx)
 
 	# 6. the rocks
 	_audit_rocks(region, ws)
@@ -232,9 +234,10 @@ func _audit_stations(region: RefCounted, ws: Node) -> void:
 		# KRATOR_LPLANT_FIREBLISS (PLAN-WEST-EXPANSION.md section 3): its look is rightly empty
 		if n_mesh < 3 and not KNOWN_EMPTY.has(key):
 			empty.append("%s (%d)" % [key, n_mesh])
-		# the station's own point is dry (a pin in a lake: the SE basins' finding)
+		# the station's own point is dry (a pin in a lake: the SE basins' finding), unless its page's point is in its own tarn
 		var dp: Vector2 = (frames[key] as Dictionary)["drawn_point"]
-		if not (region.call("lake_at", dp.x, dp.y) as Dictionary).is_empty():
+		var L: Dictionary = region.call("lake_at", dp.x, dp.y)
+		if not L.is_empty() and not str(L["id"]).begins_with("gxw.tarn."):
 			under_water.append(key)
 	ok("every station's builder built something", not looks.is_empty() and empty.is_empty(), "%d looks, empty: %s" % [looks.size(), str(empty)])
 	ok("no station's pin stands in a lake", under_water.is_empty(), str(under_water))
@@ -275,6 +278,76 @@ func _audit_stations(region: RefCounted, ws: Node) -> void:
 		if absf(back - float(F["ref_page_h"])) > 0.5:
 			lift_bad.append("%s %.1f vs %.1f" % [key, back, float(F["ref_page_h"])])
 	ok("each look is lifted so its page's ground at its hero view is the drawn ground there", lift_bad.is_empty(), str(lift_bad))
+
+
+## the Labyrinth's pit (xa_west_sites.gd TARNS): dug into the foot of a cliff, beside a lake the bake drew over the beck that feeds it
+func _audit_pit(region: RefCounted, ws: Node, idx: Dictionary) -> void:
+	var pits: Array = (region.get("basins") as Array).filter(func(b: Dictionary) -> bool: return b.has("wall"))
+	ok("the Labyrinth's pit is dug with a wall", pits.size() == 1, "%d" % pits.size())
+	if pits.size() != 1:
+		return
+	var B: Dictionary = pits[0]
+	var c: Vector2 = B["c"]
+	var off: Vector2 = region.get("off")
+	var plain := B.duplicate()
+	plain.erase("wall")
+	plain["out"] = B["held"]
+	var steep := 0.0
+	var drop := 0.0
+	for k in 96:
+		var u := Vector2.from_angle(TAU * float(k) / 96.0)
+		var h0 := float(region.call("height_at", c.x + u.x * float(B["r"]), c.y + u.y * float(B["r"])))
+		for d in range(int(B["r"]) + 2, int(B["out"]) + 40, 2):
+			var h := float(region.call("height_at", c.x + u.x * float(d), c.y + u.y * float(d)))
+			steep = maxf(steep, absf(h - h0) * 0.5)
+			h0 = h
+		var e := c + u * (float(B["held"]) - 0.1)
+		drop = maxf(drop, float(region.call("_region_h", e.x + off.x, e.y + off.y, 0)) - float((region.get_script() as GDScript).call("basin_h", plain, e.x, e.y)))
+	ok("its wall climbs until it meets the ground, nowhere plumb", steep < 6.0, "at the steepest %.1f m a metre" % steep)
+	ok("  negative: its plain bank ends under a plumb drop", drop > 60.0, "%.0f m" % drop)
+	var tarn: Dictionary = region.call("lake_at", c.x, c.y)
+	var level := float(tarn.get("level", INF))
+	var low := 0
+	var beck := 0
+	var over: Array = []
+	for j in range(-14, 15):
+		for i in range(-14, 15):
+			var q := c + Vector2(float(i), float(j)) * 16.0
+			# (the beck's bed at its mouth does: it runs in there, on the bake's own cells, two either side of its line)
+			if q.distance_to(c) > float(B["r"]) + 1.0 and float(region.call("height_at", q.x, q.y)) < level:
+				if _by_river(idx, q + off, 32.0):
+					beck += 1
+				else:
+					low += 1
+	for R: Dictionary in region.get("region_lakes"):
+		var b: Array = R["box"]
+		if float(R["level"]) > level + 1.0 and Vector2(clampf(c.x, b[0], b[2]), clampf(c.y, b[1], b[3])).distance_to(c) < float(B["r"]):
+			over.append(R["id"])
+	ok("its tarn is the region's water, held by its bank", str(tarn.get("id", "")) == "gxw.tarn.pits" and low == 0, "level %.1f, %d points under it past its shore, and %d in the beck's mouth" % [level, low, beck])
+	ok("no other water stands over it", over.is_empty(), str(over))
+	var baked := 0
+	# (read where the bakes left it: bake_natural_land.py has dried it there since, for it hung over held ground)
+	var was: Variant = JSON.parse_string(FileAccess.get_file_as_string("res://data/xanadu-drawn-natural/before/index.json"))
+	for R2: Dictionary in ((was if was is Dictionary else idx) as Dictionary)["lakes"]:
+		var b2: Array = R2["box"]
+		if float(R2["level"]) > level + 1.0 and Vector2(clampf(c.x + off.x, b2[0], b2[2]), clampf(c.y + off.y, b2[1], b2[3])).distance_to(c + off) < float(B["r"]):
+			baked += 1
+	ok("  negative: the bake's lake does", baked > 0, "%d rows" % baked)
+	var look: Node3D = (ws.get("looks") as Dictionary).get("labyrinth:pits")
+	var sheet := look.find_child("PitTarnGroundedWater", true, false) as Node3D if look != null else null
+	ok("the look's own sheet lies at that level, not drawn twice", sheet != null and not sheet.visible
+		and absf(level - float(((ws.get("frames") as Dictionary)["labyrinth:pits"] as Dictionary)["dy"]) - float(sheet.get_meta("krator")["level"])) < 0.01)
+
+
+## whether a river of the drawn index runs within r of a drawn place
+static func _by_river(idx: Dictionary, p: Vector2, r: float) -> bool:
+	for R: Dictionary in idx["rivers"]:
+		var P: Array = R["pts"]
+		for i in range(1, P.size()):
+			var a := Vector2(P[i - 1][0], P[i - 1][1])
+			if absf(a.x - p.x) < 400.0 and absf(a.y - p.y) < 400.0 and Geometry2D.get_closest_point_to_segment(p, a, Vector2(P[i][0], P[i][1])).distance_to(p) < r:
+				return true
+	return false
 
 
 func _audit_rocks(region: RefCounted, ws: Node) -> void:

@@ -40,6 +40,16 @@ func _process(_dt: float) -> bool:
 
 
 func _run() -> void:
+	# twenty lake towns lay their own ground from files in Git LFS, and the game skips a pointer without a word
+	var lack: PackedStringArray = Stands.not_fetched()
+	ok("the lake towns' ground files are here", lack.is_empty(), "" if lack.is_empty() else "git lfs pull --include=\"godot/data/xanadu-lake/ground/*\" (%s)" % ", ".join(lack))
+	var dir := "user://not-fetched/"
+	DirAccess.make_dir_recursive_absolute(dir)
+	var f := FileAccess.open(dir + "a_town.f32", FileAccess.WRITE)
+	f.store_string("version https://git-lfs.github.com/spec/v1\noid sha256:0\nsize 4\n")
+	f.close()
+	ok("  negative: a pointer in the place of one is named", ",".join(Stands.not_fetched(dir)) == "a_town")
+
 	# what stands: the file the bake reads against the game as it lays itself out now
 	var file: Dictionary = Stands.read()
 	var game: Dictionary = Stands.of(scene)

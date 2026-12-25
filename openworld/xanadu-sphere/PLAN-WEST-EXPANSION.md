@@ -87,7 +87,10 @@ Firebliss is on this branch (`biomes/firebliss`, the `mvg` look): nothing was re
   the Hearths' vents are still the builders' props only;
 - Firebliss's trees: `mvg` plants them only under `KRATOR_LPLANT_FIREBLISS`, off by default, here as on its page;
 - the Pit Tarn (Labyrinth, `pits`) is dug with `add_basin` at the page's place and level; the other page lakes are the
-  drawn data's own.
+  drawn data's own. Here it lies in the foot of a cliff, so its bank goes on as a wall until it meets the ground (2026-12-25: it
+  ended under a plumb drop of up to 308 m, which the ground's cells drew as teeth). The lake the bake drew beside it stood 24 m over
+  the beck that feeds them both, one sheet of water over the other: it gives way (`xa_region_ground.gd` `drop_lakes`), and the tarn is
+  the region's own water, so no tree grows in it. `--old-pit-tarn`: as it was;
 
 Ten station pins were moved off water, another station or a cliff face onto dry ground of their own region
 (`tools/west_pins_moved.json`, each with its reason). Three stand on steep ground by their nature and stay: the Rift's

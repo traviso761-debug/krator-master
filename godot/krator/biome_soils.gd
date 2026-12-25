@@ -251,8 +251,9 @@ static func switch_on(mat: ShaderMaterial, off: Vector2, maps := false) -> Dicti
 	if rules.is_empty() or map.is_empty() or pack.is_empty() or ctl == null:
 		push_warning("biome_soils: a file is missing (openworld/xanadu-sphere/tools/bake_terrain_control.py, godot/tools/pack_biome_soils.py)")
 		return {}
-	var colour := _array(pack, "c", "albedo")
-	var lean := _array(pack, "n", "data")
+	var calm := "" if OS.get_cmdline_user_args().has("--soil-weave") else "calm_"      # (KratorCook.calm: no weave of them from the air)
+	var colour := _array(pack, "c", calm + "albedo")
+	var lean := _array(pack, "n", calm + "data")
 	if colour == null or lean == null:
 		push_warning("biome_soils: the soils' pictures will not load (git lfs pull, or godot/tools/pack_biome_soils.py)")
 		return {}
