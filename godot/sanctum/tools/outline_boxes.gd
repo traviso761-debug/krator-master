@@ -3,8 +3,8 @@ extends SceneTree
 ## from its point, the piece of the building nearest to it, and what stands on that or touches it, as far as an arm goes; never a floor, a wall or
 ## anything else longer than a tall man. A use can help (z.use's options): "r" how far from its point (1.1 m), "max" how long a piece may be (2.6 m),
 ## "only": the nearest piece and nothing else, "seek": the point to look from, if that is not the use's own, "box": [x0, y0, z0, x1, y1, z1]
-## outright ("boxes": several), "like": every part so called within r of the seek (or of the line from there to "along"), "view": it has no
-## outline, being a whole prospect. Run it after a room has been rebuilt; --part=things in tests/sanctum_walk_test.gd says when that is due.
+## outright ("boxes": several), "like": every part so called (or by one of several names) within r of the seek (or of the line from there to
+## "along"), "plate": [x0, y, z0, x1, z1], a place on a floor, "view": it has no outline, being a whole prospect (its diamond stands at the "mark"). Run it after a room has been rebuilt; --part=things in tests/sanctum_walk_test.gd says when that is due.
 ##   python3 tools/harness.py lock --lane auto --stall 5 -- godot --headless --path godot --script res://sanctum/tools/outline_boxes.gd -- --no-gi [--of=gate,roof] [--dump=<dir>]
 const Things := preload("res://sanctum/sn_things.gd")
 var host: Node = null
@@ -74,6 +74,10 @@ func _zone(z: Node3D) -> Dictionary:
 		var r := float(u.get("r", 1.1)) + float(u.get("max", 2.6))
 		var lo := Vector3i((p - Vector3.ONE * r).floor())
 		var hi := Vector3i((p + Vector3.ONE * r).floor())
+		if u.has("box"):      # (for its picture on the contact sheet)
+			var b := Things.box(u["box"]).grow(0.6)
+			lo = Vector3i(b.position.floor())
+			hi = Vector3i(b.end.floor())
 		for x in range(lo.x, hi.x + 1):
 			for y in range(lo.y, hi.y + 1):
 				for w in range(lo.z, hi.z + 1):
@@ -105,7 +109,7 @@ func _zone(z: Node3D) -> Dictionary:
 	for nm: String in puts:
 		var pb := Things.part_box(parts[nm])
 		for t: Transform3D in puts[nm]:
-			own.append([t * pb, "part " + nm])
+			own.append([t * pb, "part " + nm, t, parts[nm]])
 	for s: Array in Things.standing(z):
 		own.append([s[0], str(s[2])])
 	for ui in uses.size():
@@ -116,13 +120,23 @@ func _zone(z: Node3D) -> Dictionary:
 			continue
 		var res := _one(u, V, near[ui], own)
 		if (res[0] as Array).is_empty():
-			print("   -- %s: NOTHING" % id)
+			print("   -- %s: NOTHING; %s" % [id, _about(u, own)])
 			continue
 		out[id] = res[0]
 		print("   %s: %s" % [id, res[1]])
 		if dump != "":
 			_dump(z, id, u, V, near[ui], own, res[0])
 	return out
+
+
+## (what stands nearest, by name, for writing the hint)
+static func _about(u: Dictionary, own: Array) -> String:
+	var p: Vector3 = u.get("seek", u["p"])
+	var l := own.map(func(o: Array) -> Array: return [_far(o[0], p), o])
+	l.sort_custom(func(a: Array, b: Array) -> bool: return a[0] < b[0])
+	return "; ".join(l.slice(0, 4).map(func(a: Array) -> String:
+		var b: AABB = a[1][0]
+		return "%s %.1f m off, %.1f x %.1f x %.1f at %.2f,%.2f,%.2f" % [a[1][1], a[0], b.size.x, b.size.y, b.size.z, b.get_center().x, b.get_center().y, b.get_center().z]))
 
 
 static func _nums(b: AABB) -> Array:
@@ -144,14 +158,18 @@ func _one(u: Dictionary, V: PackedVector3Array, near: Array, own: Array) -> Arra
 		return [[q], "as told, %.2f x %.2f x %.2f" % [q[3] - q[0], q[4] - q[1], q[5] - q[2]]]
 	if u.has("boxes"):
 		return [u["boxes"], "as told, %d boxes" % (u["boxes"] as Array).size()]
+	if u.has("plate"):
+		var q: Array = u["plate"]
+		return [[[q[0], q[1], q[2], q[3], q[1], q[4], 1]], "a place on the floor"]
 	var r := float(u.get("r", 1.1))
 	var most := float(u.get("max", 2.6))
 	if u.has("like"):
+		var names: Array = u["like"] if u["like"] is Array else [u["like"]]
 		var to: Vector3 = u.get("along", p)
 		var ls: Array = []
 		for o: Array in own:
 			var c := (o[0] as AABB).get_center()
-			if str(o[1]).contains(str(u["like"])) and Geometry3D.get_closest_point_to_segment(c, p, to).distance_to(c) < r:
+			if names.any(func(nm: String) -> bool: return str(o[1]).contains(nm)) and Geometry3D.get_closest_point_to_segment(c, p, to).distance_to(c) < r:
 				ls.append(_nums(o[0]))
 		return [ls, "%d of %s" % [ls.size(), u["like"]]]
 	# pieces: triangles that share a corner
@@ -271,7 +289,21 @@ func _dump(z: Node3D, id: String, u: Dictionary, V: PackedVector3Array, near: Ar
 			f.store_float(V[t + j].z)
 	for o: Array in own:
 		var b: AABB = o[0]
-		if _far(b, p) < 3.0:
+		for q: AABB in bs:      # (what is cut out of a part)
+			if o.size() > 3 and b.has_point(q.get_center()) and not q.encloses(b):
+				for key: String in (o[3].get("bufs") as Dictionary):
+					var pv: PackedVector3Array = (o[3].get("bufs") as Dictionary)[key].v
+					var ix: PackedInt32Array = (o[3].get("bufs") as Dictionary)[key].i
+					for j in range(0, ix.size(), 3):
+						var c: Array = [0, 1, 2].map(func(e: int) -> Vector3: return (o[2] as Transform3D) * pv[ix[j + e]])
+						if not q.grow(0.7).has_point(c[0]) or Things._air(key):
+							continue
+						f.store_float(1.0 if q.has_point(c[0]) and q.has_point(c[1]) and q.has_point(c[2]) else 0.0)
+						for e: Vector3 in c:
+							f.store_float(e.x)
+							f.store_float(e.y)
+							f.store_float(e.z)
+		if _far(b, bs[0].get_center()) < 3.0 or _far(b, p) < 3.0:
 			var mine := 2.0
 			for q: AABB in bs:
 				if q.encloses(b):

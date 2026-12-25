@@ -25,7 +25,7 @@ const PROSPECT := 0.62                 # a whole prospect is offered to whoever 
 const TALK_M := 11.0                   # as far off as people are outlined
 const TAKE_M := 22.0                   # and what can be taken
 const LEAVE_M := 2.6                   # from an open drawer it shuts itself
-const SHAPE := ["r", "max", "only", "seek", "box", "boxes", "flat", "like", "along"]      # how tools/outline_boxes.gd finds a thing
+const SHAPE := ["plate", "mark", "r", "max", "only", "seek", "box", "boxes", "flat", "like", "along"]      # how tools/outline_boxes.gd finds a thing
 
 var host: Node = null
 var hl: Node3D = null
@@ -63,7 +63,11 @@ static func furnish(z: Node3D) -> void:
 		var h: Dictionary = {} if u.has("note") else Lore.hint(str(z.get("id")), str(u["prompt"]), u["p"])
 		for s: String in h:
 			if s != "near" and not u.has(s):
-				u[s] = Lore.v3(h[s]) if s in ["seek", "along"] else h[s]
+				u[s] = Lore.v3(h[s]) if s in ["seek", "along", "mark"] else h[s]
+		if h.has("round"):      # ([how far to every side, from how far under its own place, to how far over it])
+			var p: Vector3 = u["p"]
+			var a: Array = h["round"]
+			u["box"] = [p.x - a[0], p.y - a[1], p.z - a[0], p.x + a[0], p.y + a[2], p.z + a[0]]
 	Goods.furnish(z)
 
 
@@ -242,7 +246,7 @@ static func _off(eye: Vector3, fwd: Vector3, b: AABB) -> float:
 func box_of(z: Node3D, u: Dictionary) -> AABB:
 	var id := hl_id(z, u)
 	if not _boxes.has(id):
-		var b := AABB(u.get("toward", u["p"]), Vector3.ZERO).grow(0.12)
+		var b := AABB(u.get("toward", u.get("mark", u["p"])), Vector3.ZERO).grow(0.12)
 		var first := true
 		if u.has("shapes"):
 			for n: Node3D in (u["shapes"] as Array):

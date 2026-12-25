@@ -1509,9 +1509,10 @@ static func _uses(c: Dictionary) -> void:
 		host.call("toast", "“May those who grow the tea drink it?”", "Eleven seals, one of them mine, and no answer in any. Underneath, in a round hand, each letter standing by itself: yes. I know now where I have seen that hand before. It is on sheet nine." + (" Nine over the window, one on the chair, and this. I have been carrying a number about with me since the Register, and it has come out." if host.call("has", "birds") and host.call("has", "bird_chair") else ""), 11.0)
 		return true, {"sub": "It is under the foot of the pot, where the wind cannot have it", "reach": 2.3})
 	var az := float(c["away"]) - deg_to_rad(7.5)
+	var turning := func() -> bool: return float(st["t"]) >= 0.0      # (the choir is looking elsewhere)
 	z.call("use", Vector3(cos(az), 0.0, sin(az)) * 50.6 + Vector3(0, 1.4, 0), "Look into the mirrors", func(_c: Dictionary) -> bool:
 		host.call("toast", "Sky, seven times over", "Each piece is a different blue. It is set to look at the sun and at the crown, and at nothing lower: one would have to be carried up here on somebody's shoulders.", 10.0)
-		return true, {"sub": "Seven mirrors in one frame, each trimmed by hand", "reach": 3.0})
+		return true, {"sub": "Seven mirrors in one frame, each trimmed by hand", "reach": 3.0, "until": turning})
 	for a: float in [-PI / 3.0, PI]:
 		var out := Vector3(cos(a), 0.0, sin(a))
 		z.call("lean", out * 25.2 + Vector3(0, 1.0, 0), out * 24.2 + Vector3(0, 1.75, 0), out * 2.9 + Vector3(0, -34.0, 0), "Look down", "Lean out over the rail",
@@ -1519,4 +1520,4 @@ static func _uses(c: Dictionary) -> void:
 	# the head of the terrace's stair, and the back of the mirror that stands there
 	z.call("use", Vector3(cos(c["away"]), 0.0, sin(c["away"])) * (R2 - 0.05) + Vector3(0, TER + 1.2, 0), "Lay a hand on its back", func(_c: Dictionary) -> bool:
 		host.call("toast", "Cold", "The other side of it is holding the sun. Through the bronze comes a slow ticking, as of a ship at anchor: the metal, growing on one side and not on the other.", 11.0)
-		return true, {"sub": "From up here one sees the whole choir from behind", "reach": 2.4})
+		return true, {"sub": "From up here one sees the whole choir from behind", "reach": 2.4, "until": turning})

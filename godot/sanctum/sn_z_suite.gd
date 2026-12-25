@@ -921,7 +921,7 @@ static func _nest(c: Dictionary) -> void:
 	z.call("use", Vector3(4.75 * m, 1.75, NEST), "Unfold one", func(_c: Dictionary) -> bool:
 		host.call("set_flag", "birds", true)
 		host.call("toast", "It is a petition", "“My grandmother is not in the Register. Could she be put back?” Underneath, in pencil, there is one word, in the letters that we are not taught. There are two words of theirs which every clerk knows by sight, and has never admitted to knowing. One of them stands under everything that is refused. This is the other. It stands under all nine.", 13.0)
-		return true, {"sub": "Nine paper birds, hung where the sun is", "reach": 2.6, "box": [5.0, 2.25, -53.4, 6.3, 7.35, -52.1]})
+		return true, {"sub": "Nine paper birds, hung where the sun is", "reach": 2.6, "like": "Birds", "seek": Vector3(5.62 * m, 4.5, NEST), "r": 3.2})
 	z.call("use", Vector3(-4.45 * m, 1.45, -51.8), "Run a hand along the backs", func(_c: Dictionary) -> bool:
 		host.call("toast", "Up to here", "Below my chest every spine is cracked. Above it not one of them has been opened. It is as high as somebody of nine can reach. At that age, I suppose, one is given reports instead.", 9.0)
 		return true, {"sub": "Four thousand books, dusted every morning", "reach": 2.6})

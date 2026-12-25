@@ -3,7 +3,8 @@ extends RefCounted
 ## great meshes, one a material: the desk, the chest and the lamp on it are not things by themselves. So everything that can be used, read, looked
 ## at, opened or taken has its boxes in things.json (its own places, in its zone's axes; tools/outline_boxes.gd finds them), and as a zone is
 ## finished the triangles that lie wholly in a box are copied out, before its kit is spent. What stands in a box as a thing of its own, a part drawn
-## many times, a statue, a piece of the catalogue's furniture, something that moves, is taken as it is.
+## many times, a statue, a piece of the catalogue's furniture, a leaf of a door, something that moves, is taken as it is, where it stood when the
+## zone was finished. A box with a seventh number is a place on a floor and nothing else: its top is drawn, as a plate.
 ##   Things.cut(zone)              called by sn_zone.gd finish(): zone.cuts = {id: {v, parts}}
 ##   Things.shapes(zone, id)       for a KHighlight record, worked out when it is first wanted
 ##   Things.id_of(use)             what a use goes by in things.json
@@ -53,6 +54,9 @@ static func _air(key: String) -> bool:
 
 ## out of the kit's buffers, by a grid of one metre: a corner that lies in no cell a box touches costs one look
 static func cut(z: Node3D) -> void:
+	for n: Node in z.find_children("*", "Node3D", true, false):
+		if n.has_meta("moves"):
+			n.set_meta("moves", (n as Node3D).transform)
 	var by: Dictionary = boxes(str(z.get("id")))
 	if by.is_empty():
 		return
@@ -64,6 +68,11 @@ static func cut(z: Node3D) -> void:
 		cuts[id] = c
 		for q: Array in by[id]:
 			var b := box(q)
+			if q.size() > 6:
+				var y := float(q[4])
+				for p: Array in [[0, 2], [3, 2], [3, 5], [0, 2], [3, 5], [0, 5]]:
+					c.v.append(Vector3(q[p[0]], y, q[p[1]]))
+				continue
 			var lo := Vector3i(b.position.floor())
 			var hi := Vector3i(b.end.floor())
 			for x in range(lo.x, hi.x + 1):
@@ -179,9 +188,11 @@ static func standing(z: Node3D) -> Array:
 				out.append([b, f["node"], str(f["glb"]).get_file().get_basename()])
 	for c: Node in z.get_children():
 		if c is Node3D and c.has_meta("moves"):
-			var b := node_box(c, inv)
-			if b.size != Vector3.ZERO:
-				out.append([b, c, str(c.name)])
+			_mover(out, c, inv)
+		elif c is Node3D and c.get_child_count() > 0 and c.get_child(0).has_meta("moves"):      # (a door: its leaves)
+			for leaf: Node in c.get_children():
+				if leaf is Node3D and leaf.has_meta("moves"):
+					_mover(out, leaf, inv)
 		elif c is MultiMeshInstance3D and str(c.name).begins_with("C_"):
 			var mm := (c as MultiMeshInstance3D).multimesh
 			var xs: Array = c.get_meta("xfs", [])
@@ -192,6 +203,24 @@ static func standing(z: Node3D) -> Array:
 			out.append([node_box(c, inv), c, "sign"])
 	z.set_meta("standing", out)
 	return out
+
+
+## (one that is drawn many times over in it, the mirrors of a choir, is as many things)
+static func _mover(out: Array, n: Node3D, inv: Transform3D) -> void:
+	var home := inv
+	if n.get_meta("moves") is Transform3D and absf(n.transform.basis.determinant()) > 1e-6:
+		var up := (n.get_parent() as Node3D).global_transform
+		home = inv * up * (n.get_meta("moves") as Transform3D) * n.transform.affine_inverse() * up.affine_inverse()
+	for c: Node in n.get_children():
+		if c is MultiMeshInstance3D and (c as MultiMeshInstance3D).multimesh.mesh != null:
+			var mm := (c as MultiMeshInstance3D).multimesh
+			var xs: Array = c.get_meta("xfs", [])      # (with no renderer a MultiMesh forgets them)
+			for j in mm.instance_count:
+				var t: Transform3D = (c as Node3D).global_transform * (xs[j] if j < xs.size() else mm.get_instance_transform(j))
+				out.append([home * t * mm.mesh.get_aabb(), [mm.mesh, t], str(n.name)])
+	var b := node_box(n, home)
+	if b.size != Vector3.ZERO:
+		out.append([b, n, str(n.name)])
 
 
 static func node_box(n: Node3D, inv: Transform3D) -> AABB:

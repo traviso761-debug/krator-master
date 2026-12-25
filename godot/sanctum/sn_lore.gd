@@ -129,7 +129,7 @@ const NOTES := {
 			"text": "The next door does not open to a face that looks at it, and there are people who do not trust themselves. Nobody is made to take one. I have signed for these as “bandage, narrow”. One hard winter I had the number halved, on the ground that nobody on this stair had reported an injury."},
 		{"kind": "look", "id": "face", "name": "The face on the door", "say": "Look at the face", "sub": "One is not supposed to", "p": [-16.6, 32.6, -0.9], "reach": 4.6, "seek": [-17.5, 33.0, -0.9], "box": [-18.4, 31.2, -2.7, -16.9, 34.4, 1.3],
 			"text": "A face as wide as the door, in two halves, with its eyes shut. It does not open to anybody who looks at it. I looked at it. It is very fine work."},
-		{"kind": "look", "id": "saucers", "name": "Seven saucers of oil", "say": "Look at the little lamps", "sub": "One of them is not lit", "p": [-13.52, 35.62, 12.04], "r": 0.9, "reach": 2.6, "max": 0.3,
+		{"kind": "look", "id": "saucers", "name": "Seven saucers of oil", "say": "Look at the little lamps", "sub": "One of them is not lit", "p": [-13.52, 35.62, 12.04], "box": [-14.25, 35.53, 11.50, -13.05, 35.68, 12.80], "reach": 2.6,
 			"text": "The strip in the wall has gone out, and somebody has set seven saucers of oil under it. They stand in no return. Every quarter the oil for this stair has come out short by about a cupful, and every quarter I have written “evaporation”. I shall go on writing it."},
 		{"kind": "look", "id": "masks", "name": "The wall of masks", "say": "Look at the masks", "sub": "Fifty and some, and it is one face", "p": [12.9, 47.2, 12.9], "reach": 3.4, "seek": [13.2, 47.0, 13.2], "like": "mask_mask", "r": 3.0,
 			"text": "I order these by the gross: “face, white, one size”. The kiln has asked twice whether there might not be a second kind, since the people who make them have begun to meet it in their sleep. The question was sent up. What came back down the tube was a mask."},
@@ -161,7 +161,7 @@ const NOTES := {
 			"text": "It runs from the arch round two sides of the square to the lift, and whoever is here for the first time walks on it and looks at their shoes. The people who live here cut across. I tried to cut across. Four metres from the line I noticed that I was holding my tablet up before my eyes."},
 		{"kind": "look", "id": "bead", "name": "The bead on the rod", "say": "Look at the bead", "sub": "It stands where the cage stands", "p": [-10.9, 136.6, -18.9], "reach": 2.8, "box": [-12.92, 138.15, -21.34, -11.08, 143.52, -20.22],
 			"text": "One sees how far off the cage is, and so one sees how long one will be waiting. I have asked for one of these for the Offices four times. It was refused each time, on the ground that people would then be able to see how long they will be waiting."},
-		{"kind": "look", "id": "game", "name": "The stones game", "say": "Look at the game", "sub": "Nobody has moved for some time", "p": [14.3, 136.0, 14.03], "reach": 2.8, "only": true,
+		{"kind": "look", "id": "game", "name": "The stones game", "say": "Look at the game", "sub": "Nobody has moved for some time", "p": [14.3, 136.0, 14.03], "reach": 2.8, "like": "game", "r": 1.4,
 			"text": "These are old proxies, with nobody left to speak for. The two whose board this is spoke for twenty years for two Elders who did not agree. The Elders have withdrawn since. The disagreement was only just becoming interesting, and it would have been a pity."},
 		{"kind": "look", "id": "tree", "name": "The trees in the square", "say": "Look at the tree", "sub": "Its leaves are little fans", "p": [10.0, 136.4, 17.3], "reach": 2.6, "seek": [11.1, 135.4, 19.23], "like": "tub_170", "r": 1.4,
 			"text": "The Ancients planted them along their streets, and they stood there through everything that happened to the streets. This one drops its leaves all in one night, and nobody can say beforehand in which. There is a wager on it. It stands in the accounts as “forecasting”, and I have never asked who forecasts."},
@@ -229,7 +229,7 @@ const NOTES := {
 			"text": "Some heads are covered. The Elders know whose they are, and it is one of the questions that one learns not to have. The lamps of the other fifteen see to themselves. The one before this head has to be filled by hand, and has been."},
 		{"kind": "look", "id": "gold", "name": "The one at the end", "say": "Look at the gold figure", "sub": "The whole suite ends in her", "p": [0.0, 1.7, -57.3], "reach": 3.0, "seek": [0.0, 2.4, -59.12], "only": true, "max": 5.6,
 			"text": "Room lies behind room here, and one door behind the other, and at the end of them all there is somebody in gold with both hands up. It may mean “at last”. It may mean “no farther”. With the eyes shut one cannot tell, and I believe that it was ordered so."},
-		{"kind": "read", "id": "page", "name": "What was being read", "say": "Read the open page", "sub": "It lies face up on the cushion", "p": [4.25, 1.25, -52.95], "reach": 2.2, "box": [5.30, 1.10, -53.06, 5.63, 1.17, -52.64],
+		{"kind": "read", "id": "page", "name": "What was being read", "say": "Read the open page", "sub": "It lies face up on the cushion", "p": [4.25, 1.25, -52.95], "reach": 2.2, "box": [5.30, 1.10, -53.06, 5.63, 1.146, -52.67],
 			"title": "The open page", "hand": true, "page": "OF THE PEOPLE OF THE LAKES\n\nThey write on the leaves of palms, and tie them up like beans.\n\nThey keep a count of days which is so long that nobody lives from one end of it to the other. They call it a Round. Whoever says that they have seen two of them is held to be a wonder, or a liar, and in either case is given a chair.",
 			"note": "Under that, in pencil, there is something in the letters that we are not taught. It is quite short, and it ends in a stroke with a dot below it, which I take to mean the same in every language. The pillows have been pushed up against the wall, as one does when one's legs have become longer than the seat."},
 		{"kind": "look", "id": "night", "name": "The night over the bed", "say": "Look up at the ceiling", "sub": "Gold on dark lacquer", "p": [-12.6, 1.4, -19.6], "toward": [-12.0, 5.0, -21.0], "reach": 2.8, "view": true,
@@ -272,9 +272,9 @@ const NOTES := {
 			"text": "Somebody has stepped out of it. It has kept its shape, with the sleeves out, as if it were being held up for them to come back into; and the crown hangs where the head was. One walks round it, and makes room."},
 		{"kind": "look", "id": "stand", "name": "The bare stand", "say": "Look at the bare stand", "sub": "Under the light's way out", "p": [0.0, 1.5, -26.0], "reach": 2.2, "box": [-1.05, 0.15, -28.02, 1.05, 2.05, -27.15],
 			"text": "Nobody's, so far. But it has been set to a height, and the screw is tight."},
-		{"kind": "look", "id": "tools", "name": "The tools", "say": "Look at the tools", "sub": "Each has its hook", "p": [4.0, 1.6, -33.2], "reach": 2.0, "seek": [4.75, 2.4, -32.75], "r": 1.3, "max": 3.6,
+		{"kind": "look", "id": "tools", "name": "The tools", "say": "Look at the tools", "sub": "Each has its hook", "p": [4.0, 1.6, -33.2], "reach": 2.0, "box": [3.75, 1.45, -34.45, 6.0, 3.65, -30.95],
 			"text": "From a broad one down to one as fine as a hair, for eyelids. One hook is empty. I looked round to see who had it, and it was the thing beside the chair."},
-		{"kind": "look", "id": "machine", "name": "The one that carves", "say": "Look at the machine", "sub": "Two arms, and a rod between them", "p": [-1.7, 1.5, -33.5], "reach": 2.0, "box": [-2.7, 1.55, -35.3, 2.9, 3.75, -32.7],
+		{"kind": "look", "id": "machine", "name": "The one that carves", "say": "Look at the machine", "sub": "Two arms, and a rod between them", "p": [-1.7, 1.5, -33.5], "reach": 2.0, "like": "Arm", "seek": [0.95, 2.1, -34.6], "r": 2.5,
 			"text": "It has a ball of ivory at one end and a blade at the other, and between the two there is nothing but a rod. The ivory goes over the face, and the blade goes over the stone. It has never seen anybody. It only knows where they are."},
 		{"kind": "look", "id": "heads", "name": "What has been made here", "say": "Look at the shelf", "sub": "Two heads, and a space", "p": [0.0, 1.5, -40.0], "reach": 2.2, "like": "bust", "seek": [-1.15, 1.3, -40.99], "along": [1.15, 1.3, -40.99], "r": 0.5,
 			"text": "The one on the right is still white. The space between them has been dusted."},
@@ -284,7 +284,7 @@ const NOTES := {
 	"quiet": [
 		{"kind": "look", "id": "walls", "name": "The walls", "say": "Look at the wall", "sub": "Silk, with something soft behind it", "p": [-2.2, 1.5, 8.7], "reach": 2.2, "seek": [-2.2, 2.0, 9.59], "like": "quilt", "along": [-2.2, 2.1, 9.59], "r": 0.9,
 			"text": "Padded, up to the ceiling, so that nothing shall be heard in here. When there is nothing to be heard, what one hears is one's own collar."},
-		{"kind": "look", "id": "answers", "name": "The wall of answers", "say": "Look at the pigeonholes", "sub": "A month to a hole, each tied in green", "p": [2.9, 1.5, -4.7], "reach": 2.2, "seek": [3.65, 1.75, -5.14], "r": 1.9, "max": 3.9,
+		{"kind": "look", "id": "answers", "name": "The wall of answers", "say": "Look at the pigeonholes", "sub": "A month to a hole, each tied in green", "p": [2.9, 1.5, -4.7], "reach": 2.2, "box": [2.60, -0.01, -6.66, 4.66, 3.48, -3.58],
 			"text": "Forty years of answers. The first have gone brown. The other half of this wall is in the cellar of the Offices, and tied in white. So we have been writing to one another all this time, the two of us, and each took the other for somebody higher up."},
 		{"kind": "look", "id": "bed", "name": "The bed", "say": "Look at the bed", "sub": "It is no wider than whoever sleeps in it", "p": [-2.3, 0.8, -2.0], "reach": 2.0, "seek": [-2.73, 0.5, -1.06], "only": true, "max": 2.6,
 			"text": "It is made. The pillow has been turned over, so that the cool side will be uppermost tonight."},
@@ -310,6 +310,72 @@ const NOTES := {
 ## for the builders' own uses: [the beginning of the prompt, in small letters, {what it is called, how its outline is found, "near": which of several}]
 const HINTS := {
 	"gate": [
+		["step off", {"name": "The white stone", "plate": [-2.0, -0.484, 54.0, 2.0, 61.0]}],
+		["bow", {"name": "The Gatekeeper", "box": [-6.2, 1.85, -4.3, 6.2, 18.8, 4.3]}],
+		["give up", {"name": "The cloakroom counter", "box": [-29.45, 1.034, 16.10, -28.0, 1.30, 18.45]}],
+		["wash", {"name": "The trough", "seek": [-30.784, 0.5, -18.87], "r": 2.3, "max": 4.2}],
+		["take a cup", {"name": "Tea for the line", "like": ["teacup", "et_common_tea_brazier"], "seek": [-15.4, 0.6, 59.0], "r": 1.2}],
+		["take a bun", {"name": "Bread for the line"}],
+		["look at the stone", {"name": "The porters' stone", "box": [9.15, -0.004, -18.75, 12.05, 0.73, -13.65]}],
+		["look at the bales", {"name": "Bales of paper", "like": "mulberry_paper", "seek": [9.6, 0.9, -16.4], "r": 2.6}],
+	],
+	"undercroft": [
+		["look at the sleeper", {"name": "The Sleeper", "box": [-4.7, -0.9, -48.4, 4.7, 7.6, -36.6]}],
+	],
+	"throat": [
+		["look down", {"name": "Over the rail", "view": true}],
+		["lower the eyes", {"name": "The closed eye", "like": "ClosedEye", "r": 3.5}],
+		["call the trunk", {"name": "The trunk's car", "like": "Trunk", "r": 3.5}],
+	],
+	"roll": [
+		["call the trunk", {"name": "The trunk's car", "like": "Trunk", "r": 3.5}],
+	],
+	"well": [
+		["look at the masks", {"name": "The mask maker's window", "box": [-10.39, 135.97, 34.9, -8.95, 138.73, 36.04]}],
+		["take a bowl", {"name": "Tea", "box": [-1.62, 136.036, -19.6, 1.62, 136.45, -18.9]}],
+		["look in the open drawer", {"name": "The drawer with no label", "box": [-26.21, 76.08, 5.62, -25.34, 76.5, 6.59]}],
+		["call the lift", {"name": "The lift", "like": "Landing", "r": 2.6}],
+		["fold one", {"name": "Petition forms", "round": [0.31, 1.01, 0.06]}],
+	],
+	"refuge": [
+		["look up", {"name": "Behind the glass", "like": "Watcher", "seek": [-4.5, 6.9, -33.4], "along": [4.5, 6.9, -33.4], "r": 1.6}],
+	],
+	"house": [
+		["put a hand", {"name": "The basin", "box": [-2.79, 0.0, -9.6, 2.79, 0.95, -3.2]}],
+		["look out", {"name": "The window", "view": true, "mark": [0.0, 3.4, -23.9]}],
+	],
+	"suite_kept": [
+		["push the screen", {"name": "The screen", "like": "Leaf", "seek": [-2.1, 4.4, -16.5], "r": 0.9}],
+		["look at the giant", {"name": "What casts the giant"}],
+		["look along the stands", {"name": "One for every birthday", "boxes": [[-2.352, -0.004, -39.72, -1.952, 0.82, -39.32], [-3.077, -0.004, -40.976, -2.677, 0.89, -40.576], [-3.077, -0.004, -42.624, -2.677, 0.96, -42.224], [-2.352, -0.004, -43.88, -1.952, 1.04, -43.48], [1.952, -0.004, -43.88, 2.352, 1.11, -43.48], [2.677, -0.004, -42.624, 3.077, 1.19, -42.224], [2.677, -0.004, -40.976, 3.077, 1.26, -40.576], [1.952, -0.004, -39.72, 2.352, 1.34, -39.32]]}],
+		["run a hand", {"name": "The books", "boxes": [[-4.92, 0.12, -51.72, -4.585, 1.42, -48.78], [-4.92, 0.12, -54.77, -4.585, 1.42, -51.83]]}],
+		["read the letter", {"name": "A letter", "seek": [0.70, 0.796, -51.55], "only": true, "flat": true, "r": 0.3}],
+	],
+	"suite_held": [
+		["push the screen", {"name": "The screen", "like": "Leaf", "seek": [2.1, 4.4, -16.5], "r": 0.9}],
+	],
+	"gallery": [
+		["bow", {"name": "The next Elder", "like": "statue_", "seek": [-4.62, 3.6, -28.9], "r": 1.6}],
+	],
+	"lastlight": [
+		["look out", {"name": "The last window", "view": true, "mark": [0.0, 3.6, 10.6]}],
+		["look behind", {"name": "The hanging", "box": [-5.87, 0.16, -20.02, -3.97, 5.53, -17.08]}],
+		["lie down", {"name": "The slab", "box": [-0.46, 0.30, -48.96, 0.46, 0.77, -46.64]}],
+		["look into the slot", {"name": "The slot", "box": [-5.0, 1.40, -28.82, -4.90, 1.70, -28.38]}],
+		["sit in", {"name": "The carver's chair", "box": [-0.82, -0.002, -35.45, 0.82, 1.44, -33.60]}],
+		["look at the stone", {"name": "The stone", "box": [1.32, -0.002, -34.94, 2.60, 2.0, -33.66]}],
+	],
+	"quiet": [
+		["listen at the door", {"name": "A door", "box": [-19.53, -0.02, -17.42, -17.70, 3.13, -16.17], "near": [-19.07, 1.3, -16.01]}],
+		["listen at the door", {"name": "A door", "box": [-13.46, -0.02, -7.94, -11.62, 3.13, -6.69], "near": [-12.11, 1.3, -8.06]}],
+		["listen", {"name": "The Sleeper of the Quiet", "box": [-3.76, 0.44, 4.55, -2.92, 0.78, 6.80], "near": [-2.6, 0.9, 5.8]}],
+		["push", {"name": "The last door", "like": "Inward", "r": 3.0}],
+	],
+	"roof": [
+		["look into the mirrors", {"name": "One of the choir", "like": "Choir", "seek": [31.96, 5.5, 41.61], "r": 2.6}],
+		["look into the mirror", {"name": "A mirror, taken down", "box": [-1.47, -0.01, 32.15, 1.47, 1.03, 35.05]}],
+		["stand where", {"name": "The end of the way", "box": [-0.28, 0.0145, -66.2, 0.28, 0.024, -65.56]}],
+		["lay a hand", {"name": "One of the choir", "like": "Choir", "seek": [31.01, 6.9, 53.69], "r": 2.6}],
 	],
 }
 
