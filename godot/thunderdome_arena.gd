@@ -225,6 +225,8 @@ static func _stand_tri(c: Vector3) -> bool:
 	var r := Vector2(c.x, c.z).length()
 	if r < WALL_SAND and c.y < 0.15:
 		return true                        # the kit's pit discs and its ring line: the scene's sand is laid in their place
+	if r < 10.0 and c.y < 0.3:
+		return true                        # ... and the four loose tyres on them, which everyone would walk through
 	if r < 12.3 or r > 24.2 or c.y < 0.08:
 		return false
 	if absf(c.x) < 4.7 and c.z > 11.6:
