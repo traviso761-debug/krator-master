@@ -928,6 +928,16 @@ repeated. Each block goes at the end of the section with the same number.
 - **Animation clips: a lean-back clip (net hauling) fell 20 cm short of the gunwale.** `idle_4` already leans back.
   Measure the catch point against the hands of the shortest body (scale the reach by `arm_len / 0.537`), drop the hips
   and solve the legs to the planted ankles, rather than adding more spine lean.
+- **Animation clips: a made clip that hangs head down (2026-12-25).** `_Rig.turn` took the parent of the root, -1, as an
+  index: it read the last joint, a thumb of the spare arms, and threw the body over in the three clips that turn the
+  `Hips` (the date palm's climber, the banqueter, the trench swimmer). Fixed in `make_pieces.py`; any code that goes
+  through `c.parents[j]` must treat the root apart. Turn the hips **before** the legs are solved to planted feet: a turn
+  after the solve swings the feet along. Checks: `tools/tests/test_clip_root_turn.py` (the rig, no pieces needed) and
+  `godot/tests/character/clip_upright_test.gd` (the drawn figure). The second fails on a checkout whose `anims.glb` is
+  older than the fix and names the `append_clips.py` command, which now also takes a clip of a
+  `godot/tools/build_*_character_clips.py` builder by its key.
+- **Animation clips: a sip needs a `face` record in `clips.json`** (hand, `"at": "sip"`, the cup's rim as `point`, `when`).
+  Without one the generator's own reach left the banqueter's cup 9 to 17 cm short of the lips, and the drink never goes down.
 - **Animation clips: there is no `mp._Rz`.** Define a local `_Rz`. On the canonical rig `_Rz(sd * a)` (with
   `sd = mp._side(c) = -1`) tilts the top toward the figure's left; check the sign on a stick sheet before a GPU shot.
 - **Props: an activity's prop is the whole activity's, not one clip's.** Giving GUARD a spear put a spear in every guard's
