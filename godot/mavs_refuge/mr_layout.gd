@@ -1854,16 +1854,25 @@ func _build_ground_precincts_and_camps() -> void:
 		var pz_nc: float = nc_center.z + sin(pa_nc) * 28.0
 		var py_nc: float = terrain_h(px_nc, pz_nc)
 		var pyaw_nc: float = atan2(nc_center.x - px_nc, nc_center.z - pz_nc)
+		# The tether: beside the camp. Whichever band comes, its beast has all its room there (KTownPlaces.MOUNT): no tent, fire or cargo, no other
+		# camp, no road and no way in reaches into it (tests/tied_beasts_test.gd)
+		var tie_nc: Vector3 = Vector3(px_nc, py_nc, pz_nc) + Vector3(12.0, 0.0, -4.5).rotated(Vector3.UP, pyaw_nc)
+		tie_nc.y = terrain_h(tie_nc.x, tie_nc.z)
+		# The way in: round the outside of the camps, by the east and the south (the lift stands in the west), and in behind the band's own pad
+		var way_nc := PackedVector2Array([Vector2(490.0, 160.0), Vector2(lerpf(490.0, nc_center.x, 0.52), lerpf(160.0, nc_center.z, 0.48))])
+		var turn_nc: float = 0.33          # (where a straight way from that bend touches a circle 46 m out)
+		while turn_nc < pa_nc - 0.1:
+			way_nc.append(Vector2(nc_center.x + cos(turn_nc) * 46.0, nc_center.z + sin(turn_nc) * 46.0))
+			turn_nc += 0.3
+		way_nc.append(Vector2(nc_center.x + cos(pa_nc) * 46.0, nc_center.z + sin(pa_nc) * 46.0))
+		way_nc.append(Vector2(px_nc, pz_nc))
+		way_nc.append(Vector2(tie_nc.x, tie_nc.z))
 		nc_pads.append({
 			"idx": pi_nc,
 			"pos": Vector3(px_nc, py_nc, pz_nc),
 			"yaw": pyaw_nc,
-			"approach": PackedVector2Array([
-				Vector2(490.0, 160.0),
-				Vector2(lerpf(490.0, nc_center.x, 0.52), lerpf(160.0, nc_center.z, 0.48)),
-				Vector2(nc_center.x + cos(pa_nc) * 44.0, nc_center.z + sin(pa_nc) * 44.0),
-				Vector2(px_nc, pz_nc),
-			]),
+			"tether": tie_nc,
+			"approach": way_nc,
 		})
 	nomad_campground = {
 		"id": "nomad_moot_campground",

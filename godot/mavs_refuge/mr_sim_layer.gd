@@ -665,6 +665,12 @@ func _populate_named_citizens_and_households() -> void:
 	places.block_lifts(layout.lifts)
 	for pad: Dictionary in layout.flyer_camp_berths:
 		places.block_camp(pad["pos"], pad["yaw"], pad["hangar_bay_pos"])
+	for pad: Dictionary in layout.nomad_campground["pads"]:          # (register_nomad_band_unit is too late: the bands before it have their places by then)
+		places.block_camp(pad["pos"], pad["yaw"], pad["tether"])
+	var floors := KFloor.new(get_world_3d(), ground_at, layout.water_height_at)
+	for pad: Dictionary in layout.flyer_camp_berths:
+		pad["perch_pos"] = places.perch(pad["pos"] + Vector3(10.8, 0.0, 0.0).rotated(Vector3.UP, pad["yaw"]), pad["yaw"], floors)          # (the band's second mount, to the right of its tents)
+		places.block(pad["perch_pos"], pad["yaw"], KTownPlaces.FLYER)
 	var crown_deck := func(_x: float, _z: float) -> float: return aud_rostrum.y
 
 	# 2. Build `~1,100` Households (`4` kin per household) & `4,400` Citizens (`880` = `20.0%` Assimilated Izani in Quetzal Tribe!)
@@ -847,7 +853,7 @@ func _populate_named_citizens_and_households() -> void:
 			},
 			"happiness": 82.0,
 		})
-	places.give_work(citizens, KFloor.new(get_world_3d(), ground_at, layout.water_height_at))
+	places.give_work(citizens, floors)
 
 	metrics["population"] = citizens.size()
 	metrics["coterie_village_pop"] = coterie_count

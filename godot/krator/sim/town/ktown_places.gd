@@ -10,6 +10,7 @@ extends RefCounted
 ##   c["social_pos"] = places.stand(bench, floor_at)    # the free place nearest to the bench, and his from now on
 ##   c["refuge_pos"] = places.stand(square, floor_at, KTownPlaces.BELL)     # and one to go to when the refuge bell rings
 ##   places.give_work(citizens, floors)                 # a way of his own beside where he works, for everybody, to go to and fro on
+##   var spot := places.perch(near, yaw, floors)        # the nearest place with room for a flyer: whoever puts it there blocks it
 ##
 ## `floor_at`: Callable(x, z) -> how high the floor is there, NAN where nobody can stand (a wall, a step). The same one
 ## each time a place is asked for: what lies nearer than the last one given is not looked at again. `floors`: krator/kfloor.gd,
@@ -34,6 +35,7 @@ const MEET := 2             # while they meet, at lunch and in the evening (and 
 const BELL := 4             # and while the refuge bell rings, which calls everybody away from both;
 const ALWAYS := DAY | MEET | BELL      # a post
 const MOUNT := Vector3(9.6, 3.0, 9.6)       # the room a beast takes, with its wings, whichever way it stands
+const FLYER := Vector3(9.6, 3.0, 7.6)       # and one with its wings out, if it is known which way it stands
 const BEAST := Vector3(3.0, 4.0, 7.4)       # and on the road, with its load: the longcrawler is the broadest and the longest, the mammoth the highest
 const PORTER := Vector3(2.0 * (APART - CLEAR), TALL, 2.0 * (APART - CLEAR))
 const AT_SEAT := 1.0        # as near to a seat as a post that is meant to be on it: a bench's middle is half a metre from its seats
@@ -70,6 +72,34 @@ func block_lifts(lifts: Array[Dictionary]) -> void:
 func block_camp(at: Vector3, yaw: float, tether: Vector3) -> void:
 	block(at + Vector3(-2.3, 0.0, 0.0).rotated(Vector3.UP, yaw), yaw, Vector3(16.6, 4.0, 12.0))
 	block(tether, yaw, MOUNT)
+
+
+## -> the place nearest to `near` for a flyer that stands turned by `yaw`: a floor under all of its room (FLYER), as high as at `near`, and
+## nothing and nobody in it. `near` itself if there is none for 21 m
+func perch(near: Vector3, yaw: float, floors: Object) -> Vector3:
+	for n: int in range(LOOKS):
+		var out := Vector2.from_angle(n * TURN) * (STEP / 2.0 * sqrt(n))          # (on a small deck there is no more than a hand's breadth to spare)
+		var p := near + Vector3(out.x, 0.0, out.y)
+		if _has_room(p, yaw, floors):
+			return p
+	return near
+
+
+func _has_room(at: Vector3, yaw: float, floors: Object) -> bool:
+	var n := Vector2i(ceili(FLYER.x / APART), ceili(FLYER.z / APART))         # (squares; the middle of each is looked at)
+	var edge := Vector2(FLYER.x - FLYER.x / n.x, FLYER.z - FLYER.z / n.y) / 2.0
+	for i: int in n.x:
+		var side := lerpf(-edge.x, edge.x, i / (n.x - 1.0))
+		for k: int in n.y:
+			if not is_free(at + Vector3(side, 0.0, lerpf(-edge.y, edge.y, k / (n.y - 1.0))).rotated(Vector3.UP, yaw)):
+				return false
+	for i: int in n.x:
+		var side := lerpf(-edge.x, edge.x, i / (n.x - 1.0))
+		var a := at + Vector3(side, 0.0, -edge.y).rotated(Vector3.UP, yaw)
+		var b := at + Vector3(side, 0.0, edge.y).rotated(Vector3.UP, yaw)
+		if not floors.clear(a, b) or not absf(floors.at(a.x, a.z, a.y) - a.y) < LEVEL or not absf(floors.at(b.x, b.z, b.y) - b.y) < LEVEL:
+			return false
+	return true
 
 
 ## the ways of a town's caravans ("convoys" of its sim layer, over ground as high as `height`(x, z)) and of its porters, who come along day and

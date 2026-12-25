@@ -785,13 +785,13 @@ func _build_floor_terraces_hamlets_and_18_bands() -> void:
 	var upper_berth_specs: Array = [
 		# [id, name, tribe, x, z, is_flyer, beast_species, hangar_pos, archetype, range_target]
 		["pr_band_wingclaw_up",   "Wingclaw Host Sky-Wing",         "wingclaw",    122.0, -348.0, true,  "br_wingclaw_archaeopteryx", Vector3( 58.0, MESA_TOP_Y, -395.0), "rooted",    "Red Stacks & Painted-Men March"],
-		["pr_band_quetzal_up",    "Quetzal Sovereign Sky-Wing",     "quetzal",     214.0, -198.0, true,  "br_quetzalcoatlus",         Vector3(268.0, MESA_TOP_Y, -125.0), "inter_hub", "Tsé-Íí'áh <-> Maabin Erepyuj Skyway"],
-		["pr_band_nightwing_up",  "Nightwing Dusk-Hunter Wing",     "nightwing",  -238.0,  188.0, true,  "br_nightwing_bat",          Vector3(-268.0, MESA_TOP_Y,  88.0), "inter_hub", "Port Goto Night-Recon & Gördar"],
-		["pr_band_threehorn_up",  "Threehorn Upper Clan Moot",      "threehorn",  -128.0, -356.0, false, "br_threehorn_tricorn",      Vector3(-28.0, MESA_TOP_Y, -440.0), "rooted",    "West Savanna & North Gorge"],
+		["pr_band_quetzal_up",    "Quetzal Sovereign Sky-Wing",     "quetzal",     214.0, -198.0, true,  "br_quetzalcoatlus",         Vector3(302.0, MESA_TOP_Y, -144.5), "inter_hub", "Tsé-Íí'áh <-> Maabin Erepyuj Skyway"],
+		["pr_band_nightwing_up",  "Nightwing Dusk-Hunter Wing",     "nightwing",  -238.0,  188.0, true,  "br_nightwing_bat",          Vector3(-281.0, MESA_TOP_Y,  96.0), "inter_hub", "Port Goto Night-Recon & Gördar"],
+		["pr_band_threehorn_up",  "Threehorn Upper Clan Moot",      "threehorn",  -128.0, -356.0, false, "br_threehorn_tricorn",      Vector3(-41.5, MESA_TOP_Y, -451.0), "rooted",    "West Savanna & North Gorge"],
 		["pr_band_hardshell_up",  "Hardshell Upper Shield-Camp",    "hardshell",   196.0,  228.0, false, "br_hardshell_glyptodont",   Vector3( 62.0, MESA_TOP_Y,  428.0), "rooted",    "Talon & Fort Kreia Grain Road"],
-		["pr_band_staghorn_up",   "Staghorn Upper Chitin-Camp",     "staghorn",   -156.0,  312.0, false, "br_staghorn_beetle",        Vector3(-18.0, MESA_TOP_Y,  438.0), "inter_hub", "Shade Dasri Oasis & Spore-Woods"],
+		["pr_band_staghorn_up",   "Staghorn Upper Chitin-Camp",     "staghorn",   -156.0,  312.0, false, "br_staghorn_beetle",        Vector3(-39.0, MESA_TOP_Y,  418.0), "inter_hub", "Shade Dasri Oasis & Spore-Woods"],
 		["pr_band_longcrawler_up","Longcrawler Upper Train-Camp",   "longcrawler", -76.0,  386.0, false, "br_draught_millipede",      Vector3( 36.0, MESA_TOP_Y,  445.0), "inter_hub", "Tsé-Íí'áh <-> Gördar <-> Fort Kreia"],
-		["pr_band_raptor_up",     "Ridge-Raptor Upper Outriders",   "raptor",       82.0,  394.0, false, "br_ridge_raptor",           Vector3( 42.0, MESA_TOP_Y,  445.0), "inter_hub", "Coyote Canyon & Nusidi Frontier"],
+		["pr_band_raptor_up",     "Ridge-Raptor Upper Outriders",   "raptor",       82.0,  394.0, false, "br_ridge_raptor",           Vector3( 50.0, MESA_TOP_Y,  463.0), "inter_hub", "Coyote Canyon & Nusidi Frontier"],
 		["pr_band_tiger_up",      "Jungle-Tiger Upper Fang-Camp",   "tiger",       154.0,  308.0, false, "br_arena_tiger",            Vector3( 46.0, MESA_TOP_Y,  442.0), "rooted",    "Tsékooh Gorge Stalking Grounds"],
 	]
 	var camp_at := {}
@@ -933,7 +933,7 @@ func _build_pads_and_roads() -> void:
 			# Offset permanent pasture kraal slightly south of the dynamic nomad tent pad so tents & kraal never overlap!
 			var kp := Vector3(np.x, ny, np.z + 28.0)
 			nb["pos"] = Vector3(np.x, ny, np.z - 14.0)
-			nb["hangar_pos"] = Vector3(np.x + 16.0, ny, np.z - 22.0) if nb["is_flyer"] else Vector3(np.x - 7.5, ny, np.z - 9.5)          # (a ground band ties its beast beside its tents)
+			nb["hangar_pos"] = Vector3(np.x + 16.0, ny, np.z - 22.0) if nb["is_flyer"] else Vector3(np.x - 12.0, ny, np.z - 9.5)          # (a ground band ties its beast beside its tents: this far off the longest is clear of the largest pair)
 			var sp_s: String = str(nb["beast"])
 			var tr_s: String = str(nb["tribe"])
 			ranches.append({

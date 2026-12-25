@@ -34,6 +34,7 @@ func _initialize() -> void:
 	_places()
 	_at_work()
 	_beside_the_road()
+	_beside_the_camp()
 	print("ktown: %d passed, %d failed" % [passed, failed])
 	quit(1 if failed > 0 else 0)
 
@@ -337,3 +338,28 @@ func _beside_the_road() -> void:
 	ok("routes: nobody who meets the others at the bend stands in the road", not meet.any(in_road.bind(0.3)))
 	ok("routes: nor does anybody's way at work cross it", team.all(func(c: Dictionary) -> bool: return c["work_pos"] != c["work_pos_b"])
 		and not team.any(func(c: Dictionary) -> bool: return range(21).any(func(i: int) -> bool: return in_road.call(c["work_pos"].lerp(c["work_pos_b"], i / 20.0), 0.0))))
+
+
+## a flyer that is to stand to the right of its band's tents, where the yard ends at a wall: first with nothing there, then with a bench
+func _beside_the_camp() -> void:
+	var yard := Yard.new()
+	var yaw := 0.4
+	var camp := Vector3(-14.0, 0.0, 0.0)
+	var near := camp + Vector3(10.8, 0.0, 0.0).rotated(Vector3.UP, yaw)
+	var bench := near + Vector3(0.5, 0.0, 3.0)
+	var p := KTownPlaces.new()
+	p.block_camp(camp, yaw, camp + Vector3(0.0, 0.0, -20.0))
+	ok("perch: right there if nothing is in the way", p.perch(near, yaw, yard) == near, str(p.perch(near, yaw, yard) - near))
+	p.block(bench, yaw, Vector3(1.6, 0.9, 0.7))
+	var at := p.perch(near, yaw, yard)
+	var half := KTownPlaces.FLYER / 2.0
+	var in_it := func(q: Vector3) -> bool:
+		var r := (q - at).rotated(Vector3.UP, -yaw)
+		return absf(r.x) < half.x - 0.1 and absf(r.z) < half.z - 0.1
+	var corners := [Vector3(half.x, 0.0, half.z), Vector3(-half.x, 0.0, half.z), Vector3(half.x, 0.0, -half.z), Vector3(-half.x, 0.0, -half.z)].map(
+		func(c: Vector3) -> Vector3: return at + c.rotated(Vector3.UP, yaw))
+	ok("perch: not on the bench, and no farther from it than that takes", at != near and at.distance_to(near) < 3.0
+		and not range(17).any(func(i: int) -> bool: return in_it.call(bench + Vector3(0.1 * i - 0.8, 0.0, -0.35).rotated(Vector3.UP, yaw))), str(at - near))
+	ok("perch: all of its room is this side of the wall, and beside the tents", corners.all(func(c: Vector3) -> bool: return c.x < 5.5)
+		and (at - camp).rotated(Vector3.UP, -yaw).x > 6.0 + half.x - 0.1, str(corners))
+	ok("perch: where there is no room it is the place asked for", p.perch(Vector3(60.0, 0.0, 0.0), yaw, yard) == Vector3(60.0, 0.0, 0.0))

@@ -582,6 +582,8 @@ func _populate_named_citizens_and_households() -> void:
 	places.block_lifts(layout.get("lifts"))
 	for pad: Dictionary in layout.get("nomad_campground").get("flyer_berths", []):
 		places.block_camp(pad["pos"], pad["yaw"], pad["hangar_bay_pos"])
+	for pad: Dictionary in layout.get("nomad_campground").get("pads", []):          # (register_nomad_band_unit is too late: the bands before it have their places by then)
+		places.block_camp(pad["pos"], pad["yaw"], pad["tether"])
 
 	# Build Exact `650` 4-Kin Households (`150` Town = `600` pop + `500` Rural = `2,000` pop -> `2,600` Total!)
 	var ws_all: Array = interiors.get("workstation_slots")

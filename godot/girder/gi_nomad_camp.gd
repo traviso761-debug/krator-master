@@ -362,11 +362,13 @@ func _build_migratory_band_berths(nc: Dictionary) -> void:
 		var pd: Dictionary = pads[i]
 		var p_pos: Vector3 = pd["pos"]
 		var p_yaw: float = float(pd["yaw"])
+		var mount_p: Vector3 = pd["tether"]
 		var app_poly := PackedVector2Array([
 			Vector2(-525.0, -210.0),
 			Vector2(-445.0, -75.0),
 			Vector2(camp_center.x, camp_center.z),
 			Vector2(p_pos.x, p_pos.z),
+			Vector2(mount_p.x, mount_p.z),
 		])
 		var app_cum := PackedFloat32Array([0.0])
 		var app_len: float = 0.0
@@ -394,7 +396,6 @@ func _build_migratory_band_berths(nc: Dictionary) -> void:
 
 		var init_st: String = "pitched" if i < 4 else ("arriving" if i == 4 else "away")
 		var init_pr: float = 1.0 if i < 4 else (0.50 if i == 4 else 0.0)
-		var mount_p := Vector3(p_pos.x + cos(p_yaw) * -6.4, float(layout.call("terrain_h", p_pos.x + cos(p_yaw) * -6.4, p_pos.z - sin(p_yaw) * -6.4)), p_pos.z - sin(p_yaw) * -6.4)
 		var mkt_p: Vector3 = _market_dest(i)
 
 		var sd := {
@@ -407,6 +408,7 @@ func _build_migratory_band_berths(nc: Dictionary) -> void:
 			"approach_poly": app_poly,
 			"approach_cum": app_cum,
 			"approach_len": maxf(1.0, app_len),
+			"approach_pad": app_cum[-2],
 			"band": bspec,
 			"state": init_st,
 			"progress": init_pr,
@@ -737,8 +739,8 @@ func step_camp_sim(dt_min: float) -> void:
 				_sync_slot_visibility(slot_d)
 				if sim_layer != null:
 					var land_dest: Vector3 = slot_d.get("hangar_bay_pos", slot_d["mount_tether_pos"]) as Vector3
-					var tgt_k: Vector3 = land_dest if prog_k >= 0.68 else (slot_d["pad_pos"] as Vector3)
-					sim_layer.call("set_nomad_band_stage_override", int(slot_d["pad_idx"]), null, tgt_k, float(slot_d["pad_yaw"]), "CLAIM" if prog_k >= 0.68 else "STRIKE")
+					var tgt_k: Vector3 = land_dest if prog_k >= 0.6 else (slot_d["pad_pos"] as Vector3)          # (the rest of the strike is long enough for the 15 m to the tether)
+					sim_layer.call("set_nomad_band_stage_override", int(slot_d["pad_idx"]), null, tgt_k, float(slot_d["pad_yaw"]), "CLAIM" if prog_k >= 0.6 else "STRIKE")
 		elif st_s == "departing":
 			if war_muster_active:
 				_set_slot_state(slot_d, "arriving")
@@ -816,8 +818,10 @@ func _update_band_positions_and_poses(dt: float) -> void:
 			var cur_xz := Vector2(p_pos.x, p_pos.z)
 			var cur_yaw: float = p_yaw
 			var moving: bool = st_s in ["arriving", "departing"]
+			var led: bool = moving            # the envoy walks ahead of the beast, but for its last steps: from the pad to the tether it goes without
 			if moving:
 				var s_d: float = clampf(float(slot_d["progress"]), 0.0, 1.0) * float(slot_d["approach_len"])
+				led = s_d <= float(slot_d.get("approach_pad", INF))
 				var smp: Dictionary = _sample_poly(slot_d["approach_poly"] as PackedVector2Array, slot_d["approach_cum"] as PackedFloat32Array, s_d)
 				cur_xz = smp["pos"] as Vector2
 				var d2: Vector2 = (smp["dir"] as Vector2) * (1.0 if st_s == "arriving" else -1.0)
@@ -845,13 +849,13 @@ func _update_band_positions_and_poses(dt: float) -> void:
 					var b_info: Dictionary = slot_d["band"]
 					var p_nm_e: String = str(nd.get("person_name", ""))
 					nd["name"] = ("%s · %s" % [p_nm_e, str(b_info["envoy_title"])]) if p_nm_e != "" else str(b_info["envoy_title"])
-					var duty_xz: Vector2 = cur_xz + Vector2(sin(cur_yaw) * 3.2, cos(cur_yaw) * 3.2) if moving else Vector2(p_pos.x + sin(p_yaw) * 6.6, p_pos.z + cos(p_yaw) * 6.6)   # (in front of the tent, the largest is 12 m deep)
+					var duty_xz: Vector2 = cur_xz + Vector2(sin(cur_yaw) * 3.2, cos(cur_yaw) * 3.2) if led else Vector2(p_pos.x + sin(p_yaw) * 6.6, p_pos.z + cos(p_yaw) * 6.6)   # (in front of the tent, the largest is 12 m deep)
 					var duty_p := Vector3(duty_xz.x, sim_layer.get("ground_at").call(duty_xz.x, duty_xz.y), duty_xz.y)
 					nd["duty_pos"] = duty_p
-					nd["duty_yaw"] = cur_yaw
+					nd["duty_yaw"] = cur_yaw if led else p_yaw
 					if not asleep_hr:
 						nd["pos"] = duty_p
-						nd["yaw"] = cur_yaw
+						nd["yaw"] = nd["duty_yaw"]
 						nd["act"] = "WORK"
 
 

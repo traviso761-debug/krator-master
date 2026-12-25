@@ -602,6 +602,7 @@ func _build_all_twenty_band_berths(nc: Dictionary) -> void:
 		var pd: Dictionary = pads[i]
 		var p_pos: Vector3 = pd["pos"]
 		var p_yaw: float = float(pd["yaw"])
+		var mount_p: Vector3 = pd["tether"]
 		var app_poly: PackedVector2Array = pd["approach"]
 		var app_cum := PackedFloat32Array([0.0])
 		var app_len: float = 0.0
@@ -630,8 +631,6 @@ func _build_all_twenty_band_berths(nc: Dictionary) -> void:
 		# Peacetime start: 4 pitched, 1 arriving along trail, 1 away on inter-hub circuit
 		var init_st: String = "pitched" if i < 4 else ("arriving" if i == 4 else "away")
 		var init_pr: float = 1.0 if i < 4 else (0.55 if i == 4 else 0.0)
-		var mount_p: Vector3 = p_pos + Vector3(cos(p_yaw) * -6.2, 0.0, -sin(p_yaw) * -6.2)
-		mount_p.y = layout.terrain_h(mount_p.x, mount_p.z)
 		var mkt_p: Vector3 = _market_dest_for(p_pos, false)
 
 		var sd := {
@@ -644,6 +643,7 @@ func _build_all_twenty_band_berths(nc: Dictionary) -> void:
 			"approach_poly": app_poly,
 			"approach_cum": app_cum,
 			"approach_len": maxf(1.0, app_len),
+			"approach_pad": app_cum[-2],
 			"band": bspec,
 			"state": init_st,
 			"progress": init_pr,
@@ -802,6 +802,7 @@ func _build_all_twenty_band_berths(nc: Dictionary) -> void:
 			"hangar_bay_pos": bay_pos,
 			"hangar_lip_pos": lip_pos,
 			"hangar_out_v": out_v,
+			"perch_pos": fb["perch_pos"],
 			"sky_entry_pos": sky_entry,
 			"approach_len": sky_entry.distance_to(lip_pos),
 			"band": bspec_f,
@@ -1146,11 +1147,10 @@ func _update_band_positions_and_poses(dt: float) -> void:
 					froot.rotation.y = atan2(fwd_air.x, fwd_air.z)
 					froot.rotation.z = sin(u_f * PI) * (0.18 if mi == 0 else -0.18)
 				else:
-					# Mount 0 perched solidly on the Main-Platform Hangar Bay deck; Mount 1 perched beside the Accessory Platform rim!
+					# Mount 0 perched solidly on the Main-Platform Hangar Bay deck; Mount 1 perched beside the camp on the Accessory Platform!
 					var is_bat_m: bool = str((slot_d["band"] as Dictionary).get("beast", "")) == "br_nightwing_bat"
 					var perch_lift := Vector3(0.0, 1.45 if is_bat_m else 0.0, 0.0)
-					var perch_p: Vector3 = (bay_p + side_h * -1.4 + perch_lift) if mi == 0 else (p_pos - Vector3(sin(p_yaw), 0.0, cos(p_yaw)) * 3.8 + perch_lift)
-					froot.position = perch_p
+					froot.position = (bay_p + side_h * -1.4 if mi == 0 else slot_d["perch_pos"] as Vector3) + perch_lift
 					froot.rotation = Vector3(0.0, atan2(out_v.x, out_v.z) if mi == 0 else p_yaw, 0.0)
 				if fauna_stations != null and not frec_m.is_empty():
 					fauna_stations.animate_external_beast(frec_m, dt, 12.0 if flying else 0.0)
@@ -1158,8 +1158,10 @@ func _update_band_positions_and_poses(dt: float) -> void:
 			var cur_xz := Vector2(p_pos.x, p_pos.z)
 			var cur_yaw: float = p_yaw
 			var moving: bool = st_s in ["arriving", "departing"]
+			var led: bool = moving            # the envoy walks ahead of the beast, but for its last steps: from the pad to the tether it goes without
 			if moving:
 				var s_d: float = clampf(float(slot_d["progress"]), 0.0, 1.0) * float(slot_d["approach_len"])
+				led = s_d <= float(slot_d.get("approach_pad", INF))
 				var smp: Dictionary = MavsRefugeSimLayer._sample_poly(slot_d["approach_poly"] as PackedVector2Array, slot_d["approach_cum"] as PackedFloat32Array, s_d)
 				cur_xz = smp["pos"] as Vector2
 				var d2: Vector2 = (smp["dir"] as Vector2) * (1.0 if st_s == "arriving" else -1.0)
@@ -1188,13 +1190,13 @@ func _update_band_positions_and_poses(dt: float) -> void:
 				var b_info: Dictionary = slot_d["band"]
 				var p_nm_e: String = str(nd.get("person_name", ""))
 				nd["name"] = ("%s · %s" % [p_nm_e, str(b_info["envoy_title"])]) if p_nm_e != "" else str(b_info["envoy_title"])
-				var duty_xz: Vector2 = cur_xz + Vector2(sin(cur_yaw) * 3.2, cos(cur_yaw) * 3.2) if moving else Vector2(p_pos.x, p_pos.z) + Vector2(-2.5, 6.6).rotated(-p_yaw)   # (in front of the tent, the largest is 12 m deep, and beside the road over the second pad)
+				var duty_xz: Vector2 = cur_xz + Vector2(sin(cur_yaw) * 3.2, cos(cur_yaw) * 3.2) if led else Vector2(p_pos.x, p_pos.z) + Vector2(-2.5, 6.6).rotated(-p_yaw)   # (in front of the tent, the largest is 12 m deep, and beside the road over the second pad)
 				var duty_p := Vector3(duty_xz.x, sim_layer.ground_at.call(duty_xz.x, duty_xz.y), duty_xz.y)
 				nd["duty_pos"] = duty_p
-				nd["duty_yaw"] = cur_yaw
+				nd["duty_yaw"] = cur_yaw if led else p_yaw
 				if not asleep_hr:
 					nd["pos"] = duty_p
-					nd["yaw"] = cur_yaw
+					nd["yaw"] = nd["duty_yaw"]
 					nd["act"] = "WORK"
 
 
