@@ -8,7 +8,8 @@ extends RefCounted
 ##   no "you", nothing about keys or games, no word of our own world; numbers agree with sn_plan.gd and the builders;
 ##   what is new to the canon is *proposed* and stays here (PLAN.md 6). What LORE.md keeps as the State's secret is only ever brushed against.
 ## A note: kind look | read; id; say (the prompt); p, or at: several places; reach; sub; and `text`, or `page`/`pages` with `note` (what is thought of
-## it) and `hand` (written, not printed). For its outline (tools/outline_boxes.gd): r, max, only, seek, box, flat; view: true has none.
+## it) and `hand` (written, not printed). For its outline (tools/outline_boxes.gd, which has them all): r, max, only, seek, box, flat; view: true has none;
+## lift: [x, y, z], the line is drawn that much before the thing's place (a pane deep in its reveal).
 ## HINTS says the same of the builders' own uses, by their prompt. sn_touch.gd makes uses of the notes; the builders' uses speak in this voice too.
 const WHO := "The Second Secretary"
 
@@ -64,7 +65,7 @@ const NOTES := {
 			"text": "Stone: one of ours. When the lakes broke, at the end of the Ancients, the water took every boundary in the lowlands with it. He measured them again, with a chain, in nineteen years. When people could not tell him where their village ended he wrote: where they stop knowing each other's dogs. The land register rests on that chain. It hangs in my Ministry, and it is four fingers short."},
 		{"kind": "look", "id": "again", "name": "The same five", "say": "Look at the statue", "sub": "It seems familiar", "at": [[22.4, 1.9, -12.4], [22.4, 1.9, -22.4], [22.4, 1.9, -32.4], [22.4, 1.9, -42.4]], "reach": 3.4, "seek": [23.75, 2.4, 0], "max": 4.6,
 			"text": "On this side stand the same five, in another order. The estimate was for ten great persons. On enquiry there had been five."},
-		{"kind": "look", "id": "tube", "name": "The tube", "say": "Look at the tube", "sub": "One goes up from every desk", "p": [-11.55, 1.9, -7.4], "reach": 2.4, "max": 4.0,
+		{"kind": "look", "id": "tube", "name": "The tubes", "say": "Look at the tubes", "sub": "Two go up from every desk", "p": [-11.55, 2.6, -7.4], "reach": 2.4, "box": [-11.66, 1.2, -7.95, -11.05, 11.0, -6.85],
 			"text": "It takes the capsule out of one's fingers a moment before one has decided to let go. Everything that is written in the State goes by these: forty thousand capsules a day in this city, with a felt ring at either end of each, and I order the felt. When the shifts change and everybody sends at once, the pipes beside the screen sound a chord. The musicians of the Rites have been forbidden to use it."},
 		{"kind": "read", "id": "no_man", "name": "On the small door", "say": "Read the sign", "sub": "A beam across the lintel", "at": [[-18.7, 2.5, -58.9], [18.7, 2.5, -58.9]], "reach": 2.8, "box": [0, 2.96, -59.10, 0, 3.54, -58.98], "wide_box": 1.24,
 			"title": "On the small door", "page": "NO  ·  PERSON",
@@ -317,7 +318,6 @@ const HINTS := {
 		["take a cup", {"name": "Tea for the line", "like": ["teacup", "et_common_tea_brazier"], "seek": [-15.4, 0.6, 59.0], "r": 1.2}],
 		["take a bun", {"name": "Bread for the line"}],
 		["look at the stone", {"name": "The porters' stone", "box": [9.15, -0.004, -18.75, 12.05, 0.73, -13.65]}],
-		["look at the bales", {"name": "Bales of paper", "like": "mulberry_paper", "seek": [9.6, 0.9, -16.4], "r": 2.6}],
 	],
 	"petitions": [
 		["give it up", {"name": "The tray for petitions", "box": [-1.301, 2.599, -54.701, -0.699, 2.631, -54.5]}],

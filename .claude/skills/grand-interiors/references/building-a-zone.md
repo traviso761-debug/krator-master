@@ -89,7 +89,7 @@ The host gives `toast(title, text)`, `sound(name, at, loudness)`, `set_flag` / `
 
 ## What a hand can do
 
-`z.use(p, prompt, callable, o)` is the one list. The key takes the nearest of it that one faces, Alt outlines all of it, Ctrl what holds things and what can be taken, the tests stand at each. Its options:
+`z.use(p, prompt, callable, o)` is the one list. The key takes what one looks straight at, or else the nearest of it that one faces, Alt outlines all of it, Ctrl what holds things and what can be taken, the tests stand at each. Its options:
 
 | Option | For |
 |---|---|

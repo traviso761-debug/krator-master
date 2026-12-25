@@ -4,7 +4,8 @@ extends RefCounted
 ## HOLDS   by zone, what stands there to be opened: is (case, coffer, casket, press, basket), p (its foot, zone axes), yaw (its front, degrees), with
 ##         [[thing, how many], thing, ...]; a case has "in", a drawer each, from the top. sn_goods.gd has their sizes
 ## LIES    by zone, what lies about: [thing, x, y, z, yaw, what is said under "Take the ..."]. y is the top of what it lies on (the walk test asks)
-## STORES  by place of the sim: what the visitor says to the residents' own sacks and jars. They are looked into, and nothing is taken
+## STORES  by place of the sim (or by one kind of thing in it: "near.dock.bales"): what the visitor says to the residents' own sacks and jars. They are
+## looked into, and nothing is taken
 
 const BROUGHT := ["sanctum_dispensation", "sanctum_tablet", "sanctum_petition"]
 
@@ -104,6 +105,7 @@ const LIES := {
 
 const STORES := {
 	"near.store": "I know to the sack what is in here. I had not known how little room it takes up.",
+	"near.dock.bales": "Paper, in the bands of our own mill. I have written this delivery down every working morning of my life, and had never thought of it as a thing that somebody has to lift. The porters say that none of it has ever come out again. They took me for somebody from the mill.",
 	"near.dock": "It has come in since this morning, and nobody has signed for it yet. It is a strange feeling, to let that be.",
 	"shop.provisions": "The provisioner's own. One buys at the counter, and not off the wall.",
 	"forum.tea": "Two jars. A whole square drinks out of them, with its back turned.",

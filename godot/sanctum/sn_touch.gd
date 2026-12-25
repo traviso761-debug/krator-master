@@ -149,7 +149,7 @@ func _stores() -> void:
 			KItems.register("sn_" + g, KItems.get_item("sn_" + g).merged({"glb": glb}))
 		else:
 			KItemModels.register("sn_" + g, _picture.bind(str(SimPlan.BOX[g])))
-	for pid: String in (says as Dictionary):
+	for pid: String in (says as Dictionary):      # (a row for one kind of thing in a place is no place)
 		for e: Dictionary in ((places.get(pid, {}) as Dictionary).get("containers", []) as Array):
 			if not bool(e.get("drawn", false)) or not PIECES.has(e["prop"]):
 				continue
@@ -165,7 +165,7 @@ func _stores() -> void:
 			if z == null:
 				continue
 			z.call("use", z.transform.affine_inverse() * (mid + Vector3(0, q[2], 0)), str(q[1]), open_store.bind(z, "%s.%s" % [pid, q[0]]), {"kind": "store", "id": "%s.%s" % [pid, q[0]], "sealed": true, "place": pid,
-				"name": _first(str(places[pid]["name"])), "sub": _first(str(places[pid]["name"])), "says": says[pid], "reach": 1.9 + far, "wide": 0.9 + far, "piece": e["prop"], "stands": stands,
+				"name": _first(str(places[pid]["name"])), "sub": _first(str(places[pid]["name"])), "says": (says as Dictionary).get("%s.%s" % [pid, q[0]], says[pid]), "reach": 1.9 + far, "wide": 0.9 + far, "piece": e["prop"], "stands": stands,
 				"until": func() -> bool: return _filled(pid, e["prop"], stands.size()) == 0})
 
 
@@ -316,7 +316,7 @@ func hl_id(z: Node3D, u: Dictionary) -> String:
 func offers(c: Dictionary) -> Array:
 	var out: Array = []
 	var v: Vector3 = c["viewer"]
-	var eye: Vector3 = (host.get("cam") as Node3D).global_position
+	var eye: Vector3 = c.get("eye", (host.get("cam") as Node3D).global_position)
 	var zones: Dictionary = host.get("zones")
 	for id: String in zones:
 		var z: Node3D = zones[id]
@@ -327,15 +327,20 @@ func offers(c: Dictionary) -> Array:
 			if absf(p.y - v.y) > 3.0:
 				continue
 			var f := KInteract.facing(c, p)
-			var off := _off(eye, c["ray_dir"], box_of(z, u))
-			if u.has("toward"):      # (a prospect: one stands where it is seen from, and looks there)
+			var off := INF
+			for b in _parts(z, u):
+				off = minf(off, _off(eye, c["ray_dir"], b))
+			if u.has("toward") or off < 0.12:      # (a prospect: one stands where it is seen from, and looks there. And whoever has a thing before their eyes faces it)
 				f.y = cos(off)
 			if f.x > float(u["reach"]) or (f.y < 0.1 and f.x > 1.2) or _gone(u) or not _sees(eye, p, float(u.get("wide", 1.0))):
 				continue
 			if u.has("toward") and off > PROSPECT:
 				continue
 			var kind := Things.kind_of(u)
-			out.append(KInteract.cand(kind, KInteract.score(f.x, f.y, 1.15, float(BIAS.get(kind, 0.0))) + 0.7 * off, str(u["prompt"]), str(u["sub"]), u["act"], {"u": u, "hl": hl_id(z, u)}))
+			# what one looks straight at goes before what only lies nearer, and of two of them the smaller: the cup, and not the bench it stands on
+			var gaze := clampf(1.0 - off / 0.12, 0.0, 1.0)
+			var small := clampf(1.0 - box_of(z, u).size.length() / 3.0, 0.0, 1.0)
+			out.append(KInteract.cand(kind, KInteract.score(f.x, f.y, 1.15, float(BIAS.get(kind, 0.0))) + 0.7 * off - (0.5 + 1.1 * small) * gaze, str(u["prompt"]), str(u["sub"]), u["act"], {"u": u, "hl": hl_id(z, u)}))
 	var folk: Node = host.get("folk")
 	if folk != null and out.is_empty():
 		var who: Dictionary = folk.call("facing", eye, c["ray_dir"])
@@ -357,28 +362,34 @@ static func _off(eye: Vector3, fwd: Vector3, b: AABB) -> float:
 	return minf(fwd.angle_to(q - eye), 1.2) if q.distance_squared_to(eye) > 1e-4 else 0.0
 
 
-## a thing's box in the world
+## a thing's box in the world: round all of it, and of its parts, each (between two rows of bales there is nothing to look at)
 func box_of(z: Node3D, u: Dictionary) -> AABB:
+	var l := _parts(z, u)
+	var out := l[0]
+	for b in l:
+		out = out.merge(b)
+	return out
+
+
+func _parts(z: Node3D, u: Dictionary) -> Array[AABB]:
 	var id := hl_id(z, u)
-	if not _boxes.has(id) and u.has("stands"):
-		var w := AABB((u["stands"][0] as Transform3D).origin, Vector3(0, 0.6, 0))
-		for t: Transform3D in (u["stands"] as Array):
-			w = w.expand(t.origin)
-		_boxes[id] = w.grow(0.2)
-	elif not _boxes.has(id):
-		var b := AABB(u.get("toward", u.get("mark", u["p"])), Vector3.ZERO).grow(0.12)
-		var first := true
-		if u.has("shapes"):
+	if not _boxes.has(id):
+		var l: Array[AABB] = []
+		if u.has("stands"):
+			var own := AABB()
+			for m: Mesh in ((host.get("shape_of") as Dictionary).get(u["piece"], {}) as Dictionary).values():
+				own = m.get_aabb() if own.size == Vector3.ZERO else own.merge(m.get_aabb())
+			for t: Transform3D in (u["stands"] as Array):
+				l.append(t * own if own.size != Vector3.ZERO else AABB(t.origin, Vector3(0, 0.6, 0)).grow(0.2))
+		elif u.has("shapes"):
 			for n: Node3D in (u["shapes"] as Array):
-				var q := Things.node_box(n, z.global_transform.affine_inverse())
-				b = q if first else b.merge(q)
-				first = false
+				l.append(z.transform * Things.node_box(n, z.global_transform.affine_inverse()))
 		else:
 			for q: Array in (Things.boxes(str(z.get("id"))).get(Things.id_of(u), []) as Array):
-				var a := Things.box(q)
-				b = a if first else b.merge(a)
-				first = false
-		_boxes[id] = z.transform * b
+				l.append(z.transform * Things.box(q))
+		if l.is_empty():
+			l.append(z.transform * AABB(u.get("toward", u.get("mark", u["p"])), Vector3.ZERO).grow(0.12))
+		_boxes[id] = l
 	return _boxes[id]
 
 

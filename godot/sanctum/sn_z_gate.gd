@@ -1536,11 +1536,8 @@ static func _uses(k: Kit, z: Node3D) -> void:
 		host.call("toast", "The Gatekeeper", "The hands are up, the palms are out, the eyes are shut. The ushers' handbook gives it as “welcome”. I once spent a month at the customs post on the lower river, and it is also how one stops a cart.", 9.0)
 		return true, {"sub": "Thirteen metres of gold leaf, in black water", "reach": 3.4})
 	# the porters' stone has on it what the boat has brought and nobody has carried in yet (sn_sim_plan.gd, near.dock): an hour's worth of
-	# bales in the morning, nothing by noon; and it is asked after accordingly
+	# bales in the morning, looked into as a store is (sn_goods_text.gd STORES), and nothing by noon: then there is the stone to look at
 	var bales := func() -> bool: return host.get("sim") != null and int((host.get("sim") as Node).call("pieces_at", "near.dock", "eternian_mulberry_paper_ream_bale")) > 0
-	z.call("use", Vector3(9.1, 0.9, -16.7), "Look at the bales", func(_c: Dictionary) -> bool:
-		host.call("toast", "This morning's", "Paper, in the bands of our own mill, cold from the canal. I have written this delivery down every working morning of my life, in the column for paper, and had never thought of it as a thing that somebody has to lift. Nobody on these steps has seen any of it come out again. They told me so without being asked. They took me for somebody from the mill.", 8.0)
-		return true, {"sub": "Those who bring it set it down here and go no farther", "reach": 2.8, "until": func() -> bool: return not bool(bales.call())})
 	z.call("use", Vector3(9.1, 0.9, -16.7), "Look at the stone", func(_c: Dictionary) -> bool:
 		host.call("toast", "The porters' stone", "What comes up from the canal is set down here at seven, and carried in from here by others before noon. The ones who bring it have never seen the hall. The ones who carry it in have never seen the boat. The manual calls this an economy. Each side is sure that the other has the easier half.", 10.0)
 		return true, {"sub": "Those who bring things set them down here and go no farther", "reach": 2.8, "until": bales})

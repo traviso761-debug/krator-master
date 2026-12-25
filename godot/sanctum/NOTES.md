@@ -229,7 +229,7 @@ One round of cures was made of it, and no third critic was asked: what is open n
 ## 7. The interface, and a visitor who is somebody
 
 The owner walked it and asked for four things: E for whatever can be used, Alt to show it, Ctrl to show what holds things and what can be taken (with the party yard's inventory), and something to be said about what
-is worth reading or looking at, "from the POV of a high ranking member of the state bureaucracy that has been granted special dispensation to visit the Sanctum". The building had 118 prompts; it has 329 things now.
+is worth reading or looking at, "from the POV of a high ranking member of the state bureaucracy that has been granted special dispensation to visit the Sanctum". The building had 118 prompts; it has 328 things now.
 
 - **One list.** Everything a hand can do was already a `use` of its zone. Notes, chests, drawers, loose things and the residents' stores became uses too, so E, Alt, Ctrl, the prompts and the tests all read the same list,
   and nothing can be outlined that E does not work on, or the other way round.
@@ -246,6 +246,10 @@ is worth reading or looking at, "from the POV of a high ranking member of the st
   What settled it was not the building. All six sorts of chest, opened one after the other in a small room in twenty seconds, showed in one sheet what three pictures of half an hour each had not.
 - **Look at a thing from where nobody planned it.** A chest of drawers had an outline round each drawer's front, and from the side a name and no line at all. The giant's stone, the largest thing in the building, had none:
   it lies a metre deep in its arch, and its line ran behind the jambs. The case has a line of its own now, and the stone's is drawn at the front of its reveal (`"lift"`).
+- **What one looks at is what one means.** The prompt had gone by nearness, with a little for the angle. That does for doors. With 22 loose things about, a finger on the sheet took the prompt of the hands it was cut for,
+  and a brush that of the letter beside it. The whole walk stumbled over two of them. A test that looks straight at every thing from up to a dozen places round it, 3,755 looks in all, found twelve that lost their prompt to a
+  neighbour more often than not. Now what the eye rests on goes first, the smaller of two before the larger, and each part of a thing counts for itself, so that nobody "looks at" the air between two rows of bales.
+  Where two things can be done with one thing, each must be offered from somewhere: at the door that does not open to a face that looks at it, one is tempted from four metres off, and lowers one's eyes at three.
 - **Nothing may lie where somebody only thought it would.** A place for a loose thing was looked for on the drawn triangles (is it flat, is it level, is it free, can an arm get there), and a test drops a line from each of its corners.
 - **The residents' stores are looked into, and nothing leaves them.** Their sacks are the sim's, to the kilogram (`godot/krator/CARGO.md`). What a visitor may take was put there for a visitor, and is in no ledger.
 - **A note is somebody looking.** The rules it was written by are in the skill (`references/stories.md`, "What is said about a thing"). The one that did most: begin at what is in the picture, and let the person who looks

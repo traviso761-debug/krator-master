@@ -1,7 +1,7 @@
 # The Sanctum, inside (Godot)
 
 The interior of Fulcrum's central arcology, the True Heirs' house, as one walk: from the forecourt under the clouds to the roof
-garden over them. 15 zones, 52 rooms, 329 things a hand or an eye can do something with, 467 residents who live there by the sim layer's rules. `PLAN.md` says what it is and why;
+garden over them. 15 zones, 52 rooms, 328 things a hand or an eye can do something with, 467 residents who live there by the sim layer's rules. `PLAN.md` says what it is and why;
 `NOTES.md` says how it was made; `DELTA.md` what a critic thought of it, before and after; the skill `.claude/skills/grand-interiors` turns that into a method for the next one.
 
 Its plan was `kits/ancients/targets/sanctum/PLAN-INTERIORS.md`; its outside is that folder's build. **Names, rites and numbers are

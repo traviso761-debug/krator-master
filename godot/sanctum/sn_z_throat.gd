@@ -415,7 +415,7 @@ static func _eye(k: Kit, z: Node3D) -> void:
 	z.set_meta("eye_door", d)
 	z.call("use", t * Vector3(16.7, 1.5, 0.6), "Lower the eyes", func(_c: Dictionary) -> bool:
 		host.call("bow")
-		return true, {"sub": "It does not open to a face that looks at it", "reach": 4.4, "until": func() -> bool: return float(d["open"]) > 0.3})
+		return true, {"sub": "It does not open to a face that looks at it", "reach": 2.9, "until": func() -> bool: return float(d["open"]) > 0.3})
 	for s: float in [-1.0, 1.0]:
 		k.put(Parts.sconce(k), t * Transform3D(Basis.IDENTITY, Vector3(16.7 + s * 1.98, 2.0, 0.0)))
 

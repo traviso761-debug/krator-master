@@ -44,6 +44,7 @@ var frame := 0
 var t0 := 0
 var done := false
 var verbose := false
+var since := 0
 var trace := false
 var sweeps: Array = []
 var look_in: PackedStringArray = []
@@ -100,6 +101,11 @@ func _physics_process(_dt: float) -> bool:
 	if frame == 4 and part == "things":
 		_things()      # (it waits for frames of its own, and ends the run)
 	if part == "things":
+		if frame == 4:
+			since = Time.get_ticks_msec()
+		if Time.get_ticks_msec() - since > 180000:      # (a script error ends a function that waits, and nothing says so)
+			ok("the test of the things comes to its end", false, "it has said nothing more for three minutes: look for a SCRIPT ERROR above")
+			_end()
 		return false
 	if frame == 4:
 		_flood()
@@ -287,6 +293,7 @@ func _reach() -> void:
 					print("       through a wall: %s \"%s\", from %d of %d places" % [id, u["prompt"], all - seen, all])
 	ok("every prompt can be seen from where it is pressed", lost.is_empty(), _list(lost))
 	print("       %d of %d prompts have places beside them with a wall between: nothing is offered there" % [through, many])
+	_gaze()
 	if cards != "":
 		_cards()
 	# the pictures the house is judged by. (The square was looked at for two drafts from a storey where no lift stopped: two critics wrote about
@@ -322,6 +329,84 @@ func _reach() -> void:
 	_names()
 	_bounce()
 	_people()
+
+
+## where one looks who wants to use it: at the part of it that is nearest to its point
+func _aim(z: Node3D, u: Dictionary) -> Vector3:
+	var p: Vector3 = z.transform * (u["p"] as Vector3)
+	var best := Vector3.INF
+	for b: AABB in ((host.get("touch") as Node).call("_parts", z, u) as Array):
+		var q := p.clamp(b.position, b.end)
+		if q.distance_squared_to(p) < best.distance_squared_to(p):
+			best = q
+	return best
+
+
+## whoever looks straight at a thing is offered that thing, and not what happens to lie nearer to the hand: from up to a dozen of the places where
+## one can stand and reach it. (A finger on the sheet had taken over the prompt of the hands it was cut for, and a brush that of the letter beside it)
+func _gaze() -> void:
+	var touch: Node = host.get("touch")
+	var zones: Dictionary = host.get("zones")
+	var was := {}
+	for id: String in zones:
+		was[id] = (zones[id] as Node3D).visible
+		(zones[id] as Node3D).visible = false
+	var bad: Array = []
+	var hid: Array = []
+	var many := 0
+	var looks := 0
+	for id: String in zones:
+		var z: Node3D = zones[id]
+		z.visible = true
+		for u: Dictionary in (z.get("uses") as Array):
+			if str(u["prompt"]) in ["Up", "Down"] or bool(touch.call("_gone", u)):
+				continue
+			var p: Vector3 = z.transform * (u["p"] as Vector3)
+			var aim := _aim(z, u)
+			var from: Array = []
+			for f: RefCounted in [a] + fine:
+				for i: int in (f.call("around", p - Vector3(0, 1.1, 0), float(u["reach"]) * 0.92, 1.9) as PackedInt32Array):
+					from.append((f.get("pos") as PackedVector3Array)[i])
+				if not from.is_empty():
+					break
+			var n := 0
+			var good := 0
+			var own := 0
+			var with := ""
+			var instead := {}
+			for j in mini(from.size(), 12):
+				var feet: Vector3 = from[j * from.size() / mini(from.size(), 12)]
+				var eye := feet + Vector3(0, 1.62, 0)
+				if eye.distance_to(aim) < 0.05 or not bool(touch.call("_sees", eye, p, float(u.get("wide", 1.0)))):
+					continue
+				var best := {}
+				for q: Dictionary in (touch.call("offers", KInteract.ctx(feet, (aim - eye).normalized(), {}, {"eye": eye})) as Array):
+					if best.is_empty() or float(q["score"]) < float(best["score"]):
+						best = q
+				n += 1
+				if not best.is_empty() and str(best["hl"]) == str(touch.call("hl_id", z, u)):
+					good += 1
+					own += int(is_same(best["u"], u))
+					with = str(best["prompt"])
+				else:
+					var other := str(best.get("prompt", "nothing"))
+					if other == str(u["prompt"]):
+						other = str(best["hl"])
+					instead[other] = int(instead.get(other, 0)) + 1
+			if n > 0:
+				many += 1
+				looks += n
+				if own == 0 and good * 2 >= n:      # (two can be done with one thing, and one of them never gets a word in)
+					hid.append("%s \"%s\" at %s, by \"%s\"" % [id, u["prompt"], l(p), with])
+				if good * 2 < n:
+					bad.append("%s \"%s\" (%s) from %d of %d places, else %s" % [id, u["prompt"], touch.call("hl_id", z, u), good, n, instead])
+				elif verbose and good < n:
+					print("       %s \"%s\" from %d of %d places, else %s" % [id, u["prompt"], good, n, instead])
+		z.visible = false
+	for id: String in zones:
+		(zones[id] as Node3D).visible = was[id]
+	ok("whoever looks straight at a thing (%d, %d looks) is offered that, and not its neighbour" % [many, looks], bad.is_empty() and many > 250, _list(bad))
+	ok("and of two things to do with one thing each is offered from somewhere", hid.is_empty(), _list(hid))
 
 
 ## how far from the rooms of its own zone a part may stand, [out, down, up]: what is drawn beyond them is scenery, and named (the Gate's own
@@ -635,7 +720,11 @@ func _things(ends := true) -> void:
 	# --- the residents' stores
 	bad = []
 	n = 0
+	var some_places := 0
 	for pid: String in Goods.Text.STORES:
+		if not (sim.get("places") as Dictionary).has(pid):      # ("near.dock.bales": what is said of one kind of thing in a place)
+			continue
+		some_places += 1
 		var stock: Dictionary = (sim.get("places") as Dictionary)[pid]["stock"]
 		var was := stock.duplicate()
 		var some := false
@@ -659,7 +748,7 @@ func _things(ends := true) -> void:
 			bad.append("%s: nothing of it can be looked into" % pid)
 		if stock.hash() != was.hash():
 			bad.append("%s: looking into it changed it" % pid)
-	ok("the residents' stores (%d sorts of sack, crate, jar and bale in %d places) are looked into, and nothing leaves them" % [n, Goods.Text.STORES.size()], bad.is_empty(), _list(bad))
+	ok("the residents' stores (%d sorts of sack, crate, jar and bale in %d places) are looked into, and nothing leaves them" % [n, some_places], bad.is_empty(), _list(bad))
 	# --- the keys themselves, as a hand presses them
 	if ends:
 		for q: Array in [[KEY_I, "[I] opens the bag, and shuts it"]]:
@@ -1336,11 +1425,13 @@ func _tap(code: Key) -> void:
 	_key(code, false)
 
 
-func _face(p: Vector3) -> void:
+func _face(p: Vector3, level := true) -> void:
 	var e: Vector3 = (host.get("walker") as Node3D).global_position
 	var d := p - e
 	if Vector2(d.x, d.z).length() > 0.05:
 		host.set("yaw", atan2(-d.x, -d.z))
+	if not level:      # (whoever wants to use a thing on a table looks down at it)
+		host.set("pitch", clampf(atan2(d.y - 1.62, maxf(Vector2(d.x, d.z).length(), 0.05)), -1.2, 1.2))
 
 
 ## one step's worth: true when the way is done
@@ -1505,7 +1596,7 @@ func _press(s: Array, dt: float) -> bool:
 	run["there"] = true
 	_key(KEY_W, false)
 	_key(KEY_SHIFT, false)
-	_face(p)
+	_face(_aim((host.get("zones") as Dictionary)[zone], u), false)
 	run["look"] = int(run.get("look", 0)) + 1
 	if int(run["look"]) < 4:
 		return false
@@ -1513,9 +1604,11 @@ func _press(s: Array, dt: float) -> bool:
 	if str(got.get("prompt", "")) != str(s[2]):
 		if int(run["look"]) > 40:
 			ok("%s: \"%s\"" % [zone, s[2]], false, "at %s one is offered \"%s\"" % [l(b.global_position), str(got.get("prompt", ""))])
+			host.set("pitch", 0.0)
 			_next()
 		return false
 	_tap(KEY_E)
+	host.set("pitch", 0.0)
 	ok("%s: \"%s\"" % [zone, s[2]], true)
 	_next()
 	return false
