@@ -10,6 +10,7 @@ extends "res://sanctum/sn_touch.gd"
 ## and the long form, which fills itself in: of whatever place three things have been looked at, the sum is entered.
 
 const CdWords := preload("res://citadel/cd_words.gd")
+const CdShapes := preload("res://citadel/cd_shapes.gd")
 const CdWares := preload("res://citadel/cd_wares.gd")
 const CdText := preload("res://citadel/cd_wares_text.gd")
 const KItemThumbs := preload("res://krator/items/item_thumbs.gd")
@@ -57,9 +58,10 @@ static func dress(z: Node3D) -> void:
 				if not str(t["id"]).trim_prefix(id + ".") in kept:
 					_case(z, t, e)
 	for q: Dictionary in (CdText.BRING.get(id, []) as Array):
-		z.call("use", Vector3(q["p"][0], q["p"][1], q["p"][2]), str(q["say"]), func(_c: Variant = null) -> bool: return bool(_touch(z).call("bring", z, q)),
-			{"kind": q.get("kind", "use"), "id": q["id"], "name": q["name"], "sub": str(q.get("sub", "")), "reach": float(q.get("reach", 2.2)), "first": true,
-			"until": func() -> bool: return not bool(_touch(z).call("may", q))})
+		var o := {"kind": q.get("kind", "use"), "id": q["id"], "name": q["name"], "sub": str(q.get("sub", "")), "reach": float(q.get("reach", 2.2)), "first": true,
+			"until": func() -> bool: return not bool(_touch(z).call("may", q))}
+		o.merge(CdShapes.of(id, str(q["id"])))
+		z.call("use", Vector3(q["p"][0], q["p"][1], q["p"][2]), str(q["say"]), func(_c: Variant = null) -> bool: return bool(_touch(z).call("bring", z, q)), o)
 	for t: Dictionary in things:       # (its place is given in the axes of what it rides on)
 		if t.has("rides"):
 			for u: Dictionary in (z.get("uses") as Array):
@@ -84,9 +86,10 @@ static func _number(l: Array) -> void:
 			t["id"] = "%s.%d" % [q, i[q]]
 
 
-static func _options(t: Dictionary, e: Array, kind: String, sub: String) -> Dictionary:
+static func _options(z: Node3D, t: Dictionary, e: Array, kind: String, sub: String) -> Dictionary:
 	var o := {"kind": kind, "id": t["id"], "name": e[0], "sub": sub, "reach": float(t.get("reach", 2.4))}
-	o.merge(CdWords.more(e), true)
+	o.merge(CdShapes.of(str(z.get("id")), str(t["id"])), true)
+	o.merge(CdWords._placed(CdWords.more(e)), true)
 	return o
 
 
@@ -109,18 +112,20 @@ static func _then(z: Node3D, u: Dictionary) -> void:
 
 static func _seat_here(z: Node3D, t: Dictionary, e: Array) -> void:
 	var id := str(t["id"])
-	var o := _options(t, e, "use", e[0])
+	var o := _options(z, t, e, "use", e[0])
 	o["text"] = e[1]
 	z.call("use", t["p"], str(e[2]), func(_c: Variant = null) -> bool: return bool(_touch(z).call("sit", z, id)), o)
 
 
 static func _lies_here(z: Node3D, t: Dictionary, e: Array) -> void:
 	var id := str(t["id"])
-	var o := _options(t, e, "take", "")
+	var o := _options(z, t, e, "take", "")
 	o["what"] = CdWares.PRE + str(e[1]).replace(" ", "_")
 	o["of"] = int(e[2])
 	o["text"] = e[3] if e.size() > 3 and e[3] is String else ""
 	o["until"] = func() -> bool: return int(_touch(z).call("left", z, id)) <= 0
+	if t.has("nodes"):      # (drawn by itself: what one takes is gone from there until the next day)
+		o["shapes"] = t["nodes"]
 	z.call("use", t["p"], "Take " + str(e[0]), func(_c: Variant = null) -> bool: return bool(_touch(z).call("pick", z, id)), o)
 
 
@@ -143,12 +148,12 @@ static func _works(z: Node3D, t: Dictionary, e: Array) -> void:
 				does.call()
 		if not bool(h.get("spoke")):
 			h.call("say", q, does.is_valid())
-		return true, _options(t, e, "use", e[0]))
+		return true, _options(z, t, e, "use", e[0]))
 
 
 static func _case(z: Node3D, t: Dictionary, e: Array) -> void:
 	var id := str(t["id"])
-	var o := _options(t, e, "store", "")
+	var o := _options(z, t, e, "store", "")
 	o.merge({"says": e[1], "with": e[2], "places": 8, "sealed": false})
 	z.call("use", t["p"], "Look through " + str(e[0]), func(_c: Variant = null) -> bool: return _touch(z).call("open", z, _of(z, id)), o)
 
@@ -260,7 +265,7 @@ func sit(z: Node3D, id: String) -> bool:
 	var u := _of(z, id)
 	var p := z.transform * (u["p"] as Vector3)
 	var y := p.y - 0.05
-	var q := PhysicsRayQueryParameters3D.create(p + Vector3(0, 0.9, 0), p + Vector3(0, -0.6, 0))
+	var q := PhysicsRayQueryParameters3D.create(p + Vector3(0, 0.2, 0), p + Vector3(0, -0.6, 0))      # (from just over the seat: a chair may be one box to the feet, back and all)
 	if host.get("walker") is CollisionObject3D:
 		q.exclude = [(host.get("walker") as CollisionObject3D).get_rid()]
 	var hit := (host as Node3D).get_world_3d().direct_space_state.intersect_ray(q)
@@ -290,6 +295,21 @@ func left(z: Node3D, id: String) -> int:
 	return int(u.get("of", 0)) - (int(g[1]) if float(g[0]) == float(host.get("sim_day")) else 0)
 
 
+## single things that lie there by themselves: as many of them as are left today
+func _as_left(z: Node3D) -> void:
+	for u: Dictionary in (z.get("uses") as Array):
+		if u.has("of") and u.has("shapes"):
+			for j in (u["shapes"] as Array).size():
+				((u["shapes"] as Array)[j] as Node3D).visible = j >= int(u["of"]) - left(z, str(u["id"]))
+
+
+func entered(id: String) -> void:
+	super(id)
+	var z: Node3D = (host.get("zones") as Dictionary).get(id)
+	if z != null:
+		_as_left(z)
+
+
 func pick(z: Node3D, id: String) -> bool:
 	var u := _of(z, id)
 	if int(inv.call("add", u["what"], 1)) > 0:
@@ -297,6 +317,7 @@ func pick(z: Node3D, id: String) -> bool:
 		return false
 	_sound("take", z.transform * (u["p"] as Vector3))
 	_gone_today["%s/%s" % [z.get("id"), id]] = [float(host.get("sim_day")), int(u["of"]) - left(z, id) + 1]
+	_as_left(z)
 	var k := "%s/%s" % [z.get("id"), id]
 	if str(u["text"]) != "" and not _said.has(k):
 		say({"zone": str(z.get("id")), "id": id, "name": KItems.label(u["what"]), "text": u["text"]}, true)

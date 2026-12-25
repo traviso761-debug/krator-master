@@ -325,7 +325,7 @@ static func _carts(z: Node3D, fr: Transform3D) -> void:
 	k.put(cart(k, 0), fr * Transform3D(Basis(Vector3.UP, -0.05), Vector3(1.16, 0.0, 167.6)))
 	z.thing({"id": "way.cart", "p": fr * Vector3(1.1, 0.9, 166.4), "kind": "look"})
 	z.thing({"id": "way.tube", "p": fr * Vector3(-1.5, 1.47, 5.7), "kind": "look"})
-	var said := ["It is quiet at the other end. Then somebody puts down a lid.", "Somebody is humming, a hundred and seventy paces off.", "It smells of cardamom.", "\"...and tell them the melon again.\""]
+	var said := ["It is quiet at the other end. Then somebody puts down a lid.", "Somebody is humming, a hundred and seventy paces off.", "It smells of cardamom.", "“… and tell them, the melon again.”"]
 	for e: Array in [[5.73, "way.tube.k"], [LONG - 2.78, "way.tube.d"]]:
 		var n := [0]
 		z.use(fr * Vector3(-1.48, 1.47, float(e[0])), "Put an ear to it", func() -> bool:

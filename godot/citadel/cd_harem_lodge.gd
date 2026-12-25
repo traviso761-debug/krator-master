@@ -260,6 +260,7 @@ static func _linen(k: Cd) -> void:
 ## behind the door is a door, and behind that one is a door
 static func _doors(z: Node3D, k: Cd, fr: Transform3D) -> void:
 	var leaf: Array = []
+	var nail: Node3D
 	var deep := 0.0
 	var f := 1.0
 	for i in 3:
@@ -274,9 +275,9 @@ static func _doors(z: Node3D, k: Cd, fr: Transform3D) -> void:
 		else:      # and behind that one a nail, and on it a key that fits none of them
 			_closet(k, w, h, 0.24, LIME, LIME)
 			k.tube("fe", PackedVector3Array([Vector3(0, 1.02, -0.24), Vector3(0, 1.032, -0.205)]), 0.003, 5, true)
-			k.push(Transform3D(Basis(Vector3.BACK, 0.04), Vector3(0, 1.025, -0.222)))
-			k.put(_key(k), Transform3D.IDENTITY)
-			k.pop()
+			var one := Cd.new()
+			one.put(_key(one), Transform3D.IDENTITY)
+			nail = z.mover("KeyOnNail", one, fr * Transform3D(Basis(Vector3.BACK, 0.04), Vector3(0, 1.025, -deep - 0.222)))
 		k.pop()
 		var F := f
 		leaf.append(z.leaves("Lodge_in_%d" % i, fr * Transform3D(Basis.IDENTITY, Vector3(w * 0.5, 0.0, -deep + 0.012 * f)), w * 2.0, h, func(q: Cd, _s: float) -> void:
@@ -294,7 +295,7 @@ static func _doors(z: Node3D, k: Cd, fr: Transform3D) -> void:
 			leaf[i]["want"] = false
 		return true, {"reach": 1.7})
 	z.thing({"id": "harem.lodge.again", "p": fr * Vector3(0, 1.15, 0.0), "kind": "use", "reach": 1.7})
-	z.thing({"id": "harem.lodge.nail", "p": fr * Vector3(0, 1.0, -0.9), "kind": "take", "reach": 1.9})
+	z.thing({"id": "harem.lodge.nail", "p": fr * Vector3(0, 1.0, -0.9), "kind": "take", "reach": 1.9, "nodes": [nail]})
 
 
 # ------------------------------------------------------------------ who sleeps behind eight of them

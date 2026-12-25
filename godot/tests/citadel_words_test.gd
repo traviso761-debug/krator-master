@@ -5,6 +5,7 @@ extends SceneTree
 const Zone := preload("res://citadel/cd_zone.gd")
 const Plan := preload("res://citadel/cd_plan.gd")
 const Mats := preload("res://citadel/cd_mats.gd")
+const Shapes := preload("res://citadel/cd_shapes.gd")
 const Words := preload("res://citadel/cd_words.gd")
 const Wares := preload("res://citadel/cd_wares.gd")
 const Text := preload("res://citadel/cd_wares_text.gd")
@@ -158,7 +159,7 @@ func _tables() -> void:
 
 
 # ------------------------------------------------------------------ and what the builders have put there
-var bad := {"words": [], "shape": [], "thing": [], "prompt": [], "id": [], "item": [], "three": [], "name": [], "hold": []}
+var bad := {"words": [], "shape": [], "thing": [], "prompt": [], "id": [], "item": [], "three": [], "name": [], "hold": [], "hint": []}
 var n := {"look": 0, "read": 0, "sit": 0, "take": 0, "use": 0, "open": 0, "uses": 0, "store": 0}
 
 
@@ -196,7 +197,7 @@ func _zone(id: String) -> void:
 			"read": good = good and (e[1] is String or (e[1] is Array and (e.size() == 2 or e[2] is String or e[2] is Dictionary)))
 			"sit": good = good and e.size() > 2 and str(e[2]) in ["Sit down", "Lie down"]
 			"take": good = good and e.size() > 3 and Wares.ITEMS.has(Wares.PRE + str(e[1]).replace(" ", "_")) and int(e[2]) > 0 and e[3] is String
-			"use": good = good and e.size() > 2 and e[2] is String and (e[1] != "" or true)
+			"use": good = good and e.size() > 2 and e[2] is String
 			"open": good = good and e.size() > 2 and e[2] is Array and (e[2] as Array).all(func(w: Array) -> bool: return Wares.ITEMS.has(Wares.PRE + str(w[0]).replace(" ", "_")))
 			_: good = false
 		if not good:
@@ -211,6 +212,16 @@ func _zone(id: String) -> void:
 				told += 1
 		elif not met.has(k):
 			bad["thing"].append("%s: there is no “%s”" % [id, k])
+	var asked := {}
+	for th: Dictionary in z.get("things"):
+		asked[Shapes.key(id, str(th["id"]))] = true
+	for q: String in own:
+		asked[Shapes.key(id, "@" + q)] = true
+	for q: Dictionary in Text.BRING.get(id, []):
+		asked[Shapes.key(id, str(q["id"]))] = true
+	for q: String in (Shapes.H.get(id, {}) as Dictionary).keys() + Shapes.bare(id):
+		if not asked.has(q):
+			bad["hint"].append("%s: whose shape is “%s”?" % [id, q])
 	if Text.FORM.has(id) and told < Things.ENTERED_AT:
 		bad["three"].append("%s: only %d things to look at" % [id, told])
 	var had := {}
@@ -247,6 +258,7 @@ func _process(_d: float) -> bool:
 	ok("whatever can be done is called something", bad["name"])
 	ok("every place has three things that can be looked at", bad["three"])
 	ok("every chest stands where it is written, and opens", bad["hold"])
+	ok("every hint for a shape is some thing's", bad["hint"])
 	print("%d passed, %d failed (%.1f s)" % [passed, failed, (Time.get_ticks_msec() - t0) * 0.001])
 	Words.here.clear()
 	Wares._mats = null

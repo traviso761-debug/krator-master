@@ -240,7 +240,7 @@ Each place: its image, and what in it is told rather than shown. Lines of the So
 
 **Under everything**
 
-- **The Sunless Sea.** *Through caverns measureless to man.* Forty-five columns from forty-five older buildings in black water; one lamp, on the Keeper's boat; at the far end a slot of cold blue day. The Song says no man may measure it, so the Keeper of Waters is always a woman, and
+- **The Sunless Sea.** *Through caverns measureless to man.* Fifty-four columns from fifty-four older buildings in black water; one lamp, on the Keeper's boat; at the far end a slot of cold blue day. The Song says no man may measure it, so the Keeper of Waters is always a woman, and
   she will not tell the Vizier how much there is *(p)*.
 - **What the servants' rooms are built of.** The palace stands inside an older wall: dark stones with many corners, laid without mortar by nobody knows whom, which breaks off at the height of a raised arm; over it lime and shallow brick vaults on squat columns. Doors lean
   inward, lamps stand in leaning niches. There is no gold anywhere below stairs. (`cd_old.gd`.)
@@ -329,13 +329,30 @@ abbot and monks; two physicians; the astronomer; an ambassador or three with the
 
 ## 9. What one can do
 
-`[E]` is the repo's one contract (`godot/krator/interact/`): doors, people, seats, and here valves, prayer wheels, gongs, dulcimers, lamps, the automaton, the dice, the petitioner's thread, the scales, the hoist.
-**Hold Alt:** everything that can be used, read or looked at is outlined, near things strongly, far things faintly. **Hold Ctrl:** what holds things and what can be taken. The inventory is the party yard's.
+**The interface is the Sanctum's** (`godot/sanctum/sn_touch.gd`; `godot/krator/interact/README.md`), merged on 2026-12-25 and taken as it is. `[E]` does what is nearest to the eye: doors, seats, valves, prayer wheels, gongs, the scales, the hoist, a page, a drawer. **Hold Alt**: whatever can be used, read, looked at or sat on is outlined. **Hold Ctrl**: whatever holds things, and whatever can be taken. `[I]`: the bag (the party yard's). The citadel writes only what it has to say, and joins it through one adapter, `cd_things.gd`.
 
-*(The owner, 2026-12-24: the Alt and Ctrl interface, with what it does to the inventory, is written on the Sanctum's branch, not here. The citadel writes only what it needs to say: which things there are, what kind each is, what a container holds, what one reads. It takes the Sanctum's interface when that is pushed, through one adapter, `cd_things.gd`.)*
-**The Song** is written once, in Xanadui letters, as one frieze that runs from the gate to the plain room; each place carries its own line. Whoever stops to read a line hears it as the Xanadui say it, and keeps it in a page of their own.
+**Who speaks** *(p)*. Every note is by one person, the Valuer of the House of Pledges down by the harbour steps: thirty years behind a counter, sent in by the Grand Vizier with a seal to put a figure on every single thing, on the long form, the one that is used *when a house means to be pledged whole*. Dry, exact, never explaining the joke. At the gate things get figures; further in some get none. A pledge is not a sale: it is something one means to come back for.
 
-Things are described as somebody of the house would describe them. Nothing explains itself.
+**What there is.** About 660 things to look at, 100 to read, 130 to sit or lie down on, 60 lids, doors and drawers that open on what is really in them, 40 kinds of thing to take. Single things are gone when they have been taken, and back the next day; nothing holds more than is drawn for it.
+
+**Two things that end** *(p)*. *The long form*: a place is entered on it once three of its things have been looked at; with twelve places on it, it can be left on the Grand Vizier's desk, put on a fire, or posted through the lowest mouth of the petition wall. *Lamp 417*: a lamp girl lost it sixty-one years ago. It stands in the Tower of the Song, where nobody goes; there is a gap for it among the thousand. Nobody says whose it was.
+
+**The Song** is written once, in Xanadui letters, as one frieze that runs from the gate to the plain room; each place carries its own line, and whoever stops at it hears it as the Xanadui say it (`cd_song.gd`).
+
+| where | what is written there |
+|---|---|
+| `cd_words.gd` | the head of the table (how an entry is written) and the palace; `cd_words_house.gd` Dome, household, below stairs; `cd_words_state.gd` ministries, guard, bath, yard, street; `cd_words_ground.gd` the gardens |
+| `cd_wares_text.gd` | what can be carried, what is in the chests, the long form, the two endings; `cd_wares.gd` draws it, `cd_holds.gd` draws the chests |
+| `cd_shapes.gd` | which outline a thing gets where the finder needs telling; what gets none (a floor, a wall, a view) |
+| `things.json` | the outlines, found by `sanctum/tools/outline_boxes.gd`: written by the tool, not by hand |
+
+**When a room has been changed**, find its outlines anew and run the two tests:
+
+```
+python3 tools/harness.py lock --lane auto --stall 5 -- godot --headless --path godot --script res://sanctum/tools/outline_boxes.gd -- --scene=res://citadel.tscn --no-gi --whole=16 --zones=<zone>
+python3 tools/harness.py lock --lane auto --stall 90 -- godot --headless --path godot -s res://tests/citadel_words_test.gd [-- <zone> ...]
+python3 tools/harness.py lock --lane auto --stall 90 -- godot --headless --path godot -s res://tests/citadel_hand_test.gd -- --no-gi --zones=court,tower,under,vizier
+```
 
 ## 10. How it is built
 

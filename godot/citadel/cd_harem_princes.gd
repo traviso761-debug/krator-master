@@ -586,18 +586,22 @@ static func _desk(k: Cd) -> String:
 # ------------------------------------------------------------------ the two ends
 ## in the north they are taught to hit things: a post, and three swords of ash that are not of the same length any more
 static func _north(z: Node3D, k: Cd) -> void:
-	k.push(Transform3D(Basis.IDENTITY, Vector3(-14.6, 0.0, Z0)))
+	var wall := Transform3D(Basis.IDENTITY, Vector3(-14.6, 0.0, Z0))
+	var short := Cd.new()
+	k.push(wall)
 	for j in 3:
 		var y := 1.18 + 0.24 * j
 		var l: float = [0.98, 0.86, 0.71][j]
 		for s: float in [-0.30, 0.30]:
 			k.tube("fe", Cd.bend(PackedVector3Array([Vector3(s, y - 0.030, 0.0), Vector3(s, y - 0.030, 0.075), Vector3(s, y + 0.015, 0.075)]), 0.012, 3), 0.005, 6, true)
-		k.push(Transform3D(Basis.IDENTITY, Vector3(-0.46, y, 0.045)))
-		k.bx("willow", 0.17, -0.020, -0.007, l, 0.020, 0.007, 0.005, "")
-		k.bx("wal", 0.145, -0.075, -0.013, 0.172, 0.075, 0.013, 0.005, "")
-		k.tube("le.#3f2313", PackedVector3Array([Vector3(0.0, 0, 0), Vector3(0.147, 0, 0)]), 0.014, 9, true)
-		k.pop()
+		var s := k if j < 2 else short      # (the shortest can be taken down)
+		s.push(Transform3D(Basis.IDENTITY, Vector3(-0.46, y, 0.045)) if j < 2 else Transform3D.IDENTITY)
+		s.bx("willow", 0.17, -0.020, -0.007, l, 0.020, 0.007, 0.005, "")
+		s.bx("wal", 0.145, -0.075, -0.013, 0.172, 0.075, 0.013, 0.005, "")
+		s.tube("le.#3f2313", PackedVector3Array([Vector3(0.0, 0, 0), Vector3(0.147, 0, 0)]), 0.014, 9, true)
+		s.pop()
 	k.pop()
+	var down: Node3D = z.mover("AshSword", short, wall * Transform3D(Basis.IDENTITY, Vector3(-0.46, 1.66, 0.045)))
 	# the post: a trunk in a foot of stone, bound with rope; it has been hit at three heights, and at the lowest most often
 	const P := Vector3(-14.4, 0.0, -9.7)
 	k.push(Transform3D(Basis(Vector3.UP, 0.4), P))
@@ -623,7 +627,7 @@ static func _north(z: Node3D, k: Cd) -> void:
 	k.sol_cyl(P, 0.16, 1.75)
 	k.flat("plait", Cd.moved(Cd.ring(40, 1.25), v2(P.x, P.z)), 0.006)
 	z.thing({"id": "harem.princes.post", "p": P + Vector3(0, 1.1, 0), "kind": "look", "reach": 2.2})
-	z.thing({"id": "harem.princes.swords", "p": Vector3(-14.6, 1.4, Z0 + 0.1), "kind": "take", "reach": 2.2})
+	z.thing({"id": "harem.princes.swords", "p": Vector3(-14.6, 1.4, Z0 + 0.1), "kind": "take", "reach": 2.2, "nodes": [down]})
 
 
 ## in the south they are taught everything else. On a small table stands a game that is played by letter with the eldest of the four, who has been sent to Phēr to be the heir

@@ -91,6 +91,7 @@ func _ready() -> void:
 	mats = Mats.new()
 	dress = Dress.new(mats)
 	Things.data = "res://citadel/things.json"
+	Things.thin = PackedStringArray(["wa.", "cau.", "worn", "shade", "blind", "void", "stain", "soot"])
 	_build_zones()
 	print("CITADEL built in %d ms" % (Time.get_ticks_msec() - t0))
 	_tick_day(0.0, true)

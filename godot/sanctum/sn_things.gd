@@ -50,7 +50,11 @@ class Cut:
 
 
 ## stuffs that are no part of any thing's shape (a leaf is a picture on a card, and what would be outlined is the card)
+static var thin := PackedStringArray()      # (another building's names for the same: how its keys of water, light and shade begin)
 static func _air(key: String) -> bool:
+	for q: String in thin:
+		if key.begins_with(q):
+			return true
 	return key.begins_with("water") or key.begins_with("mist") or key.begins_with("shaft") or key == "glass" or key.begins_with("l.")
 
 

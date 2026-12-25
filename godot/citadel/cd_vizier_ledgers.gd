@@ -838,7 +838,7 @@ static func _clerks(z: Node3D) -> void:
 			_place(k, j)
 			k.pop())
 		z.thing({"id": "viz.clerks.bed.%d" % (j + 1), "p": Vector3(17.4 if e else 10.0, 1.3, w), "kind": "look", "reach": 2.4})
-	_long_table(z, k)
+	var die := _long_table(z, k)
 	# the stove at the end, the basin, and what is drying
 	k.push(Transform3D(Basis(Vector3.UP, PI), Vector3(13.7, 0, 34.98)))
 	k.bx("kit.w", -0.60, 0.0, 0.0, 0.60, 2.15, 0.62, 0.030, "n")
@@ -868,7 +868,7 @@ static func _clerks(z: Node3D) -> void:
 		k.put(_shirt(k, i % 3), Transform3D(Basis(Vector3.UP, 0.12 * sin(i * 2.4)), Vector3(x, 3.62 - 0.11 * (1.0 - pow((x - 13.7) / 5.26, 2.0)), 33.3)))
 	z.probe(Vector3(13.7, 2.0, 16.5), Vector3(10.8, 4.2, 12.4), {"interior": true, "box": true, "off": Vector3(0.0, -0.2, -1.6)})
 	z.probe(Vector3(13.7, 2.0, 28.9), Vector3(10.8, 4.2, 12.4), {"interior": true, "box": true, "off": Vector3(-2.0, -0.2, 0.0)})
-	z.thing({"id": "viz.clerks.dice", "p": Vector3(13.6, 0.85, 19.5), "kind": "take", "reach": 2.2})
+	z.thing({"id": "viz.clerks.dice", "p": Vector3(13.6, 0.85, 19.5), "kind": "take", "reach": 2.2, "nodes": [die]})
 	z.thing({"id": "viz.clerks.letters", "p": Vector3(13.7, 0.85, 26.1), "kind": "read", "reach": 2.2})
 	z.thing({"id": "viz.clerks.basin", "p": Vector3(9.55, 0.9, 33.9), "kind": "look", "reach": 2.2})
 	z.thing({"id": "viz.clerks.shirts", "p": Vector3(13.7, 2.4, 33.3), "kind": "look", "reach": 3.0})
@@ -961,7 +961,7 @@ static func _place(k: Cd, j: int) -> void:
 			k.pop()
 
 
-static func _long_table(z: Node3D, k: Cd) -> void:
+static func _long_table(z: Node3D, k: Cd) -> Node3D:
 	var c := v2(13.7, 22.7)
 	k.push(Transform3D(Basis.IDENTITY, Vector3(c.x, 0, c.y)))
 	for i in 3:      # three planks
@@ -982,8 +982,11 @@ static func _long_table(z: Node3D, k: Cd) -> void:
 	var y := 0.76
 	for w: float in [-2.6, 0.2, 2.6]:
 		k.put(candle(k), Transform3D(Basis(Vector3.UP, w), Vector3(0.02, y, w)))
-	for q: Array in [[-0.2, -3.15, 0.3], [0.05, -3.28, 1.0], [0.12, -3.05, 0.2]]:
+	for q: Array in [[-0.2, -3.15, 0.3], [0.12, -3.05, 0.2]]:
 		k.put(Craft.die(k, 0.026, "pt.#b5a98e"), Transform3D(Basis(Vector3.UP, q[2]), Vector3(q[0], y, q[1])))
+	var third := Cd.new()
+	third.put(Craft.die(third, 0.026, "pt.#b5a98e"), Transform3D.IDENTITY)
+	var die: Node3D = z.mover("ThirdDie", third, Transform3D(Basis(Vector3.UP, 1.0), Vector3(c.x + 0.05, y, c.y - 3.28)))
 	for i in 12:      # twelve bowls, each at its place, one of them full
 		var s := 1.0 if i % 2 else -1.0
 		var at := Vector3(s * 0.31 + 0.01 * sin(i * 3.0), y, -2.55 + 1.02 * (i / 2) + 0.03 * sin(i * 5.0))
@@ -1002,6 +1005,7 @@ static func _long_table(z: Node3D, k: Cd) -> void:
 		k.put(Stores._lantern(k, "ln.#d8c49a"), Transform3D(Basis(Vector3.UP, w), Vector3(c.x, 2.36, c.y + w)))
 		k.tube("iron", PackedVector3Array([Vector3(c.x, 2.36, c.y + w), Vector3(c.x, 3.90, c.y + w)]), 0.006, 5)
 		z.omni(Vector3(c.x, 2.10, c.y + w), TALLOW, 1.5, 7.5, {"role": "eve", "by": 0.0, "gi": 1.0, "fog": 0.4, "flick": 0.12, "spec": 0.2})
+	return die
 
 
 ## a wooden bowl, empty

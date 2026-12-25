@@ -243,6 +243,22 @@ const HOLDS := {
 		{"p": [0.40, -1.16, 0.66], "yaw": 25.0, "is": "casket", "o": {"w": 0.24, "d": 0.16, "h": 0.11}, "name": "the box beside the dulcimer", "says": "The key that it is tuned with, and a handkerchief. She tunes it before every feast, to herself, for as long as an hour, and there are people who come for that.",
 			"with": [["tuning_key", 1], ["handkerchief", 1]]},
 	],
+	"kitchen": [
+		{"p": [-2.20, 0.86, -7.97], "yaw": 180.0, "is": "casket", "o": {"w": 0.23, "d": 0.16, "h": 0.105}, "name": "the last of the spices", "says": "Eight and twenty stand open on the table. This one has a box to itself, with a lock, and the key is always in the lock, since they need it every quarter of an hour.",
+			"with": [["saffron", 6]]},
+	],
+	"feast": [
+		{"p": [-9.92, 0.909, 28.62], "yaw": 0.0, "is": "casket", "o": {"w": 0.34, "d": 0.22, "h": 0.17, "of": "oak", "trim": "iron"}, "name": "the box for the ends", "says": "A candle is lit once in this house. What is over goes in here, and on Firaiḍē it is weighed, and sold in the lower town. I have done my accounts by the Sultan's dinners for years, then.",
+			"with": [["candle", 12]]},
+	],
+	"bath": [
+		{"p": [-14.22, 0.42, 5.30], "yaw": -90.0, "is": "casket", "o": {"w": 0.32, "d": 0.21, "h": 0.17, "of": "oak", "trim": "brass"}, "name": "what was left behind", "says": "A year of it, by the look of things. One takes everything off here, and some of it is not put on again. The rings I understand. It is the one shoe that I should like to have explained.",
+			"with": [["ring", 5], ["comb", 1], ["child_shoe", 1], ["spectacles", 1]]},
+	],
+	"under": [
+		{"p": [36.22, 0.0, 4.873], "yaw": 180.0, "is": "chest", "o": {"w": 0.84, "d": 0.46, "h": 0.42, "of": "wal", "trim": "iron", "lined": "ln.sd"}, "name": "a trunk in the loft", "says": "Two shirts, a comb, and at the bottom one of our tickets. I looked at the number, and shut the lid again. One meets them in the street for years, and never learns where they keep it.",
+			"with": [["shirt", 2], ["comb", 1], ["ticket", 1]]},
+	],
 }
 
 

@@ -93,10 +93,12 @@ static func _consort(z: Node3D, C: Dictionary) -> void:
 	k.sol_cyl(Vector3(tea.x, 0, tea.y), 0.34, 0.36)
 	k.put(Parts.ewer(k, 0.24, "bron" if one else "silv"), Transform3D(Basis(Vector3.UP, 0.7 * dir), Vector3(tea.x + 0.01, 0.322, tea.y - 0.13)))
 	k.put(Parts.cup(k, "cu.#1f1b18", 0.065), Transform3D(Basis.IDENTITY, Vector3(tea.x, 0.322, tea.y - 0.02) + Vector3(-0.15, 0, 0.08)))
-	k.put(Parts.cup(k, "cu.#cfcabc", 0.065), Transform3D(Basis.IDENTITY, Vector3(tea.x, 0.322, tea.y - 0.02) + Vector3(0.15, 0, 0.08)))
+	var cup := Cd.new()
+	cup.put(Parts.cup(cup, "cu.#cfcabc", 0.065), Transform3D.IDENTITY)
+	var pale: Node3D = z.mover("Cup_" + id.replace(".", "_"), cup, Transform3D(Basis.IDENTITY, Vector3(tea.x, 0.322, tea.y - 0.02) + Vector3(0.15, 0, 0.08)))
 	for s: float in [-1.0, 1.0]:
 		k.put(Parts.cushion(k, C["seat"][0 if s < 0.0 else 1], 0.70, 0.66, 0.17, C["seat"][0 if s < 0.0 else 1]), Transform3D(Basis(Vector3.UP, s * 0.16), Vector3(tea.x + s * 0.80, 0.018, tea.y + 0.06)))
-	z.thing({"id": id + ".tea", "p": Vector3(tea.x, 0.6, tea.y), "kind": "take", "reach": 2.4})
+	z.thing({"id": id + ".tea", "p": Vector3(tea.x, 0.6, tea.y), "kind": "take", "reach": 2.4, "nodes": [pale]})
 	z.thing({"id": id + ".rug", "p": Vector3(rug.x, 0.05, rug.y - 0.9), "kind": "look", "reach": 2.6})
 	# himself, on both sides of the wall between them; and he stands ajar
 	k.on_wall(P[1] if one else P[3], P[2] if one else P[0], mid, 0.0)

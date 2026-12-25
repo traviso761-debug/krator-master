@@ -310,6 +310,8 @@ static func _men(z: Node3D) -> void:
 				if gate and absf(cx - x) < 1.0:
 					cx = x + signf(cx - x) * 1.35
 				var cz := zz + s * 1.52
+				if s < 0.0 and i == 1 and j == 1:      # (that one opens: cd_wares_text.gd HOLDS)
+					continue
 				k.put(_trunk(k, (i + j) % 3), Transform3D(Basis(Vector3.UP, 0.0 if s > 0.0 else PI), Vector3(cx, 0, cz)))
 				k.sol_box(cx - 0.42, 0, cz - 0.24, cx + 0.42, 0.42, cz + 0.24)
 	_nave_things(z, k)

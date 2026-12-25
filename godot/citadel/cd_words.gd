@@ -28,6 +28,7 @@ extends RefCounted
 ## zone's axes (without it one looks back to where one came from)
 
 const WHO := "The Valuer"
+const CdShapes := preload("res://citadel/cd_shapes.gd")
 const House := preload("res://citadel/cd_words_house.gd")
 const State := preload("res://citadel/cd_words_state.gd")
 const Ground := preload("res://citadel/cd_words_ground.gd")
@@ -417,9 +418,19 @@ static func of(zone: String) -> Array:
 				o["note"] = q[2]
 		else:
 			o["text"] = q[1]
-		o.merge(more(q), true)
+		o.merge(CdShapes.of(zone, str(t["id"])), true)
+		o.merge(_placed(more(q)), true)
 		out.append(o)
 	return out
+
+
+## (a hint's places are written as three numbers, and wanted as a point)
+static func _placed(m: Dictionary) -> Dictionary:
+	var o := m.duplicate()
+	for s: String in ["seek", "along", "mark", "toward"]:
+		if o.has(s) and o[s] is Array:
+			o[s] = Vector3(o[s][0], o[s][1], o[s][2])
+	return o
 
 
 ## what one of the builders' own uses is called, and what is thought of it: by its prompt, or by the thing that stands where it is
@@ -437,10 +448,12 @@ static func hint(zone: String, prompt: String, at := Vector3.INF) -> Dictionary:
 				out = {"id": th["id"], "name": e[0]}
 				if e.size() > 2 and e[2] is String and e[2] != "":
 					out["text"] = e[2]
+				out.merge(CdShapes.of(zone, str(th["id"])))
 				out.merge(more(e))
 	if not q.is_empty():
 		out["name"] = q[0]
 		if q.size() > 1 and q[1] is String:
 			out["text"] = q[1]
 		out.merge(more(q), true)
+	out.merge(CdShapes.of(zone, "@" + prompt), true)
 	return out

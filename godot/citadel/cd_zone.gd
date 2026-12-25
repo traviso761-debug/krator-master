@@ -55,7 +55,10 @@ func grow() -> RefCounted:
 	return plants
 
 
+var kept_all: Array = []         # (all of its kits, when a tool has asked for them: Things.keep)
 func finish(static_root: Node3D) -> void:
+	if Things.keep:
+		kept_all = kits()
 	if not (gi_more as Array).is_empty() and KFxSwitch.on("cd_cut"):      # each room of it in its own light box (cd_kit.gd `build`)
 		var b: Array = []
 		for g: Dictionary in [gi_spec] + (gi_more as Array):
@@ -107,9 +110,9 @@ func finish(static_root: Node3D) -> void:
 			g["rooms"] = h
 
 
-## (sanctum/sn_things.gd asks: whatever this zone is drawn with, the storeys of their own too)
+## (sanctum/sn_things.gd asks: whatever this zone is drawn with, the storeys of their own too, and the rooms that stand in black water)
 func kits() -> Array:
-	return [k] + more.filter(func(m: Dictionary) -> bool: return m.has("kit")).map(func(m: Dictionary) -> RefCounted: return m["kit"])
+	return [k] + without + more.filter(func(m: Dictionary) -> bool: return m.has("kit")).map(func(m: Dictionary) -> RefCounted: return m["kit"])
 
 
 # ------------------------------------------------------------------ still water
@@ -243,6 +246,7 @@ func choose() -> void:
 
 ## what an indoor zone shows the weather, drawn into a kit of its own by draw(kit): the bounced light of its rooms would come out through the walls and make the towers glow.
 ## `shut`: and none of its lamps reach it either (most of them cast no shadow, and so go through a wall), but for those that say they are `out`
+var without: Array = []
 func outside(draw: Callable, shut := false) -> void:
 	var keep := k
 	var o := CdKit.new()
@@ -252,6 +256,7 @@ func outside(draw: Callable, shut := false) -> void:
 	k = keep
 	k.cols.append_array(o.cols)
 	o.cols = []
+	without.append(o)
 	var n := mover("Outside", o)
 	n.remove_meta("moves")
 	if shut:
