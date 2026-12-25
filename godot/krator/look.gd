@@ -27,7 +27,9 @@
 # cloud_shade: the sky's clouds shade the sun on ground, plants and library surfaces (shaders/lib/klight k_cloud_shade_on;
 #   it needs krator/sky.gd's atm_* globals, and is 1 in a scene with no sky). Off in low: three noise fetches a lit pixel.
 # moss, lichen: the textured moss layer's strengths (krator/kmoss.gd), skipped where the library's images are not on disk.
-# sdfgi_discrete: SDFGI where the adapter is a discrete NVIDIA or AMD GPU (`from_args` then sets sdfgi; --no-gi stops it).
+# sdfgi_discrete: SDFGI where the adapter is a discrete NVIDIA or AMD GPU (`from_args` then sets sdfgi; --no-gi stops it). No tier
+# asks for it (2026-12-25, an RTX 5060): it takes the sky's ambient's place, and Oidong's first view was black, Guari's and Greater Xanadu's walls unlit.
+# The player's F10 menu and --gi still turn it on.
 # ae_min_iso, ae_max_iso: the eye adaptation's limits (ISO 100 is no change). aa_mode: "msaa" (the msaa and aa keys as
 #   they were), "taa" or "fsr2" (MSAA off under both). dyn_res, dyn_res_min: krator/dyn_res.gd moves the 3D scale between
 #   dyn_res_min and the tier's scale to hold CAPS' frame_ms.
@@ -93,7 +95,7 @@ const TIERS := {
 		"mist": 1.0, "fog_volumes": true, "fog_volume_max": 16, "emitters": 6, "emitter_amount": 48, "leaves": 160, "ssr": true, "dress": true, "decals": 20,
 		"contact_shadows": false, "ao_multibounce": false, "tonemap": Environment.TONE_MAPPER_AGX, "agx_contrast": 1.25, "agx_white": 16.29, "deband": true, "sky_half": false,
 		"msaa": 4, "aa": "none", "scale": 1.0, "upscale": "bilinear", "aniso": 16, "lod_px": 1.0, "weather": 1.0, "wet": 0.0, "aridity": 0.0, "shimmer": 0.0, "detail": 0.6, "tangents": true, "pom": 1.0, "area_portals": true, "interior_probes": true, "voxel_gi": false, "trample": true, "impostors": true, "room_ambient": true, "auto_exposure": true, "occlusion": true, "cells": true, "cull_px": 4.0,
-		"cloud_shade": true, "moss": 0.7, "lichen": 0.7, "sdfgi_discrete": true, "ae_min_iso": 50.0, "ae_max_iso": 200.0, "aa_mode": "msaa", "dyn_res": true, "dyn_res_min": 0.6,
+		"cloud_shade": true, "moss": 0.7, "lichen": 0.7, "sdfgi_discrete": false, "ae_min_iso": 50.0, "ae_max_iso": 200.0, "aa_mode": "msaa", "dyn_res": true, "dyn_res_min": 0.6,
 	},
 	"photo": {
 		"shadow_max": 500.0, "shadow_splits": [0.04, 0.12, 0.36], "shadow_blend": true, "shadow_fade": 0.9,

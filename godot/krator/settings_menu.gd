@@ -123,7 +123,7 @@ func _build() -> void:
 	_row(v, "Anti-aliasing", opt_aa)
 	opt_dyn = _opt(TRI_ITEMS, "Dynamic resolution: lowers the 3D render scale in heavy views to hold the tier's frame time")
 	_row(v, "Dynamic resolution", opt_dyn)
-	opt_gi = _opt(TRI_ITEMS, "SDFGI: real-time bounced light. auto: on in the high tier on a discrete NVIDIA or AMD GPU")
+	opt_gi = _opt(TRI_ITEMS, "SDFGI: real-time bounced light. auto: off (outdoor shade goes dark under it)")
 	_row(v, "Global illumination", opt_gi)
 	opt_ae = _opt(TRI_ITEMS, "Auto-exposure: the eye adapts between sunlight and lamplight, within one stop")
 	_row(v, "Auto-exposure", opt_ae)

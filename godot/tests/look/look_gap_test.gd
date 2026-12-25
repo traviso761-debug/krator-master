@@ -58,7 +58,7 @@ func _initialize() -> void:
 	# 1. the tier tables carry the new keys, with each tier's value
 	var want := {
 		"cloud_shade": [false, true, true, false], "moss": [0.0, 0.7, 0.7, 0.0], "lichen": [0.0, 0.7, 0.7, 0.0],
-		"sdfgi_discrete": [false, true, false, false], "auto_exposure": [false, true, true, false],
+		"sdfgi_discrete": [false, false, false, false], "auto_exposure": [false, true, true, false],
 		"aa_mode": ["msaa", "msaa", "msaa", "msaa"], "dyn_res": [true, true, false, false],
 		"shadow_angular": [0.0, 0.25, 0.5, 0.0], "ae_min_iso": [50.0, 50.0, 50.0, 50.0], "ae_max_iso": [200.0, 200.0, 200.0, 200.0],
 		"dyn_res_min": [0.6, 0.6, 0.6, 0.6],
@@ -124,7 +124,7 @@ func _initialize() -> void:
 	KratorLook.apply_settings(live, st, ["aa_mode", "scale"])
 	ok(str(live["aa_mode"]) == "msaa" and float(live["scale"]) == 1.0 and not bool(live["dyn_res"]) and bool(live["sdfgi"]), "apply_settings leaves a locked key alone and writes the rest")
 	var plain := KratorLook.from_args(PackedStringArray(["--look=high"]))
-	ok(bool(plain["dyn_res"]) and str(plain["aa_mode"]) == "msaa" and not plain.has("vsync") and bool(plain["sdfgi"]) == KratorLook.discrete_gi_adapter(),
+	ok(bool(plain["dyn_res"]) and str(plain["aa_mode"]) == "msaa" and not plain.has("vsync") and not bool(plain["sdfgi"]),
 		"headless, with no path handed in, the user's file is not read; the high tier's SDFGI follows the adapter (%s here)" % ("on" if bool(plain["sdfgi"]) else "off"))
 	ok(not bool(KratorLook.from_args(PackedStringArray(["--look=high", "--no-gi"]))["sdfgi"]) and not bool(KratorLook.from_args(PackedStringArray(["--look=low"]))["sdfgi"]), "--no-gi forces it off; the low tier never has it")
 

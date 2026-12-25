@@ -718,3 +718,7 @@ Run and inspected on RTX shots (`tests/streets/lamp_glow_test.gd`, `tests/street
   tree gives the same failures every time, so repeats prove nothing: compare colliders, then add a far box, before blaming a change. Not cured.
 - **A test without its arguments fails like a broken world**: the `xanadu_*` tests want `'--' --drawn` (see each header). PowerShell drops a bare
   `--` in `& godot ... -- --drawn`; quote it, or use Start-Process with a list.
+- **Picture a scene's first view on a real card after merging any change to the look tiers**, beside the published build. The feature-gap branch turned
+  SDFGI on for discrete GPUs, "not judged on a GPU"; every headless test passed and Oidong opened on black (SDFGI takes the sky ambient's place).
+- **The world's build cache is keyed by every script's text**: an edit to any `.gd` between two timed launches makes the second a cold one (90 s becomes
+  200 s). Time a launch on a tree nothing has touched since the last one, and with no other region loading: at 0.05 GB of free RAM the freezes are paging.
