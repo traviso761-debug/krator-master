@@ -54,6 +54,15 @@ func _initialize() -> void:
 	hd.resize(hm.map_width * hm.map_depth)
 	for i in range(hd.size()):
 		hd[i] = float(GR.h[i]) * 0.1
+	# the benches cut into it (town-cut.bin, as the region's ground is cut with it): their own body, the bake's nodes inside its
+	# square dropped out of the way. On the uncut bake a walker set on a bench started under the ground and fell
+	var cut_side: float = (int(GR.cn) - 1) * float(GR.ccell)
+	for iz in range(hm.map_depth):
+		for ix in range(hm.map_width):
+			var bx: float = GR.x0 + ix * GR.step
+			var bz: float = GR.z0 + iz * GR.step
+			if int(GR.cn) > 0 and bx > GR.cx0 + 0.01 and bz > GR.cz0 + 0.01 and bx < GR.cx0 + cut_side - 0.01 and bz < GR.cz0 + cut_side - 0.01:
+				hd[iz * hm.map_width + ix] = -1000.0
 	hm.map_data = hd
 	var gbody := StaticBody3D.new()
 	var gcs := CollisionShape3D.new()
@@ -61,6 +70,17 @@ func _initialize() -> void:
 	gcs.scale = Vector3(GR.step, 1.0, GR.step)
 	gcs.position = Vector3(GR.x0 + (GR.nx - 1) * GR.step * 0.5, 0.0, GR.z0 + (GR.nz - 1) * GR.step * 0.5)
 	gbody.add_child(gcs)
+	if int(GR.cn) > 0:
+		var hc := HeightMapShape3D.new()
+		hc.map_width = int(GR.cn)
+		hc.map_depth = int(GR.cn)
+		hc.map_data = GR.cut
+		var ccs := CollisionShape3D.new()
+		ccs.shape = hc
+		ccs.scale = Vector3(GR.ccell, 1.0, GR.ccell)
+		ccs.position = Vector3(GR.cx0 + cut_side * 0.5, 0.0, GR.cz0 + cut_side * 0.5)
+		gbody.add_child(ccs)
+	gbody.collision_layer = 1 | (1 << 19)      # its own bit too: the walkers are set down by a ray that sees only the ground
 	root.add_child(gbody)
 	var lots: Array = T.laid.get("lots", [])
 	var t0 := Time.get_ticks_msec()
@@ -195,12 +215,18 @@ func _initialize() -> void:
 		var c := Vector2(float(L["x"]), float(L["z"]))
 		var kd: Dictionary = T._kit_dims(str(L["kit"]), str(L["key"]))
 		var dd := float(kd.get("d", L["d"]))
-		cases.append([c - fwd * (dd * 0.5 + 4.0), fwd, "wall", c, dd * 0.46, str(L["key"])])
+		cases.append([c - fwd * (dd * 0.5 + 4.0), fwd, "wall", c, maxf(1.2, float(L["d"]) * 0.9) * 0.5, str(L["key"])])
 		nb += 1
 	var bodies: Array = []
 	for c_v: Variant in cases:
 		var s: Vector2 = c_v[0]
-		bodies.append(walker(root, Vector3(s.x, float(G.call("height_at", s.x, s.y)) + 0.4, s.y)))
+		# set down on the ground body itself: on a bench's steep face its triangles and the bilinear height differ by more than a step
+		var gy0 := float(G.call("height_at", s.x, s.y))
+		var rq := PhysicsRayQueryParameters3D.create(Vector3(s.x, gy0 + 40.0, s.y), Vector3(s.x, gy0 - 40.0, s.y), 1 << 19)
+		var hit := root.get_world_3d().direct_space_state.intersect_ray(rq)
+		if not hit.is_empty():
+			gy0 = maxf(gy0, (hit["position"] as Vector3).y)
+		bodies.append(walker(root, Vector3(s.x, gy0 + 0.4, s.y)))
 	for _i in range(240):
 		for j in range(bodies.size()):
 			var w: CharacterBody3D = bodies[j]
@@ -227,8 +253,10 @@ func _initialize() -> void:
 				notes.append("street walker at %.1f over the ground, %.1f m on" % [w.global_position.y - gy, p.distance_to(c[0])])
 		else:
 			stopped[1] += 1
-			# the collider is the kit's footprint at 92%: a walker's centre stops a capsule radius (0.3) outside it
-			if p.distance_to(c[3]) > float(c[4]) + 0.1:
+			# the collider is the lot's footprint at 90% (xa_theodiga_town.gd build_colliders): a walker's centre stops a capsule radius (0.3) outside it
+			if w.global_position.y < gy - 1.0:
+				notes.append("%s: fell %.1f m through the ground" % [c[5], gy - w.global_position.y])
+			elif p.distance_to(c[3]) > float(c[4]) + 0.1:
 				stopped[0] += 1
 			elif notes.size() < 6:
 				notes.append("%s: %.1f m from its centre, its wall at %.1f" % [c[5], p.distance_to(c[3]), c[4]])
