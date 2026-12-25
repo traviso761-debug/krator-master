@@ -182,6 +182,8 @@ func site_subtitle() -> String:
 
 
 func _ready() -> void:
+	if DisplayServer.get_name() != "headless":
+		_light_ms = 4.0      # a town's doors and lamps round the eye made a few milliseconds a frame (0.6 s in one frame at Erehwon)
 	repo_root = ProjectSettings.globalize_path("res://..").simplify_path().trim_suffix("/")
 	var steps: Array = []
 	var t := Time.get_ticks_msec()

@@ -85,5 +85,18 @@ func _initialize() -> void:
 		if _state(C) != _state(D):
 			differs = true
 	ok("  negative: a building moved behind the grid's back is caught by the comparison", differs)
+	# the budget: a call that has spent it leaves the rest dark for the next, and the same buildings are lit in the end
+	var E := _rig(world, 600, false)
+	var F := _rig(world, 600, false)
+	var re := KitLighting.update_rig(E, Vector3.ZERO, -0.2, KitLighting.MODE_AUTO, 1.0)
+	var rf := KitLighting.update_rig(F, Vector3.ZERO, -0.2, KitLighting.MODE_AUTO, 1.0, 0.0)
+	var first := _state(F).size()
+	var left := int(F["_waiting"])
+	var calls := 1
+	while int(F["_waiting"]) > 0 and calls < 1000:
+		rf = KitLighting.update_rig(F, Vector3.ZERO, -0.2, KitLighting.MODE_AUTO, 1.0, 0.0)
+		calls += 1
+	ok("on a budget the same buildings are lit, over many calls", _state(F) == _state(E) and _counts(rf) == _counts(re) and calls > 5, "%d buildings in %d calls" % [_state(E).size(), calls])
+	ok("  negative: after the first call the lights differ, and the rest are counted as waiting", first < _state(E).size() and first + left == _state(E).size(), "%d lit, %d waiting" % [first, left])
 	print("%d passed, %d failed" % [passes, fails])
 	quit(1 if fails > 0 else 0)

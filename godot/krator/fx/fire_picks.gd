@@ -25,6 +25,26 @@ const PICKS := {
 const GROUP := "k_fire_pick"
 
 static var _scenes := {}
+static var _mx := Mutex.new()
+
+
+static func _scene_of(kind: String) -> PackedScene:
+	_mx.lock()
+	var ps := _scenes.get(kind) as PackedScene
+	_mx.unlock()
+	if ps == null:
+		ps = load("res://addons/QZVFX/" + String(PICKS[kind][0])) as PackedScene
+		_mx.lock()
+		_scenes[kind] = ps
+		_mx.unlock()
+	return ps
+
+
+## a pick's scene, its shaders and its maps read ahead, on a town's worker: the first fire placed held the frame 0.15 s
+static func warm(kind: String) -> void:
+	var ps := _scene_of(kind)
+	if ps != null:
+		ps.instantiate().free()
 
 
 ## opts: scale (1), yaw (degrees), quality (overrides the pick's), post (a wooden post this high, the fire on its top),
@@ -35,9 +55,7 @@ static func place(parent: Node, kind: String, at: Vector3, opts: Dictionary = {}
 	if pick.is_empty():
 		push_error("KFirePicks: no pick for '%s'" % kind)
 		return null
-	if not _scenes.has(kind):
-		_scenes[kind] = load("res://addons/QZVFX/" + String(pick[0]))
-	var ps := _scenes[kind] as PackedScene
+	var ps := _scene_of(kind)
 	if ps == null:
 		push_error("KFirePicks: %s did not load" % pick[0])
 		return null

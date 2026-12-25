@@ -1534,6 +1534,12 @@ func build_plan(plan: Dictionary, lot_progress := {}) -> Node3D:
 					"lighting": lmeta_d,
 				}, true)
 		root.set_meta("door_rig", door_rig)
+	# what the first lamps and doors round the eye would read on the main thread, read here when this is a worker
+	if OS.get_thread_caller_id() != OS.get_main_thread_id():
+		if lazy_doors and not door_rig.is_empty():
+			KratorKitDoors.warm(door_rig)
+		if lazy_lighting and not light_rig.is_empty():
+			KitLighting.warm()
 
 	var fountains_parent := Node3D.new()
 	fountains_parent.name = "Fountains"
@@ -1706,7 +1712,12 @@ static func update_doors(city_root: Node3D, dt: float) -> int:
 static var last_us := {}
 
 
-static func update_lighting(city_root: Node3D, cam_pos: Vector3, sun_alt_rad: float, override_mode := "auto", time_sec := 0.0) -> Dictionary:
+## `budget_ms` (>= 0): the doors and the lamps made in this call, each held to it; last_waiting: how many are left for the next
+static var last_waiting := 0
+
+
+static func update_lighting(city_root: Node3D, cam_pos: Vector3, sun_alt_rad: float, override_mode := "auto", time_sec := 0.0, budget_ms := -1.0) -> Dictionary:
+	last_waiting = 0
 	if city_root == null:
 		return {}
 	var t0 := Time.get_ticks_usec()
@@ -1719,7 +1730,8 @@ static func update_lighting(city_root: Node3D, cam_pos: Vector3, sun_alt_rad: fl
 		if bool(drig.get("lazy", false)):
 			var droot: Node3D = drig.get("root", null)
 			if droot != null and is_instance_valid(droot) and droot.is_inside_tree():
-				KratorKitDoors.stream(drig, droot.global_transform.affine_inverse() * cam_pos, float(drig.get("stream_m", 60.0)))
+				KratorKitDoors.stream(drig, droot.global_transform.affine_inverse() * cam_pos, float(drig.get("stream_m", 60.0)), budget_ms)
+				last_waiting = int(drig.get("_waiting", 0))
 	var t2 := Time.get_ticks_usec()
 	last_us["doors"] = t2 - t1
 	if not city_root.has_meta("lighting_rig"):
@@ -1731,7 +1743,8 @@ static func update_lighting(city_root: Node3D, cam_pos: Vector3, sun_alt_rad: fl
 	var rig_root: Node3D = rig.get("root", null)
 	if rig_root != null and is_instance_valid(rig_root) and rig_root.is_inside_tree():
 		cam_local = rig_root.global_transform.affine_inverse() * cam_pos
-	var res: Dictionary = KitLighting.update_rig(rig, cam_local, sun_alt_rad, override_mode, time_sec)
+	var res: Dictionary = KitLighting.update_rig(rig, cam_local, sun_alt_rad, override_mode, time_sec, budget_ms)
+	last_waiting += int(rig.get("_waiting", 0))
 	last_us["rig"] = Time.get_ticks_usec() - t2
 	for k: String in ["us_mats", "us_buildings", "materialized", "visited", "indoor_mats", "active_buildings", "active_artificial_lights"]:
 		last_us[k] = res.get(k, 0)
