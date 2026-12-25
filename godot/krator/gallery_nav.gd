@@ -834,6 +834,8 @@ const SKIP_DIRS := {
 	"west-rift-sphere": true,
 	"xanadu-corridor": true,   # the Xanadu sphere's git-ignored bakes (openworld/xanadu-sphere/tools): data for xanadu_open.tscn,
 	"xanadu-drawn": true,      # not streamed regions (their index.json is the bake's, not walk.tscn's); Greater Xanadu's row is curated
+	"xanadu-drawn-west": true,  # the expansions' own bakes, merged into xanadu-drawn
+	"xanadu-drawn-se": true,
 	"xanadu-ground": true,
 	"xanadu-lods": true,
 	"xanadu-sphere": true,     # retired alpha sphere data dir (table & masks read by Greater Xanadu, not a separate Gallery card)
