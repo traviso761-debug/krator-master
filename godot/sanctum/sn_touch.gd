@@ -30,7 +30,7 @@ const TAKE_M := 22.0                   # and what can be taken
 const FIRST := ["use", "store", "take", "talk", "read", "look"]
 const VIEW_M := 95.0                   # a whole wall, a mirror of the choir: as far off as one looks at it from
 const LEAVE_M := 2.6                   # from an open drawer it shuts itself
-const SHAPE := ["plate", "mark", "r", "max", "only", "seek", "box", "boxes", "flat", "like", "along"]      # how tools/outline_boxes.gd finds a thing
+const SHAPE := ["plate", "mark", "r", "max", "only", "seek", "box", "boxes", "flat", "like", "along", "top"]      # how tools/outline_boxes.gd finds a thing
 
 var words: GDScript = Lore             # WHO, of(zone) -> notes, hint(zone, prompt, at) -> options
 var wares: GDScript = Goods            # PRE, ITEMS, BROUGHT, STORES, register(mats), furnish(zone), open_up(zones, wood), lay(zone, item, n, at, yaw, sub, up)

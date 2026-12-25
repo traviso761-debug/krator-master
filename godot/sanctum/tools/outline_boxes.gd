@@ -4,7 +4,7 @@ extends SceneTree
 ## anything else longer than a tall man. A use can help (z.use's options): "r" how far from its point (1.1 m), "max" how long a piece may be (2.6 m),
 ## "only": the nearest piece and nothing else, "seek": the point to look from, if that is not the use's own, "box": [x0, y0, z0, x1, y1, z1]
 ## outright ("boxes": several), "like": every part so called (or by one of several names) within r of the seek (or of the line from there to
-## "along"), "plate": [x0, y, z0, x1, z1], a place on a floor, "view": a prospect; with none of the others it has no outline, and its
+## "along"; "top": only so many metres of it from above, the hand's rail of a fretted one), "plate": [x0, y, z0, x1, z1], a place on a floor, "view": a prospect; with none of the others it has no outline, and its
 ## diamond stands at the "mark". Run it after a room has been rebuilt; --part=things in tests/sanctum_walk_test.gd says when that is due.
 ##   python3 tools/harness.py lock --lane auto --stall 5 -- godot --headless --path godot --script res://sanctum/tools/outline_boxes.gd -- --no-gi [--of=gate,roof] [--dump=<dir>]
 ## Another building of the same zones and kit: --scene=res://<it>.tscn; its host sets Things.data, the file that is written.
@@ -115,8 +115,16 @@ func _zone(z: Node3D) -> Dictionary:
 		var pb := Things.part_box(parts[nm])
 		for t: Transform3D in puts[nm]:
 			own.append([t * pb, "part " + nm, t, parts[nm]])
+	var whole := {}                        # (a piece of the catalogue is a mesh a stuff, and one thing to whoever looks for it)
 	for s: Array in Things.standing(z):
-		own.append([s[0], str(s[2])])
+		var o: Array = [s[0], str(s[2])]
+		if s[1] is Array:
+			var at := "%s %s" % [s[2], ((s[1] as Array)[1] as Transform3D).origin.snappedf(0.001)]
+			if whole.has(at):
+				whole[at][0] = (whole[at][0] as AABB).merge(s[0])
+				continue
+			whole[at] = o
+		own.append(o)
 	for ui in uses.size():
 		var u: Dictionary = uses[ui]
 		var id := Things.id_of(u)
@@ -175,7 +183,11 @@ func _one(u: Dictionary, V: PackedVector3Array, near: Array, own: Array) -> Arra
 		for o: Array in own:
 			var c := (o[0] as AABB).get_center()
 			if names.any(func(nm: String) -> bool: return str(o[1]).contains(nm)) and Geometry3D.get_closest_point_to_segment(c, p, to).distance_to(c) < r:
-				ls.append(_nums(o[0]))
+				var b: AABB = o[0]
+				if u.has("top"):
+					b.position.y = b.end.y - float(u["top"])
+					b.size.y = float(u["top"])
+				ls.append(_nums(b))
 		return [ls, "%d of %s" % [ls.size(), u["like"]]]
 	# pieces: triangles that share a corner
 	var at := {}

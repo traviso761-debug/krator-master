@@ -215,12 +215,12 @@ static func standing(z: Node3D) -> Array:
 			for leaf: Node in c.get_children():
 				if leaf is Node3D and leaf.has_meta("moves"):
 					_mover(out, leaf, inv)
-		elif c is MultiMeshInstance3D and str(c.name).begins_with("C_"):
+		elif c is MultiMeshInstance3D and c.has_meta("piece"):      # (of the catalogue's furniture: a mesh a stuff)
 			var mm := (c as MultiMeshInstance3D).multimesh
 			var xs: Array = c.get_meta("xfs", [])
 			for j in mm.instance_count:
 				var t: Transform3D = xs[j] if j < xs.size() else mm.get_instance_transform(j)
-				out.append([t * mm.mesh.get_aabb(), [mm.mesh, z.global_transform * t], str(c.name)])
+				out.append([t * mm.mesh.get_aabb(), [mm.mesh, z.global_transform * t], str(c.get_meta("piece"))])
 		elif c is MeshInstance3D and (c as MeshInstance3D).mesh is QuadMesh:      # (a written sign)
 			out.append([node_box(c, inv), c, "sign"])
 	z.set_meta("standing", out)

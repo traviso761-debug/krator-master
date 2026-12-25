@@ -549,7 +549,8 @@ func _place_props(z: Node3D) -> void:
 			for i in xfs.size():
 				mm.set_instance_transform(i, xfs[i])
 			var mi := MultiMeshInstance3D.new()
-			mi.name = "C_" + key
+			mi.name = "C_%s_%d" % [key, z.get_child_count()]      # (a piece is a mesh a stuff, and each has a name of its own: of two alike the engine throws one away, and what looks for the piece finds a part of it)
+			mi.set_meta("piece", "C_" + key)
 			mi.multimesh = mm
 			mi.layers = z.call("layers")
 			mi.gi_mode = GeometryInstance3D.GI_MODE_STATIC

@@ -502,6 +502,22 @@ func _things(ends := true) -> void:
 				bad.append("%s %s" % [id, q])
 	ok("and in every shape (%d) there is something to draw a line round" % n, bad.is_empty() and n > 200, _list(bad))
 	bad = []
+	n = 0
+	for id: String in zones:
+		var whole := {}                    # a piece of furniture, and where: its meshes, one a stuff (as the room has them, not as sn_things.gd thinks)
+		for c: Node in zones[id].get_children():
+			if c is MultiMeshInstance3D and c.has_meta("piece"):
+				for t: Transform3D in (c.get_meta("xfs", []) as Array):
+					(whole.get_or_add("%s at %s" % [c.get_meta("piece"), (zones[id].transform * t).origin.snappedf(0.01)], []) as Array).append((c as MultiMeshInstance3D).multimesh.mesh)
+		for q: String in Things.boxes(id):
+			var got: Array = Things.shapes(zones[id], q)
+			for w: String in whole:
+				var has := (whole[w] as Array).filter(func(m: Mesh) -> bool: return got.any(func(g: Variant) -> bool: return g is Array and g[0] == m and w.ends_with(" at %s" % (g[1] as Transform3D).origin.snappedf(0.01))))
+				n += int(not has.is_empty())
+				if not has.is_empty() and has.size() < (whole[w] as Array).size():
+					bad.append("%s %s: %d of the %d meshes of %s" % [id, q, has.size(), (whole[w] as Array).size(), w])
+	ok("a piece of furniture is outlined whole, whatever it is made of (%d)" % n, bad.is_empty() and n > 12, _list(bad))
+	bad = []
 	for it: String in Goods.ITEMS:
 		var m := Goods.model(it)
 		var b := KItemThumbs.bounds(m)
