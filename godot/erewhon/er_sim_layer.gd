@@ -10,6 +10,7 @@ const KratorCaravanSpawnerScript := preload("res://krator/caravan_spawner.gd")
 const KratorWatercraftSplineScript := preload("res://krator/watercraft_spline.gd")
 const EsperClimate := preload("res://esper/es_climate.gd")
 const XaFurnish := preload("res://xanadu/xa_furnish.gd")
+const KTownFooting := preload("res://krator/sim/town/ktown_footing.gd")
 
 const WALK_M_MIN := 72.0
 const GLYP_M_MIN := 48.0
@@ -84,6 +85,7 @@ var laid: Dictionary = {}
 var gmeta: Dictionary = {}
 var ground: RefCounted = null
 var town: RefCounted = null
+var footing: RefCounted = null          # what is drawn underfoot (KTownFooting)
 var crowd: Node3D = null
 var water_root: Node3D = null
 
@@ -139,6 +141,7 @@ func setup_simulation(p_town: RefCounted, p_ground: RefCounted, day: float, hour
 	gmeta = ground.get("meta")
 	crowd = p_crowd
 	water_root = p_water_root
+	footing = KTownFooting.new(town, ground)
 
 	climate = EsperClimate.new()
 	var gpx: Array = gmeta.get("px", [841.0, 1507.9])
@@ -306,6 +309,22 @@ func _lot_local(L: Dictionary, u: float, v: float) -> Vector2:
 	return Vector2(float(L["x"]) + u * c + v * s, float(L["z"]) - u * s + v * c)
 
 
+## the six standing places before a lot, in a row 2.4 m off its front. Before a landing that is out in the lake, past its deck: such
+## a row steps back to where all six stand dry
+func _front_row(L: Dictionary, outdoor: bool) -> Array:
+	var d := float(L.get("d", 10.0))
+	var front: Array = []
+	for back in range(ceili(d / 0.35)):
+		var row: Array = []
+		for si in range(6):
+			row.append(_lot_local(L, (float(si) - 2.5) * 1.6, d * 0.5 + 2.4 - back * 0.35))
+		if not outdoor or row.all(footing.stands):
+			return row
+		if front.is_empty():
+			front = row
+	return front
+
+
 func _register_places() -> void:
 	for L_v: Variant in (laid.get("lots", []) as Array):
 		var L: Dictionary = L_v
@@ -323,15 +342,12 @@ func _register_places() -> void:
 		else:
 			for bi in range(ppl_cap):
 				beds.append(_lot_local(L, (float(bi % 3) - 1.0) * 1.8, (float(bi / 3) - 0.5) * 1.6))
-		var spots: Array = []
-		for si in range(6):
-			spots.append(_lot_local(L, (float(si) - 2.5) * 1.6, float(L.get("d", 10.0)) * 0.5 + 2.4))
 		var id := str(L["id"])
 		places[id] = {
 			"id": id, "key": key, "kind": str(r["kind"]), "acts": r["acts"], "hours": r["hours"],
 			"posts": int(r.get("posts", 0)), "outdoor": bool(r.get("outdoor", false)),
 			"shop": r.get("shop", []), "recipe": r.get("recipe", {}), "store": bool(r.get("store", false)),
-			"door": door, "centre": cen, "beds": beds, "spots": spots, "taken": {},
+			"door": door, "centre": cen, "beds": beds, "spots": _front_row(L, bool(r.get("outdoor", false))), "taken": {},
 			"residents": [], "workers": [], "stock": {}, "cash": 40.0, "lot": L,
 			"is_isle": cen.y < -300.0,
 		}
@@ -1089,8 +1105,8 @@ func tick_frame(dt: float, day: float, hour: float, viewer_pos: Vector3) -> void
 		var cp2 := citizen_pos(c2)
 		var pos2: Vector2 = cp2["pos"]
 		var e: Dictionary = npcs[i]
-		e["exact_y"] = false
-		e["world_pos"] = Vector3(pos2.x, ground.height_at(pos2.x, pos2.y), pos2.y)
+		e["exact_y"] = true
+		e["world_pos"] = Vector3(pos2.x, footing.feet(e, pos2, float(cp2["yaw"]), bool(cp2["moving"])), pos2.y)
 		e["yaw"] = float(cp2["yaw"])
 		e["moving"] = bool(cp2["moving"]) and time_moves
 		e["idle_clip"] = "idle"

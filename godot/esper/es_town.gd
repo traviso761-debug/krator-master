@@ -40,6 +40,9 @@ var ground: RefCounted = null
 var city: KratorMultikitCity = null
 var city_root: Node3D = null
 var _lots_cache: Array = []
+## OPT-IN (null: nobody asks): the streets and the masonry as they were built, [[vertices, indices], ...], kept for the sim to
+## know what its people stand on (krator/sim/town/ktown_footing.gd, which takes them)
+var laid_down: Variant = null
 var mats := {}
 var stats := {"lots_placed": 0, "kit_lots": 0, "massing_lots": 0, "wall_runs_built": 0, "wall_runs_scaffold": 0,
 	"merlons": 0, "scaffold_poles": 0, "street_strips": 0, "street_ways": 0, "plots": 0, "palms": 0, "dead_palms": 0, "gate_houses": 0,
@@ -255,6 +258,26 @@ class MeshBuild:
 		m.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arr)
 		m.surface_set_material(0, mat)
 		return m
+
+
+func _keep(mb: MeshBuild) -> void:
+	if laid_down != null:
+		(laid_down as Array).append([mb.V, mb.I])
+
+
+## the same of a model stood in the town as it came (a deck to walk on)
+func _keep_model(model: Node3D) -> void:
+	if laid_down == null:
+		return
+	for n: MeshInstance3D in model.find_children("*", "MeshInstance3D", true, false):
+		var xf := n.transform
+		var up: Node3D = n
+		while up != model:
+			up = up.get_parent()
+			xf = up.transform * xf
+		for s in n.mesh.get_surface_count():
+			var A := n.mesh.surface_get_arrays(s)
+			(laid_down as Array).append([xf * (A[Mesh.ARRAY_VERTEX] as PackedVector3Array), A[Mesh.ARRAY_INDEX]])
 
 
 func _mi(parent: Node3D, name: String, mesh: Mesh, shadow := true) -> MeshInstance3D:
@@ -775,6 +798,8 @@ func build_streets(town_root: Node3D) -> void:
 		stats["street_strips"] += 1
 	_mi(town_root, "Streets", mb.mesh(earth), false)
 	_mi(town_root, "Tracks", tb.mesh(track), false)
+	_keep(mb)
+	_keep(tb)
 
 
 ## a continuous, corner-smoothed, mitered, 4-column ground-hugging strip along pts, `w` wide, `lift` over the ground; `caps`
