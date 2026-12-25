@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Krator Gallery: a window that downloads the latest Krator from GitHub, builds the gallery of every Krator world
-with the World Menagerie beside it, and serves it (host/README.md has the site map).
+and serves it (host/README.md has the site map).
 
   python host/app/krator_gallery.py                       the window (Python 3.11+)
   python host/app/krator_gallery.py --update [--serve]    the same work without a window
@@ -10,7 +10,7 @@ with the World Menagerie beside it, and serves it (host/README.md has the site m
 It keeps its own copy of Krator in a folder of its own (default ~/Krator Gallery, the copy in repo/) and never
 touches any other checkout. With git on PATH the copy is a shallow, sparse clone (no godot/ or archive/, no LFS
 textures), so an update fetches only what changed; without git it downloads main as a ZIP. Then it runs the repo's
-own `host/sitectl.py setup` (sync the Menagerie, build the pages a fresh copy lacks, write the gallery) and serves
+own `host/sitectl.py setup` (write site.toml, build the pages a fresh copy lacks, write the gallery) and serves
 host/site.toml with host/server.py.
 
 The exe carries its own Python: when a repo script runs another through sys.executable, the exe is called with the
@@ -318,7 +318,7 @@ class Krator:
         if not os.path.isfile(sitectl):
             raise Failed('nothing downloaded yet')
         self.stop_server()
-        self.log('Building: the Menagerie\'s pages, then every page this copy lacks (Ys, the Port), then the gallery...')
+        self.log('Building: every page this copy lacks (Ys, the Port), then the gallery...')
         t = time.time()
         if self.py(sitectl, 'setup', cwd=os.path.join(self.repo, 'host')):
             raise Failed('the build failed: see the log above')
@@ -370,15 +370,6 @@ class Krator:
 
     def url(self):
         return 'http://localhost:%d/' % self.port
-
-    def menagerie(self):
-        """The Menagerie's front page on the site, as host/krator.toml moves it ([sync] menagerie_index)."""
-        import tomllib
-        try:
-            with open(os.path.join(self.repo, 'host', 'krator.toml'), 'rb') as f:
-                return tomllib.load(f)['sync'].get('menagerie_index', '/menagerie').lstrip('/')
-        except (OSError, KeyError, ValueError):
-            return 'menagerie'
 
     def lan_urls(self):
         if self.local_only or not self.serving():
@@ -454,11 +445,10 @@ def window(home, local_only, auto=True):
     bar.grid(row=3, column=0, columnspan=3, sticky='w', pady=8)
     update_b = ttk.Button(bar, text='Download latest and build')
     open_b = ttk.Button(bar, text='Open gallery')
-    menagerie_b = ttk.Button(bar, text='Open Menagerie')
     stop_b = ttk.Button(bar, text='Stop server')
     build_b = ttk.Button(bar, text='Rebuild')
     folder_b = ttk.Button(bar, text='Open folder')
-    for b in (update_b, open_b, menagerie_b, stop_b, build_b, folder_b):
+    for b in (update_b, open_b, stop_b, build_b, folder_b):
         b.pack(side='left', padx=(0, 6))
     ticks = ttk.Frame(frm)
     ticks.grid(row=4, column=0, columnspan=3, sticky='w')
@@ -508,8 +498,7 @@ def window(home, local_only, auto=True):
         for w in (update_b, change_b):
             w.state(['disabled' if b else '!disabled'])
         build_b.state(['disabled' if b or not os.path.isfile(os.path.join(k.repo, 'host', 'sitectl.py')) else '!disabled'])
-        for w in (open_b, menagerie_b):
-            w.state(['disabled' if b or not k.site_ready() else '!disabled'])
+        open_b.state(['disabled' if b or not k.site_ready() else '!disabled'])
         stop_b.state(['!disabled' if k.serving() and not b else 'disabled'])
 
     def poll():
@@ -588,13 +577,12 @@ def window(home, local_only, auto=True):
     update_b.configure(command=lambda: task(k.update, then_open=''))
     build_b.configure(command=lambda: task(k.build, then_open=''))
     open_b.configure(command=lambda: task(lambda: None, then_open=''))
-    menagerie_b.configure(command=lambda: task(lambda: None, then_open=k.menagerie()))
     stop_b.configure(command=lambda: task(k.stop_server))
     folder_b.configure(command=open_folder)
     root.protocol('WM_DELETE_WINDOW', close)
     k.log('%s keeps its copy of Krator in %s' % (APP, k.home))
     if not k.site_ready():
-        k.log('Press "Download latest and build" to get Krator and the World Menagerie.')
+        k.log('Press "Download latest and build" to get Krator.')
     poll()
     tick()
     root.mainloop()

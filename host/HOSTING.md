@@ -13,11 +13,8 @@ One small web server, with no internet connection needed once it is set up:
 |---|---|
 | `/` | the **Krator Worlds** gallery: every settlement, kit, arcology, port piece, watercraft set and biome (84 pages) |
 | `/voth` | Krator's Voth, the city of cantons |
-| `/menagerie` | the **World Menagerie**'s front page |
-| `/iziz`, `/chicago`, `/moria`, `/tongue`, … | every World Menagerie world, at the same address it has on the Menagerie |
 | `/healthz` | answers `ok` when the server is up |
 
-The World Menagerie has its own Voth. It is **not** served: `/voth` is always Krator's.
 
 ## How it fits together
 
@@ -26,11 +23,9 @@ krator-master/                     (this repository)
 ├── settlements/ kits/ biomes/     Krator's worlds, each built to a page in its dist/ folder
 ├── gallery/build_gallery.py       collects those pages into one gallery
 └── host/
-    ├── WorldMenagerie/            the World Menagerie itself, embedded with its history (git subtree)
-    ├── krator.toml                the settings you edit: port, Krator's routes, what to drop from the Menagerie
+    ├── krator.toml                the settings you edit: port, Krator's routes
     ├── lod.toml                   each Krator world's level of detail (see "Level of detail")
-    ├── sync.py      ──────────►   menagerie/   the Menagerie pages to serve, minus its Voth   (generated)
-    │                ──────────►   site.toml    the full route table the server reads         (generated)
+    ├── sync.py      ──────────►   site.toml    the route table the server reads, from krator.toml (generated)
     ├── gallery build ─────────►   site/        the gallery, with three.js served locally     (generated)
     ├── server.py                  the web server: serves only what site.toml lists
     ├── sitectl                    Linux: commands, and the systemd service
@@ -38,7 +33,7 @@ krator-master/                     (this repository)
     └── sitectl.bat                Windows: finds Python and runs sitectl.py
 ```
 
-**Setup** fills the three generated folders and files. **Serve** starts the server. Nothing in `settlements/`,
+**Setup** writes the two generated ones, `site.toml` and `site/`. **Serve** starts the server. Nothing in `settlements/`,
 `kits/`, `biomes/` or `core/` knows that `host/` exists, and `tools/check_insulation.py` keeps it that way.
 
 ## What you need
@@ -69,7 +64,7 @@ cd krator-master
 host\sitectl.bat setup
 ```
 
-This copies the World Menagerie's pages, builds the few Krator pages that a fresh download lacks (the port's),
+This writes `site.toml`, builds the few Krator pages that a fresh download lacks (the port's),
 assembles the gallery and checks every route. It takes seconds (longer on a slow disk) and ends by printing the site's addresses.
 
 ### 3. Run it
@@ -146,11 +141,11 @@ Python 3.11 or later and runs `sitectl.py run` (setup the first time, then serve
 
 | Windows (`host\sitectl.bat …`) or any system (`python3 host/sitectl.py …`) | Linux service (`host/sitectl …`) | What it does |
 |---|---|---|
-| `setup` | (`sync`, `build`, `check`) | first run: copy the Menagerie pages, build the gallery, check every route |
+| `setup` | (`sync`, `build`, `check`) | first run: write `site.toml`, build the gallery, check every route |
 | `run` (or double-click the `.bat`) | | `setup` if it has never been done, then `serve` |
 | `serve [--port N]` | `serve`, or `install` + `enable` | run the site; on Linux, `enable` runs it as a service that starts at login |
-| `update` | `update` | after a `git pull`: copy and build again (the Linux service also reloads) |
-| `sync [--check]` | `sync [--check]` | copy only the Menagerie pages; `--check` reports what has changed and copies nothing |
+| `update` | `update` | after a `git pull`: write `site.toml` and build again (the Linux service also reloads) |
+| `sync [--check]` | `sync [--check]` | write `site.toml` from `krator.toml`; `--check` only says whether it is current |
 | `build [--all \| --no-build]` | `build [--no-build]` | build only the gallery (see below) |
 | `check` | `check` | validate the route table and list every address |
 | `url` | `url` | print the addresses to open |
@@ -165,7 +160,7 @@ Build modes: by default, `sitectl.py build` builds only the worlds whose page is
 built page. `--all` rebuilds every world, which needs `node` for the biomes. `--no-build` builds nothing. The Linux
 `./sitectl build` rebuilds everything unless given `--no-build`.
 
-Changes to Krator or Menagerie pages show up on the next page load, with no restart needed. A change to
+Changes to Krator's pages show up on the next page load, with no restart needed. A change to
 `krator.toml` needs `sync`, then a restart of `serve` (on Linux, `./sitectl reload`).
 
 ## Running it day to day
@@ -198,7 +193,7 @@ front, as in `host/sitectl status`.
 | stop it | close the window, or press Ctrl+C in it |
 | restart or reload it (after a `krator.toml` change, or a `git pull`) | stop it, run `update` (or `sync` for a config change), then start it again |
 
-**What needs what.** A rebuilt world or a Menagerie change is live on the next page load: no restart. A change to
+**What needs what.** A rebuilt world is live on the next page load: no restart. A change to
 `host/lod.toml` needs `build`. A change to `krator.toml` needs `sync`, then `reload` (service) or a restart (window).
 A new port or `host` needs a restart in both cases.
 
@@ -229,15 +224,6 @@ host\sitectl.bat update          (Linux service: cd host && ./sitectl update)
 
 Then restart `serve` if `krator.toml` changed.
 
-**Maintainers: World Menagerie work.** `host/WorldMenagerie/` is the only copy of the Menagerie (added with
-`git subtree`, so its history is here). The separate checkout it came from (`../WorldMenagerie`) was retired on
-2026-11-02, everything in it being on `main` already. Work on the Menagerie here, on a Krator branch like any other
-change, then, from `host/`:
-
-```
-./sitectl sync && ./sitectl reload
-```
-
 ## Changing what is served
 
 Everything is set in `host/krator.toml`. After an edit, run `sync`, then restart the server (Linux:
@@ -246,19 +232,13 @@ Everything is set in `host/krator.toml`. After an edit, run `sync`, then restart
 - **Port.** `port = 8001` under `[server]`. Use a port no other program is using. Ports below 1024 need
   administrator rights.
 - **This computer only.** `host = "127.0.0.1"` under `[server]` hides the site from the network.
-- **Drop a Menagerie page.** Add its address to `drop_routes` and its files to `drop_paths` under `[sync]`. Its
-  Voth is dropped this way.
 - **Add a Krator page.** Add it to `ENTRIES` in `gallery/build_gallery.py` and run `build`. It appears in the
   gallery and at `/worlds/<slug>.html`.
-- **One server.** Port 8001 is the only site server. The Menagerie's own service (`menagerie`, port 8000) is
-  retired, and `host/WorldMenagerie/sitectl` no longer installs or starts one.
+- **The World Menagerie** is a separate site with its own repository, service (`menagerie`) and port (8000).
+  Nothing of it is served here.
 
 ### Not served, on purpose
 
-- The World Menagerie's **Voth** (`voth.html`, `src/voth`, `css/voth.css`). Its source is in
-  `host/WorldMenagerie/`, but it is never copied or served.
-- The Menagerie's **raw OpenStreetMap cache** (`data/osm/raw`, 561 MB). The pages do not need it, and it is not in
-  the repository.
 - Seven **development pages** that are not in the gallery: the Ancients kit's `skyi`, `skyj`, `skyk` and `dalab`
   targets, and Iziz's agent sheets `w-a`, `w-b`, `w-c`.
 
@@ -268,13 +248,13 @@ Every Krator world on this site gets a bar: at the top centre, or the first of b
 and bottom right that the world's own controls leave free (checked again on resize and as a world adds controls):
 
 - **Scenes**: every Krator world, grouped as on the gallery, the current one marked; then the links in `extra` in
-  `host/lod.toml` (the World Menagerie and the gallery). Escape closes it.
+  `host/lod.toml` (the gallery). Escape closes it.
 - **LOD**: the world's level of detail: **high** (the page exactly as built), **medium** or **low**. Picking one
   reloads the page, and that browser remembers the choice for that world. `?lod=low` at the end of the address sets
   it for one visit.
 - **Home**: back to the gallery.
 
-Clicks on the bar never reach the world underneath. The World Menagerie's pages are not touched.
+Clicks on the bar never reach the world underneath.
 
 **`host/lod.toml` sets each world's starting level and what each level does.** Edit it, then run `build` (on Linux
 `./sitectl build --no-build`); no restart is needed. A world is named by its file name under `/worlds/`
@@ -310,17 +290,12 @@ internet. It serves only the files its route table lists and nothing else, but i
 | Other devices cannot connect | They must be on the same network. Use the address `/share` (or `sitectl share`) shows, not `localhost` or `127.0.0.1`. On Windows, see step 4 above. |
 | A world's page is blank | Open the browser's developer console (F12). A "MIME type" error means an old `server.py`: run `git pull`. |
 | `build --all` fails on a biome | That build needs `node`. Use `build` without `--all`; the biomes' built pages are already in the repository. |
-| `sync --check` says `DIFFERS from upstream` | `host/server.py` no longer matches `host/WorldMenagerie/server.py`. Make the fix in the Menagerie copy, then copy it over `host/server.py`. |
 
 ## For maintainers
 
 - **Branch:** `main` on `traviso761-debug/krator-master` (merged from `host-server`, pull request #3).
 - **The rule:** nothing a world is built from (`settlements/`, `kits/`, `biomes/`, `core/`) may name `host/` or the
   Menagerie. Run `python3 tools/check_insulation.py` before you commit.
-- **`host/server.py`** is a copy of `host/WorldMenagerie/server.py`, kept byte for byte identical. Fix it in the
-  Menagerie copy, then copy it over.
-- **`host/menagerie.lock`** records the git tree hash of the Menagerie copy that was last synced. `sync --check`
-  compares the two. Commit the lock after a sync.
-- **Generated, never committed:** `host/site/`, `host/menagerie/`, `host/site.toml`.
+- **Generated, never committed:** `host/site/`, `host/site.toml`.
 - `sitectl.bat` has been read through but not yet run on a real Windows machine. `sitectl.py`, which does all its
   work, has been tested from a fresh clone.

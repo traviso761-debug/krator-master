@@ -1,6 +1,6 @@
 @echo off
 rem Krator site server for Windows. Run it from cmd or PowerShell:
-rem     host\sitectl.bat setup      first time: pull the Menagerie pages, build the gallery
+rem     host\sitectl.bat setup      first time: write site.toml, build the gallery
 rem     host\sitectl.bat serve      run the site until Ctrl+C
 rem     host\sitectl.bat help       every command
 rem Double-clicking it does setup if needed, then serve.
