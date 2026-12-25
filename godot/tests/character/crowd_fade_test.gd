@@ -11,6 +11,8 @@ extends SceneTree
 ## crowd than there. (At every change the crowd stepped a figure once by 0.05 to 0.4 s, so that people do not move in step: the
 ## fade lasts 0.25 s, and a hand went half a metre in that frame.)
 ## People who change in the same frame are still out of step with each other. A clip that goes on under another name goes on.
+## With the far meshes on, as Girder and Mav's Refuge have them: one who has come near from a far pose shared with others fades
+## at the next change like anyone else, and one still on such a pose goes over to the new clip's without a step of its own.
 ## And a figure in a pose nobody has seen (just built, out of sight till now, or given to someone who stands elsewhere) has its
 ## clip's pose in its first frame.
 ## PASS or FAIL per check; phil's (a model of his own, in LFS) are skipped where this checkout has only its pointer.
