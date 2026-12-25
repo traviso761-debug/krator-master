@@ -186,10 +186,13 @@ uniform float macro_scale = 0.0035;
 // 40 m up a floor reads as woven cloth, from the ground as rows to the horizon (openworld/se-basins/PLAN.md); and their far copies, 6.3 times
 // as large, as rows of 10 m on a long slope. At 1 the ground is cut into bent, ragged cells about as large as the picture, and each begins in
 // a corner of its own (own_corner; the near ones out to near_detile_d metres): as many reads as before. No picture is turned, so its bumps
-// keep their light. At 0 (Esper and every scene that does not ask) they repeat. (Until then a second copy, turned and larger, was mixed in by
-// a 9 m noise: half of the ground still lay in rows, for two reads more)
+// keep their light. Turf and soil show no border; the sand's picture is stones, and a stone cut in two shows at a walker's feet, where no row
+// does: within WHOLE.x metres of the eye it lies whole, and it goes over into its cells by WHOLE.y.
+// At 0 (Esper and every scene that does not ask) they repeat. (Until then a second copy, turned and larger, was mixed in by a 9 m noise: half
+// of the ground still lay in rows, for two reads more)
 uniform float near_detile = 0.0;
 uniform float near_detile_d = 260.0;
+const vec2 WHOLE = vec2(7.0, 14.0);
 uniform float near_mottle = 0.0;      // lighter and darker drifts on the flats, 3 m and 22 m across (the basins' floors ask for them)
 uniform int debug_mode = 0;   // 1 macro, 2 sand, 3 wet, 4 base albedo only, 5 normal
 
@@ -586,8 +589,14 @@ void fragment() {
 	}
 	if (need_sand) {
 		float it = 1.0 / tex_sand_tile;
+		own = eye_d0 < WHOLE.x ? vec2(0.0) : own;
 		a_sand = textureGrad(tex_sand_albedo, p * it + own, pdx * it, pdy * it).rgb;
 		n_sand = nr_tap(tex_sand_nr, p * it + own, pdx * it, pdy * it, nr_far);
+		if (near_detile > 0.5 && eye_d0 > WHOLE.x && eye_d0 < WHOLE.y) {
+			float k = smoothstep(WHOLE.y, WHOLE.x, eye_d0);
+			a_sand = mix(a_sand, textureGrad(tex_sand_albedo, p * it, pdx * it, pdy * it).rgb, k);
+			n_sand = mix(n_sand, textureGrad(tex_sand_nr, p * it, pdx * it, pdy * it), k);
+		}
 		if (far_k > 0.0) {
 			float itf = it / 6.3;
 			vec2 u = p * itf + (near_detile > 0.5 ? own_corner(v_w.xz, 0.1) : vec2(0.0));

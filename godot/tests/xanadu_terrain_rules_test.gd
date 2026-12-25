@@ -428,6 +428,11 @@ func _initialize() -> void:
 	ok("so a place seldom lies as the place one picture further on does", maxf(near_a, far_a) < 0.2, "%.0f %% near, %.0f %% far" % [100.0 * near_a, 100.0 * far_a])
 	var wide := alike(code.replace("own_corner(v_w.xz, 0.625)", "own_corner(v_w.xz, 0.0625)"), "own_corner(v_w.xz, ", 1.5)
 	ok("  negative: in cells of 16 m it mostly does", wide > 0.6, "%.0f %%" % (100.0 * wide))
+	# a stone cut in two where two cells meet shows at a walker's feet, and rows show from some 14 m on: the stones lie whole within the one
+	var at_feet := RegEx.create_from_string("const vec2 WHOLE = vec2\\(([0-9.]+), ([0-9.]+)\\)").search(code)
+	var near_m := at_feet.get_string(1).to_float() if at_feet else 0.0
+	var far_m := at_feet.get_string(2).to_float() if at_feet else 0.0
+	ok("and the stones at a walker's feet lie whole", near_m >= 5.0 and far_m > near_m and far_m <= 15.0 and code.contains("own = eye_d0 < WHOLE.x ? vec2(0.0) : own;"), "within %.0f m, in cells from %.0f m on" % [near_m, far_m])
 	# the pictures' small copies are calm (no weave of a soil from the air), the rest of them as it came
 	var calm := 0.0
 	var came := 0.0
