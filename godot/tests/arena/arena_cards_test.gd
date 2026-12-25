@@ -2,6 +2,7 @@ extends SceneTree
 ## The arena's eight cards (arena/arena_plan.gd CARDS) come out near its own odds, fought to an end in its pit, headless:
 ##   <godot> --headless --path godot --script res://tests/arena/arena_cards_test.gd
 ##   ... '--' --bouts=200 --from=1001 --cards=hunt,swarm --fps=20     so many bouts of these cards from that one on, at that rate, and no more
+##   ... '--' --rest                                                  no bouts of the cards, only what comes after them
 ## The odds are the plan's (`KArenaPlan.odds`, Voth's roll). A bout is the scene's own of that number (thunderdome_arena.gd), blow for blow: its
 ## set and its marks, everyone dressed and armed as he comes out there (`dress`; as data, so the garments themselves need not be here: an outfit
 ## is armour in a fight) and called out on the same terms (`call_out`). Half of a card's 24 are fought at 60 steps a second and half at 20 (a
@@ -13,8 +14,10 @@ extends SceneTree
 ## run to the gong of two cards and everyone in its pit held against the test's: odds measured on some other fight are worth nothing. And two of
 ## its bouts are won by one who is bleeding to death: he is to walk out on his own feet all the same, before anyone comes in by the gates, and
 ## who he beat to lie until his attendants come. On a third the arena calls time, and all of them are to stop and walk out. And one bout is
-## watched from its set coming in to the floor struck after it: whoever and whatever passes a gate is to find its bars drawn up.
-## Needs the man's pieces (data/characters/pieces/mpfb_male) and the gate's rig. PASS or FAIL per check; any FAIL exits 1.
+## watched from its set coming in to the floor struck after it: whoever and whatever passes a gate is to find its bars drawn up, and who has
+## fallen to be dragged from where he lies to behind the screen. Last, all the sets are hauled in and out by the gates as they are drawn.
+## Needs the man's pieces (data/characters/pieces/mpfb_male), the gate's rig and the sets' glbs; the pit wall's own gates are only drawn where the
+## post-apoc kit's pack is (data/kits). PASS or FAIL per check; any FAIL exits 1.
 const PartyCombat := preload("res://krator/party/kparty_combat.gd")
 const Arena := preload("res://thunderdome_arena.gd")
 const BOUTS := 24
@@ -416,55 +419,210 @@ func called(card: Dictionary) -> void:
 	ended += 1
 
 
-## everyone and everything of a bout's that may go by the gates: what it is, where, and half its length
+## a node and all below it as they are drawn, but for the `not_these`: their triangles, corner by corner, those that come near a box
+func drawn(n: Node, near: AABB, not_these: Array = []) -> PackedVector3Array:
+	var out := PackedVector3Array()
+	if String(n.name) in not_these or (n is Node3D and not (n as Node3D).visible):
+		return out
+	var each: Array = []
+	if n is MeshInstance3D and (n as MeshInstance3D).mesh != null:
+		each.append([(n as MeshInstance3D).mesh, (n as Node3D).global_transform])
+	elif n is MultiMeshInstance3D and (n as MultiMeshInstance3D).multimesh != null:
+		var many := (n as MultiMeshInstance3D).multimesh
+		for i in many.instance_count:
+			each.append([many.mesh, (n as Node3D).global_transform * many.get_instance_transform(i)])
+	for one: Array in each:
+		if near.intersects((one[1] as Transform3D) * (one[0] as Mesh).get_aabb()):
+			var at := (one[1] as Transform3D) * (one[0] as Mesh).get_faces()
+			for t in range(0, at.size(), 3):
+				if near.intersects(AABB(at[t], Vector3.ZERO).expand(at[t + 1]).expand(at[t + 2])):
+					out.append_array(at.slice(t, t + 3))
+	for c: Node in n.get_children():
+		out.append_array(drawn(c, near, not_these))
+	return out
+
+
+## the box round what is drawn of a node
+func box_of(n: Node3D) -> AABB:
+	var at := drawn(n, AABB(-Vector3.ONE * 100.0, Vector3.ONE * 200.0))
+	if at.is_empty():
+		return AABB(n.position, Vector3.ZERO)
+	var mesh := ArrayMesh.new()
+	var arr := []
+	arr.resize(Mesh.ARRAY_MAX)
+	arr[Mesh.ARRAY_VERTEX] = at
+	mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arr)
+	return mesh.get_aabb()
+
+
+## does a triangle come into a box?
+func enters(tri: PackedVector3Array, box: AABB) -> bool:
+	for side in 6:
+		var way := Vector3.ZERO
+		way[side / 2] = 1.0 if side % 2 == 0 else -1.0
+		tri = Geometry3D.clip_polygon(tri, Plane(way, box.end[side / 2] if side % 2 == 0 else -box.position[side / 2]))
+		if tri.is_empty():
+			return false
+	return true
+
+
+## how high over the ground the points of a gate's bars are, as they are drawn
+func points(gate: Node) -> float:
+	var slab := gate.find_child("Pivot_BasaltSlab", true, false) as MeshInstance3D
+	return ([slab] + slab.find_children("*", "MeshInstance3D", true, false)).map(func(m: MeshInstance3D) -> float: return (m.global_transform * m.get_aabb()).position.y).min()
+
+
+## everyone and everything of a bout's that may go by the gates: what it is, where, half its length and how high it is
 func all_of(show: Show) -> Array:
-	var out := show.drag_hands.values().map(func(h: Dictionary) -> Array: return ["attendant", h["pos"], 0.25])
+	var out := show.drag_hands.values().map(func(h: Dictionary) -> Array: return ["attendant", h["pos"], 0.25, 1.9])
 	for s: Dictionary in show.plan.stage_now:
 		var at := show.plan.piece_at(s)
-		out.append_array((at["hands"] as Array).map(func(h: Dictionary) -> Array: return ["hand", h["pos"], 0.25]))
+		out.append_array((at["hands"] as Array).map(func(h: Dictionary) -> Array: return ["hand", h["pos"], 0.25, 1.9]))
 		if at["moving"]:
-			out.append(["sledge", at["pos"], KArenaPlan.PIECES[s["kind"]][2]])
+			var node: Node3D = show.piece_nodes[s["id"]]["node"]
+			if not node.has_meta("high"):
+				node.set_meta("high", box_of(node).end.y)
+			out.append(["sledge", at["pos"], KArenaPlan.PIECES[s["kind"]][2], node.get_meta("high")])
 	for f: Dictionary in show.fighters:
 		var n: Node3D = f["node"] if is_instance_valid(f["node"]) else null
 		if n != null:
-			out.append(["fallen" if show._is_down(n) else ("beast" if f["creature"] else "man"), n.position, Arena.half_of(n)])
+			out.append(["fallen" if show._is_down(n) else ("beast" if f["creature"] else "man"), n.position, Arena.half_of(n), 1.9])
 	return out
 
 
 ## a whole bout of the scene's, from its set coming in to the floor struck after it, stepped as the engine steps it: whoever and whatever is in a
-## gate has its bars over him, as high as the lintel. They are down through the fight, and are not worked for nobody
-func bars(card: Dictionary, n: int) -> void:
+## gate has its bars over him, as high as the lintel. They are down through the fight, and are not worked for nobody. Whoever has fallen is
+## dragged off from where he lies, without a jump, till the house has lost sight of him; and whoever walked out is not run over by the sledges,
+## which come by there
+func a_bout(card: Dictionary, n: int) -> void:
 	var show: Show = await before(card, n)
 	var rigs := [show.get_node("PortcullisE"), show.get_node("PortcullisW")]
-	var drawn := rigs.map(func(r: Node) -> Array:
-		var slab := r.find_child("Pivot_BasaltSlab", true, false)
-		return [slab] + slab.find_children("*", "MeshInstance3D", true, false))
-	var over := {}                   # what passed -> how high the spikes hung over it at the least
+	var over := {}                   # what passed -> how high the bars' points hung over it at the least
+	var least := INF                 # ... and over the ground then
 	var fight := 0.0                 # ... and over the ground at the most, in the fight
 	var passed := [-1, -1]           # how often something was in each gate since its bars went up (-1: they are down)
 	var idle := 0
-	while show.plan.clock < 400.0 and not (show.plan.phase == "change" and show.plan.t > KArenaPlan.CHANGE_S * 0.5):
+	var lay := {}                    # who has fallen -> [a point at his back and one at his feet, the fastest either went, how far out he was last]
+	var stood := {}                  # who walked out -> where he was last
+	var room := [INF, INF]           # the least from any of them to a crew or a sledge while he was there, and to where he was since
+	while show.plan.clock < 400.0 and (show.plan.phase != "change" or show.plan.next_card.is_empty()):
 		show._process(0.05)
 		var all := all_of(show)
+		for f: Dictionary in show.fighters if show.plan.phase == "change" else []:
+			var node := f["node"] as Node3D
+			var here := not node.is_queued_for_deletion()
+			if here and show._is_down(node):
+				var ends := [node.transform * Vector3(0, 0, 1), node.transform * Vector3(0, 0, -1)]
+				var was: Array = lay.get(node, [ends, 0.0, 0.0])
+				var went := range(2).map(func(i: int) -> float: return (ends[i] as Vector3).distance_to(was[0][i]) / 0.05)
+				lay[node] = [ends, maxf(was[1], went.max()), off(node.position)]
+			elif here:
+				stood[node] = node.position
+			for one: Array in all if stood.has(node) else []:
+				if one[0] in ["hand", "attendant", "sledge"]:
+					var far_off := (stood[node] as Vector3).distance_to(one[1]) - Arena.half_of(node) - float(one[2])
+					room[int(not here)] = minf(room[int(not here)], far_off)
 		for g in 2:
 			var rig := rigs[g] as Node3D
-			var spikes: float = drawn[g].map(func(m: MeshInstance3D) -> float: return (m.global_transform * m.get_aabb()).position.y).min()
+			var low := points(rig)
 			if show.plan.phase == "fight":
-				fight = maxf(fight, spikes)
-			if spikes < DOWN_M:
+				fight = maxf(fight, low)
+			if low < DOWN_M:
 				idle += int(passed[g] == 0)
 				passed[g] = -1
 			elif passed[g] < 0:
 				passed[g] = 0
 			for one: Array in all:
 				if absf((one[1] as Vector3).x - rig.position.x) < float(one[2]):
-					over[one[0]] = minf(over.get(one[0], INF), spikes)
+					over[one[0]] = minf(over.get(one[0], INF), low - float(one[3]))
+					least = minf(least, low)
 					passed[g] += 1
-	ok("%s, and all who pass a gate, from the set brought in to the floor struck: its bars are up over them" % card["note"],
-		over.size() == 6 and over.values().min() >= KArenaPlan.LINTEL,
-		"%d kinds of 6: %s" % [over.size(), ", ".join(over.keys().map(func(k: String) -> String: return "%s %.2f m" % [k, over[k]]))])
+	ok("%s, and all who pass a gate, from the set brought in to the floor struck: its bars are up over them, as high as its lintel" % card["note"],
+		over.size() == 6 and over.values().min() > 0.05 and least >= KArenaPlan.LINTEL,
+		"%d kinds of 6, over their heads: %s" % [over.size(), ", ".join(over.keys().map(func(k: String) -> String: return "%s %.2f m" % [k, over[k]]))])
 	ok("... and both gates' are down through the fight", fight > 0.0 and fight < DOWN_M, "%.2f m over the ground at the most" % fight)
 	ok("... and neither's go up for nobody", idle == 0, "%d times" % idle)
+	var fast: float = lay.values().reduce(func(m: float, l: Array) -> float: return maxf(m, l[1]), 0.0)
+	var gone: float = lay.values().reduce(func(m: float, l: Array) -> float: return minf(m, l[2]), INF)
+	ok("... and who has fallen is dragged from where he lies to behind the screen",
+		not lay.is_empty() and fast > 0.5 and fast < 2.5 and gone > KArenaPlan.SCREEN_R,
+		"%d of them, %.1f m/s at the most, %.1f m from the middle when they were gone" % [lay.size(), fast, gone])
+	ok("... and who walked out keeps clear of the crews and the sledges, and is out of the show at the end of his road",
+		not stood.is_empty() and room[0] > 0.0, "%d of them, %.2f m from any of those at the least" % [stood.size(), room[0]])
+	ok("one who stayed there would be run over (fault)", room[1] < 0.0, "%.2f m" % room[1])
+	show.free()
+	ended += 1
+
+
+## every set of the show's hauled in by the scene and struck again: is there anything drawn of a gate, of the pit wall about it, or on along the
+## corridor to the screen, in what a piece on its sledge goes through from end to end? Nor may the bars be, wherever they hang then
+func fits() -> void:
+	const NEAR := AABB(Vector3(10.6, -1.0, -3.4), Vector3(13.9, 7.0, 6.8))
+	const BARS := ["Pivot_BasaltSlab", "UpperLeaf", "Cables"]
+	var show: Show = await before(card_of("duel"), 1)
+	var stone := {"E": drawn(show, NEAR, BARS), "W": drawn(show, Transform3D(Basis(Vector3.UP, PI), Vector3.ZERO) * NEAR, BARS)}
+	var went := {}                   # a piece's kind and its gate -> the box it filled on its way through
+	var boxed := {}                  # the kinds that have a collision box drawn round them
+	var under := INF                 # how far under the bars' points it went at the least
+	for stage: String in KArenaPlan.STAGES:
+		for out: bool in [false, true]:
+			if out:
+				show.plan._strike_stage(show.plan.clock)
+			else:
+				show.plan.stage_now = []
+				show.plan._set_stage({"stage": stage}, show.plan.clock)
+			var box := {}
+			for k in 1000:
+				show.plan.clock += 0.1
+				show._step_drags()
+				show._step_stage()
+				show._step_bars(0.1)
+				for s: Dictionary in show.plan.stage_now:
+					var at := show.plan.piece_at(s)
+					var x := absf((at["pos"] as Vector3).x)
+					if not at["moving"] or x < 8.0 or x > KArenaPlan.YARD_X - KArenaPlan.YARD_BEND:
+						continue
+					# (it is turned nowhere on that way: its box is measured once for each way it lies)
+					var key := "%s %.2f" % [s["kind"], at["yaw"]]
+					var node: Node3D = show.piece_nodes[s["id"]]["node"]
+					if not box.has(key):
+						if not node.find_children("*colonly*", "MeshInstance3D", true, false).is_empty():
+							boxed[s["kind"]] = true
+						box[key] = Transform3D(Basis.IDENTITY, -node.position) * box_of(node)
+					var here := Transform3D(Basis.IDENTITY, node.position) * (box[key] as AABB)
+					var near := NEAR if node.position.x > 0.0 else Transform3D(Basis(Vector3.UP, PI), Vector3.ZERO) * NEAR
+					if near.intersects(here):
+						var g: String = s["gate"]
+						went[[s["kind"], g]] = here.merge(went.get([s["kind"], g], here))
+						var rig := show.get_node("Portcullis" + g) as Node3D
+						if absf(rig.position.x - here.get_center().x) < here.size.x * 0.5:
+							under = minf(under, points(rig) - here.end.y)
+	var stuck := func(of: Dictionary) -> Array:
+		return went.keys().filter(func(who: Array) -> bool:
+			# (the runners go on the ground itself)
+			var way: AABB = went[who]
+			way = AABB(Vector3(way.position.x, 0.12, way.position.z), way.size - Vector3(0, 0.12 - way.position.y, 0)).grow(-0.005)
+			var tris: PackedVector3Array = of[who[1]]
+			return range(0, tris.size(), 3).any(func(t: int) -> bool: return enters(tris.slice(t, t + 3), way)))
+	var bad_ones: Array = stuck.call(stone)
+	var kinds := went.keys().map(func(who: Array) -> String: return who[0])
+	var not_there := "" if show.arena_root != null else " (the pit wall's own not drawn)"
+	ok("every piece of every set goes through the gates on its sledge and touches nothing of them%s" % not_there,
+		KArenaPlan.PIECES.keys().all(func(k: String) -> bool: return k in kinds) and bad_ones.is_empty(),
+		"%d ways through, up to %.2f m wide and %.2f m high%s" % [went.size(), went.values().map(func(b: AABB) -> float: return b.size.z).max(),
+			went.values().map(func(b: AABB) -> float: return b.end.y).max(), "" if bad_ones.is_empty() else "; not these: %s" % str(bad_ones)])
+	ok("... nor of their bars, drawn up", under > 0.0 and under < INF, "%.2f m under them at the least" % under)
+	ok("... and is drawn as it is, not in its collision boxes", boxed.is_empty(), "%d of %d kinds are" % [boxed.size(), KArenaPlan.PIECES.size()])
+	# (the model's own opening is 1.5 m wide)
+	var own := {}
+	for g: String in ["E", "W"]:
+		var rig := show.get_node("Portcullis" + g) as Node3D
+		var model := KratorHeroStationRig.make("drum_cauldron_arena_portcullis_rig", rig.transform)
+		root.add_child(model)
+		own[g] = drawn(model, NEAR if g == "E" else Transform3D(Basis(Vector3.UP, PI), Vector3.ZERO) * NEAR, BARS)
+		model.free()
+	var too_big: Array = stuck.call(own)
+	ok("a gate as narrow as the model's own is caught (fault)", too_big.size() > 10, "%d of them stick in it" % too_big.size())
 	show.free()
 	ended += 1
 
@@ -483,19 +641,20 @@ func _run() -> void:
 	for a: String in OS.get_cmdline_user_args():
 		args[a.get_slice("=", 0)] = a.get_slice("=", 1)
 	var parts := 0
-	for card: Dictionary in KArenaPlan.CARDS:
+	for card: Dictionary in KArenaPlan.CARDS if not args.has("--rest") else []:
 		if not args.has("--cards") or String(args["--cards"]).split(",").has(String(card["key"])):
 			parts += 1
 			fight(card, int(args.get("--from", 1)), int(args.get("--bouts", BOUTS)), float(args.get("--fps", 0)))
-	if args.is_empty():
-		parts += 7
+	if args.is_empty() or args.has("--rest"):
+		parts += 8
 		terms()
 		await as_in_the_scene(card_of("three_two"), 7)
 		await as_in_the_scene(card_of("mixed"), 4)
 		await leaves(card_of("duel"), "party")
 		await leaves(card_of("shell"), "foe")
 		await called(card_of("swarm"))
-		await bars(card_of("mixed"), 2)
+		await a_bout(card_of("mixed"), 2)
+		await fits()
 	ok("nobody leaves the pit", far <= KArenaPlan.PIT_R, "%.1f m from the middle at the most; the wall is at %.1f m" % [far, KArenaPlan.PIT_R])
 	ok("every part of this ran to its end", ended == parts, "%d of %d" % [ended, parts])
 	for kind: String in pool:

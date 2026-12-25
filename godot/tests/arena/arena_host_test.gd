@@ -2,8 +2,9 @@ extends SceneTree
 ## The player's side of the Thunderdome: its toolbar and camera, who fights next, and a fighter in hand (arena/arena_host.gd,
 ## arena/arena_hand.gd, and KArenaPlan.call_card under them). As plain data, no scene:
 ##   <godot> --headless --path godot --script res://tests/arena/arena_host_test.gd
-##       a card called at any point of the show is the next bout that is fought, and nothing starts sooner or later for it; it has its own set
-##       if none was on its way yet, and is fought in that one if it was; the bout after it is by lot again, and the same as ever
+##       a card called at any point of the show is the next bout that is fought; it has its own set if none was on its way yet, and is fought
+##       in that one if it was; nothing starts sooner or later for it, but that its own set may take longer or shorter to haul in, and out
+##       again; the bout after it is by lot again, and the same as ever
 ## With '--' --scene it opens thunderdome_arena.tscn as the gallery does and plays it, by the keys and the mouse, in parts (each opens its own):
 ##   <godot> --headless --fixed-fps 30 --path godot --script res://tests/arena/arena_host_test.gd '--' --scene [--part=<name>]
 ##       toolbar   it is there; the camera flies, turns, and goes to every view; pause, speed, hour, crowd and map do what they say
@@ -52,13 +53,16 @@ func _done() -> void:
 
 # ---------------------------------------------------------------------------- a card called for, as plain data
 
-## a show run for `secs`, with `calls` made on the way: [[at second, card], ...]. {bouts: [[a, b, the set's pieces]], phases: [[phase, when]]}
+## a show run for `secs`, with `calls` made on the way: [[at second, card], ...]. {bouts: [[a, b, the set's pieces]], phases: [[phase, when]],
+## hauled: when the set of each of the bouts set out}
 func _show(secs: float, calls: Array) -> Dictionary:
 	var P := Plan.new(5610)
-	var out := {"bouts": [], "phases": [], "swaps": 0}
+	var out := {"bouts": [], "phases": [], "hauled": [], "swaps": 0}
 	var todo := calls.duplicate()
 	while P.clock < secs:
 		P.step(0.1)
+		if out["hauled"].size() == P.n_bouts and not P.next_card.is_empty():
+			out["hauled"].append(P.clock)
 		for ev: Dictionary in P.take_events():
 			if ev["kind"] == "enter":
 				out["bouts"].append([ev["a"], ev["b"], _pieces(P)])
@@ -68,6 +72,13 @@ func _show(secs: float, calls: Array) -> Dictionary:
 			out["swaps"] += int(_pieces(P) != there)
 	out["phases"] = P.history.map(func(h: Dictionary) -> Array: return [h["phase"], h["clock"]])
 	return out
+
+
+## which phases of two shows are not equally long, or not the same, by their place; and a change of the floor is never cut short
+func _other_lengths(a: Array, b: Array) -> Array:
+	return range(mini(a.size(), b.size()) - 1).filter(func(i: int) -> bool:
+		var took: Array = [a, b].map(func(p: Array) -> float: return p[i + 1][1] - p[i][1])
+		return a[i][0] != b[i][0] or absf(took[0] - took[1]) > 0.01 or (a[i][0] == "change" and minf(took[0], took[1]) < Plan.CHANGE_S - 0.01))
 
 
 func _pieces(P: KArenaPlan) -> Array:
@@ -92,6 +103,7 @@ func _calls() -> void:
 	var sets := PackedStringArray()
 	var n_own := 0
 	var n_there := 0
+	var n_other := 0
 	for a: Array in asks:
 		var next: int = lot["phases"].filter(func(p: Array) -> bool: return p[0] == "enter" and p[1] <= a[1]).size()
 		if next >= lot["bouts"].size() - 1:
@@ -101,18 +113,22 @@ func _calls() -> void:
 		var b: Array = got["bouts"][next]
 		if b[0] != mine["a"] or b[1] != mine["b"]:
 			wrong.append(at)
-		if got["phases"] != lot["phases"]:
-			late.append(at)
-		if range(lot["bouts"].size()).any(func(n: int) -> bool: return n != next and got["bouts"][n] != lot["bouts"][n]):
+		if range(mini(lot["bouts"].size(), got["bouts"].size())).any(func(n: int) -> bool: return n != next and got["bouts"][n] != lot["bouts"][n]):
 			after.append(at)
 		# (the set is the card's own if none was on its way, and else the one that was: nothing on the sand may come or go for a call)
-		var on_its_way: bool = a[0] == "fill" or (a[0] == "change" and a[1] > lot["phases"].filter(func(p: Array) -> bool: return p[1] <= a[1])[-1][1] + Plan.CHANGE_S * 0.5)
+		var on_its_way: bool = a[1] > lot["hauled"][next]
+		var odd_ones := _other_lengths(lot["phases"], got["phases"])
+		# (the change before a bout and the one after it, by their place among the phases)
+		var its_own: int = range(lot["phases"].size()).filter(func(i: int) -> bool: return lot["phases"][i][0] == "enter")[next] - 1
+		if odd_ones.any(func(i: int) -> bool: return on_its_way or not i in [its_own, its_own + 4]):
+			late.append(at)
+		n_other += int(not odd_ones.is_empty())
 		n_there += int(on_its_way)
 		n_own += int(not on_its_way)
 		if got["swaps"] > 0 or b[2] != (lot["bouts"][next][2] if on_its_way else Plan.STAGES[mine["stage"]]):
 			sets.append(at)
 	ok("a card called at any point of the show is the next bout fought", wrong.is_empty() and n_own > 8 and n_there > 4, "%d calls; wrong %s" % [n_own + n_there, wrong])
-	ok("nothing starts sooner or later for it", late.is_empty(), str(late))
+	ok("nothing starts sooner or later for it, but for the hauling of its own set", late.is_empty(), "%d times its set took another time than the lot's; wrong %s" % [n_other, late])
 	ok("the bouts before and after it are what they would have been", after.is_empty(), str(after))
 	ok("it has its own set, or meets in the one that was on its way", sets.is_empty(), "%d its own, %d the other; wrong %s" % [n_own, n_there, sets])
 	var again := _show(SECS, [[20.0, mine], [40.0, {}]])
@@ -120,6 +136,32 @@ func _calls() -> void:
 	var twice := _show(SECS, [[20.0, mine], [40.0, Plan.CARDS[0]]])
 	ok("called for twice, the last one counts", twice["bouts"][0][0] == Plan.CARDS[0]["a"] and twice["bouts"][0][1] == Plan.CARDS[0]["b"])
 	ok("no call, no such bout (fault caught)", _show(SECS, [])["bouts"][0][0] != mine["a"])
+	# the toolbar counts every phase down to nothing: how long it says one has still to go is how long it goes on, in a change of the floor as
+	# well, which lasts as long as its set and the fallen need (a bout is over when somebody has won it)
+	var P := Plan.new(5610)
+	P.lying = func() -> Array:
+		var out: Array = []
+		for i in range(P.n_bouts % 4):
+			var r := 3.0 + 2.0 * i
+			var a := P.h01(P.n_bouts, i, 3) * TAU
+			out.append({"id": "one%d" % i, "pos": Vector3(cos(a) * r, 0, sin(a) * r), "yaw": a * 3.0, "half": 0.9, "wide": 0.3})
+		return out
+	var said: Array = []                      # [phase, by its place, the clock, what it said]
+	while P.clock < SECS:
+		P.step(0.1)
+		said.append([P.phase, P.history.size(), P.clock, P.left()])
+	var off := [0.0, ""]
+	var long_ones := {}
+	for w: Array in said:
+		if w[0] == "fight" or w[1] >= P.history.size():
+			continue
+		var goes: float = P.history[w[1]]["clock"] - w[2]
+		if absf(goes - w[3]) > off[0]:
+			off = [absf(goes - w[3]), "%s, %.1f s before its end" % [w[0], goes]]
+		if w[0] == "change":
+			long_ones[w[1]] = maxf(long_ones.get(w[1], 0.0), goes)
+	ok("how long it says a phase has still to go is how long it goes on", off[0] < 0.25 and long_ones.values().any(func(s: float) -> bool: return s > Plan.CHANGE_S + 1.0),
+		"%.1f s out at the most (%s); the changes took %s s" % (off + [", ".join(long_ones.values().map(func(s: float) -> String: return "%.0f" % s))]))
 	# the match of one's own has the set such a match has among the eight
 	var odd := Plan.CARDS.filter(func(c: Dictionary) -> bool: return Plan.own_card(c["a"], c["b"])["stage"] != c["stage"])
 	ok("each of the eight, made by hand, has its own set", odd.is_empty(), str(odd.map(func(c: Dictionary) -> String: return c["key"])))
@@ -360,6 +402,7 @@ func _pick() -> void:
 	ok("pick: it is the next bout", kinds("a") == ["tiger", "lizard", "pitfighter"] and kinds("b") == ["beetle", "champion"], "%s v %s" % [kinds("a"), kinds("b")])
 	ok("pick: on its own set", _pieces(plan) == Plan.STAGES["hunt"], str(_pieces(plan)))
 	ok("pick: every one of them came out to fight", arena.stats["fighters_missing"] == 0)
+	ok("pick: and there are attendants for all that can be chosen, should they all fall", host.who_opt["a"].size() + host.who_opt["b"].size() <= Plan.DRAG_PAIRS)
 	# "Bring them on" took nothing out of the show: every phase had its whole time at the least
 	var odd := PackedStringArray()
 	var whole := {"fill": Plan.FILL_S, "enter": Plan.ENTER_S, "after": Plan.AFTER_S, "change": Plan.CHANGE_S}

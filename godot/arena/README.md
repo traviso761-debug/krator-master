@@ -6,7 +6,7 @@ own; putting it in a town is the owner's choice.
 
 | File | What |
 |---|---|
-| `arena/arena_plan.gd` | `KArenaPlan`: plain data and pure functions. The kit's geometry (pit, cage, gates), the re-raked rows and the box (each from sight lines), every place and its sight line, the stairs, the walk graph, the eight cards, the stage sets and their spots, what holds a bout in, the crews, the timetable and the crowd's schedule |
+| `arena/arena_plan.gd` | `KArenaPlan`: plain data and pure functions. The kit's geometry (pit, cage, gates), the re-raked rows and the box (each from sight lines), every place and its sight line, the stairs, the walk graph, the eight cards, the stage sets and their spots, what holds a bout in, the roads of the sledges, of their hands and of the fallen, the timetable and the crowd's schedule |
 | `thunderdome_arena.gd` / `.tscn` | the scene: the building from the post-apoc pack with its old stands cut out, the new stands, stairs, box and banners, the gate rigs, the stage pieces on their sledges and their hands, the bouts on the combat engine, the attendants who drag the fallen off, the crowd on the shared pool |
 | `arena/arena_gate.gd` | a gate of the arena: the Cauldron's portcullis rig, built wide and high enough for every set piece, and its bars |
 | `arena/arena_pit_gate.gd` | the gate in the pit's wall before it: the kit's cut out of the building's mesh, and one as high as the portcullis built in its place |
@@ -15,9 +15,9 @@ own; putting it in a town is the owner's choice.
 | `arena/arena_host.gd` | the toolbar: the shared one with its fly camera, and the arena's rows on it: who fights next, and whom to fight as |
 | `arena/arena_hand.gd` | a fighter in hand: the camera over its shoulder, its walk, its blows and its guard |
 | `krator/sim/town/ktown_walk.gd` | the shared walk graph (RECONCILE step 5, the recon-walk session's file, taken as it stood: on a merge take theirs) |
-| `tests/arena/thunderdome_timetable_test.gd` | headless: the timetable, the floor's wait for whoever is still walking out, the stage swaps, the pit's edge round each set, the crowd's walk and the sight lines; `'--' --scene` also runs the scene's director for a session |
+| `tests/arena/thunderdome_timetable_test.gd` | headless: the timetable, the floor's wait for whoever is still walking out, the stage swaps, every sledge's way in and out past everything else that stands, walks or lies there, the pit's edge round each set, the crowd's walk and the sight lines; `'--' --scene` also runs the scene's director for a session |
 | `tests/arena/arena_host_test.gd` | headless: a card called at any point of the show; `'--' --scene` plays the scene by its keys and its mouse |
-| `tests/arena/arena_cards_test.gd` | headless: the eight cards fought out on the combat engine, 24 of the scene's own bouts of each: every card comes out near its odds ("The odds", below), the bouts end, and nobody leaves the pit, not even one who breaks and runs; the terms they are fought on; that a winner walks out of the pit on his own feet, however he bled, before anyone comes in by the gates; that a bout called on time is over; and that whoever and whatever passes a gate finds its bars drawn up. Needs the git-ignored `data/characters/pieces/mpfb_male` |
+| `tests/arena/arena_cards_test.gd` | headless: the eight cards fought out on the combat engine, 24 of the scene's own bouts of each: every card comes out near its odds ("The odds", below), the bouts end, and nobody leaves the pit, not even one who breaks and runs; the terms they are fought on; that a winner walks out of the pit on his own feet, however he bled, before anyone comes in by the gates; that a bout called on time is over; that whoever and whatever passes a gate finds its bars drawn up; and that every piece of every set goes through the gates, as they are drawn, without touching them. `-- --rest` leaves out the 24 bouts of each. Needs the git-ignored `data/characters/pieces/mpfb_male` |
 
 ## Run
 
@@ -47,8 +47,10 @@ Opened from the gallery, or by its scene, the arena has the shared toolbar (`kra
 - **The show.** Space stops it and lets it go on. K hides the spectators. The hour is the sky's only.
 - **Who fights next.** "Next" has the lot, the eight cards and a match of one's own: up to three at each gate, the third a man (a
   third beast would walk in inside the second). To choose anybody in the gates' rows makes it one's own. It is for the next bout
-  only, and nothing starts sooner or later for it (`KArenaPlan.call_card`, tested at 46 points of the show). It has its own set,
-  unless another is already on its way in: then they meet in that one.
+  only (`KArenaPlan.call_card`, tested at 46 points of the show). It has its own set, unless another is already on its way in: then
+  they meet in that one. Nothing starts sooner or later for it, but that its own set may take longer, or less long, to haul.
+- **What is on, and for how long yet**, is said beside it. A change of the floor is as long as its set and its fallen need, and the
+  seconds shown count that in (`KArenaPlan.left`, tested over two sessions).
 - **Bring them on** (N) runs the show at twelve times its pace, or what the machine can do, until the next bout's fighters come in.
   Nothing is skipped: the set is hauled and the crowd walks as ever, the crowd in longer strides.
 - **Fight as** (J, or one of the buttons) takes a fighter in hand; between two bouts it books one of the next.
@@ -91,9 +93,10 @@ fighter who was only worn out counted as fallen: he was left standing in the pit
 One session: the house fills (75 s) while the first card's set is hauled in; then three bouts, each enter (14 s: the
 fighters come from behind the screen through the E and W gates, whose bars rise for them), fight (on `kparty_combat.gd`,
 until one side is down, 75 s at most), after (the crowd on its feet; the winners salute, and whoever is still up walks out: until
-he is out of sight, 10 s at least), change (140 s: the fallen dragged off by attendants and the set struck, then the next card's
-hauled in); after the third bout the house empties (80 s) while the floor is struck, a short interval, and the next session.
-`--pace=k` scales every time, but nobody walks out the faster for it.
+he is out of sight, 10 s at least), change (the fallen dragged off by attendants and the set struck, then the next card's hauled
+in: 140 s, or as much longer as the last of the hands needs to be off the floor; "The haul", below); after the third bout the house
+empties (80 s at least) while the floor is struck, a short interval, and the next session. `--pace=k` scales every time, but
+nobody walks out the faster for it.
 
 The cards are Voth's (`settlements/voth/src/78j-life-arena.js`): one even duel, seven mismatches, weighted. A bout the engine
 cannot run (a missing rig) falls by Voth's roll, weighted by side strength to the 1.6.
@@ -101,8 +104,8 @@ cannot run (a missing rig) falls by Voth's roll, weighted by side strength to th
 The sets: a duel clears the floor; a beast hunt brings rocks, a felled tree and bones; a fight of many brings barricades; a
 condemned man's bout brings stakes, a skull totem and braziers. Every piece stands between 7 and 10 m from the centre,
 outside the 6 m fighting circle, clear of the gates' lanes, laid along the ring longest first into the free arcs, and is
-hauled long side first through its gate on a sledge by its two hands (1.2 m/s), who walk back out after a set and walk in
-empty before a strike.
+hauled long side first through its gate on a sledge by its two hands (1.2 m/s; "The haul", below), who walk back out after a
+set and walk in empty before a strike.
 
 ## Nobody appears or vanishes
 
@@ -111,8 +114,10 @@ along their north side past the portcullis, the fighters and hands down the midd
 corridor, the podium flights and aisles a node a tread ("stair"), every row's walking line, the cross-aisles, the outer lane
 behind the stands and the box's stair. The off-stage points are on the plaza behind solid screen beside the gate openings
 (E and W) and to the sides of the tunnel's plaza (S), where no seat watching the pit can see a standing head (tested); people
-start and end every walk there. The box's guests walk in by the W gate and up the box's own stair like everyone else. The
-fallen are dragged off by pairs of attendants; survivors walk off.
+start and end every walk there. The sledges come from a yard south of either gate, out of sight too, and the crowd keeps to the
+north of it. The box's guests walk in by the W gate and up the box's own stair like everyone else. The fallen are dragged off
+by pairs of attendants, round into the yard, until the last of them is out of sight; survivors walk off, and leave the show at
+the end of their road, before the sledges come by there.
 
 **Nobody walks through a wall either.** The kit gives its stands no way in but over the sand: from the E and W corridors and from
 the S tunnel to the ring corridor round the pit there is a wall, or the pit's own wall, in the way. So the ways are made, at load,
@@ -139,19 +144,16 @@ the arena's two gates at load out of the rig's own parts (`PARTS`), the same sto
 where the gate is wider or higher. The sizes are the plan's (`KArenaPlan`, from `GATEWAY` to `BARS_TOP`).
 
 **What fits.** The gate is clear for 3.16 m between its piers, 3.06 m between the two stops on them, and 3.40 m under its lintel.
-Everyone and everything that goes through it does so with room on every side (tested):
+Everyone and everything that goes through it does so with room on every side (tested). The paving there lies 6 cm higher than the
+sand, and they are all up on it (`_ground`):
 
 | | wide, high (m) | room a side, and over it (m) |
 |---|---|---|
-| a man; the tiger; the pit lizard; the shell beetle | 0.60, 2.00; 0.95, 1.84; 0.95, 1.39; 1.52, 1.48 | 0.77 or more, 1.40 or more |
-| the boulder on its sledge, the widest and the highest of the fourteen pieces | 3.00, 3.29 | 0.03, 0.11 |
-| the others | from 1.04 (the brazier) to 2.90 (the rockfall); up to 3.11 (the skull totem) | 0.08 or more, 0.29 or more |
+| a man; the tiger; the pit lizard; the shell beetle | 0.60, 2.00; 0.95, 1.84; 0.95, 1.39; 1.52, 1.48 | 0.77 or more, 1.34 or more |
+| the boulder on its sledge, the widest and the highest of the fourteen pieces | 3.00, 3.29 | 0.03, 0.05 |
+| the others | from 1.04 (the brazier) to 2.90 (the rockfall); up to 3.11 (the skull totem) | 0.08 or more, 0.23 or more |
 
-A piece with its sledge is up to 5.7 m long. It is hauled straight on through the gate to 7.2 m from the pit's middle
-(`TURN_R`) and comes round by degrees on its way from there to its spot: turned any sooner it swings its tail into the piers.
-The pieces of a set follow one another at each gate as close as their lengths let them, 4 m apart (`piece_starts`, `FOLLOW_M`).
-In, the one for the farthest spot goes first, and out the nearest, so none is hauled through another. The longest haul is over in
-66 s of the 70 that half a change gives it.
+A piece with its sledge is up to 5.7 m long, and goes straight through ("The haul", below).
 
 The pieces' models carry collision boxes (`-convcolonly` nodes). They are for the editor's importer; read at run time they are drawn, and
 until 2026-12-24 each of the fourteen kinds stood inside its own. `_glb_scene` drops them (tested).
@@ -186,16 +188,57 @@ changed. The kit and its page are as they were. The S gate, which is the tunnel'
 - The leaf is the kit's. It is turned back against the wall inside the pit (`PIT_LEAF`), S of the E gate and N of the W, on two
   hinges on the post, and hooked to the wall.
 
-**The way out** goes by the middle of the pit's gate. Survivors, and the attendants with the fallen, come before it first, 9.4 m
-from the pit's middle, and then go straight out (`way_out`); making for it from beside it they would cut the corner, through a post
-or the leaf. The two who haul a piece out go ahead of it on a curve (`_hands_out`): straight ahead of a long one, as it swings
-round from its spot, they went through the post.
+**The way out** goes by the middle of the pit's gate. Survivors come before it first, 9.4 m from the pit's middle, and then go
+straight out (`way_out`); making for it from beside it they would cut the corner, through a post or the leaf.
 
-**Tested** (`thunderdome_timetable_test.gd`). On the plan: the bars are up over every set and its hands and down in every bout
-of two sessions, and right up for a fighter, in at a run and out at a walk, at three paces; the sledges keep clear of the piers and of one another,
-and the crowd of the pier and the wall. With `'--' --scene`, off the gates as they are drawn, every frame at both of them: nobody
+**Tested** (`thunderdome_timetable_test.gd`). On the plan: the bars are up over every set, over the fallen and over those who haul
+them, and down in every bout of two sessions, and right up for a fighter, in at a run and out at a walk, at three paces; and the crowd
+keeps clear of the pier and the wall. With `'--' --scene`, off the gates as they are drawn, every frame at both of them: nobody
 and nothing is between the piers while the bars are lower than its head, or brushes a pier, a post of the pit's gate or its lintel,
 or goes through its leaf; nothing of the building stands in the road; and the bars are down while a bout is fought.
+
+## The haul
+
+Whatever stands on the sand is hauled there and off again, and whoever has fallen is dragged off, without going through anything or
+anybody (`arena_plan.gd`, "the haul").
+
+**The sledges go one at a time**: out of the yard, straight through both gates till the tail is clear of the pit's wall, then round to
+the piece's spot, where it is turned to lie as it will stand. Its hands go before it to the bend, and from there push. On the way in the
+farthest spot comes first and on the way out the nearest, so that nothing is hauled past what stands. Whoever walks on the sand finds
+his way round what stands and lies there. All of them keep clear of the screen's edges, the light poles and the beasts' cages on the
+way to the yard, and the crowd goes north of it.
+
+**The fallen go first**, each dragged by the gate nearer to him, while the crews wait by their pieces. A pair of attendants comes for each
+(`DRAG_PAIRS`, as many as can fall) and has him by the head or the feet: by the end that has him out with the shorter walk, but rather not
+by one that lies against the wall, or where they would stand in another who fell beside him (`_on_others`). The rest of him follows them.
+Where the pit's wall, a gatepost or a pier is in the way of that, it is put aside and goes along it (`_trail`): else a beast that lay beside
+the gate went through the post.
+
+**It takes its time.** The old set and the fallen are off in 41 to 89 s, and the new set is in 65 to 72 s later. So a floor change lasts
+140 s at the least (`CHANGE_S`), 145 s as a rule and 158 s at the most (60 of them, with up to four lying; until 2026-12-25 it was always
+140 s, and they went through each other). With all six lying the floor is off in 92 s at the most. The emptying of the house, which
+strikes the last set, goes on past its 80 s if it must. `left()` counts the hauling in, and the toolbar shows it.
+
+**Measured** over the same 12 changes of the scene's own (2026-12-25): how deep one goes into the other at the most, in metres, and in how
+many of them more than 0.1 m:
+
+| | before | now |
+|---|---|---|
+| two who walk there | 0.50 (one stands in the other), 12 | under 0.1, 0 |
+| one who walks and a set piece | 1.46, 12 | under 0.1, 0 |
+| one of the fallen and a set piece on its way | 1.68, 12 | under 0.1, 0 |
+| one of the fallen and somebody else, on his feet or not | 0.72, 12 | under 0.1, 0 |
+
+What still does not fit:
+
+- Where three or more fell in one heap, those who come for one may stand in another (in 6 of 24 such heaps that were tried).
+- With five or six on the sand it is crowded. In 1 of 18 such floors a crew went half a metre into one of them on its way to its piece.
+- Four of the building's loose tyres lie on the sand, 6 to 7 m from the middle. The crews, their sledges and the fighters go through them.
+
+**Tested** (`thunderdome_timetable_test.gd`): every kind of piece is hauled in, and out past none, two, three and six who lie there. Nobody
+and nothing goes through a piece or anybody on his feet, touches a gate, its leaf or the wall, or jumps. By one who lies there a brush is let
+pass, 0.45 m at the most, and 0.15 m where two fell side by side. Hauls with a fault in them are caught. In `arena_cards_test.gd`, whoever
+walks out after a bout keeps clear of the crews that come in.
 
 ## The seats
 
@@ -303,9 +346,9 @@ have him run, his way being longer than 6 m, and until 2026-12-24 it did). Of tw
 soon as he will not walk into him.
 
 The floor waits for them (`KArenaPlan` `leaving`). It is changed once the last of them is out of the house's sight, 10 to 23 s after the end
-over 96 bouts, and the crew and the attendants, who need 7 s to come into sight themselves, meet nobody. With the floor changed after 10 s
-whatever they did, the crew came in on one who was still walking out in 9 bouts of 28, once within half a metre of him. After 45 s it is
-changed all the same, should something ever keep him.
+over 96 bouts. The crew and the attendants come into sight 2.4 s later, and go by him outside with 0.2 m between them at the least. With
+the floor changed after 10 s whatever they did, the crew came in on one who was still walking out in 9 bouts of 28, once within half a metre
+of him. After 45 s it is changed all the same, should something ever keep him.
 
 **A bout called on time is over** (`_call_off`): the fighters let each other be and walk out. Until 2026-12-24 nobody told them. They fought
 on, and those still up when the floor was changed stood in the pit until the next bout.

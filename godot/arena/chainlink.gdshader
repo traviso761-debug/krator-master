@@ -1,8 +1,8 @@
 // Chain-link mesh for the Thunderdome's cage (the post-apoc kit's TEX.chain: alpha diamonds, cut out, double-sided).
 // The pack carries the cage's chain surface without its canvas texture, so it drew as solid grey sheet; this draws the
 // diamonds in place. The pattern is laid in world metres: round the cage's wall by arc length (the cage is centred on
-// the origin), on its roof by x and z. Far off the mesh is drawn at its true density (an ordered screen dither)
-// instead of vanishing, shimmering or filling in.
+// the origin), on its roof by x and z, on what stands edge-on to the middle (an open gate's leaf) by its own length. Far
+// off the mesh is drawn at its true density (an ordered screen dither) instead of vanishing, shimmering or filling in.
 shader_type spatial;
 render_mode cull_disabled, depth_draw_opaque;
 
@@ -35,6 +35,8 @@ void fragment() {
 	vec2 uv;
 	if (abs(wnrm.y) > 0.6) {
 		uv = wpos.xz;
+	} else if (abs(dot(normalize(wpos.xz), wnrm.xz)) < 0.5) {
+		uv = vec2(dot(wpos.xz, vec2(-wnrm.z, wnrm.x)), wpos.y);
 	} else {
 		uv = vec2(atan(wpos.z, wpos.x) * length(wpos.xz), wpos.y);
 	}

@@ -6,12 +6,13 @@ extends SceneTree
 ##   spectator walks in and out off the sand; each card's stage comes in before its bout and goes after it, outside the
 ##   fighting circle, and the next card's set replaces it; a beast hunt brings rocks and brush, a duel clears the floor;
 ##   the pit holds a man and a beast clear of its wall and of the set, and lets them out by an open gate; the floor waits for
-##   whoever is still walking out;
+##   whoever is still walking out, and the next step for the last of the hands;
+##   the sets are hauled in and out by the gates' openings with nothing and nobody through anything else, and nobody jumps;
 ##   the crowd rises when a fighter falls. Each check has a fault it must catch (a piece put in the circle, a wall raised).
-##   The gates' bars are up over every set and its hands, down in a bout, and in no seat's line to the fight, nor is the frame of the pit's
-##   own gates. Every set piece on its sledge keeps between a gate's piers and the pit's own gateposts, and clear of the others, and the
-##   crowd goes by beside them. Whoever leaves the pit goes out between those posts, not through them. The crowd's ways in go by the
-##   doorways in the corridors' walls and before the ends of the S tunnel, through nothing that stands there.
+##   The gates' bars are up over every set, over the fallen and over those who haul them, down in a bout, and in no seat's line to the
+##   fight, nor is the frame of the pit's own gates. Whatever is hauled or dragged keeps between a gate's piers and the pit's own
+##   gateposts, and the crowd goes by beside them. Whoever leaves the pit goes out between those posts, not through them. The crowd's
+##   ways in go by the doorways in the corridors' walls and before the ends of the S tunnel, through nothing that stands there.
 ##   <godot> --headless --path godot --script res://tests/arena/thunderdome_timetable_test.gd
 ## With '--' --scene it also loads thunderdome_arena.tscn headless and runs its director for a session (the stage pieces,
 ## the bouts on the combat engine, the crowd bound to its pool), and watches both gates every frame, as they are drawn: whoever and
@@ -117,40 +118,74 @@ func _plan_checks() -> void:
 		box_mx += (bq2["pos"] as Vector3).x / float(P.box_places.size())
 	ok("the box sits midway between the gates (on the N axis)", absf(box_mx) < 0.5 and (box_c["pos"] as Vector3).z < -12.0)
 	# faults: the kit's old stands (tier 1 front row, deck 0.9 at r 13.66) are blind; an eye under the wall sees nothing
-	ok("sight: the kit's old tier 1 front row is blind (fault caught)", Plan.sight(Vector3(13.66, 0.9 + 0.45 - 0.48 + 1.26, 0)) < Plan.SEE_MIN)
-	ok("sight: a line through the cage's top ring is blocked (fault caught)", Plan.sight(Vector3(14.0, 11.5, 0)) < 1.0)
-	ok("sight: a row sunk 1 m below its rake loses the near edge (fault caught)", Plan.sight(Vector3(14.45, float(P.rows[0][4]) - 1.0 + 1.23, 0)) < 1.0)
-	ok("sight: an eye below the wall sees no floor (fault caught)", Plan.sight(Vector3(14, 2.0, 0)) == 0.0)
-	ok("sight: an eye high over the stands sees it all", Plan.sight(Vector3(20, 30, 0)) == 1.0)
+	# (from the middle of a stand: at the E and the W an eye looks in through the open gate)
+	var eye_at := func(r: float, y: float) -> Vector3: return Vector3(r * cos(0.8), y, r * sin(0.8))
+	ok("sight: the kit's old tier 1 front row is blind (fault caught)", Plan.sight(eye_at.call(13.66, 0.9 + 0.45 - 0.48 + 1.26)) < Plan.SEE_MIN)
+	ok("sight: a line through the cage's top ring is blocked (fault caught)", Plan.sight(eye_at.call(14.0, 11.5)) < 1.0)
+	ok("sight: a row sunk 1 m below its rake loses the near edge (fault caught)", Plan.sight(eye_at.call(14.45, float(P.rows[0][4]) - 1.0 + 1.23)) < 1.0)
+	ok("sight: an eye below the wall sees no floor (fault caught)", Plan.sight(eye_at.call(14.0, 2.0)) == 0.0)
+	ok("sight: an eye high over the stands sees it all", Plan.sight(eye_at.call(20.0, 30.0)) == 1.0)
 	ok("every quadrant has an aisle stair", P.stair_list.size() >= 4 * 20 and range(4).all(func(q: int) -> bool: return P.stair_list.any(func(s: Dictionary) -> bool: return int(s["quad"]) == q)))
 	var bad_steps := 0
 	for s0: Dictionary in P.stair_list:
 		if float(s0["rise"]) > 0.231 or float(s0["rise"]) < 0.15 or float(s0["going"]) < 0.2:
 			bad_steps += 1
 	ok("every step a real stair's (rise 0.15-0.23 m, going 0.2 m or more)", bad_steps == 0, "%d bad" % bad_steps)
-	# the crews: a set comes in (and is struck) with every hand back off stage inside half the change, and inside the fill
+	# the crews: a set comes in (and is struck) with every hand back off stage inside the fill and the emptying of the house, by twelve hands
 	var span_bad := 0
 	var worst_span := 0.0
 	for n2 in range(60):
 		var c2: Dictionary = P.pick_card(n2)
 		var sp2: Array = P.stage_spots(String(c2["stage"]), n2)
-		var span := P.set_span(sp2) / P.pace
+		var span := maxf(P.set_span(sp2), P.set_span(sp2, true)) / P.pace
 		worst_span = maxf(worst_span, span)
-		if span > Plan.CHANGE_S * 0.5 or span > Plan.FILL_S or span > Plan.EMPTY_S or sp2.size() * 2 > 12:
+		if span > minf(Plan.FILL_S, Plan.EMPTY_S) or sp2.size() * 2 > 12:
 			span_bad += 1
-	ok("every set is in (or struck) with its crew off stage inside half a change", span_bad == 0, "worst %.1f s, %d bad" % [worst_span, span_bad])
-	# nobody starts or ends a walk in view: no seat (nor the box) sees a standing head at either gate's off-stage point
-	var seen_n := 0
-	var eyes: Array = []
-	for pl3: Dictionary in P.places + P.box_places:
-		eyes.append((pl3["pos"] as Vector3) + Vector3(0, Plan.EYE_SEATED, 0))
-	for eye: Vector3 in eyes:
-		for o4: Vector3 in [Plan.offstage("E"), Plan.offstage("W"), Vector3(16.0, 0, 30.0), Vector3(-16.0, 0, 30.0)]:
+	ok("every set is in (or struck) with its crew off stage while the house fills (or empties)", span_bad == 0,
+		"worst %.1f s, %d bad" % [worst_span, span_bad])
+	_haul_checks()
+	# nobody starts or ends a walk in view: no seat (nor the box) sees a standing head where people come from or go to. Nor do more than a few, at
+	# the very edge of their view of the pit, see a yard: a sledge as broad and as high as they come, down to its runners, and its hands before it
+	var from_there: Array = [Vector3(16.0, 1.8, 30.0), Vector3(-16.0, 1.8, 30.0)]
+	for g4: String in ["E", "W"]:
+		var way4: Vector2 = Plan.HANDS_WAY[0]
+		from_there.append_array([Plan.offstage(g4) + Vector3(0, 1.8, 0), Plan.offstage(g4, true) + Vector3(0, 1.8, 0),
+			Vector3(way4.x if g4 == "E" else -way4.x, 1.8, way4.y)])
+	var yard := func(z: float) -> Array:
+		var of: Array = []
+		for sg4: float in [-1.0, 1.0]:
+			for y4: float in [0.1, 1.8, 3.5]:
+				of.append(Vector3(Plan.YARD_X * sg4, minf(y4, 1.8), z))
+				of.append_array([-1.5, 0.0, 1.5].map(func(u: float) -> Vector3: return Vector3((Plan.YARD_X + u) * sg4, y4, z + Plan.HANDS_OFF)))
+		return of
+	var eyes: Array = (P.places + P.box_places).map(func(pl3: Dictionary) -> Vector3: return (pl3["pos"] as Vector3) + Vector3(0, Plan.EYE_SEATED, 0))
+	var seers := func(of: Array) -> int:
+		return eyes.filter(func(eye: Vector3) -> bool: return of.any(func(o4: Vector3) -> bool:
 			var face := Vector2(-eye.x, -eye.z).normalized()
-			var to := Vector2(o4.x - eye.x, o4.z - eye.z).normalized()
-			if face.dot(to) > cos(deg_to_rad(60.0)) and Plan.seen_outside(eye, o4 + Vector3(0, 1.8, 0)):
-				seen_n += 1
-	ok("off stage is out of sight of every seat watching the pit (people come and go unseen)", seen_n == 0, "%d sight lines" % seen_n)
+			return face.dot(Vector2(o4.x - eye.x, o4.z - eye.z).normalized()) > cos(deg_to_rad(60.0)) and Plan.seen_outside(eye, o4))).size()
+	var seen_n: int = seers.call(from_there)
+	ok("off stage is out of sight of every seat watching the pit (people come and go unseen)", seen_n == 0, "%d of %d see it" % [seen_n, eyes.size()])
+	var yard_n: int = seers.call(yard.call(Plan.YARD_Z))
+	ok("... and so are the yards the sledges come from, but for one in a hundred", yard_n <= eyes.size() / 100, "%d of %d" % [yard_n, eyes.size()])
+	var near_n: int = seers.call(yard.call(Plan.YARD_Z - 2.0))
+	ok("... which would not do 2 m nearer to the gate's axis (fault)", near_n > eyes.size() / 20, "%d of %d" % [near_n, eyes.size()])
+	# (the last to be seen of one who is dragged off there is his far end: a man's, a lizard's, a tiger's)
+	var off4 := Plan.new()
+	var last4: Array = []
+	var short4: Array = []
+	for k4 in range(24):
+		var half4: float = [0.95, 1.3, 2.1][k4 % 3]
+		var d4 := {"pos": off4.hold(Vector3(Plan.h01(k4, 1, 74) * 16.0 - 8.0, 0, Plan.h01(k4, 2, 74) * 16.0 - 8.0), half4),
+			"yaw": Plan.h01(k4, 3, 74) * TAU, "half": half4, "wide": 0.6}
+		off4.fallen = [d4]
+		off4._fetch(d4, off4._floor(Plan.edge_of([])))
+		var tail4: PackedVector2Array = d4["tail"]
+		for to4: Array in [[last4, tail4.size() - 1], [short4, tail4.size() - 1 - int(Plan._train(d4) / Plan.WAY_DS)]]:
+			(to4[0] as Array).append(seers.call([Vector3(tail4[to4[1]].x, 0.6, tail4[to4[1]].y)]))
+	ok("... and so is whoever is dragged off there, to the last of him, before he is taken out of the show", last4.max() <= eyes.size() / 100,
+		"%d of %d at the most" % [last4.max(), eyes.size()])
+	ok("... which he would not be with those who drag him only just there (fault)", short4.max() > eyes.size() / 20,
+		"%d of %d" % [short4.max(), eyes.size()])
 	ok("seen_outside: a head on a gate's axis outside its opening is seen from the far stands (fault caught)",
 		Plan.seen_outside(Vector3(-15.0, 4.6, 0.0), Vector3(27.0, 1.8, 0.0)))
 	# the walk graph (krator/sim/town/ktown_walk.gd): every seated place and box chair is reached from off stage, and
@@ -281,6 +316,9 @@ func _plan_checks() -> void:
 	var prev_phase: String = P.phase
 	var stage_by_bout: Array = []
 	var held_ok := true
+	var hands_off := true
+	var lane := INF
+	P.lying = func() -> Array: return _dead(P, P.n_bouts, 1 + P.n_bouts % 3)
 	while P.session < 2 and P.clock < 2000.0:
 		P.step(dt)
 		P.step_bars(dt)
@@ -290,6 +328,18 @@ func _plan_checks() -> void:
 			var p: Vector3 = a["pos"]
 			if Vector2(p.x, p.z).length() < Plan.PIT_R + 0.9:
 				on_sand += 1
+		# (those of the crowd who walk by the gates, against the sledges and the hands on theirs)
+		for s4: Dictionary in P.stage_now if P.phase in ["fill", "empty"] else []:
+			var at4: Dictionary = P.piece_at(s4)
+			if not at4["moving"] and (at4["hands"] as Array).is_empty():
+				continue
+			var their := [_rect(s4, at4)] if at4["moving"] else []
+			their.append_array((at4["hands"] as Array).map(func(h: Dictionary) -> Array: return _man(h["pos"])))
+			for a4: Dictionary in acts:
+				var p4: Vector3 = a4["pos"]
+				if p4.y < 0.5 and absf(p4.z) < 8.0:
+					for one: Array in their:
+						lane = minf(lane, -_deep(one, _man(p4)))
 		if P.phase != prev_phase:
 			if P.phase == "enter":
 				full_at_enter = full_at_enter and acts.size() == P.seated.size() + P.box_places.size() and acts.all(func(a: Dictionary) -> bool: return bool(a.get("seated", false)) or bool(a.get("standing", false)))
@@ -299,6 +349,9 @@ func _plan_checks() -> void:
 				var arrived := P.stage_now.filter(func(s: Dictionary) -> bool: return String(s["state"]) == "in" and not bool(P.piece_at(s)["moving"]) and bool(P.piece_at(s)["shown"]))
 				pieces_before_bout = pieces_before_bout and arrived.size() == want
 				stage_by_bout.append([P.card["key"], st, arrived.size()])
+			if P.phase in ["enter", "interval"]:
+				hands_off = hands_off and P.stage_now.all(func(s: Dictionary) -> bool: return (P.piece_at(s)["hands"] as Array).is_empty()) \
+					and P.fallen.all(func(d: Dictionary) -> bool: return P.drag_at(d)["gone"])
 			if P.phase == "fight":
 				held_ok = held_ok and P.stage_now.all(func(s: Dictionary) -> bool: return not _in_set(P.hold(s["spot"]), P.stage_now))
 			if P.phase == "interval":
@@ -335,51 +388,21 @@ func _plan_checks() -> void:
 	ok("the crowd rises when a fighter falls", rose)
 	ok("each card's set stands on the floor when its bout begins", pieces_before_bout, str(stage_by_bout))
 	ok("... and holds its fighters off it", held_ok)
+	ok("... and the hands who set it, who struck the last and who dragged the fallen off, are off the floor by then", hands_off)
+	ok("the crowd goes by the gates clear of the sledges and their hands", lane > 0.0, "%.2f m between them at the least" % lane)
 	ok("pieces came in and stood", piece_seen_in)
 	ok("no piece ever in the fighting circle", stage_ok)
-	ok("the gates' bars are right up over every set and its hands between their piers", met > 0 and hit == 0, "%d of %d; %d lifts in two sessions" % [hit, met, lifts])
+	ok("the gates' bars are right up over every set, over the fallen and over those who haul them, between their piers", met > 0 and hit == 0, "%d of %d; %d lifts in two sessions" % [hit, met, lifts])
 	ok("bars that stay down on them are caught (fault)", stuck)
 	ok("the bars are down while a bout is fought", fought_up == 0, "%d" % fought_up)
 	ok("a body's way to the piers is measured down its path: before them, between them, past them, and away from them",
 		is_equal_approx(Plan.gate_ahead("E", Vector3(20, 0, 3), [Vector3(17, 0, 0), Vector3(11.4, 0, 0)], 0.3), 3.0 * sqrt(2.0) + 17.0 - 14.37)
 		and Plan.gate_ahead("W", Vector3(-13.6, 0, 0), [], 0.3) == 0.0 and Plan.gate_ahead("W", Vector3(-12.9, 0, 0), [Vector3(0, 0, 0)], 0.3) == INF
 		and Plan.gate_ahead("E", Vector3(-12.0, 0, 0), [Vector3(-20, 0, 0)], 0.3) == INF)
-	# every piece of every set, on its sledge, hauled in and out
-	var kinds := {}
-	var haul := [0.0, 0.0, 0.0, 0.0, 0.0, 0.0]
-	for st2: String in Plan.STAGES:
-		for n3 in range(3):
-			for s3: Dictionary in Q.stage_spots(st2, n3):
-				kinds[s3["kind"]] = true
-				var h3 := _haul(Q, s3)
-				for k3 in range(haul.size()):
-					haul[k3] = maxf(haul[k3], h3[k3])
-	ok("every set piece on its sledge keeps between a gate's piers and between the pit's own gateposts, in and out",
-		kinds.size() == Plan.PIECES.size() and haul[0] < PIERS_IN and haul[1] < POSTS.z, "%d kinds; %.2f m to a side of %.2f, %.2f m of %.2f" % [kinds.size(), haul[0], PIERS_IN, haul[1], POSTS.z])
-	ok("a long sledge that turns for its spot on the pit's edge is caught (fault)", _reach(_box(Vector3(11.0, 0, 0), 0.6, 2.85, 1.3), PIERS) > PIERS_IN)
-	ok("none of them is hauled through the leaf of the pit's gate, laid back on the wall", haul[4] == 0.0, "%d times" % haul[4])
-	ok("... or stands in it, and a sledge that comes round against the wall there is caught (fault)", _in_leaf(_box(Vector3(9.6, 0, 2.6), 0.6, 1.8, 0.9), "E") and not _in_leaf(_box(Vector3(9.6, 0, -2.6), -0.6, 1.8, 0.9), "E"))
-	ok("no hand of the crews who haul them, or who come for them, walks into the pit's wall, a post of its gates or a leaf", haul[5] == 0.0, "%d times" % haul[5])
-	ok("one who does is caught (fault)", _in_wall(Vector3(10.7, 0, 2.4), 0.3) and _in_wall(Vector3(-11.3, 0, -1.6), 0.3) and _in_wall(Vector3(0, 0, -10.6), 0.3)
-		and not [Vector3(11.3, 0, 1.4), Vector3(-10.4, 0, -1.6), Vector3(0, 0, 10.5), Vector3(13, 0, 0)].any(func(v: Vector3) -> bool: return _in_wall(v, 0.3)))
 	var cut := _corners_cut(P.way_out)
-	ok("whoever walks or is dragged out, from anywhere in the pit, keeps between the pit's own gateposts and clear of its leaf", cut[0] == 0 and cut[1] > 1000, "%d of %d" % cut)
+	ok("whoever walks out, from anywhere in the pit, keeps between the pit's own gateposts and clear of its leaf", cut[0] == 0 and cut[1] > 1000, "%d of %d" % cut)
 	var straight := _corners_cut(func(g: String, _from: Vector3) -> Array: return [Plan.gate_pos(g), Plan.offstage(g)])
 	ok("one who makes straight for the gate's middle from beside it is caught (fault)", straight[0] > 0, "%d of %d" % straight)
-	# ... and the pieces of a set after one another
-	var jam := [0, 0.0]
-	for st3: String in Plan.STAGES:
-		for n4 in range(3):
-			for way2: String in ["in", "out"]:
-				var set2: Array = Q.stage_spots(st3, n4)
-				var now2 := _together(Q, set2, way2, Q.piece_starts(set2, way2 == "in"))
-				jam = [jam[0] + now2[0], maxf(jam[1], now2[1])]
-	ok("the pieces of a set follow one another clear on the road, in and out, and none is hauled through one that stands", jam[0] == 0 and jam[1] < 0.6,
-		"%d times; past one that stands a corner brushes it by %.2f m at the most" % jam)
-	var close: Array = Q.stage_spots("hunt", 0)
-	var fault := _together(Q, close, "in", range(close.size()).map(func(i: int) -> float: return 2.5 * i))
-	ok("pieces that start 2.5 s apart, in any order and however long they are, are caught (fault)", fault[0] > 0 and fault[1] > 0.6, str(fault))
-	ok("a piece is hauled round by degrees and set down as it stands", haul[2] < 30.0 and haul[3] < 3.0, "%.0f degrees a second at the most, %.0f at the end" % [haul[2], haul[3]])
 	for pc: float in [0.25, 1.0, 2.0]:
 		var in_road: Array = P.gate_road("E") + [Vector3(3.2, 0, 0)]
 		var out_road: Array = P.gate_road("W")
@@ -408,6 +431,217 @@ func _plan_checks() -> void:
 	ok("bars hanging lower than a head in the gateway are caught (fault)", _gate_faults(0.74, [HEAD, 0.6], "enter") == [1, 0] and _gate_faults(3.42, [HEAD], "enter") == [0, 0])
 	ok("bars up while a bout is fought are caught (fault)", _gate_faults(3.42, [], "fight") == [0, 1] and _gate_faults(0.08, [], "fight") == [0, 0])
 	ok("the whole pool came (and the box's guests)", max_crowd == P.seated.size() + P.box_places.size(), "%d of %d" % [max_crowd, P.seated.size() + P.box_places.size()])
+
+
+## what stands by the ways out to the yards, measured off the scene: the screen's edges at either opening, the light pole's footing outside each,
+## the beasts' cages by the E gate. Each a rectangle on the floor: [its middle, yaw, half its length, half its breadth]
+const THINGS := [[Vector2(24.23, 3.2), 0.0, 0.1, 0.08], [Vector2(24.23, -3.2), 0.0, 0.1, 0.08], [Vector2(-24.23, 3.2), 0.0, 0.1, 0.08],
+	[Vector2(-24.23, -3.2), 0.0, 0.1, 0.08], [Vector2(25.87, 3.93), 0.0, 0.4, 0.4], [Vector2(-26.27, -4.33), 0.0, 0.4, 0.4],
+	[Vector2(15.95, 2.2), 0.0, 0.58, 0.3]]
+
+
+## ... a piece as it stands, or on its sledge; and one of the people
+func _rect(s: Dictionary, at: Dictionary) -> Array:
+	var on: float = 1.0 if at["moving"] else 0.0
+	var p: Vector3 = at["pos"]
+	return [Vector2(p.x, p.z), float(at["yaw"]), float(Plan.PIECES[s["kind"]][2]) + 0.25 * on, float(Plan.PIECES[s["kind"]][3]) + 0.1 * on]
+
+
+func _man(p: Vector3) -> Array:
+	return [Vector2(p.x, p.z), 0.0, 0.2, 0.2]
+
+
+## how deep two of them lie in each other (less than nothing: how far from each other, the way that separates them best)
+func _deep(a: Array, b: Array) -> float:
+	var least := INF
+	for r: Array in [a, b]:
+		for ax: Vector2 in [Vector2(cos(r[1]), -sin(r[1])), Vector2(sin(r[1]), cos(r[1]))]:
+			var reach := 0.0
+			for q: Array in [a, b]:
+				reach += absf(Vector2(cos(q[1]), -sin(q[1])).dot(ax)) * float(q[2]) + absf(Vector2(sin(q[1]), cos(q[1])).dot(ax)) * float(q[3])
+			least = minf(least, reach - absf(((b[0] as Vector2) - (a[0] as Vector2)).dot(ax)))
+	return least
+
+
+## a plan whose attendants pay no heed to where the others of the fallen lie, for a fault
+class Heedless extends "res://arena/arena_plan.gd":
+	func _on_others(_d: Dictionary, _p: Vector2) -> float:
+		return 0.0
+
+
+## so many who lie on the sand after the n-th bout: of two the first is a beast; each lies in his own third of the pit, or half of it. SIDE:
+## a beast and a man who fell side by side, as they mostly do
+const SIDE := -2
+func _dead(P: Plan, n: int, many: int) -> Array:
+	if many == SIDE:
+		var mid := Vector2.from_angle(Plan.h01(n, 1, 81) * TAU) * 7.0 * sqrt(Plan.h01(n, 2, 82))
+		return range(2).map(func(k: int) -> Dictionary:
+			var way := mid + Vector2.from_angle((Plan.h01(n, 0, 83) + k) * PI) * (0.5 + 0.4 * Plan.h01(n, k, 84))
+			var half: float = [1.3, 0.8][k]
+			return {"pos": P.hold(Vector3(way.x, 0, way.y), half), "yaw": Plan.h01(n, k, 85) * TAU, "half": half, "wide": [0.65, 0.45][k]})
+	return range(many).map(func(k: int) -> Dictionary:
+		var beast := many == 2 and k == 0
+		var way := Vector2.from_angle((Plan.h01(n, k, 71) + k) * TAU / many) * 8.0 * sqrt(Plan.h01(n, k, 72))
+		var half := 2.1 if beast else 0.9
+		return {"pos": P.hold(Vector3(way.x, 0, way.y), half), "yaw": Plan.h01(n, k, 73) * TAU, "half": half, "wide": 0.85 if beast else 0.6})
+
+
+## a set of a stage's hauled in, or out past so many who lie on the sand: {piece, hand, body: the deepest that one of these goes into anything, over
+## what it stands or lies in from the first or in the end; near: how far what is hauled or dragged comes over the room between a gate's piers
+## and between the pit's own gateposts; shut: how often it is in the leaf of the pit's gate, or one of the hands is there or in the wall or a
+## post; fast, turn: the most that anyone or anything goes and turns in a second; swing: ... and that a piece turns; askew: how far from the
+## way it stands a piece is set down, radians; long: how long the floor is struck}, each with where it was. `spoil`: what is done to the
+## plan's own order, for a fault
+func _hauled(P: Plan, stage: String, n: int, out: bool, dead: int, spoil := Callable()) -> Dictionary:
+	var got := {"piece": [0.0, ""], "hand": [0.0, ""], "body": [0.0, ""], "near": [-INF, ""], "shut": [0.0, ""], "fast": [0.0, ""],
+		"turn": [0.0, ""], "swing": [0.0, ""], "askew": [0.0, ""], "long": [0.0, ""]}
+	var note := func(what: String, much: float, who: String) -> void:
+		if much > float(got[what][0]):
+			got[what] = [much, "%s in %s %d at %.1f s" % [who, stage, n, P.clock]]
+	P.clock = 0.0
+	P.n_bouts = n
+	P.stage_now = []
+	P.fallen = []
+	P._set_stage({"stage": stage}, 0.0)
+	var end := P.busy
+	if out:
+		P.clock = end
+		P.edge = Plan.edge_of(P.stage_now)
+		P.lying = func() -> Array: return _dead(P, n, dead)
+		P._strike_stage(end)
+		P.lying = Callable()
+		end = P.busy
+		note.call("long", end - P.clock, "%d lying" % P.fallen.size())
+	var spots: Array = P.stage_now
+	if spoil.is_valid():
+		spoil.call(P)
+	var stood := {}                  # two of them -> how deep they are in each other where they stand (the one still on its sledge) or lie
+	var there := func(s: Dictionary, moving: bool) -> Array: return _rect(s, {"pos": s["spot"], "yaw": s["yaw"], "moving": moving})
+	for i in spots.size():
+		var set_down := absf(angle_difference((spots[i]["way"]["yaw"] as PackedFloat32Array)[0 if out else -1], spots[i]["yaw"]))
+		note.call("askew", minf(set_down, PI - set_down), "piece%d" % i)
+		for j in spots.size():
+			for key: String in ["piece%d piece%d" % [i, j], "piece%d piece%d" % [j, i]]:
+				stood[key] = maxf(stood.get(key, 0.0), _deep(there.call(spots[i], true), there.call(spots[j], false)))
+	var last := {}
+	var dt := 0.25
+	while P.clock <= end + dt:
+		var all: Array = []          # [who, what, its rectangle, does it move, where, yaw]
+		for i in THINGS.size():
+			all.append(["thing%d" % i, "thing", THINGS[i], false, Vector3.ZERO, 0.0])
+		for i in spots.size():
+			var at: Dictionary = P.piece_at(spots[i])
+			if at["shown"]:
+				all.append(["piece%d" % i, "piece", _rect(spots[i], at), at["moving"], at["pos"], at["yaw"]])
+			for k in (at["hands"] as Array).size():
+				var h: Dictionary = at["hands"][k]
+				all.append(["piece%d.%d" % [i, k], "hand", _man(h["pos"]), true, h["pos"], h["yaw"]])
+		for j in P.fallen.size():
+			var d: Dictionary = P.fallen[j]
+			var at: Dictionary = P.drag_at(d)
+			if not at["gone"]:
+				var p: Vector3 = at["pos"]
+				all.append(["body%d" % j, "body", [Vector2(p.x, p.z), float(at["yaw"]) + PI / 2, d["half"], d["wide"]], P.clock > float(d["t1"]), p, at["yaw"]])
+			for k in (at["hands"] as Array).size():
+				var h: Dictionary = at["hands"][k]
+				all.append(["body%d.%d" % [j, k], "hand", _man(h["pos"]), true, h["pos"], h["yaw"]])
+		for a in all.size():
+			var one: Array = all[a]
+			var at: Vector3 = one[4]
+			if last.has(one[0]):
+				note.call("fast", at.distance_to(last[one[0]][4]) / dt, one[0])
+				note.call("turn", absf(angle_difference(one[5], last[one[0]][5])) / dt, one[0])
+				if one[1] == "piece":
+					note.call("swing", absf(angle_difference(one[5], last[one[0]][5])) / dt, one[0])
+			# (a body starts from where the bout left it, by a post or the leaf or not)
+			if one[1] in ["piece", "body"] and one[3]:
+				var box := _box(at, one[2][1], one[2][2], one[2][3])
+				note.call("near", maxf(_reach(box, PIERS) - PIERS_IN, _reach(box, Vector2(POSTS.x, POSTS.y)) - POSTS.z), one[0])
+				note.call("shut", float(_in_leaf(box, "E" if at.x > 0.0 else "W")), one[0])
+			elif one[1] == "hand":
+				note.call("shut", float(_in_wall(at, 0.3) or _in_leaf(_box(at, 0.0, 0.3, 0.3), "E" if at.x > 0.0 else "W")), one[0])
+			for b in a:
+				var two: Array = all[b]
+				if not (one[3] or two[3]) or String(one[0]).get_slice(".", 0) == String(two[0]).get_slice(".", 0):
+					continue
+				var key := "%s %s" % [one[0], two[0]]
+				var kind := "body" if "body" in [one[1], two[1]] else ("hand" if "hand" in [one[1], two[1]] else "piece")
+				var deep := _deep(one[2], two[2])
+				if deep > 0.0:
+					note.call(kind, deep - float(stood.get(key, 0.0)), key)
+		if last.is_empty() and out:
+			for a in all.size():
+				for b in a:
+					var key := "%s %s" % [all[a][0], all[b][0]]
+					stood[key] = maxf(stood.get(key, 0.0), _deep(all[a][2], all[b][2]))
+		last = {}
+		for one: Array in all:
+			last[one[0]] = one
+		P.clock += dt
+	return got
+
+
+func _haul_checks() -> void:
+	var P := Plan.new()
+	var most := {}                   # lot -> the worst of nine sets
+	var kinds := {}
+	for lot: Array in [["in", false, 0], ["out", true, 0], ["out past a beast and a man", true, 2], ["out past three men", true, 3],
+			["out past six", true, 6], ["out past two who fell side by side", true, SIDE]]:
+		var worst := {}
+		for stage: String in ["hunt", "barricades", "posts"]:
+			for n in range(3):
+				var got := _hauled(P, stage, n, lot[1], lot[2])
+				for s: Dictionary in P.stage_now:
+					kinds[s["kind"]] = true
+				for k: String in got:
+					if not worst.has(k) or float(got[k][0]) > float(worst[k][0]):
+						worst[k] = got[k]
+		most[lot[0]] = worst
+	var worst_of := func(lots: Array, of: Array) -> Array:
+		var all: Array = []
+		for l: String in lots:
+			for k: String in of:
+				all.append([most[l][k][0], "%s, %s" % [l, most[l][k][1]]])
+		all.sort()
+		return all[-1]
+	var clash: Array = worst_of.call(["in", "out"], ["piece", "hand"])
+	ok("a set is hauled in, and out, with no piece and nobody through anything else", clash[0] < 0.05 and kinds.size() == Plan.PIECES.size(),
+		"%d kinds; %.2f m at the most (%s)" % ([kinds.size()] + clash))
+	var brush: Array = worst_of.call(["out past a beast and a man", "out past three men", "out past six"], ["piece", "hand", "body"])
+	ok("... and out past those who lie on the sand, who are dragged off first, with no more than a brush", brush[0] < 0.45,
+		"%.2f m at the most (%s)" % brush)
+	var long: Array = worst_of.call(most.keys(), ["long"])
+	ok("... and nobody has to come twice: the floor is struck in 100 s, however many fell", long[0] < 100.0 and Plan.CARDS.all(func(c: Dictionary) -> bool:
+		return c["a"].size() + c["b"].size() <= Plan.DRAG_PAIRS), "%.0f s at the most (%s)" % long)
+	var beside: Array = worst_of.call(["out past two who fell side by side"], ["piece", "hand", "body"])
+	ok("... nor when two fell side by side: whoever comes for the one does not stand in the other", beside[0] < 0.15, "%.2f m at the most (%s)" % beside)
+	var heedless: float = _hauled(Heedless.new(), "barricades", 3, true, SIDE)["body"][0]
+	ok("... as he does when he pays the others no heed (fault)", heedless > 0.45, "%.2f m" % heedless)
+	var near: Array = worst_of.call(most.keys(), ["near"])
+	ok("... every one of them between a gate's piers and between the pit's own gateposts", near[0] < 0.0, "%.2f m to spare at the least (%s)" % [-near[0], near[1]])
+	ok("a long sledge that turns for its spot on the pit's edge is caught (fault)", _reach(_box(Vector3(11.0, 0, 0), 0.6, 2.85, 1.3), PIERS) > PIERS_IN)
+	var shut: Array = worst_of.call(most.keys(), ["shut"])
+	ok("... none through the leaf of the pit's gate, laid back on the wall, and no hand through that, the wall or a post", shut[0] == 0.0, shut[1] if shut[0] > 0.0 else "")
+	ok("... or stands in it, and a sledge that comes round against the wall there is caught (fault)", _in_leaf(_box(Vector3(9.6, 0, 2.6), 0.6, 1.8, 0.9), "E") and not _in_leaf(_box(Vector3(9.6, 0, -2.6), -0.6, 1.8, 0.9), "E"))
+	ok("a hand in the wall or a post is caught (fault)", _in_wall(Vector3(10.7, 0, 2.4), 0.3) and _in_wall(Vector3(-11.3, 0, -1.6), 0.3) and _in_wall(Vector3(0, 0, -10.6), 0.3)
+		and not [Vector3(11.3, 0, 1.4), Vector3(-10.4, 0, -1.6), Vector3(0, 0, 10.5), Vector3(13, 0, 0)].any(func(v: Vector3) -> bool: return _in_wall(v, 0.3)))
+	var fast: Array = worst_of.call(most.keys(), ["fast"])
+	var turn: Array = worst_of.call(most.keys(), ["turn"])
+	ok("... and nobody and nothing jumps or spins on the way", fast[0] < 2.5 and turn[0] < 5.5,
+		"%.1f m/s at the most (%s), %.1f radians a second (%s)" % (fast + turn))
+	var swing: Array = worst_of.call(most.keys(), ["swing"])
+	var askew: Array = worst_of.call(most.keys(), ["askew"])
+	ok("a piece is hauled round by degrees and set down as it stands", rad_to_deg(swing[0]) < 40.0 and rad_to_deg(askew[0]) < 1.0,
+		"%.0f degrees a second at the most (%s), %.1f at the end" % [rad_to_deg(swing[0]), swing[1], rad_to_deg(askew[0])])
+	var at_once := _hauled(P, "hunt", 0, false, 0, func(p: Plan) -> void:
+		for s: Dictionary in p.stage_now:
+			s["t0"] = 0.0)
+	ok("sledges that all set off at once are caught (fault)", float(at_once["piece"][0]) > 0.5, "%.2f m into each other" % at_once["piece"][0])
+	var no_way := _hauled(P, "posts", 2, true, 2, func(p: Plan) -> void:
+		for s: Dictionary in p.stage_now:
+			s["t1"] = float(s["t1"]) - 15.0)
+	var into := maxf(no_way["body"][0], no_way["hand"][0])
+	ok("... and pieces hauled off before the fallen are out of the way (fault)", into > 0.45, "%.2f m into them" % into)
 
 
 ## is this place inside a piece of the set (its box on the floor)?
@@ -461,7 +695,7 @@ const PIERS_OUT := 2.0            # ... and to their outer ones
 const WALLS := 2.69               # ... and to the corridor's walls
 const POSTS := Vector3(10.78, 11.86, 1.79)   # the pit's own gateposts, in its wall: |x| from and to, |z| to their inner faces
 const POSTS_OUT := 2.13           # ... and to their outer ones
-const ROAD := AABB(Vector3(7.2, 0.15, -1.53), Vector3(12.8, 3.19, 3.06))   # the E gate's road, from the sand to the corridor's end: as wide as between its piers, as high as the tallest set piece
+const ROAD := AABB(Vector3(7.2, 0.15, -1.53), Vector3(12.8, 3.21, 3.06))   # the E gate's road, from the sand to the corridor's end: as wide as between its piers, as high as the tallest set piece on the corridor's paving
 const BARS_SHUT := 0.1            # the bars are down with their points no higher than this over the floor
 const GAP := 0.3                  # ... and leave no gap as wide as this
 const HEAD := 2.0                 # a man's head, helmet and all
@@ -485,15 +719,15 @@ var fight_frames := 0
 var up_in_fight := 0
 
 
-## the plan's set and its hands between a gate's piers now, and how many of them with its bars less than right up
+## the plan's set, its fallen and those who haul them between a gate's piers now, and how many of them with its bars less than right up
 func _passing(P: RefCounted) -> Array:
 	var n := 0
 	var low := 0
-	for s: Dictionary in P.stage_now:
-		var at: Dictionary = P.piece_at(s)
+	for s: Dictionary in P.stage_now + P.fallen:
+		var at: Dictionary = P.piece_at(s) if s.has("kind") else P.drag_at(s)
 		var us: Array = (at["hands"] as Array).map(func(h: Dictionary) -> Vector2: return Vector2((h["pos"] as Vector3).x, 0.3))
-		if bool(at["shown"]) and bool(at["moving"]):
-			us.append(Vector2((at["pos"] as Vector3).x, float(Plan.PIECES[s["kind"]][2])))
+		if at["shown"] and at["moving"] if s.has("kind") else not at["gone"]:
+			us.append(Vector2((at["pos"] as Vector3).x, Plan.PIECES[s["kind"]][2] if s.has("kind") else s["half"]))
 		for u: Vector2 in us:
 			if absf(u.x) + u.y > PIERS.x and absf(u.x) - u.y < PIERS.y:
 				n += 1
@@ -558,86 +792,6 @@ static func _corners_cut(way: Callable) -> Array:
 					d += 0.1
 				out[0] += int(bad)
 				out[1] += 1
-	return out
-
-
-## a set piece hauled in and out again: [how far to a side its sledge reaches between a gate's piers, and between the pit's own gateposts;
-## the fastest it is turned there and on the sand, degrees a second; how far from the way it stands it is set down, degrees; how many times
-## (every 0.2 s) it is in the leaf of the pit's gate; and how many times one of its hands is in the pit's wall, a post or that leaf]
-func _haul(Q: RefCounted, s: Dictionary) -> Array:
-	Q.pace = 1.0
-	s["t0"] = 0.0
-	var pc: Array = Plan.PIECES[s["kind"]]
-	var out := [0.0, 0.0, 0.0, 0.0, 0.0, 0.0]
-	for way: String in ["in", "out"]:
-		s["state"] = way
-		var tt: Array = Q.piece_times(s)
-		var was := INF
-		var set_down := 0.0
-		Q.clock = 0.0
-		for i in range(int((float(tt[0]) + float(tt[1])) / 0.2)):
-			Q.clock += 0.2
-			var at: Dictionary = Q.piece_at(s)
-			for h: Dictionary in at["hands"]:
-				out[5] += float(_in_wall(h["pos"], 0.3) or _in_leaf(_box(h["pos"], 0.0, 0.3, 0.3), String(s["gate"])))
-			if not bool(at["moving"]) or absf((at["pos"] as Vector3).x) > 17.0:
-				was = INF
-				continue
-			# (its runners are 0.25 m longer than it is at either end, its deck 0.1 m wider)
-			var box := _box(at["pos"], at["yaw"], float(pc[2]) + 0.25, float(pc[3]) + 0.1)
-			out[0] = maxf(out[0], _reach(box, PIERS))
-			out[1] = maxf(out[1], _reach(box, Vector2(POSTS.x, POSTS.y)))
-			out[4] += float(_in_leaf(box, String(s["gate"])))
-			if was != INF:
-				out[2] = maxf(out[2], rad_to_deg(absf(wrapf(float(at["yaw"]) - was, -PI, PI))) / 0.2)
-			was = at["yaw"]
-			set_down = was
-		if way == "in":
-			var off := absf(wrapf(set_down - float(s["yaw"]), -PI, PI))
-			out[3] = rad_to_deg(minf(off, PI - off))
-	return out
-
-
-## a set hauled `way`, its pieces started at `starts`, this side of the screen: [how many times (every 0.2 s) two on the move are in one
-## another, how deep one on the move goes into one that stands]
-func _together(Q: RefCounted, spots: Array, way: String, starts: Array) -> Array:
-	Q.pace = 1.0
-	var out := [0, 0.0]
-	var until := 0.0
-	for i in range(spots.size()):
-		spots[i]["state"] = way
-		spots[i]["t0"] = starts[i]
-		until = maxf(until, float(starts[i]) + float(Q.piece_times(spots[i])[0]) + float(Q.piece_times(spots[i])[1]))
-	Q.clock = 0.0
-	while Q.clock < until:
-		Q.clock += 0.2
-		var lies := {}
-		var goes := {}
-		for i in range(spots.size()):
-			var at: Dictionary = Q.piece_at(spots[i])
-			if not bool(at["shown"]) or absf((at["pos"] as Vector3).x) > Plan.SCREEN_R:
-				continue
-			goes[i] = bool(at["moving"])
-			var pc: Array = Plan.PIECES[spots[i]["kind"]]
-			# (on the move it is on its sledge)
-			var half := Vector2(float(pc[2]), float(pc[3])) + (Vector2(0.25, 0.1) if goes[i] else Vector2.ZERO)
-			lies[i] = PackedVector2Array([Vector2(-1, -1), Vector2(1, -1), Vector2(1, 1), Vector2(-1, 1)].map(func(k: Vector2) -> Vector2:
-				var p: Vector3 = at["pos"] + Basis(Vector3.UP, at["yaw"]) * Vector3(half.x * k.x, 0, half.y * k.y)
-				return Vector2(p.x, p.z)))
-		for i: int in lies:
-			for j: int in lies:
-				if j >= i or not (goes[i] or goes[j]):
-					continue
-				for both: PackedVector2Array in Geometry2D.intersect_polygons(lies[i], lies[j]):
-					if goes[i] and goes[j]:
-						out[0] += 1
-						continue
-					var lo := Vector2(INF, INF)
-					var hi := -lo
-					for v: Vector2 in both:
-						lo = lo.min(v)
-						hi = hi.max(v)
-					out[1] = maxf(out[1], minf(hi.x - lo.x, hi.y - lo.y))
 	return out
 
 
@@ -860,11 +1014,11 @@ func _bars_low(g: String) -> float:
 
 
 ## everyone the director has on the move, and every set piece: [what, who, by which gate, the box it takes on the floor (_box), how high
-## its head is, whether the director leads it (in a bout the fight engine does)]
+## its head is (the corridors' paving lies a step higher than the floor), whether the director leads it (in a bout the fight engine does)]
 func _movers(ph: String) -> Array:
 	var out: Array = []
 	var add := func(what: String, who: String, at: Vector3, yaw: float, size: Vector3, led: bool = true) -> void:
-		out.append([what, who, "E" if at.x > 0.0 else "W", _box(at, yaw, size.x, size.y), size.z, led])
+		out.append([what, who, "E" if at.x > 0.0 else "W", _box(at, yaw, size.x, size.y), size.z + float(arena.call("_ground", at.x, at.z)), led])
 	var P := arena.get("plan") as KArenaPlan
 	var bout := ph == "fight" or ph == "after" and P.t <= float(arena.get("SALUTE_S")) * P.pace
 	for fd: Dictionary in arena.get("fighters"):
@@ -873,7 +1027,9 @@ func _movers(ph: String) -> Array:
 			continue
 		var big: Vector3 = (node as KCombatCreature).spec["size"] if node is KCombatCreature else Vector3(0.6, HEAD, 0.6)
 		if bool(fd.get("down", false)):
-			add.call("fallen", fd["kind"], node.global_position, node.rotation.y - PI / 2, Vector3(maxf(big.z, 1.8) * 0.5, big.x * 0.5, minf(big.x, big.y)), not bout)
+			var d: Dictionary = (arena.get("drags") as Array).filter(func(o: Dictionary) -> bool: return is_same(o["node"], node))[0]
+			var now: Dictionary = P.drag_at(d)
+			add.call("fallen", fd["kind"], now["pos"], float(now["yaw"]) - PI / 2, Vector3(d["half"], d["wide"], minf(big.x, big.y)), not bout)
 		else:
 			add.call("fighters in" if ph in ["enter", "fight"] else "fighters out", fd["kind"], node.global_position, 0.0, Vector3(big.z * 0.5, big.x * 0.5, big.y), not bout)
 	var attendants: Dictionary = arena.get("drag_hands")
