@@ -518,6 +518,29 @@ func height_at(x: float, z: float) -> float:
 	return h11 + (1.0 - fx) * (h01 - h11) + (1.0 - fz) * (h10 - h11)
 
 
+## how steeply the drawn triangle at (x, z) rises along x and along z (metres a metre)
+func grade_at(x: float, z: float) -> Vector2:
+	var gx: float = (x + _near_half) / _near_step
+	var gz: float = (z + _near_half) / _near_step
+	if _near_h.is_empty() or gx < 0.0 or gz < 0.0 or gx >= float(_near_nx) or gz >= float(_near_nz):
+		var h: float = height_at(x, z)
+		return Vector2(height_at(x + 1.0, z) - h, height_at(x, z + 1.0) - h)
+	var ix: int = int(gx)
+	var iz: int = int(gz)
+	var k: int = iz * (_near_nx + 1) + ix
+	var h10: float = _near_h[k + 1]
+	var h01: float = _near_h[k + _near_nx + 1]
+	if gx - float(ix) + gz - float(iz) <= 1.0:
+		return Vector2(h10 - _near_h[k], h01 - _near_h[k]) / _near_step
+	var h11: float = _near_h[k + _near_nx + 2]
+	return Vector2(h11 - h01, h11 - h10) / _near_step
+
+
+## is (x, z) on the ground drawn in 4 m cells (beyond it lies the far mountain skirt, in 500 m cells)
+func on_near_ground(x: float, z: float) -> bool:
+	return absf(x) < _near_half and absf(z) < _near_half
+
+
 func build_all(terrain_root: Node3D, water_root: Node3D, flora_root: Node3D, mat_lib: RefCounted, repo_root: String) -> void:
 	_build_near_and_far_terrain(terrain_root, mat_lib)
 	_build_natural_canyon_arch(terrain_root, mat_lib)
@@ -963,12 +986,12 @@ func _spawn_waterfall(water_root: Node3D, fd: Dictionary) -> void:
 
 func make_grass_sampler() -> RefCounted:
 	var smp := SkywatchGrassSampler.new()
-	smp.setup(spurs)
+	smp.setup(self)
 	return smp
 
 
 class SkywatchGrassSampler extends RefCounted:
-	## Thread-safe pure-math terrain & keep-out sampler driving `godot/krator/biome_testbed_grass.gd`
+	## Thread-safe terrain & keep-out sampler (the drawn ground is only read once it is built) driving `godot/krator/biome_testbed_grass.gd`
 	## (`GrassNear`, `GrassMid`, `GrassFar`, `GrassPlume` + `Underfoot` wildflowers/stones/twigs) across Skywatch!
 	const SelfTerrain := preload("res://skywatch/sw_terrain_flora.gd")
 
@@ -983,143 +1006,56 @@ class SkywatchGrassSampler extends RefCounted:
 	var stand_mode: String = "open"
 	var biome_id: String = "oidong"
 	var station_id: String = "valley"
+	## what stands on the ground outside the yards and courts below, each with a metre round it (x, z, width, depth)
+	const BUILT: Array[Rect2] = [
+		Rect2(-114.5, 161.0, 229.0, 9.0),     # the town wall's towers, corners and gates: north
+		Rect2(-114.5, 332.0, 229.0, 10.0),    # south
+		Rect2(-117.5, 161.0, 9.5, 181.0),     # west
+		Rect2(108.0, 161.0, 9.5, 181.0),      # east
+		Rect2(-13.0, 336.0, 26.0, 8.5),       # the caravan gate
+		Rect2(-128.5, 175.5, 18.0, 21.0),     # the town windmill
+		Rect2(127.5, 384.5, 9.0, 11.0),       # the south windmill
+		Rect2(-166.5, 182.5, 8.0, 5.0),       # the west windmill's edge
+		Rect2(4.5, 468.5, 11.0, 11.0),        # the highway watchtower
+		Rect2(-42.5, 340.5, 35.5, 33.0),      # the wayfarers' inn
+		Rect2(35.0, 345.0, 12.5, 29.0),       # the switch corral
+		Rect2(-98.5, 133.5, 21.0, 8.0),       # the cedar camp's north edge
+		Rect2(30.0, 99.0, 16.0, 17.0),        # the stepwell's lower basin
+		Rect2(-33.5, 37.5, 7.0, 7.0),         # the minaret bridges' decks where they leave the mesa: eclipse
+		Rect2(29.5, 36.5, 8.0, 7.0),          # summer solstice
+		Rect2(-60.5, 19.5, 6.0, 7.0),         # winter solstice
+		Rect2(54.5, 20.5, 6.0, 6.0),          # moons
+		Rect2(51.5, -31.5, 6.0, 5.0),         # giant
+		Rect2(-50.5, -40.5, 6.0, 6.0),        # cluster
+		Rect2(12.5, -61.5, 5.0, 4.0),         # pole
+		Rect2(41.5, -16.5, 6.0, 5.0),         # the lunar telescope's terrace
+		Rect2(48.5, 19.5, 6.0, 5.0),          # the cinder telescope's
+	]
+	const KEEP_OUT: float = 1.0e6    # a "water" level over any ground: nothing grows
+	var _ground: RefCounted = null   # the SkywatchTerrainFlora whose ground is drawn
 	var _spurs: Array = []
-	var _h_grid: PackedFloat32Array = PackedFloat32Array()
 	var _w_grid: PackedFloat32Array = PackedFloat32Array()
 
-	func setup(p_spurs: Array) -> void:
-		_spurs = p_spurs.duplicate(true)
-		var total_c: int = GW * GH
-		_h_grid.resize(total_c)
-		_w_grid.resize(total_c)
+	func setup(p_ground: RefCounted) -> void:
+		_ground = p_ground
+		_spurs = (p_ground.get("spurs") as Array).duplicate(true)
+		_w_grid.resize(GW * GH)
 		for j: int in range(GH):
 			var wz: float = GZ0 + float(j) * GSTEP
-			var row: int = j * GW
 			for i: int in range(GW):
 				var wx: float = GX0 + float(i) * GSTEP
-				var gh: float = _h_no_spurs(wx, wz)
-				_h_grid[row + i] = gh
-				_w_grid[row + i] = _eval_water_h_raw(wx, wz, gh)
-
-	func _h_no_spurs(x: float, z: float) -> float:
-		var h: float = SelfTerrain.scale_model_rel_y(x, z)
-		var r0: float = Vector2(x, z).length()
-		var mesa_Blend: float = 1.0 - smoothstep(56.0, 96.0, r0)
-		if mesa_Blend > 0.0:
-			var ang: float = atan2(z, x)
-			var lobe: float = 4.5 * sin(ang * 3.0 + 0.5) + 3.0 * cos(ang * 5.0 - 0.8) + 2.0 * sin(ang * 7.0)
-			var r_eff: float = r0 - lobe
-			var m_h: float = SelfTerrain.MESA_TOP_Y
-			if r_eff > 52.0:
-				var u_m: float = clampf((r_eff - 52.0) / 36.0, 0.0, 1.0)
-				m_h = lerpf(SelfTerrain.MESA_TOP_Y, 4.5, smoothstep(0.0, 1.0, pow(u_m, 0.72)))
-			elif r_eff < 26.0:
-				m_h = SelfTerrain.MESA_TOP_Y + 3.2 * (1.0 - smoothstep(14.0, 26.0, r_eff))
-			if z > 46.0 and absf(x) < 9.5:
-				var cleft_w: float = 1.0 - smoothstep(3.4, 9.5, absf(x))
-				var stair_u: float = clampf((z - 50.0) / 36.0, 0.0, 1.0)
-				var stair_y: float = lerpf(SelfTerrain.MESA_TOP_Y, 4.5, stair_u)
-				m_h = lerpf(m_h, stair_y - 0.25, cleft_w * smoothstep(46.0, 52.0, z))
-			if z > 48.0 and x > -34.5 and x < -7.5:
-				var bw_x: float = smoothstep(-34.5, -31.0, x) * (1.0 - smoothstep(-10.5, -7.5, x))
-				var target_by: float = 4.50
-				if z < 63.0:
-					target_by = lerpf(19.0, 11.4, smoothstep(50.0, 62.5, z))
-				elif z < 78.2:
-					target_by = lerpf(11.4, 4.50, smoothstep(63.0, 77.6, z))
-				m_h = lerpf(m_h, target_by, bw_x * smoothstep(48.0, 52.5, z))
-			if z > 48.0 and x > 7.5 and x < 34.5:
-				var be_x: float = smoothstep(7.5, 10.5, x) * (1.0 - smoothstep(31.0, 34.5, x))
-				var target_ey: float = 4.50
-				if z < 63.0:
-					target_ey = lerpf(19.0, 11.4, smoothstep(50.0, 62.5, z))
-				elif z < 78.2:
-					target_ey = lerpf(11.4, 4.50, smoothstep(63.0, 77.6, z))
-				m_h = lerpf(m_h, target_ey, be_x * smoothstep(48.0, 52.5, z))
-			h = maxf(h, lerpf(h, m_h, mesa_Blend))
-		for sp_v: Variant in _spurs:
-			var sp: Dictionary = sp_v as Dictionary
-			var sxz: Vector2 = sp["xz"] as Vector2
-			var top_y: float = float(sp["top_y"])
-			var rad: float = float(sp["radius"])
-			var ds: float = Vector2(x - sxz.x, z - sxz.y).length()
-			if ds < rad * 2.2:
-				var us: float = clampf((ds - rad * 0.65) / (rad * 1.45), 0.0, 1.0)
-				var sh: float = lerpf(top_y, h, smoothstep(0.0, 1.0, pow(us, 0.78)))
-				h = maxf(h, sh)
-		var fc_w: float = (1.0 - smoothstep(26.0, 48.0, absf(x))) * smoothstep(70.0, 82.0, z) * (1.0 - smoothstep(98.0, 112.0, z))
-		h = lerpf(h, 4.5, fc_w)
-		var town_x: float = 1.0 - smoothstep(108.0, 134.0, absf(x))
-		var town_z: float = smoothstep(154.0, 174.0, z) * (1.0 - smoothstep(328.0, 352.0, z))
-		var town_w: float = town_x * town_z
-		if town_w > 0.0:
-			var bench_y: float = lerpf(2.8, 2.2, clampf((z - 168.0) / 165.0, 0.0, 1.0))
-			h = lerpf(h, bench_y, town_w * 0.94)
-		var farm_x: float = smoothstep(116.0, 130.0, absf(x)) * (1.0 - smoothstep(234.0, 260.0, absf(x)))
-		var farm_z: float = smoothstep(176.0, 194.0, z) * (1.0 - smoothstep(322.0, 344.0, z))
-		var farm_w: float = farm_x * farm_z
-		if farm_w > 0.0:
-			var f_bench_y: float = lerpf(2.65, 2.05, clampf((z - 186.0) / 145.0, 0.0, 1.0))
-			h = lerpf(h, f_bench_y, farm_w * 0.92)
-		var camp_w: float = smoothstep(-116.0, -102.0, x) * (1.0 - smoothstep(-74.0, -60.0, x)) * smoothstep(134.0, 144.0, z) * (1.0 - smoothstep(162.0, 172.0, z))
-		if camp_w > 0.0:
-			h = lerpf(h, 2.95, camp_w * 0.92)
-		var moot_w: float = smoothstep(-196.0, -184.0, x) * (1.0 - smoothstep(-122.0, -112.0, x)) * smoothstep(136.0, 144.0, z) * (1.0 - smoothstep(170.0, 180.0, z))
-		if moot_w > 0.0:
-			h = lerpf(h, 2.50, moot_w * 0.94)
-		var kraal_x: float = 1.0 - smoothstep(38.0, 56.0, absf(x - SelfTerrain.highway_center_x(z)))
-		var kraal_z: float = smoothstep(340.0, 348.0, z) * (1.0 - smoothstep(372.0, 384.0, z))
-		var kraal_w: float = kraal_x * kraal_z
-		if kraal_w > 0.0:
-			h = lerpf(h, 2.20, kraal_w * 0.94)
-		if z > 332.0:
-			var hcx: float = SelfTerrain.highway_center_x(z)
-			var hd: float = absf(x - hcx)
-			var hw_berm: float = 1.0 - smoothstep(7.5, 22.0, hd)
-			if hw_berm > 0.0:
-				var smooth_grade: float = SelfTerrain.scale_model_rel_y(hcx, z) + 0.35
-				var join_u: float = smoothstep(332.0, 368.0, z)
-				var target_hy: float = lerpf(2.2, smooth_grade, join_u)
-				h = lerpf(h, target_hy, hw_berm * 0.88)
-		var rz: float = SelfTerrain.river_center_z(x)
-		var rd: float = absf(z - rz)
-		if rd < 26.0 and x > -460.0 and x < 460.0:
-			var chan_w: float = 1.0 - smoothstep(4.2, 16.5, rd)
-			var bed_y: float = SelfTerrain.river_water_y(x) - 1.35
-			h = lerpf(h, minf(h, bed_y), chan_w)
-		for pd: Array in [[-54.0, 128.0, 14.0, 1.35], [52.0, 134.0, 15.0, 0.85]]:
-			var px: float = float(pd[0])
-			var pz: float = float(pd[1])
-			var pr: float = float(pd[2])
-			var pw_y: float = float(pd[3])
-			var dp: float = Vector2(x - px, z - pz).length()
-			if dp < pr * 1.45:
-				var pu: float = 1.0 - smoothstep(pr * 0.65, pr * 1.35, dp)
-				h = lerpf(h, pw_y - 1.45, pu)
-		return h
-
-	func _sample_h_grid(wx: float, wz: float) -> float:
-		var fx: float = (wx - GX0) * (1.0 / GSTEP)
-		var fz: float = (wz - GZ0) * (1.0 / GSTEP)
-		if fx < 0.0 or fx >= float(GW - 1) or fz < 0.0 or fz >= float(GH - 1):
-			return _h_no_spurs(wx, wz)
-		var ix: int = int(fx)
-		var iz: int = int(fz)
-		var tx: float = fx - float(ix)
-		var tz: float = fz - float(iz)
-		var r0: int = iz * GW + ix
-		var r1: int = r0 + GW
-		var h0: float = _h_grid[r0] + (_h_grid[r0 + 1] - _h_grid[r0]) * tx
-		var h1: float = _h_grid[r1] + (_h_grid[r1 + 1] - _h_grid[r1]) * tx
-		return h0 + (h1 - h0) * tz
+				_w_grid[j * GW + i] = _eval_water_h_raw(wx, wz, terrain_h(wx, wz))
 
 	func terrain_h(wx: float, wz: float) -> float:
-		return _sample_h_grid(wx, wz)
+		return _ground.height_at(wx, wz)
 
 	func _is_excluded_zone(wx: float, wz: float, gh: float) -> bool:
 		# Exclude roads, irrigated crop beds, walled town streets/courts, paved Forecourt/Terraces, South Kraal yard & indoor Mesa halls!
 		if SelfTerrain.road_mask_at(wx, wz) > 0.14 or SelfTerrain.field_mask_at(wx, wz) > 0.16:
 			return true
+		for r: Rect2 in BUILT:
+			if r.has_point(Vector2(wx, wz)):
+				return true
 		# Walled Karavan-Peṭ interior (`x = -110..+110, z = 166..336`)
 		if absf(wx) < 110.5 and wz > 166.0 and wz < 336.5:
 			return true
@@ -1174,10 +1110,10 @@ class SkywatchGrassSampler extends RefCounted:
 		return false
 
 	func _eval_water_h_raw(wx: float, wz: float, gh: float) -> float:
-		if _is_excluded_zone(wx, wz, gh):
-			return gh + 2.0
+		if not _ground.on_near_ground(wx, wz) or _is_excluded_zone(wx, wz, gh):
+			return KEEP_OUT
 		var rz: float = SelfTerrain.river_center_z(wx)
-		if absf(wz - rz) < 13.5 and absf(wx) < 450.0:
+		if absf(wz - rz) < 15.0 and absf(wx) < 450.0:
 			return maxf(SelfTerrain.river_water_y(wx) + 0.12, gh - 20.0)
 		for pd: Array in [[-54.0, 128.0, 15.2, 1.35], [52.0, 134.0, 16.2, 0.85]]:
 			if Vector2(wx - float(pd[0]), wz - float(pd[1])).length() < float(pd[2]):
@@ -1189,24 +1125,14 @@ class SkywatchGrassSampler extends RefCounted:
 		var iz: int = int(roundf((wz - GZ0) * (1.0 / GSTEP)))
 		if ix >= 0 and ix < GW and iz >= 0 and iz < GH:
 			return _w_grid[iz * GW + ix]
-		return _eval_water_h_raw(wx, wz, _h_no_spurs(wx, wz))
+		return _eval_water_h_raw(wx, wz, terrain_h(wx, wz))
 
 	func slope(wx: float, wz: float) -> float:
-		var ix: int = clampi(int((wx - GX0) * (1.0 / GSTEP)), 0, GW - 2)
-		var iz: int = clampi(int((wz - GZ0) * (1.0 / GSTEP)), 0, GH - 2)
-		var idx: int = iz * GW + ix
-		var h0: float = _h_grid[idx]
-		var dx: float = absf(_h_grid[idx + 1] - h0) * (1.0 / GSTEP)
-		var dz: float = absf(_h_grid[idx + GW] - h0) * (1.0 / GSTEP)
-		return sqrt(dx * dx + dz * dz) * 0.34
+		return (_ground.grade_at(wx, wz) as Vector2).length() * 0.34
 
 	func terrain_normal(wx: float, wz: float, _eps: float = 1.5) -> Vector3:
-		var ix: int = clampi(int((wx - GX0) * (1.0 / GSTEP)), 1, GW - 2)
-		var iz: int = clampi(int((wz - GZ0) * (1.0 / GSTEP)), 1, GH - 2)
-		var idx: int = iz * GW + ix
-		var hx: float = _h_grid[idx + 1] - _h_grid[idx - 1]
-		var hz: float = _h_grid[idx + GW] - _h_grid[idx - GW]
-		return Vector3(-hx, 2.0 * GSTEP, -hz).normalized()
+		var g: Vector2 = _ground.grade_at(wx, wz)
+		return Vector3(-g.x, 1.0, -g.y).normalized()
 
 	func shore_moisture(wx: float, wz: float) -> float:
 		var d_riv: float = absf(wz - SelfTerrain.river_center_z(wx))

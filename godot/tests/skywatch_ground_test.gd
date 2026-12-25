@@ -6,8 +6,11 @@ extends SceneTree
 ## cell is the mean of its corners (1,0) and (0,1). Until 2026-12-24 height_at split the cell along the other diagonal and
 ## was up to 7.8 m off at the cliffs. Everything here is read from what the scene's own builder makes: the triangles from
 ## the meshes, the ground one walks on from their colliders. The negative is the old split on the same corners.
+## The 3D grass stands on that ground too: its cells are built as the scene builds them and each tuft's foot is measured.
+## (Until 2026-12-25 it had a ground of its own: 3 m under the drawn one round the town, overhead in the outskirts.)
 const TerrainFlora := preload("res://skywatch/sw_terrain_flora.gd")
 const Celestial := preload("res://skywatch/sw_celestial.gd")
+const Grass := preload("res://krator/biome_testbed_grass.gd")
 const MM := 0.001
 const SNAP := 0.0002               # Godot keeps a collider's corners to 0.1 mm
 
@@ -170,6 +173,42 @@ func _physics_process(_dt: float) -> bool:
 			var hit := space.intersect_ray(ray)
 			stood.add(h, (hit["position"] as Vector3).y if not hit.is_empty() else NAN, x, z)
 	ok("a ray down onto the collider meets the ground at height_at, within 1 mm", stood.over[0] == 0, stood.note())
+
+	# 4. the 3D grass: every tuft of the cells round seven places, one of them past the edge of the 4 m ground
+	var smp: RefCounted = terrain.call("make_grass_sampler")
+	var ctx: Dictionary = Grass._make_ctx(smp)
+	var tufts := Off.new()
+	var past := 0
+	var kept := 0
+	var open := 0
+	for e: Vector2 in [Vector2(80, 120), Vector2(120, -60), Vector2(0, 140), Vector2(-150, 157), Vector2(0, -40), Vector2(-276, 72), Vector2(500, 0)]:
+		for li in 3:
+			var size: float = Grass.L_CELL[li]
+			for cz in range(floori(e.y / size) - 2, floori(e.y / size) + 3):
+				for cx in range(floori(e.x / size) - 2, floori(e.x / size) + 3):
+					var buf: PackedFloat32Array = Grass._build_cell(smp, ctx, li, cx, cz)[Grass.L_NAME[li]]
+					var ox := floorf(float(cx) * size / Grass.BLOCK) * Grass.BLOCK
+					var oz := floorf(float(cz) * size / Grass.BLOCK) * Grass.BLOCK
+					for k in range(0, buf.size(), 16):
+						var x := buf[k + 3] + ox
+						var z := buf[k + 11] + oz
+						if absf(x) >= half or absf(z) >= half:
+							past += 1
+							continue
+						tufts.add(buf[k + 7], float(terrain.call("height_at", x, z)), x, z)
+						open += 1 if TerrainFlora.is_mesa_basement_portal_quad((floorf(x / step) + 0.5) * step, (floorf(z / step) + 0.5) * step) else 0
+						for r: Rect2 in smp.get("BUILT"):
+							kept += 1 if r.grow(-1.5).has_point(Vector2(x, z)) else 0
+	# (a buffer is translated to its 1 km block, so a tuft's place comes back to within 0.1 mm: up to 1 mm of height on a cliff)
+	ok("every tuft of grass stands on the drawn ground, within 5 mm", tufts.n > 50000 and tufts.worst < 0.005, tufts.note())
+	ok("no grass past the ground drawn in 4 m cells, over a portal's open cell, nor through what is built on it", past + open + kept == 0,
+		"%d past it, %d over a portal, %d in the keep-outs" % [past, open, kept])
+	var stale := Off.new()          # the summit dome alone, which the grass's own ground was made from
+	for i in range(0, 72900, 97):
+		var x := -half + (float(i % 270) + 0.5) * step
+		var z := -half + (floorf(i / 270.0) + 0.5) * step
+		stale.add(TerrainFlora.scale_model_rel_y(x, z), float(terrain.call("height_at", x, z)), x, z)
+	ok("NEG the scale model's dome, which the grass stood on, is not that ground", stale.over[2] > stale.n / 2, stale.note())
 	print("%s: %d failed" % ["PASS" if fails == 0 else "FAIL", fails])
 	quit(1 if fails > 0 else 0)
 	return true
