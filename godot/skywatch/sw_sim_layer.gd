@@ -132,8 +132,9 @@ const TEAM_LIFT_MIN := 0.05                # sim minutes the two stand with thei
 ## the porters' dock, where they wait when there is nothing to carry, and how long a cart stands to be unloaded
 const DOCK := "sw_mesa_cliff_vault"
 const DOCK_DOOR := Vector3(-20.0, 4.52, 82.6)
-## outside the dock's door, by the cart bays and out of their way: on the paving of the Hearth Court, 12 cm over the forecourt's stones
-const PORTER_REST_AT := Vector3(-8.4, 4.64, 86.8)
+## outside the dock's door, by the cart bays and out of their way: on the paving of the Hearth Court (12 cm over the forecourt's stones), between
+## the bays and the hearth, well south of the terraces' stair, which comes down to the court at x -8.3, z 87.8
+const PORTER_REST_AT := Vector3(-8.4, 4.64, 95.0)
 const CART_UNLOAD_MIN := 12.0              # a cart not unloaded by then, its drover shifts the rest himself
 ## a caravan comes in of an afternoon, stays the night and is off the next morning (owner, 2026-12-01). Its day's trade
 ## is done in parts through the stay: as many as its several visits a day used to make, so the town is supplied as it was

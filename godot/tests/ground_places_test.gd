@@ -8,7 +8,7 @@ extends SceneTree
 ## (tests/character/ground_sitters_test.gd has the clips themselves on every build of body, and the captives in the cage and the cell.)
 ## In each place there is to be a man and a woman at least, and each place has its negative: the same one there in a chair's clip, which is to be found
 ## at fault. Nor is a group to look copied: who sits still does not sit just as the one beside them, and who does as another there does is at another
-## moment of it.
+## moment of it. And nobody sits in something that stands there: a limb of the tree, a strut, the foot of a stair.
 ##   python tools/harness.py lock --lane auto --stall 60 --desc places -- godot --headless --path godot --script res://tests/ground_places_test.gd
 ## One part or more alone, so that they can run side by side: -- --only=band,skyroost
 ## Needs the characters' pieces (data/characters/pieces/mpfb_male, mpfb_female); without them it fails, for nothing is measured.
@@ -215,6 +215,26 @@ func _in_place(drawn: Array, at: Vector3, ground: Callable) -> String:
 		var y := _top_under(drawn, p + Vector3.UP * 0.95)
 		up = up if is_nan(y) else maxf(up, y - float(ground.call(p)))
 	return "sits in something %.0f cm high" % (up * 100.0) if up > 0.1 else ""
+
+
+## what goes through somebody, from the hips to the crown, by its name; "" when nothing does. (Skywatch draws its masonry in batches, and of a MultiMesh
+## a headless run keeps nothing: so it is asked of the colliders, of which the people too have one each, to be clicked on)
+func _runs_through(fig: KCharFigure) -> String:
+	var sk := fig.skeleton
+	var hips := sk.global_transform * sk.get_bone_global_pose(sk.find_bone("Hips")).origin
+	var head := sk.global_transform * sk.get_bone_global_pose(sk.find_bone("Head")).origin
+	var up := (head - hips).normalized()
+	var trunk := CapsuleShape3D.new()
+	trunk.radius = 0.12
+	trunk.height = hips.distance_to(head) + 0.2              # (the head's bone is at the top of the neck)
+	var q := PhysicsShapeQueryParameters3D.new()
+	q.shape = trunk
+	q.transform = Transform3D(Basis(Quaternion(Vector3.UP, up)), hips + up * trunk.height * 0.5)
+	for hit: Dictionary in fig.get_world_3d().direct_space_state.intersect_shape(q, 16):
+		if not _is_somebody(hit["collider"]):
+			var named := Array(String((hit["collider"] as Node).get_path()).split("/")).filter(func(s: String) -> bool: return s != "Col" and not s.begins_with("@"))
+			return String(named[-1])
+	return ""
 
 
 ## some who sit, measured: how many, men and women, and the range of the lowest of each part, and whoever is not on the ground
@@ -437,7 +457,7 @@ func _skywatch() -> void:
 	sim.call("jump_to_clock", 45.0, 6.0)
 	for i in 20:
 		sim.call("step_minutes", 15.0)
-	var eye := Vector3(-8.4, 4.64 + 1.4, 86.8)               # (over the sim's PORTER_REST_AT)
+	var eye: Vector3 = sim.get("PORTER_REST_AT") + Vector3.UP * 1.4
 	sim.call("_update_embodiment", eye, 0.1, true)
 	for k in SETTLE:
 		sim.call("_update_embodiment", eye, 0.1, false)
@@ -445,6 +465,7 @@ func _skywatch() -> void:
 	var slot: Dictionary = sim.get("_citizen_to_slot")
 	var sat := Sat.new()
 	var up := 0
+	var within := PackedStringArray()
 	var one: KCharFigure = null
 	var over := Callable()
 	for ci: int in (sim.call("_porters") as Array):
@@ -452,6 +473,9 @@ func _skywatch() -> void:
 		if str(c.get("porter_state", "")) != "rest" or str(c["act"]) != "WORK" or bool(c["moving"]) or bool(c["hidden"]) or not slot.has(ci):
 			continue
 		var e: Dictionary = crowd.npcs[int(slot[ci])]
+		var what := _runs_through(e["fig"])
+		if what != "":
+			within.append("%s, %s" % [e["idle_clip"], what])
 		if not String(e["idle_clip"]).begins_with("sit"):
 			up += 1
 			continue
@@ -461,8 +485,11 @@ func _skywatch() -> void:
 		sat.add(one, String(e["idle_clip"]), low, _amiss(low) + _in_place(drawn, one.global_position, over), "a porter")
 	_judge("Skywatch's porters by the dock door", sat, 2)
 	ok("... and others of them stand there", up > 0, str(up))
+	ok("... and nothing runs through any of them, sitting or standing", within.is_empty(), "through %d of them: %s" % [within.size(), "; ".join(within)] if not within.is_empty() else "")
 	if one != null:
 		_negative("one of them", one, over)
+		one.global_position = Vector3(-8.3, 4.64, 86.0)
+		ok("... and at the foot of the terraces' stair they are found to be in it", _runs_through(one) != "", _runs_through(one))
 	sw.queue_free()
 
 
