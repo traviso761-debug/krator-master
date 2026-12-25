@@ -790,6 +790,11 @@ func _on_batch_hook(j: Dictionary) -> void:
 			print("  eval ", e, " -> ", x.execute([load("res://citadel/tools/dbg.gd").new()], self))
 		else:
 			print("  eval ", e, ": ", x.get_error_text())
+	if j.has("use") and zones.has(_fixed_zone):      # somebody does something first: the first thing with this prompt
+		for u: Dictionary in ((zones[_fixed_zone] as Node3D).get("uses") as Array):
+			if str(u["prompt"]) == str(j["use"]):
+				(u["act"] as Callable).call()
+				break
 	if j.has("run"):      # so many seconds go by before the shot
 		for i in int(float(j["run"]) / 0.05):
 			for id: String in zones:

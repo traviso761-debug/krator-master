@@ -758,6 +758,8 @@ static func half_at(kind: String, a: float, y: float) -> float:
 ## A NICHE in the wall's frame: the op as for `opening`, a half round behind it, a hood of cells over that. o: back (the half round), hood (a key or
 ## a list), edge, span, tiers, cells, floor, deep (its reveal), flat (how far it goes straight in before it is round)
 func niche(op: Dictionary, o := {}) -> void:
+	if o.is_empty() and op.get("niche") is Dictionary:
+		o = op["niche"]
 	var od := 0.0
 	for q: Array in op.get("orders", []):
 		od += float(q[1])

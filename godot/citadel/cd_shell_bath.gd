@@ -47,7 +47,7 @@ static func _hall(z: Node3D) -> void:
 	var blind := func(n: int, gap: float, y: float, h: float) -> Array:
 		var out: Array = []
 		for j in n:
-			out.append({"x": (j - (n - 1) * 0.5) * gap, "y": y, "w": 2.5, "h": h, "head": "persian", "n": 12, "shut": true, "orders": [[0.06, -0.04, "trav"], [0.24, 0.07, "haft.s"], [0.06, 0.04, "trav"]], "rev": "pt.wh", "deep": 0.34, "fill": "pt.wh", "fill_d": 0.33, "sill": "trav"})
+			out.append({"x": (j - (n - 1) * 0.5) * gap, "y": y, "w": 2.5, "h": h, "head": "persian", "n": 12, "shut": true, "orders": [[0.06, -0.04, "trav"], [0.24, 0.07, "zel.t"], [0.06, 0.04, "trav"]], "rev": "pt.wh", "deep": 0.34, "fill": "pt.wh", "fill_d": 0.33, "sill": "trav"})
 		return out
 	Shell.block(z, Cd.rect2(FRONT, 111.7, 158.7, 128.9), 0.0, 14.2, HOUSE, {0: blind.call(4, 3.6, 0.9, 4.1), 1: blind.call(4, 3.6, 0.9, 4.1), 2: blind.call(4, 3.6, 3.2, 8.6), 3: [{"x": 0.0, "w": 5.6, "h": 9.7, "head": "persian", "n": 12, "bare": true, "door": true}]},
 		{"from": {0: 7.0, 1: 7.1}, "behind": false, "gold": ""})

@@ -29,8 +29,10 @@ const WALL := 29.6                       # the white wall round it all: its inne
 const BACK := 30.15
 const TALL := 2.5
 const BAY := 2.55                        # half as wide as the Hand's bay,
+const SLAB := 2.10                       # half as wide as the black wall it hangs over, and how high that is
+const HIGH_ := 5.45
 const DEEP := 3.85                       # and how far it goes back
-const SIZE := 3.6                        # the Hand, from the wrist to the tip of the middle finger
+const SIZE := 2.3                        # the Hand, from the wrist to the tip of the middle finger
 const LINE := 0.24                       # half as wide as the stone the meridian lies in
 const SEG := 96
 
@@ -193,7 +195,8 @@ static func _meridian(z: Node3D, k: Cd) -> void:
 	# the mast
 	k.push(Transform3D(Basis.IDENTITY, Vector3(MAST.x, 0, MAST.y)))
 	k.bx(DARK, -0.30, -0.05, -0.30, 0.30, 0.42, 0.30, 0.02, "b")
-	k.lathe("bron", PackedVector2Array([v2(0.11, 0.42), v2(0.10, 0.47), v2(0.052, 0.55), v2(0.036, 0.70), v2(0.026, HIGH - 0.30)]), 16)
+	k.lathe("bron", PackedVector2Array([v2(0.11, 0.42), v2(0.10, 0.47), v2(0.052, 0.55), v2(0.036, 0.70), v2(0.026, HIGH - 0.46)]), 16)
+	k.tube("bron", Cd.bend(PackedVector3Array([Vector3(-0.325, HIGH, 0.0), Vector3(-0.325, HIGH - 0.46, 0.0), Vector3(0.325, HIGH - 0.46, 0.0), Vector3(0.325, HIGH, 0.0)]), 0.30, 8), 0.013, 8, true)
 	var ring := Cd.ring(40, 0.31)
 	for s: float in [-1.0, 1.0]:
 		k.push(Transform3D(Basis(Vector3.RIGHT, (PI * 0.5 if s > 0.0 else -PI * 0.5) - 0.53), Vector3(0, HIGH, 0)))
@@ -239,17 +242,18 @@ static func _round(z: Node3D, k: Cd) -> void:
 	var t := BACK - WALL
 	_straight(k, at.call(-BAY, 0.12), at.call(-BAY, -DEEP - t), at.call(0, -1))
 	_straight(k, at.call(BAY, 0.12), at.call(BAY, -DEEP - t), at.call(0, -1))
-	_straight(k, at.call(-BAY - t, -DEEP), at.call(BAY + t, -DEEP), at.call(0, 0))
+	for s: float in [-1.0, 1.0]:
+		_straight(k, at.call(minf(s * (BAY + t), s * (SLAB - 0.05)), -DEEP - 0.09), at.call(maxf(s * (BAY + t), s * (SLAB - 0.05)), -DEEP - 0.09), at.call(0, 0))
 	k.push(H0)
 	k.flat("grav", Cd.rect2(-BAY, -DEEP, BAY, 0.20), 0.006)
 	k.pop()
 	# outside: needles, out to the edges of the square and a little under the ground beyond
 	var rows: Array = []
-	for e: Array in [[0.0, 0.0], [0.4, 0.0], [0.8, 0.0], [1.0, -0.02], [1.16, -0.55]]:
+	for e: Array in [[0.0, 0.0], [0.4, 0.0], [0.8, 0.0], [1.0, -0.02], [1.10, -0.55]]:
 		var row := PackedVector3Array()
 		for q in SEG + 1:
 			var a := TAU * q / SEG
-			var out := maxf(31.6, 28.3 / maxf(absf(cos(a)), absf(sin(a))))
+			var out := maxf(33.4, 28.3 / maxf(absf(cos(a)), absf(sin(a))))      # (the ground between the places begins where its two-metre cells are clear of the Bowl)
 			var p := pol(a, lerpf(BACK - 0.05, out, float(e[0])))
 			row.append(Vector3(p.x, float(e[1]) - 0.015, p.y))
 		rows.append(row)
@@ -546,7 +550,7 @@ static func _water(z: Node3D, k: Cd) -> void:
 	var T := rad(WATER)
 	var f := Flow.new()
 	k.push(T)
-	Garden.channel(k, PackedVector2Array([v2(WALL + 1.00, 0.92), v2(WALL + 0.35, 0.92), v2(WALL - 0.75, 0.0), v2(25.70, 0.0)]), 0.24, 0.022, {"kb": 0.12, "h": 0.12, "deep": 0.11, "water": 0.055, "key": DARK, "lining": WET})
+	Garden.channel(k, PackedVector2Array([v2(TIPS - 1.02, 0.0), v2(WALL, 0.0), v2(25.70, 0.0)]), 0.24, 0.022, {"kb": 0.12, "h": 0.12, "deep": 0.11, "water": 0.055, "key": DARK, "lining": WET})
 	for i in 13:      # (a bar of bronze every hand's breadth, where one walks over it)
 		k.bx("bron", 26.05 + 0.13 * i, 0.012, -0.15, 26.09 + 0.13 * i, 0.028, 0.15, 0.004, "b")
 	for j in range(1, 8):
@@ -585,7 +589,7 @@ static func _basin(k: Cd, r: float, y: float, a: float, h: float, key: String, h
 	for i in (21 if half else 36):
 		var t := lerpf(a0, a1, i / (20.0 if half else 36.0))
 		o.append(v2(cos(t) * (a - 0.10), sin(t) * (a - 0.10)))
-	k.flat("wa.pool", o, h - 0.075)
+	k.flat("wa.basin", o, h - 0.075)
 	var pts := PackedVector3Array()
 	for i in 9:
 		var t := lerpf(a0, a1, i / 8.0)
@@ -595,83 +599,81 @@ static func _basin(k: Cd, r: float, y: float, a: float, h: float, key: String, h
 	k.pop()
 
 
-## the Hand: a left hand of marble, open, twice a man long; two of its fingers are gone and the end of the thumb. It has been in three pieces and is held by ten iron cramps.
-## A pipe has been let in over the wrist; what it brings runs over the palm and leaves between the thumb and the first finger, as it would from anybody's
+## the Hand: an arm of marble, two men long from the elbow down, that hangs over a black wall from behind as one lets an arm hang over the side of a bed. Two of its fingers are
+## gone and the end of the thumb; it has been in three pieces and is held by ten iron cramps. Water runs down it from the elbow and off the fingers into a basin that is always
+## full. Whoever goes round to see the rest finds a broken stone on top of the wall and a pipe
+const TIPS := WALL + 2.86                # how far out the fingers hang
+static func arm() -> Transform3D:      # in the bay's axes: the hollow of the elbow lies on the wall's front edge, the back of the hand is turned to whoever comes
+	var b := Basis(Vector3.UP, 0.20) * Basis(Vector3.RIGHT, -0.085) * Basis(Vector3(-1, 0, 0), Vector3(0, 0, -1), Vector3(0, -1, 0)).scaled(Vector3.ONE * SIZE)
+	return Transform3D(b, Vector3(0.10, HIGH_, -DEEP) - b * Vector3(0.05, 0.265, -0.965))
+
+
 static func _hand(z: Node3D, k: Cd) -> void:
 	var H0 := look_in(WATER, WALL)
-	var X := Transform3D(Basis.from_scale(Vector3.ONE * SIZE), Vector3(0.12, 0.2125 * SIZE, -DEEP))
+	var X := arm()
+	# the wall: black stone in great blocks, honed, one upon the other
 	k.push(H0)
-	Cast.lay(k, "marm", "hand_marble", X, "marm.r")
+	var y := 0.0
+	for row: Array in [[0.62, [-SLAB, 0.35, SLAB]], [1.52, [-SLAB, -0.75, SLAB]], [1.60, [-SLAB, 0.90, SLAB]], [HIGH_ - 3.74, [-SLAB, SLAB]]]:
+		var h: float = row[0]
+		var e: Array = row[1]
+		for i in e.size() - 1:
+			k.bx("basp", e[i], y - (0.5 if y == 0.0 else 0.0), -DEEP - 1.15, e[i + 1], y + h, -DEEP + (0.05 if y == 0.0 else 0.0), 0.004, "b")
+		y += h
+	k.sol_box(-SLAB, -0.5, -DEEP - 1.15, SLAB, HIGH_, -DEEP + 0.05)
 	Cast.solid(k, "hand_marble", X)
 	for t: Transform3D in Cast.cramps("hand_marble", X):
 		k.push(t)
-		k.bx("fe", -0.21, -0.02, -0.026, 0.21, 0.020, 0.026, 0.006, "b")
+		k.bx("fe", -0.15, -0.02, -0.018, 0.15, 0.014, 0.018, 0.005, "b")
 		for s: float in [-1.0, 1.0]:
-			k.bx("fe", s * 0.215 - 0.034, -0.03, -0.040, s * 0.215 + 0.034, 0.026, 0.040, 0.008, "b")
+			k.bx("fe", s * 0.152 - 0.024, -0.03, -0.029, s * 0.152 + 0.024, 0.019, 0.029, 0.006, "b")
 		k.pop()
-	# the water's way over it: down the middle of the palm to the roots of the fingers, and out over the side of the first
-	var way := PackedVector2Array([v2(-0.045, -0.02), v2(-0.05, 0.10), v2(-0.035, 0.22), v2(0.005, 0.34), v2(0.045, 0.45), v2(0.070, 0.56), v2(0.112, 0.63)])
-	var wide := [0.050, 0.055, 0.062, 0.075, 0.090, 0.080, 0.050]
-	Cast.over(k, "wa.film", "hand_marble", X, 0.006, func(p: Vector3, n: Vector3) -> bool:
-		if n.y < 0.05 or p.y < -0.16:
-			return false
-		for i in way.size() - 1:
-			var a := way[i]
-			var d := way[i + 1] - a
-			var t := clampf((v2(p.x, p.z) - a).dot(d) / d.length_squared(), 0.0, 1.0)
-			if (a + d * t).distance_to(v2(p.x, p.z)) < lerpf(wide[i], wide[i + 1], t) * (1.0 + 0.25 * sin(p.z * 61.0 + p.x * 37.0)):
-				return true
-		return false)
-	k.flat("wa.pool", PackedVector2Array([X_(X, -0.055, 0.50), X_(X, 0.02, 0.47), X_(X, 0.095, 0.49), X_(X, 0.108, 0.60), X_(X, 0.106, 0.74), X_(X, 0.03, 0.80), X_(X, -0.04, 0.70)]), (X * Vector3(0, -0.088, 0)).y)
-	# the pipe
-	k.tube("bron", Cd.bend(PackedVector3Array([Vector3(-0.05, 1.62, -DEEP - 0.1), Vector3(-0.05, 1.62, -DEEP + 0.30), Vector3(-0.05, 1.47, -DEEP + 0.36)]), 0.08, 5), 0.052, 14)
-	k.lathe_z("bron", Vector3(-0.05, 1.62, -DEEP), 0.115, 0.022, 24)
-	# where it lands: a trough of one stone
-	k.push(Transform3D(Basis.IDENTITY, Vector3(0.92, 0.0, -1.62)))
-	k.bx(DARK, -0.40, 0.0, -0.72, 0.40, 0.10, 0.72, 0.01, "b")
-	for s: float in [-1.0, 1.0]:
-		k.bx(DARK, minf(s * 0.40, s * 0.31), 0.08, -0.72, maxf(s * 0.40, s * 0.31), 0.40, 0.72, 0.015, "b")
-		if s < 0.0:
-			k.bx(DARK, -0.33, 0.08, -0.72, 0.33, 0.40, -0.62, 0.015, "b")
-	for s: float in [-1.0, 1.0]:      # (open in front as wide as the channel)
-		k.bx(DARK, minf(s * 0.33, s * 0.12), 0.08, 0.62, maxf(s * 0.33, s * 0.12), 0.40, 0.72, 0.015, "b")
-	k.flat("wa.pool", Cd.rect2(-0.32, -0.63, 0.32, 0.70), 0.30)
-	k.sol_box(-0.40, 0.0, -0.72, 0.40, 0.40, 0.72)
+	# how the water gets there: up the back of the wall, and in where the arm is broken off
+	var b_ := X * Vector3(0.20, 0.585, -1.07)
+	k.tube("bron", Cd.bend(PackedVector3Array([Vector3(b_.x, -0.4, -DEEP - 1.26), Vector3(b_.x, b_.y, -DEEP - 1.26), Vector3(b_.x, b_.y, b_.z + 0.10)]), 0.16, 6), 0.055, 14)
+	for h: float in [0.9, 2.5, 4.1]:
+		k.bx("fe", b_.x - 0.11, h - 0.03, -DEEP - 1.32, b_.x + 0.11, h + 0.03, -DEEP - 1.14, 0.006, "s")
+	k.lathe_z("fe", b_ + Vector3(0, 0, -0.03), 0.11, 0.05, 20)
+	k.pop()
+	Cast.stand(z, "Arm", "hand_marble", H0 * X, {"ways": [
+		[[0.06, -0.10, -1.24, 0.30], [0.02, -0.15, -0.95, 0.24], [-0.03, -0.17, -0.62, 0.21], [-0.08, -0.16, -0.30, 0.20], [-0.09, -0.15, 0.02, 0.21], [-0.05, -0.165, 0.24, 0.22], [0.0, -0.185, 0.42, 0.20], [0.055, -0.170, 0.62, 0.11], [0.087, -0.095, 0.96, 0.12]],
+		[[-0.03, -0.185, 0.42, 0.17], [-0.04, -0.150, 0.72, 0.11], [-0.043, -0.02, 1.0, 0.11]],
+		[[-0.05, -0.165, 0.30, 0.16], [-0.15, -0.165, 0.50, 0.14], [-0.186, -0.110, 0.72, 0.14]],
+		[[-0.08, -0.155, 0.14, 0.12], [-0.23, -0.10, 0.48, 0.10], [-0.256, -0.06, 0.69, 0.10]]]})
+	# where it lands: a round basin of the same black stone, full to the brim, that gives over into the channel
+	var T := rad(WATER)
+	k.push(T)
+	_basin(k, TIPS, 0.0, 0.94, 0.56, "basp", false)
+	k.taper("bron", PackedVector2Array([v2(TIPS - 1.04, -0.10), v2(TIPS - 0.80, -0.14), v2(TIPS - 0.80, 0.14), v2(TIPS - 1.04, 0.10)]), 0.50, PackedVector2Array([v2(TIPS - 1.08, -0.12), v2(TIPS - 0.80, -0.16), v2(TIPS - 0.80, 0.16), v2(TIPS - 1.08, 0.12)]), 0.555, {"bot": true})
 	k.pop()
 	var f := Flow.new()
 	var W := H0 * X
-	var out := (H0.basis * Vector3(1, 0, 0.12)).normalized()
-	for i in 11:
-		var u := i / 10.0
-		var p := W * Vector3(0.122 + 0.006 * sin(i * 2.1), -0.094 - 0.010 * sin(PI * u), lerpf(0.50, 0.66, u))
-		f.arc(p, out * (0.34 + 0.16 * absf(sin(i * 1.7))) + H0.basis.z * 0.05 * sin(i * 2.6), 0.30, 0.010 + 0.006 * absf(sin(i * 1.3)), 0.012, 5, 14)
-	for i in 5:
-		var a := TAU * i / 5.0
-		f.arc(H0 * Vector3(-0.05 + 0.018 * cos(a), 1.46, -DEEP + 0.36 + 0.018 * sin(a)), H0.basis * Vector3(0.02 * cos(a), -0.4, 0.12), (W * Vector3(0, 0.088, 0)).y, 0.020, 0.024, 6, 10, 0.95, 0.06)
-	var lip := H0 * Vector3(0.92, 0.30, -0.93)
-	for i in 5:
-		f.arc(lip + H0.basis.x * (0.045 * (i - 2)), H0.basis.z * 0.55, 0.0, 0.020, 0.030, 5, 8)
-	f.build(z, "HandWater", {"rate": 1.2, "opacity": 0.62, "far": 90.0})
-	Flow.foam(z, H0 * Vector3(0.80, 0.315, -1.75), 0.30)
-	Flow.foam(z, H0 * Vector3(-0.05, X_y(X, 0.094), -DEEP + 0.42), 0.16)
-	z.omni(H0 * Vector3(1.9, 1.5, -1.0), GLOW, 1.7, 6.5, Garden.EVE)
-	k.push(Transform3D(Basis.IDENTITY, Vector3(2.12, 0.0, -0.45)))
+	for q: Array in [[0.087, -0.083, 0.955, 0.013, 3], [-0.043, 0.026, 0.995, 0.014, 3], [-0.186, -0.091, 0.733, 0.008, 2], [-0.256, -0.042, 0.697, 0.007, 1], [0.323, 0.004, 0.578, 0.004, 1]]:      # a thread from every finger there is, and from where there is none
+		var p := W * Vector3(q[0], q[1], q[2])
+		for i in int(q[4]):
+			var a := TAU * i / 3.0 + float(q[0]) * 9.0
+			f.arc(p + Vector3(cos(a), 0, sin(a)) * 0.011, Vector3(cos(a) * 0.02, -0.55, sin(a) * 0.02), 0.485, q[3], float(q[3]) * 0.8, 6, 14, 0.95, 0.05)
+		Flow.foam(z, Vector3(p.x, 0.492, p.z), 0.10 + 9.0 * float(q[3]))
+	var e := PackedVector3Array()
+	for i in 6:
+		e.append(T * Vector3(TIPS - 1.075, 0.565, lerpf(-0.10, 0.10, i / 5.0)))
+	f.sheet(e, T.basis * Vector3(-0.30, 0.0, 0.0), 0.07, {"seg": 6, "dense": 0.85, "air": 0.12, "grain": 1.2})
+	f.build(z, "HandWater", {"rate": 1.2, "opacity": 0.70, "far": 90.0})
+	# by night it is lit from below, by one lamp in a stone and three cups on the basin's rim
+	z.omni(H0 * Vector3(1.30, 0.95, -1.75), GLOW, 2.4, 8.5, Garden.EVE)
+	k.push(H0 * Transform3D(Basis(Vector3.UP, -0.75), Vector3(1.62, 0.0, -1.50)))
 	k.put(_post(k), Transform3D.IDENTITY)
 	k.pop()
-	k.pop()
+	for i in 3:
+		k.put(_cup(k), rad(0.0, 0.0) * Transform3D(Basis.IDENTITY, T * Vector3(TIPS + 0.89 * cos(1.2 + 0.36 * i), 0.56, 0.89 * sin(1.2 + 0.36 * i))))
 	var g: RefCounted = z.grow()      # what grows where it is always wet
-	for q: Array in [[-0.95, -2.9, "ferng", 0.8], [-1.5, -3.3, "fern", 0.42], [1.55, -3.3, "ferng", 0.7], [1.75, -2.6, "fern", 0.36], [0.35, -3.45, "mossh", 1.0], [1.45, -1.9, "mossh", 1.0], [1.5, -1.1, "ferng", 0.55], [-1.9, -2.3, "mossh", 1.1]]:
+	for q: Array in [[-1.25, -3.55, "ferng", 0.75], [-1.85, -3.40, "fern", 0.42], [-2.25, -2.9, "ferng", 0.6], [1.35, -3.6, "ferng", 0.7], [1.95, -3.35, "fern", 0.40], [0.75, -3.62, "mossh", 1.0], [-0.70, -3.62, "mossh", 1.0], [1.05, -2.35, "mossh", 0.9],
+			[-1.10, -2.5, "mossh", 0.9], [2.25, -2.6, "ferng", 0.55]]:
 		g.put(q[2], H0 * Vector3(q[0], 0.0, q[1]), INF, q[3])
-	z.thing({"id": "bowl.hand", "p": H0 * Vector3(0.0, 1.3, -0.6), "kind": "look", "reach": 3.4})
-
-
-static func X_(X: Transform3D, x: float, w: float) -> Vector2:      # a place on the hand, in the bay's axes, seen from above
-	var p := X * Vector3(x, 0, w)
-	return v2(p.x, p.z)
-
-
-static func X_y(X: Transform3D, y: float) -> float:
-	return (X * Vector3(0, y, 0)).y
+	for q: Array in [[0.75, -0.35, "mossh", 0.9], [1.25, -0.55, "mossh", 1.1], [0.95, -0.25, "ferng", 0.42], [-0.75, -0.55, "mossh", 1.0], [-1.35, -0.45, "mossh", 0.8]]:      # and on the wall's head
+		g.put(q[2], H0 * Vector3(q[0], HIGH_ - 0.02, -DEEP + float(q[1])), INF, q[3])
+	z.thing({"id": "bowl.hand", "p": H0 * Vector3(0.0, 1.5, -2.2), "kind": "look", "reach": 3.4})
+	z.thing({"id": "bowl.hand.back", "p": H0 * Vector3(0.4, 1.5, -DEEP - 1.6), "kind": "look", "reach": 3.0})
 
 
 # ------------------------------------------------------------------ the gate

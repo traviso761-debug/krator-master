@@ -133,7 +133,7 @@ static func _curtain(z: Node3D, k: Cd, a: Vector2, b: Vector2) -> void:
 	k.quad("bk.w", V(A + n * 0.16, top - 0.16), V(B + n * 0.16, top - 0.16), V(B + n * 0.16, top + 0.02), V(A + n * 0.16, top + 0.02), Vector3(n.x, 0, n.y))
 	k.quad("bk.plain", V(A - n * 0.62, top - 1.0), V(B - n * 0.62, top - 1.0), V(B - n * 0.62, top + 0.02), V(A - n * 0.62, top + 0.02), Vector3(-n.x, 0, -n.y))
 	k.crest("bk.plain", PackedVector2Array([A - n * 0.24, B - n * 0.24]), top + 0.02, 1.12, 1.0, {"kind": "step", "t": 0.42, "far": 500.0})
-	quad.call("terr", -0.62, -T, top - 1.0)
+	quad.call("terrw", -0.62, -T, top - 1.0)
 	# within: clay and straw, and arch after arch edged in gypsum
 	var inn := a - n * T
 	var g0 := Ground.inner(inn.x - n.x * 1.0, inn.y - n.y * 1.0).x
@@ -219,7 +219,7 @@ static func _bay(k: Cd, tiled: bool) -> String:
 	p.skin(clay, -w * 0.5, w * 0.5, 7.52, 8.0, [])
 	p.quad(clay, Vector3(-w * 0.5, 8.0, 0), Vector3(w * 0.5, 8.0, 0), Vector3(w * 0.5, 8.8, 0), Vector3(-w * 0.5, 8.8, 0), Vector3(0, 0, 1))
 	p.quad(clay, Vector3(-w * 0.5, 8.0, -0.3), Vector3(w * 0.5, 8.0, -0.3), Vector3(w * 0.5, 8.8, -0.3), Vector3(-w * 0.5, 8.8, -0.3), Vector3(0, 0, -1))
-	p.bx("terr", -w * 0.5, 8.78, -0.36, w * 0.5, 8.86, 0.08, 0.01, "ew")
+	p.bx("terrw", -w * 0.5, 8.78, -0.36, w * 0.5, 8.86, 0.08, 0.01, "ew")
 	p.bx("cu.cm", -1.5, 0.0, -0.84, 1.5, 0.44, -0.36, 0.03, "ewb")
 	return nm
 
@@ -284,7 +284,7 @@ static func _tower_part(k: Cd, fig: String, big: bool) -> String:
 	p.lathe_fit("bk.net", PackedVector2Array([v2(5.92, 3.26), v2(5.98, 3.3), v2(5.98, 4.2)]), seg, WIDE["net"])
 	p.lathe("bk.w", PackedVector2Array([v2(5.98, 4.18), v2(6.06, 4.22), v2(6.06, 4.40), v2(5.5, 4.42)]), seg)
 	p.lathe("bk.plain", PackedVector2Array([v2(5.5, 3.3), v2(5.5, 4.42)]), seg, 0.0, TAU, true)
-	p.lathe("terr", PackedVector2Array([v2(5.6, 3.36), v2(0.0, 3.38)]), seg)
+	p.lathe("terrw", PackedVector2Array([v2(5.6, 3.36), v2(0.0, 3.38)]), seg)
 	p.crest("bk.plain", Cd.ring(24, 5.8, Vector2.ZERO), 4.40, 1.3, 0.95, {"kind": "step", "t": 0.36, "closed": true, "far": 0.0})
 	if big:
 		p.push(Transform3D(Basis.IDENTITY, Vector3(0, 3.3, 0)))

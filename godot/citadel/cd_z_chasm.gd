@@ -1,10 +1,10 @@
 extends RefCounted
 ## THE CHASM (2026-12-24). *But oh! that deep romantic chasm which slanted down the green hill athwart a cedarn cover! A savage place! as holy and enchanted
 ## as e'er beneath a waning moon was haunted by woman wailing for her demon-lover.*
-## One image: a red gash with a white voice in it. The sandstone under the citadel lies open here in its beds of red and cream; at the head a stack of the same
-## stone was left standing and carved, every bed of it running on through her face: a woman with her mouth open, whose hair falls thirty metres into the pool.
-## By day the river comes out of her mouth. At sunset the Keeper turns it into a pipe, the Chasm falls silent, a house at her feet lights every lamp in the
-## citadel, and what still leaks past the valve runs from her eyes. One light: the noon sun straight down the length of it. Two ways over: a bridge of grass for
+## One image: a red gash with a white voice in it. The sandstone under the citadel lies open here, and at its head a stack of the same rock was left standing and cut into
+## a mourner thirty-four metres high: a hood, a cape, a cloak down to the ground, every bed of the stone running on level through the folds. The cloak is empty. In the hood it is
+## dark; and where there ought to be a body the river comes down. At sunset the Keeper turns it into a pipe, the Chasm falls silent, a house at her feet lights every lamp in the
+## citadel, and in the empty cloak somebody sets down a light. One light: the noon sun straight down the length of it. Two ways over: a bridge of grass for
 ## officers, who swear their oath in the middle of it because it is not firm ground; a bridge of stone for soup. Under the kitchens' windows grow plants that
 ## eat flies. Zone axes: x east, z south, y the world's; the floor falls from -6.6 at the pool to -8.6 at the caves; the green hill is at 1.0, the palace's terrace at 4.5.
 const Cd := preload("res://citadel/cd_kit.gd")
@@ -15,7 +15,10 @@ const Craft := preload("res://citadel/cd_craft.gd")
 const Flow := preload("res://citadel/cd_flow.gd")
 const Garden := preload("res://citadel/cd_garden.gd")
 const Plants := preload("res://citadel/cd_plants.gd")
+const Bowl := preload("res://citadel/cd_z_bowl.gd")
 const WARM := Color(1.0, 0.78, 0.50)
+const COPE := "cu.#8b8475"               # what caps a wall here, and what a post wears
+const WET := "gz.#143e46"
 const EVE := {"role": "eve", "by": 0.0, "nogi": true}
 const X0 := -17.1
 const X1 := 18.2
@@ -23,11 +26,8 @@ const Z0 := -68.0
 const Z1 := 76.0
 const P := Vector2(-3.4, 56.0)           # the pool's middle
 const POOL := -6.6
+const LANDS := Vector2(-3.0, 61.3)       # where the river lands
 const SHELF := -0.9                      # the lamp house's ledge, and the way behind the water
-const HER := Vector3(-3.0, 22.7, 63.3)   # her face's middle, on the plane it stands out from
-const HW := 3.7                          # half as wide as she is
-const DEEP := 3.9
-const BOW := 0.56                        # she is bent forward over the pool: the noon sun comes down across her face instead of into it
 const KITCHEN := -20.0                   # where the kitchens' bridge goes over
 const GRASS := -1.4                      # ... and the officers'
 const TILE := 7.5
@@ -192,6 +192,7 @@ static func floor_y(x: float, z: float) -> float:
 		y = lerpf(POOL - 1.3, maxf(y, POOL + 0.10 + 0.25 * maxf(nb, 0.0)), smoothstep(5.2, 6.9, d + 0.9 * nb))
 		if s < 1.3:
 			y = minf(y, lerpf(w - 0.40, y, smoothstep(0.62, 1.30, s)))
+		y = minf(y, lerpf(POOL - 1.1, y, smoothstep(1.7, 2.9, v2(x, z).distance_to(LANDS))))      # (what the fall has dug)
 	return y
 
 
@@ -444,42 +445,50 @@ static func _river(z: Node3D, k: Cd) -> void:
 		f.sheet(e, Vector3(0, 0.15, -1.1), water(zz - 0.8), {"seg": 6, "dense": 0.8, "air": 0.45, "grain": 1.8})
 		Flow.foam(z, Vector3(q[2], water(zz - 0.9) + 0.03, zz - 0.45), 1.25)
 	f.build(z, "Steps", {"rate": 1.1, "opacity": 0.85, "far": 90.0})
-	# the Roar: out of her mouth by day (what is turned off with the sun hangs from one node)
+	# the Roar: inside the cloak, by day (what is turned off with the sun hangs from one node)
 	var roar := Node3D.new()
 	roar.name = "Roar"
 	z.add_child(roar)
 	var tears := Node3D.new()
 	tears.name = "Weeping"
 	z.add_child(tears)
-	var lip := her(0.0, -1.10 * HW, 0.44 * DEEP)
+	var lip := Vector3(HERX, TOP_ - 0.05, 63.25)      # (over that it is dark: one sees it come out of nothing)
 	var g := Flow.new()
-	var edge := PackedVector3Array()
-	for j in 13:
-		var t := j / 12.0 * 2.0 - 1.0
-		edge.append(lip + Vector3(0.74 * t, 0.16 * t * t, 0.0))
-	g.sheet(edge, Vector3(0, 0.10, -1.75), POOL, {"seg": 30, "dense": 0.95, "air": 0.28, "grain": 1.2})
-	g.sheet(edge, Vector3(0, 0.0, -1.45), POOL, {"seg": 26, "dense": 0.6, "air": 0.6, "grain": 2.1})
+	for q: Array in [[0.0, 0.46, 0.0, -0.62, 0.90, 0.24, 1.2], [0.05, 0.36, 0.03, -0.50, 0.60, 0.55, 2.1], [-0.26, 0.24, -0.20, -0.58, 0.50, 0.50, 1.7], [0.28, 0.20, 0.18, -0.54, 0.50, 0.55, 1.6]]:
+		var edge := PackedVector3Array()
+		for j in 13:
+			var t := j / 12.0 * 2.0 - 1.0
+			edge.append(lip + Vector3(float(q[0]) + float(q[1]) * t, 0.0, 0.10 * t * t + 0.05 * sin(j * 1.7 + float(q[0]) * 9.0)))
+		g.sheet(edge, Vector3(q[2], 0.0, q[3]), POOL, {"seg": 28, "dense": q[4], "air": q[5], "grain": q[6]})
 	var rng := RandomNumberGenerator.new()
 	rng.seed = 9
-	for j in 30:
-		g.arc(edge[rng.randi() % 13], Vector3(rng.randf_range(-0.34, 0.34), rng.randf_range(0.0, 0.5), -rng.randf_range(1.2, 2.2)), POOL, 0.05, rng.randf_range(0.10, 0.26), 5, 18)
+	for j in 26:
+		g.arc(lip + Vector3(rng.randf_range(-0.5, 0.5), 0.0, rng.randf_range(-0.1, 0.2)), Vector3(rng.randf_range(-0.34, 0.34), 0.0, -rng.randf_range(0.30, 0.95)), POOL, 0.035, rng.randf_range(0.07, 0.19), 5, 18)
 	g.build(z, "Fall", {"rate": 1.0, "opacity": 0.92, "far": 900.0, "on": roar})
-	var foot := Vector3(HER.x, POOL, lip.z - 1.7 * sqrt(2.0 * (lip.y - POOL) / 9.81))
-	for q: Array in [[Vector3(0, 0.04, 0), 2.7], [Vector3(-1.2, 0.05, 0.8), 1.7], [Vector3(1.3, 0.05, 0.6), 1.6], [Vector3(0.2, 0.05, -1.7), 1.8]]:
+	var foot := Vector3(LANDS.x, POOL, LANDS.y + 0.45)
+	for q: Array in [[Vector3(0, 0.04, 0), 2.4], [Vector3(-1.1, 0.05, -0.5), 1.6], [Vector3(1.2, 0.05, -0.6), 1.5], [Vector3(0.2, 0.05, -2.0), 1.9]]:
 		Flow.foam(z, foot + (q[0] as Vector3), q[1]).reparent(roar, false)
-	for q: Array in [[Vector3.ZERO, 1.9, {"amount": 240, "wide": 1.1, "spread": 52.0, "size": 1.5, "far": 160.0}], [Vector3(0, 8.0, 0.9), 0.0, {"amount": 120, "wide": 0.9, "spread": 60.0, "size": 1.2, "far": 160.0, "more": 1.2}]]:
+	for q: Array in [[Vector3(0, 0.1, 0), 1.5, {"amount": 420, "wide": 1.0, "spread": 58.0, "size": 0.42, "far": 110.0}], [Vector3(0, 0.3, -0.6), 3.0, {"amount": 260, "wide": 1.3, "spread": 40.0, "size": 0.30, "far": 90.0, "more": 0.6}]]:
 		Flow.spray(z, foot + (q[0] as Vector3), q[1], q[2]).reparent(roar, false)
-	for q: Array in [[Vector3(0, 1.0, -0.6), 3.0, 26, 4.2], [Vector3(0, 6.5, 0.6), 1.4, 14, 3.4]]:
-		Garden.steam(z, foot + (q[0] as Vector3), q[1], {"n": q[2], "size": q[3], "up": 0.55, "a": 0.13}).reparent(roar, false)
-	# by night what leaks past the valve finds its way to her eyes, and falls from her jaw
+	for q: Array in [[Vector3(0, 0.9, -1.0), 2.8, 26, 3.8, 0.12], [Vector3(0, 5.0, 0.3), 0.9, 14, 2.6, 0.10], [Vector3(0, 0.7, -5.0), 3.6, 16, 4.4, 0.06]]:
+		Garden.steam(z, foot + (q[0] as Vector3), q[1], {"n": q[2], "size": q[3], "up": 0.55, "a": q[4]}).reparent(roar, false)
+	# by night the cloak drips for some hours: from the hood, from its two edges
 	var w := Flow.new()
-	for s: float in [-1.0, 1.0]:
-		var jaw := her(-s * 0.47 * HW, -1.40 * HW, 0.24 * DEEP)
-		for j in 5:
-			w.arc(jaw + Vector3(0.05 * j - 0.1, 0.0, 0.0), Vector3(0.02 * s, 0.0, -0.45 - 0.05 * j), POOL, 0.035, 0.08, 5, 20)
-		Flow.foam(z, Vector3(jaw.x, POOL + 0.04, jaw.z - 1.15), 0.8).reparent(tears, false)
-	w.build(z, "Tears", {"rate": 0.9, "opacity": 0.8, "far": 200.0, "on": tears})
+	for q: Array in [[0.0, 25.4, 0.0], [-0.95, 22.0, 0.0], [1.02, 22.3, 0.0], [-0.58, 14.5, 0.1], [0.62, 12.6, 0.1], [-0.98, 9.4, 0.1], [1.42, 6.2, 0.1], [-1.80, 1.6, 0.1]]:
+		var y: float = q[1]
+		var s := -1.0 if float(q[0]) < 0.0 else 1.0
+		var c := _cut(s, y)
+		var from := her(s, c[4], y, c) if y < 25.0 else Vector3(HERX, y + 0.35, c[1] - c[2] + 0.12)
+		w.arc(from + Vector3(0, -0.05, -0.06), Vector3(0, 0, -0.05), POOL, 0.012, 0.018, 4, 16)
+		Flow.foam(z, Vector3(from.x, POOL + 0.03, from.z - 0.2), 0.34).reparent(tears, false)
+	w.build(z, "Tears", {"rate": 0.8, "opacity": 0.55, "far": 120.0, "on": tears})
 	tears.visible = false
+	# ... and where a body ought to be there is a light
+	k.sb(COPE, HERX - 0.21, SHELF, 64.62, HERX + 0.21, SHELF + 0.52, 65.04, 0.03, "b")
+	for q: Array in [[0.0, 0.0], [-0.13, 0.10], [0.12, 0.11]]:
+		k.put(Bowl._cup(k), Transform3D(Basis.IDENTITY, Vector3(HERX + float(q[0]), SHELF + 0.52, 64.78 + float(q[1]))))
+	z.omni(Vector3(HERX, SHELF + 0.95, 64.55), WARM, 2.6, 15.0, {"role": "eve", "by": 0.0, "nogi": true, "shadow": true, "cube": true, "size": 0.04})
+	z.thing({"id": "chasm.light", "p": Vector3(HERX, SHELF + 0.8, 65.0), "kind": "look", "reach": 1.8})
 	var t := [0.0]
 	var house: Node = z.get("host")
 	z.tick(func(dt: float) -> void:
@@ -492,192 +501,276 @@ static func _river(z: Node3D, k: Cd) -> void:
 		tears.visible = dark >= 0.5)
 	for j in 3:
 		k.flat("mist.%d" % (j + 1), Cd.ring(40, 9.5 + 2.0 * j, v2(P.x, P.y - 1.5 * j)), POOL + 0.35 + 0.50 * j)
-	Garden.bow(z, Vector3(HER.x, 2.0, 57.0), Vector3(11.0, 13.0, 9.0), 0.55)
+	Garden.bow(z, Vector3(HERX, 1.0, 57.0), Vector3(10.0, 11.0, 8.0), 0.05)
 	z.thing({"id": "chasm.fall", "p": Vector3(0.9, POOL + 1.6, 49.0), "kind": "look", "reach": 3.0})
 
 
 # ------------------------------------------------------------------ the one who wails
-static func _g(x: float, s: float) -> float:
-	return exp(-(x / s) * (x / s))
+## The rock at the Chasm's head was left standing and has been cut into a mourner, as they stand round the tombs of kings: a cloak down to the ground, a cape, a hood drawn
+## forward over a bowed head. It is thirty-four metres high, and every bed of the red stone runs on level through all its folds, so that by daylight and from far away it is a cliff.
+## There is nobody in it. The hood is dark all the way back; the hands that hold the cloak together do so from inside; and from there down it stands open, and where there
+## ought to be a body the river comes down. Behind, where nobody looks but the masons, it was never finished: there it is still the rock.
+const HERX := -3.0
+## from the water up: [y, half her width, the middle of that oval (z), how far its front stands before that, how far its back behind]
+const HER := [[-7.9, 6.30, 66.6, 5.35, 4.0], [-4.0, 5.92, 66.5, 4.95, 4.0], [0.0, 5.52, 66.4, 4.62, 4.0], [4.0, 5.16, 66.2, 4.40, 4.0], [8.0, 4.90, 65.95, 4.30, 4.0], [12.0, 4.66, 65.65, 4.36, 4.0], [15.0, 4.44, 65.3, 4.42, 4.0],
+	[17.0, 4.24, 64.95, 4.46, 3.9], [18.6, 3.94, 64.55, 4.42, 3.8], [19.6, 3.58, 64.15, 4.30, 3.6], [20.4, 3.18, 63.75, 4.12, 3.4], [21.4, 2.78, 63.15, 3.92, 3.2], [22.6, 2.60, 62.55, 3.98, 3.15], [23.6, 2.57, 62.15, 4.10, 3.1],
+	[24.6, 2.50, 61.85, 4.22, 3.0], [25.4, 2.32, 61.7, 4.18, 2.85], [26.2, 1.98, 61.65, 3.86, 2.55], [27.0, 1.44, 61.75, 3.10, 2.05], [27.6, 0.92, 61.95, 2.05, 1.45], [28.0, 0.46, 62.15, 1.05, 0.80], [28.2, 0.02, 62.3, 0.03, 0.03]]
+## how far it stands open, half: the cloak, the cape (closed), the hood
+const OPEN := [[-7.9, 2.95], [-2.0, 2.52], [2.0, 2.20], [6.0, 1.82], [9.6, 1.34], [12.4, 0.90], [14.2, 0.80], [14.9, 0.60], [15.25, 0.0], [20.45, 0.0], [20.9, 0.42], [21.6, 0.96], [22.6, 1.42], [23.6, 1.60], [24.4, 1.54], [25.1, 1.28],
+	[25.7, 0.88], [26.2, 0.44], [26.5, 0.0], [28.2, 0.0]]
+const WAY := 1.76                        # under this the way behind the water goes through her: the cloak's hem is lifted there
+const WAY0 := 64.12
+const TOP_ := 19.2                       # how high she is hollow
+
+static var _pl: Array = []               # for each side the folds' own measures
+static var _sky := 1.0                   # how much of the sky the last place asked for sees between the folds
 
 
-static func _edge(y: float) -> float:
-	return 0.86 * pow(maxf(1.0 - pow(absf(y + 0.18) / 1.46, 2.7), 0.0), 1.0 / 2.4)
+## between the rows of a table, smoothly and without overshooting
+static func _between(T: Array, y: float, q: int) -> float:
+	var n := T.size()
+	var i := 0
+	while i < n - 2 and y > float(T[i + 1][0]):
+		i += 1
+	var y0: float = T[i][0]
+	var h := float(T[i + 1][0]) - y0
+	var a: float = T[i][q]
+	var b: float = T[i + 1][q]
+	var m := (b - a) / h
+	var m0 := m
+	var m1 := m
+	if i > 0:
+		var p := (a - float(T[i - 1][q])) / (y0 - float(T[i - 1][0]))
+		m0 = 2.0 * p * m / (p + m) if p * m > 1e-9 else 0.0
+	if i < n - 2:
+		var p := (float(T[i + 2][q]) - b) / (float(T[i + 2][0]) - float(T[i + 1][0]))
+		m1 = 2.0 * p * m / (p + m) if p * m > 1e-9 else 0.0
+	var t := clampf((y - y0) / h, 0.0, 1.0)
+	var t2 := t * t
+	var t3 := t2 * t
+	return a * (2.0 * t3 - 3.0 * t2 + 1.0) + m0 * h * (t3 - 2.0 * t2 + t) + b * (3.0 * t2 - 2.0 * t3) + m1 * h * (t3 - t2)
 
 
-## how far her face stands out at (x, y), both in half widths of it: the chin is at -1.62, the hair begins at 1.24
-static func wail(x: float, y: float) -> float:
-	var ax := absf(x)
-	var r := 1.0 - pow(ax / 0.86, 2.4) - pow(absf(y + 0.18) / 1.46, 2.7)
-	if r <= 0.0:
-		return 0.0
-	var h := pow(r, 0.42) * 0.62
-	# the brows: drawn together and up in the middle, as they go when one calls and nobody comes
-	var d := 0.60 - 0.24 * smoothstep(0.05, 0.74, ax) - y
-	h -= 0.135 * smoothstep(-0.01, 0.10, d) * smoothstep(-0.34, 0.08, y) * smoothstep(0.08, 0.22, ax) * (1.0 - smoothstep(0.56, 0.84, ax))
-	h += 0.052 * _g(d + 0.030, 0.055) * smoothstep(0.02, 0.10, ax) * (1.0 - smoothstep(0.60, 0.82, ax))
-	h += 0.034 * _g(ax - 0.060, 0.028) * _g(y - 0.70, 0.12) - 0.018 * _g(y - 0.92 + 0.10 * ax, 0.035) * (1.0 - smoothstep(0.30, 0.55, ax))
-	# the eyes: heavy lids that hang down outward, and under each an open slit
-	var ex := (ax - 0.39) / 0.275
-	var ey := (y - 0.13 + 0.06 * ex) / (0.165 if y > 0.13 - 0.06 * ex else 0.21)
-	h += 0.130 * pow(maxf(1.0 - ex * ex - ey * ey, 0.0), 0.85)
-	var near := 1.0 - smoothstep(0.78, 1.05, absf(ex))
-	var l := y - (0.045 - 0.060 * ex + 0.045 * ex * ex)
-	h += near * (0.018 * _g(l - 0.022, 0.022) - 0.070 * _g(l + 0.030, 0.026) - 0.022 * _g(y - 0.245 + 0.05 * ex * ex + 0.04 * ex, 0.018))
-	# the nose
-	var t := clampf((0.48 - y) / 0.78, 0.0, 1.0)
-	var e := clampf((ax - 0.022 - 0.030 * t) / (0.092 + 0.080 * t), 0.0, 1.0)
-	h += (0.078 + 0.225 * pow(t, 1.1)) * maxf(1.0 - e * e * (3.0 - 2.0 * e) * 0.55 - 0.45 * e, 0.0) * smoothstep(-0.46, -0.31, y + 0.35 * ax * ax) * (1.0 - smoothstep(0.36, 0.64, y))
-	h += 0.036 * _g(ax, 0.085) * _g(y + 0.27, 0.09) + 0.085 * _g(ax - 0.140, 0.058) * _g(y + 0.325, 0.075)
-	# the mouth, and what it does to the rest of the face
-	var m := v2(x / 0.245, (y + 0.86) / 0.315).length()
-	h += 0.095 * _g(m - 1.17, 0.145)
-	h -= 1.2 * (1.0 - smoothstep(0.88, 1.03, m))
-	h -= 0.050 * _g(ax - 0.22 - 0.22 * smoothstep(-0.30, -0.95, y), 0.050) * smoothstep(-1.15, -0.85, y) * (1.0 - smoothstep(-0.36, -0.26, y))
-	h += 0.060 * _g(ax - 0.50, 0.20) * _g(y + 0.14, 0.20) - 0.075 * _g(ax - 0.55, 0.15) * _g(y + 0.74, 0.30)
-	h += 0.085 * _g(ax, 0.20) * _g(y + 1.40, 0.13)
-	# two ways that water has worn down it
-	h -= 0.034 * _g(ax - 0.40 - 0.07 * smoothstep(0.0, -1.0, y), 0.032) * smoothstep(0.03, -0.05, y) * smoothstep(-1.52, -1.38, y)
-	return maxf(h, -0.55)
+## how she is cut at the height y, on the side s: [half width, middle, before, behind, the angle at which the edge of the cloth stands]
+static func _cut(s: float, y: float) -> PackedFloat32Array:
+	var W := _between(HER, y, 1)
+	var r := _between(OPEN, y, 1)
+	if y < 14.5:      # (an edge that long does not hang straight)
+		r += smoothstep(14.5, 8.0, y) * (0.13 * sin(y * 0.83 + s * 1.3) + 0.05 * sin(y * 2.1 + s * 2.0))
+	return PackedFloat32Array([W, _between(HER, y, 2), _between(HER, y, 3), _between(HER, y, 4), asin(clampf(r / maxf(W, 0.02), 0.0, 0.98))])
 
 
-## a place on her: x, y along her face, z out of it
-static func her(x: float, y: float, z: float) -> Vector3:
-	return Transform3D(Basis(Vector3.UP, PI) * Basis(Vector3.RIGHT, BOW), HER) * Vector3(x, y, z)
+## a place on her: s which side (1 east), th the angle from straight before her round to straight behind, y how high
+static func her(s: float, th: float, y: float, c: PackedFloat32Array) -> Vector3:
+	var back := th > PI * 0.5
+	var D := c[3] if back else c[2]
+	var n := v2(sin(th) / maxf(c[0], 0.05), -cos(th) / maxf(D, 0.05)).normalized()
+	return Vector3(HERX + s * (c[0] * sin(th)), y, c[1] - D * cos(th)) + Vector3(s * n.x, 0, n.y) * _cloth(s, th, y, c)
+
+
+## what the cloth does, in metres outward
+static func _cloth(s: float, th: float, y: float, c: PackedFloat32Array) -> float:
+	var ns := _noise()
+	if _pl.is_empty():
+		for q in 2:
+			var rng := RandomNumberGenerator.new()
+			rng.seed = 311 + q * 77
+			var up := PackedFloat32Array()
+			var dn := PackedFloat32Array()
+			var at := PackedFloat32Array()
+			for j in 16:
+				up.append(rng.randf_range(-1.0, 1.0))
+				dn.append(rng.randf_range(0.30, 1.15))
+				at.append(rng.randf_range(6.0, 15.5))
+			_pl.append([up, dn, at])
+	var P: Array = _pl[0 if s > 0.0 else 1]
+	var a := (th - c[4]) / (PI * 0.5 - c[4])      # 0 the edge, 1 her side
+	var x := c[0] * sin(th)
+	var hem := 15.15 + 1.75 * a + 0.28 * sin(a * 8.5 + s) + 0.12 * sin(a * 21.0)      # the cape's lower edge: higher over the arms than in front
+	var cape := smoothstep(hem - 0.05, hem + 0.12, y)
+	var o := 0.0
+	# the cloak: pipes that begin under the cape or lower down, each with its own depth, and go deeper all the way to the ground
+	var q := (a + 0.040 * sin(5.3 * a + s * 1.1) + 0.022 * sin(12.7 * a + 2.0) + 0.035 * ns.get_noise_2d(y * 0.55, s * 40.0) + 0.012 * ns.get_noise_2d(y * 1.7, a * 9.0 + s * 20.0)) * 8.2 + 0.32
+	var i := clampi(roundi(q), 0, 15)
+	var j := clampi(floori(q), 0, 15)
+	var p := pow(absf(cos(PI * q)), 0.72)
+	var full := lerpf(0.42, 0.92, smoothstep(13.0, -6.0, y))
+	var go := lerpf(0.10, 1.0, smoothstep(float(P[2][j]) + 2.5, float(P[2][j]) - 5.0, y))
+	o += (1.0 - cape) * lerpf(0.20 * float(P[0][i]) * smoothstep(16.0, 4.0, y), -full * float(P[1][j]) * go, 1.0 - p)
+	_sky = 1.0 - (1.0 - cape) * smoothstep(0.15, 1.0, 1.0 - p) * clampf(full * float(P[1][j]) * go * 1.25, 0.0, 0.92)
+	# her arms are folded under it: a long rise from the elbow to the breast, from which it all hangs
+	var line := 9.3 + 3.3 * clampf(1.0 - a / 0.80, 0.0, 1.0)
+	o += 0.62 * exp(-pow((y - line) / (1.35 if y > line else 2.4), 2.0)) * smoothstep(-0.10, 0.16, a) * smoothstep(1.10, 0.72, a)
+	# the cape lies over that, thick at its edge, in a few wide folds
+	var w := a * 5.2 + 0.25 * ns.get_noise_2d(y * 0.8, s * 13.0) + 0.6
+	var wq := (1.0 - pow(absf(cos(PI * w)), 0.85)) * smoothstep(0.0, 0.10, a) * smoothstep(20.6, hem + 0.3, y)
+	o += cape * (0.40 + 0.10 * exp(-pow((y - hem - 0.24) / 0.20, 2.0)) - 0.42 * wq)
+	_sky *= 1.0 - 0.60 * cape * wq
+	_sky *= 1.0 - 0.62 * (1.0 - cape) * exp(-maxf(hem - y, 0.0) / 0.55)      # (the cape's own shade)
+	# ... hung in slack rings round the neck
+	var ring := v2(x / 1.30, 20.9 - y).length()
+	var slack := exp(-pow(ring / 3.1, 2.0)) * smoothstep(21.3, 20.5, y)
+	o += 0.24 * cos(TAU * ring / 1.62 + 0.5 * s) * slack
+	_sky *= 1.0 - 0.55 * slack * (0.5 - 0.5 * cos(TAU * ring / 1.62 + 0.5 * s))
+	# the hood: folds that run from under the chin up and back over the head
+	var hood := smoothstep(20.9, 21.9, y) * (1.0 - smoothstep(25.6, 27.2, y))
+	var u := a * 2.7 - 0.24 * (y - 21.0) + 0.1 * s
+	var hq := hood * (1.0 - pow(absf(cos(PI * u)), 0.8)) * smoothstep(0.05, 0.30, a)
+	o -= 0.34 * hq
+	_sky *= 1.0 - 0.60 * hq
+	# every edge is rolled
+	if y < hem - 0.1 or y > 20.5 and y < 26.45:
+		o += 0.15 * exp(-pow(a / 0.050, 2.0)) - 0.07 * exp(-pow((a - 0.115) / 0.035, 2.0))
+	# and then all that weather: the soft beds lie back
+	var at := Vector3(HERX + s * x, y, c[1] - c[2] * cos(th))
+	o -= 0.10 * (0.45 - hard(at)) + 0.14 * ns.get_noise_3d(at.x * 1.4, y * 1.6, at.z * 1.4) + 0.07 * absf(ns.get_noise_3d(at.x * 5.0, y * 2.2, at.z * 5.0 + 40.0))
+	return o
+
+
+## the same from inside: b 0 at the edge .. 1 where it meets the back wall (z), d how thick the cloth is
+static func _lining(s: float, b: float, y: float, c: PackedFloat32Array, z: float, d: float) -> Vector3:
+	var D := maxf(c[2] - d, 0.3)
+	var W := maxf(c[0] - d, 0.3)
+	var end := acos(clampf((c[1] - z) / D, -0.95, 0.999))
+	var th := lerpf(minf(c[4] * c[0] / W, end), end, smoothstep(0.10, 1.0, b))
+	var p := Vector3(HERX + s * W * sin(th), y, c[1] - D * cos(th))
+	p += Vector3(-s * sin(th), 0, cos(th)) * 0.16 * _noise().get_noise_3d(p.x * 1.6, y * 1.6, p.z * 1.6 + 9.0) * smoothstep(0.1, 0.3, b)
+	return her(s, c[4], y, c).lerp(p, smoothstep(0.0, 0.16, b))
 
 
 static func _her(z: Node3D, k: Cd) -> void:
-	k.push(Transform3D(Basis(Vector3.UP, PI) * Basis(Vector3.RIGHT, BOW), HER))
-	var rows: Array = []
-	for r in 131:
-		var y := lerpf(-1.635, 1.26, r / 130.0)
-		var w := maxf(_edge(y), 0.02)
-		var row := PackedVector3Array()
-		for c in 81:
-			var u := c / 80.0 * 2.0 - 1.0
-			var x := w * (0.62 * u + 0.38 * u * u * u)      # (closer together in the middle)
-			row.append(Vector3(x * HW, y * HW, wail(x, y) * DEEP if absf(u) < 0.999 else -0.9))
-		rows.append(row)
-	k.sheet("rockf", rows, false, 1.0)
-	k.lathe_z("blk", Vector3(0, -0.86 * HW, -1.35), 0.95, 0.02, 24)
-	# she was painted once. What the weather has left of it: the lids' blue, the brows, a red mouth; the ways of her tears have been gilt again every spring
+	const M := 124
+	var ys := PackedFloat32Array()      # the rows, closer together toward the crown
+	for r in 196:
+		ys.append(28.2 - 35.9 * pow(1.0 - r / 195.0, 1.22))
+	var lid := [PackedVector3Array(), PackedVector3Array()]
 	for s: float in [-1.0, 1.0]:
-		_paint(k, "pt.nv", 0.022, 22, 7, func(u: float, v: float) -> Vector2:      # the lid's edge, where the lashes were
-			var ex := lerpf(-0.98, 1.0, u)
-			return v2(s * (0.39 + 0.275 * ex), 0.045 - 0.060 * ex + 0.045 * ex * ex + lerpf(-0.034, 0.012, v)))
-		_paint(k, "gz.sy", 0.012, 22, 9, func(u: float, v: float) -> Vector2:      # the lid
-			var ex := lerpf(-0.86, 0.86, u)
-			var lo := 0.045 - 0.060 * ex + 0.045 * ex * ex + 0.030
-			return v2(s * (0.39 + 0.275 * ex), lerpf(lo, maxf(lo, 0.13 - 0.06 * ex + 0.150 * sqrt(1.0 - ex * ex)), v)))
-		_paint(k, "cu.bk", 0.016, 30, 5, func(u: float, v: float) -> Vector2:      # the brow
-			var ax := lerpf(0.07, 0.72, u)
-			return v2(s * ax, 0.645 - 0.24 * smoothstep(0.05, 0.74, ax) + lerpf(-0.036, 0.036, v) * (1.0 - 0.7 * u)))
-		_paint(k, "gilt", 0.010, 40, 5, func(u: float, v: float) -> Vector2:      # the way of the tears
-			var y := lerpf(-0.03, -1.40, u)
-			return v2(s * (0.40 + 0.07 * smoothstep(0.0, -1.0, y) + lerpf(-0.030, 0.030, v) * (0.6 + 0.4 * u)), y))
-	var lips: Array = []
-	for j in 5:
-		var row := PackedVector3Array()
-		for i in 49:
-			var a := TAU * i / 48.0
-			var m := lerpf(0.99, 1.24, j / 4.0)
-			var x := cos(a) * 0.245 * m
-			var y := -0.86 + sin(a) * 0.315 * m
-			row.append(Vector3(x * HW, y * HW, wail(x, y) * DEEP + 0.014))
-		lips.append(row)
-	k.sheet("pt.cr", lips, true, -1.0)
-	k.ball("gilt", Vector3(0, 0.80 * HW, wail(0.0, 0.80) * DEEP + 0.05), 0.24, 20)      # between the brows a boss of gold
-	k.pop()
-	# her hair: parted in the middle, it comes forward over her brow and hangs straight down on both sides of the water into the pool
-	var hair := [[[0.10, 27.35, 63.4], [1.35, 27.65, 61.7], [2.85, 26.75, 60.9], [3.90, 24.6, 60.9], [4.12, 21.6, 61.3], [3.95, 18.2, 61.5], [3.42, 14.6, 61.6], [3.66, 10.6, 61.7], [3.20, 6.6, 61.8], [3.50, 2.4, 61.9], [3.16, -2.0, 62.0], [3.40, -7.5, 62.0]],
-		[[0.10, 28.0, 64.5], [1.9, 28.1, 63.1], [3.70, 26.7, 62.3], [4.70, 24.0, 62.2], [4.92, 20.4, 62.5], [4.65, 16.6, 62.7], [4.85, 12.4, 62.9], [4.45, 8.0, 63.0], [4.72, 3.6, 63.1], [4.50, -1.0, 63.2], [4.75, -7.5, 63.2]],
-		[[0.10, 28.2, 66.0], [2.2, 28.0, 65.0], [4.30, 26.0, 64.4], [5.25, 22.6, 64.3], [5.35, 18.4, 64.5], [5.10, 13.6, 64.4], [5.32, 8.6, 63.9], [5.10, 3.8, 63.5], [5.45, -1.0, 63.3], [5.6, -7.5, 63.2]],
-		[[0.10, 28.0, 67.6], [2.6, 27.4, 67.1], [4.50, 24.8, 66.9], [5.20, 20.0, 66.9], [4.95, 14.0, 67.0], [5.15, 7.0, 67.1], [5.2, 0.6, 67.2]],
-		[[0.10, 27.4, 69.6], [2.9, 26.4, 69.4], [4.45, 22.6, 69.3], [4.85, 15.0, 69.3], [4.70, 7.0, 69.3], [5.0, 0.6, 69.3]],
-		[[0.10, 26.6, 71.8], [2.9, 25.2, 71.8], [4.20, 21.0, 71.8], [4.55, 12.0, 71.8], [4.75, 0.6, 71.8]]]
-	var R := [0.66, 0.74, 0.86, 1.02, 1.10, 1.15]
+		var low: Array = []       # what stands before the way,
+		var cut: Array = []
+		var low_in: Array = []
+		var hi: Array = []        # what is over it,
+		var hi_in: Array = []
+		var low_s: Array = []
+		var hi_s: Array = []
+		var hood: Array = []
+		var black: Array = []
+		var crown: Array = []
+		var heel: Array = []      # and what comes down again behind it
+		for r in ys.size():
+			for part in (2 if r > 0 and ys[r - 1] < WAY and ys[r] >= WAY else 1):      # (at the hem's height both end, to the centimetre)
+				var y := ys[r]
+				var under := y < WAY
+				if part == 0 and r > 0 and ys[r - 1] < WAY and y >= WAY:
+					y = WAY
+					under = true
+				elif part == 1:
+					y = WAY
+				var c := _cut(s, y)
+				var t1 := acos(clampf((c[1] - WAY0) / c[2], -1.0, 1.0)) if under else lerpf(deg_to_rad(124.0), PI, smoothstep(16.0, 21.5, y))
+				var row := PackedVector3Array()
+				var see := PackedFloat32Array()
+				var m := 74 if under else M
+				for i in m + 1:
+					row.append(her(s, lerpf(c[4], t1, float(i) / m), y, c))
+					see.append(_sky)
+				(low_s if under else hi_s).append(see)
+				if under:
+					low.append(row)
+					var inn := PackedVector3Array()
+					for i in 25:
+						inn.append(_lining(s, i / 24.0, y, c, WAY0, 0.62))
+					low_in.append(inn)
+					cut.append(PackedVector3Array([row[m], row[m].lerp(inn[24], 0.5), inn[24]]))
+				else:
+					hi.append(row)
+					if y > 25.8:
+						crown.append(row)
+					if y < TOP_ + 0.12:
+						var inn := PackedVector3Array()
+						for i in 33:
+							inn.append(_lining(s, i / 32.0, y, c, 65.25, 0.62))
+						for i in range(1, 8):
+							inn.append(Vector3(lerpf(inn[32].x, HERX, i / 7.0), y, 65.25 + 0.18 * _noise().get_noise_2d(y * 2.0, i * 3.0)))
+						hi_in.append(inn)
+						if y > TOP_ - 0.12:
+							lid[0 if s < 0.0 else 1] = inn
+					elif y > 20.2:      # and further in there is nothing
+						var gone := PackedVector3Array()
+						var c1 := PackedFloat32Array([maxf(c[0] - 0.40, 0.01), c[1], maxf(c[2] - 0.40, 0.01), maxf(c[3] - 0.40, 0.01), 0.0])
+						var from := 0.0 if c[4] < 0.02 else acos(clampf((c[1] - (c[1] - c[2] * cos(c[4]) + 0.80)) / c1[2], -0.95, 0.999))
+						for i in 25:
+							var th := lerpf(from, PI, i / 24.0)
+							gone.append(Vector3(HERX + s * c1[0] * sin(th), y, c1[1] - (c1[3] if th > PI * 0.5 else c1[2]) * cos(th)))
+						black.append(gone)
+					if y > 20.48 and y < 26.48:
+						var inn := PackedVector3Array()
+						for i in 13:
+							inn.append(_lining(s, i / 12.0, y, c, c[1] - c[2] * cos(c[4]) + 1.05, 0.42))
+						hood.append(inn)
+		for r in 8:
+			var y := lerpf(0.55, WAY + 0.02, r / 7.0)
+			var c := _cut(s, y)
+			var row := PackedVector3Array()
+			for i in 25:
+				row.append(her(s, lerpf(acos(clampf((c[1] - 66.24) / c[2], -1.0, 1.0)), deg_to_rad(124.0), i / 24.0), y, c))
+			heel.append(row)
+		for q: Array in [["rockh", heel, -s], ["void", black, s], ["void", crown, s], ["rockv", low_in, s], ["rockv", hi_in, s], ["rockh", cut, -s], ["rockh", hood, s]]:
+			k.sheet(q[0], q[1], false, q[2])
+		for q: Array in [[low, low_s], [hi, hi_s]]:      # (the stone reads there how deep in a fold it lies)
+			var b = k.buf("rockc")
+			var at: int = b.v.size()
+			k.sheet("rockc", q[0], false, -s)
+			for see: PackedFloat32Array in q[1]:
+				for u in see:
+					b.u[at] = v2(u, 0.0)
+					at += 1
+		# nobody goes through her
+		var c0 := _cut(s, 0.0)
+		var foot := PackedVector3Array()
+		for p: Vector3 in [her(s, c0[4], 0.0, c0), her(s, 0.62, 0.0, c0), her(s, 0.95, 0.0, c0), Vector3(HERX + s * 5.0, 0, WAY0), Vector3(HERX + s * 4.05, 0, WAY0), Vector3(HERX + s * 2.9, 0, 63.0)]:
+			foot.append(Vector3(p.x, -7.6, p.z))
+			foot.append(Vector3(p.x, WAY, p.z))
+		k.sol_hull(foot)
+	var shut := PackedVector2Array()      # what the water comes out of
+	for p: Vector3 in lid[0]:
+		shut.append(v2(p.x + 0.02, p.z))
+	var other: PackedVector3Array = lid[1]
+	for j in range(other.size() - 2, 0, -1):
+		shut.append(v2(other[j].x - 0.02, other[j].z))
+	k.flat("void", shut, TOP_, false)
+	k.prism("wetr", PackedVector2Array([v2(HERX - 4.05, WAY0), v2(HERX + 4.05, WAY0), v2(HERX + 4.95, 65.4), v2(HERX - 4.95, 65.4)]), WAY - 0.02, WAY + 0.34)      # (the lintel over the way)
+	# over the way, and at its south side, the raw rock she stands out of; its top lies as high as her shoulders
+	k.flat("wetr", PackedVector2Array([v2(HERX - 5.0, WAY0), v2(HERX + 5.0, WAY0), v2(HERX + 5.9, 65.6), v2(HERX + 5.4, 68.6), v2(HERX + 4.3, 76.0), v2(HERX - 4.3, 76.0), v2(HERX - 5.4, 68.6), v2(HERX - 5.9, 65.6)]), WAY, false)
 	for s: float in [-1.0, 1.0]:
-		for i in hair.size():
-			var pts := PackedVector3Array()
-			var c: Array = hair[i]
-			for j in c.size() - 1:
-				var q0 := _v(c[maxi(j - 1, 0)], s)
-				var q1 := _v(c[j], s)
-				var q2 := _v(c[j + 1], s)
-				var q3 := _v(c[mini(j + 2, c.size() - 1)], s)
-				var n := maxi(3, roundi(q1.distance_to(q2) / 0.42))
-				for t in n:
-					pts.append(q1.cubic_interpolate(q2, q0, q3, float(t) / n))
-			pts.append(_v(c[-1], s))
-			_strand(k, pts, float(R[i]), i * 2 + (1 if s > 0.0 else 0), s)
-	# the stone she was cut from: it goes on behind her, up to the arches
-	var body: Array = []
-	for r in 34:
-		var y := lerpf(1.75, 27.4, r / 33.0)
-		var hw := lerpf(4.1, 3.7, r / 33.0) * (1.0 if y < 24.0 else sqrt(maxf(0.05, 1.0 - pow((y - 24.0) / 3.8, 2.0))))
-		var zf := lerpf(65.0, 66.2, smoothstep(1.75, 14.0, y)) - 1.9 * smoothstep(19.0, 24.0, y)
+		var side: Array = []
+		for r in 40:
+			var y := lerpf(0.3, 20.7, r / 39.0)
+			var broad := lerpf(4.15, 5.05, smoothstep(1.0, 8.0, y)) * lerpf(1.0, 0.86, smoothstep(12.0, 20.7, y))
+			var narrow := minf(broad, _between(HER, y, 1) * 0.90)
+			var row := PackedVector3Array()
+			for i in 23:
+				var zz := lerpf(67.2, 76.0, i / 22.0)
+				var hw := lerpf(narrow, broad, smoothstep(68.4, 72.0, zz))
+				var p := Vector3(HERX + s * hw, y, zz)
+				row.append(p + Vector3(s, 0, 0) * (0.9 * _noise().get_noise_3d(3.0 * s, y * 0.9, zz * 1.1) - 0.55 * (0.45 - hard(p)) + 0.25 * absf(_noise().get_noise_3d(9.0, y * 2.4, zz * 3.0)) - 1.3 * exp(-(zz - 67.2) * 1.3)))
+			side.append(row)
+		k.sheet("rockh", side, false, -s)
+	var head: Array = []
+	for r in 15:
 		var row := PackedVector3Array()
-		for q: Array in [[-1.0, 76.0], [-1.03, 72.0], [-1.0, 68.6], [-0.86, zf + 0.6], [-0.5, zf], [0.0, zf - 0.1], [0.5, zf], [0.86, zf + 0.6], [1.0, 68.6], [1.03, 72.0], [1.0, 76.0]]:
-			var p := Vector3(HER.x + float(q[0]) * hw, y, q[1])
-			row.append(p + Vector3(p.x - HER.x, 0, 0).normalized() * 0.3 * _noise().get_noise_3d(p.x * 2.0, y * 2.0, p.z * 2.0))
-		body.append(row)
-	k.sheet("rockh", body, false, -1.0)
-	k.flat("rockh", PackedVector2Array([v2(-7.2, 65.4), v2(-5.0, 64.9), v2(-1.0, 64.9), v2(1.2, 65.4), v2(1.2, 76.0), v2(-7.2, 76.0)]), 1.76, false)
-	k.flat("rockh", PackedVector2Array([v2(-4.6, 65.0), v2(-1.4, 65.0), v2(-1.4, 76.0), v2(-4.6, 76.0)]), 27.3)
-	k.sol_box(-7.2, 1.76, 65.2, 1.2, 27.0, 76.0)
-	for s: float in [-1.0, 1.0]:
-		for q: Array in [[3.42, 62.0], [4.68, 63.2]]:
-			k.sol_cyl(Vector3(HER.x + s * float(q[0]), -7.5, q[1]), 0.72, 14.0)
-		k.sol_cyl(Vector3(HER.x + s * 5.35, -7.5, 63.3), 0.8, 14.0)
-	z.grow().put("cedar.s", Vector3(HER.x + 0.3, 27.1, 70.6), 0.6, 0.85)      # something has taken root on her head
-	z.thing({"id": "chasm.face", "p": Vector3(1.0, POOL + 1.6, 44.0), "kind": "look", "reach": 3.0})
-	z.thing({"id": "chasm.face2", "p": Vector3(13.6, 2.2, 45.0), "kind": "look", "reach": 3.0})
-
-
-## a skin of paint on her, `out` metres proud of the stone (her own measures: a half width is 1): f(u, v) -> where on her face, u along it, v up it
-static func _paint(k: Cd, key: String, out: float, nu: int, nv: int, f: Callable) -> void:
-	var rows: Array = []
-	var flip := 1.0
-	for j in nv:
-		var row := PackedVector3Array()
-		for i in nu:
-			var q: Vector2 = f.call(i / float(nu - 1), j / float(nv - 1))
-			row.append(Vector3(q.x * HW, q.y * HW, wail(q.x, q.y) * DEEP + out))
-		rows.append(row)
-	var a: PackedVector3Array = rows[0]
-	var b: PackedVector3Array = rows[nv - 1]
-	var m := nu >> 1
-	if (a[m + 1] - a[m]).cross(b[m] - a[m]).z < 0.0:
-		flip = -1.0
-	k.sheet(key, rows, false, flip)
-
-
-static func _v(q: Array, s: float) -> Vector3:
-	return Vector3(HER.x + s * float(q[0]), q[1], q[2])
-
-
-## a lock of it: r thick, grooved along its length, waving as it falls
-static func _strand(k: Cd, pts: PackedVector3Array, r: float, id: int, s: float) -> void:
-	var m := pts.size()
-	var rows: Array = []
-	for j in m:
-		var t := j / float(m - 1)
-		var d := (pts[mini(j + 1, m - 1)] - pts[maxi(j - 1, 0)]).normalized()
-		var out := Vector3(s * 0.55, 0.0, -1.0).normalized() if pts[j].z < 66.6 else Vector3(s, 0, -0.1).normalized()
-		if pts[j].y > 25.0:
-			out = out.lerp(Vector3.UP, smoothstep(25.0, 27.0, pts[j].y)).normalized()
-		var u := d.cross(out).normalized()
-		out = u.cross(d).normalized()
-		var y := pts[j].y
-		var c := pts[j] + u * 0.13 * sin(y * 0.62 + id * 1.9) + out * 0.12 * sin(y * 0.47 + id * 2.7)
-		var q := r * (0.35 + 0.65 * smoothstep(0.0, 0.10, t)) * (1.0 + 0.16 * sin(y * 0.8 + id * 1.3))
-		var row := PackedVector3Array()
-		for i in 25:
-			var a := TAU * i / 24.0
-			var g := 1.0 + 0.11 * cos(a * 6.0 + y * 0.35 + id) + 0.05 * cos(a * 12.0 - y * 0.2)      # its threads, that wind a little
-			row.append(c + u * cos(a) * q * 1.12 * g + out * sin(a) * q * 0.78 * g)
-		rows.append(row)
-	k.sheet("rockh", rows, true, -1.0)
+		for i in 21:
+			var zz := lerpf(66.0, 76.0, r / 14.0)
+			var hw := lerpf(3.0, 4.75, smoothstep(68.4, 72.0, zz))
+			var x := lerpf(-hw, hw, i / 20.0)
+			row.append(Vector3(HERX + x, 20.15 + 0.75 * _noise().get_noise_2d(x * 1.7, zz * 1.7) - 0.9 * pow(absf(x) / hw, 3.0) - 0.045 * (zz - 66.0), zz))
+		head.append(row)
+	k.sheet("rockh", head, false, -1.0)
+	k.sol_box(HERX - 5.7, WAY, WAY0, HERX + 5.7, 20.0, 76.0)
+	var g: RefCounted = z.grow()      # what lives on her: only where she does not notice it
+	for q: Array in [[-3.9, 20.0, 67.6, "ferng", 0.8], [3.7, 20.0, 67.9, "fern", 0.5], [2.4, 20.2, 69.4, "mossh", 1.2], [-2.6, 20.2, 70.2, "ferng", 0.9], [0.6, 20.2, 72.0, "themeda", 0.9], [3.6, 19.8, 73.4, "ferng", 0.8], [-3.8, 19.8, 74.0, "fern", 0.5]]:
+		g.put(q[3], Vector3(HERX + float(q[0]), q[1], q[2]), INF, q[4])
+	z.thing({"id": "chasm.her", "p": Vector3(1.0, POOL + 1.6, 44.0), "kind": "look", "reach": 3.0})
+	z.thing({"id": "chasm.her2", "p": Vector3(13.6, 2.2, 45.0), "kind": "look", "reach": 3.0})
 
 
 # ------------------------------------------------------------------ the room behind the water
@@ -701,7 +794,7 @@ static func _behind(z: Node3D, k: Cd) -> void:
 	k.sol_box(-3.55, y + 2.05, 66.15, -2.45, 2.0, 66.7)
 	for q: Array in [[1.2, 8.6], [-8.8, -7.2]]:
 		k.sb("poly", q[0], y - 0.6, 66.2, q[1], 1.06, 66.62, 0.0, "b")
-		k.bx("cal", q[0], 1.06, 66.12, q[1], 1.18, 66.7, 0.02, "")
+		k.bx(COPE, q[0], 1.06, 66.12, q[1], 1.18, 66.7, 0.02, "")
 	const H := 1.62      # where its walls end; over them a small dome, polished, all its beds in rings
 	for j in 4:
 		k.on_wall(r[j], r[(j + 1) % 4], v2(-3.0, 68.8), y)
@@ -710,16 +803,16 @@ static func _behind(z: Node3D, k: Cd) -> void:
 		if j == 0:
 			var o2 := door.duplicate(true)
 			o2["s"] = L * 0.5
-			o2["orders"] = [[0.12, 0.04, "gilt.2"]]
+			o2["orders"] = [[0.12, 0.03, "rockp"]]
 			o2["deep"] = 0.0
 			ops.append(Cd.hole(o2))
 			k.opening(o2)
 		else:
 			for s: float in ([L * 0.5 - 1.5, L * 0.5 + 1.5] if j == 2 else [L * 0.5]):
-				var op := {"s": s, "y": 1.02, "w": 0.52, "h": 0.74, "head": "persian", "n": 8, "orders": [[0.05, 0.02, "gilt.2"]], "niche": {"back": "rockp", "hood": "rockp", "deep": 0.26, "floor": "rockp"}}
+				var op := {"s": s, "y": 1.02, "w": 0.52, "h": 0.74, "head": "persian", "n": 8, "orders": [[0.04, 0.012, "rockp"]], "niche": {"back": "rockp", "hood": "rockp", "deep": 0.26, "floor": "rockp"}}
 				ops.append(Cd.hole(op))
 				k.niche(op)
-				k.put(Parts.butter_lamps(k, 0.3, 3, 1), Transform3D(Basis.IDENTITY, Vector3(s, 1.03, -0.14)))
+				k.put(Bowl._cup(k), Transform3D(Basis.IDENTITY, Vector3(s, 1.022, -0.10)))
 		k.skin("rockp", 0.0, L, 0.0, H, ops)
 		k.pop()
 	k.sol_box(-6.3, y, 66.7, -5.9, 2.0, 71.0)
@@ -738,14 +831,14 @@ static func _behind(z: Node3D, k: Cd) -> void:
 			row.append(Vector3(-3.0 + c * rd, y + H + sin(t * PI * 0.5) * 0.98, 68.8 + s * rd))
 		dome.append(row)
 	k.sheet("rockp", dome, true, 1.0)
-	# two seats that look at each other, a board between them; what is said here is heard by nobody at all
-	k.put(Parts.rug(k, "rg.andes", 2.2, 2.9, "vt.cr", "br.gold"), Transform3D(Basis(Vector3.UP, PI * 0.5), Vector3(-3.0, y + 0.004, 68.9)))
-	z.prop("xanadu_court_nard_table", Vector3(-3.0, y + 0.01, 68.9), 0.0)
+	# a felt, two flat cushions that look at each other, one lamp between them; what is said here is heard by nobody at all
+	k.put(Parts.rug(k, "wo.#3b2a22", 3.3, 2.0, "wo.#241914", ""), Transform3D(Basis.IDENTITY, Vector3(-3.0, y + 0.004, 68.9)))
 	for s: float in [-1.0, 1.0]:
-		for j in 3:
-			k.put(Parts.cushion(k, ["vt.cr", "vt.nv", "vt.oc"][j], 0.62, 0.62, 0.16, "br.gold"), Transform3D(Basis(Vector3.UP, 0.12 * j), Vector3(-3.0 + s * 1.62, y + 0.02 + 0.15 * j, 68.9)))
-	k.put(Parts.star_lamp(k, 0.24, 0.55, "g.amber", "gilt"), Transform3D(Basis.IDENTITY, Vector3(-3.0, y + H + 0.95, 68.8)))
-	z.omni(Vector3(-3.0, 1.0, 68.8), WARM, 1.5, 7.0, {"shadow": true, "cube": true, "size": 0.05, "nogi": true})
+		for j in 2:
+			k.put(Parts.cushion(k, ["wo.#4a3a2e", "wo.#2c211b"][j], 0.66, 0.66, 0.11, "wo.#1d1512"), Transform3D(Basis(Vector3.UP, 0.10 * j - 0.04 * s), Vector3(-3.0 + s * 1.12, y + 0.02 + 0.105 * j, 68.9)))
+	k.sb("rockd", -3.24, y, 68.72, -2.76, y + 0.30, 69.08, 0.02, "b")
+	k.put(Bowl._cup(k), Transform3D(Basis.from_scale(Vector3.ONE * 1.5), Vector3(-3.0, y + 0.30, 68.90)))
+	z.omni(Vector3(-3.0, y + 0.62, 68.90), WARM, 1.15, 7.0, {"shadow": true, "cube": true, "size": 0.04, "nogi": true, "flick": true})
 	z.probe(Vector3(-3.0, 0.4, 68.8), Vector3(6.4, 3.4, 4.8), {"interior": true, "box": true, "ambc": Color(0.9, 0.55, 0.36), "ambe": 0.22, "off": Vector3(0, 0.2, 0)})
 	k.put(Parts.stand_lamp(k, 0.5, "g.oil", "bron"), Transform3D(Basis.IDENTITY, Vector3(5.6, SHELF, 65.4)))
 	z.omni(Vector3(5.6, 0.0, 65.3), WARM, 0.9, 6.0, {"nogi": true})
@@ -757,29 +850,29 @@ static func _second(z: Node3D, k: Cd) -> void:
 	var zz := 73.5      # (world 239.5)
 	var line := PackedVector2Array([v2(-67.4, zz), v2(-40.0, zz), v2(-6.6, zz)])
 	var ys := [19.45, 19.30, 19.12]
-	for q: Array in [[0.46, 0.62, "cal"], [-0.62, -0.46, "cal"]]:
+	for q: Array in [[0.46, 0.62], [-0.62, -0.46]]:
 		for j in 2:
 			var a := Vector3(line[j].x, ys[j], zz)
 			var b := Vector3(line[j + 1].x, ys[j + 1], zz)
 			var o0 := Vector3(0, 0.24, q[0])
 			var o1 := Vector3(0, 0.24, q[1])
-			k.quad("cal", a + o0, b + o0, b + o1, a + o1, Vector3.UP)
+			k.quad(COPE, a + o0, b + o0, b + o1, a + o1, Vector3.UP)
 	for s: float in [-1.0, 1.0]:
 		for j in 2:
 			var a := Vector3(line[j].x, ys[j], zz + s * 0.62)
 			var b := Vector3(line[j + 1].x, ys[j + 1], zz + s * 0.62)
-			k.quad("reda", a + Vector3(0, -0.70, 0), b + Vector3(0, -0.70, 0), b + Vector3(0, 0.24, 0), a + Vector3(0, 0.24, 0), Vector3(0, 0, s))
+			k.quad("bk.plain", a + Vector3(0, -0.70, 0), b + Vector3(0, -0.70, 0), b + Vector3(0, 0.24, 0), a + Vector3(0, 0.24, 0), Vector3(0, 0, s))
 			a.z = zz + s * 0.46
 			b.z = zz + s * 0.46
-			k.quad("tl.tq", a + Vector3(0, -0.40, 0), b + Vector3(0, -0.40, 0), b + Vector3(0, 0.24, 0), a + Vector3(0, 0.24, 0), Vector3(0, 0, -s))
-	k.quad("reda", Vector3(line[0].x, 18.75, zz - 0.62), Vector3(line[2].x, 18.42, zz - 0.62), Vector3(line[2].x, 18.42, zz + 0.62), Vector3(line[0].x, 18.75, zz + 0.62), Vector3.DOWN)
+			k.quad(WET, a + Vector3(0, -0.40, 0), b + Vector3(0, -0.40, 0), b + Vector3(0, 0.24, 0), a + Vector3(0, 0.24, 0), Vector3(0, 0, -s))
+	k.quad("bk.plain", Vector3(line[0].x, 18.75, zz - 0.62), Vector3(line[2].x, 18.42, zz - 0.62), Vector3(line[2].x, 18.42, zz + 0.62), Vector3(line[0].x, 18.75, zz + 0.62), Vector3.DOWN)
 	Flow.ribbon(k, "wa.brook", line, 0.92, ys)
 	var pier := 205.0
 	while pier > 13.0:
 		if pier < 76.0:
 			var x := pier - 80.0
 			for j in 3:
-				k.bx("cal", x - 0.55 + 0.06 * j, 18.40 - 0.45 * (j + 1), zz - 0.66 + 0.42 * j, x + 0.55 - 0.06 * j, 18.44 - 0.45 * j, 74.5, 0.02, "s")
+				k.bx(COPE, x - 0.55 + 0.06 * j, 18.40 - 0.45 * (j + 1), zz - 0.66 + 0.42 * j, x + 0.55 - 0.06 * j, 18.44 - 0.45 * j, 74.5, 0.02, "s")
 		pier -= 192.0 / 23.0
 
 
@@ -789,14 +882,14 @@ static func _lamphouse(z: Node3D, k: Cd) -> void:
 	var y := SHELF
 	# the ledge under the hill: what holds the hill back, what one stands on, a rope along the edge
 	k.sb("poly", 8.45, y - 0.5, 47.25, 8.85, 1.06, 66.3, 0.0, "b")
-	k.bx("cal", 8.38, 1.06, 47.25, 8.95, 1.18, 66.3, 0.02, "")
+	k.bx(COPE, 8.38, 1.06, 47.25, 8.95, 1.18, 66.3, 0.02, "")
 	for q: Array in [[4.75, 47.1, 53.4], [4.9, 53.4, 59.4], [4.1, 59.4, 61.4], [2.5, 61.4, 63.95]]:
 		k.sol_box(q[0], y - 6.5, q[1], 8.6, y + 0.012, q[2])
-	# a round house of fitted stone standing in the pool, a gallery round it on brackets, a lantern of eight colours on its head: the first of all the lamps to be lit
+	# a round house of fitted stone standing in the pool, a gallery round it on brackets, a lantern under a cap of lead on its head: the first of all the lamps to be lit
 	k.lathe_at("poly", c, PackedVector2Array([v2(HR + 0.72, POOL - 1.2), v2(HR + 0.52, POOL + 1.6), v2(HR + 0.16, y - 0.9), v2(HR + 0.05, y - 0.02), v2(HR + 0.02, y + 1.1)]), 48)
-	k.lathe_at("reda", c, PackedVector2Array([v2(HR, y + 1.1), v2(HR - 0.03, y + 3.1)]), 48)
-	k.lathe_at("gz.tq", c, PackedVector2Array([v2(HR + 0.02, y + 1.06), v2(HR + 0.06, y + 1.08), v2(HR + 0.06, y + 1.22), v2(HR, y + 1.24)]), 48)
-	k.lathe_at("cal", c, PackedVector2Array([v2(HR - 0.03, y + 3.05), v2(HR + 0.24, y + 3.14), v2(HR + 0.24, y + 3.32), v2(HR - 0.2, y + 3.44), v2(1.2, y + 3.48)]), 48)
+	k.lathe_at("tuffa", c, PackedVector2Array([v2(HR, y + 1.1), v2(HR - 0.03, y + 3.1)]), 48)
+	k.lathe_at(COPE, c, PackedVector2Array([v2(HR + 0.02, y + 1.06), v2(HR + 0.06, y + 1.08), v2(HR + 0.06, y + 1.22), v2(HR, y + 1.24)]), 48)
+	k.lathe_at(COPE, c, PackedVector2Array([v2(HR - 0.03, y + 3.05), v2(HR + 0.24, y + 3.14), v2(HR + 0.24, y + 3.32), v2(HR - 0.2, y + 3.44), v2(1.2, y + 3.48)]), 48)
 	k.sol_cyl(Vector3(c.x, y - 6.0, c.y), HR + 0.04, 9.4)
 	for j in 24:      # beam ends under its cornice
 		var a := TAU * j / 24.0
@@ -805,7 +898,7 @@ static func _lamphouse(z: Node3D, k: Cd) -> void:
 		k.pop()
 	var g0 := deg_to_rad(94.0)
 	var g1 := deg_to_rad(266.0)
-	for q: Array in [["cu.gy", HR, HR + 1.28, y + 0.02], ["cal", HR + 1.28, HR + 1.46, y + 0.05]]:
+	for q: Array in [["cu.gy", HR, HR + 1.28, y + 0.02], [COPE, HR + 1.28, HR + 1.46, y + 0.05]]:
 		var o_ := PackedVector2Array()
 		var i_ := PackedVector2Array()
 		for j in 33:
@@ -815,7 +908,7 @@ static func _lamphouse(z: Node3D, k: Cd) -> void:
 		for j in 32:
 			k.flat(str(q[0]), PackedVector2Array([i_[j], o_[j], o_[j + 1], i_[j + 1]]), q[3])
 	k.push(Transform3D(Basis.IDENTITY, Vector3(c.x, 0, c.y)))
-	k.lathe("cal", PackedVector2Array([v2(HR, y - 0.34), v2(HR + 1.30, y - 0.16), v2(HR + 1.46, y - 0.10), v2(HR + 1.46, y + 0.05)]), 40, g0, g1)
+	k.lathe(COPE, PackedVector2Array([v2(HR, y - 0.34), v2(HR + 1.30, y - 0.16), v2(HR + 1.46, y - 0.10), v2(HR + 1.46, y + 0.05)]), 40, g0, g1)
 	k.pop()
 	for j in 9:
 		var a := lerpf(g0 + 0.08, g1 - 0.08, j / 8.0)
@@ -835,18 +928,19 @@ static func _lamphouse(z: Node3D, k: Cd) -> void:
 	for j in 9:
 		var a := deg_to_rad(lerpf(238.0, 122.0, j / 8.0))
 		edge.append(Vector3(c.x + cos(a) * (HR + 1.37), y + 0.04, c.y + sin(a) * (HR + 1.37)))
-	edge.append_array(PackedVector3Array([Vector3(4.65, y, 59.9), Vector3(4.05, y, 61.1), Vector3(2.9, y, 62.5), Vector3(1.75, y, 63.6), Vector3(1.0, y, 63.98)]))
+	edge.append_array(PackedVector3Array([Vector3(4.65, y, 59.9), Vector3(4.05, y, 61.1), Vector3(2.9, y, 62.5), Vector3(1.75, y, 63.6), Vector3(1.05, y, 64.05)]))
 	_rail(k, edge)
+	_rail(k, PackedVector3Array([Vector3(0.75, y, 64.38), Vector3(-6.75, y, 64.38)]))      # (through her)
 	# its window: the machine behind bars of bronze, warm at night; its door is shut
 	for q: Array in [[PI, 1.5, 1.75], [deg_to_rad(271.0), 1.0, 2.1]]:
 		var a: float = q[0]
 		var w: float = q[1]
 		k.push(Transform3D(Basis(Vector3.UP, PI * 0.5 - a), Vector3(c.x + cos(a) * (HR - 0.10), y, c.y + sin(a) * (HR - 0.10))))
-		var op := {"s": 0.0, "w": w, "h": q[2], "head": "persian", "n": 14, "orders": [[0.10, 0.34, "gilt.2"], [0.20, 0.24, "cal"]], "rev": "cu.bk", "deep": 0.02, "sill": "cal"}
+		var op := {"s": 0.0, "w": w, "h": q[2], "head": "persian", "n": 14, "orders": [[0.08, 0.34, "cu.#55514a"], [0.22, 0.24, COPE]], "rev": "cu.bk", "deep": 0.02, "sill": COPE}
 		if w > 1.2:
 			op["y"] = 0.85
 		k.opening(op)
-		k.plate("win.r" if w > 1.2 else "maho", Cd.hole(op), 0.02)
+		k.plate("win" if w > 1.2 else "wal", Cd.hole(op), 0.02)
 		if w > 1.2:
 			for i in 6:
 				var x := -w * 0.5 + w * (i + 0.5) / 6.0
@@ -857,19 +951,19 @@ static func _lamphouse(z: Node3D, k: Cd) -> void:
 			for i in 4:
 				k.bx("bron", -0.46, 0.22 + 0.44 * i, 0.0, 0.46, 0.30 + 0.44 * i, 0.06, 0.005, "n")
 		k.pop()
-	k.lathe_at("gilt", c, PackedVector2Array([v2(1.24, y + 3.48), v2(1.40, y + 3.54), v2(1.40, y + 3.68), v2(1.24, y + 3.74)]), 32)
-	for j in 8:      # the lantern: a pane of each colour
+	k.lathe_at("bron", c, PackedVector2Array([v2(1.24, y + 3.48), v2(1.40, y + 3.54), v2(1.40, y + 3.68), v2(1.24, y + 3.74)]), 32)
+	for j in 8:      # the lantern: eight panes of the same plain glass
 		var a0 := TAU * (j - 0.5) / 8.0
 		var a1 := TAU * (j + 0.5) / 8.0
 		var p0 := Vector3(c.x + cos(a0) * 1.24, 0, c.y + sin(a0) * 1.24)
 		var p1 := Vector3(c.x + cos(a1) * 1.24, 0, c.y + sin(a1) * 1.24)
 		var n := Vector3(cos(TAU * j / 8.0), 0, sin(TAU * j / 8.0))
-		k.quad("ln." + str(["cr", "sf", "go", "gr", "tq", "bl", "vi", "wh"][j]), p1 + Vector3(0, y + 3.72, 0), p0 + Vector3(0, y + 3.72, 0), p0 + Vector3(0, y + 5.5, 0), p1 + Vector3(0, y + 5.5, 0), n)
-		k.tube("gilt", PackedVector3Array([p0 + Vector3(0, y + 3.7, 0), p0 + Vector3(0, y + 5.55, 0)]), 0.05, 8)
+		k.quad("ln.#e9c48a", p1 + Vector3(0, y + 3.72, 0), p0 + Vector3(0, y + 3.72, 0), p0 + Vector3(0, y + 5.5, 0), p1 + Vector3(0, y + 5.5, 0), n)
+		k.tube("bron", PackedVector3Array([p0 + Vector3(0, y + 3.7, 0), p0 + Vector3(0, y + 5.55, 0)]), 0.05, 8)
 		for h: float in [4.3, 4.9]:
-			k.tube("gilt", PackedVector3Array([p0 + Vector3(0, y + h, 0), p1 + Vector3(0, y + h, 0)]), 0.024, 6)
-	k.lathe_at("copr", c, PackedVector2Array([v2(1.30, y + 5.44), v2(1.62, y + 5.50), v2(1.66, y + 5.60), v2(1.36, y + 5.76), v2(1.28, y + 6.1), v2(0.98, y + 6.75), v2(0.45, y + 7.22), v2(0.12, y + 7.5), v2(0.0, y + 7.9)]), 32)
-	k.lathe_at("gilt", c, PackedVector2Array([v2(0.0, y + 7.4), v2(0.16, y + 7.45), v2(0.22, y + 7.6), v2(0.16, y + 7.75), v2(0.05, y + 7.82), v2(0.04, y + 8.6), v2(0.0, y + 8.7)]), 16)
+			k.tube("bron", PackedVector3Array([p0 + Vector3(0, y + h, 0), p1 + Vector3(0, y + h, 0)]), 0.024, 6)
+	k.lathe_at("rf.pb", c, PackedVector2Array([v2(1.30, y + 5.44), v2(1.62, y + 5.50), v2(1.66, y + 5.60), v2(1.36, y + 5.76), v2(1.28, y + 6.1), v2(0.98, y + 6.75), v2(0.45, y + 7.22), v2(0.12, y + 7.5), v2(0.0, y + 7.9)]), 32)
+	k.lathe_at("bron", c, PackedVector2Array([v2(0.0, y + 7.4), v2(0.16, y + 7.45), v2(0.22, y + 7.6), v2(0.16, y + 7.75), v2(0.05, y + 7.82), v2(0.04, y + 8.6), v2(0.0, y + 8.7)]), 16)
 	z.omni(Vector3(c.x, y + 4.6, c.y), Color(1.0, 0.86, 0.66), 5.0, 30.0, EVE)
 	z.omni(Vector3(c.x - 3.2, y + 1.9, c.y), WARM, 1.6, 9.0, EVE)
 	# the pipe that feeds it comes down beside her from the first channel; what it has done with the water it lets go into the pool
@@ -934,7 +1028,7 @@ static func _wallway(z: Node3D, k: Cd) -> void:
 			var x0 := 5.95 + 0.67 * j
 			var h := minf(1.12, SHELF + 1.9 * (x0 + 0.67 - 5.73) / 3.219 + 0.75)
 			k.bx("poly", x0, SHELF, zz - 0.15, x0 + 0.67, h - 0.09, zz + 0.15, 0.0, "bt")
-			k.bx("cal", x0 - 0.02, h - 0.09, zz - 0.18, x0 + 0.69, h, zz + 0.18, 0.012, "")
+			k.bx(COPE, x0 - 0.02, h - 0.09, zz - 0.18, x0 + 0.69, h, zz + 0.18, 0.012, "")
 			k.sol_box(x0, SHELF, zz - 0.15, x0 + 0.67, h, zz + 0.15)
 	k.flat("cu.gy", Cd.rect2(4.55, 45.4, 6.4, 47.1), SHELF + 0.014)
 	k.sol_box(4.45, -8.0, 45.4, 7.0, SHELF + 0.014, 47.2)
@@ -948,7 +1042,7 @@ static func _wallway(z: Node3D, k: Cd) -> void:
 		if ya == yb:
 			k.on_wall(v2(4.45, a), v2(4.45, b), v2(-9, (a + b) * 0.5), foot)
 			k.skin("poly", 0.0, a - b, 0.0, ya - foot - 0.12, [])
-			k.bx("cal", 0.0, ya - foot - 0.12, -0.3, a - b, ya - foot, 0.07, 0.015, "ewn")
+			k.bx(COPE, 0.0, ya - foot - 0.12, -0.3, a - b, ya - foot, 0.07, 0.015, "ewn")
 			k.pop()
 			if a < 46.0:
 				k.flat("cu.gy", Cd.rect2(4.45, b, 6.9, a), ya)
@@ -964,8 +1058,9 @@ static func _wallway(z: Node3D, k: Cd) -> void:
 	_rail(k, rail)
 	# on the first ledge: a grotto of ferns, somebody's small altar in it
 	_grotto(z, k, Vector3(6.35, -2.949, 36.6), 2.2, false)
-	k.put(Parts.chorten(k, 0.9, "cal.o", "gilt"), Transform3D(Basis(Vector3.UP, -PI * 0.5), Vector3(6.75, -2.949 + 0.42, 36.6)))
-	k.put(Parts.butter_lamps(k, 0.7, 5, 1), Transform3D(Basis(Vector3.UP, -PI * 0.5), Vector3(6.38, -2.949 + 0.43, 36.6)))
+	k.put(Parts.chorten(k, 0.9, "pt.wh", "bron"), Transform3D(Basis(Vector3.UP, -PI * 0.5), Vector3(6.75, -2.949 + 0.42, 36.6)))
+	for j in 5:
+		k.put(Bowl._cup(k), Transform3D(Basis.IDENTITY, Vector3(6.36, -2.949 + 0.425, 36.6 + (j - 2) * 0.17)))
 	z.omni(Vector3(6.0, -2.0, 36.6), WARM, 0.8, 4.5, {"nogi": true})
 	z.thing({"id": "chasm.altar", "p": Vector3(6.3, -1.9, 36.6), "kind": "look", "reach": 2.2})
 	# on the second: the siphon that sobs. A basin fills behind the stone, goes over, and draws a breath after it
@@ -994,14 +1089,14 @@ static func _post(k: Cd) -> String:
 		return nm
 	var p := k.piece(nm)
 	p.taper("rockd", Cd.rect2(-0.09, -0.09, 0.09, 0.09), -0.05, Cd.rect2(-0.07, -0.07, 0.07, 0.07), 0.94, {"bot": false})
-	p.taper("cal", Cd.rect2(-0.10, -0.10, 0.10, 0.10), 0.94, Cd.rect2(-0.02, -0.02, 0.02, 0.02), 1.06, {"bot": false})
+	p.taper(COPE, Cd.rect2(-0.10, -0.10, 0.10, 0.10), 0.94, Cd.rect2(-0.02, -0.02, 0.02, 0.02), 1.06, {"bot": false})
 	return nm
 
 
 ## a hollow in the rock's foot: a stone hood, a basin or a sill. p: the middle of its foot on the wall's line; it looks west
 static func _grotto(z: Node3D, k: Cd, p: Vector3, w: float, wet: bool) -> void:
 	k.push(Transform3D(Basis(Vector3(0, 0, 1), Vector3.UP, Vector3(-1, 0, 0)), p))
-	var op := {"s": 0.0, "y": 0.42, "w": w, "h": 2.05, "head": "round", "n": 16, "orders": [[0.22, 0.10, "rockh"], [0.06, 0.05, "gilt.2"]], "niche": {"back": "wetr" if wet else "moss.n", "hood": "rockh", "deep": 0.62, "floor": "wetr"}}
+	var op := {"s": 0.0, "y": 0.42, "w": w, "h": 2.05, "head": "round", "n": 16, "orders": [[0.22, 0.10, "rockh"]], "niche": {"back": "wetr" if wet else "moss.n", "hood": "rockh", "deep": 0.62, "floor": "wetr"}}
 	k.niche(op)
 	k.skin("rockh", -w * 0.5 - 0.75, w * 0.5 + 0.75, 0.0, 3.0, [Cd.hole(op)], 0.10)
 	for s: float in [-1.0, 1.0]:
@@ -1010,8 +1105,8 @@ static func _grotto(z: Node3D, k: Cd, p: Vector3, w: float, wet: bool) -> void:
 	if wet:
 		var inn := Cd.rect2(-w * 0.5 + 0.12, 0.16, w * 0.5 - 0.12, 0.82)
 		k.prism("cu.gy", Cd.rect2(-w * 0.5 - 0.06, -0.02, w * 0.5 + 0.06, 1.0), 0.0, 0.52, {"top": false, "bot": false})
-		k.band("cal", Cd.rect2(-w * 0.5 - 0.08, -0.02, w * 0.5 + 0.08, 1.02), inn, 0.52)
-		k.prism("tl.tq", inn, 0.1, 0.52, {"top": false, "bot": false, "in": true})
+		k.band(COPE, Cd.rect2(-w * 0.5 - 0.08, -0.02, w * 0.5 + 0.08, 1.02), inn, 0.52)
+		k.prism(WET, inn, 0.1, 0.52, {"top": false, "bot": false, "in": true})
 		k.flat("wa.pool", inn, 0.42)
 		k.sol_box(-w * 0.5 - 0.06, 0.0, -0.1, w * 0.5 + 0.06, 0.52, 1.0)
 		# the ear-shaped mouth it breathes through
@@ -1030,7 +1125,7 @@ static func _grotto(z: Node3D, k: Cd, p: Vector3, w: float, wet: bool) -> void:
 			q.x = s * w * 0.40
 		if wet and hi < 1.0:
 			continue
-		g.put(["fern", "snail", "mossh", "ferng"][j % 4], k.xf * q, INF, 0.55 if hi < 1.0 else 0.8)
+		g.put(["fern", "ferng", "mossh", "ferng"][j % 4], k.xf * q, INF, 0.55 if hi < 1.0 else 0.8)
 	if wet:
 		var f := Flow.new()
 		for j in 3:
@@ -1184,33 +1279,25 @@ static func _soup(z: Node3D, k: Cd) -> void:
 		k.bx("cu.gy", from, -0.30, -0.2, to, -0.08, 0.13, 0.02, "n")
 		var bits: Array = [[from, to]] if s > 0.0 else [[from, ALL - 6.35], [ALL - 5.05, to]]      # (on its north side a gap: there the scullions go down)
 		for q: Array in bits:
-			k.skin("ad.oc", q[0], q[1], -0.08, 0.98)
-			k.bx("ad.oc", q[0], -0.08, -0.38, q[1], 0.98, -0.005, 0.0, "nb")
-			k.bx("terr", q[0], 0.98, -0.44, q[1], 1.08, 0.06, 0.02, "")
+			k.skin("pt.wh", q[0], q[1], -0.08, 0.98)
+			k.bx("pt.wh", q[0], -0.08, -0.38, q[1], 0.98, -0.005, 0.0, "nb")
+			k.bx(COPE, q[0], 0.98, -0.44, q[1], 1.08, 0.06, 0.02, "")
 		for q: PackedVector2Array in hh:
-			k.voussoirs(["reda", "cal"], q, 0.42, -4.45, 0.05, 0.40)
-		for j in 16:      # tiles in the parapet: an eye, a radish, an eye
-			var x := 4.1 + j * 1.6
+			k.voussoirs([COPE, "cu.#7b7468"], q, 0.42, -4.45, 0.05, 0.40, 0.0, "")
+		for j in 13:      # what the soup needs to see: a hole in the parapet every three steps
+			var x := 4.4 + j * 1.95
 			if s < 0.0:
 				x = ALL - x
-				if x > ALL - 6.7 and x < ALL - 4.7:
+				if x > ALL - 6.9 and x < ALL - 4.5:
 					continue
-			if j % 2 == 0:
-				k.lathe_z("gz.tq", Vector3(x, 0.46, 0.0), 0.19, 0.03, 18)
-				k.lathe_z("gz.wh", Vector3(x, 0.46, 0.02), 0.11, 0.025, 16)
-				k.lathe_z("gz.bk", Vector3(x, 0.46, 0.035), 0.055, 0.02, 12)
-			else:
-				k.push(Transform3D(Basis(Vector3(0, 0, 1), 0.5), Vector3(x, 0.40, 0.0)))
-				k.plate("gz.mg", PackedVector2Array([v2(0.0, -0.20), v2(0.09, -0.02), v2(0.08, 0.08), v2(-0.08, 0.08), v2(-0.09, -0.02)]), 0.03)
-				k.plate("gz.gr", PackedVector2Array([v2(-0.07, 0.09), v2(0.07, 0.09), v2(0.13, 0.27), v2(0.0, 0.17), v2(-0.13, 0.27)]), 0.03)
-				k.pop()
+			k.bx("void", x - 0.055, 0.12, -0.02, x + 0.055, 0.42, 0.004, 0.0, "")
 		k.pop()
-		k.bx("cal", END - 0.25, -0.1, s * 1.43 - 0.26, END + 0.27, 1.28, s * 1.43 + 0.26, 0.03, "b")
+		k.bx(COPE, END - 0.25, -0.1, s * 1.43 - 0.26, END + 0.27, 1.28, s * 1.43 + 0.26, 0.03, "b")
 	for p: PackedVector2Array in holes:
 		k.throat("cu.gy", p, -1.62, 1.62)
 	k.flat("cobb", Cd.rect2(0.0, -1.24, ALL, 1.24), 0.01)
 	# the pier parts the water
-	k.prism("cu.gy", PackedVector2Array([v2(14.7, -1.7), v2(15.5, -2.9), v2(16.3, -1.7), v2(16.3, 1.7), v2(15.5, 2.9), v2(14.7, 1.7)]), h0, -4.0, {"topkey": "cal"})
+	k.prism("cu.gy", PackedVector2Array([v2(14.7, -1.7), v2(15.5, -2.9), v2(16.3, -1.7), v2(16.3, 1.7), v2(15.5, 2.9), v2(14.7, 1.7)]), h0, -4.0, {"topkey": COPE})
 	k.pop()
 	# what one stands on, and what one cannot fall over
 	for q: Array in [[XA, XB, -1.62, 1.62, -0.3, 0.01], [XA, -15.0, -1.62, -1.24, 0.0, 1.1], [-13.7, 9.4, -1.62, -1.24, 0.0, 1.1], [XA, 9.4, 1.24, 1.62, 0.0, 1.1]]:
@@ -1377,7 +1464,7 @@ static func _athwart(z: Node3D, k: Cd) -> void:
 		var r := lerpf(0.78, 0.46, t)
 		var w := minf(0.40, r * 0.72)
 		walk.append(PackedVector3Array([c + side * -w + up * (r * 0.80 + 0.012), c + side * w + up * (r * 0.80 + 0.012)]))
-	k.sheet("woodw", walk, false, 1.0)
+	k.sheet("beam", walk, false, 1.0)
 	for j in 26:
 		var pts := PackedVector3Array()
 		for q: float in [j / 26.0, (j + 1) / 26.0]:
@@ -1441,14 +1528,14 @@ static func _waiting(z: Node3D, k: Cd) -> void:
 	k.push(Transform3D(Basis(Vector3(0, 0, -1), Vector3.UP, Vector3(1, 0, 0)), c))
 	k.bx("rockd", -1.0, 0.0, -1.0, 1.0, 0.44, 0.34, 0.03, "b")
 	k.sol_box(-1.0, 0.0, -1.0, 1.0, 0.44, 0.34)
-	k.put(Parts.cushion(k, "vt.cr", 0.9, 0.62, 0.14, "br.gold"), Transform3D(Basis.IDENTITY, Vector3(-0.48, 0.44, -0.15)))
-	k.put(Parts.cushion(k, "vt.nv", 0.9, 0.62, 0.14, "br.gold"), Transform3D(Basis.IDENTITY, Vector3(0.48, 0.44, -0.15)))
-	k.put(Parts.cup(k, "gz.tq", 0.10), Transform3D(Basis.IDENTITY, Vector3(-0.06, 0.445, 0.20)))
-	k.put(Parts.cup(k, "gz.tq", 0.10), Transform3D(Basis.IDENTITY, Vector3(0.12, 0.445, 0.24)))
+	for s: float in [-0.48, 0.48]:
+		k.put(Parts.cushion(k, "wo.#4a3a2e", 0.9, 0.62, 0.10, "wo.#241914"), Transform3D(Basis.IDENTITY, Vector3(s, 0.44, -0.15)))
+	k.put(Parts.cup(k, "gz.#2f4a40", 0.10), Transform3D(Basis.IDENTITY, Vector3(-0.06, 0.445, 0.20)))
+	k.put(Parts.cup(k, "gz.#2f4a40", 0.10), Transform3D(Basis.IDENTITY, Vector3(0.12, 0.445, 0.24)))
 	k.pop()
-	k.put(Parts.glass_lamp(k, 0.5, 0.8, "g.rose", "bron"), Transform3D(Basis.IDENTITY, Vector3(-16.45, 0.42, 19.5)))
+	k.put(Parts.glass_lamp(k, 0.5, 0.8, "g.oil", "bron"), Transform3D(Basis.IDENTITY, Vector3(-16.45, 0.42, 19.5)))
 	k.tube("bron", PackedVector3Array([Vector3(-17.2, 0.30, 19.5), Vector3(-16.8, 0.52, 19.5), Vector3(-16.42, 0.45, 19.5)]), 0.022, 7, true)
-	z.omni(Vector3(-16.2, -0.5, 19.5), Color(1.0, 0.62, 0.50), 1.1, 6.0, {"nogi": true, "shadow": true, "cube": true})
+	z.omni(Vector3(-16.2, -0.5, 19.5), WARM, 1.1, 6.0, {"nogi": true, "shadow": true, "cube": true})
 	z.thing({"id": "chasm.lover", "p": Vector3(-16.2, -1.8, 19.5), "kind": "sit", "reach": 2.2})
 
 
@@ -1550,7 +1637,7 @@ static func _cover(z: Node3D, k: Cd) -> void:
 				var y := lerpf(gy, T, h)
 				var at := Vector3(p.x, y, p.y)
 				var o := _off(at + Vector3(n.x, 0, n.y) * wd * h, h, wd, y - water(p.y)) - 0.10
-				var key: String = ["fern", "ferng", "snail", "curtain2", "fern", "mossh"][rng.randi() % 6]
+				var key: String = ["fern", "ferng", "mossh", "curtain2", "fern", "mossh"][rng.randi() % 6]
 				if rng.randf() < 0.72:
 					g.put(key, at + Vector3(n.x, 0, n.y) * o + Vector3(-n.y, 0, n.x) * rng.randf_range(-0.4, 0.4), INF, rng.randf_range(0.7, 1.25))
 	# the floor: ferns by the walls, stones by the water; and from the soup bridge down to the caves, where the kitchens' flies come, the ones that eat
@@ -1566,16 +1653,16 @@ static func _cover(z: Node3D, k: Cd) -> void:
 			return ""
 		var u := ns.get_noise_2d(x * 1.6, w)
 		if w < -6.0 and s < 4.6:
-			if u > 0.16:
-				return ["pitcher", 1.2]
+			if u > 0.17:
+				return ["cobra", 1.0]
 			if u > 0.02:
-				return ["cobra", 1.15]
+				return ["wine", 0.9]
 			if u > -0.10:
-				return ["trumpet", 1.25]
-			return ["wine", 1.0] if g.rng.randf() < 0.5 else ""
+				return ["ferng", 1.1]
+			return ["fern", 1.0] if g.rng.randf() < 0.4 else ""
 		if edge < 2.6 and u > -0.22:
 			return ["fern", 1.25] if g.rng.randf() < 0.7 else ["ferng", 1.2]
-		return "snail" if u > 0.24 else "", floor_y)
+		return "ferng" if u > 0.24 else "", floor_y)
 	# long green hair of its own, over the edges
 	for q: Array in [[-13.8, 60.4], [-9.4, 64.2], [2.6, 63.6]]:
 		for j in 5:

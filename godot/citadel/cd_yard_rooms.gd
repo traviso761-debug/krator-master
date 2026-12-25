@@ -19,7 +19,7 @@ const WARM := Color(1.0, 0.78, 0.50)
 const DAY := Color(1.0, 0.97, 0.90)
 const NIGHT := {"role": "eve", "by": 0.0, "nogi": true}
 const PLAIN := {"s": {"head": "flat", "orders": [[0.17, -0.03, "beam.k"]], "rev": "beam.k"}}
-const PALE := {"lacquer": "wal", "gold": "brass", "cr": "br", "cloth": "mu.cm"}      # the catalogue's pieces, as a yard has them
+const PALE := {"lacquer": "wal", "gold": "brass", "cr": "br", "cloth": "mu.cm", "wood": "wal"}      # the catalogue's pieces, as a yard has them
 const LIME := "pt.#cdc3ae"                # lime, some winters old
 const BLUED := "pt.#8c979e"               # and with what was left of the washing blue stirred into it
 
@@ -678,5 +678,5 @@ static func _house(z: Node3D, k: Cd, n: int, fr: Transform3D, w: float, d: float
 	var list: Array = [["xanadu_common_hearth", -s * (w * 0.5 - 0.62), -3.1, s * 90.0], ["xanadu_common_chest", s * (w * 0.5 - 0.50), -1.35, -s * 90.0]]
 	list.append([["xanadu_common_loom", s * (w * 0.5 - 0.75), -3.35, -s * 90.0], ["xanadu_common_scroll_rack", s * (w * 0.5 - 0.42), -3.3, -s * 90.0], ["xanadu_common_table", s * (w * 0.5 - 0.62), -3.3, 90.0], ["xanadu_common_tool_rack", s * (w * 0.5 - 0.36), -3.3, -s * 90.0]][n % 4])
 	for q: Array in list:
-		z.prop(str(q[0]), fr * Vector3(q[1], 0.006, q[2]), yaw + deg_to_rad(float(q[3])), 1.0, PALE)
+		z.prop(str(q[0]), fr * Vector3(q[1], 0.006, q[2]), yaw + deg_to_rad(float(q[3])), 1.0, PALE.merged({"ceramic": "pt.cm"}) if str(q[0]).ends_with("hearth") else PALE)
 	z.omni(fr * Vector3(0.0, 1.9, -2.7), WARM, 1.0, 4.6, {"role": "eve", "by": 0.45, "nogi": true})

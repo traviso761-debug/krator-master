@@ -16,8 +16,11 @@ uniform float rough_k = 1.0;                 // how deep the stone's own roughne
 uniform float shine = 0.0;                   // polished
 uniform float gain = 0.86;
 uniform float calm = 0.0;                    // how far its beds are rubbed into one another
-uniform float even = 0.80;                   // how far it is one red all through: its beds then differ in how dark they are, no longer in colour
-uniform vec3 mean = vec3(0.205, 0.105, 0.070);
+uniform float creased = 0.0;                 // (cloth cut in stone: UV.x is how much of the sky a place sees between its folds)
+uniform float varnish = 0.62;                // how dark the rain has written on it
+uniform float dust = 0.0;                    // what has settled on every slope that faces up
+uniform float even = 0.88;                   // how far it is one red all through: its beds then differ in how dark they are, no longer in colour
+uniform vec3 mean = vec3(0.172, 0.098, 0.074);
 varying vec3 lp;
 varying vec3 ln;
 
@@ -61,12 +64,20 @@ void fragment() {
 	tx.xy = tx.xy * 0.9 + fx.xy * 0.55;
 	tz.xy = tz.xy * 0.9 + fz.xy * 0.55;
 	vec3 dn = mix(vec3(tz.x, -tz.y, 0.0), vec3(0.0, -tx.y, tx.x), b) * rough_k;
+	float lie = smoothstep(0.62, 0.86, abs(n.y));      // (seen from over it or from under it the beds are not lines but maps)
+	vec2 uy = lp.xz / tile + 0.35 * vec2(m1, m2);
+	a = mix(a, texture(band_a, uy).rgb, lie);
+	vec3 ty = texture(band_n, uy).xyz * 2.0 - 1.0;
+	dn = mix(dn, vec3(ty.x, 0.0, -ty.y) * rough_k * 0.7, lie);
 	a = mix(a, mean * (0.72 + 0.90 * dot(a, vec3(0.30, 0.60, 0.10))), even);
 	a = mix(a, mean * 1.15, calm);
 	a = pow(a, vec3(1.10, 1.22, 1.30)) * gain * (0.82 + 0.36 * m1) * (0.90 + 0.20 * m3);
 	// what the rain has written down it: black varnish, white where lime has run
 	float st = vn(vec3((lp.x + lp.z) * 1.15, lp.y * 0.10, 3.0)) * 0.65 + 0.35 * vn(vec3((lp.x + lp.z) * 3.7, lp.y * 0.16, 9.0));
-	a = mix(a, a * vec3(0.30, 0.24, 0.24), smoothstep(0.60, 0.80, st) * 0.62 * (1.0 - shine) * (1.0 - calm));
+	a = mix(a, a * vec3(0.30, 0.26, 0.27), smoothstep(mix(0.60, 0.50, creased), mix(0.80, 0.72, creased), st) * varnish * (1.0 - shine) * (1.0 - lie));
+	a = mix(a, vec3(0.200, 0.172, 0.140) * (0.80 + 0.40 * m3), dust * smoothstep(0.05, 0.62, n.y + (m2 - 0.5) * 0.5));
+	float open_ = mix(1.0, clamp(UV.x, 0.0, 1.0), creased);
+	a *= mix(0.42, 1.0, open_);
 	float ro = mix(0.90, 0.34, shine);
 	// flat: moss; by the water: stones
 	float flat_ = smoothstep(0.52, 0.80, n.y + (m2 - 0.5) * 0.36);
@@ -93,6 +104,8 @@ void fragment() {
 	a *= mix(1.0, 0.46, wet);
 	ro = mix(ro, 0.16 + 0.12 * m3, wet * (1.0 - gr * 0.6));
 	ALBEDO = a;
+	AO = open_;
+	AO_LIGHT_AFFECT = 0.35;
 	ROUGHNESS = ro;
 	SPECULAR = 0.35;
 	NORMAL = normalize((VIEW_MATRIX * MODEL_MATRIX * vec4(normalize(n + dn), 0.0)).xyz);

@@ -23,7 +23,7 @@ const Within := preload("res://citadel/cd_yard_rooms.gd")
 
 const EVE := {"role": "eve", "by": 0.0, "nogi": true}
 const WARM := Color(1.0, 0.78, 0.50)
-const PALE := {"lacquer": "wal", "gold": "brass", "cr": "br", "cloth": "mu.cm"}      # the catalogue's pieces, as a yard has them
+const PALE := {"lacquer": "wal", "gold": "brass", "cr": "br", "cloth": "mu.cm", "wood": "wal"}      # the catalogue's pieces, as a yard has them
 const LAUNDRY := {"lean": 0.03, "foot": [["poly", 1.0, 0.10]], "body": "pt.wh", "frieze": {"key": "pt.#22324e", "h": 0.5, "line": "cu.bk", "end": "pt.wh"}, "cap": "cu.bk", "crest": ""}
 const FAMILIES := {"lean": 0.03, "foot": [["poly", 1.1, 0.10]], "body": "ad.#a98f6e", "frieze": {"key": "pt.wh", "h": 0.55, "line": "beam.k", "end": "beam.k"}, "cap": "cu.bk", "crest": ""}
 # the pits

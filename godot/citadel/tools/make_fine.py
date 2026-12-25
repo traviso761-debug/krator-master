@@ -796,6 +796,64 @@ def scroll(name, w, h, ground, gold, dark, leafc, seed, bloom, S=512, turns=1.32
     save(name, a * (1 + nz[..., None]), 91)
 
 
+def globe():
+    """the giant as the princes have it over their beds (cd_harem_princes.gd): engraved, tinted by hand, printed on twelve gores and pasted on a ball"""
+    H, W = 1024, 2048
+    rng = np.random.default_rng(97)
+
+    def turb(p, ax, lo=0.0, seed=0):      # a noise that closes on itself round the ball: long along it, short across
+        r = np.random.default_rng(970 + seed)
+        n = np.fft.rfft2(r.standard_normal((H * 2, W)))
+        ky = np.fft.fftfreq(H * 2)[:, None] * H * 2
+        kx = np.fft.rfftfreq(W)[None, :] * W
+        k = np.sqrt((kx * ax) ** 2 + ky ** 2)
+        k[0, 0] = 1
+        a = np.fft.irfft2(n * k ** (-p) * (k > lo), (H * 2, W))[:H]
+        return (a / a.std()).astype(np.float32)
+
+    phi = (0.5 - (np.arange(H) + 0.5) / H)[:, None] * 180.0            # degrees
+    lam = ((np.arange(W) + 0.5) / W * 360.0)[None, :]
+    gore = np.floor(lam / 30.0).astype(int) % 12
+    slip = rng.uniform(-0.45, 0.45, 12)[gore]                          # (no two were pasted quite level)
+    f_ = phi + slip
+    calm = np.clip(1 - (np.abs(f_) / 90.0) ** 4, 0.2, 1)
+    f_ = f_ + (1.7 * turb(2.0, 3.2, 3, 1) + 0.55 * turb(1.7, 1.8, 14, 2)) * calm
+    edges = np.array([-90, -71, -62, -50, -44, -33, -25, -14, -9, -2, 5, 9, 19, 27, 32, 45, 52, 66, 74, 90], float)
+    tone = np.array([.78, .52, .30, .62, .18, .70, .34, .92, .55, .98, .86, .48, .72, .20, .60, .36, .66, .44, .80])
+    t = np.full(f_.shape, tone[0], np.float32)
+    for e, a, b in zip(edges[1:-1], tone[:-1], tone[1:]):
+        t += (b - a) / (1 + np.exp(-(f_ - e) / 0.55))
+    t = np.clip(t + 0.055 * turb(1.5, 4.5, 6, 3) + 0.03 * turb(1.2, 1.0, 40, 4), 0, 1)
+    pal = np.array([[60, 78, 96], [96, 116, 131], [146, 160, 166], [190, 184, 164], [222, 209, 180], [236, 226, 203]], float)
+    x = t * (len(pal) - 1)
+    i = np.clip(x.astype(int), 0, len(pal) - 2)
+    c = pal[i] + (pal[i + 1] - pal[i]) * (x - i)[..., None]
+    gy, gx = np.gradient(t)
+    c *= (1 - np.clip(np.hypot(gx, gy) * 5.5, 0, 0.22))[..., None]      # (the wash has dried darker at its edge)
+    ink = np.array([44, 38, 34], float)
+    ln = 0.5 + 0.5 * np.cos(2 * np.pi * f_ / 1.55)
+    ln = np.clip((ln - 0.80) / 0.16, 0, 1) * np.clip(0.62 - 0.52 * t, 0.06, 0.6)
+    ln = np.maximum(ln, np.clip((0.5 + 0.5 * np.cos(2 * np.pi * (f_ + 0.35 * lam) / 1.75) - 0.86) / 0.12, 0, 1) * np.clip(0.34 - t, 0, 1) * 1.2)
+    raw = phi + slip
+    for a in (-60.0, -30.0, 30.0, 60.0):
+        ln = np.maximum(ln, 0.55 * np.clip(1.1 - np.abs(raw - a) / 0.10, 0, 1))
+    m = np.abs((lam + 15.0) % 30.0 - 15.0) * np.cos(np.radians(phi))      # its seams
+    ln = np.maximum(ln, 0.75 * np.clip(1.25 - m / 0.13, 0, 1))
+    c = c * (1 - ln[..., None]) + ink * ln[..., None]
+    band = np.abs(raw) < 1.15                                          # the equator, in degrees
+    sc = ((np.floor(lam / 2.5).astype(int) % 2) == 0) & (np.abs(raw) < 0.55)
+    c = np.where(band[..., None], np.array([226, 212, 180.0]), c)
+    c = np.where(sc[..., None], ink * 1.2, c)
+    for e in (0.62, 1.12):
+        c = np.where((np.abs(np.abs(raw) - e) < 0.10)[..., None], ink * 1.1, c)
+    c *= (1 + rng.uniform(-0.035, 0.035, 12)[gore])[..., None]
+    old = 0.045 * turb(1.8, 1.0, 1, 5) + 0.03 * turb(0.7, 1.0, 60, 6)
+    c = c * (1 + old)[..., None] * np.array([1.0, 0.965, 0.885])          # varnish
+    fox = np.clip(turb(1.3, 1.0, 25, 7) - 2.3, 0, 1)
+    c *= (1 - 0.35 * fox)[..., None]
+    save('pi_giant', c, 92)
+
+
 DIM = ('2a2622', 1.2)          # what all eight have in common: smoked glass, and a little that has stayed clear
 EIGHT = [[('8e1018', 4), ('5c0a14', 3.4), DIM, ('b0483a', 1.2), (CLEAR, .5)], [('a85410', 4), ('7a340c', 3.4), DIM, ('d09448', 1.3), (CLEAR, .5)], [('ae7e18', 4), ('7c5410', 3.4), DIM, ('dcb868', 1.3), (CLEAR, .5)],
          [('1a5434', 4), ('0e3626', 3.4), DIM, ('72905a', 1.2), (CLEAR, .5)], [('0e6064', 4), ('0a3c46', 3.4), DIM, ('74aca8', 1.2), (CLEAR, .5)], [('142c74', 4), ('0c1a4a', 3.4), DIM, ('6488ba', 1.2), (CLEAR, .5)],
@@ -808,7 +866,7 @@ MAKE = {
     'gl_rose_warm': lambda: rose('gl_rose_warm', [(WINE, 1.6), (RUBY, 2.0), (AMBER, 2.2), (HONEY, 1.8), (CLEAR, 1.8)], 31),
     'gl_rose_cool': lambda: rose('gl_rose_cool', [('0c1c50', 1.6), (COBALT, 2.4), (TEAL, 1.6), (SKY, 1.4), (AQUA, 1.4), (CLEAR, 1.8)], 32),
     'gl_wheel': lambda: rose('gl_wheel', None, 41, 24, (0.13, 0.27, 0.42, 0.57, 0.71, 0.84), 3072, 7.5, (0.965, 0.60), 0.055, 2, EIGHT),
-    'gl_orosi': orosi, 'gl_peye': bullseye,
+    'gl_orosi': orosi, 'gl_peye': bullseye, 'pi_giant': globe,
     'pi_vase': lambda: scroll('pi_vase', 1.0, 2.0, (14, 32, 25), (184, 140, 66), (18, 24, 20), (112, 116, 66), 51, [(196, 178, 140), (122, 42, 32)], 768),
 }
 

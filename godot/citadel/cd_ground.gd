@@ -130,6 +130,8 @@ static func dug(x: float, z: float) -> bool:
 		return true
 	if x > 189.0 and x < 193.0 and z > 127.0 and z < 136.0:      # (the ramp from the fuel court down to the furnace)
 		return true
+	if x > -200.5 and x < -179.5 and z > 27.5 and z < 44.5 or x > 160.5 and x < 169.5 and z > 100.0 and z < 110.5:      # (still water shows its room upside down: the winter garden, the cold pool)
+		return true
 	var d := v2(x + 126.0, z - 70.0)
 	var a := (d.x + d.y) * 0.70711
 	var b := (d.y - d.x) * 0.70711
