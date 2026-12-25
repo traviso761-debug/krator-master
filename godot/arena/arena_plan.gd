@@ -94,8 +94,8 @@ const KINDS := {
 const FIGHTER_PEOPLE := "captives_and_arena"
 ## the eight cards (Voth's roster: one even duel, the rest mismatches; w weights the draw); `stage` names the set.
 ## A card may set its odds, where the fight engine's own come out far from `roll_winner`'s: `skill`, how well a side fights in it (by side;
-## 1 where not named). By it the beast bout's man wins about one in four (the owner, 2026-12-24); at his plain skill the two beasts pin
-## him and he won one in 48 (tests/arena/bout_odds_test.gd counts them)
+## 1 where not named). By it the beast bout's man wins about one in four (the owner, 2026-12-24): 27 of 100; at his plain skill, one in
+## 20 (tests/arena/bout_odds_test.gd counts them)
 const CARDS := [
 	{"key": "duel", "w": 3, "note": "matched pair, blade against blade", "a": ["armed"], "b": ["armed"], "stage": "clear"},
 	{"key": "two_on_one", "w": 4, "note": "two pitfighters against a champion", "a": ["armed", "armed"], "b": ["champion"], "stage": "barricades"},
@@ -104,7 +104,7 @@ const CARDS := [
 	{"key": "hunt", "w": 3, "note": "two netters against a pit lizard", "a": ["netter", "netter"], "b": ["lizard"], "stage": "hunt"},
 	{"key": "shell", "w": 2, "note": "one blade against a shell beetle", "a": ["armed"], "b": ["beetle"], "stage": "hunt"},
 	{"key": "swarm", "w": 2, "note": "one man, two beasts", "a": ["champion"], "b": ["beetle", "lizard"], "stage": "hunt",
-		"skill": {"a": 1.45}},
+		"skill": {"a": 1.33}},
 	{"key": "mixed", "w": 2, "note": "an armed man and a condemned one against a tiger", "a": ["armed", "unarmed"], "b": ["tiger"], "stage": "posts"},
 ]
 ## the stage sets: [pack, node, half-size across, half-size deep] (the pack a props glb under res://data/props, the node
@@ -142,6 +142,7 @@ const EMPTY_S := 80.0
 const INTERVAL_S := 6.0
 const BOUTS_PER_SESSION := 3
 const HAUL_MPS := 1.2             # a sledge hauled by two hands
+const FILE_M := 0.8                # clear between two of a side who come in, or leave, one behind the other
 const FOLLOW_M := 4.0             # clear between one piece and the next at a gate: its tail is off the road before the next one's hands come
 ## where everyone not in the arena is: on the plaza just outside the rear screen (r 24.34) at an opening. No seat sees the
 ## ground there (the screen's top, 10.5 m, hides the plaza out to r 44 from the back row), so people come and go out of
@@ -916,15 +917,20 @@ static func gate_pos(g: String, r: float = GATE_R) -> Vector3:
 	return Vector3(r if g == "E" else -r, 0, 0)
 
 
-## the way out by a gate from where one is. In the pit one comes before the gate first, and goes straight out through it: who made
-## for its middle from beside it would cut the corner, through its post
+## the way out by a gate from where one is, `reach` long either way. In the pit one comes before the gate first, and goes straight out
+## through it: who made for its middle from beside it would cut the corner, through its post. (One as long as the tiger comes before it
+## farther in: its head is not to be between the posts before the rest of it has come round)
 const BEFORE_R := 9.4
 
-func way_out(g: String, from: Vector3) -> Array:
+func way_out(g: String, from: Vector3, reach: float = 0.3) -> Array:
+	var before := minf(BEFORE_R, float(PIT_GATE[0]) - reach)
 	var out := gate_road(g)
 	out.reverse()
-	var beside := absf(from.z) > 0.9 or from.x * signf(gate_pos(g).x) < BEFORE_R
-	return ([gate_pos(g, BEFORE_R)] if beside and Vector2(from.x, from.z).length() < PIT_R else []) + out
+	# (one who has come as far as the gate, and fell there, goes on out: not back to its mouth first)
+	while out.size() > 1 and from.x * signf(gate_pos(g).x) > absf((out[0] as Vector3).x):
+		out.pop_front()
+	var beside := absf(from.z) > 0.9 or from.x * signf(gate_pos(g).x) < before
+	return ([gate_pos(g, before)] if beside and Vector2(from.x, from.z).length() < PIT_R else []) + out
 
 
 ## a piece's road: from off stage through its gate's corridor and straight on over the sand to TURN_R, and from there to its spot. (With
@@ -1287,6 +1293,12 @@ const HELD_R := 10.7              # nothing of a body is farther out: the wall (
 ## the nearest place to `at` in the fighting circle, for one who is `reach` long either way
 static func in_circle(at: Vector3, reach: float) -> Vector3:
 	return at.limit_length(FIGHT_R - reach)
+
+
+## can one who is `half` to either side walk here clear of the set: within the ring its pieces stand in, or in the lane before a gate
+static func clear_of_set(at: Vector3, half: float) -> bool:
+	var r := Vector2(at.x, at.z).length()
+	return r + half <= FIGHT_R + 0.3 or (r + half <= HELD_R and absf(at.z) + half <= r * sin(LANE - 0.1))
 
 
 ## where a body that has come to `at` stops: turned `yaw`, `half` as wide and as long, it is all within the wall

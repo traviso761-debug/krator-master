@@ -158,7 +158,8 @@ func _made(card: Dictionary) -> Dictionary:
 
 
 ## a card's fighters on their marks and the fight begun, on the dice of bout `n`. (In the show every bout's director starts from the
-## same dice, and each head's are hashed off its name: here each bout has its own, so that many of them say what the odds are)
+## same dice, and each head's are hashed off its name: here each bout has its own, so that many of them say what the odds are.) They
+## face the way they walked in: two beasts put down side by side facing nowhere start in each other's way, and lose more than they do
 func _enter(card: Dictionary, n: int) -> void:
 	var plan: RefCounted = arena.get("plan")
 	plan.set("card", card)
@@ -168,8 +169,10 @@ func _enter(card: Dictionary, n: int) -> void:
 	arena.call("_spawn_fighters", card)
 	for f: Dictionary in arena.get("fighters"):
 		var way: Array = f["node"].get("path")
-		if not way.is_empty():
+		if way.size() > 1:
+			var leg: Vector3 = way[-1] - way[-2]
 			(f["node"] as Node3D).position = way[-1]
+			f["node"].set("yaw", atan2(leg.x, leg.z))
 		f["node"].call("stop")
 	arena.call("_start_fight")
 	var fight: Node = arena.get("combat")
@@ -179,7 +182,8 @@ func _enter(card: Dictionary, n: int) -> void:
 
 
 ## `bouts` of a card, one after another: who won how many; in how many somebody ran, or of the beaten side was still up at the end; and
-## how far from the pit's middle anybody's body came. Not `kept`: as the fight engine has it, without the circle, the wall or the rule on nerve
+## how far from the pit's middle anybody's body came. Not `kept`: as the fight engine has it, without the circle, the wall or the rule on
+## nerve, and with bodies that are not solid (they shove one another about)
 func _fight(card: Dictionary, from: int, bouts: int, kept: bool = true) -> Dictionary:
 	var got := {"n": bouts, "a": 0, "b": 0, "draw": 0, "ran": 0, "left": 0, "far": 0.0}
 	var lengths: Array = []
@@ -188,6 +192,7 @@ func _fight(card: Dictionary, from: int, bouts: int, kept: bool = true) -> Dicti
 		var fight: Node = arena.get("combat")
 		var all: Array = (fight.get("fighters") as Array).duplicate()
 		if not kept:
+			fight.set("solid", false)
 			fight.set("routs", true)
 			for r: Dictionary in all:
 				r["ai"].bounds = Callable()
@@ -220,7 +225,7 @@ func _fight(card: Dictionary, from: int, bouts: int, kept: bool = true) -> Dicti
 
 ## how far from the pit's middle a fighter's body reaches
 static func _far(node: Node3D) -> float:
-	var half: Vector3 = ((node as KCombatCreature).spec["size"] if node is KCombatCreature else Vector3(0.6, 2.0, 0.6)) * 0.5
+	var half: Vector3 = ((node as KCombatCreature).drawn_box().size if node is KCombatCreature else Vector3(0.6, 2.0, 0.6)) * 0.5
 	var far := 0.0
 	for k: Vector2 in [Vector2(-1, -1), Vector2(1, -1), Vector2(1, 1), Vector2(-1, 1)]:
 		var c := node.position + Basis(Vector3.UP, node.rotation.y) * Vector3(half.x * k.x, 0, half.z * k.y)

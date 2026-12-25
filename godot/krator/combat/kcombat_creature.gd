@@ -231,6 +231,67 @@ func feet() -> Vector3:
 	return global_position if is_inside_tree() else position
 
 
+## the room it takes up seen from above (krator/combat/kbody_room.gd): as it is drawn, or as it lies if it is down
+func room() -> Dictionary:
+	var lies := pose.transform if brain != null and brain.state == KCombatBrain.State.DOWNED else Transform3D.IDENTITY
+	return room_at(feet(), yaw, lies)
+
+
+func room_at(at: Vector3, p_yaw: float, lies: Transform3D = Transform3D.IDENTITY) -> Dictionary:
+	var bx := lies * drawn_box()
+	var half := Vector2(bx.size.x, bx.size.z) * 0.5
+	var mid := Vector2(bx.get_center().x, bx.get_center().z)
+	var r := minf(half.x, half.y)
+	var line := half - Vector2(r, r)                 # (one wider than it is long: its line runs across it)
+	var to_world := Transform2D(Vector2(cos(p_yaw), -sin(p_yaw)), Vector2(sin(p_yaw), cos(p_yaw)), Vector2(at.x, at.z))
+	return {"a": to_world * (mid - line), "b": to_world * (mid + line), "r": r}
+
+
+var _box := AABB()
+
+## the rig's own box, standing: +z ahead of its middle, -z behind. Read off its meshes, for the bestiary's size is not always what the rig
+## has become. (A mesh on a skeleton is where any one of its bones puts it at rest: at rest they all agree)
+func drawn_box() -> AABB:
+	if _box.has_volume():
+		return _box
+	var all: Array = rig.find_children("*", "MeshInstance3D", true, false)
+	if rig is MeshInstance3D:
+		all.append(rig)
+	for mi: MeshInstance3D in all:
+		var at := Transform3D.IDENTITY
+		var shown := mi.mesh != null
+		var n: Node = mi
+		while n != pose and n != null and shown:
+			if n is Node3D:
+				shown = (n as Node3D).visible
+				at = (n as Node3D).transform * at
+			n = n.get_parent()
+		if not shown:
+			continue
+		var bones := mi.get_node_or_null(mi.skeleton) as Skeleton3D
+		if bones != null and mi.skin != null and mi.skin.get_bind_count() > 0:
+			var b := mi.skin.get_bind_bone(0)
+			if b < 0:
+				b = bones.find_bone(mi.skin.get_bind_name(0))
+			at = _in_pose(bones) * bones.get_bone_global_rest(maxi(b, 0)) * mi.skin.get_bind_pose(0)
+		var bx := at * mi.mesh.get_aabb()
+		_box = bx if not _box.has_volume() else _box.merge(bx)
+	if not _box.has_volume():
+		var size: Vector3 = spec["size"]             # (no meshes to read)
+		_box = AABB(Vector3(-size.x * 0.5, 0.0, -size.z * 0.5), size)
+	return _box
+
+
+## where a node of the rig is, from its pivot
+func _in_pose(n: Node) -> Transform3D:
+	var at := Transform3D.IDENTITY
+	while n != pose and n != null:
+		if n is Node3D:
+			at = (n as Node3D).transform * at
+		n = n.get_parent()
+	return at
+
+
 func go_to(points: Array, _then: Dictionary = {}) -> void:
 	path = points.duplicate()
 	var far := 0.0

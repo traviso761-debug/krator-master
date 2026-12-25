@@ -273,6 +273,7 @@ func begin_exchange(attacker: KCombatBrain, defender: KCombatBrain, link_or_key:
 	var base_dist := float(link.get("dist_m", 1.08))
 	if bool(link.get("lunge", false)) and attacker.stats != null:
 		base_dist *= attacker.stats.lunge_multiplier()
+	var reach_m := base_dist
 	# (a rider in the saddle, or the beast under her, keeps a foe on foot its girth further off: KCombatAI.girth_of)
 	base_dist += KCombatAI.girth_of(attacker.actor_3d) + KCombatAI.girth_of(defender.actor_3d)
 
@@ -291,6 +292,7 @@ func begin_exchange(attacker: KCombatBrain, defender: KCombatBrain, link_or_key:
 		"contact_t": contact_t,
 		"react_t": react_t,
 		"dist_m": base_dist,
+		"reach_m": reach_m,
 		"grapple": bool(link.get("grapple", false)),
 		"used_riposte": used_riposte,
 		"mid_swing_parry": mid_swing_auto,
@@ -546,7 +548,7 @@ func _step_exchange(ex: Dictionary, dt: float) -> void:
 
 	# Smoothly glide paired spacing toward link.dist_m during windup (100 ms snap for paired grapples)
 	if not bool(ex["contacted"]) and not bool(ex["link"].get("ranged", false)):
-		_glide_spacing(atk, def, float(ex["dist_m"]), 0.10 if bool(ex["grapple"]) else 0.18, dt)
+		_glide_spacing(atk, def, _solid_dist(ex) if solid else float(ex["dist_m"]), 0.10 if bool(ex["grapple"]) else 0.18, dt)
 
 	# 1. Pre-contact reaction trigger at max(0, hit_t - lead_s)
 	if not bool(ex["reacted"]) and t >= float(ex["react_t"]):
@@ -561,6 +563,21 @@ func _step_exchange(ex: Dictionary, dt: float) -> void:
 	if bool(ex["contacted"]) and t >= float(ex["contact_t"]) + 0.12:
 		ex["done"] = true
 		exchange_finished.emit(ex)
+
+
+## set, nobody in the fight stands in anybody else (krator/party/kparty_combat.gd `solid`)
+var solid := false
+
+## how far apart the two of an exchange are when it lands, by their bodies as they are drawn and as they are turned now
+func _solid_dist(ex: Dictionary) -> float:
+	var a := (ex["attacker"] as KCombatBrain).actor_3d
+	var d := (ex["defender"] as KCombatBrain).actor_3d
+	if a == null or d == null:
+		return float(ex["dist_m"])
+	var at: Vector3 = d.call("feet")
+	var away: Vector3 = (a.call("feet") as Vector3) - at
+	away.y = 0.0
+	return KCombatAI.between(a, d, at, away.normalized() if away.length() > 0.01 else Vector3.RIGHT, KCombatAI.reach_of(a, float(ex["reach_m"])))
 
 
 func _glide_spacing(atk: KCombatBrain, def: KCombatBrain, want_dist: float, tau: float, dt: float) -> void:

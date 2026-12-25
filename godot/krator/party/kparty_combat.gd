@@ -23,6 +23,7 @@ extends Node
 const Member := preload("res://krator/party/kparty_member.gd")
 const PlayerAvatar := preload("res://krator/player_avatar.gd")
 const KItems := preload("res://krator/items/kitems.gd")
+const Room := preload("res://krator/combat/kbody_room.gd")
 const Lab := preload("res://character_lab.gd")      # its combat clips: the grounded knock-down, the spear's guard and thrusts
 
 const FALL_S := 1.7              # seconds a fall is played before the body is left as it lies
@@ -31,6 +32,7 @@ const DEATH_CLIPS := ["knock_down", "cmu_fall_face_cut", "cmu_rug_pull_fall_cut"
 const STEP_IN := 0.9             # how much farther than a strike's own reach a blow by hand may start: she steps in
 const SHOULDER_M := 0.78         # two of a side nearer than this are eased apart
 const EASE_MPS := 1.6            # ... no faster than this
+const PART_MPS := 5.0            # in a solid fight, two who are in one another are parted no faster than this
 const AIM_FAR := 6.0             # how far off a look still finds a part of a foe
 const SIDE_OF := {"player": "party", "ally": "party", "neutral": "neutral", "hostile": "foe"}
 const STANCES := ["player", "ally", "neutral", "hostile"]
@@ -42,6 +44,17 @@ const STATUSES := {
 	"crippled_leg": "Crippled leg", "crippled_arm": "Crippled arm",
 }
 const ZONE_WORDS := {"head": "head", "chest": "chest", "stomach": "stomach", "left_arm": "left arm", "right_arm": "right arm", "left_leg": "left leg", "right_leg": "right leg"}
+
+## set, the fight's bodies are solid: nobody stands, strikes or walks in anybody else, whatever their size (krator/combat/kbody_room.gd). How
+## far off one stands, the places comrades take and the ways they walk go by the bodies as they are drawn; unset, by their middles alone,
+## and a man takes his stand inside a beast longer than his reach (the Thunderdome's bouts set it)
+var solid := false:
+	set(v):
+		solid = v
+		if director != null:
+			director.solid = v
+		for f_v: Variant in fighters:
+			((f_v as Dictionary)["ai"] as KCombatAI).solid = v
 
 signal fighter_down(member: Node3D, by: Node3D, zone: String)
 signal fight_over(winner: String)
@@ -344,7 +357,8 @@ func enlist(m: Node3D, side: String, skill: float = 1.0, stats: Dictionary = {})
 			prog.call("apply", m))
 	director.register_fighter(br)
 	var ai := KCombatAI.new().setup(br, m, side, style, str(m.get("who")))
-	ai.route = func(from: Vector3, to: Vector3) -> Array: return _round_known(from, [to], side)
+	ai.solid = solid
+	ai.route = func(from: Vector3, to: Vector3) -> Array: return round_bodies(ai.body, from, _round_known(from, [to], side), _open_to.bind(ai)) if solid else _round_known(from, [to], side)
 	ai.light_fn = func(p: Vector3) -> float: return hazards.light_at(p) if hazards != null else 1.0
 	var f := {"member": m, "brain": br, "stats": st, "ai": ai, "side": side, "down_t": 0.0, "band": band}
 	fighters.append(f)
@@ -1561,7 +1575,8 @@ func enlist_mech(m: KMechBody, side: String, skill: float = 1.0) -> Dictionary:
 	st.perception = 70.0 * skill
 	director.register_fighter(br)
 	var ai := KCombatAI.new().setup(br, m, side, "stalker", str(m.who))
-	ai.route = func(from: Vector3, to: Vector3) -> Array: return _round_known(from, [to], side)
+	ai.solid = solid
+	ai.route = func(from: Vector3, to: Vector3) -> Array: return round_bodies(ai.body, from, _round_known(from, [to], side), _open_to.bind(ai)) if solid else _round_known(from, [to], side)
 	ai.light_fn = func(p: Vector3) -> float: return hazards.light_at(p) if hazards != null else 1.0
 	var f := {"member": m, "brain": br, "stats": st, "ai": ai, "side": side, "down_t": 0.0, "mech": true}
 	fighters.append(f)
@@ -1657,7 +1672,8 @@ func add_creature(c: KCombatCreature, side: String, skill: float = 1.0) -> Dicti
 	director.register_fighter(br)
 	c.brain = br
 	var ai := KCombatAI.new().setup(br, c, side, String(c.spec["style"]), c.who)
-	ai.route = func(from: Vector3, to: Vector3) -> Array: return _round_known(from, [to], side)
+	ai.solid = solid
+	ai.route = func(from: Vector3, to: Vector3) -> Array: return round_bodies(ai.body, from, _round_known(from, [to], side), _open_to.bind(ai)) if solid else _round_known(from, [to], side)
 	var f := {"member": c, "brain": br, "stats": st, "ai": ai, "side": side, "down_t": 0.0}
 	if c.crew != null:
 		f["crew"] = c.crew
@@ -2395,6 +2411,8 @@ func step(dt: float) -> void:
 			m.set("activity", "Fighting" if ai.target != null else "On guard")
 	director.tick(dt)
 	_ease_apart(dt)
+	if solid:
+		_part_bodies(dt)
 	for f_v3: Variant in fighters:
 		var f3: Dictionary = f_v3
 		var ai3 := f3["ai"] as KCombatAI
@@ -2453,6 +2471,78 @@ func _ease_apart(dt: float) -> void:
 				ma.position -= dirn * push * (2.0 if b_fixed else 1.0)
 			if not b_fixed:
 				mb.position += dirn * push * (2.0 if a_fixed else 1.0)
+
+
+## ... and in a solid fight nobody is in anybody, foe or comrade: two that are, are parted along the shortest way, the lighter giving way the
+## more. A beast that has fallen lies where it fell, and is stood clear of. Over a man who has, one steps; but no beast comes down on him
+func _part_bodies(dt: float) -> void:
+	var rooms: Array = []
+	for f_v: Variant in fighters:
+		var f: Dictionary = f_v
+		var m := f["member"] as Node3D
+		# (one thrown loose is nowhere until he is up again)
+		rooms.append({} if ragdolls.has(m) and not (f["ai"] as KCombatAI).out else Room.of(m))
+	for i in range(fighters.size()):
+		for j in range(i + 1, fighters.size()):
+			var a: Dictionary = fighters[i]
+			var b: Dictionary = fighters[j]
+			if (rooms[i] as Dictionary).is_empty() or (rooms[j] as Dictionary).is_empty() or _steps_over(a, b) or _steps_over(b, a):
+				continue
+			var g := Room.gap(rooms[i], rooms[j])
+			if float(g["m"]) >= 0.0:
+				continue
+			var ma := a["member"] as Node3D
+			var mb := b["member"] as Node3D
+			if _rides(ma, mb) or _rides(mb, ma):
+				continue
+			var ha := _heft(a)
+			var hb := _heft(b)
+			if is_inf(ha) and is_inf(hb):
+				continue
+			var share := 0.0 if is_inf(ha) else (1.0 if is_inf(hb) else hb / (ha + hb))      # (how much of it is a's to give)
+			var push: Vector2 = (g["way"] as Vector2) * minf(-float(g["m"]), PART_MPS * dt)
+			_shift(ma, rooms[i], -push * share)
+			_shift(mb, rooms[j], push * (1.0 - share))
+
+
+## a beast struck down, while it is still coming down
+static func _topples(f: Dictionary) -> bool:
+	return (f["ai"] as KCombatAI).out and f["member"] is KCombatCreature and float(f["down_t"]) > FALL_S - 1.0
+
+
+static func _steps_over(f: Dictionary, down: Dictionary) -> bool:
+	return (down["ai"] as KCombatAI).out and not down["member"] is KCombatCreature and not _topples(f)
+
+
+## how hard one is to shove aside, a man being 1: by its bulk. One who is down, or whom another hand holds, is not moved
+func _heft(f: Dictionary) -> float:
+	var m := f["member"] as Node3D
+	var ai := f["ai"] as KCombatAI
+	if (ai.out or ai.manual or bool(m.get("slaved"))) and not _topples(f):
+		return INF
+	return maxf(1.0, (m as KCombatCreature).drawn_box().get_volume()) if m is KCombatCreature else 1.0
+
+
+func _shift(m: Node3D, room: Dictionary, by: Vector2) -> void:
+	m.position += Vector3(by.x, 0.0, by.y)
+	room["a"] = (room["a"] as Vector2) + by
+	room["b"] = (room["b"] as Vector2) + by
+
+
+## `pts`, walked by `who` from `from`, taken round every body in the way (Room.way_round): those who stand, and a beast that lies there
+func round_bodies(who: Node3D, from: Vector3, pts: Array, open: Callable = Callable()) -> Array:
+	var rooms: Array = []
+	for f_v: Variant in fighters:
+		var f: Dictionary = f_v
+		var m := f["member"] as Node3D
+		if m == who or not is_instance_valid(m) or ragdolls.has(m) or ((f["ai"] as KCombatAI).out and not m is KCombatCreature):
+			continue
+		rooms.append(Room.of(m))
+	return Room.way_round(from, pts, float(Room.of(who)["r"]), rooms, open)
+
+
+func _open_to(at: Vector3, ai: KCombatAI) -> bool:
+	return not ai.bounds.is_valid() or at.distance_to(ai.bounds.call(at) as Vector3) < 0.3
 
 
 # ---------------------------------------------------------------------------

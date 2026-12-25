@@ -318,8 +318,18 @@ func _plan_checks() -> void:
 	ok("whoever keeps to the fighting circle is clear of every set", in_ring < Plan.FIGHT_R + 0.3 and Plan.in_circle(Vector3(2, 0, -3), 1.4) == Vector3(2, 0, -3), "%.2f m" % in_ring)
 	var cut := _corners_cut(P.way_out)
 	ok("whoever walks or is dragged out, from anywhere in the pit, keeps between the pit's own gateposts and clear of its leaf", cut[0] == 0 and cut[1] > 1000, "%d of %d" % cut)
-	var straight := _corners_cut(func(g: String, _from: Vector3) -> Array: return [Plan.gate_pos(g), Plan.offstage(g)])
+	var straight := _corners_cut(func(g: String, _from: Vector3, _reach: float) -> Array: return [Plan.gate_pos(g), Plan.offstage(g)])
 	ok("one who makes straight for the gate's middle from beside it is caught (fault)", straight[0] > 0, "%d of %d" % straight)
+	var as_a_man := _corners_cut(func(g: String, from: Vector3, _reach: float) -> Array: return P.way_out(g, from))
+	ok("a tiger that comes round before the gate where a man does is caught (fault)", as_a_man[0] > 0, "%d of %d" % as_a_man)
+	var back := [0, 0]
+	for g: String in ["E", "W"]:
+		for u in range(9, 24):
+			var from := Plan.gate_pos(g, u) + Vector3(0, 0, 0.4)
+			back[0] += int((P.way_out(g, from) as Array).any(func(p: Vector3) -> bool: return absf(p.x) < u))
+			back[1] += int((P.gate_road(g) as Array).any(func(p: Vector3) -> bool: return absf(p.x) < u))
+	ok("one who is in a gate or its corridor goes on out of it, not back into the pit first", back[0] == 0, "%d of 30" % back[0])
+	ok("one who takes the whole road out from there is caught (fault)", back[1] > 10, "%d of 30" % back[1])
 	# ... and the pieces of a set after one another
 	var jam := [0, 0.0, INF, INF]
 	for st3: String in Plan.STAGES:
@@ -588,7 +598,7 @@ static func _in_leaf(box: PackedVector2Array, g: String) -> bool:
 	return not Geometry2D.intersect_polygons(box, leaf).is_empty()
 
 
-const BODIES := [Vector2(0.3, 0.3), Vector2(0.48, 1.33), Vector2(0.76, 1.38)]   # half as wide and as long as a man, the tiger and the beetle
+const BODIES := [Vector2(0.3, 0.3), Vector2(0.49, 2.4), Vector2(1.2, 1.85)]   # half as wide and as long as a man, the tiger and the beetle
 
 ## how far from the pit's middle a body reaches that is turned `yaw`, `half` as wide and as long
 static func _far(at: Vector3, yaw: float, half: Vector2) -> float:
@@ -616,15 +626,16 @@ static func _in_wall(at: Vector3, half: float) -> bool:
 	return r + half > Plan.WALL_IN and r - half < POSTS.y and absf(at.z) + half > POSTS.z
 
 
-## a man, a man dragged and the beetle on their way out by `way` (of a gate and a place: the points from there) from all over the pit:
-## [how many of them are in a post of the pit's own gate or its leaf on the way, how many went]
+## a man, a man dragged, the tiger and the beetle on their way out by `way` (of a gate, a place, and how long they are either way: the points
+## from there), a man from all over the pit, a beast from wherever a bout leaves it: [how many of them are in a post of the pit's own gate or
+## its leaf on the way, how many went]
 static func _corners_cut(way: Callable) -> Array:
 	var out := [0, 0]
 	for g: String in ["E", "W"]:
-		for who: Vector2 in [Vector2(0.3, 0.3), Vector2(0.9, 0.3), Vector2(1.38, 0.76)]:
+		for who: Vector2 in [Vector2(0.3, 0.3), Vector2(0.9, 0.3), Vector2(2.4, 0.49), Vector2(1.85, 1.2)]:
 			for k in range(24 * 10):
-				var from := Vector3(Plan.PIT_R - 0.35 - who.y, 0, 0).rotated(Vector3.UP, TAU * float(k % 24) / 24.0) * float(k / 24 + 1) / 10.0
-				var road: Array = [from] + way.call(g, from)
+				var from := Vector3(minf(Plan.PIT_R - 0.35 - who.y, Plan.FIGHT_R + 2.0 if who.x > 1.0 else INF), 0, 0).rotated(Vector3.UP, TAU * float(k % 24) / 24.0) * float(k / 24 + 1) / 10.0
+				var road: Array = [from] + way.call(g, from, who.x)
 				var bad := false
 				var d := 0.0
 				while d < 40.0 and not bad:
@@ -1000,15 +1011,19 @@ func _movers(ph: String) -> Array:
 		var node: Node3D = fd["node"] if is_instance_valid(fd["node"]) else null
 		if node == null:
 			continue
-		var big: Vector3 = (node as KCombatCreature).spec["size"] if node is KCombatCreature else Vector3(0.6, HEAD, 0.6)
+		var big: Vector3 = (node as KCombatCreature).drawn_box().size if node is KCombatCreature else Vector3(0.6, HEAD, 0.6)
 		if bout:
 			var drawn: Node3D = node.get("holder") if node is KFightBody else node
 			var far := _far(drawn.global_position, drawn.global_rotation.y, Vector2(big.x, big.z) * 0.5)
 			if far > out_most:
 				out_most = far
 				out_most_at = "%s in %s" % [fd["kind"], (arena.get("plan") as KArenaPlan).card.get("key", "")]
-		if bool(fd.get("down", false)):
-			add.call("fallen", fd["kind"], node.global_position, node.rotation.y - PI / 2, Vector3(maxf(big.z, 1.8) * 0.5, big.x * 0.5, minf(big.x, big.y)))
+		if bool(fd.get("down", false)) and node is KCombatCreature:
+			# (on its side, all of it to one side of its feet)
+			var lies: AABB = (node as KCombatCreature).pose.transform * (node as KCombatCreature).drawn_box()
+			add.call("fallen", fd["kind"], node.global_transform * lies.get_center(), node.rotation.y - PI / 2, Vector3(lies.size.z * 0.5, lies.size.x * 0.5, lies.end.y))
+		elif bool(fd.get("down", false)):
+			add.call("fallen", fd["kind"], node.global_position, node.rotation.y - PI / 2, Vector3(0.9, 0.3, 0.6))
 		else:
 			add.call("fighters in" if ph in ["enter", "fight"] else "fighters out", fd["kind"], node.global_position, 0.0, Vector3(big.z * 0.5, big.x * 0.5, big.y))
 	var P := arena.get("plan") as KArenaPlan
