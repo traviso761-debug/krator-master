@@ -94,6 +94,7 @@ var sneaking := false        # moving quietly (the Sneak use): slower, and its s
 var leadership := 15.0       # steadying the side: a leader near lifts its comrades' morale, and its Rally (KCombatMorale)
 var morale := 70.0           # nerve, 0..100 (KCombatMorale): shaken under 40, breaking under 20, routed at 5
 var routed := false          # running from the fight (KCombatAI flees) until clear of its foes
+var cornered := false        # it has nowhere to run (a fight in a pit): its nerve gone, it fights on, breaking
 var fearless := false        # no morale at all: machines, Stalkers
 var needs: Dictionary = {}    # the sim's meters (KCombatNeeds): eat, drink, sleep, warmth, 0 met .. 100 desperate
 var need_trait := ""         # the sim's trait that weighs them (glutton, ascetic ..)

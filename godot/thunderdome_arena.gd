@@ -651,6 +651,11 @@ func _build_gates() -> void:
 
 const MAN := Vector3(0.6, 2.0, 0.6)    # the room a man takes in a gateway, helmet and all
 
+## how wide, high and long a fighter is
+static func _size(node: Node3D) -> Vector3:
+	return (node as KCombatCreature).spec["size"] if node is KCombatCreature else MAN
+
+
 ## the gates' bars (KArenaPlan.step_bars draws them up and lets them down). The plan knows when the set and its hands pass; it is
 ## told here of the others: a fighter or a beast by the path it has before it, and at a bout's end by the one it will take
 ## when it has saluted, the fallen by their attendants' times. Bars that are down stop a fighter (KArenaPlan.barred)
@@ -663,7 +668,7 @@ func _step_bars(step: float) -> void:
 			continue
 		var g := String(f["home"])
 		var beast := node as KCombatCreature
-		var size: Vector3 = beast.spec["size"] if beast != null else MAN
+		var size := _size(node)
 		if _is_down(node):
 			# (one who falls in the gateway holds the bars up until it has been dragged clear)
 			due[g] = minf(due[g], Plan.gate_ahead(g, node.position, [], maxf(size.z, 1.8) * 0.5))
@@ -674,8 +679,8 @@ func _step_bars(step: float) -> void:
 		var wait := 0.0
 		if plan.phase == "enter":
 			mps /= plan.pace
-		elif plan.phase == "after" and not _after_walk:
-			wait = SALUTE_S * plan.pace - plan.t
+		elif plan.phase == "after" and _waits(node):
+			wait = maxf(0.0, SALUTE_S * plan.pace - plan.t)
 			way = plan.way_out(g, node.position)
 		due[g] = minf(due[g], wait + Plan.gate_ahead(g, node.position, way, size.z * 0.5) / mps)
 	for d: Dictionary in drags:
@@ -895,7 +900,7 @@ func _spawn_fighters(c: Dictionary) -> void:
 			# the walk graph's road from off stage to the gate's mouth, then out onto the sand to the mark
 			node.call("go_to", plan.gate_road(gate).slice(1) + [spot])
 			fighters.append({"node": node, "side": "party" if side_key == "a" else "foe", "kind": kind, "home": gate, "creature": spec.has("fauna"),
-				"skill": float((c.get("skill", {}) as Dictionary).get(side_key, 1.0)), "stands": (c.get("stands", []) as Array).has(side_key)})
+				"skill": float((c.get("skill", {}) as Dictionary).get(side_key, 1.0))})
 			n_in += 1
 	for gate2: Node3D in portcullis.values():
 		(gate2.get("rig") as Node).call("trigger_interaction")
@@ -934,6 +939,7 @@ func _start_fight() -> void:
 	combat.name = "Bout%d" % plan.n_bouts
 	add_child(combat)
 	combat.call("setup", null, false)
+	combat.set("routs", false)                    # (nobody leaves the pit: a side that breaks fights on, as each of them does)
 	var sides := {"party": 0, "foe": 0}
 	for f: Dictionary in fighters:
 		var node: Node3D = f["node"] if is_instance_valid(f["node"]) else null
@@ -942,8 +948,9 @@ func _start_fight() -> void:
 			rec = combat.call("add_creature", node, f["side"], f["skill"])
 		else:
 			rec = combat.call("add_body", node, f["side"], f["skill"], _skills(String(f["kind"])))
-		if bool(f["stands"]) and not rec.is_empty():
-			(rec["stats"] as KCombatStats).fearless = true
+		if not rec.is_empty():
+			(rec["stats"] as KCombatStats).cornered = true
+			(rec["ai"] as KCombatAI).bounds = Plan.in_circle.bind(_size(node).z * 0.5)
 		sides[f["side"]] = int(sides[f["side"]]) + 1
 	if int(sides["party"]) == 0 or int(sides["foe"]) == 0:
 		plan.external_fights = false
@@ -952,6 +959,27 @@ func _start_fight() -> void:
 	combat.connect("fight_over", Callable(self, "_on_fight_over"))
 	combat.connect("fighter_down", Callable(self, "_on_fighter_down"))
 	stats["bouts_engine"] = int(stats["bouts_engine"]) + 1
+
+
+## a step of the bout. The pit's wall holds everyone in it, whatever carried them there, until the survivors walk out
+func _step_fight(step: float) -> void:
+	combat.call("step", step)
+	if _after_walk:
+		return
+	var thrown: Dictionary = combat.get("ragdolls")
+	for f: Dictionary in fighters:
+		var node: Node3D = f["node"] if is_instance_valid(f["node"]) else null
+		if node == null:
+			continue
+		if thrown.has(node):
+			(thrown[node] as KRagdoll).bounds = Plan.held.bind(0.0, Vector2(0.1, 0.1))     # (each part of a tumbling body)
+			continue
+		var size := _size(node)
+		var at := Plan.held(node.position, node.rotation.y, Vector2(size.x, size.z) * 0.5)
+		if at != node.position:
+			node.position = at
+			if node is KFightBody:
+				(node as KFightBody).sync_holder()
 
 
 func _on_fight_over(w: String) -> void:
@@ -1063,13 +1091,21 @@ func _step_drags() -> void:
 	drags = keep
 
 
-## after the bout: the ones still standing turn to the box and salute, then walk back out through their own gate
+## after the bout: the ones still standing turn to the box and salute, then walk back out through their own gate, each as soon as the
+## last of their own blow is over (sent off in the middle of it, one is stopped again by the fight's step, and stays)
 func _walk_out() -> void:
 	for f: Dictionary in fighters:
 		var node: Node3D = f["node"] if is_instance_valid(f["node"]) else null
-		if not is_instance_valid(node) or _is_down(node):
+		if node == null or _is_down(node) or not _waits(node):
 			continue
-		node.call("go_to", plan.way_out(String(f["home"]), node.position))
+		var rec: Dictionary = combat.call("fighter", node) if combat != null and plan.phase == "after" else {}
+		if rec.is_empty() or (rec["brain"] as KCombatBrain).state == KCombatBrain.State.IDLE:
+			node.call("go_to", plan.way_out(String(f["home"]), node.position))
+
+
+## a survivor who has not set out yet
+static func _waits(node: Node3D) -> bool:
+	return (node.get("path") as Array).is_empty() and Vector2(node.position.x, node.position.z).length() < Plan.PIT_R
 
 
 # ---------------------------------------------------------------------------- the clock
@@ -1088,7 +1124,8 @@ func _process(dt: float) -> void:
 			"gong":
 				_start_fight()
 			"bout_over":
-				pass
+				if String(ev["winner"]) == "draw" and combat != null:
+					combat.call("call_off")               # (its time is up: whoever still stands stops, and walks out as a winner does)
 			"phase":
 				if String(ev["phase"]) in ["change", "empty"]:
 					_start_drags()
@@ -1098,15 +1135,16 @@ func _process(dt: float) -> void:
 			if is_instance_valid(f["node"]):
 				(f["node"] as Node3D).call("step", step / plan.pace)
 	elif combat != null and plan.phase == "fight":
-		combat.call("step", step)
+		_step_fight(step)
 	elif plan.phase == "after":
-		if not _after_walk and plan.t > SALUTE_S * plan.pace:
-			_after_walk = true
+		_after_walk = plan.t > SALUTE_S * plan.pace
+		if _after_walk:
 			_walk_out()
 		if combat != null:
-			combat.call("step", step)
+			_step_fight(step)
 	elif plan.phase in ["change", "empty"]:
 		# the bout's survivors keep walking off; the fallen lie until their attendants come
+		_walk_out()
 		for f: Dictionary in fighters:
 			var fo: Variant = f["node"]
 			if is_instance_valid(fo) and not bool(f.get("down", false)):

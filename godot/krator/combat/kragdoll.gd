@@ -32,6 +32,7 @@ var fig: KCharFigure = null
 var skel: Skeleton3D = null
 var ground: Callable = Callable()
 var ground3: Callable = Callable()   # (x, z, y) -> the surface under a point at its height (a ruin's floors), before `ground`
+var bounds: Callable = Callable()    # (p: Vector3) -> Vector3: where a point stops that has come to p (a wall round the fight); unset, it goes on
 var pos: Dictionary = {}           # point -> Vector3 (world)
 var prev: Dictionary = {}
 var sticks: Array = []             # [a, b, rest, kind (0 equal, 1 at least)]
@@ -180,6 +181,8 @@ func step(dt: float) -> void:
 				pos[p] = c2
 				var pv: Vector3 = prev[p]
 				prev[p] = Vector3(lerpf(pv.x, c2.x, 0.35), pv.y, lerpf(pv.z, c2.z, 0.35))
+			if bounds.is_valid():
+				pos[p] = bounds.call(pos[p])
 	if fastest < 0.25 and t > 0.6:
 		_still += dt
 	else:

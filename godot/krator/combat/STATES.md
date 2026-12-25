@@ -53,7 +53,8 @@ built yet unless the "Now" column says so.
    longer pauses between blows, blows astray, a looser guard); routed at 5: it runs from the nearest foe striking at
    nothing until none is within 20 m, then stands at 25. Rally (leadership, 30 s) lifts every comrade within 12 m and
    stands a runner again. A raid is a band: half of it down, or its average under 25, and it breaks as one; its runners
-   leave the field at 19 m (or, running 12 s, once none is within 7 m: the yard has walls). Machines and Stalkers are fearless. Not yet: taboo places, traits.
+   leave the field at 19 m (or, running 12 s, once none is within 7 m: the yard has walls). Machines and Stalkers are fearless. One with
+   nowhere to run (`KCombatStats.cornered`: the Thunderdome's pit) never routs: it fights on, breaking. Not yet: taboo places, traits.
 5. **Heat (cybernetic).** Every cyber use (Overclock, Targeting, a cyber arm's strike) adds heat. Past a line there is
    a misfire or a self-EMP. This gives cyber builds a budget the way stamina does for flesh.
 

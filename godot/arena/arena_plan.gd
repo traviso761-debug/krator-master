@@ -94,9 +94,8 @@ const KINDS := {
 const FIGHTER_PEOPLE := "captives_and_arena"
 ## the eight cards (Voth's roster: one even duel, the rest mismatches; w weights the draw); `stage` names the set.
 ## A card may set its odds, where the fight engine's own come out far from `roll_winner`'s: `skill`, how well a side fights in it (by side;
-## 1 where not named), and `stands`, the sides whose nerve does not break. By them the beast bout's man wins about one in four (the owner,
-## 2026-12-24). Without them two beasts pin him, and he never beat them in the pit, only from outside it, gone out through the wall
-## (tests/arena/bout_odds_test.gd counts them)
+## 1 where not named). By it the beast bout's man wins about one in four (the owner, 2026-12-24); at his plain skill the two beasts pin
+## him and he won one in 48 (tests/arena/bout_odds_test.gd counts them)
 const CARDS := [
 	{"key": "duel", "w": 3, "note": "matched pair, blade against blade", "a": ["armed"], "b": ["armed"], "stage": "clear"},
 	{"key": "two_on_one", "w": 4, "note": "two pitfighters against a champion", "a": ["armed", "armed"], "b": ["champion"], "stage": "barricades"},
@@ -105,7 +104,7 @@ const CARDS := [
 	{"key": "hunt", "w": 3, "note": "two netters against a pit lizard", "a": ["netter", "netter"], "b": ["lizard"], "stage": "hunt"},
 	{"key": "shell", "w": 2, "note": "one blade against a shell beetle", "a": ["armed"], "b": ["beetle"], "stage": "hunt"},
 	{"key": "swarm", "w": 2, "note": "one man, two beasts", "a": ["champion"], "b": ["beetle", "lizard"], "stage": "hunt",
-		"skill": {"a": 1.24}, "stands": ["a"]},
+		"skill": {"a": 1.45}},
 	{"key": "mixed", "w": 2, "note": "an armed man and a condemned one against a tiger", "a": ["armed", "unarmed"], "b": ["tiger"], "stage": "posts"},
 ]
 ## the stage sets: [pack, node, half-size across, half-size deep] (the pack a props glb under res://data/props, the node
@@ -1279,6 +1278,30 @@ static func gate_spans(g: String, road: Array, grow: float = 0.0) -> Array:
 static func gate_ahead(g: String, at: Vector3, pts: Array, reach: float) -> float:
 	var spans := gate_spans(g, [at] + (pts if not pts.is_empty() else [at]), reach)
 	return INF if spans.is_empty() else float(spans[0][0])
+
+
+## A BOUT STAYS IN THE PIT. The fighters choose their ground in the fighting circle (`in_circle`), clear of the set and in sight of every
+## seat. And the pit's wall holds whoever is carried out of it, by a lunge or a fall, whichever way they lie (`held`)
+const HELD_R := 10.7              # nothing of a body is farther out: the wall (PIT_R), less what a gate's leaf laid back on it stands out
+
+## the nearest place to `at` in the fighting circle, for one who is `reach` long either way
+static func in_circle(at: Vector3, reach: float) -> Vector3:
+	return at.limit_length(FIGHT_R - reach)
+
+
+## where a body that has come to `at` stops: turned `yaw`, `half` as wide and as long, it is all within the wall
+static func held(at: Vector3, yaw: float, half: Vector2) -> Vector3:
+	var on := Vector3(sin(yaw), 0, cos(yaw)) * half.y
+	var by := Vector3(cos(yaw), 0, -sin(yaw)) * half.x
+	for _i in 4:                     # (with its farthest corner back at the wall, another may be past it)
+		var out := Vector3.ZERO
+		for c: Vector3 in [at + on + by, at + on - by, at - on + by, at - on - by]:
+			if c.length() > out.length():
+				out = c
+		if out.length() <= HELD_R:
+			break
+		at -= out - out.limit_length(HELD_R)
+	return at
 
 
 ## where a body that has come to `at` stands, `reach` long either way and `head` high: bars that are lower than its head keep it

@@ -264,6 +264,8 @@ func _crowded(at: Vector3, everyone: Array) -> bool:
 func _stand_spot(enemy: Vector3, away: Vector3, reach: float, everyone: Array) -> Vector3:
 	for a: float in SPREAD:
 		var at := enemy + away.rotated(Vector3.UP, a) * reach
+		if _flat(at, _within(at)) > 0.01:
+			continue                              # (out of bounds: it goes round its enemy, not back over the edge)
 		var taken := false
 		for o_v: Variant in everyone:
 			var o := o_v as KCombatAI
@@ -274,7 +276,16 @@ func _stand_spot(enemy: Vector3, away: Vector3, reach: float, everyone: Array) -
 				break
 		if not taken:
 			return at
-	return enemy + away * reach
+	return _within(enemy + away * reach)
+
+
+## the bounds of its fight, which it does not step out of of itself (the arena's fighting circle): (at: Vector3) -> Vector3, the
+## nearest place within them; unset, it stands where it likes
+var bounds: Callable = Callable()
+
+
+func _within(at: Vector3) -> Vector3:
+	return bounds.call(at) if bounds.is_valid() else at
 
 
 ## a way round what its side knows to be dangerous (kparty_combat sets it: KHazardSet.path); unset, a straight line

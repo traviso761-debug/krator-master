@@ -12,7 +12,7 @@ own; putting it in a town is the owner's choice.
 | `arena/arena_pit_gate.gd` | the gate in the pit's wall before it: the kit's cut out of the building's mesh, and one as high as the portcullis built in its place |
 | `krator/sim/town/ktown_walk.gd` | the shared walk graph (RECONCILE step 5, the recon-walk session's file, taken as it stood: on a merge take theirs) |
 | `tests/arena/thunderdome_timetable_test.gd` | headless: the timetable, the stage swaps and the hands' steps, the crowd's walk and the sight lines; `'--' --scene` also runs the scene's director for a session |
-| `tests/arena/bout_odds_test.gd` | headless: the beast bout fought over and over by the arena's own fighters, and who wins; `'--' --card=<key>` does it for any card and prints the count (`--bouts=<n>`, `--skill=<k>`), to set its odds by |
+| `tests/arena/bout_odds_test.gd` | headless: every card fought by the arena's own fighters: nobody leaves the pit and nobody runs; and the beast bout over and over, and who wins. `'--' --card=<key>` does it for any card and prints the count (`--bouts=<n>`, `--skill=<k>`), to set its odds by |
 
 ## Run
 
@@ -39,11 +39,23 @@ empties (80 s) while the floor is struck, a short interval, and the next session
 The cards are Voth's (`settlements/voth/src/78j-life-arena.js`): one even duel, seven mismatches, weighted. A bout the engine
 cannot run (a missing rig) falls by Voth's roll, weighted by side strength to the 1.6.
 
+**A bout stays in the pit** (the owner, 2026-12-25). The fighters choose their ground in the fighting circle (`in_circle`,
+`KCombatAI.bounds`): one with its edge at their back goes round their enemy, not out over it. So the fight is in every seat's
+sight and clear of the set. A blow that throws a man can lay him out about 2 m past the edge, and he comes back in. The pit's
+wall holds whoever is carried as far as that, men and beasts, standing or tumbling, every part of them (`held`,
+`KRagdoll.bounds`). And nobody runs: one whose nerve breaks fights on, slower to strike and wider of the mark
+(`KCombatStats.cornered`), until one side is all down. Before this somebody was in the wall or past it in about one bout in three.
+Who wins is as it was: 16 bouts of each of the seven other cards came out the same, bout by bout.
+
+A bout that has no winner after 75 s (`FIGHT_MAX_S`) is a draw: the fight is called off (`call_off`) and both sides walk out. It
+is about one beast bout in a hundred, and none of the others so far. After every bout the survivors salute for 3 s and leave by
+their own gates, each as soon as the last of their own blow is over.
+
 **The beast bout's odds are set on its card** (one man, two beasts; the owner, 2026-12-24: he wins about one in four, the roll's
-odds for it). Two beasts pin one man: at his own skill he never beat them in the pit, in 48 bouts; in the nine he was given he had
-gone out through the wall. In this card he fights at 1.24 times his skill (`skill`) and his nerve does not break (`stands`), and
-he won 28 of 100, each of them in the pit. The number is not touchy: from 1.20 to 1.25 he won 147 of 568. `bout_odds_test.gd`
-checks it, and fights any other card to set its odds by. Those come out as the fight engine has them.
+odds for it). Two beasts pin one man: at his own skill he won one bout in 48. In this card he fights at 1.45 times his skill
+(`skill`), and won 25 of 100. More of it does not help him: from about 1.4 on, his attack, his guard and his toughness are as
+good as the fight engine lets anyone's be. `bout_odds_test.gd` checks it, and fights any other card to set its odds by. Those
+come out as the fight engine has them.
 
 The sets: a duel clears the floor; a beast hunt brings rocks, a felled tree and bones; a fight of many brings barricades; a
 condemned man's bout brings stakes, a skull totem and braziers. Every piece stands between 7 and 10 m from the centre,
@@ -104,8 +116,8 @@ the fighting circle (tested). One leaf as high as the gate would stand 6.8 m hig
 **When they move** (`KArenaPlan.step_bars`). They rise for whoever is on the road through the gate: fighters and beasts
 coming in, survivors walking out, the hands with the set, the attendants with the fallen. They start up 3.2 s before the
 first of them is between the piers, and are up in 2.3 s. They stay up if the next is no more than 6 s off, and over anyone
-who falls there until the body has been dragged clear; then they come down in 1.7 s. While a bout is fought they are down,
-and stop whoever runs at them (`barred`). These are the show's seconds: `--pace` scales them.
+who falls there until the body has been dragged clear; then they come down in 1.7 s. While a bout is fought they are down.
+Wherever they are lower than a head they stop whoever comes to them (`barred`). These are the show's seconds: `--pace` scales them.
 
 **The crowd** goes by on the north side, through the 0.69 m between the pier and the corridor's wall. The gong and the windlass
 are both on the south pier, out of its way.
@@ -130,22 +142,16 @@ from the pit's middle, and then go straight out (`way_out`); making for it from 
 or the leaf. The two who haul a piece out make for the middle of the gate from where they took hold of it (`hand_ways`), not straight
 ahead of it: before a long one, as it swings round from its spot, they went through the post.
 
-**Not right yet: a fighter is not held in the pit.** One who breaks and runs in a bout, and is stopped by the bars, can still
-get out through the pit's wall beside the gate. At the end they come back in through a pier to leave by the gate. The test counts
-them (`strays`) and does not hold that against the piers; the bars it checks for them as for anyone. It is not only the runners: a
-fight can drift out. Somebody was in the pit's wall or past it in about one bout in three of the show (counted 2026-12-24): in 15 of
-16 bouts of three on two and 11 of 16 of two on one, where the side that breaks runs; in 12 of 16 with the shell beetle, which drift;
-in none with the tiger or the netters. In the beast bout it is the second beast, which runs when the first one falls.
-
-**Nor do the crews make way for one another.** One that walks in to strike, or home again, goes through the sledges it meets on
-the sand, and in some sets two crews walk in together, one inside the other. The attendants still jump, too: 1.3 m, to the front
-of a fallen body, in the frame they take hold of it.
+**Not right yet: the crews do not make way for one another.** One that walks in to strike, or home again, goes through the
+sledges it meets on the sand, and in some sets two crews walk in together, one inside the other. The attendants still jump,
+too: 1.3 m, to the front of a fallen body, in the frame they take hold of it.
 
 **Tested** (`thunderdome_timetable_test.gd`). On the plan: the bars are up over every set and its hands and down in every bout
 of two sessions, and right up for a runner, in and out, at three paces; the sledges keep clear of the piers and of one another,
 and the crowd of the pier and the wall. With `'--' --scene`, off the gates as they are drawn, every frame at both of them: nobody
 and nothing is between the piers while the bars are lower than its head, or brushes a pier, a post of the pit's gate or its lintel,
-or goes through its leaf; nothing of the building stands in the road; and the bars are down while a bout is fought.
+or goes through its leaf; nothing of the building stands in the road; and while a bout is fought the bars are down, and nobody in
+it is in the pit's wall, past it or in its gates.
 
 ## The seats
 

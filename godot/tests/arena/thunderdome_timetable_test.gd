@@ -9,12 +9,12 @@ extends SceneTree
 ##   The gates' bars are up over every set and its hands, down in a bout, and in no seat's line to the fight, nor is the frame of the pit's
 ##   own gates. Every set piece on its sledge keeps between a gate's piers and the pit's own gateposts, and clear of the others, and the
 ##   crowd goes by beside them. Its hands walk every step of their way, to it, with it and home again, and round the pieces that stand.
-##   Whoever leaves the pit goes out between those posts, not through them.
+##   Whoever leaves the pit goes out between those posts, not through them; and in a bout nobody leaves it: its wall holds them all.
 ##   <godot> --headless --path godot --script res://tests/arena/thunderdome_timetable_test.gd
 ## With '--' --scene it also loads thunderdome_arena.tscn headless and runs its director for a session (the stage pieces,
 ## the bouts on the combat engine, the crowd bound to its pool), and watches both gates every frame, as they are drawn: whoever and
 ## whatever goes through clears the piers, the lintel and the bars, and the pit's own gate before them, and while a bout is fought the
-## bars are down and close the gateway. It watches the hands' steps the same way, and looks at every kind of set piece and all the rest
+## bars are down and close the gateway, and everybody in it stays in the pit. It watches the hands' steps the same way, and looks at every kind of set piece and all the rest
 ## of the arena for collision meshes.
 
 const Plan := preload("res://arena/arena_plan.gd")
@@ -309,6 +309,13 @@ func _plan_checks() -> void:
 	ok("no hand of the crews who haul them, or who come for them, walks into the pit's wall, a post of its gates or a leaf", haul[5] == 0.0, "%d times" % haul[5])
 	ok("one who does is caught (fault)", _in_wall(Vector3(10.7, 0, 2.4), 0.3) and _in_wall(Vector3(-11.3, 0, -1.6), 0.3) and _in_wall(Vector3(0, 0, -10.6), 0.3)
 		and not [Vector3(11.3, 0, 1.4), Vector3(-10.4, 0, -1.6), Vector3(0, 0, 10.5), Vector3(13, 0, 0)].any(func(v: Vector3) -> bool: return _in_wall(v, 0.3)))
+	var hold := _at_the_wall(Plan.held)
+	ok("the pit's wall holds whoever is carried to it or past it, a man or a beast, whichever way they lie, clear of its gates' leaves, and moves nobody else",
+		hold[0] == 0 and hold[1] == 0, "%d not held, %d moved for nothing, of %d" % hold)
+	var by_middle := _at_the_wall(func(at: Vector3, _yaw: float, _half: Vector2) -> Vector3: return at.limit_length(Plan.HELD_R))
+	ok("one who is held by their middle, and has the rest in the wall, is caught (fault)", by_middle[0] > 0, "%d of %d" % [by_middle[0], by_middle[2]])
+	var in_ring: float = BODIES.map(func(b: Vector2) -> float: return _far(Plan.in_circle(Vector3(14, 0, 0), b.y), PI / 2, b)).max()
+	ok("whoever keeps to the fighting circle is clear of every set", in_ring < Plan.FIGHT_R + 0.3 and Plan.in_circle(Vector3(2, 0, -3), 1.4) == Vector3(2, 0, -3), "%.2f m" % in_ring)
 	var cut := _corners_cut(P.way_out)
 	ok("whoever walks or is dragged out, from anywhere in the pit, keeps between the pit's own gateposts and clear of its leaf", cut[0] == 0 and cut[1] > 1000, "%d of %d" % cut)
 	var straight := _corners_cut(func(g: String, _from: Vector3) -> Array: return [Plan.gate_pos(g), Plan.offstage(g)])
@@ -520,13 +527,9 @@ var bars := {}                    # gate -> its own meshes of its bars
 var opening := {}                 # gate -> its opening as it is drawn, the bars up (_opening)
 var gaps := {}                    # gate -> the widest gap in it as it is drawn, the bars down (_gap)
 var sledges := {}                 # set piece -> it and its sledge as drawn: half the length, half the width, the top
-var gates := {"fighters in": 0, "fighters out": 0, "crew": 0, "pieces": 0, "fallen": 0, "strays": 0}   # frames each was seen between a gate's piers
-# who got out in a bout through the wall beside a gate, by its id. Its way home, or its attendants' to its body, goes through walls and
-# piers: that is not held against the piers, though the bars are checked for it as for anyone. (Nothing holds a fighter in the pit yet:
-# take this out when something does.)
-var strays := {}
-# who was in or through the pit's wall in a bout, by its id: the same, for the pit's own gate
-var loose := {}
+var gates := {"fighters in": 0, "fighters out": 0, "crew": 0, "pieces": 0, "fallen": 0}   # frames each was seen between a gate's piers
+var out_most := 0.0               # the farthest anything of a fighter was from the pit's middle in a bout, as they are drawn
+var out_most_at := ""
 var in_road := {}                 # gate -> what the building has standing in its road, as it is drawn (_building_in)
 var pit_open := {}                # gate -> the opening of the pit's own gate, as it is drawn (_pit_opening)
 var pit_seen := {"fighters in": 0, "fighters out": 0, "crew": 0, "pieces": 0, "fallen": 0}   # frames each was seen in the pit's own gates
@@ -583,6 +586,28 @@ static func _in_leaf(box: PackedVector2Array, g: String) -> bool:
 	var thick := (b - a).orthogonal().normalized() * 0.03
 	var leaf := PackedVector2Array([a + thick, b + thick, b - thick, a - thick].map(func(p: Vector2) -> Vector2: return p if g == "E" else Vector2(p.x, -p.y)))
 	return not Geometry2D.intersect_polygons(box, leaf).is_empty()
+
+
+const BODIES := [Vector2(0.3, 0.3), Vector2(0.48, 1.33), Vector2(0.76, 1.38)]   # half as wide and as long as a man, the tiger and the beetle
+
+## how far from the pit's middle a body reaches that is turned `yaw`, `half` as wide and as long
+static func _far(at: Vector3, yaw: float, half: Vector2) -> float:
+	return Array(_box(at, yaw - PI / 2, half.y, half.x)).map(func(v: Vector2) -> float: return v.length()).max()
+
+
+## bodies of every size put down all over the pit and past its wall, turned every way, and held by `hold` (a place, how it is turned, half
+## its size: the place it is held at): [how many are in the wall or a leaf after it, how many it moved that were clear, how many there were]
+static func _at_the_wall(hold: Callable) -> Array:
+	var out := [0, 0, 0]
+	for half: Vector2 in BODIES:
+		for i in range(60 * 12 * 12):
+			var yaw := TAU * float(i % 12) / 12.0
+			var from := Vector3(1.2 * float(i / 12 % 12), 0, 0).rotated(Vector3.UP, TAU * float(i / 144) / 60.0)
+			var at: Vector3 = hold.call(from, yaw, half)
+			out[0] += int(_far(at, yaw, half) > Plan.WALL_IN or _in_leaf(_box(at, yaw - PI / 2, half.y, half.x), "E" if at.x > 0.0 else "W"))
+			out[1] += int(at != from and _far(from, yaw, half) < Plan.WALL_IN - 0.2)
+			out[2] += 1
+	return out
 
 
 ## is one who stands there, half as wide as `half`, in the pit's wall or a post of its gates?
@@ -964,38 +989,32 @@ func _bars_low(g: String) -> float:
 	return low
 
 
-## everyone the director has on the move, and every set piece: [what, who, by which gate, the box it takes on the floor (_box), how high
-## its head is, whether the director leads it (in a bout the fight engine does, and one who was in the pit's wall then starts out of it)]
+## everyone in the arena who is on the move, and every set piece: [what, who, by which gate, the box it takes on the floor (_box), how high
+## its head is]
 func _movers(ph: String) -> Array:
 	var out: Array = []
-	var add := func(what: String, who: String, at: Vector3, yaw: float, size: Vector3, led: bool = true) -> void:
-		out.append([what, who, "E" if at.x > 0.0 else "W", _box(at, yaw, size.x, size.y), size.z, led])
+	var add := func(what: String, who: String, at: Vector3, yaw: float, size: Vector3) -> void:
+		out.append([what, who, "E" if at.x > 0.0 else "W", _box(at, yaw, size.x, size.y), size.z])
 	var bout := ph == "fight" or ph == "after" and not bool(arena.get("_after_walk"))
 	for fd: Dictionary in arena.get("fighters"):
 		var node: Node3D = fd["node"] if is_instance_valid(fd["node"]) else null
 		if node == null:
 			continue
-		var out_by_wall := absf(node.global_position.x) > PIERS.x and absf(node.global_position.z) > PIERS_OUT
-		if out_by_wall and bout:
-			strays[node.get_instance_id()] = true
-		if bout and Vector2(node.global_position.x, node.global_position.z).length() > Plan.PIT_R - 0.3:
-			loose[node.get_instance_id()] = true
-		var stray := strays.has(node.get_instance_id())
-		var led := not bout and not loose.has(node.get_instance_id())
 		var big: Vector3 = (node as KCombatCreature).spec["size"] if node is KCombatCreature else Vector3(0.6, HEAD, 0.6)
+		if bout:
+			var drawn: Node3D = node.get("holder") if node is KFightBody else node
+			var far := _far(drawn.global_position, drawn.global_rotation.y, Vector2(big.x, big.z) * 0.5)
+			if far > out_most:
+				out_most = far
+				out_most_at = "%s in %s" % [fd["kind"], (arena.get("plan") as KArenaPlan).card.get("key", "")]
 		if bool(fd.get("down", false)):
-			add.call("strays" if stray else "fallen", fd["kind"], node.global_position, node.rotation.y - PI / 2, Vector3(maxf(big.z, 1.8) * 0.5, big.x * 0.5, minf(big.x, big.y)), led)
+			add.call("fallen", fd["kind"], node.global_position, node.rotation.y - PI / 2, Vector3(maxf(big.z, 1.8) * 0.5, big.x * 0.5, minf(big.x, big.y)))
 		else:
-			add.call("strays" if stray else "fighters in" if ph in ["enter", "fight"] else "fighters out", fd["kind"], node.global_position, 0.0, Vector3(big.z * 0.5, big.x * 0.5, big.y), led)
+			add.call("fighters in" if ph in ["enter", "fight"] else "fighters out", fd["kind"], node.global_position, 0.0, Vector3(big.z * 0.5, big.x * 0.5, big.y))
 	var P := arena.get("plan") as KArenaPlan
-	var gone_for := func(whom: Dictionary) -> Array: return (arena.get("drags") as Array).filter(func(d: Dictionary) -> bool:
-		return P.clock >= float(d["t0"]) and is_instance_valid(d["node"]) and whom.has((d["node"] as Node3D).get_instance_id())).map(
-		func(d: Dictionary) -> int: return int(d["pair"]))
-	var after_strays: Array = gone_for.call(strays)
-	var after_loose: Array = gone_for.call(loose)
 	var attendants: Dictionary = arena.get("drag_hands")
 	for i: int in attendants:
-		add.call("strays" if after_strays.has(i / 2) else "crew", "attendant", attendants[i]["pos"], 0.0, Vector3(0.3, 0.3, HEAD), not after_loose.has(i / 2))
+		add.call("crew", "attendant", attendants[i]["pos"], 0.0, Vector3(0.3, 0.3, HEAD))
 	for s: Dictionary in P.stage_now:
 		var at: Dictionary = P.piece_at(s)
 		for h2: Dictionary in at["hands"]:
@@ -1050,7 +1069,7 @@ func _watch_gates() -> void:
 			if low - float(a[4]) < least:
 				least = low - float(a[4])
 				least_at = "%s: bars %.2f m, head %.2f m" % [where, low, a[4]]
-			if a[0] != "strays" and opening.has(g) and float(opening[g][0]) - reach < tight:
+			if opening.has(g) and float(opening[g][0]) - reach < tight:
 				tight = float(opening[g][0]) - reach
 				tight_at = "%s: pier %.2f m, reaches %.2f m" % [where, opening[g][0], reach]
 		var bad := _gate_faults(low, heads, ph)
@@ -1059,15 +1078,13 @@ func _watch_gates() -> void:
 	_watch_pit_gates(all, "%s, %.1f s" % [ph, P.clock])
 
 
-## the pit's own gates, as the building draws them, and whoever and whatever the director leads through them now
+## the pit's own gates, as the building draws them, and whoever and whatever goes through them now
 func _watch_pit_gates(all: Array, now: String) -> void:
 	for g: String in ["E", "W"]:
 		if not in_road.has(g):
 			in_road[g] = _building_in(g, ROAD)
 			pit_open[g] = _pit_opening(g)
 	for a: Array in all:
-		if not bool(a[5]):
-			continue
 		var box: PackedVector2Array = a[3]
 		# (who walks or is dragged out starts where the bout left it, by the leaf or not: _corners_cut has their ways)
 		in_leaf += int(a[0] in ["fighters in", "pieces"] and _in_leaf(box, a[2]) or a[1] == "hand" and _in_leaf(box, a[2]))
@@ -1082,21 +1099,21 @@ func _watch_pit_gates(all: Array, now: String) -> void:
 
 
 func _gate_checks() -> void:
-	print("GATES ", gates, " under=", under, " fight_frames=", fight_frames, " up_in_fight=", up_in_fight, " strays=", strays.size(), " openings=", opening, " gaps=", gaps)
+	print("GATES ", gates, " under=", under, " fight_frames=", fight_frames, " up_in_fight=", up_in_fight, " openings=", opening, " gaps=", gaps)
 	# (who walks out and who is dragged out is the fight's dice; a bout may end with neither)
 	ok("scene: fighters, crews and set pieces went through the gates", int(gates["fighters in"]) > 0 and int(gates["crew"]) > 0 and int(gates["pieces"]) > 0, str(gates))
 	ok("scene: nobody is in a gateway while its bars are lower than their head", under == 0, "%d times; the least room: %s" % [under, least_at])
-	ok("scene: nobody and nothing that goes through a gate brushes its piers", tight >= 0.0,
-		"the least room %.2f m: %s%s" % [tight, tight_at, "" if strays.is_empty() else "; not counted, %d who got out by the wall in a bout" % strays.size()])
+	ok("scene: nobody and nothing that goes through a gate brushes its piers", tight >= 0.0, "the least room %.2f m: %s" % [tight, tight_at])
+	ok("scene: in a bout nobody is in the pit's wall, past it or in its gates", out_most > 1.0 and out_most <= Plan.WALL_IN, "at most %.1f m from the middle: %s" % [out_most, out_most_at])
 	ok("scene: the bars are down while a bout is fought", fight_frames > 0 and up_in_fight == 0, "up %d times in %d frames of fighting" % [up_in_fight, fight_frames])
 	ok("scene: ... and close the gateway from the floor to the lintel", gaps.size() == 2 and gaps.values().all(func(w: float) -> bool: return w < GAP), str(gaps))
 	ok("scene: a gate with its bars up stands under every seat's line to the fighting circle", opening.size() == 2 and opening.values().all(func(o: Array) -> bool: return o[2] <= Plan.BARS_TOP and o[3] <= Plan.BARS_HALF), str(opening))
-	print("PIT_GATES ", pit_seen, " open=", pit_open, " in_road=", in_road, " in_leaf=", in_leaf, " loose=", loose.size(), " leaf E=", _leaf("E"), " W=", _leaf("W"))
+	print("PIT_GATES ", pit_seen, " open=", pit_open, " in_road=", in_road, " in_leaf=", in_leaf, " leaf E=", _leaf("E"), " W=", _leaf("W"))
 	ok("scene: nothing of the building stands in a gate's road, from the sand to the corridor's end, as high as the tallest set piece",
 		in_road.size() == 2 and in_road.values().all(func(d: Dictionary) -> bool: return d.is_empty()), str(in_road))
 	ok("scene: fighters, crews and set pieces go through the pit's own gates and brush neither their posts nor their lintels",
 		int(pit_seen["fighters in"]) > 0 and int(pit_seen["crew"]) > 0 and int(pit_seen["pieces"]) > 0 and pit_tight >= 0.0,
-		"%s; the least room %.2f m: %s%s" % [pit_seen, pit_tight, pit_tight_at, "" if loose.is_empty() else "; not counted, %d who were in the wall in a bout" % loose.size()])
+		"%s; the least room %.2f m: %s" % [pit_seen, pit_tight, pit_tight_at])
 	for g: String in ["E", "W"]:
 		var lf := _leaf(g)
 		ok("scene: the leaf of the pit's %s gate is laid back on the wall, where the plan has it" % g, lf[0] < 0.08 and lf[1] < 0.08 and lf[2] < Plan.WALL_IN + 0.06 and lf[3] < 0.1 and lf[4] > 2.0, str(lf))

@@ -7,7 +7,7 @@ extends RefCounted
 ##   up:    a leader near (the side's best leadership, within LEAD_M), landing blows, a foe falling, a Rally
 ## Under SHAKEN it hesitates and its blows go astray a little; under BREAKING more so; at ROUTED it runs (KCombatAI
 ## flees: no strikes) until no foe is within SAFE_M, and comes back to RALLY_TO. An NPC band breaks as a whole
-## (kparty_combat). A fearless one (a machine, a Stalker) has no morale.
+## (kparty_combat). A fearless one (a machine, a Stalker) has no morale; a cornered one (the arena's) has, and never runs.
 const SHAKEN := 40.0
 const BREAKING := 20.0
 const ROUTED := 5.0
@@ -37,7 +37,7 @@ static func shift(st: KCombatStats, amount: float) -> void:
 	if st == null or st.fearless:
 		return
 	st.morale = clampf(st.morale + amount, 0.0, 100.0)
-	if st.morale <= ROUTED:
+	if st.morale <= ROUTED and not st.cornered:
 		st.routed = true
 	sync(st)
 
@@ -55,7 +55,7 @@ static func tick(st: KCombatStats, dt: float, settle: float, lead: float) -> voi
 		return
 	var rate := (0.8 + clampf(lead, 0.0, 100.0) * 0.02) if st.morale < settle else 1.5
 	st.morale = move_toward(st.morale, settle, rate * dt)
-	if st.morale <= ROUTED:
+	if st.morale <= ROUTED and not st.cornered:
 		st.routed = true
 	sync(st)
 

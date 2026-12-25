@@ -2056,6 +2056,16 @@ func _set_side(f: Dictionary, side: String) -> void:
 			o.ordered = null
 
 
+## the fight is stopped with both sides standing (the arena's, its time up), and nobody has won it: from here nobody is anyone's enemy
+func call_off() -> void:
+	fighting = false
+	for f_v: Variant in fighters:
+		var f: Dictionary = f_v
+		_set_side(f, "neutral")
+		if not (f["ai"] as KCombatAI).out:
+			(f["member"] as Node3D).set("activity", "Idle")
+
+
 ## the party's own made ready, when a foe is about: each enlisted, and what is being carried put down
 func _muster() -> void:
 	for h_v: Variant in (party.get("hauls") as Array).duplicate():
