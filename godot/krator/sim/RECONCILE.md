@@ -1455,9 +1455,21 @@ cham), called in place. Its seat, ground and far blocks are `data/longsong-open/
 - **Not looked at:** the econ's other ward stores (granary, market, assembly, gardens, orchard, restoration halls) still have
   `pos` at y -7.5 where the ward stands 3 to 6 m higher.
 - **Test:** `tests/xanadu_longsong_test.gd -- --drawn` 27 / 0; its own scene's full test 38 / 0 (with the character
-  models). Two days' audit in its own scene 23 / 2: I2 (4 loads set down at the refectory hall from 29 m off) and I3 (514 uses
-  of goods, the first at the printing house and restoration halls, with nobody counted at work there). The committed version
-  before this fails the same two and C9 (22 / 3), so they are older than this work; cause not traced.
+  models). Two days' audit in its own scene 23 / 2 (I2 4, I3 514), both older than this work; traced and mended next.
+
+**Longsong's goods where its people are (2026-12-25, `claude/town-audit-adapters-c95cc8`).** Two days' audit **25 / 0**,
+0 meals short, walking 14.5% (limit 15%); its sim test 25 / 0, full test 38 / 0, open world 27 / 0.
+- **I3, a real fault.** The printers and the restorers were dealt the nearest free of the workshops' 600 benches, so they
+  "worked" up to 80 m from their paper. Each crew now has its own building's benches (`WORKSHOPS`: the printing house; the
+  smithy and the carpenters'), and the restoration halls' store stands at the smithy. The paper mill's and dye house's
+  benches are empty: nothing is made there yet.
+- **I3 again, behind it.** A porter ate and loaded in the same minute; he now stays the meal's length. The archives' desks
+  lie up to 100 m from their one set of vats: six vats now (`WING_VATS`), every desk within 39 m, each diner fed from the
+  nearest. Sending the diners to the vats instead took walking to 16.2%. The levels rose from 150 / 200 kg to 440 / 587 in
+  all: at 150 / 190 over four vats, 107 meals were short.
+- **I2, the audit's.** The adapter put the refectory hall's store at the door the next porter was bound for, not where the
+  load was set down; a store now also counts at its own point.
+- **Not drawn:** the vats, like the halls' other counted containers, have no prop in the rooms yet.
 
 ## 6. Keeping it from drifting again
 

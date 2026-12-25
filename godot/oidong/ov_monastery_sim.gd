@@ -96,7 +96,12 @@ const HAULS := [["refectory", "refectory_hall", {"tsampa": 600.0, "butter_tea": 
 	["assembly", "assembly_hall", {"lamp_oil": 30.0, "incense": 24.0}],
 	["refectory", "assembly_hall", {"tsampa": 250.0, "butter_tea": 330.0}],
 	["refectory", "debate_hall", {"tsampa": 150.0, "butter_tea": 200.0}],
-	["refectory", "library_hall", {"tsampa": 150.0, "butter_tea": 200.0}],
+	["refectory", "library_hall", {"tsampa": 60.0, "butter_tea": 80.0}],
+	["refectory", "library_west", {"tsampa": 80.0, "butter_tea": 107.0}],
+	["refectory", "library_front", {"tsampa": 30.0, "butter_tea": 40.0}],
+	["refectory", "library_rock_e", {"tsampa": 110.0, "butter_tea": 146.0}],
+	["refectory", "library_rock_n", {"tsampa": 80.0, "butter_tea": 107.0}],
+	["refectory", "library_rock_w", {"tsampa": 80.0, "butter_tea": 107.0}],
 	["refectory", "wheel_hall", {"tsampa": 20.0, "butter_tea": 28.0}],
 	["refectory", "vault_hall", {"tsampa": 20.0, "butter_tea": 28.0}],
 	["refectory", "drill_hall", {"tsampa": 70.0, "butter_tea": 98.0}],
@@ -114,10 +119,16 @@ const HALL_MESS := {"PRAY": ["assembly", "assembly_hall"], "DEBATE": ["debate", 
 	"TURN_WHEEL": ["wheel", "wheel_hall"], "KEEP": ["vault", "vault_hall"], "DRILL": ["drill", "drill_hall"]}
 const HALL_STORE := {"refectory": "refectory_hall", "assembly": "assembly_hall", "debate": "debate_hall", "library": "library_hall",
 	"wheel": "wheel_hall", "vault": "vault_hall", "drill": "drill_hall", "gardens": "gardens_hall", "orchard": "orchard_hall"}
+## a hall whose desks lie too far apart for one vat: a vat in each wing, a diner fed from the nearest (_hall_store)
+const WING_VATS := {"library": ["library_hall", "library_west", "library_front", "library_rock_e", "library_rock_n", "library_rock_w"]}
 ## the econ's works and who counts as at work there: [the sim's place, the activities, the people's jobs]
 const STAFF := {"gardens": [["gardens"], ["FARM"]], "orchard": [["orchard"], ["FARM"]],
-	"printing_house": [["workshops"], ["WORK"], 0], "restoration_halls": [["workshops"], ["WORK"], 1],
+	"printing_house": [["printing-house"], ["WORK"]], "restoration_halls": [["restoration-halls"], ["WORK"]],
 	"refectory": [["kitchens"], ["WORK", "FARM"]], "assembly": [["assembly"], ["PRAY"]]}
+
+## the workshops' two crews, each at the benches of its own building: [the sim's place, its rooms (interiors.json ids begin so)].
+## An artisan works in one of them, by turn (idx). The workshops' other benches (the paper mill's, the dye house's) make nothing
+const WORKSHOPS := [["printing-house", ["ward.printing-house."]], ["restoration-halls", ["ward.smithy.", "ward.carpenters."]]]
 
 var monastery: RefCounted = null
 var econ: Node3D = null             # ov_monastery_econ.gd, driven on this clock (set by the host)
@@ -218,6 +229,7 @@ func setup(p_monastery: RefCounted, p_people_root: Node3D, day: int = 0, hour: f
 	place_node["kitchens"] = nearest_node(Vector3(36.0, -4.5, -68.0))
 	places_by_id["works-stall"] = {"id": "works-stall", "x": -136.0, "y": -7.5, "z": -126.0, "spots": [[-139, -123, -7.5], [-136, -122, -7.5], [-133, -123, -7.5], [-139, -129, -7.5], [-136, -130, -7.5], [-133, -129, -7.5], [-140, -126, -7.5], [-132, -126, -7.5]]}
 	place_node["works-stall"] = nearest_node(Vector3(-136.0, -7.5, -126.0))
+	_split_workshops()
 	for k in range(72):
 		var a := float(k) / 72.0 * TAU
 		_kora_nodes.append([a, nearest_node(_kora_at(a))])
@@ -596,6 +608,33 @@ func _draw_conversions() -> void:
 	metrics["converted_drawn"] = n
 
 
+## the workshops' benches parted by the room they stand in (WORKSHOPS). Each was dealt the nearest free of all 600, so the
+## printers stood in the carpenters' shop, 56 m from the presses' paper
+func _split_workshops() -> void:
+	var all: Array = (places_by_id["workshops"] as Dictionary)["spots"]
+	for w: Array in WORKSHOPS:
+		var spots := []
+		var mid := Vector3.ZERO
+		for r_v: Variant in ((monastery.get("imeta") as Dictionary).get("rooms", []) as Array):
+			var r: Dictionary = r_v
+			if not (r.get("box") is Array) or not (w[1] as Array).any(func(s: String) -> bool: return str(r["id"]).begins_with(s)):
+				continue
+			var b: Array = r["box"]
+			for s: Array in all:
+				if float(s[0]) > float(b[0]) and float(s[0]) < float(b[3]) and float(s[1]) > float(b[2]) and float(s[1]) < float(b[5]) \
+						and float(s[2]) > float(b[1]) - 0.7 and float(s[2]) < float(b[4]):
+					spots.append(s)
+					mid += Vector3(float(s[0]), float(s[2]), float(s[1]))
+		if spots.is_empty():
+			push_warning("ov_monastery_sim: no bench in %s" % w[0])
+			spots = all
+			mid = Vector3(-147.7, -7.5, -138.0) * all.size()
+		mid /= spots.size()
+		places_by_id[w[0]] = {"id": w[0], "x": mid.x, "y": mid.y, "z": mid.z, "spots": spots}
+		place_node[w[0]] = nearest_node(mid)
+		metrics["benches_" + str(w[0])] = spots.size()
+
+
 ## the graph node nearest a point, a node on the same level (within 3 m) before any other
 func nearest_node(v: Vector3) -> int:
 	return walk.nearest_level(v, 3.0)
@@ -684,6 +723,8 @@ func _goal_for(p: Dictionary, act: String) -> Array:
 		pid = _lay_mess(p)
 	else:
 		pid = _place_for(p, act)
+	if pid == "workshops":
+		pid = str(WORKSHOPS[idx % WORKSHOPS.size()][0])
 	return _place_goal(p, pid, act, "place")
 
 
@@ -739,10 +780,25 @@ func _stall_has(pl: String) -> bool:
 	return float(stk.get("tsampa", 0.0)) >= float(Econ.MEAL["tsampa"])
 
 
+## the store a diner in a hall is fed from: the hall's, or its nearest wing's (a floor counted three times its height)
+func _hall_store(p: Dictionary, hall: String) -> String:
+	var best := str(HALL_STORE[hall])
+	if not WING_VATS.has(hall):
+		return best
+	var bd := INF
+	for id: String in WING_VATS[hall]:
+		var d: Vector3 = (((econ.get("depots") as Dictionary)[id] as Dictionary)["pos"] as Vector3) - (p["page_pos"] as Vector3)
+		d.y *= 3.0
+		if d.length_squared() < bd:
+			bd = d.length_squared()
+			best = id
+	return best
+
+
 func _mess_for(p: Dictionary) -> String:
 	var hall := _day_hall(p)
 	if hall != "" and econ != null:
-		var stk: Dictionary = ((econ.get("depots") as Dictionary)[str(HALL_STORE[hall])] as Dictionary)["stock"]
+		var stk: Dictionary = ((econ.get("depots") as Dictionary)[_hall_store(p, hall)] as Dictionary)["stock"]
 		if float(stk.get("tsampa", 0.0)) >= float(Econ.MEAL["tsampa"]):
 			return hall
 	if (p["page_pos"] as Vector3).y < WARD_Y_MAX or _next_in_ward(p):
@@ -1075,6 +1131,9 @@ func _hall_target(dst: String) -> Vector3:
 	# (a hall held in its drawn store furniture: at that store's room)
 	if econ != null and (econ.get("depots") as Dictionary).has(dst) and int(((econ.get("depots") as Dictionary)[dst] as Dictionary).get("drawn", 0)) > 0:
 		return ((econ.get("depots") as Dictionary)[dst] as Dictionary)["pos"]
+	for wing: Array in WING_VATS.values():
+		if dst in wing:
+			return ((econ.get("depots") as Dictionary)[dst] as Dictionary)["pos"]
 	for pl: String in HALL_STORE:
 		if str(HALL_STORE[pl]) == dst:
 			return node_pos[int(place_node[pl])]
@@ -1094,6 +1153,8 @@ func _port_arrive(p: Dictionary) -> void:
 			# house at noon and evening)
 			if str(pt["src"]) == "refectory" and KTownNeeds.since_fed(MEAL_POL, p, now_min) >= PORTER_MEAL_H * 60:
 				_eat(p, "refectory", false)
+				if int(p["meal_until"]) > now_min:
+					return   # (he eats it there, and loads when it is eaten: _at)
 			var got: float = float(econ.call("take", str(pt["src"]), g, float(pt["kg"])))
 			if got <= 1e-6:
 				p["port"] = {}
@@ -1415,6 +1476,11 @@ func _ride_step(p: Dictionary) -> void:
 
 ## at its place: the meal, the tea house, the hours worked
 func _at(p: Dictionary) -> void:
+	# a porter's meal at the kitchens eaten: the load he came for
+	if str(p["goal_kind"]) == "port":
+		if econ != null and str((p["port"] as Dictionary).get("state", "")) == "to_src" and int(p["meal_until"]) <= now_min:
+			_port_arrive(p)
+		return
 	var pid := str(p["place_id"])
 	var doing := str(p["doing"])
 	var since := KTownNeeds.since_fed(MEAL_POL, p, now_min)
@@ -1427,7 +1493,7 @@ func _at(p: Dictionary) -> void:
 	elif LAY_MESS.has(pid) and not (str(p["base_role"]) in MONASTIC) and (doing == "MEAL" or doing == "TEA" and since >= TEA_MEAL_AFTER_H * 60.0):
 		_eat(p, str(LAY_MESS[pid]), true)   # (bought at the tea house or a stall)
 	elif HALL_STORE.has(pid) and pid != "refectory" and (doing == "EAT" or doing == "MEAL") and since >= FED_MIN:
-		_eat(p, str(HALL_STORE[pid]), false)   # (the hall's vats: eaten at his place in the hall)
+		_eat(p, _hall_store(p, pid), false)   # (the hall's vats: eaten at his place in the hall)
 	elif pid == "kitchens" and (doing == "EAT" or doing == "MEAL") and since >= FED_MIN:
 		_eat(p, "refectory", false)   # (the ward's mess: the kitchens' own store)
 
@@ -1479,8 +1545,6 @@ func _count_staff(p: Dictionary) -> void:
 	for dep: String in STAFF:
 		var s: Array = STAFF[dep]
 		if pid in (s[0] as Array) and doing in (s[1] as Array):
-			if s.size() > 2 and int(p["idx"]) % 2 != int(s[2]):
-				continue
 			_staff[dep] = int(_staff.get(dep, 0)) + 1
 
 

@@ -416,13 +416,13 @@ func _goods_minute(h0: Dictionary, h1: Dictionary, led0: Dictionary, led1: Dicti
 		for f2: Array in falls[g2]:
 			if str(f2[0]).begins_with("cit:"):
 				continue
-			var near := false
+			var near := INF
 			for u: Vector2 in users:
-				if _pts_gap([u], f2[2]) < NEAR_USE_M:
-					near = true
+				near = minf(near, _pts_gap([u], f2[2]))
+				if near < NEAR_USE_M:
 					break
-			if not near:
-				_off("I3 used remote", "%.2f kg %s used from %s with nobody eating or working there, %s" % [float(f2[1]), g2, f2[0], stamp])
+			if near >= NEAR_USE_M:
+				_off("I3 used remote", "%.2f kg %s used from %s with nobody eating or working there (the nearest %.0f m off), %s" % [float(f2[1]), g2, f2[0], near, stamp])
 
 
 ## a holder's points: [pos, goods] is at one point; [pos, goods, [more points]] is a place with several where it hands

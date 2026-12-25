@@ -144,8 +144,6 @@ func _works_at(p: Dictionary) -> String:
 	for dep: String in MSim.STAFF:
 		var s: Array = MSim.STAFF[dep]
 		if str(p["place_id"]) in (s[0] as Array) and str(p["doing"]) in (s[1] as Array):
-			if s.size() > 2 and int(p["idx"]) % 2 != int(s[2]):
-				continue
 			return dep
 	return ""
 
@@ -225,6 +223,9 @@ func holders() -> Variant:
 				g_out[g] = float(stk[g])
 		var pts: Array = _cand[id]
 		var at: Vector3 = pts[0]
+		# (its goods change hands at its own store as well as where the nearest porter is bound: one sets a load down there
+		# while the next is still on the way to its other door)
+		var more := [_v2(d_pos(id))]
 		if actors.has(id):
 			var best := INF
 			for c: Vector3 in pts:
@@ -232,7 +233,7 @@ func holders() -> Variant:
 					if c.distance_to(a) < best:
 						best = c.distance_to(a)
 						at = c
-		out["depot:" + id] = [_v2(at), g_out]
+		out["depot:" + id] = [_v2(at), g_out, more]
 	for ct2: Dictionary in carts:
 		out["cart:" + str(ct2["id"])] = [_v2(ct2["pos"] as Vector3), (ct2["cargo"] as Dictionary).duplicate()]
 	for p2: Dictionary in people_a:
@@ -242,6 +243,10 @@ func holders() -> Variant:
 				out["cit:" + str(p2["id"])] = [_v2(p2["page_pos"] as Vector3), cg.duplicate()]
 				break
 	return out
+
+
+func d_pos(id: String) -> Vector3:
+	return ((me.get("depots") as Dictionary)[id] as Dictionary)["pos"]
 
 
 ## the econ's books are kept flow by good (ledger[flow][good]): the runner reads them good by flow

@@ -90,7 +90,13 @@ const STORES := {
 	"assembly_hall": [["lamp-oil jar", 6, 60.0, 0.07], ["incense chest", 4, 30.0, 0.06], ["serving vat", 4, 300.0, 0.4]],
 	# (food served in the halls the monks keep their day in: the owner's ruling, 2026-12-13, "food in the halls")
 	"debate_hall": [["serving vat", 3, 300.0, 0.4]],
-	"library_hall": [["serving vat", 3, 300.0, 0.4]],
+	# (one in each wing of the archives, every desk within 39 m of one: a single set left the far desks 100 m off)
+	"library_hall": [["serving vat", 1, 300.0, 0.4]],
+	"library_west": [["serving vat", 1, 300.0, 0.4]],
+	"library_front": [["serving vat", 1, 300.0, 0.4]],
+	"library_rock_e": [["serving vat", 1, 300.0, 0.4]],
+	"library_rock_n": [["serving vat", 1, 300.0, 0.4]],
+	"library_rock_w": [["serving vat", 1, 300.0, 0.4]],
 	"wheel_hall": [["meal ark", 1, 120.0, 0.2]],
 	"vault_hall": [["meal ark", 1, 120.0, 0.2]],
 	"drill_hall": [["meal ark", 3, 120.0, 0.2]],
@@ -260,7 +266,12 @@ const DEPOT_DEFS := {
 	"refectory_hall": {"name": "The Refectory's serving vats", "kind": "hall", "pos": Vector3(40.0, 40.0, 40.0), "bay": Vector3(40.0, 40.0, 40.0), "cap": 0.0},
 	"assembly_hall": {"name": "The Assembly Hall's lamps, censers and serving vats", "kind": "hall", "pos": Vector3(0.0, 40.0, 82.0), "bay": Vector3(0.0, 40.0, 82.0), "cap": 0.0},
 	"debate_hall": {"name": "The Debate Court's serving vats", "kind": "hall", "pos": Vector3(0.0, 40.0, 52.0), "bay": Vector3(0.0, 40.0, 52.0), "cap": 0.0},
-	"library_hall": {"name": "The archives' serving vats", "kind": "hall", "pos": Vector3(44.7, 53.5, 62.4), "bay": Vector3(44.7, 53.5, 62.4), "cap": 0.0},
+	"library_hall": {"name": "The archives' serving vat, east wing", "kind": "hall", "pos": Vector3(43.2, 49.0, 46.2), "bay": Vector3(43.2, 49.0, 46.2), "cap": 0.0},
+	"library_west": {"name": "The archives' serving vat, west wing", "kind": "hall", "pos": Vector3(-65.1, 53.5, 51.9), "bay": Vector3(-65.1, 53.5, 51.9), "cap": 0.0},
+	"library_front": {"name": "The archives' serving vat, front range", "kind": "hall", "pos": Vector3(-9.6, 49.0, 26.4), "bay": Vector3(-9.6, 49.0, 26.4), "cap": 0.0},
+	"library_rock_e": {"name": "The archives' serving vat, the rock's east stacks", "kind": "hall", "pos": Vector3(48.4, 53.5, 119.1), "bay": Vector3(48.4, 53.5, 119.1), "cap": 0.0},
+	"library_rock_n": {"name": "The archives' serving vat, the rock's reading room", "kind": "hall", "pos": Vector3(-5.1, 53.5, 131.9), "bay": Vector3(-5.1, 53.5, 131.9), "cap": 0.0},
+	"library_rock_w": {"name": "The archives' serving vat, the rock's west stacks", "kind": "hall", "pos": Vector3(-45.4, 53.5, 113.9), "bay": Vector3(-45.4, 53.5, 113.9), "cap": 0.0},
 	"wheel_hall": {"name": "The wheel-keepers' meal ark", "kind": "hall", "pos": Vector3(0.0, -62.0, 145.0), "bay": Vector3(0.0, -62.0, 145.0), "cap": 0.0},
 	"vault_hall": {"name": "The Vault-keepers' meal ark", "kind": "hall", "pos": Vector3(-16.0, -14.0, 88.0), "bay": Vector3(-16.0, -14.0, 88.0), "cap": 0.0},
 	"drill_hall": {"name": "The drill ground's meal arks", "kind": "hall", "pos": Vector3(-52.0, -1.5, -30.0), "bay": Vector3(-52.0, -1.5, -30.0), "cap": 0.0},
@@ -269,7 +280,7 @@ const DEPOT_DEFS := {
 	"works_stall": {"name": "The tea stall by the workshops", "kind": "hall", "pos": Vector3(-136.0, -7.5, -126.0), "bay": Vector3(-136.0, -7.5, -126.0), "cap": 0.0},
 	"hostel_stall": {"name": "The pilgrims' hostel's tea stall", "kind": "hall", "pos": Vector3(84.0, -7.5, -178.0), "bay": Vector3(84.0, -7.5, -178.0), "cap": 0.0},
 	# Light, highly skilled artisanal craftsmanship (no heavy industry): clockwork, operative gear, & finicky mini-procrastinators
-	"restoration_halls": {"name": "Restoration Halls & Artisans' Bench", "kind": "artisan", "pos": Vector3(-118.0, -7.5, -112.0), "bay": Vector3(-106.0, -7.5, -116.0), "cap": 280.0,
+	"restoration_halls": {"name": "Restoration Halls & Artisans' Bench", "kind": "artisan", "pos": Vector3(-119.5, -4.0, -62.0), "bay": Vector3(-111.0, -4.5, -66.0), "cap": 280.0,
 		"lines": [["instruments", 20, "clock_bench", "hand"], ["order_gear", 10, "tailor_bench", "hand"], ["relic_seals", 6, "goldsmith_bench", "hand"],
 			["mini_procrastinator", 4, "clock_bench", "hand"]]},
 }
@@ -444,7 +455,9 @@ func _init_depots_and_stocks() -> void:
 	(depots["refectory_hall"]["stock"] as Dictionary)["butter_tea"] = 800.0
 	(depots["assembly_hall"]["stock"] as Dictionary)["lamp_oil"] = 30.0
 	(depots["assembly_hall"]["stock"] as Dictionary)["incense"] = 24.0
-	for hs: Array in [["assembly_hall", 250.0, 330.0], ["debate_hall", 150.0, 200.0], ["library_hall", 150.0, 200.0],
+	for hs: Array in [["assembly_hall", 250.0, 330.0], ["debate_hall", 150.0, 200.0], ["library_hall", 60.0, 80.0],
+			["library_west", 80.0, 107.0], ["library_front", 30.0, 40.0], ["library_rock_e", 110.0, 146.0],
+			["library_rock_n", 80.0, 107.0], ["library_rock_w", 80.0, 107.0],
 			["wheel_hall", 20.0, 28.0], ["vault_hall", 20.0, 28.0], ["drill_hall", 70.0, 98.0], ["gardens_hall", 40.0, 56.0],
 			["orchard_hall", 40.0, 56.0], ["works_stall", 40.0, 56.0], ["hostel_stall", 60.0, 84.0]]:
 		(depots[hs[0]]["stock"] as Dictionary)["tsampa"] = float(hs[1])
