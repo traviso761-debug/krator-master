@@ -142,7 +142,7 @@ const EMPTY_S := 80.0
 const INTERVAL_S := 6.0
 const BOUTS_PER_SESSION := 3
 const HAUL_MPS := 1.2             # a sledge hauled by two hands
-const FILE_M := 0.8                # clear between two of a side who come in, or leave, one behind the other
+const FILE_M := 0.8                # clear between two of a side who come in, leave or are dragged off, one behind the other
 const FOLLOW_M := 4.0             # clear between one piece and the next at a gate: its tail is off the road before the next one's hands come
 ## where everyone not in the arena is: on the plaza just outside the rear screen (r 24.34) at an opening. No seat sees the
 ## ground there (the screen's top, 10.5 m, hides the plaza out to r 44 from the back row), so people come and go out of
@@ -154,9 +154,15 @@ const OPENING_TOP := 3.6          # the screen's ground openings at the E and W 
 
 
 ## a gate's off-stage point: on the plaza behind solid screen, 7 m to one side of the gate's opening (E: -z, W: +z, clear
-## of the light poles), where everyone who comes in by that gate starts and everyone who leaves by it ends
+## of the light poles), where everyone who comes in by that gate starts, and the crowd and the crews go back to. Whoever leaves the pit after
+## a bout, on foot or dragged, goes to the other side of the opening (`road_out`)
 static func offstage(g: String) -> Vector3:
-	return Vector3(OFFSTAGE_R, 0, -9.0) if g == "E" else Vector3(-OFFSTAGE_R, 0, 9.0)
+	return by_gate(g, OFFSTAGE_R, -9.0)
+
+
+## a place by a gate: `u` out from the pit's middle, `v` across the gate's road (z at E; W is the same turned round)
+static func by_gate(g: String, u: float, v: float) -> Vector3:
+	return Vector3(u, 0, v) if g == "E" else Vector3(-u, 0, -v)
 
 
 ## can an eye see a point outside the screen? The line crosses the screen's circle under its top and through a panel
@@ -572,6 +578,7 @@ func podium_dir(qi: int) -> float:
 ## ("stair") and its deck; and each gate's mouth on the sand. A walk is a route between two nodes, then the last straight
 ## step to a seat or a spot on the sand.
 const KTownWalk := preload("res://krator/sim/town/ktown_walk.gd")
+const Room := preload("res://krator/combat/kbody_room.gd")
 var walk = null
 var walk_key := {}                 # name -> node id: "off:E", "mouth:W", "tunnel", "box:deck", "box:chair:<i>"
 var row_nodes := {}                # "q.ri" -> [ids along the row's walking line, from a0 to a1]
@@ -622,15 +629,17 @@ func build_walk() -> void:
 	# the E and W gates: off stage round to the opening, in by the corridor to the ring; the mouth on the sand
 	for g: String in ["E", "W"]:
 		var sx := 1.0 if g == "E" else -1.0
-		var l1 := _wk_line([offstage(g), gate_pos(g, 25.6), gate_pos(g, 22.0)], 1.5, "corridor")
-		# the crowd's way down the corridor keeps to its north side, between the portcullis's pier and the wall; the fighters',
-		# the hands' and the attendants' way runs down its middle through the gate ("gate")
+		# the way of the fighters and of the set runs down the middle of the corridor, through the gate ("gate"); the crowd's keeps to its
+		# north side from the opening on, and goes by between the portcullis's pier and the wall. So it meets nothing that is hauled there
 		var by := (PIER_OUT + CORRIDOR_HALF) * 0.5
-		var l2 := _wk_line([gate_pos(g, 22.0), Vector3(sx * 16.0, 0, -by), Vector3(sx * 12.45, 0, -by)], 1.2, "corridor")
-		walk.link(int(l1[l1.size() - 1]), int(l2[0]), "walk")
+		var l1 := _wk_line([offstage(g), gate_pos(g, 25.6), gate_pos(g, 22.0)], 1.5, "corridor", "gate")
+		var l2 := _wk_line([Vector3(sx * 25.6, 0, -by), Vector3(sx * 22.0, 0, -by)], 1.2, "corridor")
+		var l3 := _wk_line([Vector3(sx * 20.8, 0, -by), Vector3(sx * 12.45, 0, -by)], 1.2, "corridor")
+		walk.link(int(l1[0]), int(l2[0]), "walk")
+		walk.link(int(l2[l2.size() - 1]), int(l3[0]), "walk")
 		walk_key["off:" + g] = l1[0]
-		walk_key["yard:" + g] = l1[l1.size() - 1]
-		walk.link(int(l2[l2.size() - 1]), _ring_at(atan2(-2.9, sx * 12.2)), "walk")
+		walk_key["yard:" + g] = l2[l2.size() - 1]
+		walk.link(int(l3[l3.size() - 1]), _ring_at(atan2(-2.9, sx * 12.2)), "walk")
 		var gl := _wk_line([gate_pos(g, 22.0), gate_pos(g, 14.8), gate_pos(g, GATE_R)], 1.2, "gate", "gate")
 		walk.link(int(l1[l1.size() - 1]), int(gl[0]), "gate")
 		walk_key["mouth:" + g] = gl[gl.size() - 1]
@@ -643,7 +652,7 @@ func build_walk() -> void:
 			var a := lerp_angle(a_s, a_e, float(k) / float(n_l))
 			var p2 := _xz(LANE_R, a)
 			lane.append(Vector3(p2.x, 0, p2.y))
-		var lid := _wk_line([gate_pos(g, 22.0) + Vector3(0, 0, -1.2)] + lane, 1.5, "lane")
+		var lid := _wk_line(lane, 1.5, "lane")
 		walk.link(int(walk_key["yard:" + g]), int(lid[0]), "walk")
 		walk_key["lane:" + g] = lid[lid.size() - 1]
 	# both lanes meet behind the box
@@ -862,7 +871,8 @@ func stage_spots(stage: String, n_card: int) -> Array:
 		out.append({"id": "%s.%d.%d" % [ids[i], n_card, i], "kind": ids[i], "spot": Vector3(p.x, 0, p.y), "yaw": yaw, "gate": gate,
 			"half": rh, "len_half": float(pc[2])})
 	for s: Dictionary in out:
-		s["ways"] = {"in": hand_ways(s, true), "out": hand_ways(s, false)}
+		s["ways"] = {"in": hand_ways(s, true)}
+	_ways_out(out)
 	return out
 
 
@@ -882,12 +892,40 @@ func _set_stage(c: Dictionary, at: float) -> void:
 func _strike_stage(at: float) -> void:
 	var going: Array = stage_now.filter(func(s: Dictionary) -> bool: return String(s["state"]) != "out")
 	var starts := piece_starts(going, false)
+	var back := {"E": hold_back("E", going), "W": hold_back("W", going)}
 	for i in range(going.size()):
 		var s: Dictionary = going[i]
 		s["state"] = "out"
-		s["t0"] = at + float(starts[i])
+		s["t0"] = at + float(starts[i]) + float(back[s["gate"]])
 		s["passes"] = piece_passes(s)
 	events.append({"t": clock, "kind": "stage_out", "n": going.size()})
+
+
+## the ways of a set's crews when it is struck. They come in by each gate one right behind the other, those of the last piece to go first, so
+## that none has to pass another; as late as lets every one be by his piece in time (and if that is sooner than at once, all of it waits for
+## them: `wait`). So they are out of the road before a piece is on it
+func _ways_out(spots: Array) -> void:
+	var starts := piece_starts(spots, false)
+	var hauls: Array = range(spots.size()).map(func(i: int) -> float: return float(starts[i]) + float(piece_times(spots[i])[1]))
+	for g: String in ["E", "W"]:
+		var mine: Array = range(spots.size()).filter(func(i: int) -> bool: return spots[i]["gate"] == g)
+		mine.sort_custom(func(a: int, b: int) -> bool: return hauls[a] < hauls[b])
+		for i: int in mine:
+			spots[i]["hold"] = _hold_at(spots[i], spots)
+		mine.reverse()
+		var next := 2.0 * IN_FILE_M / WALK_MPS
+		var late: Array = []              # when each pair could set out at the latest
+		for i: int in mine:
+			spots[i]["ways"]["out"] = hand_ways(spots[i], false, spots)
+			late.append(float(starts[i]) / pace + float(spots[i]["ways"]["out"][0][0][0]))
+		var first: float = range(mine.size()).map(func(k: int) -> float: return float(late[k]) - next * k).min() if not mine.is_empty() else 0.0
+		for k in range(mine.size()):
+			spots[mine[k]]["wait"] = maxf(0.0, -first)
+			var sooner := float(late[k]) - first - next * k
+			for way: Array in spots[mine[k]]["ways"]["out"]:
+				for leg: Array in way:
+					if float(leg[0]) < float(piece_times(spots[mine[k]])[1]) / pace - 0.01:
+						leg[0] = float(leg[0]) - sooner
 
 
 ## when each piece of a set starts, seconds after the first (in: from off stage; out: its hands do). They follow one another at each gate
@@ -905,7 +943,8 @@ func piece_starts(spots: Array, going_in: bool) -> Array:
 			var tt := piece_times(spots[i])
 			var turn := (spots[i]["spot"] as Vector3).distance_to(gate_pos(g, TURN_R)) / HAUL_MPS * pace
 			var there := float(tt[0]) - turn if going_in else float(tt[1]) + turn
-			var at := maxf(there, before + (half + float(spots[i]["len_half"]) + FOLLOW_M) / HAUL_MPS * pace)
+			var wait := 0.0 if going_in else float(spots[i].get("wait", 0.0)) * pace
+			var at := maxf(there + wait, before + (half + float(spots[i]["len_half"]) + FOLLOW_M) / HAUL_MPS * pace)
 			out[i] = at - there
 			before = at
 			half = float(spots[i]["len_half"])
@@ -917,27 +956,57 @@ static func gate_pos(g: String, r: float = GATE_R) -> Vector3:
 	return Vector3(r if g == "E" else -r, 0, 0)
 
 
-## the way out by a gate from where one is, `reach` long either way. In the pit one comes before the gate first, and goes straight out
-## through it: who made for its middle from beside it would cut the corner, through its post. (One as long as the tiger comes before it
-## farther in: its head is not to be between the posts before the rest of it has come round)
+## When a bout is over some leave by a gate while others come in by it: the survivors, then the fallen, then the set; and against them the
+## attendants who fetch the fallen and the crews who fetch the set. So whoever leaves has the middle of the road, and turns off to the one
+## side of the plaza (`road_out`). Whoever comes in on foot comes from the other side of it, and keeps to that side: SIDE down the corridor,
+## SIDE_IN between the posts of the gates (`road_in`), one behind the other
+const SIDE := 1.65
+const SIDE_IN := 1.2
+const IN_FILE_M := 1.1            # from one to the next behind him
+const WAIT_X := 15.2              # as near to the bars, on the side, as one may stand while somebody comes out
+
+static func road_in(g: String) -> Array:
+	return [offstage(g), by_gate(g, 25.6, -SIDE), by_gate(g, WAIT_X, -SIDE), by_gate(g, 14.6, -SIDE_IN), by_gate(g, 10.4, -SIDE_IN)]
+
+
+## (it bends away over the last of the corridor: what is dragged swings its tail out as it turns, and is not to swing it into those who come in.
+## Then it goes round the light pole that stands on that side of the opening, with room for the beetle)
+static func road_out(g: String) -> Array:
+	return [gate_pos(g), by_gate(g, 18.0, 0.0), by_gate(g, 22.0, 0.55), by_gate(g, 24.2, 1.1), by_gate(g, 27.5, 1.8), by_gate(g, 28.4, 3.4), by_gate(g, 28.4, 10.0)]
+
+
+## the way out by a gate from where one is, `reach` long either way and `half` as wide. In the pit one comes before the gate first, and goes
+## straight out through it: who made for its middle from beside it would cut the corner, through its post. (One as long as the tiger comes
+## before it farther in: its head is not to be between the posts before the rest of it has come round)
 const BEFORE_R := 9.4
 
-func way_out(g: String, from: Vector3, reach: float = 0.3) -> Array:
+func way_out(g: String, from: Vector3, reach: float = 0.3, half: float = 0.3) -> Array:
 	var before := minf(BEFORE_R, float(PIT_GATE[0]) - reach)
-	var out := gate_road(g)
-	out.reverse()
+	var out := road_out(g)
 	# (one who has come as far as the gate, and fell there, goes on out: not back to its mouth first)
 	while out.size() > 1 and from.x * signf(gate_pos(g).x) > absf((out[0] as Vector3).x):
 		out.pop_front()
 	var beside := absf(from.z) > 0.9 or from.x * signf(gate_pos(g).x) < before
-	return ([gate_pos(g, before)] if beside and Vector2(from.x, from.z).length() < PIT_R else []) + out
+	if beside and Vector2(from.x, from.z).length() < PIT_R:
+		out = past_set(from, gate_pos(g, before), half) + [gate_pos(g, before)] + out
+	return out
+
+
+## between a place in the pit and the lane before a gate, for one who is `half` to either side: nothing if the straight line is clear of the
+## set, and otherwise the corner to go by, where the lane meets the ring that its pieces stand round
+static func past_set(at: Vector3, lane: Vector3, half: float) -> Array:
+	var r := FIGHT_R + 0.3 - half
+	var z := maxf(0.0, r * sin(LANE - 0.1) - half)
+	var corner := Vector3(signf(lane.x) * sqrt(r * r - z * z), 0, z * signf(at.z))
+	if at.x * signf(lane.x) >= absf(corner.x) or range(1, 20).all(func(i: int) -> bool: return clear_of_set(at.lerp(lane, i / 20.0), half)):
+		return []
+	return [corner]
 
 
 ## a piece's road: from off stage through its gate's corridor and straight on over the sand to TURN_R, and from there to its spot. (With
 ## its sledge it is up to 5.7 m long: turned any sooner it swings its tail into the gate's piers and the pit's own gateposts)
 const TURN_R := 7.2
 const STOP_R := 4.4               # its hands stop with it this far from the pit's middle (`_stop_at`)
-const HOLD_R := 5.8               # and take hold of a far one here (`_hold_at`)
 
 func piece_road(s: Dictionary) -> Array:
 	var g := String(s["gate"])
@@ -976,9 +1045,9 @@ const TURN_S := 0.7
 ## the hands' ways with a piece, one each: [[seconds after the piece's t0 (at pace 1), place], ...], straight from place to place at an
 ## even step, and nowhere faster than a walk.
 ##   In: down the road ahead of it to where it stops (`_stop_at`), and home by the way they came.
-##   Out: in along its road to where they take hold of it (`_hold_at`), there before it is due by as long as it would take them to
-## walk on to its spot, and off with it behind them
-func hand_ways(s: Dictionary, going_in: bool) -> Array:
+##   Out: in by the side of the road (`road_in`), one behind the other, for the fallen may still be on it; round the rest of the set (`spots`) to
+## where they take hold of it (`_hold_at`), there TAKE_S before it is due, and off with it behind them
+func hand_ways(s: Dictionary, going_in: bool, spots: Array = []) -> Array:
 	var g := String(s["gate"])
 	var road := _corners(gate_road(g) + [gate_pos(g, TURN_R)]) + [s["spot"]]
 	var L := path_len(road)
@@ -986,12 +1055,12 @@ func hand_ways(s: Dictionary, going_in: bool) -> Array:
 	var lead := half + HANDS_M
 	var to_turn := L - (road[-1] as Vector3).distance_to(road[-2])      # the road as far as TURN_R
 	var pull: Array = []             # their middle's way with the piece, [seconds of the haul, place]
-	var walk: Array = []             # and without it, places
+	var walk: Array = []             # and home without it, places
 	if going_in:
 		pull.append([0.0, along(road, lead)[0]])
 	else:
-		pull.append([0.0, _hold_at(s)])
-		pull.append([(L - to_turn) / HAUL_MPS, gate_pos(g, TURN_R + lead)])
+		pull.append([0.0, ((s["hold"][0] as Vector3) + (s["hold"][1] as Vector3)) * 0.5])
+		pull.append([(L - to_turn) / HAUL_MPS, gate_pos(g, TURN_R + half + HOLD_M)])
 	var gone := 0.0
 	var corners: Array = []
 	for i in range(1, road.size() - 2):
@@ -1009,21 +1078,23 @@ func hand_ways(s: Dictionary, going_in: bool) -> Array:
 		walk.push_front(pull[-1][1])
 	else:
 		pull.append([L / HAUL_MPS, (road[0] as Vector3) + (road[1] as Vector3).direction_to(road[0]) * lead])
-		walk = road.slice(0, -1) + [pull[0][1]]
-	var out: Array = []
-	for sg: float in [-1.0, 1.0]:
-		var by := _beside(pull.map(func(c: Array) -> Vector3: return c[1]), ABREAST * sg)
-		var on := _beside(walk, -0.5 * sg)            # (they face the other way: each keeps to his own side)
-		on[0 if going_in else -1] = by[-1 if going_in else 0]
-		var t := L / HAUL_MPS + TURN_S if going_in else 0.0
-		var alone: Array = [[t, on[0]]]
-		for i in range(1, on.size()):
-			t += (on[i] as Vector3).distance_to(on[i - 1]) / WALK_MPS
-			alone.append([t, on[i]])
-		var from := 0.0 if going_in else L / WALK_MPS
-		var hauling: Array = range(by.size()).map(func(i: int) -> Array: return [from + float(pull[i][0]), by[i]])
-		out.append(hauling + alone if going_in else alone + hauling)
-	return out
+	var by: Array = [-ABREAST, ABREAST].map(func(off: float) -> Array: return _beside(pull.map(func(c: Array) -> Vector3: return c[1]), off))
+	var on: Array = []
+	for k in range(2):
+		if going_in:
+			on.append(_beside(walk, 0.5 - k))        # (they face the other way: each keeps to his own side)
+			on[k][0] = by[k][-1]
+		else:
+			by[k][0] = s["hold"][k]
+			var side := road_in(g)
+			on.append(side + Room.way_round(side[-1], past_set(by[k][0], side[-1], 0.3) + [by[k][0]], 0.3, _others(s, spots), clear_of_set.bind(0.3)))
+			on[k][0] += (on[k][1] as Vector3).direction_to(on[k][0]) * IN_FILE_M * k
+	var from := 0.0 if going_in else L / WALK_MPS          # when they are off with it, and when they set out without it
+	var set_out := L / HAUL_MPS + TURN_S if going_in else from - TAKE_S - maxf(path_len(on[0]), path_len(on[1])) / WALK_MPS
+	return [0, 1].map(func(k: int) -> Array:
+		var alone := _timed(on[k], set_out, WALK_MPS)
+		var hauling: Array = range(pull.size()).map(func(i: int) -> Array: return [from + float(pull[i][0]), by[k][i]])
+		return hauling + alone if going_in else alone + hauling)
 
 
 ## where a piece's hands stop with it: on the pit's side of its spot, by the end that came first, clear of the pieces that stand there
@@ -1038,15 +1109,89 @@ func _stop_at(s: Dictionary) -> Vector3:
 	return out.rotated(Vector3.UP, a * signf(round_by)) * STOP_R
 
 
-## where a piece's hands take hold of it to haul it out: before the end it goes by, on its way to the gate; but for one that stands far
-## round, over whose way a nearer one may still be standing, at the edge of the fighting circle
-func _hold_at(s: Dictionary) -> Vector3:
+## where a piece's two hands wait to haul it out: abreast before its end, HOLD_M from it on its road; or as near to there as they, and their way
+## in, are clear of the rest of the set, of those that go before it as they are hauled by and of their hands; and then of their own as it comes
+## round to the gate behind them. (Where nothing is clear of it all, the best there is)
+func _hold_at(s: Dictionary, spots: Array) -> Array:
 	var g := String(s["gate"])
+	var half := float(PIECES[s["kind"]][2])
 	var spot: Vector3 = s["spot"]
-	var round_by := gate_pos(g, 1.0).signed_angle_to(spot, Vector3.UP)
-	if absf(round_by) < 1.0:
-		return spot + spot.direction_to(gate_pos(g, TURN_R)) * (float(PIECES[s["kind"]][2]) + HOLD_M)
-	return gate_pos(g, HOLD_R).rotated(Vector3.UP, round_by * 0.68)
+	var turn := spot.distance_to(gate_pos(g, TURN_R))
+	var on := spot.direction_to(gate_pos(g, TURN_R))
+	var across := Vector3(on.z, 0, -on.x)
+	var end := gate_pos(g, TURN_R + half + HOLD_M)                        # where they are when it is at TURN_R
+	var beside := Vector3(0, 0, -signf(end.x) * ABREAST)
+	var stand: Array = []
+	var pass_by: Array = []
+	var taken: Array = []
+	for o: Dictionary in spots:
+		if o != s:
+			stand.append(_lies(o, 0.0))
+		if o.has("hold") and o["gate"] == g:
+			taken.append(((o["hold"][0] as Vector3) + (o["hold"][1] as Vector3)) * 0.5)
+			pass_by.append_array(range(29).map(func(i: int) -> Array: return _lies(o, 0.01 + i * 0.25)))
+	var own: Array = range(21).map(func(i: int) -> Array: return _lies(s, 0.01 + turn * i / 20.0))
+	var places: Array = []             # [how far towards the piece, how far towards the middle of the pit]
+	for i in range(100):
+		places.append(Vector2(floori(i / 20.0) * 0.25, (i % 20 - 2) * 0.15))
+	places.sort_custom(func(a: Vector2, b: Vector2) -> bool: return a.length_squared() < b.length_squared())
+	var best := -INF
+	var out: Array = []
+	for to: Vector2 in places:
+		var at := spot + on * (half + HOLD_M - to.x) - across * (to.y * signf(across.dot(spot)))
+		var both: Array = [at - across * ABREAST, at + across * ABREAST]
+		var clear := Room.MAN_R + 0.1
+		for p: Vector3 in taken:
+			clear = minf(clear, at.distance_to(p) - 2.0 * ABREAST - Room.MAN_R)
+		for k in range(2):
+			var from: Vector3 = (past_set(both[k], road_in(g)[-1], 0.3) + [road_in(g)[-1]])[0]
+			for o: Array in pass_by:
+				clear = minf(clear, _off_box(o, both[k]))
+			for i in range(own.size()):
+				clear = minf(clear, _off_box(own[i], (both[k] as Vector3).lerp(end + beside * (2 * k - 1), i / float(own.size() - 1))))
+			for o: Array in stand:
+				for i in range(9):
+					clear = minf(clear, _off_box(o, (both[k] as Vector3).lerp(from, i / 8.0)))
+			if clear <= best:
+				break
+		if clear > best:
+			best = clear
+			out = both
+		if best == Room.MAN_R + 0.1:
+			break
+	return out
+
+
+## how a piece lies when it has gone `gone` metres of its way out (0: it stands there yet, and is on no sledge): [its middle, how it is turned, half its size]
+func _lies(s: Dictionary, gone: float) -> Array:
+	var half := Vector2(float(PIECES[s["kind"]][2]), float(PIECES[s["kind"]][3]))
+	if gone <= 0.0:
+		return [s["spot"], float(s["yaw"]), half]
+	var at := _on_sledge(s, piece_road(s), gone, false)
+	return [at[0], at[1], half + Vector2(0.25, 0.1)]
+
+
+## how far a place is from what lies so (less than none inside it)
+static func _off_box(o: Array, p: Vector3) -> float:
+	var q: Vector3 = (p - (o[0] as Vector3)).rotated(Vector3.UP, -float(o[1])).abs()
+	return maxf(q.x - (o[2] as Vector2).x, q.z - (o[2] as Vector2).y)
+
+
+## the room each of the other pieces of a set takes up, where it stands
+static func _others(but: Dictionary, spots: Array) -> Array:
+	return spots.filter(func(s: Dictionary) -> bool: return s != but).map(func(s: Dictionary) -> Dictionary:
+		var pc: Array = PIECES[s["kind"]]
+		var on := Vector3(cos(float(s["yaw"])), 0, -sin(float(s["yaw"]))) * (float(pc[2]) - float(pc[3]))
+		return Room.between(s["spot"] - on, s["spot"] + on, float(pc[3]) * 1.2))        # (it has corners)
+
+
+## a walk down a line, from `e` seconds on, at an even `mps`: [[seconds, place], ...]
+static func _timed(pts: Array, e: float, mps: float) -> Array:
+	var out: Array = []
+	for i in range(pts.size()):
+		e += (pts[i] as Vector3).distance_to(pts[maxi(i - 1, 0)]) / mps
+		out.append([e, pts[i]])
+	return out
 
 
 ## a line by its corners alone: its two ends and wherever it turns (a route of the walking graph has a node every metre or so)
@@ -1061,7 +1206,7 @@ static func _corners(pts: Array) -> Array:
 	return out
 
 
-## a line that keeps `off` to one side of another (to the left of it as it goes, for a minus), corners and all
+## a line that keeps `off` to one side of another (to the right of it as it goes, for a minus), corners and all
 static func _beside(pts: Array, off: float) -> Array:
 	var out: Array = []
 	for i in range(pts.size()):
@@ -1073,11 +1218,11 @@ static func _beside(pts: Array, off: float) -> Array:
 
 
 ## where a hand is `e` seconds into his way: {pos, yaw, moving}. He comes round by degrees, in TURN_S: about a corner half before it and
-## half after, and on the spot where he stands
+## half after, and on the spot where he stands. (A way that begins in the middle of things begins with his heading too: [seconds, place, yaw])
 static func way_at(way: Array, e: float) -> Dictionary:
-	var out := {"pos": way[0][1], "yaw": 0.0, "moving": false}
-	var before := -INF               # when the leg before this one ended (nothing before the first)
-	var stood := false
+	var stood := (way[0] as Array).size() > 2
+	var out := {"pos": way[0][1], "yaw": float(way[0][2]) if stood else 0.0, "moving": false}
+	var before := float(way[0][0]) if stood else -INF               # when the leg before this one ended (nothing before the first)
 	for i in range(1, way.size()):
 		var a: Vector3 = way[i - 1][1]
 		var b: Vector3 = way[i][1]
@@ -1100,6 +1245,22 @@ static func way_at(way: Array, e: float) -> Dictionary:
 	return out
 
 
+## a piece on its sledge, `off` metres of its road from its spot, on its way in or out: [its middle, how it is turned, the way it is hauled]
+func _on_sledge(s: Dictionary, road: Array, off: float, going_in: bool) -> Array:
+	var L := path_len(road)
+	var at: Vector3 = along(road, L - off)[0]
+	var ahead: Vector3 = along(road, clampf(L - off + (0.5 if going_in else -0.5), 0.0, L))[0]
+	var dy := atan2(ahead.x - at.x, ahead.z - at.z) if at.distance_to(ahead) > 1e-4 else 0.0
+	# over the last stretch, from TURN_R to its spot, it comes round by degrees to lie as it will stand (and out again the same way)
+	var last := (road[-1] as Vector3).distance_to(road[-2])
+	var back := 0.0 if going_in else PI
+	if off < last + 0.5:
+		dy = lerp_angle(inward_yaw(String(s["gate"])), lie_yaw(s), smoothstep(last, 0.0, off)) + back
+	# hauled long side first (its across-size along the way: the widest piece is 5.2 m, a gate 3.2 m between its piers), whichever of
+	# its ends is then in front: it lies on its sledge the way round it stands, and is not turned about as it is set down or taken up
+	return [at, dy + angle_difference(lie_yaw(s) + back, float(s["yaw"])), dy]
+
+
 ## where a piece is now, and its two hands: {pos, yaw, dir_yaw, shown, moving, hands: [{pos, yaw, clip, moving}]}.
 ## In: hauled from off stage to its spot, then the hands walk back off stage. Out: the hands walk in to it empty, then
 ## haul it off stage. A piece off stage is not shown (the plaza behind the screen is out of every seat's sight)
@@ -1118,23 +1279,13 @@ func piece_at(s: Dictionary) -> Dictionary:
 		out["pos"] = road[0]
 		return out
 	if hauled:
-		var at: Array = along(road, haul_f * L)
-		var ahead: Array = along(road, clampf(haul_f * L + (0.5 if going_in else -0.5), 0.0, L))
-		var dv: Vector3 = (ahead[0] as Vector3) - (at[0] as Vector3)
-		var dy := atan2(dv.x, dv.z) if Vector2(dv.x, dv.z).length() > 1e-4 else 0.0
-		# over the last stretch, from TURN_R to its spot, it comes round by degrees to lie as it will stand (and out again the same way)
-		var last := (road[-1] as Vector3).distance_to(road[-2])
-		var back := 0.0 if going_in else PI
-		if haul_f * L > L - last - 0.5:
-			dy = lerp_angle(inward_yaw(String(s["gate"])), lie_yaw(s), smoothstep(L - last, L, haul_f * L)) + back
-		# hauled long side first (its across-size along the way: the widest piece is 5.2 m, a gate 3.2 m between its piers), whichever of
-		# its ends is then in front: it lies on its sledge the way round it stands, and is not turned about as it is set down or taken up
+		var at := _on_sledge(s, road, (1.0 - haul_f) * L, going_in)
 		out["pos"] = at[0]
-		out["yaw"] = dy + angle_difference(lie_yaw(s) + back, float(s["yaw"]))
-		out["dir_yaw"] = dy
+		out["yaw"] = at[1]
+		out["dir_yaw"] = at[2]
 		out["moving"] = true
 	var ways: Array = s["ways"][s["state"]]
-	if e >= 0.0 and e < _ways_end(ways) * pace:
+	if e >= float(ways[0][0][0]) * pace and e < _ways_end(ways) * pace:
 		for way: Array in ways:
 			var h := way_at(way, e / pace)
 			h["clip"] = ("pull" if hauled else "walk") if h["moving"] else "idle"
@@ -1161,6 +1312,201 @@ func pieces_in_circle() -> int:
 		if Vector2(sp.x, sp.z).length() - float(s["half"]) < FIGHT_R - 0.01:
 			n += 1
 	return n
+
+
+# ---------------------------------------------------------------------------- the fallen
+
+## THE FALLEN GO FIRST, AND THEN THE SET: they are off the sand before the crews who strike the set come onto it. Each is taken out by the
+## gate he lies nearer to, so that nobody is drawn across the pit through those who go the other way. A pair of attendants runs in for him from
+## the moment the bout is over (or he falls, for one who falls as he walks out). While somebody is still to come out by that gate they wait
+## beside it. Then they go in, one pair behind the other, the first of them to whoever lies farthest, so that none has to pass another at its
+## work; take hold; and are off by the middle of the road, the one nearest the gate first and the next as close behind as they are long.
+##   The scene says who has fallen (`call_pair`), and when the gate is clear and how they lie (`send_in`), and draws what `pair_at` tells it.
+## The seconds here are the show's own at pace 1, from its beginning (`clock / pace`)
+const RUN_MPS := 4.4              # a man's run (KFightBody.RUN)
+const TAKE_S := 1.0               # to turn about and take hold of him
+const BESIDE_M := 0.4             # each of a pair, to his own side of the way they go with him
+const PAIR_HALF := BESIDE_M + Room.MAN_R
+var pairs: Array = []             # {n: which pair it is, gate, at: where he lies, ways: one each (`way_at`), set_out, due}, and once it is sent in
+                                  # what `send_in` was told of him, and {road: his way from where he lies to off stage, L: how long, pull: theirs
+                                  # with him, go: theirs in to him, ready, from: when they are off with him, passes}
+
+
+## a pair is called for one who has fallen at `at`, to go in by gate `g`: at a run from off stage to beside the gate, behind whoever waits there
+func call_pair(g: String, at: Vector3) -> Dictionary:
+	var out := clock / pace
+	var line := 0
+	var n := 0
+	while pairs.any(func(p: Dictionary) -> bool: return p["n"] == n):
+		n += 1
+	for p: Dictionary in pairs:
+		if p["gate"] == g:
+			out = maxf(out, float(p["set_out"]) + 2.0 * IN_FILE_M / RUN_MPS)
+			line += int(not p.has("road")) * 2
+	var road := road_in(g)
+	var ways: Array = [0, 1].map(func(k: int) -> Array:
+		return _timed(road.slice(0, 2) + [by_gate(g, WAIT_X + IN_FILE_M * (line + k), -SIDE)], out + IN_FILE_M / RUN_MPS * k, RUN_MPS))
+	pairs.append({"n": n, "gate": g, "at": at, "ways": ways, "set_out": out, "due": out + float(gate_spans(g, road, 0.3)[0][0]) / RUN_MPS})
+	return pairs[-1]
+
+
+## those who wait by gate `g`, or are still on their way there, go in for `bodies`: [{who, at: the middle of him, room: what he takes up as he
+## lies (krator/combat/kbody_room.gd), hold: how far before his middle, on the way out, they take hold of him, reach: how far he trails behind
+## it then, half: half his width}]. `others`: the rooms of those who lie there and are not sent for yet
+func send_in(g: String, bodies: Array, others: Array = []) -> void:
+	var now := clock / pace
+	var sg := signf(gate_pos(g).x)
+	var line: Array = pairs.filter(func(p: Dictionary) -> bool: return p["gate"] == g and not p.has("road"))
+	for b: Dictionary in bodies:
+		b["straight"] = way_out(g, b["at"], b["reach"], maxf(b["half"], PAIR_HALF))
+		b["far"] = path_len([b["at"]] + b["straight"])
+	bodies.sort_custom(func(a: Dictionary, b: Dictionary) -> bool: return a["far"] > b["far"])
+	var in_line := bodies.map(func(b: Dictionary) -> Dictionary: return b["room"])
+	for i in range(mini(bodies.size(), line.size())):
+		var p: Dictionary = line[i]
+		p.merge(bodies[i], true)
+		# his way out, round whoever still lies there when he goes, and round their pairs. (And on past off stage as far as he trails behind
+		# his middle: all of him is out of sight before he is gone)
+		var half := maxf(p["half"], PAIR_HALF)
+		var yet := in_line.slice(i + 1) + others
+		var first := _first_step(p, _at_work(p, true) + yet)
+		var way: Array = p["straight"] if first.is_empty() else way_out(g, first[0], p["reach"], half)
+		var road := _corners([p["at"]] + first + Room.way_round((first + [p["at"]])[0], way, half, _at_work(p, true), clear_to_walk.bind(half)))
+		road.append((road[-1] as Vector3) + (road[-2] as Vector3).direction_to(road[-1]) * float(p["reach"]))
+		p["road"] = _corners(road)
+		p["L"] = path_len(road)
+		# theirs: `hold` ahead of him on it all the way
+		var pull: Array = [along(road, p["hold"])[0]]
+		for k in range(1, road.size()):
+			if path_len(road.slice(0, k + 1)) > float(p["hold"]) + 0.01:
+				pull.append(road[k])
+		pull[-1] += (road[-2] as Vector3).direction_to(road[-1]) * float(p["hold"])
+		p["pull"] = _corners(pull)
+		# and theirs in to him: down what is left of the side of the road, and round the others who lie about
+		p["go"] = []
+		for k in range(2):
+			# (the first of them to the far side of him)
+			var place: Vector3 = _beside(p["pull"], BESIDE_M * (k * 2 - 1))[0]
+			var come: Array = p["ways"][k]
+			var e := maxf(now, come[0][0])
+			var h := way_at(come, e)
+			var here: Vector3 = h["pos"]
+			var pts: Array = road_in(g).slice(1).filter(func(q: Vector3) -> bool: return q.x * sg < here.x * sg - 0.01 and q.x * sg > place.x * sg + 0.1)
+			if place.x * sg < road_in(g)[-1].x * sg:
+				pts += past_set(place, road_in(g)[-1], 0.3)
+			var go := _timed([here] + Room.way_round(here, pts + [place], 0.3, _at_work(p, false) + yet, clear_to_walk.bind(0.3)), e, RUN_MPS)
+			if e > float(come[0][0]):
+				(go[0] as Array).append(h["yaw"])
+			p["go"].append(go)
+		p["ready"] = maxf(p["go"][0][-1][0], p["go"][1][-1][0]) + TAKE_S
+	_file_off(g)
+
+
+## where they set off to with him, if not straight down his way out: whoever lies there yet, they are not to stand in him. The nearest to that way
+## that is clear of `others`, or nearly: [] for straight on, or [a place that way]
+func _first_step(p: Dictionary, others: Array) -> Array:
+	var on := (p["at"] as Vector3).direction_to(p["straight"][0])
+	var best := on
+	var most := -INF
+	for turn: float in [0.0, 0.3, -0.3, 0.6, -0.6, 0.9, -0.9, 1.2, -1.2, 1.5, -1.5, 1.8, -1.8, 2.1, -2.1]:
+		var to := on.rotated(Vector3.UP, turn)
+		var clear := INF
+		for off: float in [-BESIDE_M, BESIDE_M]:
+			var place: Vector3 = (p["at"] as Vector3) + to * float(p["hold"]) + Vector3(to.z, 0, -to.x) * off
+			if not clear_to_walk(place, Room.MAN_R):
+				clear = -1.0
+			for o: Dictionary in others:
+				clear = minf(clear, Room.gap(o, Room.circle(Vector2(place.x, place.z), Room.MAN_R))["m"])
+		if clear > most + 0.05:
+			best = to
+			most = clear
+		if most > 0.05:
+			break
+	return [] if best == on else [(p["at"] as Vector3) + best * (float(p["hold"]) + 0.5)]
+
+
+## the rooms of the others who have been sent for and are not off yet: as they lie, and (`and_pairs`) where their pairs stand before them
+func _at_work(but: Dictionary, and_pairs: bool) -> Array:
+	var out: Array = []
+	for p: Dictionary in pairs:
+		if p != but and p.has("road") and clock / pace < float(p.get("from", INF)):
+			out.append(p["room"])
+			if and_pairs:
+				out.append(Room.between(p["at"], p["pull"][0], PAIR_HALF))
+	return out
+
+
+## when each of those who go by gate `g` is taken off, the nearest first; and their pairs' ways with them
+func _file_off(g: String) -> void:
+	var left := func(p: Dictionary) -> float: return float(p["L"]) - float(p["reach"])
+	var mine: Array = pairs.filter(func(p: Dictionary) -> bool: return p["gate"] == g and p.has("road"))
+	mine.sort_custom(func(a: Dictionary, b: Dictionary) -> bool: return a["far"] < b["far"])
+	for i in range(mine.size()):
+		var p: Dictionary = mine[i]
+		if p.has("from") and clock / pace >= float(p["from"]):
+			continue
+		p["from"] = p["ready"]
+		if i > 0:
+			var room := float(mine[i - 1]["reach"]) + float(p["hold"]) + FILE_M
+			p["from"] = maxf(p["ready"], float(mine[i - 1]["from"]) + (room - float(left.call(p)) + float(left.call(mine[i - 1]))) / HAUL_MPS)
+		var off := _timed(p["pull"], p["from"], HAUL_MPS)
+		p["ways"] = [0, 1].map(func(k: int) -> Array:
+			var by := _beside(p["pull"], BESIDE_M * (k * 2 - 1))
+			return p["go"][k] + range(by.size()).map(func(j: int) -> Array: return [off[j][0], by[j]]))
+		p["passes"] = _passes_on_foot(g, p["ways"], 0.0)
+		for sp: Array in gate_spans(g, p["road"]):
+			p["passes"].append([(float(p["from"]) + (float(sp[0]) - float(p["reach"])) / HAUL_MPS) * pace, (float(p["from"]) + (float(sp[1]) + float(p["reach"])) / HAUL_MPS) * pace])
+
+
+## where a pair is now, and whoever they have by the shoulders: {hands: [{here (he has set out), pos, yaw, clip, moving}, ...], and once they are off with
+## him: at (his middle), yaw (the way he is drawn), gone (all of him is off stage)}
+func pair_at(p: Dictionary) -> Dictionary:
+	var e := clock / pace
+	var gone := (e - float(p.get("from", INF))) * HAUL_MPS           # (metres they have come with him)
+	var out := {"hands": []}
+	for way: Array in p["ways"]:
+		var h := way_at(way, e)
+		h["here"] = e >= float(way[0][0])
+		h["clip"] = ("pull" if gone >= 0.0 else "run") if h["moving"] else "idle"
+		(out["hands"] as Array).append(h)
+	if gone >= 0.0:
+		var to := ((out["hands"][0]["pos"] as Vector3) + (out["hands"][1]["pos"] as Vector3)) * 0.5
+		out["at"] = along(p["road"], gone)[0]
+		out["yaw"] = atan2(to.x - out["at"].x, to.z - out["at"].z)
+		out["gone"] = gone >= float(p["L"])
+	return out
+
+
+## how far down a road out of the pit it is, to where it is `u` from the middle
+static func _out_to(road: Array, u: float) -> float:
+	var gone := 0.0
+	for i in range(1, road.size()):
+		var a: Vector3 = road[i - 1]
+		var b: Vector3 = road[i]
+		if absf(b.x) >= u:
+			return gone + a.distance_to(b) * clampf((u - absf(a.x)) / maxf(absf(b.x) - absf(a.x), 0.001), 0.0, 1.0)
+		gone += a.distance_to(b)
+	return gone
+
+
+## how long the crews who come in by gate `g` for the pieces of `going` hold back, for the last of the fallen to be off the sand before they
+## step out of the side of the gate onto it: as long as they can spare and still be off stage in half a change
+func hold_back(g: String, going: Array) -> float:
+	var clear := 0.0
+	for p: Dictionary in pairs:
+		if p["gate"] == g:
+			# (one whose pair is still to go in: as if it went now)
+			var from: float = p.get("from", clock / pace + 2.0 * TAKE_S + offstage(g).distance_to(p["at"]) / RUN_MPS)
+			clear = maxf(clear, from + (_out_to(p.get("road", [p["at"]] + way_out(g, p["at"])), float(PIT_GATE[0])) + float(p.get("reach", 1.4))) / HAUL_MPS)
+	var mine: Array = going.filter(func(s: Dictionary) -> bool: return s["gate"] == g)
+	var starts := piece_starts(mine, false)
+	var onto := INF                   # when the first of the crews comes to the end of the side road, and how long they can spare
+	var spare := INF
+	for i in range(mine.size()):
+		var tt := piece_times(mine[i])
+		onto = minf(onto, float(starts[i]) + float(mine[i]["ways"]["out"][0][road_in(g).size() - 1][0]) * pace)
+		spare = minf(spare, CHANGE_S * 0.5 * pace - float(starts[i]) - float(tt[1]) - float(tt[0]))
+	return clampf(clear * pace - clock - onto, 0.0, maxf(0.0, spare)) if not mine.is_empty() else 0.0
 
 
 # ---------------------------------------------------------------------------- the gates' bars
@@ -1196,14 +1542,18 @@ var bars := {"E": 0.0, "W": 0.0}  # how far each gate's are up: 0 down, 1 up
 var _calls := {"E": false, "W": false}
 
 
-## the bars' clock, stepped after `step`. `due` is gate -> seconds until the first of those the plan does not walk itself (the
-## fighters and beasts, the fallen and the attendants who drag them) is between its piers; the set and its hands it knows
+## the bars' clock, stepped after `step`. `due` is gate -> seconds until the first of those the plan does not walk itself (the fighters and
+## beasts, and whoever has fallen in the gateway) is between its piers; the set and its hands it knows, and the attendants and whom they drag
 func step_bars(dt: float, due: Dictionary = {}) -> void:
 	for g: String in bars:
 		var soon: float = due.get(g, INF)
 		for s: Dictionary in stage_now:
 			if String(s["gate"]) == g:
 				soon = minf(soon, until(s.get("passes", [])))
+		for p: Dictionary in pairs:
+			if p["gate"] == g:
+				# (those who wait to go in find them up)
+				soon = minf(soon, until(p["passes"]) if p.has("passes") else maxf(0.0, float(p["due"]) * pace - clock))
 		_calls[g] = phase != "fight" and soon <= (BARS_NEXT_S if _calls[g] else BARS_LEAD_S) * pace
 		bars[g] = move_toward(float(bars[g]), 1.0 if _calls[g] else 0.0, dt / ((BARS_UP_S if _calls[g] else BARS_DOWN_S) * pace))
 
@@ -1211,19 +1561,6 @@ func step_bars(dt: float, due: Dictionary = {}) -> void:
 ## how high a gate's bars are drawn up now, in metres
 func bars_lift(g: String) -> float:
 	return BARS_LIFT * smoothstep(0.0, 1.0, float(bars[g]))
-
-
-## when a party that walks from off stage down `road` to its end and back again is between gate g's piers: [[from, to], ...], clock
-## times. It sets off at t0; `way_in` and `way_out` are how it goes: [m/s, how far it reaches ahead of the point that keeps to the
-## road, how far behind it]
-func gate_passes(t0: float, g: String, road: Array, way_in: Array, way_out: Array) -> Array:
-	var L := path_len(road)
-	var turn := L / float(way_in[0])
-	var out: Array = []
-	for sp: Array in gate_spans(g, road):
-		out.append([t0 + (float(sp[0]) - float(way_in[1])) / float(way_in[0]) * pace, t0 + (float(sp[1]) + float(way_in[2])) / float(way_in[0]) * pace])
-		out.append([t0 + (turn + (L - float(sp[1]) - float(way_out[1])) / float(way_out[0])) * pace, t0 + (turn + (L - float(sp[0]) + float(way_out[2])) / float(way_out[0])) * pace])
-	return out
 
 
 ## a set piece's and its two hands' passes, as `piece_at` moves them: the sledge to 0.25 m past its ends, each hand 0.3 m about him
@@ -1240,10 +1577,19 @@ func piece_passes(s: Dictionary) -> Array:
 		else:
 			var from := t0 + L / WALK_MPS * pace
 			out.append([from + (L - float(sp[1]) - reach) / HAUL_MPS * pace, from + (L - float(sp[0]) + reach) / HAUL_MPS * pace])
-	for way: Array in s["ways"][s["state"]]:
+	return out + _passes_on_foot(g, s["ways"][s["state"]], t0)
+
+
+## when each of those who go these ways (`way_at`) is between gate g's piers, 0.3 m about him
+func _passes_on_foot(g: String, ways: Array, t0: float) -> Array:
+	var out: Array = []
+	for way: Array in ways:
 		for i in range(1, way.size()):
 			var leg := (way[i][1] as Vector3).distance_to(way[i - 1][1])
 			for sp: Array in gate_spans(g, [way[i - 1][1], way[i][1]], 0.3):
+				if leg < 0.01:
+					sp = [0.0, 1.0]           # (he stands there)
+					leg = 1.0
 				out.append(sp.map(func(d: float) -> float: return t0 + lerpf(way[i - 1][0], way[i][0], d / leg) * pace))
 	return out
 
@@ -1299,6 +1645,12 @@ static func in_circle(at: Vector3, reach: float) -> Vector3:
 static func clear_of_set(at: Vector3, half: float) -> bool:
 	var r := Vector2(at.x, at.z).length()
 	return r + half <= FIGHT_R + 0.3 or (r + half <= HELD_R and absf(at.z) + half <= r * sin(LANE - 0.1))
+
+
+## ... or anywhere on the road there: in the pit so, and past its gate clear of the posts and the corridor's walls
+static func clear_to_walk(at: Vector3, half: float) -> bool:
+	var u := absf(at.x)
+	return clear_of_set(at, half) if u < float(PIT_GATE[0]) - 0.4 else absf(at.z) + half <= (PIER_IN - 0.05 if u < float(GATEWAY[1]) + 0.3 else CORRIDOR_HALF)
 
 
 ## where a body that has come to `at` stops: turned `yaw`, `half` as wide and as long, it is all within the wall
@@ -1424,6 +1776,7 @@ func _begin_bout() -> void:
 	next_card = {}
 	winner = ""
 	n_bouts += 1
+	pairs = []
 	_go("enter")
 	events.append({"t": clock, "kind": "enter", "card": card["key"], "a": card["a"], "b": card["b"]})
 	roar(0.35)

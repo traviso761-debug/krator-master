@@ -155,11 +155,14 @@ static func _points(c: KCombatCreature) -> PackedVector3Array:
 	return out
 
 
-## the squares a beast is over between a man's shins and his head, what lies between two sides of it filled in
 func _cells(c: KCombatCreature, lies: bool) -> Dictionary:
-	var key := [c, lies]
-	if drawn.has(key):
-		return drawn[key]
+	if not drawn.has([c, lies]):
+		drawn[[c, lies]] = _over(c)
+	return drawn[[c, lies]]
+
+
+## the squares a beast is over now, between a man's shins and his head, what lies between two sides of it filled in
+static func _over(c: KCombatCreature) -> Dictionary:
 	var rows := {}
 	for p: Vector3 in _points(c):
 		if p.y > 0.15 and p.y < 1.8:
@@ -171,7 +174,6 @@ func _cells(c: KCombatCreature, lies: bool) -> Dictionary:
 		for i in xs.size():
 			for x in range(xs[i - 1] if i > 0 and xs[i] - xs[i - 1] <= 4 else xs[i], xs[i] + 1):
 				out[Vector2i(x, z)] = true
-	drawn[key] = out
 	return out
 
 
@@ -221,7 +223,7 @@ func _bout(key: String, n: int, skill: float = 0.0, faults: Array = []) -> Dicti
 	P.phase = "enter"
 	P.t = 0.0
 	P.stage_now = []
-	arena.set("drags", [])
+	P.pairs = []
 	seed(n * 7919)
 	arena.call("_spawn_fighters", card)
 	var all: Array = (arena.get("fighters") as Array).duplicate()
@@ -231,7 +233,7 @@ func _bout(key: String, n: int, skill: float = 0.0, faults: Array = []) -> Dicti
 			for i in own.size():
 				(own[i]["node"] as Node3D).position = Plan.offstage(own[i]["home"]) + Vector3(0, 0, 1.4 * i * (1.0 if own[i]["home"] == "W" else -1.0))
 	var got := {"walk in": [0, 0, 0.0, ""], "fight": [0, 0, 0.0, ""], "walk out": [0, 0, 0.0, ""], "drag": [0, 0, 0.0, ""],
-		"last": {}, "wait": {}, "won": "", "out": 0, "up": 0, "step": 0.0, "crew": INF, "dragged": 0}
+		"last": {}, "wait": {}, "won": "", "out": 0, "up": 0, "step": 0.0, "crew": INF, "dragged": 0, "gates": 0}
 	var t := 0.0
 	var hands := {}
 	var gone := {}
@@ -265,11 +267,11 @@ func _bout(key: String, n: int, skill: float = 0.0, faults: Array = []) -> Dicti
 		if was == "fight" and P.phase == "after":
 			got["won"] = P.winner
 		if P.phase == "change" and was != "change":
-			got["dragged"] = (arena.get("drags") as Array).size()
-			if faults.has("all pairs at once"):
-				for d: Dictionary in arena.get("drags"):
-					d["t0"] = P.clock
-		var pulled := P.phase in ["change", "empty"]
+			got["dragged"] = P.pairs.size()
+			got["gates"] = P.pairs.reduce(func(by: Dictionary, p: Dictionary) -> Dictionary: return by.merged({p["gate"]: true}), {}).size()
+		if faults.has("all pairs at once"):
+			_at_once(P.pairs.filter(func(p: Dictionary) -> bool: return p.has("from")))
+		var pulled := P.pairs.any(func(p: Dictionary) -> bool: return p.has("road"))      # (sent in to them)
 		var now := {}
 		for i: int in arena.get("drag_hands"):
 			var at: Vector3 = arena.get("drag_hands")[i]["pos"]
@@ -280,11 +282,11 @@ func _bout(key: String, n: int, skill: float = 0.0, faults: Array = []) -> Dicti
 		for f: Dictionary in all:
 			if P.phase in ["after", "change", "empty"] and is_instance_valid(f["node"]) and not arena.call("_is_down", f["node"]) and (f["node"] as Node3D).position.length() > SIGHT_R:
 				gone[f["node"]] = true
-		if pulled and (arena.get("drags") as Array).is_empty():
+		if P.phase in ["change", "empty"] and P.pairs.is_empty():
 			break
 		if roundi(t / STEP) % LOOK != 0:
 			continue
-		var phase: String = {"enter": "walk in", "fight": "fight", "after": "walk out" if arena.get("_after_walk") else "fight"}.get(P.phase, "drag")
+		var phase: String = "drag" if pulled else {"enter": "walk in", "fight": "fight", "after": "walk out" if arena.get("_after_walk") else "fight"}.get(P.phase, "drag")
 		_look(all.filter(func(f: Dictionary) -> bool: return is_instance_valid(f["node"])), got, phase)
 		if pulled:
 			got["crew"] = minf(got["crew"], _crew_room(all, now))
@@ -293,6 +295,19 @@ func _bout(key: String, n: int, skill: float = 0.0, faults: Array = []) -> Dicti
 	got["out"] = gone.size()
 	await process_frame
 	return got
+
+
+## the fault: every pair takes theirs off at the same moment, to be at the gate together
+static func _at_once(pairs: Array) -> void:
+	for p: Dictionary in pairs:
+		if not p.has("at once"):
+			var there: float = pairs.map(func(o: Dictionary) -> float: return float(o["from"]) + float(o["L"]) / Plan.HAUL_MPS).max()
+			var later := there - float(p["L"]) / Plan.HAUL_MPS - float(p["from"])
+			p["at once"] = true
+			for way: Array in p["ways"]:
+				for leg: Array in way.slice(-(p["pull"] as Array).size()):
+					leg[0] += later
+			p["from"] += later
 
 
 func _look(all: Array, got: Dictionary, phase: String) -> void:
@@ -365,10 +380,13 @@ func _bouts() -> void:
 	ok("sent off at once they go out one inside the other (fault)", rush["walk out"][1] > 0, _say(rush, ["walk out"]))
 
 	# ... and both fall, the second where it would come down on the first
-	var fallen := await _bout("swarm", 2, 3.0)
-	ok("both beasts get at him, not one waiting out of reach behind the other", [beasts, fallen].all(func(g: Dictionary) -> bool: return maxf(g["wait"]["beetle"], g["wait"]["lizard"]) < WAIT_S),
-		"the longest without a blow, in seconds: %s; %s" % [beasts["wait"], fallen["wait"]])
-	ok("two beasts struck down lie clear of each other, and are dragged off one behind the other", fallen["won"] == "a" and fallen["dragged"] == 2 and _clear(fallen, ["drag"]), _say(fallen, ["drag"]))
-	ok("by attendants who stand clear of them and of the other pair, and walk every step", fallen["crew"] > 0.0 and fallen["step"] < 0.15, "%.2f m clear, %.2f m the longest step in a frame" % [fallen["crew"], fallen["step"]])
-	var heap := await _bout("swarm", 2, 3.0, ["all pairs at once"])
-	ok("with every pair at once they go through one another (fault)", heap["drag"][1] > 0 or heap["crew"] < 0.0, "%s; %.2f m clear" % [_say(heap, ["drag"]), heap["crew"]])
+	# (they are taken off by the gate each lies nearer to: each by another, and both by one)
+	var fallen := [await _bout("swarm", 2, 3.0), await _bout("swarm", 1, 3.0)]
+	ok("both beasts get at him, not one waiting out of reach behind the other", ([beasts] + fallen).all(func(g: Dictionary) -> bool: return maxf(g["wait"]["beetle"], g["wait"]["lizard"]) < WAIT_S),
+		"the longest without a blow, in seconds: %s" % "; ".join(([beasts] + fallen).map(func(g: Dictionary) -> String: return str(g["wait"]))))
+	ok("two beasts struck down lie clear of each other, and are dragged off one behind the other, or each by a gate", fallen.map(func(g: Dictionary) -> int: return g["gates"]) == [2, 1]
+		and fallen.all(func(g: Dictionary) -> bool: return g["won"] == "a" and g["dragged"] == 2 and _clear(g, ["drag"])), "; ".join(fallen.map(func(g: Dictionary) -> String: return _say(g, ["drag"]))))
+	ok("by attendants who stand clear of them and of the other pair, and walk every step", fallen.all(func(g: Dictionary) -> bool: return g["crew"] > 0.0 and g["step"] < 0.15),
+		"; ".join(fallen.map(func(g: Dictionary) -> String: return "%.2f m clear, %.2f m the longest step in a frame" % [g["crew"], g["step"]])))
+	var heap := await _bout("swarm", 1, 3.0, ["all pairs at once"])
+	ok("with both pairs at the gate at once they go through one another (fault)", heap["drag"][1] > 0 or heap["crew"] < 0.0, "%s; %.2f m clear" % [_say(heap, ["drag"]), heap["crew"]])

@@ -5,6 +5,7 @@ extends RefCounted
 ##
 ##   Room.of(body)                          its room, where it is now
 ##   Room.there(body, at, yaw)              ... and the room it would have, standing at `at` and turned `yaw`
+##   Room.between(a, b, r)                  the room of what lies from one place (Vector3) to another, `r` to either side
 ##   Room.middle(p)                         where the middle of a room is
 ##   Room.gap(p, q)                         {m: the metres clear between two rooms (below 0: how deep in one another), way: from p to q}
 ##   Room.edge(p, from, dir, by)            how far it is from a point in a room, along `dir`, to `by` outside the room
@@ -31,6 +32,11 @@ static func there(body: Node3D, at: Vector3, yaw: float) -> Dictionary:
 
 static func circle(at: Vector2, r: float) -> Dictionary:
 	return {"a": at, "b": at, "r": r}
+
+
+## the room of what lies from one place to another, `r` to either side
+static func between(a: Vector3, b: Vector3, r: float) -> Dictionary:
+	return {"a": Vector2(a.x, a.z), "b": Vector2(b.x, b.z), "r": r}
 
 
 static func middle(p: Dictionary) -> Vector2:
