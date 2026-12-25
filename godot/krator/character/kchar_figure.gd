@@ -6913,13 +6913,29 @@ func _fade_is(fade: KCharFade) -> void:
 		_fade_at = player.current_animation_position
 
 
-# the clip and its fade `dt` seconds on
+# the clip and its fade `dt` seconds on. A player advanced where its clip has ended finds that end again and throws away the
+# tracks it has read (Godot 4.7.2, animation_player.cpp _blend_post_process): each step of one who stays down read those of
+# every clip afresh, 0.6 to 1.6 ms where a moving one takes 0.004. So the player is left alone there, and the clip's last
+# pose put on the skeleton instead: in every step, for the passes turn joints on top of it
 func _advance(dt: float) -> void:
-	_own_step = true
-	player.advance(dt)
-	_own_step = false
+	var over := _held_clip()
+	if over != null:
+		KCharFade.last_pose(over, skeleton, _hips)
+	else:
+		_own_step = true
+		player.advance(dt)
+		_own_step = false
 	if _fade != null:
 		_fade_on(dt * absf(player.speed_scale))
+
+
+# the clip at whose end the player stands, and where a step would leave it standing; null while one runs, and where a host
+# has stopped the player or moved it
+func _held_clip() -> Animation:
+	if player.is_playing() or not player.is_animation_active() or player.speed_scale < 0.0:
+		return null
+	var a := player.get_animation(player.assigned_animation)
+	return a if a.loop_mode == Animation.LOOP_NONE and player.current_animation_position == a.length else null
 
 
 func _fade_on(dt: float) -> void:

@@ -453,6 +453,14 @@ area you are about to change.
   (`Quaternion.inverse()` is only the conjugate: the errors multiplied from fade to fade until a rotation was zero).
 - **Set a shared clip only where that changes it**: `animation.loop_mode = x`, the same value too, has the player of every
   figure of the body build its tracks afresh in its next step, over 1 ms each, at every clip change of any of them.
+- **A player advanced where its clip has ended reads all its clips afresh in every step**: it finds the end again and throws
+  away what it has read of the whole library (Godot 4.7.2, `animation_player.cpp` `_blend_post_process`), 0.6 to 1.6 ms a
+  step with 374 clips, 0.004 while the clip runs: in the crowd's light step one who lay there cost as much as fifty who
+  walk. `KCharFigure._advance()` leaves the player alone at a clip's end (`_held_clip`), and `KCharFade.last_pose()` puts
+  the clip's last pose, worked out once per clip, on the skeleton in every step, for the passes turn joints on top of it. It
+  goes by way of the bone's rest, as the mixer does: read straight from the track, one turn in a hundred came with the
+  other sign. A host that advances a player itself should stop at the end too. `godot/tests/character/clip_held_test.gd`
+  steps a held figure beside one whose player is advanced.
 - **An easing kept by the clip's own time takes a change of clip for time gone by** (`_body_fix`: every kept turn let go
   in one step, a foot jumped 9 cm at the end of a climb): `play()` sets its clock to the new clip's position.
 - **Judge a jump by the steps before it, not by a distance alone**: a hand at the end of a swing goes 5 cm a step quite

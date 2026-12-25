@@ -30,6 +30,8 @@ class Tracks:
 	var bones := PackedInt32Array()      # the bones it turns
 	var of := PackedInt32Array()         # bone -> its rotation track, or -1
 	var hips := -1                       # the track that places the hips, or -1
+	var last: Array[Quaternion] = []     # its last pose, once a figure is held in it: how each of `bones` is turned ...
+	var last_hips := Vector3.ZERO        # ... and where the hips are
 
 
 static var _tracks := {}                 # a clip's instance id -> its Tracks
@@ -75,6 +77,25 @@ static func tracks(a: Animation, sk: Skeleton3D, hips: int) -> Tracks:
 					t.hips = k
 	_tracks[id] = t
 	return t
+
+
+## a clip's last pose onto the skeleton, as the player advanced there would put it, to the last bit (its mixer goes to a turn
+## and to a place from the bone's rest: animation_mixer.cpp _blend_process). Worked out once per clip: the bodies that share
+## one, the man and the giant, have the same rests
+static func last_pose(a: Animation, sk: Skeleton3D, hips: int) -> void:
+	var t := tracks(a, sk, hips)
+	var bones := t.bones
+	var last := t.last
+	if last.is_empty():
+		for b in bones:
+			var r := sk.get_bone_rest(b).basis.get_rotation_quaternion()
+			var q := a.rotation_track_interpolate(t.of[b], a.length)
+			last.append((r * Quaternion.IDENTITY.slerp(r.inverse() * q, 1.0)).normalized())
+		var o := sk.get_bone_rest(hips).origin
+		t.last_hips = o + (a.position_track_interpolate(t.hips, a.length) - o) if t.hips >= 0 else o
+	for k in bones.size():
+		sk.set_bone_pose_rotation(bones[k], last[k])
+	sk.set_bone_pose_position(hips, t.last_hips)
 
 
 ## out of `from`, `at` seconds in; `before`: the fade it was itself still coming in by, or null
