@@ -415,7 +415,8 @@ func deck_at(x: float, z: float) -> float:
 	return _verge_y(_row(t), sd, o) if o < _read(reach[sd], t) else NAN
 
 
-## whether a straight walk from a to b goes into its channel anywhere but over a bridge, or on to a bridge or off it over its side
+## whether a straight walk from a to b goes into its channel anywhere but over a bridge, or on to a bridge or off it over its side.
+## Its walks are walked on: a door may stand on one
 func blocks(a: Vector2, b: Vector2) -> bool:
 	var n := maxi(1, ceili(a.distance_to(b)))
 	var was: Array = []
@@ -426,7 +427,7 @@ func blocks(a: Vector2, b: Vector2) -> bool:
 			now = _on_bridge(q.x, q.y)
 			if now.is_empty():
 				var N := _near(q.x, q.y)
-				if not N.is_empty() and absf(float(N[1])) < walk.y + 0.3:
+				if not N.is_empty() and absf(float(N[1])) < walk.x + 0.3:
 					return true
 		if i > 0 and now.is_empty() != was.is_empty():
 			var B := was if now.is_empty() else now

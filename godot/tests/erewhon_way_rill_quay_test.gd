@@ -491,6 +491,24 @@ func _check_routes() -> void:
 		if int(M[2]) > 0 or (up and float(M[0]) > 0.65):
 			bad.append("%s %s: %d in the water, a step of %.2f at %s" % [id, str(lots[id]["key"]), int(M[2]), float(M[0]), str((M[1] as Vector2).snapped(Vector2(0.1, 0.1)))])
 	ok("every door by the rill and in the citadel has a dry way to the market", n > 20 and bad.is_empty(), "%d doors; %s" % [n, "; ".join(bad.slice(0, 6))])
+	# a house close to the rill may have its door on the rill's own walk (where somebody can stand there, if not on the bank)
+	var rill: RefCounted = (scene.get("town") as RefCounted).get("rill")
+	var stones: Vector2 = rill.get("walk")
+	var off: Array = []
+	n = 0
+	for id: String in lots.keys():
+		var d: Vector2 = places[id]["door"] if places.has(id) else Vector2.ZERO
+		var N: Array = rill.call("_near", d.x, d.y)
+		if N.is_empty():
+			continue
+		n += 1
+		var row: Dictionary = rill.call("_row", N[0])
+		var q: Vector2 = (row["p"] as Vector2) + (row["d"] as Vector2) * (stones.x + stones.y) * 0.5 * signf(float(N[1]))
+		var R: Array = sim.call("find_route", q, Vector2(0.0, 45.0))
+		var M := _route(R, 0, R.size() - 1, W)
+		if int(M[2]) > 0:
+			off.append("%s %s: %d in the water" % [id, str(lots[id]["key"]), int(M[2])])
+	ok("and so has a door on the rill's own walk", n > 2 and off.is_empty(), "%d doors put there; %s" % [n, "; ".join(off.slice(0, 6))])
 	ok("and no route failed", int((sim.get("metrics") as Dictionary)["route_failures"]) == 0, "%d" % int((sim.get("metrics") as Dictionary)["route_failures"]))
 
 
