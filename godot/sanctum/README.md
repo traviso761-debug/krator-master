@@ -124,7 +124,7 @@ Each look that costs something can be left out: `--fx-off=<name>[,<name>]`. `sn_
 shadow depth, `sn_soft` 24 samples in a soft shadow, `sn_full` reflections and bounced light at the screen's full size, `sn_sorted` the choice of lamps
 that bounce, `sn_own` the visitor's shadow, `sn_round` the statues' rounding, `sn_grade` the colour table, `sn_airs` a room's own air, `sn_grille` the
 openwork rails, `sn_shafts` the light one sees in the air (a window's sun, the column down the well, the beam behind the lit screen), `sn_atlas` shadow maps given out by size in 256 MB in place of 64, `sn_sunbias` the shadow allowance that no longer grows with a lamp's distance, `sn_sunedge` the edge of a window's sun as wide as the real one's,
-`sn_folds` what stands before an area lamp laid in pieces, so that its light does not go through it, `sn_noon` the Forum's dim storeys behind the noon light, `sn_edges` leaves and openwork blended along their edges, `sn_sound` the sound, `khighlight` the outlines of Alt and Ctrl.
+`sn_folds` what stands before an area lamp laid in pieces, so that its light does not go through it, `sn_noon` the Forum's dim storeys behind the noon light, `sn_edges` leaves and openwork blended along their edges, `sn_sound` the sound, `sn_glim` the light in an open drawer, `khighlight` the outlines of Alt and Ctrl.
 
 A picture batch (`--shot-batch=<file>.json`) takes a list of `{zone, eye, at, fov, out}` in world metres. A line may also `use` prompts, `run` for some
 seconds, stage a state (`do`: `ring`, `wheel`, `show`, `tally`, `push`; `boat` with the metres it has gone, `bird` with the seconds since it was let go), wait `until` somebody comes by, say where the visitor stands whose shadow falls (`me`) or how strong the bounced light is

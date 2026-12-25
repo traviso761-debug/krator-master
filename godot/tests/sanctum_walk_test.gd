@@ -518,6 +518,15 @@ func _things(ends := true) -> void:
 					bad.append("%s %s: %d of the %d meshes of %s" % [id, q, has.size(), (whole[w] as Array).size(), w])
 	ok("a piece of furniture is outlined whole, whatever it is made of (%d)" % n, bad.is_empty() and n > 12, _list(bad))
 	bad = []
+	n = 0
+	for id: String in zones:
+		for r: Dictionary in (touch.call("_records", zones[id]) as Array):
+			if r["kind"] == "store" and str(r["name"]) == "":
+				n += 1
+				if ((r["shapes"] as Callable).call() as Array).is_empty():
+					bad.append(str(r["id"]))
+	ok("a chest of drawers (%d) has a line round the whole of it, for whoever sees it from the side" % n, bad.is_empty() and n == 6, _list(bad))
+	bad = []
 	for it: String in Goods.ITEMS:
 		var m := Goods.model(it)
 		var b := KItemThumbs.bounds(m)
@@ -574,7 +583,7 @@ func _things(ends := true) -> void:
 				var held := false
 				for f: Array in (u["floors"] as Array):
 					var c: AABB = f[1]
-					held = held or (m.get_parent() == f[0] and b.position.x > c.position.x - 0.004 and b.end.x < c.end.x + 0.004 and b.position.z > c.position.z - 0.004 and b.end.z < c.end.z + 0.004 and absf(b.position.y - c.position.y) < 0.004)
+					held = held or (m.get_parent() == f[0] and b.position.x > c.position.x - 0.004 and b.end.x < c.end.x + 0.004 and b.position.z > c.position.z - 0.004 and b.end.z < c.end.z + 0.004 and b.end.y < c.end.y + 0.004 and absf(b.position.y - c.position.y) < 0.004)
 				if not held:
 					bad.append("%s %s: %s sticks out of it" % [id, u["id"], m.name])
 			if not bool(touch.call("open", zones[id], u)) or str((touch.get("wood").call("active_compartment") as Dictionary).get("id", "")) != str(u["comp"]) or not (bag.get("store_win") as Control).visible:

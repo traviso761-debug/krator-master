@@ -20,6 +20,7 @@ const KReading := preload("res://krator/interact/kreading.gd")
 const KBag := preload("res://krator/items/kbag.gd")
 const KInventory := preload("res://krator/items/kinventory.gd")
 const KItems := preload("res://krator/items/kitems.gd")
+const KItemModels := preload("res://krator/items/kitem_models.gd")
 const SimPlan := preload("res://sanctum/sn_sim_plan.gd")
 
 ## of two things equally near, this much sooner (metres): what one has to look for goes before what one cannot miss
@@ -29,8 +30,9 @@ const TALK_M := 11.0                   # as far off as people are outlined
 const TAKE_M := 22.0                   # and what can be taken
 const FIRST := ["use", "store", "take", "talk", "read", "look"]
 const VIEW_M := 95.0                   # a whole wall, a mirror of the choir: as far off as one looks at it from
+const GLIM := 0.06                     # the light in what is open, at an exposure of one
 const LEAVE_M := 2.6                   # from an open drawer it shuts itself
-const SHAPE := ["plate", "mark", "r", "max", "only", "seek", "box", "boxes", "flat", "like", "along", "top"]      # how tools/outline_boxes.gd finds a thing
+const SHAPE := ["plate", "mark", "r", "max", "only", "seek", "box", "boxes", "flat", "like", "along", "top", "lift"]      # how tools/outline_boxes.gd finds a thing
 
 var words: GDScript = Lore             # WHO, of(zone) -> notes, hint(zone, prompt, at) -> options
 var wares: GDScript = Goods            # PRE, ITEMS, BROUGHT, STORES, register(mats), furnish(zone), open_up(zones, wood), lay(zone, item, n, at, yaw, sub, up)
@@ -44,6 +46,7 @@ var acting := false                    # the key's own act is running: what it s
 var forced := ""                       # a picture's: "all" or "goods" as if that key were held
 var best := {}                         # what the key would do now
 var _by := ""                          # what opened the caption that is up
+var _glim: OmniLight3D = null
 var _open := {}                        # the use whose drawer is open
 var _boxes := {}                       # use id -> its box in the world
 var _flash := 0.0
@@ -140,6 +143,12 @@ func _stores() -> void:
 	if sim == null or not says is Dictionary or not sim.get("places") is Dictionary:
 		return
 	var places: Dictionary = sim.get("places")
+	for g: String in SimPlan.BOX:          # (in the window each of them is pictured by what it is kept in)
+		var glb := "res://data/props/trade/%s.glb" % SimPlan.BOX[g]
+		if FileAccess.file_exists(glb):
+			KItems.register("sn_" + g, KItems.get_item("sn_" + g).merged({"glb": glb}))
+		else:
+			KItemModels.register("sn_" + g, _picture.bind(str(SimPlan.BOX[g])))
 	for pid: String in (says as Dictionary):
 		for e: Dictionary in ((places.get(pid, {}) as Dictionary).get("containers", []) as Array):
 			if not bool(e.get("drawn", false)) or not PIECES.has(e["prop"]):
@@ -158,6 +167,16 @@ func _stores() -> void:
 			z.call("use", z.transform.affine_inverse() * (mid + Vector3(0, q[2], 0)), str(q[1]), open_store.bind(z, "%s.%s" % [pid, q[0]]), {"kind": "store", "id": "%s.%s" % [pid, q[0]], "sealed": true, "place": pid,
 				"name": _first(str(places[pid]["name"])), "sub": _first(str(places[pid]["name"])), "says": says[pid], "reach": 1.9 + far, "wide": 0.9 + far, "piece": e["prop"], "stands": stands,
 				"until": func() -> bool: return _filled(pid, e["prop"], stands.size()) == 0})
+
+
+func _picture(piece: String) -> Node3D:
+	var n := Node3D.new()
+	var meshes: Dictionary = (host.get("shape_of") as Dictionary).get(piece, {})
+	for si: int in meshes:
+		var mi := MeshInstance3D.new()
+		mi.mesh = meshes[si]
+		n.add_child(mi)
+	return n
 
 
 static func _first(s: String) -> String:
@@ -208,6 +227,7 @@ func step(dt: float, ctx: Dictionary, walking: bool, hud: CanvasLayer) -> void:
 	rd.call("step", dt, feet)
 	if not _open.is_empty() and (_open["at"] as Vector3).distance_to(feet + Vector3(0, 1.0, 0)) > LEAVE_M:
 		bag.call("close_store")
+	_look_in(dt)
 	var shown := {"p": "", "s": ""}
 	if _over():
 		shown = {"p": rd.call("prompt"), "s": ""}
@@ -374,7 +394,8 @@ func _record(z: Node3D, u: Dictionary) -> Dictionary:
 		u["were"] = n
 		shapes = _pieces.bind(z, u)
 	elif shapes == null:
-		shapes = func() -> Array: return Things.shapes(z, Things.id_of(u))
+		var l: Array = u.get("lift", [0.0, 0.0, 0.0])      # (a pane that lies deep in its reveal: the line would run behind the jambs)
+		shapes = func() -> Array: return Things.shapes(z, Things.id_of(u), Vector3(l[0], l[1], l[2]))
 	return {"id": id, "kind": kind, "at": box_of(z, u).get_center(), "name": str(u.get("name", u["prompt"])), "far": TAKE_M if kind == "take" else (VIEW_M if u.get("view", false) else 48.0), "shapes": shapes}
 
 
@@ -386,7 +407,15 @@ func _records(z: Node3D) -> Array:
 		var id := hl_id(z, u)
 		if not by.has(id) or is_same(best.get("u"), u) or (not is_same(best.get("u"), by[id]) and FIRST.find(Things.kind_of(u)) < FIRST.find(Things.kind_of(by[id]))):
 			by[id] = u
-	return by.values().map(func(u: Dictionary) -> Dictionary: return _record(z, u))
+	var out: Array = by.values().map(func(u: Dictionary) -> Dictionary: return _record(z, u))
+	var cases := {}                    # (of a chest of drawers each drawer is a front, and from the side there is none to be seen: its case has a line too)
+	for u: Dictionary in by.values():
+		if u.has("part") and u.get("root") is Node3D and is_same((u.get("shapes", []) as Array)[0], u["part"]) and not cases.has(u["root"]):
+			cases[u["root"]] = true
+			var root: Node3D = u["root"]
+			out.append({"id": "%s.%s" % [z.get("id"), str(u["id"]).get_slice(".", 0)], "kind": "store", "at": box_of(z, u).get_center(), "name": "", "far": 48.0,
+				"shapes": func() -> Array: return root.get_children().filter(func(c: Node) -> bool: return c is GeometryInstance3D)})
+	return out
 
 
 func _things(_c: Dictionary) -> Array:
@@ -545,8 +574,38 @@ func open(z: Node3D, u: Dictionary) -> bool:
 		wood.call("open_compartment", u["comp"])
 		_sound("wood", z.transform * (u["p"] as Vector3))
 	bag.call("open_store", {"id": u["id"], "inv": u["inv"], "label": str(u["name"]), "note": str(u.get("says", "")), "sealed": bool(u.get("sealed", false))})
-	_open = {"id": u["id"], "at": z.transform * (u["p"] as Vector3)}
+	_open = {"id": u["id"], "at": z.transform * (u["p"] as Vector3), "floors": u.get("floors", [])}
 	return true
+
+
+## who bends over an open drawer in a dark hall gets used to it: a breath of light in it, as much in every room as its exposure lets one see,
+## and gone when it is shut (--fx-off=sn_glim: some of these rooms are lamplit, and a drawer's floor in them is black)
+func _look_in(dt: float) -> void:
+	var fl: Array = _open.get("floors", [])
+	if fl.is_empty() and _glim == null:
+		return
+	if _glim == null:
+		if not KFxSwitch.on("sn_glim"):
+			return
+		_glim = OmniLight3D.new()
+		_glim.shadow_enabled = false
+		_glim.light_specular = 0.25
+		_glim.light_color = Color(1.0, 0.93, 0.82)
+		_glim.light_bake_mode = Light3D.BAKE_DISABLED
+		_glim.light_energy = 0.0
+		add_child(_glim)
+	var want := 0.0
+	if not fl.is_empty():
+		var b: AABB = fl[0][1]
+		for f: Array in fl:
+			b = b.merge(f[1])
+		var at := Vector3(b.get_center().x, b.position.y + 0.32, b.get_center().z) if fl.size() == 1 else Vector3(b.get_center().x, b.get_center().y + 0.25, b.end.z + 0.40)
+		_glim.omni_range = 0.66 if fl.size() == 1 else 1.0      # (no farther than the thing itself: the floor round it stays as dark as it was)
+		_glim.global_position = (fl[0][0] as Node3D).global_transform * at
+		var env: Environment = (host.get("sky") as Object).get("env") if host.get("sky") != null else null
+		want = GLIM / maxf(env.tonemap_exposure if env != null else 1.0, 0.05)
+	_glim.light_energy = move_toward(_glim.light_energy, want, dt * GLIM * 8.0)
+	_glim.visible = _glim.light_energy > 0.0
 
 
 func _shut() -> void:

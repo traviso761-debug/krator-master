@@ -21,7 +21,9 @@ const SimPlan := preload("res://sanctum/sn_sim_plan.gd")
 
 const PRE := "sanctum_"
 ## the library stones the pieces and the things are made of, over what every zone has
-const KEYS := ["wood", "woods", "blk.h", "obs", "brass", "brz", "gilt", "iron", "silv", "cel", "cer", "cal", "hd.w", "mask", "parch", "musl", "velv", "felt", "dam", "page.f", "page.h", "page.d", "brzb", "gd.wick", "gd.crust", "gd.leaf", "gd.pear", "gd.deal"]
+const KEYS := ["wood", "woods", "blk.h", "obs", "brass", "brz", "gilt", "iron", "silv", "cel", "cer", "cal", "hd.w", "mask", "parch", "musl", "velv", "felt", "dam", "page.f", "page.h", "page.d", "brzb", "gd.wick", "gd.crust", "gd.leaf", "gd.pear", "gd.deal", "gd.baize"]
+const TRAY := 0.12                     # metres under the rim of a drawer's sides
+const BEHIND := 0.09                   # and as much of it as a front board hides from whoever stands before it
 const HOLDS := Text.HOLDS
 const LIES := Text.LIES
 const BROUGHT := Text.BROUGHT
@@ -37,6 +39,7 @@ static func materials(mats: Object) -> void:
 	mats.call("add", "gd.crust", {"lib": "stone.travertine", "tile": 0.5, "tint": "c79a5e", "calm": 0.35, "nscale": 0.5, "rough_add": 0.2, "spec": 0.25})
 	mats.call("add", "gd.leaf", {"both": true, "lib": "paper.parchment", "tile": 0.3, "tint": "cfa93f", "gain": 1.1, "nscale": 0.6, "spec": 0.2})
 	mats.call("add", "gd.deal", {"lib": "wood.softwood", "tile": 1.1, "tint": "b9a27a", "sat": 0.55, "macro_k": 0.2, "rough_add": 0.15, "nscale": 0.4, "spec": 0.25})      # (what the inside of a drawer is made of)
+	mats.call("add", "gd.baize", {"lib": "cloth.cotton.muslin", "tile": 0.5, "tint": "35503f", "sat": 0.3, "rough_add": 0.3, "macro_k": 0.2, "spec": 0.12})      # (and what it is lined with)
 	mats.call("add", "gd.pear", {"lib": "paper.parchment", "tile": 0.4, "tint": "a8b055", "nscale": 0.15, "rough_mul": 0.6, "spec": 0.4})
 
 
@@ -286,7 +289,7 @@ static func draw(id: String, k: Kit) -> void:
 		"shears":
 			for s: float in [-1.0, 1.0]:
 				k.push(Transform3D(Basis(Vector3.UP, s * 0.10), Vector3(0, 0.0012 + 0.0022 * (0.5 + 0.5 * s), 0)))
-				k.prism("iron", PackedVector2Array([Vector2(-0.006, -0.012), Vector2(0.006, -0.012), Vector2(0.0074, 0.016), Vector2(0.0015 * s, 0.108), Vector2(-0.0074, 0.016)]), 0.0, 0.0020, {"bot": true})
+				k.prism("silv", PackedVector2Array([Vector2(-0.006, -0.012), Vector2(0.006, -0.012), Vector2(0.0074, 0.016), Vector2(0.0015 * s, 0.108), Vector2(-0.0074, 0.016)]), 0.0, 0.0020, {"bot": true})
 				k.tube("iron", PackedVector3Array([Vector3(0, 0.0010, -0.010), Vector3(s * 0.006, 0.0010, -0.030), Vector3(s * 0.016, 0.0010, -0.040)]), 0.0032, 7)
 				k.pop()
 				_ring(k, "iron", Vector3(s * 0.022, 0.0038, -0.057), 0.0165, 0.0030, 18)
@@ -426,6 +429,11 @@ static func _case(z: Node3D, nm: String, xf: Transform3D, o: Dictionary) -> Arra
 			q.bx("gd.deal", minf(s * (x - 0.004), s * (x - 0.014)), 0.004, bz, maxf(s * (x - 0.004), s * (x - 0.014)), hs, F - 0.020, 0.0, "s")
 		q.bx("gd.deal", -x + 0.014, 0.004, bz, x - 0.014, hs, bz + 0.010, 0.0, "ew")
 		q.bx("gd.deal", -x + 0.014, 0.004, bz + 0.010, x - 0.014, 0.012, F - 0.020, 0.0, "new")
+		# a drawer is a forearm deep, and what lies on its floor cannot be seen by whoever stands before it: it has a tray in it, lined, a hand under the rim
+		var tray := maxf(0.0122, hs - TRAY)
+		if tray > 0.02:
+			q.bx("gd.deal", -x + 0.014, tray - 0.010, bz + 0.010, x - 0.014, tray - 0.0022, F - 0.020, 0.0, "new")
+			q.bx("gd.baize", -x + 0.015, tray - 0.0022, bz + 0.011, x - 0.015, tray, F - 0.021, 0.0, "bnew")
 		# its face: a frame of brass thread, a ring to pull it by, a slip that says what is in it
 		for s: float in [-1.0, 1.0]:
 			q.bx(t, s * (x - 0.028) - 0.0014, 0.026, F, s * (x - 0.028) + 0.0014, H - 0.026, F + 0.0012, 0.0, "n")
@@ -435,7 +443,7 @@ static func _case(z: Node3D, nm: String, xf: Transform3D, o: Dictionary) -> Arra
 		q.bx(t, -x * 0.62 - 0.040, H * 0.52 - 0.016, F, -x * 0.62 + 0.040, H * 0.52 + 0.016, F + 0.0024, 0.0, "n")
 		q.bx("parch", -x * 0.62 - 0.035, H * 0.52 - 0.011, F + 0.0024, -x * 0.62 + 0.035, H * 0.52 + 0.011, F + 0.0030, 0.0, "n")
 		var part := _sub(z, root, "Slide_Drawer" + (["Top", "Bottom"][j] if n == 2 else ("Mid%d" % j if j > 0 and j < n - 1 else ("Top" if j == 0 else "Bottom"))), q, Transform3D(Basis.IDENTITY, Vector3(0, y0, 0)))
-		out.append({"node": part, "at": Vector3(0, y0 + H * 0.5, hd), "shapes": [part], "floors": [[part, AABB(Vector3(-x + 0.020, 0.0122, bz + 0.016), Vector3((x - 0.020) * 2.0, hs, F - 0.026 - bz - 0.016))]]})
+		out.append({"node": part, "at": Vector3(0, y0 + H * 0.5, hd), "shapes": [part], "floors": [[part, AABB(Vector3(-x + 0.020, tray, bz + 0.016), Vector3((x - 0.020) * 2.0, H - 0.006 - tray, F - 0.026 - bz - 0.016))]]})
 	return out
 
 
@@ -466,7 +474,14 @@ static func _coffer(z: Node3D, nm: String, xf: Transform3D, o: Dictionary) -> Ar
 	k.bx(m, -hw, foot, hd - T, hw, hb, hd, 0.002, "b")
 	for s: float in [-1.0, 1.0]:
 		k.bx(m, minf(s * hw, s * (hw - T)), foot, -hd + T, maxf(s * hw, s * (hw - T)), hb, hd - T, 0.0, "bns")
-	k.bx(m, -hw + T, foot, -hd + T, hw - T, foot + 0.010, hd - T, 0.0, "news")
+	k.bx(m, -hw + T, foot, -hd + T, hw - T, foot + 0.010, hd - T, 0.0, "newst" if small else "news")
+	if small:      # (black stone inside and out would swallow a key: it is lined with undyed stuff)
+		var li := 0.0010
+		k.bx("musl", -hw + T, foot + 0.0095, -hd + T, hw - T, foot + 0.0102, hd - T, 0.0, "bnews")
+		k.bx("musl", -hw + T, foot + 0.0102, -hd + T, hw - T, hb - 0.004, -hd + T + li, 0.0, "bnew")
+		k.bx("musl", -hw + T, foot + 0.0102, hd - T - li, hw - T, hb - 0.004, hd - T, 0.0, "bsew")
+		for s: float in [-1.0, 1.0]:
+			k.bx("musl", minf(s * (hw - T), s * (hw - T - li)), foot + 0.0102, -hd + T + li, maxf(s * (hw - T), s * (hw - T - li)), hb - 0.004, hd - T - li, 0.0, "bns")
 	k.bx(m, -hw, hb, -hd, hw, hb + lid, -hd + bk, 0.003, "b")
 	var sx := hw * 0.60
 	if small:      # threads of gold round it, and an eye
@@ -542,6 +557,7 @@ static func _press(z: Node3D, nm: String, xf: Transform3D, o: Dictionary) -> Arr
 	_eye(q, t, Vector3(W * 0.5, H - 0.312, 0.0150), 0.105, 0.0024)
 	q.lathe_z(t, Vector3(W - 0.030, H * 0.52, 0.0), 0.013, 0.020, 14)
 	var part := _sub(z, root, "Pivot_DoorL", q, Transform3D(Basis.IDENTITY, Vector3(-hw + 0.002, 0.083, hd)))
+	floors.sort_custom(func(a: AABB, b: AABB) -> bool: return absf(a.position.y - 0.95) < absf(b.position.y - 0.95))      # (the shelf at one's hand first)
 	return [{"node": part, "at": Vector3(0, h * 0.56, hd), "shapes": [root], "floors": floors.map(func(b: AABB) -> Array: return [root, b])}]
 
 
@@ -743,7 +759,7 @@ static func show_in(u: Dictionary, z: Node3D) -> void:
 				x = 0.0
 				zz = 0.0
 				deep = 0.0
-			if zz + sz > b.size.z or x + sx > b.size.x:
+			if zz + sz > b.size.z or x + sx > b.size.x or bb.size.y > b.size.y:
 				m.free()
 				continue
 			if x == 0.0:
@@ -759,8 +775,9 @@ static func show_in(u: Dictionary, z: Node3D) -> void:
 		for q: Array in rows:
 			if q[0] == r[0]:
 				used = maxf(used, float(q[3]) + float(q[2]))
-		var open := b.size.z * (0.70 if str((u["part"] as Node3D).name).begins_with("Slide") else 1.0)      # (a drawer is never all the way out)
-		var front := b.end.z - maxf((open - used) * 0.5, 0.0)
+		var slides := str((u["part"] as Node3D).name).begins_with("Slide")      # (a drawer is never all the way out, and the first hand's breadth of it is behind its own front)
+		var hid := BEHIND if slides else 0.0
+		var front := b.end.z - minf(hid + maxf((b.size.z * (0.70 if slides else 1.0) - hid - used) * 0.5, 0.0), b.size.z - used)
 		for q: Array in r[4]:
 			var m: Node3D = q[0]
 			var bs := Basis(Vector3.UP, q[3])

@@ -173,20 +173,21 @@ static func part_box(p: RefCounted) -> AABB:
 
 
 ## what KHighlight is to draw round
-static func shapes(z: Node3D, id: String) -> Array:
+static func shapes(z: Node3D, id: String, lift := Vector3.ZERO) -> Array:      # (lift: metres that what is cut out of the room is drawn before its place)
 	var out: Array = []
+	var stands := z.global_transform.translated_local(lift)
 	var cuts: Dictionary = z.get("cuts")
 	id = canon(str(z.get("id")), id)
 	if cuts.has(id):
 		var c: Cut = cuts[id]
 		if not c.v.is_empty():
 			var ix := PackedInt32Array(range(c.v.size()))
-			out.append(Highlight.cut_ready(c.v, ix, z.global_transform))
+			out.append(Highlight.cut_ready(c.v, ix, stands))
 		for q: Array in c.parts:
 			for tail: String in ["", "_lit"]:
 				var n := z.get_node_or_null(NodePath(("P_" + str(q[0]) + tail).validate_node_name())) as MultiMeshInstance3D
 				if n != null:
-					out.append([n.multimesh.mesh, z.global_transform * (q[1] as Transform3D)])
+					out.append([n.multimesh.mesh, stands * (q[1] as Transform3D)])
 	for q: Array in (boxes(str(z.get("id"))).get(id, []) as Array):
 		var b := box(q)
 		for t: Array in standing(z):

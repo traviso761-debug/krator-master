@@ -42,6 +42,7 @@ const NAMES := {
 	"sn_sunedge": "the Sanctum's sunlight through windows: the edge of its shadows a hand wide, as the sun's is, not half a metre (sn_zone.gd spot)",
 	"sn_shafts": "the Sanctum's sunlit rooms: the light one sees in the air between a window and the floor (sn_zone.gd shafts, sn_shaft.gdshader)",
 	"sn_grille": "the Sanctum's well: its parapets openwork near by, not plates of bronze (sanctum/shaders/sn_grille.gdshader)",
+	"sn_glim": "the Sanctum: a breath of light in a drawer that stands open, as much as the room's exposure lets one see (sanctum/sn_touch.gd _look_in)",
 	"sn_airs": "the Sanctum's air room by room: how thick it is and how far the eye opens (sanctum.gd _room_air)",
 }
 
