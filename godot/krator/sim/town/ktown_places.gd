@@ -5,6 +5,7 @@ extends RefCounted
 ##   const KTownPlaces := preload("res://krator/sim/town/ktown_places.gd")
 ##   var places := KTownPlaces.new()
 ##   places.block(at, yaw, dims)                        # what nobody stands in: a bench, a stall, a house
+##   places.block_routes(convoys, porters, terrain_h)   # nor in the way of the caravans and the porters
 ##   var sat := places.hold_posts(named, seats)         # the posts of those who have one, and the spots in front of the seats
 ##   c["social_pos"] = places.stand(bench, floor_at)    # the free place nearest to the bench, and his from now on
 ##   c["refuge_pos"] = places.stand(square, floor_at, KTownPlaces.BELL)     # and one to go to when the refuge bell rings
@@ -33,6 +34,8 @@ const MEET := 2             # while they meet, at lunch and in the evening (and 
 const BELL := 4             # and while the refuge bell rings, which calls everybody away from both;
 const ALWAYS := DAY | MEET | BELL      # a post
 const MOUNT := Vector3(9.6, 3.0, 9.6)       # the room a beast takes, with its wings, whichever way it stands
+const BEAST := Vector3(3.0, 4.0, 7.4)       # and on the road, with its load: the longcrawler is the broadest and the longest, the mammoth the highest
+const PORTER := Vector3(2.0 * (APART - CLEAR), TALL, 2.0 * (APART - CLEAR))
 const AT_SEAT := 1.0        # as near to a seat as a post that is meant to be on it: a bench's middle is half a metre from its seats
 
 var _held := {}             # Vector2i (cells of APART) -> the spots in it that are somebody's, and when: [Vector3, DAY | MEET | BELL]
@@ -40,10 +43,10 @@ var _blocks := {}           # Vector2i (cells of CELL) -> the blocks that reach 
 var _looked := {}           # a place asked for, and when -> how many spots of the spiral round it are looked at
 
 
-## nobody stands in this: `dims` broad, high and deep, its foot's middle at `at`
-func block(at: Vector3, yaw: float, dims: Vector3) -> void:
+## nobody stands in this: `dims` broad, high and deep, its foot's middle at `at`. In a `route` nobody sits either (hold_posts)
+func block(at: Vector3, yaw: float, dims: Vector3, route := false) -> void:
 	var half := Vector2(dims.x, dims.z) * 0.5 + Vector2(CLEAR, CLEAR)
-	var b := {"at": Vector2(at.x, at.z), "yaw": yaw, "half": half, "foot": at.y, "top": at.y + dims.y}
+	var b := {"at": Vector2(at.x, at.z), "yaw": yaw, "half": half, "foot": at.y, "top": at.y + dims.y, "route": route}
 	var r := half.length()
 	for i: int in range(floori((at.x - r) / CELL), floori((at.x + r) / CELL) + 1):
 		for j: int in range(floori((at.z - r) / CELL), floori((at.z + r) / CELL) + 1):
@@ -69,16 +72,47 @@ func block_camp(at: Vector3, yaw: float, tether: Vector3) -> void:
 	block(tether, yaw, MOUNT)
 
 
+## the ways of a town's caravans ("convoys" of its sim layer, over ground as high as `height`(x, z)) and of its porters, who come along day and
+## night and stop for nobody
+func block_routes(caravans: Array[Dictionary], porters: Array[Dictionary], height: Callable) -> void:
+	for c: Dictionary in caravans:
+		var bends: PackedVector2Array = c["poly"]
+		var line := PackedVector3Array()
+		for i: int in range(1, bends.size()):
+			var parts := maxi(1, ceili(bends[i - 1].distance_to(bends[i]) / CELL))
+			for k: int in parts + 1:
+				var p := bends[i - 1].lerp(bends[i], float(k) / parts)
+				line.append(Vector3(p.x, height.call(p.x, p.y), p.y))
+		_block_line(line, BEAST)
+	var paths := {}
+	for p: Dictionary in porters:
+		paths[p["path"]] = true                       # (many have the same)
+	for path: PackedVector3Array in paths:
+		_block_line(path, PORTER)
+
+
+## the way of whatever goes along this line: it turns round on the spot at the bends, and half its length reaches beyond them
+func _block_line(line: PackedVector3Array, dims: Vector3) -> void:
+	for i: int in range(1, line.size()):
+		var way := line[i] - line[i - 1]
+		var far := Vector2(way.x, way.z).length()
+		if far < 0.1:                                 # (up or down a lift)
+			continue
+		var parts := ceili(maxf(far / CELL, absf(way.y)))
+		var rise := absf(way.y) / parts
+		for k: int in parts:
+			var at := line[i - 1] + way * ((k + 0.5) / parts)
+			block(at - Vector3(0.0, rise / 2.0, 0.0), atan2(way.x, way.z), Vector3(dims.x, dims.y + rise, far / parts + dims.z), true)
+
+
 ## this spot is somebody's
 func hold(p: Vector3, when := ALWAYS) -> void:
 	(_held.get_or_add(_cell(p), []) as Array).append([p, when])
 
 
 func is_free(p: Vector3, when := ALWAYS) -> bool:
-	for b: Dictionary in _blocks.get(Vector2i(floori(p.x / CELL), floori(p.z / CELL)), NONE):
-		var q := (Vector2(p.x, p.z) - (b["at"] as Vector2)).rotated(b["yaw"])
-		if absf(q.x) < b["half"].x and absf(q.y) < b["half"].y and p.y < b["top"] and p.y + TALL > b["foot"]:
-			return false
+	if _blocked(p):
+		return false
 	var k := _cell(p)
 	for i: int in range(k.x - 1, k.x + 2):
 		for j: int in range(k.y - 1, k.y + 2):
@@ -90,11 +124,16 @@ func is_free(p: Vector3, when := ALWAYS) -> bool:
 
 
 ## what is somebody's before anybody asks for a place: the spot in front of every seat, and everybody's "duty_pos" who has a post. Whose post
-## is on a seat gets that seat, and its place and yaw for a post -> {his id: the seat (KSeats.take)}
+## is on a seat gets that seat, and its place and yaw for a post -> {his id: the seat (KSeats.take)}. A seat in the way of a caravan or a porter
+## is nobody's any more: the routes are blocked first
 func hold_posts(people: Array[Dictionary], seats: KSeats) -> Dictionary:
 	var sat := {}
-	for s: Dictionary in seats.seats:
-		hold(seats.stand_spot(s["id"]))
+	for s: Dictionary in seats.seats.duplicate():
+		var front := seats.stand_spot(s["id"])
+		if _blocked(s["at"], true) or _blocked(front, true):
+			seats.remove(s["id"])
+		else:
+			hold(front)
 	for p: Dictionary in people:
 		var seat := seats.take(p["id"], "social", p["duty_pos"], AT_SEAT)
 		if seat:
@@ -174,6 +213,14 @@ func _way(a: Vector3, to: Vector2, floors: Object, when: int) -> Array[Vector3]:
 	if not floors.clear(a, b):
 		return []
 	return way
+
+
+func _blocked(p: Vector3, by_a_route := false) -> bool:
+	for b: Dictionary in _blocks.get(Vector2i(floori(p.x / CELL), floori(p.z / CELL)), NONE):
+		var q := (Vector2(p.x, p.z) - (b["at"] as Vector2)).rotated(b["yaw"])
+		if absf(q.x) < b["half"].x and absf(q.y) < b["half"].y and p.y < b["top"] and p.y + TALL > b["foot"] and (b["route"] or not by_a_route):
+			return true
+	return false
 
 
 func _cell(p: Vector3) -> Vector2i:

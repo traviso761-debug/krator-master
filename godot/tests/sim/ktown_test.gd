@@ -33,6 +33,7 @@ func _initialize() -> void:
 	_trade()
 	_places()
 	_at_work()
+	_beside_the_road()
 	print("ktown: %d passed, %d failed" % [passed, failed])
 	quit(1 if failed > 0 else 0)
 
@@ -302,3 +303,37 @@ func _at_work() -> void:
 	var beside := func(x: float, z: float) -> bool: return p.is_free(camp + Vector3(x, 0.0, z).rotated(Vector3.UP, 1.0))
 	ok("places: not in a band's two tents or its mount, but in front of them", not beside.call(0.0, 0.0) and not beside.call(5.5, 5.5) and not beside.call(-10.0, -1.2)
 		and not p.is_free(camp + Vector3(3.0, 0.0, -23.0)) and beside.call(0.0, 6.6) and beside.call(6.6, 0.0))
+
+
+## a road with a bend, over a hill, that caravans go along, and a porter's path that leads up a lift: 40 people meet and 20 work at the bend, where
+## two benches stand, one in the road
+func _beside_the_road() -> void:
+	var hill := func(x: float, _z: float) -> float: return maxf(0.0, x - 10.0) * 0.5
+	var caravan := {"poly": PackedVector2Array([Vector2(0.0, -30.0), Vector2.ZERO, Vector2(40.0, 0.0)])}
+	var porter := {"path": PackedVector3Array([Vector3(-20.0, 0.0, -10.0), Vector3(-20.0, 0.0, 10.0), Vector3(-20.0, 9.0, 10.0), Vector3(-20.0, 9.0, 30.0)])}
+	var p := KTownPlaces.new()
+	p.block_routes([caravan] as Array[Dictionary], [porter, porter] as Array[Dictionary], hill)
+	ok("routes: not in the road, but beside it", not p.is_free(Vector3(1.8, 0.0, -15.0)) and p.is_free(Vector3(1.9, 0.0, -15.0)) and not p.is_free(Vector3(8.0, 0.0, -1.8)))
+	ok("routes: nor beyond its bend, where the beasts turn round", not p.is_free(Vector3(0.0, 0.0, 4.0)) and p.is_free(Vector3(0.0, 0.0, 4.1)) and not p.is_free(Vector3(-4.0, 0.0, 0.0)))
+	ok("routes: up the hill, not under it or in the air over it", not p.is_free(Vector3(30.0, 10.0, 0.0)) and p.is_free(Vector3(30.0, 5.0, 0.0)) and p.is_free(Vector3(30.0, 18.0, 0.0)))
+	ok("routes: a porter needs as much room as anybody", not p.is_free(Vector3(-20.8, 0.0, 0.0)) and p.is_free(Vector3(-21.0, 0.0, 0.0)))
+	ok("routes: his path upstairs is in nobody's way downstairs", not p.is_free(Vector3(-20.0, 9.0, 20.0)) and p.is_free(Vector3(-20.0, 0.0, 20.0)))
+
+	var seats := KSeats.new()
+	seats.add_piece("br_common_bench", Vector3(2.0, 0.0, 0.5), 0.0, Vector3(2.0, 0.45, 0.5))
+	seats.add_piece("br_common_bench", Vector3(-6.0, 0.0, 6.0), 0.0, Vector3(2.0, 0.45, 0.5))
+	var named: Array[Dictionary] = [{"id": "elder", "duty_pos": Vector3(-6.0, 0.0, 6.0), "duty_yaw": 0.0}]
+	var sat := p.hold_posts(named, seats)
+	ok("routes: nobody sits on a bench in the road, but on the one beside it", seats.seats.size() == 3 and seats.seats.all(func(s: Dictionary) -> bool: return s["at"].x < -4.0)
+		and seats.find("social", Vector3(2.0, 0.0, 0.5), "", 6.0) == "" and sat.has("elder"), str(seats.seats.size()))
+
+	var yard := Yard.new()
+	var meet := range(40).map(func(_i: int) -> Vector3: return p.stand(Vector3.ZERO, yard.at.bind(0.0)))
+	var team: Array[Dictionary] = []
+	for i: int in 20:
+		team.append({"shift": i % 3, "work_pos": Vector3.ZERO})
+	p.give_work(team, yard)
+	var in_road := func(q: Vector3, room: float) -> bool: return absf(q.x) < 1.5 + room and q.z < 3.7 + room or absf(q.z) < 1.5 + room and q.x > -3.7 - room
+	ok("routes: nobody who meets the others at the bend stands in the road", not meet.any(in_road.bind(0.3)))
+	ok("routes: nor does anybody's way at work cross it", team.all(func(c: Dictionary) -> bool: return c["work_pos"] != c["work_pos_b"])
+		and not team.any(func(c: Dictionary) -> bool: return range(21).any(func(i: int) -> bool: return in_road.call(c["work_pos"].lerp(c["work_pos_b"], i / 20.0), 0.0))))

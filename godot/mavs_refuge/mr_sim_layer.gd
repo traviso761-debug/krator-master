@@ -239,8 +239,8 @@ func setup_simulation(
 
 	_init_holds_and_workshops()
 	_init_market_stall_wares()
-	_populate_named_citizens_and_households()
 	_init_ground_convoys_and_porters()
+	_populate_named_citizens_and_households()          # (nobody's place is in the way of a caravan or a porter: their routes are there first)
 	_init_price_baselines()
 	_reset_conservation_ledger()
 	_init_room_occupancy_bindings()
@@ -588,7 +588,7 @@ func _populate_named_citizens_and_households() -> void:
 				"people": envoy_peoples[pi_e % envoy_peoples.size()],
 				"tier": envoy_tiers[pi_e % envoy_tiers.size()],
 				"body": "mpfb_male" if pi_e % 2 == 0 else "mpfb_female",
-				"pos": pp_e + Vector3(0.0, 0.0, 6.6).rotated(Vector3.UP, pd_e["yaw"]),
+				"pos": pp_e + Vector3(-2.5, 0.0, 6.6).rotated(Vector3.UP, pd_e["yaw"]),          # (beside the road, which leads over the second pad)
 				"yaw": float(pd_e["yaw"]),
 				"barter_good": "iron_scrap" if pi_e == 1 else "grain",
 				"lines": [
@@ -659,6 +659,7 @@ func _populate_named_citizens_and_households() -> void:
 		})
 	metrics["named_npcs"] = named_npcs.size()
 	var places := interiors.places
+	places.block_routes(convoys, canopy_porters, layout.terrain_h)
 	_seat_claims = places.hold_posts(named_npcs, seats_reg)
 	places.block_beasts(fauna_stations.ground_beasts)
 	places.block_lifts(layout.lifts)

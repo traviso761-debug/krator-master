@@ -5,7 +5,8 @@ extends SceneTree
 ## of his own (sim/town/ktown_places.gd): 25 to 51 of them stood on one spot, the middle of a bench as a rule. Who is at work goes to and fro
 ## on a way of his own: of 2414, 4068 and 3622 at ten in the morning 1471, 1100 and 2941 stood in somebody else. And when the refuge bell
 ## rings (Mav's Refuge has none) everybody has a place of his own there: of 2600 in Girder 539 stood in a wall, of 3916 in Pinnacle Rock 1183
-## in somebody else and 475 in the Garden's rock. The towns run in their own scenes; two at a time in lanes:
+## in somebody else and 475 in the Garden's rock. None of these places and no seat is where a caravan or a porter comes along: 338, 526 and 128
+## were. The towns run in their own scenes; two at a time in lanes:
 ##   godot --headless --path godot --script res://tests/town_seats_test.gd [-- --town=girder]
 
 const KSeats := preload("res://krator/kseats.gd")
@@ -89,6 +90,20 @@ func _town(town: String) -> void:
 		one["refuge_pos"] = KEPT_CLEAR[town]
 		ok("NEG one of them whose place is there is found", _in_the_way() == [one["id"]], str(_in_the_way()))
 		one["refuge_pos"] = his
+
+	# the caravans and the porters come along day and night, and stop for nobody
+	var by := _passers()
+	var run_over := _run_over(by)
+	ok("nobody has a place where a caravan or a porter comes along", run_over.is_empty(), "%d, looked at %d cells %s" % [run_over.size(), by.size(), str(run_over).left(120)])
+	var two := (sim.get("citizens") as Array).slice(0, 2)
+	var road: PackedVector2Array = sim.get("convoys")[0]["poly"]
+	var on_road := road[0].lerp(road[1], 0.5)
+	var theirs := two.map(func(c: Dictionary) -> Vector3: return c["social_pos"])
+	two[0]["social_pos"] = Vector3(on_road.x, sim.get("layout").call("terrain_h", on_road.x, on_road.y), on_road.y)
+	two[1]["social_pos"] = (_porters()[0]["path"] as PackedVector3Array)[1]
+	ok("NEG two of them who meet the others on a road and on a porter's path are found", _run_over(by) == [two[0]["id"], two[1]["id"]], str(_run_over(by)))
+	for i: int in 2:
+		two[i]["social_pos"] = theirs[i]
 
 	# lunch, the hour set in every frame: nobody gets to walk, everybody is put at his goal each time, as Pinnacle Rock's sky did it
 	# several times a second until 2026-12-24. Who looks for a seat is on it all the same
@@ -242,11 +257,76 @@ func _pieces() -> Dictionary:
 			if box.end.y < 0.1:
 				continue
 			for xf: Transform3D in placed[pk]:
-				var b := xf * box
-				for i: int in range(floori(b.position.x / CELL), floori(b.end.x / CELL) + 1):
-					for j: int in range(floori(b.position.z / CELL), floori(b.end.z / CELL) + 1):
-						(grid.get_or_add(Vector2i(i, j), []) as Array).append([xf.affine_inverse(), box])
+				_keep(grid, xf, box)
 	return grid
+
+
+func _keep(grid: Dictionary, xf: Transform3D, box: AABB) -> void:
+	var b := xf * box
+	for i: int in range(floori(b.position.x / CELL), floori(b.end.x / CELL) + 1):
+		for j: int in range(floori(b.position.z / CELL), floori(b.end.z / CELL) + 1):
+			(grid.get_or_add(Vector2i(i, j), []) as Array).append([xf.affine_inverse(), box])
+
+
+## whether somebody who stands at `p` is in one of the boxes kept in a grid
+func _hit(grid: Dictionary, p: Vector3) -> bool:
+	return (grid.get(Vector2i(floori(p.x / CELL), floori(p.z / CELL)), []) as Array).any(func(b: Array) -> bool:
+		return (b[1] as AABB).intersects_segment(b[0] * (p + Vector3(0, 0.15, 0)), b[0] * (p + Vector3(0, 1.5, 0))) != null)
+
+
+func _porters() -> Array:
+	return sim.get("canopy_porters") if sim.get("town_porters") == null else sim.get("town_porters")
+
+
+## the beasts of the caravans as they are drawn, with their loads, and the porters, put every half metre of their ways, and round each of them
+## the half breadth of one who stands there (BODY_M is that of two)
+func _passers() -> Dictionary:
+	var grid := {}
+	var narrowest := INF
+	for cv: Dictionary in sim.get("convoys"):
+		var box := AABB()
+		for unit: Dictionary in cv["units"]:
+			var beast: Node3D = unit["root"]
+			for m: MeshInstance3D in beast.find_children("*", "MeshInstance3D", true, false):
+				if m.is_visible_in_tree():
+					box = box.merge(beast.global_transform.affine_inverse() * m.global_transform * m.get_aabb())
+		narrowest = minf(narrowest, box.size.x)
+		box = box.merge(Transform3D.FLIP_X * Transform3D.FLIP_Z * box).grow(BODY_M / 2)        # (it goes both ways)
+		for i: int in ceili(cv["len"] * 2.0):
+			var on: Dictionary = sim.call("_sample_poly", cv["poly"], cv["cum"], i * 0.5)
+			var p: Vector2 = on["pos"]
+			_keep(grid, Transform3D(Basis(Vector3.UP, atan2(on["dir"].x, on["dir"].y)), Vector3(p.x, sim.get("layout").call("terrain_h", p.x, p.y), p.y)), box)
+	ok("every caravan has its beasts", narrowest > 1.5, "the narrowest %.1f m" % narrowest)
+	var paths := {}
+	for pt: Dictionary in _porters():
+		paths[pt["path"]] = true
+	for path: PackedVector3Array in paths:
+		for i: int in range(1, path.size()):
+			for k: int in ceili(path[i - 1].distance_to(path[i]) * 2.0):
+				_keep(grid, Transform3D(Basis.IDENTITY, path[i - 1].move_toward(path[i], k * 0.5)), AABB(Vector3(-BODY_M, 0, -BODY_M), Vector3(BODY_M * 2, 1.7, BODY_M * 2)))
+	return grid
+
+
+## whose place at work, with the others, at the refuge or at his post is where these come by, and which seat is. (An envoy who comes in with his
+## band, or leaves with it, has no place yet)
+func _run_over(by: Dictionary) -> Array:
+	var spots := _spots()
+	for c: Dictionary in (sim.get("citizens") as Array) + _bands():
+		for k: String in ["social_pos", "refuge_pos"]:
+			if c.has(k):
+				spots.append({"id": c["id"], "pos": c[k]})
+	for s: Dictionary in seats.get("seats"):
+		for p: Vector3 in [seats.call("frame", s["id"], "social", 99.0)["pos"], seats.call("stand_spot", s["id"])]:
+			spots.append({"id": s["id"], "pos": p})
+	var under_way := {}
+	for band: Dictionary in scene.get("nomad_camp").get("slots"):
+		if band["state"] in ["arriving", "departing"] and band["envoy_npc_idx"] >= 0:
+			under_way[sim.get("named_npcs")[band["envoy_npc_idx"]]["id"]] = true
+	var hit := {}
+	for s: Dictionary in spots:
+		if not under_way.has(s["id"]) and _hit(by, s["pos"]):
+			hit[s["id"]] = true
+	return hit.keys()
 
 
 ## those who have arrived where they meet the others, those at work or at the refuge, and those who have a post
@@ -260,13 +340,17 @@ func _bands() -> Array:
 	return (sim.get("nomad_members") as Array).filter(func(c: Dictionary) -> bool: return c["present"] and c["override_pos"] == null)
 
 
-## every spot of everybody's way at work, as if he stood on all of them at once, and the posts
 func _ways() -> Dictionary:
+	return _look(_spots())
+
+
+## every spot of everybody's way at work, as if he stood on all of them at once, and the posts
+func _spots() -> Array:
 	var spots := (sim.get("named_npcs") as Array).map(func(c: Dictionary) -> Dictionary: return {"id": c["id"], "pos": c["duty_pos"]})
 	for c: Dictionary in (sim.get("citizens") as Array) + _bands():
 		for i: int in range(7):
 			spots.append({"id": c["id"], "pos": (c["work_pos"] as Vector3).lerp(c["work_pos_b"], i / 6.0)})
-	return _look(spots)
+	return spots
 
 
 ## whose place at work, with the others or at the refuge is in something a builder keeps clear of people (KTownPlaces.block)
@@ -294,10 +378,8 @@ func _look(here: Array) -> Dictionary:
 			continue
 		var p: Vector3 = c["pos"]
 		r["n"] += 1
-		for piece: Array in pieces.get(Vector2i(floori(p.x / CELL), floori(p.z / CELL)), []):
-			if (piece[1] as AABB).intersects_segment(piece[0] * (p + Vector3(0, 0.15, 0)), piece[0] * (p + Vector3(0, 1.5, 0))):
-				r["piece"][id] = p
-				break
+		if _hit(pieces, p):
+			r["piece"][id] = p
 		for k: Vector2i in [Vector2i(-1, -1), Vector2i(-1, 0), Vector2i(-1, 1), Vector2i(0, -1), Vector2i(0, 0), Vector2i(0, 1), Vector2i(1, -1), Vector2i(1, 0), Vector2i(1, 1)]:
 			for o: Dictionary in near.get(k + Vector2i(floori(p.x), floori(p.z)), []):
 				var d: Vector3 = o["pos"] - p

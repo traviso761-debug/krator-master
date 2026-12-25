@@ -227,8 +227,8 @@ func setup_simulation(
 
 	_init_holds_and_workshops()
 	_init_market_stall_wares()
-	_populate_named_citizens_and_households()
 	_init_rural_convoys_and_porters()
+	_populate_named_citizens_and_households()          # (nobody's place is in the way of a caravan or a porter: their routes are there first)
 	_init_price_baselines()
 	_reset_conservation_ledger()
 	_init_room_occupancy_bindings()
@@ -576,6 +576,7 @@ func _populate_named_citizens_and_households() -> void:
 		})
 	metrics["named_npcs"] = named_npcs.size()
 	var places: KTownPlaces = interiors.get("places")
+	places.block_routes(convoys, town_porters, Callable(layout, "terrain_h"))
 	_seat_claims = places.hold_posts(named_npcs, seats_reg)
 	places.block_beasts(fauna_stations.get("ground_beasts"))
 	places.block_lifts(layout.get("lifts"))

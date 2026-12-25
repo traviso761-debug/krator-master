@@ -197,6 +197,12 @@ static func _rect_nearest(t: Dictionary, p: Vector3) -> Vector3:
 	return (t["at"] as Vector3) + b * l
 
 
+## nobody sits there any more: the piece stands in a road, say
+func remove(id: String) -> void:
+	seats.erase(by_id[id])
+	by_id.erase(id)
+
+
 func is_free(id: String) -> bool:
 	return by_id.has(id) and str((by_id[id] as Dictionary)["by"]) == ""
 
