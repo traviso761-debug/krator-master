@@ -252,7 +252,7 @@ func _initialize() -> void:
 		off_up += int(absf(tf.origin.y + 2.15 - gy) > 0.5)
 	# (250: the flights' windows raised to the next street, 2026-12-23, narrowed some ledges under the 0.9 m a shrub takes)
 	ok("the ledges are planted, every shrub on the ground, creepers over the copings", T.ledge_shrubs.size() > 250 and off_g * 20 < T.ledge_shrubs.size()
-		and int(S.get("wall_creepers", 0)) > 300 and root.find_child("WallCreepers", true, false) != null,
+		and int(S.get("wall_creepers", 0)) > 300 and root.find_child("WallCreepers*", true, false) != null,
 		"%d shrubs (%d off the ground), %d creepers" % [T.ledge_shrubs.size(), off_g, int(S.get("wall_creepers", 0))])
 	ok("  negative: 2 m up the shrubs would be off the ground", off_up * 2 > T.ledge_shrubs.size(), "%d of %d" % [off_up, T.ledge_shrubs.size()])
 	var C: Dictionary = T.census()
@@ -285,6 +285,24 @@ func _initialize() -> void:
 	ok("from afar the houses' shadows are cast by their boxes alone", cast1[0] == 0 and cast1[1] == int(S["shadow_chunks"]) and cast1[1] > 10, "%s surfaces and boxes near, %s far" % [str(cast0), str(cast1)])
 	ok("  come back, the near chunks' surfaces cast again and the far ones' boxes", cast2[0] > 0 and cast2[0] < cast0[0] and cast2[1] > 0 and cast2[1] < cast1[1], str(cast2))
 	ok("  negative: near, every casting surface is its own", cast0[0] > 100 and cast0[0] == int(S["shadow_casters"]) and cast0[1] == 0 and int(S["shadow_casters_split"]) == 0, str(cast0))
+	# the plants' shadows (XaTown.update_plants): beside a planted chunk it casts and the far ones do not; from afar none
+	var p0: Dictionary = T.plant_chunks[0]
+	var pn: Node3D = (p0["nodes"] as Array)[0]
+	var pc: Vector3 = (pn.get_parent() as Node3D).to_global(Vector3((p0["ck"].x + 0.5) * T.CHUNK_M, p0["y"], (p0["ck"].y + 0.5) * T.CHUNK_M))
+	var pl_casting := func() -> int:
+		return T.plant_chunks.filter(func(F: Dictionary) -> bool: return (F["nodes"] as Array).all(func(m: GeometryInstance3D) -> bool: return m.cast_shadow != GeometryInstance3D.SHADOW_CASTING_SETTING_OFF)).size()
+	var pl0: int = pl_casting.call()
+	T.update_plants(pc + Vector3(0.0, 9000.0, 0.0))
+	var pl1: int = pl_casting.call()
+	T.update_plants(pc)
+	var pl2: int = pl_casting.call()
+	var shrubs_in := 0
+	for F: Dictionary in T.plant_chunks:
+		for m: Node in (F["nodes"] as Array):
+			shrubs_in += (m as MultiMeshInstance3D).multimesh.instance_count if m is MultiMeshInstance3D else 0
+	ok("the ledge plants cast shadows near the eye alone, every shrub in a chunk", pl0 == T.plant_chunks.size() and pl0 > 5 and pl1 == 0 and pl2 > 0 and pl2 < pl0 and bool(p0["cast"]) and shrubs_in == T.ledge_shrubs.size(),
+		"%d chunks: %d casting at first, %d from afar, %d beside one; %d shrubs of %d" % [T.plant_chunks.size(), pl0, pl1, pl2, shrubs_in, T.ledge_shrubs.size()])
+
 	# the far houses joined (XaTown._merge_far): every house in one far batch; past the range the joined stand for the pieces
 	# and near again the pieces alone, never both, never neither
 	var far_n := 0

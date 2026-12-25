@@ -369,6 +369,7 @@ func _shadow_boxes(cam_global: Vector3) -> void:
 		if cr != null and is_instance_valid(cr) and cr.is_inside_tree():
 			KratorMultikitCity.update_shadow_stand_ins(cr, cam_global)
 			(T as Object).call("update_far", cam_global)
+			(T as Object).call("update_plants", cam_global)
 
 
 ## at once on the main thread (a shot's jump, a test)

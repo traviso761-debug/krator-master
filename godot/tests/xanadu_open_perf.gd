@@ -273,7 +273,7 @@ func _process(_dt: float) -> bool:
 		return false
 	_finish_job()
 	# --ablate: after the last stop, at its pose, each group hidden in turn and the render CPU measured without it
-	if job + 1 >= stops.size() * hours.size() and (OS.get_cmdline_user_args().has("--ablate") or OS.get_cmdline_user_args().has("--ablate=settings") or OS.get_cmdline_user_args().has("--ablate=ground")) and abl_i < 0:
+	if job + 1 >= stops.size() * hours.size() and (OS.get_cmdline_user_args().has("--ablate") or OS.get_cmdline_user_args().has("--ablate=settings") or OS.get_cmdline_user_args().has("--ablate=keys") or OS.get_cmdline_user_args().has("--ablate=ground")) and abl_i < 0:
 		_ablate_start()
 		return false
 	_next()
@@ -339,6 +339,11 @@ func _ablate_start() -> void:
 	var abl_ground := OS.get_cmdline_user_args().has("--ablate=ground")
 	if OS.get_cmdline_user_args().has("--ablate=settings"):
 		cands = cands.filter(func(c: Node3D) -> bool: return str(c.name) in ["TerrainRoot", "XanaduWorld"])
+	# --ablate=keys: the steps of --ablate-keys alone, each with a baseline beside it; a key named again is measured again
+	# (hide:<path>[+<path>] the nodes at those paths under the anchor hidden, noshadow:<path>[+...] casting no shadow)
+	var abl_keys := OS.get_cmdline_user_args().has("--ablate=keys")
+	if abl_keys:
+		cands = []
 	if abl_ground:
 		cands = cands.filter(func(c: Node3D) -> bool: return str(c.name) == "TerrainRoot")
 	for c: Node3D in cands:
@@ -368,7 +373,7 @@ func _ablate_start() -> void:
 		keys = ["msaa", "msaa2", "gshader:const1", "gshader:const2", "gshader:const4", "gshader:const8", "gshader:const16", "gshader:const31", "gshader:base", "gshader:noshadow"]
 	for k: String in keys:
 		abl.append([k, k])
-		if abl_ground:
+		if abl_ground or abl_keys:
 			abl.append(["(baseline)", null])   # the GPU drifts up to 4 ms over a run: a baseline beside each step
 	abl.append(["(baseline again)", null])
 	abl_i = 0
@@ -423,6 +428,12 @@ func _setting(k: String, on: bool) -> void:
 			if sun: sun.shadow_enabled = abl_saved if on else false
 		"root_process":
 			scene.set_process(on)
+		_ when k.begins_with("hide:") or k.begins_with("noshadow:"):
+			for nv: Array in (abl_saved as Array):
+				if k.begins_with("hide:"):
+					(nv[0] as Node3D).visible = nv[1] if on else false
+				else:
+					(nv[0] as GeometryInstance3D).cast_shadow = nv[2] if on else GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		_ when k.begins_with("ground:"):
 			var gm: ShaderMaterial = (scene.get("region") as Object).get("mat_ground")
 			gm.set_shader_parameter("perf_off", 0 if on else int(k.substr(7)))
@@ -609,6 +620,23 @@ func _setting_get(k: String) -> Variant:
 		"cloud_ta", "cloud_front", "cloud_screen":
 			var sc: Object = _screen_clouds()
 			return [sc.get("ta_on"), sc.get("front_on")] if sc else null
+		_ when k.begins_with("hide:") or k.begins_with("noshadow:"):
+			var out: Array = []
+			for np: String in k.get_slice(":", 1).split("+", false):
+				# (<path>/<start>*: the children there whose names start so, <path>/!<start>*: the others)
+				if np.ends_with("*"):
+					var up: Node = (scene.get("anchor") as Node3D).get_node_or_null(np.get_base_dir())
+					var st := np.get_file().trim_suffix("*")
+					for ch: Node in (up.get_children() if up != null else []):
+						if ch is GeometryInstance3D and str(ch.name).begins_with(st.trim_prefix("!")) != st.begins_with("!") and (ch as Node3D).visible:
+							out.append([ch, true, (ch as GeometryInstance3D).cast_shadow])
+					continue
+				var n3: Node = (scene.get("anchor") as Node3D).get_node_or_null(np)
+				if n3 is Node3D and (k.begins_with("hide:") or n3 is GeometryInstance3D):
+					out.append([n3, (n3 as Node3D).visible, (n3 as GeometryInstance3D).cast_shadow if n3 is GeometryInstance3D else 0])
+				else:
+					push_error("--ablate-keys: no such node %s" % np)
+			return out
 	return null
 
 

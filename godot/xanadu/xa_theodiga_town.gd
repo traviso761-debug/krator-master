@@ -285,6 +285,8 @@ func _cull_ready(inst_parent: Node) -> void:
 ## any distance (the ones under 6 m have gone by 260 m) are joined into one mesh, each surface's colour (its map's mean x its
 ## tint) in the vertices, on the library's own shader so sun, snow and weather fall on it as on the pieces. A chunk past
 ## FAR_M draws its designs by these. Glass and glow stay their own: the lit windows at night. A mural keeps its own too.
+## The rooms' side of a cut surface (THE INDOOR LAYERS) stays in: it holds parts of the fronts, and leaving it out tore holes in
+## them for no speed that could be measured (2026-12-25).
 ## --no-far-merge: every surface at any distance, as before (A/B)
 const FAR_M := 260.0
 const FAR_HYST_M := 16.0
@@ -1385,7 +1387,13 @@ const SHRUB_STEP := 2.4          # metres along a ledge a shrub's chance
 const SHRUB_P := 0.62
 const VINE_STEP := 1.5           # metres along a coping a creeper's chance
 const VINE_P := 0.6
-const PLANT_RANGE := 420.0
+const PLANT_RANGE := 900.0       # from a chunk's middle
+## The plants lie in CHUNK_M chunks (one batch a shape and one creeper mesh for the whole town were drawn from everywhere, and
+## again into every shadow cascade: 5.1 M of the terraces view's 14 M triangles, 2026-12-25), and a chunk casts shadows only
+## with the eye within PLANT_SHADOW_M of it (update_plants). --plant-shadows: always (A/B)
+const PLANT_SHADOW_M := 100.0
+const PLANT_SHADOW_HYST_M := 10.0
+var plant_chunks: Array = []     # [{ck: the cell, y: a plant's height in it, nodes, cast}]
 var ledge_shrubs: Array[Transform3D] = []
 var flight_routes: Array = []    # build_walls: [{route: [Vector3], foot: the route's index onto the lower flight, way, bench}] the walk up each crossing's flights
 
@@ -1394,13 +1402,20 @@ func build_planting(parent: Node3D) -> void:
 	var benches: Array = laid.get("benches", [])
 	if benches.is_empty():
 		return
-	var per: Array = []
-	for q in range(XaBushes.SHAPES.size()):
-		per.append([[], []])
-	var sv := SurfaceTool.new()
-	sv.begin(Mesh.PRIMITIVE_TRIANGLES)
+	var cells := {}   # Vector2i -> {per: a shape's [transforms, colours], sv: the creepers' SurfaceTool, vines, y}
+	var cell_at := func(p: Vector2, y: float) -> Dictionary:
+		var ck := Vector2i(floori(p.x / CHUNK_M), floori(p.y / CHUNK_M))
+		if not cells.has(ck):
+			var per: Array = []
+			for q in range(XaBushes.SHAPES.size()):
+				per.append([[], []])
+			var st := SurfaceTool.new()
+			st.begin(Mesh.PRIMITIVE_TRIANGLES)
+			cells[ck] = {"per": per, "sv": st, "vines": 0, "y": y}
+		return cells[ck]
 	var vines := 0
 	ledge_shrubs.clear()
+	plant_chunks.clear()
 	for bi in range(benches.size()):
 		var B: Dictionary = benches[bi]
 		var P: Array = B["pts"]
@@ -1471,6 +1486,7 @@ func build_planting(parent: Node3D) -> void:
 			var hgt := (0.9 + 0.8 * XaBushes.hsh(float(bi * 4099 + k), 59.0)) * sh.y
 			var basis := Basis(Vector3.UP, XaBushes.hsh(float(bi * 4099 + k), 61.0) * TAU).scaled(Vector3(r * sh.x, hgt, r * sh.x * 0.9))
 			var tf := Transform3D(basis, Vector3(pos2.x, float(lo[2]) - 0.15, pos2.y))
+			var per: Array = (cell_at.call(pos2, float(lo[2])) as Dictionary)["per"]
 			(per[shape][0] as Array).append(tf)
 			(per[shape][1] as Array).append(XaBushes.bush_colour(XaBushes.hsh(float(bi * 4099 + k), 67.0), XaBushes.hsh(float(bi * 4099 + k), 71.0)) * XaBushes.LIFT)
 			ledge_shrubs.append(tf)
@@ -1495,33 +1511,64 @@ func build_planting(parent: Node3D) -> void:
 				var vlen := minf(h - 0.4, (2.5 + 6.0 * pow(XaBushes.hsh(float(bi * 4099 + k), 103.0 + ci * 7.0), 1.4)) * minf(1.0, h / 6.0))
 				var wid := 1.3 + 1.5 * XaBushes.hsh(float(bi * 4099 + k), 107.0 + ci * 7.0)
 				var col := XaBushes.bush_colour(XaBushes.hsh(float(bi * 4099 + k), 109.0 + ci * 7.0), XaBushes.hsh(float(bi * 4099 + k), 113.0 + ci * 7.0)) * XaBushes.LIFT * 1.35
-				vines += _creeper(sv, A[0] as Vector2, A[1] as Vector2, tg, float(K[0]), float(K[1]), float(K[2]), bat, vlen, wid, col, bi * 4099 + k + ci * 31)
-	for q in range(XaBushes.SHAPES.size()):
-		var tl: Array = per[q][0]
-		if tl.is_empty():
-			continue
-		var mm := MultiMesh.new()
-		mm.transform_format = MultiMesh.TRANSFORM_3D
-		mm.use_colors = true
-		mm.mesh = XaBushes._bush_mesh(q)
-		mm.instance_count = tl.size()
-		for m in range(tl.size()):
-			mm.set_instance_transform(m, tl[m])
-			mm.set_instance_color(m, (per[q][1] as Array)[m])
-		var mmi := MultiMeshInstance3D.new()
-		mmi.name = "LedgeShrubs%d" % q
-		mmi.multimesh = mm
-		mmi.visibility_range_end = PLANT_RANGE
-		parent.add_child(mmi)
-	if vines > 0:
-		var mi := MeshInstance3D.new()
-		mi.name = "WallCreepers"
-		mi.mesh = sv.commit()
-		mi.material_override = XaBushes._leaf_mat()
-		mi.visibility_range_end = PLANT_RANGE
-		parent.add_child(mi)
+				var cel: Dictionary = cell_at.call(A[0] as Vector2, float(K[2]))
+				cel["vines"] = int(cel["vines"]) + _creeper(cel["sv"], A[0] as Vector2, A[1] as Vector2, tg, float(K[0]), float(K[1]), float(K[2]), bat, vlen, wid, col, bi * 4099 + k + ci * 31)
+	for ck: Vector2i in cells:
+		var cel: Dictionary = cells[ck]
+		var nodes: Array = []
+		for q in range(XaBushes.SHAPES.size()):
+			var tl: Array = cel["per"][q][0]
+			if tl.is_empty():
+				continue
+			var mm := MultiMesh.new()
+			mm.transform_format = MultiMesh.TRANSFORM_3D
+			mm.use_colors = true
+			mm.mesh = XaBushes._bush_mesh(q)
+			mm.instance_count = tl.size()
+			for m in range(tl.size()):
+				mm.set_instance_transform(m, tl[m])
+				mm.set_instance_color(m, (cel["per"][q][1] as Array)[m])
+			var mmi := MultiMeshInstance3D.new()
+			mmi.name = "LedgeShrubs%d_c%d_%d" % [q, ck.x, ck.y]
+			mmi.multimesh = mm
+			nodes.append(mmi)
+		if int(cel["vines"]) > 0:
+			var mi := MeshInstance3D.new()
+			mi.name = "WallCreepers_c%d_%d" % [ck.x, ck.y]
+			mi.mesh = (cel["sv"] as SurfaceTool).commit()
+			mi.material_override = XaBushes._leaf_mat()
+			nodes.append(mi)
+			vines += int(cel["vines"])
+		for n: GeometryInstance3D in nodes:
+			n.visibility_range_end = PLANT_RANGE
+			parent.add_child(n)
+		if not nodes.is_empty():
+			plant_chunks.append({"ck": ck, "y": float(cel["y"]), "nodes": nodes, "cast": true})
+	stats["plant_chunks"] = plant_chunks.size()
 	stats["ledge_shrubs"] = ledge_shrubs.size()
 	stats["wall_creepers"] = vines
+
+
+## the plants' shadows near the eye alone (xa_theodiga_mount.gd, four times a second). Returns the chunks casting
+func update_plants(cam_global: Vector3) -> int:
+	var n := 0
+	var always := OS.get_cmdline_user_args().has("--plant-shadows")
+	for F_v: Variant in plant_chunks:
+		var F: Dictionary = F_v
+		var g0: GeometryInstance3D = (F["nodes"] as Array)[0]
+		if not is_instance_valid(g0) or not g0.is_inside_tree():
+			continue
+		var c := (g0.get_parent() as Node3D).to_local(cam_global)
+		var ck: Vector2i = F["ck"]
+		var d := Vector3(maxf(absf(c.x - (ck.x + 0.5) * CHUNK_M) - CHUNK_M * 0.5, 0.0), c.y - float(F["y"]), maxf(absf(c.z - (ck.y + 0.5) * CHUNK_M) - CHUNK_M * 0.5, 0.0)).length()
+		var cast := bool(F["cast"])
+		var want := always or d < PLANT_SHADOW_M + (PLANT_SHADOW_HYST_M if cast else -PLANT_SHADOW_HYST_M)
+		if want != cast:
+			F["cast"] = want
+			for m: GeometryInstance3D in (F["nodes"] as Array):
+				m.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_ON if want else GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		n += 1 if want else 0
+	return n
 
 
 ## a creeper over a course's coping at p (the bench's line): a curtain wid m wide hanging vlen m down the face from the coping, its
