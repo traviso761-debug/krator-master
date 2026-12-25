@@ -319,8 +319,28 @@ const CD := {
 	"dye": {"cs": "cd_dye", "mode": 0, "lib": "plaster.white_stucco_02", "cast": false, "gi": Color(0.03, 0.05, 0.10)}, "dye.p": {"cs": "cd_dye", "mode": 1, "lib": "plaster.white_stucco_02", "gi": Color(0.22, 0.22, 0.26)}, "dye.w": {"cs": "cd_dye", "mode": 2, "lib": "plaster.white_stucco_02", "gi": Color(0.10, 0.13, 0.22)},
 	"dyed": {"cs": "cd_dyed", "n": 57.0, "gi": Color(0.10, 0.13, 0.22)},
 	"suds": {"cs": "cd_suds", "gi": Color(0.8, 0.82, 0.85)}, "bubb": {"cs": "cd_bubble", "cast": false, "gi": Color(0.5, 0.5, 0.5)},
+	# below stairs: brick black with two hundred years of lamps, the same limed; dark flags, where they walk, where the wheels go; tin; wicker; linen; staves
+	"brk.s": {"lib": "brick.dark", "tile": 1.05, "sat": 0.20, "calm": 0.35, "gain": 0.70, "macro_k": 0.7, "nscale": 1.0, "rough_mul": 1.0, "spec": 0.25},
+	"brk.w": {"lib": "brick.buff", "tile": 0.74, "sat": 0.10, "norm": true, "tint": "8f8571", "calm": 0.35, "macro_k": 0.8, "nscale": 0.9, "spec": 0.25},
+	"old.a": {"lib": "stone.chiselled", "tile": 1.5, "sat": 0.0, "norm": true, "tint": "5f5f57", "macro_k": 0.7, "nscale": 1.1, "calm": 0.1, "rough_mul": 0.82, "spec": 0.36},      # the terrace: stones of many corners, laid without mortar by nobody knows whom (cd_old.gd)
+	"old.b": {"lib": "stone.chiselled", "tile": 1.5, "sat": 0.0, "norm": true, "tint": "52534e", "macro_k": 0.7, "nscale": 1.1, "calm": 0.1, "rough_mul": 0.80, "spec": 0.36},
+	"old.c": {"lib": "stone.chiselled", "tile": 1.5, "sat": 0.0, "norm": true, "tint": "6b685d", "macro_k": 0.7, "nscale": 1.1, "calm": 0.1, "rough_mul": 0.84, "spec": 0.36},
+	"old.d": {"lib": "stone.chiselled", "tile": 1.9, "sat": 0.0, "norm": true, "tint": "57574f", "macro_k": 0.6, "nscale": 0.8, "calm": 0.3, "rough_mul": 0.80, "spec": 0.36},      # its doors and columns
+	"old.p": {"lib": "stone.chiselled", "tile": 1.9, "sat": 0.0, "norm": true, "tint": "3d3c37", "macro_k": 0.3, "nscale": 0.25, "calm": 0.6, "rough_mul": 0.42, "spec": 0.5},      # and where everybody has touched it
+	"old.w": {"cs": "cd_wall", "lib": "plaster.limewash.red", "tile": 2.2, "norm": true, "nscale": 0.65, "flake": 0.16, "below": "6b675c", "cloud": 0.22, "brush": 0.42, "pour": 0.0, "tint": "cbc4b2", "spec": 0.25},      # (limed over, every spring)
+	"lime.w": {"cs": "cd_wall", "lib": "plaster.limewash.red", "tile": 2.6, "norm": true, "nscale": 0.55, "flake": 0.10, "below": "8a8272", "cloud": 0.22, "brush": 0.35, "pour": 0.15, "tint": "cbc4b2", "spec": 0.25},
+	"one": {"cs": "cd_plank", "lib": "wood.weathered_brown_planks", "tile": 1.7, "gi": Color(0.26, 0.20, 0.13)},      # a plank thirty metres long (the table of the servants' hall)
+	"boro": {"cs": "cd_boro", "lib": "cloth.linen.sea", "tile": 0.34, "gi": Color(0.10, 0.12, 0.17)},      # the quilt over forty beds
+	"flag": {"lib": "stone.flag.basalt", "tile": 2.7, "sat": 0.35, "macro_k": 0.5, "nscale": 0.9, "gain": 0.92, "spec": 0.35, "rough_mul": 0.85},
+	"flag.w": {"lib": "stone.flag.basalt", "tile": 2.7, "sat": 0.35, "macro_k": 0.4, "nscale": 0.35, "gain": 0.80, "spec": 0.5, "rough_mul": 0.42, "rough_add": 0.04},
+	"flag.t": {"lib": "stone.basalt.polished", "tile": 1.4, "sat": 0.3, "nscale": 0.4, "gain": 0.55, "spec": 0.5, "rough_mul": 0.6},
+	"tin": {"lib": "metal.pewter", "tile": 0.9, "metal": 1.0, "sat": 0.1, "tint": "dfe0dc", "gain": 1.25, "calm": 0.4, "nscale": 0.35, "rough_mul": 0.55, "rough_add": 0.10, "macro_k": 0.2, "gi": Color(0.30, 0.30, 0.29)},
+	"wick": {"lib": "fibre.wicker", "tile": 0.42, "sat": 0.30, "norm": true, "tint": "6d5a40", "nscale": 1.2, "spec": 0.25},
+	"linen": {"lib": "cloth.linen.sea", "tile": 0.30, "sat": 0.0, "norm": true, "tint": "cfc8b8", "nscale": 0.5, "spec": 0.2},
+	"stave": {"lib": "wood.oak.coopered", "tile": 1.1, "sat": 0.55, "gain": 0.80, "nscale": 0.8, "macro_k": 0.4, "spec": 0.3},
+	"lime.c": {"cs": "cd_wall", "lib": "plaster.limewash.red", "tile": 2.6, "norm": true, "nscale": 0.60, "flake": 0.22, "below": "6b5f4d", "cloud": 0.30, "brush": 0.30, "pour": 0.35, "tint": "b9ad94", "spec": 0.25},      # a cellar's lime, some years old
 	"hands.n": {"cs": "cd_hands", "art": "sg_hands", "lib": "plaster.limewash.red", "gi": Color(0.20, 0.16, 0.12)},      # (the Under-Way's two walls: tools/make_fine.py hands)
-	"hands.s": {"cs": "cd_hands", "art": "sg_hands", "lib": "plaster.limewash.red", "side": 1.0, "gi": Color(0.20, 0.16, 0.12)},
+	"hands.s": {"cs": "cd_hands", "art": "sg_hands", "lib": "plaster.limewash.red", "side": 1.0, "from": Vector2(119.0, 1.0), "gi": Color(0.20, 0.16, 0.12)},
 	"graff": {"cs": "cd_graff", "art": "sg_front", "lib": "plaster.limewash.red", "size": Vector2(31.0, 7.92), "gi": Color(0.27, 0.25, 0.22)},      # (the Vizier's front; tools/make_graff.py)
 	"graff.pt": {"cs": "cd_graff", "art": "sg_point", "lib": "plaster.limewash.red", "size": Vector2(2.46, 1.64), "metres": true, "off": Vector2(0.0, 0.95), "gi": Color(0.33, 0.31, 0.27)},      # (blocks cut to a point)
 	"graff.co": {"cs": "cd_graff", "art": "sg_corn", "lib": "plaster.limewash.red", "size": Vector2(2.46, 1.30), "gi": Color(0.33, 0.31, 0.27)},      # (its cornice; UV 0..1 in both, u goes on)
@@ -731,7 +751,7 @@ func mat(key: String) -> Material:
 			m.set_shader_parameter("mean_l", maxf(0.02, a.r * 0.2126 + a.g * 0.7152 + a.b * 0.0722))
 			if not s.has("pour"):
 				m.set_shader_parameter("pour", 0.0)
-		"cd_shroud", "cd_leafgold", "cd_salt", "cd_net":
+		"cd_shroud", "cd_leafgold", "cd_salt", "cd_net", "cd_plank", "cd_boro":
 			m.set_shader_parameter("alb", tex(lib, "albedo"))
 			m.set_shader_parameter("nrm", tex(lib, "normal"))
 			var a := avg(lib)

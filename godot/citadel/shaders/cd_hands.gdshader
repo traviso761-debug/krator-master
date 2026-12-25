@@ -14,6 +14,7 @@ uniform float until = 152.0;               // how far they have got
 uniform float side = 0.0;                  // (the other wall has other hands)
 uniform vec4 mine[8];                      // hands laid on just now: where along, how high, seconds ago (-1: none), which hand
 uniform float top = 2.35;                  // where the soot begins
+uniform vec2 from = vec2(119.0, -1.0);     // UV.x to metres from the kitchens' end: that end, and which way it runs
 varying vec2 at;
 
 const vec3 L = vec3(0.2126, 0.7152, 0.0722);
@@ -34,13 +35,13 @@ float hand(vec2 p, float n, vec2 gx, vec2 gy) {
 	return d + out_;
 }
 
-void vertex() { at = vec2(UV.x, -UV.y); }
+void vertex() { at = vec2(from.x + from.y * UV.x, -UV.y); }
 
 void fragment() {
 	vec2 gx = dFdx(at);
 	vec2 gy = dFdy(at);
 	float px = max(length(gx), length(gy)) + 1e-5;
-	vec2 uv = at / tile;
+	vec2 uv = UV / tile;
 	float l = dot(texture(alb, uv).rgb, L) / mean_l;
 	float slow = n2(at * 0.9 + 40.0 * side) * 0.6 + n2(at * 3.7) * 0.4;
 	float grain = n2(at * 260.0) * 0.6 + n2(at * 610.0) * 0.4;
