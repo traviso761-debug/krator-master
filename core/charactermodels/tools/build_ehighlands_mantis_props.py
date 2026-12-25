@@ -1012,7 +1012,8 @@ def build_03_guari_double_dark_goblet():
         'R', 'wide', 'tiguantin', 'Tiguantin (Guari Highlanders)', 'Guari Panoply & Crafts',
         kind='cup',
         upright=[0, 1, 0],
-        point=[0.038, 0.146, 0.058],
+        point=[0.084, 0.148, -0.030],
+        point_l=[0.084, -0.148, -0.042],
         edible={'kind': 'drink', 'mode': 'drink', 'stages': ['Sip_0', 'Sip_1', 'Sip_2']},
     )
     return scene, atlas.encode_blobs(), entry
@@ -1073,7 +1074,7 @@ def build_04_guari_wormwick_flask():
         'L', 'wide', 'tiguantin', 'Tiguantin (Guari Highlanders)', 'Guari Panoply & Crafts',
         kind='cup',
         upright=[0, 1, 0],
-        point=[0.046, 0.148, 0.022],
+        point=[0.057, 0.156, -0.009],
     )
     return single_node_scene('guari_wormwick_flask', m), atlas.encode_blobs(), entry
 

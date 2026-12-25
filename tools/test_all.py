@@ -132,6 +132,8 @@ GODOT_TESTS = ['res://tests/kresult_test.gd', 'res://tests/qa/random_views_test.
                'res://tests/water/ktide_test.gd', 'res://tests/water/ktsunami_test.gd',
                'res://tests/water/falls_case_test.gd', 'res://tests/water/gaps_test.gd', 'res://tests/door/door_test.gd',
                'res://tests/shaders/library_test.gd', 'res://tests/anim/anim_test.gd', 'res://tests/motion/motion_test.gd',
+               # a held cup's rim or a food's first bite at the lips (props.json point; skipped where the character pieces are not: not in git)
+               'res://tests/character/sip_contact_test.gd',
                # a test and its arguments (after Godot's --): Pylon's sheet on Iziz's page, through the city test (core/export/README.md)
                ('res://tests/export/iziz_test.gd', '--case=world-pylon', '--sheet'),
                ('res://tests/export/iziz_test.gd', '--case=world-talia', '--sheet'),

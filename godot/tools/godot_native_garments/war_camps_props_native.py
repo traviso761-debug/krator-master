@@ -518,12 +518,12 @@ def build_all_8_props() -> List[Dict[str, Any]]:
         {
             "label": "Twice-Baked Legionary Bucellatum Hardtack & Cured Cheese",
             "hand": "R", "kind": "tool", "grip": "wide",
-            "point": [0.0, 0.026, 0.036],
+            "point": [0.032, 0.014, 0.037],
             "edible": {"kind": "food", "mode": "eat", "stages": ["Bite_0", "Bite_1", "Bite_2"]},
             "people": "mercenaries", "culture_label": "War Camps & Free Companies", "subset": "Campaign Rations",
         },
         stage_nodes=bite_stages,
-        marker_nodes=[("Bite_Pos", (0.0, 0.026, 0.036), {"socket": "Bite_Pos"})],
+        marker_nodes=[("Bite_Pos", (0.032, 0.014, 0.037), {"socket": "Bite_Pos"})],
     ))
 
     # 8. Sip_LegionPoscaVinegarCanteen — Bronze-rimmed flattened oak soldier's posca canteen
@@ -548,12 +548,12 @@ def build_all_8_props() -> List[Dict[str, Any]]:
         {
             "label": "Bronze-Hooped Soldier's Posca Sour-Wine Canteen",
             "hand": "R", "kind": "tool", "grip": "wide", "upright": [0, 1, 0],
-            "point": [0.0, 0.116, 0.0],
+            "point": [0.017, 0.112, -0.013],
             "edible": {"kind": "drink", "mode": "drink", "stages": ["Sip_0", "Sip_1", "Sip_2"]},
             "people": "mercenaries", "culture_label": "War Camps & Free Companies", "subset": "Campaign Rations",
         },
         stage_nodes=sip_stages,
-        marker_nodes=[("Sip_Pos", (0.0, 0.116, 0.0), {"socket": "Sip_Pos"})],
+        marker_nodes=[("Sip_Pos", (0.017, 0.112, -0.013), {"socket": "Sip_Pos"})],
     ))
 
     return props

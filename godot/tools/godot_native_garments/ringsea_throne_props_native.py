@@ -1390,12 +1390,12 @@ def build_24_new_ringsea_throne_props() -> Dict[str, Dict[str, Any]]:
         {
             "label": "Zeijani Blown Lamp-Glass & Copper Filigree Goblet of Alecap Distillate",
             "hand": "R", "kind": "cup", "grip": "wide",
-            "upright": [0, 1, 0], "point": [gx, 0.118, 0.0],
+            "upright": [0, 1, 0], "point": [0.072, 0.119, -0.036],
             "edible": {"kind": "drink", "mode": "drink", "stages": ["Sip_0", "Sip_1", "Sip_2"]},
             "people": "zeijani", "culture_label": "Zeijani (Dhelv & Zey'danin)", "subset": "Zeijani Subterranean Tools & Edibles",
         },
         stage_nodes=sip_zj,
-        marker_nodes=[("Sip_Pos", (gx, 0.118, 0.0), {"socket": "Sip_Pos"}), ("Sip_Rim", (gx, 0.118, 0.0), {"socket": "Sip_Rim"})],
+        marker_nodes=[("Sip_Pos", (0.072, 0.119, -0.036), {"socket": "Sip_Pos"}), ("Sip_Rim", (0.072, 0.119, -0.036), {"socket": "Sip_Rim"})],
     )
 
     # -------------------------------------------------------------------------------------------------------
@@ -1435,12 +1435,12 @@ def build_24_new_ringsea_throne_props() -> Dict[str, Dict[str, Any]]:
         ],
         {
             "label": "Zeijani Hammered-Copper Skewer of Roasted Pale-Fungi Caps & Glazed Ashroot",
-            "hand": "R", "kind": "food", "grip": "fist", "point": [0.0, 0.236, 0.0],
+            "hand": "R", "kind": "food", "grip": "fist", "point": [0.025, 0.204, 0.0],
             "edible": {"kind": "food", "mode": "eat", "stages": ["Bite_0", "Bite_1", "Bite_2"]},
             "people": "zeijani", "culture_label": "Zeijani (Dhelv & Zey'danin)", "subset": "Zeijani Subterranean Tools & Edibles",
         },
         stage_nodes=zj_bites,
-        marker_nodes=[("Bite_Pos", (0.0, 0.236, 0.0), {"socket": "Bite_Pos"}), ("Bite_Tip", (0.0, 0.236, 0.0), {"socket": "Bite_Tip"})],
+        marker_nodes=[("Bite_Pos", (0.025, 0.204, 0.0), {"socket": "Bite_Pos"}), ("Bite_Tip", (0.025, 0.204, 0.0), {"socket": "Bite_Tip"})],
     )
 
     # -------------------------------------------------------------------------------------------------------
@@ -1726,12 +1726,12 @@ def build_24_new_ringsea_throne_props() -> Dict[str, Dict[str, Any]]:
         {
             "label": "Polished Half-Coconut Bilo Cup of Earthy Ceremonial Kava",
             "hand": "R", "kind": "cup", "grip": "wide",
-            "upright": [0, 1, 0], "point": [bx_k, 0.058, 0.0],
+            "upright": [0, 1, 0], "point": [0.084, 0.058, -0.045],
             "edible": {"kind": "drink", "mode": "drink", "stages": ["Sip_0", "Sip_1", "Sip_2"]},
             "people": "islanders", "culture_label": "Ring Sea Islanders", "subset": "Islander Navigation, Craft & Edibles",
         },
         stage_nodes=sip_kava,
-        marker_nodes=[("Sip_Pos", (bx_k, 0.058, 0.0), {"socket": "Sip_Pos"}), ("Sip_Rim", (bx_k, 0.058, 0.0), {"socket": "Sip_Rim"})],
+        marker_nodes=[("Sip_Pos", (0.084, 0.058, -0.045), {"socket": "Sip_Pos"}), ("Sip_Rim", (0.084, 0.058, -0.045), {"socket": "Sip_Rim"})],
     )
 
     # -------------------------------------------------------------------------------------------------------
@@ -1760,12 +1760,12 @@ def build_24_new_ringsea_throne_props() -> Dict[str, Dict[str, Any]]:
         ],
         {
             "label": "Folded Pandan-Leaf Packet of Roasted Purple Taro & Breadfruit Cake",
-            "hand": "R", "kind": "food", "grip": "fist", "point": [0.0, 0.146, 0.0],
+            "hand": "R", "kind": "food", "grip": "fist", "point": [0.023, 0.138, 0.0],
             "edible": {"kind": "food", "mode": "eat", "stages": ["Bite_0", "Bite_1", "Bite_2"]},
             "people": "islanders", "culture_label": "Ring Sea Islanders", "subset": "Islander Navigation, Craft & Edibles",
         },
         stage_nodes=taro_bites,
-        marker_nodes=[("Bite_Pos", (0.0, 0.146, 0.0), {"socket": "Bite_Pos"}), ("Bite_Tip", (0.0, 0.146, 0.0), {"socket": "Bite_Tip"})],
+        marker_nodes=[("Bite_Pos", (0.023, 0.138, 0.0), {"socket": "Bite_Pos"}), ("Bite_Tip", (0.023, 0.138, 0.0), {"socket": "Bite_Tip"})],
     )
 
     # -------------------------------------------------------------------------------------------------------
@@ -1881,12 +1881,12 @@ def build_24_new_ringsea_throne_props() -> Dict[str, Dict[str, Any]]:
         {
             "label": "Hookfleet Coopered Brass-Hooped Teak Tot-Mug of Dark Spiced Ranjrum",
             "hand": "R", "kind": "cup", "grip": "fist",
-            "upright": [0, 1, 0], "point": [mx_h, 0.092, 0.0],
+            "upright": [0, 1, 0], "point": [0.061, 0.088, -0.026],
             "edible": {"kind": "drink", "mode": "drink", "stages": ["Sip_0", "Sip_1", "Sip_2"]},
             "people": "hykkousoi", "culture_label": "Hookfleet · Port Mira Truce", "subset": "Hookfleet Salvage & Prize Gear",
         },
         stage_nodes=sip_rum,
-        marker_nodes=[("Sip_Pos", (mx_h, 0.092, 0.0), {"socket": "Sip_Pos"}), ("Sip_Rim", (mx_h, 0.092, 0.0), {"socket": "Sip_Rim"})],
+        marker_nodes=[("Sip_Pos", (0.061, 0.088, -0.026), {"socket": "Sip_Pos"}), ("Sip_Rim", (0.061, 0.088, -0.026), {"socket": "Sip_Rim"})],
     )
 
     # -------------------------------------------------------------------------------------------------------
@@ -1915,12 +1915,12 @@ def build_24_new_ringsea_throne_props() -> Dict[str, Dict[str, Any]]:
         ],
         {
             "label": "Hookfleet Stamped Ship's Hardtack Topped w/ Brined Kelp & Smoked Fish",
-            "hand": "R", "kind": "food", "grip": "wide", "point": [0.0, 0.128, 0.0],
+            "hand": "R", "kind": "food", "grip": "wide", "point": [0.023, 0.112, 0.0],
             "edible": {"kind": "food", "mode": "eat", "stages": ["Bite_0", "Bite_1", "Bite_2"]},
             "people": "hykkousoi", "culture_label": "Hookfleet · Port Mira Truce", "subset": "Hookfleet Salvage & Prize Gear",
         },
         stage_nodes=kelp_bites,
-        marker_nodes=[("Bite_Pos", (0.0, 0.128, 0.0), {"socket": "Bite_Pos"}), ("Bite_Tip", (0.0, 0.128, 0.0), {"socket": "Bite_Tip"})],
+        marker_nodes=[("Bite_Pos", (0.023, 0.112, 0.0), {"socket": "Bite_Pos"}), ("Bite_Tip", (0.023, 0.112, 0.0), {"socket": "Bite_Tip"})],
     )
 
     # -------------------------------------------------------------------------------------------------------
@@ -2018,12 +2018,12 @@ def build_24_new_ringsea_throne_props() -> Dict[str, Dict[str, Any]]:
         {
             "label": "Pyrographed Calabash Gourd Cup of Steaming Spiced Ranj-Bark Infusion",
             "hand": "R", "kind": "cup", "grip": "wide",
-            "upright": [0, 1, 0], "point": [rx_g, 0.096, 0.0],
+            "upright": [0, 1, 0], "point": [0.062, 0.096, -0.028],
             "edible": {"kind": "drink", "mode": "drink", "stages": ["Sip_0", "Sip_1", "Sip_2"]},
             "people": "zeijani", "culture_label": "Throne Windward Kipukas", "subset": "Throne Kipuka Resin & Placer Tools",
         },
         stage_nodes=sip_ranj,
-        marker_nodes=[("Sip_Pos", (rx_g, 0.096, 0.0), {"socket": "Sip_Pos"}), ("Sip_Rim", (rx_g, 0.096, 0.0), {"socket": "Sip_Rim"})],
+        marker_nodes=[("Sip_Pos", (0.062, 0.096, -0.028), {"socket": "Sip_Pos"}), ("Sip_Rim", (0.062, 0.096, -0.028), {"socket": "Sip_Rim"})],
     )
 
     # -------------------------------------------------------------------------------------------------------
@@ -2172,12 +2172,12 @@ def build_24_new_ringsea_throne_props() -> Dict[str, Dict[str, Any]]:
         {
             "label": "Salt-Glazed Bellarmine Stoneware Grog Jug w/ Hooked-Sun Stamp & Cork",
             "hand": "R", "kind": "cup", "grip": "fist",
-            "upright": [0, 1, 0], "point": [jx_p, 0.134, 0.0],
+            "upright": [0, 1, 0], "point": [0.045, 0.134, -0.015],
             "edible": {"kind": "drink", "mode": "drink", "stages": ["Sip_0", "Sip_1", "Sip_2"]},
             "people": "ring_sea_mariners", "culture_label": "Ring Sea Pirates & Wreckers", "subset": "Ring Sea Navigation, Shipwright & Pirate Gear",
         },
         stage_nodes=sip_grog,
-        marker_nodes=[("Sip_Pos", (jx_p, 0.134, 0.0), {"socket": "Sip_Pos"}), ("Sip_Rim", (jx_p, 0.134, 0.0), {"socket": "Sip_Rim"})],
+        marker_nodes=[("Sip_Pos", (0.045, 0.134, -0.015), {"socket": "Sip_Pos"}), ("Sip_Rim", (0.045, 0.134, -0.015), {"socket": "Sip_Rim"})],
     )
 
     # -------------------------------------------------------------------------------------------------------
@@ -2211,12 +2211,12 @@ def build_24_new_ringsea_throne_props() -> Dict[str, Dict[str, Any]]:
         ],
         {
             "label": "Square Ship's Sea-Biscuit & Dark Spiced Salted Sea-Lion Jerky Strip",
-            "hand": "R", "kind": "food", "grip": "wide", "point": [0.0, 0.145, 0.0],
+            "hand": "R", "kind": "food", "grip": "wide", "point": [0.016, 0.132, -0.002],
             "edible": {"kind": "food", "mode": "eat", "stages": ["Bite_0", "Bite_1", "Bite_2"]},
             "people": "ring_sea_mariners", "culture_label": "Ring Sea Mariners", "subset": "Ring Sea Navigation, Shipwright & Pirate Gear",
         },
         stage_nodes=jerky_bites,
-        marker_nodes=[("Bite_Pos", (0.0, 0.145, 0.0), {"socket": "Bite_Pos"}), ("Bite_Tip", (0.0, 0.145, 0.0), {"socket": "Bite_Tip"})],
+        marker_nodes=[("Bite_Pos", (0.016, 0.132, -0.002), {"socket": "Bite_Pos"}), ("Bite_Tip", (0.016, 0.132, -0.002), {"socket": "Bite_Tip"})],
     )
 
     return built

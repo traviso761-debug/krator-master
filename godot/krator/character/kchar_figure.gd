@@ -1289,6 +1289,23 @@ static func _shield_radius(m: Node3D) -> float:
 	return r * absf(m.scale.y)
 
 
+# a prop is modelled in the right hand's grip frame, +Y past the thumb; the left hand's +Y is past the little finger, so there
+# an upright prop (a cup) and a food with a bite of its own (props.json point) go half round the grip's X and come out at the
+# thumb again: unturned, a skewer's first piece at the lips put the fist over the eyes. A food with a point_l stays as it is
+# modelled: a flatbread lies along the fingers, and turned it lay over the wrist
+func _half_round(side: String, id: Variant) -> bool:
+	if side[0] != "L" or id == null:
+		return false
+	var p: Dictionary = props.get(id, {})
+	if p.get("upright") != null:
+		return float(p["upright"][1]) != 0.0
+	return p.get("point") != null and p.get("point_l") == null and _is_food(p)
+
+
+func _is_food(p: Dictionary) -> bool:
+	return p.get("edible") is Dictionary and String((p["edible"] as Dictionary).get("kind", "")) == "food"
+
+
 func hold(want: Dictionary) -> void:
 	if not skel.has("hands"):
 		return
@@ -1376,7 +1393,7 @@ func hold(want: Dictionary) -> void:
 				(m as Node3D).rotation_order = EULER_ORDER_XYZ
 				(m as Node3D).rotation = Vector3(0.0, sh_sgn * deg_to_rad(SHIELD_TURN), sh_sgn * deg_to_rad(lerpf(SHIELD_ROLL, SHIELD_ROLL_TALL, sh_t)))
 				(m as Node3D).position = Vector3(-0.015 * sh_sgn, 0.0, 0.0) + (m as Node3D).basis.orthonormalized() * Vector3(-lerpf(SHIELD_OUT, SHIELD_OUT_TALL, sh_t), 0.0, 0.0)
-			elif side[0] == "L" and props.get(id, {}).get("upright") != null and float(props[id]["upright"][1]) != 0.0 and m is Node3D:
+			elif _half_round(String(side), id) and m is Node3D:
 				(m as Node3D).rotation.x = PI
 			_edible_state[side] = {"step": 0, "was_at_mouth": false, "last_t": -1.0, "clip": ""}
 			_apply_edible_step(side, 0)
@@ -3062,6 +3079,24 @@ func _face_weight(fc: Dictionary, t: float, dur: float, d: float) -> float:
 	return smoothstep(0.0, float(n[1]) - float(n[0]), float(n[1]) - d)
 
 
+# the held prop's own contact (props.json point) in the hand's grip frame: the edge of its rim that meets the lips, its
+# spout's tip, its first bite; null for a prop without one
+func _own_point(side: String) -> Variant:
+	var id: Variant = held.get(side)
+	if id == null or props.get(id, {}).get("point") == null:
+		return null
+	var p: Dictionary = props[id]
+	if side[0] == "L" and p.get("point_l") != null:
+		var q: Array = p["point_l"]
+		return Vector3(q[0], q[1], q[2])
+	var pt: Array = p["point"]
+	if not _half_round(side, id):
+		return Vector3(pt[0], pt[1], pt[2])
+	# turned over in the left hand, a bite goes round with its food; a round rim is met at the edge on the face's side again,
+	# which is the right hand's mirrored (a horn's or a spout's mouth, beside the handle, has its own point_l)
+	return Vector3(pt[0], -float(pt[1]), -float(pt[2]) if _is_food(p) else float(pt[2]))
+
+
 func _to_face() -> void:
 	face_w = 0.0
 	var fc = _clip_info().get("face")
@@ -3070,12 +3105,20 @@ func _to_face() -> void:
 	var h: Dictionary = skel["hands"][fc["hand"]]
 	if not h.has("arm"):
 		return
-	var fp := _face_point(fc["at"])
+	# a sip or a bite takes the held prop's own contact to the lips themselves; a prop without one has the clip's point (the
+	# middle of a plain cup or a bite) at the clip's place (sip: a cup's radius off the lips)
+	var own: Variant = _own_point(String(fc["hand"])) if String(fc["at"]) in ["sip", "mouth"] else null
+	var fp := _face_point("mouth" if own != null else String(fc["at"]))
 	if fp.is_empty():
 		return
-	var pt: Array = fc.get("point", [0, 0, 0])
-	var flip_l := String(fc["hand"]) == "L" and held.get("L") != null and props.get(held["L"], {}).get("upright") != null and float(props[held["L"]]["upright"][1]) != 0.0
-	var P := (_gp(int(h["bone"])) * _grip_t(fc["hand"])) * Vector3(pt[0], -float(pt[1]) if flip_l else float(pt[1]), pt[2])
+	var local := Vector3.ZERO
+	if own != null:
+		local = own
+	else:
+		var pt: Array = fc.get("point", [0, 0, 0])
+		var flip_l := String(fc["hand"]) == "L" and held.get("L") != null and props.get(held["L"], {}).get("upright") != null and float(props[held["L"]]["upright"][1]) != 0.0
+		local = Vector3(pt[0], -float(pt[1]) if flip_l else float(pt[1]), pt[2])
+	var P := (_gp(int(h["bone"])) * _grip_t(fc["hand"])) * local
 	var T: Vector3 = fp[0]
 	var w := _face_weight(fc, player.current_animation_position, player.current_animation_length, P.distance_to(T))
 	face_w = w

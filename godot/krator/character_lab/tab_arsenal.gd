@@ -723,7 +723,9 @@ func _update_grip_gizmos() -> void:
 	gizmo_support_mi.global_position = h_xf * sup_mid
 	var pt_v := Vector3(_pt_spins[0].value, _pt_spins[1].value, _pt_spins[2].value)
 	gizmo_point_mi.visible = pt_v.length_squared() > 1e-5
-	gizmo_point_mi.global_position = h_xf * pt_v
+	# where the lips meet it in that hand: a cup or a food is turned over in the left one
+	var own: Variant = fig._own_point(inspected_side) if fig.held.get(inspected_side) == inspected_prop_id else null
+	gizmo_point_mi.global_position = h_xf * ((own as Vector3) if own != null else pt_v)
 
 func save_inspected_prop_to_disk() -> Dictionary:
 	if inspected_prop_id == "":

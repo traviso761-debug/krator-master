@@ -540,7 +540,7 @@ def _ifr_lizard_egg() -> Dict[str, Any]:
         # Ember scorch on the shell
         _patch(sm, (r_at((y0 + y1) * 0.5) * 1.003 + 0.0003, (y0 + y1) * 0.5, 0.0), (0.0, 1.0, 0.0), (0.0, 0.0, 1.0), 0.0065, 0.0045, 3, n=12)
         stages.append((f"Bite_{k}", sm, (0.0, 0.0, 0.0), {"stage": k, "edible": "food"}))
-    top = (0.0, yc + ay, 0.0)
+    top = (0.028, 0.057, 0.0)   # the first bite: high on the palm's outer side
     return _export("Bite_BdtIfrilenLizardEgg", m, [
         {"color": "#d8cfb2", "metallic": 0.0, "roughness": 0.62, "library": "organic.husk.dry", "relief": ""},
         {"color": "#ece2c4", "metallic": 0.0, "roughness": 0.50, "relief": ""},
@@ -649,7 +649,7 @@ def _fdy_porcelain_tea() -> Dict[str, Any]:
         sm = Mesh()
         _lathe(sm, [(-0.0012, 0.0008), (0.0, rr), (0.0012, 0.0008)], 2, n=28)
         stages.append((f"Sip_{k}", sm, (0.0, yy, 0.0), {"stage": k, "edible": "drink"}))
-    rim = (0.0, 0.063, 0.042)
+    rim = (0.033, 0.064, -0.026)   # the rim's outer edge on the drinker's side
     return _export("Sip_BdtFourthDynastyPorcelainTea", m, [
         {"color": "#eef0f1", "metallic": 0.02, "roughness": 0.12, "library": "ceramic.mask.porcelain", "relief": ""},
         {"color": "#1f4c9c", "metallic": 0.02, "roughness": 0.14, "library": "ceramic.glaze", "pattern": "eternian/circuit-maze", "pat_mix": 0.35, "relief": ""},
@@ -911,7 +911,7 @@ def _kr_dried_fish() -> Dict[str, Any]:
           [(0.0016, 0.0060), (0.0014, 0.0180), (0.0012, 0.0300), (0.0010, 0.0280)], 1, n=8)
     bsm._add_ring_xz(m, (0.0, -0.004, 0.0), 0.0090, 0.0020, mat_slot=2, n_u=14, n_v=5, tilt_z=math.pi * 0.5)
     stages = _fish_stages(ys, rs, [(0.160, 0.252), (0.080, 0.160), (0.004, 0.080)], 0.32, 0.226, fin=(0.08, 0.17))
-    head = (0.0, 0.252, 0.0)
+    head = (0.004, 0.240, 0.0)
     return _export("Bite_BdtTeiLeteDriedFish", m, [
         {"color": "#9a7a48", "metallic": 0.05, "roughness": 0.45, "library": "skin.marine"},
         {"color": "#7a5a34", "metallic": 0.0, "roughness": 0.50, "relief": ""},
@@ -1030,7 +1030,7 @@ def _lr_smoked_fish() -> Dict[str, Any]:
     rs = [0.0060, 0.0160, 0.0260, 0.0280, 0.0240, 0.0160, 0.0070, 0.0020]
     _lathe(m, _profile(ys, rs, 0.040, 0.046, 3), 0, n=18, scale_xz=(0.55, 1.0))
     stages = _fish_stages(ys, rs, [(0.205, 0.298), (0.125, 0.205), (0.046, 0.125)], 0.55, 0.270, fin=(0.13, 0.21))
-    head = (0.0, 0.298, 0.0)
+    head = (0.005, 0.286, 0.0)
     return _export("Bite_BdtLakeReaverSmokedFish", m, [
         {"color": "#8a5626", "metallic": 0.04, "roughness": 0.32, "library": "skin.marine"},
         {"color": "#5a3a1c", "metallic": 0.0, "roughness": 0.48, "relief": ""},
@@ -1151,7 +1151,7 @@ def _bw_eel() -> Dict[str, Any]:
                 _patch(sm, (sxe + s * (r * 0.9 + 0.0003), 0.335, r * 0.35), (0.0, 1.0, 0.0) if s > 0 else (0.0, 0.0, 1.0),
                        (0.0, 0.0, 1.0) if s > 0 else (0.0, 1.0, 0.0), 0.0026, 0.0026, 3, n=10, dome=0.0006)
         stages.append((f"Bite_{k}", sm, (0.0, 0.0, 0.0), {"stage": k, "edible": "food"}))
-    head = spine(0.355)
+    head = (-0.001, 0.345, 0.0)
     return _export("Bite_BdtBargewreckerEel", m, [
         {"color": "#4a3018", "metallic": 0.05, "roughness": 0.24, "library": "skin.marine"},
         {"color": "#c9b98e", "metallic": 0.0, "roughness": 0.55, "library": "cloth.oiled", "relief": ""},

@@ -843,7 +843,12 @@ def main():
                  'hang: the axis that points down, the load swinging about its bail (+Y) once the forearm has turned the '
                  'bail level; hang_clear: the hanging body\'s radius and its span along the hang axis, kept out of the legs. blade: '
                  'the striking part along +Y (from, to), kept out of the head (and the other hand kept out of it). stock: a gun\'s butt (a segment along z, its half thickness, half width and half height), kept out of the upper arms and the forearm beside it. upright: the axis the wrist turns to keep up '
-               '(grip flat: the hand left open). carry: where the wrist goes, from the lower spine (the arm reaches there). arrow_arm: the arrow\'s length per bow-arm length; length: a prop\'s own. '
+               '(grip flat: the hand left open). '
+               'point: where a prop meets the lips, in the right hand\'s grip frame: the outer edge of a vessel\'s rim on the face\'s side, a spout\'s tip, a food\'s first bite; '
+               'a clip that brings its hand to the mouth (data/clips.json face, at sip or mouth) takes the point to the lips. In the left hand an upright prop and a food with a point go half round '
+               'the grip\'s X; the bite goes round with its food (y and z turned), a round rim is met on the face\'s side again (y alone). point_l: the left hand\'s own, in its own grip frame, '
+               'for a mouth that lies beside the handle (a horn, a spout); a food with one stays in the left hand as it is modelled (a flatbread, which lies along the fingers). '
+               'carry: where the wrist goes, from the lower spine (the arm reaches there). arrow_arm: the arrow\'s length per bow-arm length; length: a prop\'s own. '
                'ground: a prop that stands on the ground (a cart): height, metres from the grip down to the ground (the hand is lifted or lowered to it); y, z: the prop\'s +Y and +Z in the figure\'s frame (kept so whatever the hand\'s turn). '
                'data/clips.json hold says which clip holds what.',
                'props': out}, open(os.path.join(HERE, 'data', 'props.json'), 'w', encoding='utf-8', newline='\n'), indent=1)

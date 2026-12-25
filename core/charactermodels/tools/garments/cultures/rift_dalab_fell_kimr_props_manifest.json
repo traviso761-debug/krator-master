@@ -164,6 +164,11 @@
         0.085,
         0.125
       ],
+      "point_l": [
+        0.0,
+        -0.085,
+        -0.125
+      ],
       "edible": {
         "kind": "drink",
         "mode": "drink",
@@ -186,8 +191,8 @@
       "subset": "Lizardmen Shang-Bronze & Chitin Props",
       "src": "procedural_pbr_rift_dalab_fell_kimr",
       "point": [
-        0.0,
-        0.235,
+        0.033,
+        0.227,
         0.0
       ],
       "edible": {
@@ -351,9 +356,9 @@
         0
       ],
       "point": [
-        0.038,
-        0.082,
-        0.045
+        0.08,
+        0.083,
+        -0.033
       ],
       "edible": {
         "kind": "drink",
@@ -377,9 +382,14 @@
       "subset": "Dalab Sacred & Civic Props",
       "src": "procedural_pbr_rift_dalab_fell_kimr",
       "point": [
-        0.025,
+        0.034,
         0.0,
-        0.095
+        0.115
+      ],
+      "point_l": [
+        0.034,
+        0.0,
+        0.115
       ],
       "edible": {
         "kind": "food",
@@ -559,9 +569,14 @@
         0
       ],
       "point": [
-        0.026,
-        0.118,
-        0.058
+        0.073,
+        0.12,
+        -0.003
+      ],
+      "point_l": [
+        0.073,
+        -0.12,
+        -0.071
       ],
       "edible": {
         "kind": "drink",
@@ -585,9 +600,9 @@
       "subset": "Fellgang Mountain & Salvage Props",
       "src": "procedural_pbr_rift_dalab_fell_kimr",
       "point": [
-        0.032,
+        0.03,
         0.0,
-        0.068
+        0.08
       ],
       "edible": {
         "kind": "food",
@@ -790,9 +805,14 @@
         0
       ],
       "point": [
-        0.026,
-        0.096,
-        0.042
+        0.065,
+        0.095,
+        -0.013
+      ],
+      "point_l": [
+        0.065,
+        -0.09,
+        -0.049
       ],
       "edible": {
         "kind": "drink",
@@ -816,8 +836,8 @@
       "subset": "Kimr Zero-Metal Megafauna Panoply",
       "src": "procedural_pbr_rift_dalab_fell_kimr",
       "point": [
+        0.066,
         0.068,
-        0.045,
         0.0
       ],
       "edible": {

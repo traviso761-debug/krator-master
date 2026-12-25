@@ -1258,7 +1258,7 @@ def build_all_12_props() -> List[Dict[str, Any]]:
             "hand": "L",
             "kind": "tool",
             "grip": "wide",
-            "point": [0.038, 0.0, 0.086],
+            "point": [0.048, 0.0, 0.080],
             "edible": {"kind": "food", "mode": "eat", "stages": ["Bite_0", "Bite_1", "Bite_2"]},
             "people": "yuni",
             "culture_label": "Yuni",

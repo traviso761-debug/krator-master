@@ -1952,12 +1952,12 @@ def build_all_34_props() -> List[Dict[str, Any]]:
             "label": "Aged Alpine Gruyère Wheel Wedge on Carved Carpathian Pine Board",
             "hand": "R", "kind": "tool", "grip": "wide",
             "upright": [0, 1, 0],
-            "point": [bx, 0.036, 0.048],
+            "point": [0.025, 0.020, 0.046],
             "edible": {"kind": "food", "mode": "eat", "stages": ["Bite_0", "Bite_1", "Bite_2"]},
             "subset": "Republic Provisions & Edibles",
         },
         stage_nodes=gruyere_stages,
-        marker_nodes=[("Bite_Pos", (bx, 0.036, 0.048), {"socket": "Bite_Pos"})],
+        marker_nodes=[("Bite_Pos", (0.025, 0.020, 0.046), {"socket": "Bite_Pos"})],
     ))
 
     # 30. Bite_RepFrostoatMeatPirog (`Bite_0..2` golden-baked Slavic crimped `pirog` meat hand-pie)
@@ -1999,12 +1999,12 @@ def build_all_34_props() -> List[Dict[str, Any]]:
             "label": "Golden-Baked Slavic Crimped Frostoat & Spiced Mutton Pirog",
             "hand": "R", "kind": "tool", "grip": "wide",
             "upright": [0, 1, 0],
-            "point": [px, 0.032, 0.048],
+            "point": [0.042, 0.020, 0.041],
             "edible": {"kind": "food", "mode": "eat", "stages": ["Bite_0", "Bite_1", "Bite_2"]},
             "subset": "Republic Provisions & Edibles",
         },
         stage_nodes=pirog_stages,
-        marker_nodes=[("Bite_Pos", (px, 0.032, 0.048), {"socket": "Bite_Pos"})],
+        marker_nodes=[("Bite_Pos", (0.042, 0.020, 0.041), {"socket": "Bite_Pos"})],
     ))
 
     # 31. Bite_RepCloudberryRyeKvassBread (`Bite_0..2` dark Carpathian rye bread topped w/ amber cloudberry jam)
@@ -2039,12 +2039,12 @@ def build_all_34_props() -> List[Dict[str, Any]]:
             "label": "Dark Carpathian Rye-Kvass Bread Topped w/ Amber Cloudberry Jam",
             "hand": "R", "kind": "tool", "grip": "wide",
             "upright": [0, 1, 0],
-            "point": [rx, 0.035, 0.040],
+            "point": [0.056, 0.020, 0.036],
             "edible": {"kind": "food", "mode": "eat", "stages": ["Bite_0", "Bite_1", "Bite_2"]},
             "subset": "Republic Provisions & Edibles",
         },
         stage_nodes=rye_stages,
-        marker_nodes=[("Bite_Pos", (rx, 0.035, 0.040), {"socket": "Bite_Pos"})],
+        marker_nodes=[("Bite_Pos", (0.056, 0.020, 0.036), {"socket": "Bite_Pos"})],
     ))
 
     # 32. Sip_RepFootfallPeatScotchFlask (`Sip_0..2` riveted pewter-and-leather highland peat-spirit flask)
@@ -2087,12 +2087,12 @@ def build_all_34_props() -> List[Dict[str, Any]]:
             "label": "Footfall Riveted Pewter & Leather Highland Peat-Spirit Flask",
             "hand": "R", "kind": "tool", "grip": "wide",
             "upright": [0, 1, 0],
-            "point": [fx, 0.110, 0.0],
+            "point": [0.033, 0.112, -0.007],
             "edible": {"kind": "drink", "mode": "drink", "stages": ["Sip_0", "Sip_1", "Sip_2"]},
             "subset": "Republic Provisions & Edibles",
         },
         stage_nodes=scotch_sips,
-        marker_nodes=[("Sip_Pos", (fx, 0.110, 0.0), {"socket": "Sip_Pos"})],
+        marker_nodes=[("Sip_Pos", (0.033, 0.112, -0.007), {"socket": "Sip_Pos"})],
     ))
 
     # 33. Sip_RepLavauxCanyonWineFlagon (`Sip_0..2` Zsolnay teal-glazed stoneware canyon-terrace wine flagon)
@@ -2140,12 +2140,12 @@ def build_all_34_props() -> List[Dict[str, Any]]:
             "label": "Zsolnay Teal-Glazed Glasklar Terrace Canyon-Wine Flagon",
             "hand": "R", "kind": "cup", "grip": "wide",
             "upright": [0, 1, 0],
-            "point": [wx, 0.120, 0.0],
+            "point": [0.056, 0.121, -0.021],
             "edible": {"kind": "drink", "mode": "drink", "stages": ["Sip_0", "Sip_1", "Sip_2"]},
             "subset": "Republic Provisions & Edibles",
         },
         stage_nodes=wine_sips,
-        marker_nodes=[("Sip_Pos", (wx, 0.120, 0.0), {"socket": "Sip_Pos"})],
+        marker_nodes=[("Sip_Pos", (0.056, 0.121, -0.021), {"socket": "Sip_Pos"})],
     ))
 
     # 34. Sip_RepIvanchaiBrassSamovarCup (`Sip_0..2` filigree brass `podstakannik` tea-glass holder w/ amber `ivan-chai`)
@@ -2196,12 +2196,12 @@ def build_all_34_props() -> List[Dict[str, Any]]:
             "label": "Filigree Stahlborn Brass Podstakannik Samovar Cup of Amber Ivan-Chai",
             "hand": "R", "kind": "cup", "grip": "wide",
             "upright": [0, 1, 0],
-            "point": [tx, 0.104, 0.0],
+            "point": [0.051, 0.105, -0.020],
             "edible": {"kind": "drink", "mode": "drink", "stages": ["Sip_0", "Sip_1", "Sip_2"]},
             "subset": "Republic Provisions & Edibles",
         },
         stage_nodes=tea_sips,
-        marker_nodes=[("Sip_Pos", (tx, 0.104, 0.0), {"socket": "Sip_Pos"})],
+        marker_nodes=[("Sip_Pos", (0.051, 0.105, -0.020), {"socket": "Sip_Pos"})],
     ))
 
     return props

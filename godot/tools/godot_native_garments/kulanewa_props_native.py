@@ -918,12 +918,13 @@ def build_all_kulanewa_props() -> List[Dict[str, Any]]:
             "kind": "cup",
             "grip": "fist",
             "upright": [0, 1, 0],
-            "point": [0.0, 0.114, 0.074],
+            "point": [0.036, 0.114, 0.046],
+            "point_l": [0.036, -0.114, -0.102],
             "edible": {"kind": "drink", "mode": "drink", "stages": ["Sip_0", "Sip_1", "Sip_2"]},
             "subset": "Kulanewa — Civic & Tavern",
         },
         stage_nodes=s6_stages,
-        marker_nodes=[("Sip_Pos", (0.0, 0.114, 0.074), {"socket": "Sip_Pos"})],
+        marker_nodes=[("Sip_Pos", (0.036, 0.114, 0.046), {"socket": "Sip_Pos"})],
     ))
 
     # -------------------------------------------------------------------------------------------------------
@@ -974,12 +975,12 @@ def build_all_kulanewa_props() -> List[Dict[str, Any]]:
             "kind": "food",
             "grip": "flat",
             "upright": [0, 1, 0],
-            "point": [0.0, 0.028, 0.192],
+            "point": [0.051, 0.022, 0.196],
             "edible": {"kind": "food", "mode": "eat", "stages": ["Bite_0", "Bite_1", "Bite_2"]},
             "subset": "Kulanewa — Civic & Tavern",
         },
         stage_nodes=b7_stages,
-        marker_nodes=[("Bite_Pos", (0.0, 0.028, 0.192), {"socket": "Bite_Pos"})],
+        marker_nodes=[("Bite_Pos", (0.051, 0.022, 0.196), {"socket": "Bite_Pos"})],
     ))
 
     # -------------------------------------------------------------------------------------------------------

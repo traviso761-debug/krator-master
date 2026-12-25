@@ -1781,7 +1781,7 @@ def build_12_jj_palm_arrack_gourd():
         'Lowland Jamtokku Glazed Terracotta & Brass Spiced Arrack Vessel',
         'R', 'wide', 'jimjam', 'Jimjam', 'Jimjam Schools & Lowland Props',
         upright=[0, 1, 0],
-        point=[0.0, 0.08, 0.04],
+        point=[0.074, 0.083, -0.030],
         edible={'kind': 'drink', 'mode': 'drink', 'stages': ['Sip_0', 'Sip_1', 'Sip_2']},
     )
     return scene, atlas.encode_blobs(), entry
@@ -2374,7 +2374,7 @@ def build_23_ard_bronze_whisky_quaich():
 
     uv_bronze_in = atlas.set_slot(0, 'armor.lamellar.bronze', tint=(1.30, 1.06, 0.54), metallic=0.96, rough_bias=-0.40)
 
-    # Ø 0.13 m shallow two-lugged bronze quaich (cx = 0.032, cz = 0.0, y = -0.024 .. +0.040, point:[0,0.04,0.05])
+    # Ø 0.13 m shallow two-lugged bronze quaich (cx = 0.032, cz = 0.0, y = -0.024 .. +0.040, point:[0.084,0.04,-0.04])
     cx, cz = 0.032, 0.0
     m_v = SculptMesh()
     add_lathe(m_v, [cx, 0.0, cz], 'y', [
@@ -2400,7 +2400,7 @@ def build_23_ard_bronze_whisky_quaich():
         'Ardent Two-Lugged Cast Tin-Bronze Hearth-Peat Whisky Quaich',
         'R', 'flat', 'rustic_clansmen', 'Free Clans & Ardent', 'Ardent Cast-Bronze Panoply',
         upright=[0, 1, 0],
-        point=[0.0, 0.04, 0.05],
+        point=[0.084, 0.040, -0.040],
         edible={'kind': 'drink', 'mode': 'drink', 'stages': ['Sip_0', 'Sip_1', 'Sip_2']},
     )
     return scene, atlas.encode_blobs(), entry
@@ -2435,7 +2435,7 @@ def build_24_ard_kantsi_feast_horn():
     uv_bronze = atlas.set_slot(0, 'armor.lamellar.bronze', tint=(1.26, 1.02, 0.50), metallic=0.95, rough_bias=-0.36)
     uv_in = atlas.set_slot(1, 'wood.kundal.abysslac', tint=(0.24, 0.16, 0.14), rough_bias=-0.20)
 
-    # Sweeping Caucasian kantsi horn (upright:[0,1,0], gripped at [0,0,0], wide vertical rim at [0.028, +0.115, +0.048] matching point:[0,0.11,0.06]!)
+    # Sweeping Caucasian kantsi horn (upright:[0,1,0], gripped at [0,0,0], wide vertical rim round [0.028, +0.115, +0.048], its edge at point:[0.064,0.117,0.02], point_l:[0.064,-0.117,-0.076])
     mx, mz = 0.028, 0.048
     m_v = SculptMesh()
     # Lower curved horn tip sweeping from [mx, 0.03, mz-0.015] through [0, 0, 0] down to curled ram-finial tip!
@@ -2471,7 +2471,8 @@ def build_24_ard_kantsi_feast_horn():
         'Ardent Marani Nielloed Bell-Bronze & Ram-Horn Supra Kantsi',
         'R', 'fist', 'rustic_clansmen', 'Free Clans & Ardent', 'Ardent Cast-Bronze Panoply',
         upright=[0, 1, 0],
-        point=[0.0, 0.11, 0.06],
+        point=[0.064, 0.117, 0.020],
+        point_l=[0.064, -0.117, -0.076],
         edible={'kind': 'drink', 'mode': 'drink', 'stages': ['Sip_0', 'Sip_1', 'Sip_2']},
     )
     return scene, atlas.encode_blobs(), entry
@@ -2666,7 +2667,7 @@ def build_27_dil_zeer_porous_cooler_jar():
         'Dilihan Wet-Linen Wrapped Evaporative Zeer Water Jar',
         'L', 'wide', 'izani', 'Iziz & Regional Marches', 'Dilihan & Cut Border Props',
         upright=[0, 1, 0],
-        point=[0.046, 0.125, 0.0],
+        point=[0.085, 0.126, -0.031],
         edible={'kind': 'drink', 'mode': 'drink', 'stages': ['Sip_0', 'Sip_1', 'Sip_2']},
     )
     return scene, atlas.encode_blobs(), entry
@@ -3026,7 +3027,8 @@ def build_33_scyvoi_kumis_horn_flask():
         'Scyvoi Brass-Mounted Tamga-Branded Kumis Horn Flask',
         'R', 'wide', 'voth_arcologies', 'Voth & Scyvoi Border', 'Dilihan & Cut Border Props',
         upright=[0, 1, 0],
-        point=[0.0, 0.10, 0.04],
+        point=[0.065, 0.106, -0.011],
+        point_l=[0.065, -0.106, -0.035],
         edible={'kind': 'drink', 'mode': 'drink', 'stages': ['Sip_0', 'Sip_1', 'Sip_2']},
     )
     return scene, atlas.encode_blobs(), entry
@@ -3539,7 +3541,7 @@ def build_43_dasri_qishr_cup():
         'Jabal Carved Gypsum-Alabaster Cup of Spiced Ginger Qishr',
         'L', 'flat', 'dasri', 'Dasri', 'Catch, Bowl & Stalker Frontier Props',
         upright=[0, 1, 0],
-        point=[0.036, 0.05, 0.0],
+        point=[0.071, 0.050, -0.028],
         edible={'kind': 'drink', 'mode': 'drink', 'stages': ['Sip_0', 'Sip_1', 'Sip_2']},
     )
     return scene, atlas.encode_blobs(), entry
@@ -3606,7 +3608,7 @@ def build_44_dasri_agave_mezcal_flask():
         'Jabal & Arfwai Rawhide-Laced Copper & Clay Agave Mezcal Flask',
         'R', 'wide', 'dasri', 'Dasri', 'Catch, Bowl & Stalker Frontier Props',
         upright=[0, 1, 0],
-        point=[0.038, 0.092, 0.0],
+        point=[0.067, 0.096, -0.023],
         edible={'kind': 'drink', 'mode': 'drink', 'stages': ['Sip_0', 'Sip_1', 'Sip_2']},
     )
     return scene, atlas.encode_blobs(), entry
@@ -3658,7 +3660,7 @@ def build_45_bowl_brinelamp_gourd():
         'Bowl Salt-Crusted Calabash Canteen of Brinelamp Leaf Bitters',
         'R', 'wide', 'izani', 'Iziz & Regional Marches', 'Catch, Bowl & Stalker Frontier Props',
         upright=[0, 1, 0],
-        point=[0.040, 0.095, 0.0],
+        point=[0.071, 0.099, -0.024],
         edible={'kind': 'drink', 'mode': 'drink', 'stages': ['Sip_0', 'Sip_1', 'Sip_2']},
     )
     return scene, atlas.encode_blobs(), entry
@@ -4267,7 +4269,7 @@ def build_56_yuni_billy_tea_tin():
         'Yuni Range Smoke-Blackened Campfire Billycan of Spiced Bush Tea',
         'R', 'fist', 'yuni', 'Yuni & Relics', 'Catch, Bowl & Stalker Frontier Props',
         upright=[0, 1, 0],
-        point=[0.056, 0.075, 0.0],
+        point=[0.097, 0.077, -0.032],
         edible={'kind': 'drink', 'mode': 'drink', 'stages': ['Sip_0', 'Sip_1', 'Sip_2']},
     )
     return scene, atlas.encode_blobs(), entry

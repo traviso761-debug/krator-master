@@ -588,14 +588,14 @@ def build_all_ash_andaru_props() -> List[Dict[str, Any]]:
             "kind": "tool",
             "grip": "wide",
             "upright": [0, 1, 0],
-            "point": [gob_ox, 0.116, 0.0],
+            "point": [0.070, 0.119, -0.035],
             "edible": {"kind": "drink", "mode": "drink", "stages": ["Sip_0", "Sip_1", "Sip_2"]},
             "people": "ashnomad",
             "culture_label": "Ash Nomads of the Plumelands",
             "subset": "Ash-Nomad & Andaru Hand Props",
         },
         stage_nodes=sip_stages,
-        marker_nodes=[("Sip_Pos", (gob_ox, 0.116, 0.0), {"socket": "Sip_Pos"})],
+        marker_nodes=[("Sip_Pos", (0.070, 0.119, -0.035), {"socket": "Sip_Pos"})],
     ))
 
     # -------------------------------------------------------------------------------------------------------
@@ -672,14 +672,14 @@ def build_all_ash_andaru_props() -> List[Dict[str, Any]]:
             "hand": "R",
             "kind": "tool",
             "grip": "fist",
-            "point": [0.0, 0.238, 0.0],
+            "point": [0.033, 0.218, 0.0],
             "edible": {"kind": "food", "mode": "eat", "stages": ["Bite_0", "Bite_1", "Bite_2"]},
             "people": "ashnomad",
             "culture_label": "Ash Nomads of the Plumelands",
             "subset": "Ash-Nomad & Andaru Hand Props",
         },
         stage_nodes=skewer_bites,
-        marker_nodes=[("Bite_Pos", (0.0, 0.238, 0.0), {"socket": "Bite_Pos"})],
+        marker_nodes=[("Bite_Pos", (0.033, 0.218, 0.0), {"socket": "Bite_Pos"})],
     ))
 
     # -------------------------------------------------------------------------------------------------------
@@ -739,14 +739,14 @@ def build_all_ash_andaru_props() -> List[Dict[str, Any]]:
             "kind": "tool",
             "grip": "wide",
             "upright": [0, 1, 0],
-            "point": [bwl_ox, 0.082, 0.0],
+            "point": [0.056, 0.073, 0.012],
             "edible": {"kind": "food", "mode": "eat", "stages": ["Bite_0", "Bite_1", "Bite_2"]},
             "people": "ashnomad",
             "culture_label": "Ash Nomads of the Plumelands",
             "subset": "Ash-Nomad & Andaru Hand Props",
         },
         stage_nodes=egg_stages,
-        marker_nodes=[("Bite_Pos", (bwl_ox, 0.082, 0.0), {"socket": "Bite_Pos"})],
+        marker_nodes=[("Bite_Pos", (0.056, 0.073, 0.012), {"socket": "Bite_Pos"})],
     ))
 
     # -------------------------------------------------------------------------------------------------------

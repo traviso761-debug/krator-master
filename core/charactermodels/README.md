@@ -239,11 +239,14 @@ lurched the arm) (the short bodies carried
 the bucket in the thigh; between the legs of a stride, the deepest point alone sent it from one leg to the other). A prop with `upright` (its axis
 that should point up) turns the wrist to keep it up, as far as the hand is not at the face (`standUp`, `_stand_up`): the
 cup stands upright in the hand and tips only to drink (the left hand held it upside down); the bowl, held in an open
-hand (`grip: 'flat'`: the clip's own fingers), turns the palm up under it. A prop with `carry` (the bowl) is first held
-in front of the belly: the wrist goes to that point (metres from the lower spine joint: out to the hand's side, up,
-forward) by the arm's two-bone solve (Eat swung the arm back and down, through the bowl), the collarbone first brought
-down to at most 5 degrees above its rest elevation (Eat's clip holds that hand up at the face, the shoulder hiked 30 to
-40 degrees, which stayed by the ear with the hand at the bowl).
+hand (`grip: 'flat'`: the clip's own fingers), turns the palm up under it. The props are modelled for the right hand, +Y
+past the thumb, and the left hand's +Y is past the little finger: there an upright prop goes half round the grip's X,
+and in Godot (`_half_round`) a food with a `point` does too (its first bite at the lips put the fist over the eyes),
+unless it has a `point_l` (a flatbread lies along the fingers: turned it lay over the wrist). A prop with `carry` (the
+bowl) is first held in front of the belly: the wrist goes to that point (metres from the lower spine joint: out to the
+hand's side, up, forward) by the arm's two-bone solve (Eat swung the arm back and down, through the bowl), the
+collarbone first brought down to at most 5 degrees above its rest elevation (Eat's clip holds that hand up at the face,
+the shoulder hiked 30 to 40 degrees, which stayed by the ear with the hand at the bowl).
 A weapon's `blade` (its striking part along the handle) keeps out of the head, the neck and the trunk (`bladeClear`,
 `_blade_clear`): the wrist turns until the blade passes the skull's sphere (with the hair), a taper down to the neck
 joint and the trunk's capsules, each widened by half a blade's width; the turn carries over from frame to frame and
@@ -293,9 +296,17 @@ cup in the left hand (the clip drinks with it) and brings its rim to the lips fr
 in the right hand from 3.7 to 7.3 s (the clip lifts the cup and tips the head back there, and held it short of the
 mouth); Eat (`ual_consume`:
 the library's clip only reaches out at face height) holds bread in the left hand and a bowl in the right and puts the
-bread to the mouth from 0.3 to 1.1 s; the four bow clips draw to the anchor in their full-draw spans, with `level`:
-the arrow, string hand to bow hand, points up at most 6 degrees (the bow arm comes down to it). `fig.faceW`
-(`face_w`) is how far it went.
+bread to the mouth from 0.3 to 1.1 s. A prop with a `point` of its own (`data/props.json`: the spot on its model that
+meets the lips) takes that to `mouth` in place of the clip's point at `sip`, in Godot (`_own_point`; the pages still use
+the clip's for every prop): the clip's point is the plain cup's, 6 cm up the handle, and put a 15 cm goblet's rim at the
+eyes. A vessel's point is the outer edge of its rim on the face's side, which in all the drinking and eating clips is
+out of the palm and 38 degrees back from the fingers (0.788, 0, -0.616 from the mouth's middle); a spout's is its tip, a
+food's a spot on `Bite_0`. In the left hand a bite goes round with its food and a round rim is met on the face's side
+again; a mouth that lies beside the handle (a horn, a spout) has its own `point_l`, in the left hand's grip frame,
+and so has a food that stays there as it is modelled.
+`godot/tests/character/sip_contact_test.gd` holds each one to its model and to the lips. The four bow clips draw to the
+anchor in their full-draw spans, with `level`: the arrow, string hand to bow hand, points up at most 6 degrees (the bow
+arm comes down to it). `fig.faceW` (`face_w`) is how far it went.
 
 *Two hands.* A clip's `two_hands` names the props the left hand also holds in it (the spear, the rifle and crossbow,
 the hoe, the axe, the war hammer and the mace in the clips made for them, and the two-handed parry). A prop's

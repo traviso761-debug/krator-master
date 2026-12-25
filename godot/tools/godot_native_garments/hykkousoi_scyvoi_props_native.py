@@ -1170,7 +1170,7 @@ def build_manifest_35_props() -> List[Dict[str, Any]]:
         },
     ))
 
-    # 3. scyvoi_kumis_horn_flask (R, tool, wide, upright=[0,1,0], point=[0,0.1,0.04], Sip_0..2)
+    # 3. scyvoi_kumis_horn_flask (R, tool, wide, upright=[0,1,0], point=[0.031, 0.103, 0.014], point_l=[0.031, -0.102, -0.062], Sip_0..2)
     m = gnat.NativePropMesh()
     pts_h = [
         (0.0, -0.125, -0.055),
@@ -1201,12 +1201,13 @@ def build_manifest_35_props() -> List[Dict[str, Any]]:
             "label": "Scyvoi Brass-Mounted Tamga-Branded Kumis Horn Flask",
             "hand": "R", "kind": "tool", "grip": "wide",
             "upright": [0, 1, 0],
-            "point": [0.0, 0.10, 0.04],
+            "point": [0.031, 0.103, 0.014],
+            "point_l": [0.031, -0.102, -0.062],
             "edible": {"kind": "drink", "mode": "drink", "stages": ["Sip_0", "Sip_1", "Sip_2"]},
             "people": "scyvoi", "culture_label": "Scyvoi (Borunsa)", "subset": "Scyvoi Provisions",
         },
         stage_nodes=sips_kh,
-        marker_nodes=[("Sip_Pos", (0.0, 0.10, 0.04), {"socket": "Sip_Pos"})],
+        marker_nodes=[("Sip_Pos", (0.031, 0.103, 0.014), {"socket": "Sip_Pos"})],
     ))
 
     # --- 4..16: 13 NET-NEW HYKKOUSOI PROPS (`hyk_*`, ZERO ELECTRICAL TECH, 0% ENGLISH) ---
@@ -1967,12 +1968,12 @@ def build_manifest_35_props() -> List[Dict[str, Any]]:
         {
             "label": "Hykkousoi Bronze-Pin Pickled Oyster & Sea-Fennel Skewer",
             "hand": "R", "kind": "tool", "grip": "fist",
-            "point": [0.0, 0.165, 0.0],
+            "point": [0.031, 0.152, 0.0],
             "edible": {"kind": "food", "mode": "eat", "stages": ["Bite_0", "Bite_1", "Bite_2"]},
             "people": "hykkousoi", "culture_label": "Hykkousoi", "subset": "Hykkousoi Provisions",
         },
         stage_nodes=oyster_stages,
-        marker_nodes=[("Bite_Pos", (0.0, 0.165, 0.0), {"socket": "Bite_Pos"})],
+        marker_nodes=[("Bite_Pos", (0.031, 0.152, 0.0), {"socket": "Bite_Pos"})],
     ))
 
     # 31. Bite_HykkousoiOlivePomeloBarleyCake
@@ -2001,12 +2002,12 @@ def build_manifest_35_props() -> List[Dict[str, Any]]:
         {
             "label": "Hykkousoi Nacre-Shell Olive, Candied Pomelo & Barley Maza Cake",
             "hand": "R", "kind": "tool", "grip": "wide",
-            "point": [0.0, 0.032, 0.038],
+            "point": [0.032, 0.013, 0.037],
             "edible": {"kind": "food", "mode": "eat", "stages": ["Bite_0", "Bite_1", "Bite_2"]},
             "people": "hykkousoi", "culture_label": "Hykkousoi", "subset": "Hykkousoi Provisions",
         },
         stage_nodes=cake_stages,
-        marker_nodes=[("Bite_Pos", (0.0, 0.032, 0.038), {"socket": "Bite_Pos"})],
+        marker_nodes=[("Bite_Pos", (0.032, 0.013, 0.037), {"socket": "Bite_Pos"})],
     ))
 
     # 32. Sip_HykkousoiResinatedSeaWineKylix
@@ -2039,12 +2040,12 @@ def build_manifest_35_props() -> List[Dict[str, Any]]:
             "label": "Hykkousoi Bronze & Wave-Nacre Resinated Sea-Wine Kylix",
             "hand": "R", "kind": "tool", "grip": "fist",
             "upright": [0, 1, 0],
-            "point": [0.0, 0.092, 0.068],
+            "point": [0.057, 0.088, -0.045],
             "edible": {"kind": "drink", "mode": "drink", "stages": ["Sip_0", "Sip_1", "Sip_2"]},
             "people": "hykkousoi", "culture_label": "Hykkousoi", "subset": "Hykkousoi Provisions",
         },
         stage_nodes=kylix_sips,
-        marker_nodes=[("Sip_Pos", (0.0, 0.092, 0.068), {"socket": "Sip_Pos"})],
+        marker_nodes=[("Sip_Pos", (0.057, 0.088, -0.045), {"socket": "Sip_Pos"})],
     ))
 
     # 33. Sip_TrigonStoneOrchidTisaneCup
@@ -2071,12 +2072,12 @@ def build_manifest_35_props() -> List[Dict[str, Any]]:
             "label": "Trigon Fluted Shell-Porcelain Karst Stone-Orchid Tisane Cup",
             "hand": "R", "kind": "tool", "grip": "wide",
             "upright": [0, 1, 0],
-            "point": [0.0, 0.088, 0.046],
+            "point": [0.036, 0.088, -0.029],
             "edible": {"kind": "drink", "mode": "drink", "stages": ["Sip_0", "Sip_1", "Sip_2"]},
             "people": "hykkousoi", "culture_label": "Hykkousoi", "subset": "Hykkousoi Provisions",
         },
         stage_nodes=tisane_sips,
-        marker_nodes=[("Sip_Pos", (0.0, 0.088, 0.046), {"socket": "Sip_Pos"})],
+        marker_nodes=[("Sip_Pos", (0.036, 0.088, -0.029), {"socket": "Sip_Pos"})],
     ))
 
     # 34. Bite_ScyvoiSmokedBisonCarobFlatbread
@@ -2098,12 +2099,12 @@ def build_manifest_35_props() -> List[Dict[str, Any]]:
         {
             "label": "Borunsa Smoked Steppe-Bison, Ashmillet & Kiln-Carob Flatbread",
             "hand": "R", "kind": "tool", "grip": "wide",
-            "point": [0.0, 0.032, 0.040],
+            "point": [0.030, 0.011, 0.040],
             "edible": {"kind": "food", "mode": "eat", "stages": ["Bite_0", "Bite_1", "Bite_2"]},
             "people": "scyvoi", "culture_label": "Scyvoi (Borunsa)", "subset": "Scyvoi Provisions",
         },
         stage_nodes=bison_stages,
-        marker_nodes=[("Bite_Pos", (0.0, 0.032, 0.040), {"socket": "Bite_Pos"})],
+        marker_nodes=[("Bite_Pos", (0.030, 0.011, 0.040), {"socket": "Bite_Pos"})],
     ))
 
     # 35. Sip_ScyvoiFermentedKumisHorn
@@ -2133,12 +2134,13 @@ def build_manifest_35_props() -> List[Dict[str, Any]]:
             "label": "Borunsa Ceremonial Tamga-Felt & Brass Fermented Kumis Drinking Horn",
             "hand": "R", "kind": "tool", "grip": "wide",
             "upright": [0, 1, 0],
-            "point": [0.0, 0.106, 0.036],
+            "point": [0.033, 0.110, 0.010],
+            "point_l": [0.036, -0.106, -0.064],
             "edible": {"kind": "drink", "mode": "drink", "stages": ["Sip_0", "Sip_1", "Sip_2"]},
             "people": "scyvoi", "culture_label": "Scyvoi (Borunsa)", "subset": "Scyvoi Provisions",
         },
         stage_nodes=kumis_sips,
-        marker_nodes=[("Sip_Pos", (0.0, 0.106, 0.036), {"socket": "Sip_Pos"})],
+        marker_nodes=[("Sip_Pos", (0.033, 0.110, 0.010), {"socket": "Sip_Pos"})],
     ))
 
     return props

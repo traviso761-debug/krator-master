@@ -1822,12 +1822,12 @@ def build_giant_props() -> List[Dict[str, Any]]:
         {
             "label": "Talovolci Highland Heather-Honeycomb & Barley Cake Wedge",
             "hand": "R", "kind": "tool", "grip": "wide",
-            "point": [0.0, 0.038, 0.046],
+            "point": [0.020, 0.019, 0.042],
             "edible": {"kind": "food", "mode": "eat", "stages": ["Bite_0", "Bite_1", "Bite_2"]},
             "people": "talovolci", "culture_label": "Talovolci · Cloud Giants", "subset": "Giant Provisions",
         },
         stage_nodes=comb_stages,
-        marker_nodes=[("Bite_Pos", (0.0, 0.038, 0.046), {"socket": "Bite_Pos"})],
+        marker_nodes=[("Bite_Pos", (0.020, 0.019, 0.042), {"socket": "Bite_Pos"})],
     ))
 
     # 31. Sip_TalovolciHeatherBraggotHorn
@@ -1852,12 +1852,12 @@ def build_giant_props() -> List[Dict[str, Any]]:
         {
             "label": "Bronze-Rimmed Highland Aurochs Drinking Horn of Heather Braggot",
             "hand": "R", "kind": "tool", "grip": "wide",
-            "upright": [0, 1, 0], "point": [0.0, 0.138, 0.012],
+            "upright": [0, 1, 0], "point": [0.038, 0.138, -0.020], "point_l": [0.040, -0.138, -0.041],
             "edible": {"kind": "drink", "mode": "drink", "stages": ["Sip_0", "Sip_1", "Sip_2"]},
             "people": "talovolci", "culture_label": "Talovolci · Cloud Giants", "subset": "Giant Provisions",
         },
         stage_nodes=brag_sips,
-        marker_nodes=[("Sip_Pos", (0.0, 0.138, 0.012), {"socket": "Sip_Pos"})],
+        marker_nodes=[("Sip_Pos", (0.038, 0.138, -0.020), {"socket": "Sip_Pos"})],
     ))
 
     # 32. Bite_VrivolciRilleRoastBoarLoaf
@@ -1880,12 +1880,12 @@ def build_giant_props() -> List[Dict[str, Any]]:
         {
             "label": "Vrivolci Giant Trencher Loaf w/ Rille Roast Boar & Cave Mushrooms",
             "hand": "R", "kind": "tool", "grip": "wide",
-            "point": [0.0, 0.045, 0.056],
+            "point": [0.034, 0.024, 0.050],
             "edible": {"kind": "food", "mode": "eat", "stages": ["Bite_0", "Bite_1", "Bite_2"]},
             "people": "free_giants", "culture_label": "Vrivolci (Free Giants)", "subset": "Giant Provisions",
         },
         stage_nodes=boar_stages,
-        marker_nodes=[("Bite_Pos", (0.0, 0.045, 0.056), {"socket": "Bite_Pos"})],
+        marker_nodes=[("Bite_Pos", (0.034, 0.024, 0.050), {"socket": "Bite_Pos"})],
     ))
 
     # 33. Sip_VrivolciGreenstepMistTeaTankard
@@ -1914,12 +1914,12 @@ def build_giant_props() -> List[Dict[str, Any]]:
         {
             "label": "Tin-Hooped Cork-Oak Giant Tankard of Greenstep Cloud-Mist Herbal Tea",
             "hand": "R", "kind": "tool", "grip": "fist",
-            "upright": [0, 1, 0], "point": [tx, 0.095, 0.0],
+            "upright": [0, 1, 0], "point": [0.074, 0.095, -0.033],
             "edible": {"kind": "drink", "mode": "drink", "stages": ["Sip_0", "Sip_1", "Sip_2"]},
             "people": "free_giants", "culture_label": "Vrivolci (Free Giants)", "subset": "Giant Provisions",
         },
         stage_nodes=mist_sips,
-        marker_nodes=[("Sip_Pos", (tx, 0.095, 0.0), {"socket": "Sip_Pos"})],
+        marker_nodes=[("Sip_Pos", (0.074, 0.095, -0.033), {"socket": "Sip_Pos"})],
     ))
 
     return props
@@ -2078,12 +2078,12 @@ def build_glazier_props() -> List[Dict[str, Any]]:
         {
             "label": "Tungang & Mara Hinged Enamel Miners Bait Tin & Crimped Fungus Pasty",
             "hand": "L", "kind": "tool", "grip": "flat", "upright": [1, 0, 0],
-            "point": [0.036, 0.045, 0.0],
+            "point": [0.040, 0.044, -0.026],
             "edible": {"kind": "food", "mode": "eat", "stages": ["Bite_0", "Bite_1", "Bite_2"]},
             "people": "glaziers", "culture_label": "Laitwal Glaziers", "subset": "Oidong & Xanadu Edible & Drinkable Props",
         },
         stage_nodes=bait_stages,
-        marker_nodes=[("Bite_Pos", (0.036, 0.045, 0.0), {"socket": "Bite_Pos"})],
+        marker_nodes=[("Bite_Pos", (0.040, 0.044, -0.026), {"socket": "Bite_Pos"})],
     ))
 
     # 41. lantern (`L`, `hang: [0, 0, 1]`, `hang_clear: [0.07, 0.05, 0.21]`)
@@ -2280,12 +2280,12 @@ def build_glazier_props() -> List[Dict[str, Any]]:
         {
             "label": "Celadon Dish of Saffron-Glazed Roasted Opal Water-Lotus Root",
             "hand": "R", "kind": "tool", "grip": "wide",
-            "point": [0.0, 0.022, 0.044],
+            "point": [0.012, 0.011, 0.040],
             "edible": {"kind": "food", "mode": "eat", "stages": ["Bite_0", "Bite_1", "Bite_2"]},
             "people": "glaziers", "culture_label": "Laitwal Glaziers", "subset": "Glazier Provisions",
         },
         stage_nodes=lotus_stages,
-        marker_nodes=[("Bite_Pos", (0.0, 0.022, 0.044), {"socket": "Bite_Pos"})],
+        marker_nodes=[("Bite_Pos", (0.012, 0.011, 0.040), {"socket": "Bite_Pos"})],
     ))
 
     # 50. Bite_GlazierDarkAditAlecapPasty
@@ -2307,12 +2307,12 @@ def build_glazier_props() -> List[Dict[str, Any]]:
         {
             "label": "Wax-Wrapped Laitwal Crimped Dark-Adit Alecap Mushroom Pasty",
             "hand": "R", "kind": "tool", "grip": "wide",
-            "point": [0.0, 0.024, 0.044],
+            "point": [0.030, 0.009, 0.038],
             "edible": {"kind": "food", "mode": "eat", "stages": ["Bite_0", "Bite_1", "Bite_2"]},
             "people": "glaziers", "culture_label": "Laitwal Glaziers", "subset": "Glazier Provisions",
         },
         stage_nodes=pasty_stages,
-        marker_nodes=[("Bite_Pos", (0.0, 0.024, 0.044), {"socket": "Bite_Pos"})],
+        marker_nodes=[("Bite_Pos", (0.030, 0.009, 0.038), {"socket": "Bite_Pos"})],
     ))
 
     # 51. Sip_GlazierCeladonOidongTeaCup
@@ -2340,12 +2340,12 @@ def build_glazier_props() -> List[Dict[str, Any]]:
         {
             "label": "Gilt-Rimmed Oidong Crackle-Celadon Tea Bowl on Copper Saucer",
             "hand": "R", "kind": "tool", "grip": "wide",
-            "upright": [0, 1, 0], "point": [0.0, 0.051, 0.046],
+            "upright": [0, 1, 0], "point": [0.037, 0.051, -0.029],
             "edible": {"kind": "drink", "mode": "drink", "stages": ["Sip_0", "Sip_1", "Sip_2"]},
             "people": "glaziers", "culture_label": "Laitwal Glaziers", "subset": "Glazier Provisions",
         },
         stage_nodes=cel_sips,
-        marker_nodes=[("Sip_Pos", (0.0, 0.051, 0.046), {"socket": "Sip_Pos"})],
+        marker_nodes=[("Sip_Pos", (0.037, 0.051, -0.029), {"socket": "Sip_Pos"})],
     ))
 
     return props

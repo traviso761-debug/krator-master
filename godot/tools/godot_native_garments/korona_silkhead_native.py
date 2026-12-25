@@ -1887,7 +1887,7 @@ def build_all_10_props() -> List[Dict[str, Any]]:
         forbid_metal=True,
     ))
 
-    # 8. `kor_roasted_stormpod_cone` (`L`, snout-safe `EAT` w/ `Bite_Pos` `[0.0, 0.268, 0.045]` & `Bite_0..2`, `0.00` metal!)
+    # 8. `kor_roasted_stormpod_cone` (`L`, snout-safe `EAT` w/ `Bite_Pos` `[0.038, 0.259, 0.015]` & `Bite_0..2`, `0.00` metal!)
     m8_base = gnat.NativePropMesh()
     # Long spiral-wrapped `stormpod` & `rainbowfan` leaf husk cone (`y = -0.06 .. +0.20 m` so top seeds sit `+0.27 m` clear of hand!)
     m8_base.add_lathe(
@@ -1932,14 +1932,14 @@ def build_all_10_props() -> List[Dict[str, Any]]:
             "kind": "tool",
             "grip": "wide",
             "upright": [0, 1, 0],
-            "point": [0.0, 0.268, 0.045],
+            "point": [0.038, 0.259, 0.015],
             "edible": {"kind": "food", "mode": "eat", "stages": ["Bite_0", "Bite_1", "Bite_2"]},
             "people": "korona_tribes",
             "culture_label": "Korona Tepui Tribes",
             "subset": "Korona & Silkhead Cluster 3C Props",
         },
         bite_stages=bite_meshes,
-        extra_empty_nodes=[("Bite_Pos", (0.0, 0.268, 0.045), {"snout_safe": True, "clears": ["mod_head_frog", "mod_head_beaked"]})],
+        extra_empty_nodes=[("Bite_Pos", (0.038, 0.259, 0.015), {"snout_safe": True, "clears": ["mod_head_frog", "mod_head_beaked"]})],
         forbid_metal=True,
     ))
 

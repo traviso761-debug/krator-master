@@ -1505,7 +1505,7 @@ def build_all_16_c3_hand_props() -> List[Dict[str, Any]]:
     m7.add_lathe([(-0.016, 0.043), (-0.004, 0.045), (0.010, 0.046)], n_seg=18, offset=(0.036, 0.0, 0.0), mat_slot=1)
     m7.add_lathe([(0.098, 0.028), (0.114, 0.031)], n_seg=18, offset=(0.036, 0.0, 0.0), mat_slot=2)
     mead_extras = [
-        {"name": "Sip_Pos", "parent": 0, "translation": [0.036, 0.118, 0.0]},
+        {"name": "Sip_Pos", "parent": 0, "translation": [0.059, 0.118, -0.018]},
         {"name": "Sip_0", "parent": 0, "translation": [0.036, 0.110, 0.0], "extras": {"stage": 0, "edible": "drink"}, "mesh": _make_disc_meniscus_mesh(0.021, 3)},
         {"name": "Sip_1", "parent": 0, "translation": [0.036, 0.088, 0.0], "extras": {"stage": 1, "edible": "drink"}, "mesh": _make_disc_meniscus_mesh(0.028, 3)},
         {"name": "Sip_2", "parent": 0, "translation": [0.036, 0.058, 0.0], "extras": {"stage": 2, "edible": "drink"}, "mesh": _make_disc_meniscus_mesh(0.036, 3)},
@@ -1519,7 +1519,7 @@ def build_all_16_c3_hand_props() -> List[Dict[str, Any]]:
             {"color": "#e8a024", "metallic": 0.0, "roughness": 0.14},
         ],
         {"label": "Beeswax-Sealed Calabash Gourd of Fermented Combtree Honey-Mead", "hand": "R", "kind": "tool", "grip": "wide",
-         "upright": [0, 1, 0], "point": [0.036, 0.118, 0.0],
+         "upright": [0, 1, 0], "point": [0.059, 0.118, -0.018],
          "edible": {"kind": "drink", "mode": "drink", "stages": ["Sip_0", "Sip_1", "Sip_2"]},
          "people": "beast_riders", "culture_label": "Beast Riders"},
         extra_nodes=mead_extras,
@@ -1533,7 +1533,7 @@ def build_all_16_c3_hand_props() -> List[Dict[str, Any]]:
     b8_1.add_lathe([(0.115, 0.010), (0.138, 0.032, 0.018), (0.165, 0.028, 0.016), (0.178, 0.009)], n_seg=14, mat_slot=2)
     b8_2.add_lathe([(0.055, 0.008), (0.078, 0.030, 0.017), (0.105, 0.026, 0.015), (0.118, 0.008)], n_seg=14, mat_slot=1)
     fish_extras = [
-        {"name": "Bite_Pos", "parent": 0, "translation": [0.0, 0.215, 0.0]},
+        {"name": "Bite_Pos", "parent": 0, "translation": [0.015, 0.236, 0.0]},
         {"name": "Bite_0", "parent": 0, "extras": {"stage": 0, "edible": "food"}, "mesh": b8_0},
         {"name": "Bite_1", "parent": 0, "extras": {"stage": 1, "edible": "food"}, "mesh": b8_1},
         {"name": "Bite_2", "parent": 0, "extras": {"stage": 2, "edible": "food"}, "mesh": b8_2},
@@ -1546,7 +1546,7 @@ def build_all_16_c3_hand_props() -> List[Dict[str, Any]]:
             {"color": "#b8321e", "metallic": 0.0, "roughness": 0.34},
         ],
         {"label": "Ridertown Hickory-Smoked Gar-Fish & Jungle-Pepper Skewer", "hand": "R", "kind": "tool", "grip": "fist",
-         "point": [0.0, 0.215, 0.0], "edible": {"kind": "food", "mode": "eat", "stages": ["Bite_0", "Bite_1", "Bite_2"]},
+         "point": [0.015, 0.236, 0.0], "edible": {"kind": "food", "mode": "eat", "stages": ["Bite_0", "Bite_1", "Bite_2"]},
          "people": "beast_riders", "culture_label": "Beast Riders"},
         extra_nodes=fish_extras,
     ))
@@ -1633,7 +1633,7 @@ def build_all_16_c3_hand_props() -> List[Dict[str, Any]]:
         _swept_tube(m12, [[0.034, 0.025, sgn_z * 0.066], [0.034, 0.045, sgn_z * 0.082], [0.034, 0.065, sgn_z * 0.052]],
                     [(0.006, 0.006)] * 3, mat_slot=2, n_seg=8)
     tus_extras = [
-        {"name": "Sip_Pos", "parent": 0, "translation": [0.034, 0.122, 0.0]},
+        {"name": "Sip_Pos", "parent": 0, "translation": [0.061, 0.118, -0.021]},
         {"name": "Sip_0", "parent": 0, "translation": [0.034, 0.114, 0.0], "extras": {"stage": 0, "edible": "drink"}, "mesh": _make_disc_meniscus_mesh(0.025, 3)},
         {"name": "Sip_1", "parent": 0, "translation": [0.034, 0.090, 0.0], "extras": {"stage": 1, "edible": "drink"}, "mesh": _make_disc_meniscus_mesh(0.028, 3)},
         {"name": "Sip_2", "parent": 0, "translation": [0.034, 0.055, 0.0], "extras": {"stage": 2, "edible": "drink"}, "mesh": _make_disc_meniscus_mesh(0.042, 3)},
@@ -1647,7 +1647,7 @@ def build_all_16_c3_hand_props() -> List[Dict[str, Any]]:
             {"color": "#2d6e78", "metallic": 0.0, "roughness": 0.10},
         ],
         {"label": "Pinyon-Pitch Waterproofed Coiled Canyon-Willow Tus Water-Jug", "hand": "R", "kind": "tool", "grip": "wide",
-         "upright": [0, 1, 0], "point": [0.034, 0.122, 0.0],
+         "upright": [0, 1, 0], "point": [0.061, 0.118, -0.021],
          "edible": {"kind": "drink", "mode": "drink", "stages": ["Sip_0", "Sip_1", "Sip_2"]},
          "people": "painted_men", "culture_label": "Painted Men"},
         extra_nodes=tus_extras,
@@ -1731,7 +1731,7 @@ def build_all_16_c3_hand_props() -> List[Dict[str, Any]]:
     b16_1.add_lathe([(0.114, 0.008), (0.136, 0.028), (0.160, 0.024), (0.174, 0.007)], n_seg=14, mat_slot=2)
     b16_2.add_lathe([(0.058, 0.007), (0.080, 0.027), (0.104, 0.023), (0.116, 0.007)], n_seg=14, mat_slot=1)
     camas_extras = [
-        {"name": "Bite_Pos", "parent": 0, "translation": [0.0, 0.208, 0.0]},
+        {"name": "Bite_Pos", "parent": 0, "translation": [0.024, 0.204, 0.0]},
         {"name": "Bite_0", "parent": 0, "extras": {"stage": 0, "edible": "food"}, "mesh": b16_0},
         {"name": "Bite_1", "parent": 0, "extras": {"stage": 1, "edible": "food"}, "mesh": b16_1},
         {"name": "Bite_2", "parent": 0, "extras": {"stage": 2, "edible": "food"}, "mesh": b16_2},
@@ -1744,7 +1744,7 @@ def build_all_16_c3_hand_props() -> List[Dict[str, Any]]:
             {"color": "#94562a", "metallic": 0.0, "roughness": 0.40},
         ],
         {"label": "Earth-Oven Caramelized Camas-Bulb & Pronghorn Skewer", "hand": "R", "kind": "tool", "grip": "fist",
-         "point": [0.0, 0.208, 0.0], "edible": {"kind": "food", "mode": "eat", "stages": ["Bite_0", "Bite_1", "Bite_2"]},
+         "point": [0.024, 0.204, 0.0], "edible": {"kind": "food", "mode": "eat", "stages": ["Bite_0", "Bite_1", "Bite_2"]},
          "people": "painted_men", "culture_label": "Painted Men"},
         extra_nodes=camas_extras,
     ))

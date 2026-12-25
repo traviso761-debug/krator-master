@@ -469,6 +469,14 @@ area you are about to change.
   the face (head-joint frame, turned with the head) by the arm's two-bone solve, the hand keeping its turn. Weight it
   by time spans, not by how near the clip brings the hand: Bow shot's draw is 20 cm above the head, and the reach to the
   quiver passes the face. Hold the weight to the loose and ease out after it, or the hand drifts off before the shot.
+- **A goblet's rim at the eyes, a skewer's first piece by the ear (2026-12-25)** → the clip's `face.point` is the plain
+  cup's, 6 cm up the handle. A prop of another size brings its own `point` (`props.json`) to the lips. The points had been
+  written by eye and nothing read them: 58 of 60 vessels had theirs inside the open mouth or on the rim's far side, and 14
+  of 63 foods off their first bite. Measure a number on the model before the first code that reads it, and keep a check
+  that does (`godot/tests/character/sip_contact_test.gd`).
+- **Godot 4.7.2's `TriangleMesh` queries pass over small triangles without an error** (an epsilon on the area):
+  `intersect_ray` under 5 mm2, `intersect_segment` under 5 mm2 divided by its length in metres (250 mm2 for a 2 cm one).
+  A cup's rim is made of those: ask a copy of the mesh at 1000 times its size.
 - **A symmetric prop's "upright" chosen one way only flipped it 140 degrees** (the bow held top limb down) → take the
   nearer of either end up.
 - **A keep-out pass that starts afresh each frame flips sides**: Block 2's sword, pushed out of the head by turning the

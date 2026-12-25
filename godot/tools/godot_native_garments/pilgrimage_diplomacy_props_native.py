@@ -2178,14 +2178,14 @@ def build_all_34_props() -> List[Dict[str, Any]]:
             "kind": "tool",
             "grip": "wide",
             "upright": [0, 1, 0],
-            "point": [bx_off, 0.040, 0.026],
+            "point": [0.025, 0.036, 0.035],
             "edible": {"kind": "food", "mode": "eat", "stages": ["Bite_0", "Bite_1", "Bite_2"]},
             "people": "xanadu",
             "culture_label": "Xanadu & Highrift Pilgrim Ration",
             "subset": "Pilgrimage & Diplomacy",
         },
         stage_nodes=tsampa_stages,
-        marker_nodes=[("Bite_Pos", (bx_off, 0.040, 0.026), {"socket": "Bite_Pos"})],
+        marker_nodes=[("Bite_Pos", (0.025, 0.036, 0.035), {"socket": "Bite_Pos"})],
     ))
 
     # 31. Bite_PilgrimSaffronPrasadSweet — Lotus-leaf tray w/ 3 saffron-pistachio prasad temple sweets
@@ -2225,14 +2225,14 @@ def build_all_34_props() -> List[Dict[str, Any]]:
             "kind": "tool",
             "grip": "wide",
             "upright": [0, 1, 0],
-            "point": [px_off, 0.032, 0.028],
+            "point": [0.024, 0.030, 0.035],
             "edible": {"kind": "food", "mode": "eat", "stages": ["Bite_0", "Bite_1", "Bite_2"]},
             "people": "jimjam",
             "culture_label": "Shrine & Festival Offering",
             "subset": "Pilgrimage & Diplomacy",
         },
         stage_nodes=prasad_stages,
-        marker_nodes=[("Bite_Pos", (px_off, 0.032, 0.028), {"socket": "Bite_Pos"})],
+        marker_nodes=[("Bite_Pos", (0.024, 0.030, 0.035), {"socket": "Bite_Pos"})],
     ))
 
     # 32. Bite_JimjamDoubleDarkFastingCake — Banana-leaf wrapped sesame-and-jaggery eclipse fasting cake
@@ -2268,14 +2268,14 @@ def build_all_34_props() -> List[Dict[str, Any]]:
             "hand": "R",
             "kind": "tool",
             "grip": "wide",
-            "point": [0.0, 0.028, 0.038],
+            "point": [0.032, 0.014, 0.040],
             "edible": {"kind": "food", "mode": "eat", "stages": ["Bite_0", "Bite_1", "Bite_2"]},
             "people": "jimjam",
             "culture_label": "Jimjam Double-Dark Vigil",
             "subset": "Pilgrimage & Diplomacy",
         },
         stage_nodes=eclipse_stages,
-        marker_nodes=[("Bite_Pos", (0.0, 0.028, 0.038), {"socket": "Bite_Pos"})],
+        marker_nodes=[("Bite_Pos", (0.032, 0.014, 0.040), {"socket": "Bite_Pos"})],
     ))
 
     # 33. Sip_AlphGhatHoneyMilkCup — Carved alabaster ghat libation cup filled w/ spiced honey-milk
@@ -2319,14 +2319,14 @@ def build_all_34_props() -> List[Dict[str, Any]]:
             "kind": "tool",
             "grip": "wide",
             "upright": [0, 1, 0],
-            "point": [cx_cup, 0.072, 0.044],
+            "point": [0.058, 0.072, -0.031],
             "edible": {"kind": "drink", "mode": "drink", "stages": ["Sip_0", "Sip_1", "Sip_2"]},
             "people": "xanadu",
             "culture_label": "Qiblai Alph-Ghat Libation",
             "subset": "Pilgrimage & Diplomacy",
         },
         stage_nodes=milk_stages,
-        marker_nodes=[("Sip_Pos", (cx_cup, 0.072, 0.044), {"socket": "Sip_Pos"})],
+        marker_nodes=[("Sip_Pos", (0.058, 0.072, -0.031), {"socket": "Sip_Pos"})],
     ))
 
     # 34. Bite_FestivalSesameFlatbread — Stamped ring-shaped truce-festival sesame flatbread
@@ -2368,14 +2368,14 @@ def build_all_34_props() -> List[Dict[str, Any]]:
             "hand": "R",
             "kind": "tool",
             "grip": "wide",
-            "point": [0.010, 0.095, 0.072],
+            "point": [0.015, 0.069, 0.105],
             "edible": {"kind": "food", "mode": "eat", "stages": ["Bite_0", "Bite_1", "Bite_2"]},
             "people": "northern_pass_caravaneers",
             "culture_label": "Skywatch Moot & Truce Festival",
             "subset": "Pilgrimage & Diplomacy",
         },
         stage_nodes=bread_stages,
-        marker_nodes=[("Bite_Pos", (0.010, 0.095, 0.072), {"socket": "Bite_Pos"})],
+        marker_nodes=[("Bite_Pos", (0.015, 0.069, 0.105), {"socket": "Bite_Pos"})],
     ))
 
     return props
