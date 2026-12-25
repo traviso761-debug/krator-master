@@ -34,7 +34,7 @@ var _ways := PackedVector3Array()        # ... joint by joint,
 var _turns: Array[Quaternion] = []
 var _feet := []                          # ... of each foot [its way, its turn],
 var _knees := []                         # ... each knee as it lay (_bend) and the angle it is at round its leg's line,
-var _elbows := []                        # ... each elbow as it was in the last step (_bend) and how far it is off the pose's,
+var _elbows := []                        # ... each elbow as it was in the last step (_bend), how far it is off the pose's, and where it was from its shoulder,
 var _under := PackedFloat32Array()       # ... and how much higher than it lay each hand should have been
 
 
@@ -135,7 +135,7 @@ func _from_there(fig: KCharFigure) -> void:
 		_feet.append([lay.origin - g.origin, (lay.basis.get_rotation_quaternion() * g.basis.get_rotation_quaternion().inverse()).normalized()])
 		_knees.append(_bend_of(sk, leg) + [NAN])
 	for arm: Array in ARMS:
-		_elbows.append(_bend_of(sk, arm) + [0.0])
+		_elbows.append(_bend_of(sk, arm) + [0.0, (_on[sk.find_bone(arm[1])] as Transform3D).origin - (_on[sk.find_bone(arm[0])] as Transform3D).origin])
 		_under.append(maxf(_in_ground(fig, (_on[sk.find_bone(arm[2])] as Transform3D).origin), 0.0))
 
 
@@ -193,21 +193,26 @@ func _elbow(fig: KCharFigure, i: int, stays: float) -> void:
 	var g := fig._gp(hand)
 	# (an arm folded, or its hand lifted to where the elbow is, bends to one side now and to the other in the next step:
 	# such a turn is taken over what is left of the way)
-	var now := _bend(fig._gp(top).origin, fig._gp(sk.find_bone(ARMS[i][1])).origin, g.origin)
+	var root := fig._gp(top).origin
+	var at := fig._gp(sk.find_bone(ARMS[i][1])).origin - root
+	var now := _bend(root, root + at, g.origin)
 	var ax: Vector3 = now[0]
 	var by: Vector3 = now[1]
 	if by.length_squared() < 1e-8:
 		return
 	var elbow: Array = _elbows[i]
-	var off := by.signed_angle_to(Quaternion(elbow[0], ax) * (elbow[1] as Vector3), ax)
-	if absf(off) > FLIP:
-		off = wrapf(float(elbow[2]) + off, -PI, PI)
-		if absf(off) > 2.0 and by.rotated(ax, 0.5 * off).y < 0.0:
-			off -= signf(off) * TAU
-	else:
-		off = elbow[2]
+	var off: float = elbow[2]
+	var turn := by.signed_angle_to(Quaternion(elbow[0], ax) * (elbow[1] as Vector3), ax)
+	if absf(turn) > FLIP:
+		turn = wrapf(off + turn, -PI, PI)
+		# (a hand that passes by its shoulder swings the line round, by 60 degrees in a step, and the elbow stays: taken for such a turn, that
+		# threw it by up to 44 cm. So only where the elbow moves less for it)
+		if at.rotated(ax, turn).distance_to(elbow[3]) < at.rotated(ax, off).distance_to(elbow[3]):
+			off = turn
+			if absf(off) > 2.0 and by.rotated(ax, 0.5 * off).y < 0.0:
+				off -= signf(off) * TAU
 	off *= stays
-	_elbows[i] = [ax, by, off]
+	_elbows[i] = [ax, by, off, at.rotated(ax, off)]
 	if absf(off) > 1e-3:
 		fig._turn(top, Quaternion(ax, off))
 		sk.set_bone_pose_rotation(hand, (fig._gp(sk.get_bone_parent(hand)).basis.get_rotation_quaternion().inverse() * g.basis.get_rotation_quaternion()).normalized())

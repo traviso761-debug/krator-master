@@ -21,7 +21,10 @@ extends SceneTree
 ## (KRagdoll), the clip as it is and cut short by a guard as a fight has it: the left hand leans on the ground as the clip has
 ## it do, then comes onto the haft; neither hand nor elbow jumps, the hand does not spin or go into the ground, and it holds on
 ## in the end. (Put on the haft from the first step on, it went as far as 80 cm in that, turned half way round.) The limits
-## are what the same get-ups keep to with nothing in the hands.
+## are what the same get-ups keep to with nothing in the hands. And with either arm folded on itself as it lay, a dozen ways:
+## neither elbow jumps. (The hand comes out past the shoulder, close by, and the line between the two swings round by 60 degrees
+## in a step; the elbow, put back for a turn it had not made, went as far as 52 cm. In an arm folded less it does make one, and
+## is put back still.)
 ## Falls, blows, walks and work with what they are done with: neither the left hand, nor its forearm, nor an elbow spins round
 ## its own line in a step, beyond what the swing of the haft or the arm takes it along, and all are where the pose has them
 ## when it is over. (Each did, by as much as half a turn, wherever the clip's arm says nothing of that way: 169 degrees in a
@@ -50,6 +53,8 @@ const WAYS := ["knock_down", "cmu_fall_face_cut", 0.0, 4.25]  # to the ground: f
 const LAIN := 90                 # steps it lies there after a fall
 const UP := 110                  # steps looked at from when it gets up, the clip's ninety and some of the idle
 const CUT := 39                  # the step a fight goes on in: 0.65 s (KCombatBrain._getup_duration)
+const FOLDED := [["knock_down", 165.0, ["Left", "Right"], 12], ["cmu_fall_face_cut", 165.0, ["Left", "Right"], 12],  # as one lies there after
+	["knock_down", 150.0, ["Left"], 24]]  # which fall a forearm is turned back on its upper arm, by how many degrees, whose, and how many ways
 const FIRST := 0.03              # metres a hand or an elbow may go before the get-up begins and in its first step,
 const RISE := 0.2                # and in any step after (the body goes from lying to standing)
 const TURN := 30.0               # degrees the left hand may turn in one step of it
@@ -97,6 +102,7 @@ func _process(_dt: float) -> bool:
 				_idle(fig, "%s: the idle with %s, %s" % [body, _a(tool), _how(full)], tool, full)
 			for tool: String in ["mace", "sword", "spear"]:
 				_up(fig, "%s: up from the ground with %s, %s" % [body, _a(tool), _how(full)], tool, full)
+			_folded(fig, "%s: up from the ground, an arm folded on itself, %s" % [body, _how(full)], full)
 			_parry(fig, "%s: parry_2h with a sword, %s" % [body, _how(full)], full)
 			for c: Array in SPUN:
 				_spin(fig, "%s: %s with %s, %s" % [body, c[0], _a(c[1]), _how(full)], c[0], c[1], full)
@@ -319,6 +325,41 @@ func _down(fig: KCharFigure, way: Variant, full: bool) -> Array:
 		_one_step(fig, full)
 		at.append(_look(fig))
 	return at
+
+
+## Up from where a fall ends, laid there at once, with the forearm of one arm turned back on the upper arm: round one line
+## square to that after another, all the way round
+func _folded(fig: KCharFigure, name: String, full: bool) -> void:
+	var sk := fig.skeleton
+	var most := [0.0, ""]
+	for c: Array in FOLDED:
+		for side: String in c[2]:
+			var fore := sk.find_bone(side + "ForeArm")
+			var rest := sk.get_bone_rest(fore)
+			var up := rest.origin.normalized()
+			var on := rest.basis.get_rotation_quaternion()
+			var straight := Quaternion(on * sk.get_bone_rest(sk.find_bone(side + "Hand")).origin.normalized(), up) * on
+			for i in int(c[3]):
+				fig.hold({"R": "mace", "both": true})
+				fig.play(c[0])
+				fig.stay_at_end()
+				_one_step(fig, full)
+				var hinge := Quaternion(Vector3.UP, up) * Vector3.RIGHT.rotated(Vector3.UP, TAU * i / float(c[3]))
+				sk.set_bone_pose_rotation(fore, (Quaternion(hinge, deg_to_rad(c[1])) * straight).normalized())
+				var was := _look(fig)
+				fig.looping = "idle"
+				fig.play("ual_get_up")
+				for k in ceili(KCharFigure.KCharRise.UP_S / DT) + 1:
+					_one_step(fig, full)
+					var now := _look(fig)
+					for j: String in ["elbow_L", "elbow_R"]:
+						var by: float = (now[j] as Vector3).distance_to(was[j])
+						if by > most[0]:
+							most = [by, "%s, its %s one by %.0f degrees, way %d, step %d" % [c[0], side.to_lower(), c[1], i, k + 1]]
+					was = now
+				fig.position = Vector3.ZERO
+				fig.rotation = Vector3.ZERO
+	ok("%s: no elbow jumps" % name, most[0] > 0.0 and most[0] <= RISE, "%.1f cm in a step at most (%s)" % [most[0] * 100.0, most[1]])
 
 
 func _spin(fig: KCharFigure, name: String, clip: String, tool: String, full: bool) -> void:
