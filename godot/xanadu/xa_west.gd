@@ -161,6 +161,27 @@ static func name_at(sx: float, sz: float) -> String:
 	return str(_names[c]) if c < _names.size() else ""
 
 
+## the regions' codes as they are, a byte a cell, over box() (the Rift's plants by night, xa_rift_glow.gd)
+static func codes_texture() -> ImageTexture:
+	return ImageTexture.create_from_image(Image.create_from_data(_nx, _nz, false, Image.FORMAT_R8, _codes)) if _ok else null
+
+
+## whether a cell of any of these regions lies in a box of the sphere's frame
+static func any_in(r: Rect2, codes: Array) -> bool:
+	if not _ok:
+		return false
+	var a := maxi(int(floor((r.position.x - _x0) / _cell)), 0)
+	var b := mini(int(floor((r.end.x - _x0) / _cell)), _nx - 1)
+	if a > b:
+		return false
+	for j in range(maxi(int(floor((r.position.y - _z0) / _cell)), 0), mini(int(floor((r.end.y - _z0) / _cell)), _nz - 1) + 1):
+		var row := _codes.slice(j * _nx + a, j * _nx + b + 1)
+		for c: int in codes:
+			if row.has(c):
+				return true
+	return false
+
+
 ## a point within `reach` of any region's cell (the flowers' ring: is there anything to lay here)
 static func near(sx: float, sz: float, reach: float) -> bool:
 	if not _ok:

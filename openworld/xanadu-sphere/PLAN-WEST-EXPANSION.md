@@ -62,6 +62,20 @@ differs. How the terrain is made, for another session: `handoffs/HANDOFF-TERRAIN
 - **Flora zones**: the Rift's open country grows the Rift's own trees and undergrowth, lent by its stations
   (`xa_west_sites.gd` `rift_library`, `xa_flora.gd` `lend_rift`, called after the flora layer's `setup`): 143 prototypes of
   13 species. The border wavers by 200 m by design. The other four regions still take `xa_flora.gd`'s zones by climate.
+- **The Rift by night, from afar** (2026-12-25; `godot/xanadu/xa_rift_glow.gd`, `godot/shaders/rift_glow.gdshader`; the owner: "the rift flora is
+  bioluminescent, so we may want some distant bioluminescent LOD at night"). The plants light themselves, but none is drawn past 1.5 km, and the woods
+  painted on the ground beyond were black. Now **each far light is a tree of the plants' own lattice**: the shader throws the placer's dice again
+  (which 12 m cell bears a tree, where in it, of which kind, how large) and lights it there, unless it is drawn already. The light one walks up to
+  becomes that tree. The hot floor's gills are blue-green (204 km2), the cool heights' lanterns amber (70 km2). How bright each kind is, and
+  from which side, was measured on its own meshes.
+  - It is an additive overlay on the Rift's own pieces of ground, there from dusk to dawn only: by day nothing is drawn or set. At night it costs those
+    pieces about a tenth of what the ground itself does (3,200 cycles a pixel to 29,600 by a card compiler's count; not yet timed on a card).
+  - It turns the plants' own light up at night wherever one is; only the stations did that, near themselves. The lantern tree has its pods in the coarse
+    mesh too, or it went dark 260 m off.
+  - From some 300 m off the glowing linings of the hood palm and the lacecap lay on top of their caps, by day too: every mesh is simplified by itself.
+    `rf_alien_flora.gd` thins a cap and its lining by the same rows and columns now, so the light stays under the cap.
+  - `--no-rift-glow`: all of it as it was. `tests/xanadu_terrain_look.gd --states=dark,laid --hour=23` shoots both in one run.
+  - **Keep in step**: the dice are `xa_flora.gd`'s (`_compute`, `_tree_species`, `_west_tree`). `xanadu_rift_glow_test.gd` compares them tree by tree.
 
 ## 3. What of the biome pages runs here (godot/CLAUDE.md rule 8)
 
@@ -270,6 +284,7 @@ ground" is metres in the drawn frame. Stations are built by this session; every 
 
     python openworld/xanadu-sphere/tools/bake_west_expansion.py --check
     python tools/harness.py lock --desc "<who>: west test" --lane auto --stall 60 -- <godot> --headless --path godot --script res://tests/xanadu_west_test.gd -- --drawn --no-grass --start=-22243,-6921
+    python tools/harness.py lock --desc "<who>: the Rift's glow" --lane auto --stall 60 -- <godot> --path godot --resolution 320x180 --script res://tests/xanadu_rift_glow_test.gd
     python openworld/xanadu-sphere/tools/west_shot_jobs.py <out dir>
     python tools/harness.py lock --priority --desc "<who>: west shots" --lane rtx -- <godot> --path godot res://xanadu_open.tscn -- --drawn --start=-22243,-6921 --shot-batch=<out dir>/jobs.json
 

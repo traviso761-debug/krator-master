@@ -6,6 +6,7 @@ extends SceneTree
 ## --views=a,b     only these: names of VIEWS, PLACES or BORDERS, or places, borders, all (VIEWS otherwise)
 ## --at=<name>:<x>,<z>,<up>,<x>,<z>,<up>[,<fov>]   another view: the eye, then what it looks at (the sphere's frame, metres over the ground)
 ## --states=off,on,biomes,slots,dished   which grounds: as it is, by the rules, and the rules' own maps (bs_debug)
+## --states=dark,laid   the Rift by night without its plants' light (xanadu/xa_rift_glow.gd) and with it, in one run (--hour=23)
 ## --states=laid   the scene as it lays itself, nothing swapped: with --soils the biomes' ground, the near ground at the walker's feet
 ##                 (krator/near_ground.gd) and the plants by the rules; without it the world as it is
 ## --frames=<n>    frames drawn before a picture is kept (6)     --hour=<h> (8.6)
@@ -61,6 +62,7 @@ var basin := false
 var region: RefCounted
 var out_dir := ""
 var views: Array[Array] = []
+const LAID := ["laid", "dark"]
 var states: Array[String] = ["off", "on"]
 var frames := 6
 var hour := 8.6
@@ -114,7 +116,7 @@ func _run() -> void:
 	scene.set("walk_mode", false)
 	if scene.get("host") != null:
 		(scene.get("host") as Object).call("set_chrome", false)
-	if states != (["laid"] as Array[String]):
+	if states.any(func(s: String) -> bool: return not LAID.has(s)):
 		shader_off = load("res://esper/es_ground.gdshader")
 		mat.shader = shader_off
 		print("soils ", BiomeSoils.switch_on(mat, region.get("off"), states.any(func(s: String) -> bool: return DEBUG.has(s))))
@@ -123,6 +125,9 @@ func _run() -> void:
 		await _view(v)
 	print("done: ", out_dir)
 	quit(0)
+
+
+var _kept_glow: RefCounted = null
 
 
 func _view(v: Array) -> void:
@@ -153,7 +158,9 @@ func _view(v: Array) -> void:
 			en.ambient_light_sky_contribution, en.tonemap_exposure, en.adjustment_contrast, en.adjustment_saturation, en.adjustment_brightness])
 	await _life(Vector2(e.x, e.y))
 	for s in states:
-		if s != "laid":
+		if LAID.has(s):
+			_rift_light(s != "dark")
+		else:
 			_ground(s)
 		for i in 3:
 			await process_frame
@@ -208,6 +215,21 @@ func _near_and_meadow() -> void:
 	root.disable_3d = false
 	if near != null or sward != null:
 		print("  near ground %s, meadow %s, after %.1f s" % [near.get("reach") if near != null else "none", sward.get("stats") if sward != null else "none", (Time.get_ticks_msec() - t0) / 1000.0])
+
+
+## the Rift's plants' light as the scene has it, or as with --no-rift-glow: none afar, and the plants at the eye as by day
+func _rift_light(lit: bool) -> void:
+	if not lit and scene.get("rift_glow") != null:
+		_kept_glow = scene.get("rift_glow")
+		_kept_glow.call("clear")
+		for k: String in ["gill", "lantern"]:
+			if _kept_glow.get(k) != null:
+				(_kept_glow.get(k) as StandardMaterial3D).emission_energy_multiplier = (_kept_glow.get(k.to_upper()) as Vector2).x
+		scene.set("rift_glow", null)
+	elif lit and _kept_glow != null:
+		_kept_glow.set("k", -1.0)
+		scene.set("rift_glow", _kept_glow)
+		_kept_glow = null
 
 
 ## the ground drawn one way or the other: its shader swapped, and the near and far builds made again from it

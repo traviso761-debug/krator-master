@@ -93,6 +93,9 @@ const HIGHLAND_CELLS := [
 # 1. LOW-LEVEL 3D GEOMETRY & ORGANIC SURFACE BUILDERS
 # ==============================================================================
 
+static var _as_was := OS.get_cmdline_user_args().has("--no-rift-glow")      # the caps and the coarse lantern tree as before 2026-12-25 too
+
+
 static func _new_buf() -> Dictionary:
 	return {
 		"v": PackedVector3Array(),
@@ -101,6 +104,7 @@ static func _new_buf() -> Dictionary:
 		"uv2": PackedVector2Array(),
 		"c": PackedColorArray(),
 		"idx": PackedInt32Array(),
+		"caps": [],            # the parasol caps' grids in it: [their first index, past their last, first vertex, columns, rows] (_thin_caps)
 	}
 
 
@@ -128,7 +132,50 @@ static func _commit_mesh(B: Dictionary, use_uv2: bool) -> ArrayMesh:
 	arr[Mesh.ARRAY_INDEX] = B["idx"]
 	var m := ArrayMesh.new()
 	m.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arr)
-	return KratorCook.cook_mesh(m)
+	var out := KratorCook.cook_mesh(m)
+	if _as_was or (B.get("caps", []) as Array).is_empty():
+		return out
+	var capped := ArrayMesh.new()
+	capped.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arr, [], _thin_caps(B))
+	capped.shadow_mesh = out.shadow_mesh
+	return capped
+
+
+## A CAP AND ITS LINING THIN OUT ALIKE (2026-12-25). The cook thins every mesh by itself, and from some 300 m off a glowing lining came out on
+## top of its cap: seen from above at 575 m, a hood palm showed 37 times the light its full mesh does. The two are grids of the same rows and
+## columns, so both keep every second one of them, and the lining stays under the cap from any distance. Returns the mesh's one coarse level,
+## by how far the points left out stand off it (m)
+static func _thin_caps(B: Dictionary) -> Dictionary:
+	var V: PackedVector3Array = B["v"]
+	var idx: PackedInt32Array = B["idx"]
+	var thin := {"v": V, "idx": PackedInt32Array()}
+	var kept: PackedInt32Array = thin["idx"]         # (the same array, not a copy: a cast would make one)
+	var off := 0.0
+	var at := 0
+	for c_v: Variant in (B["caps"] as Array):
+		var c: Array = c_v
+		kept.append_array(idx.slice(at, int(c[0])))
+		at = int(c[1])
+		var nu := int(c[3])
+		var rows: Array[int] = [0]                       # the top, and from the rim up every second row
+		for j in range(int(c[4]) % 2, int(c[4]) + 1, 2):
+			if j > 0:
+				rows.append(j)
+		var n_of := func(i: int) -> Vector3: return (B["n"] as PackedVector3Array)[i]
+		for r in range(rows.size() - 1):
+			var a := int(c[2]) + rows[r] * (nu + 1)
+			var b := int(c[2]) + rows[r + 1] * (nu + 1)
+			for i in range(0, nu, 2):
+				var w := mini(2, nu - i)                 # (one column at the end of an odd count)
+				var n: Vector3 = ((n_of.call(a + i) as Vector3) + (n_of.call(b + i + w) as Vector3)).normalized()
+				_tri(thin, a + i, a + i + w, b + i + w, n)
+				_tri(thin, a + i, b + i + w, b + i, n)
+				if w == 2:
+					off = maxf(off, V[b + i + 1].distance_to((V[b + i] + V[b + i + 2]) * 0.5))
+				if rows[r + 1] - rows[r] == 2:
+					off = maxf(off, V[a + i + nu + 1].distance_to((V[a + i] + V[b + i]) * 0.5))
+	kept.append_array(idx.slice(at))
+	return {off: kept}
 
 
 static func _pack_parts(pairs: Array) -> Array:
@@ -311,6 +358,7 @@ static func _add_parasol_cap(B_top: Dictionary, B_gill: Dictionary, ctr: Vector3
 			var n_avg := (N[i00] + N[i10] + N[i11] + N[i01]).normalized()
 			_tri(B_top, i00, i10, i11, n_avg)
 			_tri(B_top, i00, i11, i01, n_avg)
+	(B_top["caps"] as Array).append([(B_top["idx"] as PackedInt32Array).size() - nu * nr * 6, (B_top["idx"] as PackedInt32Array).size(), base, nu, nr])
 
 	# 2. Underside bioluminescent / sheltered radial gill lattice
 	var Vg: PackedVector3Array = B_gill["v"]
@@ -348,6 +396,7 @@ static func _add_parasol_cap(B_top: Dictionary, B_gill: Dictionary, ctr: Vector3
 			var n_avg := (Ng[i00] + Ng[i10] + Ng[i11] + Ng[i01]).normalized()
 			_tri(B_gill, i00, i10, i11, n_avg)
 			_tri(B_gill, i00, i11, i01, n_avg)
+	(B_gill["caps"] as Array).append([(B_gill["idx"] as PackedInt32Array).size() - nu * nr * 6, (B_gill["idx"] as PackedInt32Array).size(), gbase, nu, nr])
 
 
 ## Curved 2-segment arched card for fronds, fractal fins, hanging fog-threads, spore veils, and aroid blades.
@@ -1047,6 +1096,13 @@ static func _build_cloud_beard_lantern(variant: int, is_hero: bool, stage_idx: i
 					var pp := p_mid.lerp(p_end, 0.45 + 0.4 * float(pk)) - Vector3(0.0, pod_r * 1.8, 0.0)
 					_add_ellipsoid(B_pods, pp, Vector3(pod_r, pod_r * 1.45, pod_r),
 						pod_col1, pod_col0, 8, 6, 0.35, float(bi + pk), 6, 0.14)
+			elif not _as_was and (bi % 2 == 0 or variant == 1):
+				# the same pods in the mid mesh, coarse: they are the tree's light, and it stood dark past the hero mesh's reach
+				var pod_r1 := clampf(H * 0.026, 0.12, 0.34)
+				for pk1 in 2:
+					_add_ellipsoid(B_pods, p_mid.lerp(p_end, 0.45 + 0.4 * float(pk1)) - Vector3(0.0, pod_r1 * 1.8, 0.0), Vector3(pod_r1, pod_r1 * 1.45, pod_r1),
+						Color(1.0, 0.90, 0.52) if variant == 0 else Color(1.0, 0.68, 0.36), Color(0.98, 0.76, 0.24) if variant == 0 else Color(0.96, 0.42, 0.28),
+						5, 3, 0.35, float(bi + pk1), 0, 0.0)
 
 	return {
 		"species": "cloud_beard_lantern",

@@ -227,7 +227,7 @@ python openworld/xanadu-sphere/tools/bake_natural_land.py --undo     # the land 
 it off before it starts and runs it again when it is done. The land as the bakes left it is kept, and the game still draws it:
 `--drawn-dir=res://data/xanadu-drawn-natural/before/`.
 
-- **Nothing that stands has moved.** The game writes down what stands (`godot/tools/xanadu_stands.gd`, into `stands.json`: 236 boxes, 230 discs and
+- **Nothing that stands has moved.** The game writes down what stands (`godot/tools/xanadu_stands.gd`, into `stands.json`: 236 boxes, 232 discs and
   the trail). The ground there and 48 m round it keeps its heights to the last step and its climate; over the next 900 m it goes over into the new
   land. That holds 2% of the land. A town that lays its own ground is held as far as it lays it, its easing strip with it. The twenty lake towns
   bring theirs as files (`godot/data/xanadu-lake/ground/`, Git LFS): where those are pointers the game skips them without a word, and a list written

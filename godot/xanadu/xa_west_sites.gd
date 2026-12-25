@@ -306,7 +306,7 @@ func rift_library() -> Dictionary:
 	var look: Variant = _first.get(BUILDERS["rift"])
 	if look == null or not ("_flora_protos" in look) or (look.get("_flora_protos") as Dictionary).is_empty():
 		return {}
-	return {"protos": look.get("_flora_protos"), "by_species": look.get("_flora_by_species")}
+	return {"protos": look.get("_flora_protos"), "by_species": look.get("_flora_by_species"), "mats": look.get("_flora_mats")}
 
 
 ## the builder's shared assets from its first look (the flora prototypes, the texture cache), where the builder keeps them

@@ -22,6 +22,7 @@ const SiteGate := preload("res://xanadu/xa_site_gate.gd")
 const XaRegion := preload("res://krator/xa_region_ground.gd")
 const BiomeSoils := preload("res://krator/biome_soils.gd")
 const NearGround := preload("res://krator/near_ground.gd")
+const XaRiftGlow := preload("res://xanadu/xa_rift_glow.gd")
 const BiomeLie := preload("res://krator/biome_lie.gd")
 const KBuildCacheEnv := preload("res://krator/kbuild_cache.gd")
 const XaLook := preload("res://xanadu/xa_look.gd")
@@ -101,6 +102,7 @@ var gate_stats := {}                    # the last gate: site root's name -> [sh
 var twins_sites: Node3D = null          # the Twins' and the Catch's stations, each its own builder (xanadu/xa_twins_sites.gd)
 var west_rocks: Node3D = null           # the west expansion's own boulder scatter (xanadu/xa_west_rocks.gd)
 var near_ground: NearGround = null    # the ground at a walker's feet (krator/near_ground.gd): with --soils; --no-near-ground
+var rift_glow: RefCounted = null      # the Rift's plants by night, near and from afar (xanadu/xa_rift_glow.gd): --no-rift-glow
 var west_lava: Node3D = null            # the Copper-Fissure Vent's lava (xanadu/xa_west_lava.gd)
 var west_sites: Node3D = null           # the Rift's, the rift rim's, the Labyrinth's, the Copper Glacier's and Firebliss's stations (xanadu/xa_west_sites.gd)
 var bowl_se_sites: Node3D = null        # the Bowl's, the SE outer wall's and the Stalker Gate's stations (xanadu/xa_bowl_se_sites.gd)
@@ -814,6 +816,7 @@ func _setup_world() -> void:
 			metrics["west_lava"] = west_lava.get("stats")
 		print("xanadu_open: the west expansion's stations ", metrics["west_sites"])
 		_wlap("west sites")
+	rift_glow = XaRiftGlow.make(region, west_sites)
 	# THE ROCKS (krator/rocks/krock_stream.gd; the rock placement research, phase D): the owner's rock packs placed by the ground's
 	# own roles (talus under what the ground draws as rock, riverbed bars, cold-flat erratics, tors and outcrops on crests), on
 	# the drawn world's slope shift, planned on a worker round the eye. Kept out of every station's box (its own builder places
@@ -1654,6 +1657,9 @@ func _process(dt: float) -> void:
 		if sw.dot(_sun_w) < SUN_W_EPS:
 			_sun_w = sw
 			(region.get("mat_ground") as ShaderMaterial).set_shader_parameter("sun_w", sw)
+	if rift_glow != null and sky != null:
+		var at: Vector2 = flora.get("_centre") if flora != null else Vector2(INF, INF)
+		rift_glow.step(float(sky.hour), Vector3(at.x, at.y, XaFlora.TREE_R) if at.x != INF else Vector3.ZERO, sky.env.fog_density if sky.env.fog_enabled else 0.0)
 	# the stations' distance gate (xanadu/xa_site_gate.gd): each station's pieces shown only within a few km of it
 	_gate_tick += 1
 	if _gate_tick % 8 == 0 and not perf_skip.has("gate"):
