@@ -65,7 +65,7 @@ class Piece:
 func _zone(z: Node3D) -> Dictionary:
 	var out := {}
 	var k: RefCounted = z.get("kept")
-	var uses: Array = z.get("uses")
+	var uses: Array = (z.get("uses") as Array).filter(func(u: Dictionary) -> bool: return not u.has("shapes") and not u.has("stands"))      # (what can be taken or opened brings its own)
 	# every triangle that lies near one of them, once
 	var cells := {}
 	for ui in uses.size():

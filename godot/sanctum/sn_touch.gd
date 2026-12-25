@@ -96,6 +96,7 @@ func setup(p_host: Node) -> void:
 	wood = KratorFurnitureCompartments.new()
 	add_child(wood)
 	Goods.open_up(host.get("zones"), wood)
+	_stores()
 	hl = KHighlight.new()
 	add_child(hl)
 	hl.call("family", "robe", load("res://sanctum/shaders/sn_hl_fill.gdshader"), load("res://sanctum/shaders/sn_hl_line.gdshader"))
@@ -110,6 +111,76 @@ func setup(p_host: Node) -> void:
 			["sn_goods", "Show What Holds Things and What Can Be Taken (hold)", "k_goods", func() -> void: flash("goods")],
 			["sn_bag", "What You Carry", "k_bag", func() -> void: bag.call("toggle")]]:
 			ui.call("register_shortcut", q[0], "Settlement & Simulation", q[1], KInput.glyph(q[2], false), KEY_NONE, q[3], false, false)
+
+
+## the residents' own stores, in the sacks, crates, jars and bales that are drawn for them (sn_sim_plan.gd): looked into, and nothing is taken.
+## One use for each kind of piece that stands in a place; what is outlined is as many of them as the sim has filled
+const PIECES := {"generic_sack": ["sacks", "Look into the sacks", 0.45], "container_slatted_crate": ["crates", "Look into the crate", 0.5], "generic_storage_jar": ["jars", "Look into the jars", 0.45],
+	"eternian_mulberry_paper_ream_bale": ["bales", "Look at the bales", 0.3]}
+func _stores() -> void:
+	var sim: Node = host.get("sim")
+	if sim == null:
+		return
+	var places: Dictionary = sim.get("places")
+	for pid: String in Goods.Text.STORES:
+		for e: Dictionary in ((places.get(pid, {}) as Dictionary).get("containers", []) as Array):
+			if not bool(e.get("drawn", false)) or not PIECES.has(e["prop"]):
+				continue
+			var stands: Array = Goods.SimPlan.stand_of(e)
+			var mid := Vector3.ZERO
+			for t: Transform3D in stands:
+				mid += t.origin / stands.size()
+			var far := 0.0
+			for t: Transform3D in stands:
+				far = maxf(far, Vector2(t.origin.x - mid.x, t.origin.z - mid.z).length())
+			var q: Array = PIECES[e["prop"]]
+			var z: Node3D = (host.get("zones") as Dictionary).get(str(places[pid]["zone"]))
+			if z == null:
+				continue
+			z.call("use", z.transform.affine_inverse() * (mid + Vector3(0, q[2], 0)), str(q[1]), open_store.bind(z, "%s.%s" % [pid, q[0]]), {"kind": "store", "id": "%s.%s" % [pid, q[0]], "sealed": true, "place": pid,
+				"name": _first(str(places[pid]["name"])), "sub": _first(str(places[pid]["name"])), "says": Goods.Text.STORES[pid], "reach": 1.9 + far, "wide": 0.9 + far, "piece": e["prop"], "stands": stands,
+				"until": func() -> bool: return _filled(pid, e["prop"], stands.size()) == 0})
+
+
+static func _first(s: String) -> String:
+	return s.left(1).to_upper() + s.substr(1)
+
+
+## (the act) the bag's window on what is in there now
+func open_store(_c: Variant, z: Node3D, id: String) -> bool:
+	for u: Dictionary in (z.get("uses") as Array):
+		if str(u.get("id", "")) == id:
+			var had := KInventory.new(1.0e9)
+			var stock: Dictionary = (((host.get("sim") as Node).get("places") as Dictionary)[u["place"]] as Dictionary)["stock"]
+			var kinds := stock.keys().filter(func(g: String) -> bool: return float(stock[g]) >= 0.5)
+			had.body.resize(maxi(8, kinds.size()))
+			had.body.fill(null)
+			for j in kinds.size():
+				had.body[j] = {"id": "sn_" + str(kinds[j]), "n": int(round(float(stock[kinds[j]])))}
+			u["inv"] = had
+			return open(z, u)
+	return false
+
+
+## how many of its pieces stand there now (sn_zone.gd, stores(): sacks and bales come and go with what is in them, crates and jars stay)
+func _filled(pid: String, piece: String, most: int) -> int:
+	return mini(most, int((host.get("sim") as Node).call("pieces_at", pid, piece))) if (host.get("_counted") as Dictionary).has("%s|%s" % [pid, piece]) else most
+
+
+## and those pieces themselves: [mesh, its place in the world], or the node
+func _pieces(z: Node3D, u: Dictionary) -> Array:
+	var out: Array = []
+	var n := _filled(u["place"], u["piece"], (u["stands"] as Array).size())
+	var meshes: Dictionary = (host.get("shape_of") as Dictionary).get(u["piece"], {})
+	for j in n:
+		var t: Transform3D = u["stands"][j]
+		for si: int in meshes:
+			out.append([meshes[si], t])
+		if meshes.is_empty():
+			for f: Dictionary in (z.get("figures") as Array):
+				if f.get("node") is Node3D and str(f["glb"]).ends_with("/%s.glb" % u["piece"]) and (z.transform * (f["p"] as Vector3)).distance_to(t.origin) < 0.05:
+					out.append(f["node"])
+	return out
 
 
 # ------------------------------------------------------------------ each frame, and the keys
@@ -245,7 +316,12 @@ static func _off(eye: Vector3, fwd: Vector3, b: AABB) -> float:
 ## a thing's box in the world
 func box_of(z: Node3D, u: Dictionary) -> AABB:
 	var id := hl_id(z, u)
-	if not _boxes.has(id):
+	if not _boxes.has(id) and u.has("stands"):
+		var w := AABB((u["stands"][0] as Transform3D).origin, Vector3(0, 0.6, 0))
+		for t: Transform3D in (u["stands"] as Array):
+			w = w.expand(t.origin)
+		_boxes[id] = w.grow(0.2)
+	elif not _boxes.has(id):
 		var b := AABB(u.get("toward", u.get("mark", u["p"])), Vector3.ZERO).grow(0.12)
 		var first := true
 		if u.has("shapes"):
@@ -265,8 +341,17 @@ func box_of(z: Node3D, u: Dictionary) -> AABB:
 # ------------------------------------------------------------------ what is outlined
 func _record(z: Node3D, u: Dictionary) -> Dictionary:
 	var kind := Things.kind_of(u)
-	return {"id": hl_id(z, u), "kind": kind, "at": box_of(z, u).get_center(), "name": str(u.get("name", u["prompt"])), "far": TAKE_M if kind == "take" else 48.0,
-		"shapes": u["shapes"] if u.has("shapes") else func() -> Array: return Things.shapes(z, Things.id_of(u))}
+	var id := hl_id(z, u)
+	var shapes: Variant = u.get("shapes", null)
+	if u.has("stands"):      # (a sack that has been eaten is not outlined: as many as there are now, and drawn anew when that changes)
+		var n := _filled(u["place"], u["piece"], (u["stands"] as Array).size())
+		if int(u.get("were", n)) != n:
+			hl.call("forget", id)
+		u["were"] = n
+		shapes = _pieces.bind(z, u)
+	elif shapes == null:
+		shapes = func() -> Array: return Things.shapes(z, Things.id_of(u))
+	return {"id": id, "kind": kind, "at": box_of(z, u).get_center(), "name": str(u.get("name", u["prompt"])), "far": TAKE_M if kind == "take" else 48.0, "shapes": shapes}
 
 
 func _records(z: Node3D) -> Array:
@@ -350,6 +435,19 @@ func look_at_own(id: String) -> bool:
 ## what somebody's act puts into one's hand (a check for a cloak, a bun): false when there is no room for it
 func receive(item: String, n := 1) -> bool:
 	return int(inv.call("add", Goods.PRE + item, n)) == 0
+
+
+func has(item: String) -> bool:
+	return inv != null and int(inv.call("count", Goods.PRE + item)) > 0
+
+
+## out of the bag onto a place in a zone (its own axes; `up`: what it lies on is not level), where it can be taken back
+func leave(item: String, z: Node3D, at: Vector3, yaw: float, sub: String, up := Vector3.UP) -> bool:
+	if not has(item):
+		return false
+	inv.call("remove", Goods.PRE + item, 1)
+	Goods.lay(z, Goods.PRE + item, 1, at, yaw, sub, up)
+	return true
 
 
 ## (the act of a thing that lies here) into the bag, or it stays where it is

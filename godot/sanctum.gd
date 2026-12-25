@@ -359,6 +359,7 @@ func _place_figures(z: Node3D) -> void:
 			(_counted.get_or_add(f["tag"], []) as Array).append([n, int(f["n"]), cs])
 
 
+var shape_of := {}                       # a catalogue piece -> its mesh, a surface each (for the outline of a store's sacks and jars)
 ## what is drawn as often as the sim has it: "place|piece" -> the MultiMeshes of its pieces, or [node, its number, its solid] one by one
 var _counted := {}
 var _count_t := 0.0
@@ -543,6 +544,7 @@ func _place_props(z: Node3D) -> void:
 			var mm := MultiMesh.new()
 			mm.transform_format = MultiMesh.TRANSFORM_3D
 			mm.mesh = _dress_mesh(key, si, s, own)
+			(shape_of.get_or_add(key, {}) as Dictionary)[si] = mm.mesh
 			mm.instance_count = xfs.size()
 			for i in xfs.size():
 				mm.set_instance_transform(i, xfs[i])
@@ -1206,6 +1208,19 @@ func give(item: String, n := 1) -> bool:
 	return touch != null and bool(touch.call("receive", item, n))
 
 
+## is it in the visitor's bag; and out of the bag again, onto a place in a zone, where it can be taken back
+func carries(item: String) -> bool:
+	return touch != null and bool(touch.call("has", item))
+
+
+func hand_over(item: String) -> bool:
+	return carries(item) and int((touch.get("inv") as RefCounted).call("remove", "sanctum_" + item, 1)) > 0
+
+
+func leave(item: String, z: Node3D, at: Vector3, yaw_at: float, sub: String, up := Vector3.UP) -> bool:
+	return touch != null and bool(touch.call("leave", item, z, at, yaw_at, sub, up))
+
+
 ## is the head bowed: for half a second, by looking down or by the key. One who flies is not asked
 func bowed() -> bool:
 	return not walk_mode or _bow_held > 0.45
@@ -1340,7 +1355,26 @@ func sees(v: Vector3, p: Vector3, wide := 1.0) -> bool:
 func _speak(who: Dictionary) -> void:
 	who["greet"] = float(sim.get("clock_min")) + 5.0 * KGamePace.game_min_per_s()
 	var d: Array = sim.call("describe", who)
-	toast(str(d[0]), str(d[1]), 6.0)
+	var known := _known(who)
+	toast(str(d[0]), known if known != "" else str(d[1]), 6.0)
+
+
+## One of the proxies is somebody (*proposed*: the petition the visitor carries, sn_goods_text.gd). Which of them it is is settled when one has
+## spoken to three at the Exchange: the third. From then on it is she
+var _spoken := {}
+var _she := ""
+func _known(who: Dictionary) -> String:
+	var id := str(who["id"])
+	if str(who["role"]) != "proxy" or not str(who["act"]) in ["WORK", "SOCIALIZE"] or bool(sim.call("is_still")) or (not has("sister") and id in _spoken):
+		return ""
+	if not has("sister"):
+		_spoken[id] = true
+		if _spoken.size() < 3:
+			return ""
+		set_flag("sister")
+		_she = id
+		return "“You should eat more,” it says, quietly, and in a voice I have not heard since the small canals froze. The mask is the same as all the others. Then it bows, to the depth laid down for a Second Secretary, and takes the next. A name, I had asked for, or failing that a number. It is No. %s." % str(who["number"])
+	return "It is speaking to somebody else, in the voice that they all have. I stood near enough to be sure, and then I was not." if _she == id else ""
 
 
 func _tick_prompt(dt: float) -> void:

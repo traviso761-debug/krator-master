@@ -21,6 +21,7 @@ const MR := 5.0                  # the proxy's hexagon
 const MH := 4.6
 const BAY := 5.0
 const NB := 6
+const MINE := Vector3(4.42, 0.612, 5.32)      # on the heap: where the visitor's own petition is laid, if it is laid here
 const WH := 4.5                  # the corridor's walls, and its crown
 const DN := Vector2(-0.5, -0.8660254)      # through the last door, toward the well
 
@@ -403,6 +404,11 @@ static func _post(k: Kit, z: Node3D) -> void:
 		p += Vector3(-0.22, -0.135, 0.0) * s2
 		var sway := (1.0 - f) * sin(f * 11.0)
 		n.transform = Transform3D(Basis(Vector3(0, 0, 1), 0.52 * f + 0.7 * sway) * Basis(Vector3(1, 0, 0), 0.5 * (1.0 - f) * cos(f * 9.0)) * Basis(Vector3.UP, h * 5.0 + 2.2 * f), p + Vector3(0, 0.018, 0)))
+	z.call("use", Vector3(4.2, 0.7, 5.0), "Lay my own on the heap", func(_c: Dictionary) -> bool:
+		host.call("leave", "petition", z, MINE, 0.5, "It is the only one here that was brought by hand", Vector3(-0.55, 1.0, -0.12).normalized())
+		host.call("sound", "paper", (z as Node3D).transform * MINE, 0.5)
+		host.call("toast", "I laid it on the top", "The seal has not been broken, and will not be. It is, however, the only one here that was brought by hand." + (" It has had its answer. I thought that it ought to be filed." if host.call("has", "sister") else ""), 10.0)
+		return true, {"sub": "To be told a name", "reach": 2.4, "until": func() -> bool: return not host.call("carries", "petition")})
 	z.call("use", Vector3(4.2, 0.7, 5.9), "Look through the letters", func(_c: Dictionary) -> bool:
 		if not host.call("has", "tally"):
 			host.call("toast", "There is none of mine", "I asked for nothing. Every one of the others did. No seal in the heap has been broken.", 10.0)

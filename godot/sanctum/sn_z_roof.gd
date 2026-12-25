@@ -13,6 +13,7 @@ extends RefCounted
 const Kit := preload("res://sanctum/sn_kit.gd")
 const Parts := preload("res://sanctum/sn_parts.gd")
 const Plan := preload("res://sanctum/sn_plan.gd")
+const Goods := preload("res://sanctum/sn_goods.gd")
 
 const AP := 24.2487
 const FACES := [30.0, 90.0, 150.0, 210.0, 270.0, 330.0]
@@ -34,6 +35,7 @@ const WZ := -66.6                # where the white way stops
 const WHEEL := Vector3(-10.4, 0.0, -26.05)      # what turns the choir
 const TEA_F := Plan.TEA_F        # the tea room: its face, its table
 const TEA := Plan.TEA
+const MINE := Vector3(-0.100, 0.434, 0.112)      # on the tea tray, against the pot: where the visitor's own bird is put
 
 const KEYS := ["cream", "ash", "ashd", "bas", "blk", "cal", "sand", "brz", "brzb", "brass", "gilt", "verd", "iron", "moss", "tea", "soil", "bark", "obs", "velv", "dam", "f.flag", "f.court", "f.loz", "f.way", "f.black", "anc", "ancd", "g.cyan", "g.dim", "l.late", "l.fallen", "l.tea", "l.fern", "l.vine0", "l.vine1", "l.vine4", "water", "port.k", "parch", "wood", "reed.mat", "straw", "cel", "mask", "felt", "musl", "hd.b", "hd.w", "hd.k"]
 
@@ -1504,6 +1506,16 @@ static func _uses(c: Dictionary) -> void:
 		host.call("set_flag", "tea_leaf", true)
 		host.call("toast", "Cold, and then bitter", "It is weighed every spring to the gram. Somebody will be asked about this, and I know who does the asking.", 7.0)
 		return true, {"sub": "The Administration's own", "reach": 2.2})
+	z.call("use", fr(TEA_F) * Vector3(TEA.x + 0.42, 0.45, -TEA.y), "Leave mine beside it", func(_c: Dictionary) -> bool:
+		var q: Node3D = Goods.model("sanctum_bird")      # (it is not a petition any more)
+		for g: Node in q.get_children():
+			(g as GeometryInstance3D).layers = z.call("layers")
+		q.transform = fr(TEA_F) * Transform3D(Basis(Vector3.UP, 1.9) * Basis(Vector3.BACK, -0.16), Vector3(TEA.x, 0.0, -TEA.y) + MINE)
+		z.add_child(q)
+		host.call("hand_over", "petition")
+		host.call("sound", "paper", (z as Node3D).transform * q.position, 0.5)
+		host.call("toast", "I folded it", "I do not fold well. It has one wing higher than the other. I put it under the foot of the pot, next to the one that was answered, and came away before I could see whether anybody would take it.", 11.0)
+		return true, {"sub": "The petition I have carried for twenty-five years", "reach": 2.3, "until": func() -> bool: return not host.call("carries", "petition")})
 	z.call("use", fr(TEA_F) * Vector3(TEA.x, 0.45, -TEA.y), "Unfold the bird", func(_c: Dictionary) -> bool:
 		host.call("set_flag", "bird_read", true)
 		host.call("toast", "“May those who grow the tea drink it?”", "Eleven seals, one of them mine, and no answer in any. Underneath, in a round hand, each letter standing by itself: yes. I know now where I have seen that hand before. It is on sheet nine." + (" Nine over the window, one on the chair, and this. I have been carrying a number about with me since the Register, and it has come out." if host.call("has", "birds") and host.call("has", "bird_chair") else ""), 11.0)

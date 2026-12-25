@@ -1976,7 +1976,7 @@ func describe(c: Dictionary) -> Array:
 			"steward":
 				l = "\"Nine are lit. We lay forty-two places.\""
 			"censor", "usher":
-				l = "The mask turns to your hands, to see that they are empty."
+				l = "The mask turns to my hands, to see that they are empty."
 			"pensioner":
 				l = "\"I used to know who it was I spoke for.\""
 			"porter", "mainsman", "warden":
@@ -1984,7 +1984,10 @@ func describe(c: Dictionary) -> Array:
 			_:
 				l = "Bows. It is a complete reply."
 	var hap := float(needs.call("happiness", c, clock_min))
-	return ["%s · %s" % [str(c["person_name"]), str(c["says"])], "%s  (No. %s, %s)" % [l, str(c["number"]), "content" if hap >= 70.0 else ("uneasy" if hap >= 50.0 else "unhappy")]]
+	var mood := "content" if hap >= 70.0 else ("uneasy" if hap >= 50.0 else "unhappy")
+	if str(c["role"]) == "proxy":      # (a proxy gave up its name at the foot of the Throat, and got a receipt for it: the record has it, whoever speaks to them does not)
+		return ["No. %s · %s" % [str(c["number"]), str(c["says"])], "%s  (%s)" % [l, mood]]
+	return ["%s · %s" % [str(c["person_name"]), str(c["says"])], "%s  (No. %s, %s)" % [l, str(c["number"]), mood]]
 
 
 func shop_record(_pid: String = "") -> Dictionary:

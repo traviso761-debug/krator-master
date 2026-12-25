@@ -319,6 +319,10 @@ const HINTS := {
 		["look at the stone", {"name": "The porters' stone", "box": [9.15, -0.004, -18.75, 12.05, 0.73, -13.65]}],
 		["look at the bales", {"name": "Bales of paper", "like": "mulberry_paper", "seek": [9.6, 0.9, -16.4], "r": 2.6}],
 	],
+	"petitions": [
+		["give it up", {"name": "The tray for petitions", "box": [-1.301, 2.599, -54.701, -0.699, 2.631, -54.5]}],
+		["lay my own", {"name": "The middle tray", "box": [-0.301, 2.599, -54.701, 0.301, 2.631, -54.5]}],
+	],
 	"undercroft": [
 		["look at the sleeper", {"name": "The Sleeper", "box": [-4.7, -0.9, -48.4, 4.7, 7.6, -36.6]}],
 	],
@@ -366,12 +370,14 @@ const HINTS := {
 		["look at the stone", {"name": "The stone", "box": [1.32, -0.002, -34.94, 2.60, 2.0, -33.66]}],
 	],
 	"quiet": [
+		["lay my own", {"name": "The heap", "seek": [4.2, 0.7, 5.9]}],
 		["listen at the door", {"name": "A door", "box": [-19.53, -0.02, -17.42, -17.70, 3.13, -16.17], "near": [-19.07, 1.3, -16.01]}],
 		["listen at the door", {"name": "A door", "box": [-13.46, -0.02, -7.94, -11.62, 3.13, -6.69], "near": [-12.11, 1.3, -8.06]}],
 		["listen", {"name": "The Sleeper of the Quiet", "box": [-3.76, 0.44, 4.55, -2.92, 0.78, 6.80], "near": [-2.6, 0.9, 5.8]}],
 		["push", {"name": "The last door", "like": "Inward", "r": 3.0}],
 	],
 	"roof": [
+		["leave mine", {"name": "Beside the bird", "seek": [-31.84, 0.45, 11.45]}],
 		["look into the mirrors", {"name": "One of the choir", "like": "Choir", "seek": [31.96, 5.5, 41.61], "r": 2.6}],
 		["look into the mirror", {"name": "A mirror, taken down", "box": [-1.47, -0.01, 32.15, 1.47, 1.03, 35.05]}],
 		["stand where", {"name": "The end of the way", "box": [-0.28, 0.0145, -66.2, 0.28, 0.024, -65.56]}],

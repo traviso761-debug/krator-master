@@ -701,18 +701,27 @@ static func _uses(z: Node3D, nod: Callable) -> void:
 			host.call("sound", "cloth", (z as Node3D).transform * Vector3(s * 10.0, 1.1, pier_z(i % 5)), 0.6)
 			host.call("toast", "\"%s\"" % f[0], "%s I was told to ask nothing here. I wrote one line, and blotted it." % f[1], 9.0)
 			return true, {"sub": "Printed at the top: \"%s\"" % f[0], "reach": 2.2, "until": func() -> bool: return host.call("has", "tally")})
-	z.call("use", Vector3(0.0, DAIS + 1.0, -54.3), "Give it up", func(_c: Dictionary) -> bool:
+	z.call("use", Vector3(-1.0, DAIS + 1.0, -54.3), "Give it up", func(_c: Dictionary) -> bool:
 		if host.call("has", "tally"):
 			host.call("toast", "My number is %s" % TALLY, "They are hearing 118.", 6.0)
 		elif host.call("flag", "petition") == null:
 			host.call("toast", "Three brass trays", "The one on the left is for petitions. The other two are there so that it should not look as if there were only one. I have none to give. There are forms at the piers.", 7.0)
 		else:
 			host.call("set_flag", "tally", true)
+			host.call("give", "number")
 			nod.call()
 			host.call("sound", "chime", (z as Node3D).transform * Vector3(0, DAIS + 9.0, Z1), 1.6)
 			host.call("bow")
 			host.call("toast", "“HEARD.”", "The giant bowed his head, and the whole hall with him. Something dropped into the tray: a brass tally, still warm. %s. I know that word. It is not an answer, it is a receipt. I have defended it before two commissions. I felt it in my knees all the same." % TALLY, 11.0)
 		return true, {"sub": "Kneeling is customary", "reach": 2.6})
+	# and the one the visitor has carried for twenty-five years (sn_goods_text.gd): one of the three places where it can be left
+	z.call("use", Vector3(0.0, DAIS + 1.0, -54.3), "Lay my own in the middle one", func(_c: Dictionary) -> bool:
+		host.call("leave", "petition", z, Vector3(0.02, DAIS + 1.03, -54.60), 0.12, "It has been heard")
+		nod.call()
+		host.call("sound", "chime", (z as Node3D).transform * Vector3(0, DAIS + 9.0, Z1), 1.6)
+		host.call("bow")
+		host.call("toast", "“HEARD.”", "It had been already, upstairs. I only thought that somebody ought to say so." if host.call("has", "sister") else "It took as long as it takes to set down a cup. Whoever sits there did not look up: I know, because I am the one who ruled that they need not. Nothing fell into the tray, since there is nothing behind this one. I had waited twenty-five years for that word. I stood there a while longer, in case there was more.", 12.0)
+		return true, {"sub": "This tray is not for anything", "reach": 2.6, "until": func() -> bool: return not host.call("carries", "petition")})
 	# whoever walks between the lamp and the stone is on it too: and is heard to be
 	var once := [false]
 	z.call("tick", func(_dt: float) -> void:

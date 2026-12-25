@@ -2,7 +2,7 @@ extends SceneTree
 ## The Sanctum walked: the whole building is built without its light, its floors are flooded from the gate (krator/walk_audit.gd), and
 ## then a visitor goes the visitor's way with the host's own keys and a real body: gate, petition, threshold after threshold, the Roll,
 ## the Forum, a gold house, the last rites, the Quiet, the roof.
-##   godot --headless --fixed-fps 60 --audio-driver Dummy --path godot --script res://tests/sanctum_walk_test.gd [-- --part=names|reach|look|lamps|unseen|walk]
+##   godot --headless --fixed-fps 60 --audio-driver Dummy --path godot --script res://tests/sanctum_walk_test.gd [-- --part=names|things|reach|look|lamps|unseen|walk]
 ## `--part=reach`: every room, prompt and resident's spot can be walked to; no unguarded drop, no leak, nobody's way through a wall.
 ## `--part=reach --prompts=<folder>`: and writes <folder>/<zone>.json, a batch of pictures: from every [E] prompt, where the body that presses it stands. The
 ## standard views are the ones somebody chose; these are the places the building sends people to (views: sanctum.gd `--shot-batch=`).
@@ -12,6 +12,8 @@ extends SceneTree
 ## `--part=lamps`: no lamp lights a room through its wall (the same audit; `--in=`, `--rays=` as above).
 ## `--part=unseen`: what is drawn and can be seen from nowhere one can stand, by part and stuff, and which of it lies IN something: a knob in its own
 ##   wall, a line of gold in the plaster. Fails on light and gilding that is buried so; the rest is to be read (`--in=`, `--verbose` as above).
+## `--part=things`: what can be used, read, taken or opened (sn_touch.gd): each has a shape to outline, what lies about lies on something, what is
+##   opened holds what it is said to hold, a hand takes, lays down and leaves things, the residents' stores are looked into and lose nothing.
 ## `--part=walk`: the way itself, its doors and what they ask. `--from=<name>`, `--to=<name>`: only from one named step to another (gate,
 ##   petitions, register, undercroft, throat, roll, forum, house, kept, held, gallery, lastlight, quiet, ring, roof, down).
 const Plan := preload("res://sanctum/sn_plan.gd")
@@ -26,6 +28,10 @@ const Look := preload("res://krator/look_audit.gd")
 const Light := preload("res://sanctum/sn_light.gd")
 const Clash := preload("res://sanctum/tools/key_clash.gd")
 const Lore := preload("res://sanctum/sn_lore.gd")
+const Goods := preload("res://sanctum/sn_goods.gd")
+const Things := preload("res://sanctum/sn_things.gd")
+const KItems := preload("res://krator/items/kitems.gd")
+const KItemThumbs := preload("res://krator/items/item_thumbs.gd")
 
 var host: Node3D = null
 var a: RefCounted = null
@@ -91,6 +97,10 @@ func _physics_process(_dt: float) -> bool:
 		_names()
 		_end()
 		return false
+	if frame == 4 and part == "things":
+		_things()      # (it waits for frames of its own, and ends the run)
+	if part == "things":
+		return false
 	if frame == 4:
 		_flood()
 		if part == "unseen":
@@ -103,6 +113,8 @@ func _physics_process(_dt: float) -> bool:
 			_look(1.0 if part == "look" else 0.15)      # (on the way through everything a short look, on its own a long one)
 		if part == "lamps" or part == "":
 			_lamps(1.0)      # (with a third of its rays it calls a lamp a leak that is none)
+		if part == "":
+			_things(false)
 		if part in ["reach", "look", "lamps"]:
 			_end()
 		else:
@@ -416,6 +428,214 @@ func _told() -> void:
 		if have != want:
 			bad.append("%s: %d of %d" % [id, have, want])
 	ok("every note stands in its room (%d in %d rooms)" % [n, Lore.NOTES.size()], bad.is_empty() and n > 0, _list(bad))
+
+
+# ------------------------------------------------------------------ what a hand can do
+## what lies under a point of a zone, that is drawn: how far the first of it is below, metres (INF: nothing within a quarter)
+func _under(tm: TriangleMesh, p: Vector3) -> float:
+	var hit := tm.intersect_segment(p + Vector3(0, 0.05, 0), p - Vector3(0, 0.25, 0))
+	return p.y - (hit["position"] as Vector3).y if not hit.is_empty() else INF
+
+
+func _find(zone: String, what: String) -> Dictionary:
+	for u: Dictionary in ((host.get("zones") as Dictionary)[zone].get("uses") as Array):
+		if str(u.get("id", "")) == what or str(u["prompt"]) == what:
+			return u
+	return {}
+
+
+func _laid(item: String) -> Array:
+	var out: Array = []
+	var zones: Dictionary = host.get("zones")
+	for id: String in zones:
+		for u: Dictionary in (zones[id].get("uses") as Array):
+			if str(u.get("item", "")) == Goods.PRE + item:
+				out.append([zones[id], u])
+	return out
+
+
+func _things(ends := true) -> void:
+	var zones: Dictionary = host.get("zones")
+	var touch: Node = host.get("touch")
+	var inv: RefCounted = touch.get("inv")
+	var bag: Node = touch.get("bag")
+	var sim: Node = host.get("sim")
+	# --- the outlines, and the words
+	var bad: Array = []
+	var n := 0
+	var kinds := {}
+	for id: String in zones:
+		for u: Dictionary in (zones[id].get("uses") as Array):
+			n += 1
+			kinds[Things.kind_of(u)] = int(kinds.get(Things.kind_of(u), 0)) + 1
+			if u.has("stands") or bool(u.get("view", false)):
+				continue
+			if (u["shapes"] as Array).is_empty() if u.has("shapes") else (Things.boxes(id).get(Things.id_of(u), []) as Array).is_empty():
+				bad.append("%s %s" % [id, Things.id_of(u)])
+	ok("everything a hand can do something with has a shape to outline (%d: %s)" % [n, ", ".join(kinds.keys().map(func(k: String) -> String: return "%d to %s" % [kinds[k], k]))], bad.is_empty(), _list(bad))
+	bad = []
+	for it: String in Goods.ITEMS:
+		var m := Goods.model(it)
+		var b := KItemThumbs.bounds(m)
+		if str(Goods.ITEMS[it]["say"]).length() < 24 or b.size.length() < 0.02 or b.size[b.size.max_axis_index()] > 0.6 or absf(b.position.y) > 0.002:
+			bad.append("%s: says %d letters, is %s, its foot at %.4f" % [it, str(Goods.ITEMS[it]["say"]).length(), b.size, b.position.y])
+		m.free()
+	ok("everything that can be carried (%d) is drawn, stands on its own foot and has something said about it" % Goods.ITEMS.size(), bad.is_empty(), _list(bad))
+	# --- what lies about lies on something, with all four corners
+	bad = []
+	n = 0
+	for id: String in Goods.LIES:
+		var L := Look.new()
+		L.add(id, zones[id], func(g: Node) -> bool: return not str((zones[id] as Node).get_path_to(g)).contains("Lies_"))
+		var tm: TriangleMesh = (L.get("_g") as Dictionary)[id]["tm"]
+		for u: Dictionary in (zones[id].get("uses") as Array):
+			if not u.has("on") or str(u["kind"]) != "take":
+				continue
+			n += 1
+			var m: Node3D = u["shapes"][0]
+			var b := KItemThumbs.bounds(m)
+			var most := 0.0
+			for q: Vector2 in [Vector2(0, 0), Vector2(-0.4, -0.4), Vector2(0.4, -0.4), Vector2(0.4, 0.4), Vector2(-0.4, 0.4)]:
+				var d := _under(tm, m.global_transform * (b.get_center() * Vector3(1, 0, 1) + Vector3(q.x * b.size.x, b.position.y, q.y * b.size.z)))
+				most = d if absf(d) > absf(most) else most
+			if absf(most) > 0.005:
+				bad.append("%s %s at %s: %.0f mm" % [id, u["name"], u["on"], most * 1000.0])
+	ok("what lies about (%d) lies on something, corner by corner" % n, bad.is_empty() and n > 15, _list(bad))
+	# --- every drawer, lid and door: what is in it is in it, and seen in it
+	bad = []
+	n = 0
+	for id: String in zones:
+		for u: Dictionary in (zones[id].get("uses") as Array):
+			if not u.has("part"):
+				continue
+			n += 1
+			if not u.has("comp") or not u.has("inv"):
+				bad.append("%s %s: nobody opens it" % [id, u["id"]])
+				continue
+			var want := 0
+			var seen := 0
+			for q: Variant in (u["with"] as Array):
+				var k := int(q[1]) if q is Array else 1
+				want += k
+				seen += mini(k, 4)
+				if not Goods.ITEMS.has(Goods.PRE + str(q[0] if q is Array else q)):
+					bad.append("%s %s: no such thing as %s" % [id, u["id"], q])
+			var have := 0
+			for st: Variant in (u["inv"].body as Array):
+				have += int(st["n"]) if st != null else 0
+			if have != want or (u.get("inside", []) as Array).size() != seen:
+				bad.append("%s %s: %d of %d in it, %d of %d seen in it" % [id, u["id"], have, want, (u.get("inside", []) as Array).size(), seen])
+			for m: Node3D in u.get("inside", []):
+				var b := m.transform * KItemThumbs.bounds(m)
+				var held := false
+				for f: Array in (u["floors"] as Array):
+					var c: AABB = f[1]
+					held = held or (m.get_parent() == f[0] and b.position.x > c.position.x - 0.004 and b.end.x < c.end.x + 0.004 and b.position.z > c.position.z - 0.004 and b.end.z < c.end.z + 0.004 and absf(b.position.y - c.position.y) < 0.004)
+				if not held:
+					bad.append("%s %s: %s sticks out of it" % [id, u["id"], m.name])
+			if not bool(touch.call("open", zones[id], u)) or str((touch.get("wood").call("active_compartment") as Dictionary).get("id", "")) != str(u["comp"]) or not (bag.get("store_win") as Control).visible:
+				bad.append("%s %s: does not open" % [id, u["id"]])
+			bag.call("close_store")
+			if str((touch.get("wood").call("active_compartment") as Dictionary).get("id", "")) != "":
+				bad.append("%s %s: does not shut" % [id, u["id"]])
+	bag.call("close")
+	ok("every drawer, lid and door (%d) opens, shuts, and holds what it is said to hold" % n, bad.is_empty() and n > 15, _list(bad))
+	# --- taken, and laid down
+	bad = []
+	n = 0
+	for id: String in Goods.LIES:
+		for u: Dictionary in (zones[id].get("uses") as Array).duplicate():
+			if not u.has("item"):
+				continue
+			n += 1
+			var had := int(inv.call("count", u["item"]))
+			if not bool(touch.call("take", zones[id], u)) or int(inv.call("count", u["item"])) != had + int(u["n"]) or u in (zones[id].get("uses") as Array):
+				bad.append("%s %s" % [id, u["name"]])
+			inv.call("remove", u["item"], int(u["n"]))
+	ok("what lies about (%d) can be taken, and is gone from where it lay" % n, bad.is_empty() and n > 15, _list(bad))
+	inv.call("add", Goods.PRE + "cup", 1)
+	inv.call("remove", Goods.PRE + "cup", 1)
+	var before := _laid("cup").size()
+	ok("a cup laid down is on the floor before one's feet, and can be taken again", bool(touch.call("put_down", Goods.PRE + "cup", 1)) and _laid("cup").size() == before + 1
+		and absf(((_laid("cup")[-1][0] as Node3D).transform * (_laid("cup")[-1][1]["on"] as Vector3)).y - (host.call("eye_feet") as Vector3).y) < 0.4)
+	# --- the petition the visitor carries: three places to leave it, one after the other
+	bad = []
+	for q: Array in [["petitions", "Lay my own in the middle one", true], ["quiet", "Lay my own on the heap", true], ["roof", "Leave mine beside it", false]]:
+		if not _offered(q[0], q[1]):
+			bad.append("%s: not offered" % q[0])
+			continue
+		(_find(q[0], q[1])["act"] as Callable).call({})
+		var there := _laid("petition")
+		if bool(host.call("carries", "petition")) or _offered(q[0], q[1]) or there.size() != (1 if q[2] else 0):
+			bad.append("%s: still carried, or not there" % q[0])
+		elif q[2] and (not bool(touch.call("take", there[0][0], there[0][1])) or not bool(host.call("carries", "petition"))):
+			bad.append("%s: cannot be taken back" % q[0])
+	ok("the petition can be left in three places, and on two of them taken back", bad.is_empty(), _list(bad))
+	# --- one of the proxies is somebody
+	var folk: Array = (sim.get("citizens") as Array).filter(func(c: Dictionary) -> bool: return str(c["role"]) == "proxy" and str(c["act"]) in ["WORK", "SOCIALIZE"])
+	if folk.size() >= 5:
+		var said: Array = folk.slice(0, 5).map(func(c: Dictionary) -> String: return str(host.call("_known", c)))
+		ok("the third proxy one speaks to is known by her voice, and stays the one", said[0] == "" and said[1] == "" and str(said[2]).contains("No. %s." % str(folk[2]["number"])) and said[3] == "" and said[4] == ""
+			and str(host.call("_known", folk[2])).begins_with("It is speaking") and str((sim.call("describe", folk[2]) as Array)[0]).begins_with("No. "), str(said))
+	else:
+		ok("there are proxies to speak to", false, "%d at work" % folk.size())
+	# --- the residents' stores
+	bad = []
+	n = 0
+	for pid: String in Goods.Text.STORES:
+		var stock: Dictionary = (sim.get("places") as Dictionary)[pid]["stock"]
+		var was := stock.duplicate()
+		var some := false
+		for id: String in zones:
+			for u: Dictionary in (zones[id].get("uses") as Array):
+				if str(u.get("place", "")) != pid:
+					continue
+				some = true
+				n += 1
+				(u["act"] as Callable).call({})
+				var kg := 0.0
+				var real := 0.0
+				for st: Variant in (u["inv"].body as Array):
+					kg += float(st["n"]) if st != null else 0.0
+				for g: String in stock:
+					real += float(stock[g])
+				if not (bag.get("store_win") as Control).visible or not bool((bag.get("store_win") as Object).get("read_only")) or absf(kg - real) > 3.0 or ((bag.get("win") as Object).get("other_inv") as Callable).call() != null:
+					bad.append("%s: %.0f kg of %.0f, or not sealed" % [u["id"], kg, real])
+				bag.call("close")
+		if not some:
+			bad.append("%s: nothing of it can be looked into" % pid)
+		if stock.hash() != was.hash():
+			bad.append("%s: looking into it changed it" % pid)
+	ok("the residents' stores (%d sorts of sack, crate, jar and bale in %d places) are looked into, and nothing leaves them" % [n, Goods.Text.STORES.size()], bad.is_empty(), _list(bad))
+	# --- the keys themselves, as a hand presses them
+	if ends:
+		for q: Array in [[KEY_I, "[I] opens the bag, and shuts it"]]:
+			await process_frame
+			_tap(q[0])
+			await process_frame
+			var up: bool = (bag.get("win") as Control).visible
+			_tap(q[0])
+			await process_frame
+			ok(q[1], up and not (bag.get("win") as Control).visible)
+		_tap(KEY_I)
+		await process_frame
+		_tap(KEY_ESCAPE)
+		await process_frame
+		ok("Escape shuts it too", not (bag.get("win") as Control).visible)
+		var hl: Node = touch.get("hl")
+		for q: Array in [[KEY_ALT, "all", "Alt"], [KEY_CTRL, "goods", "Ctrl"]]:
+			_key(q[0], true)
+			for j in 30:
+				await process_frame
+			var got: Array = hl.call("shown")
+			var other := got.filter(func(r: Array) -> bool: return not str(r[1]) in ["store", "take"]).size()
+			ok("%s held outlines %d things (%d of them neither hold anything nor can be taken), and lets them go" % [q[2], got.size(), other], str(hl.get("showing")) == q[1] and got.size() > 0 and (other > 0) == (q[1] == "all"), str(got.slice(0, 6)))
+			_key(q[0], false)
+			for j in 40:
+				await process_frame
+			if str(hl.get("showing")) != "":
+				ok("%s let go: nothing is outlined" % q[2], false)
+		_end()
 
 
 ## the engine takes 32 lamps into a room's bounced light, the neighbours' that reach in from next door among them (sn_light.gd): of more than

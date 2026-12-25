@@ -17,10 +17,11 @@ const KItemModels := preload("res://krator/items/kitem_models.gd")
 const KItemThumbs := preload("res://krator/items/item_thumbs.gd")
 const KInventory := preload("res://krator/items/kinventory.gd")
 const Text := preload("res://sanctum/sn_goods_text.gd")
+const SimPlan := preload("res://sanctum/sn_sim_plan.gd")
 
 const PRE := "sanctum_"
 ## the library stones the pieces and the things are made of, over what every zone has
-const KEYS := ["wood", "woods", "blk.h", "obs", "brass", "brz", "gilt", "iron", "silv", "cel", "cer", "cal", "hd.w", "mask", "parch", "musl", "velv", "felt", "dam", "page.f", "page.h", "page.d", "gd.wick", "gd.crust", "gd.leaf", "gd.pear", "gd.deal"]
+const KEYS := ["wood", "woods", "blk.h", "obs", "brass", "brz", "gilt", "iron", "silv", "cel", "cer", "cal", "hd.w", "mask", "parch", "musl", "velv", "felt", "dam", "page.f", "page.h", "page.d", "brzb", "gd.wick", "gd.crust", "gd.leaf", "gd.pear", "gd.deal"]
 const HOLDS := Text.HOLDS
 const LIES := Text.LIES
 const BROUGHT := Text.BROUGHT
@@ -54,8 +55,10 @@ static func model(id: String) -> Node3D:
 	n.name = id
 	if _mats != null:
 		k.build(n, _mats, null, 1)
+	var foot := KItemThumbs.bounds(n).position.y
 	for c: Node in n.get_children():
 		(c as GeometryInstance3D).gi_mode = GeometryInstance3D.GI_MODE_DISABLED
+		(c as Node3D).position.y -= foot
 	return n
 
 
@@ -147,6 +150,14 @@ static func draw(id: String, k: Kit) -> void:
 			var a0 := PackedVector2Array([Vector2(-0.020, -0.011), Vector2(0.007, -0.017), Vector2(0.023, -0.003), Vector2(0.010, 0.015), Vector2(-0.014, 0.012)])
 			var a1 := PackedVector2Array([Vector2(-0.011, -0.006), Vector2(0.004, -0.010), Vector2(0.010, -0.002), Vector2(0.005, 0.006), Vector2(-0.008, 0.005)])
 			k.taper("cal", a0, 0.0, a1, 0.014, {"bot": true})
+		"begun":
+			_sheet(k, 0.210, 0.289, 0.0012, "page.f")
+			for j in 3:      # (a line and a half of ink, and then nothing)
+				k.bx("obs", -0.072, 0.0012, -0.052 + 0.012 * j, [0.066, 0.058, -0.022][j], 0.00135, -0.0502 + 0.012 * j, 0.0, "b")
+		"number":
+			k.prism("brass", PackedVector2Array([Vector2(-0.026, -0.011), Vector2(-0.019, -0.017), Vector2(0.019, -0.017), Vector2(0.026, -0.011), Vector2(0.026, 0.011), Vector2(0.019, 0.017), Vector2(-0.019, 0.017), Vector2(-0.026, 0.011)]), 0.0, 0.0030, {})
+			for j in 4:      # (four figures, struck into it)
+				k.bx("brzb", -0.0165 + 0.0088 * j, 0.0030, -0.0065, -0.0125 + 0.0088 * j, 0.00325, 0.0065 - 0.0022 * (j % 2), 0.0, "b")
 		"form":
 			_sheet(k, 0.210, 0.289, 0.0012, "page.f")
 		"brush":
@@ -210,6 +221,8 @@ static func draw(id: String, k: Kit) -> void:
 			k.lathe("gd.deal", PackedVector2Array([Vector2(0.0, 0.0), Vector2(0.009, 0.0006), Vector2(0.017, 0.0050), Vector2(0.0215, 0.0125), Vector2(0.0195, 0.0130), Vector2(0.0150, 0.0070), Vector2(0.0080, 0.0036), Vector2(0.0, 0.0030)]), 22)
 			k.pop()
 			k.tube("gd.deal", PackedVector3Array([Vector3(-0.034, 0.0112, 0), Vector3(0.0, 0.014, 0), Vector3(0.050, 0.010, 0), Vector3(0.086, 0.0050, 0)]), [0.0052, 0.0040, 0.0040, 0.0050], 8, true)
+			for x: float in [0.055, 0.066]:      # (two notches, cut across the handle and darkened with a hot wire)
+				k.bx("wood", x - 0.0013, 0.0088, -0.0043, x + 0.0013, 0.0128 - 0.0040 * (x - 0.055) / 0.011 * 0.25, 0.0043, 0.0, "b")
 		"ribbon":
 			var lo := PackedVector3Array()
 			var hi := PackedVector3Array()
@@ -225,8 +238,8 @@ static func draw(id: String, k: Kit) -> void:
 				hi.append(p + Vector3(0, 0.017 * cos(minf(j * 0.18, 1.45)) + 0.0004, 0.017 * sin(minf(j * 0.18, 1.45))))
 			k.sheet("dam", [lo, hi], false, 1.0, true)
 		"peg":
-			k.bx("brz", -0.014, 0.0, -0.030, 0.014, 0.005, 0.030, 0.0012)
-			k.lathe("brz", PackedVector2Array([Vector2(0.010, 0.005), Vector2(0.0055, 0.010), Vector2(0.0050, 0.036), Vector2(0.0125, 0.046), Vector2(0.0135, 0.053), Vector2(0.008, 0.059), Vector2(0.0, 0.060)]), 16)
+			k.bx("brass", -0.014, 0.0, -0.030, 0.014, 0.005, 0.030, 0.0012)
+			k.lathe("brass", PackedVector2Array([Vector2(0.010, 0.005), Vector2(0.0055, 0.010), Vector2(0.0050, 0.036), Vector2(0.0125, 0.046), Vector2(0.0135, 0.053), Vector2(0.008, 0.059), Vector2(0.0, 0.060)]), 16)
 		"comb":
 			k.bx("silv", -0.052, 0.0, -0.022, 0.052, 0.0042, -0.004, 0.0012)
 			for j in 26:
@@ -628,7 +641,7 @@ static func furnish_list(z: Node3D, list: Array) -> void:
 			var h: Dictionary = (q["in"] as Array)[j] if q.has("in") else q
 			z.call("use", xf * (c["at"] as Vector3), str(h.get("prompt", {"case": "Pull out the drawer", "coffer": "Open the coffer", "casket": "Open the casket", "press": "Open the cupboard", "basket": "Open the basket"}[q["is"]])),
 				_open.bind(z, "%s.%d" % [q["id"], j]), {"kind": "store", "id": "%s.%d" % [q["id"], j], "name": h.get("name", q.get("name", "")), "sub": h.get("sub", q.get("sub", "")), "says": h.get("says", q.get("says", "")),
-				"reach": 2.3, "shapes": c["shapes"], "part": c["node"], "root": (c["node"] as Node3D).get_parent(), "floors": c["floors"], "with": h.get("with", []), "places": int(h.get("places", 8))})
+				"reach": 2.3, "shapes": c["shapes"], "part": c["node"], "root": (c["node"] as Node3D).get_parent(), "floors": c["floors"], "with": h.get("with", []), "places": int(h.get("places", 8)), "sealed": bool(h.get("sealed", false))})
 
 
 static func _open(_c: Variant, z: Node3D, id: String) -> bool:
@@ -647,11 +660,9 @@ static func _take(_c: Variant, z: Node3D, id: String) -> bool:
 
 static var _laid := 0
 ## n of a thing on a floor or a table, `at` in the zone's own axes. (A tool or a test without the host's table still gets the use)
-static func lay(z: Node3D, item: String, n: int, at: Vector3, yaw: float, sub := "") -> Dictionary:
+static func lay(z: Node3D, item: String, n: int, at: Vector3, yaw: float, sub := "", up := Vector3.UP) -> Dictionary:
 	_laid += 1
-	var one := KItemThumbs.model(item)
-	if one == null:
-		one = model(item)
+	var one := KItemThumbs.model(item) if KItemThumbs.has_model(item) else model(item)      # (asked for a thing nobody has registered yet, its table keeps "none" for good)
 	var bb := KItemThumbs.bounds(one)
 	var nodes: Array = []
 	var many := clampi(n, 1, 5)
@@ -659,7 +670,7 @@ static func lay(z: Node3D, item: String, n: int, at: Vector3, yaw: float, sub :=
 		var m: Node3D = one if j == 0 else (one.duplicate() as Node3D)
 		m.name = "Lies_%d_%d" % [_laid, j]
 		var off := Vector3.ZERO if j == 0 else Vector3(cos(TAU * j / 5.0 + 0.7), 0, sin(TAU * j / 5.0 + 0.7)) * (maxf(bb.size.x, bb.size.z) * 0.72 + 0.01)
-		m.transform = Transform3D(Basis(Vector3.UP, yaw + 0.9 * j), at + off)
+		m.transform = Transform3D((Basis.IDENTITY if up == Vector3.UP else Basis(Quaternion(Vector3.UP, up))) * Basis(Vector3.UP, yaw + 0.9 * j), at + off)
 		m.set_meta("moves", true)
 		for c: Node in ([m] + m.find_children("*", "GeometryInstance3D", true, false)):
 			if c is GeometryInstance3D:
