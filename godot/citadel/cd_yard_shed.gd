@@ -163,7 +163,7 @@ static func cart(k: Cd, load: String, beast := false) -> String:
 			for i in 14:
 				var y := 1.07 + 0.20 * (i / 5)
 				p.push(Transform3D(Basis(Vector3.RIGHT, PI * 0.5), Vector3(-0.50 + 0.25 * (i % 5) + 0.12 * ((i / 5) % 2), y, rng.randf_range(-0.05, 0.05))))
-				p.lathe("bark.r", PackedVector2Array([v2(0.105, -1.10), v2(0.115, 0.0), v2(0.105, 1.10)]), 9)
+				p.lathe("bark.g", PackedVector2Array([v2(0.105, -1.10), v2(0.115, 0.0), v2(0.105, 1.10)]), 9)
 				p.lathe("endg", PackedVector2Array([v2(0.105, 1.10), v2(0.0, 1.10)]), 9)
 				p.lathe("endg", PackedVector2Array([v2(0.0, -1.10), v2(0.105, -1.10)]), 9)
 				p.pop()

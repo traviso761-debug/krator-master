@@ -1,0 +1,70 @@
+shader_type spatial;
+render_mode cull_back, diffuse_burley, specular_schlick_ggx;
+// THE SURVEY. One field of heights fills a room, and wherever a wall, the floor or the ceiling cuts through it its level lines are drawn: lamp-black on lime, brass let
+// into slate, ink on a sheet. They go round every corner, since it is all one country; and here and there they stop, where nobody has been.
+// Zone's own axes (VERTEX); UV in metres for the ground they are drawn on.
+uniform sampler2D alb : source_color, filter_linear_mipmap_anisotropic, repeat_enable;
+uniform sampler2D nrm : hint_normal, filter_linear_mipmap_anisotropic, repeat_enable;
+uniform float mean_l = 0.5;
+uniform float tile = 2.6;
+uniform vec3 tint = vec3(0.55, 0.52, 0.45);
+uniform float cloud = 0.25;
+uniform float brush = 0.35;
+uniform float nscale = 0.5;
+uniform vec3 ink = vec3(0.016, 0.013, 0.011);
+uniform float metal = 0.0;             // the lines are wire
+uniform float every = 0.045;           // from line to line
+uniform float wide = 0.0034;           // a line's width in metres; every fifth is twice that
+uniform float grain = 0.17;            // how large the country is drawn
+uniform float gone = 0.60;             // where nobody has been (1: nowhere)
+uniform float dark = 0.86;
+uniform float rough = 0.82;
+uniform float spec = 0.28;
+varying vec3 p;
+varying vec3 tu;
+varying vec3 tv;
+const vec3 L = vec3(0.2126, 0.7152, 0.0722);
+
+float h1(vec3 q) { q = fract(q * vec3(0.1031, 0.1030, 0.0973)); q += dot(q, q.yxz + 33.33); return fract((q.x + q.y) * q.z); }
+float vn(vec3 q) {
+	vec3 i = floor(q);
+	vec3 f = fract(q);
+	f = f * f * f * (f * (f * 6.0 - 15.0) + 10.0);
+	float a = mix(mix(h1(i), h1(i + vec3(1, 0, 0)), f.x), mix(h1(i + vec3(0, 1, 0)), h1(i + vec3(1, 1, 0)), f.x), f.y);
+	float b = mix(mix(h1(i + vec3(0, 0, 1)), h1(i + vec3(1, 0, 1)), f.x), mix(h1(i + vec3(0, 1, 1)), h1(i + vec3(1, 1, 1)), f.x), f.y);
+	return mix(a, b, f.z);
+}
+float height(vec3 q) {
+	q = q * grain + 40.0;
+	return vn(q) + 0.42 * vn(q * 2.17 + 7.3) + 0.15 * vn(q * 4.9 + 3.1);
+}
+void vertex() {
+	p = VERTEX;
+	tu = TANGENT;
+	tv = BINORMAL;
+}
+void fragment() {
+	vec2 uv = UV / tile;
+	float l = dot(texture(alb, uv).rgb, L) / mean_l;
+	float slow = clamp((dot(textureLod(alb, uv * 0.117 + 0.31, 3.2).rgb, L) / mean_l - 1.0) * 2.6 + (dot(textureLod(alb, uv.yx * 0.041 + 0.67, 3.6).rgb, L) / mean_l - 1.0) * 2.2, -0.75, 0.75);
+	vec3 c = tint * mix(1.0, clamp(l, 0.35, 1.7), brush) * (1.0 + slow * cloud);
+	float f0 = height(p);
+	float e = 0.004 / grain;
+	vec2 g = vec2(height(p + tu * e) - f0, height(p + tv * e) - f0) / (e * every);      // lines to a metre
+	float k = f0 / every;
+	float steep = max(length(g), 0.02);
+	float q = floor(k + 0.5);
+	float d = abs(k - q) / steep;                                    // metres to the nearest
+	float px = clamp(fwidth(k) / steep, 1e-5, 10.0);                 // ... and how many of them a pixel covers
+	float w = wide * (mod(q, 5.0) < 0.5 ? 2.1 : 1.0);
+	float line = (1.0 - smoothstep(max(w - px, 0.0) * 0.5, (w + px) * 0.5, d)) * min(1.0, w / px);
+	line = mix(line, min(wide * 1.22 * steep, 0.6), smoothstep(0.35, 0.8, px * steep));
+	float been = 1.0 - smoothstep(gone, gone + 0.012, vn(p * grain * 1.7 + 11.0) * 0.8 + 0.2 * vn(p * grain * 7.0 + 5.0));
+	line *= been * dark * clamp(0.90 + slow * 0.5 + 0.25 * (l - 1.0), 0.45, 1.0);
+	ALBEDO = mix(c, ink, line);
+	METALLIC = line * metal;
+	ROUGHNESS = mix(rough + 0.12 * (l - 1.0), 0.36, line * metal);
+	NORMAL_MAP = texture(nrm, uv).rgb;
+	NORMAL_MAP_DEPTH = nscale;
+	SPECULAR = spec;
+}

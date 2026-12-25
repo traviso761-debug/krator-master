@@ -301,7 +301,8 @@ func rule(key: String, A: PackedVector3Array, B: PackedVector3Array, sg := 1.0, 
 		acc += L
 
 
-## an upright polygon in the wall's frame, facing out of it. pic: its UV runs 0..1 over `box` (its own bounds): a window's picture, a mural's
+## an upright polygon in the wall's frame, facing out of it. pic: its UV runs 0..1 over `box` (its own bounds): a window's picture, a mural's. uo: from which other part
+## of its stone it was sawn
 func plate(key: String, poly: PackedVector2Array, z := 0.0, o := {}) -> void:
 	var idx := Geometry2D.triangulate_polygon(poly)
 	if idx.is_empty():
@@ -313,6 +314,7 @@ func plate(key: String, poly: PackedVector2Array, z := 0.0, o := {}) -> void:
 	var N := (xf.basis * (Vector3.FORWARD if back else Vector3.BACK)).normalized()
 	var T := (xf.basis * Vector3.RIGHT).normalized()
 	var pic: bool = o.get("pic", false)
+	var uo: Vector2 = o.get("uo", Vector2.ZERO)
 	var bx2: Rect2 = o.get("box", Rect2())
 	if pic and bx2.size == Vector2.ZERO:
 		bx2 = Rect2(poly[0], Vector2.ZERO)
@@ -327,7 +329,7 @@ func plate(key: String, poly: PackedVector2Array, z := 0.0, o := {}) -> void:
 			var u := (p - bx2.position) / bx2.size
 			b.u.append(Vector2(pid + clampf(u.x, 0.0005, 0.9995), 1.0 - u.y))
 		else:
-			b.u.append(Vector2(w.dot(T), -w.y))
+			b.u.append(Vector2(w.dot(T), -w.y) + uo)
 	if pic:
 		pid += 1
 	for j in range(0, idx.size(), 3):
@@ -372,6 +374,22 @@ func skin(key: String, x0: float, x1: float, y0: float, y1: float, holes: Array 
 		for p: PackedVector2Array in polys:
 			if p.size() >= 3 and absf(area2(p)) > 1e-5:
 				plate(key, p, z, o)
+
+
+## the same face in sawn slabs of about size.x by size.y, in half bond, each from another part of the stone: no line is drawn between them, one sees that their veins do not meet
+func slabbed(key: String, x0: float, x1: float, y0: float, y1: float, holes: Array, z: float, size: Vector2, seed_ := 1) -> void:
+	var rng := RandomNumberGenerator.new()
+	rng.seed = absi(seed_)
+	var rows := maxi(1, roundi((y1 - y0) / size.y))
+	var n := maxi(1, roundi((x1 - x0) / size.x))
+	var w := (x1 - x0) / n
+	for i in rows:
+		var ya := lerpf(y0, y1, float(i) / rows)
+		var yb := lerpf(y0, y1, float(i + 1) / rows)
+		for j in n + (i % 2):
+			var xa := maxf(x0, x0 + w * (j - 0.5 * (i % 2)))
+			var xb := minf(x1, x0 + w * (j + 1 - 0.5 * (i % 2)))
+			skin(key, xa, xb, ya, yb, holes, z, {"uo": Vector2(rng.randf(), rng.randf()) * 9.0})
 
 
 # ------------------------------------------------------------------ a wall in its own frame
@@ -506,6 +524,7 @@ static func prof_flat(g: float, w: float, d: float, c := 0.012) -> PackedVector2
 
 ## a whole wall: bands [[y0, y1, key(, how far it stands out)]] with the openings cut through all of them. o: t (its colliders' depth), solid,
 ## caps (true: the bands that stand out get an upper edge), keep_foot
+## (a band's fifth: Vector2, the size of the slabs it is faced with)
 func wall2(a: Vector2, b: Vector2, at: Vector2, y0: float, y1: float, ops: Array, bands: Array, o := {}) -> void:
 	var L := on_wall(a, b, at, y0 + float(o.get("foot", 0.0)))
 	var holes: Array = []
@@ -517,7 +536,10 @@ func wall2(a: Vector2, b: Vector2, at: Vector2, y0: float, y1: float, ops: Array
 			opening(op)
 	for q: Array in bands:
 		var z: float = q[3] if q.size() > 3 else 0.0
-		skin(str(q[2]), o.get("x0", 0.0), L - float(o.get("x1", 0.0)), float(q[0]) - y0, float(q[1]) - y0, holes, z)
+		if q.size() > 4:
+			slabbed(str(q[2]), o.get("x0", 0.0), L - float(o.get("x1", 0.0)), float(q[0]) - y0, float(q[1]) - y0, holes, z, q[4], int(L * 977.0 + a.x * 131.0 + a.y * 17.0))
+		else:
+			skin(str(q[2]), o.get("x0", 0.0), L - float(o.get("x1", 0.0)), float(q[0]) - y0, float(q[1]) - y0, holes, z)
 		if z > 0.0:      # (a band that stands out: its upper and lower edge, and the edges round what is cut through it)
 			for e in 2:
 				var yy: float = float(q[e]) - y0

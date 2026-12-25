@@ -9,6 +9,8 @@ uniform vec2 from = vec2(0.0);             // where the first joint lies
 uniform vec3 pale = vec3(0.86, 0.72, 0.49);
 uniform vec3 honey = vec3(0.52, 0.255, 0.080);
 uniform vec3 body = vec3(0.60, 0.565, 0.49);
+uniform vec3 rust = vec3(0.16, 0.055, 0.018);      // its darkest lines ...
+uniform float dim = 0.62;                  // ... and how much less comes through where it is thick
 uniform float plain = 0.0;                 // 1: a slit, no stone in it
 
 float h1(vec2 p) { vec3 q = fract(vec3(p.xyx) * 0.1031); q += dot(q, q.yzx + 33.33); return fract((q.x + q.y) * q.z); }
@@ -34,8 +36,8 @@ void fragment() {
 	thick = clamp(thick + 0.10, 0.0, 1.0);
 	float vein = 1.0 - smoothstep(0.0, 0.10, abs(vn(vec2(s * 4.3 + 0.6 * fbm(p * 3.0), 12.0)) - 0.5) / max(0.10, px * 6.0) * 0.10);
 	vec3 t = mix(pale, honey, thick);
-	t *= 1.0 - 0.62 * thick * thick;
-	t = mix(t, vec3(0.16, 0.055, 0.018), 0.55 * vein * smoothstep(0.25, 0.6, thick));
+	t *= 1.0 - dim * thick * thick;
+	t = mix(t, rust, 0.55 * vein * smoothstep(0.25, 0.6, thick));
 	// the joint, a line of lead
 	vec2 e = min(fract(u), 1.0 - fract(u)) * leaf;
 	vec2 w = fwidth(UV) * 0.7;

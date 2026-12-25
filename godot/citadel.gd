@@ -166,7 +166,7 @@ func _build_zones() -> void:
 		_place_props(z)
 		var how := ""
 		if _opt["gi"]:
-			Light.choose(z)
+			z.call("choose")
 			z.call("plain", true)
 			how = Light.bake(z, _opt["rebake"])
 			z.call("plain", false)

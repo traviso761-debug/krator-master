@@ -8,6 +8,7 @@ extends "res://sanctum/sn_zone.gd"
 ##                   patch on the floor given back by a lamp that wanders with it
 const CdPlan := preload("res://citadel/cd_plan.gd")
 const CdKit := preload("res://citadel/cd_kit.gd")
+const Light := preload("res://sanctum/sn_light.gd")
 const FAR := 150.0
 const FOLK := 1 << 19               # the layer of people and of whatever moves between zones: every lamp lights it
 
@@ -200,6 +201,41 @@ func _lamp(l: Light3D, col: Color, e: float, o: Dictionary) -> void:
 		clock.append([l, e, str(o["role"]), float(o.get("by", 0.0)), col])
 
 
+## WHICH OF ITS LAMPS BOUNCE. The engine takes 32 of them into a box and no more; the Sanctum's rule (sn_light.gd `choose`) keeps some twenty and lets each of them carry the
+## light of the others near it. There no hour changes a lamp. Here a lamp of the evening could be made to stand for the daylight beside it: by day it was nothing, and by
+## night the walls round it shone with a noon's bounce (the bath's hall and its rest room were white at nine in the evening). So the lamps of the day, those of the evening
+## and those that always burn choose among themselves, and only so many as are ever lit together count against the places
+func choose() -> void:
+	var all := lamps
+	var of := {"day": [], "eve": [], "": []}
+	for l: Light3D in all:
+		var who := ""
+		for q: Array in clock:
+			if q[0] == l:
+				who = "day" if str(q[2]) == "day" else ("eve" if float(q[3]) < 0.3 else "")
+				l.set_meta("e", q[1])      # (as strong as it ever is, whatever the hour is now)
+		for g: Dictionary in glass:
+			if g["back"] == l:      # (what the sun's patch gives back)
+				who = "day"
+		(of[who] as Array).append(l)
+	var had: Variant = spec.get("bounces")
+	var places := int(spec.get("bounces", Light.MOST))
+	var n := {}
+	for who: String in of:
+		n[who] = (of[who] as Array).filter(func(l: Light3D) -> bool: return l.light_bake_mode != Light3D.BAKE_DISABLED).size()
+	var some := maxi(int(n["day"]), int(n["eve"]))
+	var ever := mini(int(n[""]), maxi(places - some, roundi(places * float(n[""]) / maxf(1.0, n[""] + some))))
+	for who: String in of:
+		lamps = of[who]
+		spec["bounces"] = ever if who == "" else places - ever
+		Light.choose(self)
+	lamps = all
+	if had == null:
+		spec.erase("bounces")
+	else:
+		spec["bounces"] = had
+
+
 ## what an indoor zone shows the weather, drawn into a kit of its own by draw(kit): the bounced light of its rooms would come out through the walls and make the towers glow.
 ## `shut`: and none of its lamps reach it either (most of them cast no shadow, and so go through a wall), but for those that say they are `out`
 func outside(draw: Callable, shut := false) -> void:
@@ -345,6 +381,8 @@ func stars(nm: String, list: Array, room: Dictionary, o := {}) -> void:
 func glass_sun(nm: String, fr: Transform3D, w: float, h: float, art: String, e: float, lo: Vector3, hi: Vector3, o := {}) -> Dictionary:
 	var ang := rad_to_deg(atan(maxf(w, h) * 0.5 * 1.12 / FAR))
 	var l := spot(fr.origin + fr.basis.z * -FAR, fr.origin, Color(1, 1, 1), e, FAR * 1.75, ang, {"shadow": true, "att": 0.0, "edge": 14.0, "size": 0.0093 * FAR, "fog": 0.0, "nogi": true, "spec": 0.5, "name": nm, "blur": 1.0})
+	if o.get("blind", false):      # (stopped also by what is drawn in `sh` of the stuff "blind", which lies in the open air's layer)
+		l.shadow_caster_mask |= 1
 	var mean: Color = o.get("mean", Color(1.0, 0.62, 0.42))
 	var back := omni(fr.origin, mean, 1.0, float(o.get("back_r", 16.0)), {"name": nm + "Back", "att": 1.0, "spec": 0.0, "fog": 0.0})
 	var g := {"lamp": l, "back": back, "fr": fr, "w": w, "h": h, "art": art, "e": e, "lo": lo, "hi": hi, "o": o, "at": Vector3.ZERO, "air": null, "img": null}

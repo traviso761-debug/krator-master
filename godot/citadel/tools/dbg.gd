@@ -90,3 +90,63 @@ func lamps(host: Node, p: Vector3, reach := 40.0) -> String:
 	for q: Array in rows.slice(0, 40):
 		out += str(q[1]) + "\n"
 	return out
+
+
+## which lamps light a spot of a surface that looks along n, the strongest first: roughly, and as if nothing stood between
+func lit(host: Node, p: Vector3, n: Vector3, most := 9) -> String:
+	var rows: Array = []
+	for q: Node in host.get_tree().root.find_children("*", "Light3D", true, false):
+		var l := q as Light3D
+		if not l.is_visible_in_tree() or l.light_energy < 0.0005 or l is DirectionalLight3D:
+			continue
+		var r := 0.0
+		var att := 1.0
+		var from: Array = [l.global_position]
+		var way := -l.global_transform.basis.z
+		var share := 1.0
+		if l is OmniLight3D:
+			r = (l as OmniLight3D).omni_range
+			att = (l as OmniLight3D).omni_attenuation
+		elif l is SpotLight3D:
+			r = (l as SpotLight3D).spot_range
+			att = (l as SpotLight3D).spot_attenuation
+			if way.angle_to(p - l.global_position) > deg_to_rad((l as SpotLight3D).spot_angle):
+				continue
+		else:
+			var s: Vector2 = l.get("area_size")
+			r = float(l.get("area_range"))
+			att = float(l.get("area_attenuation"))
+			from = []
+			for i in 6:
+				for j in 6:
+					from.append(l.global_transform * Vector3(((i + 0.5) / 6.0 - 0.5) * s.x, ((j + 0.5) / 6.0 - 0.5) * s.y, 0.0))
+			share = s.x * s.y / 36.0 / PI
+		var sum := 0.0
+		for a: Vector3 in from:
+			var d := a.distance_to(p)
+			if d >= r:
+				continue
+			var to := (a - p) / maxf(d, 0.01)
+			var c := maxf(0.0, to.dot(n))
+			if from.size() > 1:
+				c *= maxf(0.0, -to.dot(way)) / maxf(d * d, 0.04) * share
+			else:
+				c *= pow(maxf(d, 0.05), -att)
+			sum += c * pow(1.0 - pow(d / r, 4.0), 2.0) * l.light_energy
+		if sum > 0.0003:
+			rows.append([sum, "    %7.4f  %s  (%.2f %.2f %.2f) x %.3f%s" % [sum, str(host.get_path_to(l)) if host.is_ancestor_of(l) else str(l.name), l.light_color.r, l.light_color.g, l.light_color.b, l.light_energy, "  shadows" if l.shadow_enabled else ""]])
+	rows.sort_custom(func(a: Array, b: Array) -> bool: return a[0] > b[0])
+	var out := "\n  at %s:\n" % str(p)
+	for q: Array in rows.slice(0, most):
+		out += str(q[1]) + "\n"
+	return out
+
+
+## all lamps of one class in a zone go out until the next picture (light: "" every class); `but`: a part of the name of those that stay
+func mute(host: Node, zone: String, cls := "", but := "-") -> int:
+	var n := 0
+	for q: Node in (host.get("zones")[zone] as Node).find_children("*", "Light3D", true, false):
+		if (cls == "" or q.is_class(cls)) and not str(q.name).contains(but):
+			(q as Light3D).light_energy = 0.0
+			n += 1
+	return n

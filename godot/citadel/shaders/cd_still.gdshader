@@ -7,6 +7,7 @@ uniform sampler2D screen : hint_screen_texture, repeat_disable, filter_linear_mi
 uniform vec3 deep = vec3(0.0012, 0.0024, 0.0028);
 uniform vec3 fall = vec3(0.0, -21.0, 1.0);
 uniform float seen = 0.16;
+uniform float drops = 1.0;              // 0: nothing falls into it from anywhere
 uniform vec4 drop = vec4(0.0);          // one that falls always in the same place: x, z, how many seconds apart, how hard (cd_onedrop.gdshader)
 uniform float drop_fall = 0.662;        // ... and how long it is in the air
 varying vec3 wp;
@@ -29,7 +30,7 @@ vec2 slope(vec2 p) {
 		vec2 e = p - c;
 		float q = length(e) + 1e-4;
 		float w = q - 0.42 * t;
-		g += e / q * 0.05 * exp(-w * w * 60.0) * sin(w * 42.0) * exp(-t * 0.75) * smoothstep(2.2, 1.6, q);
+		g += e / q * drops * 0.05 * exp(-w * w * 60.0) * sin(w * 42.0) * exp(-t * 0.75) * smoothstep(2.2, 1.6, q);
 	}
 	if (drop.w > 0.0) {
 		vec2 e = p - drop.xy;

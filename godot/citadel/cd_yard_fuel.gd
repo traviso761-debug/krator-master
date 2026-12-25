@@ -83,19 +83,20 @@ static func _court(z: Node3D, k: Cd) -> void:
 			var out := r + rng.randf_range(-0.03, 0.03)
 			hive.push(Transform3D(Basis(Vector3.UP, a) * Basis(Vector3.BACK, rng.randf() * TAU), Vector3(sin(a) * out, y, cos(a) * out)))
 			var tri := PackedVector2Array([v2(-s, -s * 0.75), v2(s * 1.05, -s * 0.70), v2(s * 0.5, s * 0.85), v2(-s * 0.45, s * 0.8)])
-			hive.face("endg", PackedVector3Array([Vector3(tri[0].x, tri[0].y, 0), Vector3(tri[1].x, tri[1].y, 0), Vector3(tri[2].x, tri[2].y, 0), Vector3(tri[3].x, tri[3].y, 0)]), Vector3.BACK)
+			var end: String = ["ende", "ende.d", "ende", "ende.g"][rng.randi() % 4]
+			hive.face(end, PackedVector3Array([Vector3(tri[0].x, tri[0].y, 0), Vector3(tri[1].x, tri[1].y, 0), Vector3(tri[2].x, tri[2].y, 0), Vector3(tri[3].x, tri[3].y, 0)]), Vector3.BACK)
 			for e in 4:
 				var p := tri[e]
 				var q := tri[(e + 1) % 4]
 				var m := (p + q).normalized()
-				hive.quad("bark.r" if e == 0 else "beam", Vector3(p.x, p.y, 0), Vector3(q.x, q.y, 0), Vector3(q.x, q.y, -0.34), Vector3(p.x, p.y, -0.34), Vector3(m.x, m.y, 0))
+				hive.quad("bark.g" if e == 0 else "ende.d", Vector3(p.x, p.y, 0), Vector3(q.x, q.y, 0), Vector3(q.x, q.y, -0.34), Vector3(p.x, p.y, -0.34), Vector3(m.x, m.y, 0))
 			hive.pop()
 	for q: Array in [[8.0, -58.0], [11.6, -58.6], [8.4, -54.2], [12.2, -55.0]]:
 		k.put("wood_hive", Transform3D(Basis(Vector3.UP, float(q[0]) * 2.0), Vector3(q[0], 0.0, q[1])))
 		k.sol_cyl(Vector3(q[0], 0, q[1]), 1.34, 2.4)
 	k.put(Craft.ladder(k, 3.0, 0.9), Transform3D(Basis(Vector3.UP, 0.6), Vector3(9.5, 0.0, -52.8)))
-	k.bx("endg", 14.2, 0.0, -56.3, 15.0, 0.62, -55.5, 0.04, "bt")      # a block, an axe in it
-	k.flat("endg", Cd.rect2(14.2, -56.3, 15.0, -55.5), 0.62)
+	k.lathe_at("bark.g", v2(14.6, -55.9), PackedVector2Array([v2(0.45, 0.0), v2(0.42, 0.14), v2(0.40, 0.58), v2(0.385, 0.62)]), 22)      # a block, an axe in it
+	k.flat("ende.d", Cd.ring(22, 0.39, v2(14.6, -55.9)), 0.619)
 	k.sol_box(14.2, 0.0, -56.3, 15.0, 0.62, -55.5)
 	k.tube("maho", PackedVector3Array([Vector3(14.55, 0.80, -55.9), Vector3(14.1, 1.42, -55.6)]), 0.022, 7, true)
 	k.push(Transform3D(Basis(Vector3.UP, 0.6) * Basis(Vector3.BACK, 0.6), Vector3(14.58, 0.74, -55.92)))

@@ -14,7 +14,7 @@ const Stores := preload("res://citadel/cd_under_stores.gd")
 const Homes := preload("res://citadel/cd_yard_rooms.gd")
 const Other := preload("res://citadel/cd_bath_rooms.gd")
 const TALLOW := Color(1.0, 0.87, 0.68)
-const DAY := Color(1.0, 0.98, 0.94)
+const DAY := Color(0.91, 0.965, 1.0)
 const HOT := Vector2(7.0, 0.2)           # the hot room's middle ...
 const SPRING := 7.0                      # ... where its dome begins, how wide it is and how high
 const DR := 7.6
@@ -56,14 +56,16 @@ static func _dress(z: Node3D) -> void:
 		"wall": [{"what": "blind", "w": 2.5, "h": 7.3, "y": 3.7, "head": "persian", "n": 14, "gap": 0.72, "orders": [], "rev": LIME, "deep": 0.36, "fill": LIME, "fill_d": 0.35, "sill": "slab"}],
 		"corn": {"steps": [LIME], "n": 3, "dx": 0.16, "dy": 0.16},
 		"ceil": {"k": "dome", "r": 5.3, "soffit": LIME, "ring": [LIME], "edge": LIME, "tiers": 3, "hi": 0.36, "out": 0.24, "drum": 1.7, "dkey": LIME, "gold": "bron", "glass": "gl.frost", "panes": 16, "keys": [LIME], "gores": 24, "h": 3.0, "rib": LIME, "rw": 0.03, "eye": "bron", "eye_r": 0.34}})
-	Other.slabs(k, "slab", r["poly"], 1.30, 2.60, 0.0, 3, {"from": v2(-21.65, -1.1)})
+	Other.slabs(k, "slab.g", r["poly"], 1.30, 2.60, 0.0, 3, {"from": v2(-21.65, -1.1)})
 	k.sol_floor(r["poly"], 0.0)
 	# the day comes in by the drum, over the linen, and down through it
 	z.area(Vector3(-21, 14.0, 0.2), Vector3(0, -1, 0), 9.5, 9.5, DAY, 0.36, 11.0, {"role": "day", "gi": 1.0, "fog": 0.6, "spec": 0.1})
-	z.area(Vector3(-21, 6.7, 0.2), Vector3(0, -1, 0), 11.0, 12.0, Color(1.0, 0.965, 0.90), 0.115, 9.5, {"role": "day", "gi": 0.6, "fog": 0.6, "spec": 0.15})
+	z.area(Vector3(-21, 6.7, 0.2), Vector3(0, -1, 0), 8.0, 9.4, Color(0.95, 0.975, 1.0), 0.20, 7.6, {"role": "day", "gi": 0.6, "fog": 0.6, "spec": 0.12})
+	z.area(Vector3(-21, 11.9, 0.2), Vector3(0, 1, 0), 8.4, 8.4, DAY, 0.34, 7.0, {"role": "day", "gi": 0.8, "fog": 0.0, "spec": 0.0})      # (and the dome over it has all of it)
 	# ... and at night four lamps burn up there, where nobody sees them
 	z.area(Vector3(-21, 12.4, 0.2), Vector3(0, -1, 0), 9.0, 10.0, TALLOW, 0.075, 12.0, {"role": "eve", "by": 0.0, "gi": 1.0, "fog": 0.5, "spec": 0.0})
-	z.area(Vector3(-21, 6.7, 0.2), Vector3(0, -1, 0), 11.0, 12.0, TALLOW, 0.034, 9.5, {"role": "eve", "by": 0.0, "gi": 0.6, "fog": 0.5, "spec": 0.0})
+	z.area(Vector3(-21, 6.7, 0.2), Vector3(0, -1, 0), 8.0, 9.4, TALLOW, 0.060, 7.6, {"role": "eve", "by": 0.0, "gi": 0.6, "fog": 0.5, "spec": 0.0})
+	z.area(Vector3(-21, 11.9, 0.2), Vector3(0, 1, 0), 8.4, 8.4, TALLOW, 0.05, 7.0, {"role": "eve", "by": 0.0, "gi": 0.5, "fog": 0.0, "spec": 0.0})
 	_linen(z)
 	_rolls(z, r)
 	_gallery(z, r)
@@ -105,11 +107,12 @@ static func _dress(z: Node3D) -> void:
 		k.push(Transform3D(Basis.IDENTITY, Vector3(x, 0.0, 3.5)))
 		k.sb("slab", -1.9, 0.0, -0.72, 1.9, 0.34, 0.72, 0.014)
 		k.bx(SLATE, -1.93, 0.0, -0.75, 1.93, 0.06, 0.75, 0.0, "b")
-		for s: float in [-1.0, 1.0]:
-			for j in 3:
-				k.put(Parts.cushion(k, CLOTH if (j + int(s)) % 2 else "mu.#b3a993", 1.2, 0.60, 0.13, CLOTH if (j + int(s)) % 2 else "mu.#b3a993"), Transform3D(Basis(Vector3.UP, 0.012 * sin(j * 3.0 + s)), Vector3(-1.24 + 1.24 * j, 0.34, s * 0.38)))
-				k.put(Parts.bolster(k, CLOTH, 0.11, 1.0, CLOTH), Transform3D(Basis.IDENTITY, Vector3(-1.24 + 1.24 * j, 0.58, s * 0.10)))
+		k.put(Other.pad(k, CLOTH, 3.72, 1.36, 0.12), Transform3D(Basis.IDENTITY, Vector3(0, 0.34, 0)))
+		for j in 3:
+			k.put(Parts.bolster(k, "mu.#aaa18d", 0.12, 1.14, "mu.#aaa18d"), Transform3D(Basis(Vector3.UP, 0.02 * sin(j * 3.0 + x)), Vector3(-1.22 + 1.22 * j, 0.575, 0.0)))
 		k.pop()
+		k.put(Other.hamper(k), Transform3D(Basis(Vector3.UP, x), Vector3(x + 2.42, 0.0, 3.4)))
+		k.sol_cyl(Vector3(x + 2.42, 0.0, 3.4), 0.36, 0.62)
 	for q: Array in [[-27.2, -2.0], [-14.9, -2.05]]:
 		Sets.pot(z, r, "paddle.d", float(q[0]) + 21.0, float(q[1]) - 0.2, 0.55, "cu.#55514a", "cu.#55514a", 1.1)
 	_clogs(z)
@@ -272,9 +275,7 @@ static func _gallery(z: Node3D, r: Dictionary) -> void:
 		for j in 3:
 			var x := x0 + w * (j + 0.5)
 			var open := (j + up) % 3 != 1
-			k.push(Transform3D(Basis(Vector3.UP, PI), Vector3(x, y, zf)))
-			k.put(Parts.drapes(k, "tow.3", w - 0.16, h - 0.06, {"tie": 0.42, "full": 1.7, "tail": "", "line": "tow.3", "rod": "bron"} if open else {"full": 1.9, "tail": "", "line": "tow.3", "rod": "bron"}), Transform3D(Basis.IDENTITY, Vector3(0, 0, 0)))
-			k.pop()
+			k.put(_curtain(k, w - 0.10, h - 0.10, open), Transform3D(Basis(Vector3.UP, PI if (j + up) % 2 else 0.0), Vector3(x, y, zf + 0.06)))
 			# a bench, a glass, a peg or two
 			var d := 7.98 - zf
 			k.sb(WOOD, x - w * 0.5 + 0.05, y + 0.40, 7.98 - minf(0.55, d * 0.5), x + w * 0.5 - 0.05, y + 0.45, 7.98, 0.008)
@@ -295,6 +296,32 @@ static func _gallery(z: Node3D, r: Dictionary) -> void:
 	k.pop()
 	z.thing({"id": "bath.place", "p": Vector3(-20.0, 0.8, 6.8), "kind": "sit"})
 	r["gallery"] = Y
+
+
+## a plain curtain on rings, w wide and h high: drawn, or pushed to its left. Its foot is at y 0
+static func _curtain(k: Cd, w: float, h: float, open: bool) -> String:
+	var nm := "bath_curtain_%d_%d_%d" % [int(w * 100), int(h * 100), int(open)]
+	if k.has_part(nm):
+		return nm
+	var p := k.piece(nm, 60.0)
+	p.tube("bron", PackedVector3Array([Vector3(-w * 0.5, h, 0), Vector3(w * 0.5, h, 0)]), 0.013, 8, true)
+	var W := 0.40 if open else w - 0.03
+	var folds := 8 if open else roundi(w / 0.19)
+	var deep := 0.092 if open else 0.036
+	var f := func(u: float, v: float) -> Vector3:
+		var full := 0.55 + 0.45 * smoothstep(0.0, 0.35, v)
+		var a := u * folds * TAU
+		var lean := 0.06 * sin(PI * v) if open else 0.0      # (pushed aside it bellies a little)
+		return Vector3(-w * 0.5 + 0.02 + W * u + lean * u + 0.014 * sin(a * 2.0 + 0.6) * full, h - 0.045 - (h - 0.075 - 0.010 * sin(a + u * 5.0)) * v, deep * full * (sin(a) + 0.22 * sin(a * 0.5 + 1.3) + 0.10 * sin(v * 5.0 + u * 11.0)))
+	Parts.cloth(p, "tow.3", w * 1.5, h - 0.08, folds * 10, 14, f, true, true)
+	for j in folds + 1:
+		var x := -w * 0.5 + 0.02 + W * j / folds
+		var ring := PackedVector3Array()
+		for i in 9:
+			var a := TAU * i / 8.0
+			ring.append(Vector3(x, h + cos(a) * 0.024 - 0.008, sin(a) * 0.024))
+		p.tube("bron", ring, 0.0035, 4)
+	return nm
 
 
 ## the pegs, all of one height. From the door: the kitchens', the guard's, the clerks', the court's; and at the end of them one robe on four
@@ -350,7 +377,7 @@ static func _font(z: Node3D) -> void:
 	var c := Vector3(-21.0, 0.0, -2.7)
 	k.push(Transform3D(Basis.IDENTITY, c))
 	k.lathe("wa.sheet", PackedVector2Array([v2(1.150, 0.0), v2(1.105, 0.44), v2(1.095, 0.490), v2(1.070, 0.512), v2(1.040, 0.516)]), 72)
-	k.flat("wa.basin", Cd.ring(72, 1.042), 0.516)
+	k.flat("wa.brim", Cd.ring(72, 1.042), 0.516)
 	k.lathe("void", PackedVector2Array([v2(1.235, 0.0015), v2(1.140, 0.0015)]), 72)      # a slot round its foot takes it away
 	k.lathe(SLATE, PackedVector2Array([v2(1.50, 0.0), v2(1.49, 0.012), v2(1.235, 0.012), v2(1.225, 0.0)]), 72)
 	k.pop()
@@ -424,10 +451,11 @@ static func _hot(z: Node3D) -> void:
 	var alcove := {"x": 0.0, "y": 0.44, "w": 2.5, "h": 3.2, "head": "persian", "n": 10, "orders": [[0.14, -0.05, "slab"], [0.06, 0.04, "slab"]], "sill": "slab",
 		"niche": {"back": "ta.wh", "hood": ["ta.wh", LIME], "edge": LIME, "deep": 0.85, "floor": "slab", "tiers": 5}}
 	var r := Rooms.dress(z, "bath.hot", {"wall_h": 6.92,
-		"floor": {"key": "cal"},
-		"bands": [[0.0, 0.18, SLATE], [0.18, 6.92, "cal"]], "door": {"g": DOOR, "h": DOOR}, "wall": [],
+		"bands": [[0.0, 0.18, SLATE], [0.18, 6.92, "hotm", 0.0, v2(1.66, 2.25)]], "door": {"g": DOOR, "h": DOOR}, "wall": [],
 		"corn": {"honey": ["st.wh", "ta.wh"], "edge": "st.wh", "tiers": 2, "hi": 0.36, "out": 0.17}},
 		{"more": {0: [alcove], 5: [alcove], 7: [alcove]}})
+	Other.slabs(k, "hotm", r["poly"], 1.25, 2.5, 0.0, 9, {"holes": [Cd.ring(48, 2.30, HOT)], "from": HOT - v2(0.625, 1.25), "joint": 0.004, "under": "pt.#4a463e"})
+	k.sol_floor(r["poly"], 0.0)
 	# the dome
 	Rooms.flat_hole(k, "ta.wh", r["top"], Cd.ring(96, DR, HOT), 6.92, false)
 	k.push(Transform3D(Basis.IDENTITY, c))
@@ -451,7 +479,7 @@ static func _hot(z: Node3D) -> void:
 		var n := inward(q[0], q[1])
 		k.put(nm, Transform3D(Basis.looking_at(-n, Vector3.UP if absf(n.y) < 0.97 else Vector3.FORWARD), on_dome(q[0], q[1])))
 		list.append([on_dome(q[0], q[1], 0.05), n, q[2], TINT[q[3]]])
-	z.stars("Star", list, {"mid": HOT, "floor": 0.0, "n": 8, "ap": 8.0, "turn": 0.0, "top": SPRING + DH}, {"air": 0.17, "spot": 1.05, "breath": 0.10})
+	z.stars("Star", list, {"mid": HOT, "floor": 0.0, "n": 8, "ap": 8.0, "turn": 0.0, "top": SPRING + DH}, {"air": 0.17, "spot": 0.72, "breath": 0.10})
 	z.area(Vector3(HOT.x, 12.2, HOT.y), Vector3(0, -1, 0), 6.0, 6.0, Color(0.92, 0.97, 1.0), 0.26, 13.0, {"role": "day", "gi": 1.3, "fog": 0.9, "spec": 0.4})
 	_navel(z)
 	_hours(z)
@@ -469,6 +497,12 @@ static func _hot(z: Node3D) -> void:
 		k.tube("bron", PackedVector3Array([Vector3(2.55, 1.44, 0.02), Vector3(2.55, 1.42, 0.07), Vector3(2.55, 1.34, 0.085), Vector3(2.55, 1.24, 0.07)]), [0.016, 0.02, 0.028, 0.034], 10, true)
 		for q in 4:
 			k.tube("bron", PackedVector3Array([Vector3(2.526 + 0.016 * q, 1.25, 0.075), Vector3(2.524 + 0.017 * q, 1.20, 0.085), Vector3(2.527 + 0.015 * q, 1.165, 0.06)]), [0.009, 0.009, 0.007], 6, true))
+	for j in 4:      # and where there is no basin, four lamps stand in the corners
+		var a := PI * (j * 2 + 1) / 8.0
+		var in_ := HOT + Vector2.from_angle(a) * 7.95
+		k.put(Other.stem(k, 1.35), Transform3D(Basis(Vector3.UP, -a), Vector3(in_.x, 0.0, in_.y)))
+		k.sol_cyl(Vector3(in_.x, 0, in_.y), 0.13, 1.35)
+		z.omni(Vector3(in_.x, 1.62, in_.y), TALLOW, 0.62, 9.0, {"role": "eve", "by": 0.0, "gi": 1.2, "fog": 0.8, "flick": 0.15, "size": 0.02, "spec": 0.3})
 	for q: Array in [[14.1, 0.2], [3.0, -6.0], [11.0, -6.0]]:
 		z.omni(Vector3(q[0], 2.75, q[1]), TALLOW, 0.55, 9.0, {"role": "eve", "by": 0.0, "gi": 1.2, "fog": 0.8})
 	for q: Array in [[6.0, -0.6], [9.0, 1.4]]:
@@ -480,7 +514,7 @@ static func _hot(z: Node3D) -> void:
 	z.thing({"id": "bath.knock", "p": Vector3(14.9, 1.3, 2.75), "kind": "use"})
 
 
-const TINT := {"wh": Color(1.0, 0.94, 0.84), "go": Color(1.0, 0.66, 0.20), "ro": Color(1.0, 0.36, 0.34), "aq": Color(0.16, 0.90, 0.72), "sk": Color(0.20, 0.48, 1.0), "am": Color(1.0, 0.42, 0.04)}
+const TINT := {"wh": Color(1.0, 0.97, 0.92), "go": Color(1.0, 0.91, 0.74), "ro": Color(1.0, 0.88, 0.80), "aq": Color(0.78, 0.95, 0.88), "sk": Color(0.78, 0.89, 1.0), "am": Color(1.0, 0.42, 0.04)}      # the glass is what glass was: green, blue or honey according to the sand it came from. One was coloured on purpose
 
 
 ## the stone one lies on: a belly with a navel, and the floor's blue lines, which are the dome's arms drawn on the ground, run in under it
@@ -493,9 +527,10 @@ static func _navel(z: Node3D) -> void:
 		var x := 2.22 * (1.0 - u)
 		var y := 0.40 + 0.17 * (1.0 - pow(x / 2.22, 2.0)) - 0.13 * exp(-pow(x / 0.16, 2.0))
 		top.append(v2(x, y))
-	k.lathe(SLATE, PackedVector2Array([v2(2.36, 0.0), v2(2.36, 0.10), v2(2.26, 0.13)]), 72)
-	k.lathe("cal", PackedVector2Array([v2(2.14, 0.13), v2(2.14, 0.33), v2(2.22, 0.40)]), 72)
-	k.lathe("cal", top, 72)
+	k.lathe(SLATE, PackedVector2Array([v2(2.36, 0.0), v2(2.36, 0.10), v2(2.26, 0.13), v2(2.10, 0.13)]), 72)
+	k.flat("pt.#14110e", Cd.ring(48, 2.34), 0.02, true)
+	k.lathe("hotm", PackedVector2Array([v2(2.14, 0.13), v2(2.14, 0.33), v2(2.22, 0.40)]), 72)
+	k.lathe("hotm", top, 72)
 	k.lathe("bron", PackedVector2Array([v2(0.105, 0.462), v2(0.095, 0.470), v2(0.080, 0.462)]), 24)
 	k.sol_cyl(Vector3.ZERO, 2.25, 0.46)
 	for arm in 8:

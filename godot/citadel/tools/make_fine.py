@@ -1027,6 +1027,204 @@ def hands():
     print('sg_hands', im.size, os.path.getsize(p) // 1024, 'KB')
 
 
+# ---------------------------------------------------------------- an earlier Sultan's paper money
+def notes():
+    """a sheet of paper money, eight notes by four, each .15 m by .30 and upright, pasted up edge over edge: one ink, blue once, and nothing on it a hand could draw
+    again: curves laid through curves. A tile: 1.2 m by 1.2 m"""
+    import json
+    S = 3                                                  # (drawn three times as large)
+    NW, NH = 256, 512
+    d = json.load(open(os.path.join(OUT, '..', 'song.json'), encoding='utf-8'))['lines']
+    sheet = Image.open(os.path.join(OUT, '..', 'song.png')).convert('L')
+    sw, sh = sheet.size
+
+    def text(id_, high):                                   # one line of the Song, as a mask
+        c = d[id_]
+        crop = sheet.crop((int(c['x'] * sw), int(c['y'] * sh), int((c['x'] + c['w']) * sw), int((c['y'] + c['h']) * sh)))
+        im = np.asarray(crop.resize((max(8, int(c['long'] * high)), int(high)), Image.LANCZOS), float) / 255.0
+        return np.clip((im - 0.30) / 0.35, 0, 1)
+
+    def master(kind):
+        w, h = NW * S, NH * S
+        im = Image.new('L', (w, h), 0)
+        g = ImageDraw.Draw(im)
+
+        def curve(p, v=150, wd=2):
+            g.line([tuple(q) for q in p], fill=v, width=wd)
+        t = np.linspace(0, 1, 700)
+        for (x0, y0, x1, y1) in ((20, 34, w - 20, 34), (20, h - 34, w - 20, h - 34)):              # the border: ten waves through each other
+            for k in range(10):
+                ph = TAU * k / 10
+                y = y0 + 19 * np.sin(TAU * t * 11 + ph) * (0.72 + 0.28 * np.sin(TAU * t * 22 + ph * 2))
+                curve(np.stack([x0 + (x1 - x0) * t, y], 1), 130)
+        for x0 in (34, w - 34):
+            for k in range(10):
+                ph = TAU * k / 10
+                x = x0 + 19 * np.sin(TAU * t * 23 + ph) * (0.72 + 0.28 * np.sin(TAU * t * 46 + ph * 2))
+                curve(np.stack([x, 20 + (h - 40) * t], 1), 130)
+        for q in (62, 67, 74):
+            g.rectangle((q, q, w - q, h - q), outline=170 if q != 67 else 90, width=2)
+        a = np.linspace(0, TAU, 1500)
+
+        def rose_(cx, cy, r0, r1, n, m, lines, v=135, sq=1.0):
+            for k in range(lines):
+                ph = TAU * k / lines
+                r = (r0 + r1) * 0.5 + (r1 - r0) * 0.5 * np.sin(n * a + ph) * (0.80 + 0.20 * np.cos(m * a - ph))
+                curve(np.stack([cx + r * np.cos(a), cy + r * np.sin(a) * sq], 1), v)
+        cx, big = w * 0.5, w * 0.335
+        cy = h * (0.255, 0.5, 0.715)[kind]                                                         # the wheel: above, in the middle, below
+        rose_(cx, cy, big * 0.60, big, 24, 8, 14)
+        rose_(cx, cy, big * 0.62, big * 0.80, 40, 12, 8, 110)
+        rose_(cx, cy, big * 0.10, big * 0.30, 9, 3, 7, 120)
+        for q in (0.585, 0.565, 1.02):
+            g.ellipse((cx - big * q, cy - big * q, cx + big * q, cy + big * q), outline=190, width=2)
+        if kind == 1:
+            for s in (-1, 1):
+                rose_(cx, cy + s * h * 0.29, big * 0.30, big * 0.62, 16, 4, 10)
+        a_ = np.asarray(im, float) / 255.0
+        yy, xx = np.mgrid[0:h, 0:w]
+        # a ground of lines as fine as they could be cut, thicker where it is darker: the mountain, and the sky over it
+        fx, fy = (xx - w * 0.5) / w * 0.72, (yy - h * (0.60, 0.5, 0.30)[kind]) / (h * 0.42)
+        hill = 0.30 - 0.56 * np.exp(-((fx - 0.07) / 0.13) ** 2) - 0.22 * np.exp(-((fx + 0.18) / 0.09) ** 2) - 0.05 * np.sin(fx * 31.0) - 0.03 * np.sin(fx * 67.0 + 1.0)
+        under = np.clip((fy - hill) * 26.0, 0, 1)
+        tone = 0.13 + under * (0.36 + 0.20 * np.sin(fx * 40.0 + fy * 21.0)) * np.exp(-np.clip(fy - hill, 0, 1) * 2.4)
+        phase = yy + 5.0 * np.sin(xx / 61.0) + 18.0 * under * np.sin(xx / 83.0 + yy / 57.0)
+        ln = np.clip((tone * 6.0 - np.abs((phase % 6.0) - 3.0)) * 0.9 + 0.3, 0, 1)
+        inside = (np.minimum(np.minimum(xx, w - xx), np.minimum(yy, h - yy)) > 76).astype(float)
+        away = np.clip((np.hypot(xx - cx, yy - cy) - big * 1.05) / 6.0, 0, 1)
+        if kind == 1:
+            for s in (-1, 1):
+                away *= np.clip((np.hypot(xx - cx, yy - cy - s * h * 0.29) - big * 0.66) / 6.0, 0, 1)
+        a_ = np.maximum(a_, ln * inside * away * 0.62)
+
+        def lay(m, x, y, v=1.0, clear=0.0):
+            hh, ww = m.shape
+            x, y = int(x), int(y)
+            ww = min(ww, w - x)
+            r = a_[y:y + hh, x:x + ww]
+            if clear > 0:
+                blur = np.asarray(Image.fromarray((m * 255).astype(np.uint8)).filter(ImageFilter.GaussianBlur(5)), float)[:, :ww] / 255.0
+                r *= 1 - np.clip(blur * clear, 0, 1)
+            a_[y:y + hh, x:x + ww] = np.maximum(r, m[:, :ww] * v)
+        for id_, hi, at in ((('decree', 60, 0.445), ('sea', 40, 0.795), ('caves', 40, 0.845)), (('decree', 58, 0.345), ('xanadu', 44, 0.655)),
+                            (('paradise', 50, 0.105), ('xanadu', 42, 0.480), ('circle', 38, 0.905)))[kind]:
+            m = text(id_, hi)
+            lay(m, (w - m.shape[1]) * 0.5, h * at, 0.95, 2.4)
+        # how much it is: rings, as many as it is worth
+        n = (3, 7, 5)[kind]
+        for j in range(n):
+            x, y = w * 0.5 + 28 * (j - (n - 1) * 0.5), h * (0.925, 0.075, 0.455)[kind]
+            q = np.hypot(xx - x, yy - y)
+            a_ = np.maximum(a_, np.clip(2.6 - np.abs(q - 8.0), 0, 1))
+        return a_
+
+    masters = [master(q) for q in range(3)]
+    rng = np.random.default_rng(1741)
+    W, H = NW * 8, NH * 4
+    paper = np.array([194, 184, 160.0])
+    ink = np.array([70, 87, 101.0])
+    c = np.ones((H, W, 3)) * np.array([92, 84, 71.0])
+    order = [(r, q) for r in range(4) for q in range(8)]
+    rng.shuffle(order)
+    for r, q in order:                                     # each laid over its neighbours by a finger's breadth
+        k = int(rng.choice([0, 0, 0, 1, 2, 2]))
+        ow, oh = NW + 10, NH + 12
+        m = Image.fromarray((masters[k] * 255).astype(np.uint8))
+        turn = rng.normal(0, 0.50) + (180 if rng.random() < 0.05 else 0)
+        pad = 16
+        big = Image.new('L', (ow + pad * 2, oh + pad * 2), 0)
+        big.paste(m.resize((ow, oh), Image.LANCZOS), (pad, pad))
+        al = Image.new('L', big.size, 0)
+        ImageDraw.Draw(al).rectangle((pad, pad, pad + ow - 1, pad + oh - 1), fill=255)
+        big, al = big.rotate(turn, Image.BICUBIC), al.rotate(turn, Image.BICUBIC)
+        a = np.asarray(big, float) / 255.0
+        o = np.asarray(al, float) / 255.0
+        hh, ww = a.shape
+        g = np.random.default_rng(2000 + r * 8 + q)
+        age = g.uniform(0.80, 1.08)
+        st = soft(hh, ww, 90, g) * 0.10 + soft(hh, ww, 16, g) * 0.035
+        pc = paper * age * (1 + st)[..., None] * (1.0 + np.array([0.02, 0.0, -0.05]) * g.uniform(-1, 2.2))
+        edge = np.clip(1 - np.asarray(al.filter(ImageFilter.GaussianBlur(7)), float) / 255.0, 0, 1)
+        pc = pc * (1 - np.array([0.20, 0.25, 0.33]) * edge[..., None])                     # (browner towards their edges)
+        if g.random() < 0.6:                                                               # it was folded once
+            fx = int(hh * g.uniform(0.40, 0.60))
+            pc[fx:fx + 1] *= 0.86
+            pc[fx + 1:fx + 2] *= 1.05
+        fade = g.uniform(0.34, 0.86) * np.clip(0.95 + 0.5 * soft(hh, ww, 60, g), 0, 1.1)
+        k_ = np.clip(a * fade, 0, 1)[..., None]
+        pc = pc * (1 - k_) + ink * k_
+        sx, sy = ww * 0.70, hh * (0.62, 0.72, 0.40)[k]                                # the seal: red, one corner of it dry
+        yy, xx = np.mgrid[0:hh, 0:ww]
+        u, v = (xx - sx) / 19.0, (yy - sy) / 19.0
+        box = np.clip((1 - np.maximum(np.abs(u), np.abs(v))) * 19, 0, 1)
+        rr, th = np.hypot(u, v), np.arctan2(v, u)                                          # (a frame, a ring, and in it a flower of five leaves: nobody's letter)
+        cutm = ((np.abs(np.maximum(np.abs(u), np.abs(v)) - 0.80) < 0.05) | (np.abs(rr - 0.60) < 0.05) | (np.abs(rr - 0.34 * (0.72 + 0.28 * np.cos(5 * th))) < 0.05)).astype(float)
+        se = (box * (1 - cutm) * np.clip(0.75 + 0.9 * soft(hh, ww, 9, g), 0, 1) * 0.72)[..., None]
+        pc = pc * (1 - se) + np.array([112, 44, 34.0]) * se
+        x0 = q * NW - pad - 5 + int(round(rng.normal(0, 2.4)))
+        y0 = r * NH - pad - 6 + int(round(rng.normal(0, 4.5)))
+        sha = np.asarray(al.filter(ImageFilter.GaussianBlur(3)), float) / 255.0
+        ys = (np.arange(hh) + y0) % H
+        xs = (np.arange(ww) + x0) % W
+        ys2 = (ys + 2) % H
+        c[np.ix_(ys2, xs)] *= 1 - 0.34 * (sha * (1 - o))[..., None]                        # (its shadow on those under it)
+        cur = c[np.ix_(ys, xs)]
+        c[np.ix_(ys, xs)] = cur * (1 - o[..., None]) + pc * o[..., None]
+    save('pi_notes', c, 88)
+
+
+def calf():
+    """a calf's skin on its frame with the day behind it, 1.24 m by 1.72: honey where it is thick along the back and the neck, paler down the flanks, and in it everything the
+    animal had run through it: veins from the spine outward, dividing"""
+    W, H = 1000, 1387
+    g = np.random.default_rng(88)
+    yy, xx = np.mgrid[0:H, 0:W]
+    x, y = (xx / W - 0.5) * 1.24, (yy / H - 0.5) * 1.72                                     # (metres from its middle; y down)
+    slow = soft(H, W, 210, g) * 0.8 + soft(H, W, 70, g) * 0.45 + soft(H, W, 22, g) * 0.2
+    spine = np.exp(-((x + 0.012 * np.sin(y * 5.0)) / 0.075) ** 2)
+    neck = np.clip((-y - 0.45) / 0.35, 0, 1)
+    rump = np.clip((y - 0.42) / 0.35, 0, 1)
+    legs = np.clip((np.abs(x) - 0.36) / 0.16, 0, 1)
+    thick = 0.30 + 0.42 * spine * (0.7 + 0.3 * np.cos(y * 3.0)) + 0.34 * neck + 0.24 * rump + 0.30 * legs + 0.22 * slow
+    ribs = 0.5 + 0.5 * np.sin((y + 0.35 * np.abs(x)) * 62.0 + 0.8 * slow)
+    thick += 0.045 * ribs * np.exp(-((np.abs(x) - 0.17) / 0.10) ** 2) * np.exp(-((y + 0.02) / 0.26) ** 2)
+    im = Image.new('L', (W * 2, H * 2), 0)
+    d = ImageDraw.Draw(im)
+
+    def vein(px, py, a, wd, n):                                                           # one that wanders, and divides
+        pts = [(px, py)]
+        for i in range(n):
+            a += g.normal(0, 0.16)
+            px += np.cos(a) * 13
+            py += np.sin(a) * 13
+            pts.append((px, py))
+            if wd > 1.1 and g.random() < 0.085:
+                vein(px, py, a + g.choice([-1, 1]) * g.uniform(0.35, 0.8), wd * 0.66, int(n * 0.6))
+            wd *= 0.994
+        d.line(pts, fill=int(np.clip(70 + wd * 34, 0, 235)), width=max(1, int(round(wd))))
+    for s in (-1, 1):
+        for i in range(15):
+            y0 = -0.62 + 1.24 * i / 14 + g.normal(0, 0.02)
+            vein(W + s * 26, (y0 / 1.72 + 0.5) * H * 2, (0 if s > 0 else np.pi) + s * (0.55 * np.sign(y0) * min(1, abs(y0) * 1.6)) + g.normal(0, 0.15), g.uniform(2.6, 5.2), int(g.uniform(34, 62)))
+    v = np.asarray(im.filter(ImageFilter.GaussianBlur(1.6)).resize((W, H), Image.LANCZOS), float) / 255.0
+    v = np.clip(v, 0, 1) * np.clip(1.15 - 0.4 * thick, 0.3, 1)
+    grain = g.normal(0, 1, (H, W))
+    grain = np.asarray(Image.fromarray(np.clip(grain * 40 + 128, 0, 255).astype(np.uint8)).filter(ImageFilter.GaussianBlur(0.9)), float) / 255.0 - 0.5
+    thin_, fat = np.array([232, 205, 158.0]), np.array([142, 92, 46.0])
+    t = np.clip(thick, 0, 1.15)[..., None]
+    c = thin_ * (1 - t) + fat * t
+    c *= 1 - 0.34 * v[..., None] * np.array([0.75, 1.0, 1.15])
+    c *= 1 + 0.42 * grain[..., None]
+    for (cx, cy, a, b, turn) in ((0.21, 0.13, 0.026, 0.0075, 0.9), (-0.30, -0.27, 0.012, 0.005, -0.5)):      # where the knife went through, it drew out long
+        u = (x - cx) * np.cos(turn) + (y - cy) * np.sin(turn)
+        w = -(x - cx) * np.sin(turn) + (y - cy) * np.cos(turn)
+        q = np.sqrt((u / a) ** 2 + (w / b) ** 2)
+        c *= 1 - 0.45 * np.exp(-((q - 1.25) / 0.28) ** 2)[..., None]
+        k = np.clip((1.0 - q) * 6, 0, 1)[..., None]
+        c = c * (1 - k) + np.array([252, 248, 240.0]) * k
+    save('gl_hide', c, 88)
+
+
 DIM = ('2a2622', 1.2)          # what all eight have in common: smoked glass, and a little that has stayed clear
 EIGHT = [[('8e1018', 4), ('5c0a14', 3.4), DIM, ('b0483a', 1.2), (CLEAR, .5)], [('a85410', 4), ('7a340c', 3.4), DIM, ('d09448', 1.3), (CLEAR, .5)], [('ae7e18', 4), ('7c5410', 3.4), DIM, ('dcb868', 1.3), (CLEAR, .5)],
          [('1a5434', 4), ('0e3626', 3.4), DIM, ('72905a', 1.2), (CLEAR, .5)], [('0e6064', 4), ('0a3c46', 3.4), DIM, ('74aca8', 1.2), (CLEAR, .5)], [('142c74', 4), ('0c1a4a', 3.4), DIM, ('6488ba', 1.2), (CLEAR, .5)],
@@ -1039,7 +1237,7 @@ MAKE = {
     'gl_rose_warm': lambda: rose('gl_rose_warm', [(WINE, 1.6), (RUBY, 2.0), (AMBER, 2.2), (HONEY, 1.8), (CLEAR, 1.8)], 31),
     'gl_rose_cool': lambda: rose('gl_rose_cool', [('0c1c50', 1.6), (COBALT, 2.4), (TEAL, 1.6), (SKY, 1.4), (AQUA, 1.4), (CLEAR, 1.8)], 32),
     'gl_wheel': lambda: rose('gl_wheel', None, 41, 24, (0.13, 0.27, 0.42, 0.57, 0.71, 0.84), 3072, 7.5, (0.965, 0.60), 0.055, 2, EIGHT),
-    'gl_orosi': orosi, 'gl_peye': bullseye, 'sg_hands': hands, 'pi_giant': globe, 'pi_lantern': lantern, 'pi_peak': peak,
+    'gl_orosi': orosi, 'gl_peye': bullseye, 'sg_hands': hands, 'pi_giant': globe, 'pi_lantern': lantern, 'pi_peak': peak, 'pi_notes': notes, 'gl_hide': calf,
     'pi_vase': lambda: scroll('pi_vase', 1.0, 2.0, (14, 32, 25), (184, 140, 66), (18, 24, 20), (112, 116, 66), 51, [(196, 178, 140), (122, 42, 32)], 768),
 }
 
