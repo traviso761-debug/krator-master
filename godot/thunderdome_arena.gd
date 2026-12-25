@@ -1061,6 +1061,9 @@ func _process(dt: float) -> void:
 			var fo: Variant = f["node"]
 			if is_instance_valid(fo) and not bool(f.get("down", false)):
 				(fo as Node3D).call("step", step)
+		# (after a bout called a draw both sides are still in their guard, and it is their brains that pose them)
+		if combat != null:
+			(combat.get("director") as KCombatDirector).tick(step)
 	var t_b := Time.get_ticks_usec()
 	_step_drags()
 	for r: Node in portcullis:
