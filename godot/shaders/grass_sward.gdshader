@@ -9,6 +9,7 @@ render_mode cull_disabled;
 
 #include "res://shaders/kcolour.gdshaderinc"
 #include "res://shaders/lib/khorizon.gdshaderinc"
+#include "res://shaders/lib/klight_horizon.gdshaderinc"
 
 global uniform vec2 atm_wind;
 global uniform float atm_gust_amp;
@@ -20,6 +21,9 @@ uniform float fade_start = 62.0;
 uniform float fade_end = 84.0;
 uniform float stagger_m = 14.0;
 uniform bool far_melt = false;
+// 1: the blades take the far ranges' shade the ground takes (lib/klight_horizon). Off, a sward in a mountain's shadow past the
+// shadow map stands sunlit on dark ground (openworld/se-basins/PLAN.md issue 8)
+uniform float range_shade = 0.0;
 uniform bool is_plume_card = false;
 uniform sampler2D plume_tex : source_color, filter_linear_mipmap, repeat_disable;
 uniform sampler2D trample_tex : hint_default_black, filter_linear, repeat_disable;
@@ -85,6 +89,7 @@ void vertex() {
 
 	vec3 hz = khz_evaluate(reg_pos);
 	v_sun_vis = hz.x;
+	if (range_shade > 0.5 && dist_scale > 0.001) v_sun_vis *= klight_horizon(world_base);
 	v_sky_vis = hz.y;
 }
 

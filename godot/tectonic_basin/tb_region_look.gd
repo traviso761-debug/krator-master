@@ -10,6 +10,7 @@ extends Node3D
 ## articulated endemic hexapods with glossy 3D eyes (`roughness <= 0.03`), embodied Yuni homesteads & hero rigs,
 ## and sky-coupled atmosphere with strictly zero night-haze glow (`volumetric_fog_emission_energy = 0.0`).
 
+const StationCamps := preload("res://krator/station_camps.gd")
 const TbTerrain := preload("res://tectonic_basin/tb_terrain.gd")
 const TbFlora := preload("res://tectonic_basin/tb_flora.gd")
 const TbFaunaHome := preload("res://tectonic_basin/tb_fauna_and_homesteads.gd")
@@ -316,6 +317,10 @@ func _build_slot_cable_web(
 		var sp: Array = spans_spec[i]
 		var pa: Vector3 = sp[0]
 		var pb: Vector3 = sp[1]
+		if _active_sampler != null:
+			var ends := _seat_span_on_walls(_active_sampler, pa, pb)
+			pa = ends[0]
+			pb = ends[1]
 		var is_pioneer := bool(sp[2])
 		var rad := lerpf(0.15, 0.20, float(i % 3) * 0.5) if thick_parent else (0.032 if is_pioneer else lerpf(0.082, 0.115, float(i % 3) * 0.5))
 		var slack := 0.038 if is_pioneer else 0.024
@@ -332,6 +337,63 @@ func _build_slot_cable_web(
 	return built
 
 
+## A SPAN'S ENDS IN ITS WALLS (2026-12-21; the owner, of the Loom in the open world: "cables don't seem to connect to opposite
+## wall"). The webs give each end at one rim height less a drop, a few metres off the slot's lip: on the page the two rims
+## stand level and the ends hung 8-25 m out in front of the upper walls, over the benches; in an open world the rims differ
+## (the slot is cut into the drawn ground) and one end hung far off its wall. Each end now takes its own side's rim (the
+## highest ground within WALL_REACH outward, away from the other end), less the drop the spec gave it under the higher rim,
+## and is moved along the span's line, outward to the first ground at that height (or inward, out of the rock), and set
+## WALL_BITE into the face. An end with no wall within reach is left as given
+const WALL_REACH := 90.0
+const WALL_BITE := 0.5
+var _ends_walled := 0                  # this station's span ends set in a wall, and all its span ends (apply_station's stats)
+var _ends_all := 0
+
+
+func _seat_span_on_walls(sampler: RefCounted, pa: Vector3, pb: Vector3) -> Array:
+	var d := Vector2(pb.x - pa.x, pb.z - pa.z)
+	if d.length() < 1.0:
+		return [pa, pb]
+	d = d.normalized()
+	var rim_a := _rim_outward(sampler, pa, -d)
+	var rim_b := _rim_outward(sampler, pb, d)
+	var top := maxf(rim_a, rim_b)
+	var ea := _end_on_wall(sampler, pa, -d, rim_a - (top - pa.y))
+	var eb := _end_on_wall(sampler, pb, d, rim_b - (top - pb.y))
+	_ends_all += 2
+	_ends_walled += (1 if ea != pa else 0) + (1 if eb != pb else 0)
+	return [ea, eb]
+
+
+func _rim_outward(sampler: RefCounted, p: Vector3, out: Vector2) -> float:
+	var r := -INF
+	var t := 0.0
+	while t <= WALL_REACH:
+		r = maxf(r, float(sampler.call("terrain_h", p.x + out.x * t, p.z + out.y * t)))
+		t += 2.0
+	return r
+
+
+func _end_on_wall(sampler: RefCounted, p: Vector3, out: Vector2, y: float) -> Vector3:
+	var h0 := float(sampler.call("terrain_h", p.x, p.z))
+	var step := 0.5
+	var t := 0.0
+	if h0 >= y:
+		# in the rock: back toward the span until the ground is under the end, then into the face
+		while t < WALL_REACH and float(sampler.call("terrain_h", p.x - out.x * t, p.z - out.y * t)) >= y:
+			t += step
+		if t >= WALL_REACH:
+			return p
+		t = -t + WALL_BITE
+	else:
+		while t < WALL_REACH and float(sampler.call("terrain_h", p.x + out.x * t, p.z + out.y * t)) < y:
+			t += step
+		if t >= WALL_REACH:
+			return p
+		t += WALL_BITE
+	return Vector3(p.x + out.x * t, y, p.z + out.y * t)
+
+
 func apply_station(biome_id: String, station_id: String, world_root: Node3D, sampler: RefCounted) -> Dictionary:
 	clear_pass()
 	if world_root == null or sampler == null:
@@ -341,6 +403,8 @@ func apply_station(biome_id: String, station_id: String, world_root: Node3D, sam
 	_active_biome = biome_id
 	_active_station = station_id
 	_active_sampler = sampler
+	_ends_walled = 0
+	_ends_all = 0
 
 	var smeta := _read_station_meta(biome_id, station_id)
 	var core_box: Array = smeta.get("box", [-320.0, -320.0, 320.0, 320.0])
@@ -538,6 +602,7 @@ func apply_station(biome_id: String, station_id: String, world_root: Node3D, sam
 			_fh.call("place_yuni_piece", _tb_root, sampler, "yuni", "park_gatehouse", tx_s - 12.0, tz_s + 9.0, 0.42, 0, 0.28, 8.0)
 			_fh.call("place_bespoke_rig", _tb_root, sampler, "yuni_trailside", "Yuni_GateStencilMilestoneAndArcPost", tx_s - 18.0, tz_s + 15.0, 0.42, 0.14, 1.0, 4.5)
 			_fh.call("spawn_yuni_livestock_and_caravan", _tb_root, sampler, Vector2(tx_s, tz_s), 0.42, true, false)
+			_house_camp(station_id, sampler, [["yuni", "mid_round_tower_house#0", tx_s, tz_s], ["yuni", "trade_tavern#0", tx_s + 14.0, tz_s + 6.0]])
 			# Wild Woolly Ghaunt-Ox migrating herd (7 individuals: 5 adults + 2 juveniles)!
 			for gi: int in 7:
 				var ga := float(gi) * 0.92
@@ -702,6 +767,10 @@ func apply_station(biome_id: String, station_id: String, world_root: Node3D, sam
 		elif station_id == "halves":
 			# The Halves (+3,102 -> +4,875 m): Yuni *Ranjos/Bushis* Outlaws' Seat (`PLAN.md` §12 & `NOTES.md` l. 128)!
 			_fh.call("build_ranjos_outlaw_fortress", _tb_root, sampler, Vector2(335.0, 435.0), 0.38)
+			# the fortress's beds (keep, musgum, tavern, two tents) count first; its rampart ring (about 21 m) is kept clear
+			(_fh.get("structure_exclusions") as Array).append(Vector3(335.0, 435.0, 24.0))
+			_house_camp(station_id, sampler, [["yuni", "rich_tower_house#0", 335.0, 435.0], ["yuni", "poor_musgum#0", 335.0, 435.0],
+				["yuni", "trade_tavern#0", 335.0, 435.0], ["tents", "tn-dress-yuni#0", 335.0, 435.0], ["tents", "tn-dress-yuni#1", 335.0, 435.0]])
 			_fh.call("spawn_yuni_livestock_and_caravan", _tb_root, sampler, Vector2(335.0, 435.0), 0.38, true, false)
 			_fh.call("spawn_ground_hexapod", _tb_root, sampler, "slabhorn", 405.0, 495.0, -0.9, 1.04, 9.0, 0.70)
 			_fh.call("spawn_ground_hexapod", _tb_root, sampler, "slabhorn", 416.0, 504.0, -1.2, 0.96, 9.0, 0.70)
@@ -817,7 +886,9 @@ func apply_station(biome_id: String, station_id: String, world_root: Node3D, sam
 		"upgraded_buckets": upgraded_buckets,
 		"hydrated_sites": hydrated_sites,
 		"homestead_pieces": int(_fh.get("homestead_count")),
+		"census": camp_census.duplicate(true),
 		"cables_built": cables_built,
+		"cable_ends_walled": [_ends_walled, _ends_all],
 		"alien_flora": int(flora_totals["alien"]),
 		"yuni_flora": int(flora_totals["yuni"]),
 		"stages": stage_coverage,
@@ -944,6 +1015,27 @@ static func curated_hero_override(biome_id: String, station_id: String, sampler:
 		if station_id == "relay-corridor":
 			return {"eye": _pt_agl(sampler, -112.0, 46.0, 9.5), "target": _pt_agl(sampler, 76.0, -12.0, 6.0)}
 	return {}
+
+
+
+## THE CAMPS' CENSUS (openworld/se-basins/settlements.json): the settlement a station's builder draws the heart of, housed round it in
+## its culture's dwellings by krator/station_camps.gd, through this builder's own place_yuni_piece (its seating and hillside plinths)
+const CAMPS := {
+	# the pass is a ravine under the fault wall: its houses stand on place_yuni_piece's ashlar terrace plinths (6 m of fall)
+	"scarp": [{"id": "scarp-toll", "people": 40, "at": Vector2(-585.0, -185.0), "side": 0, "step": 6.0, "reach": 240.0,
+		"homes": [["yuni", "poor_mud_house#0", 6], ["yuni", "poor_shack#0", 4], ["yuni", "poor_mud_house#1", 6]]}],
+	"halves": [{"id": "halves-outlaws", "people": 80, "at": Vector2(335.0, 435.0), "side": 0,
+		"homes": [["yuni", "poor_musgum#1", 5], ["tents", "tn-dress-yuni#0", 5], ["yuni", "poor_shack#1", 4], ["tents", "tn-dress-yuni#1", 5]]}],
+}
+var camp_census := {}
+
+
+func _house_camp(station_id: String, sampler: RefCounted, set_pieces: Array) -> void:
+	var spawn := func(kit: String, key: String, x: float, z: float, yaw: float) -> Node3D:
+		return _fh.call("place_yuni_piece", _tb_root, sampler, kit, key.get_slice("#", 0), x, z, yaw, int(key.get_slice("#", 1)), 0.24, 0.0)
+	var got := StationCamps.house(_tb_root, station_id, CAMPS.get(station_id, []), {}, set_pieces, sampler,
+		_fh.get("structure_exclusions") as Array, null, 2000.0, Callable(), spawn)
+	camp_census.merge(got.groups as Dictionary, true)
 
 
 static func extra_station_pois(biome_id: String, station_id: String, sampler: RefCounted) -> Array:

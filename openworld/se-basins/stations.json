@@ -1,0 +1,216 @@
+{
+ "what": "The SE regions' stations as open-world pins (scale-model 5.1 px), the biome kits' stations at their points on the model. Ricochet Peaks' pins follow scale-model edit 37's craters (tools/scale-model/edit_537_sw_wall_ricochet.report.json), which moved and sank the craters after biomes/ricochetpeaks/PLAN.md's table was written. ground_m: the model's ground at the pin.",
+ "stations": {
+  "cradle": {
+   "region": "loom-chasms",
+   "name": "The Weavers' Cradle: Aina Bruk spring, canal and Yuni terraces",
+   "px": [
+    1555,
+    1142
+   ],
+   "ground_m": 2180.0
+  },
+  "spindle-fan": {
+   "region": "loom-chasms",
+   "name": "Spindle Fan: Yuni expedition homestead and chasm-rim relay",
+   "px": [
+    1561,
+    1140
+   ],
+   "ground_m": 2150.0
+  },
+  "monocline": {
+   "region": "loom-chasms",
+   "name": "The Weave-Step: flood-basalt monocline and Yuni waystation",
+   "px": [
+    1575,
+    1163
+   ],
+   "ground_m": 1479.0
+  },
+  "caelum": {
+   "region": "loom-chasms",
+   "name": "Mount Caelum: summit caldera fumaroles and parent cable colony",
+   "px": [
+    1622,
+    1166
+   ],
+   "ground_m": 4431.0
+  },
+  "loom": {
+   "region": "loom-chasms",
+   "name": "The Loom: Shuttle Mesa slot and living-cable canopy",
+   "px": [
+    1664,
+    1161
+   ],
+   "ground_m": 1488.0
+  },
+  "whiteloom": {
+   "region": "loom-chasms",
+   "name": "The White Loom: Lake Nim halite playa and Danakil brine pools",
+   "px": [
+    1697,
+    1176
+   ],
+   "ground_m": 243.0
+  },
+  "siphon-breach": {
+   "region": "slabfields",
+   "name": "The Siphon-Breach: fault-cleaved maar, travertine dam and Yuni oasis",
+   "px": [
+    1584,
+    1340
+   ],
+   "ground_m": 2022.0
+  },
+  "leaner": {
+   "region": "slabfields",
+   "name": "The Leaner: still-tilting slab, tilted strandlines",
+   "px": [
+    1601,
+    1392
+   ],
+   "ground_m": 2180.0
+  },
+  "foot": {
+   "region": "slabfields",
+   "name": "The Anvil's Foot: 2 km tilted flood-basalt slab and sturzstrom blocks",
+   "px": [
+    1662,
+    1367
+   ],
+   "ground_m": 3153.0
+  },
+  "warp-head": {
+   "region": "slabfields",
+   "name": "The Warp Head: pinching chasm amphitheatre and living cables",
+   "px": [
+    1702,
+    1340
+   ],
+   "ground_m": 1616.0
+  },
+  "halves": {
+   "region": "slabfields",
+   "name": "The Halves: strike-slip split slabs and pull-apart patera",
+   "px": [
+    1722,
+    1374
+   ],
+   "ground_m": 3062.0
+  },
+  "terraces": {
+   "region": "siphon-pits",
+   "name": "Ostrukh Terraces: meltwater braids and Yuni loess farmsteads",
+   "px": [
+    1519,
+    1453
+   ],
+   "ground_m": 2157.0
+  },
+  "polynya": {
+   "region": "siphon-pits",
+   "name": "Ostrukh-on-Water: geothermal polynya shore, qanats and wax quay",
+   "px": [
+    1520,
+    1465
+   ],
+   "ground_m": 1925.0
+  },
+  "scarp": {
+   "region": "siphon-pits",
+   "name": "The Scarp Pass: Ostrukh fault wall, frost polygons and tollhouse",
+   "px": [
+    1559,
+    1457
+   ],
+   "ground_m": 3289.0
+  },
+  "arete": {
+   "region": "siphon-pits",
+   "name": "The Arete Way: knife-edge inter-maar bridge and rim windlass",
+   "px": [
+    1678,
+    1542
+   ],
+   "ground_m": 4269.0
+  },
+  "pitfloor": {
+   "region": "siphon-pits",
+   "name": "Siphon Maar Floor: thermal-inversion hothouse and woolly siphons",
+   "px": [
+    1687,
+    1555
+   ],
+   "ground_m": 2277.0
+  },
+  "glasssheet": {
+   "region": "ricochetpeaks",
+   "name": "Glass-Pan Crater: glazed tagamite impact-melt pavement and Fe-Ni-Au veins",
+   "px": [
+    1158,
+    1522
+   ],
+   "ground_m": 3580.0
+  },
+  "ringlake": {
+   "region": "ricochetpeaks",
+   "name": "Yuni-Gate Crater: annular moat-lake and shatter-cone rebound island",
+   "px": [
+    1205,
+    1482
+   ],
+   "ground_m": 3270.0
+  },
+  "notch": {
+   "region": "ricochetpeaks",
+   "name": "Skipper's Notch: twin-crater V-pass between Skipper-W and North craters",
+   "px": [
+    1285,
+    1508
+   ],
+   "ground_m": 3971.0
+  },
+  "highbowl": {
+   "region": "ricochetpeaks",
+   "name": "Old Ice-Bowl: rime tarn and Erebus fumarolic ice chimneys",
+   "px": [
+    1382,
+    1527
+   ],
+   "ground_m": 5122.0,
+   "pin_note": "moved 7.3 px from edit 37's Old Ice-Bowl pin (1375,1525): that pin is under the bowl's ice tarn (5,094 m over ground 4,188 m); the page stands on the rim at 5,100-5,184 m, so the nearest dry model ground in that band"
+  },
+  "vents": {
+   "region": "ricochetpeaks",
+   "name": "East Hearth Crater: boiling sinter pools",
+   "px": [
+    1452,
+    1554
+   ],
+   "ground_m": 3180.0,
+   "pin_note": "moved 4.5 px from edit 37's East Hearth Crater pin (1450,1558): that pin is under the model's crater lake (3,174 m over ground 3,162 m); the page's ground is 3,175-3,255 m, so the nearest dry model ground in that band"
+  },
+  "gjar-siphon-hinge": {
+   "region": "siphon-pits",
+   "name": "Singing Gjar to Siphon Rim: dilational gjar fissure into twin cryomagmatic pit-chain craters, Roper relay homestead",
+   "px": [
+    1619,
+    1510
+   ],
+   "ground_m": 3581.0,
+   "pin_note": "no pin in the kit: the nearest model ground at the summary's 3,480-3,920 m on the plateau SW of the pit swarm"
+  },
+  "relay-corridor": {
+   "region": "slabfields",
+   "name": "Ostrukh-Weave Relay: en-echelon basalt relay ramps from the Ostrukh scarp to the Weave-Step monocline, qanat homestead",
+   "px": [
+    1560,
+    1260
+   ],
+   "ground_m": 2053.0,
+   "pin_note": "no pin in the kit: on the western corridor between the Siphon Pits' fault scarp and the Loom's monocline at the summary's 2,020-2,480 m"
+  }
+ }
+}

@@ -110,7 +110,7 @@
  "iziz_vassals/shell_goto_sulfur_convoy_coaling_crane_rig: scene: the wrapper Godot makes is named \"X\", as a top node: one is renamed \"X\"": 1,
  "iziz_vassals/tal_east_gate_caravan_weighbridge_rig: scene: the wrapper Godot makes is named \"X\", as a top node: one is renamed \"X\"": 1,
  "iziz_vassals/tal_university_observatory_dome_refractor_rig: scene: the wrapper Godot makes is named \"X\", as a top node: one is renamed \"X\"": 1,
- "kits/abyss-salvage: material: \"X\" is written # times identically": 163,
+ "kits/abyss-salvage: material: \"X\" is written # times identically": 681,
  "kits/ancients: material: \"X\" is written # times identically": 179,
  "kits/arcoforte: material: \"X\" is written # times identically": 4,
  "kits/arcoforte: mesh: every COLOR_# (# primitives) is white: the colour bake wrote nothing": 1,

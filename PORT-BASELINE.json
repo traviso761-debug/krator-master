@@ -661,8 +661,8 @@
    "sha256": "e8dbfb1b5b67f6ef3ab566ad4f38b2a255c4026f8afc33318265db6abfd43045"
   },
   "biomes/loom-chasms/dist/loom-chasms-cradle.html": {
-   "bytes": 5396472,
-   "sha256": "f9a01c3c677c6233cbc49e8939fd81586014f000a0b4963508843625e8e7f57c"
+   "bytes": 5398285,
+   "sha256": "407bbc6f713988ede28502e78675eee88429e2a18876b540611c51c7bfebe9bc"
   },
   "biomes/loom-chasms/dist/loom-chasms-monocline.html": {
    "bytes": 4243824,
@@ -1685,8 +1685,8 @@
    "sha256": "d8387e936ca363b7388048e1cacac92621831a44f368f7ee60fc0a3a7d0458e1"
   },
   "kits/eastern-abyssal/dist/eastern-abyssal.html": {
-   "bytes": 2082267,
-   "sha256": "5882b54546bf30cac8bc96c2111f70159c25d0a8ce8dc60d4bf3f0d361fb3c53"
+   "bytes": 2084958,
+   "sha256": "0e86f78c861a01a51cdf616441207718c3b0d6f12a7faf8692e657652d4f435b"
   },
   "kits/eternian/dist/eternian-chapters.html": {
    "bytes": 2883682,
@@ -2145,8 +2145,8 @@
    "sha256": "b0b02c2bb5d2d7850dfc15022f98c2a8d0fb8720aa20e7adabfcb8a106e62304"
   },
   "kits/yuni/dist/yuni-sites.html": {
-   "bytes": 1826004,
-   "sha256": "065c3b8be4a0643d772e7ef1c99c2fda73170fb23bd1964a2ad47fb366ac5a22"
+   "bytes": 1985439,
+   "sha256": "2b60afaeb24d717dfadcbb9d1cd7b58d4ae72e14dede53efcd6d9edb8e5d6de0"
   },
   "kits/yuni/dist/yuni.html": {
    "bytes": 754016,
@@ -2389,20 +2389,20 @@
    "sha256": "9a8bd9d041bf30646f9e57b61a84e7d58062b07331829e8b9cf78ac4289ef729"
   },
   "settlements/locus/abyss-kit.html": {
-   "bytes": 10851222,
-   "sha256": "24c907183b0e66402e90926f364e0a8e0226ae0bfc299d72cf98c0a5e3d2ca21"
+   "bytes": 10854426,
+   "sha256": "3e8b4ca73e50bbcabae8c9987731d1c9d8128e7b152dd12474ae4c4cb2a623b6"
   },
   "settlements/locus/locus-kit.html": {
-   "bytes": 10851218,
-   "sha256": "c4bf0daadbaacd1763c1a170e7d888deebbb1363ed89c363fd6c2f657a9eaf6f"
+   "bytes": 10854422,
+   "sha256": "5c89ef846e7124afa1c231bbb05af8900ac07d87dc7d5a8c5bc361fdfa4c268a"
   },
   "settlements/locus/locus-plants.html": {
-   "bytes": 10851209,
-   "sha256": "3df872d5e6d880df5be5b473029b25c6fc5fb546a201ed1a33ec85cf163c91d5"
+   "bytes": 10854413,
+   "sha256": "cfff85ee71dac40364d85df84695c0c13db510abdeb1f9ff8ec71e8847041129"
   },
   "settlements/locus/locus.html": {
-   "bytes": 10851149,
-   "sha256": "4df6e99ded177423b8d9f93ae2b3b4256674888d1503e7cf6d43e87feefd0671"
+   "bytes": 10854353,
+   "sha256": "94edfe24ec0eafb6e15c11e04b6d57f5d968978106c4e05e5893aceb2f085f0f"
   },
   "settlements/loj-twenny/dist/loj-twenny.html": {
    "bytes": 16626018,
@@ -2437,8 +2437,8 @@
    "sha256": "3d15aab93b63e88484f0226119808378c04f43f079c1a08ab08d1e70addbd749"
   },
   "settlements/mungo/dist/mungo.html": {
-   "bytes": 6065485,
-   "sha256": "a326d7e05a5f320b2bc49a328128db3b2db9fe646a9157a5e61bbf6145dc15c2"
+   "bytes": 6069842,
+   "sha256": "0670528378ae1619b776fbbf5fb9abe32e25e86ae8641b7617ea8fca2f43f43d"
   },
   "settlements/noahs-regret/dist/noahs-regret.html": {
    "bytes": 12494529,

@@ -140,7 +140,8 @@ reseed(658901);
         F.rod(p0[0],p0[1],p0[2], p1[0],p1[1],p1[2], 0.05, STEELDC[0], 'rust');
       }
     }
-    F.cyl(cx, cy+0.02, cz, R+0.12, 0.34, 0, STEELDC[0], 'rust');
+    F.cyl(cx, cy+0.02, cz, R-0.04, 0.10, 0, PLANKC[1], 'plank');                                   /* the floor, and the hoop round its foot */
+    for(var hp=0; hp<segs; hp++){ var h0=(hp/segs)*TAU2, h1=((hp+1)/segs)*TAU2; F.beam(cx+Math.cos(h0)*(R+0.05), cy+0.19, cz+Math.sin(h0)*(R+0.05), cx+Math.cos(h1)*(R+0.05), cy+0.19, cz+Math.sin(h1)*(R+0.05), 0.14, 0.34, STEELDC[0], 'rust'); }
     var top=pt(TOP, 0, 1);
     F.cyl(cx, top[1]-0.12, cz, Math.max(0.5, R*0.2), 0.5, 0, STEELDC[0], 'rust');
   }
@@ -310,7 +311,7 @@ reseed(658901);
       });
       /* Projecting iron hoist beam over front deck */
       F.beam(2.4, deckY+3.18, 1.8, 2.4, deckY+3.18, 3.85, 0.12, 0.16, STEELDC[1], 'rust');
-      F.rod(2.4, deckY+3.12, 3.65, 2.4, deckY+1.85, 3.65, 0.022, STEELDC[2], 'rust');
+      F.rod(2.4, deckY+3.12, 3.65, 2.4, deckY+2.35, 3.65, 0.022, STEELDC[2], 'rust');
       F.door(2.4, -0.4+D/2+0.05, 0, 1, 1.35, 2.05, PLANKC[3], deckY);
       LOCUS.shutterWin(F, -2.2, deckY+1.6, -0.4+D/2+0.05, 0, 1, 1.6, 0.95);
       LOCUS.drum(F, -4.4, deckY, D/2+0.45, RUSTC[0], false, 0);
@@ -349,7 +350,15 @@ reseed(658901);
     w:12, d:10, h:9.5, variants:2,
     build:function(F){
       var deckY = 2.8, W = 7.2, D = 5.2;
-      stiltDeck(F, W+1.6, D+1.6, deckY, 2.2);
+      /* a deck on two rows of piles with the road clear between them (5.8 m, 2.6 m high) and its stair at one side */
+      var pCol = F.pick(PILEC), bCol = F.pick(TIMBERC), dkCol = F.pick(PLANKC), gx = (W+1.6)/2-0.4, gz = (D+1.6)/2-0.4;
+      [-1, 1].forEach(function(s){
+        [-gz, 0, gz].forEach(function(z){ LOCUS.pile(F, s*gx, z, deckY, 0.17, pCol); });
+        F.beam(s*gx, deckY*0.46, -gz, s*gx, deckY*0.46, gz, 0.10, 0.12, bCol, 'timber');
+        F.beam(s*gx, 0.3, -gz, s*gx, deckY-0.3, gz, 0.08, 0.09, bCol, 'timber');
+      });
+      LOCUS.deck(F, 0, 0, W+2.4, D+2.4, deckY, dkCol);
+      LOCUS.stair(F, 3.0, (D+1.6)/2+0.4+deckY*1.15, 0, -1, deckY, 1.5, dkCol);
       [-1, 1].forEach(function(s){
         F.box(s*(W/2+1.2), 0.2, 0, 2.2, 4.4, 0.45, 0, patchCol(F, s+2, 1), 'corrugate');
         F.cyl(s*(W/2+2.1), 0, 0, 0.18, 5.2, 0, F.pick(PILEC), 'bark');

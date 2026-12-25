@@ -106,6 +106,12 @@ uniform vec4 west_lava_box = vec4(0.0, 0.0, 1.0, 1.0);
 uniform vec4 west_vent = vec4(1.0e9, 1.0e9, 1.0, 2.0);   // the open vent: x, z (scene, un-rebased), its cinders to .z, no ice inside .w
 uniform float opal_scale = 3.0;   // the bedding's scale against the station's (the drawn world's walls are ~3x its)
 uniform float opal_far = 1.0;     // the seams lie uneven and go to their mean under a pixel (--no-opal-far, 0: even, and as hard at any distance)
+// THE SE BASINS' VOLCANIC GROUND (openworld/se-basins, the owner 2026-12-22): off unless sbv_on (se_basins_open.gd sets it).
+// The maars: sbv_pits (scene x, z, floor radius, rim radius), sbv_pit_h (floor height, the plain's height round it)
+uniform float sbv_on = 0.0;
+uniform int sbv_pit_count = 0;
+uniform vec4 sbv_pits[24];
+uniform vec4 sbv_pit_h[24];
 // the desert's variety (Esper's pavement, drifts and rust patches: 1); a site whose ground is not a desert turns it down
 uniform float desert_variety = 1.0;
 // ... and by the climate (the Greater Xanadu SE expansion, 2026-12-21): where the baked rain (v_clim.x, rain / 4080 mm) is under
@@ -176,6 +182,12 @@ uniform float tex_salt_tile = 3.0;
 // (core/materials/PROMPTS-NEEDED.md 75). 0 by default: Esper's and Solta's ground is unchanged.
 uniform float verdure = 0.0;
 uniform float macro_scale = 0.0035;
+// THE NEAR GROUND'S SECOND SAMPLE (2026-12-21, openworld/se-basins/PLAN.md: the basins' floors read as one tile repeated
+// in rows to the horizon). Off at 0 (Greater Xanadu, Esper and every other scene unchanged: the branch is on a uniform).
+// At 1 the base and the sand slots each take a second tap, turned 37 degrees, 1.37x larger and shifted, mixed in by a
+// 9 m noise field, out to near_detile_d metres, where the far blend (6.3x) takes over the anti-tiling
+uniform float near_detile = 0.0;
+uniform float near_detile_d = 260.0;
 uniform int debug_mode = 0;   // 1 macro, 2 sand, 3 wet, 4 base albedo only, 5 normal
 
 varying vec3 v_w;
@@ -336,6 +348,12 @@ float vn(vec2 p) {
 #include "res://shaders/lib/biome_soils.gdshaderinc"
 
 #endif
+// a second tap of an albedo, turned and shifted (near_detile)
+vec3 detile_tap(sampler2D t, vec2 uv, vec2 dx, vec2 dy) {
+	mat2 R = mat2(vec2(0.5829, 0.4393), vec2(-0.4393, 0.5829));   // 37 degrees, 1 / 1.37
+	return textureGrad(t, R * uv + vec2(0.37, 0.71), R * dx, R * dy).rgb;
+}
+
 // a normal-roughness tap that moves to the set's mean by far (0 near, 1 far); the mean is the last mip
 vec4 nr_tap(sampler2D s, vec2 uv, vec2 dx, vec2 dy, float far) {
 	vec4 m = far > 0.0 ? textureLod(s, uv, 16.0) : vec4(0.0);
@@ -485,6 +503,8 @@ void fragment() {
 	// past the detail normal's reach (140 m) a normal-roughness tap gives only its roughness: from 150 to 220 m it moves to the
 	// set's mean (its last mip, one texel), so the far ground pays no anisotropic tap for a channel it shows only as gloss
 	float nr_far = smoothstep(150.0, 220.0, eye_d0);
+	// (near_detile) a per-pixel dither on the second tap's mask: its edges break into grain, not lines the eye can follow
+	float dith = near_detile > 0.5 ? hsh_fin((uint(FRAGCOORD.x) * 73856093u) ^ (uint(FRAGCOORD.y) * 19349663u)) : 0.5;
 	vec3 a_base = vec3(0.0);
 	vec3 a_sand = vec3(0.0);
 	vec3 a_rock = vec3(0.0);
@@ -497,6 +517,10 @@ void fragment() {
 		float it = 1.0 / tex_base_tile;
 		a_base = textureGrad(tex_base_albedo, p * it, pdx * it, pdy * it).rgb;
 		n_base = nr_tap(tex_base_nr, p * it, pdx * it, pdy * it, nr_far);
+		if (near_detile > 0.5 && eye_d0 < near_detile_d) {
+			float dk = smoothstep(0.30, 0.70, vn(v_w.xz * 0.11 + vec2(11.0, 23.0)) + (dith - 0.5) * 0.22) * (1.0 - smoothstep(0.6 * near_detile_d, near_detile_d, eye_d0));
+			a_base = mix(a_base, detile_tap(tex_base_albedo, p * it, pdx * it, pdy * it), dk);
+		}
 		if (far_k > 0.0) {
 			float itf = it / 6.3;
 			a_base = mix(a_base, textureGrad(tex_base_albedo, p * itf, pdx * itf, pdy * itf).rgb, far_k);
@@ -506,6 +530,10 @@ void fragment() {
 		float it = 1.0 / tex_sand_tile;
 		a_sand = textureGrad(tex_sand_albedo, p * it, pdx * it, pdy * it).rgb;
 		n_sand = nr_tap(tex_sand_nr, p * it, pdx * it, pdy * it, nr_far);
+		if (near_detile > 0.5 && eye_d0 < near_detile_d) {
+			float dk = smoothstep(0.30, 0.70, vn(v_w.xz * 0.11 + vec2(11.0, 23.0)) + (dith - 0.5) * 0.22) * (1.0 - smoothstep(0.6 * near_detile_d, near_detile_d, eye_d0));
+			a_sand = mix(a_sand, detile_tap(tex_sand_albedo, p * it, pdx * it, pdy * it), dk);
+		}
 		if (far_k > 0.0) {
 			float itf = it / 6.3;
 			a_sand = mix(a_sand, textureGrad(tex_sand_albedo, p * itf, pdx * itf, pdy * itf).rgb, far_k);
@@ -522,6 +550,12 @@ void fragment() {
 		n_rock = nr_tap(tex_rock_nr, p * it, pdx * it, pdy * it, nr_far);
 	}
 	vec3 alb = mix(a_base, a_sand, sand);
+	if (near_detile > 0.5) {
+		// (near_detile) the floor's mottle: lighter and darker drifts at about 3 m and 22 m on the flats, so a repeat of the
+		// tile lands on a different shade each time it comes round
+		float mot = 0.6 * vn(v_w.xz * 0.31 + vec2(5.0, 17.0)) + 0.4 * vn(v_w.xz * 0.045 + vec2(29.0, 7.0));
+		alb *= mix(1.0, 0.84 + 0.32 * mot, 1.0 - steep);
+	}
 	vec4 nr = mix(n_base, n_sand, sand);
 	alb = mix(alb, alb * vec3(0.62, 0.53, 0.45), pave * 0.62);
 	alb = mix(alb, alb * vec3(1.10, 1.06, 0.98), drift * 0.45);
@@ -894,6 +928,12 @@ vec2 forest_tilt = vec2(0.0);
 				float fm = smoothstep(1.0 - dens - 0.17, 1.0 - dens + 0.13, gv);
 				fm *= below * (1.0 - rocky) * (1.0 - steep * 0.55) * (1.0 - smoothstep(0.25, 0.6, clamp(v_c.r, 0.0, 1.0)));
 				fm *= smoothstep(forest_fade.x, forest_fade.y, eye_d0) * forest_far;
+				if (sbv_on > 0.5) {
+					// (the SE basins only, 2026-12-23: the far woods drew a canopy of crowns over the arid Siphon basin, "nubby") woods need
+					// water: Koppen's dry line is P = 20 T + 140 mm; none under 1.3 times it, full woods past twice it (boreal craters keep theirs)
+					float dry_p = 20.0 * max(temp, 0.0) + 140.0;
+					fm *= smoothstep(1.3 * dry_p, 2.0 * dry_p, rain);
+				}
 				forest_dbg = vec3(fm, below, smoothstep(forest_fade.x, forest_fade.y, eye_d0) * (1.0 - rocky));
 				if (fm > 0.001) {
 					// the crowns: a 9 m and a 3 m field, lit tops and dark gaps, faded to their mean where a pixel spans a crown
@@ -1239,6 +1279,71 @@ vec2 forest_tilt = vec2(0.0);
 #ifdef BIOME_SOILS
 	float px_m = 0.5 * max(length(dFdx(v_w * 2.0)), length(dFdy(v_w * 2.0)));      // (outside the branch: derivatives only in uniform control flow)
 #endif
+	// THE SE BASINS' VOLCANIC GROUND (the owner, 2026-12-22, with references: the open ground "rockier and less monotonously
+	// grey/brown", the pits' floors "a lusher yellow/green ... a unique microclimate"). Off unless sbv_on. On the open ground:
+	// mauve-pink and ochre flats, red scoria and black cinder in drifts, a speckle of dark and red clasts near the eye, the
+	// rock faces' weathered red banding. Round each maar (sbv_pits): its rim oxidised orange, its floor a damp yellow-green
+	// sward fading up the walls. The texture's own light and dark are kept (the palette is scaled by its luminance)
+	if (sbv_on > 0.5) {
+		vec2 tq = v_w.xz + noise_off;
+		float flat_k = (1.0 - steep) * (1.0 - snow);
+		float det = clamp(dot(alb, vec3(0.2126, 0.7152, 0.0722)) / 0.16, 0.6, 1.45);
+		float f1 = vn(tq * 0.0013 + vec2(5.3, 1.7)) * 0.6 + vn(tq * 0.0058 + vec2(2.9, 8.1)) * 0.4;
+		float f2 = vn(tq * 0.0021 + vec2(13.1, 4.4)) * 0.55 + vn(tq * 0.011 + vec2(1.2, 17.9)) * 0.45;
+		vec3 c_scoria = vec3(0.26, 0.062, 0.030);
+		vec3 c_cinder = vec3(0.060, 0.056, 0.060);
+		vec3 pal = mix(vec3(0.30, 0.19, 0.20), vec3(0.32, 0.17, 0.07), smoothstep(0.35, 0.70, f2));
+		pal = mix(pal, c_scoria, smoothstep(0.58, 0.78, f1));
+		pal = mix(pal, c_cinder, smoothstep(0.40, 0.22, f1) * 0.85);
+		alb = mix(alb, pal * det, flat_k * 0.62);
+		float band = vn(vec2(v_w.y * 0.05, tq.x * 0.0007 + tq.y * 0.0005));
+		alb = mix(alb, alb * vec3(1.5, 0.82, 0.70), smoothstep(0.55, 0.80, band) * rocky * 0.7 * (1.0 - snow));
+		// the clasts near the eye: grains of a few decimetres, thicker in the drifts (f1), not a camouflage of metre blotches
+		float near_k = (1.0 - smoothstep(35.0, 150.0, eye_d0)) * flat_k;
+		if (near_k > 0.0) {
+			float drift = 0.35 + 0.65 * smoothstep(0.30, 0.75, vn(tq * 0.045 + vec2(3.0, 11.0)));
+			float g1 = vn(tq * 6.5) * 0.7 + vn(tq * 17.0 + vec2(7.0, 3.0)) * 0.3;
+			float g2 = vn(tq * 5.3 + vec2(19.0, 5.0)) * 0.7 + vn(tq * 13.0 + vec2(2.0, 9.0)) * 0.3;
+			float clast = smoothstep(0.75 - 0.10 * drift, 0.81 - 0.10 * drift, g1);
+			float redc = smoothstep(0.77 - 0.08 * drift, 0.83 - 0.08 * drift, g2);
+			alb = mix(alb, c_cinder * 1.3, clast * near_k * 0.75);
+			alb = mix(alb, c_scoria * 1.3, redc * (1.0 - clast) * near_k * 0.5);
+		}
+		int pn = min(sbv_pit_count, 24);
+		for (int pk = 0; pk < pn; pk++) {
+			vec4 P = sbv_pits[pk];
+			float d = length(tq - P.xy);
+			if (d > P.w * 1.35) {
+				continue;
+			}
+			vec4 PH = sbv_pit_h[pk];
+			float wall = max(PH.y - PH.x, 1.0);
+			float ne = vn(tq * 0.006 + vec2(float(pk) * 3.1, 2.0)) - 0.5;
+			// the rim: oxidised scoria, orange-red, broken by the gullies' darker ash
+			float kr = (1.0 - smoothstep(0.0, (P.w - P.z) * 0.32, abs(d - P.w * 0.98 + ne * (P.w - P.z) * 0.3)))
+				* smoothstep(PH.x + 0.45 * wall, PH.x + 0.85 * wall, v_w.y) * (1.0 - snow);
+			alb = mix(alb, vec3(0.34, 0.085, 0.028) * det, kr * 0.62);
+			// the floor: the sheltered, damp microclimate's sward, yellow-green to deep green in drifts
+			float kf = (1.0 - smoothstep(P.z * 0.92, P.z * 1.18, d + ne * P.z * 0.3))
+				* (1.0 - smoothstep(PH.x + 0.16 * wall, PH.x + 0.42 * wall, v_w.y)) * smoothstep(0.55, 0.82, up) * (1.0 - snow);
+			if (kf > 0.0) {
+				// not a lawn: olive and deep green in drifts, gold where it dries, mottled at the tussocks' scale near the eye,
+				// and the cinder showing through in bare patches
+				float gn = vn(tq * 0.021 + vec2(float(pk), 9.0)) * 0.5 + vn(tq * 0.07 + vec2(4.0, float(pk))) * 0.3
+					+ vn(tq * 0.33 + vec2(float(pk), 1.0)) * 0.2;
+				float tus = vn(tq * 1.7 + vec2(3.0, float(pk))) * (1.0 - smoothstep(30.0, 140.0, eye_d0));
+				vec3 lush = mix(vec3(0.15, 0.19, 0.030), vec3(0.035, 0.090, 0.020), smoothstep(0.38, 0.66, gn));
+				lush = mix(lush, vec3(0.27, 0.22, 0.045), smoothstep(0.70, 0.86, gn) * 0.8);
+				lush *= 0.80 + 0.45 * tus;
+				float bare = smoothstep(0.66, 0.80, vn(tq * 0.045 + vec2(float(pk) * 7.0, 31.0)));
+				alb = mix(alb, lush * clamp(det, 0.75, 1.25), kf * 0.85 * (1.0 - 0.75 * bare));
+			}
+			// the lower walls: moss and lichen in the gullies, thinning up the slope
+			float kw = (1.0 - smoothstep(P.z * 0.95, P.w * 0.9, d)) * (1.0 - smoothstep(PH.x + 0.10 * wall, PH.x + 0.55 * wall, v_w.y))
+				* smoothstep(0.35, 0.75, vn(tq * 0.03 + vec2(float(pk) * 5.0, 3.0))) * (1.0 - snow);
+			alb = mix(alb, vec3(0.08, 0.12, 0.03) * det, kw * 0.45);
+		}
+	}
 	if (snow > 0.001) {
 #ifdef BIOME_SOILS
 		vec4 lies = vec4(snow_color * (0.87 + 0.18 * vn(mat2(vec2(0.0180, -0.0466), vec2(0.0080, 0.1047)) * (v_w.xz + noise_off) + bs.slow)), 0.42);

@@ -50,6 +50,10 @@ static func make_ctx(world_seed: int, opts := {}) -> Dictionary:
 		"own": bool(opts.get("own", false)),    # the repo's own stones are measured (krock_catalog own): the class "field" is laid, by the rules
 		"packs": bool(opts.get("packs", true)), # and the licensed ones: every other class
 		"lie": opts.get("lie"),                 # the biomes' rules (krator/biome_lie.gd): each biome's own rock, scree angle and soil. null: by the climate and the bake's rock colour
+		# (2026-12-21, the SE basins: Ricochet's range) a place's own weight on a class: a Callable (x, z, cls) -> Vector2(density
+		# multiplier, size multiplier), read at each cell's centre (density) and each rock (size); pure, the workers call it.
+		# Absent (every other world): no change
+		"place_k": opts.get("place_k"),
 		"trail_near": opts.get("trail_near"),   # a ground without trail_near: a Callable (x, z) -> Vector2(distance, _) (the Eastern Highlands' trails)
 	}
 
@@ -150,7 +154,10 @@ static func plan_cell(G: Object, tier: String, ix: int, iz: int, ctx: Dictionary
 			sc = cm / float(sub)
 		var cs := KRand.child(int(ctx["seed"]), "rocks." + cls)
 		# dens_k (a test's knob, 1 in the world): more slots taken, so a gate switched off is seen to matter
-		var p_slot := minf(1.0, float(C["dens_ha"]) * float(ctx.get("dens_k", 1.0)) * sc * sc / 10000.0)
+		var dk := float(ctx.get("dens_k", 1.0))
+		if ctx.get("place_k") is Callable:
+			dk *= ((ctx["place_k"] as Callable).call((float(ix) + 0.5) * cm, (float(iz) + 0.5) * cm, cls) as Vector2).x
+		var p_slot := minf(1.0, float(C["dens_ha"]) * dk * sc * sc / 10000.0)
 		for k in sub * sub:
 			var h := KRand.hash_ints(cs, [ix, iz, k])
 			if KRand.unit(h) >= p_slot:
@@ -263,7 +270,12 @@ static func _try(G: Object, cls: String, C: Dictionary, x: float, z: float, h: i
 				for a in 4:
 					var o := Vector2.from_angle(float(a) * PI * 0.5 + 0.4) * 12.0
 					m += float(G.call("height_at", x + o.x, z + o.y))
-				if gh - m * 0.25 < 0.8:
+				# a crest convex by 0.8 m over 12 m; a place's density weight over 1 eases it (every slot is already tried for
+				# outcrops, so a weight on the slots alone sets none more: se_basins_open.gd RICOCHET_ROCKS, 2026-12-22)
+				var need := 0.8
+				if ctx.get("place_k") is Callable:
+					need /= maxf(1.0, ((ctx["place_k"] as Callable).call(x, z, cls) as Vector2).x)
+				if gh - m * 0.25 < need:
 					return {}
 	var rc: Color = row.get("stone") if row != null else G.call("rock_colour_at", x, z, cl)
 	var gc := look_for(rc, cl)
@@ -330,6 +342,8 @@ static func _try(G: Object, cls: String, C: Dictionary, x: float, z: float, h: i
 	else:
 		var sb := Cat.scale_bounds(D, key)
 		s0 = clampf(target_r / mr, sb.x, sb.y)
+	if ctx.get("place_k") is Callable:
+		s0 *= ((ctx["place_k"] as Callable).call(x, z, cls) as Vector2).y
 	var amax := float(((D["sets"] as Dictionary).get(set_id, {}) as Dictionary).get("aniso_max", 1.3))
 	var sx := s0 * lerpf(0.8, 1.25, u.call(0x7E8D))
 	var sz := s0 * lerpf(0.8, 1.25, u.call(0x8F9E))
