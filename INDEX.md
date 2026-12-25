@@ -229,6 +229,6 @@ Every build is a folder with `src/` fragments and a `build.py`. Open a build's `
 | `kits/furniture/` | spec only |
 | `godot/` | the Godot project: the port spike's importers, shaders and test exports (`godot/README.md`, GODOT-PLAN.md Phase 7) |
 | `gallery/` | the shareable gallery of every built world |
-| `host/` | the LAN site server: Krator Worlds plus the World Menagerie pages (`host/README.md`) |
+| `host/` | the LAN site server: Krator Worlds (`host/README.md`) |
 | `tools/` | repo-wide scripts: this index |
 | `archive/` | old scratch and screenshots; do not build from it |

@@ -1,24 +1,16 @@
 # Krator site server: the hand-written half of the configuration. See host/README.md.
 #
-# host/sync.py writes site.toml (the file the server reads) as this file followed by the World Menagerie's
-# routes and mounts. Edit this file, then:  ./sitectl sync && ./sitectl reload
+# host/sync.py writes site.toml (the file the server reads) from this file. Edit this one, then:
+#   ./sitectl sync && ./sitectl reload
 #
 # Relative file and dir paths are resolved from host/.
 
-[sync]
-menagerie = "../../WorldMenagerie"   # the World Menagerie: its own repo (JAT117/WorldMenagerie), checked out beside this one; absent, Krator is served alone
-menagerie_index = "/menagerie"       # the Menagerie's front page moves here: / is Krator's
-drop_routes = ["/voth"]              # the Menagerie's Voth is not served: Krator's is (route below)
-drop_paths = ["voth.html", "src/voth", "css/voth.css"]   # and its files are not copied
-
 [server]
 host = "0.0.0.0"        # "127.0.0.1" = this machine only
-port = 8001             # the one site server; nothing serves on 8000
+port = 8001             # the World Menagerie is a separate site, on its own port (8000)
 log_requests = true
 health = "/healthz"
 name = "Krator"
-scenes = "/scenes.json"  # the scene list the Menagerie pages' menu reads: the Menagerie's own entries only
-home = "/menagerie"      # where those pages' Home button goes: the Menagerie's front page, not Krator's /
 
 [server.headers]
 "Cache-Control" = "no-cache"

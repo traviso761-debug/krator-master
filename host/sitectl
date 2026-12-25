@@ -85,7 +85,7 @@ case "$cmd" in
     cat <<EOF
 Usage: ./sitectl <command>
 
-  sync [--check]  pull the World Menagerie's pages into menagerie/ and write site.toml (--check: drift only)
+  sync [--check]  write site.toml from krator.toml (--check: only say whether it is current)
   build [--no-build]  build the gallery into site/ with local three.js (--no-build: reuse built pages)
   update     sync, build, and reload the service if it is running
   serve      run the server in the foreground (no systemd)
@@ -105,8 +105,8 @@ Usage: ./sitectl <command>
   health     ask the running server if it's up
   boot       how to start the site at boot without a login
 
-Rebuilding a Krator page needs ./sitectl build; a Menagerie change needs ./sitectl sync. Neither needs a
-restart: files are read on every request.
+Rebuilding a page needs ./sitectl build; a krator.toml change needs ./sitectl sync, then reload. A rebuilt page
+needs no restart: files are read on every request.
 EOF
     ;;
   *) echo "unknown command: $cmd (try ./sitectl help)" >&2; exit 2 ;;
