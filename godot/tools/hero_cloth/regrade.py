@@ -46,6 +46,11 @@ FLIES, RUNUP = ('jog', 'run'), 1.5                                     # the gai
 APART, AHEAD = .012, .024                                              # its own layers are kept this far apart, and looked for this much farther off: at the solver's 8 and 6 mm a corner went through the panel between two looks
 OVER, LED = (.6, 0.), .12                                              # and where it turns over (its face from the way the refit's looks, by the cosine: a little, wholly) it is led to the refit's place, so much of the way a frame
 TORN = 1.25, .03                                                       # what the back of the skirt may still go through itself there, metres of cut a moment: so many times what the refit does, and so much; else it is the refit there again
+# Which skirt catches a corner so is a throw of dice, whatever the settings: 5 of the 28 player characters' did at the run, and the last digits of a
+# sum decide it (the same run with the maths library on four threads instead of one ends 9 mm elsewhere in the middle, 23 cm at most). One that did goes
+# through that gait again, in each of these other ways, and the best of them is kept (its own layers farther apart; led back harder; that and longer to
+# settle; smaller steps)
+AGAIN = {'APART': .016, 'AHEAD': .030}, {'LED': .35}, {'LED': .20, 'RUNUP': 2.5}, {'SUB': 22}
 WALKS, FASTEST = 2.25, 6.                                              # m/s: up to where the game walks (hero_motion.gd, _choose; in the metres of the man the strides are of), and the player's run. Past the brisk walk's and the run's own pace it lengthens the step
 STAND, STILL = (0, 1 / 3, 2 / 3), 36                                    # the points of the idle it is let stand at, the frames it has to come to rest in
 SUB = 14                                                               # small steps a frame, as in dress.py
@@ -294,6 +299,15 @@ def job(what):
     chase(suit, J_, keep); at = sorted(J_.kept); return what, [J_.kept[f] for f in at], {n: np.array([v[f] for f in at], 'f4') for n, v in out.items()}, time.process_time() - t0, len(J_.frames) - 1
 
 
+def again(q):
+    """a job, with other settings for once: (what, {name of a setting: what it is to be})"""
+    what, how = q; was = {k: globals()[k] for k in how}; globals().update(how)
+    try:
+        return job(what)
+    finally:
+        globals().update(was)
+
+
 STATE = {}
 
 
@@ -332,15 +346,33 @@ def torn(q):
     return fast.cuts(x, T, back, cKDTree(c).query_pairs(2 * np.percentile(r, 99.5), output_type='ndarray'))
 
 
-def mended(suit, runs, r, area, pool):
-    """The tunic told by its shapes; and for a gait at which the back of its skirt then goes through itself more than the refit's does, the refit's folds again
-    below the belt: folds that are not its own are better than a corner doubled through the panel. Gives it, and by gait the metres of cut a moment: the refit's, as
-    first told, as kept."""
-    bld = suit.bld; P = bld.one.worn['tunica']['rest']; when = [(g, g, 0., ph) for g in FLIES for ph in np.arange(16) / 16]; Ms = [bld.st.mats(*bld.pose(a, a, 0, ph, ph, 0))[bld.one.keep] for a, _, _, ph in when]
-    ask = lambda X: np.array(pool.map(torn, list(zip(Ms, X)), 2)).reshape(len(FLIES), -1).mean(1); t = shaped('tunica', runs, r, area); X, A, C = t.at(bld, when, slice(None)); his = ask(X - (A @ C.reshape(len(C), -1)).reshape(X.shape)); first_ = kept = ask(X); bad = [g for g, h, x in zip(FLIES, his, first_) if x > TORN[0] * h + TORN[1]]
+def cut(suit, t, pool):
+    """by gait at which the skirt flies: the metres along which its back goes through itself a moment, as the refit has it and as t (the tunic told) does"""
+    bld = suit.bld; when = [(g, g, 0., ph) for g in FLIES for ph in np.arange(16) / 16]; Ms = [bld.st.mats(*bld.pose(a, a, 0, ph, ph, 0))[bld.one.keep] for a, _, _, ph in when]
+    ask = lambda X: np.array(pool.map(torn, list(zip(Ms, X)), 2)).reshape(len(FLIES), -1).mean(1); X, A, C = t.at(bld, when, slice(None)); his = ask(X - (A @ C.reshape(len(C), -1)).reshape(X.shape)); return dict(zip(FLIES, zip(his, ask(X))))
+
+
+def caught(c):
+    """(the refit's, its own): does it go through itself so much more than the refit's does?"""
+    return c[1] > TORN[0] * c[0] + TORN[1]
+
+
+def mended(suit, got, r, area, pool):
+    """The tunic told by its shapes; and a gait at which its skirt had caught a corner in its own back gone through again (AGAIN), the best of it kept. Where none
+    of the ways comes clean, the refit's folds again below the belt: folds that are not its own are better than a corner doubled through the panel. Gives the tunic,
+    the jobs that are kept, and by gait the metres of cut a moment: the refit's, as first told, each other way's, as kept, and whether that is the refit."""
+    bld = suit.bld; P = bld.one.worn['tunica']['rest']; tell = lambda got, own=lambda g: 1.: shaped('tunica', [(g, ph, d['tunica'] * own(g)) for g, ph, d, *_ in got], r, area)
+    t = tell(got); first_ = now = cut(suit, t, pool); ways = {g: [] for g in FLIES}
+    for g in FLIES:
+        if caught(now[g]):
+            for q in pool.map(again, [(g, how) for how in AGAIN], 1):
+                other = [q if x[0] == g else x for x in got]; u = tell(other); c = cut(suit, u, pool); ways[g].append(c[g][1])
+                if c[g][1] < now[g][1]:
+                    got, t, now = other, u, c
+    bad = [g for g in FLIES if caught(now[g])]; kept = now
     if bad:
-        own = B.ss(0, .1, cKDTree(P[bld.one.skirt]).query(P)[0])[suit.W[1].g.of].astype('f4'); t = shaped('tunica', [(g, ph, d * own[None, :, None] if g in bad else d) for g, ph, d in runs], r, area); kept = ask(t.at(bld, when, slice(None))[0])
-    return t, {g: (his[i], first_[i], kept[i], g in bad) for i, g in enumerate(FLIES)}
+        own = B.ss(0, .1, cKDTree(P[bld.one.skirt]).query(P)[0])[suit.W[1].g.of].astype('f4')[None, :, None]; t = tell(got, lambda g: own if g in bad else 1.); kept = cut(suit, t, pool)
+    return t, got, {g: (now[g][0], first_[g][1], ways[g], kept[g][1], g in bad) for g in FLIES}
 
 
 class Told(dict):
@@ -411,7 +443,8 @@ def run(one, rec, out, jobs, log=print):
     t0 = time.time(); bld = Build(one, rec); suit = Suit(bld); nets = nets_of(suit); t1 = time.time(); todo = sorted(GAITS, key=lambda g: -one.gaits.T[g]) + [('stand', p) for p in STAND]; pool = mp.get_context('fork' if 'fork' in mp.get_all_start_methods() else 'spawn').Pool(jobs, given, (suit, nets))
     try:
         got = pool.map(job, todo, 1); t2 = time.time()
-        parts = [(w.name, [(g, p, d[w.name]) for g, p, d, *_ in got], MORE[w.name], np.bincount(w.g.Tuv.ravel(), np.repeat(flat_slopes(w.g)[1], 3), len(w.g.of))) for w in suit.W]; parts = [mended(suit, *p[1:], pool) if p[0] == 'tunica' else shaped(*p) for p in parts]; parts[1], tears = parts[1]; said = lifted(suit, nets, parts[0], parts[1])
+        area = {w.name: np.bincount(w.g.Tuv.ravel(), np.repeat(flat_slopes(w.g)[1], 3), len(w.g.of)) for w in suit.W}; tunic, got, tears = mended(suit, got, MORE['tunica'], area['tunica'], pool)
+        parts = [tunic if w.name == 'tunica' else shaped(w.name, [(g, p, d[w.name]) for g, p, d, *_ in got], MORE[w.name], area[w.name]) for w in suit.W]; said = lifted(suit, nets, parts[0], parts[1])
         t3 = time.time(); skirt = one.worn['tunica']['one'][one.skirt]
         for g, ph, d, *_ in got:
             far = np.percentile(np.linalg.norm(d['tunica'][:, skirt, :3], axis=2), 95, axis=1)
@@ -422,8 +455,9 @@ def run(one, rec, out, jobs, log=print):
     z = write(os.path.join(out, file_of(rec)), bld, suit, parts); frames = sum(g[4] for g in got)
     log('%s\n  %s: %.1f s (cut %.1f, %d frames in %d at once %.1f, for one processor %.0f; shapes %.1f, written %.1f), %.1f MB' % (name_of(rec), file_of(rec), time.time() - t0, t1 - t0, frames, jobs, t2 - t1, sum(g[3] for g in got), t3 - t2, time.time() - t3, z / 1e6))
     log('  of the skirt, inside the trousers as they are drawn: %.2f in 100 as first told, %.2f as kept' % tuple(100 * x for x in said))
-    for g, (his, first_, kept, given_) in tears.items():
-        log('  %-4s the skirt goes through itself behind along %.0f cm a moment, the refit %.0f' % (g, 100 * first_, 100 * his) + (': so it is the refit here again, %.0f' % (100 * kept) if given_ else ''))
+    for g, (his, first_, ways, kept, given_) in tears.items():
+        log('  %-4s the skirt goes through itself behind along %.0f cm a moment, the refit %.0f' % (g, 100 * first_, 100 * his) + ('; gone through again in %d other ways, %s: kept %.0f' % (len(ways), ', '.join('%.0f' % (100 * x) for x in ways), 100 * kept) if ways else '')
+            + (', the refit here again' if given_ else ''))
     for w, p in zip(suit.W, parts):
         s = suit.wider[w.name]; o = p.off(); log('  %-8s let out: across %.2f to %.2f, along %.2f to %.2f   from the refit, mm half/95: %s   not told by its %d shapes, 50/95/99.9: %s' % (w.name, *np.percentile(s[:, 0], [2, 98]), *np.percentile(s[:, 1], [2, 98]), o[0].round(1), len(p.shapes), o[1].round(1)))
     return got, parts, suit

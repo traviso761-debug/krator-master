@@ -87,12 +87,27 @@ At a jog and a run the skirt flies, and a corner that once lies doubled under th
 all, and in her full simulation too, because a cloth's own layers are kept apart point from point and were looked for 6 mm ahead, less than they move in a
 frame. So at those two gaits the tunic's layers are kept 12 mm apart instead of 8 and looked for up to 24 mm ahead, and where the skirt's face turns more
 than 53 degrees from the refit's it is led back to the refit's place, up to 12 in 100 of the way a frame. When the shapes are taken, the tool measures how
-far the back of the skirt still goes through itself (cm of cut a moment, seen or not). Where that is a quarter and 3 cm more than the refit does, the
-skirt gets the refit's folds back at that gait, and the log says so: of four bodies tried, the heavy woman at a run (53 cm, the refit 16, as kept 15).
+far the back of the skirt still goes through itself (cm of cut a moment, seen or not). Where that is a quarter and 3 cm more than the refit does, that
+gait is gone through again in four other ways (`AGAIN`: layers farther apart, led back harder, longer to settle, smaller steps) and the one with the least
+cut is kept; it costs 25 to 35 s. Which skirt catches a corner is chance: the last digits of a sum decide it, so no one setting is good for everybody. Only
+where none of the ways comes clean does the skirt get the refit's folds back at that gait, and the log says so.
+
+A hem that rides up to the belt behind as the leg goes back is not a fault: every body's does, for an eighth of the stride on either side. To judge one, look at the whole
+stride, not at one moment of it beside another body's: they do not step in time.
 
 **The player characters have theirs** (2026-12-24): the 28 of `krator/player_avatar.gd` (`RECRUITABLE_PC_SPECS`), 34 to 56 s each by four processes on four
-slow cores, 284 MB in all. Five of them have the refit's folds at a run, where their own went through themselves (Ogadei 64 cm, the refit 18; Dawron 36, Kira 24,
-Rigo 31, Howl Trickster Runner 35, the refit 15 to 18). Kiri's and Kamal's were made again on 2026-12-25 for the weight the roster gives them, 0: the game had
+slow cores, 284 MB in all. Five of them caught a corner at the run and wore the refit there until they were gone through again on 2026-12-25; all 28 have
+their own folds at every gait now. cm of cut a moment at the run:
+
+| | the refit | first | in the four other ways | kept |
+|---|---|---|---|---|
+| Ogadei | 18 | 64 | 45, 24, 16, 35 | 16 |
+| Dawron | 18 | 36 | 7, 8, 14, 36 | 7 |
+| Kira | 16 | 24 | 4, 17, 12, 48 | 4 |
+| Rigo | 18 | 31 | 15, 23, 43, 87 | 15 |
+| Howl Trickster Runner | 18 | 35 | 22, 18, 6, 46 | 6 |
+
+Kiri's and Kamal's were made again on 2026-12-25 for the weight the roster gives them, 0: the game had
 drawn their outfits', 0.48 and 0.54. Slim, both keep their own folds at every gait. `tests/hero/hero_folds_test.gd` fails when a character of the roster has none, so a new one, or an
 old one with another build, wants these two lines:
 
