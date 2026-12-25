@@ -21,6 +21,7 @@ const WARN_MS := 30000
 static var _mx := Mutex.new()
 static var _tracked := {}            # task id -> label
 static var _cancel := false
+static var _joining := 0             # joins the main thread is in now
 
 
 ## wait for task `id`, the render server pumped on the main thread. max_ms >= 0: give up after that long and return false
@@ -34,16 +35,19 @@ static func join(id: int, label := "", max_ms := -1) -> bool:
 		# in a window nothing else is waited for, so the calls are answered back to back: a sleep between them is a millisecond
 		# or more on Windows, and a town makes tens of thousands. Headless keeps the sleep, for the reason pump() gives
 		var tight := DisplayServer.get_name() != "headless"
+		_joining += 1
 		while not WorkerThreadPool.is_task_completed(id):
 			RenderingServer.force_sync()
 			if not tight:
 				OS.delay_usec(POLL_USEC)
 			var el := Time.get_ticks_msec() - t0
 			if max_ms >= 0 and el > max_ms:
+				_joining -= 1
 				return false
 			if not warned and el > WARN_MS:
 				warned = true
 				push_warning("KWorkers: task %d (%s) still running after %d ms of pumping" % [id, label, el])
+		_joining -= 1
 	WorkerThreadPool.wait_for_task_completion(id)
 	_mx.lock()
 	_tracked.erase(id)
@@ -96,6 +100,12 @@ static func track(id: int, label := "") -> int:
 ## true once drain() has begun: a tracked task's steps may stop early
 static func cancelled() -> bool:
 	return _cancel
+
+
+## true while the main thread waits on a worker, or the run is ending: no frame comes, so a worker that paces itself by the frames
+## (krator/cook.gd upload_throttle) must not wait for one
+static func hurried() -> bool:
+	return _cancel or _joining > 0
 
 
 ## join every tracked task (finished ones are only reaped) within max_ms in all (-1: no limit). Returns
