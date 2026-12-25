@@ -934,6 +934,7 @@ bodyparts06 (CC-BY: `CREDITS.md`).
 | `tests/ui-inventory.json` | the lab's sections per tab, which `verify.py --assert` requires to still be there (`--ui-baseline` rewrites it) | |
 | `tools/import_props.py` | Meshy weapon models as props in the grip frame: scaled to a real length, the handle found from the width profile, the edge turned to +Z; textures re-encoded small | |
 | `tools/garments/` | the Python garment pipeline (Gemini, 2026-11): `core.py` fits and skins parts on the base body and registers kit entries (`made_by: garments`), `types/` the part builders, `paint.py` the textures, `cultures/` every outfit builder, `build_all.py` runs them by culture. `REVIEW-GARMENTS-2026-11-06.md` is its audit | |
+| `tools/append_clips.py`, `../../tools/tests/test_clip_root_turn.py` | a few made clips built again into `anims.glb` by key; the check that their rig turns the root joint like any other (Godot's check, on the drawn figure: `godot/tests/character/clip_upright_test.gd`) | |
 | `tests/make-golden.js` | writes `golden-mpfb.json` (morphs, strangers, parts), which `godot/tests/character/kchar_test.gd` checks Godot against | |
 | `CREDITS.md` | the CC-BY items | |
 
