@@ -1,9 +1,12 @@
-# godot/: the port spike
+# godot/: Krator in Godot
 
-The first Godot project for Krator (`GODOT-PLAN.md`, Phase 7, "The spike"). It opens Krator's exports in Godot 4 to
-find out what an importer lacks. It is a test bench, not the game: the importers here are the simplest thing that
-reads each contract, and every guess they make is printed as a **gap**. Those gaps are the spike's output; the
-first pass is in `GODOT-PLAN.md` ("The spike: first findings").
+The Godot 4.7.2 project, and since 2026-12-15 Krator's only target (`CLAUDE.md` at the top; `GODOT-PLAN.md` is the plan).
+New work goes here. `godot --path godot` opens the Gallery of everything ported so far. The rules for changes here are in
+`godot/CLAUDE.md`, and every Godot run takes a lane (the top `CLAUDE.md`).
+
+It began in October 2026 as the port spike (`GODOT-PLAN.md`, Phase 7), a test bench that opened Krator's exports to find out
+what an importer lacks. The importers still print every guess they make as a **gap**; the first pass is in `GODOT-PLAN.md`
+("The spike: first findings"), and the older sections below date from then.
 
 Run on Windows with **Godot 4.7.2-stable** too (2026-10-08: the dhelv case and its tests; Verge's replay passes there). A fresh checkout needs
 `godot --headless --path godot --import` once before a `--script` test, so the class names register. Written and first run on 2026-10-05 in a cloud container with **Godot 4.5-stable**: headless for the imports and the

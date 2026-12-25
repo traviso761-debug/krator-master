@@ -3,6 +3,10 @@
 The LAN site server for Krator. It serves the Krator Worlds gallery and nothing else. Nothing needs the internet:
 three.js is served locally.
 
+The gallery is the older three.js version of Krator. Godot is the only target since 2026-12-15 (`godot/`,
+`GODOT-PLAN.md`); the owner keeps the gallery running as a reference while the port goes on
+(2026-12-24).
+
 **To set it up and run it (Windows, Linux or macOS), read [HOSTING.md](HOSTING.md).** This file is the maintainers'
 reference.
 

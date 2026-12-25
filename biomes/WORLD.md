@@ -1,5 +1,8 @@
 # Biomes in one open world
 
+> **Superseded in part (owner, 2026-12-15):** Godot is the only target. The three.js kits are a source to port or bake from,
+> no longer the preview, and new generators may be written in Godot directly (`GODOT-PLAN.md`). The data contracts below stand.
+
 Every biome kit today is its own page: one kit, one host, built whole at load. Krator is
 meant to become one open-world map, crossed without a load screen, **in Godot** (Travis,
 Oct 2026). The three.js kits stay what generates the flora and previews it; Godot runs the

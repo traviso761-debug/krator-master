@@ -5,8 +5,7 @@ A working list. Items marked *(Menagerie)* come from reading the World Menagerie
 `host/WorldMenagerie/...` mean the same files there). Its code is read for ideas only: anything taken is
 rewritten as a Krator fragment, never imported (`tools/check_insulation.py`).
 
-**Godot tags.** The repo-wide audit and port plan is `GODOT-PLAN.md`; it uses these tags. The plan (`biomes/WORLD.md`) is that three.js generates and previews, and Godot runs the open
-world. The port works when **what** a thing is (data) is kept apart from **how** three.js draws it
+**Godot tags.** The repo-wide audit and port plan is `GODOT-PLAN.md`; it uses these tags. Godot is the only target (owner, 2026-12-15): new generators may be written in Godot directly, and the three.js builds are the source to port from. The port works when **what** a thing is (data) is kept apart from **how** three.js draws it
 (`biomes/GODOT.md`, `core/atmos/GODOT.md`). Each item is tagged:
 
 - **[G data]** engine-neutral: an algorithm or data that crosses over through the exporters as it is. This is

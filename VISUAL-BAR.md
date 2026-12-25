@@ -125,7 +125,8 @@ fixes that did nothing until an exposure key moved; test the exposure and the gr
 
 ## 6. Which engine carries what
 
-Krator's three.js r128 pages generate and preview; Godot runs the open world (`GODOT-PLAN.md`).
+Godot is the only target since 2026-12-15 (`GODOT-PLAN.md`): judge new work by the *Godot* column. The *now* column is for
+the existing three.js r128 pages, which used to generate and preview.
 So each pillar has a *now* (what the preview page should do today, cheaply) and a *Godot*
 column (what the port is expected to deliver, and what the exporters must carry so that it can).
 
