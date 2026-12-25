@@ -233,11 +233,16 @@ static func _great(z: Node3D, k: Cd) -> void:
 	k.prism("noir", oct, 0.86, 0.94, {"ch": 0.010})
 	k.sol_cyl(Vector3.ZERO, 0.70, 0.94)
 	# what it was last set to
-	k.push(Transform3D(Basis(Vector3.UP, 0.06), Vector3(0.0, 0.941, 0.02)))
+	k.push(Transform3D(Basis(Vector3.UP, 0.06), Vector3(0.02, 0.941, -0.14)))
 	k.quad("rb.le", Vector3(-0.17, 0.0, 0.25), Vector3(0.17, 0.0, 0.25), Vector3(0.17, 0.0, -0.25), Vector3(-0.17, 0.0, -0.25), Vector3.UP)
-	k.lathe_at("wax", v2(0.0, -0.02), PackedVector2Array([v2(0.050, 0.0), v2(0.053, 0.004), v2(0.046, 0.008), v2(0.030, 0.0075), v2(0.028, 0.004), v2(0.0, 0.004)]), 24)
-	k.push(Transform3D(Basis(Vector3.RIGHT, -PI * 0.5), Vector3(0, 0.0042, -0.02)))
-	k.put(Craft.sign_of(k, 5, "wax", 0.040, 0.003, "wax"), Transform3D.IDENTITY)
+	k.lathe_at("wax.d", v2(-0.03, 0.150), PackedVector2Array([v2(0.036, 0.0), v2(0.039, 0.003), v2(0.034, 0.006), v2(0.023, 0.0056), v2(0.0215, 0.003), v2(0.0, 0.003)]), 24)
+	k.push(Transform3D(Basis(Vector3.RIGHT, -PI * 0.5), Vector3(-0.03, 0.0032, 0.150)))
+	k.put(Craft.sign_of(k, 5, "wax.d", 0.030, 0.0025, "wax.d"), Transform3D.IDENTITY)
+	k.pop()
+	k.push(Transform3D(Basis(Vector3.RIGHT, -PI * 0.5), Vector3(0, 0.0012, 0)))      # nine lines of it
+	for i in 9:
+		var id: String = ["decree", "xanadu", "circle", "thread", "decree", "paradise", "xanadu", "rills", "thread"][i]
+		k.song("ink.p", id, -0.135, 0.205 - 0.030 * i, 0.021, 0.0, 0.27 if i < 8 else 0.16)
 	k.pop()
 	k.pop()
 	k.lathe_at("fe", v2(0.36, -0.20), PackedVector2Array([v2(0.0, 0.942), v2(0.030, 0.942), v2(0.044, 0.968), v2(0.040, 0.968), v2(0.026, 0.948), v2(0.0, 0.947)]), 16)      # the pan
@@ -267,15 +272,15 @@ static func _great(z: Node3D, k: Cd) -> void:
 			var turn := 0.5 * sin(t * 5.0 + i)
 			var q := (u * cos(turn) + o * sin(turn) * 0.6).normalized() * w
 			out.append(PackedVector3Array([c - q, c + q]))
-		k.sheet("sk.#5a1614", out, false, 1.0, true)
+		k.sheet("sk.#3f1110", out, false, 1.0, true)
 		k.put(_knife(k), Transform3D(Basis(o, Vector3.UP, o.cross(Vector3.UP)), o * 0.55 + Vector3(0, 0.941, 0)))
 		k.push(Transform3D(Basis(u, Vector3.UP, u.cross(Vector3.UP)), f.lerp(h, 0.115) + Vector3(0, -0.055, 0)))      # whose it is: a tag of bone
 		k.bx("pt.#a89c84", -0.017, -0.034, -0.002, 0.017, 0.024, 0.002, 0.0008)
 		k.put(Craft.sign_of(k, i, "bron.d", 0.022, 0.0012, "bron.d"), Transform3D(Basis.IDENTITY, Vector3(0, -0.004, 0.002)))
 		k.pop()
 	k.pop()
-	z.spot(Vector3(C.x + 0.5, 7.3, C.y - 0.6), Vector3(C.x, 1.0, C.y), Color(1.0, 0.94, 0.84), 5.0, 9.5, 9.0, {"gi": 0.5, "fog": 1.2, "edge": 0.7, "shadow": true, "size": 0.02})
-	z.omni(Vector3(C.x + 0.55, 1.25, C.y - 0.35), TALLOW, 0.30, 2.6, {"gi": 0.3, "fog": 0.0, "spec": 0.6})
+	z.spot(Vector3(C.x + 0.5, 7.3, C.y - 0.6), Vector3(C.x, 1.0, C.y), Color(1.0, 0.94, 0.84), 4.0, 9.5, 9.0, {"gi": 0.5, "fog": 1.2, "edge": 0.7, "spec": 0.12})
+	z.omni(Vector3(C.x + 0.55, 1.25, C.y - 0.35), TALLOW, 0.30, 2.6, {"gi": 0.3, "fog": 0.0, "spec": 0.08})
 	z.thing({"id": "seals.great", "p": Vector3(C.x, 1.15, C.y), "kind": "look", "reach": 3.4})
 	z.thing({"id": "seals.wax", "p": Vector3(C.x, 0.95, C.y + 0.05), "kind": "read", "reach": 2.4})
 	z.thing({"id": "seals.knives", "p": Vector3(C.x + 0.55, 0.95, C.y - 0.2), "kind": "look", "reach": 2.4})
@@ -406,7 +411,7 @@ static func _book(k: Cd, w: float, h: float, t: float) -> void:
 
 # ------------------------------------------------------------------ the wax
 ## it boiled over once: down the front of the range and two paces into the room. Nobody has scraped it off; it has gone dark, and hard as horn
-const FLOW := [[-3.0, 9.9, 0.80], [-3.5, 11.1, 0.92], [-2.3, 11.8, 0.88], [-4.5, 11.9, 0.70], [-1.1, 11.9, 0.62], [-3.4, 12.7, 0.62], [-5.4, 12.3, 0.42], [-2.1, 13.0, 0.36], [0.2, 11.6, 0.40], [-3.9, 9.0, 0.36]]
+const FLOW := [[-2.9, 10.0, 0.62], [-3.2, 11.0, 0.74], [-2.2, 11.6, 0.68], [-4.0, 11.7, 0.52], [-1.1, 11.6, 0.50], [-3.1, 12.3, 0.44], [-4.7, 12.2, 0.27], [-2.0, 12.5, 0.24], [0.0, 11.45, 0.28], [-3.5, 9.2, 0.26]]
 
 
 ## how far a place is inside the flood (below 0: out of it)
@@ -428,18 +433,19 @@ static func _thick(x: float, w: float) -> float:
 
 
 ## ... the skins, stretched on their frames before the light, until they are what one writes on
+const PANES := [-13.25, -10.35, -7.45, -4.55, -1.65, 1.25]
 static func _wax(z: Node3D) -> void:
 	var k: Cd = z.k
 	var pane := {"head": "trap", "orders": [[0.12, -0.04, OAK]], "rev": LIME, "deep": 0.6, "open": true, "sill": LIME}
 	var west: Array = []
 	for x: float in [2.375, -2.425]:
-		west.append(pane.merged({"x": x, "y": 2.2, "w": 1.2, "h": 1.7, "lamp": [DAY, 0.9, 10.0, 0.5]}))
+		west.append(pane.merged({"x": x, "y": 2.2, "w": 1.0, "h": 1.5, "rev": "wax.w", "sill": "wax.w", "lamp": [DAY, 1.1, 11.0, 0.5]}))
 	var south: Array = []
-	for x: float in [7.15, 2.55, -2.05, -6.65]:
-		south.append(pane.merged({"x": x, "y": 3.45, "w": 0.9, "h": 0.95, "lamp": [DAY, 1.1, 10.0, 0.6]}))
-	var r := Rooms.dress(z, "seals.wax", {"floor": {"key": "flag.w", "border": [[0.30, STONE]]}, "bands": [[0.0, 0.16, STONE, 0.02], [0.16, 99.0, LIME]],
+	for x: float in PANES:
+		south.append(pane.merged({"x": -6.0 - x, "y": 0.90, "w": 0.84, "h": 1.34, "rev": "wax.w", "sill": "wax.w"}))
+	var r := Rooms.dress(z, "seals.wax", {"floor": {"key": "flag.w", "border": [[0.30, STONE]]}, "bands": [[0.0, 0.16, STONE, 0.02], [0.16, 99.0, "wax.w"]],
 		"door": {"o": {"head": "trap", "orders": [[0.20, -0.04, STONE]], "rev": STONE, "sill": STONE}},
-		"ceil": {"k": "beams", "beam": OAK, "bracket": OAK, "gold": OAK, "gap": 1.5, "board": LIME, "h": 0.32, "w": 0.24, "wells": [Cd.ring(8, 0.80, v2(0.0, 10.2), PI / 8.0)]}}, {"win": {3: west, 2: south}})
+		"ceil": {"k": "beams", "beam": OAK, "bracket": OAK, "gold": OAK, "gap": 1.5, "board": "smok.w", "h": 0.32, "w": 0.24, "wells": [Cd.ring(8, 0.80, v2(0.0, 10.2), PI / 8.0)]}}, {"win": {3: west, 2: south}})
 	_flood(z, k)
 	_range(z, k)
 	_stuck(z, k)
@@ -454,44 +460,53 @@ static func _wax(z: Node3D) -> void:
 
 
 static func _flood(_z: Node3D, k: Cd) -> void:
-	var g := 0.062
-	var b := k.buf("wax")
-	var ids := {}
-	var nx := 118
-	var nz := 104
+	var g := 0.046
+	var b: Variant = k.buf("wax.d")
+	var nx := 158
+	var nz := 140
 	var x0 := -6.4
 	var z0 := 7.7
-	var lie := {}
+	var H := {}
 	for i in nx + 1:
 		for j in nz + 1:
-			var h := _thick(x0 + g * i, z0 + g * j)
-			if h > -0.049:
-				lie[Vector2i(i, j)] = h
-	for c: Vector2i in lie:
-		var q: Array = [c, c + Vector2i(1, 0), c + Vector2i(1, 1), c + Vector2i(0, 1)]
-		var up := false
-		var all := true
-		for e: Vector2i in q:
-			if not lie.has(e):
-				all = false
-				break
-			up = up or float(lie[e]) > 0.0
-		if not all or not up:
-			continue
-		var n: Array = []
-		for e: Vector2i in q:
-			if not ids.has(e):
-				var x := x0 + g * e.x
-				var w := z0 + g * e.y
-				ids[e] = b.v.size()
-				var s := 0.02
-				var N := Vector3(_thick(x - s, w) - _thick(x + s, w), 2.0 * s, _thick(x, w - s) - _thick(x, w + s)).normalized()
-				b.v.append(k.xf * Vector3(x, float(lie[e]) + 0.001, w))
+			H[Vector2i(i, j)] = _thick(x0 + g * i, z0 + g * j)
+	for i in nx:
+		for j in nz:
+			var at: Array = []      # (this cell as far as there is wax on it)
+			var c: Array = [Vector2i(i, j), Vector2i(i + 1, j), Vector2i(i + 1, j + 1), Vector2i(i, j + 1)]
+			for e in 4:
+				var p: Vector2i = c[e]
+				var q: Vector2i = c[(e + 1) % 4]
+				var hp: float = H[p]
+				var hq: float = H[q]
+				if hp > 0.0:
+					at.append(v2(x0 + g * p.x, z0 + g * p.y))
+				if (hp > 0.0) != (hq > 0.0):
+					var lo := v2(x0 + g * p.x, z0 + g * p.y)
+					var hi := v2(x0 + g * q.x, z0 + g * q.y)
+					if hp <= 0.0:
+						var t := lo
+						lo = hi
+						hi = t
+					for turn in 9:      # (where exactly it ends)
+						var m := (lo + hi) * 0.5
+						if _thick(m.x, m.y) > 0.0:
+							lo = m
+						else:
+							hi = m
+					at.append(lo)
+			if at.size() < 3:
+				continue
+			var base: int = b.v.size()
+			for p: Vector2 in at:
+				var s := 0.012
+				var N := Vector3(_thick(p.x - s, p.y) - _thick(p.x + s, p.y), 2.0 * s, _thick(p.x, p.y - s) - _thick(p.x, p.y + s)).normalized()
+				b.v.append(k.xf * Vector3(p.x, maxf(0.0, _thick(p.x, p.y)) + 0.002, p.y))
 				b.n.append((k.xf.basis * N).normalized())
 				b.t.append_array(PackedFloat32Array([1.0, 0.0, 0.0, 1.0]))
-				b.u.append(v2(x, w))
-			n.append(ids[e])
-		b.i.append_array(PackedInt32Array([n[0], n[1], n[2], n[0], n[2], n[3]]))
+				b.u.append(p)
+			for e in range(1, at.size() - 1):
+				b.i.append_array(PackedInt32Array([base, base + e, base + e + 1]))
 
 
 ## wax over the edge of something: a closed line (clockwise from above), how high it is, how much of it ran down to the floor
@@ -534,7 +549,7 @@ static func _skirt(k: Cd, line: PackedVector2Array, y: float, y0: float, seed_: 
 					var fat := 0.030 + bump * (0.6 + 0.8 * t) if e < 9 else 0.004
 					row.append(Vector3(q.x + o.x * fat, y - h * minf(t, 1.0) - (0.01 if e == 9 else 0.0), q.y + o.y * fat))
 		rows.append(row)
-	k.sheet("wax", rows, false, 1.0, true)
+	k.sheet("wax.d", rows, false, 1.0, true)
 
 
 static func _range(z: Node3D, k: Cd) -> void:
@@ -542,7 +557,7 @@ static func _range(z: Node3D, k: Cd) -> void:
 	k.bx(STONE, -2.66, 0.80, 9.34, 3.0, 0.86, 11.06, 0.012)
 	k.sol_box(-2.66, 0.0, 9.34, 3.0, 0.95, 11.06)
 	_skirt(k, PackedVector2Array([v2(-2.64, 9.36), v2(-0.2, 9.36), v2(-0.2, 9.9), v2(1.1, 9.9), v2(1.1, 11.04), v2(-2.64, 11.04)]), 0.86, 0.03, 0.7, 0.80, 0.5)
-	k.flat("wax", Cd.rect2(-2.4, 9.6, 0.9, 10.8), 0.876, true)
+	k.flat("wax.d", Cd.rect2(-2.4, 9.6, 0.9, 10.8), 0.876, true)
 	for i in 4:
 		for j in 2:
 			var c := v2(-1.95 + 1.30 * i, 9.80 + 0.80 * j)
@@ -586,7 +601,7 @@ static func _stuck(z: Node3D, k: Cd) -> void:
 	for y: float in [0.72, 0.88, 1.04]:
 		k.bx(OAK, -0.21, y, -0.27, 0.21, y + 0.07, -0.235, 0.006)
 	_skirt(k, Cd.rect2(-0.25, -0.24, 0.25, 0.25), 0.47, 0.05, 4.2, 0.48, 0.16)
-	k.flat("wax", Cd.rect2(-0.12, -0.11, 0.12, 0.12), 0.481, true)
+	k.flat("wax.d", Cd.rect2(-0.12, -0.11, 0.12, 0.12), 0.481, true)
 	k.sol_box(-0.27, 0.0, -0.27, 0.27, 0.5, 0.27)
 	k.pop()
 	# and the cat went over it, before it was cold
@@ -608,16 +623,15 @@ static func _stuck(z: Node3D, k: Cd) -> void:
 
 ## skins on their frames, two deep along the south wall: the light comes through them as through a hand
 static func _skins(z: Node3D, k: Cd) -> void:
-	var list: Array = []
-	for i in 9:
-		list.append([-13.7 + 1.86 * i, 17.75 + 0.10 * sin(i * 2.3), 180.0 + 3.0 * sin(i * 1.7), i % 4])
-	for i in 6:
-		list.append([-12.1 + 1.95 * i + (0.0 if i < 3 else 1.6), 16.35 + 0.12 * sin(i * 3.1), 180.0 + 5.0 * sin(i * 2.9 + 1.0), (i * 3 + 1) % 4])
-	for q: Array in list:
-		k.put(_skin(k, q[3]), Transform3D(Basis(Vector3.UP, deg_to_rad(q[2])) * Basis(Vector3.RIGHT, -0.07), Vector3(q[0], 0.0, q[1])))
-		k.sol_box(float(q[0]) - 0.80, 0.0, float(q[1]) - 0.12, float(q[0]) + 0.80, 2.2, float(q[1]) + 0.24)
-	z.area(Vector3(-6.0, 1.35, 18.85), Vector3(0, 0, -1), 16.4, 2.2, Color(1.0, 0.95, 0.84), 0.55, 9.0, {"role": "day", "gi": 1.2, "fog": 1.0, "spec": 0.1})
-	z.area(Vector3(-6.0, 1.35, 17.0), Vector3(0, 0, -1), 13.0, 1.8, Color(1.0, 0.86, 0.64), 0.30, 9.0, {"role": "day", "gi": 1.2, "fog": 0.8, "spec": 0.1})
+	for i in PANES.size():      # one before each window
+		var x: float = PANES[i]
+		k.put(_skin(k, i % 4, "calf"), Transform3D(Basis(Vector3.UP, PI + 0.012 * sin(i * 1.7)) * Basis(Vector3.RIGHT, -0.05), Vector3(x, 0.0, 18.42)))
+		k.sol_box(x - 0.86, 0.0, 18.10, x + 0.86, 2.4, 18.62)
+		z.area(Vector3(x, 1.55, 18.30), Vector3(0, -0.12, -1).normalized(), 0.95, 1.35, Color(1.0, 0.86, 0.66), 1.9, 10.0, {"role": "day", "gi": 1.4, "fog": 0.8, "spec": 0.12})
+		z.area(Vector3(x, 1.55, 18.55), Vector3(0, 0, 1), 0.8, 1.2, DAY, 0.7, 1.6, {"role": "day", "gi": 0.0, "nogi": true, "fog": 0.0, "spec": 0.0})      # (what gets past it, on the wall)
+	for q: Array in [[-13.6, 14.9, 128.0, 1], [-9.0, 15.9, 197.0, 3], [-3.2, 16.0, 168.0, 0], [1.35, 14.6, 236.0, 2]]:      # and those that are done, or have not had their turn
+		k.put(_skin(k, q[3], "calf.n"), Transform3D(Basis(Vector3.UP, deg_to_rad(q[2])) * Basis(Vector3.RIGHT, -0.07), Vector3(q[0], 0.0, q[1])))
+		k.sol_cyl(Vector3(q[0], 0, q[1]), 0.6, 2.2)
 	# whoever scrapes them stands here: a round iron with a handle in its middle, a bucket of chalk
 	k.lathe_at("oak", v2(-8.05, 15.1), PackedVector2Array([v2(0.17, 0.0), v2(0.19, 0.30), v2(0.18, 0.305), v2(0.16, 0.04), v2(0.0, 0.03)]), 20)
 	k.lathe_at("pt.#b9b3a5", v2(-8.05, 15.1), PackedVector2Array([v2(0.175, 0.24), v2(0.10, 0.27), v2(0.0, 0.28)]), 20)
@@ -631,18 +645,18 @@ static func _skins(z: Node3D, k: Cd) -> void:
 const HIDE := [[0.0, 0.76], [0.09, 0.80], [0.15, 0.72], [0.19, 0.60], [0.31, 0.62], [0.46, 0.72], [0.54, 0.68], [0.50, 0.55], [0.42, 0.42], [0.385, 0.22], [0.39, 0.0], [0.41, -0.20], [0.455, -0.36], [0.55, -0.50], [0.545, -0.62], [0.43, -0.60], [0.29, -0.565], [0.16, -0.62], [0.07, -0.74], [0.0, -0.73]]
 
 
-static func _skin(k: Cd, j: int) -> String:
-	var nm := "parchment_%d" % j
+static func _skin(k: Cd, j: int, key := "calf.n") -> String:
+	var nm := "parchment_%d%s" % [j, "_n" if key == "calf.n" else ""]
 	if k.has_part(nm):
 		return nm
 	var p := k.piece(nm, 60.0)
 	const W := 0.72
-	const H := 2.12
-	const MID := 1.20
+	const H := 2.52
+	const MID := 1.56
 	for s: float in [-1.0, 1.0]:
 		p.bx("oak", s * W - 0.035, 0.0, -0.030, s * W + 0.035, H + 0.10, 0.030, 0.006)
 		p.tube("oak", PackedVector3Array([Vector3(s * (W - 0.05), 1.60, -0.03), Vector3(s * (W - 0.09), 0.0, -0.60)]), 0.020, 6, true)
-	for y: float in [0.26, H]:
+	for y: float in [0.56, H]:
 		p.bx("oak", -W - 0.09, y - 0.032, -0.022, W + 0.09, y + 0.032, 0.022, 0.006)
 	# it is drawn out by cords to every side, and gives where there is none
 	var half: Array = []
@@ -664,11 +678,11 @@ static func _skin(k: Cd, j: int) -> String:
 		line = next
 	line = Cd.moved(line, v2(0, MID))
 	for back: bool in [false, true]:
-		p.plate("calf", line, -0.002 if back else 0.002, {"pic": true, "box": Rect2(-0.62, MID - 0.86, 1.24, 1.72), "back": back})
+		p.plate(key, line, -0.002 if back else 0.002, {"pic": true, "box": Rect2(-0.62, MID - 0.86, 1.24, 1.72), "back": back})
 	for i in ties.size():
 		var q := (line[(i * 4 + 1) % line.size()] + line[(i * 4 + 2) % line.size()]) * 0.5 - v2(0, MID)
 		var d := q.normalized()
-		var t := minf((W - 0.03) / maxf(absf(d.x), 1e-4), (H - 0.03 - MID) / maxf(d.y, 1e-4) if d.y > 0.0 else (MID - 0.29) / maxf(-d.y, 1e-4))
+		var t := minf((W - 0.03) / maxf(absf(d.x), 1e-4), (H - 0.03 - MID) / maxf(d.y, 1e-4) if d.y > 0.0 else (MID - 0.59) / maxf(-d.y, 1e-4))
 		p.tube("rope", PackedVector3Array([Vector3(q.x * 0.985, MID + q.y * 0.985, 0.004), Vector3(d.x * t, MID + d.y * t, 0.012)]), 0.0035, 5)
 		p.ball("calf.d", Vector3(q.x * 0.975, MID + q.y * 0.975, 0.004), 0.013, 6)      # (a pebble tied into its edge)
 		p.push(Transform3D(Basis.IDENTITY, Vector3(d.x * (t + 0.02), MID + d.y * (t + 0.02), 0.0)))
@@ -677,13 +691,26 @@ static func _skin(k: Cd, j: int) -> String:
 	return nm
 
 
-## ribbon by the reel, sticks of wax by the row
+## silk by the reel, on five rods: a promise is cut from it by the arm's length. And the sticks of wax, hung up to harden
 static func _reels(z: Node3D, k: Cd, r: Dictionary) -> void:
 	Sets.on(z, r, 0, func(_L: float) -> void:
-		k.bx(OAK, 1.05, 0.90, 0.0, 8.75, 2.62, 0.035, 0.004)
-		for i in 21:
-			for j in 5:
-				k.put(_spool(k, ["sk.#5a1614", "sk.#6d1f1a", "sk.#4a1212", "sk.#33100f", "sk.#5f1c1f"][(i * 2 + j * 3) % 5], (i * 7 + j * 5) % 3), Transform3D(Basis.IDENTITY, Vector3(1.26 + 0.363 * i, 1.08 + 0.335 * j, 0.035)))
+		for x: float in [1.12, 3.62, 6.12, 8.62]:
+			k.bx(OAK, x - 0.032, 0.0, 0.0, x + 0.032, 2.74, 0.30, 0.006, "n")
+			k.sol_box(x - 0.04, 0.0, 0.0, x + 0.04, 2.74, 0.36)
+		k.bx(OAK, 1.02, 2.74, 0.0, 8.72, 2.79, 0.36, 0.006, "n")
+		k.bx(OAK, 1.02, 0.30, 0.0, 8.72, 0.34, 0.34, 0.006, "n")
+		for j in 5:
+			var y := 0.70 + 0.445 * j
+			for a in 3:
+				var x0 := 1.152 + 2.5 * a
+				k.tube("fe", PackedVector3Array([Vector3(x0, y, 0.19), Vector3(x0 + 2.436, y, 0.19)]), 0.011, 7)
+				var x := x0 + 0.10
+				var i := 0
+				while x < x0 + 2.34:
+					if (i * 5 + j * 7 + a * 3) % 17 != 0:
+						k.put(_spool(k, (i / 4 + j * 2 + a) % 3, (i * 7 + j * 5 + a) % 4), Transform3D(Basis(Vector3.RIGHT, 0.10 * sin(i * 2.1 + j)), Vector3(x, y, 0.19)))
+					x += 0.158
+					i += 1
 		for j in 3:
 			k.tube(OAK, PackedVector3Array([Vector3(-8.7, 2.45 - 0.52 * j, 0.20), Vector3(-2.4, 2.45 - 0.52 * j, 0.20)]), 0.018, 6, true)
 			for x: float in [-8.6, -5.5, -2.5]:
@@ -699,17 +726,28 @@ static func _reels(z: Node3D, k: Cd, r: Dictionary) -> void:
 	z.thing({"id": "wax.sticks", "p": Vector3(-11.5, 1.8, 7.8), "kind": "take", "reach": 2.6})
 
 
-static func _spool(k: Cd, key: String, full: int) -> String:
-	var nm := "spool_%s_%d" % [key.replace(".", "_").replace("#", ""), full]
+## a reel on its rod (along x), its end hanging down in front
+static func _spool(k: Cd, dye: int, full: int) -> String:
+	var nm := "spool_%d_%d" % [dye, full]
 	if k.has_part(nm):
 		return nm
 	var p := k.piece(nm, 34.0)
-	var r: float = [0.135, 0.115, 0.080][full]
-	p.push(Transform3D(Basis(Vector3.RIGHT, PI * 0.5), Vector3.ZERO))
-	p.lathe(OAK, PackedVector2Array([v2(0.158, 0.0), v2(0.158, 0.012), v2(0.05, 0.012)]), 20)
-	p.lathe(key, PackedVector2Array([v2(r, 0.012), v2(r, 0.105)]), 20)
-	p.lathe(OAK, PackedVector2Array([v2(0.0, 0.105), v2(0.158, 0.105), v2(0.158, 0.117), v2(0.045, 0.117), v2(0.035, 0.135), v2(0.0, 0.135)]), 20)
+	var key: String = ["sk.#5a1614", "sk.#4c1211", "sk.#641a17"][dye]
+	var r: float = [0.128, 0.112, 0.088, 0.060][full]
+	p.push(Transform3D(Basis(Vector3.BACK, -PI * 0.5), Vector3.ZERO))
+	for s: float in [-1.0, 1.0]:
+		p.lathe(OAK, PackedVector2Array([v2(0.012, 0.074 * s - 0.0035), v2(0.140, 0.074 * s - 0.0035), v2(0.143, 0.074 * s), v2(0.140, 0.074 * s + 0.0035), v2(0.012, 0.074 * s + 0.0035)]), 22)
+	p.lathe(key, PackedVector2Array([v2(r - 0.002, -0.070), v2(r, -0.035), v2(r - 0.001, 0.0), v2(r + 0.001, 0.035), v2(r - 0.002, 0.070)]), 22)
 	p.pop()
+	var long: float = [0.20, 0.09, 0.15, 0.24][full] + 0.02 * dye
+	var w := 0.060
+	var rows: Array = []
+	for i in 7:
+		var t := i / 6.0
+		var q := Vector3(0.004 * sin(t * 5.0 + full), -long * t, r + 0.001 + 0.006 * sin(t * 4.0 + dye))
+		var a := 0.35 * sin(t * 3.0 + full * 2.0) * t
+		rows.append(PackedVector3Array([q - Vector3(cos(a), 0, sin(a)) * w, q + Vector3(cos(a), 0, sin(a)) * w]))
+	p.sheet(key, rows, false, 1.0, true)
 	return nm
 
 

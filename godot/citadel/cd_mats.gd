@@ -304,6 +304,7 @@ const CD := {
 	"ink.w": {"cs": "cd_ink", "lib": "plaster.white_stucco_02", "tint": "f0e8d8", "letter": Vector3(0.02, 0.018, 0.022), "letter_metal": 0.0, "rough": 0.6, "gi": Color(0.5, 0.48, 0.43)},
 	"ink.v": {"cs": "cd_ink", "lib": "stone.travertine", "tint": "c9b99c", "letter": Vector3(0.030, 0.024, 0.019), "letter_metal": 0.0, "rough": 0.6, "gi": Color(0.38, 0.33, 0.26)},      # cut in travertine, and blackened
 	"ink.n": {"cs": "cd_ink", "lib": "ceramic.glaze", "tint": "1b3a7e", "letter": Vector3(0.70, 0.65, 0.54), "letter_metal": 0.0, "rough": 0.32, "gi": Color(0.10, 0.12, 0.22)},      # white on blue, cut out of tile
+	"ink.p": {"cs": "cd_ink", "lib": "paper.parchment", "tint": "c9bb9c", "letter": Vector3(0.022, 0.017, 0.013), "letter_metal": 0.0, "rough": 0.7, "rise": 0.0, "gi": Color(0.44, 0.39, 0.28)},      # written on a skin
 	"ink.s": {"cs": "cd_ink", "lib": "stone.travertine", "tint": "e8dcc4", "letter": Vector3(0.03, 0.22, 0.22), "letter_metal": 0.0, "rough": 0.5, "gi": Color(0.4, 0.36, 0.3)},
 	# water, mirrors, screens
 	"wa.pool": {"cs": "cd_water", "lib": "patterns/xanadu/zellige-star", "bed_size": Vector2(1.6, 1.6), "bed_tint": Vector3(0.5, 0.75, 0.85), "body": Vector3(0.003, 0.035, 0.040), "see": 0.55, "rip": 0.05, "scale": 1.3, "cast": false, "gi": Color(0.02, 0.05, 0.05)},
@@ -364,7 +365,7 @@ const CD := {
 	"hotm": {"lib": "stone.marble.calacatta", "tile": 3.4, "turn_k": 0.8, "sat": 0.22, "norm": true, "tint": "b2ada3", "calm": 0.62, "macro_k": 0.25, "nscale": 0.12, "rough_mul": 0.9, "rough_add": 0.08, "spec": 0.45},      # white stone that has sweated for two hundred years: hardly a vein is left in it
 	"slab": {"lib": "rock.marble.white", "tile": 2.4, "sat": 0.35, "norm": true, "tint": "a39c8d", "nscale": 0.10, "rough_mul": 0.9, "rough_add": 0.10, "spec": 0.35, "macro_k": 0.4},      # a table scrubbed three times a day
 	"dish": {"lib": "ceramic.glaze", "tile": 0.6, "sat": 0.0, "norm": true, "tint": "d2ccbe", "nscale": 0.02, "rough_mul": 0.8, "rough_add": 0.12, "spec": 0.42, "macro_k": 0.0},
-	"wa.clear": {"cs": "cd_clear", "cast": false, "gi": Color(0.40, 0.40, 0.37)},
+	"wa.clear": {"cs": "cd_brook", "cast": false, "gi": Color(0.40, 0.40, 0.37)},
 	"kit.v": {"cs": "cd_wall", "lib": "brick.buff", "tile": 0.74, "norm": true, "nscale": 1.0, "tint": "5a5244", "spec": 0.14, "smoke": Vector3(-9.0, -8.0, 1.0), "gi": Color(0.016, 0.013, 0.011)},
 	"fire": {"cs": "cd_fire", "cast": false, "gi": Color(0, 0, 0)},
 	"ash": {"lib": "ash.hearth", "tile": 0.9, "sat": 0.4, "macro_k": 0.3, "nscale": 1.2, "spec": 0.1},
@@ -458,11 +459,12 @@ const CD := {
 	"rb.cr": {"cs": "cd_hung", "kind": 0, "tint": "7a1b19"}, "rb.sc": {"cs": "cd_hung", "kind": 0, "tint": "621616"}, "rb.ma": {"cs": "cd_hung", "kind": 0, "tint": "481212"}, "rb.ro": {"cs": "cd_hung", "kind": 0, "tint": "33100f"}, "rb.ol": {"cs": "cd_hung", "kind": 0, "tint": "22100e"},
 	"rb.bl": {"cs": "cd_hung", "kind": 0, "tint": "27405e", "vary": 0.0}, "rb.wax": {"cs": "cd_hung", "kind": 1, "tint": "561815", "rough": 0.46, "through": 0.15}, "rb.dk": {"cs": "cd_hung", "kind": 1, "tint": "2c1110", "rough": 0.52, "through": 0.1},
 	"rb.wh": {"cs": "cd_hung", "kind": 1, "tint": "a89c84", "rough": 0.5}, "rb.gi": {"cs": "cd_hung", "kind": 1, "tint": "1d1714", "rough": 0.5, "through": 0.05}, "rb.le": {"cs": "cd_hung", "kind": 2, "tint": "c9bb9c", "rough": 0.7, "vary": 0.12},
+	"wax.w": {"cs": "cd_wall", "lib": "plaster.limewash.red", "tile": 2.6, "norm": true, "nscale": 0.55, "flake": 0.14, "below": "6f6656", "cloud": 0.30, "brush": 0.38, "pour": 0.05, "tint": "8f8a7e", "spec": 0.25, "smoke": Vector3(2.9, 5.2, 0.85), "gi": Color(0.22, 0.20, 0.17)},      # a workroom's lime: grey, and smoked under the ceiling
 	"wax": {"lib": "plaster.ochre", "tile": 1.4, "norm": true, "tint": "471613", "sat": 0.12, "nscale": 0.30, "rough_mul": 0.45, "rough_add": 0.18, "spec": 0.5, "macro_k": 1.0, "calm": 0.3}, "wax.d": {"lib": "plaster.ochre", "tile": 1.4, "norm": true, "tint": "28100e", "sat": 0.12, "nscale": 0.30, "rough_mul": 0.5, "rough_add": 0.24, "spec": 0.45, "macro_k": 1.0},      # sealing wax, new and old
-	"calf": {"cs": "cd_glass", "art": "gl_hide", "size": Vector2(1.24, 1.72), "deep": 1.0, "lead": 0.0, "share": 0.60, "lamp": Vector3(0.20, 0.135, 0.075), "gi": Color(0.62, 0.50, 0.34)},      # a calf's skin, stretched before the light
+	"calf": {"cs": "cd_hide", "art": "gl_hide", "share": 1.0, "gi": Color(0.62, 0.50, 0.34)}, "calf.n": {"cs": "cd_hide", "art": "gl_hide", "share": 1.0, "through": 0.10, "gi": Color(0.34, 0.28, 0.19)},      # a calf's skin, stretched before the light; and one that stands elsewhere
 	"calf.d": {"lib": "plaster.ochre", "tile": 0.5, "norm": true, "tint": "8c7650", "sat": 0.2, "nscale": 0.3, "spec": 0.25},
-	"cont.w": {"cs": "cd_contour", "lib": "plaster.limewash.red", "tile": 2.6, "tint": "cbc4b2", "cloud": 0.22, "brush": 0.35, "nscale": 0.5, "gi": Color(0.50, 0.47, 0.40)},      # the survey: lamp-black on lime
-	"cont.f": {"cs": "cd_contour", "lib": "stone.basalt.polished", "tile": 2.2, "tint": "34383b", "cloud": 0.3, "brush": 0.5, "nscale": 0.12, "metal": 1.0, "ink": "a8854e", "wide": 0.0048, "dark": 1.0, "rough": 0.42, "spec": 0.5, "gi": Color(0.045, 0.05, 0.055)},      # ... brass in slate
+	"cont.w": {"cs": "cd_contour", "lib": "plaster.limewash.red", "tile": 2.6, "tint": "cbc4b2", "cloud": 0.22, "brush": 0.35, "nscale": 0.5, "every": 0.036, "wide": 0.0085, "dark": 0.95, "gi": Color(0.50, 0.47, 0.40)},      # the survey: lamp-black on lime
+	"cont.f": {"cs": "cd_contour", "lib": "stone.basalt.polished", "tile": 2.2, "tint": "34383b", "cloud": 0.3, "brush": 0.5, "nscale": 0.12, "metal": 1.0, "ink": "a8854e", "every": 0.036, "wide": 0.0070, "dark": 1.0, "rough": 0.42, "spec": 0.5, "gi": Color(0.045, 0.05, 0.055)},      # ... brass in slate
 	"cont.p": {"cs": "cd_contour", "lib": "paper.parchment", "tile": 0.9, "tint": "c2b596", "cloud": 0.3, "brush": 0.6, "nscale": 0.3, "every": 0.05, "wide": 0.0007, "grain": 3.4, "gone": 0.72, "dark": 0.80, "gi": Color(0.44, 0.39, 0.28)},      # ... ink on a sheet
 	"pack": {"cs": "cd_layers", "lib": "paper.parchment", "tile": 0.5, "tint": "aea48c", "other": "8d8370", "board": 0.0035, "rough": 0.85, "gi": Color(0.36, 0.33, 0.25)},      # paper, seen from the side
 	"layers": {"cs": "cd_layers", "lib": "wood.timber", "tile": 0.8, "tint": "a2947b", "other": "4a3c2e", "gi": Color(0.27, 0.23, 0.165)},      # the valley, in boards
@@ -837,7 +839,9 @@ func mat(key: String) -> Material:
 			m.set_shader_parameter("song", _song())
 		"cd_dye":
 			m.set_shader_parameter("grain", tex(lib, "roughness"))
-		"cd_paper", "cd_towel", "cd_lens", "cd_bottle", "cd_thin":
+		"cd_paper", "cd_towel", "cd_lens", "cd_bottle", "cd_thin", "cd_hide":
+			if str(s["cs"]) == "cd_hide":
+				m.set_shader_parameter("alb", pic_)
 			m.set_shader_parameter("day", _day * float(s.get("share", 1.0)))
 			suns.append([m, float(s.get("share", 1.0)), s.get("lamp", Vector3.ZERO)])
 		"cd_drawn":

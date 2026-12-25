@@ -298,17 +298,21 @@ static func _glass(z: Node3D, k: Cd, c: Vector3) -> void:
 		var b: Vector2 = m.call(x1, w1)
 		k.plate(key, Cd.rect2(a.x, a.y, b.x, b.y), y, {})
 	room.call(BONE, -15.4, -17.4, 15.4, 19.4, 0.0012)
-	room.call("pt.#4a1613", -8.0, -16.8, -4.4, 5.8, 0.0022)
-	room.call("pt.#4a1613", -14.8, -6.6, 3.0, -3.4, 0.0022)
+	var mid: Vector2 = m.call(-6.2, -5.7)      # the hall: a ring in its floor, and the black table
+	k.plate("bron.d", Cd.ring(40, 4.40 * s, mid), 0.0016, {})
+	k.plate(BONE, Cd.ring(40, 4.18 * s, mid), 0.0020, {})
+	k.push(Transform3D(Basis(Vector3.RIGHT, PI * 0.5), Vector3(mid.x, mid.y, 0.0)))
+	k.lathe("noir", PackedVector2Array([v2(0.62 * s, 0.0), v2(0.62 * s, 0.86 * s), v2(0.74 * s, 0.94 * s), v2(0.0, 0.94 * s)]), 8)
+	k.pop()
 	room.call(BONE2, -15.0, 7.4, 3.0, 19.0, 0.0022)
 	room.call("pt.#3a3d40", 4.4, -17.0, 15.0, 19.0, 0.0022)
 	var wax := PackedVector2Array()
 	for i in 16:
 		var a := TAU * i / 16.0
-		var r := 3.0 + 0.9 * sin(a * 3.0 + 1.0)
-		wax.append(m.call(-4.5 + cos(a) * r * 1.5, 13.0 + sin(a) * r))
+		var r := 1.5 + 0.35 * sin(a * 3.0 + 1.0)
+		wax.append(m.call(-2.9 + cos(a) * r * 1.35, 11.3 + sin(a) * r))
 	wax.reverse()
-	k.plate("wax", wax, 0.0034, {})
+	k.plate("wax.d", wax, 0.0034, {})
 	for q: Array in [[-15.4, -17.4, -15.0, 19.4], [15.0, -17.4, 15.4, 19.4], [-15.0, -17.4, -7.0, -17.0], [-5.0, -17.4, 15.0, -17.0], [-15.0, 19.0, 15.0, 19.4], [3.0, -17.0, 4.4, -6.0], [3.0, -4.0, 4.4, 19.0], [-15.0, 6.0, -6.6, 7.4], [-5.4, 6.0, 3.0, 7.4]]:
 		var a: Vector2 = m.call(q[0], q[1])
 		var b: Vector2 = m.call(q[2], q[3])

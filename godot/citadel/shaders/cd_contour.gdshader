@@ -25,18 +25,45 @@ varying vec3 tu;
 varying vec3 tv;
 const vec3 L = vec3(0.2126, 0.7152, 0.0722);
 
-float h1(vec3 q) { q = fract(q * vec3(0.1031, 0.1030, 0.0973)); q += dot(q, q.yxz + 33.33); return fract((q.x + q.y) * q.z); }
-float vn(vec3 q) {
-	vec3 i = floor(q);
-	vec3 f = fract(q);
-	f = f * f * f * (f * (f * 6.0 - 15.0) + 10.0);
-	float a = mix(mix(h1(i), h1(i + vec3(1, 0, 0)), f.x), mix(h1(i + vec3(0, 1, 0)), h1(i + vec3(1, 1, 0)), f.x), f.y);
-	float b = mix(mix(h1(i + vec3(0, 0, 1)), h1(i + vec3(1, 0, 1)), f.x), mix(h1(i + vec3(0, 1, 1)), h1(i + vec3(1, 1, 1)), f.x), f.y);
-	return mix(a, b, f.z);
+// (a number for each corner of the lattice, by whole numbers: a hash of fractions rounds differently each time it is written into the program, and the lines swell)
+float h1(ivec3 q) {
+	uvec3 v = uvec3(q + ivec3(32768));
+	v = v * uvec3(1664525u) + uvec3(1013904223u);
+	v.x += v.y * v.z;
+	v.y += v.z * v.x;
+	v.z += v.x * v.y;
+	v ^= v >> uvec3(16u);
+	v.x += v.y * v.z;
+	return float(v.x >> 8u) * (1.0 / 16777216.0);
 }
-float height(vec3 q) {
-	q = q * grain + 40.0;
-	return vn(q) + 0.42 * vn(q * 2.17 + 7.3) + 0.15 * vn(q * 4.9 + 3.1);
+// the noise (x) and which way it rises (yzw)
+vec4 vn(vec3 q) {
+	vec3 fl = floor(q);
+	ivec3 i = ivec3(fl);
+	vec3 f = q - fl;
+	vec3 u = f * f * f * (f * (f * 6.0 - 15.0) + 10.0);
+	vec3 du = 30.0 * f * f * (f * (f - 2.0) + 1.0);
+	float a = h1(i);
+	float b = h1(i + ivec3(1, 0, 0));
+	float c = h1(i + ivec3(0, 1, 0));
+	float d = h1(i + ivec3(1, 1, 0));
+	float e = h1(i + ivec3(0, 0, 1));
+	float g = h1(i + ivec3(1, 0, 1));
+	float h = h1(i + ivec3(0, 1, 1));
+	float o = h1(i + ivec3(1, 1, 1));
+	vec3 k = vec3(b - a, c - a, e - a);
+	vec3 m = vec3(a - b - c + d, a - c - e + h, a - b - e + g);      // xy, yz, zx
+	float t = -a + b + c - d + e - g - h + o;
+	return vec4(a + dot(k, u) + m.x * u.x * u.y + m.y * u.y * u.z + m.z * u.z * u.x + t * u.x * u.y * u.z,
+		du * (k + vec3(m.x * u.y + m.z * u.z, m.x * u.x + m.y * u.z, m.y * u.y + m.z * u.x) + t * u.yzx * u.zxy));
+}
+// the country: how high (x), and how steep each way, to a metre (yzw)
+vec4 height(vec3 q) {
+	q = q * grain + vec3(40.0, 40.37, 40.0);
+	vec4 a = vn(q);
+	vec4 b = vn(q * 2.17 + 7.3);
+	vec4 c = vn(q * 4.9 + 3.1);
+	return vec4(a.x + 0.42 * b.x + 0.15 * c.x, grain * (a.yzw + 0.42 * 2.17 * b.yzw + 0.15 * 4.9 * c.yzw));
 }
 void vertex() {
 	p = VERTEX;
@@ -48,10 +75,9 @@ void fragment() {
 	float l = dot(texture(alb, uv).rgb, L) / mean_l;
 	float slow = clamp((dot(textureLod(alb, uv * 0.117 + 0.31, 3.2).rgb, L) / mean_l - 1.0) * 2.6 + (dot(textureLod(alb, uv.yx * 0.041 + 0.67, 3.6).rgb, L) / mean_l - 1.0) * 2.2, -0.75, 0.75);
 	vec3 c = tint * mix(1.0, clamp(l, 0.35, 1.7), brush) * (1.0 + slow * cloud);
-	float f0 = height(p);
-	float e = 0.004 / grain;
-	vec2 g = vec2(height(p + tu * e) - f0, height(p + tv * e) - f0) / (e * every);      // lines to a metre
-	float k = f0 / every;
+	vec4 at = height(p);
+	vec2 g = vec2(dot(at.yzw, normalize(tu)), dot(at.yzw, normalize(tv))) / every;      // lines to a metre
+	float k = at.x / every;
 	float steep = max(length(g), 0.02);
 	float q = floor(k + 0.5);
 	float d = abs(k - q) / steep;                                    // metres to the nearest
@@ -59,7 +85,7 @@ void fragment() {
 	float w = wide * (mod(q, 5.0) < 0.5 ? 2.1 : 1.0);
 	float line = (1.0 - smoothstep(max(w - px, 0.0) * 0.5, (w + px) * 0.5, d)) * min(1.0, w / px);
 	line = mix(line, min(wide * 1.22 * steep, 0.6), smoothstep(0.35, 0.8, px * steep));
-	float been = 1.0 - smoothstep(gone, gone + 0.012, vn(p * grain * 1.7 + 11.0) * 0.8 + 0.2 * vn(p * grain * 7.0 + 5.0));
+	float been = 1.0 - smoothstep(gone, gone + 0.012, vn(p * grain * 1.7 + 11.0).x * 0.8 + 0.2 * vn(p * grain * 7.0 + 5.0).x);
 	line *= been * dark * clamp(0.90 + slow * 0.5 + 0.25 * (l - 1.0), 0.45, 1.0);
 	ALBEDO = mix(c, ink, line);
 	METALLIC = line * metal;
