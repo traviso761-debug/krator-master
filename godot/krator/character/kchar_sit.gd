@@ -1,13 +1,17 @@
 extends "res://krator/character/kchar_lie.gd"
 ## How one its host has sat down sits on what is there (krator/party/kcaptives.gd: on a cage's planks, on the bench of a
-## cell). A seated clip has the hips where its actor's chair had them: over this seat, or in it on another build; the one
-## on the ground has its knees 7 cm in it. Worked out once (3 ms, and 6 for a coat), on the skin as for one lying, as turns
-## the joints take after the clip's own: the seat comes down, or up, onto what is under it, the legs lie on the floor (off
-## a bench the feet stand flat on it), a hand goes with the thigh it rests on, and a second pair of hands lies on the
-## seat. On the floor itself a long garment lies round the one who sits, and the hands on that.
+## cell; a town's people on the ground, krator/sim_crowd.gd). A seated clip has the hips where its actor's chair had them:
+## over this seat, or in it on another build; the one on the ground has its knees 7 cm in it. Worked out once (3 ms, and 6
+## for a coat), on the skin as for one lying, as turns the joints take after the clip's own: the seat comes down, or up,
+## onto what is under it, the legs lie on the floor (off a bench the feet stand flat on it), a hand goes with the thigh it
+## rests on, and a second pair of hands lies on the seat. On the floor itself a long garment lies round the one who sits,
+## and the hands on that.
 ##
-##   KCharFigure.sits_on    worked out in its next step, then taken in every step of that clip: `put`, then `bring_own`,
-##                          and in the cloth's step `lay`
+##   KCharFigure.sits_on           a captive, put there: worked out in its next step on the pose it has then, and taken in
+##                                 every step of that clip: `put`, then `bring_own`, and in the cloth's step `lay`
+##   KCharFigure.sit_down          a town's person, on the ground: worked out on the clip's own pose. In a clip made for a
+##                                 chair (one who talks) the legs are crossed as in the ground's own. The figures of a
+##                                 crowd's body are one skeleton: what is worked out for the first serves them all
 
 const BENCH := 0.15             # metres: off a seat higher than this the feet stand on the floor, else the legs lie on it
 const GIVE := 0.02              # metres the flesh it sits on gives (SINK: the rest of it)
@@ -15,12 +19,19 @@ const RESTS := 0.55             # a wrist nearer a thigh than so much of its len
 const FINGER := 0.01            # metres of flesh under a finger's joints
 const BESIDE := 0.05            # metres the second hands are off its sides
 const HOCK := 0.4               # a beast's feet are so much of a hock's length further out: the hock bends back under the seat
+const CROSSED := "sit_crosslegged"      # the clip of one who sits on the ground
+const CHAIR := 0.3              # a clip whose seat is over the ground by so much of a thigh's length, or more, is a chair's
+const LEGS := ["UpLeg", "Leg", "Foot", "ToeBase"]
+
+static var _known := {}         # what is worked out for a crowd's figures, by what tells one kind from the next (_kind)
 
 var high := 0.0                 # the seat over what its node stands on, in metres
 var back := INF                 # how far behind its node its back comes (a wall); INF: it is in the middle of its place
 var room := INF                 # how far to each side of its node its clothes may lie (the bars)
 var k := 1.0                    # how much of it there is: it goes as another clip comes
 var worked := false
+var goes_down := false          # a town's person, on the ground: on the clip's own pose
+var legs := {}                  # a joint of its legs -> the turn it lies in, whatever the clip does with it (a thigh's: the skeleton's space)
 
 
 func _init(of := "", seat := 0.0, behind := INF, wide := INF) -> void:
@@ -30,6 +41,22 @@ func _init(of := "", seat := 0.0, behind := INF, wide := INF) -> void:
 	room = wide
 
 
+## one who sits on the ground its node stands on
+static func on_ground(of: String) -> RefCounted:
+	var s := new(of)
+	s.goes_down = true
+	return s
+
+
+## the same, for another build or outfit of the figure: worked out anew
+func again() -> RefCounted:
+	var s := new(clip, high, back, room)
+	s.goes_down = goes_down
+	s.k = k
+	s.from = from
+	return s
+
+
 func off_a_bench() -> bool:
 	return high > BENCH
 
@@ -37,15 +64,40 @@ func off_a_bench() -> bool:
 func work(fig: KCharFigure) -> void:
 	worked = true
 	fig._arms2(-1.0)                     # (they follow the first arms by and by: where they come to)
+	var kind := _kind(fig) if goes_down and fig.crowd_lite else ""
+	if _known.has(kind):
+		for what: String in ["ix", "turn", "own", "hips", "legs"]:
+			set(what, _known[kind].get(what))
+	else:
+		_work_out(fig)
+		if kind != "":
+			_known[kind] = self
+	if goes_down:
+		for b: int in own:
+			if not from.has(b):
+				from[b] = fig.skeleton.get_bone_pose_rotation(b)
+
+
+## what one of a crowd sits by: its body and year (they have no other shape), its mods, its size, its soles and how its
+## clothes lie over its legs
+func _kind(fig: KCharFigure) -> String:
+	var mods := KChar.mods(fig.record, fig.kit).map(func(m: Dictionary) -> String: return m["id"])
+	return "%s|%d|%s|%s|%.2f|%.2f|%.3f|%.3f" % [fig.body, fig.crowd_year, clip, ",".join(mods), fig.size,
+		fig.skeleton.position.y, _cloth_over(fig, 1.0), _cloth_over(fig, -1.0)]
+
+
+func _work_out(fig: KCharFigure) -> void:
 	var q0 := _posed(fig)
 	var h := fig._hips
-	var hp := fig.skeleton.get_bone_pose_position(h)
+	var hp := _in_its_clip(fig, clip, q0) if goes_down else fig.skeleton.get_bone_pose_position(h)
 	var up_to := Vector3(0.0, fig.skeleton.position.y / fig.size, 0.0)
 	_stand(q0, Transform3D(Basis(q0[h]), hp + up_to))
 	P = _skin(fig)
 	if P.is_empty():
 		return
 	var was: Array[Transform3D] = G.duplicate()
+	if goes_down:
+		_cross(fig)
 	var at_rest := KChar.fk(fig.skel, fig.morph["t"])
 	var beast := not fig._dg.is_empty()
 	if beast:
@@ -80,18 +132,74 @@ func work(fig: KCharFigure) -> void:
 		if own.has(b):
 			own[b] = is_q
 			continue
+		if goes_down and _is_leg(fig, b):
+			legs[b] = is_q if up[b] != h else G[b].basis.get_rotation_quaternion()
+			continue
 		var by := (q0[b].inverse() * is_q).normalized()
 		if absf(by.w) < 0.99999:
 			turn[b] = by if by.w >= 0.0 else -by
 	hips = G[h].origin - up_to - hp
 
 
+## the joints' turns as a clip has them at its start, whatever the figure is in now -> where it has the hips
+func _in_its_clip(fig: KCharFigure, of: String, q: Array[Quaternion]) -> Vector3:
+	var rest := KChar._v(fig.skel["joints"][fig._hips]["t"])
+	var hp := rest
+	var a := fig.player.get_animation(of)
+	for t in a.get_track_count() if a != null else 0:
+		var path := a.track_get_path(t)
+		var b := int(ix.get(String(path.get_subname(0)), -1)) if path.get_subname_count() > 0 else -1
+		if b >= 0 and a.track_get_type(t) == Animation.TYPE_ROTATION_3D:
+			q[b] = a.rotation_track_interpolate(t, 0.0)
+		elif b == fig._hips and a.track_get_type(t) == Animation.TYPE_POSITION_3D:
+			hp = a.position_track_interpolate(t, 0.0)
+	return rest + (hp - rest) * fig.hips_k + (fig.morph["d"][fig._hips] as Vector3)
+
+
+static func _is_leg(fig: KCharFigure, b: int) -> bool:
+	var nm := String(fig.skel["joints"][b]["name"])
+	return LEGS.has(nm.trim_prefix("Left").trim_prefix("Right"))
+
+
+## off a chair onto the ground: the legs go the way they go in the ground's own clip
+func _cross(fig: KCharFigure) -> void:
+	var seat := INF
+	for p in _seat_skin():
+		seat = minf(seat, p.y)
+	if seat < CHAIR * G[ix["LeftUpLeg"]].origin.distance_to(G[ix["LeftLeg"]].origin) or not fig.player.has_animation(CROSSED):
+		return
+	var L := new(CROSSED)
+	var q := L._posed(fig)
+	var hp := L._in_its_clip(fig, CROSSED, q)
+	L._stand(q, Transform3D(Basis(q[fig._hips]), hp))
+	for s: String in ["Left", "Right"]:
+		for nm: String in LEGS:
+			var b: int = ix[s + nm]
+			_move(b, L.G[b].basis * G[b].basis.inverse(), G[b].origin)
+
+
 ## (what no clip moves comes after the passes that do: bring_own)
 func put(fig: KCharFigure, some: float) -> void:
-	var sk := fig.skeleton
+	put_on(fig.skeleton, fig._hips, some)
+
+
+## `some` of it on the pose a skeleton has: the figure's, or one that a crowd's far figures share
+func put_on(sk: Skeleton3D, h: int, some: float) -> void:
 	for b: int in turn:
 		sk.set_bone_pose_rotation(b, (sk.get_bone_pose_rotation(b) * Quaternion.IDENTITY.slerp(turn[b], some)).normalized())
-	sk.set_bone_pose_position(fig._hips, sk.get_bone_pose_position(fig._hips) + hips * some)
+	sk.set_bone_pose_position(h, sk.get_bone_pose_position(h) + hips * some)
+
+
+## the legs of one who sits on the ground lie still there: a clip made for a chair shifts them
+func put_legs(sk: Skeleton3D, h: int) -> void:
+	var on := sk.get_bone_pose_rotation(h).inverse()
+	for b: int in legs:
+		sk.set_bone_pose_rotation(b, on * (legs[b] as Quaternion) if sk.get_bone_parent(b) == h else legs[b])
+
+
+## how much of it the figure takes now
+func some() -> float:
+	return k if goes_down else smoothstep(0.0, 1.0, k)
 
 
 ## the way the hips go for it to be on its seat, its back or its middle in its place

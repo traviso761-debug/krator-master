@@ -891,7 +891,8 @@ func apply(rec: Dictionary) -> void:
 	if _lie != null:
 		_lie.clip = ""
 	if _sits != null:                    # (and how it sits)
-		_sits = KCharSit.new(_sits.clip, _sits.high, _sits.back, _sits.room)
+		_sits = _sits.again()
+	_goes = {}
 	_face_off.clear()
 	_jaw_set = false
 	_blink_mis_ready = false
@@ -1859,6 +1860,7 @@ func picked_up() -> void:
 		_lie = null
 	_rise = null
 	_sits = null
+	_goes = {}
 	lying = false
 	_let = -1.0
 
@@ -1892,6 +1894,7 @@ func gets_up() -> void:
 	_rise = KCharRise.new(self)
 	_droop = 0.0                         # (its head lay)
 	_sits = null
+	_goes = {}
 
 
 ## the yaw to stand its node with then: the get-ups lie with the head behind them
@@ -2037,31 +2040,141 @@ func _hold_seat() -> void:
 		skeleton.set_bone_pose_position(_hips, (_seat["hips_p"] as Vector3) + morph["d"][_hips])
 
 
-# ---- one its host has sat down (krator/party/kcaptives.gd: in a cage, on the bench of a cell; Godot only, off unless a game
-# asks): it sits on what is there, whatever its build (kchar_sit.gd)
+# ---- one its host has sat down (krator/party/kcaptives.gd: in a cage, on the bench of a cell; krator/sim_crowd.gd: a town's
+# people on the ground; Godot only, off unless a game asks): it sits on what is there, whatever its build (kchar_sit.gd)
 const KCharSit := preload("res://krator/character/kchar_sit.gd")
 const SIT_EASE := 0.25                   # seconds, as play() fades from a clip to the next
 var _sits: KCharSit = null
+var _leans := Quaternion.IDENTITY        # the skeleton's turn with the slope it sits on
+## the ground's way up where its node stands, in the world: one who sits on the ground sits along it
+var ground_up := Vector3.UP
+
+
+## the coat or skirt of one who sits on the ground lies on its legs and round it as the crowd's step lays it (_chains_lap), in
+## the full step too: swung, it flew up as the hips went down, and came to lie otherwise than it had from further off
+func _lies_on_lap() -> bool:
+	return _sits != null and _sits.goes_down and not spring_sim
 
 
 ## in `clip`, which is put on next and at once (hold_out_cold), it sits on something `high` metres over what its node stands
-## on (0: on that itself), with its back so many metres behind its node, or (INF) in the middle of its place, and its clothes
-## at most `room` metres to each side
+## on: 0 on the floor itself, whatever its actor sat on; `back`: its back is so many metres behind the node; `room`: its
+## clothes may lie so many to each side of it. As long as it is in that clip
 func sits_on(clip: String, high: float, back := INF, room := INF) -> void:
 	_sits = KCharSit.new(clip, high, back, room)
 
 
-func _sit(dt: float) -> void:
-	if _sits == null or dt < 0.0:        # (then it is in the pose the last step left)
-		return
-	var on := _clip == _sits.clip
-	if on and not _sits.worked:
-		_sits.work(self)
-	_sits.k = move_toward(_sits.k, 1.0 if on else 0.0, dt / SIT_EASE)
-	if _sits.worked and _sits.k > 0.0:
-		_sits.put(self, smoothstep(0.0, 1.0, _sits.k))
-	else:
+## put into `clip` on the ground its node stands on (along its slope: ground_up), whatever its actor sat on: it goes down
+## there in `seconds`, at once with none, and the next play() has it get up
+func sit_down(clip: String, seconds := 0.0) -> void:
+	var s: KCharSit = KCharSit.on_ground(clip)
+	if _sits != null:
+		s.from = _sits.from
 		_sits = null
+	_go_from(seconds)
+	play(clip, 0.0)
+	_sits = s
+
+
+func _sit(dt: float) -> void:
+	if dt < 0.0:                         # (then it is in the pose the last step left)
+		return
+	var there := 1.0
+	if not _goes.is_empty():
+		_goes["gone"] += dt
+		there = smoothstep(0.0, 1.0, _goes["gone"] / _goes["in"])
+	if _sits != null:
+		var on := _clip == _sits.clip
+		if on and not _sits.worked:
+			_sits.work(self)
+		if _sits.goes_down:
+			_sits.k = there if on else 1.0 - there
+			if on:
+				_sits.put(self, 1.0)
+				_sits.put_legs(skeleton, _hips)
+			elif there >= 1.0:
+				_sits = null
+		else:
+			_sits.k = move_toward(_sits.k, 1.0 if on else 0.0, dt / SIT_EASE)
+			if _sits.worked and _sits.k > 0.0:
+				_sits.put(self, _sits.some())
+			else:
+				_sits = null
+	if _sits != null and _sits.goes_down or _leans != Quaternion.IDENTITY:
+		lean_on(ground_up, _sits.k if _sits != null and _sits.goes_down else 0.0)
+	if not _goes.is_empty():
+		_go_over(there)
+
+
+## the limbs no clip moves, after the passes that do (`posed`): the light step has none
+func _sit_own(posed: bool) -> void:
+	if _sits != null and _sits.worked and (posed or _sits.goes_down):
+		_sits.bring_own(self, _sits.some(), posed)
+
+
+## how it would sit on the ground in a clip, for a pose that is not its own (KratorSimCrowd._far_pose)
+func ground_seat(clip: String) -> KCharSit:
+	var s: KCharSit = KCharSit.on_ground(clip)
+	s.work(self)
+	return s
+
+
+## the skeleton leaned with ground that goes `up` that way in the world, `some` of the way from upright
+func lean_on(up: Vector3, some := 1.0) -> void:
+	var q := Quaternion.IDENTITY
+	if some > 0.0 and up != Vector3.UP and is_inside_tree():
+		q = q.slerp(KCharLie._to((global_basis.inverse() * up).normalized()), some)
+	if q == _leans:
+		return
+	_leans = q
+	skeleton.basis = Basis(q).scaled(Vector3.ONE * size)
+
+
+# There is no clip of one who sits down on the ground or gets up from it, and in a cross-fade each joint goes the short way
+# from the one clip's turn to the other's: a foot went 20 cm through the ground. So the pose it was in goes over into the
+# clip's: the hips and the feet straight there, the legs bent between them; and all of it from where its node was to where
+# that is by now, turning as far (its host may have it turn as it sits down, or walk off at once another way: it neither
+# slides away sitting nor spins round)
+const GOES_FAR := 0.5                    # metres its node goes in a step at most, or it is put somewhere else: no way there
+var _goes := {}                          # {q: its joints' turns, hips, feet: where they were, from its node, from: where that was, turn: how far it has turned since, at: where it was a step ago, gone, in: seconds}
+
+
+func _go_from(seconds: float) -> void:
+	_goes = {}
+	if seconds <= 0.0 or not is_inside_tree() or not _in_clip():
+		return
+	var q: Array[Quaternion] = []
+	for b in (skel["joints"] as Array).size():
+		q.append(skeleton.get_bone_pose_rotation(b))
+	var on := skeleton.transform
+	_goes = {"q": q, "hips": on * _gp(_hips), "feet": [on * _gp(skeleton.find_bone("LeftFoot")), on * _gp(skeleton.find_bone("RightFoot"))],
+		"from": global_position, "turn": 0.0, "at": global_transform, "gone": 0.0, "in": seconds}
+
+
+## `some` of the way over
+func _go_over(some: float) -> void:
+	var was_at: Transform3D = _goes["at"]
+	if some >= 1.0 or global_position.distance_to(was_at.origin) > GOES_FAR:
+		_goes = {}
+		return
+	_goes["turn"] += was_at.basis.z.signed_angle_to(global_basis.z, Vector3.UP)
+	_goes["at"] = global_transform
+	var on := skeleton.transform
+	var here := on.affine_inverse()
+	var feet := [_gp(skeleton.find_bone("LeftFoot")), _gp(skeleton.find_bone("RightFoot"))]
+	var hips_to := skeleton.get_bone_pose_position(_hips)
+	var q: Array[Quaternion] = _goes["q"]
+	q[_hips] = (here * (_goes["hips"] as Transform3D)).basis.get_rotation_quaternion()
+	for b in q.size():
+		skeleton.set_bone_pose_rotation(b, q[b].slerp(skeleton.get_bone_pose_rotation(b), some))
+	skeleton.set_bone_pose_position(_hips, (here * (_goes["hips"] as Transform3D).origin).lerp(hips_to, some))
+	for i in 2:
+		var s: String = ["Left", "Right"][i]
+		var was := here * (_goes["feet"][i] as Transform3D)
+		_reach_arm(skeleton.find_bone(s + "UpLeg"), skeleton.find_bone(s + "Leg"), skeleton.find_bone(s + "Foot"), was.origin.lerp(feet[i].origin, some),
+			was.basis.get_rotation_quaternion().slerp(feet[i].basis.get_rotation_quaternion(), some))
+	var behind := here * Transform3D(Basis(Vector3.UP, (some - 1.0) * _goes["turn"]), global_basis.inverse() * (_goes["from"] - global_position) * (1.0 - some)) * on
+	skeleton.set_bone_pose_position(_hips, behind * skeleton.get_bone_pose_position(_hips))
+	skeleton.set_bone_pose_rotation(_hips, behind.basis.get_rotation_quaternion() * skeleton.get_bone_pose_rotation(_hips))
 
 
 # ---- one out cold, held upright (krator/party/kcaptives.gd: tied to a pole, shut in a cage; Godot only, off unless a game
@@ -2080,6 +2193,7 @@ func hold_out_cold(clip: String, at: float) -> void:
 		return
 	if _sits != null and _sits.clip != clip:
 		_sits = null
+	_goes = {}
 	player.stop()                        # (or it would stay in the fade from the clip before)
 	play(clip)
 	player.seek(player.get_animation(clip).length * clampf(at, 0.0, 1.0), true)
@@ -2147,11 +2261,13 @@ func _after_clip(dt: float) -> void:
 	_digitigrade(dt)
 	if _lie != null:
 		_lie.bring_own(self, _let, true)
-	if _sits != null and _sits.worked:
-		_sits.bring_own(self, smoothstep(0.0, 1.0, _sits.k), true)
+	_sit_own(true)
 	if not _kx.is_empty():
 		KCharExtraplanar.pre_cloth(self, dt)
-	_cloth_step(dt)
+	if not _lies_on_lap():
+		_cloth_step(dt)
+	elif dt > 0.0:
+		_crowd_cloth(dt, true)
 	_tail(dt)
 	_jaw()
 	_leg_caps()
@@ -7025,8 +7141,15 @@ func _jaw() -> void:
 	skeleton.set_bone_pose_position(j, morph["t"][j] + pv - q * pv)
 
 
-func play(clip: String) -> void:
+const PLAY_FADE := 0.25                  # seconds from one clip to the next
+
+
+## `clip` from now on, the one before fading out in `fade` seconds
+func play(clip: String, fade := PLAY_FADE) -> void:
 	var rested := _clip == ""
+	if _sits != null and _sits.goes_down and _sits.clip != clip and _sits.k > 0.0:
+		_go_from(fade)                   # (up from the ground)
+		fade = 0.0
 	_pose_from = _pose_change() if _clip != "" else posture_clips.get(clip, {})
 	_pose_fade = 0.0
 	_at_end = false
@@ -7052,7 +7175,7 @@ func play(clip: String) -> void:
 		looping = clip
 	player.get_animation(clip).loop_mode = Animation.LOOP_NONE if once else Animation.LOOP_LINEAR
 	if _rise == null:
-		player.play(clip, 0.25)
+		player.play(clip, fade)
 	else:
 		player.play_section(clip, _rise.joins(clip), -1.0, 0.0)      # (a seek after play() poses the body at once, for a frame)
 	# _body_fix eases its turns by the clip's own time: from here on by the new one's (it took the way from one clip's
@@ -7606,7 +7729,7 @@ func _process(dt: float) -> void:
 	_after_clip(dt)
 	_capes_step(dt)
 	_skirts_step(dt)
-	_chain_fresh = true
+	_chain_fresh = not _lies_on_lap()
 
 
 ## the cloth alone stepped on the pose as it stands, no clip advanced: a body held in a pose and moved (carried over a
@@ -7935,7 +8058,7 @@ func _crowd_cloth(dt: float, near_ik: bool) -> void:
 	_chain_applied = air
 	var hT := skeleton.get_bone_global_pose(_hips)
 	if not _cq_hang.is_empty() and not spring_sim:
-		var sits := _seated(J, hT)
+		var sits := _lies_on_lap() or _seated(J, hT)
 		var turning := _hang_way(J, hT, dt, sits)
 		if not _chains_lap(J, hT, dt, sits, turning):
 			_chains_hang(hT, air)
@@ -8063,10 +8186,11 @@ const LAP_MAX := 2.2                  # radians a link is turned out from hangin
 const LAP_WAY := 0.6                  # how far a chain over a thigh is turned from its own way out to the thigh's
 const LAP_WIDE := 0.5                 # and of its radius a leg counts as wider for a chain that goes over it
 const LAP_RATE := 8.0                 # radians a second a link turns, at most: a jog's thigh
+const LAP_FLOOR := 0.012              # metres over the ground it sits on that the cloth of one who sits there lies
 var _lap_on := false                  # the chains were last laid over the lap
 var _lap_turn := PackedFloat32Array() # how far each link of the worn chains is turned out from hanging
 var _lap_air := Vector3.ZERO          # in this air
-var _lap_was := PackedVector3Array()  # the hip joints, knees and ankles (left, right), from the hips, when it was laid
+var _lap_was := PackedVector3Array()  # the hip joints, knees and ankles (left, right), from the hips, when it was laid; the ground
 
 
 ## whether there is a lap in this pose for the cloth to lie in, the hips being upright (lying down, a skirt as it was cut lies
@@ -8096,9 +8220,16 @@ func _chains_lap(J: PackedVector3Array, hT: Transform3D, dt: float, sits: bool, 
 		return false
 	var hip := hT.origin
 	var legs := PackedVector3Array([J[0] - hip, J[1] - hip, J[2] - hip, J[4] - hip, J[5] - hip, J[6] - hip])
+	# the ground, for one who sits on it: what reaches it lies out on it
+	var on_it := _sits != null and _sits.goes_down
+	var floor_y := -skeleton.position.y / size
+	legs.append(Vector3(0.0, floor_y - hip.y, 0.0) if on_it else Vector3.ZERO)
+	# on the way down there it curls out before it is at the ground, and lies close once down (let first come to the ground,
+	# a hem had to go off sideways at once: it went 8 cm through it)
+	var soon := 1.0 - smoothstep(0.7, 1.0, _sits.k) if on_it and _sits.clip == _clip else 0.0
 	if sits and lies and not _cloth_busy and _chain_applied.distance_to(_lap_air) < CHAIN_AIR_EPS:
 		var moved := false
-		for i in 6:
+		for i in 7:
 			moved = moved or legs[i].distance_squared_to(_lap_was[i]) > LAP_EPS * LAP_EPS
 		if not moved:
 			return true
@@ -8107,7 +8238,7 @@ func _chains_lap(J: PackedVector3Array, hT: Transform3D, dt: float, sits: bool, 
 		_lap_turn.fill(0.0)
 	var most := INF if _chain_fresh else LAP_RATE * dt
 	_lap_on = true
-	_cloth_busy = turning
+	_cloth_busy = turning or soon > 0.0
 	_hang_on = true
 	_lap_was = legs
 	_lap_air = _chain_applied
@@ -8179,6 +8310,7 @@ func _chains_lap(J: PackedVector3Array, hT: Transform3D, dt: float, sits: bool, 
 			var inv := G.basis.orthonormalized().transposed()
 			var grow := G.basis.x.length()              # (a giant's joints carry its scale)
 			var lean := clampf(CHAIN_LEAN * _lap_air.dot(o), 0.0, CHAIN_LEAN_MAX)
+			var deep := tp.y - floor_y - LAP_FLOOR / size * float(1 + int(ch.get("layer", 0)) % 3) if on_it else INF
 			var qd := 0.0
 			var qo := 0.0
 			for k in n:
@@ -8199,10 +8331,18 @@ func _chains_lap(J: PackedVector3Array, hT: Transform3D, dt: float, sits: bool, 
 					if rho > q.z:
 						half = asin(q.z / rho) if rho * rho - q.z * q.z <= l * l else acos(clampf((l * l + rho * rho - q.z * q.z) / (2.0 * l * rho), -1.0, 1.0))
 					a1 = maxf(a1, atan2(co, cd) + half)
+				# the ground: the link is turned so far out as ends on it, at once; on the way down, along a quarter round to it
+				var least := 0.0
+				if on_it:
+					var room := maxf(deep - qd, 0.0) / maxf(l, 1e-4)
+					if room < 1.0:
+						least = acos(room) - a0
+						a1 = maxf(a1, a0 + least)
+					a1 = maxf(a1, lerpf(a1, PI * 0.5 - room, soon))
 				var turn := minf(a1, maxf(a0, LAP_MAX)) - a0 if sits else 0.0
 				var had := _lap_turn[link + k]
 				if absf(turn - had) > most:
-					turn = had + (most if turn > had else -most)
+					turn = maxf(had + (most if turn > had else -most), least)
 					_cloth_busy = true
 				_lap_turn[link + k] = turn
 				qd += l * cos(a0 + turn)
@@ -8234,9 +8374,11 @@ func step_crowd_lod(dt: float, near_ik: bool = true) -> void:
 	_clip_over(ran)
 	_let_go(dt)
 	_lie_down(dt)
+	_sit(dt)
 	_hang_head(dt)
 	if _lie != null:
 		_lie.bring_own(self, _let, false)
+	_sit_own(false)
 	if near_ik and _clip != "":          # (in that step too: the hands left an axe by half a metre for it)
 		_grip()
 		if held["R"] != null or held["L"] != null:

@@ -616,6 +616,7 @@ func _town() -> void:
 	ok(farm_on_tree == 0, "the farmers' day is all at the farm (%d of it on the tree)" % farm_on_tree)
 	# the figures (the embodied crowd; needs godot/data/characters/pieces)
 	ok(tw.figures() == 40, "forty figures in the crowd (%d)" % tw.figures())
+	_sitting(tw)
 	# lights: on only where people are awake after dark
 	tw.warp(20.0)
 	tw.sync_lights(-0.3)
@@ -668,6 +669,35 @@ func _town() -> void:
 	ok(off_ground == 0, "spiders stand on the ground (%d off)" % off_ground)
 	tw.queue_free()
 	fa.queue_free()
+
+
+## Whoever sits (at a meal, in the evening's company) sits on the deck, the threshing floor or the field: there is nothing else
+## there to sit on. As they are drawn: from among them, from 45 m off (the far meshes) and at the farm.
+func _sitting(tw: SkTown) -> void:
+	var GroundSit: GDScript = load("res://tests/character/ground_sit_test.gd")
+	var farm := Vector3.ZERO
+	for p: Dictionary in tw.people:
+		if bool(p["farm"]):
+			farm = (p["floor_seat"] as Dictionary)["at"]
+	for h: float in [12.3, 18.5, 20.0]:
+		tw.warp(h)
+		var seen := {}
+		var worst := 0.0
+		var nearest := INF
+		for from: Vector3 in [tw.hearth + Vector3(0, 1.6, 0), tw.hearth + Vector3(45.0, 4.0, 0), farm + Vector3(3.0, 1.6, 3.0)]:
+			for k in 20:
+				tw.call("_sync_crowd", 1.0 / 30.0, from)
+			var npcs: Array = tw.crowd.get("npcs")
+			for i in tw.people.size():
+				if String(tw.people[i]["clip"]).contains("sit") and (npcs[i]["actor"] as Node3D).visible:
+					seen[i] = true
+					worst = maxf(worst, GroundSit.seat_of(npcs[i]).x)
+		for i: int in seen:
+			for j: int in seen:
+				if i < j:
+					nearest = minf(nearest, (tw.people[i]["pos"] as Vector3).distance_to(tw.people[j]["pos"]))
+		ok(seen.size() >= 15 and worst < 0.25, "at %.1f h the %d who sit do so on what is under them (the highest hips %.0f cm over it)" % [h, seen.size(), worst * 100.0])
+		ok(nearest > 0.8, "and none of them in another's place (the nearest two %.2f m apart)" % nearest)
 
 
 ## Steps the town from `from_h` to `to_h` at its own clock in one-second steps. For each trade and act: the share of the

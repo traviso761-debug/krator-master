@@ -16,11 +16,13 @@ const FAR_MESH_M := 22.0         # past this a figure is its far mesh
 const SEEN_M := 160.0            # and is drawn to here (the pool's 98 m without far meshes)
 const SEAT_Y := 2.12             # the riding camel's saddle over the ground (the kit's 2.94 m camel, its saddle at 0.72 of it)
 const RIDER_SEAT := 0.48         # the `sit` clip's seat over the figure's feet (Esper's)
+const SITS_M := 0.4              # half the ground one who sits on it takes up, across
 
 var bands: Node3D = null
 var crowd: Node3D = null
 var stats := {"actors": 0, "rigged": 0}
 var _slots := {}
+var _ups := {}                   # a place where one sat (Vector2) -> the ground's way up there
 
 
 func setup(p_bands: Node3D) -> void:
@@ -110,7 +112,8 @@ func actors(b: Dictionary, s: Dictionary, prog: Dictionary) -> Array:
 					var sp := rp + fwd * (dep + 0.4 + 1.3 * _h(ti, k + 20)) + side * ((float(k) - float(n - 1) * 0.5) * 1.7)
 					var sa := {"id": aid, "pos": sp, "yaw": ry + PI + (_h(ti, k + 30) - 0.5) * 1.6, "moving": false}
 					if _h(ti, k + 40) < 0.6:
-						sa["clip"] = "sit_floor"
+						sa["clip"] = "sit_crosslegged"
+						sa["on_ground"] = true
 					out.append(sa)
 				elif k == 0:
 					out.append({"id": aid, "pos": rp + fwd * (dep - 0.6), "yaw": ry + PI, "moving": false})
@@ -202,8 +205,22 @@ func step(dt: float, viewer: Vector3, b: Dictionary, s: Dictionary, prog: Dictio
 			e["world_pos"] = Vector3(p.x, gy, p.y)
 			e["moving"] = bool(a["moving"]) and not a.has("clip")
 		e["yaw"] = float(a["yaw"])
+		e["on_ground"] = bool(a.get("on_ground", false))
+		if e["on_ground"]:
+			e["ground_up"] = _up_at(p)
 	stats["rigged"] = _slots.size()
 	crowd.call("step_external_pool", dt, viewer, _slots)
+
+
+## the ground's way up at a place: one who sits there sits along it (a camp stands on ground of up to 11 degrees)
+func _up_at(p: Vector2) -> Vector3:
+	if not _ups.has(p):
+		if _ups.size() >= 512:           # (the camps they have left)
+			_ups.clear()
+		var h := func(x: float, z: float) -> float: return float(bands.host.call("height_at", x, z))
+		_ups[p] = Vector3(h.call(p.x - SITS_M, p.y) - h.call(p.x + SITS_M, p.y), 2.0 * SITS_M,
+			h.call(p.x, p.y - SITS_M) - h.call(p.x, p.y + SITS_M)).normalized()
+	return _ups[p]
 
 
 func clear(dt: float, viewer: Vector3) -> void:

@@ -39,6 +39,9 @@ const ROLES := [
 	{"role": "child", "n": 6, "where": "play", "clips": ["laugh_stand", "pick_up"], "props": [{}, {}], "tier": "peasant"},
 	{"role": "elder", "n": 4, "where": "council", "clips": ["ual_sit_talk", "ual_talk"], "props": [{}, {}], "tier": "noble"},
 ]
+## The clips its people sit in: on the deck, the threshing floor or the field (there is no bench here), so the crowd sets
+## them down on it (KratorSimCrowd._put_on; "sit_floor" is a chair's height over it, whatever its name).
+const SITS := ["sit_crosslegged", "ual_sit_talk"]
 
 var layout: SkLayout
 var ground: RefCounted
@@ -575,7 +578,7 @@ func _day(p: Dictionary) -> Array:
 	var wb: Dictionary = w[1]
 	var wb_place := {"at": wb["at"], "node": wb["node"]}
 	if bool(p["farm"]) or _leg_h(p, wb_place, meal) > LUNCH_WALK_H:
-		lunch = {"at": wb["at"], "node": wb["node"], "face": wb["face"], "clip": "sit_floor"}
+		lunch = {"at": wb["at"], "node": wb["node"], "face": wb["face"], "clip": "sit_crosslegged"}
 	var day: Array = [
 		_slot("eat", wake, m0, meal, true),
 		_slot("work", m0, s1, _work_place(p, 0), false),
@@ -606,7 +609,7 @@ func _work_place(p: Dictionary, which: int) -> Dictionary:
 func _meal_seat(p: Dictionary) -> Dictionary:
 	if bool(p["farm"]):
 		var fs: Dictionary = p["floor_seat"]
-		return {"at": fs["at"], "node": fs["node"], "face": fs["face"], "clip": "sit_floor"}
+		return {"at": fs["at"], "node": fs["node"], "face": fs["face"], "clip": "sit_crosslegged"}
 	var k: int = p["seat_k"]
 	var base0: Vector3 = tree.get("base")
 	var d1: Dictionary = (tree.get("decks") as Array)[1]
@@ -615,7 +618,7 @@ func _meal_seat(p: Dictionary) -> Dictionary:
 	var a := ha + 0.45 + (TAU - 0.9) * (float(k) + 0.5) / float(maxi(1, _diners))
 	var rr := mid1 + (1.1 if k % 2 == 0 else -1.1)
 	var at := Vector3(base0.x + cos(a) * rr, hearth.y, base0.z + sin(a) * rr)
-	return {"at": at, "node": _nearest(at, _deck_rings[1]), "face": a + PI * 0.5, "clip": "sit_floor"}
+	return {"at": at, "node": _nearest(at, _deck_rings[1]), "face": a + PI * 0.5, "clip": "sit_crosslegged"}
 
 
 ## The evening's company: the tree's grown-ups on the elders' council deck, the farmers on their floor, the children by
@@ -906,6 +909,7 @@ func _sync_crowd(dt: float, cam_pos: Vector3) -> void:
 		e["moving"] = p["moving"]
 		e["move_clip"] = "walk"
 		e["idle_clip"] = p["clip"]
+		e["on_ground"] = String(p["clip"]) in SITS
 		_bound[i] = true
 		var prop: Dictionary = p.get("prop", {})
 		if (p["pos"] as Vector3).distance_to(cam_pos) < 30.0 and not bool(p["moving"]):

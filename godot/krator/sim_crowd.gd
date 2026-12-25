@@ -67,7 +67,12 @@ var cull_dist: float = CULL_DIST            # external pool: a figure this far i
 var far_build_ms: float = 4.0               # the far meshes built in a frame stop once this long has gone on them (build_far_meshes() builds them all)
 var far_share_dist: float = 0.0            # external pool: past this a far mesh takes its pose from a skeleton shared by every far figure of its body playing the same looping clip (FAR_PHASES of them a clip, so a crowd is not in step): it has no animation of its own to run; 0 = never
 const FAR_PHASES := 6
-var _far_poses := {}                        # "body|clip|phase" (a child's body: "body~y9") -> {holder, sk, player, hips, rest, d, used, hips_k, pace} or {} (a clip that plays once: not shared)
+var _far_poses := {}                        # "body|clip|phase" (a child's body: "body~y9"; sat on the ground: "clip~low") -> {holder, sk, player, hips, rest, d, used, hips_k, pace, seat, lift} or {} (a clip that plays once: not shared)
+## external pool, for one who sits on the ground it stands on, not on a bench or a chair: its host sets the entry's
+## "on_ground" and gives it a sitting idle_clip ("sit_crosslegged"; in "ual_sit_talk", a chair's, its legs are crossed as in
+## that), and "ground_up", the ground's way up there, if it slopes. It sits down on it, and gets up again as "on_ground" goes
+## or it moves, in DOWN_S seconds (KCharFigure.sit_down); without the flag a sitting clip has it a chair's height over it
+const DOWN_S := 0.9
 ## external pool, opt-in per town (off: Skywatch's, Oidong's and every other crowd unchanged): a host that sets this puts
 ## a held prop's id in an entry's "carry" ("" for empty hands) each frame, and the crowd puts that prop in the hand its
 ## props.json record names (the left by default) while it is set, and gives the figure back its own hold when it is cleared
@@ -250,11 +255,11 @@ func step_external_pool(dt: float, cam_pos: Vector3, bound_slots: Dictionary) ->
 		var pos_ref: Vector3 = e["world_pos"]
 		var cam_dist: float = pos_ref.distance_to(cam_pos)
 		var is_prio: bool = bool(e.get("priority", false))
+		var low: bool = bool(e.get("on_ground", false)) and not is_talking and not bool(e["moving"]) and fig is KCharFigure
 		var want_clip: String = String(TALK_STEP_CLIPS[posmod(int(e.get("talk_step_idx", 0)), TALK_STEP_CLIPS.size())]) if is_talking else (String(e.get("move_clip", "walk")) if bool(e["moving"]) else String(e["idle_clip"]))
 		if cam_dist >= (maxf(115.0, cull_dist) if is_prio else cull_dist) and not is_talking:
-			if String(e["playing_clip"]) != want_clip:
-				fig.play(_resolve_anim(fig, want_clip))
-				e["playing_clip"] = want_clip
+			if String(e["playing_clip"]) != want_clip or bool(e.get("low", false)) != low:
+				_put_on(e, fig, want_clip, low, true)
 			actor.position = pos_ref
 			actor.rotation.y = float(e["yaw"])
 			actor.visible = false
@@ -270,7 +275,8 @@ func step_external_pool(dt: float, cam_pos: Vector3, bound_slots: Dictionary) ->
 				pos_ref.y = float(e.get("last_snap_y", pos_ref.y))
 
 		# a far figure already on a shared pose, its clip unchanged: its place and nothing else (no pose of its own to run)
-		if far_share_dist > 0.0 and not is_talking and String(e.get("far_pose_clip", "")) == want_clip and cam_dist > far_share_dist * 0.92:
+		if far_share_dist > 0.0 and not is_talking and String(e.get("far_pose_clip", "")) == want_clip and bool(e.get("low", false)) == low \
+				and cam_dist > far_share_dist * 0.92:
 			(e["far_pose_ref"] as Dictionary)["used"] = _far_frame
 			if not actor.visible:
 				actor.visible = true
@@ -280,10 +286,15 @@ func step_external_pool(dt: float, cam_pos: Vector3, bound_slots: Dictionary) ->
 			if float(e.get("far_yaw", INF)) != yaw_far:
 				actor.rotation.y = yaw_far
 				e["far_yaw"] = yaw_far
+				if low:
+					_lean(e, fig)
+			elif low and (fig as KCharFigure).ground_up != e.get("ground_up", Vector3.UP):
+				_lean(e, fig)
 			e["far_d"] = cam_dist
 			continue
 
 		var moved_far: bool = actor.position.distance_squared_to(pos_ref) > 0.04
+		var hidden: bool = not actor.visible
 		if not actor.visible:
 			actor.visible = true
 		if far_mesh_dist > 0.0:
@@ -298,6 +309,9 @@ func step_external_pool(dt: float, cam_pos: Vector3, bound_slots: Dictionary) ->
 				KCharMid.swap(fig, mid_want)
 				_far_spent_us += Time.get_ticks_usec() - t_mid
 				e["mid_on"] = mid_want
+		# (its next clip before it is moved: it goes down on the ground, and gets up, from where and how it was)
+		var next_clip: bool = String(e["playing_clip"]) != want_clip or bool(e.get("low", false)) != low
+		var slow: bool = next_clip and _put_on(e, fig, want_clip, low, moved_far or hidden or far_share_dist > 0.0 and cam_dist > far_share_dist * 0.92)
 		# a figure standing where it stood is not moved again (a set transform goes down to every mesh under it)
 		if actor.position != pos_ref:
 			actor.position = pos_ref
@@ -317,11 +331,10 @@ func step_external_pool(dt: float, cam_pos: Vector3, bound_slots: Dictionary) ->
 			var to_npc: Vector3 = (actor.global_position - cam3d_pos).normalized()
 			in_front = to_npc.dot(cam_fwd) > -0.22
 
-		if String(e["playing_clip"]) != want_clip:
-			var resolved: String = _resolve_anim(fig, want_clip)
-			fig.play(resolved)
-			e["playing_clip"] = want_clip
-			var init_dt: float = 0.05 + fmod(float(e["seed"]) * 0.037, 0.35)
+		if low:
+			(fig as KCharFigure).ground_up = e.get("ground_up", Vector3.UP)
+		if next_clip:
+			var init_dt: float = clamped_dt if slow else 0.05 + fmod(float(e["seed"]) * 0.037, 0.35)
 			if is_talking or (cam_dist < cloth_hero_dist and in_front):
 				fig.cloth = true
 				fig._process(init_dt)
@@ -339,13 +352,16 @@ func step_external_pool(dt: float, cam_pos: Vector3, bound_slots: Dictionary) ->
 			fig.cloth = false
 			if far_share_dist > 0.0:
 				var shared: bool = String(e.get("far_pose_key", "")) != ""
-				var pose: Dictionary = _far_pose(e, fig, want_clip) if cam_dist > far_share_dist * (0.92 if shared else 1.0) else {}
+				var pose: Dictionary = _far_pose(e, fig, want_clip, low) if cam_dist > far_share_dist * (0.92 if shared else 1.0) else {}
 				if not pose.is_empty():
 					if String(e.get("far_pose_key", "")) != String(pose["key"]):
 						var fm := e["far_mesh"] as MeshInstance3D
 						fm.skeleton = fm.get_path_to(pose["sk"] as Node)
 						e["far_pose_key"] = pose["key"]
 						e["far_pose_ref"] = pose
+						# (one who sits on the ground is not on its soles, whose thickness lifts its skeleton)
+						fm.position.y = (float(pose["lift"]) - fig.skeleton.position.y) / fig.size if low else 0.0
+						_lean(e, fig)
 					e["far_pose_clip"] = want_clip
 					e["far_yaw"] = INF
 					pose["used"] = _far_frame
@@ -380,6 +396,28 @@ func step_external_pool(dt: float, cam_pos: Vector3, bound_slots: Dictionary) ->
 			e["pose_acc"] = acc
 	if far_share_dist > 0.0:
 		_far_poses_step(clamped_dt)
+
+
+## a clip put on one of the pool, sat on the ground in it (`low`: DOWN_S) or not. `at_once`: another person than before, or one
+## nobody saw. True when it goes slowly, from the next step on
+func _put_on(e: Dictionary, fig: Variant, clip: String, low: bool, at_once: bool) -> bool:
+	var res: String = _resolve_anim(fig, clip)
+	var down: bool = low or bool(e.get("low", false))
+	if low:
+		(fig as KCharFigure).sit_down(res, 0.0 if at_once else DOWN_S)
+	elif down:
+		(fig as KCharFigure).play(res, 0.0 if at_once else DOWN_S)
+	else:
+		fig.play(res)
+	e["playing_clip"] = clip
+	e["low"] = low
+	return down and not at_once
+
+
+## one on a far mesh that shares its pose sits along the slope as those on their own do (KCharFigure._sit)
+func _lean(e: Dictionary, fig: KCharFigure) -> void:
+	fig.ground_up = e.get("ground_up", Vector3.UP)
+	fig.lean_on(fig.ground_up if bool(e.get("low", false)) else Vector3.UP)
 
 
 func step_skywatch(hour_24: float, clock_rate: float, cam_world_pos: Vector3, dt: float) -> void:
@@ -1524,7 +1562,7 @@ func _far_swap(e: Dictionary, fig: Variant, cam_dist: float, near_forced: bool) 
 ## its own hands, a far mesh with a bind past the body's own joints). Crowd figures of one body are one skeleton (crowd_lite
 ## takes no morph) and so are its children of one year (KChar.crowd_child: only their scale differs, which is their own
 ## figure's), so one posed copy serves them all; a figure's phase of the clip is a hash of its seed
-func _far_pose(e: Dictionary, fig: Variant, clip: String) -> Dictionary:
+func _far_pose(e: Dictionary, fig: Variant, clip: String, low := false) -> Dictionary:
 	if not (fig is KCharFigure):
 		return {}
 	var far := e.get("far_mesh") as MeshInstance3D
@@ -1533,7 +1571,7 @@ func _far_pose(e: Dictionary, fig: Variant, clip: String) -> Dictionary:
 	var base_n: int = (fig.skel["joints"] as Array).size()
 	if int(far.get_meta("max_bone", 1 << 20)) >= base_n or fig.held["R"] != null or fig.held["L"] != null:
 		return {}
-	var key := "%s|%s|%d" % [String(fig.body) + ("~y%d" % fig.crowd_year if fig.crowd_year > 0 else ""), clip, posmod(int(e["seed"]), FAR_PHASES)]
+	var key := "%s|%s%s|%d" % [String(fig.body) + ("~y%d" % fig.crowd_year if fig.crowd_year > 0 else ""), clip, "~low" if low else "", posmod(int(e["seed"]), FAR_PHASES)]
 	if _far_poses.has(key):
 		return _far_poses[key]
 	var res := _resolve_anim(fig, clip)
@@ -1565,7 +1603,8 @@ func _far_pose(e: Dictionary, fig: Variant, clip: String) -> Dictionary:
 		pl.play(res)
 		pl.seek(float(posmod(int(e["seed"]), FAR_PHASES)) / float(FAR_PHASES) * src.get_animation(res).length, true)
 		pose = {"key": key, "holder": holder, "sk": sk, "player": pl, "hips": hips, "rest": KChar._v(fig.skel["joints"][hips]["t"]),
-			"d": fig.morph["d"][hips], "used": _far_frame, "hips_k": fig.hips_k, "pace": fig.cadence if fig.crowd_year > 0 else 1.0}
+			"d": fig.morph["d"][hips], "used": _far_frame, "hips_k": fig.hips_k, "pace": fig.cadence if fig.crowd_year > 0 else 1.0,
+			"seat": (fig as KCharFigure).ground_seat(res) if low else null, "lift": fig.skeleton.position.y}
 	_far_poses[key] = pose
 	return pose
 
@@ -1578,6 +1617,7 @@ func _far_unshare(e: Dictionary) -> void:
 	var fm := e.get("far_mesh") as MeshInstance3D
 	if fm != null:
 		fm.skeleton = NodePath("..")
+		fm.position.y = 0.0
 	e["pose_acc"] = 1.0          # its own pose is stale: taken again on its next look
 
 
@@ -1594,6 +1634,9 @@ func _far_poses_step(dt: float) -> void:
 		(pose["player"] as AnimationPlayer).advance(dt * float(pose["pace"]))
 		# (a child's hips move by its legs and its clips run quicker, as on its own skeleton: KCharFigure hips_k, cadence)
 		sk.set_bone_pose_position(hips, rest + (sk.get_bone_pose_position(hips) - rest) * float(pose["hips_k"]) + (pose["d"] as Vector3))
+		if pose["seat"] != null:
+			pose["seat"].put_on(sk, hips, 1.0)
+			pose["seat"].put_legs(sk, hips)
 
 
 ## every spawned figure's far mesh built now (a host's loading screen, a test), not spread over the frames they are first wanted in

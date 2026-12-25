@@ -585,7 +585,8 @@ static func _skin(fig: KCharFigure) -> Dictionary:
 			gone.append_array(["LeftLeg", "LeftFoot", "LeftToeBase", "RightLeg", "RightFoot", "RightToeBase"])
 	for k: String in fig._live:
 		var mi := fig._live[k] as MeshInstance3D
-		if mi == null or not mi.visible or mi.skin == null or not mi.has_meta("built") or not mi.has_meta("part"):
+		# (one of a crowd drawn as its far mesh has its own hidden, and off its skeleton: KratorSimCrowd._far_swap)
+		if mi == null or not mi.visible and mi.skeleton != NodePath("") or mi.skin == null or not mi.has_meta("built") or not mi.has_meta("part"):
 			continue
 		var role := String((mi.get_meta("part") as Dictionary).get("role", ""))
 		var b: Dictionary = mi.get_meta("built")
