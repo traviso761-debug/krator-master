@@ -697,3 +697,24 @@ Run and inspected on RTX shots (`tests/streets/lamp_glow_test.gd`, `tests/street
 - **A floor and a ceiling in one plane flicker**: the houses had 12,000 m2 of them. Set the two sheets 8 mm apart.
 - **A town with a climate needs a pin with that climate**: Solta makes salt by drying brine and its pin had 815 mm of rain a year. Read rain and distance to the shore at the pin, and let the test hold both.
 - **A barrier at a work box's edge must fade in**: a terrain edit that began at full height on its box's first row left a straight wall 1,900 m high and 120 km long. Check the step across the edges of every box an edit writes.
+
+## 65. Graphics Memory: Measure the Whole Scene (prop audit, `claude/prop-audit-2d5508`, 2026-12-24)
+- **A crash at load with `VkResult -2` is graphics memory running out**, even when it ends as a plain segfault. Find the step: read
+  `RenderingServer.get_rendering_device().get_memory_usage(RenderingDevice.MEMORY_TOTAL)` after each stage of the build. Oidong went from 316 MB to
+  7,248 MB in one, the monastery.
+- **Turn suspects off one at a time in the same session** (`KRATOR_GLB_MIPS=0`, `--no-monastery`). The last change made is often only the last straw: mipmaps
+  added a third, but the cause was 39 kits loaded for seven pieces.
+- **After a change that touches every texture, load the heaviest scene**, not only the pieces that changed.
+- **A probe script must quit itself when a load fails**, or it sits in a GPU lane until the watchdog ends it.
+
+## 66. First Use, Workers Paced by Frames & Tests That Hang on the Broadphase's Order (sweep 2026-12-25, merge-1205)
+- **A hitch as a place finishes is often a first use**: the first brazier's fire (145 ms), door leaf (35 ms) and hardware (44 ms) were read on the
+  main thread as they first drew. Time the first use alone in a small windowed script; if one costs more than a frame, read it ahead on the town's
+  worker (`KitDoors.warm`, `KitLighting.warm`, `KFirePicks.warm`): a budget a frame does not split a single first use.
+- **A worker that waits for the next frame must ask `KWorkers.hurried()`**: at quit, or while the main thread joins it, no frame comes
+  (`KratorCook.upload_throttle` held an exit past 20 s). Test: `tests/kworkers_quit_pace_test.gd`, in a window.
+- **`xs_north_shore_towns_walk_test`'s failures move when a body is added anywhere**: its walkers sink 0.5 m through the ground's height map, on main
+  too, and which of them do depends on the order the physics engine holds its bodies in (one box 300 m up took Mouth from 4 failures to 0). The same
+  tree gives the same failures every time, so repeats prove nothing: compare colliders, then add a far box, before blaming a change. Not cured.
+- **A test without its arguments fails like a broken world**: the `xanadu_*` tests want `'--' --drawn` (see each header). PowerShell drops a bare
+  `--` in `& godot ... -- --drawn`; quote it, or use Start-Process with a list.
