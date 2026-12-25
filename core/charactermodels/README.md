@@ -118,7 +118,10 @@ nearest people as figures in their own records).
 2. **Line up the work tasks with clips.** Begun (2026-11-25, `ACTIVITIES-PLAN.md`): `data/activities.json` maps
    every activity the sims use to clips, props, enter and exit one-shots, with overrides by furniture, trade and role;
    `KCHAR.activity(table, act, {seed, furniture, trade, role})` and `KChar.activity` read it (golden cases in
-   `tests/golden-mpfb.json`), and Longsong's figures play from it. `tests/check_activities.py` lists the ids the sims
+   `tests/golden-mpfb.json`), and Longsong's figures play from it. A row's `prop` names one hand for every clip it is
+   played with, and `drink` lifts the left hand where `sit_drink` lifts the right: in Godot a figure holds
+   `hold_for(clip, prop)`, which puts the drink or the food in the hand the clip lifts (the pages hold the row as it
+   stands). `tests/check_activities.py` lists the ids the sims
    use with no entry and the entries marked `gap` (a stand-in clip until the real one is made or fetched). Next: the
    gaps (the plan's sections 3 and 4), props for them, and Voth's citizens on the table. Props still missing (2026-12-03
    sweep, from 3e713d310): coin and goods, pot and hearth, desk, loom, animals, censer, sickle. The sack hangs beside the
@@ -303,7 +306,8 @@ eyes. A vessel's point is the outer edge of its rim on the face's side, which in
 out of the palm and 38 degrees back from the fingers (0.788, 0, -0.616 from the mouth's middle); a spout's is its tip, a
 food's a spot on `Bite_0`. In the left hand a bite goes round with its food and a round rim is met on the face's side
 again; a mouth that lies beside the handle (a horn, a spout) has its own `point_l`, in the left hand's grip frame,
-and so has a food that stays there as it is modelled.
+and so has a food that stays there as it is modelled. A pot made for the right hand, which nobody drinks from, goes round
+the fingers' axis there, so that its body stays ahead of the fist and off the forearm.
 `godot/tests/character/sip_contact_test.gd` holds each one to its model and to the lips. The four bow clips draw to the
 anchor in their full-draw spans, with `level`: the arrow, string hand to bow hand, points up at most 6 degrees (the bow
 arm comes down to it). `fig.faceW` (`face_w`) is how far it went.

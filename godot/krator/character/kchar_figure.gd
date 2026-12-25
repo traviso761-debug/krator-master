@@ -1269,9 +1269,16 @@ const SHIELD_TALL_R0 := 0.50
 const SHIELD_TALL_R1 := 0.62
 
 
-## the reach of a held shield's board from its grip along its height or width (the board in the prop's YZ plane), from its meshes' boxes
+## the reach of a held shield's board from its grip along its height or width (the board in the prop's YZ plane)
 static func _shield_radius(m: Node3D) -> float:
-	var r := 0.0
+	var b := _prop_box(m)
+	return maxf(maxf(absf(b.position.y), absf(b.end.y)), maxf(absf(b.position.z), absf(b.end.z))) * absf(m.scale.y)
+
+
+## a held prop's box in its own frame, from its meshes' boxes
+static func _prop_box(m: Node3D) -> AABB:
+	var out := AABB()
+	var any := false
 	for mi_v: Variant in m.find_children("*", "MeshInstance3D", true, false):
 		var mi := mi_v as MeshInstance3D
 		if mi.mesh == null:
@@ -1283,11 +1290,12 @@ static func _shield_radius(m: Node3D) -> float:
 				tr = (n as Node3D).transform * tr
 			n = n.get_parent()
 		var bb: AABB = tr * mi.mesh.get_aabb()
-		for k in 8:
-			var c := bb.get_endpoint(k)
-			r = maxf(r, maxf(absf(c.y), absf(c.z)))
-	return r * absf(m.scale.y)
+		out = out.merge(bb) if any else bb
+		any = true
+	return out
 
+
+const POT_AHEAD := 0.05        # metres from the fist to the middle of a pot held by its handle (0.10 and 0.13; a cup's is within 0.02)
 
 # a prop is modelled in the right hand's grip frame, +Y past the thumb; the left hand's +Y is past the little finger, so there
 # an upright prop (a cup) and a food with a bite of its own (props.json point) go half round the grip's X and come out at the
@@ -1304,6 +1312,37 @@ func _half_round(side: String, id: Variant) -> bool:
 
 func _is_food(p: Dictionary) -> bool:
 	return p.get("edible") is Dictionary and String((p["edible"] as Dictionary).get("kind", "")) == "food"
+
+
+## `want` (as hold() takes it) with the two hands changed over when `clip` lifts the wrong one: a sip or a bite lifts the hand
+## its face record names, and the drink or the food belongs there. An activity's row names one hand for every clip it is played
+## with, and `drink` lifts the left where `sit_drink` lifts the right. Any other clip, and a prop held in both hands, as it was
+func hold_for(clip: String, want: Dictionary) -> Dictionary:
+	var fc: Variant = (clip_data.get(clip, {}) as Dictionary).get("face")
+	if not fc is Dictionary or not String(fc["at"]) in ["sip", "mouth"] or bool(want.get("both", false)):
+		return want
+	var up := String(fc["hand"])
+	var down := "L" if up == "R" else "R"
+	if _for_mouth(clip, want.get(down)) <= _for_mouth(clip, want.get(up)):
+		return want
+	var out := want.duplicate()
+	out[up] = want[down]
+	out[down] = want.get(up)
+	return out
+
+
+# how well a prop suits a sip or a bite clip: 2 what the clip is for (its own hold names it for the lifted hand, or names others
+# of its kind), 1 a food in a clip that drinks or a drink in one that eats, 0 anything else (a tray, a pot, an empty hand)
+func _for_mouth(clip: String, id: Variant) -> int:
+	var own: Array = (clip_data[clip].get("hold", {}) as Dictionary).get(clip_data[clip]["face"]["hand"], [])
+	var kind := _edible_kind(id)
+	if own.has(id) or (kind != "" and own.any(func(o: Variant) -> bool: return _edible_kind(o) == kind)):
+		return 2
+	return int(kind != "")
+
+
+func _edible_kind(id: Variant) -> String:   # "food" or "drink", else ""
+	return String((props.get(id, {}).get("edible", {}) as Dictionary).get("kind", ""))
 
 
 func hold(want: Dictionary) -> void:
@@ -1394,7 +1433,12 @@ func hold(want: Dictionary) -> void:
 				(m as Node3D).rotation = Vector3(0.0, sh_sgn * deg_to_rad(SHIELD_TURN), sh_sgn * deg_to_rad(lerpf(SHIELD_ROLL, SHIELD_ROLL_TALL, sh_t)))
 				(m as Node3D).position = Vector3(-0.015 * sh_sgn, 0.0, 0.0) + (m as Node3D).basis.orthonormalized() * Vector3(-lerpf(SHIELD_OUT, SHIELD_OUT_TALL, sh_t), 0.0, 0.0)
 			elif _half_round(String(side), id) and m is Node3D:
-				(m as Node3D).rotation.x = PI
+				# a right hand's pot goes round the fingers' axis: its body stands ahead of the fist that has it by the handle, and
+				# round X it lay back over the forearm (a drink or a food goes round X, as its contact point does: _own_point)
+				if props[id].get("edible") == null and props[id].get("hand") == "R" and _prop_box(m as Node3D).get_center().z > POT_AHEAD:
+					(m as Node3D).rotation.z = PI
+				else:
+					(m as Node3D).rotation.x = PI
 			_edible_state[side] = {"step": 0, "was_at_mouth": false, "last_t": -1.0, "clip": ""}
 			_apply_edible_step(side, 0)
 			if side == "L" and props.get(id, {}).has("string"):

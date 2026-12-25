@@ -9,8 +9,11 @@ extends SceneTree
 ##   - a prop without a point, and the empty hand, stand as the clip's own point puts them;
 ## and in either hand each point is a contact on the prop's model: a vessel's on the top edge of its rim, on the face's
 ## side; a spout's or a pipe's at its end; a food's on its first bite.
-## Negatives: the old rule (class Old) and three of the old points fail the same measures. A prop whose model this
-## checkout lacks is left out and counted (pieces/ is not in git).
+## And the drink or the food is in the hand the clip lifts (KCharFigure.hold_for): in every row of activities.json, standing
+## and at each piece of furniture, and for Skywatch's citizens, who have their own table.
+## A pot that leaves in the left hand stands ahead of the fist, as in the right.
+## Negatives: the old rule (class Old), three of the old points, the hands the rows name and the pots' old turn fail the same
+## measures. A prop whose model this checkout lacks is left out and counted (pieces/ is not in git).
 
 const DIR := "res://data/characters"
 const BODIES := ["mpfb_male", "mpfb_female", "mpfb_giant"]
@@ -58,6 +61,7 @@ func _init() -> void:
 		var pointed := _pointed(fig)
 		if body == BODIES[0]:
 			_contacts(fig, pointed)
+			_hands(fig)
 		for clip: String in _clips(fig):
 			_settle(fig, clip)
 			_settle(old, clip)
@@ -195,6 +199,69 @@ func _same(fig: KCharFigure, old: KCharFigure, clip: String, id: Variant) -> boo
 	_pose(old, clip, id)
 	var side := _side(fig, clip)
 	return _grip(fig, side).is_equal_approx(_grip(old, side)) and (id == null or _model(fig, side).transform.is_equal_approx(_model(old, side).transform))
+
+
+# ---- is what the clip brings to the mouth in the hand it lifts
+func _hands(fig: KCharFigure) -> void:
+	var table: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(DIR + "/activities.json"))
+	var clips := _clips(fig)
+	var n := 0
+	var wrong := []
+	var named := 0
+	for act: String in table["activities"]:
+		var a: Dictionary = table["activities"][act]
+		if not clips.any(func(c: String) -> bool: return JSON.stringify(a).contains('"%s"' % c)):
+			continue
+		var who: Array = [["people", null]]
+		for by: String in ["people", "role", "trade"]:
+			for k: String in a.get("by_" + by, {}):
+				who.append([by, k])
+		for at: Variant in [null] + a.get("by_furniture", {}).keys():
+			for w: Array in who:
+				var seen := []
+				for sd in 24:                                    # a row with several clips draws one by the seed
+					var r := KChar.activity(table, act, {"seed": sd, "furniture": at, w[0]: w[1]})
+					if seen.has(r["clip"]) or not clips.has(r["clip"]):
+						continue
+					seen.append(r["clip"])
+					var row: Dictionary = r["prop"] if r["prop"] is Dictionary else {}
+					if row.values() == ["qirba_waterskin"]:   # it hangs from its sling: lifted, the bag goes through the neck
+						continue
+					n += 1
+					named += int(not _lifts(fig, r["clip"], row))
+					if not _lifts(fig, r["clip"], fig.hold_for(r["clip"], row)):
+						wrong.append("%s %s %s %s %s" % [act, w[1], at, r["clip"], row])
+	ok(n > 200 and wrong.is_empty(), "%d times a row of activities.json sips or bites, the drink or the food is in the hand lifted%s" % [n, "" if wrong.is_empty() else ", NOT:\n        " + "\n        ".join(wrong)])
+	ok(named > 40, "in the hands the rows name, %d of them are not" % named)
+	var town: GDScript = load("res://skywatch/sw_sim_layer.gd")
+	var off := []
+	for act: String in ["DRINK", "EAT"]:
+		for sd in 6:
+			for hero: String in ["", "barista"]:
+				var c := {"act": act, "seed": sd, "hero_kind": hero, "role": ""}
+				var clip: String = town.call("_clip_for_citizen_activity", c)
+				if clips.has(clip) and not _lifts(fig, clip, town.call("_hold_spec_for_citizen", c)):
+					off.append("%s %s %s" % [hero if hero != "" else "seed %d" % sd, act, clip])
+	ok(off.is_empty() and not _lifts(fig, "drink", {"R": "copper_lota"}), "Skywatch's citizens lift what they drink and eat%s" % ("" if off.is_empty() else ", NOT " + str(off)))
+	for id: String in ["dasri_qishr_jebena_pot", "ord_viridian_council_kettle"]:
+		if not _here(fig, id):
+			print("left out, no model here: ", id)
+			continue
+		fig.hold({"R": null, "L": id})
+		var pot := _model(fig, "L")
+		var mid := KCharFigure._prop_box(pot).get_center()
+		var old := Basis(Vector3.RIGHT, PI) * mid                 # half round the grip's X, over the forearm
+		ok((pot.transform * mid).z > 0.05 and old.z < -0.05, "%s, in the left hand by its handle, stands %.0f mm ahead of the fist (turned the old way %.0f)" % [id, (pot.transform * mid).z * 1000.0, old.z * 1000.0])
+
+
+## the hand the clip lifts has the food, in a clip that eats, or the drink, in one that drinks; or the other where neither
+## hand has that
+func _lifts(fig: KCharFigure, clip: String, hold: Dictionary) -> bool:
+	var kinds := {}
+	for side: String in ["R", "L"]:
+		kinds[side] = {"cup": "drink", "bread": "food", "bowl": "food"}.get(hold.get(side), fig._edible_kind(hold.get(side)))
+	var want := ["food", "drink"] if clip in ["ual_consume", "voth_eat_tamale_flatbread"] else ["drink", "food"]
+	return kinds[_side(fig, clip)] == want[0 if kinds.values().has(want[0]) else 1]
 
 
 # ---- is each point where a mouth meets the prop: asked of its model

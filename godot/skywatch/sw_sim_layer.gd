@@ -2983,11 +2983,12 @@ static func _hold_spec_for_citizen(c: Dictionary) -> Dictionary:
 	elif hk == "ambro":
 		return {"L": "lantern", "R": "brass_astrolabe"} if act == "CONTEMPLATE" else {"R": "brass_astrolabe"}
 	elif hk == "barista":
-		if act == "DRINK":
-			return {"R": "copper_lota"}
+		if act in ["DRINK", "EAT"]:                     # (both his clips lift the left hand)
+			return {"L": "copper_lota" if act == "DRINK" else "chai_glass"}
 		return {"R": "chai_kettle", "L": "chai_glass"} if act == "WORK" else {"R": "chai_glass"}
 	if act == "DRINK":
-		return {"R": "copper_lota"}
+		# in the hand the clip brings to the lips: standing (`drink`) the left, seated (`sit_drink`) the right
+		return {"L": "copper_lota"} if _clip_for_citizen_activity(c) == "drink" else {"R": "copper_lota"}
 	elif act == "EAT":
 		return {"L": "tandoori_naan", "R": "chai_glass"} if int(c["seed"]) % 2 == 0 else {"L": "apricot_laddoo", "R": "chai_glass"}
 

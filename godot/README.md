@@ -110,7 +110,7 @@ godot --headless --path godot --script res://tests/isle/isle_books_test.gd   # t
 godot --headless --path godot --script res://tests/export/isle_test.gd   # Kautoa's ceremonial centre: buildings, records, doors, stage, the sim joined, citizens replayed, canoes
 godot --headless --path godot --script res://tests/export/isle_test.gd -- --case=world-isle-valapo --town=valapo   # Valapo's village centre, the same checks
 xvfb-run -a godot --path godot --rendering-method gl_compatibility --rendering-driver opengl3 --script res://tests/atmos/waves_gpu_check.gd   # the wave include on a GPU
-godot --headless --path godot --script res://tests/character/sip_contact_test.gd   # a sip or a bite: the held prop's own contact (props.json point) at the lips of the man, the woman and the giant, and each point on its model
+godot --headless --path godot --script res://tests/character/sip_contact_test.gd   # a sip or a bite: the held prop's own contact (props.json point) at the lips of the man, the woman and the giant, and each point on its model; the drink or the food in the hand the clip lifts, in every row of activities.json
 godot --headless --path godot --script res://tests/character/kchar_test.gd   # core/charactermodels: records and morphs against the JS golden, a MakeHuman figure from the pieces
 godot --headless --path godot --script res://tests/kits/kkit_test.gd         # core/kits: KratorKits unlocks, ward zoning & construct_order against JS golden
 godot --headless --path godot --script res://tests/kits/multikit_glb_test.gd # KratorMultikitCity: per-kit .glb MultiMeshInstance3D + progressive construction

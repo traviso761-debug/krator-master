@@ -474,6 +474,10 @@ area you are about to change.
   written by eye and nothing read them: 58 of 60 vessels had theirs inside the open mouth or on the rim's far side, and 14
   of 63 foods off their first bite. Measure a number on the model before the first code that reads it, and keep a check
   that does (`godot/tests/character/sip_contact_test.gd`).
+- **An empty fist at the lips and the cup down by the hip (2026-12-25)** → a sip or a bite clip lifts the hand its `face`
+  record names (`drink` and `ual_consume` the left, `sit_drink` the right), and an activity's row names one hand for all of
+  them: 47 of 239 cases had it wrong. Do not swap the row, or the seated clip goes wrong instead: hold
+  `KCharFigure.hold_for(clip, prop)`. A table in code that picks the clip itself (`sw_sim_layer.gd`) names the hand by it.
 - **Godot 4.7.2's `TriangleMesh` queries pass over small triangles without an error** (an epsilon on the area):
   `intersect_ray` under 5 mm2, `intersect_segment` under 5 mm2 divided by its length in metres (250 mm2 for a 2 cm one).
   A cup's rim is made of those: ask a copy of the mesh at 1000 times its size.

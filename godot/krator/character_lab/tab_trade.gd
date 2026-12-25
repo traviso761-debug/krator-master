@@ -250,7 +250,7 @@ func _build_left_ui(lv: VBoxContainer) -> void:
 		_edible_lbl.text = "%d%%" % int(round(v * 100.0))
 		if operator_fig != null:
 			operator_fig.auto_edible = false
-			operator_fig.set_prop_edible("R", v)
+			operator_fig.set_prop_edible(_edible_side(), v)
 	)
 
 	# Animated Hero Station Pairing (`KratorHeroStationRig`)
@@ -510,10 +510,10 @@ func play_citizen_activity(act_id: String) -> void:
 		if FileAccess.file_exists("%s/pieces/props/%s.glb" % [StudioData.DATA_DIR, str(prop_spec)]):
 			hold_d["R"] = str(prop_spec)
 
-	operator_fig.auto_edible = true
-	operator_fig.hold(hold_d)
 	if not operator_fig.player.has_animation(clip_nm):
 		clip_nm = "idle"
+	operator_fig.auto_edible = true
+	operator_fig.hold(operator_fig.hold_for(clip_nm, hold_d))
 	operator_fig.play(clip_nm)
 	operator_fig._process(0.08)
 	_set_status("Activity %s -> clip '%s', prop %s" % [act_id, clip_nm, str(hold_d.get("R", "none"))])
@@ -528,15 +528,20 @@ func equip_edible_prop(prop_id: String) -> void:
 	var p_spec: Dictionary = KratorItemCatalog.get_char_prop_spec(prop_id)
 	var ed_d: Dictionary = p_spec.get("edible", {}) as Dictionary if p_spec.get("edible") is Dictionary else {}
 	var is_drink: bool = str(ed_d.get("kind", "")) == "drink"
-	operator_fig.auto_edible = true
-	operator_fig.hold({"R": prop_id, "L": null, "both": false})
 	var want_clip: String = "drink" if is_drink else "eat"
 	if not operator_fig.player.has_animation(want_clip):
 		want_clip = "idle"
+	operator_fig.auto_edible = true
+	operator_fig.hold(operator_fig.hold_for(want_clip, {"R": prop_id, "L": null, "both": false}))
 	operator_fig.play(want_clip)
-	operator_fig.set_prop_edible("R", _edible_slider.value)
+	operator_fig.set_prop_edible(_edible_side(), _edible_slider.value)
 	operator_fig._process(0.08)
 	_set_status("Equipped edible '%s' (%s) with progressive Sip_*/Bite_* stages." % [prop_id, "drink" if is_drink else "food"])
+
+
+## the hand the previewed food or drink is in (hold_for: the one its clip lifts)
+func _edible_side() -> String:
+	return "L" if operator_fig.held["L"] == current_edible_id else "R"
 
 
 func select_hero_station(sid: String) -> void:

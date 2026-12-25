@@ -684,6 +684,8 @@ static func colliders(skel: Dictionary, w: PackedFloat64Array, d: Array = []) ->
 # activity(table, act, ctx) (10-rig.js KCHAR.activity): what a simulated person doing act looks like, from
 # data/activities.json. ctx: { seed, furniture, trade, role }; the override by furniture wins, then trade, then role; one
 # clip of the list per person by KRand.hash(seed, the id's salt). Returns { act, clip, prop, enter, exit, gap, mapped }.
+# prop names one hand for every clip of the act: hold it through KCharFigure.hold_for(clip, prop), which puts a drink or a food
+# in the hand the clip lifts
 static func act_salt(id: String) -> int:
 	var h := 0
 	for i in id.length():
