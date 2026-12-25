@@ -405,9 +405,10 @@ static func _bed(z: Node3D) -> void:
 		var p := c + Vector3(cos(a) * prof.x, prof.y, sin(a) * prof.x) * 0.982
 		var size: float = [0.05, 0.05, 0.075, 0.11][rng.randi() % 4]
 		k.put(star, Transform3D(Basis.looking_at(-n, Vector3(0, 0, 1)) * Basis.from_scale(Vector3.ONE * size), p))
-	z.area(c + Vector3(0, 1.4, 0), Vector3(0, -1, 0), 5.0, 5.0, Color(0.62, 0.76, 1.0), 0.8, 11.0, {"role": "day", "gi": 1.2, "fog": 0.8, "spec": 0.4})
+	z.area(c + Vector3(0, 1.4, 0), Vector3(0, -1, 0), 5.0, 5.0, Color(0.62, 0.76, 1.0), 0.8, 11.0, {"role": "day", "gi": 1.2, "fog": 0.8, "spec": 0.10})
 	z.omni(c + Vector3(0, 0.2, 0), Color(0.40, 0.55, 1.0), 0.35, 6.0, {"gi": 0.8, "spec": 0.0, "fog": 0.0, "nogi": true})
-	Rooms.furnish(z, r, [["xanadu_court_lulling_dais", 7.6, 1.6, -70.0], ["xanadu_common_stool", -5.0, 2.6, 0.0], ["xanadu_court_rehal", -5.6, -2.0, 60.0], ["xanadu_court_incense_burner", 4.4, 3.1, 0.0], ["xanadu_court_dowry_chest", -9.8, 2.8, 90.0], ["xanadu_court_birdcage", 4.7, -3.4, 0.0], ["xanadu_court_lamp_tree", -8.8, -3.0, 0.0]], {"cr": "nv", "tq": "bl"})
+	Rooms.furnish(z, r, [["xanadu_court_lulling_dais", 7.6, 1.6, -70.0], ["xanadu_common_stool", -5.0, 2.6, 0.0], ["xanadu_court_rehal", -5.6, -2.0, 60.0], ["xanadu_court_incense_burner", 4.4, 3.1, 0.0], ["xanadu_court_dowry_chest", -9.8, 2.8, 90.0], ["xanadu_court_birdcage", 4.7, -3.4, 0.0]], {"cr": "nv", "tq": "bl"})
+	k.put(Parts.stand_lamp(k, 1.9, "g.amber", "bron"), Transform3D(Basis.IDENTITY, Rooms.p3(r, -8.8, 0.0, -3.0)))
 	Sets.stand(z, r, 10.6, -2.8, 1.5, 0.6, 6.0, {"role": {"role": "eve", "by": 0.4}})
 	z.omni(Rooms.p3(r, -8.8, 2.4, -2.6), WARM, 0.8, 6.0, {"role": "eve", "by": 0.5, "gi": 1.2})
 	z.probe(Rooms.p3(r, 0, 3.2, 0), Vector3(24.2, 6.6, 9.2), {"box": true, "interior": true, "off": Vector3(0, -1.4, -3.4)})
@@ -493,7 +494,7 @@ static func _bath(z: Node3D) -> void:
 	var k: Cd = z.k
 	var r := Rooms.dress(z, "sultan.bath", {
 		"floor": {"key": "serp", "border": [[0.30, "basp"], [0.03, "brass"]]},
-		"bands": [[0.0, 0.2, "basp"], [0.2, 3.2, "zel.t"], [3.2, 3.25, "gilt.2"], [3.25, 99.0, "ta.#1f3b3a"]],
+		"bands": [[0.0, 0.2, "basp"], [0.2, 2.35, "zel.t"], [2.35, 2.39, "gilt.2"], [2.39, 99.0, "ta.#1f3b3a"]],
 		"door": {"h": {"orders": [[0.05, -0.05, "gilt.2"], [0.20, 0.05, "serp"], [0.03, 0.05, "gilt.2"]], "rev": "ta.#1f3b3a"}},
 		"wall": [], "corn": {"honey": ["ta.#2b5250", "ta.#1f3b3a"], "edge": "gilt.2", "tiers": 2, "wide": 0.36, "hi": 0.26, "out": 0.18},
 		"ceil": {"k": "dome", "r": 3.1, "soffit": "ta.#1f3b3a", "ring": ["ta.#2b5250", "ta.#1f3b3a"], "edge": "gilt.2", "tiers": 2, "hi": 0.28, "out": 0.2, "keys": ["tl.#1c5554"], "gores": 24, "lobe": 0.03, "h": 2.4, "rib": "gilt.2", "rw": 0.025, "eye": "gilt.2", "eye_r": 0.25}},
@@ -517,7 +518,7 @@ static func _bath(z: Node3D) -> void:
 	k.flat("wa.pool", rim, 0.40)
 	k.pop()
 	Rooms.furnish(z, r, [["xanadu_court_hoist", 1.9, 0.6, -90.0], ["xanadu_court_towel_rack", 4.15, -4.2, -90.0], ["xanadu_court_kurna", -3.4, -6.1, 0.0], ["xanadu_court_kurna", -1.6, -6.1, 0.0], ["xanadu_bath_celadon_basin", 1.2, -6.0, 0.0], ["xanadu_bath_lacquer_privy", 3.6, 5.7, 180.0], ["xanadu_bath_rosewood_bench", 0.8, -4.0, 0.0], ["xanadu_common_screen", 2.6, 4.4, 90.0]], {"lacquer": "wal", "gold": "gilt.2", "stone": "serp"})
-	for q: Array in [["treelily", 3.4, 3.0], ["blood", -3.7, 5.6], ["lace", -3.8, -3.6]]:
+	for q: Array in [["treelily", 3.4, 3.0], ["blood", -3.7, 5.6], ["eve", -3.8, -3.6]]:
 		Sets.pot(z, r, q[0], q[1], q[2], 0.6, "gz.nv", "gilt.2", 0.9)
 	Sets.hung(z, r, "star", -0.9, 0.6, 7.9, 3.6, 1.1, 8.0, {"r": 0.34, "role": {"role": "eve", "by": 0.5}})
 	Sets.arm(z, r, 1, -3.9, 2.2, 0.5, 5.0, {"role": {}})

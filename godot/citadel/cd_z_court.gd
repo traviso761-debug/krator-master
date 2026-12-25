@@ -35,7 +35,7 @@ const E0 := 50.0
 const TALL := 8.2              # the arcades' parapet
 const LID := 6.5               # ... their ceiling
 const BAY := 8.4               # the portal
-const ISLES := [[-28.5, -28.5, "veil", 0.95, ["fan.r", "sprig", "firelily"], "cr"], [28.5, -28.5, "maple", 1.5, ["fireweed", "sprig", "boon.wh"], "vi"],
+const ISLES := [[-28.5, -28.5, "parrotia", 1.4, ["penst", "sprig", "firelily"], "cr"], [28.5, -28.5, "maple", 1.5, ["fireweed", "sprig", "boon.wh"], "vi"],
 	[-28.5, 27.0, "lattice", 1.05, ["lobelia", "sprig", "daisy"], "bl"], [28.5, 27.0, "haze", 1.15, ["iris", "sprig", "snow"], "gr"]]      # [x, z, its tree, how large, its rings of flowers, its name]
 const WARM := Color(1.0, 0.78, 0.50)
 const EVE := {"role": "eve"}
@@ -719,7 +719,7 @@ static func _north(z: Node3D, k: Cd) -> void:
 				for q in 4:
 					z.grow().put("palmfan", Vector3(xx + 0.35 * cos(q * 1.7), 0.28, N0 + 0.95 + 0.30 * sin(q * 1.7)), INF, 1.7 + 0.25 * q)
 			z.grow().put(["aloe", "puya", "sunthorn"][j % 3], Vector3(xx + 2.2, 0.28, N0 + 1.1), INF, 1.25)
-		z.grow().bed(["fan.o", "sprig", "silver", "spider", "sprig", "fern", "aloe"], Cd.rect2(x0 + 0.2, N0 + 0.35, x1 - 0.2, N0 + 1.85), 0.30, 0.36, {"drift": 2.2})
+		z.grow().bed(["themeda", "sprig", "silver", "spider", "sprig", "fern", "aloe"], Cd.rect2(x0 + 0.2, N0 + 0.35, x1 - 0.2, N0 + 1.85), 0.30, 0.36, {"drift": 2.2})
 		z.thing({"id": "court.bluewall." + ("w" if s < 0.0 else "e"), "p": Vector3(s * 14.6, 1.2, N0 + 2.0), "kind": "look", "reach": 2.4})
 
 

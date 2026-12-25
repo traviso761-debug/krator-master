@@ -162,7 +162,7 @@ static func eyes(id: String) -> Array:
 
 
 ## what the rooms behind a wall ask of it: their windows (data/panes.json: tools/dump_panes.gd) and the doors that lead out through it, as openings.
-## o: reach, brow: a hue or one for each, doors: {link's room: an opening's own look}
+## o: reach, brow: a hue or one for each, trim: the thin line within the black (gilt; wood where servants live), doors: {link's room: an opening's own look}
 static func behind(z: Node3D, a: Vector2, b: Vector2, at: Vector2, y0: float, y1: float, st: Dictionary, o := {}) -> Array:
 	_read()
 	var fr: Transform3D = z.transform * frame(a, b, at, y0, st.get("lean", 0.05))
@@ -172,6 +172,7 @@ static func behind(z: Node3D, a: Vector2, b: Vector2, at: Vector2, y0: float, y1
 	var reach: float = o.get("reach", 3.2)
 	var out: Array = []
 	var brow: Variant = o.get("brow", "wh")
+	var trim: String = o.get("trim", "gilt")
 	for q: Array in _panes:
 		var p := inv * Vector3(q[0], q[1], q[2])
 		if Vector3(q[3], 0, q[4]).dot(fr.basis.z) < 0.85 or p.x < 0.3 or p.x > L - 0.3 or p.y < -0.05 or p.y + float(q[6]) > H or p.z > 0.2 or p.z < -reach:
@@ -181,7 +182,7 @@ static func behind(z: Node3D, a: Vector2, b: Vector2, at: Vector2, y0: float, y1
 			continue
 		var round_ := Cd.CLOSED.has(str(q[7]))
 		var op := {"x": p.x - L * 0.5, "y": p.y, "w": q[5], "h": q[6], "head": q[7], "n": 24 if round_ else 8, "shut": true, "rev": "pt.bk", "deep": 0.46, "fill_d": 0.36, "fill": fill,
-			"orders": [[0.24 if not round_ else 0.10, -0.03, "pt.bk"], [0.06, 0.08, "gilt"]]}
+			"orders": [[0.24 if not round_ else 0.10, -0.03, "pt.bk"], [0.06, 0.08, trim]]}
 		if fill.begins_with("gl."):
 			op["fill"] = fill + ".o"
 		elif fill.begins_with("ja."):
@@ -206,7 +207,7 @@ static func behind(z: Node3D, a: Vector2, b: Vector2, at: Vector2, y0: float, y1
 		var great := str(l[7]) in ["g", "h"]
 		var hue := str((o.get("hue", "tq")))
 		var op := {"x": p.x - L * 0.5, "w": l[4], "h": l[5], "head": "persian" if great else "flat", "n": 12, "door": true, "shut": false, "rev": "cu.cm", "deep": maxf(0.3, -p.z + 0.03), "sill": "cu.bk",
-			"orders": [[0.09, -0.05, "cal"], [0.24, 0.09, "gz." + hue], [0.05, 0.05, "cal"], [0.30, 0.06, "haft"], [0.05, 0.04, "gilt"]] if great else [[0.20, -0.03, "pt.bk"], [0.05, 0.06, "gilt"]]}
+			"orders": [[0.09, -0.05, "cal"], [0.24, 0.09, "gz." + hue], [0.05, 0.05, "cal"], [0.30, 0.06, "haft"], [0.05, 0.04, "gilt"]] if great else [[0.20, -0.03, "pt.bk"], [0.05, 0.06, trim]]}
 		if p.y > 0.03:
 			op["y"] = p.y
 		op.merge((o.get("doors", {}) as Dictionary).get(room["id"], {}), true)
@@ -412,7 +413,7 @@ static func hipped(k: Cd, key: String, c: Vector3, hw: float, hd: float, h: floa
 		out = out.normalized()
 		k.tube(gold, PackedVector3Array([tip, tip + out * 0.35 + Vector3(0, 0.12, 0), tip + out * 0.55 + Vector3(0, 0.42, 0), tip + out * 0.42 + Vector3(0, 0.66, 0)]), [0.10, 0.09, 0.06, 0.02], 8)
 	k.tube(gold, PackedVector3Array([c + Vector3(-rl - 0.1, h, 0), c + Vector3(rl + 0.1, h, 0)]), 0.13, 8, true)
-	for x: float in ([0.0] if rl < 1.0 else [-rl, 0.0, rl]):
+	for x: float in ([] if float(o.get("fin", 1.5)) <= 0.0 else [0.0] if rl < 1.0 else [-rl, 0.0, rl]):
 		k.put(Parts.finial(k, float(o.get("fin", 1.5)) * (1.0 if x == 0.0 else 0.62), gold), Transform3D(Basis.IDENTITY, c + Vector3(x, h + 0.05, 0)))
 
 

@@ -157,7 +157,7 @@ static func _court(z: Node3D) -> void:
 const WHEEL := [
 	[["poppy", "cup.cr", "boon.cr"], ["cup.cr", "cup.mg", "fireweed"], ["cup.pk", "penst", "cup.mg"], ["cup.pk", "edel", "cup.wh"], ["snow", "cup.wh", "daisy", "lobelia"]],
 	[["snow", "daisy", "cup.wh"], ["cup.wh", "spike", "edel"], ["cup.go", "daisy", "cup.wh"], ["cup.go", "boon.go", "stipa.go"], ["boon.sf", "cup.or", "cup.go"]],
-	[["cup.or", "boon.go", "cup.go"], ["boon.gr", "cup.go", "fern"], ["boon.gr", "fan.g", "greens"], ["boon.tq", "cup.tq", "fan.t"], ["boon.bl", "cup.bl", "flax"]],
+	[["cup.or", "boon.go", "cup.go"], ["boon.gr", "cup.go", "fern"], ["boon.gr", "fern", "greens"], ["boon.tq", "cup.tq", "iris"], ["boon.bl", "cup.bl", "flax"]],
 	[["cup.bl", "iris", "boon.bl"], ["cup.vi", "iris", "lupin"], ["boon.vi", "cup.vi", "aster"], ["cup.mg", "fireweed", "cup.vi"], ["boon.cr", "cup.cr", "poppy"]]]
 
 

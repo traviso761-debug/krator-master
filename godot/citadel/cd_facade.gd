@@ -18,7 +18,8 @@ static func v2(x: float, y: float) -> Vector2:
 ## o: hw half its breadth, h its height under the cornice; aw, ah the arch's breadth and height (head: persian); t how thick the face is; deep: how far the recess goes back
 ## from the face (0: none, the arch is the gate's own), bw half the breadth of its back; frames; ids [up, over, down], each a list of lines; span (the spandrels' tile), foot
 ## (the stone it stands on), walls (the recess's bands), back [openings in its back wall], niches (in its slanting sides), cells, edge, tiers, m (cells in the lowest tier);
-## side: how far back its flanks go, flank (their figure), rear: from what height its back is seen; rose [x, y, r] two round lights in the spandrels; rope: the arch's cord
+## side: how far back its flanks go, flank (their figure), rear: from what height its back is seen; rose [x, y, r] two round lights in the spandrels; rope: the arch's cord,
+## bead: the thread of brick beside it; jamb: a function that draws what the arch stands on
 static func portal(k: Cd, o: Dictionary) -> void:
 	var hw: float = o["hw"]
 	var h: float = o["h"]
@@ -54,17 +55,21 @@ static func portal(k: Cd, o: Dictionary) -> void:
 	var a := hw - d
 	k.skin(str(o.get("span", "haft")), -a, a, foot, h - d, [arch], 0.0)
 	var cord: float = o.get("cord", 0.15)
-	rope(k, str(o.get("rope", "gz.tq")), Cd.up3(Cd.grow(arch, cord * 1.15, false), 0.02), cord)
-	k.mould("bk.w", Cd.grow(arch, cord * 2.3, false), Cd.prof_flat(0.0, 0.07, 0.03, 0.0), false)
-	k.rule(str(o.get("rev", "bk.t")), Cd.up3(arch, -t), Cd.up3(arch, 0.0), -1.0, false, 0.8)
+	rope(k, str(o.get("rope", "gz.tq")), Cd.up3(_over(Cd.grow(arch, cord * 1.15, false), foot), 0.02), cord)      # (both from the top of the stone it stands on)
+	k.mould(str(o.get("bead", "bk.w")), _over(Cd.grow(arch, cord * 2.3, false), foot), Cd.prof_flat(0.0, 0.07, 0.03, 0.0), false)
+	if str(o.get("rev", "bk.t")) != "":      # ("": whoever calls has lined the arch already)
+		k.rule(str(o.get("rev", "bk.t")), Cd.up3(arch, -t), Cd.up3(arch, 0.0), 1.0, false, 0.8)
 	# what it stands on; at the cord's feet two turned vases
 	for s: float in [-1.0, 1.0]:
 		var x0 := minf(s * (hw + 0.08), s * aw * 0.5)
 		var x1 := maxf(s * (hw + 0.08), s * aw * 0.5)
-		k.bx(stone, x0, 0.0, -side, x1, foot, 0.10, 0.025, "nb")
+		if o.has("jamb"):      # (it stands on stones of its own: jamb(kit, side, x within, x without, height, depth))
+			(o["jamb"] as Callable).call(k, s, aw * 0.5, hw + 0.08, foot, side)
+		else:
+			k.bx(stone, x0, 0.0, -side, x1, foot, 0.10, 0.025, "nb")
 		k.push(Transform3D(Basis.IDENTITY, Vector3(s * (aw * 0.5 + cord * 1.15), foot, 0.02)))
 		var c := cord / 0.15
-		k.lathe("cal", PackedVector2Array([v2(0.20 * c, 0.0), v2(0.21 * c, 0.05 * c), v2(0.12 * c, 0.11 * c), v2(0.11 * c, 0.16 * c), v2(0.22 * c, 0.36 * c), v2(0.25 * c, 0.52 * c), v2(0.20 * c, 0.68 * c), v2(0.17 * c, 0.74 * c), v2(0.20 * c, 0.80 * c), v2(0.10 * c, 0.84 * c)]), 24)
+		k.lathe(str(o.get("vase", "cal")), PackedVector2Array([v2(0.20 * c, 0.0), v2(0.21 * c, 0.05 * c), v2(0.12 * c, 0.11 * c), v2(0.11 * c, 0.16 * c), v2(0.22 * c, 0.36 * c), v2(0.25 * c, 0.52 * c), v2(0.20 * c, 0.68 * c), v2(0.17 * c, 0.74 * c), v2(0.20 * c, 0.80 * c), v2(0.10 * c, 0.84 * c)]), 24)
 		k.pop()
 		if o.get("solid", true):
 			k.sol_box(minf(s * hw, s * aw * 0.5), 0.0, -maxf(deep, t), maxf(s * hw, s * aw * 0.5), h, 0.0)
@@ -84,6 +89,18 @@ static func portal(k: Cd, o: Dictionary) -> void:
 	if o.has("rear"):
 		var y0: float = o["rear"]
 		k.wall2(v2(-hw, -side), v2(hw, -side), v2(0.0, -1000.0), y0, h, [], [[y0, h - 0.9, "bk.net"], [h - 0.9, h - 0.7, "bk.w", 0.04], [h - 0.7, h, "bk.plain"]], {"solid": false})
+
+
+## the part of an arch's line above a height
+static func _over(l: PackedVector2Array, y: float) -> PackedVector2Array:
+	var out := PackedVector2Array()
+	for j in l.size():
+		if l[j].y > y + 0.01:
+			if out.is_empty():
+				out.append(v2(l[j].x, y))
+			out.append(l[j])
+	out.append(v2(out[out.size() - 1].x, y))
+	return out
 
 
 ## the line of writing: up the left side, over, down the right; the letters' heads are always outward. xi, yi: the band's inner edge

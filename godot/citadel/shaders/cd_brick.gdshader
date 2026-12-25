@@ -16,6 +16,7 @@ uniform float gone = 0.045;                     // how many glazes have fallen
 uniform float pour = 0.7;                       // rain and dust
 uniform vec3 silt = vec3(0.30, 0.20, 0.13);
 uniform float bevel = 0.8;
+uniform float sunk = 0.0;                       // 1: a figure without glaze; its red says which bricks are laid back into the wall
 varying float side;
 
 const vec3 L = vec3(0.2126, 0.7152, 0.0722);
@@ -38,6 +39,7 @@ void fragment() {
 	vec4 far = textureGrad(pat, p / cells, gx / cells, gy / cells);
 	float fa = smoothstep(0.25, 1.0, far.a);
 	vec3 c = mix(mix(clay, clay2, 0.36) * 0.93, far.rgb / max(far.a, 0.05), fa);
+	c *= 1.0 - 0.52 * sunk * far.r;
 	float r = mix(0.82, 0.34, fa);
 	vec3 n = vec3(0.5, 0.5, 1.0);
 	float joint = 0.0;
@@ -46,6 +48,7 @@ void fragment() {
 		vec2 f = p - id;
 		vec4 g = textureLod(pat, (id + 0.5) / cells, 0.0);
 		bool gl = g.a > 0.6;
+		bool in_ = sunk > 0.5 && g.r > 0.5 && !gl;
 		bool up = g.a > 0.12 && !gl;
 		float off = 2.0 * mod(id.y, 2.0);
 		vec2 who = gl || up ? id : vec2(floor((id.x + off) * 0.25) + 0.5, id.y);
@@ -71,6 +74,10 @@ void fragment() {
 		n.xy += vec2(m.x, -m.y) * near;
 		k = mix(k, lime * (0.8 + 0.3 * l), joint);
 		if (up) { k *= 1.07; }
+		if (in_) {      // (what stands before it shades it from above)
+			float under = textureLod(pat, (id + vec2(0.5, -0.5)) / cells, 0.0).a;
+			k *= 0.46 - (under > 0.12 ? 0.20 * (1.0 - f.y) : 0.0);
+		}
 		c = mix(c, k, near);
 		r = mix(r, mix(rr, 0.95, joint), near);
 	}

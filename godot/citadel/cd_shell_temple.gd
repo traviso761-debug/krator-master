@@ -1,7 +1,8 @@
 extends RefCounted
-## THE TEMPLE FROM WITHOUT (2026-12-24): a white house in eight sides, a smaller one on it, a white flask on that, and where such houses elsewhere have a pair of
-## painted eyes on each of the four sides of their neck, four faces with their eyes shut and their mouths open. *It does not call, it sings*: what is sung in the
-## well below comes out of them; at night, when nobody is there, the upper water wheel fills two bellows and the faces breathe. Over them thirteen gilt rings.
+## THE TEMPLE FROM WITHOUT (2026-12-24, its neck again on 12-25: PLAN.md 2a): a white house in eight sides, a smaller one on it, a white flask on that, and where such houses
+## elsewhere have a pair of painted eyes on each of the four sides of their neck, a round mouth, wider than two men are tall, narrowing in seven rings of cells
+## into the dark. *It does not call, it sings*: what is sung in the well below comes out of them; at night, when nobody is there, the upper water wheel fills two bellows
+## and they breathe. Over them thirteen gilt rings.
 ## It stands a hand lower than the Dome in Air, as the abbot was told; the sun and the moon on the top are not building *(p)*.
 ## Behind it: the works with a water wheel on either side of its two stepped frames of stone, and the monks' yard, on which nobody has spent anything.
 const Cd := preload("res://citadel/cd_kit.gd")
@@ -10,7 +11,6 @@ const Parts := preload("res://citadel/cd_parts.gd")
 const Plan := preload("res://citadel/cd_plan.gd")
 const Garden := preload("res://citadel/cd_garden.gd")
 const Temple := preload("res://citadel/cd_z_temple.gd")
-const Face := preload("res://sanctum/sn_face.gd")
 const AT := Vector3(-112.0, 1.5, 204.0)
 const FOOT := -1.2          # how far below the floor its walls begin
 const ROUND := {"lean": 0.05, "foot": [["poly", 1.55, 0.10]], "body": "pt.wh", "frieze": {"key": "pt.ma", "h": 1.0, "disc": 2.4}, "cap": "cu.bk", "crest": ""}
@@ -40,7 +40,7 @@ static func draw(z: Node3D) -> void:
 	k.push(Transform3D(Basis.IDENTITY, AT))
 	_vase(k)
 	for j in 4:
-		_face(z, k, j)
+		_mouth(k, j)
 	_spire(k)
 	_bridge(k)
 	_pipe(k)
@@ -130,60 +130,23 @@ const N0 := 20.1
 const N1 := 26.0
 
 
-static func _face(z: Node3D, k: Cd, j: int) -> void:
+static func _mouth(k: Cd, j: int) -> void:
 	k.push(Transform3D(Basis(Vector3.UP, j * PI * 0.5), Vector3.ZERO) * Transform3D(Basis.IDENTITY, Vector3(0, 0, NECK)))
-	k.skin("pt.wh", -NECK, NECK, N0, N1, [])
+	const MID := 23.14
+	const R := 2.30
+	k.skin("pt.ox", -NECK, NECK, N0, N1, [Cd.moved(Cd.outline("circle", R * 2.0 + 0.16, R * 2.0 + 0.16, 18), v2(0, MID - R - 0.08))])
 	for s: float in [-1.0, 1.0]:
 		k.bx("gilt", s * NECK - 0.09, N0, -0.09, s * NECK + 0.09, N1, 0.09, 0.02, "tb")
 	k.bx("cu.bk", -NECK - 0.12, N0 + 0.02, -0.05, NECK + 0.12, N0 + 0.20, 0.16, 0.02, "n")
 	k.bx("gilt", -NECK - 0.15, N0 + 0.20, -0.05, NECK + 0.15, N0 + 0.31, 0.20, 0.02, "n")
-	const HW := 1.98
-	const MID := 23.12
-	const DEEP := 1.75
-	# a halo behind it, dark red, a gilt edge, rays
-	var halo := PackedVector2Array()
-	for q in 48:
-		var a := TAU * q / 48.0
-		halo.append(v2(cos(a) * HW * 1.06, MID + 0.02 * HW + sin(a) * HW * 1.38))
-	k.plate("pt.ma", halo, 0.03)
-	var edge := PackedVector3Array()
-	for p in halo:
-		edge.append(Vector3(p.x, p.y, 0.05))
-	edge.append(edge[0])
-	k.tube("gilt", edge, 0.055, 8)
-	var nm := "singer"
-	if not k.has_part(nm):
-		var p := k.piece(nm, 0.0)
-		Face.draw(p, "cal.o", HW, DEEP, 44, 60)
-		var on := func(x: float, y: float, off: float) -> Vector3: return Vector3(x * HW, y * HW, maxf(Face.z(x, y), 0.0) * DEEP + off)
-		for s: float in [-1.0, 1.0]:
-			for q: Array in [[0, 0.115, 0.66, 0.050, "tl.nv"], [1, 0.13, 0.74, 0.060, "gilt"]]:      # the shut lids in blue, the brows in gold
-				var pts := PackedVector3Array()
-				for t in 17:
-					var ax := lerpf(float(q[1]), float(q[2]), t / 16.0)
-					pts.append(on.call(s * ax, Face.lash(ax) if int(q[0]) == 0 else Face.brow(ax), 0.012))
-				p.tube(str(q[4]), pts, [0.012, 0.035, 0.05, 0.055, 0.058, 0.058, 0.058, 0.058, 0.058, 0.058, 0.056, 0.054, 0.05, 0.045, 0.035, 0.022, 0.010], 7)
-			# lashes: five short strokes under each lid
-			for t in 5:
-				var ax := 0.20 + 0.095 * t
-				var y0 := Face.lash(ax)
-				p.tube("tl.nv", PackedVector3Array([on.call(s * ax, y0, 0.03), on.call(s * (ax + 0.012 * (t - 1.5)), y0 - 0.055, 0.075), on.call(s * (ax + 0.03 * (t - 1.5)), y0 - 0.10, 0.17)]), [0.022, 0.018, 0.006], 6)
-		# the mouth, open: gilt lips, the dark behind them
-		var lips := PackedVector3Array()
-		var hole := PackedVector2Array()
-		var zz := Face.z(0.0, -0.66) * DEEP + 0.03
-		for t in 41:
-			var a := TAU * t / 40.0
-			var x := cos(a) * 0.205 * (1.0 - 0.10 * maxf(sin(a), 0.0))
-			var y := -0.70 + sin(a) * 0.245
-			lips.append(Vector3(x * HW, y * HW, maxf(zz - 0.25 * absf(x) * HW, 0.0) + 0.05))
-			if t < 40:
-				hole.append(v2(x * HW, y * HW))
-		p.tube("gilt", lips, 0.085, 10)
-		p.plate("win.r", hole, zz - 0.03)
-		p.lathe_z("gilt", Vector3(0, 0.55 * HW, Face.z(0.0, 0.55) * DEEP - 0.02), 0.20, 0.06, 20)      # a jewel on the brow
-		p.lathe_z("sy.cr", Vector3(0, 0.55 * HW, Face.z(0.0, 0.55) * DEEP + 0.03), 0.13, 0.05, 18)
-	k.put(nm, Transform3D(Basis.IDENTITY, Vector3(0, MID, 0.0)))
+	# (y goes into the wall)
+	k.push(Transform3D(Basis(Vector3.RIGHT, -PI * 0.5), Vector3(0, MID, 0)))
+	k.lathe("cu.sl", PackedVector2Array([v2(R - 0.02, 0.06), v2(R - 0.02, -0.10), v2(R + 0.04, -0.16), v2(R + 0.16, -0.16), v2(R + 0.22, -0.10), v2(R + 0.22, 0.04)]), 72)
+	k.lathe("gilt", PackedVector2Array([v2(R + 0.21, 0.0), v2(R + 0.21, -0.07), v2(R + 0.27, -0.07), v2(R + 0.27, 0.0)]), 72)
+	var rs := PackedFloat32Array([R, 2.08, 1.83, 1.57, 1.32, 1.09, 0.89, 0.73])
+	k.honey_ring(["pt.wh", "pt.wh", "ta.#d8cdb8"], "gilt.2", Vector2.ZERO, rs, 0.0, 0.25, 24)
+	k.lathe("void", PackedVector2Array([v2(0.75, 1.72), v2(0.75, 2.10), v2(0.0, 2.10)]), 32, 0.0, TAU, true)
+	k.pop()
 	k.pop()
 
 
@@ -332,6 +295,7 @@ static func _lamps(z: Node3D) -> void:
 	for j in 4:
 		var a := j * PI * 0.5
 		var d := Vector3(sin(a), 0, cos(a))
-		z.omni(AT + d * 6.3 + Vector3(0, 21.6, 0), WARM, 1.5, 8.0, {"role": "eve", "by": 0.0, "nogi": true, "fog": 0.0})
+		z.omni(AT + d * 6.3 + Vector3(0, 21.6, 0), WARM, 0.9, 8.0, {"role": "eve", "by": 0.0, "nogi": true, "fog": 0.0})
+		z.omni(AT + d * (NECK - 1.35) + Vector3(0, 23.14, 0), Color(1.0, 0.62, 0.34), 0.9, 3.4, {"role": "eve", "by": 0.0, "nogi": true, "fog": 0.0})      # (as if there were a fire a long way in)
 		z.omni(AT + d.rotated(Vector3.UP, PI * 0.25) * 11.6 + Vector3(0, 7.6, 0), WARM, 2.2, 13.0, {"role": "eve", "by": 0.0, "nogi": true, "fog": 0.0})
 	z.omni(AT + Vector3(0, 2.6, -15.6), WARM, 1.6, 9.0, {"role": "eve", "by": 0.0, "nogi": true, "fog": 0.3})

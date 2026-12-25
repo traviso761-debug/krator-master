@@ -15,6 +15,7 @@ K = (0x18, 0x17, 0x1C, 255)      # manganese
 A = (0xB2, 0x79, 0x2A, 255)      # iron
 UP = (0, 0, 0, 64)
 NO = (0, 0, 0, 0)
+IN = (255, 0, 0, 0)               # (figures without glaze only, their names begin with u: a brick laid back into the wall, where it is always in shadow)
 
 
 def lay(name, w, h, f):
@@ -195,7 +196,38 @@ def chain(i, j):    # a belt eight courses high: lozenges end to end
     return L if m < 2 else (W if m < 3.6 else (T if m < 7.4 else L))
 
 
+# THE SAME WITHOUT ANY GLAZE: what a mason can do who has been given bricks and nothing else (the tomb at Bukhara is built so)
+def ubask(i, j):    # laid like the canes of a basket: three courses lying, three standing
+    a, b = i % 16, j % 16
+    lying = (a < 8) == (b < 8)
+    q = (b if lying else a) % 8
+    r = (a if lying else b) % 8
+    if r == 7 or q == 7:
+        return IN
+    return UP if q % 3 != 2 else IN
+
+
+def uloz(i, j):     # a net of lozenges, cut deep, in every mesh a smaller one
+    x, y = abs((i % 24) - 12), abs((j % 24) - 12)
+    m = x + y
+    if m in (12, 11):
+        return UP
+    if m in (10, 13, 9, 14):
+        return IN
+    x2, y2 = 12 - x, 12 - y
+    q = min(m, x2 + y2)
+    return UP if q in (0, 4) else (IN if q in (2, 6) else NO)
+
+
+def uzig(i, j):     # chevrons
+    t = (j + abs((i % 16) - 8)) % 6
+    return UP if t < 2 else (IN if t in (3, 4) else NO)
+
+
 if __name__ == '__main__':
+    lay('ubask', 16, 16, ubask)
+    lay('uloz', 24, 24, uloz)
+    lay('uzig', 16, 6, uzig)
     lay('net', 16, 16, net)
     lay('loz', 48, 64, loz)
     lay('zig', 32, 24, zig)

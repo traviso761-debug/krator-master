@@ -1050,10 +1050,10 @@ static func _grass(z: Node3D, k: Cd) -> void:
 	var at := func(t: float, side: float, up: float) -> Vector3: return Vector3(lerpf(a, b, t), grass_y(t) + up, GRASS + side)
 	const N := 50
 	# a landing on brackets on the palace's side; on the hill's two pillars, a lintel: one goes in to an oath by a door
-	k.sb("cal", -17.8, 4.22, GRASS - 2.0, a + 0.1, 4.49, GRASS + 2.0, 0.03, "")
+	k.sb("cu.#8b8475", -17.8, 4.22, GRASS - 2.0, a + 0.1, 4.49, GRASS + 2.0, 0.03, "")
 	for s: float in [-1.0, 1.0]:
 		k.sb("poly", -17.75, 4.49, GRASS + s * 1.86 - 0.14, a - 0.35, 5.42, GRASS + s * 1.86 + 0.14, 0.0, "b")
-		k.bx("cal", -17.75, 5.42, GRASS + s * 1.86 - 0.19, a - 0.33, 5.52, GRASS + s * 1.86 + 0.19, 0.02, "")
+		k.bx("cu.#8b8475", -17.75, 5.42, GRASS + s * 1.86 - 0.19, a - 0.33, 5.52, GRASS + s * 1.86 + 0.19, 0.02, "")
 	for s: float in [-1.4, 0.0, 1.4]:
 		for j in 3:
 			k.bx("cu.gy", -17.8, 4.22 - 0.42 * (j + 1), GRASS + s - 0.2, -15.9 - 0.62 * j, 4.23 - 0.42 * j, GRASS + s + 0.2, 0.03, "w")
@@ -1062,10 +1062,10 @@ static func _grass(z: Node3D, k: Cd) -> void:
 			var x: float = q[0]
 			var y: float = q[1]
 			k.push(Transform3D(Basis.IDENTITY, Vector3(x, y - (0.0 if int(q[2]) == 0 else 1.5), GRASS + s * 1.16)))
-			var h := 1.55 if int(q[2]) == 0 else 4.2
-			k.taper("poly", Cd.rect2(-0.42, -0.36, 0.42, 0.36), 0.0, Cd.rect2(-0.32, -0.27, 0.32, 0.27), h, {"bot": false, "topkey": "cal"})
+			var h := 1.16 if int(q[2]) == 0 else 4.2
+			k.taper("poly", Cd.rect2(-0.42, -0.36, 0.42, 0.36), 0.0, Cd.rect2(-0.32, -0.27, 0.32, 0.27), h, {"bot": false, "topkey": "cu.#8b8475"})
 			k.sol_box(-0.42, 0.0, -0.36, 0.42, h, 0.36)
-			for u: float in ([0.55, 1.18] if int(q[2]) == 0 else [2.0, 2.62]):      # turns of the hand rope and of the foot rope round it
+			for u: float in ([0.30, 0.86] if int(q[2]) == 0 else [2.0, 2.62]):      # turns of the hand rope and of the foot rope round it
 				for i in 4:
 					var r := 0.44
 					var ring := PackedVector3Array()
@@ -1076,14 +1076,14 @@ static func _grass(z: Node3D, k: Cd) -> void:
 			k.pop()
 	k.push(Transform3D(Basis(Vector3.UP, PI * 0.5), Vector3(b + 0.25, 3.7, GRASS)))
 	k.bx("poly", -1.72, 0.0, -0.36, 1.72, 0.52, 0.36, 0.04)
-	k.bx("cal", -1.86, 0.52, -0.44, 1.86, 0.66, 0.44, 0.03)
+	k.bx("cu.#8b8475", -1.86, 0.52, -0.44, 1.86, 0.66, 0.44, 0.03)
 	for s: float in [1.0, -1.0]:
 		k.push(Transform3D(Basis(Vector3.UP, 0.0 if s > 0.0 else PI), Vector3.ZERO))
 		var id := "chasm"
 		var h := 0.24
 		var L := k.song_long(id, h)
 		var cut := minf(L, 3.1)
-		k.song("ink.b", id, -cut * 0.5, 0.14, h * cut / L, 0.365, cut)
+		k.song("ink.v", id, -cut * 0.5, 0.14, h * cut / L, 0.365, cut)
 		k.pop()
 	k.pop()
 	# four ropes under the foot, one for each hand, all of twisted grass
@@ -1114,7 +1114,7 @@ static func _grass(z: Node3D, k: Cd) -> void:
 		for j in 13:      # and hung with wool: a knot for every officer who has sworn here and is still alive
 			var t := (j + 0.5) / 13.0
 			var p: Vector3 = at.call(t, s * 0.84, 1.0)
-			k.put(_knot(k, ["cr", "sf", "go", "gr", "tq", "bl", "vi", "wh"][j % 8]), Transform3D(Basis(Vector3.UP, s * PI * 0.5 - PI * 0.5), p))
+			k.put(_knot(k, ["ox", "cm", "br", "ox", "bk", "cm", "br"][j % 7]), Transform3D(Basis(Vector3.UP, s * PI * 0.5 - PI * 0.5), p))
 	for j in 25:
 		var t0 := j / 25.0
 		var t1 := (j + 1) / 25.0
@@ -1454,26 +1454,39 @@ static func _waiting(z: Node3D, k: Cd) -> void:
 
 # ------------------------------------------------------------------ the green hill
 static func _hill(z: Node3D, k: Cd) -> void:
-	# its walk: red gravel between two lines of stones, dipping to let the soup go by
-	for q: Array in [["grav.r", 12.45, 14.75, 0.012], ["cal", 12.27, 12.45, 0.035], ["cal", 14.75, 14.93, 0.035]]:
+	# its walk: grey gravel between two lines of slate, dipping to let the soup go by
+	const F0 := -8.0      # (before the Vizier's front nothing grows: from kerb to wall it is raked)
+	const F1 := 25.0
+	var court: Array = []
+	for j in 34:
+		var w := lerpf(F0, F1, j / 33.0)
+		var row := PackedVector3Array()
+		for i in 5:
+			var x := lerpf(14.90, 18.70, i / 4.0)
+			row.append(Vector3(x, maxf(top(x, w), yw(w)) + 0.020, w))
+		court.append(row)
+	k.sheet("grav", court, false, -1.0)
+	for w: float in [F0, F1]:
+		k.bx("cu.sl", 14.93, yw(w) - 0.1, w - 0.09, 18.5, yw(w) + 0.16, w + 0.09, 0.01, "b")
+	for q: Array in [["grav", 12.45, 14.75, 0.012], ["cu.sl", 12.27, 12.45, 0.035], ["cu.sl", 14.75, 14.93, 0.035]]:
 		var rows: Array = []
 		for j in 134:
 			var w := lerpf(-67.8, 66.0, j / 133.0)
 			var y := yw(w) + float(q[3])
 			rows.append(PackedVector3Array([Vector3(q[1], y, w), Vector3(q[2], y, w)]))
 		k.sheet(str(q[0]), rows, false, -1.0)
-		if str(q[0]) == "cal":
+		if str(q[0]) == "cu.sl":
 			for x: float in [q[1], q[2]]:
 				var side: Array = []
 				for j in 134:
 					var w := lerpf(-67.8, 66.0, j / 133.0)
 					side.append(PackedVector3Array([Vector3(x, yw(w) - 0.10, w), Vector3(x, yw(w) + 0.035, w)]))
-				k.sheet("cal", side, false, 1.0, true)
-	for q: Array in [[9.6, 12.27, GRASS, 1.6], [9.0, 12.27, 48.0, 1.5], [14.93, 18.2, 0.0, 1.6]]:      # and its three side ways: to the bridge, to the stair, to the Vizier's door
-		k.flat("grav.r", Cd.rect2(q[0], float(q[2]) - float(q[3]) * 0.5, q[1], float(q[2]) + float(q[3]) * 0.5), 1.014)
+				k.sheet("cu.sl", side, false, 1.0, true)
+	for q: Array in [[9.6, 12.27, GRASS, 1.6], [9.0, 12.27, 48.0, 1.5]]:      # and its side ways: to the bridge, to the stair
+		k.flat("grav", Cd.rect2(q[0], float(q[2]) - float(q[3]) * 0.5, q[1], float(q[2]) + float(q[3]) * 0.5), 1.014)
 	# seats that look over the edge; lamps
 	for w: float in [-34.0, 10.0, 34.0]:
-		k.put(Garden.bench(k, 1.7, "cal"), Transform3D(Basis(Vector3.UP, -PI * 0.5), Vector3(15.5, yw(w) + 0.01, w)))
+		k.put(Garden.bench(k, 1.7, "cu.sl"), Transform3D(Basis(Vector3.UP, -PI * 0.5), Vector3(15.5, yw(w) + 0.01, w)))
 		z.thing({"id": "chasm.hill.bench", "p": Vector3(15.3, yw(w) + 0.6, w), "kind": "sit", "reach": 1.8})
 	for w: float in [-52.0, -28.0, 14.0, 30.0, 45.0, 60.0]:
 		Garden.lamp(z, Vector3(15.2, yw(w), w), 1.5, "g.amber", "bron", 1.4, 9.0)
@@ -1485,15 +1498,17 @@ static func _hill(z: Node3D, k: Cd) -> void:
 	ns.seed = 3
 	ns.frequency = 0.10
 	Garden.field(z, Rect2(15.1, -60.0, 2.2, 126.0), 0.42, func(x: float, w: float) -> Variant:
-		if absf(w - KITCHEN) < 3.0 or absf(w) < 1.4 or absf(w + 34.0) < 1.3 or absf(w - 10.0) < 1.3 or absf(w - 34.0) < 1.3 or x < 15.4 and g.rng.randf() < 0.5:
+		if w > F0 - 0.3 and w < F1 + 0.3 or absf(w - KITCHEN) < 3.0 or absf(w + 34.0) < 1.3 or absf(w - 34.0) < 1.3 or x < 15.4 and g.rng.randf() < 0.5:
 			return ""
 		var u := ns.get_noise_2d(x * 3.0, w)
-		return ["fireweed", 0.9] if u > 0.22 else (["lupin", 0.95] if u > 0.02 else (["snow", 0.9] if u > -0.20 else "tussock")), top)
+		if x > 16.4:
+			return "sprig"
+		return ["themeda", 0.7] if u > 0.16 else (["fern", 0.7] if u > -0.10 else ["ferng", 0.6]), top)
 	Garden.field(z, Rect2(9.0, -60.0, 3.1, 126.0), 0.55, func(x: float, w: float) -> Variant:
 		if absf(w - KITCHEN) < 3.2 or absf(w - GRASS) < 1.7 or absf(w - 48.0) < 1.6 or w > 47.0 and x < 9.4 or absf(w - 22.6) < 1.5:
 			return ""
 		var u := ns.get_noise_2d(x * 2.0 + 90.0, w)
-		return "fern" if u > 0.10 else ("fireweed" if u > -0.02 else ("mossh" if g.rng.randf() < 0.4 else "")), top)
+		return "fern" if u > 0.10 else (["themeda", 0.8] if u > -0.04 else ("mossh" if g.rng.randf() < 0.4 else "")), top)
 
 
 # ------------------------------------------------------------------ what grows in it
@@ -1501,8 +1516,8 @@ static func _cover(z: Node3D, k: Cd) -> void:
 	var g: RefCounted = z.grow()
 	var rng: RandomNumberGenerator = g.rng
 	# cedars on both brinks, leaning over until they meet
-	for q: Array in [[9.9, -62.0, 0.20, 1.0], [10.6, -52.0, 0.26, 1.15], [9.7, -42.0, 0.18, 0.9], [10.4, -31.0, 0.24, 1.2], [10.8, -10.5, 0.22, 1.0], [9.9, 7.0, 0.27, 1.2], [10.6, 14.5, 0.14, 0.85], [9.9, 27.6, 0.25, 1.15],
-			[10.4, 62.0, 0.10, 1.1], [-15.6, -52.0, -0.20, 0.8], [-15.5, -7.6, -0.24, 0.85], [-15.7, 6.0, -0.17, 0.95], [-15.2, 31.0, -0.23, 0.9], [-15.6, 41.0, -0.18, 1.1], [-15.4, 52.0, -0.22, 1.0], [-11.0, 68.5, 0.0, 1.15], [-14.6, 71.5, 0.0, 0.95],
+	for q: Array in [[9.9, -62.0, 0.20, 1.0], [10.6, -52.0, 0.26, 1.15], [9.7, -42.0, 0.18, 0.9], [10.4, -31.0, 0.24, 1.2], [10.8, -11.5, 0.22, 1.0], [9.9, 27.6, 0.25, 1.15],
+			[10.4, 62.0, 0.10, 1.1], [-15.6, -52.0, -0.20, 0.8], [-15.5, -9.6, -0.24, 0.85], [-15.2, 31.0, -0.23, 0.9], [-15.6, 41.0, -0.18, 1.1], [-15.4, 52.0, -0.22, 1.0], [-11.0, 68.5, 0.0, 1.15], [-14.6, 71.5, 0.0, 0.95],
 			[6.4, 71.0, 0.0, 1.05], [11.4, 72.6, 0.0, 1.2], [-9.0, -64.5, 0.0, 1.0], [2.2, -64.6, 0.05, 1.1]]:
 		var x: float = q[0]
 		var w: float = q[1]

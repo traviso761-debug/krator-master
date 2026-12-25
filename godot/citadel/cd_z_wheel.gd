@@ -207,7 +207,7 @@ static func _saffron(z: Node3D) -> void:
 	for q: Array in [[20.38, -20.38, 3.42]]:
 		k.put(k.column("flute", q[2], 0.13, {"key": "mb.go", "gold": "gilt", "name": "st_state"}), Transform3D(Basis.IDENTITY, Vector3(q[0], 0, q[1])))
 	# the wall of drawers, the table, the world on the floor
-	Sets.shelves(z, r, 2, -5.4, 5.4, 2.4, ["scrolls", "books", "scrolls"], {"d": 0.42, "n": 5, "wood": "cedar"})
+	Sets.shelves(z, r, 2, -5.4, 5.4, 2.4, ["scrolls", "books", "scrolls"], {"d": 0.42, "n": 5, "wood": "wal"})
 	Sets.carpet(z, r, "rg.river", 5.0, 7.2, -1.6, 0.8, 90.0, "rp.sf")
 	Rooms.furnish(z, r, [["xanadu_court_map_table", -1.2, 0.4, 90.0], ["xanadu_war_march_map_table", 2.6, 3.0, 20.0], ["xanadu_court_astrolabe", -4.9, -3.4, 40.0], ["xanadu_court_rehal", -4.4, 3.6, 200.0], ["xanadu_common_scroll_rack", -6.2, -2.4, 90.0],
 		["xanadu_court_armillary", 2.7, -2.7, 0.0], ["xanadu_common_stool", 1.0, 1.4, 0.0], ["xanadu_common_stool", -1.4, -2.1, 30.0], ["xanadu_book_lectern", -5.4, 0.8, 90.0]])
@@ -227,7 +227,7 @@ static func _green(z: Node3D) -> void:
 		"floor": {"key": "serp", "border": [[0.35, "basp"], [0.03, "brass"]]},
 		"bands": [[0.0, 0.2, "basp"], [0.2, 1.5, "jad"], [1.5, 1.56, "gilt.2"], [1.56, 4.9, "ta.dg"], [4.9, 4.94, "gilt.2"], [4.94, 99.0, "ta.#1a2a1c"]],
 		"door": {"h": {"orders": [[0.08, -0.05, "gilt"], [0.24, 0.05, "gn.gr"], [0.06, 0.06, "gilt"]], "rev": "ta.gr"}, "g": {"orders": [[0.08, -0.05, "gilt"], [0.24, 0.05, "gn.gr"], [0.06, 0.06, "gilt"]], "rev": "ta.gr"}},
-		"wall": [], "ceil": {"k": "flat", "key": "goldm"}},      # (old leaf, brown with a century of steam)
+		"wall": [], "ceil": {"k": "flat", "key": "goldk"}},      # (old leaf, brown with a century of steam)
 		{"win": {1: [{"x": -4.5, "y": 0.9, "w": 2.2, "h": 3.9, "head": "persian", "orders": [[0.05, -0.03, "gilt"], [0.18, 0.05, "gn.gr"], [0.05, 0.05, "gilt"]], "rev": "ta.gr", "fill": "gl.tree", "fill_d": 0.4, "pic": true, "lamp": [Color(0.94, 1.0, 0.84), 1.7, 11.0, 0.6]},
 			{"x": 4.5, "y": 0.9, "w": 2.2, "h": 3.9, "head": "persian", "orders": [[0.05, -0.03, "gilt"], [0.18, 0.05, "gn.gr"], [0.05, 0.05, "gilt"]], "rev": "ta.gr", "fill": "gl.river", "fill_d": 0.4, "pic": true, "lamp": [Color(0.94, 1.0, 0.84), 1.7, 11.0, 0.6]}]}})
 	# an arbour indoors: a trellis of cane from the wall's foot over the ceiling, vines grown through it, frosted panes behind

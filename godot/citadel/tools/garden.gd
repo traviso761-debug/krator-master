@@ -1,6 +1,6 @@
 extends SceneTree
 ## a sheet of the citadel's plants, each with a man's height beside it:
-## godot --resolution 1800x1000 -s res://citadel/tools/garden.gd -- <out prefix> <columns> <metres a cell> <key>...
+## godot --resolution 1800x1000 -s res://citadel/tools/garden.gd -- <out prefix> <columns> <metres a cell> <key>[:<size>]...
 const Plants := preload("res://citadel/cd_plants.gd")
 var n := 0
 
@@ -19,7 +19,11 @@ func _make() -> void:
 	var a := OS.get_cmdline_user_args()
 	var cols := int(a[1])
 	var cell := float(a[2])
-	var keys := a.slice(3)
+	var keys := PackedStringArray()
+	var sizes := PackedFloat32Array()
+	for q in a.slice(3):
+		keys.append(q.get_slice(":", 0))
+		sizes.append(float(q.get_slice(":", 1)) if ":" in q else 1.0)
 	var w := Node3D.new()
 	root.add_child(w)
 	var env := WorldEnvironment.new()
@@ -51,7 +55,7 @@ func _make() -> void:
 		if Plants.CARDS.has(keys[i]):
 			P.bed([keys[i]], PackedVector2Array([Vector2(at.x - cell * 0.4, at.z - cell * 0.4), Vector2(at.x + cell * 0.4, at.z - cell * 0.4), Vector2(at.x + cell * 0.4, at.z + cell * 0.4), Vector2(at.x - cell * 0.4, at.z + cell * 0.4)]), 0.0, maxf(0.16, float(Plants.CARDS[keys[i]][4]) * 0.62))
 		else:
-			P.put(keys[i], at)
+			P.put(keys[i], at, INF, sizes[i])
 		var l := Label3D.new()
 		l.text = keys[i]
 		l.pixel_size = cell * 0.0016

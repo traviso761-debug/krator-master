@@ -180,8 +180,9 @@ static func _goods(k: Cd, what: String, x0: float, x1: float, y: float, d: float
 			"books":
 				var t := rng.randf_range(0.035, 0.075)
 				var hh := minf(room * 0.94, rng.randf_range(0.24, 0.34))
-				k.bx(["maho", "vt.cr", "lq.gr", "lq.nv", "vt.pk", "da.go", "terr"][rng.randi() % 7], x, y, d * 0.22, x + t, y + hh, d * 0.86, 0.004, "b")
-				k.bx("gilt", x - 0.001, y + hh * 0.16, d * 0.86, x + t + 0.001, y + hh * 0.20, d * 0.86 + 0.002, 0.0, "bn")
+				k.bx(["wal", "le.#3f2313", "le.#4a1511", "le.#241f1b", "le.#5f4a33", "le.#22302b", "mu.cm"][rng.randi() % 7], x, y, d * 0.22, x + t, y + hh, d * 0.86, 0.004, "b")
+				if rng.randf() < 0.45:
+					k.bx("brass", x - 0.001, y + hh * 0.17, d * 0.86, x + t + 0.001, y + hh * 0.19, d * 0.86 + 0.002, 0.0, "bn")
 				step = t + (0.002 if rng.randf() < 0.93 else 0.12)
 			"scrolls":
 				for q in 3:
@@ -192,7 +193,7 @@ static func _goods(k: Cd, what: String, x0: float, x1: float, y: float, d: float
 				step = 0.092
 			"jars":
 				var hh := minf(room * 0.86, rng.randf_range(0.20, 0.34))
-				var nm := Parts.jar(k, hh, ["gz.tq", "gz.nv", "gz.wh", "terr", "gz.go"][rng.randi() % 5], "gz.nv" if rng.randf() < 0.5 else "terr")
+				var nm := Parts.jar(k, hh, ["gz.#143e46", "gz.#2b2622", "gz.wh", "cu.#6b4330", "gz.#6f7f74"][rng.randi() % 5], "gz.#2b2622" if rng.randf() < 0.5 else "cu.#54402f")
 				step = hh * 0.86 + 0.03
 				if x + step <= x1 + 0.03:
 					k.put(nm, Transform3D(Basis(Vector3.UP, rng.randf() * TAU), Vector3(x + step * 0.5, y, d * 0.5)))
@@ -205,7 +206,7 @@ static func _goods(k: Cd, what: String, x0: float, x1: float, y: float, d: float
 					var R := minf(room * 0.44, 0.16)
 					for q in 3:
 						k.push(Transform3D(Basis(Vector3.RIGHT, PI * 0.5 - 0.22), Vector3(x + R, y + R * 0.99, d * 0.30 + 0.05 * q)))
-						k.lathe(["gilt", "silv", "gz.nv"][q], PackedVector2Array([v2(0.0, 0.0), v2(R * 0.6, 0.004), v2(R, 0.03), v2(R, 0.036), v2(R * 0.6, 0.012), v2(0.0, 0.008)]), 24)
+						k.lathe(["brass", "silv", "gz.#1d2c3c"][q], PackedVector2Array([v2(0.0, 0.0), v2(R * 0.6, 0.004), v2(R, 0.03), v2(R, 0.036), v2(R * 0.6, 0.012), v2(0.0, 0.008)]), 24)
 						k.pop()
 					step = R * 2.0 + 0.04
 				else:
@@ -214,20 +215,21 @@ static func _goods(k: Cd, what: String, x0: float, x1: float, y: float, d: float
 							k.put(Parts.cup(k, "gilt" if q == 0 else "silv", 0.10), Transform3D(Basis.IDENTITY, Vector3(x + 0.05 + 0.10 * q, y, d * (0.24 + 0.24 * q2))))
 					step = 0.22
 			"cloth":
-				var hue: String = ["da.cr", "sk.sf", "da.go", "sk.gr", "da.tq", "sk.bl", "da.vi", "mu.wh", "vt.mg"][rng.randi() % 9]
+				const LINEN := ["mu.wh", "mu.cm", "mu.#c9bfa8", "mu.#a3967e", "mu.wh", "mu.#d8d0bf", "mu.#26304a"]      # (washed, unbleached, and one in seven blue)
+				var hue: String = LINEN[rng.randi() % 7]
 				var c := mini(int(room / 0.075), 4)
 				for q in c:
-					k.bx(["da.cr", "sk.sf", "da.go", "sk.gr", "da.tq", "sk.bl", "da.vi", "mu.wh", "vt.mg"][rng.randi() % 9] if q % 2 == 1 else hue, x + 0.01, y + 0.072 * q, d * 0.14, x + 0.36, y + 0.072 * q + 0.070, d * 0.88, 0.02, "b")
+					k.bx(LINEN[rng.randi() % 7] if q % 2 == 1 else hue, x + 0.01, y + 0.072 * q, d * 0.14, x + 0.36, y + 0.072 * q + 0.070, d * 0.88, 0.02, "b")
 				step = 0.40
 			"tea":
-				k.bx(["terr", "da.gr", "lq.cr"][g % 3], x, y, d * 0.2, x + 0.16, y + minf(room * 0.7, 0.16), d * 0.8, 0.008, "b")
+				k.bx(["cu.#54402f", "da.#39463a", "wal"][g % 3], x, y, d * 0.2, x + 0.16, y + minf(room * 0.7, 0.16), d * 0.8, 0.008, "b")
 				k.bx("mu.cm", x + 0.03, y + 0.03, d * 0.8, x + 0.13, y + 0.12, d * 0.8 + 0.003, 0.0, "bn")
 				step = 0.175
 			"loaves":
 				k.put(Parts.dish(k, "bread", 0.15, "terr"), Transform3D(Basis(Vector3.UP, rng.randf() * TAU), Vector3(x + 0.17, y, d * 0.5)))
 				step = 0.35
 			"lamps":
-				k.put(Parts.stand_lamp(k, 0.20, "gz.go", "brass"), Transform3D(Basis.IDENTITY, Vector3(x + 0.10, y, d * 0.5)))
+				k.put(Parts.stand_lamp(k, 0.20, "gz.#b9a87a", "brass"), Transform3D(Basis.IDENTITY, Vector3(x + 0.10, y, d * 0.5)))
 				step = 0.22
 			_:
 				k.bx("maho", x, y, d * 0.15, x + 0.30, y + minf(room * 0.75, 0.20), d * 0.85, 0.01, "b")

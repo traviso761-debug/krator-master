@@ -81,7 +81,7 @@ static func _court(z: Node3D) -> void:
 	k.flat("cal", Cd.rect2(-3.0, -22.0, 1.0, -14.9), 0.012)
 	k.flat("cal", Cd.rect2(-16.0, -1.8, -3.0, 0.99), 0.012)
 	# four beds with a tree in each and everything under it in flower
-	var beds := [[-10.6, -16.6, 2.4, "cherry", 0.62, ["flag", "coral", "bulb", "fern"]], [10.6, -16.8, 2.4, "maple", 0.66, ["firelily", "saffron", "fern", "iris"]], [-10.6, -6.4, 2.2, "arbutus", 0.6, ["blood", "bloom", "iris", "fern"]], [11.0, -4.6, 2.6, "cherry", 0.6, ["lobelia", "lace", "bulb", "fern"]]]
+	var beds := [[-10.6, -16.6, 2.4, "cherry", 0.62, ["flag", "coral", "bulb", "fern"]], [10.6, -16.8, 2.4, "maple", 0.66, ["firelily", "saffron", "fern", "iris"]], [-10.6, -6.4, 2.2, "arbutus", 0.6, ["blood", "bloom", "iris", "fern"]], [11.0, -4.6, 2.6, "cherry", 0.6, ["lobelia", "eve", "bulb", "fern"]]]
 	for q: Array in beds:
 		var at := v2(q[0], q[1])
 		var R: float = q[2]

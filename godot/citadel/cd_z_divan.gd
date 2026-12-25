@@ -336,7 +336,7 @@ static func _library(z: Node3D) -> void:
 	var well := Cd.rect2(-12.0, 2.6, 13.4, 18.0)
 	var spir := [v2(-10.85, 3.75), v2(12.25, 16.85)]
 	var win := func(x: float, y: float, h: float) -> Dictionary:
-		return {"x": x, "y": y, "w": 1.5, "h": h, "head": "persian", "orders": [[0.05, -0.03, "gilt"], [0.12, 0.04, "plank"]], "rev": "plank", "fill": "gl.frost", "fill_d": 0.55, "lamp": [DAY, 1.5, 10.0, 0.7]}
+		return {"x": x, "y": y, "w": 1.5, "h": h, "head": "persian", "orders": [[0.05, -0.03, "gilt"], [0.12, 0.04, "wal"]], "rev": "wal", "fill": "gl.frost", "fill_d": 0.55, "lamp": [DAY, 1.5, 10.0, 0.7]}
 	var south: Array = []
 	for x: float in [-11.4, -3.8, 3.8, 11.4]:
 		south.append(win.call(x, 0.55, 3.0))
@@ -346,10 +346,10 @@ static func _library(z: Node3D) -> void:
 		west.append(win.call(x, 0.55, 3.0))
 		west.append(win.call(x, GY + 0.9, 2.9))
 	var r := Rooms.dress(z, "divan.library", {
-		"floor": {"key": "plank", "border": [[0.45, "maho"], [0.05, "brass"]]},
-		"bands": [[0.0, 0.2, "maho"], [0.2, 99.0, "plank"]], "wall_h": 10.0,
-		"door": {"o": {"orders": [[0.08, -0.05, "gilt"], [0.22, 0.05, "maho"], [0.05, 0.05, "gilt"]], "rev": "plank"}},
-		"wall": [], "corn": {"steps": ["maho", "plank"], "n": 2, "dx": 0.12, "dy": 0.12, "gold": "gilt"}, "ceil": {"k": "none"}},
+		"floor": {"key": "floorw", "border": [[0.45, "wal"], [0.05, "brass"]]},
+		"bands": [[0.0, 0.2, "maho"], [0.2, 99.0, "wal"]], "wall_h": 10.0,
+		"door": {"o": {"orders": [[0.08, -0.05, "gilt"], [0.22, 0.05, "maho"], [0.05, 0.05, "gilt"]], "rev": "wal"}},
+		"wall": [], "corn": {"steps": ["maho", "wal"], "n": 2, "dx": 0.12, "dy": 0.12, "gold": "gilt"}, "ceil": {"k": "none"}},
 		{"win": {2: south, 3: west}})
 	# the presses: every wall, both floors, between the windows
 	var made: Array = []
@@ -381,7 +381,7 @@ static func _library(z: Node3D) -> void:
 		Sets.seat(z, r, 2, -x - 0.72, -x + 0.72, {"d": 0.55, "h": 0.44, "base": "maho", "bed": "vt.nv", "cushions": ["da.go", "vt.cr"]})
 	# the gallery: a shelf of cedar all round on slender posts that go on to the ceiling
 	var out: PackedVector2Array = r["poly"]
-	k.band("plank", out, well, GY)
+	k.band("wal", out, well, GY)
 	k.band("maho", out, well, GY - 0.24, false)
 	k.sweep("maho", well, PackedVector2Array([v2(0.0, -0.26), v2(0.04, -0.26), v2(0.04, 0.02), v2(0.0, 0.02)]), GY, {"closed": true})
 	k.sweep("gilt", well, PackedVector2Array([v2(0.04, -0.20), v2(0.055, -0.18), v2(0.04, -0.16)]), GY, {"closed": true})
@@ -405,7 +405,7 @@ static func _library(z: Node3D) -> void:
 		var n := 26
 		var a0 := (0.0 if j == 0 else PI) + 0.35
 		# (its last step comes out on the gallery's edge)
-		k.helix("plank", o, 0.07, 0.98, 0.0, a0, TAU / 16.0, GY / n, n, {"thick": 0.045})
+		k.helix("wal", o, 0.07, 0.98, 0.0, a0, TAU / 16.0, GY / n, n, {"thick": 0.045})
 		k.tube("brass", PackedVector3Array([Vector3(o.x, 0, o.y), Vector3(o.x, GY + 1.05, o.y)]), 0.07, 14, true)
 		k.helix_guard(o, 0.96, 0.95, 0.0, a0, TAU / 16.0, GY / n, 1, n - 3, 1)
 	# ceiling: boards and gilt round it, and in the midst of it the Song, one line from end to end, winding in toward the light
@@ -434,7 +434,7 @@ static func _library(z: Node3D) -> void:
 	k.band("ta.nv", Cd.ring(72, R, c), Cd.ring(72, eye, c), 9.996, false)
 	k.lathe_at("gilt", c, PackedVector2Array([v2(eye, 9.98), v2(eye + 0.12, 9.94), v2(eye + 0.16, 9.97), v2(eye + 0.16, 10.0)]), 48)
 	k.push(Transform3D(Basis.IDENTITY, Vector3(c.x, 0, c.y)))
-	k.lathe("pt.wh", PackedVector2Array([v2(eye, 9.98), v2(eye, 12.0)]), 48, 0.0, TAU, true)
+	k.lathe("lime", PackedVector2Array([v2(eye, 9.98), v2(eye, 12.0)]), 48, 0.0, TAU, true)
 	k.pop()
 	# the mirror on the roof, that keeps the sun in the hole
 	k.push(Transform3D(Basis(Vector3.RIGHT, 0.62), Vector3(c.x, 12.6, c.y)))

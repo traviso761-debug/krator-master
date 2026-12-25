@@ -13,14 +13,14 @@ const TILE := 24.0
 ## lp: [preset, how many kinds, least and greatest size, far, how far the last goes]
 const TREES := {
 	"wisteria": ["xa.wisteria", 2, 0.42, 0.58], "parrotia": ["xa.parrotia", 2, 0.50, 0.75], "flame": ["xa.flamecypress", 2, 0.42, 0.62], "lantern": ["xa.lanterntree", 2, 0.40, 0.60],
-	"willow": ["xa.frostwillow", 2, 0.40, 0.58], "prismgum": ["xa.prismgum", 2, 0.42, 0.60], "amethyst": ["xa.amethystgiant", 1, 0.32, 0.46], "pompom": ["xa.pompomspire", 2, 0.42, 0.62],
-	"agate": ["xa.agatetree", 2, 0.42, 0.62], "topiary": ["xa.topiary", 2, 0.36, 0.52], "haze": ["xa.hazeblossom", 2, 0.45, 0.65], "redwood": ["xa.dawnredwood", 1, 0.50, 0.75],
+	"willow": ["xa.frostwillow", 2, 0.40, 0.58, 1.0, 0.66], "prismgum": ["xa.prismgum", 2, 0.42, 0.60], "amethyst": ["xa.amethystgiant", 1, 0.32, 0.46], "pompom": ["xa.pompomspire", 2, 0.42, 0.62],
+	"agate": ["xa.agatetree", 2, 0.42, 0.62], "topiary": ["xa.topiary", 2, 0.36, 0.52], "haze": ["xa.hazeblossom", 2, 0.45, 0.65, 1.0, 0.66], "redwood": ["xa.dawnredwood", 1, 0.50, 0.75],
 	"braid": ["xa.braidcloud", 2, 0.42, 0.60], "cacao": ["xa.cacao", 2, 0.60, 0.85], "arbutus": ["xa.arbutus", 2, 0.45, 0.65], "swirl": ["xa.swirlpine", 1, 0.45, 0.62],
-	"cherry": ["oi.cherry", 2, 0.55, 0.80], "maple": ["oi.maple", 2, 0.50, 0.72], "jade": ["oi.jade_bamboo", 2, 0.45, 0.62], "bell": ["oi.bellpod", 2, 0.45, 0.65],
-	"chalice": ["oi.chalice", 2, 0.45, 0.65], "stupa": ["oi.stupa", 1, 0.45, 0.60], "bodhi": ["oi.bodhi", 1, 0.45, 0.60], "shangri": ["oi.shangri_cherry", 2, 0.45, 0.65],
+	"cherry": ["oi.cherry", 2, 0.55, 0.80, 1.0, 0.60], "maple": ["oi.maple", 2, 0.50, 0.72], "jade": ["oi.jade_bamboo", 2, 0.45, 0.62], "bell": ["oi.bellpod", 2, 0.45, 0.65],
+	"chalice": ["oi.chalice", 2, 0.45, 0.65], "stupa": ["oi.stupa", 1, 0.45, 0.60], "bodhi": ["oi.bodhi", 1, 0.45, 0.60], "shangri": ["oi.shangri_cherry", 2, 0.45, 0.65, 1.0, 0.62],
 	"mossball": ["oi.mossball", 2, 0.45, 0.65], "lattice": ["oi.lattice", 1, 0.45, 0.60], "cloud": ["oi.cloudpad", 2, 0.45, 0.62],
 	"veil": ["rs.th_pink_veil_tree", 2, 0.45, 0.65], "candelabra": ["rs.hj_candelabra_cecropia", 1, 0.45, 0.62], "bliss": ["fb.blisspine", 1, 0.40, 0.55],
-	"cedar": ["oi.cedar", 2, 0.42, 0.66], "cedar.s": ["oi.temple_cedar", 2, 0.40, 0.75], "pagfir": ["oi.pagodafir", 2, 0.45, 0.70], "larch": ["oi.rift_larch", 2, 0.55, 0.85],
+	"cedar": ["oi.cedar", 2, 0.42, 0.66, 1.0, 0.56], "cedar.s": ["oi.temple_cedar", 2, 0.40, 0.75, 1.0, 0.56], "pagfir": ["oi.pagodafir", 2, 0.45, 0.70, 1.0, 0.56], "larch": ["oi.rift_larch", 2, 0.55, 0.85, 1.0, 0.70],
 	"cypress": ["dd.bluffcypress", 2, 0.60, 0.70, 0.40, 0.46],      # (the fifth: how slim it is kept; the sixth: how much of its light it gives back)
 	"spire": ["hl.nwl_blue_spire_cypress", 2, 0.34, 0.40, 0.8],
 	"bush": ["bush", 3, 0.8, 1.2],
@@ -37,11 +37,11 @@ const CARDS := {
 	"fan.r": ["card.fan.rainbow", 3, "tuft", 0.62, 0.66, 3, {"cells": [0, 8, 6]}], "fan.g": ["card.fan.rainbow", 3, "tuft", 0.62, 0.66, 3, {"cells": [1, 5]}], "fan.t": ["card.fan.rainbow", 3, "tuft", 0.66, 0.70, 3, {"cells": [2, 5]}],
 	"fan.b": ["card.fan.rainbow", 3, "tuft", 0.62, 0.66, 3, {"cells": [3, 7]}], "fan.o": ["card.fan.rainbow", 3, "tuft", 0.62, 0.66, 3, {"cells": [4, 6]}], "lace": ["card.fan.lace", 3, "tuft", 0.50, 0.56, 3, {}],
 	"lupin": ["card.flower.bloom.highland", 3, "tuft", 0.62, 0.52, 3, {"cells": [0, 4]}], "penst": ["card.flower.bloom.highland", 3, "tuft", 0.60, 0.52, 3, {"cells": [1, 3]}], "poppy": ["card.flower.bloom.highland", 3, "tuft", 0.42, 0.50, 3, {"cells": [2, 7]}],
-	"daisy": ["card.flower.bloom.highland", 3, "tuft", 0.36, 0.44, 3, {"cells": [5, 6]}], "aster": ["card.flower.bloom.highland", 3, "tuft", 0.40, 0.46, 3, {"cells": [8]}],
+	"daisy": ["card.flower.bloom.highland", 3, "tuft", 0.36, 0.44, 3, {"cells": [5, 6]}], "eve": ["card.flower.bloom.highland", 3, "tuft", 0.40, 0.46, 3, {"cells": [6]}], "salvia": ["card.flower.bloom.highland", 3, "tuft", 0.62, 0.52, 3, {"cells": [4]}], "aster": ["card.flower.bloom.highland", 3, "tuft", 0.40, 0.46, 3, {"cells": [8]}],
 	"stipa": ["card.stipa", 3, "tuft", 0.80, 0.95, 3, {}], "stipa.go": ["card.stipa", 3, "tuft", 0.80, 0.95, 3, {"tint": Vector3(1.10, 0.80, 0.36), "tint2": Vector3(1.20, 0.70, 0.24)}], "themeda": ["card.grass.themeda", 1, "tuft", 1.10, 1.10, 3, {}], "ember": ["card.streamer", 3, "tuft", 0.55, 0.42, 3, {}],
 	"trumpet": ["card.pitcher.trumpet", 3, "tuft", 0.58, 0.50, 3, {}], "coral": ["card.flora.coral", 3, "tuft", 0.42, 0.46, 3, {}], "bulb": ["card.bulbheath", 3, "tuft", 0.46, 0.44, 3, {}],
 	"treelily": ["card.treelily", 3, "tuft", 0.85, 0.80, 3, {}], "flax": ["card.crop.flax", 3, "tuft", 0.55, 0.42, 3, {}], "osmanthus": ["card.osmanthus", 3, "tuft", 0.80, 0.80, 4, {}], "berry": ["card.starberry", 3, "tuft", 0.55, 0.62, 3, {}],
-	"palmfan": ["card.palm.fan", 3, "leaf", 1.7, 1.3, 9, {}], "paddle": ["card.paddle", 3, "leaf", 1.5, 0.72, 9, {}], "snail": ["card.begonia.escargot", 3, "leaf", 0.55, 0.40, 11, {"back": 0.9}], "fern": ["card.fern", 1, "leaf", 0.95, 0.62, 10, {}],
+	"palmfan": ["card.palm.fan", 3, "leaf", 1.7, 1.3, 9, {}], "paddle": ["card.paddle", 3, "leaf", 1.5, 0.72, 9, {}], "snail": ["card.begonia.escargot", 3, "leaf", 0.55, 0.40, 11, {"back": 0.9}], "fern": ["card.fern", 1, "leaf", 0.95, 0.62, 10, {"tint": Vector3(0.46, 0.56, 0.40), "tint2": Vector3(0.62, 0.70, 0.46)}],
 	"iris": ["card.irisfern", 3, "leaf", 0.62, 0.46, 11, {}], "blood": ["card.frond.frill", 3, "leaf", 0.80, 0.42, 11, {"back": 0.8}], "silver": ["card.rosette.crownsilver", 3, "leaf", 0.55, 0.22, 16, {}], "glassfin": ["card.fin.glass", 3, "leaf", 0.75, 0.55, 8, {"back": 0.9}],
 	"petal": ["card.petal.coral", 3, "leaf", 0.42, 0.26, 14, {"back": 0.9}], "crest": ["card.feather.crest", 1, "leaf", 0.85, 0.75, 5, {}], "pleat": ["card.hood.pleat", 3, "leaf", 0.75, 0.62, 8, {}],
 	"trumpetflower": ["card.flower.angeltrumpet", 3, "hang", 0.36, 0.36, 1, {}], "bloom": ["card.flower.bloom", 3, "tuft", 0.22, 0.26, 2, {"up": 0.5}],
@@ -63,7 +63,7 @@ const CARDS := {
 	"lobel": ["card.lobelarch", 3, "tuft", 1.05, 0.90, 3, {}], "peyote": ["card.peyote", 1, "mat", 0.44, 0.44, 1, {"sway": 0.0}], "lure": ["card.lure.flower", 3, "hang", 0.44, 0.40, 1, {}],
 	"orchid": ["card.orchid.dendrobium", 3, "tuft", 0.56, 0.46, 3, {}], "puya": ["card.puya", 3, "tuft", 1.80, 1.30, 3, {"cells": [6, 7, 8]}], "mistcup": ["card.mistcup", 3, "mat", 0.60, 0.60, 2, {}],
 	"seapen": ["card.seapen.feather", 3, "tuft", 0.90, 0.60, 3, {"cells": [0, 1, 2, 7]}], "sunthorn": ["card.sunthorn", 3, "tuft", 1.20, 1.00, 4, {}],
-	"ferng": ["card.fern.green", 3, "leaf", 0.95, 0.52, 11, {}], "mossh": ["card.moss.hanging", 3, "hang", 1.30, 0.95, 2, {}],
+	"ferng": ["card.fern.green", 3, "leaf", 0.95, 0.52, 11, {"tint": Vector3(0.56, 0.66, 0.50), "tint2": Vector3(0.74, 0.82, 0.58)}], "mossh": ["card.moss.hanging", 3, "hang", 1.30, 0.95, 2, {}],
 	# (to eat, and to lie on)
 	"greens": ["card.crop.greens", 3, "tuft", 0.42, 0.46, 3, {}], "melon": ["card.crop.melon", 3, "tuft", 0.40, 0.66, 2, {}], "grain": ["card.crop.grainhead", 3, "tuft", 1.00, 0.70, 3, {}],
 	"beans": ["card.crop.bean", 3, "tuft", 1.90, 0.72, 3, {}], "tea": ["card.crop.tea", 3, "tuft", 0.62, 0.62, 4, {}], "dande": ["card.crop.rosette", 3, "tuft", 0.26, 0.30, 2, {}],
@@ -96,6 +96,14 @@ const CARDS := {
 	"cup.tq": ["card.cupflower", 3, "mat", 0.24, 0.24, 3, {"sway": 0.008, "tint": Vector3(0.05, 0.66, 0.62), "tint2": Vector3(0.12, 0.86, 0.80)}],
 	"cup.pk": ["card.cupflower", 3, "mat", 0.24, 0.24, 3, {"sway": 0.008, "tint": Vector3(1.05, 0.42, 0.55), "tint2": Vector3(1.12, 0.60, 0.72)}],
 	"sprig": ["card.croptree.glossy", 3, "mat", 0.34, 0.34, 1, {"sway": 0.006}], "sprig.n": ["card.croptree.glossy", 3, "mat", 0.36, 0.36, 1, {"sway": 0.006, "tint": Vector3(0.20, 0.27, 0.27), "tint2": Vector3(0.34, 0.44, 0.42)}], "box": ["card.juniper", 1, "mat", 0.32, 0.32, 1, {"sway": 0.005}],
+}
+
+## what the white blossoms are dyed with: the colours flowers have, not a paintbox's
+const DYE := {
+	"cr": [Vector3(0.50, 0.012, 0.022), Vector3(0.72, 0.030, 0.040)], "or": [Vector3(0.70, 0.150, 0.020), Vector3(0.86, 0.250, 0.045)], "sf": [Vector3(0.74, 0.270, 0.020), Vector3(0.88, 0.400, 0.055)],
+	"go": [Vector3(0.78, 0.440, 0.040), Vector3(0.92, 0.610, 0.100)], "gr": [Vector3(0.16, 0.290, 0.050), Vector3(0.26, 0.430, 0.090)], "tq": [Vector3(0.22, 0.360, 0.520), Vector3(0.38, 0.520, 0.680)],
+	"bl": [Vector3(0.050, 0.085, 0.42), Vector3(0.100, 0.160, 0.62)], "vi": [Vector3(0.17, 0.060, 0.36), Vector3(0.32, 0.130, 0.56)], "mg": [Vector3(0.46, 0.030, 0.17), Vector3(0.66, 0.090, 0.30)],
+	"pk": [Vector3(0.78, 0.360, 0.400), Vector3(0.94, 0.560, 0.580)],
 }
 
 static var _species := {}           # key -> {kinds: [[ [mesh, material, casts], ...] a LOD], far: [m...], h, r, s0, s1}
@@ -251,8 +259,11 @@ static func _card_mat(key: String) -> ShaderMaterial:
 	m.set_shader_parameter("back", float(o.get("back", 0.5)))
 	m.set_shader_parameter("up", float(o.get("up", 0.75 if form in ["tuft", "leaf"] else 0.25)))
 	m.set_shader_parameter("sat", float(o.get("sat", 1.0)))
-	m.set_shader_parameter("tint", o.get("tint", Vector3.ONE * 0.92))
-	m.set_shader_parameter("tint2", o.get("tint2", Vector3.ONE * 1.08))
+	var dye: Array = [o.get("tint", Vector3.ONE * 0.92), o.get("tint2", Vector3.ONE * 1.08)]
+	if key.get_slice(".", 0) in ["cup", "boon", "rac"] and DYE.has(key.get_slice(".", 1)) and KFxSwitch.on("cd_sober"):
+		dye = DYE[key.get_slice(".", 1)]
+	m.set_shader_parameter("tint", dye[0])
+	m.set_shader_parameter("tint2", dye[1])
 	var cells: Array = o.get("cells", [])
 	if not cells.is_empty():
 		m.set_shader_parameter("pick", Vector4(cells[0], cells[1 % cells.size()], cells[2 % cells.size()], cells[3 % cells.size()]))

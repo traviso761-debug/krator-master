@@ -16,6 +16,8 @@ uniform float rough_k = 1.0;                 // how deep the stone's own roughne
 uniform float shine = 0.0;                   // polished
 uniform float gain = 0.86;
 uniform float calm = 0.0;                    // how far its beds are rubbed into one another
+uniform float even = 0.80;                   // how far it is one red all through: its beds then differ in how dark they are, no longer in colour
+uniform vec3 mean = vec3(0.205, 0.105, 0.070);
 varying vec3 lp;
 varying vec3 ln;
 
@@ -59,7 +61,8 @@ void fragment() {
 	tx.xy = tx.xy * 0.9 + fx.xy * 0.55;
 	tz.xy = tz.xy * 0.9 + fz.xy * 0.55;
 	vec3 dn = mix(vec3(tz.x, -tz.y, 0.0), vec3(0.0, -tx.y, tx.x), b) * rough_k;
-	a = mix(a, vec3(0.42, 0.24, 0.16), calm);
+	a = mix(a, mean * (0.72 + 0.90 * dot(a, vec3(0.30, 0.60, 0.10))), even);
+	a = mix(a, mean * 1.15, calm);
 	a = pow(a, vec3(1.10, 1.22, 1.30)) * gain * (0.82 + 0.36 * m1) * (0.90 + 0.20 * m3);
 	// what the rain has written down it: black varnish, white where lime has run
 	float st = vn(vec3((lp.x + lp.z) * 1.15, lp.y * 0.10, 3.0)) * 0.65 + 0.35 * vn(vec3((lp.x + lp.z) * 3.7, lp.y * 0.16, 9.0));

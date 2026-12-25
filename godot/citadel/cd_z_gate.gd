@@ -572,7 +572,7 @@ static func _court_side(z: Node3D, k: Cd) -> void:
 	var op := {"s": 5.6, "w": 5.0, "h": 8.0, "head": "persian", "n": 16, "rev": "ta.ox", "deep": 0.62}
 	k.wall2(a, b, v2(0, 40), 0.0, 13.0, [op], [], {"t": 0.6, "solid": true})
 	k.push(Cd.wall_frame(a, b, v2(0, 40), 0.0) * Transform3D(Basis.IDENTITY, Vector3(5.6, 0, 0)))
-	Facade.portal(k, {"hw": 5.6, "h": 12.2, "aw": 5.0, "ah": 8.0, "t": 0.62, "side": 1.0, "foot": 0.9, "cord": 0.10, "solid": false, "rev": "ta.ox", "flank": "bk.net", "line_h": 0.6, "rear": 12.4,
+	Facade.portal(k, {"hw": 5.6, "h": 12.2, "aw": 5.0, "ah": 8.0, "t": 0.62, "side": 1.0, "foot": 0.9, "cord": 0.10, "solid": false, "rev": "", "flank": "bk.net", "line_h": 0.6, "rear": 12.4,
 		"frames": [[0.14, "bk.w", 0.05], [0.12, "bk.t", 0.04], [0.98, "song", 0.02], [0.12, "bk.t", 0.04], [0.14, "bk.w", 0.05]], "ids": [["beware"], ["xanadu"], ["circle"]]})
 	k.pop()
 	z.thing({"id": "gate.sleeper", "p": Vector3(0, 2.2, 15.6), "kind": "look", "reach": 5.0})

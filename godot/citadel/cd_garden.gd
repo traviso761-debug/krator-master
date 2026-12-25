@@ -824,7 +824,8 @@ static func bracket(k: Cd) -> String:
 
 ## little flags on a cord from a to b, in the eight colours by turns
 static func flags(k: Cd, a: Vector3, b: Vector3, sag := 0.8, gap := 0.36) -> void:
-	var keys := ["cr", "sf", "go", "gr", "tq", "bl", "vi", "wh"]
+	# cotton that has been printed with the same line and then rained on, some of it longer than the rest; now and then one that was dyed
+	var keys := ["#c3b69b", "#ab9d82", "#d0c5ae", "#9a8c72", "#bcae92", "#cbbfa6", "#5a231b", "#a89a7e"]
 	var L := a.distance_to(b)
 	var n := maxi(4, roundi(L / gap))
 	var pts := PackedVector3Array()
@@ -833,11 +834,18 @@ static func flags(k: Cd, a: Vector3, b: Vector3, sag := 0.8, gap := 0.36) -> voi
 		pts.append(a.lerp(b, t) - Vector3(0, 4.0 * sag * t * (1.0 - t), 0))
 	k.tube("cu.bk", pts, 0.007, 4)
 	for j in n:
-		var nm := "pflag_" + str(keys[j % 8])
+		var c := (j * 5 + int(L * 10.0)) % 8
+		var nm := "pflag_%d" % c
 		if not k.has_part(nm):
 			var p := k.piece(nm, 90.0)
+			var low := -0.33 + 0.05 * sin(c * 2.3)
 			for s: float in [-1.0, 1.0]:
-				p.face("pt." + str(keys[j % 8]), PackedVector3Array([Vector3(-0.14, 0, 0), Vector3(0.14, 0, 0), Vector3(0.13, -0.17, 0.02), Vector3(0.14, -0.33, 0), Vector3(-0.13, -0.33, 0.03), Vector3(-0.14, -0.17, 0.01)]), Vector3(0, 0, s))
+				p.face("mu." + str(keys[c]), PackedVector3Array([Vector3(-0.14, 0, 0), Vector3(0.14, 0, 0), Vector3(0.13, -0.17, 0.02), Vector3(0.14, low, 0), Vector3(-0.13, low + 0.02, 0.03), Vector3(-0.14, -0.17, 0.01)]), Vector3(0, 0, s))
+				if c != 6:
+					for q in 5:      # (the line)
+						var y := -0.045 - 0.048 * q
+						var w := 0.105 if q < 4 else 0.055
+						p.quad("pt.bk", Vector3(-0.105, y - 0.012, 0.012 + s * 0.004), Vector3(-0.105 + 2.0 * w, y - 0.012, 0.012 + s * 0.004), Vector3(-0.105 + 2.0 * w, y + 0.010, 0.010 + s * 0.004), Vector3(-0.105, y + 0.010, 0.010 + s * 0.004), Vector3(0, 0, s))
 		var m := (pts[j] + pts[j + 1]) * 0.5
 		var d := (pts[j + 1] - pts[j]).normalized()
 		var side := d.cross(Vector3.UP).normalized()

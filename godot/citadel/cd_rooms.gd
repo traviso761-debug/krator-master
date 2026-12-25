@@ -252,7 +252,7 @@ static func _window(z: Node3D, fr: Transform3D, op: Dictionary) -> void:
 	if op.has("lamp"):
 		var q: Array = op["lamp"]
 		var deep := float(op.get("fill_d", float(op.get("deep", 0.4)) * 0.7))
-		z.area(fr * Vector3(op["s"], float(op["y"]) + float(op["h"]) * 0.5, -deep + 0.04), fr.basis.z, float(op["w"]) * 0.9, float(op["h"]) * 0.86, q[0], q[1], q[2], {"role": "day", "spec": 0.6, "fog": q[3] if q.size() > 3 else 0.6})
+		z.area(fr * Vector3(op["s"], float(op["y"]) + float(op["h"]) * 0.5, -deep + 0.04), fr.basis.z, float(op["w"]) * 0.9, float(op["h"]) * 0.86, q[0], q[1], q[2], {"role": "day", "spec": 0.28, "fog": q[3] if q.size() > 3 else 0.6})
 
 
 ## what keeps the sun off a wall's back (cd_zone.gd `sh`): a face that looks outward half a metre behind it, cut where one goes or sees through
