@@ -219,15 +219,19 @@ The source plan's ten forks stand. This build adds:
 9. **The Sunfall's beams.** The law is "no sun-rays". It is kept in every ornament here, but the noon light thrown down by the mirrors shows in
    the air as beams that spread, on the roof above all. That is light in mist and not a sign. If it reads as the sign, the roof's mist can go down
    to nothing and nothing else changes.
-10. **The visitor** (*proposed*, all of it): the Second Secretary of the Ministry of Offices, thirty-one years in service, let in once by a dispensation with a seal on it, who
-   "comes by the way that others go, in the dress that others wear". Every note in the building is this person's: dry, exact, loyal, and less sure on the roof than at the gate. What they carry, what they signed for in all
-   those years, and the sister who was given to the masks as a child and whose number they have come to ask, are inventions of this build.
 
 Ruled since:
 
-11. **The missing Heir, and the Heir who answered petitions** (the owner, 2026-12-25; `LORE.md` 6.19). Two Heirs were born in one week; one vanished at
+10. **The visitor and the sister** (the owner, 2026-12-25: fine): the Second Secretary of the Ministry of Offices, thirty-one years in service, let in once by a
+    dispensation with a seal on it, who "comes by the way that others go, in the dress that others wear"; and the sister who was given to the masks as a child
+    and whose number they have come to ask. Every note in the building is this person's: dry, exact, loyal, and less sure on the roof than at the gate. Both are
+    this building's own story and not in `LORE.md`; so is what they carry, and what they signed for in all those years.
+11. **The missing Heir, and the Heir who answered petitions** (the owner, 2026-12-25, tentatively; `LORE.md` 6.19). Two Heirs were born in one week; one vanished at
     nine, and the other stayed, sleeps behind the panelling of the kept suite, and has answered eleven petitions without holding the office. The Heir whose office
     it was grew erratic and has just withdrawn: the sleeper of the Long Quiet, beside whom the petitions fall. The building says so on the stand behind the
     stone, on the Register's routing slips (what goes to a ministry comes back), in the book of those withdrawn, and on the wall of answers, which thins out
     from left to right. Still *proposed*: the painted figure on the stone, the proxy who has written the Heir's letters for forty years, and the
     twenty-four who went out to look for the child.
+12. **The State is not wholly dysfunctional, and perhaps more so by the century** (the owner, 2026-12-25, tentatively; `LORE.md` 6.19). So a note may show an office
+    that is absurd, slow or wrong, and none may say that nothing works: the piers are sounded every spring, the mirrors trimmed every morning, a ministry grants
+    or refuses. What stops is whatever waits for an Heir.

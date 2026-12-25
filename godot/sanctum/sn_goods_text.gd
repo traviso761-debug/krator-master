@@ -1,5 +1,5 @@
 extends RefCounted
-## THE WORDS AND THE PLACES OF THE THINGS (sn_goods.gd draws them). Who speaks: sn_lore.gd. All of it is *proposed*, none of it is in LORE.md.
+## THE WORDS AND THE PLACES OF THE THINGS (sn_goods.gd draws them). Who speaks: sn_lore.gd. None of it is in LORE.md; what of it is ruled: PLAN.md 6.
 ## ITEMS   n name, kg, cat, mat, stack, say (what the visitor says of it), read (what is written on it: krator/interact/kreading.gd)
 ## HOLDS   by zone, what stands there to be opened: is (case, coffer, casket, press, basket), p (its foot, zone axes), yaw (its front, degrees), with
 ##         [[thing, how many], thing, ...]; a case has "in", a drawer each, from the top. sn_goods.gd has their sizes
@@ -143,7 +143,7 @@ const LIST := [
 	["begun", "form, begun", 0.01, "goods", "paper", 1, "“I ask to be told whether”, and there it stops. Then I suppose they were called, or remembered that they knew."],
 	["brush", "writing brush", 0.02, "goods", "wood", 4, "Goat, set in brass, with a black tip. Somebody has bitten the other end, thoughtfully, for years."],
 	["ink", "ink stick", 0.03, "goods", "stone", 6, "Pine soot and glue, with a gilt line to say how far one may rub it down in a quarter. Nobody I have ever met has stopped at the line."],
-	["stamp", "received stamp", 0.09, "goods", "wood", 1, "“Received.” I designed it, in my seventh year. There was to be a second one, with “Answered” on it. The block was cut. I have it at home."],
+	["stamp", "received stamp", 0.09, "goods", "wood", 1, "“Received.” I designed the set, in my seventh year. “Granted” and “Refused” wear out by spring. “Answered”, for what comes from above, was returned to me, as good as new. I have it at home."],
 	["capsule", "tube carrier", 0.35, "goods", "brass", 2, "Brass ends, felt rings, and a sheet rolled up between. It wants to go up. One feels it tug, if one holds it near a slot."],
 	["fuse", "glass fuse", 0.02, "goods", "glass", 8, "A thread of metal in a little glass. The thread burns through, so that nothing else shall. We had officials like that, once."],
 	["tile", "white tile", 0.22, "goods", "ceramic", 4, "White, with a pale stripe. The Ancients laid them by the hundred thousand, in places where they waited for something to come out of a tunnel. Not one is out of true."],

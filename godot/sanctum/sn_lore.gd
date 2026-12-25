@@ -1,13 +1,14 @@
 extends RefCounted
 ## WHAT IS LOOKED AT AND READ IN THE SANCTUM, and what the visitor makes of it (2026-12-24, the owner's note on the interface). All of it is one
-## voice, and not the building's: the Second Secretary of the Ministry of Offices (*proposed*), thirty-one years in the service, of the favoured
+## voice, and not the building's: the Second Secretary of the Ministry of Offices (the owner: fine), thirty-one years in the service, of the favoured
 ## caste, who has signed for the paper, the tea, the bread, the lamp oil and the masks of this house, knows every number in it and has never been
 ## inside. A remark in the Elders' own letters on a requisition ("Let the one who signs for this see where it goes") has been held to be an
 ## instruction. So: first person, exact, dry, loyal, and by and by not only that. Rules for whoever adds to it:
 ##   what is described is there to be seen; what is told may be hearsay, and then the voice says whose;
 ##   no "you", nothing about keys or games, no word of our own world; numbers agree with sn_plan.gd and the builders;
 ##   what is new to the canon is *proposed* and stays here (PLAN.md 6), but for the missing Heir and the Heir who answered petitions: the owner's since
-##   2026-12-25 (LORE.md 6.19, which goes before anything said here). What LORE.md keeps as the State's secret is only ever brushed against.
+##   2026-12-25 (LORE.md 6.19, which goes before anything said here). What LORE.md keeps as the State's secret is only ever brushed against;
+##   the State works, up to a height: an office may be absurd, slow or wrong, a ministry grants or refuses, and only what waits for an Heir stops.
 ## A note: kind look | read; id; say (the prompt); p, or at: several places; reach; sub; and `text`, or `page`/`pages` with `note` (what is thought of
 ## it) and `hand` (written, not printed). For its outline (tools/outline_boxes.gd, which has them all): r, max, only, seek, box, flat; view: true has none;
 ## lift: [x, y, z], the line is drawn that much before the thing's place (a pane deep in its reveal).
