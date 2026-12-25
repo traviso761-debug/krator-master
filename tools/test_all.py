@@ -25,8 +25,10 @@ build's build-inputs.json (it runs through tools/build.py): a clean tree after a
 checks it with `git status --porcelain`).
 
 The ratcheted steps (tools/ratchet.py) fail on what is new, never on the pile; each baseline is meant to shrink to {}:
-check_assembly, check_source, check_vendor, check_views, check_stale and check_cells (--strict replaces its ratchet at
-the rebuild's close-out). Known entries, on purpose:
+check_assembly, check_source, check_gd_lambdas, check_vendor, check_views, check_stale and check_cells (--strict replaces
+its ratchet at the rebuild's close-out). Known entries, on purpose:
+  - check_gd_lambdas: the crowds of Esper and Battered Port, where everybody has one seed; claude/focused-cerf-fmqf9w
+    (5f6c0609) fixes both. Once that is merged, rerun it with --write-baseline, which empties its baseline;
   - check_views: 40 view names hold a ':' (a name a screenshot cannot take on NTFS); tools/harness.py owns the fix, which
     is to make the file name safe when it writes one (CORE-IMPROVEMENTS.md item 17);
   - check_stale: the pages the biome rebuild's pairs and its close-out rebuild; it records them with --write-baseline, so a
@@ -368,6 +370,9 @@ def steps(nightly, build):
          # tools/check_source.py: trailing // that swallow statements, `|| <number>` option reads, cameraPosition, bare GLSL splices
          # and raw texture2D in hooks (CORE-IMPROVEMENTS.md 17, 14, 8b, 9b); a ratchet
          ('source lints (comments, || numbers, shader text)', [PY, 'tools/check_source.py']),
+         # a lambda has its own copy of a captured local, so what it counts there is lost: 32 people with one seed, a test check
+         # that could not fail (2026-12-24); a ratchet over every .gd file
+         ('GDScript lambdas: a captured local changed inside one (tools/check_gd_lambdas.py)', [PY, 'tools/check_gd_lambdas.py']),
          ('vendored drift only shrinks (item 19)', [PY, 'tools/check_vendor.py', '--quiet']),
          ('stations have views, view names are file-safe (item 10b)', [PY, 'tools/check_views.py']),
          ('page cap and BUDGETS.json (items 3a, 3d)', [PY, 'tools/check_budgets.py']),
