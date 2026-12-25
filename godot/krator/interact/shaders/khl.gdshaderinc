@@ -1,8 +1,11 @@
 // THE OUTLINE OF A THING ONE CAN TOUCH (krator/interact/khighlight.gd): shared by its passes.
 // 1. khl_fill writes where the thing is into the stencil, with the faintest wash of its colour; 2. khl_line draws the same shape again, its skin
-// pushed out by so many PIXELS however far off it is, wherever the stencil does not say that the thing itself is there: once dark and a little
-// wider, so that the line can be read on pale stone too, and once in its colour. All of them ask the depth buffer: what stands behind a wall has no
-// outline. A shader that poses its vertices (a figure's) includes this and calls khl_hull at the end of its own vertex().
+// pushed out by so many PIXELS however far off it is, wherever the stencil does not say that the thing itself is there: once in its colour, and
+// once more dark and a little wider, so that the line can be read on pale stone too. 3. khl_dusk then darkens whatever none of them has marked: the
+// world goes a step darker, and the things stay in their own light. All of them ask the depth buffer: what stands behind a wall has no outline.
+// Each marks a pixel once, however many of its triangles lie over one another there, so that a heap of paper is washed no deeper than a wall.
+// The largest thing goes first with all its passes and the smallest last (khighlight.gd, rank_of): a cup on a table keeps the whole of its line.
+// A shader that poses its vertices (a figure's) includes this and calls khl_hull at the end of its own vertex().
 instance uniform vec4 tint : source_color, instance_index(0) = vec4(1.0);     // a: how far this one has come out
 instance uniform float boost : instance_index(1) = 0.0;                       // 1: the one the key would act on now
 uniform float fade = 1.0;                // 0 .. 1: how far the key is down
@@ -11,6 +14,8 @@ uniform float width = 3.5;               // px at 1080 lines, near by
 uniform float under = 0.0;               // 1: the dark one that lies under the line
 uniform vec2 near_far = vec2(7.0, 48.0); // full strength up to here; at its faintest from there on
 uniform float faint = 0.45;
+uniform float wash = 0.02;               // of its colour, over the thing itself (light, not paint: 0.1 is already a coat of it in a dark room)
+uniform float veil = 0.0;                // how much darker the world is by now: a thing that is only coming out is still half in it
 uniform float lift = 0.012;              // metres toward the eye: a thing's own surface does not hide its outline
 
 float khl_strength(float d) {
@@ -37,4 +42,12 @@ float khl_px(float d, vec2 view) {
 
 vec4 khl_colour(float d) {
 	return vec4(mix(tint.rgb * gain, vec3(0.004) * gain, under), clamp(fade * tint.a * khl_strength(d) * mix(1.0, 0.55, under), 0.0, 1.0));
+}
+
+// over the thing itself
+vec4 khl_over(float d) {
+	vec4 c = khl_colour(d);
+	float w = c.a * wash * (1.0 + 2.0 * boost);
+	float a = 1.0 - (1.0 - veil * (1.0 - clamp(tint.a, 0.0, 1.0))) * (1.0 - w);
+	return vec4(c.rgb * w / max(a, 1e-4), a);
 }

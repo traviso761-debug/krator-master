@@ -15,7 +15,8 @@ extends Node3D
 ## (corners, joined normals and triangles worked out before: cut_ready()); `make`: a Callable(KHighlight, ref) -> Node3D instead, for a shape that
 ## poses itself (a figure). `shapes` may be a Callable that gives them, asked once, when the outline is first drawn. A thing without any gets a
 ## small mark in the air where it is.
-## The world goes a step darker meanwhile (`dusk`), so that a line can be read on marble in the sun as well as in a cellar.
+## The world goes a step darker meanwhile (`dusk`) and the things stay in their own light, so that a line can be read on marble in the sun as well as
+## in a cellar. Two records may not be of one shape (a heap one can look at, and lay something on): give both the same id, and leave one of them out.
 ## The shapes are drawn a second time over what is there (shaders/khl_*.gdshader): no material of the world is touched, nothing is left on when the
 ## key is let go, and while it is not held the whole of this costs nothing. Off for a picture: `KFxSwitch` name "khighlight".
 
@@ -43,6 +44,8 @@ const FAR := 48.0
 const MOST := 90                       # things outlined at once
 const BUDGET_US := 3500                # what one frame may spend on shapes it has not drawn before
 const COARSE := 9000                   # triangles: a shape finer than this keeps its own normals
+const FIRST := 20                      # render priorities from here on, three a rank ...
+const RANKS := 35                      # ... the largest thing before the smaller: what lies on a table is drawn, line and all, after the table
 
 var layers := 1 << 18                  # the render layer the outlines are on (free in a world that has none of its own there)
 var gain := Callable()                 # -> 1 / the camera's exposure
@@ -58,7 +61,7 @@ var _want: Array = []                  # the records of the last look
 var _want_ids := {}
 var _wait := 0.0
 var _frame := 0
-var _mats := {}                        # "family|ref" -> [fill, dark, line]
+var _mats := {}                        # "family|ref|rank" -> [fill, line, dark]
 var _families := {"": [FILL, LINE]}
 var _veil: MeshInstance3D = null       # the dusk
 var _welded := {}                      # mesh -> its joined twin
@@ -129,6 +132,7 @@ func step(dt: float, ctx: Dictionary, asked_for: String) -> void:
 		for m: ShaderMaterial in (_mats[f] as Array):
 			m.set_shader_parameter("fade", key * key * (3.0 - 2.0 * key))
 			m.set_shader_parameter("gain", g)
+			m.set_shader_parameter("veil", dusk * 0.95 * key * key * (3.0 - 2.0 * key))
 	for id: String in _made:
 		var q: Dictionary = _made[id]
 		var on: bool = _want_ids.has(id)
@@ -149,7 +153,7 @@ func step(dt: float, ctx: Dictionary, asked_for: String) -> void:
 	_show_words(ctx)
 
 
-## the world a step darker, over everything that is drawn and under the outlines
+## the world a step darker, all but what is outlined
 func _dim(k: float) -> void:
 	if _veil == null:
 		if k <= 0.0 or dusk <= 0.0:
@@ -158,7 +162,7 @@ func _dim(k: float) -> void:
 		q.size = Vector2(2, 2)
 		var m := ShaderMaterial.new()
 		m.shader = DUSK
-		m.render_priority = 39
+		m.render_priority = FIRST + 3 * RANKS
 		_veil = MeshInstance3D.new()
 		_veil.name = "Dusk"
 		_veil.mesh = q
@@ -229,6 +233,8 @@ func _make(r: Dictionary) -> void:
 	var ref := _ref_for(r["at"])
 	var n: Node3D
 	var live: Array = []
+	var whole := AABB()
+	var rank := rank_of(1.8)
 	if r.get("make") is Callable:
 		n = (r["make"] as Callable).call(self, ref)
 	else:
@@ -237,21 +243,31 @@ func _make(r: Dictionary) -> void:
 		for s: Variant in ((ss as Callable).call() if ss is Callable else ss):
 			if s is Node3D and is_instance_valid(s):
 				for mi: MeshInstance3D in _meshes(s):
-					var g := _ghost(welded(mi.mesh), ref)
+					var g := _ghost(welded(mi.mesh))
+					if mi.is_inside_tree():
+						g.transform = mi.global_transform
 					n.add_child(g)
 					live.append([g, mi])
 			elif s is Array and s[0] is Mesh:
-				var g := _ghost(welded(s[0]), ref)
+				var g := _ghost(welded(s[0]))
 				g.transform = s[1]
 				n.add_child(g)
 			elif s is Dictionary and not (s["i"] as PackedInt32Array).is_empty():
-				var g := _ghost(from_ready(s), ref)
+				var g := _ghost(from_ready(s))
 				g.transform = s["xf"]
 				n.add_child(g)
 		if n.get_child_count() == 0:
-			var g := _ghost(_a_mark(), ref)
+			var g := _ghost(_a_mark())
 			g.position = r["at"]
 			n.add_child(g)
+		for g: MeshInstance3D in n.get_children():
+			var b := g.transform * g.mesh.get_aabb()
+			whole = b if whole.size == Vector3.ZERO else whole.merge(b)
+		rank = rank_of(whole.size.length())
+		while rank < RANKS - 1 and _made.values().any(func(q: Dictionary) -> bool: return int(q["rank"]) == rank and (q["box"] as AABB).intersects(whole)):
+			rank += 1                  # (two of one size that touch: one of them first, or each would run into the other)
+		for g: MeshInstance3D in n.get_children():
+			_dress(g, ref, "", rank)
 	n.name = "O_" + str(r["id"]).validate_node_name()
 	n.visible = false
 	add_child(n)
@@ -259,7 +275,7 @@ func _make(r: Dictionary) -> void:
 	for g: Node in ([n] + n.find_children("*", "GeometryInstance3D", true, false)):
 		if g is GeometryInstance3D:
 			parts.append(g)
-	_made[r["id"]] = {"node": n, "kind": r["kind"], "ref": ref, "at": r["at"], "k": 0.0, "t": _frame, "far": float(r.get("far", FAR)), "live": live, "parts": parts,
+	_made[r["id"]] = {"node": n, "kind": r["kind"], "ref": ref, "rank": rank, "box": whole, "at": r["at"], "k": 0.0, "t": _frame, "far": float(r.get("far", FAR)), "live": live, "parts": parts,
 		"name": r.get("name", ""), "pose": r.get("pose", Callable())}
 	if _made.size() > 400:      # (a long walk through many rooms: the oldest go)
 		var ids := _made.keys()
@@ -290,16 +306,24 @@ static func _meshes(root: Node3D) -> Array:
 	return out
 
 
-func _ghost(m: Mesh, ref: int, fam := "") -> MeshInstance3D:
+func _ghost(m: Mesh) -> MeshInstance3D:
 	var g := MeshInstance3D.new()
 	g.mesh = m
-	dress(g, ref, fam)
 	return g
 
 
-## the outline's own passes on a shape (for `make`): over everything, on its own layer, with no shadow and no light
-func dress(g: GeometryInstance3D, ref: int, fam := "") -> void:
-	var m := _materials(fam, ref)
+## of a thing so many metres across, corner to corner: the largest is 0
+static func rank_of(size: float) -> int:
+	return clampi(int(RANKS * log(60.0 / maxf(size, 0.01)) / log(60.0 / 0.05)), 0, RANKS - 1)
+
+
+## the outline's own passes on a shape (for `make`): over everything, on its own layer, with no shadow and no light. size: metres, corner to corner
+func dress(g: GeometryInstance3D, ref: int, fam := "", size := 1.8) -> void:
+	_dress(g, ref, fam, rank_of(size))
+
+
+func _dress(g: GeometryInstance3D, ref: int, fam: String, rank: int) -> void:
+	var m := _materials(fam, ref, rank)
 	g.material_override = m[0]
 	g.material_overlay = m[1]
 	g.layers = layers
@@ -307,16 +331,16 @@ func dress(g: GeometryInstance3D, ref: int, fam := "") -> void:
 	g.gi_mode = GeometryInstance3D.GI_MODE_DISABLED
 
 
-func _materials(fam: String, ref: int) -> Array:
-	var id := "%s|%d" % [fam, ref]
+func _materials(fam: String, ref: int, rank: int) -> Array:
+	var id := "%s|%d|%d" % [fam, ref, rank]
 	if not _mats.has(id):
 		var sh: Array = _families[fam]
 		var out: Array = []
-		for j in 3:      # the thing itself, the dark line under the line, the line
+		for j in 3:      # the thing itself, the line, the dark one round the line
 			var m := ShaderMaterial.new()
 			m.shader = _numbered(sh[0 if j == 0 else 1], ref)
-			m.render_priority = 40 + j
-			if j == 1:
+			m.render_priority = FIRST + 3 * rank + j
+			if j == 2:
 				m.set_shader_parameter("under", 1.0)
 			out.append(m)
 		(out[1] as ShaderMaterial).next_pass = out[2]

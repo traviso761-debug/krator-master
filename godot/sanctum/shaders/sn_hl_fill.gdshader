@@ -1,11 +1,10 @@
 shader_type spatial;
 render_mode unshaded, fog_disabled, shadows_disabled, cull_disabled, depth_draw_never, depth_test_default, blend_mix, ambient_light_disabled;
-stencil_mode write, compare_always, 77;
+stencil_mode read, write, compare_not_equal, 77;
 // somebody, as krator/interact/shaders/khl_fill.gdshader does a thing: posed as sn_robe.gdshader poses them, or the outline stands beside the one it is of
 #include "res://krator/interact/shaders/khl.gdshaderinc"
 #include "res://sanctum/shaders/sn_pose.gdshaderinc"
 uniform float hem = 0.012;
-uniform float wash = 0.10;
 varying float dist;
 
 void vertex() {
@@ -19,7 +18,7 @@ void vertex() {
 }
 
 void fragment() {
-	vec4 c = khl_colour(dist);
+	vec4 c = khl_over(dist);
 	ALBEDO = c.rgb;
-	ALPHA = c.a * wash * (1.0 + boost);
+	ALPHA = c.a;
 }

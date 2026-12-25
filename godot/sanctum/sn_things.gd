@@ -18,6 +18,7 @@ const VERBS := {"Look": "look", "Lean": "look", "Watch": "look", "Listen": "look
 
 static var keep := false               # (tools/outline_boxes.gd: the raw triangles stay with their zone)
 static var _all := {}
+static var _canon := {}               # zone -> {id: the first id of the same shape}
 
 
 static func boxes(zone: String) -> Dictionary:
@@ -48,9 +49,21 @@ class Cut:
 	var parts: Array = []              # [name, Transform3D]
 
 
-## stuffs that are no part of any thing's shape
+## stuffs that are no part of any thing's shape (a leaf is a picture on a card, and what would be outlined is the card)
 static func _air(key: String) -> bool:
-	return key.begins_with("water") or key.begins_with("mist") or key.begins_with("shaft") or key == "glass"
+	return key.begins_with("water") or key.begins_with("mist") or key.begins_with("shaft") or key == "glass" or key.begins_with("l.")
+
+
+## of several things of a room that are one and the same shape (a heap to look at, and to lay one's own on), the one the others go by
+static func canon(zone: String, id: String) -> String:
+	if not _canon.has(zone):
+		var by := {}
+		var first := {}
+		for q: String in boxes(zone):
+			var s := str(boxes(zone)[q])
+			by[q] = first.get_or_add(s, q)
+		_canon[zone] = by
+	return (_canon[zone] as Dictionary).get(id, id)
 
 
 ## out of the kit's buffers, by a grid of one metre: a corner that lies in no cell a box touches costs one look
@@ -62,9 +75,11 @@ static func cut(z: Node3D) -> void:
 	if by.is_empty():
 		return
 	var cells := {}
-	var bs: Array = []                 # [AABB, Cut]
 	var cuts := {}
+	var bs: Array = []                 # [AABB, Cut]
 	for id: String in by:
+		if canon(str(z.get("id")), id) != id:
+			continue
 		var c := Cut.new()
 		cuts[id] = c
 		for q: Array in by[id]:
@@ -104,6 +119,7 @@ static func cut(z: Node3D) -> void:
 	var puts: Dictionary = k.get("puts")
 	for nm: String in puts:
 		var own := part_box(parts[nm])
+		var leaves: bool = (parts[nm].get("bufs") as Dictionary).keys().any(func(q: String) -> bool: return q.begins_with("l."))
 		for t: Transform3D in puts[nm]:
 			var m := t * own
 			for e in bs.size():            # (a window of a shop, a drawer of a wall of them: what lies in a part is cut out of it)
@@ -115,7 +131,11 @@ static func cut(z: Node3D) -> void:
 			if l == null:
 				continue
 			for e: int in (l as Array):
-				if (bs[e][0] as AABB).encloses(m):      # (of two things in one, a mask and the wall it is taken from, each gets it)
+				if not (bs[e][0] as AABB).encloses(m):      # (of two things in one, a mask and the wall it is taken from, each gets it)
+					continue
+				if leaves:
+					_cut_part(parts[nm], t, bs[e][0], bs[e][1])
+				else:
 					(bs[e][1] as Cut).parts.append([nm, t])
 	z.set("cuts", cuts)
 
@@ -156,6 +176,7 @@ static func part_box(p: RefCounted) -> AABB:
 static func shapes(z: Node3D, id: String) -> Array:
 	var out: Array = []
 	var cuts: Dictionary = z.get("cuts")
+	id = canon(str(z.get("id")), id)
 	if cuts.has(id):
 		var c: Cut = cuts[id]
 		if not c.v.is_empty():

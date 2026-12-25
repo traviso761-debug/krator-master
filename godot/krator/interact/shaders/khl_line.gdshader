@@ -1,6 +1,6 @@
 shader_type spatial;
 render_mode unshaded, fog_disabled, shadows_disabled, cull_disabled, depth_draw_never, depth_test_default, blend_mix, ambient_light_disabled;
-stencil_mode read, compare_not_equal, 77;
+stencil_mode read, write, compare_not_equal, 77;
 #include "res://krator/interact/shaders/khl.gdshaderinc"
 varying float dist;
 

@@ -24,6 +24,7 @@ const BIAS := {"take": -0.10, "store": -0.05, "use": 0.0, "read": 0.10, "talk": 
 const PROSPECT := 0.62                 # a whole prospect is offered to whoever looks at it, give or take this, radians
 const TALK_M := 11.0                   # as far off as people are outlined
 const TAKE_M := 22.0                   # and what can be taken
+const FIRST := ["use", "store", "take", "talk", "read", "look"]
 const VIEW_M := 95.0                   # a whole wall, a mirror of the choir: as far off as one looks at it from
 const LEAVE_M := 2.6                   # from an open drawer it shuts itself
 const SHAPE := ["plate", "mark", "r", "max", "only", "seek", "box", "boxes", "flat", "like", "along"]      # how tools/outline_boxes.gd finds a thing
@@ -268,9 +269,10 @@ static func _gone(u: Dictionary) -> bool:
 	return bool(u.get("off", false)) or (u.has("until") and bool((u["until"] as Callable).call()))
 
 
+## (of two things in one shape, the same: there is one outline for both)
 func hl_id(z: Node3D, u: Dictionary) -> String:
 	if not u.has("hl"):
-		u["hl"] = "%s/%s" % [z.get("id"), Things.id_of(u)]
+		u["hl"] = "%s/%s" % [z.get("id"), Things.canon(str(z.get("id")), Things.id_of(u))]
 	return u["hl"]
 
 
@@ -356,11 +358,14 @@ func _record(z: Node3D, u: Dictionary) -> Dictionary:
 
 
 func _records(z: Node3D) -> Array:
-	var out: Array = []
+	var by := {}                       # an outline's id -> what it is drawn as: what [E] would do now, or else what a hand does before what an eye does
 	for u: Dictionary in (z.get("uses") as Array):
-		if not _gone(u):
-			out.append(_record(z, u))
-	return out
+		if _gone(u):
+			continue
+		var id := hl_id(z, u)
+		if not by.has(id) or is_same(best.get("u"), u) or (not is_same(best.get("u"), by[id]) and FIRST.find(Things.kind_of(u)) < FIRST.find(Things.kind_of(by[id]))):
+			by[id] = u
+	return by.values().map(func(u: Dictionary) -> Dictionary: return _record(z, u))
 
 
 func _things(_c: Dictionary) -> Array:
