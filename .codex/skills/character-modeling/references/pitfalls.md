@@ -319,6 +319,11 @@ area you are about to change.
   and strands aimed with them all go forward and down through the floor; let fall onto it they sagged and trembled. Take
   a strand's bearing from `p`, its own shape: `rest` is bent for the posture that plays. The cloth past a joint is stiff
   on it: joints set closer together do not shorten it. A hand on a lap goes up by the cloth that is laid under it.
+- **Cloth that swings flies up as its wearer sits down**: the coats' tails stood over the heads. One who sits on the
+  ground has them laid from the first moment, by the crowd's step (`_chains_lap`), in the full step too. Let first come
+  to the ground, a hem has to go off sideways at once and went 8 cm through it: on the way down it curls out a quarter
+  round before it is there. A cape or a kilt that is a sheet (`kchar_cape.gd`, `kchar_skirt.gd`) knows no floor and
+  goes through it: nobody who sits so wears one yet.
 - **The trouser squeeze pulls a flap to the legs** (`kc_push`: a legs garment under a loose top), so a back flap laid out
   behind came out as spikes: leave it where it is sat on.
 - **A pauldron (an arc round the arm) on the wrong side of one arm** → a frame chosen from the arm's direction is not
@@ -467,6 +472,18 @@ area you are about to change.
   its toes and looking up; and a tall or a short build is 10 to 15 cm off again. One sat down on a thing goes through
   `fig.sits_on(clip, high, back, room)` (`kchar_sit.gd`), which brings the seat, legs, feet and hands onto what is there.
   Measure the skin against the thing itself (`tests/captive_seat_test.gd`) before believing a clip's name.
+- **One of a crowd who sits on the ground needs its host to say so** (Godot, `KratorSimCrowd`'s pool): `on_ground` true
+  in its entry beside a sitting `idle_clip` (`sit_crosslegged`; in `ual_sit_talk` the legs are then crossed too), and
+  on a slope `ground_up`, the ground's way up there. Without it they sit as on a chair: Skyroost's supper and the
+  nomads' camps hung 36 to 47 cm in the air. The figure's own call is `fig.sit_down(clip, seconds)`. A town's test
+  takes the height as it is drawn, far mesh or not, from `seat_of(entry)` in `tests/character/ground_sit_test.gd`.
+- **A cross-fade takes each joint the short way between two clips**, not the body: between standing and sitting on the
+  ground a foot went 20 cm through it and joints 80 cm in a step. No clip goes down or gets up, so the pose it was in
+  goes over into the clip's (`_go_from`, `_go_over`): hips and feet straight there, the legs bent between, all of it
+  along the way and the turn its node makes meanwhile. Straight in the world, one who turned as it sat had a knee swing
+  round.
+- **Put the next clip on before the node is moved and turned**: what goes over from the old pose starts from where that
+  was. A town turns a walker at once; turned first, one who got up spun a quarter round, sitting, in one step.
 - **A clip's pelvis may be turned 40 degrees from its chest and its knees** (`sit_crosslegged`): what is narrow and hangs
   before or behind (an apron, a cloak) goes with the chest, what goes all round with the pelvis.
 - **What no clip moves (a second pair of arms, a beast's legs) has no pose of the clip's to turn from**: a pass that
