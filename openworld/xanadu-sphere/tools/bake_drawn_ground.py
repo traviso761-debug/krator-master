@@ -24,8 +24,9 @@ sample took the corridor minutes), the 128 m wide layer where no tile is baked, 
 stands at its 9,000 m cap (bake_strip.far_land's rule).
 THE CLIMATE AND THE WET FIELD are the real point's (the X1 wide layer's climate, the tiles' wet field).
 THE WATER: the drawn lakes as rows of boxes (64 m deep, a box a run of wet cells) at their drawn levels, so the region's
-lake_at and its water planes follow the drawn shore; the rivers as streams at their drawn beds. The X1 lagunas and becks are
-left out: at 1:30 a laguna draws a metre across.
+lake_at and its water planes follow the drawn shore; the rivers as streams at their drawn beds, numbered by their ids in the
+scale model (bake_corridor.RIVER_NUMBERS), never by their place in its list. The X1 lagunas and becks are left out: at 1:30 a
+laguna draws a metre across.
 THE TOWNS: each place's drawn point and the drawn ground there (index.json "towns"), so the open scene seats them on it.
 Not yet: the terraces' weight (the region's chunks carry no CUSTOM2), the trails (step 5).
 """
@@ -35,6 +36,7 @@ import os
 import re
 import sys
 import time
+import unicodedata
 import zlib
 
 import numpy as np
@@ -1384,6 +1386,15 @@ def lake_rows(D):
     return rows
 
 
+def river_rows(D):
+    """the index's 'rivers' and the same as its 'streams_lines', in the order of their numbers (bake_corridor.river_numbers): the
+    game cuts the rivers' beds one after another, each on the ground the last one left, so their order is part of the bake"""
+    rv = sorted(zip(BC.river_numbers(D.rivers), D.rivers), key=lambda v: v[0])
+    rivers = [{'id': 'xd.river.%d' % q, 'name': r['name'], 'w': RIVER_W, 'pts': [[p[0], p[1]] for p in r['pts']],
+               'bed': [p[2] for p in r['pts']]} for q, r in rv if len(r['pts']) >= 2]
+    return rivers, [{'id': r['id'], 'name': r['name'], 'w': RIVER_W, 'km2': 1000.0, 'river': True, 'pts': r['pts']} for r in rivers]
+
+
 TRAIL_CLEAR = 44.0      # drawn metres from a river's line: past the channel's re-cut (RIVER_HALF + a cell) by the bench's half-width
 TRAIL_CROSS = 24.0      # drawn metres of trail either side of a crossing's middle, where it goes over from one bank to the other
 TRAIL_END = 60.0        # drawn metres at each end held where the corridor put them (the towns stand by their rivers)
@@ -2217,8 +2228,7 @@ def bake(k):
     print('  the wide layer %d x %d (%.0f s)' % (len(sw), len(tw), time.time() - t_start), flush=True)
     # the water and the towns
     lakes = lake_rows(D)
-    lines = [{'id': 'xd.river.%d' % q, 'name': r['name'], 'w': RIVER_W, 'km2': 1000.0, 'river': True,
-              'pts': [[p[0], p[1]] for p in r['pts']]} for q, r in enumerate(D.rivers) if len(r['pts']) >= 2]
+    rivers, lines = river_rows(D)
     T = BC.towns()
     towns = {}
     seats = getattr(D, 'seats', None) or dict(drawn_towns(W))
@@ -2242,8 +2252,7 @@ def bake(k):
              'trails': trails,
              'wide': wide, 'litho_palette': XG.PALETTE, 'layers': XG.ST.LAYERS, 'seed': XG.SEED,
              'lakes': lakes, 'streams_lines': lines,
-             'rivers': [{'id': 'xd.river.%d' % q, 'name': r['name'], 'w': RIVER_W, 'pts': [[p[0], p[1]] for p in r['pts']],
-                         'bed': [p[2] for p in r['pts']]} for q, r in enumerate(D.rivers) if len(r['pts']) >= 2], 'streams': {'km2': XG.GB.STREAM_KM2}, 'sites': [],
+             'rivers': rivers, 'streams': {'km2': XG.GB.STREAM_KM2}, 'sites': [],
              'towns': towns,
              'abora': getattr(D, 'abora', None),
              'seats': {'gap': SEAT_GAP, 'isle': list(SEAT_ISLE), 'fixed': list(SEAT_FIXED),
@@ -2265,6 +2274,41 @@ def tile_h(i, j):
         return None
     q = np.frombuffer(zlib.decompress(open(p, 'rb').read()), '<u2').reshape(1001, 1001)
     return q.astype(np.float64) / 65535.0 * (XG.H_HI - XG.H_LO) + XG.H_LO
+
+
+def _plain(name):
+    """a name without its diacritics: an X1 box baked before the model's names were typed (2026-12-05) spells some with others"""
+    return ''.join(c for c in unicodedata.normalize('NFD', name) if not unicodedata.combining(c)).casefold()
+
+
+def misnumbered(rivers):
+    """the numbers the game goes by (bake_corridor.RIVER_NUMBERS) that are not their own river among an index's RIVERS, by name"""
+    at = {r['id']: r['name'] for r in rivers}
+    got = [(q, name, at.get('xd.river.%d' % q, 'not in the bake')) for q, _m, name in BC.RIVER_NUMBERS]
+    return ['%d %s: %s' % g for g in got if _plain(g[2]) != _plain(g[1])]
+
+
+def check_river_numbers(ok, idx):
+    """5b. each number the game goes by is its own river in the bake, by name, among the rivers and among their lines; and the
+    numbers go by the model's ids, not its list's order: the list shuffled, the index's rivers come out the same. The negative,
+    the shuffled list numbered by place (the rule until 2026-12-25)"""
+    bad = list(dict.fromkeys(misnumbered(idx['rivers']) + misnumbered(idx['streams_lines'])))
+    ok('each river the game goes by is at its number, by name', not bad,
+       '(%d rivers%s)' % (len(BC.RIVER_NUMBERS), '; wrong: ' + ', '.join(bad[:6]) if bad else ''))
+    M = json.load(open(os.path.join(ROOT, 'tools', 'scale-model', 'model', 'data', 'rivers.json'), encoding='utf-8'))
+
+    class _M:
+        rivers = [{'name': r['name'], 'model_id': r['id'], 'pts': [[float(q), 0.0, 0.0]] * 2} for q, r in enumerate(M)]
+
+    class _S:
+        rivers = [_M.rivers[q] for q in np.random.default_rng(5).permutation(len(M))]
+    rows = river_rows(_S)
+    bad = misnumbered(rows[0])
+    ok("the numbers go by the model's ids: its list shuffled, the index's rivers come out the same", not bad and rows == river_rows(_M),
+       '(%d rivers%s)' % (len(M), '; wrong: ' + ', '.join(bad[:6]) if bad else ''))
+    neg = misnumbered([dict(r, id='xd.river.%d' % q) for q, r in enumerate(_S.rivers)])
+    ok('negative: the shuffled list numbered by place fails it (the check catches it)', len(neg) > 0,
+       '(%d of %d wrong)' % (len(neg), len(BC.RIVER_NUMBERS)))
 
 
 def check():
@@ -2384,6 +2428,8 @@ def check():
     ok('the drawn rivers\' beds never rise downstream', len(idx['rivers']) > 0 and worst_r <= 0.05,
        '(%d rivers, worst rise %.3f m)' % (len(idx['rivers']), worst_r))
     ok('negative: a river walked upstream rises (the check catches it)', worst_neg > 1.0, '(%.1f m)' % worst_neg)
+    # 5b. the rivers' numbers (its docstring)
+    check_river_numbers(ok, idx)
     # 7. Mount Abora an extinct caldera cone (the owner, 2026-12-07; until then the summit stood as the strip's adopted lens
     # drew it, 1,139 m): round the bake's crater centre, on the tiles, the rim (each of 72 bearings' highest ground out to
     # 1.6 radii) closed, its lowest notch 100 m over the crater's floor (the lowest ground within 0.4 radii), its mean still
