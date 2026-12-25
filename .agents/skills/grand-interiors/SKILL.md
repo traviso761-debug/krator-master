@@ -5,7 +5,7 @@ description: Method, tools, light recipes and pitfall list for building a large 
 
 # Grand interiors
 
-How `godot/sanctum.tscn` (Fulcrum's arcology: 15 zones, 50 rooms, 465 residents, 101 things to do, one walk from the road to the roof) was made, so
+How `godot/sanctum.tscn` (Fulcrum's arcology: 15 zones, 52 rooms, 467 residents, 328 things to use, read, look at, open or take, one walk from the road to the roof) was made, so
 that the next arcology, monastery or palace starts where it ended. The Sanctum's own facts are in `godot/sanctum/NOTES.md` and its
 plan in `godot/sanctum/PLAN.md`; read those two for a worked example, and these when you need them:
 
@@ -32,10 +32,16 @@ Each step has a gate. Do not start the next one with the gate open: every fault 
 | 5 | **The residents' plan as data** (`sn_sim_plan.gd`): walk graph, places, seats, stores, homes; people drawn by `KMover` from the first day | the shared town audit passes |
 | 6 | **The other zones**, two to six views of each while the next is written | each has its hero frame and nothing broken behind it |
 | 7 | **Flood the floors** (`krator/walk_audit.gd`) as soon as two zones join, then drive a visitor along the whole way with real keys and a real body | reach: 0 faults, every prompt within reach, every part beside its own rooms. Walk: unbroken, once, after every safety fix |
-| 7b | **What no eye can check**, after every round of building, a minute or two each (pitfalls.md says how to read them): **look round from everywhere one can stand** (`tests/sanctum_walk_test.gd --part=look`, on `krator/look_audit.gd`: holes, backs of faces, drawn things one walks through); faces in **one plane** (`sanctum/tools/coplanar.py`, room by room and then with `--doors` every two rooms that are seen together); things **inside out** (`inside_out.py`: the volume a piece encloses); scans **drawn out** (`stretched.py`). Then the reach test again, whatever was moved or given a body | nothing of two stuffs over 0.1 m2 in one plane; no hole, no back and nothing hollow from anywhere one can stand; a cure is checked by the same tool that found the fault: every round of cures here made a new one |
+| 7b | **What no eye can check**, after every round of building, a minute or two each (pitfalls.md says how to read them): **look round from everywhere one can stand** (`tests/sanctum_walk_test.gd --part=look`, on `krator/look_audit.gd`: holes, backs of faces, drawn things one walks through); **ask each lamp without a shadow whose room it lights** (`--part=lamps`: it shines through every wall in its reach); **ask each area lamp what gets through its shadow** (`sanctum/tools/folded.py`: the engine folds it); faces in **one plane** (`sanctum/tools/coplanar.py`, room by room and then with `--doors` every two rooms that are seen together); things **inside out** (`inside_out.py`: the volume a piece encloses); scans **drawn out** (`stretched.py`). Then the reach test again, whatever was moved or given a body | nothing of two stuffs over 0.1 m2 in one plane; no hole, no back and nothing hollow from anywhere one can stand; a cure is checked by the same tool that found the fault: every round of cures here made a new one |
 | 8 | **The building draws itself**: plans and sections by the scene's own camera, kilometres off, at a cut (`tools/draw_plan.py`) | an architect could read the sheets |
 | 9 | **A fresh agent's critique** of 50 to 70 views and the sheets, with the brief of critique.md. Give it the idea and the laws, not your own list of faults | a ranked list you did not write |
 | 10 | **Second draft**: fix by rank; layout before light, light before dressing; shoot the same views again. It cost as much as the first draft and is worth more | each finding fixed, or answered with a reason |
+| 11 | **A second fresh critic**, who hears nothing of the first (critique.md 3b), and one round of cures | steps 7 and 7b once more, all of it: small cures all over a building break more than a new wing does |
+| 12 | **The last look is for signs** (critique.md 3c): the whole set in sheets of four, and one question, what a stranger would take each thing for | no cross, letter, emblem or crucifix that nobody meant: two critics passed seven of them here |
+
+Between 10 and 11, or as soon as the rooms stand still: **what a hand can do, and what is said**. One list (`z.use`) for the key, the outlines of Alt and Ctrl, the
+notes, chests and loose things; a shape for each (building-a-zone.md, "What a hand can do"); the words by one person who lives there (stories.md, "What is said about a thing").
+Gate: `--part=things` is green, somebody has looked through the contact sheets of the outlines, and all the notes have been read in a row.
 
 Commit and push at the end of steps 4, 6, 7 and 10 at least. A cloud container can vanish.
 
@@ -68,7 +74,9 @@ Commit and push at the end of steps 4, 6, 7 and 10 at least. A cloud container c
 
 ## What makes it a place to play
 
-- Something to do every 20 to 40 m, each with a verb of its own (push, ring, pour, wear, bow, ride, turn). Reading is not a verb.
+- Something to do every 20 to 40 m, each with a verb of its own (push, ring, pour, wear, bow, ride, turn). Reading is not a verb: it comes on top, as what one is told when
+  one stops for a thing, and it is somebody who tells it (stories.md).
+- Alt shows what can be done here, Ctrl what holds things and what can be taken, and neither shows anything the key does not then do.
 - A closed door opens from both sides, or says why not. A one-way door is a story and needs a second way out.
 - What must not be entered is made interesting instead: people climbed the undercroft's kerb, so it got steps and a boat.
 - The first room teaches the building's manners (here: bow) and a late one rewards them.
@@ -86,13 +94,16 @@ Commit and push at the end of steps 4, 6, 7 and 10 at least. A cloud container c
 | A zone: its layer, lamps, bakes, probes, doors, movers, prompts | `sanctum/sn_zone.gd`, `sanctum/sn_light.gd` (the bake and its cache) |
 | Materials by key, over the library | `sanctum/sn_mats.gd`, `sanctum/shaders/` |
 | The host: walking, zones shown and hidden, air, figures, prompts, batch shots, cuts | `sanctum.gd` on `xanadu/xa_scene_base.gd` |
+| E, Alt, Ctrl, a page, a caption, a bag, chests | `krator/interact/` (`README.md` there: `KInteract`, `khighlight.gd`, `kreading.gd`), `krator/items/kbag.gd`, `KratorFurnitureCompartments`; joined for one house in `sanctum/sn_touch.gd`. Shapes out of a room's one mesh: `sanctum/sn_things.gd` with `tools/outline_boxes.gd`, `outline_sheet.py` |
 | People | `sn_sim_layer.gd` (the town modules, `KMover`), `sn_folk.gd` (the near crowd), `KratorSimCrowd` where the character pieces are installed |
 | Sound without recordings | `sanctum/sn_audio.gd` |
-| Tests | `krator/walk_audit.gd` (where one can stand), `krator/look_audit.gd` (what one sees and walks into from there), `tests/sanctum_walk_test.gd` (reach, walk, look), `tests/sanctum_sim_test.gd`, `tests/sim/town_audit.gd` |
-| The same views after every round | `sanctum/views.json`, `sanctum/tools/views.py`; `beside.py` lays each beside the one that was approved |
+| Tests | `krator/walk_audit.gd` (where one can stand), `krator/look_audit.gd` (what one sees and walks into from there, and what is drawn that nobody can see), `tests/sanctum_walk_test.gd` (names, reach, look, lamps, unseen, walk), `tests/sanctum_sim_test.gd`, `tests/sim/town_audit.gd` |
+| The same views after every round | `sanctum/views.json`, `sanctum/tools/views.py`; `beside.py` lays each beside the one that was approved. **And a view from every prompt**: the walk test writes them (`--part=reach --prompts=<folder>`; critique.md, "The views") |
 | Drawings | `sanctum/tools/dump_plan.gd`, `draw_plan.py` |
 | What a view costs, and when it has come to rest | `sanctum/tools/shadow_cost.gd` (draw calls for the picture and for the shadows, the lamps drawn anew in every frame and what moves in their reach: run it once per zone, no picture shows this), `settle.gd` (a patch of a view, frame by frame, after one has come from elsewhere) |
-| Finding what is wrong with a picture | `sanctum/tools/`: `pixel.py` (what is behind this pixel: ask first), `near.py` (what stands at this place), then `culprit.gd` (which lamp or effect makes the mark); `dump_tris.gd` with `coplanar.py`, `plane.py`, `inside_out.py`, `stretched.py`; `flood_map.gd` (one place, drawn by its floor); `find_holes.gd` with `holes.py`, `who.py` (the look test's finds as pictures) |
+| Shaping one thing | `sanctum/tools/see_part.gd`: a statue, a curtain, a tree on a turntable, half a minute a try |
+| What a view costs a real card | `sanctum/tools/frame_time.gd` (a table in milliseconds; needs a GPU) |
+| Finding what is wrong with a picture | `sanctum/tools/`: `pixel.py` (what is behind this pixel: ask first), `near.py` (what stands at this place), then `culprit.gd` (which lamp or effect makes the mark), `moods.gd` (a room in several lights, in one load); `dump_tris.gd` with `coplanar.py`, `plane.py`, `inside_out.py`, `stretched.py`, `folded.py` (the first four want the faces as they were laid: dump with `--fx-off=sn_folds`; the last one wants them as they are drawn); `flood_map.gd` (one place, drawn by its floor); `find_holes.gd` with `holes.py`, `who.py` (the look test's finds as pictures) |
 
 These still live in the Sanctum's folder because it is their only user. **The second building to use them moves them** to
 `godot/krator/interior/` (a rename of the `preload` paths, then the three tests), so that there is never a fork.
@@ -104,7 +115,10 @@ These still live in the Sanctum's folder because it is their only user. **The se
 - Compute camera positions from the plan. A guessed camera stands in a wall one time in four.
 - Compile-check a shared script before a queued render reads it (`--check-only`).
 - **Know what a job weighs before starting a second.** On 16 GB two jobs of two large zones each go beside one another; one of three or more goes alone,
-  or the system kills the younger (a headless test beside either is fine).
+  or the system kills the younger (a headless test beside either is fine). A queue that looks at the memory free just now does not do it, for the other job may still be loading:
+  write down what each takes at its largest, and start one only when the sum fits. Read the largest from the kernel (`VmHWM` in `/proc/<pid>/status`, every few seconds
+  while it runs), not from a glance at it; and read the limit as well: in a container it can be lower than the machine's memory (`memory.limit_in_bytes` or `memory.max` of
+  one's own cgroup; here 13.7 of 16 GB), and the job that dies for it says only 137.
 - Look at every picture, and say what is wrong with it before what is right.
 - **A test room for whatever is seen from one metre** (`--try=<zone>=<script>`: a script of rows and lamps in another zone's place): every robe in every
   pose, every statue in every metal, old beside new. One such picture settled what five rounds in the room had not.

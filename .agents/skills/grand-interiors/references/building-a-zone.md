@@ -87,6 +87,25 @@ every other thing on that strip out of the 3 to 5 mm where a threshold lies.
 
 The host gives `toast(title, text)`, `sound(name, at, loudness)`, `set_flag` / `has` / `flag` (a story's memory), `bow()`, `ride(...)`.
 
+## What a hand can do
+
+`z.use(p, prompt, callable, o)` is the one list. The key takes what one looks straight at, or else the nearest of it that one faces, Alt outlines all of it, Ctrl what holds things and what can be taken, the tests stand at each. Its options:
+
+| Option | For |
+|---|---|
+| `sub`, `reach` (3.2 m), `until` | the second line; how near; a Callable that is true once the thing is done with |
+| `kind` | `use`, `read`, `look`, `talk`, `store`, `take`; otherwise from the prompt's first word. It gives the colour, and whether Ctrl shows it |
+| `id`, `name` | what the shapes and the tests call it; what is said while Alt is held |
+| `shapes` | nodes to outline, for whatever has a node of its own (a chest, a cup, a lever) |
+| `toward`, `view`, `wide` | a prospect: offered only to whoever looks at it; not a thing that has a shape near by; not visible from any one spot |
+
+What has no `shapes` gets them from `things.json`: run `tools/outline_boxes.gd --of=<zones> --dump=<folder>` after the room has changed, then `tools/outline_sheet.py`, and look. Notes stand in one table by room (`sn_lore.gd`),
+chests and what lies about in another (`sn_goods_text.gd`): the builders know nothing of them, and a room can be furnished with words after it is finished. **What a visitor may take is put there for that**; what belongs to the residents is
+looked into and stays (`"sealed"`), or the sim's ledger no longer adds up.
+
+A new building does not write any of this again. It extends `sanctum/sn_touch.gd` by a few lines and brings its own words, things and file of shapes: `godot/krator/interact/README.md`, "A building with tables of its own";
+`godot/tests/touch_host_test.gd` is the smallest one there is.
+
 ## People
 
 Give each zone its places in the residents' plan before it is dressed: nodes, links, spots with a yaw, seats. Then:
@@ -105,6 +124,8 @@ two zones stand; they cost half a minute each, and the critic's best findings ca
   section). The lamps stay as they are, only the exposure rises: 1 to 1.5 for a lit room, 3 to 6 for a black floor. The walls come out black by themselves, because their
   faces are one-sided.
 - **The plan's data lies over what was built as a hairline.** Dark rooms can be read, and where the two differ one of them is wrong.
+- **Light is part of the drawing**, a little more than one sees of it: window shafts and the shaft down the well 1.5 times as strong, a single ray that the rooms are laid out on 2.5 times. (At six and ten times
+  a hall fills with milk, and the ray is a white pipe.)
 - `"x"`: the section stands beside the axis wherever a figure stands on it. Cut through its middle a statue shows its hollow inside, eyeballs and all.
 - `"then"`: a bright hall and the dark rooms behind it are drawn twice and joined in the wall between them.
 - The camera stands kilometres off and is not a parallel one (pitfalls.md, "Working": the engine mirrors the bounced light under it). Draw each zone alone, without its neighbours.

@@ -26,7 +26,7 @@ const RC := -39.4
 const RW := 6.0                    # half its width
 const RH := 14.0
 
-const KEYS := ["ash", "ashd", "blk", "bas", "brz", "brzb", "verd", "cal", "cel", "gilt", "brass", "obs", "musl", "neph", "rug", "f.black", "g.dim", "g.lamp", "mask", "iron", "hd.b", "hd.w", "hd.c", "hd.k", "brzd", "g.day", "velv", "neph", "g.white"]
+const KEYS := ["ash", "ashd", "blk", "bas", "brz", "brzb", "verd", "cal", "cel", "gilt", "brass", "gilt.t", "obs", "musl", "neph", "rug", "f.black", "g.dim", "g.lamp", "mask", "iron", "hd.b", "hd.w", "hd.c", "hd.k", "brzd", "g.day", "velv", "neph", "g.white"]
 
 
 static func materials(mats: Object) -> void:
@@ -99,7 +99,8 @@ static func build(z: Node3D) -> void:
 			if tall:
 				var kinds := [["censor", "brzd"], ["proxy", "hd.w"], ["steward", "hd.k"], ["quiet", "hd.b"]]
 				var q: Array = kinds[(TALL.find(i) + (2 if s > 0.0 else 0)) % 4]
-				k.put(Parts.statue(k, q[0], "stand", q[1]), t * Transform3D(Basis.from_scale(Vector3.ONE * 2.55), Vector3(0, 1.30, -0.62)))
+				# (cut in full: for two drafts these were the figures the crowd has at forty metres, a cone with five pleats, made four and a half metres high)
+				k.put(Parts.statue(k, q[0], "stand", q[1], 0, 1), t * Transform3D(Basis.from_scale(Vector3.ONE * 2.55), Vector3(0, 1.30, -0.62)))
 				k.put(_arm(k, "g.niche", 1.5), t * Transform3D(Basis.IDENTITY, Vector3(0, 7.55, 0)))
 				continue
 			for row in 2:
@@ -153,6 +154,7 @@ static func _bay(k: Kit, tall: bool) -> String:
 	p.wall("ash", Vector2(-1.5, 0), Vector2(1.5, 0), 1.1, 0.0, 8.4, ops, {"at": Vector2(0, 5), "orders": 2, "od": 0.11, "os": 0.09, "revkey": "ash", "sillkey": "blk", "solid": false})
 	p.bx("blk", -1.5, 0.0, 0.0, 1.5, 0.42, 0.10, 0.012, "bnew")
 	p.bx("blk", -1.5, 0.42, 0.0, 1.5, 0.50, 0.05, 0.0, "bnew")
+	p.bx("gilt.t", -1.5, 0.408, 0.05, 1.5, 0.434, 0.106, 0.0, "bnew")
 	# whose it is: a plate no longer than a forearm
 	for y: float in ([0.72] if tall else [0.80, 5.08]):
 		p.bx("brass", -0.42, y - 0.065, 0.0, 0.42, y + 0.065, 0.014, 0.004, "n")
@@ -168,6 +170,7 @@ static func _uncut(k: Kit) -> String:
 	p.wall("ash", Vector2(-1.5, 0), Vector2(1.5, 0), 0.3, 0.0, 8.4, [], {"at": Vector2(0, 5), "solid": false})
 	p.bx("blk", -1.5, 0.0, 0.0, 1.5, 0.42, 0.10, 0.012, "bnew")
 	p.bx("blk", -1.5, 0.42, 0.0, 1.5, 0.50, 0.05, 0.0, "bnew")
+	p.bx("gilt.t", -1.5, 0.408, 0.05, 1.5, 0.434, 0.106, 0.0, "bnew")
 	for op: Dictionary in [{"w": 1.62, "y": 1.05, "h": 3.05, "head": "step", "n": 4, "rise": 0.72}, {"w": 1.22, "y": 5.35, "h": 2.35, "head": "step", "n": 3, "rise": 0.5}]:
 		var rows := Kit._op_rows(op, 0.0)
 		for q in rows.size():
@@ -197,6 +200,7 @@ static func _over(p: Kit, string: bool, h := 1.5) -> void:
 ## the pier between two bays and the rib it carries across the corbels
 static func _pier_at(p: Kit, x: float) -> void:
 	p.bx("blk", x - 0.30, 0.0, 0.0, x + 0.30, 0.426, 0.42, 0.012, "bn")
+	p.bx("gilt.t", x - 0.305, 0.412, 0.0, x + 0.305, 0.440, 0.425, 0.0, "bnt")      # (without a line along it the foot of either wall was one black with the floor)
 	p.bx("ash", x - 0.24, 0.42, 0.0, x + 0.24, 8.40, 0.30, 0.02, "bnt")
 	p.bx("ash", x - 0.14, 0.42, 0.30, x + 0.14, 8.40, 0.38, 0.012, "bnt")
 	p.bx("brass", x - 0.012, 0.9, 0.38, x + 0.012, 7.7, 0.388, 0.0, "tbn")
@@ -307,7 +311,7 @@ static func _round(k: Kit, z: Node3D) -> void:
 			k.pop()
 	z.call("figure", "res://data/statues/eternian/et_statue_orans_gold.glb", Vector3(c.x, 1.15, c.y), PI, 4.5, {"solid": false, "body": "hd.b", "foot": "blk"})
 	z.call("use", Vector3(0, 1.2, RC + 1.9), "Look up", func(_c: Dictionary) -> bool:
-		host.call("toast", "She has her back to you", "Everybody meets her that way. She went first, before there was a gallery, and it was built up to her from behind.", 9.0)
+		host.call("toast", "She has her back turned", "Everybody meets her that way. She went first, before there was a gallery, and it was built up to her from behind.", 9.0)
 		return true, {"sub": "One has to go round her", "reach": 2.8})
 
 
@@ -336,11 +340,11 @@ static func _fresh(k: Kit, z: Node3D) -> void:
 		k.bx("musl", -0.24 + 0.012 * q, 1.22 + 0.035 * q, -0.66, 0.24 - 0.01 * q, 1.253 + 0.035 * q, -0.34, 0.012, "b")
 	k.pop()
 	z.call("use", Vector3(3.6, 1.0, zz), "Read the plate", func(_c: Dictionary) -> bool:
-		host.call("toast", "It has already been cut", "The plate is new, and the letters in it are sharp. It is a number and not a name. You know the number: it is on the paper in your sleeve.", 10.0)
+		host.call("toast", "It has already been cut", "The plate is new, and the letters in it are sharp. It is a number and not a name. I know the number. It is on the paper in my sleeve.", 10.0)
 		return true, {"sub": "The niche is empty. A cloth is folded on the plinth", "reach": 2.8})
 	z.call("use", Vector3(-3.4, 1.0, bay_z(TALL[1])), "Bow", func(_c: Dictionary) -> bool:
 		host.call("bow")
-		host.call("toast", "You bow", "The lamp over its head stays lit a little longer than the others did.", 6.0)
+		host.call("toast", "I bowed", "The lamp over its head stayed lit a little longer than the others had. It is the first time today that I have bowed to one of them and known what for.", 6.0)
 		return true, {"sub": "Two metres and a half of a person of no height at all", "reach": 2.8})
 
 
@@ -376,7 +380,9 @@ static func _light(_k: Kit, z: Node3D) -> void:
 	# ... and what is left of both between two lamps, lying along the vault: a dark wall is still a wall, not a hole in the picture (it
 	# throws no shadow and shows in no floor)
 	for q: Array in [[-17.2, 29.0], [-62.2, 31.0]]:
-		z.call("area", Vector3(0, H - 0.5, q[0]), Vector3.DOWN, 2.4, q[1], Color(0.60, 0.74, 1.0), 0.020, 12.0, {"fog": 0.0, "spec": 0.0, "nogi": true, "name": "Between"})
+		z.call("area", Vector3(0, H - 0.5, q[0]), Vector3.DOWN, 2.4, q[1], Color(0.60, 0.74, 1.0), 0.026, 12.0, {"fog": 0.0, "spec": 0.0, "nogi": true, "name": "Between"})
+		# (and what so many lit niches throw up: the steps of the vault, one can just make them out)
+		z.call("area", Vector3(0, 3.2, q[0]), Vector3.UP, 2.4, q[1], Color(1.0, 0.92, 0.80), 0.040, 13.0, {"fog": 0.0, "spec": 0.0, "nogi": true, "name": "ToTheVault"})
 	var low: Array = []
 	var high: Array = []
 	for j in 8:

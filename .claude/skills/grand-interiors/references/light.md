@@ -81,8 +81,14 @@ A room cannot have a `DirectionalLight3D` of its own, so the sun in it is a `Spo
    Some ranges happen to work with 16 bits and some do not (400 to 1600 did, 165, 200 and 4000 did not): do not tune it, change the depth.
 3. **The cone is no wider than its windows.** One lamp gets at most 1024 x 1024 texels: at 150 m a half angle of 12.6 degrees is a disc 67 m wide,
    65 mm a texel, and every shadow has stairs. Two narrow lamps beat one wide one.
-4. **`light_size` is the sun's own disc at that distance**, 0.0093 x distance: 1.4 m at 150 m. The edge of a shadow is then sharp at the sill and
-   soft across the room, as it should be.
+4. **Ask for the width of the shadow's edge, not for the sun's size.** The sun's own disc at 150 m is 1.4 m, and one would think that a `light_size` of
+   that does it. It does not, in Godot 4.7.2: a *spot's* soft shadow is meant to widen with the distance between what throws it and where it
+   falls, but a `1.0 -` was lost there when depth was reversed (its omni twin has it), and every edge of the lamp's comes out the same, near its wall
+   and far from it: **half width = `light_size x shadow_blur x (distance / range)^3`**. The sun's size made that 20 to 30 cm either side: no window had a shape on
+   any floor, only a warm stain sown with dots. So turn the rule round: `light_size = soft / (blur x (distance / range)^3)`, with `soft` = 0.0047 x the way
+   from the window's edge to the floor, 3 to 5 cm in a room (`soft` in `spot()`, `sn_zone.gd`; switch `sn_sunedge`). The bars of the window lie on
+   the floor again, and the dots are gone because the edge is only a few texels wide. The same rule says what a `size` does to any other spot: a lamp
+   that hangs at half its range has an eighth of the softness one gave it.
 5. **24 samples a pixel for soft shadows** (`RenderingServer.positional_soft_shadow_filter_set_quality(SHADOW_QUALITY_SOFT_HIGH)`, and the
    directional one). At the default 8 a penumbra is a halftone.
 6. **Its two shadow biases are scaled down, because both grow with the distance.** Godot asks for the shadow of a point lifted off its surface by
@@ -123,6 +129,8 @@ and in the sunlit room itself an even haze with no shape. It looks like "atmosph
   gives six metres.
 - Width: the gap as the lamp sees it x (d + D) / d. The leaf that stands ajar is the one on the side away from the lamp.
 - **Polished black cannot show a light that lies on it.** Give the way a worn track of its own, a real grey, and the bar lands on that.
+- **And a worn track on polished stone has no edge.** The noise that frays a path across flagstones made a spill of it here: a pale river with a shore, the loudest thing in the aisle.
+  Feet wear a floor in a slow swell from nothing in the middle of nowhere to a little: no noise, half the paleness, dull rather than light (`worn_rag`, `worn_to.y`).
 - Somebody whose own errand goes through that door every minute or so says it better than the lamp does.
 
 ## A shadow larger than the thing
@@ -136,6 +144,47 @@ A figure a metre high thrown eighteen metres tall on a screen (the Sanctum's gia
 - an area light as large as the lit stone, facing the room: the stone's glow alone lights nothing;
 - the visitor needs a shadow too, and it should fall on the same stone.
 
+## A beam in the dust
+
+A shadow theatre behind a screen cannot be read from beside it: one sees a lamp, a figure and a wall. What joins them is the light between, and the fog's cells are too coarse to
+hold its edge. `sn_throw.gdshader` draws it: a pyramid from the point of fire to the four corners of the stone; for each pixel ten samples along the line of sight inside it, each asking the
+figure's own outline whether it is in its shadow. It costs one draw call and fades out by itself where one stands in it (its last metres before the eye). A lamp's
+beam in a small room is nearer than one thinks: fade it over 0.5 to 3 m, not over 1.5 to 9.
+
+## The sun at the bottom of a shaft
+
+A well 210 m deep and 50 m wide sees the noon sun for some minutes a year. The Sanctum's square was "a hotel atrium in the evening" until it was given one:
+
+- **A thing that brings it down**: mirrors on the roof, and hoops of mirror leaves hung under the opening. They can be seen, and that is what makes the light believed.
+- **One lamp far up** (spot, attenuation 0, 3 degrees, shadowed, 5.2, `gi` 1.6), nearly white (1.0, 0.985, 0.95): after five rooms of amber and green anything warmer is one lamp more.
+- **The column of it in the air** (`z.fall`, `sn_fall.gdshader`): a cone from 14 m wide at the top to 5.6 at the floor, `k` 0.015, worked out along the line of sight, so that it has
+  an edge at two hundred metres where the fog has cells metres wide.
+- **Five patches that have gone astray**, each from one leaf that hangs askew, lying among the tables with a thin leaning column of its own (`"xf"`). They do more than the great one: people sit in them.
+- **It is a contrast, so make the room darker and not the shaft thicker.** For two rounds the Forum's column was a haze. Three times its density made milk of it; a sharper edge changed nothing. What did it: the storeys
+  behind it lit a tenth as strongly (the hoops give off 2.0 at the crown and 0.2 low down, as daylight dies in a well), and the sky shut out of the bounced light (pitfalls.md, "A white square at the foot of a deep well").
+  The beams were there at once; they had been there all along.
+- **What comes down a well besides the sun is the sky, and it lands on what lies flat.** With the storeys dark the shaft was there, and the people under it were not: black robes on a grey floor. One wide lamp
+  from 45 m up, pale blue, its cone no wider than the square (36 degrees; `att` 0, strength 1.1): floor, tables, hoods and trees have it, the storeys do not. At twice that the shaft began to go again.
+- **... and it needs shadows, or everything on the floor hovers.** The darkening in corners (SSAO) does nothing for feet. But a shadow map that wide is drawn anew whenever anybody takes a step, with every storey of the
+  well in it. So only what stands about on the floor is in it: `k.put(k.stands("table"), ...)` puts a part in a render layer of its own (people are in all of them), and the lamp has `"casts": Kit.STANDS`, `"soft": 0.12`.
+  Shadows lie under tables and stools, lean away from the middle at people's feet, and a tree has a shade with holes in it.
+- **Somebody will stand in it.** What is a beam from without is milk from within, and the stone one stands on is burnt white: at the clock in the middle of the square one saw neither the storeys nor the lotus. A real eye stops
+  down there. So: a box of air round the foot of the shaft (zone meta `airs`: `eye` 0.54 for 1.1, `fog` 1.3 for 3.6), and a column that keeps 0.4 of itself for an eye inside it (`inside` in `sn_fall.gdshader`). From
+  within one then sees the *other* beams standing in the dark storeys, which is the best view of them there is. From without nothing changes: no view of the square had ever been taken from in there.
+- **Before adding a light, look for the one that drowns it**, and look at the room once with every fill lamp off (`tools/moods.gd`: any lamp's strength or colour by name, several moods from several places in one load). Among the places put one that is not about this light: the shaft was tuned on three views of the shaft, and the people at the tables beside it went black.
+- What the lit floor throws back, as one lamp without shine 7 m over it, cool white (0.97, 0.985, 1.0) and **strong** (4.0, reach 32): the square is lit from its own sunlit stone, marble reads as marble, and none of it reaches
+  the storeys the beams stand before.
+- **The net of light that a pool throws**: a spot out of the pool with a picture in it (`light_projector`), swaying a hand's breadth a second. **Such a lamp needs a shadow, or it is dark**: the engine looks its picture up
+  with the matrix of the shadow. `"shadow": true, "casts": 0` gives it one that nothing is drawn into. Ours had none and was out for two drafts. Its meshes had been reckoned, put right in size and written up here, and
+  nobody had put the lamp out to see what it did (`tools/moods.gd`, energy 0: both pictures the same). Make the picture as light does: rays bent by a dozen small waves and counted where they land (`sn_z_well.gd`,
+  `caustic`: 256 px, no seam, 0.15 s). **Reckon its size where it lands** (2 x tan of the half cone x the distance), and **ask where the water can throw it**: this noon falls straight down, so it comes back straight up,
+  on the underside of the clock's head, and on nobody's ceiling.
+
+## Slits between shutters
+
+A room asleep at noon: a blade of cold light the full height between each two leaves (drawn, 3 cm, glowing), a shadowed lamp behind it, its bar on the floor. **Draw the slit first.** With the
+lamps alone the bars on the black floor were the brightest things in the room and belonged to nothing.
+
 ## Glass, water, mirrors
 
 - **A lit window is not a white card.** One colour to a room; the glass 0.4 m back in its reveal; half the strength one first gives it (.55, not
@@ -147,6 +196,8 @@ A figure a metre high thrown eighteen metres tall on a screen (the Sanctum's gia
   `gi_set_use_half_resolution`). In a house of polished floors and narrow reeds ask for both at full size, behind a switch.
 - **A black way needs a lamp at foot height.** A ramp lit from its vault stays black: the floor sees the lamp at a glancing angle and throws it on.
   A lamp at the foot of every rib shows the slope and gives the walk a beat.
+- **A basin that shows something**: pale tiles with a pattern, 40 cm down; under the rim a strip of light 2 cm high with a small lamp every metre and a half (0.62, range 1.7 m) that
+  runs down the tiles beneath it and out over the floor; clear water over it (`KWaterBake.clear_material`, `clear_sigma` 1.4, 0.35, 0.55) and the net of light a moving surface lays on a bed.
 - **Coloured glass is what it does**: multiply what is behind it (`blend_mul`, unshaded, deeper at a glancing angle), never a tinted surface.
 - **A tall glass of water is a lens**: bend the ray twice and read the screen where it then points (`sn_column.gdshader`).
 - **A mirror computes its own reflection** when one must be able to trust it: the sky, the sun, the ground, as formulas (`sn_mirror.gdshader`). A probe
@@ -210,3 +261,8 @@ the forbidden hue to the nearest allowed one and caps the saturation of darks. C
 Keep it still and tune the lamps: the Sanctum is at 1.0 nearly everywhere, 0.86 on the roof and 1.1 in the darkest rooms, though its
 real lux run from 8 to 40,000. Change zones over about a second at the threshold, exposure, fog and ambient together. Check each zone's hero frame for burnt whites round lamps
 and for a floor that is black without a reflection in it.
+
+**A room that is meant to be dark goes black once its leaks are shut.** The sleeping suite had been lit, without anybody knowing, by its neighbours' lamps
+through the walls (`--part=lamps`); with those stopped, half of its antechamber was 0. Do not raise the ambient (it greys the whole room and the blades of sun
+lose what they are bright against) and do not hang a lamp nobody can see: open the eye. `"eye": 1.6` in the zone's spec multiplies the exposure of every room of it,
+and it closes to 1.0 as the lamps come up, as a visitor's would. A box of air with an `exp` of its own (`airs`) needs the factor too, or the change does nothing there.

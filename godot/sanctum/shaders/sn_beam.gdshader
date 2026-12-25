@@ -6,6 +6,7 @@ uniform float k = 1.0;
 uniform vec3 col = vec3(1.0, 0.91, 0.74);
 uniform float dens = 0.055;
 uniform float scale = 0.22;
+uniform vec2 near_m = vec2(1.5, 9.0);      // it fades as one comes to it, between these metres (in a room six metres across the first pair leaves nothing of it)
 uniform float rise = 0.0;      // metres over which a shaft comes up out of what throws it (its v counts them; 0: a cut end, as at a window)
 varying vec3 wp;
 
@@ -20,7 +21,7 @@ void fragment() {
 	float f = abs(dot(normalize(NORMAL), VIEW));
 	vec3 q = wp * scale + vec3(0.11, -0.05, 0.07) * TIME;
 	float n = vn(q) * 0.6 + vn(q * 2.7 + 4.0) * 0.4;
-	float near = PROJECTION_MATRIX[1][1] > 40.0 ? 10.0 : smoothstep(1.5, 9.0, -VERTEX.z);      // (in a section the cut runs along it, and there it is the line the drawing is about)
+	float near = abs(PROJECTION_MATRIX[1][1]) > 40.0 ? 2.5 : smoothstep(near_m.x, near_m.y, -VERTEX.z);      // (in a section the cut runs along it, and there it is the line the drawing is about)
 	float up = rise > 0.0 ? smoothstep(0.0, rise, -UV.y) : 1.0;
 	ALBEDO = col * k * dens * f * f * (0.45 + 1.1 * n) * near * up;
 }

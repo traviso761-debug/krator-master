@@ -8,6 +8,7 @@ const Kit := preload("res://sanctum/sn_kit.gd")
 const Plan := preload("res://sanctum/sn_plan.gd")
 const SimPlan := preload("res://sanctum/sn_sim_plan.gd")
 const PARTS := preload("res://sanctum/sn_parts.gd")
+const Things := preload("res://sanctum/sn_things.gd")
 
 var id := ""
 var spec := {}
@@ -26,7 +27,10 @@ var pticks: Array = []           # ... and on the physics clock, before the walk
 var props: Array = []            # {key, x, y, z, ry, s}: catalogue pieces, placed by the host
 var figures: Array = []          # {glb, pos, ry, h, solid}: statues, stations, servitors
 var uses: Array = []             # what a person can do here: {pos, r, prompt, sub, act, title, body}
+var leans: Array = []            # where an eye gets to by leaning out over a rail (lean)
 var doors: Array = []
+var cuts := {}                   # the shapes of what a hand can touch, cut out of the kit before it is spent (sn_things.gd)
+var kept: Kit = null             # (the kit itself, when a tool has asked for it: Things.keep)
 var stats := {}
 var cast_only: Array = []        # [Transform3D, Vector3 size]: walls the sun must not pass, drawn as shadow only
 var bake_only: Array = []        # [Transform3D, Vector3 size, key]: solids the bake must know (parts are drawn by MultiMesh)
@@ -52,7 +56,17 @@ func finish(static_root: Node3D) -> void:
 	body.name = "Body_" + id
 	body.transform = transform
 	static_root.add_child(body)
-	stats = k.build(self, mats, body, layers())
+	var folded: Array = []      # (the lamps whose shadow the engine folds: what stands before one is laid in small pieces. sn_kit.gd, `fit`)
+	for l: Light3D in lamps:
+		if l.shadow_enabled and KFxSwitch.on("sn_folds"):
+			if l is AreaLight3D:
+				folded.append([l.position, (l as AreaLight3D).area_range, -l.basis.z])
+			elif l is OmniLight3D and (l as OmniLight3D).omni_shadow_mode == OmniLight3D.SHADOW_DUAL_PARABOLOID:
+				folded.append([l.position, (l as OmniLight3D).omni_range, Vector3.ZERO])
+	Things.cut(self)
+	if Things.keep:
+		kept = k
+	stats = k.build(self, mats, body, layers(), folded)
 	for c: Array in cast_only:
 		var mi := MeshInstance3D.new()
 		var bm := BoxMesh.new()
@@ -67,12 +81,15 @@ func finish(static_root: Node3D) -> void:
 
 
 # ------------------------------------------------------------------ light
+## (most lamps have no shadow, and light what is in their reach whatever stands between: the next room too. tests/sanctum_walk_test.gd --part=lamps finds
+## those that shine through a wall: such a one gets `shadow`, or a shorter reach. `stands`: what it stands for, if that is no lamp but a whole lit
+## floor or a pool, which has no one place for a shadow to be thrown from: it is listed there and not asked)
 func _lamp(l: Light3D, col: Color, e: float, o: Dictionary) -> void:
 	l.light_color = col
 	l.light_energy = e
 	l.shadow_enabled = o.get("shadow", false)
 	l.light_cull_mask = layers() | (1 << 19)
-	l.shadow_caster_mask = l.light_cull_mask      # (the star's own cornices stand in the way of every window's sun; a room has blockers of its own)
+	l.shadow_caster_mask = o.get("casts", l.light_cull_mask)      # (the star's own cornices stand in the way of every window's sun; a room has blockers of its own)
 	l.light_specular = o.get("spec", 0.5)
 	l.light_size = o.get("size", 0.0)
 	l.light_volumetric_fog_energy = o.get("fog", 1.0)
@@ -89,6 +106,8 @@ func _lamp(l: Light3D, col: Color, e: float, o: Dictionary) -> void:
 		l.distance_fade_length = float(o["far"]) * 0.3
 		l.distance_fade_shadow = float(o["far"]) * 0.8
 	l.set_meta("e", e)
+	if o.has("stands"):
+		l.set_meta("stands", o["stands"])
 	if o.has("name"):
 		l.name = o["name"]
 	add_child(l)
@@ -107,8 +126,12 @@ func omni(p: Vector3, col: Color, e: float, r: float, o := {}) -> OmniLight3D:
 
 ## (`att` 0: a lamp far away that stands for the sun. Three things make it one: the host's shadow atlas keeps 32 bits of depth (sanctum.gd
 ## `_deep`; at 16 its own wall cuts it off along a ruled line); its cone is no wider than the windows it is for, since a shadow map is
-## 1024 across however much it covers; and its `size` is the sun's own disc at that distance, 0.0093 of it, which hides what steps are left.
-## And the two biases, of any lamp that is far or narrow. The engine looks a surface's shadow up at a point lifted off it by distance x `nbias` /
+## 2048 across however much it covers; and `soft`: half the width of a shadow's edge where the lamp is aimed, in metres (the sun's: 0.0047 of
+## the way from the window's edge to the floor). One cannot give a spot the sun's own `size` and leave the rest to the engine: it means to widen an
+## edge with the distance between what throws it and where it falls, but in its spot lamps (4.7.2) a "1 -" was lost when depth was turned round,
+## and every edge comes out size x blur x (distance / reach)^3 wide, near its wall as far from it. The sun's size made that a quarter of a metre
+## on either side: no window had a shape on any floor, and where the light was to fade it was sown with dots)
+## (And the two biases, of any lamp that is far or narrow. The engine looks a surface's shadow up at a point lifted off it by distance x `nbias` /
 ## 100, as if every cone were a right angle wide, and forgives a blocker that is within 0.4 x distance x `bias` before it. From 150 m, through a
 ## cone of four degrees, that made 1.2 m of the one and 1.8 m of the other: shadows let go of the chairs that threw them, and the sun came
 ## through a wall 1.4 m thick to lie as a dotted line on a post behind it. So here `nbias` is measured in the lamp's own cone, and `bias` is
@@ -122,6 +145,8 @@ func spot(p: Vector3, to: Vector3, col: Color, e: float, r: float, ang: float, o
 	var d := (to - p).normalized()
 	l.transform = Transform3D(Basis.looking_at(d, Vector3.UP if absf(d.y) < 0.99 else Vector3.FORWARD), p)
 	_lamp(l, col, e, o)
+	if o.has("soft") and KFxSwitch.on("sn_sunedge"):
+		l.light_size = float(o["soft"]) / (l.shadow_blur * pow(p.distance_to(to) / r, 3.0))
 	if KFxSwitch.on("sn_sunbias"):
 		l.shadow_normal_bias *= minf(1.0, tan(deg_to_rad(ang)))
 		l.shadow_bias *= minf(1.0, 10.0 / p.distance_to(to))
@@ -167,6 +192,42 @@ func shafts(nm: String, fr: Transform3D, wins: Array, lamp: Light3D, lo: Vector3
 	mi.mesh = am
 	mi.material_override = m
 	mi.transform = fr
+	mi.layers = layers()
+	mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	mi.gi_mode = GeometryInstance3D.GI_MODE_DISABLED
+	add_child(mi)
+	return mi
+
+
+## THE LIGHT IN A WELL'S AIR (sn_fall.gdshader): a column of it standing at `c`, as wide as `foot` and `head` say ([how high, half its width], from c up),
+## in the lamp's colour. (The fog's cells are metres wide at such a distance; this has an edge.)
+func fall(nm: String, c: Vector3, foot: Vector2, head: Vector2, lamp: Light3D, o := {}) -> MeshInstance3D:
+	if not KFxSwitch.on("sn_shafts"):
+		return null
+	var cy := CylinderMesh.new()
+	cy.radial_segments = 32
+	cy.rings = 1
+	cy.height = head.x - foot.x
+	cy.top_radius = head.y * 1.02
+	cy.bottom_radius = foot.y * 1.02
+	var arr := cy.get_mesh_arrays()
+	var vs: PackedVector3Array = arr[Mesh.ARRAY_VERTEX]
+	for j in vs.size():
+		vs[j].y += (head.x + foot.x) * 0.5
+	arr[Mesh.ARRAY_VERTEX] = vs
+	var am := ArrayMesh.new()
+	am.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arr)
+	var m := ShaderMaterial.new()
+	m.shader = load("res://sanctum/shaders/sn_fall.gdshader")
+	var cl := lamp.light_color.srgb_to_linear()
+	for q: Array in [["foot", foot], ["head", head], ["col", Vector3(cl.r, cl.g, cl.b) * float(o.get("e", 1.0))], ["k", o.get("k", 0.01)], ["fwd", o.get("fwd", 0.35)],
+			["dust", o.get("dust", 0.35)], ["streak", o.get("streak", 0.5)], ["edge", o.get("edge", 0.45)]]:
+		m.set_shader_parameter(q[0], q[1])
+	var mi := MeshInstance3D.new()
+	mi.name = nm
+	mi.mesh = am
+	mi.material_override = m
+	mi.transform = o.get("xf", Transform3D(Basis.IDENTITY, c))      # (xf: one that leans)
 	mi.layers = layers()
 	mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	mi.gi_mode = GeometryInstance3D.GI_MODE_DISABLED
@@ -225,6 +286,10 @@ func bounce(c: Vector3, s: Vector3, o := {}) -> void:
 		"prop": o.get("prop", 0.7), "bias": o.get("bias", 1.5), "nbias": o.get("nbias", 1.0), "range": o.get("range", 2.0)}
 	if o.has("yaw"):
 		g["yaw"] = o["yaw"]
+	# "without": the stuffs its bake leaves out, for what is thinner than the grid. A cell is the box's longest side over 128 and always solid: a
+	# handrail of brass was a wall of it half a metre thick, and lay in the polished floor beside it as a yellow puddle
+	if o.has("without"):
+		g["without"] = o["without"]
 	if o.get("more", false):
 		gi_more.append(g)
 	else:
@@ -247,6 +312,19 @@ func use(p: Vector3, prompt: String, act: Callable, o := {}) -> Dictionary:
 	u.merge(o, true)
 	uses.append(u)
 	return u
+
+
+## a rail one can lean out over. From `p` [E] takes the eye to `eye` (an arm's length past the rail and no farther) and turns it to `at`; the first
+## step brings it back. (A rail is as high as it has to be, and what is worth seeing lies straight under it: without this the best view of a shaft
+## is one that only a camera ever has. The walk test holds every standard view to the floor, or to one of these)
+func lean(p: Vector3, eye: Vector3, at: Vector3, prompt: String, sub: String, title: String, text: String, o := {}) -> void:
+	leans.append(eye)
+	var u := {"sub": sub, "reach": 2.2}
+	u.merge(o, true)
+	use(p, prompt, func(_c: Dictionary) -> bool:
+		if bool(host.call("lean", transform * eye, transform * at)):
+			host.call("toast", title, text, 11.0)
+		return true, u)
 
 
 func tick(c: Callable) -> void:
@@ -288,8 +366,8 @@ func stores() -> void:
 				var t: Transform3D = inv * (at_[i] as Transform3D)
 				var y := t.basis.get_euler().y
 				match str(e["prop"]):
-					"generic_sack", "generic_storage_jar":
-						props.append({"key": e["prop"], "p": t.origin, "ry": y, "s": 1.0, "tag": tag if str(e["prop"]) == "generic_sack" else ""})
+					"generic_sack", "generic_storage_jar":      # (on a dock the jars come and go too)
+						props.append({"key": e["prop"], "p": t.origin, "ry": y, "s": 1.0, "tag": tag if str(e["prop"]) == "generic_sack" or str(pl["kind"]) == "dock" else ""})
 					"container_slatted_crate":
 						figure("res://data/props/trade/container_slatted_crate.glb", t.origin, y, 0.0, {"solid": true})
 					_:

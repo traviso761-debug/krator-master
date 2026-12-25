@@ -39,6 +39,25 @@ The Sanctum is about waiting, so its forecourt is a queue. What a queue (or a pr
 - Whoever has an errand through a door shows that door better than any lamp.
 - **A lamp says whose room it is**: public, somebody works here, somebody lives here, the State's own, over a table. Five shapes, and never the wrong one.
 
+## What is said about a thing
+
+A statue, a machine, a sign, a book, a view: one looks at it and somebody says something. In the Sanctum there are 123 such notes, half of them no longer than 50 words. What made them worth stopping for:
+
+1. **Decide who looks.** One person with a post, years in it, something they are good at, a reason to be let in once, and something they want and would not say at the door. Here a high official who has
+   signed for this house's paper, oil and bread for thirty-one years and never seen it. A guide explains; this person notices.
+2. **Begin at what is before one's eyes**, from where the body stands that presses the key. Take that picture first and write beside it. A note about something one cannot see is a fault in the note or in the room.
+3. **One thing, and the one only this person would see.** What it costs to light an arch, why desks stand with their backs to the window. Beauty is said best by somebody who came to count: "I have written 'excessive?' beside that figure nine times. ...
+   I withdraw the question mark."
+4. **Nothing is explained, to nobody.** No "you", no key, no rule of the game, nothing from outside that world. Other people's words, in quotation marks, may say "you". A test reads for it (`--part=names`).
+5. **Never say what the visitor may not have done.** Notes are read in any order, and one can turn round at the door. What depends on something done waits for its flag, or says it so that it is true before and after.
+6. **Numbers are counted, not made up twice.** Eleven empty hooks on one floor are nine birds, one bird and one bird on three others. Keep one table of what the texts have said, and count the model against it.
+7. **A thread runs through things, never through a summary.** Two rooms, two objects, two notes that do not mention each other; whoever has read both knows it. Say the whole of it nowhere, not in a last note either.
+8. **The person changes.** At the gate they are loyal and amused; on the roof they are loyal. The visitor should be able to say when it happened.
+9. **What they carry can be left somewhere.** A petition of their own, three places to leave it, each with its ending: three small props, and the notes have had a reason all along.
+10. **Read all of them in one go before calling them done.** Each was good alone; in a row the same joke came too often, and the same way to begin.
+
+A sign or a page in the world's own script shows what is written, and the note under it what the reader makes of it: two voices, set in two types.
+
 ## Twin rooms
 
 Two rooms that mirror each other tempt one to call the builder twice with a minus sign. The visitor sees that at once, and both rooms lose. Ask what the

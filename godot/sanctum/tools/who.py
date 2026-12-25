@@ -56,6 +56,7 @@ def main(a):
     top, only, near = int(opt.get("top", 3)), opt.get("only", ""), "near" in opt
     frames = {k: (np.array(v[:9]).reshape(3, 3).T, np.array(v[9:])) for k, v in json.load(open(os.path.join(tris, "frames.json"), encoding="utf-8")).items()}
     kept = {}
+    seen = told = 0
 
     def zone(z):
         if z not in kept:
@@ -69,11 +70,13 @@ def main(a):
         if only not in name or not os.path.exists(path):
             continue
         q = np.asarray(Image.open(path).convert("RGBA"))
+        seen += 1
         mag = (q[..., 0] > 240) & (q[..., 1] < 12) & (q[..., 2] > 240)
         ps = sorted((p for p in pieces(mag) if p[0] >= 12), key=lambda p: -p[0])[:top]
         if not ps:
             continue
         print(name)
+        told += 1
         eye = np.array([float(m[5]), float(m[6]), float(m[7])])
         cam = looking(FACES[m[4]])
         h, w = mag.shape
@@ -94,6 +97,7 @@ def main(a):
             found.sort(key=lambda q: q[0])
             print("  %6d points at (%d,%d): " % (p[0], x, y) + " | ".join(
                 "%.2f m %s %s %s (%.2f,%.2f,%.2f)" % (q[0], "front" if q[1] else "BACK", q[2][0], q[2][1], *q[3]) for q in found[:3]))
+    print("%d pictures of this log looked at, %d with magenta pieces%s" % (seen, told, "" if told else " (only find_holes.gd --backs paints them)"))
 
 
 if __name__ == "__main__":

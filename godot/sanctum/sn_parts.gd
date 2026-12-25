@@ -7,6 +7,7 @@ extends RefCounted
 const Kit := preload("res://sanctum/sn_kit.gd")
 const Plan := preload("res://sanctum/sn_plan.gd")
 const Face := preload("res://sanctum/sn_face.gd")
+const Water := preload("res://krator/water_bake.gd")
 
 
 static func _hex(r: float, first := 0.0) -> PackedVector2Array:
@@ -68,30 +69,32 @@ static func sconce(k: Kit, glow := "g.warm") -> String:
 
 
 ## a hanging lantern: hexagonal, stepped above and below, the origin at its ceiling; drop: how far its middle hangs
-static func pendant(k: Kit, drop := 4.0, r := 0.6, glow := "g.warm") -> String:
+static func pendant(k: Kit, drop := 4.0, r := 0.6, glow := "g.warm", frame := "brz") -> String:
 	var nm := "pendant_%d_%d_%s" % [int(drop * 10), int(r * 100), glow.replace(".", "")]
+	if frame != "brz":
+		nm += "_" + frame.replace(".", "")
 	if k.has_part(nm):
 		return nm
 	var p := k.part(nm, 0.0)
 	var y := -drop
-	p.prism("brz", _hex(r * 0.3), -0.12, 0.0, {"bot": true})
-	p.tube("brz", PackedVector3Array([Vector3(0, -0.1, 0), Vector3(0, y + r * 1.5, 0)]), 0.025, 6)
+	p.prism(frame, _hex(r * 0.3), -0.12, 0.0, {"bot": true})
+	p.tube(frame, PackedVector3Array([Vector3(0, -0.1, 0), Vector3(0, y + r * 1.5, 0)]), 0.025, 6)
 	for s: Array in [[1.0, -0.75, 0.75], [0.72, 0.8, 1.1], [0.42, 1.14, 1.36], [0.72, -1.1, -0.8], [0.42, -1.36, -1.14]]:
 		var rr: float = r * float(s[0])
 		var y0: float = y + r * float(s[1])
 		var y1: float = y + r * float(s[2])
 		p.prism(glow, _hex(rr * 0.94), y0, y1, {"top": false})
-		p.prism("brz", _hex(rr * 1.04), y0 - r * 0.045, y0, {"bot": true})
-		p.prism("brz", _hex(rr * 1.04), y1, y1 + r * 0.045, {"bot": true})
+		p.prism(frame, _hex(rr * 1.04), y0 - r * 0.045, y0, {"bot": true})
+		p.prism(frame, _hex(rr * 1.04), y1, y1 + r * 0.045, {"bot": true})
 		for j in 6:
 			var a := TAU * j / 6.0
 			var c := Vector3(cos(a) * rr * 0.97, 0, sin(a) * rr * 0.97)
-			p.bx("brz", c.x - 0.022, y0, c.z - 0.022, c.x + 0.022, y1, c.z + 0.022, 0.0, "tb")
+			p.bx(frame, c.x - 0.022, y0, c.z - 0.022, c.x + 0.022, y1, c.z + 0.022, 0.0, "tb")
 			if float(s[0]) == 1.0:
 				var c2 := Vector3(cos(a + PI / 6.0) * rr * 0.83, 0, sin(a + PI / 6.0) * rr * 0.83)
 				p.push(Transform3D(Basis(Vector3.UP, -(a + PI / 6.0)), c2))
-				p.bx("brz", -0.01, y0, -0.012, 0.012, y1, 0.012, 0.0, "tb")
-				p.bx("brz", -0.01, y - 0.012, -rr * 0.46, 0.012, y + 0.012, rr * 0.46, 0.0)
+				p.bx(frame, -0.01, y0, -0.012, 0.012, y1, 0.012, 0.0, "tb")
+				p.bx(frame, -0.01, y - 0.012, -rr * 0.46, 0.012, y + 0.012, rr * 0.46, 0.0)
 				p.pop()
 	p.prism("brass", _hex(r * 0.1), y - r * 1.62, y - r * 1.4, {"bot": true})
 	return nm
@@ -132,7 +135,7 @@ static func drum(k: Kit, drop := 1.0, r := 0.30, glow := "g.cloth") -> String:
 	p.lathe(glow, PackedVector2Array([Vector2(r * 0.972, y - r * 0.30), Vector2(r * 0.988, y - r * 0.43)]), 36)      # (the hem's inner side, under the pane)
 	p.lathe("brass.l", PackedVector2Array([Vector2(r * 0.99, y - r * 0.45), Vector2(r * 1.02, y - r * 0.45), Vector2(r * 1.02, y - r * 0.40), Vector2(r * 0.99, y - r * 0.40), Vector2(r * 0.99, y - r * 0.45)]), 36)
 	p.lathe("brass.l", PackedVector2Array([Vector2(r * 0.91, y + r * 0.60), Vector2(r * 0.94, y + r * 0.60), Vector2(r * 0.94, y + r * 0.65), Vector2(r * 0.91, y + r * 0.65), Vector2(r * 0.91, y + r * 0.60)]), 36)
-	p.lathe(glow, PackedVector2Array([Vector2(0.0, y - r * 0.30), Vector2(r * 0.97, y - r * 0.32)]), 28)
+	p.lathe("g.under" if glow == "g.cloth" else glow, PackedVector2Array([Vector2(0.0, y - r * 0.30), Vector2(r * 0.97, y - r * 0.32)]), 28)
 	for j in 3:
 		var a := TAU * j / 3.0
 		p.tube("brass.l", PackedVector3Array([Vector3(0, y + r * 0.85, 0), Vector3(cos(a) * r * 0.92, y + r * 0.62, sin(a) * r * 0.92)]), 0.004, 4)
@@ -462,6 +465,39 @@ static func giant(p: Kit, h: float, o := {}) -> void:
 		b.call(trim, minf(s * 0.101, s * 0.115), 0.632, -0.0125, maxf(s * 0.101, s * 0.115), 0.806, 0.0125, 0.0)
 
 
+## A CHAIR OF STATE WITH NOBODY'S ROBE IN IT, h as for `giant` (whose throne it is, with a back one can see through), and on its seat a bird
+## folded out of a petition. What the lamp behind it throws on the stone is `chair` in shaders/sn_onyx.gdshader, measure for measure
+static func empty_chair(p: Kit, h: float) -> void:
+	var b := func(key: String, x: float, y: float, z: float, hx: float, hy: float, hz: float, ch := 0.0) -> void:
+		p.bx(key, (x - hx) * h, (y - hy) * h, (z - hz) * h, (x + hx) * h, (y + hy) * h, (z + hz) * h, ch * h)
+	b.call("brzb", 0.0, 0.0775, -0.025, 0.190, 0.0775, 0.135, 0.006)
+	b.call("velv", 0.0, 0.160, -0.020, 0.182, 0.008, 0.125, 0.004)
+	for s: float in [-1.0, 1.0]:
+		b.call("brzb", s * 0.262, 0.111, -0.005, 0.040, 0.111, 0.145, 0.004)
+		b.call("brz", s * 0.262, 0.236, -0.0025, 0.052, 0.016, 0.1625, 0.004)
+		b.call("brz", s * 0.170, 0.430, -0.140, 0.014, 0.270, 0.014, 0.002)
+		for x: float in [0.043, 0.086, 0.129]:
+			b.call("brz", s * x, 0.530, -0.140, 0.0055, 0.150, 0.006)
+	b.call("brz", 0.0, 0.530, -0.140, 0.0055, 0.150, 0.006)
+	b.call("brz", 0.0, 0.375, -0.140, 0.170, 0.010, 0.010, 0.002)
+	for q: Array in [[0.696, 0.200, 0.018], [0.732, 0.152, 0.018], [0.768, 0.098, 0.018], [0.804, 0.046, 0.018]]:
+		b.call("brz", 0.0, q[0], -0.140, q[1], q[2], 0.018, 0.003)
+		b.call("gilt", 0.0, float(q[0]) + 0.004, -0.1215, float(q[1]) - 0.006, 0.002, 0.0008)
+	b.call("gilt", 0.0, 0.838, -0.140, 0.009, 0.016, 0.009)
+	# the bird: a body like a boat, two wings up, a neck, a tail (paper has two sides)
+	var o := Vector3(0.0, 0.168, 0.02)
+	var tri := func(q: Array) -> void:
+		var v := PackedVector3Array()
+		for e: Vector3 in q:
+			v.append((o + e) * h)
+		p.sheet("parch", [PackedVector3Array([v[0], v[1]]), PackedVector3Array([v[2], v[3]])], false, 1.0, true)
+	for s: float in [-1.0, 1.0]:
+		tri.call([Vector3(s * 0.010, 0.014, 0.018), Vector3(s * 0.010, 0.014, -0.016), Vector3(s * 0.058, 0.052, 0.006), Vector3(s * 0.054, 0.050, -0.010)])
+		tri.call([Vector3(0.0, 0.0, 0.0), Vector3(0.0, 0.002, 0.020), Vector3(s * 0.011, 0.018, -0.014), Vector3(s * 0.009, 0.018, 0.020)])
+		tri.call([Vector3(s * 0.004, 0.012, 0.018), Vector3(0.0, 0.004, 0.022), Vector3(0.0, 0.046, 0.032), Vector3(0.0, 0.040, 0.036)])
+		tri.call([Vector3(s * 0.004, 0.012, -0.012), Vector3(0.0, 0.004, -0.018), Vector3(0.0, 0.036, -0.036), Vector3(0.0, 0.030, -0.038)])
+
+
 ## a mask on its peg, 0.34 m high, the wall at z = 0
 static func mask(k: Kit, key := "mask") -> String:
 	var nm := "mask_" + key
@@ -696,7 +732,7 @@ static func leaf(k: Kit, w: float, h: float, key := "brz", mirror := false, pull
 		b.call(key, w - 0.12, 0.0, minf(z0, z1), w, h, maxf(z0, z1), 0.008, bk)
 		b.call(key, 0.12, 0.0, minf(z0, z1), w - 0.12, 0.22, maxf(z0, z1), 0.008, bk)
 		b.call(key, 0.12, h - 0.16, minf(z0, z1), w - 0.12, h, maxf(z0, z1), 0.008, bk)
-		var n := maxi(2, int(h / 1.1))
+		var n := maxi(3, int(h / 1.1))      # (never two rows: what is left between four panels is a cross, and the last door has a face hung on it)
 		for j in n:
 			var y0 := 0.22 + (h - 0.38) * j / n
 			var y1 := 0.22 + (h - 0.38) * (j + 1) / n
@@ -824,7 +860,8 @@ static func _in_sets(p: Kit, g: RandomNumberGenerator, x0: float, x1: float, y: 
 			if tt < 0.016:
 				x = x1
 				break
-			_book(p, key, x, tt, y, bh, 0.368, lab, (1 if i == 0 else 0) + (2 if i == n - 1 else 0), 0.17 + 0.3 * bh)
+			var last := i == n - 1 or x1 - 0.003 - (x + tt) < 0.016      # (or there is no room for another: then this one's side is seen beside the upright)
+			_book(p, key, x, tt, y, bh, 0.368, lab, (1 if i == 0 else 0) + (2 if last else 0), 0.17 + 0.3 * bh)
 			x += tt
 
 
@@ -1025,18 +1062,17 @@ static func desk(k: Kit, v := 0) -> String:
 
 
 # ------------------------------------------------------------------ cloth
-## a hanging cloth w by h from its top edge at the origin, facing +z: folds, a little fuller at the foot
-## a robe on a hook: the hook at y 2.05, the hem a hand off the floor
-static func cape(k: Kit, key := "blkc", v := 0) -> String:
-	var nm := "cape_%s_%d" % [key, v]
+## a robe on a hook: the hook at y 2.05, the hem a hand off the floor (no `hook`: it stands on a yoke)
+static func cape(k: Kit, key := "blkc", v := 0, hook := true) -> String:
+	var nm := "cape_%s_%d%s" % [key, v, "" if hook else "_n"]
 	if k.has_part(nm):
 		return nm
-	cape_on(k.part(nm, 60.0), key, v)
+	cape_on(k.part(nm, 60.0), key, v, hook)
 	return nm
 
 
 ## the same, drawn into a kit at hand (a shop's window)
-static func cape_on(p: Kit, key: String, v := 0) -> void:
+static func cape_on(p: Kit, key: String, v := 0, hook := true) -> void:
 	var L := 1.33 + 0.08 * v
 	var top := 1.90
 	var rows: Array = []
@@ -1050,19 +1086,86 @@ static func cape_on(p: Kit, key: String, v := 0) -> void:
 	p.sheet(key, rows, true, -1.0)
 	for s: float in [-1.0, 1.0]:      # the sleeves, hanging
 		p.tube(key, Kit.bend(PackedVector3Array([Vector3(0, top - 0.115, s * 0.190), Vector3(0.0, top - 0.20, s * 0.262), Vector3(0.012 * s, top - 0.78 - 0.03 * v, s * 0.288)]), 0.07, 3), [0.045, 0.054, 0.060, 0.064, 0.074, 0.086], 10, true)
-	p.tube("brass", PackedVector3Array([Vector3(0, 1.925, 0), Vector3(0, 2.045, 0), Vector3(0.022, 2.075, 0), Vector3(0.030, 2.055, 0)]), 0.0055, 5)
+	if hook:
+		p.tube("brass", PackedVector3Array([Vector3(0, 1.925, 0), Vector3(0, 2.045, 0), Vector3(0.022, 2.075, 0), Vector3(0.030, 2.055, 0)]), 0.0055, 5)
 
 
+## what a robe hangs on when nobody is in it: a yoke that falls away to either side as a pair of shoulders does, thick at the neck, and a turned block
+## where the collar lies (`neck`: its radius, its height over the yoke). A straight bar across a pole is a cross, and in a lit niche with the robe gone
+## it is nothing else; with stays under it it is an umbrella; and a collar left open, a ring, throws a wheel on the wall. Closed it throws a head
+## over the shoulders, which is what the stand is waiting for
+static func yoke(k: Kit, key: String, y: float, w: float, neck: Vector2, r := 0.010) -> void:
+	var line := PackedVector3Array()
+	var thick: Array = []
+	for i in 17:
+		var t := i / 8.0 - 1.0
+		line.append(Vector3(t * w, y - 0.36 * w * pow(absf(t), 1.5), 0.0))
+		thick.append(r * lerpf(1.7, 0.8, sqrt(absf(t))))
+	k.tube(key, line, thick, 8, true)
+	var turned := PackedVector2Array()
+	for q: Vector2 in [Vector2(0.0, 0.0), Vector2(0.0, 0.35), Vector2(0.78, 0.74), Vector2(1.0, 0.92), Vector2(0.95, 1.06), Vector2(0.55, 1.26)]:
+		turned.append(Vector2(lerpf(r * 1.6, neck.x, q.x), y + neck.y * q.y))
+	turned.append(Vector2(0.0, y + neck.y * 1.34))
+	k.lathe_at(key, Vector2.ZERO, turned, 20)
+
+
+## a dressmaker's form: what a small robe hangs on, and what is left in a lit niche when somebody has taken the robe. (There a yoke on a pole was a cross
+## first and then, its shoulders falling, a sword in a stone.) Linen over a carved body with no arms and no head: a turned cap in the neck, a plate
+## in either armhole, a tape round the waist and a seam down the front. x is its width, +z its front; `y` its shoulders, `w` half their width, `foot` where its pole stands
+static func form(k: Kit, cloth: String, metal: String, tape: String, y: float, w: float, foot: float) -> void:
+	var u := w / 0.136
+	var ring := func(q: Array, out: float) -> PackedVector3Array:
+		var o := PackedVector3Array()
+		for i in 41:
+			var a := TAU * (i % 40) / 40.0
+			o.append(Vector3(sin(a) * (float(q[1]) * u + out), y + float(q[0]) * u, cos(a) * (float(q[2]) * u + out) + float(q[3]) * u))
+		return o
+	var body := [[0.118, 0.041, 0.038, -0.004], [0.092, 0.043, 0.040, -0.003], [0.072, 0.060, 0.045, -0.002], [0.050, 0.096, 0.052, 0.0], [0.026, 0.124, 0.058, 0.002],
+		[0.0, 0.136, 0.064, 0.004], [-0.060, 0.131, 0.072, 0.006], [-0.140, 0.116, 0.077, 0.006], [-0.220, 0.104, 0.073, 0.004], [-0.300, 0.097, 0.068, 0.002],
+		[-0.380, 0.104, 0.073, 0.0], [-0.455, 0.113, 0.079, -0.002], [-0.475, 0.109, 0.075, -0.002]]
+	var rows: Array = []
+	var seam := PackedVector3Array()
+	for q: Array in body:
+		rows.append(ring.call(q, 0.0))
+		seam.append(rows[-1][0])
+	k.sheet(cloth, rows, true, -1.0)
+	k.tube(tape, seam, 0.0016, 5)
+	k.sheet(tape, [ring.call([-0.293, 0.0972, 0.0682, 0.002], 0.0014), ring.call([-0.307, 0.0972, 0.0682, 0.002], 0.0014)], true, -1.0)
+	var board := PackedVector2Array()
+	for i in 28:
+		board.append(Vector2(sin(TAU * i / 28.0) * 0.112 * u, (cos(TAU * i / 28.0) * 0.078 - 0.002) * u))
+	k.prism(metal, board, y - 0.488 * u, y - 0.473 * u)
+	k.tube(metal, PackedVector3Array([Vector3(0, foot, 0), Vector3(0, y - 0.48 * u, 0)]), 0.012, 10)
+	var turn := func(at: float, pr: Array) -> void:
+		var line := PackedVector2Array()
+		for q: Vector2 in pr:
+			line.append(Vector2(q.x * u, at + q.y * u))
+		k.lathe_at(metal, Vector2.ZERO, line, 20)
+	turn.call(y - 0.532 * u, [Vector2(0.012, 0.0), Vector2(0.021, 0.007), Vector2(0.023, 0.020), Vector2(0.034, 0.044)])
+	turn.call(y + 0.114 * u, [Vector2(0.041, 0.0), Vector2(0.046, 0.004), Vector2(0.045, 0.012), Vector2(0.030, 0.021), Vector2(0.013, 0.028), Vector2(0.010, 0.038), Vector2(0.014, 0.048), Vector2(0.0, 0.056)])
+	for s: float in [-1.0, 1.0]:
+		k.push(Transform3D(Basis(Vector3(0, -1.45 * s, 0), Vector3(s, 0, 0), Vector3(0, 0, 1)), Vector3(0.119 * u * s, y - 0.050 * u, 0.005 * u)))
+		k.lathe(metal, PackedVector2Array([Vector2(0.030, 0.0) * u, Vector2(0.030, 0.014) * u, Vector2(0.026, 0.018) * u, Vector2(0.0, 0.019) * u]), 20)
+		k.pop()
+
+
+## a hanging cloth w by h from its top edge at the origin, facing +z: folds, a little fuller at the foot
 static func curtain(p: Kit, key: String, w: float, h: float, folds := 5, amp := 0.07, seed := 1.0, from_hem := false) -> void:
 	var rows: Array = []
-	var nx := folds * 6
-	for j in 7:
-		var t := j / 6.0
+	var nx := folds * 8
+	for j in 8:
+		var t := j / 7.0
 		var row := PackedVector3Array()
 		for i in nx + 1:
 			var u := float(i) / nx
-			var a := amp * (0.45 + 0.55 * t) * (0.75 + 0.35 * sin(u * 9.0 + seed * 3.0))
-			row.append(Vector3((u - 0.5) * w * (1.0 + 0.03 * t), -h * t, sin(u * TAU * folds + seed + 0.5 * sin(t * 2.0 + seed)) * a))
+			# the rings are at one distance from each other; further down each fold goes where it likes, takes from the one beside it, and no two
+			# are as deep. And a fold is a loop, wider at its crest than where it comes from: a sine is a sheet of tin
+			var way := u + t * (0.34 * sin(u * 11.0 + seed * 4.1) + 0.21 * sin(u * 23.0 + seed * 1.7)) / folds * smoothstep(0.0, 0.06, u) * smoothstep(1.0, 0.94, u)
+			var a := amp * (0.38 + 0.62 * sqrt(t)) * (0.74 + 0.30 * sin(u * 9.0 + seed * 3.0) + 0.26 * t * sin(u * 31.0 + seed * 5.0))
+			var f := way * TAU * folds + seed + 0.5 * sin(t * 2.0 + seed)
+			# (round on its crest and leaning to one side, now this one, now that; with its top cut flat it was a row of boards)
+			var lean := 0.24 * sin(u * 17.0 + seed * 2.0 + 0.8 * t)
+			row.append(Vector3((u - 0.5) * w * (1.0 + 0.03 * t) - minf(0.30 * a, 0.09 * w / folds) * sin(2.0 * f), -h * t, (sin(f) + lean * sin(2.0 * f + 0.7)) * a + 0.25 * amp * t * sin(u * 5.0 + seed)))
 		rows.append(row)
 	if from_hem:
 		rows.reverse()
@@ -1147,7 +1250,22 @@ static func card(p: Kit, key: String, c: Vector3, d: Vector3, side: Vector3, w: 
 	p.panel(key, c - s, c + s, c + s + d.normalized() * h, c - s + d.normalized() * h, n)
 
 
-## a tree h high, its crown r across: a trunk that forks, limbs, sprigs of leaf cards at their ends. v: which one
+## a spray: a twig s long from c along d, and on it six sprigs of the card, each as large as the plant's own (a sprig of ginkgo is a hand and a
+## half; drawn three times that, one to a card, the leaves in the House were as big as plates)
+static func _spray(p: Kit, leaf: String, c: Vector3, d: Vector3, side: Vector3, s: float, lit: Vector3, g: RandomNumberGenerator) -> void:
+	var u := side.normalized()
+	p.tube("bark", PackedVector3Array([c, c + d * s * 0.93]), [0.0075, 0.003], 3)
+	var n := d.cross(u)
+	for j in 6:
+		var t := 0.18 + 0.15 * j
+		var turn := (1.0 if j % 2 == 0 else -1.0) * lerpf(1.15, 0.15, t) + g.randf_range(-0.22, 0.22)
+		var e := (d * cos(turn) + u * sin(turn)).rotated(d, g.randf_range(-0.8, 0.8)).normalized()
+		var w := s * g.randf_range(0.36, 0.48)
+		card(p, leaf, c + d * s * t, e, n.cross(e).rotated(e, g.randf_range(-0.6, 0.6)), w, w, lit)
+
+
+## a tree h high, its crown r across: a trunk that forks and goes on, limbs, twigs, sprigs of leaf at their ends (a card over 0.4 m is a spray of
+## six). v: which one
 static func tree(k: Kit, leaf: String, h := 6.0, r := 2.4, v := 0, size := 0.75, fill := 1.0) -> String:
 	var nm := "tree_%s_%d_%d" % [leaf.replace(".", ""), int(h * 10), v] + ("" if fill >= 1.0 else "_f%d" % int(fill * 100.0))
 	if k.has_part(nm):
@@ -1165,22 +1283,24 @@ static func tree(k: Kit, leaf: String, h := 6.0, r := 2.4, v := 0, size := 0.75,
 	p.tube("bark", trunk, rr, 9)
 	var cen := Vector3(top.x, h * 0.70, top.z)
 	var n := 7
-	for i in n:
+	for i in n + 1:      # (the last is the trunk itself, going on: it used to end where its limbs began, sawn off)
+		var lead := i == n
 		var a := TAU * i / n + g.randf_range(-0.3, 0.3)
-		var f := g.randf_range(0.55, 1.0)
+		var f := 1.0 if lead else g.randf_range(0.55, 1.0)
 		var st := mid.lerp(top, f)
 		var out := Vector3(cos(a), 0, sin(a))
-		var en := st + out * r * g.randf_range(0.62, 0.95) + Vector3(0, h * g.randf_range(0.12, 0.40), 0)
-		var kn := st.lerp(en, 0.45) + Vector3(0, h * 0.045, 0) + out * r * 0.08
+		var en := st + out * r * (0.16 if lead else g.randf_range(0.62, 0.95)) + Vector3(0, h * (0.36 if lead else g.randf_range(0.12, 0.40)), 0)
+		var kn := st.lerp(en, 0.45) + Vector3(0, h * (0.0 if lead else 0.045), 0) + out * r * (0.12 if lead else 0.08)
 		var lb := Kit.bend(PackedVector3Array([st, kn, en]), r * 0.4, 3)
 		var r2: Array = []
 		for j in lb.size():
-			r2.append(tk * lerpf(0.52, 0.12, float(j) / (lb.size() - 1)))
+			r2.append(tk * lerpf(0.61 if lead else 0.52, 0.055, float(j) / (lb.size() - 1)))
 		p.tube("bark", lb, r2, 6)
 		for q in 6:
-			var t := 0.34 + 0.66 * (q + g.randf()) / 6.0
-			var c := lb[mini(int(t * (lb.size() - 1)), lb.size() - 1)].lerp(lb[mini(int(t * (lb.size() - 1)) + 1, lb.size() - 1)], fposmod(t * (lb.size() - 1), 1.0))
-			c += Vector3(g.randf_range(-0.3, 0.3), g.randf_range(-0.12, 0.3), g.randf_range(-0.3, 0.3)) * r * 0.42
+			var t := minf(1.0, 0.34 + 0.66 * (q + g.randf()) / 6.0) if q < 5 else 1.0
+			var on := lb[mini(int(t * (lb.size() - 1)), lb.size() - 1)].lerp(lb[mini(int(t * (lb.size() - 1)) + 1, lb.size() - 1)], fposmod(t * (lb.size() - 1), 1.0))
+			var c := on + Vector3(g.randf_range(-0.3, 0.3), g.randf_range(-0.12, 0.3), g.randf_range(-0.3, 0.3)) * r * 0.42
+			p.tube("bark", PackedVector3Array([on, on.lerp(c, 0.55) + Vector3(0, 0.12 * on.distance_to(c), 0), c]), [tk * 0.10, tk * 0.075, tk * 0.045], 4)      # (what it grows on: a clump of leaves beside a branch floats)
 			for m in 6:
 				var th := g.randf() * TAU
 				var up := g.randf_range(-0.35, 0.9)
@@ -1190,7 +1310,10 @@ static func tree(k: Kit, leaf: String, h := 6.0, r := 2.4, v := 0, size := 0.75,
 				var s := size * g.randf_range(0.75, 1.3)
 				if fill < 1.0 and g.randf() > fill:      # (a tree that has dropped most of it)
 					continue
-				card(p, leaf, c, d, side, s, s, lit)
+				if size > 0.40:
+					_spray(p, leaf, c, d, side, s, lit, g)
+				else:
+					card(p, leaf, c, d, side, s, s, lit)
 	p.sol_cyl(Vector3.ZERO, tk * 1.6, h * 0.5)
 	return nm
 
@@ -1255,3 +1378,98 @@ static func tub(k: Kit, r := 1.4, h := 0.62, key := "ash", seat := false) -> Str
 			p.sol_box(-r * 0.46, 0.0, -0.22, r * 0.46, 0.48, 0.22)
 			p.pop()
 	return nm
+
+
+# ------------------------------------------------------------------ water one can wash in
+## a hand of clear water: the shared still water with its bed seen through it, and rings round every place something falls into it (`falls`: x, z in
+## the frame xf, in the order of x). The shader knows one fall, so each has a piece of its own; its rings are spent where the next piece begins
+static func basin(z: Node3D, xf: Transform3D, r: Rect2, y: float, falls: PackedVector2Array, tint := Vector3(0.030, 0.085, 0.060)) -> void:
+	var cuts := PackedFloat32Array([r.position.x])
+	for i in falls.size() - 1:
+		cuts.append((falls[i].x + falls[i + 1].x) * 0.5)
+	cuts.append(r.end.x)
+	for i in cuts.size() - 1:
+		var c := falls[i] if i < falls.size() else r.get_center()
+		var m := ShaderMaterial.new()
+		m.shader = load("res://shaders/water_still.gdshader")
+		for u: Array in [["colour", tint], ["roughness", 0.03], ["metal", 0.0], ["shore", true], ["shore_foam", 0.0], ["clear_sigma", Vector3(1.4, 0.35, 0.55)], ["glow", 0.5], ["fountain_local", true]]:
+			m.set_shader_parameter(u[0], u[1])
+		Water.clear_material(m, 1.1)
+		m.set_shader_parameter("caustic_scale", 2.6)
+		m.set_shader_parameter("caustic_k", 0.5)
+		if i < falls.size():
+			m.set_shader_parameter("wk_fountain", Vector4(0.0, 0.0, 1.0, 0.0))
+			m.set_shader_parameter("wk_fountain_k", Vector4(1.0 / 0.042, 2.4, 8.5, 0.0))      # (rings four centimetres apart, gone within a hand or two)
+		var st := SurfaceTool.new()
+		st.begin(Mesh.PRIMITIVE_TRIANGLES)
+		st.set_normal(Vector3.UP)
+		var q: Array = []
+		for e: Vector2 in [Vector2(cuts[i], r.position.y), Vector2(cuts[i + 1], r.position.y), Vector2(cuts[i + 1], r.end.y), Vector2(cuts[i], r.end.y)]:
+			q.append(xf.basis * Vector3(e.x - c.x, 0, e.y - c.y))      # (turned here and not by the node: the shader takes its rings for the world's)
+		for j: int in [0, 1, 2, 0, 2, 3]:
+			st.add_vertex(q[j])
+		_water_node(z, st.commit(), m, xf * Vector3(c.x, y, c.y), 0.0)
+
+
+## streams from spouts: clear where they leave, drawn thin by their own speed (as much goes by at the foot as at the mouth), broken only where they land
+static func streams(z: Node3D, xf: Transform3D, mouths: PackedVector3Array, v0: Vector3, y1: float, r: float) -> void:
+	var m := ShaderMaterial.new()
+	m.shader = load("res://shaders/fountain_jet.gdshader")
+	for u: Array in [["water_tint", Vector3(0.55, 0.70, 0.68)], ["flow_rate", 1.7], ["flutter_amp", 0.0010], ["opacity", 0.9]]:
+		m.set_shader_parameter(u[0], u[1])
+	var st := SurfaceTool.new()
+	st.begin(Mesh.PRIMITIVE_TRIANGLES)
+	const N := 16
+	const M := 10
+	var side := v0.cross(Vector3.UP).normalized()
+	var lay := func(a: Array, b: Array) -> void:
+		for q in M:
+			for w: Array in [a[q], a[q + 1], b[q + 1], a[q], b[q + 1], b[q]]:
+				st.set_normal((xf.basis * (w[1] as Vector3)).normalized())
+				st.set_uv(w[2])
+				st.set_color(w[3])
+				st.add_vertex(xf * (w[0] as Vector3))
+	for p: Vector3 in mouths:
+		var T := (v0.y + sqrt(v0.y * v0.y + 19.62 * (p.y - y1))) / 9.81
+		var prev: Array = []
+		for i in N + 1:
+			var u := float(i) / N
+			var t := T * u
+			var v := v0 + Vector3(0, -9.81 * t, 0)
+			var c := p + v0 * t + Vector3(0, -4.905 * t * t, 0)
+			var n := side.cross(v).normalized()
+			var rr := r * sqrt(v0.length() / v.length())
+			var foot := smoothstep(0.80, 1.0, u)
+			var ring: Array = []
+			for q in M + 1:
+				var b := TAU * q / M
+				var d := side * cos(b) + n * sin(b)
+				ring.append([c + d * rr, d, Vector2(float(q) / M, lerpf(0.10 * u, 0.5, foot)), Color(1.0, 0.02 + 0.6 * foot, lerpf(0.42, 0.62, foot))])
+			if i > 0:
+				lay.call(prev, ring)
+			prev = ring
+		# ... and the bubbles it carries under, a hand's breadth of them
+		var at := Vector3(p.x + v0.x * T, y1 + 0.0015, p.z + v0.z * T)
+		prev = []
+		for w: Vector2 in [Vector2(0.001, 0.80), Vector2(0.012, 0.72), Vector2(0.026, 0.40), Vector2(0.050, 0.0)]:
+			var ring: Array = []
+			for q in M + 1:
+				var b := TAU * q / M
+				ring.append([at + Vector3(cos(b), 0, sin(b)) * w.x, Vector3.UP, Vector2(float(q) / M, 0.45 + 8.0 * w.x), Color(1.0, 0.95, w.y)])
+			if not prev.is_empty():
+				lay.call(prev, ring)
+			prev = ring
+	_water_node(z, st.commit(), m, Vector3.ZERO, 0.3)
+
+
+static func _water_node(z: Node3D, mesh: Mesh, m: Material, at: Vector3, before: float) -> void:
+	var mi := MeshInstance3D.new()
+	mi.name = "Water"
+	mi.mesh = mesh
+	mi.material_override = m
+	mi.position = at
+	mi.sorting_offset = before
+	mi.layers = int(z.call("layers"))
+	mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	mi.gi_mode = GeometryInstance3D.GI_MODE_DISABLED
+	z.add_child(mi)

@@ -29,12 +29,13 @@ uniform float sat = 1.0;
 uniform float calm = 0.0;               // a loud figure hushed
 uniform vec3 mean_c = vec3(0.5);
 // WHERE PEOPLE HAVE ALWAYS WALKED: a line from point to point (xy, in the zone's metres; w: half its width there; z 1: the line ends
-// here and the next point begins another). The stone along it is paler, its joints are full, and out of doors the wet stays in it
-uniform vec4 worn[24];
+// here and the next point begins another; 0.1 .. 0.4: a line walked harder than the rest). The stone along it is paler, its joints are full, and out of doors the wet stays in it
+uniform vec4 worn[36];
 uniform int worn_n = 0;
 uniform float worn_k = 0.7;
 uniform vec2 worn_to = vec2(1.45, 0.06);       // how much paler; how much duller
 uniform vec3 worn_c = vec3(0.0);               // polished black goes grey where it is walked on: to this (and only then does it show a light that lies on it)
+uniform float worn_rag = 1.0;                  // how ragged its edge is. (On a polished floor it has none: with one, the way down a side aisle was a spill)
 
 float h1(vec2 p) { vec3 q = fract(vec3(p.xyx) * 0.1031); q += dot(q, q.yzx + 33.33); return fract((q.x + q.y) * q.z); }
 float vn(vec2 p) {
@@ -43,17 +44,20 @@ float vn(vec2 p) {
 	f = f * f * (3.0 - 2.0 * f);
 	return mix(mix(h1(i), h1(i + vec2(1.0, 0.0)), f.x), mix(h1(i + vec2(0.0, 1.0)), h1(i + vec2(1.0, 1.0)), f.x), f.y);
 }
-float wear_at(vec2 m) {
+vec2 wear_at(vec2 m) {
 	float k = 0.0;
+	float hard = 0.0;
 	for (int i = 0; i < worn_n - 1; i++) {
 		if (worn[i].z > 0.5) { continue; }
 		vec2 a = worn[i].xy;
 		vec2 d = worn[i + 1].xy - a;
 		float t = clamp(dot(m - a, d) / max(dot(d, d), 1e-4), 0.0, 1.0);
 		float w = mix(worn[i].w, worn[i + 1].w, t);
-		k = max(k, 1.0 - length(m - a - d * t) / w);
+		float q = 1.0 - length(m - a - d * t) / w;
+		k = max(k, q);
+		hard = max(hard, worn[i].z * 2.5 * smoothstep(0.0, 0.5, q));
 	}
-	return k;
+	return vec2(k, hard);
 }
 float hexd(vec2 p) { p = abs(p); return max(p.y, p.x * 0.8660254 + p.y * 0.5); }
 
@@ -118,16 +122,19 @@ void fragment() {
 	c *= 1.0 + (h1(id + 41.0) - 0.5) * 2.0 * vary;
 	float ln = (1.0 - smoothstep(joint * 0.5, joint * 0.5 + w, edge)) * clamp(joint / w, 0.0, 1.0);
 	float wk = 0.0;
+	float hd = 0.0;
 	if (worn_n > 1) {
-		wk = wear_at(m + org);
-		wk = smoothstep(0.0, 0.75, wk + (vn(m * 0.9) - 0.5) * 0.34 + (vn(m * 4.3 + 3.0) - 0.5) * 0.12) * worn_k;
+		vec2 wh = wear_at(m + org);
+		wk = wh.x;
+		hd = wh.y;
+		wk = smoothstep(0.0, mix(1.0, 0.75, worn_rag), wk + ((vn(m * 0.9) - 0.5) * 0.34 + (vn(m * 4.3 + 3.0) - 0.5) * 0.12) * worn_rag) * worn_k;
 		float l = dot(c, vec3(0.2126, 0.7152, 0.0722));
-		c = mix(c, dot(worn_c, vec3(1.0)) > 0.0 ? worn_c * (0.75 + 0.5 * vn(m * 7.0)) + c : mix(c, vec3(l), 0.35) * worn_to.x + 0.004, wk);
+		c = mix(c, dot(worn_c, vec3(1.0)) > 0.0 ? worn_c * (0.75 + 0.5 * vn(m * 7.0)) * (1.0 + 0.9 * hd) + c : mix(c, vec3(l), 0.35) * worn_to.x + 0.004, wk);
 		ln *= 1.0 - 0.6 * wk;
 	}
 	ALBEDO = mix(c, joint_col, ln);
 	METALLIC = joint_metal * ln;
-	float wr = r * rough_mul + rough_add + worn_to.y * wk;
+	float wr = r * rough_mul + rough_add + (worn_to.y + 0.22 * hd) * wk;
 	float ro = clamp(mix(mix(wr, 0.32, ln), 0.05, wet), 0.03, 1.0);
 	if (pools > 0.0) {
 		// water lies where the slabs have settled, each a little its own way, and drains at the joints; the rest is damp, and darker for it

@@ -53,6 +53,22 @@ func _process(_d: float) -> bool:
 	return true
 
 
+## who is somewhere else in the middle of a stretch of work, though he has the time to be there and back: {role: how many}
+func _stayed(sim: Node3D) -> Dictionary:
+	var out := {}
+	var t: float = sim.get("clock_min")
+	for c: Dictionary in sim.get("citizens"):
+		var b: Array = sim.call("_block_at", c, t)
+		var S: Array = c["sched"]
+		if str(S[b[0]][1]) != "WORK" or str(c["act"]) in ["WORK", "FETCH", "DELIVER", "SIT", "LEAN", "SOCIALIZE"]:
+			continue
+		var on: String = sim.call("_dest_for", c, str(S[(int(b[0]) + 1) % S.size()][1]))
+		if t < float(b[2]) - float(sim.call("walk_min", str(c["work"]), on)) - 2.0:
+			var k := "%s: %s" % [c["role"], c["act"]]
+			out[k] = int(out.get(k, 0)) + 1
+	return out
+
+
 func _run() -> void:
 	var pool := PoolStub.new()
 	root.add_child(pool)
@@ -73,6 +89,7 @@ func _run() -> void:
 			names[c["person_name"]] = true
 	ok("every one has a name of his people", named == cits.size() and names.size() > cits.size() * 0.6, "%d named, %d different" % [named, names.size()])
 	ok("and is found by it", not (sim.call("find_actors_by_name", str(cits[7]["person_name"])) as Array).is_empty())
+	ok("whoever works at this hour is at it", _stayed(sim).is_empty(), str(_stayed(sim)))
 	# ------------------------------------------------------------------ the mover, a frame at a time at the game's own pace
 	sim.set("side_seen", "far")
 	var eye := Vector3(55.0, 136.6, -90.0)
@@ -173,17 +190,37 @@ func _run() -> void:
 	var hungry0 := int(mt["hungry"])
 	var hungry_from := float(sim.get("clock_min"))
 	var bed_off := -1
+	var undrawn := PackedStringArray()      # (what lies on a dock and has no piece there to be seen as)
+	var most := {"near.dock": 0, "far.dock": 0}
+	var left := -1.0
 	for q in 30 * 4:
 		sim.call("step_minutes", 15.0)
 		var hr := fposmod(float(sim.get("clock_min")) / 60.0, 24.0)
 		if absf(hr - 2.0) < 0.13:
 			bed_off = int(sim.call("off_bed_sleepers"))
+		for pid: String in most:
+			var lies: Dictionary = sim.call("_stock_at", pid)
+			var kg := 0.0
+			var n := 0
+			for g: String in lies:
+				kg += float(lies[g])
+				n += 0 if float(lies[g]) < 1e-3 or SimPlan.BOX.has(g) else 1
+			for e: Dictionary in ((sim.get("places") as Dictionary)[pid]["containers"] as Array):
+				var here := int(sim.call("pieces_at", pid, str(e["prop"])))
+				most[pid] = int(most[pid]) + here
+				n += maxi(0, here - int(e["n"]))
+			if n > 0:
+				undrawn.append("%s at %.1f h: %s" % [pid, hr, lies])
+			if pid == "near.dock" and absf(hr - 11.0) < 0.13:
+				left = kg
 		for c: Dictionary in cits:
 			var p: Vector3 = (sim.call("citizen_pos", c) as Dictionary)["pos3"]
 			if (str(c["side"]) == "near") != (p.z > 40.0):
 				crossed[c["id"]] = p
 	ok("at two in the morning every sleeper is in his bed", bed_off == 0, str(bed_off))
 	ok("nobody of one people is ever on the other's side", crossed.is_empty(), str(crossed).left(200))
+	ok("what is set down on a dock is drawn there, to the last sack", undrawn.is_empty() and int(most["near.dock"]) > 0 and int(most["far.dock"]) > 0, "%s %s" % [most, "; ".join(undrawn).left(300)])
+	ok("and by eleven it has been carried in", left >= 0.0 and left < 1e-3, "%.1f kg left on the porters' stone" % left)
 	var who := PackedStringArray()
 	for c: Dictionary in cits:
 		if float(c.get("went_hungry", -1.0)) > hungry_from and who.size() < 4:

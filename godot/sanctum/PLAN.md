@@ -4,7 +4,7 @@ The Sanctum is the True Heirs' arcology at the middle of Fulcrum. Its interior w
 `kits/ancients/targets/sanctum/PLAN-INTERIORS.md` (2026-12-08, "a plan, nothing built"). This file says what an audit of that
 plan found, what was changed and why, and what now stands in `godot/sanctum.tscn`.
 
-**Built:** one continuous way through the building, from the forecourt to the roof garden: 15 zones, 50 rooms, one worked
+**Built:** one continuous way through the building, from the forecourt to the roof garden: 15 zones, 52 rooms, one worked
 example of each of the source plan's seven grammars. **Not built:** the rest of its 9.7 M m2 (the Ministries, the Seals, the
 Conclave, the Works' plant halls, twenty-nine of the thirty houses).
 
@@ -50,8 +50,8 @@ The arithmetic is `python3 godot/sanctum/tools/audit_plan.py` (under a second, r
 | 18 | A line of white stone from the road to the Hall's door | It stopped at a door | It is the State's own way, never stepped on, and goes on: across the Hall as a runner nobody uses beside a worn track everybody does, through the Register, and out over the roof's north parapet, where it ends above the clouds |
 
 Checked in the running scene as well: `Plan.audit()` (no room in the star's wall, no two in one volume, every way at least 0.9 by
-2.1 m, every room reached and every one left again, and at least 0.6 m of solid behind every niche) finds no fault in 50 rooms and
-54 links.
+2.1 m, every room reached and every one left again, and at least 0.6 m of solid behind every niche) finds no fault in 52 rooms and
+56 links.
 
 ### What a fresh eye found in the plan, and the second draft
 
@@ -94,11 +94,12 @@ The drawing `docs/00_route.jpg` is this table to scale.
 | II | The Hall of Petitions | amber, from one screen | A queue down the middle of a black floor; a pneumatic stand at every pier; a giant's shadow that nods. **Fill in a petition, and give it up** |
 | | its near side | a bare arc lamp, a white line under the door | how it is done: a lamp, a flat wooden figure, a bow that one may work oneself; the visitor's own shadow beside it. The workshop with its nine pairs of hands; the porters' room |
 | III | The Register | green shades and brass | 41 clerks round a talking head; 4,511 tags on a wall for petitions not answered, the last one the visitor's. An usher comes through with a tube every half a minute or so and goes back with one |
-| IV | The Undercroft | black water, lamps along it, one cold shaft | one comes in three metres up and goes down to the water. 26 m high, piers of 5 m; the great main with a closed-eyed face over it; a ride in a lamp boat |
+| IV | The Undercroft | black water, lamps along it, one cold shaft | one comes in three metres up and goes down to the water. 26 m high, piers of 5 m; the great main with a closed-eyed face over it; a ride in a lamp boat, that goes past the face |
 | | the Cut | | 2.2 m wide between the podium and the stalk, so that what comes next is high |
 | V | The Throat | a drop of daylight at the top | 90 m, walked, with a landing for each thing taken from one: the eyes lowered, the robing (a petitioner's mask, or none), the visor. A trunk car for those who will not walk |
 | VI | The Roll | 5,000 names as a wall of small lamps | about 1,500 are lit: those at home. One changes while one watches |
-| VII | The Forum | the Sunfall, 2,500 lx and moving | the first full daylight since the gate. A water clock, a hanging lantern, a green line of beds, tea, four shops one can look into, six more; a lift with seven stops |
+| VII | The Forum | the Sunfall, 2,500 lx and moving | the first full daylight since the gate. A water clock, a hanging lantern, a green line of beds, tea, four shops one can look into, six more; a lift with eight stops |
+| | the Balconies, five storeys up | paper windows with a lamp behind them, and the square's own light from below | the walk of those who live over the square; six balconies of glass, from which one sees all of it. **Fold a form, and let it go** |
 | | the Hanging Farms, at its foot | what is left of the Sunfall | six walls of beds on six kinds of works: tanks, mushroom racks, drying lofts, a wall of seed drawers. One drawer is open, and has no label |
 | VIII | The Refuge | one white lamp | a theatre: a man in a chair under a rig of six arms, two of them at work; twelve who watch from behind glass and are not named; a gallery from which one looks on, too |
 | IX | A Gold House | 10:00, the seam's sun through 28 m of glass | the shared solar: trees, a rill, a fountain, five storeys of balconies, forty-two doors of which nine are lit; a gold face on onyx, seen from the window |
@@ -106,9 +107,9 @@ The drawing `docs/00_route.jpg` is this table to scale.
 | | behind its panelling | a tin shade; a door ajar | the servitors' passage, the lamp room, and the cell of the one person who lives here, with two books read to pieces |
 | | the one beside it, held | slits of cold light, one lamp | the same rooms under sheets, the pegs empty. **Ring**: the steward wakes and the suite with it. One door stays tied |
 | XI | The Ancestors' Gallery | one lamp in ten | 79 m long; walking past, one is lit to the next. Half way a crossing under a round eye. The last bays are uncut |
-| XII | The Hall of Last Light | noon | the last window, and one ray that goes from it through three doors to a stone (section 2); the Unrobing, the Carving Room, the Chamber |
+| XII | The Hall of Last Light | noon | the last window, and one ray that goes from it, straight, through a gilded shaft in each wall to the carver's chair (section 2); the Unrobing, the Carving Room, the Chamber |
 | XIII | The Long Quiet | an onyx ceiling with no window behind it | someone breathing. The petition from II is here, in a tube nobody opened. The way out passes through the proxy's room and a mask one may put on |
-| XIV | The Lantern | noon, 40,000 lx | a wheel that turns the mirrors away from the square 210 m below; hedges, a tea garden and the gardeners' room, where one petition is answered; the tops of the clouds one walked in under. The white stripe from the gate ends at the north parapet, where a face looks out |
+| XIV | The Lantern | noon, 40,000 lx | a wheel that turns the mirrors away from the square 210 m below; hedges, a stair to the terrace behind the mirrors, two places to lean out over the well, a tea garden and the gardeners' room, where one petition is answered; the tops of the clouds one walked in under. The white stripe from the gate ends at the north parapet, where a face looks out |
 
 ## 4. The rooms
 
@@ -117,9 +118,11 @@ From the same data the scene is built on (`sn_plan.gd`; `tools/draw_plan.py room
 <!-- rooms -->
 | Room | Zone | Floor | Area | Height | State |
 |---|---|---|---|---|---|
-| The Forecourt | I The South Gate | 0.0 m | 8,760 m2 | 60 m | kept |
+| The Forecourt | I The South Gate | 0.0 m | 8,880 m2 | 60 m | kept |
 | The Gate of the Heirs | I The South Gate | 0.5 m | 473 m2 | 24 m | kept |
 | The South Atrium | I The South Gate | 0.5 m | 3,003 m2 | 29.5 m | kept |
+| The Cloakroom | I The South Gate | 0.5 m | 29 m2 | 3.2 m | kept |
+| The Washroom | I The South Gate | 0.5 m | 29 m2 | 3.2 m | kept |
 | The Petitioners' Door | II The Hall of Petitions | 0.5 m | 32 m2 | 13 m | kept |
 | The Hall of Petitions | II The Hall of Petitions | 0.5 m | 2,477 m2 | 25 m | kept |
 | The Near Side | II The Hall of Petitions | 2.1 m | 158 m2 | 18 m | kept |
@@ -128,7 +131,7 @@ From the same data the scene is built on (`sn_plan.gd`; `tools/draw_plan.py room
 | The Register | III The Register | 0.5 m | 1,080 m2 | 14 m | kept |
 | The Paper Gate | III The Register | 0.5 m | 80 m2 | 5 m | kept |
 | The Undercroft | IV The Undercroft | -2.5 m | 8,372 m2 | 26 m | machine |
-| The Cut | IV The Undercroft | -2.5 m | 172 m2 | 10 m | kept |
+| The Cut | IV The Undercroft | -2.5 m | 107 m2 | 7 m | kept |
 | The Throat | V The Throat | 0.5 m | 1,121 m2 | 90 m | kept |
 | The Trunk's Lobby | VI The Roll | 135.0 m | 36 m2 | 10 m | kept |
 | The Roll | VI The Roll | 135.0 m | 707 m2 | 10 m | kept |
@@ -168,10 +171,16 @@ From the same data the scene is built on (`sn_plan.gd`; `tools/draw_plan.py room
 | The Lantern | XIV The Lantern | 345.0 m | 14,340 m2 | 60 m | kept |
 | The End of the White Way | XIV The Lantern | 345.0 m | 35 m2 | 40 m | kept |
 
-50 rooms; 30,047 m2 of floor under a roof (the forecourt, the garden and the well's own shaft left out).
+52 rooms; 30,041 m2 of floor under a roof (the forecourt, the garden and the well's own shaft left out).
 <!-- /rooms -->
 
 ## 5. The drawings
+
+To begin with: [the route](docs/00_route.jpg), [the well from its farms to its garden](docs/07_well_section.jpg), [the Hall of Petitions](docs/02_petitions.jpg) and
+[the kept suite](docs/10_suite_kept.jpg). Then [the levels](docs/00_levels.jpg), [the Gate](docs/01_gate.jpg), [the Register](docs/03_register.jpg),
+[the Undercroft](docs/04_undercroft.jpg), [the Throat](docs/05_throat.jpg), [the Roll](docs/06_roll.jpg), [the well's plan](docs/07_well.jpg), [the Refuge](docs/08_refuge.jpg),
+[the Gold House](docs/09_house.jpg), [the Ancestors' Gallery](docs/11_gallery.jpg), [the Last Light](docs/12_lastlight.jpg), [the Long Quiet](docs/13_quiet.jpg) and
+[the Lantern](docs/14_roof.jpg).
 
 `docs/` holds a sheet a zone: the section above its plan at one scale, with names, areas and a scale bar. They are not drawn by
 hand: the scene's own camera looks square on at a cutting plane from four kilometres off (a parallel camera would be lit by the wrong half of each room:
@@ -203,10 +212,26 @@ The source plan's ten forks stand. This build adds:
 6. **The pinnacle over the north face is left out.** The exterior (`kits/ancients/targets/sanctum/8ar3-sanctum-draw.js`) has six on the
    upper terrace, and the northern one stands exactly between the noon sun and the last window. Either that face goes without, as here, or
    the last window moves up a tier. The exterior has not been changed.
-7. **Who works here** (*proposed*, all of it): the joiner who cuts the giant's hands, nine pairs of them; the one person who sleeps behind the
-   panelling of an empty suite; the gardeners who answered a petition because they were the only ones who read it.
+7. **Who works here** (*proposed*, all of it): the joiner who cuts the giant's hands, nine pairs of them; the gardeners, who drink the tea they grow since
+   a petition about it was answered. (Who sleeps behind the panelling of the kept suite is 11.)
 8. **The Twelve** watch from behind glass at the Refuge as they do everywhere, unnamed. That they were once twelve patients is said by the
    building's own text and by nothing in the lore.
 9. **The Sunfall's beams.** The law is "no sun-rays". It is kept in every ornament here, but the noon light thrown down by the mirrors shows in
    the air as beams that spread, on the roof above all. That is light in mist and not a sign. If it reads as the sign, the roof's mist can go down
    to nothing and nothing else changes.
+
+Ruled since:
+
+10. **The visitor and the sister** (the owner, 2026-12-25: fine): the Second Secretary of the Ministry of Offices, thirty-one years in service, let in once by a
+    dispensation with a seal on it, who "comes by the way that others go, in the dress that others wear"; and the sister who was given to the masks as a child
+    and whose number they have come to ask. Every note in the building is this person's: dry, exact, loyal, and less sure on the roof than at the gate. Both are
+    this building's own story and not in `LORE.md`; so is what they carry, and what they signed for in all those years.
+11. **The missing Heir, and the Heir who answered petitions** (the owner, 2026-12-25, tentatively; `LORE.md` 6.19). Two Heirs were born in one week; one vanished at
+    nine, and the other stayed, sleeps behind the panelling of the kept suite, and has answered eleven petitions without holding the office. The Heir whose office
+    it was grew erratic and has just withdrawn: the sleeper of the Long Quiet, beside whom the petitions fall. The building says so on the stand behind the
+    stone, on the Register's routing slips (what goes to a ministry comes back), in the book of those withdrawn, and on the wall of answers, which thins out
+    from left to right. Still *proposed*: the painted figure on the stone, the proxy who has written the Heir's letters for forty years, and the
+    twenty-four who went out to look for the child.
+12. **The State is not wholly dysfunctional, and perhaps more so by the century** (the owner, 2026-12-25, tentatively; `LORE.md` 6.19). So a note may show an office
+    that is absurd, slow or wrong, and none may say that nothing works: the piers are sounded every spring, the mirrors trimmed every morning, a ministry grants
+    or refuses. What stops is whatever waits for an Heir.

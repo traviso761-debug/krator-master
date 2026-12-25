@@ -859,7 +859,7 @@ func _on_batch_hook(j: Dictionary) -> void:
 		for u: Dictionary in ((zones[_fixed_zone] as Node3D).get("uses") as Array):
 			if str(u["prompt"]) == word[0]:
 				for again in left.count(n):
-					(u["act"] as Callable).call()
+					(u["act"] as Callable).call({})
 				n += 1
 	if j.has("run"):      # so many seconds go by before the shot
 		for i in int(float(j["run"]) / 0.05):

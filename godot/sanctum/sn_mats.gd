@@ -27,12 +27,14 @@ const SPEC := {
 	"alab": {"lib": "stone.alabaster", "tile": 1.8, "rough_mul": 0.8, "macro_k": 0.2, "nscale": 0.25},
 	"neph": {"lib": "stone.nephrite", "tile": 1.6, "rough_mul": 0.6, "macro_k": 0.2, "tint": "c8e6d0", "nscale": 0.30},
 	"obs": {"lib": "stone.obsidian", "tile": 2.0, "rough_mul": 0.6, "calm": 0.55, "nscale": 0.04, "rough_min": 0.12},
+	"obs.v": {"lib": "stone.obsidian", "tile": 4.9, "turn_k": 0.55, "rough_mul": 0.6, "calm": 0.55, "nscale": 0.04, "rough_min": 0.12},      # (a room of sixteen panels: at two metres there was one white feather in each of them)
 	"carve": {"lib": "stone.carved.spiral.circuit", "tile": 1.6, "tint": "e6dcc6", "nscale": 1.5, "macro_k": 0.3},
 	"conc": {"lib": "concrete.ancient", "tile": 4.0, "macro_k": 0.5, "tint": "c8c6c0"},
 	"plas": {"lib": "plaster.white_stucco_02", "tile": 2.4, "tint": "ece4d4", "macro_k": 0.25, "nscale": 0.28, "calm": 0.3},
 	# metal
 	# (one bronze, clean: the burnished scan calmed and drawn to a hue of 44 degrees. A scan with a patina in it reads as rust under a warm lamp)
 	"brz": {"lib": "metal.brass.burnished", "tile": 1.6, "metal": 1.0, "tint": "aec5ff", "gain": 1.55, "sat": 0.86, "calm": 0.72, "nscale": 0.06, "macro_k": 0.15, "rough_mul": 0.4, "rough_add": 0.25, "gi": Color(0.24, 0.20, 0.11)},
+	"brz.l": {"lib": "metal.brass.burnished", "tile": 1.6, "metal": 1.0, "tint": "aec5ff", "gain": 1.55, "sat": 0.86, "calm": 0.72, "nscale": 0.06, "macro_k": 0.15, "rough_mul": 0.4, "rough_add": 0.25, "gi": Color(0.24, 0.20, 0.11), "cast": false},      # (a lantern's frame, where its lamp is asked for shadows: milk glass lights a room evenly, and a bare lamp behind bars papered the walls with squares)
 	"brzd": {"both": true, "lib": "metal.brass.burnished", "tile": 1.6, "metal": 1.0, "tint": "a4bbff", "gain": 1.25, "sat": 0.86, "calm": 0.72, "nscale": 0.06, "macro_k": 0.15, "rough_mul": 0.4, "rough_add": 0.27, "gi": Color(0.17, 0.14, 0.08)},
 	# ... and what a head is made of: bronze, honed stone, celadon, basalt, each without its veins
 	"hd.b": {"both": true, "lib": "metal.brass.burnished", "tile": 1.6, "metal": 1.0, "tint": "b5caff", "gain": 2.49, "sat": 0.86, "calm": 0.72, "nscale": 0.05, "macro_k": 0.12, "rough_mul": 0.4, "rough_add": 0.24, "gi": Color(0.40, 0.32, 0.17)},
@@ -82,6 +84,7 @@ const SPEC := {
 	"page.d": {"s": "sn_page", "lib": "paper.parchment", "tint": "f3ecda", "kind": 2, "written": 0.7, "cast": false},
 	"page.f": {"s": "sn_page", "lib": "paper.parchment", "tint": "f3ecda", "kind": 2, "size": Vector2(0.36, 0.495), "edge": Vector4(0.034, 0.036, 0.030, 0.030), "pitch": 0.0235, "high": 0.0155, "written": 0.45, "cast": false},
 	"page.l": {"s": "sn_page", "lib": "paper.parchment", "tint": "f3ecda", "size": Vector2(0.30, 0.42), "edge": Vector4(0.040, 0.050, 0.036, 0.10), "pitch": 0.0215, "high": 0.0130, "written": 0.8, "cast": false},
+	"page.y": {"s": "sn_page", "lib": "paper.parchment", "tint": "f3ecda", "size": Vector2(0.284, 0.184), "edge": Vector4(0.046, 0.062, 0.046, 0.062), "pitch": 0.060, "high": 0.040, "written": 1.0, "cast": false},      # (one line, in a large hand)
 	"page.a": {"s": "sn_page", "lib": "paper.parchment", "tint": "efe6d2", "size": Vector2(0.30, 0.305), "edge": Vector4(0.030, 0.034, 0.026, 0.040), "pitch": 0.0200, "high": 0.0130, "written": 0.35, "cast": false},
 	"page.s": {"s": "sn_page", "lib": "paper.parchment", "tint": "efe6d2", "metres": true, "size": Vector2(0.11, 0.17), "edge": Vector4(0.010, 0.012, 0.008, 0.030), "pitch": 0.0098, "high": 0.0070, "written": 0.55},
 	"moss": {"lib": "ground.moss001", "tile": 1.8, "macro_k": 0.4},
@@ -113,9 +116,9 @@ const SPEC := {
 	"l.greens": {"s": "sn_leaf", "lib": "card.crop.greens", "pin": 1.0, "back": 0.6},
 	"l.tea": {"s": "sn_leaf", "lib": "card.crop.tea", "pin": 1.0, "back": 0.5},
 	"l.grain": {"s": "sn_leaf", "lib": "card.crop.grainhead", "pin": 1.0, "back": 0.6, "tint": "f0e2b0"},
-	"l.vine0": {"s": "sn_leaf", "lib": "card.vine.hanging.0", "grid": Vector2(1, 1), "pin": 2.0, "back": 0.6, "sway": 0.06},
-	"l.vine1": {"s": "sn_leaf", "lib": "card.vine.hanging.1", "grid": Vector2(1, 1), "pin": 2.0, "back": 0.6, "sway": 0.06},
-	"l.vine4": {"s": "sn_leaf", "lib": "card.vine.hanging.4", "grid": Vector2(1, 1), "pin": 2.0, "back": 0.6, "sway": 0.06},
+	"l.vine0": {"s": "sn_leaf", "lib": "card.vine.hanging.0", "tint": "d4e6b4", "gain": 1.75, "grid": Vector2(1, 1), "pin": 2.0, "back": 1.3, "sway": 0.06},
+	"l.vine1": {"s": "sn_leaf", "lib": "card.vine.hanging.1", "tint": "d4e6b4", "gain": 1.75, "grid": Vector2(1, 1), "pin": 2.0, "back": 1.3, "sway": 0.06},
+	"l.vine4": {"s": "sn_leaf", "lib": "card.vine.hanging.4", "tint": "d4e6b4", "gain": 1.75, "grid": Vector2(1, 1), "pin": 2.0, "back": 1.3, "sway": 0.06},
 	"l.lotus": {"s": "sn_leaf", "lib": "card.lotus", "back": 0.2, "sway": 0.006},
 	# lamp glass, and light through stone
 	"g.warm": {"s": "sn_glow", "lib": "stone.alabaster", "glow": Vector3(1.0, 0.62, 0.30), "energy": 2.6, "tile": 0.9, "lit": 1.0},
@@ -125,6 +128,7 @@ const SPEC := {
 	"g.neph": {"s": "sn_glow", "lib": "stone.nephrite", "glow": Vector3(0.42, 1.0, 0.60), "energy": 2.4, "tile": 0.6, "lit": 1.0},
 	"g.bowl": {"both": true, "s": "sn_glow", "lib": "stone.alabaster", "glow": Vector3(1.0, 0.74, 0.46), "energy": 1.05, "tile": 0.8, "rim": 0.55, "lit": 1.0},      # a bowl of alabaster with a lamp in it: stone first, light second
 	"g.cloth": {"s": "sn_glow", "lib": "cloth.cotton.muslin", "glow": Vector3(1.0, 0.74, 0.44), "energy": 1.05, "tile": 0.6, "rim": 0.45, "near": Vector2(0.12, 0.34), "lit": 1.0},      # and a shade of cloth
+	"g.under": {"s": "sn_glow", "lib": "cloth.cotton.muslin", "glow": Vector3(1.0, 0.74, 0.44), "energy": 2.4, "tile": 0.6, "rim": 0.6, "near": Vector2(0.20, 0.62), "lit": 1.0},      # the cloth stretched under such a lamp, a hand from it: what one sees who stands below, and it was grey
 	"g.shade": {"s": "sn_glow", "lib": "stone.nephrite", "glow": Vector3(0.34, 0.86, 0.50), "energy": 0.32, "tile": 0.4, "lit": 1.0},      # a desk lamp's shade: seen from above it is stone with a light in it
 	"g.cyan": {"s": "sn_glow", "lib": "glass.frosted", "glow": Vector3(0.10, 0.80, 0.95), "energy": 3.6, "tile": 1.0, "rim": 0.9, "lit": 1.0},
 	"g.day": {"s": "sn_glow", "lib": "glass.frosted", "glow": Vector3(0.80, 0.90, 1.0), "energy": 4.0, "tile": 2.0, "rim": 0.85, "lit": 1.0},
@@ -134,6 +138,9 @@ const SPEC := {
 }
 
 var added := {}        # keys a zone makes for itself (add())
+var who := ""          # whose turn it is while the building is made (the host says): what each zone gives and asks for is kept for tools/key_clash.gd
+var gave := {}         # name -> {who: recipe}
+var asked := {}        # name -> {who: true}
 var _m := {}
 var _imgs := {}        # "lib/kind" -> Image
 var _tex := {}
@@ -242,6 +249,9 @@ func spec(key: String) -> Dictionary:
 ## a zone's own material: a spec as above, or {"mat": Material, "gi": Color, "emit": Color, "e": float, "cast": bool}
 func add(key: String, sp: Dictionary) -> void:
 	added[key] = sp
+	if not gave.has(key):
+		gave[key] = {}
+	gave[key][who] = sp
 
 
 func casts(key: String) -> bool:
@@ -433,6 +443,10 @@ static func lin(hex: String) -> Vector3:
 
 
 func mat(key: String) -> Material:
+	if who != "":
+		if not asked.has(key):
+			asked[key] = {}
+		asked[key][who] = true
 	if _m.has(key):
 		return _m[key]
 	var s := spec(key)
@@ -449,6 +463,11 @@ func mat(key: String) -> Material:
 	var m := ShaderMaterial.new()
 	m.resource_name = key
 	m.shader = load(S + str(s.get("s", "sn_stone")) + ".gdshader")
+	if str(s.get("s", "")) in ["sn_leaf", "sn_grille"]:
+		if KFxSwitch.on("sn_edges"):
+			m.render_priority = -50      # (before the glass, the water's fall and every shaft of light, which else came and went behind a tree)
+		else:
+			m.shader = _hard(m.shader)
 	var lib: String = s.get("lib", "")
 	if lib != "":
 		m.set_shader_parameter("alb", tex(lib, "albedo"))
@@ -477,6 +496,16 @@ func mat(key: String) -> Material:
 		m.shader = _open(m.shader)
 	_m[key] = m
 	return m
+
+
+## the same shader with its edges cut hard (--fx-off=sn_edges)
+var _cut := {}
+func _hard(sh: Shader) -> Shader:
+	if not _cut.has(sh.resource_path):
+		var o := Shader.new()
+		o.code = sh.code.replace("#define SMOOTH 1", "#define SMOOTH 0")
+		_cut[sh.resource_path] = o
+	return _cut[sh.resource_path]
 
 
 ## a figure cast in one skin has openings (a neck under its crown, a sleeve, a hood seen from below), and a skin with one side is not there

@@ -107,6 +107,11 @@ func finish(static_root: Node3D) -> void:
 			g["rooms"] = h
 
 
+## (sanctum/sn_things.gd asks: whatever this zone is drawn with, the storeys of their own too)
+func kits() -> Array:
+	return [k] + more.filter(func(m: Dictionary) -> bool: return m.has("kit")).map(func(m: Dictionary) -> RefCounted: return m["kit"])
+
+
 # ------------------------------------------------------------------ still water
 ## ROOMS THAT STAND IN BLACK WATER see themselves in it whole. The screen's own reflections lose whatever the frame cuts off, so here what stands over the
 ## water is drawn again under it, upside down, in the layer of some zone far off (`bit`), with lamps of its own (`lamp_under`); the water's surface
@@ -563,6 +568,13 @@ func prop(key: String, p: Vector3, yaw := 0.0, s := 1.0, pal := {}) -> void:
 func thing(o: Dictionary) -> Dictionary:
 	things.append(o)
 	return o
+
+
+## what one can do here. (The Sanctum's hand gives every act the moment's circumstances: krator/interact; most of ours do not ask for them)
+func use(p: Vector3, prompt: String, act: Callable, o := {}) -> Dictionary:
+	if act.is_valid() and act.get_argument_count() == 0:
+		return super(p, prompt, func(_c: Variant = null) -> Variant: return act.call(), o)
+	return super(p, prompt, act, o)
 
 
 func sim_town() -> RefCounted:

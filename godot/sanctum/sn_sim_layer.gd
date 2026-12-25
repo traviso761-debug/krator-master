@@ -83,6 +83,8 @@ const ROLES := [
 	{"role": "lanterner", "n": 4, "side": "far", "work": "roof.garden", "day": "gardener", "look": "quiet", "labour": 0.5, "tier": "canal_citizen", "cls": "works", "says": "a gardener of the lantern"},
 	{"role": "glasskeeper", "n": 1, "side": "far", "work": "roof.choir", "day": "gardener", "look": "steward", "labour": 0.5, "tier": "canal_citizen", "cls": "works", "says": "the keeper of the mirrors"},
 	{"role": "pensioner", "n": 34, "side": "far", "work": "", "day": "elder", "look": "proxy", "labour": 0.0, "tier": "canal_citizen", "cls": "proxy", "says": "one who has served, and may sit", "age": "elder"},
+	{"role": "writer", "n": 1, "side": "near", "work": "near.letters", "day": "clerk", "look": "clerk", "labour": 0.2, "tier": "archivist", "cls": "register", "says": "the one who writes for those who cannot"},
+	{"role": "cloakkeeper", "n": 1, "side": "near", "work": "near.cloaks", "day": "clerk", "look": "steward", "labour": 0.3, "tier": "canal_citizen", "cls": "works", "says": "the keeper of the cloaks"},
 ]
 const SHOPS := ["shop.provisions", "shop.lamps", "shop.masks", "shop.brushes", "shop.cloth", "shop.clocks"]
 
@@ -195,9 +197,14 @@ func _start_day(why: String) -> void:
 		_release(c)
 		c["place"] = str(c["home"])
 		c["at_node"] = int((places[c["home"]] as Dictionary)["node"])
+	_plan_jobs()      # (with the day, not at its next full hour: what the boat had brought lay on its stone till the boat took it home)
 	for c: Dictionary in citizens:
 		if _pail_ahead(c):
 			_take_pail(c)
+		# (his day began before the visitor's: he is asked where this hour has him, and not from his bed. Asked there, whoever lived far
+		# from his post found that the walk was not worth it any more and sat down to eat: no writer, no keeper of the cloaks, nobody at
+		# the great main, the Roll and the Forum's tea without their keepers, and all of it at the hour the visit begins)
+		c["at_node"] = _node_of(_dest_for(c, str((c["sched"] as Array)[int(_block_at(c, clock_min)[0])][1])))
 		_choose_task(c)
 		_arrive_now(c)
 		KMover.warp(c, why)
@@ -548,8 +555,8 @@ func _stock_at(pid: String) -> Dictionary:
 
 func _seed_stocks() -> void:
 	for pid: String in KEEP:
-		for g: String in KEEP[pid]:
-			_put(places[pid], g, float(KEEP[pid][g]))
+		for g: String in KEEP[pid]:      # (the near side's store as a boat finds it: a day's bread short)
+			_put(places[pid], g, float(KEEP[pid][g]) * (0.72 if pid == "near.store" else 1.0))
 	_put(places["farm"], "greens", 14.0)
 	_put(places["reg.desks"], "files", 6.0)
 	_put(places["reg.desks"], "paper", 30.0)
@@ -985,7 +992,8 @@ func _arrive_now(c: Dictionary) -> void:
 	c["seg_m"] = 0.0
 	c["t0"] = clock_min
 	c["t1"] = clock_min
-	c["task_end"] = minf(float(c["task_end"]), clock_min + 3.0 + 27.0 * _h(int(c["i"]), 41)) if str(c["act"]) in ["WORK", "SIT", "SOCIALIZE", "LEAN", "READ"] and str(c["role"]) != "clerk" else float(c["task_end"])
+	# (a load is lifted now, too: two porters stood at their stone for as long as the walk to it would have taken them)
+	c["task_end"] = minf(float(c["task_end"]), clock_min + 3.0 + 27.0 * _h(int(c["i"]), 41)) if str(c["act"]) in ["WORK", "SIT", "SOCIALIZE", "LEAN", "READ", "FETCH", "DELIVER"] and str(c["role"]) != "clerk" else float(c["task_end"])
 
 
 func _release(c: Dictionary) -> void:
@@ -1462,6 +1470,8 @@ func _plan_jobs() -> void:
 			var room := room_for(store, g) - _job_kg("*", store, g)
 			while left > 0.3 and room > 0.3:
 				var k := minf(26.0, minf(left, room))
+				if left - k > 0.0 and left - k < 2.5 and k > 5.0:      # (nobody is sent for a handful: the last two loads share it)
+					k = left * 0.5
 				_add_job("porter", side, dock, store, g, k, -200.0)      # (before the round of the wards, but not before an empty chest)
 				left -= k
 				room -= k
@@ -1513,7 +1523,7 @@ func _caravan_in(cv: Dictionary) -> void:
 	for g: String in KEEP[store]:
 		var want := maxf(0.0, float(KEEP[store][g]) * 1.15 - float((places[store]["stock"] as Dictionary).get(g, 0.0)))
 		var q := floorf(minf(want, _room(cv["cargo"], cv["cap_kg"], cv["cap_m3"], g)) * 10.0) / 10.0
-		if q > 0.0:
+		if q >= (0.5 if g == "tea" else 2.5):      # (nor does a boat bring one)
 			cv["cargo"][g] = q
 			_book("imported", g, q)
 			cost += q * float(PRICE.get(g, 0.4))
@@ -1932,13 +1942,13 @@ func describe(c: Dictionary) -> Array:
 					var j := int(c["file"][1])
 					l = "\"I am next.\"" if j == 0 else ("\"%d before me. This morning it was more.\"" % j)
 				elif int(c["heard"]) > 0:
-					l = "\"I have been heard.\"  They show you nothing that says so."
+					l = "\"I have been heard.\"  They show me nothing that says so."
 				else:
 					l = "\"The file is full. I am keeping a place on the bench.\""
 			"clerk":
 				l = "Does not look up. The stamp comes down, and the next sheet is already there."
 			"runner":
-				l = "\"Up,\" they say, and show you the capsule. That is the whole of the answer."
+				l = "\"Up,\" they say, and show me the capsule. That is the whole of the answer."
 			"proxy":
 				l = ["\"The one I speak for is well.\"", "\"She prefers not to be described.\"", "\"He asked me to say that he agrees.\"", "\"I have not seen them. One does not.\""][int(c["i"]) % 4]
 			"shopkeeper":
@@ -1955,6 +1965,10 @@ func describe(c: Dictionary) -> Array:
 				l = "\"There is never anything on them. That is the work.\""
 			"joiner":
 				l = "\"I have made nine pairs. They only ever ask for the one.\""
+			"writer":
+				l = "\"What did you lose? Slowly. I have to put it in their words.\""
+			"cloakkeeper":
+				l = "\"Keep the check in your left hand. They will want to see the right one.\""
 			"surgeon":
 				l = "\"They ask us to stop at the elbow. Then they come back.\""
 			"kin":
@@ -1962,7 +1976,7 @@ func describe(c: Dictionary) -> Array:
 			"steward":
 				l = "\"Nine are lit. We lay forty-two places.\""
 			"censor", "usher":
-				l = "The mask turns to your hands, to see that they are empty."
+				l = "The mask turns to my hands, to see that they are empty."
 			"pensioner":
 				l = "\"I used to know who it was I spoke for.\""
 			"porter", "mainsman", "warden":
@@ -1970,7 +1984,10 @@ func describe(c: Dictionary) -> Array:
 			_:
 				l = "Bows. It is a complete reply."
 	var hap := float(needs.call("happiness", c, clock_min))
-	return ["%s · %s" % [str(c["person_name"]), str(c["says"])], "%s  (No. %s, %s)" % [l, str(c["number"]), "content" if hap >= 70.0 else ("uneasy" if hap >= 50.0 else "unhappy")]]
+	var mood := "content" if hap >= 70.0 else ("uneasy" if hap >= 50.0 else "unhappy")
+	if str(c["role"]) == "proxy":      # (a proxy gave up its name at the foot of the Throat, and got a receipt for it: the record has it, whoever speaks to them does not)
+		return ["No. %s · %s" % [str(c["number"]), str(c["says"])], "%s  (%s)" % [l, mood]]
+	return ["%s · %s" % [str(c["person_name"]), str(c["says"])], "%s  (No. %s, %s)" % [l, str(c["number"]), mood]]
 
 
 func shop_record(_pid: String = "") -> Dictionary:

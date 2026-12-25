@@ -153,14 +153,14 @@ static func build(z: Node3D) -> void:
 			k.pop()
 		k.pop()
 	z.call("use", C + Vector3(-5.6, 1.0, 1.2), "Touch one of the hands", func(_c: Dictionary) -> bool:
-		host.call("toast", "A left hand", "Porcelain over bronze, and it is warm. It closes on yours very gently, exactly as hard as you do.", 7.0)
+		host.call("toast", "A left hand", "Porcelain over bronze, and it is warm. It closed on mine very gently, exactly as hard as I did. I let go first.", 7.0)
 		(z.get_meta("watch") as Dictionary)["look"] = 8.0        # (and up behind the glass twelve faces turn from the table to whoever that was)
 		return true, {"sub": "They are laid out in pairs", "reach": 2.6})
 	z.call("use", C + Vector3(0, 1.3, 6.4), "Look up", func(_c: Dictionary) -> bool:
-		host.call("toast", "Twelve of them have come", "They come whenever somebody lies in the chair, and stand where a family would. Every one of them has lain in it. They were twelve people once, and it is no longer possible to say which.", 11.0)
+		host.call("toast", "Twelve of them have come", "They come whenever somebody lies in the chair, and stand where a family would. Every one of them has lain in it. They were twelve people once, and it is no longer possible to say which. In my lists they stand as one person, written out twelve times. I took it for a copying error once, and corrected it. Nobody complained.", 11.0)
 		return true, {"sub": "Somebody is standing behind the glass", "reach": 2.6})
 	z.call("use", C + Vector3(0, 0.9, 0.0), "Look at the one in the chair", func(_c: Dictionary) -> bool:
-		host.call("toast", "He is awake", "He asks what the weather is, outside. You tell him: snow, and sun on it. He thinks about it. Then he asks them to go on.", 8.0)
+		host.call("toast", "He is awake", "He asked me what the weather was, outside. I told him: snow, and sun on it. He thought about that for a while. Then he asked them to go on. It was laid down that I should not be asked anything here. I have not reported it.", 8.0)
 		return true, {"sub": "The left arm is already done", "reach": 3.0})
 	_light(z)
 
@@ -191,7 +191,7 @@ static func _lock(k: Kit, z: Node3D) -> void:
 			k.bx("anc", minf(s * 2.5, s * 2.18), 0.0, zz - 0.16, maxf(s * 2.5, s * 2.18), 3.7, zz + 0.16, 0.05, "b")
 			k.bx("g.white", minf(s * 2.18, s * 2.165), 0.25, zz - 0.03, maxf(s * 2.18, s * 2.165), 3.5, zz + 0.03, 0.0, "e" if s > 0 else "w")
 			for q in 4:
-				k.push(k.at(Vector3(s * 2.182, 0.7 + 0.7 * q, zz + 0.10), s * PI * 0.5))      # (they look into the room, not into the rib)
+				k.push(k.at(Vector3(s * 2.182, 0.7 + 0.7 * q, zz + 0.10), -s * PI * 0.5))
 				k.lathe_z("ancd", Vector3(0, 0, 0), 0.028, 0.03)
 				k.pop()
 	for j in 5:
@@ -205,6 +205,7 @@ static func _lock(k: Kit, z: Node3D) -> void:
 	var d2: Dictionary = {}
 	d1 = z.call("door", "LockOut", k.at(Vector3(0, 0, 0.25)), 3.0, 3.4, func(q: Kit) -> void: _leaf(q, -1.0), func(q: Kit) -> void: _leaf(q, 1.0), {"near": 3.4, "speed": 1.4, "when": func() -> bool: return float(d2.get("open", 0.0)) <= 0.0})
 	d2 = z.call("door", "LockIn", k.at(Vector3(0, 0, end - 0.42)), 3.0, 3.4, func(q: Kit) -> void: _leaf(q, -1.0), func(q: Kit) -> void: _leaf(q, 1.0), {"near": 7.0, "speed": 1.2, "when": func() -> bool: return float(d1.get("open", 0.0)) <= 0.0 and float(st["inn"]) > 1.6})
+	z.set_meta("shut", func() -> bool: return float(d1.get("open", 0.0)) <= 0.0)
 	var mist := GPUParticles3D.new()
 	mist.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	mist.name = "Mist"
@@ -281,8 +282,9 @@ static func _hand(k: Kit, m: float, key := "mask", joint := "brass") -> void:
 	k.pop()
 
 
-## what the bays send the table, and it sends them: five runs of cable under glass, let into the ring; at the brink they come out, go
-## down the steps in three hoses, and in under the couch
+## what the bays send the table, and it sends them: five runs of cable under glass, let into the ring, down both steps and on through the
+## floor of the pit to the foot of the couch. (Below the brink they lay loose, three hoses each, across the one floor in the building
+## where somebody walks with a knife)
 static func _feeds(k: Kit) -> void:
 	for j in 6:
 		if j == 1:
@@ -290,19 +292,29 @@ static func _feeds(k: Kit) -> void:
 		var a := deg_to_rad(30.0 + 60.0 * j)
 		k.push(Transform3D(Basis(Vector3.UP, atan2(-cos(a), -sin(a))), Vector3.ZERO))       # (-z is out, to the bay)
 		var fz := -AP + 0.1      # (where the bay's own floor begins)
-		k.bx("cab", -0.24, 0.0, fz, 0.24, 0.003, -7.12, 0.0, "bnsew")
-		k.bx("glass", -0.27, 0.0, fz, 0.27, 0.007, -7.12, 0.0, "bnsew")
-		for s: float in [-1.0, 1.0]:
-			k.bx("anc", minf(s * 0.25, s * 0.33), 0.0, fz, maxf(s * 0.25, s * 0.33), 0.009, -7.10, 0.0, "bs")
-		for q in 5:
-			k.bx("anc", -0.33, 0.0, -AP + 0.9 + 1.0 * q, 0.33, 0.009, -AP + 0.98 + 1.0 * q, 0.0, "b")
-		k.bx("anc", -0.40, 0.0, -7.32, 0.40, 0.17, -7.03, 0.03, "b")
-		for q in 3:
-			var x := -0.2 + 0.2 * q
-			k.tube("cab", Kit.bend(PackedVector3Array([Vector3(x, 0.09, -7.10), Vector3(x, 0.09, -6.90), Vector3(x, -0.30, -6.20), Vector3(x * 0.9, -0.297, -3.2), Vector3(x * 0.6, -0.294, -1.60)]), 0.16, 3), 0.032 if q != 1 else 0.045, 7)
-		k.bx("ancd", -0.21, -0.338, -1.80, 0.21, -0.232, -1.70, 0.012, "")      # (the socket in the step's side)
-		for zz: float in [-5.4, -4.0, -2.6]:
-			k.bx("anc", -0.30, -0.34, zz - 0.04, 0.30, -0.255, zz + 0.04, 0.012, "b")
+		var z1 := -8.2 * 0.8660254       # the edges of the two steps
+		var z2 := -7.75 * 0.8660254
+		for q: Array in [[0.0, fz, z1], [-0.17, z1, z2], [-0.34, z2, -1.74]]:      # [the floor it lies in, from, to]
+			var y: float = q[0]
+			var a0: float = q[1]
+			var a1: float = q[2]
+			k.bx("cab", -0.24, y, a0, 0.24, y + 0.003, a1, 0.0, "bnsew")
+			k.bx("glass", -0.27, y, a0, 0.27, y + 0.007, a1, 0.0, "bnsew")
+			for s: float in [-1.0, 1.0]:
+				k.bx("anc", minf(s * 0.25, s * 0.33), y, a0, maxf(s * 0.25, s * 0.33), y + 0.009, a1, 0.0, "bns")
+			var n := maxi(1, roundi((a1 - a0) / 1.0))
+			for i in range(1, n):
+				var zz := lerpf(a0, a1, float(i) / n)
+				k.bx("anc", -0.33, y, zz - 0.04, 0.33, y + 0.009, zz + 0.04, 0.0, "b")
+		for q: Array in [[z1, 0.0], [z2, -0.17]]:      # down the faces of the steps, a white lip over each
+			var zf: float = q[0]
+			var y: float = q[1]
+			k.bx("cab", -0.24, y - 0.17, zf, 0.24, y, zf + 0.006, 0.0, "tbnew")
+			k.bx("glass", -0.27, y - 0.17, zf, 0.27, y, zf + 0.010, 0.0, "tbnew")
+			for s: float in [-1.0, 1.0]:
+				k.bx("anc", minf(s * 0.25, s * 0.33), y - 0.17, zf, maxf(s * 0.25, s * 0.33), y, zf + 0.012, 0.0, "tbn")
+			k.bx("anc", -0.33, y - 0.012, zf - 0.03, 0.33, y + 0.010, zf + 0.014, 0.0, "b")
+		k.bx("ancd", -0.36, -0.34, -1.78, 0.36, -0.245, -1.66, 0.012, "b")      # (the socket in the side of the step)
 		k.pop()
 
 
@@ -617,12 +629,15 @@ static func _light(z: Node3D) -> void:
 			z.call("area", t * Vector3(0, G + 0.10, -1.45), t.basis * Vector3(0, 0.72, -0.69), 10.8, 0.12, Color(0.62, 0.96, 0.88), 1.6, 4.2, {"fog": 0.0, "spec": 0.0, "name": "Behind"})
 		elif j in [0, 2, 5]:
 			for x: float in [-3.6, 3.6]:
-				z.call("omni", t * Vector3(x, G + 2.05, -2.85), Color(1.0, 0.78, 0.50), 0.42, 5.0, {"att": 1.0, "fog": 0.2, "spec": 0.3})
+				z.call("omni", t * Vector3(x, G + 2.05, -2.75), Color(1.0, 0.78, 0.50), 0.95, 6.5, {"att": 0.9, "fog": 0.2, "spec": 0.15})
 		var e: float = [0.10, 0.0, 0.10, 0.22, 0.30, 0.42][j]
 		if e > 0.0:
 			z.call("omni", t * Vector3(0, 3.5, -1.5), w, e, 5.0, {"att": 1.0, "fog": 0.2, "spec": 0.4})
+	# ... and what so much light on so pale a floor throws back at the room: the galleries' edges, the walls between, the steps of the
+	# ceiling. It says that they are there and no more
+	z.call("omni", C + Vector3(0, 0.9, 0), Color(0.80, 0.95, 0.93), 0.75, 20.0, {"att": 0.35, "fog": 0.0, "spec": 0.0, "nogi": true, "name": "Room", "stands": "the lit floor of the theatre"})
 	for j in 3:
-		z.call("omni", Vector3(0, 3.1, -1.2 - 2.4 * j), w, 0.6, 5.0, {"att": 1.0, "fog": 0.5})
+		z.call("omni", Vector3(0, 3.1, -1.2 - 2.4 * j), w, 0.6, 5.0, {"att": 1.0, "fog": 0.5, "shadow": true, "cube": true, "size": 0.12})
 	z.call("bounce", C + Vector3(0, H * 0.5, 2.15), Vector3(36.0, H + 3.0, 36.3), {"interior": true, "energy": 1.0, "prop": 0.6})
 	z.call("probe", C + Vector3(0, H * 0.5, 0), Vector3(31.0, H + 0.4, 27.0), {"off": Vector3(0, -3.4, 4.0)})
 	z.call("probe", Vector3(0, 2.0, -3.3), Vector3(5.2, 4.2, 7.8), {"off": Vector3(0, 0, -0.2)})      # (with the door's own depth: outside it a leaf and a threshold mirror the sky)

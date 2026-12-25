@@ -1187,14 +1187,6 @@ func lathe_fit(key: String, prof: PackedVector2Array, seg: int, per: float) -> v
 		bf.u[j] = Vector2(bf.u[j].x * f, bf.u[j].y)
 
 
-## a shallow disc on a wall, r across, its foot at c and its face d out of the wall towards +z, as everything on a wall here is drawn (the Sanctum's own
-## faces -z: used as it was, every medallion in this house showed its back, which is to say nothing)
-func lathe_z(key: String, c: Vector3, r: float, d: float, seg := 18) -> void:
-	push(Transform3D(Basis(Vector3.RIGHT, PI * 0.5), c))
-	lathe(key, PackedVector2Array([Vector2(r, 0.0), Vector2(r, d * 0.6), Vector2(r, d * 0.6), Vector2(r * 0.7, d), Vector2(0.0, d)]), seg)
-	pop()
-
-
 ## a part of a picture on a face of four corners: a, b its foot from left to right as one sees it, c, d its head from right to left; uv: which part
 func piece_of(key: String, a: Vector3, b: Vector3, c: Vector3, d: Vector3, uv: Rect2) -> void:
 	var bf := buf(key)
@@ -1430,18 +1422,18 @@ func voussoirs(keys: Array, line: PackedVector2Array, wide: float, y0: float, z:
 var weather := false      # (what is in it stands in the open, whatever its zone is: cd_zone.gd `outside`)
 
 
-func build(parent: Node3D, mats: Object, body: CollisionObject3D, layers := 1) -> Dictionary:
+func build(parent: Node3D, mats: Object, body: CollisionObject3D, layers := 1, folded := []) -> Dictionary:
 	var sp: Variant = parent.get("spec")
 	mats.set("outside", weather or sp is Dictionary and ((sp as Dictionary).is_empty() or bool((sp as Dictionary).get("out", false))))      # (where it rains: cd_mats.gd `weathered`)
-	var st := _build_cut(parent, mats, body, layers)
+	var st := _build_cut(parent, mats, body, layers, folded)
 	mats.set("outside", false)
 	return st
 
 
-func _build_cut(parent: Node3D, mats: Object, body: CollisionObject3D, layers: int) -> Dictionary:
+func _build_cut(parent: Node3D, mats: Object, body: CollisionObject3D, layers: int, folded: Array) -> Dictionary:
 	var tree: Variant = parent.get("cut")
 	if not tree is Array:
-		return super.build(parent, mats, body, layers)
+		return super.build(parent, mats, body, layers, folded)
 	var was := [bufs, puts, cols]
 	var by := {}
 	for key: String in bufs:
@@ -1458,7 +1450,7 @@ func _build_cut(parent: Node3D, mats: Object, body: CollisionObject3D, layers: i
 		bufs = by[j][0]
 		puts = by[j][1]
 		var from := parent.get_child_count()
-		var s: Dictionary = super.build(parent, mats, body, layers)
+		var s: Dictionary = super.build(parent, mats, body, layers, folded)
 		cols = []
 		for q: String in s:
 			st[q] = int(st.get(q, 0)) + int(s[q])

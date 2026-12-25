@@ -1,7 +1,7 @@
 extends RefCounted
 ## THE LONG QUIET (module I, the north point, above the Hall of Last Light): where the Withdrawn live, if that is the word. One wakes
 ## in the room one lay down in; the door is on the other side. Then three rooms, each less than the last: the Withdrawn's, padded, under a
-## morning that has been going on for thirty years; the proxy's, the one room in the building with a worn chair in it; and forty
+## morning that does not end (it is the Heir who answered petitions, erratic for a generation and withdrawn this winter: LORE.md 6.19); the proxy's, the one room in the building with a worn chair in it; and forty
 ## metres of shut doors. Everything is upholstered against sound. The tubes still bring the State's letters, and they lie where they
 ## fall. The last door opens inward: only a proxy is let out, so one takes the mask off its peg and leaves as somebody else.
 ## Local axes: +z north, the car of the lift at z = 14; -z back toward the well, the corridor turned 60 degrees (Plan.quiet_frame).
@@ -21,21 +21,23 @@ const MR := 5.0                  # the proxy's hexagon
 const MH := 4.6
 const BAY := 5.0
 const NB := 6
+const MINE := Vector3(4.42, 0.612, 5.32)      # on the heap: where the visitor's own petition is laid, if it is laid here
 const WH := 4.5                  # the corridor's walls, and its crown
 const DN := Vector2(-0.5, -0.8660254)      # through the last door, toward the well
 
-const KEYS := ["g.cloth", "brass.l", "ash", "ashd", "blk", "bas", "brz", "brzb", "brass", "gilt", "verd", "obs", "mask", "musl", "dam", "velv", "blkc", "plas", "wood", "cel", "cal", "parch", "rug", "neph", "quilt", "felt", "carpet", "silk", "silk.wet", "parch.o", "parch.d", "w.sleep", "hd.w",
+const KEYS := ["g.cloth", "brass.l", "ash", "ashd", "blk", "bas", "brz", "brzb", "brass", "gilt", "verd", "obs", "obs.v", "mask", "musl", "dam", "velv", "blkc", "plas", "wood", "cel", "cal", "parch", "rug", "neph", "quilt", "felt.q", "carpet", "silk.wet", "parch.o", "parch.d", "parch.u", "w.sleep", "hd.w",
 	"f.black", "g.warm", "g.lamp", "g.dim", "g.neph", "g.white", "g.off", "glass"]
 
 
 static func materials(mats: Object) -> void:
+	mats.call("add", "g.ring", Last.RING)      # (Last.chamber draws it)
 	mats.call("add", "quilt", {"lib": "cloth.brocade.damask", "tile": 1.4, "tint": "d3d8d6", "gain": 1.9, "sat": 0.2, "rough_add": 0.2, "macro_k": 0.2})
-	mats.call("add", "felt", {"lib": "cloth.velvet", "tile": 1.6, "tint": "8d9896", "gain": 1.2, "sat": 0.12, "rough_add": 0.2})
+	mats.call("add", "felt.q", {"lib": "cloth.velvet", "tile": 1.6, "tint": "8d9896", "gain": 1.2, "sat": 0.12, "rough_add": 0.2})
 	mats.call("add", "carpet", {"lib": "cloth.damask.maze", "tile": 2.4, "tint": "a7adab", "sat": 0.2, "rough_add": 0.25})
-	mats.call("add", "silk", {"lib": "cloth.cotton.muslin", "tile": 0.8, "tint": "f2f0ea", "gain": 2.4, "sat": 0.0, "rough_add": 0.1, "nscale": 0.5})
 	mats.call("add", "silk.wet", {"lib": "cloth.cotton.muslin", "tile": 0.8, "tint": "3a434b", "gain": 1.0, "sat": 0.0, "rough_mul": 0.62, "nscale": 0.30, "spec": 0.35})      # (white, it was milk on the water)
-	mats.call("add", "parch.o", {"lib": "paper.parchment", "tile": 0.9, "tint": "bda679"})      # (thirty years in one place)
+	mats.call("add", "parch.o", {"lib": "paper.parchment", "tile": 0.9, "tint": "bda679"})      # (forty years old, or never much good)
 	mats.call("add", "parch.d", {"lib": "paper.parchment", "tile": 0.9, "tint": "5c513b"})      # (between them: the dark of a stack of paper)
+	mats.call("add", "parch.u", {"lib": "paper.parchment", "tile": 0.9, "tint": "9a8d70", "cast": false})      # (and under them: more letters. With the dark of the stack there too, a heap had black holes in it from close by)
 	var w := ShaderMaterial.new()
 	w.shader = preload("res://sanctum/shaders/sn_water.gdshader")
 	for q: Array in [["rough", 0.03], ["ripple", 0.0035], ["scale", 3.2], ["flow", 0.03], ["drop", Vector4(3.35 - 0.20, -146.0 - 5.75 - 0.36, 1.3, 0.085)], ["ring", Vector3(1.0 / 6.0, 6.0, 0.24)], ["ringk", Vector2(90.0, 14.0)]]:
@@ -131,17 +133,17 @@ static func slide(k: Kit, t: Transform3D, n: int, rx: float, rz: float, h: float
 	var top := func(u: float, v: float) -> float:      # u -1..1 along the wall, v 0..1 out from it
 		var r := Vector2(u, v).length()
 		return h * pow(maxf(0.0, 1.0 - r), 1.05) * (1.0 + 0.12 * sin(u * 8.0 + sd) * cos(v * 6.0)) + 0.010 * maxf(0.0, 1.0 - r)
-	if h > 0.10:       # what lies under them
+	if h > 0.10:       # what lies under them, round as they lie (a square of it had its corners on the carpet)
 		k.push(t)
 		var rows: Array = []
 		for j in 9:
 			var row := PackedVector3Array()
 			for i in 17:
-				var u := -0.94 + 1.88 * i / 16.0
-				var v := 0.94 * j / 8.0
+				var u := -cos(PI * i / 16.0) * lerpf(0.012, 0.97, j / 8.0)
+				var v := sin(PI * i / 16.0) * lerpf(0.012, 0.97, j / 8.0)
 				row.append(Vector3(u * rx, maxf(0.002, float(top.call(u, v)) - 0.022), v * rz))
 			rows.append(row)
-		k.sheet("parch.d", rows, false, -1.0)
+		k.sheet("parch.u", rows, false, -1.0)
 		k.pop()
 	for i in n:
 		var a := g.randf() * PI
@@ -216,7 +218,7 @@ static func _bedroom(k: Kit, z: Node3D) -> void:
 		for x: Array in [[-6.0, -1.05], [1.05, 6.0]]:
 			k.bx("ashd", x[0], 0.0, minf(q[0], float(q[0]) + float(q[1]) * 0.10), x[1], 0.46, maxf(q[0], float(q[0]) + float(q[1]) * 0.10), 0.02, "b")
 	k.sweep("ashd", r, Kit.prof_string(0.32, 0.16), 4.10, {"closed": true})
-	# the ceiling: the same morning, for thirty years
+	# the ceiling: the same morning, whatever the hour
 	k.sweep("ashd", r, Kit.prof_coffer(3, 0.60, 0.20), BH, {"closed": true})
 	var sky := Plan.rect(-4.2, 3.9, 4.2, 7.8)
 	k.flat("g.dawn", sky, 5.58, false)
@@ -230,8 +232,8 @@ static func _bedroom(k: Kit, z: Node3D) -> void:
 	for j in 4:
 		k.bx("brzb", -4.2, 5.34, 3.9 + 1.3 * j - 0.02, 4.2, 5.40, 3.9 + 1.3 * j + 0.02, 0.0, "tew")
 	_sleeper(k, z, Vector3(-3.35, 0, 5.75))
-	# the tube's mouth, and what thirty years of post come to: it has reached the mouth, and it still comes. A lamp on it, so that
-	# nobody can say it was not seen
+	# the tube's mouth, and what a generation's unopened petitions come to: the old ones, at the foot, were sent up after the Heir, and this winter's
+	# fall on top. They have reached the mouth, and still they come. A lamp on it, so that nobody can say it was not seen
 	k.push(k.at(Vector3(6.0, 0, 5.85), -PI * 0.5))
 	k.bx("ashd", -0.68, 0.50, 0.0, 0.68, 4.0, 0.06, 0.02, "n")
 	k.push(Transform3D(Basis.from_scale(Vector3(1.55, 1.55, 1.55)), Vector3(0, 1.86, 0.05)))
@@ -370,7 +372,7 @@ static func _sleeper(k: Kit, z: Node3D, at: Vector3) -> void:
 	a["bow"] = 0.9
 	(a["head"] as Node3D).rotation = Vector3(0.40, 0.0, 0.0)
 	z.call("use", at + Vector3(0.75, 0.9, 0.0), "Listen", func(_c: Dictionary) -> bool:
-		host.call("toast", "Four breaths a minute", "The silk comes up out of the water, and the water closes over it again. The servitor does not look round. It appears to have decided that you are a draught.", 10.0)
+		host.call("toast", "Four breaths a minute", "The silk comes up out of the water, and the water closes over it again. So this is who hears petitions. I stood there and listened in my turn. The servitor did not look round. It appears to have decided that I am a draught.", 11.0)
 		return true, {"sub": "The face is the one on the seals. The hands are the Refuge's work", "reach": 2.6})
 
 
@@ -402,13 +404,18 @@ static func _post(k: Kit, z: Node3D) -> void:
 		p += Vector3(-0.22, -0.135, 0.0) * s2
 		var sway := (1.0 - f) * sin(f * 11.0)
 		n.transform = Transform3D(Basis(Vector3(0, 0, 1), 0.52 * f + 0.7 * sway) * Basis(Vector3(1, 0, 0), 0.5 * (1.0 - f) * cos(f * 9.0)) * Basis(Vector3.UP, h * 5.0 + 2.2 * f), p + Vector3(0, 0.018, 0)))
-	z.call("use", Vector3(4.2, 0.7, 5.9), "Find your own", func(_c: Dictionary) -> bool:
+	z.call("use", Vector3(4.2, 0.7, 5.0), "Lay my own on the heap", func(_c: Dictionary) -> bool:
+		host.call("leave", "petition", z, MINE, 0.5, "It is the only one here that was brought by hand", Vector3(-0.55, 1.0, -0.12).normalized())
+		host.call("sound", "paper", (z as Node3D).transform * MINE, 0.5)
+		host.call("toast", "I laid it on the top", "The seal has not been broken, and will not be. It is, however, the only one here that was brought by hand." + (" It has had its answer. I thought that it ought to be filed." if host.call("has", "sister") else ""), 10.0)
+		return true, {"sub": "To be told a name", "reach": 2.4, "until": func() -> bool: return not host.call("carries", "petition")})
+	z.call("use", Vector3(4.2, 0.7, 5.9), "Look through the letters", func(_c: Dictionary) -> bool:
 		if not host.call("has", "tally"):
-			host.call("toast", "There is none of yours", "You asked for nothing. Every one of the others did. No seal in the heap has been broken.", 10.0)
+			host.call("toast", "There is none of mine", "I asked for nothing. Every one of the others did. No seal in the heap has been broken.", 10.0)
 			return true
 		host.call("set_flag", "found_petition", true)
 		var f: Array = Petitions.FORMS[int(host.call("flag", "petition", 9))]
-		host.call("toast", "It is on the top", "Number %s: the form %s, in your own hand. It got here before you did. The seal has not been broken. None of them has been." % [Petitions.TALLY, f[2]], 13.0)
+		host.call("toast", "It is on the top", "Number %s: the form %s, in my own hand. It got here before I did. The seal has not been broken. None of them has been." % [Petitions.TALLY, f[2]], 13.0)
 		return true, {"sub": "Four thousand of the State's letters, as they fell", "reach": 3.0})
 
 
@@ -450,7 +457,7 @@ static func _proxy(k: Kit, z: Node3D) -> void:
 		var s := Vector2(-d.y, d.x).normalized() * 0.09
 		k.prism("wood", PackedVector2Array([M + d + s, M + d - s, M - d - s, M - d + s]), MH + 0.22, MH + 0.40, {"bot": true, "top": false})
 	k.put(Parts.drum(k, 1.1, 0.34), k.at(Vector3(M.x, MH + 0.40, M.y)))
-	# j = 0: the desk, where the Heir's hand has been written for forty years
+	# j = 0: the desk, where the Heir's hand has been written for forty years: first to dictation, and then without
 	var F := func(j: int, out: float, x: float, y := 0.0, turn := 0.0) -> Transform3D:
 		var a := deg_to_rad(30.0 + 60.0 * j)
 		return Transform3D(Basis(Vector3.UP, atan2(-cos(a), -sin(a))), Vector3(M.x + cos(a) * 4.33, 0, M.y + sin(a) * 4.33)) * Transform3D(Basis(Vector3.UP, turn), Vector3(x, y, out))
@@ -458,7 +465,7 @@ static func _proxy(k: Kit, z: Node3D) -> void:
 	var ch: Transform3D = F.call(0, 1.62, 0.1, 0.0, PI + 0.25)
 	z.call("prop", "et_court_censorate_chair", ch.origin, ch.basis.get_euler().y)
 	k.put(Parts.lamp(k, "g.lamp", 2.1), F.call(0, 0.45, -1.75))
-	# j = 5: what was answered, forty years of it, tied up by the month; j = 2: a bed no wider than its owner
+	# j = 5: what was answered, forty years of it, tied up by the quarter; j = 2: a bed no wider than its owner
 	k.push(F.call(5, 0.0, 0.0))
 	_answers(k)
 	k.pop()
@@ -497,15 +504,15 @@ static func _proxy(k: Kit, z: Node3D) -> void:
 		host.call("set_flag", "proxy", true)
 		host.call("wear_mask", true)
 		hung.visible = false
-		host.call("toast", "It fits", "From here on you are whoever lives in this room. The State has forty years of letters in your hand.", 9.0)
+		host.call("toast", "It fits", "From here on I am whoever lives in this room. For forty years the State has had letters from me, in a good, plain hand. At first I put what I was told. Later I put what must have been meant. Since the frost I put that it is in hand.", 11.0)
 		return true, {"sub": "White, and shut. It is the face in the water", "reach": 2.6, "until": func() -> bool: return bool(host.call("has", "proxy"))})
 	z.call("use", (F.call(0, 0.9, 0.0, 1.0) as Transform3D).origin, "Read what is on the desk", func(_c: Dictionary) -> bool:
-		host.call("toast", "A fair copy", "\"The Heir thanks you for your patience. The matter is in hand.\" There are nine of these, and a place for a name on each. The ink on the last is wet.", 11.0)
+		host.call("toast", "A fair copy", "“The Heir thanks you for your patience. The matter is in hand.” There are nine of these, with a place for a name on each. The ink on the last is still wet, and the name on it is mine. I wrote to them once, by mistake, in my first year. I had asked whether one gets used to it.", 11.0)
 		return true, {"sub": "A good, plain hand", "reach": 2.4})
 
 
-## the wall of answers: a case of pigeonholes from the floor to over one's head, a month's fair copies tied with green tape in each;
-## the first years are brown, the last three columns are empty still
+## the wall of answers: a case of pigeonholes from the floor to over one's head, a quarter's fair copies tied with green tape in each, so a
+## hundred and sixty for the forty years: the oldest brown and as thick as the hole will take, the latest a sheet; four columns are empty still
 static func _answers(k: Kit) -> void:
 	var W := 3.12
 	var H := 3.42
@@ -516,7 +523,7 @@ static func _answers(k: Kit) -> void:
 	var dy := (H - y0 - 0.06) / ny
 	k.bx("wood", -W * 0.5 - 0.07, 0.0, 0.0, W * 0.5 + 0.07, y0, 0.34, 0.01, "bn")
 	k.bx("wood", -W * 0.5 - 0.09, H - 0.06, 0.0, W * 0.5 + 0.09, H + 0.03, 0.36, 0.014, "n")
-	k.bx("wood", -W * 0.5, y0, 0.0, W * 0.5, H - 0.06, 0.03, 0.0, "tbnew")
+	k.bx("velv", -W * 0.5, y0, 0.0, W * 0.5, H - 0.06, 0.03, 0.0, "tbnew")      # (lined: on wood the lamp drew a lit strip in every empty hole, and one took it for paper)
 	for i in nx + 1:
 		var x := -W * 0.5 + dx * i
 		var t := 0.035 if i in [0, nx] else 0.009
@@ -532,14 +539,15 @@ static func _answers(k: Kit) -> void:
 			var full := g.randf()
 			var skew := g.randf_range(-0.10, 0.10)
 			var back := g.randf_range(0.0, 0.05)
-			if n > nx * ny - 47 + int(full * 6.0):
+			if n >= 160:
 				continue
-			var h := dy * (0.42 + 0.46 * full)
+			var much := 1.0 - smoothstep(62.0, 150.0, float(n) + 14.0 * (full - 0.5))      # (how much there still was to say)
+			var h := maxf(dy * (0.52 + 0.38 * full) * much, 0.004)
 			var yb := y0 + dy * j + 0.0075
 			k.push(Transform3D(Basis(Vector3.UP, skew), Vector3(-W * 0.5 + dx * (i + 0.5), yb, 0.165 - back)))
 			var key: String = "parch.o" if n < 96 + int(full * 40.0) else "parch"
 			k.bx(key, -0.097, 0.0, -0.09, 0.097, h, 0.10, 0.004, "bn")
-			for q in 2:      # (the edges of the sheets, and the tape round them)
+			for q in 2 if h > 0.03 else 0:      # (the edges of the sheets, and the tape round them)
 				k.bx("parch.d", -0.0975, h * (0.30 + 0.36 * q), -0.09, 0.0975, h * (0.30 + 0.36 * q) + 0.0025, 0.1008, 0.0, "tbn")
 			k.bx("neph", -0.010, -0.001, -0.09, 0.010, h + 0.003, 0.1035, 0.0, "bn")
 			k.pop()
@@ -615,7 +623,7 @@ static func _way(k: Kit, z: Node3D) -> void:
 		k.sweep("ashd", PackedVector2Array([Vector2(s * w, 0), Vector2(s * w, ec)]), Kit.prof_coffer(3, 0.45, 0.30), WH, {"at": Vector2(0, -18)})
 		k.sweep("verd", PackedVector2Array([Vector2(s * (w - 0.42), 0), Vector2(s * (w - 0.42), ec)]), PackedVector2Array([Vector2(-0.01, 0), Vector2(0.040, 0), Vector2(0.040, 0.035), Vector2(-0.01, 0.035)]), WH + 0.262, {"at": Vector2(0, -18)})
 	# the crown: a slot of the same morning, crossed by the ribs
-	k.flat("felt", PackedVector2Array([Vector2(-0.9, 0), Vector2(0.9, 0), Vector2(0.9, -35.7), Vector2(-0.9, -36.7)]), WH + 0.90, false)
+	k.flat("felt.q", PackedVector2Array([Vector2(-0.9, 0), Vector2(0.9, 0), Vector2(0.9, -35.7), Vector2(-0.9, -36.7)]), WH + 0.90, false)
 	k.flat("g.slot", PackedVector2Array([Vector2(-0.20, 0), Vector2(0.20, 0), Vector2(0.20, -35.7), Vector2(-0.20, -36.2)]), WH + 0.88, false)
 	for s: float in [-1.0, 1.0]:                  # (the panes lie in a frame, a bar to every ell of them)
 		k.bx("verd", minf(s * 0.18, s * 0.25), WH + 0.80, -35.6, maxf(s * 0.18, s * 0.25), WH + 0.90, -0.1, 0.0, "tns")
@@ -637,7 +645,7 @@ static func _way(k: Kit, z: Node3D) -> void:
 	var din := D - Vector3(DN.x, 0, DN.y) * 0.9
 	z.call("use", din + Vector3(0, 1.3, 0), "Push", func(_c: Dictionary) -> bool:
 		if host.call("has", "proxy"):
-			host.call("toast", "It lets you by", "A door that opens inward opens for a proxy. Behind it there are voices, and water.", 7.0)
+			host.call("toast", "It gives way", "A door that opens inward opens for a proxy. Behind it there are voices, and water.", 7.0)
 		else:
 			host.call("toast", "It opens inward", "There is no handle on this side. It would let somebody in. Under it there is a line of warm light, and it smells of tea.", 9.0)
 		return true, {"sub": "The only door here that has been used today", "reach": 2.4})
@@ -646,7 +654,7 @@ static func _way(k: Kit, z: Node3D) -> void:
 		host.call("toast", "Nothing", "The lamp over this one has gone out. The tray in front of it was set down this morning.", 8.0)
 		return true, {"sub": "Bronze, leather, forty centimetres of felt", "reach": 2.2})
 	z.call("use", P.call(-w + 0.4, 1.3, -0.5 - BAY * 1.5), "Listen at the door", func(_c: Dictionary) -> bool:
-		host.call("toast", "A page is turned", "You wait to hear the next one. After a while you understand that you are holding your breath, and that they may be too.", 9.0)
+		host.call("toast", "A page is turned", "I waited to hear the next one. After a while I understood that I was holding my breath, and that they might be too.", 9.0)
 		return true, {"sub": "There is a light over it", "reach": 2.2})
 	k.push(T * k.at(Vector3(w - 0.75, 0, -0.5 - BAY * 3.5), 0.3))
 	k.lathe("brz", PackedVector2Array([Vector2(0.0, 0.03), Vector2(0.22, 0.03), Vector2(0.24, 0.055), Vector2(0.23, 0.055), Vector2(0.21, 0.038), Vector2(0.0, 0.038)]), 24)
@@ -658,7 +666,7 @@ static func _way(k: Kit, z: Node3D) -> void:
 	var pts := PackedVector3Array()
 	for zz: float in [-2.6, -9.0, -18.0, -27.0, -31.6]:
 		pts.append(P.call(0.35, 0.0, zz))
-	Servant.beat(z, Servant.steward(z, "Walker", k.at(pts[0]), {"cloth": "felt", "sash": "quilt", "holds": "lamp", "glow": "g.warm", "s": 0.96}), pts, 0.42, 15.0, 0.62)
+	Servant.beat(z, Servant.steward(z, "Walker", k.at(pts[0]), {"cloth": "felt.q", "sash": "quilt", "holds": "lamp", "glow": "g.warm", "s": 0.96}), pts, 0.42, 15.0, 0.62)
 
 
 ## one bay of one side: a padded door in a stepped frame, barred and sealed, a mouth for the post, cloth on either hand
@@ -672,8 +680,8 @@ static func _bay(k: Kit) -> String:
 	p.bx("brass", -0.95, 0.0, -0.56, 0.95, 0.012, -0.50, 0.0, "b")
 	for s: float in [-1.0, 1.0]:
 		var q := Kit.new()
-		quilt(q, "felt", 0.84, 2.86, 6, 20, 0.04)
-		var src: Kit = q.parts["quilt_felt_84_286"]
+		quilt(q, "felt.q", 0.84, 2.86, 6, 20, 0.04)
+		var src: Kit = q.parts["quilt_felt.q_84_286"]
 		_lay(p, src, Transform3D(Basis.IDENTITY, Vector3(s * 0.46, 0.12, -0.55)))
 		var c := Kit.new()
 		quilt(c, "quilt", 0.80, 3.3, 4, 14)

@@ -3,6 +3,7 @@ render_mode cull_disabled, diffuse_burley, specular_schlick_ggx;
 // A LEAF OF THE SUNFALL: a blade of alabaster on a wire, in the light the roof throws down the well. It turns a little.
 uniform sampler2D alb : source_color, filter_linear_mipmap_anisotropic, repeat_enable;
 uniform float energy = 2.6;
+uniform float noon = 1.0;          // what the mirrors on the roof send down: 0 with all of them turned away
 uniform vec3 sun = vec3(1.0, 0.92, 0.78);
 varying flat float hh;
 
@@ -19,7 +20,7 @@ void fragment() {
 	float l = dot(t, vec3(0.333));
 	float f = abs(dot(NORMAL, VIEW));
 	ALBEDO = t * 0.7;
-	EMISSION = sun * energy * (0.30 + 0.9 * hh * hh) * mix(0.55, 1.2, l) * mix(1.25, 0.8, f);
+	EMISSION = sun * energy * mix(0.03, 1.0, noon) * (0.30 + 0.9 * hh * hh) * mix(0.55, 1.2, l) * mix(1.25, 0.8, f);
 	ROUGHNESS = 0.35;
 	BACKLIGHT = t * 0.6;
 }

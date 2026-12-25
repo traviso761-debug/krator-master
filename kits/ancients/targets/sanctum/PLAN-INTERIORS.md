@@ -1,7 +1,7 @@
 # The Sanctum: a plan for its interiors
 
 > **Built in part, 2026-12-23, in Godot:** `godot/sanctum.tscn`, one continuous walk through one worked example of each grammar
-> below (15 zones, 50 rooms). `godot/sanctum/PLAN.md` holds the audit of this plan (18 findings), what was changed for each and why.
+> below (15 zones, 52 rooms). `godot/sanctum/PLAN.md` holds the audit of this plan (18 findings), what was changed for each and why.
 > Where the two differ, the built one is the later proposal; this file is left as it was written.
 
 **A plan, nothing built.** The owner's brief (2026-12-08): "design a plan for the Sanctum itself. This will be one of the

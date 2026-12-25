@@ -13,6 +13,10 @@ with it, and what it will probably say, so that the next first draft does not ha
 - After the last change shoot every view again and lay each beside the approved one (`tools/beside.py`; without numbers it lists all pairs, the
   most changed first). What a change made for one room has done to another is found here, or by the owner.
 - A picture that needs something to have happened says so: a prompt pressed (`use`), a state set (`do`), a person waited for (`until`).
+- **And one from every place the building sends people to.** The views are the maker's choice, and the maker stands where it is good. A prompt is where a player will stop, stand close and look. After sixty-five views, two
+  critics and thirty rounds the worst spot of the Sanctum was the one that every way over the square leads past, and no picture had ever been taken there. The walk test knows where a body stands for each prompt and writes
+  the batches: `tests/sanctum_walk_test.gd -- --part=reach --prompts=<folder>` (one file a zone; 117 views; at 640 x 360 half a minute each even without a graphics card; look at them six to a sheet). Do it before the first critique, not after the second.
+- **Load the neighbours a player would have loaded.** The great hall shot without the gate was a sixth darker on the floor: the day that comes in by the open door is in its reflections and its bounce.
 - Freeze the draft that is under review (a copy of the project folder), or half the pictures will show the next one.
 - Add the building's own drawings. The best findings came from holding a picture against the section.
 
@@ -62,6 +66,36 @@ Ask for (5). It is what stops a second draft from curing the best things to deat
 7. Then ask what the building still lacks that no critic would ask for. The second draft's best rooms (a workshop, a servant's cell, a tea room on the
    roof) answered no finding: they came of having to think about the place again.
 
+## 3b. A second critic, after the second draft
+
+Another fresh agent, the same brief, the same views, and **not a word of the first report**.
+
+- **It marks what the maker can no longer see.** The maker had given the second draft marks of its own first. They were a mark too high on average, and a mark and a half for
+  the water and the plants. Ask for the marks of somebody else, or write none.
+- **It can sink a room one has just worked on.** The square had been given a clock, a lantern and six shops, and fell from 6.5 to 5.5: it had been given no sun. A room that sinks between two
+  critics has been furnished and not cured.
+- **What two strangers say without knowing of each other is the building's habit.** Eight of its 41 findings had been on the first list too, in other rooms or half cured: a way on that is not shown, black with
+  nothing to hold it, ruled edges of light, an empty forecourt, a rail that hides the square, a twin room, rust, beams too near a forbidden sign. Look for those eight in every room, not where the critic
+  happened to see them. The other thirty-three had been under the first list all the time (steps of 32 cm, one storey twenty-two times).
+- **Both lists of what must not be touched hold.** When a finding of the second stands against the second's own list (letters to be moved in a room it calls untouchable), the list wins.
+- **Then stop.** One round of cures, checked with the tools, and no third critic: by then the finds are matters of taste, and what is really open (how it moves, how it runs) no still can say.
+- **The cures want checking more than the first draft did.** They are small, quick and all over the building. This round's made a counter nobody could get behind, a stand across a way, two doors drawn
+  inside out and a slit in a ceiling, all in pictures that had been looked at and passed; the reach and look tests had them in eight minutes.
+
+## 3c. The last look is for signs
+
+When nothing is left to cure, put the whole set in sheets of four and go through it once with a single question, which is not "is it good" but **"what would somebody who has never heard of this place take this for?"**
+Two critics and the maker had passed the Sanctum's pictures; this look found seven things in an hour, all small and none of them wanted:
+
+- two bare robe stands in lit niches (crosses), and then the stand's own shadow (a wheel round a pole), and then the smaller stand, cured, as a sword in a stone: **a cure is a new picture, so ask it the question again**;
+- the slabs behind every head in a lit niche, two by two, their joints crossing behind the ear;
+- a white face hung where the four panels of a double door meet (a crucifix, on the last door of the building);
+- the marks of a noon line, laid across it;
+- a sign over a bread stall, in a script of our own, that says "YP" from ten steps off.
+
+Whatever is **lit, alone and symmetrical** is read as a sign. So is whatever hangs in the middle of something. Go through those first: niches, doors, the ends of axes, floors seen from above, shadows on bare walls. And
+do it before the last render, not after: each of these is five minutes' work and a picture to take again.
+
 ## 4. What it will probably say
 
 These are the findings a next building can have cured before it is shown. In the order of what they cost the Sanctum.
@@ -90,6 +124,10 @@ These are the findings a next building can have cured before it is shown. In the
 **Dressing**
 
 - One box of props. One object in every zone that occurs nowhere else, and one set of lamps that tells whose room it is.
+- The way on is a door like any other. It must be the brightest thing at the end of its aisle, and its light lie on the floor before it.
+- Things repeated by a loop: storeys, robes, tools, veins in the marble. An event every few of them, not a random tint.
+- Stairs whose risers were cut to fit the corner. Count them: 15 to 17 cm, and the run they need goes into the wall.
+- The place in front of the building is a car park with trees. Whoever waits there needs tea, bread, somewhere for their coat, and a reason to talk to somebody.
 - Shops with nothing in them. A box behind the pane, its own lamp, ten goods of one trade.
 - Things that read as something else from ten metres (folded papers as petals, a mask as an egg, a capsule as a candle). Look at the thing at the size it
   has in the picture, not in its test room.

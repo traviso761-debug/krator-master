@@ -46,9 +46,9 @@ void vertex() {
 }
 
 void fragment() {
-	// a drawing's camera stands kilometres off and looks through a gap: there the light counts from the plane of the cut on, and six times
-	// over, for in a section it is part of the drawing
-	bool drawn = PROJECTION_MATRIX[1][1] > 40.0;
+	// a drawing's camera stands kilometres off and looks through a gap: there the light counts from the plane of the cut on, and half as much
+	// again, for in a section it is part of the drawing. (abs: the engine turns the picture over for Vulkan, and the number is negative)
+	bool drawn = abs(PROJECTION_MATRIX[1][1]) > 40.0;
 	vec3 d = normalize(lp - cam);
 	vec4 cut = INV_PROJECTION_MATRIX * vec4(0.0, 0.0, 1.0, 1.0);
 	float skip = drawn ? -cut.z / cut.w / max(dot(d, way), 0.001) : 0.0;
@@ -102,5 +102,5 @@ void fragment() {
 	// The sky behind a window is drawn darker than an eye used to the room would see it, or it would be white. The haze in front of it has to
 	// be as much darker, or it lies over the blue like milk
 	sum *= (eye + d * stop).z > thick + 0.5 ? glass : 1.0;
-	ALBEDO = col * k * sum * (drawn ? 6.0 : 1.0);
+	ALBEDO = col * k * sum * (drawn ? 1.5 : 1.0);
 }

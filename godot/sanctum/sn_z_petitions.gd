@@ -23,17 +23,18 @@ const SCREEN_H := 18.4
 const DAIS := 1.6
 ## the ten forms, one kind to a stand: what is printed on it, what one may fill in, and what it is called afterwards
 const FORMS := [
-	["For bread", "The form gives the weight. You may write by when.", "for bread"],
+	["For bread", "The form gives the weight. One may write by when.", "for bread"],
 	["For the return of a person", "One line for the name. The box marked REASON FOR ABSENCE is already filled in: it says \"none given\".", "for the return of a person"],
-	["To be told whether the last one was read", "It has the smallest box of any of them.", "to be told whether the last one was read"],
-	["For a name to be taken off a list", "You are asked which list. There is not room for it.", "for a name to be taken off a list"],
-	["For leave to see one's father", "It asks for his floor. If you knew his floor you would not need the form.", "for leave to see one's father"],
+	["To be told whether the last one was read", "It has the smallest box of any of them. I drew it. I was proud of how little it would cost in ink.", "to be told whether the last one was read"],
+	["For a name to be taken off a list", "One is asked which list. There is not room for it.", "for a name to be taken off a list"],
+	["For leave to see one's father", "It asks for his floor. Whoever knew his floor would not need the form.", "for leave to see one's father"],
 	["For a grave to be moved", "In two copies, one of them for the grave.", "for a grave to be moved"],
-	["To know what one is accused of", "There is a space for you to say what you think it might be.", "to know what one is accused of"],
-	["For a name to be put on a list", "The same form as the other, printed on the back.", "for a name to be put on a list"],
-	["For a roof to be mended", "You are to enclose a piece of the roof.", "for a roof to be mended"],
-	["For nothing", "A blank one. They are the most used.", "with nothing written on it"],
+	["To know what one is accused of", "There is a space for what one thinks it might be.", "to know what one is accused of"],
+	["For a name to be put on a list", "The same form as the other, printed on the back. It saves nineteen bales a year.", "for a name to be put on a list"],
+	["For a roof to be mended", "A piece of the roof is to be enclosed. I remember why: there was a year of false roofs.", "for a roof to be mended"],
+	["For nothing", "A blank one. They are the most used. We print as many of these as of the other nine together.", "with nothing written on it"],
 ]
+const STAND := Vector2(3.3, -65.62)               # where the answers are read
 const TALLY := "4,511"
 const ARC := Vector3(0, DAIS + 0.95, -64.70)      # the point of light behind the screen, five metres and a third from the stone
 const FLAT := 0.20                                # (a relief: so much of its true depth)
@@ -57,17 +58,25 @@ static func materials(mats: Object) -> void:
 	# the hall's floor: black, and polished, but for where people go: the ushers' round, which leaves by the one aisle's door and comes back
 	# by the other's, and the two files. (Everybody who asks the way is told to look at the floor)
 	var tread := PackedVector4Array()
-	for q: Array in [[[-18.4, -58.1, 1.55], [-18.2, -56.4, 0.95], [-17.6, -52.0, 0.62], [-17.6, -43.4, 0.55], [-16.6, -42.4, 0.60], [-5.4, -42.4, 0.60], [-4.4, -43.6, 0.60], [-3.4, -51.8, 0.70]], [[3.4, -51.8, 0.70], [4.4, -43.6, 0.60], [5.4, -42.4, 0.60], [16.6, -42.4, 0.60], [17.6, -43.4, 0.55], [17.6, -52.0, 0.62], [18.2, -56.4, 0.95], [18.4, -58.1, 1.55]],
+	for q: Array in [[[-18.7, -58.6, 1.70], [-18.6, -55.4, 1.15], [-18.1, -50.0, 0.85], [-18.0, -30.0, 0.80], [-18.2, -9.0, 0.95]], [[18.7, -58.6, 1.70], [18.6, -55.4, 1.15], [18.1, -50.0, 0.85], [18.0, -30.0, 0.80], [18.2, -9.0, 0.95]],
+			[[-17.6, -43.4, 0.55], [-16.6, -42.4, 0.60], [-5.4, -42.4, 0.60], [-4.4, -43.6, 0.60], [-3.4, -51.8, 0.70]], [[3.4, -51.8, 0.70], [4.4, -43.6, 0.60], [5.4, -42.4, 0.60], [16.6, -42.4, 0.60], [17.6, -43.4, 0.55]],
 			[[-1.35, -48.5, 0.55], [-1.35, -22.0, 0.45]], [[1.35, -48.5, 0.55], [1.35, -22.0, 0.45]]]:
 		for i in q.size():
-			tread.append(Vector4(q[i][0], q[i][1], 1.0 if i == q.size() - 1 else 0.0, q[i][2]))
+			tread.append(Vector4(q[i][0], q[i][1], 1.0 if i == q.size() - 1 else (0.4 if absf(q[0][0]) > 18.5 else 0.0), q[i][2]))      # (.4: walked harder, the two that lead to the doors)
 	var hall: Dictionary = (mats.call("spec", "f.nave") as Dictionary).duplicate()
-	hall.merge({"worn": tread, "worn_n": tread.size(), "worn_k": 0.9, "worn_to": Vector2(3.4, 0.30), "worn_c": Vector3(0.105, 0.095, 0.082)}, true)
+	hall.merge({"worn": tread, "worn_n": tread.size(), "worn_k": 0.9, "worn_rag": 0.12, "worn_to": Vector2(3.4, 0.20), "worn_c": Vector3(0.050, 0.046, 0.040)}, true)
 	mats.call("add", "f.hall", hall)
 	mats.call("add", "sign.no", {"mat": preload("res://krator/kscript_plaques.gd").eternian_plaque_mat(["no:man"], "h", "heir"), "gi": Color(0.10, 0.09, 0.06)})
 	mats.call("add", "g.arc", {"s": "sn_glow", "glow": Vector3(1.0, 0.93, 0.80), "energy": 60.0, "lit": 1.0, "cast": false})
 	mats.call("add", "onyx.lan", {"s": "sn_onyx", "lib": "stone.onyx", "size": Vector2(0.8, 7.0), "slab": Vector2(0.8, 1.4), "tile": 3.0, "lamp": Vector4(0, 0.4, 3.4, 1.0),
 		"energy": 0.35, "dark": 0.02, "lit": 1.0, "emit": Color(1.0, 0.55, 0.2), "e": 0.03})
+	# the one thing that glows at the end of an aisle: a slip of lamp-lit stone behind its door, and the turn to the stair beside it
+	mats.call("add", "onyx.way", {"s": "sn_onyx", "lib": "stone.onyx", "size": Vector2(1.1, 3.1), "slab": Vector2(1.1, 3.1 / 3.0), "tile": 3.2, "lamp": Vector4(0, 1.5, 2.6, 1.0),
+		"energy": 1.9, "dark": 0.10, "lit": 1.0, "emit": Color(1.0, 0.60, 0.25), "e": 0.5})
+	# the slot at the crown of each bay of the vault: stone with a lamp in the loft over it. One in five has its lamp
+	for q: Array in [["ony.s0", 0.045], ["ony.s1", 0.30]]:
+		mats.call("add", q[0], {"s": "sn_onyx", "lib": "stone.onyx", "size": Vector2(20.6, 2.84), "slab": Vector2(2.942, 1.42), "tile": 3.4, "lamp": Vector4(0, 1.42, 9.0, 1.0),
+			"energy": q[1], "dark": 0.25, "lit": 1.0, "emit": Color(1.0, 0.55, 0.2), "e": float(q[1]) * 0.12})
 	mats.call("add", "day.oc", {"s": "sn_onyx", "lib": "stone.alabaster", "size": Vector2(6.0, 6.0), "slab": Vector2(1.0, 1.0), "tile": 2.0, "lamp": Vector4(0, 4.0, 6.0, 0.6), "glow": Vector3(0.62, 0.78, 1.0),
 		"energy": 0.8, "dark": 0.4, "thick": 0.6, "lit": 1.0, "emit": Color(0.62, 0.78, 1.0), "e": 0.3})
 
@@ -128,7 +137,8 @@ static func _shell(k: Kit) -> void:
 		var zc := pier_z(i) - 5.0
 		var r := Plan.rect(-NX, zc - 3.9, NX, zc + 3.9)
 		k.sweep("ash", r, Kit.prof_coffer(4, 0.62, 0.42), VAULT, {"closed": true})
-		k.flat("brzb", Kit.inset(r, 2.48), VAULT + 1.68, false)
+		var sl := Kit.inset(r, 2.48)
+		k.panel("ony.s1" if i == 2 else "ony.s0", Vector3(sl[0].x, VAULT + 1.68, sl[2].y), Vector3(sl[1].x, VAULT + 1.68, sl[2].y), Vector3(sl[1].x, VAULT + 1.68, sl[0].y), Vector3(sl[0].x, VAULT + 1.68, sl[0].y), Vector3.DOWN)
 		k.sweep("gilt", Kit.inset(r, 2.48), PackedVector2Array([Vector2(0, 0.0), Vector2(0.10, 0.0), Vector2(0.10, 0.05)]), VAULT + 1.60, {"closed": true})
 		for j in 7:
 			var x := -9.0 + 3.0 * j
@@ -187,6 +197,9 @@ static func _screen(k: Kit) -> void:
 		var z := -52.0 - 0.45 * i
 		k.bx("blk", -PX + 0.3, 0.0, Z1, PX - 0.3, 0.32 * (i + 1), z, 0.02, "bnew")
 		k.bx("brass", -PX + 0.35, 0.32 * (i + 1) - 0.004, z - 0.12, PX - 0.35, 0.32 * (i + 1) + 0.004, z - 0.07, 0.0, "b")
+		# (a giant's steps; in the middle, as in any temple, a person's are cut between them)
+		k.bx("blk", -1.5, 0.32 * i, z, 1.5, 0.32 * i + 0.16, z + 0.225, 0.012, "bn")
+		k.bx("brass", -1.46, 0.32 * i + 0.156, z + 0.150, 1.46, 0.32 * i + 0.164, z + 0.195, 0.0, "b")
 	k.sol_hull(PackedVector3Array([Vector3(-PX, 0, -51.7), Vector3(PX, 0, -51.7), Vector3(-PX, 0, Z1), Vector3(PX, 0, Z1), Vector3(-PX, DAIS, -53.8), Vector3(PX, DAIS, -53.8), Vector3(-PX, DAIS, Z1), Vector3(PX, DAIS, Z1)]))
 	for s: float in [-1.0, 1.0]:      # its cheeks, a block to each step
 		for i in 5:
@@ -230,21 +243,26 @@ static func _screen(k: Kit) -> void:
 static func _near(k: Kit, z: Node3D) -> void:
 	# the aisles' end walls, a door to a person's measure in each, and the lobbies behind them
 	for s: float in [-1.0, 1.0]:
-		k.wall("ash", Vector2(s * 14.6, Z1), Vector2(s * AX, Z1), 1.0, 0.0, 10.4, [{"s": 4.1, "w": 1.8, "h": 3.2}], {"at": Vector2(s * 18, 0), "orders": 1, "od": 0.2, "os": 0.22, "back": true, "backkey": "cream", "sillkey": "blk"})
-		# (over it a bronze panel that says nobody may go in; under that two leaves, and the one toward the nave never quite shut: the
-		# ushers have their hands full. The lamp inside hangs where its light falls through the gap and six metres out across the floor)
-		k.bx("brz", s * 18.7 - 0.90, 2.66, Z1 - 0.30, s * 18.7 + 0.90, 3.20, Z1 - 0.20, 0.0, "t")
-		k.panel("sign.no", Vector3(s * 18.7 - 0.20, 2.735, Z1 - 0.196), Vector3(s * 18.7 + 0.20, 2.735, Z1 - 0.196), Vector3(s * 18.7 + 0.20, 3.125, Z1 - 0.196), Vector3(s * 18.7 - 0.20, 3.125, Z1 - 0.196), Vector3.BACK)
-		k.bx("brass", s * 18.7 - 0.90, 2.64, Z1 - 0.32, s * 18.7 + 0.90, 2.665, Z1 - 0.17, 0.0, "t")
-		z.call("swing", "Aisle%s" % ("W" if s < 0.0 else "E"), Transform3D(Basis.IDENTITY, Vector3(s * 18.7, 0.0, Z1 - 0.26)), 1.78, 2.63, {"rest": [0.72, 0.0] if s > 0.0 else [0.0, 0.72], "near": 2.7})
+		k.wall("ash", Vector2(s * 14.6, Z1), Vector2(s * AX, Z1), 1.0, 0.0, 10.4, [{"s": 4.1, "w": 2.4, "h": 4.5, "head": "step", "n": 3, "rise": 1.2}], {"at": Vector2(s * 18, 0), "orders": 3, "od": 0.2, "os": 0.3, "back": true, "backkey": "cream", "sillkey": "blk"})
+		# (across it a bronze beam that says nobody may go in; and both leaves folded right back, for the ushers have their hands full. It is the
+		# brightest thing in the aisle, and what falls out of it lies along the floor: whoever has waited long enough reads that, and not the beam)
+		k.bx("brz", s * 18.7 - 1.2, 3.02, Z1 - 0.78, s * 18.7 + 1.2, 3.50, Z1 - 0.66, 0.0, "ew")
+		k.panel("sign.no", Vector3(s * 18.7 - 0.20, 3.065, Z1 - 0.656), Vector3(s * 18.7 + 0.20, 3.065, Z1 - 0.656), Vector3(s * 18.7 + 0.20, 3.455, Z1 - 0.656), Vector3(s * 18.7 - 0.20, 3.455, Z1 - 0.656), Vector3.BACK)
+		for y: float in [3.0, 3.50]:
+			k.bx("brass", s * 18.7 - 1.2, y, Z1 - 0.81, s * 18.7 + 1.2, y + 0.022, Z1 - 0.63, 0.0, "ew")
+		for e: float in [-1.0, 1.0]:
+			k.push(Transform3D(Basis(Vector3.UP, -e * 1.52), Vector3(s * 18.7 + e * 1.2, 0.0, Z1 - 0.72)))
+			Parts.leaf(k, 1.19, 2.98, "brz", e > 0.0)
+			k.pop()
+			k.sol_box(s * 18.7 + e * 1.2 - 0.06 - 0.03 * e, 0.0, Z1 - 1.90, s * 18.7 + e * 1.2 + 0.06 - 0.03 * e, 3.0, Z1 - 0.72)
 		k.flat("f.black", Plan.rect(s * 14.6, ZB, s * AX, Z1 - 1.0), 0.0)
 		k.wall("cream", Vector2(s * AX, Z1 - 1.0), Vector2(s * AX, ZB), 0.5, 0.0, 5.0, [], {"at": Vector2(s * 18, -62)})
-		k.wall("cream", Vector2(s * 14.6, ZB), Vector2(s * AX, ZB), 0.5, 0.0, 5.0, [], {"at": Vector2(s * 18, -62)})
+		k.wall("cream", Vector2(s * 14.6, ZB), Vector2(s * AX, ZB), 0.5, 0.0, 5.0, [{"s": 4.1, "w": 1.1, "y": 0.75, "h": 3.1, "head": "step", "n": 2, "rise": 0.5, "fill": "onyx.way", "fill_d": 0.16, "shut": true}], {"at": Vector2(s * 18, -62), "orders": 1, "od": 0.08, "os": 0.12, "sillkey": "brass"})
 		k.wall("cream", Vector2(s * 14.6, Z1 - 1.0), Vector2(s * 14.6, ZB), 2.2, 0.0, 5.0, [{"s": 5.2, "w": 1.5, "y": DAIS, "h": 2.7}], {"at": Vector2(s * 18, -62), "orders": 1, "od": 0.2, "os": 0.16, "sillkey": "blk"})
 		k.flat("cream", Plan.rect(s * 14.6, ZB, s * AX, Z1 - 1.0), 5.0, false)
+		# (ten risers of sixteen centimetres; the last of them is the sill of the door in the wall)
 		k.push(Transform3D(Basis(Vector3.UP, s * PI * 0.5), Vector3(s * 17.2, 0, -64.6)))
-		k.stair("ash", 0.0, 0.0, 0.0, 2.0, 0.32, 0.42, 5, {"nose": "brz"})
-		k.sb("ash", -1.0, 0.0, -2.6, 1.0, DAIS, -2.13, 0.0, "b")
+		k.stair("ash", 0.0, 0.0, 0.1, 2.0, 0.16, 0.30, 10, {"nose": "brass", "to_edge": true})
 		k.pop()
 	# the near side: a slot of a room, as high as the screen
 	k.flat("f.stage", Plan.rect(-12, ZB, 12, Z1 - 1.0), DAIS)      # (black stone before the screen; behind it boards painted black, as behind any other)
@@ -262,7 +280,9 @@ static func _near(k: Kit, z: Node3D) -> void:
 		var x := -8.0 + 2.0 * i
 		k.bx("brz", x - 0.96, DAIS + 0.05, Z1 - 1.12, x + 0.96, DAIS + 1.24, Z1 - 1.0, 0.012, "s")
 		k.bx("brzb", x - 0.66, DAIS + 0.22, Z1 - 1.16, x + 0.66, DAIS + 1.04, Z1 - 1.12, 0.012, "s")
-		k.lathe_z("brass", Vector3(x, DAIS + 0.63, Z1 - 1.16), 0.24, 0.10)
+		k.push(k.at(Vector3(x, DAIS + 0.63, Z1 - 1.16), PI))
+		k.lathe_z("brass", Vector3.ZERO, 0.24, 0.10)
+		k.pop()
 	k.tube("brass", PackedVector3Array([Vector3(-8.0, DAIS + 1.34, Z1 - 1.14), Vector3(8.0, DAIS + 1.34, Z1 - 1.14)]), 0.045, 8, true)
 	k.bx("brz", -9.05, DAIS + 1.24, Z1 - 1.2, 9.05, DAIS + 1.29, Z1 - 1.0, 0.01, "s")
 	# the wall behind: the State's grey ashlar in three courses, a lamp at each end
@@ -281,7 +301,7 @@ static func _near(k: Kit, z: Node3D) -> void:
 			var x := s * 8.2 - 0.20 + 0.115 * j
 			k.quad("parch", Vector3(x, DAIS + 1.13, ZB + 0.075 + 0.010 * j), Vector3(x + 0.085, DAIS + 1.13, ZB + 0.075 + 0.010 * j), Vector3(x + 0.093, DAIS + 1.245 - 0.012 * (j % 2), ZB + 0.105), Vector3(x + 0.008, DAIS + 1.255 - 0.02 * (j % 3), ZB + 0.10), Vector3(0, 0.2, 1))
 	# a reading stand for the answers, which are few
-	k.push(Transform3D(Basis(Vector3.UP, -PI * 0.5 - 0.25), Vector3(1.42, DAIS, -65.0)))
+	k.push(Transform3D(Basis(Vector3.UP, -PI * 0.5 - 0.25), Vector3(STAND.x, DAIS, STAND.y)))
 	k.prism("brz", Plan.ngon(6, 0.16), 0.0, 0.04)
 	k.tube("brz", PackedVector3Array([Vector3(0, 0.04, 0), Vector3(0, 1.12, 0)]), 0.018, 8)
 	k.push(Transform3D(Basis(Vector3.RIGHT, -0.6659), Vector3(0, 1.15, 0)))
@@ -293,7 +313,7 @@ static func _near(k: Kit, z: Node3D) -> void:
 	k.pop()
 	# the stair down to the Register, inside the wall
 	k.push(k.at(Vector3(0, 0, ZN), PI))
-	k.stair("blk", 0.0, 0.0, 0.0, 2.2, 0.32, 0.512, 5)
+	k.stair("blk", 0.0, 0.0, 0.0, 2.2, 0.16, 0.256, 10, {"nose": "brass"})
 	k.pop()
 	# the lamp: two carbons end to end and a point of fire between them, as small as a pea: a lens of any size would smear a shadow that
 	# is thrown thirteen times as large. The dish behind is struck round the point itself, and sends the light back through it. (The
@@ -350,8 +370,9 @@ static func _near(k: Kit, z: Node3D) -> void:
 			m.set_shader_parameter("nod", n)
 		(faces[0] as ShaderMaterial).set_shader_parameter("energy", 3.4 * (1.0 + 0.55 * smoothstep(0.0, 1.0, float(nod["t"])) * smoothstep(8.5, 3.0, float(nod["t"])))))
 	_uses(z, func() -> void: nod["t"] = 0.0)
-	# the horn it speaks by, beside the lamp and clear of its light, and the tube that feeds it
-	k.push(Transform3D(Basis(Vector3.UP, PI * 0.5), Vector3(-1.35, DAIS, -65.05)))
+	# the horn it speaks by, against the wall and clear of the light, and the tube that feeds it (both stood between the west door and the lamp:
+	# whoever came in there saw a pipe, and not what is done here)
+	k.push(Transform3D(Basis(Vector3.UP, PI * 0.5), Vector3(-3.4, DAIS, -65.68)))
 	k.prism("brz", Plan.ngon(6, 0.20), 0.0, 0.05)
 	k.tube("brass", Kit.bend(PackedVector3Array([Vector3(0, 0.05, 0), Vector3(0, 1.36, 0), Vector3(0, 1.46, -0.20)]), 0.10), 0.026, 8)
 	k.push(Transform3D(Basis.looking_at(Vector3(0, -0.35, 1.0), Vector3.UP) * Basis(Vector3.RIGHT, -PI * 0.5), Vector3(0, 1.46, -0.20)))
@@ -359,8 +380,12 @@ static func _near(k: Kit, z: Node3D) -> void:
 		k.lathe("brass", PackedVector2Array([Vector2(0.026, 0.0), Vector2(0.040, 0.10), Vector2(0.075, 0.20), Vector2(0.155, 0.27)]), 22, 0.0, TAU, inn)
 	k.pop()
 	k.pop()
-	k.tube("tube", Kit.bend(PackedVector3Array([Vector3(-1.5, 20.6, -64.9), Vector3(-1.5, 3.2, -64.9), Vector3(-1.5, 2.9, -64.2)]), 0.25), 0.072, 10, true)
-	k.sol_box(-1.57, 2.83, -64.97, -1.43, 4.6, -64.2)
+	k.tube("tube", PackedVector3Array([Vector3(-3.70, 20.6, -65.70), Vector3(-3.70, DAIS, -65.70)]), 0.072, 10)
+	k.push(k.at(Vector3(-3.70, DAIS, -65.70)))
+	k.lathe("brz", PackedVector2Array([Vector2(0.13, 0.0), Vector2(0.13, 0.03), Vector2(0.085, 0.05), Vector2(0.074, 0.05)]), 18)
+	k.pop()
+	k.sol_cyl(Vector3(-3.70, DAIS, -65.70), 0.10, 4.0)
+	_throw(z, faces)
 
 
 ## the giant itself (Parts.giant), a metre and thirty from its feet to its crown; its face where it is wanted
@@ -370,6 +395,47 @@ static func _figure(faced: bool) -> Kit:
 	return g
 
 
+## the lamp's light in the near side's dust, from the point of fire to the stone (shaders/sn_throw.gdshader; off with sn_shafts)
+static func _throw(z: Node3D, faces: Array) -> void:
+	if not preload("res://krator/fx/fx_switch.gd").on("sn_shafts"):
+		return
+	var deep := Z1 - 1.0 - 0.06 - ARC.z
+	var up := DAIS + 1.29 - ARC.y
+	var hx := SCREEN_W * 0.5
+	var q: Array = [Vector3.ZERO, Vector3(-hx, up, deep), Vector3(hx, up, deep), Vector3(hx, up + SCREEN_H - 0.98, deep), Vector3(-hx, up + SCREEN_H - 0.98, deep)]
+	var mid := Vector3(0, up + SCREEN_H * 0.3, deep * 0.7)
+	var vs := PackedVector3Array()
+	for f: Array in [[0, 1, 2], [0, 2, 3], [0, 3, 4], [0, 4, 1], [1, 2, 3], [1, 3, 4]]:
+		var a: Vector3 = q[f[0]]
+		var b: Vector3 = q[f[1]]
+		var c: Vector3 = q[f[2]]
+		var out := (b - a).cross(c - a)
+		if out.dot((a + b + c) / 3.0 - mid) > 0.0:      # (the drawn side of a triangle is the one its corners run clockwise on)
+			var w := b
+			b = c
+			c = w
+		vs.append_array([a, b, c])
+	var arr := []
+	arr.resize(Mesh.ARRAY_MAX)
+	arr[Mesh.ARRAY_VERTEX] = vs
+	var am := ArrayMesh.new()
+	am.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arr)
+	var m := ShaderMaterial.new()
+	m.shader = load("res://sanctum/shaders/sn_throw.gdshader")
+	for u: Array in [["deep", deep], ["size", Vector2(SCREEN_W, SCREEN_H - 0.98)], ["sill", up], ["fig_z", DOLL_H * (deep + 0.05) / 17.2]]:
+		m.set_shader_parameter(u[0], u[1])
+	var mi := MeshInstance3D.new()
+	mi.name = "Throw"
+	mi.mesh = am
+	mi.material_override = m
+	mi.position = ARC
+	mi.layers = z.call("layers")
+	mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	mi.gi_mode = GeometryInstance3D.GI_MODE_DISABLED
+	z.add_child(mi)
+	faces.append(m)
+
+
 ## behind the hall's two far doors: the near side's store (the sim keeps it: sn_sim_plan.gd near.store) and the porters' room, where the
 ## ushers hang up what they are ushers in
 static func _lobbies(k: Kit) -> void:
@@ -377,15 +443,21 @@ static func _lobbies(k: Kit) -> void:
 		k.put(Parts.sconce(k), k.at(Vector3(s * 20.3, 1.9, ZB), 0.0))
 		k.sweep("blk", PackedVector2Array([Vector2(s * AX, Z1 - 1.0), Vector2(s * AX, ZB), Vector2(s * 17.4, ZB)]), Kit.prof_skirt(0.34, 0.08), 0.0, {"at": Vector2(s * 18, -62)})
 		k.sweep("cream", PackedVector2Array([Vector2(s * AX, Z1 - 1.0), Vector2(s * AX, ZB), Vector2(s * 14.6, ZB)]), Kit.prof_steps(3, 0.14, 0.13, false), 4.6, {"at": Vector2(s * 18, -62)})
-		# the stair's cheeks, a step of the room's own white stone to each step, under a bronze cap (in black they were a pile of boxes)
+		# the stair's two rails, open, so that from the door one sees the steps and the light at the head of them
 		k.push(Transform3D(Basis(Vector3.UP, s * PI * 0.5), Vector3(s * 17.2, 0, -64.6)))
 		for e: float in [-1.0, 1.0]:
-			for i in 6:
-				var top := 0.32 * mini(i + 1, 5) + 0.88
-				var z1 := -0.42 * i
-				var z0 := -0.42 * (i + 1) if i < 5 else -2.6
-				k.sb("cream", minf(e * 1.0, e * 1.16), 0.0, z0, maxf(e * 1.0, e * 1.16), top, z1, 0.008, "b")
-				k.bx("brz", minf(e * 0.985, e * 1.175), top, z0 - 0.012, maxf(e * 0.985, e * 1.175), top + 0.035, z1 + 0.012, 0.006)
+			var x := e * 0.95
+			var hand := func(i: float) -> Vector3: return Vector3(x, 0.16 * (i + 1.0) + 0.93, 0.1 - 0.30 * i - 0.15)
+			for i in 10:
+				if i % 3 == 0:
+					var h: Vector3 = hand.call(float(i))
+					k.bx("brz", x - 0.026, 0.16 * mini(i + 1, 9) if i < 9 else 1.44, h.z - 0.026, x + 0.026, h.y, h.z + 0.026, 0.004, "tb")
+			for q: Array in [[0.0, 0.030, "brass.r"], [-0.30, 0.013, "brz"], [-0.58, 0.013, "brz"]]:
+				var p0: Vector3 = hand.call(-0.35 if q[2] == "brass.r" else 0.0)
+				var p1: Vector3 = hand.call(8.9)
+				k.tube(q[2], PackedVector3Array([p0 + Vector3(0, q[0], 0), p1 + Vector3(0, q[0], 0)]), q[1], 8, true)
+			k.sol_hull(PackedVector3Array([Vector3(x - 0.03, 0.0, 0.1), Vector3(x + 0.03, 0.0, 0.1), Vector3(x - 0.03, 1.1, 0.1), Vector3(x + 0.03, 1.1, 0.1),
+				Vector3(x - 0.03, 1.4, -2.6), Vector3(x + 0.03, 1.4, -2.6), Vector3(x - 0.03, 2.5, -2.6), Vector3(x + 0.03, 2.5, -2.6)]))
 		k.pop()
 	# (whose rooms they are is said by the lamps: a tin shade where somebody works, a cloth one where they take their shoes off)
 	k.put(Parts.tin(k, 1.55, 0.27, "g.lamp"), k.at(Vector3(-20.2, 5.0, -62.2), 0.0))
@@ -550,9 +622,9 @@ static func _hand(k: Kit, how: int, s: float) -> void:
 static func _lobby_props(k: Kit, z: Node3D) -> void:
 	var host: Node = z.get("host")
 	z.call("use", BENCH + Vector3(0, 1.75, -0.2), "Look at the hands", func(_c: Dictionary) -> bool:
-		host.call("toast", "Nine pairs, cut out of board", "Open, shut, one finger, two; one that points at somebody, one that plainly means: come here. The paint on them is as good as new. Only the pair that lies flat on the arm of a chair is worn through.", 11.0)
+		host.call("toast", "Nine pairs, cut out of board", "Open, shut, one finger, two; one that points at somebody, one that plainly means: come here. The paint on them is as good as new. Only the pair that lies flat on the arms of a chair is worn through. I have the entry in my head: “hands, painted, nine pair”. I had taken them for gloves.", 11.0)
 		return true, {"sub": "Every one it has ever had", "reach": 2.4})
-	for x: float in [19.1, 21.85]:
+	for x: float in [20.25, 21.85]:
 		z.call("prop", "eternian_court_visor_case", Vector3(x, 0, ZB + 0.26), 0.0)
 	z.call("prop", "eternian_common_table", Vector3(20.6, 0, -62.6), PI * 0.5 + 0.03)
 	k.put(Parts.desk_lamp(k), k.at(Vector3(20.66, 0.78, -63.05), 0.5))
@@ -599,7 +671,7 @@ static func _wardrobe(k: Kit, z: Node3D) -> void:
 	k.pop()
 	var host: Node = z.get("host")
 	z.call("use", at * Vector3(0, 1.3, 0.4), "Look at the next one", func(_c: Dictionary) -> bool:
-		host.call("toast", "It has been dressed already", "A robe and a crown, damask on board, cut out by somebody with a fine saw. There is no face on it. The faces are on the shelf, and one of them is out.", 9.0)
+		host.call("toast", "It has been dressed already", "A robe and a crown, damask on board, cut out by somebody with a fine saw. There is no face on it. The faces are on the shelf, and one of them is out. Every schoolbook says that the Elder on the stone has sat there for six hundred years. It does not say that it is the same one. We are careful about that, in schoolbooks.", 9.0)
 		return true, {"sub": "It sits where it cannot be seen from the hall", "reach": 2.4})
 
 
@@ -627,20 +699,29 @@ static func _uses(z: Node3D, nod: Callable) -> void:
 		z.call("use", Vector3(s * 10.0, 1.1, pier_z(i % 5)), "Fill in a petition", func(_c: Dictionary) -> bool:
 			host.call("set_flag", "petition", i)
 			host.call("sound", "cloth", (z as Node3D).transform * Vector3(s * 10.0, 1.1, pier_z(i % 5)), 0.6)
-			host.call("toast", "\"%s\"" % f[0], "%s You write your line, and blot it." % f[1], 9.0)
+			host.call("toast", "\"%s\"" % f[0], "%s I was told to ask nothing here. I wrote one line, and blotted it." % f[1], 9.0)
 			return true, {"sub": "Printed at the top: \"%s\"" % f[0], "reach": 2.2, "until": func() -> bool: return host.call("has", "tally")})
-	z.call("use", Vector3(0.0, DAIS + 1.0, -54.3), "Give it up", func(_c: Dictionary) -> bool:
+	z.call("use", Vector3(-1.0, DAIS + 1.0, -54.3), "Give it up", func(_c: Dictionary) -> bool:
 		if host.call("has", "tally"):
-			host.call("toast", "Your number is %s" % TALLY, "They are hearing 118.", 6.0)
+			host.call("toast", "My number is %s" % TALLY, "They are hearing 118.", 6.0)
 		elif host.call("flag", "petition") == null:
-			host.call("toast", "Three brass trays", "The one on the left is for petitions. You have none. There are forms at the piers.", 7.0)
+			host.call("toast", "Three brass trays", "The one on the left is for petitions. The other two are there so that it should not look as if there were only one. I have none to give. There are forms at the piers.", 7.0)
 		else:
 			host.call("set_flag", "tally", true)
+			host.call("give", "number")
 			nod.call()
 			host.call("sound", "chime", (z as Node3D).transform * Vector3(0, DAIS + 9.0, Z1), 1.6)
 			host.call("bow")
-			host.call("toast", "\"HEARD.\"", "The giant bows its head, and the whole hall with it. Something drops into the tray: a brass tally, still warm. %s." % TALLY, 11.0)
+			host.call("toast", "“HEARD.”", "The giant bowed his head, and the whole hall with him. Something dropped into the tray: a brass tally, still warm. %s. I know that word. It is not an answer, it is a receipt. I have defended it before two commissions. I felt it in my knees all the same." % TALLY, 11.0)
 		return true, {"sub": "Kneeling is customary", "reach": 2.6})
+	# and the one the visitor has carried for twenty-five years (sn_goods_text.gd): one of the three places where it can be left
+	z.call("use", Vector3(0.0, DAIS + 1.0, -54.3), "Lay my own in the middle one", func(_c: Dictionary) -> bool:
+		host.call("leave", "petition", z, Vector3(0.02, DAIS + 1.03, -54.60), 0.12, "It has been heard")
+		nod.call()
+		host.call("sound", "chime", (z as Node3D).transform * Vector3(0, DAIS + 9.0, Z1), 1.6)
+		host.call("bow")
+		host.call("toast", "“HEARD.”", "It had been already, upstairs. I only thought that somebody ought to say so." if host.call("has", "sister") else "It took as long as it takes to set down a cup. Whoever sits there did not look up: I know, because I am the one who ruled that they need not. Nothing fell into the tray, since there is nothing behind this one. I had waited twenty-five years for that word. I stood there a while longer, in case there was more.", 12.0)
+		return true, {"sub": "This tray is not for anything", "reach": 2.6, "until": func() -> bool: return not host.call("carries", "petition")})
 	# whoever walks between the lamp and the stone is on it too: and is heard to be
 	var once := [false]
 	z.call("tick", func(_dt: float) -> void:
@@ -649,14 +730,14 @@ static func _uses(z: Node3D, nod: Callable) -> void:
 		var v: Vector3 = (z as Node3D).transform.affine_inverse() * (host.call("eye_feet") as Vector3)
 		if absf(v.y - DAIS) < 1.0 and v.z > ARC.z + 0.9 and v.z < Z1 - 1.9 and absf(v.x) < 0.6 + 0.8 * (v.z - ARC.z):
 			once[0] = true
-			host.call("toast", "There are two of them now", "In the hall a second giant has stood up beside the first. On the other side of the stone, all at once, nobody is talking.", 9.0)
+			host.call("toast", "There are two of them now", "In the hall a second giant has stood up beside the first, and it is I. On the other side of the stone, all at once, nobody was talking. Nobody will ever file a report of it, since there is no box for it. I find that I stood quite straight.", 12.0)
 			var sim: Node = host.get("sim")
 			if sim != null and sim.has_method("hush"):
 				sim.call("hush", 3.0))
 	z.call("use", ARC + Vector3(0, 0.75, 0.42), "Nod its head for it", func(_c: Dictionary) -> bool:
 		nod.call()
 		host.call("sound", "chime", (z as Node3D).transform * Vector3(0, DAIS + 6.0, Z1), 1.0)
-		host.call("toast", "It weighs nothing", "A cut-out, damask on board, as thick as your hand. On the other side of the stone a hundred people have just been given an answer.", 9.0)
+		host.call("toast", "It weighs nothing", "A cut-out, damask on board, no thicker than my hand, and it goes forward at a touch. On the other side of the stone a hundred people have just been given an answer. The temptation is to do it again.", 9.0)
 		return true, {"sub": "The giant is a metre and thirty high, and flat", "reach": 2.3})
 
 
@@ -693,13 +774,13 @@ static func _light(z: Node3D) -> void:
 	# the screen: a panel of light as large as itself
 	z.call("area", Vector3(0, DAIS + 1.3 + 8.0, Z1 + 0.6), Vector3(0, 0, 1), 16.0, 15.0, amber, 0.34, 62.0, {"shadow": true, "size": 1.0, "fog": 2.0, "spec": 0.0, "name": "Stone"})
 	# the day at one's back, through the portal
-	z.call("area", Vector3(0, 5.0, Z0 + 0.2), Vector3(0, -0.12, -1), 4.6, 9.5, Color(0.62, 0.78, 1.0), 0.8, 26.0, {"shadow": true, "fog": 1.0, "spec": 0.3})
+	z.call("area", Vector3(0, 5.0, Z0 + 0.2), Vector3(0, -0.12, -1), 4.6, 9.5, Color(0.62, 0.78, 1.0), 0.8, 26.0, {"shadow": true, "fog": 1.0, "spec": 0.0})
 	for s: float in [-1.0, 1.0]:
 		for i in 5:
 			var zc := pier_z(i) - 5.0
 			(z.get("k") as Kit).put(Parts.pendant(z.get("k"), 2.6, 0.34), Transform3D(Basis.IDENTITY, Vector3(s * 18.4, 10.4, zc)))
 			# (the aisles are paler than the nave, or their stone reads as wood; a white figure takes a third less than a dark one)
-			z.call("omni", Vector3(s * 18.4, 7.5, zc), Color(1.0, 0.89, 0.72), 0.46, 9.5, {"att": 1.4, "fog": 0.6, "far": 60.0, "gi": 1.8})
+			z.call("omni", Vector3(s * 18.4, 7.5, zc), Color(1.0, 0.89, 0.72), 0.72, 9.5, {"att": 1.4, "fog": 0.6, "far": 60.0, "gi": 1.4})
 			z.call("spot", Vector3(s * 19.6, 8.4, zc), Vector3(s * 23.6, 3.4, zc), Color(1.0, 0.92, 0.80), 1.5 if i != 3 else 0.75, 9.0, 30.0, {"far": 60.0, "fog": 0.0, "nogi": true})
 	# over the bench its own lamp, whiter than any of the others
 	(z.get("k") as Kit).put(Parts.tin(z.get("k"), 2.35, 0.24, "g.lamp"), Transform3D(Basis.IDENTITY, Vector3(BENCH.x + 0.1, 5.0, BENCH.z - 0.62)))
@@ -711,6 +792,9 @@ static func _light(z: Node3D) -> void:
 		# (a cloth shade lets its lamp out all round; a tin one only from under its rim, or it is the shade's own shadow that fills the floor)
 		z.call("omni", Vector3(s * 20.2, 3.78 if s > 0.0 else 3.40, -62.2), Color(1.0, 0.84, 0.60), 1.5 if s > 0.0 else 2.3, 8.5, {"far": 70.0, "fog": 0.4, "shadow": true, "cube": true, "att": 0.9, "spec": 0.12})
 		z.call("spot", Vector3(s * 20.2, 4.32, -62.2), Vector3(s * 17.55, 0.0, -56.6), Color(1.0, 0.80, 0.52), 27.0, 17.0, 24.0, {"far": 110.0, "fog": 1.2, "shadow": true, "size": 0.05, "att": 0.9, "edge": 0.4, "spec": 0.35, "nogi": true, "name": "WayOn"})
+		# ... and what the whole of the lit doorway throws out before it (no gloss: it is a hole and not a lamp)
+		z.call("area", Vector3(s * 18.7, 2.3, Z1 - 0.55), Vector3(0, -0.34, 1), 2.2, 4.0, Color(1.0, 0.76, 0.46), 1.5, 15.0, {"shadow": false, "far": 110.0, "fog": 0.8, "spec": 0.0, "att": 1.0, "name": "DoorLight"})
+		z.call("omni", Vector3(s * 18.7, 2.3, ZB + 0.9), Color(1.0, 0.72, 0.42), 0.9, 6.0, {"far": 70.0, "fog": 0.4, "spec": 0.0, "shadow": false, "name": "WayStone"})
 	z.call("omni", Vector3(20.66, 1.35, -62.95), Color(0.80, 1.0, 0.80), 0.30, 2.6, {"far": 40.0, "fog": 0.2})      # (the porters' table lamp)
 	# what the one who dresses it sees by: a lamp drawn down low over the next one
 	(z.get("k") as Kit).put(Parts.tin(z.get("k"), 3.72, 0.27, "g.lamp"), Transform3D(Basis.IDENTITY, Vector3(-9.5, DAIS + 6.6, -61.3)))
@@ -725,9 +809,9 @@ static func _light(z: Node3D) -> void:
 	# ... what comes out of the back of its dish climbs the wall behind
 	z.call("spot", Vector3(0, DAIS + 1.35, -65.35), Vector3(0, DAIS + 13.0, -66.25), Color(1.0, 0.80, 0.54), 1.7, 17.0, 27.0, {"shadow": false, "fog": 0.5, "att": 0.5, "edge": 0.8, "spec": 0.0, "name": "Leak"})
 	# ... and what the answers are read by: a hand's breadth of lamp over the stand
-	z.call("omni", Vector3(1.42, DAIS + 1.60, -65.0), Color(1.0, 0.86, 0.66), 0.45, 3.4, {"att": 1.3, "fog": 0.3, "shadow": true, "cube": true, "spec": 0.0, "name": "ReadingLamp"})
+	z.call("omni", Vector3(STAND.x, DAIS + 1.60, STAND.y), Color(1.0, 0.86, 0.66), 0.45, 3.4, {"att": 1.3, "fog": 0.3, "shadow": true, "cube": true, "spec": 0.0, "name": "ReadingLamp"})
 	# (every bare lamp in here has the polished stone in front of it, eighteen metres square, to show it as a white egg: none has a gloss)
-	z.call("omni", Vector3(0, DAIS + 13.0, -62.6), Color(1.0, 0.72, 0.42), 0.8, 14.0, {"att": 1.0, "fog": 0.3, "spec": 0.0})
+	z.call("omni", Vector3(0, DAIS + 13.0, -62.6), Color(1.0, 0.72, 0.42), 0.8, 14.0, {"att": 1.0, "fog": 0.3, "spec": 0.0, "stands": "the lit stone, seen from behind it"})
 	for s: float in [-1.0, 1.0]:
 		z.call("omni", Vector3(s * 9.6, DAIS + 2.4, -63.4), lamp, 0.55, 6.0, {"att": 1.3, "fog": 0.4, "spec": 0.0})
 	z.call("bounce", Vector3(0, 12.4, -31.5), Vector3(48.5, 27.0, 56.0), {"interior": true, "energy": 0.8, "prop": 0.45})

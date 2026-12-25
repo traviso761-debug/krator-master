@@ -19,6 +19,9 @@ const ACTIONS := {
 	"k_drop": [KEY_Q, JOY_BUTTON_B, "Set Down"],
 	"k_cancel": [KEY_ESCAPE, JOY_BUTTON_BACK, "Cancel"],
 	"k_pick_turn": [KEY_SPACE, JOY_BUTTON_A, "Turn the Lock"],
+	"k_reveal": [KEY_ALT, JOY_BUTTON_LEFT_SHOULDER, "Show What Can Be Used (hold)"],       # (khighlight.gd: outlines while it is held)
+	"k_goods": [KEY_CTRL, JOY_BUTTON_RIGHT_SHOULDER, "Show What Can Be Taken (hold)"],     # (... only of what holds things and what can be taken)
+	"k_bag": [KEY_I, JOY_BUTTON_DPAD_UP, "Inventory"],
 }
 ## a pad button's name as the common pads print it (Xbox layout: the Godot default's positions)
 const PAD_NAMES := {

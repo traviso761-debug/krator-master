@@ -9,6 +9,7 @@ const Kit := preload("res://sanctum/sn_kit.gd")
 const Parts := preload("res://sanctum/sn_parts.gd")
 const Plan := preload("res://sanctum/sn_plan.gd")
 const Fountains := preload("res://krator/kit_fountains.gd")
+const Water := preload("res://krator/water_bake.gd")
 
 const W := 11.0
 const D := 23.75
@@ -29,13 +30,16 @@ const KEYS := ["gilt.m", "blk.h", "g.bowl", "cream", "ash", "ashd", "cal", "blk"
 
 
 static func materials(mats: Object) -> void:
+	# the basin is tiled, and lit from under its rim. (Of black stone it mirrored the window and nothing else, and was a hole in the floor)
+	mats.call("add", "tile.b", {"s": "sn_floor", "lib": "ceramic.celadon.glazed", "lib2": "ceramic.celadon.glazed", "tile": 0.9, "slab": Vector2(0.10, 0.10), "pat": 0, "rough_mul": 0.8, "vary": 0.30, "calm": 0.35, "joint": 0.006, "joint_metal": 0.0, "joint_col": Vector3(0.52, 0.56, 0.50), "gi": Color(0.30, 0.38, 0.31)})
+	mats.call("add", "g.rim", {"s": "sn_glow", "lib": "stone.alabaster", "glow": Vector3(1.0, 0.86, 0.58), "energy": 1.8, "tile": 0.9, "lit": 1.0})
 	for q: Array in [["ony.sun", Vector2(13.0, 17.3), 0.5, 0.30], ["ony.nook", Vector2(1.7, 2.3), 1.1, 0.35]]:
 		var m := ShaderMaterial.new()
 		m.shader = load("res://sanctum/shaders/sn_onyx.gdshader")
 		m.set_shader_parameter("alb", mats.call("tex", "stone.onyx", "albedo"))
 		m.set_shader_parameter("rgh", mats.call("tex", "stone.onyx", "roughness"))
 		m.set_shader_parameter("size", q[1])
-		m.set_shader_parameter("slab", Vector2(2.17, 2.16) if q[0] == "ony.sun" else Vector2(0.85, 1.15))
+		m.set_shader_parameter("slab", Vector2(2.17, 2.16) if q[0] == "ony.sun" else Vector2(0.85, 2.3))      # (behind the small face one pair of slabs: two make a cross)
 		m.set_shader_parameter("tile", 3.0 if q[0] == "ony.sun" else 1.4)
 		m.set_shader_parameter("energy", q[2])
 		m.set_shader_parameter("dark", q[3])
@@ -91,10 +95,13 @@ static func _floor(k: Kit, z: Node3D) -> void:
 		var p := c[j]
 		var q := c[(j + 1) % 6]
 		var m := (p + q) * 0.5
-		k.quad("blk", Vector3(p.x, 0.02, p.y), Vector3(q.x, 0.02, q.y), Vector3(q.x, 0.46, q.y), Vector3(p.x, 0.46, p.y), Vector3(-m.x, 0, -m.y))
+		k.quad("tile.b", Vector3(p.x, 0.02, p.y), Vector3(q.x, 0.02, q.y), Vector3(q.x, 0.355, q.y), Vector3(p.x, 0.355, p.y), Vector3(-m.x, 0, -m.y))
+		k.quad("blk", Vector3(p.x, 0.355, p.y), Vector3(q.x, 0.355, q.y), Vector3(q.x, 0.46, q.y), Vector3(p.x, 0.46, p.y), Vector3(-m.x, 0, -m.y))
+		k.quad("g.rim", Vector3(p.x, 0.325, p.y) * Vector3(0.995, 1, 0.995), Vector3(q.x, 0.325, q.y) * Vector3(0.995, 1, 0.995), Vector3(q.x, 0.345, q.y) * Vector3(0.995, 1, 0.995), Vector3(p.x, 0.345, p.y) * Vector3(0.995, 1, 0.995), Vector3(-m.x, 0, -m.y))
+		# (what the strip under the rim gives: down the tiles beneath it, and out over the floor)
+		z.call("omni", k.xf * Vector3(m.x * 0.90, 0.315, m.y * 0.90), Color(1.0, 0.92, 0.70), 0.62, 1.7, {"att": 1.0, "fog": 0.0, "spec": 0.15, "gi": 0.0, "nogi": true, "far": 45.0, "name": "Rim%d" % j})
 		k.quad("gilt", Vector3(p.x, 0.415, p.y) * Vector3(0.996, 1, 0.996), Vector3(q.x, 0.415, q.y) * Vector3(0.996, 1, 0.996), Vector3(q.x, 0.44, q.y) * Vector3(0.996, 1, 0.996), Vector3(p.x, 0.44, p.y) * Vector3(0.996, 1, 0.996), Vector3(-m.x, 0, -m.y))
-	k.flat("blk", c, 0.03)
-	k.flat("water", c, 0.36)
+	k.flat("tile.b", c, 0.03)
 	k.lathe("cal", PackedVector2Array([Vector2(0.0, 0.0), Vector2(0.34, 0.0), Vector2(0.34, 0.24), Vector2(0.20, 0.30), Vector2(0.16, 0.52), Vector2(0.62, 0.66), Vector2(0.66, 0.70), Vector2(0.60, 0.70), Vector2(0.0, 0.64)]), 24)
 	k.lathe("gilt", PackedVector2Array([Vector2(0.0, 0.64), Vector2(0.05, 0.66), Vector2(0.035, 0.80), Vector2(0.0, 0.82)]), 10)
 	var ring := PackedVector3Array()
@@ -103,9 +110,15 @@ static func _floor(k: Kit, z: Node3D) -> void:
 		ring.append(Vector3(p.x, 0.46, p.y))
 	k.sol_hull(ring)
 	k.pop()
-	var jets: Node3D = Fountains.build_fountains_for_proto([{"pos": [0.0, 0.37, 0.0], "r": 2.15, "sides": 6, "spoutY": 0.82, "jetH": 0.55, "bowlR": 0.60, "bowlY": 0.70}], 60.0)
+	var jets: Node3D = Fountains.build_fountains_for_proto([{"pos": [0.0, 0.37, 0.0], "r": 2.19, "sides": 6, "spoutY": 0.82, "jetH": 0.55, "bowlR": 0.60, "bowlY": 0.70}], 60.0)
 	if jets != null:
-		jets.position = Vector3(POOL.x, 0, POOL.y)
+		jets.transform = Transform3D(Basis(Vector3.UP, PI / 6.0), Vector3(POOL.x, 0, POOL.y))      # (its corners in the kerb's)
+		for g: Node in jets.find_children("BasinWater*", "MeshInstance3D", true, false):      # its bed seen through it, and the net of light a moving surface lays there
+			var wm := (g as MeshInstance3D).material_override as ShaderMaterial
+			for u: Array in [["colour", Vector3(0.030, 0.085, 0.060)], ["metal", 0.0], ["shore", true], ["shore_foam", 0.0], ["clear_sigma", Vector3(1.4, 0.35, 0.55)], ["glow", 0.5], ["caustic_scale", 1.1]]:
+				wm.set_shader_parameter(u[0], u[1])
+			Water.clear_material(wm, 1.1)
+			wm.set_shader_parameter("caustic_k", 1.6)
 		for g: Node in jets.find_children("WaterPlume*", "GeometryInstance3D", true, false):      # (its water, its rings; the spray is ours: drops)
 			g.get_parent().remove_child(g)
 			g.free()
@@ -135,9 +148,11 @@ static func _floor(k: Kit, z: Node3D) -> void:
 	k.bx("gilt", -0.16, 0.62, -D, 0.16, 0.66, -D + 0.34, 0.01, "n")
 	k.quad("water", Vector3(-0.12, 0.35, -D + 0.33), Vector3(0.12, 0.35, -D + 0.33), Vector3(0.12, 0.645, -D + 0.33), Vector3(-0.12, 0.645, -D + 0.33), Vector3.BACK)
 	k.sol_box(-0.9, 0.0, -D, 0.9, 0.34, -22.76)
-	# runners at the edges of the beam, where people walk
+	# runners at the edges of the beam, where people walk: from the way in to a suite's own door (they used to stop three metres short of it)
 	for s: float in [-1.0, 1.0]:
-		k.bx("rug", minf(s * 6.5, s * 8.3), 0.0, -19.0, maxf(s * 6.5, s * 8.3), 0.018, -5.2, 0.0, "b")
+		k.bx("rug", minf(s * 6.5, s * 8.3), 0.0, SUITE_Z - 0.9, maxf(s * 6.5, s * 8.3), 0.018, -5.2, 0.0, "b" + ("e" if s > 0.0 else "w"))
+		k.bx("rug", minf(s * 8.3, s * (W + 0.02)), 0.0, SUITE_Z - 0.9, maxf(s * 8.3, s * (W + 0.02)), 0.018, SUITE_Z + 0.9, 0.0, "bwe")
+		k.quad("rug", Vector3(s * 8.3, 0.0, -5.2), Vector3(s * 8.3, 0.0, SUITE_Z + 0.9), Vector3(s * 8.3, 0.018, SUITE_Z + 0.9), Vector3(s * 8.3, 0.018, -5.2), Vector3(s, 0, 0))
 
 
 # ------------------------------------------------------------------ the two long walls: six alcoves, then the suites' loggias
@@ -339,6 +354,11 @@ static func _window(k: Kit, z: Node3D) -> void:
 		k.pop()
 		for x: float in [-1.28, 1.28]:
 			k.bx("gilt", s * 8.14 + x - 0.02, 3.4, -D - 1.06, s * 8.14 + x + 0.02, 18.6, -D - 1.02, 0.0, "nb")
+	# in each, from under its steps down to the face, a hanging: the State's own, seven metres of it
+	for s: float in [-1.0, 1.0]:
+		k.push(Transform3D(Basis.IDENTITY, Vector3(s * 8.14, 14.9, -D - 0.86)))
+		Parts.banner(k, 2.1, 7.2)
+		k.pop()
 	k.wall("cream", Vector2(-W, -D), Vector2(W, -D), 3.0, 0.0, EAVE, [WIN, b0, b1], {"at": Vector2(0, -10), "orders": 3, "od": 0.34, "os": 0.34, "revkey": "cream", "sillkey": "cal"})
 	k.sol_box(-4.4, 0.0, -D - 2.2, 4.4, 8.0, -D - 1.2)
 	k.push(Transform3D(Basis.IDENTITY, Vector3(0, 0, -D - 2.45)))
@@ -425,9 +445,7 @@ static func _face(k: Kit) -> void:
 static func _ceiling(k: Kit) -> void:
 	var o := Plan.rect(-W, -D, W, 0.0)
 	k.sweep("cream", o, Kit.prof_coffer(4, 1.05, 0.70), EAVE, {"closed": true, "at": Vector2(0, -D * 0.5)})
-	for q in 4:
-		var g := 1.05 * (q + 1) - 0.06
-		k.sweep("gilt", Plan.rect(-W + g, -D + g, W - g, -g), PackedVector2Array([Vector2(-0.02, 0.0), Vector2(0.05, 0.0), Vector2(0.05, 0.05), Vector2(-0.02, 0.05)]), EAVE + 0.70 * (q + 1) - 0.052, {"closed": true, "at": Vector2(0, -D * 0.5)})
+	k.lips("gilt", o, 4, 1.05, 0.70, EAVE, 0.085, 0.016, {"closed": true, "at": Vector2(0, -D * 0.5)})
 	k.flat("plas", Plan.rect(-W + 4.1, -D + 4.1, W - 4.1, -4.1), EAVE + 2.8, false)
 	# three stepped lights in the flat of it, and beams between
 	for q in 3:
@@ -540,7 +558,7 @@ static func _doors(k: Kit, z: Node3D) -> void:
 static func _light(z: Node3D) -> void:
 	var sun := Color(1.0, 0.80, 0.50)
 	var to := Vector3(0, 10.0, -13.0)
-	var ten: Light3D = z.call("spot", to + SUN * 150.0, to, sun, 6.4, 260.0, 6.0, {"shadow": true, "fog": 0.0, "att": 0.0, "edge": 0.25, "size": 1.3, "gi": 1.0, "spec": 0.26, "bias": 0.03, "nbias": 1.0, "blur": 0.8, "name": "Ten"})      # (size: the sun's own disc at that distance)
+	var ten: Light3D = z.call("spot", to + SUN * 150.0, to, sun, 6.4, 260.0, 6.0, {"shadow": true, "fog": 0.0, "att": 0.0, "edge": 0.25, "size": 1.3, "soft": 0.05, "gi": 1.0, "spec": 0.26, "bias": 0.03, "nbias": 1.0, "blur": 0.8, "name": "Ten"})
 	# ... and in the air: one body of light, in the window's own shape. (A shaft from each of its five lights fanned out over it, from the door, and a fan
 	# of rays over a gate is the one figure nobody here may draw)
 	z.call("shafts", "Air", Transform3D(Basis(Vector3(-1, 0, 0), Vector3.UP, Vector3(0, 0, -1)), Vector3(0, 0, -D)),
@@ -571,17 +589,17 @@ static func _uses(k: Kit, z: Node3D) -> void:
 		k.lathe_z("g.neph" if on else "g.off", p + Vector3(0, 0, 0.0), 0.030, 0.03, 10)
 	k.pop()
 	z.call("use", Vector3(-8.6, 1.3, -0.4), "Count the lamps", func(_c: Dictionary) -> bool:
-		host.call("toast", "Forty-two suites, nine lamps", "A lamp is lit while somebody lives behind it. The steward says the other thirty-three are expected.", 8.0)
+		host.call("toast", "Forty-two suites, nine lamps", "A lamp is lit while somebody lives behind it. The other thirty-three are expected: so says the steward, who has their beds made every morning. My office sends oil for forty-two. Nobody has ever written to say that it was too much.", 8.0)
 		return true, {"sub": "One for each suite of the house", "reach": 2.8})
 	z.call("use", Vector3(-W - 0.2, 0.8, float(BAYS[1])), "Pour a cup", func(_c: Dictionary) -> bool:
-		host.call("toast", "The tea is hot", "It is made fresh each morning at ten, for four. The cushions have never been sat on. You put the cup back exactly where it was.", 8.0)
+		host.call("toast", "The tea is hot", "It is made fresh each morning at ten, for four. The cushions have never been sat on. I put the cup back exactly where it had been. It took me three attempts.", 8.0)
 		return true, {"sub": "Four cups are laid", "reach": 2.8})
 	z.call("use", Vector3(W + 0.2, 0.8, float(BAYS[0])), "Sit down", func(_c: Dictionary) -> bool:
-		host.call("toast", "Nobody minds", "From here one sees the light come down the face, brow first. By eleven it will have gone from the chin, and the lamps will be lit again.", 8.0)
+		host.call("toast", "Nobody minds", "From here one sees the light come down the face, brow first. By eleven it will have gone from the chin, and the lamps will be lit again. I have sat through fourteen sessions on the lighting of this room. Nobody mentioned in any of them that it has a morning.", 8.0)
 		return true, {"sub": "The seat is warm from the sun", "reach": 2.8})
-	z.call("use", Vector3(0, 0.6, POOL.y + 2.4), "Put your hands in the water", func(_c: Dictionary) -> bool:
-		host.call("toast", "Snow, an hour ago", "It melts on the terrace over the window, falls through the wall, and crosses the room on its way to the farms. It is so cold it aches.", 7.0)
+	z.call("use", Vector3(0, 0.6, POOL.y + 2.4), "Put a hand in the water", func(_c: Dictionary) -> bool:
+		host.call("toast", "Snow, an hour ago", "It melts on the terrace over the window, falls through the wall, and crosses the room on its way to the farms. It is so cold that it aches. I left my hand in until I could no longer feel which was the water.", 7.0)
 		return true, {"sub": "It comes from under the window", "reach": 2.4})
 	z.call("use", Vector3(0, 1.2, -D + 0.3), "Look out", func(_c: Dictionary) -> bool:
-		host.call("toast", "Ten in the morning, midwinter", "The sun stands in the cleft of the star as if it had been hung there. Below, the gold roof of a Ministry, and then only cloud.", 8.0)
+		host.call("toast", "Ten in the morning, midwinter", "The sun stands in the cleft of the star as if it had been hung there. Below it is the gold roof of a Ministry, which is mine, and after that only cloud. I had never seen it from above. It wants sweeping.", 8.0)
 		return true, {"sub": "The window faces the valley between two arms of the star", "reach": 3.0})

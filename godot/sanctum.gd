@@ -22,6 +22,7 @@ const SimLayer := preload("res://sanctum/sn_sim_layer.gd")
 const Folk := preload("res://sanctum/sn_folk.gd")
 const Smooth := preload("res://sanctum/sn_smooth.gd")
 const SnWalker := preload("res://sanctum/sn_walker.gd")
+const Touch := preload("res://sanctum/sn_touch.gd")
 const PROMPT := preload("res://krator/interact_prompt.gd")
 
 const BUILDERS := {
@@ -66,9 +67,11 @@ var _bow_held := 0.0             # how long the head has been down
 var _mask_t := 0.0
 var _mask_k := 0.0
 var _ride := {}
+var _lean := {}                 # an eye that has gone out over a rail: {eye, from, yaw0, pitch0, yaw, pitch, t, out}
 var sim: Node3D = null           # the residents (sanctum/sn_sim_layer.gd), and who draws them
 var folk: Node3D = null
 var audio: Node3D = null         # what is heard (sanctum/sn_audio.gd)
+var touch: Node3D = null         # what a hand can do: [E], [Alt], [Ctrl], the bag, what is read (sanctum/sn_touch.gd)
 var sim_day := float(Plan.DAY)   # the residents' clock: it runs at the game's pace (KGamePace) from ten in the morning. The LIGHT of
 var sim_hour := 10.0             # a zone is the hour the zone was drawn for (Plan.ZONES) and does not move
 var _view: ShaderMaterial = null
@@ -117,10 +120,13 @@ func _ready() -> void:
 	add_child(hud)
 	_setup_title()
 	_setup_view()
-	picker.add("sanctum", _uses_provider)
 	audio = Audio.new()
 	add_child(audio)
 	audio.call("setup", self)
+	touch = Touch.new()
+	add_child(touch)
+	touch.call("setup", self)
+	picker.add("sanctum", func(c: Dictionary) -> Array: return touch.call("offers", c))
 	var first: Array = _start()
 	_place_walker((first[0] as Vector3).x, (first[0] as Vector3).z, (first[0] as Vector3).y)
 	safe = first[0]
@@ -159,10 +165,15 @@ func _build_zones() -> void:
 		for key: String in km.get("KEYS", []):
 			if not keys.has(key):
 				keys.append(key)
+	for key: String in Touch.Goods.KEYS:
+		if not keys.has(key):
+			keys.append(key)
 	var t0 := Time.get_ticks_msec()
 	mats.call("load_all", keys)
 	mats.call("common")
+	Touch.Goods.materials(mats)
 	for id: String in scripts:
+		mats.set("who", id)
 		scripts[id].call("materials", mats)
 	mats.call("load_all", keys)
 	var built := {}
@@ -172,9 +183,11 @@ func _build_zones() -> void:
 	for id: String in scripts:
 		var t1 := Time.get_ticks_msec()
 		var z: Node3D = Zone.new()
+		mats.set("who", id)
 		z.call("setup", id, frames[id], mats, self, 1 + ORDER.find(id))
 		interiors_root.add_child(z)
 		scripts[id].call("build", z)
+		Touch.furnish(z)
 		built[id] = [z, Time.get_ticks_msec() - t1]
 		for q: Dictionary in (z.get("props") as Array):
 			want_props[q["key"]] = true
@@ -183,6 +196,7 @@ func _build_zones() -> void:
 		var z: Node3D = built[id][0]
 		var t1 := Time.get_ticks_msec() - int(built[id][1])
 		var t2 := Time.get_ticks_msec()
+		mats.set("who", id)
 		z.call("finish", town_root)
 		_place_figures(z)
 		_place_props(z)
@@ -198,6 +212,7 @@ func _build_zones() -> void:
 		for q: String in tot:
 			tot[q] += int(st.get(q, 0))
 		print("  %s: %d ms drawn, %d ms made; %d tris, %d meshes, %d parts, %d colliders, %d lamps; light %s" % [id, t2 - t1, Time.get_ticks_msec() - t2, st["tris"], st["meshes"], st["parts"], st["cols"], (z.get("lamps") as Array).size(), how])
+	mats.set("who", "")
 	stats["sanctum"] = tot
 	for q: String in ["props", "missing_props", "missing_models"]:
 		if stats.has(q):
@@ -344,6 +359,7 @@ func _place_figures(z: Node3D) -> void:
 			(_counted.get_or_add(f["tag"], []) as Array).append([n, int(f["n"]), cs])
 
 
+var shape_of := {}                       # a catalogue piece -> its mesh, a surface each (for the outline of a store's sacks and jars)
 ## what is drawn as often as the sim has it: "place|piece" -> the MultiMeshes of its pieces, or [node, its number, its solid] one by one
 var _counted := {}
 var _count_t := 0.0
@@ -372,13 +388,16 @@ func _house(n: Node3D, s: float) -> void:
 	for g: Node in n.find_children("*", "MeshInstance3D", true, false):
 		var mi := g as MeshInstance3D
 		var own: Array = []
+		var keep: Array = []
 		for si in mi.mesh.get_surface_count():
 			var m: Material = mi.get_active_material(si)
-			own.append(m)
-		mi.mesh = Smooth.metres(mi.mesh, s)
+			var nm := str(m.resource_name).trim_prefix("mat_et_") if m != null else ""
+			own.append(mats.call("mat", HOUSE[nm]) if HOUSE.has(nm) else m)
+			if not HOUSE.has(nm):
+				keep.append(si)
+		mi.mesh = Smooth.metres(mi.mesh, s, keep)
 		for si in own.size():
-			var nm := str((own[si] as Material).resource_name).trim_prefix("mat_et_") if own[si] != null else ""
-			mi.set_surface_override_material(si, mats.call("mat", HOUSE[nm]) if HOUSE.has(nm) else own[si])
+			mi.set_surface_override_material(si, own[si])
 
 
 ## THE STATE'S COLOURS are gold, black, celadon, ash: no red on anything. A model that came with a red stone or a red seal has
@@ -525,11 +544,13 @@ func _place_props(z: Node3D) -> void:
 			var mm := MultiMesh.new()
 			mm.transform_format = MultiMesh.TRANSFORM_3D
 			mm.mesh = _dress_mesh(key, si, s, own)
+			(shape_of.get_or_add(key, {}) as Dictionary)[si] = mm.mesh
 			mm.instance_count = xfs.size()
 			for i in xfs.size():
 				mm.set_instance_transform(i, xfs[i])
 			var mi := MultiMeshInstance3D.new()
-			mi.name = "C_" + key
+			mi.name = "C_%s_%d" % [key, z.get_child_count()]      # (a piece is a mesh a stuff, and each has a name of its own: of two alike the engine throws one away, and what looks for the piece finds a part of it)
+			mi.set_meta("piece", "C_" + key)
 			mi.multimesh = mm
 			mi.layers = z.call("layers")
 			mi.gi_mode = GeometryInstance3D.GI_MODE_STATIC
@@ -653,6 +674,8 @@ func _enter(id: String, now := false) -> void:
 	_set_air(sp, 1.0 if now else 0.0)
 	if audio != null:
 		audio.call("enter", id)
+	if touch != null:
+		touch.call("entered", id)
 	if not _seen.has(id):
 		_seen[id] = true
 		_show_title(str(sp.get("title", id)), str(sp.get("sub", "")))
@@ -672,9 +695,13 @@ func _make_blinds() -> void:
 
 
 ## what is drawn: the zone one is in, and of those it sees the ones whose floor is near one's own (the well sees seven floors); a room whose
-## doorway has no door is drawn from farther off (`far` in sn_plan.gd)
+## doorway has no door is drawn from farther off (`far` in sn_plan.gd). And a room behind a lock sees none while its outer door is shut (`shut`, a
+## question the zone answers): the first bay of the Refuge drew the whole Well behind two doors, six million triangles that nobody could see
 func _show_neighbours(y: float) -> void:
-	var sees: Array = ((zones[active] as Node3D).get("spec") as Dictionary).get("sees", [])
+	var own: Node3D = zones[active]
+	var sees: Array = (own.get("spec") as Dictionary).get("sees", [])
+	if own.has_meta("shut") and bool((own.get_meta("shut") as Callable).call()):
+		sees = []
 	for o: String in zones:
 		var on := o == active
 		if not on and o in sees:
@@ -709,7 +736,8 @@ func _sort_lamps() -> void:
 
 
 ## the air of the room one stands in: a zone's own, and over it what meta `airs` says of the room ([{box: AABB in the zone's axes, fog,
-## exp, ambe, amb, gif}]). A great hall can carry a beam in thick air; a small dark room off it cannot, and the eye opens in there
+## exp, ambe, amb, gif}]). A great hall can carry a beam in thick air; a small dark room off it cannot, and the eye opens in there. (`eye` in a zone's
+## own goes over all of its rooms: how far it opens in a house that is asleep)
 func _room_air(z: Node3D, eye: Vector3) -> Dictionary:
 	var sp: Dictionary = z.get("spec")
 	if not z.has_meta("airs") or not KFxSwitch.on("sn_airs"):
@@ -723,7 +751,7 @@ func _room_air(z: Node3D, eye: Vector3) -> Dictionary:
 
 var _air0: Array = []            # the sky's own haze, for the zones that do not bring one
 func _set_air(sp: Dictionary, k: float) -> void:
-	var want := {"ambe": float(sp.get("ambe", 1.0)), "gif": float(sp.get("gif", 0.6)), "exp": float(sp.get("exp", 1.0)), "fog": float(sp.get("fog", 5.0)) * 0.001, "amb": float(sp.get("amb", 0.0)), "skyc": float(sp.get("skyc", 1.0 if sp.get("sky", false) else 0.0))}
+	var want := {"ambe": float(sp.get("ambe", 1.0)), "gif": float(sp.get("gif", 0.6)), "exp": float(sp.get("exp", 1.0)) * float(sp.get("eye", 1.0)), "fog": float(sp.get("fog", 5.0)) * 0.001, "amb": float(sp.get("amb", 0.0)), "skyc": float(sp.get("skyc", 1.0 if sp.get("sky", false) else 0.0))}
 	for q: String in want:
 		_env[q] = lerpf(float(_env.get(q, want[q])), want[q], k)
 	var env: Environment = sky.env
@@ -815,11 +843,12 @@ func _physics_process(dt: float) -> void:
 func _process(dt: float) -> void:
 	if not _cut.is_empty():
 		cam.global_position = _cut["at"]      # (the rooms go on for someone who stands at the cut; the camera that draws them is kilometres off)
+	_tick_lean(dt)
 	var eye := cam.global_position
 	_enter(_zone_at(eye))
 	if active != "":
 		var z: Node3D = zones[active]
-		if active == "well":
+		if active == "well" or z.has_meta("shut"):
 			_show_neighbours(eye.y)
 		_set_air(_room_air(z, eye), clampf(dt * 1.2, 0.0, 1.0))
 		for id: String in zones:
@@ -829,7 +858,7 @@ func _process(dt: float) -> void:
 	_tick_sim(dt)
 	_tick_body(dt)
 	_tick_own(dt)
-	_tick_prompt()
+	_tick_prompt(dt)
 	_tick_title(dt)
 	_tick_probes(eye)
 	if _rest > 0:
@@ -1053,6 +1082,14 @@ func _on_batch_hook(j: Dictionary) -> void:
 			for q: String in ["ticks", "pticks"]:
 				for c: Callable in ((zones[active] as Node3D).get(q) as Array):
 					c.call(0.05)
+	if touch != null:
+		touch.call("batch", j, active)
+
+
+## (a batch's "do") the Balconies: a paper bird in the air before one, let go so many seconds ago
+func do_bird(t: float) -> void:
+	if zones.has("well"):
+		((zones["well"] as Node3D).get_meta("bird") as Callable).call(t)
 
 
 ## (a batch's "do") ring for the held suite's steward
@@ -1071,11 +1108,19 @@ func _exit_tree() -> void:
 
 ## how finely the lamps' shadow maps measure depth. A lamp that stands for the sun stands 150 m off, and at that distance one step of the
 ## engine's 16 bits is several metres: walls shadow themselves in blocks, and a window's light arrives with pieces cut out of it along
-## ruled lines. 32 bits end that (they cost the shadow atlas twice its memory: 64 MB at 4096)
+## ruled lines. 32 bits end that. And how fine the maps are: a sun covers fourteen metres of window, and in the engine's own atlas its map is
+## 1,024 points wide at best, so the edges of every patch of sunlight had teeth. At 8192 it is 2,048, and any other lamp's twice what it was
+## (four places of 2048, thirty-two of 1024, sixty-four of 512; 256 MB, against the 32 the engine takes unasked)
 func _deep(on: bool, calm: bool, soft: bool, full: bool) -> void:
 	var vp := get_viewport()
 	if vp != null:
 		vp.positional_shadow_atlas_16_bits = not on
+		var fine := on and KFxSwitch.on("sn_atlas")
+		vp.positional_shadow_atlas_size = 8192 if fine else 4096
+		vp.positional_shadow_atlas_quad_0 = Viewport.SHADOW_ATLAS_QUADRANT_SUBDIV_4
+		vp.positional_shadow_atlas_quad_1 = Viewport.SHADOW_ATLAS_QUADRANT_SUBDIV_16 if fine else Viewport.SHADOW_ATLAS_QUADRANT_SUBDIV_4
+		vp.positional_shadow_atlas_quad_2 = Viewport.SHADOW_ATLAS_QUADRANT_SUBDIV_16
+		vp.positional_shadow_atlas_quad_3 = Viewport.SHADOW_ATLAS_QUADRANT_SUBDIV_64
 	# (and what of a stone's grain falls between two pixels goes into its roughness, four times as readily as the engine's default: a
 	# honed wall seen from thirty metres glittered like foil)
 	RenderingServer.screen_space_roughness_limiter_set_active(true, 1.0 if calm else 0.25, 0.40 if calm else 0.18)
@@ -1159,6 +1204,24 @@ func flag(what: String, d: Variant = null) -> Variant:
 	return flags.get(what, d)
 
 
+## (a room's act) something is put into the visitor's hand
+func give(item: String, n := 1) -> bool:
+	return touch != null and bool(touch.call("receive", item, n))
+
+
+## is it in the visitor's bag; and out of the bag again, onto a place in a zone, where it can be taken back
+func carries(item: String) -> bool:
+	return touch != null and bool(touch.call("has", item))
+
+
+func hand_over(item: String) -> bool:
+	return carries(item) and int((touch.get("inv") as RefCounted).call("remove", "sanctum_" + item, 1)) > 0
+
+
+func leave(item: String, z: Node3D, at: Vector3, yaw_at: float, sub: String, up := Vector3.UP) -> bool:
+	return touch != null and bool(touch.call("leave", item, z, at, yaw_at, sub, up))
+
+
 ## is the head bowed: for half a second, by looking down or by the key. One who flies is not asked
 func bowed() -> bool:
 	return not walk_mode or _bow_held > 0.45
@@ -1173,7 +1236,7 @@ func wear_mask(on: bool) -> void:
 	flags["mask"] = on
 	_mask_t = 2.6 if on else 0.0
 	sound("mask", eye_feet() + Vector3(0, 1.6, 0), 1.0)
-	toast("The mask", "It is warm already. From here on nobody will look at you, and you will find that you do not mind.", 7.0)
+	toast("The mask", "It was warm already. From here on nobody looks at me. I had expected to mind.", 7.0)
 
 
 ## a closed car: the dark, the hum, another floor
@@ -1212,6 +1275,41 @@ func _tick_body(dt: float) -> void:
 		_view_rect.visible = _mask_k > 0.004 or fade > 0.004
 
 
+## out over the rail, or back if one is out already (sn_zone.gd, lean): is one on the way out
+func lean(eye: Vector3, at: Vector3) -> bool:
+	if bool(_lean.get("out", false)):
+		_lean["out"] = false
+		return false
+	var d := at - eye
+	_lean = {"eye": eye, "from": walker.global_position, "yaw0": yaw, "pitch0": pitch, "yaw": atan2(-d.x, -d.z), "pitch": clampf(atan2(d.y, Vector2(d.x, d.z).length()), -1.45, 1.45), "t": float(_lean.get("t", 0.0)), "out": true}
+	sound("cloth", eye, 0.5)
+	return true
+
+
+func _tick_lean(dt: float) -> void:
+	if _lean.is_empty():
+		return
+	if not walk_mode or _ride.has("t"):
+		_lean = {}
+		return
+	if walker.global_position.distance_to(_lean["from"]) > 0.06:
+		_lean["out"] = false
+	var out: bool = _lean["out"]
+	var was: float = _lean["t"]
+	var t := move_toward(was, 1.0 if out else 0.0, dt / (0.9 if out else 0.45))
+	_lean["t"] = t
+	var s := smoothstep(0.0, 1.0, t)
+	if out and was < 1.0:      # (once out there one looks where one likes)
+		yaw = lerp_angle(_lean["yaw0"], _lean["yaw"], s)
+		pitch = lerpf(_lean["pitch0"], _lean["pitch"], s)
+	var from := walker.global_position + Vector3(0.0, 1.62, 0.0)
+	if not first_person:
+		from += Vector3(sin(yaw) * cos(pitch), -sin(pitch), cos(yaw) * cos(pitch)).normalized() * 3.8
+	cam.global_position = from.lerp(_lean["eye"], s)
+	if t <= 0.0:
+		_lean = {}
+
+
 func lift_arrived(_y: float, nm: String) -> void:
 	_show_title(nm, "")
 
@@ -1231,61 +1329,68 @@ func stand(zone: String, lp: Vector3, lyaw := 0.0) -> void:
 	_enter(_zone_at(g + Vector3(0, 1.0, 0)), true)
 
 
+## what is said. What the key's own act says stays until one has done with it; what happens by itself passes
 func toast(a: String, b: String, secs := 6.0) -> void:
-	if hud != null:
+	if touch != null and bool(touch.get("acting")):
+		(touch.get("rd") as CanvasLayer).call("observe", a, b)
+	elif hud != null:
 		hud.call("show_toast", a, b, secs)
 
 
 # ------------------------------------------------------------------ what a hand can do
-func _uses_provider(c: Dictionary) -> Array:
-	var out: Array = []
-	var v: Vector3 = c["viewer"]
-	for id: String in zones:
-		var z: Node3D = zones[id]
-		if not z.visible:
-			continue
-		for u: Dictionary in (z.get("uses") as Array):
-			if u.get("off", false) or (u.has("until") and bool((u["until"] as Callable).call())):
-				continue
-			var p := z.transform * (u["p"] as Vector3)
-			if absf(p.y - v.y) > 3.0:
-				continue
-			var f := KInteract.facing(c, p)
-			if f.x > float(u["reach"]) or (f.y < 0.1 and f.x > 1.2):
-				continue
-			out.append(KInteract.cand("use", KInteract.score(f.x, f.y, 1.15), str(u["prompt"]), str(u["sub"]), u["act"]))
-	if folk != null and out.is_empty():
-		var who: Dictionary = folk.call("facing", cam.global_position, -cam.global_transform.basis.z)
-		if not who.is_empty():
-			out.append(KInteract.cand("talk", 0.6, "Speak", str(who["says"]), func(_c: Variant = null) -> void: _speak(who)))
-	return out
+## nothing is offered through a wall ("Address the Heir", to somebody behind the Heir's screen). What stops the look less than a metre from the
+## thing is the thing itself (`wide`: or further, when it is a big one); and the second look, half a metre higher, is over a rail
+func sees(v: Vector3, p: Vector3, wide := 1.0) -> bool:
+	var space := get_world_3d().direct_space_state
+	for up: float in [0.0, 0.55]:
+		var q := PhysicsRayQueryParameters3D.create(v, p + Vector3(0, up, 0))
+		if walker is CollisionObject3D:
+			q.exclude = [(walker as CollisionObject3D).get_rid()]
+		var hit := space.intersect_ray(q)
+		if hit.is_empty() or (hit["position"] as Vector3).distance_to(p) < wide:
+			return true
+	return false
 
 
 ## a word with a resident: they turn, they bow, and they say what one says
 func _speak(who: Dictionary) -> void:
 	who["greet"] = float(sim.get("clock_min")) + 5.0 * KGamePace.game_min_per_s()
 	var d: Array = sim.call("describe", who)
-	toast(str(d[0]), str(d[1]), 6.0)
+	var known := _known(who)
+	toast(str(d[0]), known if known != "" else str(d[1]), 6.0)
 
 
-func _tick_prompt() -> void:
-	if hud == null:
+## One of the proxies is somebody (*proposed*: the petition the visitor carries, sn_goods_text.gd). Which of them it is is settled when one has
+## spoken to three at the Exchange: the third. From then on it is she
+var _spoken := {}
+var _she := ""
+func _known(who: Dictionary) -> String:
+	var id := str(who["id"])
+	if str(who["role"]) != "proxy" or not str(who["act"]) in ["WORK", "SOCIALIZE"] or bool(sim.call("is_still")) or (not has("sister") and id in _spoken):
+		return ""
+	if not has("sister"):
+		_spoken[id] = true
+		if _spoken.size() < 3:
+			return ""
+		set_flag("sister")
+		_she = id
+		return "“You should eat more,” it says, quietly, and in a voice I have not heard since the small canals froze. The mask is the same as all the others. Then it bows, to the depth laid down for a Second Secretary, and takes the next. A name, I had asked for, or failing that a number. It is No. %s." % str(who["number"])
+	return "It is speaking to somebody else, in the voice that they all have. I stood near enough to be sure, and then I was not." if _she == id else ""
+
+
+func _tick_prompt(dt: float) -> void:
+	if hud == null or touch == null:
 		return
 	hud.set("suppressed", not _batch_jobs.is_empty() or _shot_path != "")
-	var fwd := -cam.global_transform.basis.z
-	ctx_now = KInteract.ctx(cam.global_position - Vector3(0, 1.62, 0), fwd, {}, {"hud": hud, "host": self})
-	var b := picker.pick(ctx_now) if walk_mode else {}
-	if b.is_empty():
-		hud.call("set_prompt", "")
-	else:
-		hud.call("set_prompt", str(b["prompt"]), str(b["sub"]), KInput.glyph("k_interact"))
+	ctx_now = KInteract.ctx(cam.global_position - Vector3(0, 1.62, 0), -cam.global_transform.basis.z, {}, {"hud": hud, "host": self})
+	touch.call("step", dt, ctx_now, walk_mode and not _ride.has("t"), hud)
 
 
 func _unhandled_input(ev: InputEvent) -> void:
+	if touch != null and bool(touch.call("input", ev, walk_mode and not _ride.has("t"))):
+		get_viewport().set_input_as_handled()
+		return
 	super._unhandled_input(ev)
-	if ev is InputEventKey and (ev as InputEventKey).pressed and not (ev as InputEventKey).echo and walk_mode:
-		if (ev as InputEventKey).keycode == KEY_E:
-			picker.interact(ctx_now)
 
 
 func _setup_view() -> void:

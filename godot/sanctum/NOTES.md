@@ -12,22 +12,50 @@ the skill `.claude/skills/grand-interiors`; the plan is `PLAN.md`; how to run an
 | 1.2 to 2.7 | Two zones to the end (the Hall of Petitions, the Undercroft), then five more; the residents on `KMover` and the shared town modules | a zone takes 25 to 40 minutes once the kit exists: 300 to 600 lines, three to five rounds of pictures |
 | 2.7 to 4.4 | The other eight zones; sounds; the way joined up; the flood test | the flood test found 23 faults in a building that looked finished: ways 2 m wide in the plan and 0.6 m wide in fact, a lift that stood 1.2 m off its door |
 | 4.4 to 5.4 | One unbroken walk with real keys; the drawings; the residents give way | after ten minutes the residents are elsewhere, and two of them had the visitor by the elbows |
-| 5.4 on | 64 views to a fresh agent; the second draft | section 5 |
+| 5.4 to 6.4 | Sixty-five views, the drawings and a brief to a fresh agent | it ranked 56 findings, and layout stood above everything I had been polishing |
+| 6.4 to 27 | The second draft: layout, then light, then dressing; then every fault the tools could find from every place one can stand | the building took five hours and its faults twenty. Nearly half of them no picture had shown (section 5) |
+| 27 to 31 | A second fresh agent, without a word of the first report; one round of cures | 41 findings, eight of them on both lists: those are the building's habits, not accidents (section 6) |
+| 31 to 39 | Nobody asked any more, only tools: noon and the sky let into the Forum; a shadow under whatever stands on its floor; a picture from every prompt; a test for what is drawn and cannot be seen | the worst spot of the building was one that no picture had ever been taken from, and four ceilings had had gold lines in their plaster since the first day |
 
 ## 2. What it weighs
 
-| | First draft | Second |
+| | First draft | Second, after both critics |
 |---|---|---|
-| Whole building, every zone built | 3.07 M triangles, 13,601 parts, 3,639 colliders, 374 residents | 4.91 M triangles, 18,556 parts, 6,161 colliders, 740 lamps, 465 residents |
-| Shown at once | the zone one is in and the ones it `sees`: 2 to 5 of 16 | the same |
+| Whole building, every zone built | 3.07 M triangles, 13,601 parts, 3,639 colliders, 374 residents | 6.20 M triangles, 19,119 parts, 6,487 colliders, 816 lamps, 467 residents |
+| Shown at once | the zone one is in and the ones it `sees`: 2 to 5 of 16 | the same; behind a lock whose outer door is shut, none |
 | Time to build | 13 to 16 s on this CPU; a zone's bake 1 to 4 s, once | the same |
-| A picture, software-rendered | 40 to 60 s to start, then 10 to 60 s a view at 1280 x 720 | the same |
-| Script | about 14,000 lines | about 22,000 lines, of which 4,300 (the kit, the zone, the parts, the bake, the walk audit, the tools) know nothing of the Sanctum |
+| Everything at once, as anybody starts it (first start, textures as set by default) | | 100 s to `SANCTUM ready` on four cores without a graphics card, 80 of them images and materials; 9 GB in memory, textures included. The Hall, the Register and the Forum drawn from it are the pictures made with a few zones (1.1, 0.5 and 3.1 of 255 apart: people, a spark in a tube, leaves and water) |
+| A picture, software-rendered | 40 to 60 s to start, then 10 to 60 s a view at 1280 x 720 | a minute more a view, for the reflections to be made and the fog to settle |
+| Script | about 14,000 lines | 25,200 lines, with 2,200 of shaders, 3,200 of tools and 2,700 of tests; about 9,300 of all that (the kit, the zone, the parts, the bake, the audits, the tools) know nothing of the Sanctum |
 
-The heaviest zone is the well (1.37 M triangles, 162 lamps, seven storeys of it in sight at once), then the roof (1.05 M, nearly all of it leaves).
+The heaviest zone is the well (1.98 M triangles, 197 lamps, seven storeys of it in sight at once), then the roof (1.09 M, nearly all of it leaves).
 
-**Never measured: a frame's time on a GPU.** The likeliest costs, in the order to look: the volumetric fog's froxels on the Forum,
-shadowed area lights (the petitions' hall has two), 130 residents within sight on the Forum, SSR on black floors.
+**What a view asks for.** The heaviest of each zone's standard views: draw calls and million triangles, shadows included, when the lamps still drew their shadows anew in every
+frame, and now (pitfalls.md, "Shadows redrawn"; `tools/shadow_cost.gd` says for any view which lamps are drawn anew, and why).
+
+| Zone | Draw calls, then | now | M triangles, then | now |
+|---|---|---|---|---|
+| Gate | 3,046 | 1,875 | 6.2 | 3.9 |
+| Hall of Petitions | 4,751 | 2,654 | 10.0 | 5.6 |
+| Register | 4,539 | 1,690 | 7.4 | 3.1 |
+| Undercroft | 1,163 | 733 | 1.4 | 0.7 |
+| Throat | 1,553 | 418 | 1.3 | 0.7 |
+| Roll | 1,840 | 2,693 | 2.6 | 7.3 |
+| Well and Forum | 1,857 | 2,719 | 3.4 | 6.7 |
+| Refuge | 2,267 | 2,912 | 2.9 | 7.9 |
+| Gold House | 4,101 | 810 | 2.7 | 2.3 |
+| suite, kept | 4,170 | 3,231 | 3.5 | 5.4 |
+| suite, held | 4,170 | 1,986 | 3.5 | 1.6 |
+| Ancestors' Gallery | 5,949 | 1,321 | 3.6 | 2.3 |
+| Last Light | 7,875 | 1,220 | 5.8 | 1.9 |
+| Long Quiet | 1,872 | 736 | 2.2 | 2.2 |
+| roof | 2,456 | 3,344 | 5.5 | 10.9 |
+
+Textures in memory, uncompressed as these pictures were made: 1.9 GB at the most; compressed (the default) a quarter of that. Shadow maps 256 MB (`sn_atlas`).
+
+**Never measured: a frame's time on a GPU.** `tools/frame_time.gd` does it for all 67 standard views in one run and writes the table; it needs a machine with a card. The likeliest
+costs, in the order to look: the volumetric fog's froxels on the Forum, shadowed area lights (the petitions' hall has two), 130 residents within sight on the Forum, SSR on
+black floors.
 
 ## 3. Decisions, and why
 
@@ -42,6 +70,9 @@ shadowed area lights (the petitions' hall has two), 130 residents within sight o
   wall here has something at every height, and it is quick: the Hall of Petitions is 490 lines with its near side.
 - **A render layer a zone.** The first attempt at joining two zones had lamps of one on the walls of the other. Layers end that for
   lamps and for the shadows they take.
+- **The light keeps the hour of its place.** 08:40 at the gate, ten in the Gold House, noon under the last window and on the roof (`hour` in `sn_plan.gd`),
+  however long the visitor takes: each room was made for one light, and the way up is the way through a morning. The residents have a clock of their own; it
+  starts at 10:00 and runs on. So whoever stays all day sees people go to bed under a noon sun. A night would be new work, room by room.
 - **Residents before dressing.** Desks face the way clerks walk because the walk graph existed first.
 - **Sound is synthesised**, because the repo's rule is that no clip enters until a cue names it, and none was chosen here.
 - **No character pieces in a container** (they are git-ignored), so residents near by are robed figures of our own, cut in cloth
@@ -135,6 +166,14 @@ What the second draft taught, beyond the single cures:
   source the reason: under a parallel camera Godot 4.7.2 looks its bounce light up at a point mirrored about the line of sight, so every plan and
   section had been lit by the wrong half of its room. The drawings are taken from four kilometres off now, through a lens as narrow as the sheet: the
   same picture to a millimetre, and the right light. **A drawing is checked against the room, not only for its look.**
+- **A picture does not show what it costs.** The noon drum was the best picture of the set, and it asked for 7,875 draw calls: 1,500 for what one sees, 6,400 for
+  shadows that were drawn again in every frame though nothing in them had moved. A robe that breathes moves by its shader, and the engine cannot tell by
+  how much, so every lamp that reaches the mesh starts anew; and the crowd was one mesh, as wide as the building. The dust in the sunbeam did the same. One small
+  shadow a head and dust that casts none: 1,300 in all, and the same picture. Nobody had complained, because on this machine a picture takes a minute
+  either way (`tools/shadow_cost.gd`). **Ask each view what it costs before calling it good.**
+- **A drawing is another test, because it is alone.** Every standard view loads a room with its neighbours. The plan of the Long Quiet was drawn by itself, and had a
+  bright magenta ring in it: that room drew with a material only its neighbour gives. The question "who else?" found that its felt had been
+  everybody's felt whenever it was loaded. Both are a step of the walk test now (`--part=names`). **What is right in company is to be seen alone once.**
 - **People were the least looked at.** Three rounds in the rooms did not show what one test room at one metre showed: a hole in every crown, a veil with
   ears, a sleeve that turned over in the elbow.
 - **The best new rooms answered no finding**: the workshop for the giant's hands, the servant's cell, the gardeners' tea room, the seed drawers. They came of
@@ -143,3 +182,79 @@ What the second draft taught, beyond the single cures:
   taking the Heir's chair round to face the petitioners (nobody is in it, and it faces the stone they see from the other side).
 
 What it cost: about as long as the first draft, and more pictures: the first draft was built in rooms, the second in faults.
+
+## 6. The second look, and the last round
+
+Another fresh agent got the same brief, the second draft's pictures and drawings, and not a word of the first report. It found 41 things and gave marks a mark lower than the maker's own (`DELTA.md` 2b to 4).
+One round of cures was made of it, and no third critic was asked: what is open now no still can say.
+
+- **Ask how one gets there.** What the first critic had called the best view in the building was from the gallery built for looking down on the square. No lift stopped at it, and no visitor could ever have stood where that camera
+  stood. The plan had it, the residents used it, both critics judged the view. Every standard view is asked now whether one can stand in it; one that is to float would have to say why (`free` in `views.json`), and none does.
+- **The room that got the most furniture lost a mark.** The Forum had been given a clock, a lantern and six shops, and fell from 6.5 to 5.5: it had been given no sun. A column of noon, sent down the
+  shaft from hoop to hoop of mirror leaves, did more for it than all of them. **Before furnishing a room again, ask what its one light is.**
+- **A shaft of light is a contrast.** For two rounds after that the column was still a haze. More dust in it made milk; a sharper edge did nothing. It was drowned by a light nobody had put there: the volume that keeps the square's
+  bounced light ends 170 m below the top of the well and was not marked as an interior, so every ray that left it came back with the sky, and the white floor was lit bluer than the bluest lamp in the place. With that shut out and the
+  fill lamps down to a tenth where the beams stand, they were there at once, the leaning ones too. They had been all along (`--fx-off=sn_noon` for the old state). **Before adding a light, look for the one that drowns it.** And after it, look at the views that are not about it: the new noon had been
+  tuned on three pictures of the noon, and in the two beside them, people at a board and the arcade with its shops, everything had gone brown and black. The sky was missing, which comes down a well as well as the sun and lands on what lies flat. (With a shadow, thrown only by what stands on the floor: without one everybody hovered.)
+- **A complaint about a thing may be a complaint about the way to it.** "From the water the fallen head is a pile of steps." The model was cut again, with ears, and it did not help: the boat only ever
+  came at it from behind. The boat goes round by the face now, and it is the best picture of that hall.
+- **A thing that looks flat may be a flat thing lit well.** The lit stone over the noon drum was a tiled stone stretched over one panel, whose UV runs from 0 to 1: a grey card. In metres, with a lamp at its foot
+  and a grille before it, the same stone is the strongest thing in the room.
+- **A lamp that is right in its own room can be wrong in the next** (`DELTA.md` 2b, the amber wall). It is the third thing that only a check over the whole building could find, after the holes and the backs, and the
+  least visible of them: the picture was good.
+- **The sun is not a lamp far away.** Its size, its bias, its haze and the depth of its shadow map have each been wrong once, and each time a rule of the engine that holds at three metres did not hold at 150.
+- **A lamp with a shadow can shine through a ceiling too.** The engine keeps an area lamp's shadow in a folded map, and a face that is long beside its distance from the lamp does not cover itself there. All
+  thirteen such lamps leaked, 6,100 m2 of other rooms' floors and ceilings between them. It took three explanations of the marks on one ceiling to find it: somebody's shadow; the net of light off the pool;
+  and, right at last, the bars of the windows behind the wall. The kit cuts what stands before such a lamp now, and `tools/folded.py` asks (pitfalls.md, "Ask from everywhere one can stand").
+- **A cure has a bill.** With no lamp shining through a wall any more, half of the sleeping suite's antechamber was black: its neighbours had been lighting it. Its eye is opened while it sleeps (`eye` in the
+  zone's spec) and closes as the lamps come up. That costs nothing, and lights nothing that ought to be dark.
+- **Stand where the building sends people.** The standard views are the maker's, and the maker stands where it is good. A picture from every one of the prompts (117 then), from where the body stands that presses it, cost
+  two hours of a machine without a graphics card and found: at the Forum's clock, past which every way over the square leads, nothing but milk; under it a net of light off the pool that had been built, tuned and written
+  about and had never once been on (a lamp that projects a picture is dark unless it casts a shadow); black holes in the heap of letters nobody had claimed; the great dead of the Gallery made from the figure for a crowd
+  forty metres off; and in the House, over the words "count the lamps", a blank board.
+- **Then ask what is drawn and cannot be seen.** The lamps of that board were there, all forty-two, inside the board. No picture shows what is not in it. So a test draws lines of sight to every front of every surface from
+  wherever one can stand (`--part=unseen`): 8,800 things out of reach of any eye, nearly all of them honest, and among them the gold lines of four ceilings, in the plaster since the first day; a lamp above a lintel; books in a
+  cushion. It had been the same mistake each time: an offset worked out by hand beside a profile that knew it.
+- **What a sentence says must be there when it is read.** In the great atrium one is asked to look at the bales, and in the picture from that prompt there was a bare stone. The sim had 187 kg on it. Nobody had told the drawing,
+  and once it was told, the goods lay there untouched all morning: the porters' loads had been planned before the day began, and the day began by clearing them. One prompt, one picture, and behind it three faults in two layers, each with a
+  green test of its own. The sim's test now stands at that stone for a day and compares the kilograms with the sacks (`tests/sanctum_sim_test.gd`).
+- **Look at a thing while it is not there.** The lift is in five of the standard pictures, and each time the cage is at home. The pictures from the prompts "Call the lift" are the first that were taken at a landing without
+  it: at the farms a gate alone on an open floor, and anybody could have walked in under the cage; on the walks, two hundred metres up, a gate with eighteen centimetres of air to each hand; and on the Balconies one of the
+  guide's brackets lay across the floor and through the rail. Behind the air there was a collider, so every test had been green. It has gateposts now, a pit, a rail, and a lever to pull.
+- **Ask who ought to be there.** The letter-writer's counter stood empty in four rounds of pictures, before two critics and before me: nothing is wrong with a picture of an empty counter. The sim said why when it was asked.
+  At the start everyone had been put in bed and asked what to do, and whoever lived far from his work found that the walk was no longer worth it and sat down to eat: no writer, nobody at the cloaks, nobody at the great main, and the
+  Roll, the Forum's tea and two of its shops without their keepers, for the first hour and forty minutes of every visit. Eight of 467, and all of them people one goes to see.
+- **The cures are where the new faults are.** Of the last round's own work the tests found a counter nobody could get behind, a stand across a way, two doors drawn inside out, a slit in a ceiling and a
+  clock without a body. All of it was in pictures that had been looked at and passed.
+
+## 7. The interface, and a visitor who is somebody
+
+The owner walked it and asked for four things: E for whatever can be used, Alt to show it, Ctrl to show what holds things and what can be taken (with the party yard's inventory), and something to be said about what
+is worth reading or looking at, "from the POV of a high ranking member of the state bureaucracy that has been granted special dispensation to visit the Sanctum". The building had 118 prompts; it has 328 things now.
+
+- **One list.** Everything a hand can do was already a `use` of its zone. Notes, chests, drawers, loose things and the residents' stores became uses too, so E, Alt, Ctrl, the prompts and the tests all read the same list,
+  and nothing can be outlined that E does not work on, or the other way round.
+- **A room is one mesh, and a door in it has no shape of its own.** 220 of the things exist only as triangles in their room's mesh. A tool finds a box round each beforehand (it grows from the thing's own place over
+  what touches it), and the outline is cut out of the room inside that box, joined up and drawn a second time over the world. The first run was right by its own numbers. On a contact sheet, every thing
+  alone on grey, counters, desks and doors had been caught in part, and one row of books not at all. **No number had said so**; most were cured by a few centimetres of box or by one hint.
+- **Darken the world, not brighten the line.** The first picture with Alt held was taken in the Gold House at its sunniest, and the outlines could hardly be seen. Stronger colours helped little.
+  Now everything goes a step darker while the key is held, except the things themselves. It reads in the sun and in the cellar, and the room looks better for it.
+- **Big things want an outline most.** The gold face, the cloth at the gate and the mirrors of the choir had only had a mark in the air, because they are looked at from far off and the tool had looked near by.
+- **What holds a thing and what one sees in it are two questions.** All twenty-three drawers opened, gave and took what they should, and in fourteen of them things lay that nobody could see: the picture-maker had been asked
+  for a model before the list of things was made, and remembered "none". The test asks both now, and looks for the mesh.
+- **And whether one can see it is a third.** With models in every drawer, the picture of an open one was still empty: the drawer is a forearm deep, the two brass carriers lay on its floor behind its own front, and the hall
+  is lamplit. Every drawer and every big chest has a lined tray now, a hand under the rim, things lie past what the front hides, and a breath of light stands in whatever is open, as much as the room's exposure asks for (`sn_glim`).
+  What settled it was not the building. All six sorts of chest, opened one after the other in a small room in twenty seconds, showed in one sheet what three pictures of half an hour each had not.
+- **Look at a thing from where nobody planned it.** A chest of drawers had an outline round each drawer's front, and from the side a name and no line at all. The giant's stone, the largest thing in the building, had none:
+  it lies a metre deep in its arch, and its line ran behind the jambs. The case has a line of its own now, and the stone's is drawn at the front of its reveal (`"lift"`).
+- **What one looks at is what one means.** The prompt had gone by nearness, with a little for the angle. That does for doors. With 22 loose things about, a finger on the sheet took the prompt of the hands it was cut for,
+  and a brush that of the letter beside it. The whole walk stumbled over two of them. A test that looks straight at every thing from up to a dozen places round it, 3,755 looks in all, found twelve that lost their prompt to a
+  neighbour more often than not. Now what the eye rests on goes first, the smaller of two before the larger, and each part of a thing counts for itself, so that nobody "looks at" the air between two rows of bales.
+  Where two things can be done with one thing, each must be offered from somewhere: at the door that does not open to a face that looks at it, one is tempted from four metres off, and lowers one's eyes at three.
+- **Nothing may lie where somebody only thought it would.** A place for a loose thing was looked for on the drawn triangles (is it flat, is it level, is it free, can an arm get there), and a test drops a line from each of its corners.
+- **The residents' stores are looked into, and nothing leaves them.** Their sacks are the sim's, to the kilogram (`godot/krator/CARGO.md`). What a visitor may take was put there for a visitor, and is in no ledger.
+- **A note is somebody looking.** The rules it was written by are in the skill (`references/stories.md`, "What is said about a thing"). The one that did most: begin at what is in the picture, and let the person who looks
+  want something. The secretary has come to ask for a name. Only a few of the 123 notes touch on it, and it changes what the wall of masks is.
+- **Read all of them in one go, aloud if need be.** One at a time each was good. In a row, too many of them turned on the same joke ("I signed for this, and thought it was something else").
+- **A compile check sees neither a shader nor a cast.** A parameter with a uniform's name in a shader, `array[0] as Vector3` on what is an Array: both pass. One version was
+  pushed in which every room had quietly lost all of its notes, and nothing had complained. **Count what was put in**, and compare it with what should be there.

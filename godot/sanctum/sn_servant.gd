@@ -26,7 +26,7 @@ static func pleats(k: Kit, key: String, prof: PackedVector2Array, n: int, amp: V
 	k.sheet(key, rows, true, -1.0)
 
 
-## o: cloth, sash, holds ("tea" | "lamp" | ""), h (its height over 2.15), glow
+## o: cloth, sash, holds ("tea" | "lamp" | ""), reach (its arms up and before it, taking something down), h (its height over 2.15), glow
 static func steward(z: Node3D, nm: String, xf: Transform3D, o := {}) -> Dictionary:
 	var cloth: String = o.get("cloth", "dam")
 	var glow: String = o.get("glow", "g.warm")
@@ -71,8 +71,9 @@ static func steward(z: Node3D, nm: String, xf: Transform3D, o := {}) -> Dictiona
 	var ak := Kit.new()          # the arms: the shoulders' line at the origin's height
 	for s: float in [-1.0, 1.0]:
 		var sh := Vector3(s * 0.205, 0.0, 0.0)
-		var el := Vector3(s * 0.285, -0.285, 0.075)
-		var wr := Vector3(s * 0.085, -0.335, 0.315)
+		var up: bool = o.get("reach", false)
+		var el := Vector3(s * 0.300, 0.030, 0.190) if up else Vector3(s * 0.285, -0.285, 0.075)
+		var wr := Vector3(s * 0.105, 0.235, 0.330) if up else Vector3(s * 0.085, -0.335, 0.315)
 		ak.tube(cloth, PackedVector3Array([sh, sh.lerp(el, 0.5) + Vector3(s * 0.015, 0, 0), el, el.lerp(wr, 0.42)]), PackedFloat32Array([0.060, 0.056, 0.058, 0.070]), 12, true)
 		ak.tube("mask", PackedVector3Array([el.lerp(wr, 0.36), wr]), PackedFloat32Array([0.026, 0.019]), 9, true)
 		ak.push(Transform3D(Basis(Vector3.UP, s * 0.7) * Basis.from_scale(Vector3(1.0, 0.45, 1.6)), wr + Vector3(-s * 0.018, 0.0, 0.028)))

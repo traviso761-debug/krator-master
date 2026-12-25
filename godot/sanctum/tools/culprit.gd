@@ -10,6 +10,7 @@ extends SceneTree
 ##       "only": [...]}                    eye and at in the world's metres, crops in the picture's pixels
 ## only (all of them when left out): ssao, ssr, fog, gi, gi_full_size (tries half), roughness_limiter, all_lamps, lamps (by halves),
 ##       lamp:<part of a name>, noshadow:<part of a name>, probes, probes:<part of a name>, bare (no light at all), normals, msaa:<0 to 3>,
+##       soft:<0 to 5> (the shadow filter's quality; ours is 4),
 ##       set:<name>:<property>=<value>     once the lamp is known: the same lamp with one thing about it altered (set:Ten:shadow_normal_bias=0.0)
 ## It prints one line a step and keeps each crop five times enlarged in <out>: look at them side by side, the number is only a pointer.
 ## A drawing (views with "cut": see sanctum.gd, _set_cut) can be looked at as well: give cut, c, size, deep, bright in place of eye and at.
@@ -138,6 +139,9 @@ func _process(_d: float) -> bool:
 				elif q.begins_with("msaa:"):
 					var ms := root.msaa_3d
 					steps.append([q.replace(":", "_"), func() -> void: root.msaa_3d = int(q.substr(5)) as Viewport.MSAA, func() -> void: root.msaa_3d = ms])
+				elif q.begins_with("soft:"):      # (at how many points the edge of a shadow is asked for: 4, 4, 8, 12, 24, 32)
+					steps.append([q.replace(":", "_"), func() -> void: RenderingServer.positional_soft_shadow_filter_set_quality(int(q.substr(5)) as RenderingServer.ShadowQuality),
+						func() -> void: RenderingServer.positional_soft_shadow_filter_set_quality(RenderingServer.SHADOW_QUALITY_SOFT_HIGH)])
 				elif q.begins_with("noshadow:"):
 					var some := _named(q.substr(9))
 					steps.append([q.replace(":", "_"), func() -> void:

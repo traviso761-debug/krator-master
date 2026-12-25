@@ -36,6 +36,7 @@ var parts := {}               # name -> kit
 var puts := {}                # name -> [Transform3D]
 var part_far := {}            # name -> metres past which it is not drawn
 var part_calm := {}           # name -> true: it throws no shadow (small, many, or flat against what does)
+var part_stands := {}         # name -> true: it is in STANDS too
 var pid := 0                  # the next panel's number: it stands in the whole part of a panel's u
 var _st: Array = []
 
@@ -480,6 +481,13 @@ static func prof_coffer(n: int, dx: float, dy: float) -> PackedVector2Array:
 	return out
 
 
+## a line of gold on the lip of every step of a coffer: the same path, n, dx, dy and y as the prof_coffer it lies on; b wide under the step and up its
+## riser, t proud of both. (Four rooms had such lines, each reckoned by hand and each a centimetre short of the riser: in the plaster. Nobody ever saw one)
+func lips(key: String, path: PackedVector2Array, n: int, dx: float, dy: float, y: float, b := 0.045, t := 0.012, o := {}) -> void:
+	for q in n:
+		sweep(key, inset(path, dx * (q + 1)), PackedVector2Array([Vector2(-b, 0.0), Vector2(-b, -t), Vector2(t, -t), Vector2(t, b), Vector2(0.0, b)]), y + dy * q, o)
+
+
 # ------------------------------------------------------------------ walls
 ## the stepped outline of an opening grown by g: [[y0, y1, half width]]
 static func _op_rows(op: Dictionary, g: float) -> Array:
@@ -499,6 +507,18 @@ static func _op_rows(op: Dictionary, g: float) -> Array:
 		return rr
 	var n: int = op.get("n", 5)
 	var rise: float = op.get("rise", w * 0.9)
+	if op.get("even", false) and head != "step":
+		# steps as WIDE as each other. By height alone (below) the first ones over the springing are a hand wide, and from twenty metres the
+		# risers of three such orders are loose white squares and no arch
+		var up := func(f: float) -> float: return pow(1.0 - f, 1.0 / 1.7) if head == "lancet" else pow(1.0 - f * f, 1.0 / 1.35)
+		var ev: Array = []
+		var was := y
+		for j in n + 1:
+			var f := 1.0 - float(j) / (n + 1.0)
+			var top := y + h - rise + g + rise * (float(up.call(f - 0.5 / (n + 1.0))) if j < n else 1.0)
+			ev.append([was, top, w * 0.5 * f + g])
+			was = top
+		return ev
 	var out: Array = [[y, y + h - rise + g, w * 0.5 + g]]
 	for j in n:
 		var t := (j + 1.0) / (n + 1.0)
@@ -507,6 +527,22 @@ static func _op_rows(op: Dictionary, g: float) -> Array:
 			f = 1.0 - pow(t, 1.7)
 		out.append([y + h - rise + g + rise * j / n, y + h - rise + g + rise * (j + 1) / n, w * 0.5 * f + g])
 	return out
+
+
+## one line of metal along the outline of a stepped head, up one jamb and down the other: it draws the curve the steps only hint at. Laid
+## on the wall's face (z, the room at +z), x the opening's middle, g how far out from the opening it runs (orders x os), w its width
+func fillet(key: String, op: Dictionary, g: float, x: float, z: float, w := 0.10, d := 0.05) -> void:
+	var rows := _op_rows(op, g)
+	for j in rows.size():
+		var hw: float = rows[j][2]
+		var y1: float = rows[j][1]
+		for s: float in [-1.0, 1.0]:
+			bx(key, x + minf(s * hw, s * (hw + w)), rows[j][0], z, x + maxf(s * hw, s * (hw + w)), y1, z + d, 0.0, "n" if j == 0 else "nb")
+			if j < rows.size() - 1:
+				var nx := float(rows[j + 1][2]) + w
+				bx(key, x + minf(s * nx, s * (hw + w)), y1, z, x + maxf(s * nx, s * (hw + w)), y1 + w, z + d, 0.0, "nw" if s > 0.0 else "ne")
+		if j == rows.size() - 1:
+			bx(key, x - hw - w, y1, z, x + hw + w, y1 + w, z + d, 0.0, "n")
 
 
 static func _sub(A: Array, B: Array) -> Array:
@@ -831,10 +867,12 @@ func lathe_at(key: String, c: Vector2, prof: PackedVector2Array, seg := 24) -> v
 	pop()
 
 
-## a shallow drum on a wall that faces -z, its middle at c: r across, d deep
-func lathe_z(key: String, c: Vector3, r: float, d: float, seg := 18) -> void:
-	push(Transform3D(Basis(Vector3.RIGHT, -PI * 0.5), c))
-	lathe(key, PackedVector2Array([Vector2(r, 0.0), Vector2(r, d * 0.6), Vector2(r, d * 0.6), Vector2(r * 0.7, d), Vector2(0.0, d)]), seg)
+## a shallow drum on what faces +z, as every frame of `at` does: from c out into the room, r across, d deep; both: its back can be seen too.
+## (Until 2026-12-24 it went the other way, alone of all the kit, and six of its ten callers had drawn their knobs into the wall they were to stand on)
+func lathe_z(key: String, c: Vector3, r: float, d: float, seg := 18, both := false) -> void:
+	push(Transform3D(Basis(Vector3.RIGHT, PI * 0.5), c))
+	var prof := PackedVector2Array([Vector2(r, 0.0), Vector2(r, d * 0.6), Vector2(r, d * 0.6), Vector2(r * 0.7, d), Vector2(0.0, d)])
+	lathe(key, (PackedVector2Array([Vector2(0.0, 0.0), Vector2(r, 0.0)]) + prof) if both else prof, seg)
 	pop()
 
 
@@ -919,7 +957,7 @@ static func bend(pts: PackedVector3Array, rad: float, n := 5) -> PackedVector3Ar
 ## n treads from (x0, y0, z0) climbing toward -z, each run deep and rise high, w wide (x centred); a ramp for the feet
 func stair(key: String, x0: float, y0: float, z0: float, w: float, rise: float, run: float, n: int, o := {}) -> void:
 	var nose: String = o.get("nose", "")
-	for j in n:
+	for j in (n - 1 if o.get("to_edge", false) else n):      # (to_edge: the last riser is the landing's own face, and is not drawn)
 		var y := y0 + rise * (j + 1)
 		var z := z0 - run * j
 		var under := y0 + (rise * j - 0.35 if o.get("open", false) else 0.0)
@@ -1064,6 +1102,17 @@ func has_part(name: String) -> bool:
 	return parts.has(name)
 
 
+## A LAYER OF ITS OWN FOR WHAT STANDS ABOUT ON A FLOOR: tables, stools, tubs, trees (people have every layer). A wide lamp from above stands for a sky or
+## a lit ceiling, and without a shadow all of these hover; with one it draws the whole room again whenever anybody takes a step. Given
+## `"casts": Kit.STANDS` it draws only what is asked for here: k.put(k.stands("table"), ...)
+const STANDS := 1 << 17
+
+
+func stands(name: String) -> String:
+	part_stands[name] = true
+	return name
+
+
 ## a part that throws no shadow: a thousand letters, a quilt that hangs flat against a wall
 func shadeless(name: String) -> void:
 	part_calm[name] = true
@@ -1116,9 +1165,157 @@ static func _mesh(k: Self, mats: Object, keys: Array) -> ArrayMesh:
 	return am
 
 
-## the zone's meshes under `parent`, one a material (so each keeps its own shadow and GI ways), its parts, and its colliders on `body`
-func build(parent: Node3D, mats: Object, body: CollisionObject3D, layers := 1) -> Dictionary:
+# ------------------------------------------------------------------ before a lamp whose shadow is folded
+## An area lamp's shadow, and a round lamp's unless it is a cube, is kept in a round map: the engine folds the CORNERS of a triangle into it and leaves all
+## between them straight ("the fastest but least correct way", says its own shader). A ceiling of two triangles thirty metres long is not where it should be in
+## that map. The light of the Forum's window went through it, through the storeys over it and through the floor under it, and lay on 1,000 m2 of the well with
+## the shadows of other windows in it. So whatever stands before such a lamp is laid in pieces no longer than SHARE of their way from it: at 0.3 a piece is a
+## hundredth of that way out of its place. tools/folded.py finds what gets through
+const SHARE := 0.3
+
+
+## lamps: [where it stands, its reach, which way it looks (ZERO: all round)]. How many triangles it came to. A part that stands in more than a dozen
+## places is left as it was laid: cut for one lamp it is cut everywhere (one tile of the Throat's, there 240 times, made more triangles than all the rest)
+func fit(lamps: Array, mats: Object) -> int:
+	var more := 0
+	for key: String in bufs:
+		if mats.call("casts", key):
+			more += _fit(bufs[key], lamps)
+	for name: String in puts:
+		if part_calm.has(name) or (puts[name] as Array).size() > 12:
+			continue
+		var pk: Self = parts[name]
+		var keys := pk.bufs.keys().filter(func(q: String) -> bool: return bool(mats.call("casts", q)))
+		var size := Vector2.ZERO      # (its longest side, and how far it goes from its own origin)
+		for key: String in keys:
+			size = size.max(_size(pk.bufs[key]))
+		if size.x < 1.0:
+			continue
+		var own := {}      # (the lamps as they stand to it, wherever it stands)
+		for x: Transform3D in puts[name]:
+			for l: Array in lamps:
+				var way := (l[0] as Vector3).distance_to(x.origin) - size.y
+				if way < float(l[1]) and size.x > SHARE * way:
+					var inv := x.affine_inverse()
+					var c: Vector3 = inv * (l[0] as Vector3)
+					own[c.snappedf(1.0)] = [c, float(l[1]) * inv.basis.get_scale().x, (inv.basis * (l[2] as Vector3)).normalized()]
+		if not own.is_empty() and own.size() <= 48:
+			for key: String in keys:
+				more += _fit(pk.bufs[key], own.values())
+	return more
+
+
+static func _size(b: Buf) -> Vector2:
+	var long := 0.0
+	var far := 0.0
+	for p: Vector3 in b.v:
+		far = maxf(far, p.length_squared())
+	for j in range(0, b.i.size(), 3):
+		var p := b.v[b.i[j]]
+		var q := b.v[b.i[j + 1]]
+		var r := b.v[b.i[j + 2]]
+		long = maxf(long, maxf(p.distance_squared_to(q), maxf(q.distance_squared_to(r), r.distance_squared_to(p))))
+	return Vector2(sqrt(long), sqrt(far))
+
+
+## is this triangle, its longest side `long`, too long for one of them?
+static func _too_long(p: Vector3, q: Vector3, r: Vector3, long: float, lamps: Array) -> bool:
+	for l: Array in lamps:
+		var c: Vector3 = l[0]
+		var way := c.distance_to(p)
+		if way - long > float(l[1]) or long * (1.0 + SHARE) <= SHARE * way:
+			continue
+		if (r - p).cross(q - p).dot(c - p) <= 0.0:      # (its back is to the lamp: it throws no shadow)
+			continue
+		var d: Vector3 = l[2]
+		if d != Vector3.ZERO and maxf(d.dot(p - c), maxf(d.dot(q - c), d.dot(r - c))) < 0.01:
+			continue
+		way = minf(way, minf(c.distance_to(q), c.distance_to(r)))
+		var m := (p + q) * 0.5 if p.distance_squared_to(q) >= long * long * 0.999 else ((q + r) * 0.5 if q.distance_squared_to(r) >= long * long * 0.999 else (r + p) * 0.5)
+		if long > maxf(minf(way, c.distance_to(m)) * SHARE, 0.2):
+			return true
+	return false
+
+
+static func _fit(b: Buf, lamps: Array) -> int:
+	var v := b.v
+	var ix := b.i
+	var out := PackedInt32Array()
+	var cut := PackedInt32Array()      # (those to be halved: three corners each)
+	for j in range(0, ix.size(), 3):
+		var p := v[ix[j]]
+		var q := v[ix[j + 1]]
+		var r := v[ix[j + 2]]
+		var long := maxf(p.distance_squared_to(q), maxf(q.distance_squared_to(r), r.distance_squared_to(p)))
+		if long > 0.04 and _too_long(p, q, r, sqrt(long), lamps):
+			cut.append(ix[j])
+			cut.append(ix[j + 1])
+			cut.append(ix[j + 2])
+		else:
+			out.append(ix[j])
+			out.append(ix[j + 1])
+			out.append(ix[j + 2])
+	if cut.is_empty():
+		return 0
+	var n := b.n
+	var t := b.t
+	var u := b.u
+	var was := ix.size() / 3
+	while not cut.is_empty():
+		var top := cut.size()
+		var i2 := cut[top - 1]
+		var i1 := cut[top - 2]
+		var i0 := cut[top - 3]
+		cut.resize(top - 3)
+		var p := v[i0]
+		var q := v[i1]
+		var r := v[i2]
+		var a := p.distance_squared_to(q)
+		var c := q.distance_squared_to(r)
+		var d := r.distance_squared_to(p)
+		if not _too_long(p, q, r, sqrt(maxf(a, maxf(c, d))), lamps):
+			out.append(i0)
+			out.append(i1)
+			out.append(i2)
+			continue
+		if c > a and c >= d:      # (the longest side first, the corner across from it last)
+			var k0 := i0
+			i0 = i1
+			i1 = i2
+			i2 = k0
+		elif d > a:
+			var k0 := i2
+			i2 = i1
+			i1 = i0
+			i0 = k0
+		var m := v.size()
+		v.append((v[i0] + v[i1]) * 0.5)
+		n.append((n[i0] + n[i1]).normalized())
+		u.append((u[i0] + u[i1]) * 0.5)
+		var ta := (Vector3(t[i0 * 4], t[i0 * 4 + 1], t[i0 * 4 + 2]) + Vector3(t[i1 * 4], t[i1 * 4 + 1], t[i1 * 4 + 2])).normalized()
+		t.append(ta.x)
+		t.append(ta.y)
+		t.append(ta.z)
+		t.append(t[i0 * 4 + 3])
+		for w: int in [i0, m, i2, m, i1, i2]:
+			cut.append(w)
+	b.v = v
+	b.n = n
+	b.t = t
+	b.u = u
+	b.i = out
+	return out.size() / 3 - was
+
+
+## the zone's meshes under `parent`, one a material (so each keeps its own shadow and GI ways), its parts, and its colliders on `body`; `folded`: the
+## lamps `fit` asks for
+func build(parent: Node3D, mats: Object, body: CollisionObject3D, layers := 1, folded := []) -> Dictionary:
 	var st := {"tris": 0, "meshes": 0, "parts": 0, "cols": 0}
+	var laid := {}      # (how many corners each had as it was laid: the bounced light is kept under that, and does not change with the cutting)
+	for key: String in bufs:
+		laid[key] = (bufs[key] as Buf).v.size()
+	if not folded.is_empty():
+		st["fitted"] = fit(folded, mats)
 	for key: String in bufs:
 		var am := _mesh(self, mats, [key])
 		if am.get_surface_count() == 0:
@@ -1126,6 +1323,7 @@ func build(parent: Node3D, mats: Object, body: CollisionObject3D, layers := 1) -
 		var mi := MeshInstance3D.new()
 		mi.name = "M_" + key.replace(".", "_")
 		mi.mesh = am
+		mi.set_meta("laid", laid[key])
 		mi.layers = layers
 		_dress(mi, mats, key)
 		parent.add_child(mi)
@@ -1157,7 +1355,7 @@ func build(parent: Node3D, mats: Object, body: CollisionObject3D, layers := 1) -
 				var mmi := MultiMeshInstance3D.new()
 				mmi.name = "P_" + name + ("" if casts else "_lit") + ("_h%d" % h if h > 0 else "")
 				mmi.multimesh = mm
-				mmi.layers = layers
+				mmi.layers = layers | (STANDS if part_stands.has(name) else 0)
 				mmi.gi_mode = GeometryInstance3D.GI_MODE_STATIC
 				mmi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_ON if casts else GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 				if far > 0.0:

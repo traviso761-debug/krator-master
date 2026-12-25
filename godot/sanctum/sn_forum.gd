@@ -319,8 +319,8 @@ static func clock(k: Kit, z: Node3D, fy: float) -> void:
 		var h := int(hour_of(host))
 		var word: String = ["The water has just been let out", "The first hour", "The second hour", "The third hour", "The fourth hour", "The fifth hour", "The sixth hour", "The seventh hour", "The eighth hour", "The ninth hour", "The tenth hour", "The eleventh hour", "The middle of the day", "The first after the middle", "The second after the middle", "The third after the middle",
 			"The fourth after the middle", "The fifth after the middle", "The sixth after the middle", "The seventh after the middle", "The eighth after the middle", "The ninth after the middle", "The tenth after the middle", "The last hour"][clampi(h, 0, 23)]
-		host.call("toast", word, "It runs in a cup at a time, and the man who stands on it is as high as the day is old. At midnight somebody pulls the plug, and he goes down past all of it in a minute.", 9.0)
-		return true, {"sub": "He stands as high as the day is old", "reach": 6.6})
+		host.call("toast", word, "It runs in a cup at a time, and the man who stands on it is as high as the day is old. At midnight somebody pulls the plug, and he goes down past all of it in a minute. I know that minute. In the Offices we have it at the end of every quarter.", 9.0)
+		return true, {"sub": "He stands as high as the day is old", "reach": 6.6, "wide": 3.2})
 
 
 static func hour_of(host: Object) -> float:
