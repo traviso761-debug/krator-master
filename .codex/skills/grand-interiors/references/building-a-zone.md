@@ -115,6 +115,14 @@ Give each zone its places in the residents' plan before it is dressed: nodes, li
 - no spot in a gap, on a landing or in front of a door: the flood test treats a standing resident as a wall;
 - the nearest ten are solid, and let one through when leaned on for a second.
 
+**Dressed bodies are a fixed cast.** A figure of the character system costs too much for 467 people, so some have one and the rest are robed figures drawn many at a time. Who has one is settled before the first
+frame and never changes (`CAST` in `sn_sim_layer.gd`: so many of each trade, by lot; of the clerks the front rows, which one walks past). One body may serve two people nobody can see together: here one of the near side and one of the far side, of
+the same rank and sex, 180 bodies for 227. What each body needs from the building:
+
+- **the light**: `KratorSimCrowd.light_layers` set to all the zones' layers (a zone's lamps light nothing else), and a reach for its shadows (`shadow_m`: 13 m under a roof, 28 m under the sky);
+- **the seat**: `KSeats` puts the clip's hips over the seat; a clip recorded beside its own origin has its offset there (`ASIDE`), and so has the smaller body (`BODY`);
+- **the hands**: what is carried is one thing with two places to hold it, and the hands go there (`hands_on`), not the thing to the hands.
+
 ## The building's own drawings (`tools/draw_plan.py`)
 
 A section over a plan for each zone, at one scale, taken by the scene's own camera: the lamps, the people and the shafts of light are in it. Ask for them as soon as
@@ -129,6 +137,18 @@ two zones stand; they cost half a minute each, and the critic's best findings ca
 - `"x"`: the section stands beside the axis wherever a figure stands on it. Cut through its middle a statue shows its hollow inside, eyeballs and all.
 - `"then"`: a bright hall and the dark rooms behind it are drawn twice and joined in the wall between them.
 - The camera stands kilometres off and is not a parallel one (pitfalls.md, "Working": the engine mirrors the bounced light under it). Draw each zone alone, without its neighbours.
+
+## The map
+
+The host's map (`KratorMinimap`) knows open country: relief, roads, houses as boxes. Indoors it stays an empty grid until it is given plans, and they come out of the building, like its drawings:
+
+- `tools/dump_tris.gd` writes every triangle, where the residents walk and where the doors are; `tools/floor_maps.py` cuts each storey 1.35 m over its floor. A line of the cut is a wall. **Which side of a wall is a room, triangles do not
+  say**: open floor is what can be got to from where people walk, and the largest free piece of each planned room. The rest is stone.
+- One sheet a storey, a small PNG and a line in `maps.json` (what ground it shows, between which heights one is on it). A stair without storeys is cut along itself, half a turn to each side of a landing. Six to eight dots a
+  metre are enough; drops, water, steps and doors each get a colour, and the drop is the darkest.
+- `sn_map.gd` picks the sheet by the height one stands at, names the rooms, and puts one down where the map is clicked: with the walker's own body, from the ceiling of that storey, on something drawn as floor.
+- The test (`--part=map`) walks the residents' ways over the plans, asks for each door on its brass and clicks 420 times. It also asks **how many places three metres beside the ways are not floor**: without that, one large
+  patch of floor passes everything.
 
 ## Checks for a zone
 

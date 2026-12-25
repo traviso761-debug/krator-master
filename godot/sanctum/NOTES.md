@@ -258,3 +258,23 @@ is worth reading or looking at, "from the POV of a high ranking member of the st
 - **Read all of them in one go, aloud if need be.** One at a time each was good. In a row, too many of them turned on the same joke ("I signed for this, and thought it was something else").
 - **A compile check sees neither a shader nor a cast.** A parameter with a uniform's name in a shader, `array[0] as Vector3` on what is an Array: both pass. One version was
   pushed in which every room had quietly lost all of its notes, and nothing had complained. **Count what was put in**, and compare it with what should be there.
+
+## 8. The owner walks it with everyone dressed
+
+The machine this was built on had no dressed characters (`godot/data/characters/pieces/`, which each machine builds for itself). There the residents were robed figures, the pictures were good and the tests green, and the test of the
+dressed ones made do with a stand-in. The owner has them, and saw within minutes what no picture here could show. The pieces the Sanctum wears were then built here too, and everything below was seen, mended and measured with them.
+
+| Seen | It was | Now |
+|---|---|---|
+| "the petitions are unstable and seem to teleport position or turn into different people" | the dressed bodies were dealt out twice a second to whoever stood nearest: 24 changes of person in twenty seconds of standing still at the gate, 179 in twenty of strolling | a fixed cast (`CAST`): 180 bodies, each one resident's for good, or one's of the near side and one's of the far side, 227 in all. No change of person in any run since; with the old way put back on purpose, the sim's test counts 3,425 |
+| "the hats have a pac-man like slice taken out" | a plate whose grid goes once round was closed like an open one, with an edge at each end | `plate_forge.py` knows a ring and closes it; one function for the straw cone (`cone_hat_grid`). 20 pieces in five cultures had it. A machine gets them by `rebake.py --rings`, a minute |
+| "these guys are very very dark in a lit room" | each zone's lamps light their own layer only, and the crowd was drawn on a layer no lamp here lights | `light_layers` on the crowd; and who is near throws a shadow of his own |
+| "tail of these robes bounce uncontrollably while sitting" | cloth reckoned live between a leg and a seat | whoever sits has the seated shape laid in: the hem had jumped by up to 53 cm, and stands still |
+| (seen while mending it) the clerks sat beside their stools and wrote on the air | the clip was recorded 18 cm beside its own origin | the seat knows it (`KSeats.ASIDE`), and the desk has a writing board that pulls out |
+| "the minimap is blank" | the host's map draws open country, and nobody had given it a floor | fourteen plans out of the building's own triangles (`PLAN.md` 5), the one of the storey one is on |
+| "this door is closed and it's not clear how to get thru" | the bronze door opens to whoever wears a mask; only a note beside it said so | every door with a condition says so on its own leaf, from the side one comes from (`tells()`): what it wants and where that is to be had. The Robing's carries the white face |
+| "the mask to be taken blends in with the others when highlighted" | it was one of a wall of them | a servitor by the door holds the one mask out |
+| (found by a test, after the doors had got their words) before two shut doors of the forecourt one was stopped a metre and a quarter short, by nothing | a wall's body went straight across the reveal | one goes up to the leaf, on a threshold |
+
+What it cost to know: the first four are not in any picture that was ever taken here, because the thing itself was not here. **Ask first what the scene draws only if it is on the disk**, and get that before the first picture.
+The other lesson is older and came back: a door that opens on a condition had been tested, from the side where the tester knew the condition.

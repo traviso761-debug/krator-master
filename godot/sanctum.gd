@@ -23,6 +23,7 @@ const Folk := preload("res://sanctum/sn_folk.gd")
 const Smooth := preload("res://sanctum/sn_smooth.gd")
 const SnWalker := preload("res://sanctum/sn_walker.gd")
 const Touch := preload("res://sanctum/sn_touch.gd")
+const Chart := preload("res://sanctum/sn_map.gd")
 const PROMPT := preload("res://krator/interact_prompt.gd")
 
 const BUILDERS := {
@@ -71,6 +72,7 @@ var _lean := {}                 # an eye that has gone out over a rail: {eye, fr
 var sim: Node3D = null           # the residents (sanctum/sn_sim_layer.gd), and who draws them
 var folk: Node3D = null
 var audio: Node3D = null         # what is heard (sanctum/sn_audio.gd)
+var chart: Node = null           # the plan of the storey in the corner of the screen (sanctum/sn_map.gd)
 var touch: Node3D = null         # what a hand can do: [E], [Alt], [Ctrl], the bag, what is read (sanctum/sn_touch.gd)
 var sim_day := float(Plan.DAY)   # the residents' clock: it runs at the game's pace (KGamePace) from ten in the morning. The LIGHT of
 var sim_hour := 10.0             # a zone is the hour the zone was drawn for (Plan.ZONES) and does not move
@@ -127,6 +129,9 @@ func _ready() -> void:
 	add_child(touch)
 	touch.call("setup", self)
 	picker.add("sanctum", func(c: Dictionary) -> Array: return touch.call("offers", c))
+	chart = Chart.new()
+	add_child(chart)
+	chart.call("setup", self, ui.minimap)
 	var first: Array = _start()
 	_place_walker((first[0] as Vector3).x, (first[0] as Vector3).z, (first[0] as Vector3).y)
 	safe = first[0]
@@ -145,6 +150,33 @@ func _ready() -> void:
 
 func height_at(_x: float, _z: float) -> float:
 	return -400.0
+
+
+func ground_under(p: Vector3) -> float:
+	return chart.call("under", p)
+
+
+func _drop_walker() -> void:
+	var p := cam.global_position
+	var y := ground_under(p)
+	var at := Vector3(p.x, y, p.z) if is_finite(y) else safe
+	_place_walker(at.x, at.z, at.y + 0.25)      # (over the next tread, on a stair)
+
+
+## a click on the map: on that floor of the storey that is shown, on one's feet (or, when one flies, over it); nowhere, when there is none
+func _map_picked(xz: Vector2, shift: bool) -> void:
+	if not _ride.is_empty() or not _lean.is_empty():
+		return
+	var at: Vector3 = chart.call("floor_at", xz)
+	if not at.is_finite():
+		toast("There is no floor there", "", 2.5)
+		return
+	if shift or walk_mode:
+		walk_mode = true
+		_place_walker(at.x, at.z, at.y + 0.25)
+		safe = at
+	cam.global_position = at + Vector3(0, 1.62, 0)
+	_enter(_zone_at(at + Vector3(0, 1.0, 0)), true)
 
 
 # ------------------------------------------------------------------ the zones
@@ -219,8 +251,8 @@ func _build_zones() -> void:
 			print("SANCTUM %s: %s" % [q, str(stats[q])])
 
 
-## the residents: the sim on its plan, the State's robed figures for all of them, and the shared pool of dressed bodies for the nearest
-## where the character pieces are on disk (KratorSimCrowd; `--no-crowd` leaves it out)
+## the residents: the sim on its plan, the State's robed figures for all of them, and a dressed body for each of some two hundred, his for
+## good, where the character pieces are on disk (KratorSimCrowd; who: sn_sim_layer.gd CAST; `--no-crowd` leaves them out)
 func _build_sim() -> void:
 	var t := Time.get_ticks_msec()
 	if _cli_day >= 0.0:
@@ -229,6 +261,7 @@ func _build_sim() -> void:
 		sim_hour = _cli_hour
 	if enable_crowd and KratorSimCrowd.has_character_pieces():
 		crowd = KratorSimCrowd.new()
+		crowd.light_layers = 0xFFFFF & ~(1 << (1 + ORDER.find("shell")))      # (every zone's lamps stand on a layer of its own: on the crowd's usual one its people were black in a lit room)
 	sim = SimLayer.new()
 	sim.name = "Sim"
 	sim.call("setup_simulation", SimPlan.make(), sim_day, sim_hour, crowd)
@@ -239,6 +272,14 @@ func _build_sim() -> void:
 		folk = Folk.new()
 		folk.call("setup", sim, self, mats, 0xFFFFF & ~(1 << (1 + ORDER.find("shell"))))      # (never lit by the sun that shines on the star outside)
 		add_child(folk)
+		if crowd != null:
+			# all of them now, and the one mesh each is from afar: made while one walks they would hold up a frame apiece, and a face would turn up in a
+			# queue where a hood had stood
+			var t1 := Time.get_ticks_msec()
+			crowd.flush_spawns()
+			var t2 := Time.get_ticks_msec()
+			var n: int = crowd.build_far_meshes()
+			print("SANCTUM %d dressed bodies in %d ms, %d of them for far off in %d ms" % [crowd.npcs.size(), t2 - t1, n, Time.get_ticks_msec() - t2])
 		if KFxSwitch.on("sn_own"):
 			_own = Folk.shade("asker2", 0, mats, 0xFFFFF & ~(1 << (1 + ORDER.find("shell"))))
 			_own.name = "Own"
@@ -300,6 +341,14 @@ func _tick_own(dt: float) -> void:
 func _shown_at(p: Vector3) -> bool:
 	var id := zone_of(p + Vector3(0, 0.8, 0))
 	return id == "" or (zones.has(id) and (zones[id] as Node3D).visible)
+
+
+## is a point in a court, under the sky
+func under_sky(p: Vector3) -> bool:
+	for r: Dictionary in rooms:
+		if p.y > float(r["y0"]) - 0.6 and p.y < float(r["y1"]) and Geometry2D.is_point_in_polygon(Vector2(p.x, p.z), r["wp"]):
+			return bool(r.get("open", false))
+	return true
 
 
 ## the zone a point is in by the plan, whether or not one is there
@@ -877,6 +926,8 @@ func _process(dt: float) -> void:
 		sky.sun.directional_shadow_fade_start = 1.0
 	_tick_fog()
 	_sort_lamps()
+	if ui != null and ui.minimap_open and ui.chrome_visible:
+		chart.call("tick")
 
 
 ## THE REFLECTIONS ARE TAKEN ONE PROBE AT A TIME, eighteen frames each (its six faces, then the blurred ones), and the engine takes them in the

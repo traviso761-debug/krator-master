@@ -338,6 +338,7 @@ static func build(fig: Node) -> MeshInstance3D:
 	far.skin = skin
 	far.set_meta("max_bone", max_bone)
 	far.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	far.layers = int(fig.get("render_layers"))
 	far.visible = false
 	skeleton.add_child(far)
 	far.skeleton = NodePath("..")

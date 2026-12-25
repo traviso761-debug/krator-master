@@ -31,6 +31,7 @@ const LINE_D := 1.16
 const LINE_X := -3.35            # along the white stone, and not on it
 const MATS := [[-15.6, 75.0, 0.30, "w.2"], [-15.6, 90.4, -0.45, "w.3"], [15.6, 75.0, 0.95, "e.2"], [15.6, 89.8, 0.20, "e.3"]]      # four mats round a brazier: x, z, turn, the lane
 const WALL := 2.4                # how thick the atrium's walls are
+const TH := 0.5196               # as far as the court's own paving goes in under its doors
 const RIB := 5                   # ribs in the passage
 const RW := 1.10
 
@@ -360,13 +361,15 @@ static func _atrium(k: Kit, z: Node3D) -> void:
 				k.sol_box(-17.0, 0.0, -2.0, -6.4, TOP, 0.0)
 				k.sol_box(6.4, 0.0, -2.0, 17.0, TOP, 0.0)
 			else:
+				for s: float in [-1.0, 1.0]:
+					k.sol_box(minf(s * 1.1, s * 17.0), 0.0, -WALL, maxf(s * 1.1, s * 17.0), TOP, 0.0)
+				k.sol_box(-1.1, 2.7, -WALL, 1.1, TOP, 0.0)
 				if j in [2, 3]:
-					for s: float in [-1.0, 1.0]:
-						k.sol_box(minf(s * 1.1, s * 17.0), 0.0, -WALL, maxf(s * 1.1, s * 17.0), TOP, 0.0)
-					k.sol_box(-1.1, 2.7, -WALL, 1.1, TOP, 0.0)
 					_room(k, z, j == 2)
-				else:
-					k.sol_box(-17.0, 0.0, -2.0, 17.0, TOP, 0.0)
+				else:      # (shut, and one goes up to it: a wall straight across stopped one an arm's length and a half before the leaf, at nothing)
+					k.sol_box(-1.1, 0.0, -WALL, 1.1, 2.7, -1.25)
+					k.flat("bas", PackedVector2Array([Vector2(-1.1, -TH), Vector2(1.1, -TH), Vector2(1.1, -1.36), Vector2(-1.1, -1.36)]), 0.0)
+					k.bx("brass", -1.1, -0.02, -TH - 0.05, 1.1, 0.006, -TH + 0.05, 0.0, "bnsew")
 				k.put(Parts.bench(k, 3.0, "bas", "blk"), Transform3D(Basis.IDENTITY, Vector3(-5.67, 0, 1.9)))
 				k.put(Parts.bench(k, 3.0, "bas", "blk"), Transform3D(Basis.IDENTITY, Vector3(5.67, 0, 1.9)))
 			for x: float in [-5.6667, 5.6667]:
@@ -393,7 +396,6 @@ static func _room(k: Kit, z: Node3D, coats: bool) -> void:
 	const Z0 := -7.0
 	const Z1 := -WALL
 	const H := 3.2
-	const TH := 0.5196      # (as far as the court's own paving goes in under the door)
 	var id := "cloaks" if coats else "wash"
 	k.flat("f.cloak" if coats else "f.wash", PackedVector2Array([Vector2(-1.1, -TH), Vector2(1.1, -TH), Vector2(1.1, Z1), Vector2(X, Z1), Vector2(X, Z0), Vector2(-X, Z0), Vector2(-X, Z1), Vector2(-1.1, Z1)]), 0.0)
 	k.bx("brass", -1.1, -0.02, -TH - 0.05, 1.1, 0.006, -TH + 0.05, 0.0, "bnsew")

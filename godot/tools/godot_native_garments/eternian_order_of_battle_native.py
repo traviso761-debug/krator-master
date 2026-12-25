@@ -79,17 +79,8 @@ def build_rank6_scroll_inquisitor(s: str) -> Tuple[List[Dict[str, Any]], Dict[st
     cowl_dome.paint = P("etno_walnut", 0.06, fabric="cloth.wool.fulled")
 
     # Flat geometric `kasa` cone (`r = 0.03 -> 0.255m` seated cleanly on brow/crown!)
-    kasa_apex = a_s + up_u * ((f_crown + 0.085) * h_ab)
-    kasa_rim_z = float(a_s[2]) + (bf + 0.045) * h_ab
-    R_k, C_k = 7, 40
-    angs_k = np.linspace(0.0, 2.0 * math.pi, C_k, endpoint=False)
-    Q_kasa = np.zeros((R_k, C_k, 3), dtype=np.float64)
-    for ri in range(R_k):
-        vf = ri / float(R_k - 1)
-        rad_k = 0.006 + 0.252 * (vf ** 0.92)
-        pz_k = float(kasa_apex[2]) * (1.0 - vf) + kasa_rim_z * vf
-        for cj, an in enumerate(angs_k):
-            Q_kasa[ri, cj] = [math.cos(an) * rad_k, float(a_s[1]) + math.sin(an) * rad_k * 1.04, pz_k]
+    Q_kasa = pf.cone_hat_grid(cowl_dome, float(a_s[1]), float(a_s[2]) + (bf + 0.045) * h_ab, 0.252, cols=40, stretch=1.04, thick=0.0045,
+                              z_tip=(a_s + up_u * ((f_crown + 0.085) * h_ab))[2])
     kasa_pt = pf.solidify_plate_grid(f"{pref}_kasa", Q_kasa, p_jet, ref_origin=a_s, thick=0.0045, rim_lip=0.0020, rigid_joint="Head", no_conform=True)
     kasa_pt.paint = p_jet
 

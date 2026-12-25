@@ -62,23 +62,28 @@ static func item(rec: Dictionary, kit: Dictionary, slot: String) -> Variant:
 	var beast := replaces_head(rec, kit)
 	if (slot == "hair" or slot == "beard" or slot == "implant") and beast:
 		return null
-	# the kit's items by id and slot, made once for the kit (it holds thousands: a walk of the whole list for each
-	# slot of each figure dressed was most of a crowd's dressing time); the same items in the same order as the list
-	if int(kit.get("_item_ix_n", -1)) != (kit["items"] as Array).size():
-		var ix := {}
-		for it0 in kit["items"]:
-			var k0 := str(it0["id"]) + "|" + str(it0["slot"])
-			if not ix.has(k0):
-				ix[k0] = []
-			(ix[k0] as Array).append(it0)
-		kit["_item_ix"] = ix
-		kit["_item_ix_n"] = (kit["items"] as Array).size()
-	for it in ((kit["_item_ix"] as Dictionary).get(str(id) + "|" + slot, []) as Array):
+	for it in items_at(kit, str(id) + "|" + slot):
 		if fits(it, rec, kit):
 			if beast and slot == "head" and not it.get("fits_beast", false):
 				return null
 			return it
 	return null
+
+
+# the kit's items by "id|slot", all of a slot's by "|slot" and those drawn from a file by its path, made once for the kit (it holds
+# thousands: a walk of the whole list for each slot of each figure dressed was most of a crowd's dressing time); the same items in
+# the same order as the list
+static func items_at(kit: Dictionary, k: String) -> Array:
+	if int(kit.get("_item_ix_n", -1)) != (kit["items"] as Array).size():
+		var ix := {}
+		for it0 in kit["items"]:
+			for k0: String in [str(it0["id"]) + "|" + str(it0["slot"]), "|" + str(it0["slot"]), str(it0.get("glb", ""))]:
+				if not ix.has(k0):
+					ix[k0] = []
+				(ix[k0] as Array).append(it0)
+		kit["_item_ix"] = ix
+		kit["_item_ix_n"] = (kit["items"] as Array).size()
+	return (kit["_item_ix"] as Dictionary).get(k, [])
 
 
 # body mods (core/charactermodels/tools/mods.py, kit items in slot "mods"): record.mods lists the ids worn, one of a group at
@@ -87,8 +92,8 @@ static func mods(rec: Dictionary, kit: Dictionary) -> Array:
 	var out := []
 	var seen := {}
 	for id in rec.get("mods", []):
-		for it in kit["items"]:
-			if it["id"] == id and it["slot"] == "mods" and not seen.has(it.get("group")):
+		for it in items_at(kit, str(id) + "|mods"):
+			if not seen.has(it.get("group")):
 				seen[it.get("group")] = true
 				out.append(it)
 	return out
@@ -451,18 +456,17 @@ static func stranger(sd: int, kit: Dictionary, people = null, spread := 0.45, re
 	var md := []
 	var mod_ids: Array = P.get("mods", []) + (PB.get("mods", []) if PB != P else []) + (outfit.get("mods", []) if outfit != null else [])
 	for id in mod_ids:
-		for it in kit["items"]:
-			if it["id"] == id and it["slot"] == "mods":
-				md.append(id)
+		for _it in items_at(kit, str(id) + "|mods"):
+			md.append(id)
 	if md.size():
 		rec["mods"] = md
 	for slot in SLOTS:
 		if outfit != null and slot != "hair" and slot != "beard":
 			var want = outfit.get(slot)
 			var ok := false
-			for it in kit["items"]:
-				if want != null and it["id"] == want and it["slot"] == slot and fits(it, rec, kit):
-					ok = true
+			if want != null:
+				for it in items_at(kit, str(want) + "|" + slot):
+					ok = ok or fits(it, rec, kit)
 			rec["armour"][slot] = want if ok else null
 			continue
 		if slot == "head" or slot == "back" or slot == "implant" or slot == "gloves":
@@ -470,8 +474,8 @@ static func stranger(sd: int, kit: Dictionary, people = null, spread := 0.45, re
 			continue
 		var sex := String(kit["body"]).trim_prefix("mpfb_")
 		var have := []
-		for it in kit["items"]:            # a culture's own clothes go only to its people's strangers
-			if it["slot"] == slot and (it.get("culture") == null or it.get("culture") == P.get("id") or it.get("culture") == PB.get("id")) and (slot != "hair" or it.get("gender") == null or it.get("gender") == sex) and fits(it, rec, kit):
+		for it in items_at(kit, "|" + slot):            # a culture's own clothes go only to its people's strangers
+			if (it.get("culture") == null or it.get("culture") == P.get("id") or it.get("culture") == PB.get("id")) and (slot != "hair" or it.get("gender") == null or it.get("gender") == sex) and fits(it, rec, kit):
 				have.append(it)
 		if slot == "hair" and styles != null:
 			var pref := []
@@ -487,9 +491,9 @@ static func stranger(sd: int, kit: Dictionary, people = null, spread := 0.45, re
 		if outfit != null and outfit.has(slot):
 			var ow = outfit.get(slot)
 			var ok2 := false
-			for it in kit["items"]:
-				if ow != null and it["id"] == ow and it["slot"] == slot and fits(it, rec, kit):
-					ok2 = true
+			if ow != null:
+				for it in items_at(kit, str(ow) + "|" + slot):
+					ok2 = ok2 or fits(it, rec, kit)
 			id = ow if ok2 else null
 		if slot == "hair" or slot == "beard":
 			rec[slot] = id

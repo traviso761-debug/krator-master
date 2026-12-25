@@ -77,7 +77,9 @@ Commit and push at the end of steps 4, 6, 7 and 10 at least. A cloud container c
 - Something to do every 20 to 40 m, each with a verb of its own (push, ring, pour, wear, bow, ride, turn). Reading is not a verb: it comes on top, as what one is told when
   one stops for a thing, and it is somebody who tells it (stories.md).
 - Alt shows what can be done here, Ctrl what holds things and what can be taken, and neither shows anything the key does not then do.
-- A closed door opens from both sides, or says why not. A one-way door is a story and needs a second way out.
+- A closed door opens from both sides, or says why not, on its own leaf: a sign of what it wants, and a word on the key. A one-way door is a story and needs a second way out.
+- What is to be taken stands apart. One mask on a wall of fifty is not found, though the key outlines it: the outline goes round all fifty.
+- The map in the corner shows the storey one stands on, drawn by the building itself (building-a-zone.md, "The map").
 - What must not be entered is made interesting instead: people climbed the undercroft's kerb, so it got steps and a boat.
 - The first room teaches the building's manners (here: bow) and a late one rewards them.
 - A resident gives way when leaned on, turns when greeted, and is on the way to somewhere.
@@ -95,7 +97,8 @@ Commit and push at the end of steps 4, 6, 7 and 10 at least. A cloud container c
 | Materials by key, over the library | `sanctum/sn_mats.gd`, `sanctum/shaders/` |
 | The host: walking, zones shown and hidden, air, figures, prompts, batch shots, cuts | `sanctum.gd` on `xanadu/xa_scene_base.gd` |
 | E, Alt, Ctrl, a page, a caption, a bag, chests | `krator/interact/` (`README.md` there: `KInteract`, `khighlight.gd`, `kreading.gd`), `krator/items/kbag.gd`, `KratorFurnitureCompartments`; joined for one house in `sanctum/sn_touch.gd`. Shapes out of a room's one mesh: `sanctum/sn_things.gd` with `tools/outline_boxes.gd`, `outline_sheet.py` |
-| People | `sn_sim_layer.gd` (the town modules, `KMover`), `sn_folk.gd` (the near crowd), `KratorSimCrowd` where the character pieces are installed |
+| People | `sn_sim_layer.gd` (the town modules, `KMover`; `CAST`, who has a dressed body), `sn_folk.gd` (the robed figures), `KratorSimCrowd` where the character pieces are installed; `tests/sanctum_people_test.gd` |
+| The map in the corner | `sanctum/tools/dump_tris.gd`, `floor_maps.py` (a plan a storey, out of the triangles), `sanctum/sn_map.gd` on the host's `KratorMinimap` |
 | Sound without recordings | `sanctum/sn_audio.gd` |
 | Tests | `krator/walk_audit.gd` (where one can stand), `krator/look_audit.gd` (what one sees and walks into from there, and what is drawn that nobody can see), `tests/sanctum_walk_test.gd` (names, reach, look, lamps, unseen, walk), `tests/sanctum_sim_test.gd`, `tests/sim/town_audit.gd` |
 | The same views after every round | `sanctum/views.json`, `sanctum/tools/views.py`; `beside.py` lays each beside the one that was approved. **And a view from every prompt**: the walk test writes them (`--part=reach --prompts=<folder>`; critique.md, "The views") |
@@ -128,4 +131,8 @@ These still live in the Sanctum's folder because it is their only user. **The se
 - **Every switch has an off** (`KFxSwitch`): a look that cannot be turned off cannot be judged, nor its cost measured.
 - When a room is wrong, change the light first, then the largest surface, then the dressing.
 - A test that finds nothing must have been seen to find something: feed it one fault on purpose. And it says who, when and what, not only how many.
+- **Have on the machine what the player has.** Some assets are in no checkout because each machine builds them (here the dressed characters, `KratorSimCrowd.has_character_pieces()`), and the building runs
+  without them, on something plainer. So there were 65 good views and a green test with stand-ins; and the owner, who has them, walked in and met people who were black, who turned into one another, whose
+  hats were open and whose robes flapped. Ask at the start what the scene loads only if it is there, build it, and take the pictures with it.
+- **Then play the first ten minutes as a stranger does**: from the start, on foot, at the speed one walks, with nothing said beforehand. A picture shows neither a man who becomes another nor a door one does not get through.
 - Say in every report how the pictures were made (GPU or software), what was measured and what was only heard or seen by a machine.

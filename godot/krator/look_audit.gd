@@ -6,6 +6,7 @@ extends RefCounted
 ##   nothing    no face in that direction, and no glass either: a slit, a corner nobody closed. It is told by what stands at its rim
 ##   inside     one stands in a drawn thing: a pier, a cistern, a statue's base that nobody made solid
 ##   through    ... or in a low one, a bench or a desk, up to the waist: stands()
+##   held       and the other way about: one is stopped, and nothing is drawn there. A wall's box straight across its own reveal: held()
 ## and of the light: which lamps shine into a room through its wall: shines()
 ## and of the things themselves: which of them nobody can see at all, from anywhere: unseen()
 ## No picture shows the first (it reads as a slightly odd version of the thing), and a picture shows the second only from where one thought of
@@ -37,6 +38,7 @@ var rays := 0
 var _g := {}                # id -> {tm, gl, f, end, who, two}
 var _ids: Array = []
 var _eyes := PackedVector3Array()
+var _ways := PackedVector3Array()
 var _each := 0
 var _salt := 0
 var _holes := true
@@ -183,6 +185,18 @@ func stands(ids: Array, feet: PackedVector3Array, lo := 0.3, hi := 1.6) -> Array
 	_hi = hi
 	rays += feet.size() * 5
 	return _ask(_down, ids, feet)
+
+
+## WHAT STOPS ONE AND IS NOT DRAWN. feet: where a body on its way was stopped; ways: which way it was going, for each. Something must be drawn within `slack` of
+## its skin there, before it or to a side, at some height between its feet and the top of its head; glass will do. r, tall: the body.
+## {what: held, p and eye (the feet), d (the way it went), who: -1, wide (how far off its skin the nearest drawn thing is, 3 m at the most)}
+func held(ids: Array, feet: PackedVector3Array, ways: PackedVector3Array, slack := 0.3, r := 0.36, tall := 1.74) -> Array:
+	_ways = ways
+	_least = r
+	_lo = r + slack
+	_hi = tall
+	rays += feet.size() * 126
+	return _ask(_felt, ids, feet)
 
 
 ## LIGHT THAT COMES THROUGH A WALL. A lamp without a shadow lights whatever is in its reach, the room next door too, and there a wall stands in a
@@ -498,6 +512,37 @@ func _down(i: int) -> void:
 	_lock.lock()
 	_got[i] = out
 	_lock.unlock()
+
+
+## nine ways over the half circle before it, at fourteen heights: each a little aside of the one below and over the one beside, so that neither a post nor
+## a rail as thick as a thumb stands between them
+func _felt(i: int) -> void:
+	var out: Array = []
+	for e in range(i * CHUNK, mini((i + 1) * CHUNK, _eyes.size())):
+		var best := 3.0 + _least
+		for j in 126:
+			var a := float(j % 9)
+			var h := float(j / 9)
+			var way := _ways[e].rotated(Vector3.UP, deg_to_rad(-90.0 + 20.0 * a + 20.0 * h / 14.0))
+			best = _near(_eyes[e] + Vector3(0, _hi * (h + 0.3 + a / 9.0) / 15.0, 0), way, best)
+			if best < _lo:
+				break
+		if best >= _lo:
+			out.append({"what": "held", "p": _eyes[e], "eye": _eyes[e], "d": _ways[e], "who": -1, "wide": best - _least})
+	_lock.lock()
+	_got[i] = out
+	_lock.unlock()
+
+
+## how far it is to the first drawn thing, glass and all: `far` where there is none nearer
+func _near(from: Vector3, d: Vector3, far: float) -> float:
+	for id: String in _ids:
+		for k: String in ["tm", "gl"]:
+			if _g[id][k] != null:
+				var hit: Dictionary = (_g[id][k] as TriangleMesh).intersect_ray(from, d)
+				if not hit.is_empty():
+					far = minf(far, ((hit["position"] as Vector3) - from).dot(d))
+	return far
 
 
 ## the first face on the way: [how far, in which place, its index], or []

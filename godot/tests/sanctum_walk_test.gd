@@ -2,18 +2,24 @@ extends SceneTree
 ## The Sanctum walked: the whole building is built without its light, its floors are flooded from the gate (krator/walk_audit.gd), and
 ## then a visitor goes the visitor's way with the host's own keys and a real body: gate, petition, threshold after threshold, the Roll,
 ## the Forum, a gold house, the last rites, the Quiet, the roof.
-##   godot --headless --fixed-fps 60 --audio-driver Dummy --path godot --script res://tests/sanctum_walk_test.gd [-- --part=names|things|reach|look|lamps|unseen|walk]
+##   godot --headless --fixed-fps 60 --audio-driver Dummy --path godot --script res://tests/sanctum_walk_test.gd [-- --part=names|things|doors|map|reach|held|look|lamps|unseen|walk]
 ## `--part=reach`: every room, prompt and resident's spot can be walked to; no unguarded drop, no leak, nobody's way through a wall.
 ## `--part=reach --prompts=<folder>`: and writes <folder>/<zone>.json, a batch of pictures: from every [E] prompt, where the body that presses it stands. The
 ## standard views are the ones somebody chose; these are the places the building sends people to (views: sanctum.gd `--shot-batch=`).
 ## `--part=names`: only that every zone draws with materials of its own (tools/key_clash.gd); in the reach part too.
 ## `--part=look`: from wherever one can stand, nobody sees the back of a face or out of the house through a crack (krator/look_audit.gd, a
 ##   million rays a zone). `--in=a,b`: only from these zones; `--rays=0.3`: fewer; `--verbose`: the small finds as well.
+## `--part=held`: whatever stops a visitor can be seen: from wherever one can stand one goes on in eight directions, and where one is stopped
+##   something must be drawn (the same audit; `--in=`, `--verbose` as above).
 ## `--part=lamps`: no lamp lights a room through its wall (the same audit; `--in=`, `--rays=` as above).
 ## `--part=unseen`: what is drawn and can be seen from nowhere one can stand, by part and stuff, and which of it lies IN something: a knob in its own
 ##   wall, a line of gold in the plaster. Fails on light and gilding that is buried so; the rest is to be read (`--in=`, `--verbose` as above).
 ## `--part=things`: what can be used, read, taken or opened (sn_touch.gd): each has a shape to outline, what lies about lies on something, what is
 ##   opened holds what it is said to hold, a hand takes, lays down and leaves things, the residents' stores are looked into and lose nothing.
+## `--part=doors`: every door that wants something is walked up to from either side with nothing on and nothing done: it opens, or there is a prompt at it
+##   that says what it wants. And the mask that is to be taken is one, and stands apart from those on the wall.
+## `--part=map`: the plans in the corner of the screen (sn_map.gd) show the building as it stands: the residents' ways lie on open floor in them and the
+##   doors where their brass is, every zone's first place has a storey and a name, and a click puts one down on that storey's floor.
 ## `--part=walk`: the way itself, its doors and what they ask. `--from=<name>`, `--to=<name>`: only from one named step to another (gate,
 ##   petitions, register, undercroft, throat, roll, forum, house, kept, held, gallery, lastlight, quiet, ring, roof, down).
 const Plan := preload("res://sanctum/sn_plan.gd")
@@ -84,6 +90,8 @@ func _initialize() -> void:
 	t0 = Time.get_ticks_msec()
 	host = (load("res://sanctum.tscn") as PackedScene).instantiate()
 	(host.get("_opt") as Dictionary)["gi"] = false
+	if part == "doors" and not look_in.is_empty():      # (`--in=` here: only these zones are built)
+		(host.get("_opt") as Dictionary)["zones"] = ",".join(look_in)
 	host.set("enable_crowd", false)
 	root.add_child(host)
 
@@ -97,6 +105,16 @@ func _physics_process(_dt: float) -> bool:
 	if frame == 4 and part == "names":
 		_names()
 		_end()
+		return false
+	if part == "doors":
+		if _doors(1.0 / 60.0):
+			_end()
+		return false
+	if part == "map":
+		if frame == 4:
+			_map()
+		if _clicks():
+			_end()
 		return false
 	if frame == 4 and part == "things":
 		_things()      # (it waits for frames of its own, and ends the run)
@@ -113,15 +131,17 @@ func _physics_process(_dt: float) -> bool:
 			_unseen()
 			_end()
 			return false
-		if part not in ["walk", "look", "lamps"]:
+		if part not in ["walk", "look", "lamps", "held"]:
 			_reach()
+		if part == "held" or part == "":
+			_held()
 		if part == "look" or part == "":
 			_look(1.0 if part == "look" else 0.15)      # (on the way through everything a short look, on its own a long one)
 		if part == "lamps" or part == "":
 			_lamps(1.0)      # (with a third of its rays it calls a lamp a leak that is none)
 		if part == "":
 			_things(false)
-		if part in ["reach", "look", "lamps"]:
+		if part in ["reach", "held", "look", "lamps"]:
 			_end()
 		else:
 			_route()
@@ -129,6 +149,239 @@ func _physics_process(_dt: float) -> bool:
 	if _walk(1.0 / 60.0):
 		_end()
 	return false
+
+
+## the doors that want something, one after another and from both sides: [zone, door, side, where one stands (the zone's own axes), which way one looks]
+var gates: Array = []
+var gate_t := -1.0
+var gate_w := 0.0
+var gate_n := 0
+func _doors(dt: float) -> bool:
+	var zones: Dictionary = host.get("zones")
+	if gate_t < 0.0:
+		gate_t = 0.0
+		var space := host.get_world_3d().direct_space_state
+		for id: String in zones:
+			for d: Dictionary in (zones[id].get("doors") as Array):
+				if not (d["when"] as Callable).is_valid():
+					continue
+				for side: float in [1.0, -1.0]:
+					var at: Vector3 = (d["xf"] as Transform3D) * Vector3(0.12, 0.05, side * 1.25)
+					var g := (zones[id] as Node3D).transform * at
+					var q := PhysicsRayQueryParameters3D.create(g + Vector3(0, 1.0, 0), g - Vector3(0, 0.6, 0))
+					if space.intersect_ray(q).is_empty():      # (behind the trunk's doors there is a shaft, and nobody)
+						continue
+					var to := (d["xf"] as Transform3D) * Vector3(0.12, 0.05, 0.0) - at
+					gates.append([id, d, side, at, rad_to_deg(atan2(-to.x, -to.z))])
+		gates.sort_custom(func(x: Array, y: Array) -> bool: return x[2] > y[2] if x[2] != y[2] else str(x[0]) + str(x[1]["name"]) < str(y[0]) + str(y[1]["name"]))      # (first all of them from before, then all from behind: each has time to shut)
+		ok("there are doors that want something (%d places before them)" % gates.size(), gates.size() > (12 if look_in.is_empty() else 0))
+	if gate_n >= gates.size():
+		if zones.has("throat"):      # (with `--in=` it may not be built)
+			_one_mask()
+		return true
+	var q: Array = gates[gate_n]
+	var d: Dictionary = q[1]
+	if gate_t == 0.0:
+		if float(d["open"]) > 0.01 and gate_w < 9.0:      # (it still stands open for the one who was before it)
+			gate_w += dt
+			return false
+		host.call("stand", q[0], q[3], q[4])
+	gate_t += dt
+	if float(d["open"]) < 0.5 and gate_t < 4.0:
+		return false
+	var says: Array = []
+	if float(d["open"]) < 0.5:
+		var cam: Node3D = host.get("cam")
+		cam.global_position = w(q[0], q[3]) + Vector3(0, 1.62, 0)
+		cam.global_transform.basis = (host.get("frames") as Dictionary)[q[0]].basis * Basis(Vector3.UP, deg_to_rad(q[4]))
+		var c := KInteract.ctx(cam.global_position - Vector3(0, 1.62, 0), -cam.global_transform.basis.z, {}, {"host": host})
+		for o: Dictionary in ((host.get("touch") as Node).call("offers", c) as Array):
+			var u: Dictionary = o.get("u", {})
+			if u.is_empty() or str(u.get("door", d["name"])) != str(d["name"]) or ((d["xf"] as Transform3D).affine_inverse() * (u["p"] as Vector3)).length() > 3.4:
+				continue
+			says.append(str(u["prompt"]))
+	ok("%s, %s, from %s: %s" % [q[0], d["name"], "before it" if q[2] > 0.0 else "behind it", "it opens" if float(d["open"]) >= 0.5 else (says[0] if not says.is_empty() else "shut")],
+		float(d["open"]) >= 0.5 or not says.is_empty(), "it stays shut, and nothing says why")
+	gate_n += 1
+	gate_t = 0.0
+	gate_w = 0.0
+	return false
+
+
+# ------------------------------------------------------------------ the map
+var spots: Array = []            # [sheet, where one clicked, where that puts one]
+var spot := {}
+var fell: Array = []
+var stood := 0
+
+## what a sheet shows at a place
+func _shows(chart: Node, s: Dictionary, p: Vector3) -> String:
+	var c: Color = chart.call("ink", s, Vector2(p.x, p.z))
+	if c.a < 0.5:
+		return "nothing"
+	var best := ""
+	var bv := INF
+	for q: Array in [["floor", 88, 80, 64], ["floor", 138, 122, 90], ["floor", 56, 53, 46], ["drop", 27, 34, 41], ["stone", 226, 211, 174], ["water", 46, 100, 112], ["door", 240, 176, 62]]:
+		var v := Vector3(c.r8 - q[1], c.g8 - q[2], c.b8 - q[3]).length()
+		if v < bv:
+			bv = v
+			best = q[0]
+	return best
+
+
+## the zone in one of whose rooms a point is, "" for none
+func _in_room(p: Vector3) -> String:
+	for r: Dictionary in host.get("rooms"):
+		if p.y > float(r["y0"]) - 0.5 and p.y < float(r["y1"]) and Geometry2D.is_point_in_polygon(Vector2(p.x, p.z), r["wp"]):
+			return r["zone"]
+	return ""
+
+
+func _map() -> void:
+	var chart: Node = host.get("chart")
+	var mm: KratorMinimap = chart.get("mm")
+	var sheets: Array = chart.get("sheets")
+	ok("a plan of every storey (%d)" % sheets.size(), sheets.size() >= 14 and (chart.get("pictures") as Dictionary).size() == sheets.size())
+	# who walks, walks on open floor; and three metres beside his way he often would not: the check can tell a plan that lies wrong
+	var ways: PackedVector3Array = (((host.get("sim") as Node).get("plan") as Object).get("walk") as Object).get("pos")
+	var count := func(off: Vector3) -> Array:
+		var bad: Array = []
+		var n := 0
+		for p: Vector3 in ways:
+			if _in_room(p) == "":      # (their own ways behind the walls are on no visitor's plan)
+				continue
+			var s: Dictionary = chart.call("sheet_at", p, _in_room(p))
+			if s.is_empty():
+				bad.append("%s on no sheet" % l(p))
+			elif absf(p.y - float(chart.call("level", Vector2(p.x, p.z), s))) < 1.0:      # (a stair that goes on up through the hall's height is over its plan)
+				n += 1
+				if _shows(chart, s, p + off) not in ["floor", "water", "door"]:
+					bad.append("%s %s: %s" % [s["id"], l(p), _shows(chart, s, p + off)])
+		return [n, bad]
+	var good: Array = count.call(Vector3.ZERO)
+	if verbose:
+		print("\n".join(good[1]))
+	var wrong: Array = count.call(Vector3(3, 0, 0))
+	ok("the residents' ways lie on its open floor (%d places, %d not; three metres beside them %d are not)" % [good[0], (good[1] as Array).size(), (wrong[1] as Array).size()],
+		(good[1] as Array).size() <= int(good[0]) / 50 and (wrong[1] as Array).size() > (good[1] as Array).size() * 3, "draw the plans again (tools/floor_maps.py): " + _list(good[1], 12))
+	var off: Array = []
+	var n := 0
+	for id: String in (host.get("zones") as Dictionary):
+		var z: Node3D = (host.get("zones") as Dictionary)[id]
+		for d: Dictionary in (z.get("doors") as Array):
+			var p := z.transform * (d["xf"] as Transform3D).origin
+			var s: Dictionary = chart.call("sheet_at", p + Vector3(0, 0.1, 0), id)
+			n += 1
+			if s.is_empty() or _shows(chart, s, p) != "door":
+				off.append("%s %s" % [id, d["name"]])
+	ok("its doors are where the doors are (%d)" % n, off.is_empty() and n > 20, _list(off))
+	# every place one can be put down at has its storey, its name, and a room's width round it
+	off = []
+	for id: String in host.get("ORDER"):
+		if not (host.get("zones") as Dictionary).has(id) or not Plan.ZONES.has(id):
+			continue
+		var s: Array = ((host.get("zones") as Dictionary)[id] as Node3D).get_meta("start", [Vector3(0, 0.2, -2), 0.0])
+		host.call("stand", id, s[0], s[1])
+		chart.call("tick")
+		var af := mm.active_frame()
+		print("       %-11s %-10s %-28s %.0f m across, %d names" % [id, (chart.get("sheet") as Dictionary)["id"], chart.get("room"), float(af[1]) - float(af[0]), mm.records.filter(func(r: Dictionary) -> bool: return r["kind"] == "label").size()])
+		if mm.relief_tex == null or not ((chart.get("sheet") as Dictionary)["zones"] as Array).has(id) or str(chart.get("room")) == "" or _shows(chart, chart.get("sheet"), host.call("eye_feet")) not in ["floor", "water"] \
+				or absf(float(af[1]) - float(af[0]) - 64.0) > 1.0:
+			off.append(id)
+	ok("from every zone's first place one sees the storey one is on, and what it is called", off.is_empty(), _list(off))
+	# clicks: on open floor, on a drop, beside the building
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 7
+	var bad: Array = []
+	var asked := 0
+	var none := 0
+	for s: Dictionary in sheets:
+		chart.call("_show", s)
+		var f: Array = s["frame"]
+		var on := 0
+		var over := 0
+		for i in 4000:
+			if on >= 30 and over >= 10:
+				break
+			var at := Vector2(rng.randf_range(f[0], f[1]), rng.randf_range(f[2], f[3]))
+			var what := _shows(chart, s, Vector3(at.x, 0, at.y))
+			if what == "floor" and on < 30:
+				on += 1
+				asked += 1
+				var q: Vector3 = chart.call("floor_at", at)
+				if not q.is_finite():
+					none += 1
+				elif absf(q.y - float(chart.call("level", Vector2(q.x, q.z)))) > 3.2 or Vector2(q.x, q.z).distance_to(at) > 1.05:
+					bad.append("%s %s -> %s" % [s["id"], at, q])
+				elif on % 10 == 0:
+					spots.append([s, at, q])
+			elif what in ["drop", "nothing"] and over < 10:
+				over += 1
+				var q: Vector3 = chart.call("floor_at", at)
+				if q.is_finite() and (what == "nothing" or Vector2(q.x, q.z).distance_to(at) < 0.4):
+					bad.append("%s %s: %s, and one stands at %s" % [s["id"], at, what, q])
+	ok("a click on open floor finds a floor there (%d of %d), and none on a drop or beside the house" % [asked - none, asked], bad.is_empty() and none * 12 < asked, "%d found none; %s" % [none, _list(bad, 8)])
+
+
+## three clicks a storey made for good: one comes down there and stays, the telemetry has that floor, and so has who lets himself down from the air
+func _clicks() -> bool:
+	var chart: Node = host.get("chart")
+	var body: CharacterBody3D = host.get("walker")
+	if spot.is_empty():
+		if spots.is_empty():
+			ok("one stands where one clicked (%d times), and the ground under one is that floor" % stood, fell.is_empty() and stood > 20, _list(fell, 8))
+			return true
+		var q: Array = spots.pop_back()
+		chart.call("_show", q[0])
+		host.set("walk_mode", true)
+		host.call("_map_picked", q[1], true)
+		spot = {"q": q, "n": 0, "up": false}
+		return false
+	spot["n"] += 1
+	if spot["n"] < 30:
+		return false
+	var q: Array = spot["q"]
+	var at: Vector3 = q[2]
+	var under: float = host.call("ground_under", (host.get("cam") as Camera3D).global_position)
+	if not body.is_on_floor() or absf(body.global_position.y - at.y) > 0.4 or absf(under - body.global_position.y) > 0.25:
+		fell.append("%s %s%s: at %.2f on a floor of %.2f, ground %.2f" % [q[0]["id"], q[1], " let down" if spot["up"] else "", body.global_position.y, at.y, under])
+	if not spot["up"]:
+		host.set("walk_mode", false)
+		(host.get("cam") as Camera3D).global_position = at + Vector3(0, 1.9, 0)
+		host.set("walk_mode", true)
+		host.call("_drop_walker")
+		spot["up"] = true
+		spot["n"] = 0
+		return false
+	stood += 1
+	spot = {}
+	return false
+
+
+## the one that is to be taken: one prompt, one shape of its own, a good way from every other mask, near the door that wants it, and gone once it is worn
+func _one_mask() -> void:
+	var z: Node3D = (host.get("zones") as Dictionary)["throat"]
+	var takes: Array = (z.get("uses") as Array).filter(func(u: Dictionary) -> bool: return "mask" in str(u["prompt"]).to_lower() and Things.kind_of(u) == "use")
+	ok("one mask is to be taken in the Throat, and one only", takes.size() == 1, str(takes.size()))
+	if takes.is_empty():
+		return
+	var u: Dictionary = takes[0]
+	var own: AABB = (host.get("touch") as Node).call("box_of", z, u)
+	var near := INF
+	for c: Node in z.get_children():
+		if c is MultiMeshInstance3D and str(c.name).begins_with("P_mask"):
+			var mm := (c as MultiMeshInstance3D).multimesh
+			var xs: Array = c.get_meta("xfs", [])
+			for j in mm.instance_count:
+				var t: Transform3D = (c as Node3D).global_transform * (xs[j] if j < xs.size() else mm.get_instance_transform(j))
+				near = minf(near, t.origin.distance_to(own.get_center()))
+	ok("... it is no part of the wall of masks (the next of them %.1f m off)" % near, near > 2.5 and near < 1e6)
+	var d: Dictionary = (z.get("doors") as Array).filter(func(q: Dictionary) -> bool: return q["name"] == "Robing")[0]
+	var far := (z.transform * (d["xf"] as Transform3D).origin).distance_to(own.get_center() - Vector3(0, 1.4, 0))
+	ok("... it is held out beside the door that wants it (%.1f m)" % far, far < 3.2)
+	ok("... it stands out of the wall behind it (%.2f m across)" % own.size.length(), own.size.length() > 0.5 and own.size.length() < 1.6)
+	(u["act"] as Callable).call({})
+	ok("... and worn, it is offered no more", host.call("has", "mask") and bool((u["until"] as Callable).call()))
 
 
 func _end() -> void:
@@ -414,7 +667,7 @@ func _gaze() -> void:
 const REACH := {"gate": [97.0, 3.0, 12.0], "well": [17.0, 62.0, 192.0], "roof": [270.0, 14.0, 70.0], "shell": [400.0, 400.0, 400.0]}
 
 ## every part stands in or beside its own zone's rooms. (A part put with a frame that was pushed already lands at twice the distance, in the
-## dark outside the walls, and no picture shows that it is missing: the Throat's sixty masks were lost so, and the arcade's lamps.)
+## dark outside the walls, and no picture shows that it is missing: the Throat's masks were lost so, and the arcade's lamps.)
 func _strays() -> void:
 	var by := {}
 	for r: Dictionary in Plan.rooms():
@@ -851,6 +1104,63 @@ func _by_room() -> Dictionary:
 	return by
 
 
+## whatever stops one can be seen. The body is let go on from every place at the edge of the floor: from half a hand over the step it can climb
+func _held() -> void:
+	var t := Time.get_ticks_msec()
+	var L := _all_drawn()
+	var zones: Dictionary = host.get("zones")
+	var space := host.get_world_3d().direct_space_state
+	var body := CylinderShape3D.new()
+	body.radius = 0.34
+	body.height = 1.28
+	var q := PhysicsShapeQueryParameters3D.new()
+	q.shape = body
+	q.exclude = [(host.get("walker") as CollisionObject3D).get_rid()]
+	var asked := 0
+	var bad: Array = []
+	var by := _by_room()
+	for at: String in by:
+		var zn: String = by[at][0]
+		if not zones.has(zn) or not look_in.is_empty() and not look_in.has(zn):
+			continue
+		var feet := PackedVector3Array()
+		var ways := PackedVector3Array()
+		for p: Vector3 in (by[at][1] as PackedVector3Array):
+			q.transform = Transform3D(Basis.IDENTITY, p + Vector3(0, 1.10, 0))
+			for k in 8:
+				var d := Vector3(cos(TAU * k / 8.0), 0, sin(TAU * k / 8.0))
+				q.motion = d * 0.6
+				var far := space.cast_motion(q)
+				if far[1] < 1.0 and far[0] > 0.0:
+					feet.append(p + d * 0.6 * far[0])
+					ways.append(d)
+		asked += feet.size()
+		var ids: Array = [zn] + ((zones[zn].get("spec") as Dictionary).get("sees", []) as Array) + (["skin"] if zn in OUT else [])
+		var by_body := {}      # (one body, one line: how often, and where first)
+		for g: Dictionary in L.held(ids, feet, ways, 0.45):
+			var ray := PhysicsRayQueryParameters3D.create((g["p"] as Vector3) + Vector3(0, 1.1, 0), (g["p"] as Vector3) + Vector3(0, 1.1, 0) + (g["d"] as Vector3) * 0.9, 0xFFFFFFFF, q.exclude)
+			var hit := space.intersect_ray(ray)
+			var who := "?" if hit.is_empty() else "%s %s" % [(hit["collider"] as Node).name, hit["shape"]]
+			var cell := "%s %s" % [who, str(((g["p"] as Vector3) / 4.0).round()) if hit.is_empty() else ""]
+			if not by_body.has(cell):
+				by_body[cell] = [0, g["p"], g["d"], who, 0.0]
+			by_body[cell][0] += 1
+			if float(g["wide"]) > float(by_body[cell][4]):
+				by_body[cell] = [by_body[cell][0], g["p"], g["d"], who, g["wide"]]
+		var inv: Transform3D = ((host.get("frames") as Dictionary)[zn] as Transform3D).affine_inverse()
+		for c: String in by_body:
+			var o: Array = by_body[c]
+			var d3: Vector3 = inv.basis * (o[2] as Vector3)
+			var line := "%s: stopped %.1f m before anything one sees, at %s going (%.1f, %.1f), %d times, by %s" % [at, o[4], l(o[1]), d3.x, d3.z, o[0], o[3]]
+			if int(o[0]) >= 3:
+				bad.append([o[4], line])
+			elif verbose:
+				print("       small, ", line)
+	bad.sort_custom(func(x: Array, y: Array) -> bool: return float(x[0]) > float(y[0]))
+	print("  stopped %d times, %.1f million rays, in %.1f s" % [asked, L.rays / 1e6, (Time.get_ticks_msec() - t) / 1000.0])
+	ok("whatever stops a visitor can be seen", bad.is_empty() and asked > 0, _list(bad.map(func(x: Array) -> String: return x[1]), 200))
+
+
 ## no lamp lights a room through its wall. Most lamps here throw no shadow, for the sake of the frame: they light what is in their reach, whatever stands
 ## between, and the servants' passage had one amber wall by the light of the room beside it. A lamp none of whose light can come to a room by itself
 ## gets a shadow, or a shorter reach
@@ -1206,7 +1516,7 @@ func _route() -> void:
 		["ok", "the Closed Eye stays shut to a face that looks at it", func() -> bool: return float(door.call("throat", "eye_door")["open"]) < 0.02],
 		["use", "throat", "Lower the eyes", 0], ["until", "... and opens to a bowed one", func() -> bool: return float(door.call("throat", "eye_door")["open"]) > 0.6, 8.0],
 		["go", "throat", past.call(0, 20.0)],
-		["go", "throat", past.call(1, 6.0)], ["use", "throat", "Take a mask", 0], ["ok", "one has a mask on", has.call("mask")],
+		["go", "throat", past.call(1, 6.0)], ["use", "throat", "Put on the mask", 0], ["ok", "one has a mask on", has.call("mask")],
 		["go", "throat", past.call(1, 47.0)],
 		["go", "throat", past.call(2, 9.0)], ["until", "the Visor reads one", has.call("read"), 9.0], ["go", "throat", past.call(2, 23.0)], ["use", "throat", "Look at the mask", 0],
 		["use", "throat", "Call the trunk car", 0], ["until", "the trunk car comes up in the Roll", func() -> bool: return str(host.get("active")) == "roll" and not (host.get("_ride") as Dictionary).has("t"), 8.0],

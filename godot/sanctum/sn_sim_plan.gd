@@ -495,8 +495,8 @@ func _near_side() -> void:
 				link(last, kk)
 				last = kk
 				if (j * 7 + c * 3 + (1 if s > 0 else 0)) % 5 != 0:
-					desks.append({"at": R.call(x, zd - 0.80), "yaw": yaw_of("register", 0.06 * ((desks.size() * 5) % 7 - 3)), "node": id(kk), "row": j})
-					seat("sn_desk_stool", R.call(x, zd - 0.80), yaw_of("register", 0.06 * (((desks.size() - 1) * 5) % 7 - 3)), Vector3(0.44, 0.46, 0.40), "reg.desks", 0.45, kk)
+					desks.append({"at": R.call(x, zd - 0.90), "yaw": yaw_of("register", 0.06 * ((desks.size() * 5) % 7 - 3)), "node": id(kk), "row": j})
+					seat("sn_desk_stool", R.call(x, zd - 0.90), yaw_of("register", 0.06 * (((desks.size() - 1) * 5) % 7 - 3)), Vector3(0.44, 0.46, 0.40), "reg.desks", 0.45, kk)
 			spot(dsk, R.call(s * 2.55, zd - 0.9), yaw_of("register", s * PI * 0.5), row)
 	holds(dsk, "desk_tray", 43)
 	node("reg.end", R.call(0.0, -33.8))

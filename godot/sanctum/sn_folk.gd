@@ -5,7 +5,9 @@ extends Node3D
 ## one speaks to him. WHERE he is comes from the sim's `citizen_pos`, which is KMover's word: nothing here moves anybody, it only
 ## turns him, seats him on the seat he holds, and eases one pose into the next.
 ##
-## Residents the shared pool of dressed bodies has taken (KratorSimCrowd, where the character pieces are on disk) are left out.
+## Those who have a dressed body of their own (KratorSimCrowd, where the character pieces are on disk; who: sn_sim_layer.gd CAST) are
+## drawn by it, always and by nothing else; what a figure does here they do there: `_pose` is worked out for them too, and what they
+## carry, their being solid and being spoken to is this script's for all alike.
 ## The nearest standing few are solid: `BODIES` cylinders are moved to them.
 
 const Person := preload("res://sanctum/sn_person.gd")
@@ -15,6 +17,8 @@ const CUTS := 3
 const NEAR_M := 17.0
 const SHADE_M := 45.0                  # whose shadow is drawn: one slimmer, simple shape for near and far alike (a fine figure in every
                                        # lamp's shadow map is dear, and its own pleats would speckle it)
+const SHADE_IN_M := 13.0               # a dressed body throws its own shadow, as far off as this under a roof (each lamp near it draws its
+const SHADE_OUT_M := 28.0              # shadows anew for as long as it breathes) and this under the sky. Never a robe's: it would lie in it
 const SLIM := Vector3(0.90, 0.985, 0.90)
 const REACH := AABB(Vector3(-0.85, -0.15, -0.85), Vector3(1.7, 2.35, 1.7))      # nobody's shadow has more to it than this, however he bows
 const FAR_M := 170.0
@@ -48,6 +52,7 @@ func setup(p_sim: Node3D, p_host: Node3D, p_mats: Object, layers: int) -> void:
 	mats = p_mats
 	_layers = layers
 	name = "Residents"
+	sim.set("host_draws", true)
 	var most := {}
 	for c: Dictionary in sim.get("citizens"):
 		var k := "%s_%d" % [c["look"], int(c["i"]) % CUTS]
@@ -290,19 +295,23 @@ func _pack_of(c: Dictionary) -> int:
 	return int(float(sim.call("_h", int(c["i"]), 512)) * PACKS) % PACKS
 
 
-## what he has in his arms for somebody else: an usher his tray, a runner his papers on one, a porter a sack
-func _draw_load(c: Dictionary, s: Dictionary, b: Basis) -> void:
+## what he has in his arms for somebody else: an usher his tray, a runner his papers on one, a porter a sack. Returns where a dressed body's wrists
+## go to hold it ({}: nothing): to the tray's short sides from behind and under, or under the sack
+func _draw_load(c: Dictionary, s: Dictionary, b: Basis) -> Dictionary:
 	var kind := -1
 	if str(c["role"]) == "usher":
 		kind = 4 if bool(c.get("tray", false)) else -1
 	elif str(c["act"]) == "DELIVER":
 		kind = 4 if str((c["job"] as Dictionary).get("g", "")) in ["paper", "files"] else 3
 	if kind < 0 or absf(float(s["pose"])) > 0.3 or _pack_n[kind] >= (_packs[kind] as MultiMesh).instance_count:
-		return
+		return {}
 	var at: Vector3 = s["at"]
 	var up := Vector3(0.0, 1.045 if kind == 4 else 0.93, 0.315) + Vector3(0, 0.012, 0) * absf(sin(float(s["stride"]) * 0.5)) * float(s["walk"])
-	(_packs[kind] as MultiMesh).set_instance_transform(_pack_n[kind], Transform3D(b.orthonormalized(), at + b * up))
+	var xf := Transform3D(b.orthonormalized(), at + b * up)
+	(_packs[kind] as MultiMesh).set_instance_transform(_pack_n[kind], xf)
 	_pack_n[kind] += 1
+	var wrist := Vector3(0.235, -0.035, -0.085) if kind == 4 else Vector3(0.150, -0.030, -0.060)
+	return {"L": xf * wrist, "R": xf * (wrist * Vector3(-1, 1, 1))}      # (a figure looks along +z: its left is +x)
 
 
 ## the bundle by his right side, or in his right hand while he goes; out of doors only: at the hall's door it is taken off him for a check
@@ -341,7 +350,7 @@ func draw(dt: float, eye: Vector3, shows: Callable) -> void:
 	for k: String in _mm:
 		_n[k] = 0
 	_pack_n.fill(0)
-	var pool: Dictionary = sim.call("in_pool")
+	sim.call("clear_bodies")
 	var side: String = sim.get("side_seen")
 	var still: bool = sim.call("is_still")
 	var clock: float = sim.get("clock_min")
@@ -354,20 +363,40 @@ func draw(dt: float, eye: Vector3, shows: Callable) -> void:
 			continue
 		var at0: Vector3 = c["mv_at"]
 		var d := at0.distance_to(eye)
-		if d > FAR_M or pool.has(c["id"]):
+		if d > FAR_M:
 			_st.erase(c["id"])
 			continue
 		var s: Dictionary = _st.get(c["id"], {})
+		var body: Dictionary = sim.call("body_of", c)
 		if s.is_empty() or (d < 45.0 or (_frame + int(c["i"])) % 3 == 0):
 			var cp: Dictionary = sim.call("citizen_pos", c)
 			if s.is_empty():
 				s = _state(c, cp, seats)
 				_st[c["id"]] = s
 				s["t"] = _frame
-			_pose(c, cp, s, dt * float(maxi(1, _frame - int(s["t"]))), still, clock, seats)
+				c.erase("is_at")
+			var since := dt * float(maxi(1, _frame - int(s["t"])))
+			_pose(c, cp, s, since, still, clock, seats)
 			s["t"] = _frame
 			s["on"] = bool(shows.call(s["at"]))
+			if bool(s["on"]) and not body.is_empty():
+				sim.call("embody", c, since, s, cp)
 		if not bool(s["on"]):
+			continue
+		if not body.is_empty():
+			drawn += 1
+			sim.call("keep_body", c)
+			if not s.has("sky") or (_frame + int(c["i"])) % 90 == 0:
+				s["sky"] = bool(host.call("under_sky", s["at"]))
+			body["shadow_m"] = SHADE_OUT_M if bool(s["sky"]) else SHADE_IN_M
+			var held := {}
+			if d < PACK_M:
+				var turned := Basis(Vector3.UP, float(s["yaw"]))
+				_draw_pack(c, s, turned)
+				held = _draw_load(c, s, turned)
+			_hands(body, held)
+			if d < 6.0:
+				near.append([d, s["at"], float(s["pose"]), c["id"]])
 			continue
 		var key := "%s_%d_%d" % [c["look"], int(c["i"]) % CUTS, 1 if d < NEAR_M else 0]
 		var j: int = _n[key]
@@ -397,6 +426,16 @@ func draw(dt: float, eye: Vector3, shows: Callable) -> void:
 			(_idle[q[3]] as Array).append(q[0])
 			_shades.erase(id)
 	_solids(near, eye, dt)
+	sim.call("step_bodies", eye, dt)
+
+
+## a dressed body's hands on what it carries ({}: on nothing). It holds the near pose for as long as it does
+func _hands(body: Dictionary, held: Dictionary) -> void:
+	var fig: Object = body.get("fig")
+	if fig == null or (held.is_empty() and (fig.get("hands_on") as Dictionary).is_empty()):
+		return
+	fig.set("hands_on", held)
+	body["near_pose"] = not held.is_empty()
 
 
 func _pose(c: Dictionary, cp: Dictionary, s: Dictionary, dt: float, still: bool, clock: float, seats: RefCounted) -> void:

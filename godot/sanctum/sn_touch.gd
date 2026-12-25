@@ -438,7 +438,7 @@ func _things(_c: Dictionary) -> Array:
 	return out
 
 
-## whoever is near enough to be spoken to in a step or two: the same robe, posed as it is posed
+## whoever is near enough to be spoken to in a step or two: the same robe, posed as it is posed, or the dressed body itself
 func _people(c: Dictionary) -> Array:
 	var out: Array = []
 	var folk: Node = host.get("folk")
@@ -450,9 +450,16 @@ func _people(c: Dictionary) -> Array:
 		var at: Vector3 = s["at"]
 		if not bool(s.get("on", false)) or at.distance_to(c["viewer"]) > TALK_M:
 			continue
-		var cit: Dictionary = (host.get("sim") as Node).call("_cit", id)
-		out.append({"id": "folk/" + id, "kind": "talk", "at": at + Vector3(0, 1.2, 0), "name": str(((host.get("sim") as Node).call("describe", cit) as Array)[0]), "far": TALK_M + 2.0,
-			"make": _figure.bind(cit), "pose": _pose.bind(id)})
+		var sim: Node = host.get("sim")
+		var cit: Dictionary = sim.call("_cit", id)
+		var r := {"id": "folk/" + id, "kind": "talk", "at": at + Vector3(0, 1.2, 0), "name": str((sim.call("describe", cit) as Array)[0]), "far": TALK_M + 2.0}
+		var fig: Variant = (sim.call("body_of", cit) as Dictionary).get("fig")
+		if fig is Node3D:
+			r["shapes"] = [fig]
+		else:
+			r["make"] = _figure.bind(cit)
+			r["pose"] = _pose.bind(id)
+		out.append(r)
 	return out
 
 

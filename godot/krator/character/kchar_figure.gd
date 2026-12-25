@@ -650,6 +650,20 @@ static func _pick(arr, keep: PackedInt32Array, nv: int):
 
 var _bone_ix := {}                         # bone name -> its index in this figure's skeleton (_live_meshes)
 
+## the light layers everything it wears and holds is drawn on: 1, as ever, unless a host's lamps reach only some of them (the Sanctum lights each
+## of its rooms by itself: on layer 1 a dressed figure stood black in a lit hall, the owner, 2026-12-25). What it puts on later has them too
+var render_layers := 1:
+	set(v):
+		render_layers = v
+		_lay(self)
+
+
+func _lay(n: Node) -> void:
+	if n is GeometryInstance3D:
+		(n as GeometryInstance3D).layers = render_layers
+	for c in n.get_children():
+		_lay(c)
+
 
 func _live_meshes(part: Dictionary) -> Array:
 	var built := _build("%s/pieces/%s.glb" % [dir, part["key"]], crowd_lite)
@@ -661,6 +675,7 @@ func _live_meshes(part: Dictionary) -> Array:
 			var mi := MeshInstance3D.new()
 			mi.name = id.replace("|", "__").replace("/", "_")
 			mi.mesh = b["mesh"]
+			mi.layers = render_layers
 			# a kilt or skirt (kchar_skirt.gd): its rest shape repaired; simulated in _skirts_step
 			# (not a `loose` piece: those take the hull in kc_push; not one with cloth joints: those are chains)
 			if skirt_sim and String(part.get("slot", "")) == "legs" and not _is_loose(part) and _cloth_of(part).is_empty():
@@ -1328,6 +1343,8 @@ func hold(want: Dictionary) -> void:
 					gmi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 					gmi.visibility_range_end = 58.0
 					gmi.visibility_range_end_margin = 6.0
+			if render_layers != 1 and m != null:
+				_lay(m)
 			if is_sheath:
 				var hip_holder := _hip_sheath_holder(side)
 				hip_holder.add_child(m)
@@ -3697,8 +3714,8 @@ func _cloth_of(part: Dictionary) -> Dictionary:
 	if _cloth.has(part["key"]):
 		return _cloth[part["key"]]
 	var it = null
-	for x in kit["items"]:
-		if "pieces/%s.glb" % part["key"] == x["glb"] and x.has("cloth"):
+	for x in KChar.items_at(kit, "pieces/%s.glb" % part["key"]):
+		if x.has("cloth"):
 			it = x
 	if it == null:
 		return {}
@@ -4600,10 +4617,9 @@ func _item_of(part: Dictionary) -> Dictionary:
 	var g_key := "pieces/%s.glb" % part["key"]
 	if _item_by_glb.has(g_key):
 		return _item_by_glb[g_key]
-	for x in kit["items"]:
-		if g_key == x["glb"]:
-			_item_by_glb[g_key] = x
-			return x
+	for x in KChar.items_at(kit, g_key):
+		_item_by_glb[g_key] = x
+		return x
 	return {}
 
 
@@ -6668,6 +6684,8 @@ func _mouth_bag() -> void:
 		if k == 1:
 			_teeth_lo = mi
 			_teeth_lip = lip
+	if render_layers != 1:
+		_lay(fr)
 
 
 # ---- the teeth, the gums and the tongue (the twin of mouthParts in 50-figure.js), in the lips' frame (x left, y up, z
@@ -6880,8 +6898,29 @@ func _skirt_caps() -> Array:
 	return caps
 
 
+## both thighs up (sitting, or knelt back on the heels): the ring cannot hang from the hips and lie on two raised thighs at once, and never
+## comes to rest: the hem of a clerk at a desk leapt half a metre a frame (the owner, 2026-12-25; tests/character/seated_skirt_test.gd). A
+## skirt somebody sits in is not simulated: it wears the still mesh, which rides the thighs
+const SEATED_UP := 0.62            # the cosine of 52 degrees from hanging: past it with BOTH thighs one sits, and not again until 44
+const SEATED_DOWN := 0.72
+var _seated := false
+
+
+func _sits() -> bool:
+	var most := -1.0                 # the thigh that hangs the straighter
+	for side: String in ["Left", "Right"]:
+		var a := skeleton.find_bone(side + "UpLeg")
+		var b := skeleton.find_bone(side + "Leg")
+		if a < 0 or b < 0:
+			return false
+		var way := skeleton.get_bone_global_pose(b).origin - skeleton.get_bone_global_pose(a).origin
+		most = maxf(most, -way.normalized().y)
+	_seated = most < (SEATED_DOWN if _seated else SEATED_UP)
+	return _seated
+
+
 func _skirts_step(dt: float) -> void:
-	if not skirt_sim or not cloth:
+	if not skirt_sim or not cloth or _sits():
 		_skirts_off()
 		return
 	if not _skirts_set:

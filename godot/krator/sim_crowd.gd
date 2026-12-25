@@ -73,6 +73,7 @@ var _far_poses := {}                        # "body|clip|phase" -> {holder, sk, 
 ## props.json record names (the left by default) while it is set, and gives the figure back its own hold when it is cleared
 ## (the goods a carrier walks with: Esper's bag, es_sim_layer.gd)
 var carry_props: bool = false
+var light_layers: int = 1                  # the light layers the figures are drawn on (KCharFigure.render_layers), set before they are spawned: a host whose lamps reach only some gives them its own
 var near_ik_max: int = -1                  # external pool: the most figures a frame given the near pose (hands on their props, the garments' caps: 0.15 ms each); -1 = every figure within 18 m, as before
 var _far_spent_us: int = 0
 var _far_frame: int = 0
@@ -305,7 +306,7 @@ func step_external_pool(dt: float, cam_pos: Vector3, bound_slots: Dictionary) ->
 		if actor.rotation.y != yaw_now:
 			actor.rotation.y = yaw_now
 		if fig is KCharFigure or fig.has_method("set_shadow_casting"):
-			fig.set_shadow_casting(cam_dist <= 28.0)
+			fig.set_shadow_casting(cam_dist <= float(e.get("shadow_m", 28.0)))      # (an entry's own "shadow_m": 0 where the host casts its shadow for it)
 		if moved_far:
 			actor.force_update_transform()
 			var hb_n := actor.get_node_or_null("TalkHitbox") as Node3D
@@ -366,7 +367,7 @@ func step_external_pool(dt: float, cam_pos: Vector3, bound_slots: Dictionary) ->
 		elif in_front and cam_dist < 18.0:
 			fig.cloth = false
 			ik_left -= 1
-			fig.step_crowd_lod(clamped_dt * float(e["cadence_jitter"]), ik_left >= 0)
+			fig.step_crowd_lod(clamped_dt * float(e["cadence_jitter"]), ik_left >= 0 or bool(e.get("near_pose", false)))      # (an entry's own "near_pose": the host has laid its hands on something)
 		elif in_front and cam_dist < 38.0:
 			fig.cloth = false
 			fig.step_crowd_lod(clamped_dt * float(e["cadence_jitter"]), false)
@@ -1535,6 +1536,8 @@ func _instantiate_npc(spec: Dictionary) -> Dictionary:
 		fig.set_process(false)
 	else:
 		var kfig := create_cached_figure(body_id)
+		if light_layers != 1:
+			kfig.render_layers = light_layers
 		holder.add_child(kfig)
 		kfig.set_process(false)
 		# a spec with an age under grown (KChar.ADULT) is a child of its people (KChar.child, CHILDREN.md); its tier is ignored

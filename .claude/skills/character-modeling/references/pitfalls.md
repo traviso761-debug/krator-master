@@ -1095,3 +1095,25 @@ repeated. Each block goes at the end of the section with the same number.
 - **Blender's glTF import of a skinned GLB under a scaled armature double-scales the mesh** (the raptor came back 2.3 times too long); Godot follows the spec and is right. Frame a Blender preview by the bounding box and never measure sizes there.
 - **Blender's Python has no PIL**: dump JSON inside Blender, plot or compose in system Python run with `-I`.
 - **PowerShell reports exit 9 or 255 when Blender (or `commit.py`) writes to stderr** though the job succeeded: read the job's own last line (`CARE DONE`, the commit hash), not `$?`.
+
+## Sweep 2026-12-25 additions (the Sanctum's people, seen from a metre away by the owner)
+
+- **A straw hat with a slice missing** (every kasa, pandan hat and sun-hat: 20 pieces in five cultures) → a grid whose columns go once round
+  (`np.linspace(0, 2π, n, endpoint=False)`) went into `solidify_plate_grid`, which gave it an edge at each end, a column apart. It closes such a
+  grid now (`is_ring_grid`; `ring=` says it outright), joined and with one set of normals (`Part.col_weld`). Grids that repeat their first column are
+  not recognised: leave the repeat out. Build a conical hat with `pf.cone_hat_grid(bowl, y0, z_rim, r_hat)`: its tip stands as low as the whole cone
+  clears the cowl. A tip a finger over the skull's zenith let the round cowl through the straight cone beside it. **Look at a hat from eight sides,
+  above and below**, before calling it done.
+- **A fix to the garment code reaches nobody until the pieces are baked where they are used** (`data/characters/pieces/` is not in Git) →
+  `python godot/tools/godot_native_garments/rebake.py --rings` bakes only the pieces the fix concerns, in a minute, and writes no manifest. Give the
+  next such fix a way to be found there (a mark on the part) instead of a list of names, and say in the hand-off that it has to be run.
+- **The skirt of a seated figure leaps half a metre a frame** → a ring of chains cannot hang from the hips and lie on two raised thighs at once.
+  `KCharFigure._sits()` (both thighs past 52°) puts the still mesh in its place, which rides the thighs; `tests/character/seated_skirt_test.gd`
+  measures it (0 mm against leaps of 530). Any new cloth on a body needs the same question: what does it do when the wearer sits?
+- **Dressed people black in a lit room** → figures are drawn on light layer 1, and a host that lights each room by its own layers
+  (`light_cull_mask`) reaches none of them. `KCharFigure.render_layers`, and `KratorSimCrowd.light_layers` before the crowd is spawned.
+- **People in view change places and faces** → the host dealt its few bodies out to whoever was nearest twice a second. A body belongs to one
+  resident for good; who has none is drawn the cheap way, always (`sanctum/sn_sim_layer.gd`, CAST; `tests/sanctum_people_test.gd` counts changes).
+- **A clerk writes beside the stool** → the `write` clip was recorded 0.18 m beside its own origin, and a woman's hips lie lower and nearer than
+  the man's the seat table was measured on: `KSeats.ASIDE`, `KSeats.BODY` and the size passed to `frame`, `rise` and `stand_spot`. A clip new to the seats is looked at
+  on both bodies, from the side.

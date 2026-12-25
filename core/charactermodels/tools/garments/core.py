@@ -1989,6 +1989,9 @@ def assemble_garment(gid, label, slot, culture, parts, covers_hair=False, covers
         part_P = np.zeros((R_cnt, cols_uv, 3), dtype=np.float32)
         part_UV = np.zeros((R_cnt, cols_uv, 2), dtype=np.float32)
         part_VI = np.zeros((R_cnt, cols_uv), dtype=np.int32)
+        # columns that lie on another column of the same grid (the join of a ring made of a plate's two faces,
+        # plate_forge.solidify_plate_grid) are that column to the normals: no crease down the join
+        weld = getattr(p, 'col_weld', None) or {}
 
         for i in range(R_cnt):
             v_coord = v_top + pad + (v_bot - v_top - 2 * pad) * (i / max(R_cnt - 1, 1))
@@ -1996,7 +1999,7 @@ def assemble_garment(gid, label, slot, culture, parts, covers_hair=False, covers
                 jc = j % C_cnt
                 part_P[i, j] = P_gl[i, jc]
                 part_UV[i, j] = (j / max(cols_uv - 1, 1), v_coord)
-                part_VI[i, j] = vi_offset + i * C_cnt + jc
+                part_VI[i, j] = vi_offset + i * C_cnt + weld.get(jc, jc)
 
         part_tris = []
         for i in range(R_cnt - 1):

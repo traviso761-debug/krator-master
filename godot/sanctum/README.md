@@ -29,6 +29,7 @@ Walk with WASD, Shift to hurry, Space to jump; F to fly and back, H to hide the 
 | **Ctrl**, held (RB) | outlines only what holds things and what can be taken |
 | **I** (up) | what one carries, in the party yard's inventory; an open drawer stands beside it. A double click moves a thing across, or reads a letter; what is dragged off the page is put down on the floor |
 | **Esc** (Back) | shuts what is open |
+| **M** | the map: a plan of the storey one stands on, with the rooms' names and the lifts. A click goes there, Shift and a click walks there |
 
 The visitor is somebody: a high official of the Ministry of Offices, thirty-one years in service, let in once by a special dispensation (in the bag, with a
 petition of their own). Whatever is looked at or read is told as that person sees it. The keys are the host map's (`krator/interact/kinput.gd`) and every one is
@@ -61,11 +62,13 @@ game's character pieces where `data/characters/pieces/` is installed, and plain 
 | `sn_z_<zone>.gd`, `sn_forum.gd` | the rooms themselves; the Forum's shops, water clock, lantern and green line |
 | `sn_sim_plan.gd`, `sn_sim_layer.gd` | the residents' plan, and their sim on the shared town modules |
 | `sn_touch.gd` | the interface: what E does, Alt and Ctrl, the bag, chests and drawers, joined out of the shared pieces in `krator/interact` and `krator/items` |
-| `sn_lore.gd` | the 123 notes, and the 145 places they stand in: what is looked at and read, where it is, and what the visitor makes of it. Its head says who that is and how they speak |
+| `sn_lore.gd` | the 124 notes, and the 147 places they stand in: what is looked at and read, where it is, and what the visitor makes of it. Its head says who that is and how they speak |
 | `sn_goods.gd`, `sn_goods_text.gd` | what can be taken and what holds it: 46 things, 17 chests with 23 drawers, lids and doors, 22 things that lie about |
 | `sn_things.gd`, `things.json` | the shape of each thing for its outline: triangles cut out of the room's own mesh, inside boxes worked out beforehand by `tools/outline_boxes.gd` (run it again for a zone whose things have moved: `--of=<zones>`); `tools/outline_sheet.py` draws them all on contact sheets |
+| `sn_map.gd`, `maps/` | the map in the corner of the screen: which plan belongs to the storey one is on (fourteen, and the Throat's stair has five of them), its names, and the floor under a click |
+| `tools/floor_maps.py` | draws those plans out of the building's own triangles (`PLAN.md` 5). Run it again after a wall has moved: `--part=map` says when |
 | `sn_walker.gd` | the visitor's body: a round foot and a straight side, because a capsule can be wedged at any upright edge |
-| `sn_folk.gd`, `sn_person.gd`, `sn_servant.gd` | who one sees: the crowd near by, the robed figure, the steward |
+| `sn_folk.gd`, `sn_person.gd`, `sn_servant.gd` | who one sees: the robed figures, the one they are, the steward. The dressed bodies are the game's own crowd (`KratorSimCrowd`), given out in `sn_sim_layer.gd` |
 | `sn_audio.gd` | thirty sounds made at start-up; no recordings. `--fx-off=sn_sound` turns them off |
 | `tools/audit_plan.py` | the plan's arithmetic |
 | `docs/`, `tools/dump_plan.gd`, `tools/draw_plan.py` | the drawings: the route and the levels, then a section over a plan for each zone (`PLAN.md` 5) |
@@ -100,6 +103,10 @@ People are drawn only where `KMover` (`krator/kmover.gd`) puts them; the sim wis
 shared ones (`krator/sim/town/`), the walk graph is `KTownWalk`, money is `KMoney`, trade `KTrade`, names `KSimNames`. A house keeps a
 timetable, eats from drawn stores, and stops twice a day for five minutes. The visitor can greet, trade and be bowed to.
 
+Where the character pieces are installed, 227 of the 467 have a dressed body, and always the same one (`CAST` in `sn_sim_layer.gd` says how many of each trade). The rest are
+the robed figures, and stay so. Nobody is ever given another's body: that was tried first, by who stood nearest, and people changed their faces in plain view. A body may serve
+one resident of the near side and one of the far side, who are never seen together, so 180 are enough. They are all dressed before the first frame.
+
 ## Tests
 
 ```
@@ -112,6 +119,9 @@ $L --script res://tests/sanctum_walk_test.gd -- --part=unseen     # what is draw
 $L --script res://tests/sanctum_walk_test.gd -- --part=walk       # a visitor walks the whole way with real keys: two and a half
 $L --script res://tests/sanctum_walk_test.gd -- --part=walk --from=roll --to=forum
 $L --script res://tests/sanctum_walk_test.gd -- --part=things     # has everything a shape and words, does each drawer hold what it says, does what lies about lie; presses E, I, Alt, Ctrl and Esc: forty seconds
+$L --script res://tests/sanctum_walk_test.gd -- --part=doors      # goes up to every door that wants something, from both sides, and asks what it says; finds the one mask that is to be taken: half a minute
+$L --script res://tests/sanctum_walk_test.gd -- --part=map        # are the plans true: do the residents' ways lie on their floors, the doors on their brass, does a click put one down where it should: forty seconds
+$L --script res://tests/sanctum_people_test.gd -- --side=near     # and =far: the dressed bodies themselves, lit, seated, never swapped, hands on what they carry. Only where the character pieces are: forty seconds
 $L --script res://tests/walker_corner_test.gd                     # is a visitor ever held at a corner? ten seconds
 $L --script res://tests/sanctum_sim_test.gd                       # the residents: half a minute
 $L --script res://tests/sim/town_audit.gd -- --town=sanctum --days=2 --no-crowd --zones=none
@@ -135,6 +145,6 @@ sight has been made; then `wait` frames at full size, for the fog and the edges.
 
 - Every picture so far is software-rendered (Mesa's llvmpipe). Frame time has not been measured on a GPU.
 - The sounds have been measured, never heard by a person.
-- The mix of robed figures with the game's dressed characters has been tested with stand-ins only.
+- Dressed people and robed figures stand in one queue. Close by one sees which is which.
 - The light does not follow the clock: each zone keeps the hour it was made for, 08:40 at the gate to noon on the roof, while the residents' day runs on (`NOTES.md` 3).
 - One house of thirty, one bay of six and one gallery stand for the rest. The doors to the others say so.

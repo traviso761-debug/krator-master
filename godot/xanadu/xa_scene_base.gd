@@ -195,6 +195,12 @@ func _clear_world_children() -> void:
 		town_root.add_child(static_body)
 
 
+## the floor under a point: here the ground's height. A building of several storeys answers with the floor one would come down on, and NAN where
+## there is none (sanctum.gd)
+func ground_under(p: Vector3) -> float:
+	return height_at(p.x, p.z)
+
+
 func height_at(x: float, z: float) -> float:
 	if _h_grid.size() != grid_n * grid_n:
 		return 0.0
@@ -775,12 +781,12 @@ func _setup_standard_hud(pois: Array, cases: Array = [], active_case: String = "
 	ui.walk_toggled.connect(func(on: bool) -> void:
 		walk_mode = on
 		if on:
-			_place_walker(cam.global_position.x, cam.global_position.z)
+			_drop_walker()
 	)
 	ui.first_person_toggled.connect(func(on: bool) -> void: first_person = on)
 	ui.ground_requested.connect(func() -> void:
 		walk_mode = true
-		_place_walker(cam.global_position.x, cam.global_position.z)
+		_drop_walker()
 	)
 	ui.speed_selected.connect(func(m: float) -> void: speed_mult = m)
 	ui.layer_toggled.connect(func(lname: String, on: bool) -> void:
@@ -802,20 +808,28 @@ func _setup_standard_hud(pois: Array, cases: Array = [], active_case: String = "
 			sky._update()
 	)
 	ui.clock_rate_selected.connect(func(rv: float) -> void: clock_rate = rv)
-	ui.minimap_picked.connect(func(xz: Vector2, shift_p: bool, _rec: Dictionary) -> void:
-		var gy_m := height_at(xz.x, xz.y)
-		if shift_p:
-			walk_mode = true
-			_place_walker(xz.x, xz.y)
-		else:
-			walk_mode = false
-			_look_from(Vector3(xz.x - 38.0, gy_m + 34.0, xz.y + 42.0), Vector3(xz.x, gy_m + 2.0, xz.y))
-	)
+	ui.minimap_picked.connect(func(xz: Vector2, shift_p: bool, _rec: Dictionary) -> void: _map_picked(xz, shift_p))
 	if ui.minimap != null and _h_grid.size() == grid_n * grid_n and grid_half > 10.0:
 		var mm := ui.minimap
 		mm.set_frame(-grid_half, grid_half, -grid_half, grid_half)
 		mm.build_relief_from_callable(func(x: float, z: float) -> float: return height_at(x, z), _h_water, 84, _h_water > -90000.0)
 	ui.set_chrome_visible(not _cli_hide_ui)
+
+
+## out of the air and on to one's feet, under the camera
+func _drop_walker() -> void:
+	_place_walker(cam.global_position.x, cam.global_position.z)
+
+
+## a click on the map in the corner: the camera goes there, with Shift the walker
+func _map_picked(xz: Vector2, shift: bool) -> void:
+	var gy_m := height_at(xz.x, xz.y)
+	if shift:
+		walk_mode = true
+		_place_walker(xz.x, xz.y)
+	else:
+		walk_mode = false
+		_look_from(Vector3(xz.x - 38.0, gy_m + 34.0, xz.y + 42.0), Vector3(xz.x, gy_m + 2.0, xz.y))
 
 
 func _apply_cli_view_or_batch(default_walk: Vector2, default_yaw_deg: float = 0.0) -> void:
@@ -922,7 +936,7 @@ func _tick_shots_and_cam(dt: float, title_str: String, extra_hud: String) -> voi
 			ui.btn_fp.text = "1st Person (V)" if first_person else "3rd Person (V)"
 		ui._syncing = false
 		var p := cam.global_position
-		ui.coords_lbl.text = KratorHostUI.format_standalone_coords(cam, height_at(p.x, p.z), null, extra_hud)
+		ui.coords_lbl.text = KratorHostUI.format_standalone_coords(cam, ground_under(p), null, extra_hud)
 		if ui.minimap_open and ui.minimap != null:
 			var cf := -cam.global_transform.basis.z
 			ui.minimap.set_viewer(Vector2(p.x, p.z), Vector2(cf.x, cf.z))

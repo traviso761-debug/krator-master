@@ -1,8 +1,8 @@
 extends SceneTree
 ## The Sanctum's residents (sanctum/sn_sim_layer.gd) by the rules every town's sim answers to, and by the house's own:
 ## KMover alone writes where a person is drawn, at the pace of KGamePace, stepped as a game steps it (a frame at a time); the
-## two peoples never meet; the Stillness; the shared pool of dressed bodies (KratorSimCrowd) bound through a stand-in, since the
-## character pieces are not in a plain checkout. The shared audit is tests/sim/town_audit.gd -- --town=sanctum.
+## two peoples never meet; the Stillness; the shared pool of dressed bodies (KratorSimCrowd), each body one resident's for good, through a
+## stand-in, since the character pieces are not in a plain checkout (with them: tests/sanctum_people_test.gd). The shared audit is tests/sim/town_audit.gd -- --town=sanctum.
 ##   godot --headless --path godot --script res://tests/sanctum_sim_test.gd          (about half a minute)
 const SimPlan := preload("res://sanctum/sn_sim_plan.gd")
 const SimLayer := preload("res://sanctum/sn_sim_layer.gd")
@@ -21,7 +21,7 @@ class PoolStub:
 
 	func fill() -> void:
 		for s: Dictionary in spawn_specs:
-			npcs.append({"spec": s, "world_pos": Vector3.INF, "yaw": 0.0, "moving": false, "idle_clip": ""})
+			npcs.append({"spec": s, "body": s["body"], "world_pos": Vector3.INF, "yaw": 0.0, "moving": false, "idle_clip": ""})
 
 	func step_external_pool(_dt: float, _cam: Vector3, slots: Dictionary) -> void:
 		bound = slots.duplicate()
@@ -100,9 +100,14 @@ func _run() -> void:
 	var worst := 0.0
 	var walked := 0
 	var skipped := {}
+	var whose := {}            # a body's number -> the resident it was last
+	var changed := 0
 	for f in 1200:
 		h += dt * KGamePace.game_min_per_s() / 60.0
-		sim.call("tick_frame", dt, 277.0, h, eye)
+		sim.call("tick_frame", dt, 277.0, h, eye + Vector3(f * 0.05, 0, 0))
+		for i: int in pool.bound:
+			changed += 1 if str(whose.get(i, pool.bound[i])) != str(pool.bound[i]) else 0
+			whose[i] = pool.bound[i]
 		for c: Dictionary in cits:
 			if str(c["side"]) != "far" or not (c.get("mv_at") is Vector3):
 				continue
@@ -130,19 +135,34 @@ func _run() -> void:
 	ok("the pool is given its people", pool.spawn_specs.size() > 0 and pool.external_sim_driven and str((pool.spawn_specs[0] as Dictionary)["people"]) == "eternian")
 	ok("and is stepped each frame", pool.steps == 1200, str(pool.steps))
 	var wrong := 0
+	var owners := {}
+	for c: Dictionary in cits:
+		if c.has("dressed"):
+			var sp: Dictionary = pool.spawn_specs[int(c["dressed"])]
+			wrong += 0 if str(sp["tier"]) == str(c["tier"]) and str(sp["body"]) == str(c["body"]) and str(c["age"]) == "adult" else 1
+			var k := "%d %s" % [c["dressed"], c["side"]]
+			owners[k] = int(owners.get(k, 0)) + 1
+	ok("a body is of its resident's rank and sex", wrong == 0 and owners.size() >= pool.spawn_specs.size(), "%d are not" % wrong)
+	ok("and serves one of a side at the most (%d bodies, %d residents)" % [pool.spawn_specs.size(), owners.size()], owners.values().max() == 1)
+	var other := 0
 	var off := 0
-	var by := {}
 	for i: int in pool.bound:
 		var c: Dictionary = sim.call("_cit", str(pool.bound[i]))
 		var cp: Dictionary = sim.call("citizen_pos", c)
-		var e: Dictionary = pool.npcs[i]
-		wrong += 0 if str((e["spec"] as Dictionary)["tier"]) == str(c["tier"]) else 1
+		other += 0 if str(c["side"]) == "far" else 1
+		# (nearer than a seat is deep: where the mover has him, or on the seat he has there)
 		var want: Vector3 = (sim.get("seats") as RefCounted).call("frame", str(cp["seat"]), str(cp["purpose"]), 9.0)["pos"] if cp.has("seat") else cp["pos3"]
-		off += 0 if (e["world_pos"] as Vector3).distance_to(want) < 1.0 else 1
-		by[c["id"]] = true
-	ok("the nearest are in it, each in a body of his own rank", pool.bound.size() > 5 and wrong == 0, "%d bound, %d of another rank" % [pool.bound.size(), wrong])
+		off += 0 if (pool.npcs[i]["world_pos"] as Vector3).distance_to(want) < 1.0 else 1
+	ok("those of the side one sees are in theirs", pool.bound.size() > 40 and other == 0, "%d bound, %d of the other side" % [pool.bound.size(), other])
 	ok("where the mover has them", off == 0, "%d elsewhere" % off)
-	ok("nobody has two bodies", by.size() == pool.bound.size() and (sim.call("in_pool") as Dictionary).size() == pool.bound.size())
+	ok("and nobody changed into another in twenty seconds", changed == 0 and whose.size() > 40, "%d times" % changed)
+	ok("nobody is drawn twice", (sim.call("in_pool") as Dictionary).size() == pool.bound.size())
+	sim.set("side_seen", "near")
+	sim.call("tick_frame", dt, 277.0, h, Vector3(0, 1.6, 300))
+	other = 0
+	for i: int in pool.bound:
+		other += 0 if str((sim.call("_cit", str(pool.bound[i])) as Dictionary)["side"]) == "near" else 1
+	ok("on the near side it is the near side's people", pool.bound.size() > 40 and other == 0, "%d bound, %d of the other side" % [pool.bound.size(), other])
 	# ------------------------------------------------------------------ the Stillness
 	sim.call("jump_to", 277.0, 11.9)
 	var going := 0

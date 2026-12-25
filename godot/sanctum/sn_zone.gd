@@ -393,7 +393,8 @@ static func sim_plan() -> RefCounted:
 
 
 ## a door of two leaves that slide into the walls beside them: ml, mr build the leaves (each in its own frame, the way through
-## its middle, x = 0 where they meet). o: near (metres at which it opens), when (Callable -> bool: may it open), y (its foot)
+## its middle, x = 0 where they meet). o: near (metres at which it opens), when (Callable -> bool: may it open), y (its foot), out (it asks nothing of
+## whoever comes to it from behind, its frame's -z: nobody is ever shut in by a door that wants something)
 func door(p_name: String, xform: Transform3D, w: float, h: float, ml: Callable, mr: Callable, o := {}) -> Dictionary:
 	var kl := Kit.new()
 	var kr := Kit.new()
@@ -406,7 +407,7 @@ func door(p_name: String, xform: Transform3D, w: float, h: float, ml: Callable, 
 	root.transform = xform
 	add_child(root)
 	var d := {"name": p_name, "l": mover(p_name + "L", kl, Transform3D.IDENTITY, true), "r": mover(p_name + "R", kr, Transform3D.IDENTITY, true), "w": w, "open": 0.0, "want": 0.0, "held": 0.0,
-		"near": o.get("near", 4.2), "when": o.get("when", Callable()), "speed": o.get("speed", 0.9), "xf": xform, "travel": o.get("travel", 0.96), "up": o.get("up", false)}
+		"near": o.get("near", 4.2), "when": o.get("when", Callable()), "speed": o.get("speed", 0.9), "xf": xform, "travel": o.get("travel", 0.96), "up": o.get("up", false), "out": o.get("out", false)}
 	for q: String in ["l", "r"]:
 		remove_child(d[q])
 		root.add_child(d[q])
@@ -414,7 +415,7 @@ func door(p_name: String, xform: Transform3D, w: float, h: float, ml: Callable, 
 		var v: Vector3 = host.call("eye_feet")
 		var lp: Vector3 = (transform * xform).affine_inverse() * v
 		var near: bool = absf(lp.x) < w * 0.5 + 2.0 and absf(lp.z) < float(d["near"]) and absf(lp.y) < 3.0
-		var may: bool = near and (not (d["when"] as Callable).is_valid() or bool((d["when"] as Callable).call()))
+		var may: bool = near and (not (d["when"] as Callable).is_valid() or (d["out"] and lp.z < 0.0) or bool((d["when"] as Callable).call()))
 		# (a door that asks nothing opens for whoever comes to it, not only for the one who is looking)
 		if not may and not (d["when"] as Callable).is_valid():
 			d["look"] = float(d.get("look", 0.0)) - dt
@@ -447,17 +448,31 @@ func door(p_name: String, xform: Transform3D, w: float, h: float, ml: Callable, 
 	return d
 
 
-## the usual pair of bronze leaves
+## the usual pair of bronze leaves. o, besides a door's own: key, pulls (which side has a bar to take hold of, as Parts.leaf counts them: 1 the +z)
 func bronze(p_name: String, xform: Transform3D, w: float, h: float, o := {}) -> Dictionary:
 	var P := preload("res://sanctum/sn_parts.gd")
 	var key: String = o.get("key", "brz")
+	var pulls: int = o.get("pulls", 3)
 	return door(p_name, xform, w, h, func(q: Kit) -> void:
 		q.push(Transform3D(Basis.IDENTITY, Vector3(-w * 0.5, 0, 0)))
-		P.leaf(q, w * 0.5 - 0.004, h, key)
+		P.leaf(q, w * 0.5 - 0.004, h, key, false, pulls)
 		q.pop(), func(q: Kit) -> void:
 		q.push(Transform3D(Basis.IDENTITY, Vector3(w * 0.5, 0, 0)))
-		P.leaf(q, w * 0.5 - 0.004, h, key, true)
+		P.leaf(q, w * 0.5 - 0.004, h, key, true, pulls)
 		q.pop(), o)
+
+
+## WHAT A SHUT DOOR SAYS (the owner, 2026-12-25, before the Robing's: "this door is closed and it's not clear how to get thru"). A door that wants
+## something has one of these on every side it can be found shut from: a line at the door itself, gone as soon as the door would give, and behind [E]
+## what a visitor makes of it, with the way through in it. side: 1 before the frame's +z, -1 behind it. text: a String, or a Callable -> String where
+## what is wanting changes. (Not for a door whose key is an act at the door: "Lower the eyes" says it all.) tests/sanctum_walk_test.gd --part=doors walks up to each
+func tells(d: Dictionary, side: float, say: String, sub: String, title: String, text: Variant, o := {}) -> Dictionary:
+	var u := {"sub": sub, "reach": 2.9, "kind": "look", "name": title, "door": d["name"], "shapes": [d["l"], d["r"]], "until": func() -> bool:
+		return float(d["open"]) > 0.3 or bool((d["when"] as Callable).call())}
+	u.merge(o, true)
+	return use((d["xf"] as Transform3D) * Vector3(0, 1.5, 0.45 * side), say, func(_c: Dictionary) -> bool:
+		host.call("toast", title, text if text is String else (text as Callable).call(), 10.0)
+		return true, u)
 
 
 ## two leaves on hinges that nobody has quite shut: they stand at their `rest` angles [left, right] and swing away (to the frame's -z) for

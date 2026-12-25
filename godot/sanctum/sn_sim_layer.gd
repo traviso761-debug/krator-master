@@ -102,9 +102,19 @@ const NEEDS := {
 }
 const SEAT_FOR := {"PAIL": "eat", "SIT": "social", "TEA": "drink"}
 const HAND_ACTS := ["FETCH", "DELIVER", "BUY", "STOW"]
-const POOL_N := 40
-const EMBODY_RADIUS := 60.0
-const EMBODY_EVERY := 0.45
+## WHO HAS A BODY OF HIS OWN among the dressed ones (KratorSimCrowd): how many of a role, and always the same. A body is one resident's for good.
+## They used to be dealt out again twice a second to whoever stood nearest, and a petitioner changed his face, his robe and his place in plain
+## view (the owner, 2026-12-25: "unstable"; 179 changes of person in twenty seconds of strolling past the queue). Whoever has none is drawn by
+## sn_folk.gd, always. A body may serve one of the near side and one of the far side: the two peoples never meet, nor are ever seen together
+const CAST := {"asker": 64, "clerk": 24, "writer": 1, "runner": 6, "censor": 4, "usher": 4, "warden": 2, "mainsman": 1, "joiner": 1, "cloakkeeper": 1, "porter": 4,
+	"proxy": 60, "steward": 8, "shopkeeper": 12, "teaman": 2, "rollkeeper": 2, "gardener": 8, "surgeon": 6, "kin": 4, "lampkeeper": 2, "doorkeeper": 2, "lanterner": 4, "glasskeeper": 1}
+## how the crowd draws them: no live cloth (a sitter's skirt jumped by half a metre a frame, and each costs as much as thirty people without), one mesh
+## each past 22 m, and in sight as far as the robed figures are
+const CROWD := {"cloth_hero_dist": 0.0, "near_ik_max": 8, "far_mesh_dist": 22.0, "far_share_dist": 38.0, "mid_mesh_dist": 10.0, "cull_dist": 170.0}
+const QUIET := ["idle_7", "idle_12", "idle_3", "idle_9", "idle_4", "idle_6", "idle_11"]      # the library's ways of standing with one's feet together
+const GAIT := {"walk": 1.68, "walk_formal": 1.03}      # how fast a body goes when the foot it stands on stays where it is, m/s
+const COURTLY := ["withdrawn_proxy", "censor", "prefect", "archivist"]      # who goes in small steps
+const RISE_S := 1.25                         # to get up from a seat, before the first step
 const POSE_EVERY := 0.25                     # game minutes between the poses of those nobody can see
 
 var plan: RefCounted = null
@@ -152,9 +162,9 @@ var _file_acc := 0.0
 var _still_day := -1.0
 var still_until := -1.0
 var _mps := 0.33
-var _acc_embody := 0.0
-var _slot_to_cit := {}
-var _pool_groups := {}
+var host_draws := false                      # the host draws the residents itself and puts each body where he is (sn_folk.gd `draw`)
+var _slot_to_cit := {}                       # a body's number -> the resident it is just now, of the side one sees
+var _clips := {}                             # "body|clip" -> whether the library on this disk has it
 var _cit_by_id := {}
 var _seat_node := {}                         # seat id -> its node on the graph
 var _mats: Array = []                        # the seats that are a mat on the forecourt's stone
@@ -908,6 +918,7 @@ func _take_pail(c: Dictionary) -> void:
 func _assign(c: Dictionary, dest: String, act: String, end_t: float) -> void:
 	if not places.has(dest):
 		dest = str(c["home"])
+	var sat := c.has("seat") and not bool(c.get("on_foot", false)) and clock_min >= float(c["t1"])
 	var s := _pick_spot(c, places[dest], act)
 	if s.is_empty() and (act in HAND_ACTS or act == "TEA"):
 		# nothing passes from hand to hand across a room: in a ward one squeezes in at the door; at a counter one waits near by for a
@@ -935,7 +946,8 @@ func _assign(c: Dictionary, dest: String, act: String, end_t: float) -> void:
 		if s.is_empty():
 			_release(c)
 			s = {"at": c["bed"], "yaw": 0.0, "node": places[dest]["node"]}
-	_go(c, dest, act, end_t, s)
+	# (one gets up before one goes)
+	_go(c, dest, act, end_t, s, RISE_S * KGamePace.game_min_per_s() if sat and c.get("mv_at") is Vector3 and (c["mv_at"] as Vector3).distance_to(s["at"]) > 0.3 else 0.0)
 
 
 func _go(c: Dictionary, dest: String, act: String, end_t: float, s: Dictionary, wait := 0.0) -> void:
@@ -1796,10 +1808,8 @@ func tick_frame(dt: float, day: float, hour: float, viewer_pos: Vector3) -> void
 	time_moves = absf(clock_min - was) > 1e-7
 	if time_moves and dt > 1e-4 and clock_min - was < 5.0:
 		_mps = lerpf(_mps, (clock_min - was) / dt, 0.1)
-	_acc_embody += dt
-	_update_embodiment(viewer_pos, dt, _acc_embody >= EMBODY_EVERY)
-	if _acc_embody >= EMBODY_EVERY:
-		_acc_embody = 0.0
+	if not host_draws:
+		_update_embodiment(viewer_pos, dt)
 
 
 # ================================================================================================================ poses
@@ -1861,7 +1871,8 @@ func citizen_pos(c: Dictionary) -> Dictionary:
 	var moving := bool(c.get("on_foot", false))
 	var home := str(p["kind"]) == "home"
 	var out := {"pos": Vector2(q.x, q.z), "pos3": q, "yaw": float(c.get("ry", 0.0)), "moving": moving, "outdoor": moving or bool(p["outdoor"]), "drawn": not bool(c.get("hid", home))}
-	if not moving and c.has("seat"):
+	# (on it when he has come to it: whoever was held up on the way there, by the walker or by the Stillness, was drawn on his bench already)
+	if not moving and c.has("seat") and clock_min >= float(c["t1"]) - 1e-4:
 		out["seat"] = str(c["seat"])
 		out["purpose"] = str(c.get("seat_for", "sit"))
 		out["sat_t"] = (clock_min - float(c["t1"])) / maxf(_mps, 1e-4)
@@ -2037,29 +2048,42 @@ func hud_line() -> String:
 
 
 # ================================================================================================================ the crowd pool (KratorSimCrowd)
-## the shared pool of dressed bodies, as every settlement drives it: specs by tier, the nearest residents of each tier put into its
-## slots, their place and clip set each frame. Where the character pieces are not on disk the host passes no crowd, and the
-## Sanctum's own figures (sn_folk.gd) are all there is
+## the shared pool of dressed bodies, as every settlement drives it: a spec a body, its place and clip set each frame, one step for all.
+## Where the character pieces are not on disk the host passes no crowd, and the Sanctum's own figures (sn_folk.gd) are all there is
 func _configure_pool() -> void:
 	if crowd == null:
 		return
 	var specs: Array[Dictionary] = []
-	var tiers := ["withdrawn_proxy", "canal_citizen", "withdrawn_proxy", "archivist", "canal_citizen", "withdrawn_proxy", "censor", "prefect", "canal_citizen", "tube_runner"]
-	for i in range(POOL_N):
-		var tier: String = tiers[i % tiers.size()]
-		specs.append({"id": "Sanctum_%02d" % i, "people": "eternian", "tier": tier, "body": "mpfb_male" if i % 2 == 0 else "mpfb_female", "seed": 7100 + i * 37, "group": tier,
-			"schedules": {"day": [KratorSimCrowdScript._wp(Vector3(0, -300.0, 0), 5.0)]}})
-		_pool_groups[i] = tier
+	var open := {}                               # rank and sex -> the bodies of the near side nobody of the far side has yet
+	var order := citizens.duplicate()
+	# (who: by lot. Of the clerks those in the front rows, which one walks past)
+	var lot := func(c: Dictionary) -> float: return float(int(c["k"]) % maxi(1, (plan.get("desks") as Array).size())) if str(c["role"]) == "clerk" else _h(int(c["i"]), 611)
+	order.sort_custom(func(a: Dictionary, b: Dictionary) -> bool: return lot.call(a) < lot.call(b))
+	for side: String in ["near", "far"]:
+		var n := {}
+		for c: Dictionary in order:
+			var role := str(c["role"])
+			if str(c["side"]) != side or str(c["age"]) != "adult" or int(n.get(role, 0)) >= int(CAST.get(role, 0)):
+				continue
+			n[role] = int(n.get(role, 0)) + 1
+			var like := "%s|%s" % [c["tier"], c["body"]]
+			var free: Array = open.get_or_add(like, [])
+			if side == "far" and not free.is_empty():
+				c["dressed"] = free.pop_front()
+				continue
+			c["dressed"] = specs.size()
+			if side == "near":
+				free.append(specs.size())
+			specs.append({"id": "Sanctum_%03d" % specs.size(), "people": "eternian", "tier": str(c["tier"]), "body": str(c["body"]), "seed": int(c["seed"]), "group": str(c["tier"]),
+				"schedules": {"day": [KratorSimCrowdScript._wp(Vector3(0, -300.0, 0), 5.0)]}})
 	crowd.set("spawn_specs", specs)
 	crowd.set("external_sim_driven", true)
 	crowd.set("spawn_batch_per_frame", 1)
+	for k: String in CROWD:
+		crowd.set(k, CROWD[k])
 
 
-func _tier_of(c: Dictionary) -> String:
-	return str(c["tier"])
-
-
-## who a dressed body stands for just now (the host's own figures leave these out)
+## who is in a dressed body of his own just now
 func in_pool() -> Dictionary:
 	var out := {}
 	for i: int in _slot_to_cit:
@@ -2067,45 +2091,152 @@ func in_pool() -> Dictionary:
 	return out
 
 
-func _update_embodiment(viewer: Vector3, dt: float, reassign: bool) -> void:
+## his own body's entry in the crowd, or {}: he has none, or it is not made yet
+func body_of(c: Dictionary) -> Dictionary:
+	if crowd == null or not c.has("dressed"):
+		return {}
+	var npcs: Array = crowd.get("npcs")
+	return npcs[int(c["dressed"])] if int(c["dressed"]) < npcs.size() else {}
+
+
+## where nobody else draws them (a test, a scene without the Sanctum's figures): every body of the side one sees
+func _update_embodiment(viewer: Vector3, dt: float) -> void:
 	if crowd == null:
 		return
-	var npcs: Array = crowd.get("npcs")
-	if reassign:
-		var cands := {}
-		for c: Dictionary in citizens:
-			var cp := citizen_pos(c)
-			if not bool(cp["drawn"]):
-				continue
-			var d: float = (cp["pos3"] as Vector3).distance_to(viewer)
-			if d < EMBODY_RADIUS:
-				(cands.get_or_add(_tier_of(c), []) as Array).append([d, c["id"]])
-		for g: Variant in cands:
-			(cands[g] as Array).sort_custom(func(a: Array, b: Array) -> bool: return float(a[0]) < float(b[0]))
-		_slot_to_cit = {}
-		for i in range(npcs.size()):
-			var lst: Array = cands.get(str(_pool_groups.get(i, "canal_citizen")), [])
-			if not lst.is_empty():
-				_slot_to_cit[i] = str((lst.pop_front() as Array)[1])
-		metrics["rigged"] = _slot_to_cit.size()
-	for i: int in _slot_to_cit.keys():
-		if i >= npcs.size():
-			continue
-		var e: Dictionary = npcs[i]
-		var c2 := _cit(str(_slot_to_cit[i]))
-		if c2.is_empty():
-			continue
-		var cp2 := citizen_pos(c2)
-		e["exact_y"] = true
-		if cp2.has("seat"):
-			var fr: Dictionary = seats.call("frame", str(cp2["seat"]), str(cp2["purpose"]), maxf(float(cp2["sat_t"]), 9.0) if not time_moves else float(cp2["sat_t"]))
-			e["world_pos"] = fr["pos"]
-			e["yaw"] = float(fr["yaw"])
-			e["moving"] = false
-			e["idle_clip"] = str(fr["clip"])
-			continue
-		e["world_pos"] = cp2["pos3"]
-		e["yaw"] = float(cp2["yaw"])
-		e["moving"] = bool(cp2["moving"]) and time_moves
-		e["idle_clip"] = "idle"
-	crowd.call("step_external_pool", dt, viewer, _slot_to_cit)
+	clear_bodies()
+	for c: Dictionary in citizens:
+		if c.has("dressed") and str(c["side"]) == side_seen and not bool(c.get("hid", true)):
+			embody(c, dt)
+	step_bodies(viewer, dt)
+
+
+func clear_bodies() -> void:
+	_slot_to_cit.clear()
+
+
+## his body stays his for this frame, as it was put last
+func keep_body(c: Dictionary) -> void:
+	_slot_to_cit[int(c["dressed"])] = str(c["id"])
+
+
+func step_bodies(viewer: Vector3, dt: float) -> void:
+	metrics["rigged"] = _slot_to_cit.size()
+	if crowd != null:
+		crowd.call("step_external_pool", dt, viewer, _slot_to_cit)
+
+
+## A RESIDENT IN HIS OWN BODY, for this frame: where he is comes from the mover, as ever; here he is sat down and got up again by the seats' own
+## movements, knelt at the head of the file, set walking at the pace he goes, or stood in a way of his own. `s`: how sn_folk.gd draws him (its
+## `_st`: the way he is turned, his step), {} where nobody does. Returns his entry in the crowd, {} when he has no body (yet)
+func embody(c: Dictionary, dt: float, s: Dictionary = {}, cp: Dictionary = {}) -> Dictionary:
+	var e := body_of(c)
+	if e.is_empty():
+		return e
+	keep_body(c)
+	if cp.is_empty():
+		cp = citizen_pos(c)
+	var at: Vector3 = cp["pos3"]
+	var yaw: float = s.get("yaw", cp["yaw"])
+	var go: bool = time_moves and (bool(cp["moving"]) or float(s.get("walk", 0.0)) > 0.5)
+	var clip := ""
+	var b: Dictionary = c.get("is_at", {})       # what his body is in the middle of
+	var first := b.is_empty()
+	if first:
+		b["t"] = 0.0
+		c["is_at"] = b
+	b["t"] = float(b["t"]) + dt
+	# ---- a seat: down onto it, on it, up from it
+	if cp.has("seat") and str(b.get("seat", "")) != str(cp["seat"]):
+		b["seat"] = str(cp["seat"])
+		b["sat"] = 9.0 if first or not time_moves else 0.0
+		b.erase("up")
+	elif b.has("seat") and not cp.has("seat") and not b.has("up"):
+		b["up"] = 0.0
+	if b.has("up"):
+		b["up"] = float(b["up"]) + dt
+		var r: Dictionary = seats.call("rise", b["seat"], b["for"], b["up"], KSeats.BODY.get(e["body"], 1.0))
+		var k := smoothstep(0.0, 1.0, float(b["up"]) / RISE_S)
+		at = (r["pos"] as Vector3).lerp(at, k)
+		yaw = lerp_angle(float(r["yaw"]), yaw, k)
+		clip = str(r["clip"])
+		if bool(r["done"]):
+			b.erase("seat")
+			b.erase("up")
+	elif b.has("seat"):
+		b["sat"] = float(b["sat"]) + dt
+		var to_do := str(cp["purpose"])
+		if is_still():
+			to_do = "sit"
+		elif to_do == "sit" and str(c["role"]) in ["clerk", "writer"] and str(c["act"]) == "WORK":
+			to_do = "write"
+		b["for"] = to_do
+		var fr: Dictionary = seats.call("frame", b["seat"], to_do, b["sat"], KSeats.BODY.get(e["body"], 1.0))
+		at = fr["pos"]
+		yaw = float(fr["yaw"])
+		clip = str(fr["clip"])
+		if clip == KSeats.CROSS_CLIP and _first(e, [clip]) == "":      # (a library without it: down on his knees)
+			clip = "kneel_pray"
+			at = seats.call("stand_spot", b["seat"], KSeats.BODY.get(e["body"], 1.0))
+		# (one way of sitting has the hips a hand's breadth from where another has them)
+		b["at"] = at if float(b["sat"]) - dt < 1e-4 or not b.has("at") else (b["at"] as Vector3).lerp(at, clampf(dt * 9.0, 0.0, 1.0))
+		at = b["at"]
+	else:
+		b.erase("at")
+		# ---- his knees
+		if kneels(c, cp):
+			b["knelt"] = 9.0 if first else float(b.get("knelt", 0.0)) + dt
+			clip = KSeats.DOWN_CLIP if float(b["knelt"]) < 0.7 else "kneel_pray"
+			b.erase("rose")
+		elif b.has("knelt"):
+			b["rose"] = float(b.get("rose", 0.0)) + dt
+			clip = KSeats.UP_CLIP
+			if float(b["rose"]) > 0.9:
+				b.erase("knelt")
+				b.erase("rose")
+	var gait := "walk_formal" if str(c["tier"]) in COURTLY and _first(e, ["walk_formal"]) != "" else "walk"
+	e["exact_y"] = true
+	e["world_pos"] = at
+	e["yaw"] = yaw
+	e["moving"] = go and clip == ""
+	e["move_clip"] = gait
+	e["idle_clip"] = clip if clip != "" else _stands(c, e)
+	e["cadence_jitter"] = clampf(float(c["speed"]) * maxf(_mps, 0.0) / float(GAIT[gait]), 0.5, 3.0) if bool(e["moving"]) else 0.92 + 0.16 * _h(int(c["i"]), 613)
+	return e
+
+
+## the first three of a file are on their knees
+func kneels(c: Dictionary, cp: Dictionary) -> bool:
+	return not bool(cp["moving"]) and not cp.has("seat") and c.has("file") and int((c["file"] as Array)[1]) < 3 and clock_min >= float(c["t1"])
+
+
+## how he stands: in a way of his own, which stays his; talking and listened to by turns; bowed when the note sounds or one speaks to him
+func _stands(c: Dictionary, e: Dictionary) -> String:
+	var i := int(c["i"])
+	var own: String = QUIET[int(_h(i, 607) * QUIET.size()) % QUIET.size()]
+	if is_still():
+		return _first(e, ["bow_formal", own, "idle"])
+	if c.has("greet") and clock_min < float(c["greet"]):
+		return _first(e, ["eternian_closed_eye_reverence_bow", "nod", own, "idle"])
+	var act := str(c["act"])
+	if act == "LEAN":
+		return _first(e, ["lean_rail", own, "idle"])
+	if act in ["WORK", "SOCIALIZE"] and str(c["role"]) in ["proxy", "asker", "usher", "shopkeeper", "teaman", "writer", "cloakkeeper", "kin"]:
+		if sin((_h(i, 504) * 40.0 + clock_min * 3.0) * 0.42) > 0.35:
+			return _first(e, ["talk_open" if i % 2 == 0 else "ual_talk", own, "idle"])
+	elif act == "WORK" and str(c["role"]) in ["gardener", "lanterner"] and sin((_h(i, 504) * 40.0 + clock_min * 3.0) * 0.2) > -0.2:
+		return _first(e, ["collect", own, "idle"])
+	return _first(e, [own, "idle"])
+
+
+## the first of these movements that the library on this disk has ("" when none): one it has not got would be drawn as a walk on the spot
+func _first(e: Dictionary, clips: Array) -> String:
+	var fig: Object = e.get("fig")
+	if fig == null:
+		return str(clips[0])
+	for q: String in clips:
+		var id := "%s|%s" % [e["body"], q]
+		if not _clips.has(id):
+			_clips[id] = (fig.get("player") as AnimationPlayer).has_animation(q)
+		if bool(_clips[id]):
+			return q
+	return ""

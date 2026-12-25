@@ -1,0 +1,16 @@
+[
+{"id": "ground", "name": "The Podium", "frame": [-64, 64, -23, 425], "y": 0.5, "lo": -8.0, "hi": 60.0, "zones": ["gate", "petitions", "register", "undercroft", "throat"]},
+{"id": "farms", "name": "The Hanging Farms", "frame": [28, 92, -140, -68], "y": 75.0, "lo": 40.0, "hi": 103.5, "zones": ["well"]},
+{"id": "refuge", "name": "The Refuge", "frame": [28, 125, -140, -68], "y": 105.0, "lo": 103.5, "hi": 133.5, "zones": ["well", "refuge"]},
+{"id": "forum", "name": "The Forum", "frame": [2, 100, -149, -12], "y": 135.0, "lo": 133.5, "hi": 148.5, "zones": ["well", "roll"]},
+{"id": "balconies", "name": "The Balconies", "frame": [28, 92, -140, -68], "y": 150.0, "lo": 148.5, "hi": 253.5, "zones": ["well"]},
+{"id": "houses", "name": "The Gold Houses", "frame": [23, 126, -205, -68], "y": 255.0, "lo": 253.5, "hi": 283.5, "zones": ["well", "house", "suite_kept", "suite_held"]},
+{"id": "ancestors", "name": "The Ancestors", "frame": [-15, 92, -223, -68], "y": 285.0, "lo": 283.5, "hi": 313.5, "zones": ["well", "gallery", "lastlight"]},
+{"id": "quiet", "name": "The Long Quiet", "frame": [-10, 92, -168, -68], "y": 315.0, "lo": 313.5, "hi": 343.5, "zones": ["well", "quiet"]},
+{"id": "lantern", "name": "The Lantern", "frame": [-12, 132, -177, -21], "y": 345.0, "lo": 343.5, "hi": 420.0, "zones": ["roof", "well"]},
+{"id": "throat_15", "name": "The Throat", "frame": [-23, 23, -23, 23], "y": 15.5, "lo": 8.0, "hi": 23.0, "zones": ["throat"], "turn": -0.8039},
+{"id": "throat_30", "name": "The Throat", "frame": [-23, 23, -23, 23], "y": 30.5, "lo": 23.0, "hi": 38.0, "zones": ["throat"], "turn": -3.0389},
+{"id": "throat_45", "name": "The Throat", "frame": [-23, 23, -23, 23], "y": 45.5, "lo": 38.0, "hi": 53.0, "zones": ["throat"], "turn": -5.6111},
+{"id": "throat_60", "name": "The Throat", "frame": [-23, 23, -23, 23], "y": 60.5, "lo": 53.0, "hi": 68.0, "zones": ["throat"], "turn": -8.1832},
+{"id": "throat_75", "name": "The Throat", "frame": [-23, 23, -23, 23], "y": 75.5, "lo": 68.0, "hi": 90.0, "zones": ["throat"], "turn": -10.7379}
+]
