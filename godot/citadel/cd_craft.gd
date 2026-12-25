@@ -181,12 +181,13 @@ static func die(k: Cd, s: float, glow := "g.dice") -> String:
 # ------------------------------------------------------------------ the bed
 ## THE BARGE: a bed 5.6 m from stem to stern (z: the prow at +z) and 3.2 across, lacquered midnight, planked in gilt, a mast at its head and one great sail let down
 ## behind the pillows and blown forward over them; a lantern at the prow. It draws no water: it lies in two waves of white marble.
-static func barge(k: Cd) -> String:
-	var nm := "barge"
+## `bed`: the Sultan's: black lacquer and old gold, no mast; it lies in two cradles of black stone (cd_z_sultan.gd hangs a mist of gauze over it)
+static func barge(k: Cd, bed := false) -> String:
+	var nm := "barge_bed" if bed else "barge"
 	if k.has_part(nm):
 		return nm
-	var bolster := Parts.bolster(k, "br.gold", 0.15, 1.5)
-	var c1 := Parts.cushion(k, "sk.sy", 0.72, 0.52, 0.20)
+	var bolster := Parts.bolster(k, "da.#2a3358", 0.15, 1.5)
+	var c1 := Parts.cushion(k, "sk.#8d8f98", 0.72, 0.52, 0.20)
 	var c2 := Parts.cushion(k, "vt.nv", 0.60, 0.44, 0.18)
 	var p := k.piece(nm)
 	var L := 5.6
@@ -211,30 +212,23 @@ static func barge(k: Cd) -> String:
 			row2.append((at.call(u, v, 0.0) as Vector3) * Vector3(0.965, 1, 0.99) + Vector3(0, 0.02 * (1.0 - absf(v)), 0))
 		rows.append(row)
 		ins.append(row2)
-	p.sheet("lq.nv", rows, false, 1.0)
-	p.sheet("lq.cr", ins, false, -1.0)
+	p.sheet("lq.bk", rows, false, 1.0)
+	p.sheet("wal", ins, false, -1.0)
 	for s: float in [-1.0, 1.0]:
 		var rail := PackedVector3Array()
 		for j in 49:
 			var u := -1.0 + 2.0 * j / 48.0
 			rail.append(at.call(u, s, -0.012))
-		p.tube("gilt", rail, 0.038, 10, true)
-		for v: float in [0.42, 0.60, 0.76, 0.90]:
+		p.tube("gilt.2", rail, 0.034, 10, true)
+		for v: float in [0.30, 0.42, 0.53, 0.63, 0.72, 0.80, 0.875]:
 			var line := PackedVector3Array()
 			for j in 41:
 				line.append(at.call(-0.97 + 1.94 * j / 40.0, s * v, 0.004))
-			p.tube("gilt", line, 0.007, 5)
-		# a frieze of small wheels under the rail
-		for j in 15:
-			var u := -0.70 + 1.40 * j / 14.0
-			var c: Vector3 = at.call(u, s * 0.955, 0.012)
-			var e: Vector3 = at.call(u + 0.02, s * 0.955, 0.012)
-			var d := (e - c).normalized()
-			var n := Vector3(0, 1, 0).cross(d).normalized() * (1.0 if s > 0.0 else -1.0)
-			p.push(Transform3D(Basis(Vector3.UP.cross(n).normalized(), Vector3.UP, n), c - Vector3(0, 0.035, 0)))
-			p.lathe_z("gilt", Vector3.ZERO, 0.045, 0.02, 16)
-			p.lathe_z("gz.tq", Vector3(0, 0, 0.012), 0.030, 0.014, 14)
-			p.pop()
+			p.tube("gilt.2", line, 0.0045, 5)
+		# under the rail a row of small round heads, one a hand from the next
+		for j in 57:
+			var u := -0.84 + 1.68 * j / 56.0
+			p.ball("gilt.2", at.call(u, s * 0.945, 0.004), 0.013, 8)
 	# stem and stern: the one runs up into a scroll with the lantern's hook in it, the other into a smaller one
 	for q: Array in [[1.0, 1.0], [-1.0, 0.62]]:
 		var e := Vector3(0, top.call(q[0]), float(q[0]) * L * 0.5)
@@ -245,7 +239,7 @@ static func barge(k: Cd) -> String:
 			var a := -0.35 + t * TAU * 1.22
 			var r := lerpf(0.40, 0.07, t) * f
 			pts.append(e + Vector3(0, 0.62 * f + sin(a - PI * 0.5) * r * 1.05, float(q[0]) * (0.16 * f + cos(a - PI * 0.5) * r)))
-		p.tube("gilt", pts, _taper(pts.size(), 0.058 * f, 0.018), 10, true)
+		p.tube("gilt.2", pts, _taper(pts.size(), 0.050 * f, 0.014), 10, true)
 	# deck, mattress, coverlet, pillows (the head is astern)
 	var plan := func(lo: float, hi: float, in_: float) -> PackedVector2Array:
 		var a := PackedVector2Array()
@@ -257,50 +251,51 @@ static func barge(k: Cd) -> String:
 		for w: Vector2 in b:
 			a.append(v2(-w.x, w.y))
 		return a
-	p.flat("cedar", plan.call(-0.93, 0.93, 0.05), 0.60)
-	p.loft("sk.sy", [[plan.call(-0.74, 0.70, 0.20), 0.60], [plan.call(-0.75, 0.71, 0.14), 0.66], [plan.call(-0.75, 0.71, 0.14), 0.80], [plan.call(-0.74, 0.70, 0.18), 0.86], [plan.call(-0.72, 0.68, 0.28), 0.885]], true, {"top": true})
-	p.loft("br.pea", [[plan.call(-0.20, 0.725, 0.125), 0.62], [plan.call(-0.20, 0.725, 0.120), 0.81], [plan.call(-0.195, 0.715, 0.17), 0.885], [plan.call(-0.19, 0.69, 0.28), 0.912]], true, {"top": true})
-	p.loft("br.gold", [[plan.call(-0.27, -0.19, 0.118), 0.62], [plan.call(-0.27, -0.19, 0.115), 0.82], [plan.call(-0.265, -0.195, 0.17), 0.895], [plan.call(-0.26, -0.20, 0.28), 0.925]], true, {"top": true})
+	p.flat("wal", plan.call(-0.93, 0.93, 0.05), 0.60)
+	p.loft("mu.cm", [[plan.call(-0.74, 0.70, 0.20), 0.60], [plan.call(-0.75, 0.71, 0.14), 0.66], [plan.call(-0.75, 0.71, 0.14), 0.80], [plan.call(-0.74, 0.70, 0.18), 0.86], [plan.call(-0.72, 0.68, 0.28), 0.885]], true, {"top": true})
+	p.loft("da.nv", [[plan.call(-0.20, 0.725, 0.125), 0.62], [plan.call(-0.20, 0.725, 0.120), 0.81], [plan.call(-0.195, 0.715, 0.17), 0.885], [plan.call(-0.19, 0.69, 0.28), 0.912]], true, {"top": true})
+	p.loft("mu.cm", [[plan.call(-0.27, -0.19, 0.118), 0.62], [plan.call(-0.27, -0.19, 0.115), 0.82], [plan.call(-0.265, -0.195, 0.17), 0.895], [plan.call(-0.26, -0.20, 0.28), 0.925]], true, {"top": true})
 	p.put_flat(bolster, Transform3D(Basis.IDENTITY, Vector3(0, 0.885, -1.78)), k)
 	for q: Array in [[-0.42, -1.42, 0.08], [0.42, -1.44, -0.06]]:
 		p.put_flat(c1, Transform3D(Basis(Vector3.UP, q[2]) * Basis(Vector3.RIGHT, -0.42), Vector3(q[0], 0.95, q[1])), k)
 	p.put_flat(c2, Transform3D(Basis(Vector3.RIGHT, -0.36), Vector3(0.0, 1.00, -1.18)), k)
-	# mast, yard, sail
-	var zm := -1.98
-	p.tube("lq.cr", PackedVector3Array([Vector3(0, 0.3, zm), Vector3(0, 5.35, zm)]), [0.062, 0.042], 14, true)
-	for y: float in [1.2, 2.6, 4.0, 5.0]:
-		p.lathe_at("gilt", v2(0.0, zm), PackedVector2Array([v2(0.050, y - 0.05), v2(0.070, y - 0.03), v2(0.070, y + 0.03), v2(0.048, y + 0.05)]), 16)
-	p.lathe_at("gilt", v2(0.0, zm), PackedVector2Array([v2(0.03, 5.34), v2(0.10, 5.40), v2(0.10, 5.46), v2(0.03, 5.52), v2(0.0, 5.66)]), 18)
-	p.tube("lq.cr", PackedVector3Array([Vector3(-2.0, 4.80, zm + 0.07), Vector3(0, 4.88, zm + 0.07), Vector3(2.0, 4.80, zm + 0.07)]), [0.026, 0.040, 0.026], 10, true)
-	for s: float in [-1.0, 1.0]:
-		p.ball("gilt", Vector3(s * 2.02, 4.80, zm + 0.07), 0.045, 12, 1.0)
-	var w := 3.7
-	Parts.cloth(p, "sk.wh", w, 4.1, 26, 26, func(u: float, v: float) -> Vector3:
-		var x := (u - 0.5) * w * (1.0 - 0.10 * sin(v * PI) - 0.20 * v)
-		var full := 1.0 - pow(absf(2.0 * u - 1.0), 2.4) * 0.72
-		var fold := 0.020 * sin(u * 46.0) * (1.0 - 0.6 * sin(v * PI))
-		return Vector3(x, 4.80 + 0.08 * (1.0 - absf(2.0 * u - 1.0)) - v * 3.72 - 0.10 * sin(u * PI) * v, zm + 0.10 + 1.55 * sin(minf(1.0, v * 1.12) * PI * 0.86) * full * (1.0 - 0.45 * v) + fold), true, true)
-	for s: float in [-1.0, 1.0]:      # stays, and the sheets that hold the sail's feet to the rail
-		for u: float in [-0.55, 0.15, 0.62]:
-			var e: Vector3 = at.call(u, s, 0.0)
-			p.tube("vt.go", PackedVector3Array([Vector3(0, 5.30, zm), e]), 0.007, 5)
-		p.tube("vt.go", PackedVector3Array([Vector3(s * 1.33, 1.10, zm + 0.42), at.call(-0.66, s, 0.0)]), 0.008, 5)
+	if not bed:      # mast, yard, sail
+		var zm := -1.98
+		p.tube("wal", PackedVector3Array([Vector3(0, 0.3, zm), Vector3(0, 5.35, zm)]), [0.062, 0.042], 14, true)
+		for y: float in [1.2, 2.6, 4.0, 5.0]:
+			p.lathe_at("brass", v2(0.0, zm), PackedVector2Array([v2(0.050, y - 0.05), v2(0.070, y - 0.03), v2(0.070, y + 0.03), v2(0.048, y + 0.05)]), 16)
+		p.lathe_at("brass", v2(0.0, zm), PackedVector2Array([v2(0.03, 5.34), v2(0.10, 5.40), v2(0.10, 5.46), v2(0.03, 5.52), v2(0.0, 5.66)]), 18)
+		p.tube("wal", PackedVector3Array([Vector3(-2.0, 4.80, zm + 0.07), Vector3(0, 4.88, zm + 0.07), Vector3(2.0, 4.80, zm + 0.07)]), [0.026, 0.040, 0.026], 10, true)
+		for s: float in [-1.0, 1.0]:
+			p.ball("brass", Vector3(s * 2.02, 4.80, zm + 0.07), 0.045, 12, 1.0)
+		var w := 3.7
+		Parts.cloth(p, "mu.cm", w, 4.1, 26, 26, func(u: float, v: float) -> Vector3:
+			var x := (u - 0.5) * w * (1.0 - 0.10 * sin(v * PI) - 0.20 * v)
+			var full := 1.0 - pow(absf(2.0 * u - 1.0), 2.4) * 0.72
+			var fold := 0.020 * sin(u * 46.0) * (1.0 - 0.6 * sin(v * PI))
+			return Vector3(x, 4.80 + 0.08 * (1.0 - absf(2.0 * u - 1.0)) - v * 3.72 - 0.10 * sin(u * PI) * v, zm + 0.10 + 1.55 * sin(minf(1.0, v * 1.12) * PI * 0.86) * full * (1.0 - 0.45 * v) + fold), true, true)
+		for s: float in [-1.0, 1.0]:      # stays, and the sheets that hold the sail's feet to the rail
+			for u: float in [-0.55, 0.15, 0.62]:
+				var e: Vector3 = at.call(u, s, 0.0)
+				p.tube("rope", PackedVector3Array([Vector3(0, 5.30, zm), e]), 0.007, 5)
+			p.tube("rope", PackedVector3Array([Vector3(s * 1.33, 1.10, zm + 0.42), at.call(-0.66, s, 0.0)]), 0.008, 5)
 	# the lantern's arm
 	p.tube("brass", PackedVector3Array([Vector3(0, 2.42, 2.95), Vector3(0, 2.62, 3.16), Vector3(0, 2.60, 3.36), Vector3(0, 2.50, 3.38)]), 0.012, 7, true)
-	# the waves it lies in: white marble, a hooked crest on a stair, as they are woven in the hill villages
-	for s: float in [-1.0, 1.0]:
-		for q: Array in [[-1.72, 0.86], [-0.62, 1.0], [0.52, 1.0], [1.60, 0.82]]:
-			var g: float = q[1]
-			var crest := PackedVector2Array()
-			for w0: Vector2 in [v2(-0.56, 0.0), v2(0.56, 0.0), v2(0.56, 0.10), v2(0.44, 0.10), v2(0.44, 0.20), v2(0.32, 0.20), v2(0.32, 0.30), v2(0.20, 0.30), v2(0.20, 0.40), v2(-0.30, 0.40), v2(-0.30, 0.16), v2(-0.08, 0.16), v2(-0.08, 0.27), v2(-0.19, 0.27), v2(-0.19, 0.32), v2(0.0, 0.32), v2(0.0, 0.08), v2(-0.40, 0.08), v2(-0.40, 0.04), v2(-0.56, 0.04)]:
-				crest.append(w0 * g)
-			p.push(Transform3D(Basis(Vector3.UP, PI * 0.5 * s), Vector3(s * 1.02, 0.0, q[0])))
-			if s < 0.0:      # (the crests all run toward the prow)
-				var m := PackedVector2Array()
-				for j in range(crest.size() - 1, -1, -1):
-					m.append(crest[j] * v2(-1.0, 1.0))
-				crest = m
-			Parts.raised(p, "cal", crest, -0.30, 0.20)
+	if bed:      # two cradles of black stone, cut to the hull
+		for q: float in [-1.32, 1.32]:
+			var u := q / (L * 0.5)
+			var b: float = wide.call(u)
+			var o := PackedVector2Array([v2(b * 0.80, 0.0), v2(b * 0.86, 0.10), v2(b * 0.80, 0.30)])
+			for j in 13:
+				var v := lerpf(0.62, -0.62, j / 12.0)
+				var e: Vector3 = at.call(u, v, 0.0)
+				o.append(v2(e.x, e.y + 0.012))
+			o.append_array(PackedVector2Array([v2(-b * 0.80, 0.30), v2(-b * 0.86, 0.10), v2(-b * 0.80, 0.0)]))
+			p.push(Transform3D(Basis.IDENTITY, Vector3(0, 0, q)))
+			Parts.raised(p, "basp", o, -0.13, 0.13)
+			p.push(Transform3D(Basis(Vector3.UP, PI), Vector3.ZERO))
+			p.plate("basp", o, 0.13)
+			p.pop()
 			p.pop()
 	return nm
 
@@ -412,34 +407,36 @@ static func abacus(k: Cd, w: float, h: float, rods: int, seed_ := 1) -> String:
 	var nm := "abacus_%d_%d_%d_%d" % [roundi(w * 100), roundi(h * 100), rods, seed_]
 	if k.has_part(nm):
 		return nm
+	var f := clampf(h * 0.0615, 0.035, 0.16)      # (its timbers are as thick as a frame of that height wants them)
+	var bar := h * 0.69
+	var b := minf((bar - f) / 6.4, (h - bar - f * 1.56) / 2.6)
 	var bead := {}
-	var b := h / 9.6
-	for key: String in ["gz.cr", "ic", "gz.em"]:
+	for key: String in ["lq.ox", "horn", "blkw"]:
 		var q := k.piece("bead_%s_%d" % [key, roundi(b * 1000)])
-		q.lathe("gz.wh" if key == "ic" else key, PackedVector2Array([v2(0.018, -b * 0.42), v2(b * 0.30, -b * 0.40), v2(b * 0.60, 0.0), v2(b * 0.30, b * 0.40), v2(0.018, b * 0.42)]), 18)
+		var e := minf(0.018, b * 0.12)
+		q.lathe(key, PackedVector2Array([v2(e, -b * 0.42), v2(b * 0.30, -b * 0.40), v2(b * 0.60, 0.0), v2(b * 0.30, b * 0.40), v2(e, b * 0.42)]), 18 if b > 0.1 else 12)
 		bead[key] = "bead_%s_%d" % [key, roundi(b * 1000)]
 	var p := k.piece(nm)
 	var rng := RandomNumberGenerator.new()
 	rng.seed = 900 + seed_
-	for q: Array in [[-w * 0.5, 0.0, w * 0.5, 0.16], [-w * 0.5, h - 0.16, w * 0.5, h], [-w * 0.5, 0.0, -w * 0.5 + 0.16, h], [w * 0.5 - 0.16, 0.0, w * 0.5, h], [-w * 0.5, h * 0.69, w * 0.5, h * 0.69 + 0.09]]:
-		p.bx("lq.cr", q[0], q[1], 0.02, q[2], q[3], 0.20, 0.012)
-	p.bx("lq.bk", -w * 0.5 + 0.1, 0.1, 0.0, w * 0.5 - 0.1, h - 0.1, 0.03, 0.0, "n")
-	for y: float in [0.16, h - 0.18]:
-		p.bx("gilt", -w * 0.5 + 0.16, y, 0.03, w * 0.5 - 0.16, y + 0.02, 0.205, 0.0)
+	var d := maxf(0.06, f * 1.25)
+	var mid := 0.02 + d * 0.55
+	for q: Array in [[-w * 0.5, 0.0, w * 0.5, f], [-w * 0.5, h - f, w * 0.5, h], [-w * 0.5, 0.0, -w * 0.5 + f, h], [w * 0.5 - f, 0.0, w * 0.5, h], [-w * 0.5, bar, w * 0.5, bar + f * 0.56]]:
+		p.bx("wal", q[0], q[1], 0.02, q[2], q[3], 0.02 + d, minf(0.012, f * 0.12))
+	p.bx("lq.bk", -w * 0.5 + f * 0.6, f * 0.6, 0.0, w * 0.5 - f * 0.6, h - f * 0.6, 0.026, 0.0, "n")
+	for y: float in [f, h - f * 1.12]:
+		p.bx("brass", -w * 0.5 + f, y, 0.03, w * 0.5 - f, y + f * 0.12, 0.024 + d, 0.0)
 	for j in rods:
-		var x := -w * 0.5 + 0.16 + (w - 0.32) * (j + 0.5) / rods
-		p.tube("brass", PackedVector3Array([Vector3(x, 0.14, 0.12), Vector3(x, h - 0.14, 0.12)]), 0.012, 7)
+		var x := -w * 0.5 + f + (w - 2.0 * f) * (j + 0.5) / rods
+		p.tube("brass", PackedVector3Array([Vector3(x, f * 0.9, mid), Vector3(x, h - f * 0.9, mid)]), minf(0.012, b * 0.085), 6)
 		var up := rng.randi_range(0, 5)
 		var red := j > rods * 0.45 and rng.randf() < 0.8
 		for i in 5:
-			var y := 0.18 + b * (i + 0.5) if i < 5 - up else h * 0.69 - b * (4.5 - i)
-			p.put_flat(bead["gz.cr" if red else ("ic" if i % 2 == 0 else "gz.em")], Transform3D(Basis.IDENTITY, Vector3(x, y, 0.12)), k)
+			var y := f * 1.12 + b * (i + 0.5) if i < 5 - up else bar - b * (4.5 - i)
+			p.put_flat(bead["lq.ox" if red else ("horn" if i % 2 == 0 else "blkw")], Transform3D(Basis.IDENTITY, Vector3(x, y, mid)), k)
 		var top := rng.randi_range(0, 2)
 		for i in 2:
-			p.put_flat(bead["gz.cr" if red else "gz.em"], Transform3D(Basis.IDENTITY, Vector3(x, h * 0.69 + 0.10 + b * (i + 0.5) if i < top else h - 0.18 - b * (1.5 - i), 0.12)), k)
-	for s: float in [-1.0, 1.0]:
-		for y: float in [0.08, h - 0.08]:
-			p.lathe_z("gilt", Vector3(s * (w * 0.5 - 0.08), y, 0.205), 0.045, 0.02, 14)
+			p.put_flat(bead["lq.ox" if red else "blkw"], Transform3D(Basis.IDENTITY, Vector3(x, bar + f * 0.6 + b * (i + 0.5) if i < top else h - f * 1.12 - b * (1.5 - i), mid)), k)
 	return nm
 
 

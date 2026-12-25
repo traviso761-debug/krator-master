@@ -301,7 +301,7 @@ static func school(z: Node3D) -> void:
 	k.pop()
 	for q: Array in [[-1.1, -12.7, 0.4], [1.9, -14.6, 2.2]]:
 		k.put(Parts.cushion(k, "le.#6a4a30", 0.52, 0.52, 0.20, "le.#6a4a30"), Transform3D(Basis(Vector3.UP, q[2]), Vector3(q[0], 0.0, q[1])))
-	k.put(Parts.rug(k, "wo.#26335c", 3.4, 4.2, "wo.#1a2444", "wo.cm"), Transform3D(Basis(Vector3.UP, PI * 0.5), Vector3(0.6, 0.0, -13.4)))
+	k.put(Parts.rug(k, "rp.#26335c", 3.4, 4.2, "rp.#151c36", "mu.cm"), Transform3D(Basis(Vector3.UP, PI * 0.5), Vector3(0.6, 0.0, -13.4)))
 	z.omni(Vector3(0.7, 2.2, -11.2), WARM, 0.9, 8.5, {"role": "eve", "by": 0.12, "gi": 1.4, "fog": 0.3})
 	k.put(Parts.glass_lamp(k, 2.4, 0.9, "g.oil", "rope"), Transform3D(Basis.IDENTITY, Vector3(0.7, 4.76, -11.2)))
 	z.probe(Vector3(0.9, 2.4, -14.7), Vector3(9.6, 5.2, 12.8), {"interior": true, "box": true})

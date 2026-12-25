@@ -215,6 +215,28 @@ static func up3(p: PackedVector2Array, z: float) -> PackedVector3Array:
 	return o
 
 
+## a woven band laid along two lines (l its left edge, r its right one, up: the side it shows): across it u 0..1, along it v in lengths of `per` metres, so
+## that its figures run on round every bend. For the cloths of tents, girths, the hems of hangings (cd_mats.gd: bd.*)
+func ribbon(key: String, l: PackedVector3Array, r: PackedVector3Array, up: Variant = Vector3.UP, per := 1.76, v0 := 0.0) -> void:
+	var bf := buf(key)
+	var v := v0
+	for j in l.size() - 1:
+		var base := bf.v.size()
+		var u_: Vector3 = up if up is Vector3 else (up as PackedVector3Array)[j]
+		var n := (r[j] - l[j]).cross(l[j + 1] - l[j])
+		n = (xf.basis * (n if n.dot(u_) > 0.0 else -n)).normalized()
+		var ua := (xf.basis * (r[j] - l[j])).normalized()
+		var v1 := v + ((l[j + 1] + r[j + 1]) * 0.5).distance_to((l[j] + r[j]) * 0.5) / per
+		for p: Vector3 in [l[j], r[j], r[j + 1], l[j + 1]]:
+			bf.v.append(xf * p)
+			bf.n.append(n)
+			bf.t.append_array(PackedFloat32Array([ua.x, ua.y, ua.z, 1.0]))
+		bf.u.append_array(PackedVector2Array([Vector2(0.002, v), Vector2(0.998, v), Vector2(0.998, v1), Vector2(0.002, v1)]))
+		var cw := (bf.v[base + 1] - bf.v[base]).cross(bf.v[base + 2] - bf.v[base]).dot(n) < 0.0
+		bf.i.append_array(PackedInt32Array([base, base + 1, base + 2, base, base + 2, base + 3] if cw else [base, base + 2, base + 1, base, base + 3, base + 2]))
+		v = v1
+
+
 # ------------------------------------------------------------------ ruled faces
 ## the skin between two lines of the same count, smooth where it bends less than `crease` says (a cosine), sharp where it bends more. UV in
 ## metres: along the first line, and across. sg turns it over

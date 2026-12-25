@@ -99,6 +99,10 @@ static func rug(k: Cd, key: String, w: float, l: float, edge := "rp.cr", fringe 
 	var y := 0.016
 	p.panel(key, Vector3(-a, y, b), Vector3(a, y, b), Vector3(a, y, -b), Vector3(-a, y, -b), Vector3.UP)
 	p.bx(edge, -a, 0.0, -b, a, y - 0.0005, b, 0.0, "tb")
+	if key.begins_with("rp."):      # (a plain one has its border woven in: a stripe and a line)
+		for q: Array in [[0.0, 0.055, edge], [0.105, 0.150, edge], [0.175, 0.190, fringe if fringe != "" else edge]]:
+			if minf(a, b) > float(q[1]) * 2.0:
+				p.band(str(q[2]), Cd.rect2(-a + float(q[0]), -b + float(q[0]), a - float(q[0]), b - float(q[0])), Cd.rect2(-a + float(q[1]), -b + float(q[1]), a - float(q[1]), b - float(q[1])), y + 0.0016, true)
 	if fringe != "":
 		var n := maxi(8, roundi(w / 0.045))
 		for s: float in [-1.0, 1.0]:
@@ -304,7 +308,7 @@ static func stand_lamp(k: Cd, h := 1.5, glow := "g.oil", key := G) -> String:
 	k.shadeless(nm)
 	turn(p, key, [[0.0, 0.0], [0.20, 0.0], [0.21, 0.025], [0.17, 0.05], [0.09, 0.075], [0.05, 0.13], [0.035, 0.18], [0.055, 0.22], [0.030, 0.26], [0.024, h * 0.45], [0.045, h * 0.5], [0.024, h * 0.55], [0.022, h - 0.22], [0.05, h - 0.19], [0.03, h - 0.16], [0.085, h - 0.12], [0.10, h - 0.09]], 20)
 	p.loft(key, [[Cd.fluted(0.10, 8, 0.10, 0.0, 4, true), h - 0.115], [Cd.fluted(0.155, 8, 0.14, 0.0, 4, true), h - 0.05], [Cd.fluted(0.135, 8, 0.12, 0.0, 4, true), h - 0.055]])
-	turn(p, glow, [[0.02, h - 0.08], [0.095, h - 0.045], [0.12, h + 0.04], [0.09, h + 0.13], [0.03, h + 0.19], [0.0, h + 0.20]], 18)
+	turn(p, glow, [[0.03, h - 0.075], [0.078, h - 0.045], [0.098, h + 0.02], [0.092, h + 0.075], [0.058, h + 0.135], [0.047, h + 0.18], [0.056, h + 0.215], [0.076, h + 0.240], [0.071, h + 0.242], [0.050, h + 0.215], [0.040, h + 0.18], [0.0, h + 0.13]], 20)      # (a chimney of glass, open above: it had been an egg, and looked like one)
 	p.sol_cyl(Vector3.ZERO, 0.16, h)
 	return nm
 

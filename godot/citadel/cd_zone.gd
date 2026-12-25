@@ -397,7 +397,7 @@ func _press(g: Dictionary, l: SpotLight3D) -> void:
 		if (g["o"] as Dictionary).get("flip_y", false):      # (a pane that lies: its north is the lower edge of what the sun sees)
 			im.flip_y()
 		im.resize(PRESS, PRESS, Image.INTERPOLATE_LANCZOS)
-		im.adjust_bcs(1.0, 1.08, 1.45)      # (what the marble gives back is paler than the glass)
+		im.adjust_bcs(1.0, 1.08, float((g["o"] as Dictionary).get("sat", 1.45)))      # (what the marble gives back is paler than the glass)
 		var lead: float = (g["o"] as Dictionary).get("pale", 0.0)
 		if lead > 0.0:
 			im.adjust_bcs(1.0 + lead, 1.0, 1.0 - lead * 0.5)

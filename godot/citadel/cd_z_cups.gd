@@ -31,7 +31,7 @@ static func build(z: Node3D) -> void:
 
 # ------------------------------------------------------------------ the court
 const FACE := {
-	"bands": [[0.0, 0.5, "cu.gy"], [0.5, 5.0, "pt.wh"], [5.0, 5.06, "gilt"], [5.06, 5.8, "ink.b"], [5.8, 5.86, "gilt"], [5.86, 99.0, "pt.wh"]],
+	"bands": [[0.0, 0.5, "cu.gy"], [0.5, 5.0, "lime"], [5.0, 5.05, "trav"], [5.05, 5.8, "ink.b"], [5.8, 5.85, "trav"], [5.85, 99.0, "lime"]],
 	"frieze": {"ids": ["alph", "honey"], "y": 5.08, "h": 0.68, "key": "ink.b"},
 	"door": {"h": {"orders": [[0.09, -0.05, "gilt"], [0.30, 0.05, "zell"], [0.07, 0.07, "gilt"]], "rev": "pt.wh"}, "s": {"orders": [[0.17, -0.025, "pt.bk"]], "rev": "pt.wh"}},
 	"wall": []}
@@ -314,7 +314,7 @@ static func _cupboard(k: Cd, hue: String, trim: String, seed_: int) -> void:
 	k.bx("lq." + hue, -1.22, 2.22, 0.0, 1.22, 2.55, 1.10, 0.0, "n")
 	for s: float in [-1.0, 1.0]:
 		k.bx("lq." + hue, minf(s * 1.22, s * 1.06), 0.62, 0.0, maxf(s * 1.22, s * 1.06), 2.22, 1.10, 0.0, "ntb")
-	k.quad("cedar", Vector3(-1.06, 0.62, 0.03), Vector3(1.06, 0.62, 0.03), Vector3(1.06, 2.22, 0.03), Vector3(-1.06, 2.22, 0.03), Vector3(0, 0, 1))
+	k.quad("wal", Vector3(-1.06, 0.62, 0.03), Vector3(1.06, 0.62, 0.03), Vector3(1.06, 2.22, 0.03), Vector3(-1.06, 2.22, 0.03), Vector3(0, 0, 1))
 	k.flat("lq." + trim, Cd.rect2(-1.06, 0.0, 1.06, 1.06), 2.22, false)
 	for q: Array in [[-1.22, 2.52, 1.22, 2.60, 1.16], [-1.22, 2.18, 1.22, 2.24, 1.12], [-1.22, 0.58, 1.22, 0.64, 1.12]]:
 		k.bx("gilt", q[0], q[1], 0.0, q[2], q[3], q[4], 0.0, "n")

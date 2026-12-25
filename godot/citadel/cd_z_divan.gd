@@ -277,13 +277,13 @@ static func _ante(z: Node3D) -> void:
 	var k: Cd = z.k
 	var pane := Cd.rect2(9.6, -18.5, 13.2, -5.5)
 	var r := Rooms.dress(z, "divan.ante", {
-		"floor": {"key": "maho", "border": [[0.32, "blk"], [0.04, "brass"]]},
-		"bands": [[0.0, 0.2, "blk"], [0.2, 1.1, "maho"], [1.1, 1.17, "gilt"], [1.17, 4.7, "da.oc"], [4.7, 4.76, "gilt"], [4.76, 5.4, "ink.r"], [5.4, 99.0, "ta.ma"]],
+		"floor": {"key": "wal", "border": [[0.32, "beam.k"], [0.03, "brass"]]},
+		"bands": [[0.0, 0.2, "basp"], [0.2, 1.1, "marq"], [1.1, 1.15, "gilt.2"], [1.15, 4.7, "da.#6b5a3c"], [4.7, 4.74, "gilt.2"], [4.74, 5.4, "ink.r"], [5.4, 99.0, "ta.#3a1c18"]],
 		"frieze": {"ids": ["savage"], "y": 4.80, "h": 0.55, "key": "ink.r"},
-		"door": {"o": {"orders": [[0.08, -0.05, "gilt"], [0.22, 0.05, "lq.bk"], [0.05, 0.05, "gilt"]], "rev": "ta.ma"}},
-		"wall": [], "corn": {"mould": "gilt", "h": 0.24, "d": 0.16}, "ceil": {"k": "none"}}, {"bare": [1]})
+		"door": {"o": {"orders": [[0.08, -0.05, "gilt"], [0.22, 0.05, "lq.bk"], [0.05, 0.05, "gilt"]], "rev": "wal"}},
+		"wall": [], "corn": {"mould": "wal", "h": 0.24, "d": 0.16}, "ceil": {"k": "none"}}, {"bare": [1]})
 	# a glazed ceiling: a well of light over the counting frame
-	Rooms.flat_hole(k, "ta.ma", r["top"], pane, 6.0, false)
+	Rooms.flat_hole(k, "ta.#3a1c18", r["top"], pane, 6.0, false)
 	k.sweep("gilt", pane, PackedVector2Array([v2(0.10, 0.0), v2(0.10, -0.08), v2(-0.02, -0.14), v2(-0.10, -0.08), v2(-0.10, 0.02)]), 6.0, {"closed": true})
 	for j in 4:
 		var z0 := -18.5 + 13.0 * j / 4.0
@@ -296,7 +296,8 @@ static func _ante(z: Node3D) -> void:
 	Rooms.flat_hole(z.sh, "shade", Cd.inset(r["poly"], -0.6), PackedVector2Array(), 6.3, true)
 	# the counting frame, six metres of it, and what is needed to work it
 	Sets.on(z, r, 1, func(_L: float) -> void:
-		k.put(Craft.abacus(k, 6.6, 2.6, 17, 1), Transform3D(Basis.IDENTITY, Vector3(-2.2, 1.35, 0.0)))
+		for j in 4:      # (four rows of them, sixty rods to a row: a row for each officer of state, and what is owed is in red)
+			k.put(Craft.abacus(k, 6.6, 0.72, 64, 1 + j), Transform3D(Basis.IDENTITY, Vector3(-2.2, 1.34 + 0.735 * j, 0.0)))
 		k.sol_box(-5.6, 0.0, 0.0, 1.2, 1.3, 0.3)
 		k.bx("maho", -5.7, 0.0, 0.0, 1.3, 1.28, 0.34, 0.012, "nb")
 		k.bx("gilt", -5.72, 1.22, 0.0, 1.32, 1.26, 0.35, 0.0, "nb")
@@ -310,11 +311,11 @@ static func _ante(z: Node3D) -> void:
 			if x < -2.2:
 				k.tube("brass", PackedVector3Array([Vector3(x, 1.92, 0.02), Vector3(x, 1.95, 0.16), Vector3(x, 2.0, 0.19)]), 0.012, 7, true)
 				if j < 8:
-					k.put(Craft.turban(k, "sk." + ["ma", "gr", "bk", "bl", "cr", "sf", "tq", "vi"][j], "gz.tq"), Transform3D(Basis(Vector3.RIGHT, 0.12), Vector3(x, 1.94, 0.15)))
+					k.put(Craft.turban(k, ["mu.cm", "mu.wh"][j % 2], "gz." + ["ma", "gr", "bk", "bl", "cr", "sf", "tq", "vi"][j]), Transform3D(Basis(Vector3.RIGHT, 0.12), Vector3(x, 1.94, 0.15)))
 				k.push(Transform3D(Basis(Vector3.BACK, PI), Vector3(x + 0.30, 1.90, 0.09)))
 				k.put(Regalia.sword(k), Transform3D.IDENTITY)
 				k.pop())
-	Sets.seat(z, r, 3, 2.0, 9.4, {"base": "maho", "bed": "vt.ma", "cushions": ["da.oc", "vt.cr", "br.gold"], "roll": "br.gold", "d": 0.8})
+	Sets.seat(z, r, 3, 2.0, 9.4, {"base": "wal", "bed": "vt.#3a1210", "cushions": ["da.#6b5a3c", "vt.#5a1c18", "da.#6b5a3c"], "roll": "da.#6b5a3c", "d": 0.8})
 	Rooms.furnish(z, r, [["xanadu_court_desk", -0.2, -5.4, 90.0], ["xanadu_common_stool", -1.1, -5.4, 0.0], ["xanadu_court_desk", -0.2, 0.0, 90.0], ["xanadu_common_stool", -1.1, 0.0, 0.0], ["xanadu_court_desk", -0.2, 5.4, 90.0], ["xanadu_common_stool", -1.1, 5.4, 0.0],
 		["xanadu_court_ledger_chest", 4.55, 5.2, -90.0], ["xanadu_court_ledger_chest", 4.55, 7.0, -90.0], ["xanadu_common_water_clock", 3.9, -8.6, -30.0], ["xanadu_court_card_cabinet", -3.6, 9.4, 180.0]], {"tq": "ma"})
 	Sets.carpet(z, r, "rg.river", 2.4, 3.6, -3.0, 5.4, 0.0, "rp.ma")

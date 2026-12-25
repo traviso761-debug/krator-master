@@ -18,7 +18,7 @@ const NIGHT := "ta.#1c1411"                                                   # 
 const STEPS := ["ta.#1c1411", "ta.#3a1612", "ta.#61241a", "ta.#8c4424", "ta.#b9732f"]    # and the way up to the gold
 const SEATS := ["vt.#571513", "vt.#2b1a17", "da.#7d4a1c"]
 const DAY := Color(1.0, 0.95, 0.86)
-const WARM := Color(1.0, 0.72, 0.42)
+const WARM := Color(1.0, 0.80, 0.56)
 const EVE := {"role": "eve", "by": 0.5}
 
 
@@ -55,13 +55,13 @@ static func _hall(z: Node3D) -> void:
 	Rooms.floor_(z, r, {"key": "basp", "border": [[0.70, "rosso"], [0.024, "brass"]]})
 	# something has fallen into the middle of the floor, and the rings it made have corners
 	for j in 7:
-		var R := 0.62 + 0.74 * j
+		var R := 0.66 + 0.74 * j
 		var a := Cd.moved(Cd.cruci(R, R, 2, R * 0.21), v2(XC, 0.0))
-		k.band("brass", a, Cd.scaled(a, (R - 0.020) / R, v2(XC, 0.0)), 0.004, true)
+		k.band("goldm", a, Cd.scaled(a, (R - 0.042) / R, v2(XC, 0.0)), 0.006, true)
 	var glass := func(x: float) -> Dictionary:
-		return {"x": x, "y": 0.75, "w": 2.3, "h": 5.4, "head": "step", "orders": jambs(0.9), "rev": "rosso", "fill": "gl.alab", "fill_d": 0.36, "lamp": [Color(1.0, 0.86, 0.66), 1.25, 13.0, 0.6]}
+		return {"x": x, "y": 0.75, "w": 2.3, "h": 5.4, "head": "step", "orders": jambs(0.9), "rev": "rosso", "fill": "gl.honey", "fill_d": 0.36, "lamp": [Color(1.0, 0.76, 0.46), 0.62, 13.0, 0.6]}
 	var rose := func(x: float) -> Dictionary:
-		return {"x": x, "y": 9.5, "w": 2.3, "h": 2.3, "head": "circle", "n": 10, "orders": [[0.16, -0.05, "rosso"], [0.024, 0.01, "gilt"]], "rev": "rosso", "fill": "gl.alab", "fill_d": 0.36, "lamp": [Color(1.0, 0.86, 0.66), 2.6, 12.0, 0.8]}
+		return {"x": x, "y": 9.5, "w": 2.3, "h": 2.3, "head": "circle", "n": 10, "orders": [[0.16, -0.05, "rosso"], [0.024, 0.01, "gilt"]], "rev": "rosso", "fill": "gl.honey", "fill_d": 0.36, "lamp": [Color(1.0, 0.76, 0.46), 1.3, 12.0, 0.8]}
 	# (east: the frame's x runs south; west: it runs north)
 	var win := {1: [glass.call(0.0), glass.call(14.6)]}
 	var more := {3: []}
@@ -87,6 +87,10 @@ static func _hall(z: Node3D) -> void:
 			xs.append(-float(COLS[COLS.size() - 1 - j]))
 		xs.append(19.0)
 		Sets.arcade(k, xs, 9.4, TOP + 0.02, {"t": 0.9, "head": "step", "key": "rosso", "rev": "rosso", "edge": "gilt", "gap": 2.3})
+		k.pop()
+	for x: float in [-11.0, 7.0]:      # (what goes on behind these two is nobody's business)
+		k.push(Transform3D(Basis(Vector3.UP, PI), Vector3(x, 0.0, 19.24)))
+		k.put(Parts.drapes(k, "vt.#3a1412", 1.60, 2.42, {"line": "vt.#3a1412", "tie": 1.05, "rod": "wal"}), Transform3D.IDENTITY)
 		k.pop()
 	z.thing({"id": "feast.columns", "p": Vector3(6.5, 1.6, -0.6), "kind": "look"})
 	z.thing({"id": "feast.floor", "p": Vector3(-2.0, 0.3, 0.0), "kind": "look"})
@@ -123,7 +127,7 @@ static func pillar(k: Cd, h: float, r: float, cap: float, key := "rosso", foot :
 	return nm
 
 
-## what stands in the gold: one cup each, black or silver, and a lamp the size of an egg behind it
+## what stands in the gold: one cup each, black or silver, and a flame on either side of it
 static func _niches(z: Node3D, r: Dictionary) -> void:
 	var k: Cd = z.k
 	var n := 0
@@ -135,7 +139,7 @@ static func _niches(z: Node3D, r: Dictionary) -> void:
 			k.bx("basp", -0.17, 0.0, -0.36, 0.17, 0.52, -0.06, 0.012, "b")
 			k.put(_cup_of(k, n % 4), Transform3D(Basis(Vector3.UP, 0.35 * sin(n * 1.7)), Vector3(0, 0.52, -0.21)))
 			for s: float in [-1.0, 1.0]:
-				k.put(_egg(k), Transform3D(Basis.IDENTITY, Vector3(s * 0.46, 0.0, -0.25)))
+				k.put(_flame(k), Transform3D(Basis.IDENTITY, Vector3(s * 0.46, 0.0, -0.25)))
 			if n % 2 == 0:
 				z.omni((k.xf as Transform3D) * Vector3(0, 1.0, 0.10), WARM, 0.95, 4.4, {"gi": 1.6, "fog": 0.3, "spec": 0.25, "role": "eve", "by": 0.75})
 			else:
@@ -146,13 +150,15 @@ static func _niches(z: Node3D, r: Dictionary) -> void:
 			n += 1
 
 
-static func _egg(k: Cd) -> String:
-	if k.has_part("feast_egg"):
-		return "feast_egg"
-	var p := k.piece("feast_egg", 50.0)
-	p.lathe("brass", PackedVector2Array([v2(0.0, 0.0), v2(0.045, 0.0), v2(0.040, 0.012), v2(0.016, 0.022), v2(0.030, 0.040)]), 14)
-	p.lathe("g.oil", PackedVector2Array([v2(0.026, 0.038), v2(0.040, 0.062), v2(0.040, 0.088), v2(0.022, 0.112), v2(0.0, 0.118)]), 14)
-	return "feast_egg"
+## a light for a table: butter in a silver goblet
+static func _flame(k: Cd) -> String:
+	if k.has_part("feast_flame"):
+		return "feast_flame"
+	var p := k.piece("feast_flame", 60.0)
+	p.lathe("silv", PackedVector2Array([v2(0.0, 0.0), v2(0.052, 0.0), v2(0.046, 0.010), v2(0.013, 0.030), v2(0.018, 0.052), v2(0.011, 0.074), v2(0.050, 0.112), v2(0.060, 0.150), v2(0.064, 0.152), v2(0.057, 0.150), v2(0.050, 0.138)]), 22)
+	p.lathe("cal", PackedVector2Array([v2(0.052, 0.139), v2(0.0, 0.141)]), 22)
+	p.lathe("g.flame", PackedVector2Array([v2(0.003, 0.140), v2(0.012, 0.158), v2(0.011, 0.176), v2(0.0, 0.212)]), 10)
+	return "feast_flame"
 
 
 ## what was drunk from when something was sworn: a beaker, a horn on its foot, a flask with a stirrup, a pair of bowls joined
@@ -218,7 +224,7 @@ static func _ceiling(z: Node3D) -> void:
 	k.flat("goldm", p, y, false)
 	Rooms.shade_top(z, Cd.rect2(-19.0, -19.0, 15.0, 19.0), y + 0.6)
 	for zz: float in [-11.5, 0.0, 11.5]:
-		z.area(Vector3(XC, y - 0.1, zz), Vector3(0, -1, 0), 7.6, 9.0, Color(1.0, 0.72, 0.44), 1.35, 18.0, {"role": "eve", "by": 0.55, "gi": 1.5, "fog": 0.4, "spec": 0.4})
+		z.area(Vector3(XC, y - 0.1, zz), Vector3(0, -1, 0), 7.6, 9.0, Color(1.0, 0.86, 0.64), 1.25, 18.0, {"role": "eve", "by": 0.55, "gi": 1.5, "fog": 0.4, "spec": 0.4})
 	var r2 := {"poly": Cd.rect2(-19, -19, 15, 19), "y": 0.0, "h": TOP, "c": v2(XC, 0.0)}
 	for zz: float in [-3.6, 7.4]:
 		Sets.hung(z, r2, "wheel", 0.0, zz, 13.9, 5.6, 3.6, 16.0, {"r": 2.5, "n": 40, "shadow": true})
@@ -247,7 +253,7 @@ static func _gallery(z: Node3D) -> void:
 	z.prop("xanadu_court_dulcimer", Vector3(3.2, 6.4, -17.4), 0.3)
 	z.prop("xanadu_court_instrument_rack", Vector3(-9.6, 6.4, -18.5), 0.0)
 	z.prop("xanadu_court_instrument_rack", Vector3(8.6, 6.4, -18.5), 0.0)
-	k.put(Parts.rug(k, "wo.#571513", 9.0, 2.2, "wo.#1c1411", "wo.#b08a50"), Transform3D(Basis.IDENTITY, Vector3(-2.0, 6.402, -17.4)))
+	k.put(Parts.rug(k, "rp.#571513", 9.0, 2.2, "rp.#1c1411", "mu.oc"), Transform3D(Basis.IDENTITY, Vector3(-2.0, 6.402, -17.4)))
 	for q: Array in [[-13.0, 0], [-11.2, 1], [-7.0, 0], [-2.6, 1], [-0.9, 0], [6.4, 1], [10.4, 0], [12.2, 1]]:
 		k.put(Parts.cushion(k, SEATS[q[1]], 0.66, 0.66, 0.18), Transform3D(Basis(Vector3.UP, 0.2 * sin(float(q[0]))), Vector3(q[0], 6.42, -17.1)))
 	for s: float in [-1.0, 1.0]:
@@ -311,23 +317,24 @@ static func _high(z: Node3D) -> void:
 	k.push(Transform3D(Basis(Vector3.UP, PI), Vector3(0, 0, 0.27)))
 	k.lathe_z("basp", Vector3.ZERO, 2.79, 0.02, 64)
 	k.pop()
-	# its crown: seventy-two needles of leaf, longest along its middle
-	k.lathe_z("goldm", Vector3(0, 0, 0.0), 3.02, 0.012, 96)
-	for j in 72:
-		var a := TAU * j / 72.0
-		var L := 3.45 + 0.60 * fposmod(j * 0.618034, 1.0) + 1.05 * absf(sin(a)) * fposmod(j * 0.754877, 1.0) + (0.35 if j % 9 == 4 else 0.0)
+	# its crown: two hundred and sixteen needles of leaf, no two of a length, drawn out into streamers as one sees them in the sky
+	k.lathe_z("goldm", Vector3(0, 0, 0.0), 2.96, 0.010, 96)
+	for j in 216:
+		var a := TAU * j / 216.0
+		var out := pow(absf(sin(a + 0.35 * sin(a * 2.0 + 0.6))), 3.0) * 1.15 + 0.55 * pow(absf(cos(a * 1.5 + 0.9)), 6.0)
+		var L := 3.08 + (0.24 + out) * (0.35 + 0.65 * fposmod(j * 0.618034, 1.0)) * (1.0 if j % 3 else 0.45)
 		var d := v2(sin(a), cos(a))
 		var n := v2(d.y, -d.x)
-		var w := 0.118
+		var w := 0.040
 		var p0 := d * 2.60 - n * w
 		var p1 := d * 2.60 + n * w
 		var m0 := d * 2.60
 		var t := d * L
-		k.face("goldm", PackedVector3Array([Vector3(p0.x, p0.y, 0.006), Vector3(m0.x, m0.y, 0.10), Vector3(t.x, t.y, 0.012)]), Vector3(-n.x, -n.y, 1.0).normalized())
-		k.face("goldm", PackedVector3Array([Vector3(p1.x, p1.y, 0.006), Vector3(t.x, t.y, 0.012), Vector3(m0.x, m0.y, 0.10)]), Vector3(n.x, n.y, 1.0).normalized())
+		k.face("goldm", PackedVector3Array([Vector3(p0.x, p0.y, 0.006), Vector3(m0.x, m0.y, 0.055), Vector3(t.x, t.y, 0.010)]), Vector3(-n.x, -n.y, 1.0).normalized())
+		k.face("goldm", PackedVector3Array([Vector3(p1.x, p1.y, 0.006), Vector3(t.x, t.y, 0.010), Vector3(m0.x, m0.y, 0.055)]), Vector3(n.x, n.y, 1.0).normalized())
 	for j in 10:
 		var a := TAU * (j + 0.5) / 10.0
-		z.omni((k.xf as Transform3D) * Vector3(sin(a) * 2.42, cos(a) * 2.42, 0.22), Color(1.0, 0.78, 0.48), 3.2, 3.6, {"nogi": true, "fog": 0.8, "spec": 0.4, "att": 1.0})
+		z.omni((k.xf as Transform3D) * Vector3(sin(a) * 2.42, cos(a) * 2.42, 0.22), Color(1.0, 0.88, 0.66), 3.6, 3.8, {"nogi": true, "fog": 0.8, "spec": 0.4, "att": 1.0})
 	k.pop()
 	z.area(Vector3(XC, 5.55, 18.6), Vector3(0, 0, -1), 6.4, 6.4, Color(1.0, 0.78, 0.48), 0.10, 9.0, {"gi": 1.6, "fog": 0.0, "spec": 0.0})      # (what comes back off the leaf)
 	# the Sultan's place, which is four people's, and eight more
@@ -367,7 +374,7 @@ static func _table(z: Node3D, l: float, w: float, at: Transform3D, seats: int) -
 	for j in n:
 		var x := -l * 0.5 + l * (j + 0.5) / n
 		if j % 4 == 3:
-			t.put(Parts.stand_lamp(t, 0.30, "g.oil", "brass"), Transform3D(Basis.IDENTITY, Vector3(x, 0.388, 0.0)))
+			t.put(_flame(t), Transform3D(Basis.IDENTITY, Vector3(x, 0.386, 0.0)))
 		elif j % 8 == 5:
 			t.put(Parts.ewer(t, 0.36, "silv"), Transform3D(Basis(Vector3.UP, j * 1.1), Vector3(x, 0.388, 0.06)))
 			t.put(Parts.cup(t, "silv"), Transform3D(Basis.IDENTITY, Vector3(x + 0.15, 0.388, -0.05)))
@@ -396,7 +403,7 @@ static func _tables(z: Node3D) -> void:
 	# the lesser guests, in the aisles
 	for q: Array in [[-14.9, 0.6], [-14.9, 6.4], [-14.9, 12.6], [10.9, -3.4], [10.9, 3.2], [10.9, 13.0]]:
 		var r := {"c": v2(q[0], q[1]), "y": 0.0}
-		k.put(Parts.rug(k, "wo.#4a1613", 3.2, 4.4, "wo.#1c1411", "wo.#b08a50"), Transform3D(Basis.IDENTITY, Vector3(q[0], 0.004, q[1])))
+		k.put(Parts.rug(k, "rp.#4f1614", 3.2, 4.4, "rp.#1c1411", "mu.oc"), Transform3D(Basis.IDENTITY, Vector3(q[0], 0.004, q[1])))
 		Sets.tray(z, r, 0.0, 0.0, ["pilaf", "fruit", "bread", "sweets"], {"r": 0.72, "h": 0.42, "key": "brass", "cups": 6})
 		Sets.round_seats(z, r, 0.0, 0.0, 1.28, 6, SEATS, 0.2)
 	z.prop("xanadu_court_sorbet_table", Vector3(12.9, 0, -11.4), -PI * 0.5)
@@ -407,7 +414,7 @@ static func _balcony(z: Node3D) -> void:
 	var k: Cd = z.k
 	var r := Rooms.rec(z, "feast.balcony")
 	Rooms.floor_(z, r, {"key": "cu.#8a5a48", "border": [[0.34, "basp"]]})
-	Rooms.walls(z, r, {"bands": [[0.0, 0.42, "basp", 0.03], [0.42, 99.0, "reda"]], "door": {"g": {"head": "step", "orders": [[0.24, -0.05, "rosso"], [0.14, 0.05, "basp"]], "rev": "rosso"}}}, {"only": [0, 2, 3], "h": 9.0})
+	Rooms.walls(z, r, {"bands": [[0.0, 0.42, "basp", 0.03], [0.42, 4.55, "reda"], [4.55, 5.45, "andf", 0.02], [5.45, 99.0, "reda"]], "door": {"g": {"head": "step", "orders": [[0.24, -0.05, "rosso"], [0.14, 0.05, "basp"]], "rev": "rosso"}}}, {"only": [0, 2, 3], "h": 9.0})
 	open_side(k)
 	Rooms.ceiling(z, r, r["poly"], 9.0, {"k": "beams", "beam": "beam.k", "bracket": "beam.k", "gold": "beam.k", "gap": 1.2, "board": "smok.w"})
 	for j in 4:
@@ -418,7 +425,7 @@ static func _balcony(z: Node3D) -> void:
 			k.put(Parts.cushion(k, SEATS[j % 2], 0.8, 0.46, 0.10), Transform3D(Basis(Vector3.UP, PI * 0.5), Vector3(16.70, 0.44, lerpf(q[0], q[1], (j + 0.5) / 3.0))))
 	for j in 5:
 		Sets.pot(z, r, ["palmfan", "fern", "palmfan", "fern", "palmfan"][j], 1.45, -16.4 + 8.2 * j, 0.62, "cu.#3a322c", "cu.#3a322c", 1.1)
-	z.area(Vector3(20.4, 3.0, 0.0), Vector3(-1, -0.12, 0), 37.0, 4.4, DAY, 0.55, 14.0, {"role": "day", "gi": 1.5, "fog": 0.2, "spec": 0.3})
+	z.area(Vector3(20.4, 3.0, 0.0), Vector3(-1, -0.12, 0), 37.0, 4.4, DAY, 0.55, 4.7, {"role": "day", "gi": 1.5, "fog": 0.2, "spec": 0.3})
 	z.probe(Vector3(18.7, 4.4, 0.0), Vector3(4.8, 9.4, 38.4), {"box": true})
 	z.thing({"id": "feast.chasm", "p": Vector3(20.6, 1.2, 0.2), "kind": "look", "reach": 3.0})
 

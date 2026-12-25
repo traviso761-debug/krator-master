@@ -8,6 +8,7 @@ uniform bool metres = false;
 uniform vec3 day = vec3(1.0);
 uniform float deep = 1.35;              // how strong the glass is: its colour to this power
 uniform float lead = 0.035;
+uniform vec3 tint = vec3(1.0);
 
 float h1(vec2 p) { vec3 q = fract(vec3(p.xyx) * 0.1031); q += dot(q, q.yzx + 33.33); return fract((q.x + q.y) * q.z); }
 float vn(vec2 p) { vec2 i = floor(p); vec2 f = fract(p); f = f * f * (3.0 - 2.0 * f); return mix(mix(h1(i), h1(i + vec2(1, 0)), f.x), mix(h1(i + vec2(0, 1)), h1(i + vec2(1, 1)), f.x), f.y); }
@@ -16,7 +17,7 @@ void fragment() {
 	vec2 uv = metres ? UV / size : vec2(fract(UV.x), UV.y);
 	vec2 gx = metres ? dFdx(UV) / size : dFdx(UV);
 	vec2 gy = metres ? dFdy(UV) / size : dFdy(UV);
-	vec3 c = textureGrad(alb, uv, gx, gy).rgb;
+	vec3 c = textureGrad(alb, uv, gx, gy).rgb * tint;
 	float l = max(c.r, max(c.g, c.b));
 	float glass = smoothstep(lead * 0.5, lead * 1.6, l);
 	vec2 p = uv * size * 14.0;

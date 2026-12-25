@@ -67,9 +67,9 @@ static func _hub(z: Node3D) -> void:
 	k.tube("vt.cr", PackedVector3Array([Vector3(0, 0.40, 0), Vector3(0, 26.5, 0)]), 0.011, 6)
 	k.lathe("gilt", PackedVector2Array([v2(0.0, 0.03), v2(0.035, 0.13), v2(0.055, 0.22), v2(0.045, 0.30), v2(0.02, 0.34), v2(0.028, 0.37), v2(0.0, 0.41)]), 20)
 	# light: the drum's sixteen windows by day, the ring's lamps and a row of flames at the water by night
-	var sky: Light3D = z.area(Vector3(0, 18.4, 0), Vector3(0, -1, 0), 9.0, 9.0, DAY, 0.42, 26.0, {"role": "day", "gi": 1.2, "fog": 0.5, "spec": 0.5, "name": "Drum"})
+	var sky: Light3D = z.area(Vector3(0, 18.4, 0), Vector3(0, -1, 0), 9.0, 9.0, DAY, 0.20, 26.0, {"role": "day", "gi": 0.75, "fog": 0.5, "spec": 0.5, "name": "Drum"})
 	z.lamp_under(sky, WATER, FAR_BIT)
-	var up: Light3D = z.area(Vector3(0, 15.0, 0), Vector3(0, 1, 0), 9.0, 9.0, DAY, 0.26, 16.0, {"role": "day", "gi": 0.6, "fog": 0.0, "spec": 0.0, "name": "DrumUp"})
+	var up: Light3D = z.area(Vector3(0, 15.0, 0), Vector3(0, 1, 0), 9.0, 9.0, DAY, 0.13, 16.0, {"role": "day", "gi": 0.35, "fog": 0.0, "spec": 0.0, "name": "DrumUp"})
 	z.lamp_under(up, WATER, FAR_BIT)
 	for j in 8:
 		var a := TAU * (j + 0.5) / 8.0
@@ -224,10 +224,10 @@ static func _saffron(z: Node3D) -> void:
 static func _green(z: Node3D) -> void:
 	var k: Cd = z.k
 	var r := Rooms.dress(z, "wheel.green", {
-		"floor": {"key": "jad", "border": [[0.35, "neph"], [0.04, "brass"], [0.25, "cal"], [0.04, "brass"]]},
-		"bands": [[0.0, 0.2, "neph"], [0.2, 1.5, "gz.em"], [1.5, 1.58, "gilt"], [1.58, 4.9, "ta.dg"], [4.9, 4.96, "gilt"], [4.96, 99.0, "ta.gr"]],
+		"floor": {"key": "serp", "border": [[0.35, "basp"], [0.03, "brass"]]},
+		"bands": [[0.0, 0.2, "basp"], [0.2, 1.5, "jad"], [1.5, 1.56, "gilt.2"], [1.56, 4.9, "ta.dg"], [4.9, 4.94, "gilt.2"], [4.94, 99.0, "ta.#1a2a1c"]],
 		"door": {"h": {"orders": [[0.08, -0.05, "gilt"], [0.24, 0.05, "gn.gr"], [0.06, 0.06, "gilt"]], "rev": "ta.gr"}, "g": {"orders": [[0.08, -0.05, "gilt"], [0.24, 0.05, "gn.gr"], [0.06, 0.06, "gilt"]], "rev": "ta.gr"}},
-		"wall": [], "ceil": {"k": "flat", "key": "pt.li"}},
+		"wall": [], "ceil": {"k": "flat", "key": "goldm"}},      # (old leaf, brown with a century of steam)
 		{"win": {1: [{"x": -4.5, "y": 0.9, "w": 2.2, "h": 3.9, "head": "persian", "orders": [[0.05, -0.03, "gilt"], [0.18, 0.05, "gn.gr"], [0.05, 0.05, "gilt"]], "rev": "ta.gr", "fill": "gl.tree", "fill_d": 0.4, "pic": true, "lamp": [Color(0.94, 1.0, 0.84), 1.7, 11.0, 0.6]},
 			{"x": 4.5, "y": 0.9, "w": 2.2, "h": 3.9, "head": "persian", "orders": [[0.05, -0.03, "gilt"], [0.18, 0.05, "gn.gr"], [0.05, 0.05, "gilt"]], "rev": "ta.gr", "fill": "gl.river", "fill_d": 0.4, "pic": true, "lamp": [Color(0.94, 1.0, 0.84), 1.7, 11.0, 0.6]}]}})
 	# an arbour indoors: a trellis of cane from the wall's foot over the ceiling, vines grown through it, frosted panes behind
@@ -241,10 +241,10 @@ static func _green(z: Node3D) -> void:
 			arc.append(Vector3(x, 3.9 + 2.15 * sin(t), -6.55 * cos(t)))
 		arc.insert(0, Vector3(x, 1.6, -6.72))
 		arc.append(Vector3(x, 1.6, 6.72))
-		k.tube("lq.li" if j % 2 == 0 else "lq.oc", arc, 0.035, 6)
+		k.tube("bamb", arc, 0.035, 8)
 	for j in 13:
 		var t := PI * (j + 0.5) / 13.0
-		k.tube("lq.oc", PackedVector3Array([Vector3(9.55, 3.9 + 2.13 * sin(t), -6.5 * cos(t)), Vector3(21.95, 3.9 + 2.13 * sin(t), -6.5 * cos(t))]), 0.022, 6)
+		k.tube("bamb", PackedVector3Array([Vector3(9.55, 3.9 + 2.13 * sin(t), -6.5 * cos(t)), Vector3(21.95, 3.9 + 2.13 * sin(t), -6.5 * cos(t))]), 0.022, 6)
 	for s: float in [-1.0, 1.0]:
 		for j in 60:
 			z.grow().put(["creeper", "jadeplant", "creeper", "curtain", "night"][j % 5], Vector3(9.9 + 11.8 * rng.randf(), 0.25 + 3.6 * rng.randf(), s * 6.72), PI * (0.0 if s < 0.0 else 1.0) + rng.randf_range(-0.3, 0.3), rng.randf_range(0.7, 1.1))
@@ -252,18 +252,18 @@ static func _green(z: Node3D) -> void:
 		var t := PI * rng.randf_range(0.10, 0.90)
 		z.grow().put(["curtain", "curtain2", "jadeplant"][j % 3], Vector3(9.9 + 11.8 * rng.randf(), 3.86 + 2.1 * sin(t), -6.4 * cos(t)), INF, rng.randf_range(0.5, 0.9))
 	for q: Array in [[12.4, 0.0], [18.9, 0.0]]:      # lamps along the trellis's crown throw their light up on a painted sky (there is another floor over it)
-		z.area(Vector3(q[0], 5.55, q[1]), Vector3(0, 1, 0), 5.6, 7.0, Color(1.0, 0.92, 0.66), 1.1, 5.0, {"gi": 1.6, "fog": 0.0, "spec": 0.0})
-		z.area(Vector3(q[0], 5.9, q[1]), Vector3(0, -1, 0), 5.6, 7.0, Color(0.92, 1.0, 0.72), 0.75, 8.0, {"gi": 1.2, "fog": 0.7, "spec": 0.3})
+		z.area(Vector3(q[0], 5.55, q[1]), Vector3(0, 1, 0), 5.6, 7.0, Color(1.0, 0.90, 0.66), 0.20, 5.0, {"gi": 1.1, "fog": 0.0, "spec": 0.0})
+		z.area(Vector3(q[0], 5.9, q[1]), Vector3(0, -1, 0), 5.6, 7.0, Color(0.95, 1.0, 0.80), 0.42, 8.0, {"gi": 1.0, "fog": 0.7, "spec": 0.3})
 	# four platforms of jade and matting; the copper and the long table between them
 	for q: Array in [[11.9, -4.3], [19.2, -4.3], [11.9, 4.3], [19.2, 4.3]]:
-		k.sb("neph", q[0] - 1.9, 0.0, q[1] - 1.7, q[0] + 1.9, 0.28, q[1] + 1.7, 0.02)
-		k.bx("gilt", q[0] - 1.91, 0.24, q[1] - 1.71, q[0] + 1.91, 0.265, q[1] + 1.71, 0.0, "tb")
-		k.bx("mu.oc", q[0] - 1.75, 0.28, q[1] - 1.55, q[0] + 1.75, 0.30, q[1] + 1.55, 0.0, "b")
+		k.sb("wal", q[0] - 1.9, 0.0, q[1] - 1.7, q[0] + 1.9, 0.28, q[1] + 1.7, 0.02)
+		k.bx("gilt.2", q[0] - 1.91, 0.24, q[1] - 1.71, q[0] + 1.91, 0.265, q[1] + 1.71, 0.0, "tb")
+		k.bx("plait", q[0] - 1.75, 0.28, q[1] - 1.55, q[0] + 1.75, 0.30, q[1] + 1.55, 0.0, "b")
 		var r2 := {"c": v2(q[0], q[1]), "y": 0.30}
 		Sets.tray(z, r2, 0.0, 0.0, ["sweets", "nuts"], {"r": 0.5, "h": 0.30, "key": "copr", "ewer": true, "cups": 4, "plate": "gz.em"})
-		Sets.round_seats(z, r2, 0.0, 0.0, 1.05, 4, ["vt.gr", "da.li", "sk.gr", "da.go"], 0.8)
+		Sets.round_seats(z, r2, 0.0, 0.0, 1.05, 4, ["vt.dg", "da.#6d6233", "vt.#3b3a22", "vt.dg"], 0.8)
 	Rooms.furnish(z, r, [["xanadu_common_tea_copper", 0.0, -2.0, 180.0], ["xanadu_trade_tea_tasting_table", 0.0, 1.3, 0.0], ["xanadu_common_stool", -0.9, 2.3, 0.0], ["xanadu_common_stool", 0.9, 2.3, 0.0],
-		["xanadu_court_card_cabinet", -3.7, -6.55, 0.0], ["xanadu_court_card_cabinet", 3.7, -6.55, 0.0], ["xanadu_court_wall_fountain", 0.0, -6.7, 0.0]])
+		["xanadu_court_card_cabinet", -3.7, -6.55, 0.0], ["xanadu_court_card_cabinet", 3.7, -6.55, 0.0], ["xanadu_court_wall_fountain", 0.0, -6.7, 0.0]], {"lacquer": "wal", "stone": "serp", "tile": "jad", "ceramic": "jad"})
 	Sets.shelves(z, r, 2, -5.6, -0.9, 2.2, ["tea", "jars", "tea"], {"n": 4, "wood": "lq.dg"})
 	Sets.shelves(z, r, 2, 0.9, 5.6, 2.2, ["tea", "tea", "jars"], {"n": 4, "wood": "lq.dg"})
 	for q: Array in [[-3.0, 0.0], [3.2, 0.0]]:
@@ -459,15 +459,15 @@ static func cut_shape(kind: String, w: float, h: float) -> PackedVector2Array:
 static func _white(z: Node3D) -> void:
 	var k: Cd = z.k
 	var r := Rooms.dress(z, "wheel.white", {
-		"floor": {"key": "cal", "border": [[0.35, "mb.wh"], [0.04, "brass"]]},
-		"bands": [[0.0, 0.18, "mb.wh"], [0.18, 2.6, "gz.wh"], [2.6, 2.66, "silv"], [2.66, 99.0, "pt.wh"]],
+		"floor": {"key": "trav.f", "border": [[0.35, "trav"], [0.03, "silv"]]},
+		"bands": [[0.0, 0.18, "trav"], [0.18, 2.6, "gz.wh"], [2.6, 2.64, "silv"], [2.64, 99.0, "lime"]],
 		"door": {"h": {"orders": [[0.08, -0.05, "silv"], [0.24, 0.05, "gn.wh"], [0.06, 0.06, "silv"]], "rev": "ta.wh"}},
-		"wall": [], "ceil": {"k": "vault", "key": "pt.wh", "kind": "persian", "rib": "gn.wh", "gap": 2.8, "rw": 0.3, "rd": 0.10, "end": "pt.wh"}, "wall_h": 3.4}, {"h": 3.4})
+		"wall": [], "ceil": {"k": "vault", "key": "lime", "kind": "persian", "rib": "gn.wh", "gap": 2.8, "rw": 0.3, "rd": 0.10, "end": "lime"}, "wall_h": 3.4}, {"h": 3.4})
 	# the balance he is weighed on at the turn of the year, against coin: a beam five metres long
 	k.push(Transform3D(Basis.IDENTITY, Rooms.p3(r, -2.6, 0, 0)))
-	k.prism("mb.wh", Cd.rect2(-1.0, -3.2, 1.0, 3.2), 0.0, 0.16)
+	k.prism("trav", Cd.rect2(-1.0, -3.2, 1.0, 3.2), 0.0, 0.16)
 	k.bx("silv", -1.01, 0.12, -3.21, 1.01, 0.145, 3.21, 0.0, "tb")
-	k.put(k.column("flute", 3.9, 0.17, {"key": "mb.wh", "gold": "silv", "cap": 0.34, "name": "bal"}), Transform3D(Basis.IDENTITY, Vector3(0, 0.16, 0)))
+	k.put(k.column("flute", 3.9, 0.17, {"key": "trav", "gold": "silv", "cap": 0.34, "name": "bal"}), Transform3D(Basis.IDENTITY, Vector3(0, 0.16, 0)))
 	k.ball("silv", Vector3(0, 4.2, 0), 0.13, 20, 1.0)
 	var tilt := 0.09      # (it is never level: the Sultan's side stays down)
 	k.push(Transform3D(Basis(Vector3.RIGHT, tilt), Vector3(0, 4.2, 0)))
@@ -482,7 +482,7 @@ static func _white(z: Node3D) -> void:
 		k.push(Transform3D(Basis.IDENTITY, Vector3(0, y, end.z)))
 		k.lathe("silv", PackedVector2Array([v2(0.0, -0.06), v2(0.55, -0.05), v2(0.80, 0.02), v2(0.84, 0.05), v2(0.78, 0.045), v2(0.5, -0.01), v2(0.0, -0.02)]), 36)
 		if s > 0.0:
-			k.put(Parts.cushion(k, "vt.cr", 0.95, 0.95, 0.24), Transform3D(Basis.IDENTITY, Vector3(0, 0.0, 0)))
+			k.put(Parts.cushion(k, "vt.#4a1512", 0.95, 0.95, 0.24), Transform3D(Basis.IDENTITY, Vector3(0, 0.0, 0)))
 		else:
 			for q in 9:
 				var a := TAU * q / 8.0
@@ -497,7 +497,7 @@ static func _white(z: Node3D) -> void:
 	for q: Array in [[-5.4, -2.6], [-5.4, 2.6], [5.3, 6.1], [5.3, -3.6]]:
 		Sets.pot(z, r, "treelily", q[0], q[1], 0.7, "gz.wh", "silv", 1.0)
 	for q: Array in [[-2.6, -4.2], [-2.6, 4.2], [3.0, 0.0]]:
-		Sets.hung(z, r, "glass", q[0], q[1], 7.2, 3.6, 1.5, 9.0, {"glow": "g.white", "key": "silv", "col": Color(1.0, 0.93, 0.82), "role": {}, "shadow": q[0] > 0.0})
+		Sets.hung(z, r, "glass", q[0], q[1], 7.2, 3.6, 0.62, 9.0, {"glow": "g.white", "key": "silv", "col": Color(1.0, 0.93, 0.82), "role": {}, "shadow": q[0] > 0.0})
 	z.probe(Rooms.p3(r, 0, 3.6, 0), Vector3(12.7, 7.6, 14.2), {"box": true, "interior": true, "off": Vector3(3.0, -1.4, 0)})
 	z.thing({"id": "wheel.scales", "p": Rooms.p3(r, -2.6, 1.4, 0), "kind": "look", "reach": 3.4})
 	z.thing({"id": "wheel.drawers", "p": Rooms.p3(r, -0.7, 1.0, -6.3), "kind": "open"})
@@ -508,7 +508,7 @@ static func bag(k: Cd) -> String:
 	if k.has_part("bag"):
 		return "bag"
 	var p := k.piece("bag")
-	p.lathe("vt.ma", PackedVector2Array([v2(0.0, 0.0), v2(0.13, 0.0), v2(0.17, 0.05), v2(0.165, 0.14), v2(0.10, 0.23), v2(0.035, 0.27), v2(0.06, 0.32), v2(0.075, 0.35), v2(0.0, 0.33)]), 16)
+	p.lathe("bu.#8c7a5c", PackedVector2Array([v2(0.0, 0.0), v2(0.13, 0.0), v2(0.17, 0.05), v2(0.165, 0.14), v2(0.10, 0.23), v2(0.035, 0.27), v2(0.06, 0.32), v2(0.075, 0.35), v2(0.0, 0.33)]), 16)
 	p.lathe("gilt", PackedVector2Array([v2(0.045, 0.262), v2(0.05, 0.275), v2(0.045, 0.288)]), 12)
 	return "bag"
 

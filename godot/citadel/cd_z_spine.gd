@@ -8,7 +8,7 @@ const Rooms := preload("res://citadel/cd_rooms.gd")
 const Parts := preload("res://citadel/cd_parts.gd")
 const Sets := preload("res://citadel/cd_sets.gd")
 ## what the masons mixed: how far along, and the colour
-const TONE := [[0.0, "ead9c2"], [0.16, "e2c3a4"], [0.33, "d29a7a"], [0.50, "b3634f"], [0.65, "86352e"], [0.80, "561a18"], [0.92, "2e0d0e"], [1.0, "1d0809"]]
+const TONE := [[0.0, "ead9c2"], [0.16, "e2c3a4"], [0.33, "d29a7a"], [0.50, "b3634f"], [0.65, "86352e"], [0.80, "62241e"], [0.92, "431819"], [1.0, "321214"]]
 const Y := 4.2            # where the vault springs
 const A := 2.4            # half its width
 const ZC := 0.1           # its middle
@@ -108,6 +108,17 @@ static func _part(z: Node3D, rid: String, xs: Array, which: int) -> void:
 		var holes: Array = []
 		for op: Dictionary in ops:
 			holes.append(Cd.hole(op))
+		var gaps: Array = []
+		for i in ops.size():
+			if not (ops[i] as Dictionary).has("blind"):
+				var h: PackedVector2Array = holes[i]
+				var lo := INF
+				var hi := -INF
+				for p in h:
+					if p.y < 0.3:
+						lo = minf(lo, p.x)
+						hi = maxf(hi, p.x)
+				gaps.append(v2(lo, hi))
 		k.push(fr)
 		for j in n:
 			var m := (float(xs[j]) + float(xs[j + 1])) * 0.5
@@ -115,6 +126,17 @@ static func _part(z: Node3D, rid: String, xs: Array, which: int) -> void:
 			var s1 := (float(xs[j + 1]) - from) * way
 			k.skin(tone(m, 0.55), minf(s0, s1), maxf(s0, s1), 0.0, 0.26, holes, 0.03)
 			k.skin(tone(m), minf(s0, s1), maxf(s0, s1), 0.26, Y, holes)
+			var cuts: Array = [v2(minf(s0, s1), maxf(s0, s1))]      # the foot's ledge, between the doors
+			for q: Vector2 in gaps:
+				var rest: Array = []
+				for c: Vector2 in cuts:
+					if q.x > c.x:
+						rest.append(v2(c.x, minf(c.y, q.x)))
+					if q.y < c.y:
+						rest.append(v2(maxf(c.x, q.y), c.y))
+				cuts = rest.filter(func(c: Vector2) -> bool: return c.y - c.x > 0.001)
+			for c: Vector2 in cuts:
+				k.quad(tone(m, 0.55), Vector3(c.x, 0.26, 0.03), Vector3(c.y, 0.26, 0.03), Vector3(c.y, 0.26, -0.01), Vector3(c.x, 0.26, -0.01), Vector3.UP)
 		for op: Dictionary in ops:
 			k.opening(op)
 		k.walls_solid(L, 0.0, 6.0, ops.filter(func(o: Dictionary) -> bool: return not o.has("blind")), 0.5)
@@ -126,7 +148,7 @@ static func _part(z: Node3D, rid: String, xs: Array, which: int) -> void:
 		var ops := Rooms.doors(r, P[e], P[(e + 1) % 4], st)
 		var x := P[1].x if e == 1 else P[0].x
 		if e == 3 and which == 0:
-			ops.append({"s": 2.4, "y": 1.1, "w": 2.7, "h": 4.35, "head": "persian", "orders": [[0.03, -0.015, "gilt"], [0.22, 0.10, tone(x, 0.86)]], "rev": tone(x), "deep": 0.42, "fill": "gl.alab", "fill_d": 0.30, "sill": tone(x, 0.8), "window": true, "lamp": [Color(1.0, 0.90, 0.74), 1.7, 26.0, 0.8]})
+			ops.append({"s": 2.4, "y": 1.1, "w": 2.7, "h": 4.35, "head": "persian", "orders": [[0.03, -0.015, "gilt"], [0.22, 0.10, tone(x, 0.86)]], "rev": tone(x), "deep": 0.42, "fill": "gl.alab", "fill_d": 0.30, "sill": tone(x, 0.8), "window": true, "lamp": [Color(1.0, 0.90, 0.74), 0.80, 26.0, 0.8]})
 		var fr := Cd.wall_frame(P[e], P[(e + 1) % 4], r["c"], 0.0)
 		k.push(fr)
 		var out := PackedVector2Array([v2(0, 0)])
@@ -161,7 +183,7 @@ static func _part(z: Node3D, rid: String, xs: Array, which: int) -> void:
 		if b - a > 4.0:
 			_eye(z, m, 0.95, 4.2)
 		elif j % 3 == 1 and t < 0.68:
-			_eye(z, m, lerpf(0.52, 0.22, t / 0.68), lerpf(11.0, 7.0, t / 0.68))
+			_eye(z, m, lerpf(0.52, 0.22, t / 0.68), lerpf(5.0, 9.0, t / 0.68))
 	# and in the hollows, a vessel of alabaster each: past the middle they are lit
 	for q: Array in hollow:
 		var m: float = q[0]
@@ -171,9 +193,9 @@ static func _part(z: Node3D, rid: String, xs: Array, which: int) -> void:
 		k.put(_urn(k, on), Transform3D(Basis.IDENTITY, p))
 		var i := roundi((m + 61.0) / 2.04)
 		if on and i % 4 < 2:
-			z.omni(p + Vector3(0, 0.62, s * 0.42), WARM, 0.62, 5.6, {"gi": 1.4, "fog": 0.4, "flick": 0.25})
+			z.omni(p + Vector3(0, 0.62, s * 0.42), WARM, 2.1, 8.0, {"gi": 1.6, "fog": 0.4, "flick": 0.25, "spec": 0.5})
 		elif not on and i % 4 < 2:
-			z.omni(p + Vector3(0, 0.62, s * 0.42), WARM, 0.62, 5.6, {"role": "eve", "by": 0.0, "gi": 1.0, "fog": 0.4})
+			z.omni(p + Vector3(0, 0.62, s * 0.42), WARM, 0.75, 6.5, {"role": "eve", "by": 0.0, "gi": 1.0, "fog": 0.4})
 	_sitting(z, k, xs, which, clear)
 	if which == 0:
 		z.thing({"id": "spine.window", "p": Vector3(-60.4, 2.0, ZC), "kind": "look", "reach": 3.2})

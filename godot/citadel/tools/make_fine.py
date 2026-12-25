@@ -1,0 +1,817 @@
+#!/usr/bin/env python3
+"""The citadel's fine work (2026-12-24, after the owner's "I'd prefer to avoid it looking like a kid's show"): carpets knot by knot, coloured glass piece by
+piece, scrollwork in gold. Nothing here is a picture of anything with a face. Everything follows from a construction a master would have used: a carpet from
+a cartoon on squared paper, in eight or nine dyes that bleed from row to row; a window from families of straight lines (the lead) whose pieces take their
+glass by their shape, so that like goes with like; scrollwork from a stem that divides.
+python3 godot/citadel/tools/make_fine.py [names...]     writes godot/citadel/data/art/<name>.jpg"""
+import math
+import os
+import sys
+import numpy as np
+from PIL import Image, ImageDraw, ImageFilter
+
+OUT = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'data', 'art')
+TAU = 2 * math.pi
+
+
+def rgb(s):
+    return np.array([int(s[i:i + 2], 16) for i in (0, 2, 4)], np.float32)
+
+
+def save(name, a, q=90):
+    im = Image.fromarray(np.clip(a, 0, 255).astype(np.uint8), 'RGB')
+    p = os.path.join(OUT, name + '.jpg')
+    im.save(p, quality=q, subsampling=0)
+    print(name, im.size, os.path.getsize(p) // 1024, 'KB')
+
+
+def soft(h, w, cell, rng, octaves=3):
+    """smooth noise, -1..1"""
+    out = np.zeros((h, w), np.float32)
+    amp = 1.0
+    tot = 0.0
+    for o in range(octaves):
+        c = max(2.0, cell / 2 ** o)
+        g = rng.standard_normal((int(h / c) + 3, int(w / c) + 3)).astype(np.float32)
+        im = Image.fromarray(g, 'F').resize((int((g.shape[1]) * c), int((g.shape[0]) * c)), Image.BICUBIC)
+        out += np.asarray(im)[:h, :w] * amp
+        tot += amp
+        amp *= 0.55
+    return np.clip(out / tot, -2, 2)
+
+
+# ---------------------------------------------------------------- carpets: a cartoon on squared paper
+# madder in three baths, indigo in three, walnut, ivory (undyed), weld, and the green that is weld over indigo
+DYE = {'K': '1b1512', 'W': 'd8c8a6', 'M': '7c2620', 'D': '4e1714', 'R': 'a9584a', 'N': '17213f', 'B': '2f4a6e', 'C': '6f8f9c', 'G': '3d4b30', 'g': '66703f',
+       'O': 'b1772f', 'Y': 'c29a4e', 'T': '7b5a3c', 'P': '5a2c40'}
+KEY = {c: i for i, c in enumerate(DYE)}
+PAL = np.stack([rgb(v) for v in DYE.values()])
+
+
+class Rug:
+    """a grid of knots, w by h, all of one ground"""
+    def __init__(s, w, h, ground):
+        s.w, s.h = w, h
+        s.a = np.full((h, w), KEY[ground], np.uint8)
+        s.y, s.x = np.mgrid[0:h, 0:w].astype(np.float32)
+
+    def put(s, m, c):
+        s.a[m] = KEY[c]
+
+    def box(s, x0, y0, x1, y1, c):
+        s.a[max(0, int(y0)):int(y1), max(0, int(x0)):int(x1)] = KEY[c]
+
+    def local(s, cx, cy, r):
+        """the knots near a place, as views: (slice, x, y)"""
+        x0, x1 = max(0, int(cx - r - 1)), min(s.w, int(cx + r + 2))
+        y0, y1 = max(0, int(cy - r - 1)), min(s.h, int(cy + r + 2))
+        sl = (slice(y0, y1), slice(x0, x1))
+        return sl, s.x[sl] - cx, s.y[sl] - cy
+
+    def stamp(s, cx, cy, r, f):
+        """f(x, y) -> list of (mask, colour), laid in order"""
+        sl, x, y = s.local(cx, cy, r)
+        v = s.a[sl]
+        for m, c in f(x, y):
+            v[m] = KEY[c]
+
+    def rosette(s, cx, cy, r, cs, n=8, edge='K'):
+        def f(x, y):
+            d = np.hypot(x, y)
+            t = np.arctan2(y, x)
+            lob = 0.84 + 0.16 * np.abs(np.cos(t * n / 2))
+            out = [(d <= r * lob + 1.0, edge), (d <= r * lob, cs[0])]
+            if len(cs) > 1:
+                out.append((d <= r * 0.58, edge))
+                out.append((d <= r * 0.50, cs[1]))
+            if len(cs) > 2:
+                out.append((d <= r * 0.24, cs[2]))
+            return out
+        s.stamp(cx, cy, r + 2, f)
+
+    def octagon(s, cx, cy, r, c):
+        s.stamp(cx, cy, r + 1, lambda x, y: [((np.maximum(np.abs(x), np.abs(y)) <= r) & (np.abs(x) + np.abs(y) <= r * 1.4142), c)])
+
+    def star(s, cx, cy, r, c, w=None):
+        """two squares, one on its corner: the eight-pointed star; or only its outline w knots wide"""
+        def f(x, y):
+            a = np.maximum(np.abs(x), np.abs(y))
+            b = (np.abs(x) + np.abs(y)) / 1.4142
+            m = np.minimum(a, b)
+            if w is None:
+                return [(m <= r * 0.7071, c)]
+            return [((np.abs(a - r * 0.7071) <= w * 0.5) & (b <= r * 1.02), c), ((np.abs(b - r * 0.7071) <= w * 0.5) & (a <= r * 1.02), c)]
+        s.stamp(cx, cy, r + 2, f)
+
+    def line(s, pts, w, c):
+        for (x0, y0), (x1, y1) in zip(pts, pts[1:]):
+            n = int(max(abs(x1 - x0), abs(y1 - y0))) + 1
+            for i in range(n + 1):
+                x, y = x0 + (x1 - x0) * i / n, y0 + (y1 - y0) * i / n
+                s.box(round(x - w / 2), round(y - w / 2), round(x + w / 2), round(y + w / 2), c)
+
+    def frame(s, d0, d1, c):
+        """a stripe that runs all round, between two distances from the edge"""
+        m = np.minimum(np.minimum(s.x, s.w - 1 - s.x), np.minimum(s.y, s.h - 1 - s.y))
+        s.put((m >= d0) & (m < d1), c)
+
+    def around(s, d, step, f):
+        """places on a line d from the edge, evenly spaced on every side: f(x, y, turn, j)"""
+        for side in range(4):
+            L = (s.w if side % 2 == 0 else s.h) - 2 * d
+            n = max(2, round(L / step))
+            for j in range(n):
+                u = d + L * (j + (0.0 if True else 0.5)) / n
+                x, y = [(u, d), (s.w - 1 - d, u), (s.w - 1 - u, s.h - 1 - d), (d, s.h - 1 - u)][side]
+                f(x, y, side, j)
+
+    def woven(s, up, seed, wear=0.10):
+        """in wool: each knot a little different, each dye bath a little different from the last, and a path worn down the middle"""
+        rng = np.random.default_rng(seed)
+        # (abrash: a new batch of yarn every so often, a shade off)
+        rows = np.zeros((len(PAL), s.h), np.float32)
+        for c in range(len(PAL)):
+            y = 0
+            v = 0.0
+            while y < s.h:
+                n = int(rng.integers(12, 60))
+                v = 0.55 * v + float(rng.normal(0, 0.075))
+                rows[c, y:y + n] = v
+                y += n
+        col = PAL[s.a]
+        k = 1.0 + rows[s.a, np.arange(s.h)[:, None]] + rng.normal(0, 0.055, (s.h, s.w)) + 0.05 * soft(s.h, s.w, 60, rng)
+        a = col * k[..., None]
+        # worn where people walk: the colour goes toward its own grey, and lighter
+        u = 1.0 - np.hypot((s.x / s.w - 0.5) * 2.0, (s.y / s.h - 0.5) * 1.5)
+        q = np.clip(u + 0.35 * soft(s.h, s.w, 45, rng), 0, 1) * wear
+        g = a.mean(axis=2, keepdims=True)
+        a = a * (1 - q[..., None]) + (g * 0.75 + 42) * q[..., None]
+        # each knot as it is seen from above: a little shadow at its foot
+        a = np.repeat(np.repeat(a, up, 0), up, 1)
+        shade = np.ones((up, up), np.float32)
+        shade[-1, :] = 0.80
+        shade[:, -1] *= 0.90
+        return a * np.tile(shade, (s.h, s.w))[..., None]
+
+
+def step_border(r, d0, d1, a, b, c, step):
+    """two colours that bite into one another in steps, so that neither is the ground"""
+    n = d1 - d0
+    m = np.minimum(np.minimum(r.x, r.w - 1 - r.x), np.minimum(r.y, r.h - 1 - r.y))
+    along = np.where((np.minimum(r.y, r.h - 1 - r.y) <= np.minimum(r.x, r.w - 1 - r.x)), r.x - r.w / 2, r.y - r.h / 2)
+    t = np.abs(((along / step) % 1.0) - 0.5) * 2.0          # 0 .. 1 .. 0
+    lv = np.floor(t * (n // 3)) * 3
+    inside = (m >= d0) & (m < d1)
+    r.put(inside, a)
+    r.put(inside & (m - d0 < lv), b)
+    r.put(inside & (m - d0 >= lv) & (m - d0 < lv + 1), c)
+
+
+def dots(r, d, step, c, rad=1.6):
+    r.around(d, step, lambda x, y, s, j: r.stamp(x, y, rad + 1, lambda X, Y: [((np.abs(X) + np.abs(Y)) <= rad, c)]))
+
+
+def rug_eye():
+    """rows of octagons, each with a star knotted in it, small crosses between: the sort of carpet that lies under the princes in the old miniatures"""
+    W, H = 336, 504
+    r = Rug(W, H, 'M')
+    B = 62
+    P = 53
+    nx, ny = 4, 7
+    ox, oy = (W - (nx - 1) * P) / 2, (H - (ny - 1) * P) / 2 + 0.0
+    for j in range(ny):
+        for i in range(nx):
+            x, y = ox + i * P, oy + j * P
+            g = 'NDGN'[(i + 2 * j) % 4] if (i + j) % 2 == 0 else 'DNDG'[(i + j) % 4]
+            r.octagon(x, y, 25.0, 'W')
+            r.octagon(x, y, 23.4, 'K')
+            r.octagon(x, y, 22.6, g)
+            r.star(x, y, 21.0, 'O' if (i + j) % 2 == 0 else 'W', 2.6)
+            r.star(x, y, 14.4, 'W' if (i + j) % 2 == 0 else 'Y', None)
+            r.star(x, y, 12.6, 'M' if g != 'D' else 'N', None)
+            r.rosette(x, y, 6.2, ['W', 'N', 'O'])
+            for q in range(8):
+                a = TAU * (q + 0.5) / 8
+                r.stamp(x + 18.4 * math.cos(a), y + 18.4 * math.sin(a), 3, lambda X, Y: [((np.abs(X) + np.abs(Y)) <= 2.0, 'C' if g != 'G' else 'Y')])
+    for j in range(ny + 1):
+        for i in range(nx + 1):
+            x, y = ox + (i - 0.5) * P, oy + (j - 0.5) * P
+            r.stamp(x, y, 13, lambda X, Y: [((np.abs(X) + np.abs(Y)) <= 11.5, 'W'), ((np.abs(X) + np.abs(Y)) <= 9.8, 'N'), ((np.abs(X) + np.abs(Y)) <= 6.0, 'O'), ((np.abs(X) + np.abs(Y)) <= 4.2, 'D'), ((np.abs(X) + np.abs(Y)) <= 1.6, 'W')])
+    # borders, from the field outward
+    r.frame(0, B, 'N')
+    r.frame(B - 2, B, 'W')
+    r.frame(B - 12, B - 2, 'D')
+    dots(r, B - 7, 7.0, 'Y', 2.0)
+    r.frame(B - 14, B - 12, 'W')
+    # the broad one: shafts that rise and turn in on themselves, white on indigo; as if it were writing, which it no longer is
+    d0, d1 = 17, B - 14
+    r.frame(d0, d1, 'N')
+    m = np.minimum(np.minimum(r.x, W - 1 - r.x), np.minimum(r.y, H - 1 - r.y))
+    long_ = np.minimum(r.y, H - 1 - r.y) <= np.minimum(r.x, W - 1 - r.x)
+    al = np.where(long_, r.x - W / 2, r.y - H / 2)
+    st = 28.0
+    u = np.abs((al / st) % 1.0 - 0.5) * st          # 0 at a shaft pair's middle .. 14
+    v = m - d0                                       # 0 .. 31 from the outside in
+    inb = (m >= d0) & (m < d1)
+    w = ((np.abs(u - 3.0) <= 1.3) & (v > 4) & (v < 24)) | ((np.abs(v - 24.5) <= 1.3) & (u < 9.4) & (u > 1.8)) | ((np.abs(u - 8.2) <= 1.3) & (v > 14) & (v < 25.5)) | ((np.abs(v - 14.5) <= 1.2) & (u > 6.9) & (u < 14.1)) | ((np.abs(v - 5.0) <= 1.3) & (u > 1.8))
+    r.put(inb & w, 'W')
+    e = ((np.abs(u - 12.2) + np.abs(v - 21.5)) <= 3.0) | ((np.abs(u - 12.4) + np.abs(v - 9.6)) <= 2.4)
+    r.put(inb & e, 'O')
+    r.frame(15, 17, 'W')
+    step_border(r, 6, 15, 'D', 'O', 'K', 9.0)
+    r.frame(4, 6, 'W')
+    r.frame(0, 4, 'K')
+    save('rg_eye', r.woven(4, 11), 88)
+
+
+def cypress(r, x, y, h, up=1):
+    w = h * 0.19
+    def f(X, Y):
+        t = -Y * up / h          # 0 foot .. 1 tip
+        ww = w * np.where(t < 0.22, 0.45 + 2.5 * np.clip(t, 0, 1), np.sqrt(np.clip((1.0 - t) / 0.78, 0, 1)) ** 1.15)
+        body = (t > 0.05) & (t < 1.0) & (np.abs(X) <= ww)
+        inn = (t > 0.09) & (t < 0.96) & (np.abs(X) <= ww - 1.2)
+        chev = inn & (((t * h * 0.36 + np.abs(X) * 0.42) % 2.0) < 0.62)
+        trunk = (t >= -0.03) & (t <= 0.06) & (np.abs(X) <= 1.1)
+        return [(body, 'Y'), (inn, 'G'), (chev, 'g'), (trunk, 'T')]
+    r.stamp(x, y - up * h / 2, h, lambda X, Y: f(X, Y - up * h / 2))
+
+
+def shrub(r, x, y, h, up, cs):
+    r.line([(x, y), (x, y - up * h * 0.84)], 1.6, 'T')
+    for t, s in [(0.22, 1.0), (0.42, 0.95), (0.62, 0.70)]:
+        yb = y - up * h * t
+        for q in (-1, 1):
+            x1 = x + q * h * 0.32 * s
+            y1 = yb - up * h * 0.17
+            r.line([(x, yb), (x1, y1)], 1.2, 'g')
+            r.rosette(x1, y1, 3.4, [cs[0], cs[1]], 6, 'K')
+            r.stamp(x + q * h * 0.16 * s, yb - up * h * 0.13, 2, lambda X, Y: [((np.abs(X) + np.abs(Y)) <= 1.5, 'g')])
+    r.rosette(x, y - up * h * 0.90, 4.4, [cs[0], cs[1], 'Y'], 6, 'K')
+
+
+def rug_river():
+    """a garden, as they are laid out: a river down it and two across, trees of two kinds on every bank. Whoever sits in winter sits in this"""
+    W, H = 384, 576
+    r = Rug(W, H, 'N')
+    B = 58
+    rng = np.random.default_rng(5)
+    # the beds: a sprig to every place, no two rows alike
+    x0, x1, y0, y1 = B, W - B, B, H - B
+    cx = W / 2
+    ws = 15
+    arms = [H * 0.335, H * 0.665]
+    beds = [(x0, cx - ws), (cx + ws, x1)]
+    rows = [(y0, arms[0] - 12), (arms[0] + 12, H / 2), (H / 2, arms[1] - 12), (arms[1] + 12, y1)]
+    for bi, (a, b) in enumerate(beds):
+        for ri, (c, d) in enumerate(rows):
+            g = 'NDDN'[ri]
+            r.box(a, c, b, d, g)
+            up = [1, -1, 1, -1][ri]
+            foot = d if up == 1 else c
+            n = 5
+            for i in range(n):
+                x = a + (b - a) * (i + 0.5) / n
+                if i % 2 == 0:
+                    shrub(r, x, foot - up * 4, 40, up, [['W', 'M'], ['R', 'W'], ['O', 'N']][(i // 2 + ri + bi) % 3])
+                else:
+                    cypress(r, x, foot - up * 4, 62)if up == 1 else cypress(r, x, foot - up * 4, 62, -1)
+            hh = abs(d - c)
+            if hh > 84:
+                for i in range(n + 1):
+                    x = a + (b - a) * i / n
+                    if a + 4 < x < b - 4:
+                        shrub(r, x, foot - up * 52, 30, up, [['Y', 'M'], ['W', 'N']][(i + ri) % 2])
+                for i in range(n):
+                    shrub(r, a + (b - a) * (i + 0.5) / n, foot - up * 88, 26, up, [['R', 'W'], ['C', 'Y'], ['W', 'M']][(i + ri) % 3])
+            for i in range(26):          # and between them whatever has seeded itself
+                x, y = rng.uniform(a + 5, b - 5), rng.uniform(min(c, d) + 5, max(c, d) - 5)
+                sl, X, Y = r.local(x, y, 3)
+                if (r.a[sl] == KEY[g]).all():
+                    r.rosette(x, y, 1.9, ['RYWC'[i % 4]], 5, g)
+    # the water: light on dark in broken lines; its banks
+    def water(xa, ya, xb, yb, vert):
+        r.box(xa - 5, ya - 5, xb + 5, yb + 5, 'K')
+        r.box(xa - 4, ya - 4, xb + 4, yb + 4, 'W')
+        r.box(xa - 2, ya - 2, xb + 2, yb + 2, 'M')
+        r.box(xa, ya, xb, yb, 'B')
+        sl = (slice(int(ya), int(yb)), slice(int(xa), int(xb)))
+        X, Y = (r.x[sl], r.y[sl]) if vert else (r.y[sl], r.x[sl])
+        zz = Y + 2.6 * np.abs(((X / 7.0) % 1.0) - 0.5) * 2
+        v = r.a[sl]
+        v[(zz % 7.0) < 1.7] = KEY['C']
+        v[((zz + 3.4) % 14.0) < 1.0] = KEY['W']
+    for y in arms:
+        water(x0, y - 9, x1, y + 9, False)
+    water(cx - 11, y0, cx + 11, y1, True)
+    for y in arms:
+        sl, X, Y = r.local(cx, y, 34)
+        for rad, c in [(31, 'K'), (30, 'W'), (28, 'D'), (21, 'Y'), (20, 'N')]:
+            r.octagon(cx, y, rad, c)
+        r.star(cx, y, 24.5, 'O', 2.0)
+        r.rosette(cx, y, 13, ['W', 'M', 'Y'], 12)
+        for q in range(8):
+            a = TAU * (q + 0.5) / 8
+            r.rosette(cx + 23.4 * math.cos(a), y + 23.4 * math.sin(a), 2.6, ['W'], 5, 'D')
+    r.rosette(cx, H / 2, 17, ['Y', 'M', 'W'], 10)
+    # borders
+    r.frame(0, B, 'M')
+    r.frame(B - 2, B, 'W')
+    r.frame(B - 13, B - 2, 'W')
+    dots(r, B - 7.5, 9.0, 'M', 3.2)
+    dots(r, B - 7.5, 9.0, 'Y', 1.2)
+    r.frame(B - 15, B - 13, 'K')
+    d0, d1 = 16, B - 15          # the broad one: palmettes on a stem that turns from side to side
+    r.frame(d0, d1, 'D')
+    mid = (d0 + d1) / 2
+    def flower(x, y, s, j):
+        nx, ny = [(0, 1), (-1, 0), (0, -1), (1, 0)][s]
+        q = 1 if j % 2 == 0 else -1
+        px, py = x + nx * q * 3.0, y + ny * q * 3.0
+        def f(X, Y):
+            u = (X * nx + Y * ny) * q
+            v = X * -ny + Y * nx
+            t = np.arctan2(v, u + 5.0)
+            d = np.hypot(v, u + 5.0)
+            lob = 0.86 + 0.14 * np.abs(np.cos(t * 4.5))
+            on = (np.abs(t) < 1.25)
+            return [(on & (d < 13.5 * lob + 1), 'K'), (on & (d < 13.5 * lob), ['W', 'Y'][(j // 2) % 2]), (on & (d < 9.5 * lob), ['M', 'N'][(j // 2) % 2]), (on & (d < 5.6 * lob), 'R')]
+        r.stamp(px, py, 16, f)
+    def stem(x, y, s, j):
+        nx, ny = [(0, 1), (-1, 0), (0, -1), (1, 0)][s]
+        tx, ty = [(1, 0), (0, 1), (-1, 0), (0, -1)][s]
+        pts = []
+        for i in range(13):
+            u = (i / 12.0) * 21.0
+            v = 9.0 * math.cos(math.pi * i / 12.0) * (1 if j % 2 == 0 else -1)
+            pts.append((x + tx * u - nx * v, y + ty * u - ny * v))
+        r.line(pts, 1.4, 'g')
+        for i in (3, 9):
+            r.stamp(pts[i][0] + nx * 3, pts[i][1] + ny * 3, 3, lambda X, Y: [((np.abs(X) + np.abs(Y)) <= 2.2, 'C')])
+    r.around(mid, 21.0, stem)
+    r.around(mid, 21.0, flower)
+    r.frame(14, 16, 'K')
+    step_border(r, 5, 14, 'N', 'O', 'W', 9.0)
+    r.frame(3, 5, 'W')
+    r.frame(0, 3, 'K')
+    save('rg_river', r.woven(4, 7), 86)
+
+
+def rug_andes():
+    """from the high plain, in the way of the old lords: one figure, stairs and a returning line, over and over in a few browns, and toward the edges it is
+    squeezed narrower and narrower, as if the cloth went on round the corner"""
+    W, H = 280, 420
+    r = Rug(W, H, 'T')
+    B = 14
+    widths = [9, 13, 19, 27, 38, 27, 19, 13, 9]
+    tot = sum(widths)
+    inner = W - 2 * B
+    xs = [B]
+    for w in widths:
+        xs.append(xs[-1] + inner * w / tot)
+    cell = 44.0
+    pairs = [('O', 'D'), ('W', 'K'), ('M', 'Y'), ('T', 'W'), ('D', 'O'), ('N', 'W')]
+    for i, w in enumerate(widths):
+        a, b = xs[i], xs[i + 1]
+        m = (r.x >= a) & (r.x < b) & (r.y >= B) & (r.y < H - B)
+        u = (r.x - a) / (b - a)
+        if i > 4 or (i == 4 and False):
+            u = 1.0 - u
+        v = ((r.y - B) / cell)
+        j = np.floor(v).astype(int)
+        v = v - j
+        flip = (j + i) % 2 == 1
+        u2 = np.where(flip, 1.0 - u, u)
+        v2 = np.where(flip, 1.0 - v, v)
+        g = 12
+        U = np.floor(u2 * g)
+        V = np.floor(v2 * g)
+        stair = V >= g - 1 - np.floor((U) / 2) * 2 + 0          # the steps, rising to one side
+        # the returning line, in the other half
+        cu, cv = U, V
+        sp = ((cv == 1) & (cu <= 8)) | ((cu == 1) & (cv <= 7)) | ((cv == 7) & (cu >= 1) & (cu <= 5)) | ((cu == 5) & (cv >= 4) & (cv <= 7)) | ((cv == 4) & (cu >= 3) & (cu <= 5))
+        for k in range(len(pairs)):
+            mk = m & (((j + 2 * abs(i - 4) + (i > 4) * 3) % len(pairs)) == k)
+            r.put(mk, pairs[k][0])
+            r.put(mk & (stair | sp), pairs[k][1])
+        r.put(m & (r.x - a < 1.3), 'K')
+        r.put((r.x >= a) & (r.x < b) & (np.abs(((r.y - B) / cell) - np.round((r.y - B) / cell)) * cell < 0.9), 'K')
+    r.frame(0, B, 'D')
+    r.frame(B - 2, B, 'W')
+    step_border(r, 2, B - 2, 'D', 'Y', 'K', 8.0)
+    r.frame(0, 2, 'K')
+    save('rg_andes', r.woven(4, 3, 0.06), 88)
+
+
+def rug_still():
+    """black and white: rings of lozenges that grow from the middle, and nothing else. It is meant for a floor nobody sits on"""
+    W, H = 336, 504
+    r = Rug(W, H, 'K')
+    B = 26
+    X = r.x - (W - 1) / 2
+    Y = r.y - (H - 1) / 2
+    R = np.hypot(X, Y * 0.86)
+    t = np.arctan2(Y * 0.86, X)
+    n = 24
+    lr = np.log(np.maximum(R, 3.0)) * n / TAU
+    a = (t * n / TAU + lr) % 1.0
+    b = (t * n / TAU - lr) % 1.0
+    chk = (a < 0.5) ^ (b < 0.5)
+    r.put(chk, 'W')
+    edge = np.minimum(np.minimum(np.abs(a - 0.5), np.minimum(a, 1 - a)), np.minimum(np.abs(b - 0.5), np.minimum(b, 1 - b))) * R * TAU / n < 0.8
+    r.put(edge & (R > 40), 'T')
+    r.put(R < 7, 'O')
+    r.frame(0, B, 'K')
+    r.frame(B - 2, B, 'W')
+    step_border(r, 6, B - 4, 'K', 'W', 'T', 14.0)
+    r.frame(3, 5, 'W')
+    save('rg_still', r.woven(4, 19, 0.05), 88)
+
+
+# ---------------------------------------------------------------- glass: families of straight lines, and what lies between them
+def band_tent():
+    """a tent band, woven on a loom no wider than itself and as long as the tent is round: the poles are tied with it. Lozenges with horns that turn
+    outward, saw teeth, a chain; undyed brown on undyed white, and madder. (across: the width; along: one repeat, which closes on itself)"""
+    W, H = 56, 224
+    r = Rug(W, H, 'W')
+    cx = (W - 1) / 2.0
+    for j in range(2):          # a repeat has two great lozenges: one dark, one red
+        cy = H * (j + 0.5) / 2 - 0.5
+        a, b = ('K', 'M') if j == 0 else ('M', 'N')
+        st = 4.0
+        X, Y = np.abs(np.floor((r.x - cx) / 2 + 0.5) * 2), np.abs(np.floor((r.y - cy) / st + 0.5) * st)
+        d = X * 1.9 + Y
+        here = np.abs(r.y - cy) < H / 4
+        for lim, c in [(42, a), (35, 'W'), (31, b), (22, 'O' if j == 0 else 'W'), (17, a), (9, 'W'), (4, b)]:
+            r.put(here & (d <= lim), c)
+        # horns at both ends and both sides, in steps
+        for g in (-1, 1):
+            for q in (-1, 1):
+                r.line([(cx + q * 2, cy + g * 41), (cx + q * 2, cy + g * 47), (cx + q * 9, cy + g * 47), (cx + q * 9, cy + g * 41), (cx + q * 14, cy + g * 41)], 2, a)
+                r.line([(cx + q * 14, cy + g * 41), (cx + q * 14, cy + g * 34), (cx + q * 18, cy + g * 34)], 2, a)
+        # between two lozenges a bar, with teeth to both sides
+    for j in range(2):
+        cy = (H * j / 2.0) % H
+        for o in (-H, 0, H):
+            Y = np.abs(r.y - (cy + o) + 0.5)
+            r.put(Y < 5, 'K')
+            r.put((Y < 5) & (np.abs(((r.x - cx) / 7.0) % 1.0 - 0.5) > 0.27) & (Y < 3), 'O' if j else 'W')
+    # its selvedges: a stripe, saw teeth, a stripe, a chain
+    m = np.minimum(r.x, W - 1 - r.x)
+    r.put(m < 9, 'K')
+    r.put((m >= 1) & (m < 3) & ((r.y % 8) < 4), 'W')
+    t = np.abs(((r.y / 8.0) % 1.0) - 0.5) * 8.0
+    r.put((m >= 4) & (m < 8) & ((m - 4) < t), 'M')
+    r.put((m >= 8) & (m < 9), 'O')
+    a = r.woven(6, 27, 0.0)
+    save('bd_tent', a, 90)
+
+
+def cells(fields):
+    """fields: a list of (signed distance in pixels) or (index array, distance): -> label of each piece, distance to its nearest lead, area of each piece"""
+    key = d = None
+    for i, (idx, dist) in enumerate(fields):          # (they may come one at a time: a great window has a hundred and fifty)
+        if key is None:
+            key = np.zeros(dist.shape, np.int64)
+            d = np.full(dist.shape, 1e9, np.float32)
+        key = (key * 1000003 + idx.astype(np.int64) + 7919 * i) & 0x7FFFFFFFFFFF
+        d = np.minimum(d, dist)
+    h, w = key.shape
+    u, lab = np.unique(key, return_inverse=True)
+    lab = lab.reshape(h, w).astype(np.int32)
+    return lab, d, np.bincount(lab.ravel(), minlength=len(u))
+
+
+def lines(X, Y, a, step, off=0.0):
+    u = (X * math.cos(a) + Y * math.sin(a)) / step + off
+    f = np.floor(u)
+    fr = u - f
+    return f, np.minimum(fr, 1 - fr) * step
+
+
+def side(v):
+    return (v > 0).astype(np.int32), np.abs(v)
+
+
+def glaze(lab, d, area, chord, rng, lead=5.0, by=None, leadc='0b0806', vary=0.16, which=None):
+    """like pieces, like glass: `chord` = [(colour, share)...], dealt to the kinds of piece from the smallest up (or by `by`, a number for each piece)"""
+    n = len(area)
+    k = by if by is not None else np.round(np.log(np.maximum(area, 1)) * 14).astype(int)
+    kinds, inv = np.unique(k, return_inverse=True)
+    tot = np.zeros(len(kinds))
+    np.add.at(tot, inv, area)
+    cum = (np.cumsum(tot) - tot * 0.5) / tot.sum()
+    def deal(ch):
+        sh = np.cumsum([c[1] for c in ch])
+        pick = np.searchsorted(sh / sh[-1], cum, side='left').clip(0, len(ch) - 1)
+        return np.stack([rgb(c[0]) for c in ch])[pick][inv]
+    if which is None:
+        cols = deal(chord)
+    else:          # (several chords, and for each piece which of them)
+        cols = np.zeros((n, 3), np.float32)
+        for q, ch in enumerate(chord):
+            cols = np.where((which == q)[:, None], deal(ch), cols)
+    tone = np.exp(rng.normal(0, vary, n))[:, None] * (1 + rng.normal(0, 0.05, (n, 3)))
+    cols = cols * tone
+    a = cols[lab]
+    h, w = lab.shape
+    st = soft(h, w, 26, rng) * 0.09 + soft(h, w, 9, rng, 2) * 0.05          # (seeds and streaks)
+    a = a * (1 + st[..., None])
+    # darker along the lead, where a century's dust lies; then the lead itself
+    e = np.clip((d - lead * 0.5) / (lead * 1.6), 0, 1)
+    a = a * (0.62 + 0.38 * e[..., None])
+    m = np.clip(d - lead * 0.5 + 0.5, 0, 1)[..., None]
+    return a * m + rgb(leadc) * (1 - m)
+
+
+def smooth(a, f=2):
+    im = Image.fromarray(np.clip(a, 0, 255).astype(np.uint8), 'RGB')
+    return np.asarray(im.resize((im.width // f, im.height // f), Image.LANCZOS)).astype(np.float32)
+
+
+RUBY, WINE, AMBER, HONEY, CLEAR, SMOKE = '9c1420', '5c0f1e', 'c87418', 'dda650', 'dccfae', 'b9a98c'
+COBALT, SKY, AQUA, TEAL, GREEN, OLIVE, VIOLET, ROSE = '14307e', '5f8fc0', '9ccfcf', '12706c', '1c6a3c', '7e8c34', '4a2468', 'c87478'
+
+
+def girih(X, Y, unit, n=5, offs=(0.0, 0.382), turn=0.0):
+    """n directions, two lines to each: stars of 2n points where they agree. For n = 5 it never repeats: the pattern of the old shrines at the desert's edge"""
+    f = []
+    for k in range(n):
+        a = turn + math.pi * k / n
+        for o in offs:
+            f.append(lines(X, Y, a, unit, o + 0.0713 * k if n == 5 else o))
+    return f
+
+
+def window(name, chord_in, chord_out, seed, n=5, unit=0.47, W=1.6, H=3.2):
+    """a tall light: a border of small panes, an arch within, one glass inside it and another without"""
+    S = 1280
+    h = int(S * H / W)
+    yy, xx = np.mgrid[0:h, 0:S].astype(np.float32)
+    px = S / W
+    x = (xx + 0.5) / px - W / 2
+    y = H - (yy + 0.5) / px
+    rng = np.random.default_rng(seed)
+    b = 0.125
+    ins = np.minimum(np.minimum(W / 2 - np.abs(x), y), H - y) - b           # inside the border
+    # the arch: two arcs from four centres, near enough
+    aw = W / 2 - b - 0.10
+    ys = H - b - 0.12 - aw * 1.28
+    R = aw * 1.62
+    arc = R - np.hypot(np.abs(x) + (R - aw), np.maximum(y - ys, 0) * 0.80)
+    side_ = aw - np.abs(x)
+    inn = np.where(y > ys, arc, np.minimum(side_, y - (b + 0.10)))
+    gx = girih(x * px, (y - ys * 0.52) * px, unit * px, n)
+    lab0, d0, ar0 = cells([(i, e) for i, e in gx] + [side(inn * px)])
+    a_in = glaze(lab0, d0, ar0, chord_in, rng, 7.5)
+    lab1, d1, ar1 = cells([lines(x * px, y * px, math.pi / 4, 0.115 * px), lines(x * px, y * px, -math.pi / 4, 0.115 * px), side(inn * px)])
+    a_out = glaze(lab1, d1, ar1, chord_out, rng, 7.0, by=rng.integers(0, 40, len(ar1)))
+    m = 0.20
+    along = np.where(np.minimum(W / 2 - np.abs(x), 99) < np.minimum(y, H - y), y, x + W / 2)
+    lab2, d2, ar2 = cells([lines(along * px, 0 * x, 0.0, m * px / 2, 0.0), side(ins * px)])
+    q = np.abs((along / m) % 1.0 - 0.5) * m
+    dia = (0.043 - (np.abs(((along / (m / 2)) % 1.0 - 0.5) * m / 2) + np.abs(ins + b / 2))) * px
+    lab2, d2, ar2 = cells([lines(along * px, 0 * x, 0.0, m * px / 2, 0.0), side(ins * px), side(dia)])
+    a_b = glaze(lab2, d2, ar2, [chord_in[0], chord_out[-1], chord_in[-1]], rng, 7.0)
+    a = np.where((ins > 0)[..., None], np.where((inn > 0)[..., None], a_in, a_out), a_b)
+    # the heavier bars: round the whole, round the arch
+    for v, w_ in [(np.abs(ins) * px, 17.0), (np.abs(inn) * px + (ins < 0) * 1e6, 15.0), (np.minimum(np.minimum(W / 2 - np.abs(x), y), H - y) * px, 22.0)]:
+        mm = np.clip(v - w_ * 0.5 + 0.5, 0, 1)[..., None]
+        a = a * mm + rgb('0b0806') * (1 - mm)
+    save(name, smooth(a), 90)
+
+
+def rose(name, chord, seed, n=16, rs=(0.17, 0.36, 0.56, 0.75), size=2048, lead=7.0, rings=(0.955,), core=0.075, cut=2, sect=None):
+    yy, xx = np.mgrid[0:size, 0:size].astype(np.float32)
+    x = ((xx + 0.5) / size - 0.5) * 2
+    y = (0.5 - (yy + 0.5) / size) * 2
+    r = np.hypot(x, y)
+    t = np.arctan2(y, x)
+    px = size / 2.0
+    rng = np.random.default_rng(seed)
+    m = n * 3          # the outer ring: small round lights between two rims
+
+    def fields():
+        for i, q in enumerate(rs):
+            for k in range(n):
+                a = TAU * k / n + (math.pi / n if i % 2 else 0.0)
+                yield side((x * math.cos(a) + y * math.sin(a) - q) * px)
+        for q in [core] + list(rings):
+            yield side((r - q) * px)
+        u = (t / TAU * m) % 1.0
+        yield np.where(r > rings[0], np.floor(t / TAU * m), 0), np.where(r > rings[0], np.minimum(u, 1 - u) * TAU * r / m * px, 1e6).astype(np.float32)
+    lab, d, ar = cells(fields())
+    # like with like: a piece's kind is its size and how far out it lies
+    cnt = np.maximum(ar, 1)
+    mr = np.bincount(lab.ravel(), weights=r.ravel().astype(np.float64)) / cnt
+    kind = np.round(mr * 90).astype(int) * 1000 + np.round(np.log(cnt) * 5).astype(int)
+    if sect is None:
+        a = glaze(lab, d, ar, chord, rng, lead, by=(kind * 7919) % 1009)
+    else:          # eight glasses in their order round the wheel, each with its own lights and darks
+        mx = np.bincount(lab.ravel(), weights=np.cos(t).ravel().astype(np.float64)) / cnt
+        my = np.bincount(lab.ravel(), weights=np.sin(t).ravel().astype(np.float64)) / cnt
+        s = np.floor(((np.arctan2(my, mx) / TAU) * 8 + 0.5 + 2.1 * mr) % 8).astype(int)          # (it turns as it goes out)
+        a = glaze(lab, d, ar, sect, rng, lead, by=(kind * 7919) % 1009, which=s)
+    lim = np.clip((0.995 - r) * px, 0, 1)[..., None]
+    a = a * lim
+    for q in list(rings) + [core]:
+        mm = np.clip(np.abs(r - q) * px - lead * 0.9 + 0.5, 0, 1)[..., None]
+        a = a * mm + rgb('0b0806') * (1 - mm)
+    save(name, smooth(a, cut), 90)
+
+
+def orosi():
+    """the sash one slides up: small lights in walnut, a good half of them clear; it repeats every nine tenths of a metre"""
+    S = 1536
+    yy, xx = np.mgrid[0:S, 0:S].astype(np.float32)
+    rng = np.random.default_rng(4)
+    u = S / 3.0
+    f = []
+    for a, st in [(0, u), (math.pi / 2, u), (math.pi / 4, u / math.sqrt(2)), (-math.pi / 4, u / math.sqrt(2))]:
+        for o in (0.146, -0.146):
+            f.append(lines(xx, yy, a, st, o))
+    lab, d, ar = cells(f)
+    a = glaze(lab, d, ar, [(RUBY, 0.10), (AMBER, 0.12), (COBALT, 0.12), (GREEN, 0.08), (CLEAR, 0.58)], rng, 13.0, leadc='1a100a', vary=0.10)
+    save('gl_orosi', smooth(a), 90)
+
+
+def bullseye():
+    """a round light in the way of a peacock's feather: drops of glass one in the other, and round them the barbs in narrow slips of green and bronze"""
+    S = 1024
+    yy, xx = np.mgrid[0:S, 0:S].astype(np.float32)
+    px = S / 2.0
+    x = ((xx + 0.5) / S - 0.5) * 2
+    y = (0.5 - (yy + 0.5) / S) * 2
+    r = np.hypot(x, y)
+    t = np.arctan2(y, x)
+    rng = np.random.default_rng(8)
+    drops = [(0.66, -0.02), (0.50, -0.06), (0.35, -0.10), (0.18, -0.13)]
+    f = [side((np.hypot(x, y - c) - q) * px) for q, c in drops]
+    m = 44
+    u = (t / TAU * m) % 1.0
+    out = np.hypot(x, y - drops[0][1]) > drops[0][0]
+    f.append((np.where(out, np.floor(t / TAU * m), 0), np.where(out, np.minimum(u, 1 - u) * TAU * np.maximum(r, 0.3) / m * px, 1e6)))
+    m2 = 11          # (and the broad ring is in eleven pieces)
+    u2 = (t / TAU * m2 + 0.25) % 1.0
+    in2 = (~out) & (np.hypot(x, y - drops[1][1]) > drops[1][0])
+    f.append((np.where(in2, np.floor(t / TAU * m2 + 0.25), 0), np.where(in2, np.minimum(u2, 1 - u2) * TAU * np.maximum(r, 0.3) / m2 * px, 1e6)))
+    lab, d, ar = cells(f)
+    cnt = np.maximum(ar, 1)
+    mr = np.bincount(lab.ravel(), weights=np.hypot(x, y - 0.05).ravel().astype(np.float64)) / cnt
+    a = np.zeros((S, S, 3), np.float32)
+    sect = np.floor(t / TAU * m).astype(int)
+    for sel, c in [(out & (sect % 2 == 0), '3c5422'), (out & (sect % 2 != 0), '7c5a1a'), (in2, 'a8741e'), ((~out) & ~in2 & (np.hypot(x, y - drops[2][1]) > drops[2][0]), '0d6a62'), ((np.hypot(x, y - drops[2][1]) <= drops[2][0]), '123a8a'), ((np.hypot(x, y - drops[3][1]) <= drops[3][0]), '1c0f40')]:
+        a[sel] = rgb(c)
+    tone = np.exp(rng.normal(0, 0.13, len(ar)))
+    a = a * tone[lab][..., None] * (1.0 + 0.07 * np.sin(r * 120) + 0.09 * soft(S, S, 24, rng))[..., None]
+    e = np.clip((d - 3) / 14.0, 0, 1)
+    a = a * (0.6 + 0.4 * e[..., None]) * np.clip(d - 3.2, 0, 1)[..., None]
+    a *= np.clip((0.985 - r) * px, 0, 1)[..., None]
+    save('gl_peye', smooth(a), 90)
+
+
+# ---------------------------------------------------------------- scrollwork: a stem that divides
+def scroll(name, w, h, ground, gold, dark, leafc, seed, bloom, S=512, turns=1.32):
+    """a panel w by h: a stem from which others spring to either side, each rolls up on itself, and from its back others spring that roll the other way,
+    until there is no ground left to fill; blossoms where they end"""
+    F = 4
+    s = S * F / w
+    W, H = int(w * s), int(h * s)
+    im = Image.new('RGB', (W, H), ground)
+    dr = ImageDraw.Draw(im)
+    rng = np.random.default_rng(seed)
+    fr = 0.075 * w
+
+    def P(x, y):
+        return (W / 2 + x * s, H - y * s)
+
+    def disc(x, y, R, c):
+        q = P(x, y)
+        e = R * s
+        dr.ellipse([q[0] - e, q[1] - e, q[0] + e, q[1] + e], fill=c)
+
+    def stroke(pts, w0, w1, c):
+        n = len(pts)
+        for i in range(n - 1):
+            ww = w0 + (w1 - w0) * i / n
+            a, b = P(*pts[i]), P(*pts[i + 1])
+            dr.line([a, b], fill=c, width=max(1, int(ww * s)))
+            disc(pts[i + 1][0], pts[i + 1][1], ww / 2, c)
+
+    def leaf(x, y, a, L, c, vein=None):
+        up, lo, mid = [], [], []
+        for i in range(13):
+            t = i / 12.0
+            b = 0.25 * math.sin(math.pi * t ** 0.7) * (1 - 0.15 * t)
+            bend = 0.42 * t * t
+            up.append((t, bend + b))
+            lo.append((t, bend - b * 0.6))
+            mid.append((t, bend))
+        def at(q):
+            X, Y = q[0] * L, q[1] * L
+            return (x + X * math.cos(a) - Y * math.sin(a), y + X * math.sin(a) + Y * math.cos(a))
+        dr.polygon([P(*at(q)) for q in up + lo[::-1]], fill=c)
+        if vein:
+            stroke([at(q) for q in mid[:10]], L * 0.045, L * 0.02, vein)
+
+    def flower(x, y, R, a0):
+        for j in range(9):
+            a = a0 + TAU * j / 9
+            disc(x + R * 0.64 * math.cos(a), y + R * 0.64 * math.sin(a), R * 0.37, dark)
+        for j in range(9):
+            a = a0 + TAU * j / 9
+            disc(x + R * 0.64 * math.cos(a), y + R * 0.64 * math.sin(a), R * 0.31, bloom[0])
+        disc(x, y, R * 0.60, dark)
+        disc(x, y, R * 0.53, bloom[1])
+        for j in range(6):
+            a = a0 + TAU * j / 6
+            disc(x + R * 0.33 * math.cos(a), y + R * 0.33 * math.sin(a), R * 0.10, gold)
+        disc(x, y, R * 0.20, gold)
+
+    jobs = []
+
+    def tendril(x, y, a, R, hand, depth, ww):
+        n = 90
+        ds = R * TAU * turns * 0.56 / n
+        pts = [(x, y)]
+        kids = []
+        for i in range(n):
+            t = i / n
+            a += hand * ds / (R * (1.0 - 0.80 * t ** 0.85))
+            x += math.cos(a) * ds
+            y += math.sin(a) * ds
+            pts.append((x, y))
+            if depth > 0 and i in (13, 29, 47):
+                kids.append((x, y, a - hand * 0.95, R * (0.44 if i == 13 else 0.42 if i == 29 else 0.34), -hand, depth - 1, ww * 0.72))
+        jobs.append((depth, pts, R, hand, ww))
+        for k in kids:
+            tendril(*k)
+
+    # how many pairs a panel takes
+    R = (w * 0.5 - fr) * 0.52
+    n = max(1, int((h - 2.2 * fr) / (R * 1.40)))
+    dy = (h - 2.0 * fr) / n
+    for j in range(n):
+        y0 = fr + dy * (j + 0.34)
+        for g in (-1, 1):
+            tendril(0.0, y0, math.pi / 2 - g * 0.75, R * 0.98, -g if False else g * -1, 2, 0.0145 * w)
+    jobs.sort(key=lambda q: q[0])
+    for depth, pts, R_, hand, ww in jobs:
+        c = [leafc, leafc, gold][depth]
+        for i in range(6, 84, 6 if depth else 9):
+            p, q = pts[i], pts[i + 1]
+            a = math.atan2(q[1] - p[1], q[0] - p[0])
+            o = 1 if (i // 6) % 2 else -1
+            leaf(p[0], p[1], a + o * 0.8, R_ * (0.40 - 0.0024 * i), [leafc, leafc, gold][depth] if (i // 6) % 3 else gold, dark if depth == 2 else None)
+        stroke(pts, ww * 1.5, ww * 0.9, ground)          # (one goes under the other)
+        stroke(pts, ww, ww * 0.42, c)
+    for depth, pts, R_, hand, ww in jobs:
+        flower(pts[-1][0], pts[-1][1], R_ * [0.26, 0.28, 0.27][depth], 0.2 * depth)
+    stroke([(0, fr), (0, h - fr * 1.4)], 0.016 * w, 0.009 * w, gold)
+    for j in range(n):
+        y0 = fr + dy * (j + 1) - dy * 0.02
+        for g in (-1, 1):
+            leaf(0, y0 - dy * 0.10, math.pi / 2 - g * 0.55, R * 0.62, gold, dark)
+        flower(0, y0, R * 0.20, 0.0)
+    # its frame: lines, and between them a run of small lozenges
+    m = Image.new('L', (W, H), 255)
+    ImageDraw.Draw(m).rectangle([fr * s, fr * s, W - fr * s, H - fr * s], fill=0)
+    im.paste(Image.new('RGB', (W, H), dark), (0, 0), m)
+    dr = ImageDraw.Draw(im)
+    for d, ww in [(0.10, 0.085), (0.30, 0.035), (0.86, 0.035), (0.98, 0.075)]:
+        q = d * fr * s
+        dr.rectangle([q, q, W - q, H - q], outline=gold, width=max(1, int(ww * fr * s)))
+    for (L, vert) in [(w, 0), (h, 1)]:
+        k = max(2, int(round((L - fr) / (fr * 0.62))))
+        for i in range(k + 1):
+            u = fr * 0.5 + (L - fr) * i / k
+            for e in (fr * 0.58, (h if not vert else w) - fr * 0.58):
+                X, Y = (u - w / 2, e) if not vert else (e - w / 2, u)
+                q = P(X, Y)
+                z = fr * (0.19 if i % 2 == 0 else 0.11) * s
+                dr.polygon([(q[0] - z, q[1]), (q[0], q[1] - z * 1.2), (q[0] + z, q[1]), (q[0], q[1] + z * 1.2)], fill=leafc if i % 2 == 0 else bloom[1])
+    im = im.resize((W // F, H // F), Image.LANCZOS)
+    a = np.asarray(im).astype(np.float32)
+    nz = soft(a.shape[0], a.shape[1], 90, rng) * 0.06 + soft(a.shape[0], a.shape[1], 7, rng, 2) * 0.05          # (the hand, and the years)
+    save(name, a * (1 + nz[..., None]), 91)
+
+
+DIM = ('2a2622', 1.2)          # what all eight have in common: smoked glass, and a little that has stayed clear
+EIGHT = [[('8e1018', 4), ('5c0a14', 3.4), DIM, ('b0483a', 1.2), (CLEAR, .5)], [('a85410', 4), ('7a340c', 3.4), DIM, ('d09448', 1.3), (CLEAR, .5)], [('ae7e18', 4), ('7c5410', 3.4), DIM, ('dcb868', 1.3), (CLEAR, .5)],
+         [('1a5434', 4), ('0e3626', 3.4), DIM, ('72905a', 1.2), (CLEAR, .5)], [('0e6064', 4), ('0a3c46', 3.4), DIM, ('74aca8', 1.2), (CLEAR, .5)], [('142c74', 4), ('0c1a4a', 3.4), DIM, ('6488ba', 1.2), (CLEAR, .5)],
+         [('462066', 4), ('2a1242', 3.4), DIM, ('8e70a8', 1.2), (CLEAR, .5)], [('cbbfa4', 4), ('9c907a', 3.4), DIM, ('ece2ca', 1.4), ('6a6458', .8)]]
+MAKE = {
+    'rg_eye': rug_eye, 'rg_river': rug_river, 'rg_andes': rug_andes, 'rg_still': rug_still, 'bd_tent': band_tent,
+    'gl_flame': lambda: window('gl_flame', [(WINE, 1.0), (RUBY, 1.4), (AMBER, 2.2), (HONEY, 2.6), (CLEAR, 1.1)], [(WINE, 2), (RUBY, 2), (AMBER, 1), ('3a0c14', 2)], 21),
+    'gl_river': lambda: window('gl_river', [(AMBER, 0.5), (COBALT, 1.8), (TEAL, 1.6), (SKY, 1.4), (AQUA, 1.9), (CLEAR, 1.2)], [(COBALT, 3), ('0c1c50', 3), (TEAL, 1), (SKY, .6)], 22),
+    'gl_tree': lambda: window('gl_tree', [(RUBY, 0.5), (GREEN, 1.8), (OLIVE, 1.9), (HONEY, 1.8), (CLEAR, 1.3)], [('0e3a26', 3), (GREEN, 2), (OLIVE, 1), (AMBER, .5)], 23),
+    'gl_rose_warm': lambda: rose('gl_rose_warm', [(WINE, 1.6), (RUBY, 2.0), (AMBER, 2.2), (HONEY, 1.8), (CLEAR, 1.8)], 31),
+    'gl_rose_cool': lambda: rose('gl_rose_cool', [('0c1c50', 1.6), (COBALT, 2.4), (TEAL, 1.6), (SKY, 1.4), (AQUA, 1.4), (CLEAR, 1.8)], 32),
+    'gl_wheel': lambda: rose('gl_wheel', None, 41, 24, (0.13, 0.27, 0.42, 0.57, 0.71, 0.84), 3072, 7.5, (0.965, 0.60), 0.055, 2, EIGHT),
+    'gl_orosi': orosi, 'gl_peye': bullseye,
+    'pi_vase': lambda: scroll('pi_vase', 1.0, 2.0, (14, 32, 25), (184, 140, 66), (18, 24, 20), (112, 116, 66), 51, [(196, 178, 140), (122, 42, 32)], 768),
+}
+
+if __name__ == '__main__':
+    for q in (sys.argv[1:] or MAKE):
+        MAKE[q]()
