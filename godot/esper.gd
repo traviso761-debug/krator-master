@@ -603,6 +603,10 @@ func _make_town() -> RefCounted:
 	return EsperTown.new()
 
 
+func _make_ground() -> RefCounted:
+	return EsperGround.new()
+
+
 func _setup_world() -> void:
 	world_root = Node3D.new()
 	world_root.name = "EsperWorld"
@@ -617,7 +621,7 @@ func _setup_world() -> void:
 	town_root = world_root.get_node("TownRoot")
 	wall_root = world_root.get_node("WallRoot")
 	people_root = world_root.get_node("PeopleRoot")
-	ground = EsperGround.new()
+	ground = _make_ground()
 	ground.data_dir = _site_data_dir()
 	ground.skirts = not _cli_no_skirts
 	var t0 := Time.get_ticks_msec()

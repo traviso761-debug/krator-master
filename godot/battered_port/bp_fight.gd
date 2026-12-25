@@ -40,7 +40,7 @@ func _enlist_drawn() -> void:
 		var r: Dictionary = r_v
 		if str(r.get("group", "")) == "raider" and not bool(r.get("mounted", false)):
 			on_foot[str(r["id"])] = true
-	var gy := func(x: float, z: float) -> float: return float(sim.call("height_at", x, z))
+	var gy := func(x: float, z: float) -> float: return float(sim.call("foot_y", x, z))
 	var added := false
 	for slot_v: Variant in slots.keys():
 		var slot := int(slot_v)

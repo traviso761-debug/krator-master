@@ -49,6 +49,7 @@ func _init() -> void:
 	preload_camel_protos = false
 	laid_file = "battered-port-laid.json"
 	data_dir = "res://data/battered-port/"
+	laid_down = []
 	stats = {"lots_placed": 0, "kit_lots": 0, "massing_lots": 0, "plinths": 0, "street_strips": 0, "colliders": 0,
 		"hoists": 0, "masks_blanked": 0, "gold_surfaces": 0, "cisterns": 0, "stair_steps": 0}
 
@@ -236,6 +237,7 @@ func _flush_cells(parent: Node3D, group: String) -> void:
 		var mb: MeshBuild = _cells[k]
 		var mat_name: String = k.get_slice("|", 0)
 		var mi := _mi(root, k.replace("|", "_"), mb.mesh(_mat_for(mat_name)), true)
+		_keep(mb)
 		if mi != null:
 			mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_ON
 	_cells.clear()
@@ -619,6 +621,8 @@ func build_streets(town_root: Node3D) -> void:
 		stats["street_strips"] += 1
 	_mi(town_root, "Streets", mb.mesh(flag), false)
 	_mi(town_root, "Lanes", eb.mesh(earth), false)
+	_keep(mb)
+	_keep(eb)
 
 
 ## the Hoist 2 cliff stair (the laid way `stair:*`): its profile follows the ground, smoothed and never cut more than a
@@ -841,6 +845,7 @@ func build_hoists(parent: Node3D) -> void:
 			rig.name = "HoistRig_" + str(H["id"])
 			for g in rig.find_children("*", "GeometryInstance3D", true, false):
 				(g as GeometryInstance3D).layers = 3
+			_keep_model(rig)
 			rec["rig"] = true
 		elif rig != null:
 			rig.free()
@@ -1012,6 +1017,7 @@ func build_vault(parent: Node3D) -> void:
 			col.append_array([p00, p10, p11, p00, p11, p01])
 	var cave_mat := _mat_for("cave")
 	_mi(parent, "VaultShell", inner.mesh(cave_mat), false)
+	_keep(inner)
 	_mi(parent, "VaultHood", outer.mesh(_mat_for("basalt")), true)
 	var cbody := StaticBody3D.new()
 	cbody.name = "VaultCollision"
@@ -1090,6 +1096,7 @@ func build_vault(parent: Node3D) -> void:
 				_beam("basalt", Vector3(p2.x, 0.6, p2.y) + side, Vector3(q.x, 0.6, q.y) + side, 2.6, 0.8)
 				_col_beam(Vector3(p2.x, 1.0, p2.y) + side, Vector3(q.x, 1.0, q.y) + side, 2.6, 1.2)
 		_mi(parent, "BoltHole", tube.mesh(cave_mat), false)
+		_keep(tube)
 		var tcs := CollisionShape3D.new()
 		var tps := ConcavePolygonShape3D.new()
 		tps.backface_collision = true
@@ -1126,7 +1133,7 @@ func cut_ground_for_vault(terrain_root: Node3D) -> int:
 		var keep := PackedInt32Array()
 		for t in range(0, I.size(), 3):
 			var c: Vector3 = (V[I[t]] + V[I[t + 1]] + V[I[t + 2]]) / 3.0 + mi.position
-			if vault_roof_y(c.x, c.z) > c.y - 0.5:
+			if _in_vault_rock(c):
 				cut += 1
 				continue
 			keep.append_array([I[t], I[t + 1], I[t + 2]])
@@ -1145,7 +1152,13 @@ func cut_ground_for_vault(terrain_root: Node3D) -> int:
 		nm.surface_set_material(0, am.surface_get_material(0))
 		mi.mesh = nm
 	stats["vault_ground_cut"] = cut
+	ground.set("cut_out", _in_vault_rock)
 	return cut
+
+
+## whether a triangle of the ground with this middle is in the cave's way
+func _in_vault_rock(c: Vector3) -> bool:
+	return vault_roof_y(c.x, c.z) > c.y - 0.5
 
 
 ## the collision the ground's hole over the vault leaves (es_ground's meta.holes): the ground's own surface on its 4 m cells

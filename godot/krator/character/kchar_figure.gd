@@ -1289,6 +1289,13 @@ static func _shield_radius(m: Node3D) -> float:
 	return r * absf(m.scale.y)
 
 
+## a prop's scene, read from its file the first time (a few milliseconds, a third of a second for a big one) and kept
+static func prop_scene(path: String) -> Node:
+	if not _prop_cache.has(path):
+		_prop_cache[path] = _scene(path)
+	return _prop_cache[path]
+
+
 func hold(want: Dictionary) -> void:
 	if not skel.has("hands"):
 		return
@@ -1320,9 +1327,7 @@ func hold(want: Dictionary) -> void:
 			var is_sheath := (p_kind == "sheath") or id_low.contains("scabbard") or id_low.contains("sheath")
 			var rel_glb := String(props.get(id, {}).get("glb", "pieces/props/%s.glb" % id))
 			var prop_path := "%s/%s" % [dir, rel_glb]
-			if not _prop_cache.has(prop_path):
-				_prop_cache[prop_path] = _scene(prop_path)
-			var m: Node = (_prop_cache[prop_path] as Node).duplicate()
+			var m: Node = prop_scene(prop_path).duplicate()
 			if crowd_lite and m != null:
 				for pmi in m.find_children("*", "MeshInstance3D", true, false):
 					var gmi := pmi as MeshInstance3D
@@ -6486,7 +6491,12 @@ func play(clip: String) -> void:
 			once = c.get("loop", true) == false
 	if not once:
 		looping = clip
-	player.get_animation(clip).loop_mode = Animation.LOOP_NONE if once else Animation.LOOP_LINEAR
+	# (only where it differs: a crowd's figures share their clips, and any write to one, even of what it says already, has the
+	# player of every one of them go through all its clips anew: 48 ms for forty people)
+	var anim := player.get_animation(clip)
+	var mode := Animation.LOOP_NONE if once else Animation.LOOP_LINEAR
+	if anim.loop_mode != mode:
+		anim.loop_mode = mode
 	player.play(clip, 0.25)
 
 

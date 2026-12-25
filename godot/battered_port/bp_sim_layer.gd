@@ -37,6 +37,8 @@ const KInventory := preload("res://krator/items/kinventory.gd")
 const KNews := preload("res://krator/news.gd")
 const KUnrest := preload("res://krator/unrest.gd")
 const KCrime := preload("res://krator/crime.gd")
+const KTownFacing := preload("res://krator/sim/town/ktown_facing.gd")
+const KTownFooting := preload("res://krator/sim/town/ktown_footing.gd")
 
 const DATA_DIR := "res://data/battered-port/"
 const SITE_PX := Vector2(435, 259)
@@ -158,6 +160,7 @@ func setup_simulation(p_town: RefCounted, p_ground: RefCounted, day: float, hour
 	town = p_town
 	ground = p_ground
 	crowd = p_crowd
+	footing = KTownFooting.new(town, ground) if town != null and ground != null else null
 	var t := Time.get_ticks_msec()
 	var tl: Variant = town.get("laid") if town != null else null
 	laid = (tl as Dictionary).duplicate(true) if tl is Dictionary and not (tl as Dictionary).is_empty() else _load_json(DATA_DIR + "battered-port-laid.json")
@@ -257,6 +260,26 @@ func _h(a: int, b: int, c: int = 0) -> float:
 
 func height_at(x: float, z: float) -> float:
 	return float(ground.call("height_at", x, z)) if ground != null else 0.0
+
+
+## what is drawn there to stand on (KTownFooting); null where the sim runs without its town, on the plan and the bare ground
+var footing: RefCounted = null
+
+
+## the floor under somebody who is not in the crowd (a hero, the party, a fight), asked for every frame: remembered by the hand's
+## width
+func foot_y(x: float, z: float) -> float:
+	if footing == null:
+		return height_at(x, z)
+	var q := Vector2(x, z).snappedf(0.05)
+	if not _foot_y.has(q):
+		if _foot_y.size() > 4000:
+			_foot_y.clear()
+		_foot_y[q] = footing.floor_at(q, town.call("floor_at", x, z))
+	return _foot_y[q]
+
+
+var _foot_y := {}
 
 
 # ================================================================================================================ navigation
@@ -384,8 +407,9 @@ func _build_nav() -> void:
 		var h: Dictionary = h_v
 		var b: Dictionary = h["bottom"]
 		var tp: Dictionary = h["top"]
-		var bn := _nav_add(Vector2(float(b["x"]), float(b["z"])), "cove", -10 - hi, 4.0, 3.8)
-		var tn := _nav_add(Vector2(float(tp["x"]), float(tp["z"])), "rim", -20 - hi, 4.0, float(tp.get("y", 110.0)))
+		# (where the town is drawn they wait on its cradle's planks and its head, and ride up its bed: `footing` knows the heights)
+		var bn := _nav_add(Vector2(float(b["x"]), float(b["z"])), "cove", -10 - hi, 4.0, NAN if footing != null else 3.8)
+		var tn := _nav_add(Vector2(float(tp["x"]), float(tp["z"])), "rim", -20 - hi, 4.0, NAN if footing != null else float(tp.get("y", 110.0)))
 		_nav_link(bn, _nearest_tier(nav_pts[bn], ["cove"], bn), "walk")
 		_nav_link(tn, _nearest_tier(nav_pts[tn], ["rim"], tn), "walk")
 		_nav_link(bn, tn, "hoist:%d" % hi, HOIST_COST_M)
@@ -1396,12 +1420,12 @@ func _assign(c: Dictionary, dest: String, act: String, dur: float, speed: float 
 		var si := 0
 		while true:
 			if not taken.has(si):
-				var ring: int = si / sp.size()
-				var ang: float = float(si) * 2.39996
-				target = (sp[si % sp.size()] as Vector2) + (Vector2(cos(ang), sin(ang)) * 1.1 * float(ring) if ring > 0 else Vector2.ZERO)
-				if not bool(p["outdoor"]) or not _stand_clash(target, str(c["id"])) or si > 400:
+				target = _spot(p, si)
+				if target.is_finite() and (not bool(p["outdoor"]) or not _stand_clash(target, str(c["id"])) or si > 400) or si > 4000:
 					break
 			si += 1
+		if not target.is_finite():
+			target = _spot(p, 0)
 		taken[si] = c["id"]
 		c["slot"] = si
 	else:
@@ -1476,6 +1500,7 @@ func _assign(c: Dictionary, dest: String, act: String, dur: float, speed: float 
 	c["place"] = dest
 	_stand_release(c)
 	c["spot"] = target
+	c["face"] = facing.at(p, target, int(c["seed"]), act)
 	c["pos"] = target
 	if c.has("slot"):
 		var key := Vector2i(int(floor(target.x / 0.7)), int(floor(target.y / 0.7)))
@@ -1487,6 +1512,46 @@ func _assign(c: Dictionary, dest: String, act: String, dur: float, speed: float 
 
 
 var _stand := {}
+
+
+## the si-th standing place in a place: its own spots, then rings of others round them. Out of doors, where the town is drawn, only
+## where one can stand: a spot is laid out by the size of its lot, and one that falls in a basin, on a wall or in the house next
+## door is moved to the nearest good place; a place on a ring that is no good is INF
+func _spot(p: Dictionary, si: int) -> Vector2:
+	var sp: Array = p["spots"]
+	var ring: int = si / sp.size()
+	var ang: float = float(si) * 2.39996
+	var at: Vector2 = sp[si % sp.size()]
+	var off: Vector2 = Vector2(cos(ang), sin(ang)) * 1.1 * float(ring) if ring > 0 else Vector2.ZERO
+	if footing == null or not bool(p["outdoor"]):
+		return at + off
+	if not is_nan(float(p["y"])):
+		return _vault_spot(p, si)
+	if not _good.has(at):
+		_good[at] = footing.stand(at)
+	at = _good[at]
+	if ring > 0 and not _good.has(at + off):
+		_good[at + off] = at + off if footing.stands(at + off) else Vector2.INF
+	return _good[at + off] if ring > 0 else at
+
+
+var _good := {}                   # a standing place as laid out -> where it is (_spot)
+
+
+## the si-th standing place of a place in the vault, whose decks have no ground round them: of the good ones the nearest to its
+## middle, off its own floor and on along the gallery (laid as a sunflower's seeds are, 0.9 m apart)
+func _vault_spot(p: Dictionary, si: int) -> Vector2:
+	var good: Array = p.get_or_add("good", [])
+	var n: int = p.get("seeds", 0)
+	while good.size() <= si and n < 8000:             # (45 m out)
+		var at: Vector2 = (p["centre"] as Vector2) + Vector2.from_angle(n * 2.39996) * 0.5 * sqrt(n)
+		if footing.stands(at, float(p["y"])):
+			good.append(at)
+		n += 1
+	p["seeds"] = n
+	if si < good.size():
+		return good[si]
+	return Vector2.INF if si > 0 else p["centre"]
 
 
 func _stand_clash(q: Vector2, cid: String) -> bool:
@@ -1980,11 +2045,17 @@ func _berth_place(sh: Dictionary) -> void:
 	if str(b.get("where", "")) == "vault":
 		at = nav_pts[nearest_nav(bp, "cove")]
 		y = 3.2
+		if footing != null:
+			# (the cave's water has no floor: the nearest to the ship, on the wharf or the gallery)
+			y = float(town.call("floor_at", bp.x, bp.y))
+			at = footing.stand(bp, y, 30.0)
+			y = footing.floor_at(at, y)
 	else:
 		at = Vector2(clampf(bp.x, -250.0, 250.0), -104.0)
 	var p := _add_place(pid, {"kind": "berth", "acts": ["WORK"], "hours": [0, 24], "outdoor": true, "tier": tier, "y": y, "name": "the berth"})
 	p["door"] = at
 	p["centre"] = at
+	p["look"] = bp
 	for s in range(8):
 		(p["spots"] as Array).append(at + Vector2(-5.0 + 1.5 * s, -1.0 - 1.2 * float(s % 2)))
 	sh["pplace"] = pid
@@ -2623,6 +2694,22 @@ func _setup_band() -> void:
 	for n_v: Variant in ((tune.get("nav", {}) as Dictionary).get("nodes", []) as Array):
 		if str((n_v as Dictionary)["id"]) == "vault_d7_wharf":
 			raid_camp = Vector2(float((n_v as Dictionary)["x"]), float((n_v as Dictionary)["z"])) + Vector2(-4.0, 3.0)
+	# his men round him, and he on the side toward the quay: five and one
+	_camp = []
+	for k in range(CAMP_MEN):
+		_camp.append(_camp_place(raid_camp + Vector2.from_angle(float(k) / float(CAMP_MEN) * TAU + 0.4) * 2.6))
+	_camp.append(_camp_place(raid_camp + (Vector2(-135.0, -125.0) - raid_camp).normalized() * 2.2))
+	if footing != null:
+		for k in _camp.size():                        # (nobody else stands there)
+			_stand.get_or_add(Vector2i((_camp[k] / 0.7).floor()), {})["band.camp.%d" % k] = _camp[k]
+
+
+var _camp: Array = []             # where the band's men stand, and last the turncoat
+
+
+## a place at the wharf for one of the band: on its deck, clear of the others (the camp's middle lies a step off it)
+func _camp_place(at: Vector2) -> Vector2:
+	return at if footing == null else footing.stand(at, CAMP_Y, 12.0, _camp)
 
 
 func _plan_raid_day(day: int) -> void:
@@ -2712,6 +2799,7 @@ func make_raid(target: String, t_contact: float, from_v: Vector2 = Vector2.INF) 
 	tgt["centre"] = line
 	tgt["spots"] = []
 	tgt["taken"] = {}
+	tgt["look"] = r["dismount_pt"]
 	var side := seaward.orthogonal()
 	for k in range(30):
 		(tgt["spots"] as Array).append(line + side * (float(k) - 14.5) * 2.0 + seaward * (0.0 if k % 2 == 0 else 2.6))
@@ -2721,6 +2809,7 @@ func make_raid(target: String, t_contact: float, from_v: Vector2 = Vector2.INF) 
 	var wp: Vector2 = tp - seaward * 14.0
 	wl["door"] = wp
 	wl["centre"] = wp
+	wl["look"] = r["dismount_pt"]
 	for k in range(30):
 		(wl["spots"] as Array).append(wp + side * (float(k) - 14.5) * 2.0)
 	raid = r
@@ -3014,6 +3103,9 @@ func cutter_pose() -> Dictionary:
 	return {"on": false}
 
 
+var _by_land: Array = []          # where the turncoat's men wait at the wharf for the word
+
+
 ## the boarders: aboard the cutter (mounted), then ashore on foot to the shed and back (Esper's riders' shape)
 func raider_actors() -> Array:
 	var out: Array = []
@@ -3040,7 +3132,11 @@ func raider_actors() -> Array:
 		if t < float(raid["t_dismount"]) or (not passed and t >= t_back) or (passed and t >= float(raid["t_dismount"]) + 1.0):
 			if by_land and t >= float(raid["t_dismount"]) - 30.0 and t < float(raid["t_dismount"]):
 				# (the turncoat's men waiting at the wharf for the word)
-				e["pos"] = raid_camp + Vector2(float(k % 6) * 1.3, float(k / 6) * 1.3 + 2.0)
+				if k >= _by_land.size():
+					var at := raid_camp + Vector2(float(k % 6) * 1.3, float(k / 6) * 1.3 + 2.0)
+					_by_land.append(at if footing == null else footing.stand(at, CAMP_Y, 12.0, _by_land + _camp.slice(-1)))
+				e["pos"] = _by_land[k]
+				e["y"] = CAMP_Y
 				e["yaw"] = 0.0
 				e["moving"] = false
 				e["mounted"] = false
@@ -3061,6 +3157,8 @@ func raider_actors() -> Array:
 			if t < float(raid["t_contact"]):
 				var f: float = clampf((t - float(raid["t_dismount"])) / t_run, 0.0, 1.0)
 				e["pos"] = _along(raid["route"], f * _route_len(raid["route"])) + side * lat if by_land else start.lerp(spot, f)
+				if by_land:
+					e["y"] = nav_y[nearest_nav(e["pos"], "tunnel")]      # (the passage's height, along it)
 				e["yaw"] = atan2(dir_in.x, dir_in.y)
 				e["moving"] = true
 			elif t < float(raid["t_end"]):
@@ -3418,13 +3516,13 @@ func citizen_pos(c: Dictionary) -> Dictionary:
 		var q: Vector2 = a.lerp(b, f)
 		var mv: bool = a.distance_squared_to(b) > 1e-4
 		var d2: Vector2 = (b - a).normalized() if mv else Vector2.ZERO
-		var out := {"pos": q, "yaw": atan2(d2.x, d2.y) if mv else float(int(c["seed"]) % 360) * 0.0174533, "moving": mv, "outdoor": true}
+		var out := {"pos": q, "yaw": atan2(d2.x, d2.y) if mv else KTownFacing.leg(path, k, float(c.get("face", 0.0))), "moving": mv, "outdoor": true}
 		var ys: Array = c["ys"]
 		if k < ys.size() and not is_nan(float(ys[k - 1])) and not is_nan(float(ys[k])):
 			out["y"] = lerpf(float(ys[k - 1]), float(ys[k]), f)
 		return out
 	var indoor: bool = not bool(p.get("outdoor", false)) or str(c["act"]) in ["SLEEP", "REST", "EAT", "SHELTER", "DEAD", "MUSTER", "DOLE"]
-	var res := {"pos": c["spot"], "yaw": float(int(c["seed"]) % 360) * 0.0174533, "moving": false, "outdoor": not indoor}
+	var res := {"pos": c["spot"], "yaw": float(c.get("face", 0.0)), "moving": false, "outdoor": not indoor}
 	if not is_nan(float(p.get("y", NAN))):
 		res["y"] = float(p["y"])
 	return res
@@ -4211,15 +4309,15 @@ func hero_released(hero: String) -> void:
 
 ## the turncoat's men at the vault's wharf when no venture is under way (the pool can take them; never in a fight)
 const CAMP_MEN := 5
+const CAMP_Y := 3.2               # about how high the wharf lies
 func camp_actors() -> Array:
 	var out: Array = []
 	var away: bool = not raid.is_empty() and bool(raid.get("by_land", false))
 	if away:
 		return out
 	for k in range(CAMP_MEN):
-		var a: float = float(k) / float(CAMP_MEN) * TAU + 0.4
-		var at: Vector2 = raid_camp + Vector2(cos(a), sin(a)) * 2.6
-		out.append({"id": "band.camp.%d" % k, "group": "raider", "camp": true, "pos": at, "yaw": atan2(raid_camp.x - at.x, raid_camp.y - at.y), "moving": false, "clip": "idle", "y": 3.2})
+		var at: Vector2 = _camp[k]
+		out.append({"id": "band.camp.%d" % k, "group": "raider", "camp": true, "pos": at, "yaw": atan2(raid_camp.x - at.x, raid_camp.y - at.y), "moving": false, "clip": "idle", "y": CAMP_Y})
 	return out
 
 
@@ -4228,16 +4326,39 @@ const POOL_TOWN := 62
 const FAR_MESH_M := 22.0
 const POOL_GUARD := 8
 const POOL_RAIDER := 12
+## what the crowd has the port's people do where they stand (krator/sim_crowd.gd, doing_of): for each act, and for WORK by the
+## role, the lot's key or its kind. An act that is not here (CART, beside the cart) is stood through
+const DOING := {
+	"SOCIALIZE": {"act": "SOCIALIZE"}, "RELAX": {"act": "RELAX"}, "COOL_OFF": {"act": "RELAX"}, "DRINK": {"act": "DRINK"}, "BUY": {"act": "BUY"},
+	"PLAY": {"act": "SOCIALIZE"},             # (the crowd's bodies are all grown: at PLAY they would jump on the spot)
+	"LOAD": {"act": "LOAD"}, "UNLOAD": {"act": "UNLOAD"}, "SALLY": {"act": "GUARD"}, "DEFEND": {"act": "GUARD"}, "guard": {"act": "GUARD"},
+	"terrace": {"act": "FARM", "trade": "farmhands and ploughmen"}, "et_paddy": {"act": "FARM"},
+	"et_mushroom_cellar": {"act": "FARM", "trade": "mushroom growers"}, "et_tea_garden": {"act": "HARVEST_TEA"}, "et_wrack_heap": {"act": "GATHER"},
+	"et_goat_fold": {"act": "FEED", "furniture": "trough"}, "et_stock_pens": {"act": "FEED", "furniture": "trough"},
+	"harbor": {"act": "LOAD"}, "hoist": {"act": "LOAD"}, "et_dock": {"act": "LOAD"}, "et_canal_landing": {"act": "LOAD"}, "et_ferry_landing": {"act": "LOAD"},
+	"et_fish_landing": {"act": "FISH"}, "market": {"act": "SELL"},
+}
+## what there is to look at where they stand (krator/sim/town/ktown_facing.gd): the barge, the ferry, the water the nets are cast in, the
+## quay's cargo and crane, the hull on the slip, the wrack heap, the farmstead's threshing floor, rack and two fields, the cellar's beds,
+## the fold's trough and lean-to, the pens' byres, dairy and pond, the tea in its rows; terraces and paddies run along the front
+const FACING := {
+	"et_canal_landing": [[-2.0, 3.4, 6.0, 3.4]], "et_ferry_landing": [[4.6, 1.0, 4.6, 7.0]], "et_fish_landing": [[-6.0, 8.0, 6.0, 8.0]],
+	"et_quay": [[-4.0, -3.0], [-2.0, -4.0], [0.0, -3.0], [2.0, -4.2], [8.0, 4.0]], "et_dock": [[4.0, -7.5, 4.0, 7.9]], "et_wrack_heap": [[-0.6, -0.2]],
+	"et_farmstead": [[3.0, 4.0], [-3.0, 4.5], [-10.0, -13.0, -10.0, 7.0], [-13.0, 10.5, 13.0, 10.5]],
+	"et_mushroom_cellar": [[-3.2, -1.2, 3.2, -1.2], [-3.2, 0.6, 3.2, 0.6]], "et_goat_fold": [[3.4, -6.4], [0.0, -6.0]],
+	"et_stock_pens": [[-7.0, -4.0], [7.0, -4.0], [0.0, -4.5], [5.0, 3.0]], "et_terraces": PI * 0.5, "et_paddy": PI * 0.5,
+	"et_tea_garden": [[-11.0, 1.0, 9.8, 1.0], [-11.0, 2.7, 9.8, 2.7], [-11.0, 4.4, 9.8, 4.4], [-11.0, 6.1, 9.8, 6.1], [-11.0, 7.8, 9.8, 7.8]],
+}
+var facing := KTownFacing.new(FACING)
 
 
 func _configure_pool() -> void:
 	if crowd == null:
 		return
 	var specs: Array[Dictionary] = []
-	var sd := 7400
+	# (the seeds are counted on the list: a lambda has its own copy of a local, and a count kept in one gave everybody one seed)
 	var mk := func(id: String, people: String, tier: String, body: String, group: String) -> Dictionary:
-		sd += 37
-		return {"id": id, "people": people, "tier": tier, "body": body, "seed": sd, "group": group,
+		return {"id": id, "people": people, "tier": tier, "body": body, "seed": 7400 + 37 * (specs.size() + 1), "group": group,
 			"schedules": {"day": [KratorSimCrowdScript._wp(Vector3(0, 100, 0), 5.0)]}}
 	var town_roles: Array = ["household", "bp_rigger", "bp_terrace", "bp_smith", "bp_factor", "bp_mariner", "bp_envoy", "household"]
 	for i in range(POOL_TOWN):
@@ -4252,6 +4373,7 @@ func _configure_pool() -> void:
 	crowd.set("external_sim_driven", true)
 	crowd.set("spawn_batch_per_frame", 1)
 	crowd.set("far_mesh_dist", FAR_MESH_M)
+	crowd.set("will_do", DOING.values())
 	for i in range(specs.size()):
 		_pool_groups[i] = str(specs[i]["group"])
 
@@ -4265,6 +4387,14 @@ func _drover_actors() -> Array:
 			continue                  # (aboard the cutter: her crew, drawn with her by bp_ships.gd)
 		out.append(r)
 	return out
+
+
+## a body's place at a point of the plan: its feet on what is drawn there. `y`: how high the sim has them, where it knows (a stair,
+## the vault)
+func _seat(e: Dictionary, q: Vector2, yaw: float, moving: bool, y: float) -> Vector3:
+	if footing != null:
+		return Vector3(q.x, footing.feet(e, q, yaw, moving, y), q.y)
+	return Vector3(q.x, height_at(q.x, q.y) if is_nan(y) else y, q.y)
 
 
 func _update_embodiment(viewer: Vector3, dt: float, reassign: bool) -> void:
@@ -4298,6 +4428,7 @@ func _update_embodiment(viewer: Vector3, dt: float, reassign: bool) -> void:
 		metrics["outdoor"] = outdoor
 		for g: String in cands.keys():
 			(cands[g] as Array).sort_custom(func(a: Array, b: Array) -> bool: return float(a[0]) < float(b[0]))
+		var had := _slot_to_cit
 		_slot_to_cit = {}
 		var used := {}
 		if fight != null:
@@ -4305,16 +4436,10 @@ func _update_embodiment(viewer: Vector3, dt: float, reassign: bool) -> void:
 			for ps: Variant in pins:
 				_slot_to_cit[int(ps)] = str(pins[ps])
 				used[str(pins[ps])] = true
-		for i in range(npcs.size()):
-			if _slot_to_cit.has(i):
-				continue
-			var lst: Array = cands.get(str(_pool_groups.get(i, "town")), [])
-			while not lst.is_empty():
-				var pick: Array = lst.pop_front()
-				if not used.has(pick[1]):
-					used[pick[1]] = true
-					_slot_to_cit[i] = str(pick[1])
-					break
+		for g: String in cands.keys():
+			var slots := range(npcs.size()).filter(func(i: int) -> bool: return str(_pool_groups.get(i, "town")) == g and not _slot_to_cit.has(i))
+			var near := (cands[g] as Array).filter(func(n: Array) -> bool: return not used.has(n[1]))
+			_slot_to_cit.merge(KratorSimCrowdScript.keep_bodies(had, near, slots))
 		metrics["rigged"] = _slot_to_cit.size()
 		metrics["embodied_hidden"] = maxi(0, outdoor - _slot_to_cit.size())
 	var extras := {}
@@ -4331,6 +4456,8 @@ func _update_embodiment(viewer: Vector3, dt: float, reassign: bool) -> void:
 		var yaw := 0.0
 		var moving := false
 		var y := NAN
+		var place := {}                           # where they stand, and at what
+		var act := ""
 		if extras.has(cid):
 			var dr2: Dictionary = extras[cid]
 			pos2 = dr2["pos"]
@@ -4338,6 +4465,7 @@ func _update_embodiment(viewer: Vector3, dt: float, reassign: bool) -> void:
 			moving = bool(dr2["moving"])
 			y = float(dr2.get("y", NAN))
 			e["idle_clip"] = str(dr2.get("clip", "idle"))
+			e["doing"] = {}
 		else:
 			var c2 := _cit(cid)
 			if c2.is_empty():
@@ -4348,12 +4476,16 @@ func _update_embodiment(viewer: Vector3, dt: float, reassign: bool) -> void:
 			moving = bool(cp2["moving"])
 			y = float(cp2.get("y", NAN))
 			e["idle_clip"] = "idle"
+			act = str(c2["act"])
+			if clock_min >= float(c2["t1"]) and bool(cp2["outdoor"]):
+				place = places.get(str(c2["place"]), {})
+			e["doing"] = KratorSimCrowdScript.doing_of(c2, place, DOING) if not place.is_empty() else {}
 			if e.has("talk_lines"):
 				e.erase("talk_lines")
 				e.erase("priority")
-		e["exact_y"] = not is_nan(y)
-		var at3 := Vector3(pos2.x, y if not is_nan(y) else height_at(pos2.x, pos2.y), pos2.y)
+		e["exact_y"] = footing != null or not is_nan(y)
 		moving = moving and time_moves
+		var at3 := _seat(e, pos2, yaw, moving, y)
 		if _blend.has(cid):
 			var bl: Array = _blend[cid]
 			bl[1] = float(bl[1]) + dt
@@ -4363,12 +4495,17 @@ func _update_embodiment(viewer: Vector3, dt: float, reassign: bool) -> void:
 			else:
 				var to3 := at3 - from3
 				at3 = from3.lerp(at3, smoothstep(0.0, 1.0, float(bl[1]) / BLEND_S))
-				at3.y = height_at(at3.x, at3.z) if is_nan(y) else at3.y
 				yaw = atan2(to3.x, to3.z)
 				moving = true
+				if footing != null or is_nan(y):
+					at3 = _seat(e, Vector2(at3.x, at3.z), yaw, moving, y)
 		e["world_pos"] = at3
-		e["yaw"] = yaw
 		e["moving"] = moving
+		if moving:
+			e["yaw"] = yaw
+		else:
+			facing.stand(i, yaw, place, pos2, act)
+	facing.turn(npcs, _slot_to_cit, dt)
 	crowd.call("step_external_pool", dt, viewer, _slot_to_cit)
 
 

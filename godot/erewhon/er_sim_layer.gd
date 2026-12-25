@@ -10,6 +10,8 @@ const KratorCaravanSpawnerScript := preload("res://krator/caravan_spawner.gd")
 const KratorWatercraftSplineScript := preload("res://krator/watercraft_spline.gd")
 const EsperClimate := preload("res://esper/es_climate.gd")
 const XaFurnish := preload("res://xanadu/xa_furnish.gd")
+const KTownFacing := preload("res://krator/sim/town/ktown_facing.gd")
+const KTownFooting := preload("res://krator/sim/town/ktown_footing.gd")
 
 const WALK_M_MIN := 72.0
 const GLYP_M_MIN := 48.0
@@ -84,6 +86,7 @@ var laid: Dictionary = {}
 var gmeta: Dictionary = {}
 var ground: RefCounted = null
 var town: RefCounted = null
+var footing: RefCounted = null          # what is drawn underfoot (KTownFooting)
 var crowd: Node3D = null
 var water_root: Node3D = null
 
@@ -139,6 +142,7 @@ func setup_simulation(p_town: RefCounted, p_ground: RefCounted, day: float, hour
 	gmeta = ground.get("meta")
 	crowd = p_crowd
 	water_root = p_water_root
+	footing = KTownFooting.new(town, ground)
 
 	climate = EsperClimate.new()
 	var gpx: Array = gmeta.get("px", [841.0, 1507.9])
@@ -306,12 +310,35 @@ func _lot_local(L: Dictionary, u: float, v: float) -> Vector2:
 	return Vector2(float(L["x"]) + u * c + v * s, float(L["z"]) - u * s + v * c)
 
 
+## the six standing places before a lot, in a row 2.4 m off its front. Before a landing that is out in the lake, past its deck: such
+## a row steps back to where all six stand dry. Of any other a place that is none (three lots have the rill before them) is the
+## nearest that is one: they are indoors who are at it, but they set out from there
+func _front_row(L: Dictionary, outdoor: bool) -> Array:
+	var d := float(L.get("d", 10.0))
+	for back in range(ceili(d / 0.35) if outdoor else 1):
+		var row: Array = []
+		for si in range(6):
+			row.append(_lot_local(L, (float(si) - 2.5) * 1.6, d * 0.5 + 2.4 - back * 0.35))
+		if row.all(footing.stands):
+			return row
+	var row: Array = []
+	for si in range(6):
+		row.append(footing.stand(_lot_local(L, (float(si) - 2.5) * 1.6, d * 0.5 + 2.4), NAN, 12.0, row))
+	return row
+
+
 func _register_places() -> void:
 	for L_v: Variant in (laid.get("lots", []) as Array):
 		var L: Dictionary = L_v
 		var key := str(L["key"])
 		var r: Dictionary = VENUE_ROLE.get(str(L["id"]), ROLE.get(key, {"kind": "house", "acts": ["SLEEP", "EAT", "RELAX"], "hours": [0, 24], "posts": 0}))
+		var out := bool(r.get("outdoor", false))
+		var front := _front_row(L, out)
+		# people set out from the door, and are seen there as the town opens. A landing's is out in the lake: theirs is the middle of
+		# their row on the deck (the nearest place to stand is a moored boat). A few others are in the rill, a wall or a stair
 		var door := _lot_local(L, 0.0, float(L.get("d", 10.0)) * 0.5 + 1.8)
+		if not footing.stands(door):
+			door = footing.stand((front[2] as Vector2).lerp(front[3], 0.5) if out else door)
 		var cen := Vector2(float(L["x"]), float(L["z"]))
 		var ppl_cap := maxi(2, int(L.get("people", 4)))
 		var beds: Array = []
@@ -323,15 +350,12 @@ func _register_places() -> void:
 		else:
 			for bi in range(ppl_cap):
 				beds.append(_lot_local(L, (float(bi % 3) - 1.0) * 1.8, (float(bi / 3) - 0.5) * 1.6))
-		var spots: Array = []
-		for si in range(6):
-			spots.append(_lot_local(L, (float(si) - 2.5) * 1.6, float(L.get("d", 10.0)) * 0.5 + 2.4))
 		var id := str(L["id"])
 		places[id] = {
 			"id": id, "key": key, "kind": str(r["kind"]), "acts": r["acts"], "hours": r["hours"],
-			"posts": int(r.get("posts", 0)), "outdoor": bool(r.get("outdoor", false)),
+			"posts": int(r.get("posts", 0)), "outdoor": out,
 			"shop": r.get("shop", []), "recipe": r.get("recipe", {}), "store": bool(r.get("store", false)),
-			"door": door, "centre": cen, "beds": beds, "spots": spots, "taken": {},
+			"door": door, "centre": cen, "beds": beds, "spots": front, "taken": {},
 			"residents": [], "workers": [], "stock": {}, "cash": 40.0, "lot": L,
 			"is_isle": cen.y < -300.0,
 		}
@@ -648,6 +672,7 @@ func _assign(c: Dictionary, dest: String, act: String, dur: float) -> void:
 	c["act"] = act
 	c["place"] = dest
 	c["spot"] = target
+	c["face"] = facing.at(p, target, int(c["seed"]), act)
 	c["pos"] = target
 
 
@@ -986,6 +1011,23 @@ func _setup_watercraft() -> void:
 
 
 # ---------------------------------------------------------------------------------------------------------- Embodied Crowd
+## what the crowd has the town's people do where they stand (krator/sim_crowd.gd, doing_of): for each act, and for WORK by the
+## lot's key or its kind. An act that is not here is stood through
+const DOING := {
+	"SOCIALIZE": {"act": "SOCIALIZE"}, "RELAX": {"act": "RELAX"}, "DRINK": {"act": "DRINK"}, "BUY": {"act": "BUY"},
+	"harbour": {"act": "LOAD"}, "halt": {"act": "UNLOAD_CARAVAN"}, "well": {"act": "WATER"}, "market": {"act": "SELL"}, "xa_fish_racks": {"act": "GATHER"},
+	"shade": {"act": "FARM", "trade": "orchardmen"},
+}
+## what there is to look at where they stand (krator/sim/town/ktown_facing.gd): the quay's boats and the bale on its derrick, the harbour
+## quay's edge, the ghat's washing slabs, the fish on the racks and the smokehouse, the garden's wall, the parterre's beds
+const FACING := {
+	"xa_quay": [[-7.0, 5.5], [0.0, 5.5], [7.0, 5.5], [-5.5, 3.5]], "xa_harbour_quay": [[-17.0, 5.0, 17.0, 5.0]], "xa_ghat": [[-7.4, 6.6], [7.4, 6.6]],
+	"xa_fish_racks": [[-4.5, 1.5, 4.5, 1.5], [-4.5, -2.5, 4.5, -2.5], [5.6, 0.0]], "xa_garden": [[-21.0, 15.0, 21.0, 15.0]],
+	"xa_parterre": [[-2.3, -2.3], [2.3, -2.3], [-2.3, 2.3], [2.3, 2.3]],
+}
+var facing := KTownFacing.new(FACING)
+
+
 func _configure_pool() -> void:
 	if crowd == null:
 		return
@@ -1007,6 +1049,7 @@ func _configure_pool() -> void:
 	crowd.set("external_sim_driven", true)
 	crowd.set("spawn_batch_per_frame", 1)
 	crowd.set("far_mesh_dist", 22.0)
+	crowd.set("will_do", DOING.values())
 	for i in range(specs.size()):
 		_pool_groups[i] = "town"
 
@@ -1028,7 +1071,7 @@ func citizen_pos(c: Dictionary) -> Dictionary:
 				return {"pos": q, "yaw": atan2(d.x, d.y), "moving": true, "outdoor": true}
 			acc += sl
 	var indoor: bool = not bool(p.get("outdoor", false)) or str(c["act"]) in ["SLEEP", "REST", "EAT"]
-	return {"pos": c["spot"], "yaw": float(int(c["seed"]) % 360) * 0.0174533, "moving": false, "outdoor": not indoor}
+	return {"pos": c["spot"], "yaw": float(c.get("face", 0.0)), "moving": false, "outdoor": not indoor}
 
 
 func tick_frame(dt: float, day: float, hour: float, viewer_pos: Vector3) -> void:
@@ -1065,9 +1108,7 @@ func tick_frame(dt: float, day: float, hour: float, viewer_pos: Vector3) -> void
 				cands.append([d, c["id"]])
 		metrics["outdoor"] = outdoor
 		cands.sort_custom(func(a: Array, b: Array) -> bool: return float(a[0]) < float(b[0]))
-		_slot_to_cit = {}
-		for i in range(mini(npcs.size(), cands.size())):
-			_slot_to_cit[i] = str((cands[i] as Array)[1])
+		_slot_to_cit = KratorSimCrowdScript.keep_bodies(_slot_to_cit, cands, range(npcs.size()))
 		metrics["rigged"] = _slot_to_cit.size()
 		metrics["embodied_hidden"] = maxi(0, outdoor - _slot_to_cit.size())
 
@@ -1081,11 +1122,17 @@ func tick_frame(dt: float, day: float, hour: float, viewer_pos: Vector3) -> void
 		var cp2 := citizen_pos(c2)
 		var pos2: Vector2 = cp2["pos"]
 		var e: Dictionary = npcs[i]
-		e["exact_y"] = false
-		e["world_pos"] = Vector3(pos2.x, ground.height_at(pos2.x, pos2.y), pos2.y)
-		e["yaw"] = float(cp2["yaw"])
+		e["exact_y"] = true
+		e["world_pos"] = Vector3(pos2.x, footing.feet(e, pos2, float(cp2["yaw"]), bool(cp2["moving"])), pos2.y)
 		e["moving"] = bool(cp2["moving"]) and time_moves
 		e["idle_clip"] = "idle"
+		var place: Dictionary = places.get(str(c2["place"]), {}) if clock_min >= float(c2["t1"]) and bool(cp2["outdoor"]) else {}
+		e["doing"] = KratorSimCrowdScript.doing_of(c2, place, DOING) if not place.is_empty() else {}
+		if bool(e["moving"]):
+			e["yaw"] = float(cp2["yaw"])
+		else:
+			facing.stand(i, float(cp2["yaw"]), place, pos2, str(c2["act"]))
+	facing.turn(npcs, _slot_to_cit, dt)
 	crowd.call("step_external_pool", dt, viewer_pos, _slot_to_cit)
 
 
