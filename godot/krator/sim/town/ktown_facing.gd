@@ -52,7 +52,9 @@ func at(p: Dictionary, spot: Vector2, seed: int, act: String) -> float:
 		var to := Geometry2D.get_closest_point_to_segment(spot, lines[k], lines[k + 1]) - spot
 		if to.length() >= FEET and to.length() < way.length():
 			way = to
-	return atan2(way.x, way.y) if way.is_finite() else deg_to_rad(float(posmod(seed, 360)))
+	if p.has("look") and not way.is_finite():                                     # (who stands on that very point looks the way the others do)
+		way = p["look"] - (p["centre"] if p.has("centre") else p["door"])
+	return atan2(way.x, way.y) if way.is_finite() and way.length() >= FEET else deg_to_rad(float(posmod(seed, 360)))
 
 
 ## what there is in a place, in the world (worked out once)

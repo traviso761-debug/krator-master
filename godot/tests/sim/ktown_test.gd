@@ -218,6 +218,7 @@ func _facing() -> void:
 	ok("facing: the point a place names comes first", _off(f.at(bare, Vector2(10, 4), 7, "SALLY"), Vector2(10, 4), Vector2(10, -90)) < 1e-4)
 	bare["look"] = Vector2(90, 4)
 	ok("facing: ... and may be named anew", _off(f.at(bare, Vector2(10, 4), 7, "SALLY"), Vector2(10, 4), Vector2(90, 4)) < 1e-4)
+	ok("facing: ... and who stands on that very point looks the way the others do", _off(f.at(bare, Vector2(90, 4), 7, "SALLY"), Vector2(10, 10), Vector2(90, 4)) < 1e-4)
 	for kind: String in ["field", "paddy"]:
 		var field := {"id": kind, "kind": kind, "centre": Vector2(0, 0), "ry": 0.3}
 		var rows: float = 0.3 + (PI * 0.5 if kind == "paddy" else 0.0)
