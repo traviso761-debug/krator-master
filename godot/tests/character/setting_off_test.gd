@@ -153,23 +153,23 @@ func _sets_off(who: String, g: String) -> void:
 		_smooth("%s of a town sets off %s" % [who, r[0]], got, GETS_UP if r[1] in ["kneel_pray", "harvest"] else GOES_OFF, r[4])
 
 
-# and at six points of a stride he is to stand, or kneel
+# and at six points of a stride he is to stand, or kneel, there and then; or to face another way as he does, at the end of a round
 func _comes_to_stand(who: String, g: String) -> void:
 	for r: Array in [["to stand about", "idle", "walk", 1.2, DT], ["to mend something on the knees", "ual_repair", "walk", 1.2, DT], ["to pray", "kneel_pray", "walk", 1.2, DT],
 			["to harvest", "harvest", "walk", 1.2, DT], ["to work with a load", "ual_carry", "walk", 1.2, DT], ["to an anvil", "hammer_anvil", "walk", 1.2, DT], ["to a talk", "ual_talk", "walk", 1.2, DT],
 			["to stand with a load", "idle", "walk_carry", 1.1, DT], ["to stand from a brisk walk", "idle", "walk", 1.6, DT], ["to stand from a slow one", "idle", "walk", 0.8, DT],
-			["to stand at thirty frames a second", "idle", "walk", 1.2, 2.0 * DT]]:
+			["to stand at thirty frames a second", "idle", "walk", 1.2, 2.0 * DT], ["to stand facing the way they came", "idle", "walk", 1.1, DT, PI],
+			["to stand facing to the side", "idle", "walk", 1.1, DT, -1.3], ["to dig facing the way they came", "dig", "walk", 1.1, DT, PI], ["to pray facing the way they came", "kneel_pray", "walk", 1.1, DT, PI],
+			["to harvest facing the way they came", "harvest", "walk", 1.1, DT, PI], ["to harvest facing to the side", "harvest", "walk", 1.1, DT, -1.3]]:
 		var got := {}
 		for k in 6:
 			var crowd := _pool(g)
-			var trip := Round.new([[Vector3.ZERO, 0.0, NAN, "", r[2]], [Vector3(0.0, 0.0, 1.9 + 0.23 * k), 1e6, NAN, r[1], "walk"]], r[3])
+			var trip := Round.new([[Vector3.ZERO, 0.0, NAN, "", r[2]], [Vector3(0.0, 0.0, 1.9 + 0.23 * k), 1e6, r[5] if r.size() > 5 else NAN, r[1], "walk"]], r[3])
 			var step := _sent(crowd, trip, 12.0, r[4])
 			while (trip.stops[1][0] as Vector3).distance_to(trip.at) > 0.1:
 				step.call()
 			got = _worse(got, _seen(crowd.npcs[0], step, 3.2, r[4]))
 			crowd.queue_free()
-		if r[1] == "ual_carry":                # (which is a walk on the spot: what slides then is that clip's)
-			got["slides"] = 0.0
 		# (who kneels has his hips over his knees)
 		_smooth("%s of a town comes %s" % [who, r[0]], got, COMES, r[4], INF if r[1] in ["kneel_pray", "harvest"] else OVER_FEET)
 

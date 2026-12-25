@@ -251,7 +251,7 @@ func step_external_pool(dt: float, cam_pos: Vector3, bound_slots: Dictionary) ->
 		var pos_ref: Vector3 = e["world_pos"]
 		var cam_dist: float = pos_ref.distance_to(cam_pos)
 		var is_prio: bool = bool(e.get("priority", false))
-		var want_clip: String = String(TALK_STEP_CLIPS[posmod(int(e.get("talk_step_idx", 0)), TALK_STEP_CLIPS.size())]) if is_talking else gait_of(e, String(e.get("move_clip", "walk")) if bool(e["moving"]) else String(e["idle_clip"]))
+		var want_clip: String = String(TALK_STEP_CLIPS[posmod(int(e.get("talk_step_idx", 0)), TALK_STEP_CLIPS.size())]) if is_talking else gait_of(e, String(e.get("move_clip", "walk")) if bool(e["moving"]) else String(e["idle_clip"]), pos_ref)
 		if cam_dist >= (maxf(115.0, cull_dist) if is_prio else cull_dist) and not is_talking:
 			if String(e["playing_clip"]) != want_clip:
 				change_clip(e, want_clip, true)
@@ -293,6 +293,9 @@ func step_external_pool(dt: float, cam_pos: Vector3, bound_slots: Dictionary) ->
 				on_pose["used"] = _far_frame
 			if actor.position != pos_ref:
 				actor.position = pos_ref
+				e["still"] = 0.0
+			elif bool(e["moving"]):
+				e["still"] = float(e.get("still", RESTS)) + float(e["pose_acc"]) + clamped_dt
 			e["pose_acc"] = 0.0
 			e["far_d"] = cam_dist
 			continue
@@ -486,7 +489,7 @@ func step_crowd(dt: float, hour_24: float, clock_rate: float, cam_pos: Vector3) 
 			pos_ref = stream.local(pos_ref.x, pos_ref.y, pos_ref.z)
 		# Ensure clip matches current talking/moving/dwelling state (steps through natural conversational gestures!)
 		var talk_clip_s := String(TALK_STEP_CLIPS[posmod(int(e.get("talk_step_idx", 0)), TALK_STEP_CLIPS.size())])
-		var want_clip: String = talk_clip_s if is_talking else gait_of(e, String(e.get("move_clip", "walk")) if bool(e["moving"]) else String(e["idle_clip"]))
+		var want_clip: String = talk_clip_s if is_talking else gait_of(e, String(e.get("move_clip", "walk")) if bool(e["moving"]) else String(e["idle_clip"]), pos_ref)
 		var yaw_now := float(e["yaw"])
 		var turn := turn_person(e, pos_ref, float(e.get("talk_face_yaw", yaw_now)) if is_talking else yaw_now, clamped_dt if is_talking else step_dt, want_clip)
 		if turn != null:
@@ -600,15 +603,26 @@ static func put_round(e: Dictionary) -> void:
 		e.erase("turn")
 
 
-## the clip he takes for the one asked for: with a load (walk_carry) a shuffle or a walk, by how fast he goes
-static func gait_of(e: Dictionary, clip: String) -> String:
+## the clip he takes for the one asked for, with his town having him at `to`: on his way with a load (walk_carry) a shuffle or a walk, by how fast he
+## goes; and where he stands, what somebody at that work stands in, if it is a walk (krator/character/kchar_stand.gd)
+static func gait_of(e: Dictionary, clip: String, to := Vector3.INF) -> String:
+	var goes := bool(e.get("moving", false))
+	if not goes or float(e.get("still", RESTS)) >= RESTS:
+		var fig: Variant = e.get("fig")
+		var stands: String = KCharStand.of(clip, fig.player) if fig != null else clip
+		if stands != clip:
+			if not goes:
+				return stands
+			var at: Vector3 = (e["actor"] as Node3D).position
+			if absf(to.x - at.x) + absf(to.z - at.z) < 1e-4 and not e.has("turn"):
+				# (told to go, but not moved: the town's clock is held; or he has still to set off, and goes on with his work as long)
+				var works_in := KCharStand.of(String(e.get("idle_clip", "idle")), fig.player)
+				return works_in if e["playing_clip"] == works_in else stands
 	var walk: String = KCharLaden.WALK_WITH.get(clip, "")
 	if walk == "":
 		return clip
 	var speed: float = e.get("pace", 0.0)
 	if speed <= 0.0:                         # (not yet seen to go anywhere)
-		if not bool(e.get("moving", false)):
-			return clip
 		speed = GOES_AT
 	var from: float = e.get("walks_from", 0.0)
 	if from == 0.0:
@@ -621,7 +635,7 @@ static func gait_of(e: Dictionary, clip: String) -> String:
 ## one gait into another; false if he starts it
 static func change_clip(e: Dictionary, clip: String, appears := false) -> bool:
 	var fig: Variant = e["fig"]
-	var res := _resolve_anim(fig, clip)
+	var res := _resolve_anim(fig, clip, bool(e.get("moving", false)))
 	e["playing_clip"] = clip
 	e["own"] = -1.0
 	var goes_on: bool = fig is KCharFigure and bool(e.get("moving", false)) and fig._clip in KCharStride.GAITS and res in KCharStride.GAITS
@@ -630,7 +644,7 @@ static func change_clip(e: Dictionary, clip: String, appears := false) -> bool:
 	else:
 		if fig is KCharFigure:                   # (he gets up, and down, no faster than people do)
 			fig.play(res, 0.0 if appears else clampf(absf(fig.hips_in(res) - fig.hips_now()) / RISES, KCharFigure.POSTURE_FADE, RISES_IN))
-			if fig.looping != res and _legs_of(e).walks(fig.looping):      # (and what he does once does not end in the walk he came in)
+			if fig.looping != res and _legs_of(e).goes(fig.looping):      # (and what he does once does not end in the walk he came in)
 				fig.looping = "idle"
 		else:
 			fig.play(res)
@@ -1304,7 +1318,8 @@ class HeroGlbFigure extends Node3D:
 		return _own[clip]
 
 
-static func _resolve_anim(fig: Variant, clip_name: String) -> String:
+## the clip his figure has for the one asked for; and if it has none, one for somebody who `goes`, or who stands
+static func _resolve_anim(fig: Variant, clip_name: String, goes := true) -> String:
 	var p: AnimationPlayer = fig.get("player") as AnimationPlayer if "player" in fig else null
 	if p != null:
 		if p.has_animation(clip_name):
@@ -1323,7 +1338,7 @@ static func _resolve_anim(fig: Variant, clip_name: String) -> String:
 				"ual_arms_folded", "idle_3", "idle_5", "idle_6":
 					if p.has_animation("idle"):
 						return "idle"
-		for fb in ["walk", "ual_talk", "idle", "idle_2"]:
+		for fb in ["walk", "ual_talk", "idle", "idle_2"] if goes else ["idle", "ual_talk", "idle_2"]:
 			if p.has_animation(fb):
 				return fb
 	return "idle"
@@ -1337,6 +1352,7 @@ const KCharNativeKits = preload("res://krator/character/kchar_native_kits.gd")
 const KCharFar = preload("res://krator/character/kchar_far.gd")
 const KCharMid = preload("res://krator/character/kchar_mid.gd")
 const KCharLaden = preload("res://krator/character/kchar_laden.gd")
+const KCharStand = preload("res://krator/character/kchar_stand.gd")
 const KCharStride = preload("res://krator/character/kchar_stride.gd")
 const KCharTurn = preload("res://krator/character/kchar_turn.gd")
 const GOES_AT := 1.4                        # metres a second: how fast somebody is taken to go until he has been seen to
@@ -1388,6 +1404,7 @@ static func _get_body_template(body_id: String) -> Dictionary:
 			clip_data_map[c["key"]] = c
 		KCharFigure.clip_pack_data(CHAR_DIR, clip_data_map)
 		KCharLaden.records(clip_data_map)
+		KCharStand.records(clip_data_map, clip_data_map)
 		all_faces_map = cj.get("faces", {})
 		faces_map = all_faces_map.get(kit.get("body", ""), all_faces_map.get("mpfb_male", {}))
 		look_map = cj.get("look", {})
@@ -1412,6 +1429,7 @@ static func _get_body_template(body_id: String) -> Dictionary:
 			if pc[ck].has(pk):
 				posture_clips_map[ck] = pc[ck][pk]
 		KCharLaden.records(posture_clips_map)
+		KCharStand.records(posture_clips_map, clip_data_map)
 
 	var morph0 := KChar.morph_joints(skel, kit, KChar.morph_weights({}, kit))
 
@@ -1700,7 +1718,7 @@ func _far_pose(e: Dictionary, fig: Variant, clip: String) -> Dictionary:
 	var key := "%s|%s|%d" % [String(fig.body), clip, posmod(int(e["seed"]), FAR_PHASES)]
 	if _far_poses.has(key):
 		return _far_poses[key]
-	var res := _resolve_anim(fig, clip)
+	var res := _resolve_anim(fig, clip, bool(e.get("moving", false)))
 	var src: AnimationPlayer = fig.player
 	var pose := {}
 	if src.has_animation(res) and src.get_animation(res).loop_mode != Animation.LOOP_NONE:
@@ -1965,8 +1983,8 @@ func _instantiate_npc(spec: Dictionary) -> Dictionary:
 		entry["idle_clip"] = signature_clip(entry)
 
 	# Settle initial pose immediately so character NEVER renders a single frame in T-pose!
-	var c0 := "walk" if bool(entry["moving"]) else String(entry["idle_clip"])
-	fig.play(_resolve_anim(fig, c0))
+	var c0 := "walk" if bool(entry["moving"]) else KCharStand.of(String(entry["idle_clip"]), fig.player)
+	fig.play(_resolve_anim(fig, c0, bool(entry["moving"])))
 	entry["playing_clip"] = c0
 	fig.cloth = false
 	fig._process(0.12 + fmod(float(sd) * 0.09, 0.55))

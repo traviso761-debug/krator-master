@@ -93,6 +93,16 @@ const FOLDS := [40.0, 25.0]      # and how near the shin a foot is folded up
 const SPUN := 100.0              # degrees: a thigh and a shin that both turn by more from one key to the next were turned about themselves
 const MENDED := "treads"         # the mark on a clip that has been put right
 
+## whether `clip` is a walk, or made on the legs of one (derive.from). `clip_data` as below
+static func walks(clip: String, clip_data: Dictionary) -> bool:
+	for i in 9:
+		if clip in WALKS:
+			return true
+		var made: Dictionary = (clip_data.get(clip, {}) as Dictionary).get("derive", {})
+		clip = String(made.get("from", "")).get_slice("@", 0)
+	return false
+
+
 ## clip `nm`, its feet put right. `clip_data` is clips.json's clips by key; `lib` has the clips put right before this one
 static func mend(nm: String, a: Animation, sk: Skeleton3D, clip_data: Dictionary, lib: AnimationLibrary) -> Animation:
 	var of := PackedStringArray([nm])            # itself, what its legs were made on, what those were, back to the first

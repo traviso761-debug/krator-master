@@ -26,6 +26,7 @@ const KCharNativeKits := preload("res://krator/character/kchar_native_kits.gd")
 const KCharExtraplanar := preload("res://krator/character/kchar_extraplanar.gd")
 const KCharTread := preload("res://krator/character/kchar_tread.gd")
 const KCharLaden := preload("res://krator/character/kchar_laden.gd")   # the walk of somebody with a load
+const KCharStand := preload("res://krator/character/kchar_stand.gd")   # and how somebody stands at a work that is a walk
 const SKIN_SHADER := preload("res://krator/character/kchar_skin.gdshader")
 const PATTERN_SHADER := preload("res://krator/character/kchar_pattern.gdshader")
 # a frog's pattern kinds (kit item pattern, record pattern; KP_KIND in 50-figure.js)
@@ -128,6 +129,7 @@ func load_body(data_dir: String, body_id: String) -> void:
 				cd_d[c["key"]] = c
 			clip_pack_data(dir, cd_d)
 			KCharLaden.records(cd_d)
+			KCharStand.records(cd_d, cd_d)
 			afc_d = cj.get("faces", {})
 			fc_d = afc_d.get(kt_d.get("body", ""), afc_d.get("mpfb_male", {}))
 			lk_d = cj.get("look", {})
@@ -148,6 +150,7 @@ func load_body(data_dir: String, body_id: String) -> void:
 				if pc[c].has(pk):
 					pclips[c] = pc[c][pk]
 			KCharLaden.records(pclips)
+			KCharStand.records(pclips, cd_d)
 		_body_meta_cache[meta_key] = {
 			"skel": sk_d, "kit": kt_d, "ibg": ibg, "props": pr_d,
 			"clip_data": cd_d, "faces": fc_d, "all_faces": afc_d, "look": lk_d,
@@ -224,6 +227,7 @@ func clip_library(data: Dictionary) -> AnimationLibrary:
 					lib.add_animation(nm, a)
 		scene.free()
 	KCharLaden.add(lib, skeleton)
+	KCharStand.add(lib, skeleton, data)
 	_anim_lib_cache[anim_key] = lib
 	return lib
 
@@ -2539,8 +2543,10 @@ func _feet() -> Array:
 
 # the posture leans the pelvis about the figure's own side axis, so where a clip has the hips turned to one side (crouch_walk, idle_5, a
 # fighter's stance) one hip goes up by as much as 3 cm and the other down. The hips are let down until the leg of a foot that stands is
-# no straighter than the clip has it: in LETS seconds or so, for a lunge puts its foot down within a frame
+# no straighter than the clip has it: in LETS seconds or so, for a lunge puts its foot down within a frame. Who puts his feet himself (goes_round)
+# goes down no faster than he would
 const LETS := 0.06
+const LETS_BY := 0.8                     # metres a second
 var _let := 0.0                          # how far they are let down
 
 
@@ -2556,7 +2562,8 @@ func _down_to(feet: Array, dt: float) -> void:
 		if to.length_squared() > long * long and level < long * long:
 			var high: float = (feet[i][0] as Vector3).y + skeleton.position.y / size
 			down = maxf(down, (to.y - sqrt(long * long - level)) * (1.0 - smoothstep(0.12, 0.2, high)))
-	_let = lerpf(down, _let, exp(-dt / LETS)) if dt > 0.0 else down
+	var let := lerpf(down, _let, exp(-dt / LETS)) if dt > 0.0 else down
+	_let = move_toward(_let, let, LETS_BY * dt) if goes_round != null and dt > 0.0 else let
 	if _let > 1e-5:
 		skeleton.set_bone_pose_position(_hips, skeleton.get_bone_pose_position(_hips) - Vector3(0.0, _let, 0.0))
 
@@ -6746,16 +6753,26 @@ func play(clip: String, over := POSTURE_FADE) -> void:
 		rest_pose()
 		return
 	# skeleton.json's clip list says which play once (an attack, a fall): those go back to the last loop when done
-	var once := false
-	for c in skel.get("clips", []):
-		if c["name"] == clip:
-			once = c.get("loop", true) == false
+	var once: bool = _listed(clip).get("loop", true) == false
 	if not once:
 		looping = clip
 	var mode := Animation.LOOP_NONE if once else Animation.LOOP_LINEAR
 	if player.get_animation(clip).loop_mode != mode:   # (set, if only to what it was, it has every figure on this body find its tracks again: a millisecond each)
 		player.get_animation(clip).loop_mode = mode
 	player.play(clip, over)
+
+
+# skeleton.json's row for a clip. The list is long, and in a crowd somebody is always starting one: its rows are kept by name beside it, for all who
+# have that body, and looked through again only when there are more of them (the lab adds some)
+func _listed(clip: String) -> Dictionary:
+	var rows: Array = skel.get("clips", [])
+	var by_name: Dictionary = skel.get("clips_by_name", {})
+	if by_name.size() != rows.size():
+		by_name = {}
+		for row: Dictionary in rows:
+			by_name[row["name"]] = row
+		skel["clips_by_name"] = by_name
+	return by_name.get(clip, {})
 
 
 # ---- blinks (the twin of blinks in 50-figure.js): drives mesh 'blink' shapes on animal heads (therians, lizards, frogs)

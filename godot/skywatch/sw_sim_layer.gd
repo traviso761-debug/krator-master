@@ -9486,7 +9486,7 @@ func _step_caravaneer_actor(ce: Dictionary, pos_w: Vector3, yaw_r: float, is_mv:
 	var cam_dist: float = pos_w.distance_to(viewer_pos)
 	ce["moving"] = is_mv
 	ce["idle_clip"] = idle_clip_s
-	var want_clip: String = KratorSimCrowdScript.gait_of(ce, move_clip_s if is_mv else idle_clip_s)
+	var want_clip: String = KratorSimCrowdScript.gait_of(ce, move_clip_s if is_mv else idle_clip_s, pos_w)
 	var turn: KratorSimCrowdScript.KCharTurn = KratorSimCrowdScript.turn_person(ce, pos_w, yaw_r, clampf(dt, 0.0, 0.1), want_clip) if by_itself and ce.get("fig", null) != null else null
 	if turn == null:
 		KratorSimCrowdScript.put_round(ce)

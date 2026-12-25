@@ -292,8 +292,8 @@ func _pool(who: String, g: String) -> void:
 	for clip: String in ["walk_carry", "walk_sack"]:
 		for v: float in HAUL:
 			_holds("%s of a town, hauling (%s)" % [who, clip], _walk(fig, go.call(v, clip, 12.0), STRIDES))
-	# and whoever is carried along at his work, on a deck or a wagon, keeps the time of it, while one who walks unannounced is a walker
-	for clip: String in ["axe_chop", "shout", "walk_formal"]:
+	# and whoever is carried along at his work, on a deck or a wagon, keeps the time of it: his town says who goes
+	for clip: String in ["axe_chop", "shout"]:
 		var on: Callable = go.call(TOWN[1], "walk", 12.0)
 		e["moving"] = false
 		e["idle_clip"] = clip
@@ -306,9 +306,13 @@ func _pool(who: String, g: String) -> void:
 		for i in 30:
 			on.call()
 		var ran := fposmod(fig.player.current_animation_position - from, fig.player.current_animation_length) / (30.0 * DT * fig.cadence)
-		var asked: float = TOWN[1] / KCharStride.new(fig)._own(clip)[0] if clip == "walk_formal" else float(e["cadence_jitter"])
-		ok("%s of a town carried along in %s goes at its own time" % [who, clip] if clip != "walk_formal" else "%s of a town whom nobody said to be moving holds the ground in %s" % [who, clip],
+		var asked := float(e["cadence_jitter"])
+		ok("%s of a town carried along in %s goes at its own time" % [who, clip],
 			fig._clip == clip and e.get("turn") == null and absf(ran / asked - 1.0) < 0.05, "%.2f times as fast as it is, for %.2f" % [ran, asked])
+	e["idle_clip"] = "idle"                    # (up from his knees first)
+	var up: Callable = go.call(TOWN[1], "walk", 12.0)
+	for i in 90:
+		up.call()
 	e["moving"] = true
 	(e["actor"] as Node3D).scale = Vector3(1.35, 1.36, 1.35)     # Skywatch's sasquatch
 	_holds("%s of a town, a third larger" % who, _walk(fig, go.call(1.33, "walk", 12.0), STRIDES * 1.35), 1.35)
@@ -332,30 +336,27 @@ func _now_and_then(who: String, g: String) -> void:
 	var at := [Vector3.ZERO]                   # where he would be by now
 	for how: String in ["ten times a second", "all but every sixth frame", "on a grid of 6 cm"]:
 		for by: Array in [["walk", 1.24], ["walk_carry", 0.9], ["walk_carry", 1.35], ["walk_sack", 0.9]]:
-			for said: bool in [true, false]:   # (the children of a camp who bring in fuel: nobody says that they are moving)
-				if not said and by[0] != "walk_carry":
-					continue
-				e["moving"] = said
-				e["move_clip" if said else "idle_clip"] = by[0]
-				var step := func() -> void:
-					f[0] += 1
-					var sixth: bool = f[0] % 6 == 0
-					if how != "all but every sixth frame" or not sixth:
-						at[0] += (Vector3(0.6, 0.0, 0.8) if how == "on a grid of 6 cm" else Vector3(0.0, 0.0, 1.0)) * float(by[1]) * DT
-					if how == "on a grid of 6 cm":
-						e["world_pos"] = (at[0] as Vector3).snapped(Vector3.ONE * 0.0625)
-						e["yaw"] = atan2(0.6, 0.8)
-					elif how != "ten times a second" or sixth:
-						e["world_pos"] = at[0]
-					c.step_external_pool(DT, (e["world_pos"] as Vector3) + Vector3(12.0, 0.0, 0.0), {0: "one"})
-				for i in 120:                  # (until he has got going)
-					step.call()
-					if e.get("turn") == null:
-						break
-				var r := _walk(e["fig"], step, HEAVY)
-				ok("%s of a town moved %s, in %s at %.2f m/s%s: the foot that bears holds" % [who, how, by[0], by[1], "" if said else ", nobody said to be moving"],
-					r["steps"] >= 2 and (r["clips"] as Array).size() == 1 and (r["drift"] <= HELD if how == "on a grid of 6 cm" else r["down"].x <= HELD and r["down"].y <= 2.0 * HELD),
-					"%s; while it is down %.1f, there and back %.1f" % [_said(r), r["down"].x, r["down"].y])
+			e["moving"] = true
+			e["move_clip"] = by[0]
+			var step := func() -> void:
+				f[0] += 1
+				var sixth: bool = f[0] % 6 == 0
+				if how != "all but every sixth frame" or not sixth:
+					at[0] += (Vector3(0.6, 0.0, 0.8) if how == "on a grid of 6 cm" else Vector3(0.0, 0.0, 1.0)) * float(by[1]) * DT
+				if how == "on a grid of 6 cm":
+					e["world_pos"] = (at[0] as Vector3).snapped(Vector3.ONE * 0.0625)
+					e["yaw"] = atan2(0.6, 0.8)
+				elif how != "ten times a second" or sixth:
+					e["world_pos"] = at[0]
+				c.step_external_pool(DT, (e["world_pos"] as Vector3) + Vector3(12.0, 0.0, 0.0), {0: "one"})
+			for i in 120:                      # (until he has got going)
+				step.call()
+				if e.get("turn") == null:
+					break
+			var r := _walk(e["fig"], step, HEAVY)
+			ok("%s of a town moved %s, in %s at %.2f m/s: the foot that bears holds" % [who, how, by[0], by[1]],
+				r["steps"] >= 2 and (r["clips"] as Array).size() == 1 and (r["drift"] <= HELD if how == "on a grid of 6 cm" else r["down"].x <= HELD and r["down"].y <= 2.0 * HELD),
+				"%s; while it is down %.1f, there and back %.1f" % [_said(r), r["down"].x, r["down"].y])
 	c.queue_free()
 
 

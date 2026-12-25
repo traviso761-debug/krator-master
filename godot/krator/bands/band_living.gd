@@ -102,7 +102,7 @@ func water_place(b: Dictionary, c: Dictionary, st: Dictionary, k: int) -> Dictio
 	return {"pos": hc + dir * s, "yaw": atan2(way.x, way.y), "moving": true}
 
 
-## the fuel gatherers' places at minute-of-day m on year day `day`: [{pos, yaw, moving, clip}]
+## the fuel gatherers' places at minute-of-day m on year day `day`: [{pos, yaw, moving, clip}], `clip` what they do there or go in
 func fuel_walkers(b: Dictionary, c: Dictionary, m: float, day: int) -> Array:
 	var out: Array = []
 	var F: Dictionary = (b["living"] as Dictionary)["fuel"]
@@ -123,7 +123,7 @@ func fuel_walkers(b: Dictionary, c: Dictionary, m: float, day: int) -> Array:
 			out.append({"pos": p, "yaw": atan2(site.x - hc.x, site.y - hc.y), "moving": true})
 		elif m >= t1 - leg:
 			var f := (m - (t1 - leg)) / leg
-			out.append({"pos": site.lerp(hc, f), "yaw": atan2(hc.x - site.x, hc.y - site.y), "moving": false, "clip": "walk_carry"})
+			out.append({"pos": site.lerp(hc, f), "yaw": atan2(hc.x - site.x, hc.y - site.y), "moving": true, "clip": "walk_carry"})
 		else:
 			# on the beat: a few steps, then a stoop, on a half-minute round
 			var sec := (u - leg) * 60.0

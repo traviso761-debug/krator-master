@@ -594,7 +594,7 @@ func _bind_operator_to_station() -> void:
 		hold_d["R"] = station_rig.npc_prop
 	operator_fig.hold(hold_d)
 	var c_nm: String = station_rig.npc_clip if operator_fig.player.has_animation(station_rig.npc_clip) else "idle"
-	operator_fig.play(c_nm)
+	operator_fig.play(KCharFigure.KCharStand.of(c_nm, operator_fig.player))      # (at a wheel or a load he stands, and does not tread on the spot)
 	operator_fig._process(0.12)
 	station_rig.step_station(0.15)
 	# Unused warning guard for op_xf
