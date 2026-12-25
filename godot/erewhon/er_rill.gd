@@ -2,8 +2,8 @@ extends RefCounted
 ## THE RILL ALPH THROUGH EREHWON (2026-12-25): the stonework of the channel settlements/xanadu/tools/bake_erewhon_ground.py
 ## cuts for it. The bake gives its line, its water's level and its walks' tops at every point (ground.json streams_lines
 ## "AlphRill"), and es_ground.gd draws the water; here is what holds the water and what crosses it.
-##   the channel   a marble ledge at the water either side, a paved walk a step over it, and outside that a verge of the
-##                 town's own ground. The ground's samples stand 4 m apart and the water is 4.2 m wide, so the bake's cut
+##   the channel   a paved floor under a hand of water, a marble ledge at the water either side, a paved walk a step over it,
+##                 and outside that a verge of the town's own ground. The ground's samples stand 4 m apart and the water is 4.2 m wide, so the bake's cut
 ##                 reaches past the walks: the verge lays back the ground it took
 ##   its source    a spring-head, a wall with an arched mouth, on the Caves of Ice's side
 ##   its mouth     a chute between kerbs down the shore's bank into the lake
@@ -17,6 +17,7 @@ const Masonry := preload("res://erewhon/er_masonry.gd")
 
 const LAP := 2.05               # the ledge's inner edge, lapping the water's own (2.1 m, and its faded margin past it)
 const LEDGE_UP := 0.06          # the ledge's top over the water
+const BED := 0.11               # the floor under it: the bake cuts the ground to 0.14 under the water at the least
 const VERGE := 7.2              # how far out the verge meets the ground the bake left alone
 const DEEP := 0.6               # stone carried under the ground it stands in
 const WALKS_TO := -111.0        # the walks end at the shore's bank (world z)
@@ -393,18 +394,20 @@ func _lift(b: Dictionary, u: float) -> float:
 	return float(b["lift"]) * smoothstep(0.0, 1.5, minf(u + float(b["ua"]), float(b["ub"]) - u))
 
 
-## what stands over the ground at a point: a bridge, a walk, a ledge, a verge; NAN where the ground (or the water) is
+## what stands over the ground at a point: a bridge, a walk, a ledge, a verge, the channel's floor; NAN where the ground is
 func deck_at(x: float, z: float) -> float:
 	var B := _on_bridge(x, z)
 	if not B.is_empty():
 		var q: Vector2 = B[1]
 		return level(B[0], q.x, q.y) + _lift(B[0], q.x)
 	var N := _near(x, z)
-	if N.is_empty() or absf(float(N[1])) < LAP or z < WALKS_TO:
+	if N.is_empty() or z < CHUTE_TO or (z < WALKS_TO and absf(float(N[1])) >= LAP):
 		return NAN
 	var t: float = N[0]
 	var o := absf(float(N[1]))
 	var sd := 0 if float(N[1]) > 0.0 else 1
+	if o < LAP:
+		return _read(wat, t) - BED
 	if o < walk.x:
 		return _read(wat, t) + LEDGE_UP
 	if o <= walk.y:
@@ -450,6 +453,11 @@ func build(parent: Node3D) -> void:
 	for b: Dictionary in bridges:       # the ledge goes on under a bridge
 		_draw_ledge(M, _rows(float((b["faces"] as Array)[0]), float((b["faces"] as Array)[1]), b["dir"], b["dir"]))
 	_draw_mouth(M)
+	var F := _rows(0.0, _t_at_z(CHUTE_TO))
+	for k in range(F.size() - 1):
+		var ya := float(F[k]["y"]) - BED
+		var yb := float(F[k + 1]["y"]) - BED
+		M.face("flagstone", _at3(F[k], 1.0, LAP, ya), _at3(F[k + 1], 1.0, LAP, yb), _at3(F[k + 1], -1.0, LAP, yb), _at3(F[k], -1.0, LAP, ya), Vector3.UP)
 	M.emit(parent, "RillWalks")
 	_head(parent)
 	_draw_verges(parent)
@@ -743,6 +751,8 @@ func add_colliders(body: StaticBody3D) -> int:
 					var o: float = float((A["out"] as Array)[sd]) if bool(P[1]) else walk.y
 					q.append(_at3(A, sg, o, _verge_y(A, sd, o)))
 				Masonry.slab(body, q, 0.5)
+	for E: Array in _spans(_rows(0.0, _t_at_z(CHUTE_TO)), func(A: Dictionary) -> Vector3: return _at3(A, 1.0, 0.0, float(A["y"]) - BED)):
+		Masonry.ramp(body, I, E[0], E[1], LAP, 0.5)
 	for b: Dictionary in bridges:
 		_collide_bridge(body, b)
 	# the mouth's piers and kerbs, the spring-head's wall

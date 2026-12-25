@@ -116,6 +116,19 @@ func build_streets(town_root: Node3D) -> void:
 		rill.build(town_root)
 		rill.build_bridges(town_root)
 		stats["rill_bridges"] = rill.bridges.size()
+	for nm: String in ["GoldenWayTerrace", "PalaceGateStair", "RillWalks", "RillVerges", "RillBridges"]:
+		_hand_over(town_root.get_node_or_null(nm))
+
+
+## the stonework kept with the streets where the town keeps them for its sim to stand people on (`laid_down`, [[vertices,
+## indices], ...]: krator/sim/town/ktown_footing.gd); nothing where it does not
+func _hand_over(node: Node) -> void:
+	var laid_down: Variant = get("laid_down")
+	if node == null or not (laid_down is Array):
+		return
+	for mi_v: Node in ([node] if node is MeshInstance3D else node.find_children("*", "MeshInstance3D", true, false)):
+		var A: Array = (mi_v as MeshInstance3D).mesh.surface_get_arrays(0)
+		(laid_down as Array).append([A[Mesh.ARRAY_VERTEX], A[Mesh.ARRAY_INDEX]])
 
 
 func build_colliders(parent: Node3D) -> void:

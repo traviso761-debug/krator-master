@@ -410,7 +410,8 @@ def main(argv=()):
 
     # The Alph's rill (alph(): each point its x, z and water level; "walk" its two stone walks' tops there, left and right going
     # down it, and how far out from its middle they lie: godot/erewhon/er_rill.gd) & Great Caravan SW upland track. The ribbon is
-    # drawn on the levels given ("bed_y") and not lifted over the ground (a lift under 0): the channel is cut for it
+    # drawn on the levels given ("bed_y") and not lifted over the ground (a lift under 0): the channel is cut for it, and its
+    # paved floor lets it run clear ("calm": no white water over the ground's own unevenness, which lies under the paving)
     A = alph(ras, fallback_E)
     streams_lines = [
         {
@@ -418,6 +419,7 @@ def main(argv=()):
             "w": ALPH_W,
             "bed_y": True,
             "lift": -0.001,
+            "calm": True,
             "pts": [[round(float(x), 2), round(float(z), 2), round(float(y), 3)] for (x, z), y in zip(A['pts'], A['y'])],
             "walk": {
                 "from": ALPH_WALK[0],

@@ -83,6 +83,7 @@
       "w": 4.2,
       "bed_y": true,
       "lift": -0.001,
+      "calm": true,
       "pts": [
         [
           281.0,

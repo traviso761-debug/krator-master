@@ -226,3 +226,28 @@ ever to bound a town's draw cost, it should count the drawn mesh: Godot's pack m
 - **Fixed: the Black Ninth's rope rails hung as 32 m lines at y 3.95 with no posts.** They stand on stanchions now (82091fec5,
   `extra/88zh`, `88zk`; the same commit seats the Glass-Eaters' signal mast on its deck,
   `kits/yuni/src/59j-yu-glasseater-parts.js`). Check any `vRope` line drawn without posts. (sweep 2026-12-16, kit-ports)
+
+## The low quay, `xa_quay` (2026-12-25)
+
+- **Its origin is its waterline**: the paving stands 1.18 m over it, and the three boats and the mooring posts' feet lie in it. A
+  town seats it at its water's own level. Erehwon does since 2026-12-25 (`godot/xanadu/xa_shore.gd`: `quay_y` for the seat,
+  `add_quay_colliders` for its block and what stands on it).
+- [ ] **Everywhere else in Godot it is still seated by its deck, so its boats hang over the lake** by the seat's height over the
+  water (read from the laid plans and the builders' own rules, not looked at in pictures):
+
+  | Town | Quays | Boats over their waterline |
+  |---|---|---|
+  | Erehwon City, the open world's (`godot/xanadu/xa_erehwon_city_town.gd`, lake + 2.1 at the least) | 5 | 2.4 m |
+  | Gihon's page (`godot/gihon/gh_city.gd`, lake + 2.2) | 1 | 2.2 m |
+  | Xanadu's southern sites: the bay, west and east isles (`godot/xanadu/xa_south_sites_town.gd`) | 3 | 1.6 to 1.9 m |
+  | The lower lake's villages (`godot/data/lower-lake-survey/lower-villages-laid.json`) | 10 | 1.4 m |
+  | Pher | 3 | 1.3 to 1.35 m |
+  | The twenty lake towns (`godot/data/xanadu-lake/towns.json`; `godot/xanadu_lake_town.gd`'s fallback plan, lake + 2.2) | 20 | 1.2 m |
+  | Lightwall | 2 | 1.05 m |
+  | Theodiga's villages | 2 | 0.3 m |
+
+  Lowering a quay lowers its deck to 1.18 m over the water: the ground behind it has to come down to that (Erehwon's bake does,
+  `QUAY_BACK` in `settlements/xanadu/tools/bake_erewhon_ground.py`), or it wants a stair.
+- The boats' inner ends lie 0.9 to 1.7 m inside the quay's own stone (`buildXaQuay`, `src/87c-xa-erewhon.js`: hulls from z 2.6,
+  the block to z 3.6). It reads as boats moored end on; moving them out is a change to the piece, which every page with the kit
+  takes.
