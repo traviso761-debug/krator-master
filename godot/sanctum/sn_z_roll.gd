@@ -124,7 +124,7 @@ static func build(z: Node3D) -> void:
 	k.pop()
 	k.put(Parts.desk_lamp(k), k.at(Vector3(0.0, 1.29, -20.42), 0.0))
 	z.call("use", Vector3(0, 1.3, -19.6), "Read the open page", func(_c: Dictionary) -> bool:
-		host.call("toast", "The book of those withdrawn", "Three hundred and fifty-one names, with a day to each, and all in one hand, which cannot be, since the first is six hundred years old. The last eleven are dated this winter. The next line is ruled, and blank. I have kept books all my life, and had not met one before that was waiting.", 8.0)
+		host.call("toast", "The book of those withdrawn", "Three hundred and fifty-one names, with a day to each, and all in one hand, which cannot be, since the first is six hundred years old. The last eleven are dated this winter, and the first of those is the Elder who hears petitions. The queue has not been told. Nor was I, and the queue is mine. The next line is ruled, and blank. I have kept books all my life, and had not met one before that was waiting.", 12.0)
 		return true, {"sub": "It is kept open", "reach": 2.6})
 	# benches down the middle, for those who come to look one name up
 	for i in 5:

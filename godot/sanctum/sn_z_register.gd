@@ -205,7 +205,7 @@ static func build(z: Node3D) -> void:
 			(z.get("host") as Node).call("toast", "Number 4,511", "It is mine. Received at the screen, sorted, copied twice, and marked for a floor higher than any on our board. It has been in the house for less than an hour, and six people have handled it, every one of them correctly. As I put it back the tube took it out of my hand.", 11.0)
 			(z.get("host") as Node).call("sound", "capsule", (z as Node3D).transform * Vector3(-5.6, 1.6, HZ + 4.6), 1.2)
 			return true
-		(z.get("host") as Node).call("toast", "Routing slip", "Received at the screen. Sorted. Copied twice. Sent up. At the foot is a line for the reply, with a date to be filled in. I went through the tray: always neatly ruled, and always empty. No reply is on file for any petition sent higher than the ninth floor. In my returns I put “not yet on file”.")
+		(z.get("host") as Node).call("toast", "Routing slip", "Received at the screen. Sorted. Copied twice. Sent up. At the foot is a line for the reply, with a date to be filled in. I went through the tray. Whatever had gone to a ministry was back within the month, granted or refused, and dated. For whatever had gone higher than the ninth floor the line was ruled, and empty. In my returns I put “not yet on file”.", 11.0)
 		return true, {"sub": "Dispatch bank"})
 	_light(z)
 

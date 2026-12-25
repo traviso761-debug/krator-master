@@ -6,7 +6,8 @@ extends RefCounted
 ## instruction. So: first person, exact, dry, loyal, and by and by not only that. Rules for whoever adds to it:
 ##   what is described is there to be seen; what is told may be hearsay, and then the voice says whose;
 ##   no "you", nothing about keys or games, no word of our own world; numbers agree with sn_plan.gd and the builders;
-##   what is new to the canon is *proposed* and stays here (PLAN.md 6). What LORE.md keeps as the State's secret is only ever brushed against.
+##   what is new to the canon is *proposed* and stays here (PLAN.md 6), but for the missing Heir and the Heir who answered petitions: the owner's since
+##   2026-12-25 (LORE.md 6.19, which goes before anything said here). What LORE.md keeps as the State's secret is only ever brushed against.
 ## A note: kind look | read; id; say (the prompt); p, or at: several places; reach; sub; and `text`, or `page`/`pages` with `note` (what is thought of
 ## it) and `hand` (written, not printed). For its outline (tools/outline_boxes.gd, which has them all): r, max, only, seek, box, flat; view: true has none;
 ## lift: [x, y, z], the line is drawn that much before the thing's place (a pane deep in its reveal).
@@ -73,8 +74,8 @@ const NOTES := {
 		{"kind": "look", "id": "arc", "name": "The lamp", "say": "Look at the lamp", "sub": "It is as large as a pea", "p": [0.0, 2.55, -64.95], "reach": 2.2, "max": 1.2,
 			"text": "All the light in that hall, and it is as large as a pea. Two people keep it, an hour each, and they are taught to breathe to the side. It is the only flame in the building whose going out would have to be explained."},
 		{"kind": "read", "id": "answers", "name": "The answers", "say": "Read the answers", "sub": "A reading stand, by the wall", "p": [3.3, 2.8, -65.62], "reach": 2.2, "r": 0.5, "max": 1.4,
-			"title": "To be spoken", "page": "WHEN THE BELL HAS GONE, AND NOT BEFORE:\n\nHEARD.\n\nWHERE THE PETITIONER DOES NOT RISE,\nTHE SAME AGAIN, LOWER.",
-			"note": "I turned the leaf, and there is nothing on the back. As a young clerk one is told that the answers are few. One takes it for a remark about their quality."},
+			"title": "To be spoken", "page": "WHILE THE ELDER SITS:\nWHAT THE ELDER SAYS.\n\nWHEN THE ELDER CANNOT SIT:\nHEARD.\n\nWHEN WHAT THE ELDER SAYS CANNOT BE SENT DOWN:\nHEARD.\n\nSINCE THE FIRST FROST, DAILY:\nHEARD.",
+			"note": "Four hands, one below the other, and only the last of the inks is still black. As a young clerk one is told that the answers are few. One takes it for a remark about their quality."},
 		{"kind": "look", "id": "horn", "name": "The voice", "say": "Look at the horn", "sub": "Brass, and turned to the wainscot", "p": [-3.4, 3.0, -65.4], "reach": 2.3, "r": 0.6, "max": 1.6,
 			"text": "On the other side it is said to come from everywhere. It comes down that pipe, from a room on the third floor. Twelve jars of honey a year are entered “for the voice”. I took it to be the choir."},
 		{"kind": "look", "id": "overshoes", "name": "The ushers' overshoes", "say": "Look at the overshoes", "sub": "Under the capes, a pair to a peg", "p": [22.55, 0.4, -62.0], "reach": 2.3, "r": 1.6, "max": 0.6,
@@ -285,8 +286,8 @@ const NOTES := {
 	"quiet": [
 		{"kind": "look", "id": "walls", "name": "The walls", "say": "Look at the wall", "sub": "Silk, with something soft behind it", "p": [-2.2, 1.5, 8.7], "reach": 2.2, "seek": [-2.2, 2.0, 9.59], "like": "quilt", "along": [-2.2, 2.1, 9.59], "r": 0.9,
 			"text": "Padded, up to the ceiling, so that nothing shall be heard in here. When there is nothing to be heard, what one hears is one's own collar."},
-		{"kind": "look", "id": "answers", "name": "The wall of answers", "say": "Look at the pigeonholes", "sub": "A month to a hole, each tied in green", "p": [2.9, 1.5, -4.7], "reach": 2.2, "box": [2.60, -0.01, -6.66, 4.66, 3.48, -3.58],
-			"text": "Forty years of answers. The first have gone brown. The other half of this wall is in the cellar of the Offices, and tied in white. So we have been writing to one another all this time, the two of us, and each took the other for somebody higher up."},
+		{"kind": "look", "id": "answers", "name": "The wall of answers", "say": "Look at the pigeonholes", "sub": "A quarter to a hole, each tied in green", "p": [2.9, 1.5, -4.7], "reach": 2.2, "box": [2.60, -0.01, -6.66, 4.66, 3.48, -3.58],
+			"text": "Forty years of answers. They were carried up here after the one who gave them. The oldest have gone brown, and are as thick as a loaf: somebody had a great deal to say, and somebody wrote it down. Then they get thinner. The last is one sheet. The other half of this wall is in the cellar of the Offices, tied in white. So at some point the two of us began to write to one another, and each took the other for somebody higher up."},
 		{"kind": "look", "id": "bed", "name": "The bed", "say": "Look at the bed", "sub": "It is no wider than whoever sleeps in it", "p": [-2.3, 0.8, -2.0], "reach": 2.0, "seek": [-2.73, 0.5, -1.06], "only": true, "max": 2.6,
 			"text": "It is made. The pillow has been turned over, so that the cool side will be uppermost tonight."},
 		{"kind": "look", "id": "robe", "name": "The robe of state", "say": "Look at the robe", "sub": "It belongs to the one next door", "p": [0.0, 1.5, -6.4], "reach": 2.2, "box": [-1.1, 0.10, -9.2, 1.1, 2.8, -7.2],

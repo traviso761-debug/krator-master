@@ -956,6 +956,13 @@ marked *proposed* is this session's and waits on the owner. Its placeholder entr
   Withdrawn Elder wears a white closed-eyed mask of that Elder.
 - *Proposed*: Jimjam says a person who claims to have seen two Rounds is a living wonder or a liar (§6.14); the Heirs have
   seen several, could confirm or destroy the Long Count by testimony, and decline to.
+- **The missing Heir** [the owner, 2026-12-25; from the Sanctum's build, `godot/sanctum`]. The two youngest of the caste were born in
+  one week, some twenty years ago, and have suites in the Sanctum that mirror each other. **At nine, one of them vanished**, and has
+  not been seen in the eleven years since; the suite is held as if for the next morning. **The other stayed**, and is about twenty
+  now, alone of their age. They petitioned too, have been told ever since that it is in hand, and leave a birthday present in the
+  empty suite every year. *Proposed*: they go about the Sanctum dressed as a proxy; and the twenty-four proxies of the lost child's
+  suite, who all wear its face, went out the same winter to look for it, and have not come back either. **Open:** where the child
+  went and why, whether they live, and who outside the Sanctum knows.
 
 **The State** (*proposed throughout*; the owner's brief was "a bureaucratic Chinese-style kingdom")
 
@@ -964,6 +971,20 @@ marked *proposed* is this session's and waits on the owner. Its placeholder entr
   running for a decade without the Elders noticing. Nobody else on Krator governs by paper: the Eternal State keeps the
   census, the land register, a legal code, standard weights and measures, and canals. It is the crater's only running record
   of the present, as the Order of Historians' is of the past, and the two institutions want each other's archives.
+- **Petitions: the State answers up to a height** [the owner, 2026-12-25, unless marked]. Parts of the State are responsive
+  (*proposed*: whatever a ministry may decide comes back within the month, granted or refused). What only an Heir may grant goes up,
+  and **it was one Heir's office to answer it. That Heir grew erratic, and has only just withdrawn.** Petitions to the Heirs are
+  still taken in, numbered and pronounced "heard", and nothing comes back (*proposed*: the office stands empty, and nobody below
+  has been told).
+  - *Proposed*, as the Sanctum's build shows it: the decline took a generation. The Heir's proxy wrote down first what was said, then
+    what must have been meant, and now only that the matter is in hand. Behind the onyx screen of the Hall of Petitions a painted
+    figure before a lamp took the Heir's place, at first on the days when they could not sit, and since this winter's first frost
+    every day. The petitions nobody had opened were sent up after the Heir to the floor of the Withdrawn, and this winter's fall on
+    top of them: some four thousand, in a heap beside the sleeper.
+  - **Eleven of those waiting have been answered all the same**, each with a "yes" in the forbidden letters, by the young Heir who
+    stayed (the missing Heir, above), who does not hold the office and asked nobody.
+  - **Open:** what made the Heir erratic (age, the taint of the Call, the petitions themselves), who answers next, and what the
+    ministries do when they find out.
 - **Script and paper.** The only **logographic script** on Krator, which any subject dialect can read, and the only paper and
   block printing; Jimjam writes on palm leaf and the Historians in book hand. *Proposed*: the **signs** grew from the
   Ancients' own icons (door figures, drops, flames, the power switch, the document), stylized by a thousand years of brushing until circles became boxes and curves single strokes (the early cut forms read like seal script), each read two ways, the dialect's worn
@@ -1698,6 +1719,8 @@ Rule: a building never names a culture. Its sockets (awning, banner, flag, emble
 - **The Talovolci** (§6.21): the Empire's loans *Emparos* and *comandaros* are proposed; their clans, chiefs and the ceremonial rites at Daridel are open.
 - Who lives in the NW bay and the badlands? (The southern highlands are the Talovolci's, §6.21.) Which tribes, human and therian, live in Korona, and what are their home tongues?
 - The Eternal State (§6.19): the capital's name and its arcology's (it stands round Fulcrum, 5.1 px 409,621: the owner, 2026-11-12), what the Eternians call it and its arcology (the owner calls the arcology the Sanctum); the Eternian tongue's proposals (the signs from icons, the Valley march dialect, the Paper speech's levels, the Yusar's words, Matok's words; settled 2026-10-23: the Heirs' English and the forbidden letters, the five dialects, Hayrant on the Outer Wall like Ainu, Farside's clicks from over the sea, the Yusar's avoidance speech, the dam basins' traders' argot); the kingdom's population; who the visitors at Farport are, what they want and what tongue gave Farside its clicks; the Yusar's (the cybernetics tribe's, at Carcosa and Henge) own customs beyond their speech; the Yeti Kingdom (*Khaay Qantïr*) beyond `biomes/nwouterwall/PLAN.md`: its clans, its High Chief's line, its war with the State; whether the Republic's polygon really reaches px 226; and what the Heirs' Clock says against Jimjam's Long Count.
+- **The missing Heir** (§6.19, 2026-12-25): where the child went and why, and whether they live. **The Heir who answered petitions**
+  (§6.19): what made them erratic, and who answers next.
 - **Farside** (`biomes/farside/PLAN.md` section 8): the species and the animals; the lung octopus's build; the people's relation to the coast and the State's view of the traders' invasion.
 - **The Catch** (`biomes/catch/PLAN.md` section 8): what drove Hub 01 mad (contamination, a virus or reprogramming: left open); the five oases' names (in Yuni, Izani, Dasrī or Xanadui); the preserved salvage (proposed); whether the Rift line's bore from Strongbow reached Stair (`openworld/ANCIENT-NETWORK.md` section 8; the sealed Stair tunnel was dropped, 2026-11-11).
 - When did the scablands' lake fill and break (the Ancients' time, a wetter age)? Did the Godthrone ever erupt explosively? (Not needed for the Catch any more: its soft rock is old lake beds.)

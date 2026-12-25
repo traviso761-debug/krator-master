@@ -62,7 +62,7 @@ const HOLDS := {
 			"says": "There is oil here for a good deal longer than anybody has ever stayed.", "with": [["oil", 2], ["wick", 2]]}],
 	"quiet": [
 		{"id": "keeper", "is": "casket", "p": [-4.22, 0.48, -2.56], "yaw": 120.0, "name": "A box on the chest", "sub": "It belongs to whoever sleeps here",
-			"says": "Of all that has come here in forty years one bundle has been kept back. It is the dullest of them. I expect one has to live here to see why.", "with": ["letters"]}],
+			"says": "Of all that has come in forty years one bundle has been kept back. It is the dullest of them. I expect one has to live here to see why.", "with": ["letters"]}],
 	"roof": [
 		{"id": "tea", "is": "coffer", "p": [-33.66, 0.0, 11.04], "yaw": 240.0, "name": "The tea gardener's coffer", "sub": "Beside the hedges",
 			"says": "Shears, two cups, and a bag of last spring. Whoever works here can say what it is for.", "with": ["shears", ["cup", 2], ["tea", 2]]}],

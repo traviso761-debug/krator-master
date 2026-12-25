@@ -212,8 +212,8 @@ The source plan's ten forks stand. This build adds:
 6. **The pinnacle over the north face is left out.** The exterior (`kits/ancients/targets/sanctum/8ar3-sanctum-draw.js`) has six on the
    upper terrace, and the northern one stands exactly between the noon sun and the last window. Either that face goes without, as here, or
    the last window moves up a tier. The exterior has not been changed.
-7. **Who works here** (*proposed*, all of it): the joiner who cuts the giant's hands, nine pairs of them; the one person who sleeps behind the
-   panelling of an empty suite; the gardeners who answered a petition because they were the only ones who read it.
+7. **Who works here** (*proposed*, all of it): the joiner who cuts the giant's hands, nine pairs of them; the gardeners, who drink the tea they grow since
+   a petition about it was answered. (Who sleeps behind the panelling of the kept suite is 11.)
 8. **The Twelve** watch from behind glass at the Refuge as they do everywhere, unnamed. That they were once twelve patients is said by the
    building's own text and by nothing in the lore.
 9. **The Sunfall's beams.** The law is "no sun-rays". It is kept in every ornament here, but the noon light thrown down by the mirrors shows in
@@ -221,5 +221,13 @@ The source plan's ten forks stand. This build adds:
    to nothing and nothing else changes.
 10. **The visitor** (*proposed*, all of it): the Second Secretary of the Ministry of Offices, thirty-one years in service, let in once by a dispensation with a seal on it, who
    "comes by the way that others go, in the dress that others wear". Every note in the building is this person's: dry, exact, loyal, and less sure on the roof than at the gate. What they carry, what they signed for in all
-   those years, and the sister who was given to the masks as a child and whose number they have come to ask, are inventions of this build. So is what the notes let one work out and never say: two Heirs born in one week,
-   one who left and one who stayed.
+   those years, and the sister who was given to the masks as a child and whose number they have come to ask, are inventions of this build.
+
+Ruled since:
+
+11. **The missing Heir, and the Heir who answered petitions** (the owner, 2026-12-25; `LORE.md` 6.19). Two Heirs were born in one week; one vanished at
+    nine, and the other stayed, sleeps behind the panelling of the kept suite, and has answered eleven petitions without holding the office. The Heir whose office
+    it was grew erratic and has just withdrawn: the sleeper of the Long Quiet, beside whom the petitions fall. The building says so on the stand behind the
+    stone, on the Register's routing slips (what goes to a ministry comes back), in the book of those withdrawn, and on the wall of answers, which thins out
+    from left to right. Still *proposed*: the painted figure on the stone, the proxy who has written the Heir's letters for forty years, and the
+    twenty-four who went out to look for the child.
