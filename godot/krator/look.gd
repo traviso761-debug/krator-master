@@ -28,7 +28,7 @@
 #   it needs krator/sky.gd's atm_* globals, and is 1 in a scene with no sky). Off in low: three noise fetches a lit pixel.
 # moss, lichen: the textured moss layer's strengths (krator/kmoss.gd), skipped where the library's images are not on disk.
 # sdfgi_discrete: SDFGI where the adapter is a discrete NVIDIA or AMD GPU (`from_args` then sets sdfgi; --no-gi stops it). No tier
-# asks for it (2026-12-25, an RTX 5060): it takes the sky's ambient's place, and Oidong's first view was black, Guari's and Greater Xanadu's walls unlit.
+# asks for it (2026-12-25, an RTX 5060): it takes the sky's ambient's place, and Oidong's first view was black, Guari's walls unlit (Greater Xanadu's shore: no change).
 # The player's F10 menu and --gi still turn it on.
 # ae_min_iso, ae_max_iso: the eye adaptation's limits (ISO 100 is no change). aa_mode: "msaa" (the msaa and aa keys as
 #   they were), "taa" or "fsr2" (MSAA off under both). dyn_res, dyn_res_min: krator/dyn_res.gd moves the 3D scale between
