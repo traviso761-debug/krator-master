@@ -4,8 +4,8 @@ extends SceneTree
 ## ground is DRAWN in cells of 12.5 m (NEAR_STEP): nearer the bank than one cell, a cell's corner lies in the brook's bed and the
 ## drawn ground slopes where the pad is level. So, in the town's own scene, for each clearing:
 ##   - no house's footprint reaches into the brook, and every house, crop plot and piece is a cell clear of the bank;
-##   - no outdoor piece of furniture, and no fence, is more than 10 cm over the drawn ground (the scene's height_at, and the
-##     terrain's own triangles: height_at splits a cell along its other diagonal, so on a slope the two differ);
+##   - no outdoor piece of furniture, and no fence, is more than 10 cm over the drawn ground (the scene's height_at,
+##     which tests/drawn_ground_test.gd holds to the mesh);
 ##   - it lies on no other pad, no way but its own and under no hypertree;
 ##   - its people's beds, work places, holds and meeting places are dry, and their way to town crosses the brook only on a bridge
 ##     whose ends lie on the ground.
@@ -168,24 +168,8 @@ func _list(found: Array, none: String) -> String:
 	return none if found.is_empty() else "%d: %s" % [found.size(), "; ".join(found.slice(0, 8))]
 
 
-## the ground at a spot, the lower of the two: as height_at has it, and as it is drawn
 func _ground(x: float, z: float) -> float:
-	return minf(float(scene.call("height_at", x, z)), _drawn(x, z))
-
-
-## the terrain's own triangles there, which are also what is walked on (none: -INF, so that whatever stands there is found)
-func _drawn(x: float, z: float) -> float:
-	var ray := PhysicsRayQueryParameters3D.create(Vector3(x, 300.0, z), Vector3(x, -100.0, z))
-	var through: Array[RID] = []          # roofs, decks and boughs over it
-	for i: int in range(16):
-		var hit := (scene as Node3D).get_world_3d().direct_space_state.intersect_ray(ray)
-		if hit.is_empty():
-			break
-		if (hit["collider"] as Node).has_meta("krator_ground"):
-			return (hit["position"] as Vector3).y
-		through.append(hit["rid"])
-		ray.exclude = through
-	return -INF
+	return float(scene.call("height_at", x, z))
 
 
 ## a ground box (w along the piece's local x, d along its local z, turned by yaw as KratorMultikitCity lays it)
@@ -345,6 +329,6 @@ func _ends_up(br: Dictionary) -> float:
 	var side := (b - a).normalized().orthogonal() * float(br["w"]) * 0.5
 	var up := -INF
 	for k: float in [-1.0, 0.0, 1.0]:
-		up = maxf(up, float(br["a"].y) - _drawn(a.x + side.x * k, a.y + side.y * k))
-		up = maxf(up, float(br["b"].y) - _drawn(b.x + side.x * k, b.y + side.y * k))
+		up = maxf(up, float(br["a"].y) - _ground(a.x + side.x * k, a.y + side.y * k))
+		up = maxf(up, float(br["b"].y) - _ground(b.x + side.x * k, b.y + side.y * k))
 	return up

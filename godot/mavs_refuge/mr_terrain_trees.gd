@@ -74,6 +74,7 @@ func build_all(
 	_build_understory_fungi_and_grass(layout, mat_lib, flora_root)
 
 
+## the near ground as it is drawn: a cell's two triangles meet on its h10-h01 diagonal (_build_terrain_and_far_skirt; tests/drawn_ground_test.gd)
 func height_at(layout: MavsRefugeLayout, x: float, z: float) -> float:
 	if _near_h.is_empty():
 		return layout.terrain_h(x, z)
@@ -90,9 +91,9 @@ func height_at(layout: MavsRefugeLayout, x: float, z: float) -> float:
 	var h10: float = _near_h[iz * row + ix + 1]
 	var h01: float = _near_h[(iz + 1) * row + ix]
 	var h11: float = _near_h[(iz + 1) * row + ix + 1]
-	if fx <= fz:
-		return h00 + fz * (h01 - h00) + fx * (h11 - h01)
-	return h00 + fx * (h10 - h00) + fz * (h11 - h10)
+	if fx + fz <= 1.0:
+		return h00 + fx * (h10 - h00) + fz * (h01 - h00)
+	return h11 + (1.0 - fx) * (h01 - h11) + (1.0 - fz) * (h10 - h11)
 
 
 func step_ferry(dt: float) -> void:
