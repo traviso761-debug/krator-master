@@ -69,10 +69,10 @@ func _unit() -> void:
 	var f9: Dictionary = S.call("frame", eat, "relax", 9.0)
 	var hip: Vector2 = KSeats.HIPS["ual_sit"]
 	var yaw := float(f9["yaw"])
-	var hips_at := (f9["pos"] as Vector3) + Basis(Vector3.UP, yaw) * Vector3(0.0, hip.x, hip.y)
+	var hips_at := (f9["pos"] as Vector3) + Basis(Vector3.UP, yaw) * Vector3(0.0, hip.x + float(f9["seat_h"]) - KSeats.made_for("ual_sit"), hip.y)
 	var want := ((by[eat] as Dictionary)["at"] as Vector3) + Vector3(0.0, KSeats.HIP_OVER, 0.0)
-	ok("she sits down from where she stands, and the clip's hips come to rest on the seat", (f0["pos"] as Vector3).distance_to(st) < 0.01
-		and hips_at.distance_to(want) < 0.01 and str(f9["clip"]) == "ual_sit", "%s vs %s" % [hips_at, want])
+	ok("she sits down from where she stands, on the floor, and the clip's hips, as much lower as the seat is, come to rest on it", (f0["pos"] as Vector3).distance_to(st) < 0.01
+		and hips_at.distance_to(want) < 0.01 and str(f9["clip"]) == "ual_sit" and absf((f9["pos"] as Vector3).y - st.y) < 0.001, "%s vs %s" % [hips_at, want])
 	var u9: Dictionary = S.call("rise", eat, "eat", 9.0)
 	ok("getting up ends on her feet where she stood", bool(u9["done"]) and (u9["pos"] as Vector3).distance_to(st) < 0.01)
 
@@ -93,6 +93,14 @@ func hips_of(m: Node3D) -> Vector3:
 	var sk := fig.skeleton
 	var bi := sk.find_bone("Hips")
 	return sk.global_transform * sk.get_bone_global_pose(bi).origin
+
+
+## how high over the yard's floor her ankles are, the lower and the higher
+func ankles_of(m: Node3D) -> Vector2:
+	var fig: KCharFigure = m.get("fig")
+	var sk := fig.skeleton
+	var at := ["LeftFoot", "RightFoot"].map(func(b: String) -> float: return (sk.global_transform * sk.get_bone_global_pose(sk.find_bone(b))).origin.y)
+	return Vector2(at.min(), at.max())
 
 
 func rec(m: Node3D) -> Dictionary:
@@ -153,12 +161,16 @@ func _process(_dt: float) -> bool:
 	var stand: Vector3 = seats.call("stand_spot", sid)
 	ok("she sits down from her stand spot, her back to the bench", Vector2(kira.position.x - stand.x, kira.position.z - stand.z).length() < 0.1
 		and absf(angle_difference(float(kira.get("yaw")), float(seats.call("facing", sid)))) < 0.05)
+	var stood := ankles_of(kira)
 	run(KSeats.DOWN_S + KSeats.SWAP_S + 0.6)
 	var fig: KCharFigure = kira.get("fig")
 	var seat_at: Vector3 = ((seats.get("by_id") as Dictionary)[sid] as Dictionary)["at"]
 	var hp := hips_of(kira)
 	ok("sat: eating (the drink-and-eat clip), her hips on the bench", fig._clip == "sit_drink" and Vector2(hp.x - seat_at.x, hp.z - seat_at.z).length() < 0.16
 		and absf(hp.y - (seat_at.y + KSeats.HIP_OVER)) < 0.12, "%s, hips %s, seat %s" % [fig._clip, hp, seat_at])
+	var sat_on := ankles_of(kira)
+	ok("... and her feet on the floor, or the balls of them", maxf(absf(sat_on.x - stood.x), absf(sat_on.y - stood.x)) < 0.035,
+		"a bench of %.2f m, her ankles %.3f and %.3f m up, stood %.3f" % [bench_h, sat_on.x, sat_on.y, stood.x])
 	ok("her activity is eating", str(kira.get("activity")) == "Eating")
 	run(17.0)
 	ok("the meal over, a loaf is gone and she sits on at her ease", int(inv.call("count", "bread")) == bread0 - 1 and str(rec(kira)["purpose"]) == "relax",
@@ -195,6 +207,12 @@ func _process(_dt: float) -> bool:
 	party.call("order_move", Vector3(10.0, 0.0, -4.0), [kira])
 	run(0.3)
 	ok("an order to walk gets her up first (she does not slide off the seat)", str(rec(kira).get("state", "")) == "up" and bool(kira.get("slaved")))
+	var rose := [0.0, 0.0]                 # (how high her hips come, and how far they go down again before she is off)
+	run(3.0, func() -> bool:
+		rose[0] = maxf(rose[0], hips_of(kira).y)
+		rose[1] = maxf(rose[1], rose[0] - hips_of(kira).y)
+		return rec(kira).is_empty())
+	ok("... in one go, not back onto it at the end", rec(kira).is_empty() and rose[1] < 0.08, "her hips to %.2f m, down again by %.2f" % rose)
 	run(12.0, func() -> bool: return Vector2(kira.position.x - 10.0, kira.position.z + 4.0).length() < 0.3)
 	ok("up, she walks where she was sent and the seat is given back", rec(kira).is_empty() and not bool(kira.get("slaved")) and bool(seats.call("is_free", sid))
 		and Vector2(kira.position.x - 10.0, kira.position.z + 4.0).length() < 0.3, str(kira.position))

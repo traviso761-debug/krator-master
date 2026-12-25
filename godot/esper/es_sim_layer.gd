@@ -3761,7 +3761,7 @@ func _update_embodiment(viewer: Vector3, dt: float, reassign: bool) -> void:
 				e.erase("talk_lines")
 				e.erase("priority")
 			if cp2.has("seat") and seats != null:
-				# sat (or sitting down, or getting up): the seat's frame places the figure, held at its height
+				# sat (or sitting down, or getting up): the seat's frame places the figure and says how high the seat is
 				var sid2 := str(cp2["seat"])
 				# (the figure's own clock in the seat, in real seconds: the sim's says when she sat, but with the clock held or
 				# jumped every sitter sat "just now"; one first drawn already sitting is drawn sat, not sitting down again)
@@ -3777,11 +3777,13 @@ func _update_embodiment(viewer: Vector3, dt: float, reassign: bool) -> void:
 				e["exact_y"] = true
 				e["world_pos"] = fr["pos"]
 				e["yaw"] = float(fr["yaw"])
+				e["seat_h"] = fr["seat_h"]
 				e["moving"] = false
 				e["idle_clip"] = str(fr["clip"])
 				_blend.erase(cid)
 				continue
 		e.erase("seat_k")
+		e.erase("seat_h")
 		if ride:
 			# a rider: seated (the `sit` clip, whose seat is RIDER_SEAT over the figure's feet) on the saddle, held at that
 			# height (exact_y: the pool must not snap it to the ground), facing the camel's way, not walking

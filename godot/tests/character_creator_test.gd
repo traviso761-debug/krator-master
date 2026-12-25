@@ -388,15 +388,19 @@ func _test_4_walker_avatar_rig_visibility_and_locomotion() -> void:
 	rig.sync_walker(0.016, true, true, Vector3(0.0, 0.0, -6.0), 0.0, false)
 	ok("WalkerAvatarRig hidden in 1st-person walk mode", rig.visible == false and walker_mesh.visible == false)
 
-	# Case C: 3rd-person walk (walk_mode == true, first_person == false) -> VISIBLE, placeholder hidden!
-	rig.sync_walker(0.016, true, false, Vector3(0.0, 0.0, -6.0), 0.0, false)
+	# Case C: 3rd-person walk (walk_mode == true, first_person == false) -> VISIBLE, placeholder hidden! At a walk's speed: the
+	# clip goes by the speed over the ground (kchar_stride.gd), and the worlds' own 6 m/s is a run
+	rig.sync_walker(0.016, true, false, Vector3(0.0, 0.0, -1.6), 0.0, false)
 	for _i in 4:
-		rig.sync_walker(0.033, true, false, Vector3(0.0, 0.0, -6.0), 0.0, false)
+		rig.sync_walker(0.033, true, false, Vector3(0.0, 0.0, -1.6), 0.0, false)
 	var anim_pos := rig.fig.player.current_animation_position if rig.fig.player != null else 0.0
 	var fwd_z := (Basis(Vector3.UP, rig.current_yaw) * Vector3(0.0, 0.0, 1.0)).z
 	ok("WalkerAvatarRig visible in 3rd-person walk mode, placeholder hidden, faces forward (-Z) & advances walk clip",
 		rig.visible == true and walker_mesh.visible == false and rig.current_clip == "walk" and anim_pos > 0.02 and fwd_z < -0.95,
 		"vis=%s, clip=%s, t=%.3f, fwd_z=%.3f" % [str(rig.visible), rig.current_clip, anim_pos, fwd_z])
+
+	rig.sync_walker(0.033, true, false, Vector3(0.0, 0.0, -6.0), 0.0, false)
+	ok("WalkerAvatarRig runs at the worlds' own 6 m/s, sprint or not", rig.current_clip == "run", "clip=%s" % rig.current_clip)
 
 	# Case D: Sprint -> transitions to "run"
 	rig.sync_walker(0.033, true, false, Vector3(0.0, 0.0, -11.5), 0.0, true)

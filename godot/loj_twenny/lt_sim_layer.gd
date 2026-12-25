@@ -2113,11 +2113,13 @@ func _update_embodiment(viewer: Vector3, dt: float, reassign: bool) -> void:
 			continue
 		var cp2 := citizen_pos(c2)
 		e["exact_y"] = true
+		e.erase("seat_h")
 		if cp2.has("seat") and seats != null:
 			var sid := str(cp2["seat"])
 			var fr: Dictionary = seats.call("frame", sid, str(cp2["purpose"]), maxf(float(cp2["sat_t"]), 9.0) if not time_moves else float(cp2["sat_t"]))
 			e["world_pos"] = fr["pos"]
 			e["yaw"] = float(fr["yaw"])
+			e["seat_h"] = fr["seat_h"]
 			e["moving"] = false
 			e["idle_clip"] = str(fr["clip"])
 			continue

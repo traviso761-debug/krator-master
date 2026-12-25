@@ -37,7 +37,7 @@ const ROLES := [
 	{"role": "farmer", "n": 10, "where": "farm", "clips": ["ual_plant", "ual_water"], "props": [{"R": "hoe"}, {"R": "bucket"}], "tier": "peasant"},
 	{"role": "weaver", "n": 5, "where": "platforms", "clips": ["craft_bench", "ual_repair"], "props": [{}, {}], "tier": "trade"},
 	{"role": "child", "n": 6, "where": "play", "clips": ["laugh_stand", "pick_up"], "props": [{}, {}], "tier": "peasant"},
-	{"role": "elder", "n": 4, "where": "council", "clips": ["ual_sit_talk", "ual_talk"], "props": [{}, {}], "tier": "noble"},
+	{"role": "elder", "n": 4, "where": "council", "clips": ["sit_floor_talk", "ual_talk"], "props": [{}, {}], "tier": "noble"},
 ]
 
 var layout: SkLayout
@@ -623,7 +623,7 @@ func _meal_seat(p: Dictionary) -> Dictionary:
 ## talking.
 func _company_seat(p: Dictionary) -> Dictionary:
 	var k: int = p["i"]
-	var clip := "ual_sit_talk" if k % 2 == 0 else "ual_talk"
+	var clip := "sit_floor_talk" if k % 2 == 0 else "ual_talk"       # (on the boards: there are no seats up there)
 	if bool(p["farm"]):
 		var fs: Dictionary = p["floor_seat"]
 		return {"at": fs["at"], "node": fs["node"], "face": fs["face"], "clip": clip}

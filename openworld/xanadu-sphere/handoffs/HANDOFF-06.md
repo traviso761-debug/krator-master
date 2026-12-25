@@ -127,7 +127,8 @@ No combat, morale or needs number of KPartyCombat was changed; a fight with no b
   OARSMEN (the owner: "give it some oarmen"; props-longtail 35eb82627, cherry-picked): three Xanadu scullers on the
   sweep's `rowers` seats (`XsParty._seat_rowers`), held at the hull's row clock every frame in `_place_ship`. The party
   stands on the mid-deck clear of them (the RTX bow shot). Its standing pose is the shared `idle` clip (a lean, a hand on
-  the hip), the same ashore; `sit_floor` aboard was tried and dropped (its hips half a metre over the deck). GAP: a
+  the hip), the same ashore; `sit_floor` aboard was tried and dropped (its hips half a metre over the deck; it sits on
+  the ground since 2026-12-25, `krator/character/kchar_ground.gd`, and has not been tried aboard again). GAP: a
   cleaner standing idle (the animation owner), or bench seats in the hull for a seated party (props).
 - FAR-FIELD VILLAGES HIDDEN IN GAME MODE (the coordinator, 2026-12-04): `krator/xanadu_sphere_populator.gd`'s lakeside
   villages are boxes 180-320 m across on the unscaled height (raw_height_at); from the Erehwon quay one wall filled a third
