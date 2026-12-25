@@ -60,6 +60,12 @@ func _make_town() -> RefCounted:
 	return t
 
 
+func _make_ground() -> RefCounted:
+	var g := super._make_ground()
+	g.set("laid_down", [])              # (and out of the rill)
+	return g
+
+
 ## the open-sided kit pieces whose ground is levelled under them (EsperGround.level_pads): a pavilion on columns shows
 ## the uphill half of its floor buried where the town digs it into a slope (the teahouses, 2026-12-17)
 const OPEN_LOT_KEYS := ["xa_teahouse"]

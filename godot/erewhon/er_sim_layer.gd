@@ -310,19 +310,20 @@ func _lot_local(L: Dictionary, u: float, v: float) -> Vector2:
 
 
 ## the six standing places before a lot, in a row 2.4 m off its front. Before a landing that is out in the lake, past its deck: such
-## a row steps back to where all six stand dry
+## a row steps back to where all six stand dry. Of any other a place that is none (three lots have the rill before them) is the
+## nearest that is one: they are indoors who are at it, but they set out from there
 func _front_row(L: Dictionary, outdoor: bool) -> Array:
 	var d := float(L.get("d", 10.0))
-	var front: Array = []
-	for back in range(ceili(d / 0.35)):
+	for back in range(ceili(d / 0.35) if outdoor else 1):
 		var row: Array = []
 		for si in range(6):
 			row.append(_lot_local(L, (float(si) - 2.5) * 1.6, d * 0.5 + 2.4 - back * 0.35))
-		if not outdoor or row.all(footing.stands):
+		if row.all(footing.stands):
 			return row
-		if front.is_empty():
-			front = row
-	return front
+	var row: Array = []
+	for si in range(6):
+		row.append(footing.stand(_lot_local(L, (float(si) - 2.5) * 1.6, d * 0.5 + 2.4), NAN, 12.0, row))
+	return row
 
 
 func _register_places() -> void:
@@ -330,7 +331,13 @@ func _register_places() -> void:
 		var L: Dictionary = L_v
 		var key := str(L["key"])
 		var r: Dictionary = VENUE_ROLE.get(str(L["id"]), ROLE.get(key, {"kind": "house", "acts": ["SLEEP", "EAT", "RELAX"], "hours": [0, 24], "posts": 0}))
+		var out := bool(r.get("outdoor", false))
+		var front := _front_row(L, out)
+		# people set out from the door, and are seen there as the town opens. A landing's is out in the lake: theirs is the middle of
+		# their row on the deck (the nearest place to stand is a moored boat). A few others are in the rill, a wall or a stair
 		var door := _lot_local(L, 0.0, float(L.get("d", 10.0)) * 0.5 + 1.8)
+		if not footing.stands(door):
+			door = footing.stand((front[2] as Vector2).lerp(front[3], 0.5) if out else door)
 		var cen := Vector2(float(L["x"]), float(L["z"]))
 		var ppl_cap := maxi(2, int(L.get("people", 4)))
 		var beds: Array = []
@@ -345,9 +352,9 @@ func _register_places() -> void:
 		var id := str(L["id"])
 		places[id] = {
 			"id": id, "key": key, "kind": str(r["kind"]), "acts": r["acts"], "hours": r["hours"],
-			"posts": int(r.get("posts", 0)), "outdoor": bool(r.get("outdoor", false)),
+			"posts": int(r.get("posts", 0)), "outdoor": out,
 			"shop": r.get("shop", []), "recipe": r.get("recipe", {}), "store": bool(r.get("store", false)),
-			"door": door, "centre": cen, "beds": beds, "spots": _front_row(L, bool(r.get("outdoor", false))), "taken": {},
+			"door": door, "centre": cen, "beds": beds, "spots": front, "taken": {},
 			"residents": [], "workers": [], "stock": {}, "cash": 40.0, "lot": L,
 			"is_isle": cen.y < -300.0,
 		}

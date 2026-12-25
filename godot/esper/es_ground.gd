@@ -90,6 +90,9 @@ var water_pillow := 0.7
 var water_clear := false
 ## a town's word on a triangle of the near ring it has cut out of the mesh (its middle -> true: Battered Port's sea vault)
 var cut_out := Callable()
+## the streams as they are laid, for whoever sets this to [] before they are: [[vertices, indices], ...] (a sim that keeps its
+## people out of them: krator/sim/town/ktown_footing.gd)
+var laid_down: Variant = null
 
 
 func load_data() -> bool:
@@ -1191,6 +1194,8 @@ func _ribbon(parent: Node3D, name: String, line: Array, width: float, lift: floa
 			var a0: int = r2 * stride + k2
 			var b0: int = a0 + stride
 			I.append_array([a0, b0, a0 + 1, a0 + 1, b0, b0 + 1])
+	if laid_down != null:
+		(laid_down as Array).append([V, I])
 	var arr := []
 	arr.resize(Mesh.ARRAY_MAX)
 	arr[Mesh.ARRAY_VERTEX] = V

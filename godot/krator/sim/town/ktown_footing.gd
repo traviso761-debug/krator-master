@@ -2,8 +2,8 @@ extends RefCounted
 ## What is underfoot in a town. A town's sim walks its people on the plan and knows no heights, and the height of the ground is
 ## not the answer: over the ground lie the streets, the plinths and the decks and floors of the kit's pieces, and some of it lies
 ## under water. This answers from what the town was built of, triangle by triangle: the ground's own mesh (esper/es_ground.gd
-## `drawn_at`), the streets and the masonry as they were laid (esper/es_town.gd `laid_down`), and the kit's pieces where the
-## lots stand. Plain data: nothing here touches a node or draws a random number.
+## `drawn_at`), its streams, the streets and the masonry as they were laid (`laid_down`, there and in esper/es_town.gd), and the
+## kit's pieces where the lots stand. Plain data: nothing here touches a node or draws a random number.
 ##
 ##   const KTownFooting := preload("res://krator/sim/town/ktown_footing.gd")
 ##   footing = KTownFooting.new(town, ground)         # once the town is built (a quarter to half a second)
@@ -21,15 +21,16 @@ const STOREY := 3.7                     # m over a piece's own foot: a floor abo
 const REACH := 3.5                      # m over or under `near`: how far off a floor may be to be theirs
 const STEP := 0.6                       # m: a step up (a villa's plinth)
 const EDGE := 6.5                       # m: how far a piece may run out past its lot (a wharf, a boat at a quay)
-const WADE := 0.08                      # m: water that is walked through
+const WADE := 0.02                      # m: water that is no more than a wet floor
 const SAME := 0.02                      # m: two faces no further apart than this are at one height
 const GRAIN := 0.35                     # m: the lattice good places to stand are looked for on
 const LEVEL := 0.25                     # m: how far the floor round a stand may be off its slope (the rows of a field are)
 const FOOT := 0.12                      # m: half a foot's length
+const TILT := 0.08                      # m: how far it may be off under the foot itself
 const STRIDE := 0.7                     # m: how far ahead of a walker the floor is looked up
 const CELL := 16.0                      # m: the grid the lots are kept on
 
-enum {GROUND, LAID, PIECE, WATER, LAKE} # what a face belongs to (WATER: a piece's own basin)
+enum {GROUND, LAID, PIECE, WATER, LAKE} # what a face belongs to (WATER: a piece's own basin, or a stream)
 
 
 ## some of the town's triangles, to be asked what lies on a line through them
@@ -101,6 +102,7 @@ class Solid:
 
 var _ground: RefCounted = null
 var _laid: Solid = null                 # the streets and the masonry
+var _streams: Solid = null
 var _lots := {}                         # Vector2i cell -> [[[what is solid of its piece, its water], where it stands, its turn,
                                         # its foot, its ground], ...]
 var _seen := {}                         # near -> {node of the lattice -> its dry floor, NAN where there is none}
@@ -108,8 +110,8 @@ var _seen := {}                         # near -> {node of the lattice -> its dr
 
 func _init(town: RefCounted, ground: RefCounted) -> void:
 	_ground = ground
-	_laid = Solid.new(town.get("laid_down") if town.get("laid_down") != null else [])
-	town.set("laid_down", null)                       # (theirs only to hand over)
+	_laid = _handed(town)
+	_streams = _handed(ground)
 	var protos: Dictionary = town.get("city").get("protos") if town.get("city") != null else {}
 	var pieces := {}
 	for L: Dictionary in town.call("_plan_lots"):
@@ -131,6 +133,13 @@ func _init(town: RefCounted, ground: RefCounted) -> void:
 				_lots.get_or_add(Vector2i(i, j), []).append(lot)
 
 
+## what somebody was asked to keep of what they laid: theirs only to hand over
+static func _handed(by: RefCounted) -> Solid:
+	var parts: Variant = by.get("laid_down")
+	by.set("laid_down", null)
+	return Solid.new(parts if parts != null else [])
+
+
 static func _piece(proto: Dictionary) -> Array:
 	var dry: Array = []
 	var wet: Array = []
@@ -150,6 +159,8 @@ func _column(q: Vector2) -> Array:
 		F.append([g, true, GROUND])
 	for f: Array in _laid.column(q):
 		F.append([f[0], f[1], LAID, _laid, q, 0.0])
+	for f: Array in _streams.column(q):
+		F.append([f[0], f[1], WATER])
 	for L: Array in _lots.get(Vector2i((q / CELL).floor()), []):
 		var p: Vector2 = (q - L[1]).rotated(L[2])
 		if not L[4].has_point(p):
@@ -283,7 +294,7 @@ func _firm(k: Vector2i, near: float) -> bool:
 func _even(q: Vector2, near: float) -> bool:
 	var y := _dry(q, near)
 	for d: Vector2 in [Vector2(FOOT, 0.0), Vector2(0.0, FOOT)]:
-		if not absf(_dry(q + d, near) + _dry(q - d, near) - y * 2.0) <= WADE:
+		if not absf(_dry(q + d, near) + _dry(q - d, near) - y * 2.0) <= TILT:
 			return false
 	return true
 

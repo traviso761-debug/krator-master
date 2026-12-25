@@ -230,6 +230,7 @@ func _setup_world() -> void:
 func _setup_ground() -> void:
 	_make_roots()
 	ground = EsperGround.new()
+	ground.laid_down = []               # (the sim keeps its people out of the rills as they are drawn)
 	ground.data_dir = _site_data_dir()
 	ground.skirts = not _cli_no_skirts
 	var t0 := Time.get_ticks_msec()
