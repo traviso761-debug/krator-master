@@ -29,6 +29,8 @@ is made, what of the old Catch/Bowl pages runs in it, and **where the settlement
   replace: the folder can be hard links shared with other checkouts) and adds them, the lakes (`gxse.lake.*`), rivers
   (`gxse.river.*`) and `se_expansion` (tiles, regions, pins, water rule) to its `index.json`. It is idempotent, and
   `bake_drawn_ground.py` runs it after a full re-bake of Greater Xanadu (and its terraces pass skips the expansion's tiles).
+  Water on a tile another expansion has taken over (the High Rift has (-11,-5)) stays in this bake's own folder. The natural land
+  (`bake_natural_land.py`, PLAN-TERRAIN-ROLLOUT.md T4b) comes off before this bake and is made again after it.
 - **Commands.** `python openworld/xanadu-sphere/tools/bake_se_expansion.py` (bake, stitch, index, merge; about 15 min),
   `--tiles=a:b`, `--index-only` (pins or lakes changed: about 30 s), `--merge`, `--check` (48 checks, each with a negative).
 

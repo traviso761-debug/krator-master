@@ -7,7 +7,8 @@ hand-off of branch `claude/gx-west-bbdc7f` "may help guide how we set up terrain
 
 What the ground is made of is now a table: one row a biome, one row a border. The ground's shader reads the table and a map of which
 biome is where. A new biome is a new row, never a new block in the shader. It is built and tested, and **off by default**:
-`xanadu_open.tscn -- --drawn --soils` turns it on. Without `--soils` the shader is the old file to the letter.
+`xanadu_open.tscn -- --drawn --soils` turns it on. Without `--soils` the shader is the old file, but for Opal Valley's
+seams and the far woods (T4b's second table; `--no-opal-far` and `--no-woods-turn` give those back as they were).
 
 ## 0. Status
 
@@ -18,7 +19,7 @@ biome is where. A new biome is a new row, never a new block in the shader. It is
 | T2 | Grass, bushes, trees and loose stones read the same rules | done 2026-12-24, with `--soils`; the licensed rocks unseen (section 5) |
 | T3 | On by default | after T1 and T2 |
 | T4 | Detailed land under all fifteen places | done 2026-12-24. **Each machine bakes its own** (section 5) |
-| T4b | The model's grid out of the SE's and the west's land, as out of the High Rift's | **needs the owner's word** (section 5) |
+| T4b | The model's grid out of all the land | done 2026-12-24. **Each machine runs it once** (section 5) |
 | T5 | Shape near the eye: the ground, then the cliffs (their light and colour are done) | the ground: done 2026-12-24, with `--soils` (section 5). The cliffs: after T3; the biggest gain left |
 | T6 | Wear: trails, banks, runoff | after T3 |
 | T7 | The station scenes (the testbed) read the same table | last |
@@ -118,7 +119,7 @@ Labyrinth, Firebliss and the Copper Glacier were baked and dressed there. It cha
 It also moved the Labyrinth's gate onto the Labyrinth's ground: it stands in the Kimr's country, which now borrows that row.
 
 **The two are one since 2026-12-24** (merge 89ee34c55). With the soils off, that branch's vent, lava and ice stand as it draws them: without
-`--soils` the ground's shader is that branch's file to the letter. On, the vent lies in Firebliss's ash and red scoria, the canyons have
+`--soils` the ground's shader is that branch's file (but for Opal's seams and the far woods, T4b). On, the vent lies in Firebliss's ash and red scoria, the canyons have
 their dark cap, red ribs and snow, and the rules draw the ice in place of its own block. The control map was baked again on the wider
 coarse sheet, and keeps the new stations on their own ground.
 
@@ -143,9 +144,9 @@ shader's own work was estimated with Mesa's compiler set to an AMD card of that 
 |---|---|---|
 | Today's | 28,400 | 94 |
 | The rules', first version | 86,600 | 194 |
-| The rules', now | 31,300 | 94 |
+| The rules', now | 31,500 | 95 |
 
-That is 10% more work in as many registers, and an estimate, not a time. (Over about 96 registers the card runs fewer pixels at once and
+That is 11% more work in one register more, and an estimate, not a time. (Over about 96 registers the card runs fewer pixels at once and
 the estimate jumps by a quarter. What holds registers is any value worked out early and used again late, and the compiler joins equal
 expressions by itself: work a value out where it is used, and write it a hair differently the second time.) This prints the milliseconds a
 frame for both, from the same five eyes in one run, the high rift among them (the quotes are for PowerShell):
@@ -208,24 +209,72 @@ rift", and most of it was in every place on the coarse layer:
 | stripes of climate, in 23 tiles and most of the coarse layer | each bake read rain and warmth in a box of its own | read again from the model (`mend_climate()`; no ground is moved) |
 | rims drawn round as with a pen, even lines and rows of dots on the walls | black scree along every rim, a brick-bedded picture on rock without beds, cracks thinner than a pixel | the row's own colours and rock; a crack fades out as it goes under a pixel |
 
-Left as they are: the SE's tile (-12,-5) keeps its eight-sided pits and its terraces (the Stalkers' hub stands there), the southern part of (-16..-13,-3) lies past the map's end on
-run-on heights, and two western edge tiles, (-21,-7) and (-21,-6), end in steps of 300 m. All are other bakes' tiles, and stations stand on
-some: baking them again is the owner's word. The scree of the other rows was looked at for the same fault: none is as black against its rock
+What it left in the other bakes' tiles (eight-sided pits, terraces and run-on heights past the map's end, steps of 300 m at two western edge
+tiles) went with T4b, but under and beside what stands. The scree of the other rows was looked at for the same fault: none is as black against its rock
 but the Catch's (varnished, by its notes) and the Godthrone's (black by ruling).
 
-**T4b. The same cure for the other bakes' land: not begun, the owner's word first.** The High Rift's tiles are free of the model's grid; the
-older bakes' are not. Their streams keep the grid's headings, and where one crosses a scarp its cut stands like a gem, all flat faces.
-The Godthrone's corner (-16,-7), though baked here, has the same look: it lies between their tiles, where `NaturalLand` holds back.
+**T4b. The grid out of all the land: done 2026-12-24.** The owner: "fix grid look everywhere". One more step after the four bakes, which stay as
+they are:
 
-| Streams of | Straight for 200 m or more | On a 45 degree heading |
+```
+python openworld/xanadu-sphere/tools/bake_natural_land.py            # four minutes here
+python openworld/xanadu-sphere/tools/bake_natural_land.py --check    # half a minute
+python openworld/xanadu-sphere/tools/bake_natural_land.py --undo     # the land as the bakes left it
+```
+
+**Run it once on each machine, after the others** (it bakes the High Rift first where that was never done). From then on each of the four bakes takes
+it off before it starts and runs it again when it is done. The land as the bakes left it is kept, and the game still draws it:
+`--drawn-dir=res://data/xanadu-drawn-natural/before/`.
+
+- **Nothing that stands has moved.** The game writes down what stands (`godot/tools/xanadu_stands.gd`, into `stands.json`: 216 boxes, 230 discs and the trail). The
+  ground there and 48 m round it keeps its heights to the last step, its water and its climate; over the next 900 m it goes over into the new land.
+  That holds 2% of the land. **After placing or moving a town, a station or a trail, run that script, then the bake**:
+  `xanadu_natural_land_test.gd` fails until both are done. The game looks for some places itself, on the ground it finds (Opal Valley's canyon
+  pools): if the script's `--check` then names one that went elsewhere, `--hold` writes the new place down as a "spare" that is held too, and the
+  bake is run once more (two spares today).
+- **Outlines**: every contour is rounded by its own bend, so stairs and saw teeth go while a wall stays as steep and a pit as wide; then the ground
+  wanders by a pixel or two over kilometres, so nothing runs straight along the model's grid.
+- **Streams and lakes** go with the ground. A stream loses its corners and its gorge follows it; its bed falls as it fell. A lake loses its
+  square shores and keeps its level, its name and its size. No pond is lost. Where a lake's water ended in the air it has a lip of rock (70 lakes:
+  at the head of a gorge the model holds a lake by its pixels alone, up to 300 m over the ground beside it), and where the land ends, a shore.
+- **Slopes** get spurs and gullies that run downhill and join, and the fine relief the rounding took.
+- **The map's end and the open sides**: past the scale model's edge the rolling upland instead of a flat sheet, and no step where the 16 m land ends.
+- **The west's masks go on past its tiles.** Its bake lays the Rift's bare rock, woods and flowers on its own tiles only, and they stopped in a ruled
+  line at x = -256 km. They now give out some five kilometres on, further along the ribs than in the hollows (`WEST_ON`). The Rift's eastern end keeps
+  Xanadu's plants, as it had them.
+
+| Land | The weave | Streams dead straight for 200 m | Streams within 3 degrees of a 45 degree way (13% by chance) |
+|---|---|---|---|
+| Middle: Erehwon, Oidong, the Twins (16 tiles) | 3.67 -> 0.98 | 59% -> 28% | 24% -> 15% |
+| West: the Rift, its rims, the Labyrinth (16) | 2.24 -> 0.99 | 57% -> 11% | 44% -> 16% |
+| South-east: the Bowl, the wall, the Stalkers (13) | 1.90 -> 1.00 | 44% -> 8% | 44% -> 18% |
+| Godthrone's corner tile | 1.43 -> 0.96 | 40% -> 8% | 48% -> 19% |
+| High Rift (7), cured before | 1.08 -> 1.04 | 12% -> 11% | 19% -> 18% |
+
+(The weave: how much stronger the ground's waves of one model pixel are along the map than across it; 1 is none.) What is left of it: 28% of the length of
+the middle tiles' streams still run straight, most through held ground round the towns; and 0.2% of the lakes' shore still ends over lower ground (4.1%
+before), nearly all of it beside a station, whose ground stays.
+
+**The same look came out of the shader too.** With the land clean, what still ran ruled across the pictures was painted there, and is cured there
+(the first two with or without `--soils`):
+
+| What was seen | Why | The cure |
 |---|---|---|
-| the High Rift | 42% | 10% |
-| the SE bake | 92% | 47% |
-| the west bake | 88% | 40% |
-| the Godthrone's corner | 91% | 50% |
+| Opal Valley's far walls in even rows, like brickwork | its seams of opal lie at one even spacing, and a line thinner than a pixel is caught or missed by rows | they lie uneven, some left out, and go over into their mean as they come down to a pixel (`es_ground.gdshader` `opal_far`; `--no-opal-far`) |
+| the far woods of a whole country in columns and rows, their edge in rows of dots where a slope runs away from the eye | the three sizes of the noise they are cut from all lay squared to the map, and the finest was thinner than a pixel | they lie turned against each other, and each goes over into its mean as it comes down to a pixel (`es_ground.gdshader` `woods_turn`; `--no-woods-turn`) |
+| a wall of beds like a striped awning, and a fine hatching on it from afar | every fifth bed made a ledge from end to end, with snow on it, and its lip is a hard step | the ledges come and go along the wall, and are gone at four pixels a ledge, the snow on them sooner still (`bs_bed`) |
+| patches of sand, gravel and snow with straight sides and square ends, from some kilometres off | a noise is made on a grid, and cut at a level it shows it, where all its sizes lie the same way or the finer ones have gone under a pixel | each size is turned against the others and bent by another (`bs_patches`, `bs_snow`, the forty-metre drifts; the plants' twin in `krator/biome_lie.gd`) |
+| where two biomes' rocks meet, torn patches like old paint, or level panels with hard ends | the line between them was broken by noises ten times as long as they are tall, and level ones too where the rock has no beds | between bedded rocks the one thins out into the other in lenses thirty times as long as tall; where either is not bedded, in steep tongues (`bs_ground`) |
+| a far cliff of jointed rock in speckles, like knitted cloth | each slab leans its own way and has its own stain, and from a kilometre off that is a mosaic of tiles a few pixels wide | from there the wall's own ribs carry the light and the slabs a third of it, its stains run in long upright streaks, and where it leans back to a slope they keep their hue and lose nearly all their dark: there they lay like a leopard's spots (`bs_bed`) |
+| the trees in flower in the far woods as pink and orange tiles, all square to the north | each was a cell of the map's own grid | each is a whole crown of the canopy (`woods_turn`) |
 
-It means baking the SE and the west again through `NaturalLand` and `HighRiftWorld.bank_envelope`, with the ground held as it is round every town,
-station and pin, and then looking at each of them. A stream moves by a pixel at most, 100 m drawn.
+The control map (`terrain_control.png`, which biome's ground is where) goes by the land's hollows and heights, so it was baked again on the new land and is
+committed with it. On a machine that has not run the step yet the borders of `--soils` lie a pixel or so beside the old hollows, and nothing else differs.
+Where one biome's loose rock runs down into the next it now keeps to the hollows a little more (`runout()`): on the rounder land it had spread too evenly.
+
+**Do not bake the middle tiles anew (`bake_drawn_ground.py`) before its river numbers are mended.** It numbers rivers by their order in the scale
+model, which has changed since: the Ālph would come out as river 1, and the dam, Oidong's Great Cataract, Lightwall, The Landing and Qiblai go by the
+old numbers (`xd.river.0`, 17, 18, 16).
 
 **T5a. The ground underfoot: done 2026-12-24, on with `--soils`** (`--no-near-ground` leaves the flat ground, `--no-near-grass` only the
 blades). The owner: "i'd like to get the microterrain looking as impressive as the hero slice too". From a walker's eye the ground was a
@@ -268,7 +317,7 @@ cobbles. `pack_biome_soils.py --relief` makes them again (it needs the model, ab
 `godot/data/ground_layers/biome-soils/relief/`, so nobody has to). The four sets that were scanned keep their own.
 
 **What it costs is not known yet**: it needs the laptop (T1's command, with `--states=on`, times it with everything on). By the compiler's estimate the shader of the
-ground underfoot takes 31,200 cycles in 95 registers against today's 28,600 in 95; the stones and the grass come on top.
+ground underfoot takes 31,400 cycles in 95 registers against today's 28,600 in 95; the stones and the grass come on top.
 
 **T5b. Cliffs.** Beds, cracks and ledges are drawn now, but only as light and colour: against the sky, or from 30 m, a face is still smooth.
 The western session found the same thing on its own and calls it the biggest gain left: detail that follows the fall line and the
@@ -285,10 +334,15 @@ world around it match.
 
 - `bake_high_rift_expansion.py --check` (26 checks, each with its negative): no seam steps over 0.2 m, no open side stands off the coarse
   layer, no crease along its cells, no more wall along the model's pixels than chance gives, no climate run on.
+- `bake_natural_land.py --check` (26 checks, with their negatives): the ground under what stands and what lies on it are as they were, no weave,
+  no dead straight rivers, every river in its bed and every lake by its name and level, as large, each box of it with its middle on the water,
+  and none ending in the air; no seam, no step at an open side, no lake left dry, no mask cut off at its box.
+- `godot/tests/xanadu_natural_land_test.gd` (headless, 5 checks): `stands.json` is what the game lays out today, the land was made round it, and
+  the ground under it is the ground it was set on.
 - `godot/tests/xanadu_wide_smooth_test.gd` (headless, 6 checks): the coarse layer's creases, against the straight reading.
 - `bake_terrain_control.py --check` (20 checks, with their negatives): the map is the rules' own, every built station keeps its own ground,
   no border steps more than 0.30 in 60 m, scree falls from the upper side, what climbs by the hollows is in them, and snow lies where the
-  model stays frozen (98.7% of the map).
+  model stays frozen (99.0% of the map).
 - `godot/tests/xanadu_terrain_rules_test.gd` (headless, 33 checks): the rules name real soils, the table holds what the rules say, the
   map and the shader agree, a patch covers the share it is given, and the snow line passes from biome to biome without a step.
 - `godot/tools/pack_biome_soils.py --check` (8 checks): where two soils meet each is drawn on its share, at any distance.
@@ -297,11 +351,11 @@ world around it match.
   walks over stays as it lay, a snow drift has a thickness and no stones on it, and the plants ask the same ground.
 - `godot/tests/xanadu_field_stones_test.gd` (headless, 14 checks on the real land, with their negatives): the field stones lie where the soil is
   stony, seated, in their biome's colours, and none on a steep slope, in water or in a yard.
-- **The river tests do not all pass on the land of the cloud checkout this was written in** (baked there, 2026-12-24): `xanadu_rivers_test` 9 of
-  16 (water that climbs on six rivers, the Ālph's source out of Lake Erehwon's water), `river_widths_test` 10 of 12 (two rivers),
-  `river_rapids_test` 16 of 20 (two counts of white water; the rocks' shapes late and one slow frame, on four shared cores). Every river named
-  is on the middle tiles, which nothing in this plan bakes, and the first two tests say the same with `--no-wide-smooth --no-water-thin`. Run
-  them on the owner's land before looking for a fault.
+- **The river tests do not all pass on the land of the cloud checkout this was written in** (baked there, 2026-12-24), and the natural land leaves
+  them as they were: `xanadu_rivers_test` 12 of 18, the same six on the land as the bakes left it (water that climbs on four rivers, one stream out of
+  its bed, two mouths that climb to their ponds), `river_widths_test` 11 of 12 (10 before), `river_rapids_test` 16 of 20 (17 before: the rocks' shapes
+  not ready in time on four shared cores). Run them on the owner's land before looking for a fault. Two more miss there with the same figures on both
+  lands: `xanadu_theodiga_shelf_test` (the dam's data is not in that checkout) and `xanadu_shore_drift_test`.
 - `godot/tests/xanadu_near_ground_look.gd`: the ground from a walker's eye at six spots of the real land, on and off, two to five minutes a spot
   without a card.
 - `godot/tests/xanadu_terrain_swatches.gd`: every biome on the same small hill, a picture each, in under a minute; with `--wall`, every

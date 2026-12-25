@@ -1,0 +1,178 @@
+extends SceneTree
+## Everything that stands on Greater Xanadu's drawn land or cuts it, as the game itself lays it out: openworld/xanadu-sphere/stands.json.
+## openworld/xanadu-sphere/tools/bake_natural_land.py takes the scale model's grid out of the land and leaves the ground there, and round
+## it, as it is. RUN IT AGAIN when a town, a station, a trail or a cut is placed or moved, then the bake:
+##   python tools/harness.py lock --lane auto --stall 60 --desc stands -- godot --headless --path godot --script res://tools/xanadu_stands.gd -- --drawn --no-flora --no-grass --no-life
+##   ... --check   what the file has and the game has not, or the other way round (tests/xanadu_natural_land_test.gd asks the same)
+##   ... --hold    after a bake: a place the game picks on the new land in a standing one's stead (a pool sought on gentle ground) is
+##                 held too, a "spare", so that it picks as it did. Then the bake again, until --check finds nothing
+## In drawn metres (the scene's and the region's `off`). What the drawn index itself holds (the towns, the trails, the pins, Mount
+## Abora's bowl, the vent's lava) the bake reads there.
+
+const Region := preload("res://krator/xa_region_ground.gd")
+const Dam := preload("res://xanadu/xa_dam.gd")
+const FILE := "res://../openworld/xanadu-sphere/stands.json"
+const DAM_R := 1600.0           # the dam's cut with its slopes laid back, the plateau's fill and the gorge below it (DAM_UO + DAM_EASE, DAM_W1 + DAM_OPEN)
+const LONE_R := 300.0           # round what a biome's builder sets down with no box of its own
+const TRAIL_HALF := 72.0        # Mount Abora's trail, its bench and its cut
+const TRAIL_STEP := 20.0
+
+var scene: Node3D = null
+var frame := 0
+
+
+func _initialize() -> void:
+	scene = (load("res://xanadu_open.tscn") as PackedScene).instantiate() as Node3D
+	root.add_child(scene)
+
+
+func _process(_dt: float) -> bool:
+	frame += 1
+	if not ready_of(scene, frame):
+		return false
+	var now := of(scene)
+	var file := read()
+	var bad := 0
+	if OS.get_cmdline_user_args().has("--check"):
+		var d := differ(file, now)
+		for s in d:
+			print("  ", s)
+		print("stands: %s" % ("as the game has them" if d.is_empty() else "%d differ: run tools/xanadu_stands.gd, then bake_natural_land.py" % d.size()))
+		bad = mini(d.size(), 1)
+	else:
+		var hold := OS.get_cmdline_user_args().has("--hold")
+		for k: String in ["boxes", "discs"]:
+			var had: Array = file.get(k, [])
+			if hold:
+				for r: Array in only(now, file, k):
+					had.append(r.slice(0, -1) + ["spare"])
+				now[k] = had
+			else:
+				now[k].append_array(had.filter(func(r: Array) -> bool: return r[-1] == "spare"))
+			now[k].sort_custom(func(p: Array, q: Array) -> bool: return _key(p) < _key(q))
+		var f := FileAccess.open(ProjectSettings.globalize_path(FILE), FileAccess.WRITE)
+		f.store_string(text(now))
+		f.close()
+		print("wrote openworld/xanadu-sphere/stands.json: %d boxes, %d discs, %d lines" % [now["boxes"].size(), now["discs"].size(), now["lines"].size()])
+	quit(bad)
+	return true
+
+
+## the scene has laid everything out (the west's stations come last)
+static func ready_of(s: Node3D, n: int) -> bool:
+	if n < 5:
+		return false
+	var w: Node = s.get("west_sites")
+	return n > 900 or (w != null and not (w.get("records") as Array).is_empty())
+
+
+static func of(s: Node3D) -> Dictionary:
+	var region: RefCounted = s.get("region")
+	var off: Vector2 = region.get("off")
+	var boxes: Array = []
+	var discs: Array = []
+	var box := func(r: Rect2, n: String) -> void: boxes.append([_m(r.position.x + off.x), _m(r.position.y + off.y), _m(r.end.x + off.x), _m(r.end.y + off.y), n])
+	var disc := func(c: Vector2, r: float, n: String) -> void: discs.append([_m(c.x + off.x), _m(c.y + off.y), _m(r), n])
+	for r: Rect2 in (s.get_script() as GDScript).call("station_keep_rects", s.get("anchor")):
+		box.call(r, "station")
+	for c: Dictionary in region.get("town_cuts"):
+		box.call(c["box"], "cut:" + str(c.get("id", c.get("name", c.get("key", "")))))
+	for c: Dictionary in region.get("shapes"):
+		box.call(c["box"], "shape:" + str(c.get("id", "")))
+	for c: Dictionary in region.get("lake_carves"):
+		box.call(c["bb"], "lake")
+	var t: Array = region.call("theodiga_box")
+	box.call(Rect2(t[0], t[1], t[2] - t[0], t[3] - t[1]), "theodiga")
+	box.call(_rect(Region.FILL_BOX), "fill")
+	for c: Dictionary in region.get("basins"):
+		disc.call(c["c"], c["out"], "basin")
+	for c: Dictionary in region.get("scarps"):
+		disc.call(c["ctr"], c["r1"], "scarp")
+	for c: Dictionary in region.get("steps"):
+		disc.call(c["lip"], float(c["run"]) + float(c["half"]), "step")
+	for v: Vector3 in region.get("site_keeps"):
+		disc.call(Vector2(v.x, v.y), v.z, "keep")
+	discs.append([_m(Dam.AXIS_SPHERE.x), _m(Dam.AXIS_SPHERE.y), DAM_R, "dam"])
+	for c: Node in (s.get("anchor") as Node).get_children():
+		for q: Node in c.get_children():
+			var n := q as Node3D
+			if n != null and not n.has_meta("gate_box") and String(c.name).ends_with("Sites") and Vector2(n.position.x, n.position.z).length() > 1.0:
+				disc.call(Vector2(n.position.x, n.position.z), LONE_R, String(n.name))
+	var line: Array = []
+	var pts: PackedVector2Array = region.get("trail_pts")
+	var last := Vector2.INF
+	for i in pts.size():
+		if i == 0 or i == pts.size() - 1 or last.distance_to(pts[i]) >= TRAIL_STEP:
+			last = pts[i]
+			line.append([_m(last.x + off.x), _m(last.y + off.y)])
+	for a: Array in [boxes, discs]:
+		a.sort_custom(func(p: Array, q: Array) -> bool: return _key(p) < _key(q))
+	var b := _rect(Region.MEANDER_BOX)
+	return {"boxes": boxes, "discs": discs, "lines": [{"name": "abora-trail", "half": TRAIL_HALF, "pts": line}],
+		"abora_r": _m(float(region.get("carve_r"))), "river_box": [_m(b.position.x + off.x), _m(b.position.y + off.y), _m(b.end.x + off.x), _m(b.end.y + off.y)]}
+
+
+static func _m(v: float) -> float:
+	return snappedf(v, 0.1)
+
+
+static func _rect(b: Array) -> Rect2:
+	return Rect2(b[0], b[1], float(b[2]) - float(b[0]), float(b[3]) - float(b[1]))
+
+
+static func _key(p: Array) -> String:
+	return "%s %10.1f %10.1f %10.1f" % [p[-1], p[0], p[1], p[2]]
+
+
+static func read() -> Dictionary:
+	var d: Variant = JSON.parse_string(FileAccess.get_file_as_string(ProjectSettings.globalize_path(FILE)))
+	return d if d is Dictionary else {}
+
+
+## a stand to a line, so a change shows as one
+static func text(d: Dictionary) -> String:
+	var out := "{\"format\": \"krator-xanadu-stands\", \"version\": 1, \"from\": \"godot/tools/xanadu_stands.gd\", \"frame\": \"drawn metres\",\n"
+	out += " \"abora_r\": %s, \"river_box\": %s" % [JSON.stringify(d["abora_r"]), JSON.stringify(d["river_box"])]
+	for k: String in ["boxes", "discs", "lines"]:
+		var rows := PackedStringArray()
+		for r: Variant in d[k]:
+			rows.append("  " + JSON.stringify(r))
+		out += ",\n \"%s\": [\n%s\n ]" % [k, ",\n".join(rows)]
+	return out + "\n}\n"
+
+
+## the boxes or discs of a that b has not, to a metre
+static func only(a: Dictionary, b: Dictionary, k: String) -> Array:
+	var have := {}
+	for r: Array in b[k]:
+		var h: Array = have.get_or_add(r[-1], [])
+		h.append(r)
+	var out: Array = []
+	for r: Array in a[k]:
+		var near: bool = r[-1] == "spare"
+		for q: Array in have.get(r[-1], []):
+			var off := 0.0
+			for i in r.size() - 1:
+				off = maxf(off, absf(float(q[i]) - float(r[i])))
+			near = near or off <= 1.0
+		if not near:
+			out.append(r)
+	return out
+
+
+## what one has and the other has not
+static func differ(a: Dictionary, b: Dictionary) -> PackedStringArray:
+	var out := PackedStringArray()
+	if a.is_empty():
+		out.append("there is no stands.json")
+		return out
+	for k: String in ["boxes", "discs"]:
+		for r: Array in only(a, b, k):
+			out.append("only in the file: %s" % [r])
+		for r: Array in only(b, a, k):
+			out.append("only in the game: %s" % [r])
+	var p: Array = a["lines"][0]["pts"]
+	var q2: Array = b["lines"][0]["pts"]
+	if p.size() != q2.size() or Vector2(p[-1][0], p[-1][1]).distance_to(Vector2(q2[-1][0], q2[-1][1])) > 1.0:
+		out.append("Mount Abora's trail: %d points in the file, %d in the game" % [p.size(), q2.size()])
+	return out

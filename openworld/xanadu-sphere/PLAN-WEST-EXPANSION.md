@@ -18,7 +18,8 @@ differs. How the terrain is made, for another session: `handoffs/HANDOFF-TERRAIN
   `west_expansion`. Land, water (one level a lake, the lowest), rivers, climate and lithology are the SE's code. Merging is
   idempotent and each expansion now leaves the other's tiles alone (two small additive edits to `bake_se_expansion.py`: its
   `gx_own_tiles` subtracts every `*_expansion` block, its merge removes only its own earlier tiles). `bake_drawn_ground.py`
-  skips the west tiles in its terraces pass and re-merges the west after a full re-bake, as it does the SE.
+  skips the west tiles in its terraces pass and re-merges the west after a full re-bake, as it does the SE. The natural land
+  (`bake_natural_land.py`, PLAN-TERRAIN-ROLLOUT.md T4b) comes off before this bake and is made again after it.
 - **Result**: 1016 s; 417 waters, 15 of them given one level from several; 1495 lake rows (100 over dry ground dropped), 92
   river runs. `--check` passes: seams to Greater Xanadu 0.00 m over 3 edges, new to new 0.00 m over 23, one level a lake,
   no lake row over a dry bed, the Rift under its rims (rift -927..533 m drawn, rim N -408..1148, rim S -577..1404).

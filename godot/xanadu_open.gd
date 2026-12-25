@@ -1573,6 +1573,7 @@ static func ground_look(mat: ShaderMaterial, meta: Dictionary) -> void:
 	# data (they read -40 C) and the rest do not follow the height (xs01 treeline probe, 2026-12-07)
 	mat.set_shader_parameter("tree_line", tree_line_m(meta))
 	mat.set_shader_parameter("forest_far", 1.0)
+	mat.set_shader_parameter("woods_turn", 0.0 if OS.get_cmdline_user_args().has("--no-woods-turn") else 1.0)
 	mat.set_shader_parameter("forest_low", Vector2(float(meta.get("datum_m", -512.0)), float(meta.get("datum_m", -512.0)) + 42.0))
 
 

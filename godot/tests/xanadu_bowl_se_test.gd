@@ -89,9 +89,10 @@ func _audit(region: RefCounted, bs: Node) -> void:
 	var far_t := Vector2i(int((idx["tile"] as Dictionary)["i"][1]) + 3, 0)
 	ok("  negative: a tile 48 km past the box is not baked", not have.has(far_t))
 
-	# 2. the seams: with Greater Xanadu's own tiles a step across no more than the steps beside it plus 1 m; between two new
-	# tiles (each baked alone, met at their mean, their notches relaxed: bake_se_expansion.py _relax_seams) plus 1 m and a
-	# quarter of the ground's own step (steep ground curves: a 9 m step beside 7 m ones on a 57 % slope)
+	# 2. the seams, with Greater Xanadu's own tiles and between two new ones (each baked alone, met at their mean, their notches
+	# relaxed: bake_se_expansion.py _relax_seams): a step across no more than the steps beside it plus 1 m and a quarter of the
+	# ground's own step (steep ground curves: 9 m beside 7 m ones on a 57 % slope, 15 beside 13.5 on a 90 % one). That both tiles
+	# hold the same heights on the edge they share is bake_natural_land.py --check's to prove
 	var se_set := {}
 	for t_v: Variant in (se["tiles"] as Array):
 		se_set[Vector2i(int(t_v[0]), int(t_v[1]))] = true
@@ -99,6 +100,7 @@ func _audit(region: RefCounted, bs: Node) -> void:
 	var worst_at := {"gx": "", "new": ""}
 	var n_seam := {"gx": 0, "new": 0}
 	var neg_gap := 0.0
+	var neg_caught := 0
 	for t: Vector2i in se_set.keys():
 		for nb: Vector2i in [Vector2i(-1, 0), Vector2i(1, 0), Vector2i(0, -1), Vector2i(0, 1)]:
 			var o := t + nb
@@ -121,8 +123,9 @@ func _audit(region: RefCounted, bs: Node) -> void:
 				var a2 := _h_sphere(region, sx - d.x * 24.0, sz - d.y * 24.0)
 				var b2 := _h_sphere(region, sx + d.x * 24.0, sz + d.y * 24.0)
 				var beside := maxf(absf(a - a2), absf(b2 - b))
-				var step := absf(b - a) - beside - 1.0 - (0.25 * beside if kind == "new" else 0.0)
+				var step := absf(b - a) - beside - 1.0 - 0.25 * beside
 				n_seam[kind] += 1
+				neg_caught += int(step + 6.0 > 0.0)
 				if step > float(worst[kind]):
 					worst[kind] = step
 					worst_at[kind] = "%s|%s at %.0f,%.0f: %.1f vs %.1f, beside %.1f" % [str(t), str(o), sx, sz, a, b, beside]
@@ -132,6 +135,8 @@ func _audit(region: RefCounted, bs: Node) -> void:
 	ok("the ground is one ground across the seams between the expansion's own tiles", int(n_seam["new"]) > 0 and float(worst["new"]) <= 0.0,
 		"%d samples, worst excess %.2f m (%s)" % [n_seam["new"], worst["new"], worst_at["new"]])
 	ok("  negative: points 2 km apart across the seams do differ", neg_gap > 5.0, "%.0f m" % neg_gap)
+	var n_all := int(n_seam["gx"]) + int(n_seam["new"])
+	ok("  negative: with one side of every seam 6 m further off, 19 of 20 are caught", neg_caught >= int(0.95 * n_all), "%d of %d" % [neg_caught, n_all])
 
 	# 3. the Bowl is a basin under its walls
 	var pins: Dictionary = se.get("pins", {})

@@ -699,6 +699,8 @@ func _ground_strata() -> void:
 	m.set_shader_parameter("opal_box", Vector4(bx.x - off.x, bx.y - off.y, x1 - off.x, z1 - off.y))
 	m.set_shader_parameter("opal_band", XaOpal.band)
 	m.set_shader_parameter("opal_on", 1.0)
+	if OS.get_cmdline_user_args().has("--no-opal-far"):      # (the seams as they were to 2026-12-24: from kilometres off, ruled rows of dots)
+		m.set_shader_parameter("opal_far", 0.0)
 	notes.append("the valley's cliffs: the ground's strata on, box %s" % str(Vector4(bx.x - off.x, bx.y - off.y, x1 - off.x, z1 - off.y)))
 
 

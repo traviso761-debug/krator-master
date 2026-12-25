@@ -729,15 +729,19 @@ def merge():
     allt = idx['tile']['list']
     idx['tile']['i'] = [min(t[0] for t in allt), max(t[0] for t in allt)]
     idx['tile']['j'] = [min(t[1] for t in allt), max(t[1] for t in allt)]
-    idx['lakes'] += se['lakes']
-    idx['rivers'] += se['rivers']
+    # (on a tile another expansion has taken over lies that one's water: the High Rift has one of these)
+    taken = {tuple(t) for t in se['tiles']} - {tuple(t) for t in added}
+    lakes = [L_ for L_ in se['lakes'] if (int(math.floor(L_['x'] / TILE)), int(math.floor(L_['z'] / TILE))) not in taken]
+    rivers = [r for r in se['rivers'] if tuple(int(v) for v in str(r['id']).split('.')[2:4]) not in taken]
+    idx['lakes'] += lakes
+    idx['rivers'] += rivers
     idx['streams_lines'] += [{'id': r['id'], 'name': r['name'], 'w': r['w'], 'km2': 1000.0, 'river': True, 'pts': r['pts']}
-                             for r in se['rivers']]
+                             for r in rivers]
     idx['se_expansion'] = {'from': se['from'], 'plan': se['plan'], 'tiles': added, 'regions': se['regions'],
                            'pins': se['pins'], 'water_rule': se['water_rule']}
     _write(os.path.join(GX, 'index.json'), json.dumps(idx, ensure_ascii=False).encode('utf-8'))
     print('merged into godot/data/xanadu-drawn: %d tiles added (%d in all), %d lake rows, %d river runs' % (
-        len(added), len(allt), len(se['lakes']), len(se['rivers'])), flush=True)
+        len(added), len(allt), len(lakes), len(rivers)), flush=True)
     return 0
 
 
@@ -860,4 +864,5 @@ def main(argv):
 
 
 if __name__ == '__main__':
-    sys.exit(main(sys.argv[1:]))
+    import bake_natural_land            # noqa: E402  (the step after the four bakes: off while this one runs, and on again)
+    sys.exit(bake_natural_land.around(main, sys.argv[1:], (sys.modules[__name__], 'GX')))

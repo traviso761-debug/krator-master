@@ -60,6 +60,13 @@ vec4 bs_t(int col, int row) { return texelFetch(bs_rules, ivec2(col, row), 0); }
 
 // a field finer than the pixels (pxm metres each) is its mean, .5: otherwise it glitters
 float bs_vn(vec2 p, float per_px) { return per_px > 0.7 ? 0.5 : mix(vn(p), 0.5, smoothstep(0.30, 0.70, per_px)); }
+// a noise of two sizes, for what a whole wall is stained with: its small cells until a pixel is `turn` of one, down to its mean there, and then up out
+// of it with cells `big` times the size. (From a kilometre off the small ones alone were a speckle, and with none the wall was one flat paint)
+float bs_vn2(vec2 p, float per_px, float turn, vec2 big) {
+	bool large = per_px > turn;
+	float k = large ? smoothstep(turn, 1.7 * turn, per_px) * (1.0 - smoothstep(0.30, 0.70, per_px / big.x)) : 1.0 - smoothstep(0.55 * turn, turn, per_px);
+	return mix(0.5, vn(large ? p / big + vec2(3.1, 7.7) : p), k);
+}
 // the same in x, to the bit, and in yz how it rises along p. (A slope told from one pixel to the next is no slope on a hillside running away
 // from the eye: the two steps lie almost along each other there, and it stood on its head from one row of pixels to the next, a comb)
 vec3 bs_vng(vec2 p, float per_px) {
@@ -145,8 +152,12 @@ vec4 bs_bed(int row, vec3 ps, vec3 nrm, float pxm, float pxy, out vec3 face, out
 		face.y = (0.70 * (1.0 - smoothstep(0.10, 0.60, hard)) + 1.50 * max(-over, 0.0) * top - 0.80 * max(over, 0.0) * top - (j0 ? 0.0 : 0.40 * hard * (1.0 - smoothstep(0.0, 0.22, bf)))) * near;
 		shade *= 1.0 - 0.72 * min(max(over, 0.0), 1.0) * top * near;
 		float bg = fract(ph / 5.0);
-		face.y += (0.50 * smoothstep(0.66, 1.0, bg) - 0.40 + 0.40 * smoothstep(0.0, 0.30, bg)) * (1.0 - smoothstep(0.15, 0.50, pxy / (5.0 * m)));
-		shelf = 1.50 * max(-over, 0.0) * top * shelf + 0.50 * smoothstep(0.66, 1.0, bg) * (1.0 - smoothstep(0.04, 0.14, pxy / (5.0 * m)));
+		// (each comes and goes along its wall: every one of them drawn from end to end, with the snow on it, a cliff was a striped awning. And its
+		// lip is a step: three pixels a bench it was a hatching of lit and dark ones)
+		float ledge = 1.25 * smoothstep(0.26, 0.66, vn(vec2(as / (18.0 * m) + 5.0, floor(ph / 5.0) * 0.73)));
+		face.y += (0.50 * smoothstep(0.66, 1.0, bg) - 0.40 + 0.40 * smoothstep(0.0, 0.30, bg)) * ledge * (1.0 - smoothstep(0.08, 0.26, pxy / (5.0 * m)));
+		// (the snow on it goes by the time it is some lines of pixels: ruled across a rib of coloured beds they cut it into tiles)
+		shelf = 1.50 * max(-over, 0.0) * top * shelf + 0.50 * ledge * smoothstep(0.66, 1.0, bg) * (1.0 - smoothstep(0.02, 0.07, pxy / (5.0 * m)));
 		float ji = floor(jx);
 		float r = hsh(vec2(ji, bi)) - 0.5;
 		float fd = smoothstep(0.25, 0.75, hard) * (1.0 - smoothstep(0.20, 0.70, pxm / wd));
@@ -168,8 +179,9 @@ vec4 bs_bed(int row, vec3 ps, vec3 nrm, float pxm, float pxy, out vec3 face, out
 			// jointed: steep sheets and dikes, each face of them stained its whole height
 			float a = 0.77 * ps.x + 0.64 * ps.z + 0.16 * ps.y;
 			float c = 0.77 * ps.z - 0.64 * ps.x - 0.11 * ps.y;
-			f = 0.42 * bs_vn(vec2(a / (0.90 * m), ps.y / (5.0 * m) + 5.3), pxm / (0.90 * m)) + 0.36 * bs_vn(vec2(c / (0.40 * m), ps.y / (2.8 * m) + 2.7), pxm / (0.40 * m))
-				+ 0.22 * bs_vn(vec2((a + c) / (0.12 * m) + 7.7, ps.y / (0.9 * m)), pxm / (0.12 * m));
+			f = 0.42 * bs_vn2(vec2(a / (0.90 * m), ps.y / (5.0 * m) + 5.3), pxm / (0.90 * m), 0.24, vec2(4.6, 5.2))
+				+ 0.36 * bs_vn2(vec2(c / (0.40 * m), ps.y / (2.8 * m) + 2.7), pxm / (0.40 * m), 0.24, vec2(4.2, 6.0))
+				+ 0.22 * bs_vn2(vec2((a + c) / (0.12 * m) + 7.7, ps.y / (0.9 * m)), pxm / (0.12 * m), 0.60, vec2(17.0, 14.0));
 		}
 		// steep joints in uneven sheets, some joined, that wander and die out; here and there a slab has broken off and left a ledge
 		float own = rk.w < -0.5 ? 0.55 : 1.0;
@@ -195,13 +207,16 @@ vec4 bs_bed(int row, vec3 ps, vec3 nrm, float pxm, float pxy, out vec3 face, out
 		float kf = jy - ki;
 		float r = hsh(vec2(si, ki)) - 0.5;
 		float rs = hsh(vec2(si, 77.0)) - 0.5;
-		float fd = own * (1.0 - smoothstep(0.20, 0.70, pxm / wd));
+		// (each slab leans its own way and takes the light so: a cliff's grain from its foot, and from a kilometre off a mosaic of tiles. There the
+		// wall's own ribs carry it, and the slabs only a third)
+		float fd = own * (1.0 - smoothstep(0.20, 0.70, pxm / wd)) * mix(1.0, 0.34, smoothstep(0.03, 0.13, pxm / wd));
 		float fe = own * (1.0 - smoothstep(0.05, 0.20, pxm / wd));      // (a slab's worn edge is a tenth of it: thinner than a pixel it was drawn in dots)
 		float fl = own * (1.0 - smoothstep(0.06, 0.22, pxy / m));
 		float edge = 1.0 - smoothstep(0.0, 0.30, g0 ? 1.0 : jf) + (g1 ? 0.0 : smoothstep(0.70, 1.0, jf));      // each slab is worn round toward its joints
 		float cut = hsh(vec2(si + 9.0, ki)) < 0.45 ? smoothstep(1.0 - 0.45 * m / tall, 1.0, kf) : 0.0;          // a ledge at its top, or none
 		float cut0 = hsh(vec2(si + 9.0, ki - 1.0)) < 0.45 ? 1.0 - smoothstep(0.0, 0.22 * m / tall, kf) : 0.0;     // the shade over the ledge below
-		lean = (0.42 * rs + 0.26 * r) * fd + (jf - 0.5) * edge * 0.75 * fe + wob * 0.62 * (1.0 - far);
+		// (from a kilometre off the uneven face is the land's own, not this one's: it was a knitted cloth)
+		lean = (0.42 * rs + 0.26 * r) * fd + (jf - 0.5) * edge * 0.75 * fe + wob * 0.62 * (1.0 - far) * mix(1.0, 0.22, smoothstep(0.045, 0.15, pxm / m));
 		face.y = (0.75 * cut - 0.30 * cut0) * fl + 0.24 * r * fd;
 		shelf *= 0.75 * cut * own;
 		float crack = max((g0 && jf < 0.5) || (g1 && jf >= 0.5) ? 0.0 : gone * bs_crack(min(jf, 1.0 - jf) * wd, (0.02 + 0.05 * gone) * m, pxm),
@@ -233,7 +248,13 @@ vec4 bs_bed(int row, vec3 ps, vec3 nrm, float pxm, float pxy, out vec3 face, out
 	}
 	// (one rock's own tones differ less than two rocks' do: a jointed one keeps two thirds of the difference)
 	bool jointed = rk.w <= 0.5 && rk.w > -0.5;
-	c = mix(c, mix(bs_t(40, row).rgb, bs_t(27, row).rgb, cap), max(far, jointed ? 0.33 : 0.0));
+	vec3 mean = mix(bs_t(40, row).rgb, bs_t(27, row).rgb, cap);
+	c = mix(c, mean, max(far, jointed ? 0.33 : 0.0));
+	if (jointed) {
+		// (its stains stand upright on a wall; on a slope they cross the fall of the land, and from a kilometre off they were blots, a leopard's
+		// coat: there they keep their hue and nearly lose their dark, and the slope's own gullies draw it)
+		c *= mix(1.0, dot(mean, BS_LUM) / max(dot(c, BS_LUM), 0.001), 0.80 * smoothstep(0.045, 0.15, pxm / m) * smoothstep(0.22, 0.46, nrm.y));
+	}
 	return vec4(c * shade * streaks, (jointed ? dike > 0.5 : at == int(upto.w + 0.5)) && far < 0.5 ? 1.0 : 0.0);
 }
 
@@ -435,8 +456,12 @@ float bs_patches(int row, vec2 qw, float pxm, float fray) {
 		vec2 wn = vec2(cos(a), sin(a));
 		qw = vec2(dot(qw, wn) / abs(p3.w), dot(qw, vec2(-wn.y, wn.x)));
 	}
-	float pn = 0.50 * vn(qw * p3.z + vec2(13.0, 29.0)) + 0.30 * bs_vn(qw * p3.z * 2.9 + vec2(41.0, 3.0), pxm * p3.z * 2.9)
-		+ 0.20 * bs_vn(qw * p3.z * 8.3 + vec2(7.0, 61.0), pxm * p3.z * 8.3);
+	// (its three sizes stand turned against each other, each bent by the next finer one: all three squared to one grid, a plain seen from
+	// kilometres off was laid with slabs, straight sides and flat ends)
+	vec2 at = qw * p3.z;
+	float p8 = bs_vn(mat2(vec2(8.148, 1.584), vec2(-1.584, 8.148)) * at + vec2(7.0, 61.0), pxm * p3.z * 8.3) - 0.5;
+	float p2 = bs_vn(mat2(vec2(2.689, -1.086), vec2(1.086, 2.689)) * at + vec2(41.0, 3.0) + p8 * vec2(0.56, -0.42), pxm * p3.z * 2.9) - 0.5;
+	float pn = 0.5 * vn(mat2(vec2(0.799, 0.602), vec2(-0.602, 0.799)) * at + vec2(13.0, 29.0) + p2 * vec2(0.56, -0.42)) + 0.25 + 0.30 * p2 + 0.20 * p8;
 	float soft = 0.08 * smoothstep(0.2, 0.9, pxm * p3.z * 8.3);      // (the finest noise under a pixel is a softer edge, not a cleaner one)
 	float pa = smoothstep(p3.x - soft, p3.y + soft, pn + fray * 0.20);
 	float pf = smoothstep(0.25, 0.80, pxm * p3.z);
@@ -496,9 +521,12 @@ vec2 bs_snow(vec3 ps, vec3 nrm, float up, float lay, float far, float line, floa
 	// And a noise cut at a level breaks into dots, rows of them on ground flat to the eye, once it is but a few pixels long: each goes long before)
 	slow *= 1.0 - smoothstep(2.0, 7.0, lay);
 	vec2 sway = slow * vec2(0.9, -0.7);
-	float sn = (vn(mat2(vec2(0.003429, -0.002060), vec2(0.002060, 0.003429)) * ps.xz + vec2(3.0, 9.0))
-		+ 0.5 * bs_vn(mat2(vec2(0.008626, 0.016929), vec2(-0.016929, 0.008626)) * ps.xz + vec2(13.0, 5.0) + sway, lay * 0.057) - 0.75) * soft * 1.8;
-	float patchy = bs_vn(mat2(vec2(0.003197, -0.003864), vec2(0.001424, 0.008679)) * ps.xz + vec2(29.0, 3.0) + 0.5 * sway, lay * 0.008) * 0.65
+	float broad = vn(mat2(vec2(0.003429, -0.002060), vec2(0.002060, 0.003429)) * ps.xz + vec2(3.0, 9.0));
+	float sn = (broad + 0.5 * bs_vn(mat2(vec2(0.008626, 0.016929), vec2(-0.016929, 0.008626)) * ps.xz + vec2(13.0, 5.0) + sway, lay * 0.057) - 0.75) * soft * 1.8;
+	// (and the drifts bend with the broad one and are made of two, turned against each other: from kilometres off nothing else is left of the
+	// noises, and a drift of one was a slab with square ends)
+	vec2 at = mat2(vec2(0.003197, -0.003864), vec2(0.001424, 0.008679)) * ps.xz + vec2(29.0, 3.0) + 0.5 * sway + (broad - 0.5) * vec2(1.6, 1.2);
+	float patchy = (bs_vn(at, lay * 0.008) + bs_vn(mat2(vec2(1.0008, 0.7819), vec2(-0.7819, 1.0008)) * at + vec2(7.3, 2.9), lay * 0.0102)) * 0.46 - 0.135
 		+ bs_vn(mat2(vec2(0.009456, -0.020932), vec2(0.007388, 0.026792)) * ps.xz + vec2(5.0, 31.0) + sway, lay * 0.10) * 0.35;
 	// its edge breaks up from sixteen metres down to one, it stays longest between the swells and in the rills' floors, more of it lies on the
 	// side the sun leaves in the shade (the sun stands north, -z), and far off or flat to the eye, where the drifts themselves are a few
@@ -562,9 +590,11 @@ BsGround bs_ground(vec3 pw, vec3 ps, vec3 dx, vec3 dy, vec3 nrm, float up, float
 	vec3 v16 = bs_vng(m16 * q + vec2(3.0, 71.0) + n6 * vec2(0.65, -0.5), pxm * 0.062);
 	float n16 = v16.x - 0.5;
 	vec2 r16 = v16.yz * m16 + dot(v16.yz, vec2(0.65, -0.5)) * r6;
-	vec3 v40 = bs_vng(q * 0.024 + vec2(31.0, 7.0) + n16 * vec2(0.5, -0.4), pxm * 0.024);
+	// (and the broad one bends it, which no distance takes away: from a kilometre off, the finer ones gone, its drifts were boxes with square corners)
+	mat2 m40 = mat2(vec2(0.0216, 0.0105), vec2(-0.0105, 0.0216));
+	vec3 v40 = bs_vng(m40 * q + vec2(31.0, 7.0) + n16 * vec2(0.5, -0.4) + (macro - 0.5) * vec2(1.1, 1.3), pxm * 0.024);
 	float n40 = v40.x - 0.5;
-	vec2 r40 = v40.yz * 0.024 + dot(v40.yz, vec2(0.5, -0.4)) * r16;
+	vec2 r40 = v40.yz * m40 + dot(v40.yz, vec2(0.5, -0.4)) * r16 + dot(v40.yz, vec2(1.1, 1.3)) * broad.yz;
 	// SWELLS: the land's own posts are smooth from one to the next, and a plain drawn off them alone is a table top. It has low rises here, a
 	// foot or a yard high, where its drifts lie (the same noises), and between them hollows. Only how they lean is drawn: a low sun shows it
 	vec2 rise = 1.9 * r40 + 0.75 * r16 + 0.22 * r6 + 4.0 * (1.0 - smoothstep(16.0, 48.0, pxm)) * broad.yz;
@@ -606,10 +636,13 @@ BsGround bs_ground(vec3 pw, vec3 ps, vec3 dx, vec3 dy, vec3 nrm, float up, float
 		kb = bs_short(smoothstep(-q1.x, q1.x, line), unpackHalf2x16(tear).y);
 		kr = kb;
 		if (up < 0.90) {
-			// (level benches 50, 13 and 4 m tall: from afar thinner than a pixel, and then none, or the contact is a row of dashes)
-			float br = (0.50 * bs_vn(vec2((ps.x - ps.z) * 0.0021, ps.y * 0.020) + vec2(6.7, 3.1), pxm * 0.020)
-				+ 0.33 * bs_vn(vec2((ps.x + ps.z) * 0.0046, ps.y * 0.075) + vec2(2.3, 0.7), pxm * 0.075)
-				+ 0.17 * bs_vn(vec2((ps.x - ps.z) * 0.013, ps.y * 0.24) + vec2(8.1, 4.9), pxm * 0.24) - 0.5) * 3.8;
+			// (between two bedded rocks in level benches 50, 13 and 4 m tall: from afar thinner than a pixel, and then none, or the contact is a row of
+			// dashes. Each runs on for thirty times its height and thins out to nothing, one rock's beds let into the other's; ten times, and they were
+			// torn patches of old paint. Where either is not laid in beds, in steep tongues of the one up into the other: benches were panels there)
+			vec3 lie = min(bs_t(32, ra).w, bs_t(32, rb).w) > 0.5 ? vec3(0.00068, 0.020, 1.0) : vec3(0.0061, 0.0017, 1.35);
+			float br = (0.50 * bs_vn(vec2((ps.x - ps.z) * lie.x, ps.y * lie.y) + vec2(6.7, 3.1), pxm * max(lie.x, lie.y))
+				+ 0.33 * bs_vn(vec2((ps.x + ps.z) * 3.1 * lie.z * lie.x, ps.y * 3.75 * lie.y) + vec2(2.3, 0.7), pxm * 3.75 * max(lie.x, lie.y))
+				+ 0.17 * bs_vn(vec2((ps.x - ps.z) * 9.0 * lie.z * lie.x, ps.y * 12.0 * lie.y) + vec2(8.1, 4.9), pxm * 12.0 * max(lie.x, lie.y)) - 0.5) * 3.8;
 			kr = smoothstep(-0.25 * q1.x, 0.25 * q1.x, d + q0.z * clamp(br, -1.0, 1.0));
 		}
 	}

@@ -219,7 +219,7 @@ def runout(H, slope, D, a, S, src, run, steep):
     j, i = np.indices(H.shape, np.float32)
     back = [np.clip(j - dz, 0, H.shape[0] - 1), np.clip(i - dx, 0, H.shape[1] - 1)]
     rise = H - ndimage.map_coordinates(H, back, order=1)
-    cost = CELL * (1.0 + 6.0 * smooth(0.0, 0.05, rise / CELL)) * np.clip(1.0 - 1.1 * D, 0.45, 2.4) + 4000.0 * (slope > steep)
+    cost = CELL * (1.0 + 6.0 * smooth(0.0, 0.05, rise / CELL)) * np.clip(1.0 - 1.5 * D, 0.35, 2.8) + 4000.0 * (slope > steep)
     T = np.where(a, src, 0.0)
     for _ in range(int(np.ceil(1.3 * run / CELL))):
         T = np.where(a, src, np.maximum(T, ndimage.map_coordinates(T, back, order=1) - cost))

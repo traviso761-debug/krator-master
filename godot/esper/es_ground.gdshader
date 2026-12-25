@@ -105,6 +105,7 @@ uniform sampler2D west_lava : filter_linear, repeat_disable;
 uniform vec4 west_lava_box = vec4(0.0, 0.0, 1.0, 1.0);
 uniform vec4 west_vent = vec4(1.0e9, 1.0e9, 1.0, 2.0);   // the open vent: x, z (scene, un-rebased), its cinders to .z, no ice inside .w
 uniform float opal_scale = 3.0;   // the bedding's scale against the station's (the drawn world's walls are ~3x its)
+uniform float opal_far = 1.0;     // the seams lie uneven and go to their mean under a pixel (--no-opal-far, 0: even, and as hard at any distance)
 // the desert's variety (Esper's pavement, drifts and rust patches: 1); a site whose ground is not a desert turns it down
 uniform float desert_variety = 1.0;
 // ... and by the climate (the Greater Xanadu SE expansion, 2026-12-21): where the baked rain (v_clim.x, rain / 4080 mm) is under
@@ -141,6 +142,7 @@ uniform vec3 sun_w = vec3(0.0, 1.0, 0.0);   // the way to the sun, world space (
 uniform float tree_line = 99999.0;                // metres above sea level (the site's climate by the lapse rate: xanadu_open.gd)
 uniform float tree_line_soft = 160.0;            // the krummholz band under it
 uniform vec2 forest_fade = vec2(900.0, 1700.0);  // the eye distance it comes in over (the lattice's trees thin out to 1.5 km)
+uniform float woods_turn = 1.0;     // 0: the far woods' noises all squared to the map, as they were to 2026-12-24 (--no-woods-turn)
 // THE NEAR BUILD (the perf gate, 2026-12-17; krator/xa_region_ground.gd NEAR_LITE): a chunk wholly nearer the eye than
 // forest_fade.x draws a build of this shader with this true, the far forest compiled out. There its share is 0 to the pixel
 // (smoothstep of a distance under forest_fade.x), so nothing drawn changes; the compiler no longer sizes the shader for that
@@ -329,7 +331,8 @@ float vn(vec2 p) {
 
 #ifdef BIOME_SOILS
 // THE BIOMES' SOILS: krator/biome_soils.gd draws the ground with a build of this file that defines BIOME_SOILS. Without it every
-// #else below is the ground as it was, to the letter (tests/xanadu_terrain_rules_test.gd)
+// #else below is the ground as it was, to the letter (tests/xanadu_terrain_rules_test.gd); two marks of a grid are cured with and without it,
+// Opal's seams (opal_far) and the far woods (woods_turn)
 #include "res://shaders/lib/biome_soils.gdshaderinc"
 
 #endif
@@ -642,8 +645,11 @@ vec2 forest_tilt = vec2(0.0);
 				float dip_y = ps.y + 0.014 * (0.56 * ps.x - 0.82 * ps.z)
 					+ (vn(ps.xz * 0.0075 + vec2(7.9, 1.3)) - 0.5) * 14.0
 					+ (vn(ps.xz * 0.034 + vec2(3.3, 8.3)) - 0.5) * 2.8;
+				// (what is thinner than a pixel at this distance fades into its mean: from 4 km on the lenses stood on the walls in ruled rows of dots)
+				float ed_o = length(v_w - INV_VIEW_MATRIX[3].xyz);
+				float px_o = opal_far * 2.0 * ed_o / (abs(PROJECTION_MATRIX[1][1]) * VIEWPORT_SIZE.y * opal_scale);
 				float b_idx = fract(dip_y * 0.046 + vn(vec2(dip_y * 0.085, 4.3)) * 0.38);
-				float fine_lam = 0.84 + 0.32 * vn(vec2(dip_y * 0.74, 8.1));
+				float fine_lam = 0.84 + 0.32 * mix(vn(vec2(dip_y * 0.74, 8.1)), 0.5, smoothstep(0.24, 0.64, px_o));
 				vec3 c_ignim = mix(vec3(0.45, 0.35, 0.24), vec3(0.48, 0.19, 0.095), fire);
 				vec3 c_tuff = mix(vec3(0.63, 0.56, 0.45), vec3(0.62, 0.43, 0.23), fire);
 				vec3 c_ochre = mix(vec3(0.44, 0.24, 0.11), vec3(0.54, 0.27, 0.13), fire);
@@ -656,21 +662,23 @@ vec2 forest_tilt = vec2(0.0);
 				sc_o = mix(sc_o, c_potch, smoothstep(0.55, 0.63, b_idx));
 				sc_o = mix(sc_o, c_iron, smoothstep(0.66, 0.78, b_idx));
 				sc_o = mix(sc_o, c_ignim, smoothstep(0.82, 0.96, b_idx));
+				sc_o = mix(sc_o, mix(vec3(0.400, 0.327, 0.264), vec3(0.434, 0.263, 0.168), fire), smoothstep(1.0, 2.8, px_o));
 				float lies_phase = dip_y * 0.52 + vn(ps.xz * 0.055 + dip_y * 0.04) * 3.4;
 				float lies_ring = smoothstep(0.58, 0.92, sin(lies_phase * 3.14159) * 0.5 + 0.5) * smoothstep(0.32, 0.72, steep)
-					* (1.0 - smoothstep(400.0, 1400.0, length(v_w - INV_VIEW_MATRIX[3].xyz)));
+					* (1.0 - smoothstep(400.0, 1400.0, ed_o));
 				sc_o = mix(sc_o * fine_lam, c_iron * 0.85, lies_ring * 0.38);
 				// the texture's grain kept (its luminance about the library's mid grey)
 				float gl = clamp(rgrain, 0.6, 1.4);
 				vec3 oc = sc_o * gl;
 				// the lenses: two scales of paleo-water-table horizons, each a seam in a dark selvage; their play of colour by
 				// the view and a broad and a pin field
-				float ed_o = length(v_w - INV_VIEW_MATRIX[3].xyz);
-				float h1 = floor(dip_y * 0.062 + 0.25);
-				float cy1 = abs(fract(dip_y * 0.062 + 0.25) - 0.5) * 2.0;
-				float l1 = smoothstep(0.28, 0.68, vn(ps.xz * 0.015 + vec2(h1 * 4.1, h1 * 1.7)));
-				float s1 = (1.0 - smoothstep(0.035 * l1, 0.135 * l1 + 0.012, cy1)) * step(0.04, l1);
-				float r1 = (1.0 - smoothstep(0.11 * l1, 0.26 * l1 + 0.02, cy1)) * step(0.04, l1);
+				// (the horizons lie uneven, a quarter of them bare: evenly spaced they ruled a wall)
+				float hy = dip_y * 0.062 + 0.25 + 0.55 * opal_far * vn(vec2(dip_y * 0.047, 13.0));
+				float h1 = floor(hy);
+				float cy1 = abs(fract(hy) - 0.5) * 2.0;
+				float l1 = smoothstep(0.28, 0.68, vn(ps.xz * 0.015 + vec2(h1 * 4.1, h1 * 1.7))) * step(0.25 * opal_far, hsh(vec2(h1, 53.0)));
+				float s1 = mix(1.0 - smoothstep(0.035 * l1, 0.135 * l1 + 0.012, cy1), 0.085 * l1, smoothstep(0.5, 1.4, px_o)) * step(0.04, l1);
+				float r1 = mix(1.0 - smoothstep(0.11 * l1, 0.26 * l1 + 0.02, cy1), 0.185 * l1, smoothstep(1.0, 2.9, px_o)) * step(0.04, l1);
 				float h2 = floor(dip_y * 0.175 + 0.61);
 				float cy2 = abs(fract(dip_y * 0.175 + 0.61) - 0.5) * 2.0;
 				float l2 = smoothstep(0.40, 0.76, vn(ps.xz * 0.038 + vec2(h2 * 2.9, -h2 * 3.3)));
@@ -683,8 +691,8 @@ vec2 forest_tilt = vec2(0.0);
 				if (opw > 0.005) {
 					vec3 ve = normalize(INV_VIEW_MATRIX[3].xyz - v_w);
 					float fres = 1.0 - clamp(dot(normalize(v_n), ve), 0.0, 1.0);
-					float db = vn(ps.xz * 0.28 + vec2(ps.y * 0.35, 2.7));
-					float dp = vn(ps.xz * 1.45 + vec2(-ps.y * 1.15, 6.3));
+					float db = mix(vn(ps.xz * 0.28 + vec2(ps.y * 0.35, 2.7)), 0.5, smoothstep(0.8, 2.4, px_o));
+					float dp = mix(vn(ps.xz * 1.45 + vec2(-ps.y * 1.15, 6.3)), 0.5, smoothstep(0.15, 0.5, px_o));
 					float cyc = fract(fres * 1.65 + db * 1.45 + dp * 0.72 + dip_y * 0.09);
 					vec3 oa = mix(vec3(0.03, 0.80, 0.96), vec3(0.04, 0.84, 0.74), fire);
 					vec3 ob = mix(vec3(0.03, 0.26, 0.94), vec3(0.98, 0.34, 0.06), fire);
@@ -874,7 +882,14 @@ vec2 forest_tilt = vec2(0.0);
 					// scattered groves, not none (2026-12-08, the owner: Abora read untextured): at .22 the woods' threshold drew nothing
 					dens *= mix(0.5, 1.0, smoothstep(forest_thin.z * 0.8, forest_thin.z * 1.2, length(q - forest_thin.xy)));
 				}
-				float gv = vn(q * 0.0031 + vec2(19.0, 3.0)) * 0.5 + vn(q * 0.0123 + vec2(7.0, 41.0)) * 0.32 + vn(q * 0.047 + vec2(2.0, 17.0)) * 0.18;
+				// (its three sizes lie turned against each other: all squared to the map, the woods of a whole country stood in columns and rows.
+				// And a size thinner than a pixel is its mean: where a slope runs away from the eye their edge was rows of dots)
+				float px_q = length(fwidth(q));
+				mat2 w1 = woods_turn > 0.5 ? mat2(vec2(0.0026572, 0.0015966), vec2(-0.0015966, 0.0026572)) : mat2(0.0031);
+				mat2 w2 = woods_turn > 0.5 ? mat2(vec2(0.0112366, -0.0050029), vec2(0.0050029, 0.0112366)) : mat2(0.0123);
+				mat2 w3 = woods_turn > 0.5 ? mat2(vec2(0.0459729, 0.0097719), vec2(-0.0097719, 0.0459729)) : mat2(0.047);
+				float gv = vn(w1 * q + vec2(19.0, 3.0)) * 0.5 + mix(vn(w2 * q + vec2(7.0, 41.0)), 0.5, woods_turn * smoothstep(0.30, 0.70, px_q * 0.0123)) * 0.32
+					+ mix(vn(w3 * q + vec2(2.0, 17.0)), 0.5, woods_turn * smoothstep(0.30, 0.70, px_q * 0.047)) * 0.18;
 				// a soft, ragged woods edge (a hard one drew camouflage blobs on the 2026-12-07 shots)
 				float fm = smoothstep(1.0 - dens - 0.17, 1.0 - dens + 0.13, gv);
 				fm *= below * (1.0 - rocky) * (1.0 - steep * 0.55) * (1.0 - smoothstep(0.25, 0.6, clamp(v_c.r, 0.0, 1.0)));
@@ -883,7 +898,7 @@ vec2 forest_tilt = vec2(0.0);
 				if (fm > 0.001) {
 					// the crowns: a 9 m and a 3 m field, lit tops and dark gaps, faded to their mean where a pixel spans a crown
 					vec2 cq = q * 0.11;
-					float aa = 1.0 - smoothstep(0.35, 1.2, length(fwidth(cq)));
+					float aa = 1.0 - smoothstep(0.35, 1.2, px_q * 0.11);
 					float cr = 0.5;   // (under a pixel, aa 0: the crowns' mean, their fields not worked out)
 					if (aa > 0.0) {
 						cr = smoothstep(0.22, 0.78, vn(cq) * 0.65 + vn(q * 0.37 + vec2(3.0, 9.0)) * 0.35);
@@ -892,7 +907,7 @@ vec2 forest_tilt = vec2(0.0);
 					// the stands: deep blue-green, mid green, olive, and the dark conifers near the line. Matched to the drawn native crowns
 					// (the owner, 2026-12-07: the far green read lighter than the trees; their crowns render about sRGB 48,57,61 in shade, a
 					// blue cast): about half the earlier albedo, the blue raised toward the green
-					float st = vn(q * 0.0058 + vec2(29.0, 11.0));
+					float st = vn(w1 * q * 1.870968 + vec2(29.0, 11.0));
 					vec3 fc = mix(vec3(0.011, 0.024, 0.024), vec3(0.020, 0.040, 0.032), smoothstep(0.2, 0.6, st));
 					fc = mix(fc, vec3(0.036, 0.046, 0.024), smoothstep(0.62, 0.9, st) * 0.8);
 					fc = mix(fc, vec3(0.009, 0.020, 0.022), krumm * 0.85);
@@ -906,7 +921,9 @@ vec2 forest_tilt = vec2(0.0);
 						fc = mix(fc, fr, rift_f * 0.85);
 						bloom = mix(bloom, hsh(bc + vec2(5.0, 917.0)) < 0.5 ? vec3(0.17, 0.060, 0.15) : vec3(0.15, 0.022, 0.040), step(0.5, rift_f));
 					}
-					fc = mix(fc, bloom, step(0.965, bl) * (1.0 - krumm) * mix(0.25, 0.6, aa));
+					// (a crown in flower is a whole crown of the canopy's, below: a cell of the map, it was a pink tile lying square to the north)
+					float crown = -1.0;
+					fc = mix(fc, bloom, woods_turn > 0.5 ? 0.0 : step(0.965, bl) * (1.0 - krumm) * mix(0.25, 0.6, aa));
 					// THE CANOPY (the owner, 2026-12-08: the far woods read as a flat wash, not as forest). Crowns as cells (11 m, each a dome
 					// of its own size with a dark gap round it) and groves (42 m: the clumps and the shaded gaps between them that still read
 					// where a crown is under a pixel). Each darkens its gaps and tilts the normal outward on its flanks, so the sun lights one
@@ -918,19 +935,27 @@ vec2 forest_tilt = vec2(0.0);
 						float csz = lay == 0 ? 11.0 : (lay == 1 ? 42.0 : 150.0);   // 150 m: the stands, the one that still reads at 10 to 30 km
 						vec2 cg = q / csz + vec2(17.3, 5.1) * float(lay);
 						vec2 ci = floor(cg);
-						float caa = 1.0 - smoothstep(0.22, 0.85, length(fwidth(cg)));
+						float caa = 1.0 - smoothstep(0.22, 0.85, px_q / csz);
 						float shade_lo = lay == 0 ? 0.34 : (lay == 1 ? 0.58 : 0.70);
 						if (caa <= 0.0 || cells_on < 0.5) {
 							can_sh *= mix(shade_lo, 1.0, 0.44);   // under a pixel (or no baked cells): the cell's mean, no lookup
 							continue;
 						}
 						vec4 cl = cell_at(cg, 3.0);   // the baked canopy cells (its three scales read the one layer)
+						crown = lay == 0 ? fract(cl.w + hsh(floor(cg / 128.0) + vec2(23.0, 61.0))) : crown;      // (the baked cells come round again every 1,400 m, in other colours)
 						float cd = cl.z;
 						vec2 cv = cl.xy;
 						float dome = clamp(1.0 - cd * cd, 0.0, 1.0);
 						float sh = mix(shade_lo, 1.0, sqrt(dome));
 						can_sh *= mix(mix(shade_lo, 1.0, 0.44), sh, caa);   // faded to the cell's area mean (a gap a third of it)
 						can_t += cv * (lay == 0 ? 0.85 : (lay == 1 ? 0.40 : 0.28)) * caa * step(cd, 1.0);
+					}
+					if (woods_turn > 0.5) {
+						// (one in thirty; where a crown is under a pixel, all of them a thirtieth as much)
+						float seen = crown < 0.0 ? 0.0 : lf_c * (1.0 - smoothstep(0.22, 0.85, px_q / 11.0));
+						vec3 pink = rift_f > 0.5 ? vec3(0.17, 0.060, 0.15) : vec3(0.20, 0.075, 0.085);
+						vec3 amber = rift_f > 0.5 ? vec3(0.15, 0.022, 0.040) : vec3(0.20, 0.090, 0.020);
+						fc = mix(fc, mix(0.5 * (pink + amber), crown > 0.9825 ? pink : amber, seen), 0.6 * (1.0 - krumm) * mix(0.035, step(0.965, crown), seen));
 					}
 					can_sh = mix(0.401, can_sh, lf_c);   // past far_lite_d: the three layers' mean shade (.63 x .765 x .832)
 					can_t *= lf_c;

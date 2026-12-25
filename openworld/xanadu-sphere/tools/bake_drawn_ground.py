@@ -1331,9 +1331,10 @@ def drawn_box(W):
     return float(D[0].min()), float(D[1].min()), float(D[0].max()), float(D[1].max())
 
 
-def lake_rows(D):
+def lake_rows(D, first=None):
     """the drawn lakes as rows LAKE_BAND deep, a box a run of wet cells (runs LAKE_GAP apart joined), grown two cells (the
-    water drawn reaches under the held shore), each at its lake's drawn level"""
+    water drawn reaches under the held shore), each at its lake's drawn level. first: the cell a lake's rows are counted from,
+    given where it lies (bake_natural_land.py: where they were cut before); without it, its own first"""
     wet = D.wet
     ny, nx = wet.shape
     lab, nl = ndimage.label(wet)
@@ -1346,22 +1347,22 @@ def lake_rows(D):
         if m.sum() < 4:
             continue
         lv = float(np.median(D.L[sl][m]))        # the lake's one drawn level (World._water_v)
-        for r0 in range(0, m.shape[0], band):
-            cols = m[r0:r0 + band].any(axis=0)
+        for r0 in range(0 if first is None else -((sl[0].start - first(sl)) % band), m.shape[0], band):
+            cols = m[max(r0, 0):r0 + band].any(axis=0)
             if not cols.any():
                 continue
             c = np.nonzero(cols)[0]
             breaks = np.nonzero(np.diff(c) > LAKE_GAP + 1)[0]
             starts = np.concatenate([[c[0]], c[breaks + 1]])
             ends = np.concatenate([c[breaks], [c[-1]]])
-            j0 = sl[0].start + r0
+            j0 = sl[0].start + max(r0, 0)
             j1 = min(sl[0].start + r0 + band, sl[0].stop)
             for a, e in zip(starts, ends):
                 i0, i1 = sl[1].start + a, sl[1].start + e
                 # the box grown two cells (the first and last rows two cells up and down too), each side stepped back while
                 # its edge would draw water over dry ground under the level (the 2026-12-07 shots: a pond's box reaching
                 # down a slope, or over a lower body LAKE_GAP off, drew a sheet of water standing 10-34 m over the ground)
-                g = [i0 - 2, j0 - (2 if r0 == 0 else 0), i1 + 2, j1 + (2 if j1 == sl[0].stop else 0)]
+                g = [i0 - 2, j0 - (2 if r0 <= 0 else 0), i1 + 2, j1 + (2 if j1 == sl[0].stop else 0)]
                 g = [max(g[0], 0), max(g[1], 0), min(g[2], nx - 1), min(g[3], ny - 1)]
 
                 def dry_under(ja, jb, ia, ib):
@@ -3065,4 +3066,5 @@ if __name__ == '__main__':
     # the cached stages pickle World by its module: name it bake_drawn_ground, not __main__, so any script loads them
     sys.modules.setdefault('bake_drawn_ground', sys.modules[__name__])
     World.__module__ = 'bake_drawn_ground'
-    sys.exit(main())
+    import bake_natural_land            # noqa: E402  (the step after the four bakes: off while this one runs, and on again)
+    sys.exit(bake_natural_land.around(lambda _argv: main(), sys.argv[1:], (sys.modules[__name__], 'OUT')))

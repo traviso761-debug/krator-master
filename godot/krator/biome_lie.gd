@@ -200,7 +200,12 @@ static func _short(s: float, torn: float) -> float:
 func biomes(x: float, z: float) -> Vector4:
 	var n6 := vn(0.096 * x - 0.128 * z + 11.0, 0.128 * x + 0.096 * z + 37.0) - 0.5
 	var n16 := vn(0.0496 * x + 0.0372 * z + 3.0 + n6 * 0.65, -0.0372 * x + 0.0496 * z + 71.0 - n6 * 0.5) - 0.5
-	return _pair(x, z, n6, n16, vn(x * 0.024 + 31.0 + n16 * 0.5, z * 0.024 + 7.0 - n16 * 0.4) - 0.5)
+	return _pair(x, z, n6, n16, _drift(x, z, n16, vn(x * MACRO, z * MACRO) * 0.6 + vn(x * MACRO * 3.7, z * MACRO * 3.7) * 0.4 - 0.5))
+
+
+# the noise of the forty-metre drifts (lib/biome_soils bs_ground's n40), from the finer one that bends it and the broad one
+static func _drift(x: float, z: float, n16: float, macro: float) -> float:
+	return vn(0.0216 * x - 0.0105 * z + 31.0 + n16 * 0.5 + macro * 1.1, 0.0105 * x + 0.0216 * z + 7.0 - n16 * 0.4 + macro * 1.3) - 0.5
 
 
 func _pair(x: float, z: float, n6: float, n16: float, n40: float) -> Vector4:
@@ -254,7 +259,8 @@ func _line(gx: float, gz: float, pr: int, a: int, b: int) -> float:
 func grass(x: float, z: float, y: float, up: float, wet: float) -> PackedFloat32Array:
 	var n6 := vn(0.096 * x - 0.128 * z + 11.0, 0.128 * x + 0.096 * z + 37.0) - 0.5
 	var n16 := vn(0.0496 * x + 0.0372 * z + 3.0 + n6 * 0.65, -0.0372 * x + 0.0496 * z + 71.0 - n6 * 0.5) - 0.5
-	var n40 := vn(x * 0.024 + 31.0 + n16 * 0.5, z * 0.024 + 7.0 - n16 * 0.4) - 0.5
+	var macro := vn(x * MACRO, z * MACRO) * 0.6 + vn(x * MACRO * 3.7, z * MACRO * 3.7) * 0.4 - 0.5
+	var n40 := _drift(x, z, n16, macro)
 	var p := _pair(x, z, n6, n16, n40)
 	var gx := (x + off.x - _x0) / _cell
 	var gz := (z + off.y - _z0) / _cell
@@ -264,7 +270,7 @@ func grass(x: float, z: float, y: float, up: float, wet: float) -> PackedFloat32
 	var qz := z + n16 * 6.0 - n40 * 17.0
 	var gn := 0.55 * vn(qx * 0.017 + 7.0, qz * 0.017 + 2.0) + 0.45 * vn(qx * 0.075 + 1.0, qz * 0.075 + 8.0)
 	var up_j := clampf(up + n16 * 0.05 + n40 * 0.05, 0.0, 1.0)
-	var yj := y + (vn(x * MACRO, z * MACRO) * 0.6 + vn(x * MACRO * 3.7, z * MACRO * 3.7) * 0.4 - 0.5) * 150.0 + n40 * 40.0
+	var yj := y + macro * 150.0 + n40 * 40.0
 	var low := smoothstep(0.10, 0.62, dish + n40 * 0.5)
 	var bog := smoothstep(0.35, 0.8, wet + n40 * 0.6 + n16 * 0.3)
 	var lush := 0.35 * dish + (gn - 0.5) * 1.1 + wet * 0.4

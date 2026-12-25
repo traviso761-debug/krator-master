@@ -138,7 +138,8 @@ func _view(v: Array) -> void:
 	sky.call("_update")
 	for i in 8:
 		await process_frame
-	while not bool(region.call("is_settled")) and Time.get_ticks_msec() - t0 < 240000:
+	# (and its water, a few rows a frame: while any are left the region holds no place its water was last laid from)
+	while not (bool(region.call("is_settled")) and (region.get("_last_water") as Vector2).is_finite()) and Time.get_ticks_msec() - t0 < 240000:
 		await process_frame
 	print("%s: settled %s in %.0f s, the eye %.0f m up at %.0f m" % [v[0], region.call("is_settled"), (Time.get_ticks_msec() - t0) / 1000.0, v[3], ye])
 	for l: DirectionalLight3D in root.find_children("*", "DirectionalLight3D", true, false):

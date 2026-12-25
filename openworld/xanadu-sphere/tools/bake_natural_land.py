@@ -1,0 +1,1573 @@
+#!/usr/bin/env python3
+"""NATURAL LAND: the scale model's grid taken out of all the drawn ground of Greater Xanadu, after its four bakes.
+
+The scale model is a picture of 100 drawn metres a pixel, and the bakes drew its pixels: valley sides crossed by a weave of straight
+lines, outlines in stairs, gorges cut in flat facets along a river's straight pieces, and past the picture's edge a flat sheet with ruled
+edges. bake_high_rift_expansion.py read its own tiles anew without them; the other 45 tiles have towns and stations on them, and a new
+bake would move the ground those were set on. So this is a step on the finished land, the four bakes left as they are:
+
+  python openworld/xanadu-sphere/tools/bake_natural_land.py            the step (it bakes the High Rift first where that was never done)
+  ... --undo     the land as the bakes left it          ... --check    its checks, on the land as it stands
+  ... --jobs=N   worker processes (else the cores less one, 4 at most; each takes some 2 GB)
+
+WHAT STANDS STAYS (hold()): the ground under every town, station, pin and trail, and round it, keeps its heights to the byte, its water
+and climate too. What stands comes from openworld/xanadu-sphere/stands.json, which the game itself writes
+(godot/tools/xanadu_stands.gd; run it again when a town or a station is placed or moved), and from the drawn index (the towns, the
+trails, Mount Abora, the vent's lava). It is let go over FADE metres.
+
+THE REST, each tile with its neighbours' ground round it (natural()):
+- past the scale model's end the flat run-on becomes the rolling upland the wide layer already has there (past_map_end())
+- a river's corners come off, and its gorge goes with it (rivers(), carried())
+- every contour is rounded by its own bend, so teeth and stairs go while a wall stays as steep and a pit as wide (rounded())
+- the ground wanders by a pixel or two over kilometres, so nothing runs straight along the model's grid (bend_at(), WANDER)
+- a gorge's walls get spurs, and gullies between them (gullied()), and the slopes the fine relief the rounding took (roughened())
+- a lake whose water ended in the air, held by the model's pixels alone, gets a lip of rock, and where the land ends a shore (lips(), banked())
+The rivers, lakes, cascades, climate, wet ground and terraces go with the ground: a bed falls as it fell, a lake keeps its level and its
+name, and no shore is let under its lake. The west's masks (bare rock, woods, flowers) go on past its tiles and give out (west_goes_on()).
+
+THE FILES: godot/data/xanadu-drawn/ is rewritten (git-ignored, baked on each machine); the land as the bakes left it is kept in
+godot/data/xanadu-drawn-natural/before/. A bake that merges into the drawn land puts that back first and runs this again after
+(around(), which all four run in). The index says what was done under 'natural_land'."""
+import base64
+import contextlib
+import hashlib
+import io
+import json
+import math
+import os
+import shutil
+import subprocess
+import sys
+import time
+import zlib
+
+import numpy as np
+from scipy import ndimage
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+ROOT = os.path.abspath(os.path.join(HERE, '..', '..', '..'))
+GX = os.path.join(ROOT, 'godot', 'data', 'xanadu-drawn')
+KEEP = os.path.join(ROOT, 'godot', 'data', 'xanadu-drawn-natural')
+BEFORE, WORK = os.path.join(KEEP, 'before'), os.path.join(KEEP, '_work')
+STANDS = os.path.join(HERE, '..', 'stands.json')
+KEY = 'natural_land'
+FROM = 'openworld/xanadu-sphere/tools/bake_natural_land.py'
+
+C, TILE, N = 16.0, 16000.0, 1000         # drawn metres a cell and a tile; cells a tile
+PAD = 128                                # cells of its neighbours' ground a tile is worked with
+MEET = 32                                # cells either side of a border over which two tiles' grounds go over into each other
+EDGE = 256                               # cells of the wide layer's ground round all of them
+HOLD, FADE, FADE_NEAR = 48.0, 900.0, 170.0       # drawn metres round what stands: held so far, then let go: the wander over the second, what moves
+                                         # the ground a few steps only (corners, stairs, gullies, relief) over the third
+TRAIL_HALF = 72.0                        # drawn metres either side of a trail's line: its bench and the cut above it
+PIN_R = 110.0                            # round a pin
+RIVER_HALF = 120.0                       # either side of a river that is held whole
+EASE = 90.0                              # drawn metres along a river its corners are taken off over
+SWAY = ((720.0, 46.0, 61), (330.0, 15.0, 62))    # and what sways its straight reaches: size, how far at most, seed
+SWAY_END = 320.0                         # from its ends, which stay where they are
+SHORE_EASE = 85.0                        # drawn metres: the corner that comes off a lake's outline
+SHORE_SWAY = ((1150.0, 58.0, 65), (540.0, 30.0, 63), (240.0, 10.0, 64))
+SHORE_REACH = (150.0, 440.0)             # from a shore: the ground goes all the way with it, and not at all
+REACH = (170.0, 560.0)                   # from its line: its gorge goes all the way with it as far as the first, not at all past the second
+RIVER_CLEAR = (40.0, 170.0)              # from its line: nothing is rounded or roughened up to the first, all of it past the second
+ROUND = 85.0                             # drawn metres: the corner that comes off a contour
+OWN_BEND = 84.0                          # over about this far a contour's own bend is kept (a pit of 100 m stays one)
+WANDER = ((4300.0, 190.0), (2100.0, 120.0), (1050.0, 85.0), (480.0, 42.0), (230.0, 17.0))    # drawn metres: the size of a bend, and how far it goes at that size
+GULLIES = ((390.0, 0.095, 70.0, 71), (170.0, 0.04, 24.0, 72), (80.0, 0.016, 8.0, 73))   # from one to the next; how deep: a share of the drop, at most; seed
+GULLY_WALL = 0.17                        # no deeper than this share of what lies from one to the next by there
+FLOW = (26, 2.4, 0.8)                    # a cell's water course: so many steps of so many cells, and how much of the way to its end the pattern is read
+ROUGH = ((205.0, 1.0, 81), (104.0, 0.46, 82), (57.0, 0.2, 83))                 # the fine relief: size, share, seed
+LIP = (3.2, 2.0, 0.45, 1.5)              # a lake's lip where its water ended in the air: over the water, how much that varies, its slopes into the lake and out
+WEST_ON = (5000.0, 1500.0, ((9500.0, 3400.0), (3300.0, 1300.0), (1050.0, 450.0)))   # drawn metres: how far past the west's tiles its masks go on; further on a
+                                         # rib and less in a hollow by so much; and how that wanders: size, how far
+MAP_FADE = 16.0                          # scale-model pixels: from here to the map's end the wide layer takes over
+SEAM = (96, 500, 0.04)                   # an open side brought to the wide layer over at least and at most so many cells, at this grade
+V = 1                                    # raise it when the land this gives changes
+
+
+def smooth(a, b, x):
+    t = np.clip((np.asarray(x) - a) / (b - a), 0.0, 1.0)
+    return t * t * (3.0 - 2.0 * t)
+
+
+# ------------------------------------------------------------------------------------------------------------- the four tools
+def noise(x, z, size, seed):
+    """gradient noise, about -1 to 1, at drawn points (two arrays of one shape). Its lattice is turned by its seed: a noise is made on a
+    grid too, and two of one turn show it"""
+    t = 0.37 + 1.7 * (seed % 11)
+    c, s = math.cos(t) / size, math.sin(t) / size
+    u, v = x * c - z * s, x * s + z * c
+    i, j = np.floor(u), np.floor(v)
+    fx, fz = (u - i).astype(np.float32), (v - j).astype(np.float32)
+    i0, j0 = int(i.min()), int(j.min())
+    w, h = int(i.max()) - i0 + 2, int(j.max()) - j0 + 2
+    at = (j - j0).astype(np.int64) * w + (i - i0).astype(np.int64)
+    a, b = np.meshgrid(np.arange(i0, i0 + w, dtype=np.int64), np.arange(j0, j0 + h, dtype=np.int64))
+    q = (a * 374761393 + b * 668265263 + seed * 1274126177) & 0xffffffff
+    q = ((q ^ (q >> 13)) * 1103515245) & 0xffffffff
+    q = (q ^ (q >> 16)).ravel() * (2.0 * math.pi / 4294967296.0)
+    gx, gz = np.cos(q).astype(np.float32), np.sin(q).astype(np.float32)
+
+    def corner(o, dx, dz):
+        return gx.take(at + o) * dx + gz.take(at + o) * dz
+    U, W = fx * fx * fx * (fx * (fx * 6 - 15) + 10), fz * fz * fz * (fz * (fz * 6 - 15) + 10)
+    p, q = corner(0, fx, fz), corner(w, fx, fz - 1)
+    p += (corner(1, fx - 1, fz) - p) * U
+    q += (corner(w + 1, fx - 1, fz - 1) - q) * U
+    return np.float32(1.5) * (p + (q - p) * W)
+
+
+def sample(M, X, Z):
+    """M read at cells X, Z by a cubic through its cells, never past the four about the place by more than a little (a cliff's edge would
+    ring). At a whole cell it is that cell, to the bit"""
+    nz, nx = M.shape
+    i, j = np.floor(X).astype(np.int64), np.floor(Z).astype(np.int64)
+    np.clip(i, 1, nx - 3, out=i)
+    np.clip(j, 1, nz - 3, out=j)
+    t, u = (X - i).astype(np.float32), (Z - j).astype(np.float32)
+
+    def four(t):
+        return ((-t + 2) * t - 1) * t * 0.5, ((3 * t - 5) * t * t + 2) * 0.5, ((-3 * t + 4) * t + 1) * t * 0.5, (t - 1) * t * t * 0.5
+    A, at, wx, out = np.ascontiguousarray(M).ravel(), j * nx + i, four(t), 0.0
+    for r, b in enumerate(four(u)):
+        row = [A.take(at + (r - 1) * nx + q - 1) for q in range(4)]
+        out = out + b * (row[0] * wx[0] + row[1] * wx[1] + row[2] * wx[2] + row[3] * wx[3])
+        if r == 1:
+            lo, hi = np.minimum(row[1], row[2]), np.maximum(row[1], row[2])
+        elif r == 2:
+            lo, hi = np.minimum(lo, np.minimum(row[1], row[2])), np.maximum(hi, np.maximum(row[1], row[2]))
+    m = np.float32(0.15) * (hi - lo)
+    return np.clip(out, lo - m, hi + m)
+
+
+def rounded(H, W, radius):
+    """every contour of H moved by its own bend less the bend of the ground about it, until corners of this radius are off it: teeth and
+    stairs go, a wall stays as steep, and a round pit or a hill, which bend evenly, stay as wide. W: how much, a cell"""
+    t = 0.5 * (radius / C) ** 2
+    n = max(1, int(math.ceil(t / 0.22)))
+    dt, k = np.float32(t / n), 2 * int(round(OWN_BEND / C)) + 1
+    H = H.astype(np.float32)                 # (a copy)
+    w = W[1:-1, 1:-1].astype(np.float32) * dt
+    near = None
+    for m in range(n):
+        a, b, c2 = H[1:-1, 2:] - H[1:-1, :-2], H[2:, 1:-1] - H[:-2, 1:-1], 2 * H[1:-1, 1:-1]
+        xx, zz = H[1:-1, 2:] + H[1:-1, :-2] - c2, H[2:, 1:-1] + H[:-2, 1:-1] - c2
+        xz = H[2:, 2:] - H[2:, :-2] - H[:-2, 2:] + H[:-2, :-2]
+        g = a * a + b * b
+        K = (xx * b * b - np.float32(0.5) * xz * a * b + zz * a * a) / (g + np.float32(4e-2))
+        s = np.sqrt(g)
+        if m % 5 == 0:
+            p, q = K, s
+            for _ in range(2):
+                p, q = ndimage.uniform_filter(p, k, mode='nearest'), ndimage.uniform_filter(q, k, mode='nearest')
+            near = p / (q + np.float32(1e-2))
+        H[1:-1, 1:-1] += w * (K - near * s)
+    return H
+
+
+def raster(shape, x0, z0, P, *what):
+    """points P laid on a window's cells: how many, and the last value of each of `what` there"""
+    i, j = np.round((P[:, 0] - x0) / C).astype(int), np.round((P[:, 1] - z0) / C).astype(int)
+    ok = (i >= 0) & (j >= 0) & (i < shape[1]) & (j < shape[0])
+    on = np.zeros(shape, bool)
+    on[j[ok], i[ok]] = True
+    out = [on]
+    for v in what:
+        A = np.zeros(shape, np.float32)
+        A[j[ok], i[ok]] = v[ok]
+        out.append(A)
+    return out
+
+
+# ------------------------------------------------------------------------------------------------------ a tile's natural ground
+_J = {}
+
+
+def _begin(work):
+    for k in ('sheet', 'hold', 'near', 'bend', 'free', 'wet', 'wetness', 'clim', 'terrace', 'own'):
+        _J[k] = np.load(os.path.join(work, k + '.npy'), mmap_mode='r')
+    z = np.load(os.path.join(work, 'lines.npz'))
+    _J.update({k: z[k] for k in z.files})
+    _J.update(json.load(open(os.path.join(work, 'job.json'), encoding='utf-8')))
+
+
+def _coarse(A, cell, x0, z0, X, Z, order=1):
+    """a coarse raster read at drawn points"""
+    a, b = int((X[0, 0] - x0) / cell) - 3, int((Z[0, 0] - z0) / cell) - 3
+    a, b = max(a, 0), max(b, 0)
+    W = np.asarray(A[b:int((Z[-1, 0] - z0) / cell) + 5, a:int((X[0, -1] - x0) / cell) + 5], np.float32)
+    return ndimage.map_coordinates(W, [(Z - z0) / cell - b, (X - x0) / cell - a], order=order, mode='nearest', prefilter=False)
+
+
+def carried(P, move, X, Z, d, W):
+    """how far from each cell its ground is read, so that a river's gorge goes where the river goes: the moves of the points of its new
+    line, spread over the ground round it. move: x, z, and how free the ground is there. d: metres to the line. W: how free it is here
+    (the moves are the less already where the river's own ground is held, and only what is held more than that is held back)"""
+    n = X.shape[0] // 2 + 2
+    x0, z0, q = X[0, 0], Z[0, 0], 2.0 * C
+    fx, fz = (P[:, 0] - x0) / q, (P[:, 1] - z0) / q
+    i, j = np.floor(fx).astype(int), np.floor(fz).astype(int)
+    fx, fz = fx - i, fz - j
+    ok = (i >= 0) & (j >= 0) & (i < n - 1) & (j < n - 1)
+    O = np.zeros((4, n * n))
+    for a, b, w in ((0, 0, (1 - fx) * (1 - fz)), (1, 0, fx * (1 - fz)), (0, 1, (1 - fx) * fz), (1, 1, fx * fz)):
+        at = ((j + b) * n + i + a)[ok]
+        for k, v in enumerate((1.0, move[:, 0], move[:, 1], move[:, 2])):
+            O[k] += np.bincount(at, (w * v)[ok], n * n)
+    O = O.reshape(4, n, n)
+    near = [ndimage.gaussian_filter(o, 80.0 / q, truncate=6, mode='constant') for o in O]
+    far = [ndimage.gaussian_filter(o, 224.0 / q, truncate=5, mode='constant') * 1e-4 for o in O]
+    w = near[0] + far[0] + 1e-15
+    t = 1.0 - smooth(REACH[0], REACH[1], d)
+    at = [(Z - z0) / q, (X - x0) / q]
+    mx, mz, f = (ndimage.map_coordinates((near[k] + far[k]) / w, at, order=1, mode='nearest') for k in (1, 2, 3))
+    t = t * np.minimum(W / np.maximum(f, 1e-3), 1.0)
+    return mx * t, mz * t
+
+
+def eased(wet, X, Z):
+    """how far a water's new shore is, metres, less in the water: its outline without the map's stairs and straight sides"""
+    a, b = ndimage.distance_transform_edt(~wet), ndimage.distance_transform_edt(wet)
+    sd = np.clip(np.where(wet, 0.5 - b, a - 0.5) * C, -900.0, 900.0).astype(np.float32)
+    s = ndimage.gaussian_filter(sd, SHORE_EASE / C, mode='nearest')
+    wide = ndimage.gaussian_filter(ndimage.maximum_filter(b, 21, mode='nearest') * C, 6.0, mode='nearest')       # half its width by here
+    for size, far, seed in SHORE_SWAY:
+        s = s + noise(X, Z, size, 9600 + seed) * np.minimum(far, 0.25 * wide)
+    # IT STAYS AS WIDE: easing alone eats a narrow water, a pond, a point. The new shore goes in as much as out along the old one
+    edge = (np.abs(sd) < 0.6 * C).astype(np.float32)
+    s = s - ndimage.gaussian_filter(s * edge, 9.0, mode='nearest') / (ndimage.gaussian_filter(edge, 9.0, mode='nearest') + 1e-9)
+    # and as deep: its middle reads its middle
+    deep = ndimage.gaussian_filter(ndimage.maximum_filter(-s, 21, mode='nearest').clip(0.5), 6.0, mode='nearest')
+    s = np.where(s < 0.0, s * np.clip(wide / deep, 1.0, 12.0), s)
+    k = 1.0 - smooth(SHORE_REACH[0], SHORE_REACH[1], np.abs(sd))
+    return (sd + (s - sd) * k).astype(np.float32)
+
+
+def shores(lab, levels, X, Z, V, d):
+    """the lakes' outlines without their stairs and their straight sides, each water by itself: how far from each cell its ground is read, so
+    that the banks and the beds go with them (where the old shore was as far off as the new one is here), and how far the new shore is,
+    less in the water. Near a river (d: metres to one) a shore stays"""
+    wet = lab > 0
+    a, b = ndimage.distance_transform_edt(~wet), ndimage.distance_transform_edt(wet)
+    sd = np.clip(np.where(wet, 0.5 - b, a - 0.5) * C, -900.0, 900.0).astype(np.float32)          # metres to the shore, less in the water
+    lv = np.array([np.nan] + list(levels))[lab]
+    s, two = np.full(lab.shape, 900.0, np.float32), np.full(lab.shape, 900.0, np.float32)         # to the nearest water, to the next of another level
+    for v in np.unique(lv[wet]):
+        one = np.full(lab.shape, 900.0, np.float32)
+        parts, _ = ndimage.label(lv == v, np.ones((3, 3)))
+        for c, (q, r) in enumerate(ndimage.find_objects(parts), start=1):
+            at = slice(max(q.start - 90, 0), q.stop + 90), slice(max(r.start - 90, 0), r.stop + 90)
+            one[at] = np.minimum(one[at], eased(parts[at] == c, X[at], Z[at]))
+        s, two = np.minimum(s, one), np.minimum(np.maximum(s, one), two)
+    s = np.maximum(s, 26.0 - two)                               # (land between two waters of two levels stays land)
+    k = V * smooth(30.0, 120.0, d)
+    s = np.where(np.abs(sd) < SHORE_REACH[1], sd + (s - sd) * k, sd).astype(np.float32)
+    gz, gx = np.gradient(ndimage.gaussian_filter(s, 2.0, mode='nearest'))
+    g = np.hypot(gx, gz) + 1e-3
+    gx, gz = gx / g, gz / g
+    jj, ii = np.indices(wet.shape)
+    t = np.clip(s - sd, -140.0, 140.0)
+    for _ in range(3):
+        t = np.clip(t + 0.7 * (s - ndimage.map_coordinates(sd, [jj + t * gz / C, ii + t * gx / C], order=1, mode='nearest')), -140.0, 140.0)
+    t = ndimage.gaussian_filter(t, 1.5, mode='nearest') * smooth(0.0, 0.05, k)
+    return t * gx, t * gz, s
+
+
+def gullied(G, X, Z, w):
+    """gullies down every steep slope and spurs between them, the finer joining the larger: the pattern is read most of the way down each
+    cell's own water course, to where the slope's foot lets it rest, so it is drawn out downhill and comes together as water does. How
+    deep: by the height over the foot. A long even slope, whose water does not come to rest so near, has none"""
+    b = ndimage.gaussian_filter(G, 4.5, mode='nearest')
+    bz, bx = np.gradient(b, C)
+    s = np.hypot(bx, bz) + 1e-6
+    k = (w * smooth(0.3, 0.75, s)).astype(np.float32)
+    at = np.nonzero(k > 0.004)
+    if not at[0].size:
+        return G
+    go = FLOW[1] * smooth(0.2, 0.42, s) / s
+    U, Q = (-bx * go).astype(np.float32), (-bz * go).astype(np.float32)
+    i, j = at[1].astype(np.float32), at[0].astype(np.float32)
+    for _ in range(FLOW[0]):
+        c = [j, i]
+        di, dj = ndimage.map_coordinates(U, c, order=1, mode='nearest'), ndimage.map_coordinates(Q, c, order=1, mode='nearest')
+        i, j = i + di, j + dj
+    drop = np.maximum(b[at] - ndimage.map_coordinates(b, [j, i], order=1, mode='nearest'), 0.0)
+    drop *= 1.0 - smooth(0.15, 0.7, np.hypot(di, dj) / FLOW[1])
+    P, Q = X.astype(np.float32), Z.astype(np.float32)
+    P[at] += FLOW[2] * (X[0, 0] + i * C - X[at])
+    Q[at] += FLOW[2] * (Z[0, 0] + j * C - Z[at])
+    # where the courses spread (off a spur, a round hill) the pattern crowds together uphill: how many times, so none is cut like a knife
+    near = np.sqrt(sum(g * g for A in (P, Q) for g in np.gradient(ndimage.gaussian_filter(A, 1.0, mode='nearest'), C)))
+    near = ndimage.gaussian_filter(ndimage.maximum_filter(near, 3), 1.5)[at]
+    x, z = P[at], Q[at]
+    x, z = x + 40.0 * noise(x, z, 210.0, 9401), z + 40.0 * noise(x + 6000.0, z + 1100.0, 210.0, 9402)
+    cut = np.zeros(x.shape)
+    for size, share, deep, seed in GULLIES:
+        r = np.clip(1.09 - np.sqrt(noise(x, z, size, 9400 + seed) ** 2 + 0.0036) * 1.5, 0.0, 1.0)              # 1 along a gully's bed
+        wide = size / np.maximum(near, 0.7)
+        cut += np.minimum(np.minimum(share * drop, deep), GULLY_WALL * wide) * smooth(45.0, 110.0, wide) * (r * r - 0.35)
+    cut *= 0.25 + 0.95 * smooth(-0.35, 0.55, noise(x + 900.0, z - 700.0, 1300.0, 9403))        # (one flank cut deep, the next nearly whole)
+    O = np.zeros(G.shape, np.float32)
+    O[at] = cut * k[at]
+    return G - ndimage.gaussian_filter(O, 0.7)
+
+
+def roughened(G, X, Z, w):
+    """the slopes' fine relief, ridged, as much of it as the steepness has in the bakes"""
+    gz, gx = np.gradient(ndimage.gaussian_filter(G, 4.0, mode='nearest'), C)
+    s = np.minimum(np.hypot(gx, gz), 1.3)
+    amp = w * (0.25 + 9.0 * s ** 1.25)
+    out = 0.0
+    for size, share, seed in ROUGH:
+        r = 1.0 - np.abs(noise(X, Z, size, 9500 + seed)) * 1.7
+        out = out + share * (r - 0.42)
+    return G + (amp * out).astype(np.float32)
+
+
+def natural(i, j, full=False):
+    """tile i, j: its heights, its climate, wet ground and terraces, and its water"""
+    x0, z0 = _J['x0'], _J['z0']
+    a, b = int(round((i * TILE - x0) / C)) - PAD, int(round((j * TILE - z0) / C)) - PAD
+    n = N + 1 + 2 * PAD
+    H = np.array(_J['sheet'][b:b + n, a:a + n])
+    jj, ii = np.indices(H.shape).astype(np.float64)
+    X, Z = x0 + (a + ii) * C, z0 + (b + jj) * C
+    W, V = (_coarse(_J[k], 2 * C, x0, z0, X, Z) * _coarse(_J['free'], 8 * C, x0, z0, X, Z) for k in ('hold', 'near'))     # how free it is
+    # the rivers in it: where their points go, and the ground with them
+    box = (X[0, 0], Z[0, 0], X[0, -1], Z[-1, 0])
+    m = [(P[:, 0] > box[0]) & (P[:, 1] > box[1]) & (P[:, 0] < box[2]) & (P[:, 1] < box[3]) for P in (_J['eased'], _J['new'])]
+    far = np.full(H.shape, 1e6)
+    lab0 = np.array(_J['wet'][b:b + n, a:a + n])
+    d1, RX, RZ = far, np.zeros(H.shape), np.zeros(H.shape)
+    if m[0].any():
+        P, mv = _J['eased'][m[0]], _J['move'][m[0]]
+        d1 = ndimage.distance_transform_edt(~raster(H.shape, X[0, 0], Z[0, 0], P)[0]) * C
+        RX, RZ = carried(P, mv, X, Z, d1, V)
+    if lab0.any():
+        # (the lakes' outlines first, then the rivers over them: a place's ground is read at the river's reading's reading)
+        LX, LZ, shore = shores(lab0, _J['levels'], X, Z, V, d1)
+        u, v = ii + RX / C, jj + RZ / C
+        shore = ndimage.map_coordinates(shore, [v, u], order=1, mode='nearest')
+        RX = RX + ndimage.map_coordinates(LX, [v, u], order=1, mode='nearest')
+        RZ = RZ + ndimage.map_coordinates(LZ, [v, u], order=1, mode='nearest')
+    A = sample(H, ii + RX / C, jj + RZ / C) if RX.any() or RZ.any() else H
+    A = rounded(A, V * smooth(RIVER_CLEAR[0], RIVER_CLEAR[1], d1), ROUND)
+    BX, BZ = (_coarse(_J['bend'][q], 4 * C, x0, z0, X, Z, 3) * W for q in (0, 1))
+    u, v = ii + BX / C, jj + BZ / C
+    G = sample(A, u, v)
+    # where each cell's ground was: what lies on it is read there
+    SX = BX + ndimage.map_coordinates(RX, [v, u], order=1, mode='nearest')
+    SZ = BZ + ndimage.map_coordinates(RZ, [v, u], order=1, mode='nearest')
+    si, sj = ii + SX / C, jj + SZ / C
+    old = ndimage.map_coordinates(H, [sj, si], order=1, mode='nearest')
+    r = lambda q, hi: np.clip(np.round(q), 0, hi - 1).astype(np.int64)
+    lab, dry = lab0, far
+    if lab0.any():
+        q = ndimage.distance_transform_edt(lab0 == 0, return_indices=True, return_distances=False)
+        shore = ndimage.map_coordinates(shore, [v, u], order=1, mode='nearest')
+        lab = np.where(V > 0.0, np.where(shore < 0.0, lab0[q[0], q[1]][r(sj, n), r(si, n)], 0), lab0)
+    wet = lab > 0
+    if wet.any():
+        dry, near = ndimage.distance_transform_edt(~wet, return_indices=True)
+        dry = dry * C
+    if m[1].any():
+        d2 = ndimage.distance_transform_edt(~raster(H.shape, X[0, 0], Z[0, 0], _J['new'][m[1]])[0]) * C
+    else:
+        d2 = far
+    w = V * smooth(RIVER_CLEAR[0], RIVER_CLEAR[1], d2) * smooth(24.0, 140.0, dry)
+    G = roughened(gullied(G, X, Z, w), X, Z, w)
+    # A LAKE KEEPS ITS SHORE: no ground under its level that was over it within four cells of it, nor beside its water, none over it in it
+    if wet.any():
+        lv = np.array([0.0] + _J['levels'], np.float32)
+        L = lv[lab[near[0], near[1]]]
+        rim = ~wet & (dry <= 4.5 * C) & (old > L) & (V > 0.0)
+        G = np.where(rim, np.maximum(G, L + np.minimum(old - L, 0.4 + 0.02 * dry)), G)
+        G = np.where(~wet & (dry <= 1.5 * C) & (old > L - 6.0) & (V > 0.0) & (d2 > 40.0), np.maximum(G, L + 0.3), G)
+        # and no ditch behind it: the bakes held some lakes in with a wall one cell wide at the foot of a hill
+        round_ = np.hypot(*np.mgrid[-5:6, -5:6]) < 5.4
+        level = np.minimum(ndimage.grey_closing(G, footprint=round_, mode='nearest'), L + 0.3)
+        G = np.where(~wet, G + np.maximum(level - G, 0.0) * smooth(0.0, 0.5, V) * smooth(100.0, 260.0, d2) * (1.0 - smooth(7.0 * C, 12.0 * C, dry)), G)
+        G = np.where(wet & (V > 0.0), np.minimum(G, np.minimum(old, L - 0.05 - 0.02 * np.clip(-shore, 0.0, 60.0))), G)
+    G = np.where(V > 0.0, G, H).astype(np.float32)
+    s, past = slice(PAD, PAD + N + 1), slice(PAD - MEET, PAD + N + 1 + MEET)
+    if full:
+        return {'H': H, 'G': G, 'A': A, 'V': V, 'd': d2, 'wet': wet, 'was': lab0 > 0, 'X': X, 'Z': Z, 'SX': SX, 'SZ': SZ}
+    # what lies on it, at its own cells of 32 m: read where the ground was, a class whole and the rest between four
+    e = slice(PAD, PAD + N + 1, 2)
+    fx, fz = (X[e, e] + SX[e, e] - x0) / (2 * C), (Z[e, e] + SZ[e, e] - z0) / (2 * C)
+    here, moved = V[e, e] > 0.0, {}
+    p, q = np.round(fx).astype(int), np.round(fz).astype(int)
+    here &= np.asarray(_J['own'])[q, p] > 0
+    k = lambda A: np.asarray(A[int(fz.min()) - 1:int(fz.max()) + 3, int(fx.min()) - 1:int(fx.max()) + 3])
+    ox, oz = int(fx.min()) - 1, int(fz.min()) - 1
+    for name in ('clim', 'wetness', 'terrace'):
+        B = k(_J[name])
+        B = B.reshape(B.shape[0], B.shape[1], -1)
+        same = B[np.round((Z[e, e] - z0) / (2 * C)).astype(int) - oz, np.round((X[e, e] - x0) / (2 * C)).astype(int) - ox]
+        whole = B[q - oz, p - ox]
+        out = np.empty(same.shape, np.uint8)
+        for c in range(B.shape[2]):
+            if name == 'clim' and c in (2, 3, 4, 5, 6):       # the rock's class, and the beds' two leans, numbers of two bytes
+                t = whole[..., c]
+            else:
+                t = np.round(ndimage.map_coordinates(B[..., c].astype(np.float32), [fz - oz, fx - ox], order=1, mode='nearest'))
+                t = np.where(t > 127.0, 255.0, 0.0) if name == 'wetness' else t
+            out[..., c] = np.where(here, t, same[..., c])
+        moved[name] = out
+    return {'G': G[past, past], 'lab': lab[s, s].astype(np.uint16), 'move': (float(np.abs(SX[s, s]).max()), float(np.abs(SZ[s, s]).max())),
+            'clim': moved['clim'].tobytes(), 'wetness': moved['wetness'].tobytes(), 'terrace': moved['terrace'].tobytes()}
+
+
+def _job(t):
+    return t, natural(*t)
+
+
+# ------------------------------------------------------------------------------------------------------------- the land's files
+def _read(p):
+    with open(p, 'rb') as f:
+        return f.read()
+
+
+def _write(p, data):
+    """a file written to a temporary name and swapped in (never through a hard link another checkout shares)"""
+    os.makedirs(os.path.dirname(p), exist_ok=True)
+    with open(p + '.tmp', 'wb') as f:
+        f.write(data)
+    os.replace(p + '.tmp', p)
+
+
+def index(folder=None):
+    return json.loads(_read(os.path.join(folder or GX, 'index.json')).decode('utf-8'))
+
+
+def files_of(idx, folder):
+    """the files of a drawn land this step rewrites, those there are"""
+    out = ['wide_h.u16', 'wide_clim.bin'] + ['tiles/t_%d_%d_%s.z' % (i, j, s) for i, j in idx['tile']['list'] for s in 'hcwt']
+    return [f for f in out if os.path.exists(os.path.join(folder, f))] + ['index.json']
+
+
+def undo():
+    """the land as the bakes left it, put back. Whether there was anything to put back"""
+    if not os.path.exists(os.path.join(GX, 'index.json')) or KEY not in index():
+        return False
+    if not os.path.exists(os.path.join(BEFORE, 'index.json')):
+        raise SystemExit('%s says the land is natural, but the land as it was is not in %s: run the four bakes again' % (GX, BEFORE))
+    for f in files_of(index(BEFORE), BEFORE):
+        _write(os.path.join(GX, f), _read(os.path.join(BEFORE, f)))
+    print('natural land: taken off, the drawn land is as its bakes left it', flush=True)
+    return True
+
+
+def keep():
+    """the land as the bakes left it, kept, a whole drawn land of its own (the game draws it with
+    --drawn-dir=res://data/xanadu-drawn-natural/before/)"""
+    shutil.rmtree(BEFORE, ignore_errors=True)
+    for f in os.listdir(GX) + ['tiles/' + f for f in os.listdir(os.path.join(GX, 'tiles'))]:
+        if os.path.isfile(os.path.join(GX, f)) and not f.endswith('.tmp'):
+            _write(os.path.join(BEFORE, f), _read(os.path.join(GX, f)))
+
+
+def made():
+    """was this step ever run on this machine?"""
+    return os.path.exists(os.path.join(BEFORE, 'index.json'))
+
+
+def around(main, argv, *where):
+    """for the four bakes: main(argv) on the land as its bakes left it, and this step again after it, where it was run before (in a process
+    of its own: this module and the bakes set each other's names). A bake's checks read the land that was kept; where: each module's
+    name for the drawn land's folder"""
+    if any(a in ('--check', '--plan') or a.startswith('--out=') for a in argv):
+        if os.path.exists(os.path.join(GX, 'index.json')) and KEY in index():
+            for m, name in where:
+                setattr(m, name, BEFORE)
+        return main(argv)
+    if undo():
+        print('  (it is made natural again at the end; were this stopped, by bake_natural_land.py)', flush=True)
+    r = main(argv)
+    if made() and not r:
+        subprocess.run([sys.executable, os.path.abspath(__file__)], check=True)
+    return r
+
+
+def codes(H, lo, hi):
+    return np.clip(np.round((np.asarray(H, np.float64) - lo) / (hi - lo) * 65535.0), 0, 65535).astype('<u2')
+
+
+def _spline(t):
+    return (1.0 - t) ** 3 / 6.0, (3.0 * t ** 3 - 6.0 * t * t + 4.0) / 6.0, (-3.0 * t ** 3 + 3.0 * t * t + 3.0 * t + 1.0) / 6.0, t ** 3 / 6.0
+
+
+class Wide:
+    """the drawn land's wide layer: heights at its posts, climate bytes at its cells"""
+
+    def __init__(self, idx, folder):
+        w = idx['wide']
+        self.lo, self.hi = w.get('h_range') or idx['h_range']
+        (nx, nz), self.cell = w['h']['n'], float(w['h']['cell'])
+        (cx, cz), self.ccell = w['c']['n'], float(w['c']['cell'])
+        self.x0, self.z0 = w['box'][0], w['box'][1]
+        self.H = np.frombuffer(_read(os.path.join(folder, 'wide_h.u16')), '<u2').reshape(nz, nx) / 65535.0 * (self.hi - self.lo) + self.lo
+        self.C = np.frombuffer(_read(os.path.join(folder, 'wide_clim.bin')), np.uint8).reshape(cz, cx, 10).copy()
+        self.x, self.z = self.x0 + np.arange(nx) * self.cell, self.z0 + np.arange(nz) * self.cell
+        self.xc, self.zc = self.x0 + np.arange(cx) * self.ccell, self.z0 + np.arange(cz) * self.ccell
+
+    def at(self, x, z):
+        """its ground over a grid of drawn x (columns) and z (rows), as the scene reads it (eh_region_ground.gd _wide: a cubic B-spline)"""
+        def way(v, o, n):
+            f = np.clip((np.atleast_1d(np.asarray(v, float)) - o) / self.cell, 0.0, n - 1.001)
+            i = np.floor(f).astype(int)
+            return [(np.clip(i - 1 + q, 0, n - 1), b) for q, b in enumerate(_spline(f - i))]
+        nz, nx = self.H.shape
+        cols = way(x, self.x0, nx)
+        r0, r1 = min(k[0].min() for k in way(z, self.z0, nz)), max(k[0].max() for k in way(z, self.z0, nz)) + 1
+        A = sum(self.H[r0:r1, i] * b for i, b in cols)
+        return sum(A[i - r0] * b[:, None] for i, b in way(z, self.z0, nz))
+
+
+# ------------------------------------------------------------------------------------------------------------- past the map's end
+def _hr():
+    """the High Rift bake's module: its upland, its zone, the map's end"""
+    if 'hr' not in _J:
+        argv, sys.argv = sys.argv, sys.argv[:1]
+        if HERE not in sys.path:
+            sys.path.insert(0, HERE)
+        import bake_high_rift_expansion as HR
+        sys.argv = argv
+        _J['hr'] = HR
+    return _J['hr']
+
+
+def _left(x, z):
+    """the scale model's pixels left to its nearest end, west, east or south"""
+    HR = _hr()
+    e, s = HR.map_left(x, z)
+    return np.minimum(np.minimum(e, s), HR.map_left(x, z, west=True)[0])
+
+
+def past_map_end(w):
+    """the wide layer past the scale model's end, beside the tiles too: its rows flatten out as they run on and the upland rises on them
+    (bake_high_rift_expansion.py past_end, which left 3 km round every tile somebody else had baked)"""
+    HR = _hr()
+    was, HR.beside_fixed = HR.beside_fixed, lambda X, Z, fx=None: np.full(np.shape(X), 1e9)
+    try:
+        HR.past_end(w.H, w.x, w.z, w.cell, True)
+        F = np.concatenate([w.C[..., :3], w.C[..., 7:]], 2).astype(np.float32)
+        B = np.ascontiguousarray(w.C[..., 3:7]).view('<i2').astype(np.float32)
+        HR.past_end(F, w.xc, w.zc, w.ccell, False)
+        HR.past_end(B, w.xc, w.zc, w.ccell, False)
+    finally:
+        HR.beside_fixed = was
+    w.C[..., :3], w.C[..., 7:] = np.round(F[..., :3]).astype(np.uint8), np.round(F[..., 3:]).astype(np.uint8)
+    w.C[..., 3:7] = np.ascontiguousarray(np.round(B).astype('<i2')).view(np.uint8).reshape(B.shape[:2] + (4,))
+
+
+# ---------------------------------------------------------------------------------------------------------------- what stands
+def places(idx):
+    """every town and place of the drawn index: x, z, how far it reaches, its name"""
+    return [(v[0], v[1], v[3], k) for k, v in idx['towns'].items()]
+
+
+def hold(idx, x0, z0, shape):
+    """how free the ground is, 0 to 1, on cells of 32 drawn metres: 0 under what stands and HOLD metres round it, for the wander and for
+    what goes a few steps only"""
+    st = json.loads(_read(STANDS).decode('utf-8'))
+    q = 2.0 * C
+    K = np.zeros(shape, bool)
+
+    def box(a, b, c, d):
+        i, j = max(0, int(math.floor((a - x0) / q))), max(0, int(math.floor((b - z0) / q)))
+        K[j:max(j, int(math.ceil((d - z0) / q))) + 1, i:max(i, int(math.ceil((c - x0) / q))) + 1] = True
+
+    def disc(x, z, r):
+        i0, i1, j0, j1 = (int(v) for v in ((x - r - x0) // q, (x + r - x0) // q + 2, (z - r - z0) // q, (z + r - z0) // q + 2))
+        i0, j0 = max(i0, 0), max(j0, 0)
+        jj, ii = np.ogrid[j0:min(j1, shape[0]), i0:min(i1, shape[1])]
+        K[j0:j1, i0:i1] |= (x0 + ii * q - x) ** 2 + (z0 + jj * q - z) ** 2 <= (r + q) ** 2
+
+    def line(P, half):
+        P = np.asarray(P, float)[:, :2]
+        s = np.concatenate([[0.0], np.cumsum(np.hypot(*np.diff(P, axis=0).T))])
+        for d in np.arange(0.0, s[-1] + 1.0, q):
+            disc(np.interp(d, s, P[:, 0]), np.interp(d, s, P[:, 1]), half)
+    for b in st['boxes']:
+        box(*b[:4])
+    for d in st['discs']:
+        disc(*d[:3])
+    for ln in st['lines']:
+        line(ln['pts'], ln['half'])
+    for x, z, r, _k in places(idx):
+        disc(x, z, r)
+    b = st['river_box']                     # (the game sways a river in this box by how far along it is from its source: all of it stays)
+    box(*b)
+    for r in idx['rivers']:
+        P = np.asarray(r['pts'], float)
+        if ((P[:, 0] > b[0]) & (P[:, 1] > b[1]) & (P[:, 0] < b[2]) & (P[:, 1] < b[3])).any():
+            line(P, RIVER_HALF)
+    for t in idx.get('trails', []):
+        line(t['pts'], TRAIL_HALF)
+    for x in ('se_expansion', 'west_expansion', 'high_rift_expansion'):
+        for p in ((idx.get(x) or {}).get('pins') or {}).values():
+            disc(p['drawn'][0], p['drawn'][1], PIN_R)
+    if idx.get('abora'):
+        a = idx['abora']
+        disc(a['centre'][0], a['centre'][1], st['abora_r'])
+    lava = (idx.get('west_expansion') or {}).get('lava')
+    if lava:
+        box(lava['x0'], lava['z0'], lava['x0'] + lava['nx'] * lava['cell'], lava['z0'] + lava['nz'] * lava['cell'])
+    d = ndimage.distance_transform_edt(~K).astype(np.float32) * np.float32(q)
+    return smooth(HOLD, HOLD + FADE, d).astype(np.float32), smooth(HOLD, HOLD + FADE_NEAR, d).astype(np.float32)
+
+
+# ------------------------------------------------------------------------------------------------------------------ the rivers
+def _along(P, step=8.0):
+    s = np.concatenate([[0.0], np.cumsum(np.hypot(*np.diff(P, axis=0).T))])
+    n = max(2, int(round(s[-1] / step)) + 1)
+    q = np.linspace(0.0, s[-1], n)
+    return np.stack([np.interp(q, s, P[:, 0]), np.interp(q, s, P[:, 1])], 1), q
+
+
+def _runs(R):
+    """the rivers' runs joined up (a bake cuts a river at its tiles' edges, and each cuts it at its own points): lists of [record, from]"""
+    from scipy.spatial import cKDTree
+    pts = [np.asarray(r['pts'], float)[:, :2] for r in R]
+    who = np.concatenate([np.full(len(p), k) for k, p in enumerate(pts)])
+    at = np.concatenate([np.arange(len(p)) for p in pts])
+    tree = cKDTree(np.concatenate(pts))
+    then, first = {}, {}
+    for k, p in enumerate(pts):
+        for m in sorted(tree.query_ball_point(p[-1], 12.0), key=lambda m: np.hypot(*(tree.data[m] - p[-1]))):
+            o, a = int(who[m]), int(at[m])
+            if o != k and a < 5 and o not in first and np.hypot(*(p[-5:] - pts[o][0]).T).min() < 12.0:
+                then[k], first[o] = o, k
+                break
+    out = []
+    for k in range(len(R)):
+        if k in first:
+            continue
+        c = [k]
+        while c[-1] in then and then[c[-1]] not in c:
+            c.append(then[c[-1]])
+        out.append(c)
+    done = {k for c in out for k in c}
+    out += [[k] for k in range(len(R)) if k not in done]       # (a ring of runs, should there ever be one)
+    return out, pts
+
+
+def rivers(idx):
+    """the rivers with their corners off, their straight reaches swaying, and bent with the ground (loose(x, z), bent(x, z)).
+    Gives, for every point 8 m apart along them, where it is before the bend, how far back it was, where it is after, and its bed; and every
+    record's own points moved"""
+    from scipy.spatial import cKDTree
+    R = idx['rivers']
+    ch, pts = _runs(R)
+    L = []
+    for c in ch:
+        P = pts[c[0]]
+        for o in c[1:]:
+            Q = pts[o]
+            way = P[-1] - P[-2]
+            m = np.nonzero((Q[:8] - P[-1]) @ way > 0.0)[0]
+            P = np.concatenate([P, Q[int(m[0]) if len(m) else 1:]])
+        P = P[np.concatenate([[True], np.hypot(*np.diff(P, axis=0).T) > 1e-6])]
+        A, s = _along(P)
+        k = EASE / max(s[1], 1e-6)
+        m = min(len(A) - 1, int(4 * k) + 1)
+        E = np.concatenate([2 * A[0] - A[1:m + 1][::-1], A, 2 * A[-1] - A[-m - 1:-1][::-1]])      # (turned over about its ends: they stay)
+        B = ndimage.gaussian_filter1d(E, k, axis=0, mode='nearest')[m:m + len(A)]
+        # its straight reaches sway, square to its way
+        g = np.gradient(ndimage.gaussian_filter1d(B, 2 * k, axis=0, mode='nearest'), axis=0)
+        g /= np.hypot(g[:, 0], g[:, 1])[:, None] + 1e-9
+        u = smooth(0.0, SWAY_END, s) * smooth(0.0, SWAY_END, s[-1] - s)
+        own = (int(round(A[0, 0] / 100.0)) * 7919 + int(round(A[0, 1] / 100.0)) * 104729) % 99991        # (by where it rises, not its place in the list)
+        a = sum(far * noise(s, np.full(s.shape, 5000.0 * own), size, 9700 + seed) for size, far, seed in SWAY) * u
+        L.append({'A': A, 's': s, 'off': B - A + np.stack([-g[:, 1], g[:, 0]], 1) * a[:, None], 'c': c})
+    # where one ends on another, its end goes with the other's course there
+    tree = cKDTree(np.concatenate([q['A'] for q in L]))
+    who = np.concatenate([np.full(len(q['A']), k) for k, q in enumerate(L)])
+    at = np.concatenate([np.arange(len(q['A'])) for q in L])
+    ends = []
+    for k, q in enumerate(L):
+        for e in (0, -1):
+            d, m = tree.query(q['A'][e], 60)
+            m = [int(v) for u, v in zip(d, m) if u < 40.0 and who[v] != k]
+            if m:
+                ends.append((k, e, int(who[m[0]]), int(at[m[0]])))
+    base = [q['off'].copy() for q in L]
+    for _ in range(4):
+        new = [b.copy() for b in base]
+        for k, e, o, a in ends:
+            s = L[k]['s']
+            t = smooth(700.0, 0.0, (s if e == 0 else s[-1] - s)) * (1.0 if s[-1] > 700.0 else s[-1] / 700.0 + 1e-9)
+            t = t / max(t[e], 1e-9)
+            new[k] += t[:, None] * L[o]['off'][a]
+        for q, n in zip(L, new):
+            q['off'] = n
+    out = {'eased': [], 'move': [], 'new': [], 'bed': []}
+    for q in L:
+        w = loose(q['A'][:, 0], q['A'][:, 1], 'near')
+        q['off'] = q['off'] * w[:, None]
+        P = q['A'] + q['off']
+        g = P.copy()
+        for _ in range(16):                 # (the place whose reading is this point: g + bent(g) = P)
+            g += 0.75 * (P - g - bent(g[:, 0], g[:, 1]))
+        g = np.where(np.abs(g - P) < 1e-9, P, g)
+        q['new'] = g
+        out['eased'].append(P)
+        out['move'].append(np.concatenate([-q['off'], w[:, None]], 1))
+        out['new'].append(g)
+        own = cKDTree(q['A'])
+        bed, n = np.full(len(g), np.nan), []
+        for k in q['c']:
+            m = own.query(pts[k])[1]
+            n.append(np.round(pts[k] + (g - q['A'])[m], 1))
+            bed[m] = R[k]['bed']
+        ok = np.nonzero(~np.isnan(bed))[0]
+        out['bed'].append(np.interp(np.arange(len(bed)), ok, bed[ok]))
+        for k, p in zip(q['c'], n):
+            still = np.abs(p - pts[k]).max(1) < 0.06
+            p[still] = pts[k][still]
+            out[k] = p
+    return {k: np.concatenate(v) for k, v in out.items() if isinstance(k, str)}, [out[k] for k in range(len(R))]
+
+
+def bent(x, z):
+    """how far from drawn points their ground is read, the bend alone"""
+    X = [ndimage.map_coordinates(B, [(z - _J['z0']) / (4 * C), (x - _J['x0']) / (4 * C)], order=3, mode='nearest', prefilter=False) for B in _J['bend']]
+    return np.stack(X, 1) * loose(x, z)[:, None]
+
+
+def loose(x, z, what='hold'):
+    """how free the ground is at drawn points: what stands, and what was made without the grid already"""
+    a = ndimage.map_coordinates(_J[what], [(z - _J['z0']) / (2 * C), (x - _J['x0']) / (2 * C)], order=1, mode='nearest')
+    return a * ndimage.map_coordinates(_J['free'], [(z - _J['z0']) / (8 * C), (x - _J['x0']) / (8 * C)], order=1, mode='nearest')
+
+
+# ------------------------------------------------------------------------------------------------------------------ the lakes
+def lakes_on(idx, S, x0, z0):
+    """the lakes' water on the ground's cells, numbered from 1, and each number's name and level: the ground under a row's level within
+    its box. Rows of one name and level are one water"""
+    lab, name = np.zeros(S.shape, np.uint16), [None]
+    num = {}
+    for r in sorted(idx['lakes'], key=lambda r: r['level']):
+        k = (str(r['id']).rsplit('.', 1)[0], float(r['level']))
+        if k not in num:
+            num[k] = len(name)
+            name.append(k)
+        b = r['box']
+        i0, i1 = int(math.ceil((b[0] - x0) / C)), int(math.floor((b[2] - x0) / C)) + 1
+        j0, j1 = int(math.ceil((b[1] - z0) / C)), int(math.floor((b[3] - z0) / C)) + 1
+        W = lab[j0:j1, i0:i1]
+        W[(S[j0:j1, i0:i1] < k[1] + 0.02) & (W == 0)] = num[k]
+    return lab, name
+
+
+def ponds(lab0, lab, S, G, name, x0, z0):
+    """a water so small that too little of it came through to draw (a few cells) is set where its place went, as it was: how far each went"""
+    old, new = ndimage.find_objects(lab0, max_label=len(name) - 1), ndimage.find_objects(lab, max_label=len(name) - 1)
+    put = {}
+    for k in range(1, len(name)):
+        if old[k - 1] is None or (new[k - 1] is not None and np.bincount(ndimage.label(lab[new[k - 1]] == k)[0].ravel())[1:].max() >= 4):
+            continue
+        if old[k - 1] == new[k - 1] and np.array_equal(lab0[old[k - 1]] == k, lab[old[k - 1]] == k):
+            continue
+        j, i = (v + s.start for v, s in zip(np.nonzero(lab0[old[k - 1]] == k), old[k - 1]))
+        c = np.array([[x0 + i.mean() * C, z0 + j.mean() * C]])
+        p = c
+        for _ in range(4):
+            p = c - bent(p[:, 0], p[:, 1])
+        di, dj = (int(round(v / C)) for v in (p - c)[0])
+        q, r = j + dj, i + di
+        ok = (lab[q, r] == 0) | (lab[q, r] == k)
+        lab[q[ok], r[ok]] = k
+        G[q[ok], r[ok]] = np.minimum(S[j[ok], i[ok]], name[k][1] - 0.3)
+        for a in (-1, 0, 1):
+            for b in (-1, 0, 1):
+                dry = lab[q + a, r + b] == 0
+                G[(q + a)[dry], (r + b)[dry]] = np.maximum(G[(q + a)[dry], (r + b)[dry]], name[k][1] + 0.3)
+        put[k] = (di * C, dj * C)
+    return put
+
+
+def banked(w, S, lab, name, T, i0, j0):
+    """where a lake runs off the land's open side and the wide layer past it is lower than its water, the wide layer gets a bank there, down to
+    its own ground within a few hundred metres. How many metres of shore"""
+    n = 0
+    X, Z = np.meshgrid(w.x, w.z)
+    for i, j in sorted(T):
+        for di, dj in ((-1, 0), (1, 0), (0, -1), (0, 1)):
+            if (i + di, j + dj) in T:
+                continue
+            r, c = (j - j0) * N + EDGE + (np.arange(N + 1) if di else N * (dj > 0)), (i - i0) * N + EDGE + (np.arange(N + 1) if dj else N * (di > 0))
+            L = lab[r, c]
+            for k in np.unique(L[L > 0]):
+                at = np.nonzero(L == k)[0] * C
+                x, z = i * TILE + (TILE * (di > 0) if di else at), j * TILE + (TILE * (dj > 0) if dj else at)
+                P = np.stack(np.broadcast_arrays(x, z), 1)
+                d = np.full(X.shape, 1e6)
+                s = (X > P[:, 0].min() - 1500.0) & (X < P[:, 0].max() + 1500.0) & (Z > P[:, 1].min() - 1500.0) & (Z < P[:, 1].max() + 1500.0)
+                s &= (X - P[0, 0]) * di + (Z - P[0, 1]) * dj >= -1.0           # (past the side)
+                d[s] = np.sqrt(((np.stack([X[s], Z[s]], 1)[:, None] - P[None, ::4]) ** 2).sum(-1).min(1))
+                deep = max(0.0, name[k][1] - float(np.median(S[r, c][L == k])))        # (the wide layer reads its posts smoothed: the bed's too)
+                up = name[k][1] + 5.0 + 2.5 * noise(X, Z, 700.0, 9605) + 0.3 * deep - 0.45 * np.maximum(d - 190.0, 0.0)
+                new = np.where(d < 1e5, np.maximum(w.H, up), w.H)
+                n += len(at) * int(C) if (new > w.H + 1.0).any() else 0
+                w.H = new.astype(w.H.dtype)
+    return n
+
+
+def lips(G, lab, name, but, R, x0, z0, within, w=None):
+    """A LAKE'S LIP. The scale model holds a lake by its pixels, at the head of a gorge by nothing else, and there its water ended in the air
+    in a ruled line, up to 300 m over the ground beside it. It gets a lip of rock there: a crest that wanders, a few metres over the water,
+    down into the lake on the one side and falling away in gullies on the other to the ground that is there. At the land's open side (with the
+    wide layer w drawn past it) it is a shore. A river keeps its way out, what stands its ground (but: the ponds left as they were). How many
+    lakes, how many cells came dry"""
+    lakes, n = 0, 0
+    for k, b in enumerate(ndimage.find_objects(lab, max_label=len(name) - 1), start=1):
+        if b is None or k in but:
+            continue
+        s = tuple(slice(max(q.start - 40, 0), min(q.stop + 40, m)) for q, m in zip(b, lab.shape))
+        L, H, lv = lab[s], np.array(G[s]), name[k][1]
+        r, c = np.arange(s[0].start, s[0].stop), np.arange(s[1].start, s[1].stop)
+        own = within(r[:, None], c[None, :])
+        W = L == k
+        by = ndimage.binary_dilation(W) & (L == 0)
+        if not (by & ((H < lv - 0.3) & own | ~own & (w is not None))).any():
+            continue
+        X, Z = np.meshgrid(x0 + c * C, z0 + r * C)
+        on = raster(L.shape, X[0, 0], Z[0, 0], R)[0]
+        bed = ndimage.distance_transform_edt(~on) * C if on.any() else np.full(L.shape, 1e6)
+        free = smooth(0.0, 0.2, ndimage.map_coordinates(_J['near'], [(Z - z0) / (2 * C), (X - x0) / (2 * C)], order=1, mode='nearest')) * smooth(40.0, 72.0, bed)
+        crest = lv + np.maximum(LIP[0] + LIP[1] * noise(X, Z, 230.0, 9601), 0.9)
+        into, out = 36.0 + 36.0 * noise(X, Z, 170.0, 9602), np.maximum(16.0 + 30.0 * noise(X, Z, 260.0, 9603), 0.0)
+        fall = LIP[3] + 0.15 * noise(X, Z, 340.0, 9604)
+        was, old = L > 0, H
+        if w is not None and not own.all():                        # the shore at the land's open side, from the wide layer's ground there
+            past = by & ~own
+            if past.any():
+                d, side = ndimage.distance_transform_edt(~past) * C, ndimage.distance_transform_edt(own) * C - C
+                far = 40.0 + 90.0 * smooth(-0.7, 0.7, noise(X, Z, 420.0, 9606)) + 0.5 * into
+                e = w.at(x0 + c * C, z0 + r * C)
+                up = e + (crest - e) * smooth(0.0, 64.0, side) - LIP[2] * np.maximum(d - far, 0.0)
+                H = np.where(W, H + (np.maximum(up, H) - H) * np.where(side < 1.0, 1.0, free), H).astype(np.float32)
+                L = np.where(W & (H >= lv + 0.02), 0, L).astype(lab.dtype)
+        for _ in range(3):
+            W = L == k
+            low = ndimage.binary_dilation(W) & (L == 0) & (H < lv - 0.3) & (bed > 3.5 * C) & (free > 0.0) & own
+            if not low.any():
+                break
+            half = ndimage.maximum_filter(ndimage.distance_transform_edt(W), 7) * C           # (a narrow water keeps half its width)
+            d = ndimage.distance_transform_edt(~low) * C
+            up = np.where(W, crest - LIP[2] * np.maximum(d - np.minimum(into, 0.5 * half - 8.0), 0.0), crest - fall * np.maximum(d - out, 0.0))
+            H = np.where((W | (L == 0)) & own, H + (np.maximum(up, H) - H) * free, H).astype(np.float32)
+            L = np.where(W & (H >= lv + 0.02), 0, L).astype(lab.dtype)
+        up = H - old
+        if up.max() > 12.0:
+            dry = ndimage.distance_transform_edt(L == 0) * C
+            H = np.where(L == 0, H + (roughened(gullied(H, X, Z, np.ones(H.shape, np.float32)), X, Z, np.ones(H.shape, np.float32)) - H) *
+                         smooth(2.0, 14.0, ndimage.gaussian_filter(up, 1.5)) * smooth(24.0, 100.0, dry) * free, H).astype(np.float32)
+        G[s], lab[s] = H, L
+        lakes, n = lakes + 1, n + int((was & (L == 0)).sum())
+    return lakes, n
+
+
+def cut_as(boxes, x0, z0, band):
+    """where a piece of water's rows were counted from before (cells from z0), so that where nothing moved the rows are the same: a row
+    begins half a cell before its first one, but the topmost, which reaches further"""
+    b = np.array(boxes)
+
+    def first(sl):
+        near = (b[:, 0] < x0 + sl[1].stop * C) & (b[:, 2] > x0 + sl[1].start * C) & (b[:, 1] < z0 + sl[0].stop * C) & (b[:, 3] > z0 + sl[0].start * C)
+        top = (b[near, 1] - z0) / C + 0.5
+        top = np.rint(top[np.abs(top - np.rint(top)) < 0.1]).astype(int)
+        return int(np.bincount(top % band).argmax()) if len(top) else sl[0].start
+    return first
+
+
+def dry_held(r, k, lab0, lab, G, x0, z0):
+    """a row that would lay water on held ground that was dry (a hollow beside a lake) as its own cells' lines; any other as it is"""
+    b = r['box']
+    i, j = np.arange(math.ceil((b[0] - x0) / C), math.floor((b[2] - x0) / C) + 1), np.arange(math.ceil((b[1] - z0) / C), math.floor((b[3] - z0) / C) + 1)
+    s = np.ix_(j, i)
+    if not ((_J['near'][np.ix_(j // 2, i // 2)] == 0.0) & (G[s] < r['level'] + 0.02) & (lab0[s] == 0)).any():
+        return [r]
+    out = []
+    for q, wet in zip(j, lab[s] == k):
+        e = np.flatnonzero(np.diff(np.concatenate([[False], wet, [False]]).astype(np.int8)))
+        for a, c in zip(e[::2], e[1::2]):
+            box = [x0 + (i[0] + a - 0.5) * C, z0 + (q - 0.5) * C, x0 + (i[0] + c - 0.5) * C, z0 + (q + 0.5) * C]
+            out.append(dict(r, box=box, x=0.5 * (box[0] + box[2]), z=0.5 * (box[1] + box[3])))
+    return out
+
+
+def on_water(r, k, lab, G, x0, z0):
+    """a row with dry land under its middle (a round shore lies slantwise in its box) drawn in to its own water and a cell round it; if that is not
+    enough, cut in two across and each half so: whoever asks where a lake is takes its rows' middles"""
+    b = r['box']
+    v, u = (r['z'] - z0) / C, (r['x'] - x0) / C
+    a, c = int(v), int(u)
+    if ndimage.map_coordinates(G[a:a + 2, c:c + 2], [[v - a], [u - c]], order=1)[0] <= r['level'] + 0.5:
+        return [r]
+    i, j = np.arange(math.ceil((b[0] - x0) / C), math.floor((b[2] - x0) / C) + 1), np.arange(math.ceil((b[1] - z0) / C), math.floor((b[3] - z0) / C) + 1)
+    wet = lab[np.ix_(j, i)] == k
+    if not wet.any():
+        return []
+    of = lambda q: dict(r, box=q, x=0.5 * (q[0] + q[2]), z=0.5 * (q[1] + q[3]))
+    u, v = np.flatnonzero(wet.any(0)), np.flatnonzero(wet.any(1))
+    i, j = i[max(u[0] - 1, 0):u[-1] + 2], j[max(v[0] - 1, 0):v[-1] + 2]
+    q = [max(b[0], x0 + (i[0] - 0.5) * C), max(b[1], z0 + (j[0] - 0.5) * C), min(b[2], x0 + (i[-1] + 0.5) * C), min(b[3], z0 + (j[-1] + 0.5) * C)]
+    if q != b:
+        return on_water(of(q), k, lab, G, x0, z0)
+    w = int(b[3] - b[1] > b[2] - b[0])
+    n = (i, j)[w]
+    if len(n) < 2:
+        return [r]
+    cut = (x0, z0)[w] + (n[len(n) // 2] - 0.5) * C
+    return [p for s in (w + 2, w) for p in on_water(of([cut if t == s else e for t, e in enumerate(b)]), k, lab, G, x0, z0)]
+
+
+def lake_rows(idx, lab0, lab, G, name, put, x0, z0):
+    """the rows of the lakes that moved made anew by the drawn bake's rule (bake_drawn_ground.py lake_rows), those that did not as they were,
+    a pond's (put) as they were where it went"""
+    of = lambda k: [r for r in idx['lakes'] if (str(r['id']).rsplit('.', 1)[0], float(r['level'])) == name[k]]
+    BD = _hr().BD
+    old, new = ndimage.find_objects(lab0, max_label=len(name) - 1), ndimage.find_objects(lab, max_label=len(name) - 1)
+    keep_, again = [], []
+    for k in range(1, len(name)):
+        a, b = old[k - 1], new[k - 1]
+        if a is None:            # (another's water by a second name: two bakes have it. Its rows stay where that water did)
+            box = [(slice(int((v[1] - z0) // C), int((v[3] - z0) // C) + 2), slice(int((v[0] - x0) // C), int((v[2] - x0) // C) + 2)) for v in (r['box'] for r in of(k))]
+            if all(np.array_equal(lab0[s], lab[s]) for s in box):
+                keep_.append(name[k])
+        elif a == b and np.array_equal(lab0[a] == k, lab[a] == k):
+            keep_.append(name[k])
+        else:
+            again.append(k)
+    rows = [r for r in idx['lakes'] if (str(r['id']).rsplit('.', 1)[0], float(r['level'])) in set(keep_)]
+    used, lost = {}, []
+    for r in rows:
+        used.setdefault(str(r['id']).rsplit('.', 1)[0], set()).add(int(str(r['id']).rsplit('.', 1)[1]))
+    for k in again:
+        if k in put:
+            rows += [dict(r, box=[r['box'][0] + put[k][0], r['box'][1] + put[k][1], r['box'][2] + put[k][0], r['box'][3] + put[k][1]]) for r in of(k)]
+            continue
+        if new[k - 1] is None:
+            lost.append(name[k])
+            continue
+        (a, b), m = new[k - 1], 12
+        j, i = max(a.start - m, 0), max(b.start - m, 0)
+        s = (slice(j, a.stop + m), slice(i, b.stop + m))
+
+        class D:
+            pass
+        D.wet, D.H, D.cell, D.s0, D.t0 = lab[s] == k, G[s], C, x0 + i * C, z0 + j * C
+        D.L = np.full(D.wet.shape, name[k][1])
+        got = BD.lake_rows(D, cut_as([r['box'] for r in of(k)], D.s0, D.t0, int(round(BD.LAKE_BAND / C))))
+        if not got:
+            lost.append(name[k])
+        u, n = used.setdefault(name[k][0], set()), 0
+        for r in [w for r in got for v in dry_held(r, k, lab0, lab, G, x0, z0) for w in on_water(v, k, lab, G, x0, z0)]:
+            while n in u:
+                n += 1
+            u.add(n)
+            rows.append(dict(r, id='%s.%d' % (name[k][0], n), level=name[k][1]))
+    return rows, len(again), lost
+
+
+# ------------------------------------------------------------------------------------------------------------------ the masks
+def _mask(m):
+    return np.frombuffer(zlib.decompress(base64.b64decode(m['z'])), np.uint8).reshape(m['nz'], m['nx'], len(m.get('channels', [0])))
+
+
+def _packed(A):
+    return base64.b64encode(zlib.compress(np.ascontiguousarray(A).tobytes(), 9)).decode('ascii')
+
+
+def _centres(m):
+    return np.meshgrid(m['x0'] + (np.arange(m['nx']) + 0.5) * m['cell'], m['z0'] + (np.arange(m['nz']) + 0.5) * m['cell'])
+
+
+def _inside(P, X, Z):
+    A, P = np.zeros(X.shape, bool), np.asarray(P, float)
+    for (a, b), (c, d) in zip(P, np.roll(P, -1, 0)):
+        if b != d:
+            A ^= ((b > Z) != (d > Z)) & (X < a + (Z - b) * (c - a) / (d - b))
+    return A
+
+
+def west_goes_on(west, w):
+    """THE WEST'S MASKS GO ON PAST ITS TILES. Its bake lays them on its own tiles and no further, and where the Rift goes on past those its bare
+    rock, its woods and its flowers stopped in a ruled line (x = -256 km). They follow its outline on and give out by degrees some kilometres
+    out (WEST_ON), the bare rock further along the ribs, the woods past it further up the hollows (w: the wide layer)"""
+    M, S = west.get('region_mask'), west.get('surface_mask')
+    if not M or not S:
+        return
+    old, was = _mask(M)[..., 0], _mask(S)
+    pad = int(min(40, (M['x0'] - w.x[0]) // M['cell'], (M['z0'] - w.z[0]) // M['cell'], (w.x[-1] - M['x0']) // M['cell'] - M['nx'],
+                  (w.z[-1] - M['z0']) // M['cell'] - M['nz']))         # (ten kilometres, but no wider than the far land)
+    k = int(round(M['cell'] / S['cell'])) * pad
+
+    def grown(m, n):
+        m.update(x0=m['x0'] - n * m['cell'], z0=m['z0'] - n * m['cell'], nx=m['nx'] + 2 * n, nz=m['nz'] + 2 * n)
+        X, Z = _centres(m)
+        own = np.zeros(X.shape, bool)
+        for i, j in west['tiles']:
+            own |= (np.floor(X / TILE) == i) & (np.floor(Z / TILE) == j)
+        H = w.at(X[0], Z[:, 0])
+        rib = H - ndimage.uniform_filter(H, 2 * int(1100.0 / m['cell']) + 1)
+        far = WEST_ON[0] + WEST_ON[1] * np.clip(rib / 90.0, -1.0, 1.0) + sum(a * noise(X, Z, s, 9611 + k) for k, (s, a) in enumerate(WEST_ON[2]))
+        far = np.clip(far, 900.0, pad * 256.0 / 1.25)
+        return X, Z, own, ndimage.distance_transform_edt(~own) * m['cell'], far
+    X, Z, own, d, far = grown(M, pad)
+    on = np.zeros(X.shape, np.uint8)
+    for key, c in (('w-rift-highland', 1), ('rift-rim-n', 1), ('rift-rim-s', 1), ('kimr', 3), ('rift', 2), ('labyrinth', 3), ('copper-glacier', 4), ('firebliss', 5)):
+        on[_inside(west['regions'][key]['drawn'], X, Z)] = c        # (bake_west_expansion.py region_mask's own order)
+    full = np.where(own, np.pad(old, pad), on)
+    M['z'] = _packed(np.where(own | (d < far), full, 0).astype(np.uint8))
+    X, Z, own, d, far = grown(S, k)
+    a, b = (np.minimum(((np.arange(n) + 0.5) * S['cell'] / M['cell']).astype(int), q - 1) for n, q in ((S['nz'], M['nz']), (S['nx'], M['nx'])))
+    rock = ndimage.gaussian_filter((np.isin(full[a][:, b], (1, 2)) * (1.0 - smooth(0.1 * far, 1.15 * far, d))).astype(np.float32), 3.0)
+    A = np.pad(was, ((k, k), (k, k), (0, 0)))
+    A[..., 0] = np.where(ndimage.distance_transform_edt(own) > 10.0, A[..., 0], np.round(rock * 255.0))
+    S['z'] = _packed(A)
+
+
+def ends_at(west):
+    """how many cells of the west's masks are still something at their box's sides: where they end in a ruled line"""
+    out = 0
+    for k in ('region_mask', 'surface_mask'):
+        A = _mask(west[k]).max(-1)
+        out += sum(int((v > 8 * (k == 'surface_mask')).sum()) for v in (A[0], A[-1], A[:, 0], A[:, -1]))
+    return out
+
+
+# ---------------------------------------------------------------------------------------------------------- the land's open sides
+def open_sides(T):
+    """the sides of the tiles with no tile past them, those in one line together: (side, the row or column of tiles, first, last + 1)"""
+    out = []
+    for side, di, dj in (('W', -1, 0), ('E', 1, 0), ('N', 0, -1), ('S', 0, 1)):
+        q = sorted((i, j) if di else (j, i) for i, j in T if (i + di, j + dj) not in T)
+        for a, b in q:
+            if out and out[-1][0] == side and out[-1][1] == a and out[-1][3] == b:
+                out[-1][3] = b + 1
+            else:
+                out.append([side, a, b, b + 1])
+    return out
+
+
+def brought(S, w, T, i0, j0, W, x0, z0):
+    """the ground S along every open side brought to the wide layer, which is what is drawn past it, each of the difference's waves over its
+    own length (bake_se_expansion.py spread). What stands stays. The most it was off, metres"""
+    spread, worst = _hr().SE.spread, 0.0
+    for _ in range(3):
+        off = 0.0
+        for side, a, b0, b1 in open_sides(T):
+            r = (a - (i0 if side in 'WE' else j0) + (side in 'ES')) * N + EDGE
+            c0, c1 = ((b0 - (j0 if side in 'WE' else i0)) * N + EDGE), ((b1 - (j0 if side in 'WE' else i0)) * N + EDGE)
+            c = np.arange(c0, c1 + 1)
+            if side in 'WE':
+                d = w.at([x0 + r * C], z0 + c * C)[:, 0] - S[c0:c1 + 1, r]
+            else:
+                d = w.at(x0 + c * C, [z0 + r * C])[0] - S[r, c0:c1 + 1]
+            # at an end where the land goes on past the corner, the corner is the land's
+            o = (-1 if side in 'WN' else 1)
+            for e, t in ((0, b0 - 1), (-1, b1)):
+                past = (a + o, t) if side in 'WE' else (t, a + o)
+                here = (a, t) if side in 'WE' else (t, a)
+                if past in T or here in T:
+                    k = np.arange(len(d))[:: 1 if e == 0 else -1]
+                    d = d * smooth(0.0, 48.0, k)
+            if np.abs(d).max() < 0.05:
+                continue
+            off = max(off, float(np.abs(d).max()))
+            n = int(min(SEAM[1], max(SEAM[0], math.ceil(float(np.abs(d).max()) / SEAM[2] / C))))
+            D = spread(d, n)
+            for e, t in ((0, b0 - 1), (-1, b1)):
+                past = (a + o, t) if side in 'WE' else (t, a + o)
+                here = (a, t) if side in 'WE' else (t, a)
+                if past in T or here in T:
+                    k = np.arange(len(d))[:: 1 if e == 0 else -1]
+                    D = D * smooth(0.0, 48.0, k)[None, :]
+            k = r - o * np.arange(n + 1)
+            if side in 'WE':
+                S[c0:c1 + 1][:, k] += (D.T * W(np.repeat(c[:, None], n + 1, 1), np.repeat(k[None, :], len(c), 0))).astype(np.float32)
+            else:
+                S[k, c0:c1 + 1] += (D * W(np.repeat(k[:, None], len(c), 1), np.repeat(c[None, :], n + 1, 0))).astype(np.float32)
+        worst = max(worst, off)
+    return worst
+
+
+# ------------------------------------------------------------------------------------------------------------------- the step
+def _open(name, shape, kind):
+    return np.lib.format.open_memmap(os.path.join(WORK, name + '.npy'), mode='w+', dtype=kind, shape=shape)
+
+
+def _part(folder, t, s):
+    p = os.path.join(folder, 'tiles', 't_%d_%d_%s.z' % (t[0], t[1], s))
+    return zlib.decompress(_read(p)) if os.path.exists(p) else None
+
+
+class Frame:
+    """the tiles in one sheet: where each lies on its cells"""
+
+    def __init__(self, idx):
+        self.T = sorted(tuple(t) for t in idx['tile']['list'])
+        i, j = [t[0] for t in self.T], [t[1] for t in self.T]
+        self.i0, self.j0 = min(i), min(j)
+        self.x0, self.z0 = self.i0 * TILE - EDGE * C, self.j0 * TILE - EDGE * C
+        self.shape = ((max(j) - self.j0 + 1) * N + 2 * EDGE + 1, (max(i) - self.i0 + 1) * N + 2 * EDGE + 1)
+        self.half = (self.shape[0] // 2 + 1, self.shape[1] // 2 + 1)
+        self.x, self.z = self.x0 + np.arange(self.shape[1]) * C, self.z0 + np.arange(self.shape[0]) * C
+        self.lo, self.hi = idx['h_range']
+
+    def at(self, t, step=1):
+        r, c, n = ((t[1] - self.j0) * N + EDGE) // step, ((t[0] - self.i0) * N + EDGE) // step, N // step + 1
+        return slice(r, r + n), slice(c, c + n)
+
+    def metres(self, A):
+        return (A * ((self.hi - self.lo) / 65535.0) + self.lo).astype(np.float32)
+
+    def ground(self, folder, t):
+        return self.metres(np.frombuffer(_part(folder, t, 'h'), '<u2').reshape(N + 1, N + 1))
+
+    # what the checks ask of a drawn land
+    def under(self, folder, idx):
+        """the ground at the rivers' points, not a number off the tiles"""
+        P = np.concatenate([np.asarray(r['pts'], float)[:, :2] for r in idx['rivers']])
+        out, T = np.full(len(P), np.nan), np.floor(P / TILE).astype(int)
+        for t in self.T:
+            m = (T == t).all(1)
+            if m.any():
+                out[m] = ndimage.map_coordinates(self.ground(folder, t), [(P[m, 1] - t[1] * TILE) / C, (P[m, 0] - t[0] * TILE) / C], order=1)
+        return out
+
+    def sheet(self, folder):
+        """its ground in one sheet, 9 km high off the tiles"""
+        S = np.full(self.shape, 9e3, np.float32)
+        for t in self.T:
+            S[self.at(t)] = self.ground(folder, t)
+        return S
+
+    def water(self, S, idx, up=0.0):
+        """the lakes' water, km2, what share of its shore has ground more than half a metre under the water beside it (no river's bed),
+        and the level it stands at on every cell (0: dry)"""
+        lab, name = lakes_on(idx, S, self.x0, self.z0)
+        lv = np.array([0.0] + [k[1] + up for k in name[1:]], np.float32)
+        if up:
+            lab = np.where(ndimage.binary_dilation(lab > 0, iterations=1), ndimage.maximum_filter(lab, 3), 0) * (S < 8e3)
+        R = np.concatenate([np.asarray(r['pts'], float)[:, :2] for r in idx['rivers']])
+        bed = np.zeros(self.shape, bool)
+        j, i = np.round((R[:, 1] - self.z0) / C).astype(int), np.round((R[:, 0] - self.x0) / C).astype(int)
+        for a in range(-3, 4):
+            for b in range(-3, 4):
+                bed[np.clip(j + a, 0, self.shape[0] - 1), np.clip(i + b, 0, self.shape[1] - 1)] = True
+        n = [0, 0]
+        for a, b in ((0, 1), (0, -1), (1, 0), (-1, 0)):
+            q = np.roll(lab, (a, b), (0, 1))
+            m = (lab == 0) & (q > 0) & ~bed & (S < 8e3)
+            n[0] += int(m.sum())
+            n[1] += int((S[m] < lv[q[m]] - 0.5).sum())
+        return float((lab > 0).sum()) * C * C * 1e-6, n[1] / max(n[0], 1), lv[lab]
+
+    def dry(self, S, idx, up=0.0):
+        """the lakes the game gives no water, by its two rules (xa_region_ground.gd): the ground falls more than 3 m under the level all round
+        every row (A LAKE WITH NO BASIN), or a river that comes to it has already run 12 m under it (LAKE_PERCHED)"""
+        key = lambda r: (str(r['id']).rsplit('.', 1)[0], float(r['level']))
+        at = lambda x, z: ndimage.map_coordinates(S, [(z - self.z0) / C, (x - self.x0) / C], order=1)
+        b, e, o = np.array([r['box'] for r in idx['lakes']]), np.arange(16) / 15.0, np.ones(16)
+        x, z = ([b[:, [k]] * (1.0 - u) + b[:, [k + 2]] * u for u in v] for k, v in ((0, (0.5, e, e, 0.0 * o, o)), (1, (0.5, 0.0 * o, o, e, e))))
+        lv = np.array([r['level'] for r in idx['lakes']]) + up
+        shore = (at(np.concatenate(x, 1), np.concatenate(z, 1)) >= lv[:, None] - 3.0).any(1)
+        held = {}
+        for r, s in zip(idx['lakes'], shore):
+            held[key(r)] = held.get(key(r), False) or bool(s)
+        out = {k for k, v in held.items() if not v}
+        row = np.zeros(self.shape, np.uint16)                       # the rows' boxes, as the game asks whose water a place is
+        for n in np.argsort(-lv):
+            i0, i1 = math.ceil((b[n, 0] - self.x0) / C), math.floor((b[n, 2] - self.x0) / C) + 1
+            j0, j1 = math.ceil((b[n, 1] - self.z0) / C), math.floor((b[n, 3] - self.z0) / C) + 1
+            row[j0:j1, i0:i1] = n + 1
+        for r in (r for r in idx['rivers'] if str(r['id']).startswith('xd.river.')):       # (those it cuts beds for)
+            P, _ = _along(np.asarray(r['pts'], float)[:, :2])
+            n = row[np.round((P[:, 1] - self.z0) / C).astype(int), np.round((P[:, 0] - self.x0) / C).astype(int)].astype(int)
+            lo = np.minimum.accumulate(np.where(n > 0, 9e3, at(P[:, 0], P[:, 1]) - 1.0))
+            out |= {key(idx['lakes'][k - 1]) for k in np.unique(n[(n > 0) & (lv[n - 1] > lo + 12.0)])}
+        return out
+
+    def open_off(self, folder, idx):
+        """how far the ground along the land's open sides is off the wide layer drawn past them"""
+        w, out = Wide(idx, folder), []
+        for side, a, b0, b1 in open_sides(set(self.T)):
+            for b in range(b0, b1):
+                t = (a, b) if side in 'WE' else (b, a)
+                x, z = t[0] * TILE + np.arange(N + 1) * C, t[1] * TILE + np.arange(N + 1) * C
+                H = self.ground(folder, t)
+                if side in 'WE':
+                    out.append(w.at(x[[0 if side == 'W' else -1]], z)[:, 0] - H[:, 0 if side == 'W' else -1])
+                else:
+                    out.append(w.at(x, z[[0 if side == 'N' else -1]])[0] - H[0 if side == 'N' else -1])
+        return np.abs(np.concatenate(out))
+
+
+def _codes_at(A, v):
+    """a mask's own value at cells v (rows, columns), its edge past it"""
+    return A[np.clip(v[0], 0, A.shape[0] - 1), np.clip(v[1], 0, A.shape[1] - 1)]
+
+
+def bend_at(x, z):
+    """the wander itself, metres: the place its ground is read from less the place, before anything holds it"""
+    out = [0.0, 0.0]
+    for k, (size, far) in enumerate(WANDER):
+        for q in (0, 1):
+            out[q] = out[q] + far * noise(x, z, size, 9001 + 2 * k + 37 * q)
+    return out
+
+
+def bake(jobs):
+    from concurrent.futures import ProcessPoolExecutor, ThreadPoolExecutor
+    T0 = time.time()
+
+    def say(s):
+        print('  %5.0f s  %s' % (time.time() - T0, s), flush=True)
+    HR = _hr()
+    idx = index()
+    f, w = Frame(idx), Wide(idx, GX)
+    T, x0, z0 = set(f.T), f.x0, f.z0
+    shutil.rmtree(WORK, ignore_errors=True)
+    os.makedirs(WORK, exist_ok=True)
+    print('natural land: %d tiles, %d x %d cells, %d at a time' % (len(T), f.shape[1], f.shape[0], jobs), flush=True)
+    # ---- the ground, and past the map's end the upland
+    was = w.H.copy()
+    own = {t: f.ground(GX, t) for t in f.T}
+    theirs = {tuple(t) for t in (idx.get(HR.KEY) or {}).get('tiles', [])}       # (they took the wide layer's ground there already)
+    flat = {t: w.at(t[0] * TILE + np.arange(N + 1) * C, t[1] * TILE + np.arange(N + 1) * C) for t in theirs}
+    past_map_end(w)
+    S = _open('sheet', f.shape, np.float32)
+    for r in range(0, f.shape[0], 500):
+        S[r:r + 500] = w.at(f.x, f.z[r:r + 500])
+    clim, wetness, terrace = _open('clim', f.half + (10,), np.uint8), _open('wetness', f.half, np.uint8), _open('terrace', f.half, np.uint8)
+    mine = _open('own', f.half, np.uint8)
+    clim[:] = w.C[np.clip(np.round((z0 + np.arange(f.half[0]) * 2 * C - w.z0) / w.ccell).astype(int), 0, w.C.shape[0] - 1)[:, None],
+                  np.clip(np.round((x0 + np.arange(f.half[1]) * 2 * C - w.x0) / w.ccell).astype(int), 0, w.C.shape[1] - 1)[None, :]]
+    m = N // 2 + 1
+    for t in f.T:
+        s, h = f.at(t), f.at(t, 2)
+        u = 1.0 - smooth(2.0, MAP_FADE, _left(t[0] * TILE + np.arange(N + 1) * C, t[1] * TILE + np.arange(N + 1) * C))
+        L = S[s] - own[t] if t not in theirs else S[s] - flat[t]
+        S[s] = own[t] + (L * u if u.max() > 0.0 else 0.0)
+        c = np.frombuffer(_part(GX, t, 'c'), np.uint8).reshape(m, m, 10)
+        clim[h] = np.where((u[::2, ::2] > 0.5)[..., None], clim[h], c)
+        wetness[h] = np.frombuffer(_part(GX, t, 'w'), np.uint8).reshape(m, m)
+        b = _part(GX, t, 't')
+        terrace[h] = 0 if b is None else np.frombuffer(b, np.uint8).reshape(m, m)
+        mine[h] = 1
+    # ---- the water on it, what stands, and what was made without the grid already
+    lab, name = lakes_on(idx, S, x0, z0)
+    np.save(os.path.join(WORK, 'wet.npy'), lab)
+    H, near = hold(idx, x0, z0, f.half)
+    np.save(os.path.join(WORK, 'hold.npy'), H)
+    np.save(os.path.join(WORK, 'near.npy'), near)
+    q = 8 * C
+    X, Z = np.meshgrid(x0 + np.arange((f.shape[1] - 1) // 8 + 2) * q, z0 + np.arange((f.shape[0] - 1) // 8 + 2) * q)
+    F = (1.0 - HR.anew(X, Z, (600.0, 3000.0))).astype(np.float32)
+    np.save(os.path.join(WORK, 'free.npy'), F)
+    X, Z = np.meshgrid(x0 + np.arange((f.shape[1] - 1) // 4 + 4) * 4 * C, z0 + np.arange((f.shape[0] - 1) // 4 + 4) * 4 * C)
+    B = np.stack(bend_at(X, Z)).astype(np.float32)
+    np.save(os.path.join(WORK, 'bend.npy'), B)
+    _J.update(x0=x0, z0=z0, hold=H, near=near, free=F, bend=B)
+    inside = np.asarray(mine) > 0
+    say('%d lakes; %.0f km2 of %.0f held as it is, %.0f more let go of by degrees' % (
+        len(name) - 1, ((H == 0.0) & inside).sum() * 1.024e-3, inside.sum() * 1.024e-3, ((H > 0.0) & (H < 1.0) & inside).sum() * 1.024e-3))
+    # ---- the land's open sides brought to what is drawn past them, but no shore, no bed and nothing that stands moved for it
+    R = np.concatenate([np.asarray(r['pts'], float)[:, :2] for r in idx['rivers']])
+
+    def give(lab, R):
+        D = lab[::2, ::2] > 0
+        i, j = np.round((R[:, 0] - x0) / (2 * C)).astype(int), np.round((R[:, 1] - z0) / (2 * C)).astype(int)
+        D[j, i] = True
+        G = (H * smooth(64.0, 420.0, ndimage.distance_transform_edt(~D).astype(np.float32) * np.float32(2 * C))).astype(np.float32)
+        return lambda r, c: 0.25 * (G[r // 2, c // 2] + G[(r + 1) // 2, c // 2] + G[r // 2, (c + 1) // 2] + G[(r + 1) // 2, (c + 1) // 2])
+    off = brought(S, w, T, f.i0, f.j0, give(lab, R), x0, z0)
+    say('its open sides brought to the wide layer: up to %.0f m off' % off)
+    # ---- the rivers, then every tile
+    lines, runs = rivers(idx)
+    np.savez(os.path.join(WORK, 'lines.npz'), **lines)
+    _write(os.path.join(WORK, 'job.json'), json.dumps({'x0': x0, 'z0': z0, 'levels': [k[1] for k in name[1:]]}).encode('utf-8'))
+    for A in (S, clim, wetness, terrace, mine):
+        A.flush()
+    d = np.hypot(*(lines['new'] - lines['eased'] - lines['move'][:, :2]).T)
+    say('%d rivers in %d lines: half their points go %.0f m, one in 20 %.0f, none over %.0f' % (len(runs), len(_runs(idx['rivers'])[0]),
+                                                                                         *np.percentile(d, (50, 95, 100))))
+    G, sure = _open('new', f.shape, np.float32), _open('sure', f.shape, np.float32)
+    lab2 = lab.copy()
+    out = {}
+    k = np.arange(-MEET, N + MEET + 1)
+    part = (smooth(-MEET - 1, MEET + 1, k) * smooth(-MEET - 1, MEET + 1, N - k)).astype(np.float32)
+    part = part[:, None] * part[None, :]
+    with ProcessPoolExecutor(jobs, initializer=_begin, initargs=(WORK,)) as ex:
+        for n, (t, r) in enumerate(ex.map(_job, f.T)):
+            s = f.at(t)
+            lab2[s] = r['lab']
+            s = tuple(slice(q.start - MEET, q.stop + MEET) for q in s)
+            G[s] += r['G'] * part
+            sure[s] += part
+            out[t] = {k: r[k] for k in ('clim', 'wetness', 'terrace')}
+            if n % 10 == 9 or n + 1 == len(f.T):
+                say('%d tiles' % (n + 1))
+    for r in range(0, f.shape[0], 500):
+        G[r:r + 500] /= np.maximum(sure[r:r + 500], 1e-6)
+    put = ponds(lab, lab2, S, G, name, x0, z0)
+    tiled = np.pad(np.asarray(mine) > 0, ((0, 1), (0, 1)))
+    within = lambda r, c: tiled[r // 2, c // 2] & tiled[(r + 1) // 2, (c + 1) // 2] & tiled[r // 2, (c + 1) // 2] & tiled[(r + 1) // 2, c // 2]
+
+    def past(G):                                                   # (outside the tiles the sheet is the wide layer)
+        for r in range(0, f.shape[0], 500):
+            s = within(np.arange(r, min(r + 500, f.shape[0]))[:, None], np.arange(f.shape[1])[None, :])
+            G[r:r + 500] = np.where(s, G[r:r + 500], w.at(f.x, f.z[r:r + 500]))
+    past(G)
+    water = lab2[::2, ::2] > 0
+    lip = lips(G, lab2, name, put, lines['new'], x0, z0, within)
+    # ---- the wide layer: inside the tiles it goes with their ground, outside it wanders too
+    X, Z = np.meshgrid(w.x, w.z)
+    ii, jj = np.round((X - x0) / C).astype(int), np.round((Z - z0) / C).astype(int)
+    sheet = (ii >= 0) & (jj >= 0) & (ii < f.shape[1]) & (jj < f.shape[0])
+    in_ = np.zeros(X.shape, bool)
+    in_[sheet] = np.asarray(mine)[jj[sheet] // 2, ii[sheet] // 2] > 0
+    free = (1.0 - HR.anew(X, Z, (600.0, 3000.0)))
+    free[sheet] = loose(X[sheet], Z[sheet])
+    bx, bz = bend_at(X, Z)
+    P = sample(w.H.astype(np.float32), (X + bx * free - w.x0) / w.cell, (Z + bz * free - w.z0) / w.cell)
+    new = np.where(free > 0.0, P, w.H)
+    dif, some = np.zeros(int(in_.sum())), np.zeros(int(in_.sum()))
+    a, b = ii[in_], jj[in_]
+    old = np.asarray(S)
+    for q in range(-2, 3):
+        for p in range(-2, 3):
+            v = np.clip(b + q, 0, f.shape[0] - 1), np.clip(a + p, 0, f.shape[1] - 1)
+            ok = within(*v)
+            dif += np.where(ok, G[v] - old[v], 0.0)
+            some += ok
+    new[in_] = w.H[in_] + dif / np.maximum(some, 1)
+    w.H = np.round((new - w.lo) / (w.hi - w.lo) * 65535.0) / 65535.0 * (w.hi - w.lo) + w.lo
+    past(G)
+    bank = banked(w, G, lab2, name, T, f.i0, f.j0)
+    past(G)
+    off = brought(G, w, T, f.i0, f.j0, give(lab2, lines['new']), x0, z0)
+    say('the wide layer after them; the open sides up to %.0f m off, brought to it again' % off)
+    more = lips(G, lab2, name, put, lines['new'], x0, z0, within, w)
+    dried = water & (lab2[::2, ::2] == 0)
+    for t in f.T:
+        d = dried[f.at(t, 2)]
+        if d.any():
+            out[t]['wetness'] = np.where(d, 0, np.frombuffer(out[t]['wetness'], np.uint8).reshape(m, m)).astype(np.uint8).tobytes()
+    say('%d lakes had water in the air: a lip of rock for each, %.1f km2 of it out of their water; %.1f km of shore where the land ends' % (
+        max(lip[0], more[0]), (lip[1] + more[1]) * C * C * 1e-6, bank * 1e-3))
+    # ---- written
+    rows, again, lost = lake_rows(idx, lab, lab2, G, name, put, x0, z0)
+    say('%d of %d lakes moved: %d rows (%d before)%s%s' % (again, len(name) - 1, len(rows), len(idx['lakes']), ', %d ponds set where their places went' % len(put) if put else '',
+                                                        '; LOST: %s' % lost if lost else ''))
+    where = {}
+    for r, p in zip(idx['rivers'], runs):
+        for u, v in zip(r['pts'], p):
+            where[round(u[0], 1), round(u[1], 1)] = [float(v[0]), float(v[1])]
+    moved = {r['id']: [[float(v[0]), float(v[1])] for v in p] for r, p in zip(idx['rivers'], runs)}
+    for k in ('rivers', 'streams_lines'):
+        idx[k] = [dict(r, pts=moved.get(r['id'], r['pts'])) for r in idx[k]]
+    idx['cascades'] = [where.get((round(c[0], 1), round(c[1], 1)), c[:2]) + list(c[2:]) for c in idx['cascades']]
+    idx['lakes'] = rows
+    west = idx.get('west_expansion') or {}
+    west_goes_on(west, w)
+    for k in ('region_mask', 'surface_mask'):
+        if k in west:
+            mk = west[k]
+            A, (X, Z) = _mask(mk), _centres(mk)
+            ok = (X > x0) & (Z > z0) & (X < f.x[-1]) & (Z < f.z[-1])
+            u = np.zeros(X.shape + (2,))
+            u[ok] = bent(X[ok], Z[ok])
+            jj, ii = np.indices(X.shape)
+            mk['z'] = _packed(_codes_at(A, (np.round(jj + u[..., 1] / mk['cell']).astype(int), np.round(ii + u[..., 0] / mk['cell']).astype(int))))
+    idx['wide'].update(min=float(w.H.min()), max=float(w.H.max()))
+    idx[KEY] = {'from': FROM, 'v': V, 'tiles': len(T), 'stands': hashlib.sha1(_read(STANDS)).hexdigest(), 'held_km2': round(float(((H == 0.0) & inside).sum() * 1.024e-3), 1),
+                'before': 'godot/data/xanadu-drawn-natural/before'}
+
+    def store(t):
+        s = f.at(t)
+        for k, v in (('h', codes(G[s], f.lo, f.hi).tobytes()), ('c', out[t]['clim']), ('w', out[t]['wetness']), ('t', out[t]['terrace'])):
+            name = os.path.join('tiles', 't_%d_%d_%s.z' % (t[0], t[1], k))
+            if os.path.exists(os.path.join(GX, name)):
+                _write(os.path.join(GX, name), zlib.compress(v, 6))
+    with ThreadPoolExecutor(jobs) as ex:
+        list(ex.map(store, f.T))
+    _write(os.path.join(GX, 'wide_h.u16'), codes(w.H, w.lo, w.hi).tobytes())
+    _write(os.path.join(GX, 'wide_clim.bin'), w.C.tobytes())
+    _write(os.path.join(GX, 'index.json'), json.dumps(idx, ensure_ascii=False).encode('utf-8'))
+    say('written')
+    return 0
+
+
+# ---------------------------------------------------------------------------------------------------------------- the checks
+def weave(H, period=119.0):
+    """how much stronger the ground's waves of about a scale-model pixel are along the map's axes than the ways between: 1 in a natural land,
+    a log for every window of 2 km with relief in it"""
+    n = 128
+    w, f = np.outer(np.hanning(n), np.hanning(n)), np.fft.fftfreq(n, C)
+    kx, kz = np.meshgrid(f, f)
+    k, a = np.hypot(kx, kz), np.degrees(np.arctan2(np.abs(kz), np.abs(kx)))
+    ring = np.abs(k * period - 1.0) < 0.045
+    ax, no = ring & ((a < 6.0) | (a > 84.0)), ring & (a > 14.0) & (a < 76.0)
+    jj, ii = np.indices((n, n)) - (n - 1) / 2.0
+    out = []
+    for j in range(0, H.shape[0] - n, 124):
+        for i in range(0, H.shape[1] - n, 124):
+            q = H[j:j + n, i:i + n]
+            if np.ptp(q) >= 40.0:
+                q = q - q.mean()
+                q = (q - jj * (q * jj).sum() / (jj * jj).sum() - ii * (q * ii).sum() / (ii * ii).sum()) * w
+                P = np.abs(np.fft.fft2(q)) ** 2
+                out.append(math.log(P[ax].mean() / P[no].mean()))
+    return out
+
+
+def straight(idx, theirs):
+    """what share of the rivers runs dead straight for 200 m, out of the tiles that were made without the grid already"""
+    n = [0, 0]
+    for r in idx['rivers']:
+        q = _along(np.asarray(r['pts'], float)[:, :2], 25.0)[0]
+        h = np.degrees(np.arctan2(*np.diff(q, axis=0).T[::-1]))
+        for k in range(len(h) - 8):
+            if (int(q[k, 0] // TILE), int(q[k, 1] // TILE)) not in theirs:
+                n[0] += np.abs((h[k:k + 8] - h[k] + 180.0) % 360.0 - 180.0).max() < 4.0
+                n[1] += 1
+    return n[0] / max(n[1], 1)
+
+
+def check():
+    """the land as it stands against the land as the bakes left it, each check with its negative"""
+    from concurrent.futures import ThreadPoolExecutor
+    fails = []
+
+    def ok(name, good, detail=''):
+        print('%s  %s  %s' % ('PASS' if good else 'FAIL', name, detail), flush=True)
+        if not good:
+            fails.append(name)
+    idx = index()
+    ok('the land is natural, by this version of the step, and the land it came from is kept', (idx.get(KEY) or {}).get('v') == V and made(), str(idx.get(KEY)))
+    if fails:
+        return 1
+    was = index(BEFORE)
+    ok('it was made round what stands today (stands.json)', idx[KEY]['stands'] == hashlib.sha1(_read(STANDS)).hexdigest(), 'else run the step again')
+    f, HR = Frame(idx), _hr()
+    theirs = {tuple(t) for t in (idx.get(HR.KEY) or {}).get('tiles', [])}
+    _, near = hold(was, f.x0, f.z0, f.half)
+    code = lambda folder, t: np.frombuffer(_part(folder, t, 'h'), '<u2').reshape(N + 1, N + 1)
+    m = N // 2 + 1
+
+    def fast(t):
+        """a tile's cells held as they were: every other one, and all (a cell between held ones is held)"""
+        held = near[f.at(t, 2)] == 0.0
+        big = np.zeros((N + 1, N + 1), bool)
+        big[::2, ::2] = held
+        big[1::2, ::2] = held[:-1] & held[1:]
+        big[::2, 1::2] = held[:, :-1] & held[:, 1:]
+        big[1::2, 1::2] = held[:-1, :-1] & held[1:, :-1] & held[:-1, 1:] & held[1:, 1:]
+        return held, big
+
+    def one(t):
+        a, b, v = code(GX, t), code(BEFORE, t), near[f.at(t, 2)]
+        held, big = fast(t)
+        # (not its last row and column: they are the next tile's first, which two bakes could disagree on, and the next tile's holds now)
+        lie = lambda folder, s: np.frombuffer(_part(folder, t, s), np.uint8).reshape(m, m, -1)[:-1, :-1][held[:-1, :-1]]
+        lie = sum(int((lie(GX, s) != lie(BEFORE, s)).any(-1).sum()) for s in 'cwt' if _part(BEFORE, t, s) is not None)
+        r = [int(big.sum()), int((a != b)[big].sum()), lie, 0, 0, None, None]
+        if t not in theirs:
+            free = np.repeat(np.repeat(v >= 1.0, 2, 0), 2, 1)[:N + 1, :N + 1]
+            r[3:] = [int(free.sum()), int((a != b)[free].sum()), weave(f.metres(a)), weave(f.metres(b))]
+        return r
+    with ThreadPoolExecutor(min(4, os.cpu_count() or 1)) as ex:
+        R = list(ex.map(one, f.T))
+    s = [sum(r[k] for r in R) for k in range(5)]
+    ok('the ground under what stands, and round it, is as it was to the last step', s[0] > 0 and s[1] == 0, '%.0f km2: %d cells differ' % (s[0] * C * C * 1e-6, s[1]))
+    ok('  and what lies on it: climate, rock, wet ground, terraces', s[2] == 0, '%d cells differ' % s[2])
+    ok('  negative: the open land is another', s[4] > 0.95 * s[3], '%.1f %% of %.0f km2' % (100.0 * s[4] / max(s[3], 1), s[3] * C * C * 1e-6))
+    w = [math.exp(np.mean(np.concatenate([r[k] for r in R if r[k]]))) for k in (5, 6)]
+    ok('no weave: waves of a scale-model pixel are no stronger along the map than across it', 0.75 < w[0] < 1.25, 'x %.2f' % w[0])
+    ok('  negative: before', w[1] > 1.8, 'x %.2f' % w[1])
+    a, b = straight(idx, theirs), straight(was, theirs)
+    ok('the rivers do not run in dead straight pieces', a < 0.2, '%.0f %% of their length for 200 m' % (100.0 * a))
+    ok('  negative: before', b > 0.4, '%.0f %%' % (100.0 * b))
+    # the rivers and lakes are the ones that were
+    same = [r['id'] for r in idx['rivers']] == [r['id'] for r in was['rivers']] and all(
+        len(r['pts']) == len(q['pts']) and r.get('bed') == q.get('bed') for r, q in zip(idx['rivers'], was['rivers']))
+    ok('every river is there by its number, point for point, falling as it fell', same, '%d rivers' % len(idx['rivers']))
+    over = lambda folder, d: f.under(folder, d) - np.concatenate([np.asarray(r['bed'], float) for r in idx['rivers']])
+    u = [np.nanpercentile(over(*q), (50, 95, 99)) for q in ((GX, idx), (BEFORE, was), (GX, was))]
+    ok('  in its bed', u[0][1] < u[1][1] + 0.5 and u[0][2] < u[1][2] + 1.0, 'the ground stands over it by %.1f m at one point in 20, %.1f at one in 100 (%.1f, %.1f before)' % (*u[0][1:], *u[1][1:]))
+    ok('  negative: the old lines on the new land are out of theirs', u[2][1] > u[1][1] + 3.0, '%.1f m at one in 20' % u[2][1])
+    key = lambda r: (str(r['id']).rsplit('.', 1)[0], float(r['level']))
+    now, gone = {key(r) for r in idx['lakes']}, {key(r) for r in was['lakes']} - {key(r) for r in idx['lakes']}
+    # (one water that two bakes had each named keeps one name)
+    meet = lambda a, b: a[0] < b[2] and a[2] > b[0] and a[1] < b[3] and a[3] > b[1]
+    gone = {k for k in gone if not all(any(q['level'] == r['level'] and meet(q['box'], r['box']) for q in idx['lakes']) for r in was['lakes'] if key(r) == k)}
+    ok('every lake is there by its name and level', now <= {key(r) for r in was['lakes']} and not gone, '%d waters%s' % (len(now), ', gone: %s' % gone if gone else ''))
+    G = [f.sheet(folder) for folder in (GX, BEFORE)]
+    c = [f.water(S, d) for S, d in zip(G, (idx, was))]
+    ok('  with as much water', 0.9 < c[0][0] / c[1][0] < 1.12, '%.0f km2, %.0f before' % (c[0][0], c[1][0]))
+    ok('  and none ends in the air, over the ground beside it, but where something stands', c[0][1] < 0.005, '%.2f %% of the shore' % (100.0 * c[0][1]))
+    ok('  negative: before', c[1][1] > 0.02, '%.2f %%' % (100.0 * c[1][1]))
+    x, z, lv = np.array([(r['x'], r['z'], r['level']) for r in idx['lakes']]).T
+    dry = lambda by: np.mean(ndimage.map_coordinates(G[0], [(z - f.z0) / C, (x + by - f.x0) / C], order=1) > lv + 2.0)
+    ok('  each row of it with its middle on the water', dry(0.0) < 0.01, '%.1f %% of %d over dry land' % (100.0 * dry(0.0), len(lv)))
+    ok('  negative: not 200 m beside it', dry(200.0) > 0.1, '%.0f %%' % (100.0 * dry(200.0)))
+    n = [int(((c[0][2][f.at(t)] != c[1][2][f.at(t)]) & b).sum()) for t in f.T for b in fast(t)[1:]]
+    ok('  and over what stands it lies as it lay', sum(n) == 0, '%d cells differ' % sum(n))
+    ok('  negative: a lake 3 m higher does', f.water(G[0], idx, 3.0)[1] > c[0][1] + 0.05)
+    a, b, n = f.dry(G[0], idx), f.dry(G[1], was), f.dry(G[0], idx, 60.0)
+    ok('  the game gives water to every one it gave to', not (a - b), '%d it holds dry, %d before%s' % (len(a), len(b), ': %s' % sorted(a - b)[:6] if a - b else ''))
+    ok('  negative: not to one 60 m higher', len(n) > len(a) + 40, '%d of them dry' % len(n))
+    # no seams
+    T, bad = set(f.T), 0
+    for i, j in f.T:
+        for q, e, g in (((i + 1, j), np.s_[:, -1], np.s_[:, 0]), ((i, j + 1), np.s_[-1], np.s_[0])):
+            bad += q in T and not np.array_equal(code(GX, (i, j))[e], code(GX, q)[g])
+    ok('two tiles meet in the same ground', bad == 0, '%d seams torn' % bad)
+    o = [f.open_off(folder, d) for folder, d in ((GX, idx), (BEFORE, was))]
+    ok('the land\'s open sides meet the wide layer', np.percentile(o[0], 95) < 2.0, '%.1f m off at one place in 20 (%.0f before)' % (np.percentile(o[0], 95), np.percentile(o[1], 95)))
+    if 'surface_mask' in (idx.get('west_expansion') or {}):
+        e = [ends_at(d['west_expansion']) for d in (idx, was)]
+        ok('the west\'s masks give out by themselves, none at its box\'s side', e[0] == 0, '%d cells' % e[0])
+        ok('  negative: before', e[1] > 100, '%d cells' % e[1])
+    print('%d of the checks failed' % len(fails) if fails else 'all passed')
+    return 1 if fails else 0
+
+
+def main(argv):
+    if '--undo' in argv:
+        undo()
+        return 0
+    if '--check' in argv:
+        return check()
+    if not os.path.exists(os.path.join(GX, 'index.json')):
+        print('there is no drawn land in %s yet: bake_drawn_ground.py bakes it' % GX)
+        return 1
+    undo()
+    HR = _hr()
+    if HR.KEY not in index():
+        first = [n for k, n in (('se_expansion', 'bake_se_expansion.py'), ('west_expansion', 'bake_west_expansion.py')) if k not in index()]
+        if first:
+            print('the drawn land is not whole yet: run %s first' % ', then '.join(first))
+            return 1
+        print('the High Rift is not in the drawn land yet: baking it first', flush=True)
+        again = []
+    else:                   # merged once more: its edges, the wide layer's east and the climate it mends read what the others have written
+        again = ['--merge']
+    if not again or os.path.exists(os.path.join(HR.OUT, 'index.json')):
+        shutil.rmtree(BEFORE, ignore_errors=True)               # (or that bake would run this step itself. The land is as it was: undo())
+        subprocess.run([sys.executable, os.path.join(HERE, 'bake_high_rift_expansion.py')] + again, check=True)
+    jobs = [int(a.split('=')[1]) for a in argv if a.startswith('--jobs=')]
+    keep()
+    r = bake(jobs[0] if jobs else min(4, max(1, (os.cpu_count() or 2) - 1)))
+    shutil.rmtree(WORK, ignore_errors=True)
+    return r
+
+
+if __name__ == '__main__':
+    sys.exit(main(sys.argv[1:]))
