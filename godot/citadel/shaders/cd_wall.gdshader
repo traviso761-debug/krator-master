@@ -22,14 +22,17 @@ uniform float rough_add = 0.0;
 uniform float rough_min = 0.2;
 uniform float spec = 0.35;
 uniform vec3 smoke = vec3(0.0);                // lamps burn under it: from this height (the zone's metres) it is brown, from that it is black; how much
+uniform float arm = 0.0;                       // ... and somebody scrubs it as high as they reach: so far apart are the places they stood in (metres)
 varying float side;
 varying float tall;
+varying float along;
 
 const vec3 L = vec3(0.2126, 0.7152, 0.0722);
 
 void vertex() {
 	side = 1.0 - smoothstep(0.35, 0.8, abs(NORMAL.y));
 	tall = VERTEX.y;
+	along = VERTEX.x + VERTEX.z;
 }
 
 void fragment() {
@@ -53,7 +56,14 @@ void fragment() {
 	}
 	if (smoke.z > 0.0) {
 		float tongue = dot(textureLod(alb, vec2(uv.x * 1.3 + 0.2, uv.y * 0.10), 1.0).rgb, L) / mean_l - 1.0;
-		float s = clamp((tall - smoke.x) / (smoke.y - smoke.x) + slow * 0.16 + tongue * 0.22, 0.0, 1.0) * smoke.z;
+		float high = tall;
+		if (arm > 0.0) {
+			float u = along / arm;
+			float f = fract(u) - 0.5;
+			float r = fract(sin(mod(floor(u), 4096.0) * 12.9898 + 1.7) * 43758.5453);
+			high += arm * arm * f * f * 0.70 + 0.075 * r;
+		}
+		float s = clamp((high - smoke.x) / (smoke.y - smoke.x) + slow * 0.16 + tongue * 0.22, 0.0, 1.0) * smoke.z;
 		c *= mix(vec3(1.0), vec3(0.42, 0.285, 0.175), smoothstep(0.0, 0.55, s));
 		c = mix(c, vec3(0.0110, 0.0088, 0.0068) * (0.75 + 0.5 * l), smoothstep(0.28, 1.0, s));
 		r = mix(r, 0.60, s);

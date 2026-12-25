@@ -514,6 +514,9 @@ static func _over_the_chasm(z: Node3D, k: Cd, x: float) -> void:
 	ops.append({"x": mid - 138.6, "y": -1.9 - FOOT, "w": 1.5, "h": 2.2, "head": "flat", "orders": [[0.16, 0.05, "cu.bk"]], "rev": "pt.wh", "deep": 2.2, "sill": "cal"})
 	ops.append({"x": mid - 142.0, "y": -1.2 - FOOT, "w": 1.1, "h": 1.7, "head": "trap", "orders": [[0.16, 0.05, "cu.bk"]], "rev": "pt.wh", "deep": 2.2, "sill": "cal"})
 	ops.append({"x": mid - 146.0, "y": -2.36 - FOOT, "w": 2.4, "h": 2.6, "head": "round", "n": 14, "orders": [[0.22, 0.08, "cal"], [0.08, 0.04, "gz.tq"]], "rev": "pt.wh", "deep": 2.2, "sill": "", "door": true})
+	# and south of the bridge the household: the end of its passage, the servants' hall, the men's loft, each through two metres of the old wall
+	for q: Array in [[165.6, 0.95, 1.3, 1.7], [174.2, 1.35, 1.2, 2.3], [180.5, 1.05, 2.1, 2.9], [186.8, 1.35, 1.2, 2.3], [195.2, 1.4, 1.2, 2.2], [202.7, 1.2, 1.9, 2.9], [210.2, 1.4, 1.2, 2.2]]:
+		ops.append(_loophole(mid - float(q[0]), float(q[1]) - 2.5 - FOOT, q[2], q[3]))
 	Shell.wall(z, a, b, v2(x + 30.0, 160.0), FOOT, y1, TAKHT, ops, {"ends": [false, false], "t": 1.2})
 	k.on_wall(a, b, v2(x + 30.0, 160.0), FOOT)
 	for j in 5:      # a grate of bronze as high as one's belt before each fire
@@ -522,12 +525,20 @@ static func _over_the_chasm(z: Node3D, k: Cd, x: float) -> void:
 	k.pop()
 
 
+## a window of the household below, as the terrace shows it: a deep hole with bars in it (cd_old.gd embrasure is its other side)
+static func _loophole(at: float, y: float, w: float, h: float) -> Dictionary:
+	return {"x": at, "y": y, "w": w + 0.06, "h": h + 0.06, "head": "flat", "orders": [[0.24, -0.05, "old.d"]], "rev": "old.d", "deep": 0.55, "sill": "old.d"}
+
+
 static func _takht(z: Node3D) -> void:
 	var k: Cd = z.k
 	for s: float in [-1.0, 1.0]:
 		var x := s * 62.35
 		if s < 0.0:
-			Shell.wall(z, v2(x - 0.44, 95.5), v2(x - 0.44, 230.4), v2(x - 30.0, 160.0), -1.5, F - 0.12, TAKHT, [], {"ends": [false, false], "t": 1.2})
+			var ops: Array = []      # (on this side the linen cellar and the women's loft look out, a hand over the ground)
+			for q: Array in [[174.17, 1.3, 0.92], [180.5, 1.3, 0.92], [186.83, 1.3, 0.92], [195.17, 1.3, 0.96], [202.7, 1.7, 0.98], [210.23, 1.3, 0.96]]:
+				ops.append(_loophole(float(q[0]) - 162.95, 3.62 - 2.5 + 1.5, q[1], q[2]))
+			Shell.wall(z, v2(x - 0.44, 95.5), v2(x - 0.44, 230.4), v2(x - 30.0, 160.0), -1.5, F - 0.12, TAKHT, ops, {"ends": [false, false], "t": 1.2})
 		else:
 			_over_the_chasm(z, k, x)
 		k.on_wall(v2(x, 95.5), v2(x, 230.4), v2(x + s * 30.0, 160.0), F - 0.12)

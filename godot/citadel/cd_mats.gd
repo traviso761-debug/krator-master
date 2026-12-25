@@ -331,6 +331,24 @@ const CD := {
 	"lime.w": {"cs": "cd_wall", "lib": "plaster.limewash.red", "tile": 2.6, "norm": true, "nscale": 0.55, "flake": 0.10, "below": "8a8272", "cloud": 0.22, "brush": 0.35, "pour": 0.15, "tint": "cbc4b2", "spec": 0.25},
 	"one": {"cs": "cd_plank", "lib": "wood.weathered_brown_planks", "tile": 1.7, "gi": Color(0.26, 0.20, 0.13)},      # a plank thirty metres long (the table of the servants' hall)
 	"boro": {"cs": "cd_boro", "lib": "cloth.linen.sea", "tile": 0.34, "gi": Color(0.10, 0.12, 0.17)},      # the quilt over forty beds
+	"smoky": {"lib": "stone.obsidian", "tile": 1.4, "gain": 0.9, "calm": 0.5, "nscale": 0.02, "rough_mul": 0.12, "rough_min": 0.05, "spec": 0.62},      # the lamps' glass: nobody has yet got all the smoke out of it
+	"scrub": {"lib": "wood.medieval_wood", "tile": 2.3, "sat": 0.12, "norm": true, "tint": "7b705e", "macro_k": 0.5, "nscale": 0.8, "calm": 0.10, "rough_add": 0.10, "spec": 0.22},      # boards that are scrubbed with sand on Ṭyūsḍē
+	"old.h": {"lib": "stone.chiselled", "tile": 1.9, "sat": 0.0, "norm": true, "tint": "4c4c45", "macro_k": 0.6, "nscale": 0.35, "calm": 0.4, "rough_mul": 0.42, "rough_min": 0.24, "spec": 0.45},      # ... where hands go round a column
+	# the kitchens (cd_z_kitchen.gd): scrubbed white as high as the tallest scullion reaches, and black from there on
+	"kit": {"cs": "cd_wall", "lib": "stone.chiselled", "tile": 1.5, "norm": true, "nscale": 0.9, "flake": 0.30, "below": "57544c", "cloud": 0.26, "brush": 0.60, "tint": "b9b2a2", "spec": 0.30, "smoke": Vector3(2.36, 2.47, 1.0), "arm": 0.92, "gi": Color(0.28, 0.27, 0.24)},
+	"kit.l": {"cs": "cd_wall", "lib": "plaster.limewash.red", "tile": 2.6, "norm": true, "nscale": 0.55, "flake": 0.20, "below": "6b6253", "cloud": 0.26, "brush": 0.30, "tint": "c2baa8", "spec": 0.28, "smoke": Vector3(2.36, 2.47, 1.0), "arm": 0.92, "gi": Color(0.28, 0.27, 0.24)},
+	"kit.w": {"cs": "cd_wall", "lib": "stone.chiselled", "tile": 1.5, "norm": true, "nscale": 0.9, "flake": 0.30, "below": "57544c", "cloud": 0.26, "brush": 0.60, "tint": "b9b2a2", "spec": 0.30, "gi": Color(0.42, 0.40, 0.36)},      # (the same where nothing burns)
+	"slab": {"lib": "rock.marble.white", "tile": 2.4, "sat": 0.35, "norm": true, "tint": "a39c8d", "nscale": 0.10, "rough_mul": 0.9, "rough_add": 0.10, "spec": 0.35, "macro_k": 0.4},      # a table scrubbed three times a day
+	"dish": {"lib": "ceramic.glaze", "tile": 0.6, "sat": 0.0, "norm": true, "tint": "d2ccbe", "nscale": 0.02, "rough_mul": 0.8, "rough_add": 0.12, "spec": 0.42, "macro_k": 0.0},
+	"wa.clear": {"cs": "cd_clear", "cast": false, "gi": Color(0.40, 0.40, 0.37)},
+	"kit.v": {"cs": "cd_wall", "lib": "brick.buff", "tile": 0.74, "norm": true, "nscale": 1.0, "tint": "5a5244", "spec": 0.14, "smoke": Vector3(-9.0, -8.0, 1.0), "gi": Color(0.016, 0.013, 0.011)},
+	"fire": {"cs": "cd_fire", "cast": false, "gi": Color(0, 0, 0)},
+	"ash": {"lib": "ash.hearth", "tile": 0.9, "sat": 0.4, "macro_k": 0.3, "nscale": 1.2, "spec": 0.1},
+	"burnt": {"lib": "wood.tarred", "tile": 0.8, "sat": 0.0, "norm": true, "tint": "1c1a18", "nscale": 1.6, "rough_add": 0.2, "spec": 0.25},
+	"copp.k": {"both": true, "lib": "metal.brass.burnished", "tile": 1.2, "metal": 1.0, "sat": 0.3, "tint": "c48a72", "gain": 0.78, "calm": 0.4, "rough_mul": 0.8, "rough_add": 0.12, "nscale": 0.14, "macro_k": 0.5, "gi": Color(0.20, 0.10, 0.07)},      # (pans that hang by the fire all day)
+	"sugar": {"cs": "cd_sugar", "lib": "stone.alabaster", "gi": Color(0.55, 0.40, 0.24)},
+	"loaf": {"lib": "ground.gypsum.crust", "tile": 1.3, "sat": 0.0, "norm": true, "tint": "cfcac0", "nscale": 0.35, "calm": 0.4, "macro_k": 0.4, "rough_add": 0.10, "spec": 0.35},      # sugar as it comes, in a cone
+	"fish": {"cs": "cd_fish", "cast": false, "gi": Color(0.02, 0.02, 0.02)},
 	"flag": {"lib": "stone.flag.basalt", "tile": 2.7, "sat": 0.35, "macro_k": 0.5, "nscale": 0.9, "gain": 0.92, "spec": 0.35, "rough_mul": 0.85},
 	"flag.w": {"lib": "stone.flag.basalt", "tile": 2.7, "sat": 0.35, "macro_k": 0.4, "nscale": 0.35, "gain": 0.80, "spec": 0.5, "rough_mul": 0.42, "rough_add": 0.04},
 	"flag.t": {"lib": "stone.basalt.polished", "tile": 1.4, "sat": 0.3, "nscale": 0.4, "gain": 0.55, "spec": 0.5, "rough_mul": 0.6},
@@ -500,6 +518,11 @@ const CD := {
 	"ja.c": {"cs": "cd_jali", "lib": "stone.travertine", "tile": 1.6, "pat": 2, "cell": 0.42, "bar": 0.05, "gi": Color(0.35, 0.3, 0.25)},
 	"ja.wh": {"cs": "cd_jali", "lib": "stone.marble.calacatta", "tile": 1.6, "pat": 3, "cell": 0.5, "bar": 0.035, "gi": Color(0.4, 0.4, 0.4)},
 	# what is eaten
+	"food.egg": {"lib": "plaster.white_stucco_02", "tile": 0.4, "sat": 0.0, "norm": true, "tint": "c4b090", "macro_k": 0.0, "nscale": 0.08, "rough_mul": 0.7, "spec": 0.35},
+	"food.onion": {"lib": "ceramic.terracotta", "tile": 0.3, "sat": 0.0, "norm": true, "tint": "4f2f18", "macro_k": 0.5, "nscale": 0.4, "rough_mul": 0.6, "spec": 0.30},
+	"food.crust": {"lib": "food.crust", "tile": 0.55, "sat": 0.75, "macro_k": 0.5, "nscale": 1.0, "spec": 0.25},
+	"food.root": {"lib": "ceramic.terracotta", "tile": 0.3, "sat": 0.0, "norm": true, "tint": "3a1c20", "macro_k": 0.6, "nscale": 0.8, "spec": 0.2},
+	"food.leaf": {"lib": "ceramic.terracotta", "tile": 0.25, "sat": 0.0, "norm": true, "tint": "2e381f", "macro_k": 0.9, "nscale": 1.4, "spec": 0.25},
 	"food.rice": {"lib": "plaster.white_stucco_02", "tile": 0.35, "sat": 0.0, "norm": true, "tint": "ecc060", "macro_k": 0.0, "nscale": 1.0, "spec": 0.35},
 	"food.ruby": {"lib": "ceramic.glaze", "tile": 0.5, "sat": 0.0, "norm": true, "tint": "8a0614", "macro_k": 0.0, "nscale": 0.1, "spec": 0.6},
 	"food.saff": {"lib": "ceramic.glaze", "tile": 0.5, "sat": 0.0, "norm": true, "tint": "e08a08", "macro_k": 0.0, "nscale": 0.1, "rough_add": 0.2, "spec": 0.45},
@@ -751,7 +774,7 @@ func mat(key: String) -> Material:
 			m.set_shader_parameter("mean_l", maxf(0.02, a.r * 0.2126 + a.g * 0.7152 + a.b * 0.0722))
 			if not s.has("pour"):
 				m.set_shader_parameter("pour", 0.0)
-		"cd_shroud", "cd_leafgold", "cd_salt", "cd_net", "cd_plank", "cd_boro":
+		"cd_shroud", "cd_leafgold", "cd_salt", "cd_net", "cd_plank", "cd_boro", "cd_sugar":
 			m.set_shader_parameter("alb", tex(lib, "albedo"))
 			m.set_shader_parameter("nrm", tex(lib, "normal"))
 			var a := avg(lib)

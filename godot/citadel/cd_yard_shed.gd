@@ -85,9 +85,10 @@ static func basket(k: Cd, what: String, r := 0.25) -> String:
 	var h := r * 0.95
 	p.lathe("reedm", PackedVector2Array([v2(0.0, 0.0), v2(r * 0.72, 0.0), v2(r * 0.86, h * 0.4), v2(r * 0.97, h * 0.9), v2(r * 1.03, h), v2(r * 0.95, h), v2(r * 0.88, h * 0.72)]), 18)
 	p.tube("straw", Cd.up3(Cd.ring(18, r * 1.0, Vector2.ZERO), h) , 0.014, 5)
-	var key := what if what.contains(".") else "food." + what
+	var cloth := what.contains(".") or what == "linen"
+	var key := what if cloth else "food." + what
 	p.lathe(key, PackedVector2Array([v2(r * 0.93, h * 0.86), v2(r * 0.66, h * 1.16), v2(r * 0.30, h * 1.34), v2(0.0, h * 1.38)]), 14)
-	if not what.contains("."):
+	if not cloth:
 		var rng := RandomNumberGenerator.new()
 		rng.seed = hash(nm)
 		for i in 16:

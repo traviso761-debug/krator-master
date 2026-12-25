@@ -417,8 +417,9 @@ func _show_neighbours(eye: Vector3) -> void:
 	var sees: Array = sp.get("sees", [])
 	var inside := not bool(sp.get("out", false))
 	var buried := active in DEEP and not bool(sp.get("open", false))
+	var stairs := _on_a_stair(eye)
 	for id: String in zones:
-		var on := id == active or id in sees or id == "land"
+		var on := id == active or id in sees or id == "land" or id in stairs
 		if not on:
 			var q := _spec(id)
 			var out: bool = q.get("out", not Plan.ZONES.has(id))
@@ -445,6 +446,30 @@ func _show_neighbours(eye: Vector3) -> void:
 	for id: String in zones:      # ... and what stands for a zone while it is put away
 		for q: String in (zones[id].get("stands") as Dictionary):
 			((zones[id].get("stands") as Dictionary)[q] as Node3D).visible = not (zones.has(q) and (zones[q] as Node3D).visible)
+
+
+## two zones that a stair joins are both drawn while somebody is on it: whichever of them one is in, the other is what one would look into
+const STAIR := Vector2(9.0, 7.5)      # (so near it on the plan, and so near the other end's floor)
+var _stairs := {}
+func _on_a_stair(eye: Vector3) -> Array:
+	if not KFxSwitch.on("cd_stairs"):
+		return []
+	if _stairs.is_empty():
+		var by: Dictionary = Plan.by_id(rooms)
+		for l: Array in Plan.LINKS:
+			if str(l[6]) in ["stair", "spiral", "ramp"] and by.has(l[0]) and by.has(l[1]) and by[l[0]]["zone"] != by[l[1]]["zone"]:
+				for q: Array in [[l[0], l[1]], [l[1], l[0]]]:
+					var id := str(by[q[0]]["zone"])
+					if not _stairs.has(id):
+						_stairs[id] = []
+					(_stairs[id] as Array).append([str(by[q[1]]["zone"]), Vector3(float(l[2]), float(by[q[1]]["y"]) + 1.6, float(l[3]))])
+	var out: Array = []
+	for q: Array in _stairs.get(active, []):
+		var d := eye - (q[1] as Vector3)
+		var more := 1.5 if zones.has(q[0]) and (zones[q[0]] as Node3D).visible else 0.0
+		if Vector2(d.x, d.z).length() < STAIR.x + more and absf(d.y) < STAIR.y + more:
+			out.append(q[0])
+	return out
 
 
 ## the engine takes eight boxes of bounced light into a picture and drops the rest as it likes: here the rooms one stands in come first, then what is nearest

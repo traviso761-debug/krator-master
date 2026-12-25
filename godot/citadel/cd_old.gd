@@ -157,16 +157,30 @@ static func _stone(k: Cd, key: String, p0: PackedVector2Array, deep: float, rng:
 		per += p[j].distance_to(p[(j + 1) % m])
 	if ar < 0.010 or ar / per < 0.028:
 		return
-	var ins := minf(0.060, 0.62 * ar / per)
 	var q := PackedVector2Array()
 	for j in m:
 		var a := p[(j + m - 1) % m]
 		var b := p[j]
 		var c := p[(j + 1) % m]
-		var r := minf(0.042, 0.30 * minf(a.distance_to(b), b.distance_to(c)))
+		var r := minf(0.030 + 0.034 * rng.randf(), 0.32 * minf(a.distance_to(b), b.distance_to(c)))
 		q.append(b + (a - b).normalized() * r)
 		q.append(b + (c - b).normalized() * r)
 	var n := q.size()
+	var inn := PackedVector2Array()      # which way is inwards, at each of its corners
+	for j in n:
+		var d := (q[(j + 1) % n] - q[(j + n - 1) % n]).normalized()
+		inn.append(v2(-d.y, d.x))
+	var ins := minf(0.042, 0.62 * ar / per)
+	var cap := PackedVector2Array()
+	var tri := PackedInt32Array()
+	for f: float in [1.0, 0.72, 0.5, 0.3, 0.12, 0.0]:      # (a sharp corner leaves its edge less room to be round in)
+		cap.clear()
+		for j in n:
+			cap.append(q[j] + inn[j] * ins * f)
+		tri = Geometry2D.triangulate_polygon(cap)
+		if not tri.is_empty():
+			ins *= f
+			break
 	var t := rng.randi() % 4
 	var ca: float = [1.0, 0.0, -1.0, 0.0][t]
 	var sa: float = [0.0, 1.0, 0.0, -1.0][t]
@@ -175,18 +189,14 @@ static func _stone(k: Cd, key: String, p0: PackedVector2Array, deep: float, rng:
 	var bf := k.buf(key)
 	var i0 := bf.v.size()
 	var T := (k.xf.basis * Vector3(ca, sa, 0.0)).normalized()
-	var cap := PackedVector2Array()
-	for ring: Array in [[0.002, -0.012, 0.86, 0.50], [ins * 0.36, full * 0.60, 0.56, 0.83], [ins, full, 0.12, 0.99]]:
+	for ring: Array in [[0.0, -0.012, 0.86, 0.50], [0.36, full * 0.60, 0.56, 0.83], [1.0, full, 0.12, 0.99]]:
 		for j in n:
-			var d := (q[(j + 1) % n] - q[(j + n - 1) % n]).normalized()
-			var nn := v2(-d.y, d.x)
-			var w := q[j] + nn * float(ring[0])
+			var nn := inn[j]
+			var w := q[j] + nn * (0.002 + (ins - 0.002) * float(ring[0]))
 			bf.v.append(k.xf * Vector3(w.x, w.y, ring[1]))
 			bf.n.append((k.xf.basis * Vector3(-nn.x * float(ring[2]), -nn.y * float(ring[2]), ring[3])).normalized())
 			bf.t.append_array(PackedFloat32Array([T.x, T.y, T.z, 1.0]))
 			bf.u.append(v2(ca * w.x + sa * w.y, sa * w.x - ca * w.y) + uo)
-			if ring[2] == 0.12:
-				cap.append(w)
 	var turned := k.xf.basis.determinant() < 0.0
 	for r in 2:
 		for j in n:
@@ -196,7 +206,6 @@ static func _stone(k: Cd, key: String, p0: PackedVector2Array, deep: float, rng:
 				bf.i.append_array(PackedInt32Array([a, b, b + n, a, b + n, a + n]))
 			else:
 				bf.i.append_array(PackedInt32Array([a, b + n, b, a, a + n, b + n]))
-	var tri := Geometry2D.triangulate_polygon(cap)
 	for j in range(0, tri.size(), 3):
 		var a := cap[tri[j]]
 		var b := cap[tri[j + 1]]
@@ -237,10 +246,10 @@ static func wall(z: Node3D, a: Vector2, b: Vector2, c: Vector2, top: float, ops:
 			var y: float = op["y"]
 			k.put(flame(k), Transform3D(Basis(Vector3.UP, s * 3.0), Vector3(s, y + 0.004, -0.10)))
 			k.put(Parts.soot(k, false, 0.62), Transform3D(Basis.IDENTITY, Vector3(s, y + float(op["h"]) + 0.16, float(o.get("deep", 0.05)) * 1.5 + 0.012)))
-			z.omni(fr * Vector3(s, y + 0.18, 0.30), WARM, o.get("e", 1.5), o.get("reach", 9.0), {"nogi": o.get("nogi", true), "spec": 0.4, "fog": 0.8, "flick": 0.3, "size": 0.02}.merged(o.get("lamps", {}), true))
+			z.omni(fr * Vector3(s, y + 0.20, 0.42), WARM, o.get("e", 1.5), o.get("reach", 9.0), {"nogi": o.get("nogi", true), "spec": 0.4, "fog": 0.8, "flick": 0.3, "size": 0.02}.merged(o.get("lamps", {}), true))
 	k.walls_solid(L, 0.0, top, ops, o.get("t", 0.4))
 	k.pop()
-	Rooms._shade(z, L, top, fr, ops)
+	Rooms._shade(z, L, maxf(top, float(o.get("lid", 0.0))), fr, ops)
 	return fr
 
 
@@ -322,68 +331,73 @@ static func column(k: Cd, h: float, key := "old.d", r := 0.46) -> String:
 		var a := r * 0.90 + 0.075 * (j + 1)
 		p.prism(key, Cd.rect2(-a, -a, a, a), h - 0.56 + 0.18 * j, h - 0.56 + 0.18 * (j + 1) + 0.004, {"ch": 0.012})
 	# polished as high as a shoulder, by all who have gone round it with their hands full
-	p.taper("old.p", Cd.ring(8, r * 1.018 / cos(PI / 8), Vector2.ZERO, PI / 8), 0.86, Cd.ring(8, r * 0.978 / cos(PI / 8), Vector2.ZERO, PI / 8), 1.52, {})
+	p.taper("old.h" if key == "old.d" else key, Cd.ring(8, r * 1.018 / cos(PI / 8), Vector2.ZERO, PI / 8), 0.86, Cd.ring(8, r * 0.978 / cos(PI / 8), Vector2.ZERO, PI / 8), 1.52, {})
 	p.sol_box(-r, 0.0, -r, r, h, r)
 	return nm
 
 
-## shallow vaults of brick over a grid of columns: xs, zs where its lines run (the first and last are the walls). y: where they spring; h: how much higher
-## they are in the middle; every one is a piece of a ball. o: key, rib, wide, n, skip [[i, j]...]
-static func vaults(k: Cd, xs: Array, zs: Array, y: float, h: float, o := {}) -> void:
+## shallow vaults of brick over a grid of columns: xs, zs where its lines run (the first and last are the walls), as far apart as one likes. An arch carried
+## along an arch: whatever the bays' widths, neighbours meet. y: where they spring; rise: how much an arch goes up over seven metres (a vault: twice that).
+## o: key, rib, wide, n. (rise as a Vector2: so high exactly, along x and along z)
+static func vaults(k: Cd, xs: Array, zs: Array, y: float, rise: Variant, o := {}) -> void:
+	var rx: float = (rise as Vector2).x * -1.0 if rise is Vector2 else float(rise)
+	var rz: float = (rise as Vector2).y * -1.0 if rise is Vector2 else float(rise)
 	var key: String = o.get("key", "brk.w")
 	var rib: String = o.get("rib", key)
 	var wide: float = o.get("wide", 0.52)
 	var n: int = o.get("n", 14)
-	var skip: Array = o.get("skip", [])
 	for i in xs.size() - 1:
 		for j in zs.size() - 1:
-			var hx := (float(xs[i + 1]) - float(xs[i])) * 0.5
-			var hz := (float(zs[j + 1]) - float(zs[j])) * 0.5
-			var c := v2(float(xs[i]) + hx, float(zs[j]) + hz)
-			var e := (hx * hx + hz * hz - h * h) / (2.0 * h)
-			var R := e + h
-			if not skip.has([i, j]):
-				var rows: Array = []
-				for u in n + 1:
-					var row := PackedVector3Array()
-					var dz := -hz + 2.0 * hz * u / n
-					for w in n + 1:
-						var dx := -hx + 2.0 * hx * w / n
-						row.append(Vector3(c.x + dx, y - e + sqrt(maxf(0.0, R * R - dx * dx - dz * dz)), c.y + dz))
-					rows.append(row)
-				k.sheet(key, rows, false, 1.0)
-			for side in 4:      # (each rib once: those of the first line belong to the first vault)
-				if side == 0 and i > 0 or side == 1 and j > 0:
-					continue
-				var along_z := side == 0 or side == 2
-				var half := hz if along_z else hx
-				var off := (-hx if side == 0 else hx) if along_z else (-hz if side == 1 else hz)
-				var Rr := sqrt(R * R - off * off)
+			var rows: Array = []
+			for u in n + 1:
+				var zz := lerpf(float(zs[j]), float(zs[j + 1]), float(u) / n)
+				var row := PackedVector3Array()
+				for w in n + 1:
+					var x := lerpf(float(xs[i]), float(xs[i + 1]), float(w) / n)
+					row.append(Vector3(x, y + _up(xs, x, rx) + _up(zs, zz, rz), zz))
+				rows.append(row)
+			k.sheet(key, rows, false, 1.0)
+	for along_z: bool in [true, false]:
+		var across: Array = xs if along_z else zs
+		var along: Array = zs if along_z else xs
+		var rr := rz if along_z else rx
+		for c: float in across:
+			for j in along.size() - 1:
 				var pts := PackedVector3Array()
 				var nr := PackedVector3Array()
-				for u in 15:
-					var t := -half + 2.0 * half * u / 14.0
-					var yy := sqrt(maxf(0.0, Rr * Rr - t * t))
-					pts.append(Vector3(c.x + off, y - e + yy, c.y + t) if along_z else Vector3(c.x + t, y - e + yy, c.y + off))
-					nr.append(Vector3(0, -yy, -t).normalized() if along_z else Vector3(-t, -yy, 0).normalized())
+				for u in 17:
+					var t := lerpf(float(along[j]), float(along[j + 1]), u / 16.0)
+					var yy := y + _up(along, t, rr)
+					var e := 0.02
+					var s := (_up(along, minf(t + e, float(along[j + 1])), rr) - _up(along, maxf(t - e, float(along[j])), rr)) / (minf(t + e, float(along[j + 1])) - maxf(t - e, float(along[j])))
+					pts.append(Vector3(c, yy, t) if along_z else Vector3(t, yy, c))
+					nr.append(Vector3(0, -1, s).normalized() if along_z else Vector3(s, -1, 0).normalized())
 				k.strap(rib, pts, nr, wide, 0.13)
 
 
+## how much an arch over the bay that p lies in goes up there (rise under nought: so much exactly)
+static func _up(l: Array, p: float, rise: float) -> float:
+	for j in l.size() - 1:
+		var a: float = l[j]
+		var b: float = l[j + 1]
+		if p <= b + 0.0001 or j == l.size() - 2:
+			var half := (b - a) * 0.5
+			var r := rise * clampf((b - a) / 7.0, 0.55, 1.15) if rise >= 0.0 else minf(-rise, half - 0.01)
+			var R := (half * half + r * r) / (2.0 * r)
+			var t := clampf(p - (a + half), -half, half)
+			return r - R + sqrt(R * R - t * t)
+	return 0.0
+
+
 ## how high the vaults are over a spot
-static func over(xs: Array, zs: Array, y: float, h: float, p: Vector2) -> float:
-	for i in xs.size() - 1:
-		for j in zs.size() - 1:
-			if p.x >= float(xs[i]) - 0.001 and p.x <= float(xs[i + 1]) + 0.001 and p.y >= float(zs[j]) - 0.001 and p.y <= float(zs[j + 1]) + 0.001:
-				var hx := (float(xs[i + 1]) - float(xs[i])) * 0.5
-				var hz := (float(zs[j + 1]) - float(zs[j])) * 0.5
-				var e := (hx * hx + hz * hz - h * h) / (2.0 * h)
-				var d := p - v2(float(xs[i]) + hx, float(zs[j]) + hz)
-				return y - e + sqrt(maxf(0.0, (e + h) * (e + h) - d.length_squared()))
-	return y
+static func over(xs: Array, zs: Array, y: float, rise: Variant, p: Vector2) -> float:
+	if rise is Vector2:
+		return y + _up(xs, p.x, -(rise as Vector2).x) + _up(zs, p.y, -(rise as Vector2).y)
+	return y + _up(xs, p.x, rise) + _up(zs, p.y, rise)
 
 
 # ------------------------------------------------------------------ a whole room of it
-## nx, nz: how many vaults it has either way; more: {edge: [op with "x" from the wall's middle]}; floor; y, rise: the vaults; wall: for `wall`; deep, day: of its
+## nx, nz: how many vaults it has either way (or xs, zs: where its lines run); more: {edge: [op with "x" from the wall's middle]}; floor; y, rise: the vaults; wall: for `wall`; deep, day: of its
 ## slots ([colour, energy, reach, fog], or one a slot: "day" in it); bare: no columns. What comes back knows where its lines run
 static func room(z: Node3D, rid: String, o: Dictionary) -> Dictionary:
 	var k: Cd = z.k
@@ -394,26 +408,32 @@ static func room(z: Node3D, rid: String, o: Dictionary) -> Dictionary:
 		b = b.expand(q)
 	var xs: Array = []
 	var zs: Array = []
-	for i in int(o["nx"]) + 1:
-		xs.append(lerpf(b.position.x, b.end.x, float(i) / float(o["nx"])))
-	for i in int(o["nz"]) + 1:
-		zs.append(lerpf(b.position.y, b.end.y, float(i) / float(o["nz"])))
+	if o.has("xs"):
+		xs = o["xs"]
+		zs = o["zs"]
+	else:
+		for i in int(o["nx"]) + 1:
+			xs.append(lerpf(b.position.x, b.end.x, float(i) / float(o["nx"])))
+		for i in int(o["nz"]) + 1:
+			zs.append(lerpf(b.position.y, b.end.y, float(i) / float(o["nz"])))
 	var y: float = o.get("y", 3.1)
-	var h: float = o.get("rise", 3.1)
-	var top := y + h * 0.74
-	if str(o.get("floor", "flag")) != "":
-		k.flat(str(o.get("floor", "flag")), P, 0.0)
-	k.sol_floor(P, 0.0)
+	var h: Variant = o.get("rise", 1.7)
+	var top: float = y + (maxf((h as Vector2).x, (h as Vector2).y) + 0.12 if h is Vector2 else float(h) * 1.15 + 0.1)
+	var lid: float = y + ((h as Vector2).x + (h as Vector2).y if h is Vector2 else float(h) * 2.3) + 0.2
+	for q: PackedVector2Array in (Rooms.cut(P, o["wells"]) if o.has("wells") else [P]):
+		if str(o.get("floor", "flag")) != "":
+			k.flat(str(o.get("floor", "flag")), q, 0.0)
+		k.sol_floor(q, 0.0)
 	for j in 4:
 		var a := P[j]
 		var c := P[(j + 1) % 4]
 		var L := a.distance_to(c)
-		var ops: Array = Rooms.doors(r, a, c, {"door": {"s": door({"h": 2.4})}})
+		var ops: Array = Rooms.doors(r, a, c, {"door": {"s": door({"h": 2.4})}, "skip": o.get("skip", [])})
 		for q: Dictionary in (o.get("more", {}) as Dictionary).get(j, []):
 			var e := q.duplicate()
 			e["s"] = L * 0.5 + float(q["x"])
 			ops.append(e)
-		var fr := wall(z, a, c, r["c"], top, ops, ({"seed": absi(hash(rid)) % 9973 + j}).merged(o.get("wall", {}), true))
+		var fr := wall(z, a, c, r["c"], top, ops, ({"seed": absi(hash(rid)) % 9973 + j, "lid": lid}).merged(o.get("wall", {}), true))
 		for op: Dictionary in ops:
 			if op.has("slot"):
 				embrasure(z, fr, op, float(o.get("deep", 2.35)), op.get("day", o.get("day", [Color(0.86, 0.92, 1.0), 1.0, 20.0, 0.5])), str((o.get("wall", {}) as Dictionary).get("lime", "lime.c")))
@@ -422,7 +442,7 @@ static func room(z: Node3D, rid: String, o: Dictionary) -> Dictionary:
 			for j in range(1, zs.size() - 1):
 				k.put(column(k, y, str(o.get("col", "old.d"))), Transform3D(Basis.IDENTITY, Vector3(xs[i], 0, zs[j])))
 	vaults(k, xs, zs, y, h, o.get("vault", {}))
-	Rooms.shade_top(z, P, y + h + 0.35)
+	Rooms.shade_top(z, P, lid)
 	r["xs"] = xs
 	r["zs"] = zs
 	r["vy"] = y
@@ -431,8 +451,8 @@ static func room(z: Node3D, rid: String, o: Dictionary) -> Dictionary:
 
 
 ## a hoop of black iron on three chains with eight dishes of oil on it; it hangs from its origin
-static func hoop(k: Cd, drop: float, r := 0.42) -> String:
-	var nm := "oldhoop_%d_%d" % [int(drop * 100), int(r * 100)]
+static func hoop(k: Cd, drop: float, r := 0.42, fire := "ln.#e8a456") -> String:
+	var nm := "oldhoop_%d_%d_%s" % [int(drop * 100), int(r * 100), fire.replace(".", "").replace("#", "")]
 	if k.has_part(nm):
 		return nm
 	var p := k.piece(nm, 80.0)
@@ -448,7 +468,7 @@ static func hoop(k: Cd, drop: float, r := 0.42) -> String:
 	for j in 8:
 		var a := TAU * j / 8.0
 		p.push(Transform3D(Basis.IDENTITY, Vector3(cos(a) * r, -drop - 0.004, sin(a) * r)))
-		p.lathe("terrw", PackedVector2Array([v2(0.0, -0.022), v2(0.022, -0.020), v2(0.046, 0.002), v2(0.048, 0.012), v2(0.041, 0.012), v2(0.0, -0.006)]), 10)
-		p.lathe("ln.#e8a456", PackedVector2Array([v2(0.0, 0.006), v2(0.0065, 0.014), v2(0.007, 0.024), v2(0.004, 0.038), v2(0.0, 0.052)]), 6)
+		p.lathe("fe", PackedVector2Array([v2(0.0, -0.022), v2(0.022, -0.020), v2(0.046, 0.002), v2(0.048, 0.012), v2(0.041, 0.012), v2(0.0, -0.006)]), 10)
+		p.lathe(fire, PackedVector2Array([v2(0.0, 0.006), v2(0.0065, 0.014), v2(0.007, 0.024), v2(0.004, 0.038), v2(0.0, 0.052)]), 6)
 		p.pop()
 	return nm
