@@ -986,6 +986,15 @@ func _setup_watercraft() -> void:
 
 
 # ---------------------------------------------------------------------------------------------------------- Embodied Crowd
+## what the crowd has the town's people do where they stand (krator/sim_crowd.gd, doing_of): for each act, and for WORK by the
+## lot's key or its kind. An act that is not here is stood through
+const DOING := {
+	"SOCIALIZE": {"act": "SOCIALIZE"}, "RELAX": {"act": "RELAX"}, "DRINK": {"act": "DRINK"}, "BUY": {"act": "BUY"},
+	"harbour": {"act": "LOAD"}, "halt": {"act": "UNLOAD_CARAVAN"}, "well": {"act": "WATER"}, "market": {"act": "SELL"}, "xa_fish_racks": {"act": "GATHER"},
+	"shade": {"act": "FARM", "trade": "orchardmen"},
+}
+
+
 func _configure_pool() -> void:
 	if crowd == null:
 		return
@@ -1007,6 +1016,7 @@ func _configure_pool() -> void:
 	crowd.set("external_sim_driven", true)
 	crowd.set("spawn_batch_per_frame", 1)
 	crowd.set("far_mesh_dist", 22.0)
+	crowd.set("will_do", DOING.values())
 	for i in range(specs.size()):
 		_pool_groups[i] = "town"
 
@@ -1065,9 +1075,7 @@ func tick_frame(dt: float, day: float, hour: float, viewer_pos: Vector3) -> void
 				cands.append([d, c["id"]])
 		metrics["outdoor"] = outdoor
 		cands.sort_custom(func(a: Array, b: Array) -> bool: return float(a[0]) < float(b[0]))
-		_slot_to_cit = {}
-		for i in range(mini(npcs.size(), cands.size())):
-			_slot_to_cit[i] = str((cands[i] as Array)[1])
+		_slot_to_cit = KratorSimCrowdScript.keep_bodies(_slot_to_cit, cands, range(npcs.size()))
 		metrics["rigged"] = _slot_to_cit.size()
 		metrics["embodied_hidden"] = maxi(0, outdoor - _slot_to_cit.size())
 
@@ -1086,6 +1094,8 @@ func tick_frame(dt: float, day: float, hour: float, viewer_pos: Vector3) -> void
 		e["yaw"] = float(cp2["yaw"])
 		e["moving"] = bool(cp2["moving"]) and time_moves
 		e["idle_clip"] = "idle"
+		var there: bool = clock_min >= float(c2["t1"]) and bool(cp2["outdoor"])
+		e["doing"] = KratorSimCrowdScript.doing_of(c2, places.get(str(c2["place"]), {}), DOING) if there else {}
 	crowd.call("step_external_pool", dt, viewer_pos, _slot_to_cit)
 
 

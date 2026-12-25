@@ -100,9 +100,24 @@ Each of these hid behind unbounded stores and showed as hunger or empty shops on
   `step_external_pool` (CPU-bound; the arena's own binding 2 ms). LOD settings measured: mid 7, far 12, pose share 16 m
   (10.5 m was slower). Measure the pool's step apart from your own binding before tuning.
 
-## 8. Open
-- Loads in walkers' hands: `krator/sim_crowd.gd` sets a figure's held prop once, when the figure is made; the sack and
-  basket props exist in `data/characters/pieces/props/` (`basket`, `car_corded_burlap_bale_sack`).
+## 8. What a citizen does and holds
+- **The crowd plays it, the sim names it** (2026-12-24): each frame the embodiment writes `e["doing"]` beside `world_pos` and `moving`,
+  from the town's `DOING` table through `KratorSimCrowd.doing_of` (an act by its name; WORK by the person's role, the place's key or its
+  kind), for somebody who has arrived and has no seat, and `{}` for everybody else. The clips and props are the activity's in
+  `data/characters/activities.json`. Name the work done there (FARM, MINE, LOAD), not WORK, which has one set of tools for a
+  whole people, whatever the place (the islanders': a war paddle).
+- **A new act or workplace needs its line in `DOING`**, or people stand idle at it: `tests/character/town_doings_test.gd -- <town>` names
+  what is missing. Set `will_do` to the table's values, so that no prop is read from disk while somebody is watching.
+- **HAUL, CARRY, PORTER, DELIVER, FETCH_WATER, PATROL and HERD are all walks**: nobody who stands is given one (`WALKS` in
+  `krator/sim_crowd.gd`), so there they stand idle with its props. At a stop name what is done there: LOAD, STORE, WATER, SENTRY.
+- **Give out the bodies with `keep_bodies`**, not by rank: with the nearest first in slot 0, every body changes its person when somebody
+  walks past.
+- **Loads in walkers' hands**: `carry_props` and `e["carry"]` (Esper). A load keeps its hand whatever the person does: the activity's
+  tool is in the other, and a clip that needs the loaded hand, or throws it over the head (`ARMS_UP`), is passed over: nobody drinks
+  out of the basket.
+- **A seed for each body.** It decides the clip, its timing, the hair and the colouring. Take it from the list's own length: `sd += 37`
+  inside the lambda that made Esper's and Battered Port's specs added to the lambda's copy of `sd`, so a whole town had one seed and
+  stretched in step.
 
 ## 9. Loj Twenny (2026-12-13)
 - **Meters too slow for C9**: C9 counts a meal as `needs.eat` rising more than 0.2 in a minute, so the meter must climb

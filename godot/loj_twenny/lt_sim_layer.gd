@@ -118,6 +118,14 @@ const WORK_PIECES := {"beds": ["fungus_trays"], "vein": ["ore_bins", "pick_rack"
 	"cistern": ["cistern_tap", "water_butt"], "office": ["lever_frame", "steward_desk"], "post": ["door_winch", "bench", "click_ribs"],
 	"market": ["platform_stall"], "last": ["seal_plate"], "bath": ["wash_trough"], "hall": ["meeting_bench"]}
 const POOL_N := 40
+## what the crowd has the hold's people do where they stand (krator/sim_crowd.gd, doing_of): for each act, and for WORK by the
+## place's kind. An act that is not here (BATHE, PARK) is stood through; the seated have their seat's clip
+const DOING := {
+	"SOCIALIZE": {"act": "SOCIALIZE"}, "PAIL": {"act": "EAT"}, "EAT": {"act": "EAT"}, "MEET": {"act": "observe"}, "WAIT": {"act": "WAIT"}, "MOURN": {"act": "MOURN"},
+	"BUY": {"act": "BUY"}, "WATER": {"act": "WATER"}, "FETCH": {"act": "LOAD"}, "TAKE": {"act": "LOAD"}, "DELIVER": {"act": "STORE"}, "STOW": {"act": "STORE"},
+	"beds": {"act": "FARM", "trade": "mushroom growers"}, "vein": {"act": "MINE"}, "shop": {"act": "CRAFT", "furniture": "workbench"}, "fans": {"act": "REPAIR"},
+	"cistern": {"act": "WATER"}, "market": {"act": "SELL"}, "post": {"act": "GUARD"}, "office": {"act": "RADIO_WATCH"}, "last": {"act": "KEEP_DEAD"},
+}
 const EMBODY_RADIUS := 70.0
 const EMBODY_EVERY := 0.45
 
@@ -2064,6 +2072,7 @@ func _configure_pool() -> void:
 	crowd.set("spawn_specs", specs)
 	crowd.set("external_sim_driven", true)
 	crowd.set("spawn_batch_per_frame", 1)
+	crowd.set("will_do", DOING.values())
 
 
 func _tier_of(c: Dictionary) -> String:
@@ -2098,11 +2107,11 @@ func _update_embodiment(viewer: Vector3, dt: float, reassign: bool) -> void:
 				(cands[tr] as Array).append([d, c["id"]])
 		for g: Variant in cands:
 			(cands[g] as Array).sort_custom(func(a: Array, b: Array) -> bool: return float(a[0]) < float(b[0]))
+		var had := _slot_to_cit
 		_slot_to_cit = {}
-		for i in range(npcs.size()):
-			var lst: Array = cands.get(str(_pool_groups.get(i, "crew")), [])
-			if not lst.is_empty():
-				_slot_to_cit[i] = str((lst.pop_front() as Array)[1])
+		for g: String in cands:
+			var slots := range(npcs.size()).filter(func(i: int) -> bool: return str(_pool_groups.get(i, "crew")) == g)
+			_slot_to_cit.merge(KratorSimCrowdScript.keep_bodies(had, cands[g], slots))
 		metrics["rigged"] = _slot_to_cit.size()
 	for i: int in _slot_to_cit.keys():
 		if i >= npcs.size():
@@ -2112,6 +2121,8 @@ func _update_embodiment(viewer: Vector3, dt: float, reassign: bool) -> void:
 		if c2.is_empty():
 			continue
 		var cp2 := citizen_pos(c2)
+		var there: bool = clock_min >= float(c2["t1"]) and bool(cp2["drawn"]) and not cp2.has("seat")
+		e["doing"] = KratorSimCrowdScript.doing_of(c2, places.get(str(c2["place"]), {}), DOING) if there else {}
 		e["exact_y"] = true
 		if cp2.has("seat") and seats != null:
 			var sid := str(cp2["seat"])

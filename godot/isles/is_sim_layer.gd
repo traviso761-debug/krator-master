@@ -3082,6 +3082,18 @@ func hero_index(_hero: String) -> int:
 
 
 # ================================================================================================================ embodiment
+## what the crowd has the isles' people do where they stand (krator/sim_crowd.gd, doing_of): for each act, and for WORK by the
+## place's key or its kind. An act that is not here is stood through; the seated have their seat's clip
+const DOING := {
+	"SOCIALIZE": {"act": "SOCIALIZE"}, "RELAX": {"act": "RELAX"}, "DRINK": {"act": "DRINK"}, "BUY": {"act": "BUY"}, "DOLE": {"act": "BUY"}, "FEAST": {"act": "FESTIVAL"},
+	"PLAY": {"act": "SOCIALIZE"},      # (the crowd's bodies are all grown: at PLAY they would jump on the spot)
+	"FETCH": {"act": "LOAD"}, "DELIVER": {"act": "STORE"}, "STOW": {"act": "STORE"}, "market": {"act": "SELL"}, "pens": {"act": "FEED", "furniture": "trough"},
+	"field:taro": {"act": "FARM", "trade": "farmhands and ploughmen"}, "field:rice": {"act": "FARM"},
+	"field:banana": {"act": "FARM", "trade": "orchardmen"}, "field:coconut": {"act": "FARM", "trade": "orchardmen"},
+	"field:cloves": {"act": "FARM", "trade": "orchardmen"}, "field:cacao": {"act": "FARM", "trade": "orchardmen"},
+}
+
+
 func _configure_pool() -> void:
 	if crowd == null:
 		return
@@ -3096,6 +3108,7 @@ func _configure_pool() -> void:
 	crowd.set("external_sim_driven", true)
 	crowd.set("spawn_batch_per_frame", 1)
 	crowd.set("far_mesh_dist", FAR_MESH_M)
+	crowd.set("will_do", DOING.values())
 
 
 func _update_embodiment(viewer: Vector3, dt: float, reassign: bool) -> void:
@@ -3121,9 +3134,7 @@ func _update_embodiment(viewer: Vector3, dt: float, reassign: bool) -> void:
 				cands.append([d, c["id"]])
 		metrics["outdoor"] = outdoor
 		cands.sort_custom(func(a: Array, b: Array) -> bool: return float(a[0]) < float(b[0]))
-		_slot_to_cit = {}
-		for i in range(mini(npcs.size(), cands.size())):
-			_slot_to_cit[i] = str((cands[i] as Array)[1])
+		_slot_to_cit = KratorSimCrowdScript.keep_bodies(_slot_to_cit, cands, range(npcs.size()))
 		metrics["rigged"] = _slot_to_cit.size()
 		metrics["embodied_hidden"] = maxi(0, cands.size() - _slot_to_cit.size())
 	for i: int in _slot_to_cit.keys():
@@ -3135,6 +3146,8 @@ func _update_embodiment(viewer: Vector3, dt: float, reassign: bool) -> void:
 			continue
 		var cp2 := citizen_pos(c2)
 		e["idle_clip"] = "idle"
+		var there: bool = clock_min >= float(c2["t1"]) and bool(cp2["outdoor"]) and not cp2.has("seat")
+		e["doing"] = KratorSimCrowdScript.doing_of(c2, places.get(str(c2["place"]), {}), DOING) if there else {}
 		if cp2.has("seat") and seats != null:
 			var sid2 := str(cp2["seat"])
 			var st_t: float = float(cp2["rise_t"]) if cp2.has("rise_t") else float(cp2["sat_t"])

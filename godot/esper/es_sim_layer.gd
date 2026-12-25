@@ -3586,16 +3586,24 @@ const POOL_CARAVAN := 6
 const POOL_GUARD := 8            # the lancers nearest: enough of them drawn for a fight at the fields to be seen
 const POOL_RAIDER := 12           # the raid's nearest riders and men on foot
 const RIDER_SEAT := 0.48          # the `sit` clip's seat over the figure's feet (a stool's height)
+## what the crowd has the town's people do where they stand (krator/sim_crowd.gd, doing_of): for each act, and for WORK by the
+## place's kind. An act that is not here is stood through; the seated have their seat's clip
+const DOING := {
+	"SOCIALIZE": {"act": "SOCIALIZE"}, "RELAX": {"act": "RELAX"}, "COOL_OFF": {"act": "RELAX"}, "DRINK": {"act": "DRINK"}, "BUY": {"act": "BUY"},
+	"PLAY": {"act": "SOCIALIZE"},                 # (the crowd's bodies are all grown: at PLAY they would jump on the spot)
+	"FETCH": {"act": "LOAD"}, "DELIVER": {"act": "STORE"}, "STOW": {"act": "STORE"}, "SALLY": {"act": "SENTRY"}, "DEFEND": {"act": "SENTRY"},
+	"guard": {"act": "SENTRY"}, "field": {"act": "FARM", "trade": "farmhands and ploughmen"}, "pens": {"act": "FEED", "furniture": "trough"},
+	"market": {"act": "SELL"}, "well": {"act": "WATER", "furniture": "well"},
+}
 
 
 func _configure_pool() -> void:
 	if crowd == null:
 		return
 	var specs: Array[Dictionary] = []
-	var sd := 7000
+	# (the seeds are counted on the list: a lambda has its own copy of a local, and a count kept in one gave everybody one seed)
 	var mk := func(id: String, people: String, tier: String, body: String, group: String) -> Dictionary:
-		sd += 37
-		return {"id": id, "people": people, "tier": tier, "body": body, "seed": sd, "group": group,
+		return {"id": id, "people": people, "tier": tier, "body": body, "seed": 7000 + 37 * (specs.size() + 1), "group": group,
 			"schedules": {"day": [KratorSimCrowdScript._wp(Vector3(0, 763, 0), 5.0)]}}
 	for i in range(POOL_TOWN):
 		var pp: Array = PEOPLE_TOWN[i % PEOPLE_TOWN.size()]
@@ -3613,6 +3621,7 @@ func _configure_pool() -> void:
 	crowd.set("spawn_batch_per_frame", 1)
 	crowd.set("far_mesh_dist", FAR_MESH_M)
 	crowd.set("carry_props", true)            # a carrier's bag is drawn in her hand (_update_embodiment, carry_prop)
+	crowd.set("will_do", DOING.values())
 	for i in range(specs.size()):
 		_pool_groups[i] = str(specs[i]["group"])
 
@@ -3702,6 +3711,7 @@ func _update_embodiment(viewer: Vector3, dt: float, reassign: bool) -> void:
 		var keep := {}
 		for g: String in cands.keys():
 			(cands[g] as Array).sort_custom(func(a: Array, b: Array) -> bool: return float(a[0]) < float(b[0]))
+		var had := _slot_to_cit
 		_slot_to_cit = {}
 		var used := {}
 		# (who is in a fight, or lies where one left him, keeps his slot)
@@ -3710,17 +3720,10 @@ func _update_embodiment(viewer: Vector3, dt: float, reassign: bool) -> void:
 			for ps: Variant in pins:
 				_slot_to_cit[int(ps)] = str(pins[ps])
 				used[str(pins[ps])] = true
-		for i in range(npcs.size()):
-			if _slot_to_cit.has(i):
-				continue
-			var grp: String = str(_pool_groups.get(i, "town"))
-			var lst: Array = cands[grp]
-			while not lst.is_empty():
-				var pick: Array = lst.pop_front()
-				if not used.has(pick[1]):
-					used[pick[1]] = true
-					_slot_to_cit[i] = str(pick[1])
-					break
+		for g: String in cands.keys():
+			var slots := range(npcs.size()).filter(func(i: int) -> bool: return str(_pool_groups.get(i, "town")) == g and not _slot_to_cit.has(i))
+			var near := (cands[g] as Array).filter(func(n: Array) -> bool: return not used.has(n[1]))
+			_slot_to_cit.merge(KratorSimCrowdScript.keep_bodies(had, near, slots))
 		metrics["rigged"] = _slot_to_cit.size()
 		metrics["embodied_hidden"] = maxi(0, outdoor - _slot_to_cit.size())
 	var drovers := {}
@@ -3743,6 +3746,7 @@ func _update_embodiment(viewer: Vector3, dt: float, reassign: bool) -> void:
 			yaw = float(dr2["yaw"])
 			moving = bool(dr2["moving"])
 			e["idle_clip"] = str(dr2.get("clip", "idle"))
+			e["doing"] = {}
 			e["carry"] = ""
 			ride = bool(dr2.get("ride", false))
 		else:
@@ -3754,6 +3758,8 @@ func _update_embodiment(viewer: Vector3, dt: float, reassign: bool) -> void:
 			yaw = float(cp2["yaw"])
 			moving = bool(cp2["moving"])
 			e["idle_clip"] = "idle"
+			var there: bool = clock_min >= float(c2["t1"]) and bool(cp2["outdoor"]) and not cp2.has("seat")
+			e["doing"] = KratorSimCrowdScript.doing_of(c2, places.get(str(c2["place"]), {}), DOING) if there else {}
 			# what the bag holds is in the hand (the crowd's carry_props): a sack, a basket or a waterskin while it has goods
 			e["carry"] = carry_prop(c2.get("bag", {}))
 			# (a hero is his own figure, talked to through esper's heroes: nobody in the pool has lines)
