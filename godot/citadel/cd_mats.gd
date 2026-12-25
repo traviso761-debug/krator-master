@@ -81,6 +81,7 @@ const CD := {
 	"trav": {"lib": "stone.travertine", "tile": 3.4, "macro_k": 0.40, "nscale": 0.6, "rough_mul": 0.9, "spec": 0.35, "gain": 0.86, "sat": 0.9},      # travertine, sawn
 	"trav.f": {"lib": "stone.travertine", "tile": 4.6, "macro_k": 0.40, "nscale": 0.16, "rough_mul": 0.36, "rough_add": 0.04, "spec": 0.5, "gain": 0.74, "sat": 0.9},      # and walked on until it shines
 	"tuffa": {"lib": "stone.ashlar.tuff", "tile": 2.22, "macro_k": 0.4, "nscale": 0.9, "rough_mul": 0.95, "spec": 0.3, "gain": 0.86, "sat": 0.7, "calm": 0.52},      # dark tuff in courses 37 cm high
+	"noir": {"lib": "stone.marble.black", "tile": 2.4, "sat": 0.4, "calm": 0.45, "macro_k": 0.2, "nscale": 0.10, "rough_mul": 0.45, "rough_min": 0.10, "spec": 0.5, "gain": 1.05},      # the black of the Hall of the Decree: its floor's stone, everywhere
 	"basp": {"lib": "stone.basalt.polished", "tile": 1.9, "macro_k": 0.3, "nscale": 0.14, "rough_mul": 0.40, "rough_min": 0.11, "spec": 0.5, "gain": 0.55},
 	"porph": {"lib": "stone.basalt.polished", "tile": 1.4, "sat": 0.0, "norm": true, "tint": "4d2036", "macro_k": 0.35, "nscale": 0.14, "rough_mul": 0.42, "rough_min": 0.12, "spec": 0.5},
 	"serp": {"lib": "stone.soapstone", "tile": 2.2, "macro_k": 0.3, "nscale": 0.18, "rough_mul": 0.5, "rough_min": 0.14, "spec": 0.5, "gain": 0.62},
@@ -138,7 +139,7 @@ const CD := {
 	"rake.p": {"cs": "cd_rake", "lib": "ground.sand.black", "dye": Vector3(0.215, 0.195, 0.165), "gap": 0.21},
 	"dune": {"lib": "ground.coast_sand_01", "tile": 1.6, "tint": "e2c795", "sat": 0.5, "norm": true, "macro_k": 0.3, "nscale": 0.8, "spec": 0.2},
 	"smok": {"cs": "cd_smoke", "cast": false, "gi": Color(0, 0, 0)},
-	"soot": {"cs": "cd_soot", "cast": false, "gi": Color(0, 0, 0)}, "soot.g": {"cs": "cd_soot", "halo": 0.16, "cast": false, "gi": Color(0, 0, 0)}, "soot.n": {"cs": "cd_soot", "halo": 0.62, "rise": 0.62, "wide": 0.13, "cast": false, "gi": Color(0.05, 0.03, 0.01)},      # (Parts.soot; .g: over a lamp that is never put out)
+	"soot": {"cs": "cd_soot", "cast": false, "gi": Color(0, 0, 0)}, "soot.g": {"cs": "cd_soot", "halo": 0.16, "cast": false, "gi": Color(0, 0, 0)}, "soot.n": {"cs": "cd_soot", "halo": 0.26, "warm": Vector3(1.0, 0.50, 0.17), "rise": 0.62, "wide": 0.13, "cast": false, "gi": Color(0.05, 0.03, 0.01)},      # (Parts.soot; .g: over a lamp that is never put out)
 	"leafg": {"cs": "cd_leafgold", "lib": "plaster.limewash.red", "gi": Color(0.40, 0.29, 0.14)},      # gold leaf on red bole, worn at the heights where things rub (UV in metres, v = -height)
 	"leafg.v": {"cs": "cd_leafgold", "lib": "plaster.limewash.red", "rub": Vector4(0.0, 0.0, 0.0, 0.0), "worn": -0.05, "gi": Color(0.42, 0.31, 0.15)},      # (the same where nobody can reach)
 	"wal.p": {"lib": "wood.timber", "tile": 1.3, "tint": "94714f", "gain": 0.86, "macro_k": 0.45, "nscale": 0.5, "rough_mul": 0.85, "spec": 0.32},      # (walnut that has been washed with sand every spring)
@@ -214,7 +215,6 @@ const CD := {
 	"br.gold": {"lib": "cloth.silk.golden_cable", "tile": 0.9, "macro_k": 0.1, "nscale": 0.4, "rough_add": 0.0, "spec": 0.4, "both": true},
 	"rugt": {"lib": "cloth.rug.temple", "tile": 1.8, "macro_k": 0.2, "nscale": 0.6, "rough_add": 0.15, "spec": 0.12},
 	# pictures in small tile (their true size is set by who lays them: `pic(...)`), painted ones, glass, carpets
-	"pi.peacock": {"cs": "cd_pic", "art": "pi_peacock", "size": Vector2(8.0, 9.6), "tess": 0.03},
 	"pi.giant": {"cs": "cd_pic", "art": "pi_giant", "size": Vector2(3.7, 1.85), "tess": 0.0, "age": 0.25, "sat": 0.94, "rough": 0.42, "tint": Vector3(0.96, 0.96, 0.96), "gi": Color(0.42, 0.40, 0.34)},
 	"pi.dawn": {"cs": "cd_pic", "lib": "patterns/common/zellige-rosette-colour", "size": Vector2(4.0, 4.0), "tess": 0.0, "age": 0.3, "sat": 0.86},
 	"pi.deep": {"cs": "cd_pic", "lib": "patterns/common/zellige-lotus-teal", "size": Vector2(4.0, 4.0), "tess": 0.0, "age": 0.3, "sat": 0.86},
@@ -225,7 +225,7 @@ const CD := {
 	"pi.glypt": {"cs": "cd_pic", "art": "pi_glypt", "size": Vector2(4.0, 2.0), "tess": 0.0, "age": 0.35},
 	"pi.sea": {"cs": "cd_pic", "art": "pi_scale", "size": Vector2(1.7, 1.7), "metres": true, "tess": 0.0, "age": 0.25, "rough": 0.42, "sat": 0.85, "gi": Color(0.03, 0.12, 0.30)},      # (the painted sea in the province room)
 	"pi.scale": {"cs": "cd_pic", "art": "pi_scale", "size": Vector2(4.0, 4.0), "metres": true, "tess": 0.0, "age": 0.1, "rough": 0.16, "sat": 0.95, "gi": Color(0.03, 0.10, 0.35)},      # (a peacock's neck: UV in feathers)
-	"pi.net": {"cs": "cd_pic", "art": "pi_net", "size": Vector2(19.3, 8.8), "metres": true, "tess": 0.0, "age": 0.2, "gi": Color(0.62, 0.62, 0.55)},      # (the hall's vault)
+	"vnet": {"cs": "cd_net", "lib": "plaster.white_stucco_02", "gi": Color(0.60, 0.57, 0.50)},      # the hall's vault between its ribs
 	"pi.pips": {"cs": "cd_pic", "art": "pi_pips", "size": Vector2(1.2, 0.36), "tess": 0.0, "age": 0.35, "rough": 0.42, "sat": 1.0},      # (the place-stones' numbers)
 	"pi.band": {"cs": "cd_pic", "art": "pi_band", "size": Vector2(4.8, 0.6), "metres": true, "tess": 0.0, "age": 0.3},
 	"gl.wheel": {"cs": "cd_glass", "art": "gl_wheel", "size": Vector2(10.0, 10.0)},
@@ -282,8 +282,11 @@ const CD := {
 	"po.triumph": {"cs": "cd_hang", "lib": X + "portrait-sultan-triumphant", "size": Vector2(1.6, 2.4), "sway": 0.0, "fold": 0.0},
 	# floors of stone in stone: libs: the ground, then what the mask's red, green and blue are
 	"jad": {"lib": "stone.nephrite", "tile": 1.6, "sat": 0.35, "norm": true, "tint": "2c5c48", "rough_mul": 0.6, "macro_k": 0.25, "nscale": 0.18, "spec": 0.55},      # the dadoes' green: nephrite as it is where the light is behind one
-	"fi.hall": {"cs": "cd_inlay", "art": "fl_hall", "size": Vector2(32.0, 44.0), "metres": true, "libs": ["stone.marble.black", "stone.marble.calacatta", "stone.amazonite", "stone.amazonite"], "t0": Vector3(1.6, 1.6, 1.7), "t1": Vector3(0.95, 0.92, 0.86),
-		"t2": Vector3(1.0, 1.1, 1.1), "t3": Vector3(0.10, 0.22, 1.1), "slab": 1.1, "brass": 0.02, "rough": Vector4(0.14, 0.14, 0.12, 0.12), "gi": Color(0.10, 0.12, 0.13)},
+	"strings": {"cs": "cd_river", "libs": ["stone.marble.black", "stone.marble.calacatta"], "gi": Color(0.055, 0.055, 0.058)},      # the Hall of the Decree's floor: seventy-two strings that part round a stone
+	"warp": {"cs": "cd_warp", "gi": Color(0.20, 0.0075, 0.0100)},      # its aisles: a red thread for every petition
+	"train": {"cs": "cd_train", "gi": Color(0.10, 0.075, 0.035)},      # the hollow behind its throne: gold on lacquer
+	"thread.d": {"lib": "cloth.wool.fulled", "tile": 0.12, "sat": 0.0, "norm": true, "tint": "6e0d14", "gain": 1.0, "nscale": 1.0, "gi": Color(0.15, 0.005, 0.01)},      # a whole hank of it
+	"thread": {"lib": "cloth.wool.fulled", "tile": 0.12, "sat": 0.0, "norm": true, "tint": "bb1420", "gain": 1.1, "gi": Color(0.4, 0.01, 0.02)},      # and the one that is in use
 	"fi.rose": {"cs": "cd_inlay", "art": "fl_rose", "size": Vector2(6.0, 6.0), "libs": ["stone.marble.calacatta", "stone.marble.black", "stone.nephrite", "stone.onyx"], "slab": 0.0, "brass": 0.008},
 	"fi.star": {"cs": "cd_inlay", "art": "fl_star", "size": Vector2(1.6, 1.6), "metres": true, "libs": ["stone.marble.calacatta", "stone.marble.black", "stone.nephrite", "stone.onyx"], "slab": 0.0, "brass": 0.005, "calm": 0.6},
 	"fi.starb": {"cs": "cd_inlay", "art": "fl_star", "size": Vector2(1.6, 1.6), "metres": true, "libs": ["stone.amazonite", "stone.marble.calacatta", "stone.marble.black", "stone.onyx"], "slab": 0.0, "brass": 0.005, "t0": Vector3(0.9, 1.0, 1.0)},
@@ -302,6 +305,7 @@ const CD := {
 	# water, mirrors, screens
 	"wa.pool": {"cs": "cd_water", "lib": "patterns/xanadu/zellige-star", "bed_size": Vector2(1.6, 1.6), "bed_tint": Vector3(0.5, 0.75, 0.85), "body": Vector3(0.003, 0.035, 0.040), "see": 0.55, "rip": 0.05, "scale": 1.3, "cast": false, "gi": Color(0.02, 0.05, 0.05)},
 	"wa.basin": {"cs": "cd_water", "lib": "stone.marble.black", "bed_size": Vector2(1.6, 1.6), "bed_tint": Vector3(0.5, 0.55, 0.56), "body": Vector3(0.002, 0.010, 0.012), "see": 0.5, "rip": 0.016, "scale": 2.0, "cast": false, "gi": Color(0.01, 0.015, 0.02)},
+	"wa.strand": {"cs": "cd_water", "lib": "stone.marble.black", "bed_size": Vector2(1.6, 1.6), "bed_tint": Vector3(0.42, 0.46, 0.46), "body": Vector3(0.0015, 0.0055, 0.0060), "see": 0.42, "flow": Vector2(0.0, -0.45), "rip": 0.020, "scale": 2.4, "caustic": 0.05, "cast": false, "gi": Color(0.01, 0.012, 0.014)},      # (dark water going by: the hall's)
 	"wa.black": {"cs": "cd_water", "lib": "stone.marble.black", "bed_size": Vector2(2.4, 2.4), "bed_tint": Vector3(0.4, 0.4, 0.4), "body": Vector3(0.002, 0.004, 0.005), "see": 0.25, "rip": 0.006, "scale": 0.7, "cast": false, "gi": Color(0.01, 0.01, 0.01)},
 	"wa.run": {"cs": "cd_water", "lib": "patterns/xanadu/haft-rangi", "bed_size": Vector2(1.0, 1.0), "bed_tint": Vector3(0.55, 1.05, 1.05), "body": Vector3(0.004, 0.090, 0.095), "see": 0.72, "flow": Vector2(0.0, -0.6), "rip": 0.035, "scale": 2.6, "cast": false, "gi": Color(0.02, 0.05, 0.05)},
 	"wa.pan": {"cs": "cd_water", "lib": "ground.gypsum.crust", "bed_size": Vector2(1.5, 1.5), "bed_tint": Vector3(0.40, 0.345, 0.27), "body": Vector3(0.020, 0.024, 0.022), "see": 0.72, "rip": 0.006, "scale": 1.7, "cast": false, "gi": Color(0.10, 0.09, 0.08)},      # (brine, a finger deep)
@@ -315,6 +319,8 @@ const CD := {
 	"dye": {"cs": "cd_dye", "mode": 0, "lib": "plaster.white_stucco_02", "cast": false, "gi": Color(0.03, 0.05, 0.10)}, "dye.p": {"cs": "cd_dye", "mode": 1, "lib": "plaster.white_stucco_02", "gi": Color(0.22, 0.22, 0.26)}, "dye.w": {"cs": "cd_dye", "mode": 2, "lib": "plaster.white_stucco_02", "gi": Color(0.10, 0.13, 0.22)},
 	"dyed": {"cs": "cd_dyed", "n": 57.0, "gi": Color(0.10, 0.13, 0.22)},
 	"suds": {"cs": "cd_suds", "gi": Color(0.8, 0.82, 0.85)}, "bubb": {"cs": "cd_bubble", "cast": false, "gi": Color(0.5, 0.5, 0.5)},
+	"hands.n": {"cs": "cd_hands", "art": "sg_hands", "lib": "plaster.limewash.red", "gi": Color(0.20, 0.16, 0.12)},      # (the Under-Way's two walls: tools/make_fine.py hands)
+	"hands.s": {"cs": "cd_hands", "art": "sg_hands", "lib": "plaster.limewash.red", "side": 1.0, "gi": Color(0.20, 0.16, 0.12)},
 	"graff": {"cs": "cd_graff", "art": "sg_front", "lib": "plaster.limewash.red", "size": Vector2(31.0, 7.92), "gi": Color(0.27, 0.25, 0.22)},      # (the Vizier's front; tools/make_graff.py)
 	"graff.pt": {"cs": "cd_graff", "art": "sg_point", "lib": "plaster.limewash.red", "size": Vector2(2.46, 1.64), "metres": true, "off": Vector2(0.0, 0.95), "gi": Color(0.33, 0.31, 0.27)},      # (blocks cut to a point)
 	"graff.co": {"cs": "cd_graff", "art": "sg_corn", "lib": "plaster.limewash.red", "size": Vector2(2.46, 1.30), "gi": Color(0.33, 0.31, 0.27)},      # (its cornice; UV 0..1 in both, u goes on)
@@ -681,6 +687,13 @@ func mat(key: String) -> Material:
 			m.set_shader_parameter("rgh0", tex(L[0], "roughness"))
 			var a := avg(L[0])
 			m.set_shader_parameter("mean0", Vector3(a.r, a.g, a.b))
+		"cd_river":
+			var L: Array = s["libs"]
+			m.set_shader_parameter("alb0", tex(L[0], "albedo"))
+			m.set_shader_parameter("alb1", tex(L[1], "albedo"))
+			m.set_shader_parameter("rgh0", tex(L[0], "roughness"))
+			var a := avg(L[0])
+			m.set_shader_parameter("mean0", Vector3(a.r, a.g, a.b))
 		"cd_lay":
 			m.set_shader_parameter("ink", _song())
 			m.set_shader_parameter("alb", tex(lib, "albedo"))
@@ -718,12 +731,12 @@ func mat(key: String) -> Material:
 			m.set_shader_parameter("mean_l", maxf(0.02, a.r * 0.2126 + a.g * 0.7152 + a.b * 0.0722))
 			if not s.has("pour"):
 				m.set_shader_parameter("pour", 0.0)
-		"cd_shroud", "cd_leafgold", "cd_salt":
+		"cd_shroud", "cd_leafgold", "cd_salt", "cd_net":
 			m.set_shader_parameter("alb", tex(lib, "albedo"))
 			m.set_shader_parameter("nrm", tex(lib, "normal"))
 			var a := avg(lib)
 			m.set_shader_parameter("mean_l", maxf(0.02, a.r * 0.2126 + a.g * 0.7152 + a.b * 0.0722))
-		"cd_graff":
+		"cd_graff", "cd_hands":
 			m.set_shader_parameter("pat", pic_)
 			m.set_shader_parameter("alb", tex(lib, "albedo"))
 			m.set_shader_parameter("nrm", tex(lib, "normal"))

@@ -171,7 +171,7 @@ func _cloth(k: Kit) -> void:
 	for q: Array in [["hg.ice", 2.0, 3.0], ["hg.dome", 2.0, 3.0], ["po.poet", 1.6, 2.4], ["tp.rills", 3.0, 2.0], ["pi.vase", 1.2, 2.4], ["pi.dawn", 3.0, 3.0], ["pi.ink", 3.0, 3.0]]:
 		k.panel(mats.pic(q[0], q[1], q[2]), Vector3(xs, 1.5, 0), Vector3(xs + q[1], 1.5, 0), Vector3(xs + q[1], 1.5 + q[2], 0), Vector3(xs, 1.5 + q[2], 0), Vector3.BACK)
 		xs += q[1] + 0.3
-	k.panel(mats.pic("pi.peacock", 4.0, 4.8), Vector3(-9, 5, -0.2), Vector3(-5, 5, -0.2), Vector3(-5, 9.8, -0.2), Vector3(-9, 9.8, -0.2), Vector3.BACK)
+	k.panel(mats.pic("pi.giant", 4.0, 4.0), Vector3(-9, 5, -0.2), Vector3(-5, 5, -0.2), Vector3(-5, 9.0, -0.2), Vector3(-9, 9.0, -0.2), Vector3.BACK)
 	k.panel(mats.pic("pi.peak", 6.0, 3.0), Vector3(-4.6, 5, -0.2), Vector3(1.4, 5, -0.2), Vector3(1.4, 8, -0.2), Vector3(-4.6, 8, -0.2), Vector3.BACK)
 	k.panel(mats.pic("pi.glypt", 6.0, 3.0), Vector3(1.8, 5, -0.2), Vector3(7.8, 5, -0.2), Vector3(7.8, 8, -0.2), Vector3(1.8, 8, -0.2), Vector3.BACK)
 	var z := 2.0

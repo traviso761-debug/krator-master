@@ -23,7 +23,7 @@ static func chest(p: Cd, x0: float, y0: float, z0: float, x1: float, y1: float, 
 		var H := y1 - y0
 		var e := minf(0.035, H * 0.12)
 		for q: Array in [[0.0, 0.0, L, e], [0.0, H - e, L, H], [0.0, e, e, H - e], [L - e, e, L, H - e]]:
-			p.bx(G, q[0], q[1], -0.002, q[2], q[3], 0.014, 0.004, "s")
+			p.bx(G, q[0], q[1], -0.002, q[2], q[3], 0.014, 0.004, "n")
 		var n := bays if f < 2 else side_bays
 		if n <= 0:
 			p.panel(fill, Vector3(e, e, 0.003), Vector3(L - e, e, 0.003), Vector3(L - e, H - e, 0.003), Vector3(e, H - e, 0.003), Vector3.BACK) if fill != "" else null
@@ -35,7 +35,7 @@ static func chest(p: Cd, x0: float, y0: float, z0: float, x1: float, y1: float, 
 				p.plate(fill, o, 0.004, {"pic": false})
 				p.mould(G, o, Cd.prof_rope(0.014, 0.010, 4), true)
 				if j > 0:
-					p.bx(G, e + w * j - 0.008, e, -0.002, e + w * j + 0.008, H - e, 0.012, 0.0, "stb")
+					p.bx(G, e + w * j - 0.008, e, -0.002, e + w * j + 0.008, H - e, 0.012, 0.0, "ntb")
 		p.pop()
 
 
@@ -52,15 +52,16 @@ static func feathered(p: Cd, key: String, pts: PackedVector3Array, r: Array, seg
 			b.u[base + j * (seg + 1) + q] = Vector2(float(n) * q / seg, -acc)
 
 
-## a peacock at rest, 1.65 m to its crest: enamel and gilt, its train folded and laid out behind it (toward -z) 1.6 m
-static func peacock(k: Cd, neck := "pi.scale", wing := "gz.tq") -> String:
+## a peacock at rest, 1.65 m to its crest: cast in bronze, its train folded and laid out behind it (toward -z) 1.6 m
+static func peacock(k: Cd, neck := "bron", wing := "bron.d") -> String:
 	var nm := "peacock_%s_%s" % [neck, wing]
 	if k.has_part(nm):
 		return nm
 	var p := k.piece(nm)
+	var rim := "brass" if neck.begins_with("bron") else "gilt"      # (a casting, its edges rubbed bright)
 	p.push(Transform3D(Basis.IDENTITY, Vector3(0, -0.41, 0)))
 	# body, breast and neck are one line; the gold of the back runs into the blue of the breast behind a collar
-	p.tube("gbeat", PackedVector3Array([Vector3(0, 0.98, -0.46), Vector3(0, 1.00, -0.36), Vector3(0, 1.03, -0.22), Vector3(0, 1.06, -0.08), Vector3(0, 1.09, 0.05), Vector3(0, 1.14, 0.16)]), [0.07, 0.14, 0.190, 0.212, 0.214, 0.204], 28, true)
+	p.tube(neck, PackedVector3Array([Vector3(0, 0.98, -0.46), Vector3(0, 1.00, -0.36), Vector3(0, 1.03, -0.22), Vector3(0, 1.06, -0.08), Vector3(0, 1.09, 0.05), Vector3(0, 1.14, 0.16)]), [0.07, 0.14, 0.190, 0.212, 0.214, 0.204], 28, true)
 	var line := PackedVector3Array()
 	var rad: Array = []
 	var key := [[1.14, 0.155, 0.206], [1.20, 0.250, 0.192], [1.28, 0.322, 0.168], [1.37, 0.358, 0.136], [1.46, 0.362, 0.106], [1.56, 0.338, 0.080], [1.67, 0.300, 0.062], [1.78, 0.280, 0.053], [1.88, 0.294, 0.050], [1.945, 0.330, 0.056], [1.978, 0.385, 0.064], [1.984, 0.435, 0.060], [1.974, 0.478, 0.044], [1.962, 0.505, 0.026]]
@@ -77,16 +78,15 @@ static func peacock(k: Cd, neck := "pi.scale", wing := "gz.tq") -> String:
 	line.append(Vector3(0, key[-1][0], key[-1][1]))
 	rad.append(key[-1][2])
 	feathered(p, neck, line, rad, 28, 20)
-	p.tube(G, PackedVector3Array([Vector3(0, 1.965, 0.495), Vector3(0, 1.955, 0.545), Vector3(0, 1.935, 0.585), Vector3(0, 1.915, 0.605)]), [0.030, 0.019, 0.009, 0.002], 12, true)
+	p.tube(rim, PackedVector3Array([Vector3(0, 1.965, 0.495), Vector3(0, 1.955, 0.545), Vector3(0, 1.935, 0.585), Vector3(0, 1.915, 0.605)]), [0.030, 0.019, 0.009, 0.002], 12, true)
 	for q: Array in [[1.150, 0.165, 0.214, 0.55], [1.60, 0.324, 0.080, 1.25], [1.645, 0.309, 0.074, 1.25]]:      # (collars)
 		var ring_ := PackedVector3Array()
 		for j in 33:
 			var a := TAU * j / 32.0
 			ring_.append(Vector3(cos(a) * q[2], q[0] + sin(a) * q[2] * cos(q[3]), q[1] - sin(a) * q[2] * sin(q[3])))
-		p.tube(G, ring_, 0.013, 8)
+		p.tube(rim, ring_, 0.013, 8)
 	for s: float in [-1.0, 1.0]:
-		p.ball("cal", Vector3(s * 0.050, 1.992, 0.432), 0.018, 12)
-		p.ball("blk", Vector3(s * 0.061, 1.994, 0.436), 0.011, 10)
+		p.ball("obs", Vector3(s * 0.0545, 1.993, 0.434), 0.0095, 10)
 		# a wing: three rows of feathers, gilt round enamel, laid on the flank
 		for r in 3:
 			for j in 5 - r:
@@ -96,16 +96,16 @@ static func peacock(k: Cd, neck := "pi.scale", wing := "gz.tq") -> String:
 				bas.z = bas.x.cross(bas.y).normalized()
 				bas.y = bas.z.cross(bas.x).normalized()
 				p.push(Transform3D(bas * Basis.from_scale(Vector3(1.0, 0.24, 0.52)), c))
-				p.ball(G, Vector3.ZERO, 0.115, 14)
-				p.ball(wing if r % 2 == 0 else "gz.gr", Vector3(-0.01, 0.045, 0.0), 0.088, 14)
+				p.ball(rim, Vector3.ZERO, 0.115, 14)
+				p.ball(wing, Vector3(-0.01, 0.045, 0.0), 0.088, 14)
 				p.pop()
-		p.tube(G, PackedVector3Array([Vector3(s * 0.10, 0.93, 0.0), Vector3(s * 0.115, 0.74, -0.05), Vector3(s * 0.115, 0.44, 0.02)]), [0.055, 0.028, 0.022], 10)
+		p.tube(rim, PackedVector3Array([Vector3(s * 0.10, 0.93, 0.0), Vector3(s * 0.115, 0.74, -0.05), Vector3(s * 0.115, 0.44, 0.02)]), [0.055, 0.028, 0.022], 10)
 		for a: float in [-0.45, 0.0, 0.45, PI]:
-			p.tube(G, PackedVector3Array([Vector3(s * 0.115, 0.455, 0.02), Vector3(s * 0.115 + sin(a) * 0.06, 0.435, 0.02 + cos(a) * 0.06), Vector3(s * 0.115 + sin(a) * 0.12, 0.415, 0.02 + cos(a) * 0.12)]), [0.018, 0.014, 0.005], 8)
+			p.tube(rim, PackedVector3Array([Vector3(s * 0.115, 0.455, 0.02), Vector3(s * 0.115 + sin(a) * 0.06, 0.435, 0.02 + cos(a) * 0.06), Vector3(s * 0.115 + sin(a) * 0.12, 0.415, 0.02 + cos(a) * 0.12)]), [0.018, 0.014, 0.005], 8)
 	for j in 7:      # the crest
 		var a := (j - 3.0) * 0.21
 		var tip := Vector3(sin(a) * 0.15, 2.045 + cos(a) * 0.115, 0.375 - 0.02 * absf(j - 3.0))
-		p.tube(G, PackedVector3Array([Vector3(0, 2.025, 0.385), tip]), 0.0045, 6)
+		p.tube(rim, PackedVector3Array([Vector3(0, 2.025, 0.385), tip]), 0.0045, 6)
 		p.ball(wing, tip, 0.019, 10, 1.3)
 	# the train: a fall of feathers, wide and flat, an eye at every tip
 	var rows: Array = []
@@ -118,7 +118,7 @@ static func peacock(k: Cd, neck := "pi.scale", wing := "gz.tq") -> String:
 			var u := i / 4.0 - 1.0
 			row.append(Vector3(u * w, y - 0.16 * u * u * (0.5 + t * 0.5), -0.36 - 1.56 * t + 0.10 * u * u * t))
 		rows.append(row)
-	p.sheet("gz.gr", rows, false, 1.0, true)
+	p.sheet(wing, rows, false, 1.0, true)
 	for r in 7:
 		var t := 0.16 + 0.80 * r / 6.0
 		var n := 3 + (r % 2) if r < 2 else 5 - (r % 2)
@@ -138,7 +138,7 @@ static func peacock(k: Cd, neck := "pi.scale", wing := "gz.tq") -> String:
 			var sz := lerpf(0.055, 0.088, t)
 			var bb := Basis(up.cross(along).normalized(), up, along)
 			p.push(Transform3D(bb, c + up * 0.004))
-			for q: Array in [[1.0, G, 0.010], [0.80, "gz.cr" if r % 2 == 0 else "gz.sf", 0.016], [0.58, "gz.tq", 0.021], [0.34, "gz.nv", 0.026]]:
+			for q: Array in [[1.0, rim, 0.010], [0.80, wing, 0.016], [0.58, rim, 0.021], [0.34, "obs", 0.026]]:
 				var out := PackedVector2Array()
 				for a in 16:
 					var th := TAU * a / 16.0
@@ -149,61 +149,75 @@ static func peacock(k: Cd, neck := "pi.scale", wing := "gz.tq") -> String:
 	return nm
 
 
-## where its beak is
-const BEAK := Vector3(0.0, 1.505, 0.60)
+## where the thread runs over the crook at the throne's side
+const GUIDE := Vector3(1.665, 1.76, 0.76)
 
 
-## the throne: 4.3 wide, 3 deep, its seat at 0.98. The bird's tail is the wall behind it; it is open at the back, where the litter's couch comes in
+## the throne: 4.3 wide, 3 deep, its seat at 1.0
 static func throne(k: Cd) -> String:
 	var nm := "throne"
 	if k.has_part(nm):
 		return nm
 	var p := k.piece(nm)
-	var oct := PackedVector2Array([v2(-2.15, -1.35), v2(2.15, -1.35), v2(2.15, 0.75), v2(1.45, 1.45), v2(-1.45, 1.45), v2(-2.15, 0.75)])
-	p.prism("jad", Cd.inset(oct, 0.03), 0.0, 0.34, {"bot": false, "top": false})
-	p.prism("mb.wh", oct, 0.34, 0.40, {"bot": true})
-	for y: float in [0.03, 0.30]:
-		p.sweep(G, Cd.inset(oct, 0.03), PackedVector2Array([v2(0.0, -0.022), v2(0.020, -0.018), v2(0.028, 0.0), v2(0.020, 0.018), v2(0.0, 0.022)]), y, {"closed": true})
-	for q: Array in [[v2(1.45, 1.42), v2(-1.45, 1.42), v2(0, 9), 7], [v2(2.12, 0.75), v2(1.45, 1.42), v2(9, 9), 2], [v2(-1.45, 1.42), v2(-2.12, 0.75), v2(-9, 9), 2], [v2(2.12, -1.3), v2(2.12, 0.72), v2(9, 0), 5], [v2(-2.12, -1.3), v2(-2.12, 0.72), v2(-9, 0), 5]]:
-		var L := p.on_wall(q[0], q[1], q[2], 0.0)
-		for j in int(q[3]):
-			var c := L * (j + 0.5) / int(q[3])
-			var st := PackedVector2Array()
-			for a in 16:
-				st.append(v2(c + cos(TAU * a / 16.0) * (0.082 if a % 2 == 0 else 0.056), 0.166 + sin(TAU * a / 16.0) * (0.082 if a % 2 == 0 else 0.056)))
-			p.plate(G, st, 0.012)
-			p.push(Transform3D(Basis.IDENTITY, Vector3(c, 0.166, 0.012)))
-			p.ball(["gz.cr", "gz.tq", "gz.sf"][j % 3], Vector3.ZERO, 0.036, 12, 1.0)
-			p.pop()
-		p.pop()
+	var oct := PackedVector2Array([v2(-2.15, -1.55), v2(2.15, -1.55), v2(2.15, 0.75), v2(1.45, 1.45), v2(-1.45, 1.45), v2(-2.15, 0.75)])
+	p.prism("noir", Cd.inset(oct, 0.03), 0.0, 0.34, {"bot": false, "top": false})
+	p.prism("cal", oct, 0.34, 0.40, {"bot": true})
 	for j in 2:      # two low steps before it
-		p.bx("mb.wh", -0.95, 0.0, 1.40, 0.95, 0.27 - 0.13 * j, 1.72 + 0.30 * j, 0.0, "b")
-		p.bx(G, -0.97, 0.235 - 0.13 * j, 1.70 + 0.30 * j, 0.97, 0.275 - 0.13 * j, 1.735 + 0.30 * j, 0.004)
-	# the couch
-	chest(p, -1.46, 0.40, -1.10, 1.46, 0.80, 0.86, "lq.nv", "gz.bl", 9, 6)
-	for x: float in [-1.46, 1.46]:
-		for z: float in [-1.10, 0.86]:
-			p.push(Transform3D(Basis.IDENTITY, Vector3(x, 0.40, z)))
-			p.lathe(G, PackedVector2Array([v2(0.0, 0.0), v2(0.075, 0.0), v2(0.085, 0.05), v2(0.060, 0.10), v2(0.055, 0.32), v2(0.080, 0.37), v2(0.080, 0.42), v2(0.045, 0.46), v2(0.075, 0.54), v2(0.060, 0.62), v2(0.0, 0.70)]), 20)
-			p.pop()
-	p.sweep(G, Cd.rect2(-1.46, -1.10, 1.46, 0.86), PackedVector2Array([v2(0.0, -0.05), v2(0.035, -0.04), v2(0.045, 0.0), v2(0.02, 0.02), v2(0.0, 0.02)]), 0.80, {"closed": true})
-	var bed := Parts.cushion(k, "da.cr", 2.78, 1.84, 0.26, "vt.go")
-	p.put_flat(bed, Transform3D(Basis.IDENTITY, Vector3(0, 0.79, -0.12)), k)
-	# cushions: the roll at either arm, a bank of them where a back would be, one for the feet
-	var roll := Parts.bolster(k, "vt.nv", 0.19, 1.5, "vt.go")
+		p.bx("cal", -0.95, 0.0, 1.40, 0.95, 0.27 - 0.13 * j, 1.72 + 0.30 * j, 0.0, "b")
+	# the seat: a low broad box of black lacquer, and down its sides hairlines of gold, seventy-two on the front as in the floor
+	p.bx("lq.#0f0c0b", -1.46, 0.40, -1.10, 1.46, 0.80, 0.86, 0.010, "b")
+	for j in 72:
+		var x := -1.42 + 0.04 * j
+		p.bx(G, x - 0.0022, 0.44, 0.858, x + 0.0022, 0.76, 0.8635, 0.0, "tbn")
 	for s: float in [-1.0, 1.0]:
-		p.put_flat(roll, Transform3D(Basis(Vector3.UP, PI * 0.5), Vector3(s * 1.20, 1.15, -0.10)), k)
-	for q: Array in [["vt.cr", 0.0, 0.92, -0.70, 0.0], ["da.sf", -0.62, 0.74, -0.66, 0.16], ["da.tq", 0.62, 0.74, -0.66, -0.18], ["da.mg", -0.30, 0.56, -0.46, 0.34], ["sk.go", 0.34, 0.54, -0.44, -0.30]]:
-		var c := Parts.cushion(k, q[0], q[2], q[2] * 0.86, 0.24, "vt.go")
-		p.put_flat(c, Transform3D(Basis(Vector3.UP, q[4]) * Basis(Vector3.RIGHT, 1.08), Vector3(q[1], 0.99 + 0.30 * float(q[2]), q[3])), k)
-	# the two birds stand at the couch's sides and their trains are its arms
-	var bird := peacock(k)
+		for j in 48:
+			var z := -1.06 + 0.04 * j
+			p.bx(G, minf(s * 1.458, s * 1.4635), 0.44, z - 0.0022, maxf(s * 1.458, s * 1.4635), 0.76, z + 0.0022, 0.0, "tb")
+	p.sweep(G, Cd.rect2(-1.46, -1.10, 1.46, 0.86), PackedVector2Array([v2(0.0, -0.012), v2(0.010, -0.008), v2(0.010, 0.004), v2(0.0, 0.008)]), 0.80, {"closed": true})
+	# on it plain white felt, as they sat on the high plain, and a bank of dark cushions
+	p.put_flat(Parts.cushion(k, "felt.w", 2.80, 1.86, 0.20, "felt.w"), Transform3D(Basis.IDENTITY, Vector3(0, 0.80, -0.12)), k)
+	p.put_flat(Parts.bolster(k, "vt.#141a1c", 0.20, 2.5, "vt.#141a1c"), Transform3D(Basis.IDENTITY, Vector3(0, 1.17, -0.80)), k)
+	for q: Array in [["da.#14302f", -0.56, 0.86, -0.56, 0.10], ["da.#262220", 0.44, 0.92, -0.58, -0.08], ["vt.#141a1c", 0.02, 0.56, -0.36, 0.22]]:
+		p.put_flat(Parts.cushion(k, q[0], q[2], q[2] * 0.80, 0.22, "wo.#1d1a17"), Transform3D(Basis(Vector3.UP, q[4]) * Basis(Vector3.RIGHT, 1.08), Vector3(q[1], 0.98 + 0.28 * float(q[2]), q[3])), k)
+	# THE BACK: the floor's strings go on here as rods of gold. They stand out from a hoop round the head of whoever sits there, in three ranks, each with a drop
+	# of black glass at its end: the train on the wall behind, once more, and in the round. Under the hoop there is room for one who comes from behind
+	var hub := Vector3(0.0, 1.90, -1.30)
+	var hoop := PackedVector3Array()
+	for j in 41:
+		var a := lerpf(-0.34, PI + 0.34, j / 40.0)
+		hoop.append(hub + Vector3(cos(a), sin(a), 0.0) * 1.02)
+	p.tube(G, hoop, 0.022, 12, true)
 	for s: float in [-1.0, 1.0]:
-		p.put_flat(bird, Transform3D(Basis(Vector3.UP, -s * 0.10), Vector3(s * 1.82, 0.40, 0.66)), k)
-	p.sol_box(-2.15, 0.0, -1.35, 2.15, 0.40, 1.42)
+		p.tube(G, PackedVector3Array([hoop[0 if s > 0.0 else 40], Vector3(s * 1.02, 1.10, -1.30), Vector3(s * 1.02, 0.40, -1.30)]), 0.022, 12, true)
+		p.lathe_at(G, v2(s * 1.02, -1.30), PackedVector2Array([v2(0.075, 0.40), v2(0.075, 0.415), v2(0.030, 0.45), v2(0.024, 0.50)]), 18)
+	const RODS := 73
+	for j in RODS:
+		var a := lerpf(0.06, PI - 0.06, j / float(RODS - 1))
+		var far: float = [2.86, 2.30, 2.60, 2.30][j % 4]
+		var d := Vector3(cos(a), sin(a), 0.0)
+		var z: float = [0.0, 0.045, 0.022, 0.045][j % 4]
+		var tip := hub + d * far + Vector3(0, 0, z)
+		p.tube(G, PackedVector3Array([hub + d * 1.02, hub + d * 1.30 + Vector3(0, 0, z), tip]), [0.0105, 0.0090, 0.0060], 7)
+		p.push(Transform3D(Basis(Vector3.BACK, a - PI * 0.5), tip + d * 0.075))
+		p.push(Transform3D(Basis.from_scale(Vector3(0.042, 0.080, 0.014)), Vector3.ZERO))
+		p.ball("obs", Vector3.ZERO, 1.0, 14)
+		p.pop()
+		var rim := PackedVector3Array()
+		for i in 21:
+			rim.append(Vector3(sin(TAU * i / 20.0) * 0.043, cos(TAU * i / 20.0) * 0.081, 0.0))
+		p.tube(G, rim, 0.0050, 6)
+		p.pop()
+	# the crook the thread runs over, by the right hand
+	p.tube("bron", PackedVector3Array([Vector3(1.74, 0.40, 0.62), Vector3(1.74, 1.40, 0.62), Vector3(1.735, 1.62, 0.64), Vector3(1.70, 1.74, 0.69), GUIDE + Vector3(0, 0.03, 0)]), [0.020, 0.016, 0.014, 0.012, 0.009], 10, true)
+	p.lathe_at("bron", v2(1.74, 0.62), PackedVector2Array([v2(0.09, 0.40), v2(0.09, 0.42), v2(0.03, 0.46), v2(0.022, 0.52)]), 18)
+	var ring_ := PackedVector3Array()
+	for i in 17:
+		ring_.append(GUIDE + Vector3(0.0, cos(TAU * i / 16.0) * 0.028, sin(TAU * i / 16.0) * 0.028))
+	p.tube("bron", ring_, 0.0055, 6)
+	p.sol_box(-2.15, 0.0, -1.55, 2.15, 0.40, 1.42)
 	p.sol_box(-1.5, 0.40, -1.15, 1.5, 0.95, 0.90)
-	p.sol_box(1.58, 0.40, -1.2, 2.08, 1.35, 1.1)
-	p.sol_box(-2.08, 0.40, -1.2, -1.58, 1.35, 1.1)
+	for s: float in [-1.0, 1.0]:
+		p.sol_cyl(Vector3(s * 1.02, 0.40, -1.30), 0.06, 1.5)
 	return nm
 
 
@@ -247,33 +261,33 @@ static func litter(k: Cd) -> String:
 		return nm
 	var p := k.piece(nm)
 	for x: float in [-0.95, 0.95]:
-		p.tube("lq.cr", PackedVector3Array([Vector3(x, 0.52, -2.55), Vector3(x, 0.52, 2.55)]), 0.052, 14, true)
+		p.tube("wal", PackedVector3Array([Vector3(x, 0.52, -2.55), Vector3(x, 0.52, 2.55)]), 0.052, 14, true)
 		for z: float in [-2.6, 2.6]:
-			p.ball(G, Vector3(x, 0.52, z), 0.082, 14)
+			p.lathe_z("bron", Vector3(x, 0.52, z - 0.05), 0.066, 0.10, 16)
 		for z: float in [-1.75, -1.35, 1.35, 1.75]:
-			p.lathe_z(G, Vector3(x, 0.52, z), 0.064, 0.05, 16)
-	chest(p, -0.92, 0.30, -1.25, 0.92, 0.66, 1.25, "lq.cr", "wd.nv", 5, 7)
+			p.lathe_z("bron", Vector3(x, 0.52, z), 0.060, 0.05, 16)
+	chest(p, -0.92, 0.30, -1.25, 0.92, 0.66, 1.25, "lq.#0f0c0b", "lq.#0f0c0b", 0, 0)
 	for x: float in [-0.86, 0.86]:
 		for z: float in [-1.19, 1.19]:
 			p.push(Transform3D(Basis.IDENTITY, Vector3(x, 0.0, z)))
 			p.lathe(G, PackedVector2Array([v2(0.0, 0.0), v2(0.055, 0.0), v2(0.065, 0.04), v2(0.04, 0.10), v2(0.035, 0.24), v2(0.05, 0.30)]), 14)
 			p.pop()
-			p.tube(G, PackedVector3Array([Vector3(x, 0.64, z), Vector3(x, 2.22, z)]), 0.028, 12)
+			p.tube("wal", PackedVector3Array([Vector3(x, 0.64, z), Vector3(x, 2.22, z)]), 0.026, 12)
 			for y: float in [0.80, 1.5, 2.12]:
-				p.ball(G, Vector3(x, y, z), 0.044, 12, 0.7)
-	p.put_flat(Parts.cushion(k, "da.nv", 1.76, 2.42, 0.22, "vt.go"), Transform3D(Basis.IDENTITY, Vector3(0, 0.65, 0)), k)
-	for q: Array in [["vt.cr", 0.0, 0.80, -0.90, 0.0], ["da.go", -0.5, 0.58, -0.80, 0.3], ["da.gr", 0.5, 0.58, -0.80, -0.3]]:
-		p.put_flat(Parts.cushion(k, q[0], q[2], q[2] * 0.86, 0.22, "vt.go"), Transform3D(Basis(Vector3.UP, q[4]) * Basis(Vector3.RIGHT, 1.05), Vector3(q[1], 0.84 + 0.30 * float(q[2]), q[3])), k)
+				p.ball("bron", Vector3(x, y, z), 0.036, 12, 0.7)
+	p.put_flat(Parts.cushion(k, "felt.w", 1.76, 2.42, 0.22, "felt.w"), Transform3D(Basis.IDENTITY, Vector3(0, 0.65, 0)), k)
+	for q: Array in [["vt.#141a1c", 0.0, 0.80, -0.90, 0.0], ["da.#262220", -0.5, 0.58, -0.80, 0.3], ["da.#14302f", 0.5, 0.58, -0.80, -0.3]]:
+		p.put_flat(Parts.cushion(k, q[0], q[2], q[2] * 0.86, 0.22, "wo.#1d1a17"), Transform3D(Basis(Vector3.UP, q[4]) * Basis(Vector3.RIGHT, 1.05), Vector3(q[1], 0.84 + 0.30 * float(q[2]), q[3])), k)
 	# the canopy: a hipped roof with a lift at its eaves, silk above, a fringe
 	var eave := PackedVector2Array([v2(-1.08, -1.42), v2(1.08, -1.42), v2(1.08, 1.42), v2(-1.08, 1.42)])
-	p.loft("lq.cr", [[eave, 2.26], [Cd.scaled(eave, 0.80), 2.36], [Cd.scaled(eave, 0.52), 2.54], [Cd.scaled(eave, 0.26), 2.80], [Cd.scaled(eave, 0.10), 2.98]], false, {"top": true})
-	p.flat("sk.go", eave, 2.258, false)
+	p.loft("le.#1d1611", [[eave, 2.26], [Cd.scaled(eave, 0.80), 2.36], [Cd.scaled(eave, 0.52), 2.54], [Cd.scaled(eave, 0.26), 2.80], [Cd.scaled(eave, 0.10), 2.98]], false, {"top": true})
+	p.flat("sk.#8f7b55", eave, 2.258, false)
 	p.sweep(G, eave, PackedVector2Array([v2(0.0, -0.05), v2(0.03, -0.04), v2(0.03, 0.02), v2(0.0, 0.03)]), 2.26, {"closed": true})
 	for q in 4:
 		p.tube(G, PackedVector3Array([Vector3(eave[q].x, 2.27, eave[q].y), Vector3(eave[q].x * 0.80, 2.37, eave[q].y * 0.80), Vector3(eave[q].x * 0.52, 2.55, eave[q].y * 0.52), Vector3(eave[q].x * 0.26, 2.81, eave[q].y * 0.26), Vector3(0, 3.0, 0)]), 0.020, 8)
-		Parts.tassel(p, "vt.go", Vector3(eave[q].x, 2.22, eave[q].y), 1.8)
+		Parts.tassel(p, "vt.#2b241c", Vector3(eave[q].x, 2.22, eave[q].y), 1.8)
 	p.push(Transform3D(Basis.IDENTITY, Vector3(0, 2.96, 0)))
-	p.lathe(G, PackedVector2Array([v2(0.13, 0.0), v2(0.15, 0.03), v2(0.05, 0.10), v2(0.10, 0.20), v2(0.03, 0.30), v2(0.0, 0.46)]), 20)
+	p.lathe(G, PackedVector2Array([v2(0.13, 0.0), v2(0.14, 0.02), v2(0.05, 0.06), v2(0.022, 0.14), v2(0.015, 0.34), v2(0.0, 0.40)]), 20)
 	p.pop()
 	for x: float in [-0.86, 0.86]:      # (its curtains, gathered at the posts)
 		for z: float in [-1.19, 1.19]:
@@ -283,7 +297,7 @@ static func litter(k: Cd) -> String:
 				var t := j / 8.0
 				pts.append(Vector3(x - signf(x) * 0.04, 2.24 - 1.40 * t, z - signf(z) * (0.10 + 0.05 * sin(t * PI))))
 				rr.append(0.10 - 0.055 * exp(-pow((t - 0.66) * 6.0, 2.0)) + 0.012 * sin(t * 9.0))
-			p.tube("sk.cr", pts, rr, 14, true)
+			p.tube("sk.#a08f6c", pts, rr, 14, true)
 			p.ball(G, pts[5], 0.052, 12, 0.5)
 	p.sol_box(-1.0, 0.0, -1.35, 1.0, 1.05, 1.35)
 	return nm

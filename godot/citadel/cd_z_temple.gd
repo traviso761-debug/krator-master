@@ -171,7 +171,7 @@ static func _letters(p: Cd, key: String, id: String, r: float, y: float, h: floa
 	var times := maxi(1, floori(TAU * r / (one + h * 0.7)))
 	var full := TAU * r / times
 	for q in times:
-		var n := maxi(4, ceili(full / 0.17))
+		var n := maxi(maxi(4, ceili(full / 0.17)), ceili(26.0 / times))      # (never fewer sides than the drum has under it, or it swallows them)
 		for j in n:
 			var a0 := TAU * q / times + TAU / times * j / n
 			var a1 := TAU * q / times + TAU / times * (j + 1) / n
@@ -538,7 +538,7 @@ static func _drums(z: Node3D, k: Cd) -> void:
 	for j in 4:
 		var a := TAU * (j + 0.5) / 4.0
 		p.tube("wal", PackedVector3Array([Vector3(cos(a) * 0.08, 0.036, sin(a) * 0.08), Vector3(cos(a) * 0.205, 0.036, sin(a) * 0.205)]), 0.010, 6, true)
-	_letters(p, "ink.o", "sea", 0.1645, 0.19, 0.24)
+	_letters(p, "ink.o", "sea", 0.1662, 0.19, 0.24)
 	var at: Array = []
 	for i in 8:
 		var j: int = ROUND[i]

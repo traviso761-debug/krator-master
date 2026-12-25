@@ -969,6 +969,64 @@ def peak():
     save('pi_peak', c, 90)
 
 
+# ---------------------------------------------------------------- hands on a wall
+def hands():
+    """thirty-two hands as somebody laid them on a wall and blew colour round them: not a picture but a distance (128 is the edge of the hand, 0.8 mm a step, more is
+    outside), so that shaders/cd_hands.gdshader can blow the colour itself. The last two are used once each: one has six fingers, one is the Sultan's"""
+    CW, CH, PX = 192, 256, 800.0
+    sheet = np.zeros((CH * 4, CW * 8), np.float32)
+    yy, xx = np.mgrid[0:CH, 0:CW].astype(np.float32)
+    X = (xx - CW / 2 + 0.5) / PX
+    Y = (CH - 34 - yy) / PX                     # (0 at the wrist)
+
+    def cone(ax, ay, bx, by, ra, rb):
+        ux, uy = bx - ax, by - ay
+        t = np.clip(((X - ax) * ux + (Y - ay) * uy) / (ux * ux + uy * uy), 0, 1)
+        return np.hypot(X - ax - t * ux, Y - ay - t * uy) - (ra + (rb - ra) * t)
+
+    def join(a, b, k):
+        h = np.clip(0.5 + 0.5 * (b - a) / k, 0, 1)
+        return b + (a - b) * h - k * h * (1 - h)
+    for n in range(32):
+        g = np.random.default_rng(900 + n)
+        s = [0.86, 0.94, 1.0, 1.05][n % 4] * g.uniform(0.96, 1.04) * (0.72 if n % 11 == 5 else 1.0)
+        fat = 1.0 + 0.10 * g.uniform(-1, 1)
+        if n == 31:
+            s, fat = 1.10, 1.42
+        spread = g.uniform(0.75, 1.35)
+        d = cone(0.0, 0.020 * s, 0.0, 0.066 * s, 0.027 * s * fat, 0.036 * s * fat)                       # the palm: heel, ball, the row of knuckles
+        d = join(d, cone(-0.026 * s, 0.076 * s, 0.027 * s, 0.070 * s, 0.015 * s * fat, 0.013 * s * fat), 0.010)
+        d = join(d, cone(0.004 * s, 0.004 * s, 0.002 * s, -0.060, 0.026 * s * fat, 0.027 * s * fat), 0.008)      # wrist and a hand's breadth of the arm
+        lens = [(-0.0285, 0.073, 0.072, 0.115), (-0.0095, 0.081, 0.081, 0.022), (0.0100, 0.078, 0.074, -0.075), (0.0275, 0.069, 0.057, -0.20)]
+        if n == 30:
+            lens = [(-0.0320, 0.070, 0.066, 0.17), (-0.0155, 0.079, 0.078, 0.075), (0.0000, 0.082, 0.081, 0.0), (0.0150, 0.078, 0.072, -0.085), (0.0300, 0.068, 0.055, -0.20)]
+        for j, (x, y, L, a) in enumerate(lens):
+            a = -(a * spread + g.uniform(-0.035, 0.035))
+            L = L * s * g.uniform(0.96, 1.04)
+            if (n, j) in ((7, 2), (19, 3), (26, 3)):                        # (some had lost a joint, never the first two: with those gone it is a sign)
+                L *= 0.55
+            r0, r1 = 0.0098 * s * fat, 0.0074 * s * fat
+            if j == len(lens) - 1:
+                r0, r1 = r0 * 0.88, r1 * 0.86
+            bx, by = x * s + math.sin(a) * L * 0.5, y * s + math.cos(a) * L * 0.5
+            a2 = a + g.uniform(-0.04, 0.04)
+            d = join(d, np.minimum(cone(x * s, y * s, bx, by, r0, r0 * 0.94), cone(bx, by, bx + math.sin(a2) * L * 0.5, by + math.cos(a2) * L * 0.5, r0 * 0.94, r1)), 0.0045)
+        a = -(0.86 + 0.22 * g.uniform(-1, 1)) * (0.8 + 0.2 * spread)                                       # the thumb, from low on the side
+        x, y = -0.024 * s * fat, 0.030 * s
+        bx, by = x + math.sin(a) * 0.036 * s, y + math.cos(a) * 0.036 * s
+        a2 = a + 0.30
+        d = join(d, np.minimum(cone(x, y, bx, by, 0.0135 * s * fat, 0.0112 * s * fat), cone(bx, by, bx + math.sin(a2) * 0.031 * s, by + math.cos(a2) * 0.031 * s, 0.0112 * s * fat, 0.0086 * s * fat)), 0.010)
+        d = d + 0.0007 * soft(CH, CW, 14, g)
+        if n % 2:
+            d = d[:, ::-1]
+        r, c = divmod(n, 8)
+        sheet[r * CH:(r + 1) * CH, c * CW:(c + 1) * CW] = d
+    im = Image.fromarray(np.clip(128 + sheet / 0.0008, 0, 255).astype(np.uint8), 'L')
+    p = os.path.join(OUT, 'sg_hands.png')
+    im.save(p, optimize=True)
+    print('sg_hands', im.size, os.path.getsize(p) // 1024, 'KB')
+
+
 DIM = ('2a2622', 1.2)          # what all eight have in common: smoked glass, and a little that has stayed clear
 EIGHT = [[('8e1018', 4), ('5c0a14', 3.4), DIM, ('b0483a', 1.2), (CLEAR, .5)], [('a85410', 4), ('7a340c', 3.4), DIM, ('d09448', 1.3), (CLEAR, .5)], [('ae7e18', 4), ('7c5410', 3.4), DIM, ('dcb868', 1.3), (CLEAR, .5)],
          [('1a5434', 4), ('0e3626', 3.4), DIM, ('72905a', 1.2), (CLEAR, .5)], [('0e6064', 4), ('0a3c46', 3.4), DIM, ('74aca8', 1.2), (CLEAR, .5)], [('142c74', 4), ('0c1a4a', 3.4), DIM, ('6488ba', 1.2), (CLEAR, .5)],
@@ -981,7 +1039,7 @@ MAKE = {
     'gl_rose_warm': lambda: rose('gl_rose_warm', [(WINE, 1.6), (RUBY, 2.0), (AMBER, 2.2), (HONEY, 1.8), (CLEAR, 1.8)], 31),
     'gl_rose_cool': lambda: rose('gl_rose_cool', [('0c1c50', 1.6), (COBALT, 2.4), (TEAL, 1.6), (SKY, 1.4), (AQUA, 1.4), (CLEAR, 1.8)], 32),
     'gl_wheel': lambda: rose('gl_wheel', None, 41, 24, (0.13, 0.27, 0.42, 0.57, 0.71, 0.84), 3072, 7.5, (0.965, 0.60), 0.055, 2, EIGHT),
-    'gl_orosi': orosi, 'gl_peye': bullseye, 'pi_giant': globe, 'pi_lantern': lantern, 'pi_peak': peak,
+    'gl_orosi': orosi, 'gl_peye': bullseye, 'sg_hands': hands, 'pi_giant': globe, 'pi_lantern': lantern, 'pi_peak': peak,
     'pi_vase': lambda: scroll('pi_vase', 1.0, 2.0, (14, 32, 25), (184, 140, 66), (18, 24, 20), (112, 116, 66), 51, [(196, 178, 140), (122, 42, 32)], 768),
 }
 
