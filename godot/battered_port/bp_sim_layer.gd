@@ -37,6 +37,7 @@ const KInventory := preload("res://krator/items/kinventory.gd")
 const KNews := preload("res://krator/news.gd")
 const KUnrest := preload("res://krator/unrest.gd")
 const KCrime := preload("res://krator/crime.gd")
+const KTownFacing := preload("res://krator/sim/town/ktown_facing.gd")
 
 const DATA_DIR := "res://data/battered-port/"
 const SITE_PX := Vector2(435, 259)
@@ -1476,6 +1477,7 @@ func _assign(c: Dictionary, dest: String, act: String, dur: float, speed: float 
 	c["place"] = dest
 	_stand_release(c)
 	c["spot"] = target
+	c["face"] = facing.at(p, target, int(c["seed"]), act)
 	c["pos"] = target
 	if c.has("slot"):
 		var key := Vector2i(int(floor(target.x / 0.7)), int(floor(target.y / 0.7)))
@@ -1985,6 +1987,7 @@ func _berth_place(sh: Dictionary) -> void:
 	var p := _add_place(pid, {"kind": "berth", "acts": ["WORK"], "hours": [0, 24], "outdoor": true, "tier": tier, "y": y, "name": "the berth"})
 	p["door"] = at
 	p["centre"] = at
+	p["look"] = bp
 	for s in range(8):
 		(p["spots"] as Array).append(at + Vector2(-5.0 + 1.5 * s, -1.0 - 1.2 * float(s % 2)))
 	sh["pplace"] = pid
@@ -2712,6 +2715,7 @@ func make_raid(target: String, t_contact: float, from_v: Vector2 = Vector2.INF) 
 	tgt["centre"] = line
 	tgt["spots"] = []
 	tgt["taken"] = {}
+	tgt["look"] = r["dismount_pt"]
 	var side := seaward.orthogonal()
 	for k in range(30):
 		(tgt["spots"] as Array).append(line + side * (float(k) - 14.5) * 2.0 + seaward * (0.0 if k % 2 == 0 else 2.6))
@@ -2721,6 +2725,7 @@ func make_raid(target: String, t_contact: float, from_v: Vector2 = Vector2.INF) 
 	var wp: Vector2 = tp - seaward * 14.0
 	wl["door"] = wp
 	wl["centre"] = wp
+	wl["look"] = r["dismount_pt"]
 	for k in range(30):
 		(wl["spots"] as Array).append(wp + side * (float(k) - 14.5) * 2.0)
 	raid = r
@@ -3418,13 +3423,13 @@ func citizen_pos(c: Dictionary) -> Dictionary:
 		var q: Vector2 = a.lerp(b, f)
 		var mv: bool = a.distance_squared_to(b) > 1e-4
 		var d2: Vector2 = (b - a).normalized() if mv else Vector2.ZERO
-		var out := {"pos": q, "yaw": atan2(d2.x, d2.y) if mv else float(int(c["seed"]) % 360) * 0.0174533, "moving": mv, "outdoor": true}
+		var out := {"pos": q, "yaw": atan2(d2.x, d2.y) if mv else KTownFacing.leg(path, k, float(c.get("face", 0.0))), "moving": mv, "outdoor": true}
 		var ys: Array = c["ys"]
 		if k < ys.size() and not is_nan(float(ys[k - 1])) and not is_nan(float(ys[k])):
 			out["y"] = lerpf(float(ys[k - 1]), float(ys[k]), f)
 		return out
 	var indoor: bool = not bool(p.get("outdoor", false)) or str(c["act"]) in ["SLEEP", "REST", "EAT", "SHELTER", "DEAD", "MUSTER", "DOLE"]
-	var res := {"pos": c["spot"], "yaw": float(int(c["seed"]) % 360) * 0.0174533, "moving": false, "outdoor": not indoor}
+	var res := {"pos": c["spot"], "yaw": float(c.get("face", 0.0)), "moving": false, "outdoor": not indoor}
 	if not is_nan(float(p.get("y", NAN))):
 		res["y"] = float(p["y"])
 	return res
@@ -4240,6 +4245,18 @@ const DOING := {
 	"harbor": {"act": "LOAD"}, "hoist": {"act": "LOAD"}, "et_dock": {"act": "LOAD"}, "et_canal_landing": {"act": "LOAD"}, "et_ferry_landing": {"act": "LOAD"},
 	"et_fish_landing": {"act": "FISH"}, "market": {"act": "SELL"},
 }
+## what there is to look at where they stand (krator/sim/town/ktown_facing.gd): the barge, the ferry, the water the nets are cast in, the
+## quay's cargo and crane, the hull on the slip, the wrack heap, the farmstead's threshing floor, rack and two fields, the cellar's beds,
+## the fold's trough and lean-to, the pens' byres, dairy and pond, the tea in its rows; terraces and paddies run along the front
+const FACING := {
+	"et_canal_landing": [[-2.0, 3.4, 6.0, 3.4]], "et_ferry_landing": [[4.6, 1.0, 4.6, 7.0]], "et_fish_landing": [[-6.0, 8.0, 6.0, 8.0]],
+	"et_quay": [[-4.0, -3.0], [-2.0, -4.0], [0.0, -3.0], [2.0, -4.2], [8.0, 4.0]], "et_dock": [[4.0, -7.5, 4.0, 7.9]], "et_wrack_heap": [[-0.6, -0.2]],
+	"et_farmstead": [[3.0, 4.0], [-3.0, 4.5], [-10.0, -13.0, -10.0, 7.0], [-13.0, 10.5, 13.0, 10.5]],
+	"et_mushroom_cellar": [[-3.2, -1.2, 3.2, -1.2], [-3.2, 0.6, 3.2, 0.6]], "et_goat_fold": [[3.4, -6.4], [0.0, -6.0]],
+	"et_stock_pens": [[-7.0, -4.0], [7.0, -4.0], [0.0, -4.5], [5.0, 3.0]], "et_terraces": PI * 0.5, "et_paddy": PI * 0.5,
+	"et_tea_garden": [[-11.0, 1.0, 9.8, 1.0], [-11.0, 2.7, 9.8, 2.7], [-11.0, 4.4, 9.8, 4.4], [-11.0, 6.1, 9.8, 6.1], [-11.0, 7.8, 9.8, 7.8]],
+}
+var facing := KTownFacing.new(FACING)
 
 
 func _configure_pool() -> void:
@@ -4338,6 +4355,8 @@ func _update_embodiment(viewer: Vector3, dt: float, reassign: bool) -> void:
 		var yaw := 0.0
 		var moving := false
 		var y := NAN
+		var place := {}                           # where they stand, and at what
+		var act := ""
 		if extras.has(cid):
 			var dr2: Dictionary = extras[cid]
 			pos2 = dr2["pos"]
@@ -4356,8 +4375,10 @@ func _update_embodiment(viewer: Vector3, dt: float, reassign: bool) -> void:
 			moving = bool(cp2["moving"])
 			y = float(cp2.get("y", NAN))
 			e["idle_clip"] = "idle"
-			var there: bool = clock_min >= float(c2["t1"]) and bool(cp2["outdoor"])
-			e["doing"] = KratorSimCrowdScript.doing_of(c2, places.get(str(c2["place"]), {}), DOING) if there else {}
+			act = str(c2["act"])
+			if clock_min >= float(c2["t1"]) and bool(cp2["outdoor"]):
+				place = places.get(str(c2["place"]), {})
+			e["doing"] = KratorSimCrowdScript.doing_of(c2, place, DOING) if not place.is_empty() else {}
 			if e.has("talk_lines"):
 				e.erase("talk_lines")
 				e.erase("priority")
@@ -4377,8 +4398,12 @@ func _update_embodiment(viewer: Vector3, dt: float, reassign: bool) -> void:
 				yaw = atan2(to3.x, to3.z)
 				moving = true
 		e["world_pos"] = at3
-		e["yaw"] = yaw
 		e["moving"] = moving
+		if moving:
+			e["yaw"] = yaw
+		else:
+			facing.stand(i, yaw, place, pos2, act)
+	facing.turn(npcs, _slot_to_cit, dt)
 	crowd.call("step_external_pool", dt, viewer, _slot_to_cit)
 
 

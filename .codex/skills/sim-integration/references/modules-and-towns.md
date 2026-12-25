@@ -16,6 +16,7 @@
 | `ktown_unrest.gd` | `new(cfg, ruler Callable(demand) -> bool)`; `midnight(day, pool {key: mean happiness}, short {good: kg}, ask Callable(goods) -> sent)` returns events: `stage`, `demand`, `answer`, `mood` {keys, n, days, why}, `strike` {key, days, share}, `treason`; `report()` |
 | `ktown_meetings.gd` | `new(list [{id, name, day, every, hour, hours, cheer, days}], call_min)`; `call_due(minute)` (once, call_min ahead), `sitting(minute)`, `hands(minute, n)`, `report()` |
 | `ktown_crisis.gd` | `new(kinds)` (blight, flood, fever by default); `start(kind, minute, days, opt)`, `factor(work_kind, minute)` (multiply production), `active`, `ended`, `report`. The host applies `mood` with `add_mod` |
+| `ktown_facing.gd` | `new(FACING)` (what there is to look at, `[u, v]` or `[u0, v0, u1, v1]` in the lot's frame, or a field's row angle, by the lot's key or the place's kind; what is in the place's `containers` counts too, and with neither its middle). `at(place, spot, seed, act)` in `_assign`: the heading to keep (`c["face"]`); `leg(path, i, otherwise)` for who waits to set off. Each frame `stand(slot, heading, place, spot, act)` for a body that stands, `here(...)` for one that sits, then `turn(npcs, _slot_to_cit, dt)` before `step_external_pool`. A place's `look` is the one point its people look to |
 
 Money and trade, `godot/krator/items/`:
 
