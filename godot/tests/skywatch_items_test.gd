@@ -5,7 +5,8 @@ extends SceneTree
 ## own strength; shopping is carried home before it is in the pantry; two porters take a crate of a heavy good between
 ## them, the mate the crate's length behind the lead and both with their hands on it; an overloaded citizen walks
 ## slower; a hand cart carries what its puller can pull; the status window shows a citizen's load. And through all of it
-## the goods ledger still closes to nothing. PASS or FAIL per check; any FAIL exits 1.
+## the goods ledger still closes to nothing. Porters with nothing to carry wait on the paving by the dock, out of everyone's
+## way and the carts', and those who sit do so on it. PASS or FAIL per check; any FAIL exits 1.
 const KItems := preload("res://krator/items/kitems.gd")
 const KInventory := preload("res://krator/items/kinventory.gd")
 var sw: Node3D = null
@@ -239,16 +240,16 @@ func _run() -> void:
 		ok("the crate stays on the ground while the second porter walks to it (%.1f m off, the lead standing by it %.2f minutes); with both at its ends it is lifted; then they set off together" % [far0, wait],
 			g1 and g2 and g3 and wait > 0.08, "walking to it %s, lifting %s, off %s" % [str(g1), str(g2), str(g3)])
 		sim.call("_end_team", pa)
-	# with nothing to carry a porter waits with the others by the dock door, empty-handed
+	# with nothing to carry a porter waits with the others by the dock, empty-handed
 	if not pa.is_empty():
 		pa["place_id"] = "sw_mesa_cliff_vault"
 		var rest: Dictionary = sim.call("_porter_rest_task", pa)
 		var rest_b: Dictionary = sim.call("_porter_rest_task", pb)
 		pa["act"] = "WORK"
 		var ring_r := (rest["custom_spot"] as Vector3).distance_to(rest["look_target"] as Vector3)
-		ok("a porter with nothing to carry waits with the others by the dock door: a place in their ring, facing its middle, hands empty, sitting or talking (%s)" % str(sim.call("_clip_for_citizen_activity", pa)),
+		ok("a porter with nothing to carry waits with the others by the dock: a place in their ring, facing its middle, hands empty, sitting or talking (%s)" % str(sim.call("_clip_for_citizen_activity", pa)),
 			str(pa.get("porter_state", "")) == "rest" and absf(ring_r - 1.6) < 0.05 and (rest["custom_spot"] as Vector3).distance_to(rest_b["custom_spot"] as Vector3) > 0.5
-			and (sim.call("_hold_spec_for_citizen", pa) as Dictionary).is_empty() and str(sim.call("_clip_for_citizen_activity", pa)) in ["sit_crosslegged", "ual_talk", "sit_floor", "talk_open", "idle_5"])
+			and (sim.call("_hold_spec_for_citizen", pa) as Dictionary).is_empty() and str(sim.call("_clip_for_citizen_activity", pa)) in ["sit_crosslegged", "ual_talk", "ual_sit_talk", "talk_open", "idle_5"])
 		pa["porter_state"] = ""
 		pb["porter_state"] = ""
 	# an overloaded citizen walks slower
@@ -297,3 +298,225 @@ func _run() -> void:
 	var iw: Object = sw.get("_inv_win")
 	var ew: Object = sw.get("_eq_win")
 	ok("and its inventory and equipment open beside it, to be looked at and not handled", iw != null and (iw as Control).visible and (ew as Control).visible and iw.get("inv") == (cits[who] as Dictionary)["inv"] and bool(iw.get("read_only")) and bool(ew.get("read_only")))
+	_waiting(porters)
+
+
+# ---- the porters who wait, as they are drawn
+
+const SEAT := Vector2(0.06, 0.25)      # metres the hips of one who sits on the ground are over it, for its size,
+const LEGS := Vector2(0.0, 0.35)       # ... and its knees and ankles
+const STANDS := 0.7                    # the hips of one who stands
+const HOP := 0.25                      # metres the hips and the head may go in a thirtieth of a second (the sim's walkers go on every tenth)
+const TICK := 1.0 / 30.0
+
+
+## All ten wait: their ring is on clear floor, and through a morning nobody else walks into it and no cart is put there;
+## those who sit do so on the paving (there is nothing else there to sit on), as near and as far as they are drawn. One
+## walks there from the dock's door, past the others and nothing solid in its way, sits down, gets up to be talked to, sits
+## down again and is off: nothing of it jumps.
+func _waiting(porters: Array) -> void:
+	var cits: Array = sim.get("citizens")
+	var crowd: Node3D = sim.get("sim_crowd")
+	var middle: Vector3 = (sim.call("_porter_rest_task", cits[int(porters[0])]) as Dictionary)["look_target"]
+	var others := 0                       # looks that found somebody else in the ring, and a cart or a caravan's wagon
+	var carted := 0
+	sim.call("jump_to_clock", 45.0, 9.0)
+	for k in 180:
+		sim.call("step_minutes", 1.0)
+		for c: Dictionary in cits:
+			if not porters.has(int(c["idx"])) and not bool(c["hidden"]) and (c["pos"] as Vector3).distance_to(middle) < 2.1:
+				others += 1
+		var on_wheels: Array = (sim.get("carts") as Array).duplicate()
+		for cv: Dictionary in sim.get("caravans"):
+			on_wheels.append_array(cv.get("wagon_poses", []) if bool(cv["visible"]) else [])
+		for w: Dictionary in on_wheels:
+			var ahead := Vector3(sin(float(w["yaw"])), 0.0, cos(float(w["yaw"])))
+			var off := middle - (w["pos"] as Vector3)
+			carted += 1 if (off - ahead * clampf(off.dot(ahead), -1.9, 3.6)).length() < 3.1 else 0       # (from its tail to its beast's nose, a metre to a side)
+	ok("through a morning, looked at every minute, no one else is in the porters' ring and no cart", others == 0 and carted == 0, "%d looks at somebody, %d at a cart" % [others, carted])
+	var t := float(sim.get("sim_minute"))
+	var low := []                         # those of them who sit
+	for p_v: Variant in porters:
+		var c: Dictionary = cits[int(p_v)]
+		sim.call("_end_team", c)
+		c["porter_cargo_good"] = ""
+		c["place_id"] = "sw_mesa_cliff_vault"
+		var task: Dictionary = sim.call("_porter_rest_task", c)
+		c["pos"] = task["custom_spot"]
+		sim.call("_assign_task", c, task, t, false)
+		if str(sim.call("_clip_for_citizen_activity", c)).contains("sit"):
+			low.append(int(p_v))
+	sim.call("_evaluate_all_poses", t + 0.5)
+	var off_floor := 0.0
+	var solid := 0
+	for p_v: Variant in porters:
+		var at: Vector3 = cits[int(p_v)]["pos"]
+		off_floor = maxf(off_floor, absf(at.y - _floor(at)))
+		solid += 1 if _in_solid(at) else 0
+	ok("the ten who wait stand and sit on the floor there, and nothing solid is in their places", off_floor < 0.02 and solid == 0,
+		"%.0f cm off it at most, %d of them in something solid" % [off_floor * 100.0, solid])
+	# drawn, each by a figure of its own (the town's pool goes to whoever is nearest), and none of the carts' people
+	crowd.call("flush_spawns")
+	(sim.get("caravaneer_actors") as Array).clear()
+	sim.call("_update_embodiment", middle, TICK, true)
+	var slot_of := {}
+	var pool: Array = crowd.get("npcs")
+	for i in range(3, pool.size()):
+		if slot_of.size() < porters.size() and pool[i]["fig"] is KCharFigure:
+			slot_of[int(porters[slot_of.size()])] = i
+	if slot_of.size() < porters.size():
+		print("SKIP  the porters as they are drawn (no character pieces)")
+		return
+	(sim.get("_citizen_to_slot") as Dictionary).clear()
+	(sim.get("_slot_to_citizen") as Dictionary).clear()
+	for ci: int in slot_of:
+		sim.get("_citizen_to_slot")[ci] = slot_of[ci]
+		sim.get("_slot_to_citizen")[slot_of[ci]] = ci
+	for far: float in [3.0, 14.0, 30.0, 60.0, 90.0]:
+		_shown(middle + Vector3(0.0, 1.6, far), 2.5)
+		var hips := Vector2(INF, -INF)
+		var legs := Vector2(INF, -INF)
+		var stand := INF
+		for ci: int in slot_of:
+			var e: Dictionary = pool[slot_of[ci]]
+			var h := _over(e, ["Hips"])
+			if ci in low:
+				var l := _over(e, ["LeftLeg", "RightLeg", "LeftFoot", "RightFoot"])
+				hips = Vector2(minf(hips.x, h.x), maxf(hips.y, h.y))
+				legs = Vector2(minf(legs.x, l.x), maxf(legs.y, l.y))
+			else:
+				stand = minf(stand, h.x)
+		ok("%.0f m off, the %d who sit do so on the paving, the others stand" % [far, low.size()],
+			low.size() >= 2 and hips.x > SEAT.x and hips.y < SEAT.y and legs.x > LEGS.x and legs.y < LEGS.y and stand > STANDS,
+			"their hips %.0f to %.0f cm over it, knees and ankles %.0f to %.0f, a stander's hips %.0f at least" % [hips.x * 100.0, hips.y * 100.0, legs.x * 100.0, legs.y * 100.0, stand * 100.0])
+	# one of them (the one who walks furthest to the side of the way) goes to a load on either side of each cart's bay and
+	# in the store, and as a second porter to a crate there; then it comes back from the dock's door
+	var who: int = low.filter(func(ci: int) -> bool: return ci % 5 == 0)[-1]
+	var c: Dictionary = cits[who]
+	var one: Dictionary = pool[slot_of[who]]
+	var eye := middle + Vector3(1.0, 1.6, 5.0)
+	var place: Vector3 = c["pos"]
+	var store: Vector3 = (((sim.get("places") as Dictionary)["sw_mesa_cliff_vault"] as Dictionary)["spots"] as Array)[2]
+	var to := [store]
+	for k in 4:
+		for side: float in [-1.45, 1.45]:
+			to.append((sim.call("_depot_dock_slot", "sw_mesa_cliff_vault", k) as Dictionary)["pos"] + Vector3(side, 0.0, 0.0))
+	var past := Vector2(0.0, INF)
+	var lead: Dictionary = cits[int(porters.filter(func(p_v: Variant) -> bool: return not (int(p_v) in low))[0])]
+	var waiting: Array = porters.map(func(p_v: Variant) -> Dictionary: return cits[int(p_v)]).filter(func(w: Dictionary) -> bool: return w != c and w != lead)
+	for at: Vector3 in to:
+		c["pos"] = place
+		sim.call("_assign_task", c, _go_to(at), t, false)
+		past = _way(c, waiting, t, float(c["travel_end_min"]), past)
+	var up_there := {"act": "WORK", "place_id": "sw_mesa_optics_cellar", "dur": 12.0, "errand_kind": "", "errand_good": ""}
+	c["pos"] = place
+	lead["pos"] = store
+	up_there["depart_delay"] = sim.call("_start_team", lead, who, "bronze_ingots", 4.0, up_there["place_id"])
+	sim.call("_assign_task", lead, up_there, t, false)
+	past = _way(c, waiting, t, t + float(up_there["depart_delay"]) - 0.06, past)
+	sim.call("_end_team", lead)
+	for back: Dictionary in [lead, c]:
+		back["place_id"] = "sw_mesa_cliff_vault"
+		back["pos"] = place + (middle - place) * 2.0
+	sim.call("_assign_task", lead, sim.call("_porter_rest_task", lead), t - 5.0, false)
+	c["pos"] = sim.DOCK_DOOR
+	sim.call("_assign_task", c, sim.call("_porter_rest_task", c), t, false)
+	var last := float(c["travel_end_min"])
+	past = _way(c, waiting, t, last, past)
+	ok("one of them goes to a cart, to the store, to a crate two carry, and comes back: by no wall, and past the others", past.x == 0.0 and past.y > 0.6, "%d of %d steps in something solid, %.2f m from the nearest of them" % [int(past.x), 60 * (to.size() + 2), past.y])
+	var came := _goes(one, eye, last - 0.1, 9.0)
+	t = last + 1.0
+	ok("one walks up and sits down where it stands, in its own time", came.x < HOP and came.y >= 8.0 and _over(one, ["Hips"]).y < SEAT.y,
+		"it goes %.0f cm at most in a step, %d steps on the way down" % [came.x * 100.0, int(came.y)])
+	one["talking"] = true
+	_shown(eye, 1.5)
+	var up := _over(one, ["Hips"]).x
+	one["talking"] = false
+	_shown(eye, 1.5)
+	ok("it gets up to be talked to, and sits down again", up > STANDS and _over(one, ["Hips"]).y < SEAT.y, "hips %.0f cm up, then %.0f" % [up * 100.0, _over(one, ["Hips"]).y * 100.0])
+	sim.call("_assign_task", c, _go_to(store), t, false)
+	var went := _goes(one, eye, t, 2.0)
+	ok("and is up and off to work", went.x < HOP and _over(one, ["Hips"]).x > STANDS, "it goes %.0f cm at most in a step" % (went.x * 100.0))
+
+
+## a porter's task: to be at `at`, at the dock
+func _go_to(at: Vector3) -> Dictionary:
+	return {"act": "WORK", "place_id": "sw_mesa_cliff_vault", "dur": 5.0, "custom_spot": at, "exact_spot": true, "exact_y": true, "walk_in_place": true}
+
+
+## `c` looked at 60 times on its walk between two minutes -> how often it was in something solid, and how near it came to
+## one of `waiting`; both added to `so_far`
+func _way(c: Dictionary, waiting: Array, from: float, to: float, so_far: Vector2) -> Vector2:
+	for k in 60:
+		sim.call("_evaluate_all_poses", lerpf(from, to, (k + 0.5) / 60.0))
+		so_far.x += 1.0 if _in_solid(c["pos"]) else 0.0
+		for w: Dictionary in waiting:
+			so_far.y = minf(so_far.y, (w["pos"] as Vector3).distance_to(c["pos"]))
+	return so_far
+
+
+## the figures' own clock run for `seconds` for a viewer at `from`, those who draw the porters kept to it
+func _shown(from: Vector3, seconds: float) -> void:
+	for k in maxi(1, roundi(seconds / TICK)):
+		sim.set("_pool_reassign_acc", 0.0)
+		sim.call("_update_embodiment", from, TICK, false)
+
+
+## `seconds` of the sim's and the figures' clocks from the minute `t` on, as the town runs them -> the furthest the hips or
+## the head of the one drawn by `e` go in a step, and how many steps the hips are between sitting and standing
+func _goes(e: Dictionary, from: Vector3, t: float, seconds: float) -> Vector2:
+	var out := Vector2.ZERO
+	var was := PackedVector3Array()
+	for k in roundi(seconds / TICK):
+		if k % 3 == 0:
+			sim.call("_evaluate_all_poses", t + (k + 1) * TICK / 60.0)
+		_shown(from, TICK)
+		var sk: Skeleton3D = (e["fig"] as KCharFigure).skeleton
+		var now := PackedVector3Array()
+		for n: String in ["Head", "Hips"]:
+			now.append(sk.global_transform * sk.get_bone_global_pose(sk.find_bone(n)).origin)
+		for i in was.size():
+			out.x = maxf(out.x, was[i].distance_to(now[i]))
+		was = now
+		var h := _over(e, ["Hips"]).x
+		out.y += 1.0 if h > SEAT.y + 0.05 and h < STANDS else 0.0
+	return out
+
+
+## how high the lowest and the highest of some joints of one of the crowd are over the floor it is on, for its size
+func _over(e: Dictionary, joints: Array) -> Vector2:
+	var fig: KCharFigure = e["fig"]
+	var on := _floor((e["actor"] as Node3D).global_position)
+	var out := Vector2(INF, -INF)
+	for n: String in joints:
+		var h := ((fig.skeleton.global_transform * fig.skeleton.get_bone_global_pose(fig.skeleton.find_bone(n)).origin).y - on) / fig.size
+		out = Vector2(minf(out.x, h), maxf(out.y, h))
+	return out
+
+
+## something solid where the body of one who stands at `at` is, but for doors (the player's to open: the town goes through)
+func _in_solid(at: Vector3) -> bool:
+	var room := CapsuleShape3D.new()
+	room.radius = 0.25
+	room.height = 1.5
+	var q := PhysicsShapeQueryParameters3D.new()
+	q.shape = room
+	q.transform.origin = at + Vector3(0.0, 0.95, 0.0)
+	q.exclude = _nobody()
+	return root.world_3d.direct_space_state.intersect_shape(q, 4).any(func(h: Dictionary) -> bool: return (h["collider"] as Node).name != "DoorBody")
+
+
+## the height of the floor someone at `at` is on or in
+func _floor(at: Vector3) -> float:
+	var q := PhysicsRayQueryParameters3D.create(at + Vector3(0.0, 1.0, 0.0), at - Vector3(0.0, 1.5, 0.0))
+	q.exclude = _nobody()
+	var hit := root.world_3d.direct_space_state.intersect_ray(q)
+	return (hit["position"] as Vector3).y if not hit.is_empty() else -INF
+
+
+## the people's own colliders, to look past
+func _nobody() -> Array[RID]:
+	var out: Array[RID] = []
+	out.assign((sim.get("sim_crowd") as Node3D).get("_talk_hitbox_rids"))
+	out.append((sw.get("walker") as CharacterBody3D).get_rid())
+	return out

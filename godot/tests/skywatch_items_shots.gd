@@ -2,7 +2,7 @@ extends SceneTree
 ## Skywatch's citizens on the item mechanics, for the eye. Windowed, on the GPU lane (from the repo root):
 ##   python tools/harness.py lock --lane rtx -- <godot> --path godot --resolution 1600x900 --script res://tests/skywatch_items_shots.gd -- --out=<folder>
 ## The sim is stepped to each moment (the clock held there), the camera set, and the view pictured:
-##   dock        mid-morning at the cliff-foot dock: porters waiting together by the door, or at a cart
+##   dock        mid-morning at the cliff-foot dock: porters waiting together in the shade of the stair by it, or at a cart
 ##   porter      one of them selected: the status window with its picture, load and the inventory screens
 ##   talk        the talk window open with that porter: the player's hand on the town's temper as buttons
 ##   crate       two porters with a crate between them, staged at the dock
@@ -11,6 +11,7 @@ extends SceneTree
 ##   trade       a caravan selected: the news it carries and what that news is doing to its trade
 ##   unrest      the forecourt at strike (staged: a grievance pushed on): hands down at midday, the town's temper
 ##   visitor     one of a caravan's people in the town, as near as the camera can be put
+const Sim := preload("res://skywatch/sw_sim_layer.gd")
 var sw: Node3D = null
 var sim: Node3D = null
 var out_dir := ""
@@ -48,7 +49,7 @@ func _look(eye: Vector3, at: Vector3) -> void:
 	sw.call("_pose_camera_look", eye, at)
 
 
-## the porters who have nothing in hand are sent to wait by the dock door, as they do of themselves when the dock's
+## the porters who have nothing in hand are sent to wait by the dock, as they do of themselves when the dock's
 ## stock is carried up (which hour that is depends on the day): staged, so that the picture has them
 func _stage_rest() -> int:
 	var cits: Array = sim.get("citizens")
@@ -59,7 +60,7 @@ func _stage_rest() -> int:
 		if bool(pc["hidden"]) or str(pc["act"]) == "SLEEP" or str(pc.get("porter_cargo_good", "")) != "" or str(pc.get("team_role", "")) != "":
 			continue
 		pc["place_id"] = "sw_mesa_cliff_vault"
-		pc["pos"] = Vector3(-8.4, 4.52, 86.8) + Vector3(cos(float(n) * 1.3), 0.0, sin(float(n) * 1.3)) * 2.6
+		pc["pos"] = Sim.PORTER_REST_AT + Vector3(cos(float(n) * 1.3), 0.0, sin(float(n) * 1.3)) * 2.6
 		pc["moving"] = false
 		pc["travel_end_min"] = now - 1.0
 		sim.call("_assign_task", pc, sim.call("_porter_rest_task", pc), now, false)
@@ -120,10 +121,10 @@ func _physics_process(_dt: float) -> bool:
 		quit(0)
 		return true
 	var cits: Array = sim.get("citizens")
-	var rest_at := Vector3(-8.4, 4.52, 86.8)       # the sim's PORTER_REST_AT
+	var rest_at: Vector3 = Sim.PORTER_REST_AT
 	match str(shots[stage]):
 		"dock":
-			# eleven in the morning: the carts are out and the porters wait together by the dock door
+			# eleven in the morning: the carts are out and the porters wait together by the dock
 			# (from six, a quarter of an hour at a time: by eleven the dock's morning stock is carried up and they wait)
 			sim.call("jump_to_clock", 45.0, 6.0)
 			for i in range(20):
@@ -136,9 +137,9 @@ func _physics_process(_dt: float) -> bool:
 			if waiting < 4:
 				print("dock: ", _stage_rest(), " porters sent to wait")
 			_hold_clock()
-			views = [["", Vector3(-0.5, 9.5, 99.5), Vector3(-11.5, 5.0, 87.0)],
-				["-ring", rest_at + Vector3(4.6, 2.5, 5.4), rest_at + Vector3(0.0, 0.8, 0.0)],
-				["-ring2", rest_at + Vector3(-5.0, 2.2, 4.4), rest_at + Vector3(0.0, 0.8, 0.0)]]
+			views = [["", Vector3(-2.6, 9.0, 98.5), Vector3(-8.5, 5.0, 84.0)],
+				["-ring", rest_at + Vector3(1.2, 1.8, 4.0), rest_at + Vector3(-0.1, 0.2, -0.2)],
+				["-ring2", rest_at + Vector3(-2.6, 1.9, -2.7), rest_at + Vector3(0.5, 0.3, 0.8)]]
 			_next_view(150)
 		"porter":
 			for pi_v: Variant in (sim.call("_porters") as Array):
@@ -150,7 +151,8 @@ func _physics_process(_dt: float) -> bool:
 					var away: Vector3 = (pp - rest_at)
 					away.y = 0.0
 					away = away.normalized() if away.length() > 0.1 else Vector3(0, 0, 1)
-					views = [["", pp + away * 4.4 + Vector3(0.0, 2.7, 0.0), pp + Vector3(0.0, 0.8, 0.0)]]
+					# (from inside the ring: there are walls round it)
+					views = [["", pp - away * 2.4 + Vector3(0.0, 1.7, 0.0), pp + Vector3(0.0, 0.8, 0.0)]]
 					# the status window (its picture corner and load) is what this one is of: the host's chrome back
 					# on for it, its big panels put away
 					var ui2: Object = sw.get("host_ui")
@@ -166,6 +168,7 @@ func _physics_process(_dt: float) -> bool:
 		"talk":
 			sw.call("clear_selected_target")
 			var talk_n: Object = sw.get("_npc_talk")
+			var drawn: Array = (sw.get("sim_crowd") as Object).get("npcs")
 			var opened := false
 			for pi_t: Variant in (sim.call("_porters") as Array):
 				var pt: Dictionary = cits[int(pi_t)]
@@ -174,9 +177,13 @@ func _physics_process(_dt: float) -> bool:
 					var away_t: Vector3 = tp_t - rest_at
 					away_t.y = 0.0
 					away_t = away_t.normalized() if away_t.length() > 0.1 else Vector3(0, 0, 1)
-					var eye_t: Vector3 = tp_t + away_t * 2.6 + Vector3(0.0, 1.6, 0.0)
+					var eye_t: Vector3 = tp_t - away_t * 2.4 + Vector3(0.0, 1.6, 0.0)
 					_look(eye_t, tp_t + Vector3(0.0, 1.2, 0.0))
-					opened = bool(talk_n.call("talk_to_id", str(pt["id"]), eye_t, true))
+					# (the player stands there too: a talk ends once they are nine metres off)
+					(sw.get("walker") as Node3D).global_position = Vector3(eye_t.x, tp_t.y, eye_t.z)
+					# (the talk window knows a townsperson by the figure of the pool that stands for them)
+					var slot_t := int((sim.get("_citizen_to_slot") as Dictionary).get(int(pi_t), -1))
+					opened = slot_t >= 0 and bool(talk_n.call("talk_to_id", str((drawn[slot_t] as Dictionary)["id"]), eye_t, true))
 					if opened:
 						print("talk: with ", pt["name"], " actions ", sim.call("get_talk_actions", int(pi_t)))
 						views = [["", eye_t, tp_t + Vector3(0.0, 1.2, 0.0)]]

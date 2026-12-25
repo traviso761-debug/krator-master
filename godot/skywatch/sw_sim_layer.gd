@@ -132,7 +132,13 @@ const TEAM_LIFT_MIN := 0.05                # sim minutes the two stand with thei
 ## the porters' dock, where they wait when there is nothing to carry, and how long a cart stands to be unloaded
 const DOCK := "sw_mesa_cliff_vault"
 const DOCK_DOOR := Vector3(-20.0, 4.52, 82.6)
-const PORTER_REST_AT := Vector3(-8.4, 4.52, 86.8)   # outside the dock's door, by the cart bays and out of their way
+## ... outside, round the corner from its door: on the paving between the stair to the terraces and the great stair, in their
+## shade and open to the hearth, where no one's way through the town goes and no cart is ever put. The way out from there: by
+## the ring's opening, round the foot of the stair, and by the aisle between the carts in their bays
+const PORTER_REST_AT := Vector3(-6.4, 4.64, 80.6)
+const PORTER_REST_WAY: Array[Vector3] = [PORTER_REST_AT, Vector3(-5.3, 4.64, 84.3), Vector3(-5.9, 4.64, 88.5)]
+const BAY_AISLE_Z := 88.35
+const GROUND_SITS: Array[String] = ["sit_crosslegged", "ual_sit_talk"]       # (there is nothing to sit on: KratorSimCrowd's on_ground)
 const CART_UNLOAD_MIN := 12.0              # a cart not unloaded by then, its drover shifts the rest himself
 ## a caravan comes in of an afternoon, stays the night and is off the next morning (owner, 2026-12-01). Its day's trade
 ## is done in parts through the stay: as many as its several visits a day used to make, so the town is supplied as it was
@@ -186,6 +192,7 @@ const TARGET_POPULATION := 720
 const NUM_CARTS := 22
 const MAX_TIES_PER_CITIZEN := 14
 const WALK_M_PER_MIN := 80.0
+const WALK_EDGE_M := 3.0                    # over this much of a walk's ends one goes out to one's side of the way, or back in
 const CART_M_PER_MIN := 84.0                # a laden beast's walk, 1.4 m/s (it was 66: slower than the people beside it)
 const CARAVAN_M_PER_MIN := 80.0             # a caravan goes at the pace of those who walk with it
 const VEH_LANE_M := 1.35                    # a vehicle keeps this far right of the road's middle
@@ -2499,9 +2506,16 @@ func _start_team(lead: Dictionary, mate_i: int, good: String, qty: float, dst_id
 	_carry_in(mate, good, qty * 0.5)
 	# the crate stays on the ground until the second porter has walked to its other end: the lead waits by it that
 	# long, then the two lift it and go
-	var gather_min: float = maxf(0.06, (mate["pos"] as Vector3).distance_to(lead["pos"] as Vector3) / WALK_M_PER_MIN) + TEAM_LIFT_MIN
+	var via: Array = _dock_via(mate["pos"] as Vector3, lead["pos"] as Vector3) if str(lead["place_id"]) == DOCK else []
+	var way: Array = [mate["pos"]] + via + [lead["pos"]]
+	var way_m := PackedFloat32Array([0.0])
+	var flat: Array = [false]
+	for i: int in range(1, way.size()):
+		way_m.append(way_m[-1] + (way[i - 1] as Vector3).distance_to(way[i] as Vector3))
+		flat.append(false)
+	var gather_min: float = maxf(0.06, way_m[-1] / WALK_M_PER_MIN) + TEAM_LIFT_MIN
 	team_hauls.append({"lead": int(lead["idx"]), "mate": mate_i, "good": good, "qty": qty, "carried": false, "node": null, "up": 0.0,
-		"gather_from": mate["pos"], "t_start": sim_minute, "depart": sim_minute + gather_min, "synced": false})
+		"gather_way": [way, flat, way_m], "t_start": sim_minute, "depart": sim_minute + gather_min, "synced": false})
 	_assign_task(mate, {"act": "WORK", "place_id": dst_id, "dur": 12.0, "errand_kind": "", "errand_good": "", "depart_delay": gather_min}, sim_minute, false)
 	metrics["team_hauls"] = int(metrics.get("team_hauls", 0)) + 1
 	metrics["team_kg_hauled"] = float(metrics.get("team_kg_hauled", 0.0)) + qty * SkywatchItemCatalogScript.get_item_unit_kg(good)
@@ -2622,25 +2636,43 @@ func _team_pose(th: Dictionary) -> Dictionary:
 
 # ---- porters with nothing to carry, and carts to unload ----------------------------------------------------------------
 
-## a walk inside the dock, or between it and the yard outside its door: by the door when the two ends are on either
-## side of the wall
-func _dock_via(from: Vector3, to: Vector3) -> Array:
-	return [DOCK_DOOR] if (from.z < DOCK_DOOR.z - 0.4) != (to.z < DOCK_DOOR.z - 0.4) else []
+## in the ring where the porters wait (not on the stair over it), and inside the dock
+static func _in_rest_ring(p: Vector3) -> bool:
+	return p.distance_to(PORTER_REST_AT) < 2.0
 
 
-## nothing to carry: the porters wait together by the dock door, some sitting and some standing, in a ring so that
+static func _in_dock(p: Vector3) -> bool:
+	return p.z < DOCK_DOOR.z - 0.4 and p.x < DOCK_DOOR.x + 10.0
+
+
+## what a walk between two spots of the dock, of the yard outside its door or of the place where the porters wait goes by:
+## the door when only one of the two is inside, and the porters' own way when only one is in their ring
+static func _dock_via(from: Vector3, to: Vector3) -> Array:
+	var way: Array = [DOCK_DOOR] if _in_dock(from) != _in_dock(to) else []
+	if _in_rest_ring(from) == _in_rest_ring(to):
+		return way
+	var far: Vector3 = to if _in_rest_ring(from) else from
+	var out: Array = PORTER_REST_WAY.duplicate()
+	if far.x < -10.8:
+		out.append(Vector3(clampf(DOCK_DOOR.x if _in_dock(far) else far.x, -14.7, -10.8), PORTER_REST_AT.y, BAY_AISLE_Z))
+	out.append_array(way)
+	if _in_rest_ring(to):
+		out.reverse()
+	return out
+
+
+## nothing to carry: the porters wait together by the dock, some sitting and some standing, in a ring so that
 ## they face each other, and look again for work every few minutes
 func _porter_rest_task(c: Dictionary) -> Dictionary:
 	var ring: Array = _porters()
 	var i: int = maxi(0, ring.find(int(c["idx"])))
-	var a: float = TAU * float(i) / float(maxi(1, ring.size()))
-	var centre: Vector3 = PORTER_REST_AT
-	centre.y = _snap_vehicle_ground_y(centre)
-	var spot: Vector3 = centre + Vector3(cos(a), 0.0, sin(a)) * 1.6
-	spot.y = _snap_vehicle_ground_y(spot)
+	# (the ring is open where the way comes in)
+	var open_to: Vector3 = PORTER_REST_WAY[1] - PORTER_REST_AT
+	var a: float = atan2(open_to.z, open_to.x) + lerpf(TAU / 12.0, TAU * 11.0 / 12.0, float(i) / float(maxi(1, ring.size() - 1)))
+	var spot: Vector3 = PORTER_REST_AT + Vector3(cos(a), 0.0, sin(a)) * 1.6
 	c["porter_state"] = "rest"
 	return {"act": "WORK", "place_id": DOCK, "dur": 5.0, "errand_kind": "", "errand_good": "", "custom_spot": spot, "exact_spot": true, "exact_y": true,
-		"look_target": centre, "walk_in_place": true, "via": _dock_via(c["pos"] as Vector3, spot)}
+		"look_target": PORTER_REST_AT, "walk_in_place": true}
 
 
 ## a cart standing at the dock with its load still on it: this porter goes to it for a load (the load is spoken for on
@@ -2663,7 +2695,7 @@ func _porter_unload_task(c: Dictionary) -> Dictionary:
 		var spot: Vector3 = cpos + Vector3(side, 0.0, 0.7 * float(int(c["idx"]) % 3 - 1))
 		spot.y = _snap_vehicle_ground_y(spot)
 		return {"act": "WORK", "place_id": DOCK, "dur": 0.5, "errand_kind": "", "errand_good": "", "custom_spot": spot, "exact_spot": true, "exact_y": true,
-			"look_target": cpos, "walk_in_place": true, "via": _dock_via(c["pos"] as Vector3, spot)}
+			"look_target": cpos, "walk_in_place": true}
 	return {}
 
 
@@ -5724,7 +5756,7 @@ func _choose_porter_work_task(c: Dictionary, initial_snap: bool) -> Dictionary:
 		var in_spots: Array = (places[DOCK] as Dictionary)["spots"] as Array
 		var store_at: Vector3 = in_spots[2 + int(c["idx"]) % 3]
 		return {"act": "WORK", "place_id": DOCK, "dur": 0.4, "errand_kind": "", "errand_good": "", "custom_spot": store_at, "exact_spot": true, "exact_y": true,
-			"walk_in_place": true, "via": _dock_via(c["pos"] as Vector3, store_at)}
+			"walk_in_place": true}
 	c["porter_state"] = ""
 	# a cart at the dock to unload comes before anything else
 	var unload_dec: Dictionary = _porter_unload_task(c)
@@ -5776,7 +5808,7 @@ func _choose_porter_work_task(c: Dictionary, initial_snap: bool) -> Dictionary:
 			var st_at: Vector3 = st_spots[2 + int(c["idx"]) % 3]
 			if (c["pos"] as Vector3).distance_to(st_at) > 8.0:
 				return {"act": "WORK", "place_id": DOCK, "dur": 0.3, "errand_kind": "", "errand_good": "", "custom_spot": st_at, "exact_spot": true, "exact_y": true,
-					"walk_in_place": true, "via": _dock_via(c["pos"] as Vector3, st_at)}
+					"walk_in_place": true}
 			# a heavy good, and another porter standing by: the two take a crate of it between them
 			var mate_i: int = _find_porter_mate(c) if TEAM_GOODS.has(pg) else -1
 			var team_u: float = team_load_units(c, citizens[mate_i], pg) if mate_i >= 0 else 0.0
@@ -5794,7 +5826,7 @@ func _choose_porter_work_task(c: Dictionary, initial_snap: bool) -> Dictionary:
 				_carry_in(c, pg, take_u)
 			return {"act": "WORK", "place_id": dst_id, "dur": 12.0, "depart_delay": wait_u}
 
-	# nothing to carry and no cart to unload: wait with the others by the dock door
+	# nothing to carry and no cart to unload: wait with the others by the dock
 	return _porter_rest_task(c)
 
 
@@ -5808,7 +5840,7 @@ func _choose_next_task(c: Dictionary, hr_now: float, wday: int, initial_snap: bo
 			return {"act": "WORK", "place_id": str(c["place_id"]), "dur": 2.0, "errand_kind": "", "errand_good": ""}
 		c["team_role"] = ""
 		c["team_lead"] = -1
-	# a porter's wait by the dock door ends with the task it was (the next wait sets it again)
+	# a porter's wait by the dock ends with the task it was (the next wait sets it again)
 	if str(c.get("porter_state", "")) == "rest":
 		c["porter_state"] = ""
 	var needs: Dictionary = c["needs"] as Dictionary
@@ -6059,12 +6091,20 @@ func _assign_task(c: Dictionary, dec: Dictionary, now_min: float, snap_in_progre
 
 	var pts: Array[Vector3] = []
 	var snaps: Array[bool] = []
+	var via: Array = []
 	if src_id != dst_id and places.has(src_id):
 		var src_nav: String = str((places[src_id] as Dictionary)["nav_id"])
 		var dst_nav: String = str(dst_p["nav_id"])
 		var nroute: Array[String] = find_nav_route(src_nav, dst_nav, false)
 		pts.append(c["pos"] as Vector3)
 		snaps.append(false)
+		if _in_rest_ring(pts[0]):
+			# from where the porters wait: out of the dock already, so its door is on the way only to the inside
+			nroute = nroute.slice(1)
+			via = _dock_via(pts[0], (nav_nodes[nroute[0]] as Dictionary)["pos"] as Vector3 if not nroute.is_empty() else dst_spot)
+			for q: Vector3 in via:
+				pts.append(q)
+				snaps.append(false)
 		for nid: String in nroute:
 			var nd: Dictionary = nav_nodes[nid] as Dictionary
 			pts.append(nd["pos"] as Vector3)
@@ -6072,11 +6112,12 @@ func _assign_task(c: Dictionary, dec: Dictionary, now_min: float, snap_in_progre
 		pts.append(dst_spot)
 		snaps.append((not bool(c["exact_y"])) and (not bool(dst_p["indoor"])) and float(dst_spot.y) < 12.0)
 	elif (bool(dec.get("walk_in_place", false)) or walk_here) and (c["pos"] as Vector3).distance_to(dst_spot) > 0.4:
-		# a walk within one place (a porter between the dock's door, a cart and the store): straight, by the points given
+		# a walk within one place: straight, but at the dock (a porter between the store, a cart and where they wait)
 		pts.append(c["pos"] as Vector3)
 		snaps.append(false)
-		for via_v: Variant in (dec.get("via", []) as Array):
-			pts.append(via_v as Vector3)
+		via = _dock_via(pts[0], dst_spot) if dst_id == DOCK else []
+		for q: Vector3 in via:
+			pts.append(q)
 			snaps.append(false)
 		pts.append(dst_spot)
 		snaps.append(false)
@@ -6100,6 +6141,10 @@ func _assign_task(c: Dictionary, dec: Dictionary, now_min: float, snap_in_progre
 	c["path_snaps"] = snaps
 	c["path_cum"] = cum
 	c["path_total_m"] = total_m
+	# the stretch of it where one keeps to one's own side: all of it but the porters' way, which is between carts and people
+	var narrow: int = via.size() - via.count(DOCK_DOOR)
+	c["lane_from_m"] = cum[narrow] if narrow > 0 and _in_rest_ring(pts[0]) else 0.0
+	c["lane_to_m"] = cum[-1 - narrow] if narrow > 0 and _in_rest_ring(pts[-1]) else total_m
 
 	if snap_in_progress:
 		var roll_walk: bool = (not bool(c.get("is_hero", false))) and (int(c["idx"]) % 4 == 1) and total_m > 8.0 and str(c["act"]) != "SLEEP"
@@ -7783,6 +7828,9 @@ func _evaluate_all_poses(motion_min: float) -> void:
 					if bool(cw["moving"]) and str(cw["place_id"]) == str(c["place_id"]):
 						lane_off = -0.38 if ci < nb_w else 0.38
 						break
+			# (out to that side as one sets off, and back in: a walk begins where one stood and ends where one is to stand)
+			var d_w: float = u * float(c["path_total_m"])
+			lane_off *= clampf(minf(d_w - float(c["lane_from_m"]), float(c["lane_to_m"]) - d_w) / WALK_EDGE_M, 0.0, 1.0)
 			var yw: float = float(smp["yaw"])
 			var side_v := Vector3(cos(yw) * lane_off, 0.0, -sin(yw) * lane_off)
 			c["pos"] = (smp["pos"] as Vector3) + side_v
@@ -7933,7 +7981,7 @@ func _evaluate_all_poses(motion_min: float) -> void:
 			continue
 		if not bool(th["synced"]) and (la["path_pts"] as Array).size() >= 1 and float(la["travel_start_min"]) >= float(th["t_start"]) - 1e-4:
 			# the mate goes the lead's way, at the lead's times
-			for key: String in ["path_pts", "path_snaps", "path_cum", "path_total_m", "travel_start_min", "travel_end_min", "task_end_min"]:
+			for key: String in ["path_pts", "path_snaps", "path_cum", "path_total_m", "lane_from_m", "lane_to_m", "travel_start_min", "travel_end_min", "task_end_min"]:
 				ma[key] = la[key]
 			th["synced"] = true
 		var tp: Dictionary = _team_pose(th)
@@ -7942,12 +7990,14 @@ func _evaluate_all_poses(motion_min: float) -> void:
 		var hands_on_at: float = float(th["depart"]) - TEAM_LIFT_MIN
 		ma["hidden"] = bool(la["hidden"])
 		if motion_min < hands_on_at:
-			var from_g: Vector3 = th["gather_from"]
+			var way_g: Array = (th["gather_way"] as Array)[0]
+			var way_m: PackedFloat32Array = (th["gather_way"] as Array)[2]
+			way_g[-1] = rear
 			var u_g: float = clampf((motion_min - float(th["t_start"])) / maxf(1e-4, hands_on_at - float(th["t_start"])), 0.0, 1.0)
-			var to_g: Vector3 = rear - from_g
-			ma["pos"] = from_g.lerp(rear, u_g)
-			ma["yaw"] = atan2(to_g.x, to_g.z) if (u_g < 1.0 and to_g.length() > 0.2) else float(la["yaw"])
-			ma["moving"] = u_g < 1.0 and to_g.length() > 0.2
+			var on_way: Dictionary = _sample_polyline_pose(way_g, (th["gather_way"] as Array)[1] as Array, way_m, way_m[-1], u_g)
+			ma["pos"] = on_way["pos"]
+			ma["moving"] = u_g < 1.0 and (way_g[0] as Vector3).distance_to(rear) > 0.2
+			ma["yaw"] = float(on_way["yaw"]) if bool(ma["moving"]) else float(la["yaw"])
 			th["carried"] = false
 		else:
 			ma["pos"] = rear
@@ -9628,6 +9678,7 @@ func _update_embodiment(viewer_pos: Vector3, dt: float, force_reassign: bool) ->
 			npc_e["yaw"] = float(c["yaw"])
 			npc_e["moving"] = bool(c["moving"])
 			npc_e["idle_clip"] = _clip_for_citizen_activity(c)
+			npc_e["on_ground"] = str(npc_e["idle_clip"]) in GROUND_SITS
 			# a carrier of a crate walks as one carrying a heavy load, hands on the crate's handholds
 			if str(c.get("team_role", "")) != "":
 				npc_e["move_clip"] = "walk_carry"
@@ -9967,7 +10018,7 @@ static func _clip_for_citizen_activity(c: Dictionary) -> String:
 			if r.contains("Porter"):
 				# waiting with the others: some sit, some stand and talk
 				if str(c.get("porter_state", "")) == "rest":
-					return ["sit_crosslegged", "ual_talk", "sit_floor", "talk_open", "idle_5"][int(c["idx"]) % 5]
+					return ["sit_crosslegged", "ual_talk", "ual_sit_talk", "talk_open", "idle_5"][int(c["idx"]) % 5]
 				return "give" if sd % 2 == 0 else "take"
 			elif r.contains("Watcher") or r.contains("Heliographer") or r.contains("Sight-Keeper") or r.contains("Astronomer") or r.contains("Observer"):
 				return "hold_astrolabe_sight" if sd % 2 == 0 else "write"
