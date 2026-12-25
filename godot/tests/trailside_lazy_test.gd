@@ -16,7 +16,7 @@ func _check(ok: bool, msg: String) -> void:
 func _initialize() -> void:
 	var t0 := Time.get_ticks_msec()
 	var names := T.available_root_names()
-	var idx: Dictionary = T._index().duplicate()
+	var idx: Dictionary = T._root_glb.duplicate()
 	_check(names.size() > 100 and T._loaded_glbs.is_empty(), "%d pieces are listed with no kit loaded (%d ms)" % [names.size(), Time.get_ticks_msec() - t0])
 	var kits := {}
 	for r: String in ["Longsong_QuietVaultStele", "Oidong_ZenGraniteTriadAndManiWall", "Oidong_CourierRelayStele", "Darling_PaperDryingBoards"]:
