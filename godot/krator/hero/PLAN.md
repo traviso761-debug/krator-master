@@ -94,8 +94,9 @@ of any long coat: the shin now comes to level and no further, as the captured ru
 who runs, and nothing of the leg that bears is changed).
 
 What the captured motion still adds: feet that hold to under half a centimetre and lie on the ground as it slopes, gaits blended with the
-speed and not switched, a lean into turns and stops, and heels that come down. (The walk clip carries each bearing heel 8 to 9 cm up, on
-the man and the woman alike: a tiptoe. Worth a repair of its own, whatever becomes of this step.)
+speed and not switched, and a lean into turns and stops. Heels that come down were on this list too: the walk clip carried each bearing heel
+8 to 9 cm up, on the man and the woman alike, a tiptoe. It is put right for everybody as the clips are loaded (2026-12-23,
+`krator/character/kchar_tread.gd`): a step lands on the heel, lies flat and leaves by the toes.
 
 `--hero-gait` holds on the man at three heights (about 1.45, 1.65 and 2 m) and on the woman (`tests/hero/hero_gait_test.gd`). Left: a look
 at each preset standing and walking, then on by default for walkers. It adds well under 1 ms a figure in script on the owner's laptop (2 to

@@ -1032,6 +1032,9 @@ class HeroGlbFigure extends Node3D:
 	var player: AnimationPlayer = null
 	var cloth: bool = false
 	var portrait_head_lift: float = 0.065
+	const MIX := 0.22                    # seconds one clip takes to give way to the next,
+	var _mixes: float = 0.0              # what is left of them,
+	var _legs: Array = []                # and the legs that are kept out of the floor meanwhile (KCharOwnClips)
 
 	static func make_from_glb(glb_path: String, body_scale: float = 1.045) -> HeroGlbFigure:
 		var h := HeroGlbFigure.new()
@@ -1073,6 +1076,9 @@ class HeroGlbFigure extends Node3D:
 					var anim := lb.get_animation(an_name)
 					if anim != null:
 						anim.loop_mode = Animation.LOOP_LINEAR
+			if h.skeleton != null:
+				KCharOwnClips.put_right(h.player, h.skeleton)
+				h._legs = KCharOwnClips.legs_of(h.skeleton)
 
 		h.set_process(false)
 		return h
@@ -1081,11 +1087,15 @@ class HeroGlbFigure extends Node3D:
 		if player == null or not player.has_animation(clip_name):
 			return
 		if player.current_animation != clip_name or not player.is_playing():
-			player.play(clip_name, 0.22)
+			_mixes = MIX if player.is_playing() else 0.0
+			player.play(clip_name, MIX)
 
 	func _process(dt: float) -> void:
 		if player != null:
 			player.advance(dt)
+			if _mixes > 0.0:
+				_mixes -= dt
+				KCharOwnClips.out_of_floor(skeleton, _legs)
 
 	func step_crowd_lod(dt: float, _near_ik: bool = true) -> void:
 		_process(dt)
@@ -1123,6 +1133,7 @@ static func _resolve_anim(fig: Variant, clip_name: String) -> String:
 const KCharNativeKits = preload("res://krator/character/kchar_native_kits.gd")
 const KCharFar = preload("res://krator/character/kchar_far.gd")
 const KCharMid = preload("res://krator/character/kchar_mid.gd")
+const KCharOwnClips = preload("res://krator/character/kchar_own_clips.gd")
 
 static func _ensure_peoples() -> void:
 	if _activities_table.is_empty():
@@ -1149,40 +1160,6 @@ static func _get_body_template(body_id: String) -> Dictionary:
 
 	var skel: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("%s/%s/skeleton.json" % [CHAR_DIR, body_id]))
 	var kit: Dictionary = KCharNativeKits.merge_kit(CHAR_DIR, body_id, JSON.parse_string(FileAccess.get_file_as_string("%s/%s/kit.json" % [CHAR_DIR, body_id])))
-	var bone_set := {}
-	for j in skel["joints"]:
-		bone_set[String(j["name"])] = true
-	var loop_map := {}
-	for c in skel.get("clips", []):
-		loop_map[String(c.get("name", ""))] = bool(c.get("loop", true))
-
-	var lib := AnimationLibrary.new()
-	var anim_body := String(kit.get("anims", body_id))
-	var anims_path := "%s/pieces/%s/anims.glb" % [CHAR_DIR, anim_body]
-	# anims.glb, then the body's clip packs (KCharFigure.clip_pack_paths: a few clips more in files of their own)
-	var clip_files := PackedStringArray([anims_path] if FileAccess.file_exists(anims_path) else [])
-	clip_files.append_array(KCharFigure.clip_pack_paths(CHAR_DIR, anim_body))
-	for clip_file: String in clip_files:
-		var anims_scene := KCharFigure._scene(clip_file)
-		var src: AnimationPlayer = anims_scene.find_child("AnimationPlayer", true, false)
-		if src != null:
-			for lib_name in src.get_animation_library_list():
-				var from := src.get_animation_library(lib_name)
-				for nm in from.get_animation_list():
-					var b := from.get_animation(nm).duplicate(true) as Animation
-					for ti in range(b.get_track_count() - 1, -1, -1):
-						var tp := String(b.track_get_path(ti))
-						var bone := tp.get_slice(":", 1) if tp.contains(":") else tp.get_file()
-						bone = bone.trim_prefix("mixamorig_").trim_prefix("mixamorig:")
-						if bone == "" or not bone_set.has(bone):
-							b.remove_track(ti)
-							continue
-						b.track_set_path(ti, NodePath("Skeleton3D:" + bone))
-					var is_once: bool = loop_map.has(nm) and (not bool(loop_map[nm]))
-					b.loop_mode = Animation.LOOP_NONE if is_once else Animation.LOOP_LINEAR
-					if not lib.has_animation(nm):
-						lib.add_animation(nm, b)
-		anims_scene.free()
 
 	var props_map := {}
 	if FileAccess.file_exists(CHAR_DIR + "/props.json"):
@@ -1228,7 +1205,6 @@ static func _get_body_template(body_id: String) -> Dictionary:
 	var tpl := {
 		"skel": skel,
 		"kit": kit,
-		"anim_lib": lib,
 		"props": props_map,
 		"clip_data": clip_data_map,
 		"faces": faces_map,
@@ -1273,7 +1249,7 @@ static func create_cached_figure(body_id: String) -> KCharFigure:
 	fig.size = float(fig.kit.get("scale", 1.0))
 	fig.cadence = 1.0 / sqrt(fig.size)
 	fig.skeleton.scale = Vector3.ONE * fig.size
-	fig.player.add_animation_library("", tpl["anim_lib"])
+	fig.player.add_animation_library("", fig.clip_library(tpl["clip_data"]))
 	fig.morph = (tpl["morph0"] as Dictionary).duplicate(true)
 	fig._low_setup()
 	fig.props = tpl["props"]
