@@ -16,6 +16,7 @@ const FAR_MESH_M := 22.0         # past this a figure is its far mesh
 const SEEN_M := 160.0            # and is drawn to here (the pool's 98 m without far meshes)
 const SEAT_Y := 2.12             # the riding camel's saddle over the ground (the kit's 2.94 m camel, its saddle at 0.72 of it)
 const RIDER_SEAT := 0.48         # the `sit` clip's seat over the figure's feet (Esper's)
+const SITS := ["sit_floor", "sit_floor_talk", "sit_crosslegged"]    # on the ground by the tent: no two of a household alike
 
 var bands: Node3D = null
 var crowd: Node3D = null
@@ -110,7 +111,7 @@ func actors(b: Dictionary, s: Dictionary, prog: Dictionary) -> Array:
 					var sp := rp + fwd * (dep + 0.4 + 1.3 * _h(ti, k + 20)) + side * ((float(k) - float(n - 1) * 0.5) * 1.7)
 					var sa := {"id": aid, "pos": sp, "yaw": ry + PI + (_h(ti, k + 30) - 0.5) * 1.6, "moving": false}
 					if _h(ti, k + 40) < 0.6:
-						sa["clip"] = "sit_floor"
+						sa["clip"] = SITS[(ti + k) % SITS.size()]
 					out.append(sa)
 				elif k == 0:
 					out.append({"id": aid, "pos": rp + fwd * (dep - 0.6), "yaw": ry + PI, "moving": false})

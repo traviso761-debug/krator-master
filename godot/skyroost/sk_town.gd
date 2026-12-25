@@ -39,6 +39,10 @@ const ROLES := [
 	{"role": "child", "n": 6, "where": "play", "clips": ["laugh_stand", "pick_up"], "props": [{}, {}], "tier": "peasant"},
 	{"role": "elder", "n": 4, "where": "council", "clips": ["sit_floor_talk", "ual_talk"], "props": [{}, {}], "tier": "noble"},
 ]
+## How they sit to a meal, on the boards or on the ground: by the seat, so that nobody sits just as the one beside them does. Out at the work
+## place there is no one to talk to.
+const MEAL_SITS := ["sit_floor", "sit_floor_drink", "sit_floor_talk"]
+const PACKED_SITS := ["sit_floor", "sit_floor_drink"]
 
 var layout: SkLayout
 var ground: RefCounted
@@ -531,8 +535,9 @@ func _work_spots() -> Dictionary:
 		var to_trunk := Vector3(base.x - c.x, 0, base.z - c.z).normalized()
 		var at := c + to_trunk * 4.0 + to_trunk.cross(Vector3.UP) * 1.2
 		ws.append({"node": _plat_nodes[pi], "at": at, "face": atan2(to_trunk.x, to_trunk.z)})
-		# the second spot on the same platform (the far side of the hut), so a weaver's circuit stays at home
-		var at2 := c - to_trunk * 4.0 - to_trunk.cross(Vector3.UP) * 1.0
+		# the second spot on the same platform (behind the hut, beside the limb, which comes up through the boards there), so a weaver's
+		# circuit stays at home
+		var at2 := c - to_trunk * 3.0 - to_trunk.cross(Vector3.UP) * 3.0
 		ws.append({"node": _plat_nodes[pi], "at": at2, "face": atan2(-to_trunk.x, -to_trunk.z)})
 	out["platforms"] = ws
 	# children play on the first deck, elders sit in council on the third
@@ -575,7 +580,7 @@ func _day(p: Dictionary) -> Array:
 	var wb: Dictionary = w[1]
 	var wb_place := {"at": wb["at"], "node": wb["node"]}
 	if bool(p["farm"]) or _leg_h(p, wb_place, meal) > LUNCH_WALK_H:
-		lunch = {"at": wb["at"], "node": wb["node"], "face": wb["face"], "clip": "sit_floor"}
+		lunch = {"at": wb["at"], "node": wb["node"], "face": wb["face"], "clip": PACKED_SITS[int(p["i"]) % PACKED_SITS.size()]}
 	var day: Array = [
 		_slot("eat", wake, m0, meal, true),
 		_slot("work", m0, s1, _work_place(p, 0), false),
@@ -601,26 +606,25 @@ func _work_place(p: Dictionary, which: int) -> Dictionary:
 			"prop": (p["props"] as Array)[which]}
 
 
-## Breakfast and supper: the tree's people sit round the hearth deck's ring in two rows, the cooks by the fire; the
-## farmers on their threshing floor.
+## Breakfast and supper: the tree's people sit round the hearth deck's ring in two rows, turned to each other, the cooks by
+## the fire; the farmers on their threshing floor.
 func _meal_seat(p: Dictionary) -> Dictionary:
 	if bool(p["farm"]):
 		var fs: Dictionary = p["floor_seat"]
-		return {"at": fs["at"], "node": fs["node"], "face": fs["face"], "clip": "sit_floor"}
+		return {"at": fs["at"], "node": fs["node"], "face": fs["face"], "clip": MEAL_SITS[int(p["i"]) % MEAL_SITS.size()]}
 	var k: int = p["seat_k"]
 	var base0: Vector3 = tree.get("base")
 	var d1: Dictionary = (tree.get("decks") as Array)[1]
 	var mid1 := (float(d1["r_in"]) + float(d1["r_out"])) * 0.5 + 0.6
 	var ha := atan2(hearth.z - base0.z, hearth.x - base0.x)
 	var a := ha + 0.45 + (TAU - 0.9) * (float(k) + 0.5) / float(maxi(1, _diners))
-	var rr := mid1 + (1.1 if k % 2 == 0 else -1.1)
-	var at := Vector3(base0.x + cos(a) * rr, hearth.y, base0.z + sin(a) * rr)
-	return {"at": at, "node": _nearest(at, _deck_rings[1]), "face": a + PI * 0.5, "clip": "sit_floor"}
+	var at := _deck_seat(a, mid1 + (1.1 if k % 2 == 0 else -1.1), hearth.y)
+	return {"at": at, "node": _nearest(at, _deck_rings[1]), "face": (-PI if k % 2 == 0 else PI) * 0.5 - a, "clip": MEAL_SITS[k % MEAL_SITS.size()]}
 
 
 ## The evening's company: the tree's grown-ups on the elders' council deck, the farmers on their floor, the children by
 ## the hearth where they ate (their evening is an hour; a walk up a deck and back would take most of it); sitting and
-## talking.
+## talking, on the council deck in twos.
 func _company_seat(p: Dictionary) -> Dictionary:
 	var k: int = p["i"]
 	var clip := "sit_floor_talk" if k % 2 == 0 else "ual_talk"       # (on the boards: there are no seats up there)
@@ -633,11 +637,25 @@ func _company_seat(p: Dictionary) -> Dictionary:
 		return ms
 	var k2: int = p["seat_k"]
 	var d: Dictionary = (tree.get("decks") as Array)[2]
-	var base: Vector3 = tree.get("base")
 	var a2 := TAU * float(k2) / float(maxi(1, _diners))
-	var mid := (float(d["r_in"]) + float(d["r_out"])) * 0.5 + 0.6
-	var at2 := Vector3(base.x + cos(a2) * mid, float(d["y"]), base.z + sin(a2) * mid)
-	return {"at": at2, "node": _nearest(at2, _deck_rings[2]), "face": a2 + PI * 0.5, "clip": clip}
+	var at2 := _deck_seat(a2, (float(d["r_in"]) + float(d["r_out"])) * 0.5 + 0.6, float(d["y"]))
+	return {"at": at2, "node": _nearest(at2, _deck_rings[2]), "face": (0.0 if k2 % 2 == 0 else PI) - a2, "clip": clip}
+
+
+## A place on a deck of height y, r metres from the trunk's middle on the bearing a; or beside it, where a strut of the ramp comes up through the
+## boards and whoever is there.
+func _deck_seat(a: float, r: float, y: float) -> Vector3:
+	var base: Vector3 = tree.get("base")
+	var at := Vector3.ZERO
+	for m: float in [0.0, 0.25, -0.25, 0.5, -0.5, 0.75, -0.75, 1.0, -1.0]:
+		at = Vector3(base.x + cos(a + m / r) * r, y, base.z + sin(a + m / r) * r)
+		var clear := true
+		for s: Array in tree.get("struts"):
+			var near := Geometry3D.get_closest_points_between_segments(at, at + Vector3.UP * 1.3, s[0], s[1])
+			clear = clear and near[0].distance_to(near[1]) > 0.65
+		if clear:
+			break
+	return at
 
 
 ## The day with its leaving hours set from the walks at this clock. A slot never begins before the one before it.

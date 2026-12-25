@@ -132,7 +132,8 @@ const TEAM_LIFT_MIN := 0.05                # sim minutes the two stand with thei
 ## the porters' dock, where they wait when there is nothing to carry, and how long a cart stands to be unloaded
 const DOCK := "sw_mesa_cliff_vault"
 const DOCK_DOOR := Vector3(-20.0, 4.52, 82.6)
-const PORTER_REST_AT := Vector3(-8.4, 4.52, 86.8)   # outside the dock's door, by the cart bays and out of their way
+## outside the dock's door, by the cart bays and out of their way: on the paving of the Hearth Court, 12 cm over the forecourt's stones
+const PORTER_REST_AT := Vector3(-8.4, 4.64, 86.8)
 const CART_UNLOAD_MIN := 12.0              # a cart not unloaded by then, its drover shifts the rest himself
 ## a caravan comes in of an afternoon, stays the night and is off the next morning (owner, 2026-12-01). Its day's trade
 ## is done in parts through the stay: as many as its several visits a day used to make, so the town is supplied as it was
@@ -2635,9 +2636,7 @@ func _porter_rest_task(c: Dictionary) -> Dictionary:
 	var i: int = maxi(0, ring.find(int(c["idx"])))
 	var a: float = TAU * float(i) / float(maxi(1, ring.size()))
 	var centre: Vector3 = PORTER_REST_AT
-	centre.y = _snap_vehicle_ground_y(centre)
 	var spot: Vector3 = centre + Vector3(cos(a), 0.0, sin(a)) * 1.6
-	spot.y = _snap_vehicle_ground_y(spot)
 	c["porter_state"] = "rest"
 	return {"act": "WORK", "place_id": DOCK, "dur": 5.0, "errand_kind": "", "errand_good": "", "custom_spot": spot, "exact_spot": true, "exact_y": true,
 		"look_target": centre, "walk_in_place": true, "via": _dock_via(c["pos"] as Vector3, spot)}

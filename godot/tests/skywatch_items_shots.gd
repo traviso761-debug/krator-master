@@ -59,7 +59,7 @@ func _stage_rest() -> int:
 		if bool(pc["hidden"]) or str(pc["act"]) == "SLEEP" or str(pc.get("porter_cargo_good", "")) != "" or str(pc.get("team_role", "")) != "":
 			continue
 		pc["place_id"] = "sw_mesa_cliff_vault"
-		pc["pos"] = Vector3(-8.4, 4.52, 86.8) + Vector3(cos(float(n) * 1.3), 0.0, sin(float(n) * 1.3)) * 2.6
+		pc["pos"] = Vector3(-8.4, 4.64, 86.8) + Vector3(cos(float(n) * 1.3), 0.0, sin(float(n) * 1.3)) * 2.6
 		pc["moving"] = false
 		pc["travel_end_min"] = now - 1.0
 		sim.call("_assign_task", pc, sim.call("_porter_rest_task", pc), now, false)
@@ -120,7 +120,7 @@ func _physics_process(_dt: float) -> bool:
 		quit(0)
 		return true
 	var cits: Array = sim.get("citizens")
-	var rest_at := Vector3(-8.4, 4.52, 86.8)       # the sim's PORTER_REST_AT
+	var rest_at := Vector3(-8.4, 4.64, 86.8)       # the sim's PORTER_REST_AT
 	match str(shots[stage]):
 		"dock":
 			# eleven in the morning: the carts are out and the porters wait together by the dock door

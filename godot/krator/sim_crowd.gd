@@ -326,6 +326,7 @@ func step_external_pool(dt: float, cam_pos: Vector3, bound_slots: Dictionary) ->
 			var resolved: String = _resolve_anim(fig, want_clip)
 			fig.play(resolved)
 			e["playing_clip"] = want_clip
+			_own_moment(fig, resolved, int(e["seed"]))
 			var init_dt: float = 0.05 + fmod(float(e["seed"]) * 0.037, 0.35)
 			if is_talking or (cam_dist < cloth_hero_dist and in_front):
 				fig.cloth = true
@@ -497,6 +498,7 @@ func step_crowd(dt: float, hour_24: float, clock_rate: float, cam_pos: Vector3) 
 			var resolved := _resolve_anim(fig, want_clip)
 			fig.play(resolved)
 			e["playing_clip"] = want_clip
+			_own_moment(fig, resolved, int(e["seed"]))
 			# Advance immediately so skeleton assumes the clip's natural posture on frame 0 (zero T-pose!)
 			var init_dt := 0.05 + fmod(float(e["seed"]) * 0.037, 0.35)
 			if is_talking or (cam_dist < 10.5 and in_front):
@@ -929,6 +931,13 @@ static func resolve_tier_body(people_id: String, tier_id: String, fallback_body:
 			var o_sx: Dictionary = (od[sx] as Dictionary)[tier_id]
 			return String(o_sx.get("body", "mpfb_" + sx))
 	return fallback_body
+
+
+## people sit on the ground in company, and sit down to it together: each takes the clip up at a moment of their own, or all who are in the
+## same one would lift a hand at once
+static func _own_moment(fig: Variant, clip: String, sd: int) -> void:
+	if fig is KCharFigure and fig._on_floor(clip):
+		fig.player.seek(fposmod(float(sd) * 0.6180339887, 1.0) * fig.player.get_animation(clip).length)
 
 
 func _pick_idle_clip(e: Dictionary, wp: Dictionary) -> String:
@@ -1776,6 +1785,7 @@ func _instantiate_npc(spec: Dictionary) -> Dictionary:
 	# Settle initial pose immediately so character NEVER renders a single frame in T-pose!
 	var c0 := "walk" if bool(entry["moving"]) else String(entry["idle_clip"])
 	fig.play(_resolve_anim(fig, c0))
+	_own_moment(fig, _resolve_anim(fig, c0), sd)
 	entry["playing_clip"] = c0
 	fig.cloth = false
 	fig._process(0.12 + fmod(float(sd) * 0.09, 0.55))
