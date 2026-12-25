@@ -140,6 +140,7 @@ const KTrade := preload("res://krator/items/ktrade.gd")
 const KTownBooks := preload("res://krator/sim/town/ktown_books.gd")
 const KTownGovern := preload("res://krator/sim/town/ktown_govern.gd")
 const KTownSpoil := preload("res://krator/sim/town/ktown_spoil.gd")
+const KTownFacing := preload("res://krator/sim/town/ktown_facing.gd")
 const CURRENCY := "talent"
 const TREASURY := "treasury:esper"
 const CARRY_KG := {"adult": 30.0, "elder": 12.0, "child": 8.0}   # what one carries in a sack or a basket (kg)
@@ -1253,6 +1254,7 @@ func _assign(c: Dictionary, dest: String, act: String, dur: float, speed: float 
 	c["place"] = dest
 	_stand_release(c)
 	c["spot"] = target
+	c["face"] = facing.at(p, target, int(c["seed"]), act)
 	c["pos"] = target
 	if c.has("slot") or c.has("seat") or c.has("hand"):
 		var key := Vector2i(int(floor(target.x / 0.7)), int(floor(target.y / 0.7)))
@@ -2621,6 +2623,7 @@ func make_raid(target: String, t_contact: float, from_v: Vector2 = Vector2.INF) 
 	var line: Vector2 = tp + (cen - tp).normalized() * 30.0
 	tgt["door"] = line
 	tgt["centre"] = line
+	tgt["look"] = tp
 	tgt["spots"] = []
 	tgt["taken"] = {}
 	var side := (tp - cen).normalized().orthogonal()
@@ -2633,6 +2636,7 @@ func make_raid(target: String, t_contact: float, from_v: Vector2 = Vector2.INF) 
 	var inward: Vector2 = (cen - wp).normalized()
 	wl["door"] = wp + inward * 3.0
 	wl["centre"] = wl["door"]
+	wl["look"] = tp
 	var along := inward.orthogonal()
 	for k in range(24):
 		(wl["spots"] as Array).append(wp + inward * 2.4 + along * (float(k) - 11.5) * 2.2)
@@ -3355,7 +3359,8 @@ func citizen_pos(c: Dictionary) -> Dictionary:
 		return {"pos": Vector2(st.x, st.z), "yaw": float(seats.call("facing", str(rs["id"]))), "moving": false, "outdoor": true,
 			"seat": str(rs["id"]), "purpose": str(rs["purpose"]), "rise_t": (t - float(rs["from"])) / maxf(_mps, 1e-4)}
 	if t < float(c["t0"]):
-		return {"pos": c["path"][0] if (c["path"] as Array).size() > 0 else c["spot"], "yaw": float(int(c["seed"]) % 360) * 0.0174533, "moving": false, "outdoor": true}
+		return {"pos": c["path"][0] if (c["path"] as Array).size() > 0 else c["spot"], "yaw": KTownFacing.leg(c["path"], 0, float(c.get("face", 0.0))),
+			"moving": false, "outdoor": true}
 	if t < float(c["t1"]) and (c["path"] as Array).size() >= 2:
 		var path: Array = c["path"]
 		var s: float = (t - float(c["t0"])) * float(c.get("speed", WALK_M_MIN))
@@ -3374,7 +3379,7 @@ func citizen_pos(c: Dictionary) -> Dictionary:
 			"purpose": str(c.get("seat_for", "relax")), "sat_t": (t - float(c["t1"])) / maxf(_mps, 1e-4)}
 	var indoor: bool = not bool(p.get("outdoor", false)) or str(c["act"]) in ["SLEEP", "REST", "EAT", "SHELTER", "ESCORT", "DEAD"]
 	var spot: Vector2 = c["spot"]
-	return {"pos": spot, "yaw": float(int(c["seed"]) % 360) * 0.0174533, "moving": false, "outdoor": not indoor}
+	return {"pos": spot, "yaw": float(c.get("face", 0.0)), "moving": false, "outdoor": not indoor}
 
 
 ## the seats given (esper.gd, once the interiors are in): those already eating, drinking, talking or at ease in a
@@ -3595,6 +3600,15 @@ const DOING := {
 	"guard": {"act": "SENTRY"}, "field": {"act": "FARM", "trade": "farmhands and ploughmen"}, "pens": {"act": "FEED", "furniture": "trough"},
 	"market": {"act": "SELL"}, "well": {"act": "WATER", "furniture": "well"},
 }
+## what there is to look at where they stand (krator/sim/town/ktown_facing.gd): the market's stalls, the pens' troughs, hobbling post and
+## duck pond, the loggia's tea set and jars, the well's head, trough and jars; a field's rows run away from its front
+const FACING := {
+	"vern_market": [[-9.4, 5.1], [-4.7, 5.1], [0.0, 5.1], [4.7, 5.1], [9.4, 5.1], [-9.4, -5.1], [-4.7, -5.1], [0.0, -5.1], [4.7, -5.1], [9.4, -5.1],
+		[-8.0, 1.6], [0.0, 1.6], [8.0, 1.6], [-8.0, -1.6], [0.0, -1.6], [8.0, -1.6]],
+	"vern_pens": [[1.4, 0.45], [6.8, 0.45], [-1.0, 2.0], [-3.6, 3.6]], "ds_vil_compound": [[3.55, 0.8, 3.55, 4.2], [-0.5, 2.6]],
+	"ds_vil_shade_loggia": [[0.0, -2.05], [-3.4, 1.8]], "ds_vil_saqiya_well": [[-1.1, -0.5], [-1.7, 3.15, 2.9, 3.15], [2.9, 2.0]], "field": 0.0,
+}
+var facing := KTownFacing.new(FACING)
 
 
 func _configure_pool() -> void:
@@ -3740,6 +3754,8 @@ func _update_embodiment(viewer: Vector3, dt: float, reassign: bool) -> void:
 		var yaw := 0.0
 		var moving := false
 		var ride := false
+		var place := {}                           # where they stand, and at what
+		var act := ""
 		if drovers.has(cid):
 			var dr2: Dictionary = drovers[cid]
 			pos2 = dr2["pos"]
@@ -3758,8 +3774,10 @@ func _update_embodiment(viewer: Vector3, dt: float, reassign: bool) -> void:
 			yaw = float(cp2["yaw"])
 			moving = bool(cp2["moving"])
 			e["idle_clip"] = "idle"
-			var there: bool = clock_min >= float(c2["t1"]) and bool(cp2["outdoor"]) and not cp2.has("seat")
-			e["doing"] = KratorSimCrowdScript.doing_of(c2, places.get(str(c2["place"]), {}), DOING) if there else {}
+			act = str(c2["act"])
+			if clock_min >= float(c2["t1"]) and bool(cp2["outdoor"]) and not cp2.has("seat"):
+				place = places.get(str(c2["place"]), {})
+			e["doing"] = KratorSimCrowdScript.doing_of(c2, place, DOING) if not place.is_empty() else {}
 			# what the bag holds is in the hand (the crowd's carry_props): a sack, a basket or a waterskin while it has goods
 			e["carry"] = carry_prop(c2.get("bag", {}))
 			# (a hero is his own figure, talked to through esper's heroes: nobody in the pool has lines)
@@ -3815,8 +3833,12 @@ func _update_embodiment(viewer: Vector3, dt: float, reassign: bool) -> void:
 				yaw = atan2(to3.x, to3.z)
 				moving = true
 		e["world_pos"] = at3
-		e["yaw"] = yaw
 		e["moving"] = moving
+		if moving:
+			e["yaw"] = yaw
+		else:
+			facing.stand(i, yaw, place, pos2, act)
+	facing.turn(npcs, _slot_to_cit, dt)
 	var u2 := Time.get_ticks_usec()
 	crowd.call("step_external_pool", dt, viewer, _slot_to_cit)
 	metrics["us_pool"] = lerpf(float(metrics.get("us_pool", 0.0)), float(Time.get_ticks_usec() - u2), 0.05)

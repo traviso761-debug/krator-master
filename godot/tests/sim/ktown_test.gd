@@ -7,6 +7,7 @@ const KTownGovern := preload("res://krator/sim/town/ktown_govern.gd")
 const KTownSpoil := preload("res://krator/sim/town/ktown_spoil.gd")
 const KTownMoney := preload("res://krator/sim/town/ktown_money.gd")
 const KTownRota := preload("res://krator/sim/town/ktown_rota.gd")
+const KTownFacing := preload("res://krator/sim/town/ktown_facing.gd")
 
 var passed := 0
 var failed := 0
@@ -29,6 +30,7 @@ func _initialize() -> void:
 	_rota()
 	_abstract()
 	_trade()
+	_facing()
 	print("ktown: %d passed, %d failed" % [passed, failed])
 	quit(1 if failed > 0 else 0)
 
@@ -191,3 +193,115 @@ func _trade() -> void:
 	ok("trade: the carrier made trips", rt.trips >= 5, str(rt.trips))
 	ok("trade: the city is fed from the farm", float(rt.carried.get("rice", 0.0)) > 300.0, str(rt.carried))
 	ok("trade: the city's shortfall is small", float(r["short"]) < 0.25 * (float(r["used"]) + float(r["short"])), str(r))
+
+
+## the way from a spot to a point, and how far a heading is off it
+func _off(heading: float, spot: Vector2, to: Vector2) -> float:
+	return absf(angle_difference(heading, atan2(to.x - spot.x, to.y - spot.y)))
+
+
+func _facing() -> void:
+	var f := KTownFacing.new({"pens": [[2.0, 0.0], [-3.0, 4.0, 3.0, 4.0]], "field": 0.0, "paddy": PI * 0.5, "well": [[0.0, 0.0]]})
+	# a lot at (100, 50) that looks down +x: its front's u runs down -z, its v out down +x
+	var lot := {"x": 100.0, "z": 50.0, "ry": PI * 0.5}
+	var pens := {"id": "a", "kind": "pens", "key": "", "centre": Vector2(100, 50), "lot": lot}
+	ok("facing: a thing at a point, in the lot's own frame", _off(f.at(pens, Vector2(100, 45), 7, "WORK"), Vector2(100, 45), Vector2(100, 48)) < 1e-4)
+	ok("facing: a thing along a line, at its nearest point", _off(f.at(pens, Vector2(108, 52), 7, "WORK"), Vector2(108, 52), Vector2(104, 52)) < 1e-4)
+	ok("facing: a thing underfoot is passed over for the next", _off(f.at(pens, Vector2(100, 48.2), 7, "WORK"), Vector2(100, 48.2), Vector2(104, 48.2)) < 1e-4)
+	var sacks := {"id": "b", "kind": "market", "centre": Vector2(0, 0), "containers": [{"x": 5.0, "z": 1.0}, {"x": -9.0, "z": 0.0}]}
+	ok("facing: what is laid there", _off(f.at(sacks, Vector2(2, 1), 7, "WORK"), Vector2(2, 1), Vector2(5, 1)) < 1e-4)
+	var bare := {"id": "c", "kind": "square", "centre": Vector2(10, 10)}
+	ok("facing: with nothing there, the middle", _off(f.at(bare, Vector2(10, 4), 7, "PLAY"), Vector2(10, 4), Vector2(10, 10)) < 1e-4)
+	ok("facing: in the very middle, any way", is_equal_approx(f.at(bare, Vector2(10, 10), 725, "PLAY"), deg_to_rad(5.0)))
+	ok("facing: a place that knows only its door has its middle there", _off(f.at({"id": "d", "kind": "yard", "door": Vector2(20, 10)}, Vector2(10, 4), 7, "PLAY"), Vector2(10, 4), Vector2(20, 10)) < 1e-4)
+	bare["look"] = Vector2(10, -90)
+	ok("facing: the point a place names comes first", _off(f.at(bare, Vector2(10, 4), 7, "SALLY"), Vector2(10, 4), Vector2(10, -90)) < 1e-4)
+	bare["look"] = Vector2(90, 4)
+	ok("facing: ... and may be named anew", _off(f.at(bare, Vector2(10, 4), 7, "SALLY"), Vector2(10, 4), Vector2(90, 4)) < 1e-4)
+	for kind: String in ["field", "paddy"]:
+		var field := {"id": kind, "kind": kind, "centre": Vector2(0, 0), "ry": 0.3}
+		var rows: float = 0.3 + (PI * 0.5 if kind == "paddy" else 0.0)
+		ok("facing: %s hands look along the rows, half of them each way" % kind, absf(angle_difference(f.at(field, Vector2(3, 3), 4, "WORK"), rows)) < 1e-4
+			and absf(angle_difference(f.at(field, Vector2(3, 3), 5, "WORK"), rows + PI)) < 1e-4)
+	ok("facing: ... and who only drinks there, to the middle", _off(f.at({"id": "g", "kind": "field", "centre": Vector2(0, 0), "ry": 0.3}, Vector2(3, 3), 4, "DRINK"),
+		Vector2(3, 3), Vector2.ZERO) < 1e-4)
+	ok("facing: the next leg of a path, past the corners it waits at", is_equal_approx(KTownFacing.leg([Vector2(1, 1), Vector2(1, 1), Vector2(4, 1)], 0, 9.0), PI * 0.5)
+		and KTownFacing.leg([Vector2(1, 1), Vector2(1, 1)], 0, 9.0) == 9.0 and KTownFacing.leg([], 0, 9.0) == 9.0)
+
+	# company: slot -> [place, spot, act], all with a heading of their own of 0.5; the headings they take
+	var sq := {"id": "s", "kind": "square"}
+	var take := func(people: Dictionary) -> Dictionary:
+		var g := KTownFacing.new()
+		var npcs: Array = range(9).map(func(_i: int) -> Dictionary: return {"yaw": 0.0})
+		for slot: int in people:
+			g.stand(slot, 0.5, people[slot][0], people[slot][1], people[slot][2])
+		g.turn(npcs, people, 0.1)
+		return npcs.reduce(func(out: Dictionary, e: Dictionary) -> Dictionary: out[out.size()] = float(e["yaw"]); return out, {})
+	var two: Dictionary = take.call({0: [sq, Vector2(0, 0), "SOCIALIZE"], 1: [sq, Vector2(2, 0), "SOCIALIZE"]})
+	ok("facing: two who talk look at each other", _off(two[0], Vector2(0, 0), Vector2(2, 0)) < 1e-4 and _off(two[1], Vector2(2, 0), Vector2(0, 0)) < 1e-4, str(two))
+	var ring := {}
+	for k in 5:
+		ring[k] = [sq, Vector2.from_angle(TAU * k / 5.0) * 1.2, "RELAX"]
+	var r: Dictionary = take.call(ring)
+	ok("facing: five in a ring look into it", range(5).all(func(k: int) -> bool: return _off(r[k], ring[k][1], Vector2.ZERO) < 0.02), str(r))
+	var row: Dictionary = take.call({0: [sq, Vector2(-2, 0), "SOCIALIZE"], 1: [sq, Vector2(0, 0), "SOCIALIZE"], 2: [sq, Vector2(1.5, 0), "SOCIALIZE"], 3: [sq, Vector2(0, 40), "SOCIALIZE"]})
+	ok("facing: who has others on both sides looks to the nearer", _off(row[1], Vector2.ZERO, Vector2(1.5, 0)) < 1e-4, str(row))
+	ok("facing: who is alone keeps to what they are at", is_equal_approx(row[3], 0.5), str(row))
+	var mid: Dictionary = take.call({0: [sq, Vector2.ZERO, "PLAY"], 1: [sq, Vector2(2, 0), "PLAY"], 2: [sq, Vector2(-1.9, 0.9), "PLAY"], 3: [sq, Vector2(-1.9, -0.9), "PLAY"]})
+	ok("facing: who is in the middle of others looks at the nearest, not out between two", _off(mid[0], Vector2.ZERO, Vector2(2, 0)) < 1e-4, str(mid))
+	var work: Dictionary = take.call({0: [sq, Vector2(0, 0), "WORK"], 1: [sq, Vector2(2, 0), "SOCIALIZE"], 2: [{"id": "t", "kind": "square"}, Vector2(1, 1), "SOCIALIZE"]})
+	ok("facing: who works does not turn to who talks, nor they to them, nor anybody to the next place", work.values().slice(0, 3).all(func(y: float) -> bool: return is_equal_approx(y, 0.5)), str(work))
+	var market := {"id": "m", "kind": "market"}
+	var sold: Dictionary = take.call({0: [market, Vector2(0, 0), "WORK"], 1: [market, Vector2(0, 3), "BUY"]})
+	ok("facing: a seller looks to the buyer, and the buyer to the seller", _off(sold[0], Vector2.ZERO, Vector2(0, 3)) < 1e-4 and _off(sold[1], Vector2(0, 3), Vector2.ZERO) < 1e-4, str(sold))
+	var stands: Dictionary = take.call({0: [market, Vector2(0, 0), "WORK"], 1: [market, Vector2(2, 0), "WORK"], 2: [market, Vector2(10, 0), "BUY"], 3: [market, Vector2(12, 0), "BUY"],
+		4: [market, Vector2(20, 0), "WORK"], 5: [market, Vector2(22, 0), "DELIVER"], 6: [market, Vector2(30, 0), "WORK"], 7: [market, Vector2(32, 0), "SOCIALIZE"]})
+	ok("facing: a seller beside another looks to the goods, and so do two buyers, and a porter and the seller by them", stands.values().slice(0, 6).all(func(y: float) -> bool: return is_equal_approx(y, 0.5)), str(stands))
+	ok("facing: who stands talking at a market looks to the seller, and the seller to them", _off(stands[6], Vector2.ZERO, Vector2(2, 0)) < 1e-4 and _off(stands[7], Vector2(2, 0), Vector2.ZERO) < 1e-4, str(stands))
+	var well := {"id": "w", "kind": "well"}
+	var drink: Dictionary = take.call({0: [well, Vector2(0, 0), "DRINK"], 1: [well, Vector2(2, 0), "DRINK"], 2: [sq, Vector2(0, 0), "DRINK"], 3: [sq, Vector2(2, 0), "DRINK"]})
+	ok("facing: who drinks at a well looks to it, elsewhere to who drinks with them", is_equal_approx(drink[0], 0.5) and _off(drink[2], Vector2.ZERO, Vector2(2, 0)) < 1e-4, str(drink))
+	var knot := {}
+	for k in 8:
+		knot[k] = [sq, Vector2(3, 3), "WORK"]
+	var kn: Array = (take.call(knot) as Dictionary).values().slice(0, 8)
+	ok("facing: eight on one spot stand fanned out from it", range(8).all(func(k: int) -> bool: return range(k).all(func(j: int) -> bool:
+		return absf(angle_difference(kn[k], kn[j])) > TAU / 9.0)), str(kn))
+
+	# a body comes round, the short way, and stops; one just given to somebody else is that way at once
+	var g := KTownFacing.new()
+	var e := {"yaw": 3.0}
+	var step := func(own: float, who: String, n: int) -> Array:
+		var seen: Array = []
+		for k in n:
+			g.stand(0, own, {}, Vector2.ZERO, "")
+			g.turn([e], {0: who}, 1.0 / 30.0)
+			seen.append(float(e["yaw"]))
+		return seen
+	ok("facing: a body just given to somebody has their heading", step.call(1.0, "ann", 1) == [1.0], str(e))
+	var went: Array = step.call(1.0 + PI * 0.9, "ann", 60)
+	ok("facing: it comes round and does not jump", is_equal_approx(went[-1], 1.0 + PI * 0.9)
+		and range(60).all(func(k: int) -> bool: return absf(went[k] - (went[k - 1] if k > 0 else 1.0)) < 0.6), str(went.slice(0, 4)))
+	ok("facing: ... and is then still", went[-1] == went[-10], str(went.slice(-10)))
+	e["yaw"] = 3.0
+	went = step.call(-3.0, "ann", 5)
+	ok("facing: it turns the short way", went.all(func(y: float) -> bool: return y > 2.99 or y < -2.99), str(went))
+	e["talking"] = true
+	e["yaw"] = 0.2
+	ok("facing: while the player talks to them the crowd has them", step.call(2.0, "ann", 5) == [0.2, 0.2, 0.2, 0.2, 0.2], str(e))
+	e["talking"] = false
+	step.call(2.0, "ann", 60)
+	ok("facing: ... and then they turn back to it", is_equal_approx(float(e["yaw"]), 2.0), str(e))
+	# somebody comes up, and goes: the one who stood there looks round to them in a moment, and back
+	var a := {"yaw": 0.0}
+	var b := {"yaw": 0.0}
+	for k in 90:
+		g.stand(0, 0.5, sq, Vector2.ZERO, "RELAX")
+		if k >= 20:
+			g.stand(1, 0.5, sq, Vector2(-2, 0), "RELAX")
+		g.turn([a, b], {0: "ann", 1: "bo"}, 1.0 / 30.0)
+	ok("facing: one looks round to who comes up", _off(a["yaw"], Vector2.ZERO, Vector2(-2, 0)) < 0.01, str(a))
+	for k in 90:
+		g.stand(0, 0.5, sq, Vector2.ZERO, "RELAX")
+		g.turn([a, b], {0: "ann"}, 1.0 / 30.0)
+	ok("facing: ... and back when they have gone", is_equal_approx(float(a["yaw"]), 0.5), str(a))
