@@ -3,8 +3,9 @@ extends SceneTree
 ## others, at lunch and in the evening. Until 2026-12-24 the sims sent him back to that meeting place in the very next slice, and he sat
 ## there in the air: of 25, 77 and 52 with a seat at lunch, nobody was on it. And whoever has no seat stands beside the furniture, on a spot
 ## of his own (sim/town/ktown_places.gd): 25 to 51 of them stood on one spot, the middle of a bench as a rule. Who is at work goes to and fro
-## on a way of his own: of 2414, 4068 and 3622 at ten in the morning 1471, 1100 and 2941 stood in somebody else. The towns run in their own
-## scenes; two at a time in lanes:
+## on a way of his own: of 2414, 4068 and 3622 at ten in the morning 1471, 1100 and 2941 stood in somebody else. And when the refuge bell
+## rings (Mav's Refuge has none) everybody has a place of his own there: of 2600 in Girder 539 stood in a wall, of 3916 in Pinnacle Rock 1183
+## in somebody else and 475 in the Garden's rock. The towns run in their own scenes; two at a time in lanes:
 ##   godot --headless --path godot --script res://tests/town_seats_test.gd [-- --town=girder]
 
 const KSeats := preload("res://krator/kseats.gd")
@@ -15,6 +16,7 @@ const PUT_M := 0.7            # whoever goes farther than this in a frame did no
 const BODY_M := 0.6           # nearer than this to each other two people are in each other
 const FLOOR_M := 0.2          # farther from the floor than this he is in the air, or sunk into it
 const CELL := 4.0             # the grid the pieces of furniture are kept in
+const KEPT_CLEAR := {"girder": Vector3(60.0, 35.2, 60.0), "pinnacle_rock": Vector3(0.0, 250.0, -186.0)}      # a tower's stairs, the Garden's rock
 
 var fails := 0
 var scene: Node
@@ -68,6 +70,26 @@ func _town(town: String) -> void:
 	_stand_well("at work at night", _standing())
 	_stand_well("wherever at work anybody goes", _ways())
 
+	# the refuge bell, at both hours: it calls everybody, out of his bed as well
+	if sim.has_method("toggle_refuge_bell"):
+		for h: int in [2, 10]:
+			_set_hour(h)
+			await _ring(true)
+			ok("the refuge bell rung at %d:00 calls everybody" % h, (sim.get("citizens") as Array).all(
+				func(c: Dictionary) -> bool: return c["act"] == "REFUGE" and c["pos"] == c["refuge_pos"]), "%d" % (sim.get("citizens") as Array).size())
+			_stand_well("at the refuge at %d:00" % h, _standing())
+			await _ring(false)
+
+	# what has no collider, or only a skin of one, nobody else would notice: a builder says what he keeps clear
+	var there := _in_the_way()
+	ok("nobody has a place on the stairs, in a doorway or whatever else is kept clear", there.is_empty(), "%d %s" % [there.size(), str(there).left(120)])
+	if KEPT_CLEAR.has(town):
+		var one: Dictionary = (sim.get("citizens") as Array)[0]
+		var his: Vector3 = one["refuge_pos"]
+		one["refuge_pos"] = KEPT_CLEAR[town]
+		ok("NEG one of them whose place is there is found", _in_the_way() == [one["id"]], str(_in_the_way()))
+		one["refuge_pos"] = his
+
 	# lunch, the hour set in every frame: nobody gets to walk, everybody is put at his goal each time, as Pinnacle Rock's sky did it
 	# several times a second until 2026-12-24. Who looks for a seat is on it all the same
 	for i in range(10):
@@ -99,13 +121,14 @@ func _town(town: String) -> void:
 			break
 
 	if sim.has_method("toggle_refuge_bell"):
-		sim.call("toggle_refuge_bell", true)
+		await _ring(true)
 		var ring := _held()
 		_live(1.0, 1.0)
 		var later := _held()
 		ok("the refuge bell rings: they let go of their seats, and nobody takes one while it does", ring["n"] == 0 and later["n"] == 0 and _taken() == 0,
 			"%d held, a minute later %d" % [ring["n"], later["n"]])
-		sim.call("toggle_refuge_bell", false)
+		_stand_well("at the refuge at lunch", _standing())
+		await _ring(false)
 		_sat_down("the all-clear given", _live(3.0, 1.0))
 
 	_set_hour(13.14)
@@ -128,6 +151,14 @@ func _town(town: String) -> void:
 func _set_hour(h: float) -> void:
 	scene.get("sky").hour = h
 	scene.call("_process", 1.0 / 600.0)
+
+
+## the refuge bell as its key rings it (girder.gd): it calls in the bands too, who pitch all their tents and go on with what they do
+func _ring(on: bool) -> void:
+	sim.call("toggle_refuge_bell", on)
+	scene.get("nomad_camp").call("set_war_muster", on)
+	await physics_frame           # (the tents' colliders)
+	await physics_frame
 
 
 ## `mins` game minutes at a clock rate. -> how many took a seat meanwhile, and the longest way anybody with one went in a frame
@@ -218,10 +249,10 @@ func _pieces() -> Dictionary:
 	return grid
 
 
-## those who have arrived where they meet the others, those at work, and those who have a post
+## those who have arrived where they meet the others, those at work or at the refuge, and those who have a post
 func _standing() -> Dictionary:
 	return _look(((sim.get("citizens") as Array) + (sim.get("named_npcs") as Array) + _bands()).filter(
-		func(c: Dictionary) -> bool: return c["act"] == "WORK" or c["act"] == "SOCIALIZE" and not c["moving"]))
+		func(c: Dictionary) -> bool: return c["act"] == "WORK" or c["act"] in ["SOCIALIZE", "REFUGE"] and not c["moving"]))
 
 
 ## the people of the travelling bands that have pitched their tents
@@ -236,6 +267,14 @@ func _ways() -> Dictionary:
 		for i: int in range(7):
 			spots.append({"id": c["id"], "pos": (c["work_pos"] as Vector3).lerp(c["work_pos_b"], i / 6.0)})
 	return _look(spots)
+
+
+## whose place at work, with the others or at the refuge is in something a builder keeps clear of people (KTownPlaces.block)
+func _in_the_way() -> Array:
+	var places: Object = sim.get("interiors").get("places")
+	return ((sim.get("citizens") as Array) + _bands()).filter(func(c: Dictionary) -> bool:
+		return ["work_pos", "work_pos_b", "social_pos", "refuge_pos"].any(func(k: String) -> bool: return c.has(k) and not places.call("is_free", c[k], 0))
+		).map(func(c: Dictionary) -> String: return c["id"])
 
 
 ## who of these has no seat and stands where nobody can, in a piece of furniture, in somebody else, off the floor, in a wall

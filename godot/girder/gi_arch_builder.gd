@@ -81,7 +81,7 @@ func build_all(
 	lights_grp.name = "GirderLights"
 	towers_root.add_child(lights_grp)
 
-	_build_cyclopean_ruin_towers(layout, mat_lib, towers_root)
+	_build_cyclopean_ruin_towers(layout, mat_lib, interiors, towers_root)
 	_build_tower_overgrowth(layout, mat_lib, towers_root)
 	_build_tower_infill_dwellings(layout, mat_lib, interiors, towers_root, interiors_root, lights_grp)
 	_build_sky_roost_decks_bridges_and_lifts(layout, mat_lib, interiors, towers_root, interiors_root, lights_grp)
@@ -280,7 +280,7 @@ static func _bay_hi(b: int, half: float) -> float:
 	return -8.0 if b < 0 else ((half + PLATE_LIP) if b > 0 else 8.0)
 
 
-func _build_cyclopean_ruin_towers(layout: RefCounted, mat_lib: RefCounted, towers_root: Node3D) -> void:
+func _build_cyclopean_ruin_towers(layout: RefCounted, mat_lib: RefCounted, interiors: RefCounted, towers_root: Node3D) -> void:
 	var grp := Node3D.new()
 	grp.name = "CyclopeanRuinTowers"
 	towers_root.add_child(grp)
@@ -426,6 +426,8 @@ func _build_cyclopean_ruin_towers(layout: RefCounted, mat_lib: RefCounted, tower
 				MRTerrain._add_oriented_box_collider(col_sb, hl_p, Vector3.RIGHT, Vector3.BACK, 3.2, 0.50, 8.2)
 				MRTerrain._add_oriented_box_mesh(rebar_st, Vector3(tx + 4.45, fy + rise + 0.98, tz), Vector3.BACK, Vector3.RIGHT, 2.35, 0.08, 0.08)
 
+		interiors.get("places").block(Vector3(tx + 1.8, y_ground, tz), 0.0, Vector3(12.4, top_y - y_ground, 8.4))          # (the stairs, all the way up)
+
 		# C. 2-Storey Built-Up I-Beam X-Bracing across the middle bay of every face (with fallen gaps!)
 		for f_br: Array in [[0.0, -1.0], [0.0, 1.0], [-1.0, 0.0], [1.0, 0.0]]:
 			var bfx: float = float(f_br[0])
@@ -440,9 +442,9 @@ func _build_cyclopean_ruin_towers(layout: RefCounted, mat_lib: RefCounted, tower
 				var pz_b: float = tz + bfz * (thalf - 0.42)
 				var ax_o: float = 0.0 if absf(bfx) > 0.5 else -8.0
 				var az_o: float = 0.0 if absf(bfz) > 0.5 else -8.0
-				_emit_ibeam_brace(rust_a_st, rust_w_st, Vector3(px_b + ax_o, ya_b, pz_b + az_o), Vector3(px_b - ax_o, yb_b, pz_b - az_o), f_norm)
+				_emit_ibeam_brace(rust_a_st, rust_w_st, Vector3(px_b + ax_o, ya_b, pz_b + az_o), Vector3(px_b - ax_o, yb_b, pz_b - az_o), f_norm, interiors.get("places"))
 				if not _chance(0.24):
-					_emit_ibeam_brace(rust_d_st, rust_a_st, Vector3(px_b - ax_o, ya_b, pz_b - az_o), Vector3(px_b + ax_o, yb_b, pz_b + az_o), f_norm)
+					_emit_ibeam_brace(rust_d_st, rust_a_st, Vector3(px_b - ax_o, ya_b, pz_b - az_o), Vector3(px_b + ax_o, yb_b, pz_b + az_o), f_norm, interiors.get("places"))
 
 		# D. Unfinished 2-Storey Bare Steel Crown Frame & Fallen Rooftop Girders
 		for lv_c: int in [1, 2]:
@@ -487,7 +489,7 @@ func _build_cyclopean_ruin_towers(layout: RefCounted, mat_lib: RefCounted, tower
 	MRArch._commit_st(grp, "TowerGroundPlinths", plinth_st, mat_lib.get_mat("concrete_plinth"), 1)
 
 
-static func _emit_ibeam_brace(web_st: SurfaceTool, flange_st: SurfaceTool, a: Vector3, b: Vector3, face_norm: Vector3) -> void:
+static func _emit_ibeam_brace(web_st: SurfaceTool, flange_st: SurfaceTool, a: Vector3, b: Vector3, face_norm: Vector3, places: RefCounted) -> void:
 	var dv: Vector3 = b - a
 	var dl: float = dv.length()
 	if dl < 0.2:
@@ -497,6 +499,7 @@ static func _emit_ibeam_brace(web_st: SurfaceTool, flange_st: SurfaceTool, a: Ve
 	MRTerrain._add_oriented_box_mesh(web_st, mid, dir, face_norm, dl, 0.34, 0.92)
 	for off_f: float in [-0.42, 0.42]:
 		MRTerrain._add_oriented_box_mesh(flange_st, mid + face_norm * off_f, dir, face_norm, dl, 1.02, 0.14)
+	places.call("block", a + Vector3(dir.x, 0.0, dir.z).normalized() * 2.2, atan2(dir.x, dir.z), Vector3(1.0, 2.5, 4.4))          # (its foot: from there on it is over their heads)
 
 
 # ---------------------------------------------------------------------------
@@ -744,6 +747,7 @@ func _build_tower_infill_dwellings(
 			MRTerrain._add_oriented_box_mesh(plank_st, cpos + Vector3(0.0, hh - 0.08, 0.0), right, fwd, bw, 0.14, bd)
 			# Swinging door (`KratorKitDoors`)
 			var door_xf := Transform3D(Basis(right, Vector3.UP, fwd), cpos + fwd * (bd * 0.5 - 0.08))
+			interiors.get("places").block(door_xf.origin, atan2(fwd.x, fwd.z), Vector3(dw, dh, 2.4))         # (its leaves swing here)
 			KratorKitDoors.add_building_doors(canopy_door_rig, {
 				"id": str(sl["id"]),
 				"kit_id": "beast-riders",

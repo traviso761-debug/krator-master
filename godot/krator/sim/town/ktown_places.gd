@@ -7,6 +7,7 @@ extends RefCounted
 ##   places.block(at, yaw, dims)                        # what nobody stands in: a bench, a stall, a house
 ##   var sat := places.hold_posts(named, seats)         # the posts of those who have one, and the spots in front of the seats
 ##   c["social_pos"] = places.stand(bench, floor_at)    # the free place nearest to the bench, and his from now on
+##   c["refuge_pos"] = places.stand(square, floor_at, KTownPlaces.BELL)     # and one to go to when the refuge bell rings
 ##   places.give_work(citizens, floors)                 # a way of his own beside where he works, for everybody, to go to and fro on
 ##
 ## `floor_at`: Callable(x, z) -> how high the floor is there, NAN where nobody can stand (a wall, a step). The same one
@@ -28,13 +29,15 @@ const LEVEL := 0.15         # and the floor is as level along it
 const TURNS := [0.0, 0.7, -0.7, 1.4, -1.4, 2.1, -2.1, 2.8, -2.8]      # which way he can go, from straight out
 const NONE := []
 const DAY := 1              # when a spot is somebody's: while people work,
-const MEET := 2             # and while they meet, at lunch and in the evening; who works then, or has a post, has it at both times
+const MEET := 2             # while they meet, at lunch and in the evening (and who works then has his way at both times),
+const BELL := 4             # and while the refuge bell rings, which calls everybody away from both;
+const ALWAYS := DAY | MEET | BELL      # a post
 const MOUNT := Vector3(9.6, 3.0, 9.6)       # the room a beast takes, with its wings, whichever way it stands
 const AT_SEAT := 1.0        # as near to a seat as a post that is meant to be on it: a bench's middle is half a metre from its seats
 
-var _held := {}             # Vector2i (cells of APART) -> the spots in it that are somebody's, and when: [Vector3, DAY | MEET]
+var _held := {}             # Vector2i (cells of APART) -> the spots in it that are somebody's, and when: [Vector3, DAY | MEET | BELL]
 var _blocks := {}           # Vector2i (cells of CELL) -> the blocks that reach into it
-var _looked := {}           # a place asked for -> how many spots of the spiral round it are looked at
+var _looked := {}           # a place asked for, and when -> how many spots of the spiral round it are looked at
 
 
 ## nobody stands in this: `dims` broad, high and deep, its foot's middle at `at`
@@ -67,11 +70,11 @@ func block_camp(at: Vector3, yaw: float, tether: Vector3) -> void:
 
 
 ## this spot is somebody's
-func hold(p: Vector3, when := DAY | MEET) -> void:
+func hold(p: Vector3, when := ALWAYS) -> void:
 	(_held.get_or_add(_cell(p), []) as Array).append([p, when])
 
 
-func is_free(p: Vector3, when := DAY | MEET) -> bool:
+func is_free(p: Vector3, when := ALWAYS) -> bool:
 	for b: Dictionary in _blocks.get(Vector2i(floori(p.x / CELL), floori(p.z / CELL)), NONE):
 		var q := (Vector2(p.x, p.z) - (b["at"] as Vector2)).rotated(b["yaw"])
 		if absf(q.x) < b["half"].x and absf(q.y) < b["half"].y and p.y < b["top"] and p.y + TALL > b["foot"]:
@@ -102,17 +105,19 @@ func hold_posts(people: Array[Dictionary], seats: KSeats) -> Dictionary:
 	return sat
 
 
-## -> the free place nearest to `near` to meet the others at, held from now on; `near` itself if there is none for 42 m
-func stand(near: Vector3, floor_at: Callable) -> Vector3:
-	for n: int in range(_looked.get(near, 0), LOOKS):
+## -> the free place nearest to `near` to meet the others at, or to be at when the bell rings, held from now on; `near` itself if there is
+## none for 42 m
+func stand(near: Vector3, floor_at: Callable, when := MEET) -> Vector3:
+	var key := Vector4(near.x, near.y, near.z, when)
+	for n: int in range(_looked.get(key, 0), LOOKS):
 		var out := Vector2.from_angle(n * TURN) * (STEP * sqrt(n))
 		var p := near + Vector3(out.x, 0.0, out.y)
-		if not is_free(p, MEET):            # (at once, as if the floor were level: to ask for the floor takes twenty times as long)
+		if not is_free(p, when):            # (at once, as if the floor were level: to ask for the floor takes twenty times as long)
 			continue
 		p.y = floor_at.call(p.x, p.z)
-		if not is_nan(p.y) and is_free(p, MEET):
-			_looked[near] = n + 1
-			hold(p, MEET)
+		if not is_nan(p.y) and is_free(p, when):
+			_looked[key] = n + 1
+			hold(p, when)
 			return p
 	return near
 
@@ -131,7 +136,7 @@ func give_work(people: Array[Dictionary], floors: Object) -> void:
 
 ## -> [the near end, the far end] of the free way nearest to `near`, held from now on: PACE long, straight, away from `near` or as nearly so as
 ## can be, with a floor and nothing and nobody on it. `near` twice if there is none for 42 m
-func pace(near: Vector3, floors: Object, when := DAY | MEET) -> Array[Vector3]:
+func pace(near: Vector3, floors: Object, when := ALWAYS) -> Array[Vector3]:
 	var key := Vector4(near.x, near.y, near.z, when)
 	for n: int in range(_looked.get(key, 0), LOOKS / 4):
 		var out := Vector2.from_angle(n * TURN)

@@ -199,6 +199,7 @@ func _populate_named_citizens_and_households() -> void:
 	_seat_claims = places.hold_posts(named_npcs, seats_reg)
 	places.block_beasts(fauna_stations.get("ground_beasts"))
 	places.block_lifts(layout.get("lifts"))
+	places.block(Vector3(7.0, 250.0, -223.0), 0.0, Vector3(22.0, 3.0, 7.0))          # (the player's party and its mounts start here: pr_party_mode.gd)
 	for pad: Dictionary in layout.get("nomad_berths"):
 		places.block_camp(pad["pos"], atan2(-pad["pos"].x, -pad["pos"].z), pad["hangar_pos"])
 
@@ -255,6 +256,7 @@ func _populate_named_citizens_and_households() -> void:
 	var site_idx: int = 0
 	var site_used: int = 0
 
+	var floors := KFloor.new(get_world_3d(), ground_at, Callable(layout, "water_height_at"))
 	for ci: int in range(PR_POP_TOTAL):
 		var hhi_c: int = ci / hh_size
 		var hh_mem_i: int = ci % hh_size
@@ -266,7 +268,8 @@ func _populate_named_citizens_and_households() -> void:
 		var bed_d: Dictionary
 		var work_pos: Vector3                     # (where his work is: `give_work`, below, makes it a way of his own there)
 		var social_pos: Vector3
-		var refuge_pos := Vector3(cos(float(ci) * 0.41) * (45.0 + float(ci % 85)), 250.0, -240.0 + sin(float(ci) * 0.41) * 55.0)
+		var refuge_pos := Vector3(cos(float(ci) * 0.41), 0.0, sin(float(ci) * 0.41) * 0.35) * (45.0 + float(ci % 85)) + Vector3(0.0, 250.0, -240.0)
+		refuge_pos = places.stand(refuge_pos, floors.room.bind(250.0), KTownPlaces.BELL)
 		var role_s: String = "Mesa Artisan"
 		var trade_key: String = "craft"
 		var site_label: String = "Tsé-Íí'áh Mesa Town"
@@ -396,7 +399,7 @@ func _populate_named_citizens_and_households() -> void:
 			},
 			"happiness": 84.0,
 		})
-	places.give_work(citizens, KFloor.new(get_world_3d(), ground_at, Callable(layout, "water_height_at")))
+	places.give_work(citizens, floors)
 
 	metrics["population"] = citizens.size()
 	metrics["town_pop"] = town_cnt

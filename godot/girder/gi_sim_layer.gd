@@ -652,6 +652,7 @@ func _populate_named_citizens_and_households() -> void:
 	var site_idx: int = 0
 	var site_used: int = 0
 
+	var floors := KFloor.new(get_world_3d(), ground_at, Callable(layout, "water_height_at"))
 	for ci: int in range(POPULATION_TARGET):
 		var hhi_c: int = ci / hh_size
 		var hh_mem_i: int = ci % hh_size
@@ -664,6 +665,7 @@ func _populate_named_citizens_and_households() -> void:
 		var work_pos: Vector3                     # (where his work is: `give_work`, below, makes it a way of his own there)
 		var social_pos: Vector3
 		var refuge_pos := Vector3(cos(float(ci) * 0.41) * (45.0 + float(ci % 90)), 34.6, sin(float(ci) * 0.41) * (45.0 + float(ci % 90)))
+		refuge_pos = places.stand(refuge_pos, floors.room.bind(35.2), KTownPlaces.BELL)          # (between the towers, or on their lowest floor, at 35.2)
 		var role_s: String = "Ruin Rigger"
 		var trade_key: String = "salvage"
 		var site_label: String = "Gördar Central Refuge"
@@ -812,7 +814,7 @@ func _populate_named_citizens_and_households() -> void:
 			},
 			"happiness": 83.0,
 		})
-	places.give_work(citizens, KFloor.new(get_world_3d(), ground_at, Callable(layout, "water_height_at")))
+	places.give_work(citizens, floors)
 
 	metrics["population"] = citizens.size()
 	metrics["town_pop"] = town_cnt
@@ -1242,7 +1244,7 @@ func register_nomad_band_unit(
 		elif mi == 3:
 			duty_p = camp_pos + fwd_v * 4.0 + right_v * 2.2
 			ntrade_k = "salvage"
-		var way := places.pace(duty_p, floors, KTownPlaces.DAY)
+		var way := places.pace(duty_p, floors, KTownPlaces.DAY | KTownPlaces.BELL)          # (the bell does not call the bands)
 		nomad_members.append({
 			"id": mem_id,
 			"is_nomad": true,
@@ -1270,7 +1272,7 @@ func register_nomad_band_unit(
 			"bed_yaw": camp_yaw,
 			"work_pos": way[0],
 			"work_pos_b": way[1],
-			"social_pos": places.stand(camp_pos + fwd_v * 3.0 + right_v * (float(mi - 1.5) * 1.35), floors.room.bind(camp_pos.y)),
+			"social_pos": places.stand(camp_pos + fwd_v * 3.0 + right_v * (float(mi - 1.5) * 1.35), floors.room.bind(camp_pos.y), KTownPlaces.MEET | KTownPlaces.BELL),
 			"override_pos": null,
 			"override_act": "",
 			"pos": way[0],

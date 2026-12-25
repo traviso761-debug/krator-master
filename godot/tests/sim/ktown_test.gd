@@ -245,7 +245,8 @@ class Yard:
 		return true
 
 
-## 60 people who work at one bench, a third of them in each shift, and 20 who meet round it at lunch; a mount is tied beside it
+## 60 people who work at one bench, a third of them in each shift, and 20 who meet round it at lunch; a mount is tied beside it. The refuge
+## bell calls them all to the same bench, where one has his post
 func _at_work() -> void:
 	var at := Vector3(3.0, 0.0, -2.0)
 	var mount := at + Vector3(-12.0, 0.0, 0.0)
@@ -253,6 +254,8 @@ func _at_work() -> void:
 	var p := KTownPlaces.new()
 	p.block(at, 0.0, Vector3(1.6, 0.9, 0.7))
 	p.block_beasts([{"home_pos": mount, "home_yaw": 0.0, "mountable": true, "fixed_deck": false}] as Array[Dictionary])
+	var post := at + Vector3(0.0, 0.0, 2.0)
+	p.hold(post)
 	var meet := range(20).map(func(_i: int) -> Vector3: return p.stand(at, yard.at.bind(0.0)))
 	var team: Array[Dictionary] = []
 	for i: int in 60:
@@ -276,6 +279,21 @@ func _at_work() -> void:
 		"%s %s" % [team[0], team[59]])
 	var far := Vector3(60.0, 0.0, 0.0)
 	ok("work: where there is no room he stays at his work", p.pace(far, yard) == ([far, far] as Array[Vector3]))
+
+	var called := range(60).map(func(_i: int) -> Vector3: return p.stand(at, yard.at.bind(0.0), KTownPlaces.BELL))
+	gap = INF
+	for i: int in called.size():
+		gap = minf(gap, called[i].distance_to(post))
+		for j: int in i:
+			gap = minf(gap, called[i].distance_to(called[j]))
+	ok("refuge: a place each, and none on a post, in the bench or under the mount", gap >= KTownPlaces.APART
+		and called.all(func(q: Vector3) -> bool: return q.distance_to(at) > 0.7 and q.distance_to(mount) > 4.8), str(gap))
+	ok("refuge: over the places where they meet and work, which are empty then", called.any(func(q: Vector3) -> bool: return q in meet)
+		and called.any(func(q: Vector3) -> bool: return team.any(func(c: Dictionary) -> bool: return past.call(c, q) < 0.3)))
+	var quiet := KTownPlaces.new()
+	quiet.hold(Vector3.ZERO, KTownPlaces.BELL)
+	ok("refuge: a place there is nobody's while the bell is silent", quiet.is_free(Vector3.ZERO, KTownPlaces.DAY | KTownPlaces.MEET)
+		and not quiet.is_free(Vector3.ZERO, KTownPlaces.BELL) and not quiet.is_free(Vector3.ZERO))
 
 	p.block_lifts([{"x": -40.0, "z": 0.0, "y0": 0.0, "y_top": 90.0}] as Array[Dictionary])
 	ok("places: not in a lift's shaft, whatever the storey", not p.is_free(Vector3(-43.0, 50.0, 3.0)) and not p.is_free(Vector3(-40.0, 90.0, 0.0)) and p.is_free(Vector3(-45.0, 50.0, 0.0)))
