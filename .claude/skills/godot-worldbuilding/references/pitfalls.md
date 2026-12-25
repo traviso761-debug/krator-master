@@ -141,7 +141,10 @@ Read the relevant section before modifying roof helpers, curved geometry, collid
   of 2 draws at 365 fps means the worktree lacks Xanadu's data: no gate. (fx-wire, 2026-12-17)
 
 ## 23. Frame Budget: Double Posing, Citizen Scans & Crowd Knobs (`skywatch.gd`, `sim_crowd.gd`; sweep 2026-12-03)
-- **Figures posed twice per frame** (animation, IK and cloth twice, clips at double speed; party members, heroes, the player avatar; FIXED e24fec4a6): Godot turns `_process` back on at ready, so `set_process(false)` before adding the figure does nothing. Switch it off after the figure is ready.
+- **Figures posed twice per frame** (animation, IK and cloth twice, clips at double speed; party members, heroes, the player avatar; FIXED e24fec4a6): Godot turns `_process` back on at ready, so `set_process(false)` before adding the figure does nothing. Switch it off after the figure is ready. The same trap ran
+  every fight at twice its pace until 2026-12-25 (`KCombatDirector` had a `_process` beside its host's `tick(dt)`; the monastery vault's
+  beings went at 3x, their clips at 4x): what a host steps has no `_process` of its own. A test that steps by hand between two frames
+  cannot see it: let real frames pass (`await process_frame`), as `tests/fight_pace_test.gd` does.
 - **Measure scripts first**: Battered Isle's cost was scripts, not GPU (GPU 3-12 ms, p95 31-54 ms; after the fix 8.8-15.0 ms on the RTX lane). The perf test prints a per-frame breakdown; `skywatch.gd --perf-after-load=<s>` with `_pmark(key)` gives a per-part budget (found the crowd pool using 2/3 of every frame). Compare per-part script ms (`perf_us`), not total fps: frame times drift with other sessions' CPU load.
 - **Never scan all citizens (5,000) per frame or per panel refresh**: the host panel read town status 5x a second (now 1x); cache lookups such as hero-to-citizen.
 - **Far heroes' feet slid**: far/off-screen heroes update every 4th frame with cloth held, and the clip step was clamped to 0.05 s. Play long steps in 0.05 s slices (FIXED).

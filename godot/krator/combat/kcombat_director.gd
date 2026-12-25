@@ -42,10 +42,6 @@ func _init(p_links: KCombatLinks = null) -> void:
 	rng.seed = 0x4B524154
 
 
-func _process(dt: float) -> void:
-	tick(dt)
-
-
 # ---- Fighter Registration & RTWP Tactical Pause ----
 
 func register_fighter(brain: KCombatBrain) -> void:
@@ -427,6 +423,10 @@ func _pick_clip(list: Array) -> String:
 
 # ---- Per-Frame Simulation & Paired Spacing Sync ----
 
+## one frame of the fight: its exchanges, every fighter's brain (which poses its figure), the bodies thrown. The director
+## has no _process on purpose: whoever keeps it calls this once a frame, on its own clock, so the host's pause and speed
+## are the fight's too. (It had one until 2026-12-25, and its hosts' set_process(false) before add_child did not hold, as
+## Godot turns processing on again when a node is ready: every fight went at twice its pace. tests/fight_pace_test.gd)
 func tick(dt: float) -> void:
 	if dt <= 0.0 or tactical_paused:
 		return

@@ -88,7 +88,6 @@ func setup(p_party: Node3D, sound: bool = true) -> void:
 	links = KCombatLinks.new()
 	director = KCombatDirector.new(links)
 	director.name = "Director"
-	director.set_process(false)
 	add_child(director)
 	director.exchange_contact.connect(_on_contact)
 	director.knocked_down.connect(_on_knocked)
