@@ -73,7 +73,7 @@ var _far_poses := {}                        # "body|clip|phase" -> {holder, sk, 
 ## props.json record names (the left by default) while it is set, and gives the figure back its own hold when it is cleared
 ## (the goods a carrier walks with: Esper's bag, es_sim_layer.gd)
 var carry_props: bool = false
-var near_ik_max: int = -1                  # external pool: the most figures a frame given the near pose (hands on their props, the garments' caps: 0.15 ms each); -1 = every figure within 18 m, as before
+var near_ik_max: int = -1                  # external pool: the most figures a frame given the near pose (hands on their props, coats leaning with the air: 0.15 ms each); -1 = every figure within 18 m, as before. The rest keep their clothes on their legs all the same (KCharFigure._follow_legs)
 var _far_spent_us: int = 0
 var _far_frame: int = 0
 var spawn_batch_per_frame: int = 1          # Amortizes initial mesh bind setup smoothly (1 NPC/frame); call flush_spawns() for immediate build
@@ -197,6 +197,7 @@ func step_external_pool(dt: float, cam_pos: Vector3, bound_slots: Dictionary) ->
 	_sim_clock_sec += clamped_dt
 	_far_spent_us = 0
 	_far_frame += 1
+	KCharFigure.crowd_rounds += 1             # (whose garments are told where their legs have gone: KCharFigure._told_turn)
 	var ik_left: int = near_ik_max if near_ik_max >= 0 else 1 << 30
 	var cam_fwd := Vector3.ZERO
 	var cam3d: Camera3D = get_viewport().get_camera_3d() if get_viewport() != null else null
@@ -328,9 +329,8 @@ func step_external_pool(dt: float, cam_pos: Vector3, bound_slots: Dictionary) ->
 			else:
 				fig.cloth = false
 				fig.step_crowd_lod(init_dt, true)
-			e["pose_acc"] = 0.0
-			if bool(e.get("far_on", false)):
-				e["pose_acc"] = fmod(float(e["seed"]) * 0.6180339887, 1.0) * 0.2
+			# (whoever is posed only so often from here on, on a phase of their own: not a whole crowd in one frame)
+			e["pose_acc"] = fmod(float(e["seed"]) * 0.6180339887, 1.0) * (0.2 if bool(e.get("far_on", false)) else 0.1)
 			continue
 
 		if bool(e.get("far_on", false)) and not is_talking:
@@ -369,13 +369,13 @@ func step_external_pool(dt: float, cam_pos: Vector3, bound_slots: Dictionary) ->
 			fig.step_crowd_lod(clamped_dt * float(e["cadence_jitter"]), ik_left >= 0)
 		elif in_front and cam_dist < 38.0:
 			fig.cloth = false
-			fig.step_crowd_lod(clamped_dt * float(e["cadence_jitter"]), false)
+			fig.step_crowd_lod(clamped_dt * float(e["cadence_jitter"]), false, KCharFigure.TOLD_GAP)
 		else:
 			fig.cloth = false
 			var cadence_step: float = 0.10 if in_front else 0.32
 			var acc: float = float(e["pose_acc"]) + clamped_dt
 			if acc >= cadence_step:
-				fig.step_crowd_lod(acc * float(e["cadence_jitter"]), false)
+				fig.step_crowd_lod(acc * float(e["cadence_jitter"]), false, KCharFigure.TOLD_GAP_FAR)
 				acc = 0.0
 			e["pose_acc"] = acc
 	if far_share_dist > 0.0:
@@ -1111,7 +1111,7 @@ class HeroGlbFigure extends Node3D:
 		if player != null:
 			player.advance(dt)
 
-	func step_crowd_lod(dt: float, _near_ik: bool = true) -> void:
+	func step_crowd_lod(dt: float, _near_ik: bool = true, _gap: float = 0.0) -> void:
 		_process(dt)
 
 
@@ -1518,6 +1518,9 @@ func _far_swap(e: Dictionary, fig: Variant, cam_dist: float, near_forced: bool) 
 				(mi_v as MeshInstance3D).visible = true
 		(e["far_mesh"] as MeshInstance3D).visible = false
 	e["far_on"] = want
+	if fig is KCharFigure:
+		var base_n: int = (fig.skel["joints"] as Array).size()
+		(fig as KCharFigure).far_drawn = want and int((e["far_mesh"] as MeshInstance3D).get_meta("max_bone", 1 << 20)) < base_n
 
 
 ## the shared pose for a far figure's clip, or {} when it keeps its own (a clip that plays once, a figure holding a prop on

@@ -9454,12 +9454,12 @@ func _step_caravaneer_actor(ce: Dictionary, pos_w: Vector3, yaw_r: float, is_mv:
 		fig.step_crowd_lod(clamped_dt * float(ce["cadence_jitter"]), true)
 	elif cam_dist < 38.0:
 		fig.cloth = false
-		fig.step_crowd_lod(clamped_dt * float(ce["cadence_jitter"]), false)
+		fig.step_crowd_lod(clamped_dt * float(ce["cadence_jitter"]), false, KCharFigure.TOLD_GAP)
 	else:
 		fig.cloth = false
 		var acc: float = float(ce["pose_acc"]) + clamped_dt
 		if acc >= 0.14:
-			fig.step_crowd_lod(acc * float(ce["cadence_jitter"]), false)
+			fig.step_crowd_lod(acc * float(ce["cadence_jitter"]), false, KCharFigure.TOLD_GAP_FAR)
 			acc = 0.0
 		ce["pose_acc"] = acc
 	return true
