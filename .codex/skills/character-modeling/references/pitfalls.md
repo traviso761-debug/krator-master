@@ -451,6 +451,15 @@ area you are about to change.
   as the next begins, inside that one to its own end (dropped, walk and run changed about every two steps wound a foot 111
   degrees off both); the first step in the old clip's pose alone, as the engine has it; and unit length, in every step
   (`Quaternion.inverse()` is only the conjugate: the errors multiplied from fade to fade until a rotation was zero).
+- **People who change clips together are kept out of step by where the clip begins, not by a long first step**: the crowd
+  stepped a figure 0.05 to 0.4 s in one go after `play()`, and most of its 0.25 s fade, or all of it, went with that step: a
+  hand jumped half a metre. `KCharFigure.play(clip, at)` begins the clip `at` seconds in with the fade at its beginning, and
+  the figure is stepped by the frame's time. (`seek()` after `play()` puts the new clip's pose on the skeleton there and
+  then; `play_section(clip, at)` with `reset_section()` does not, and the clip still loops through its beginning.) Only a
+  pose nobody has seen is left at once, by `play(clip, 0.0, true)` and a long step: a figure just built, out of sight till
+  now, or a pool's that stood elsewhere as someone else a frame ago. `KratorSimCrowd.change_clip` does both, for the caravaneers
+  too; `godot/tests/character/crowd_fade_test.gd` drives the crowd through it at every distance. (Don't tell by `pose_acc`
+  whether a figure's own pose has been seen: `_far_unshare` leaves it at 1.0 and only the far steps set it back.)
 - **Set a shared clip only where that changes it**: `animation.loop_mode = x`, the same value too, has the player of every
   figure of the body build its tracks afresh in its next step, over 1 ms each, at every clip change of any of them.
 - **An easing kept by the clip's own time takes a change of clip for time gone by** (`_body_fix`: every kept turn let go

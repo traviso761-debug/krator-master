@@ -76,6 +76,7 @@ var carry_props: bool = false
 var near_ik_max: int = -1                  # external pool: the most figures a frame given the near pose (hands on their props: 0.03 to 0.05 ms each, a step without it 0.01 standing and 0.03 walking); -1 = every figure within 18 m, as before
 var _far_spent_us: int = 0
 var _far_frame: int = 0
+var _steps: int = 0                         # taken so far: a figure built since the last one is new to everyone (an entry's "born")
 var spawn_batch_per_frame: int = 1          # Amortizes initial mesh bind setup smoothly (1 NPC/frame); call flush_spawns() for immediate build
 var _talk_hitbox_rids: Array[RID] = []
 
@@ -195,6 +196,7 @@ func _process(dt: float) -> void:
 func step_external_pool(dt: float, cam_pos: Vector3, bound_slots: Dictionary) -> void:
 	var clamped_dt: float = clampf(dt, 0.0, 0.1)
 	_sim_clock_sec += clamped_dt
+	_steps += 1
 	_far_spent_us = 0
 	_far_frame += 1
 	var ik_left: int = near_ik_max if near_ik_max >= 0 else 1 << 30
@@ -253,7 +255,7 @@ func step_external_pool(dt: float, cam_pos: Vector3, bound_slots: Dictionary) ->
 		var want_clip: String = String(TALK_STEP_CLIPS[posmod(int(e.get("talk_step_idx", 0)), TALK_STEP_CLIPS.size())]) if is_talking else (String(e.get("move_clip", "walk")) if bool(e["moving"]) else String(e["idle_clip"]))
 		if cam_dist >= (maxf(115.0, cull_dist) if is_prio else cull_dist) and not is_talking:
 			if String(e["playing_clip"]) != want_clip:
-				fig.play(_resolve_anim(fig, want_clip))
+				fig.play(_resolve_anim(fig, want_clip), _ahead(e), true)
 				e["playing_clip"] = want_clip
 			actor.position = pos_ref
 			actor.rotation.y = float(e["yaw"])
@@ -283,6 +285,9 @@ func step_external_pool(dt: float, cam_pos: Vector3, bound_slots: Dictionary) ->
 			e["far_d"] = cam_dist
 			continue
 
+		var changes: bool = String(e["playing_clip"]) != want_clip
+		# (on a shared pose nobody sees its own)
+		var seen: bool = changes and _seen(e, pos_ref) and String(e.get("far_pose_key", "")) == ""
 		var moved_far: bool = actor.position.distance_squared_to(pos_ref) > 0.04
 		if not actor.visible:
 			actor.visible = true
@@ -317,21 +322,16 @@ func step_external_pool(dt: float, cam_pos: Vector3, bound_slots: Dictionary) ->
 			var to_npc: Vector3 = (actor.global_position - cam3d_pos).normalized()
 			in_front = to_npc.dot(cam_fwd) > -0.22
 
-		if String(e["playing_clip"]) != want_clip:
+		if changes:
 			var resolved: String = _resolve_anim(fig, want_clip)
-			fig.play(resolved)
 			e["playing_clip"] = want_clip
-			var init_dt: float = 0.05 + fmod(float(e["seed"]) * 0.037, 0.35)
-			if is_talking or (cam_dist < cloth_hero_dist and in_front):
-				fig.cloth = true
-				fig._process(init_dt)
-			else:
-				fig.cloth = false
-				fig.step_crowd_lod(init_dt, true)
-			e["pose_acc"] = 0.0
-			if bool(e.get("far_on", false)):
-				e["pose_acc"] = fmod(float(e["seed"]) * 0.6180339887, 1.0) * 0.2
-			continue
+			if String(e.get("far_pose_key", "")) != "":
+				fig.play(resolved, _ahead(e), true)          # (the new clip's shared pose comes below, or its own taken afresh)
+			elif not change_clip(fig, resolved, _ahead(e), seen, is_talking or (cam_dist < cloth_hero_dist and in_front)):
+				e["pose_acc"] = 0.0
+				if bool(e.get("far_on", false)):
+					e["pose_acc"] = fmod(float(e["seed"]) * 0.6180339887, 1.0) * 0.2
+				continue
 
 		if bool(e.get("far_on", false)) and not is_talking:
 			# a far mesh's pose: thirty a second to 38 m, ten to 60 m, five beyond (three behind the camera), each figure
@@ -414,6 +414,7 @@ func step_crowd(dt: float, hour_24: float, clock_rate: float, cam_pos: Vector3) 
 		sim_scale = clampf(1.0 + 0.65 * log(clock_rate / 4.0 + 1.0), 1.0, 4.5)
 	var step_dt := clamped_dt * sim_scale
 	_sim_clock_sec += step_dt
+	_steps += 1
 
 	var cam_fwd := Vector3.ZERO
 	if get_viewport() != null and get_viewport().get_camera_3d() != null:
@@ -470,37 +471,28 @@ func step_crowd(dt: float, hour_24: float, clock_rate: float, cam_pos: Vector3) 
 			actor.visible = false
 			continue
 
-		actor.visible = true
-		if fig.has_method("set_shadow_casting"):
-			fig.set_shadow_casting(cam_dist <= 32.0)
-		if mode == "oidong" and stream != null:
-			actor.position = stream.local(pos_ref.x, pos_ref.y, pos_ref.z)
-		else:
-			actor.position = pos_ref
-		actor.rotation.y = float(e["yaw"])
-
 		# Ensure clip matches current talking/moving/dwelling state (steps through natural conversational gestures!)
 		var talk_clip_s := String(TALK_STEP_CLIPS[posmod(int(e.get("talk_step_idx", 0)), TALK_STEP_CLIPS.size())])
 		var want_clip: String = talk_clip_s if is_talking else (String(e.get("move_clip", "walk")) if bool(e["moving"]) else String(e["idle_clip"]))
+		var place: Vector3 = stream.local(pos_ref.x, pos_ref.y, pos_ref.z) if mode == "oidong" and stream != null else pos_ref
+		var changes: bool = String(e["playing_clip"]) != want_clip
+		var seen: bool = changes and _seen(e, place)
+		actor.visible = true
+		if fig.has_method("set_shadow_casting"):
+			fig.set_shadow_casting(cam_dist <= 32.0)
+		actor.position = place
+		actor.rotation.y = float(e["yaw"])
+
 		var in_front := true
 		if cam_fwd.length_squared() > 0.01 and cam_dist > 7.5:
 			var to_npc := (actor.global_position - get_viewport().get_camera_3d().global_position).normalized()
 			in_front = to_npc.dot(cam_fwd) > -0.22
 
-		if String(e["playing_clip"]) != want_clip:
-			var resolved := _resolve_anim(fig, want_clip)
-			fig.play(resolved)
+		if changes:
 			e["playing_clip"] = want_clip
-			# Advance immediately so skeleton assumes the clip's natural posture on frame 0 (zero T-pose!)
-			var init_dt := 0.05 + fmod(float(e["seed"]) * 0.037, 0.35)
-			if is_talking or (cam_dist < 10.5 and in_front):
-				fig.cloth = true
-				fig._process(init_dt)
-			else:
-				fig.cloth = false
-				fig.step_crowd_lod(init_dt)
-			e["pose_acc"] = 0.0
-			continue
+			if not change_clip(fig, _resolve_anim(fig, want_clip), _ahead(e), seen, is_talking or (cam_dist < 10.5 and in_front)):
+				e["pose_acc"] = 0.0
+				continue
 
 		if is_talking or (cam_dist < 10.5 and in_front):
 			fig.cloth = true
@@ -1101,11 +1093,13 @@ class HeroGlbFigure extends Node3D:
 		h.set_process(false)
 		return h
 
-	func play(clip_name: String) -> void:
+	## as KCharFigure's: begun `at` seconds in, or (`cut`) without a fade
+	func play(clip_name: String, at := 0.0, cut := false) -> void:
 		if player == null or not player.has_animation(clip_name):
 			return
 		if player.current_animation != clip_name or not player.is_playing():
-			player.play(clip_name, 0.22)
+			player.play_section(clip_name, fposmod(at, maxf(player.get_animation(clip_name).length, 0.001)), -1.0, 0.0 if cut else 0.22)
+			player.reset_section()           # (it loops through its beginning)
 
 	func _process(dt: float) -> void:
 		if player != null:
@@ -1113,6 +1107,42 @@ class HeroGlbFigure extends Node3D:
 
 	func step_crowd_lod(dt: float, _near_ik: bool = true) -> void:
 		_process(dt)
+
+
+# ---- one clip into another ----
+
+## a figure put into `clip`, begun `ahead` seconds in: people who change together are not to move in step. -> whether it is to
+## be stepped by the frame's time now, like anyone else. One that was `seen` in another clip is: it goes from that into this
+## one through the whole of its fade (KCharFigure.play), which a step of `ahead` seconds took most of, or all, in one frame.
+## Any other has had that long step here, and the clip's own pose by it, its cloth settled: it has just been built (no
+## T-pose), or nobody has seen the pose it was in. `full`: near enough for its every pass
+static func change_clip(fig: Variant, clip: String, ahead: float, seen: bool, full: bool) -> bool:
+	var p: AnimationPlayer = fig.player
+	if seen and p != null and p.is_animation_active():
+		fig.play(clip, ahead)
+		return true
+	fig.play(clip, 0.0, true)
+	fig.cloth = full
+	if full:
+		fig._process(ahead)
+	else:
+		fig.step_crowd_lod(ahead, true)
+	return false
+
+
+static func _ahead(e: Dictionary) -> float:
+	return 0.05 + fmod(float(e["seed"]) * 0.037, 0.35)
+
+
+## whether a figure about to be shown at `to` has been in sight there till now: not one built since the last step
+func _seen(e: Dictionary, to: Vector3) -> bool:
+	return int(e["born"]) < _steps and seen_at(e["actor"], to)
+
+
+## (nor hidden, nor someone else's a moment ago, who stood elsewhere: a pool's figure goes from one person to the next within
+## a frame)
+static func seen_at(actor: Node3D, to: Vector3) -> bool:
+	return actor.visible and actor.position.distance_squared_to(to) < 4.0
 
 
 static func _resolve_anim(fig: Variant, clip_name: String) -> String:
@@ -1804,6 +1834,7 @@ func _instantiate_npc(spec: Dictionary) -> Dictionary:
 		"idle_clip": "idle",
 		"playing_clip": "",
 		"pose_acc": fmod(float(sd) * 0.07, MID_POSE_INTERVAL),
+		"born": _steps + 1,          # the step it is first seen in
 	}
 	_snap_npc_to_route(entry, schedules[init_sched])
 	if String(entry["role_act"]) == "idle" and signature_clip(entry) != "":

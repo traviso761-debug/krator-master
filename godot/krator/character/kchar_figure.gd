@@ -6836,9 +6836,12 @@ func _jaw() -> void:
 	skeleton.set_bone_pose_position(j, morph["t"][j] + pv - q * pv)
 
 
-func play(clip: String) -> void:
-	var rested := _clip == ""
-	_pose_from = _pose_change() if _clip != "" else posture_clips.get(clip, {})
+## `at`: where a new clip begins, in seconds: people who change together are not to move in step (sim_crowd.gd, change_clip). The
+## fade from the clip before is at its beginning all the same; a clip that is running already runs on. `cut`: no fade but the
+## clip's own pose at once, as from rest: nobody has seen the figure in the pose it leaves
+func play(clip: String, at := 0.0, cut := false) -> void:
+	var rested := cut or _clip == ""
+	_pose_from = posture_clips.get(clip, {}) if rested else _pose_change()
 	_pose_fade = 0.0
 	_at_end = false
 	_clip = clip
@@ -6856,7 +6859,7 @@ func play(clip: String) -> void:
 	if not once:
 		looping = clip
 	_loops(player.get_animation(clip), not once)
-	_fade_to(clip)
+	_fade_to(clip, at, cut)
 	# _body_fix eases its turns by the clip's own time: from here on by the new one's (it took the way from one clip's
 	# time to the other's for time gone by and let every turn go at once: a hand or a foot jumped)
 	_bf_last = -1.0 if rested else player.current_animation_position
@@ -6880,14 +6883,14 @@ var _fade_at := 0.0                      # where the new one was in the fade's l
 var _own_step := false                   # the player is moved by the figure itself
 
 
-func _fade_to(clip: String) -> void:
+func _fade_to(clip: String, begin: float, cut: bool) -> void:
 	var a := player.get_animation(clip)
 	# (none at rest, nor once a host has stopped the player: the new clip has its pose at once then)
 	var was := String(player.assigned_animation) if player.is_animation_active() else ""
 	var at := player.current_animation_position if was != "" else 0.0
 	var again := was == clip and (at > a.length or is_equal_approx(at, a.length))      # (at its end: it begins afresh)
-	var fade := _fade if was != "" else null
-	if was != "" and (was != clip or again):
+	var fade := _fade if was != "" and not cut else null
+	if was != "" and not cut and (was != clip or again):
 		# (a clip that has hardly come in yet is left out: the one before it goes on into the new one)
 		if fade == null or fade.left < 0.9:
 			fade = KCharFade.new(skeleton, _hips, player.get_animation(was), at, fade)
@@ -6895,9 +6898,23 @@ func _fade_to(clip: String) -> void:
 	_own_step = true
 	if again:
 		player.stop(true)                # (play() alone would put its first pose on the skeleton here and now)
-	player.play(clip, 0.0)
+	if begin > 0.0 and a.length > 0.0 and (was != clip or again):
+		_begin(clip, fposmod(begin, a.length) if a.loop_mode != Animation.LOOP_NONE else minf(begin, a.length))
+	else:
+		player.play(clip, 0.0)
 	_own_step = false
 	_fade_is(fade)
+
+
+# the player put on a clip `at` seconds in, the skeleton left as it is till the next step (seek() after play() would put the
+# clip's pose on it here and now)
+func _begin(clip: String, at: float) -> void:
+	if player.assigned_animation == clip:
+		player.seek(at)                  # (it is stopped: play() goes on from there)
+		player.play(clip, 0.0)
+	else:
+		player.play_section(clip, at, -1.0, 0.0)
+		player.reset_section()           # (it loops through its beginning)
 
 
 func _fade_is(fade: KCharFade) -> void:

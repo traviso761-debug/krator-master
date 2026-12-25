@@ -103,7 +103,7 @@ func _init(sk: Skeleton3D, hips: int, from: Animation, at: float, before: RefCou
 	_hips_old = _hips_shown
 
 
-## into `to`, from its start (another one than before, where that had hardly come in)
+## into `to`, wherever it begins (another one than before, where that had hardly come in)
 func into(to: Animation) -> void:
 	_to = to
 	_new = tracks(to, _sk, _hips)

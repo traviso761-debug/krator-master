@@ -9417,6 +9417,7 @@ func _step_caravaneer_actor(ce: Dictionary, pos_w: Vector3, yaw_r: float, is_mv:
 	if actor == null:
 		return false
 	var cam_dist: float = pos_w.distance_to(viewer_pos)
+	var seen: bool = KratorSimCrowdScript.seen_at(actor, pos_w)
 	actor.position = pos_w
 	actor.rotation.y = yaw_r
 	if cam_dist >= 108.0:
@@ -9434,18 +9435,11 @@ func _step_caravaneer_actor(ce: Dictionary, pos_w: Vector3, yaw_r: float, is_mv:
 	var want_clip: String = move_clip_s if is_mv else idle_clip_s
 	var clamped_dt: float = clampf(dt, 0.0, 0.1)
 	if str(ce["playing_clip"]) != want_clip:
-		var resolved: String = KratorSimCrowdScript._resolve_anim(fig, want_clip)
-		fig.play(resolved)
 		ce["playing_clip"] = want_clip
-		var init_dt: float = 0.05 + fmod(float(ce["seed"]) * 0.037, 0.30)
-		if cam_dist < 7.5:
-			fig.cloth = true
-			fig._process(init_dt)
-		else:
-			fig.cloth = false
-			fig.step_crowd_lod(init_dt, true)
-		ce["pose_acc"] = 0.0
-		return true
+		var ahead: float = 0.05 + fmod(float(ce["seed"]) * 0.037, 0.30)
+		if not KratorSimCrowdScript.change_clip(fig, KratorSimCrowdScript._resolve_anim(fig, want_clip), ahead, seen, cam_dist < 7.5):
+			ce["pose_acc"] = 0.0
+			return true
 	if cam_dist < 7.5:
 		fig.cloth = true
 		fig._process(clamped_dt * float(ce["cadence_jitter"]))

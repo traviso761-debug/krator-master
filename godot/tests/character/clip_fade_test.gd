@@ -327,7 +327,7 @@ func _ends(fig: KCharFigure, body: String) -> void:
 			fig.player.advance(DT)
 		if not left.is_empty():
 			ok("%s: the bones the new clip does not turn stay where the old one had them at the fade's end" % said, stay < 0.1, "%d bones, %.2f degrees" % [left.size(), stay])
-	# the crowd's first step after a change is a long one, up to 0.4 s (sim_crowd.gd)
+	# (a figure of the crowd behind the camera is stepped 0.32 s at a time, sim_crowd.gd)
 	fig.play("attack")
 	fig.player.advance(0.8)
 	fig.play("walk")
