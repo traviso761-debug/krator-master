@@ -89,6 +89,7 @@ the manifest was rebuilt on 2026-12-13, the packs on 2026-12-10.
 - `oidong.tscn` ran out of video memory on the 8 GB RTX 5060 and crashed. **Done 2026-12-24** (`657473395`): placing one roadside set piece loaded
   all 39 kits (`krator/trailside_setpieces.gd`), about 6 GB of textures; fix 2's mipmaps (a third more) took it over the edge, and with
   `KRATOR_GLB_MIPS=0` it still loaded. A kit now loads when a piece of it is placed: over 8.2 GB before, 2.7 GB after, everything on.
+  The integration branch had fixed the same fault on its own (`7495355d09`); this branch now carries that version plus the mipmap line.
 - The Oidong yard yaks were crude figures of plain ellipsoids. **Done 2026-12-24** (`7bf3562c0`): the villages take the caravans' skinned, grazing yak
   (`XaFauna.use_rigs`); `village-yaks.jpg` in the notes folder. The other scenes that call `xa_fauna.gd` for a yak still get the built figure.
 - 35 of the 37 village house kinds get one and the same room from all three seeds, so two houses of a kind are furnished alike. The three web pages that
