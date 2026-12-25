@@ -104,7 +104,7 @@ timetable, eats from drawn stores, and stops twice a day for five minutes. The v
 
 ```
 L="python3 tools/harness.py lock --lane auto --stall 10 -- godot --headless --audio-driver Dummy --path godot"
-$L --script res://tests/sanctum_walk_test.gd -- --part=reach      # floods every floor: half a minute
+$L --script res://tests/sanctum_walk_test.gd -- --part=reach      # floods every floor, and looks straight at everything one can use from where one can stand: half a minute
 $L --script res://tests/sanctum_walk_test.gd -- --part=reach --prompts=<folder>      # and writes a batch of pictures for each zone: from every [E] prompt, where a body stands for it
 $L --script res://tests/sanctum_walk_test.gd -- --part=look --rays=0.3      # looks round from all of it: two and a half (0.05: one; a full million a zone: longer)
 $L --script res://tests/sanctum_walk_test.gd -- --part=lamps      # does a lamp shine through a wall into the next room? a minute and a half

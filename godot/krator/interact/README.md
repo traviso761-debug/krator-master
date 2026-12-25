@@ -44,6 +44,8 @@ in the sun; brighter lines alone did not. The largest thing is drawn first and t
 - **A figure that poses itself** gives `make`, a Callable that returns a posed twin.
 - **Two things of one shape** (a heap one can look at, and lay something on) are one record: the same `id`, and the kind of whichever [E] would do now. Drawn
   as two, each floods the other with its colour.
+- **[E] takes what one looks straight at.** Distance with a little for the angle does for doors and people. On a table full of small things it offers the nearest and not the one meant.
+  `offers()` in `sanctum/sn_touch.gd` puts whatever lies within 0.12 rad of the ray first, the smaller before the larger, by each part's own box; `_gaze()` in `tests/sanctum_walk_test.gd` is the check.
 - **Leaves are left out of a shape.** A leaf is a picture on a card, and what gets the outline is the card. Outline the trunk, the pot or the bed.
 
 ## A building with tables of its own
