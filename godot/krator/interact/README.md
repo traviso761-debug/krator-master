@@ -34,11 +34,43 @@ Alt outlines everything [E] works on; Ctrl only what holds things (`store`) and 
 read or look at, ivory to speak to, ice-blue for what holds things, apricot for what can be taken; a line at the foot of the screen says so. What is
 behind a wall is not drawn, what is far is faint, and while no key is held it costs nothing. Off for a picture: `--fx-off=khighlight`.
 
+**The world goes a step darker while a key is held (`dusk`, 0.45), and what is outlined stays in its own light.** That is what makes a line readable on white marble
+in the sun; brighter lines alone did not. The largest thing is drawn first and the smallest last, so a cup on a table keeps the whole of its outline.
+
 - **A thing with a node of its own** gives the node: it is followed as it moves, and hidden with it.
-- **A thing built into one large mesh** (a door leaf in a wall, one mirror of a row) needs its triangles cut out. The Sanctum's way: `sanctum/tools/outline_boxes.gd`
+- **A thing built into one large mesh** (a door leaf in a wall, one mirror of a row) needs its triangles cut out: `sanctum/tools/outline_boxes.gd`
   works out a box for each beforehand into `things.json`, and `tools/outline_sheet.py` draws every one of them on a contact sheet. **Look at the sheet before
   trusting the numbers**: most wrong outlines were a few centimetres of box, and only a picture shows it.
 - **A figure that poses itself** gives `make`, a Callable that returns a posed twin.
+- **Two things of one shape** (a heap one can look at, and lay something on) are one record: the same `id`, and the kind of whichever [E] would do now. Drawn
+  as two, each floods the other with its colour.
+- **Leaves are left out of a shape.** A leaf is a picture on a card, and what gets the outline is the card. Outline the trunk, the pot or the bed.
+
+## A building with tables of its own
+
+The Sanctum joins all of this in one script, `sanctum/sn_touch.gd`: E, Alt, Ctrl, the bag, drawers, captions, pages, what is taken and put down. **A building made
+of the Sanctum's zones and kit takes that script as it is**, with its own words, its own things and its own shapes. `tests/touch_host_test.gd` is the smallest
+such building (one room, eight lines of joining), and stays green as long as this holds.
+
+```gdscript
+extends "res://sanctum/sn_touch.gd"          # res://citadel/cd_things.gd, say
+func _init() -> void:
+	words = preload("res://citadel/cd_words.gd")
+	wares = preload("res://citadel/cd_wares.gd")
+```
+
+| Table | Must have |
+|---|---|
+| `words` | `WHO` (whose bag it is); `static of(zone) -> Array` of notes `{kind: "look" or "read", id, name, say, p, text}` or `{..., pages}`; `static hint(zone, prompt, at) -> Dictionary`, more options for a use the builders made (`{}` for none) |
+| `wares` | `PRE` (what the ids of its things begin with), `ITEMS` by id, `BROUGHT` (what one arrives with); `static register(mats)` (names, weights and models: asked once, before anything is laid out), `furnish(zone)`, `open_up(zones, wood)`, `lay(zone, item, n, at, yaw, sub, up)`. The Sanctum's chests, and its hands for laying things out, can be borrowed: `sn_goods.gd` `furnish_list`, `lay`, `open_up(zones, wood, PRE)`. `STORES` only with residents whose stores can be looked into |
+
+The host does five things: `Things.data = "res://<it>/things.json"` before its zones are finished; `Touch.furnish(zone, words, wares)` after each zone's `build` and before its
+`finish`; `touch.setup(self)` once the camera, the walker and the picker are there; `picker.add("<it>", func(c): return touch.offers(c))`; and each frame
+`touch.step(dt, ctx_now, walk_mode, hud)`, with `touch.input(ev, walk_mode)` for its events. It has `zones`, `mats`, `cam`, `walker`, `yaw`, `walk_mode`, `picker`, `ctx_now`, `sky.env`, `touch`, `toast()`,
+`sound()`, `eye_feet()` and `zone_of()` (or `_zone_at()`). `sees(eye, at, wide)`, `sim`, `folk` and `ui` are used where it has them.
+
+The shapes are found by `sanctum/tools/outline_boxes.gd -- --scene=res://<it>.tscn --dump=<folder>`, which writes the file named in `Things.data`. A use may be of any
+`kind`; one that is not in the table of colours (a seat) is outlined like whatever is used.
 
 ## What is said about a thing
 

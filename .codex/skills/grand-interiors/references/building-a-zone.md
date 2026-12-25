@@ -103,6 +103,9 @@ What has no `shapes` gets them from `things.json`: run `tools/outline_boxes.gd -
 chests and what lies about in another (`sn_goods_text.gd`): the builders know nothing of them, and a room can be furnished with words after it is finished. **What a visitor may take is put there for that**; what belongs to the residents is
 looked into and stays (`"sealed"`), or the sim's ledger no longer adds up.
 
+A new building does not write any of this again. It extends `sanctum/sn_touch.gd` by a few lines and brings its own words, things and file of shapes: `godot/krator/interact/README.md`, "A building with tables of its own";
+`godot/tests/touch_host_test.gd` is the smallest one there is.
+
 ## People
 
 Give each zone its places in the residents' plan before it is dressed: nodes, links, spots with a yaw, seats. Then:

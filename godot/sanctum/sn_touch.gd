@@ -8,6 +8,8 @@ extends Node3D
 ##   sn_goods.gd   what can be taken, where it lies, and what stands here to be opened
 ##   sn_things.gd  the shape of each, for its outline
 ## A use may say: kind (use, read, look, talk, store, take; else from its first word), id, name (what it is called while Alt is held), shapes.
+## ANOTHER BUILDING takes the whole of it with tables of its own: a script that extends this one and sets `words` and `wares` in its _init(). What its
+## host must have, and what the tables must have: krator/interact/README.md, "A building with tables of its own"; tests/touch_host_test.gd is one.
 
 const Things := preload("res://sanctum/sn_things.gd")
 const Lore := preload("res://sanctum/sn_lore.gd")
@@ -18,6 +20,7 @@ const KReading := preload("res://krator/interact/kreading.gd")
 const KBag := preload("res://krator/items/kbag.gd")
 const KInventory := preload("res://krator/items/kinventory.gd")
 const KItems := preload("res://krator/items/kitems.gd")
+const SimPlan := preload("res://sanctum/sn_sim_plan.gd")
 
 ## of two things equally near, this much sooner (metres): what one has to look for goes before what one cannot miss
 const BIAS := {"take": -0.10, "store": -0.05, "use": 0.0, "read": 0.10, "talk": 0.0, "look": 0.40}
@@ -29,6 +32,8 @@ const VIEW_M := 95.0                   # a whole wall, a mirror of the choir: as
 const LEAVE_M := 2.6                   # from an open drawer it shuts itself
 const SHAPE := ["plate", "mark", "r", "max", "only", "seek", "box", "boxes", "flat", "like", "along"]      # how tools/outline_boxes.gd finds a thing
 
+var words: GDScript = Lore             # WHO, of(zone) -> notes, hint(zone, prompt, at) -> options
+var wares: GDScript = Goods            # PRE, ITEMS, BROUGHT, STORES, register(mats), furnish(zone), open_up(zones, wood), lay(zone, item, n, at, yaw, sub, up)
 var host: Node = null
 var hl: Node3D = null
 var rd: CanvasLayer = null
@@ -49,8 +54,10 @@ var _ahead: Array = []
 
 # ------------------------------------------------------------------ before the zones are finished
 ## a zone's notes, its chests and what lies about in it, as uses
-static func furnish(z: Node3D) -> void:
-	for q: Dictionary in Lore.of(str(z.get("id"))):
+static func furnish(z: Node3D, p_words: GDScript = Lore, p_wares: GDScript = Goods) -> void:
+	_know(p_wares, z.get("mats"))
+	var zid := str(z.get("id"))
+	for q: Dictionary in (p_words.call("of", zid) as Array):
 		var o := {"kind": q["kind"], "id": q["id"], "name": q["name"], "reach": float(q.get("reach", 3.0)), "sub": str(q.get("sub", "")), "note": q}
 		for s: String in ["wide", "until", "view", "toward"] + SHAPE:
 			if q.has(s):
@@ -62,22 +69,30 @@ static func furnish(z: Node3D) -> void:
 			((z.get("host") as Node).get("touch") as Node).call("tell", q)
 			return true, o)
 	for u: Dictionary in (z.get("uses") as Array):      # (and what the builders' own are called, and where their shapes are looked for)
-		var h: Dictionary = {} if u.has("note") else Lore.hint(str(z.get("id")), str(u["prompt"]), u["p"])
+		var h: Dictionary = {} if u.has("note") else p_words.call("hint", zid, str(u["prompt"]), u["p"])
 		for s: String in h:
 			if s != "near" and not u.has(s):
-				u[s] = Lore.v3(h[s]) if s in ["seek", "along", "mark"] else h[s]
+				u[s] = Vector3(h[s][0], h[s][1], h[s][2]) if s in ["seek", "along", "mark"] else h[s]
 		if h.has("round"):      # ([how far to every side, from how far under its own place, to how far over it])
 			var p: Vector3 = u["p"]
 			var a: Array = h["round"]
 			u["box"] = [p.x - a[0], p.y - a[1], p.z - a[0], p.x + a[0], p.y + a[2], p.z + a[0]]
-	Goods.furnish(z)
+	p_wares.call("furnish", z)
+
+
+## a building's things are known by name and by shape before the first of them is laid out
+static var _known: Array = []
+static func _know(p_wares: GDScript, mats: Object) -> void:
+	if not _known.has(p_wares):
+		_known.append(p_wares)
+		p_wares.call("register", mats)
 
 
 func setup(p_host: Node) -> void:
 	host = p_host
 	name = "Touch"
 	KInput.ensure()
-	Goods.register(host.get("mats"))
+	_know(wares, host.get("mats"))
 	rd = KReading.new()
 	add_child(rd)
 	rd.connect("opened", func(_t: String) -> void:
@@ -85,25 +100,25 @@ func setup(p_host: Node) -> void:
 			_sound("paper"))
 	var sim: Node = host.get("sim")
 	inv = sim.call("get_player_inv") if sim != null else KInventory.new(15.0)
-	for id: String in Goods.BROUGHT:
+	for id: String in (wares.get("BROUGHT") as Array):
 		if int(inv.call("count", id)) == 0:
 			inv.call("add", id, 1)
 	bag = KBag.new()
 	add_child(bag)
-	bag.call("setup", inv, Lore.WHO)
+	bag.call("setup", inv, words.get("WHO"))
 	bag.set("put", put_down)
 	bag.set("on_use", look_at_own)
 	bag.connect("said", func(why: String) -> void: host.call("toast", why, "", 3.0))
 	bag.connect("store_closed", func(_st: Dictionary) -> void: _shut())
 	wood = KratorFurnitureCompartments.new()
 	add_child(wood)
-	Goods.open_up(host.get("zones"), wood)
+	wares.call("open_up", host.get("zones"), wood)
 	_stores()
 	hl = KHighlight.new()
 	add_child(hl)
 	hl.call("family", "robe", load("res://sanctum/shaders/sn_hl_fill.gdshader"), load("res://sanctum/shaders/sn_hl_line.gdshader"))
 	hl.set("gain", func() -> float: return 1.0 / maxf(float(((host.get("sky") as Node).get("env") as Environment).tonemap_exposure), 0.01))
-	hl.set("sees", func(eye: Vector3, at: Vector3) -> bool: return bool(host.call("sees", eye, at, 1.4)))
+	hl.set("sees", func(eye: Vector3, at: Vector3) -> bool: return _sees(eye, at, 1.4))
 	hl.call("add", "things", _things)
 	hl.call("add", "people", _people)
 	var ui: Node = host.get("ui")
@@ -121,14 +136,15 @@ const PIECES := {"generic_sack": ["sacks", "Look into the sacks", 0.45], "contai
 	"eternian_mulberry_paper_ream_bale": ["bales", "Look at the bales", 0.3]}
 func _stores() -> void:
 	var sim: Node = host.get("sim")
-	if sim == null:
+	var says: Variant = wares.get("STORES")
+	if sim == null or not says is Dictionary or not sim.get("places") is Dictionary:
 		return
 	var places: Dictionary = sim.get("places")
-	for pid: String in Goods.Text.STORES:
+	for pid: String in (says as Dictionary):
 		for e: Dictionary in ((places.get(pid, {}) as Dictionary).get("containers", []) as Array):
 			if not bool(e.get("drawn", false)) or not PIECES.has(e["prop"]):
 				continue
-			var stands: Array = Goods.SimPlan.stand_of(e)
+			var stands: Array = SimPlan.stand_of(e)
 			var mid := Vector3.ZERO
 			for t: Transform3D in stands:
 				mid += t.origin / stands.size()
@@ -140,7 +156,7 @@ func _stores() -> void:
 			if z == null:
 				continue
 			z.call("use", z.transform.affine_inverse() * (mid + Vector3(0, q[2], 0)), str(q[1]), open_store.bind(z, "%s.%s" % [pid, q[0]]), {"kind": "store", "id": "%s.%s" % [pid, q[0]], "sealed": true, "place": pid,
-				"name": _first(str(places[pid]["name"])), "sub": _first(str(places[pid]["name"])), "says": Goods.Text.STORES[pid], "reach": 1.9 + far, "wide": 0.9 + far, "piece": e["prop"], "stands": stands,
+				"name": _first(str(places[pid]["name"])), "sub": _first(str(places[pid]["name"])), "says": says[pid], "reach": 1.9 + far, "wide": 0.9 + far, "piece": e["prop"], "stands": stands,
 				"until": func() -> bool: return _filled(pid, e["prop"], stands.size()) == 0})
 
 
@@ -294,7 +310,7 @@ func offers(c: Dictionary) -> Array:
 			var off := _off(eye, c["ray_dir"], box_of(z, u))
 			if u.has("toward"):      # (a prospect: one stands where it is seen from, and looks there)
 				f.y = cos(off)
-			if f.x > float(u["reach"]) or (f.y < 0.1 and f.x > 1.2) or _gone(u) or not bool(host.call("sees", eye, p, u.get("wide", 1.0))):
+			if f.x > float(u["reach"]) or (f.y < 0.1 and f.x > 1.2) or _gone(u) or not _sees(eye, p, float(u.get("wide", 1.0))):
 				continue
 			if u.has("toward") and off > PROSPECT:
 				continue
@@ -308,6 +324,11 @@ func offers(c: Dictionary) -> Array:
 				host.call("_speak", who)
 				return true, {"hl": "folk/" + str(who["id"])}))
 	return out
+
+
+## (a host that has no such question to ask of its walls sees everything within reach)
+func _sees(eye: Vector3, at: Vector3, wide: float) -> bool:
+	return not host.has_method("sees") or bool(host.call("sees", eye, at, wide))
 
 
 ## by how much one looks past it, radians
@@ -426,7 +447,7 @@ func tell(q: Dictionary) -> void:
 
 ## a double click on what one carries: a letter is read, anything else is looked at
 func look_at_own(id: String) -> bool:
-	var q: Dictionary = Goods.ITEMS.get(id, {})
+	var q: Dictionary = (wares.get("ITEMS") as Dictionary).get(id, {})
 	if q.has("read"):
 		rd.call("read", (q["read"] as Dictionary).merged({"x": 0.32}))
 	elif q.has("say"):
@@ -440,19 +461,19 @@ func look_at_own(id: String) -> bool:
 # ------------------------------------------------------------------ taken, put down, opened
 ## what somebody's act puts into one's hand (a check for a cloak, a bun): false when there is no room for it
 func receive(item: String, n := 1) -> bool:
-	return int(inv.call("add", Goods.PRE + item, n)) == 0
+	return int(inv.call("add", str(wares.get("PRE")) + item, n)) == 0
 
 
 func has(item: String) -> bool:
-	return inv != null and int(inv.call("count", Goods.PRE + item)) > 0
+	return inv != null and int(inv.call("count", str(wares.get("PRE")) + item)) > 0
 
 
 ## out of the bag onto a place in a zone (its own axes; `up`: what it lies on is not level), where it can be taken back
 func leave(item: String, z: Node3D, at: Vector3, yaw: float, sub: String, up := Vector3.UP) -> bool:
 	if not has(item):
 		return false
-	inv.call("remove", Goods.PRE + item, 1)
-	Goods.lay(z, Goods.PRE + item, 1, at, yaw, sub, up)
+	inv.call("remove", str(wares.get("PRE")) + item, 1)
+	wares.call("lay", z, str(wares.get("PRE")) + item, 1, at, yaw, sub, up)
 	return true
 
 
@@ -470,7 +491,7 @@ func take(z: Node3D, u: Dictionary) -> bool:
 	_boxes.erase(hl_id(z, u))
 	for n: Node3D in (u["shapes"] as Array):
 		n.queue_free()
-	host.call("toast", KItems.label(u["item"]).capitalize() if int(u["n"]) == 1 else "%s, %d" % [KItems.label(u["item"]).capitalize(), int(u["n"])], str((Goods.ITEMS.get(u["item"], {}) as Dictionary).get("say", "")), 6.0)
+	host.call("toast", KItems.label(u["item"]).capitalize() if int(u["n"]) == 1 else "%s, %d" % [KItems.label(u["item"]).capitalize(), int(u["n"])], str(((wares.get("ITEMS") as Dictionary).get(u["item"], {}) as Dictionary).get("say", "")), 6.0)
 	return true
 
 
@@ -495,11 +516,11 @@ func put_down(id: String, n: int) -> bool:
 			if hit.is_empty() or (hit["normal"] as Vector3).y < 0.9:
 				continue
 			var at: Vector3 = hit["position"]
-			var zid: String = host.call("zone_of", at + Vector3(0, 0.8, 0))
+			var zid: String = host.call("zone_of" if host.has_method("zone_of") else "_zone_at", at + Vector3(0, 0.8, 0))
 			if not (host.get("zones") as Dictionary).has(zid) or _crowded(at):
 				continue
 			var z: Node3D = (host.get("zones") as Dictionary)[zid]
-			Goods.lay(z, id, n, z.transform.affine_inverse() * at, yaw - z.transform.basis.get_euler().y)
+			wares.call("lay", z, id, n, z.transform.affine_inverse() * at, yaw - z.transform.basis.get_euler().y)
 			_sound("take", at, 0.5)
 			return true
 	return false

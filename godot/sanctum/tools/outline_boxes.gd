@@ -7,11 +7,13 @@ extends SceneTree
 ## "along"), "plate": [x0, y, z0, x1, z1], a place on a floor, "view": a prospect; with none of the others it has no outline, and its
 ## diamond stands at the "mark". Run it after a room has been rebuilt; --part=things in tests/sanctum_walk_test.gd says when that is due.
 ##   python3 tools/harness.py lock --lane auto --stall 5 -- godot --headless --path godot --script res://sanctum/tools/outline_boxes.gd -- --no-gi [--of=gate,roof] [--dump=<dir>]
+## Another building of the same zones and kit: --scene=res://<it>.tscn; its host sets Things.data, the file that is written.
 const Things := preload("res://sanctum/sn_things.gd")
 var host: Node = null
 var n := 0
 var only: PackedStringArray = []
 var dump := ""
+var scene := "res://sanctum.tscn"
 
 
 func _initialize() -> void:
@@ -20,8 +22,10 @@ func _initialize() -> void:
 			only = a.get_slice("=", 1).split(",")
 		elif a.begins_with("--dump="):
 			dump = a.get_slice("=", 1)
+		elif a.begins_with("--scene="):
+			scene = a.get_slice("=", 1)
 	Things.keep = true
-	host = (load("res://sanctum.tscn") as PackedScene).instantiate()
+	host = (load(scene) as PackedScene).instantiate()
 	root.add_child(host)
 
 
@@ -30,8 +34,8 @@ func _process(_dt: float) -> bool:
 	if n < 4:
 		return false
 	var all := {}
-	if FileAccess.file_exists(Things.DATA):
-		all = JSON.parse_string(FileAccess.get_file_as_string(Things.DATA))
+	if FileAccess.file_exists(Things.data):
+		all = JSON.parse_string(FileAccess.get_file_as_string(Things.data))
 	var zones: Dictionary = host.get("zones")
 	for id: String in zones:
 		if not only.is_empty() and not id in only:
@@ -40,7 +44,7 @@ func _process(_dt: float) -> bool:
 		var got := _zone(zones[id])
 		all[id] = got
 		print("== %s: %d things in %d ms" % [id, got.size(), Time.get_ticks_msec() - t0])
-	var f := FileAccess.open(Things.DATA, FileAccess.WRITE)
+	var f := FileAccess.open(Things.data, FileAccess.WRITE)
 	var ks := all.keys()
 	ks.erase("-")
 	ks.sort()

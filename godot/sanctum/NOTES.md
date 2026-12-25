@@ -236,6 +236,9 @@ is worth reading or looking at, "from the POV of a high ranking member of the st
 - **A room is one mesh, and a door in it has no shape of its own.** 220 of the things exist only as triangles in their room's mesh. A tool finds a box round each beforehand (it grows from the thing's own place over
   what touches it), and the outline is cut out of the room inside that box, joined up and drawn a second time over the world. The first run was right by its own numbers. On a contact sheet, every thing
   alone on grey, counters, desks and doors had been caught in part, and one row of books not at all. **No number had said so**; most were cured by a few centimetres of box or by one hint.
+- **Darken the world, not brighten the line.** The first picture with Alt held was taken in the Gold House at its sunniest, and the outlines could hardly be seen. Stronger colours helped little.
+  Now everything goes a step darker while the key is held, except the things themselves. It reads in the sun and in the cellar, and the room looks better for it.
+- **Big things want an outline most.** The gold face, the cloth at the gate and the mirrors of the choir had only had a mark in the air, because they are looked at from far off and the tool had looked near by.
 - **What holds a thing and what one sees in it are two questions.** All twenty-three drawers opened, gave and took what they should, and in fourteen of them things lay that nobody could see: the picture-maker had been asked
   for a model before the list of things was made, and remembered "none". The test asks both now, and looks for the mesh.
 - **Nothing may lie where somebody only thought it would.** A place for a loose thing was looked for on the drawn triangles (is it flat, is it level, is it free, can an arm get there), and a test drops a line from each of its corners.

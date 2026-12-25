@@ -10,12 +10,12 @@ extends RefCounted
 ##   Things.id_of(use)             what a use goes by in things.json
 
 const Highlight := preload("res://krator/interact/khighlight.gd")
-const DATA := "res://sanctum/things.json"
 const SKIN := 0.006                    # metres a box is taken wider than it is written
 const WHOLE := 32.0                    # metres: a part wider than this is a piece of the building, and no thing
 ## what a prompt's first word says of the thing (a use may say otherwise: "kind")
 const VERBS := {"Look": "look", "Lean": "look", "Watch": "look", "Listen": "look", "Read": "read", "Speak": "talk", "Address": "talk", "Open": "store", "Take": "use"}
 
+static var data := "res://sanctum/things.json"      # (another building sets its own before its zones are finished)
 static var keep := false               # (tools/outline_boxes.gd: the raw triangles stay with their zone)
 static var _all := {}
 static var _canon := {}               # zone -> {id: the first id of the same shape}
@@ -23,7 +23,7 @@ static var _canon := {}               # zone -> {id: the first id of the same sh
 
 static func boxes(zone: String) -> Dictionary:
 	if _all.is_empty():
-		var d: Variant = JSON.parse_string(FileAccess.get_file_as_string(DATA)) if FileAccess.file_exists(DATA) else null
+		var d: Variant = JSON.parse_string(FileAccess.get_file_as_string(data)) if FileAccess.file_exists(data) else null
 		_all = d if d is Dictionary else {"-": {}}
 	return _all.get(zone, {})
 

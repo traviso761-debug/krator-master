@@ -25,6 +25,7 @@ const KEYS := ["wood", "woods", "blk.h", "obs", "brass", "brz", "gilt", "iron", 
 const HOLDS := Text.HOLDS
 const LIES := Text.LIES
 const BROUGHT := Text.BROUGHT
+const STORES := Text.STORES
 static var ITEMS := Text.items()
 
 static var _mats: Object = null
@@ -683,7 +684,7 @@ static func lay(z: Node3D, item: String, n: int, at: Vector3, yaw: float, sub :=
 
 
 ## (once every zone is finished) every drawer, lid and door under the yard's hand, and filled
-static func open_up(zones: Dictionary, wood: Node) -> void:
+static func open_up(zones: Dictionary, wood: Node, pre := PRE) -> void:
 	for id: String in zones:
 		var by := {}
 		for u: Dictionary in ((zones[id] as Node3D).get("uses") as Array):
@@ -699,7 +700,7 @@ static func open_up(zones: Dictionary, wood: Node) -> void:
 						inv.body.resize(int(u["places"]))
 						inv.body.fill(null)
 						for q: Variant in (u["with"] as Array):
-							inv.call("add", PRE + str(q[0] if q is Array else q), int(q[1]) if q is Array else 1)
+							inv.call("add", pre + str(q[0] if q is Array else q), int(q[1]) if q is Array else 1)
 						u["inv"] = inv
 						inv.connect("changed", show_in.bind(u, zones[id]))
 						show_in(u, zones[id])

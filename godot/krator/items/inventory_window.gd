@@ -147,6 +147,7 @@ func refresh() -> void:
 		_note.text = "Drag to move  ·  double click to hand it across" if across else "Drag to move  ·  drag it off the page to put it down"
 	if note != "":
 		_note.text = note
+	_note.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART if note != "" else TextServer.AUTOWRAP_OFF      # (a line of the owner's own may be long: the window stays as wide as its places)
 	_load_lbl.visible = weighs
 	_load_bar.visible = weighs
 	var load: float = inv.call("load_kg")
