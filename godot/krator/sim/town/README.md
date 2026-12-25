@@ -22,6 +22,7 @@ no `class_name`.
 | `ktown_unrest.gd` | a people's unrest at midnight from its happiness pool by key: stages (grumble, demand, strike, treason), demands for goods or a new ruler answered by the host, strikes, the moods that follow | Loj Twenny `40-lt-sim.js` unrest |
 | `ktown_meetings.gd` | meetings on a calendar (the weekly loj meeting, the yearly Big Meeting): called ahead, sitting, hands counted, a cheer; `summon` a meeting out of the calendar (a steward's), `held_at` its record | Loj Twenny `40-lt-sim.js` meetings |
 | `ktown_crisis.gd` | crises (blight, flood, fever): a kind of works' output cut for some days, the mood it costs | Loj Twenny PLAN.md 1.2, the blight |
+| `ktown_footing.gd` | what is underfoot, from what the town was built of (its ground's triangles, streets, masonry, kit pieces): the floor somebody stands on, whether a point is a good place to stand, the nearest that is, a walker's feet from frame to frame | none |
 
 ## Skywatch (`godot/skywatch/sw_sim_layer.gd`)
 
@@ -42,6 +43,21 @@ The first host of the four people rules: `needs` (KTownNeeds, meals configured t
 station on the next train), `meetings` (KTownMeetings: everyone but the children to the loj hall, on its benches by
 KSeats), `crisis` (KTownCrisis: `start_crisis(kind, days)`, `start_blight(days)`). Test:
 `tests/loj_twenny_sim_audit_test.gd`, `tests/sim/ktown_people_test.gd`.
+
+## Battered Port and Erewhon: what people stand on (`ktown_footing.gd`)
+
+A sim walks its people on the plan, and the height of the ground is not where their feet go: decks, plinths and streets
+lie over it, and past a shore it is the bed. A town takes this in three steps:
+
+- It is built with `laid_down = []` (`esper/es_town.gd` keeps its streets there; a town that lays more to walk on adds it
+  with `_keep` or `_keep_model`, as `battered_port/bp_town.gd` does), and so is its ground, which keeps its streams there.
+- Its sim makes `KTownFooting.new(town, ground)` once the town stands, and each frame writes
+  `footing.feet(e, pos, yaw, moving, near)` as the y of a body's `world_pos`, with `exact_y` true. `near` is the height the
+  sim has for somebody on a stair or in a cave, else NAN.
+- Its standing places are tried with `footing.stands`, and moved with `footing.stand` where they fall in water or a wall.
+  So are its doors: people set out from them, and are seen there as the town opens.
+
+Test: `godot --headless --path godot --script res://tests/character/town_footing_test.gd -- battered_port` (or erewhon).
 
 ## For Xanadu, and the rest of the JS sim
 

@@ -16,6 +16,7 @@
 | `ktown_unrest.gd` | `new(cfg, ruler Callable(demand) -> bool)`; `midnight(day, pool {key: mean happiness}, short {good: kg}, ask Callable(goods) -> sent)` returns events: `stage`, `demand`, `answer`, `mood` {keys, n, days, why}, `strike` {key, days, share}, `treason`; `report()` |
 | `ktown_meetings.gd` | `new(list [{id, name, day, every, hour, hours, cheer, days}], call_min)`; `call_due(minute)` (once, call_min ahead), `sitting(minute)`, `hands(minute, n)`, `report()` |
 | `ktown_crisis.gd` | `new(kinds)` (blight, flood, fever by default); `start(kind, minute, days, opt)`, `factor(work_kind, minute)` (multiply production), `active`, `ended`, `report`. The host applies `mood` with `add_mod` |
+| `ktown_footing.gd` | `new(town, ground)` once both are built, each with `laid_down = []`; `feet(e, pos, yaw, moving, near)` each frame as the y of `world_pos`, with `exact_y` true; `stands(q, near)` and `stand(q, near, reach, apart)` for the places' spots and doors; `floor_at(q, near)`. `near`: the height the sim has (a stair, a cave), else NAN (Battered Port, Erewhon) |
 
 Money and trade, `godot/krator/items/`:
 

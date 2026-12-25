@@ -148,3 +148,23 @@ Each of these hid behind unbounded stores and showed as hunger or empty shops on
 - **A test that returns early from `_process` loops**: an error before `quit()` ends `_process` and the next frame runs it
   again, forever (loj_twenny_unrest_test, 50 minutes of errors). Guard with a frame counter so the body runs once. Config
   dicts from a `const` are read-only: `duplicate(true)` before editing one in a test.
+
+## 10. What people stand on (Battered Port, Erewhon; 2026-12-25)
+- **`height_at` is the bare ground**, and decks, plinths and streets lie over it; past a shore it is the bed. Seated by it, 3771 of
+  the 6784 standing places of a day in Battered Port and 720 of 1869 in Erewhon were off by more than a hand's width, up to the
+  chest and the waist. Take the height from `krator/sim/town/ktown_footing.gd` and set `exact_y`: within 48 m the crowd puts its own
+  height under anybody without it. The check is `tests/character/town_footing_test.gd -- <town>`.
+- **First ask whether the height is wrong or the place.** Erewhon's waterside places had their spots and their doors 2 m past the
+  front of their lots, in the lake, where no height is right. `footing.stands(q)` tells. The nearest good place to a point in the
+  water may be a moored boat: put a landing's people in a row on its deck.
+- **Look at the town as it opens, too.** `--shot-batch` holds the clock there, and in Erewhon everybody then stands at a door. The
+  first check looked only at people who had arrived somewhere: it passed, and the pictures still showed people in the lake.
+- **A place that cannot be used must not use up the search.** With bad spots counted as tries, the 443 people at a market ran past
+  its end and took its first spot together: count the pairs on one spot before and after (C11).
+- **Headless, a MultiMesh keeps no instances.** Read the kit pieces from `town.city.protos["<kit>:<key>#<v>"].surfaces[i].arrays`,
+  one for each lot of `_plan_lots()`. The mesh of a MeshInstance3D can be read back.
+- **A face over the head is not always a wall's.** Eaves and awnings are one sheet, and some pieces have no back. Whether a point is
+  in the stone is the winding number of the piece's triangles (the test), or the count of faces along a few level lines
+  (`Solid.holds`).
+- **A lake lies under every deck, a basin's water does not**: the kit's quays and villas carry basins of their own, metres over the
+  sea.

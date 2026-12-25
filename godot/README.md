@@ -113,6 +113,7 @@ xvfb-run -a godot --path godot --rendering-method gl_compatibility --rendering-d
 godot --headless --path godot --script res://tests/character/kchar_test.gd   # core/charactermodels: records and morphs against the JS golden, a MakeHuman figure from the pieces
 godot --headless --path godot --script res://tests/character/crowd_activity_test.gd   # the crowd (krator/sim_crowd.gd): the activity a waypoint, or the sim that drives them, names is played, its props in hand
 godot --headless --path godot --script res://tests/character/town_doings_test.gd -- esper   # what a town's own sim has its people do where they stand, and hold, over a day (or battered_port, loj_twenny, erewhon, kautoa)
+godot --headless --path godot --script res://tests/character/town_footing_test.gd -- battered_port   # whether everybody who stands out of doors over a day stands on what is drawn there; whoever is off by a hand's width is named (or erewhon)
 godot --headless --path godot --script res://tests/kits/kkit_test.gd         # core/kits: KratorKits unlocks, ward zoning & construct_order against JS golden
 godot --headless --path godot --script res://tests/kits/multikit_glb_test.gd # KratorMultikitCity: per-kit .glb MultiMeshInstance3D + progressive construction
 godot --path godot --script res://tests/perf/perf_capture.gd -- --cases=world-sedesert,world-iziz   # the perf table (PERF.md, perf-<case>.json): run it on the real GPU, below
