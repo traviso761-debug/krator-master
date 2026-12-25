@@ -92,8 +92,9 @@ func _audit(region: RefCounted, bs: Node) -> void:
 	ok("  negative: a tile 48 km past the box is not baked", not have.has(far_t))
 
 	# 2. the seams, with Greater Xanadu's own tiles and between two new ones (each baked alone, met at their mean, their notches
-	# relaxed: bake_se_expansion.py _relax_seams): a step across no more than the steps beside it plus 1 m and a quarter of the
-	# ground's own step (steep ground curves: 9 m beside 7 m ones on a 57 % slope, 15 beside 13.5 on a 90 % one). That both tiles
+	# relaxed: bake_se_expansion.py _relax_seams): the ground bends across one no more than it bends within 72 m on either side,
+	# plus 1 m and a quarter of that. The bend, not the step: a gully that runs along a seam (Ricochet's worn faces) has a step
+	# across it and level ground beside, and a steep slope steps everywhere; so read, smaller faults are caught too. That both tiles
 	# hold the same heights on the edge they share is bake_natural_land.py --check's to prove
 	var se_set := {}
 	for t_v: Variant in (se["tiles"] as Array):
@@ -102,7 +103,7 @@ func _audit(region: RefCounted, bs: Node) -> void:
 	var worst_at := {"gx": "", "new": ""}
 	var n_seam := {"gx": 0, "new": 0}
 	var neg_gap := 0.0
-	var neg_caught := 0
+	var least: Array[float] = []          # how far one side must stand off, up or down, to be caught there
 	for t: Vector2i in se_set.keys():
 		for nb: Vector2i in [Vector2i(-1, 0), Vector2i(1, 0), Vector2i(0, -1), Vector2i(0, 1)]:
 			var o := t + nb
@@ -120,25 +121,29 @@ func _audit(region: RefCounted, bs: Node) -> void:
 				else:
 					sx = float(t.x) * tsz + u
 					sz = float(t.y + maxi(nb.y, 0)) * tsz
-				var a := _h_sphere(region, sx - d.x * 8.0, sz - d.y * 8.0)
-				var b := _h_sphere(region, sx + d.x * 8.0, sz + d.y * 8.0)
-				var a2 := _h_sphere(region, sx - d.x * 24.0, sz - d.y * 24.0)
-				var b2 := _h_sphere(region, sx + d.x * 24.0, sz + d.y * 24.0)
-				var beside := maxf(absf(a - a2), absf(b2 - b))
-				var step := absf(b - a) - beside - 1.0 - 0.25 * beside
+				var st: Array[float] = []            # from 72 m this side to 72 m beyond: nine steps of 16 m, the fifth across the seam
+				for i: int in 9:
+					var s0 := float(i) * 16.0 - 72.0
+					st.append(_h_sphere(region, sx + d.x * (s0 + 16.0), sz + d.y * (s0 + 16.0)) - _h_sphere(region, sx + d.x * s0, sz + d.y * s0))
+				var beside := 0.0
+				for i: int in [1, 2, 6, 7]:
+					beside = maxf(beside, absf(st[i] - 0.5 * (st[i - 1] + st[i + 1])))
+				var bend := st[4] - 0.5 * (st[3] + st[5])
+				var bar := 1.25 * beside + 1.0
 				n_seam[kind] += 1
-				neg_caught += int(step + 6.0 > 0.0)
-				if step > float(worst[kind]):
-					worst[kind] = step
-					worst_at[kind] = "%s|%s at %.0f,%.0f: %.1f vs %.1f, beside %.1f" % [str(t), str(o), sx, sz, a, b, beside]
+				least.append(absf(bend) + bar)
+				if absf(bend) - bar > float(worst[kind]):
+					worst[kind] = absf(bend) - bar
+					worst_at[kind] = "%s|%s at %.0f,%.0f: a bend of %.1f m, beside %.1f" % [str(t), str(o), sx, sz, bend, beside]
 				neg_gap = maxf(neg_gap, absf(_h_sphere(region, sx + d.x * 1000.0, sz + d.y * 1000.0) - _h_sphere(region, sx - d.x * 1000.0, sz - d.y * 1000.0)))
 	ok("the ground is one ground across the seams with Greater Xanadu's tiles", int(n_seam["gx"]) > 0 and float(worst["gx"]) <= 0.0,
 		"%d samples, worst excess %.2f m (%s)" % [n_seam["gx"], worst["gx"], worst_at["gx"]])
 	ok("the ground is one ground across the seams between the expansion's own tiles", int(n_seam["new"]) > 0 and float(worst["new"]) <= 0.0,
 		"%d samples, worst excess %.2f m (%s)" % [n_seam["new"], worst["new"], worst_at["new"]])
 	ok("  negative: points 2 km apart across the seams do differ", neg_gap > 5.0, "%.0f m" % neg_gap)
-	var n_all := int(n_seam["gx"]) + int(n_seam["new"])
-	ok("  negative: with one side of every seam 6 m further off, 19 of 20 are caught", neg_caught >= int(0.95 * n_all), "%d of %d" % [neg_caught, n_all])
+	least.sort()
+	ok("  negative: with one side of every seam 4 m higher or lower, 19 of 20 are caught", least[int(0.95 * least.size())] < 4.0,
+		"%d of %d; 19 of 20 from %.1f m on" % [least.bsearch(4.0), least.size(), least[int(0.95 * least.size())]])
 
 	# 3. the Bowl is a basin under its walls
 	var pins: Dictionary = se.get("pins", {})

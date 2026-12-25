@@ -8,6 +8,8 @@ extends SceneTree
 const BiomeSoils := preload("res://krator/biome_soils.gd")
 const ASKED: Array[String] = ["xanadu", "oidong", "opal", "twins", "catch", "bowl", "stalker_range", "se_outer_wall", "high_rift", "rift",
 	"rift_rim_n", "rift_rim_s", "rift_rim_w", "labyrinth", "firebliss", "copper_glacier", "gods_hearth"]
+const SE_MAP := "res://data/se-basins/terrain_control"         # the south-east basins' own land, on the same rules
+const SE_ASKED: Array[String] = ["loom_chasms", "siphon_pits", "slabfields", "ricochet_peaks", "maar_floor"]
 const M := 0xFFFFFFFF
 
 var fails := 0
@@ -20,6 +22,24 @@ func ok(what: String, good: bool, note := "") -> void:
 	else:
 		fails += 1
 	print("PASS  " if good else "FAIL  ", what, "  (%s)" % note if note != "" else "")
+
+
+## a map's biomes: whether they are the rules' in the rules' order, with every one of `asked` among them
+func in_order_of(rules: Dictionary, ids: Array, asked: Array[String]) -> bool:
+	var here: Array = (rules["biomes"] as Dictionary).keys().filter(func(b: String) -> bool: return ids.has(b))
+	return ids == here and asked.all(func(b: String) -> bool: return ids.has(b))
+
+
+## the border rows of a map's table: [how many do not name their own two biomes, how many do when read the other way round]
+func border_rows(img: Image, map: Dictionary) -> Vector2i:
+	var ids: Array = map["biomes"]
+	var out := Vector2i.ZERO
+	for i in (map["pairs"] as Array).size():
+		var p: Array = map["pairs"][i]
+		var c := img.get_pixel(0, ids.size() + i)
+		out.x += int(ids[int(c.r)] != p[0] or ids[int(c.g)] != p[1])
+		out.y += int(ids[int(c.r)] == p[1])
+	return out
 
 
 ## what is wrong with a set of rules, in words
@@ -160,16 +180,20 @@ func _initialize() -> void:
 	var img := BiomeSoils.table(rules, map, pack)
 	var ids: Array = map["biomes"]
 	ok("the table has a row a biome and a row a border", img.get_height() == ids.size() + (map["pairs"] as Array).size() and img.get_width() == BiomeSoils.COLS)
-	ok("the map's biomes are the rules', in their order", ids == (rules["biomes"] as Dictionary).keys())
-	var wrong := 0
-	var turned := 0
-	for i in (map["pairs"] as Array).size():
-		var p: Array = map["pairs"][i]
-		var c := img.get_pixel(0, ids.size() + i)
-		wrong += int(ids[int(c.r)] != p[0] or ids[int(c.g)] != p[1])
-		turned += int(ids[int(c.r)] == p[1])
-	ok("every border's row names its own two biomes", wrong == 0)
-	ok("  negative: read the other way round none does", turned == 0)
+	ok("the map's biomes are the rules', in their order, and every one asked for is on it", in_order_of(rules, ids, ASKED), "%d of the rules' %d" % [ids.size(), (rules["biomes"] as Dictionary).size()])
+	var named := border_rows(img, map)
+	ok("every border's row names its own two biomes", named.x == 0)
+	ok("  negative: read the other way round none does", named.y == 0)
+
+	# the south-east basins' map, on the same rules
+	var se := BiomeSoils.read(SE_MAP + ".json")
+	var se_ids: Array = se.get("biomes", [])
+	ok("the basins' map has their four regions and the pits' floors, in the rules' order", in_order_of(rules, se_ids, SE_ASKED), "%d biomes, %d borders" % [se_ids.size(), (se.get("pairs", []) as Array).size()])
+	ok("  negative: Greater Xanadu's is not one of theirs", not in_order_of(rules, ids, SE_ASKED))
+	var se_img := BiomeSoils.table(rules, se, pack)
+	var se_named := border_rows(se_img, se)
+	ok("its table has a row a biome and a row a border, each border's its own two", se_img.get_height() == se_ids.size() + (se["pairs"] as Array).size() and se_named == Vector2i.ZERO)
+	ok("both maps are baked from one set of rules", str(se["rules_md5"]) == str(map["rules_md5"]), str(se["rules_md5"]).left(12))
 	var i_catch := ids.find("catch")
 	var fl := img.get_pixel(0, i_catch)
 	ok("the Catch's floor is the soil the rules name", (pack["soils"][int(fl.r)] as Dictionary)["id"] == rules["biomes"]["catch"]["floor"]["soil"], (pack["soils"][int(fl.r)] as Dictionary)["id"])

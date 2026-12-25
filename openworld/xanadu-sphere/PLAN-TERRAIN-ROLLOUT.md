@@ -23,6 +23,7 @@ seams and the far woods (T4b's second table; `--no-opal-far` and `--no-woods-tur
 | T5 | Shape near the eye: the ground, then the cliffs (their light and colour are done) | the ground: done 2026-12-24, with `--soils` (section 5). The cliffs: after T3; the biggest gain left |
 | T6 | Wear: trails, banks, runoff | after T3 |
 | T7 | The station scenes (the testbed) read the same table | last |
+| T8 | The south-east tectonic basin, the same way | done 2026-12-25, its soils with `--soils`. **Each machine runs its land step once** (section 5) |
 
 ## 1. What was wrong
 
@@ -338,20 +339,39 @@ which way the ground drains, too: on a steep cone the soils lie in blots today, 
 **T7. The stations.** The testbed's scenes keep their own ground shader today. Reading the same rows would make a station and the open
 world around it match.
 
+**T8. The south-east tectonic basin: done 2026-12-25.** The owner: "let's give its terrain an upgrade as well". Its own scene
+(`godot/se_basins_open.tscn`: Loom Chasms, Siphon Pits, Slabfields, Ricochet Peaks) stands on its own 30 tiles beside Greater Xanadu, and has now what
+this plan gave the first land. `openworld/se-basins/PLAN.md` item 17 says what is the basin's own; what the tools learned for it:
+
+- **One tool, two lands.** `bake_natural_land.py --land=se-basins` does there what T4b does here, with the same promises (what stands keeps its ground to
+  the byte, every river still falls, no seam torn, `--undo`), and `bake_se_drawn.py` runs it again after itself. It takes about 4 minutes, the worn range
+  among them.
+- **A worn range** (`worn_range.py`; new, and only Ricochet Peaks asks for it). The scale model's range is a hundred domes; no smoothing makes peaks of
+  those. So the tool wears it: from the bake's own relief as a rough upland, rain is let run off strewn points (no grid to follow), streams cut back in
+  proportion to what they carry until the crests between them are sharp, the slopes stand at the rock's own angle, and craters, station ground, lakes
+  and the region's border stay. Every ridge branches because the valleys do. `--no-range` leaves the domes. All of it lies on Greater Xanadu's tiles
+  too. There its ground is taken from the basin's, cell for cell but round what stands and flows (`TAKEN`), so from either side one sees the same
+  peaks: **make the basin's land first**. Without it the domes stay in Greater Xanadu and the tool says so.
+- **Five rows and their borders** in `terrain_rules.json`, the basin's climates read off its own bake. A landform can be a biome: the maars' floors are
+  found by their discs (`"discs": "pits"`), for the warm wet air that pools in them.
+- **A map for each land** (`bake_terrain_control.py --land=`): both carry the table's hash, so `--check` tells when one is behind.
+- **A border's pattern goes by its two names.** The rockfall tongues' seed was the border's place in the table, so the basin's new rows shuffled three
+  borders in the west, and the two lands' maps would have drawn one border two ways. It is the names' own now: no row moves another.
+
 ## 6. The checks
 
 - `bake_high_rift_expansion.py --check` (26 checks, each with its negative): no seam steps over 0.2 m, no open side stands off the coarse
   layer, no crease along its cells, no more wall along the model's pixels than chance gives, no climate run on.
-- `bake_natural_land.py --check` (26 checks, with their negatives): the ground under what stands and what lies on it are as they were, no weave,
+- `bake_natural_land.py --check` (35 checks, 30 on the basin's land, with their negatives): the ground under what stands and what lies on it are as they were, no weave,
   no dead straight rivers, every river in its bed and every lake by its name and level, as large, each box of it with its middle on the water,
   and none ending in the air; no seam, no step at an open side, no lake left dry, no mask cut off at its box.
-- `godot/tests/xanadu_natural_land_test.gd` (headless, 5 checks): `stands.json` is what the game lays out today, the land was made round it, and
+- `godot/tests/xanadu_natural_land_test.gd` (headless, 7 checks): `stands.json` is what the game lays out today, the land was made round it, and
   the ground under it is the ground it was set on.
 - `godot/tests/xanadu_wide_smooth_test.gd` (headless, 6 checks): the coarse layer's creases, against the straight reading.
 - `bake_terrain_control.py --check` (20 checks, with their negatives): the map is the rules' own, every built station keeps its own ground,
   no border steps more than 0.30 in 60 m, scree falls from the upper side, what climbs by the hollows is in them, and snow lies where the
   model stays frozen (99.0% of the map).
-- `godot/tests/xanadu_terrain_rules_test.gd` (headless, 33 checks): the rules name real soils, the table holds what the rules say, the
+- `godot/tests/xanadu_terrain_rules_test.gd` (headless, 39 checks): the rules name real soils, the table holds what the rules say, the
   map and the shader agree, a patch covers the share it is given, and the snow line passes from biome to biome without a step.
 - `godot/tools/pack_biome_soils.py --check` (8 checks): where two soils meet each is drawn on its share, at any distance.
 - `godot/tests/xanadu_near_ground_test.gd` (29 checks on the real land, with their negatives; never headless, it reads the maps back off the card): it

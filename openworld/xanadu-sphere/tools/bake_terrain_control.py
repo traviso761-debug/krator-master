@@ -4,8 +4,9 @@
 
     python openworld/xanadu-sphere/tools/bake_terrain_control.py            bake (about 45 s; needs numpy, scipy and Pillow)
     python openworld/xanadu-sphere/tools/bake_terrain_control.py --check    bake, write nothing, and hold the committed map to it
+    --land=se-basins    the south-east tectonic basin's map instead (openworld/se-basins; its own drawn land, its own four biomes first)
 
-Out: godot/data/xanadu-sphere/terrain_control.png, .json. RGBA, a cell of CELL drawn metres:
+Out: godot/data/xanadu-sphere/terrain_control.png, .json (the basin's: godot/data/se-basins/). RGBA, a cell of CELL drawn metres:
   R  the border: the row of "pairs" in the json (a and b, the two biomes nearest here). Read nearest
   G  the drawn metres to the line where they meet, signed: 128 + d / 8, below 128 on a's side. Read linear
   B  how dished the land is: 128 level, up to 255 in a hollow, down to 0 on a rib. Read linear
@@ -24,7 +25,8 @@ Two polygons with a gap between them meet in the middle of it; past gap_m it is 
 list has it before a neighbour, and of two on the list the one it lies deeper in. A station's own ground is never given away: its
 builder dresses it (KEEP_M round each one the biome masks name).
 
-The relief is the drawn ground's wide layer (bake_drawn_ground.py, git-ignored) with the scale model's own heights past its edge.
+The relief is the drawn ground's wide layer (bake_drawn_ground.py, git-ignored; the basin's: openworld/se-basins/tools/bake_se_drawn.py) with
+the scale model's own heights past its edge. After either land is baked anew its map wants baking too.
 """
 import base64
 import hashlib
@@ -44,13 +46,25 @@ import bake_biome_mask as BM              # noqa: E402
 ROOT = BM.ROOT
 sys.path.insert(0, os.path.join(ROOT, 'tools', 'scale-model'))
 RULES = os.path.join(ROOT, 'godot', 'data', 'xanadu-sphere', 'terrain_rules.json')
-OUT = os.path.join(ROOT, 'godot', 'data', 'xanadu-sphere', 'terrain_control')
-DRAWN = os.path.join(ROOT, 'godot', 'data', 'xanadu-drawn')
 MODEL = os.path.join(ROOT, 'tools', 'scale-model', 'model', 'data')
 CELL = 64.0
 D_STEP = 8.0
 MARGIN = 3000.0
-REACH = (-337920.0, -130048.0, -135168.0, -34816.0)     # and at least this: every baked tile, and what is seen past the High Rift's
+# the drawn lands. drawn: its folder; map: its map's; own: the biomes that have their ground before a neighbour, the owner's list (none:
+# the rules' rows that are not neighbours); reach: what the map covers at least, every baked tile and what is seen past the last one (a
+# whole number of FROST_CELL cells); stands: whose stands.json (what the game itself lays on that land) the rules' `discs` are in
+LANDS = {
+    'xanadu': {'drawn': 'xanadu-drawn', 'map': 'xanadu-sphere', 'stands': 'xanadu-sphere', 'own': None, 'reach': (-337920.0, -130048.0, -135168.0, -34816.0)},
+    'se-basins': {'drawn': 'se-basins-drawn', 'map': 'se-basins', 'stands': 'se-basins', 'own': ['loom_chasms', 'siphon_pits', 'slabfields', 'ricochet_peaks', 'maar_floor'],
+                  'reach': (-225280.0, -129024.0, -126976.0, -47104.0)},
+}
+LAND = next((a.split('=', 1)[1] for a in sys.argv[1:] if a.startswith('--land=')), 'xanadu')
+if LAND not in LANDS:
+    sys.exit('bake_terrain_control: no land %s; there are %s' % (LAND, ', '.join(LANDS)))
+OUT = os.path.join(ROOT, 'godot', 'data', LANDS[LAND]['map'], 'terrain_control')
+DRAWN = os.path.join(ROOT, 'godot', 'data', LANDS[LAND]['drawn'])
+STANDS = os.path.join(ROOT, 'openworld', LANDS[LAND]['stands'], 'stands.json')
+DISC_R = 1.05                         # a maar's floor, of its floor's radius: to the foot of the wall
 RIM = 1500.0                            # the last metres of the map, where hollow and rib fade out: past it its last cells run on, and a hollow
                                         # there ran to the horizon as a stripe
 KEEP_M = 420.0
@@ -179,10 +193,33 @@ def outlines(rules):
     return out
 
 
+def own_of(rules):
+    """the biomes that have their ground before a neighbour, on this land"""
+    return LANDS[LAND]['own'] or [k for k, b in rules['biomes'].items() if not b.get('neighbour')]
+
+
+def discs(b):
+    """[x, z, radius] in drawn metres of a biome that is no region's ground but lies where the game lays it (`discs`: their name in the
+    land's stands.json: the maars' floors, cut by se_basins/sb_landforms.gd when the world loads)"""
+    if not b.get('discs') or not os.path.isfile(STANDS):
+        return []
+    return [[float(v) for v in r[:3]] for r in json.load(open(STANDS, encoding='utf-8')).get(b['discs'], [])]
+
+
+def circles(rules, X, Z, L, other, d):
+    """the metres to the edge of a disc, from the circle itself: a pit's floor is a few cells across, and by its cells it was a stair"""
+    for i, b in enumerate(rules['biomes'].values()):
+        q = [np.hypot(X - x, Z - z) - DISC_R * r for x, z, r in discs(b)]
+        if q:
+            m = (L == i) | (other == i)
+            d[m] = np.abs(np.min(q, 0))[m]
+
+
 def labels(X, Z, W, rules):
     ids = list(rules['biomes'])
     polys = outlines(rules)
-    rows = [(b['polygon'], i, 0 if not b.get('neighbour') else 1) for i, b in enumerate(rules['biomes'].values()) if b['polygon']]
+    own = own_of(rules)
+    rows = [(b['polygon'], i, 0 if k in own else 1) for i, (k, b) in enumerate(rules['biomes'].items()) if b['polygon']]
     rows += [(p, ids.index(b), 1) for p, b in rules['borrow'].items()]
     x0, z0 = X[0, 0] - CELL / 2, Z[0, 0] - CELL / 2
     L = np.full(X.shape, 255, np.uint8)
@@ -199,6 +236,9 @@ def labels(X, Z, W, rules):
         t = s < best
         best[t] = s[t]
         L[t] = i
+    for i, b in enumerate(rules['biomes'].values()):      # and a ground made of discs lies in whatever it was cut into
+        for x, z, r in discs(b):
+            L[np.hypot(X - x, Z - z) < DISC_R * r] = i
     free = L == 255
     d, (j, k) = ndimage.distance_transform_edt(free, return_indices=True)
     L = L[j, k]
@@ -237,6 +277,13 @@ KIT_BIOME = {'rift': ['rift'], 'riftrim': ['rift_rim_n', 'rift_rim_s', 'rift_rim
 def stations(W, L, X, Z, ids):
     """[biome, name, x, z]: where the built biomes' stations are drawn. A kit with ground in several biomes (the rims) has a station's
     where L, the outlines as they are, puts it"""
+    if LAND == 'se-basins':
+        st = json.load(open(os.path.join(DRAWN, 'index.json'), encoding='utf-8'))['se']['stations']
+        out = [[SE_BIOME[q['region']], k, float(q['drawn'][0]), float(q['drawn'][1])] for k, q in st.items() if q['region'] in SE_BIOME]
+        for s in out:                     # (one that stands on a maar's floor stands on that)
+            j, i = int((s[3] - Z[0, 0]) // CELL), int((s[2] - X[0, 0]) // CELL)
+            s[0] = 'maar_floor' if ids[L[j, i]] == 'maar_floor' else s[0]
+        return out
     out = []
     for f, b in MASK_BIOME.items():
         st = json.load(open(os.path.join(ROOT, 'godot', 'data', 'xanadu-sphere', 'biomes', f + '.json'), encoding='utf-8'))['stations']
@@ -253,6 +300,9 @@ def stations(W, L, X, Z, ids):
                 own = ids[L[j, i]]
                 out.append([own if own in KIT_BIOME[p['kit']] else KIT_BIOME[p['kit']][0], '%s.%s' % (p['kit'], p['station']), x, z])
     return out
+
+
+SE_BIOME = {'loom-chasms': 'loom_chasms', 'siphon-pits': 'siphon_pits', 'slabfields': 'slabfields', 'ricochetpeaks': 'ricochet_peaks'}
 
 
 def upper(H, A, B, d):
@@ -291,6 +341,8 @@ def shape(L, H, D, rules, X, Z, rows, held):
         S = np.where(L[w] == a, -d[w], d[w]).astype(np.float64)         # the metres to the line, a's side negative
         t = S + r['wander_m'] * wn[w]
         how = r['carried_by']
+        if how == 'foot':                 # (cut by the game to the metre: it stays where it is)
+            continue
         if how == 'hollows':
             t = t + 1.7 * r['band_m'] * D[w]
         elif how == 'scarp':
@@ -300,7 +352,7 @@ def shape(L, H, D, rules, X, Z, rows, held):
             t = t - 1.5 * r['band_m'] * np.clip(up / (1.3 * sd), -1, 1)
         elif how == 'tongues':
             sx, sz = X[w] / r['tongue_m'], Z[w] / r['tongue_m']
-            seed = SEED + 100 + rows.index(r)
+            seed = SEED + 100 + zlib.crc32(('%s|%s' % (r['a'], r['b'])).encode()) % 100000      # (by its name: another border in the table moves no other)
             q = smooth(0.30, 0.66, 0.75 * vnoise(sx / 1.9, sz / 1.9, seed) + 0.25 * vnoise(sx / 0.8, sz / 0.8, seed + 50))
             T = runout(H[w], slope[w], D[w], S < 0, S, r['run_m'] * q, r['run_m'], rules['biomes'][r['a']]['scree']['deg'][1])
             t = t + 1.7 * r['band_m'] * D[w] * smooth(-30.0, 30.0, -upper(H[w], A[w], B[w], d[w]))
@@ -340,25 +392,39 @@ def rules_md5(rules):
                                   sort_keys=True).encode()).hexdigest()
 
 
+def only(rules, there):
+    """the rules of the biomes that are there, with the borders between them and what is borrowed from them"""
+    return dict(rules, biomes={k: b for k, b in rules['biomes'].items() if k in there}, borrow={p: b for p, b in rules['borrow'].items() if b in there},
+                borders=[r for r in rules['borders'] if r['a'] in there and r['b'] in there])
+
+
 def bake(write=True):
-    rules = json.load(open(RULES, encoding='utf-8'))
-    ids = list(rules['biomes'])
+    rules = whole = json.load(open(RULES, encoding='utf-8'))
     W = BM.BC.world(BM.BC.WM.K)
     polys = BM.polygons()
-    Dp = [BM.to_drawn(W, BM.dense(polys[b['polygon']], 0.5)) for b in rules['biomes'].values() if b['polygon'] and not b.get('neighbour')]
+    Dp = [BM.to_drawn(W, BM.dense(polys[rules['biomes'][k]['polygon']], 0.5)) for k in own_of(rules) if rules['biomes'][k]['polygon']]
     lo = np.floor((np.min([q.min(0) for q in Dp], 0) - MARGIN) / 1024) * 1024
     hi = np.ceil((np.max([q.max(0) for q in Dp], 0) + MARGIN) / 1024) * 1024
-    lo, hi = np.minimum(lo, REACH[:2]), np.maximum(hi, REACH[2:])
+    reach = LANDS[LAND]['reach']
+    lo, hi = np.minimum(lo, reach[:2]), np.maximum(hi, reach[2:])
     nx, nz = int((hi[0] - lo[0]) / CELL), int((hi[1] - lo[1]) / CELL)
     X, Z = np.meshgrid(lo[0] + (np.arange(nx) + 0.5) * CELL, lo[1] + (np.arange(nz) + 0.5) * CELL)
     H, rain, (frost, real, warm), src = relief(X, Z, W, rules)
     D = dished(H)
     D *= smooth(0.5 * CELL, RIM, np.minimum(np.minimum(X - lo[0], hi[0] - X), np.minimum(Z - lo[1], hi[1] - Z)))
     L0 = labels(X, Z, W, rules)
+    u, c = np.unique(L0, return_counts=True)      # the table holds the biomes that are on this land, and this land's own
+    names = list(rules['biomes'])
+    there = {names[i] for i, q in zip(u, c) if q * CELL * CELL > 5.0e6} | set(own_of(rules))
+    if len(there) < len(names):
+        rules = only(rules, there)
+        L0 = labels(X, Z, W, rules)
+    ids = list(rules['biomes'])
     rows = pair_rows(L0, rules)
     held = stations(W, L0, X, Z, ids)
     L = shape(L0, H, D, rules, X, Z, rows, held)
     other, d = partition(L, len(ids))
+    circles(rules, X, Z, L, other, d)
     # a shaped line can bring together two biomes the ruled one kept apart
     look = np.full((256, 256), 255, np.uint8)
     rows = rows + [r for r in pair_rows(L, dict(rules, borders=rows)) if r not in rows]
@@ -389,10 +455,11 @@ def bake(write=True):
            'box': [float(lo[0]), float(lo[1]), float(hi[0]), float(hi[1])], 'cell': CELL, 'n': [nx, nz], 'd_step': D_STEP, 'rain_step': 16.0,
            'frost': {'says': 'the real height where the warmest month stays at 0 C: bytes of step_m, row by row, zlib in base64', 'cell': CELL * m,
                      'n': [nx // m, nz // m], 'step_m': FROST_STEP, 'zlib': base64.b64encode(zlib.compress(ice.tobytes(), 9)).decode()},
-           'relief': src, 'rules_md5': rules_md5(rules),
+           'relief': src, 'rules_md5': rules_md5(whole),
            'biomes': ids, 'km2': km2, 'pairs': [[r['a'], r['b'], 'default' if r.get('default') else r['carried_by']] for r in rows],
            'tool': 'openworld/xanadu-sphere/tools/bake_terrain_control.py'}
     if write:
+        os.makedirs(os.path.dirname(OUT), exist_ok=True)
         Image.fromarray(enc, 'RGBA').save(OUT + '.png.tmp', 'PNG', optimize=True)
         os.replace(OUT + '.png.tmp', OUT + '.png')
         with open(OUT + '.json', 'w', encoding='utf-8', newline='\n') as f:
@@ -430,8 +497,9 @@ def check():
     rules, ids, rows, L0, L, H, D, X, Z = (g[k] for k in ('rules', 'ids', 'rows', 'L0', 'L', 'H', 'D', 'X', 'Z'))
     have = json.load(open(OUT + '.json', encoding='utf-8'))
     png = np.asarray(Image.open(OUT + '.png').convert('RGBA'))
-    ok('the committed map is baked from the rules as they stand', have['rules_md5'] == rules_md5(rules) and have['biomes'] == ids and have['pairs'] == doc['pairs'])
-    other_rules = json.loads(json.dumps(rules))
+    whole = json.load(open(RULES, encoding='utf-8'))
+    ok('the committed map is baked from the rules as they stand', have['rules_md5'] == rules_md5(whole) and have['biomes'] == ids and have['pairs'] == doc['pairs'])
+    other_rules = json.loads(json.dumps(whole))
     other_rules['borders'][0]['band_m'] += 10
     ok('  negative: with one border 10 m wider it is not', have['rules_md5'] != rules_md5(other_rules))
     if have['relief'] == doc['relief']:
@@ -439,8 +507,22 @@ def check():
     else:
         print('note  the committed map was baked on another relief (%s): not compared cell by cell' % have['relief'])
     ok('every cell names a border the table holds', int(png[..., 0].max()) < len(have['pairs']), '%d borders' % len(have['pairs']))
-    small = min((doc['km2'][b], b) for b in ids)
+    small = min((doc['km2'][b], b) for b in ids if not discs(rules['biomes'][b]))
     ok('every biome has ground of its own', small[0] > 5.0, 'least: %s, %.0f km2 drawn' % (small[1], small[0]))
+    for b in ids:
+        C = discs(rules['biomes'][b])
+        if not C:
+            continue
+        i = ids.index(b)
+        q = np.min([np.hypot(X - x, Z - z) - DISC_R * r for x, z, r in C], 0)
+        m = (np.abs(q) < 700.0) & np.array([b in p[:2] for p in have['pairs']])[png[..., 0]]
+        a_side = np.array([p[0] == b for p in have['pairs']])[png[..., 0]]
+        got = (png[..., 1].astype(float) - 128.0) * D_STEP * np.where(a_side, 1.0, -1.0)
+        off = np.abs(got - q)[m].max()
+        ok('and the %d discs of %s lie where the game cut them, to a step of the map' % (len(C), b), off < 0.75 * D_STEP, '%.1f m at most; %.1f km2 in all' % (off, doc['km2'][b]))
+        cells = partition(L, len(ids))[1]
+        by_cells = float(np.abs(np.where(L == i, -cells, cells) - q)[m & (np.abs(q) < 200.0)].max())
+        ok('  negative: told by their cells they do not', by_cells > 3 * D_STEP, '%.0f m' % by_cells)
 
     # the stations stand on their own biome's ground
     x0, z0 = doc['box'][:2]
@@ -494,7 +576,7 @@ def check():
         a, b = ids.index(r['a']), ids.index(r['b'])
         A, B = (L0 == a) & (other0 == b), (L0 == b) & (other0 == a)
         m = (A | B) & (d0 < 2400.0) & ((L == a) | (L == b))
-        if (m & (d0 < 100.0)).sum() < 250:              # under about 8 km of border
+        if (m & (d0 < 100.0)).sum() < 250 or r['carried_by'] == 'foot':      # under about 8 km of border; or the foot of a pit's wall, no region's border
             continue
         S = np.where(A, -d0, d0)[m]
         amp, size, soft = edge(rules, r)
@@ -549,6 +631,9 @@ def check():
     ok('ground above the frost line is the ground the model keeps frozen', wrong.mean() < 0.03, '%.1f%% of the map' % (100 - 100 * wrong.mean()))
     off = max((float((wrong & (np.abs(g['warm']) > 4.0))[L == ids.index(k)].mean()), k) for k, b in rules['biomes'].items() if b['ice_m'] == 'climate')
     ok('and in no biome that takes it is more than a hundredth of the ground wrong by over 4 C', off[0] < 0.01, 'worst: %s, %.1f%%' % (off[1], 100 * off[0]))
+    if 'copper_glacier' not in ids:
+        print('%d failed' % len(fails))
+        return 1 if fails else 0
     m = (L == ids.index('copper_glacier')) & frozen
     bare = float((ground[m] < up[m] + 1000.0).mean())
     ok('  negative: with the line 1,000 m higher, as first guessed for the Copper Glacier, a third of its ice would be missing', bare > 0.33,

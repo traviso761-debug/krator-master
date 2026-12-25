@@ -14,7 +14,7 @@ func shade_by_ranges() -> void:
 func _cell_job(k: Vector3i, g: int, smp: RefCounted, ctx: Dictionary) -> void:
 	var t0 := Time.get_ticks_usec()
 	var cell := _build_cell(smp, ctx, k.x, k.y, k.z)
-	if k.x < 4:
+	if k.x < 4 and smp.get("lie") == null:      # (by the biomes' rules a blade has its own colour already)
 		_dry_tips(cell)
 	_sub_sort(cell, k.x, k.y, k.z)
 	var us := Time.get_ticks_usec() - t0

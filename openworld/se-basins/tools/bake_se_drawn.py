@@ -819,4 +819,5 @@ def main(argv):
 
 
 if __name__ == '__main__':
-    sys.exit(main(sys.argv[1:]))
+    import bake_natural_land            # noqa: E402  (the step after this bake: off while it runs, and on again)
+    sys.exit(bake_natural_land.around(main, sys.argv[1:], (sys.modules[__name__], 'OUT'), which='se-basins'))

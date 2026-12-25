@@ -21,6 +21,11 @@ const XaLook := preload("res://xanadu/xa_look.gd")
 const SbAir := preload("res://se_basins/sb_air.gd")
 const SbGrass := preload("res://se_basins/sb_grass.gd")
 const SbSampler := preload("res://se_basins/sb_sampler.gd")
+const BiomeSoils := preload("res://krator/biome_soils.gd")
+const BiomeLie := preload("res://krator/biome_lie.gd")
+const NearGround := preload("res://krator/near_ground.gd")
+const RockCat := preload("res://krator/rocks/krock_catalog.gd")
+const CONTROL := "res://data/se-basins/terrain_control"      # which biome's ground is where (openworld/xanadu-sphere/tools/bake_terrain_control.py --land=se-basins)
 const SiteGate := preload("res://xanadu/xa_site_gate.gd")
 const KRockStream := preload("res://krator/rocks/krock_stream.gd")
 const SE_PX := Vector2(1560.0, 1400.0)   # the sky's site: the basins' middle (scale-model px)
@@ -38,6 +43,7 @@ var xlook: RefCounted = null
 var air: Node = null                    # the haze and the veil by the hour, the stations' own near them (se_basins/sb_air.gd)
 var grass: Node3D = null                # the 3D sward round the eye (se_basins/sb_grass.gd)
 var sampler: RefCounted = null          # where it grows (se_basins/sb_sampler.gd)
+var near_ground: Node3D = null          # the ground at the walker's feet (krator/near_ground.gd), with --soils
 var look: Dictionary = {}
 var _cli_start := "pitfloor"
 var _cli_only: Array = []
@@ -70,7 +76,7 @@ func _ready() -> void:
 	var t := Time.get_ticks_msec()
 	var t_all := t
 	for st: Array in [["args", _parse_cli_args], ["sky", _setup_sky], ["world", _setup_world], ["walker and camera", _setup_walker_and_camera],
-			["stations", _setup_sites], ["kyrene", _setup_kyrene], ["towns", _setup_towns], ["plants and rocks", _setup_flora], ["grass", _setup_grass], ["air", _setup_air], ["host", _setup_hud], ["first view", _apply_initial_view]]:
+			["stations", _setup_sites], ["kyrene", _setup_kyrene], ["towns", _setup_towns], ["plants and rocks", _setup_flora], ["near ground", lay_near_ground], ["grass", _setup_grass], ["air", _setup_air], ["host", _setup_hud], ["first view", _apply_initial_view]]:
 		(st[1] as Callable).call()
 		var now := Time.get_ticks_msec()
 		steps.append([st[0], now - t])
@@ -135,6 +141,12 @@ func _setup_world() -> void:
 		add_child(hz)
 		hz.call("setup", region)
 	ground_look(region.get("mat_ground"), region)
+	# THE BIOMES' SOILS, as Greater Xanadu's (xanadu_open.gd; openworld/xanadu-sphere/PLAN-TERRAIN-ROLLOUT.md): the four regions' own
+	# grounds, their pits' floors' and the borders between them, from the terrain rules. Off by default: --soils
+	if BiomeSoils.wanted():
+		var bs := BiomeSoils.switch_on(region.get("mat_ground"), region.get("off"), false, CONTROL)
+		if not bs.is_empty():
+			metrics["biome_soils"] = bs
 	if _cli_ground_debug > 0:
 		(region.get("mat_ground") as ShaderMaterial).set_shader_parameter("debug_mode", _cli_ground_debug)
 
@@ -183,7 +195,37 @@ static func ground_look(mat: ShaderMaterial, rg: RefCounted) -> void:
 	mat.set_shader_parameter("tree_line", float(rg.call("drawn_of_real", float(clim.get("tree_line_real_m", TREE_REAL)))))
 	mat.set_shader_parameter("tree_line_soft", 36.0)
 	mat.set_shader_parameter("forest_far", 0.6)
+	mat.set_shader_parameter("woods_turn", 0.0 if OS.get_cmdline_user_args().has("--no-woods-turn") else 1.0)
 	mat.set_shader_parameter("forest_low", Vector2(-9000.0, -8990.0))
+
+
+## the rules for what grows and lies (krator/biome_lie.gd), where they draw the ground. Read-only, so the workers share the one.
+## --no-rules-plants: the plants, the sward and the stones as they are without
+var _lie: RefCounted = null
+func biome_lie() -> RefCounted:
+	if _lie == null and metrics.has("biome_soils") and not OS.get_cmdline_user_args().has("--no-rules-plants"):
+		_lie = BiomeLie.make(region.get("off"), CONTROL)
+	return _lie
+
+
+## THE NEAR GROUND (krator/near_ground.gd): the land at a walker's feet with its lumps, its loose stones, their shade and its grass, out of
+## the stations' pages and the towns. Only with --soils, and with something to draw with. --no-near-ground, --no-near-grass
+func lay_near_ground() -> void:
+	if not metrics.has("biome_soils") or DisplayServer.get_name() == "headless" or OS.get_cmdline_user_args().has("--no-near-ground"):
+		return
+	var rects: Array = sites.call("keep_rects", 12.0) if sites != null else []
+	if towns != null:
+		rects.append_array(towns.call("keep_rects"))
+	var discs: Array = []
+	if kyrene != null and (kyrene.get("hosts") as Dictionary).has("kf-darling"):
+		var o: Vector2 = (kyrene.get("hosts") as Dictionary)["kf-darling"].get("origin")
+		discs.append([o.x, o.y, float(kyrene.call("_reach_of", "kf-darling", 0.0))])
+	near_ground = NearGround.new()
+	near_ground.name = "NearGround"
+	add_child(near_ground)
+	if not near_ground.setup(region, {"keep_rects": rects, "keep_discs": discs}):
+		near_ground.queue_free()
+		near_ground = null
 
 
 ## the stations, each by its own builder, on the drawn ground (se_basins/sb_sites.gd)
@@ -365,6 +407,9 @@ func _setup_flora() -> void:
 		rp_l.call("_ensure_assets")
 	flora = SbFlora.new()
 	flora.name = "SeFlora"
+	flora.set("lie", biome_lie())
+	var args := OS.get_cmdline_user_args()
+	flora.set("own_stones", biome_lie() != null and RockCat.own() and not args.has("--no-rocks") and not args.has("--no-field-stones"))
 	anchor.add_child(flora)
 	flora.call("setup", region, keep, tb_l, rp_l)
 	_set_pits()
@@ -374,7 +419,7 @@ func _setup_flora() -> void:
 		anchor.add_child(rocks)
 		region.call("region_of", 1.0e9, 1.0e9)      # the polygons cached here, on the main thread, before the workers read them
 		rocks.call("setup", region, {"seed": 0x53455243, "slope_shift": 0.15, "keep_rects": keep, "keep_discs": [],
-			"place_k": _rock_place_k.bind(region)})
+			"place_k": _rock_place_k.bind(region), "lie": biome_lie()})
 		metrics["rocks"] = (rocks.get("stats") as Dictionary).duplicate()
 
 
@@ -387,6 +432,7 @@ func _setup_grass() -> void:
 	if towns != null:
 		town_rects.append_array(towns.call("keep_rects"))
 	sampler = SbSampler.new(region)
+	sampler.set("lie", biome_lie())
 	sampler.call("setup", metrics.get("pits", []), town_rects,
 		(sites.get("looks") as Dictionary).values() if sites != null else [])
 	grass = SbGrass.new()
@@ -588,7 +634,12 @@ func _process(dt: float) -> void:
 	var eye_s: Vector3 = region.call("local_to_scene", cam.global_position)
 	if air != null:
 		air.call("frame", dt, eye_s, cam.global_position, _under(eye_s))
-	region.call("update_local", cam.global_position, walker.global_position if walk_mode and walker != null else Vector3(INF, 0.0, 0.0))
+	var foot := walker.global_position if walk_mode and walker != null else Vector3(INF, 0.0, 0.0)
+	region.call("update_local", cam.global_position, foot)
+	if near_ground != null:
+		near_ground.step(cam.global_position, foot, dt)
+		if grass != null:
+			grass.set("near_elsewhere", near_ground.has_grass())      # one grass at the walker's feet, not two
 	if flora != null:
 		flora.call("update", eye_s)
 		if _batch_wait > 0 and _batch_wait < 40 and bool(flora.call("stale")):

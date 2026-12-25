@@ -182,7 +182,8 @@ The SE basins session (`claude/se-basin-ricochet-9a4e30`) bakes tiles i -14..-9,
 on the same lattice; 16 of them (i -14..-11, j -8..-5) are this expansion's too. Both come from the same land function and
 the same one-level rule, but their seams and fills differ: **a merge of both into `xanadu-drawn` takes each shared tile from
 one bake** (this one's, already merged and seamed to Greater Xanadu's; the basins' bake should read them as fixed
-neighbours, as this one reads Greater Xanadu's).
+neighbours, as this one reads Greater Xanadu's). Ricochet Peaks is one ground on both (2026-12-25): the natural-land step here takes the
+range the basins' land was worn into (`bake_natural_land.py`, `TAKEN`).
 
 ## 7. Tests
 

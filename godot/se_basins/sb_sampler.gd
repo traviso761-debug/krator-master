@@ -9,6 +9,8 @@ extends "res://xanadu/xa_sampler.gd"
 ## A station's box takes the sward too: its builder sets plants and pieces tens of metres apart on a bare floor (issue 1);
 ## each piece's footprint is kept clear. Bare: the towns and Kyrene's pieces.
 ## The boundaries are eased, so no sward ends in a straight line. Read from the grass module's workers: written in setup only
+## Where the ground is drawn by the biomes' rules (--soils; `lie`, krator/biome_lie.gd) the sward goes by them as Greater Xanadu's does,
+## the pits' floors by a row of their own; the towns and the pieces stay bare
 
 const SbFlora := preload("res://se_basins/sb_flora.gd")
 const NONE := -0.6
@@ -36,6 +38,10 @@ func _init(p_ground: RefCounted) -> void:
 func setup(p_pits: Array, p_towns: Array, looks: Array) -> void:
 	pits = p_pits
 	town_rects = p_towns
+	if lie != null:
+		grass_density = 0.85             # (the rules thin it)
+		grass_tint = Vector3(0.34, 0.56, 0.18)
+		grass_slope_max = 0.42
 	ground.call("region_of", 1.0e9, 1.0e9)   # its polygons cached here, before the workers read them
 	for l_v: Variant in looks:
 		_stamp_footprints(l_v as Node3D)
@@ -128,6 +134,8 @@ func _near(lst: Array, r: Rect2, pad: float) -> Array:
 
 
 func grass_fields(x0: float, z0: float, m: int, g: float) -> PackedFloat32Array:
+	if lie != null:
+		return super.grass_fields(x0, z0, m, g)
 	var F := PackedFloat32Array()
 	F.resize(m * m * 4)
 	var sq := Rect2(x0, z0, float(m) * g, float(m) * g)
@@ -146,9 +154,24 @@ func grass_fields(x0: float, z0: float, m: int, g: float) -> PackedFloat32Array:
 
 ## the same a point at a time (the module's slow path, tests)
 func shore_moisture(x: float, z: float) -> float:
-	return float(_cover(x, z, town_rects)[0])
+	return super.shore_moisture(x, z) if lie != null else float(_cover(x, z, town_rects)[0])
+
+
+## by the rules a town and a piece of Kyrene are kept out as paving is, their edge torn by a drift
+func grass_cell(x0: float, z0: float, x1: float, z1: float) -> bool:
+	return (lie == null or _near(town_rects, Rect2(x0, z0, x1 - x0, z1 - z0), 0.0).is_empty()) and super.grass_cell(x0, z0, x1, z1)
+
+
+func kept_out(x: float, z: float) -> bool:
+	if lie != null:
+		for r: Rect2 in town_rects:
+			if r.has_point(Vector2(x, z)) and _inside(r, x, z) > TOWN_EASE * SbFlora._patch(x * 5.0, z * 5.0):
+				return true
+	return super.kept_out(x, z)
 
 
 func ground_color_linear(x: float, z: float) -> Color:
+	if lie != null:
+		return super.ground_color_linear(x, z)
 	var c := _cover(x, z, town_rects)
 	return Color(c[1], c[2], c[3])

@@ -9,6 +9,7 @@ extends SceneTree
 ## --states=laid   the scene as it lays itself, nothing swapped: with --soils the biomes' ground, the near ground at the walker's feet
 ##                 (krator/near_ground.gd) and the plants by the rules; without it the world as it is
 ## --frames=<n>    frames drawn before a picture is kept (6)     --hour=<h> (8.6)
+## --basin         the south-east tectonic basin's own open world (se_basins_open.tscn) instead: its views by --at
 ## On software Vulkan (no card) with GALLIVM_PERF=no_aos_sampling: its quick filter rounds the control map to 8 bits, and faint panels of
 ## 64 m show on the snow.
 ## Prints each view's median GPU time a frame for each ground where the driver measures it (a real card, --frames=200): the gate of
@@ -56,6 +57,7 @@ const BORDERS: Array[Array] = [
 const DEBUG := {"biomes": 1, "slots": 2, "dished": 3}
 
 var scene: Node3D
+var basin := false
 var region: RefCounted
 var out_dir := ""
 var views: Array[Array] = []
@@ -93,7 +95,8 @@ func _initialize() -> void:
 	print("renderer: %s / %s" % [RenderingServer.get_video_adapter_vendor(), RenderingServer.get_video_adapter_name()])
 	RenderingServer.viewport_set_measure_render_time(root.get_viewport_rid(), true)
 	RenderingServer.render_loop_enabled = false      # nothing is drawn until a view has settled
-	scene = (load("res://xanadu_open.tscn") as PackedScene).instantiate() as Node3D
+	basin = OS.get_cmdline_user_args().has("--basin")
+	scene = (load("res://se_basins_open.tscn" if basin else "res://xanadu_open.tscn") as PackedScene).instantiate() as Node3D
 	root.add_child(scene)
 	_run()
 
@@ -102,7 +105,7 @@ func _run() -> void:
 	for i in 6:
 		await process_frame
 	region = scene.get("region")
-	if region == null or not scene.get("drawn"):
+	if region == null or not region.get("drawn"):
 		print("FAIL  the drawn world did not load (--drawn, and godot/data/xanadu-drawn)")
 		quit(1)
 		return
@@ -127,7 +130,7 @@ func _view(v: Array) -> void:
 	var off: Vector2 = region.get("off")
 	var e := Vector2(v[1], v[2]) - off
 	var a := Vector2(v[4], v[5]) - off
-	scene.call("jump_to", e.x, e.y, float(v[3]), false)
+	scene.callv("jump_to", [e.x, e.y, float(v[3])] + ([] if basin else [false]))
 	var o: Vector2 = region.get("origin")
 	var ye: float = region.call("height_at", e.x, e.y)
 	var ya: float = region.call("height_at", a.x, a.y)
@@ -179,7 +182,8 @@ func _life(at: Vector2) -> void:
 		while bool(flora.call("stale")) and Time.get_ticks_msec() - t0 < 1200000:
 			await process_frame
 		print("  plants %s after %.0f s" % ["still missing" if bool(flora.call("stale")) else "stand", (Time.get_ticks_msec() - t0) / 1000.0])
-		flora.call("settle")
+		if not basin:        # (its jump has planted there already)
+			flora.call("settle")
 	var west: Object = scene.get("west_rocks")
 	if west != null:
 		west.call("settle_at", at)

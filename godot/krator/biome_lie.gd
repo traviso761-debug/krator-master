@@ -69,11 +69,12 @@ var _z0 := 0.0
 var _cell := 64.0
 
 
-## the rules for a world whose scene origin lies at `at` in the sphere's frame; null when a file is missing
-static func make(at: Vector2) -> RefCounted:
+## the rules for a world whose scene origin lies at `at` in the sphere's frame; null when a file is missing. map_at: another drawn
+## land's control map
+static func make(at: Vector2, map_at := BiomeSoils.MAP) -> RefCounted:
 	var rules := BiomeSoils.read(BiomeSoils.RULES)
-	var map := BiomeSoils.read(BiomeSoils.MAP + ".json")
-	var img := Image.load_from_file(BiomeSoils.MAP + ".png")
+	var map := BiomeSoils.read(map_at + ".json")
+	var img := Image.load_from_file(map_at + ".png")
 	if rules.is_empty() or map.is_empty() or img == null:
 		return null
 	var o: RefCounted = (load("res://krator/biome_lie.gd") as GDScript).new()

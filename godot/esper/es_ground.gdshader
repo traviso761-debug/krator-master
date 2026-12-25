@@ -1286,8 +1286,9 @@ vec2 forest_tilt = vec2(0.0);
 	// sward fading up the walls. The texture's own light and dark are kept (the palette is scaled by its luminance)
 	if (sbv_on > 0.5) {
 		vec2 tq = v_w.xz + noise_off;
-		float flat_k = (1.0 - steep) * (1.0 - snow);
 		float det = clamp(dot(alb, vec3(0.2126, 0.7152, 0.0722)) / 0.16, 0.6, 1.45);
+#ifndef BIOME_SOILS      // (the rules have a row for each of the basins' grounds)
+		float flat_k = (1.0 - steep) * (1.0 - snow);
 		float f1 = vn(tq * 0.0013 + vec2(5.3, 1.7)) * 0.6 + vn(tq * 0.0058 + vec2(2.9, 8.1)) * 0.4;
 		float f2 = vn(tq * 0.0021 + vec2(13.1, 4.4)) * 0.55 + vn(tq * 0.011 + vec2(1.2, 17.9)) * 0.45;
 		vec3 c_scoria = vec3(0.26, 0.062, 0.030);
@@ -1309,6 +1310,7 @@ vec2 forest_tilt = vec2(0.0);
 			alb = mix(alb, c_cinder * 1.3, clast * near_k * 0.75);
 			alb = mix(alb, c_scoria * 1.3, redc * (1.0 - clast) * near_k * 0.5);
 		}
+#endif
 		int pn = min(sbv_pit_count, 24);
 		for (int pk = 0; pk < pn; pk++) {
 			vec4 P = sbv_pits[pk];
@@ -1323,6 +1325,7 @@ vec2 forest_tilt = vec2(0.0);
 			float kr = (1.0 - smoothstep(0.0, (P.w - P.z) * 0.32, abs(d - P.w * 0.98 + ne * (P.w - P.z) * 0.3)))
 				* smoothstep(PH.x + 0.45 * wall, PH.x + 0.85 * wall, v_w.y) * (1.0 - snow);
 			alb = mix(alb, vec3(0.34, 0.085, 0.028) * det, kr * 0.62);
+#ifndef BIOME_SOILS      // (and one for the pits' floors)
 			// the floor: the sheltered, damp microclimate's sward, yellow-green to deep green in drifts
 			float kf = (1.0 - smoothstep(P.z * 0.92, P.z * 1.18, d + ne * P.z * 0.3))
 				* (1.0 - smoothstep(PH.x + 0.16 * wall, PH.x + 0.42 * wall, v_w.y)) * smoothstep(0.55, 0.82, up) * (1.0 - snow);
@@ -1338,6 +1341,7 @@ vec2 forest_tilt = vec2(0.0);
 				float bare = smoothstep(0.66, 0.80, vn(tq * 0.045 + vec2(float(pk) * 7.0, 31.0)));
 				alb = mix(alb, lush * clamp(det, 0.75, 1.25), kf * 0.85 * (1.0 - 0.75 * bare));
 			}
+#endif
 			// the lower walls: moss and lichen in the gullies, thinning up the slope
 			float kw = (1.0 - smoothstep(P.z * 0.95, P.w * 0.9, d)) * (1.0 - smoothstep(PH.x + 0.10 * wall, PH.x + 0.55 * wall, v_w.y))
 				* smoothstep(0.35, 0.75, vn(tq * 0.03 + vec2(float(pk) * 5.0, 3.0))) * (1.0 - snow);

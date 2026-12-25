@@ -80,6 +80,8 @@ const ROCKS := {"ricochetpeaks": ["suevite", 1.0], "loom-chasms": ["basalt_col",
 	"slabfields": ["basalt_vesic", 1.0], "": ["basalt_col", 0.6]}
 
 var region: RefCounted = null
+var lie: RefCounted = null             # the biomes' rules (krator/biome_lie.gd), where the ground is drawn by them (--soils): nothing takes root on their rock and scree
+var own_stones := false                # the rock stream strews the rules' own field stones (krator/rocks): the boulders and clasts made here stay away
 var keep: Array = []                   # Rect2, scene frame: the stations' boxes
 var tb_protos: Dictionary = {}         # "species:stage" -> Mesh (tb_flora.gd)
 var rp_protos: Dictionary = {}         # species -> Array of 5 Mesh (rp_flora_and_craters.gd)
@@ -343,6 +345,11 @@ func update(eye_scene: Vector3) -> void:
 	_collide(e)
 
 
+## whether there is soil to root in at a place whose normal stands `up` high: always, or by the biomes' rules as much as they have there
+func _soil(k: Vector2i, i: int, salt: int, x: float, z: float, h: float, up: float) -> bool:
+	return lie == null or _u(k.x, k.y, i, salt) < (lie.call("stand", x, z, h, up) as Vector2).x
+
+
 ## every wanted block built now (a shot's jump, a test)
 func settle(eye_scene: Vector3) -> void:
 	if not on or region == null:
@@ -480,7 +487,7 @@ func _build(k: Vector2i) -> void:
 		var kit: String = row2[1]
 		var tree: bool = row2[4]
 		var n := _normal(x, z)
-		if n.y < (TREE_NY if tree else PLANT_NY):
+		if n.y < (TREE_NY if tree else PLANT_NY) or not _soil(k, i, SALT_P + 7, x, z, h, n.y):
 			R["cliff"] += 1
 			continue
 		var su := _u(k.x, k.y, i, SALT_P + 4)
@@ -578,7 +585,7 @@ func _build(k: Vector2i) -> void:
 		if _wet(x, z, h) or float(region.call("real_of_drawn", h)) > 4600.0:
 			continue
 		var n := _normal(x, z)
-		if n.y < 0.80:
+		if n.y < 0.80 or not _soil(k, i, SALT_G + 15, x, z, h, n.y):
 			continue
 		var nm: String = ["goldwire", "rusttip", "rusttip", "tealfan"][int(_u(k.x, k.y, i, SALT_G + 12) * 4.0) % 4]
 		var mesh: Mesh = tufts[nm]
@@ -590,7 +597,7 @@ func _build(k: Vector2i) -> void:
 		(tuft_mm[mesh] as Array).append(xf)
 		R["tufts"] += 1
 	# the boulders: on the open ground and the talus, more on the steeper ground, half buried
-	for i: int in N_ROCKS:
+	for i: int in (0 if own_stones else N_ROCKS):
 		var x := org.x + _u(k.x, k.y, i, SALT_R) * BLOCK
 		var z := org.y + _u(k.x, k.y, i, SALT_R + 1) * BLOCK
 		if _kept(x, z):
@@ -629,7 +636,7 @@ func _build(k: Vector2i) -> void:
 		if s >= COL_ROCK_S:
 			(R["col"] as Array).append(["hull", xf, m])
 	# the clast field (the references' black and red stones strewn on the flats): 0.15-0.6 m, drawn near the eye with the tufts
-	if rid_block_basin(org):
+	if rid_block_basin(org) and not own_stones:
 		for i: int in N_CLASTS:
 			var x := org.x + _u(k.x, k.y, i, SALT_R + 20) * BLOCK
 			var z := org.y + _u(k.x, k.y, i, SALT_R + 21) * BLOCK

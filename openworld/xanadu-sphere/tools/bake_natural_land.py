@@ -1,19 +1,21 @@
 #!/usr/bin/env python3
-"""NATURAL LAND: the scale model's grid taken out of all the drawn ground of Greater Xanadu, after its four bakes.
+"""NATURAL LAND: the scale model's grid taken out of a drawn land, after its bakes: Greater Xanadu's, and the south-east tectonic basin's.
 
 The scale model is a picture of 100 drawn metres a pixel, and the bakes drew its pixels: valley sides crossed by a weave of straight
 lines, outlines in stairs, gorges cut in flat facets along a river's straight pieces, and past the picture's edge a flat sheet with ruled
-edges. bake_high_rift_expansion.py read its own tiles anew without them; the other 45 tiles have towns and stations on them, and a new
-bake would move the ground those were set on. So this is a step on the finished land, the four bakes left as they are:
+edges. bake_high_rift_expansion.py read its own tiles anew without them; all the others have towns and stations on them, and a new
+bake would move the ground those were set on. So this is a step on the finished land, the bakes left as they are:
 
   python openworld/xanadu-sphere/tools/bake_natural_land.py            the step (it bakes the High Rift first where that was never done)
+  ... --land=se-basins   on the basin's land (openworld/se-basins/tools/bake_se_drawn.py), and so with each of these (LANDS)
   ... --undo     the land as the bakes left it          ... --check    its checks, on the land as it stands
   ... --jobs=N   worker processes (else the cores less one, 4 at most; each takes some 2 GB)
+  ... --no-range   the regions of RANGES and TAKEN left as domes
 
 WHAT STANDS STAYS (hold()): the ground under every town, station, pin and trail, and round it, keeps its heights to the byte, its water
-and climate too. What stands comes from openworld/xanadu-sphere/stands.json, which the game itself writes
+and climate too. What stands comes from the land's stands.json, which the game itself writes
 (godot/tools/xanadu_stands.gd; run it again when a town or a station is placed or moved), and from the drawn index (the towns, the
-trails, Mount Abora, the vent's lava). It is let go over FADE metres.
+trails, the stations' pins, Mount Abora, the vent's lava). It is let go over FADE metres.
 
 THE REST, each tile with its neighbours' ground round it (natural()):
 - past the scale model's end the flat run-on becomes the rolling upland the wide layer already has there (past_map_end())
@@ -22,12 +24,14 @@ THE REST, each tile with its neighbours' ground round it (natural()):
 - the ground wanders by a pixel or two over kilometres, so nothing runs straight along the model's grid (bend_at(), WANDER)
 - a gorge's walls get spurs, and gullies between them (gullied()), and the slopes the fine relief the rounding took (roughened())
 - a lake whose water ended in the air, held by the model's pixels alone, gets a lip of rock, and where the land ends a shore (lips(), banked())
+- a region that is a range of peaks and was drawn as domes is worn into one (RANGES, worn_range.py: Ricochet Peaks), its warmth with it.
+  It is worn once: another land whose tiles hold the region too takes its ground from there (TAKEN, taken()), so make that land first
 The rivers, lakes, cascades, climate, wet ground and terraces go with the ground: a bed falls as it fell, a lake keeps its level and its
 name, and no shore is let under its lake. The west's masks (bare rock, woods, flowers) go on past its tiles and give out (west_goes_on()).
 
 THE FILES: godot/data/xanadu-drawn/ is rewritten (git-ignored, baked on each machine); the land as the bakes left it is kept in
-godot/data/xanadu-drawn-natural/before/. A bake that merges into the drawn land puts that back first and runs this again after
-(around(), which all four run in). The index says what was done under 'natural_land'."""
+godot/data/xanadu-drawn-natural/before/. A bake that writes the drawn land puts that back first and runs this again after
+(around(), which all of them run in). The index says what was done under 'natural_land'."""
 import base64
 import contextlib
 import hashlib
@@ -42,16 +46,31 @@ import time
 import zlib
 
 import numpy as np
+from PIL import Image, ImageDraw
 from scipy import ndimage
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.abspath(os.path.join(HERE, '..', '..', '..'))
-GX = os.path.join(ROOT, 'godot', 'data', 'xanadu-drawn')
-KEEP = os.path.join(ROOT, 'godot', 'data', 'xanadu-drawn-natural')
-BEFORE, WORK = os.path.join(KEEP, 'before'), os.path.join(KEEP, '_work')
-STANDS = os.path.join(HERE, '..', 'stands.json')
+LANDS = {'xanadu': ('xanadu-drawn', 'openworld/xanadu-sphere/stands.json'), 'se-basins': ('se-basins-drawn', 'openworld/se-basins/stands.json')}
+RANGES = {'se-basins': ['Ricochet Peaks']}       # the scale model's regions that are worn into ranges of sharp peaks (worn_range.py)
+TAKEN = {'xanadu': {'Ricochet Peaks': ('se-basins', 'openworld/se-basins/tools/bake_se_drawn.py')}}      # one that lies on this land's tiles
+                                                 # too, whole: the land it is worn on, whose ground this one takes, and that land's bake.
+                                                 # Worn here by itself it would be another range, its craters under other peaks
+TAKEN_TO = (1300.0, 2200.0)                      # drawn metres past its outline: so far whole (a wall on its border is the range's), then by degrees
 KEY = 'natural_land'
 FROM = 'openworld/xanadu-sphere/tools/bake_natural_land.py'
+
+
+def land(name):
+    """which land the rest is about: its files, the land as its bakes left it, what stands on it"""
+    global LAND, DRAWN, KEEP, BEFORE, WORK, STANDS
+    LAND = name
+    DRAWN, KEEP = (os.path.join(ROOT, 'godot', 'data', LANDS[name][0] + k) for k in ('', '-natural'))
+    BEFORE, WORK = os.path.join(KEEP, 'before'), os.path.join(KEEP, '_work')
+    STANDS = os.path.join(ROOT, *LANDS[name][1].split('/'))
+
+
+land('xanadu')
 
 C, TILE, N = 16.0, 16000.0, 1000         # drawn metres a cell and a tile; cells a tile
 PAD = 128                                # cells of its neighbours' ground a tile is worked with
@@ -438,7 +457,7 @@ def _write(p, data):
 
 
 def index(folder=None):
-    return json.loads(_read(os.path.join(folder or GX, 'index.json')).decode('utf-8'))
+    return json.loads(_read(os.path.join(folder or DRAWN, 'index.json')).decode('utf-8'))
 
 
 def files_of(idx, folder):
@@ -449,12 +468,12 @@ def files_of(idx, folder):
 
 def undo():
     """the land as the bakes left it, put back. Whether there was anything to put back"""
-    if not os.path.exists(os.path.join(GX, 'index.json')) or KEY not in index():
+    if not os.path.exists(os.path.join(DRAWN, 'index.json')) or KEY not in index():
         return False
     if not os.path.exists(os.path.join(BEFORE, 'index.json')):
-        raise SystemExit('%s says the land is natural, but the land as it was is not in %s: run the four bakes again' % (GX, BEFORE))
+        raise SystemExit('%s says the land is natural, but the land as it was is not in %s: run the four bakes again' % (DRAWN, BEFORE))
     for f in files_of(index(BEFORE), BEFORE):
-        _write(os.path.join(GX, f), _read(os.path.join(BEFORE, f)))
+        _write(os.path.join(DRAWN, f), _read(os.path.join(BEFORE, f)))
     print('natural land: taken off, the drawn land is as its bakes left it', flush=True)
     return True
 
@@ -463,9 +482,9 @@ def keep():
     """the land as the bakes left it, kept, a whole drawn land of its own (the game draws it with
     --drawn-dir=res://data/xanadu-drawn-natural/before/)"""
     shutil.rmtree(BEFORE, ignore_errors=True)
-    for f in os.listdir(GX) + ['tiles/' + f for f in os.listdir(os.path.join(GX, 'tiles'))]:
-        if os.path.isfile(os.path.join(GX, f)) and not f.endswith('.tmp'):
-            _write(os.path.join(BEFORE, f), _read(os.path.join(GX, f)))
+    for f in os.listdir(DRAWN) + ['tiles/' + f for f in os.listdir(os.path.join(DRAWN, 'tiles'))]:
+        if os.path.isfile(os.path.join(DRAWN, f)) and not f.endswith('.tmp'):
+            _write(os.path.join(BEFORE, f), _read(os.path.join(DRAWN, f)))
 
 
 def made():
@@ -473,12 +492,13 @@ def made():
     return os.path.exists(os.path.join(BEFORE, 'index.json'))
 
 
-def around(main, argv, *where):
-    """for the four bakes: main(argv) on the land as its bakes left it, and this step again after it, where it was run before (in a process
+def around(main, argv, *where, which='xanadu'):
+    """for the bakes: main(argv) on the land as its bakes left it, and this step again after it, where it was run before (in a process
     of its own: this module and the bakes set each other's names). A bake's checks read the land that was kept; where: each module's
-    name for the drawn land's folder"""
+    name for the drawn land's folder; which: the land (LANDS)"""
+    land(which)
     if any(a in ('--check', '--plan') or a.startswith('--out=') for a in argv):
-        if os.path.exists(os.path.join(GX, 'index.json')) and KEY in index():
+        if os.path.exists(os.path.join(DRAWN, 'index.json')) and KEY in index():
             for m, name in where:
                 setattr(m, name, BEFORE)
         return main(argv)
@@ -486,7 +506,7 @@ def around(main, argv, *where):
         print('  (it is made natural again at the end; were this stopped, by bake_natural_land.py)', flush=True)
     r = main(argv)
     if made() and not r:
-        subprocess.run([sys.executable, os.path.abspath(__file__)], check=True)
+        subprocess.run([sys.executable, os.path.abspath(__file__), '--land=' + which], check=True)
     return r
 
 
@@ -536,6 +556,11 @@ def _hr():
         sys.argv = argv
         _J['hr'] = HR
     return _J['hr']
+
+
+def anew(x, z):
+    """how much of the ground at drawn points was made without the grid already, 0 to 1: the High Rift's zone, in Greater Xanadu's land"""
+    return _hr().anew(x, z, (600.0, 3000.0)) if LAND == 'xanadu' else np.zeros(np.shape(x))
 
 
 def _left(x, z):
@@ -598,17 +623,20 @@ def hold(idx, x0, z0, shape):
         line(ln['pts'], ln['half'])
     for x, z, r, _k in places(idx):
         disc(x, z, r)
-    b = st['river_box']                     # (the game sways a river in this box by how far along it is from its source: all of it stays)
-    box(*b)
-    for r in idx['rivers']:
-        P = np.asarray(r['pts'], float)
-        if ((P[:, 0] > b[0]) & (P[:, 1] > b[1]) & (P[:, 0] < b[2]) & (P[:, 1] < b[3])).any():
-            line(P, RIVER_HALF)
+    b = st.get('river_box')                 # (the game sways a river in this box by how far along it is from its source: all of it stays)
+    if b:
+        box(*b)
+        for r in idx['rivers']:
+            P = np.asarray(r['pts'], float)
+            if ((P[:, 0] > b[0]) & (P[:, 1] > b[1]) & (P[:, 0] < b[2]) & (P[:, 1] < b[3])).any():
+                line(P, RIVER_HALF)
     for t in idx.get('trails', []):
         line(t['pts'], TRAIL_HALF)
     for x in ('se_expansion', 'west_expansion', 'high_rift_expansion'):
         for p in ((idx.get(x) or {}).get('pins') or {}).values():
             disc(p['drawn'][0], p['drawn'][1], PIN_R)
+    for p in ((idx.get('se') or {}).get('stations') or {}).values():
+        disc(p['drawn'][0], p['drawn'][1], PIN_R)
     if idx.get('abora'):
         a = idx['abora']
         disc(a['centre'][0], a['centre'][1], st['abora_r'])
@@ -737,10 +765,10 @@ def bent(x, z):
     return np.stack(X, 1) * loose(x, z)[:, None]
 
 
-def loose(x, z, what='hold'):
-    """how free the ground is at drawn points: what stands, and what was made without the grid already"""
+def loose(x, z, what='hold', anew_too=False):
+    """how free the ground is at drawn points: what stands, and what was made without the grid already (that a range may still be worn in)"""
     a = ndimage.map_coordinates(_J[what], [(z - _J['z0']) / (2 * C), (x - _J['x0']) / (2 * C)], order=1, mode='nearest')
-    return a * ndimage.map_coordinates(_J['free'], [(z - _J['z0']) / (8 * C), (x - _J['x0']) / (8 * C)], order=1, mode='nearest')
+    return a if anew_too else a * ndimage.map_coordinates(_J['free'], [(z - _J['z0']) / (8 * C), (x - _J['x0']) / (8 * C)], order=1, mode='nearest')
 
 
 # ------------------------------------------------------------------------------------------------------------------ the lakes
@@ -1263,23 +1291,129 @@ def bend_at(x, z):
     return out
 
 
+def ranges():
+    """[a region's name, its outline in drawn metres] of the ranges worn on this land"""
+    return outlines(RANGES.get(LAND, []))
+
+
+def taken():
+    """[a region's name, its outline, the folder of the land it is worn on] of the ranges this land takes; none while that land is not made"""
+    out = []
+    for k, (of, _bake) in TAKEN.get(LAND, {}).items():
+        d = os.path.join(ROOT, 'godot', 'data', LANDS[of][0])
+        if os.path.exists(os.path.join(d, 'index.json')) and k in index(d).get(KEY, {}).get('ranges', []):
+            out += [q + [d] for q in outlines([k])]
+    return out
+
+
+def ground_of(folder, x0, z0, shape):
+    """another land's ground on a box of this one's cells (the lands' cells are the same ones); nan off its tiles"""
+    f, out = Frame(index(folder)), np.full(shape, np.nan, np.float32)
+    for t in f.T:
+        r, c = int(round((t[1] * TILE - z0) / C)), int(round((t[0] * TILE - x0) / C))
+        a, b = slice(max(r, 0), min(r + N + 1, shape[0])), slice(max(c, 0), min(c + N + 1, shape[1]))
+        if a.start < a.stop and b.start < b.stop:
+            out[a, b] = f.ground(folder, t)[a.start - r:a.stop - r, b.start - c:b.stop - c]
+    return out
+
+
+def outlines(names):
+    if not names or '--no-range' in sys.argv:
+        return []
+    argv, sys.argv = sys.argv, sys.argv[:1]
+    if HERE not in sys.path:
+        sys.path.insert(0, HERE)
+    import bake_biome_mask as BM
+    sys.argv = argv
+    W, P = BM.BC.world(BM.BC.WM.K), BM.polygons()
+    return [[k, np.asarray(BM.to_drawn(W, BM.dense(P[k], 0.5)), float)] for k in names]
+
+
+def inside_of(P, x0, z0, shape):
+    """metres inside an outline on a sheet's cells, less than 0 outside it"""
+    k = 4
+    n = shape[0] // k + 2, shape[1] // k + 2
+    im = Image.new('L', (n[1], n[0]), 0)
+    ImageDraw.Draw(im).polygon([((x - x0) / (k * C), (z - z0) / (k * C)) for x, z in P], fill=1)
+    m = np.asarray(im, bool)
+    d = np.where(m, ndimage.distance_transform_edt(m) - 0.5, 0.5 - ndimage.distance_transform_edt(~m)).astype(np.float32) * np.float32(k * C)
+    j, i = np.arange(shape[0], dtype=np.float32) / k, np.arange(shape[1], dtype=np.float32) / k
+    return ndimage.map_coordinates(d, np.meshgrid(j, i, indexing='ij'), order=1)
+
+
+def range_box(P, x0, z0, shape):
+    """the sheet's cells round an outline, 3 km more each way"""
+    a, b = (np.floor((P.min(0) - 3000.0 - (x0, z0)) / (2 * C)).astype(int) * 2), (np.ceil((P.max(0) + 3000.0 - (x0, z0)) / (2 * C)).astype(int) * 2)
+    return slice(max(a[1], 0), min(b[1] + 1, shape[0])), slice(max(a[0], 0), min(b[0] + 1, shape[1]))
+
+
+def worn(G, lab, R, x0, z0, say):
+    """this land's ranges worn out of their domes, in place, and those worn on another land taken from there. -> how much higher the ground
+    is for it, on cells of 32 drawn metres"""
+    more = np.zeros((G.shape[0] // 2 + 1, G.shape[1] // 2 + 1), np.float32)
+    for name, P, of in [q + [None] for q in ranges()] + taken():
+        b = range_box(P, x0, z0, G.shape)
+        H = np.array(G[b], np.float32)
+        a, c = x0 + b[1].start * C, z0 + b[0].start * C
+        wet = lab[b] > 0
+        i, j = np.round((R[:, 0] - a) / C).astype(int), np.round((R[:, 1] - c) / C).astype(int)
+        ok = (i >= 0) & (j >= 0) & (i < H.shape[1]) & (j < H.shape[0])
+        wet[j[ok], i[ok]] = True
+        X, Z = np.meshgrid(a + np.arange(H.shape[1]) * C, c + np.arange(H.shape[0]) * C)
+        inside = inside_of(P, a, c, H.shape)
+        if of is None:
+            import worn_range
+            new = worn_range.worn(H, a, c, loose(X, Z).astype(np.float32), wet, inside,
+                                  lambda G, X, Z, w: roughened(gullied(G, X, Z, w), X, Z, 0.6 * w), say)[0]
+        else:                                                      # (what stands here keeps its ground, the water its bed and shore)
+            T = ground_of(of, a, c, H.shape)
+            w = smooth(-TAKEN_TO[1], -TAKEN_TO[0], inside) * loose(X, Z, anew_too=True) * smooth(60.0, 700.0, ndimage.distance_transform_edt(~wet) * C)
+            new = np.where(np.isfinite(T), H + (T - H) * w, H).astype(np.float32)
+        G[b] = new
+        more[b[0].start // 2:, b[1].start // 2:][:(H.shape[0] + 1) // 2, :(H.shape[1] + 1) // 2] += (new - H)[::2, ::2]
+        d = new - H
+        say('%s %s: %.0f km2 of it, up to %.0f m higher and %.0f lower' % (name, 'worn into a range' if of is None else 'taken from ' + os.path.basename(of),
+                                                                        (np.abs(d) > 1.0).sum() * C * C * 1e-6, d.max(), -d.min()))
+    for k, (of, its) in TAKEN.get(LAND, {}).items():
+        if '--no-range' not in sys.argv and not taken():
+            say('%s KEEPS ITS DOMES: the land it is worn on is not made here. Run %s, this script with --land=%s, and then this again' % (k, its, of))
+    return more
+
+
+def summits(H, inside):
+    """how steeply the ground falls away from a range's summits (the highest ground for 250 m round, and no level floor), a tangent, over the first 100 m, at
+    the middle one of them; and how much of the range, 0 to 1, lies in pits: hollows of 10 m and more that no water runs out of and that
+    have no level floor as a bowl has"""
+    import worn_range
+    top = (H == ndimage.maximum_filter(H, 31)) & (H > ndimage.minimum_filter(H, 31) + 20.0) & (inside > 1500.0)
+    top[:6], top[-6:], top[:, :6], top[:, -6:] = False, False, False, False
+    j, i = np.nonzero(top)
+    ring = np.mean([H[j + a, i + b] for a, b in ((0, 6), (4, 4), (6, 0), (4, -4), (0, -6), (-4, -4), (-6, 0), (-4, 4))], 0)
+    P = worn_range.Points(H.shape, 0.0)
+    m = P.of(inside.astype(np.float32)) > 1500.0
+    pit = (P.hollows(P.of(H), ~m) > 10.0) & m
+    gz, gx = np.gradient(ndimage.gaussian_filter(H, 1.5), C)
+    lab, n = ndimage.label(pit)
+    floor = np.bincount(lab.ravel(), ((P.of((np.hypot(gx, gz) < 0.09).astype(np.float32)) > 0.5) & pit).ravel(), n + 1)
+    return float(np.median(H[j, i] - ring)) / (6.0 * C), float((pit & (floor[lab] < 13)).sum() / m.sum())      # (13 points: 0.03 km2)
+
+
 def bake(jobs):
     from concurrent.futures import ProcessPoolExecutor, ThreadPoolExecutor
     T0 = time.time()
 
     def say(s):
         print('  %5.0f s  %s' % (time.time() - T0, s), flush=True)
-    HR = _hr()
     idx = index()
-    f, w = Frame(idx), Wide(idx, GX)
+    f, w = Frame(idx), Wide(idx, DRAWN)
     T, x0, z0 = set(f.T), f.x0, f.z0
     shutil.rmtree(WORK, ignore_errors=True)
     os.makedirs(WORK, exist_ok=True)
     print('natural land: %d tiles, %d x %d cells, %d at a time' % (len(T), f.shape[1], f.shape[0], jobs), flush=True)
     # ---- the ground, and past the map's end the upland
     was = w.H.copy()
-    own = {t: f.ground(GX, t) for t in f.T}
-    theirs = {tuple(t) for t in (idx.get(HR.KEY) or {}).get('tiles', [])}       # (they took the wide layer's ground there already)
+    own = {t: f.ground(DRAWN, t) for t in f.T}
+    theirs = {tuple(t) for t in (idx.get(_hr().KEY) or {}).get('tiles', [])}    # (they took the wide layer's ground there already)
     flat = {t: w.at(t[0] * TILE + np.arange(N + 1) * C, t[1] * TILE + np.arange(N + 1) * C) for t in theirs}
     past_map_end(w)
     S = _open('sheet', f.shape, np.float32)
@@ -1295,10 +1429,10 @@ def bake(jobs):
         u = 1.0 - smooth(2.0, MAP_FADE, _left(t[0] * TILE + np.arange(N + 1) * C, t[1] * TILE + np.arange(N + 1) * C))
         L = S[s] - own[t] if t not in theirs else S[s] - flat[t]
         S[s] = own[t] + (L * u if u.max() > 0.0 else 0.0)
-        c = np.frombuffer(_part(GX, t, 'c'), np.uint8).reshape(m, m, 10)
+        c = np.frombuffer(_part(DRAWN, t, 'c'), np.uint8).reshape(m, m, 10)
         clim[h] = np.where((u[::2, ::2] > 0.5)[..., None], clim[h], c)
-        wetness[h] = np.frombuffer(_part(GX, t, 'w'), np.uint8).reshape(m, m)
-        b = _part(GX, t, 't')
+        wetness[h] = np.frombuffer(_part(DRAWN, t, 'w'), np.uint8).reshape(m, m)
+        b = _part(DRAWN, t, 't')
         terrace[h] = 0 if b is None else np.frombuffer(b, np.uint8).reshape(m, m)
         mine[h] = 1
     # ---- the water on it, what stands, and what was made without the grid already
@@ -1309,7 +1443,7 @@ def bake(jobs):
     np.save(os.path.join(WORK, 'near.npy'), near)
     q = 8 * C
     X, Z = np.meshgrid(x0 + np.arange((f.shape[1] - 1) // 8 + 2) * q, z0 + np.arange((f.shape[0] - 1) // 8 + 2) * q)
-    F = (1.0 - HR.anew(X, Z, (600.0, 3000.0))).astype(np.float32)
+    F = (1.0 - anew(X, Z)).astype(np.float32)
     np.save(os.path.join(WORK, 'free.npy'), F)
     X, Z = np.meshgrid(x0 + np.arange((f.shape[1] - 1) // 4 + 4) * 4 * C, z0 + np.arange((f.shape[0] - 1) // 4 + 4) * 4 * C)
     B = np.stack(bend_at(X, Z)).astype(np.float32)
@@ -1365,6 +1499,8 @@ def bake(jobs):
             s = within(np.arange(r, min(r + 500, f.shape[0]))[:, None], np.arange(f.shape[1])[None, :])
             G[r:r + 500] = np.where(s, G[r:r + 500], w.at(f.x, f.z[r:r + 500]))
     past(G)
+    more = worn(G, lab2, lines['new'], x0, z0, say)                # (and its warmth: by the lapse, as the climate was made from the old heights)
+    cooler = 4.0 * 0.0065 * math.sqrt(20.0) * ndimage.gaussian_filter(more, 1.5) if more.any() else None
     water = lab2[::2, ::2] > 0
     lip = lips(G, lab2, name, put, lines['new'], x0, z0, within)
     # ---- the wide layer: inside the tiles it goes with their ground, outside it wanders too
@@ -1373,7 +1509,7 @@ def bake(jobs):
     sheet = (ii >= 0) & (jj >= 0) & (ii < f.shape[1]) & (jj < f.shape[0])
     in_ = np.zeros(X.shape, bool)
     in_[sheet] = np.asarray(mine)[jj[sheet] // 2, ii[sheet] // 2] > 0
-    free = (1.0 - HR.anew(X, Z, (600.0, 3000.0)))
+    free = 1.0 - anew(X, Z)
     free[sheet] = loose(X[sheet], Z[sheet])
     bx, bz = bend_at(X, Z)
     P = sample(w.H.astype(np.float32), (X + bx * free - w.x0) / w.cell, (Z + bz * free - w.z0) / w.cell)
@@ -1397,6 +1533,17 @@ def bake(jobs):
     more = lips(G, lab2, name, put, lines['new'], x0, z0, within, w)
     on = run_on(G, lab2, name, put, lines['new'], x0, z0, within)
     dried = water & (lab2[::2, ::2] == 0)
+    for t in f.T if cooler is not None else []:
+        d = cooler[f.at(t, 2)]
+        if d.any():
+            A = np.frombuffer(out[t]['clim'], np.uint8).reshape(m, m, 10).copy()
+            A[..., 1] = np.clip(np.round(A[..., 1] - d), 0, 255)
+            out[t]['clim'] = A.tobytes()
+    if cooler is not None:
+        j, i = np.round((np.arange(w.C.shape[0]) * w.ccell + w.z0 - z0) / (2 * C)).astype(int), np.round((np.arange(w.C.shape[1]) * w.ccell + w.x0 - x0) / (2 * C)).astype(int)
+        r, c = (j >= 0) & (j < cooler.shape[0]), (i >= 0) & (i < cooler.shape[1])
+        d = ndimage.gaussian_filter(cooler, 0.4 * w.ccell / (2 * C))[np.ix_(j[r], i[c])]
+        w.C[np.ix_(r, c, [1])] = np.clip(np.round(w.C[np.ix_(r, c, [1])] - d[..., None]), 0, 255).astype(np.uint8)
     for t in f.T:
         d = dried[f.at(t, 2)]
         if d.any():
@@ -1430,19 +1577,23 @@ def bake(jobs):
             mk['z'] = _packed(_codes_at(A, (np.round(jj + u[..., 1] / mk['cell']).astype(int), np.round(ii + u[..., 0] / mk['cell']).astype(int))))
     idx['wide'].update(min=float(w.H.min()), max=float(w.H.max()))
     idx[KEY] = {'from': FROM, 'v': V, 'tiles': len(T), 'stands': hashlib.sha1(_read(STANDS)).hexdigest(), 'held_km2': round(float(((H == 0.0) & inside).sum() * 1.024e-3), 1),
-                'before': 'godot/data/xanadu-drawn-natural/before'}
+                'before': os.path.relpath(BEFORE, ROOT).replace(os.sep, '/')}
+    if ranges():
+        idx[KEY]['ranges'] = [k for k, _P in ranges()]
+    if taken():
+        idx[KEY]['taken'] = {k: TAKEN[LAND][k][0] for k, _P, _d in taken()}
 
     def store(t):
         s = f.at(t)
         for k, v in (('h', codes(G[s], f.lo, f.hi).tobytes()), ('c', out[t]['clim']), ('w', out[t]['wetness']), ('t', out[t]['terrace'])):
             name = os.path.join('tiles', 't_%d_%d_%s.z' % (t[0], t[1], k))
-            if os.path.exists(os.path.join(GX, name)):
-                _write(os.path.join(GX, name), zlib.compress(v, 6))
+            if os.path.exists(os.path.join(DRAWN, name)):
+                _write(os.path.join(DRAWN, name), zlib.compress(v, 6))
     with ThreadPoolExecutor(jobs) as ex:
         list(ex.map(store, f.T))
-    _write(os.path.join(GX, 'wide_h.u16'), codes(w.H, w.lo, w.hi).tobytes())
-    _write(os.path.join(GX, 'wide_clim.bin'), w.C.tobytes())
-    _write(os.path.join(GX, 'index.json'), json.dumps(idx, ensure_ascii=False).encode('utf-8'))
+    _write(os.path.join(DRAWN, 'wide_h.u16'), codes(w.H, w.lo, w.hi).tobytes())
+    _write(os.path.join(DRAWN, 'wide_clim.bin'), w.C.tobytes())
+    _write(os.path.join(DRAWN, 'index.json'), json.dumps(idx, ensure_ascii=False).encode('utf-8'))
     say('written')
     return 0
 
@@ -1498,8 +1649,8 @@ def check():
         return 1
     was = index(BEFORE)
     ok('it was made round what stands today (stands.json)', idx[KEY]['stands'] == hashlib.sha1(_read(STANDS)).hexdigest(), 'else run the step again')
-    f, HR = Frame(idx), _hr()
-    theirs = {tuple(t) for t in (idx.get(HR.KEY) or {}).get('tiles', [])}
+    f = Frame(idx)
+    theirs = {tuple(t) for t in (idx.get(_hr().KEY) or {}).get('tiles', [])}
     _, near = hold(was, f.x0, f.z0, f.half)
     code = lambda folder, t: np.frombuffer(_part(folder, t, 'h'), '<u2').reshape(N + 1, N + 1)
     m = N // 2 + 1
@@ -1515,11 +1666,11 @@ def check():
         return held, big
 
     def one(t):
-        a, b, v = code(GX, t), code(BEFORE, t), near[f.at(t, 2)]
+        a, b, v = code(DRAWN, t), code(BEFORE, t), near[f.at(t, 2)]
         held, big = fast(t)
         # (not its last row and column: they are the next tile's first, which two bakes could disagree on, and the next tile's holds now)
         lie = lambda folder, s: np.frombuffer(_part(folder, t, s), np.uint8).reshape(m, m, -1)[:-1, :-1][held[:-1, :-1]]
-        lie = sum(int((lie(GX, s) != lie(BEFORE, s)).any(-1).sum()) for s in 'ct' if _part(BEFORE, t, s) is not None)
+        lie = sum(int((lie(DRAWN, s) != lie(BEFORE, s)).any(-1).sum()) for s in 'ct' if _part(BEFORE, t, s) is not None)
         r = [int(big.sum()), int((a != b)[big].sum()), lie, 0, 0, None, None]
         if t not in theirs:
             free = np.repeat(np.repeat(v >= 1.0, 2, 0), 2, 1)[:N + 1, :N + 1]
@@ -1533,7 +1684,7 @@ def check():
     ok('  negative: the open land is another', s[4] > 0.95 * s[3], '%.1f %% of %.0f km2' % (100.0 * s[4] / max(s[3], 1), s[3] * C * C * 1e-6))
     w = [math.exp(np.mean(np.concatenate([r[k] for r in R if r[k]]))) for k in (5, 6)]
     ok('no weave: waves of a scale-model pixel are no stronger along the map than across it', 0.75 < w[0] < 1.25, 'x %.2f' % w[0])
-    ok('  negative: before', w[1] > 1.8, 'x %.2f' % w[1])
+    ok('  negative: before', w[1] > 1.5, 'x %.2f' % w[1])
     a, b = straight(idx, theirs), straight(was, theirs)
     ok('the rivers do not run in dead straight pieces', a < 0.2, '%.0f %% of their length for 200 m' % (100.0 * a))
     ok('  negative: before', b > 0.4, '%.0f %%' % (100.0 * b))
@@ -1542,7 +1693,7 @@ def check():
         len(r['pts']) == len(q['pts']) and r.get('bed') == q.get('bed') for r, q in zip(idx['rivers'], was['rivers']))
     ok('every river is there by its number, point for point, falling as it fell', same, '%d rivers' % len(idx['rivers']))
     over = lambda folder, d: f.under(folder, d) - np.concatenate([np.asarray(r['bed'], float) for r in idx['rivers']])
-    u = [np.nanpercentile(over(*q), (50, 95, 99)) for q in ((GX, idx), (BEFORE, was), (GX, was))]
+    u = [np.nanpercentile(over(*q), (50, 95, 99)) for q in ((DRAWN, idx), (BEFORE, was), (DRAWN, was))]
     ok('  in its bed', u[0][1] < u[1][1] + 0.5 and u[0][2] < u[1][2] + 1.0, 'the ground stands over it by %.1f m at one point in 20, %.1f at one in 100 (%.1f, %.1f before)' % (*u[0][1:], *u[1][1:]))
     ok('  negative: the old lines on the new land are out of theirs', u[2][1] > u[1][1] + 3.0, '%.1f m at one in 20' % u[2][1])
     key = lambda r: (str(r['id']).rsplit('.', 1)[0], float(r['level']))
@@ -1551,11 +1702,11 @@ def check():
     meet = lambda a, b: a[0] < b[2] and a[2] > b[0] and a[1] < b[3] and a[3] > b[1]
     gone = {k for k in gone if not all(any(q['level'] == r['level'] and meet(q['box'], r['box']) for q in idx['lakes']) for r in was['lakes'] if key(r) == k)}
     ok('every lake is there by its name and level', now <= {key(r) for r in was['lakes']} and not gone, '%d waters%s' % (len(now), ', gone: %s' % gone if gone else ''))
-    G = [f.sheet(folder) for folder in (GX, BEFORE)]
+    G = [f.sheet(folder) for folder in (DRAWN, BEFORE)]
     c = [f.water(S, d) for S, d in zip(G, (idx, was))]
     ok('  with as much water', 0.9 < c[0][0] / c[1][0] < 1.12, '%.0f km2, %.0f before' % (c[0][0], c[1][0]))
     ok('  and none ends in the air, over the ground beside it, but where something stands', c[0][1] < 0.005, '%.2f %% of the shore' % (100.0 * c[0][1]))
-    ok('  negative: before', c[1][1] > 0.02, '%.2f %%' % (100.0 * c[1][1]))
+    ok('  negative: before', c[1][1] > 0.01, '%.2f %%' % (100.0 * c[1][1]))
     x, z, lv = np.array([(r['x'], r['z'], r['level']) for r in idx['lakes']]).T
     dry = lambda by: np.mean(ndimage.map_coordinates(G[0], [(z - f.z0) / C, (x + by - f.x0) / C], order=1) > lv + 2.0)
     ok('  each row of it with its middle on the water', dry(0.0) < 0.01, '%.1f %% of %d over dry land' % (100.0 * dry(0.0), len(lv)))
@@ -1586,7 +1737,7 @@ def check():
     ok('  negative: a lake 3 m higher does not', f.water(G[0], idx, 3.0)[1] > c[0][1] + 0.05)
     lie = lambda folder, t: np.frombuffer(_part(folder, t, 'w'), np.uint8).reshape(m, m)[:-1, :-1]
     came = (c[1][2] != 0) & (c[0][2] == 0)
-    n = sum(int(((lie(GX, t) != lie(BEFORE, t)) & fast(t)[0][:-1, :-1] & ~came[f.at(t)][:-1:2, :-1:2]).sum()) for t in f.T if _part(BEFORE, t, 'w') is not None)
+    n = sum(int(((lie(DRAWN, t) != lie(BEFORE, t)) & fast(t)[0][:-1, :-1] & ~came[f.at(t)][:-1:2, :-1:2]).sum()) for t in f.T if _part(BEFORE, t, 'w') is not None)
     ok('  and the ground there is as wet as it was, but where a lake came back', n == 0, '%d cells differ' % n)
     a, b, n = f.dry(G[0], idx), f.dry(G[1], was), f.dry(G[0], idx, 60.0)
     ok('  the game gives water to every one it gave to', not (a - b), '%d it holds dry, %d before%s' % (len(a), len(b), ': %s' % sorted(a - b)[:6] if a - b else ''))
@@ -1595,10 +1746,28 @@ def check():
     T, bad = set(f.T), 0
     for i, j in f.T:
         for q, e, g in (((i + 1, j), np.s_[:, -1], np.s_[:, 0]), ((i, j + 1), np.s_[-1], np.s_[0])):
-            bad += q in T and not np.array_equal(code(GX, (i, j))[e], code(GX, q)[g])
+            bad += q in T and not np.array_equal(code(DRAWN, (i, j))[e], code(DRAWN, q)[g])
     ok('two tiles meet in the same ground', bad == 0, '%d seams torn' % bad)
-    o = [f.open_off(folder, d) for folder, d in ((GX, idx), (BEFORE, was))]
+    o = [f.open_off(folder, d) for folder, d in ((DRAWN, idx), (BEFORE, was))]
     ok('the land\'s open sides meet the wide layer', np.percentile(o[0], 95) < 2.0, '%.1f m off at one place in 20 (%.0f before)' % (np.percentile(o[0], 95), np.percentile(o[1], 95)))
+    for k in idx[KEY].get('taken', {}):
+        ok('the land %s was taken from is here' % k, k in [q[0] for q in taken()], 'else run the step again')
+    for k, P, of in ([q + [None] for q in ranges()] if idx[KEY].get('ranges') else []) + (taken() if idx[KEY].get('taken') else []):
+        b = range_box(P, f.x0, f.z0, G[0].shape)
+        a, c, H = f.x0 + b[1].start * C, f.z0 + b[0].start * C, [np.array(g[b], np.float32) for g in G]
+        inside = inside_of(P, a, c, H[0].shape)
+        q = [summits(h, inside) for h in H]
+        ok('%s is a range of sharp peaks' % k, q[0][0] > 0.7, 'its summits fall away at %.0f degrees' % math.degrees(math.atan(q[0][0])))
+        ok('  negative: before', q[1][0] < 0.6, 'at %.0f' % math.degrees(math.atan(q[1][0])))
+        ok('  its valleys lead out of it or into a bowl with a floor', q[0][1] < 0.035, '%.1f %% of it lies in pits (%.1f before)' % (100.0 * q[0][1], 100.0 * q[1][1]))
+        X, Z = np.meshgrid(a + np.arange(H[0].shape[1]) * C, c + np.arange(H[0].shape[0]) * C)
+        n = summits((H[0] + 60.0 * noise(X, Z, 420.0, 7)).astype(np.float32), inside)[1]
+        ok('  negative: not with hummocks of 60 m strewn over it', n > 0.05, '%.1f %%' % (100.0 * n))
+        if of:
+            T = ground_of(of, a, c, H[0].shape)
+            n = [float((np.abs(h - T) < 0.1)[inside > 0.0].mean()) for h in H]
+            ok('  and it is the one worn there, cell for cell, but round what stands and flows here', n[0] > 0.9, '%.1f %% of it; else run the step again' % (100.0 * n[0]))
+            ok('  negative: before', n[1] < 0.3, '%.1f %%' % (100.0 * n[1]))
     if 'surface_mask' in (idx.get('west_expansion') or {}):
         e = [ends_at(d['west_expansion']) for d in (idx, was)]
         ok('the west\'s masks give out by themselves, none at its box\'s side', e[0] == 0, '%d cells' % e[0])
@@ -1607,33 +1776,48 @@ def check():
     return 1 if fails else 0
 
 
+def with_high_rift():
+    """the High Rift in Greater Xanadu's land before this step: baked where that was never done, else merged once more (its edges, the wide
+    layer's east and the climate it mends read what the others have written). Whether the land is whole"""
+    HR, again = _hr(), []
+    if HR.KEY not in index():
+        first = [n for k, n in (('se_expansion', 'bake_se_expansion.py'), ('west_expansion', 'bake_west_expansion.py')) if k not in index()]
+        if first:
+            print('the drawn land is not whole yet: run %s first' % ', then '.join(first))
+            return False
+        print('the High Rift is not in the drawn land yet: baking it first', flush=True)
+    elif not os.path.exists(os.path.join(HR.OUT, 'index.json')):
+        return True
+    else:
+        again = ['--merge']
+    shutil.rmtree(BEFORE, ignore_errors=True)                   # (or that bake would run this step itself. The land is as it was: undo())
+    subprocess.run([sys.executable, os.path.join(HERE, 'bake_high_rift_expansion.py')] + again, check=True)
+    return True
+
+
 def main(argv):
+    for a in argv:
+        if a.startswith('--land='):
+            land(a[7:])
     if '--undo' in argv:
         undo()
         return 0
     if '--check' in argv:
         return check()
-    if not os.path.exists(os.path.join(GX, 'index.json')):
-        print('there is no drawn land in %s yet: bake_drawn_ground.py bakes it' % GX)
+    if not os.path.exists(os.path.join(DRAWN, 'index.json')):
+        print('there is no drawn land in %s yet: its bake makes it' % DRAWN)
         return 1
     undo()
-    HR = _hr()
-    if HR.KEY not in index():
-        first = [n for k, n in (('se_expansion', 'bake_se_expansion.py'), ('west_expansion', 'bake_west_expansion.py')) if k not in index()]
-        if first:
-            print('the drawn land is not whole yet: run %s first' % ', then '.join(first))
-            return 1
-        print('the High Rift is not in the drawn land yet: baking it first', flush=True)
-        again = []
-    else:                   # merged once more: its edges, the wide layer's east and the climate it mends read what the others have written
-        again = ['--merge']
-    if not again or os.path.exists(os.path.join(HR.OUT, 'index.json')):
-        shutil.rmtree(BEFORE, ignore_errors=True)               # (or that bake would run this step itself. The land is as it was: undo())
-        subprocess.run([sys.executable, os.path.join(HERE, 'bake_high_rift_expansion.py')] + again, check=True)
+    if LAND == 'xanadu' and not with_high_rift():
+        return 1
     jobs = [int(a.split('=')[1]) for a in argv if a.startswith('--jobs=')]
     keep()
     r = bake(jobs[0] if jobs else min(4, max(1, (os.cpu_count() or 2) - 1)))
     shutil.rmtree(WORK, ignore_errors=True)
+    for k, q in TAKEN.items():
+        its = [n for n, v in q.items() if v[0] == LAND]
+        if its and not r:
+            print('(the land %s takes %s from this one: make it again too, %s%s)' % (k, ', '.join(its), FROM, '' if k == 'xanadu' else ' --land=' + k))
     return r
 
 

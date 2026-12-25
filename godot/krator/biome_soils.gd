@@ -241,13 +241,14 @@ static func _array(pack: Dictionary, part: String, role: String) -> Texture2DArr
 
 
 ## the ground drawn by the rules. off: the scene's origin in the sphere's frame (region.off); maps: it can also draw the rules' own maps
-## (bs_debug, tests/xanadu_terrain_look.gd). {} and a warning when a file is missing
-static func switch_on(mat: ShaderMaterial, off: Vector2, maps := false) -> Dictionary:
+## (bs_debug, tests/xanadu_terrain_look.gd); map_at: another drawn land's control map (data/se-basins/terrain_control). {} and a warning when
+## a file is missing
+static func switch_on(mat: ShaderMaterial, off: Vector2, maps := false, map_at := MAP) -> Dictionary:
 	var t0 := Time.get_ticks_msec()
 	var rules := read(RULES)
-	var map := read(MAP + ".json")
+	var map := read(map_at + ".json")
 	var pack := read(PACK + "soils.json")
-	var ctl := Image.load_from_file(MAP + ".png")
+	var ctl := Image.load_from_file(map_at + ".png")
 	if rules.is_empty() or map.is_empty() or pack.is_empty() or ctl == null:
 		push_warning("biome_soils: a file is missing (openworld/xanadu-sphere/tools/bake_terrain_control.py, godot/tools/pack_biome_soils.py)")
 		return {}

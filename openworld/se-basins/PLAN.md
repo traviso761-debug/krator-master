@@ -60,6 +60,8 @@ The bake's own differences from Greater Xanadu's, each to be carried over at the
 
 1. Bake or copy the SE tiles into `godot/data/xanadu-drawn/tiles/` (the names do not clash: Greater Xanadu has none east of
    i -14; where both have a tile, i -14 and -13, keep Greater Xanadu's and re-run this bake's `--check` seam test against it).
+   Since then its expansions hold more of them (i -14 to -11 at every j here, and i -10 at j -5 and -4). Ricochet Peaks, which lies whole on
+   both, is the same ground on both: Greater Xanadu takes it from here (`bake_natural_land.py`, `TAKEN`; item 17), so either's tiles will do there.
 2. Merge the index: `tile.list`, `lakes` (ids `se.lake.*` are unique), `streams_lines` / `rivers` (`se.river.*`), `se` (the
    stations and regions) under its own key. The wide layer: re-cut Greater Xanadu's `wide` to cover both, or teach
    `eh_region_ground.gd` a second wide layer (one array more; the fallback order wide-then-SE's).
@@ -152,7 +154,8 @@ runs in place: 7,762 builder plants, 217 animals, 266 buildings, 43 landforms; t
 water and Ricochet alone grows boreal trees.
 
 **Open issues, worst first.**
-1. **The floors are bare between stations.** At walking height the basins are a tan, evenly tiled ground (the tiling reads
+1. ~~The floors are bare between stations.~~ (2026-12-25: issue 8's grass and, with `--soils`, item 17.)
+   At walking height the basins are a tan, evenly tiled ground (the tiling reads
    as rows converging on the horizon) with the station's flora only round its pin. The streamed plants (`sb_flora.gd`,
    900 a 512 m block) are too sparse to dress the near ground and too few kinds: the red column plants dominate the
    Loom aerial. Wanted: 3D grass or low ground cover from the biome kits near the eye, a denser near ring. Part fixed
@@ -176,7 +179,8 @@ water and Ricochet alone grows boreal trees.
    (2026-12-21): the submodule `godot/assets/third-party/licensed` checked out (32e9526, its LFS objects from the local
    `krator-licensed` clone), and KRockStream streams them as in GX (tested: 359 at Pit Floor). None stood in frame in the
    floor shots yet.
-4. **Steep crater walls streak** (Ricochet, High Bowl): the ground's texture stretches down the near-vertical walls of the
+4. ~~Steep crater walls streak~~ (2026-12-25: with `--soils`, item 17).
+   Ricochet, High Bowl: the ground's texture stretches down the near-vertical walls of the
    model's craters. Cause found: the bake's index named the rock slot `caldera_rock`, a layer the SE set does not have, so
    `tex_rock` (and with it the triplanar rock on the walls) was never filled. The slots now take the set's names
    (`bake_se_drawn.py`, index rebaked). The second batch shows the crater walls as banded rock, no longer washed out; the
@@ -237,9 +241,8 @@ water and Ricochet alone grows boreal trees.
     so the tiles, the wide layer, the lakes and the rivers all carry it and it joins GX baked in (the Twins' relief is a
     runtime offset; this needs no runtime code). Zero past the polygon (eased over 1 km), within 500 m of every station's
     pin (full by 1.2 km), near the model's water and rivers. Ricochet's 10 tiles rebaked (`--redo=ricochetpeaks`, 13 min).
-    Shots `ricochet_range_*_9.png`: peaks and bowls under haze. Still to do: the peaks are smooth domes at the eye (the
-    16 m cells and the crest rounding): rock outcrops and scree on them, and the climate grid does not see the relief
-    (lithology by the model's ground). The Ring Lake ground shot (`ricochet_ground_ringlake_*`) frames an empty flat plain
+    Shots `ricochet_range_*_9.png`: peaks and bowls under haze. The peaks were smooth domes at the eye and the climate grid did not see the
+    relief: both answered in item 17 (2026-12-25). The Ring Lake ground shot (`ricochet_ground_ringlake_*`) frames an empty flat plain
     since batch 6: its view or the ground under it is wrong, to trace.
 12. ~~The Siphon Pits' and the Slabfields' landforms are mostly not there~~ (batch `*_12.png`). Built (2026-12-22,
     `se_basins/sb_landforms.gd`, recipes in `sb_sites.gd LANDFORMS`, after the owner's references, item 14): eleven
@@ -346,6 +349,28 @@ water and Ricochet alone grows boreal trees.
     - Kyrene's far wreck and dome glowed white at night (shots `fog_polynya_*_32`): its shaders add the distance haze as
       emission, dimmed only by the Kyrene page's own clock. `sb_kyrene.gd _haze_by_hour` now scales `haze_col` by the
       region's daylight and eclipse (2% at night). Tested in `se_kyrene_open_test.gd` (3 h dim, 15 h full).
+17. **Natural land, a worn range and the biomes' soils** (the owner, 2026-12-24: "let's give its terrain an upgrade as well"): what Greater Xanadu
+    got, here. `openworld/xanadu-sphere/PLAN-TERRAIN-ROLLOUT.md` has how it works; this is what is the basin's own.
+    - **The land** (`openworld/xanadu-sphere/tools/bake_natural_land.py --land=se-basins`; run once, `bake_se_drawn.py` runs it again itself after
+      every bake; `--check`, `--undo`): the scale model's 100 m pixels are out of all 30 tiles, their weave of straight lines, stairs and ruled
+      river reaches with them. What stands keeps its ground to the byte: 24 stations, the five towns, Darling (`openworld/se-basins/stands.json`,
+      which the game writes: `godot/tools/se_basins_stands.gd`; run it again when one is moved or added). 19 km2 is held, 98.9% of 7,660 km2 is new; 47% of the
+      rivers' reaches ran dead straight and 9% do. 21 lakes whose water ended in the air got a lip of rock.
+    - **Ricochet Peaks is worn, not drawn** (`worn_range.py`; the open half of issue 10). The bake's relief is left as rain would leave it:
+      streams cut back into a rough upland until only sharp crests stand between them, so every ridge branches and every valley drains. The summits
+      fall away at 41 degrees (27 before), the twelve named craters keep their floors (within 80 m of their level) under walls of 900 to 2,300 m,
+      59 of 62 bowls stay closed, and the ground under the stations is as it was. The tiles' climate goes with the heights. `--no-range` leaves
+      the domes. Greater Xanadu's tiles hold the range too, and take it from this land, cell for cell but round what stands and flows there: after a
+      bake here, run `bake_natural_land.py` for that land again (this land's run says so at its end).
+    - **The ground, with `--soils`** (off until the rollout's step T3, as in Greater Xanadu): five rows in
+      `godot/data/xanadu-sphere/terrain_rules.json`: Loom Chasms, Siphon Pits, Slabfields, Ricochet Peaks, and the maars' floors as a biome of
+      their own (issue 15's microclimate), found by the landforms' discs. Their rain and heights come from the bake's own climate. The borders between them and
+      with their neighbours are in the same table. The map: `godot/data/se-basins/terrain_control.png` (`bake_terrain_control.py --land=se-basins`,
+      `--check`). Issue 15's block in `es_ground.gdshader` (`sbv_*`) is not drawn with it: its colours are in the rows.
+    - **Grass, plants, field stones and the ground at the walker's feet** read the same rows (`krator/biome_lie.gd`, `krator/near_ground.gd`), each with its
+      switch: `--no-rules-plants`, `--no-near-ground`. The far woods stand turned against the grid (`woods_turn`, `--no-woods-turn`), with or without
+      `--soils`.
+    - It answers issue 1 (one colour, rows of tiles), issue 4 (streaks down the steepest walls) and the rest of issue 10 (smooth domes).
 11. Load time on this machine (15 GB, mostly paged out): the stations build in 20 s, but the first view's ground and plants
     took 2 to 13 minutes to settle while other sessions held the memory.
 

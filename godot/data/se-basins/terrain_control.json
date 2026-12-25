@@ -1,0 +1,263 @@
+{
+ "format": "krator-terrain-control",
+ "frame": "the sphere frame: drawn metres east and south of px 960,1540 (region scene_to_sphere)",
+ "box": [
+  -225280.0,
+  -129024.0,
+  -126976.0,
+  -47104.0
+ ],
+ "cell": 64.0,
+ "n": [
+  1536,
+  1280
+ ],
+ "d_step": 8.0,
+ "rain_step": 16.0,
+ "frost": {
+  "says": "the real height where the warmest month stays at 0 C: bytes of step_m, row by row, zlib in base64",
+  "cell": 1024.0,
+  "n": [
+   96,
+   80
+  ],
+  "step_m": 50.0,
+  "zlib": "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"
+ },
+ "relief": "the drawn wide layer (md5 6b2531a14daf) and the scale model past it",
+ "rules_md5": "70e776061d311679acbe677e4dbe7d16",
+ "biomes": [
+  "xanadu",
+  "oidong",
+  "opal",
+  "twins",
+  "catch",
+  "bowl",
+  "stalker_range",
+  "se_outer_wall",
+  "high_rift",
+  "godthrone",
+  "ricochet_peaks",
+  "siphon_pits",
+  "slabfields",
+  "loom_chasms",
+  "maar_floor",
+  "outland"
+ ],
+ "km2": {
+  "xanadu": 109.1,
+  "oidong": 223.6,
+  "opal": 96.4,
+  "twins": 141.2,
+  "catch": 314.4,
+  "bowl": 1093.4,
+  "stalker_range": 830.5,
+  "se_outer_wall": 449.7,
+  "high_rift": 256.6,
+  "godthrone": 88.4,
+  "ricochet_peaks": 696.4,
+  "siphon_pits": 532.8,
+  "slabfields": 458.7,
+  "loom_chasms": 984.1,
+  "maar_floor": 1.9,
+  "outland": 1775.8
+ },
+ "pairs": [
+  [
+   "twins",
+   "xanadu",
+   "hollows"
+  ],
+  [
+   "oidong",
+   "xanadu",
+   "mosaic"
+  ],
+  [
+   "xanadu",
+   "opal",
+   "scarp"
+  ],
+  [
+   "oidong",
+   "high_rift",
+   "hollows"
+  ],
+  [
+   "twins",
+   "oidong",
+   "mosaic"
+  ],
+  [
+   "twins",
+   "catch",
+   "tongues"
+  ],
+  [
+   "se_outer_wall",
+   "catch",
+   "tongues"
+  ],
+  [
+   "stalker_range",
+   "catch",
+   "tongues"
+  ],
+  [
+   "stalker_range",
+   "se_outer_wall",
+   "mosaic"
+  ],
+  [
+   "se_outer_wall",
+   "bowl",
+   "tongues"
+  ],
+  [
+   "godthrone",
+   "xanadu",
+   "tongues"
+  ],
+  [
+   "godthrone",
+   "twins",
+   "mosaic"
+  ],
+  [
+   "godthrone",
+   "catch",
+   "tongues"
+  ],
+  [
+   "se_outer_wall",
+   "godthrone",
+   "mosaic"
+  ],
+  [
+   "ricochet_peaks",
+   "oidong",
+   "mosaic"
+  ],
+  [
+   "ricochet_peaks",
+   "twins",
+   "tongues"
+  ],
+  [
+   "ricochet_peaks",
+   "catch",
+   "tongues"
+  ],
+  [
+   "ricochet_peaks",
+   "stalker_range",
+   "mosaic"
+  ],
+  [
+   "high_rift",
+   "ricochet_peaks",
+   "hollows"
+  ],
+  [
+   "siphon_pits",
+   "slabfields",
+   "scarp"
+  ],
+  [
+   "slabfields",
+   "loom_chasms",
+   "mosaic"
+  ],
+  [
+   "siphon_pits",
+   "maar_floor",
+   "foot"
+  ],
+  [
+   "slabfields",
+   "maar_floor",
+   "foot"
+  ],
+  [
+   "ricochet_peaks",
+   "siphon_pits",
+   "tongues"
+  ],
+  [
+   "stalker_range",
+   "slabfields",
+   "tongues"
+  ],
+  [
+   "stalker_range",
+   "loom_chasms",
+   "tongues"
+  ],
+  [
+   "stalker_range",
+   "siphon_pits",
+   "tongues"
+  ],
+  [
+   "outland",
+   "loom_chasms",
+   "mosaic"
+  ],
+  [
+   "outland",
+   "slabfields",
+   "tongues"
+  ],
+  [
+   "outland",
+   "siphon_pits",
+   "tongues"
+  ],
+  [
+   "stalker_range",
+   "outland",
+   "mosaic"
+  ],
+  [
+   "high_rift",
+   "siphon_pits",
+   "mosaic"
+  ],
+  [
+   "bowl",
+   "outland",
+   "default"
+  ],
+  [
+   "oidong",
+   "opal",
+   "default"
+  ],
+  [
+   "oidong",
+   "outland",
+   "default"
+  ],
+  [
+   "bowl",
+   "stalker_range",
+   "default"
+  ],
+  [
+   "high_rift",
+   "outland",
+   "default"
+  ],
+  [
+   "bowl",
+   "godthrone",
+   "default"
+  ],
+  [
+   "opal",
+   "outland",
+   "default"
+  ]
+ ],
+ "tool": "openworld/xanadu-sphere/tools/bake_terrain_control.py"
+}
