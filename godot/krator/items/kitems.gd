@@ -188,6 +188,8 @@ static func describe(id: String) -> String:
 		lines.append("Pack: %d places, takes %d %% off what it holds" % [int(pk.get("slots", 0)), int(round(float(pk.get("reduce", 0.0)) * 100.0))])
 	if it.has("slot"):
 		lines.append("Worn: %s" % str(it["slot"]))
+	if str(it.get("say", "")) != "":          # (a host's own thing: a line about it, broken where a tooltip would run on)
+		lines.append(str(it["say"]))
 	return "\n".join(lines)
 
 

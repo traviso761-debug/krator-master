@@ -1,0 +1,239 @@
+extends RefCounted
+## THE SANCTUM'S LIGHT (2026-12-23): each zone's bounced light (a VoxelGI baked on the first visit, kept in user://sanctum), and the
+## eye's setting, the fog and the hour as one walks from zone to zone. The method, for any large interior:
+##   1. each zone owns a VoxelGI box in its own axes, `interior` where no sky is seen;
+##   2. the bake sees STAND-INS: every surface wears its set's mean colour (sn_mats.gi), a lamp glass or a lit screen its glow, since
+##      VoxelGI reads a StandardMaterial3D only and would take a shader's surface for bright white; parts drawn by MultiMesh are
+##      baked as real meshes for the moment of the bake;
+##   3. the result is written beside a hash of the geometry and the colours, so a changed room bakes again and an unchanged one loads.
+
+const DIR := "user://sanctum/"
+const VERSION := 5
+
+
+static func key_of(z: Node3D, g: Dictionary, n: int) -> String:
+	var h := hash(str(g) + str(VERSION))
+	for c: Node in z.get_children():
+		if c is MeshInstance3D and (c as MeshInstance3D).mesh is ArrayMesh:
+			var am: ArrayMesh = (c as MeshInstance3D).mesh
+			h = hash([h, str(c.get_meta("key", "")), am.get_aabb().size.snappedf(0.01), c.get_meta("laid", am.surface_get_array_len(0)) if am.get_surface_count() > 0 else 0])
+			h = hash([h, _face(z, str(c.get_meta("key", "")))])
+		elif c is MultiMeshInstance3D:
+			h = hash([h, (c as MultiMeshInstance3D).multimesh.instance_count, (c as MultiMeshInstance3D).get_aabb().size.snappedf(0.01)])
+	for b: Array in (z.get("bake_only") as Array):
+		h = hash([h, str(b)])
+	return "%s%s-%08x" % [z.get("id"), "" if n == 0 else "-%d" % (n + 1), h & 0xffffffff]
+
+
+static func _face(z: Node3D, key: String) -> String:
+	if key == "":
+		return ""
+	var m: StandardMaterial3D = (z.get("mats") as Object).call("gi", key)
+	return "%s %s %.3f" % [m.albedo_color.to_html(false), m.emission.to_html(false) if m.emission_enabled else "-", m.emission_energy_multiplier]
+
+
+## WHICH LAMPS BOUNCE. The engine takes 32 lamps into a volume and no more (4.7.2, measured): the room's own, the sun, and whatever reaches
+## in from next door through the volume's box in WORLD axes, which for a room standing askew is twice the room. Which 32 is a matter of the
+## order they were set up in. So a hall with seventy lamps bounced one lot of them when one started there and another when one walked in, and
+## the small gallery beside the great well bounced the well's lamps and stayed dark. Therefore each zone chooses: `MOST` of its lamps, or as
+## many as its spec says ("bounces"), spread over the room, and each of them carries the light of those it stands for, so that none is lost.
+## `over()` counts the places taken; the walk test wants none over 32, with every zone and its neighbours lit
+const MOST := 20
+const PLACES := 32
+
+
+## how much light a lamp gives a room, roughly: its light at an ordinary distance, times the surface that gets it. A lamp that stands for the
+## sun counts as more than any other
+static func strength(l: Light3D) -> float:
+	var e: float = float(l.get_meta("e", l.light_energy)) * l.light_indirect_energy * l.light_color.srgb_to_linear().get_luminance()
+	if l is OmniLight3D:
+		return e * 4.0 * PI * pow(minf(5.0, (l as OmniLight3D).omni_range * 0.5), 2.0 - (l as OmniLight3D).omni_attenuation)
+	if l is SpotLight3D:
+		var s := l as SpotLight3D
+		return SUN if s.spot_attenuation == 0.0 else e * TAU * (1.0 - cos(deg_to_rad(s.spot_angle))) * pow(minf(5.0, s.spot_range * 0.5), 2.0 - s.spot_attenuation)
+	if l.is_class("AreaLight3D"):
+		var a: Vector2 = l.get("area_size")
+		return e * a.x * a.y * PI
+	return 0.0
+
+const SUN := 1e6
+
+
+## how far one lamp is from standing for another: the metres between them, and ten more for one of another sort or one that shines elsewhere
+static func _apart(a: Light3D, b: Light3D) -> float:
+	var d := a.position.distance_to(b.position)
+	if a.get_class() != b.get_class():
+		return d + 10.0
+	return d if a is OmniLight3D else d + 10.0 * (1.0 - a.basis.z.dot(b.basis.z))
+
+
+static func _boxes(z: Node3D) -> Array:
+	var out: Array = []
+	for g: Dictionary in [z.get("gi_spec")] + (z.get("gi_more") as Array):
+		if not g.is_empty():
+			out.append(z.global_transform * Transform3D(Basis(Vector3.UP, float(g.get("yaw", 0.0))), g["c"]) * AABB(-(g["s"] as Vector3) * 0.5, g["s"]))
+	return out
+
+
+static func choose(z: Node3D) -> void:
+	var boxes := _boxes(z)
+	if boxes.is_empty() or not KFxSwitch.on("sn_sorted"):
+		return
+	var l: Array[Light3D] = []
+	var w := PackedFloat32Array()
+	var on := PackedByteArray()
+	var left := int((z.get("spec") as Dictionary).get("bounces", MOST))
+	for q: Light3D in (z.get("lamps") as Array):
+		if q.light_bake_mode == Light3D.BAKE_DISABLED:
+			continue
+		q.light_bake_mode = Light3D.BAKE_DISABLED
+		var b := q.global_transform * q.get_aabb()
+		if not boxes.any(func(x: AABB) -> bool: return x.intersects(b)):
+			continue
+		var s := strength(q)
+		if s == SUN:      # (the sun stands for itself)
+			q.light_bake_mode = Light3D.BAKE_STATIC
+			left -= 1
+		elif s > 0.0:
+			l.append(q)
+			w.append(s)
+			on.append(0)
+	var n := l.size()
+	var d := PackedFloat32Array()
+	for i in n:
+		for j in n:
+			d.append(_apart(l[i], l[j]))
+	# one after the other, the lamp that brings most light nearer to one that stands for it
+	var near := PackedFloat32Array()
+	near.resize(n)
+	near.fill(20.0)
+	for step in mini(left, n):
+		var best := -1
+		var most := -1.0
+		for i in n:
+			if on[i] == 0:
+				var gain := 0.0
+				for j in n:
+					var x := minf(near[j], d[i * n + j])
+					gain += w[j] * (near[j] * near[j] - x * x)
+				if gain > most:
+					most = gain
+					best = i
+		on[best] = 1
+		for j in n:
+			near[j] = minf(near[j], d[best * n + j])
+	var sum := PackedFloat32Array()
+	sum.resize(n)
+	for j in n:
+		var to := j if on[j] == 1 else -1
+		if to < 0:
+			for i in n:
+				if on[i] == 1 and (to < 0 or d[i * n + j] < d[to * n + j]):
+					to = i
+		if to >= 0:
+			sum[to] += w[j]
+	for i in n:
+		if on[i] == 1:
+			l[i].light_bake_mode = Light3D.BAKE_STATIC
+			l[i].light_indirect_energy *= sum[i] / w[i]
+
+
+## the places taken in every zone's volume while one stands in `here` (a zone's name) and sees what one sees from there: [[zone, places]...]
+static func places(zones: Dictionary, here: String) -> Array:
+	var seen: Array = [here]
+	for q: String in ((zones[here] as Node3D).get("spec") as Dictionary).get("sees", []):
+		if zones.has(q):
+			seen.append(q)
+	var out: Array = []
+	for id: String in seen:
+		for box: AABB in _boxes(zones[id]):
+			var n := 0
+			for q: String in seen:
+				for l: Light3D in ((zones[q] as Node3D).get("lamps") as Array):
+					if l.light_bake_mode != Light3D.BAKE_DISABLED and box.intersects(l.global_transform * l.get_aabb()):
+						n += 1
+			out.append([id, n])
+	return out
+
+
+## the zone's VoxelGI (or two), from the store or baked now (0.5 to 2 s). Returns what happened: "" (none asked), "kept", "baked"
+static func bake(z: Node3D, force := false) -> String:
+	if (z.get("gi_spec") as Dictionary).is_empty():
+		return ""
+	var how := _box(z, z.get("gi_spec"), 0, force)
+	var more: Array = z.get("gi_more")
+	for i in more.size():
+		how = _box(z, more[i], i + 1, force)
+	return how
+
+
+static func _box(z: Node3D, g: Dictionary, n: int, force: bool) -> String:
+	var nm := "GI" if n == 0 else "GI%d" % (n + 1)
+	var v: VoxelGI = z.get_node_or_null(nm)
+	if v == null:
+		v = VoxelGI.new()
+		v.name = nm
+		v.transform = Transform3D(Basis(Vector3.UP, float(g.get("yaw", 0.0))), g["c"])
+		v.size = g["s"]
+		v.subdiv = g["sub"]
+		z.add_child(v)
+		if n == 0:
+			z.set("gi", v)
+	var p := DIR + key_of(z, g, n) + ".res"
+	var how := "kept"
+	if not force and FileAccess.file_exists(p):
+		v.data = ResourceLoader.load(p, "VoxelGIData", ResourceLoader.CACHE_MODE_IGNORE)
+	if v.data == null:
+		how = "baked"
+		var hid: Array = []
+		var tmp: Array = []
+		var mats: Object = z.get("mats")
+		var was := z.visible
+		z.visible = true
+		var out: Array = g.get("without", [])
+		for c: Node in z.get_children():
+			if c is MeshInstance3D and out.has(str(c.get_meta("key", ""))):
+				(c as MeshInstance3D).gi_mode = GeometryInstance3D.GI_MODE_DISABLED      # (it gives none; it still gets its own)
+		for c: Node in z.get_children():
+			if c is MeshInstance3D and c.has_meta("key") and (c as MeshInstance3D).gi_mode == GeometryInstance3D.GI_MODE_STATIC:
+				(c as MeshInstance3D).material_override = mats.call("gi", str(c.get_meta("key")))
+				hid.append(c)
+			elif c is MultiMeshInstance3D and (c as MultiMeshInstance3D).gi_mode == GeometryInstance3D.GI_MODE_STATIC:
+				var mm: MultiMesh = (c as MultiMeshInstance3D).multimesh
+				for i in mm.instance_count:
+					var mi := MeshInstance3D.new()
+					mi.mesh = mm.mesh
+					mi.transform = (c as Node3D).transform * mm.get_instance_transform(i)
+					for s in mm.mesh.get_surface_count():
+						var m := mm.mesh.surface_get_material(s)
+						mi.set_surface_override_material(s, mats.call("gi", m.resource_name) if m != null and m.resource_name != "" else mats.call("gi", str(c.get_meta("key", ""))))
+					z.add_child(mi)
+					tmp.append(mi)
+		for b: Array in (z.get("bake_only") as Array):
+			var mi := MeshInstance3D.new()
+			var bm := BoxMesh.new()
+			bm.size = b[1]
+			mi.mesh = bm
+			mi.transform = b[0]
+			mi.material_override = mats.call("gi", str(b[2]))
+			z.add_child(mi)
+			tmp.append(mi)
+		v.bake(z, false)
+		for c: Node in hid:
+			(c as MeshInstance3D).material_override = null
+		for c: Node in tmp:
+			z.remove_child(c)
+			c.free()
+		z.visible = was
+		if v.data != null:
+			DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path(DIR))
+			ResourceSaver.save(v.data, p, ResourceSaver.FLAG_COMPRESS)
+	if v.data != null:
+		v.data.interior = g["interior"]
+		v.data.energy = g["energy"]
+		v.data.propagation = g["prop"]
+		v.data.bias = g["bias"]
+		v.data.normal_bias = g["nbias"]
+		v.data.dynamic_range = g["range"]
+		v.data.use_two_bounces = true
+	return how

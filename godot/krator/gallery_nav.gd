@@ -143,6 +143,14 @@ const CURATED := {
 		"data_dir": "res://data/esper",
 		"blurb": "A Dasri caravan town of the Catch-Bowl built and run in Godot from its baked records: the walls and gates, the market, the townspeople on their day, raids and the town's answer.",
 	},
+	"native:sanctum": {
+		"name": "The Sanctum — Inside Fulcrum's Arcology",
+		"section": "world",
+		"source": "kits/ancients/targets/sanctum",
+		"tag": "Godot Native · Interior",
+		"scene": "res://sanctum.tscn",
+		"blurb": "The True Heirs' house at the middle of Fulcrum, walked from the gate under the clouds to the roof garden over them: the Hall of Petitions and the back of its screen, the undercroft's black water, the climb nobody may ride, the Forum lit by mirrors, two gold suites, the gallery of the dead.",
+	},
 	"native:loj-twenny": {
 		"name": "Loj Twenny — The Hold on the Line",
 		"section": "world",

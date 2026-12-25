@@ -8,14 +8,23 @@ extends RefCounted
 ## bandage      rolled linen bandages: a roll on its side with its loose end run out, a second roll stood on end
 ## ration       a trail ration: dried food in a waxed-cloth parcel, tied crosswise with cord and knotted on top
 
+## A host's own things (KItems.register) are drawn by the host: KItemModels.register(id, func() -> Node3D: ...)
+
 const IDS := ["white_belt", "bandage", "ration"]
+static var _own := {}                        # item id -> Callable() -> Node3D
+
+
+static func register(id: String, draws: Callable) -> void:
+	_own[id] = draws
 
 
 static func has(id: String) -> bool:
-	return id in IDS
+	return id in IDS or _own.has(id)
 
 
 static func build(id: String) -> Node3D:
+	if _own.has(id):
+		return (_own[id] as Callable).call()
 	match id:
 		"white_belt":
 			return _belt()
