@@ -1,8 +1,8 @@
 {
   "format": "krator-kits-manifest",
   "version": 1,
-  "kitCount": 108,
-  "totalPieces": 3796,
+  "kitCount": 109,
+  "totalPieces": 3879,
   "kits": {
     "islanders": {
       "id": "islanders",
@@ -45131,6 +45131,1023 @@
           "abyss_wall_tower"
         ]
       }
+    },
+    "yuni-sites": {
+      "id": "yuni-sites",
+      "name": "Yuni Sites (the planned sites' own pieces)",
+      "culture": "yuni",
+      "lineage": "yuni",
+      "pack": "yuni",
+      "defaultDoorH": 2.4,
+      "access": "ground",
+      "pieceCount": 83,
+      "tradeCount": 0,
+      "order": [
+        "site_wall",
+        "site_wall_low",
+        "site_compound_gate",
+        "site_cistern",
+        "site_bounty_board",
+        "site_gate_gun",
+        "site_salvage_yard",
+        "site_grove",
+        "site_shared_well",
+        "site_trough",
+        "site_drum_store",
+        "site_ley_stone",
+        "site_spring_head",
+        "site_stall_row",
+        "site_gun_post",
+        "site_bench_fill",
+        "site_riser_fill",
+        "site_scarp",
+        "site_road_ramp",
+        "site_seep",
+        "site_leat",
+        "site_field",
+        "site_hedge",
+        "site_dry_wall",
+        "site_dry_corner",
+        "site_terrace_fill",
+        "site_water",
+        "site_river",
+        "site_quay",
+        "site_qanat",
+        "site_bridge",
+        "site_threshing_floor",
+        "site_pumpjack",
+        "site_tank",
+        "site_coal_drift",
+        "site_spoil_tip",
+        "site_kettles",
+        "site_gantry_foot",
+        "site_gantry_head",
+        "site_rangers_hall",
+        "site_watch_tower",
+        "site_fort_gate",
+        "site_hands_hut",
+        "site_barracks",
+        "site_storehouse",
+        "site_smithy",
+        "site_infirmary",
+        "site_commander_house",
+        "site_officers_house",
+        "site_family_row",
+        "site_caravanserai",
+        "site_counting_house",
+        "site_survey_house",
+        "site_geo_workshop",
+        "site_well_house",
+        "site_serai_range",
+        "site_shop_house",
+        "site_village_house",
+        "site_village_hut",
+        "site_tabisti_house",
+        "site_toll_gate",
+        "site_waystation",
+        "site_rope_store",
+        "site_salt_shed",
+        "site_granary",
+        "site_homestead",
+        "site_dugout",
+        "site_stone_homestead",
+        "site_factor_house",
+        "site_basalt_gate",
+        "site_frontier_hall",
+        "site_byre",
+        "site_priory",
+        "site_courtyard_house",
+        "site_mill",
+        "site_chapter_house",
+        "site_still",
+        "site_workers_line",
+        "site_felt_claim",
+        "site_ingot_store",
+        "site_fodder_store",
+        "site_windlass_house",
+        "site_bothy"
+      ],
+      "pieces": {
+        "site_wall": {
+          "name": "Fort wall (banco, crenellated)",
+          "w": 12.0,
+          "d": 3.0,
+          "h": 7.5,
+          "variants": 1,
+          "family": "prop",
+          "wealth": 0.5,
+          "types": []
+        },
+        "site_wall_low": {
+          "name": "Compound wall (banco)",
+          "w": 10.0,
+          "d": 1.6,
+          "h": 3.6,
+          "variants": 1,
+          "family": "prop",
+          "wealth": 0.5,
+          "types": []
+        },
+        "site_compound_gate": {
+          "name": "Compound gate",
+          "w": 8.0,
+          "d": 4.0,
+          "h": 6.5,
+          "variants": 1,
+          "family": "prop",
+          "wealth": 0.5,
+          "types": []
+        },
+        "site_cistern": {
+          "name": "Domed cistern",
+          "w": 10.0,
+          "d": 10.0,
+          "h": 5.5,
+          "variants": 1,
+          "family": "prop",
+          "wealth": 0.5,
+          "types": []
+        },
+        "site_bounty_board": {
+          "name": "The Rangers' bounty board",
+          "w": 3.5,
+          "d": 1.2,
+          "h": 3.2,
+          "variants": 1,
+          "family": "prop",
+          "wealth": 0.5,
+          "types": []
+        },
+        "site_gate_gun": {
+          "name": "Gate gun (Stalker pneumatic gun)",
+          "w": 2.0,
+          "d": 2.0,
+          "h": 3.0,
+          "variants": 1,
+          "family": "prop",
+          "wealth": 0.5,
+          "types": []
+        },
+        "site_salvage_yard": {
+          "name": "Stalker salvage yard",
+          "w": 18.0,
+          "d": 14.0,
+          "h": 5.0,
+          "variants": 1,
+          "family": "prop",
+          "wealth": 0.5,
+          "types": []
+        },
+        "site_grove": {
+          "name": "Oasis grove (palms and reeds)",
+          "w": 12.0,
+          "d": 12.0,
+          "h": 11.0,
+          "variants": 2,
+          "family": "prop",
+          "wealth": 0.5,
+          "types": []
+        },
+        "site_shared_well": {
+          "name": "The shared well",
+          "w": 10.0,
+          "d": 10.0,
+          "h": 5.0,
+          "variants": 1,
+          "family": "prop",
+          "wealth": 0.5,
+          "types": []
+        },
+        "site_trough": {
+          "name": "Stone trough",
+          "w": 6.0,
+          "d": 2.0,
+          "h": 1.1,
+          "variants": 1,
+          "family": "prop",
+          "wealth": 0.5,
+          "types": []
+        },
+        "site_drum_store": {
+          "name": "The Geomancers' drum store",
+          "w": 10.0,
+          "d": 6.0,
+          "h": 4.2,
+          "variants": 1,
+          "family": "prop",
+          "wealth": 0.5,
+          "types": []
+        },
+        "site_ley_stone": {
+          "name": "The Lasso eye-stone (the Geomancers' ley mark)",
+          "w": 3.0,
+          "d": 3.0,
+          "h": 2.6,
+          "variants": 1,
+          "family": "prop",
+          "wealth": 0.5,
+          "types": []
+        },
+        "site_spring_head": {
+          "name": "Upsprings spring head (stone basin and runnels)",
+          "w": 16.0,
+          "d": 10.0,
+          "h": 2.2,
+          "variants": 1,
+          "family": "prop",
+          "wealth": 0.5,
+          "types": []
+        },
+        "site_stall_row": {
+          "name": "Stall row (a stall a beast)",
+          "w": 28.0,
+          "d": 6.0,
+          "h": 3.2,
+          "variants": 1,
+          "family": "prop",
+          "wealth": 0.5,
+          "types": []
+        },
+        "site_gun_post": {
+          "name": "Gate gun on its post",
+          "w": 3.0,
+          "d": 3.0,
+          "h": 7.0,
+          "variants": 1,
+          "family": "prop",
+          "wealth": 0.5,
+          "types": []
+        },
+        "site_bench_fill": {
+          "name": "A cut bench (fill behind a dry-stone face)",
+          "w": 40.0,
+          "d": 12.0,
+          "h": 8.0,
+          "variants": 1,
+          "family": "prop",
+          "wealth": 0.5,
+          "types": []
+        },
+        "site_riser_fill": {
+          "name": "A bench end (fill behind a dry-stone face)",
+          "w": 20.0,
+          "d": 12.0,
+          "h": 8.0,
+          "variants": 1,
+          "family": "prop",
+          "wealth": 0.5,
+          "types": []
+        },
+        "site_scarp": {
+          "name": "The scarp above the top bench",
+          "w": 40.0,
+          "d": 6.0,
+          "h": 14.0,
+          "variants": 1,
+          "family": "prop",
+          "wealth": 0.5,
+          "types": []
+        },
+        "site_road_ramp": {
+          "name": "A leg of the scarp highway (a 5% ramp on its embankment)",
+          "w": 40.0,
+          "d": 12.0,
+          "h": 8.0,
+          "variants": 4,
+          "family": "prop",
+          "wealth": 0.5,
+          "types": []
+        },
+        "site_seep": {
+          "name": "The seep and its channel to the cistern",
+          "w": 3.0,
+          "d": 6.0,
+          "h": 1.2,
+          "variants": 1,
+          "family": "prop",
+          "wealth": 0.5,
+          "types": []
+        },
+        "site_leat": {
+          "name": "The irrigation leat",
+          "w": 40.0,
+          "d": 2.4,
+          "h": 0.6,
+          "variants": 1,
+          "family": "prop",
+          "wealth": 0.5,
+          "types": []
+        },
+        "site_field": {
+          "name": "A field (ridged, bunded)",
+          "w": 32.0,
+          "d": 22.0,
+          "h": 0.6,
+          "variants": 4,
+          "family": "prop",
+          "wealth": 0.5,
+          "types": []
+        },
+        "site_hedge": {
+          "name": "A windbreak of introduced trees",
+          "w": 40.0,
+          "d": 3.0,
+          "h": 11.0,
+          "variants": 1,
+          "family": "prop",
+          "wealth": 0.5,
+          "types": []
+        },
+        "site_dry_wall": {
+          "name": "Darling's wall (dry-stone basalt, sod coping)",
+          "w": 12.0,
+          "d": 2.0,
+          "h": 3.6,
+          "variants": 1,
+          "family": "prop",
+          "wealth": 0.5,
+          "types": []
+        },
+        "site_dry_corner": {
+          "name": "Darling's wall, a corner pier",
+          "w": 2.2,
+          "d": 2.2,
+          "h": 3.8,
+          "variants": 1,
+          "family": "prop",
+          "wealth": 0.5,
+          "types": []
+        },
+        "site_terrace_fill": {
+          "name": "A field terrace (fill behind a dry-stone face)",
+          "w": 40.0,
+          "d": 12.0,
+          "h": 6.0,
+          "variants": 3,
+          "family": "prop",
+          "wealth": 0.5,
+          "types": []
+        },
+        "site_water": {
+          "name": "Open water (the lake)",
+          "w": 60.0,
+          "d": 40.0,
+          "h": 0.3,
+          "variants": 1,
+          "family": "prop",
+          "wealth": 0.5,
+          "types": []
+        },
+        "site_river": {
+          "name": "The river (its channel and banks)",
+          "w": 40.0,
+          "d": 14.0,
+          "h": 0.3,
+          "variants": 1,
+          "family": "prop",
+          "wealth": 0.5,
+          "types": []
+        },
+        "site_quay": {
+          "name": "Quay (the polynya harbour)",
+          "w": 40.0,
+          "d": 8.0,
+          "h": 1.2,
+          "variants": 1,
+          "family": "prop",
+          "wealth": 0.5,
+          "types": []
+        },
+        "site_qanat": {
+          "name": "The qanat's shafts",
+          "w": 40.0,
+          "d": 4.0,
+          "h": 1.5,
+          "variants": 1,
+          "family": "prop",
+          "wealth": 0.5,
+          "types": []
+        },
+        "site_bridge": {
+          "name": "The bridge (low, on stone piers)",
+          "w": 8.0,
+          "d": 24.0,
+          "h": 1.6,
+          "variants": 1,
+          "family": "prop",
+          "wealth": 0.5,
+          "types": []
+        },
+        "site_threshing_floor": {
+          "name": "The threshing floor",
+          "w": 14.0,
+          "d": 14.0,
+          "h": 0.6,
+          "variants": 1,
+          "family": "prop",
+          "wealth": 0.5,
+          "types": []
+        },
+        "site_pumpjack": {
+          "name": "Pumpjack (the Geomancers' oil)",
+          "w": 8.0,
+          "d": 3.0,
+          "h": 6.0,
+          "variants": 1,
+          "family": "prop",
+          "wealth": 0.5,
+          "types": []
+        },
+        "site_tank": {
+          "name": "Oil tank (riveted)",
+          "w": 8.0,
+          "d": 8.0,
+          "h": 6.0,
+          "variants": 1,
+          "family": "prop",
+          "wealth": 0.5,
+          "types": []
+        },
+        "site_coal_drift": {
+          "name": "The coal drift (its portal in the bank)",
+          "w": 12.0,
+          "d": 8.0,
+          "h": 6.0,
+          "variants": 1,
+          "family": "prop",
+          "wealth": 0.5,
+          "types": []
+        },
+        "site_spoil_tip": {
+          "name": "The drift's spoil tip",
+          "w": 20.0,
+          "d": 16.0,
+          "h": 7.0,
+          "variants": 1,
+          "family": "prop",
+          "wealth": 0.5,
+          "types": []
+        },
+        "site_kettles": {
+          "name": "Rendering kettles (machine wax)",
+          "w": 14.0,
+          "d": 8.0,
+          "h": 4.0,
+          "variants": 1,
+          "family": "prop",
+          "wealth": 0.5,
+          "types": []
+        },
+        "site_gantry_foot": {
+          "name": "Gantry foot and hoist basket",
+          "w": 10.0,
+          "d": 10.0,
+          "h": 12.0,
+          "variants": 1,
+          "family": "prop",
+          "wealth": 0.5,
+          "types": []
+        },
+        "site_gantry_head": {
+          "name": "Gantry head over the drop (the rim)",
+          "w": 12.0,
+          "d": 8.0,
+          "h": 10.0,
+          "variants": 1,
+          "family": "prop",
+          "wealth": 0.5,
+          "types": []
+        },
+        "site_rangers_hall": {
+          "name": "The Rangers' hall",
+          "w": 28.0,
+          "d": 18.0,
+          "h": 13.6,
+          "variants": 1,
+          "family": "civic",
+          "wealth": 0.75,
+          "types": [
+            "civic"
+          ]
+        },
+        "site_watch_tower": {
+          "name": "Watch tower of the Rangers",
+          "w": 9.0,
+          "d": 9.0,
+          "h": 17.0,
+          "variants": 2,
+          "family": "prop",
+          "wealth": 0.5,
+          "types": [
+            "civic"
+          ]
+        },
+        "site_fort_gate": {
+          "name": "Fort gate with its gate guns",
+          "w": 16.0,
+          "d": 10.0,
+          "h": 12.0,
+          "variants": 1,
+          "family": "prop",
+          "wealth": 0.5,
+          "types": [
+            "civic"
+          ]
+        },
+        "site_hands_hut": {
+          "name": "A hired hand's hut",
+          "w": 8.0,
+          "d": 9.0,
+          "h": 4.0,
+          "variants": 1,
+          "family": "house",
+          "wealth": 0.15,
+          "types": [
+            "dwelling-single"
+          ]
+        },
+        "site_barracks": {
+          "name": "Rangers' barracks",
+          "w": 30.0,
+          "d": 12.0,
+          "h": 5.4,
+          "variants": 1,
+          "family": "house",
+          "wealth": 0.35,
+          "types": [
+            "dwelling-multi"
+          ]
+        },
+        "site_storehouse": {
+          "name": "The quartermaster's store",
+          "w": 22.0,
+          "d": 10.0,
+          "h": 6.6,
+          "variants": 1,
+          "family": "house",
+          "wealth": 0.5,
+          "types": [
+            "civic"
+          ]
+        },
+        "site_smithy": {
+          "name": "The fort's smithy",
+          "w": 12.0,
+          "d": 12.0,
+          "h": 7.6,
+          "variants": 1,
+          "family": "house",
+          "wealth": 0.35,
+          "types": [
+            "civic"
+          ]
+        },
+        "site_infirmary": {
+          "name": "The surgeon's infirmary",
+          "w": 12.0,
+          "d": 12.0,
+          "h": 5.0,
+          "variants": 1,
+          "family": "house",
+          "wealth": 0.44999999999999996,
+          "types": [
+            "civic"
+          ]
+        },
+        "site_commander_house": {
+          "name": "The commander's house",
+          "w": 14.0,
+          "d": 14.0,
+          "h": 7.2,
+          "variants": 1,
+          "family": "house",
+          "wealth": 0.75,
+          "types": [
+            "dwelling-single"
+          ]
+        },
+        "site_officers_house": {
+          "name": "An officer's house",
+          "w": 12.0,
+          "d": 12.0,
+          "h": 5.0,
+          "variants": 1,
+          "family": "house",
+          "wealth": 0.475,
+          "types": [
+            "dwelling-single"
+          ]
+        },
+        "site_family_row": {
+          "name": "Two rangers' family homes",
+          "w": 11.0,
+          "d": 11.0,
+          "h": 4.4,
+          "variants": 1,
+          "family": "house",
+          "wealth": 0.175,
+          "types": [
+            "dwelling-single"
+          ]
+        },
+        "site_caravanserai": {
+          "name": "The Guild's caravanserai",
+          "w": 14.0,
+          "d": 12.0,
+          "h": 5.2,
+          "variants": 1,
+          "family": "house",
+          "wealth": 0.44999999999999996,
+          "types": [
+            "civic"
+          ]
+        },
+        "site_counting_house": {
+          "name": "The Guild's counting house",
+          "w": 11.0,
+          "d": 9.0,
+          "h": 6.4,
+          "variants": 1,
+          "family": "house",
+          "wealth": 0.55,
+          "types": [
+            "dwelling-single"
+          ]
+        },
+        "site_survey_house": {
+          "name": "The Geomancers' survey house",
+          "w": 13.0,
+          "d": 10.0,
+          "h": 9.6,
+          "variants": 1,
+          "family": "house",
+          "wealth": 0.55,
+          "types": [
+            "civic"
+          ]
+        },
+        "site_geo_workshop": {
+          "name": "The Geomancers' workshop",
+          "w": 13.0,
+          "d": 11.0,
+          "h": 5.4,
+          "variants": 1,
+          "family": "house",
+          "wealth": 0.44999999999999996,
+          "types": [
+            "civic"
+          ]
+        },
+        "site_well_house": {
+          "name": "The Order's well-house",
+          "w": 16.0,
+          "d": 12.0,
+          "h": 10.5,
+          "variants": 1,
+          "family": "civic",
+          "wealth": 0.6000000000000001,
+          "types": [
+            "civic"
+          ]
+        },
+        "site_serai_range": {
+          "name": "A muster serai's range",
+          "w": 14.0,
+          "d": 12.0,
+          "h": 5.2,
+          "variants": 1,
+          "family": "house",
+          "wealth": 0.44999999999999996,
+          "types": [
+            "dwelling-multi"
+          ]
+        },
+        "site_shop_house": {
+          "name": "A shop house on the road",
+          "w": 12.0,
+          "d": 10.0,
+          "h": 5.0,
+          "variants": 4,
+          "family": "house",
+          "wealth": 0.375,
+          "types": [
+            "dwelling-single"
+          ]
+        },
+        "site_village_house": {
+          "name": "A Yuni house (middling)",
+          "w": 12.0,
+          "d": 12.0,
+          "h": 5.0,
+          "variants": 3,
+          "family": "house",
+          "wealth": 0.475,
+          "types": [
+            "dwelling-single"
+          ]
+        },
+        "site_village_hut": {
+          "name": "A Yuni house (poor)",
+          "w": 9.0,
+          "d": 9.0,
+          "h": 4.0,
+          "variants": 3,
+          "family": "house",
+          "wealth": 0.15,
+          "types": [
+            "dwelling-single"
+          ]
+        },
+        "site_tabisti_house": {
+          "name": "A Tabisti house (the lower bench)",
+          "w": 11.0,
+          "d": 10.0,
+          "h": 4.8,
+          "variants": 2,
+          "family": "house",
+          "wealth": 0.325,
+          "types": [
+            "dwelling-single"
+          ]
+        },
+        "site_toll_gate": {
+          "name": "Toll gate on the scarp highway",
+          "w": 12.0,
+          "d": 5.0,
+          "h": 6.5,
+          "variants": 1,
+          "family": "prop",
+          "wealth": 0.5,
+          "types": [
+            "civic"
+          ]
+        },
+        "site_waystation": {
+          "name": "The frontier waystation",
+          "w": 24.0,
+          "d": 16.0,
+          "h": 11.5,
+          "variants": 1,
+          "family": "civic",
+          "wealth": 0.6000000000000001,
+          "types": [
+            "civic"
+          ]
+        },
+        "site_rope_store": {
+          "name": "The cable crews' rope store",
+          "w": 20.0,
+          "d": 9.0,
+          "h": 5.0,
+          "variants": 1,
+          "family": "house",
+          "wealth": 0.35,
+          "types": [
+            "civic"
+          ]
+        },
+        "site_salt_shed": {
+          "name": "Salt shed",
+          "w": 10.0,
+          "d": 8.0,
+          "h": 4.6,
+          "variants": 1,
+          "family": "house",
+          "wealth": 0.5,
+          "types": [
+            "civic"
+          ]
+        },
+        "site_granary": {
+          "name": "The granary",
+          "w": 14.0,
+          "d": 10.0,
+          "h": 7.8,
+          "variants": 1,
+          "family": "civic",
+          "wealth": 0.5,
+          "types": [
+            "civic"
+          ]
+        },
+        "site_homestead": {
+          "name": "A frontier homestead",
+          "w": 16.0,
+          "d": 14.0,
+          "h": 4.4,
+          "variants": 3,
+          "family": "house",
+          "wealth": 0.30000000000000004,
+          "types": [
+            "dwelling-single"
+          ]
+        },
+        "site_dugout": {
+          "name": "A claim's dugout",
+          "w": 9.0,
+          "d": 8.0,
+          "h": 3.4,
+          "variants": 2,
+          "family": "house",
+          "wealth": 0.1,
+          "types": [
+            "dwelling-single"
+          ]
+        },
+        "site_stone_homestead": {
+          "name": "A basalt homestead (sod roof)",
+          "w": 16.0,
+          "d": 14.0,
+          "h": 4.6,
+          "variants": 3,
+          "family": "house",
+          "wealth": 0.30000000000000004,
+          "types": [
+            "dwelling-single"
+          ]
+        },
+        "site_factor_house": {
+          "name": "The factor's big house",
+          "w": 16.0,
+          "d": 14.0,
+          "h": 7.0,
+          "variants": 1,
+          "family": "house",
+          "wealth": 0.75,
+          "types": [
+            "dwelling-single"
+          ]
+        },
+        "site_basalt_gate": {
+          "name": "Darling's gate (dry-stone basalt)",
+          "w": 14.0,
+          "d": 6.0,
+          "h": 7.0,
+          "variants": 1,
+          "family": "prop",
+          "wealth": 0.5,
+          "types": [
+            "civic"
+          ]
+        },
+        "site_frontier_hall": {
+          "name": "Darling's frontier hall",
+          "w": 20.0,
+          "d": 14.0,
+          "h": 10.5,
+          "variants": 1,
+          "family": "civic",
+          "wealth": 0.6000000000000001,
+          "types": [
+            "civic"
+          ]
+        },
+        "site_byre": {
+          "name": "Ghaunt-ox byre",
+          "w": 18.0,
+          "d": 10.0,
+          "h": 5.6,
+          "variants": 1,
+          "family": "house",
+          "wealth": 0.2,
+          "types": [
+            "dwelling-single"
+          ]
+        },
+        "site_priory": {
+          "name": "The Order's priory at Ostrukh",
+          "w": 22.0,
+          "d": 16.0,
+          "h": 11.0,
+          "variants": 1,
+          "family": "civic",
+          "wealth": 0.7,
+          "types": [
+            "civic"
+          ]
+        },
+        "site_courtyard_house": {
+          "name": "A landholder's courtyard house",
+          "w": 16.0,
+          "d": 16.0,
+          "h": 5.0,
+          "variants": 3,
+          "family": "house",
+          "wealth": 0.55,
+          "types": [
+            "dwelling-single"
+          ]
+        },
+        "site_mill": {
+          "name": "The mill on the leat",
+          "w": 14.0,
+          "d": 10.0,
+          "h": 6.4,
+          "variants": 1,
+          "family": "house",
+          "wealth": 0.4,
+          "types": [
+            "dwelling-single"
+          ]
+        },
+        "site_chapter_house": {
+          "name": "The Order's chapter house (small)",
+          "w": 14.0,
+          "d": 10.0,
+          "h": 9.0,
+          "variants": 1,
+          "family": "civic",
+          "wealth": 0.6000000000000001,
+          "types": [
+            "civic"
+          ]
+        },
+        "site_still": {
+          "name": "The Geomancers' still",
+          "w": 16.0,
+          "d": 10.0,
+          "h": 11.0,
+          "variants": 1,
+          "family": "house",
+          "wealth": 0.44999999999999996,
+          "types": [
+            "civic"
+          ]
+        },
+        "site_workers_line": {
+          "name": "Workers' line (four homes)",
+          "w": 24.0,
+          "d": 8.0,
+          "h": 4.4,
+          "variants": 2,
+          "family": "house",
+          "wealth": 0.125,
+          "types": [
+            "dwelling-multi"
+          ]
+        },
+        "site_felt_claim": {
+          "name": "A Roper's felt claim",
+          "w": 7.0,
+          "d": 7.0,
+          "h": 4.2,
+          "variants": 3,
+          "family": "house",
+          "wealth": 0.1,
+          "types": [
+            "dwelling-single"
+          ]
+        },
+        "site_ingot_store": {
+          "name": "The wax-ingot store (its racks)",
+          "w": 12.0,
+          "d": 8.0,
+          "h": 5.0,
+          "variants": 1,
+          "family": "house",
+          "wealth": 0.5,
+          "types": [
+            "civic"
+          ]
+        },
+        "site_fodder_store": {
+          "name": "Fodder and food store",
+          "w": 14.0,
+          "d": 8.0,
+          "h": 5.2,
+          "variants": 1,
+          "family": "house",
+          "wealth": 0.5,
+          "types": [
+            "civic"
+          ]
+        },
+        "site_windlass_house": {
+          "name": "Windlass house (the Arete Way rim)",
+          "w": 12.0,
+          "d": 10.0,
+          "h": 6.4,
+          "variants": 1,
+          "family": "house",
+          "wealth": 0.5,
+          "types": [
+            "civic"
+          ]
+        },
+        "site_bothy": {
+          "name": "The rim bothy",
+          "w": 9.0,
+          "d": 8.0,
+          "h": 4.0,
+          "variants": 1,
+          "family": "house",
+          "wealth": 0.1,
+          "types": [
+            "dwelling-single"
+          ]
+        }
+      },
+      "trades": {}
     },
     "abyss-salvage": {
       "id": "abyss-salvage",
