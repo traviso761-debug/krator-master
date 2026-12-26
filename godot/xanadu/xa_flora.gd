@@ -46,7 +46,7 @@ var region: RefCounted = null
 var towns_r: Array = []             # [x, z, core r, footprint r] in the scene frame
 var lie: RefCounted = null          # the biomes' rules for what grows where (krator/biome_lie.gd), where the ground is drawn by them (--soils)
 var undergrown := false             # the low plants are real leaves (xanadu/xa_undergrowth.gd), coarser far off, and every cluster stands on the slope (_lay)
-var _ug_grown := {}                 # them, from the library's worker until the library is adopted
+var _ug_grown := {}                 # them, from the library's worker until the library and Oidong's are adopted
 var boulders := true                # false: scanned blocks lie in the turf instead of the kit's smooth striped ones (krator/rocks/krock_crag.gd _lone)
 var trail_bins := {}                # Vector2i (TRAIL_BIN cells, scene frame) -> true
 var way_bins := {}                  # the same of the trails worn into the ground, for the sward alone (xa_sampler.gd kept_out)
@@ -438,8 +438,7 @@ func _adopt_lib() -> void:
 		var ug_st: Dictionary = Undergrowth.adopt(protos, by_species, _ug_grown)
 		undergrown = true
 		print("xa_flora: the low plants out of real leaves: %d kinds, %d prototypes, %d corners, in %d ms on the library's worker" % [
-			ug_st["kinds"], ug_st["protos"], ug_st["corners"], int(_ug_grown["ms"])])
-	_ug_grown = {}
+			ug_st["kinds"], ug_st["protos"], ug_st["corners"], int(_ug_grown["ms"])])      # (Oidong's and the High Rift's join in _merge_oh)
 	# Oidong Valley's and the High Rift's own flora (xa_oh.gd: oh_flora.gd's five-stage species, already dressed), after the
 	# dresser so its passes never see their parts. Built on a worker into its own library (7.4 s on the main thread froze the
 	# walk), merged in _process between lattices (_merge_oh)
@@ -4640,6 +4639,10 @@ func _merge_oh() -> void:
 			lplant_far.merge(oh_far, true)
 	protos.merge(oh_protos, true)
 	by_species.merge(_oh_lib["by_species"] as Dictionary, true)
+	if undergrown and not _ug_grown.is_empty():
+		var ug_st: Dictionary = Undergrowth.adopt(protos, by_species, _ug_grown)
+		print("xa_flora: and Oidong's and the High Rift's low plants out of real leaves: %d kinds, %d prototypes" % [ug_st["kinds"], ug_st["protos"]])
+	_ug_grown = {}
 	var st: Dictionary = _oh_lib["stats"]
 	if not oh_lp_st.is_empty():
 		st["lplant"] = oh_lp_st

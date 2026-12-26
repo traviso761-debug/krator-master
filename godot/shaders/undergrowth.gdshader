@@ -1,6 +1,6 @@
 // THE LOW PLANTS (xanadu/xa_undergrowth.gd): fronds, tussocks, sprigs and small flowers on cards cut from one picture (xanadu/undergrowth/leaves.res), a
 // cluster of plants one mesh. CUSTOM0 is the foot of the plant a corner belongs to and how freely it moves in the wind; COLOR (linear) a tone on the picture's
-// own colour, darker toward the foot; UV2.x how open to the sky the place is.
+// own colour, darker toward the foot; UV2.x how open to the sky the place is, UV2.y 1 on a round body (a chalice, a cap, a stalk) and not a card.
 shader_type spatial;
 render_mode cull_disabled, world_vertex_coords;
 
@@ -16,6 +16,7 @@ const float TONE = 2.5;      // (the mesh holds the tone by this much less, so o
 
 varying vec3 v_w;
 varying float v_open;
+varying float v_round;
 
 void vertex() {
 	vec3 foot = (MODEL_MATRIX * vec4(CUSTOM0.xyz, 1.0)).xyz;
@@ -30,22 +31,23 @@ void vertex() {
 	VERTEX.y -= dot(sway.xz, sway.xz) * CUSTOM0.w * 0.03;
 	v_w = VERTEX;
 	v_open = UV2.x;
+	v_round = UV2.y;
 }
 
 void fragment() {
 	k_sun_shade = klight_sun(v_w);
 	vec4 t = texture(leaves, UV);
 	vec3 c = t.rgb * COLOR.rgb * TONE;
-	ALBEDO = mix(c, land_greened_in(c, textureLod(leaves, UV, 5.0).rgb * COLOR.rgb * TONE), green_most);
-	// (a card seen on its edge is a stick: it goes)
-	ALPHA = t.a * smoothstep(0.05, 0.20, abs(dot(normalize(cross(dFdx(VERTEX), dFdy(VERTEX))), normalize(VERTEX))));
+	ALBEDO = mix(c, land_greened_in(c, textureLod(leaves, UV, 5.0).rgb * COLOR.rgb * TONE), green_most * (1.0 - 0.6 * v_round));      // (a garden's horn is no leaf)
+	// (a card seen on its edge is a stick: it goes. A round body has an edge all round it)
+	ALPHA = t.a * max(v_round, smoothstep(0.05, 0.20, abs(dot(normalize(cross(dFdx(VERTEX), dFdy(VERTEX))), normalize(VERTEX)))));
 	ALPHA_SCISSOR_THRESHOLD = 0.38;      // (bake_undergrowth_leaves.py CUT)
 	ALPHA_ANTIALIASING_EDGE = 0.25;
 	ALPHA_TEXTURE_COORDINATE = UV * vec2(textureSize(leaves, 0));
 	NORMAL = FRONT_FACING ? NORMAL : -NORMAL;      // (each corner's is the plant's, not the card's: it is lit alike from either side)
-	BACKLIGHT = vec3(0.30, 0.34, 0.16);
-	ROUGHNESS = 0.80;
-	SPECULAR = 0.25;
+	BACKLIGHT = mix(vec3(0.30, 0.34, 0.16), vec3(0.16, 0.13, 0.12), v_round);
+	ROUGHNESS = mix(0.80, 0.52, v_round);      // (waxy)
+	SPECULAR = mix(0.25, 0.35, v_round);
 	k_specular = SPECULAR;
 	AO = v_open;
 	AO_LIGHT_AFFECT = 0.30;

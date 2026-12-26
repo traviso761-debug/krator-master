@@ -65,10 +65,39 @@ PIECES = {
     'lily': ('lily.iridescent', 1, 1, 0, 0, 256),
     'star0': ('edelweiss', 3, 3, 2, 0, 230), 'star1': ('edelweiss', 3, 3, 0, 2, 230),
     'crust0': ('lichen', 3, 3, 1, 0, 200), 'crust1': ('lichen', 3, 3, 2, 1, 200),
+    # the garden's, God's Hearth's and the high passes'
+    'snow0': ('snowball', 3, 3, 1, 0, 256), 'snow1': ('snowball', 3, 3, 0, 1, 256), 'snow2': ('snowball', 3, 3, 2, 1, 256), 'snow3': ('snowball', 3, 3, 1, 2, 256),
+    'blade0': ('rosette.crownsilver', 3, 3, 1, 1, 230), 'blade1': ('rosette.crownsilver', 3, 3, 1, 2, 230),
+    'strap': ('strap.pandan', 3, 3, 1, 1, 300),
+    'ember': ('ember', 1, 1, 0, 0, 300), 'firelily': ('firelily', 3, 3, 1, 1, 240),
+    'brim0': ('reed.brimstone', 3, 3, 0, 0, 250), 'brim1': ('reed.brimstone', 3, 3, 1, 1, 250), 'brim2': ('reed.brimstone', 3, 3, 2, 2, 250),
+    'bell0': ('flower.bluebell', 3, 3, 1, 0, 250), 'bell1': ('flower.bluebell', 3, 3, 0, 1, 250), 'bell2': ('flower.bluebell', 3, 3, 0, 2, 250),
+    'willow0': ('willow.woolly', 3, 3, 0, 0, 230), 'willow1': ('willow.woolly', 3, 3, 1, 0, 230), 'willow2': ('willow.woolly', 3, 3, 1, 1, 230),
+    'poppy0': ('flower.bloom.highland', 3, 3, 0, 2, 250), 'sunny': ('flower.bloom.highland', 3, 3, 2, 1, 240), 'lotus': ('lotus.bloom', 3, 3, 1, 1, 230),
+    'daisy0': ('cupflower', 3, 3, 1, 0, 150), 'daisy1': ('cupflower', 3, 3, 0, 1, 150),
+    'coral0': ('samphire', 3, 3, 0, 0, 240), 'coral1': ('samphire', 3, 3, 1, 1, 240), 'coral2': ('samphire', 3, 3, 0, 2, 240),
+}
+# what a round body wears (xa_undergrowth.gd turned): a square of a library skin, whole: (set, left, top, right, bottom of the picture in shares, side)
+SKINS = {
+    'skin.pleat': ('organic.pleat.skin', 0.0, 0.0, 1.0, 1.0, 256), 'skin.wax': ('organic.tube.waxy', 0.0, 0.0, 0.5, 0.5, 192),
+    'skin.nacre': ('shell.nacre.b', 0.0, 0.0, 1.0, 1.0, 256), 'skin.violet': ('organic.cap.violet', 0.0, 0.0, 1.0, 1.0, 256),
+    'skin.gill': ('organic.fungus.gill', 0.28, 0.45, 0.72, 0.89, 192),
+}
+# a piece in other colours (sRGB): ('petals', their shade, their light) for what is flower in it, its leaves left; ('foot', ..., 'tip') for the whole of it, foot
+# to tip, the picture giving the light and dark. The library has a white poppy and a white daisy; the page grew them sky blue, rose and cyan
+PAINT = {
+    'poppy0': ('petals', (24, 62, 142), (92, 150, 216)),
+    'daisy0': ('petals', (134, 34, 84), (226, 116, 160)), 'daisy1': ('petals', (18, 88, 120), (92, 186, 200)),
+    'coral0': ((44, 92, 62), (150, 92, 66), (214, 98, 68)), 'coral1': ((44, 92, 62), (166, 104, 58), (222, 162, 74)),
+    'coral2': ((44, 92, 62), (122, 82, 96), (158, 84, 150)),
+    'rainbow': ((40, 92, 44), (34, 86, 122), (92, 74, 150), (206, 124, 44)),
 }
 # the tree fern's frond is drawn bent: its midrib in the card, from the stalk's foot to the tip
 RIB = [(115, 1005), (153, 960), (183, 900), (213, 840), (245, 780), (277, 720), (303, 660), (335, 600), (368, 540), (405, 480), (450, 420), (506, 360), (592, 300),
        (700, 252), (780, 238), (850, 236), (900, 245), (950, 275), (985, 320), (996, 348)]
+# and the porcelain fern's, in the middle of its card's top row
+RIB_PORCELAIN = [(476.7, 332.9), (480.7, 291.0), (481.8, 246.2), (484.0, 207.0), (491.3, 173.5), (501.9, 139.9), (514.8, 109.1), (534.4, 78.3), (556.8, 53.2),
+                 (581.9, 33.6), (616.6, 16.8)]
 
 
 def card(name):
@@ -94,11 +123,13 @@ def cut_out(name, cols, rows, col, row):
     return a[ys.min():ys.max() + 1, xs.min():xs.max() + 1]
 
 
-def straight(tall, wide):
-    """the tree fern's frond unbent along its midrib: `tall` texels from its foot (at the bottom) to its tip"""
-    a = np.asarray(card('treefern')).astype(np.float64)
+def straight(tall, wide, name='treefern', rib=RIB, cell=None):
+    """a fern's frond unbent along its midrib: `tall` texels from its foot (at the bottom) to its tip. cell: the box of the card it stands alone in"""
+    a = np.asarray(card(name)).astype(np.float64)
+    if cell is not None:
+        a = np.where(np.pad(np.ones((cell[3] - cell[1], cell[2] - cell[0]), bool), ((cell[1], a.shape[0] - cell[3]), (cell[0], a.shape[1] - cell[2])))[..., None], a, 0.0)
     a[..., :3] *= a[..., 3:] / 255.0
-    p = np.array(RIB, float)
+    p = np.array(rib, float)
     s = np.r_[0.0, np.cumsum(np.hypot(*np.diff(p, axis=0).T))]
     t = np.linspace(0.0, s[-1], 400)
     c = np.stack([ndimage.gaussian_filter1d(np.interp(t, s, p[:, k]), 9, mode='nearest') for k in (0, 1)], -1)
@@ -130,6 +161,43 @@ def lin(c):
 
 def srgb(c):
     return np.where(c <= 0.0031308, c * 12.92, 1.055 * np.maximum(c, 0.0) ** (1 / 2.4) - 0.055) * 255.0
+
+
+def painted(p, how):
+    """a piece in other colours (PAINT)"""
+    c, out = p[..., :3] / 255.0, p.copy()
+    if how[0] == 'petals':
+        # a flower is what is not leaf: red, or pale with hardly any colour of its own; its yellow heart stays
+        r, g, b = c[..., 0], c[..., 1], c[..., 2]
+        red = np.clip((r - 1.25 * np.maximum(g, b)) / 0.12, 0, 1)
+        pale = np.clip((np.minimum(np.minimum(r, g), b) - 0.50) / 0.10, 0, 1) * np.clip((b - 0.62 * r) / 0.10, 0, 1)
+        k = ndimage.gaussian_filter(np.maximum(red, pale) * (p[..., 3] > 8), 0.6)[..., None]
+        light = 0.25 * r + 0.55 * g + 0.20 * b      # (a red petal's folds are in its green: its red is full all over)
+        on = light[(k[..., 0] > 0.6) & (p[..., 3] > 128)]
+        lo, hi = np.percentile(on, (4, 96))
+        t = np.clip((light - lo) / max(hi - lo, 1e-3), 0, 1)[..., None]
+        want = np.array(how[1], float) * (1 - t) + np.array(how[2], float) * t
+        out[..., :3] = p[..., :3] * (1 - k) + want * k
+        return out
+    # the whole of it, from its foot (the lowest row) to its tip
+    solid = p[..., 3] > 128
+    t = np.clip(np.linspace(1.0, 0.0, p.shape[0]) * 1.06 - 0.03, 0, 1) * (len(how) - 1)
+    stops = np.array(how, float)
+    row = np.stack([np.interp(t, np.arange(len(how)), stops[:, k]) for k in range(3)], -1)
+    l = (lin(p[..., :3]) * (0.2126, 0.7152, 0.0722)).sum(-1)
+    k = np.clip((l / max(l[solid].mean(), 1e-4)) ** 0.8, 0.22, 2.0)[..., None]
+    out[..., :3] = np.clip(srgb(np.clip(lin(row)[:, None, :] * k, 0, 1)), 0, 255)
+    return out
+
+
+def skin(name, x0, y0, x1, y1, side):
+    """a square of a library skin"""
+    p = os.path.join(LIB, name, 'albedo.jpg')
+    if os.path.getsize(p) < 2000:
+        sys.exit('bake_undergrowth_leaves: %s is a Git LFS pointer: git lfs pull --include="core/materials/library/%s/*"' % (p, name))
+    im = Image.open(p).convert('RGBA')
+    w, h = im.size
+    return np.asarray(im.crop((int(x0 * w), int(y0 * h), int(x1 * w), int(y1 * h))).resize((side, side), Image.LANCZOS)).astype(np.float64)
 
 
 def lay_out(sizes):
@@ -194,6 +262,9 @@ def main():
         sys.exit('bake_undergrowth_leaves: no Godot found (pass --godot or set KRATOR_GODOT)')
     parts = {n: smaller(cut_out(*v[:5]), v[5]) for n, v in PIECES.items()}
     parts['frond'] = straight(500, 300)
+    parts['rainbow'] = straight(460, 210, 'fern.porcelain', RIB_PORCELAIN, (346, 0, 677, 341))
+    parts.update({n: skin(*v) for n, v in SKINS.items()})
+    parts.update({n: painted(parts[n], v) for n, v in PAINT.items()})
     at, tall = lay_out({n: (p.shape[1], p.shape[0]) for n, p in parts.items()})
     rgb, al, boxes, note = np.zeros((tall, WIDE, 3)), np.zeros((tall, WIDE)), {}, {}
     for n, p in parts.items():

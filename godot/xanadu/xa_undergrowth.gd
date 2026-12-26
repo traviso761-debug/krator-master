@@ -32,6 +32,11 @@ const KINDS := {
 	"opcushion": 2, "opfern": 3, "opchalice": 2, "opstalk": 2, "optuss": 3, "opglacierlichen": 2, "opicebell": 2, "opsedge": 2, "ophorsetail": 2,
 	"opmistbegonia": 2, "opsundew": 2, "opreed": 2, "oppeacockmoss": 2, "opfirebract": 2, "opaditfungus": 2, "opheath": 2, "opcurtain": 2, "opginger": 2,
 	"ophyalitebract": 2, "opnacrecap": 2, "opirislily": 2, "opprismribbon": 2,
+	# the garden's (xa_oriental_flora.gd), the alpine mats, the Vale's, God's Hearth's, and the high passes', which join the library late (LATE)
+	"xa_chalicebloom": 3, "xa_rainbowfern": 3, "xa_jewelbells": 3, "xa_frostcushion": 3, "xa_saltcoral": 3, "xa_dwarfwillow": 2,
+	"ov_prismfern": 3, "ov_nacrelily": 2, "ov_hyalitecushion": 2, "ov_poppy": 2, "ov_snowlotus": 2,
+	"gh_shadecap": 2, "gh_brimstone_lily": 2, "gh_caldera_cushion": 2,
+	"snow_lotus_rosette": 2, "himalayan_blue_poppy": 2, "geyserite_beadcap": 2,
 }
 
 static var _places := {}            # a piece's name -> [u, v, w, h, wide over tall, where across it its foot is]
@@ -82,7 +87,7 @@ static func adopt(protos: Dictionary, by_species: Dictionary, grown: Dictionary)
 	var corners := 0
 	var kinds := 0
 	for sp: String in (grown["by"] as Dictionary).keys():
-		if not by_species.has(sp):
+		if not by_species.has(sp) or by_species[sp]["ug"] == grown["by"][sp]:      # (not in the library yet, or taken before)
 			continue
 		var rec: Dictionary = by_species[sp]
 		kinds += 1
@@ -274,6 +279,110 @@ static func _plant(s: Sheet, sp: String, k: int) -> void:
 		"opprismribbon":
 			for p: Vector3 in s.spots(3, 0.6, 0.4):
 				s.tuft(p, s.r(0.40, 0.70), ["stipa0", "stipa1", "rush0"], 2, 0.15, Color(0.60, 0.86, 0.84), 1.0)
+		# the garden's: chalices, bells, rainbow ferns and salt coral, as the owner's pictures of them have it (xa_oriental_flora.gd says which)
+		"xa_chalicebloom":      # fluted organ chalices, turquoise over teal with copper seams, their lips crimson; sword leaves, a lily or two
+			var n := 3 + k % 2
+			var turn := s.rng.randf() * TAU
+			for q in n:
+				var a := turn + TAU * q / n + s.r(-0.25, 0.25)
+				s.chalice(Vector3(cos(a), 0.0, sin(a)) * s.r(0.05, 0.16), a, s.r(0.08, 0.26), s.r(0.05, 0.35), s.r(0.75, 1.42) * (1.0 if q else 0.9))
+			s.fern(Vector3.ZERO, 0.86, 8, "strap", Color(0.30, 0.60, 1.00), Vector2(1.25, 0.55), Vector2(0.9, 1.5))
+			for q in 2 + k % 2:
+				var a := turn + 1.0 + TAU * q / (2 + k % 2) + s.r(-0.3, 0.3)
+				var p := Vector3(cos(a), 0.0, sin(a)) * s.r(0.55, 0.78)
+				var h := s.r(0.32, 0.48)
+				s.stem(p * 0.7, p + Vector3.UP * (h + 0.02), 0.012, 0.009, Color(0.22, 0.46, 0.30))
+				s.rosette(p + Vector3.UP * h, s.r(0.18, 0.26), "lily", 0.40, Color(0.76, 0.76, 0.82), p * 0.7)
+		"xa_rainbowfern":       # jade at the foot, peacock blue, amber at the tips
+			s.fern(Vector3(s.r(-0.2, 0.2), 0.0, s.r(-0.2, 0.2)), s.r(1.15, 1.45), 10, "rainbow", Color(0.92, 0.94, 0.88))
+			var a := s.rng.randf() * TAU
+			s.fern(Vector3(cos(a), 0.0, sin(a)) * 0.85, s.r(0.80, 1.05), 8, "rainbow", Color(0.86, 0.94, 0.90))
+			for p: Vector3 in s.spots(2, 1.1, 0.8):
+				s.fern(p, s.r(0.40, 0.62), 6, "frond", Color(0.44, 0.62, 0.56))
+		"xa_jewelbells":        # bells over their stalks, amethyst with a violet rim, every third lime with a gold one, and young ones closed like clubs
+			var q := k
+			for p: Vector3 in s.spots(5, 0.95, 0.42):
+				q += 1
+				s.bell(p, s.r(0.55, 1.12), s.r(0.17, 0.26), q % 3 == 0)
+			for p: Vector3 in s.spots(4, 1.0, 0.26):
+				s.club(p, s.r(0.24, 0.52), Color(0.62, 0.30, 1.00))
+			for p: Vector3 in s.spots(3, 1.0, 0.5):
+				s.tuft(p, s.r(0.16, 0.30), ["garden0", "garden1", "club1"], 2, 0.2, Color(0.52, 0.70, 0.60), 0.3)
+		"xa_frostcushion":      # three cushions grown into one, jade, starred all over with flowers, rose or cyan; silver leaves round them
+			for q in 3:
+				var a := q * TAU / 3.0 + s.r(-0.4, 0.4)
+				var p := Vector3(cos(a), 0.0, sin(a)) * (0.10 if q == 0 else s.r(0.50, 0.70))
+				var R: float = [0.60, 0.46, 0.40][q]
+				var H := R * s.r(0.46, 0.60)
+				s.hummock(p, R, H, "moss", Color(0.34, 0.56, 0.62))
+				s.mound(p, R * 0.96, H, ["club1", "club0", "heath1"], 26 if q == 0 else 18, 0.13, Color(0.42, 0.72, 0.66), 0.4)
+				s.stars(p, R * 0.98, H * 1.06, ["daisy0", "daisy1"][(q + k) % 2], 13 if q == 0 else 8, 0.075, Color(0.84, 0.84, 0.84))
+			for q in 6:
+				var a := q * TAU / 6.0 + s.r(-0.4, 0.4)
+				s.tuft(Vector3(cos(a), 0.0, sin(a)) * s.r(0.84, 1.0), s.r(0.13, 0.22), ["sage0", "sage1", "sage2"], 2, 0.25, Color(0.74, 0.84, 0.80), 0.3)
+		"xa_saltcoral":         # samphire gone coral, gold and violet at the tips; brine pearls on stalks
+			for p: Vector3 in s.spots(7, 0.85, 0.34):
+				s.tuft(p, s.r(0.46, 0.80), ["coral0", "coral1", "coral0", "coral2"], 2, 0.10, Color(0.80, 0.80, 0.80), 0.25)
+			for p: Vector3 in s.spots(5, 0.85, 0.24):
+				s.pearl(p, s.r(0.22, 0.50), s.r(0.035, 0.055), Color(0.86, 0.60, 0.26) if s.rng.randf() < 0.6 else Color(0.62, 0.42, 0.86))
+		"xa_dwarfwillow":       # a creeping mat of silver leaves, its catkins standing out of it
+			for p: Vector3 in s.spots(4, 0.75, 0.5):
+				s.mound(p, s.r(0.34, 0.55), s.r(0.12, 0.20), ["willow0", "willow1", "willow1", "willow1"], 22, 0.25, Color(0.52, 0.62, 0.50), 0.9)
+		"ov_prismfern":
+			s.fern(Vector3.ZERO, s.r(0.85, 1.12), 11, ["prism0", "prism1", "prism2"][k % 3], Color(0.72, 0.96, 0.90))
+			for p: Vector3 in s.spots(2, 0.9, 0.7):
+				s.fern(p, s.r(0.34, 0.52), 6, "prism1", Color(0.66, 0.92, 0.88))
+		"ov_nacrelily":         # cups of mother of pearl, a lily in the mouth of each
+			for q in 4:
+				var a := TAU * q / 4.0 + s.r(-0.3, 0.3)
+				var p := Vector3(cos(a), 0.0, sin(a)) * s.r(0.16, 0.34)
+				var h: float = 0.74 * float([1.0, 0.78, 0.72, 0.64][q])
+				var top := s.cup(p, a, s.r(0.10, 0.26), h, h * 0.34)
+				s.rosette(top, h * 0.27, "lily", 0.55, Color(0.74, 0.72, 0.80), p)
+			s.fern(Vector3.ZERO, 0.62, 7, "blade1", Color(0.50, 0.74, 0.76), Vector2(0.8, 0.35), Vector2(0.5, 1.0))
+		"ov_hyalitecushion":    # hyalite-cased mounds, ice blue, an opal bell nodding over each
+			for q in 3:
+				var a := TAU * q / 3.0 + s.r(-0.4, 0.4)
+				var p := Vector3(cos(a), 0.0, sin(a)) * s.r(0.24, 0.40)
+				s.mound(p, s.r(0.26, 0.38), s.r(0.15, 0.22), ["lichen0", "lichen1", "star0"], 24, 0.18, Color(0.62, 0.74, 0.90), 0.6, true)
+				s.tuft(p, s.r(0.38, 0.52), ["bell0", "bell1", "bell2"], 1, 0.06, Color(1.25, 0.86, 0.96), 0.5)
+			s.fern(Vector3.ZERO, 0.50, 7, "blade0", Color(0.62, 0.74, 0.78), Vector2(0.7, 0.3), Vector2(0.4, 0.9))
+		"ov_poppy", "himalayan_blue_poppy":      # sky-blue poppies over a cushion
+			for p: Vector3 in s.spots(4 if sp == "ov_poppy" else 5, 0.80, 0.42):
+				s.tuft(p, s.r(0.34, 0.56), ["poppy0"], 2, 0.10, Color(0.94, 0.98, 0.96), 0.45)
+			for p: Vector3 in s.spots(3, 0.85, 0.4):
+				s.hummock(p, s.r(0.20, 0.36), s.r(0.06, 0.11), "moss", Color(0.44, 0.56, 0.50))
+		"ov_snowlotus", "snow_lotus_rosette":    # woolly snow lotuses in the lee of the stones
+			var big := 1.25 if sp == "ov_snowlotus" else 1.0
+			for p: Vector3 in s.spots(4, 0.70 * big, 0.42 * big):
+				s.tuft(p, s.r(0.24, 0.40) * big, ["snow0", "snow1", "snow2", "snow3"], 2, 0.03, Color(0.86, 0.88, 0.88), 0.1)
+		"geyserite_beadcap":    # beads of silica on a warm brown crust
+			for p: Vector3 in s.spots(4, 0.62, 0.4):
+				s.hummock(p, s.r(0.26, 0.44), s.r(0.05, 0.10), "crust0", Color(0.66, 0.46, 0.30))
+			for p: Vector3 in s.spots(10, 0.70, 0.13):
+				s.cap(p, s.r(0.10, 0.27), s.r(0.05, 0.11), Color(0.94, 0.90, 0.82), 0)
+		"gh_shadecap":          # porcelain parasols by the hot springs, celadon at the rim
+			for q in 3:
+				var a := TAU * q / 3.0 + s.r(-0.4, 0.4)
+				var h: float = [1.0, 0.72, 0.52][q] * s.r(0.95, 1.18)
+				s.cap(Vector3(cos(a), 0.0, sin(a)) * s.r(0.12, 0.42), h, h * s.r(0.30, 0.38), Color(1.02, 0.99, 0.88), 9)
+			for p: Vector3 in s.spots(3, 0.6, 0.4):
+				s.tuft(p, s.r(0.12, 0.22), ["club0", "club2", "garden2"], 2, 0.2, Color(0.50, 0.58, 0.48), 0.3)
+		"gh_brimstone_lily":    # flame flowers low on the warm ground, torch reeds over them
+			for p: Vector3 in s.spots(3, 0.62, 0.5):
+				var R := s.r(0.19, 0.30)
+				s.rosette(p + Vector3.UP * 0.10, R, "ember", 0.42, Color(0.72, 0.62, 0.55), p)
+				s.rosette(p + Vector3.UP * 0.13, R * 0.62, "ember", 0.95, Color(0.86, 0.74, 0.60), p)
+				s.fern(p, R * 1.5, 6, "strap", Color(0.70, 0.62, 0.60), Vector2(0.75, 0.25), Vector2(0.4, 1.0))
+			for p: Vector3 in s.spots(3, 0.70, 0.36):
+				s.tuft(p, s.r(0.60, 1.02), ["brim0", "brim1", "brim2"], 2, 0.04, Color(0.86, 0.80, 0.74), 0.35)
+		"gh_caldera_cushion":   # olive turf, highland flowers and edelweiss on it
+			for p: Vector3 in s.spots(4, 0.55, 0.34):
+				s.mound(p, s.r(0.20, 0.32), s.r(0.10, 0.16), ["club0", "club1", "needle1"], 20, 0.17, Color(0.86, 0.80, 0.56), 0.7, true)
+			for p: Vector3 in s.spots(4, 0.62, 0.3):
+				s.tuft(p, s.r(0.24, 0.42), ["cistus1", "cistus0", "sunny"], 2, 0.10, Color(0.90, 0.88, 0.84), 0.45)
+			for p: Vector3 in s.spots(3, 0.62, 0.25):
+				s.tuft(p, s.r(0.14, 0.22), ["star0", "star1"], 2, 0.10, Color(0.80, 0.82, 0.80), 0.4)
 
 
 ## ---------------------------------------------------------------- one cluster's mesh
@@ -317,11 +426,11 @@ class Sheet:
 			out.append(Vector3.ZERO)
 		return out
 
-	func put(p: Vector3, n: Vector3, uv: Vector2, open: float, c: Color, foot: Vector3, sway: float) -> void:
+	func put(p: Vector3, n: Vector3, uv: Vector2, open: float, c: Color, foot: Vector3, sway: float, solid := 0.0) -> void:
 		V.append(p)
 		N.append(n)
 		T.append(uv)
-		O.append(Vector2(open, 0.0))
+		O.append(Vector2(open, solid))
 		C.append(Color(c.r * TONE, c.g * TONE, c.b * TONE))
 		F.append_array(PackedFloat32Array([foot.x, foot.y, foot.z, sway]))
 
@@ -341,8 +450,9 @@ class Sheet:
 		var w := g.randf_range(-0.5 * f, 0.5 * f)
 		return Color(tone.r * k * (1.0 + w), tone.g * k, tone.b * k * (1.0 - w))
 
-	## a fern: fronds round a crown, the inner ones steep and the outer ones arching down to the ground
-	func fern(at: Vector3, long: float, fronds: int, piece: String, tone: Color) -> void:
+	## a fern: fronds round a crown, the inner ones steep and the outer ones arching down to the ground (up: how steep the innermost and the outermost
+	## rise, arch: how much one bends over, radians; a rosette of sword leaves is a flatter fern)
+	func fern(at: Vector3, long: float, fronds: int, piece: String, tone: Color, up := Vector2(1.36, 0.72), arch := Vector2(1.00, 1.55)) -> void:
 		var g := own_rng()
 		var turn := g.randf() * TAU
 		var foot := at + Vector3(0.0, -0.04, 0.0)
@@ -350,8 +460,8 @@ class Sheet:
 			var u := (q + 0.5) / fronds
 			var yaw := turn + q * 2.39996 + g.randf_range(-0.25, 0.25)
 			var L := long * lerpf(0.80, 1.10, g.randf()) * (0.72 if u < 0.2 else 1.0)
-			var rise := lerpf(1.36, 0.72, u) + g.randf_range(-0.10, 0.10)
-			var droop := g.randf_range(1.00, 1.55)
+			var rise := lerpf(up.x, up.y, u) + g.randf_range(-0.10, 0.10)
+			var droop := g.randf_range(arch.x, arch.y)
 			var c := own(g, tone, 0.16)
 			if g.randf() < 0.10:      # an old one
 				c = Color(tone.r * 1.35, tone.g * 0.86, tone.b * 0.7)
@@ -538,6 +648,180 @@ class Sheet:
 				put(at + ax * (u.x * R) + ay * (u.y * R) + tilt * (0.02 + lift), (tilt - (ax * u.x + ay * u.y) * cup).normalized(),
 					Vector2(float(e[0]) + float(e[2]) * (0.5 + 0.5 * u.x), float(e[1]) + float(e[3]) * (0.5 + 0.5 * u.y)), 0.85, shade(k, 0.95), foot, 0.02)
 		weave(3, 3)
+
+	## flowers seen from above lying on a cushion (`mound`, `hummock`), each looking the way the cushion does there
+	func stars(at: Vector3, R: float, H: float, piece: String, n: int, size: float, tone: Color) -> void:
+		var e: Array = places[piece]
+		var g := own_rng()
+		var turn := g.randf() * TAU
+		for q in n:
+			var fy := sqrt(1.0 - (q + 0.6) / (n + 1.5))
+			var fr := sqrt(maxf(1.0 - fy * fy, 0.0))
+			var fa := turn + q * 2.39996 + g.randf_range(-0.35, 0.35)
+			var d := Vector3(cos(fa) * fr, fy, sin(fa) * fr)
+			var up := (Vector3(d.x / R, d.y / H, d.z / R).normalized() + Vector3(g.randf_range(-0.3, 0.3), 0.25, g.randf_range(-0.3, 0.3))).normalized()
+			var ax := up.cross(Vector3(cos(fa * 3.0), 0.1, sin(fa * 3.0))).normalized()
+			var ay := ax.cross(up)
+			var r := size * g.randf_range(0.75, 1.25) * (1.25 if coarse else 1.0)
+			var k := own(g, tone, 0.12)
+			var o := at + Vector3(d.x * R, d.y * H, d.z * R) + up * 0.02
+			if coarse and q % 2 == 1:
+				continue
+			for i in 2:
+				for s in 2:
+					var u := Vector2(s * 2.0 - 1.0, i * 2.0 - 1.0)
+					put(o + ax * (u.x * r) + ay * (u.y * r), (up + (ax * u.x + ay * u.y) * 0.25).normalized(), Vector2(float(e[0]) + float(e[2]) * (0.5 + 0.5 * u.x), float(e[1]) + float(e[3]) * (0.5 + 0.5 * u.y)),
+						1.0, k, at, 0.02)
+			weave(2, 2)
+
+	## A ROUND BODY: rings along a spine that leaves `at` leaning `lean` the way `yaw` looks and bends over by `bend` more to its end. profile: rows of [metres
+	## along the spine, radius, tone, how open to the sky, and for a wavy lip the metres its flutes hang and stand by]; it is walked with the outside on its
+	## left, so one that turns back down goes into a throat. The piece goes round it there and back (no seam) and once along it. lobes: so many flutes, `deep`
+	## of the radius where it is widest. Its corners say they are of a solid (UV2.y): the shader leaves them whole when seen on their edge. Returns the spine's end
+	func turned(at: Vector3, yaw: float, lean: float, bend: float, profile: Array, piece: String, lobes := 0, deep := 0.0, foot := Vector3.INF, sway := 0.0) -> Vector3:
+		var e: Array = places[piece]
+		var root := at if foot == Vector3.INF else foot
+		var rows: Array = profile
+		if coarse:      # (half its rings; where a lip folds over both of the fold's stay, or it is lit as if it hung)
+			var lip := 0
+			for i in profile.size():
+				lip = i if float(profile[i][1]) > float(profile[lip][1]) else lip
+			var folds := lip + 2 < profile.size() and float(profile[mini(lip + 2, profile.size() - 1)][0]) < float(profile[lip][0])
+			rows = []
+			for i in profile.size():
+				if i == 0 or i == profile.size() - 1 or (i % 2 == 0 and profile.size() > 4) or (folds and (i == lip or i == lip + 1)):
+					rows.append(profile[i])
+		var long := 0.0
+		var wide := 0.0
+		var way := PackedFloat32Array([0.0])
+		for i in rows.size():
+			long = maxf(long, float(rows[i][0]))
+			wide = maxf(wide, float(rows[i][1]))
+			if i > 0:
+				way.append(way[i - 1] + Vector2(float(rows[i][0]) - float(rows[i - 1][0]), float(rows[i][1]) - float(rows[i - 1][1])).length())
+		var all := maxf(way[way.size() - 1], 1.0e-4)
+		var waves := false
+		for row: Array in rows:
+			waves = waves or row.size() > 4
+		var sides := (6 if wide > 0.05 else 3) if coarse else ((5 if waves else 3) * lobes if lobes >= 5 else (12 if wide > 0.12 else (8 if wide > 0.03 else 5)))
+		var d := Vector3(cos(yaw), 0.0, sin(yaw))
+		var across := Vector3(-sin(yaw), 0.0, cos(yaw))
+		var end := at
+		for i in rows.size():
+			var h: float = rows[i][0]
+			var rad: float = rows[i][1]
+			var am := lean + bend * h / maxf(long, 1.0e-4)
+			var o := at + (d * (long / bend * (cos(lean) - cos(am))) + Vector3.UP * (long / bend * (sin(am) - sin(lean))) if absf(bend) > 0.01 else d * (h * sin(am)) + Vector3.UP * (h * cos(am)))
+			var along := d * sin(am) + Vector3.UP * cos(am)
+			var out := d * cos(am) - Vector3.UP * sin(am)
+			if h >= long - 1.0e-4:
+				end = o
+			var p0: Array = rows[maxi(i - 1, 0)]
+			var p1: Array = rows[mini(i + 1, rows.size() - 1)]
+			var dh := float(p1[0]) - float(p0[0])
+			var dr := float(p1[1]) - float(p0[1])
+			var c: Color = rows[i][2]
+			for q in sides + 1:
+				var a := -TAU * float(q % sides) / sides      # (this way round the faces look outward)
+				var ray := out * cos(a) + across * sin(a)
+				var f := 1.0
+				var up := 0.0
+				if lobes > 0 and not coarse:
+					f += deep * cos(a * lobes) * (rad / wide) * (rad / wide)
+					up = -float(rows[i][4]) * cos(a * lobes) if (rows[i] as Array).size() > 4 else 0.0
+				var n := (ray * dh - along * dr).normalized()
+				if n.length_squared() < 0.5:
+					n = along
+				var u := 1.0 - absf(2.0 * q / sides - 1.0)
+				put(o + ray * (rad * f) + along * up, n, Vector2(float(e[0]) + float(e[2]) * lerpf(0.05, 0.95, u), float(e[1]) + float(e[3]) * lerpf(0.95, 0.05, way[i] / all)), float(rows[i][3]), c, root,
+					pow(maxf(o.y - root.y, 0.0), 1.5) * sway, 1.0)
+		weave(sides + 1, rows.size())
+		return end
+
+	## a stalk from one place to another
+	func stem(a: Vector3, b: Vector3, r0: float, r1: float, tone: Color) -> void:
+		var v := b - a
+		var flat := Vector2(v.x, v.z).length()
+		var L := v.length()
+		turned(a - v.normalized() * 0.03, atan2(v.z, v.x), atan2(flat, v.y), 0.0, [[0.0, r0, shade(tone, 0.55), 0.5], [L * 0.5, 0.5 * (r0 + r1), shade(tone, 0.9), 0.9], [L + 0.03, r1, tone, 1.0]],
+			"skin.wax", 0, 0.0, a, 0.10)
+
+	## a horn that flares into a wavy lip rolled over outward, dark in its throat
+	func chalice(at: Vector3, yaw: float, lean: float, bend: float, h: float) -> void:
+		var g := own_rng()
+		var w := h * g.randf_range(0.155, 0.195)
+		var wave := w * g.randf_range(0.10, 0.20)
+		var teal := own(g, Color(0.62, 1.22, 1.34), 0.12)
+		var lip := own(g, Color(1.00, 0.11, 0.30), 0.12)
+		var skin := Color(0.13, 0.37, 0.41)
+		var from := at + Vector3(0.0, -0.03, 0.0)
+		turned(from, yaw, lean, bend * 0.90, [[0.0, w * 0.32, shade(teal, 0.45), 0.4], [h * 0.20, w * 0.28, shade(teal, 0.80), 0.75], [h * 0.48, w * 0.42, teal, 0.95],
+			[h * 0.74, w * 0.61, shade(teal, 1.05), 1.0], [h * 0.90, w * 0.83, teal, 0.95]], "skin.pleat", 0, 0.0, at, 0.10)
+		# (the lip and the throat are one more body from under the flare on, so the horn's colour goes over into the lip's within it)
+		turned(from, yaw, lean, bend, [[h * 0.88, w * 0.79, skin, 0.95], [h * 0.95, w * 0.98, skin.lerp(lip, 0.6), 1.0, wave * 0.3], [h * 0.99, w * 1.40, shade(lip, 1.05), 1.0, wave],
+			[h, w * 1.35, shade(lip, 1.15), 1.0, wave], [h * 0.98, w * 1.04, shade(lip, 0.92), 0.85, wave * 0.5], [h * 0.90, w * 0.74, Color(0.70, 0.24, 0.13), 0.5], [h * 0.66, w * 0.44, Color(0.10, 0.03, 0.04), 0.1]],
+			"skin.wax", 5, 0.12, at, 0.10)
+
+	## a cup of mother of pearl, open wide: teal at its foot, rose at its lip. Returns the middle of its mouth
+	func cup(at: Vector3, yaw: float, lean: float, h: float, w: float) -> Vector3:
+		var g := own_rng()
+		var p := own(g, Color(0.56, 0.68, 0.76), 0.08)
+		var wave := w * g.randf_range(0.08, 0.14)
+		var end := turned(at + Vector3(0.0, -0.03, 0.0), yaw, lean, 0.05, [[0.0, w * 0.30, Color(0.08, 0.24, 0.24), 0.4], [h * 0.18, w * 0.27, Color(0.18, 0.42, 0.44), 0.7], [h * 0.50, w * 0.47, p.lerp(Color(0.34, 0.60, 0.68), 0.3), 0.95],
+			[h * 0.70, w * 0.68, p, 1.0], [h * 0.86, w * 0.92, p.lerp(Color(0.74, 0.44, 0.54), 0.5), 1.0, wave * 0.5], [h * 0.99, w * 1.22, Color(0.76, 0.34, 0.46), 1.0, wave], [h, w * 1.16, Color(0.78, 0.38, 0.50), 1.0, wave],
+			[h * 0.92, w * 0.86, Color(0.58, 0.40, 0.50), 0.75, wave * 0.3], [h * 0.62, w * 0.44, Color(0.13, 0.18, 0.20), 0.2]], "skin.nacre", 5, 0.07, at, 0.08)
+		return end - Vector3.UP * (h * 0.12)
+
+	## a cap on its stalk, wider than it is deep, gills under it. pleats: so many, drawn into its rim
+	func cap(at: Vector3, h: float, R: float, tone: Color, pleats: int) -> void:
+		var g := own_rng()
+		var yaw := g.randf() * TAU
+		var lean := g.randf_range(0.02, 0.16)
+		var c := own(g, tone, 0.08)
+		var rim := Color(c.r * 0.62, c.g * 0.90, c.b * 0.76)
+		var deep := R * 0.62
+		if not coarse or R > 0.12:
+			turned(at + Vector3(0.0, -0.03, 0.0), yaw, lean, 0.0, [[0.0, R * 0.17, Color(0.24, 0.32, 0.20), 0.4], [h * 0.45, R * 0.10, Color(0.46, 0.60, 0.42), 0.8], [h - deep * 0.55, R * 0.13, Color(0.44, 0.48, 0.38), 0.35]],
+				"skin.wax", 0, 0.0, at, 0.05)
+		if not coarse:      # (gills are seen from below, near by)
+			turned(at + Vector3(0.0, -0.03, 0.0), yaw, lean, 0.0, [[h - deep * 0.52, R * 0.10, Color(0.20, 0.17, 0.14), 0.15], [h - deep * 0.80, R * 0.62, Color(0.42, 0.37, 0.31), 0.4], [h - deep, R * 0.97, shade(rim, 0.8), 0.7]],
+				"skin.gill", pleats, 0.05, at, 0.05)
+		turned(at + Vector3(0.0, -0.03, 0.0), yaw, lean, 0.0, [[h - deep, R * 0.97, rim, 0.8], [h - deep * 0.90, R, rim.lerp(c, 0.4), 0.9], [h - deep * 0.62, R * 0.84, c, 1.0], [h - deep * 0.30, R * 0.55, shade(c, 1.04), 1.0],
+			[h - deep * 0.08, R * 0.24, shade(c, 1.02), 1.0], [h, 0.002, shade(c, 0.92), 1.0]], "skin.wax", pleats, 0.05, at, 0.05)
+
+	## a bell that hangs down round its stalk's end, longer than it is wide, its rim fluted
+	func bell(at: Vector3, h: float, R: float, lime: bool) -> void:
+		var g := own_rng()
+		var yaw := g.randf() * TAU
+		var lean := g.randf_range(0.03, 0.18)
+		var deep := R * g.randf_range(1.35, 1.65)
+		var c := own(g, Color(0.46, 0.92, 0.12) if lime else Color(1.45, 0.92, 1.70), 0.10)
+		var rim := Color(1.00, 0.62, 0.12) if lime else Color(0.60, 0.26, 1.05)
+		var skin := "skin.wax" if lime else "skin.violet"
+		var from := at + Vector3(0.0, -0.03, 0.0)
+		turned(from, yaw, lean, 0.0, [[0.0, R * 0.13, Color(0.10, 0.30, 0.16), 0.4], [h * 0.4, R * 0.085, Color(0.18, 0.52, 0.30), 0.85], [h - deep * 0.3, R * 0.09, Color(0.16, 0.34, 0.24), 0.3]], "skin.wax", 0, 0.0, at, 0.08)
+		if not coarse:
+			turned(from, yaw, lean, 0.0, [[h - deep * 0.30, R * 0.12, Color(0.10, 0.03, 0.08), 0.1], [h - deep * 0.72, R * 0.66, Color(0.34, 0.16, 0.30), 0.35], [h - deep, R, shade(rim, 0.8), 0.8]], "skin.gill", 6, 0.09, at, 0.08)
+		turned(from, yaw, lean, 0.0, [[h - deep * 1.0, R, rim, 0.8], [h - deep * 0.92, R * 0.92, rim, 0.9], [h - deep * 0.72, R * 0.74, rim.lerp(c, 0.8) if lime else shade(c, 0.95), 1.0],
+			[h - deep * 0.34, R * 0.58, c, 1.0], [h - deep * 0.09, R * 0.34, shade(c, 1.05), 1.0], [h, 0.002, c, 1.0]], skin, 6, 0.09, at, 0.08)
+
+	## a young one, closed
+	func club(at: Vector3, h: float, tone: Color) -> void:
+		var g := own_rng()
+		var c := own(g, tone, 0.15)
+		var w := h * 0.075
+		turned(at + Vector3(0.0, -0.03, 0.0), g.randf() * TAU, g.randf_range(0.0, 0.16), 0.12, [[0.0, w * 0.55, Color(0.08, 0.26, 0.14), 0.4], [h * 0.50, w * 0.42, Color(0.16, 0.46, 0.28), 0.9],
+			[h * 0.78, w * 1.05, c, 1.0], [h * 0.95, w * 0.80, shade(c, 1.1), 1.0], [h, 0.001, shade(c, 1.1), 1.0]], "skin.wax", 0, 0.0, at, 0.10)
+
+	## a drop of brine on a stalk
+	func pearl(at: Vector3, h: float, rad: float, tone: Color) -> void:
+		var g := own_rng()
+		var yaw := g.randf() * TAU
+		var lean := g.randf_range(0.0, 0.25)
+		var from := at + Vector3(0.0, -0.03, 0.0)
+		turned(from, yaw, lean, 0.0, [[0.0, 0.010, Color(0.12, 0.26, 0.16), 0.5], [h - rad, 0.006, Color(0.36, 0.40, 0.26), 0.9]], "skin.wax", 0, 0.0, at, 0.12)
+		turned(from, yaw, lean, 0.0, [[h - 2.0 * rad, rad * 0.05, shade(tone, 0.6), 0.6], [h - 1.7 * rad, rad * 0.71, shade(tone, 0.8), 0.8], [h - rad, rad, tone, 1.0], [h - 0.3 * rad, rad * 0.71, shade(tone, 1.1), 1.0], [h, rad * 0.05, shade(tone, 1.1), 1.0]],
+			"skin.nacre", 0, 0.0, at, 0.12)
 
 	func mesh() -> ArrayMesh:
 		var arr := []

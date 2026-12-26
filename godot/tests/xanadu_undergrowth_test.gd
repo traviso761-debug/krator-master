@@ -4,10 +4,12 @@ extends SceneTree
 ## Each check has a negative. The look is judged on pictures, not here.
 ##   - every kind grows in all its shapes, near and coarse, and every card lies inside a piece of the leaf picture (negative: a card a little to the side);
 ##   - none is near-black and none is lit from within (negative: a fern a tenth as light);
+##   - a round body wears a skin and a card never does, and its light normals look the way its faces do (negatives: a fern's cards, a chalice turned inside out);
 ##   - a cluster costs what it may, and the coarse one a third at most (negative: the near one in its place);
 ##   - the coarse one is the same plants in the same places (negative: another shape of the kind);
 ##   - on a hillside the feet lie on the ground and what stands upright stays upright (negative: set level, as they were);
-##   - set in place of the library's: the old prototypes gone, the new ones named and dressed (negative: a kind the library has not is not added).
+##   - set in place of the library's: the old prototypes gone, the new ones named and dressed, a kind that joins the library late as well (negative: a kind
+##     the library has not is not added).
 
 const U := preload("res://xanadu/xa_undergrowth.gd")
 const XaFlora := preload("res://xanadu/xa_flora.gd")
@@ -64,6 +66,34 @@ func _shared(a: Dictionary, b: Dictionary) -> float:
 
 func _corners(P: Dictionary, key: String) -> int:
 	return (_arrays(P, key)[Mesh.ARRAY_VERTEX] as PackedVector3Array).size()
+
+
+## the round bodies of a cluster (UV2.y): [its corners that wear no skin, the cards' that do, its faces, those whose light normals look the way they face]
+func _round(P: Dictionary, key: String, skins: Array, inside_out := false) -> Array:
+	var a := _arrays(P, key)
+	var V: PackedVector3Array = a[Mesh.ARRAY_VERTEX]
+	var N: PackedVector3Array = a[Mesh.ARRAY_NORMAL]
+	var T: PackedVector2Array = a[Mesh.ARRAY_TEX_UV]
+	var O: PackedVector2Array = a[Mesh.ARRAY_TEX_UV2]
+	var I: PackedInt32Array = a[Mesh.ARRAY_INDEX]
+	var out := [0, 0, 0, 0]
+	for i in V.size():
+		var skin := _in_a_piece(T[i], skins)
+		if O[i].y > 0.5 and not skin:
+			out[0] += 1
+		elif O[i].y < 0.5 and skin:
+			out[1] += 1
+	for t in range(0, I.size(), 3):
+		var p := [I[t], I[t + 1], I[t + 2]]
+		if O[p[0]].y < 0.5:
+			continue
+		var g := (V[p[2]] - V[p[0]]).cross(V[p[1]] - V[p[0]])      # (front faces wind clockwise)
+		if g.length() < 1.0e-8:
+			continue
+		out[2] += 1
+		if g.normalized().dot((N[p[0]] + N[p[1]] + N[p[2]]).normalized()) * (-1.0 if inside_out else 1.0) > 0.0:
+			out[3] += 1
+	return out
 
 
 ## a cluster that costs too much near, or whose coarse build is not worth having
@@ -158,6 +188,29 @@ func _initialize() -> void:
 		beside += 0 if _in_a_piece(uv + Vector2(0.03, 0.0), rects) else 1
 	ok("  negative: cards a little to the side are caught", beside > 0, "%d" % beside)
 
+	# the round ones
+	var skins: Array = []
+	for n: String in U.places():
+		if n.begins_with("skin."):
+			skins.append(rects[U.places().keys().find(n)])
+	var bare := 0
+	var dressed_card := 0
+	var faces := 0
+	var right := 0
+	var round_kinds := {}
+	for k: String in P:
+		var o := _round(P, k, skins)
+		bare += int(o[0])
+		dressed_card += int(o[1])
+		faces += int(o[2])
+		right += int(o[3])
+		if int(o[2]) > 0:
+			round_kinds[k.get_slice("|", 1)] = true
+	ok("a round body wears a skin and a card never does", bare == 0 and dressed_card == 0 and round_kinds.size() >= 6, "%d skins; round bodies in %s" % [skins.size(), ", ".join(round_kinds.keys())])
+	ok("and its light normals look the way its faces do, every one", faces > 5000 and right == faces, "%d of %d faces" % [right, faces])
+	var io := _round(P, "ug|xa_chalicebloom|n0", skins, true)
+	ok("  negatives: a fern has no round body, and a chalice turned inside out is caught", int(_round(P, "ug|xa_fern|n0", skins)[2]) == 0 and int(io[3]) < int(io[2]) * 0.1, "%d of %d" % [io[3], io[2]])
+
 	# neither near-black nor lit from within
 	var least := INF
 	var most := 0.0
@@ -242,5 +295,12 @@ func _initialize() -> void:
 	ok("set in place of the library's own", int(st["kinds"]) == 2 and dressed and not lib.has("ug|xa_fern|a|0") and not lib.has("ug|opstalk|a") and float(by["opstalk"]["ug_scale"]) == 1.0
 		and by["xa_lotus"]["ug"] == ["ug|xa_lotus|a|0"] and lib.has("ug|xa_lotus|a|0"), str(st))
 	ok("  negative: a kind the library has not is not added", not by.has("xa_moss") and not lib.has("ug|xa_moss|n0"))
+	# (Oidong's and the High Rift's own join the library after it is adopted: xa_flora.gd _merge_oh)
+	lib["0|oh:snow_lotus_rosette|s3|h"] = {"parts": []}
+	by["snow_lotus_rosette"] = {"ug": ["0|oh:snow_lotus_rosette|s3|h"], "oh": true}
+	var fern_was: Dictionary = lib["ug|xa_fern|n0"]
+	st = U.adopt(lib, by, g)
+	ok("a kind that joins the library late is set in place then, and the others are left", int(st["kinds"]) == 1 and by["snow_lotus_rosette"]["ug"] == g["by"]["snow_lotus_rosette"]
+		and not lib.has("0|oh:snow_lotus_rosette|s3|h") and is_same(lib["ug|xa_fern|n0"], fern_was), str(st))
 	print("xanadu_undergrowth_test: %d passed, %d failed" % [passes, fails])
 	quit(0 if fails == 0 else 1)
