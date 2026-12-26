@@ -50,6 +50,8 @@ static func build(z: Node3D) -> void:
 	_part(z, "spine.west", W, 0)
 	_part(z, "spine.mid", M, 1)
 	_part(z, "spine.east", E, 2)
+	for x: float in [-19.6, 19.6]:      # (under the arches between the parts the floor goes from wall to wall: their jambs do not stand on all of it)
+		(z.k as Cd).flat(tone(x, 0.60), Cd.rect2(x - 0.62, ZC - 2.4, x + 0.62, ZC + 2.4), -0.004, true)
 	for x: float in [-47.4, -26.0, 0.0, 26.0, 47.4]:
 		z.probe(Vector3(x, 3.3, ZC), Vector3(24.5, 6.9, 5.4), {"box": true, "interior": true, "off": Vector3(0, -1.2, 0)})
 	z.bounce(Vector3(-40.6, 3.2, ZC), Vector3(41.6, 7.2, 6.4), {"sub": 1, "interior": true, "energy": 1.0, "prop": 0.7})

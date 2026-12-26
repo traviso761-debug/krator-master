@@ -29,7 +29,7 @@ static func _house(z: Node3D, e: float) -> void:
 	var out := 3 if e < 0.0 else 1
 	var st: Dictionary = HOUSE.duplicate(true)
 	if e > 0.0:
-		st["body"] = "ad.oc"
+		st["body"] = "oc.w"
 	Shell.block(z, Cd.rect2(a, 14.4, b, 52.3), G, 6.1, st, {}, {"skip": [inn, 2], "brow": "wh", "solid": true, "gold": ""})
 	var ops: Array = []
 	for w: float in [-2.6, 1.6, 5.8, 10.0]:

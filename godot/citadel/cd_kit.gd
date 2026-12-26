@@ -448,6 +448,8 @@ func opening(op: Dictionary) -> void:
 		_ring(str(q[2]), l0, grow(base, g, c), -d1, c)
 		d = d1
 	var deep: float = op.get("deep", 0.4)
+	if op.has("fill"):      # (the reveal goes as far in as what closes it stands)
+		deep = maxf(deep, float(op.get("fill_d", 0.0)))
 	if deep > d + 1e-4:
 		rule(rev, up3(base, -d), up3(base, -deep), -1.0, c)
 	if str(op.get("head", "")) == "cusp":
@@ -686,7 +688,7 @@ func throat(key: String, l: PackedVector2Array, z0: float, z1: float) -> void:
 
 ## a vault over x from -a to a whose section is a head, run along z: seen from below. rows: where along z it is cut
 func barrel(key: String, kind: String, a: float, y: float, z0: float, z1: float, o := {}) -> void:
-	var l := _vault_line(kind, a, y, o.get("n", 8))
+	var l := _vault_line(kind, a, y, o.get("n", 8), o.get("press", 1.0))
 	var A := PackedVector3Array()
 	var B := PackedVector3Array()
 	for p in l:
@@ -695,13 +697,14 @@ func barrel(key: String, kind: String, a: float, y: float, z0: float, z1: float,
 	rule(key, A, B, float(o.get("sg", 1.0)) * signf(z1 - z0), false, 0.6)
 
 
-static func _vault_line(kind: String, a: float, y: float, n: int) -> PackedVector2Array:
+## (press: a vault lower than its arch would have it, where there is a floor over it)
+static func _vault_line(kind: String, a: float, y: float, n: int, press := 1.0) -> PackedVector2Array:
 	var hd := head(kind, a, n)
 	var l := PackedVector2Array()
 	for q in hd:
-		l.append(Vector2(-q.x, y + q.y))
+		l.append(Vector2(-q.x, y + q.y * press))
 	for j in range(hd.size() - 2, -1, -1):
-		l.append(Vector2(hd[j].x, y + hd[j].y))
+		l.append(Vector2(hd[j].x, y + hd[j].y * press))
 	return l
 
 

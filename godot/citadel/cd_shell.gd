@@ -9,7 +9,7 @@ const Plan := preload("res://citadel/cd_plan.gd")
 
 const WHITE := {"lean": 0.05, "foot": [["poly", 1.5, 0.10]], "body": "pt.wh", "frieze": {"key": "pt.ma", "h": 1.0, "disc": 2.6}, "cap": "cu.bk", "crest": ""}
 const PLAIN := {"lean": 0.04, "foot": [["cu.gy", 0.9, 0.06]], "body": "pt.wh", "frieze": {}, "cap": "cu.bk", "crest": ""}
-const OCHRE := {"lean": 0.05, "foot": [["poly", 1.2, 0.08]], "body": "ad.oc", "frieze": {"key": "pt.ma", "h": 0.8, "disc": 0.0}, "cap": "cu.bk", "crest": ""}
+const OCHRE := {"lean": 0.05, "foot": [["poly", 1.2, 0.08]], "body": "oc.w", "frieze": {"key": "pt.ma", "h": 0.8, "disc": 0.0}, "cap": "cu.bk", "crest": ""}
 
 
 static func v2(x: float, y: float) -> Vector2:

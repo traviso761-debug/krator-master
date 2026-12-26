@@ -430,8 +430,8 @@ static func _violet(z: Node3D) -> void:
 	for q in 3:
 		k.put(Regalia.rose(k, 24 if q == 1 else 16, 1.15 if q == 1 else 0.86), Transform3D(Basis(Vector3.UP, PI * 0.5), Vector3(-22.0, 4.35, 15.25 + 3.4 * (q - 1))))
 	Sets.carpet(z, r, "rg.eye", 4.2, 6.2, 2.4, 1.6, 90.0, "rp.vi")
-	Sets.put(z, r, Regalia.armour(k, "vi", "silv"), -6.1, 5.0, 100.0)
-	Sets.put(z, r, Regalia.armour(k, "mg", "gilt"), -5.0, 6.1, 150.0)
+	Sets.put(z, r, Regalia.armour(k, "pl", "silv"), -6.1, 5.0, 100.0)
+	Sets.put(z, r, Regalia.armour(k, "bk", "bron"), -5.0, 6.1, 150.0)
 	Sets.round_seats(z, r, 0.0, 0.0, 2.9, 7, ["vt.vi", "da.mg", "sk.vi"], 0.6, 0.62)
 	Sets.hung(z, r, "wheel", 0.0, 0.0, 6.7, 2.6, 1.8, 9.0, {"r": 1.0, "n": 16, "shadow": true, "role": {"role": "eve", "by": 0.6}})
 	Sets.arm(z, r, 1, -3.2, 2.1, 0.5, 5.0, {"role": {}})
@@ -470,7 +470,7 @@ static func _white(z: Node3D) -> void:
 		"floor": {"key": "trav.f", "border": [[0.35, "trav"], [0.03, "silv"]]},
 		"bands": [[0.0, 0.18, "trav"], [0.18, 2.6, "gz.wh"], [2.6, 2.64, "silv"], [2.64, 99.0, "lime"]],
 		"door": {"h": {"orders": [[0.08, -0.05, "silv"], [0.24, 0.05, "gn.wh"], [0.06, 0.06, "silv"]], "rev": "ta.wh"}},
-		"wall": [], "ceil": {"k": "vault", "key": "lime", "kind": "persian", "rib": "gn.wh", "gap": 2.8, "rw": 0.3, "rd": 0.10, "end": "lime"}, "wall_h": 3.4}, {"h": 3.4})
+		"wall": [], "ceil": {"k": "vault", "key": "lime", "kind": "persian", "press": 0.56, "rib": "gn.wh", "gap": 2.8, "rw": 0.3, "rd": 0.10, "end": "lime"}, "wall_h": 3.4}, {"h": 3.4})
 	# the balance he is weighed on at the turn of the year, against coin: a beam five metres long
 	k.push(Transform3D(Basis.IDENTITY, Rooms.p3(r, -2.6, 0, 0)))
 	k.prism("trav", Cd.rect2(-1.0, -3.2, 1.0, 3.2), 0.0, 0.16)
@@ -505,8 +505,8 @@ static func _white(z: Node3D) -> void:
 	for q: Array in [[-5.4, -2.6], [-5.4, 2.6], [5.3, 6.1], [5.3, -3.6]]:
 		Sets.pot(z, r, "treelily", q[0], q[1], 0.7, "gz.wh", "silv", 1.0)
 	for q: Array in [[-2.6, -4.2], [-2.6, 4.2], [3.0, 0.0]]:
-		Sets.hung(z, r, "glass", q[0], q[1], 7.2, 3.6, 0.62, 9.0, {"glow": "g.white", "key": "silv", "col": Color(1.0, 0.93, 0.82), "role": {}, "shadow": q[0] > 0.0})
-	z.probe(Rooms.p3(r, 0, 3.6, 0), Vector3(12.7, 7.6, 14.2), {"box": true, "interior": true, "off": Vector3(3.0, -1.4, 0)})
+		Sets.hung(z, r, "glass", q[0], q[1], 6.4, 2.8, 0.62, 9.0, {"glow": "g.white", "key": "silv", "col": Color(1.0, 0.93, 0.82), "role": {}, "shadow": q[0] > 0.0})
+	z.probe(Rooms.p3(r, 0, 3.4, 0), Vector3(12.7, 7.0, 14.2), {"box": true, "interior": true, "off": Vector3(3.0, -1.2, 0)})
 	z.thing({"id": "wheel.scales", "p": Rooms.p3(r, -2.6, 1.4, 0), "kind": "look", "reach": 3.4})
 	z.thing({"id": "wheel.drawers", "p": Rooms.p3(r, -0.7, 1.0, -6.3), "kind": "open"})
 
@@ -534,8 +534,8 @@ static func _crimson(z: Node3D) -> void:
 		"frieze": {"ids": ["flashing"], "y": 4.46, "h": 0.70, "key": "ink.r"},
 		"door": {"h": {"orders": [[0.08, -0.05, "gilt"], [0.24, 0.05, "gn.cr"], [0.06, 0.06, "gilt"]], "rev": "ta.cr"}, "g": {"orders": [[0.08, -0.05, "gilt"], [0.24, 0.05, "gn.cr"], [0.06, 0.06, "gilt"]], "rev": "ta.cr"}},
 		"wall": [], "corn": {"mould": "gilt", "h": 0.34, "d": 0.22},
-		"ceil": {"k": "beams", "beam": "lq.cr", "bracket": "lq.go", "gap": 1.1, "board": "gceil", "wells": [Cd.rect2(-19.6, -17.8, -16.4, -14.2), shaft]}})
-	k.lathe_at("lq.cr", fat, PackedVector2Array([v2(FAT, 0.0), v2(FAT, 6.4)]), 40)
+		"ceil": {"k": "beams", "beam": "lq.ox", "bracket": "lq.ox", "gap": 1.1, "board": "gceil", "wells": [Cd.rect2(-19.6, -17.8, -16.4, -14.2), shaft]}})
+	k.lathe_at("lq.ox", fat, PackedVector2Array([v2(FAT, 0.0), v2(FAT, 6.4)]), 40)
 	for y: float in [0.0, 1.2, 4.35, 6.2]:
 		k.lathe_at("gilt", fat, PackedVector2Array([v2(FAT, y), v2(FAT + 0.07, y + 0.03), v2(FAT + 0.07, y + 0.15), v2(FAT, y + 0.18)]), 40)
 	for q in 24:
@@ -553,6 +553,12 @@ static func _crimson(z: Node3D) -> void:
 		p.bx("plank", -1.5 + 0.3 * j + 0.004, -0.062, -1.7, -1.2 + 0.3 * j - 0.004, 0.0, 1.7, 0.004)
 	for t: float in [-1.45, -0.5, 0.5, 1.45]:
 		p.bx("beam", -1.5, -0.16, t - 0.07, 1.5, -0.062, t + 0.07, 0.006)
+	for a: float in [-1.05, 1.05]:      # (where the four of them stand, the chair on their shoulders)
+		for b: float in [-0.48, 0.48]:
+			var base := p.buf("worn").v.size()
+			p.flat("worn", Cd.moved(Cd.rect2(-0.34, -0.34, 0.34, 0.34), v2(a, b)), 0.003)
+			for i in range(base, p.buf("worn").v.size()):
+				p.buf("worn").u[i] = v2(p.buf("worn").v[i].x - a, p.buf("worn").v[i].z - b)
 	p.sweep("bron", Cd.rect2(-1.5, -1.7, 1.5, 1.7), PackedVector2Array([v2(0.0, -0.07), v2(0.016, -0.07), v2(0.016, 0.006), v2(0.0, 0.006)]), 0.0, {"closed": true})
 	for q: Array in [[-1.0, -1.0], [1.0, -1.0], [1.0, 1.0], [-1.0, 1.0]]:
 		p.push(Transform3D(Basis.IDENTITY, Vector3(float(q[0]) * 1.42, 0.0, float(q[1]) * 1.62)))
@@ -568,10 +574,15 @@ static func _crimson(z: Node3D) -> void:
 	z.tick(func(_dt: float) -> void:
 		if z.host != null and z.host.has_method("hoist"):
 			platform.position.y = 7.4 * (z.host.call("hoist") as Vector3).x)
-	k.parapet("lq.cr", "ja.g", PackedVector3Array([Vector3(c.x + 1.78, 0, c.z + 1.98), Vector3(c.x - 1.78, 0, c.z + 1.98), Vector3(c.x - 1.78, 0, c.z - 1.98), Vector3(c.x + 1.78, 0, c.z - 1.98)]), 1.05, {"gold": "gilt"})
+	k.parapet("lq.ox", "ja.g", PackedVector3Array([Vector3(c.x + 1.78, 0, c.z + 1.98), Vector3(c.x - 1.78, 0, c.z + 1.98), Vector3(c.x - 1.78, 0, c.z - 1.98), Vector3(c.x + 1.78, 0, c.z - 1.98)]), 1.05, {"gold": "gilt"})
 	Sets.hoist_gate(z, "HoistGateB", c.x + 1.78, c.z - 1.84, c.z + 1.84, 0.0, 2)
+	for t: float in [-1.0, 1.0]:      # (a lamp on either post of the gate)
+		k.push(Transform3D(Basis(Vector3.UP, PI * 0.5), c + Vector3(1.90, 2.05, 1.98 * t)))
+		k.put(Parts.arm_lamp(k, "g.oil", "bron"), Transform3D.IDENTITY)
+		k.pop()
+		z.omni(c + Vector3(2.32, 2.37, 1.98 * t), Color(1.0, 0.80, 0.55), 0.62 if t > 0.0 else 0.50, 5.5, {"gi": 0.9, "fog": 0.4})
 	for q: Array in [[-1.0, -1.0], [1.0, -1.0], [1.0, 1.0], [-1.0, 1.0]]:
-		k.put(k.column("twist", 6.35, 0.12, {"key": "lq.cr", "gold": "gilt", "base": "blk", "name": "hoist"}), Transform3D(Basis.IDENTITY, Vector3(c.x + float(q[0]) * 1.78, 0, c.z + float(q[1]) * 1.98)))
+		k.put(k.column("twist", 6.35, 0.12, {"key": "lq.ox", "gold": "gilt", "base": "blk", "name": "hoist"}), Transform3D(Basis.IDENTITY, Vector3(c.x + float(q[0]) * 1.78, 0, c.z + float(q[1]) * 1.98)))
 	# mirrors with doors, presses, the robes of state
 	Sets.on(z, r, 1, func(L: float) -> void:
 		for q in 4:
@@ -581,7 +592,7 @@ static func _crimson(z: Node3D) -> void:
 			k.mould("gilt", l, Cd.prof_rope(0.12, 0.09), true))
 	Rooms.furnish(z, r, [["xanadu_common_robe_rack", -5.6, 5.9, 90.0], ["xanadu_common_robe_rack", 3.4, -6.4, 0.0], ["xanadu_common_robe_rack", 1.4, -6.4, 0.0], ["xanadu_court_cabinet", 5.4, -6.3, 0.0], 
 		["xanadu_war_trophy_wall", -1.2, -6.5, 0.0], ["xanadu_court_dowry_chest", 2.2, 3.0, 0.0], ["xanadu_court_great_divan", -3.5, 3.05, 0.0]], {"tq": "ma"})
-	for q: Array in [["cr", 1.6], ["bk", 2.9], ["go", 4.2]]:
+	for q: Array in [["ox", 1.6], ["bk", 2.9], ["ox", 4.2]]:
 		Sets.put(z, r, Regalia.armour(k, q[0], "gilt"), 5.9, q[1], -90.0)
 	Sets.carpet(z, r, "rg.temple", 3.0, 4.6, 2.4, -0.8, 0.0, "rp.cr")
 	Sets.hung(z, r, "wheel", 2.4, -0.8, 6.6, 2.6, 1.7, 8.5, {"r": 0.9, "n": 16, "shadow": true, "role": {}})

@@ -13,7 +13,7 @@ const BARE := {
 	"feast": "floor horns tracks",
 	"spine": "window crossing",
 	"wheel": "water",
-	"sultan": "ring stars",
+	"sultan": "ring stars year",
 	"upper": "water trees pears",
 	"tower": "sill stairs basin noon rods",
 	"kitchen": "line black brook",
@@ -74,6 +74,8 @@ const H := {
 	},
 	"sultan": {
 		"turbans": {"like": "part turban_", "r": 1.8},
+		"boots": {"like": "part boots_", "r": 1.8},
+		"form": {"max": 1.2, "r": 0.9},
 	},
 	"divan": {
 		"abacus": {"like": "part abacus_", "r": 3.0},

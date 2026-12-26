@@ -117,7 +117,7 @@ The test: could it be photographed in Isfahan, Samarkand, Lhasa, Cusco or Mysore
 - **The ice.** Three pits, 436 t, enough to take 19 kW of heat out of the Dome for ninety days.
 - **The queue.** A thousand people at 0.6 m are 600 m: two arms of 300 m, *twice five miles* at the court's mile of 60 m. At 45 petitions a week the
   thousandth waits 22 weeks, so nobody stands in it: places are held by stones, and are bought, sold and inherited *(p)*.
-- **The Sultan** and his litter are 280 kg: 70 kg a bearer. Every door on his way is at least 2.4 m wide and has no step; the litter hoist does the rest.
+- **The Sultan** and his litter are 280 kg: 70 kg a bearer. Every door on his ways lets a chair and five people through, which is tried with a body as broad as they are (section 8, "He is carried"); the hoist does the rest.
 
 ## 5. The site
 
@@ -219,7 +219,8 @@ Each place: its image, and what in it is told rather than shown. Lines of the So
 - **The Wheel House** (the Sultan's own). Eight rooms of one stone each round a white octagon with a black pool so still that the dome hangs in it: gold (gifts and automata: *a miracle of rare device*), saffron (maps), green (tea), opal, blue (dreams), violet (music and war),
   white (physicians, the scales), crimson (robes, arms). It is the only place where the eight stand in their order.
 - **The state bedchamber** over it: a bed that is a barge on a lake of mist, under a dome pierced for the stars of one night; round it a ring that goes through the hours of the sky. Nobody has slept in the barge for eleven years *(p)*. The **room of the pair of dice**
-  (*the milk of Paradise*). The **plain room**: whitewash, a cot, a window on the kitchen garden, on no plan. He sleeps there *(p)*.
+  (*the milk of Paradise*). The **wardrobe**: a coat for every day of the year but one, 363 of them hung in the order of the days, raw silk at midsummer, once more through the walnut for every shorter day, and with more gold; between the last of autumn and the first of
+  spring an empty press with a lamp in it *(p)*. The **plain room**: whitewash, a cot, a window on the kitchen garden, on no plan. He sleeps there *(p)*.
 - **The Divan**: eight seats under a low black-and-green dome, and four lattices with a lamp behind each, so that nobody knows behind which they are being listened to. The one who really listens is the Valide *(p)*. **The Library**: two storeys of walnut, a desk lit by a mirror.
 - **The Hall of the Two Horns** (feasts of state): the ceiling is a stepped mountain seen from within, turned over, hollow and lit, above a black floor; at its end hangs the sun, eclipsed. On the high plain they build stairs up to the sun; here somebody turned one over so
   that it may come down *(p)*. Each niche keeps the cup a treaty was drunk from.
@@ -347,7 +348,7 @@ Every day: the first in the kitchens at five; the Morning Dark in its season; no
 
 **What moves.** Grain, roots, greens, tea, wood and dishes, each a mass with a density, in the containers that are drawn: from the Gate of Loads by cart to the granary, by hand to the larder, cooked where there is a cook, carried up on trays, eaten at a place that is recorded. Nothing is made without its maker or taken from afar; what goes off goes off. Wages, fees and the tea counter's till are accounts that close.
 
-**How they talk.** `[E]` before somebody stops them; they turn and say one line that fits their office, the hour, the affair, the place and what the visitor has done (`cd_talk.gd`: 436 lines, none twice before all have been said) *(p)*. They talk plainly; the epigrams are the Valuer's.
+**How they talk.** `[E]` before somebody stops them; they turn and say one line that fits their office, the hour, the affair, the place and what the visitor has done (`cd_talk.gd`: some 440 lines, none twice before all have been said) *(p)*. They talk plainly; the epigrams are the Valuer's.
 
 **How they are proved.**
 
@@ -413,8 +414,9 @@ The method is `.claude/skills/grand-interiors/`, the example `godot/sanctum/`, w
 | `data/walk.json` | the ways, places, seats and beds: `tools/walk_raw.gd` floods the real floors, `tools/places.py` names the places, `tools/make_walk.py` joins them; `tools/drawn.gd`, `tools/tops.py` and `tools/map.py` draw it from above |
 | `cd_things.gd` | what can be used, read, opened, taken and spoken to |
 | `tools/floors.gd`, `tests/citadel_walk_test.gd` | a visitor's body driven through every room, to every thing and along every edge |
-| `tools/gi_gaps.gd`, `tools/shades.gd`, `tools/inside_out.gd` | seams between the light boxes, sun-blockers, faces turned the wrong way |
+| `tools/gi_gaps.gd`, `tools/shades.gd`, `tools/inside_out.gd` | seams between the light boxes, sun-blockers, faces turned the wrong way. (Godot 4.7.2 lights a mesh with two VoxelGI boxes and no more, the first two it was found in: `citadel.gd _own_light_first` sees to it that a room's own box is one of them; off with `--fx-off=cd_first`) |
 | `tools/hidden.py` | where the ground between the houses lies over a floor (`cd_ground.gd LOW` lets it down there) |
+| `tools/poke.py` | what one zone draws inside the rooms of another: a vault that comes up through the floor over it is not seen while one looks at its own zone alone |
 | `cd_place.gd`, `cd_mount.gd`, `cd_mounted.gd`, `cd_lent.gd`, `cd_z_road.gd` | the citadel in the open world (section 2): what gives way, its coming and going, the host there, the eye lent and given back, the land as far as it is ours |
 | `tools/make_mount.py`, `tools/stand_in_world.gd` | the lowest floors, measured; a stand-in for the open world, for the test of the seam and for pictures |
 

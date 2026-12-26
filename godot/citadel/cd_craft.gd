@@ -77,25 +77,68 @@ static func turban(k: Cd, key: String, gem := "gz.tq") -> String:
 	return nm
 
 
-## the tailor's form for a man of two hundred and eighty kilograms: canvas over wicker, half a robe pinned to it: 1.95 m
-static func form(k: Cd, cloth := "br.gold") -> String:
+## the tailor's form for a man of two hundred kilograms, facing +z: canvas over wicker on a turned foot, and the right half of a coat tacked together on it: 1.80 m
+static func form(k: Cd, cloth := "mu.#d6c8a6") -> String:
 	var nm := "form_" + cloth
 	if k.has_part(nm):
 		return nm
 	var p := k.piece(nm)
-	p.lathe("maho", PackedVector2Array([v2(0.0, 0.0), v2(0.34, 0.0), v2(0.34, 0.05), v2(0.08, 0.10), v2(0.045, 0.16), v2(0.045, 0.72)]), 24)
-	var body := [v2(0.0, 0.70), v2(0.40, 0.72), v2(0.55, 0.84), v2(0.655, 1.04), v2(0.675, 1.18), v2(0.62, 1.38), v2(0.50, 1.56), v2(0.36, 1.70), v2(0.20, 1.79), v2(0.115, 1.83), v2(0.11, 1.93), v2(0.0, 1.95)]
-	p.push(Transform3D(Basis.from_scale(Vector3(1, 1, 0.92)), Vector3.ZERO))
-	p.lathe("mu.oc", PackedVector2Array(body), 40)
-	var half := PackedVector2Array()
-	for j in range(1, 9):
-		half.append((body[j] as Vector2) + v2(0.014, 0.0))
-	half.insert(0, v2(0.50, 0.40))
-	half.insert(0, v2(0.54, 0.16))
-	p.lathe(cloth, half, 40, 0.5, PI + 0.25)
-	p.tube("sk.cr", _hoop(0.685, 1.16, 41), 0.006, 6)
-	p.tube("sk.wh", PackedVector3Array([Vector3(0.10, 1.84, 0.02), Vector3(0.16, 1.80, 0.20), Vector3(0.30, 1.55, 0.44), Vector3(0.33, 1.20, 0.60), Vector3(0.31, 0.92, 0.60)]), 0.007, 6)
-	p.pop()
+	p.lathe("wal", PackedVector2Array([v2(0.0, 0.0), v2(0.33, 0.0), v2(0.335, 0.022), v2(0.31, 0.045), v2(0.10, 0.075), v2(0.062, 0.12), v2(0.052, 0.20), v2(0.070, 0.23), v2(0.046, 0.26), v2(0.040, 0.52), v2(0.062, 0.56), v2(0.048, 0.60), v2(0.048, 0.74)]), 24)
+	# (height, half its breadth, half its depth, how far forward its middle lies, how square it is)
+	const BODY := [[0.700, 0.300, 0.260, 0.00, 2.1], [0.715, 0.430, 0.390, 0.01, 2.1], [0.80, 0.500, 0.470, 0.03, 2.1], [0.92, 0.555, 0.540, 0.055, 2.1], [1.05, 0.580, 0.570, 0.070, 2.1], [1.17, 0.570, 0.535, 0.060, 2.2],
+		[1.29, 0.535, 0.455, 0.035, 2.3], [1.40, 0.505, 0.375, 0.010, 2.5], [1.49, 0.480, 0.300, -0.010, 2.7], [1.555, 0.420, 0.225, -0.020, 2.6], [1.605, 0.300, 0.165, -0.022, 2.3], [1.645, 0.170, 0.128, -0.018, 2.1], [1.690, 0.105, 0.108, -0.010, 2.0], [1.750, 0.098, 0.102, 0.0, 2.0]]
+	var at := func(q: Array, a: float, off: float) -> Vector3:
+		var e: float = 2.0 / float(q[4])
+		var x := signf(cos(a)) * pow(absf(cos(a)), e)
+		var z := signf(sin(a)) * pow(absf(sin(a)), e)
+		return Vector3(x * (float(q[1]) + off), float(q[0]), z * (float(q[2]) + off) + float(q[3]))
+	var rows: Array = []
+	for q: Array in BODY:
+		var row := PackedVector3Array()
+		for i in 41:
+			row.append(at.call(q, TAU * (i % 40) / 40.0, 0.0))
+		rows.append(row)
+	p.sheet("mu.#a99a7b", rows, true, -1.0)
+	p.lathe("wal", PackedVector2Array([v2(0.098, 1.748), v2(0.104, 1.756), v2(0.098, 1.770), v2(0.030, 1.778), v2(0.026, 1.795), v2(0.034, 1.812), v2(0.0, 1.826)]), 20)
+	for a: float in [PI * 0.5, PI * 1.5]:      # (its seams, and the line of the girdle)
+		var seam := PackedVector3Array()
+		for q: Array in BODY:
+			seam.append(at.call(q, a, 0.001))
+		p.tube("mu.#7d6d52", seam, 0.0022, 5)
+	var belt := PackedVector3Array()
+	for i in 41:
+		belt.append(at.call([1.10, 0.578, 0.560, 0.066, 2.15], TAU * i / 40.0, 0.002))
+	p.tube("wo.#5a1c16", belt, 0.0030, 5)
+	# the coat: from the middle of the back over the right shoulder to the middle of the front; open skirts
+	var coat: Array = []
+	const SKIRT := [[0.17, 0.690, 0.660, 0.03, 2.0], [0.34, 0.672, 0.640, 0.035, 2.0], [0.54, 0.640, 0.612, 0.045, 2.0], [0.74, 0.612, 0.588, 0.050, 2.05]]
+	for j in SKIRT.size() + BODY.size() - 5:
+		var q: Array = SKIRT[j] if j < SKIRT.size() else BODY[j - SKIRT.size() + 3]
+		var row := PackedVector3Array()
+		var low := 1.0 - smoothstep(0.55, 1.05, float(q[0]))
+		for i in 49:
+			var a := lerpf(-PI * 0.5 - 0.03, PI * 0.5 - 0.02 - 0.10 * low, i / 48.0)
+			row.append(at.call(q, a, 0.014 + low * (0.020 * sin(a * 9.0 + 1.0) + 0.009 * sin(a * 16.0))))
+		coat.append(row)
+	var from: int = p.buf(cloth).v.size()
+	p.sheet(cloth, coat, false, -1.0, true)
+	var b := p.buf(cloth)
+	var u: PackedVector2Array = b.u
+	b.u = PackedVector2Array()
+	for i in range(from, u.size()):      # (the threads run straight down, however the body under them swells)
+		u[i] = v2(((i - from) % 49) * 0.036, -b.v[i].y)
+	b.u = u
+	p.tube(cloth, PackedVector3Array([Vector3(0.41, 1.525, -0.02), Vector3(0.545, 1.44, -0.015), Vector3(0.645, 1.26, 0.0), Vector3(0.690, 1.05, 0.02), Vector3(0.700, 0.86, 0.05)]), [0.105, 0.118, 0.112, 0.120, 0.138], 16)
+	p.tube("mu.#e6dcc4", PackedVector3Array([Vector3(0.700, 0.90, 0.045), Vector3(0.701, 0.862, 0.05)]), [0.134, 0.131], 16)
+	for j in range(1, coat.size() - 1):      # (tacked with a red thread, a stitch and a gap)
+		var row: PackedVector3Array = coat[j]
+		var up: PackedVector3Array = coat[j + 1]
+		for q: Array in [[48, 47], [0, 1]]:
+			var e: Vector3 = row[q[0]].lerp(row[q[1]], 0.7)
+			var f: Vector3 = up[q[0]].lerp(up[q[1]], 0.7)
+			var out := Vector3(0, 0, 0.0045 if q[0] == 48 else -0.0045)
+			for s in 3:
+				p.tube("wo.#5a1c16", PackedVector3Array([e.lerp(f, (s + 0.15) / 3.0) + out, e.lerp(f, (s + 0.62) / 3.0) + out]), 0.0018, 4)
 	return nm
 
 

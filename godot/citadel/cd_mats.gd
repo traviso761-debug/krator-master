@@ -60,12 +60,14 @@ const CD := {
 	# stones and earths
 	"glass": {"cs": "cd_clear", "cast": false, "gi": Color(0.5, 0.55, 0.52)},      # clear glass, a little green
 	"net": {"lib": "plaster.white_stucco_02", "tile": 2.8, "tint": "fbf6ea", "macro_k": 0.25, "nscale": 0.18, "calm": 0.45, "rough_mul": 0.8, "spec": 0.4},           # the white of the vaults
-	"red": {"lib": "rock.sandstone.red", "tile": 2.6, "tint": "f0c8b4", "macro_k": 0.5, "nscale": 0.55, "sat": 1.05},
+	"red": {"lib": "rock.sandstone.red", "tile": 2.6, "tint": "c39c8a", "macro_k": 0.8, "nscale": 0.6, "sat": 0.82},
 	"reda": {"lib": "stone.sandstone.ashlar", "tile": 2.4, "tint": "a05a47", "macro_k": 0.6, "sat": 0.55, "gain": 0.92},                                               # red sandstone, coursed
 	"buff": {"lib": "stone.sandstone.ashlar", "tile": 2.4, "tint": "ecdcbc", "macro_k": 0.6, "sat": 0.8},
 	"poly": {"lib": "rock.basalt.polygonal", "tile": 3.6, "tint": "f4e8d8", "gain": 1.5, "macro_k": 0.6, "nscale": 0.8, "sat": 0.6},                                 # the platform: stones of many corners, fitted dry
 	"ablaq": {"lib": "masonry.ablaq.basalt", "tile": 2.4, "macro_k": 0.35, "nscale": 0.5},
 	"amaz": {"lib": "stone.amazonite", "tile": 1.8, "rough_mul": 0.6, "macro_k": 0.2, "nscale": 0.18, "sat": 0.95},
+	"ammo.d": {"lib": "stone.ammolite.opalshell", "tile": 1.1, "tint": "8d8274", "sat": 0.45, "rough_mul": 0.6, "macro_k": 0.4, "nscale": 0.3, "spec": 0.6},      # (a column stands out of doors, and three hundred winters go over it)
+	"amaz.d": {"lib": "stone.amazonite", "tile": 1.8, "tint": "7d8f86", "sat": 0.55, "rough_mul": 0.7, "macro_k": 0.4, "nscale": 0.2}, "laz.d": {"lib": "stone.amazonite", "tile": 1.6, "sat": 0.0, "norm": true, "tint": "1a2c5c", "rough_mul": 0.7, "macro_k": 0.4, "nscale": 0.18}, "buff.d": {"lib": "stone.sandstone.ashlar", "tile": 2.4, "tint": "b7a281", "macro_k": 0.8, "sat": 0.7},
 	"ammo": {"lib": "stone.ammolite.opalshell", "tile": 1.5, "rough_mul": 0.5, "macro_k": 0.2, "nscale": 0.2, "spec": 0.7},
 	"opal": {"cs": "cd_opal", "cell": 0.034, "fire": 0.60, "gi": Color(0.42, 0.55, 0.60)},                                      # (cut and polished: cd_opal.gdshader)
 	"opal.b": {"cs": "cd_opal", "cell": 0.060, "body": Color(0.10, 0.16, 0.26), "deep": Color(0.01, 0.02, 0.05), "fire": 1.15, "gi": Color(0.08, 0.14, 0.24)},      # black opal
@@ -195,7 +197,7 @@ const CD := {
 	"gceil": {"lib": X + "mughal-gilt-ceiling", "tile": 2.0, "macro_k": 0.1, "nscale": 0.4, "spec": 0.4},
 	"coff": {"lib": "ceiling.coffer.mandala", "tile": 2.4, "macro_k": 0.1, "nscale": 0.7},
 	"nstar": {"lib": "ceiling.night.stars", "tile": 2.6, "macro_k": 0.2, "nscale": 0.4},
-	"cedar": {"lib": "wood.cedar.moorish", "tile": 2.2, "macro_k": 0.15, "nscale": 0.6},
+	"cedar": {"lib": "wood.cedar.moorish", "tile": 2.2, "macro_k": 0.15, "nscale": 0.6}, "cedar.d": {"lib": "wood.cedar.moorish", "tile": 2.2, "tint": "8c7f70", "sat": 0.55, "macro_k": 0.5, "nscale": 0.6},
 	"carvw": {"lib": "wood.carved.reddish", "tint": "a8714e", "tile": 1.6, "macro_k": 0.3, "nscale": 0.9},
 	"mail": {"lib": "armor.mail.hamata", "tile": 0.32, "metal": 0.9, "macro_k": 0.1},
 	"plank": {"lib": "wood.softwood", "tile": 1.8, "macro_k": 0.3, "nscale": 0.5, "rough_mul": 0.75, "tint": "d6bb92", "sat": 0.72, "gain": 0.86},
@@ -320,6 +322,7 @@ const CD := {
 	"wa.sul": {"cs": "cd_still", "fall": Vector3(0, 0, 0), "drops": 0.0, "seen": 0.24, "deep": Vector3(0.0010, 0.0022, 0.0020), "cast": false, "gi": Color(0.006, 0.010, 0.008)},      # (the Sultan's pool, which has no edge)
 	# the yard: dye, what has been in it, suds; the beasts' armour, soap, laths, ash
 	"dye": {"cs": "cd_dye", "mode": 0, "lib": "plaster.white_stucco_02", "cast": false, "gi": Color(0.03, 0.05, 0.10)}, "dye.p": {"cs": "cd_dye", "mode": 1, "lib": "plaster.white_stucco_02", "gi": Color(0.22, 0.22, 0.26)}, "dye.w": {"cs": "cd_dye", "mode": 2, "lib": "plaster.white_stucco_02", "gi": Color(0.10, 0.13, 0.22)},
+	"year": {"cs": "cd_year", "lib": "cloth.brocade.damask", "gi": Color(0.11, 0.075, 0.045)},      # a coat for every day but one (cd_z_sultan.gd)
 	"dyed": {"cs": "cd_dyed", "n": 57.0, "gi": Color(0.10, 0.13, 0.22)},
 	"suds": {"cs": "cd_suds", "gi": Color(0.8, 0.82, 0.85)}, "bubb": {"cs": "cd_bubble", "cast": false, "gi": Color(0.5, 0.5, 0.5)},
 	# below stairs: brick black with two hundred years of lamps, the same limed; dark flags, where they walk, where the wheels go; tin; wicker; linen; staves
@@ -332,6 +335,7 @@ const CD := {
 	"old.d": {"lib": "stone.chiselled", "tile": 1.9, "sat": 0.0, "norm": true, "tint": "57574f", "macro_k": 0.6, "nscale": 0.8, "calm": 0.3, "rough_mul": 0.80, "spec": 0.36},      # its doors and columns
 	"old.p": {"lib": "stone.chiselled", "tile": 1.9, "sat": 0.0, "norm": true, "tint": "3d3c37", "macro_k": 0.3, "nscale": 0.25, "calm": 0.6, "rough_mul": 0.42, "spec": 0.5},      # and where everybody has touched it
 	"old.w": {"cs": "cd_wall", "lib": "plaster.limewash.red", "tile": 2.2, "norm": true, "nscale": 0.65, "flake": 0.16, "below": "6b675c", "cloud": 0.22, "brush": 0.42, "pour": 0.0, "tint": "cbc4b2", "spec": 0.25},      # (limed over, every spring)
+	"oc.w": {"cs": "cd_wall", "lib": "plaster.limewash.red", "tile": 2.6, "norm": true, "nscale": 0.65, "flake": 0.20, "below": "7c6543", "cloud": 0.85, "brush": 0.85, "pour": 0.62, "tint": "9a7340", "spec": 0.22},      # (ochre lime thrown at a wall out of buckets from above, year after year)
 	"lime.w": {"cs": "cd_wall", "lib": "plaster.limewash.red", "tile": 2.6, "norm": true, "nscale": 0.55, "flake": 0.10, "below": "8a8272", "cloud": 0.22, "brush": 0.35, "pour": 0.15, "tint": "cbc4b2", "spec": 0.25},
 	"one": {"cs": "cd_plank", "lib": "wood.weathered_brown_planks", "tile": 1.7, "gi": Color(0.26, 0.20, 0.13)},      # a plank thirty metres long (the table of the servants' hall)
 	"boro": {"cs": "cd_boro", "lib": "cloth.linen.sea", "tile": 0.34, "gi": Color(0.10, 0.12, 0.17)},      # the quilt over forty beds
@@ -652,7 +656,7 @@ func weathered(key: String) -> String:
 			s["gone"] = 0.05
 			added[nm] = s
 			return nm
-		s["pour"] = 0.34 if key.begins_with("pt.") else 0.30
+		s["pour"] = maxf(float(s.get("pour", 0.0)), 0.34 if key.begins_with("pt.") else 0.30)
 		s["flake"] = float(s.get("flake", 0.4)) + 0.05
 		s["cloud"] = float(s.get("cloud", 0.6)) + 0.12
 		s["nscale"] = float(s.get("nscale", 0.5)) * 1.35
@@ -861,6 +865,9 @@ func mat(key: String) -> Material:
 			if s.has("share"):
 				m.set_shader_parameter("day", _day * float(s["share"]))
 				suns.append([m, float(s["share"]), s.get("lamp", Vector3.ZERO)])
+		"cd_year":
+			m.set_shader_parameter("alb", tex(lib, "albedo"))
+			m.set_shader_parameter("nrm", tex(lib, "normal"))
 		"cd_rake":
 			m.set_shader_parameter("lib", tex(lib, "albedo"))
 			m.set_shader_parameter("lib_n", tex(lib, "normal"))

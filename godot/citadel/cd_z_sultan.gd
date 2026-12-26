@@ -195,20 +195,20 @@ static func _hoist(z: Node3D) -> void:
 		"floor": {"key": "maho", "border": [[0.30, "blk"], [0.04, "brass"]], "wells": [well, eye]},
 		"bands": [[0.0, 0.2, "blk"], [0.2, 2.6, "da.cr"], [2.6, 2.7, "gilt"], [2.7, 99.0, "ta.ma"]],
 		"wall": [], "corn": {"mould": "gilt", "h": 0.26, "d": 0.18},
-		"ceil": {"k": "beams", "beam": "lq.cr", "bracket": "lq.go", "gap": 1.1, "board": "gceil"}},
-		{"win": {3: [{"x": -2.6, "y": 1.2, "w": 1.6, "h": 2.8, "head": "persian", "orders": [[0.05, -0.03, "gilt"], [0.14, 0.05, "lq.cr"]], "rev": "ta.ma", "fill": "gl.flame", "fill_d": 0.36, "pic": true, "lamp": [DAY, 1.4, 9.0, 0.6]},
-			{"x": 2.6, "y": 1.2, "w": 1.6, "h": 2.8, "head": "persian", "orders": [[0.05, -0.03, "gilt"], [0.14, 0.05, "lq.cr"]], "rev": "ta.ma", "fill": "gl.warm", "fill_d": 0.36, "pic": true, "lamp": [DAY, 1.4, 9.0, 0.6]}]}})
+		"ceil": {"k": "beams", "beam": "lq.ox", "bracket": "lq.ox", "gap": 1.1, "board": "gceil"}},
+		{"win": {3: [{"x": -2.6, "y": 1.2, "w": 1.6, "h": 2.8, "head": "persian", "orders": [[0.05, -0.03, "gilt"], [0.14, 0.05, "lq.ox"]], "rev": "ta.ma", "fill": "gl.flame", "fill_d": 0.36, "pic": true, "lamp": [DAY, 1.4, 9.0, 0.6]},
+			{"x": 2.6, "y": 1.2, "w": 1.6, "h": 2.8, "head": "persian", "orders": [[0.05, -0.03, "gilt"], [0.14, 0.05, "lq.ox"]], "rev": "ta.ma", "fill": "gl.warm", "fill_d": 0.36, "pic": true, "lamp": [DAY, 1.4, 9.0, 0.6]}]}})
 	var c := v2(-18.0, -16.0)
 	for q: Array in [["n", c.x - 1.62, -17.86, c.x + 1.62, -17.78], ["s", c.x - 1.62, -14.22, c.x + 1.62, -14.14], ["w", -19.66, -17.86, -19.58, -14.14], ["e", -16.42, -17.86, -16.34, -14.14]]:
 		k.bx("blk", q[1], -0.95, q[2], q[3], 0.004, q[4], 0.0, "b")
 	# the headgear: two great wheels on a frame of red timber, the four chains over them to the well in the corner
 	for s: float in [-1.0, 1.0]:
 		for t: float in [-1.0, 1.0]:
-			k.bx("lq.cr", c.x + s * 1.85 - 0.11, 0.0, c.y + t * 1.35 - 0.11, c.x + s * 1.85 + 0.11, 4.4, c.y + t * 1.35 + 0.11, 0.015)
+			k.bx("lq.ox", c.x + s * 1.85 - 0.11, 0.0, c.y + t * 1.35 - 0.11, c.x + s * 1.85 + 0.11, 4.4, c.y + t * 1.35 + 0.11, 0.015)
 			k.sol_box(c.x + s * 1.85 - 0.11, 0.0, c.y + t * 1.35 - 0.11, c.x + s * 1.85 + 0.11, 4.4, c.y + t * 1.35 + 0.11)
-		k.bx("lq.cr", c.x + s * 1.85 - 0.13, 4.2, c.y - 1.75, c.x + s * 1.85 + 0.13, 4.5, c.y + 1.75, 0.015)
+		k.bx("lq.ox", c.x + s * 1.85 - 0.13, 4.2, c.y - 1.75, c.x + s * 1.85 + 0.13, 4.5, c.y + 1.75, 0.015)
 	for t: float in [-1.0, 1.0]:
-		k.bx("lq.cr", c.x - 2.05, 4.02, c.y + t * 1.35 - 0.10, c.x + 2.05, 4.2, c.y + t * 1.35 + 0.10, 0.012)
+		k.bx("lq.ox", c.x - 2.05, 4.02, c.y + t * 1.35 - 0.10, c.x + 2.05, 4.2, c.y + t * 1.35 + 0.10, 0.012)
 	var top := Cd.new()
 	top.tube("iron", PackedVector3Array([Vector3(-1.9, 0, 0), Vector3(1.9, 0, 0)]), 0.06, 12, true)
 	for x: float in [-1.42, 1.42]:
@@ -233,7 +233,7 @@ static func _hoist(z: Node3D) -> void:
 			var t: float = e[1]
 			(e[0] as Node3D).transform = Transform3D(Basis(Vector3.RIGHT, Vector3(0, 4.66 - y, -1.0 * t), Vector3.BACK), Vector3(c.x, y, c.y + 1.62 * t)))
 	# a rail on three sides; on the fourth, toward the antechamber's door, the gate
-	k.parapet("lq.cr", "ja.g", PackedVector3Array([Vector3(-16.38, 0, -14.18), Vector3(-19.62, 0, -14.18), Vector3(-19.62, 0, -17.82), Vector3(-16.38, 0, -17.82)]), 1.05, {"gold": "gilt"})
+	k.parapet("lq.ox", "ja.g", PackedVector3Array([Vector3(-16.38, 0, -14.18), Vector3(-19.62, 0, -14.18), Vector3(-19.62, 0, -17.82), Vector3(-16.38, 0, -17.82)]), 1.05, {"gold": "gilt"})
 	Sets.hoist_gate(z, "HoistGateA", -16.16, -17.22, -14.78, 0.0, 1)
 	# the winders' stair: from the winch room under the Wheel House, up inside the fat red column of the Room of Robes
 	var o := Plan.WINDERS
@@ -262,9 +262,20 @@ static func _hoist(z: Node3D) -> void:
 	k.parapet("maho", "ja.r", rail, 1.0, {"gold": "brass", "solid": true})
 	Rooms.furnish(z, r, [["xanadu_common_bench", 3.96, 2.5, -90.0], ["xanadu_common_stool", -3.4, 4.9, 0.0], ["xanadu_common_tool_rack", -4.1, 4.0, 90.0]])
 	Sets.hung(z, r, "glass", 2.0, -2.6, 5.2, 1.6, 1.0, 7.0, {"role": {"role": "eve", "by": 0.6}})
+	for t: float in [-1.0, 1.0]:      # (a lamp on either post beside the gate: whoever is let down is let down in the light)
+		_post_lamp(z, Vector3(c.x + 1.96, 2.05, c.y + 1.35 * t), 0.62 if t < 0.0 else 0.50)
 	Sets.hung(z, r, "glass", -1.6, 3.8, 5.2, 1.6, 0.9, 7.0, {"role": {}})
 	z.probe(Rooms.p3(r, 0, 2.8, 0), Vector3(9.0, 5.8, 13.0), {"box": true, "interior": true, "off": Vector3(2.4, -0.8, 0)})
 	z.thing({"id": "sultan.hoist", "p": Vector3(-16.2, 1.1, -16.0), "kind": "use", "reach": 2.2})
+
+
+## a lamp on an iron arm at a post, its arm toward +x
+static func _post_lamp(z: Node3D, at: Vector3, e: float) -> void:
+	var k: Cd = z.k
+	k.push(Transform3D(Basis(Vector3.UP, PI * 0.5), at))
+	k.put(Parts.arm_lamp(k, "g.oil", "bron"), Transform3D.IDENTITY)
+	k.pop()
+	z.omni(at + Vector3(0.42, 0.32, 0.0), WARM, e, 5.5, {"gi": 0.9, "fog": 0.4})
 
 
 # ------------------------------------------------------------------ the pair of dice: milk white and ink black, longer than it is
@@ -327,64 +338,240 @@ static func _dice(z: Node3D) -> void:
 
 
 # ------------------------------------------------------------------ the wardrobe
+# a coat for every day of the year but one, in the order of the days: raw silk beside the door from the ring's far end for midsummer, once more through the walnut and with more gold on
+# it for every day that the light is less, down the west wall to midwinter at the south end; and up the east wall again. Between the two halves, where the shortest day would hang, is a
+# press with nothing in it but a lamp; and before the lamp stands the form for the coat that is never finished
+const YEAR := 364
+const SOLSTICE := 91      # the day of the calendar on which the sun stands highest (cd_z_bowl.gd `shadow`): the first of the coats
+
 static func _robes(z: Node3D) -> void:
 	var k: Cd = z.k
+	var pane := func(x: float) -> Dictionary:
+		return {"x": x, "y": 3.25, "w": 1.9, "h": 1.35, "head": "horse", "orders": [], "rev": "lime.w", "fill": "gl.frost", "fill_d": 0.3, "lamp": [DAY, 1.4, 9.0, 0.5]}
 	var r := Rooms.dress(z, "sultan.robes", {
-		"floor": {"key": "plank", "border": [[0.28, "maho"], [0.04, "brass"]]},
-		"bands": [[0.0, 0.2, "maho"], [0.2, 3.1, "cedar"], [3.1, 3.2, "gilt"], [3.2, 99.0, "ta.cm"]],
-		"wall": [], "corn": {"mould": "gilt", "h": 0.24, "d": 0.16},
-		"ceil": {"k": "beams", "beam": "maho", "bracket": "gilt.2", "gap": 1.1, "board": "plank"}},
-		{"win": {3: [{"x": -5.6, "y": 3.35, "w": 2.0, "h": 1.4, "head": "horse", "orders": [[0.05, -0.03, "gilt"]], "rev": "ta.cm", "fill": "gl.frost", "fill_d": 0.3, "lamp": [DAY, 1.4, 9.0, 0.5]}, {"x": 0.0, "y": 3.35, "w": 2.0, "h": 1.4, "head": "horse", "orders": [[0.05, -0.03, "gilt"]], "rev": "ta.cm", "fill": "gl.frost", "fill_d": 0.3, "lamp": [DAY, 1.4, 9.0, 0.5]},
-			{"x": 5.6, "y": 3.35, "w": 2.0, "h": 1.4, "head": "horse", "orders": [[0.05, -0.03, "gilt"]], "rev": "ta.cm", "fill": "gl.frost", "fill_d": 0.3, "lamp": [DAY, 1.4, 9.0, 0.5]}]}})
-	# robes for every day of the year but one, in the order of the wheel
-	for j in 4:
-		Sets.on(z, r, 3, func(L: float) -> void:
-			var x := -L * 0.5 + 0.7 + (L - 1.4) * (j + 0.5) / 4
-			_press(k, x, 3.4)
-			k.put(Craft.robes(k, 3.1, 16, j * 4), Transform3D(Basis.IDENTITY, Vector3(x, 1.86, 0.36))))
-	for s: float in [-1.0, 1.0]:
-		Sets.on(z, r, 1, func(L: float) -> void:
-			var x := s * (L * 0.5 - 3.1)
-			_press(k, x, 4.4)
-			k.put(Craft.robes(k, 4.1, 21, 5 if s > 0.0 else 11, -1), Transform3D(Basis.IDENTITY, Vector3(x, 1.86, 0.36))))
-	# turbans on their shelves, over the long mirror at the south end
-	Sets.on(z, r, 2, func(L: float) -> void:
-		var l := Cd.moved(Cd.outline("persian", 2.3, 2.75, 8), v2(-1.7, 0.30))
+		"floor": {"key": "maho", "border": [[0.30, "blk"], [0.03, "bron"]]},
+		"bands": [[0.0, 0.16, "wal"], [0.16, 99.0, "lime.w"]],
+		"door": {"h": {"orders": [[0.05, -0.03, "bron"], [0.20, 0.05, "wal"]], "rev": "wal"}, "s": {"orders": [[0.10, 0.02, "wal"]], "rev": "lime.w"}},
+		"wall": [], "corn": {"mould": "wal", "h": 0.22, "d": 0.14},
+		"ceil": {"k": "beams", "beam": "oak.d", "bracket": "oak.d", "gold": "oak.d", "gap": 1.1, "board": "oak"}},
+		{"win": {3: [pane.call(-5.6), pane.call(0.0), pane.call(5.6)],
+			2: [{"x": 0.0, "y": 0.34, "w": 1.5, "h": 2.95, "head": "persian", "orders": [[0.05, -0.03, "bron"], [0.17, 0.06, "wal"]], "rev": "lime.w", "fill": "lime.w", "fill_d": 0.60}]}})
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 363
+	var hung: Array = []      # [where its points begin, the day, points a row, how far down each row]
+	Sets.on(z, r, 3, func(_L: float) -> void:      # (x runs to the north)
+		_case(k, -7.3, 7.3, 15)
+		_days(k, 7.3, -7.3, 0, YEAR / 2, 5, rng, hung))
+	Sets.on(z, r, 1, func(_L: float) -> void:      # (x runs to the south)
+		for s: float in [1.0, -1.0]:
+			_case(k, minf(s * 1.75, s * 7.3), maxf(s * 1.75, s * 7.3), 6)
+		_days(k, 7.3, 1.75, YEAR / 2 + 1, YEAR * 3 / 4 + 1, 2, rng, hung)
+		_days(k, -1.75, -7.3, YEAR * 3 / 4 + 1, YEAR, 2, rng, hung))
+	var b := k.buf("year")
+	var u: PackedVector2Array = b.u
+	b.u = PackedVector2Array()
+	for q: Array in hung:
+		var m: int = q[2]
+		var down: PackedFloat32Array = q[3]
+		for i in down.size() * m:
+			u[int(q[0]) + i] = Vector2(float(q[1]) + 0.004 + 0.992 * (i % m) / (m - 1), down[i / m])
+	b.u = u
+	Sets.on(z, r, 2, func(_L: float) -> void:      # (x runs to the west)
+		# the press for the one day: a peg, a hanger
+		k.tube("bron", PackedVector3Array([Vector3(0, 1.99, -0.60), Vector3(0, 1.99, -0.22), Vector3(0, 2.03, -0.19)]), 0.011, 8, true)
+		k.tube("bron", PackedVector3Array([Vector3(0, 1.90, -0.27), Vector3(0, 1.965, -0.27), Vector3(0.018, 1.995, -0.27), Vector3(0.0, 2.010, -0.27), Vector3(-0.016, 1.996, -0.27)]), 0.0035, 6)
+		k.tube("oak", PackedVector3Array([Vector3(-0.40, 1.80, -0.27), Vector3(-0.20, 1.868, -0.27), Vector3(0, 1.892, -0.27), Vector3(0.20, 1.868, -0.27), Vector3(0.40, 1.80, -0.27)]), [0.010, 0.014, 0.016, 0.014, 0.010], 8, true)
+		_shelved(k, 1.36, 3.70)
+		_shelved(k, -3.70, -1.36)
+		# turbans by weight: the great ones low down, where two can lift them; the lightest under the ceiling of the press
+		for j in 3:
+			k.put(_turban(k, ["mu.#cfc4ab", "da.#b39a63", "mu.#d8cdb4"][j], [0.84, 1.0, 0.76][j], j == 1), Transform3D(Basis(Vector3.UP, 0.12 * (j - 1)), Vector3(1.76 + 0.77 * j, 0.145, 0.27)))
+		for row in 3:
+			var n := 5 + row
+			for j in n:
+				k.put(_turban(k, ["mu.#cfc4ab", "mu.#d8cdb4", "sk.#8d7443", "mu.#cfc4ab", "da.#3a2a1c"][(j * 2 + row) % 5], [0.42, 0.24, 0.06][row], (j + row) % 3 == 0),
+					Transform3D(Basis(Vector3.UP, 0.25 * sin(j * 3.1 + row)), Vector3(1.40 + 2.26 * (j + 0.5) / n, 1.345 + 0.42 * row, 0.24)))
+		# and one that is grey, and soft, and has been washed: on a peg by itself, as high as his hand
+		k.tube("bron", PackedVector3Array([Vector3(1.33, 1.13, 0.22), Vector3(1.24, 1.13, 0.22), Vector3(1.20, 1.16, 0.22)]), 0.010, 8, true)
+		k.put(_turban(k, "wo.#75726c", 0.0, false), Transform3D(Basis(Vector3.BACK, 0.42) * Basis.from_scale(Vector3(1.0, 0.72, 1.0)), Vector3(1.235, 1.085, 0.22)))
+		for j in 14:      # fourteen pairs, none of which has been on the ground
+			k.put(Sets.boots(k, "le." + ["#a48a62", "#93754c", "#80613c", "#6d4f30", "#5b3f27", "#4b3320", "#3d291a", "#312015", "#281a12", "#211610", "#1c130e", "#18110d", "#15100c", "#130f0c"][j]),
+				Transform3D(Basis(Vector3.UP, 0.05 * sin(j * 2.3)), Vector3(-1.56 - 0.325 * (j % 7), 0.145 + 0.41 * (j / 7), 0.22)))
+		for row in 3:
+			Sets._goods(k, "cloth", -3.66, -1.40, 1.345 + 0.42 * row, 0.50, 0.38, rng))
+	Sets.on(z, r, 0, func(_L: float) -> void:      # (x runs to the east)
+		var l := Cd.moved(Cd.outline("persian", 1.7, 2.75, 10), v2(2.35, 0.24))
 		k.plate("mi", l, 0.03)
-		k.mould("gilt", l, Cd.prof_rope(0.13, 0.10), true)
-		for row in 5:
-			k.bx("maho", 0.1, 0.42 + 0.46 * row, 0.0, L * 0.5 - 0.3, 0.46 + 0.46 * row, 0.34, 0.006, "n")
-			for q in 9:
-				var x := 0.38 + (L * 0.5 - 0.9) * q / 8.0
-				k.put(Craft.turban(k, "sk." + Craft.DYES[(q + row * 3) % 14], ["gz.tq", "opal", "gz.cr", "gz.em"][(q + row) % 4]), Transform3D(Basis(Vector3.UP, 0.2 * sin(q * 3.1 + row)), Vector3(x, 0.46 + 0.46 * row, 0.18)))
-		k.sol_box(0.1, 0.0, 0.0, L * 0.5 - 0.3, 2.4, 0.36))
-	k.put(Craft.form(k, "br.gold"), Transform3D(Basis(Vector3.UP, 0.5), Rooms.p3(r, 0.6, 0.0, 3.1)))
-	k.sol_cyl(Rooms.p3(r, 0.6, 0.0, 3.1), 0.62, 1.9)
-	Sets.boots(k, "cr")
-	for j in 14:
-		k.put(Sets.boots(k, Craft.DYES[j]), Transform3D(Basis.IDENTITY, Rooms.p3(r, -2.9 + 0.42 * j, 0.0, -7.55)))
-	Sets.carpet(z, r, "rg.eye", 3.0, 4.5, 0.0, 0.0, 0.0, "rp.cr")
-	Rooms.furnish(z, r, [["xanadu_common_stool", -0.8, 4.2, 0.0], ["xanadu_court_dowry_chest", 0.0, -1.4, 90.0], ["xanadu_court_dowry_chest", 0.0, -3.2, 90.0], ["xanadu_common_workbench", 2.7, 5.6, 200.0]], {"tq": "ma"})
-	for x: float in [-4.6, 0.6, 5.0]:
-		Sets.hung(z, r, "glass", 0.0, x, 5.2, 1.7, 1.2, 7.0, {"role": {"role": "eve", "by": 0.7}, "shadow": x == 0.6})
+		k.mould("bron", l, Cd.prof_rope(0.07, 0.05), true)
+		_calendar(z, Vector3(-2.35, 1.62, 0.0)))
+	Sets.hung(z, r, "glass", 0.0, 8.30, 3.20, 0.42, 1.35, 9.0, {"s": 0.62, "key": "bron", "role": {}, "shadow": true, "gi": 1.0, "fog": 0.9})
+	k.put(Craft.form(k), Transform3D(Basis(Vector3.UP, PI + 0.16), Rooms.p3(r, 0.0, 0.0, 3.1)))
+	k.sol_cyl(Rooms.p3(r, 0.0, 0.0, 3.1), 0.66, 1.9)
+	Sets.carpet(z, r, "kl.brown", 1.9, 6.4, 0.0, -3.4, 0.0, "rp.ma")
+	Rooms.furnish(z, r, [["xanadu_common_stool", -1.7, 4.2, 0.0], ["xanadu_court_dowry_chest", 0.0, -1.4, 90.0], ["xanadu_common_workbench", 2.7, 5.6, 200.0]], {"tq": "br", "cr": "br", "ma": "br"})
+	for x: float in [-4.8, 0.8]:
+		Sets.hung(z, r, "glass", 0.0, x, 5.2, 1.7, 1.5, 8.5, {"key": "bron", "role": {"role": "eve", "by": 0.6}, "shadow": x > 0.0})
 	z.probe(Rooms.p3(r, 0, 2.8, 0), Vector3(9.0, 5.8, 16.2), {"box": true, "interior": true, "off": Vector3(0, -0.6, 0)})
-	z.thing({"id": "sultan.form", "p": Rooms.p3(r, 0.6, 1.2, 3.1), "kind": "look"})
+	z.thing({"id": "sultan.form", "p": Rooms.p3(r, 0.0, 1.55, 7.75), "kind": "look", "reach": 3.0})
 	z.thing({"id": "sultan.turbans", "p": Rooms.p3(r, -2.2, 1.4, 7.5), "kind": "look"})
+	z.thing({"id": "sultan.boots", "p": Rooms.p3(r, 2.5, 0.72, 7.5), "kind": "look"})
+	z.thing({"id": "sultan.year", "p": Rooms.p3(r, -3.6, 1.35, 3.6), "kind": "look", "reach": 2.6})
+	z.thing({"id": "sultan.calendar", "p": Rooms.p3(r, -2.35, 1.62, -7.8), "kind": "look"})
 
 
-## an open press w wide on a wall, in that wall's frame: a back, sides, a head with a gilt line, a plinth with drawers
-static func _press(k: Cd, x: float, w: float) -> void:
-	k.bx("maho", x - w * 0.5, 0.0, 0.0, x + w * 0.5, 0.34, 0.66, 0.01, "nb")
-	k.bx("maho", x - w * 0.5, 2.16, 0.0, x + w * 0.5, 2.36, 0.70, 0.01, "n")
-	k.bx("gilt", x - w * 0.5 - 0.004, 2.22, 0.0, x + w * 0.5 + 0.004, 2.25, 0.706, 0.0, "nb")
-	for s: float in [-1.0, 1.0]:
-		k.bx("maho", x + s * w * 0.5 - 0.03, 0.34, 0.0, x + s * w * 0.5 + 0.03, 2.16, 0.64, 0.004, "ntb")
-	var n := maxi(2, roundi(w / 0.85))
+## the open presses along a wall from x0 to x1 in that wall's frame: a plinth with n drawers, a back, a head with a bronze line, a rail
+static func _case(k: Cd, x0: float, x1: float, n: int) -> void:
+	k.bx("wal", x0 + 0.03, 0.0, 0.0, x1 - 0.03, 0.09, 0.60, 0.0, "ntb")
+	k.bx("wal", x0, 0.09, 0.0, x1, 0.38, 0.645, 0.006, "n")
+	k.bx("wal", x0, 2.15, 0.0, x1, 2.25, 0.66, 0.006, "n")
+	k.bx("bron", x0, 2.250, 0.0, x1, 2.262, 0.668, 0.0, "nb")
+	k.bx("wal", x0 - 0.02, 2.262, 0.0, x1 + 0.02, 2.32, 0.71, 0.012, "n")
+	k.quad("wal", Vector3(x0, 0.38, 0.015), Vector3(x1, 0.38, 0.015), Vector3(x1, 2.15, 0.015), Vector3(x0, 2.15, 0.015), Vector3.BACK)
+	var bays := maxi(2, n / 3)
+	for j in bays + 1:
+		var x := lerpf(x0 + 0.03, x1 - 0.03, float(j) / bays)
+		k.bx("wal", x - 0.03, 0.38, 0.0, x + 0.03, 2.15, 0.645, 0.004, "ntb")
 	for j in n:
-		var a := x - w * 0.5 + w * j / n
-		k.bx("cedar", a + 0.04, 0.05, 0.655, a + w / n - 0.04, 0.30, 0.672, 0.004, "n")
-		k.lathe_z("gilt", Vector3(a + w / n * 0.5, 0.175, 0.68), 0.02, 0.02, 10)
-	k.sol_box(x - w * 0.5, 0.0, 0.0, x + w * 0.5, 2.3, 0.66)
+		var a := lerpf(x0, x1, float(j) / n)
+		var e := lerpf(x0, x1, float(j + 1) / n)
+		k.bx("wal", a + 0.022, 0.125, 0.640, e - 0.022, 0.350, 0.657, 0.004, "n")
+		k.lathe_z("bron", Vector3((a + e) * 0.5, 0.262, 0.657), 0.013, 0.012, 10)
+		k.tube("bron", PackedVector3Array([Vector3((a + e) * 0.5 - 0.026, 0.258, 0.664), Vector3((a + e) * 0.5 - 0.020, 0.226, 0.667), Vector3((a + e) * 0.5 + 0.020, 0.226, 0.667), Vector3((a + e) * 0.5 + 0.026, 0.258, 0.664)]), 0.0035, 6)
+	k.tube("bron", PackedVector3Array([Vector3(x0 + 0.03, 1.955, 0.345), Vector3(x1 - 0.03, 1.955, 0.345)]), 0.013, 8)
+	k.sol_box(x0, 0.0, 0.0, x1, 2.32, 0.66)
+
+
+## the coats of the days from d0 up to d1 on the rail of `bays` presses that lie between xa and xb, in that order
+static func _days(k: Cd, xa: float, xb: float, d0: int, d1: int, bays: int, rng: RandomNumberGenerator, hung: Array) -> void:
+	for j in bays:
+		var a := lerpf(xa, xb, float(j) / bays) + 0.045 * signf(xb - xa)
+		var e := lerpf(xa, xb, float(j + 1) / bays) - 0.045 * signf(xb - xa)
+		var i0 := d0 + (d1 - d0) * j / bays
+		var i1 := d0 + (d1 - d0) * (j + 1) / bays
+		for i in range(i0, i1):
+			var x := lerpf(a, e, (i - i0 + 0.5) / (i1 - i0))
+			_coat(k, i, Vector3(x, 1.925, 0.345), absf(e - a) / (i1 - i0) * 0.54, rng, hung)
+
+
+## a coat hung edge on, t its half thickness, the origin under the rail and its shoulder toward +z: of the whole there is drawn what one sees of it in the row, the slope of the shoulder, the sleeve
+## and the edge of the skirts
+static func _coat(k: Cd, d: int, at: Vector3, t: float, rng: RandomNumberGenerator, hung: Array) -> void:
+	var out := rng.randf_range(-0.016, 0.010)
+	var long := rng.randf_range(-0.012, 0.016)
+	var ph := rng.randf() * TAU
+	k.push(Transform3D(Basis(Vector3.UP, rng.randf_range(-0.05, 0.05)), at))
+	for part: Array in [
+		[[0.0, 0.035, 0.25], [0.022, 0.125, 0.55], [0.055, 0.198, 0.80], [0.105, 0.246, 0.96], [0.19, 0.268, 1.0], [0.32, 0.274, 1.0], [0.46, 0.270, 0.98], [0.58, 0.269, 1.0], [0.640, 0.272, 1.03], [0.700, 0.276, 1.10], [0.706, 0.200, 1.0]],
+		[[0.56, 0.205, 0.98], [0.76, 0.214, 1.0], [0.96, 0.226, 1.02], [1.16, 0.238, 1.05], [1.33, 0.247, 1.06], [1.40, 0.249, 1.06]]]:
+		var rows: Array = []
+		var down := PackedFloat32Array()
+		for q: Array in part:
+			var y: float = q[0]
+			var e: float = float(q[1]) + out + (0.006 * sin(y * 7.0 + ph) if y > 0.1 else 0.0)
+			var w: float = t * float(q[2])
+			var sway := 0.18 * t * sin(y * 4.3 + ph)
+			var row := PackedVector3Array()
+			for p: Vector2 in [v2(-1.0, 0.150), v2(-1.0, 0.040), v2(-0.72, 0.011), v2(0.0, 0.0), v2(0.72, 0.011), v2(1.0, 0.040), v2(1.0, 0.150)]:
+				row.append(Vector3(p.x * w + sway, -y - (long if y > 1.2 else 0.0), maxf(e - p.y, -0.02)))
+			rows.append(row)
+			down.append(y)
+		hung.append([k.buf("year").v.size(), d, 7, down])
+		k.sheet("year", rows, false, -1.0)
+	k.pop()
+
+
+## a rack at the south wall: a deep place at the foot, a row of small drawers, three shelves over them
+static func _shelved(k: Cd, x0: float, x1: float) -> void:
+	k.quad("wal", Vector3(x0, 0.0, 0.012), Vector3(x1, 0.0, 0.012), Vector3(x1, 2.62, 0.012), Vector3(x0, 2.62, 0.012), Vector3.BACK)
+	for x: float in [x0, x1]:
+		k.bx("wal", x - 0.03, 0.0, 0.0, x + 0.03, 2.62, 0.50, 0.004, "nb")
+	for y: float in [0.11, 0.98, 1.31, 1.73, 2.15, 2.60]:
+		k.bx("wal", x0, y, 0.012, x1, y + 0.032, 0.495, 0.003)
+	k.bx("wal", x0, 0.0, 0.0, x1, 0.11, 0.46, 0.0, "ntb")
+	k.bx("wal", x0, 1.012, 0.0, x1, 1.31, 0.470, 0.0, "ntb")
+	for j in 12:
+		var a := lerpf(x0 + 0.03, x1 - 0.03, (j % 6) / 6.0)
+		var e := lerpf(x0 + 0.03, x1 - 0.03, (j % 6 + 1) / 6.0)
+		var y := 1.018 + 0.146 * (j / 6)
+		k.bx("wal", a + 0.008, y + 0.006, 0.468, e - 0.008, y + 0.138, 0.486, 0.004, "n")
+		k.ball("bron", Vector3((a + e) * 0.5, y + 0.072, 0.493), 0.010, 10)
+	k.sol_box(x0 - 0.03, 0.0, 0.0, x1 + 0.03, 2.62, 0.50)
+
+
+## a turban, wound; `big` 0..1: from the one that is worn at home to the one that is worn for an hour. Every roll of it is a hand's breadth of the same muslin
+static func _turban(k: Cd, key: String, big: float, pinned: bool) -> String:
+	var nm := "turban_%s_%d_%d" % [key, roundi(big * 100), int(pinned)]
+	if k.has_part(nm):
+		return nm
+	var p := k.piece(nm)
+	var R := lerpf(0.112, 0.265, big)
+	var H := lerpf(0.120, 0.250, big)
+	var T := lerpf(0.026, 0.036, big)
+	var n := int(lerpf(9.0, 15.0, big))
+	var cap: String = "wo.#5c2118" if hash(key) % 2 == 0 else "wo.#2f2a26"      # (the cap it is wound on: quilted felt; only its flat crown shows)
+	var top := H * lerpf(1.20, 1.26, big)
+	p.lathe(key, PackedVector2Array([v2(R * 0.72, H * 0.04), v2(R * 0.90, H * 0.22), v2(R * 0.92, H * 0.50), v2(R * 0.78, H * 0.80), v2(R * 0.50, H * 0.99), v2(R * 0.40, H * 1.0)]), 24)      # (what is under the rolls)
+	var line := PackedVector2Array([v2(0.0, top), v2(R * 0.12, top - 0.001), v2(R * 0.40, top * 0.975), v2(R * 0.52, top * 0.90), v2(R * 0.64, H * 0.55), v2(R * 0.66, H * 0.10)])
+	line.reverse()
+	p.lathe(cap, line, 20)
+	for j in 10:
+		var a := TAU * j / 10.0
+		var rib := PackedVector3Array()
+		for q in line:
+			rib.append(Vector3(cos(a) * (q.x + 0.001), q.y, sin(a) * (q.x + 0.001)))
+		p.tube(cap, rib, 0.0045, 5)
+	for j in n:      # (every roll lies across the one before it, low on one side and high on the other, and they cross over the brow)
+		var t := (j + 0.5) / n
+		var across := (1.0 if j % 2 == 0 else -1.0) * lerpf(0.30, 0.13, t)
+		var turn := PI * 0.5 + 0.9 * sin(j * 2.4)
+		var row := PackedVector3Array()
+		var fat: Array = []
+		for i in 25:
+			var a := TAU * i / 24.0
+			var y := H * (0.17 + 0.62 * t) + across * H * cos(a - turn)
+			var out := R * (0.82 + 0.20 * sin(PI * clampf(y / H, 0.05, 0.98)))
+			row.append(Vector3(cos(a) * out, y, sin(a) * out * 1.05))
+			fat.append(T * (0.84 + 0.22 * sin(a * 2.0 + j * 1.3)))
+		p.tube(key, row, fat, 7)
+	if pinned:
+		p.lathe_z("bron", Vector3(0, H * 0.56, R * 1.07 + T * 0.75), 0.017, 0.010, 12)
+		p.ball("gz.#3d0f0e", Vector3(0, H * 0.56, R * 1.07 + T * 0.75 + 0.011), 0.010, 10, 1.0)
+	return nm
+
+
+## the board by which the valets know what day it is: seven rings of fifty-two holes, and a peg of bone in one of them
+static func _calendar(z: Node3D, c: Vector3) -> void:
+	var k: Cd = z.k
+	k.push(Transform3D(Basis.IDENTITY, c))
+	k.lathe_z("oak", Vector3(0, 0, 0.0), 0.80, 0.045, 56)
+	for q: Array in [[0.79, 0.030], [0.150, 0.016]]:
+		var line := PackedVector3Array()
+		for j in 57:
+			line.append(Vector3(cos(TAU * j / 56.0) * float(q[0]), sin(TAU * j / 56.0) * float(q[0]), 0.045))
+		k.tube("bron", line, float(q[1]) * 0.5, 8)
+	for week in 52:
+		var a := PI * 0.5 - TAU * week / 52.0
+		for d in 7:
+			var R := 0.225 + 0.080 * d
+			k.lathe_z("blk", Vector3(cos(a) * R, sin(a) * R, 0.0455), 0.0105 if d < 6 else 0.0135, 0.0012, 8)
+			if d == 6 and week % 13 == 0:      # (the four corners of the year)
+				k.lathe_z("bron", Vector3(cos(a) * 0.752, sin(a) * 0.752, 0.0455), 0.014, 0.004, 12)
+	k.pop()
+	var peg := Cd.new()
+	peg.push(Transform3D(Basis(Vector3.RIGHT, PI * 0.5), Vector3.ZERO))
+	peg.lathe("food.egg", PackedVector2Array([v2(0.0065, -0.01), v2(0.0065, 0.030), v2(0.014, 0.036), v2(0.016, 0.050), v2(0.010, 0.062), v2(0.0, 0.066)]), 12)
+	peg.pop()
+	var on: Transform3D = k.xf * Transform3D(Basis.IDENTITY, c)
+	var node: Node3D = z.mover("Peg", peg, on)
+	var was := [-1]
+	z.tick(func(_dt: float) -> void:
+		var day := posmod(int(z.host.get("sim_day")) if z.host != null and z.host.get("sim_day") != null else 0, YEAR)
+		if day == int(was[0]):
+			return
+		was[0] = day
+		var a := PI * 0.5 - TAU * (day / 7) / 52.0
+		var R := 0.225 + 0.080 * (day % 7)
+		node.transform = on * Transform3D(Basis.IDENTITY, Vector3(cos(a) * R, sin(a) * R, 0.045)))
 
 
 # ------------------------------------------------------------------ the state bedchamber

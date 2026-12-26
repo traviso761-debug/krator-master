@@ -2269,15 +2269,45 @@ def seated(t, A, T):
     return A, T
 
 
+def soles(t, A, T, S):
+    """how high a foot is over the ground in every row: the lowest of heel, ball and toe"""
+    f, e = t.b.j(S + 'Foot'), t.b.j(S + 'ToeBase')
+    return np.min([(A[:, JX[S + q]] @ np.array(p) + T[:, JX[S + q]])[:, 1]
+                   for q, p in (('Foot', [f[0], 0, f[2] - .045]), ('ToeBase', [e[0], 0, e[2]]), ('ToeBase', [e[0], 0, e[2] + .065]))], 0)
+
+
+def level(t, A, T):
+    """the feet flat on the ground while they stand on it. The skeletons the clips were made for had their feet the other way about: here everybody stood with the heels a hand's
+    breadth in the air. Foot, then toes, are turned by one angle for the whole movement, so that where they rest longest they rest level"""
+    A, T = A.copy(), T.copy()
+    low = {S: soles(t, A, T, S) for S in ('Left', 'Right')}
+    floor = np.minimum(low['Left'], low['Right'])
+    for S in low:
+        on = low[S] < floor + .02
+        if on.sum() < 2:
+            continue
+        foot, toes = JX[S + 'Foot'], JX[S + 'ToeBase']
+        for j, more, p in ((foot, (foot, toes), t.b.j(S + 'Foot')), (toes, (toes,), t.b.j(S + 'ToeBase'))):
+            v = A[:, j, :, 2]
+            a = -np.clip(np.percentile(np.arcsin(np.clip(v[:, 1], -1, 1))[on], 70), -.80, .35)
+            x = unit(np.cross(unit(v * [1, 0, 1]), [0, 1, 0]))
+            K = np.zeros((len(A), 3, 3))
+            K[:, 0, 1], K[:, 0, 2], K[:, 1, 0], K[:, 1, 2], K[:, 2, 0], K[:, 2, 1] = -x[:, 2], x[:, 1], x[:, 2], -x[:, 0], -x[:, 1], x[:, 0]
+            R = np.eye(3) + math.sin(a) * K + (1 - math.cos(a)) * (K @ K)
+            at = A[:, j] @ p + T[:, j]
+            for i in more:
+                A[:, i], T[:, i] = R @ A[:, i], np.einsum('nij,nj->ni', R, T[:, i] - at) + at
+    return A, T
+
+
 def ground(t, A, T):
     """how high the lowest of a body is over the ground in every row: heel, ball and toe of either foot, a knee, a hand (the clips were made for legs of other lengths: whoever
     stood sank to the ankles)"""
     b = t.b
     lo = []
     for S in ('Left', 'Right'):
-        f, e, k, h = (b.j(S + q) for q in ('Foot', 'ToeBase', 'Leg', 'Hand'))
-        for q, p in (('Foot', [f[0], 0, f[2] - .045]), ('ToeBase', [e[0], 0, e[2]]), ('ToeBase', [e[0], 0, e[2] + .065])):
-            lo.append((A[:, JX[S + q]] @ np.array(p) + T[:, JX[S + q]])[:, 1])
+        lo.append(soles(t, A, T, S))
+        k, h = b.j(S + 'Leg'), b.j(S + 'Hand')
         for q, p, r in (('Leg', k, .062), ('Hand', h, .035)):
             lo.append((A[:, JX[S + q]] @ p + T[:, JX[S + q]])[:, 1] - r)
     return np.min(lo, 0)
@@ -2297,7 +2327,10 @@ def move(t, g, name, step=1):
     A, T, went = frames(t.c, movement(t.c, src), loop, cut)
     if loop:
         A, T = closed(A, T)
+    if any(hang is q for q in (STAND, WALK, BEND, CHAIR)):
+        A, T = level(t, A, T)
     if hang is CHAIR:
+        T = T - np.array([0, float(np.median(np.minimum(soles(t, A, T, 'Left'), soles(t, A, T, 'Right')))), 0])
         A, T = seated(t, A, T)
     how = next((m for m in more if m in ('hang', 'clasp', 'behind')), None)
     if how:

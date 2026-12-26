@@ -505,17 +505,18 @@ static func perch(k: Cd, coat := "gz.tq") -> String:
 	return nm
 
 
-## a pair of boots with curled toes, left at a door
+## a pair of soft boots, left at a door
 static func boots(k: Cd, hue := "cr") -> String:
 	var nm := "boots_" + hue
 	if k.has_part(nm):
 		return nm
 	var p := k.piece(nm)
+	var kid := hue.contains(".")      # (a stuff by its whole name: leather; else velvet of that hue)
 	for s: float in [-1.0, 1.0]:
 		var x := s * 0.075
-		p.tube("vt." + hue, PackedVector3Array([Vector3(x, 0.05, -0.10), Vector3(x, 0.052, 0.02), Vector3(x + s * 0.01, 0.045, 0.12), Vector3(x + s * 0.012, 0.05, 0.19), Vector3(x + s * 0.012, 0.10, 0.225), Vector3(x + s * 0.012, 0.125, 0.20)]), [0.046, 0.050, 0.044, 0.026, 0.014, 0.008], 10, true)
-		p.tube("vt." + hue, PackedVector3Array([Vector3(x, 0.05, -0.095), Vector3(x, 0.16, -0.10), Vector3(x + s * 0.01, 0.27, -0.10)]), [0.046, 0.048, 0.058], 10, true)
-		p.lathe_at("gilt", v2(x + s * 0.01, -0.10), PackedVector2Array([v2(0.059, 0.255), v2(0.062, 0.267), v2(0.059, 0.281)]), 12)
+		p.tube(hue if kid else "vt." + hue, PackedVector3Array([Vector3(x, 0.05, -0.10), Vector3(x, 0.052, 0.02), Vector3(x + s * 0.012, 0.043, 0.11), Vector3(x + s * 0.012, 0.036, 0.165), Vector3(x + s * 0.010, 0.036, 0.198)]), [0.046, 0.050, 0.043, 0.030, 0.012], 10, true)
+		p.tube(hue if kid else "vt." + hue, PackedVector3Array([Vector3(x, 0.05, -0.095), Vector3(x, 0.16, -0.10), Vector3(x + s * 0.01, 0.27, -0.10)]), [0.046, 0.048, 0.058], 10, true)
+		p.lathe_at("bron" if kid else "gilt", v2(x + s * 0.01, -0.10), PackedVector2Array([v2(0.059, 0.255), v2(0.062, 0.267), v2(0.059, 0.281)]), 12)
 		p.bx("iron", x - 0.045, 0.0, -0.145, x + 0.045, 0.012, 0.14, 0.004)
 	return nm
 
@@ -580,11 +581,11 @@ static func hoist_gate(z: Node3D, nm: String, x: float, z0: float, z1: float, y:
 		var q := Cd.new()      # (its own frame: the hinge at the origin, the leaf along -s z)
 		var a := 0.0
 		var b := -s * (w - 0.012)
-		q.bx("lq.cr", -0.028, 0.06, minf(a, b), 0.028, 0.13, maxf(a, b), 0.006)
-		q.bx("lq.cr", -0.034, 0.96, minf(a, b), 0.034, 1.05, maxf(a, b), 0.008)
+		q.bx("lq.ox", -0.028, 0.06, minf(a, b), 0.028, 0.13, maxf(a, b), 0.006)
+		q.bx("lq.ox", -0.034, 0.96, minf(a, b), 0.034, 1.05, maxf(a, b), 0.008)
 		q.bx("gilt", -0.022, 1.05, minf(a, b), 0.022, 1.066, maxf(a, b), 0.004)
 		for e: float in [a - s * 0.03, b + s * 0.03]:
-			q.bx("lq.cr", -0.030, 0.06, e - 0.030, 0.030, 1.05, e + 0.030, 0.006)
+			q.bx("lq.ox", -0.030, 0.06, e - 0.030, 0.030, 1.05, e + 0.030, 0.006)
 		for n: float in [-1.0, 1.0]:
 			q.quad("ja.g", Vector3(n * 0.004, 0.13, a), Vector3(n * 0.004, 0.13, b), Vector3(n * 0.004, 0.96, b), Vector3(n * 0.004, 0.96, a), Vector3(n, 0, 0))
 		for e: float in [0.22, 0.86]:

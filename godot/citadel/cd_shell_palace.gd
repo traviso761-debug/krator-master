@@ -22,7 +22,7 @@ const WARM := Color(1.0, 0.78, 0.50)
 
 const RED := {"lean": 0.03, "foot": [], "body": "pt.ma", "frieze": {"key": "pt.ox", "h": 1.4, "disc": 3.1}, "cap": "cu.bk", "crest": ""}
 const WHITE := {"lean": 0.045, "foot": [["poly", 1.1, 0.10]], "body": "pt.wh", "frieze": {"key": "pt.ma", "h": 0.95, "disc": 2.6}, "cap": "cu.bk", "crest": ""}
-const OCHRE := {"lean": 0.045, "foot": [["poly", 1.1, 0.10]], "body": "ad.oc", "frieze": {"key": "pt.ma", "h": 1.1, "disc": 2.4}, "cap": "cu.bk", "crest": ""}
+const OCHRE := {"lean": 0.045, "foot": [["poly", 1.1, 0.10]], "body": "oc.w", "frieze": {"key": "pt.ma", "h": 1.1, "disc": 2.4}, "cap": "cu.bk", "crest": ""}
 const ROSE := {"lean": 0.045, "foot": [["poly", 1.1, 0.10]], "body": "ad.ro", "frieze": {"key": "pt.ma", "h": 0.7, "disc": 0.0}, "cap": "cu.bk", "crest": ""}
 const CLAY := "ad.#6e2f1c"
 const GOLDEN := {"lean": 0.0, "foot": [["poly", 1.2, 0.08]], "body": CLAY, "frieze": {"key": "gbeat", "h": 1.2, "disc": 0.0, "line": "blk", "end": "maho"}, "cap": "cu.bk", "crest": ""}      # (a band of beaten gold round a house of clay)

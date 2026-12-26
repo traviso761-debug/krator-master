@@ -237,7 +237,7 @@ func say(q: Dictionary, once := false) -> void:
 	if once and _said.has(k):
 		return
 	_said[k] = true
-	host.call("toast", _first(str(q["name"])), _words_of(q))
+	host.call("toast", _first(str(q["name"])), _words_of(_as_it_is(q)))
 	_value(q["zone"], q["id"])
 
 

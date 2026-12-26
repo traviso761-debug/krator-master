@@ -372,9 +372,10 @@ static func standard(k: Cd, hue: String, h := 3.7) -> String:
 	if k.has_part(nm):
 		return nm
 	var p := k.piece(nm)
-	p.lathe("jad", PackedVector2Array([v2(0.24, 0.0), v2(0.25, 0.04), v2(0.20, 0.10), v2(0.19, 0.24), v2(0.12, 0.30)]), 24)
+	p.lathe("noir", PackedVector2Array([v2(0.24, 0.0), v2(0.25, 0.04), v2(0.20, 0.10), v2(0.19, 0.24), v2(0.12, 0.30)]), 24)
 	p.lathe(G, PackedVector2Array([v2(0.13, 0.27), v2(0.14, 0.31), v2(0.06, 0.36), v2(0.045, 0.42)]), 20)
-	p.lathe("lq." + hue, PackedVector2Array([v2(0.030, 0.38), v2(0.030, h - 0.72)]), 14)
+	p.lathe("lq.bk", PackedVector2Array([v2(0.030, 0.38), v2(0.030, h - 0.72)]), 14)
+	p.lathe("lq." + hue, PackedVector2Array([v2(0.0305, h - 0.86), v2(0.034, h - 0.855), v2(0.034, h - 0.765), v2(0.0305, h - 0.76)]), 14)      # (which of the eight it is: a ring a hand high)
 	for t in 5:
 		p.push(Transform3D(Basis.IDENTITY, Vector3(0, 0.62 + (h - 1.7) * t / 4.0, 0)))
 		p.lathe(G, PackedVector2Array([v2(0.030, -0.03), v2(0.045, -0.015), v2(0.045, 0.015), v2(0.030, 0.03)]), 14)
@@ -387,20 +388,18 @@ static func standard(k: Cd, hue: String, h := 3.7) -> String:
 	p.push(Transform3D(Basis.IDENTITY, Vector3(0, h + 0.01, 0)))
 	p.lathe(G, PackedVector2Array([v2(0.0, 0.0), v2(0.03, 0.02), v2(0.045, 0.07), v2(0.015, 0.14), v2(0.0, 0.22)]), 14)
 	p.pop()
-	for j in 9:      # (the tail)
-		var a := TAU * j / 9.0
-		p.tube("vt.wh" if hue != "wh" else "vt.go", PackedVector3Array([Vector3(cos(a) * 0.07, h - 0.66, sin(a) * 0.07), Vector3(cos(a) * 0.105, h - 0.78, sin(a) * 0.105), Vector3(cos(a) * 0.075, h - 1.02, sin(a) * 0.075), Vector3(cos(a) * 0.045, h - 1.16, sin(a) * 0.045)]), [0.022, 0.030, 0.026, 0.004], 8)
+	for j in 44:      # (the tail: a horse's, black)
+		var a := TAU * j / 44.0 + 0.3 * sin(j * 2.7)
+		var o := 0.60 + 0.40 * absf(sin(j * 1.9))
+		var foot := h - 1.20 - 0.10 * absf(sin(j * 3.3))
+		p.tube("hair", PackedVector3Array([Vector3(cos(a) * 0.050, h - 0.655, sin(a) * 0.050), Vector3(cos(a) * 0.092 * o, h - 0.74, sin(a) * 0.092 * o), Vector3(cos(a) * 0.082 * o, h - 0.96, sin(a) * 0.082 * o), Vector3(cos(a + 0.2) * 0.060 * o, foot, sin(a + 0.2) * 0.060 * o)]), [0.006, 0.010, 0.009, 0.002], 5)
 	# the tongue: hung from a short yard, split at its foot
-	p.tube(G, PackedVector3Array([Vector3(-0.30, h - 1.22, 0.05), Vector3(0.30, h - 1.22, 0.05)]), 0.012, 8, true)
+	p.tube("bron", PackedVector3Array([Vector3(-0.30, h - 1.22, 0.05), Vector3(0.30, h - 1.22, 0.05)]), 0.010, 8, true)
 	for s: float in [-1.0, 1.0]:
-		p.ball(G, Vector3(s * 0.31, h - 1.22, 0.05), 0.024, 10)
-		Parts.cloth(p, "sk." + hue, 0.27, h - 2.35, 4, 14, func(u: float, v: float) -> Vector3:
+		p.ball("bron", Vector3(s * 0.31, h - 1.22, 0.05), 0.018, 10)
+		Parts.cloth(p, "da.#2a211c", 0.27, h - 2.35, 4, 14, func(u: float, v: float) -> Vector3:
 			var x := (u if s > 0.0 else u - 1.0) * 0.27 * (1.0 - 0.75 * maxf(0.0, v - 0.72) / 0.28 * (1.0 - u if s < 0.0 else u))
 			return Vector3(x, h - 1.23 - v * (h - 2.35), 0.055 + 0.03 * sin(v * 7.0 + x * 9.0) * v), true, true)
-	var ch := PackedVector2Array()
-	for a in 16:
-		ch.append(v2(cos(TAU * a / 16.0) * (0.13 if a % 2 == 0 else 0.09), h - 1.62 + sin(TAU * a / 16.0) * (0.13 if a % 2 == 0 else 0.09)))
-	p.plate(G, ch, 0.092)
 	p.sol_cyl(Vector3.ZERO, 0.22, h)
 	return nm
 

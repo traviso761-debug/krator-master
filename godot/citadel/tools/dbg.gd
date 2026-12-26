@@ -167,3 +167,65 @@ func cloth(host: Node, weave := 1.0, creases := 1.0, nap := 1.0) -> String:
 		m.set_shader_parameter("stuff", s)
 		m.set_shader_parameter("stuff2", r)
 	return "weave %.2f creases %.2f nap %.2f" % [weave, creases, nap]
+
+
+## what stands in the free air of a zone, between lo and hi in its axes: stuffs with triangles longer than `most` whose middle lies in there (a sheet torn out of a wall)
+func across(z: Node3D, lo: Vector3, hi: Vector3, most := 1.0) -> String:
+	var out := []
+	var box := AABB(lo, hi - lo)
+	for n in z.find_children("*", "MeshInstance3D", true, false):
+		var m := (n as MeshInstance3D).mesh as ArrayMesh
+		if m == null:
+			continue
+		var xf: Transform3D = z.global_transform.affine_inverse() * (n as MeshInstance3D).global_transform
+		for s in m.get_surface_count():
+			var a := m.surface_get_arrays(s)
+			var v: PackedVector3Array = xf * (a[Mesh.ARRAY_VERTEX] as PackedVector3Array)
+			if a[Mesh.ARRAY_INDEX] == null:
+				continue
+			var i: PackedInt32Array = a[Mesh.ARRAY_INDEX]
+			var bad := 0
+			var eg := ""
+			for j in range(0, i.size(), 3):
+				var p := v[i[j]]
+				var q := v[i[j + 1]]
+				var r := v[i[j + 2]]
+				if box.has_point((p + q + r) / 3.0) and maxf(p.distance_to(q), maxf(q.distance_to(r), r.distance_to(p))) > most:
+					bad += 1
+					if eg == "":
+						eg = "%s %s %s" % [p.snappedf(0.01), q.snappedf(0.01), r.snappedf(0.01)]
+			if bad > 0:
+				var mt := m.surface_get_material(s)
+				out.append("%s %s: %d of %d (%d points) %s" % [n.name, mt.resource_name if mt != null else "-", bad, i.size() / 3, v.size(), eg])
+	return "; ".join(PackedStringArray(out))
+
+
+## the Valide's table: is it on, how bright is what its eye sees (the least, the mean, the most), and the picture itself into a file
+func table(z: Node, to := "") -> String:
+	var t: Node = z.find_child("Obscura", true, false)
+	if t == null:
+		return "no table"
+	var vp: SubViewport = t.get("vp")
+	var mat: ShaderMaterial = t.get("mat")
+	var im := vp.get_texture().get_image()
+	if im == null or im.is_empty():
+		return "no picture; on %s mode %d" % [mat.get_shader_parameter("on"), vp.render_target_update_mode]
+	var lo := 1e9
+	var hi := 0.0
+	var sum := 0.0
+	var n := 0
+	for y in range(0, im.get_height(), 16):
+		for x in range(0, im.get_width(), 16):
+			var c := im.get_pixel(x, y).get_luminance()
+			lo = minf(lo, c)
+			hi = maxf(hi, c)
+			sum += c
+			n += 1
+	if to != "":
+		var out := Image.create(im.get_width(), im.get_height(), false, Image.FORMAT_RGB8)
+		for y in im.get_height():
+			for x in im.get_width():
+				var c := im.get_pixel(x, y)
+				out.set_pixel(x, y, Color(c.r / (1.0 + c.r), c.g / (1.0 + c.g), c.b / (1.0 + c.b)).linear_to_srgb())
+		out.save_png(to)
+	return "on %s bright %s; luminance %.3f .. %.3f, mean %.3f; current %s; mask %x; eye %s" % [mat.get_shader_parameter("on"), mat.get_shader_parameter("bright"), lo, hi, sum / n, t.get("eye").current, t.get("eye").cull_mask, t.get("seat")]

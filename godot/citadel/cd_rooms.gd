@@ -495,8 +495,9 @@ static func ceiling(z: Node3D, r: Dictionary, top: PackedVector2Array, y: float,
 			var Z := (b.size.y if along else b.size.x) * 0.5
 			var kind: String = c.get("kind", "persian")
 			k.push(Transform3D(Basis.IDENTITY if along else Basis(Vector3.UP, PI * 0.5), Vector3(m.x, 0, m.y)))
-			k.barrel(str(c["key"]), kind, a, y, -Z, Z)
-			var l := Cd._vault_line(kind, a, y, 8)
+			var press: float = c.get("press", 1.0)
+			k.barrel(str(c["key"]), kind, a, y, -Z, Z, {"press": press})
+			var l := Cd._vault_line(kind, a, y, 8, press)
 			var n := maxi(1, roundi(Z * 2.0 / float(c.get("gap", 2.4))))
 			for j in (n + 1 if c.get("ribs", true) else 0):
 				var zz := clampf(-Z + 2.0 * Z * j / n, -Z + 0.12, Z - 0.12)
@@ -511,7 +512,7 @@ static func ceiling(z: Node3D, r: Dictionary, top: PackedVector2Array, y: float,
 				k.plate(str(c.get("end", c["key"])), l, 0.0)
 				k.pop()
 			k.pop()
-			shade_top(z, r["poly"], y + Cd.rise_of(kind, a * 2.0) + 0.5)
+			shade_top(z, r["poly"], y + Cd.rise_of(kind, a * 2.0) * press + 0.5)
 			return
 		"dome":
 			dome_over(z, top, y, c)

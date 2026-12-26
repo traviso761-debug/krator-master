@@ -80,7 +80,7 @@ const KINDS := {
 		"hat": ["velvet 45384a", "velvet 5a3a2c"], "band": ["ribbed 8a7a58"], "veil": ["muslin a89a84", "muslin 7a6a68"]}},
 	"musician": {"b": "", "wear": "gown", "wearm": "robe", "hat": ["", "cap"], "old": 0.1, "beard": 0.2, "dye": {"robe": ["damask 2f3a55", "damask 5a4a50", "damask 6a5a3c", "damask 3e4a42"], "trim": ["ribbed b3a68c"], "sash": ["silk b3a68c"], "hat": ["velvet 2a2a34"], "band": ["ribbed b3a68c"]}},
 	"prince": {"b": "m", "wear": "chuba", "hat": "cap", "beard": 0.0, "face": ["bronze", "scout"], "size": [0.93, 0.87, 0.80], "dye": {"robe": ["damask 432a3c", "damask 2a3a44", "damask 5a3a26"], "trim": ["brocade 7a5a28"], "sash": ["silk 9a7638"], "hat": ["velvet 2a1c26"], "band": ["brocade 9a7638"]}},
-	"litterman": {"b": "m", "wear": "chuba", "hat": "cap", "beard": 0.0, "size": 1.04, "dye": {"robe": ["wool 1f1d20"], "trim": ["ribbed cfc3ab"], "sash": ["wool 74301f"], "hat": ["felt 1f1d20"], "band": ["ribbed cfc3ab"], "trousers": ["wool 1f1d20"]}},
+	"litterman": {"b": "m", "wear": "chuba", "hat": "cap", "beard": 0.0, "size": 1.04, "dye": {"robe": ["wool 232024"], "trim": ["ribbed 4a3522"], "sash": ["wool 6a2c1d"], "hat": ["felt 232024"], "band": ["ribbed 4a3522"], "trousers": ["wool 2a2624"]}},
 	"bather": {"b": "", "wear": "bath", "hat": "", "beard": 0.4, "old": 0.3, "dye": {"robe": ["linen b9ad94", "linen a3957c", "linen 8d9288"], "trim": ["ribbed 74301f", "ribbed 3a4a5a", "ribbed 8a6a34"], "mantle": ["linen b9ad94"], "boots": ["wood 5a4028"]}},
 	"child": {"b": "", "wear": "chuba", "hat": ["cap", ""], "beard": 0.0, "size": [0.66, 0.72, 0.60, 0.78], "dye": {"robe": EARTHS, "trim": ["ribbed 6a5034"], "sash": ["wool 74301f"], "hat": ["felt 5a5046"], "band": ["ribbed 5a3a22"]}},
 }

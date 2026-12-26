@@ -878,6 +878,8 @@ func stand(zone: String, lp: Vector3, lyaw := 0.0) -> void:
 
 # ------------------------------------------------------------------ what a hand can do (as in sanctum.gd, where the reasons are)
 func has(flag: String) -> bool:
+	if flag == "hoist:down":      # (what nobody has to do for it to be so)
+		return hoist().x < 0.5
 	return bool(flags.get(flag, false))
 
 
