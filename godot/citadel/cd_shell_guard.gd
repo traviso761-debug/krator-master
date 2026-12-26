@@ -395,6 +395,44 @@ static func _lane(z: Node3D, k: Cd) -> void:
 	z.thing({"id": "guard.lane", "p": AT + c + Vector3(0, 0, -0.02), "kind": "look", "reach": 2.6})
 
 
+## the captain's marrow: on straw, on a board, and a cloth over it on four canes, since it does not like the noon
+static func _marrow(k: Cd, c: Vector3) -> void:
+	k.push(Transform3D(Basis(Vector3.UP, 0.22), c))
+	k.bx("plank", -0.92, -0.05, -0.34, 0.92, 0.0, 0.34, 0.006)
+	var hay: Array = []
+	for i in 6:
+		var row := PackedVector3Array()
+		for q in 25:
+			var a := TAU * q / 24.0
+			var r := 1.0 - i / 5.0
+			row.append(Vector3(cos(a) * 0.80 * r, 0.075 * (1.0 - r * r) + 0.010 * sin(q * 2.7 + i), sin(a) * 0.29 * r))
+		hay.append(row)
+	k.sheet("straw", hay, true, -1.0)
+	const LONG := 0.72
+	for m in 20:      # dark and light by turns, as they are striped
+		var rows: Array = []
+		for i in 25:
+			var t := i / 24.0
+			var fat := 0.205 * pow(maxf(0.0, sin(PI * clampf(0.02 + 0.96 * t, 0.0, 1.0))), 0.42) * (0.86 + 0.20 * t)
+			var row := PackedVector3Array()
+			for q in 4:
+				var a := TAU * (m + q / 3.0) / 20.0
+				var rr := fat * (1.0 + 0.030 * cos(a * 10.0) + 0.008 * sin(t * 9.0 + m))
+				row.append(Vector3(lerpf(-LONG, LONG, t), 0.215 + sin(a) * rr * 0.94 + 0.05 * sin(PI * t), cos(a) * rr))
+			rows.append(row)
+		k.sheet("food.squashg" if m % 2 == 0 else "food.melon", rows, false, 1.0, true)
+	k.tube("bark.c", PackedVector3Array([Vector3(-LONG + 0.02, 0.22, 0.0), Vector3(-LONG - 0.09, 0.26, 0.03), Vector3(-LONG - 0.16, 0.20, 0.10), Vector3(-LONG - 0.22, 0.02, 0.18)]), [0.034, 0.022, 0.018, 0.014], 8)
+	for x: float in [-1.0, 1.0]:
+		for w: float in [-1.0, 1.0]:
+			k.tube("reedm", PackedVector3Array([Vector3(x * 0.98, -0.25, w * 0.52), Vector3(x * 0.96, 1.02, w * 0.50)]), 0.012, 6, true)
+	Parts.cloth(k, "linen", 2.0, 1.1, 16, 9, func(u: float, v: float) -> Vector3:
+		var x := (u - 0.5) * 2.0
+		var w := (v - 0.5) * 1.08
+		return Vector3(x, 1.00 - 0.085 * sin(PI * u) * sin(PI * v) + 0.012 * sin(u * 17.0) * absf(v - 0.5), w), true, true)
+	k.sol_box(-0.95, -0.05, -0.36, 0.95, 0.45, 0.36)
+	k.pop()
+
+
 # ------------------------------------------------------------------ behind the stable: what grows there. (Melons were tried first. There have been eleven, in all.)
 static func _beds(z: Node3D, k: Cd) -> void:
 	k.push(Transform3D(Basis.IDENTITY, AT))
@@ -439,15 +477,19 @@ static func _beds(z: Node3D, k: Cd) -> void:
 				row.append(Vector3(x - 1.45 + 2.9 * u, float(y0.call(x, w)) + 0.02 + 0.26 * pow(sin(PI * clampf(u, 0.02, 0.98)), 0.5) * pow(sin(PI * clampf(i / 8.0, 0.02, 0.98)), 0.3), w))
 			rows.append(row)
 		k.sheet("hay" if j % 3 else "dung", rows, false, -1.0)
-		for i in 26:
-			var t := fposmod(i * 0.618 + j * 0.37, 1.0)
-			var w := Z0 + 1.2 + 10.0 * t
-			var e := 0.95 * sin(i * 2.4 + j * 1.3)
-			var p := Vector3(x + e, float(y0.call(x, w)) + 0.16, w)
-			if w > Z0 + 8.6:      # (out here the sun comes for an hour in summer)
-				g.put(["greens", "beans", "greens", "beans", "greens"][j % 5], AT + p, INF, 0.9)
-			else:      # and in the shade, on straw and what the stalls give: some of them are as tall as whoever picks them
-				g.put("mooncap", AT + p, INF, [0.16, 0.24, 0.30, 0.22, 0.42, 0.18, 0.55, 0.26, 0.20, 0.85 if (i + j) % 3 == 0 else 0.30][i % 10])
+		# twice as large as anywhere else, each of it: cabbages one could sit in, beans over one's head; herbs where one can get at them from the path
+		var what: Array = [["cabb.vi", 1.75, 0.95], ["beans", 1.15, 0.55], ["melon", 1.5, 0.80], ["greens", 1.5, 0.62], ["cabb.bl", 1.75, 0.95], ["salvia", 1.0, 0.42], ["melon", 1.6, 0.85], ["cabb.vi", 1.7, 0.95], ["saffron", 1.0, 0.36], ["greens", 1.6, 0.66]][j]
+		var gap: float = what[2]
+		var across := maxi(2, roundi(2.3 / gap))
+		for i in int(9.6 / gap):
+			for q in across:
+				var w := Z0 + 1.1 + gap * (i + 0.5 * (q % 2)) + 0.06 * sin(i * 3.1 + q)
+				var e := (q + 0.5) / across * 2.4 - 1.2 + 0.05 * sin(i * 2.3 + q * 1.9)
+				if j == 6 and absf(e) < 1.15 and w < Z0 + 3.3 or sin(i * 12.9 + q * 78.2 + j * 3.7) > 0.93:      # (the marrow's place; and here and there one has been picked)
+					continue
+				g.put(what[0], AT + Vector3(x + e, float(y0.call(x, w)) + 0.17, w), INF, float(what[1]) * (0.86 + 0.24 * absf(sin(i * 1.7 + q * 2.9))))
+		if j == 6:
+			_marrow(k, Vector3(x, float(y0.call(x, Z0 + 2.1)) + 0.27, Z0 + 2.1))
 		k.bx("beam.k", x - 0.20, float(lev[lev.size() - 1]) - 0.10, Z0 + 0.13, x + 0.20, float(lev[lev.size() - 1]) + 0.24, Z0 + 0.17, 0.004)      # its sluice
 	k.pop()
 	z.thing({"id": "guard.beds", "p": AT + Vector3(3.2, 0.6, 24.0), "kind": "take", "reach": 6.0})

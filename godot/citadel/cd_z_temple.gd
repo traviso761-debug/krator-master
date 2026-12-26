@@ -462,7 +462,7 @@ static func _kora(z: Node3D, k: Cd) -> void:
 	for q: Array in [[-3.0, 0], [-3.45, 1], [3.0, 2], [3.4, 3], [3.8, 1]]:
 		k.put(Homes._shoes(k, q[1]), Transform3D(Basis(Vector3.UP, 0.2 * sin(float(q[0]) * 3.0)), Vector3(q[0], 0.0, -OUTER + 0.26)))
 	z.thing({"id": "temple.floor", "p": Vector3(-7.9, 0.2, -7.9), "kind": "read", "reach": 3.0})
-	z.thing({"id": "temple.eyes", "p": Vector3(-3.4, 0.4, -11.2), "kind": "look", "reach": 2.4})
+	z.thing({"id": "temple.eyes", "p": Vector3(-6.9, 2.9, 3.1), "kind": "look", "reach": 3.2})
 	for j in 4:
 		var a := j * PI * 0.5
 		z.probe(Vector3(cos(a) * 11.2, 2.4, sin(a) * 11.2), Vector3(3.6 if j % 2 == 0 else 26.0, 5.0, 26.0 if j % 2 == 0 else 3.6), {"box": true, "interior": true, "off": Vector3(0, -0.6, 0)})
@@ -668,6 +668,9 @@ static func _shaft(z: Node3D, k: Cd) -> void:
 	for zz: float in [11.2]:
 		for s: float in [-1.0, 1.0]:
 			k.tube("iron", PackedVector3Array([Vector3(s * 0.23, SHAFT, zz), Vector3(s * 0.30, SHAFT + 0.34, zz), Vector3(s * 0.30, HIGH - 0.16, zz)]), 0.030, 8)
+	k.tube("iron", PackedVector3Array([Vector3(-0.30, SHAFT + 0.34, 11.2), Vector3(0.30, SHAFT + 0.34, 11.2)]), 0.016, 7)      # (its cross-bar: it is warm there)
+	for s: float in [0.10, 0.215]:
+		k.put(Craft.sock(k, "kn.#7a4a32", 0.25), Transform3D(Basis(Vector3.UP, PI + 0.10 * sin(s * 40.0)), Vector3(s, SHAFT + 0.345, 11.182)))
 	k.sol_box(-0.8, 0.0, 3.4, 0.8, 1.2, 4.2)
 	z.thing({"id": "temple.shaft", "p": Vector3(0, 2.2, 11.2), "kind": "look", "reach": 2.6})
 
@@ -1220,6 +1223,18 @@ static func _cell(z: Node3D, k: Cd, j: int) -> void:
 		1:      # a drum, and marks on the wall where he has been asked to stop
 			z.prop("xanadu_common_hour_drum", at.call(1.2, 0.0, 3.5), face + 0.3, 1.0, PALE)
 			z.prop("xanadu_common_stool", at.call(2.4, 0.0, 3.3), 0.4, 1.0, PALE)
+			var coal := RandomNumberGenerator.new()
+			coal.seed = 44
+			for row in 4:
+				for f in 7:
+					if row == 3 and f > 3:
+						break
+					for s in (4 if row < 3 or f < 3 else 2):      # (in fours. The last four has two, so far)
+						var w := 2.72 + 0.215 * f + 0.034 * s + coal.randf_range(-0.004, 0.004)
+						var y := 1.92 - 0.17 * row + coal.randf_range(-0.008, 0.008)
+						var h := coal.randf_range(0.075, 0.105)
+						var lean := coal.randf_range(-0.012, 0.020)
+						k.quad("pt.#1b1714", at.call(0.0035, y, w), at.call(0.0035, y, w + 0.0075), at.call(0.0035, y + h, w + 0.0075 + lean), at.call(0.0035, y + h, w + lean), Vector3(way, 0, 0))
 		2:      # clay figures the length of a thumb, stamped one a day
 			var fig := _figure(k)
 			var rng := RandomNumberGenerator.new()
@@ -1264,13 +1279,42 @@ static func _cell(z: Node3D, k: Cd, j: int) -> void:
 					row.append(Vector3(x, 0.565 + 0.10 * exp(-pow((x - 0.3) / 0.25, 2.0) - pow((y + 0.1) / 0.25, 2.0)) + 0.06 * exp(-pow((x + 0.4) / 0.2, 2.0) - pow(y / 0.3, 2.0)), y))
 				hill.append(row)
 			k.sheet("velm", hill, false, -1.0)
+			# a lake; a tree of moss on the hill; a path from the lake up to a wall, no longer than a hand, with a gate in it
+			k.lathe_at("river", v2(-0.36, 0.33), PackedVector2Array([v2(0.150, 0.566), v2(0.146, 0.577), v2(0.128, 0.579), v2(0.122, 0.570)]), 26)
+			k.flat("wa.still", Cd.ring(26, 0.127, v2(-0.36, 0.33)), 0.5735, true)
+			k.tube("bark.c", PackedVector3Array([Vector3(0.30, 0.655, -0.06), Vector3(0.315, 0.700, -0.055), Vector3(0.300, 0.752, -0.070), Vector3(0.325, 0.800, -0.065)]), [0.011, 0.008, 0.006, 0.004], 7)
+			for q: Array in [[0.33, 0.812, -0.065, 0.048], [0.272, 0.770, -0.080, 0.036], [0.362, 0.768, -0.040, 0.033], [0.305, 0.788, -0.020, 0.030]]:
+				k.ball("moss", Vector3(q[0], q[1], q[2]), q[3], 12, 0.62)
+			var trail := PackedVector3Array()
+			var wide := PackedVector3Array()
+			for i in 13:
+				var t := i / 12.0
+				var x := lerpf(-0.18, 0.56, t) + 0.05 * sin(t * 6.0)
+				var w := lerpf(0.36, 0.22, t) + 0.07 * sin(t * 4.4)
+				trail.append(Vector3(x, 0.568 + 0.004, w - 0.016))
+				wide.append(Vector3(x, 0.568 + 0.004, w + 0.016))
+			k.rule("sand", trail, wide, 1.0)
+			for q: Array in [[0.02, 0.198], [0.262, 0.46]]:      # (on either hand of the gate)
+				k.bx("pt.wh", 0.590, 0.560, q[0], 0.606, 0.622, q[1], 0.001, "b")
+				k.bx("cu.bk", 0.586, 0.622, q[0], 0.610, 0.628, q[1], 0.001)
+			for w: float in [0.198, 0.262]:
+				k.bx("wal", 0.588, 0.560, w - 0.004, 0.608, 0.652, w + 0.004, 0.0, "b")
+			k.bx("wal", 0.586, 0.650, 0.186, 0.610, 0.658, 0.274, 0.001)
+			k.push(Transform3D(Basis(Vector3.UP, 0.75), Vector3(0.598, 0.563, 0.203)))      # it stands open
+			k.bx("wd.#7d2a1e", -0.0025, 0.0, 0.0, 0.0025, 0.080, 0.052, 0.0)
+			k.pop()
 			for q: Array in [[0.05, 0.57, 0.2, 0.16, 0], [-0.1, 0.57, 0.3, 0.10, 2], [0.45, 0.60, -0.25, 0.13, 1]]:
 				k.put(Garden.boulder(k, q[4]), Transform3D(Basis(Vector3.UP, 1.0).scaled(Vector3.ONE * float(q[3])), Vector3(q[0], q[1], q[2])))
 			k.pop()
 			k.put(Parts.ewer(k, 0.24, "bron"), Transform3D(Basis.IDENTITY, at.call(2.1, 0.0, 3.5)))
 		6:      # boots with nails in them, a rope, a picture of the mountain he fell off
-			for q in 3:
-				k.put(Homes._shoes(k, q), Transform3D(Basis(Vector3.UP, face + 0.2 * q), at.call(0.35, 0.0, 2.95 + 0.36 * q)))
+			k.put(Sets.boots(k, "le.#3a2a1c"), Transform3D(Basis(Vector3.UP, face + 0.15), at.call(0.38, 0.0, 3.02)))
+			var other := Transform3D(Basis(Vector3.UP, face - 0.5) * Basis(Vector3.RIGHT, -PI * 0.5), at.call(0.52, 0.10, 3.62))      # (the older pair lie on their backs, and show what is under them)
+			k.put(Sets.boots(k, "le.#54402a"), other)
+			for s: float in [-1.0, 1.0]:
+				for i in 11:
+					var a := TAU * i / 11.0
+					k.ball("fe", other * Vector3(s * 0.075 + cos(a) * 0.036, -0.002, -0.002 + sin(a) * 0.125), 0.0052, 6)
 			var coil := PackedVector3Array()
 			for q in 97:
 				var a := TAU * q / 16.0

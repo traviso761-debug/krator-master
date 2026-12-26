@@ -234,11 +234,24 @@ static func _peopled(z: Node3D, k: Cd) -> void:
 			if absf(o.x - river(o.y)) > 0.062:
 				_stand_on(k, "tinyhouse_%d" % ((i + j) % 3), o.x, o.y, a * 1.7, 1.05)
 		_stand_on(k, "tinypin", c.x + side * 0.03, c.y, 0.0)
+	# the steps down to the harbour, cut in bone, and at the bottom a pin
+	var hz := HERE + 0.27
+	var hx := river(hz)
+	var quay := land(hx + 0.10, hz).x + 0.008
+	var brink := land(hx + 0.030, hz).x + 0.006
+	var h0 := at(hx + 0.085, quay, hz)
+	k.bx(BONE2, h0.x - 0.050, brink - 0.03, h0.z - 0.046, h0.x, quay, h0.z + 0.046, 0.0008, "b")
+	for i in 7:
+		var x := h0.x + 0.0076 * i
+		k.bx(BONE, x, brink - 0.03, h0.z - 0.026, x + 0.0076, lerpf(quay, brink, (i + 1) / 7.0), h0.z + 0.026, 0.0, "b")
+	var foot := Vector3(h0.x + 0.0076 * 6.5, brink, h0.z + 0.004)
+	k.tube("steel", PackedVector3Array([foot - Vector3(0, 0.01, 0), foot + Vector3(0.002, 0.034, 0.001)]), 0.0006, 5)
+	k.ball("pt.#7d1f2c", foot + Vector3(0.002, 0.035, 0.001), 0.0021, 9)
 	for i in 150:      # the city round the wall
 		var a := i * 2.399
 		var d := 0.335 + 0.0205 * sqrt(float(i)) * 1.15
 		var o := here + v2(cos(a) * d, sin(a) * d * 1.15)
-		if absf(o.x - river(o.y)) > 0.070 and absf(o.x) < 1.14:
+		if absf(o.x - river(o.y)) > 0.070 and absf(o.x) < 1.14 and o.distance_to(v2(hx + 0.10, hz)) > 0.075:
 			_stand_on(k, "tinyhouse_%d" % (i % 3), o.x, o.y, a + 0.3 * sin(i * 3.1), 0.9)
 	for q: Array in [[0.62, 25.95, 0.5], [-0.35, 26.35, 2.2], [0.05, 26.85, 1.1], [-0.75, 25.95, 0.2], [0.72, 27.1, 2.8]]:
 		k.put("tinyboat", Transform3D(Basis(Vector3.UP, q[2]), at(q[0], SEA, q[1])))
@@ -430,9 +443,13 @@ static func _floor(z: Node3D, k: Cd) -> void:
 		k.flat("bron", Cd.rect2(X - 1.32 - long, w - t, X - 1.32, w + t), 0.004, true)
 		k.flat("bron", Cd.rect2(X + 1.32, w - t, X + 1.32 + long, w + t), 0.004, true)
 	for i in REIGNS:
-		var w := HEAD + 0.10 + 0.088 * i + 0.012 * sin(i * 2.7)
+		var w := HEAD + 0.10 + 0.092 * i + 0.010 * sin(i * 2.7) - (0.066 if i == REIGNS - 1 else 0.0)      # (the last of them stands close by the one before)
 		k.lathe_at("bron", v2(X - 1.0, w), PackedVector2Array([v2(0.016, 0.0), v2(0.014, 0.005), v2(0.0, 0.008)]), 10)
-	z.thing({"id": "maps.nails", "p": Vector3(X - 1.0, 0.1, HEAD + 0.7), "kind": "read", "reach": 2.6})
+	k.push(Transform3D(Basis(Vector3.UP, 0.10), Vector3(X - 0.905, 0.0, HEAD + 1.515)))      # and a slip, held by a nail of its own
+	k.bx("page.a", -0.055, 0.002, -0.034, 0.055, 0.0032, 0.034, 0.0, "b")
+	k.lathe_at("bron", v2(-0.047, 0.0), PackedVector2Array([v2(0.0050, 0.003), v2(0.0042, 0.0055), v2(0.0, 0.0065)]), 8)
+	k.pop()
+	z.thing({"id": "maps.nails", "p": Vector3(X - 1.0, 0.1, HEAD + 1.2), "kind": "read", "reach": 2.6})
 
 
 ## and the door it will want one day: iron over oak, as wide as the table and no higher

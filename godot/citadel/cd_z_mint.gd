@@ -391,6 +391,13 @@ static func _seat(z: Node3D, k: Cd) -> void:
 	k.pop()
 	k.lathe_at("bron", v2(0.86, 0.14), PackedVector2Array([v2(0.050, 0.600), v2(0.046, 0.612), v2(0.038, 0.640), v2(0.030, 0.668), v2(0.010, 0.682), v2(0.012, 0.700), v2(0.0, 0.706)]), 16)
 	k.pop()
+	# and the stone for a twelfth, by the street's door, on two laths; it has never been trodden on
+	k.push(Transform3D(Basis(Vector3.UP, 0.05), Vector3(-8.42, 0.0, 17.62)))
+	for x: float in [-0.36, 0.36]:
+		k.bx("oak", x - 0.03, 0.0, -0.20, x + 0.03, 0.035, 0.20, 0.003, "b")
+	k.bx("cal", -0.56, 0.035, -0.17, 0.56, 0.235, 0.17, 0.012)
+	k.sol_box(-0.58, 0.0, -0.19, 0.58, 0.24, 0.19)
+	k.pop()
 	z.thing({"id": "mint.seat", "p": Vector3(X, 2.8, -3.2), "kind": "sit", "reach": 2.4})
 	z.thing({"id": "mint.steps", "p": Vector3(X, 0.9, 0.2), "kind": "look", "reach": 4.0})
 
@@ -492,6 +499,10 @@ static func _pay(z: Node3D, k: Cd, r: Dictionary) -> void:
 		k.bx(SLATE, -3.06, 1.00, -0.46, 3.06, 1.07, 0.50, 0.014)
 		k.panel("hoard.f", Vector3(-2.80, 0.20, 0.366), Vector3(2.80, 0.20, 0.366), Vector3(2.80, 0.94, 0.366), Vector3(-2.80, 0.94, 0.366), Vector3.BACK, v2(5.6, 0.74))
 		k.mould("fe", Cd.moved(Cd.outline("flat", 5.6, 0.74), v2(0, 0.20)), Cd.prof_flat(0.0, 0.035, 0.385, 0.004), true)
+		if s < 0.0:      # and one by itself, on the edge of the slab at the left: that one is of gold
+			k.lathe_z("goldn", Vector3(-2.66, 1.036, 0.4985), 0.0165, 0.0030, 26)
+			k.lathe_z("goldn", Vector3(-2.66, 1.036, 0.5010), 0.0125, 0.0012, 22)
+			k.lathe_z("fe", Vector3(-2.66, 1.0365, 0.5018), 0.0030, 0.0022, 8)
 		# bars between one hand and the other, and room for the hand
 		for i in 46:
 			var x := -2.925 + 0.13 * i

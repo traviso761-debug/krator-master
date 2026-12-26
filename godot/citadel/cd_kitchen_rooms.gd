@@ -62,7 +62,7 @@ static func _sweet(z: Node3D) -> void:
 	for q: Array in [[0.0, 0.0, 1.0], [-0.9, 0.0, 0.7], [0.9, 0.0, 0.7]]:      # (what it gives to the room)
 		z.omni(Vector3(MID.x + float(q[0]), BOARD + 0.85, MID.y), Color(1.0, 0.80, 0.56), 0.85 * float(q[2]), 9.0, {"nogi": q[0] != 0.0, "spec": 0.15, "fog": 0.5, "size": 0.4, "shadow": q[0] == 0.0})
 	z.thing({"id": "kitchen.sugar", "p": Vector3(MID.x, 1.2, MID.y), "kind": "look", "reach": 4.0})
-	z.thing({"id": "kitchen.sugar.room", "p": Vector3(MID.x + 0.62, 1.15, MID.y - 0.55), "kind": "look", "reach": 2.2})
+	z.thing({"id": "kitchen.sugar.room", "p": Vector3(MID.x + 0.62, 1.15, MID.y + 0.44), "kind": "look", "reach": 2.2})
 	# the cones: a hundred, on three steps along two walls
 	var cone := k.piece("sugarcone", 40.0)
 	cone.lathe("loaf", PackedVector2Array([v2(0.0865, 0.180), v2(0.069, 0.285), v2(0.050, 0.375), v2(0.036, 0.412), v2(0.018, 0.428), v2(0.0, 0.432)]), 16)
@@ -180,11 +180,11 @@ static func _pulled(z: Node3D, k: Cd) -> void:
 	k.tube("iron", Cd.bend(PackedVector3Array([Vector3(0, 2.06, 0.02), Vector3(0, 2.06, 0.20), Vector3(0, 2.14, 0.22)]), 0.04, 4), 0.012, 7)
 	var rng := RandomNumberGenerator.new()
 	rng.seed = 200
-	for j in 90:
+	for j in 200:
 		var a := rng.randf_range(-1.0, 1.0)
 		var d := rng.randf_range(-1.0, 1.0)
 		var L := rng.randf_range(0.62, 0.78)
-		k.tube("li.d0", PackedVector3Array([Vector3(a * 0.02, 2.075, 0.12 + d * 0.03), Vector3(a * 0.050, 1.90, 0.12 + d * 0.05), Vector3(a * 0.060, 2.05 - L * 0.7, 0.12 + d * 0.05), Vector3(a * 0.035, 2.05 - L, 0.12 + d * 0.03)]), 0.0022, 4)
+		k.tube("gz.#e6dcc4", PackedVector3Array([Vector3(a * 0.02, 2.075, 0.12 + d * 0.03), Vector3(a * 0.050, 1.90, 0.12 + d * 0.05), Vector3(a * 0.060, 2.05 - L * 0.7, 0.12 + d * 0.05), Vector3(a * 0.035, 2.05 - L, 0.12 + d * 0.03)]), 0.0022, 4)
 	k.pop()
 	z.thing({"id": "kitchen.pulled", "p": Vector3(-14.6, 1.6, 18.7), "kind": "look"})
 	z.thing({"id": "kitchen.violets", "p": Vector3(-6.4, 0.98, 7.0), "kind": "take"})
@@ -316,6 +316,26 @@ static func _sinks(z: Node3D, k: Cd) -> void:
 		k.sol_box(0.0, 0.0, 0.0, L, 2.3, 0.62)
 		k.pop()
 	z.thing({"id": "kitchen.sinks", "p": Vector3(-1.0, 1.0, 12.6), "kind": "use", "reach": 3.0})
+	# half way through it a small shelf, and what has been left on it, from up there and from down here
+	k.bx("wal.p", 19.92, 1.40, 9.10, 20.34, 1.424, 9.352, 0.004, "s")
+	for x: float in [20.00, 20.26]:
+		k.prism("wal.p", Cd.rect2(x - 0.010, 9.16, x + 0.010, 9.352), 1.31, 1.40, {})
+	k.lathe_at("gz.#2f7f86", v2(20.02, 9.21), PackedVector2Array([v2(0.0, 1.425), v2(0.030, 1.425), v2(0.052, 1.436), v2(0.050, 1.438), v2(0.028, 1.429), v2(0.0, 1.429)]), 16)
+	k.push(Transform3D(Basis(Vector3.UP, 0.4), Vector3(20.02, 1.429, 9.21)))
+	k.bx("food.white", -0.013, 0.0, -0.010, 0.013, 0.019, 0.010, 0.003)
+	k.pop()
+	k.push(Transform3D(Basis(Vector3.UP, -PI * 0.5 + 0.22) * Basis(Vector3.RIGHT, -0.20), Vector3(20.24, 1.426, 9.225)))      # (x across the sheet, y up it; it leans against the jamb and looks into the room)
+	k.quad("paper", Vector3(-0.085, 0.120, 0.0), Vector3(0.085, 0.120, 0.0), Vector3(0.085, 0.0, 0.0), Vector3(-0.085, 0.0, 0.0), Vector3(0, 0, 1))
+	k.quad("paper", Vector3(0.085, 0.120, -0.0008), Vector3(-0.085, 0.120, -0.0008), Vector3(-0.085, 0.0, -0.0008), Vector3(0.085, 0.0, -0.0008), Vector3(0, 0, -1))
+	for line: Array in [      # a duck on a pond, as somebody drew it who has seen one from below
+			[[-0.052, 0.052], [-0.040, 0.040], [-0.012, 0.034], [0.018, 0.036], [0.034, 0.048], [0.034, 0.062], [0.024, 0.072], [0.026, 0.084], [0.036, 0.091], [0.046, 0.086], [0.047, 0.079], [0.061, 0.076], [0.046, 0.073], [0.041, 0.068]],
+			[[0.024, 0.072], [0.004, 0.066], [-0.022, 0.066], [-0.044, 0.060], [-0.060, 0.068], [-0.052, 0.052]], [[-0.026, 0.056], [-0.006, 0.050], [0.012, 0.056]],
+			[[-0.074, 0.030], [-0.056, 0.027], [-0.036, 0.031], [-0.014, 0.027], [0.010, 0.030], [0.034, 0.026], [0.066, 0.031]], [[-0.050, 0.016], [-0.020, 0.013], [0.016, 0.017], [0.050, 0.013]], [[0.0375, 0.0835], [0.0385, 0.0825]]]:
+		var pts := PackedVector3Array()
+		for q: Array in line:
+			pts.append(Vector3(q[0], q[1], 0.0008))
+		k.tube("ink.k", pts, 0.0011, 4)
+	k.pop()
 	z.thing({"id": "kitchen.hatch", "p": Vector3(19.0, 1.4, 8.6), "kind": "look", "reach": 3.0})
 	z.thing({"id": "kitchen.racks", "p": Vector3(3.8, 1.6, 18.7), "kind": "look", "reach": 3.0})
 
@@ -497,6 +517,11 @@ static func _store(z: Node3D, k: Cd) -> void:
 	var ham := k.piece("larderham", 50.0)
 	ham.tube("rope", PackedVector3Array([Vector3(0, 0, 0), Vector3(0, -0.16, 0)]), 0.006, 5)
 	ham.lathe("lq.#2a140d", PackedVector2Array([v2(0.0, -0.80), v2(0.075, -0.79), v2(0.125, -0.70), v2(0.135, -0.58), v2(0.100, -0.42), v2(0.052, -0.28), v2(0.034, -0.20), v2(0.030, -0.15), v2(0.0, -0.145)]), 14)
+	for s: float in [-1.0, 1.0]:      # and a slip on a thread, written on: whose wedding
+		ham.tube("wo.#d8ccb0", PackedVector3Array([Vector3(0, -0.165, 0.030 * s), Vector3(0.004, -0.235, 0.060 * s), Vector3(0, -0.325, 0.092 * s)]), 0.0014, 4)
+		ham.bx("paper", -0.030, -0.425, 0.1115 * s - 0.0006, 0.030, -0.322, 0.1115 * s + 0.0006, 0.0)
+		for j in 4:
+			ham.bx("ink.k", -0.022, -0.346 - 0.019 * j, 0.1115 * s + 0.0005 * s - 0.0004, 0.022 - 0.012 * ((j * 3) % 4), -0.343 - 0.019 * j, 0.1115 * s + 0.0005 * s + 0.0004, 0.0)
 	for i in 4:
 		for j in 11:
 			if (i * 11 + j) % 17 == 9:
@@ -519,6 +544,10 @@ static func _store(z: Node3D, k: Cd) -> void:
 		var w := -0.34 + 0.66 * int(j / 4)
 		k.bx("ice", x - 0.29, 0.53, w - 0.28, x + 0.29, 0.86 - 0.05 * (j % 3), w + 0.28, 0.02, "b")
 	k.sol_box(-1.5, 0, -0.8, 1.5, 0.95, 0.8)
+	# in it, on a cloth, the fish that was bought for a gentleman
+	Parts.cloth(k, "ln.#d9d0bb", 1.0, 0.42, 20, 9, func(u: float, v: float) -> Vector3:
+		return Vector3((u - 0.5) * 1.0 - 0.10, 0.868 + 0.007 * sin(u * 15.0 + v * 4.0) * sin(v * 6.0) - 0.05 * smoothstep(0.42, 0.5, absf(u - 0.5)), (v - 0.5) * 0.40 + 0.02), true, true)
+	k.put("trout", Transform3D(Basis(Vector3.UP, PI * 0.5 + 0.08) * Basis(Vector3(0, 0, 1), PI * 0.5).scaled(Vector3.ONE * 2.9), Vector3(-0.12, 0.922, 0.02)))
 	k.pop()
 	Garden.steam(z, Vector3(-16.9, 0.92, 21.5), 1.3, {"n": 16, "size": 0.9, "up": -0.10, "a": 0.06, "life": 5.0})
 	# the south wall, west: cheeses, a shelf a month, and the oldest has a crust one could stand on

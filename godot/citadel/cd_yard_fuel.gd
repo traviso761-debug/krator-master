@@ -158,7 +158,23 @@ static func _soap(z: Node3D, k: Cd) -> void:
 		k.quad("ashe", Vector3(-0.60, 1.62, 0.55), Vector3(0.60, 1.62, 0.55), Vector3(0.60, 1.62, -0.55), Vector3(-0.60, 1.62, -0.55), Vector3.UP)
 		k.pop()
 		k.sol_box(c.x - 0.7, 0.0, c.z - 0.6, c.x + 0.7, 1.7, c.z + 0.6)
-		k.put(barrel(k, 0.30, 0.62), Transform3D(Basis.IDENTITY, c + Vector3(-1.02, 0, 0)))
+		if j == 2:      # the one that is being tried: its lid leans beside it, and in it, brown as a nut, floats Annā
+			k.push(Transform3D(Basis.IDENTITY, c + Vector3(-1.02, 0, 0)))
+			k.lathe("maho", PackedVector2Array([v2(0.252, 0.0), v2(0.288, 0.174), v2(0.30, 0.31), v2(0.288, 0.446), v2(0.252, 0.62), v2(0.234, 0.62), v2(0.262, 0.50), v2(0.266, 0.46)]), 26)
+			for y: float in [0.06, 0.26, 0.74, 0.94]:
+				var w := 0.30 * (1.0 - 0.16 * pow(absf(y - 0.5) * 2.0, 2.0))
+				k.lathe("iron", PackedVector2Array([v2(w - 0.004, 0.62 * y - 0.02), v2(w + 0.008, 0.62 * y - 0.017), v2(w + 0.008, 0.62 * y + 0.017), v2(w - 0.004, 0.62 * y + 0.02)]), 26)
+			k.flat("wa.tarn", Cd.ring(26, 0.268), 0.52)
+			k.push(Transform3D(Basis(Vector3(0.4, 0.0, 1.0).normalized(), 0.35), Vector3(-0.07, 0.523, 0.05)))
+			k.ball("food.nut", Vector3.ZERO, 0.0225, 14, 1.30)
+			k.pop()
+			k.push(Transform3D(Basis(Vector3.UP, 0.5) * Basis(Vector3.RIGHT, 1.24), Vector3(-0.10, 0.235, 0.43)))
+			k.prism("maho", Cd.ring(22, 0.228), -0.012, 0.012, {})
+			k.bx("maho", -0.17, 0.012, -0.022, 0.17, 0.034, 0.022, 0.004, "b")
+			k.pop()
+			k.pop()
+		else:
+			k.put(barrel(k, 0.30, 0.62), Transform3D(Basis.IDENTITY, c + Vector3(-1.02, 0, 0)))
 		k.tube("lath", PackedVector3Array([c + Vector3(-0.55, 0.74, 0), c + Vector3(-1.0, 0.64, 0)]), 0.03, 6)
 		k.sol_cyl(c + Vector3(-1.02, 0, 0), 0.32, 0.6)
 	for q: Array in [[21.4, -46.0], [22.2, -46.4], [21.6, -46.9]]:
@@ -311,7 +327,7 @@ static func _meadow(z: Node3D, k: Cd) -> void:
 		if int(q[3]) == 1:      # propped: it leans on two stones, its other side in the grass
 			fr = Transform3D(Basis(Vector3.UP, q[4]) * Basis(Vector3.RIGHT, -0.30), Vector3(q[0], y + 0.42, q[1]))
 			for s: float in [-1.0, 1.0]:
-				k.put(Garden.boulder(k, 1 + int(s > 0.0)), Transform3D(Basis(Vector3.UP, q[4]).scaled(Vector3(0.7, 0.95, 0.7)), Vector3(q[0], y - 0.1, q[1]) + Basis(Vector3.UP, q[4]) * Vector3(s * l * 0.20, 0.0, l * 0.44)))
+				k.put(Garden.boulder(k, 1 + int(s > 0.0)), Transform3D(Basis(Vector3.UP, float(q[4]) + s).scaled(Vector3(0.80, 0.63 * l, 0.80)), Vector3(q[0], y - 0.12, q[1]) + Basis(Vector3.UP, q[4]) * Vector3(s * l * 0.20, 0.0, l * 0.395)))
 		k.put(shell(k, l, q[3]), fr)
 		k.push(fr)
 		if int(q[3]) == 1:
@@ -335,9 +351,9 @@ static func _meadow(z: Node3D, k: Cd) -> void:
 		var a := i * 2.4
 		var p := h + Vector3(sin(a) * (0.6 + 0.24 * i), 0, 1.6 + cos(a) * (0.5 + 0.16 * i))
 		k.put(hen(k, i), Transform3D(Basis(Vector3.UP, a * 1.7).scaled(Vector3.ONE * 1.15), Vector3(p.x, rise(p.x, p.z), p.z)))
-	k.put(Parts.rug(k, "rp.cr", 1.4, 2.2, "rp.go"), Transform3D(Basis(Vector3.UP, 0.35), Vector3(0.9, rise(0.9, -56.2) + 0.03, -56.2)))
+	k.put(Parts.rug(k, "kl.awayo", 1.4, 2.2, "kl.brown"), Transform3D(Basis(Vector3.UP, 0.35), Vector3(0.9, rise(0.9, -56.2) + 0.03, -56.2)))
 	for i in 3:
-		k.put(Parts.cushion(k, ["da.cr", "da.tq", "da.go"][i], 0.6, 0.6, 0.16), Transform3D(Basis(Vector3.UP, 0.35 + 0.3 * i), Vector3(0.45 + 0.5 * i, rise(0.9, -56.6) + 0.05, -56.9 + 0.2 * i)))
+		k.put(Parts.cushion(k, ["ab.red", "rd.madder", "ab.blue"][i], 0.52, 0.52, 0.13), Transform3D(Basis(Vector3.UP, 0.35 + 0.3 * i), Vector3(0.45 + 0.5 * i, rise(0.9, -56.6) + 0.05, -56.9 + 0.2 * i)))
 	k.put(Garden.bench(k, 1.9, "cal"), Transform3D(Basis(Vector3.UP, PI * 0.5), Vector3(-28.0, rise(-28.0, -53.8), -53.8)))
 	var g: RefCounted = z.grow()
 	g.put("cherry", Vector3(-10.6, rise(-10.6, -53.0) - 0.05, -50.6), 0.6, 0.8)

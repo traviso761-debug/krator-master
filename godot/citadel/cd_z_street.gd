@@ -15,10 +15,10 @@ const Sets := preload("res://citadel/cd_sets.gd")
 
 const EVE := {"role": "eve", "by": 0.0, "nogi": true}
 const WARM := Color(1.0, 0.78, 0.50)
-const APRICOT := "pt.#c4774a"            # the orchard's walls: they are what makes the leaves so green
+const APRICOT := "pt.#bd7f5e"            # the orchard's walls: they are what makes the leaves so green
 const LANE := "pt.#bb8630"
 # the eight counters: [its lime, its awning]. No two who sit next to one another have asked each other
-const SHOP := [["pt.#c48a2e", "mu.#2a3f78"], ["pt.#a1483a", "mu.#c98a2a"], ["pt.#2f7a58", "mu.#8f2f22"], ["pt.#8f9a3c", "mu.#b0532a"], ["pt.#74589a", "mu.#d2bd86"], ["pt.#2c8290", "mu.#c4b088"],
+const SHOP := [["pt.#c48a2e", "mu.#2a3f78"], ["pt.#a1483a", "mu.#c98a2a"], ["pt.#2f7a58", "mu.#8f2f22"], ["pt.#8f9a3c", "mu.#b0532a"], ["pt.#6c5a86", "mu.#d2bd86"], ["pt.#2c8290", "mu.#c4b088"],
 	["pt.#3a4f95", "mu.#b5586a"], ["pt.wh", "mu.#24767c"]]
 const LAMP := "ln.cm"
 const POT := "cu.#7d4a30"
@@ -293,6 +293,17 @@ static func _goods(z: Node3D, k: Cd, j: int, D: float) -> void:
 				k.lathe("snow", PackedVector2Array([v2(0.13, 0.0), v2(0.11, 0.18), v2(0.05, 0.42), v2(0.0, 0.50)]), 14)
 				k.pop()
 			z.prop("xanadu_works_weigh_scale", on.call(1.36, 1.06, D - 0.22), PI, 0.36)
+			k.tube("iron", PackedVector3Array([Vector3(-0.50, 2.22, 0.03), Vector3(-0.50, 2.224, 0.075), Vector3(-0.50, 2.236, 0.082)]), 0.004, 6, true)
+			k.put(Craft.sock(k, "kn.#6a675f", 0.34), Transform3D(Basis(Vector3(0, 0, 1), 0.04), Vector3(-0.505, 2.225, 0.038)))      # it is a large one
+			var a := PackedVector2Array()      # a crack in the slab, filled in with what there was
+			var b := PackedVector2Array()
+			for i in 17:
+				var x := -0.98 + 0.05 * sin(i * 0.9) + 0.022 * sin(i * 2.3)
+				var w := 0.0022 + 0.0016 * absf(sin(i * 1.7))
+				a.append(v2(x - w, D - 0.55 + 0.83 * i / 16.0))
+				b.append(v2(x + w, D - 0.55 + 0.83 * i / 16.0))
+			for i in 16:
+				k.flat("snow", PackedVector2Array([a[i], b[i], b[i + 1], a[i + 1]]), 1.0606, true)
 
 
 # ------------------------------------------------------------------ the walls round the gardens
@@ -351,7 +362,7 @@ static func _walls(z: Node3D, k: Cd) -> void:
 # ------------------------------------------------------------------ the orchard
 ## how far out the head of a clipped tree is in the direction d: nobody's shears are true
 static func _clip(d: Vector3, j: int) -> float:
-	return 1.0 + 0.055 * sin(d.x * 3.1 + j * 1.7) + 0.05 * sin(d.z * 3.7 - j * 2.3) + 0.045 * sin(d.y * 4.3 + d.x * 2.0 + j)
+	return 1.0 + 0.10 * sin(d.x * 3.1 + j * 1.7) + 0.09 * sin(d.z * 3.7 - j * 2.3) + 0.07 * sin(d.y * 4.3 + d.x * 2.0 + j) + 0.035 * sin(d.x * 9.0 + d.z * 7.0 + j)
 
 
 ## an orange tree: its trunk limed against the sun, a head clipped every autumn and never quite round, the fruit half hidden in it
@@ -359,23 +370,32 @@ static func _orange(z: Node3D, k: Cd, p: Vector3, j: int) -> void:
 	var g: RefCounted = z.grow()
 	var rng: RandomNumberGenerator = g.rng
 	var nm := "orange_%d" % (j % 4)
-	var c := Vector3(0.05 * (j % 4 - 1.5), 2.72, 0.04 * (j % 3 - 1))
+	var c := Vector3(0.05 * (j % 4 - 1.5), 2.52, 0.04 * (j % 3 - 1))
+	var wide := Vector3(1.16, 0.84, 1.10)      # broader than it is high, and it comes down to one's shoulder
 	if not k.has_part(nm):
 		var q := k.piece(nm)
 		var r2 := RandomNumberGenerator.new()
 		r2.seed = 90 + j
-		q.tube("bark.c", PackedVector3Array([Vector3(0, -0.1, 0), Vector3(0.03, 0.6, 0.02), Vector3(-0.02, 1.2, 0.0), Vector3(c.x, 1.9, c.z)]), [0.115, 0.082, 0.074, 0.070], 10)
-		q.tube("pt.wh", PackedVector3Array([Vector3(0, 0.0, 0), Vector3(0.03, 0.6, 0.02), Vector3(-0.005, 1.02, 0.01)]), [0.112, 0.088, 0.083], 10)
+		q.tube("bark.c", PackedVector3Array([Vector3(0, -0.1, 0), Vector3(0.03, 0.6, 0.02), Vector3(-0.02, 1.2, 0.0), Vector3(c.x, 1.9, c.z)]), [0.135, 0.100, 0.090, 0.084], 10)
+		q.tube("pt.wh", PackedVector3Array([Vector3(0, 0.0, 0), Vector3(0.03, 0.6, 0.02), Vector3(-0.005, 1.02, 0.01)]), [0.132, 0.106, 0.099], 10)
 		for i in 6:
 			var a := TAU * i / 6.0 + 0.3 * j
-			q.tube("bark.c", PackedVector3Array([Vector3(c.x, 1.55, c.z), Vector3(cos(a) * 0.45, 2.15, sin(a) * 0.45), Vector3(cos(a) * 0.72, 2.6, sin(a) * 0.72)]), [0.045, 0.032, 0.02], 6)
-		q.ball("leafdark", c, 0.80, 12, 0.84)
-		for i in 17:      # (they hang in twos and threes)
+			q.tube("bark.c", PackedVector3Array([Vector3(c.x, 1.55, c.z), Vector3(cos(a) * 0.52, 1.98, sin(a) * 0.52), Vector3(cos(a) * 0.86, 2.42, sin(a) * 0.86)]), [0.052, 0.036, 0.02], 6)
+		var rows: Array = []      # (what is dark inside it: a lump of the same shape)
+		for v in 9:
+			var y := lerpf(-0.97, 0.97, v / 8.0)
+			var ring := PackedVector3Array()
+			for a in 17:
+				var d := Vector3(cos(TAU * a / 16.0) * sqrt(1.0 - y * y), y, sin(TAU * a / 16.0) * sqrt(1.0 - y * y))
+				ring.append(c + d * wide * 0.90 * _clip(d, j % 4))
+			rows.append(ring)
+		q.sheet("leafdark", rows, true, -1.0)
+		for i in 40:      # (they hang in twos and threes)
 			var y := r2.randf_range(-0.80, 0.55)
 			var a := r2.randf() * TAU
 			for n in r2.randi_range(1, 3):
 				var d := Vector3(cos(a) * sqrt(1.0 - y * y), y, sin(a) * sqrt(1.0 - y * y))
-				q.ball("pt.#a9561c" if r2.randf() < 0.7 else "pt.#8d6420", c + Vector3(d.x, d.y * 0.88, d.z) * _clip(d, j % 4) * r2.randf_range(0.94, 1.04), r2.randf_range(0.034, 0.043), 8)
+				q.ball("pt.#a9561c" if r2.randf() < 0.7 else "pt.#8d6420", c + d * wide * _clip(d, j % 4) * r2.randf_range(0.92, 1.03), r2.randf_range(0.036, 0.046), 8)
 				a += r2.randf_range(-0.10, 0.10)
 				y = clampf(y - r2.randf_range(0.03, 0.09), -0.9, 0.7)
 	k.put(nm, Transform3D(Basis(Vector3.UP, 1.7 * j), p))
@@ -384,14 +404,14 @@ static func _orange(z: Node3D, k: Cd, p: Vector3, j: int) -> void:
 		g.at["sprig"] = []
 	var L: Array = g.at["sprig"]
 	var fr := Transform3D(Basis(Vector3.UP, 1.7 * j), p)
-	const N := 330
+	const N := 640
 	for i in N:
 		var y := 1.0 - 2.0 * (i + 0.5) / N
 		var a := i * 2.39996 + j
 		var d := Vector3(cos(a) * sqrt(1.0 - y * y), y, sin(a) * sqrt(1.0 - y * y))
 		var up := (d + Vector3(rng.randf_range(-0.45, 0.45), rng.randf_range(-0.25, 0.5), rng.randf_range(-0.45, 0.45))).normalized()
 		var bs := Basis(Quaternion(Vector3.UP, up)) if up.y > -0.98 else Basis(Vector3.RIGHT, PI)
-		L.append(Transform3D(fr.basis * (bs * Basis(Vector3.UP, rng.randf() * TAU)).scaled(Vector3.ONE * rng.randf_range(0.55, 0.92)), fr * (c + Vector3(d.x, d.y * 0.88, d.z) * _clip(d, j % 4) * rng.randf_range(0.80, 0.98))))
+		L.append(Transform3D(fr.basis * (bs * Basis(Vector3.UP, rng.randf() * TAU)).scaled(Vector3.ONE * (rng.randf_range(0.55, 0.92) if i % 9 else rng.randf_range(1.0, 1.3))), fr * (c + d * wide * _clip(d, j % 4) * rng.randf_range(0.80, 1.0))))
 
 
 static func _orchard(z: Node3D, k: Cd) -> void:
@@ -417,12 +437,15 @@ static func _orchard(z: Node3D, k: Cd) -> void:
 	var rng: RandomNumberGenerator = g.rng
 	# under the trees what comes up by itself: clover, and through the clover in drifts all that was ever thrown away here
 	var meadow := func(x: float, w: float) -> Variant:
-		if rng.randf() < 0.44:
-			return ["clover", 1.5] if rng.randf() < 0.6 else ["turf", 1.2]
-		var u := sin(x * 0.46 + 1.9 * sin(w * 0.37)) + 0.8 * sin(w * 0.71 - x * 0.19) + rng.randf_range(-0.35, 0.35)
-		return ["cup.mg", 1.0] if u > 0.75 else ["cup.or", 1.0] if u > 0.15 else ["cup.vi", 1.0] if u > -0.55 else ["poppy", 0.8] if u > -1.05 else ["cup.wh", 1.0]
-	Garden.field(z, Rect2(1.8, -6.9, 34.0, 10.5), 0.62, meadow, y)
-	Garden.field(z, Rect2(12.4, 6.4, 23.6, 10.6), 0.62, meadow, y)
+		var t := rng.randf()
+		if t < 0.30:
+			return ["clover", 1.1] if t < 0.16 else ["bent", 0.75]
+		var u := sin(x * 0.46 + 1.9 * sin(w * 0.37)) + 0.8 * sin(w * 0.71 - x * 0.19) + rng.randf_range(-0.40, 0.40)
+		if t > 0.90:
+			return ["daisy", 0.7]
+		return ["salvia", 0.62] if u > 0.75 else ["poppy", 0.72] if u > 0.15 else ["flaxb", 0.72] if u > -0.55 else ["saffron", 0.8] if u > -1.05 else ["lupin", 0.60]
+	Garden.field(z, Rect2(1.8, -6.9, 34.0, 10.5), 0.40, meadow, y)
+	Garden.field(z, Rect2(12.4, 6.4, 23.6, 10.6), 0.40, meadow, y)
 	# flowers for the vases, in rows a pace wide: what is white by the wall, what is dark by the way
 	var rows := ["eve", "eve", "iris", "aster", "lupin", "salvia", "lupin", "flag", "blood", "penst", "blood", "stipa.go"]
 	for i in rows.size():
@@ -452,7 +475,9 @@ static func _orchard(z: Node3D, k: Cd) -> void:
 	# seats under the trees, and a ladder with nobody on it
 	for q: Array in [[9.4, 3.2, PI], [25.4, 3.2, PI], [19.2, 6.9, 0.0], [31.2, 6.9, 0.0]]:
 		k.put(Garden.bench(k, 1.9, "wal"), Transform3D(Basis(Vector3.UP, float(q[2])), Vector3(q[0], y, q[1])))
-	z.prop("xanadu_common_ladder", Vector3(13.4, y, -3.4), 0.5)
+	var up := Transform3D(Basis(Vector3.UP, 0.5), Vector3(13.4, y, -3.4))
+	k.put(Craft.ladder(k, 2.6), up)
+	k.put(Craft.hat(k), up * Transform3D(Basis(Vector3(1, 0, 0), 0.20) * Basis(Vector3(0, 0, 1), 0.10), Vector3(0.03, 2.275 - 0.088, -0.545)))      # (on its top rung)
 	z.thing({"id": "orchard.tree", "p": Vector3(8.4, 2.4, -4.4), "kind": "take", "reach": 2.8})
 	z.thing({"id": "orchard.bench", "p": Vector3(9.4, 1.0, 3.0), "kind": "sit", "reach": 2.0})
 	z.thing({"id": "orchard.flowers", "p": Vector3(2.0, 0.9, 6.9), "kind": "take", "reach": 2.6})

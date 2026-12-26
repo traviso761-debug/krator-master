@@ -346,6 +346,16 @@ static func _brook(z: Node3D) -> void:
 	k.lathe("glass", PackedVector2Array([v2(0.034, 0.010), v2(0.038, 0.040), v2(0.006, 0.090), v2(0.038, 0.140), v2(0.034, 0.170)]), 12)
 	k.lathe("sd.#a98a55", PackedVector2Array([v2(0.030, 0.012), v2(0.024, 0.036), v2(0.0, 0.050)]), 10)
 	k.pop()
+	k.push(Transform3D(Basis(Vector3.UP, 0.7), Vector3(-0.30, 0.0, 1.16)))
+	k.prism("wal.p", Cd.ring(8, 0.20, Vector2.ZERO, PI / 8), 0.62, 0.66, {"ch": 0.006, "bot": true})
+	for j in 4:
+		var a := TAU * (j + 0.5) / 4.0
+		k.tube("wal.p", PackedVector3Array([Vector3(cos(a) * 0.20, 0.0, sin(a) * 0.20), Vector3(cos(a) * 0.12, 0.63, sin(a) * 0.12)]), 0.017, 8)
+		var b := a + TAU / 4.0
+		k.tube("wal.p", PackedVector3Array([Vector3(cos(a) * 0.174, 0.20, sin(a) * 0.174), Vector3(cos(b) * 0.174, 0.20, sin(b) * 0.174)]), 0.010, 6)
+	k.put(Parts.cushion(k, "rd.madder", 0.34, 0.34, 0.06, "wo.#54201a"), Transform3D(Basis.IDENTITY, Vector3(0, 0.66, 0)))
+	k.sol_cyl(Vector3.ZERO, 0.20, 0.66)
+	k.pop()
 	k.pop()
 	z.omni(Vector3(T0 - 0.71, 1.62, AXIS), FIRE, 0.55, 3.6, {"nogi": true, "spec": 0.4, "fog": 0.4, "flick": 0.4, "size": 0.05})
 	# the tank it falls into, and on to the third fire
@@ -387,8 +397,11 @@ static func _board(z: Node3D) -> void:
 	for j in 31:
 		var L := 0.50 * pow(0.955, j)
 		var w := 0.060 * pow(0.965, j)
-		if j != 11:
+		if j == 11:      # (this one has been put down at the other end, with the ones for grapes)
+			k.push(Transform3D(Basis.IDENTITY, Vector3(1.27, TOP + 0.0085, AXIS - 0.27)))
+		else:
 			k.push(Transform3D(Basis.IDENTITY, Vector3(x + w * 0.5, TOP + 0.0085, AXIS - 0.27)))
+		if true:
 			k.prism("steel", PackedVector2Array([v2(-w * 0.5, -L * 0.36), v2(-w * 0.5, -L * 0.92), v2(-w * 0.20, -L), v2(w * 0.5, -L * 0.60), v2(w * 0.5, -L * 0.36)]), 0.0, 0.0035, {})
 			k.prism("wal.p", Cd.rect2(-w * 0.32, -L * 0.36, w * 0.32, 0.0), -0.001, 0.016, {"ch": 0.004})
 			k.pop()

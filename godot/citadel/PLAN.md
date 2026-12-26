@@ -349,25 +349,33 @@ Each place has one bold colour that belongs to it, and its neighbour another. Al
 | Hall of the Decree | The vault is painted with one day: rose, gold, a white noon, turquoise, lapis, night. The ground of the carved plaster under it is in the hour that stands over it |
 | Its gallery | Peacock lime, a red runner |
 | The Envoys' hall | Two lengths of silk by each door, from whoever lives behind it; a dark blue ceiling; stone flags with lapis and green stone between them |
-| The Library | Oxblood walls, painted cedar, books in dyed leather, lamps of coloured glass |
+| The Library | Dark madder walls, a painted cedar ceiling, peacock posts, books in dyed leather, a dome with the Song in it in blue |
 | The Wheel House | Eight rooms in the colours of eight Orders, all of them mirrored in the black pool in the middle |
+| Its Room of Strings and Swords | Velvet and lime in violet under gilt coffers; lutes on old gold silk; the hollows in the plaster screen (a flask, a lute, a cup) each have a small lamp and a glass of its own behind it |
 | The Sultan's bath | Teal, patterned tile, star lamps |
 | The Bathhouse | A room, a colour: honey (undressing, under a sky of linen dipped in indigo, a line darker than the last), bottle glass in green lime (hot), carmine (the Jar), lapis (cold), jade (tea) |
 | The Household | The consorts: a red that is nearly black, and a pale turquoise; the princes: blue lime |
 | The Chancellery | The hall of ribbons; the map room, painted by the height of the land |
-| The Treasury | Its accounts, painted on the wall in coloured bands, a band a year |
+| The Treasury | Its accounts, painted on the wall as a range of hills, a hill a year, each with a pattern of its own, under a sky nobody had ordered |
 | The Vizier | Blue in two rooms, saffron in one; everywhere else no colour and no gold |
-| The servants' hall | Every trade limes its own pillar. The same colour is what the trade wears |
+| The servants' hall | Every trade limes its own pillar (the lime weak, as it is where one rubs against it). The same colour is what the trade wears |
 | The kitchens | Five fires, each in the tiles that were left over somewhere upstairs |
 | The palace, outside | Madder hall, white wings, two amber blocks, and a blue rear over the Upper Garden |
 | The quarters | Household rose, Embassy yellow, Guard brown-red, Bath turquoise, Treasury green, Chancellery cinnabar, Vizier cobalt under white |
 | The Upper Garden | Round the foot of each of the sixteen cypresses, the flower that Sultan was fond of; yellow pots along the water |
 | The Street | Each of its eight counters in its own lime; apricot orchard walls; a meadow under the orange trees |
 | The Bowl | Terraces sown in drifts; walks of beaten brick |
+| The walks | River pebbles set on edge, as in the gardens of Granada and Suzhou, by `tools/make_pebble.py`: a vine beside the Upper Garden's water, scales on the way to the golden tree and roses across it, stars round it; beside the black water of the Night Garden the giant as it stands through one day |
+| The palace's flat roofs | Big slabs with small glazed or coloured ones at their corners, each wing its own two stones; one sees them from the Upper Garden's wall and from the towers |
 | The town below | Wards that lean to a colour each, tiled domes, painted friezes, washing, awnings |
 
 What is worn: the trades in dyed wool, a trade a colour; the court in ikat, watered stripes and brocade (`tools/make_silk.py` draws the first two thread by thread, and
 the same silks lie on the beds and benches). The Dome and its people stay black and white.
+
+**What was learnt on the way, for whoever paints here next.** A strong lime out of doors is too strong under a lamp: within doors use the `lw.` family, a third weaker. One strong colour on
+four walls and the ceiling reads as a screen that has been switched on, so the ceiling goes darker or the walls weaker. Red on a big lit wall keeps its green and blue (linear R:G about 5:1), or
+it burns orange; blue keeps its red (1:5 or 1:6), or it turns electric. A flat coat on a flat board is what a toy has, whatever its colour: the board gets a grain, wear and a frame, or goes.
+Colours in the order of the rainbow, and wide even bands, are the other two ways to get there. Glass wants to be nearly black, with the lamp's halo in it.
 
 ## 8. The people and their week
 

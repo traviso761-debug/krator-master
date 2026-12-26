@@ -13,6 +13,7 @@ const Parts := preload("res://citadel/cd_parts.gd")
 const Sets := preload("res://citadel/cd_sets.gd")
 const Flow := preload("res://citadel/cd_flow.gd")
 const Garden := preload("res://citadel/cd_garden.gd")
+const Craft := preload("res://citadel/cd_craft.gd")
 const WARM := Color(1.0, 0.78, 0.50)
 const EVE := {"role": "eve", "by": 0.0, "nogi": true}
 const WALL := "pt.#8c4231"              # the old red of all its walls
@@ -201,8 +202,10 @@ static func _middle(z: Node3D, k: Cd) -> void:
 		for t: float in [-1.0, 1.0]:
 			cuts.append(Cd.rect2(minf(s * 4.0, s * 11.5), t * 2.1 - 0.29, maxf(s * 4.0, s * 11.5), t * 2.1 + 0.29))
 		cuts.append(Cd.rect2(-0.67, minf(s * 4.0, s * 11.5), 0.67, maxf(s * 4.0, s * 11.5)))
-	for q: PackedVector2Array in Rooms.cut(Cd.ring(72, 10.7), cuts):
+	for q: PackedVector2Array in Rooms.cut(Cd.ring(72, 10.7), cuts + [Cd.ring(72, 10.45)]) + Rooms.cut(Cd.ring(72, 7.75), cuts):
 		k.flat("cu.cm", q, 0.0)
+	for q: PackedVector2Array in Rooms.cut(Cd.ring(72, 10.45), cuts + [Cd.ring(72, 7.75)]):
+		k.flat("pb.star", q, 0.0)
 	k.lathe("trav", PackedVector2Array([v2(10.86, -0.2), v2(10.86, 0.10), v2(10.70, 0.12), v2(10.70, -0.02)]), 72)
 	var gaps := [[-23.8, 3.6], [23.8, 3.6], [90.0, 7.6], [156.2, 3.6], [203.8, 3.6], [270.0, 7.6]]
 	var rim := PackedVector2Array([v2(5.42, -0.18), v2(5.42, 0.30), v2(5.50, 0.34), v2(5.50, 0.43), v2(5.46, 0.45), v2(5.04, 0.45), v2(5.0, 0.43), v2(5.0, -0.25)])
@@ -323,6 +326,7 @@ static func _ring(z: Node3D, k: Cd) -> void:
 		var a := deg_to_rad(45.0 * j + 22.5)
 		z.omni(Vector3(cos(a) * 9.1, 2.0, sin(a) * 9.1), WARM, 0.8, 5.5, EVE)
 		k.put(Parts.glass_lamp(k, 0.75, 0.8, "g.amber"), Transform3D(Basis.IDENTITY, Vector3(cos(a) * 9.1, 3.1, sin(a) * 9.1)))
+	z.thing({"id": "rills.fish", "p": Vector3(1.6, ground(1.6, 17.0) + 0.05, 17.0), "kind": "look", "reach": 2.6})
 	z.thing({"id": "rills.ring", "p": Vector3(6.6, 1.6, 6.6), "kind": "look", "reach": 3.0})
 
 
@@ -341,7 +345,8 @@ static func _ways(z: Node3D, k: Cd) -> void:
 			Garden.channel(k, line, 1.0, 0.0, {"kb": 0.16, "deep": 0.26, "water": 0.10 if not chute else 0.07, "h": 0.22, "run": "wa.chute" if chute else "wa.rill", "key": "trav", "lining": GLAZE})
 			if b >= LEVEL:
 				for t: float in [-1.0, 1.0]:
-					k.flat("cu.cm", Cd.rect2(minf(t * 0.68, t * 2.5), minf(s * a, s * b), maxf(t * 0.68, t * 2.5), maxf(s * a, s * b)), -0.002)
+					for e: Array in [[0.68, 0.80, "cu.cm"], [0.80, 2.40, "pb.scale"], [2.40, 2.5, "cu.cm"]]:      # one walks on a fish's back, the water in the middle of it
+						k.flat(e[2], Cd.rect2(minf(t * float(e[0]), t * float(e[1])), minf(s * a, s * b), maxf(t * float(e[0]), t * float(e[1])), maxf(s * a, s * b)), -0.002)
 					_kerb(k, t * 2.5, s * a, t * 2.62, s * b, "trav")
 			k.pop()
 		for j in 7:
@@ -353,8 +358,9 @@ static func _ways(z: Node3D, k: Cd) -> void:
 			k.lathe_at("bron", v2(0, zz), PackedVector2Array([v2(0.07, y - 0.05), v2(0.05, y + 0.03), v2(0.02, y + 0.05)]), 10)
 	f.build(z, "Jets", {"rate": 1.4, "far": 55.0, "opacity": 0.55})
 	# across: from the envoys to the palace's stair, water on both hands: on the south's side it comes in, on the north's it goes out again
-	k.flat("cu.cm", Cd.rect2(10.6, -1.80, 34.1, 1.80), 0.0)
-	k.flat("cu.cm", Cd.rect2(-39.9, -1.80, -10.6, 1.80), 0.0)
+	for q: Array in [[10.6, 34.1], [-39.9, -10.6]]:
+		for e: Array in [[-1.80, -1.60, "cu.cm"], [-1.60, 1.60, "pb.rose"], [1.60, 1.80, "cu.cm"]]:
+			k.flat(e[2], Cd.rect2(q[0], e[0], q[1], e[1]), 0.0)
 	var o := {"kb": 0.12, "deep": 0.22, "water": 0.09, "h": 0.2, "key": "trav", "lining": GLAZE}
 	Garden.channel(k, PackedVector2Array([v2(4.72, -2.1), v2(39.5, -2.1)]), 0.32, 0.0, o)
 	Garden.channel(k, PackedVector2Array([v2(-4.72, -2.1), v2(-39.6, -2.1)]), 0.32, 0.0, o)
@@ -367,7 +373,7 @@ static func _ways(z: Node3D, k: Cd) -> void:
 	Garden.channel(k, PackedVector2Array([v2(39.6, -23.15), v2(0.9, -23.15)]), 0.36, 0.0, o)
 	Garden.channel(k, PackedVector2Array([v2(-44.6, -23.15), v2(-0.9, -23.15)]), 0.36, 0.0, o)
 	for q: Array in [[4.1, 23.63, 44.8, 26.3], [-46.9, 23.63, -4.1, 26.3], [-46.9, -25.1, 44.8, -23.43], [43.1, -23.4, 44.8, -2.3], [43.1, 2.6, 44.8, 23.6]]:
-		k.flat("grav", Cd.rect2(q[0], q[1], q[2], q[3]), -0.004)
+		k.flat("surk", Cd.rect2(q[0], q[1], q[2], q[3]), -0.004)
 	for q: Array in [[43.0, -22.9, 43.12, -2.4], [43.0, 2.6, 43.12, 23.0], [4.2, 26.3, 44.8, 26.42], [-46.9, 26.3, -4.2, 26.42], [-46.9, -25.22, 34.0, -25.1], [38.0, -25.22, 44.8, -25.1], [44.8, -25.0, 44.92, -2.0], [44.8, 2.6, 44.92, 26.3]]:
 		_kerb(k, q[0], q[1], q[2], q[3], "trav")
 	k.flat("cu.cm", Cd.rect2(-6.4, 21.0, -0.68, 23.05), 0.002)
@@ -679,7 +685,7 @@ static func _ear(z: Node3D, k: Cd) -> void:
 	k.pop()
 	# the way in, and the water beside it
 	k.push(Transform3D(Basis.IDENTITY, Vector3(0, EAR_Y, 0)))
-	Garden.walk(k, way, 0.98, 0.0, "grav", {"edge": "trav", "eb": 0.07})
+	Garden.walk(k, way, 0.98, 0.0, "surk", {"edge": "trav", "eb": 0.07})
 	Garden.channel(k, rill, 0.30, 0.01, {"kb": 0.09, "deep": 0.20, "water": 0.08, "h": 0.2, "key": "trav", "lining": GLAZE})
 	k.flat("trav", Cd.ring(40, 1.95, EAR), 0.006)
 	k.lathe_at("basp", EAR, PackedVector2Array([v2(0.74, -0.1), v2(0.74, 0.40), v2(0.70, 0.46), v2(0.56, 0.46), v2(0.50, 0.40), v2(0.50, 0.30)]), 36)
@@ -694,7 +700,7 @@ static func _ear(z: Node3D, k: Cd) -> void:
 	k.sweep("trav", arc, PackedVector2Array([v2(0.24, 0.0), v2(0.24, 0.40), v2(0.20, 0.45), v2(-0.20, 0.45), v2(-0.24, 0.40), v2(-0.24, 0.0)]), EAR_Y, {"caps": true})
 	k.push(tilt())
 	Garden.channel(k, PackedVector2Array([v2(EAR.x + 0.02, 23.0), v2(EAR.x + 0.02, 23.33)]), 0.30, 0.012, {"kb": 0.09, "deep": 0.2, "water": 0.08, "h": 0.2, "key": "trav", "lining": GLAZE})
-	k.flat("grav", Cd.rect2(-17.2, EAR.y - 0.85, -2.5, EAR.y + 0.85), 0.0)
+	k.flat("surk", Cd.rect2(-17.2, EAR.y - 0.85, -2.5, EAR.y + 0.85), 0.0)
 	_kerb(k, -16.6, EAR.y - 0.97, -2.62, EAR.y - 0.85, "trav")
 	_kerb(k, -16.6, EAR.y + 0.85, -2.62, EAR.y + 0.97, "trav")
 	k.pop()
@@ -951,6 +957,9 @@ static func _ramp(z: Node3D, k: Cd) -> void:
 		k.bx("iron", x - float(q[2]) + 0.03, c.y + float(q[1]) - 0.02, c.z - 1.02, x + float(q[2]) + 0.03, c.y + float(q[1]) + 0.18, c.z - 0.99)
 	z.omni(c + Vector3(0, 2.1, -0.7), WARM, 0.7, 4.0, {"nogi": true})
 	k.put(Parts.glass_lamp(k, 0.30, 0.6, "g.oil"), Transform3D(Basis.IDENTITY, c + Vector3(0, 2.45, -0.7)))
+	var nail := c + Vector3(0.36, 1.035, -1.22)      # on a nail by itself: a pair of scissors with a blue thread
+	k.tube("iron", PackedVector3Array([nail, nail + Vector3(0, 0.002, 0.032), nail + Vector3(0, 0.010, 0.036)]), 0.0024, 6, true)
+	k.put(Craft.scissors(k, 0.17, "steel", "wo.#23406e"), Transform3D(Basis(Vector3(0.06, -1, 0).normalized(), Vector3(0, 0, 1), Vector3(-1, -0.06, 0).normalized()), nail + Vector3(0.018, -0.072, 0.018)))
 	z.thing({"id": "rills.tools", "p": c + Vector3(0, 1.0, -0.9), "kind": "look", "reach": 2.2})
 	# fig and vine over the face, their feet in the bed
 	var fr := Cd.wall_frame(v2(R0, RS), v2(46, RS), v2(0, 0), ys)

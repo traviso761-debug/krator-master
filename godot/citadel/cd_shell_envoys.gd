@@ -328,6 +328,9 @@ static func _grounds(z: Node3D, k: Cd) -> void:
 		k.put(Garden.boulder(k, j), Transform3D.IDENTITY)
 		k.pop()
 		k.sol_cyl(Vector3(s.x, -0.8, s.z), s.y * 0.95, 1.6)
+	k.lathe_at("food.crust", v2(22.15, -15.75), PackedVector2Array([v2(0.0385, -0.052), v2(0.0400, -0.046), v2(0.0375, -0.041), v2(0.030, -0.0395), v2(0.0, -0.0390)]), 22)      # a biscuit
+	for i in 7:
+		k.lathe_at("food.nut", v2(22.15, -15.75) + (v2(cos(TAU * i / 6.0), sin(TAU * i / 6.0)) * 0.021 if i < 6 else Vector2.ZERO), PackedVector2Array([v2(0.0022, -0.0398), v2(0.0, -0.0385)]), 6)
 	k.sb("cu.sl", 26.12, -1.5, -21.8, 26.40, 0.06, -10.0, 0.02)
 	k.sb("cu.sl", 18.9, -1.5, -10.0, 26.40, 0.06, -9.86, 0.02)
 	# before the kitchen: what one eats, and a path down to the garden's little gate

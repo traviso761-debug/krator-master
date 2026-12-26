@@ -157,6 +157,7 @@ static func _pool(z: Node3D, k: Cd) -> void:
 			var fl: Array = m.get_shader_parameter("fall")
 			fl[3] = Vector4(at.x, at.y, float(st["k"]), 0.0)
 			m.set_shader_parameter("fall", fl))
+	z.thing({"id": "night.walk", "p": Vector3(own(12.9, -52).x, 0.05, own(12.9, -52).y), "kind": "look", "reach": 2.6})
 	z.thing({"id": "night.pool", "p": Vector3(own(9.4, -44).x, 0.1, own(9.4, -44).y), "kind": "look", "reach": 3.0})
 
 
@@ -337,13 +338,13 @@ static func ways() -> Array:
 
 static func _walks(z: Node3D, k: Cd) -> void:
 	var w := ways()
-	Garden.walk(k, w[0], 3.4, 0.0, PALE, {})
+	Garden.walk(k, w[0], 3.2, 0.0, "pb.moon", {"edge": PALE, "eb": 0.10})      # the giant through a day, in pebbles, over and over
 	Garden.walk(k, w[1], 2.6, -0.004, PALE, {})
 	Garden.walk(k, w[2], 2.4, -0.008, PALE, {})
 	# on both sides of the water, and round its end
-	Garden.walk(k, from_own(PackedVector2Array([v2(17.4, -23.6), v2(12.9, -28.0), v2(12.9, -65.6)])), 2.8, 0.004, PALE, {})
-	Garden.walk(k, from_own(PackedVector2Array([v2(-17.4, -23.6), v2(-13.0, -28.0), v2(-13.0, -65.6)])), 2.8, 0.004, PALE, {})
-	Garden.walk(k, from_own(PackedVector2Array([v2(-11.6, -65.8), v2(11.5, -65.8)])), 3.3, 0.008, PALE, {})
+	Garden.walk(k, from_own(PackedVector2Array([v2(17.4, -23.6), v2(12.9, -28.0), v2(12.9, -65.6)])), 2.4, 0.004, "pb.moon", {"edge": PALE, "eb": 0.20})
+	Garden.walk(k, from_own(PackedVector2Array([v2(-17.4, -23.6), v2(-13.0, -28.0), v2(-13.0, -65.6)])), 2.4, 0.004, "pb.moon", {"edge": PALE, "eb": 0.20})
+	Garden.walk(k, from_own(PackedVector2Array([v2(-11.6, -65.8), v2(11.5, -65.8)])), 3.2, 0.008, "pb.moon", {"edge": PALE, "eb": 0.05})
 	for q: Array in [[15.2, -30.5], [15.2, -44.0], [15.2, -57.4]]:      # benches that look over the water
 		var p := own(q[0], q[1])
 		k.put(_bench(k), Transform3D(OWN.basis * Basis(Vector3.UP, -PI * 0.5), Vector3(p.x, 0, p.y)))
@@ -594,6 +595,20 @@ static func _consorts(z: Node3D, k: Cd) -> void:
 	g.put("willow", Vector3(c.x, 0, c.y), INF, 1.05)
 	k.lathe_at(BLACK, c, PackedVector2Array([v2(1.18, 0.0), v2(1.18, 0.42), v2(1.16, 0.44), v2(0.62, 0.44), v2(0.62, 0.0)]), 40)      # (round its trunk)
 	k.sol_cyl(Vector3(c.x, 0, c.y), 1.18, 0.44)
+	var at := Vector3(c.x + 0.93, 0.4406, c.y + 0.21)      # where one sits there was a word, and it has been scratched out again; and a flower lies in it
+	for i in 26:
+		var a := 0.5 + 0.9 * sin(i * 5.3)
+		var m := at + Vector3(0.0, 0.0, 0.060 * sin(i * 2.1))
+		var d := Vector3(cos(a), 0.0, sin(a)) * (0.010 + 0.007 * absf(sin(i * 3.7)))
+		k.tube("cu.#8f8a80", PackedVector3Array([m - d, m + d]), 0.0007, 3)
+	for i in 5:
+		var a := TAU * i / 5.0
+		var d := Vector3(cos(a), 0, sin(a))
+		var side := Vector3(-d.z, 0, d.x)
+		var o := at + Vector3(0.004, 0.004, 0.012)
+		k.quad("mu.#d8cbe4", o + d * 0.003, o + d * 0.012 + side * 0.0085 + Vector3(0, 0.003, 0), o + d * 0.021 + Vector3(0, 0.0015, 0), o + d * 0.012 - side * 0.0085 + Vector3(0, 0.003, 0), Vector3.UP)
+	k.ball("mu.#d8b13c", at + Vector3(0.004, 0.0065, 0.012), 0.0036, 7, 0.7)
+	k.tube("leaffern", PackedVector3Array([at + Vector3(0.0, 0.003, 0.010), at + Vector3(-0.016, 0.0015, 0.035), at + Vector3(-0.020, 0.0012, 0.062)]), 0.0011, 4)
 	z.thing({"id": "night.tent", "p": Vector3(c.x + 1.1, 0.5, c.y), "kind": "sit", "reach": 2.0})
 	# the swing: two posts, a beam, a plank on ropes, hollowed by nine reigns
 	var s := Vector3(-21.0, 0, 39.7)      # (on the grass: the walk is no wider than the chair he comes in, where it goes between the Dome and the wall)

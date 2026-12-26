@@ -217,6 +217,16 @@ static func _gate(z: Node3D, k: Cd) -> void:
 		k.bx("iron", GX - 0.60 + 0.225 * i, WALK + 0.10, 50.76, GX - 0.565 + 0.225 * i, WALK + 0.145, 52.04, 0.0)
 		k.bx("iron", GX - 0.64, WALK + 0.105, 50.80 + 0.225 * i, GX + 0.64, WALK + 0.140, 50.835 + 0.225 * i, 0.0)
 	k.sol_box(GX - 1.0, WALK, 50.4, GX + 1.0, WALK + 0.15, 52.4)
+	# through the grate a cord, and at the end of it a basket: at noon it is let down. The rest of the cord lies on the kerb
+	k.put(Shed.basket(k, "linen", 0.17), Transform3D(Basis(Vector3.UP, 0.8), Vector3(GX + 0.24, WALK - 0.86, 51.58)))
+	for s: float in [-1.0, 1.0]:
+		k.tube("rope", PackedVector3Array([Vector3(GX + 0.24 + s * 0.13, WALK - 0.71, 51.58 - s * 0.13), Vector3(GX + 0.24, WALK - 0.40, 51.58)]), 0.006, 6)
+	k.tube("rope", PackedVector3Array([Vector3(GX + 0.24, WALK - 0.40, 51.58), Vector3(GX + 0.245, WALK + 0.155, 51.585), Vector3(GX + 0.60, WALK + 0.172, 51.72), Vector3(GX + 0.80, WALK + 0.168, 51.80)]), 0.006, 6)
+	var coil := PackedVector3Array()
+	for j in 61:
+		var a := TAU * j / 12.0
+		coil.append(Vector3(GX + 0.80 + cos(a) * (0.070 + 0.0009 * j), WALK + 0.168 + 0.0009 * j, 51.88 + sin(a) * (0.070 + 0.0009 * j)))
+	k.tube("rope", coil, 0.006, 5)
 	_bell(z, k)
 	z.thing({"id": "yard.gate", "p": Vector3(GX, 6.4, 57.4), "kind": "look", "reach": 14.0})
 	z.thing({"id": "yard.hubs", "p": Vector3(GX - 2.3, 1.2, OUTER - 0.4), "kind": "look", "reach": 2.4})

@@ -5,6 +5,7 @@ const W := {
 	# ------------------------------------------------------------------ the night garden
 	"night": {
 		"pool": ["the black water", "It was ordered without a bottom. The Keeper of Waters said that she had none in store. So it is a hand deep, and black, and has no rim, and the Dome hangs in it upside down over a sky that goes down for ever. One may walk out into it. I did, holding up my coat, and stood among the stars with wet feet."],
+		"walk": ["the walk by the black water", "The giant, as he is through one day, in pebbles from the river: there along one row and back along the next, as one ploughs. Two and a half thousand of them to the square metre. I asked what the laying costs. Nothing, said the gardener. It is the sorting."],
 		"hours": ["the stones of the hours", "One black stone to an hour, and each has been pierced in the shape that the giant has then: a thin edge, a half, the whole of him, and back. At nine in the morning there is nothing to be seen of him, nor at ten, and so those two are whole. Somebody has leaned against them a good deal."],
 		"lamp": ["the lantern behind the stone", "It hangs behind the stone of the hour it is. In the morning it will have got to the other end, and nobody here has ever seen it go. I watched it for a whole hour by the little glass. Then I blew my nose."],
 		"belly": ["the swelling ground", "Black stone and white flowers, square by square, and the squares grow, and the ground rises, as though something underneath had drawn a breath and thought better of it. It is a game: one walks on the black. I am fifty, and I walked on the black."],
@@ -20,6 +21,7 @@ const W := {
 	# ------------------------------------------------------------------ the garden of the rills
 	"rills": {
 		"tree": ["the tree in the ring", "Ask it something", "The household asks it things, over the water. All those leaves are metal, and none of them is ever quite still, and one makes of that what one can. I asked it what I am asked every day: how much. It took its time, as I do."],
+		"fish": ["the walk to the tree", "It is laid as a fish is, scale over scale, blue and green and grey, and the water runs down the middle, where the backbone would be. One is asked not to walk against the scales. Nobody could tell me how in that case one is to come back."],
 		"ring": ["the ring of wistaria", "It is white in the south, and goes round by both sides to the north, where it is as dark as flowers can be got. The gardener who planted it has been dead for eighty years. Nobody has known since what the last of the dark ones is called."],
 		"sieve": ["the bronze sieve", "This is where all of it comes together at the bottom of the garden, and whatever has fallen in on the way stays behind: petals, a comb, a poem. The poem was on good paper. It is hung up to dry, and if nobody comes it is sent to the clerks, who correct it."],
 		"snake": ["the snake", "Two pale kerbs that go about among the flowers in eleven bends, with water between them. It is not in a hurry to get anywhere. The Republic's envoy walked straight across, and was shown the stepping stones afterwards."],

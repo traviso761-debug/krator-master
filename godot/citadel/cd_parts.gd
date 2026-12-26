@@ -637,11 +637,20 @@ static func dish(k: Cd, what: String, r := 0.24, ware := "gz.wh") -> String:
 			for j in 9:
 				var a := g.randf() * TAU
 				p.ball("food.green" if j % 2 else "food.white", Vector3(cos(a), 0, sin(a)) * r * g.randf_range(0.1, 0.6) + Vector3(0, 0.141, 0), 0.014, 5, 0.4)
-		_:
-			for j in 60:
+		_:      # pistachios: tan shells, a third of them sprung open and green inside
+			var big := 0.0098 if r < 0.15 else 0.0125
+			for j in mini(96, int(5200.0 * r * r / (big * 100.0)) + 30):
 				var a := g.randf() * TAU
 				var q := sqrt(g.randf())
-				p.ball(["food.nut", "food.pist", "food.date"][j % 3], Vector3(cos(a) * r * 0.66 * q, 0.036 + r * 0.30 * (1.0 - q) * g.randf_range(0.6, 1.0), sin(a) * r * 0.66 * q), 0.015, 5, 0.8)
+				var at := Vector3(cos(a) * r * 0.66 * q, 0.034 + r * 0.30 * (1.0 - q) * g.randf_range(0.5, 1.0), sin(a) * r * 0.66 * q)
+				var lie := Basis.from_euler(Vector3(g.randf_range(-0.7, 0.7), g.randf() * TAU, g.randf_range(-0.7, 0.7)))
+				p.push(Transform3D(lie.scaled_local(Vector3(1.0, 0.66, 0.70)), at))
+				p.ball("horn", Vector3.ZERO, big, 7)
+				p.pop()
+				if j % 3 == 0:
+					p.push(Transform3D(lie.scaled_local(Vector3(0.80, 0.66, 0.26)), at))
+					p.ball("food.pist", Vector3(0, big * 0.32, 0), big, 6)
+					p.pop()
 	return nm
 
 
@@ -1018,3 +1027,29 @@ static func chakana(k: Cd, w: float, h: float, keys: Array, trays := 4, steps :=
 	p.pop()
 	p.pop()
 	return nm
+
+
+## a towel, or a shirt's length of anything, hung by its middle on a peg (which is at the origin, and the wall behind it at z 0)
+static func pegged(k: Cd, key: String, h := 0.62, wide := 0.30) -> String:
+	var nm := "pegged_%s_%d_%d" % [key, int(h * 100), int(wide * 100)]
+	if k.has_part(nm):
+		return nm
+	var p := k.piece(nm, 40.0)
+	cloth(p, key, wide * 1.5, h, 15, 14, func(u: float, v: float) -> Vector3:
+		var t := smoothstep(0.0, 0.75, v)
+		var fold := sin(u * TAU * 2.5 + 0.7) * lerpf(0.010, 0.030, t)
+		return Vector3((u - 0.5) * lerpf(0.055, wide, t), 0.012 - v * h * (1.0 - 0.10 * absf(u - 0.5)) - absf(u - 0.5) * 0.12 * (1.0 - v), 0.050 + fold + 0.018 * sin(v * 5.0 + u * 2.0)), true, true)
+	return nm
+
+
+## a square of cloth laid over something round, r wide and with its head at y 0: its four corners hang lowest
+static func over_round(k: Cd, key: String, w: float, r: float) -> void:
+	cloth(k, key, w, w, 26, 26, func(u: float, v: float) -> Vector3:
+		var q := Vector2(u - 0.5, v - 0.5) * w
+		var d := q.length()
+		if d <= r:
+			return Vector3(q.x, 0.005, q.y)
+		var over := d - r
+		var a := q.angle()
+		var o := q / d * (r + 0.008 + minf(1.0, over * 9.0) * (0.013 + 0.011 * sin(a * 11.0)) + over * 0.07)
+		return Vector3(o.x, 0.005 - over * 0.97, o.y), true, true)

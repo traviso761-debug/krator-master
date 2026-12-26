@@ -336,25 +336,47 @@ static func _tent(z: Node3D) -> void:
 	k.lathe("plait", PackedVector2Array([v2(0.13, 0.0), v2(0.19, 0.05), v2(0.20, 0.15), v2(0.185, 0.16), v2(0.17, 0.06), v2(0.0, 0.05)]), 20)
 	for q: Array in [[-0.06, 0.12, 0.07, "wo.#6f6b63"], [0.08, 0.115, 0.05, "wo.#7b766c"], [0.0, 0.11, -0.04, "wo.#65615a"]]:
 		k.ball(q[3], Vector3(q[0], q[1], q[2]), 0.062, 12)
-	# the sock: it hangs out over the rim, its cuff on the seat. It has got as far as the heel, on four needles; and it is a large one
-	var sock: Array = []
-	var by := PackedVector3Array([Vector3(0.0, 0.205, 0.045), Vector3(0.0, 0.222, -0.05), Vector3(0.0, 0.212, -0.14), Vector3(0.0, 0.185, -0.215), Vector3(0.002, 0.120, -0.252), Vector3(0.006, 0.062, -0.272), Vector3(0.012, 0.030, -0.315), Vector3(0.020, 0.024, -0.375), Vector3(0.028, 0.024, -0.430)])
-	for i in by.size():
-		var T := (by[mini(i + 1, by.size() - 1)] - by[maxi(i - 1, 0)]).normalized()
-		var N := T.cross(Vector3.RIGHT).normalized()
-		var ring := PackedVector3Array()
-		for j in 17:
-			var a := TAU * j / 16.0
-			var rib := 1.0 + (0.05 * cos(a * 8.0) if i > 5 else 0.0)
-			ring.append(by[i] + Vector3.RIGHT * cos(a) * (0.058 + 0.004 * sin(i * 2.1)) * rib + N * sin(a) * 0.015 * rib)
-		sock.append(ring)
-	k.sheet("wo.#6f6b63", sock, true, -1.0, true)
-	for q: Array in [[-0.066, 0.0, 0.0], [0.066, 0.0, 0.0], [0.0, 0.019, 1.0], [0.0, -0.013, 1.0]]:
-		var m := by[0] + Vector3(q[0], q[1], 0.0)
-		var d := Vector3(1, 0.05, 0.12) if float(q[2]) > 0.5 else Vector3(0.10, 0.7, 0.75)
-		k.tube("iron", PackedVector3Array([m - d.normalized() * 0.105, m + d.normalized() * 0.105]), 0.0024, 5, true)
-	k.tube("wo.#6f6b63", PackedVector3Array([by[0] + Vector3(0.05, 0.01, 0.0), Vector3(0.10, 0.22, 0.05), Vector3(0.12, 0.18, 0.07), Vector3(0.09, 0.165, 0.06)]), 0.0018, 4)
 	k.pop()
+	# the sock lies beside the basket, as she put it down: a ribbed cuff, the heel turned, the foot not closed yet, on four needles. It is a large one
+	k.push(Transform3D(Basis(Vector3.UP, 0.42), Vector3(1.26, 0.476, 2.06)))
+	var sock: Array = []
+	for i in 25:
+		var s := i / 24.0                # 0 the cuff .. 0.46 the heel begins .. 0.62 it is turned .. 1 the needles
+		var bend := smoothstep(0.44, 0.64, s) * 1.62
+		var c := Vector2.ZERO
+		var steps := 24
+		for q in steps:                  # (the middle line, summed up)
+			var e := s * (q + 0.5) / steps
+			var turn := smoothstep(0.44, 0.64, e) * 1.62
+			c += Vector2(cos(turn), sin(turn)) * (s / steps) * 0.54
+		var T := Vector2(cos(bend), sin(bend))
+		var N := Vector2(-T.y, T.x)
+		var heel := exp(-pow((s - 0.55) / 0.055, 2.0))
+		var out := lerpf(0.056, 0.049, smoothstep(0.1, 0.4, s)) + 0.002 * sin(s * 31.0)
+		var ring := PackedVector3Array()
+		for j in 33:
+			var a := TAU * j / 32.0
+			var rib := 1.0 + (0.16 * cos(a * 16.0) if s < 0.17 else 0.0)
+			var side := cos(a) * (out + (heel * 0.036 if cos(a) < 0.0 else 0.0))
+			ring.append(Vector3(c.x + N.x * side, 0.0125 * sin(a) * rib * (1.0 + 0.3 * heel) + 0.0125, c.y + N.y * side))
+		sock.append(ring)
+	k.sheet("kn.#6a675f", sock, true, -1.0, true)
+	var toe := (sock[24][0] + sock[24][16]) * 0.5 as Vector3
+	var over := (sock[24][0] - sock[24][16]).normalized() as Vector3
+	var on := (sock[24][0] - sock[22][0]).normalized() as Vector3
+	for q: Array in [[0.010, 0.0, 0.05], [-0.010, 0.004, -0.07], [0.012, 0.012, 0.62], [-0.013, 0.010, -0.55]]:
+		var m := toe + Vector3(0, q[0], 0) + on * float(q[1])
+		var d := (over * cos(float(q[2])) + on * sin(float(q[2]))).normalized()
+		k.tube("steel", PackedVector3Array([m - d * 0.10, m + d * 0.10]), 0.0017, 5, true)
+	k.pop()
+	var yarn := PackedVector3Array()
+	var from := Transform3D(Basis(Vector3.UP, 0.42), Vector3(1.26, 0.476, 2.06)) * (toe + over * 0.045 + Vector3(0, 0.012, 0))
+	for i in 15:                         # and the yarn goes from it back over the rim to the ball it comes off
+		var t := i / 14.0
+		var p := from.lerp(Vector3(0.94, 0.655, 2.20), t)
+		p.y = lerpf(0.480, 0.652, smoothstep(0.45, 0.86, t)) if i > 0 else from.y
+		yarn.append(p + Vector3(0.03 * sin(t * 9.0), 0.0, 0.035 * sin(t * 6.0 + 1.0)) * sin(t * PI))
+	k.tube("wo.#6a675f", yarn, 0.0017, 4)
 	k.put(Parts.dish(k, "nuts", 0.13, "cu.#6b655a"), Transform3D(Basis.IDENTITY, Vector3(-0.62, 0.71, 0.86)))
 	k.push(Transform3D(Basis(Vector3.UP, -0.92), Vector3(-0.845, 0.707, 0.63)))      # the shells in rows of ten: she counts
 	k.bx("cu.#3b3733", -0.125, 0.0, -0.050, 0.125, 0.009, 0.050, 0.004)

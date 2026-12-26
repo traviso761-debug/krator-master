@@ -15,7 +15,7 @@ const Z0 := -24.6
 const Z1 := -13.4
 const HOOP := 4.10                                   # how high it hangs
 const FIRST := {"id": "harem.first", "n": 7, "party": -2.2, "dir": -1.0, "W": 8.8,
-	"wall": "da.#6c1619", "dado": "lq.#42100d", "line": "goldk", "foot": "lq.#0f0706", "floor": "blkw", "top": "ta.#3a0f0d", "wood": "wal", "iron": "iron",
+	"wall": "da.#4c181b", "dado": "lq.#42100d", "line": "goldk", "foot": "lq.#0f0706", "floor": "blkw", "top": "ta.#3a0f0d", "wood": "wal", "iron": "iron",
 	"linen": "mu.cm", "cover": "vt.#7a1519", "gauze": "gauz", "rug": "rg.sun.d", "edge": "rp.#3a0f0f", "pic": "po.sitar", "mirror": "obs.m", "seat": ["vt.#7a1519", "da.#a06a20"],
 	"robes": ["wo.#1d1211", "vt.#3d0f12", "da.#4a1816", "wo.#2a0f0e", "vt.#241010", "da.#3d0f12", "wo.#3a1512"], "vase": "gz.#120d0c", "twig": "willow.w", "slip": "wo.#b4cbc8", "flask": "gz.#1f0d0c",
 	"day": Color(1.0, 0.94, 0.86), "lamp": Color(1.0, 0.80, 0.55)}

@@ -274,7 +274,7 @@ static func _great(z: Node3D, k: Cd) -> void:
 			var q := (u * cos(turn) + o * sin(turn) * 0.6).normalized() * w
 			out.append(PackedVector3Array([c - q, c + q]))
 		k.sheet("sk.#3f1110", out, false, 1.0, true)
-		k.put(_knife(k), Transform3D(Basis(o, Vector3.UP, o.cross(Vector3.UP)), o * 0.55 + Vector3(0, 0.941, 0)))
+		k.put(_knife(k, i == 7), Transform3D(Basis(o, Vector3.UP, o.cross(Vector3.UP)), o * 0.55 + Vector3(0, 0.941, 0)))
 		k.push(Transform3D(Basis(u, Vector3.UP, u.cross(Vector3.UP)), f.lerp(h, 0.115) + Vector3(0, -0.055, 0)))      # whose it is: a tag of bone
 		k.bx("pt.#a89c84", -0.017, -0.034, -0.002, 0.017, 0.024, 0.002, 0.0008)
 		k.put(Craft.sign_of(k, i, "bron.d", 0.022, 0.0012, "bron.d"), Transform3D(Basis.IDENTITY, Vector3(0, -0.004, 0.002)))
@@ -288,15 +288,16 @@ static func _great(z: Node3D, k: Cd) -> void:
 
 
 ## one knife for each office
-static func _knife(k: Cd) -> String:
-	if k.has_part("sealknife"):
-		return "sealknife"
-	var p := k.piece("sealknife", 24.0)
+static func _knife(k: Cd, used := false) -> String:
+	var nm := "sealknife_old" if used else "sealknife"
+	if k.has_part(nm):
+		return nm
+	var p := k.piece(nm, 24.0)
 	p.push(Transform3D(Basis(Vector3.RIGHT, -PI * 0.5), Vector3.ZERO))
-	Parts.raised(p, "steel", PackedVector2Array([v2(-0.125, 0.0), v2(-0.075, 0.013), v2(0.0, 0.011), v2(0.0, -0.008), v2(-0.075, -0.005)]), 0.0, 0.003)
+	Parts.raised(p, "steel", PackedVector2Array([v2(-0.125, 0.0), v2(-0.075, 0.013), v2(0.0, 0.011), v2(0.0, -0.008), v2(-0.075, -0.005)]) if not used else PackedVector2Array([v2(-0.064, 0.0045), v2(-0.050, 0.0085), v2(-0.022, 0.0070), v2(0.0, 0.0105), v2(0.0, -0.008), v2(-0.020, -0.0015), v2(-0.046, 0.0015)]), 0.0, 0.003)
 	p.pop()
 	p.tube("pt.#1c1712", PackedVector3Array([Vector3(0.0, 0.006, 0), Vector3(0.05, 0.007, 0.002), Vector3(0.095, 0.007, -0.001)]), [0.006, 0.008, 0.007], 8, true)
-	return "sealknife"
+	return nm
 
 
 ## the first promise this house ever made: to the river, that it would be let go again at the other end. The only blue one; its end is kept wet

@@ -232,6 +232,10 @@ static func _paint(z: Node3D, fr: Transform3D) -> void:
 	k.push(at * Transform3D(Basis.IDENTITY, Vector3(-0.02, 0, 0.36)))
 	k.lathe("terrw", PackedVector2Array([v2(0.0, 0.0), v2(0.06, 0.0), v2(0.085, 0.07), v2(0.08, 0.13), v2(0.045, 0.19), v2(0.05, 0.22), v2(0.042, 0.222), v2(0.038, 0.19), v2(0.0, 0.17)]), 18)
 	k.pop()
+	k.push(at * Transform3D(Basis(Vector3.UP, 0.35), Vector3(-0.06, 0.0, -0.21)))      # the rag: it has wiped the same three fingers for years
+	Parts.cloth(k, "mu.#9a6a55", 0.26, 0.20, 13, 10, func(u: float, v: float) -> Vector3:
+		return Vector3((u - 0.5) * 0.24 + 0.012 * sin(v * 7.0), 0.010 + 0.012 * absf(sin(u * 9.0 + v * 3.0)) * sin(PI * v) + 0.006 * sin(v * 11.0 + u * 4.0) * sin(PI * u) + 0.006, (v - 0.5) * 0.17 + 0.014 * sin(u * 6.0)), true, true)
+	k.pop()
 	for q: Array in [[0.10, 0.10, 0.5], [0.13, 0.14, 0.9]]:
 		k.push(at * Transform3D(Basis(Vector3.UP, q[2]), Vector3(q[0], 0.012, q[1])))
 		k.tube("willow.w", PackedVector3Array([Vector3(-0.15, 0, 0), Vector3(0.16, 0.003, 0.01)]), 0.007, 7, true)
@@ -261,6 +265,17 @@ static func _tube(k: Cd) -> void:
 		k.tube("bron", Cd.bend(PackedVector3Array([Vector3(x, 2.205, zz + 0.02 * s), Vector3(x, 2.205, zz - 0.22 * s), Vector3(x, 1.52, zz - 0.22 * s), Vector3(x + 0.12, 1.45, zz - 0.22 * s)]), 0.06, 5), 0.017, 8)
 		k.push(Transform3D(Basis(Vector3(0, 0, 1), Vector3(1, 0, 0).rotated(Vector3(0, 0, 1), -0.35), Vector3(0, 1, 0).rotated(Vector3(0, 0, 1), -0.35)), Vector3(x + 0.11, 1.455, zz - 0.22 * s)))
 		k.lathe("brass", PackedVector2Array([v2(0.018, 0.0), v2(0.021, 0.03), v2(0.034, 0.055), v2(0.050, 0.068), v2(0.046, 0.070), v2(0.026, 0.052), v2(0.0, 0.040)]), 18)
+		k.pop()
+		# its plug, on a chain: it is out
+		var top := Vector3(x + 0.022, 1.66, zz - 0.22 * s)
+		k.tube("brass", PackedVector3Array([Vector3(x, 1.66, zz - 0.22 * s - 0.020), Vector3(x + 0.022, 1.66, zz - 0.22 * s - 0.004), Vector3(x + 0.022, 1.66, zz - 0.22 * s + 0.004), Vector3(x, 1.66, zz - 0.22 * s + 0.020)]), 0.0025, 6)
+		var at := func(t: float) -> Vector3: return top + Vector3(0.035 * sin(PI * minf(1.0, t * 1.4)) + 0.02 * t, -0.50 * t, 0.075 * smoothstep(0.0, 0.5, t))
+		for j in 42:
+			var a: Vector3 = at.call(j / 42.0)
+			var b: Vector3 = at.call((j + 0.72) / 42.0)
+			k.tube("brass", PackedVector3Array([a, b]), 0.0026 if j % 2 == 0 else 0.0018, 5, true)
+		k.push(Transform3D(Basis.IDENTITY, at.call(1.0)))
+		k.lathe("brass", PackedVector2Array([v2(0.0, 0.0), v2(0.008, -0.004), v2(0.009, -0.016), v2(0.026, -0.020), v2(0.026, -0.027), v2(0.019, -0.030), v2(0.0155, -0.062), v2(0.0, -0.064)]), 14)
 		k.pop()
 	for j in 40:
 		var zz := 7.0 + (LONG - 11.0) * j / 39.0
@@ -323,7 +338,7 @@ static func _carts(z: Node3D, fr: Transform3D) -> void:
 	k.put(cart(k, 6), fr * Transform3D(Basis(Vector3.UP, PI * 0.5), Vector3(-0.35, 0.0, 0.62)))
 	k.put(cart(k, 0), fr * Transform3D(Basis(Vector3.UP, 0.03), Vector3(1.18, 0.0, 165.4)))
 	k.put(cart(k, 0), fr * Transform3D(Basis(Vector3.UP, -0.05), Vector3(1.16, 0.0, 167.6)))
-	z.thing({"id": "way.cart", "p": fr * Vector3(1.1, 0.9, 166.4), "kind": "look"})
+	z.thing({"id": "way.cart", "p": fr * Vector3(-0.35, 0.95, 1.0), "kind": "look"})
 	z.thing({"id": "way.tube", "p": fr * Vector3(-1.5, 1.47, 5.7), "kind": "look"})
 	var said := ["It is quiet at the other end. Then somebody puts down a lid.", "Somebody is humming, a hundred and seventy paces off.", "It smells of cardamom.", "“… and tell them, the melon again.”"]
 	for e: Array in [[5.73, "way.tube.k"], [LONG - 2.78, "way.tube.d"]]:

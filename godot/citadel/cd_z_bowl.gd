@@ -14,6 +14,7 @@ const Garden := preload("res://citadel/cd_garden.gd")
 const Parts := preload("res://citadel/cd_parts.gd")
 const Cast := preload("res://citadel/cd_cast.gd")
 const Shell := preload("res://citadel/cd_shell.gd")
+const Shed := preload("res://citadel/cd_yard_shed.gd")
 
 const R := [28.0, 25.6, 22.4, 19.2, 16.0, 12.8, 9.6, 6.4]      # ring j lies between R[j + 1] and R[j], j metres down
 const STONE := "cu.#8b8475"               # what is dressed: the brinks, the stairs
@@ -388,7 +389,7 @@ static func _sown(z: Node3D) -> void:
 	var low := [[], [["cup.cr", 1.3], ["blood", 0.42], ["cup.or", 1.2], ["mossh", 1.1]], [["cup.or", 1.3], ["sprig", 0.75], ["cup.go", 1.3], ["blood", 0.46]], [["cup.go", 1.2], ["silver", 0.40], ["cup.wh", 1.3]],
 		[["cup.pk", 1.3], ["silver", 0.42], ["cup.mg", 1.3]], [["cup.bl", 1.3], ["silver", 0.42], ["cup.vi", 1.3]], [["cup.vi", 1.2], ["mondo", 1.1], ["cup.mg", 1.3]], [["night", 0.42], ["cup.mg", 1.3], ["mondo", 1.2], ["cup.cr", 1.3]]]
 	var mid := [[], [["blood", 0.85], ["quin.cr", 0.62], ["themeda", 0.9], ["firelily", 0.95], ["blood", 1.0]], [["themeda", 0.95], ["quin.sf", 0.62], ["berry", 0.95], ["quin.go", 0.60], ["stipa.go", 0.9]], [["quin.go", 0.62], ["silver", 0.70], ["thule.go", 0.85], ["lobelia", 0.85]],
-		[["thule.pk", 0.90], ["glassfin", 0.62], ["fan.t", 1.0], ["silver", 0.72], ["fan.r", 1.0]], [["fan.b", 1.05], ["glassfin", 0.66], ["thule.vi", 0.90], ["salvia", 1.05], ["pleat", 0.62]], [["mistfern", 0.62], ["quin.vi", 0.62], ["crown", 0.55], ["lupin", 1.1], ["thornwhip", 0.50]],
+		[["thule.pk", 0.90], ["glassfin", 0.62], ["fan.t", 0.72], ["thule.pk", 1.05], ["silver", 0.72], ["lobelia", 0.85], ["glassfin", 0.70], ["fan.r", 0.72]], [["fan.b", 1.05], ["glassfin", 0.66], ["thule.vi", 0.90], ["salvia", 1.05], ["pleat", 0.62]], [["mistfern", 0.62], ["quin.vi", 0.62], ["crown", 0.55], ["lupin", 1.1], ["thornwhip", 0.50]],
 		[["thornwhip", 0.50], ["firelily", 1.0], ["mistfern", 0.60], ["fireweed", 0.85], ["crown", 0.6]]]
 	var tall := [[], [["parrotia", 0.30], ["arbutus", 0.36], ["larch", 0.30]], [["parrotia", 0.26], ["larch", 0.26], ["arbutus", 0.30]], [["haze", 0.21], ["prism", 0.52], ["opalbark", 0.28]], [["lattice", 0.17], ["prism", 0.48], ["haze", 0.18]],
 		[["prism", 0.44], ["lattice", 0.15]], [["beard", 0.17], ["comb", 0.24], ["horst", 0.25]], [["horst", 0.22], ["beard", 0.14], ["comb", 0.19]]]
@@ -506,6 +507,12 @@ static func _flying(k: Cd) -> void:
 				pts.append(Vector3(cos(a) * x, y0 + float(q[1]), sin(a) * x))
 				pts.append(Vector3(cos(a) * x, y0 + float(q[1]) - 0.16, sin(a) * x))
 		k.sol_hull(pts)
+		if j % 2 == 1:      # on every second ring a hook in the wall beside them, for one's coat
+			k.push(look_in(at + 0.42 / r, r, y0 + 0.86))
+			k.lathe_z("bron", Vector3(0, 0, -0.01), 0.030, 0.030, 16)
+			k.tube("bron", PackedVector3Array([Vector3(0, 0, 0.0), Vector3(0, -0.004, 0.075), Vector3(0, 0.012, 0.108), Vector3(0, 0.042, 0.116)]), [0.0095, 0.0085, 0.0080, 0.0075], 8, true)
+			k.ball("bron", Vector3(0, 0.050, 0.117), 0.0125, 9)
+			k.pop()
 		var foot := at - 2.64 / r
 		var b := _brink(j) + 1.23
 		var n := maxi(2, roundi((r - 0.45 - b) / 0.52))
@@ -722,6 +729,8 @@ static func _portal(z: Node3D, k: Cd) -> void:
 		k.bx(DARK, s * 2.62 - 0.80, -0.02, 0.02, s * 2.62 + 0.80, 0.44, 0.52, 0.02, "bn")      # a seat on either hand, worn by those who take their clogs off here
 		k.sol_box(s * 2.62 - 0.80, 0.0, 0.0, s * 2.62 + 0.80, 0.44, 0.52)
 		k.put(_post(k), Transform3D(Basis.IDENTITY, Vector3(s * 1.86, 0.0, 0.62)))
+	k.put(Shed.bucket(k, "wal"), Transform3D(Basis(Vector3.UP, 0.6), Vector3(1.02, 0.0, -0.62)))      # a gardener's, who has gone in for something
+	k.sol_cyl(Vector3(1.02, 0, -0.62), 0.18, 0.4)
 	k.sol_box(-1.4, 3.3, -T, 1.4, H, 0.0)
 	k.bx(STONE, -W - 0.08, H - 0.02, -T - 0.08, W + 0.08, H + 0.20, 0.08, 0.02)
 	k.crest("poly", PackedVector2Array([v2(-W + 0.1, -T * 0.5), v2(W - 0.1, -T * 0.5)]), H + 0.20, 1.12, 0.78, {"kind": "step", "t": 0.5})
@@ -935,6 +944,12 @@ static func _things(z: Node3D, k: Cd) -> void:
 			c.ball("glass", Vector3(0, 0.41, 0), 0.035, 10)
 		k.put(nm, rad(a, r, -3.94))
 		var t := pol(a, r)
+		if q == 4:      # under this one there is a stone, and a slip leans on it
+			k.put(Garden.boulder(k, 2), Transform3D(Basis(Vector3.UP, 0.8).scaled(Vector3(0.14, 0.15, 0.14)), Vector3(t.x, -3.93, t.y)))
+			k.push(Transform3D(Basis(Vector3.UP, -a - PI * 0.5) * Basis(Vector3.RIGHT, -0.42), Vector3(t.x, -3.935, t.y) + Vector3(-cos(a), 0, -sin(a)) * 0.095))
+			k.bx("page.a", -0.034, 0.0, 0.0, 0.034, 0.046, 0.0008, 0.0)
+			k.pop()
+			continue
 		z.grow().put(["cobra", "ghost", "pleat"][q % 3], Vector3(t.x, -3.94, t.y), INF, [0.30, 0.50, 0.24][q % 3])
 	var mid := pol(deg_to_rad(107.0), 13.6)
 	z.thing({"id": "bowl.cloches", "p": Vector3(mid.x, -3.4, mid.y), "kind": "look", "reach": 2.4})

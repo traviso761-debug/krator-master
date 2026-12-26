@@ -11,6 +11,7 @@ const Parts := preload("res://citadel/cd_parts.gd")
 const Sets := preload("res://citadel/cd_sets.gd")
 const Old := preload("res://citadel/cd_old.gd")
 const Shed := preload("res://citadel/cd_yard_shed.gd")
+const Craft := preload("res://citadel/cd_craft.gd")
 const Way := preload("res://citadel/cd_z_way.gd")
 
 const WOOD := "wd.#7d735f"
@@ -59,7 +60,7 @@ static func _linen(z: Node3D) -> void:
 		var gap := 5 if q % 2 == 0 else 4
 		for i in range(a, b):
 			if not (q % 2 == 0 and i == gap):
-				_press(k, node(i, a), node(i + 1, a), rng)
+				_press(k, node(i, a), node(i + 1, a), rng, q == 1 and i == 7)
 			if not (q % 2 == 1 and i == gap):
 				_press(k, node(i, b), node(i + 1, b), rng)
 			_press(k, node(a, i), node(a, i + 1), rng)
@@ -104,7 +105,7 @@ static func _linen(z: Node3D) -> void:
 
 
 ## one mesh of shelf from a to b, seen from both sides, three stacks to a shelf
-static func _press(k: Cd, a: Vector2, b: Vector2, rng: RandomNumberGenerator) -> void:
+static func _press(k: Cd, a: Vector2, b: Vector2, rng: RandomNumberGenerator, missing := false) -> void:
 	var L := a.distance_to(b)
 	var along_x := absf(a.y - b.y) < 0.01
 	var nm := "press_%d" % int(L * 100)
@@ -122,7 +123,7 @@ static func _press(k: Cd, a: Vector2, b: Vector2, rng: RandomNumberGenerator) ->
 	k.put(nm, fr)
 	for i in LEVELS.size():
 		for j in 3:
-			if rng.randf() < 0.035:
+			if missing and i == 3 and j == 2:      # the one gap in all of it
 				continue
 			var at := Vector3((j - 1) * 0.50 + rng.randf_range(-0.012, 0.012), LEVELS[i] + 0.001, rng.randf_range(-0.012, 0.012))
 			k.put(_fold(k, rng.randi() % 6), fr * Transform3D(Basis(Vector3.UP, rng.randf_range(-0.03, 0.03) + (PI if rng.randf() < 0.5 else 0.0)), at))
@@ -471,6 +472,8 @@ static func _trimming(z: Node3D, k: Cd) -> void:
 			k.lathe_at("tin", v2(0.35 + 0.42 * j, 0.10), PackedVector2Array([v2(0.0, 0.855), v2(0.085, 0.855), v2(0.09, 0.86), v2(0.09, 1.02), v2(0.03, 1.09), v2(0.03, 1.13), v2(0.024, 1.13), v2(0.0, 1.10)]), 16)
 			k.tube("tin", PackedVector3Array([Vector3(0.43 + 0.42 * j, 0.90, 0.10), Vector3(0.52 + 0.42 * j, 1.06, 0.10), Vector3(0.55 + 0.42 * j, 1.13, 0.10)]), 0.009, 7, true)
 		k.lathe_at("rope", v2(1.95, -0.05), PackedVector2Array([v2(0.0, 0.856), v2(0.13, 0.856), v2(0.145, 0.88), v2(0.145, 0.97), v2(0.13, 0.99), v2(0.0, 0.99)]), 20)      # wick, by the drum
+		for j in 2:
+			k.put(Craft.shears(k, 0.18, "iron"), Transform3D(Basis(Vector3.UP, 0.5 + 1.9 * j), Vector3(-0.30 - 0.62 * j, 0.855, -0.20 + 0.05 * j)))
 		k.pop()
 		k.put(Old.flame(k), Transform3D(Basis.IDENTITY, Vector3(float(q[0]) - 0.1, 0.856, float(q[1]))))
 		z.omni(Vector3(float(q[0]) - 0.1, 1.52, float(q[1])), Old.WARM, 1.7, 9.0, {"nogi": true, "spec": 0.5, "fog": 0.6, "flick": 0.2, "size": 0.02})
@@ -478,6 +481,13 @@ static func _trimming(z: Node3D, k: Cd) -> void:
 		var zz := -51.6 + 0.24 * j
 		k.tube(WOOD, PackedVector3Array([Vector3(-21.6, 0.0, zz), Vector3(-20.85, 2.9, zz)]), 0.012, 7)
 		k.tube("bron", PackedVector3Array([Vector3(-20.85, 2.9, zz), Vector3(-20.80, 3.08, zz)]), 0.007, 6, true)
+		k.tube("wick", PackedVector3Array([Vector3(-20.80, 3.08, zz), Vector3(-20.785, 3.13, zz)]), 0.0055, 6, true)
+		k.tube("bron", PackedVector3Array([Vector3(-20.853, 2.90, zz), Vector3(-20.855, 2.96, zz - 0.045), Vector3(-20.845, 3.00, zz - 0.080), Vector3(-20.850, 2.965, zz - 0.105), Vector3(-20.858, 2.935, zz - 0.088)]), 0.0045, 6, true)      # the hook
+		k.tube("bron", PackedVector3Array([Vector3(-20.853, 2.90, zz), Vector3(-20.840, 2.985, zz + 0.055)]), 0.0045, 6)
+		k.push(Transform3D(Basis(Vector3(0, 0, 1), -0.25), Vector3(-20.838, 2.985, zz + 0.056)))      # the snuffer: a small bell
+		k.lathe("bron", PackedVector2Array([v2(0.026, -0.030), v2(0.020, 0.010), v2(0.008, 0.030), v2(0.0, 0.034)]), 12)
+		k.lathe("bron", PackedVector2Array([v2(0.0, 0.026), v2(0.017, 0.004), v2(0.0235, -0.030), v2(0.026, -0.030)]), 12)
+		k.pop()
 	k.bx(DARK, -20.95, 2.30, -52.0, -20.66, 2.36, -49.3, 0.006)
 	z.thing({"id": "under.lamps.bench", "p": Vector3(-24.2, 0.95, -38.0), "kind": "use"})
 	# the book of what goes out, and with whom: open on the far bench, at an old page
@@ -506,6 +516,11 @@ static func _oil(z: Node3D, k: Cd) -> void:
 	for j in 6:
 		k.put(Parts.jar(k, 0.62, "terrw", "terrw"), Transform3D(Basis(Vector3.UP, j), Vector3(-53.6 + 0.55 * (j % 3), 0.0, -53.9 + 0.6 * int(j / 3))))
 		k.sol_box(-53.8 + 0.55 * (j % 3), 0, -54.1 + 0.6 * int(j / 3), -53.4 + 0.55 * (j % 3), 0.6, -53.7 + 0.6 * int(j / 3))
+	k.put(Way.barrel(k, 0.52), Transform3D(Basis.IDENTITY, Vector3(-54.72, 0.0, -47.35)))      # and the one that does not smoke
+	k.push(Transform3D(Basis(Vector3.UP, 0.4), Vector3(-54.72, 0.522, -47.35)))
+	Parts.over_round(k, "mu.#b9ab8e", 0.66, 0.172)
+	k.pop()
+	k.sol_cyl(Vector3(-54.72, 0, -47.35), 0.20, 0.52)
 	k.put(_lantern(k), Transform3D(Basis.IDENTITY, Vector3(-55.0, 2.72, -44.8)))      # (glass all round: nobody brings a bare flame in here)
 	k.tube("iron", PackedVector3Array([Vector3(-55.0, 2.72, -44.8), Vector3(-55.0, 4.6, -44.8)]), 0.005, 5)
 	z.omni(Vector3(-55.0, 2.45, -44.8), Old.WARM, 2.0, 10.0, {"nogi": true, "spec": 0.4, "fog": 0.5, "size": 0.05})

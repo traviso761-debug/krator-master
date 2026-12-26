@@ -32,7 +32,8 @@ const HUB := 4.44
 const HOME := 59.47                # degrees south
 const INK := "pt.#e8e0cc"
 const SLATE := "cu.#45443f"
-const WALL := "pt.#4b74a8"          # a blue lime, and what is drawn on it is white
+const SKY := "lw.#2f4d78"            # overhead, as the sky is before it is dark
+const WALL := "lw.#53799c"          # a blue lime, and what is drawn on it is white
 const BEDS := [-8.0, 0.0, 8.0]
 const TURN := 44.0                 # seconds for a day, when somebody turns the key
 
@@ -154,7 +155,7 @@ static func build(z: Node3D) -> void:
 	var P: PackedVector2Array = r["poly"]
 	k.sol_floor(P, 0.0)
 	k.flat(SLATE, P, 0.0, true)
-	k.flat(WALL, P, HIGH, false)
+	k.flat(SKY, P, HIGH, false)
 	Rooms.shade_top(z, P, HIGH + 0.25)
 	var st := {"door": {"h": {"head": "flat", "orders": [[0.085, -0.022, "wal"]], "rev": WALL, "sill": SLATE}}}
 	var sky := {"y": 1.25, "w": 1.5, "h": 1.7, "head": "round", "orders": [[0.030, -0.012, INK]], "rev": WALL, "deep": 0.62, "open": true, "sill": SLATE, "window": true}

@@ -462,8 +462,8 @@ static func _hot(z: Node3D) -> void:
 		var n := inward(q[0], q[1])
 		k.put(nm, Transform3D(Basis.looking_at(-n, Vector3.UP if absf(n.y) < 0.97 else Vector3.FORWARD), on_dome(q[0], q[1])))
 		list.append([on_dome(q[0], q[1], 0.05), n, q[2], TINT[q[3]]])
-	z.stars("Star", list, {"mid": HOT, "floor": 0.0, "n": 8, "ap": 8.0, "turn": 0.0, "top": SPRING + DH}, {"air": 0.17, "spot": 0.72, "breath": 0.10})
-	z.area(Vector3(HOT.x, 12.2, HOT.y), Vector3(0, -1, 0), 6.0, 6.0, Color(0.92, 0.97, 1.0), 0.26, 13.0, {"role": "day", "gi": 1.3, "fog": 0.9, "spec": 0.4})
+	z.stars("Star", list, {"mid": HOT, "floor": 0.0, "n": 8, "ap": 8.0, "turn": 0.0, "top": SPRING + DH}, {"air": 0.17, "spot": 1.05, "breath": 0.10})
+	z.area(Vector3(HOT.x, 12.2, HOT.y), Vector3(0, -1, 0), 6.0, 6.0, Color(0.80, 0.97, 1.0), 0.52, 14.0, {"role": "day", "gi": 1.3, "fog": 0.9, "spec": 0.4})
 	_navel(z)
 	_hours(z)
 	# in three of its walls somewhere to wash, with a basin and a cock; on the furnace's side a hand to knock with

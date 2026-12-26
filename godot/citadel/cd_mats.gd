@@ -31,6 +31,7 @@ const BRICK := {"": [Vector3(0.400, 0.262, 0.160), Vector3(0.330, 0.172, 0.104),
 ## stuffs that take a colour: norm: the picture's own mean is divided out, so the hue is what one sees
 const FAM := {
 	"hide": {"lib": "hide.pachyderm", "tile": 0.9, "sat": 0.3, "norm": true, "macro_k": 0.4, "nscale": 1.0, "spec": 0.25},                                                        # a beast's skin
+	"lw": {"cs": "cd_wall", "lib": "plaster.limewash.red", "tile": 3.7, "norm": true, "nscale": 0.45, "flake": 0.25, "cloud": 0.55, "brush": 0.32, "spec": 0.22},              # the same within doors, where no rain has drawn it out
 	"pt": {"cs": "cd_wall", "lib": "plaster.limewash.red", "tile": 2.6, "norm": true, "nscale": 0.55, "flake": 0.42, "cloud": 0.62, "brush": 0.75, "spec": 0.30},              # lime paint
 	"ta": {"cs": "cd_wall", "lib": "plaster.ochre", "tile": 3.4, "norm": true, "nscale": 0.14, "flake": 0.10, "cloud": 0.95, "brush": 0.85, "rough_mul": 0.36, "rough_add": 0.08, "rough_min": 0.14, "spec": 0.5},   # polished lime (tadelakt)
 	"tl": {"cs": "cd_pic", "art": "pi_tile", "size": Vector2(0.52, 0.52), "metres": true, "tess": 0.0, "age": 0.35, "rough": 0.20, "sat": 1.0},                    # glazed tile, a gilt seed in every star of it
@@ -53,6 +54,7 @@ const FAM := {
 	"sy": {"s": "sn_glow", "lib": "glass.frosted", "glows": 1.0, "energy": 0.9, "tile": 0.7, "lit": 1.0, "rim": 0.6},                                            # coloured glass or syrup with a lamp behind it
 	"ln": {"s": "sn_glow", "lib": "glass.frosted", "glows": 1.0, "energy": 1.5, "tile": 0.7, "lit": 1.0, "rim": 0.6, "eve": 0.05},                               # ... whose lamp is lit at dusk
 	"sd": {"lib": "fruit.seeds", "tile": 0.55, "sat": 0.0, "norm": true, "macro_k": 0.25, "nscale": 1.0, "spec": 0.3},                                            # grain, in the heap
+	"kn": {"lib": "cloth.knit", "tile": 0.11, "sat": 0.0, "norm": true, "macro_k": 0.1, "nscale": 1.2, "rough_add": 0.2, "spec": 0.08},                          # knitted wool
 	"wo": {"lib": "cloth.wool", "tile": 0.42, "sat": 0.0, "norm": true, "macro_k": 0.2, "nscale": 1.0, "rough_add": 0.2, "spec": 0.1},                          # wool
 	"bu": {"lib": "cloth.weave.burlap", "tile": 0.30, "sat": 0.0, "norm": true, "macro_k": 0.4, "nscale": 0.8, "rough_add": 0.2, "spec": 0.1, "both": true},     # sacking
 	"pp": {"lib": "paper.parchment", "tile": 1.2, "sat": 0.3, "norm": true, "macro_k": 0.4, "nscale": 0.5, "rough_add": 0.1, "spec": 0.2, "both": true},         # paper on laths, painted
@@ -137,7 +139,12 @@ const CD := {
 	"sint": {"lib": "ground.travertine.white", "tile": 1.7, "macro_k": 0.3, "nscale": 1.0, "sat": 0.75, "spec": 0.35},      # what hot water leaves behind it: small white terraces
 	"grav": {"lib": "ground.gravel019", "tile": 1.5, "tint": "fff4e4", "gain": 1.2, "macro_k": 0.5, "nscale": 0.8, "spec": 0.2},
 	"grav.r": {"lib": "ground.gravel019", "tile": 1.5, "tint": "f0a078", "gain": 1.1, "macro_k": 0.5, "nscale": 0.8, "spec": 0.2},
-	"surk": {"lib": "ground.gravel019", "tile": 1.5, "sat": 0.55, "norm": true, "tint": "6b3a2c", "macro_k": 0.7, "nscale": 0.8, "spec": 0.10},      # bricks beaten to a gravel: what garden walks are strewn with here
+	"pb.star": {"lib": "res://citadel/data/art/pb_star", "tile": 1.6, "macro_k": 0.35, "nscale": 1.0, "spec": 0.22},      # walks of river pebbles, set on edge in lime (tools/make_pebble.py)
+	"pb.rose": {"lib": "res://citadel/data/art/pb_rose", "tile": 1.6, "macro_k": 0.35, "nscale": 1.0, "spec": 0.22},
+	"pb.scale": {"lib": "res://citadel/data/art/pb_scale", "tile": 1.6, "macro_k": 0.35, "nscale": 1.0, "spec": 0.22},
+	"pb.vine": {"lib": "res://citadel/data/art/pb_vine", "tile": 1.6, "macro_k": 0.35, "nscale": 1.0, "spec": 0.22},      # (a border .533 m wide, three to a picture)
+	"pb.moon": {"lib": "res://citadel/data/art/pb_moon", "tile": 1.6, "macro_k": 0.35, "nscale": 1.0, "spec": 0.22},      # (the giant through one day)
+	"surk": {"lib": "ground.gravel019", "tile": 1.5, "sat": 0.45, "norm": true, "tint": "6a4639", "macro_k": 0.7, "nscale": 0.8, "spec": 0.10},      # bricks beaten to a gravel: what garden walks are strewn with here
 	"cobb": {"lib": "paving.cobblestone_01", "tile": 2.4, "macro_k": 0.5, "nscale": 0.9, "spec": 0.25},
 	"bark.r": {"lib": "bark.cedar.red", "tile": 1.7, "tint": "a25a40", "gain": 1.25, "macro_k": 0.6, "nscale": 1.2, "spec": 0.12}, "bark.c": {"lib": "bark.cedar.red", "tile": 1.7, "sat": 0.85, "macro_k": 0.6, "nscale": 1.4, "spec": 0.12}, "bark.g": {"lib": "bark.cedar.red", "tile": 1.7, "sat": 0.28, "norm": true, "tint": "5d5347", "macro_k": 0.5, "nscale": 1.4, "spec": 0.12}, "bark.o": {"lib": "bark.mossy", "tile": 1.5, "macro_k": 0.6, "nscale": 1.1, "spec": 0.12},
 	"ende": {"lib": "wood.endgrain", "tile": 1.0, "sat": 0.22, "norm": true, "tint": "8d8779", "macro_k": 0.1, "nscale": 0.9, "spec": 0.12},      # the ends of split wood, a year old: pale, ...
@@ -214,7 +221,8 @@ const CD := {
 	"gceil": {"lib": X + "mughal-gilt-ceiling", "tile": 2.0, "macro_k": 0.1, "nscale": 0.4, "spec": 0.4},
 	"coff": {"lib": "ceiling.coffer.mandala", "tile": 2.4, "macro_k": 0.1, "nscale": 0.7},
 	"nstar": {"lib": "ceiling.night.stars", "tile": 2.6, "macro_k": 0.2, "nscale": 0.4},
-	"cedar": {"lib": "wood.cedar.moorish", "tile": 2.2, "macro_k": 0.15, "nscale": 0.6}, "cedar.d": {"lib": "wood.cedar.moorish", "tile": 2.2, "tint": "8c7f70", "sat": 0.55, "macro_k": 0.5, "nscale": 0.6},
+	"cedar": {"lib": "wood.cedar.moorish", "tile": 2.2, "macro_k": 0.15, "nscale": 0.6}, "cedar.m": {"lib": "wood.cedar.moorish", "tile": 2.2, "tint": "b49a80", "sat": 0.80, "macro_k": 0.45, "nscale": 0.8},
+	"cedar.d": {"lib": "wood.cedar.moorish", "tile": 2.2, "tint": "8c7f70", "sat": 0.55, "macro_k": 0.5, "nscale": 0.6},
 	"carvw": {"lib": "wood.carved.reddish", "tint": "a8714e", "tile": 1.6, "macro_k": 0.3, "nscale": 0.9},
 	"mail": {"lib": "armor.mail.hamata", "tile": 0.32, "metal": 0.9, "macro_k": 0.1},
 	"plank": {"lib": "wood.softwood", "tile": 1.8, "macro_k": 0.3, "nscale": 0.5, "rough_mul": 0.75, "tint": "d6bb92", "sat": 0.72, "gain": 0.86, "spec": 0.26},
@@ -532,7 +540,7 @@ const CD := {
 	"g.melt": {"s": "sn_glow", "lib": "stone.alabaster", "glow": Vector3(1.0, 0.50, 0.10), "energy": 5.0, "tile": 0.3, "flick": 0.4, "lit": 1.0}, "g.cool": {"s": "sn_glow", "lib": "metal.gold", "glow": Vector3(1.0, 0.24, 0.03), "energy": 1.1, "tile": 0.4, "lit": 1.0},
 	# the Vizier's house: ink on lime, and one colour
 	"dues": {"cs": "cd_dues", "lib": "plaster.limewash.red", "tile": 2.6, "tint": "cbc4b2", "room": Vector4(-20.0, -6.0, -2.0, 18.0), "begin": -12.9, "foot": 1.14, "year": 0.3119, "years": 194.0, "bare": 2.0,
-		"pay": ["c98a1a", "3a2331", "9a2415", "ddd3bb", "1b6a4b", "173a88", "2b9a93", "bd5f34"], "gi": Color(0.34, 0.20, 0.09)},      # the painted accounts of the counting hall: grain, iron, silk, salt, copper, indigo, opal, tea
+		"pay": ["c98a1a", "3a2331", "9a2415", "ddd3bb", "1b6a4b", "173a88", "2b9a93", "bd5f34"], "sky_lo": "7fa9b4", "sky_hi": "2a4a86", "gi": Color(0.20, 0.22, 0.24)},      # the painted accounts of the counting hall: grain, iron, silk, salt, copper, indigo, opal, tea
 	"two": {"cs": "cd_two", "art": "sh_orchard", "lib": "plaster.limewash.red", "tile": 2.6, "tint": "2f62cf", "shade": Vector3(0.36, 0.27, 0.52), "gi": Color(0.04, 0.12, 0.50)},      # the court of one tree: two in the afternoon, painted
 	"two.o": {"cs": "cd_two", "art": "sh_orchard", "lib": "plaster.limewash.red", "tile": 2.6, "tint": "2f62cf", "shade": Vector3(0.36, 0.27, 0.52), "at": Vector3(118, 1, 195), "gi": Color(0.04, 0.12, 0.50)},      # (... in the citadel's own axes)
 	"two.f": {"lib": "rock.marble.white", "tile": 2.4, "sat": 0.35, "norm": true, "tint": "cf9a55", "nscale": 0.12, "rough_mul": 0.9, "rough_add": 0.12, "spec": 0.3, "macro_k": 0.5},      # (the patch of sun on its pavement: pale stone ...
@@ -676,10 +684,11 @@ const CD := {
 	"g.sky": {"s": "sn_glow", "lib": "stone.alabaster", "glow": Vector3(0.12, 0.55, 1.0), "energy": 1.9, "tile": 0.5, "flick": 1.0, "lit": 1.0},
 	"g.violet": {"s": "sn_glow", "lib": "stone.alabaster", "glow": Vector3(0.42, 0.12, 1.0), "energy": 2.0, "tile": 0.5, "flick": 1.0, "lit": 1.0},
 	"g.cove": {"s": "sn_glow", "lib": "plaster.white_stucco_02", "glow": Vector3(1.0, 0.62, 0.28), "energy": 1.5, "tile": 1.6, "lit": 1.0},      # plaster with a lamp behind a lip
-	"g.flask.b": {"s": "sn_glow", "lib": "plaster.white_stucco_02", "glow": Vector3(0.14, 0.40, 1.0), "energy": 0.70, "tile": 1.6, "rim": 0.8, "near": Vector2(0.62, 0.05), "lit": 0.10, "gi": Color(0.03, 0.06, 0.12), "emit": Color(0, 0, 0), "e": 0.0},
-	"g.flask.r": {"s": "sn_glow", "lib": "plaster.white_stucco_02", "glow": Vector3(1.0, 0.13, 0.20), "energy": 0.66, "tile": 1.6, "rim": 0.8, "near": Vector2(0.62, 0.05), "lit": 0.10, "gi": Color(0.10, 0.02, 0.03), "emit": Color(0, 0, 0), "e": 0.0},
-	"g.flask.g": {"s": "sn_glow", "lib": "plaster.white_stucco_02", "glow": Vector3(0.12, 0.85, 0.42), "energy": 0.56, "tile": 1.6, "rim": 0.8, "near": Vector2(0.62, 0.05), "lit": 0.10, "gi": Color(0.02, 0.09, 0.05), "emit": Color(0, 0, 0), "e": 0.0},
-	"g.flask": {"s": "sn_glow", "lib": "plaster.white_stucco_02", "glow": Vector3(1.0, 0.50, 0.18), "energy": 0.62, "tile": 1.6, "rim": 0.8, "near": Vector2(0.62, 0.05), "lit": 0.10, "gi": Color(0.10, 0.07, 0.04), "emit": Color(0, 0, 0), "e": 0.0},      # a wall behind a pierced screen, with a row of small lamps at its foot (UV.y 0: the lamps)
+	"g.flask": {"cs": "cd_flask", "glow": Vector3(1.0, 0.33, 0.045), "energy": 0.95, "lit": 0.10, "gi": Color(0.10, 0.05, 0.02), "emit": Color(0, 0, 0), "e": 0.0},      # a small lamp, and before it a glass of its own
+	"g.flask.b": {"cs": "cd_flask", "glow": Vector3(0.045, 0.21, 1.0), "hot": Vector3(0.55, 0.72, 1.0), "energy": 0.95, "lit": 0.10, "gi": Color(0.03, 0.05, 0.12), "emit": Color(0, 0, 0), "e": 0.0},
+	"g.flask.r": {"cs": "cd_flask", "glow": Vector3(1.0, 0.030, 0.055), "hot": Vector3(1.0, 0.45, 0.25), "energy": 0.90, "lit": 0.10, "gi": Color(0.10, 0.01, 0.02), "emit": Color(0, 0, 0), "e": 0.0},
+	"g.flask.g": {"cs": "cd_flask", "glow": Vector3(0.025, 0.62, 0.21), "hot": Vector3(0.75, 1.0, 0.45), "energy": 0.80, "lit": 0.10, "gi": Color(0.01, 0.08, 0.04), "emit": Color(0, 0, 0), "e": 0.0},
+	"lutew": {"lib": "wood.timber", "tile": 0.55, "norm": true, "tint": "bd8c50", "sat": 0.55, "macro_k": 0.30, "nscale": 0.22, "rough_mul": 0.62, "rough_add": 0.10, "spec": 0.42},      # spruce, varnished, and forty years old: what the strings lie on
 	"g.dice": {"s": "sn_glow", "lib": "stone.alabaster", "glow": Vector3(1.0, 0.72, 0.42), "energy": 0.95, "tile": 0.7, "lit": 1.0},      # a lamp inside a block of alabaster
 	"g.moon": {"s": "sn_glow", "lib": "stone.alabaster", "glow": Vector3(0.74, 0.86, 1.0), "energy": 0.66, "tile": 0.8, "lit": 1.0, "eve": 0.02},      # an alabaster disc with a lamp behind it, once it is dark
 	"g.star": {"s": "sn_glow", "lib": "metal.steel.hammered", "glow": Vector3(0.52, 0.70, 1.0), "energy": 0.55, "tile": 0.5, "lit": 1.0},      # a lamp of pierced silver, seen from outside
@@ -934,6 +943,8 @@ func mat(key: String) -> Material:
 			m.set_shader_parameter("bed", pic_ if pic_ != null else tex(lib, "albedo"))
 		"cd_coin":
 			m.set_shader_parameter("song", _song())
+		"cd_flask":
+			pass
 		"cd_dye":
 			m.set_shader_parameter("grain", tex(lib, "roughness"))
 		"cd_paper", "cd_towel", "cd_lens", "cd_bottle", "cd_thin", "cd_hide":

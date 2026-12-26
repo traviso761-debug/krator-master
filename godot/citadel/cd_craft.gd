@@ -739,3 +739,262 @@ static func sign_of(k: Cd, j: int, key: String, s := 0.4, t := 0.03, line := "gi
 				p.tube(line, PackedVector3Array([Vector3(-x * s, y * s, t), Vector3(x * s, y * s, t)]), s * 0.022, 5)
 			put.call(PackedVector2Array([v2(-0.80, -0.82), v2(0.80, -0.82), v2(0.80, -0.72), v2(-0.80, -0.72)]), line, t)
 	return nm
+
+
+## something with strings, to hang on a wall by its head: the loop of its cord is at the origin, its back to the wall (z 0), its strings to the room.
+## kind 0 the short lute with its head bent back, 1 the long-necked one, 2 the fiddle that stands on a spike, its bow beside it
+static func lute(k: Cd, kind: int, dark := "wal", light := "wal.p") -> String:
+	var nm := "lute_%d_%s_%s" % [kind, dark, light]
+	if k.has_part(nm):
+		return nm
+	var p := k.piece(nm, 46.0)
+	var L: float = [0.47, 0.35, 0.19][kind]            # the body: long, half its width, deep
+	var W: float = [0.178, 0.098, 0.095][kind]
+	var D: float = [0.160, 0.092, 0.190][kind]
+	var N: float = [0.21, 0.70, 0.43][kind]            # the neck
+	var hang: float = [0.050, 0.150, 0.170][kind]      # what is over the neck
+	var F: float = D + 0.012                           # how far the strings' side stands from the wall
+	var top := -hang
+	var foot := top - N - L
+	const PEAR := [0.13, 0.42, 0.66, 0.84, 0.95, 1.0, 0.99, 0.93, 0.82, 0.67, 0.49, 0.31, 0.17]
+	if kind < 2:
+		var out := PackedVector2Array()
+		for i in PEAR.size():
+			out.append(Vector2(-W * float(PEAR[i]), foot + L * i / 12.0))
+		for i in range(PEAR.size() - 1, -1, -1):
+			out.append(Vector2(W * float(PEAR[i]), foot + L * i / 12.0))
+		var ribs := 11 if kind == 0 else 7
+		for m in ribs:      # the bowl, of ribs as thin as a coin, dark and light
+			var rows: Array = []
+			for i in PEAR.size():
+				var w := W * float(PEAR[i])
+				var row := PackedVector3Array()
+				for q in 4:
+					var a := PI * (m + q / 3.0) / ribs
+					row.append(Vector3(cos(a) * w, foot + L * i / 12.0, F - sin(a) * D * pow(float(PEAR[i]), 0.85)))
+				rows.append(row)
+			p.sheet(dark if m % 2 == 0 else light, rows, false, 1.0, true)
+		p.plate("lutew", out, F)
+		var rim := PackedVector3Array()
+		for q in out:
+			rim.append(Vector3(q.x, q.y, F))
+		rim.append(rim[0])
+		p.tube("horn", rim, 0.0022, 5)
+		var roses: Array = [[0.0, 0.60, 0.034], [-0.082, 0.47, 0.017], [0.082, 0.47, 0.017]] if kind == 0 else [[-0.030, 0.62, 0.009], [0.030, 0.62, 0.009], [0.0, 0.70, 0.009]]
+		for q: Array in roses:      # and in its face a rose, cut out of the wood itself
+			var c := Vector2(q[0], foot + L * float(q[1]))
+			p.plate("blk", Cd.ring(22, q[2], c), F + 0.0006)
+			var ring := PackedVector3Array()
+			for i in 23:
+				ring.append(Vector3(c.x + cos(TAU * i / 22.0) * float(q[2]), c.y + sin(TAU * i / 22.0) * float(q[2]), F + 0.0012))
+			p.tube("horn", ring, 0.0016 if kind == 0 else 0.0010, 5)
+			if float(q[2]) > 0.012:
+				for i in 6:
+					for s: float in [-1.0, 1.0]:
+						var a := TAU * i / 6.0
+						var b := a + s * TAU / 3.0
+						p.tube("lutew", PackedVector3Array([Vector3(c.x + cos(a) * float(q[2]), c.y + sin(a) * float(q[2]), F + 0.0010), Vector3(c.x + cos(b) * float(q[2]), c.y + sin(b) * float(q[2]), F + 0.0010)]), 0.0011, 4)
+	else:
+		var c := Vector3(0, foot + L * 0.5, F - W)
+		p.ball(dark, c, W, 22, 0.98)
+		for m in 9:      # inlaid with ribs of bone
+			var arc := PackedVector3Array()
+			var a := PI * (m + 0.5) / 9.0
+			for i in 13:
+				var e := PI * i / 12.0
+				arc.append(c + Vector3(cos(a) * sin(e), cos(e) * 0.98, -sin(a) * sin(e)) * (W + 0.0008))
+			p.tube("horn", arc, 0.0011, 4)
+		p.lathe_z("hide", c + Vector3(0, 0, W * 0.62), 0.076, W * 0.40, 26)
+		p.tube("steel", PackedVector3Array([Vector3(0, foot + 0.004, c.z), Vector3(0, foot - 0.125, c.z)]), [0.0055, 0.0030], 8, true)
+	# the neck, and what is tied round it
+	var back := F - 0.024
+	if kind == 2:
+		p.push(Transform3D(Basis.IDENTITY, Vector3(0, top - N, F - W)))
+		p.lathe(dark, PackedVector2Array([Vector2(0.013, -0.01), Vector2(0.015, 0.02), Vector2(0.012, 0.04), Vector2(0.0135, N * 0.5), Vector2(0.0145, N - 0.03), Vector2(0.019, N - 0.01), Vector2(0.020, N + 0.09), Vector2(0.012, N + 0.10), Vector2(0.016, N + 0.12), Vector2(0.007, N + 0.145), Vector2(0.0, N + 0.150)]), 14)
+		for y: float in [0.012, 0.030, N - 0.02, N + 0.004, N + 0.088, N + 0.104]:
+			p.lathe("horn", PackedVector2Array([Vector2(0.0135, y - 0.002), Vector2(0.0205 if y > N - 0.03 else 0.0165, y), Vector2(0.0135, y + 0.002)]), 14)
+		for i in 4:
+			var s := 1.0 if i % 2 == 0 else -1.0
+			p.tube(light, PackedVector3Array([Vector3(-s * 0.016, N + 0.016 + 0.020 * i, 0), Vector3(s * 0.052, N + 0.016 + 0.020 * i, 0)]), 0.0036, 7, true)
+			p.ball(light, Vector3(s * 0.058, N + 0.016 + 0.020 * i, 0), 0.0085, 9)
+		p.pop()
+	else:
+		var wide := 0.0165 if kind == 0 else 0.0125
+		p.bx(dark, -wide, top - N - 0.02, back, wide, top, F + 0.003, 0.005)
+		p.bx("blk", -wide + 0.001, top - N - 0.03, F + 0.003, wide - 0.001, top, F + 0.0052, 0.0)
+		for i in ([6, 15][kind] as int):
+			var y := top - (N + (0.0 if kind == 0 else 0.05)) * (1.0 - pow(2.0, -(i + 1) / 12.0)) * (1.75 if kind == 0 else 1.55)
+			if y < top - N - 0.01:
+				break
+			p.tube("horn", PackedVector3Array([Vector3(-wide - 0.001, y, back + 0.004), Vector3(-wide - 0.0008, y, F + 0.0058), Vector3(wide + 0.0008, y, F + 0.0058), Vector3(wide + 0.001, y, back + 0.004)]), 0.0009, 4)
+		if kind == 0:      # its head is bent back, nearly to the wall
+			var end := Vector3(0, top + 0.040, F - 0.150)
+			var from := Vector3(0, top - 0.004, F - 0.008)
+			p.tube(dark, PackedVector3Array([from, from.lerp(end, 0.5), end]), [0.0175, 0.0150, 0.0105], 6, true)
+			for i in 6:
+				var c := from.lerp(end, 0.16 + 0.14 * i)
+				var s := 1.0 if i % 2 == 0 else -1.0
+				p.tube("blk", PackedVector3Array([c - Vector3(s * 0.018, 0, 0), c + Vector3(s * 0.036, 0, 0)]), 0.0032, 6, true)
+				p.ball("blk", c + Vector3(s * 0.041, 0, 0), 0.0072, 8, 1.3)
+		else:
+			p.bx(dark, -0.015, top, back + 0.002, 0.015, top + 0.125, F + 0.001, 0.005)
+			p.bx("horn", -0.0155, top + 0.114, back + 0.001, 0.0155, top + 0.120, F + 0.002, 0.001)
+			for i in 3:
+				p.tube("blk", PackedVector3Array([Vector3(0, top + 0.030 + 0.032 * i, F), Vector3(0, top + 0.030 + 0.032 * i, F + 0.030)] if i != 1 else [Vector3(0.01, top + 0.062, F - 0.012), Vector3(0.042, top + 0.062, F - 0.012)]), 0.0032, 6, true)
+				p.ball("blk", Vector3(0, top + 0.030 + 0.032 * i, F + 0.034) if i != 1 else Vector3(0.047, top + 0.062, F - 0.012), 0.0085, 8, 0.8)
+	# the bridge and the strings
+	var low := foot + L * (0.17 if kind < 2 else 0.42)
+	var half: float = [0.034, 0.010, 0.010][kind]
+	p.bx(dark, -half - 0.010, low - 0.005, F - 0.001, half + 0.010, low + 0.004, F + (0.009 if kind < 2 else 0.013), 0.002)
+	var n: int = [9, 3, 4][kind]
+	for i in n:
+		var u := (i / (n - 1.0) - 0.5) * 2.0
+		var z1 := F + 0.0065 if kind < 2 else F - W + 0.022
+		p.tube("horn" if i % 3 else "brass", PackedVector3Array([Vector3(u * half, low if kind < 2 else foot + 0.004, F + 0.0095 if kind < 2 else F - W * 0.3), Vector3(u * half, low, F + (0.0095 if kind < 2 else 0.0135)), Vector3(u * [0.0125, 0.0070, 0.0100][kind], top - 0.002, z1)]), 0.0008, 4)
+	# its cord, and its loop on the nail
+	var tie := top + ([-0.012, 0.004, 0.090][kind] as float)
+	var out_ := F - (0.010 if kind < 2 else W)
+	for s: float in [-1.0, 1.0]:
+		p.tube("wo.#7d1f2c", PackedVector3Array([Vector3(s * [0.018, 0.016, 0.018][kind], tie, out_), Vector3(s * 0.012, tie * 0.45, lerpf(out_, 0.02, 0.6)), Vector3(0.0, 0.004, 0.022)]), 0.0022, 5)
+	for i in 9:      # and a tassel to it, down one side
+		var a := TAU * i / 9.0
+		p.tube("wo.#7d1f2c", PackedVector3Array([Vector3(0.022, tie - 0.03, out_ + 0.004), Vector3(0.022 + cos(a) * 0.006, tie - 0.055, out_ + 0.004 + sin(a) * 0.006), Vector3(0.022 + cos(a) * 0.009, tie - 0.115, out_ + 0.004 + sin(a) * 0.008)]), 0.0013, 3)
+	if kind == 2:      # the bow, on the same nail
+		p.tube(light, PackedVector3Array([Vector3(0.105, -0.02, 0.03), Vector3(0.120, -0.20, 0.034), Vector3(0.122, -0.46, 0.034), Vector3(0.108, -0.66, 0.03)]), [0.0045, 0.0050, 0.0050, 0.0035], 7, true)
+		p.quad("horn", Vector3(0.098, -0.655, 0.026), Vector3(0.098, -0.655, 0.036), Vector3(0.096, -0.040, 0.036), Vector3(0.096, -0.040, 0.026), Vector3(-1, 0, 0))
+		p.quad("horn", Vector3(0.099, -0.655, 0.036), Vector3(0.099, -0.655, 0.026), Vector3(0.097, -0.040, 0.026), Vector3(0.097, -0.040, 0.036), Vector3(1, 0, 0))
+		p.tube("wo.#7d1f2c", PackedVector3Array([Vector3(0.104, -0.03, 0.03), Vector3(0.05, 0.0, 0.022), Vector3(0.0, 0.003, 0.02)]), 0.0018, 4)
+	return nm
+
+
+## the harp that is played kneeling: its sounding-box goes up and leans over, skin on it; the bar the strings are tied to lies below, and what is left of every string hangs down from it.
+## It stands on a foot of its own at the origin, its bar toward +x
+static func chang(k: Cd, dark := "wal", skin_ := "le.#6b2f22", thread := "wo.#7d1f2c") -> String:
+	var nm := "chang_" + dark
+	if k.has_part(nm):
+		return nm
+	var p := k.piece(nm, 46.0)
+	p.bx(dark, -0.10, 0.0, -0.13, 0.52, 0.035, 0.13, 0.008)
+	for x: float in [-0.02, 0.44]:
+		p.bx(dark, x - 0.022, 0.03, -0.03, x + 0.022, 0.19, 0.03, 0.006)
+	p.tube(dark, PackedVector3Array([Vector3(-0.09, 0.20, 0), Vector3(0.30, 0.205, 0), Vector3(0.60, 0.215, 0)]), [0.017, 0.015, 0.011], 9, true)
+	var spine := func(t: float) -> Vector3: return Vector3(-0.030 - 0.075 * sin(PI * minf(1.0, t * 1.15)) + 0.40 * pow(t, 3.2), 0.20 + 1.02 * t - 0.10 * pow(t, 4.0), 0.0)
+	var rows: Array = []
+	for i in 19:
+		var t := i / 18.0
+		var c: Vector3 = spine.call(t)
+		var d := ((spine.call(minf(1.0, t + 0.02)) as Vector3) - (spine.call(maxf(0.0, t - 0.02)) as Vector3)).normalized()
+		var o := Vector3(d.y, -d.x, 0.0)      # (to where the strings are)
+		var w := 0.024 + 0.052 * smoothstep(0.0, 0.75, t) * (1.0 - 0.45 * smoothstep(0.86, 1.0, t))
+		var row := PackedVector3Array()
+		for q in 13:
+			var a := TAU * q / 12.0
+			row.append(c + o * (minf(cos(a), 0.45) * w) + Vector3(0, 0, sin(a) * w * 0.80))
+		rows.append(row)
+	p.sheet(skin_, rows, true, -1.0, true)
+	for i: int in [0, 6, 12, 18]:
+		p.tube("horn", rows[i], 0.0030, 5)
+	var tip: Vector3 = spine.call(1.0)
+	p.ball("gilt", tip + Vector3(0.012, 0.004, 0), 0.026, 12, 0.9)
+	for i in 21:
+		var u := i / 20.0
+		var a: Vector3 = spine.call(lerpf(0.13, 0.965, u))
+		var b := Vector3(lerpf(0.02, 0.575, pow(u, 0.92)), 0.2125, 0.0)
+		var w := 0.024 + 0.052 * smoothstep(0.0, 0.75, lerpf(0.13, 0.965, u))
+		p.tube("brass" if i % 7 == 0 else "horn", PackedVector3Array([a + Vector3(w * 0.42, -w * 0.16, 0), b]), 0.0009, 4)
+		p.ball(dark, b + Vector3(0, 0.006, 0.012), 0.0048, 6)
+		p.tube(thread, PackedVector3Array([b, b + Vector3(0.002, -0.05, 0.016), b + Vector3(0.003 * sin(i * 3.0), -0.115 - 0.02 * sin(i * 1.7), 0.018)]), [0.0016, 0.0022, 0.0034], 4)
+	return nm
+
+
+## a knitted sock hung up to dry by its cuff: the cuff's edge at the origin, its back to z 0, the foot out to +x. l from the edge to the heel
+static func sock(k: Cd, key := "kn.#6a675f", l := 0.30) -> String:
+	var nm := "sock_%s_%d" % [key.replace(".", "_").replace("#", ""), int(l * 1000)]
+	if k.has_part(nm):
+		return nm
+	var p := k.piece(nm, 40.0)
+	var rows: Array = []
+	var way := [[0.0, 0.0], [0.01, -0.24], [0.012, -0.50], [0.0, -0.76], [0.02, -0.95], [0.13, -1.08], [0.32, -1.12], [0.52, -1.10], [0.70, -1.06], [0.82, -1.03], [0.86, -1.02]]
+	var wide := [0.215, 0.205, 0.215, 0.205, 0.205, 0.195, 0.170, 0.165, 0.150, 0.100, 0.02]
+	for i in 41:
+		var t := i / 40.0 * (way.size() - 1)
+		var j := mini(int(t), way.size() - 2)
+		var c := Vector2(way[j][0], way[j][1]).lerp(Vector2(way[j + 1][0], way[j + 1][1]), t - j) * l
+		var a := Vector2(way[maxi(j - 1, 0)][0], way[maxi(j - 1, 0)][1])
+		var b := Vector2(way[mini(j + 2, way.size() - 1)][0], way[mini(j + 2, way.size() - 1)][1])
+		var d := (b - a).normalized()
+		var n := Vector2(-d.y, d.x)
+		var w := lerpf(wide[j], wide[j + 1], t - j) * l
+		var rib := 0.0016 if i < 9 else 0.0
+		var row := PackedVector3Array()
+		for q in 25:
+			var e := TAU * q / 24.0
+			var o := c + n * cos(e) * w
+			row.append(Vector3(o.x, o.y, 0.014 + sin(e) * (0.011 + 0.004 * sin(t * 2.1)) * (w / (0.2 * l)) + rib * cos(e * 12.0)))
+		rows.append(row)
+	p.sheet(key, rows, true, -1.0, true)
+	return nm
+
+
+## a straw hat, its brim's edge at y 0, its crown up; nobody in it
+static func hat(k: Cd, band := "wo.#33415e") -> String:
+	var nm := "hat_" + band
+	if k.has_part(nm):
+		return nm
+	var p := k.piece(nm, 60.0)
+	for s: float in [1.0, -1.0]:
+		var rows: Array = []
+		for q: Array in [[0.192, 0.000], [0.150, 0.006], [0.112, 0.009], [0.094, 0.016], [0.090, 0.050], [0.084, 0.088], [0.066, 0.108], [0.030, 0.115], [0.0, 0.112]]:
+			var row := PackedVector3Array()
+			for i in 29:
+				var a := TAU * i / 28.0
+				var r: float = q[0]
+				row.append(Vector3(cos(a) * r * 1.06, float(q[1]) + (0.012 * sin(a * 2.0 + 0.6) + 0.006 * sin(a * 3.0)) * smoothstep(0.10, 0.19, r) - (0.0 if s > 0.0 else 0.003), sin(a) * r * 0.96))
+			rows.append(row)
+		p.sheet("plait", rows, true, -s)
+	p.lathe(band, PackedVector2Array([Vector2(0.0975, 0.017), Vector2(0.0945, 0.040)]), 28)
+	return nm
+
+
+## a pair of shears l long, lying flat: one strip of iron, bent round into a spring, its two ends ground to blades
+static func shears(k: Cd, l := 0.17, key := "steel") -> String:
+	var nm := "shears_%d_%s" % [int(l * 1000), key]
+	if k.has_part(nm):
+		return nm
+	var p := k.piece(nm, 24.0)
+	for s: float in [-1.0, 1.0]:
+		var bow := PackedVector3Array()
+		for j in 8:
+			var a := PI * 0.5 + PI * 0.5 * j / 7.0
+			bow.append(Vector3(-l * 0.42 + l * 0.085 * cos(a), 0.004, s * l * 0.085 * sin(a)))
+		bow.append(Vector3(-l * 0.30, 0.004, s * l * 0.062))
+		bow.append(Vector3(l * 0.02, 0.004, s * l * 0.045))
+		p.tube(key, bow, l * 0.016, 6)
+		var y := 0.0045 + 0.0016 * s
+		var edge := PackedVector2Array([Vector2(l * 0.02, s * l * 0.060), Vector2(l * 0.10, s * l * 0.074), Vector2(l * 0.50, -s * l * 0.004), Vector2(l * 0.06, -s * l * 0.012), Vector2(l * 0.02, s * l * 0.020)])
+		p.flat(key, edge, y, true)
+		p.flat(key, edge, y - 0.0014, false)
+	return nm
+
+
+## a pair of scissors l long, a little open, lying flat; tied to the one eye, if one likes, a thread
+static func scissors(k: Cd, l := 0.17, key := "steel", thread := "") -> String:
+	var nm := "scissors_%d_%s%s" % [int(l * 1000), key, thread]
+	if k.has_part(nm):
+		return nm
+	var p := k.piece(nm, 24.0)
+	for s: float in [-1.0, 1.0]:
+		p.push(Transform3D(Basis(Vector3.UP, s * 0.17), Vector3(0, 0.0035 + 0.0012 * s, 0)))
+		p.flat(key, PackedVector2Array([Vector2(-l * 0.06, -l * 0.030), Vector2(l * 0.10, -l * 0.036), Vector2(l * 0.52, -s * l * 0.006), Vector2(l * 0.10, l * 0.036), Vector2(-l * 0.06, l * 0.030)]), 0.0010, true)
+		p.flat(key, PackedVector2Array([Vector2(-l * 0.06, -l * 0.030), Vector2(l * 0.10, -l * 0.036), Vector2(l * 0.52, -s * l * 0.006), Vector2(l * 0.10, l * 0.036), Vector2(-l * 0.06, l * 0.030)]), -0.0010, false)
+		p.tube(key, PackedVector3Array([Vector3(-l * 0.04, 0, 0), Vector3(-l * 0.22, 0, s * l * 0.012)]), l * 0.022, 6)
+		var eye := PackedVector3Array()
+		for j in 13:
+			var a := TAU * j / 12.0
+			eye.append(Vector3(-l * 0.33 + l * 0.115 * cos(a), 0, s * l * 0.030 + l * 0.080 * sin(a)))
+		p.tube(key, eye, l * 0.017, 6)
+		p.pop()
+	p.ball("brass", Vector3(0, 0.005, 0), l * 0.022, 8, 0.6)
+	if thread != "":
+		p.tube(thread, PackedVector3Array([Vector3(-l * 0.44, 0.006, -l * 0.02), Vector3(-l * 0.52, 0.002, -l * 0.05), Vector3(-l * 0.60, 0.001, l * 0.06), Vector3(-l * 0.72, 0.001, l * 0.02), Vector3(-l * 0.80, 0.001, l * 0.10)]), 0.0013, 5)
+	return nm

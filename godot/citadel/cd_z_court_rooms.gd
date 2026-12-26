@@ -22,7 +22,7 @@ const TALLOW := Color(1.0, 0.87, 0.68)
 const FIRE := Color(1.0, 0.77, 0.52)
 const EVE := {"role": "eve", "by": 0.0, "gi": 1.0, "fog": 0.4, "flick": 0.12, "spec": 0.2}
 const LIME := "lime.w"
-const YELLOW := "pt.#cf9a35"             # the petition clerks' lime: one is to see from across the court which door it is
+const YELLOW := "pt.#b98f48"             # the petition clerks' lime: one is to see from across the court which door it is
 const OAK := "oak"
 const DARK := "oak.d"
 const FRAME := {"head": "flat", "orders": [[0.13, -0.03, "oak.d"]], "rev": "lime.w", "sill": "old.d"}
@@ -65,7 +65,7 @@ static func _clerks(z: Node3D) -> void:
 	for j in 7:
 		win.append({"x": -11.4 + 3.8 * j, "y": 2.15, "w": 1.25, "h": 2.0, "head": "persian", "orders": [[0.10, -0.02, DARK]], "rev": LIME, "deep": 0.42, "fill": "ja.w", "fill_d": 0.36, "lamp": [DAY, 2.3, 10.5, 0.4]})
 	var r := Rooms.dress(z, "court.clerks", {"bands": [[0.0, 0.16, "old.d", 0.02], [0.16, 9.0, YELLOW]], "door": {"o": FRAME},
-		"wall_h": 4.7, "ceil": {"k": "beams", "beam": DARK, "bracket": DARK, "gold": DARK, "gap": 2.0, "board": "wd.#1d6a70", "h": 0.28, "w": 0.20}}, {"win": {3: win}})
+		"wall_h": 4.7, "ceil": {"k": "beams", "beam": DARK, "bracket": DARK, "gold": DARK, "gap": 2.0, "board": "wd.#2b5a5e", "h": 0.28, "w": 0.20}}, {"win": {3: win}})
 	k.sol_floor(r["poly"], 0.0)
 	k.flat("inkf", Cd.rect2(-68.0, -42.0, BACK + 0.02, -14.0), 0.0)
 	_mouths(z, k)
@@ -352,9 +352,9 @@ static func _company(z: Node3D) -> void:
 	var C := RING
 	var win: Array = []
 	for j in 5:
-		win.append({"x": -10.4 + 5.2 * j, "y": 2.6, "w": 0.9, "h": 1.4, "head": "trap", "orders": [[0.12, -0.02, DARK]], "rev": "wax.w", "deep": 0.42, "fill": "ja.k", "fill_d": 0.36, "lamp": [DAY, 4.3, 11.0, 0.5]})
+		win.append({"x": -10.4 + 5.2 * j, "y": 2.6, "w": 0.9, "h": 1.4, "head": "trap", "orders": [[0.12, -0.02, DARK]], "rev": "wax.w", "deep": 0.42, "fill": "ja.k", "fill_d": 0.36, "lamp": [DAY, 6.2, 12.0, 0.5]})
 	var hole := Cd.rect2(C.x - 0.62, C.y - 0.62, C.x + 0.62, C.y + 0.62)
-	var r := Rooms.dress(z, "court.company", {"bands": [[0.0, 0.16, "old.d", 0.02], [0.16, 1.46, "pt.#743227"], [1.46, 1.52, "pt.bk", 0.012], [1.52, 9.0, "wax.w"]], "door": {"o": FRAME.merged({"rev": "wax.w"}, true)},
+	var r := Rooms.dress(z, "court.company", {"bands": [[0.0, 0.16, "old.d", 0.02], [0.16, 1.46, "lw.#6e4334"], [1.46, 1.52, "pt.bk", 0.012], [1.52, 9.0, "wax.w"]], "door": {"o": FRAME.merged({"rev": "wax.w"}, true)},
 		"wall_h": 4.6, "ceil": {"k": "beams", "beam": "beam.k", "bracket": "beam.k", "gold": "beam.k", "gap": 1.75, "board": "smok.w", "h": 0.30, "w": 0.24, "wells": [hole]}}, {"win": {1: win}})
 	k.sol_floor(r["poly"], 0.0)
 	# up to the wall: whoever goes on watch goes by this door, and is not seen again for four hours
@@ -396,7 +396,7 @@ static func _company(z: Node3D) -> void:
 	k.flat("gl.frost", Cd.inset(hole, -0.02), 5.88, false)
 	z.area(Vector3(C.x, 5.8, C.y), Vector3.DOWN, 1.1, 1.1, DAY, 19.0, 11.0, {"role": "day", "gi": 0.5, "fog": 0.8, "spec": 0.15})
 	z.beam("Smoke", Transform3D(Basis(Vector3.RIGHT, Vector3.BACK, Vector3.DOWN), Vector3(C.x, 5.7, C.y)), 1.15, 1.15, 5.2, 1.1, {"k": 0.05, "dust": 0.9, "col": DAY, "round": false})
-	z.omni(Vector3(C.x, 0.72, C.y), FIRE, 3.8, 10.5, {"shadow": true, "gi": 1.4, "fog": 0.6, "flick": 0.30, "spec": 0.2, "size": 0.05})
+	z.omni(Vector3(C.x, 0.72, C.y), FIRE, 5.6, 12.5, {"shadow": true, "gi": 1.4, "fog": 0.6, "flick": 0.30, "spec": 0.2, "size": 0.05})
 	# eight cloaks. The one towards the door is turned the other way
 	for j in 8:
 		var a := PI + TAU * j / 8.0 + 0.05 * sin(j * 2.3)

@@ -827,6 +827,17 @@ static func _pool(z: Node3D) -> void:
 		var x := (v - 0.5) * 2.1
 		var over := maxf(0.0, absf(x) - 0.765)
 		return Vector3(0.45 + signf(x) * minf(absf(x), 0.765 + over * 0.04), 0.439 - over + 0.003 * sin(v * 40.0 + u * 5.0), -12.35 + (u - 0.5) * 1.02 + 0.012 * sin(v * 9.0)), true, true)
+	var fish := PackedVector3Array()      # and in the wall beside his pillow, at the height of a nose, scratched with a pin: a very small fish
+	for j in 25:
+		var t := j / 24.0
+		var a := lerpf(0.42, TAU - 0.42, t)
+		fish.append(Vector3(-0.5975, 0.665 + 0.0085 * sin(a) + 0.0025 * sin(a * 2.0), -10.80 + 0.021 * cos(a)))
+	fish.append(Vector3(-0.5975, 0.676, -10.767))
+	fish.append(Vector3(-0.5975, 0.665, -10.772))
+	fish.append(Vector3(-0.5975, 0.654, -10.766))
+	fish.append(fish[0])
+	m.tube("horn", fish, 0.0008, 4)
+	m.ball("horn", Vector3(-0.5975, 0.6675, -10.8135), 0.0011, 6)
 	m.bx("noir", -0.35, 0.0, -9.98, 0.35, 0.44, -9.46, 0.012, "b")
 	own.sol_box(-0.35, 0.0, -9.98, 0.35, 0.44, -9.46)
 	m.put(Stores._fold(m, 0), Transform3D(Basis.IDENTITY, Vector3(-0.08, 0.44, -9.72)))
@@ -918,6 +929,14 @@ static func _measure(k: Cd) -> void:
 			ring.append(Vector3(cos(a) * 0.055, y, sin(a) * 0.055))
 		k.tube("mu.#8c1f1a" if j == 21 else CLOTH, ring, 0.0028, 4)
 		k.tube("mu.#8c1f1a" if j == 21 else CLOTH, PackedVector3Array([Vector3(0.0, y, 0.057), Vector3(0.012, y - 0.02, 0.064), Vector3(0.010, y - 0.055, 0.062)]), 0.0024, 4)
+	k.pop()
+	k.push(Transform3D(Basis(Vector3.UP, 0.25), Vector3(0.84, 0.0, 0.34)))      # and since the threads have got so high, a stool
+	k.prism("wal.p", Cd.rect2(-0.20, -0.16, 0.20, 0.16), 0.42, 0.455, {"ch": 0.008, "bot": true})
+	for x: float in [-1.0, 1.0]:
+		for w: float in [-1.0, 1.0]:
+			k.tube("wal.p", PackedVector3Array([Vector3(x * 0.20, 0.0, w * 0.16), Vector3(x * 0.15, 0.43, w * 0.115)]), 0.016, 7)
+		k.tube("wal.p", PackedVector3Array([Vector3(x * 0.183, 0.17, -0.142), Vector3(x * 0.183, 0.17, 0.142)]), 0.010, 6)
+	k.sol_box(-0.20, 0.0, -0.16, 0.20, 0.45, 0.16)
 	k.pop()
 	k.tube("pipe", PackedVector3Array([Vector3(0, 0.08, 0.31), Vector3(0, 0.02, 0.42), Vector3(0, -0.05, 0.46)]), 0.03, 8, true)
 	k.pop()
@@ -1145,6 +1164,11 @@ static func _mouth(z: Node3D, k: Cd) -> void:
 	k.rule("brk.s", Cd.up3(mouth, X + 0.05), Cd.up3(mouth, 1.2), -1.0)
 	k.quad("ash", Vector3(-0.62, 0.52, X + 0.05), Vector3(0.62, 0.52, X + 0.05), Vector3(0.62, 0.52, 1.2), Vector3(-0.62, 0.52, 1.2), Vector3.UP)
 	k.bx("old.h", -0.86, 0.38, X - 0.02, 0.86, 0.525, X + 0.30, 0.025, "n")
+	for q: Array in [[0.50, 0.17, 0.10, "food.pear"], [0.60, 0.20, -0.14, "food.crust"]]:      # two pears, to bake: the one nearer the fire is done
+		k.push(Transform3D(Basis(Vector3(0, 0, 1), q[2]), Vector3(q[0], 0.524, X + float(q[1]))))
+		k.lathe(q[3], PackedVector2Array([v2(0.0, 0.0), v2(0.018, 0.001), v2(0.034, 0.014), v2(0.038, 0.034), v2(0.031, 0.055), v2(0.019, 0.073), v2(0.013, 0.087), v2(0.0, 0.092)]), 14)
+		k.tube("wal.p", PackedVector3Array([Vector3(0, 0.088, 0), Vector3(0.002, 0.104, 0.002), Vector3(0.008, 0.116, 0.002)]), 0.0018, 5)
+		k.pop()
 	for s: float in [-1.0, 1.0]:
 		k.push(Transform3D(Basis(Vector3.UP, s * 1.95), Vector3(s * 0.66, 0.54, X + 0.10)))      # (hung at its outer edge; the leaf's x runs from the hinge)
 		var leaf := PackedVector2Array([v2(0, 0), v2(-s * 0.60, 0)])

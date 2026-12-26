@@ -947,8 +947,20 @@ static func _lamphouse(z: Node3D, k: Cd) -> void:
 			for i in 6:
 				var x := -w * 0.5 + w * (i + 0.5) / 6.0
 				k.tube("bron", PackedVector3Array([Vector3(x, 0.88, 0.12), Vector3(x, 2.1, 0.12)]), 0.018, 6)
-			k.lathe_z("bron", Vector3(0, 1.55, 0.10), 0.46, 0.05, 28)
-			k.lathe_z("copr", Vector3(0, 1.55, 0.14), 0.32, 0.05, 28)
+			var rot := Cd.new()      # it goes round: a wheel of coils, each wound with red wire, and a bright ring that something runs on
+			rot.lathe_z("fe.b", Vector3(0, 0, -0.035), 0.46, 0.03, 40)
+			rot.lathe_z("copr", Vector3(0, 0, -0.005), 0.125, 0.030, 28)
+			rot.lathe_z("bron", Vector3(0, 0, 0.022), 0.060, 0.020, 20)
+			for i in 9:
+				rot.push(Transform3D(Basis(Vector3.BACK, TAU * i / 9.0), Vector3.ZERO))
+				rot.bx("fe.b", -0.034, 0.150, -0.008, 0.034, 0.425, 0.020, 0.004)
+				for n in 6:
+					rot.tube("copr", PackedVector3Array([Vector3(-0.050, 0.185 + 0.040 * n, -0.002), Vector3(-0.046, 0.185 + 0.040 * n, 0.026), Vector3(0.046, 0.185 + 0.040 * n, 0.026), Vector3(0.050, 0.185 + 0.040 * n, -0.002)]), 0.0135, 6)
+				rot.pop()
+			for stuff: String in rot.bufs:
+				z.wants.append(stuff)
+			var wheel: Node3D = z.mover("LampWheel", rot, k.xf * Transform3D(Basis.IDENTITY, Vector3(0, 1.55, 0.085)), false)
+			z.tick(func(dt: float) -> void: wheel.rotate_object_local(Vector3.BACK, dt * 2.2))
 		else:
 			for i in 4:
 				k.bx("bron", -0.46, 0.22 + 0.44 * i, 0.0, 0.46, 0.30 + 0.44 * i, 0.06, 0.005, "n")
@@ -1063,6 +1075,10 @@ static func _wallway(z: Node3D, k: Cd) -> void:
 	k.put(Parts.chorten(k, 0.9, "pt.wh", "bron"), Transform3D(Basis(Vector3.UP, -PI * 0.5), Vector3(6.75, -2.949 + 0.42, 36.6)))
 	for j in 5:
 		k.put(Bowl._cup(k), Transform3D(Basis.IDENTITY, Vector3(6.36, -2.949 + 0.425, 36.6 + (j - 2) * 0.17)))
+	k.push(Transform3D(Basis(Vector3.UP, 0.10), Vector3(6.48, -2.949 + 0.428, 36.62)))      # and the ladle
+	k.lathe_at("copr", v2(0.0, -0.215), PackedVector2Array([v2(0.0, 0.004), v2(0.028, 0.007), v2(0.044, 0.020), v2(0.050, 0.038), v2(0.046, 0.038), v2(0.040, 0.022), v2(0.0, 0.010)]), 20)
+	k.tube("fe", PackedVector3Array([Vector3(0, 0.036, -0.167), Vector3(0, 0.050, -0.12), Vector3(0, 0.030, 0.06), Vector3(0, 0.012, 0.215), Vector3(0.012, 0.010, 0.235), Vector3(0.018, 0.010, 0.220)]), 0.0048, 7, true)
+	k.pop()
 	z.omni(Vector3(6.0, -2.0, 36.6), WARM, 0.8, 4.5, {"nogi": true})
 	z.thing({"id": "chasm.altar", "p": Vector3(6.3, -1.9, 36.6), "kind": "look", "reach": 2.2})
 	# on the second: the siphon that sobs. A basin fills behind the stone, goes over, and draws a breath after it
@@ -1536,6 +1552,7 @@ static func _waiting(z: Node3D, k: Cd) -> void:
 		k.put(Parts.cushion(k, "wo.#4a3a2e", 0.9, 0.62, 0.10, "wo.#241914"), Transform3D(Basis.IDENTITY, Vector3(s, 0.44, -0.15)))
 	k.put(Parts.cup(k, "gz.#2f4a40", 0.10), Transform3D(Basis.IDENTITY, Vector3(-0.06, 0.445, 0.20)))
 	k.put(Parts.cup(k, "gz.#2f4a40", 0.10), Transform3D(Basis.IDENTITY, Vector3(0.12, 0.445, 0.24)))
+	k.lathe_at("food.soup", v2(0.12, 0.24), PackedVector2Array([v2(0.0385, 0.445 + 0.086), v2(0.0, 0.445 + 0.086)]), 18)      # that one is full
 	k.pop()
 	k.put(Parts.glass_lamp(k, 0.5, 0.8, "g.oil", "bron"), Transform3D(Basis.IDENTITY, Vector3(-16.45, 0.42, 19.5)))
 	k.tube("bron", PackedVector3Array([Vector3(-17.2, 0.30, 19.5), Vector3(-16.8, 0.52, 19.5), Vector3(-16.42, 0.45, 19.5)]), 0.022, 7, true)
@@ -1716,5 +1733,18 @@ static func _cover(z: Node3D, k: Cd) -> void:
 		for j in 5:
 			g.put("curtain", Vector3(float(q[0]) + rng.randf_range(-0.8, 0.8), top(q[0], q[1]) + 0.05, float(q[1]) + rng.randf_range(-0.5, 0.5)), INF, rng.randf_range(0.9, 1.4))
 	z.thing({"id": "chasm.eaters", "p": Vector3(-3.4, -7.0, -24.0), "kind": "look", "reach": 2.6})
-	z.thing({"id": "chasm.cave", "p": Vector3(-2.4, -7.0, -56.0), "kind": "look", "reach": 3.0})
+	var post := v2(-3.35, -55.2)      # by the mouth a slate in a frame, for the names of whoever is in there; and it is wiped
+	k.push(Transform3D(Basis(Vector3.UP, 0.30), Vector3(post.x, floor_y(post.x, post.y), post.y)))
+	for s: float in [-1.0, 1.0]:
+		k.tube("wal", PackedVector3Array([Vector3(s * 0.40, -0.3, -0.03), Vector3(s * 0.40, 1.72, -0.03)]), 0.028, 8, true)
+	k.bx("cu.sl", -0.40, 0.92, -0.030, 0.40, 1.58, -0.008, 0.0)
+	for q: Array in [[-0.44, 0.86, 0.44, 0.92], [-0.44, 1.58, 0.44, 1.64], [-0.44, 0.92, -0.38, 1.58], [0.38, 0.92, 0.44, 1.58]]:
+		k.bx("wal", q[0], q[1], -0.045, q[2], q[3], 0.008, 0.004)
+	k.bx("wal", -0.44, 0.835, 0.0, 0.44, 0.862, 0.075, 0.004)
+	k.tube("pt.wh", PackedVector3Array([Vector3(0.12, 0.868, 0.045), Vector3(0.175, 0.868, 0.052)]), 0.0055, 7, true)
+	k.ball("mu.#a59a84", Vector3(-0.21, 0.884, 0.040), 0.042, 9, 0.50)      # and the rag it was done with
+	k.ball("mu.#b3a88f", Vector3(-0.165, 0.880, 0.048), 0.028, 8, 0.55)
+	k.sol_box(-0.44, 0.0, -0.08, 0.44, 1.7, 0.06)
+	k.pop()
+	z.thing({"id": "chasm.cave", "p": Vector3(-2.9, -6.8, -55.0), "kind": "look", "reach": 3.0})
 	z.dust(Vector3(-3.0, -3.0, 44.0), Vector3(16.0, 8.0, 26.0), 90, Color(0.9, 0.97, 1.0), 0.012)

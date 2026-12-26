@@ -12,6 +12,7 @@ const Craft := preload("res://citadel/cd_craft.gd")
 const Flow := preload("res://citadel/cd_flow.gd")
 const Shed := preload("res://citadel/cd_yard_shed.gd")
 const Fuel := preload("res://citadel/cd_yard_fuel.gd")
+const Homes := preload("res://citadel/cd_yard_rooms.gd")
 const WARM := Color(1.0, 0.80, 0.54)
 const DAY := Color(0.92, 0.96, 1.0)
 const EVE := {"role": "eve", "by": 0.0}
@@ -351,6 +352,44 @@ static func _natural(w: Cd, seed_: int, moss: float) -> void:
 		return "glyp")
 
 
+## a fern no longer than a hand: its fronds, h long, arch out of one place
+static func _fern(k: Cd, rng: RandomNumberGenerator, h: float) -> void:
+	for i in 8:
+		var a := TAU * (i + rng.randf_range(-0.3, 0.3)) / 8.0
+		var d := Vector3(cos(a), 0, sin(a))
+		var side := Vector3(-d.z, 0, d.x)
+		var at := func(t: float) -> Vector3: return d * h * (0.12 * t + 0.62 * t * t) + Vector3(0, h * (1.05 * t - 0.62 * t * t), 0)
+		var rib := PackedVector3Array()
+		for j in 6:
+			rib.append(at.call(j / 5.0))
+		k.tube("leaffern", rib, h * 0.010, 4)
+		for j in 8:
+			var t := 0.14 + 0.11 * j
+			var p: Vector3 = at.call(t)
+			var q: Vector3 = at.call(minf(1.0, t + 0.075))
+			var l := h * 0.20 * sin(PI * minf(1.0, 0.18 + t * 0.86)) + h * 0.012
+			for s: float in [-1.0, 1.0]:
+				var tip := (p + q) * 0.5 + side * l * s + d * l * 0.30 - Vector3(0, l * 0.22, 0)
+				k.quad("leaffern", p, q, tip, tip, Vector3.UP)
+				k.quad("leaffern", q, p, tip, tip, Vector3.DOWN)
+
+
+## a pine as high as a hand, and older than one would think: it has had the wind from one side
+static func _pine(k: Cd, rng: RandomNumberGenerator, h: float) -> void:
+	k.tube("bark.c", PackedVector3Array([Vector3(0, -0.01, 0), Vector3(h * 0.05, h * 0.30, 0), Vector3(h * 0.02, h * 0.62, h * 0.03), Vector3(h * 0.12, h * 0.97, h * 0.02)]), [h * 0.060, h * 0.046, h * 0.030, h * 0.010], 7)
+	for i in 13:
+		var t := 0.34 + 0.05 * i
+		var a := i * 2.39996
+		var d := Vector3(cos(a), 0.30, sin(a)).normalized()
+		var from := Vector3(h * 0.08 * t, h * t, h * 0.02)
+		var l := h * (0.52 - 0.40 * (t - 0.34) / 0.65) * (1.0 + 0.35 * d.x)
+		k.tube("bark.c", PackedVector3Array([from, from + d * l]), [h * 0.016, h * 0.007], 5)
+		for j in 26:
+			var p := from + d * l * lerpf(0.38, 1.0, j / 25.0)
+			var n := (d * 0.5 + Vector3(rng.randf_range(-1, 1), rng.randf_range(-0.1, 1.2), rng.randf_range(-1, 1))).normalized()
+			k.tube("leaffern", PackedVector3Array([p, p + n * h * 0.13]), h * 0.0042, 3)
+
+
 static func _beasts(z: Node3D) -> void:
 	var k: Cd = z.k
 	var list: Array = []      # [body, head, phase, does it drink, asleep]
@@ -362,6 +401,15 @@ static func _beasts(z: Node3D) -> void:
 		var w := Cd.new()
 		_natural(w, 900 + i, [0.0, 0.18, 0.55, 0.30, 0.10, 0.42, 0.22, 0.06][i])
 		_body(w, "glyp", skins[i % 3], asleep, "")
+		if i == 6:      # the Vizier's garden gate has been along it
+			for s: Array in [[0.0, 0.0075, 1.0], [0.030, 0.0045, 0.8], [-0.024, 0.0035, 0.55]]:
+				var line := PackedVector3Array()
+				for q in 46:
+					var t := q / 45.0
+					if t > float(s[2]):
+						break
+					line.append(_at(0.62 + float(s[0]) + 0.10 * sin(t * 2.6) + 0.012 * sin(t * 23.0), lerpf(PI * 0.5 + 0.15, PI * 0.5 + 2.65, t), 0.012 + 0.006 * sin(t * 41.0)))
+				w.tube("horn", line, float(s[1]), 5, true)
 		var body: Node3D = z.mover("Dome%d" % i, w, fr)
 		var h := Cd.new()
 		_head(h, skins[i % 3], "glyp", "leath", asleep)
@@ -385,6 +433,13 @@ static func _beasts(z: Node3D) -> void:
 		m.push(fr * Transform3D(Basis(Vector3.RIGHT, PI * 0.5), Vector3.ZERO))
 		m.lathe("moss", PackedVector2Array([v2(rng.randf_range(0.09, 0.20), -0.02), v2(0.07, 0.05), v2(0.0, 0.065)]), 9)
 		m.pop()
+	for i in 11:      # ferns
+		m.push(_on(rng.randf_range(1.02, 1.42), rng.randf() * TAU, 0.02) * Transform3D(Basis(Vector3.RIGHT, PI * 0.5), Vector3.ZERO))
+		_fern(m, rng, rng.randf_range(0.13, 0.24))
+		m.pop()
+	m.push(_on(1.30, 2.1, 0.02) * Transform3D(Basis(Vector3.RIGHT, PI * 0.5) * Basis(Vector3.UP, 0.6), Vector3.ZERO))      # and the pine
+	_pine(m, rng, 0.19)
+	m.pop()
 	var mh := Cd.new()
 	_head(mh, "hide.#6f6254", "glyp", "", false)
 	list.append([z.mover("Mountain", m, big), z.mover("MountainHead", mh, big * Transform3D(Basis.IDENTITY, Vector3(0, RIM + 0.06, R.z - 0.02))), 4.0, false, false, big, Vector3(0, RIM + 0.06, R.z - 0.02)])
@@ -526,10 +581,14 @@ static func _store(z: Node3D) -> void:
 	for i in 60:
 		k.put(_wisp(k, i % 3), Transform3D(Basis(Vector3(sin(i * 1.3), 0.4, cos(i * 2.1)).normalized(), i * 1.1), Vector3(a + 0.3 + 4.6 * fposmod(i * 0.618, 1.0), 3.40 - 0.10 * (i % 2), 5.2 + 0.5 * fposmod(i * 0.37, 1.0))))
 	k.put(Craft.ladder(k, 3.9), Transform3D(Basis(Vector3.UP, 0.0), Vector3(b - 0.75, 0.0, NORTH + 0.42)))
+	for q: Array in [[-1.36, 0.36, 0.1, 0], [-1.13, 0.31, -0.25, 2], [-0.17, 0.34, 0.3, 1], [0.10, 0.40, 1.1, 3]]:      # and four pairs of shoes
+		k.put(Homes._shoes(k, q[3]), Transform3D(Basis(Vector3.UP, q[2]), Vector3(b + float(q[0]), 0.004, NORTH + float(q[1]))))
 	# bins under it: what a citadel eats in a day
 	for i in 3:
 		var x := a + 0.95 + 1.55 * i
-		k.sb("plank", x - 0.66, 0.0, 0.08, x + 0.66, 0.86, 1.10, 0.015)
+		k.sol_box(x - 0.66, 0.0, 0.08, x + 0.66, 0.86, 1.10)
+		for q: Array in [[x - 0.66, 0.08, x + 0.66, 0.12], [x - 0.66, 1.06, x + 0.66, 1.10], [x - 0.66, 0.12, x - 0.62, 1.06], [x + 0.62, 0.12, x + 0.66, 1.06]]:
+			k.bx("plank", q[0], 0.0, q[1], q[2], 0.86, q[3], 0.006, "b")
 		k.bx("iron", x - 0.67, 0.30, 0.09, x + 0.67, 0.35, 1.115, 0.004)
 		k.push(Transform3D(Basis(Vector3.RIGHT, 1.05), Vector3(x, 0.86, 0.12)))      # (the lids stand against the wall)
 		k.bx("plank", -0.68, -0.02, -0.02, 0.68, 0.02, 1.0, 0.008)
@@ -540,10 +599,10 @@ static func _store(z: Node3D) -> void:
 				k.ball("food.rind", Vector3.ZERO, 0.165, 14, 0.94)
 				k.pop()
 		else:
-			k.flat("food.green" if i == 1 else "food.saff", Cd.rect2(x - 0.62, 0.12, x + 0.62, 1.06), 0.80, true)
+			k.flat("food.crust" if i == 1 else "food.nut", Cd.rect2(x - 0.62, 0.12, x + 0.62, 1.06), 0.79, true)
 			for q in 14:
 				k.push(Transform3D(Basis.IDENTITY, Vector3(x - 0.5 + fposmod(q * 0.618, 1.0), 0.80, 0.2 + 0.78 * fposmod(q * 0.37, 1.0))))
-				k.lathe("food.green" if i == 1 else "food.saff", PackedVector2Array([v2(0.20, -0.01), v2(0.11, 0.035), v2(0.0, 0.05)]), 10)
+				k.lathe("food.crust" if i == 1 else "food.nut", PackedVector2Array([v2(0.20, -0.015), v2(0.11, 0.035), v2(0.0, 0.05)]), 10)
 				k.pop()
 	for i in 5:
 		k.put(Shed.sack(k, i % 4), Transform3D(Basis(Vector3.UP, 0.5 * i), Vector3(a + 0.75 + 0.62 * i, 0, 2.45 + 0.3 * (i % 2))))

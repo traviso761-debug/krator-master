@@ -99,6 +99,31 @@ static func _furnace(z: Node3D, k: Cd, c: Vector2, lit: bool) -> void:
 		k.tube("fe", PackedVector3Array([Vector3(cos(a) * 1.12, 2.62, sin(a) * 1.12), Vector3(cos(a) * 1.0, 5.75, sin(a) * 1.0)]), 0.014, 5)
 	k.sol_cyl(Vector3.ZERO, 1.02, 1.3)
 	k.pop()
+	if lit:      # how near one may come: a line for the new people, and further back, broad with use, the one for the old
+		for q: Array in [[1.62, 0.016, 0.80, "bron"], [2.10, 0.042, 0.92, "fe.b"]]:
+			var arc := PackedVector2Array()
+			for e: float in [-1.0, 1.0]:
+				for i in 23:
+					var a := PI * 0.5 + e * float(q[2]) * (1.0 - 2.0 * i / 22.0)
+					arc.append(c + Vector2(cos(a), sin(a)) * (float(q[0]) + e * float(q[1])))
+			for i in 22:
+				k.flat(q[3], PackedVector2Array([arc[i], arc[i + 1], arc[44 - i], arc[45 - i]]), 0.0035, true)
+	else:            # under the hood of the other, stuck to the iron, a nest of clay and straw; and what falls from a nest
+		var at := Vector3(c.x + 0.26, 2.80, c.y - 0.99)
+		var bird := RandomNumberGenerator.new()
+		bird.seed = 11
+		for i in 7:
+			var n := 5 + i * 2
+			for j in n:
+				var a := PI * (j + 0.5 * (i % 2)) / n
+				var rr := 0.030 + 0.058 * sin(PI * 0.5 * i / 6.0)
+				k.ball("ad.#7d6a52", at + Vector3(cos(a) * rr * 1.15, 0.017 * i, sin(a) * rr), bird.randf_range(0.011, 0.016), 6, 0.85)
+		for i in 13:
+			var a := bird.randf_range(0.2, PI - 0.2)
+			var s0 := at + Vector3(cos(a) * 0.09, bird.randf_range(0.02, 0.10), sin(a) * 0.078)
+			k.tube("straw", PackedVector3Array([s0, s0 + Vector3(cos(a) * 0.03 + bird.randf_range(-0.03, 0.03), -bird.randf_range(0.02, 0.10), sin(a) * 0.03)]), 0.0011, 4)
+		for q: Array in [[0.05, 0.0, 0.020], [-0.06, 0.03, 0.013], [0.11, 0.05, 0.009], [0.0, 0.09, 0.008]]:
+			k.flat("mu.#c9c3b2", Cd.moved(Cd.ring(9, q[2]), Vector2(at.x + float(q[0]), c.y - 0.80 + float(q[1]) * 0.6)), 1.2035, true)
 	if lit:
 		z.omni(Vector3(c.x, 1.74, c.y), FIRE, 6.0, 15.0, {"flick": 0.8, "gi": 1.4, "fog": 1.0, "shadow": true, "cube": true, "size": 0.05, "att": 1.0, "name": "Fire"})
 		z.omni(Vector3(c.x, 0.55, c.y + 1.35), FIRE, 0.8, 4.5, {"flick": 0.8, "gi": 0.6, "fog": 0.3, "name": "Stoke"})
@@ -128,7 +153,7 @@ static func _strip(k: Cd, long: float) -> String:
 	var R := 0.0475
 	var n := roundi(long / step)
 	for s in 2:
-		var b := p.buf("bron")
+		var b := p.buf("goldn")
 		var N := Vector3.BACK if s == 0 else Vector3.FORWARD
 		for i in n:
 			var c := v2(0.0, -step * (i + 0.5))
@@ -340,7 +365,7 @@ static func _work(z: Node3D, k: Cd, r: Dictionary) -> void:
 	k.bx("fe", 14.14, 0.80, 13.54, 17.66, 0.84, 14.76, 0.01)
 	for i in 13:
 		var x := 14.42 + 0.245 * i
-		k.bx("g.cool" if i < 2 else "bron", x - 0.055, 0.845, 13.70, x + 0.055, 0.857, 14.60, 0.0, "b")
+		k.bx("g.cool" if i < 2 else "goldn", x - 0.055, 0.845, 13.70, x + 0.055, 0.857, 14.60, 0.0, "b")
 	z.omni(Vector3(14.6, 1.1, 14.15), FIRE, 0.35, 2.4, {"gi": 0.4, "fog": 0.2})
 	# bars, as they arrive
 	for i in 4:
@@ -772,4 +797,4 @@ static func _shelves(z: Node3D, k: Cd, r: Dictionary) -> void:
 			k.sol_box(x0, 0.0, 0.0, x0 + 7.2, 3.3, 0.38))
 	z.thing({"id": "office.shelves", "p": Vector3(-15.8, 1.6, -7.8), "kind": "look", "reach": 3.4})
 	z.thing({"id": "office.shelves2", "p": Vector3(-6.2, 1.6, -7.8), "kind": "look", "reach": 3.4})
-	z.thing({"id": "office.bulb", "p": Vector3(-8.0, 1.2, -7.8), "kind": "look", "reach": 2.0})
+	z.thing({"id": "office.bulb", "p": Vector3(-8.1, 2.1, -7.8), "kind": "look", "reach": 2.0})

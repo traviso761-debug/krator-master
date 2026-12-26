@@ -162,6 +162,10 @@ static func _pipes(z: Node3D) -> void:
 		k.tube("rope", PackedVector3Array([Vector3(x + 0.03, 1.11, back + 0.18), Vector3(x + 0.035, 0.62, back + 0.20)]), 0.004, 5)
 		for j in int(q[2]):
 			k.ball("rope", Vector3(x + 0.032, 1.06 - 0.024 * j - 0.020 * int(j / 5), back + 0.19), 0.0085, 7)
+		if int(q[2]) == 5:      # (one more than is allowed, in new string)
+			k.ball("wo.#e6dcc2", Vector3(x + 0.033, 0.930, back + 0.191), 0.0062, 7)
+			for s: float in [-1.0, 1.0]:
+				k.tube("wo.#e6dcc2", PackedVector3Array([Vector3(x + 0.033, 0.930, back + 0.193), Vector3(x + 0.033 + s * 0.012, 0.922, back + 0.198), Vector3(x + 0.033 + s * 0.017, 0.908, back + 0.198)]), 0.0014, 4)
 	z.thing({"id": "under.pipes", "p": Vector3(-37.0, 1.2, back + 0.2), "kind": "look"})
 
 

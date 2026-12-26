@@ -71,7 +71,13 @@ static func _ground(z: Node3D) -> void:
 	k.flat("cu.#8b8475", Cd.rect2(-2.4, -6.92, 2.4, -5.20), 0.0)
 	k.flat("cu.#8b8475", Cd.rect2(-1.62, -8.18, 1.62, -6.92), 0.0)      # (up to the sill of the Room of Dreams: the palace's plinth leaves its doors out)
 	k.flat("cu.#8b8475", Cd.rect2(6.6, -6.92, 11.4, -5.20), 0.0)
-	k.flat("trod", Cd.rect2(-END, -5.20, END, N + 0.1), 0.0)
+	const EDGE := 0.5333      # along either side a vine laid in river pebbles; between them trodden clay, for his feet
+	for q: Array in [[-END, -2.4], [2.4, 6.6], [11.4, END]]:
+		k.flat("pb.vine", Cd.rect2(q[0], -5.20, q[1], -5.20 + EDGE), 0.0, true, v2(0.0, 5.20))
+	k.flat("pb.vine", Cd.rect2(-END, N + 0.04 - EDGE, END, N + 0.04), 0.0, true, v2(0.0, EDGE - N - 0.04))
+	k.flat("trod", Cd.rect2(-END, -5.20 + EDGE, END, N + 0.04 - EDGE), 0.0)
+	for q: Array in [[-2.4, 2.4], [6.6, 11.4]]:
+		k.flat("trod", Cd.rect2(q[0], -5.20, q[1], -5.20 + EDGE), 0.0)
 	k.sol_floor(Cd.rect2(-END, -7.0, END, N + 0.1), 0.0, 0.5)
 	# the court before the gate
 	k.flat("flag", Cd.rect2(WEST, S - 0.1, EAST, 6.6), 0.0)

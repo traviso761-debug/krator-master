@@ -18,7 +18,7 @@ const DARK := "wal.o"
 const BUNK := "wd.#a8752c"                 # the beds' boards: painted once, and handled ever since
 const AIR := {"interior": true, "box": true, "ambc": Color(0.70, 0.68, 0.64), "ambe": 0.26}
 const WOOL := ["wo.#9a2a1a", "wo.#1c5a78", "wo.#c08428", "wo.#2f6a40", "wo.#7a2a56", "wo.#b85a1e", "wo.#23757a", "wo.#8a6a3a"]      # the beds' curtains: everybody brings their own
-const TRADES := ["pt.#2b4a78", "pt.#7c3426", "pt.#a5803a", "pt.#345c44", "pt.#8c4a58", "pt.#2c6266", "pt.#4d3860", "pt.#94572e"]      # each trade of the house limes a pillar: the laundry, the wardrobe, the kitchens, the gardens, the chambers, the baths, the lamps, the stables
+const TRADES := ["lw.#37475f", "lw.#6d3f34", "lw.#8a7348", "lw.#41584a", "lw.#775150", "lw.#3b595c", "lw.#473d52", "lw.#7e5a40"]      # each trade of the house limes a pillar: the laundry, the wardrobe, the kitchens, the gardens, the chambers, the baths, the lamps, the stables
 const COOL := Color(0.86, 0.92, 1.0)
 const EVE := {"role": {"role": "eve", "by": 0.0}}
 
@@ -46,7 +46,7 @@ static func half_at(u: float) -> float:
 
 static func _hall(z: Node3D) -> void:
 	var k: Cd = z.k
-	var r := Old.room(z, "under.hall", {"nx": 5, "nz": 3, "limed": TRADES, "wall": {"old": 2.0, "lime": "pt.#b39a72", "e": 1.3, "reach": 8.5},
+	var r := Old.room(z, "under.hall", {"nx": 5, "nz": 3, "limed": TRADES, "wall": {"old": 2.0, "lime": "lw.#ab9a78", "e": 1.3, "reach": 8.5},
 		"day": [COOL, 1.5, 26.0, 0.9],
 		"more": {
 			0: [Old.lamp(-13.2).merged({"x": -13.2}), Old.lamp(9.9).merged({"x": 9.9})],
@@ -145,16 +145,18 @@ static func _laid(z: Node3D, k: Cd) -> void:
 	k.lathe_at("gz.#8b8672", v2(at.x - 0.22, at.z - 0.10), PackedVector2Array([v2(0.0, TY + 0.001), v2(0.026, TY + 0.001), v2(0.034, TY + 0.03), v2(0.036, TY + 0.082), v2(0.032, TY + 0.082), v2(0.028, TY + 0.03), v2(0.0, TY + 0.012)]), 16)
 	k.put(Old.flame(k), Transform3D(Basis.IDENTITY, at + Vector3(-0.34, 0.002, 0.22)))
 	z.omni(at + Vector3(-0.34, 0.20, 0.22), Old.WARM, 0.35, 3.2, {"nogi": true, "spec": 0.4, "fog": 0.2, "flick": 0.4, "size": 0.02})
-	k.push(Transform3D(Basis(Vector3.UP, 0.08), Vector3(T0.x + TL + 0.42, 0, T0.y)))      # its stool: with a cushion, the only one down here
-	k.prism(WOOD, Cd.ring(8, 0.21, Vector2.ZERO, PI / 8), 0.40, 0.445, {})
-	for j in 4:
-		var a := TAU * (j + 0.5) / 4.0
-		k.tube(WOOD, PackedVector3Array([Vector3(cos(a) * 0.19, 0.0, sin(a) * 0.19), Vector3(cos(a) * 0.13, 0.41, sin(a) * 0.13)]), 0.018, 8)
-	k.put(Parts.cushion(k, "wo.#39415a", 0.36, 0.36, 0.07, "wo.#2a3147"), Transform3D(Basis.IDENTITY, Vector3(0, 0.445, 0)))
-	k.sol_box(-0.2, 0, -0.2, 0.2, 0.45, 0.2)
-	k.pop()
+	for x: float in [T0.x + TL + 0.42, T0.x - 0.40]:      # a stool to it, and one at the foot, by the door; and that has a cushion, the only one down here
+		k.push(Transform3D(Basis(Vector3.UP, 0.08 * signf(x - 40.0)), Vector3(x, 0, T0.y)))
+		k.prism(WOOD, Cd.ring(8, 0.21, Vector2.ZERO, PI / 8), 0.40, 0.445, {})
+		for j in 4:
+			var a := TAU * (j + 0.5) / 4.0
+			k.tube(WOOD, PackedVector3Array([Vector3(cos(a) * 0.19, 0.0, sin(a) * 0.19), Vector3(cos(a) * 0.13, 0.41, sin(a) * 0.13)]), 0.018, 8)
+		if x < 40.0:
+			k.put(Parts.cushion(k, "ab.blue", 0.36, 0.36, 0.07, "wo.#2a3147"), Transform3D(Basis.IDENTITY, Vector3(0, 0.445, 0)))
+		k.sol_box(-0.2, 0, -0.2, 0.2, 0.45, 0.2)
+		k.pop()
 	z.thing({"id": "under.hall.place", "p": at + Vector3(0, 0.06, 0), "kind": "look"})
-	z.thing({"id": "under.hall.stool", "p": Vector3(T0.x + TL + 0.42, 0.5, T0.y), "kind": "sit"})
+	z.thing({"id": "under.hall.stool", "p": Vector3(T0.x - 0.40, 0.5, T0.y), "kind": "sit"})
 	# and the hundred and twenty: laid from half past eleven, and again from six
 	var c := Cd.new()
 	for j in 60:
@@ -169,12 +171,11 @@ static func _laid(z: Node3D, k: Cd) -> void:
 
 
 ## A HUNDRED AND TWENTY CUPS on their pegs: whoever begins here brings a cup, and it hangs until they leave
-static func _cup(k: Cd, j: int) -> String:
-	var nm := "undercup_%d" % j
+static func _cup(k: Cd, j: int, key: String) -> String:
+	var nm := "undercup_%d_%s" % [j, key]
 	if k.has_part(nm):
 		return nm
 	var p := k.piece(nm, 24.0)
-	var key: String = ["gz.#6d6a5a", "gz.#26332f", "terrw", "gz.#938970", "tin", "gz.#3b2c20", "gz.#8d9a8c", "wal.p", "gz.#b7ad97", "gz.#20262f", "gz.#77604a", "horn"][j]
 	var h: float = [0.080, 0.095, 0.070, 0.105, 0.090, 0.075, 0.066, 0.088, 0.100, 0.072, 0.092, 0.098][j]
 	var a: float = [0.040, 0.034, 0.044, 0.036, 0.037, 0.042, 0.047, 0.035, 0.038, 0.045, 0.040, 0.033][j]
 	var belly: float = [1.0, 0.86, 1.10, 1.14, 1.0, 1.18, 0.80, 1.05, 0.92, 1.12, 1.02, 0.90][j]
@@ -189,6 +190,7 @@ static func _cups(z: Node3D, k: Cd) -> void:
 	k.bx(WOOD, c - 2.12, 0.92, 0.05, c + 2.12, 3.02, 0.115, 0.01, "n")
 	var rng := RandomNumberGenerator.new()
 	rng.seed = 120
+	const WARE := ["gz.#6d6a5a", "gz.#1f5f6a", "terrw", "gz.#b98a34", "tin", "gz.#3b2c20", "gz.#8a3626", "wal.p", "gz.#d8ccb0", "gz.#23406e", "gz.#5c7a4a", "horn", "gz.#2f8a86", "copp", "gz.#1d2126", "gz.#a35a6a", "gz.#c96f2c", "gz.#4d3a6a", "gz.#8d9a8c", "gz.#77604a"]
 	var hang := Basis(Vector3(0, 0.98, 0.20), Vector3(0, -0.20, 0.98), Vector3(1, 0, 0))
 	for i in 10:
 		for j in 12:
@@ -197,9 +199,9 @@ static func _cups(z: Node3D, k: Cd) -> void:
 			k.tube(DARK, PackedVector3Array([Vector3(x, y, 0.10), Vector3(x, y + 0.012, 0.165)]), 0.0065, 6, true)
 			if i == 3 and j == 7:
 				continue
-			var q := rng.randi() % 12
+			var q := (j + i * 5) % 12      # twelve makes, and none of them twice in one ware: a hundred and twenty people, a hundred and twenty cups
 			var a: float = [0.040, 0.034, 0.044, 0.036, 0.037, 0.042, 0.047, 0.035, 0.038, 0.045, 0.040, 0.033][q]
-			k.put(_cup(k, q), Transform3D(Basis(Vector3(0, 0, 1), rng.randf_range(-0.10, 0.10)) * hang, Vector3(x, y - a - 0.030, 0.118)))
+			k.put(_cup(k, q, WARE[(q * 3 + i * 2) % WARE.size()]), Transform3D(Basis(Vector3(0, 0, 1), rng.randf_range(-0.10, 0.10)) * hang, Vector3(x, y - a - 0.030, 0.118)))
 	k.pop()
 	z.thing({"id": "under.hall.cups", "p": Vector3(27.2, 1.9, -12.5), "kind": "look", "reach": 5.0})
 	z.thing({"id": "under.hall.peg", "p": Vector3(27.2, 2.24, -12.9), "kind": "look"})
@@ -270,7 +272,7 @@ const FRONT := 0.46                       # the beds' fronts stand so far inside
 
 static func _men(z: Node3D) -> void:
 	var k: Cd = z.k
-	Old.room(z, "under.men", {"nx": 5, "nz": 3, "floor": "scrub", "vault": {"hole": Rect2(29.23, 4.0, 1.54, 5.5)}, "wall": {"old": 2.0, "lime": "pt.#4c7480", "e": 1.3, "reach": 8.5}, "day": [COOL, 2.4, 22.0, 0.7],
+	Old.room(z, "under.men", {"nx": 5, "nz": 3, "floor": "scrub", "vault": {"hole": Rect2(29.23, 4.0, 1.54, 5.5)}, "wall": {"old": 2.0, "lime": "lw.#566f78", "e": 1.3, "reach": 8.5}, "day": [COOL, 2.4, 22.0, 0.7],
 		"more": {
 			0: [Old.lamp(-6.6).merged({"x": -6.6}), Old.lamp(13.2).merged({"x": 13.2}),
 				{"x": -13.5, "w": 1.44, "h": 2.6, "head": "flat", "orders": [], "rev": "pt.wh", "deep": 0.02, "sill": "", "door": true}],      # (the foot of the valets' stair, that comes down over the first beds)
@@ -305,7 +307,7 @@ static func _men(z: Node3D) -> void:
 					k.put(_curtain(k, w, shut, (n * 5 + int(n / 8)) % 8), Transform3D(Basis(Vector3.UP, 0.0), Vector3(c, y + 0.955, -0.075)) * Transform3D(Basis.IDENTITY.scaled(Vector3(1.0 if n % 2 == 0 else -1.0, 1, 1)) if shut else Basis.IDENTITY, Vector3.ZERO))
 					# whoever sleeps here has left their shoes: below the upper one's ladder, before the lower one's drawer
 					var sx := c + (0.62 * q if y < 1.0 else -0.62 * q)
-					if n != 22:
+					if n != 22 and n != 23:
 						k.put(Homes._shoes(k, n * 3 % 4), Transform3D(Basis(Vector3.UP, 0.03 * sin(n * 2.7)), Vector3(sx, 0.0, 0.24)))
 					n += 1
 			k.pop()
@@ -322,7 +324,7 @@ static func _men(z: Node3D) -> void:
 	_nave_things(z, k)
 	z.thing({"id": "under.men.beds", "p": Vector3(36.9, 1.9, NAVE.x + FRONT), "kind": "look", "reach": 7.0})
 	z.thing({"id": "under.men.shoes", "p": Vector3(43.5, 0.1, NAVE.y - FRONT - 0.24), "kind": "look", "reach": 3.0})
-	z.thing({"id": "under.men.asleep", "p": Vector3(31.8, 2.2, NAVE.y - FRONT), "kind": "look"})
+	z.thing({"id": "under.men.asleep", "p": Vector3(28.84, 2.2, NAVE.y - FRONT), "kind": "look"})
 	for i in 4:
 		z.thing({"id": "under.men.bed.%d" % (i + 1), "p": Vector3(29.0 + 6.6 * i, 0.7, NAVE.x + FRONT), "kind": "sit", "reach": 1.8})
 
@@ -563,7 +565,7 @@ static func _trough(z: Node3D, k: Cd, a: Vector2, L: float, glass: float) -> voi
 		if j % 3 == 1:
 			k.tube("wa.strand", PackedVector3Array([Vector3(x, 1.02, 0.25), Vector3(x, 0.71, 0.262)]), 0.0045, 6)
 		if glass > 0.0:
-			k.push(Transform3D(Basis(Vector3.RIGHT, 0.06), Vector3(x, 1.70, 0.09)))
+			k.push(Transform3D(Basis(Vector3.RIGHT, 0.06), Vector3(x, 1.70 + (0.10 if j == n - 1 else -0.10 if j == n - 2 else 0.0), 0.09)))      # (they are friends)
 			k.plate("mi", Cd.outline("trap", 0.26, 0.36, 2), 0.012)
 			k.mould(DARK, Cd.outline("trap", 0.26, 0.36, 2), Cd.prof_flat(-0.004, 0.028, 0.024, 0.005), false)
 			k.bx(DARK, -0.17, -0.03, -0.002, 0.17, 0.0, 0.024, 0.004)
@@ -572,6 +574,7 @@ static func _trough(z: Node3D, k: Cd, a: Vector2, L: float, glass: float) -> voi
 	for j in 20:      # (towels, each with its knot)
 		var x := 0.35 + (L - 0.7) * j / 19.0
 		k.tube(DARK, PackedVector3Array([Vector3(x, 1.39, 0.07), Vector3(x, 1.405, 0.13)]), 0.007, 6, true)
+		k.put(Parts.pegged(k, "tow.2", 0.50, 0.26), Transform3D(Basis(Vector3.UP, 0.05 * sin(j * 2.3)), Vector3(x, 1.40, 0.055)))
 	k.pop()
 	z.thing({"id": "under.wash." + ("men" if a.x > 0.0 else "women"), "p": Vector3(a.x + L * 0.5, 1.0, a.y + 0.5), "kind": "use", "reach": 3.0})
 
@@ -585,7 +588,7 @@ const QW := 1.98                          # half the quilt's width: from the pil
 
 static func _women(z: Node3D) -> void:
 	var k: Cd = z.k
-	Old.room(z, "under.women", {"nx": 5, "nz": 3, "floor": "scrub", "wall": {"old": 2.0, "keys": ["old.w"], "lime": "pt.#a8857a", "e": 1.3, "reach": 8.5}, "col": "old.w",
+	Old.room(z, "under.women", {"nx": 5, "nz": 3, "floor": "scrub", "wall": {"old": 2.0, "keys": ["old.w"], "lime": "lw.#a08880", "e": 1.3, "reach": 8.5}, "col": "old.w",
 		"day": [Color(0.94, 0.94, 0.92), 2.8, 26.0, 0.9],
 		"more": {
 			0: [Old.lamp(6.6).merged({"x": 6.6})],
@@ -615,7 +618,7 @@ static func _women(z: Node3D) -> void:
 			var j := i * 2 + int(s > 0.0)
 			var at := Vector3(x + 0.22 * sin(j * 2.1), 1.016, MIDZ + s * 2.59)
 			if j % 5 == 0:
-				k.put(_cup(k, j % 12), Transform3D(Basis(Vector3.UP, j), at))
+				k.put(_cup(k, j % 12, ["gz.#8a3626", "gz.#d8ccb0", "gz.#1f5f6a", "terrw", "gz.#b98a34"][j % 5]), Transform3D(Basis(Vector3.UP, j), at))
 			elif j % 5 == 1:
 				k.ball("river" if j % 2 == 0 else "old.c", at + Vector3(0, 0.018, 0), 0.030, 9, 0.62)
 			elif j % 5 == 3:

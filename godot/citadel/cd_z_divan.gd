@@ -14,7 +14,7 @@ const DAY := Color(1.0, 0.96, 0.88)
 const WARM := Color(1.0, 0.77, 0.49)
 
 
-const PEACOCK := "wd.#12565c"        # the library's posts
+const PEACOCK := "wd.#1c4d52"        # the library's posts
 
 static func v2(x: float, y: float) -> Vector2:
 	return Vector2(x, y)
@@ -358,7 +358,7 @@ static func _library(z: Node3D) -> void:
 		west.append(win.call(x, GY + 0.9, 2.9))
 	var r := Rooms.dress(z, "divan.library", {
 		"floor": {"key": "floorw", "border": [[0.45, "wal"], [0.05, "brass"]]},
-		"bands": [[0.0, 0.2, "maho"], [0.2, 99.0, "ta.#8a2418"]], "wall_h": 10.0,
+		"bands": [[0.0, 0.2, "maho"], [0.2, 99.0, "ta.#87392c"]], "wall_h": 10.0,
 		"door": {"o": {"orders": [[0.08, -0.05, "gilt"], [0.22, 0.05, "maho"], [0.05, 0.05, "gilt"]], "rev": "wal"}},
 		"wall": [], "corn": {"steps": ["maho", "wal"], "n": 2, "dx": 0.12, "dy": 0.12, "gold": "gilt"}, "ceil": {"k": "none"}},
 		{"win": {2: south, 3: west}})
@@ -393,7 +393,7 @@ static func _library(z: Node3D) -> void:
 	# the gallery: a shelf of cedar all round on slender posts that go on to the ceiling
 	var out: PackedVector2Array = r["poly"]
 	k.band("wal", out, well, GY)
-	k.band("cedar", out, well, GY - 0.24, false)
+	k.band("cedar.m", out, well, GY - 0.24, false)
 	k.sweep(PEACOCK, well, PackedVector2Array([v2(0.0, -0.26), v2(0.04, -0.26), v2(0.04, 0.02), v2(0.0, 0.02)]), GY, {"closed": true})
 	k.sweep("gilt", well, PackedVector2Array([v2(0.04, -0.20), v2(0.055, -0.18), v2(0.04, -0.16)]), GY, {"closed": true})
 	for q: Array in [[-15.0, -0.4, 16.4, 2.6], [-15.0, 18.0, 16.4, 21.0], [-15.0, 2.6, -12.0, 18.0], [13.4, 2.6, 16.4, 18.0]]:

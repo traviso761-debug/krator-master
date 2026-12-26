@@ -324,8 +324,13 @@ static func _laundry(z: Node3D, k: Cd) -> void:
 			k.prism("iron", PackedVector2Array([v2(-0.055, -0.09), v2(0.055, -0.09), v2(0.055, 0.02), v2(0.0, 0.13), v2(-0.055, 0.02)]), 0.0, 0.055, {})
 			k.tube("beam.k", PackedVector3Array([Vector3(0, 0.05, -0.06), Vector3(0, 0.13, -0.05), Vector3(0, 0.13, 0.05), Vector3(0, 0.05, 0.06)]), 0.012, 6)
 			k.pop()
-	for q in 16:
-		k.bx("mu.wh", -17.24 + 0.006 * sin(q * 5.0), 0.945 + 0.030 * q, -28.86 + 0.006 * sin(q * 3.0), -16.30 + 0.008 * sin(q * 4.0), 0.974 + 0.030 * q, -27.94, 0.012)
+	k.push(Transform3D(Basis(Vector3.UP, 0.12), Vector3(-16.78, 0.945, -28.32)))      # by itself, on a dark cloth, one packet no larger than a book: his
+	k.bx("vt.#3a1420", -0.30, 0.0, -0.25, 0.30, 0.005, 0.25, 0.002, "b")
+	for q in 13:
+		k.bx("mu.wh", -0.092 + 0.0015 * sin(q * 5.0), 0.006 + 0.0052 * q, -0.130 + 0.0015 * sin(q * 3.0), 0.092 + 0.0015 * sin(q * 4.0), 0.0106 + 0.0052 * q, 0.130, 0.0018)
+	k.bx("mu.wh", -0.095, 0.0055, -0.131, -0.086, 0.073, 0.131, 0.003)      # (the last fold, round all the others)
+	k.bx("rd.madder", -0.0965, 0.0045, -0.014, 0.0940, 0.0755, 0.014, 0.001, "b")
+	k.pop()
 	Sets.shelves(z, r, 2, -8.6, -2.4, 2.2, ["cloth", "cloth", "boxes"], {"wood": "wal", "d": 0.5})
 	# lines from wall to wall under the ceiling, one behind the other, and nothing on them but sheets
 	for j in 4:

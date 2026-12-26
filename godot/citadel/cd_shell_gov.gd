@@ -185,29 +185,25 @@ static func _year(z: Node3D) -> void:
 		z.omni(Vector3(p.x, p.y - 1.0, p.z + 0.5), WARM, 1.4, 8.0, EVE)
 	for x: float in [77.1, 91.8, 103.6, 112.5]:
 		z.omni(Vector3(x, 0.6, 61.6), Color(1.0, 0.86, 0.66), 0.8, 7.0, EVE)
-	# TODAY: a frame of bronze is hung round the day's niche in the morning, and a lamp stands in it until the books are closed
+	# TODAY: a frame of bronze is hung round the day's niche in the morning, and a lamp stands in it, not lit: the books are not closed yet
 	var f := Cd.new()
 	var line := PackedVector2Array([v2(-0.215, 0.0), v2(-0.175, 0.49), v2(0.175, 0.49), v2(0.215, 0.0)])
 	f.mould("bron", Cd.grow(line, 0.012, true), Cd.prof_flat(0.0, 0.034, 0.030, 0.006), true)
 	f.lathe_at("trav", v2(0.0, -0.17), PackedVector2Array([v2(0.0, 0.001), v2(0.050, 0.001), v2(0.100, 0.058), v2(0.0, 0.058)]), 14)
-	f.lathe_at("g.flame", v2(0.0, -0.17), PackedVector2Array([v2(0.0, 0.050), v2(0.015, 0.068), v2(0.011, 0.098), v2(0.0, 0.140)]), 8)
+	f.tube("wick", PackedVector3Array([Vector3(0.0, 0.050, -0.17), Vector3(0.002, 0.074, -0.168)]), 0.0028, 5)      # (and the match has been held ready since the spring)
 	var place := func(day: int) -> Transform3D:
 		var at := day_cell(day)
 		return fr * Transform3D(Basis.IDENTITY, Vector3(at.x + PITCH * 0.5, at.y + 0.12, 0.001))
 	var today: Node3D = z.mover("Today", f, place.call(0))
-	var first := day_cell(0)
-	var glow: Light3D = z.omni(fr * Vector3(first.x + PITCH * 0.5, first.y + 0.32, 0.10), Color(1.0, 0.66, 0.30), 0.16, 1.7, {"nogi": true, "far": 60.0})
 	var seen := [0]
 	z.tick(func(_dt: float) -> void:
 		var day: int = z.host.sim_day if z.host != null else 0
 		if day != int(seen[0]):
 			seen[0] = day
 			var xf: Transform3D = place.call(day)
-			today.transform = xf
-			if glow != null:
-				glow.position = xf * Vector3(0, 0.20, 0.10))
+			today.transform = xf)
 	z.thing({"id": "mint.front", "p": Vector3(93.5, 1.4, 59.8), "kind": "read", "reach": 5.0})
-	z.thing({"id": "mint.measures", "p": Vector3(87.2, 0.2, 59.9), "kind": "read", "reach": 2.6})
+	z.thing({"id": "mint.measures", "p": Vector3(95.0 + DOOR + hw + 5.0, G + 0.80, FRONT + 0.78), "kind": "read", "reach": 2.6})
 
 
 # ------------------------------------------------------------------ its yard

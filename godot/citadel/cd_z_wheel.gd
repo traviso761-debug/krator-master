@@ -9,6 +9,7 @@ const Plan := preload("res://citadel/cd_plan.gd")
 const Rooms := preload("res://citadel/cd_rooms.gd")
 const Parts := preload("res://citadel/cd_parts.gd")
 const Sets := preload("res://citadel/cd_sets.gd")
+const Craft := preload("res://citadel/cd_craft.gd")
 const Regalia := preload("res://citadel/cd_regalia.gd")
 const DAY := Color(1.0, 0.97, 0.91)
 const WARM := Color(1.0, 0.77, 0.49)
@@ -478,8 +479,10 @@ static func _violet(z: Node3D) -> void:
 				for q in at.size():
 					holes.append(Cd.moved(cut_shape(str(shapes[(q + row * 2) % 6]), 0.84, 1.15), v2(float(at[q]), 3.12 + 1.42 * row)))
 				for q in at.size():      # (to each of them a small lamp with a glass of its own)
+					var T := (k.xf.basis * Vector3.RIGHT).normalized()
+					var c0 := k.xf * Vector3(float(at[q]), 3.12 + 1.42 * row, 0.0)
 					k.plate(["g.flask", "g.flask.b", "g.flask.r", "g.flask.g"][(q * 3 + row * 2 + q / 3) % 4], Cd.rect2(x0 if q == 0 else (float(at[q - 1]) + float(at[q])) * 0.5, 2.98 + 1.44 * row,
-						x1 if q == at.size() - 1 else (float(at[q]) + float(at[q + 1])) * 0.5, 4.42 + 1.54 * row), 0.012, {"uo": v2(0.0, 3.16 + 1.42 * row)})
+						x1 if q == at.size() - 1 else (float(at[q]) + float(at[q + 1])) * 0.5, 4.42 + 1.54 * row), SCREEN - 0.035, {"uo": v2(-c0.dot(T), c0.y)})
 			for p: PackedVector2Array in Rooms.cut(Cd.rect2(x0, 2.90, x1, 6.10), holes):
 				k.plate(VIOLA, p, SCREEN)
 			for l: PackedVector2Array in holes:      # (as thick as a finger: its edge has the lamp's light on it)
@@ -497,9 +500,25 @@ static func _violet(z: Node3D) -> void:
 			k.bx("gilt", x0, 2.93, SCREEN - 0.01, x1, 2.945, SCREEN + 0.04, 0.0, "nb")
 			if j == 2:
 				k.quad(VIOLA, Vector3(x1, 2.90, SCREEN), Vector3(x1, 2.90, 0.0), Vector3(x1, 6.10, 0.0), Vector3(x1, 6.10, SCREEN), Vector3.RIGHT))
-	Rooms.furnish(z, r, [["xanadu_court_musicians_dais", 3.6, -4.6, 20.0], ["xanadu_court_instrument_rack", 1.6, 6.45, 180.0], ["xanadu_court_instrument_rack", 5.0, 6.45, 180.0], ["xanadu_court_dulcimer", 0.0, 3.6, 170.0],
+	Rooms.furnish(z, r, [["xanadu_court_musicians_dais", 3.6, -4.6, 20.0], ["xanadu_court_dulcimer", 0.0, 3.6, 170.0],
 		["xanadu_common_weapon_rack", -6.5, 0.0, 90.0], ["xanadu_common_weapon_rack", -6.5, 2.6, 90.0], ["xanadu_order_tempest_arms_rack", -6.4, -2.6, 90.0],
-		["xanadu_arms_bow_rack", -5.4, -5.8, 0.0], ["xanadu_common_hour_drum", -2.6, -5.8, 0.0]])
+		["xanadu_arms_bow_rack", -5.4, -5.8, 0.0]], {"cr": "oc", "or": "oc", "ma": "br"})      # (old gold on the violet)
+	Rooms.furnish(z, r, [["xanadu_common_hour_drum", -2.6, -5.8, 0.0]], {"cr": "br", "ma": "br"})
+	Sets.on(z, r, 0, func(_L: float) -> void:      # on both sides of the window what one plays in here, each on its own nail, on old gold silk in a frame; and in the corner the harp
+		for s: float in [-1.0, 1.0]:
+			var m := s * 3.17
+			k.plate("da.#a9782c", Cd.rect2(m - 1.22, 0.62, m + 1.22, 2.50), 0.018)
+			for q: Array in [[m - 1.30, 0.54, m + 1.30, 0.62], [m - 1.30, 2.50, m + 1.30, 2.58], [m - 1.30, 0.62, m - 1.22, 2.50], [m + 1.22, 0.62, m + 1.30, 2.50]]:
+				k.bx("wal", q[0], q[1], 0.0, q[2], q[3], 0.050, 0.008, "n")
+			k.mould("gilt", Cd.rect2(m - 1.22, 0.62, m + 1.22, 2.50), Cd.prof_flat(0.0, 0.012, 0.030, 0.002), true)
+			for q in 4:
+				var x := m + s * (-0.87 + 0.58 * q)
+				var y: float = [2.36, 2.40, 2.32, 2.40][q]
+				k.tube("gilt", PackedVector3Array([Vector3(x, y - 0.002, 0.016), Vector3(x, y, 0.052), Vector3(x, y + 0.014, 0.058)]), 0.0050, 7, true)
+				var kind: int = ([0, 1, 0, 2] if s < 0.0 else [0, 2, 0, 1])[q]
+				k.put(Craft.lute(k, kind, ["wal", "maho", "maho", "wal"][q], "wal.p" if q % 3 else "lutew"), Transform3D(Basis(Vector3(0, 0, 1), 0.03 * sin(x * 4.0)).scaled(Vector3.ONE * (1.12 if kind == 0 else 1.0)), Vector3(x, y, 0.022)))
+		k.put(Craft.chang(k), Transform3D(Basis(Vector3.UP, -0.42), Vector3(5.45, 0.0, 0.62)))
+		k.sol_box(5.25, 0.0, 0.25, 6.05, 1.2, 0.95))
 	for q in 3:
 		k.put(Regalia.rose(k, 24 if q == 1 else 16, 1.15 if q == 1 else 0.86), Transform3D(Basis(Vector3.UP, PI * 0.5), Vector3(-22.0 + SCREEN + 0.01, 4.45, 15.25 + 3.4 * (q - 1))))
 	Sets.carpet(z, r, "rg.eye", 4.2, 6.2, 2.4, 1.6, 90.0, "rp.vi")

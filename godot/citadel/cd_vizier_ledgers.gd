@@ -338,7 +338,7 @@ static func _debts(z: Node3D) -> void:
 		var px := 1.0 - at + 0.86
 		for i in 4:
 			for j in 7 - i:
-				k.put("debt_%d" % ([4, 3, 4, 2, 3, 4, 1][(i * 5 + j * 3) % 7]), Transform3D(Basis(Vector3(0, 0, 1), i * 1.7 + j * 2.1), Vector3(px + 0.114 * (j + i * 0.5), 0.062 + 0.097 * i, DEEP + 0.40 + 0.02 * sin(j * 2.7 + i))))
+				k.put(_roll(k, 5), Transform3D(Basis(Vector3(0, 0, 1), i * 1.7 + j * 2.1), Vector3(px + 0.114 * (j + i * 0.5), 0.062 + 0.097 * i, DEEP + 0.40 + 0.02 * sin(j * 2.7 + i))))
 		for s: float in [-0.075, 0.76]:
 			k.bx(OAK, px + s - 0.02, 0.0, DEEP + 0.12, px + s + 0.02, 0.20, DEEP + 0.38, 0.0)
 		k.sol_box(px - 0.10, 0.0, DEEP + 0.05, px + 0.80, 0.42, DEEP + 0.44))
@@ -356,13 +356,13 @@ static func _roll(k: Cd, j: int) -> String:
 	var p := k.piece(nm, 70.0)
 	k.shadeless(nm)
 	p.push(Transform3D(Basis(Vector3.RIGHT, PI * 0.5), Vector3.ZERO))
-	p.lathe(["pp.#3a3128", "pp.#5f5140", "pp.#87765b", "pp.#ab9b7c", "pp.#c9bfa6"][j], PackedVector2Array([v2(0.0555, -0.30), v2(0.0555, 0.0)]), 12)
+	p.lathe(["pp.#3a3128", "pp.#5f5140", "pp.#87765b", "pp.#ab9b7c", "pp.#c9bfa6", "pp.#ece6d6"][j], PackedVector2Array([v2(0.0555, -0.30), v2(0.0555, 0.0)]), 12)
 	p.pop()
 	var end := PackedVector3Array()
 	for i in 12:
 		var a := TAU * i / 12.0
 		end.append(Vector3(cos(a) * 0.0555, sin(a) * 0.0555, 0.0))
-	p.face("rl.%d" % j, end, Vector3(0, 0, 1), v2(0.0555, 0.0555))
+	p.face("rl.%d" % mini(j, 4), end, Vector3(0, 0, 1), v2(0.0555, 0.0555))
 	return nm
 
 
@@ -732,9 +732,10 @@ static func _desks(z: Node3D) -> void:
 		var w: float = [-1.35, 2.1, 5.55][j / 4]
 		var at := Transform3D(Basis(Vector3.UP, -PI * 0.5), Vector3(x, 0, w))      # (they all look west, at the ship)
 		k.put(_desk(k), at)
-		k.put(pot(k, false), at * Transform3D(Basis(Vector3.UP, j * 1.1), Vector3(0.30, 0.775, 0.24)))
-		k.put(pot(k, true), at * Transform3D(Basis(Vector3.UP, j * 2.3), Vector3(0.44, 0.775, 0.22)))
-		k.put(candle(k), at * Transform3D(Basis(Vector3.UP, j * 0.9), Vector3(-0.52, 0.775, 0.20)))
+		var in_front := -0.30 if j == 1 else 0.0      # (where there are books at the back of it)
+		k.put(pot(k, false), at * Transform3D(Basis(Vector3.UP, j * 1.1), Vector3(0.30, 0.775, 0.24 + in_front)))
+		k.put(pot(k, true), at * Transform3D(Basis(Vector3.UP, j * 2.3), Vector3(0.44 - (0.26 if j == 1 else 0.0), 0.775, 0.22 + in_front)))
+		k.put(candle(k), at * Transform3D(Basis(Vector3.UP, j * 0.9), Vector3(-0.52 + (0.24 if j == 1 else 0.0), 0.775, 0.20 + in_front)))
 		k.push(at)
 		_whose(k, j)
 		k.pop()
@@ -752,10 +753,11 @@ static func _whose(k: Cd, j: int) -> void:
 			for i in 19:
 				k.tube("pt.#a99f8c", PackedVector3Array([Vector3(-0.42 + 0.018 * i, y + 0.004, -0.26), Vector3(-0.42 + 0.018 * i, y + 0.004, -0.08)]), 0.0035, 5, true)
 		1:      # so many books that nobody has seen who sits there
-			for i in 17:
-				k.push(Transform3D(Basis(Vector3.UP, 0.16 * sin(i * 2.7) + (PI if i % 3 == 0 else 0.0)), Vector3(-0.20 + 0.40 * (i % 2) + 0.02 * sin(i * 1.9), y + 0.055 * (i / 2), 0.20)))
-				volume(k, 0.34, 0.23, 0.052, i * 3)
-				k.pop()
+			for e: Array in [[-0.27, 0.19, 0.0, 9], [0.08, 0.20, 0.0, 10], [0.40, 0.17, 0.4, 8], [-0.50, -0.14, PI * 0.5, 9], [0.51, -0.14, PI * 0.5, 8]]:      # (a wall of them on three sides, and he behind it)
+				for i in int(e[3]):
+					k.push(Transform3D(Basis(Vector3.UP, float(e[2]) + 0.16 * sin(i * 2.7 + float(e[0]) * 9.0) + (PI if i % 3 == 0 else 0.0)), Vector3(float(e[0]) + 0.015 * sin(i * 1.9), y + 0.055 * i, float(e[1]) + 0.010 * cos(i * 2.3))))
+					volume(k, 0.33 if e[2] == 0.0 or e[2] == 0.4 else 0.30, 0.23, 0.052, i * 3 + int(float(e[0]) * 20.0) + 11)
+					k.pop()
 		2:      # a stone from home
 			k.ball("old.c", Vector3(-0.34, y + 0.026, -0.15), 0.055, 14, 0.52)
 		3:      # tea, tea, tea and tea
