@@ -2856,7 +2856,7 @@ func _clear_trunk(Y: Vector3, P: Vector3, gl: Transform3D, S: Vector3, l1: float
 	var chest := _cap_of("Spine1")
 	if cu.is_empty() or cf.is_empty() or chest.is_empty() or clear_off:
 		return [own, Vector3.ZERO, 0.0]
-	var pts := _trunk_now(chest)
+	var pts := _trunk_now(chest, true)
 	if pts.size() < 3:
 		return [own, Vector3.ZERO, 0.0]
 	var F: Vector3 = pts[1]["F"]
@@ -6632,17 +6632,18 @@ func _leg_out(o: Dictionary, R: float, side: Vector3) -> void:
 
 # the trunk as it stands: skel.trunk's sections, each {p: its middle, F and S: its forward and left, w and d: half its width and depth},
 # as much wider than at rest as the chest's capsule is
-func _trunk_now(chest: Dictionary) -> Array:
+# (quick: each section on the one before, which is the same but for the last digits; _body_fix is as it always was)
+func _trunk_now(chest: Dictionary, quick := false) -> Array:
 	var kk := 1.0
 	for c in skel.get("colliders", []):
 		if int(c["a"]) == int(chest["a"]) and int(c["b"]) == int(chest["b"]) and not c.has("pa"):
 			kk = float(chest["r"]) / float(c["r"])
 	var pts := []
 	var g := Transform3D.IDENTITY
-	var on := -1                         # (each on the one before, as a rule)
+	var on := -1
 	for t in skel.get("trunk", []):
 		var j := int(t["j"])
-		g = g * skeleton.get_bone_pose(j) if on >= 0 and skeleton.get_bone_parent(j) == on else _gp(j)
+		g = g * skeleton.get_bone_pose(j) if quick and on >= 0 and skeleton.get_bone_parent(j) == on else _gp(j)
 		on = j
 		var w := g.basis.get_rotation_quaternion() * skeleton.get_bone_global_rest(j).basis.get_rotation_quaternion().inverse()
 		var F := w * Vector3(0, 0, 1)
