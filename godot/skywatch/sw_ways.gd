@@ -28,7 +28,7 @@ func setup(walkways: Array) -> void:
 		var cum := PackedFloat32Array([0.0])
 		for i in range(1, pts.size()):
 			cum.append(cum[-1] + pts[i].distance_to(pts[i - 1]))
-		var way := {"pts": pts, "cum": cum, "treads": int(w["treads"]), "half": float(w["width"]) * 0.5}
+		var way := {"pts": pts, "cum": cum, "treads": int(w["treads"]), "half": float(w["width"]) * 0.5, "inside": w.has("inside"), "two": w.has("two")}
 		if way["treads"] > 0:
 			var run := Vector2(pts[-1].x - pts[0].x, pts[-1].z - pts[0].z)
 			way["run"] = run.length()
@@ -36,6 +36,8 @@ func setup(walkways: Array) -> void:
 			way["heads"] = atan2(run.x, run.y)
 			way["deep"] = run.length() / way["treads"]
 			way["high"] = (pts[-1].y - pts[0].y) / way["treads"]
+			if w.has("ends"):
+				way["ends"] = w["ends"]          # (known: nothing to look for)
 		ways.append(way)
 
 
@@ -60,17 +62,23 @@ func lay(nodes: Dictionary) -> void:
 		if nodes[a]["snap"]:
 			continue
 		for e: Dictionary in nodes[a]["edges"]:
-			if not nodes[e["to"]]["snap"]:
-				var via := _via(nodes[a]["pos"], nodes[e["to"]]["pos"])
+			var b: Dictionary = nodes[e["to"]]
+			var inside: bool = nodes[a].has("inside") or b.has("inside")
+			if inside and not (nodes[a].has("stair") and b.has("stair")):
+				continue                 # (indoors only the way from a stair's foot to its top goes by a stair: sw_inside.gd)
+			if not b["snap"]:
+				var via := _via(nodes[a]["pos"], b["pos"], inside)
 				if not via.is_empty():
 					e["via"] = via
 
 
-func _via(a: Vector3, b: Vector3) -> Array:
+func _via(a: Vector3, b: Vector3, inside: bool) -> Array:
 	var best := INF
 	var out := []
 	for i in ways.size():
 		var w := ways[i]
+		if w["inside"] != inside:
+			continue
 		var na := _nearest(w, a)
 		var nb := _nearest(w, b)
 		var some := absf(nb["s"] - na["s"])
@@ -108,7 +116,7 @@ func _across(a: Vector3, b: Vector3) -> Array:
 		return []
 	for i in ways.size():
 		var w := ways[i]
-		if w["treads"] == 0:
+		if w["treads"] == 0 or w["inside"]:
 			continue
 		var from := _in(w, a)
 		var to := _in(w, b)
@@ -223,8 +231,10 @@ func sides(pts: Array[Vector3], legs: Dictionary) -> PackedVector3Array:
 		var on: Dictionary = legs[i]
 		if on.get("up", 0) == 0:
 			continue
+		# (one that is gone up two treads at a time may end a tread short of the floor: sw_inside.gd)
+		var step := 0.15 if not ways[on["way"]]["two"] else 0.3
 		for k: int in [i - 1, i + 1]:
-			if k > 0 and k < n and not legs.has(k) and left[k].dot(left[i]) > ALONG and absf(pts[k].y - pts[k - 1].y) < 0.15:
+			if k > 0 and k < n and not legs.has(k) and left[k].dot(left[i]) > ALONG and absf(pts[k].y - pts[k - 1].y) < step:
 				legs[k] = on
 	return out
 
@@ -265,6 +275,8 @@ func climbs(on: Dictionary, p: Vector3) -> Dictionary:
 		return on if absf(on["slope"]) > 0.02 else {}
 	var w := ways[on["way"]]
 	var out := {"at": _in(w, p).y, "y": p.y - w["pts"][0].y, "deep": w["deep"], "high": w["high"], "treads": w["treads"], "heads": w["heads"], "up": on["up"], "ends": _ends(w)}
+	if w["two"]:
+		out["two"] = true
 	if w.has("edge"):
 		out["edge"] = w["edge"]
 		out["mids"] = w["mids"]

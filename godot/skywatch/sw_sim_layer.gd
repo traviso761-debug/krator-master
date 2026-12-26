@@ -17,6 +17,7 @@ const SkywatchCelestial := preload("res://skywatch/sw_celestial.gd")
 const SkywatchItemCatalogScript := preload("res://skywatch/sw_item_catalog.gd")
 const SkywatchBeds := preload("res://skywatch/sw_beds.gd")
 const SkywatchWays := preload("res://skywatch/sw_ways.gd")
+const SkywatchInside := preload("res://skywatch/sw_inside.gd")
 const KratorVehiclesLoaderScript := preload("res://krator/vehicles_loader.gd")
 const KratorSimCrowdScript := preload("res://krator/sim_crowd.gd")
 const KWheeled := preload("res://krator/wheeled.gd")
@@ -391,6 +392,7 @@ var _fauna_proto_nodes: Dictionary = {}
 # Simulation Clock, Royal Subsidy Money & Strict Zero-Residual Ledger
 var sim_minute: float = 0.0
 var _accum_min: float = 0.0
+var inside: SkywatchInside = null          # the way indoors to the beds and the upper floors
 var ways: SkywatchWays = null              # the stairs and bridges as they stand, under those who walk there
 var _last_sky_abs_min: float = -1e9
 var _last_hour_bucket: int = -1
@@ -563,10 +565,12 @@ func setup_simulation(
 	_bake_sim_height_grid()
 	_build_nav_graph()
 	ways = SkywatchWays.new()
-	ways.setup(citadel.get("walkways") if citadel != null else [])
+	ways.setup((citadel.get("walkways") if citadel != null else []) + SkywatchInside.walkways())
 	ways.floor_at = _floor_near
 	ways.put_on(nav_nodes, ["st2_a", "st2_b", "st3_a", "st3_b"])
 	_register_all_places()
+	inside = SkywatchInside.new()
+	inside.lay(nav_nodes, places, _link_nav.bind(false, false))
 	_connect_places_to_nav()
 	ways.lay(nav_nodes)
 	_register_goods_as_items()
@@ -678,14 +682,8 @@ func _build_nav_graph() -> void:
 	_link_nav("mesa_s", "mesa_torana", false, false)
 	_add_nav_node("mesa_chief_door", Vector3(0.0, 28.10, -37.6), false, false)
 	_add_nav_node("mesa_chief_in", Vector3(0.6, 28.16, -43.0), false, false)
-	_add_nav_node("mesa_chief_stair_bot", Vector3(-5.90, 28.16, -39.9), false, false)
-	_add_nav_node("mesa_chief_stair_top", Vector3(-5.90, 33.44, -46.9), false, false)
-	_add_nav_node("mesa_chief_up", Vector3(1.20, 33.44, -43.8), false, false)
 	_link_nav("mesa_n", "mesa_chief_door", false, false)
 	_link_nav("mesa_chief_door", "mesa_chief_in", false, false)
-	_link_nav("mesa_chief_in", "mesa_chief_stair_bot", false, false)
-	_link_nav("mesa_chief_stair_bot", "mesa_chief_stair_top", false, false, 1.15)
-	_link_nav("mesa_chief_stair_top", "mesa_chief_up", false, false)
 	_add_nav_node("mesa_tel_lunar", Vector3(41.5, 28.04, -14.0), false, false)
 	_add_nav_node("mesa_tel_app", Vector3(47.5, 28.04, 21.0), false, false)
 	_link_nav("mesa_en", "mesa_tel_lunar", false, false)
@@ -1018,7 +1016,7 @@ func _nearest_nav_node(pos: Vector3, require_road: bool = false) -> String:
 	for nid_v: Variant in nav_nodes.keys():
 		var nid: String = str(nid_v)
 		var nd: Dictionary = nav_nodes[nid] as Dictionary
-		if require_road and not bool(nd["road"]):
+		if (require_road and not bool(nd["road"])) or nd.has("inside"):
 			continue
 		var np: Vector3 = nd["pos"] as Vector3
 		var d: float = Vector2(pos.x - np.x, pos.z - np.z).length() + absf(pos.y - np.y) * 3.5
@@ -6082,6 +6080,13 @@ func _assign_task(c: Dictionary, dec: Dictionary, now_min: float, snap_in_progre
 	var has_custom: bool = dec.get("custom_spot") is Vector3
 	var dst_spot: Vector3 = (dec["custom_spot"] as Vector3) if has_custom else (spots[(int(c["idx"]) + int(now_min)) % spots.size()] as Vector3)
 	var prev_act: String = str(c["act"])
+	# where it sets out from, and by which node: one who gets up, from beside its bed (sw_inside.gd)
+	var from_pos: Vector3 = c["pos"]
+	var src_nav: String = str((places[src_id] as Dictionary)["nav_id"]) if places.has(src_id) else ""
+	if inside.places.has(src_id):
+		var out_of: Array = inside.out_of(src_id, from_pos, src_nav)
+		from_pos = out_of[0]
+		src_nav = out_of[1]
 
 	c["act"] = str(dec["act"])
 	c["errand_kind"] = str(dec.get("errand_kind", ""))
@@ -6114,6 +6119,16 @@ func _assign_task(c: Dictionary, dec: Dictionary, now_min: float, snap_in_progre
 	if c.get("venues_visited") is Dictionary:
 		(c["venues_visited"] as Dictionary)[dst_id] = int((c["venues_visited"] as Dictionary).get(dst_id, 0)) + 1
 
+	# and where it goes: to its bed, which it takes as it sets off for it, or to a spot on one of the place's floors
+	var dst_nav: String = str(dst_p["nav_id"])
+	if inside.places.has(dst_id):
+		var bed: int = _take_bed(c, dst_id, prev_act == "SLEEP") if str(c["act"]) == "SLEEP" else -1
+		if bed >= 0:
+			dst_spot = inside.places[dst_id]["beds"][bed][0]
+			dst_nav = inside.places[dst_id]["beds"][bed][1]
+		else:
+			dst_nav = inside.node_at(dst_id, dst_spot, dst_nav)
+
 	# another task in the place it is already in: the same business goes on where it stands; other business there it
 	# walks to (before, it was set on another of the place's spots at once, up to 38 m off: the sim audit, C2)
 	var walk_here: bool = false
@@ -6122,16 +6137,17 @@ func _assign_task(c: Dictionary, dec: Dictionary, now_min: float, snap_in_progre
 			dst_spot = c["spot"] as Vector3
 		elif (c["pos"] as Vector3).distance_to(dst_spot) > 0.4:
 			walk_here = true
+	elif has_custom and src_id == dst_id and not snap_in_progress and inside.places.has(dst_id):
+		walk_here = src_nav != dst_nav                 # (to the other floor)
 
 	var pts: Array[Vector3] = []
 	var snaps: Array[bool] = []
 	var legs: Dictionary = {}                  # the number of a leg's last point -> the stair or bridge the leg is on (sw_ways.gd)
 	var via: Array = []
+	var nroute: Array[String] = []
 	if src_id != dst_id and places.has(src_id):
-		var src_nav: String = str((places[src_id] as Dictionary)["nav_id"])
-		var dst_nav: String = str(dst_p["nav_id"])
-		var nroute: Array[String] = find_nav_route(src_nav, dst_nav, false)
-		pts.append(c["pos"] as Vector3)
+		nroute = find_nav_route(src_nav, dst_nav, false)
+		pts.append(from_pos)
 		snaps.append(false)
 		if _in_rest_ring(pts[0]):
 			# from where the porters wait: out of the dock already, so its door is on the way only to the inside
@@ -6145,12 +6161,15 @@ func _assign_task(c: Dictionary, dec: Dictionary, now_min: float, snap_in_progre
 		snaps.append((not bool(c["exact_y"])) and (not bool(dst_p["indoor"])) and float(dst_spot.y) < 12.0)
 	elif (bool(dec.get("walk_in_place", false)) or walk_here) and (c["pos"] as Vector3).distance_to(dst_spot) > 0.4:
 		# a walk within one place: straight, but at the dock (a porter between the store, a cart and where they wait)
-		pts.append(c["pos"] as Vector3)
+		pts.append(from_pos)
 		snaps.append(false)
 		via = _dock_via(pts[0], dst_spot) if dst_id == DOCK else []
 		for q: Vector3 in via:
 			pts.append(q)
 			snaps.append(false)
+		if src_nav != dst_nav:
+			nroute = find_nav_route(src_nav, dst_nav, false)
+			SkywatchWays.go_by(nav_nodes, nroute, pts, snaps, legs)
 		pts.append(dst_spot)
 		snaps.append(false)
 
@@ -6179,6 +6198,13 @@ func _assign_task(c: Dictionary, dec: Dictionary, now_min: float, snap_in_progre
 	var narrow: int = via.size() - via.count(DOCK_DOOR)
 	c["lane_from_m"] = cum[narrow] if narrow > 0 and _in_rest_ring(pts[0]) else 0.0
 	c["lane_to_m"] = cum[-1 - narrow] if narrow > 0 and _in_rest_ring(pts[-1]) else total_m
+	# (indoors the free floor is as wide as one: in the middle of it)
+	if not nroute.is_empty() and (nav_nodes[nroute[0]].has("inside") or nav_nodes[nroute[-1]].has("inside")):
+		var open := nroute.filter(func(n: String) -> bool: return not nav_nodes[n].has("inside"))
+		if nav_nodes[nroute[0]].has("inside"):
+			c["lane_from_m"] = cum[pts.find(nav_nodes[open[0]]["pos"])] if not open.is_empty() else total_m
+		if nav_nodes[nroute[-1]].has("inside"):
+			c["lane_to_m"] = cum[pts.find(nav_nodes[open[-1]]["pos"])] if not open.is_empty() else 0.0
 
 	if snap_in_progress:
 		var roll_walk: bool = (not bool(c.get("is_hero", false))) and (int(c["idx"]) % 4 == 1) and total_m > 8.0 and str(c["act"]) != "SLEEP"
@@ -6198,6 +6224,30 @@ func _assign_task(c: Dictionary, dec: Dictionary, now_min: float, snap_in_progre
 		c["travel_start_min"] = now_min + wait_m
 		c["travel_end_min"] = now_min + wait_m + walk_min
 		c["task_end_min"] = now_min + wait_m + walk_min + dwell_min
+
+
+## the bed one takes who goes to sleep at a place of `inside`: the one it lies in, the one it asks for, or the first free one from
+## its own number on; one there is no way to only when no other is free. -1: none is
+func _take_bed(c: Dictionary, pid: String, abed: bool) -> int:
+	var slot: int = int(c.get("bed_slot", -1))
+	if abed and slot >= 0 and str(c.get("bed_pid", "")) == pid:
+		return slot
+	var beds: Array = inside.places[pid]["beds"]
+	var taken := PackedByteArray()
+	taken.resize(beds.size())
+	for o: Dictionary in citizens:
+		if str(o["act"]) == "SLEEP" and str(o.get("bed_pid", "")) == pid and int(o.get("bed_slot", -1)) >= 0 and o["idx"] != c["idx"]:
+			taken[int(o["bed_slot"])] = 1
+	var pref: int = int(c.get("bed_slot_pref", -1))
+	slot = pref if pref >= 0 and pref < beds.size() and taken[pref] == 0 else -1
+	for by_a_way: bool in [true, false]:
+		for k: int in beds.size():
+			var b: int = (int(c["idx"]) + k) % beds.size()
+			if slot < 0 and taken[b] == 0 and bool(beds[b][2]) == by_a_way:
+				slot = b
+	c["bed_slot"] = slot
+	c["bed_pid"] = pid
+	return slot
 
 
 func _recompute_citizen_mood(c: Dictionary, now_min: float) -> void:
@@ -7887,8 +7937,6 @@ func _evaluate_all_poses(motion_min: float) -> void:
 			continue
 		if str(ck["act"]) != "SLEEP" or str(ck.get("bed_pid", "")) != str(ck["place_id"]):
 			ck.erase("bed_slot")              # up and about: the bed is no longer his
-			continue
-		if motion_min < float(ck["travel_end_min"]):
 			continue
 		var bs_k: Array = (places[str(ck["place_id"])] as Dictionary).get("bed_spots", []) as Array
 		if slot_k >= bs_k.size():

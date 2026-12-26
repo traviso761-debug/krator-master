@@ -13,6 +13,8 @@ extends RefCounted
 const LIP := 0.09               # metres a tread reaches out over the one below it (as the builders draw them)
 const STANDS := 0.54            # a foot stands from so much of a step before the hips are over it to as much after
 const LIFTS := 0.27             # of its way through the air a foot at a tread's height needs so much to be up over the next edge
+const LIFTS_TWO := 0.13         # the same where it takes two treads at once: the edge of the one between is right before its toes
+const BACK := 0.05              # metres: and going up its feet are so much nearer the edge of their own, which is no deeper than they are long
 const CATCH := 0.15             # seconds its own walk takes to fall in with the treads'
 const LETS := 0.12              # and what it did before (it came on the stair, stopped on it, left it) is let go of in
 const REACH := 0.995            # of a leg's length it stretches to at most
@@ -187,7 +189,7 @@ func _wanted(fig: KCharFigure, feet: Array, big: float) -> Array:
 			return out
 		# (all of it as far on or back as it takes to be over the tread, and its feet as much nearer each other as they must be)
 		var mid := _mid(on, n)
-		var half: float = 0.5 * on["deep"] - absf(mid)
+		var half: float = 0.5 * on["deep"] - absf(mid) if not on.has("two") else 0.25 * on["deep"]
 		var room := maxf(0.0, half - ROOM * big)
 		var past: float = on["at"] + LIP - (n + 0.5) * on["deep"] - mid
 		var over_it := clampf(past, -room, room)
@@ -256,7 +258,7 @@ static func _foot(on: Dictionary, w: Dictionary, s: int, at: float, count: int, 
 		var from_low := u if y1 >= y0 else 1.0 - u
 		var end: float = on["at"] + up * ahead + HALF * big    # (the one nearer the top of the stair)
 		# (as fast at the ends, where there is only half a step to go up, as anywhere)
-		to = low + smoothstep(0.0, LIFTS, from_low) * (_edge(on, end) - low)
+		to = low + smoothstep(0.0, LIFTS_TWO if on.has("two") else LIFTS, from_low) * (_edge(on, end) - low)
 		if on.has("edge"):
 			to = maxf(to, lerpf(low, _top(on, on["treads"]), smoothstep(_under(on, HALF * big), on["edge"], end)))
 		to = clampf(to, low, maxf(y0, y1))
@@ -269,6 +271,8 @@ func _ride_stair(fig: KCharFigure, w: Dictionary, on: Dictionary) -> Vector2:
 	var big := _big(fig)
 	var up: float = on["up"]
 	var one := {"deep": on["deep"], "high": on["high"], "up": up, "treads": 1000}
+	if on.has("two"):
+		one["two"] = true
 	return _ride("%s|%s|%.3f %.3f %d|%.2f %.2f" % [fig.body, fig._clip, on["deep"], on["high"], on["up"], big, _leg], w, func(s: int, at: float, F: Vector3, B: Vector3, over_it: float) -> Vector3:
 		one["at"] = (up * at + 500.5) * float(on["deep"]) - _low(on, 1.0) - LIP
 		one["y"] = one["at"] / on["deep"] * on["high"]
@@ -374,7 +378,7 @@ static func _top(on: Dictionary, n: int) -> float:
 
 ## how far past a tread's middle a foot goes on it: the landing may reach over some of the last one
 static func _mid(on: Dictionary, n: int) -> float:
-	return on["mids"].get(n, 0.0) if on.has("mids") else 0.0
+	return on["mids"].get(n, 0.0) if on.has("mids") else -BACK if on.has("two") and on["up"] > 0 and n >= 0 and n < on["treads"] else 0.0
 
 
 ## where that end of a foot is which stands on the last tread under a landing that reaches out over the stair

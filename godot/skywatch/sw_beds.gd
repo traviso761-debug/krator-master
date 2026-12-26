@@ -42,6 +42,12 @@ const HIGH_SPOT := 1.58
 const HEAD_SHIFT := 0.15
 
 
+## how many treads its stair has
+static func treads(kind: String) -> int:
+	var L: Dictionary = LOFTS[kind]
+	return roundi((float(L["top"]) - float(L["floor"])) / 0.18)
+
+
 ## the bunks of a loft: [x, z, yaw] in the hall's frame (yaw 0: head toward -Z)
 static func bunks(kind: String) -> Array:
 	var L: Dictionary = LOFTS[kind]

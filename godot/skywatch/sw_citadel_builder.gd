@@ -802,7 +802,7 @@ func _build_sleeping_loft(parent: Node3D, kind: String, quilt_lo: String, quilt_
 	var sw: float = ix - sx0
 	var scx: float = (sx0 + ix) * 0.5
 	var rise: float = top - fl
-	var n_st: int = int(roundf(rise / 0.18))
+	var n_st: int = SkywatchBeds.treads(kind)
 	for i: int in range(n_st):
 		var t_i: float = (float(i) + 0.5) / float(n_st)
 		var ty: float = fl + rise * float(i + 1) / float(n_st) - 0.03

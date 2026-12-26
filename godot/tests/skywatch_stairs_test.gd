@@ -61,7 +61,7 @@ func _physics_process(_dt: float) -> bool:
 	crowd = sim.get("sim_crowd") as Node3D
 	cits = sim.get("citizens")
 	_run()
-	print("skywatch_stairs_test: %d passed, %d failed" % [passes, fails])
+	print("%s: %d passed, %d failed" % [(get_script() as Script).resource_path.get_file().get_basename(), passes, fails])
 	sw.queue_free()
 	quit(1 if fails > 0 else 0)
 	return true

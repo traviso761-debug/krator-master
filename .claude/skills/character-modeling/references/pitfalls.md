@@ -498,6 +498,10 @@ area you are about to change.
   to a body, half a tread off. And a landing may reach out over the stair's last tread (by 30 and 54 cm on two of
   them): a foot in the middle of that tread was in the landing. Measure heel, ball and tip against the drawn boxes,
   from end to end: `tests/skywatch_stairs_test.gd` has the town's builder draw each flight once more for them.
+- **Small treads are taken two at a time** (`climbs["two"]`; lofts and house stairs, 17 to 22 cm high and 26 to 34
+  deep): one tread a step is a patter. The foot then has to clear the edge of the tread between, right before its
+  toes: it lifts twice as fast (`LIFTS_TWO`), and going up it is set down 5 cm nearer the edge (`BACK`), or its heel's
+  swing is in the riser; going down that would put its ball over the edge.
 - **Two hands on one load want one turn of the trunk** (`_hands_lean`): turned for the hand that was worse off, then
   for the other, the trunk of one behind a crate ended up bent to a side, and a hand up to 34 cm off its hold. It takes
   the least turn that brings both within reach.

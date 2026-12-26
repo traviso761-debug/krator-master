@@ -47,6 +47,15 @@
   at every 25 cm, in the middle and 60 cm to either side. 15 of the 20 ways on Skywatch's mesa went through steps, a
   wall or over a hole, and some 500 walks a day waded up to 1.65 m deep through the Orrery's steps (`_crown` in
   `tests/skywatch_stairs_test.gd`).
+- **A place's spots are not its door** (Skywatch, 2026-12-26): a walk that ended at the place's node and then went
+  straight to the bed took people through walls and up through the air to a bunk or an upper floor (a leg of 362 of the
+  15,522 walks of a day). `skywatch/sw_inside.gd` holds the ways indoors: nodes by storey, joined by the stairs that
+  are drawn, laid into the same graph and marked `inside`, so that nobody outside is led through a house. A walk ends
+  beside the bed; one who gets up sets off from there (`out_of`).
+- **The bed is taken at setting off, not on arrival** (`_take_bed`): the way there depends on which one it is. It stays
+  taken while its owner is on the way, or a second one is sent to it. Look at every bed's side too: six cells of the
+  caravanserai are bricked shut by its own court stairs, and are given out last.
+- **Lanes are for streets**: indoors 60 cm to a side is in the wall or off the stair, so they are nought there.
 - **Lanes meet at the corners** (`SkywatchWays.sides`): put out to the side of each leg by itself, a walker hops at
   every corner.
 - **Who walks and is drawn is placed every frame** (`_walk_drawn`), the others ten times a second. A test that gives
