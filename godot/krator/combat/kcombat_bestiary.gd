@@ -11,7 +11,7 @@ extends RefCounted
 ##
 ## A species' size is its rig's (fauna_rigged.glb and the other packs; tests/fauna_sizes_test.gd holds the two together), and it has two:
 ##   size   its box as it is drawn, wings, tail and all. Its height says what it can reach on a person (an animal under 0.6 m goes for the
-##          legs). Its length says where its nose is, and a strike reaches 0.7 m past that
+##          legs). Half its length is where its nose is, unless its row gives `nose`, and a strike reaches 0.7 m past that
 ##   body   the box of what is bulk: without the wings, the tail and legs that stand out to the sides. It sets the hit points (by the cube
 ##          root of the box), by them how hard it hits, and how far a strike throws it. The same as `size` unless its row gives one
 
@@ -71,23 +71,24 @@ const FAMILIES := {
 
 ## the fauna rigs (krator/caravan_spawner.gd FAUNA_SPECS) by family; their box as they are drawn (w, h, l: metres, off the rigs), and for
 ## most more: `body`, the box of the body alone, from the ground up (every one has it whose wings, tail or legs make its own box bigger);
+## `nose`, how far its nose is ahead of where it stands, for one that does not stand on the middle of its length;
 ## `winged`, one that has wings to lie on but is no "flyer"; `loads`, the rig's Slot_ nodes that are on in the box. (The pack beasts are
 ## listed laden, and a horse so listed is what the hit points and the blows were set by. In a fight they go bare.)
 ## When a rig changes, tests/fauna_sizes_test.gd fails and prints the row it should have
 const FAUNA := {
-	"yak": ["grazer", [1.25, 1.44, 2.70], {"body": [1.25, 1.44, 2.55], "loads": ["Slot_Tack_Oidong"]}],
+	"yak": ["grazer", [1.25, 1.44, 2.70], {"body": [1.25, 1.44, 2.55], "nose": 1.55, "loads": ["Slot_Tack_Oidong"]}],
 	"water-buffalo": ["grazer", [1.30, 1.47, 2.67], {"body": [1.30, 1.47, 2.56], "loads": ["Slot_Tack_Dairy", "Slot_Tack_Plough"]}],
 	"great-aurochs": ["grazer", [1.75, 3.50, 7.20], {"body": [1.75, 3.50, 6.38]}],
-	"crater_caribou": ["grazer", [0.87, 2.13, 2.08]],
+	"crater_caribou": ["grazer", [0.87, 2.13, 2.08], {"nose": 1.28}],
 	"pack-glyptodont": ["armoured", [2.07, 2.51, 3.20], {"body": [2.07, 2.51, 2.64], "loads": ["Slot_Tack_Howdah", "Slot_Tack_WildcatSalvage"]}],
-	"two-snout-mammoth": ["giant", [2.33, 4.60, 6.80], {"body": [2.33, 4.60, 6.49], "loads": ["Slot_Ochre_FuneralPaint"]}],
-	"mule": ["equid", [1.13, 1.79, 2.22], {"body": [1.13, 1.79, 2.11], "loads": ["Slot_Tack_FellDrover"]}],
-	"donkey": ["equid", [1.01, 1.52, 1.84], {"body": [1.01, 1.52, 1.75], "loads": ["Slot_Tack_SaltPanniers"]}],
-	"horse": ["equid", [1.19, 2.04, 2.46], {"body": [1.19, 2.04, 2.29], "loads": ["Slot_Tack_FellDrover"]}],
-	"fc_jarnhold_highland_garron": ["equid", [1.07, 1.83, 2.34], {"body": [1.07, 1.83, 2.19], "loads": ["Slot_Tack_FreeClans"]}],
-	"strongbow_basalt_mule": ["equid", [1.02, 1.90, 2.40], {"body": [1.02, 1.90, 2.28], "loads": ["Slot_Tack_TwoHornsSupply"]}],
-	"bactrian-camel": ["camel", [0.69, 2.02, 2.61], {"body": [0.69, 2.02, 2.50]}],
-	"dasri_train_salt_dromedary": ["camel", [1.09, 2.25, 2.79], {"body": [1.09, 2.25, 2.70], "loads": ["Slot_Tack_SaltTrain"]}],
+	"two-snout-mammoth": ["giant", [2.33, 4.60, 6.80], {"body": [2.33, 4.60, 6.49], "nose": 3.92, "loads": ["Slot_Ochre_FuneralPaint"]}],
+	"mule": ["equid", [1.13, 1.79, 2.22], {"body": [1.13, 1.79, 2.11], "nose": 1.27, "loads": ["Slot_Tack_FellDrover"]}],
+	"donkey": ["equid", [1.01, 1.52, 1.84], {"body": [1.01, 1.52, 1.75], "nose": 1.05, "loads": ["Slot_Tack_SaltPanniers"]}],
+	"horse": ["equid", [1.19, 2.04, 2.46], {"body": [1.19, 2.04, 2.29], "nose": 1.34, "loads": ["Slot_Tack_FellDrover"]}],
+	"fc_jarnhold_highland_garron": ["equid", [1.07, 1.83, 2.34], {"body": [1.07, 1.83, 2.19], "nose": 1.36, "loads": ["Slot_Tack_FreeClans"]}],
+	"strongbow_basalt_mule": ["equid", [1.02, 1.90, 2.40], {"body": [1.02, 1.90, 2.28], "nose": 1.40, "loads": ["Slot_Tack_TwoHornsSupply"]}],
+	"bactrian-camel": ["camel", [0.69, 2.02, 2.61], {"body": [0.69, 2.02, 2.50], "nose": 1.52}],
+	"dasri_train_salt_dromedary": ["camel", [1.09, 2.25, 2.79], {"body": [1.09, 2.25, 2.70], "nose": 1.72, "loads": ["Slot_Tack_SaltTrain"]}],
 	"suevite_lynx": ["cat", [0.29, 1.05, 1.18]],
 	"thermal_macaque": ["ape", [0.27, 0.69, 0.75]],
 	"dalab-lizard": ["lizard", [0.95, 1.38, 2.60], {"body": [0.95, 1.38, 1.80]}],
@@ -168,9 +169,9 @@ static func _spec(key: String, kind: String, family: String, box: Array, more: D
 	# hit points by its bulk: a horse ~110, a mammoth ~250, a moth 15. A machine's plate holds more than flesh of its size
 	var bulk := pow(maxf(0.001, body.x * body.y * body.z), 1.0 / 3.0)
 	var hp := clampf(60.0 * bulk, 15.0, 420.0) * (1.6 if kind == "mech" else 1.0)
-	# its reach from its own middle: out to its front, and what it strikes with. A rig stands on the middle of its whole length, so its nose is
-	# half of that ahead, tail and all (or its side half its body's width, for one wider than long; its span is no reach)
-	var front := maxf(size.z, body.x) * 0.5
+	# its reach from its own middle: out to its front, and what it strikes with. Most rigs stand on the middle of their whole length, tail and
+	# all, so the nose is half of that ahead; the others' rows say where it is. (One wider than long: half its body's width; its span is no reach)
+	var front := maxf(float(more.get("nose", size.z * 0.5)), body.x * 0.5)
 	var reach := front + (0.9 if kind == "mech" else 0.7)
 	return {
 		"key": key, "kind": kind, "family": family, "size": size, "body": body,

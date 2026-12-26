@@ -199,13 +199,16 @@ func step(dt: float, everyone: Array) -> void:
 	if solid:
 		stand = reach_of(body, float(_next.get("dist_m", 1.1))) if room else STANDOFF_M
 		d = _apart(target)
+	# (a beast steps back between its blows, and strikes from too near when it is ready to. One with the longer reach would otherwise back
+	# away for ever from one that has to come closer than it lets it)
+	var ready := body is KCombatCreature and not solid and room and _think <= 0.0
 	var rooted := brain.stats != null and brain.stats.status.rooted()
 	if rooted:
 		body.call("stop")                     # (held: it strikes what is in reach, and walks nowhere)
 		if d > stand + REACH_TOL:
 			_face(tp, dt, FACE_RATE)
 			return
-	elif d > stand + REACH_TOL or d < stand - TOO_CLOSE or _crowded(pos(), everyone):
+	elif d > stand + REACH_TOL or (d < stand - TOO_CLOSE and not ready) or _crowded(pos(), everyone):
 		_repath -= dt
 		if _repath <= 0.0 or (body.get("path") as Array).is_empty():
 			_repath = 0.25

@@ -138,6 +138,22 @@ func _initialize() -> void:
 	ok("the one down falls onto its side and lies there", absf(loser.pose.rotation.z) > 1.2, "roll %.2f" % loser.pose.rotation.z)
 	combat.queue_free()
 
+	# ---- beasts whose reach is far longer than the other's: they do not back away from it for ever ----
+	var stuck: PackedStringArray = []
+	for pair: Array in [["br_threehorn_tricorn", "horse"], ["br_draught_millipede", "suevite_lynx"], ["br_wingclaw_archaeopteryx", "br_jungle_mammoth"], ["horse", "lodestar_moth"]]:
+		var cu := new_fight()
+		var one := KCombatCreature.fauna(spawner, pair[0], flat0)
+		var other := KCombatCreature.fauna(spawner, pair[1], flat0)
+		cu.add_child(one)
+		cu.add_child(other)
+		other.position = Vector3(6, 0, 3)
+		cu.call("add_creature", one, "party")
+		cu.call("add_creature", other, "foe")
+		if run(cu, 60.0) == "":
+			stuck.append("%s and %s" % pair)
+		cu.queue_free()
+	ok("beasts of unlike reach fight it out", stuck.is_empty(), ", ".join(stuck))
+
 	# ---- a walker against two mules ----
 	var c2f := new_fight()
 	var walker := KCombatCreature.mech(loader, "iz_lictor", 0, flat0)
