@@ -66,6 +66,8 @@ var sun: DirectionalLight3D
 var shine: DirectionalLight3D
 var state: Dictionary
 var look_now: Dictionary
+## called with this node at the end of every update: a region's own light laid over the shared sky's (xanadu/xa_look.gd)
+var dress := Callable()
 var _t := 0.0
 
 
@@ -182,6 +184,14 @@ static func _v(a: Array) -> Vector3:
 
 static func _c(a: Array) -> Color:
 	return Color(a[0], a[1], a[2]).srgb_to_linear()
+
+
+## what is left of white sunlight after the air it has crossed, the strongest channel 1 (linear): molecules, ozone and the little haze of high dry
+## land at 680, 550 and 440 nm, along Kasten and Young's path length for a sun `alt` degrees up
+static func sunlight(alt: float) -> Vector3:
+	var a := maxf(alt, 0.0)
+	var m := 1.0 / (sin(deg_to_rad(a)) + 0.50572 * pow(a + 6.07995, -1.6364))
+	return Vector3(1.0, exp(-0.075 * m), exp(-0.165 * m))
 
 
 func _process(dt: float) -> void:
@@ -325,3 +335,5 @@ func _update() -> void:
 	env.fog_sky_affect = 0.0
 	env.volumetric_fog_sky_affect = 0.0
 	env.fog_sun_scatter = clampf(0.26 * float(L["sunI"]), 0.0, 0.34)
+	if dress.is_valid():
+		dress.call(self)

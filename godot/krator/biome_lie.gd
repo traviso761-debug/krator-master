@@ -9,6 +9,7 @@ extends RefCounted
 const BiomeSoils := preload("res://krator/biome_soils.gd")
 const GRASS_EDGE := 0.100             # biome_soils.gdshaderinc BS_GRASS
 const MACRO := 0.0035                 # es_ground.gdshader macro_scale
+const LEAF := 0.6                     # `woods.green` where a biome names none
 ## which of the loose rocks' looks (krator/rocks) a biome's rock is nearest to; its colour is the biome's own
 const LOOSE := {"granite": "granite", "gneiss": "granite", "mirror": "granite", "megabreccia": "granite", "basalt": "basalt", "flowband": "basalt",
 	"redbed": "redsand", "badland": "sandstone", "tuff": "sandstone"}
@@ -30,9 +31,12 @@ class Row:
 	var dry := Color.BLACK
 	var green := Color.BLACK
 	var tall := 0.0                   # metres a tussock of its grass stands (the soil's `near.grass`)
+	var leaf := 0.0                   # how far a green leaf goes to the grass's own green (`woods.green`)
 	var woods := 0.0                  # how many trees it has beside the fullest woods, 0 to 1, and the drawn heights they end between
 	var woods_to := Vector2(INF, INF)
 	var face := 0.0                   # the cosine past which its ground is bare rock
+	var beds := false                 # whether that rock is laid in level beds
+	var crags := 0.3                  # how many of its knolls bear standing rock (`land.crags`)
 	var loose := "granite"            # LOOSE
 	var stone := Color.GRAY           # (sRGB) its rock, its floor, its slopes, its scree
 	var floor_c := Color.GRAY
@@ -50,6 +54,15 @@ class Row:
 				if b < upto[k]:
 					return rubble[2 + k]
 		return rubble[0].lerp(rubble[1], 0.15 + 0.85 * c)
+
+	## the colour (linear) of one crag, a and b two draws from 0 to 1: that of one of its beds, by their shares, and some of the whole's: a crag
+	## is of one rock, and its neighbour may be of another
+	func rock_of(a: float, b: float) -> Color:
+		var whole := stone.srgb_to_linear()
+		for k in upto.size():
+			if a * upto[upto.size() - 1] <= upto[k]:
+				return rubble[2 + k].lerp(whole, 0.15 + 0.45 * b)
+		return whole
 
 	## and of the soil it lies in, on ground whose normal stands `up` high
 	func soil_of(up: float) -> Color:
@@ -110,12 +123,15 @@ func _read(rules: Dictionary, map: Dictionary, img: Image, at: Vector2) -> void:
 		r.green = Color(sw["lush"]).srgb_to_linear()
 		r.tall = float(tall.get(sw["soil"], 0.3))
 		var wd: Dictionary = b["woods"]
+		r.leaf = float(wd.get("green", LEAF))
 		r.woods = clampf(1.6 * float(wd["share"]), 0.0, 1.0)
 		if wd["to_m"] != null and r.woods > 0.0:
 			r.woods_to = _heights(rules, [float(wd["to_m"]) - 250.0, float(wd["to_m"]) + 150.0])
 		var rk: Dictionary = b["rock"]
 		r.rock = _cosines(rk["deg"])
 		r.face = 0.5 * (r.rock.x + r.rock.y)
+		r.beds = str(rk["style"]) == "bedded"
+		r.crags = float((b.get("land", {}) as Dictionary).get("crags", 0.3))
 		var c := Color(0.0, 0.0, 0.0)
 		var sum := 0.0
 		r.rubble.append(Color((b["scree"] as Dictionary)["dark"]).srgb_to_linear())
@@ -324,6 +340,19 @@ func _smooth(gx: float, gz: float, k: int) -> float:
 	var a := (j * _w + i) * 4 + k
 	var b := a + _w * 4
 	return lerpf(lerpf(float(_px[a]), float(_px[a + 4]), fx), lerpf(float(_px[b]), float(_px[b + 4]), fx), fz)
+
+
+## the green the leaves round a place of the scene go to (shaders/lib/land_green.gdshaderinc): its grass's by the rain that falls there (linear),
+## and in a how far they go
+func leaf_green(x: float, z: float) -> Color:
+	var p := biomes(x, z)
+	var rain := _smooth((x + off.x - _x0) / _cell, (z + off.y - _z0) / _cell, 3) * 16.0
+	var out := Color(0.0, 0.0, 0.0, 0.0)
+	for s in 2:
+		var r := rows[int(p.x) if s == 0 else int(p.y)]
+		var c := r.dry.lerp(r.green, smoothstep(r.lush.x, r.lush.y, rain))
+		out += Color(c.r, c.g, c.b, r.leaf) * (1.0 - p.z if s == 0 else p.z)
+	return out
 
 
 ## whether a tree may stand at a place of the scene: x how much of the ground there is neither bare rock nor scree, y how many trees the

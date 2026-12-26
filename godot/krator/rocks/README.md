@@ -10,6 +10,7 @@ only where a scene gives it the biomes' rules; without those it stays idle. The 
 | `krock_catalog.gd` | `rocks.json` (hand data plus the measured `meta`), the draw variants (mirror twins with their winding kept, no vertex colours, tangents or a baked CUSTOM0 occlusion and curvature, generated LODs, a convex hull), the scatter's materials (`use_instance` on) |
 | `krock_formation.gd` | tor, outcrop and rubble: `layout()` is pure data (the planner seats a formation like a rock), `bake()` merges the parts into one mesh with a hull a part, in memory only |
 | `krock_scatter.gd` | the planner: `plan_cell(G, tier, ix, iz, ctx)` gives a cell's records from the ground's own queries, the same in any order. Classes talus, meadow, riverbed, field (near, 64 m cells), erratic and outcrop (far, 256 m). Never on a face (`up < 0.80 - slope_shift`, the ground shader's own line), in a keep-out, on a trail or under water. Seated with every low support point at or under the ground, then buried by class and slope |
+| `krock_crag.gd` | the class `crag` ("Crags" below): `plan_cell(G, tier, ix, iz, ctx)`, records as the planner's |
 | `krock_stream.gd` | the streamer under `SceneAnchor`: 128 m near blocks to 420 m, 512 m far blocks to 2.2 km, planned on a worker; one MultiMesh per piece, mirror and look a block, ranges from on-screen size, shadows from 0.5 m (near) and 2 m (far), convex bodies within 96 m of the walker; `krator_records` on each node |
 
 The landform pass of a station (`krator/biome_testbed_landforms.gd`) draws its boulders on these meshes when
@@ -36,6 +37,15 @@ scree or of one of its rock's beds and the dust of the soil it lies in (`shaders
 `shaders/lib/loose_stone.gdshaderinc` with the stones at a walker's feet). Every 128 m draws from three of the shapes, so
 it is three nodes. Only with the biomes' rules (`--soils`); `--no-field-stones` turns them off.
 Test: `tests/xanadu_field_stones_test.gd` (headless, on the drawn world, no licensed pack needed).
+
+**Crags** (2026-12-25, the class `crag`, `krock_crag.gd`): the rock that stands out of a slope, 2 to 10 m high, as beside the hero
+slice's path. They stand on the knolls of the land's own shape (`krator/land_shape.gd`): one to three slabs of cliff in a bow on the
+steep side of a large one with their fallen blocks at the foot, a single face on a small one; on ground that is held still, a free
+outcrop here and there. The pieces are the hero slice's six scans (`data/hero/ground/rocks.bin`: a cliff, two faces, three blocks),
+scaled, turned and half of them mirrored, seated by the scan's real underside, so no corner hangs in the air. How many is the biome's
+(`"crags"` in `terrain_rules.json`, 0 to 1), the colour its rock's (`shaders/near/crag.gdshader`: the scan's own light and bumps, the
+biome's beds, lichen, moss and dust, soil at the foot). What is near the walker is solid. Kept out of what every class is kept out of,
+and off the trails. Only with `--soils`; `--no-crags` turns them off. Test: `tests/xanadu_crags_test.gd` (headless, on the drawn world).
 
 **Tests**: `tests/third_party/rock_scatter_test.gd` (headless; each rule with its negative), `rock_scatter_shots.gd` (windowed
 on a GPU lane). `tools/rock_meta.gd` rewrites `rocks.json`'s `meta` after a rock set changes.

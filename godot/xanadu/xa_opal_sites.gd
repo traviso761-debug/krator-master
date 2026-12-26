@@ -55,6 +55,7 @@ func place(p_region: RefCounted) -> void:
 	_ground_strata()
 	var t0 := Time.get_ticks_msec()
 	var S := _stations()
+	region.call("laying_out", true)          # (the places are looked for on the bake's own land: eh_region_ground.gd)
 	_plan_glacier(S)
 	_plan_basins(S, "upperbed", "tarn", 3, Vector2(38.0, 58.0), 0.12, 4.5, Vector3(0.16, 0.34, 0.36))
 	_plan_basins(S, "lowerbed", "canyon_pool", 3, Vector2(22.0, 34.0), 0.2, 3.5, Vector3(0.05, 0.19, 0.17))
@@ -95,6 +96,7 @@ func place(p_region: RefCounted) -> void:
 			region.call("add_laguna", L["id"], L["level"], L["box"])
 			var lakes: Array = region.get("region_lakes")
 			(lakes[lakes.size() - 1] as Dictionary)["colour"] = R["colour"]
+	region.call("laying_out", false)
 	for R: Dictionary in records:
 		var at: Array = R["at"]
 		var sp: Vector2 = region.call("scene_to_sphere", float(at[0]), float(at[2]))

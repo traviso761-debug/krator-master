@@ -22,8 +22,11 @@ const SiteGate := preload("res://xanadu/xa_site_gate.gd")
 const XaRegion := preload("res://krator/xa_region_ground.gd")
 const BiomeSoils := preload("res://krator/biome_soils.gd")
 const NearGround := preload("res://krator/near_ground.gd")
+const LandGreen := preload("res://krator/land_green.gd")
 const XaRiftGlow := preload("res://xanadu/xa_rift_glow.gd")
 const BiomeLie := preload("res://krator/biome_lie.gd")
+const LandShape := preload("res://krator/land_shape.gd")
+const LandWays := preload("res://krator/land_ways.gd")
 const KBuildCacheEnv := preload("res://krator/kbuild_cache.gd")
 const XaLook := preload("res://xanadu/xa_look.gd")
 const XaFlora := preload("res://xanadu/xa_flora.gd")
@@ -102,6 +105,7 @@ var gate_stats := {}                    # the last gate: site root's name -> [sh
 var twins_sites: Node3D = null          # the Twins' and the Catch's stations, each its own builder (xanadu/xa_twins_sites.gd)
 var west_rocks: Node3D = null           # the west expansion's own boulder scatter (xanadu/xa_west_rocks.gd)
 var near_ground: NearGround = null    # the ground at a walker's feet (krator/near_ground.gd): with --soils; --no-near-ground
+var land_green: RefCounted = null     # the leaves' green after the grass's round the eye (krator/land_green.gd): with --soils; --no-land-green
 var rift_glow: RefCounted = null      # the Rift's plants by night, near and from afar (xanadu/xa_rift_glow.gd): --no-rift-glow
 var west_lava: Node3D = null            # the Copper-Fissure Vent's lava (xanadu/xa_west_lava.gd)
 var west_sites: Node3D = null           # the Rift's, the rift rim's, the Labyrinth's, the Copper Glacier's and Firebliss's stations (xanadu/xa_west_sites.gd)
@@ -269,6 +273,7 @@ func _setup_life() -> void:
 		flora = XaFlora.new()
 		flora.name = "XanaduFlora"
 		flora.set("lie", biome_lie())
+		land_green = LandGreen.make(biome_lie())
 		anchor.add_child(flora)
 		metrics["flora_loaded"] = bool(flora.call("setup", self, region, cam))
 		# the Rift's own plants, as its stations' builder made them, lent to the open country's placer (the stations are placed
@@ -276,7 +281,7 @@ func _setup_life() -> void:
 		if west_sites != null:
 			metrics["west_sites"]["rift_flora"] = flora.call("lend_rift", west_sites.call("rift_library"))
 		metrics["flora_ms"] = Time.get_ticks_msec() - t0
-		var overland_trails: Dictionary = (flora.get("trail_bins") as Dictionary).duplicate()
+		var overland_trails: Dictionary = (flora.get("trail_bins" if region.get("land_ways") == null else "way_bins") as Dictionary).duplicate()
 		# the lake towns' lots and ways kept clear of the wild forest trees (into flora.trail_bins)
 		if lake_towns != null:
 			lake_towns.call("keep_plants", flora)
@@ -380,6 +385,16 @@ func _setup_world() -> void:
 	if not metrics["ground_loaded"]:
 		push_error("xanadu_open: no ground (python openworld/xanadu-sphere/tools/%s.py)" % ("bake_drawn_ground" if drawn else "bake_xanadu_ground"))
 		return
+	# THE TRAILS AS WORN GROUND (krator/land_ways.gd): where they run, for the land's shape, the chunks, the ground underfoot and what is
+	# strewn on it. Before the shape, which lies round them. --old-trails: brown strips laid over the land (_build_trails)
+	if drawn and LandWays.wanted():
+		region.set("land_ways", LandWays.make(region))
+	# THE LAND'S MIDDLE SHAPES (krator/land_shape.gd): swells, knolls and gullies, what the bake's posts 16 m apart cannot hold. Before
+	# anything asks the ground a height. With the biomes' soils (--drawn --soils). --no-land-shape: the bake's own ground
+	if drawn and LandShape.wanted():
+		region.call("set_land_shape", LandShape.make(region, "res://data/xanadu-sphere/stands.json"))
+		metrics["land_shape"] = region.get("land_shape") != null
+		_wlap("land shape")
 	region.call("build", terrain_root, water_root)
 	_wlap("region.build")
 	# the ranges' shadow past the sun's shadow map (krator/khorizon_march.gd, lib/klight klight_horizon; --no-horizon)
@@ -444,6 +459,8 @@ func _setup_world() -> void:
 						# its graded profile (set_trail's trail_hc: the bench it is cut to), not the uncut ground under it
 						spts.append([sp.x, sp.y, float(thc[k_t]) if k_t < thc.size() else float(region.call("level_h", q.x, q.y, 0))])
 					((region.get("idx") as Dictionary).get_or_add("trails", []) as Array).append({"id": "xd.trail.abora", "from": "Abora's shore", "to": "Abora's rim", "w": 2.8, "pts": spts})
+					if region.get("land_ways") != null:
+						(region.get("land_ways") as RefCounted).call("add_late", region)
 					metrics["abora_trail"] = {"points": tp.size(), "summit": [snappedf((tr[1] as Vector2).x, 1.0), snappedf((tr[1] as Vector2).y, 1.0)]}
 			# and its gullies cut into the ground (krator/xa_region_ground.gd gully_cut): to the foot of its cone, not the plain
 			if not OS.get_cmdline_user_args().has("--no-gullies"):
@@ -743,6 +760,8 @@ func _setup_world() -> void:
 	if drawn:
 		if qiblai_mount != null:
 			qiblai_mount.call("connect_trail", region)
+			if region.get("land_ways") != null:
+				(region.get("land_ways") as RefCounted).call("add_late", region)
 		_build_trails()
 	_wlap("trails")
 	if OS.get_cmdline_user_args().has("--mount-all-towns"):
@@ -918,6 +937,7 @@ func _build_trails() -> void:
 				p[2] = float(p[2]) + gain
 				raised += 1
 	metrics["trails_raised"] = raised
+	var ways: RefCounted = region.get("land_ways")
 	var tread := SurfaceTool.new()
 	tread.begin(Mesh.PRIMITIVE_TRIANGLES)
 	var deck := SurfaceTool.new()
@@ -973,6 +993,8 @@ func _build_trails() -> void:
 				var dn := Vector3(0.0, -0.35, 0.0)
 				_quad_side(deck, a - side + dn, b - side + dn, b - side + up, a - side + up)
 				_quad_side(deck, b + side + dn, a + side + dn, a + side + up, b + side + up)
+				if ways != null:
+					ways.call("bridge", Vector2(a.x, a.z), Vector2(b.x, b.z))
 				since_post += d.length()
 				if since_post >= BRIDGE_POST or not was_span:
 					for sg: float in [-1.0, 1.0]:
@@ -981,7 +1003,7 @@ func _build_trails() -> void:
 						_post(deck, Vector3(base.x, g - 0.5, base.z), a.y + TRAIL_LIFT - 0.35)
 						n_post += 1
 					since_post = 0.0
-			else:
+			elif ways == null:      # (worn into the ground itself: krator/land_ways.gd)
 				# on the drawn ground, which holds the bench within a metre (a 16 m cell on a 0.14 grade)
 				# each edge on the ground under it too: laid flat across, the 16 m triangles rose through its downhill edge
 				var q := [a - side, a + side, b + side, b - side]
@@ -997,7 +1019,7 @@ func _build_trails() -> void:
 	mat_d.albedo_color = Color(0.20, 0.13, 0.07)      # linear: weathered planks
 	mat_d.roughness = 0.85
 	mat_d.cull_mode = BaseMaterial3D.CULL_DISABLED
-	for pair: Array in [[tread, mat_t, "TrailTread"], [deck, mat_d, "TrailBridges"]]:
+	for pair: Array in ([[tread, mat_t, "TrailTread"]] if ways == null else []) + [[deck, mat_d, "TrailBridges"]]:
 		var st: SurfaceTool = pair[0]
 		st.generate_normals()
 		var mi := MeshInstance3D.new()
@@ -1006,6 +1028,8 @@ func _build_trails() -> void:
 		mi.material_override = pair[1]
 		town_root.add_child(mi)
 	metrics["trails"] = {"trails": trails.size(), "points": n_pts, "bridges": n_span, "posts": n_post}
+	if ways != null:
+		metrics["trails"]["worn"] = ways.get("stats")
 
 
 ## a quad facing up (Godot's front faces wind clockwise seen from the front)
@@ -1663,6 +1687,8 @@ func _process(dt: float) -> void:
 	if rift_glow != null and sky != null:
 		var at: Vector2 = flora.get("_centre") if flora != null else Vector2(INF, INF)
 		rift_glow.step(float(sky.hour), Vector3(at.x, at.y, XaFlora.TREE_R) if at.x != INF else Vector3.ZERO, sky.env.fog_density if sky.env.fog_enabled else 0.0)
+	if land_green != null:
+		land_green.step(cam.global_position.x + org.x, cam.global_position.z + org.y, dt)
 	# the stations' distance gate (xanadu/xa_site_gate.gd): each station's pieces shown only within a few km of it
 	_gate_tick += 1
 	if _gate_tick % 8 == 0 and not perf_skip.has("gate"):
@@ -1674,6 +1700,8 @@ func _process(dt: float) -> void:
 		near_ground.step(cam.global_position, walker.global_position if walk_mode and walker != null else Vector3(INF, 0.0, 0.0), dt)
 		if grass != null:
 			grass.set("near_elsewhere", near_ground.has_grass())      # one grass at the walker's feet, not two
+		if flora != null and flora.get("wildflowers") != null:
+			(flora.get("wildflowers") as Node3D).set("near", near_ground)      # (they stand on its lumps)
 	var last: Dictionary = metrics.get_or_add("last_us", {})
 	last["us_rebase"] = u1 - u0
 	last["us_region"] = Time.get_ticks_usec() - u1

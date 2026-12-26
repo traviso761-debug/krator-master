@@ -5,7 +5,9 @@
   "What the ground of each biome of Greater Xanadu and of the south-east tectonic basin is made of, and how each pair of neighbours meets. One row a biome, one row a border. A new biome is a new row here, never a new shader block.",
   "Read by openworld/xanadu-sphere/tools/bake_terrain_control.py (which biome is where), godot/tools/pack_biome_soils.py (the pictures) and godot/krator/biome_soils.gd (the ground's shader). Checked by godot/tests/xanadu_terrain_rules_test.gd. The plan: openworld/xanadu-sphere/PLAN-TERRAIN-ROLLOUT.md.",
   "HEIGHTS (high_m, ice_m, sward.to_m, woods.to_m, rock.cap_m) are the world's real metres above sea level. high_m is the biome's own upper quarter, by its own heights: where its bare high soil begins and where it is all; where most of a biome stands higher than that, the cold line, by the drawn world's climate (a year's mean of -13.5 C, 6,100 to 6,900 m): no tundra, tussock or lichen over it. ice_m is where snow lies the year round: \"climate\", where the scale model's warmest month stays at 0 C (the control map holds that height, so it changes over a biome); a pair, where the biome's own plan puts it (firebliss), its middle; null, none of its own (Xanadu's line stands far over any peak). woods.to_m is where the warmest month falls to 10 C (the last trees), sward.to_m the last closed grass, between them. rock.cap_m: from here up the rock is all its first bed, a cap on the walls. The loader draws them: y = base + (h - base) / sqrt(k).",
-  "ice says the year-round snow is a glacier's: sheet, it lies whole, blue where it steepens and breaks; ore_veins, green and blue ore runs in it. Snow lies above ice_m, and only where the year brings some: none under 30 mm, all of it from 120 (nothing melts up there). woods.to_m null: up to the world's own tree line (for Xanadu the owner's ruling of 2026-12-07). woods.off_the_flats: none on the lake's flats (Erehwon's parkland).",
+  "ice says the year-round snow is a glacier's: sheet, it lies whole, blue where it steepens and breaks; ore_veins, green and blue ore runs in it. Snow lies above ice_m, and only where the year brings some: none under 30 mm, all of it from 120 (nothing melts up there). woods.to_m null: up to the world's own tree line (for Xanadu the owner's ruling of 2026-12-07). woods.off_the_flats: none on the lake's flats (Erehwon's parkland). woods.green (0.6 where a biome names none): how far plain green leaves go to the grass's own green round the walker (godot/krator/land_green.gd), 0 to 1; purple, orange, blue and white crowns keep their colour.",
+  "land is the shape of the ground between the bake's posts 16 m apart, as krator/land_shape.gd lays it: how much of each kind the biome has beside the common measure, 1. swell, the roll of open ground (some 90, 38 and 17 m from crest to crest, two or three metres high); knolls, the share of the hills of 10 to 100 m across that stand by themselves, in groups; gullies, the ribs and gullies down its slopes (180, 64 and 24 m apart), as deep as the painted ones look from afar; washes, dry channels on level ground; crags, the share of those hills that bear standing rock (krator/rocks/krock_crag.gd): cliffs let into the steep side of a large one, a face or two into a small one, and here and there a low outcrop where a trail or a yard holds the ground flat.",
+  "path is the soil bare and trodden, where a trail runs (godot/krator/land_ways.gd): paler than the ground beside it, for what feet leave is dust, and with less of its picture's own colour. A biome without one has its slope's soil there.",
   "SLOPES are degrees on the drawn ground (sqrt(k) steeper than the real one): [where it starts, where it is all].",
   "WIDTHS (band_m, wander_m, run_m, tongue_m, size_m) are drawn metres. band_m is half the border's width; wander_m how far noise moves its line.",
   "COLOURS dark and light are sRGB: the picture's shadows and its lit grains go to them. keep is the share of the picture's own colour left in. rock.beds are linear, from the stations' approved cliff palettes (shaders/biome_testbed_ground.gdshader strata_palette, named in rock.from), the brightest and the darkest toned down where a whole cliff of them read as stripes.",
@@ -60,7 +62,7 @@
    "polygon": "xanadu", "says": "Dark forest soil under green-gold grass, pale pumice at the water, red scoria under tuff cliffs.",
    "floor":  {"soil": "litter", "dark": "#2b2013", "light": "#6e5838", "keep": 0.15},
    "patch":  {"soil": "steppe", "dark": "#4b4029", "light": "#8c7b52", "keep": 0.15, "share": 0.30, "size_m": 90},
-   "hollow": {"soil": "shingle", "dark": "#5d574c", "light": "#b1a895", "keep": 0.10, "share": 0.55},
+   "hollow": {"soil": "shingle", "dark": "#4b4438", "light": "#94897a", "keep": 0.10, "share": 0.42},
    "slope":  {"soil": "grit", "dark": "#42331f", "light": "#84694a", "keep": 0.15, "deg": [24, 38]},
    "scree":  {"soil": "scoria", "dark": "#38211a", "light": "#8d5947", "keep": 0.25, "deg": [38, 50]},
    "high":   {"soil": "tundra", "dark": "#444133", "light": "#8d8770", "keep": 0.35},
@@ -68,7 +70,9 @@
    "rock":   {"soil": "tuff", "with": "basalt", "on_bed": 2, "keep": 0.30, "style": "bedded", "bed_m": 9.0, "deg": [48, 66], "from": "bake_xanadu_ground.py PALETTE",
               "beds": [[0.300, 0.265, 0.235], [0.430, 0.395, 0.340], [0.105, 0.098, 0.100], [0.330, 0.150, 0.100]], "shares": [0.40, 0.30, 0.20, 0.10]},
    "sward":  {"soil": "grass", "rain_mm": [250, 700], "dry": "#717c40", "lush": "#4c6a2f", "share": 0.92, "lush_mm": [500, 1300], "to_m": [4300, 5000]},
-   "woods":  {"share": 1.0, "to_m": null, "off_the_flats": true}
+   "woods":  {"share": 1.0, "to_m": null, "off_the_flats": true},
+   "path":   {"soil": "grit", "dark": "#46372a", "light": "#917a5c", "keep": 0.12},
+   "land":   {"swell": 1.00, "knolls": 0.60, "gullies": 0.80, "washes": 0.30, "crags": 0.45}
   },
   "oidong": {
    "polygon": "Oidong Valley", "says": "Pale granite grit and moss under still meadows, white marble veins in grey cirque walls, bare grey-brown passes.",
@@ -82,7 +86,9 @@
    "rock":   {"soil": "granite", "with": "marble", "on_bed": 2, "keep": 0.30, "style": "jointed", "bed_m": 24.0, "deg": [42, 58], "from": "strata_palette 16",
               "beds": [[0.43, 0.415, 0.39], [0.325, 0.325, 0.34], [0.6, 0.615, 0.59], [0.29, 0.355, 0.32]], "shares": [0.46, 0.38, 0.12, 0.04]},
    "sward":  {"soil": "turf", "rain_mm": [300, 800], "dry": "#777647", "lush": "#597037", "share": 0.85, "lush_mm": [600, 1400], "to_m": [4600, 5600]},
-   "woods":  {"share": 0.7, "to_m": 3950}
+   "woods":  {"share": 0.7, "to_m": 3950},
+   "path":   {"soil": "grit", "dark": "#665b4b", "light": "#b3a68d", "keep": 0.12},
+   "land":   {"swell": 0.90, "knolls": 0.80, "gullies": 1.00, "washes": 0.30, "crags": 0.60}
   },
   "opal": {
    "polygon": "opal valley", "says": "Rust ironstone slopes and green moss over brown ash, blue-white sinter in the wet, opal seams in ochre and umber walls.",
@@ -96,7 +102,9 @@
    "rock":   {"soil": "tuff", "with": "opal", "on_bed": 2, "keep": 0.45, "style": "bedded", "bed_m": 7.0, "deg": [42, 60], "from": "strata_palette 2 and 3",
               "beds": [[0.45, 0.35, 0.24], [0.62, 0.43, 0.23], [0.44, 0.24, 0.11], [0.15, 0.078, 0.048]], "shares": [0.34, 0.26, 0.24, 0.16]},
    "sward":  {"soil": "grass", "rain_mm": [300, 700], "dry": "#6f6e3d", "lush": "#4d6d31", "share": 0.82, "lush_mm": [500, 1000], "to_m": [4200, 5000]},
-   "woods":  {"share": 0.7, "to_m": 3440}
+   "woods":  {"share": 0.7, "to_m": 3440},
+   "path":   {"soil": "ash", "dark": "#45352a", "light": "#937960", "keep": 0.12},
+   "land":   {"swell": 0.80, "knolls": 0.50, "gullies": 0.90, "washes": 0.40, "crags": 0.35}
   },
   "twins": {
    "polygon": "twins", "says": "Black ash and rough black flows, rust scoria on the cones, grey ash in the hollows. Almost no grass.",
@@ -110,7 +118,9 @@
    "rock":   {"soil": "basalt", "with": "obsidian", "on_bed": 1, "keep": 0.25, "style": "bedded", "bed_m": 11.0, "deg": [38, 52], "from": "strata_palette 13",
               "beds": [[0.044, 0.046, 0.058], [0.022, 0.024, 0.030], [0.21, 0.1, 0.055], [0.27, 0.255, 0.23]], "shares": [0.62, 0.20, 0.14, 0.04]},
    "sward":  {"soil": "puna", "rain_mm": [350, 900], "dry": "#6f6640", "lush": "#5c6338", "share": 0.45, "lush_mm": [700, 1400], "to_m": [5000, 5900]},
-   "woods":  {"share": 0.12, "to_m": 4420}
+   "woods":  {"share": 0.12, "to_m": 4420},
+   "path":   {"soil": "ash", "dark": "#24201d", "light": "#5e564e", "keep": 0.12},
+   "land":   {"swell": 0.80, "knolls": 0.70, "gullies": 1.20, "washes": 0.50, "crags": 0.70}
   },
   "catch": {
    "polygon": "the catch", "says": "Brown desert gravel, orange dune sand drifted over it, white soda in the low pans, dark varnished scree, pale lake-bed cliffs.",
@@ -124,7 +134,9 @@
    "rock":   {"soil": "badland", "with": "karst", "on_bed": 2, "keep": 0.25, "style": "bedded", "bed_m": 6.0, "deg": [34, 50], "from": "strata_palette 12",
               "beds": [[0.46, 0.37, 0.25], [0.34, 0.36, 0.31], [0.66, 0.60, 0.49], [0.84, 0.81, 0.75]], "shares": [0.40, 0.28, 0.26, 0.06]},
    "sward":  {"soil": "steppe", "rain_mm": [250, 700], "dry": "#8f7b4e", "lush": "#6e6d3f", "share": 0.70, "lush_mm": [500, 1000], "to_m": [5200, 6100]},
-   "woods":  {"share": 0.0, "to_m": 0}
+   "woods":  {"share": 0.0, "to_m": 0},
+   "path":   {"soil": "grit", "dark": "#6e4a2b", "light": "#bd8c56", "keep": 0.12},
+   "land":   {"swell": 0.70, "knolls": 0.50, "gullies": 1.10, "washes": 1.00, "crags": 0.30}
   },
   "bowl": {
    "polygon": "the bowl", "says": "Warm sand and grit, cracked red playa in the lows, red-ochre sandstone ledges with dark varnish.",
@@ -138,7 +150,9 @@
    "rock":   {"soil": "redbed", "with": "badland", "on_bed": 1, "keep": 0.30, "style": "bedded", "bed_m": 8.0, "deg": [34, 50], "from": "strata_palette 14",
               "beds": [[0.48, 0.23, 0.13], [0.62, 0.42, 0.24], [0.235, 0.14, 0.1], [0.68, 0.5, 0.38]], "shares": [0.42, 0.32, 0.18, 0.08]},
    "sward":  {"soil": "steppe", "rain_mm": [300, 900], "dry": "#9d8951", "lush": "#707c41", "share": 0.75, "lush_mm": [600, 1100], "to_m": [5000, 6000]},
-   "woods":  {"share": 0.0, "to_m": 0}
+   "woods":  {"share": 0.0, "to_m": 0},
+   "path":   {"soil": "grit", "dark": "#84583a", "light": "#cda270", "keep": 0.12},
+   "land":   {"swell": 0.90, "knolls": 0.35, "gullies": 0.70, "washes": 0.80, "crags": 0.15}
   },
   "stalker_range": {
    "polygon": "stalker range", "says": "Grey broken rock with lichen low down, pale frost-split fines above the last air. Too dry for snow on the tops.",
@@ -152,7 +166,9 @@
    "rock":   {"soil": "gneiss", "with": "basalt", "on_bed": 2, "keep": 0.25, "style": "banded", "bed_m": 26.0, "deg": [38, 56], "from": "strata_palette 15",
               "beds": [[0.27, 0.27, 0.26], [0.47, 0.45, 0.42], [0.11, 0.12, 0.14], [0.54, 0.51, 0.47]], "shares": [0.42, 0.32, 0.16, 0.10]},
    "sward":  {"soil": "puna", "rain_mm": [200, 650], "dry": "#807452", "lush": "#60663f", "share": 0.60, "lush_mm": [500, 1000], "to_m": [5000, 6000]},
-   "woods":  {"share": 0.0, "to_m": 0}
+   "woods":  {"share": 0.0, "to_m": 0},
+   "path":   {"soil": "grit", "dark": "#524f47", "light": "#a19b8c", "keep": 0.12},
+   "land":   {"swell": 0.80, "knolls": 0.90, "gullies": 1.20, "washes": 0.80, "crags": 0.65}
   },
   "se_outer_wall": {
    "polygon": "SE outer wall", "says": "Gold tussock on brown grit, river cobble in the tarn valleys, shattered grey and rust breccia walls.",
@@ -166,7 +182,9 @@
    "rock":   {"soil": "megabreccia", "with": "gneiss", "on_bed": 1, "keep": 0.40, "style": "jointed", "bed_m": 28.0, "deg": [40, 58], "from": "strata_palette 15",
               "beds": [[0.27, 0.27, 0.26], [0.47, 0.45, 0.42], [0.11, 0.12, 0.14], [0.54, 0.51, 0.47]], "shares": [0.38, 0.32, 0.18, 0.12]},
    "sward":  {"soil": "puna", "rain_mm": [90, 320], "dry": "#977f50", "lush": "#726e42", "share": 0.78, "lush_mm": [400, 900], "to_m": [5400, 6500]},
-   "woods":  {"share": 0.0, "to_m": 0}
+   "woods":  {"share": 0.0, "to_m": 0},
+   "path":   {"soil": "grit", "dark": "#5b4a33", "light": "#a38c65", "keep": 0.12},
+   "land":   {"swell": 1.00, "knolls": 0.70, "gullies": 1.10, "washes": 0.40, "crags": 0.60}
   },
   "high_rift": {
    "polygon": "High Rift", "says": "Olive and brown turf on red cobble, white travertine at the springs, russet walls cut by steel-dark fault mirrors, their own russet rubble at the foot (as black lava it drew every rim and foot with a pen).",
@@ -180,7 +198,9 @@
    "rock":   {"soil": "granite", "with": "mirror", "on_bed": 2, "keep": 0.04, "style": "jointed", "bed_m": 22.0, "deg": [40, 56], "from": "strata_palette 17",
               "beds": [[0.44, 0.32, 0.26], [0.28, 0.26, 0.27], [0.11, 0.12, 0.15], [0.50, 0.43, 0.38]], "shares": [0.40, 0.30, 0.18, 0.12]},
    "sward":  {"soil": "turf", "rain_mm": [150, 450], "dry": "#807246", "lush": "#5c6435", "share": 0.78, "lush_mm": [300, 900], "to_m": [4900, 5800]},
-   "woods":  {"share": 0.30, "to_m": 4260}
+   "woods":  {"share": 0.30, "to_m": 4260},
+   "path":   {"soil": "grit", "dark": "#54422d", "light": "#9c835b", "keep": 0.12},
+   "land":   {"swell": 1.00, "knolls": 0.90, "gullies": 1.00, "washes": 0.50, "crags": 0.65}
   },
   "rift": {
    "polygon": "rift", "says": "Almost black jungle litter and moss, ochre mud along the rivers and in the hollows (the salt is its lakes' own shores', the stations'), dark basalt walls with laterite. Cloud moss on the horsts.",
@@ -194,7 +214,9 @@
    "rock":   {"soil": "flowband", "with": "ironstone", "on_bed": 2, "keep": 0.30, "style": "bedded", "bed_m": 12.0, "deg": [40, 54], "from": "the rift stations' painted cliffs",
               "beds": [[0.070, 0.060, 0.045], [0.150, 0.110, 0.070], [0.250, 0.160, 0.090], [0.100, 0.110, 0.070]], "shares": [0.44, 0.26, 0.18, 0.12]},
    "sward":  {"soil": "grass", "rain_mm": [600, 1200], "dry": "#80743b", "lush": "#466029", "share": 0.80, "lush_mm": [800, 1700], "to_m": [5000, 6000]},
-   "woods":  {"share": 1.0, "to_m": null}
+   "woods":  {"share": 1.0, "to_m": null},
+   "path":   {"soil": "ash", "dark": "#2c2318", "light": "#6d593c", "keep": 0.12},
+   "land":   {"swell": 0.80, "knolls": 0.80, "gullies": 0.80, "washes": 0.40, "crags": 0.45}
   },
   "rift_rim_n": {
    "polygon": "rift rim N", "says": "The glass rim: pale lichen and dark peat under short turf, brown-grey gneiss, tan scree.",
@@ -208,7 +230,9 @@
    "rock":   {"soil": "gneiss", "with": "granite", "on_bed": 3, "keep": 0.30, "style": "banded", "bed_m": 24.0, "deg": [40, 55], "from": "the rim stations' painted cliffs",
               "beds": [[0.30, 0.22, 0.15], [0.42, 0.34, 0.26], [0.18, 0.16, 0.15], [0.55, 0.50, 0.44]], "shares": [0.40, 0.32, 0.18, 0.10]},
    "sward":  {"soil": "turf", "rain_mm": [250, 650], "dry": "#726f44", "lush": "#4d5d2d", "share": 0.82, "lush_mm": [450, 1000], "to_m": [5000, 5900]},
-   "woods":  {"share": 0.6, "to_m": 4450}
+   "woods":  {"share": 0.6, "to_m": 4450},
+   "path":   {"soil": "grit", "dark": "#352b21", "light": "#7e6e5a", "keep": 0.12},
+   "land":   {"swell": 0.90, "knolls": 0.80, "gullies": 1.00, "washes": 0.30, "crags": 0.55}
   },
   "rift_rim_s": {
    "polygon": "rift rim S", "says": "The black rim: dark turf on blue-black gravel, black peat, fault faces polished like steel.",
@@ -222,7 +246,9 @@
    "rock":   {"soil": "mirror", "with": "gneiss", "on_bed": 3, "keep": 0.20, "style": "jointed", "bed_m": 26.0, "deg": [38, 54], "from": "the blueprint's 58 degree fault mirror",
               "beds": [[0.055, 0.056, 0.065], [0.11, 0.12, 0.14], [0.030, 0.032, 0.040], [0.20, 0.20, 0.21]], "shares": [0.42, 0.32, 0.16, 0.10]},
    "sward":  {"soil": "turf", "rain_mm": [200, 600], "dry": "#64613f", "lush": "#43502c", "share": 0.72, "lush_mm": [450, 1000], "to_m": [4900, 5800]},
-   "woods":  {"share": 0.30, "to_m": 4370}
+   "woods":  {"share": 0.30, "to_m": 4370},
+   "path":   {"soil": "grit", "dark": "#33312a", "light": "#767062", "keep": 0.12},
+   "land":   {"swell": 0.90, "knolls": 0.80, "gullies": 1.10, "washes": 0.40, "crags": 0.60}
   },
   "rift_rim_w": {
    "polygon": "w rift highland", "says": "The veiled rim: moss everywhere under the cloud belt, copper-red peat in the hollows, wet grey gneiss.",
@@ -236,7 +262,9 @@
    "rock":   {"soil": "gneiss", "with": "granite", "on_bed": 1, "keep": 0.30, "style": "banded", "bed_m": 24.0, "deg": [42, 57], "from": "the blueprint's veiled gorge",
               "beds": [[0.24, 0.25, 0.25], [0.38, 0.37, 0.34], [0.15, 0.17, 0.15], [0.30, 0.34, 0.26]], "shares": [0.40, 0.30, 0.18, 0.12]},
    "sward":  {"soil": "turf", "rain_mm": [300, 750], "dry": "#6f7344", "lush": "#476131", "share": 0.80, "lush_mm": [500, 1100], "to_m": [5100, 6000]},
-   "woods":  {"share": 0.9, "to_m": 4660}
+   "woods":  {"share": 0.9, "to_m": 4660},
+   "path":   {"soil": "grit", "dark": "#3b2c21", "light": "#836850", "keep": 0.12},
+   "land":   {"swell": 0.90, "knolls": 0.70, "gullies": 1.00, "washes": 0.30, "crags": 0.55}
   },
   "labyrinth": {
    "polygon": "Labyrinth", "says": "Buff loess under dry gold steppe, reeds in the slot floors, walls of grey and buff rubble with ribs baked red, under a dark basalt cap.",
@@ -250,7 +278,9 @@
    "rock":   {"soil": "megabreccia", "with": "basalt", "on_bed": 0, "keep": 0.35, "style": "bedded", "bed_m": 16.0, "deg": [38, 52], "from": "strata_palette 11; the cap and the red ribs: biomes/labyrinth/PLAN.md 10.1", "cap_m": [4300, 4750],
               "beds": [[0.058, 0.060, 0.070], [0.24, 0.21, 0.185], [0.44, 0.36, 0.27], [0.34, 0.135, 0.075]], "shares": [0.10, 0.40, 0.28, 0.22]},
    "sward":  {"soil": "steppe", "rain_mm": [250, 650], "dry": "#938552", "lush": "#636e3d", "share": 0.80, "lush_mm": [450, 1000], "to_m": [4200, 5000]},
-   "woods":  {"share": 0.30, "to_m": 3260}
+   "woods":  {"share": 0.30, "to_m": 3260},
+   "path":   {"soil": "grit", "dark": "#665434", "light": "#b39b6a", "keep": 0.12},
+   "land":   {"swell": 0.70, "knolls": 0.60, "gullies": 0.90, "washes": 0.60, "crags": 0.60}
   },
   "firebliss": {
    "polygon": "Firebliss Range", "says": "Black ash, weathered brown on the flats, red scoria on the cones' slopes, broken lava and glass under them, sinter round the vents, green grass only in the warm vales, ice on the cones above 5,100 m.",
@@ -264,7 +294,9 @@
    "rock":   {"soil": "flowband", "with": "obsidian", "on_bed": 1, "keep": 0.25, "style": "bedded", "bed_m": 10.0, "deg": [38, 54], "from": "strata_palette 9",
               "beds": [[0.058, 0.056, 0.066], [0.020, 0.020, 0.026], [0.145, 0.062, 0.036], [0.175, 0.160, 0.140]], "shares": [0.48, 0.30, 0.16, 0.06]},
    "sward":  {"soil": "grass", "rain_mm": [350, 800], "dry": "#5c5c3c", "lush": "#455a34", "share": 0.70, "lush_mm": [450, 1000], "to_m": [3900, 4500]},
-   "woods":  {"share": 0.20, "to_m": 3570}
+   "woods":  {"share": 0.20, "to_m": 3570},
+   "path":   {"soil": "ash", "dark": "#27211b", "light": "#655949", "keep": 0.12},
+   "land":   {"swell": 0.90, "knolls": 1.00, "gullies": 0.70, "washes": 0.30, "crags": 0.55}
   },
   "copper_glacier": {
    "polygon": "copper glacier", "says": "Pale till and rock flour, rust gossan scree, dark gneiss with green and blue ore, and above them the ice: white firn, blue where it steepens, veined with malachite and azurite.",
@@ -278,7 +310,9 @@
    "rock":   {"soil": "gneiss", "with": "malachite", "on_bed": 2, "keep": 0.45, "style": "jointed", "bed_m": 20.0, "deg": [38, 56], "from": "strata_palette 8",
               "beds": [[0.18, 0.19, 0.22], [0.44, 0.18, 0.08], [0.075, 0.34, 0.24], [0.05, 0.18, 0.54]], "shares": [0.66, 0.20, 0.09, 0.05]},
    "sward":  {"soil": "tundra", "rain_mm": [300, 700], "dry": "#746f4f", "lush": "#5a6843", "share": 0.65, "lush_mm": [500, 1100], "to_m": [4300, 5100]},
-   "woods":  {"share": 0.25, "to_m": 3850}
+   "woods":  {"share": 0.25, "to_m": 3850},
+   "path":   {"soil": "grit", "dark": "#5e564b", "light": "#b0a591", "keep": 0.12},
+   "land":   {"swell": 0.70, "knolls": 0.30, "gullies": 0.35, "washes": 0.20, "crags": 0.45}
   },
   "gods_hearth": {
    "polygon": "godshearth", "says": "Warm brown soil, white sinter aprons, orange and olive mats in the runoff, amber glass beads on black basalt.",
@@ -292,7 +326,9 @@
    "rock":   {"soil": "basalt", "with": "obsidian", "on_bed": 2, "keep": 0.25, "style": "bedded", "bed_m": 9.0, "deg": [40, 56], "from": "strata_palette 4",
               "beds": [[0.048, 0.050, 0.062], [0.35, 0.215, 0.075], [0.024, 0.022, 0.028], [0.38, 0.35, 0.285]], "shares": [0.50, 0.24, 0.18, 0.08]},
    "sward":  {"soil": "turf", "rain_mm": [400, 900], "dry": "#7f7140", "lush": "#54602d", "share": 0.62, "lush_mm": [600, 1100], "to_m": [4800, 5600]},
-   "woods":  {"share": 0.40, "to_m": 4150}
+   "woods":  {"share": 0.40, "to_m": 4150},
+   "path":   {"soil": "ash", "dark": "#3c2e1f", "light": "#8a6e4a", "keep": 0.12},
+   "land":   {"swell": 0.80, "knolls": 0.60, "gullies": 1.10, "washes": 0.40, "crags": 0.50}
   },
   "godthrone": {
    "polygon": "godthrone", "neighbour": true, "says": "Not on the list: a neighbour. Black shield flows and ash with drifts of orange glass beads. Its tip is bare titanium basalt, black, with no snow at any height (owner, 2026-12-24).",
@@ -306,7 +342,9 @@
    "rock":   {"soil": "basalt", "with": "obsidian", "on_bed": 2, "keep": 0.25, "style": "bedded", "bed_m": 14.0, "deg": [38, 54], "from": "strata_palette 5; the cap: titanium basalt", "cap_m": [13000, 17000],
               "beds": [[0.008, 0.009, 0.012], [0.29, 0.175, 0.065], [0.030, 0.032, 0.042], [0.48, 0.195, 0.04]], "shares": [0.60, 0.16, 0.20, 0.04]},
    "sward":  {"soil": "puna", "rain_mm": [300, 800], "dry": "#6f6342", "lush": "#5a5c37", "share": 0.50, "lush_mm": [600, 1200], "to_m": [4600, 5600]},
-   "woods":  {"share": 0.0, "to_m": 0}
+   "woods":  {"share": 0.0, "to_m": 0},
+   "path":   {"soil": "ash", "dark": "#201c19", "light": "#564d45", "keep": 0.12},
+   "land":   {"swell": 0.80, "knolls": 0.60, "gullies": 1.10, "washes": 0.30, "crags": 0.60}
   },
   "ricochet_peaks": {
    "polygon": "Ricochet Peaks", "neighbour": true, "says": "Bare grey peaks of impact breccia, crags on the crests and scree fans at their feet, cracked mud in the bowls between, grey-green tundra where it rains.",
@@ -320,7 +358,9 @@
    "rock":   {"soil": "megabreccia", "with": "obsidian", "on_bed": 2, "keep": 0.30, "style": "jointed", "bed_m": 26.0, "deg": [40, 56], "from": "strata_palette 6, greyed",
               "beds": [[0.20, 0.20, 0.21], [0.38, 0.33, 0.29], [0.09, 0.086, 0.105], [0.56, 0.52, 0.44]], "shares": [0.40, 0.28, 0.20, 0.12]},
    "sward":  {"soil": "turf", "rain_mm": [250, 700], "dry": "#706e48", "lush": "#4f5c37", "share": 0.75, "lush_mm": [500, 1100], "to_m": [4900, 5900]},
-   "woods":  {"share": 0.35, "to_m": 4590}
+   "woods":  {"share": 0.35, "to_m": 4590},
+   "path":   {"soil": "grit", "dark": "#484a42", "light": "#8f907e", "keep": 0.12},
+   "land":   {"swell": 0.90, "knolls": 0.80, "gullies": 1.20, "washes": 0.50, "crags": 0.75}
   },
   "siphon_pits": {
    "polygon": "Siphon Pits", "neighbour": true, "says": "Mauve-pink gravel with black cinder in drifts and straw tussock, red scoria on every slope, pale tuff washed into the hollows, dark basalt walls parted by tuff.",
@@ -334,7 +374,9 @@
    "rock":   {"soil": "basalt", "with": "tuff", "on_bed": 2, "keep": 0.20, "style": "bedded", "bed_m": 12.0, "deg": [35, 51], "from": "strata_palette 19",
               "beds": [[0.042, 0.039, 0.042], [0.240, 0.072, 0.044], [0.580, 0.550, 0.480], [0.640, 0.440, 0.160]], "shares": [0.55, 0.22, 0.15, 0.08]},
    "sward":  {"soil": "puna", "rain_mm": [110, 330], "dry": "#8a7a45", "lush": "#646c34", "share": 0.55, "lush_mm": [350, 900], "to_m": [4900, 5900]},
-   "woods":  {"share": 0.0, "to_m": 0}
+   "woods":  {"share": 0.0, "to_m": 0},
+   "path":   {"soil": "grit", "dark": "#685457", "light": "#bda4a5", "keep": 0.12},
+   "land":   {"swell": 0.80, "knolls": 0.60, "gullies": 0.90, "washes": 0.70, "crags": 0.45}
   },
   "slabfields": {
    "polygon": "The Slabfields", "neighbour": true, "says": "Brown gravel under long streaks of pale wind-laid loess, red clay in the hollows, tilted slabs of dark lava with rust between the flows and red-brown aprons at their feet.",
@@ -348,7 +390,9 @@
    "rock":   {"soil": "flowband", "with": "ironstone", "on_bed": 2, "keep": 0.20, "style": "bedded", "bed_m": 9.0, "deg": [36, 52], "from": "strata_palette 20",
               "beds": [[0.056, 0.050, 0.046], [0.145, 0.082, 0.062], [0.340, 0.078, 0.040], [0.420, 0.370, 0.280]], "shares": [0.48, 0.24, 0.13, 0.15]},
    "sward":  {"soil": "steppe", "rain_mm": [130, 380], "dry": "#94804c", "lush": "#6c723a", "share": 0.52, "lush_mm": [350, 900], "to_m": [4300, 5300]},
-   "woods":  {"share": 0.0, "to_m": 0}
+   "woods":  {"share": 0.0, "to_m": 0},
+   "path":   {"soil": "grit", "dark": "#624e3e", "light": "#b99b79", "keep": 0.12},
+   "land":   {"swell": 0.50, "knolls": 0.80, "gullies": 0.60, "washes": 0.80, "crags": 0.70}
   },
   "loom_chasms": {
    "polygon": "Loom Chasms", "neighbour": true, "says": "Buff loess over a black basalt pavement, pale salt clay on the chasms' floors, black flows banded with rust and pale ash in the walls and red baked clay on the benches between them.",
@@ -362,7 +406,9 @@
    "rock":   {"soil": "flowband", "with": "ironstone", "on_bed": 2, "keep": 0.20, "style": "bedded", "bed_m": 14.0, "deg": [35, 50], "from": "strata_palette 18",
               "beds": [[0.038, 0.035, 0.034], [0.165, 0.152, 0.132], [0.125, 0.064, 0.044], [0.320, 0.075, 0.036]], "shares": [0.40, 0.34, 0.16, 0.10]},
    "sward":  {"soil": "steppe", "rain_mm": [130, 400], "dry": "#9a8450", "lush": "#737840", "share": 0.45, "lush_mm": [400, 1000], "to_m": [3800, 4800]},
-   "woods":  {"share": 0.0, "to_m": 0}
+   "woods":  {"share": 0.0, "to_m": 0},
+   "path":   {"soil": "grit", "dark": "#725f45", "light": "#c0aa81", "keep": 0.12},
+   "land":   {"swell": 0.60, "knolls": 0.50, "gullies": 0.90, "washes": 0.70, "crags": 0.55}
   },
   "maar_floor": {
    "polygon": null, "discs": "pits", "neighbour": true, "says": "The floors of the south-east's maars, a damp and sheltered ground of their own: tall yellow-green grass over black cinder soil, moss where it is thin, wet peat in the low places, oxidised scoria at the foot of the wall.",
@@ -376,7 +422,9 @@
    "rock":   {"soil": "basalt", "with": "tuff", "on_bed": 2, "keep": 0.20, "style": "bedded", "bed_m": 12.0, "deg": [38, 52], "from": "strata_palette 19",
               "beds": [[0.042, 0.039, 0.042], [0.240, 0.072, 0.044], [0.580, 0.550, 0.480], [0.640, 0.440, 0.160]], "shares": [0.55, 0.22, 0.15, 0.08]},
    "sward":  {"soil": "grass", "rain_mm": [0, 40], "dry": "#a59a34", "lush": "#51701f", "share": 0.86, "lush_mm": [60, 330], "to_m": [6000, 7000]},
-   "woods":  {"share": 0.0, "to_m": 0}
+   "woods":  {"share": 0.0, "to_m": 0},
+   "path":   {"soil": "ash", "dark": "#2b2622", "light": "#6f6252", "keep": 0.12},
+   "land":   {"swell": 0.60, "knolls": 0.30, "gullies": 0.40, "washes": 0.20, "crags": 0.25}
   },
   "outland": {
    "polygon": null, "says": "Every place no polygon claims: brown-grey gravel, thin tussock and grey rock, the Outer Wall's back slopes.",
@@ -390,7 +438,9 @@
    "rock":   {"soil": "gneiss", "with": "granite", "on_bed": 1, "keep": 0.25, "style": "banded", "bed_m": 26.0, "deg": [40, 58], "from": "strata_palette 15",
               "beds": [[0.27, 0.27, 0.26], [0.40, 0.38, 0.35], [0.13, 0.135, 0.15], [0.48, 0.45, 0.41]], "shares": [0.42, 0.32, 0.16, 0.10]},
    "sward":  {"soil": "puna", "rain_mm": [200, 600], "dry": "#857650", "lush": "#656a40", "share": 0.65, "lush_mm": [500, 1000], "to_m": [4800, 5800]},
-   "woods":  {"share": 0.10, "to_m": 4000}
+   "woods":  {"share": 0.10, "to_m": 4000},
+   "path":   {"soil": "grit", "dark": "#50483e", "light": "#9b907c", "keep": 0.12},
+   "land":   {"swell": 1.00, "knolls": 0.70, "gullies": 1.00, "washes": 0.40, "crags": 0.45}
   }
  },
  "borrow": {

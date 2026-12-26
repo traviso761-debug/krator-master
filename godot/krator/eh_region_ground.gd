@@ -102,6 +102,14 @@ var wide_smooth := OS.get_cmdline_user_args().has("--wide-smooth")      # the wi
 var sites: Array = []                # [{site, x, z (scene), half, blend, g (EsperGround or null), state}]
 var _sites_mutex := Mutex.new()
 var region_lakes: Array = []         # in the scene's frame
+## THE LAND'S MIDDLE SHAPES (krator/land_shape.gd): the swells, knolls and gullies the 16 m bake cannot hold, added to its height before
+## the settlements and the cuts, on every path a height is asked by. Set once (set_land_shape), before any is. null: the bake's own ground
+var land_shape: RefCounted = null
+const SHAPE_LV := 2                   # the last ring that has them (its LV_MAX)
+## THE LAND'S WAYS (krator/land_ways.gd): where the trails run, for the chunks' vertices (UV2.y) and all that keeps off them. null: none, or
+## drawn as strips
+var land_ways: RefCounted = null
+const WAYS_LV := 2                    # the last ring that carries them (its LV_MAX)
 var _lake_hash := {}                 # 2 km cell -> [lake indices]
 ## a sheer wall's columns lit as one face (_wall_normal: a region's own walls, the dam's): its vertices steeper than WALL_NY
 var wall_faces := false
@@ -735,12 +743,33 @@ func _region_h(rx: float, rz: float, lv: int, lt: Variant = null) -> float:
 	if cell <= 8.0:
 		var h := _tile_bicubic(rx, rz, lt)
 		if not is_nan(h):
-			return h + detail(rx, rz)
+			h += detail(rx, rz)
+			return h if land_shape == null else h + float(land_shape.at(self, rx - off.x, rz - off.y, h, lv))
 	elif cell <= 64.0:
 		var h2 := _tile_bilinear(rx, rz, lt)
 		if not is_nan(h2):
-			return h2
+			return h2 if land_shape == null else h2 + float(land_shape.at(self, rx - off.x, rz - off.y, h2, lv))
 	return _wide(rx, rz)
+
+
+## the land's middle shapes laid on (krator/land_shape.gd make), or taken off (null)
+func set_land_shape(sh: RefCounted) -> void:
+	land_shape = sh
+	if not chunks.is_empty():
+		_invalidate_box(-INF, -INF, INF, INF)
+
+
+## WHILE THE LAND IS LAID OUT: what looks for a place of its own on it (a tarn's hollow, a river's way on to water) looks at the bake's own
+## ground. So it finds the place it has in stands.json, whatever the shapes are, and they are held off it there; with them on, two of Opal
+## Valley's tarns and two rivers' ends went elsewhere (2026-12-25). yes: the shapes are off, until it is called with no
+var _shape_kept: RefCounted = null
+func laying_out(yes: bool) -> void:
+	if yes and land_shape != null:
+		_shape_kept = land_shape
+		land_shape = null
+	elif not yes and _shape_kept != null:
+		land_shape = _shape_kept
+		_shape_kept = null
 
 
 ## the settlements' bakes over the region's ground (scene frame): their weight and their height, where one is near
@@ -1577,7 +1606,7 @@ func _heights_fast(lv: int, x0: float, z0: float, lt: Dictionary) -> PackedFloat
 		var gi0 := int(round(rx0 / t_cell))
 		var gj0 := int(round(rz0 / t_cell))
 		if absf(gi0 * t_cell - rx0) > 0.01 or absf(gj0 * t_cell - rz0) > 0.01:
-			return out
+			return _heights_between(cell, rx0, rz0, lt)
 		out.resize(nb * nb)
 		for jj in range(nb):
 			var gj := gj0 + jj * step
@@ -1681,6 +1710,40 @@ func _heights_fast(lv: int, x0: float, z0: float, lt: Dictionary) -> PackedFloat
 	return out
 
 
+## the same for the 16 m level and those over it where the scene's zero lies between the bake's samples (Greater Xanadu's: half a sample south):
+## _tile_bilinear a vertex, its tile looked up once a run. Until 2026-12-25 these went the slow way, a call and four look-ups a vertex
+func _heights_between(cell: float, rx0: float, rz0: float, lt: Dictionary) -> PackedFloat32Array:
+	var nb := CN + 3
+	var out := PackedFloat32Array()
+	out.resize(nb * nb)
+	for jj in range(nb):
+		var fz := (rz0 + jj * cell) / t_cell
+		var gj := floori(fz)
+		var tz := fz - gj
+		var tj := floori(float(gj) / t_per)
+		var lj := gj - tj * t_per
+		var ti_last := -999999
+		var hb := PackedByteArray()
+		for ii in range(nb):
+			var fx := (rx0 + ii * cell) / t_cell
+			var gi := floori(fx)
+			var tx := fx - gi
+			var ti := floori(float(gi) / t_per)
+			if ti != ti_last:
+				var t := _tile(ti, tj, lt)
+				if t.is_empty():
+					return PackedFloat32Array()
+				hb = t["h"]
+				ti_last = ti
+			var o := (lj * t_n + gi - ti * t_per) * 2
+			var a := float(hb.decode_u16(o))
+			var b := float(hb.decode_u16(o + 2))
+			var c := float(hb.decode_u16(o + t_n * 2))
+			var d := float(hb.decode_u16(o + t_n * 2 + 2))
+			out[jj * nb + ii] = h_lo + ((a + (b - a) * tx) * (1.0 - tz) + (c + (d - c) * tx) * tz) * h_k
+	return out
+
+
 ## one chunk's arrays (on a worker): heights with a border for the normals, the settlements' vertex channels, the skirt
 func _chunk_arrays(lv: int, ci: int, cj: int) -> Array:
 	var cell: float = LEVEL_CELLS[lv]
@@ -1742,12 +1805,16 @@ func _chunk_arrays(lv: int, ci: int, cj: int) -> Array:
 			H = PackedFloat32Array()
 	var h_core := not H.is_empty()        # a settlement's own heights: no rubble in them
 	var h_raw := PackedFloat32Array()     # the 4 m and 8 m levels' bake before the settlements and the cuts (the shore band's)
+	var SH := PackedFloat32Array()        # by twos: how far the ground's own gullies stand here for the shader's painted ones, and how deep in one a place lies
 	if H.is_empty() and cell <= 64.0:
 		H = _heights_fast(lv, x0, z0, lt)
 		if H.is_empty() and wide_smooth and _untiled(x0 + off.x - cell, z0 + off.y - cell, x0 + off.x + cm + cell, z0 + off.y + cm + cell, lt):
 			H = _heights_wide(cell, x0, z0)
 		if lv <= 1 and (geomorph or shore_band):
 			h_raw = H.duplicate()
+		if land_shape != null and lv <= SHAPE_LV and not H.is_empty():
+			SH.resize(nb * nb * 2)
+			H = land_shape.over(self, H, nb, cell, x0 - cell, z0 - cell, lv, lt, SH)
 		if not H.is_empty() and sites_on:
 			for jj in range(-1, nx + 1):
 				var zs := z0 + jj * cell
@@ -1806,7 +1873,7 @@ func _chunk_arrays(lv: int, ci: int, cj: int) -> Array:
 			F[hr + ii] = f
 	if not shl.is_empty() and lv >= 1 and lv <= SHORE_FIT_LV:
 		F = _fit_wet(F, nb, x0 - cell, z0 - cell, cell, shl, lt)
-	var MO := PackedFloat32Array()        # CUSTOM3 (geomorph): x the parent's surface as drawn less this one's, y the cell
+	var MO := PackedFloat32Array()        # CUSTOM3 (geomorph): x the parent's surface as drawn less this one's, y the cell, z and w the land's own gullies (SH)
 	if geomorph:
 		MO.resize(nv * 4)
 		# the parent ring's ground as it draws it, at its own vertices (this chunk's even ones and one round it, for its fit):
@@ -1833,7 +1900,9 @@ func _chunk_arrays(lv: int, ci: int, cj: int) -> Array:
 			var shp := _shore_levels(px0 - 2.0 * cellp, pz0 - 2.0 * cellp, px0 + cmp + 2.0 * cellp, pz0 + cmp + 2.0 * cellp) if shore_band and lp != lv else PackedFloat32Array()
 			var fit_p := not shp.is_empty() and lp >= 1 and lp <= SHORE_FIT_LV
 			var r32 := PackedFloat32Array([0.0])
-			var carve_p := lv == 1 and lp == 2 and _carve_box(px0 - cellp, pz0 - cellp, px0 + cmp + cellp, pz0 + cmp + cellp)
+			# (the land's middle shapes change from 8 m to 16 m, and there are none past SHAPE_LV: krator/land_shape.gd)
+			var own_p := lv == 1 and lp == 2 or (land_shape != null and lv == SHAPE_LV)
+			var carve_p := own_p and _carve_box(px0 - cellp, pz0 - cellp, px0 + cmp + cellp, pz0 + cmp + cellp)
 			for qj in range(np):
 				var jj := (qj - 1) * 2
 				var z := z0 + jj * cell
@@ -1850,7 +1919,7 @@ func _chunk_arrays(lv: int, ci: int, cj: int) -> Array:
 						hp = H[hk]
 						if to_wide:
 							hp = level_h(x, z, lp, lt, false)
-						elif lv == 1 and lp == 2:
+						elif own_p:
 							# the 16 m level's own: the bake's samples, bilinear (the 8 m level's bicubic less its rubble passes
 							# through them only where the tiles' grid meets this chunk's even vertices), cut only where the
 							# parent's box meets a cut, as its chunk is
@@ -1906,6 +1975,10 @@ func _chunk_arrays(lv: int, ci: int, cj: int) -> Array:
 				var m4 := (jj * nx + ii) * 4
 				MO[m4] = pc - F[(jj + 1) * nb + ii + 1]
 				MO[m4 + 1] = cell
+				if not SH.is_empty():
+					var sk := ((jj + 1) * nb + ii + 1) * 2
+					MO[m4 + 2] = SH[sk]
+					MO[m4 + 3] = SH[sk + 1]
 	var V := PackedVector3Array()
 	var N := PackedVector3Array()
 	var C := PackedColorArray()
@@ -2087,6 +2160,8 @@ func _chunk_arrays(lv: int, ci: int, cj: int) -> Array:
 				BD[k4] = float(wide_c.decode_s16(o + 3)) / 16000.0
 				BD[k4 + 1] = float(wide_c.decode_s16(o + 5)) / 16000.0
 				BD[k4 + 3] = 1.0
+	if land_ways != null and lv <= WAYS_LV:
+		UV2 = land_ways.mark(UV2, nx, cell, x0, z0)
 	# the quads, each split along its flatter diagonal (es_ground's adaptive diagonal: a cliff face without a sawtooth)
 	var I := PackedInt32Array()
 	I.resize(CN * CN * 6)
@@ -2146,6 +2221,8 @@ func _chunk_arrays(lv: int, ci: int, cj: int) -> Array:
 		if geomorph:
 			MO[dst * 4] = MO[e * 4]
 			MO[dst * 4 + 1] = MO[e * 4 + 1]
+			MO[dst * 4 + 2] = MO[e * 4 + 2]
+			MO[dst * 4 + 3] = MO[e * 4 + 3]
 	I.resize(iw + ne * 12)
 	var si := iw
 	for ek in range(ne):

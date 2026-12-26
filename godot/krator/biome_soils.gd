@@ -12,7 +12,7 @@ const RULES := "res://data/xanadu-sphere/terrain_rules.json"
 const MAP := "res://data/xanadu-sphere/terrain_control"
 const PACK := "res://data/ground_layers/biome-soils/"
 const SLOTS: Array[String] = ["floor", "patch", "hollow", "slope", "scree", "high"]
-const COLS := 47
+const COLS := 58
 const NONE := 60000.0      # metres, past any mountain (a half float holds it)
 const D_STEP := 8.0
 
@@ -81,12 +81,17 @@ static func table(rules: Dictionary, map: Dictionary, pack: Dictionary) -> Image
 	var layer := {}
 	for i in (pack["soils"] as Array).size():
 		layer[str(((pack["soils"] as Array)[i] as Dictionary)["id"])] = i
+	# how much of a stony slope's broken ground a soil shows from afar (lib/biome_soils bs_wide): none where it is blown in ripples or lies in plates
+	var broken := {}
+	for s: Dictionary in rules["soils"]:
+		var n: Dictionary = s.get("near", {})
+		broken[s["id"]] = 0.0 if str(n.get("shape", "lumps")) in ["ripples", "plates"] else minf(0.30 + 0.75 * float(n.get("stones", 0.6)), 1.0)
 	var soil := func(row: int, at: int, s: Dictionary, dark: Color, light: Color, keep: float) -> void:
 		var i: int = layer[str(s["soil"])]
 		var p: Dictionary = (pack["soils"] as Array)[i]
 		var t := float(p["tile"])
 		img.set_pixel(at, row, Color(float(i), 1.0 / tile(t), keep, 1.0 / tile(t * 3.37)))
-		img.set_pixel(at + 1, row, Color(dark.r, dark.g, dark.b, 1.0))
+		img.set_pixel(at + 1, row, Color(dark.r, dark.g, dark.b, broken[str(s["soil"])]))
 		img.set_pixel(at + 2, row, Color(light.r, light.g, light.b, float(p["rough"])))
 	var hue := func(id: String) -> Color:
 		var h: Array = ((pack["soils"] as Array)[layer[id]] as Dictionary)["hue"]
@@ -103,6 +108,10 @@ static func table(rules: Dictionary, map: Dictionary, pack: Dictionary) -> Image
 			var s: Dictionary = b[SLOTS[k]]
 			soil.call(r, 3 * k, s, _lin(s["dark"]), _lin(s["light"]), float(s["keep"]))
 			img.set_pixel(41 + k, r, mean.call(s))
+		# and trodden bare, where a trail runs (krator/land_ways.gd): its mean stands where bs_mean looks for it
+		var way: Dictionary = b.get("path", b["slope"])
+		soil.call(r, 48, way, _lin(way["dark"]), _lin(way["light"]), float(way["keep"]))
+		img.set_pixel(57, r, mean.call(way))
 		var rock: Dictionary = b["rock"]
 		var grey := Color(0.1, 0.1, 0.1)
 		# a rock's colours are its beds', found at the pixel: here stand its pictures' mean hues, for where the pictures are not read
@@ -227,7 +236,7 @@ static func border(rules: Dictionary, pair: Array) -> Dictionary:
 
 
 static func _array(pack: Dictionary, part: String, role: String) -> Texture2DArray:
-	var soils: Array = pack["soils"]
+	var soils: Array = (pack["soils"] as Array) + (pack["wide"] if wide(pack) else [])
 	var img: Array[Image] = []
 	img.resize(soils.size())
 	var one := func(i: int) -> void:
@@ -238,6 +247,12 @@ static func _array(pack: Dictionary, part: String, role: String) -> Texture2DArr
 		return null
 	var a := Texture2DArray.new()
 	return a if a.create_from_images(img) == OK else null
+
+
+## has the pack the wide pictures, a rock wall, a meadow and a stony slope (tools/hero_ground/bake_wide.py), whose layers come after the soils'?
+## --no-wide-ground: the ground without them, as it was
+static func wide(pack: Dictionary) -> bool:
+	return (pack.get("wide", []) as Array).size() == 3 and not OS.get_cmdline_user_args().has("--no-wide-ground")
 
 
 ## the ground drawn by the rules. off: the scene's origin in the sphere's frame (region.off); maps: it can also draw the rules' own maps
@@ -267,6 +282,7 @@ static func switch_on(mat: ShaderMaterial, off: Vector2, maps := false, map_at :
 	var bx: Array = map["box"]
 	mat.set_shader_parameter("bs_c", colour)
 	mat.set_shader_parameter("bs_n", lean)
+	mat.set_shader_parameter("bs_wide_at", (pack["soils"] as Array).size() if wide(pack) else -1)
 	mat.set_shader_parameter("bs_map_id", tex)
 	mat.set_shader_parameter("bs_map", tex)
 	mat.set_shader_parameter("bs_box", Vector4(float(bx[0]) - off.x, float(bx[1]) - off.y, 1.0 / (float(bx[2]) - float(bx[0])), 1.0 / (float(bx[3]) - float(bx[1]))))

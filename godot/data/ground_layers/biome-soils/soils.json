@@ -537,5 +537,25 @@
    "tone": 0.42,
    "relief": "depth model"
   }
+ ],
+ "wide": [
+  {
+   "id": "wide.face",
+   "tile": 38.0,
+   "open": 0.568,
+   "source": "data/hero/ground: rocks.bin, tex/scan_* (Poly Haven, CC0)"
+  },
+  {
+   "id": "wide.turf",
+   "tile": 43.0,
+   "open": 0.6,
+   "source": "worked out"
+  },
+  {
+   "id": "wide.rubble",
+   "tile": 43.0,
+   "open": 0.698,
+   "source": "data/hero/ground: rocks.bin, tex/scan_* (Poly Haven, CC0)"
+  }
  ]
 }

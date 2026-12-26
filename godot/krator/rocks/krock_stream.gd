@@ -2,8 +2,8 @@ extends Node3D
 ## The rock streamer (rock placement research, phase D): rings of draw blocks round the eye, each block planned on a worker
 ## by krock_scatter.gd (pure records) and drawn on the main thread as one MultiMesh per (piece, mirror, look) under this node,
 ## which hangs under SceneAnchor in the scene's frame, so a rebase moves nothing.
-##   near ring  128 m blocks (2 x 2 of the planner's 64 m cells) to NEAR_R: talus, meadow scatter, riverbeds
-##   far ring   512 m blocks (2 x 2 of 256 m cells) to FAR_R: erratics and formations (tors, outcrops)
+##   near ring  128 m blocks (2 x 2 of the planner's 64 m cells) to NEAR_R: talus, meadow scatter, riverbeds, field stones, small crags
+##   far ring   512 m blocks (2 x 2 of 256 m cells) to FAR_R: erratics and formations (tors, outcrops), the large crags
 ## Each node takes a visibility range from its largest rock's on-screen size (KratorCells.size_range at PX pixels), measured
 ## from the block's centre as 4.7.2 measures a MultiMesh's; the meshes carry generated LODs for the mid distance. Shadows only
 ## from rocks over SHADOW_NEAR_R (near) or SHADOW_FAR_R (far). Collision only round the walker (COLLIDE_R), rocks over
@@ -16,6 +16,7 @@ extends Node3D
 const Scatter := preload("res://krator/rocks/krock_scatter.gd")
 const Cat := preload("res://krator/rocks/krock_catalog.gd")
 const Form := preload("res://krator/rocks/krock_formation.gd")
+const Crag := preload("res://krator/rocks/krock_crag.gd")
 
 const NEAR_BLOCK := 128.0
 const FAR_BLOCK := 512.0
@@ -44,16 +45,19 @@ var stats := {"blocks": 0, "instances": 0, "nodes": 0, "bodies": 0, "shapes": 0,
 
 
 ## without the licensed submodule (a public checkout) the streamer has only the repo's own stones to lay, and those go by the biomes' rules:
-## without them (opts.lie), or with --no-field-stones, it stays idle: G stays null, update and plan_now return
+## without them (opts.lie), or with --no-field-stones and --no-crags, it stays idle: G stays null, update and plan_now return.
+## Standing rock (krock_crag.gd) needs ground that has a shape of its own to stand in (krator/land_shape.gd)
 func setup(ground: Object, opts := {}) -> void:
 	var packs := Cat.KTP.licensed_present()
 	var own: bool = opts.get("lie") != null and not OS.get_cmdline_user_args().has("--no-field-stones") and Cat.own()
-	if not packs and not own:
+	var crags: bool = opts.get("lie") != null and not OS.get_cmdline_user_args().has("--no-crags") and "land_shape" in ground and ground.get("land_shape") != null and Cat.crags()
+	if not packs and not own and not crags:
 		stats["off"] = "no licensed packs"
 		return
 	G = ground
 	Cat.data()
 	ctx = Scatter.make_ctx(int(opts.get("seed", 0x524F434B)), opts.merged({"own": own, "packs": packs}))
+	ctx["crags"] = crags
 
 
 func _exit_tree() -> void:
@@ -68,7 +72,7 @@ static func _bkey(tier: String, bx: int, bz: int) -> String:
 
 func _want(eye: Vector2) -> Array:
 	var keys: Array = []
-	for t: Array in [["n", NEAR_BLOCK, NEAR_R], ["f", FAR_BLOCK, FAR_R]].slice(0, 2 if bool(ctx["packs"]) else 1):
+	for t: Array in [["n", NEAR_BLOCK, NEAR_R], ["f", FAR_BLOCK, FAR_R]].slice(0, 2 if bool(ctx["packs"]) or bool(ctx["crags"]) else 1):
 		var bs: float = t[1]
 		var R: float = t[2]
 		for bz in range(floori((eye.y - R) / bs), floori((eye.y + R) / bs) + 1):
@@ -94,6 +98,8 @@ func plan_block(bk: String) -> Array:
 	for dz in 2:
 		for dx in 2:
 			recs.append_array(Scatter.plan_cell(G, tier, bx * 2 + dx, bz * 2 + dz, ctx))
+			if bool(ctx["crags"]):
+				recs.append_array(Crag.plan_cell(G, tier, bx * 2 + dx, bz * 2 + dz, ctx))
 	return recs
 
 

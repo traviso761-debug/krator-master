@@ -83,3 +83,11 @@ size in ruled rows. Two faults in one:
   set distances instead.
 The far field shows as much colour as before (measured from above, from the side and near). `--flower-rows` draws it as it was.
 Look at it where it lies in the world, not at the origin: a bench at (0, 0) hides the second fault.
+
+**As plants (2026-12-25, the owner: "wanting to get every place up to the quality of the hero slice").** On foot the carpets were ruled beds: crossed cards
+at even distances with nothing at the foot, up to a drawn line. Now, unless the run says `--old-flowers`:
+- a flower is a plant (`flower_plants.gd`): up to six stems from one root, each with its own height, bend and head, a bud, leaves at the foot; the
+  four forms and all the palettes are the same. In the round for the first ten steps (222 to 393 triangles), a square a head after that (26 to 30);
+- a carpet thins out toward its edge, where the last ones stand small and by themselves, and the leaves run a little further than the flowers;
+- they take the sun and the sky as the grass does (`shaders/lib/wildflower_plant.gdshaderinc`), so a carpet has a lit and a shaded side.
+Tests: `tests/lplant/flower_plants_test.gd` (headless); `tests/lplant/flower_studio.gd` shoots a carpet by itself, from the foot to the far side.

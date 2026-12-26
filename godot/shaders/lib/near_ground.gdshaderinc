@@ -5,7 +5,7 @@
 // place looks like is worked out once and then read by every pixel and vertex that needs it. The land's own posts, 4 m apart, come from
 // the chunks the ground is drawn with, so this surface is theirs to the millimetre, and the maps' relief is laid on it.
 uniform sampler2D ng_land0 : filter_nearest, repeat_enable;      // the posts, 64 of them wrapped: height, the normal's x and z, how much relief may stand there
-uniform sampler2D ng_land1 : filter_nearest, repeat_enable;      // wet, rain, warmth, terrace
+uniform sampler2D ng_land1 : filter_nearest, repeat_enable;      // wet, rain, warmth, terrace (and the gullies: ng_air)
 uniform sampler2D ng_fine : filter_linear, repeat_enable;        // 32 m at 3 cm: r the relief in metres, g the lumps' part of it, b how stony, a the grass (shaders/near/near_lie)
 uniform sampler2D ng_wide : filter_linear, repeat_enable;        // 128 m at 12 cm: the same
 uniform sampler2D ng_fine_shade : filter_linear, repeat_enable;  // the fine map's place: r how much of the sun, g how much of the sky a point sees past the relief and the stones; b the sun past the ranges and the clouds
@@ -38,11 +38,103 @@ float ng_land(vec2 s, out vec3 n, out float leave, out vec4 w) {
 	leave = m.w;
 	return m.x;
 }
-vec4 ng_air(vec2 s, vec4 w) {
+// rills: how far the slope's gullies stand in the land here, and how deep in one the place lies (krator/land_shape.gd): in the fourth number's whole
+// part, by 2 and by 128 (krator/near_ground.gd _copy), the terrace in what is left
+vec4 ng_air(vec2 s, vec4 w, out vec2 rills) {
 	ivec2 i = ivec2(floor(s / NG_POST));
-	return texelFetch(ng_land1, i & ivec2(63), 0) * w.x + texelFetch(ng_land1, (i + ivec2(1, 0)) & ivec2(63), 0) * w.y
-		+ texelFetch(ng_land1, (i + ivec2(0, 1)) & ivec2(63), 0) * w.z + texelFetch(ng_land1, (i + ivec2(1, 1)) & ivec2(63), 0) * w.w;
+	vec4 a = texelFetch(ng_land1, i & ivec2(63), 0);
+	vec4 b = texelFetch(ng_land1, (i + ivec2(1, 0)) & ivec2(63), 0);
+	vec4 c = texelFetch(ng_land1, (i + ivec2(0, 1)) & ivec2(63), 0);
+	vec4 d = texelFetch(ng_land1, (i + ivec2(1, 1)) & ivec2(63), 0);
+	vec4 p = vec4(a.w, b.w, c.w, d.w);
+	vec4 deep = floor(p / 128.0);
+	p -= deep * 128.0;
+	vec4 far = floor(p * 0.5);
+	rills = vec2(dot(far, w) / 63.0, dot(deep, w) / 56.0);
+	return vec4(a.xyz * w.x + b.xyz * w.y + c.xyz * w.z + d.xyz * w.w, dot(p - far * 2.0, w));
 }
+
+// a place's own numbers
+uint ng_h(ivec2 p) {
+	uvec2 q = uvec2(p & ivec2(4095)) * uvec2(1597334677u, 3812015801u);
+	uint h = (q.x ^ q.y) * 1597334677u;
+	return h ^ (h >> 16u);
+}
+vec2 ng_h2(ivec2 p) { uint h = ng_h(p); return vec2(float(h & 0xffffu), float((h * 2654435761u) >> 16u)) / 65535.0; }
+
+#ifdef NG_WAYS
+// THE WAYS near enough, for the relief and for the rings' vertices (krator/near_ground.gd _ways_to): pieces of the trails, both ends of each, in metres
+// from ng_way_o. The metres from p to the nearest one's middle, + on the one hand of it, - on the other, 99 where there is none (as
+// krator/land_ways.gd near); across: the way they grow
+uniform vec4 ng_way[NG_WAYS];
+uniform int ng_ways = 0;
+uniform vec2 ng_way_o = vec2(0.0);
+float ng_way_at(vec2 p, out vec2 across) {
+	float best = 9801.0;
+	float off = 99.0;
+	across = vec2(1.0, 0.0);
+	for (int i = 0; i < ng_ways; i++) {
+		vec4 w = ng_way[i];
+		vec2 e = w.zw - w.xy;
+		vec2 v = p - w.xy;
+		float ee = max(dot(e, e), 1.0e-6);
+		vec2 c = v - e * clamp(dot(v, e) / ee, 0.0, 1.0);
+		float d = dot(c, c);
+		if (d < best + 1.0e-5) {
+			e *= inversesqrt(ee);
+			float side = v.x * e.y - v.y * e.x;
+			// (of two pieces that meet at a corner the one it lies further to the side of says which side that is)
+			if (d < best - 1.0e-5 || abs(side) > abs(off)) {
+				best = min(d, best);
+				off = side;
+				across = vec2(e.y, -e.x);
+			}
+		}
+	}
+	return best > 9800.0 ? 99.0 : (off < 0.0 ? -sqrt(best) : sqrt(best));
+}
+
+// gradient noise about 0, n cells of it in 256 m, and how it rises along x and z
+vec3 ng_roll(vec2 s, int n, int seed) {
+	vec2 u = s * (float(n) / 256.0);
+	vec2 c = floor(u);
+	vec2 f = u - c;
+	ivec2 i = (ivec2(c) % ivec2(n) + ivec2(n)) % ivec2(n);
+	ivec2 j = (i + 1) % ivec2(n);
+	vec4 h = 6.2831853 * vec4(float(ng_h(i + seed) >> 8u), float(ng_h(ivec2(j.x, i.y) + seed) >> 8u), float(ng_h(ivec2(i.x, j.y) + seed) >> 8u), float(ng_h(j + seed) >> 8u)) / 16777216.0;
+	vec4 gx = cos(h);
+	vec4 gz = sin(h);
+	vec4 v = gx * vec4(f.x, f.x - 1.0, f.x, f.x - 1.0) + gz * vec4(f.y, f.y, f.y - 1.0, f.y - 1.0);
+	vec2 w = f * f * f * (f * (f * 6.0 - 15.0) + 10.0);
+	vec2 dw = 30.0 * f * f * (f * (f - 2.0) + 1.0);
+	vec4 k = vec4((1.0 - w.x) * (1.0 - w.y), w.x * (1.0 - w.y), (1.0 - w.x) * w.y, w.x * w.y);
+	float all = v.x - v.y - v.z + v.w;
+	return vec3(dot(v, k), (vec2(dot(gx, k), dot(gz, k)) + dw * (w.yx * all + v.yz - v.x)) * (float(n) / 256.0));
+}
+
+// TRACKS THAT BEASTS HAVE WORN, where no trail runs: a line two hands wide keeps its height along a slope and wanders over the level; it comes out
+// of the grass and is lost in it again. The metres to the nearest one's middle, + above it and - below, 99 where there is none (they are counted the
+// faster the more a track is lost, so it narrows and is gone); up: the way they grow. s, y, n and leave as ng_land has them, air: ng_air's
+uniform float ng_tracks = 0.0;
+float ng_track(vec2 s, float y, vec3 n, float leave, vec4 air, out vec2 up) {
+	up = vec2(1.0, 0.0);
+	if (ng_tracks <= 0.0) {
+		return 99.0;
+	}
+	// (one every nine metres up a slope)
+	vec3 f = vec3(y, -n.xz / max(n.y, 0.2)) / 9.0 + 1.5 * ng_roll(s, 3, 2111) + 0.30 * ng_roll(s, 11, 2203);
+	float line = floor(f.x + 0.5);
+	float rise = length(f.yz);
+	if (ng_h2(ivec2(int(line), 977)).x > 0.60 * ng_tracks || rise > 0.125 || rise < 0.004) {
+		return 99.0;
+	}
+	up = f.yz / rise;
+	float lost = max(smoothstep(-0.04, 0.14, ng_roll(s, 5, 2309).x), 1.0 - smoothstep(0.004, 0.008, rise));
+	// (nothing grazes a desert, the high snow, a marsh or a yard)
+	lost = max(lost, 1.0 - smoothstep(0.022, 0.060, air.y) * smoothstep(0.47, 0.55, air.z) * smoothstep(0.62, 0.40, air.x) * smoothstep(0.55, 0.90, leave));
+	return lost >= 0.99 ? 99.0 : (f.x - line) / rise * (1.0 + 9.0 * lost * lost);
+}
+#endif
 
 // how much of the fine map counts, and how much of any relief stands, this far from the eye
 float ng_is_fine(float d) { return 1.0 - smoothstep(0.62 * ng_reach.x, 0.95 * ng_reach.x + 1.0e-3, d); }
@@ -68,24 +160,23 @@ float ng_relief(vec2 s, vec2 w, float d) {
 }
 
 // ---- the loose stones, by cells of the land: the same call places the stone that is drawn and darkens the ground at its foot
-uint ng_h(ivec2 p) {
-	uvec2 q = uvec2(p & ivec2(4095)) * uvec2(1597334677u, 3812015801u);
-	uint h = (q.x ^ q.y) * 1597334677u;
-	return h ^ (h >> 16u);
-}
-vec2 ng_h2(ivec2 p) { uint h = ng_h(p); return vec2(float(h & 0xffffu), float((h * 2654435761u) >> 16u)) / 65535.0; }
-
 // metres of a cell for the large, the middling and the small, and 3 for the boulders: each goes into 32 m a whole number of times
 float ng_cell(int o) { return o == 0 ? 1.0 : (o == 1 ? 0.4 : (o == 2 ? 0.16 : 2.0)); }
-// a cell's stone where the ground is this stony (0 to 1): xy where in the cell (0 to 1), z its half width in metres, 0 for none, w its own number
+// a cell's stone where the ground is this stony (0 to 1, and up to 2 where they lie heaped: nearly every cell has one then, and a larger; under 0 on a
+// trail, where no boulder lies): xy where in the cell (0 to 1), z its half width in metres, 0 for none, w its own number
 vec4 ng_stone(ivec2 c, int o, float many) {
+	many = o == 3 ? many : abs(many);
+	float heap = o == 3 ? 0.0 : clamp(many - 1.0, 0.0, 1.0);
+	many = min(many, 1.0);
 	int n = int(256.0 / ng_cell(o) + 0.5);
 	c = (c % ivec2(n) + ivec2(n)) % ivec2(n);
 	vec2 a = ng_h2(c + ivec2(o * 1201));
 	vec2 b = ng_h2(c + ivec2(o * 1201) + ivec2(433, 2087));
 	float u = b.x * b.x * b.x;
 	float r = o == 0 ? 0.055 + 0.145 * u : (o == 1 ? 0.024 + 0.040 * u : (o == 2 ? 0.009 + 0.014 * u : 0.15 + 0.33 * u));
-	float on = step(b.y, many * (o == 0 ? 0.55 : (o == 1 ? 0.62 : (o == 2 ? 0.80 : 0.26)))) * step(0.004, many);
+	// (most stones are the least of their size, and a hand's breadth of one stands a finger out of the soil: a heap of those was not seen for the grit)
+	r = mix(r, o == 0 ? 0.090 + 0.140 * b.x * b.x : (o == 1 ? 0.042 + 0.070 * b.x * b.x : 0.016 + 0.024 * b.x * b.x), heap);
+	float on = step(b.y, many * (o == 0 ? 0.55 : (o == 1 ? 0.62 : (o == 2 ? 0.80 : 0.26))) + heap * (o == 0 ? 0.25 : (o == 1 ? 0.30 : 0.15))) * step(0.004, many);
 	return vec4(0.5 + (a - 0.5) * 0.80, r * on, fract(a.y * 13.7 + b.x * 5.9));
 }
 

@@ -14,7 +14,8 @@ Out: godot/data/ground_layers/biome-soils/
                 blend of dark and light by it keeps its mean through the mips), a: its relief, 0 to 1, by rank: every set's spread the
                 same way about 0.5, so where two soils meet each shows on its own share of the ground (over())
   tex/<id>_n.webp   rg: the normal's lean toward +u and +v (v runs down the picture), b: roughness, a: occlusion
-  soils.json    the order of the layers, each one's tile, mean hue and roughness
+  soils.json    the order of the layers, each one's tile, mean hue and roughness; `wide`: the layers after the last, a rock wall, a meadow and a
+                stony slope that tools/hero_ground/bake_wide.py makes (they are no soils; this keeps them as they are)
   relief/<id>.png   the height the depth model reads in a picture, white high (.gdignore: only this script reads them)
 The library has no height maps. A scanned set's relief is its normals integrated (as the hero rim's, tools/hero_ground/bake_tex.py load).
 Every other set's normals were made from the picture's brightness (tools/textures/process.py step 4), where a black cobble is a pit and a
@@ -24,6 +25,7 @@ as steep as the soil stands (`near.rise`).
 """
 import json
 import os
+import re
 import sys
 from concurrent.futures import ProcessPoolExecutor
 
@@ -224,6 +226,21 @@ def check(rows):
     ok('  negative: the library pictures as they are do not', max(abs(q.mean() - TONE) for q in raw) > 0.2, '%.3f to %.3f' % (min(q.mean() for q in raw), max(q.mean() for q in raw)))
     ok('every set meets itself at its edges', max(seam) < 2.6, 'worst %.2f of the steps inside it, %s' % (max(seam), ids[int(np.argmax(seam))]))
     ok('  negative: a strip pasted from elsewhere shows', np.median(step) > 1.3 * np.median(seam), '%.2f against %.2f' % (np.median(step), np.median(seam)))
+    # the wide pictures (tools/hero_ground/bake_wide.py), the layers after the last soil
+    code = open(os.path.join(ROOT, 'godot', 'shaders', 'lib', 'biome_soils.gdshaderinc'), encoding='utf-8').read()
+    held = [float(x) for x in re.search(r'layer == 0 \? ([\d.]+) : \(layer == 1 \? ([\d.]+) : ([\d.]+)\)', code).groups()]
+    wide, tilt, torn, moved = [], [], [], []
+    for s in doc.get('wide', []):
+        a = np.asarray(Image.open(os.path.join(TEX, s['id'] + '_n.webp')).convert('RGBA'), float) / 255
+        inner = 0.5 * (np.abs(np.diff(a, axis=1)).mean() + np.abs(np.diff(a, axis=0)).mean())
+        torn.append(0.5 * (np.abs(a[:, 0] - a[:, -1]).mean() + np.abs(a[0] - a[-1]).mean()) / inner)
+        tilt.append(np.abs(a[..., :2].mean((0, 1)) - 0.5).max())
+        wide.append(a[..., 3].mean())
+        moved.append(a.shape[0] == doc['size'])
+    ok('the three wide pictures are there, a layer each', len(wide) == 3 and all(moved), '%d' % len(wide))
+    ok('each meets itself at its edges and leans no way by and large', max(torn) < 1.6 and max(tilt) < 0.01, 'worst %.2f of the steps inside it, %.3f' % (max(torn), max(tilt)))
+    ok('and is as open by and large as the shader takes it to be', max(abs(a - b) for a, b in zip(wide, held)) < 0.012, ', '.join('%.3f and %.3f' % q for q in zip(wide, held)))
+    ok('  negative: taken for one another they are not', abs(wide[0] - held[2]) > 0.05)
     # where two soils meet each is drawn on its share of the ground, near and far
     H = []
     for s in doc['soils']:
@@ -271,12 +288,16 @@ def main():
     os.makedirs(TEX, exist_ok=True)
     with ProcessPoolExecutor(int(os.environ.get('SOILS_WORKERS', '3'))) as ex:
         got = list(ex.map(pack, rows))
-    keep = {'%s_%s.webp' % (g['id'], s) for g in got for s in 'cn'}
+    at = os.path.join(OUT, 'soils.json')
+    wide = json.load(open(at, encoding='utf-8')).get('wide', []) if os.path.exists(at) else []      # (tools/hero_ground/bake_wide.py's)
+    keep = {'%s_%s.webp' % (g['id'], s) for g in got + wide for s in 'cn'}
     for f in sorted(os.listdir(TEX)):
         if f.endswith('.webp') and f not in keep:
             os.remove(os.path.join(TEX, f))
     doc = {'format': 'krator-biome-soils', 'size': SIZE, 'tone': TONE, 'tool': 'godot/tools/pack_biome_soils.py',
            'source': 'core/materials/library (its licences: each set\'s meta.json)', 'soils': [{k: v for k, v in g.items() if k != 'bytes'} for g in got]}
+    if wide:
+        doc['wide'] = wide
     with open(os.path.join(OUT, 'soils.json'), 'w', encoding='utf-8', newline='\n') as f:
         json.dump(doc, f, indent=1, ensure_ascii=False)
         f.write('\n')

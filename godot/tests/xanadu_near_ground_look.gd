@@ -1,13 +1,14 @@
 extends SceneTree
-## THE GROUND AT A WALKER'S FEET, ALONE (krator/near_ground.gd): the drawn world's own land with the biomes' soils, the near ground and the
-## field stones past it (krator/rocks; --no-field-stones), a sun and a sky, and nothing else: no towns, stations, plants, other rocks or
-## carved rivers. For tuning a soil's relief and stones (`near` in
+## THE GROUND AT A WALKER'S FEET, ALONE (krator/near_ground.gd): the drawn world's own land with the biomes' soils, its middle shapes and its worn
+## trails (with -- --soils), the near ground, the field stones and the crags past it (krator/rocks; --no-field-stones, --no-crags), a sun and a sky, and
+## nothing else: no towns, stations, plants, other rocks or carved rivers. For tuning a soil's relief and stones (`near` in
 ## data/xanadu-sphere/terrain_rules.json) in a minute a round; the world itself is shot by tests/xanadu_terrain_look.gd. Never headless:
 ##   python tools/harness.py lock --priority --lane rtx -- <godot> --path godot --resolution 1280x720 --script res://tests/xanadu_near_ground_look.gd -- --out=<dir>
 ## --only=a,b            these spots (VIEWS)
 ## --at=<name>:<x>,<z>,<eye over the ground>,<to x>,<to z>[,<fov>]
 ## --states=on,off       with the near ground, without it (both)
 ## --sun=<height>,<turn> degrees (24,-60)
+## --sky=<hour>          the game's own sky, light and grade at that hour instead (krator/sky.gd, xanadu/xa_look.gd; --look=, --old-light)
 ## --near=<soil>:<rise>,<shape>,<m>,<wide>,<stones>   another relief for a soil, tried without writing it down
 ## --maps                the maps too: relief, lumps, stones, grass, and the sun's and the sky's shares, <name>_lie4.png and so on
 ## --time=<n>            no pictures: what a frame costs the card and the script, n frames a state
@@ -17,6 +18,10 @@ const BiomeSoils := preload("res://krator/biome_soils.gd")
 const NearGround := preload("res://krator/near_ground.gd")
 const BiomeLie := preload("res://krator/biome_lie.gd")
 const Rocks := preload("res://krator/rocks/krock_stream.gd")
+const LandShape := preload("res://krator/land_shape.gd")
+const LandWays := preload("res://krator/land_ways.gd")
+const SkyScript := preload("res://krator/sky.gd")
+const XaLook := preload("res://xanadu/xa_look.gd")
 ## name, the eye's place (the drawn world's own metres), its height over the ground, the place looked at, the view's angle
 const VIEWS := [
 	["high_rift", -155334.0, -59682.0, 1.7, -155450.0, -59500.0, 60.0],
@@ -60,6 +65,10 @@ func _run() -> void:
 		print("FAIL  the drawn world is not here (godot/data/xanadu-drawn)")
 		quit(1)
 		return
+	if LandWays.wanted():
+		region.set("land_ways", LandWays.make(region))
+	if LandShape.wanted():
+		region.call("set_land_shape", LandShape.make(region, "res://data/xanadu-sphere/stands.json"))
 	region.call("build", land, water)
 	var g: ShaderMaterial = region.get("mat_ground")
 	(load("res://xanadu_open.gd") as GDScript).call("ground_look", g, region.get("meta"))
@@ -67,31 +76,8 @@ func _run() -> void:
 	g.set_shader_parameter("slope_soft", 3.0)
 	g.set_shader_parameter("slope_soft_far", 2.0)
 	g.set_shader_parameter("slope_shift", 0.15)
-	var sa := _arg("sun", "24,-60").split_floats(",")
-	var sun := DirectionalLight3D.new()
-	sun.rotation_degrees = Vector3(-sa[0], sa[1], 0.0)
-	sun.light_color = Color(1.0, 0.90, 0.77)
-	sun.light_energy = 1.25
-	sun.shadow_enabled = true
-	sun.directional_shadow_max_distance = 320.0
-	root.add_child(sun)
+	var sun := _sky(float(_arg("sky"))) if _arg("sky") != "" else _plain_sun()
 	g.set_shader_parameter("sun_w", sun.global_basis.z)
-	var env := Environment.new()
-	env.background_mode = Environment.BG_SKY
-	var sm := ProceduralSkyMaterial.new()
-	sm.sky_top_color = Color(0.20, 0.33, 0.56)
-	sm.sky_horizon_color = Color(0.62, 0.68, 0.74)
-	sm.ground_horizon_color = Color(0.55, 0.55, 0.52)
-	sm.ground_bottom_color = Color(0.30, 0.27, 0.24)
-	env.sky = Sky.new()
-	env.sky.sky_material = sm
-	env.ambient_light_source = Environment.AMBIENT_SOURCE_SKY
-	env.ambient_light_energy = 0.75
-	env.tonemap_mode = Environment.TONE_MAPPER_AGX
-	env.tonemap_exposure = 1.05
-	var we := WorldEnvironment.new()
-	we.environment = env
-	root.add_child(we)
 	var cam := Camera3D.new()
 	root.add_child(cam)
 	cam.far = 30000.0
@@ -123,6 +109,47 @@ func _run() -> void:
 			continue
 		await _view(v, region, near, cam, sun)
 	quit(0)
+
+
+## the game's sky, its look and its light by day, at one hour
+var _xlook: RefCounted = null
+func _sky(hour: float) -> DirectionalLight3D:
+	var sky: Node = SkyScript.new()
+	sky.set("site_px", Vector2(1306.0, 1634.0) + Vector2(-223008.0, -54432.0) / 2000.0)      # (xanadu_open _site_px)
+	sky.set("day", 22.0)
+	sky.set("hour", hour)
+	root.add_child(sky)
+	_xlook = XaLook.new()
+	_xlook.call("setup", sky, KratorLook.from_args(OS.get_cmdline_user_args()), root)
+	return sky.get("sun")
+
+
+func _plain_sun() -> DirectionalLight3D:
+	var sa := _arg("sun", "24,-60").split_floats(",")
+	var sun := DirectionalLight3D.new()
+	sun.rotation_degrees = Vector3(-sa[0], sa[1], 0.0)
+	sun.light_color = Color(1.0, 0.90, 0.77)
+	sun.light_energy = 1.25
+	sun.shadow_enabled = true
+	sun.directional_shadow_max_distance = 320.0
+	root.add_child(sun)
+	var env := Environment.new()
+	env.background_mode = Environment.BG_SKY
+	var sm := ProceduralSkyMaterial.new()
+	sm.sky_top_color = Color(0.20, 0.33, 0.56)
+	sm.sky_horizon_color = Color(0.62, 0.68, 0.74)
+	sm.ground_horizon_color = Color(0.55, 0.55, 0.52)
+	sm.ground_bottom_color = Color(0.30, 0.27, 0.24)
+	env.sky = Sky.new()
+	env.sky.sky_material = sm
+	env.ambient_light_source = Environment.AMBIENT_SOURCE_SKY
+	env.ambient_light_energy = 0.75
+	env.tonemap_mode = Environment.TONE_MAPPER_AGX
+	env.tonemap_exposure = 1.05
+	var we := WorldEnvironment.new()
+	we.environment = env
+	root.add_child(we)
+	return sun
 
 
 ## --near=: a soil's row as this run is to have it

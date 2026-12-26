@@ -23,7 +23,9 @@ const SbGrass := preload("res://se_basins/sb_grass.gd")
 const SbSampler := preload("res://se_basins/sb_sampler.gd")
 const BiomeSoils := preload("res://krator/biome_soils.gd")
 const BiomeLie := preload("res://krator/biome_lie.gd")
+const LandShape := preload("res://krator/land_shape.gd")
 const NearGround := preload("res://krator/near_ground.gd")
+const LandGreen := preload("res://krator/land_green.gd")
 const RockCat := preload("res://krator/rocks/krock_catalog.gd")
 const CONTROL := "res://data/se-basins/terrain_control"      # which biome's ground is where (openworld/xanadu-sphere/tools/bake_terrain_control.py --land=se-basins)
 const SiteGate := preload("res://xanadu/xa_site_gate.gd")
@@ -44,6 +46,7 @@ var air: Node = null                    # the haze and the veil by the hour, the
 var grass: Node3D = null                # the 3D sward round the eye (se_basins/sb_grass.gd)
 var sampler: RefCounted = null          # where it grows (se_basins/sb_sampler.gd)
 var near_ground: Node3D = null          # the ground at the walker's feet (krator/near_ground.gd), with --soils
+var land_green: RefCounted = null       # the leaves' green after the grass's round the eye (krator/land_green.gd), with --soils; --no-land-green
 var look: Dictionary = {}
 var _cli_start := "pitfloor"
 var _cli_only: Array = []
@@ -134,6 +137,10 @@ func _setup_world() -> void:
 	if not metrics["ground_loaded"]:
 		push_error("se_basins_open: no ground (python openworld/se-basins/tools/bake_se_drawn.py)")
 		return
+	# the land's middle shapes (krator/land_shape.gd), as Greater Xanadu has them. --no-land-shape
+	if LandShape.wanted():
+		region.call("set_land_shape", LandShape.make(region, "res://data/se-basins/stands.json", CONTROL))
+		metrics["land_shape"] = region.get("land_shape") != null
 	region.call("build", terrain_root, water_root)
 	if not OS.get_cmdline_user_args().has("--no-horizon"):
 		var hz: Node = preload("res://krator/khorizon_march.gd").new()
@@ -410,6 +417,7 @@ func _setup_flora() -> void:
 	flora = SbFlora.new()
 	flora.name = "SeFlora"
 	flora.set("lie", biome_lie())
+	land_green = LandGreen.make(biome_lie())
 	var args := OS.get_cmdline_user_args()
 	flora.set("own_stones", biome_lie() != null and RockCat.own() and not args.has("--no-rocks") and not args.has("--no-field-stones"))
 	anchor.add_child(flora)
@@ -634,6 +642,8 @@ func _process(dt: float) -> void:
 	if _gate_tick % 8 == 0 and sites != null:
 		gate_stats["SeStations"] = SiteGate.update(sites, anchor.to_local(cam.global_position))
 	var eye_s: Vector3 = region.call("local_to_scene", cam.global_position)
+	if land_green != null:
+		land_green.call("step", eye_s.x, eye_s.z, dt)
 	if air != null:
 		air.call("frame", dt, eye_s, cam.global_position, _under(eye_s))
 	var foot := walker.global_position if walk_mode and walker != null else Vector3(INF, 0.0, 0.0)

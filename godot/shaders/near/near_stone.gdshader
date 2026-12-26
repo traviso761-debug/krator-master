@@ -29,7 +29,8 @@ varying flat float v_sun;
 void vertex() {
 	int o = int(octave + 0.5);
 	ivec2 c = ivec2(floor((MODEL_MATRIX[3].xz + ng_shift) / ng_cell(o)));
-	vec4 q = ng_stone(c, o, textureLod(ng_wide, (vec2(c) + 0.5) * ng_cell(o) / NG_WIDE, 0.0).b);
+	float many = textureLod(ng_wide, (vec2(c) + 0.5) * ng_cell(o) / NG_WIDE, 0.0).b;
+	vec4 q = ng_stone(c, o, many);
 	vec2 s = (vec2(c) + q.xy) * ng_cell(o);
 	vec3 n;
 	float leave;
@@ -59,9 +60,10 @@ void vertex() {
 		vec3 x = normalize(cross(up, vec3(-sin(a), 0.0, cos(a))));
 		mat3 m = mat3(x, up, cross(x, up));
 		vec3 v = m * (VERTEX * wide * size);
-		v_low = (v.y + mix(-0.10, 0.22, f3) * size) / size;
+		float proud = mix(-0.10, 0.22, f3) + 0.20 * clamp(abs(many) - 1.0, 0.0, 1.0);      // (in a heap they lie on each other)
+		v_low = (v.y + proud * size) / size;
 		vec3 lie = vec3(at.x, y + ng_relief(s, at, d), at.y);
-		v_w = lie + v + up * mix(-0.10, 0.22, f3) * size;
+		v_w = lie + v + up * proud * size;
 		v_n = normalize(m * (NORMAL / wide));
 		v_sun = textureLod(ng_wide_shade, s / NG_WIDE, 0.0).b;
 		// the biome whose ground this is, and one of its rock's beds, by their shares

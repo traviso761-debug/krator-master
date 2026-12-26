@@ -83,6 +83,7 @@ func _run() -> void:
 			await _walk(region, near, cam)
 			_off(region, near, cam)
 	await _snow(region, near, cam)
+	await _tracks(region, near, cam)
 	_plants(region, lie)
 	print("%d passed, %d failed" % [passes, fails])
 	quit(1 if fails > 0 else 0)
@@ -201,6 +202,54 @@ func _snow(region: RefCounted, near: NearGround, cam: Camera3D) -> void:
 	ok("  negative: in the Bowl, where none lies, nothing stands", got["the Bowl"][0] == 0.0 and got["the Bowl"][1] == 1.0, str(got["the Bowl"]))
 
 
+# ---- the tracks beasts have worn (lib/near_ground ng_track): narrow, hollow, bare of grass, a few of them on a green slope and none where nothing grazes
+func _tracks(region: RefCounted, near: NearGround, cam: Camera3D) -> void:
+	var got := {}
+	for id: String in ["Xanadu", "the drifts"]:
+		await _stand(region, near, cam, DRIFTS if id == "the drifts" else SPOTS[id])
+		var a := _map(near)
+		_tracked(near, 0.0)
+		await _settle(near, cam)
+		var b := _map(near)
+		_tracked(near, 1.0)
+		var org: Vector2 = region.get("origin")
+		var c := Vector2(cam.global_position.x + org.x, cam.global_position.z + org.y)
+		var worn := 0
+		var deep := 0.0
+		var with := 0.0
+		var without := 0.0
+		var wide := 0
+		var run := 0
+		for j in range(-320, 320):
+			run = 0
+			for i in range(-320, 320):
+				var at := Vector2i(_px(c.x + i * 0.125), _px(c.y + j * 0.125))
+				var p := a.get_pixelv(at)
+				var q := b.get_pixelv(at)
+				if p.r - q.r < -0.012:
+					worn += 1
+					deep += q.r - p.r
+					with += floorf(p.a) / 15.0
+					without += floorf(q.a) / 15.0
+					run += 1
+				else:
+					wide = maxi(wide, run) if run < 40 else wide
+					run = 0
+		got[id] = [worn / 409600.0, deep / maxi(worn, 1), with / maxi(worn, 1), without / maxi(worn, 1), wide * 0.125]
+	var g: Array = got["Xanadu"]
+	ok("beasts have worn tracks along Xanadu's hillside", g[0] > 0.004 and g[0] < 0.08 and g[1] > 0.015 and g[1] < 0.16, "%.1f%% of the ground within 40 m, %.3f m deep" % [100.0 * g[0], g[1]])
+	ok("  and the grass is off them", g[3] > 0.2 and g[2] < 0.45 * g[3], "%.2f of it, %.2f without the track" % [g[2], g[3]])
+	ok("  negative: none 6,700 m up among the drifts", got["the drifts"][0] < 0.0005, "%.2f%%" % (100.0 * got["the drifts"][0]))
+
+
+func _tracked(near: NearGround, share: float) -> void:
+	for q: Variant in near.get("_sheets") as Array:
+		(((q.lie as SubViewport).get_child(0) as CanvasItem).material as ShaderMaterial).set_shader_parameter("ng_tracks", share)
+		(q.held as Array).fill(NearGround.NOWHERE)
+		q.idle = false
+		q.whole = false
+
+
 # another climate for the maps' pass; gives the one it had
 func _climate(near: NearGround, tex: Variant) -> Variant:
 	var was: Variant = null
@@ -312,7 +361,7 @@ func _yard(near: NearGround, yard: Rect2) -> void:
 		for i in 40:
 			var p := yard.position + Vector2(i + 0.5, j + 0.5) * yard.size / 40.0
 			var c := img.get_pixel(_px(p.x), _px(p.y))
-			inside = maxf(inside, maxf(absf(c.r), maxf(c.b, floorf(c.a))))
+			inside = maxf(inside, maxf(absf(c.r), maxf(absf(c.b), floorf(c.a))))
 			c = img.get_pixel(_px(p.x), _px(p.y - 34.0))
 			beside = maxf(beside, absf(c.r))
 	ok("nothing of it lies in a yard it is kept out of: no lump, no stone, no grass", inside < 0.002, "%.4f" % inside)

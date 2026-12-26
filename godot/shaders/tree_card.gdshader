@@ -12,6 +12,7 @@ render_mode cull_disabled, skip_vertex_transform;
 
 #include "res://shaders/lib/klight.gdshaderinc"
 #include "res://shaders/lib/frost.gdshaderinc"
+#include "res://shaders/lib/land_green.gdshaderinc"
 #include "res://shaders/lib/crown_light.gdshaderinc"
 #include "res://shaders/kcolour.gdshaderinc"
 
@@ -170,6 +171,7 @@ void fragment() {
 		k_sun_shade = klight_sun(wp);
 
 		vec3 lin = (r0 * r0 * w.x + r1 * r1 * w.y + r2 * r2 * w.z) * mix(vec3(1.0), v_rand, v_leaf);
+		lin = mix(lin, land_greened(lin), v_leaf);
 		float luma = dot(lin, vec3(0.2126, 0.7152, 0.0722));
 		float bark_ao = clamp(mix(0.56, 1.0, smoothstep(0.03, 0.34, luma)), 0.45, 1.0);
 		v_snow = frost_k(n_w, wp);

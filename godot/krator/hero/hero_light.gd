@@ -120,7 +120,7 @@ static func refresh(L: Dictionary, dt := 0.0) -> void:
 	var d: Vector3 = s.state["sunDir"]
 	var alt := rad_to_deg(asin(clampf(d.y, -1.0, 1.0)))
 	var was := _lin(sun.light_color)
-	var sc := was.lerp(_sunlight(alt), float(o.get("warm", 0.95)))
+	var sc := was.lerp(SKY.sunlight(alt), float(o.get("warm", 0.95)))
 	sc *= was.dot(LUM) / maxf(sc.dot(LUM), 1e-3)         # as bright as the shared sky has it, times `sun`
 	var top := maxf(sc.x, maxf(sc.y, sc.z))
 	# the strength is set for a sun some 13 degrees up; from there it eases off, or lit grass bleaches at midday
@@ -168,14 +168,6 @@ static func _shadow_maps(sun: DirectionalLight3D, o: Dictionary) -> void:
 static func _lin(c: Color) -> Vector3:
 	var q := c.srgb_to_linear()
 	return Vector3(q.r, q.g, q.b)
-
-
-# what is left of white sunlight after the air it has crossed, the strongest channel 1: molecules, ozone and the little haze
-# of high dry land at 680, 550 and 440 nm, along Kasten and Young's path length for a sun `alt` degrees up
-static func _sunlight(alt: float) -> Vector3:
-	var a := maxf(alt, 0.0)
-	var m := 1.0 / (sin(deg_to_rad(a)) + 0.50572 * pow(a + 6.07995, -1.6364))
-	return Vector3(1.0, exp(-0.075 * m), exp(-0.165 * m))
 
 
 # the two baked bearings either side of the sun's

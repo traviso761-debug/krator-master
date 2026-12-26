@@ -21,10 +21,11 @@ seams, the outlines of its patches, gullies, far woods and far meadows, and the 
 | T3 | On by default | after T1 and T2 |
 | T4 | Detailed land under all fifteen places | done 2026-12-24. **Each machine bakes its own** (section 5) |
 | T4b | The model's grid out of all the land | done 2026-12-24. **Each machine runs it once** (section 5) |
-| T5 | Shape near the eye: the ground, then the cliffs (their light and colour are done) | the ground: done 2026-12-24, with `--soils` (section 5). The cliffs: after T3; the biggest gain left |
-| T6 | Wear: trails, banks, runoff | after T3 |
+| T5 | Shape near the eye: the ground, then the cliffs | the ground: done 2026-12-24; the cliffs: 2026-12-25, both with `--soils` (section 5) |
+| T6 | Wear: trails, banks, runoff | the trails and the beasts' tracks: done 2026-12-25, with `--soils`. Runoff and soot at the stations are left |
 | T7 | The station scenes (the testbed) read the same table | last |
 | T8 | The south-east tectonic basin, the same way | done 2026-12-25, its soils with `--soils`. **Each machine runs its land step once** (section 5) |
+| T9 | What the walker sees past the feet: the land's middle shapes, standing rock, flowers, the light | done 2026-12-25, with `--soils` (section 5) |
 
 ## 1. What was wrong
 
@@ -47,6 +48,10 @@ seams, the outlines of its patches, gullies, far woods and far meadows, and the 
 | `godot/tools/pack_biome_soils.py` | packs 38 soils and rocks out of `core/materials/library` (512 px, 11.3 MB in Git LFS) |
 | `godot/krator/biome_soils.gd` | loads it all into the ground's material |
 | `godot/shaders/lib/biome_soils.gdshaderinc` | draws it |
+| `godot/krator/land_shape.gd` | the land's shapes between the bake's 16 m posts and the ground underfoot (T9) |
+| `godot/data/<land>/stands.json`, `solids.json`, `town_solids.json` | what stands, where a shape may not come: the stations' squares, and in them the pieces too stiff to lie on a hump (`godot/tools/stand_pieces.gd` and `town_solids.gd` write down what is there, `openworld/xanadu-sphere/tools/stand_solids.py` picks them out). **Run them again when a station is changed** |
+| `godot/krator/land_ways.gd` | the trails as worn ground (T6) |
+| `godot/tools/hero_ground/bake_wide.py` | the three wide pictures: a rock wall, a meadow, a stony slope (T5b) |
 
 Each biome shares its ground among a floor, patches, hollows, slopes, scree, rock, high ground and grass, by slope, height, hollows and
 rain. Near the eye a pixel draws the two soils that matter most there, and its rock from one side; where they overlap the higher relief
@@ -346,13 +351,34 @@ cobbles. `pack_biome_soils.py --relief` makes them again (it needs the model, ab
 **What it costs is not known yet**: it needs the laptop (T1's command, with `--states=on`, times it with everything on). By the compiler's estimate the shader of the
 ground underfoot takes 31,400 cycles in 95 registers against today's 28,600 in 95; the stones and the grass come on top.
 
-**T5b. Cliffs.** Beds, cracks and ledges are drawn now, but only as light and colour: against the sky, or from 30 m, a face is still smooth.
-The western session found the same thing on its own and calls it the biggest gain left: detail that follows the fall line and the
-strata. The rim's answer (`hero/PLAN.md` step 5.3) is real ledges near the eye. On the sphere that means pushing the drawn faces out by
-the same ledges within about 200 m, so light and shape agree.
+**T5b. Cliffs, and the hillsides past the last blade: done 2026-12-25, on with `--soils`** (`--no-wide-ground` leaves both as they were). Between the grain of a
+soil's picture (2 m a tile) and the land's posts (16 m) there was nothing: a cliff was a curtain with beds painted on it, and a hillside
+from sixty metres off was airbrushed. Three pictures fill that gap (`godot/tools/hero_ground/bake_wide.py`, 40 s, from the hero slice's own scans):
 
-**T6. Wear.** One more map, baked like the first: trails, wheel ruts, banks and gravel bars, soot and runoff at the stations. It should hold
-which way the ground drains, too: on a steep cone the soils lie in blots today, where scree and wash run down it in streaks.
+- **A wall:** the scanned cliff and faces, some ninety side by side and one behind the other, on a square that repeats. It is laid on whatever is
+  rock and steep, from the side, at three of four sizes at once (a tile of 43, 168, 654 or 2,550 m, by the metres in a pixel), so a face has its
+  blocks at one's feet and its buttresses from over a valley. Ledges, joints and clefts lean the light and hold their own shade; the biome's beds colour them, and
+  its snow lies on them.
+- **A meadow and a stony slope,** seen from above, where the drawn grass and the near ground leave off (24 to 80 m): hummocks and tussocks, straw where they
+  catch the light; or scanned stones by the thousand, as many as the soil is stony. None on a dune, a pan or a salt.
+
+A pixel is rock or it is meadow or it is rubble, so one read serves for all three. By the compiler's estimate it costs the shader 0.7% (32,162 cycles in 95 registers,
+31,948 before); read one by one, in two registers more, it was a quarter. **Dropped:** pieces of scanned
+cliff set on the walls themselves, in courses and as buttresses, to 2.2 km. From afar they were popcorn, from near they hung by their open undersides.
+**Left:** against the sky a wall is still as smooth as its posts, 4 m apart at the nearest.
+
+**T6. Wear: the trails done 2026-12-25, on with `--soils`** (`--old-trails`: the plain brown strips; `--no-tracks`: no beasts' tracks). They run where the drawn
+land's index has them (`trails`: Erehwon to Theodiga to Qiblai, and Abora's).
+
+- **A trail is ground** (`godot/krator/land_ways.gd` finds the nearest one; every shader and planner asks the same function): a tread worn a few centimetres deep and
+  as wide as it is trodden, a wash down the middle where it is steep, low banks, and shoulders of land on either hand. Each biome names the soil that is laid
+  bare (`"path"` in the rules).
+- **What is kicked aside lies along the edges:** rubble in drifts, heaped here and gone there, by the hero slice's own path. Heaps are a rubble's sizes, 8 to 45 cm; a trail's stones were 6 cm across
+  and lost in the grit.
+- **The grass closes in from both sides**, and trees, bushes, flowers, field stones and crags stand off the tread.
+- **Beasts' tracks**, narrow and winding, cross the grass on slopes.
+
+**Left:** runoff and soot at the stations, and which way the ground drains on a steep cone, where the soils lie in blots and scree and wash run down in streaks.
 
 **T7. The stations.** The testbed's scenes keep their own ground shader today. Reading the same rows would make a station and the open
 world around it match.
@@ -376,6 +402,23 @@ this plan gave the first land. `openworld/se-basins/PLAN.md` item 17 says what i
 - **A border's pattern goes by its two names.** The rockfall tongues' seed was the border's place in the table, so the basin's new rows shuffled three
   borders in the west, and the two lands' maps would have drawn one border two ways. It is the names' own now: no row moves another.
 
+**T9. Past the feet: done 2026-12-25, on with `--soils`.** The owner: "how does micro terrain look now? wanting to get every place up to the quality of the hero
+slice". Sixteen places shot on foot beside the slice said: the ground at one's feet is mostly good, and the view round it isn't there yet.
+
+- **The land's middle shapes** (`godot/krator/land_shape.gd`; `--no-land-shape`). The bake holds a height every 16 m, and the ground underfoot adds what is less than
+  a stride across; swells, knolls, spurs, gullies and dry washes lie between, and were missing. They are worked out when asked for and added to the bake's own height before
+  anything reads it, so the drawn chunks (to 4 km), the feet, the collision and all that grows have one ground. How much of each a biome has is its `"land"` row. What stands
+  keeps its ground to the millimetre: no high shape within 40 m of a town, station, trail, cut or river, and only low humps, a metre at most, across a
+  station's square (`--no-station-humps`). By and large 1.8 m, 11 m at most. It costs a worker 40 to 70 thousandths of a second a tile, the card nothing.
+- **Standing rock** (`godot/krator/rocks/krock_crag.gd`; `--no-crags`): the slice's scans, in the biome's own rock, let into the steep sides of knolls and here and there
+  beside a trail, with what broke off them at the foot. `"crags"` in the biome's `"land"` says how many.
+- **Flowers** (`godot/krator/wildflowers/flower_plants.gd`; `--old-flowers`): plants with leaves, stems and four shapes of head in place of crossed cards, in drifts that thin
+  out at the edge in place of ruled beds. The palettes and the patches that read from afar are the owner's and stay.
+- **Leaves** (`godot/shaders/lib/land_green.gdshaderinc`; `--no-land-green`): the green ones are drawn toward their biome's own grass (`"green"` in its `"woods"`), and none
+  gives back more than twice the light that grass does. Purple, orange and white crowns are left as they are.
+- **The light** (`godot/xanadu/xa_look.gd` `DAY`; `--old-light`): by day a stronger, warmer sun, haze that takes the sky's colour, and the slice's own grade (`hero_grade.gd`) with
+  this world's numbers. Dawn, night and the eclipse are as they were.
+
 ## 6. The checks
 
 - `bake_high_rift_expansion.py --check` (26 checks, each with its negative): no seam steps over 0.2 m, no open side stands off the coarse
@@ -390,13 +433,23 @@ this plan gave the first land. `openworld/se-basins/PLAN.md` item 17 says what i
 - `bake_terrain_control.py --check` (20 checks, with their negatives): the map is the rules' own, every built station keeps its own ground,
   no border steps more than 0.30 in 60 m, scree falls from the upper side, what climbs by the hollows is in them, and snow lies where the
   model stays frozen (99.0% of the map).
-- `godot/tests/xanadu_terrain_rules_test.gd` (headless, 46 checks): the rules name real soils, the table holds what the rules say, the
+- `godot/tests/xanadu_terrain_rules_test.gd` (headless, 50 checks): the rules name real soils, the table holds what the rules say, the
   map and the shader agree, a patch covers the share it is given, no noise that is cut at a level lies squared to the map, and the snow line passes from
   biome to biome without a step.
-- `godot/tools/pack_biome_soils.py --check` (8 checks): where two soils meet each is drawn on its share, at any distance.
-- `godot/tests/xanadu_near_ground_test.gd` (29 checks on the real land, with their negatives; never headless, it reads the maps back off the card): it
+- `godot/tools/pack_biome_soils.py --check` (12 checks): where two soils meet each is drawn on its share, at any distance; the three wide pictures
+  meet themselves at their edges, and the shader's means are theirs.
+- `godot/tests/xanadu_near_ground_test.gd` (32 checks on the real land, with their negatives; never headless, it reads the maps back off the card): it
   stands on the land the chunks draw to 3 mm, the grass that stands is the grass that is painted, nothing of it lies in a yard, the ground one
   walks over stays as it lay, a snow drift has a thickness and no stones on it, and the plants ask the same ground.
+- `godot/tests/xanadu_land_shape_test.gd -- --xanadu` (headless, 20 checks, with their negatives): nothing that stands moves by a millimetre, the
+  trails, shores and rivers keep their level, a border does not step, and the chunks, the collision and `height_at` agree.
+- `godot/tests/xanadu_ways_test.gd -- --soils` (headless, 16 checks): the trails as the near ground and the plants read them.
+- `godot/tests/xanadu_crags_test.gd -- --soils` (headless, 23 checks): the crags stand in the ground, off the trails, out of the yards and the water,
+  in their biome's rock.
+- `godot/tests/xanadu_light_test.gd -- --soils` (headless, 8 checks; also with `--look=low`, and 2 with `--old-light`): the day's light, and that the
+  night, the giant's eclipse and every other scene keep theirs.
+- `godot/tests/xanadu_land_green_test.gd` (headless, 18 checks; 14 with `--no-land-green`): a leaf's green goes toward its land's, and no other colour.
+- `godot/tests/lplant/flower_plants_test.gd` (headless, 11 checks): the flowers as plants.
 - `godot/tests/xanadu_field_stones_test.gd` (headless, 14 checks on the real land, with their negatives): the field stones lie where the soil is
   stony, seated, in their biome's colours, and none on a steep slope, in water or in a yard.
 - **The river tests do not all pass on the land of the cloud checkout this was written in** (baked there, 2026-12-24), and the natural land leaves

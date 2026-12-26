@@ -14,7 +14,8 @@ extends Node3D
 ##                 kind grows (near_grass). To 46 m, where the meadow's sward takes over (krator/biome_testbed_grass.gd near_elsewhere)
 ##
 ## Only with the biomes' soils (--soils); --no-near-ground leaves it out, --no-near-grass its grass alone. Never headless: it has nothing to draw with there.
-## Towns, stations and trails keep their level ground: `keep_rects`, `keep_discs` (the rock stream's own) and the region's trail_near.
+## Towns and stations keep their level ground: `keep_rects`, `keep_discs` (the rock stream's own). The trails are worn into it (the region's
+## land_ways, krator/land_ways.gd: a hollow tread between low banks); without those (--old-trails) their ground is level too (its trail_near).
 ## tests/xanadu_near_ground_test.gd; the plan: openworld/xanadu-sphere/PLAN-TERRAIN-ROLLOUT.md, T5.
 
 const HeroGround := preload("res://krator/hero/ground/hero_ground.gd")
@@ -37,6 +38,9 @@ const RINGS := 6                  # to 64 m
 const HALF := 64.0
 const SINK := 0.5                 # metres the chunks step down under the rings
 const HIGH := 70.0                # metres over the land from which none of it is drawn
+const WAYS := 96                  # pieces of the trails a shader is given at most (NG_WAYS)
+const WAYS_R := 78.0              # metres round the eye the rings are given them for: past the last ring's corner, and WAYS_STEP
+const WAYS_STEP := 12.0
 const KINDS := {"lumps": 0, "ripples": 1, "plates": 2, "tussocks": 3, "clinker": 4}
 const NOWHERE := Vector2i(1 << 28, 1 << 28)
 const SUN_STEP := 0.99996         # a tile's shade is drawn again when the sun has moved half a degree
@@ -121,6 +125,7 @@ var _land_owed := true
 var _origin := Vector2(INF, INF)
 var _sink := Vector4.ZERO
 var _drawn_now := false
+var _ways_eye := Vector2(INF, INF)      # where the eye was (the scene's frame) when the rings were given the trails' pieces
 
 
 ## the rings, the maps and the stones for `ground` (a krator/xa_region_ground.gd whose material has the biomes' soils on). Before its first
@@ -169,12 +174,26 @@ func remake() -> void:
 func _bind(m: ShaderMaterial, maps: bool) -> void:
 	m.set_shader_parameter("ng_land0", _tex0)
 	m.set_shader_parameter("ng_land1", _tex1)
+	m.set_shader_parameter("ng_tracks", 0.0 if OS.get_cmdline_user_args().has("--no-tracks") else 1.0)
 	if maps:
 		m.set_shader_parameter("ng_fine", _sheets[0].lie.get_texture())
 		m.set_shader_parameter("ng_wide", _sheets[1].lie.get_texture())
 	if m == mat or m in _mats:
 		m.set_shader_parameter("ng_fine_shade", _sheets[0].shade.get_texture())
 		m.set_shader_parameter("ng_wide_shade", _sheets[1].shade.get_texture())
+
+
+## another layer's material that stands its plants on this ground (krator/wildflowers): the maps now, and every frame what the grass is told
+func lend(m: ShaderMaterial) -> void:
+	if m in _mats:
+		return
+	_mats.append(m)
+	_bind(m, true)
+	var org: Vector2 = _origin
+	m.set_shader_parameter("ng_shift", Vector2(fposmod(org.x, 256.0), fposmod(org.y, 256.0)))
+	m.set_shader_parameter("noise_off", org)
+	for k: String in ["bs_map_id", "bs_rules", "bs_box", "bs_pairs"]:
+		m.set_shader_parameter(k, (region.get("mat_ground") as ShaderMaterial).get_shader_parameter(k))
 
 
 static func _image(a: PackedFloat32Array) -> Image:
@@ -366,11 +385,24 @@ func _shade(q: Sheet, eye: Vector2, sun_: Vector3, most: int) -> void:
 func _run(v: SubViewport, q: Sheet, which: PackedInt32Array) -> void:
 	var b := v.get_child(0) as Brush
 	(b.material as ShaderMaterial).set_shader_parameter("ng_window", Vector3i(q.at.x, q.at.y, q.m))
+	if v == q.lie:
+		var a := Vector2(q.at) * q.m      # (in metres from the window's first tile)
+		_ways_to(b.material as ShaderMaterial, Rect2(a, Vector2(q.m, q.m) * SIDE).grow(9.0), a)
 	b.paint(which)
 	if v.render_target_clear_mode == SubViewport.CLEAR_MODE_ONCE and v.has_meta("begun"):
 		v.render_target_clear_mode = SubViewport.CLEAR_MODE_NEVER
 	v.set_meta("begun", true)
 	v.render_target_update_mode = SubViewport.UPDATE_ONCE
+
+
+# the trails' pieces within a box of the scene, on a material that reads lib/near_ground's ng_way: in metres from o
+func _ways_to(m: ShaderMaterial, r: Rect2, o: Vector2) -> void:
+	var ways: Variant = region.get("land_ways")
+	var p: PackedVector4Array = (ways as RefCounted).call("pieces", r, o, WAYS) if ways != null else PackedVector4Array()
+	m.set_shader_parameter("ng_ways", p.size())
+	if not p.is_empty():
+		p.resize(WAYS)
+		m.set_shader_parameter("ng_way", p)
 
 
 # after a frame: what was asked for is there
@@ -469,6 +501,7 @@ func _copy(b: Vector2i, arr: Array) -> void:
 	var C: PackedColorArray = arr[Mesh.ARRAY_COLOR]
 	var U: PackedVector2Array = arr[Mesh.ARRAY_TEX_UV]
 	var T: Variant = arr[Mesh.ARRAY_CUSTOM2]
+	var M: Variant = arr[Mesh.ARRAY_CUSTOM3]      # (z, w: the slope's own gullies, krator/land_shape.gd)
 	var w := 65      # vertices a side of a chunk
 	var i0 := (b.x & 7) * 8
 	var j0 := (b.y & 7) * 8
@@ -487,7 +520,11 @@ func _copy(b: Vector2i, arr: Array) -> void:
 			_land1[at] = C[k].r
 			_land1[at + 1] = U[k].x
 			_land1[at + 2] = U[k].y
-			_land1[at + 3] = (T as PackedFloat32Array)[k * 4] if T is PackedFloat32Array else 0.0
+			var ledge := clampf((T as PackedFloat32Array)[k * 4], 0.0, 1.0) if T is PackedFloat32Array else 0.0
+			if M is PackedFloat32Array:
+				# in one number with the terrace: lib/near_ground ng_air takes them apart
+				ledge = minf(ledge, 0.998) + 2.0 * roundf(clampf((M as PackedFloat32Array)[k * 4 + 2], 0.0, 1.0) * 63.0) + 128.0 * roundf(clampf((M as PackedFloat32Array)[k * 4 + 3], 0.0, 1.1) * 56.0)
+			_land1[at + 3] = ledge
 
 
 # the keep-outs that reach a square of the land: rectangles and circles
@@ -517,7 +554,7 @@ func _leave(kept: Array, x: float, z: float) -> float:
 		else:
 			d = minf(d, maxf(Vector2(x - (q as Vector3).x, z - (q as Vector3).y).length() - (q as Vector3).z, 0.0))
 	var k := smoothstep(6.0, 14.0, d) if d < 14.0 else 1.0
-	if region.has_method("trail_near"):
+	if region.get("land_ways") == null and region.has_method("trail_near"):
 		var t: float = (region.call("trail_near", x, z) as Vector2).x
 		if t < 6.0:
 			k *= smoothstep(2.0, 6.0, t)
@@ -729,6 +766,13 @@ func step(eye: Vector3, feet: Vector3, dt: float) -> void:
 			_step_down(Vector4.ZERO)
 			reach = Vector2.ZERO
 	if draw:
+		if region.get("land_ways") != null:
+			if at.distance_to(_ways_eye) > WAYS_STEP:
+				_ways_eye = at
+				_ways_to(mat, Rect2(at - Vector2(WAYS_R, WAYS_R), Vector2(WAYS_R, WAYS_R) * 2.0), at)
+				moved = true
+			if moved:
+				mat.set_shader_parameter("ng_way_o", _ways_eye - org)      # (the pieces lie where they lay: only the local frame moves under them)
 		_follow(eye, roundf(y / 16.0) * 16.0)
 		var on_foot := feet.x != INF and feet.is_finite()
 		var vp := get_viewport()
@@ -794,7 +838,7 @@ func save_maps(to: String) -> void:
 		for j in a.get_height():
 			for i in a.get_width():
 				var c := a.get_pixel(i, j)
-				a.set_pixel(i, j, Color(0.5 + 5.0 * c.r, 0.5 + 5.0 * c.g, c.b, 1.0))
+				a.set_pixel(i, j, Color(0.5 + 5.0 * c.r, 0.5 + 5.0 * c.g, absf(c.b), 1.0))      # (under 0 on a trail)
 				var k := floorf(c.a) / 15.0
 				g.set_pixel(i, j, Color(k * (1.0 - fposmod(c.a, 1.0)), k, 0.0))
 		a.convert(Image.FORMAT_RGB8)

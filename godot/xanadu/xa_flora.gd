@@ -14,6 +14,7 @@ const Swap := preload("res://krator/lplant/lplant_swap.gd")
 const KLPlantLibS := preload("res://krator/lplant/lplant_lib.gd")
 const SHRUB_VARY := {"hivelily": Vector2(0.45, 1.5), "silverscrub": Vector2(0.5, 1.4), "adenium": Vector2(0.6, 1.3)}
 const TRAIL_CLEAR := 5.0            # metres either side of a trail's line kept clear of trees and clusters
+const WAY_CLEAR := 2.4              # and either side of the middle of one that is worn into the ground (krator/land_ways.gd): the grass stands up to it
 const XaOrientalFlora := preload("res://xanadu/xa_oriental_flora.gd")
 const XaDreamAir := preload("res://xanadu/xa_dream_air.gd")
 const XaStationFlora := preload("res://xanadu/xa_station_flora.gd")
@@ -44,6 +45,8 @@ var region: RefCounted = null
 var towns_r: Array = []             # [x, z, core r, footprint r] in the scene frame
 var lie: RefCounted = null          # the biomes' rules for what grows where (krator/biome_lie.gd), where the ground is drawn by them (--soils)
 var trail_bins := {}                # Vector2i (TRAIL_BIN cells, scene frame) -> true
+var way_bins := {}                  # the same of the trails worn into the ground, for the sward alone (xa_sampler.gd kept_out)
+var _ways: RefCounted = null
 
 
 ## the scene, the region (scene-frame ground) and the camera (local frame)
@@ -3153,6 +3156,23 @@ func _ensure_wildflowers() -> void:
 				return pw
 		return xa_pal if xa_on else ""
 	var height_fn := func(x: float, z: float) -> float: return float(g.call("height_at", x, z))
+	# HOW WELL THEY GROW (2026-12-25): fewer and lower toward a steep place, the snow, the water's edge and bare soil. Where they stopped at a
+	# slope of 0.38 and at the snow's height, a drift ended in a ruled band along the hill (--old-flowers)
+	var li := lie
+	var grow_fn := func(x: float, z: float, y: float, steep: float) -> float:
+		var w := (Smp.vnoise2(x / 23.0, z / 23.0, 4523) - 0.5) * 2.0
+		var k := (1.0 - smoothstep(snow_m - 260.0, snow_m - 95.0, y + w * 60.0)) * (1.0 - smoothstep(0.20, 0.44, steep + w * 0.05))
+		if k <= 0.0:
+			return 0.0
+		var wet := float(g.call("wet_at", x, z))
+		k *= 1.0 - smoothstep(0.78, 0.94, wet)
+		if li != null:
+			# (on bare soil one here and there, thick where the turf is)
+			var q: PackedFloat32Array = li.call("grass", x, z, y, 1.0 / sqrt(1.0 + steep * steep), wet)
+			k *= lerpf(0.30, 1.0, smoothstep(0.04, 0.42, q[0])) * (1.0 - 0.55 * q[6])
+		return k
+	var Wf: GDScript = load("res://krator/wildflowers/wildflowers.gd")
+	var ruled := bool(Wf.old_look)
 	var water_fn := func(x: float, z: float) -> bool:
 		if not (g.call("lake_at", x, z) as Dictionary).is_empty():
 			return true
@@ -3162,6 +3182,8 @@ func _ensure_wildflowers() -> void:
 			return true
 		if _in_house(x, z, 0.0):
 			return true
+		if not ruled:
+			return false                 # (the slope and the snow: grow_fn)
 		if float(g.call("height_at", x, z)) > snow_m - 80.0:
 			return true
 		var dhx := float(g.call("height_at", x + 2.0, z)) - float(g.call("height_at", x - 2.0, z))
@@ -3177,6 +3199,7 @@ func _ensure_wildflowers() -> void:
 		"far_r": 900.0,
 		"active_fn": active_fn,
 		"palette_fn": palette_fn,
+		"grow_fn": grow_fn,
 	}
 	wildflowers.call("configure", opts)
 	add_child(wildflowers)
@@ -3254,7 +3277,17 @@ func _keep_outs() -> void:
 		var s: Vector2 = region.call("sphere_to_scene", float(v[0]), float(v[1]))
 		var r := float(v[3]) if v.size() > 3 else 500.0
 		towns_r.append([s.x, s.y, r * TOWN_K * CORE_K, r * TOWN_K])
-	for tr_v: Variant in (idx.get("trails", []) as Array):
+	# the trails that are worn into the ground (krator/land_ways.gd) are asked by the metre (_in_house); their cells are the sward's
+	_ways = region.get("land_ways")
+	if _ways != null:
+		for L: PackedVector2Array in _ways.get("lines"):
+			for k in range(L.size() - 1):
+				var n := maxi(1, ceili(L[k].distance_to(L[k + 1]) / 1.5))
+				for f in range(n + 1):
+					var p := L[k].lerp(L[k + 1], float(f) / n)
+					for e: Vector2 in [Vector2(-1.6, -1.6), Vector2(1.6, -1.6), Vector2(-1.6, 1.6), Vector2(1.6, 1.6)]:
+						way_bins[Vector2i(floori((p.x + e.x) / TRAIL_BIN), floori((p.y + e.y) / TRAIL_BIN))] = true
+	for tr_v: Variant in (idx.get("trails", []) if _ways == null else []) as Array:
 		var pts: Array = (tr_v as Dictionary)["pts"]
 		for k in range(pts.size() - 1):
 			var a: Vector2 = region.call("sphere_to_scene", float((pts[k] as Array)[0]), float((pts[k] as Array)[1]))
@@ -3284,6 +3317,8 @@ func _in_house(x: float, z: float, pad: float) -> bool:
 		var r := float(t[2]) + pad
 		if dx * dx + dz * dz < r * r:
 			return true
+	if _ways != null and pad > -WAY_CLEAR and absf(float(_ways.call("near", x, z, WAY_CLEAR + pad))) < WAY_CLEAR + pad:
+		return true
 	var c := Vector2i(floori(x / TRAIL_BIN), floori(z / TRAIL_BIN))
 	var reach := int(ceil((TRAIL_CLEAR + pad) / TRAIL_BIN))
 	for dj in range(-reach, reach + 1):

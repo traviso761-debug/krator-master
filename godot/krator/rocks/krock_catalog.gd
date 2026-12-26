@@ -19,11 +19,14 @@ const OWN := "own"
 const OWN_FILE := "res://data/hero/ground/rocks.bin"
 const OWN_SCAN := "res://data/hero/ground/tex/scan_b3_"
 const OWN_LOOK := preload("res://shaders/near/field_stone.gdshader")
+const CRAG_LOOK := preload("res://shaders/near/crag.gdshader")
+const CRAG_PIECES := ["cliff", "face1", "face2", "long", "tall", "block"]
 const HeroGround := preload("res://krator/hero/ground/hero_ground.gd")
 
 static var _data := {}
 static var _variants := {}
 static var _own_mat: ShaderMaterial = null
+static var _crag_mats := {}
 
 
 static func data() -> Dictionary:
@@ -72,6 +75,76 @@ static func own() -> bool:
 	return true
 
 
+## the scanned cliff, faces and blocks standing rock is made of (krock_crag.gd), measured into data() too: are they here? (Main thread, before
+## the planner runs.) Of another kind than the loose stones, so no other class ever draws one
+static func crags() -> bool:
+	if not _crag_mats.is_empty():
+		return true
+	if not own():
+		return false
+	var D := data()
+	var b := HeroGround.blob(OWN_FILE)
+	var S: Array = b["head"]["surfaces"]
+	var at := {}
+	var names := []
+	for i in S.size():
+		var s: Dictionary = S[i]
+		if CRAG_PIECES.has(s["name"]):
+			at[s["name"]] = i
+			var scan := "scan_%s%d" % [s["set"], int(s["layer"])]
+			if not names.has(scan):
+				names.append(scan)
+	for n: String in names:
+		for k: String in ["_c", "_n"]:
+			var f := FileAccess.open(HeroGround.DIR + "tex/" + n + k + ".webp", FileAccess.READ)
+			if f == null or f.get_length() < 1024:
+				push_warning("krock_catalog: no standing rock, %s%s.webp is not here (git lfs pull)" % [n, k])
+				return false
+	var cs := HeroGround.pictures(names, "c")
+	var ns := HeroGround.pictures(names, "n")
+	var M := HeroGround.meshes(b)
+	var grain: Array = [_own_mat.get_shader_parameter("scan_c"), _own_mat.get_shader_parameter("scan_n")]
+	var tex := {}
+	for i in names.size():
+		tex[names[i]] = [ImageTexture.create_from_image(cs[i]), ImageTexture.create_from_image(ns[i])]
+	for n: String in CRAG_PIECES:
+		var i: int = at[n]
+		var s: Dictionary = S[i]
+		var bb: Array = s["aabb"]
+		var key := OWN + "/" + n
+		(D["rocks"] as Dictionary)[key] = {"kind": "crag", "geo": []}
+		(D["meta"] as Dictionary)[key] = {"aabb": bb, "r": 0.5 * Vector2(bb[3], bb[5]).length(), "h": bb[4]}
+		var shape := M[i].create_convex_shape(true, true)
+		((D["meta"] as Dictionary)[key] as Dictionary)["sup"] = _feet(M[i], bb) + (Array(shape.points) if shape != null else [])
+		_variants[key] = {"mesh": M[i], "hull": shape.points if shape != null else PackedVector3Array(), "arrays": [], "lods": (s.get("lods", []) as Array).size()}
+		var m := ShaderMaterial.new()
+		m.shader = CRAG_LOOK
+		var t: Array = tex["scan_%s%d" % [s["set"], int(s["layer"])]]
+		m.set_shader_parameter("scan_c", t[0])
+		m.set_shader_parameter("scan_n", t[1])
+		m.set_shader_parameter("grain_c", grain[0])
+		m.set_shader_parameter("grain_n", grain[1])
+		m.set_shader_parameter("tall", float(bb[4]))
+		_crag_mats[n] = m
+	return true
+
+
+# the underside of a scan: the lowest point of each of FEET columns of its box. It is cut off as raggedly as it was broken, up to half its height
+# between one end and the other, so its box says little of where it touches the ground
+const FEET := Vector2i(8, 4)
+
+static func _feet(m: ArrayMesh, bb: Array) -> Array:
+	var low: Array = []
+	low.resize(FEET.x * FEET.y)
+	var kx := FEET.x / float(bb[3]) * 0.9999
+	var kz := FEET.y / float(bb[5]) * 0.9999
+	for p: Vector3 in (m.surface_get_arrays(0)[Mesh.ARRAY_VERTEX] as PackedVector3Array):
+		var c := clampi(int((p.z - float(bb[2])) * kz), 0, FEET.y - 1) * FEET.x + clampi(int((p.x - float(bb[0])) * kx), 0, FEET.x - 1)
+		if low[c] == null or p.y < (low[c] as Vector3).y:
+			low[c] = p
+	return low.filter(func(p: Variant) -> bool: return p != null)
+
+
 static func set_on(set_id: String) -> bool:
 	# on in rocks.json, and its files here (every rock set is in the licensed submodule: without it nothing is scattered)
 	return bool(((_data.get("sets", {}) as Dictionary).get(set_id, {}) as Dictionary).get("on", false)) and KTP.set_present(set_id)
@@ -110,7 +183,7 @@ static func look_record(D: Dictionary, geo: String, cover: String) -> Dictionary
 
 static func material(set_id: String, geo: String, cover: String) -> ShaderMaterial:
 	if set_id == OWN:
-		return _own_mat
+		return _crag_mats[geo] if cover == "crag" else _own_mat
 	var D := data()
 	var has_maps := not (((KTP.cfg().get("rock_sets", {}) as Dictionary).get(set_id, {}) as Dictionary).get("mesh_maps", {}) as Dictionary).is_empty()
 	return KTP.rock_material_def(set_id, "scatter:%s_%s" % [geo, cover], look_record(D, geo, cover),

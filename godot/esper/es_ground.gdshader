@@ -205,7 +205,7 @@ varying vec4 v_bed;
 // THE TERRACES (the Xanadu corridor, bake_corridor.py): CUSTOM2.x is a vertex's terrace weight; a mesh with no CUSTOM2 reads 0
 // and draws none. Their ground is steeper than a cell can step, so the steps are drawn by height: a green tread, then a
 // dry-stone riser for the top terrace_riser of every terrace_rise metres, a shadow line at its foot
-varying vec4 v_terr;
+varying vec4 v_terr;     // y, z, w: the slope's gullies that stand in the land itself (vertex())
 uniform float terrace_rise = 2.5;
 uniform float terrace_riser = 0.3;
 uniform vec3 terrace_tread = vec3(0.085, 0.185, 0.026);   // linear: the paddy's young green, brighter than the sward
@@ -221,12 +221,14 @@ uniform float morph_on = 0.0;
 #include "res://shaders/lib/near_ground_at.gdshaderinc"      // the ground at a walker's feet (krator/near_ground.gd)
 #endif
 void vertex() {
+	float morph = 0.0;
 	if (morph_on > 0.5 && CUSTOM3.y > 0.0) {
 		vec3 wv = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz;
 		vec3 ce = MAIN_CAM_INV_VIEW_MATRIX[3].xyz;
 		float ring_e = 256.0 * CUSTOM3.y;
 		float dc = max(abs(wv.x - ce.x), abs(wv.z - ce.z));
-		VERTEX.y += CUSTOM3.x * smoothstep(0.655 * ring_e, 0.725 * ring_e, dc);
+		morph = smoothstep(0.655 * ring_e, 0.725 * ring_e, dc);
+		VERTEX.y += CUSTOM3.x * morph;
 	}
 	v_w = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz;
 	v_c = COLOR;
@@ -236,6 +238,9 @@ void vertex() {
 	v_bed = CUSTOM1;
 	v_terr = CUSTOM2;
 #ifdef BIOME_SOILS
+	// the gullies that stand here (krator/land_shape.gd; CUSTOM3.z how far, .w how deep in one): the widest to the 16 m ring's end, the small ones
+	// to the 8 m ring's; past that they are painted
+	v_terr.yzw = CUSTOM3.zwz * (CUSTOM3.y > 12.0 ? vec3(1.0 - morph, 1.0 - morph, 0.0) : vec3(1.0, 1.0, CUSTOM3.y > 6.0 ? 1.0 - morph : 1.0));
 	vec3 ng_w = v_w;
 	vec4 ng_c = v_c;
 	vec3 ng_n = v_n;
@@ -494,7 +499,7 @@ void fragment() {
 	broad = vec3(broad.x + broad2.x, (broad.yz + 3.7 * broad2.yz) * macro_scale);
 	float macro = broad.x;
 	BsGround bs = bs_ground(vec3(p.x, v_w.y, p.y), vec3(v_w.x + (noise_off.x + 0.004), v_w.y, v_w.z + (noise_off.y + 0.004)), dFdx(v_w) * NG_SHARP, dFdy(v_w) * NG_SHARP, v_n, up,
-		clamp(v_c.r, 0.0, 1.0), eye_d0, (1.0 - clamp(v_c.b * 1.4, 0.0, 1.0)) * (1.0 - smoothstep(25.0, 140.0, eye_d0)), broad);
+		clamp(v_c.r, 0.0, 1.0), eye_d0, (1.0 - clamp(v_c.b * 1.4, 0.0, 1.0)) * (1.0 - smoothstep(25.0, 140.0, eye_d0)), broad, v_clim.w);
 #endif
 	k_sun_shade = klight_sun(v_w);
 #ifdef BIOME_SOILS
@@ -1090,6 +1095,10 @@ vec2 forest_tilt = vec2(0.0);
 			// and off a sheer face (steeper than ~60 degrees): its gullies are laid from above, so down a cut wall (the dam's
 			// gorge, 300 m) they ran as straight streaks that read as falling water (the owner, 2026-12-15)
 			rs *= smoothstep(0.30, 0.55, up);
+#ifdef BIOME_SOILS
+			// (a wall of bare rock has its scanned face's joints and buttresses instead, lib/biome_soils bs_wide: gullies on it were the folds of a curtain)
+			rs *= bs_wide_at < 0 ? 1.0 : 1.0 - 0.6 * bs.rock * smoothstep(0.84, 0.66, up);
+#endif
 			relief_dbg = rs;
 			float lf_r = (perf_off & 4) == 0 ? lf : 0.0;
 			if (rs > 0.001 && lf_r < 1.0) {
@@ -1104,7 +1113,7 @@ vec2 forest_tilt = vec2(0.0);
 			}
 			if (rs > 0.001 && lf_r > 0.0) {
 #ifdef BIOME_SOILS
-				vec3 cut = bs_gullies(q, v_n, macro, length(fwidth(q)));      // (which way they tilt the slope, and how far down one the place lies)
+				vec3 cut = bs_gullies(q, v_n, macro, length(fwidth(q)), v_terr.yzw);      // (which way they tilt the slope, and how far down one the place lies)
 				float cav = cut.z;
 				relief_t = cut.xy * rs * lf_r;
 #else

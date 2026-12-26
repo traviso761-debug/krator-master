@@ -66,6 +66,13 @@ static func normal_at(G: Object, x: float, z: float, e := NORMAL_E) -> Vector3:
 	return Vector3(hl - hr, 2.0 * e, hd - hu).normalized()
 
 
+## whether a piece r metres about would lie on a trail that is worn into the ground (krator/land_ways.gd): one lies up to the tread's edge, and small ones
+## on it are the near ground's own
+static func on_way(G: Object, x: float, z: float, r: float) -> bool:
+	var ways: Variant = G.get("land_ways")
+	return ways != null and absf(float((ways as RefCounted).call("near", x, z, 1.1 + r))) < 1.1 + r
+
+
 static func kept_out(x: float, z: float, r: float, ctx: Dictionary) -> bool:
 	for b: Rect2 in ctx["keep_rects"]:
 		if b.grow(r).has_point(Vector2(x, z)):
@@ -205,7 +212,7 @@ static func _try(G: Object, cls: String, C: Dictionary, x: float, z: float, h: i
 		return {}
 	if bool(gates["trail"]) and (G.has_method("trail_near") or ctx["trail_near"] is Callable):
 		var tn: Vector2 = G.call("trail_near", x, z) if G.has_method("trail_near") else (ctx["trail_near"] as Callable).call(x, z)
-		if tn.x < TRAIL_PAD + r_guess:
+		if tn.x < TRAIL_PAD + r_guess or on_way(G, x, z, r_guess):
 			return {}
 	var L: Dictionary = G.call("lake_at", x, z)
 	var depth := (float(L["level"]) - gh) if not L.is_empty() else -INF

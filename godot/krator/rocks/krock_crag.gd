@@ -1,0 +1,224 @@
+extends RefCounted
+## STANDING ROCK: crags where the land itself has a knoll (krator/land_shape.gd `knolls`), the class "crag" of the rock stream. A knoll of
+## 20 m and more has cliffs let into its steep side, one to three in a bow, now and then a second behind each looking the other way; a small one
+## a face or two; and what broke off them lies about the foot. Where the land is held as it was (along a trail, round a yard) there are no
+## knolls: there a small outcrop breaks the ground here and there, and along a worn trail oftener. The rock is the repo's own, the hero slice's scans
+## (data/hero/ground/rocks.bin: a cliff 22 m wide, two faces of 5.8 and 3.1 m, three blocks), so no licensed pack is needed, in the colour of its
+## biome's rock. How many knolls bear rock is the biome's (data/xanadu-sphere/terrain_rules.json, "land": "crags").
+##
+## Pure data and the same whatever order it is asked in, like krock_scatter.gd; krock_stream.gd calls both. The same crag is worked out by both
+## rings: the far one (256 m cells) draws the rock of the big knolls, the near one (64 m) their fallen blocks and the small knolls whole.
+##   color   rgb the rock's colour (linear), a the ground's height where it stands
+##   custom  r, g the ground's fall there (metres a metre, along x and z), b its soil's colour (pack_rgb), a its own number and its moss
+## shaders/near/crag.gdshader reads them: it knows by these how high over the turf each of its pixels is.
+## A piece may be its own mirror image (a basis that turns the hand): the shader draws both sides, so nothing is lost by it
+
+const KRand := preload("res://tests/rand/krand.gd")
+const Scatter := preload("res://krator/rocks/krock_scatter.gd")
+
+const BIG := 20.0              # metres of reach from which a knoll has cliffs and not faces
+const PIECES := ["cliff", "face1", "face2", "long", "tall", "block"]
+const LYING := [["long", "block"], ["block", "face2"], ["tall", "block"], ["long", "face2"]]      # what lies about one crag: two kinds, so few nodes
+const DEEP := 0.03             # how much of a piece is under the ground at the least, past its whole underside
+const OUT := {"cliff": 0.74}   # and how much of its height stands out by and large, where that is not SHOWN
+const SHOWN := 0.86
+const CLIFF := Vector2(0.20, 0.85)      # what a scan may be scaled by
+const FACE := Vector2(0.24, 0.95)
+const UP := 0.72               # a crag stands on ground no steeper than this (44 degrees): past it the wall itself is rock
+const BY_WAY := 2              # as many a cell of the near ring may have by a trail
+const WAY_FAR := 40.0          # metres from a trail that count for that
+const WAY_OFF := Vector2(4.5, 13.0)     # and how far from its middle they stand
+
+
+## the crags of a cell of `tier` ("far" or "near"), as krock_scatter.plan_cell gives its records
+static func plan_cell(G: Object, tier: String, ix: int, iz: int, ctx: Dictionary) -> Array:
+	var out: Array = []
+	var land: Object = G.get("land_shape") if "land_shape" in G else null
+	var lie: Object = ctx.get("lie")
+	if land == null or lie == null:
+		return out
+	var far := tier == "far"
+	var cm := Scatter.cell_m(tier)
+	var salt := KRand.child(int(ctx["seed"]), "rocks.crag")
+	for k: Array in land.call("knolls", G, Rect2(ix * cm, iz * cm, cm, cm)):
+		var big := float(k[2]) >= BIG
+		if far and not big:
+			continue
+		var h := KRand.hash_ints(salt, [roundi(float(k[0]) * 4.0), roundi(float(k[1]) * 4.0)])
+		var row: Object = lie.call("row_at", k[0], k[1])
+		if _u(h, 0x51) < float(row.get("crags")) * (lerpf(0.55, 1.0, smoothstep(3.0, 6.5, float(k[3]))) if big else 0.62):
+			_crag(G, k, h, row, far, ctx, out)
+	if not far:
+		var h := KRand.hash_ints(KRand.child(salt, "flat"), [ix, iz])
+		var at := Vector2((ix + _u(h, 1)) * cm, (iz + _u(h, 2)) * cm)
+		var row: Object = lie.call("row_at", at.x, at.y)
+		if _u(h, 3) < 0.55 * float(row.get("crags")) * smoothstep(0.42, 0.72, KRand.vnoise(at.x / 170.0, 0.5, at.y / 170.0, salt)):
+			var n := Scatter.normal_at(G, at.x, at.y, 5.0)
+			var side := Vector2(n.x, n.z).normalized() if n.y < 0.99 else Vector2.from_angle(_u(h, 4) * TAU)
+			_crag(G, [at.x, at.y, lerpf(6.0, 14.0, _u(h, 5)), lerpf(0.8, 2.6, _u(h, 6) * _u(h, 7)), side, 1.0], h, row, false, ctx, out)
+		_wayside(G, salt, ix, iz, cm, ctx, out)
+	return out
+
+
+## by a trail worn into the ground (krator/land_ways.gd), here two or three in a stretch and there none for a while, a small crag a few steps from
+## the tread, as they stand along the hero slice's path: over it on a slope, looking down on it, and to either hand on the level
+static func _wayside(G: Object, salt: int, ix: int, iz: int, cm: float, ctx: Dictionary, out: Array) -> void:
+	var ways: Object = G.get("land_ways") if "land_ways" in G else null
+	if ways == null:
+		return
+	for i in BY_WAY:
+		var h := KRand.hash_ints(KRand.child(salt, "way"), [ix, iz, i])
+		var p := Vector2((ix + _u(h, 1)) * cm, (iz + _u(h, 2)) * cm)
+		var d: float = ways.call("near", p.x, p.y, WAY_FAR)
+		if absf(d) >= WAY_FAR:
+			continue
+		var row: Object = (ctx["lie"] as Object).call("row_at", p.x, p.y)
+		if _u(h, 3) > 1.5 * float(row.get("crags")) * smoothstep(0.34, 0.66, KRand.vnoise(p.x / 150.0, 1.5, p.y / 150.0, salt)):
+			continue
+		# (from where the dice fell to its few steps from the way: across it, on the hand it lies)
+		var off := Vector2(float(ways.call("near", p.x + 1.0, p.y, WAY_FAR + 2.0)) - float(ways.call("near", p.x - 1.0, p.y, WAY_FAR + 2.0)),
+			float(ways.call("near", p.x, p.y + 1.0, WAY_FAR + 2.0)) - float(ways.call("near", p.x, p.y - 1.0, WAY_FAR + 2.0)))
+		if off.length() < 0.5:
+			continue
+		off = off.normalized()
+		var n := Scatter.normal_at(G, p.x, p.y, 6.0)
+		var fall := Vector2(n.x, n.z) / maxf(n.y, 0.1)
+		var hand := signf(d) if d != 0.0 else 1.0
+		if fall.length() > 0.10 and fall.dot(off) * hand > 0.0 and _u(h, 4) < 0.7:
+			# (most of those below a trail on a slope stand over it instead)
+			hand = -hand
+		p += off * (hand * lerpf(WAY_OFF.x, WAY_OFF.y, pow(_u(h, 5), 1.4)) - d)
+		if absf(float(ways.call("near", p.x, p.y, WAY_FAR))) < WAY_OFF.x - 0.6:
+			continue
+		var side := (-off * hand if fall.length() < 0.10 else (fall.normalized() - 0.6 * off * hand)).normalized().rotated((_u(h, 6) - 0.5) * 1.5)
+		_crag(G, [p.x, p.y, lerpf(5.0, 12.0, _u(h, 7)), lerpf(0.9, 3.0, _u(h, 8) * _u(h, 9)), side, 1.0], h, row, false, ctx, out)
+
+
+static func _u(h: int, salt: int) -> float:
+	return KRand.unit(KRand.mix32(h ^ (salt * 0x9E3779B1 & 0x7FFFFFFF)))
+
+
+static func _crag(G: Object, k: Array, h: int, row: Object, far: bool, ctx: Dictionary, out: Array) -> void:
+	var at := Vector2(k[0], k[1])
+	var reach := float(k[2])
+	var high := float(k[3])
+	var side: Vector2 = k[4]          # its steep side
+	var strike := Vector2(-side.y, side.x)
+	var big := reach >= BIG
+	var tone := Vector2(_u(h, 0x61), _u(h, 0x62))       # (one crag is of one rock)
+	var n := 1 + int(_u(h, 0x64) * (2.9 if big else 1.9))
+	var stand := reach * lerpf(0.26, 0.50, _u(h, 0x65))
+	var name_ := "cliff" if big else ("face1" if _u(h, 0x66) < 0.6 else "face2")
+	var lim := CLIFF if big else FACE
+	var size := _size(ctx, name_)
+	var feet: Array = []
+	var bow := 0.0
+	for i in n:
+		var hi := KRand.mix32(h ^ (0x1000 + i * 77))
+		# from the middle outward, each beside the last
+		var turn := float(i) - 0.5 * float(n - 1)
+		var s := 0.0
+		var p := at + side * stand
+		var dir := side
+		for pass_ in 2:
+			p = at + side * (stand * lerpf(0.85, 1.12, _u(hi, 1)) - 0.22 * bow * bow / maxf(reach, 1.0)) + strike * bow
+			dir = side.rotated(-clampf(bow / maxf(reach, 1.0), -0.9, 0.9) * 0.9 + (_u(hi, 2) - 0.5) * 0.6)
+			# as high as the ground falls from its back to its foot, and what of it stands out
+			var gb: float = G.call("height_at", p.x - dir.x * 3.5, p.y - dir.y * 3.5)
+			var gf: float = G.call("height_at", p.x + dir.x * 3.5, p.y + dir.y * 3.5)
+			var tall := absf(gb - gf) + high * lerpf(0.30, 0.85, _u(hi, 3)) + (0.8 if big else 0.35)
+			s = clampf(tall / (size.y * float(OUT.get(name_, SHOWN))), lim.x, lim.y)
+			bow = turn * size.x * s * lerpf(0.62, 0.86, _u(hi, 4))
+		var sc := Vector3(s * lerpf(0.82, 1.22, _u(hi, 5)), s, s * lerpf(0.85, 1.15, _u(hi, 6)))
+		feet.append([p, dir, size.x * sc.x])
+		if far == big:
+			_put(G, name_, p, dir, sc, deg_to_rad(lerpf(4.0, 15.0, _u(hi, 7))), (_u(hi, 8) - 0.5) * 0.16, 0.0, hi, tone, row, ctx, out)
+			if _u(hi, 9) < 0.55 or high < 2.7 and not big:
+				# and its back, lower: from behind a crag is rock too
+				var k2 := lerpf(0.62, 0.86, _u(hi, 10))
+				var back := p - dir * size.z * sc.z * lerpf(0.42, 0.58, _u(hi, 11))
+				_put(G, name_, back, (-dir).rotated((_u(hi, 12) - 0.5) * 0.7), sc * k2, deg_to_rad(lerpf(6.0, 18.0, _u(hi, 13))), (_u(hi, 14) - 0.5) * 0.2, 0.06,
+					hi ^ 0x5A5A, tone, row, ctx, out)
+	if far:
+		return
+	# what has broken off lies before the foot, the most of it close, the big ones among the small
+	var kinds: Array = LYING[mini(int(_u(h, 0x68) * 4.0), 3)]
+	var many := int(lerpf(3.0, 13.0, _u(h, 0x67)) if big else lerpf(1.0, 7.0, _u(h, 0x67)))
+	for j in many:
+		var hj := KRand.mix32(h ^ (0x70000 + j * 131))
+		var f: Array = feet[j % feet.size()]
+		var dir: Vector2 = f[1]
+		var width: float = f[2]
+		var p: Vector2 = (f[0] as Vector2) + dir * (lerpf(0.10, 0.85, pow(_u(hj, 1), 1.6)) * width + 0.6) + Vector2(-dir.y, dir.x) * (_u(hj, 2) - 0.5) * width * 1.25
+		var nm: String = kinds[int(_u(hj, 4) * 1.99)]
+		var sz := _size(ctx, nm)
+		var s1 := lerpf(0.45, minf(3.2, 0.30 * width + 0.6), pow(_u(hj, 3), 2.2)) / maxf(sz.x, sz.z)
+		_put(G, nm, p, Vector2.from_angle(_u(hj, 5) * TAU), Vector3(s1, s1 * lerpf(0.8, 1.15, _u(hj, 6)), s1), (_u(hj, 7) - 0.5) * 0.7, (_u(hj, 8) - 0.5) * 0.7,
+			lerpf(0.02, 0.26, _u(hj, 9)), hj, tone, row, ctx, out)
+
+
+static func _box(ctx: Dictionary, name_: String) -> Array:
+	return (((ctx["D"] as Dictionary)["meta"] as Dictionary)["own/" + name_] as Dictionary)["aabb"]
+
+
+static func _size(ctx: Dictionary, name_: String) -> Vector3:
+	var b := _box(ctx, name_)
+	return Vector3(b[3], b[4], b[5])
+
+
+## one piece set in the ground: looking along `dir`, leaning back and aslant, its whole underside let in (each low point of it at the turf or under
+## it), and DEEP of its height more (and `more`)
+static func _put(G: Object, name_: String, p: Vector2, dir: Vector2, sc: Vector3, back: float, roll: float, more: float, h: int, tone: Vector2,
+		row: Object, ctx: Dictionary, out: Array) -> void:
+	var gates: Dictionary = ctx["gates"]
+	var size := _size(ctx, name_)
+	var r := 0.5 * Vector2(size.x * sc.x, size.z * sc.z).length()
+	if bool(gates["keep"]) and Scatter.kept_out(p.x, p.y, r, ctx):
+		return
+	if bool(gates["trail"]) and (G.has_method("trail_near") or ctx["trail_near"] is Callable):
+		var tn: Vector2 = G.call("trail_near", p.x, p.y) if G.has_method("trail_near") else (ctx["trail_near"] as Callable).call(p.x, p.y)
+		if tn.x < Scatter.TRAIL_PAD + r or Scatter.on_way(G, p.x, p.y, r):
+			return
+	var g0: float = G.call("height_at", p.x, p.y)
+	if bool(gates["water"]):
+		var L: Dictionary = G.call("lake_at", p.x, p.y)
+		if (not L.is_empty() and float(L["level"]) - g0 > -0.05) or float(G.call("wet_at", p.x, p.y)) > 0.55:
+			return
+	var e := maxf(1.0, 0.6 * r)
+	var fall := Vector2(float(G.call("height_at", p.x + e, p.y)) - float(G.call("height_at", p.x - e, p.y)),
+		float(G.call("height_at", p.x, p.y + e)) - float(G.call("height_at", p.x, p.y - e))) / (2.0 * e)
+	var up := 1.0 / sqrt(1.0 + fall.length_squared())
+	if bool(gates["face"]) and up < UP:
+		return
+	if KRand.mix32(h ^ 0x33) & 1:
+		sc.x = -sc.x
+	var z := Vector3(dir.x, 0.0, dir.y)
+	var B := Basis(Vector3.UP.cross(z).normalized(), Vector3.UP, z) * Basis(Vector3.RIGHT, -back) * Basis(Vector3.BACK, roll) * Basis.from_scale(sc)
+	var bb := _box(ctx, name_)
+	var o := B * (Vector3(bb[0], bb[1], bb[2]) + 0.5 * size)
+	o.y = 0.0
+	var sup: Array = (((ctx["D"] as Dictionary)["meta"] as Dictionary)["own/" + name_] as Dictionary)["sup"]
+	var lo := INF
+	var hi := -INF
+	for q: Vector3 in sup:
+		var v := (B * q).y
+		lo = minf(lo, v)
+		hi = maxf(hi, v)
+	var y: float = Scatter.seat_y(G, B, sup, p.x - o.x, p.y - o.z)["y"] - (hi - lo) * (DEEP + more)
+	if y + hi < g0 + 0.10 * (hi - lo):      # (all of it but the crown would be under the turf)
+		return
+	var rock: Color = row.call("rock_of", clampf(tone.x + (_u(h, 0x77) - 0.5) * 0.10, 0.0, 1.0), tone.y)
+	var soil: Color = row.call("soil_of", up)
+	var green: float = (ctx["lie"] as Object).call("green", p.x, p.y, g0)
+	out.append({
+		"uid": h & 0x7FFFFFFF, "cls": "crag", "key": "own/" + name_, "mir": false, "set": "own", "geo": name_, "cover": "crag",
+		"xf": Transform3D(B, Vector3(p.x, y, p.y) - o),
+		"color": Color(rock.r, rock.g, rock.b, g0),
+		"custom": Color(fall.x, fall.y, pack_rgb(soil), floorf(_u(h, 0x99) * 255.99) + 256.0 * floorf(clampf(green, 0.0, 1.0) * 255.99)),
+		"r": r, "h": hi - lo,
+	})
+
+
+## a linear colour in one number, eight bits each of its square root
+static func pack_rgb(c: Color) -> float:
+	return roundf(sqrt(clampf(c.r, 0.0, 1.0)) * 255.0) + 256.0 * roundf(sqrt(clampf(c.g, 0.0, 1.0)) * 255.0) + 65536.0 * roundf(sqrt(clampf(c.b, 0.0, 1.0)) * 255.0)

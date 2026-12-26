@@ -10,6 +10,7 @@ extends SceneTree
 
 const Stands := preload("res://tools/xanadu_stands.gd")
 const FILE := "res://../openworld/se-basins/stands.json"
+const GAME := "res://data/se-basins/stands.json"      # the same, where a packaged game has it too: krator/land_shape.gd holds the land's shapes off it
 
 var scene: Node3D = null
 var frame := 0
@@ -33,9 +34,10 @@ func _process(_dt: float) -> bool:
 		print("stands: %s" % ("as the game has them" if d.is_empty() else "%d differ: run tools/se_basins_stands.gd, then the bakes" % d.size()))
 		bad = mini(d.size(), 1)
 	else:
-		var f := FileAccess.open(ProjectSettings.globalize_path(FILE), FileAccess.WRITE)
-		f.store_string(text(now))
-		f.close()
+		for to in [FILE, GAME]:
+			var f := FileAccess.open(ProjectSettings.globalize_path(to), FileAccess.WRITE)
+			f.store_string(text(now))
+			f.close()
 		print("wrote openworld/se-basins/stands.json: %d boxes, %d discs, %d pits" % [now["boxes"].size(), now["discs"].size(), now["pits"].size()])
 	quit(bad)
 	return true

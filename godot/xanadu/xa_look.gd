@@ -12,6 +12,9 @@ extends RefCounted
 ## setup() once after the sky is made, frame() each frame after KratorAir.update.
 
 const KratorLookS := preload("res://krator/look.gd")
+const SkyScript := preload("res://krator/sky.gd")
+const HeroGrade := preload("res://krator/hero/hero_grade.gd")
+const BiomeSoils := preload("res://krator/biome_soils.gd")
 
 ## THE SPHERE'S LOOK. Every key may be overridden per region (REGIONS[id]): the same keys
 const SPHERE := {
@@ -51,8 +54,45 @@ const REGIONS := {
 	"lake-erehwon": {},
 }
 
+## THE LIGHT BY DAY (2026-12-25; the owner: "wanting to get every place up to the quality of the hero slice"). The look above lifts the shade and
+## holds the highlights down, and its sun is hardly stronger than its sky: humps, stones and grass had no shape in it. Over the biomes' ground
+## (--soils) the day's sun is the stronger one, with the colour the air it crossed leaves it; its shade is the sky's, no longer milky; the far
+## land lies in more air; and the hero slice's grade (krator/hero/hero_grade.gd) meters the frame, so that a valley in a mountain's shade and a
+## white cliff at noon both keep their drawing. With the sun down, and in an eclipse, it is the look above and nothing else; `day` says how
+## far one has gone over to the other. --old-light: the look above at every hour
+const DAY := {
+	"sun": Vector4(2.6, 1.7, 14.0, 36.0),        # times the shared sky's sun: .x to .z degrees up, .y from .w on
+	"warm": 0.90,                # how far its colour goes to what the air leaves of sunlight at that height (sky.gd sunlight)
+	"ambient": 1.0, "exposure": 1.0,             # times the shared sky's
+	"fog": 2.0, "aerial": 0.75, "scatter": 0.12,
+	"agx_contrast": 1.0, "saturation": 1.0, "contrast": 1.0, "brightness": 1.0,
+	"lift": Color(0.0, 0.0, 0.0), "gain": Color(1.0, 1.0, 1.0),
+	# (hero_grade.gd says what each is. `most` is low: this one also goes into houses and caves)
+	"grade": {"exposure": 0.95, "key": 0.21, "adapt": 0.55, "most": 2.2, "local": 0.10, "contrast": 1.14, "toe": 0.12, "vignette": 0.10,
+		"grain": 0.010, "balance": Vector4(0.0, 0.4, 0.5, 1.02)},
+}
+## the same where there is no grade: the low tier, and a renderer without compositor effects
+const DAY_PLAIN := {
+	"sun": Vector4(2.0, 1.45, 14.0, 36.0),
+	"warm": 0.75,
+	"ambient": 0.95, "exposure": 0.80,
+	"fog": 1.6, "aerial": 0.70, "scatter": 0.12,
+	"agx_contrast": 1.14, "saturation": 1.0, "contrast": 1.0, "brightness": 1.0,
+	"lift": Color(0.006, 0.008, 0.014), "gain": Color(1.0, 0.985, 0.955),
+}
+const LUM := Vector3(0.2126, 0.7152, 0.0722)
+const DAWN := Vector2(-1.0, 7.0)                 # the sun's height, degrees, between which the one passes into the other
+
 var spec: Dictionary = {}
 var region_id := ""
+var light: Dictionary = {}       # DAY or DAY_PLAIN; {} the look above at every hour
+var day := 0.0                   # how much of it there is now, 0 to 1
+var grade: CompositorEffect = null
+var _was := {}                   # the environment's own settings, as the look above left them
+var _feet: Gradient = null       # its curve, and the day's
+var _day_feet: Gradient = null
+var _curve: ImageTexture = null
+var _curve_at := -1.0
 
 
 static func for_region(id: String) -> Dictionary:
@@ -65,6 +105,14 @@ static func for_region(id: String) -> Dictionary:
 
 ## the per-channel curve: each channel's foot lifted to `lift`, its head to `gain`, a gentle S between
 static func grade_curve(lift: Color, gain: Color) -> GradientTexture1D:
+	var t := GradientTexture1D.new()
+	t.gradient = _curve_of(lift, gain)
+	t.width = 256
+	t.use_hdr = false
+	return t
+
+
+static func _curve_of(lift: Color, gain: Color) -> Gradient:
 	var g := Gradient.new()
 	g.interpolation_mode = Gradient.GRADIENT_INTERPOLATE_CUBIC
 	g.set_color(0, lift)
@@ -72,11 +120,7 @@ static func grade_curve(lift: Color, gain: Color) -> GradientTexture1D:
 	g.set_color(1, gain)
 	g.set_offset(1, 1.0)
 	g.add_point(0.5, Color(0.5 * (lift.r + gain.r) + 0.012, 0.5 * (lift.g + gain.g) + 0.010, 0.5 * (lift.b + gain.b) + 0.004))
-	var t := GradientTexture1D.new()
-	t.gradient = g
-	t.width = 256
-	t.use_hdr = false
-	return t
+	return g
 
 
 ## after the sky is made (sky.gd, before its first frame): the preset, the clouds, the look tier and the environment.
@@ -174,7 +218,91 @@ func setup(sky: Node, look: Dictionary, vp: Viewport, p_region_id := "", floor_y
 		env.adjustment_contrast = float(spec["contrast"])
 		env.adjustment_brightness = float(spec["brightness"])
 		env.adjustment_color_correction = grade_curve(spec["lift"], spec["gain"])
+		_light_up(sky, env, low_tier)
 	return look
+
+
+## whether the day has its own light here
+static func lit() -> bool:
+	return BiomeSoils.wanted() and not OS.get_cmdline_user_args().has("--old-light")
+
+
+func _light_up(sky: Node, env: Environment, low_tier: bool) -> void:
+	if not lit():
+		return
+	var we: WorldEnvironment = null
+	for c in sky.get_children():
+		if c is WorldEnvironment:
+			we = c
+	var can := not low_tier and we != null and DisplayServer.get_name() != "headless" and RenderingServer.get_current_rendering_method() == "forward_plus"
+	# (a renderer that has no passes of our own gets the light that does without the grade. Headless nothing is drawn: there it is what would be)
+	light = (DAY if can or (not low_tier and DisplayServer.get_name() == "headless") else DAY_PLAIN).duplicate(true)
+	if can:
+		grade = HeroGrade.attach(we)
+		grade.enabled = false
+		for k: String in light["grade"]:
+			grade.set(k, light["grade"][k])
+	_was = {"aerial": env.fog_aerial_perspective, "agx_contrast": env.tonemap_agx_contrast, "saturation": env.adjustment_saturation,
+		"contrast": env.adjustment_contrast, "brightness": env.adjustment_brightness, "curve": env.adjustment_color_correction}
+	_feet = _curve_of(spec["lift"], spec["gain"])
+	_day_feet = _curve_of(light["lift"], light["gain"])
+	sky.set("dress", _dress)
+	sky.call("_update")
+
+
+## at the end of each of the sky's updates, which have set the sun, the air and the exposure anew: the day's own light over them
+func _dress(sky: Node) -> void:
+	var env: Environment = sky.get("env")
+	var sun: DirectionalLight3D = sky.get("sun")
+	var s: Dictionary = sky.get("state")
+	var alt := float(s["sunAlt"])
+	var was_day := day
+	day = smoothstep(DAWN.x, DAWN.y, alt) * (1.0 - clampf(float(s["eclipse"]), 0.0, 1.0))
+	if grade != null:
+		grade.enabled = day > 0.0
+		grade.set("amount", day)
+	if day <= 0.0:
+		if was_day > 0.0:
+			env.fog_aerial_perspective = _was["aerial"]
+			env.tonemap_agx_contrast = _was["agx_contrast"]
+			env.adjustment_saturation = _was["saturation"]
+			env.adjustment_contrast = _was["contrast"]
+			env.adjustment_brightness = _was["brightness"]
+			env.adjustment_color_correction = _was["curve"]
+		return
+	var k: Vector4 = light["sun"]
+	var c := sun.light_color.srgb_to_linear()
+	var v := Vector3(c.r, c.g, c.b)
+	var w := v.lerp(SkyScript.sunlight(alt), float(light["warm"]) * day)
+	w *= v.dot(LUM) / maxf(w.dot(LUM), 1.0e-3)
+	var top := maxf(w.x, maxf(w.y, w.z))
+	if top > 1.0e-4:
+		w /= top
+		sun.light_color = Color(w.x, w.y, w.z).linear_to_srgb()
+		sun.light_energy *= top * lerpf(1.0, lerpf(k.x, k.y, smoothstep(k.z, k.w, alt)), day)
+	env.ambient_light_energy *= lerpf(1.0, float(light["ambient"]), day)
+	env.tonemap_exposure *= lerpf(1.0, float(light["exposure"]), day)
+	env.fog_density *= lerpf(1.0, float(light["fog"]), day)
+	env.fog_sun_scatter = lerpf(env.fog_sun_scatter, float(light["scatter"]), day)
+	env.fog_aerial_perspective = lerpf(_was["aerial"], light["aerial"], day)
+	env.tonemap_agx_contrast = lerpf(_was["agx_contrast"], light["agx_contrast"], day)
+	env.adjustment_saturation = lerpf(_was["saturation"], light["saturation"], day)
+	env.adjustment_contrast = lerpf(_was["contrast"], light["contrast"], day)
+	env.adjustment_brightness = lerpf(_was["brightness"], light["brightness"], day)
+	if absf(day - _curve_at) > 0.02 or (day == 1.0 and _curve_at != 1.0) or env.adjustment_color_correction == _was["curve"]:
+		_curve_at = day
+		var px := PackedByteArray()
+		px.resize(1024)
+		for i in 256:
+			var q := _feet.sample(i / 255.0).lerp(_day_feet.sample(i / 255.0), day)
+			px.encode_u32(4 * i, q.to_abgr32())
+		var img := Image.create_from_data(256, 1, false, Image.FORMAT_RGBA8, px)
+		# (a picture, not a GradientTexture1D: that one fills itself a frame late, and until then the whole frame is drawn in false colours)
+		if _curve == null:
+			_curve = ImageTexture.create_from_image(img)
+		else:
+			_curve.update(img)
+		env.adjustment_color_correction = _curve
 
 
 ## each frame, after KratorAir.update (which sets the veil's density by the mist and the rain): the shafts' energy by the

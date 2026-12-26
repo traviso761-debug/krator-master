@@ -243,6 +243,7 @@ func set_near_lite(on: bool) -> void:
 func _cache_skip() -> Array:
 	return CACHE_SKIP + ["origin", "anchor", "rebases", "mat_far", "_far_names", "_far_seen", "far_lite_on", "sheet_stats",
 		"rock_col_budget_ms", "rock_collide",
+		"_shape_kept",        # (the land's shapes while they are off: laying_out)
 		# the near build's material and its sync (THE NEAR BUILD: a chunk's material, never its arrays)
 		"mat_near", "_near_names", "_near_seen", "_near_eye", "_near_built", "near_lite_on", "near_flat", "_near_followers", "keep_arrays",
 		# the lakes' sheet index and the dry list: built from region_lakes and the ground when a lake is first drawn, which
@@ -458,6 +459,7 @@ func add_shape(R: Dictionary) -> Dictionary:
 		for sz: float in [float(R["gz0"]), gz1]:
 			bx = bx.expand(c + ax * sx + az * sz)
 	R["box"] = bx
+	R["humps"] = land_shape != null and land_shape.open and land_shape.soft("shape:" + str(R.get("id", "")))
 	shapes.append(R)
 	_invalidate_box_all(bx.position.x, bx.position.y, bx.end.x, bx.end.y)
 	return R
@@ -487,6 +489,22 @@ static func shape_h(R: Dictionary, x: float, z: float, h: float) -> float:
 	var H: PackedFloat32Array = R["H"]
 	var t := lerpf(lerpf(H[k], H[k + 1], tx), lerpf(H[k + nx], H[k + nx + 1], tx), tz)
 	return lerpf(h, t, w)
+
+
+## how far it covers the land's own ground at a place, 0 to 1
+static func shape_w(R: Dictionary, x: float, z: float) -> float:
+	var p := Vector2(x, z) - (R["c"] as Vector2)
+	var fx := (p.dot(R["ax"]) - float(R["gx0"])) / float(R["cell"])
+	var fz := (p.dot(R["az"]) - float(R["gz0"])) / float(R["cell"])
+	var nx: int = R["nx"]
+	var nz: int = R["nz"]
+	if fx < 0.0 or fz < 0.0 or fx > float(nx - 1) or fz > float(nz - 1):
+		return 0.0
+	var i := mini(int(fx), nx - 2)
+	var j := mini(int(fz), nz - 2)
+	var W: PackedFloat32Array = R["W"]
+	var k := j * nx + i
+	return lerpf(lerpf(W[k], W[k + 1], fx - i), lerpf(W[k + nx], W[k + nx + 1], fx - i), fz - j)
 
 
 var scarps: Array = []
@@ -712,7 +730,7 @@ func _carve_h_world(x: float, z: float, h: float, lv: int) -> float:
 	# before the dam's cut: laid after it, the cut easing out up the gorge passed through the gate and the fill stood 20 m up in
 	# 10 m, 480 m above the block's upstream end)
 	if fill_on and not in_block and in_dam:
-		h = theo_fill_h(x, z, h)
+		h = _filled(x, z, h, lv)
 	if in_dam:
 		h = dam_h(x, z, h)
 	h = terrace_h(x, z, h)
@@ -721,14 +739,18 @@ func _carve_h_world(x: float, z: float, h: float, lv: int) -> float:
 	for S: Dictionary in steps:
 		h = step_h(S, x, z, h)
 	for R: Dictionary in shapes:
+		var was := h
 		h = shape_h(R, x, z, h)
+		# (a station's own ground, laid over the land's: the land's low humps again, by as much as it covers them. krator/land_shape.gd)
+		if h != was and land_shape != null and R.get("humps", false):
+			h += shape_w(R, x, z) * float(land_shape.low_at(self, x, z, h, lv))
 	if not basins.is_empty():
 		var bl: Variant = _basin_bins.get(Vector2i(floori(x / BASIN_BIN), floori(z / BASIN_BIN)))
 		if bl != null:
 			for B: Dictionary in (bl as Array):
 				h = minf(h, basin_h(B, x, z))
 	if fill_on and not in_block and not in_dam:
-		h = theo_fill_h(x, z, h)
+		h = _filled(x, z, h, lv)
 	# (not in the dam's block: the page's canyon and its plateau are the ground there, Lake Theodiga's water their reservoir)
 	if lake_carves.size() > 0 and not in_block:
 		for K: Dictionary in lake_carves:
@@ -832,10 +854,20 @@ func _add_lake_carve(c: Vector2, ax: Vector2, a: float, b: float, level: float, 
 	return K
 
 
-## the basin raised over Erehwon's level (see THE THEODIGA LAKES): only ever raises, never inside a dug lake
+## the raised basin with the land's low humps on it again, by as much as it covers them (krator/land_shape.gd)
+func _filled(x: float, z: float, h: float, lv: int) -> float:
+	var f := _theo_fill(x, z, h)
+	return f.x if f.y <= 0.0 or land_shape == null or not land_shape.open else f.x + f.y * float(land_shape.low_at(self, x, z, f.x, lv))
+
+
 func theo_fill_h(x: float, z: float, h: float) -> float:
+	return _theo_fill(x, z, h).x
+
+
+## the basin raised over Erehwon's level (see THE THEODIGA LAKES): only ever raises, never inside a dug lake. And in y how far it is what one stands on
+func _theo_fill(x: float, z: float, h: float) -> Vector2:
 	if x <= FILL_BOX[0] or x >= FILL_BOX[2] or z <= FILL_BOX[1] or z >= FILL_BOX[3]:
-		return h
+		return Vector2(h, 0.0)
 	var e := minf(minf(x - FILL_BOX[0], FILL_BOX[2] - x), minf(z - FILL_BOX[1], FILL_BOX[3] - z))
 	# the distance to Erehwon's water, wavered: the fill eases in over 40 m inside it to 80 m outside
 	var i := clampi(int((x - FILL_BOX[0]) / FILL_CELL), 0, _fill_n.x - 1)
@@ -846,11 +878,11 @@ func theo_fill_h(x: float, z: float, h: float) -> float:
 	var sd := sd0 + (34.0 * sin(x * 0.0093 + z * 0.0061) + 22.0 * sin(x * 0.021 - z * 0.017 + 1.3)) * smoothstep(0.0, 120.0, sd0)
 	var w := smoothstep(0.0, 180.0, e) * smoothstep(8.0, 110.0, sd) * smoothstep(-566.0, -544.0, h)
 	if w <= 0.0:
-		return h
+		return Vector2(h, 0.0)
 	for pl: Vector2 in _fill_places:
 		w *= smoothstep(FILL_PLACE.x, FILL_PLACE.y, pl.distance_to(Vector2(x, z)))
 	if w <= 0.0:
-		return h
+		return Vector2(h, 0.0)
 	var ax := theo_ax()
 	var L := (THEO_C - FILL_FROM).length()
 	var p := Vector2(x, z) - FILL_FROM
@@ -860,7 +892,7 @@ func theo_fill_h(x: float, z: float, h: float) -> float:
 	# off the Ālph's line, beyond Theodiga (the Āis Drāi's floor to its east): a floor a little over Theodiga rising gently away
 	# from it, not the axis' tilt (which would bury that valley tens of metres)
 	F = minf(F, THEO_LEVEL + 3.0 + maxf(Vector2(x, z).distance_to(THEO_C) - THEO_A, 0.0) * 0.012)
-	return h + maxf(F - h, 0.0) * w
+	return Vector2(h + maxf(F - h, 0.0) * w, w * smoothstep(0.0, 0.8, F - h))
 
 
 ## Erehwon's water over FILL_BOX: a grid of its cells (lake_at is Erehwon's, the ground under its level), then the distance to
@@ -1182,8 +1214,10 @@ func river_widths() -> void:
 ## Memoised on the ground's state (krator/kbuild_cache.gd memo_state: the variables the carve wrote, read back for the same
 ## ground; 13 s of Xanadu's load): on a hit the chunks it reaches are marked stale and the rocks' hulls made, as the carve does
 func carve_rivers() -> void:
+	laying_out(true)
 	var hit: bool = KBuildCache.memo_state(self, "xa_rivers", [idx_dir, KBuildCache.dir_stat(idx_dir)], _carve_rivers_now, _cache_skip(),
 		CACHE_SKIP_PREFIX, ["stats"])
+	laying_out(false)
 	stats["river_cache"] = "hit" if hit else ("built" if KBuildCache.enabled() else "off")
 	if hit and riv_on:
 		_invalidate_box_all(riv_box.position.x, riv_box.position.y, riv_box.end.x, riv_box.end.y)

@@ -86,7 +86,8 @@ void vertex() {
 	float d = distance(w, ng_eye.xz) * (0.94 + 0.12 * (turf ? id : num));
 	float s = clamp((d - max(reach.x, 0.0)) / max(reach.y - max(reach.x, 0.0), 0.1), 0.0, 1.0);
 	many *= last > 0.5 ? 1.0 - smoothstep(0.35, 1.0, s) : mix(1.0, 0.42, s);
-	float own = stalk > 0.5 ? 1.0 : 1.0 - smoothstep(many, many + 0.10, b2 * 1.08);
+	// (none at all where there is next to none: one blade in twenty still stood on bare ash, strewn about like noodles)
+	float own = stalk > 0.5 ? 1.0 : (1.0 - smoothstep(many, many + 0.10, b2 * 1.08)) * smoothstep(0.03, 0.12, many);
 	H *= step(reach.x, d) * step(d, reach.y) * (last > 0.5 ? 1.0 - smoothstep(0.62, 1.0, s) : 1.0) * smoothstep(0.0, 0.2, ng_reach.y - d);
 	float dry = 1.0 - lush;
 	// only tall, dry grass sets seed

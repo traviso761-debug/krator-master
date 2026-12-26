@@ -15,6 +15,7 @@ var lie: RefCounted = null          # the biomes' rules for what grows (krator/b
 var core_bins := {}                 # Vector2i -> Array of [x, z, r] (unbuilt towns only for grass)
 var bush_core_bins := {}            # Vector2i -> Array of [x, z, r] (all town cores for wild maquis bushes)
 var trail_bins := {}                # Vector2i -> true (inter-town overland trail treads)
+var _ways: RefCounted = null        # and where they run to the metre, when they are worn into the ground (krator/land_ways.gd)
 var pave_bins := {}                 # Vector2i -> true (exact building lots & road carriageways inside built towns)
 var built_centres: Array = []       # Array of Vector2 scene positions of built towns
 
@@ -36,6 +37,7 @@ func _init(p_ground: RefCounted, p_flora: Node = null, p_overland_trails: Dictio
 		_bin_keeps()
 		return
 	trail_bins = p_overland_trails if not p_overland_trails.is_empty() else (flora.get("trail_bins") as Dictionary)
+	_ways = p_ground.get("land_ways") if not p_overland_trails.is_empty() else null
 	rebuild_town_cores()
 
 
@@ -377,7 +379,7 @@ func kept_out(x: float, z: float) -> bool:
 		return true
 	if pave_bins.has(Vector2i(floori(x / PAVE_BIN), floori(z / PAVE_BIN))):
 		return true
-	if trail_bins.has(Vector2i(floori(x / XaFlora.TRAIL_BIN), floori(z / XaFlora.TRAIL_BIN))):
+	if trail_bins.has(Vector2i(floori(x / XaFlora.TRAIL_BIN), floori(z / XaFlora.TRAIL_BIN))) and (_ways == null or absf(float(_ways.call("near", x, z, 2.0))) < 1.4):
 		return true
 	for c_v: Variant in (core_bins.get(Vector2i(floori(x / BIN), floori(z / BIN)), []) as Array):
 		var c: Array = c_v

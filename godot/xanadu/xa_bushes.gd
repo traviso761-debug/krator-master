@@ -171,6 +171,7 @@ func _place(at: Vector2) -> Array:
 	var gmax: float = sampler.get("grass_slope_max") if sampler.get("grass_slope_max") != null else 0.42
 	var fl: Variant = sampler.get("flora")
 	var lie: Variant = sampler.get("lie")
+	var ways: Variant = (sampler.get("ground") as Object).get("land_ways") if sampler.get("ground") != null else null
 	for j in range(-n, n + 1):
 		for i in range(-n, n + 1):
 			var ci := floorf(s0.x) + i
@@ -187,6 +188,8 @@ func _place(at: Vector2) -> Array:
 			if b_out or float(sampler.call("slope", x, z)) > gmax:
 				continue
 			if fl != null and bool((fl as Object).call("_in_house", x, z, r + 1.5 - XaFlora.TRAIL_CLEAR)):
+				continue
+			if ways != null and absf(float(ways.call("near", x, z, r + 1.3))) < r + 1.3:
 				continue
 			var y: float = sampler.call("terrain_h", x, z)
 			if float(sampler.call("water_h", x, z)) > y - 0.2:

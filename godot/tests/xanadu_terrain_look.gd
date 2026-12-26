@@ -8,6 +8,8 @@ extends SceneTree
 ## --states=off,on,biomes,slots,dished   which grounds: as it is, by the rules, and the rules' own maps (bs_debug)
 ## --states=dark,laid   the Rift by night without its plants' light (xanadu/xa_rift_glow.gd) and with it, in one run (--hour=23)
 ## --states=squared,laid   the ground with its marks of a grid (as with --no-woods-turn --no-near-detile) and without them, in one run
+## --states=flat,laid   the ground as with --no-land-shape (krator/land_shape.gd: its swells, knolls and gullies) and with them, in one run;
+##                 without plants (--no-flora --no-rocks): what stands is not moved between the two
 ## --states=laid   the scene as it lays itself, nothing swapped: with --soils the biomes' ground, the near ground at the walker's feet
 ##                 (krator/near_ground.gd) and the plants by the rules; without it the world as it is
 ## --frames=<n>    frames drawn before a picture is kept (6)     --hour=<h> (8.6)
@@ -63,7 +65,7 @@ var basin := false
 var region: RefCounted
 var out_dir := ""
 var views: Array[Array] = []
-const LAID := ["laid", "dark", "squared"]
+const LAID := ["laid", "dark", "squared", "flat"]
 var states: Array[String] = ["off", "on"]
 var frames := 6
 var hour := 8.6
@@ -132,34 +134,19 @@ var _kept_glow: RefCounted = null
 
 
 func _view(v: Array) -> void:
-	var t0 := Time.get_ticks_msec()
-	var off: Vector2 = region.get("off")
-	var e := Vector2(v[1], v[2]) - off
-	var a := Vector2(v[4], v[5]) - off
-	scene.callv("jump_to", [e.x, e.y, float(v[3])] + ([] if basin else [false]))
-	var o: Vector2 = region.get("origin")
-	var ye: float = region.call("height_at", e.x, e.y)
-	var ya: float = region.call("height_at", a.x, a.y)
-	scene.call("_look_from", Vector3(e.x - o.x, ye + float(v[3]), e.y - o.y), Vector3(a.x - o.x, ya + float(v[6]), a.y - o.y))
-	(scene.get("cam") as Camera3D).fov = float(v[7])
-	var sky: Object = scene.get("sky")
-	sky.set("hour", hour)
-	sky.call("_update")
-	for i in 8:
-		await process_frame
-	# (and its water, a few rows a frame: while any are left the region holds no place its water was last laid from)
-	while not (bool(region.call("is_settled")) and (region.get("_last_water") as Vector2).is_finite()) and Time.get_ticks_msec() - t0 < 240000:
-		await process_frame
-	print("%s: settled %s in %.0f s, the eye %.0f m up at %.0f m" % [v[0], region.call("is_settled"), (Time.get_ticks_msec() - t0) / 1000.0, v[3], ye])
+	_shapes(states[0] != "flat")
+	var e: Vector2 = await _stand(v)
 	for l: DirectionalLight3D in root.find_children("*", "DirectionalLight3D", true, false):
 		print("  light %s: %.2f of %s from %s, shown %s" % [l.name, l.light_energy, l.light_color, l.global_basis.z.snappedf(0.01), l.is_visible_in_tree()])
 	for we: WorldEnvironment in root.find_children("*", "WorldEnvironment", true, false):
 		var en := we.environment
 		print("  air: ambient %.2f of %s, the sky's share %.2f, exposure %.2f, contrast %.2f, saturation %.2f, brightness %.2f" % [en.ambient_light_energy, en.ambient_light_color,
 			en.ambient_light_sky_contribution, en.tonemap_exposure, en.adjustment_contrast, en.adjustment_saturation, en.adjustment_brightness])
-	await _life(Vector2(e.x, e.y))
+	await _life(e)
 	for s in states:
 		if LAID.has(s):
+			if _shapes(s != "flat"):
+				await _stand(v)
 			_rift_light(s != "dark")
 			for k: String in ["woods_turn", "near_detile"]:
 				(region.get("mat_ground") as ShaderMaterial).set_shader_parameter(k, 0.0 if s == "squared" or OS.get_cmdline_user_args().has("--no-" + k.replace("_", "-")) else 1.0)
@@ -180,6 +167,42 @@ func _view(v: Array) -> void:
 		var g := gpu.slice(mini(3, gpu.size() - 1))
 		g.sort()
 		print("  %s_%s.png  gpu %.2f ms a frame, %.1f s for %d frames" % [v[0], s, g[g.size() / 2], (Time.get_ticks_msec() - t1) / 1000.0, frames])
+
+
+## the eye set down in a view, and the ground, the water and the sky about it ready; back comes its place in the scene's frame
+func _stand(v: Array) -> Vector2:
+	var t0 := Time.get_ticks_msec()
+	var off: Vector2 = region.get("off")
+	var e := Vector2(v[1], v[2]) - off
+	var a := Vector2(v[4], v[5]) - off
+	scene.callv("jump_to", [e.x, e.y, float(v[3])] + ([] if basin else [false]))
+	var o: Vector2 = region.get("origin")
+	var ye: float = region.call("height_at", e.x, e.y)
+	var ya: float = region.call("height_at", a.x, a.y)
+	scene.call("_look_from", Vector3(e.x - o.x, ye + float(v[3]), e.y - o.y), Vector3(a.x - o.x, ya + float(v[6]), a.y - o.y))
+	(scene.get("cam") as Camera3D).fov = float(v[7])
+	var sky: Object = scene.get("sky")
+	sky.set("hour", hour)
+	sky.call("_update")
+	for i in 8:
+		await process_frame
+	# (and its water, a few rows a frame: while any are left the region holds no place its water was last laid from)
+	while not (bool(region.call("is_settled")) and (region.get("_last_water") as Vector2).is_finite()) and Time.get_ticks_msec() - t0 < 240000:
+		await process_frame
+	print("%s: settled %s in %.0f s, the eye %.0f m up at %.0f m" % [v[0], region.call("is_settled"), (Time.get_ticks_msec() - t0) / 1000.0, v[3], ye])
+	return e
+
+
+## the land's middle shapes (krator/land_shape.gd) on it or off it; whether that changed anything
+var _kept_shape: RefCounted = null
+func _shapes(on: bool) -> bool:
+	var now: RefCounted = region.get("land_shape")
+	if (now != null) == on or (on and _kept_shape == null):
+		return false
+	if not on:
+		_kept_shape = now
+	region.call("set_land_shape", _kept_shape if on else null)
+	return true
 
 
 ## what grows and lies about round the eye stands before a picture is taken, as the scene's own shots have it (xanadu_open.gd); at is

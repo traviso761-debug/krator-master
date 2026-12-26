@@ -2,6 +2,7 @@
 // functions here wherever the biomes' soils are on. Drawn as a chunk of the land they change nothing but a step down where the near
 // ground lies over it; built with NEAR_GROUND, the same shader draws the rings that follow the walker, so the two cannot differ.
 #ifdef NEAR_GROUND
+#define NG_WAYS 96
 #include "res://shaders/lib/near_ground.gdshaderinc"
 uniform vec3 ng_eye = vec3(0.0);      // the eye the rings were laid round (local)
 const float NG_HALF = 64.0;           // half a ring, in its own cells
@@ -20,11 +21,20 @@ vec3 ng_vertex(vec3 p, mat4 m, inout vec3 w, inout vec4 c, inout vec3 n, inout v
 	float leave;
 	vec4 k;
 	float y = ng_land(at + ng_shift, n, leave, k);
-	vec4 air = ng_air(at + ng_shift, k);
+	vec2 rills;
+	vec4 air = ng_air(at + ng_shift, k, rills);
 	w = vec3(at.x, y, at.y);
 	c = vec4(air.x, 0.0, 0.0, 1.0);
 	a = vec4(air.y, air.z, 0.0, 0.0);
-	t = vec4(air.w, 0.0, 0.0, 0.0);
+	if (ng_ways > 0) {      // (the metres to a trail's middle, as the chunks' vertices carry them: lib/biome_soils bs_trod)
+		vec2 across;
+		a.w = 1000.0 + ng_way_at(at - ng_way_o, across);
+	}
+	if (ng_tracks > 0.0 && abs(a.w - 1000.0) > 7.0) {      // (or to a track's, out to where the relief ends)
+		vec2 up;
+		a.w = 3000.0 + ng_track(at + ng_shift, y, n, leave, air, up) * (1.0 + 9.0 * smoothstep(30.0, 52.0, distance(at, ng_eye.xz)));
+	}
+	t = vec4(air.w, rills, rills.x);
 	float d = distance(w, ng_eye);
 	// (its last few metres lie a finger over the chunk they end on)
 	return vec3(g.x, y + ng_relief(at + ng_shift, at, d) + 0.02 * step(1.0, cell) * smoothstep(48.0, 56.0, max(e.x, e.y) * cell) - m[3].y, g.y);

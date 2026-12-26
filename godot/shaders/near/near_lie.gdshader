@@ -6,6 +6,7 @@
 shader_type canvas_item;
 render_mode unshaded, blend_disabled;
 #define NEAR_LIE
+#define NG_WAYS 96
 //@noise@ (krator/near_ground.gd puts the ground's own noise here: esper/es_ground.gdshader hsh_fin, hsh and vn)
 
 #include "res://shaders/lib/biome_soils.gdshaderinc"
@@ -183,6 +184,15 @@ float ng_drift(ivec2 X, vec2 f) {
 	return 0.25 + 1.50 * smoothstep(-0.18, 0.24, 0.40 * ng_tn(X, f, 4, 3, 38, 59) + 0.30 * ng_tn(X, f, 5, -12, 49, 61) + 0.40 * ng_tn(X, f, 15, 8, 23, 47) + 0.26 * ng_tn(X, f, 24, 7, 11, 53));
 }
 
+// how stony a place is w metres from a trail's middle, where it would be `many`: the wash has bared the trail's own stones (own: how many its soil
+// has) and feet have kicked them aside, so they lie heaped in drifts along its edges, and a few of them trodden into it. (By the turf beside it
+// alone, a meadow's trail had none. And a drift is a heap, 2 and not 1 at its thickest: one stone in two squares of a hand's breadth was a few dots)
+float ng_kicked(float many, float own, float w, float drift) {
+	float trod = 1.0 - smoothstep(0.70, 1.55, w);
+	float edge = smoothstep(0.30, 0.90, w) * (1.0 - smoothstep(1.10, 2.0, w));
+	return clamp(many * (1.0 - 0.70 * trod) + (1.0 - exp(-6.0 * own)) * (edge * (0.20 + 2.05 * smoothstep(0.45, 1.55, drift)) + 0.30 * trod * smoothstep(0.30, 1.50, drift)), 0.0, 2.0);
+}
+
 void fragment() {
 	ivec2 px = ivec2(floor(FRAGCOORD.xy));
 	ivec2 t = ng_window.xy + ((px / 128 - ng_window.xy) & ivec2(7));
@@ -194,9 +204,28 @@ void fragment() {
 	float leave;
 	vec4 w;
 	float y = ng_land(s, n, leave, w);
+	vec2 rills;
+	vec4 post = ng_air(s, w, rills);
 	float macro = vn(q * macro_scale) * 0.6 + vn(q * macro_scale * 3.7) * 0.4;
+	// a trail, where one runs here (krator/land_ways.gd): the metres to its middle, and the way they grow
+	vec2 here = vec2((t - ng_window.xy) * ng_window.z) + at;
+	vec2 across = vec2(0.0);
+	float way = ng_ways > 0 ? ng_way_at(here, across) : 99.0;
+	float told = way > 98.0 ? 0.0 : 1000.0 + way;
+	// or a track, a fifth as wide (ng_track)
+	float slim = 1.0;
+	if (abs(way) > 7.0) {
+		vec2 up;
+		float k = ng_track(s, y, n, leave, post, up);
+		if (k < 98.0) {
+			slim = BS_TRACK;
+			across = up;
+			way = k;
+			told = 3000.0 + k;
+		}
+	}
 	BsGround g = bs_ground(vec3(s.x, y, s.y), vec3(q.x + 0.004, y, q.y + 0.004), vec3(tx, 0.0, 0.0), vec3(0.0, 0.0, tx), n, n.y,
-		clamp(ng_air(s, w).x, 0.0, 1.0), 0.0, 0.0, vec3(macro, 0.0, 0.0));
+		clamp(post.x, 0.0, 1.0), 0.0, 0.0, vec3(macro, 0.0, 0.0), told);
 	int la = int(bs_t(g.s1 & 63, g.s1 >> 6).x + 0.5);
 	int lb = int(bs_t(g.s2 & 63, g.s2 >> 6).x + 0.5);
 	vec4 a = texelFetch(ng_soils, ivec2(la, 0), 0);
@@ -223,6 +252,24 @@ void fragment() {
 		shape += cut * (0.05 - 0.21 * bed.x - 0.085 * bed.y - 0.030 * bed.z);
 		stony = clamp(stony + cut * 0.35 * bed.x * bed.x * step(0.02, more.x), 0.0, 1.0);
 	}
+	// THE TRAIL: trodden hard, so its lumps are worn low, and a little hollow; level from side to side on a slope, cut in above and built out below;
+	// a bank a hand high along it, with the turf's own edge on top. Most of its stones feet have kicked aside, and they lie along its edges
+	float loose = more.x;      // (how stony the ground beside it is)
+	if (g.way < 9.0) {
+		loose = (g.s1 & 63) == 48 ? (g.share > 0.003 ? texelFetch(ng_soils, ivec2(lb, 1), 0).x : loose) : ((g.s2 & 63) == 48 ? texelFetch(ng_soils, ivec2(la, 1), 0).x : loose);
+		shape *= 1.0 - 0.55 * g.trod;
+		shape += clamp(dot(n.xz, across) / max(n.y, 0.3) * way, -0.16, 0.16) * (1.0 - smoothstep(1.2, 2.6, g.way));
+		shape += 0.15 * slim * smoothstep(0.75, 1.75, g.way) * (1.0 - smoothstep(3.2, 8.0, g.way)) - 0.045 * (1.0 - smoothstep(0.2, 1.1, g.way));
+		float own = 0.0;
+		if (slim == 1.0) {
+			own = texelFetch(ng_soils, ivec2(int(bs_t(48, g.s1 >> 6).x + 0.5), 1), 0).x;
+			// uneven underfoot, and where rain has run down it a groove that wanders from one side to the other, lost and found
+			float run = way - 1.7 * ng_tn(X, f, 5, 2, 23, 131);
+			shape += g.trod * (0.045 * ng_tn(X, f, 11, 7, 9, 137) - 0.042 * exp(-run * run / 0.020) * smoothstep(-0.10, 0.12, ng_tn(X, f, 3, 5, 17, 139)));
+		}
+		stony = ng_kicked(stony, own, g.way, ng_drift(X, f));
+		shape += 0.035 * smoothstep(0.7, 1.9, stony);
+	}
 	// a boulder lies among its own rubble, with the soil crept up round it
 	float foot = 0.0;
 	float creep = 0.0;
@@ -232,7 +279,12 @@ void fragment() {
 		if (ng_stone(c, 3, 1.0).z <= 0.0) {
 			continue;
 		}
-		vec4 r = ng_stone(c, 3, clamp(more.x * ng_drift(X + 2 * c + 1 - ivec2(floor(s)), vec2(0.0)), 0.0, 1.0) * bare);
+		float many = clamp(loose * ng_drift(X + 2 * c + 1 - ivec2(floor(s)), vec2(0.0)), 0.0, 1.0);
+		if (g.way < 6.0 && slim == 1.0) {
+			vec2 any;
+			many *= step(BS_WAY + 1.1, abs(ng_way_at(here + 2.0 * vec2(c) + 1.0 - s, any)));
+		}
+		vec4 r = ng_stone(c, 3, many * bare);
 		if (r.z > 0.0) {
 			float e = distance(s, (vec2(c) + r.xy) * 2.0) / r.z;
 			foot = max(foot, 1.0 - smoothstep(0.9, 2.8, e));
@@ -240,14 +292,14 @@ void fragment() {
 		}
 	}
 	shape += 0.20 * creep;
-	stony = max(stony, foot * bare * smoothstep(0.02, 0.10, more.x));
+	stony = max(stony, foot * bare * smoothstep(0.02, 0.10, loose) * (1.0 - 0.7 * g.trod));
 	// SNOW, where the ground's shader paints it (one function for both): a drift ends in a lip a few fingers high and rises behind it to a hand and a
 	// half, fills the hollows and buries the stones. Here the wind has carved it in ripples, there the sun has melted it into cups
 	float snow = 0.0;
 	float bank = 0.0;
 	if (y > g.snow_y - 2.4 * snow_soft) {
 		float rs = smoothstep(0.97, 0.80, n.y) * smoothstep(0.30, 0.55, n.y);
-		float hollow = rs > 0.001 ? rs * (0.50 * bs_gullies(q, n, macro, tx).z - 0.22) : 0.0;
+		float hollow = rs > 0.001 ? rs * (0.50 * bs_gullies(q, n, macro, tx, vec3(rills, rills.x)).z - 0.22) : 0.0;
 		float in_ = bs_snow(vec3(q.x, y, q.y), n, n.y, 0.5 * tx, 0.0, g.snow_y, snow_soft, g.snow_k, g.slow, 0.0, hollow).x;
 		snow = 1.0 / (1.0 + exp(-7.0 * in_));
 		if (snow > 0.002) {
@@ -259,11 +311,14 @@ void fragment() {
 		}
 	}
 	// and where the year is too dry for turf, here and there a tussock of dry grass, by the soil: none on salt, few on a dune
-	vec4 air = ng_air(s, w) * vec4(1.0, 4080.0, 63.75, 1.0) - vec4(0.0, 0.0, 40.0, 0.0);      // (rain in millimetres a year, warmth in degrees)
+	vec4 air = post * vec4(1.0, 4080.0, 63.75, 1.0) - vec4(0.0, 0.0, 40.0, 0.0);      // (rain in millimetres a year, warmth in degrees)
 	float scrub = mix(texelFetch(ng_soils, ivec2(la, 3), 0).x, texelFetch(ng_soils, ivec2(lb, 3), 0).x, g.share)
-		* smoothstep(40.0, 190.0, air.y) * smoothstep(-9.0, -3.0, air.z) * smoothstep(-0.10, 0.16, ng_tn(X, f, 5, 12, 83, 71) + 0.5 * ng_tn(X, f, 4, -3, 11, 73));
-	float grass = floor(clamp(max(g.sward, scrub), 0.0, 1.0) * bare * (1.0 - snow) * smoothstep(0.3, 0.9, leave) * 15.0 + 0.5);
+		* smoothstep(40.0, 190.0, air.y) * smoothstep(-9.0, -3.0, air.z) * smoothstep(-0.10, 0.16, ng_tn(X, f, 5, 12, 83, 71) + 0.5 * ng_tn(X, f, 4, -3, 11, 73))
+		* (1.0 - g.trod);
+	float grass = floor(clamp(max(g.sward, scrub), 0.0, 1.0) * mix(0.50, 1.0, smoothstep(0.9, 2.3, g.way)) * bare * (1.0 - snow) * smoothstep(0.3, 0.9, leave) * 15.0 + 0.5);
 	shape = shape * (1.0 - 0.62 * snow) + bank;
+	// (how stony it is goes under 0 on a trail: there no boulder lies, ng_stone)
+	stony *= slim == 1.0 && g.way < BS_WAY + 1.1 ? -1.0 : 1.0;
 	COLOR = vec4(vec3(grain * (1.0 - snow) + shape, shape, stony * (1.0 - 0.94 * snow)) * leave,
 		grass + (scrub > g.sward ? 0.0 : 0.02 + 0.95 * clamp(g.lush, 0.0, 1.0)));
 }

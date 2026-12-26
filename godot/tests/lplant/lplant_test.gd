@@ -437,31 +437,33 @@ func _process(_dt: float) -> bool:
 	# the ring the walker's eye lays (follow's path: _compute on a worker, then _apply) draws with the flower shader, not
 	# Godot's default white (2026-12-17: only rebuild() made the material, and the open world's ring drew white cards)
 	w1.call("_apply", r1)
-	var fhm: MultiMeshInstance3D = w1.get("_mm_head")
-	ok("the follow path's flowers draw with the flower shader", fhm != null and fhm.material_override is ShaderMaterial
-		and (fhm.material_override as ShaderMaterial).shader != null and (fhm.material_override as ShaderMaterial).shader.resource_path.ends_with("wildflower.gdshader"))
+	ok("the follow path's flowers draw with the flower shaders (%s)" % ", ".join(_shaders_of(w1)), _shaders_of(w1) ==
+		(["wildflower.gdshader"] if WF.old_look else ["wildflower_card.gdshader", "wildflower_plant.gdshader"]))
 	# THE FAR FIELD: patches past the near ring, out to far_r, each the drift's colour, and none where none is asked
 	var w3: Node3D = WF.new()
 	w3.call("configure", {"layout": "clusters", "palette": "meadow", "far_r": 160.0})
 	w3.call("setup", 7, Vector2(0.0, 0.0), 30.0, func(_x: float, _z: float) -> float: return 0.0)
 	var r4: Dictionary = w3.call("_compute", Vector2(0.0, 0.0))
-	var fb: PackedFloat32Array = r4["far"]
+	var fb := _far_of(r4)
 	var near_in := 0
 	var far_out := 0
 	for i in range(0, fb.size(), 16):
 		var d := Vector2(fb[i + 3], fb[i + 11]).length()
-		if d < 30.0 * 0.6 - 2.0:
+		if WF.old_look and d < 30.0 * 0.6 - 2.0:         # (the sheet has none left out: its shader fades it under the ring, below)
 			near_in += 1
 		if d > 160.0 + 2.0:
 			far_out += 1
 	ok("the far field lays patches between the ring and far_r (%d patches, %d ms)" % [fb.size() / 16, (r4["stats"] as Dictionary)["ms"]],
 		fb.size() / 16 > 200 and near_in == 0 and far_out == 0)
 	var r5: Dictionary = w1.call("_compute", Vector2(0.0, 0.0))
-	ok("  negative: no far field unless far_r is set (%d)" % [(r5["far"] as PackedFloat32Array).size() / 16], (r5["far"] as PackedFloat32Array).is_empty())
+	ok("  negative: no far field unless far_r is set (%d)" % [_far_of(r5).size() / 16], _far_of(r5).is_empty())
 	w3.call("_apply", r4)
-	var fm: MultiMeshInstance3D = w3.get("_mm_far")
-	ok("  the far patches draw with wildflower_far.gdshader", fm != null and fm.material_override is ShaderMaterial
-		and (fm.material_override as ShaderMaterial).shader.resource_path.ends_with("wildflower_far.gdshader"))
+	var fm: GeometryInstance3D = w3.get("_mm_far" if WF.old_look else "_sheet_mi")
+	ok("  the far drifts draw with their own shader", fm != null and fm.material_override is ShaderMaterial
+		and (fm.material_override as ShaderMaterial).shader.resource_path.ends_with("wildflower_far.gdshader" if WF.old_look else "wildflower_sheet.gdshader"))
+	if not WF.old_look and fm != null:
+		var out_: Vector2 = (fm.material_override as ShaderMaterial).get_shader_parameter("near_out")
+		ok("  and give way to the plants inside the ring (from %.0f to %.0f m of 30)" % [out_.y, out_.x], out_.y < 30.0 and out_.x >= 30.0 * 0.6)
 	# PASTEL (Oidong Valley) & OPALESCENT (Opal Valley) palettes + spatial palette_fn/active_fn checks
 	var wp: Node3D = WF.new()
 	wp.call("configure", {"layout": "clusters", "coverage": 0.14, "palette": "pastel", "far_r": 120.0})
@@ -469,7 +471,7 @@ func _process(_dt: float) -> bool:
 	var rp: Dictionary = wp.call("_compute", Vector2(0.0, 0.0))
 	var bp_h: PackedFloat32Array = rp["heads"]
 	var bp_s: PackedFloat32Array = rp["spikes"]
-	var bp_f: PackedFloat32Array = rp["far"]
+	var bp_f := _far_of(rp)
 	var p_bad_style := 0
 	var p_bad_sat := 0
 	for i in range(0, bp_h.size(), 16):
@@ -499,7 +501,7 @@ func _process(_dt: float) -> bool:
 	var ro: Dictionary = wo.call("_compute", Vector2(0.0, 0.0))
 	var bo_h: PackedFloat32Array = ro["heads"]
 	var bo_s: PackedFloat32Array = ro["spikes"]
-	var bo_f: PackedFloat32Array = ro["far"]
+	var bo_f := _far_of(ro)
 	var o_bad_style := 0
 	var o_green := 0
 	for i in range(0, bo_h.size(), 16):
@@ -550,7 +552,7 @@ func _process(_dt: float) -> bool:
 	wm.set("active_fn", func(_at: Vector2, _reach: float) -> bool: return false)
 	var r_off: Dictionary = wm.call("_compute", Vector2(0.0, 0.0))
 	ok("  negative: active_fn=false emits zero heads, spikes, and far patches",
-		(r_off["heads"] as PackedFloat32Array).is_empty() and (r_off["spikes"] as PackedFloat32Array).is_empty() and (r_off["far"] as PackedFloat32Array).is_empty())
+		(r_off["heads"] as PackedFloat32Array).is_empty() and (r_off["spikes"] as PackedFloat32Array).is_empty() and _far_of(r_off).is_empty())
 	wp.free()
 	wo.free()
 	wm.free()
@@ -1335,3 +1337,30 @@ func _process(_dt: float) -> bool:
 	print("%d passed, %d failed" % [passes, fails])
 	quit(1 if fails > 0 else 0)
 	return true
+
+
+## the far drifts of a laying, 16 floats a place, whichever way they are drawn: x at 3, z at 11, the colour at 12, the share at 15 (negative: opalescent)
+func _far_of(R: Dictionary) -> PackedFloat32Array:
+	if R.has("far"):
+		return R["far"]
+	var S: Dictionary = R.get("sheet", {})
+	var out := PackedFloat32Array()
+	var at: PackedVector3Array = S.get("verts", PackedVector3Array())
+	for i in at.size():
+		var c: Color = (S["cols"] as PackedColorArray)[i]
+		if c.a <= 0.0:      # (the sheet's own empty corners)
+			continue
+		out.append_array(PackedFloat32Array([0, 0, 0, at[i].x, 0, 0, 0, at[i].y, 0, 0, 0, at[i].z, c.r, c.g, c.b, (S["more"] as PackedFloat32Array)[i * 4 + 3]]))
+	return out
+
+
+## the shaders a layer's nodes draw with, each once
+func _shaders_of(w: Node3D) -> Array:
+	var out := {}
+	for c: Node in w.get_children():
+		if c is GeometryInstance3D:
+			var m := (c as GeometryInstance3D).material_override as ShaderMaterial
+			out[m.shader.resource_path.get_file() if m != null and m.shader != null else "none"] = true
+	var names := out.keys()
+	names.sort()
+	return names

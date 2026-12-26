@@ -34,6 +34,8 @@ render_mode cull_disabled;
 #include "res://shaders/lib/klight.gdshaderinc"
 // KRATOR 10: frost and snow on the upper sides (shaders/lib/frost.gdshaderinc)
 #include "res://shaders/lib/frost.gdshaderinc"
+// KRATOR 16: a green leaf is of a piece with the grass it stands in (land_green, 0 outside the open world)
+#include "res://shaders/lib/land_green.gdshaderinc"
 
 group_uniforms leaf_material;
 
@@ -250,7 +252,7 @@ void fragment() {
 		vec4 leaf_color = textureLod(leaf_texture, auv, lod);
 		NORMAL_MAP = textureLod(leaf_normal, auv, lod).rgb;
 		NORMAL_MAP_DEPTH = leaf_normal_map_depth;
-		ALBEDO = leaf_color.rgb * leaf_tint * rand;
+		ALBEDO = land_greened(leaf_color.rgb * leaf_tint * rand);
 		ALPHA = leaf_color.a;
 		// KRATOR 15
 		float cut = leaf_alpha_scissors_threshold;

@@ -15,6 +15,7 @@ render_mode cull_disabled, diffuse_burley, specular_schlick_ggx, skip_vertex_tra
 #include "res://shaders/lib/fire.gdshaderinc"
 #include "res://shaders/lib/lampglow.gdshaderinc"   // the street lamps' map at night (krator/lamp_glow.gd)
 #include "res://shaders/lib/frost.gdshaderinc"
+#include "res://shaders/lib/land_green.gdshaderinc"   // a green leaf of a piece with the grass it stands in (0 outside the open world)
 #include "res://shaders/lib/klight.gdshaderinc"   // the sun under the sky's clouds (SHADER-PARITY.md row 1)
 // (1: a plant the fire cycle itself drew, the bloom: krator/fire/kburn_cycle.gd; the burn does not touch it)
 instance uniform float fire_skip = 0.0;
@@ -255,7 +256,7 @@ void fragment() {
 			tx_lum = clamp(tx_lum * desat_gain, 0.0, 1.15);
 			tx_lin_f = vec3(tx_lum);
 		}
-		vec3 lin_leaf = clamp(tx_lin_f * c, vec3(0.0), vec3(8.0));
+		vec3 lin_leaf = land_greened(clamp(tx_lin_f * c, vec3(0.0), vec3(8.0)));
 		if (dream_k > 0.0) {
 			float fr_d = pow(clamp(1.0 - abs(dot(N_world, V_dir)), 0.0, 1.0), 2.1);
 			float sun_fw = smoothstep(-0.25, 0.85, dot(-V_dir, sdir_w));

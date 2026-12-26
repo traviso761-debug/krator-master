@@ -13,6 +13,7 @@ const Region := preload("res://krator/xa_region_ground.gd")
 const Dam := preload("res://xanadu/xa_dam.gd")
 const LakeMount := preload("res://xsphere/xs_lake_mount.gd")
 const FILE := "res://../openworld/xanadu-sphere/stands.json"
+const GAME := "res://data/xanadu-sphere/stands.json"      # the same, where a packaged game has it too: krator/land_shape.gd holds the land's shapes off it
 const DAM_R := 1600.0           # the dam's cut with its slopes laid back, the plateau's fill and the gorge below it (DAM_UO + DAM_EASE, DAM_W1 + DAM_OPEN)
 const LONE_R := 300.0           # round what a biome's builder sets down with no box of its own
 const TRAIL_HALF := 72.0        # Mount Abora's trail, its bench and its cut
@@ -57,9 +58,10 @@ func _process(_dt: float) -> bool:
 			else:
 				now[k].append_array(had.filter(func(r: Array) -> bool: return r[-1] == "spare"))
 			now[k].sort_custom(func(p: Array, q: Array) -> bool: return _key(p) < _key(q))
-		var f := FileAccess.open(ProjectSettings.globalize_path(FILE), FileAccess.WRITE)
-		f.store_string(text(now))
-		f.close()
+		for to in [FILE, GAME]:
+			var f := FileAccess.open(ProjectSettings.globalize_path(to), FileAccess.WRITE)
+			f.store_string(text(now))
+			f.close()
 		print("wrote openworld/xanadu-sphere/stands.json: %d boxes, %d discs, %d lines" % [now["boxes"].size(), now["discs"].size(), now["lines"].size()])
 	quit(bad)
 	return true

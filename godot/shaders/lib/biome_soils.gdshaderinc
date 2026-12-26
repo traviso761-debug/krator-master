@@ -19,6 +19,7 @@ uniform vec4 bs_box = vec4(0.0, 0.0, 1.0, 1.0);                   // where it be
 uniform sampler2D bs_rules : filter_nearest, repeat_disable;      // the table (krator/biome_soils.gd table())
 uniform float bs_cell = 64.0;                                     // the map's cell, metres
 uniform int bs_pairs = 0;                                         // the table's row where the borders begin
+uniform int bs_wide_at = -1;                                      // the pictures' layer with the scanned rock wall, the next two a meadow and a stony slope; -1: none
 #ifdef BIOME_SOILS_MAPS
 uniform int bs_debug = 0;                                         // 1 the biomes and their line, 2 the soils' slots, 3 dished
 #endif
@@ -53,6 +54,8 @@ struct BsGround {
 	float share;
 	float over;
 	float h;
+	float trod;     // how trodden the place is, and the metres to a way's middle as its worn edge has them (99: none near; a track's as if it were a trail's width)
+	float way;
 #endif
 };
 
@@ -282,9 +285,10 @@ vec2 bs_gully(vec2 p, vec2 ac) {
 // a slope's gullies, three sets of them. (A ridged noise cut at its middle was loops, their rims a razor's edge that broke up in steps. Water runs
 // down: each set here lies along the fall of the land as the wider sets have already cut it, so the small ones run into the large from both
 // sides, deep on their spurs and all but filled in their floors, and whole stretches are cut deeper than others.) q: the scene's place, macro:
-// the ground's broadest light and dark, px: the pixel's size along the ground. xy: which way they tilt the slope, z: how far down one the place lies
-vec3 bs_gullies(vec2 q, vec3 nrm, float macro, float px) {
-	float cav = -0.15;
+// the ground's broadest light and dark, px: the pixel's size along the ground, has: x and z how far the two wider sets and the small one stand here in
+// the land itself (krator/land_shape.gd), y how deep in those the place lies. xy: which way they tilt the slope, z: how far down one the place lies
+vec3 bs_gullies(vec2 q, vec3 nrm, float macro, float px, vec3 has) {
+	float cav = has.y - 0.15;
 	vec2 way = nrm.xz / max(nrm.y, 0.2);
 	vec2 cut = vec2(0.0);
 	float spur = 0.62 * (0.35 + 0.81 * smoothstep(0.30, 0.62, macro));
@@ -293,6 +297,10 @@ vec3 bs_gullies(vec2 q, vec3 nrm, float macro, float px) {
 		float raa = 1.0 - smoothstep(0.12, 0.4, px / wl);
 		if (raa <= 0.0) {
 			break;
+		}
+		raa *= 1.0 - (oc < 2 ? has.x : has.z);
+		if (raa <= 0.0) {
+			continue;   // (what stands need not be painted)
 		}
 		vec2 ac = normalize(vec2(-way.y, way.x) + vec2(1e-5, 0.0));
 		vec2 cs = bs_gully(q / wl + vec2(41.0, 3.0) * float(oc + 1) + (macro - 0.5) * vec2(1.1, -0.85), ac);
@@ -303,6 +311,25 @@ vec3 bs_gullies(vec2 q, vec3 nrm, float macro, float px) {
 		spur *= oc == 0 ? 0.775 + 0.225 * cs.x : 0.725 + 0.275 * cs.x;
 	}
 	return vec3(cut, cav);
+}
+
+// THE WIDE PICTURES (tools/hero_ground/bake_wide.py): what the ground has between the grain of its pictures and the land's own posts, 16 m apart. With
+// nothing there a cliff was a curtain with beds painted on it, and a hillside past the last drawn blade was airbrushed. layer: 0 a rock wall, the hero
+// slice's own scanned cliff, 1 a meadow's hummocks and tussocks, 2 a stony slope. One picture at four sizes, a tile of it 43 m across, 168, 654 and
+// 2550, three of them at a time by the metres in a pixel: so a wall has its blocks at one's feet and its buttresses from over a valley, and nothing
+// swells or shrinks as one walks. at: the place on it, metres, gx, gy: its screen derivatives. xy: how it leans, z its light and dark, w how open to
+// the sky it lies; all of them round 0
+vec4 bs_wide(int layer, vec2 at, vec2 gx, vec2 gy) {
+	float l = clamp((0.5 * log2(max(length(gx) * length(gy), 1.0e-6)) + 3.55) / 1.963, 0.0, 1.999);
+	float fr = fract(l);
+	float per = l < 1.0 ? 1.0 / 43.0 : 1.0 / 168.0;
+	vec4 s = vec4(0.0);
+	for (int k = 0; k < 3; k++) {
+		s += (textureGrad(bs_n, vec3(at * per + vec2(0.37, 0.61) * float(k), float(bs_wide_at + layer)), gx * per, gy * per)
+			- vec4(0.5, 0.5, 0.5, layer == 0 ? 0.568 : (layer == 1 ? 0.600 : 0.698))) * (k == 0 ? 1.0 - fr : (k == 1 ? 1.0 : fr));
+		per /= 3.9;
+	}
+	return s * vec4(2.0, 2.0, 1.0, 1.0);
 }
 
 struct BsSoil {
@@ -555,11 +582,39 @@ vec2 bs_snow(vec3 ps, vec3 nrm, float up, float lay, float far, float line, floa
 	return vec2(snow > 0.0 ? bs_odds(snow, patchy - 0.5 - 0.6 * slow, 2.2 * (1.0 - smoothstep(3000.0, 12000.0, far)) * (1.0 - blur)) : -99.0, snow);
 }
 
+// THE WAYS (krator/land_ways.gd): where feet have worn the turf off. way: 1000 and the metres to the middle of a trail, + on its one hand and - on the
+// other, as the land's vertices know them (UV2.y); 0: none comes near this piece of land. fray: how the soils' edges fray at this place. Half
+// a way is BS_WAY metres; its edge is as soft as BS_WORN near the eye, and from afar as a pixel, so it thins out there and does not break up.
+// 3000 and the metres: a track that beasts have worn (lib/near_ground ng_track), BS_TRACK of that wide
+const float BS_WAY = 1.12;
+const float BS_WORN = 0.85;
+const float BS_TRACK = 0.21;
+float bs_trod(float way, float fray, vec3 dx, vec3 dy) {
+	if (way < 1.0) {
+		return 0.0;
+	}
+	float slim = way > 2000.0 ? BS_TRACK : 1.0;
+	float soft = BS_WORN * slim;
+#ifndef NEAR_LIE
+	// (the metres change by one a metre and no faster. Where they jump, from one arm of a bend to the other or past a trail's end, none runs between)
+	// (a track's change up to six a metre: so it narrows where it is lost)
+	vec2 g = vec2(abs(dFdx(way)), abs(dFdy(way)));
+	float most = (slim < 1.0 ? 6.0 : 1.6) / NG_SHARP;
+	if (g.x > most * length(dx.xz) + 3.0e-4 || g.y > most * length(dy.xz) + 3.0e-4) {
+		return 0.0;
+	}
+	soft = max(soft, g.x + g.y);
+#endif
+	float a = abs(way - (slim < 1.0 ? 3000.0 : 1000.0)) + fray * slim;
+	slim *= BS_WAY;
+	return clamp((slim - a) / soft + 0.5, 0.0, 1.0) - clamp((-slim - a) / soft + 0.5, 0.0, 1.0);
+}
+
 // the pixel's ground. pw: the place for the textures (camera-tiled), ps: the scene frame's place (the noise and the beds stay put
 // through a rebase), dx, dy: the place's screen derivatives, up: how level the ground stands (its sheer faces classed by themselves),
 // wet: the vertex's own wetness, detail: how much of the soils' grain turns the light here, broad: the ground's broadest light and dark,
-// and how it rises along x and z
-BsGround bs_ground(vec3 pw, vec3 ps, vec3 dx, vec3 dy, vec3 nrm, float up, float wet, float eye, float detail, vec3 broad) {
+// and how it rises along x and z, way: bs_trod's
+BsGround bs_ground(vec3 pw, vec3 ps, vec3 dx, vec3 dy, vec3 nrm, float up, float wet, float eye, float detail, vec3 broad, float way) {
 	BsGround o;
 	vec2 q = ps.xz;
 	// (what must wait for the pictures waits in half the room: here the place's derivatives and the pixel's size along the ground and up a face)
@@ -668,6 +723,10 @@ BsGround bs_ground(vec3 pw, vec3 ps, vec3 dx, vec3 dy, vec3 nrm, float up, float
 	float seam = 0.45 * fray + 0.25 * n6 + 0.25 * n16;      // how two rocks' contact frays, and the seam where a face is read from its other side
 	float lush = 0.35 * dish + (gn - 0.5) * 1.1 + fray * 0.5 + wet * 0.4;
 	gn -= 0.18 * fray + 0.10 * n6;
+	// (a way's share here and now, one number: asked for past the loop, the place's derivatives and the frayed edges waited through it, and it went past
+	// the 95. The room is what the seam and the grain gave up by sharing one)
+	float trod = bs_trod(way, fray + 0.5 * n16, dx, dy);
+	uint edge = packHalf2x16(vec2(detail, seam));
 	// THE SHARES: each biome's soils here, the steep ground first (each limit is a pair of cosines, all of it at .y), then the high, the
 	// hollow, the patches, the grass
 	o.rock = 0.0;
@@ -756,24 +815,90 @@ BsGround bs_ground(vec3 pw, vec3 ps, vec3 dx, vec3 dy, vec3 nrm, float up, float
 		bs_offer(pk, between * (1.0 - o.rock), pr * 64 + 2);
 		all = mix(all, bs_t(5, pr).rgb * (1.0 - o.rock), between);
 	}
+	// a way over them all, in the biome's own trodden soil: no grass on it, and most of the rock it crosses worn over
+	if (trod > 0.003) {
+		float soil = 1.0 - o.rock;
+		o.rock *= 1.0 - 0.85 * trod;
+		soil = (1.0 - o.rock) / max(soil, 0.004);      // (what lay there takes up the room the rock leaves)
+		int row = kb > 0.5 ? rb : ra;
+		pk.w1 *= soil * (1.0 - trod);
+		pk.w2 *= soil * (1.0 - trod);
+		pk.w3 *= soil * (1.0 - trod);
+		bs_offer(pk, trod * (1.0 - o.rock), row * 64 + 48);
+		all = mix(all * soil, bs_t(57, row).rgb * (1.0 - o.rock), trod);
+		o.sward *= 1.0 - trod;
+	}
 	all *= (1.0 + (0.18 * n16 + 0.30 * n40) * smoothstep(30.0, 140.0, eye)) / max(1.0 - o.rock, 0.004);
 	// THE CLIMATE: the woods and the snow pass over a kilometre and more, not at the line, so they have a smooth map of their own
 	vec4 cl = textureLod(bs_climate, uv, 0.0);
 	o.snow_y = cl.r;
-	uint edge = packHalf2x16(vec2(detail, seam));
 	uint climate = packHalf2x16(vec2(cl.g * (1.0 - smoothstep(cl.b - 100.0, cl.b + 50.0, yj)), smoothstep(30.0, 120.0, rain)));      // (up there nothing melts: a little snow a year is enough)
 	// (the two soils' numbers in one, and how much of the second; the far colour with the slow light and dark)
 	int two = pk.s1 | pk.s2 << 13;
 	uvec4 held = uvec4(packHalf2x16(vec2((pk.w2 - pk.w3 + 1.0e-4) / (pk.w1 + pk.w2 - 2.0 * pk.w3 + 2.0e-4), o.rock)), packHalf2x16(all.rg),
 		packHalf2x16(vec2(all.b, o.slow)), packHalf2x16(vec2(o.sward, o.lush)));
+#ifndef NEAR_LIE
+	// SEEN FROM AFAR (the wide pictures, bs_wide): a wall reads as its scan; a meadow, past the drawn grass and the near ground, as hummocks and tussocks,
+	// straw where they catch the light; bare broken ground as rubble, as stony as its soil is (its second texel's fourth number: none on a dune or a salt
+	// pan). ONE of the three a pixel, whichever it mostly is, let go where the next begins: asked one by one, in their own places, they cost the shader two
+	// registers, and with them a quarter of its speed. So it is done here, with all the rest packed away. What it finds goes on in scan: a wall's lean, tone
+	// and openness, a slope's lean alone (its second number is 0 then)
+	uvec2 scan = uvec2(0u);
+	if (bs_wide_at >= 0) {
+		bool wall = o.rock > 0.5;
+		int layer = 0;
+		float much;
+		if (wall) {
+			much = (1.0 - smoothstep(0.78, 0.92, nrm.y)) * smoothstep(0.50, 0.56, o.rock);
+		} else {
+			float grass = clamp(o.sward, 0.0, 1.0);
+			float broken = (1.0 - grass) * bs_t((two & 63) + 1, (two & 8191) >> 6).a;
+			layer = grass > broken ? 1 : 2;
+			much = smoothstep(24.0, 80.0, eye) * (1.0 - smoothstep(0.44, 0.50, o.rock)) * max(grass, broken) * smoothstep(0.0, 0.25, abs(grass - broken));
+		}
+		if (much > 0.01) {
+			bool east = abs(nrm.x) + 0.5 * unpackHalf2x16(edge).y > abs(nrm.z);
+			vec4 gg = vec4(unpackHalf2x16(grad.x), unpackHalf2x16(grad.y));
+			vec2 gh = unpackHalf2x16(grad.z);
+			vec4 w = bs_wide(layer, wall ? vec2(east ? ps.z : ps.x, -ps.y) : ps.xz, wall ? vec2(east ? gg.y : gg.x, -gh.x) : gg.xy, wall ? vec2(east ? gg.w : gg.z, -gh.y) : gg.zw) * much;
+			if (wall) {
+				scan = uvec2(packHalf2x16(w.xy), packHalf2x16(w.zw));
+			} else {
+				vec3 c = vec3(unpackHalf2x16(held.y), unpackHalf2x16(held.z).x) * (1.0 + w.z * (layer == 1 ? vec3(2.2, 1.7, 0.7) : vec3(1.8))) * clamp(1.0 + 0.85 * w.w, 0.35, 1.35);
+				held.y = packHalf2x16(c.rg);
+				held.z = packHalf2x16(vec2(c.b, unpackHalf2x16(held.z).y));
+				scan.x = packHalf2x16(0.71 * w.xy);
+			}
+		}
+	}
+#endif
 	// THE ROCK: one biome's, whose side of the contact this is (two rocks do not fade into each other: the contact frays)
 	BsSoil r = BsSoil(vec3(0.2), 0.5, vec4(0.0, 0.0, 0.9, 1.0));
 	vec3 face = vec3(0.0);
 	o.grain = 1.0;
 	o.shelf = 0.0;
 	if (o.rock > 0.004) {
-		int row = kr + seam > 0.5 ? rb : ra;
+		int row = kr + unpackHalf2x16(edge).y > 0.5 ? rb : ra;
 		vec4 bd = bs_bed(row, ps, nrm, unpackHalf2x16(px).x, unpackHalf2x16(px).y, face, o.shelf);
+		// Read from the side the face looks to
+		bool east = abs(nrm.x) + 0.5 * unpackHalf2x16(edge).y > abs(nrm.z);
+		vec4 gg = vec4(unpackHalf2x16(grad.x), unpackHalf2x16(grad.y));
+		vec2 gh = unpackHalf2x16(grad.z);
+		vec2 gx = vec2(east ? gg.y : gg.x, -gh.x);
+		vec2 gy = vec2(east ? gg.w : gg.z, -gh.y);
+		float open = 1.0;
+#ifndef NEAR_LIE
+		if (scan.y != 0u) {
+			vec4 sc = vec4(unpackHalf2x16(scan.x), unpackHalf2x16(scan.y));
+			float sheer = 1.0 - smoothstep(0.78, 0.92, nrm.y);
+			// (the beds keep a third of the ledges that were worked out for them. By how much is rock it would be a register more: it shows nowhere,
+			// for where that begins the soil lies between)
+			face = face * (1.0 - 0.65 * sheer) + 1.15 * (east ? vec3(0.0, sc.y, sc.x) : vec3(sc.x, sc.y, 0.0));
+			open = clamp(1.0 + 0.95 * sc.w, 0.30, 1.35);
+			bd.rgb *= open * (1.0 + 1.5 * sc.z);
+			o.shelf = max(o.shelf, 0.9 * smoothstep(0.30, 0.75, sc.y));
+		}
+#endif
 		// (the bed's colour, and as near the eye a share of its picture's own hue left in: without it the redbed cliffs greyed as one walked off)
 		int pic = bd.w > 0.5 ? 21 : 18;
 		vec4 t0 = bs_t(pic, row);
@@ -781,13 +906,8 @@ BsGround bs_ground(vec3 pw, vec3 ps, vec3 dx, vec3 dy, vec3 nrm, float up, float
 		r.c = mix(bd.rgb, t2.rgb * dot(bd.rgb, BS_LUM), t0.z);
 		r.g.z = t2.w;
 		if (far < 1.0) {
-			// (a bed's own colour is the mean of what is drawn: the pictures' tone has the mean .42). Read from the side the face looks to
-			bool east = abs(nrm.x) + 0.5 * unpackHalf2x16(edge).y > abs(nrm.z);
+			// (a bed's own colour is the mean of what is drawn: the pictures' tone has the mean .42)
 			vec2 side = vec2(east ? pw.z : pw.x, -pw.y);
-			vec4 gg = vec4(unpackHalf2x16(grad.x), unpackHalf2x16(grad.y));
-			vec2 gh = unpackHalf2x16(grad.z);
-			vec2 gx = vec2(east ? gg.y : gg.x, -gh.x);
-			vec2 gy = vec2(east ? gg.w : gg.z, -gh.y);
 			vec4 c = bs_read(t0, side, gx, gy, eye);
 			r.h = c.a;
 			r.c = mix(bs_dye(c.rgb, bd.rgb * 0.5, bd.rgb * 1.69, t0.z), r.c, far);
@@ -797,6 +917,7 @@ BsGround bs_ground(vec3 pw, vec3 ps, vec3 dx, vec3 dy, vec3 nrm, float up, float
 			o.grain = dot(r.c, BS_LUM) / max(dot(bd.rgb, BS_LUM), 1.0e-4);
 		}
 		r.g.z = mix(r.g.z, max(r.g.z, 0.62), smoothstep(30.0, 160.0, eye));      // (far off a glassy face is a thousand small ones)
+		r.g.w *= min(open, 1.0);
 	}
 	uvec4 rock_held = uvec4(packHalf2x16(vec2(o.grain, o.shelf)), packHalf2x16(face.xy), packHalf2x16(vec2(face.z, r.h)), packHalf2x16(r.g.zw));
 	// THE SOILS: the first, then the second over it, each less the third's share, so a change of the list is never a step
@@ -834,6 +955,11 @@ BsGround bs_ground(vec3 pw, vec3 ps, vec3 dx, vec3 dy, vec3 nrm, float up, float
 	o.alb = mix(a.c, r.c, k) * (1.0 + o.slow * (1.0 - 0.7 * o.rock));
 	o.lean = mix(vec3(a.g.x, 0.0, a.g.y) * 0.75, vec3(unpackHalf2x16(rock_held.y), unpackHalf2x16(rock_held.z).x), k);
 	o.lean.xz += unpackHalf2x16(swell) * (1.0 - k);
+#ifndef NEAR_LIE
+	if (scan.y == 0u) {
+		o.lean.xz += unpackHalf2x16(scan.x) * (1.0 - k);
+	}
+#endif
 	o.rough = mix(a.g.z, unpackHalf2x16(rock_held.w).x, k);
 	o.occ = mix(a.g.w, unpackHalf2x16(rock_held.w).y, k);
 	o.grain = unpackHalf2x16(rock_held.x).x;
@@ -848,6 +974,8 @@ BsGround bs_ground(vec3 pw, vec3 ps, vec3 dx, vec3 dy, vec3 nrm, float up, float
 	o.share = clamp(unpackHalf2x16(held.x).x, 0.0, 1.0);
 	o.over = lie_over;
 	o.h = a.h;
+	o.trod = trod;
+	o.way = way < 1.0 ? 99.0 : (way > 2000.0 ? abs(way - 3000.0) / BS_TRACK : abs(way - 1000.0)) + fray + 0.5 * n16;
 #endif
 #ifdef BIOME_SOILS_MAPS
 	o.dbg = bs_debug == 2 ? slot_dbg : (bs_debug == 3 ? vec3(0.5 + 0.5 * dish) : mix(bs_t(2, ra).rgb + bs_t(1, ra).rgb, bs_t(2, rb).rgb + bs_t(1, rb).rgb, kb));

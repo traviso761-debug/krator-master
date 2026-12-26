@@ -1,0 +1,161 @@
+// STANDING ROCK in the rock stream (krator/rocks/krock_crag.gd, the class "crag"): the hero slice's scans in the biome's own rock, let into the
+// ground: soil and shade at the foot, beds, lichen, moss in the hollows where the land is green and dust on the tops where it is dry.
+//   COLOR.rgb the rock's colour (linear), COLOR.a the ground's height where it stands; INSTANCE_CUSTOM.xy the ground's fall there (metres a
+//   metre along x and z), .z its soil's colour, .w its own number and how green the place is, each packed (krock_crag pack_rgb)
+shader_type spatial;
+render_mode cull_disabled, skip_vertex_transform;      // (a joint in a scan is open: what is seen through it is rock, not nothing)
+
+#include "res://shaders/lib/klight.gdshaderinc"
+
+uniform sampler2D scan_c : source_color, filter_linear_mipmap_anisotropic, repeat_enable;      // the piece's own picture, a its relief
+uniform sampler2D scan_n : filter_linear_mipmap_anisotropic, repeat_enable;                    // its bumps, a its hollows' shade
+uniform sampler2D grain_c : source_color, filter_linear_mipmap, repeat_enable;                 // a stone's, for the sides no scan shows and for what is
+uniform sampler2D grain_n : filter_linear_mipmap, repeat_enable;                               // nearer than the scan was taken
+uniform float tall = 1.0;                       // the piece's height unscaled, metres
+
+varying vec3 v_w;
+varying vec3 v_n;
+varying vec3 v_l;
+varying flat vec3 v_rock;
+varying flat vec3 v_dust;
+varying flat vec3 v_id;          // its number, how green its place is, metres of its foot that take soil and shade
+varying float v_over;            // metres over the turf
+varying flat float v_hand;       // -1 where the piece is its own mirror image: its fronts are wound the other way
+
+void vertex() {
+	mat3 m = mat3(MODEL_MATRIX);
+	vec3 at = MODEL_MATRIX[3].xyz;
+	vec3 s = vec3(dot(m[0], m[0]), dot(m[1], m[1]), dot(m[2], m[2]));      // (its three axes stand square to each other)
+	v_w = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz;
+	v_n = normalize(m * (NORMAL / s));
+	v_l = VERTEX * sqrt(s);
+	v_hand = sign(dot(cross(m[0], m[1]), m[2]));
+	v_rock = COLOR.rgb;
+	v_over = v_w.y - COLOR.a - dot(INSTANCE_CUSTOM.xy, v_w.xz - at.xz);
+	vec3 q = floor(mod(vec3(INSTANCE_CUSTOM.z, INSTANCE_CUSTOM.z / 256.0, INSTANCE_CUSTOM.z / 65536.0), 256.0)) / 255.0;
+	v_dust = q * q;
+	v_id = vec3((mod(INSTANCE_CUSTOM.w, 256.0) + 0.5) / 256.0, floor(INSTANCE_CUSTOM.w / 256.0) / 255.0, clamp(0.20 * tall * sqrt(s.y), 0.05, 0.55));
+	VERTEX = (VIEW_MATRIX * vec4(v_w, 1.0)).xyz;
+	NORMAL = (VIEW_MATRIX * vec4(v_n, 0.0)).xyz;
+}
+
+float cr_h(vec2 p) {
+	vec3 q = fract(vec3(p.xyx) * 0.1031);
+	q += dot(q, q.yzx + 33.33);
+	return fract((q.x + q.y) * q.z);
+}
+
+float cr_vn(vec2 p) {
+	vec2 i = floor(p);
+	vec2 f = fract(p);
+	f = f * f * (3.0 - 2.0 * f);
+	return mix(mix(cr_h(i), cr_h(i + vec2(1.0, 0.0)), f.x), mix(cr_h(i + vec2(0.0, 1.0)), cr_h(i + vec2(1.0, 1.0)), f.x), f.y);
+}
+
+// the stone's picture laid on from three sides, `size` metres a tile: how light, and in dn how it bends the face, in low how open it lies
+float cr_tri(vec3 p, vec3 g, float size, vec3 dx, vec3 dy, out vec3 dn, out float low) {
+	vec3 w = max(abs(g) - 0.25, 0.0);
+	w /= max(w.x + w.y + w.z, 1e-4);
+	p /= size;
+	dx /= size;
+	dy /= size;
+	float t = 0.0;
+	low = 0.0;
+	dn = vec3(0.0);
+	if (w.x > 0.01) {
+		vec4 a = textureGrad(grain_n, p.zy, dx.zy, dy.zy);
+		t += w.x * dot(textureGrad(grain_c, p.zy, dx.zy, dy.zy).rgb, vec3(0.333));
+		dn += w.x * vec3(0.0, a.y * 2.0 - 1.0, a.x * 2.0 - 1.0);
+		low += w.x * a.a;
+	}
+	if (w.y > 0.01) {
+		vec4 a = textureGrad(grain_n, p.xz, dx.xz, dy.xz);
+		t += w.y * dot(textureGrad(grain_c, p.xz, dx.xz, dy.xz).rgb, vec3(0.333));
+		dn += w.y * vec3(a.x * 2.0 - 1.0, 0.0, a.y * 2.0 - 1.0);
+		low += w.y * a.a;
+	}
+	if (w.z > 0.01) {
+		vec4 a = textureGrad(grain_n, p.xy, dx.xy, dy.xy);
+		t += w.z * dot(textureGrad(grain_c, p.xy, dx.xy, dy.xy).rgb, vec3(0.333));
+		dn += w.z * vec3(a.x * 2.0 - 1.0, a.y * 2.0 - 1.0, 0.0);
+		low += w.z * a.a;
+	}
+	return t / 0.29;
+}
+
+void fragment() {
+	k_sun_shade = klight_sun(v_w);
+	float dist = distance(v_w, CAMERA_POSITION_WORLD);
+	vec3 n = normalize(v_n) * (FRONT_FACING ? v_hand : -v_hand);
+	vec3 dxw = dFdx(v_w);
+	vec3 dyw = dFdy(v_w);
+	vec2 du = dFdx(UV);
+	vec2 dv = dFdy(UV);
+	// which way the face really looks: a rounded normal would lay a picture on it from the wrong side
+	vec3 g = cross(dyw, dxw);
+	g *= sign(dot(g, n) + 1e-9);
+	g = normalize(n * 0.22 + g / max(length(g), 1e-12));
+	vec3 at = v_l + v_id.x * vec3(37.0, 11.0, 53.0);
+	vec4 sc = textureGrad(scan_c, UV, du, dv);
+	vec4 sn = textureGrad(scan_n, UV, du, dv);
+	float ls = dot(sc.rgb, vec3(0.333)) / 0.29;
+	float ao = sn.a;
+	vec3 wn = n;
+	if (UV.x > 1.5) {
+		vec3 dn;
+		float low;
+		ls = cr_tri(at, g, 2.6, dxw, dyw, dn, low);
+		sc = vec4(v_rock * ls, 0.5);
+		ao = low;
+		wn = normalize(mix(n, g, 0.6) + dn * 1.2);
+	} else {
+		// the scan's own frame, from the way its picture lies on the surface
+		vec3 pa = cross(dyw, n);
+		vec3 pb = cross(n, dxw);
+		float det = dot(dxw, pa);
+		vec3 T = (pa * du.x + pb * dv.x) * sign(det);
+		vec3 B = (pa * du.y + pb * dv.y) * sign(det);
+		float inv = 1.0 / sqrt(max(max(dot(T, T), dot(B, B)), 1.0e-20));
+		vec2 t = (sn.xy * 2.0 - 1.0) * 1.15;
+		wn = normalize(n + (T * t.x - B * t.y) * inv);
+	}
+	// its own colour, a little of the scan's, and beds of it lighter and darker
+	vec3 c = v_rock * (0.35 + 0.65 * ls);
+	c = mix(c, sc.rgb * (dot(c, vec3(0.333)) / max(dot(sc.rgb, vec3(0.333)), 0.02)), 0.28);
+	float f = at.y + 0.16 * at.x - 0.09 * at.z;
+	float bed = 0.6 * cr_vn(vec2(f * 1.15, 3.0)) + 0.4 * cr_vn(vec2(f * 3.3, 17.0));
+	c *= mix(0.78, 1.20, smoothstep(0.30, 0.70, bed));
+	float close = 1.0 - smoothstep(6.0, 22.0, dist);
+	if (close > 0.01) {
+		vec3 dn;
+		float low;
+		float t = cr_tri(at + 5.0, g, 0.85, dxw, dyw, dn, low);
+		c *= mix(1.0, 0.35 + 0.65 * t, 0.55 * close);
+		wn = normalize(wn + dn * 0.65 * close);
+		ao *= mix(1.0, low, 0.6 * close);
+	}
+	float lm = 0.55 * cr_vn(at.xy * 1.3 + at.z * 0.8) + 0.30 * cr_vn(at.zy * 2.9 + 7.0) + 0.15 * cr_vn(at.xy * 6.1 + at.z * 3.0);
+	float up = clamp(wn.y * 0.75 + 0.35, 0.0, 1.0);
+	float li = smoothstep(0.55, 0.66, lm + 0.12 * up + 0.10 * (sc.a - 0.5));
+	c = mix(c, vec3(0.42, 0.42, 0.33) * (0.40 + 0.75 * ls), li * (0.16 + 0.42 * v_id.y));
+	float hold = smoothstep(0.50, 0.86, wn.y);
+	c = mix(c, v_dust * (0.45 + 0.65 * ls), hold * smoothstep(0.32, 0.62, 0.5 * cr_vn(at.xz * 2.3) + 0.5 * (1.0 - sc.a)) * mix(0.62, 0.25, v_id.y));
+	float ms = smoothstep(0.50, 0.72, (1.0 - ao) * 0.50 + (1.0 - sc.a) * 0.30 + 0.45 * cr_vn(at.xz * 1.9 + 9.0) * up) * smoothstep(0.10, 0.60, wn.y) * smoothstep(0.12, 0.60, v_id.y);
+	c = mix(c, vec3(0.060, 0.074, 0.022) * (0.55 + 0.60 * ls), ms * 0.85);
+	// the foot: soil over it, and little of the sky's light
+	float foot = v_id.z;
+	float dirt = 1.0 - smoothstep(0.0, foot, v_over + foot * (0.6 * (sc.a - 0.5) + 0.9 * (lm - 0.5)));
+	c = mix(c, v_dust * (0.40 + 0.45 * ls), dirt * 0.66);
+	float gone = mix(0.42, 1.0, smoothstep(-0.02, foot * 1.5, v_over));
+	ALBEDO = clamp(c, vec3(0.012), vec3(0.85)) * mix(1.0, gone, 0.50);
+	NORMAL = normalize((VIEW_MATRIX * vec4(wn, 0.0)).xyz);
+	ROUGHNESS = 0.90;
+	SPECULAR = 0.28;
+	k_specular = SPECULAR;
+	AO = ao * gone * mix(0.72, 1.0, smoothstep(0.0, foot * 3.0, v_over));
+}
+
+void light() {
+	klight_std(NORMAL, LIGHT, VIEW, LIGHT_COLOR, klight_att(ATTENUATION, LIGHT_IS_DIRECTIONAL, LIGHT, VIEW_MATRIX, k_sun_shade),
+		ROUGHNESS, METALLIC, SPECULAR_AMOUNT, k_specular, ALBEDO, BACKLIGHT, DIFFUSE_LIGHT, SPECULAR_LIGHT);
+}

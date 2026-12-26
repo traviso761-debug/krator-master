@@ -8,10 +8,30 @@ extends Node3D
 ##   configure({layout: scatter|clusters, coverage, cluster_m, scatter_k, palette: meadow|psychedelic, density})
 ##   follow(eye_fn): lays the ring round the walker on a worker as it moves (or rebuild() once, at centre); stats {heads, spikes, in_clusters, threshold, ms}
 ## The node sits under the open world's anchor (the scene frame), as krator/lplant/lplant_field.gd does.
+##
+## SINCE 2026-12-25 A FLOWER IS A PLANT (flower_plants.gd, shaders/lib/wildflower_plant): up to six stems from one root with leaves at its foot,
+## its heads in the round for the first ten steps and a square each past that; and the drifts grow as drifts do: tufts with grass between, one
+## kind keeping together, thick and tall at the heart, thinning out over some 12 m. What went before (a disc on a bare stalk turned to the eye,
+## a head to a plant, carpets with a rim 2 m wide): --old-flowers. The colours, the mixes and the share of the land they cover are the same.
 
 const SHADER := preload("res://shaders/wildflower.gdshader")
 const SHADER_FAR := preload("res://shaders/wildflower_far.gdshader")
+const SHADER_PLANT := preload("res://shaders/wildflower_plant.gdshader")
+const SHADER_CARD := preload("res://shaders/wildflower_card.gdshader")
+const SHADER_SHEET := preload("res://shaders/wildflower_sheet.gdshader")
+const Plants := preload("res://krator/wildflowers/flower_plants.gd")
 const KRand := preload("res://tests/rand/krand.gd")
+
+static var old_look := OS.get_cmdline_user_args().has("--old-flowers")
+const PITCH := 0.45          # metres between the places a plant may stand (jittered)
+const SQUARE := 4.0          # the plants are kept by squares of this, so those round the walker are found at once
+const ROUND := 9.0           # metres from the eye to which they are drawn in the round, a plant here and a plant there
+const TALL := 0.80           # of the heights below: a plant's tallest stem
+const HEAD := 0.62           # of the heads' sizes below: a plant has several
+const SPIKE_HEAD := 0.58
+const SHEET := 3.0           # the far drifts' sheet: metres between its points to SHEET_MID, three times that past it
+const SHEET_MID := 200.0
+const SHEET_MOVE := 60.0     # and how far the eye goes before it is laid again
 
 const STEP := 0.3            # metres between candidate points (jittered)
 
@@ -135,6 +155,9 @@ var palette := "meadow"
 var palette_fn: Callable
 ## optional active-region gate func(at: Vector2, reach: float) -> bool (skips work outside biome regions)
 var active_fn: Callable
+## optional func(x, z, y, steep) -> float, 0 to 1: how well a flower grows at a place (its height, its slope as rise over run given): their number
+## and their size there. The plants' only; water_fn still says where none may stand
+var grow_fn: Callable
 ## points well inside a carpet (one in 23 x 23 grid cells), for a camera to find one
 var cluster_points := PackedVector2Array()
 ## the far field (the owner, 2026-12-17: "visible on the landscape at a distance"): out to far_r (0: none) every drift or
@@ -218,6 +241,7 @@ func _sync_origin() -> void:
 		_mat.set_shader_parameter("stream_origin", orig)
 	if _mat_far != null:
 		_mat_far.set_shader_parameter("stream_origin", orig)
+	_see(orig)
 
 
 func _process(_dt: float) -> void:
@@ -233,7 +257,8 @@ func _process(_dt: float) -> void:
 	var e: Vector2 = eye_fn.call()
 	if stats.is_empty() or e.distance_to(centre) > radius * move_k:
 		centre = e
-		_task = WorkerThreadPool.add_task(func() -> void: _res = _compute(e), true, "wildflowers")
+		var far_due := _sheet_at.distance_to(e) > SHEET_MOVE
+		_task = WorkerThreadPool.add_task(func() -> void: _res = _compute(e, far_due), true, "wildflowers")
 
 
 ## the worker joined (tests, and before the scene frees)
@@ -261,6 +286,9 @@ func _exit_tree() -> void:
 func _apply(R: Dictionary) -> void:
 	_ensure_mat()
 	var at: Vector2 = R["centre"]
+	if not old_look:
+		_apply_plants(R)
+		return
 	if _meshes.is_empty():
 		_meshes = [_head_mesh(), _spike_mesh()]
 	_mm_head = _fill(_mm_head, "Heads", _meshes[0], R["heads"], at)
@@ -274,41 +302,338 @@ func _apply(R: Dictionary) -> void:
 	stats = R["stats"]
 
 
+## the noises the drifts are drawn from, made once a laying (a worker's own)
+class Fields:
+	var cell := FastNoiseLite.new()         # a drift's mix
+	var patch := FastNoiseLite.new()        # where the meadow is open
+	var clump := FastNoiseLite.new()
+	var big := FastNoiseLite.new()          # the carpets: a slow fractal field, its top share (coverage)
+	var bigcell := FastNoiseLite.new()      # and a cellular one of the same scale that names each one's colour
+	var clusters := false
+	var thr := 0.0
+	# (the plants': a carpet's rim torn, tufts with grass between, one kind keeping together, tall ground and low)
+	var rag := FastNoiseLite.new()
+	var shred := FastNoiseLite.new()
+	var tuft := FastNoiseLite.new()
+	var kin := FastNoiseLite.new()
+	var rank := FastNoiseLite.new()
+
+	func _init(p_seed: int, p_clusters: bool, cluster: float) -> void:
+		clusters = p_clusters
+		_simplex(patch, 0.045, 11, p_seed)
+		_simplex(clump, 0.55, 23, p_seed)
+		_simplex(big, 1.0 / maxf(8.0, cluster), 31, p_seed)
+		big.fractal_type = FastNoiseLite.FRACTAL_FBM
+		big.fractal_octaves = 3
+		_cells(cell, 0.07, 0, p_seed)
+		_cells(bigcell, 0.8 / maxf(8.0, cluster), 37, p_seed)
+		_simplex(rag, 0.105, 41, p_seed)
+		_simplex(shred, 0.34, 43, p_seed)
+		_simplex(tuft, 0.62, 47, p_seed)
+		_cells(kin, 0.40, 53, p_seed)
+		_simplex(rank, 0.085, 59, p_seed)
+
+	static func _simplex(f: FastNoiseLite, often: float, salt: int, p_seed: int) -> void:
+		f.noise_type = FastNoiseLite.TYPE_SIMPLEX_SMOOTH
+		f.fractal_type = FastNoiseLite.FRACTAL_NONE if salt >= 41 else f.fractal_type
+		f.frequency = often
+		f.seed = p_seed + salt
+
+	static func _cells(f: FastNoiseLite, often: float, salt: int, p_seed: int) -> void:
+		f.noise_type = FastNoiseLite.TYPE_CELLULAR
+		f.cellular_return_type = FastNoiseLite.RETURN_CELL_VALUE
+		f.fractal_type = FastNoiseLite.FRACTAL_NONE if salt >= 41 else f.fractal_type
+		f.frequency = often
+		f.seed = p_seed + salt
+
+
+func _fields() -> Fields:
+	var F := Fields.new(seed, layout == "clusters", cluster_m)
+	F.thr = _threshold(F.big, coverage) if F.clusters else 0.0
+	return F
+
+
+## what flower stands at a place: [its form, its colour (sRGB), its heights, its heads' radii, whether it is a carpet's own]. i, j: the place's
+## cell, whose dice are thrown; inside, nb: how far in a carpet it lies and the carpets' field there; cl: the clumps'; u4: which of the mix
+func _kind(F: Fields, i: int, j: int, x: float, z: float, inside: float, nb: float, cl: float, pal_here: String, u4: float) -> Array:
+	var cell := F.cell
+	var bigcell := F.bigcell
+	var clusters := F.clusters
+	var thr := F.thr
+	var carpet := false
+	var form := DAISY
+	var c := Color.WHITE
+	var hrng := Vector2(0.55, 0.85)
+	var rrng := Vector2(0.065, 0.09)
+	if pal_here == "psychedelic" and inside > 0.5:
+		# a carpet of one hue, turning in soft rings toward its heart (the field's own contours), a little noise
+		var hue := float(PSY_HUES[clampi(int((bigcell.get_noise_2d(x, z) * 0.5 + 0.5) * PSY_HUES.size()), 0, PSY_HUES.size() - 1)])
+		hue = _no_green(hue + (nb - thr) * 1.8 + (cl - 0.5) * 0.06)
+		var fu := u4
+		form = DAISY if fu < 0.38 else (STAR if fu < 0.68 else (POPPY if fu < 0.86 else SPIKE))
+		c = Color.from_hsv(hue, lerpf(0.85, 1.0, _u(i, j, 12)), lerpf(0.88, 1.0, _u(i, j, 13)))
+		var fk: Array = FLOWERS[["white", "red", "yellow", "magenta"][form]]
+		hrng = fk[2]
+		rrng = fk[3]
+		carpet = true
+	elif pal_here == "pastel" or pal_here == "opalescent":
+		var is_op := pal_here == "opalescent"
+		var fdict: Dictionary = OPAL_FLOWERS if is_op else PASTEL_FLOWERS
+		var mlist: Array = OPAL_MIXES if is_op else PASTEL_MIXES
+		var mix_p: Array
+		if clusters and inside > 0.5:
+			mix_p = mlist[clampi(int((bigcell.get_noise_2d(x, z) * 0.5 + 0.5) * mlist.size()), 0, mlist.size() - 1)]
+			mix_p = [[(mix_p[0] as Array)[0], float((mix_p[0] as Array)[1]) * 2.0]] + mix_p.slice(1)
+			carpet = true
+		else:
+			mix_p = mlist[clampi(int((cell.get_noise_2d(x, z) * 0.5 + 0.5) * mlist.size()), 0, mlist.size() - 1)]
+		var name_p := _pick(mix_p, u4)
+		if _u(i, j, 5) < (0.035 if is_op else 0.03):
+			name_p = "opal_violet" if is_op else "lavender"
+		var fp: Array = fdict[name_p]
+		form = int(fp[0])
+		c = fp[1]
+		hrng = fp[2]
+		rrng = fp[3]
+		if is_op:
+			var h_sh := fposmod(c.h + (_u(i, j, 14) - 0.5) * 0.06, 1.0)
+			if h_sh > 0.21 and h_sh < 0.44:
+				h_sh = _no_green(h_sh)
+			c = Color.from_hsv(h_sh, clampf(c.s + (_u(i, j, 12) - 0.5) * 0.08, 0.04, 0.48), clampf(c.v + (_u(i, j, 13) - 0.5) * 0.05, 0.90, 1.0))
+	elif TABLE_PALETTES.has(pal_here):
+		# a table palette (fire, alien): its cell's mix, a carpet's leading flower doubled; no stray magenta
+		var tfl: Dictionary = (TABLE_PALETTES[pal_here] as Array)[0]
+		var tmx: Array = (TABLE_PALETTES[pal_here] as Array)[1]
+		var mix_t: Array
+		if clusters and inside > 0.5:
+			mix_t = tmx[clampi(int((bigcell.get_noise_2d(x, z) * 0.5 + 0.5) * tmx.size()), 0, tmx.size() - 1)]
+			mix_t = [[(mix_t[0] as Array)[0], float((mix_t[0] as Array)[1]) * 2.0]] + mix_t.slice(1)
+			carpet = true
+		else:
+			mix_t = tmx[clampi(int((cell.get_noise_2d(x, z) * 0.5 + 0.5) * tmx.size()), 0, tmx.size() - 1)]
+		var ft: Array = tfl[_pick(mix_t, u4)]
+		form = int(ft[0])
+		c = ft[1]
+		hrng = ft[2]
+		rrng = ft[3]
+	else:
+		var mix: Array
+		if clusters and inside > 0.5:
+			# a meadow carpet: its cell's mix, its leading flower doubled, so a carpet reads as one colour
+			mix = MIXES[clampi(int((bigcell.get_noise_2d(x, z) * 0.5 + 0.5) * MIXES.size()), 0, MIXES.size() - 1)]
+			mix = [[(mix[0] as Array)[0], float((mix[0] as Array)[1]) * 2.0]] + mix.slice(1)
+			carpet = true
+		else:
+			mix = MIXES[clampi(int((cell.get_noise_2d(x, z) * 0.5 + 0.5) * MIXES.size()), 0, MIXES.size() - 1)]
+		var name := _pick(mix, u4)
+		# a few magenta spikes stand everywhere, as in a real meadow
+		if _u(i, j, 5) < 0.025:
+			name = "magenta"
+		var f: Array = FLOWERS[name]
+		form = int(f[0])
+		c = f[1]
+		hrng = f[2]
+		rrng = f[3]
+		if pal_here == "iridescent":
+			# jewel tones: a drift's (or a carpet's) hue from its cell, each flower a little off it, never a green
+			var cv := bigcell.get_noise_2d(x, z) if (clusters and inside > 0.5) else cell.get_noise_2d(x, z)
+			c = Color.from_hsv(_no_green(cv * 0.5 + 0.5 + (_u(i, j, 14) - 0.5) * 0.22), lerpf(0.7, 0.92, _u(i, j, 12)), lerpf(0.86, 1.0, _u(i, j, 13)))
+	return [form, c, hrng, rrng, carpet]
+
+
+# ------------------------------------------------------------------------------------------------ the plants, drawn
+const NEAR_STEP := 2.0                  # metres the eye goes before those in the round are looked out again
+var _m_round: ShaderMaterial = null
+var _m_card: ShaderMaterial = null
+var _m_shade: ShaderMaterial = null      # (the cards again, thrown as the round ones' shadows)
+var _cards: Array = []                  # a form and a quarter each
+var _rounds: Array = []                 # a form each
+var _shades: Array = []
+var _squares := {}
+var _near_at := Vector2.INF
+## the ground at the walker's feet (krator/near_ground.gd), where there is one: they stand on its lumps and in its shade
+var near: Node3D = null:
+	set(v):
+		if v != near:
+			near = v
+			_lent()
+
+
+func _lent() -> void:
+	for m: ShaderMaterial in [_m_round, _m_card, _m_shade]:
+		if m != null and near != null:
+			near.call("lend", m)
+			m.set_shader_parameter("ng_on", 1.0)
+
+
+func _plant_mats() -> void:
+	if _m_round != null:
+		return
+	for i in 3:
+		var m := ShaderMaterial.new()
+		m.shader = SHADER_PLANT if i == 0 else SHADER_CARD
+		m.set_shader_parameter("reach", Vector2(ROUND, 1.0e6) if i == 1 else Vector2(-1.0, ROUND))
+		m.set_shader_parameter("fade", Vector2(radius * 0.80, radius * 0.97))
+		m.set_shader_parameter("hue_drift", 0.035 if palette == "psychedelic" else 0.0)
+		m.set_shader_parameter("irid", 1.0 if palette == "iridescent" else 0.0)
+		if i == 0:
+			_m_round = m
+		elif i == 1:
+			_m_card = m
+		else:
+			_m_shade = m
+	_lent()
+
+
+func _apply_plants(R: Dictionary) -> void:
+	_plant_mats()
+	var at: Vector2 = R["centre"]
+	_squares = R["squares"]
+	_cards.resize(16)
+	for q in 16:
+		var b: Bin = (R["quarters"] as Array)[q] if not (R["quarters"] as Array).is_empty() else null
+		var x := at.x - (0.0 if q & 1 else radius) - SQUARE
+		var z := at.y - (0.0 if q & 2 else radius) - SQUARE
+		_cards[q] = _stand(_cards[q], "Cards%d" % q, Plants.card(q / 4), b, Rect2(x, z, radius + 2.0 * SQUARE, radius + 2.0 * SQUARE), _m_card, false)
+	if R.has("sheet"):
+		_lay_sheet(R["sheet"], at)
+	cluster_points = R["cpts"]
+	stats = R["stats"]
+	_lay_near(at if not eye_fn.is_valid() else eye_fn.call())
+	_sync_origin()
+
+
+## the far drifts
+var _m_sheet: ShaderMaterial = null
+var _sheet_mi: MeshInstance3D = null
+var _sheet_at := Vector2.INF
+
+
+func _lay_sheet(S: Dictionary, at: Vector2) -> void:
+	_sheet_at = at
+	if _sheet_mi == null:
+		if far_r <= radius:
+			return
+		_m_sheet = ShaderMaterial.new()
+		_m_sheet.shader = SHADER_SHEET
+		_m_sheet.render_priority = -1                    # (under the lakes and whatever else is seen through)
+		_m_sheet.set_shader_parameter("near_out", Vector2(radius * 0.66, radius * 0.95))
+		_m_sheet.set_shader_parameter("far_out", Vector2(far_r * 0.72, far_r - SHEET_MOVE - 4.0))
+		_m_sheet.set_shader_parameter("hue_drift", 0.035 if palette == "psychedelic" else 0.0)
+		_m_sheet.set_shader_parameter("drift", ImageTexture.create_from_image(_clumps()))
+		_sheet_mi = MeshInstance3D.new()
+		_sheet_mi.name = "FarDrifts"
+		_sheet_mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		_sheet_mi.material_override = _m_sheet
+		add_child(_sheet_mi)
+	_sheet_mi.visible = S.has("verts") and not (S["idx"] as PackedInt32Array).is_empty()
+	if not _sheet_mi.visible:
+		return
+	var A: Array = []
+	A.resize(Mesh.ARRAY_MAX)
+	A[Mesh.ARRAY_VERTEX] = S["verts"]
+	A[Mesh.ARRAY_NORMAL] = S["norms"]
+	A[Mesh.ARRAY_COLOR] = S["cols"]
+	A[Mesh.ARRAY_CUSTOM0] = S["more"]
+	A[Mesh.ARRAY_INDEX] = S["idx"]
+	var m := ArrayMesh.new()
+	m.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, A, [], {}, Mesh.ARRAY_CUSTOM_RGBA_FLOAT << Mesh.ARRAY_FORMAT_CUSTOM0_SHIFT)
+	_sheet_mi.mesh = m
+
+
+## the clumps a drift is made of from afar, a picture that comes round (made once, on the worker)
+static var _clump_img: Image = null
+static func _clumps() -> Image:
+	if _clump_img == null:
+		var f := FastNoiseLite.new()
+		f.seed = 4111
+		f.noise_type = FastNoiseLite.TYPE_SIMPLEX_SMOOTH
+		f.frequency = 1.0 / 11.0
+		f.fractal_octaves = 3
+		var i := f.get_seamless_image(256, 256, false, false, 0.2, true)
+		i.convert(Image.FORMAT_L8)
+		i.generate_mipmaps()
+		_clump_img = i
+	return _clump_img
+
+
+## those near the eye, in the round, with the cards of the same plants for their shadows
+func _lay_near(e: Vector2) -> void:
+	_near_at = e
+	var r := ROUND * 1.08 + NEAR_STEP
+	_rounds.resize(4)
+	_shades.resize(4)
+	for form in 4:
+		var b := Bin.new()
+		for j in range(floori((e.y - r) / SQUARE), floori((e.y + r) / SQUARE) + 1):
+			for i in range(floori((e.x - r) / SQUARE), floori((e.x + r) / SQUARE) + 1):
+				var q: Bin = _squares.get(Vector3i(i, j, form))
+				if q != null and Vector2(maxf(absf((i + 0.5) * SQUARE - e.x) - SQUARE * 0.5, 0.0), maxf(absf((j + 0.5) * SQUARE - e.y) - SQUARE * 0.5, 0.0)).length() < r:
+					b.take(q)
+		var box := Rect2(e.x - r - SQUARE, e.y - r - SQUARE, 2.0 * (r + SQUARE), 2.0 * (r + SQUARE))
+		_rounds[form] = _stand(_rounds[form], "Round%d" % form, Plants.near(form), b, box, _m_round, false)
+		_shades[form] = _stand(_shades[form], "Shade%d" % form, Plants.card(form), b, box, _m_shade, true)
+
+
+func _stand(mmi: MultiMeshInstance3D, nm: String, mesh: Mesh, b: Bin, box: Rect2, mat: Material, shadow: bool) -> MultiMeshInstance3D:
+	var n := b.buf.size() / 16 if b != null else 0
+	if mmi == null:
+		if n == 0:
+			return null
+		mmi = MultiMeshInstance3D.new()
+		mmi.name = nm
+		mmi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_SHADOWS_ONLY if shadow else GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		mmi.material_override = mat
+		add_child(mmi)
+	mmi.visible = n > 0
+	if n == 0:
+		return mmi
+	var mm := MultiMesh.new()
+	mm.transform_format = MultiMesh.TRANSFORM_3D
+	mm.use_custom_data = true
+	mm.mesh = mesh
+	mm.instance_count = n
+	mm.buffer = b.buf
+	mm.custom_aabb = AABB(Vector3(box.position.x, b.lo - 1.0, box.position.y), Vector3(box.size.x, b.hi - b.lo + 3.0, box.size.y))
+	mmi.multimesh = mm
+	return mmi
+
+
+## every frame: where the local frame's zero lies, how much of the view a pixel covers
+func _see(orig: Vector3) -> void:
+	if _m_round == null:
+		return
+	var vp := get_viewport()
+	var c := vp.get_camera_3d() if vp != null else null
+	var px := 2.0 * tan(deg_to_rad(c.fov) * 0.5) / maxf(vp.get_visible_rect().size.y * vp.scaling_3d_scale, 1.0) if c != null else 0.0013
+	for m: ShaderMaterial in [_m_round, _m_card, _m_shade, _m_sheet]:
+		if m != null:
+			m.set_shader_parameter("stream_origin", orig)
+			m.set_shader_parameter("px_angle", px)
+	if eye_fn.is_valid() and not _squares.is_empty() and _near_at.distance_to(eye_fn.call()) > NEAR_STEP:
+		_lay_near(eye_fn.call())
+
+
 ## the flowers of a disc round at: [transform, custom] lists, from the world grid's hashes alone (safe on a worker: it
 ## reads only this node's settings, the noise it makes and the two callables)
-func _compute(at: Vector2) -> Dictionary:
+func _compute(at: Vector2, with_far := true) -> Dictionary:
+	return _compute_heads(at) if old_look else _compute_plants(at, with_far)
+
+
+# (as they were laid before 2026-12-25: a head a flower)
+func _compute_heads(at: Vector2) -> Dictionary:
 	var t0 := Time.get_ticks_msec()
 	var reach := maxf(radius, far_r)
 	if active_fn.is_valid() and not bool(active_fn.call(at, reach)):
 		return {"centre": at, "heads": PackedFloat32Array(), "spikes": PackedFloat32Array(), "cpts": PackedVector2Array(), "far": PackedFloat32Array(), "stats": {"heads": 0, "spikes": 0, "far": 0, "in_clusters": 0, "threshold": 0.0, "ms": Time.get_ticks_msec() - t0}}
-	var cell := FastNoiseLite.new()
-	cell.noise_type = FastNoiseLite.TYPE_CELLULAR
-	cell.cellular_return_type = FastNoiseLite.RETURN_CELL_VALUE
-	cell.frequency = 0.07
-	cell.seed = seed
-	var patch := FastNoiseLite.new()
-	patch.noise_type = FastNoiseLite.TYPE_SIMPLEX_SMOOTH
-	patch.frequency = 0.045
-	patch.seed = seed + 11
-	var clump := FastNoiseLite.new()
-	clump.noise_type = FastNoiseLite.TYPE_SIMPLEX_SMOOTH
-	clump.frequency = 0.55
-	clump.seed = seed + 23
-	# the clusters: a slow fractal field, its top share (coverage) the carpets; a cellular field of the same scale names
-	# each carpet's colour
-	var big := FastNoiseLite.new()
-	big.noise_type = FastNoiseLite.TYPE_SIMPLEX_SMOOTH
-	big.fractal_type = FastNoiseLite.FRACTAL_FBM
-	big.fractal_octaves = 3
-	big.frequency = 1.0 / maxf(8.0, cluster_m)
-	big.seed = seed + 31
-	var bigcell := FastNoiseLite.new()
-	bigcell.noise_type = FastNoiseLite.TYPE_CELLULAR
-	bigcell.cellular_return_type = FastNoiseLite.RETURN_CELL_VALUE
-	bigcell.frequency = 0.8 / maxf(8.0, cluster_m)
-	bigcell.seed = seed + 37
-	var clusters := layout == "clusters"
-	var thr := _threshold(big, coverage) if clusters else 0.0
+	var F := _fields()
+	var cell := F.cell
+	var patch := F.patch
+	var clump := F.clump
+	var big := F.big
+	var bigcell := F.bigcell
+	var clusters := F.clusters
+	var thr := F.thr
 	var heads: Array = []
 	var spikes: Array = []
 	var in_cluster := 0
@@ -344,83 +669,12 @@ func _compute(at: Vector2) -> Dictionary:
 			var pal_here := str(palette_fn.call(x, z)) if palette_fn.is_valid() else palette
 			if pal_here == "":
 				continue
-			var form := DAISY
-			var c := Color.WHITE
-			var hrng := Vector2(0.55, 0.85)
-			var rrng := Vector2(0.065, 0.09)
-			if pal_here == "psychedelic" and inside > 0.5:
-				# a carpet of one hue, turning in soft rings toward its heart (the field's own contours), a little noise
-				var hue := float(PSY_HUES[clampi(int((bigcell.get_noise_2d(x, z) * 0.5 + 0.5) * PSY_HUES.size()), 0, PSY_HUES.size() - 1)])
-				hue = _no_green(hue + (nb - thr) * 1.8 + (cl - 0.5) * 0.06)
-				var fu := _u(i, j, 4)
-				form = DAISY if fu < 0.38 else (STAR if fu < 0.68 else (POPPY if fu < 0.86 else SPIKE))
-				c = Color.from_hsv(hue, lerpf(0.85, 1.0, _u(i, j, 12)), lerpf(0.88, 1.0, _u(i, j, 13)))
-				var fk: Array = FLOWERS[["white", "red", "yellow", "magenta"][form]]
-				hrng = fk[2]
-				rrng = fk[3]
-				in_cluster += 1
-			elif pal_here == "pastel" or pal_here == "opalescent":
-				var is_op := pal_here == "opalescent"
-				var fdict: Dictionary = OPAL_FLOWERS if is_op else PASTEL_FLOWERS
-				var mlist: Array = OPAL_MIXES if is_op else PASTEL_MIXES
-				var mix_p: Array
-				if clusters and inside > 0.5:
-					mix_p = mlist[clampi(int((bigcell.get_noise_2d(x, z) * 0.5 + 0.5) * mlist.size()), 0, mlist.size() - 1)]
-					mix_p = [[(mix_p[0] as Array)[0], float((mix_p[0] as Array)[1]) * 2.0]] + mix_p.slice(1)
-					in_cluster += 1
-				else:
-					mix_p = mlist[clampi(int((cell.get_noise_2d(x, z) * 0.5 + 0.5) * mlist.size()), 0, mlist.size() - 1)]
-				var name_p := _pick(mix_p, _u(i, j, 4))
-				if _u(i, j, 5) < (0.035 if is_op else 0.03):
-					name_p = "opal_violet" if is_op else "lavender"
-				var fp: Array = fdict[name_p]
-				form = int(fp[0])
-				c = fp[1]
-				hrng = fp[2]
-				rrng = fp[3]
-				if is_op:
-					var h_sh := fposmod(c.h + (_u(i, j, 14) - 0.5) * 0.06, 1.0)
-					if h_sh > 0.21 and h_sh < 0.44:
-						h_sh = _no_green(h_sh)
-					c = Color.from_hsv(h_sh, clampf(c.s + (_u(i, j, 12) - 0.5) * 0.08, 0.04, 0.48), clampf(c.v + (_u(i, j, 13) - 0.5) * 0.05, 0.90, 1.0))
-			elif TABLE_PALETTES.has(pal_here):
-				# a table palette (fire, alien): its cell's mix, a carpet's leading flower doubled; no stray magenta
-				var tfl: Dictionary = (TABLE_PALETTES[pal_here] as Array)[0]
-				var tmx: Array = (TABLE_PALETTES[pal_here] as Array)[1]
-				var mix_t: Array
-				if clusters and inside > 0.5:
-					mix_t = tmx[clampi(int((bigcell.get_noise_2d(x, z) * 0.5 + 0.5) * tmx.size()), 0, tmx.size() - 1)]
-					mix_t = [[(mix_t[0] as Array)[0], float((mix_t[0] as Array)[1]) * 2.0]] + mix_t.slice(1)
-					in_cluster += 1
-				else:
-					mix_t = tmx[clampi(int((cell.get_noise_2d(x, z) * 0.5 + 0.5) * tmx.size()), 0, tmx.size() - 1)]
-				var ft: Array = tfl[_pick(mix_t, _u(i, j, 4))]
-				form = int(ft[0])
-				c = ft[1]
-				hrng = ft[2]
-				rrng = ft[3]
-			else:
-				var mix: Array
-				if clusters and inside > 0.5:
-					# a meadow carpet: its cell's mix, its leading flower doubled, so a carpet reads as one colour
-					mix = MIXES[clampi(int((bigcell.get_noise_2d(x, z) * 0.5 + 0.5) * MIXES.size()), 0, MIXES.size() - 1)]
-					mix = [[(mix[0] as Array)[0], float((mix[0] as Array)[1]) * 2.0]] + mix.slice(1)
-					in_cluster += 1
-				else:
-					mix = MIXES[clampi(int((cell.get_noise_2d(x, z) * 0.5 + 0.5) * MIXES.size()), 0, MIXES.size() - 1)]
-				var name := _pick(mix, _u(i, j, 4))
-				# a few magenta spikes stand everywhere, as in a real meadow
-				if _u(i, j, 5) < 0.025:
-					name = "magenta"
-				var f: Array = FLOWERS[name]
-				form = int(f[0])
-				c = f[1]
-				hrng = f[2]
-				rrng = f[3]
-				if pal_here == "iridescent":
-					# jewel tones: a drift's (or a carpet's) hue from its cell, each flower a little off it, never a green
-					var cv := bigcell.get_noise_2d(x, z) if (clusters and inside > 0.5) else cell.get_noise_2d(x, z)
-					c = Color.from_hsv(_no_green(cv * 0.5 + 0.5 + (_u(i, j, 14) - 0.5) * 0.22), lerpf(0.7, 0.92, _u(i, j, 12)), lerpf(0.86, 1.0, _u(i, j, 13)))
+			var K := _kind(F, i, j, x, z, inside, nb, cl, pal_here, _u(i, j, 4))
+			var form: int = K[0]
+			var c: Color = K[1]
+			var hrng: Vector2 = K[2]
+			var rrng: Vector2 = K[3]
+			in_cluster += int(K[4])
 			if inside > 0.9 and (i % 23 == 0) and (j % 23 == 0):
 				cpts.append(Vector2(x, z))
 			var h := lerpf(hrng.x, hrng.y, _u(i, j, 6))
@@ -489,6 +743,290 @@ func _compute(at: Vector2) -> Dictionary:
 				var den_a := -clampf(p, 0.001, 1.0) if pal_far == "opalescent" else clampf(p, 0.0, 1.0)
 				far.append([Transform3D(b, Vector3(x, y + 0.35, z)), Color(c.r, c.g, c.b, den_a)])
 	return {"centre": at, "heads": _pack(heads), "spikes": _pack(spikes), "cpts": cpts, "far": _pack(far), "stats": {"heads": heads.size(), "spikes": spikes.size(), "far": far.size(), "in_clusters": in_cluster, "threshold": snappedf(thr, 0.001), "ms": Time.get_ticks_msec() - t0}}
+
+
+## the ground's height on a lattice, asked once a point, and how steep it is there (a laying's own)
+class Lie:
+	var ask: Callable
+	var cell := 4.0
+	var got := {}
+
+	func _init(p_ask: Callable, p_cell: float) -> void:
+		ask = p_ask
+		cell = p_cell
+
+	func post(i: int, j: int) -> float:
+		var k := Vector2i(i, j)
+		var y: Variant = got.get(k)
+		if y == null:
+			y = float(ask.call(i * cell, j * cell))
+			got[k] = y
+		return y
+
+	## (rise along x, rise along z) over a cell
+	func slope(x: float, z: float) -> Vector2:
+		var i := floori(x / cell)
+		var j := floori(z / cell)
+		var u := x / cell - i
+		var v := z / cell - j
+		var a := post(i, j)
+		var b := post(i + 1, j)
+		var c := post(i, j + 1)
+		var d := post(i + 1, j + 1)
+		return Vector2(lerpf(b - a, d - c, v), lerpf(c - a, d - b, u)) / cell
+
+
+## a square's plants of one form: 16 floats each (a class, so that what is appended stays)
+class Bin:
+	var buf := PackedFloat32Array()
+	var lo := INF                # the lowest and the highest foot in it
+	var hi := -INF
+
+	func take(b: Bin) -> void:
+		buf.append_array(b.buf)
+		lo = minf(lo, b.lo)
+		hi = maxf(hi, b.hi)
+
+
+## how thick the plants stand at a place: x the chance of one where one may stand, y how near a drift's heart it is (0 to 1), z the carpets' own
+## field there. broad: for a patch some metres across, its tufts and gaps taken together
+func _thick(F: Fields, x: float, z: float, broad: bool) -> Vector3:
+	var open := smoothstep(-0.15, 0.35, F.patch.get_noise_2d(x, z))
+	var tuft := 0.52 if broad else smoothstep(-0.22, 0.42, F.tuft.get_noise_2d(x, z))
+	var torn := 0.13 * F.rag.get_noise_2d(x, z) + (0.0 if broad else 0.07 * F.shred.get_noise_2d(x, z))
+	if not F.clusters:
+		var heart := smoothstep(0.10, 0.55, F.patch.get_noise_2d(x, z) + torn)
+		return Vector3((0.10 + 0.62 * heart) * open * lerpf(tuft, 1.0, 0.45 * heart), heart, 0.0)
+	# a carpet: its heart about as large as the share of the land asked for, thinning out round it over a dozen steps, torn; between the
+	# carpets a plant here and there
+	var nb := F.big.get_noise_2d(x, z)
+	var h := smoothstep(F.thr - 0.06, F.thr + 0.20, nb + torn)
+	var rim := smoothstep(F.thr - 0.27, F.thr + 0.05, nb + 1.5 * torn)
+	var p := maxf(0.92 * h * lerpf(tuft, 1.0, 0.62), 0.36 * rim * tuft)
+	return Vector3(maxf(p, open * tuft * 0.62 * scatter_k), h, nb)
+
+
+## the plants of a disc round at, by squares: from the world grid's hashes alone, as the heads were (safe on a worker)
+func _compute_plants(at: Vector2, with_far := true) -> Dictionary:
+	var t0 := Time.get_ticks_msec()
+	var none := {"centre": at, "heads": PackedFloat32Array(), "spikes": PackedFloat32Array(), "cpts": PackedVector2Array(), "sheet": {}, "squares": {}, "quarters": [],
+		"stats": {"heads": 0, "spikes": 0, "far": 0, "in_clusters": 0, "threshold": 0.0, "ms": 0, "far_ms": 0}}
+	if active_fn.is_valid() and not bool(active_fn.call(at, maxf(radius, far_r))):
+		return none
+	var F := _fields()
+	var L := Lie.new(height_fn, 4.0)
+	var squares := {}                # Vector3i(square x, square z, form) -> Bin
+	var n := [0, 0, 0, 0]
+	var in_cluster := 0
+	var cpts := PackedVector2Array()
+	for j in range(floori((at.y - radius) / PITCH), ceili((at.y + radius) / PITCH) + 1):
+		for i in range(floori((at.x - radius) / PITCH), ceili((at.x + radius) / PITCH) + 1):
+			var x := (float(i) + _u(i, j, 1)) * PITCH
+			var z := (float(j) + _u(i, j, 2)) * PITCH
+			if (x - at.x) * (x - at.x) + (z - at.y) * (z - at.y) > radius * radius:
+				continue
+			var D := _thick(F, x, z, false)
+			var u := _u(i, j, 3)
+			if u > D.x * density:
+				continue
+			if water_fn.is_valid() and bool(water_fn.call(x, z)):
+				continue
+			var y := float(height_fn.call(x, z))
+			var grow := float(grow_fn.call(x, z, y, L.slope(x, z).length())) if grow_fn.is_valid() else 1.0
+			if u > D.x * density * grow:
+				continue
+			var pal := str(palette_fn.call(x, z)) if palette_fn.is_valid() else palette
+			if pal == "":
+				continue
+			# one kind keeps together, a couple of steps across: three plants in four are of the kind their spot is
+			var spot := clampf(F.kin.get_noise_2d(x, z) * 0.5 + 0.5, 0.0, 0.999)
+			var cl := 0.5 + 0.5 * F.clump.get_noise_2d(x, z)
+			var K := _kind(F, i, j, x, z, D.y, D.z, cl, pal, spot if _u(i, j, 15) < 0.74 else _u(i, j, 4))
+			in_cluster += int(K[4])
+			var form: int = K[0]
+			var c: Color = (K[1] as Color).srgb_to_linear()
+			var hrng: Vector2 = K[2]
+			var rrng: Vector2 = K[3]
+			if D.y > 0.8 and posmod(i, 23) == 0 and posmod(j, 23) == 0:
+				cpts.append(Vector2(x, z))
+			# taller toward the heart and where the ground is rank, at the rim low and few-stemmed
+			var rank := 0.5 + 0.5 * F.rank.get_noise_2d(x, z)
+			var tall := lerpf(hrng.x, hrng.y, _u(i, j, 6)) * TALL * (0.62 + 0.26 * D.y + 0.24 * rank) * (0.75 + 0.25 * grow)
+			var hr := lerpf(rrng.x, rrng.y, _u(i, j, 7)) * (SPIKE_HEAD if form == SPIKE else HEAD)
+			var many := clampf(0.10 + 0.42 * D.y + 0.62 * _u(i, j, 9) * (0.5 + 0.5 * rank), 0.0, 1.0)
+			var yaw := _u(i, j, 8) * TAU
+			var v := 0.92 + 0.16 * _u(i, j, 10)
+			var cs := cos(yaw) * hr
+			var sn := sin(yaw) * hr
+			var deep := 1.0 + many
+			var code := (4.0 if pal == "pastel" else (8.0 if pal == "opalescent" else 0.0)) + float(form) + _u(i, j, 11) * 0.98
+			var sq := Vector3i(floori(x / SQUARE), floori(z / SQUARE), form)
+			var B: Bin = squares.get(sq)
+			if B == null:
+				B = Bin.new()
+				squares[sq] = B
+			B.buf.append_array(PackedFloat32Array([cs, 0.0, sn * deep, x, 0.0, tall, 0.0, y, -sn, 0.0, cs * deep, z, c.r * v, c.g * v, c.b * v, code]))
+			B.lo = minf(B.lo, y)
+			B.hi = maxf(B.hi, y)
+			n[form] += 1
+	# a form and a quarter of the ring each, so that what lies behind the eye is not drawn
+	var quarters: Array[Bin] = []
+	for q in 16:
+		quarters.append(Bin.new())
+	for sq: Vector3i in squares:
+		quarters[sq.z * 4 + int((sq.x + 0.5) * SQUARE > at.x) + 2 * int((sq.y + 0.5) * SQUARE > at.y)].take(squares[sq])
+	var heads := PackedFloat32Array()
+	var spikes := PackedFloat32Array()
+	for q in 16:
+		if q < SPIKE * 4:
+			heads.append_array(quarters[q].buf)
+		else:
+			spikes.append_array(quarters[q].buf)
+	var R := {"centre": at, "heads": heads, "spikes": spikes, "cpts": cpts, "squares": squares, "quarters": quarters,
+		"stats": {"heads": n[0] + n[1] + n[2], "spikes": n[3], "in_clusters": in_cluster, "threshold": snappedf(F.thr, 0.001), "ms": Time.get_ticks_msec() - t0}}
+	var t1 := Time.get_ticks_msec()
+	if with_far:
+		R["sheet"] = _sheet(F, at) if far_r > radius else {}
+		R["stats"]["far"] = far_points(R).size()
+		R["stats"]["far_ms"] = Time.get_ticks_msec() - t1
+	return R
+
+
+## THE FAR DRIFTS (2026-12-25): one thin sheet over the land, wherever they stand thick enough to be seen, its colour and how thick they stand in
+## its points; shaders/wildflower_sheet.gdshader lays it over the grass as so much colour as heads would hide of it from there. The same fields as
+## the plants', so a drift keeps its outline as the walker comes to it. {verts, norms, cols: the leading flower and the share of the ground, more:
+## the others' colour and their share, idx}. (Before: a patch a cell, a turned square of dots each: --old-flowers)
+func _sheet(F: Fields, at: Vector2) -> Dictionary:
+	_clumps()
+	var out := {"verts": PackedVector3Array(), "norms": PackedVector3Array(), "cols": PackedColorArray(), "more": PackedFloat32Array(), "idx": PackedInt32Array()}
+	var tiers: Array = [[1, 0.0, minf(SHEET_MID, far_r)]]
+	if far_r > SHEET_MID:
+		tiers.append([3, SHEET_MID, far_r])
+	for tier: Array in tiers:
+		var fs := SHEET * int(tier[0])
+		var L := Lie.new(height_fn, fs)
+		var i0 := floori((at.x - float(tier[2])) / (SHEET * 3.0)) * 3 / int(tier[0])
+		var j0 := floori((at.y - float(tier[2])) / (SHEET * 3.0)) * 3 / int(tier[0])
+		var n := ceili(2.0 * float(tier[2]) / fs) + 6
+		var W := PackedFloat32Array()              # how thick, in a point
+		var who := PackedInt32Array()              # its number among the sheet's
+		W.resize(n * n)
+		who.resize(n * n)
+		who.fill(-1)
+		var pals: Array = []
+		pals.resize(n * n)
+		for b in n:
+			for a in n:
+				var x := (i0 + a) * fs
+				var z := (j0 + b) * fs
+				if (x - at.x) * (x - at.x) + (z - at.y) * (z - at.y) > float(tier[2]) * float(tier[2]):
+					continue
+				var D := _thick(F, x, z, true)
+				var p := D.x * density
+				if p < 0.13 or (water_fn.is_valid() and bool(water_fn.call(x, z))):      # (the scatter between the drifts is not seen from there)
+					continue
+				if grow_fn.is_valid():
+					p *= float(grow_fn.call(x, z, L.post(i0 + a, j0 + b), L.slope(x, z).length()))
+				p = p * smoothstep(0.09, 0.24, p)
+				if p < 0.01:
+					continue
+				var pal := str(palette_fn.call(x, z)) if palette_fn.is_valid() else palette
+				if pal == "":
+					continue
+				W[b * n + a] = p
+				pals[b * n + a] = [pal, D.y, D.z]
+		for b in n - 1:
+			for a in n - 1:
+				var k := b * n + a
+				if W[k] <= 0.0 and W[k + 1] <= 0.0 and W[k + n] <= 0.0 and W[k + n + 1] <= 0.0:
+					continue
+				# (the fine sheet and the coarse one meet along the coarse one's cells)
+				var c := Vector2((floori(float(i0 + a) * int(tier[0]) / 3.0) + 0.5), (floori(float(j0 + b) * int(tier[0]) / 3.0) + 0.5)) * SHEET * 3.0
+				var in_mid := c.distance_squared_to(at) < SHEET_MID * SHEET_MID
+				if in_mid != (int(tier[0]) == 1) and far_r > SHEET_MID:
+					continue
+				for q: int in [k, k + 1, k + n, k + n + 1]:
+					if who[q] >= 0:
+						continue
+					who[q] = (out["verts"] as PackedVector3Array).size()
+					_sheet_point(F, L, out, i0 + q % n, j0 + q / n, W[q], _beside(pals, W, q, n))
+				# (its diagonal the way that keeps a drift's own corner whole)
+				var flip := absf(W[k] - W[k + n + 1]) > absf(W[k + 1] - W[k + n])
+				for q: int in ([k, k + 1, k + n, k + 1, k + n + 1, k + n] if flip else [k, k + 1, k + n + 1, k, k + n + 1, k + n]):
+					out["idx"].append(who[q])
+	return out
+
+
+# (a point just past a drift's edge takes the colour of the point beside it, so that the edge does not fade through another drift's)
+static func _beside(pals: Array, W: PackedFloat32Array, q: int, n: int) -> Array:
+	if W[q] > 0.0:
+		return pals[q]
+	var best := -1
+	for o: int in [1, -1, n, -n, n + 1, n - 1, 1 - n, -n - 1]:
+		if q + o >= 0 and q + o < W.size() and W[q + o] > 0.0 and (best < 0 or W[q + o] > W[best]):
+			best = q + o
+	return pals[best] if best >= 0 else ["meadow", 0.0, 0.0]
+
+
+func _sheet_point(F: Fields, L: Lie, out: Dictionary, i: int, j: int, thick: float, of: Array) -> void:
+	var x := i * L.cell
+	var z := j * L.cell
+	var s := L.slope(x, z)
+	out["verts"].append(Vector3(x, L.post(i, j) + 0.30, z))
+	out["norms"].append(Vector3(-s.x, 1.0, -s.y).normalized())
+	var c := _drift_colours(F, x, z, of[1], of[2], of[0])
+	var a: Color = c[0]
+	var b: Color = c[1]
+	out["cols"].append(Color(a.r, a.g, a.b, clampf(thick, 0.0, 1.0)))
+	# (a negative share marks the opalescent)
+	out["more"].append_array(PackedFloat32Array([b.r, b.g, b.b, float(c[2]) * (-1.0 if str(of[0]) == "opalescent" else 1.0)]))
+
+
+## a drift's colours from afar (linear): [its leading flower's, the others', the others' share]
+func _drift_colours(F: Fields, x: float, z: float, inside: float, nb: float, pal: String) -> Array:
+	var own := F.clusters and inside > 0.5
+	if pal == "psychedelic" and inside > 0.5:
+		var hue := float(PSY_HUES[clampi(int((F.bigcell.get_noise_2d(x, z) * 0.5 + 0.5) * PSY_HUES.size()), 0, PSY_HUES.size() - 1)]) + (nb - F.thr) * 1.8
+		return [Color.from_hsv(_no_green(hue), 0.92, 0.94).srgb_to_linear(), Color.from_hsv(_no_green(hue + 0.05), 0.90, 0.96).srgb_to_linear(), 0.4]
+	if pal == "iridescent":
+		var cv := F.bigcell.get_noise_2d(x, z) if own else F.cell.get_noise_2d(x, z)
+		return [Color.from_hsv(_no_green(cv * 0.5 + 0.5), 0.8, 0.93).srgb_to_linear(), Color.from_hsv(_no_green(cv * 0.5 + 0.58), 0.8, 0.93).srgb_to_linear(), 0.4]
+	var T := _table(pal)
+	var mlist: Array = T[1]
+	var mix: Array = mlist[clampi(int(((F.bigcell if own else F.cell).get_noise_2d(x, z) * 0.5 + 0.5) * mlist.size()), 0, mlist.size() - 1)]
+	var lead := float((mix[0] as Array)[1]) * (2.0 if own else 1.0)
+	var acc := Color(0, 0, 0)
+	var rest := 0.0
+	for e: Array in mix.slice(1):
+		acc += (((T[0] as Dictionary)[str(e[0])] as Array)[1] as Color).srgb_to_linear() * float(e[1])
+		rest += float(e[1])
+	return [(((T[0] as Dictionary)[str((mix[0] as Array)[0])] as Array)[1] as Color).srgb_to_linear(), acc / maxf(rest, 1.0e-4), rest / maxf(rest + lead, 1.0e-4)]
+
+
+## a palette's flowers and its mixes
+static func _table(pal: String) -> Array:
+	if pal == "pastel":
+		return [PASTEL_FLOWERS, PASTEL_MIXES]
+	if pal == "opalescent":
+		return [OPAL_FLOWERS, OPAL_MIXES]
+	return TABLE_PALETTES.get(pal, [FLOWERS, MIXES])
+
+
+## where the far drifts of a laying lie (tests): the sheet's points with flowers in them, not the ring of empty ones it runs out in
+static func far_points(R: Dictionary) -> PackedVector2Array:
+	var out := PackedVector2Array()
+	if R.has("sheet"):
+		var S: Dictionary = R["sheet"]
+		var verts: PackedVector3Array = S.get("verts", PackedVector3Array())
+		var cols: PackedColorArray = S.get("cols", PackedColorArray())
+		for i in verts.size():
+			if cols[i].a > 0.0:
+				out.append(Vector2(verts[i].x, verts[i].z))
+	elif R.has("far"):
+		var b: PackedFloat32Array = R["far"]
+		for i in range(0, b.size(), 16):
+			out.append(Vector2(b[i + 3], b[i + 11]))
+	return out
 
 
 ## a far patch's colour (linear): a psychedelic carpet's hue at its heart, an iridescent drift's cell hue, else the
