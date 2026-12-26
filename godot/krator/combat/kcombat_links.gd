@@ -100,6 +100,25 @@ const CLIP_FALLBACKS := {
 	"stalker_twin_scythe": ["attack", "slash_right", "ual_sword_a"],
 }
 
+# When what strikes gets to a foe who stands at the blow's distance (dist_m), in the clip's own seconds: the fist, the foot, the edge or the tip as
+# it swings through. Only the clips whose blow comes later than its hit counts (hit_t) are here: such a swing is begun further in (starts_at), so
+# that it arrives as the hit counts and the hit's own time stays. Measured on the body and looked at against a foe in guard; clips.json's `contact`
+# is another thing (on the longer clips it is a later touch, or one that is out of the foe's reach). A new clip with a long lead-in goes in here.
+const LANDS := {
+	"jab_r": 0.53, "hook_l_short": 0.38, "uppercut_r": 0.65, "elbow_strike": 0.67, "knee_strike": 0.73, "kick_front": 0.52, "kick_roundhouse": 1.37,
+	"leg_sweep": 0.82, "punch_combo_1": 0.58, "punch_combo_3": 0.92, "claw_swipe": 0.60, "counterstrike": 5.80, "dodge_counter": 4.97,
+	"throw_shoulder": 2.70, "throw_grip": 3.38,
+	"attack": 1.05, "slash_left": 0.75, "slash_right": 0.59, "combo": 0.65, "ual_sword_combo": 0.70, "axe_chop": 4.42, "axe_spin": 0.80, "blunt_swing": 1.53,
+	"spear_thrust": 0.65, "thrust": 0.52, "shield_push": 1.10, "ual_shield_bash": 0.57,
+}
+
+
+## how far into `clip` a blow is begun whose hit counts after `hit_t` seconds, on a body whose clips go `cadence` times as fast (a giant's slower,
+## so that one of the others too is begun a little in; what is there before its hit counts is begun at its beginning)
+static func starts_at(clip: String, hit_t: float, cadence: float = 1.0) -> float:
+	return maxf(0.0, float(LANDS.get(clip, hit_t)) - hit_t * cadence)
+
+
 # Martial Arts move skill thresholds matching Proposal Section 2:
 # Tier 1: 0-25 | Tier 2: 25-50 | Tier 3: 50-75 | Tier 4: 75+
 const MA_SKILL_DEFAULTS := {

@@ -445,7 +445,8 @@ func enter_windup(link: Dictionary) -> void:
 	_swing_active_dur = minf(0.12, maxf(0.06, (full_dur - hit_t) * 0.30))
 	_swing_recovery_dur = maxf(0.16, full_dur - hit_t - _swing_active_dur)
 	_set_state(State.WINDUP, hit_t)
-	play_resolved_clip(anim_clip)
+	# (begun so far in that it arrives as the hit counts; both go faster together in an aggressive stance)
+	play_resolved_clip(anim_clip, float(link.get("hit_t", 0.42)))
 
 
 func enter_active_and_recover(link: Dictionary, custom_recovery: float = -1.0) -> void:
@@ -533,12 +534,13 @@ func get_clip_duration(clip_name: String) -> float:
 	return 0.85
 
 
-func play_resolved_clip(preferred: String) -> String:
+## `hit_t`: it is a blow, and this is when its hit counts (KCombatLinks.starts_at)
+func play_resolved_clip(preferred: String, hit_t: float = -1.0) -> String:
 	var resolved := resolve_clip(preferred)
 	current_clip = resolved
 	clip_history.append(resolved)
 	if figure != null:
-		figure.play(resolved)
+		figure.play(resolved, KCombatLinks.starts_at(resolved, hit_t, figure.cadence) if hit_t >= 0.0 else 0.0)
 	elif anim_player != null and anim_player.has_animation(resolved):
 		anim_player.play(resolved, 0.12)
 	clip_triggered.emit(resolved)

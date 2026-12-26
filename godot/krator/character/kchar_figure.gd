@@ -7002,7 +7002,8 @@ func _jaw() -> void:
 	skeleton.set_bone_pose_position(j, morph["t"][j] + pv - q * pv)
 
 
-func play(clip: String) -> void:
+## `from`: seconds into the clip it is begun at
+func play(clip: String, from: float = 0.0) -> void:
 	_pose_from = _pose_change() if _clip != "" else posture_clips.get(clip, {})
 	_hips_from = lerpf(_hips_from, hips_scale(_clip), clampf(_pose_fade / _fade, 0.0, 1.0)) if _clip != "" else hips_scale(clip)
 	_sat_from = _sat if _clip != "" else _seat_in(clip, 0.0)
@@ -7037,10 +7038,14 @@ func play(clip: String) -> void:
 	player.get_animation(clip).loop_mode = Animation.LOOP_NONE if once else Animation.LOOP_LINEAR
 	if _ease_s <= 0.0 or goes_on:
 		player.play(clip, _fade)
+		if from > 0.0:
+			player.seek(from)
 	else:
 		ease_from_here(maxf(_ease_s - _ease_t, POSTURE_FADE))
 		player.stop(true)
 		player.play(clip)
+		if from > 0.0:
+			player.seek(from)
 		settle()
 
 
