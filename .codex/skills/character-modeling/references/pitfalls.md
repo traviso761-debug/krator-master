@@ -425,6 +425,10 @@ area you are about to change.
   fixed angle, cut at the waist. Squash the hand's elevation from the shoulder toward a level plane instead.
 - **Godot's `play()` of the clip already playing does not restart it**: a test that plays a one-shot twice samples
   the idle the second time. Seek to 0.
+- **Someone gestures, then walks on the spot (2026-12-26)** → a clip that plays once goes back to `KCharFigure.looping`,
+  the last loop played: for whoever has just walked up, the walk. Every town crowd did it after `take`, `drink`,
+  `ual_consume` or `agree`, and one look at a sip did not show it: watch a clip past its end. Play a crowd's clips with
+  `KratorSimCrowd.play_clip`, which leaves a stand to go back to.
 - **Two `@src` clips side by side swapped places** when each was inserted by counting the clips built so far; give
   every clip a place (its source's index in the build order) and sort once.
 
@@ -632,6 +636,10 @@ area you are about to change.
   the skeleton, kit and `pieces/<body>/anims.glb` (no meshes), set `_caps = KChar.colliders(...)`, step `_process`
   at 30 Hz, and write the joints relative to the hips; the page does the same with `f.update(1/30)` on a hidden
   figure. Within 0.2 mm on 28 clip/body cases is what a faithful port gives; anything larger is a real difference.
+- **A fallback hides a lookup that finds nothing (2026-12-26)** → the crowd asked `activities.json` for its acts beside the
+  `activities` key, not under it: 0 of 202 were found, and its built-in lists played instead, with no error. A table with a
+  fallback needs a check that counts what it finds (`crowd_acts_test.gd`). And look at what a repaired lookup lets in: the
+  IDLE row has fifteen stances where the crowd's list had four, and four of the new ones are a fighter's.
 - **A variable name already used earlier in a GDScript function** (`tr`, `ru`) is a parse error that makes the whole
   class unresolvable ("Could not resolve class"), so every script using it fails: load the script alone to see why.
 

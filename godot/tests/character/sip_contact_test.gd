@@ -10,7 +10,7 @@ extends SceneTree
 ## and in either hand each point is a contact on the prop's model: a vessel's on the top edge of its rim, on the face's
 ## side; a spout's or a pipe's at its end; a food's on its first bite.
 ## And the drink or the food is in the hand the clip lifts (KCharFigure.hold_for): in every row of activities.json, standing
-## and at each piece of furniture, and for Skywatch's citizens, who have their own table.
+## and at each piece of furniture, and for Skywatch's citizens and the traders at its taverns, who have their own table.
 ## A pot that leaves in the left hand stands ahead of the fist, as in the right.
 ## Negatives: the old rule (class Old), three of the old points, the hands the rows name and the pots' old turn fail the same
 ## measures. A prop whose model this checkout lacks is left out and counted (pieces/ is not in git).
@@ -237,12 +237,17 @@ func _hands(fig: KCharFigure) -> void:
 	var off := []
 	for act: String in ["DRINK", "EAT"]:
 		for sd in 6:
-			for hero: String in ["", "barista"]:
+			for hero: String in ["", "barista", "ambro"]:
 				var c := {"act": act, "seed": sd, "hero_kind": hero, "role": ""}
 				var clip: String = town.call("_clip_for_citizen_activity", c)
 				if clips.has(clip) and not _lifts(fig, clip, town.call("_hold_spec_for_citizen", c)):
 					off.append("%s %s %s" % [hero if hero != "" else "seed %d" % sd, act, clip])
-	ok(off.is_empty() and not _lifts(fig, "drink", {"R": "copper_lota"}), "Skywatch's citizens lift what they drink and eat%s" % ("" if off.is_empty() else ", NOT " + str(off)))
+	for good: String in ["spiced_chai", "spirits", "flatbread"]:
+		var v := {"task": "tavern", "moving": false, "acted": true, "has_look": false, "bought": good}
+		if not _lifts(fig, town.call("_visitor_clip", v), {"R": "goad", "L": town.call("_visitor_table_prop", v)}):
+			off.append("a trader's " + good)
+	var none: bool = _lifts(fig, "drink", {"R": "copper_lota"}) or _lifts(fig, "drink", {"R": "brass_astrolabe"}) or _lifts(fig, "drink", {"R": "goad", "L": "abacus_ledger"})
+	ok(off.is_empty() and not none, "Skywatch's citizens and traders lift what they drink and eat%s" % ("" if off.is_empty() else ", NOT " + str(off)))
 	for id: String in ["dasri_qishr_jebena_pot", "ord_viridian_council_kettle"]:
 		if not _here(fig, id):
 			print("left out, no model here: ", id)

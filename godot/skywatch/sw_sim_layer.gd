@@ -2981,7 +2981,9 @@ static func _hold_spec_for_citizen(c: Dictionary) -> Dictionary:
 	if hk == "phil":
 		return {}
 	elif hk == "ambro":
-		return {"L": "lantern", "R": "brass_astrolabe"} if act == "CONTEMPLATE" else {"R": "brass_astrolabe"}
+		# (both his clips lift the left hand: the astrolabe stays in the right)
+		var left: Variant = {"CONTEMPLATE": "lantern", "DRINK": "copper_lota", "EAT": "tandoori_naan"}.get(act)
+		return {"R": "brass_astrolabe"} if left == null else {"L": left, "R": "brass_astrolabe"}
 	elif hk == "barista":
 		if act in ["DRINK", "EAT"]:                     # (both his clips lift the left hand)
 			return {"L": "copper_lota" if act == "DRINK" else "chai_glass"}
@@ -7021,6 +7023,7 @@ func _visitor_arrived(v: Dictionary, now_min: float) -> void:
 	var pl: Dictionary = places[pid] as Dictionary
 	# a purchase: one measure of something the place sells and has to spare
 	var wares: Array = (pl.get("shop", []) as Array).duplicate()
+	v["bought"] = ""
 	if task == "tavern":
 		wares = ["spiced_chai", "flatbread", "spirits"]
 	var cv_b: Dictionary = caravans[int(v["vi"])]
@@ -7058,6 +7061,22 @@ func _visitor_arrived(v: Dictionary, now_min: float) -> void:
 		metrics["visitor_chats"] = int(metrics.get("visitor_chats", 0)) + 1
 		_news_visitor_chat(v, c, now_min)
 		break
+
+
+## what a visitor who has come in to a tavern has in hand there: what they bought, as the prop of its good ("": nothing)
+static func _visitor_table_prop(v: Dictionary) -> String:
+	if str(v["task"]) != "tavern" or bool(v["moving"]) or not bool(v["acted"]) or str(v["bought"]) == "":
+		return ""
+	return str((SkywatchItemCatalogScript.ITEM_SPECS[str(v["bought"])] as Dictionary)["hand_prop"])
+
+
+## what a visitor plays where they stand: a word with whoever is there, else the drink or the bread they bought
+static func _visitor_clip(v: Dictionary) -> String:
+	if bool(v["has_look"]):
+		return "ual_talk"
+	if _visitor_table_prop(v) == "":
+		return "idle_5"
+	return "ual_consume" if str(v["bought"]) == "flatbread" else "drink"
 
 
 ## where each of a staying caravan's people in town is now
@@ -9414,7 +9433,9 @@ func _spawn_caravaneer_actors() -> void:
 		carts_mmi.visible = false
 
 
-func _step_caravaneer_actor(ce: Dictionary, pos_w: Vector3, yaw_r: float, is_mv: bool, idle_clip_s: String, viewer_pos: Vector3, dt: float, move_clip_s: String = "walk") -> bool:
+## `in_hand`: a drink or a food in the left hand ("": none), which `drink` and `ual_consume` lift, in place of what they
+## carry there of their own
+func _step_caravaneer_actor(ce: Dictionary, pos_w: Vector3, yaw_r: float, is_mv: bool, idle_clip_s: String, viewer_pos: Vector3, dt: float, move_clip_s: String = "walk", in_hand: String = "") -> bool:
 	var actor := ce.get("actor", null) as Node3D
 	if actor == null:
 		return false
@@ -9433,11 +9454,15 @@ func _step_caravaneer_actor(ce: Dictionary, pos_w: Vector3, yaw_r: float, is_mv:
 	actor.visible = true
 	if fig.has_method("set_shadow_casting"):
 		fig.set_shadow_casting(cam_dist <= 30.0)
+	if str(ce.get("in_hand", "")) != in_hand:
+		if str(ce.get("in_hand", "")) == "":
+			ce["own_hold"] = fig.held.duplicate()
+		ce["in_hand"] = in_hand
+		fig.hold(ce["own_hold"] if in_hand == "" else (ce["own_hold"] as Dictionary).merged({"L": in_hand, "both": false}, true))
 	var want_clip: String = move_clip_s if is_mv else idle_clip_s
 	var clamped_dt: float = clampf(dt, 0.0, 0.1)
 	if str(ce["playing_clip"]) != want_clip:
-		var resolved: String = KratorSimCrowdScript._resolve_anim(fig, want_clip)
-		fig.play(resolved)
+		KratorSimCrowdScript.play_clip(fig, want_clip, is_mv)
 		ce["playing_clip"] = want_clip
 		var init_dt: float = 0.05 + fmod(float(ce["seed"]) * 0.037, 0.30)
 		if cam_dist < 7.5:
@@ -9785,8 +9810,7 @@ func _update_embodiment(viewer_pos: Vector3, dt: float, force_reassign: bool) ->
 						if act_t != null:
 							act_t.visible = false
 					else:
-						var t_idle: String = "ual_talk" if bool(in_town["has_look"]) else ("drink" if str(in_town["task"]) == "tavern" else "idle_5")
-						if _step_caravaneer_actor(caravaneer_actors[esc_idx], in_town["pos"] as Vector3, float(in_town["yaw"]), bool(in_town["moving"]), t_idle, viewer_pos, dt):
+						if _step_caravaneer_actor(caravaneer_actors[esc_idx], in_town["pos"] as Vector3, float(in_town["yaw"]), bool(in_town["moving"]), _visitor_clip(in_town), viewer_pos, dt, "walk", _visitor_table_prop(in_town)):
 							rigged_caravaneer_vis += 1
 				elif _step_caravaneer_actor(caravaneer_actors[esc_idx], escort_p, wyaw, is_cv_mv, esc_idle, viewer_pos, dt):
 					rigged_caravaneer_vis += 1

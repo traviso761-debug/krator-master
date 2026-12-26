@@ -29,6 +29,10 @@ const IDLE_GESTURE_CLIPS := [
 	"idle", "idle_3", "idle_5", "idle_6",
 	"ual_talk", "talk_open", "ual_arms_folded", "agree", "nod",
 ]
+# The IDLE row's clips that read as a fight: a crouch with a swinging arm, two guards with the hands up, and a sword form
+# that kicks, lunges and travels a metre (idle_14). Whoever idles in a town does not take them (an observer's and a monk's
+# list below have idle_13 by choice)
+const FIGHT_IDLES := ["idle_8", "idle_10", "idle_13", "idle_14"]
 const OBSERVE_CLIPS := [
 	"idle_5", "idle_13", "ual_talk", "talk_open", "agree", "ual_arms_folded",
 ]
@@ -254,7 +258,7 @@ func step_external_pool(dt: float, cam_pos: Vector3, bound_slots: Dictionary) ->
 		var want_clip: String = String(TALK_STEP_CLIPS[posmod(int(e.get("talk_step_idx", 0)), TALK_STEP_CLIPS.size())]) if is_talking else (String(e.get("move_clip", "walk")) if bool(e["moving"]) else String(e["idle_clip"]))
 		if cam_dist >= (maxf(115.0, cull_dist) if is_prio else cull_dist) and not is_talking:
 			if String(e["playing_clip"]) != want_clip:
-				fig.play(_resolve_anim(fig, want_clip))
+				play_clip(fig, want_clip, bool(e["moving"]))
 				e["playing_clip"] = want_clip
 			actor.position = pos_ref
 			actor.rotation.y = float(e["yaw"])
@@ -319,8 +323,7 @@ func step_external_pool(dt: float, cam_pos: Vector3, bound_slots: Dictionary) ->
 			in_front = to_npc.dot(cam_fwd) > -0.22
 
 		if String(e["playing_clip"]) != want_clip:
-			var resolved: String = _resolve_anim(fig, want_clip)
-			fig.play(resolved)
+			play_clip(fig, want_clip, bool(e["moving"]))
 			if fig.has_method("loco_match"):
 				fig.loco_match(float(e["walk_speed"]))
 			e["playing_clip"] = want_clip
@@ -492,8 +495,7 @@ func step_crowd(dt: float, hour_24: float, clock_rate: float, cam_pos: Vector3) 
 			in_front = to_npc.dot(cam_fwd) > -0.22
 
 		if String(e["playing_clip"]) != want_clip:
-			var resolved := _resolve_anim(fig, want_clip)
-			fig.play(resolved)
+			play_clip(fig, want_clip, bool(e["moving"]))
 			if fig.has_method("loco_match"):
 				fig.loco_match(float(e["walk_speed"]))
 			e["playing_clip"] = want_clip
@@ -960,17 +962,16 @@ static func resolve_tier_body(people_id: String, tier_id: String, fallback_body:
 	return fallback_body
 
 
+## what someone who stops at `wp` plays there: the waypoint's own clip, else a leader's own idle, else the clip of the act's
+## row in activities.json (and the row's prop in their hands), else one of the crowd's lists
 func _pick_idle_clip(e: Dictionary, wp: Dictionary) -> String:
-	if wp.has("clip") and String(wp["clip"]) != "":
-		return String(wp["clip"])
 	var act := String(wp.get("act", e.get("role_act", "idle")))
+	var clip := String(wp.get("clip", ""))
+	var prop: Variant = null
 	# a leader standing idle plays their own idle, not the crowd's gestures
-	if act == "idle":
-		var sig := signature_clip(e)
-		if sig != "":
-			return sig
-	var act_upper := act.to_upper()
-	if not _activities_table.is_empty() and _activities_table.has(act_upper):
+	if clip == "" and act == "idle":
+		clip = signature_clip(e)
+	if clip == "" and (_activities_table.get("activities", {}) as Dictionary).has(act.to_upper()):
 		var act_ctx := {
 			"seed": int(abs(int(e.get("seed", 1)) * 13 + int(_sim_clock_sec * 0.25))),
 			"people": String(e.get("people", "")),
@@ -978,24 +979,45 @@ func _pick_idle_clip(e: Dictionary, wp: Dictionary) -> String:
 			"trade": String(wp.get("trade", e.get("trade", ""))),
 			"furniture": String(wp.get("furniture", "")),
 		}
-		var res := KChar.activity(_activities_table, act_upper, act_ctx)
-		if not bool(e.get("lock_hold", false)) and res.get("prop") is Dictionary and e.get("fig") != null:
-			_equip_valid_hold(e["fig"], res["prop"] as Dictionary, e)
-		var rclip := String(res.get("clip", ""))
-		if rclip != "":
-			return rclip
-	var pool: Array = IDLE_GESTURE_CLIPS
-	match act:
-		"observe":
-			pool = OBSERVE_CLIPS
-		"fire":
-			pool = FIRE_WARM_CLIPS
-		"market":
-			pool = MARKET_CLIPS
-		"monk":
-			pool = MONK_CONTEMPLATE_CLIPS
-	var idx := int(abs(int(e["seed"]) * 13 + int(_sim_clock_sec * 0.25))) % pool.size()
-	return String(pool[idx])
+		var res := KChar.activity(_activities_table, act.to_upper(), act_ctx)
+		clip = String(res["clip"])
+		prop = res["prop"]
+	if clip == "":
+		var pool: Array = IDLE_GESTURE_CLIPS
+		match act:
+			"observe":
+				pool = OBSERVE_CLIPS
+			"fire":
+				pool = FIRE_WARM_CLIPS
+			"market":
+				pool = MARKET_CLIPS
+			"monk":
+				pool = MONK_CONTEMPLATE_CLIPS
+		clip = String(pool[int(abs(int(e["seed"]) * 13 + int(_sim_clock_sec * 0.25))) % pool.size()])
+	_hold_act_prop(e, clip, prop)
+	return clip
+
+
+## the row's prop (null: none) beside what the figure carries of its own, a drink or a food in the hand `clip` lifts. At the
+## next stop without one the figure has its own hold back
+static func _hold_act_prop(e: Dictionary, clip: String, prop: Variant) -> void:
+	var fig := e.get("fig") as KCharFigure
+	if fig == null or bool(e.get("lock_hold", false)):
+		return
+	if prop is Dictionary:
+		if not e.has("own_hold"):
+			e["own_hold"] = fig.held.duplicate()
+		var want: Dictionary = (e["own_hold"] as Dictionary).duplicate()
+		want.erase("both")                      # (a two-handed spear goes to one hand beside it)
+		var row := fig.hold_for(clip, prop as Dictionary)
+		for side: String in row:
+			if side == "both" or FileAccess.file_exists("%s/pieces/props/%s.glb" % [CHAR_DIR, row[side]]):
+				want[side] = row[side]
+		_equip_valid_hold(fig, want, e)
+	elif e.has("own_hold"):
+		fig.hold(e["own_hold"])
+		e.erase("own_hold")
+		e["last_hold_sig"] = ""
 
 
 ## carry_props: the figure holds e["carry"] (a prop id; "" or absent: empty-handed) in the hand its record names, its own
@@ -1150,6 +1172,14 @@ class HeroGlbFigure extends Node3D:
 		_process(dt)
 
 
+## the figure plays `clip`. One that plays once goes back, when it is over, to the last loop the figure played
+## (KCharFigure.looping): for whoever has just walked up, the walk, on the spot. So a walk leaves a stand to go back to
+static func play_clip(fig: Variant, clip: String, walking: bool) -> void:
+	fig.play(_resolve_anim(fig, clip))
+	if walking and fig is KCharFigure:
+		(fig as KCharFigure).looping = "idle"
+
+
 static func _resolve_anim(fig: Variant, clip_name: String) -> String:
 	var p: AnimationPlayer = fig.get("player") as AnimationPlayer if "player" in fig else null
 	if p != null:
@@ -1190,6 +1220,8 @@ static func _ensure_peoples() -> void:
 			var aj = JSON.parse_string(FileAccess.get_file_as_string(apath))
 			if aj is Dictionary:
 				_activities_table = aj
+				var idle: Dictionary = aj["activities"]["IDLE"]
+				idle["clips"] = (idle["clips"] as Array).filter(func(c: String) -> bool: return not c in FIGHT_IDLES)
 	if not _peoples_by_id.is_empty():
 		return
 	var ppath := CHAR_DIR + "/peoples.json"
@@ -1828,7 +1860,7 @@ func _instantiate_npc(spec: Dictionary) -> Dictionary:
 
 	# Settle initial pose immediately so character NEVER renders a single frame in T-pose!
 	var c0 := "walk" if bool(entry["moving"]) else String(entry["idle_clip"])
-	fig.play(_resolve_anim(fig, c0))
+	play_clip(fig, c0, bool(entry["moving"]))
 	entry["playing_clip"] = c0
 	fig.cloth = false
 	fig._process(0.12 + fmod(float(sd) * 0.09, 0.55))
