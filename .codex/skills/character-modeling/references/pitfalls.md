@@ -936,6 +936,22 @@ repeated. Each block goes at the end of the section with the same number.
   `godot/tests/character/clip_upright_test.gd` (the drawn figure). The second fails on a checkout whose `anims.glb` is
   older than the fix and names the `append_clips.py` command, which now also takes a clip of a
   `godot/tools/build_*_character_clips.py` builder by its key.
+- **Animation clips: a record in `clips.json` without its builder (2026-12-26).** Fourteen clips of the Ring Sea and
+  Throne peoples came in with their records and no script, so they were only in the `anims.glb` of the machine that
+  baked them. Commit the `*_clips.py` (or `godot/tools/build_*_character_clips.py`) with the records:
+  `tools/tests/test_made_clips.py` fails on a made clip without a builder and on a held prop that no data file has. The
+  fourteen were written again in `core/charactermodels/tools/ringsea_throne_clips.py` (`append_clips.py --kinds
+  ringsea_throne`; that replaces them in `anims.glb`, so first copy one that still holds the old ones).
+- **Animation clips: pose a standing figure for how the game draws it.** After the clip, `data/posture.json` bends the
+  chest 22 to 24 degrees forward and drops the shoulders by 30: both hands move 6 to 10 cm, and 3 to 7 cm apart from
+  each other, so a left hand put on the right one's shaft in the clip misses it on the figure. `_Stand` in
+  `ringsea_throne_clips.py` allows for it: `stand` (upright, feet level), `beside` (the left hand on what the right one
+  holds), `face`, `on_knee`, `over_floor`. Start a new standing clip from it.
+- **Animation clips: leave room for what the game does to a held prop.** `_blade_clear` turns the wrist until a gun's
+  `stock` is clear of both upper arms (about 10 cm from the arm's line): a gun clamped under the arm had its barrel
+  thrown up by 19 to 30 degrees, and one held low at the hip with the elbow back by 2. `_off_hand` pushes an empty hand
+  12 cm off a prop's `blade` span: a second hand on the shaft needs the prop's `support` and the clip's `two_hands`, or
+  a place outside the span. `_hang` and `_stand_up` turn the hand to keep a hanging or upright prop level.
 - **Animation clips: a sip needs a `face` record in `clips.json`** (hand, `"at": "sip"`, the cup's rim as `point`, `when`).
   Without one the generator's own reach left the banqueter's cup 9 to 17 cm short of the lips, and the drink never goes down.
 - **Animation clips: there is no `mp._Rz`.** Define a local `_Rz`. On the canonical rig `_Rz(sd * a)` (with
