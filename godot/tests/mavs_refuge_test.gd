@@ -326,6 +326,35 @@ func _run() -> void:
 			absf(float(down["over"])) < 0.1 and float(down["fall"]) < 2.0,
 			"%.2f m over the gallery (%.1f m below the deck), fastest fall %.1f m/s, %d frames" % [down["over"], float(dk_st["rise"]), down["fall"], down["frames"]])
 
+	# No bed of the canopy reaches into a wall or a stair: a box of its size, from knee to hip, touches no collider. Half a metre further to its side many do.
+	# (Six hammocks in the huts on the small platforms' decks do: there two huts stand partly in each other. That may get less, not more)
+	var bed_in_wall: Array = []
+	var bed_in_hut: int = 0
+	var beds_aside: int = 0
+	var beds_seen: int = 0
+	var bed_q := PhysicsShapeQueryParameters3D.new()
+	bed_q.shape = BoxShape3D.new()
+	for slot: Dictionary in mr.interiors.bed_slots:
+		var dims_b: Vector3 = {"common": Vector3(1.13, 0.4, 1.98), "hammock": Vector3(2.04, 0.4, 0.76), "court": Vector3(1.83, 0.4, 2.31)}.get(slot["mode"], Vector3.ZERO)
+		if int(slot["plat_id"]) < 0 or dims_b == Vector3.ZERO:
+			continue
+		beds_seen += 1
+		(bed_q.shape as BoxShape3D).size = dims_b
+		var lie := Basis(Vector3.UP, float(slot["yaw"]))
+		bed_q.transform = Transform3D(lie, (slot["pos"] as Vector3) + Vector3(0.0, 0.6, 0.0))
+		var bed_p: Dictionary = layout.plats[int(slot["plat_id"])]
+		if not space_st.intersect_shape(bed_q, 1).is_empty():
+			if not bool(bed_p["main"]) and absf((slot["pos"] as Vector3).y - float(bed_p["y"])) < 0.5:
+				bed_in_hut += 1
+			else:
+				bed_in_wall.append("%s %s at %s" % [slot["mode"], bed_p["name"], str((slot["pos"] as Vector3).snappedf(0.1))])
+		bed_q.transform.origin += lie.x * 0.5
+		if not space_st.intersect_shape(bed_q, 1).is_empty():
+			beds_aside += 1
+	ok("No bed or hammock of the canopy reaches into a wall or a stair; half a metre to the side they are caught",
+		beds_seen > 4000 and bed_in_wall.is_empty() and bed_in_hut <= 6 and beds_aside > 300,
+		"beds=%d in a wall=%d in huts that stand in each other=%d neg=%d %s" % [beds_seen, bed_in_wall.size(), bed_in_hut, beds_aside, str(bed_in_wall.slice(0, 6))])
+
 	# On the small platforms nothing stands over a stair, and the graph's ways go round the openings: but for the one to a point that is itself over an opening
 	# (it keeps one, to be reached at all) none comes more than 0.3 m in over its edge, as those do that go along it from the foot of a flight to the next.
 	# The points at the stairs' feet have a floor, there and in the large decks, or half a metre further in at the most (two do: their landing cannot

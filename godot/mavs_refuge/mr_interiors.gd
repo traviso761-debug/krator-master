@@ -79,7 +79,7 @@ var _placements_outdoor: Dictionary = {} # pkey -> Array[Transform3D] (layers = 
 # Sim registries consumed by `mr_sim_layer.gd`
 var seats_reg: RefCounted = null
 var places := KTownPlaces.new()               # where somebody can stand: clear of every piece placed here
-var bed_slots: Array[Dictionary] = []         # {pos: Vector3, yaw: float, plat_id: int, tribe: String, indoor: bool}
+var bed_slots: Array[Dictionary] = []         # {pos: Vector3, yaw: float, plat_id: int, tribe: String, indoor: bool, mode: String ("common", "hammock", "court", "tent_internal")}
 var market_stalls: Array[Dictionary] = []     # {id: String, pos: Vector3, yaw: float, bed_node: Node3D, category: String, good: String, tribe: String}
 var hold_anchors: Array[Dictionary] = []      # {id: String, kind: String, pos: Vector3, yaw: float, plat_id: int, node: Node3D, goods: Array[String]}
 var workstation_slots: Array[Dictionary] = [] # {id: String, trade: String, pos: Vector3, yaw: float, plat_id: int}
@@ -154,7 +154,7 @@ func place_prop(pkey: String, pos: Vector3, yaw: float = 0.0, scale_f: float = 1
 
 
 func register_bed(pos: Vector3, yaw: float, plat_id: int, tribe: String, use_hammock_or_court: String = "common", indoor: bool = true) -> void:
-	bed_slots.append({"pos": pos, "yaw": yaw, "plat_id": plat_id, "tribe": tribe, "indoor": indoor})
+	bed_slots.append({"pos": pos, "yaw": yaw, "plat_id": plat_id, "tribe": tribe, "indoor": indoor, "mode": use_hammock_or_court})
 	if use_hammock_or_court == "hammock":
 		place_prop("br_common_hammock_bough_berth#0", pos, yaw, 1.0, indoor)
 	elif use_hammock_or_court == "court":
@@ -528,6 +528,88 @@ func furnish_deck_slot(
 			register_hold_anchor(interiors_parent, str(slot["id"]) + "_store", "storehouse", cpos + back_v * 1.6 + right_v * 1.8, yaw, pid, ["grain", "lamp_oil", "silk_cloth"])
 
 
+## A lower room's four corners: inner wall from `a0` to `a1`, gallery wall back from `a1` to `a0` (the middles of its walls)
+static func room_corners(p: Dictionary, rm_d: Dictionary) -> PackedVector2Array:
+	return PackedVector2Array([
+		MavsRefugeLayout.plat_xz(p, float(rm_d["r0"]), float(rm_d["a0"])), MavsRefugeLayout.plat_xz(p, float(rm_d["r0"]), float(rm_d["a1"])),
+		MavsRefugeLayout.plat_xz(p, float(rm_d["r1"]), float(rm_d["a1"])), MavsRefugeLayout.plat_xz(p, float(rm_d["r1"]), float(rm_d["a0"]))])
+
+
+## What a room keeps free inside its two doors (`_build_lower_room_enclosure`: 1.62 m wide in an inner wall over 3.1 m, 2.1 m in a gallery wall over 3.2 m)
+func _room_doorways(p: Dictionary, rm_d: Dictionary) -> Array[PackedVector2Array]:
+	var c: PackedVector2Array = room_corners(p, rm_d)
+	var doors: Array[PackedVector2Array] = []
+	for wall: Array in [[c[0], c[1], 1.62, 3.10], [c[2], c[3], 2.10, 3.20]]:
+		var along: Vector2 = (wall[1] as Vector2) - (wall[0] as Vector2)
+		if along.length() <= float(wall[3]):
+			continue
+		var mid: Vector2 = ((wall[0] as Vector2) + (wall[1] as Vector2)) * 0.5
+		var half: Vector2 = along.normalized() * (float(wall[2]) * 0.5)
+		var into: Vector2 = along.normalized().orthogonal() * 1.0
+		if into.dot((c[0] + c[1] + c[2] + c[3]) * 0.25 - mid) < 0.0:
+			into = -into
+		doors.append(PackedVector2Array([mid - half, mid + half, mid + half + into, mid - half + into]))
+	return doors
+
+
+static func _floor_of(at: Vector2, yaw: float, half: Vector2) -> PackedVector2Array:
+	var x := Vector2(cos(yaw), -sin(yaw)) * half.x
+	var z := Vector2(sin(yaw), cos(yaw)) * half.y
+	return PackedVector2Array([at + x + z, at - x + z, at - x - z, at + x - z])
+
+
+## Where a piece goes in a lower room: at `pos`, if it is clear there of the walls, the doors and what is `taken`; or else along the side wall next to it,
+## turned with the wall, as near to `pos` as it is clear; or, if that is over 3 m off, the nearest clear place in the room. Its floor is added to `taken`.
+func _fit_in_room(p: Dictionary, rm_d: Dictionary, taken: Array[PackedVector2Array], pkey: String, pos: Vector3, yaw: float) -> Transform3D:
+	var dims: Vector3 = _proto_dims.get(pkey, Vector3(1.14, 0.95, 1.99))
+	var half := Vector2(dims.x, dims.z) * 0.5
+	var c: PackedVector2Array = room_corners(p, rm_d)
+	var middle: Vector2 = (c[0] + c[1] + c[2] + c[3]) * 0.25
+	var into: Array[Vector2] = []
+	var face: Array[float] = [0.18, 0.14, 0.17, 0.14]          # from the middle of a wall to the face of its dado: inner, side, gallery, side
+	for i: int in 4:
+		var n: Vector2 = (c[(i + 1) % 4] - c[i]).normalized().orthogonal()
+		into.append(n if n.dot(middle - c[i]) > 0.0 else -n)
+	var clear := func(at: Vector2, turn: float, gap: float) -> bool:
+		for q: Vector2 in _floor_of(at, turn, half):
+			for i: int in 4:
+				if (q - c[i]).dot(into[i]) < face[i] + 0.03:
+					return false
+		var wide: PackedVector2Array = _floor_of(at, turn, half + Vector2(gap, gap))
+		return not taken.any(func(other: PackedVector2Array) -> bool: return MavsRefugeLayout.overlap(wide, other))
+	var want := Vector2(pos.x, pos.z)
+	var best: Vector2 = want
+	var best_yaw: float = yaw
+	for gap: float in [0.4, 0.05]:
+		if clear.call(want, yaw, gap):
+			break
+		var near: float = INF
+		var side: int = 1 if (want - c[1]).dot(into[1]) < (want - c[3]).dot(into[3]) else 3
+		var way: Vector2 = c[2] - c[1] if side == 1 else c[0] - c[3]
+		var turned: float = yaw + wrapf(atan2(way.x, way.y) - yaw, -PI * 0.5, PI * 0.5)
+		for i: int in int(way.length() / 0.1):
+			var at: Vector2 = c[side] + way.normalized() * (0.1 * i) + into[side] * (half.x + face[side] + 0.05)
+			if at.distance_to(want) < near and clear.call(at, turned, gap):
+				near = at.distance_to(want)
+				best = at
+				best_yaw = turned
+		if near > 3.0:
+			for ix: int in range(-40, 41):
+				for iz: int in range(-40, 41):
+					var at := want + Vector2(ix, iz) * 0.15
+					if at.distance_to(want) < near:
+						for turn: float in [yaw, turned, turned + PI * 0.5]:
+							if clear.call(at, turn, gap):
+								near = at.distance_to(want)
+								best = at
+								best_yaw = turn
+								break
+		if near < INF:
+			break
+	taken.append(_floor_of(best, best_yaw, half))
+	return Transform3D(Basis(Vector3.UP, best_yaw), Vector3(best.x, pos.y, best.y))
+
+
 func furnish_lower_room(
 	p: Dictionary,
 	rm_d: Dictionary,
@@ -549,10 +631,16 @@ func furnish_lower_room(
 	match use_s:
 		"apt":
 			# 3-bed family apartment compartment (`off_bed_sleepers == 0`!)
-			register_bed(cpos + back_v * 1.5 + right_v * 1.8, yaw, pid, tribe, "common", true)
-			register_bed(cpos + back_v * 1.5 - right_v * 1.8, yaw, pid, tribe, "common", true)
-			register_bed(cpos - back_v * 1.2 + right_v * 1.8, yaw + PI, pid, tribe, "hammock", true)
-			place_prop("br_common_low_table#0", cpos, yaw, 1.0, true)
+			# (a small platform's rooms are wedges, some of them 1.6 m wide at the inner end: what does not fit at its place goes along the wall beside it)
+			var taken: Array[PackedVector2Array] = _room_doorways(p, rm_d)
+			var table: Transform3D = _fit_in_room(p, rm_d, taken, "br_common_low_table#0", cpos, yaw)
+			var bed_r: Transform3D = _fit_in_room(p, rm_d, taken, "br_common_bed#0", cpos + back_v * 1.5 + right_v * 1.8, yaw)
+			var bed_l: Transform3D = _fit_in_room(p, rm_d, taken, "br_common_bed#0", cpos + back_v * 1.5 - right_v * 1.8, yaw)
+			var hammock: Transform3D = _fit_in_room(p, rm_d, taken, "br_common_hammock_bough_berth#0", cpos - back_v * 1.2 + right_v * 1.8, yaw + PI)
+			register_bed(bed_r.origin, bed_r.basis.get_euler().y, pid, tribe, "common", true)
+			register_bed(bed_l.origin, bed_l.basis.get_euler().y, pid, tribe, "common", true)
+			register_bed(hammock.origin, hammock.basis.get_euler().y, pid, tribe, "hammock", true)
+			place_prop("br_common_low_table#0", table.origin, table.basis.get_euler().y, 1.0, true)
 		"communal_kitchen":
 			# Fixes `KNOWN_ISSUES.md:124`: shared sandstone core-wall kitchen with hearth, drying hurdles & dining benches!
 			place_prop("br_common_hearth#0", cpos + back_v * 2.2, yaw, 1.15, true)
