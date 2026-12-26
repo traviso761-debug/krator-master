@@ -6,6 +6,7 @@ extends RefCounted
 ## hours, and by the second one knows). Clipped box holds the flowers, cypress stands at the ways, the walls are one old red; each quarter has the flowers of
 ## one hour: fire along the snake, night round the basins, a dyed cloth on the stairs, and down the winding path from white to blood. In the middle a ring of
 ## wistaria that goes from white to night and back again, and in it a tree of bronze with gilt leaves, whose fruit is lit: *incense-bearing*, as the Song has it.
+## Its walks are river pebbles set on edge: scales along the water, roses across it, stars round the tree. In the four corners outside the ring stands quinoa.
 ## One light: the day. Zone axes: x east, z south, y 0 the ground at the middle; it falls a hand in four metres to the north.
 const Cd := preload("res://citadel/cd_kit.gd")
 const Rooms := preload("res://citadel/cd_rooms.gd")
@@ -775,6 +776,22 @@ static func _avenue(z: Node3D, k: Cd) -> void:
 		if t < 0.0:
 			_box(z, k, v2(s * 2.95, -22.6), v2(s * 10.9, -22.6))
 		z.omni(Vector3(s * 6.7, 2.4 + ground(0, t * 16.0), t * 16.1), WARM, 1.1, 8.0, EVE)
+	# the four corners the ring leaves over: quinoa, a colour to a corner, and always one that the wistaria beside it has not got
+	var corn := [["quin.sf", "firelily", "saffron"], ["quin.go", "saffron", "osmanthus"], ["quin.vi", "lupin", "aster"], ["quin.cr", "poppy", "firelily"]]
+	for q in 4:
+		var s := -1.0 if q % 2 == 0 else 1.0
+		var t := -1.0 if q < 2 else 1.0
+		var c: Array = corn[q]
+		Garden.field(z, Rect2(2.9 if s > 0.0 else -11.45, 2.55 if t > 0.0 else -10.6, 8.55, 8.05), 0.23, func(x: float, w: float) -> Variant:
+			var r := v2(x, w).length()
+			if r < 11.05 or absf(w) < 2.9 or absf(x) < 3.1:
+				return ""
+			var u := rng.randf()
+			if u < 0.22:
+				return ["sprig", rng.randf_range(0.7, 1.0)]
+			if u < 0.70 and minf(r - 11.05, 11.45 - absf(x)) > 0.45:
+				return [c[0], rng.randf_range(0.72, 1.0)]
+			return [c[1 + rng.randi() % 2], rng.randf_range(0.8, 1.0)], ground)
 	z.thing({"id": "rills.censers", "p": Vector3(6.7, 1.6, 13.4), "kind": "look", "reach": 3.0})
 
 
@@ -785,7 +802,7 @@ static func _lampwall(z: Node3D, k: Cd) -> void:
 	var b := v2(X0 - 2.0, Z1)
 	var s := func(x: float) -> float: return a.x - x
 	var y0 := 0.66
-	var ops: Array = [{"s": s.call(28.0), "w": 3.0, "h": 3.4, "head": "persian", "n": 14, "orders": [[0.05, -0.05, "trav"], [0.34, 0.10, "haft.s"], [0.10, 0.05, "trav"]], "rev": "trav", "deep": 6.0, "sill": ""},
+	var ops: Array = [{"s": s.call(28.0), "w": 3.0, "h": 3.4, "head": "persian", "n": 14, "orders": [[0.05, -0.05, "trav"], [0.34, 0.10, "haft.s"], [0.10, 0.05, "trav"]], "rev": "haft", "deep": 6.0, "sill": ""},
 		{"s": s.call(0.0), "w": 7.4, "h": 3.5, "head": "flat", "orders": [[0.05, -0.05, "trav"], [0.36, 0.10, "haft.s"], [0.10, 0.05, "trav"]], "rev": "trav", "deep": 0.95, "sill": "", "shut": true}]
 	var nooks := [-40.0, -31.0, -20.0, -10.5, 11.5, 19.0, 38.6]
 	for x: float in nooks:

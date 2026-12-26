@@ -272,6 +272,7 @@ static func _tip(z: Node3D, k: Cd) -> void:
 
 
 ## under it, where the road comes in: a vaulted porch with a spring in its back wall. The first cup is free
+const ROSE := "pt.#a3533f"      # the porch over its tiles: rose lime under a blue sky with gold in it
 static func _porch(z: Node3D, k: Cd) -> void:
 	var a := 3.6
 	var zn := Z0 + 1.6
@@ -288,14 +289,14 @@ static func _porch(z: Node3D, k: Cd) -> void:
 		var op := door.duplicate(true)
 		var fr := Cd.wall_frame(v2(s * a, zn), v2(s * a, zs), v2(0, -32), BENCH)
 		op["s"] = (fr.affine_inverse() * Vector3(s * a, BENCH, Z0 + 2.0)).x
-		k.wall2(v2(s * a, zn), v2(s * a, zs), v2(0, -32), BENCH, y1, [op], [[BENCH, BENCH + 1.3, "kash", 0.03], [BENCH + 1.3, BENCH + 1.42, "cal", 0.05], [BENCH + 1.42, y1, "lime.w"]], {"t": 0.8})
+		k.wall2(v2(s * a, zn), v2(s * a, zs), v2(0, -32), BENCH, y1, [op], [[BENCH, BENCH + 1.3, "kash", 0.03], [BENCH + 1.3, BENCH + 1.42, "cal", 0.05], [BENCH + 1.42, y1, ROSE]], {"t": 0.8})
 	var spring := {"s": a, "w": 3.0, "h": 4.3, "head": "persian", "n": 14, "orders": [[0.16, -0.04, "cal"], [0.09, 0.07, "gz.#1f5a57"], [0.03, 0.04, "brass"]], "rev": "kash", "deep": 0.9, "fill": "haft", "fill_d": 0.9, "shut": true, "pic": false}
-	k.wall2(v2(-a, zs), v2(a, zs), v2(0, -32), BENCH, y1, [spring], [[BENCH, BENCH + 1.3, "kash", 0.03], [BENCH + 1.3, BENCH + 1.42, "cal", 0.05], [BENCH + 1.42, y1, "lime.w"]], {"t": 0.8})
-	k.wall2(v2(-a, zn), v2(a, zn), v2(0, -32), BENCH, y1, [{"s": a, "w": 4.6, "h": 4.9, "head": "flat", "n": 1, "rev": "lime.w", "deep": 0.1}], [[BENCH, y1, "lime.w"]], {"solid": false})
+	k.wall2(v2(-a, zs), v2(a, zs), v2(0, -32), BENCH, y1, [spring], [[BENCH, BENCH + 1.3, "kash", 0.03], [BENCH + 1.3, BENCH + 1.42, "cal", 0.05], [BENCH + 1.42, y1, ROSE]], {"t": 0.8})
+	k.wall2(v2(-a, zn), v2(a, zn), v2(0, -32), BENCH, y1, [{"s": a, "w": 4.6, "h": 4.9, "head": "flat", "n": 1, "rev": ROSE, "deep": 0.1}], [[BENCH, y1, ROSE]], {"solid": false})
 	k.barrel("nstar", "persian", a, y1, zn, zs, {})
 	k.push(Transform3D(Basis(Vector3.UP, PI), Vector3(0, 0, zs)))
 	var lun := Cd._vault_line("persian", a, y1, 12)
-	k.plate("lime.w", lun, 0.0)
+	k.plate(ROSE, lun, 0.0)
 	k.pop()
 	# the spring: a spout of bronze out of the tiles, and a basin; its cup hangs on a chain
 	var zb := zs + 0.0

@@ -5,7 +5,8 @@ extends RefCounted
 ##   on the near bank what is good for him grows, all of it blue, with the dose on a pin
 ##   on the far one stand sixteen cypresses in a row, each planted in the week in which there was a new Sultan (cd_z_decree.gd REIGNS): so the older the taller, and only the
 ##   old ones have their heads in the sun. The seventeenth place is dug. It lies at the end of the walk, and that is why he has walked it once
-## One bridge goes over, to the gate by which Sultans are carried out (cd_z_tower.gd). Chord: dark old stone, black water, blue.
+## One bridge goes over, to the gate by which Sultans are carried out (cd_z_tower.gd). Chord: dark old stone, black water, blue; and against it yellow pots
+## along the water, and round the foot of each cypress the flower that its Sultan was fond of.
 
 const Cd := preload("res://citadel/cd_kit.gd")
 const Rooms := preload("res://citadel/cd_rooms.gd")

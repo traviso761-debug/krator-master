@@ -1303,6 +1303,7 @@ static func _cell(z: Node3D, k: Cd, j: int) -> void:
 			k.push(Transform3D(Basis(Vector3.UP, 0.75), Vector3(0.598, 0.563, 0.203)))      # it stands open
 			k.bx("wd.#7d2a1e", -0.0025, 0.0, 0.0, 0.0025, 0.080, 0.052, 0.0)
 			k.pop()
+			k.lathe_at("brass", v2(0.735, 0.30), PackedVector2Array([v2(0.0100, 0.580), v2(0.0096, 0.584), v2(0.0082, 0.598), v2(0.0056, 0.6040), v2(0.0, 0.6055)]), 14)      # his watering can
 			for q: Array in [[0.05, 0.57, 0.2, 0.16, 0], [-0.1, 0.57, 0.3, 0.10, 2], [0.45, 0.60, -0.25, 0.13, 1]]:
 				k.put(Garden.boulder(k, q[4]), Transform3D(Basis(Vector3.UP, 1.0).scaled(Vector3.ONE * float(q[3])), Vector3(q[0], q[1], q[2])))
 			k.pop()

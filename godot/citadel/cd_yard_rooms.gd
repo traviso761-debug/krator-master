@@ -1,7 +1,7 @@
 extends RefCounted
 ## THE YARD'S ROOMS (2026-12-25, PLAN.md 2a). The granary: a desert indoors, nine dunes in the nine browns, reds and blacks that grain has, at the angle at which it lies
 ## still, a path of planks over them; its front is plaited with last year's maize. The laundry: a white room full of steam and hung with sheets. The married servants'
-## street, under a roof: twelve houses that are one house twelve times, and at its end the boards on which every child of it has been measured.
+## street, under a roof: twelve houses that are one house twelve times, six of them limed with cochineal and the six across from them with ochre, and at its end the boards on which every child of it has been measured.
 ## Axes: the yard's (cd_z_yard.gd).
 const Cd := preload("res://citadel/cd_kit.gd")
 const Craft := preload("res://citadel/cd_craft.gd")
@@ -357,7 +357,8 @@ static func _laundry(z: Node3D, k: Cd) -> void:
 const LEFT := -21.4                      # the two sides of the street
 const RIGHT := -18.6
 const EAVE := 5.5
-const COAT := ["pt.#d2c7b0", "pt.#c8baa0", "pt.#cfc6b6", "pt.#c1b194", "pt.#d6cdb9", "pt.#c6bca8"]      # the same lime for all of them, slaked in different years
+const COAT := [["pt.#a8566a", "pt.#a04c60", "pt.#ae6276"], ["pt.#c69c56", "pt.#cba564", "pt.#bf944c"]]      # one side of the street has cochineal in its lime and the other ochre, slaked in different years; so each has the other's light in its windows
+const SHUT := "wd.#2c6a70"                 # and all of them the same blue on their shutters
 const WOVEN := ["mu.#3a4a63", "mu.cm", "wo.#5d4a3a", "mu.#2c3a54"]
 
 
@@ -586,7 +587,7 @@ static func _trade(k: Cd, j: int) -> String:
 
 ## one of them: fr stands in the street at the middle of its front, +z out into the street; w wide, d deep
 static func _house(z: Node3D, k: Cd, n: int, fr: Transform3D, w: float, d: float) -> void:
-	var hue: String = COAT[(n * 5) % 6]
+	var hue: String = COAT[n / 6][(n * 5) % 3]
 	var s := 1.0 if n % 2 == 0 else -1.0      # the door left or right
 	k.push(fr)
 	var door := {"s": s * w * 0.24, "w": 1.0, "h": 2.05, "head": "flat", "orders": [[0.12, -0.05, "beam.k"]], "rev": "beam.k", "deep": 0.32, "sill": "cu.gy"}
@@ -643,11 +644,11 @@ static func _house(z: Node3D, k: Cd, n: int, fr: Transform3D, w: float, d: float
 			k.push(Transform3D(Basis(Vector3.UP, e * 0.22), Vector3(float(op["s"]) + e * (float(op["w"]) * 0.5 + 0.13), op["y"], 0.045)))
 			var a := minf(0.0, e * float(op["w"]) * 0.44)
 			var b := maxf(0.0, e * float(op["w"]) * 0.44)
-			k.bx("smok.w", a, 0.0, 0.0, b, op["h"], 0.028, 0.005)
+			k.bx(SHUT, a, 0.0, 0.0, b, op["h"], 0.028, 0.005)
 			for y: float in [0.14, 0.80]:
-				k.bx("beam.k", a + 0.03, y, 0.026, b - 0.03, y + 0.07, 0.044, 0.004)
+				k.bx(SHUT, a + 0.03, y, 0.026, b - 0.03, y + 0.07, 0.044, 0.004)
 			k.pop()
-		k.bx("wal", float(op["s"]) - float(op["w"]) * 0.55, float(op["y"]) - 0.30, 0.02, float(op["s"]) + float(op["w"]) * 0.55, float(op["y"]) - 0.06, 0.24, 0.01)
+		k.bx(SHUT, float(op["s"]) - float(op["w"]) * 0.55, float(op["y"]) - 0.30, 0.02, float(op["s"]) + float(op["w"]) * 0.55, float(op["y"]) - 0.06, 0.24, 0.01)
 	# shoes on the step: as many pairs as are at home
 	var home: int = [3, 5, 2, 6, 4, 7, 1, 5, 4, 3, 6, 2][n]
 	k.bx("cu.#77746c", s * w * 0.24 - 0.62, 0.0, 0.0, s * w * 0.24 + 0.62, 0.075, 0.34, 0.015, "b")

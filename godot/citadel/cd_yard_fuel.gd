@@ -377,7 +377,7 @@ static func _meadow(z: Node3D, k: Cd) -> void:
 			return "cornlily" if c < 0.35 else ("daisy" if c < 0.7 else "stipa.go")
 		if u < -1.25:
 			return "clover" if c < 0.6 else "aster"
-		return "stipa.go" if c < 0.20 else ("themeda" if c < 0.34 else ("tussock" if c < 0.56 else ("turf" if c < 0.92 else "poppy"))), func(x: float, w: float) -> float: return rise(x, w), 0.9)
+		return "stipa.go" if c < 0.20 else ("themeda" if c < 0.34 else ("tussock" if c < 0.56 else ("bent" if c < 0.90 else "poppy"))), func(x: float, w: float) -> float: return rise(x, w), 0.9)
 	Garden.lamp(z, Vector3(-26.6, rise(-26.6, -52.4), -52.4), 1.6, "g.amber", "gilt", 1.2, 8.0)
 	Garden.lamp(z, Vector3(3.2, rise(3.2, -52.8), -52.8), 1.6, "g.amber", "gilt", 1.2, 8.0)
 	z.thing({"id": "meadow.shells", "p": Vector3(-8.6, 1.4, -56.0), "kind": "look", "reach": 4.0})

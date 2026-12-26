@@ -64,7 +64,7 @@ static func _yard(z: Node3D) -> void:
 		ring.call("track", [[r + 0.50, 0.004], [r + 0.38, -0.012], [r + 0.22, -0.045], [r, -0.062], [r - 0.22, -0.045], [r - 0.38, -0.012], [r - 0.50, 0.004]])
 		edge = r - 0.48
 	ring.call("lawn", [[edge, 0.0], [1.40, 0.0]])
-	z.grow().bed(["turf", "clover", "turf"], Cd.ring(48, 5.7, c), YARD, 0.20, {"drift": 0.8, "s": 0.8, "keep": func(x: float, w: float) -> bool:
+	z.grow().bed(["bent", "clover", "bent"], Cd.ring(48, 5.7, c), YARD, 0.20, {"drift": 0.8, "s": 0.8, "keep": func(x: float, w: float) -> bool:
 		var d := v2(x, w).distance_to(c)
 		return d < 1.05 or absf(d - 4.85) < 0.52 or absf(d - 3.70) < 0.52 or absf(d - 2.55) < 0.52})
 	# the middle: four stones, and grass that has never been stepped on

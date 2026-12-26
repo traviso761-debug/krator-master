@@ -358,7 +358,7 @@ static func _library(z: Node3D) -> void:
 		west.append(win.call(x, GY + 0.9, 2.9))
 	var r := Rooms.dress(z, "divan.library", {
 		"floor": {"key": "floorw", "border": [[0.45, "wal"], [0.05, "brass"]]},
-		"bands": [[0.0, 0.2, "maho"], [0.2, 99.0, "ta.#87392c"]], "wall_h": 10.0,
+		"bands": [[0.0, 0.2, "maho"], [0.2, 99.0, "ta.#57304f"]], "wall_h": 10.0,
 		"door": {"o": {"orders": [[0.08, -0.05, "gilt"], [0.22, 0.05, "maho"], [0.05, 0.05, "gilt"]], "rev": "wal"}},
 		"wall": [], "corn": {"steps": ["maho", "wal"], "n": 2, "dx": 0.12, "dy": 0.12, "gold": "gilt"}, "ceil": {"k": "none"}},
 		{"win": {2: south, 3: west}})

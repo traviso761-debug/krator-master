@@ -79,9 +79,9 @@ static func build(z: Node3D) -> void:
 		for n: Node in z.get_children():
 			if n.has_meta("room") and n.has_node("Under"):
 				(n.get_node("Under") as Node3D).visible = up == 1)
-	z.bounce(Vector3(0.0, 3.8, 0.8), Vector3(10.4, 8.6, 17.4), {"sub": 1, "interior": true, "energy": 0.85, "prop": 0.5})
-	z.bounce(Vector3(9.0, 6.0, 0.0), Vector3(8.0, 13.2, 14.4), {"sub": 1, "interior": true, "energy": 0.85, "prop": 0.5})
-	z.bounce(Vector3(0.0, 13.0, 0.0), Vector3(19.4, 7.0, 14.4), {"sub": 1, "interior": true, "energy": 0.8, "prop": 0.55})
+	z.bounce(Vector3(0.0, 3.8, 0.9), Vector3(10.4, 8.6, 16.8), {"sub": 1, "interior": true, "energy": 0.85, "prop": 0.5})
+	z.bounce(Vector3(8.95, 6.0, -0.1), Vector3(7.9, 13.2, 14.0), {"sub": 1, "interior": true, "energy": 0.85, "prop": 0.5})
+	z.bounce(Vector3(0.0, 13.0, -0.1), Vector3(19.0, 7.0, 14.0), {"sub": 1, "interior": true, "energy": 0.8, "prop": 0.55})
 	# (the basin has no light box: its shell is a finger thick there, and the two small rooms behind it shone through in patches)
 	z.set_meta("start", [Vector3(9.0, 3.35, -6.2), 180.0])
 

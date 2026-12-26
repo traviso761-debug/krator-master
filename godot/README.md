@@ -92,6 +92,7 @@ godot --headless --path godot --script res://tests/export/oidong_walk_test.gd   
 godot --headless --path godot --script res://tests/export/oidong_traffic_test.gd # M9: the valley's road traffic replayed from its week on the region's roads (each check with a negative)
 godot --headless --path godot --script res://tests/oidong_test.gd                 # the Godot-native Oidong Valley (oidong.tscn): each station's ground, walls, water, plants and shrines, the Cataract, the High Rift's steppe (each plant check with a negative)
 godot --path godot res://oidong.tscn                                              # the Oidong Valley, Godot-native: -- --at=longsong|cataract|mirror, --snow=, --weather=live, --shot-pois=<dir>
+godot --path godot res://citadel.tscn                                             # the Citadel of Erehwon, Godot-native: -- --zones=decree,feast, --hour=21.2, --day=5, --no-people (citadel/README.md)
 godot --headless --path godot --script res://tests/export/conversion_audit_test.gd # 7-category 3D Web->Godot scene audit across standalone & streamed cases (each category with a negative)
 python3 tools/check_godot_exports.py                                               # static export & LFS hygiene gate across all godot/data/world-* cases
 godot --path godot res://walk.tscn                                                # M8: walk the one world (WASD, Shift, Q/E, R rides the road); -- --at=strongbow

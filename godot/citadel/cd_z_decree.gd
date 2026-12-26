@@ -1,7 +1,8 @@
 extends RefCounted
 ## THE HALL OF THE DECREE (second draft, 2026-12-25): *a stately pleasure-dome decree.* A white hall strung like a loom. Everything in it is a line: in
 ## the black floor seventy-two white strings run from the throne to the door and part round the place where somebody stands; in the aisles, behind
-## white arches, hangs a red thread for every petition that was heard; over it all a net; and from the stone to the crown of the vault and down to
+## white arches, hangs a red thread for every petition that was heard; over it all a net, and behind the net one day is painted, from its dawn over the door to its night
+## over the throne; and from the stone to the crown of the vault and down to
 ## the Sultan's hand goes the one thread that is in use. THE ONLY RED IN THE HALL IS THREAD. Behind the throne, gold on black.
 ## In the zone's axes: x east, z south, the floor at 0; the door at z -22, the throne at +18. The nave is 20 m wide, its piers 2.5 m deep, the aisles
 ## 3.5 m, galleries over them at 9 m.

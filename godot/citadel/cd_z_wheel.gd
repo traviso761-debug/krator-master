@@ -517,8 +517,8 @@ static func _violet(z: Node3D) -> void:
 				k.tube("gilt", PackedVector3Array([Vector3(x, y - 0.002, 0.016), Vector3(x, y, 0.052), Vector3(x, y + 0.014, 0.058)]), 0.0050, 7, true)
 				var kind: int = ([0, 1, 0, 2] if s < 0.0 else [0, 2, 0, 1])[q]
 				k.put(Craft.lute(k, kind, ["wal", "maho", "maho", "wal"][q], "wal.p" if q % 3 else "lutew"), Transform3D(Basis(Vector3(0, 0, 1), 0.03 * sin(x * 4.0)).scaled(Vector3.ONE * (1.12 if kind == 0 else 1.0)), Vector3(x, y, 0.022)))
-		k.put(Craft.chang(k), Transform3D(Basis(Vector3.UP, -0.42), Vector3(5.45, 0.0, 0.62)))
-		k.sol_box(5.25, 0.0, 0.25, 6.05, 1.2, 0.95))
+		k.put(Craft.chang(k), Transform3D(Basis(Vector3.UP, -0.42), Vector3(-5.75, 0.0, 0.62)))
+		k.sol_box(-5.95, 0.0, 0.25, -5.15, 1.2, 0.95))
 	for q in 3:
 		k.put(Regalia.rose(k, 24 if q == 1 else 16, 1.15 if q == 1 else 0.86), Transform3D(Basis(Vector3.UP, PI * 0.5), Vector3(-22.0 + SCREEN + 0.01, 4.45, 15.25 + 3.4 * (q - 1))))
 	Sets.carpet(z, r, "rg.eye", 4.2, 6.2, 2.4, 1.6, 90.0, "rp.vi")

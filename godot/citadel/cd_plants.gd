@@ -85,7 +85,7 @@ const CARDS := {
 	"woad": ["card.crop.woad", 3, "tuft", 0.76, 0.70, 3, {}], "umbra": ["card.crop.umbrella", 3, "tuft", 1.70, 0.96, 3, {}], "yam": ["card.crop.yam", 3, "tuft", 1.60, 0.72, 3, {}],
 	"cabb.vi": ["card.crop.greens", 3, "tuft", 0.42, 0.50, 3, {"cells": [0, 1, 5], "tint": Vector3(0.95, 0.24, 0.95), "tint2": Vector3(1.10, 0.42, 1.12)}], "cabb.bl": ["card.crop.greens", 3, "tuft", 0.42, 0.50, 3, {"cells": [0, 1, 5], "tint": Vector3(0.62, 0.92, 1.60), "tint2": Vector3(0.86, 1.10, 1.80)}],
 	# (what hangs in the tunnels: one white raceme, dyed)
-	"rac.wh": ["card.blossom", 3, "hang", 0.90, 0.46, 2, {"cells": [6, 7, 8], "tint": Vector3(1.02, 1.03, 1.05), "tint2": Vector3(1.2, 1.2, 1.2)}],
+	"rac.wh": ["card.blossom", 3, "hang", 0.90, 0.46, 2, {"cells": [6, 7, 8], "tint": Vector3(1.10, 1.17, 1.34), "tint2": Vector3(1.22, 1.28, 1.40)}],
 	"rac.pk": ["card.blossom", 3, "hang", 0.90, 0.46, 2, {"cells": [6, 7, 8], "tint": Vector3(1.10, 0.42, 0.58), "tint2": Vector3(1.20, 0.60, 0.74)}],
 	"rac.mg": ["card.blossom", 3, "hang", 0.90, 0.46, 2, {"cells": [6, 7, 8], "tint": Vector3(0.95, 0.10, 0.48), "tint2": Vector3(1.15, 0.22, 0.62)}],
 	"rac.vi": ["card.blossom", 3, "hang", 0.90, 0.46, 2, {"cells": [6, 7, 8], "tint": Vector3(0.42, 0.20, 1.00), "tint2": Vector3(0.66, 0.36, 1.18)}],

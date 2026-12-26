@@ -25,7 +25,7 @@ const EVE := {"role": "eve", "by": 0.0, "nogi": true}
 const WARM := Color(1.0, 0.78, 0.50)
 const PALE := {"lacquer": "wal", "gold": "brass", "cr": "br", "cloth": "mu.cm", "wood": "wal"}      # the catalogue's pieces, as a yard has them
 const LAUNDRY := {"lean": 0.03, "foot": [["poly", 1.0, 0.10]], "body": "pt.wh", "frieze": {"key": "pt.bl", "h": 0.5, "line": "cu.bk", "end": "pt.wh"}, "cap": "cu.bk", "crest": ""}
-const FAMILIES := {"lean": 0.03, "foot": [["poly", 1.1, 0.10]], "body": "ad.#b5653c", "frieze": {"key": "pt.wh", "h": 0.55, "line": "beam.k", "end": "beam.k"}, "cap": "cu.bk", "crest": ""}
+const FAMILIES := {"lean": 0.03, "foot": [["poly", 1.1, 0.10]], "body": "ad.#a8695a", "frieze": {"key": "pt.wh", "h": 0.55, "line": "beam.k", "end": "beam.k"}, "cap": "cu.bk", "crest": ""}
 # the pits
 const VAT := 0.83                        # half a cell, flat to flat
 const DECK := 0.62
@@ -751,7 +751,7 @@ static func _take(k: Cd, from: Cd) -> void:
 
 # ------------------------------------------------------------------ the market's few that stay up; the trough; lamps
 static func _market(z: Node3D, k: Cd) -> void:
-	for q: Array in [[10.2, 9.0, "mu.cm", 0, 0.05], [10.6, 14.6, "mu.#46587a", 1, -0.06], [9.9, 20.6, "mu.#7a6a54", 2, 0.03]]:
+	for q: Array in [[10.2, 9.0, "mu.#c9922c", 0, 0.05], [10.6, 14.6, "mu.#2f5f92", 1, -0.06], [9.9, 20.6, "mu.#9a4034", 2, 0.03]]:
 		k.push(Transform3D(Basis(Vector3.UP, q[4]), Vector3(q[0], 0.0, q[1])))
 		for x: float in [-1.6, 1.6]:
 			for w: float in [-1.45, 1.45]:

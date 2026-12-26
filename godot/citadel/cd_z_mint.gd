@@ -6,7 +6,7 @@ extends RefCounted
 ## Round its walls go the painted accounts (shaders/cd_dues.gdshader): the hundred and ninety-four years of the house, a year to a span of wall, every due a band in a colour of its
 ## own and as thick as what it brought, up to today; and where they stop, at arm's length from the last of them, hangs the first coin of the present reign *(p)*.
 ## Its colours are therefore the dues': orpiment, iron brown, madder, salt, copper green, indigo, opal, tea; the rest is slate, worn bronze and linen nobody dyed. One thread of red:
-## what was owed last year already.
+## what was owed last year already. Each due has a pattern of its own in its band, as a weaver would do it, and over the years stands a sky that nobody had ordered.
 ## Axes: the zone's own (94, -1, 40): x east, z south. The street's door is in the south, the board under the lantern, the Treasurer's stone north of it.
 const Cd := preload("res://citadel/cd_kit.gd")
 const Rooms := preload("res://citadel/cd_rooms.gd")

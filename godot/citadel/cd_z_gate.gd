@@ -84,9 +84,9 @@ static func _terrace(z: Node3D, k: Cd) -> void:
 	for p: PackedVector2Array in Rooms.cut(floor_, [inner]):
 		k.flat("cu.sl", p, 0.0)
 	for p: PackedVector2Array in Rooms.cut(inner, [line, rim]):
-		k.flat("reda", p, 0.0)
-	for p: PackedVector2Array in Rooms.cut(line, [rim]):
 		k.flat("cu.cm", p, 0.0)
+	for p: PackedVector2Array in Rooms.cut(line, [rim]):      # red sandstone, as in the court behind it
+		k.flat("cu.#b3806a", p, 0.0)
 	var front := PackedVector2Array()      # (the part of the tongue that is out of doors; the rest is the Throat's floor)
 	for p: PackedVector2Array in Geometry2D.clip_polygons(rim, tongue):
 		for q: PackedVector2Array in Geometry2D.intersect_polygons(p, Cd.rect2(-6, -30, 6, FACE_Z)):
@@ -138,7 +138,7 @@ static func _terrace(z: Node3D, k: Cd) -> void:
 		k.prism("cal", Cd.rect2(x0 - 0.05, -12.75, x1 + 0.05, -10.65), 0.32, 0.38, {"top": false, "bot": true})
 		k.flat("soil", Cd.rect2(x0 + 0.1, -12.6, x1 - 0.1, -10.8), 0.30)
 		k.sol_box(x0, 0.0, -12.7, x1, 0.38, -10.7)
-		z.grow().bed(["iris", "cup.wh", "sprig", "cup.wh", "iris"], Cd.rect2(x0 + 0.24, -12.46, x1 - 0.24, -10.9), 0.30, 0.34, {"drift": 1.4})
+		z.grow().bed(["iris", "cup.wh", "saffron", "poppy", "iris", "salvia"], Cd.rect2(x0 + 0.24, -12.46, x1 - 0.24, -10.9), 0.30, 0.34, {"drift": 1.4})
 		for x: float in [12.4, 15.6, 18.8, 22.0]:
 			var c2 := v2(s * x, -23.6)
 			k.prism("kash", Cd.rect2(c2.x - 0.62, c2.y - 0.62, c2.x + 0.62, c2.y + 0.62), 0.0, 0.62, {"top": false, "bot": false})

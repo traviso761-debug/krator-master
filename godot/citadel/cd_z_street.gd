@@ -2,7 +2,7 @@ extends RefCounted
 ## THE STREET, THE ORCHARD AND THE LANES (2026-12-24; its colours and its wit taken in hand 2026-12-25, PLAN.md 2a). One image for all four: what hangs over
 ## one's head. Over the Counting Street the accounts of the realm are hung out to air, a rope a year, a cord a village, and what is owed is red: from the court to
 ## the Bowl the sky over the street turns from wool to red. Under it, in brass in the pavement, lies the pace, which is the length the Treasury says it is. Behind the
-## wall hang oranges, in rows, over clover; then come the kitchen's fields, seven of them, with water standing between them as the south does it, so that no
+## wall hang oranges, in rows, over a meadow; then come the kitchen's fields, seven of them, with water standing between them as the south does it, so that no
 ## night's frost gets at them. Over the bath walk hangs the linen, and under it runs the hot pipe, which the cats know. Over Smoke Lane hang hams, fish and
 ## peppers. One light: the noon through whatever is hanging. Axes: (100, -1.2, 80): x east, z south; the street at 0, the gardens at 0.3, the walk at 0.9, the
 ## lane at 1.2.
@@ -15,7 +15,7 @@ const Sets := preload("res://citadel/cd_sets.gd")
 
 const EVE := {"role": "eve", "by": 0.0, "nogi": true}
 const WARM := Color(1.0, 0.78, 0.50)
-const APRICOT := "pt.#bd7f5e"            # the orchard's walls: they are what makes the leaves so green
+const APRICOT := "pt.#b88a78"            # the orchard's walls: they are what makes the leaves so green
 const LANE := "pt.#bb8630"
 # the eight counters: [its lime, its awning]. No two who sit next to one another have asked each other
 const SHOP := [["pt.#c48a2e", "mu.#2a3f78"], ["pt.#a1483a", "mu.#c98a2a"], ["pt.#2f7a58", "mu.#8f2f22"], ["pt.#8f9a3c", "mu.#b0532a"], ["pt.#6c5a86", "mu.#d2bd86"], ["pt.#2c8290", "mu.#c4b088"],

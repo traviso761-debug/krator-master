@@ -407,25 +407,30 @@ static func _marrow(k: Cd, c: Vector3) -> void:
 			var r := 1.0 - i / 5.0
 			row.append(Vector3(cos(a) * 0.80 * r, 0.075 * (1.0 - r * r) + 0.010 * sin(q * 2.7 + i), sin(a) * 0.29 * r))
 		hay.append(row)
-	k.sheet("straw", hay, true, -1.0)
+	k.sheet("hay", hay, true, -1.0)
 	const LONG := 0.72
-	for m in 20:      # dark and light by turns, as they are striped
+	# dark, with a thin pale vein down every other rib, and none of the veins straight
+	var edge := func(m: int, t: float) -> float:
+		return TAU * (float(m / 2) + (0.74 if m % 2 == 1 else 0.0)) / 10.0 + 0.045 * sin(t * 11.0 + m * 2.3) + 0.022 * sin(t * 29.0 + m * 4.1)
+	for m in 20:
 		var rows: Array = []
 		for i in 25:
 			var t := i / 24.0
 			var fat := 0.205 * pow(maxf(0.0, sin(PI * clampf(0.02 + 0.96 * t, 0.0, 1.0))), 0.42) * (0.86 + 0.20 * t)
+			var from: float = edge.call(m, t)
+			var to: float = edge.call(m + 1, t) if m < 19 else float(edge.call(0, t)) + TAU
 			var row := PackedVector3Array()
 			for q in 4:
-				var a := TAU * (m + q / 3.0) / 20.0
-				var rr := fat * (1.0 + 0.030 * cos(a * 10.0) + 0.008 * sin(t * 9.0 + m))
+				var a := lerpf(from, to, q / 3.0)
+				var rr := fat * (1.0 + 0.030 * cos(a * 10.0) + 0.008 * sin(t * 9.0 + sin(a) * 3.0))
 				row.append(Vector3(lerpf(-LONG, LONG, t), 0.215 + sin(a) * rr * 0.94 + 0.05 * sin(PI * t), cos(a) * rr))
 			rows.append(row)
-		k.sheet("food.squashg" if m % 2 == 0 else "food.melon", rows, false, 1.0, true)
+		k.sheet("food.squashg" if m % 2 == 0 else "food.marrow", rows, false, 1.0, true)
 	k.tube("bark.c", PackedVector3Array([Vector3(-LONG + 0.02, 0.22, 0.0), Vector3(-LONG - 0.09, 0.26, 0.03), Vector3(-LONG - 0.16, 0.20, 0.10), Vector3(-LONG - 0.22, 0.02, 0.18)]), [0.034, 0.022, 0.018, 0.014], 8)
 	for x: float in [-1.0, 1.0]:
 		for w: float in [-1.0, 1.0]:
 			k.tube("reedm", PackedVector3Array([Vector3(x * 0.98, -0.25, w * 0.52), Vector3(x * 0.96, 1.02, w * 0.50)]), 0.012, 6, true)
-	Parts.cloth(k, "linen", 2.0, 1.1, 16, 9, func(u: float, v: float) -> Vector3:
+	Parts.cloth(k, "rd.madder", 2.0, 1.1, 16, 9, func(u: float, v: float) -> Vector3:
 		var x := (u - 0.5) * 2.0
 		var w := (v - 0.5) * 1.08
 		return Vector3(x, 1.00 - 0.085 * sin(PI * u) * sin(PI * v) + 0.012 * sin(u * 17.0) * absf(v - 0.5), w), true, true)
