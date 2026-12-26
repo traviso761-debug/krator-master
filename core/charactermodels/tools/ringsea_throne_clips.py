@@ -9,7 +9,9 @@ in godot/krator/kchar_anim.gd and the shape of the props their people hold; they
 Places are centimetres on the man (a body's own size scales them) to the figure's right, up and forward: a hand's from the
 middle between the shoulders of the figure stood upright, a foot's from under it. Angles are degrees.
 """
+import json
 import math
+import os
 
 import numpy as np
 
@@ -26,6 +28,8 @@ SHOULDERS = (25, 5)        # the collarbones, so far up and back
 LEAN = {'Hips': 0.35, 'Spine': 0.55, 'Spine1': 0.8, 'Spine2': 1.0, 'Neck': 0.6, 'Head': 0.0}      # each joint's share
 TURN = {'Hips': 0.0, 'Spine': 0.33, 'Spine1': 0.67, 'Spine2': 1.0, 'Neck': 0.5, 'Head': 0.0}
 MAN, WOMAN = 0.537, 0.443  # their arms' lengths, which tell the two bodies apart
+with open(os.path.join(mp.HERE, 'data', 'posture.json'), encoding='utf-8') as _file:
+    POSTURE = json.load(_file)['bodies']
 
 
 def _Rz(a):
@@ -99,6 +103,7 @@ class _Stand(_Pose):
         self.ankle = sum(ankle) / 2
         self.hips = self.ankle + 0.985 * leg + float(r('Hips')[1] - r('RightUpLeg')[1])
         self.times, self.hs, self.last = _loop(cycle), [], {}
+        self.post = {n: float(self.by(POSTURE['mpfb_male'][n], POSTURE['mpfb_female'][n])) for n in ('lean', 'pelvis', 'Spine', 'Spine1', 'Spine2', 'drop', 'back')}
         self.curls = {(S, w): mp._curl(c, S, w) for S in ('Right', 'Left') for w in ('fist', 'wide', 'trigger')}
         self.out = _with_curls(c, self.rig.names, *self.curls.values())
         _, P = self.rig.fk(self.stand([0] * 10, ((12, 0, 10), (12, 0, 10))))
@@ -139,13 +144,18 @@ class _Stand(_Pose):
             self._to(loc, n, mp._Ry(sd * yaw * D) @ _Rz(-sd * bend * D) @ mp._Rx((self.by(*UPRIGHT[n]) + over) * D))
         for S in ('Right', 'Left'):
             self.shoulder(loc, S)
+        # the posture pass tips the pelvis forward: turned, one hip joint goes down with it and the other up, and each leg goes along
+        _, P = self.rig.fk(loc)
+        across = 0.5 * (P[self.J['RightUpLeg']] - P[self.J['LeftUpLeg']])
+        sink = float(((mp._Rx(-(self.post['lean'] + self.post['pelvis']) * D) - np.eye(3)) @ across)[1])
         for S, foot in zip(('Right', 'Left'), feet):
             s = sd if S == 'Right' else -sd
             out, ahead, yaw, heel, lift = (tuple(foot) + (0, 0))[:5]
             sole, toes, ball = self.sole[S]
             R = mp._Ry(s * yaw * D)
             flat, tipped = R @ sole, R @ mp._Rx(heel * D) @ sole
-            T = np.array([s * out * self.kl / 100, self.ankle + lift * self.kl / 100, ahead * self.kl / 100])
+            level = self.ankle - (sink if S == 'Right' else -sink)
+            T = np.array([s * out * self.kl / 100, level + lift * self.kl / 100, ahead * self.kl / 100])
             T = T + (flat - tipped) @ ball                        # up on the ball of the foot, the toes where they were
             knee = mp._Ry((0.5 * s * (yaw + 6) + 0.5 * sd * turn) * D)
             self._to(loc, S + 'UpLeg', knee)
@@ -157,6 +167,10 @@ class _Stand(_Pose):
         _, P = self.rig.fk(loc)
         self.now, self.body = 0.5 * (P[self.J['RightArm']] + P[self.J['LeftArm']]), body
         return loc
+
+    def side(self):
+        """where the right hand hangs"""
+        return self.at(self.by(22, 25), -53, 5)
 
     def off(self, loc, S, right, up, forward):
         """a place so far from shoulder S where it stands now: a blow's reach goes with the trunk that carries it"""
@@ -276,6 +290,28 @@ class _Stand(_Pose):
         return self.way(right * self.k, 0, forward * self.kl) / 100 + np.array(
             [0.0, high + self.by(0.098, 0.057) + 0.0013 * lean, -self.by(0.080, 0.064) + self.by(0.0009, 0.0003) * lean])
 
+    def beside(self, loc, place):
+        """where the left hand goes in the clip to be drawn at `place`, a place on what the right one holds. The posture pass bends the
+        trunk and drops the shoulders, which comes to 3 to 7 cm between them, and each hand goes with its own shoulder"""
+        c, J, post = self.c, self.J, self.post
+        Rw, P = self.rig.fk(loc)
+        bent = mp._Rx(-post['lean'] * D)
+        for n, under in (('Spine', 'Hips'), ('Spine1', 'Spine'), ('Spine2', 'Spine1')):
+            j = J[under]
+            bent = mp._axis_rot(bent @ (Rw[j] @ c.jrot[j].T)[:, 0], -post[n] * D) @ bent
+        apart = np.zeros(3)                                       # from the left shoulder to the right one: drawn, less the clip's
+        for S, s in (('Right', 1), ('Left', -1)):
+            chest, collar, arm = (P[J[n]] for n in ('Spine2', S + 'Shoulder', S + 'Arm'))
+            hang = mp._Ry(-s * post['back'] * D) @ _Rz(s * post['drop'] * D)
+            apart += s * (bent @ (collar - chest) + hang @ bent @ (arm - collar) - (arm - chest))
+        return place + apart
+
+    def on_knee(self, loc, S, lean, along=0.12):
+        """where a palm goes in the clip to be drawn on the knee of leg S, so far up the thigh, in a chest leaning so far"""
+        _, P = self.rig.fk(loc)
+        knee, hip = P[self.J[S + 'Leg']], P[self.J[S + 'UpLeg']]
+        return knee + along * (hip - knee) + self.over_floor(0, 0.135, 0, lean) + np.array([0.0, 0.0, 0.03])
+
     def close(self, loc, S, w, style='fist'):
         """hand S closed by w (0 open, 1 round a handle)"""
         _apply_curl(self.c, loc, self.curls[(S, style)], w)
@@ -306,12 +342,12 @@ def zeijani_skylight_mirror_signal(c, clip, cycle=3.6):
         yaw, up = beam(t) * D
         n = p.way(math.sin(yaw) * math.cos(up), math.sin(up), math.cos(yaw) * math.cos(up))    # the way the mirror faces
         stem = _unit(p.way(-0.4, 1, 0) - n * n.dot(p.way(-0.4, 1, 0)))
-        disc = p.at(3, 7, p.by(36, 40))
+        disc = p.at(3, p.by(7, 3), p.by(28, 33))
         p.hold(loc, 'Right', disc - 0.245 * stem, stem, p.way(-0.9, -0.2, 0.3), elbow=(1.0, -0.2, 0.1))
         w = float(shut(t)[0])
-        over = disc + 0.07 * n
+        over = p.beside(loc, disc + 0.085 * n)
         aside = over + p.way(-0.17, -0.13, 0.0) * p.k
-        p.lay(loc, 'Left', aside + (over - aside) * w, -n, p.way(1, -0.1, 0.45), elbow=(1.0, -0.35, 0.15))
+        p.lay(loc, 'Left', aside + (over - aside) * w, -n, p.way(1, -0.1, 0.45), elbow=(1.0, -0.2, 0.12))
         p.close(loc, 'Right', 1.0)
         p.close(loc, 'Left', 0.12)
     return p.run(body, ((12, -8, 18), (13, 9, 4)), arms)
@@ -334,14 +370,11 @@ def zeijani_canary_dead_air_check(c, clip, cycle=3.8):
         w, x = float(low(t)[0]), float(sweep(t)[0])
         lean = body(t)[4]
         up = p.at(*high(t))
-        T = up + (p.over_floor(x, 0.34, 44, lean) - up) * w
+        T = up + (p.over_floor(x, 0.34, p.by(44, 49), lean) - up) * w
         p.hold(loc, 'Left', T, p.way(-1, 0, -0.25), None, elbow=(0.7, -0.6, -0.5))
         p.close(loc, 'Left', 1.0)
         # the right hand from the side onto the knee and back
-        _, P = p.rig.fk(loc)
-        knee, hip = P[p.J['RightLeg']], P[p.J['RightUpLeg']]
-        on = knee + 0.12 * (hip - knee) + np.array([0.0, 0.135 + p.by(0.098, 0.057) + 0.0013 * lean, 0.03 - p.by(0.080, 0.064)])
-        side = p.at(22, -53, 5)
+        on, side = p.on_knee(loc, 'Right', lean), p.side()
         v = w * w * (3 - 2 * w)
         T = side + (on - side) * v + p.way(0.10, 0.04, 0.0) * 4 * v * (1 - v)
         p.put(loc, 'Right', T, p.mix(p.turned(-10), p.flat(p.way(-0.25, -1, -0.25), p.way(-0.35, -0.6, 0.7)), v), elbow=(0.7, -0.3, -0.8))
@@ -357,8 +390,8 @@ def zeijani_obsidian_atlatl_cast(c, clip, cycle=2.4):
                   (0.82, [1, -10, -8, 34, -12, 24, 8, 0, -4, 0]), (1.0, [0, -9, 3, 10, 0, 12, 4, 0, 0, 0]),
                   (1.12, [0, -10, 9, -8, 16, -10, -2, 0, 4, 0]), (1.4, [0, -14, 13, -20, 32, -22, -4, -4, 0, 0]),
                   (1.65, [0, -13, 12, -18, 30, -20, -4, -2, 0, 0]), (2.4, [0, -6, -2, 24, 4, 10, 0, 0, 0, 0])])
-    hand = _flow([(0.0, [17, -6, 28]), (0.55, [26, 22, -10]), (0.82, [27, 23, -12]), (0.98, [18, 32, 2]), (1.08, [6, 38, 30]),
-                  (1.17, [-6, 14, 52]), (1.4, [-30, -36, 28]), (1.65, [-30, -37, 22]), (2.0, [4, -28, 38]), (2.4, [17, -6, 28])])
+    hand = _flow([(0.0, [p.by(17, 20), -6, 28]), (0.55, [26, 22, -10]), (0.82, [27, 23, -12]), (0.98, [18, 32, 2]), (1.08, [6, 38, 30]),
+                  (1.17, [-6, 14, 52]), (1.4, [-30, -36, 28]), (1.65, [-30, -37, 22]), (2.0, [p.by(4, 8), -28, 38]), (2.4, [p.by(17, 20), -6, 28])])
     wrist = _flow([(0.0, [30, -5]), (0.55, [48, -10]), (0.82, [48, -14]), (0.98, [25, -14]), (1.08, [0, 8]), (1.17, [-20, 45]),
                    (1.4, [-50, 40]), (1.65, [-45, 40]), (2.0, [5, 48]), (2.4, [30, -5])])
     elbow = _flow([(0.0, [0.7, -0.8, -0.2]), (0.55, [0.6, -0.6, 0.4]), (0.82, [0.6, -0.6, 0.45]), (1.08, [0.5, -0.8, 0.4]),
@@ -388,8 +421,9 @@ def andaru_gag_cake_fume_lob(c, clip, cycle=2.6):
                   (0.86, [-2, -12, -6, -22, 20, -22, -4, 0, 0, 0]), (1.1, [-1, -13, 4, -4, 16, -4, 0, 0, 0, 0]),
                   (1.3, [0, -4, 11, 14, -4, 14, 4, 0, -10, 0]), (1.52, [0, -2, 11, 16, -8, 14, 4, 0, -14, 0]),
                   (1.95, [0, -4, 6, 6, 2, 4, 0, 0, -2, -4]), (2.6, [0, 0, 0, 0, 4, 0, 0, 0, 6, 0])])
-    pot = _flow([(0.0, [-9, -47, 9]), (0.4, [-9, -46, 13]), (0.86, [-11, -37, -35]), (1.08, [-9, -51, -2]), (1.21, [-4, -36, 36]),
-                 (1.33, [0, 0, 51]), (1.52, [3, 30, 38]), (1.95, [-11, -10, 38]), (2.25, [-12, -38, 22]), (2.6, [-9, -47, 9])])
+    out, on = p.by(0, -5), p.by(0, 5)                             # the pot is as wide on the woman, and her arm is shorter
+    pot = _flow([(0.0, [-9 + out, -47, 9]), (0.4, [-9 + out, -46, 13]), (0.86, [-11 + out, -37, -35]), (1.08, [-9 + out, -51, -2]), (1.21, [-4, -36, 36]),
+                 (1.33, [0, 0, 51]), (1.52, [3, 30, 38]), (1.95, [-11 + out, -10, 38 + on]), (2.25, [-12 + out, -38, 22 + on]), (2.6, [-9 + out, -47, 9])])
     palm = _flow([(0.0, 5), (0.4, 20), (0.86, 45), (1.08, 55), (1.33, 85), (1.52, 85), (1.95, 30), (2.6, 5)])
     veil = _flow([(0.0, 0), (0.05, 0), (0.42, 1), (2.05, 1), (2.6, 0)])
     grip = _flow([(0.0, 1), (1.27, 1), (1.36, 0.1), (1.7, 0.1), (2.2, 0.35), (2.6, 0.35)])
@@ -402,9 +436,9 @@ def andaru_gag_cake_fume_lob(c, clip, cycle=2.6):
         p.put(loc, 'Left', p.off(loc, 'Left', *pot(t)), p.turned(float(palm(t)[0])), elbow(t))
         p.close(loc, 'Left', float(grip(t)[0]))
         w = float(veil(t)[0])
-        side = p.at(22, -53, 5)
-        T = side + (p.face(1, 0, p.by(15.5, 13.5)) - side) * w + p.way(0.06, 0.0, 0.16) * 4 * w * (1 - w)
-        p.put(loc, 'Right', T, p.mix(p.turned(-10), p.flat(p.way(-0.15, 0.05, -1), p.way(-0.75, 0.65, 0.1)), w), (0.7 - 0.4 * w, -0.4 - 0.5 * w, -0.8 + 1.3 * w))
+        side = p.side()
+        T = side + (p.face(2, -1.5, p.by(15.5, 13.5)) - side) * w + p.way(0.06, 0.0, 0.16) * 4 * w * (1 - w)
+        p.put(loc, 'Right', T, p.mix(p.turned(-10), p.flat(p.way(-0.1, 0.05, -1), p.way(-0.95, 0.3, 0.1)), w), (0.7 + 0.2 * w, -0.4 - 0.2 * w, -0.8 + 1.1 * w))
         p.close(loc, 'Right', 0.35 - 0.1 * w)
     return p.run(body, lambda t: ((13, step(t)[0], 12, 0, step(t)[1]), (13, -10, 16, float(heel(t)[0]))), arms)
 
@@ -418,11 +452,12 @@ def andaru_beetle_lance_couch(c, clip, cycle=2.8):
                   (1.12, [0, -13, -6, 30, 8, 10, 0, 0, -2, 0]), (1.36, [0, -20, 12, 12, 24, -6, 0, 0, -4, 0]),
                   (1.46, [0, -18, 9, 16, 20, 0, 0, 0, -2, 0]), (1.75, [0, -19, 9, 14, 22, -2, 0, 0, -4, 0]),
                   (2.3, [0, -13, 0, 22, 12, 4, 0, 0, 0, 0]), (2.8, [0, -10, -2, 24, 8, 4, 0, 0, 2, 0])])
-    hand = _flow([(0.0, [22, -40, 12]), (0.4, [22, -37, 10]), (0.9, [22, -38, 12]), (1.12, [24, -37, 4]), (1.36, [18, -37, 31]),
-                  (1.46, [19, -36, 27]), (1.75, [19, -37, 28]), (2.3, [22, -38, 12]), (2.8, [22, -40, 12])])
+    side, home = p.by(22, 24.5), p.by(20, 24)
+    hand = _flow([(0.0, [side, -40, 12]), (0.4, [side, -37, 10]), (0.9, [side, -38, 12]), (1.12, [side + 2, -37, 4]), (1.36, [home, -37, 31]),
+                  (1.46, [home + 0.5, -36, 27]), (1.75, [home + 0.5, -37, 28]), (2.3, [side, -38, 12]), (2.8, [side, -40, 12])])
     point = _flow([(0.0, [-0.05, 0.12, 1]), (0.4, [-0.08, 0.02, 1]), (1.36, [-0.06, 0.0, 1]), (1.46, [-0.06, 0.05, 1]),
                    (1.75, [-0.06, 0.02, 1]), (2.8, [-0.05, 0.12, 1])])
-    guard = _flow([(0.0, [-16, -18, 30]), (0.4, [-10, -9, 34]), (1.12, [-10, -9, 34]), (1.36, [-14, -7, 38]), (1.75, [-14, -8, 38]),
+    guard = _flow([(0.0, [-16, -18, 30]), (0.4, [-10, -9, 34]), (1.12, [-10, -9, 34]), (1.36, [-14, -7, 40]), (1.75, [-14, -8, 40]),
                    (2.8, [-16, -18, 30])])
     heel = _flow([(0.0, 0), (1.12, 0), (1.36, 28), (1.75, 24), (2.2, 0), (2.8, 0)])
 
@@ -436,30 +471,34 @@ def andaru_beetle_lance_couch(c, clip, cycle=2.8):
 
 def islander_tebutebu_shark_sweep(c, clip, cycle=2.5):
     """the shark-tooth sword swung in a figure of eight round a shield held high: down across from over the right shoulder, round past the
-    left one and back down across, then the teeth ripped home with a pull"""
+    left one with the shield let down out of its way, back down across, and the teeth ripped home with a pull"""
     p = _Stand(c, clip, cycle)
     body = _flow([(0.0, [0, -7, 0, 22, 6, 8, 0, 0, 2, 0]), (0.38, [1, -9, -5, 36, -2, 24, 6, 0, 0, 0]),
                   (0.66, [0, -12, 6, 2, 14, -4, 0, 0, 2, 0]), (0.88, [-1, -13, 6, -14, 18, -22, -4, 0, 4, 0]),
                   (1.15, [0, -9, 2, -10, 6, -20, 0, 0, 0, 0]), (1.4, [0, -12, 5, 8, 12, 0, 0, 0, 2, 0]),
                   (1.6, [1, -14, 2, 28, 16, 20, 4, 0, 4, 0]), (1.86, [1, -13, -4, 34, 14, 26, 4, 0, 4, 0]),
                   (2.5, [0, -7, 0, 22, 6, 8, 0, 0, 2, 0])])
-    hand = _flow([(0.0, [6, -20, 38]), (0.18, [20, -2, 28]), (0.38, [26, 18, 2]), (0.53, [20, 24, 30]), (0.67, [-2, -4, 54]), (0.87, [-32, -34, 26]),
-                  (1.02, [-36, -8, 22]), (1.18, [-22, 24, 28]), (1.32, [-2, 22, 46]), (1.47, [20, -12, 50]), (1.62, [30, -36, 22]),
-                  (1.86, [14, -36, 4]), (2.5, [6, -20, 38])])
+    ready = [p.by(6, 11), -20, 38]
+    hand = _flow([(0.0, ready), (0.18, [p.by(20, 25), -2, p.by(28, 31)]), (0.38, [26, 18, 2]), (0.53, [20, 24, 30]), (0.67, [-2, -4, 54]), (0.87, [-32, -34, 26]),
+                  (1.02, [-37, -7, 26]), (1.18, [-22, 24, 30]), (1.32, [-2, 22, 46]), (1.47, [20, -12, 50]), (1.62, [30, -36, 22]),
+                  (1.86, [p.by(16, 23), -36, p.by(6, 10)]), (2.5, ready)])
     wrist = _flow([(0.0, [10, 35]), (0.18, [30, 0]), (0.38, [25, -10]), (0.53, [50, 0]), (0.67, [65, 35]), (0.87, [50, 45]), (1.02, [0, 20]),
                    (1.18, [-50, 0]), (1.32, [-70, 42]), (1.47, [-70, 50]), (1.62, [-45, 45]), (1.86, [-20, 50]), (2.5, [10, 35])])
     elbow = _flow([(0.0, [0.6, -1, -0.3]), (0.38, [1, -0.5, 0.2]), (0.67, [0.8, -0.8, 0]), (0.95, [0.7, -0.5, 0.5]), (1.18, [0.5, -0.8, 0.6]),
                    (1.47, [0.8, -0.8, 0]), (2.5, [0.6, -1, -0.3])])
-    guard = _flow([(0.0, [-12, -10, 34]), (0.38, [-6, -5, 38]), (0.6, [-24, -10, 26]), (0.87, [-40, -18, -2]), (1.18, [-40, -14, 6]),
-                   (1.33, [-37, -9, 24]), (1.5, [-24, -7, 36]), (1.86, [-6, -7, 38]), (2.5, [-12, -10, 34])])
-    lead = _flow([(0.0, [1, -0.5, 0.1]), (0.6, [0.8, -0.6, -0.2]), (0.87, [0.2, -0.7, -0.8]), (1.18, [0.2, -0.7, -0.8]), (1.47, [0.8, -0.6, -0.1]),
-                  (2.5, [1, -0.5, 0.1])])
+    ahead = p.by(0, 6)                                            # the shield's rim off the woman's chest
+    guard = _flow([(0.0, [-12, -10, 34 + ahead]), (0.38, [-6, -5, 38 + 0.5 * ahead]), (1.5, [-14, -7, 37 + ahead]), (1.86, [-8, -7, 38 + 0.7 * ahead]),
+                   (2.15, [-15, -8, 37 + 0.7 * ahead]), (2.5, [-12, -10, 34 + ahead])])
+    open_ = _flow([(0.0, 0), (0.38, 0), (0.74, 1), (1.24, 1), (1.55, 0), (2.5, 0)])
     heel = _flow([(0.0, 0), (0.5, 0), (0.8, 26), (1.15, 20), (1.5, 0), (2.5, 0)])
 
     def arms(t, loc):
         p.put(loc, 'Right', p.off(loc, 'Right', *hand(t)), p.turned(*wrist(t)), elbow(t))
         p.close(loc, 'Right', 1.0)
-        p.put(loc, 'Left', p.at(*guard(t)), p.turned(-5), lead(t))
+        # the shield before the face, and down at the left side while the sword goes round it
+        w, front = float(open_(t)[0]), p.at(*guard(t))
+        T = front + (p.off(loc, 'Left', -18, -24, 6) - front) * w + p.way(-0.05, 0, 0.08) * 4 * w * (1 - w)
+        p.put(loc, 'Left', T, p.turned(-5), (1.0 - 0.3 * w, -0.5 - 0.3 * w, 0.1 - 0.5 * w))
         p.close(loc, 'Left', 1.0)
     return p.run(body, lambda t: ((14, -18, 36, float(heel(t)[0])), (14, 15, 8)), arms)
 
@@ -471,18 +510,19 @@ def islander_karakoa_war_paddle_stroke(c, clip, cycle=2.2):
     body = _flow([(0.0, [0, -9, 3, 8, 11, 18, -3, -10, 8, 0]), (0.4, [-1, -11, 2, 2, 14, 2, -5, -10, 12, 0]),
                   (0.8, [-1, -9, -3, -8, 6, -18, -5, -10, 8, 0]), (1.1, [-1, -6, -4, -8, 0, -16, -2, -10, 2, 0]),
                   (1.7, [0, -5, -2, 4, 0, 8, 2, -10, 0, 4]), (1.95, [0, -7, 0, 8, 4, 16, 2, -10, 2, 4]), (2.2, [0, -9, 3, 8, 11, 18, -3, -10, 8, 0])], True)
-    top = _flow([(0.0, [-12, 6, 42]), (0.4, [-13, 4, 47]), (0.8, [-13, 0, 45]), (1.1, [-10, -6, 38]), (1.45, [-8, -12, 36]), (1.7, [-10, -10, 37]),
-                 (1.95, [-16, -3, 41]), (2.2, [-12, 6, 42])], True)
+    top = _flow([(0.0, [-12, 6, 42]), (0.4, [-13, 4, 47]), (0.8, [-13, 0, 45]), (1.1, [-10, -6, 38]), (1.45, [-8, -12, 36]), (1.7, [p.by(-10, -6), -10, 37]),
+                 (1.95, [p.by(-15, -7), -3, 41]), (2.2, [-12, 6, 42])], True)
     shaft = _flow([(0.0, [-0.25, -0.82, 0.52]), (0.4, [-0.24, -0.97, 0.05]), (0.8, [-0.3, -0.82, -0.5]), (1.1, [-0.62, -0.66, -0.42]),
                    (1.4, [-0.8, -0.56, 0.05]), (1.7, [-0.68, -0.68, 0.18]), (1.95, [-0.32, -0.84, 0.38]), (2.2, [-0.25, -0.82, 0.52])], True)
-    elbow = _flow([(0.0, [0.8, 0.1, 0.5]), (0.4, [0.8, 0.1, 0.5]), (0.8, [0.8, 0.0, 0.5]), (1.1, [0.8, 0.0, 0.5]), (1.45, [0.7, 0.4, 0.5]),
-                   (1.75, [0.7, 0.5, 0.4]), (2.2, [0.8, 0.1, 0.5])], True)
+    elbow = _flow([(0.0, [0.8, 0.1, 0.5]), (0.4, [0.8, 0.1, 0.5]), (0.8, [0.8, 0.0, 0.5]), (1.1, [0.9, 0.0, 0.3]), (1.4, [0.9, 0.0, -0.3]),
+                   (1.75, [0.9, 0.2, 0.2]), (1.95, [0.9, 0.4, 0.3]), (2.2, [0.8, 0.1, 0.5])], True)
 
     def arms(t, loc):
         d = _unit(p.way(*shaft(t)))
         p.hold(loc, 'Right', p.at(*top(t)) + p.way(0, p.by(0, 0.03), 0), d, elbow=elbow(t))
         O, M = p.grip_now(loc, 'Right')
-        p.hold(loc, 'Left', O + 0.42 * p.k ** 0.5 * M[:, 1], M[:, 1], elbow=(0.9, -0.6, -0.4))
+        # not nearer the leaf: the game keeps an empty hand 0.12 m clear of a held blade (_off_hand)
+        p.hold(loc, 'Left', p.beside(loc, O + 0.29 * M[:, 1]), M[:, 1], elbow=(0.9, -0.6, -0.4))
         p.close(loc, 'Right', 1.0)
         p.close(loc, 'Left', 1.0)
     return p.run(body, ((15, -16, 26), (14, 16, 6)), arms)
@@ -500,8 +540,8 @@ def islander_kava_cup_clap_toast(c, clip, cycle=3.8):
     sip = _flow([(0.0, 0), (1.65, 0), (2.1, 1), (2.75, 1), (3.2, 0), (3.8, 0)], True)
     knuckles = _flow([(0.0, [-0.4, 0, 0.9]), (0.9, [-0.45, 0, 0.9]), (1.4, [-0.9, 0, 0.4]), (2.75, [-0.9, 0, 0.4]), (3.2, [-0.45, 0, 0.9]),
                       (3.8, [-0.4, 0, 0.9])], True)
-    elbow = _flow([(0.0, [0.4, -0.9, -0.4]), (0.9, [0.4, -0.9, -0.4]), (1.4, [0.7, -0.6, 0.5]), (2.75, [0.7, -0.5, 0.5]), (3.2, [0.4, -0.9, -0.4]),
-                   (3.8, [0.4, -0.9, -0.4])], True)
+    elbow = _flow([(0.0, [0.4, -1, 0.2]), (0.9, [0.4, -1, 0.2]), (1.4, [0.7, -0.6, 0.5]), (2.75, [0.7, -0.5, 0.5]), (3.2, [0.4, -1, 0.2]),
+                   (3.8, [0.4, -1, 0.2])], True)
 
     def arms(t, loc):
         w, b = float(sip(t)[0]), body(t)
@@ -517,7 +557,7 @@ def islander_kava_cup_clap_toast(c, clip, cycle=3.8):
         O, M = p.grip_now(loc, 'Right')
         # the left palm under the cup's side, square to the right one
         under = O + M[:, 0] * (0.035 + 0.01 * float(gap(t)[0])) - M[:, 1] * 0.05 + M[:, 2] * 0.005
-        p.put(loc, 'Left', under, p.turned(70), elbow(t))
+        p.put(loc, 'Left', p.beside(loc, under), p.turned(70), elbow(t))
         p.close(loc, 'Right', 0.75, 'wide')
         p.close(loc, 'Left', 0.3)
     return p.run(body, ((12, -5, 14), (12, 5, 10)), arms)
@@ -529,7 +569,8 @@ def islander_conch_pu_blast(c, clip, cycle=3.4):
     body = _flow([(0.0, [0, 0, 0, 0, 4, 0, 0, 0, 8, 0]), (0.5, [0, 0, -1, 4, -2, 4, 0, 10, -2, 0]), (0.9, [0, 1, -3, 8, -12, 8, 0, 26, -14, 0]),
                   (1.08, [0, -2, 2, 10, 0, 10, 0, 28, -14, 0]), (2.6, [0, -1, 2, -12, 3, -14, 0, 2, -14, 0]),
                   (2.8, [0, 0, 1, -8, 6, -8, 0, 2, 0, 0]), (3.4, [0, 0, 0, 0, 4, 0, 0, 0, 8, 0])])
-    carry = _flow([(0.0, [10, -34, 26]), (0.55, [8, -6, 28]), (2.75, [2, -4, 30]), (3.4, [10, -34, 26])])
+    on = p.by(0, 6)
+    carry = _flow([(0.0, [10, -34, 26 + on]), (0.55, [8, -6, 28 + on]), (2.75, [2, -4, 30 + on]), (3.4, [10, -34, 26 + on])])
     line = _flow([(0.0, [-0.85, 0.45, 0.25]), (0.6, [-0.2, 0.6, 0.75]), (0.85, [0.3, 0.6, 0.75]), (2.6, [0.1, 0.6, 0.8]), (3.4, [-0.85, 0.45, 0.25])])
     blow = _flow([(0.0, 0), (0.25, 0), (0.78, 1), (2.62, 1), (3.1, 0), (3.4, 0)])
 
@@ -542,38 +583,48 @@ def islander_conch_pu_blast(c, clip, cycle=3.4):
         T = T + (p.face(0, 1, p.by(14.5, 12.5)) + 0.155 * d - T) * w
         p.put(loc, 'Right', T, p.mix(p.grasp(d), p.grasp(d, p.way(-0.9, 0.35, -0.1)), w), (0.9 - 0.7 * w, -0.5 - 0.4 * w, -0.2 + 0.7 * w))
         O, M = p.grip_now(loc, 'Right')
-        flare = O + 0.17 * M[:, 1] + p.way(-0.06, -0.06, 0.0)
-        p.lay(loc, 'Left', flare, p.way(0.75, 0.65, 0), elbow=(0.25, -0.9, 0.0))
+        # the left palm under the flare, and at the lips on the shell's left side, the fingers along it
+        Y = M[:, 1]
+        down = _unit(p.way(0, -1, 0) + Y * Y[1])
+        off = _unit((1 - 0.65 * w) * down + 0.95 * w * p.sd * np.cross(down, Y))
+        y = 0.16 + (p.by(0.10, 0.05) - 0.16) * w
+        p.put(loc, 'Left', p.beside(loc, O + y * Y + (0.055 + 0.2 * y) * off), p.mix(p.flat(-off), p.flat(-off, Y), w), (0.25, -0.9, 0.2 * (1 - w)))
         p.close(loc, 'Right', 0.9)
-        p.close(loc, 'Left', 0.4)
+        p.close(loc, 'Left', 0.2)
     return p.run(body, ((13, -7, 16), (13, 8, 8)), arms)
 
 
 def hookfleet_salvage_torch_cut(c, clip, cycle=3.4):
-    """an oxy-arc torch taken through a hull plate at arm's length: down one side, the knees giving, then along the bottom to the left,
-    the right hand on the valves and the left steadying the tube, the face turned from the sparks; off the plate and back up"""
+    """an oxy-arc torch taken through a hull plate at arm's length: down one side, the left hand held up against the sparks, then
+    crouched with that hand braced on the knee along the bottom to the left; off the plate and back up"""
     p = _Stand(c, clip, cycle)
-    body = _flow([(0.0, [1, -7, 0, 14, 10, 8, 0, -6, 8, 8]), (1.45, [1, -23, -4, 12, 24, 6, 0, -6, 22, 10]),
-                  (1.62, [1, -23, -4, 12, 24, 6, 0, -6, 24, 10]), (2.7, [-3, -22, -4, -2, 24, -10, 0, -22, 24, 10]),
-                  (3.0, [-1, -14, -4, 6, 14, 0, 0, -12, 14, 4]), (3.4, [1, -7, 0, 14, 10, 8, 0, -6, 8, 8])], True)
-    tip = _flow([(0.0, [2, 12, 66]), (0.1, [2, 12, 68]), (1.45, [2, -28, 68]), (1.62, [1, -29, 68]), (2.7, [-32, -29, 66]), (2.82, [-32, -28, 60]),
-                 (3.1, [-14, -6, 56]), (3.4, [2, 12, 66])], True)
+    body = _flow([(0.0, [1, -7, 0, 14, 8, 8, 0, 2, 6, -8]), (1.35, [1, -25, -4, 12, 28, 6, 0, 0, 22, -10]),
+                  (1.55, [1, -25, -4, 12, 28, 6, 0, 0, 24, -10]), (2.65, [-3, -24, -4, 0, 28, -12, 0, -18, 24, -8]),
+                  (3.0, [-1, -14, -4, 8, 14, 0, 0, -6, 12, -4]), (3.4, [1, -7, 0, 14, 8, 8, 0, 2, 6, -8])], True)
+    tip = _flow([(0.0, [10, 10, 64]), (0.1, [10, 10, 66]), (1.35, [10, -28, 66]), (1.55, [9, -29, 66]), (2.65, [-20, -29, 64]),
+                 (2.8, [-20, -28, 58]), (3.1, [-4, -8, 54]), (3.4, [10, 10, 64])], True)
+    low = _flow([(0.0, 0.14), (0.14, 0), (0.34, 0), (1.05, 1), (2.72, 1), (3.4, 0.14)], True)
 
     def arms(t, loc):
-        Y = _unit(p.way(-0.35, 0.88, 0.3))
-        Z = _unit(p.way(0, -0.28, 0.95) - Y * Y.dot(p.way(0, -0.28, 0.95)))
-        shake = 0.002 * math.sin(2 * math.pi * 7 * t / cycle * 2) * (1.0 if 0.1 < t < 2.7 else 0.0)
+        # the nozzle points at the plate ahead, more to the left the further left the cut has gone
+        way = mp._Ry(p.sd * 0.95 * (tip(t)[0] - 10) * D)
+        Y, Z = way @ _unit(p.way(-0.35, 0.88, 0.3)), way @ p.way(0, -0.28, 0.95)
+        Z = _unit(Z - Y * Y.dot(Z))
+        shake = 0.002 * math.sin(2 * math.pi * 14 * t / cycle) * (1.0 if 0.1 < t < 2.65 else 0.0)
         flame = p.at(*tip(t)) + p.way(shake, 0, 0)
-        p.hold(loc, 'Right', flame - 0.448 * Y - 0.138 * Z, Y, Z, elbow=(0.6, -0.8, -0.5))
-        O, M = p.grip_now(loc, 'Right')
-        p.hold(loc, 'Left', O + 0.24 * M[:, 1], -M[:, 1], elbow=(0.3, -1.0, -0.2))
+        p.hold(loc, 'Right', flame - 0.448 * Y - 0.138 * Z, Y, Z, elbow=(0.9, -0.5, -0.35))
+        w = float(low(t)[0])
+        up, on = p.face(0, 4, p.by(21, 19)), p.on_knee(loc, 'Left', body(t)[4], 0.16)
+        p.put(loc, 'Left', up + (on - up) * w + p.way(-0.16, 0, 0.08) * 4 * w * (1 - w),
+              p.mix(p.flat(p.way(0.25, -0.25, 1), p.way(0.75, 0.65, 0)), p.flat(p.way(0.25, -1, -0.25), p.way(0.35, -0.6, 0.7)), w),
+              (1.0 - 0.3 * w, -0.6 + 0.3 * w, -0.2 - 0.6 * w))
         p.close(loc, 'Right', 1.0)
-        p.close(loc, 'Left', 1.0)
+        p.close(loc, 'Left', 0.1 + 0.25 * w)
     return p.run(body, ((15, -17, 30), (15, 16, 6)), arms)
 
 
 def hookfleet_truce_seal_decree(c, clip, cycle=3.6):
-    """the fifty-kilometre truce read out: heels together, the right hand on the hilt at the left hip, the charter and its brass seal
+    """the fifty-kilometre truce read out: heels together, the right hand on the pommel at its hip, the charter and its brass seal
     lifted high on the open left palm, shown along the whole crowd and brought down to a nod"""
     p = _Stand(c, clip, cycle)
     body = _flow([(0.0, [0, 0, 0, 0, 2, 0, 0, 0, 10, 0]), (0.35, [0, 1, 0, 0, -6, 0, 0, 0, -2, 0]), (1.0, [0, 1, 1, 0, -9, 6, 0, 16, -8, 0]),
@@ -581,16 +632,16 @@ def hookfleet_truce_seal_decree(c, clip, cycle=3.6):
                   (3.15, [0, 0, 0, 0, 5, 0, 0, 0, 20, 0]), (3.6, [0, 0, 0, 0, 2, 0, 0, 0, 10, 0])])
     book = _flow([(0.0, [-15, -28, 30]), (0.35, [-15, -22, 32]), (1.0, [-17, 21, 42]), (1.2, [-17, 20, 42]), (1.55, [-18, 25, 41]), (1.8, [-18, 21, 42]),
                   (2.4, [-19, 24, 41]), (2.65, [-18, 20, 42]), (3.15, [-14, -20, 32]), (3.6, [-15, -28, 30])])
-    hilt = _flow([(0.0, 0), (0.05, 0), (0.42, 1), (3.0, 1), (3.6, 0)])
+    rest = _flow([(0.0, 0), (0.05, 0), (0.42, 1), (3.0, 1), (3.6, 0)])
 
     def arms(t, loc):
-        p.lay(loc, 'Left', p.at(*book(t)), p.way(0.0, 1, 0.0), p.way(-0.25, 0, 1), elbow=(0.05, -1.0, 0.1))
+        p.lay(loc, 'Left', p.at(*book(t)), p.way(0, 1, -0.35), p.way(0.2, 0, 1), elbow=(p.by(0.2, 0.4), -1.0, 0.1))   # leant to its reader
         p.close(loc, 'Left', 0.1)
-        w = float(hilt(t)[0])
-        side, on = p.at(22, -53, 5), p.at(-9, -45, 17)
-        T = side + (on - side) * w + p.way(0.02, 0.05, 0.14) * 4 * w * (1 - w)
-        p.put(loc, 'Right', T, p.mix(p.turned(-10), p.flat(p.way(-0.1, -0.9, -0.4)), w), (0.8, -0.4, -0.7 + 0.9 * w))
-        p.close(loc, 'Right', 0.35 + 0.45 * w)
+        w = float(rest(t)[0])
+        side, on = p.side(), p.at(21, -41, 12)
+        T = side + (on - side) * w + p.way(0.04, 0.03, 0.06) * 4 * w * (1 - w)
+        p.put(loc, 'Right', T, p.mix(p.turned(-10), p.flat(p.way(-0.45, -0.85, -0.1), p.way(-0.35, -0.25, 0.9)), w), (0.8, -0.4 + 0.4 * w, -0.7 - 0.2 * w))
+        p.close(loc, 'Right', 0.35 + 0.2 * w)
     return p.run(body, ((8, -1, 14), (8, 1, 14)), arms)
 
 
@@ -601,8 +652,9 @@ def pirate_lantaka_swivel_brace_fire(c, clip, cycle=2.7):
     body = _flow([(0.0, [0, -4, 0, 28, 4, 10, 0, 0, 4, 0]), (0.45, [0, -15, -2, 36, 10, 14, 0, 0, 4, 0]), (0.75, [0, -16, 0, 34, 13, 12, 0, 0, 6, 6]),
                   (1.03, [0, -16, 0, 34, 13, 12, 0, 0, 6, 6]), (1.13, [1, -14, -10, 42, -7, 18, 4, 2, -4, 0]), (1.45, [0, -15, -5, 38, 6, 14, 0, 0, 2, 0]),
                   (1.9, [0, -12, -1, 32, 8, 10, 0, -8, 0, -6]), (2.7, [0, -4, 0, 28, 4, 10, 0, 0, 4, 0])])
-    gun = _flow([(0.0, [16, -36, 20]), (0.45, [19, -22, 15]), (0.75, [18, -21, 17]), (1.03, [18, -21, 17]), (1.13, [22, -17, 4]), (1.45, [19, -22, 13]),
-                 (1.9, [18, -26, 16]), (2.7, [16, -36, 20])])
+    low, clamped = p.by(17, 21), p.by(20.5, 21.5)
+    gun = _flow([(0.0, [low, -36, 20]), (0.45, [clamped, -22, 15]), (0.75, [clamped, -21, 17]), (1.03, [clamped, -21, 17]), (1.13, [22.5, -17, 4]),
+                 (1.45, [clamped, -22, 13]), (1.9, [p.by(19, 22), -26, 16]), (2.7, [low, -36, 20])])
     bore = _flow([(0.0, [-0.12, -0.3, 1]), (0.45, [-0.08, 0.06, 1]), (0.6, [-0.12, 0.0, 1]), (0.75, [-0.04, 0.0, 1]), (1.03, [-0.05, 0.0, 1]),
                   (1.13, [-0.02, 0.34, 1]), (1.45, [-0.05, 0.04, 1]), (1.9, [-0.05, -0.05, 1]), (2.7, [-0.12, -0.3, 1])])
 
@@ -611,7 +663,7 @@ def pirate_lantaka_swivel_brace_fire(c, clip, cycle=2.7):
         Y = _unit(p.way(0.12, 1, 0) - Z * Z.dot(p.way(0.12, 1, 0)))
         p.hold(loc, 'Right', p.at(*gun(t)), Y, Z, elbow=(1.0, -0.5, -0.8))
         O, M = p.grip_now(loc, 'Right')
-        p.hold(loc, 'Left', O + p.by(0.30, 0.24) * M[:, 2] + 0.03 * M[:, 1], -M[:, 2], elbow=(0.05, -1.0, -0.3))
+        p.hold(loc, 'Left', p.beside(loc, O + p.by(0.30, 0.24) * M[:, 2] + 0.03 * M[:, 1]), -M[:, 2], elbow=(0.05, -1.0, -0.3))
         p.close(loc, 'Right', 1.0, 'trigger')
         p.close(loc, 'Left', 0.85)
     return p.run(body, ((17, -22, 40), (16, 20, 8)), arms)
@@ -640,7 +692,7 @@ def pirate_grapnel_pike_board_pull(c, clip, cycle=2.8):
         O, M = p.grip_now(loc, 'Right')
         p.hold(loc, 'Right', O, d, twist @ M[:, 2], elbow=elbow(t))
         O, M = p.grip_now(loc, 'Right')
-        p.hold(loc, 'Left', O + M[:, 1] * 0.01 * float(apart(t)[0]) * p.k, -M[:, 1], elbow=(0.25, -0.9, -0.2))
+        p.hold(loc, 'Left', p.beside(loc, O + M[:, 1] * 0.01 * float(apart(t)[0]) * p.k), -M[:, 1], elbow=(0.5, -0.9, 0.0))
         p.close(loc, 'Right', 1.0)
         p.close(loc, 'Left', 1.0)
     return p.run(body, lambda t: ((15, -22, 40, float(heel(t)[0])), (15, 22, 8)), arms)
@@ -655,7 +707,7 @@ def pirate_grog_jug_raucous_toast(c, clip, cycle=3.4):
     jug = _flow([(0.0, [16, -16, 32]), (0.5, [24, 32, 34]), (0.62, [24, 28, 35]), (0.75, [22, 33, 34]), (1.2, [6, 8, 34]), (2.2, [20, -12, 34]),
                  (2.6, [27, -20, 30]), (3.4, [16, -16, 32])], True)
     sip = _flow([(0.0, 0), (0.85, 0), (1.25, 1), (1.88, 1), (2.2, 0), (3.4, 0)], True)
-    wipe = _flow([(0.0, 0), (2.0, 0), (2.3, 1), (2.65, 1), (3.0, 0), (3.4, 0)], True)
+    wipe = _flow([(0.0, 0), (1.92, 0), (2.34, 1), (2.65, 1), (3.05, 0), (3.4, 0)], True)
     fist = _flow([(0.0, [-26, -34, 14]), (0.5, [-34, -18, 20]), (0.75, [-34, -20, 20]), (1.4, [-28, -36, 10]), (2.0, [-27, -34, 16]), (3.4, [-26, -34, 14])], True)
 
     def arms(t, loc):
