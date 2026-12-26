@@ -152,7 +152,9 @@ func build(parent: Node3D, p_city: KratorMultikitCity = null, ext_height: Callab
 	for L_v: Variant in bldg_lots:
 		var L: Dictionary = L_v
 		var k := str(L.get("key", ""))
-		if k in ["xa_harbour_quay", "xa_quay"]:
+		if k == "xa_quay":
+			L["y"] = LAKE_LVL     # its origin is its waterline (xanadu/xa_shore.gd)
+		elif k == "xa_harbour_quay":
 			L["y"] = maxf(float(L["y"]), LAKE_LVL + 2.1)
 		elif k == "xa_ghat":
 			L["y"] = LAKE_LVL + 0.35

@@ -481,8 +481,7 @@ def build_bay_isle(G: DrawnGroundSampler, cat: KitCatalog) -> dict:
     masonry: list[dict] = []
 
     # Royal Quay on the exact West shoreline (-519.8 m) facing Erehwon's Pleasure Dome Bay
-    lots.append(make_lot(cat, "bi.quay", "xanadu", "xa_quay", -145.0, 2.0, -PI * 0.5, y=-518.4, y_mode="abs", walk_through=True))
-    masonry.append({"x": -145.0, "z": 2.0, "ry": -PI * 0.5, "w": 24.0, "d": 13.0, "y0": -522.0, "y1": -518.35, "mat": "flagstone"})
+    lots.append(make_lot(cat, "bi.quay", "xanadu", "xa_quay", -145.0, 2.0, -PI * 0.5, y=-520.0, y_mode="abs", walk_through=True))
     lots.append(make_lot(cat, "bi.ghat", "xanadu", "xa_ghat", 94.0, 52.0, 0.52, y=-519.65, y_mode="abs"))
 
     # Threshold Light Chorten on the East Point overlooking Erehwon Harbour channel
@@ -601,7 +600,7 @@ def build_west_isle(G: DrawnGroundSampler, cat: KitCatalog) -> dict:
     boats: list[dict] = []
 
     # North-East Cove Quay (at exact -519.6 m shoreline facing stack) & South-West Cove Ghat (-519.8 m shoreline)
-    lots.append(make_lot(cat, "wi.quay_ne", "xanadu", "xa_quay", 96.0, -166.0, 2.55, y=-518.4, y_mode="abs", walk_through=True))
+    lots.append(make_lot(cat, "wi.quay_ne", "xanadu", "xa_quay", 96.0, -166.0, 2.55, y=-520.0, y_mode="abs", walk_through=True))
     lots.append(make_lot(cat, "wi.ghat_sw", "xanadu", "xa_ghat", -82.0, 144.0, -0.55, y=-519.65, y_mode="abs"))
 
     # Boatsheds, Net Lofts, Fish Racks & Mat Sheds on the two sheltered coves (seated at exact shoreline!)
@@ -696,9 +695,9 @@ def build_east_isle(G: DrawnGroundSampler, cat: KitCatalog) -> dict:
         make_lot(cat, "ei.customs", "xanadu", "xa_customs_house", -15.5, 11.0, 0.0, y=Y_REEF, y_mode="abs"),
         make_lot(cat, "ei.keeper", "xanadu", "xa_poor_c", 16.5, 11.0, -PI * 0.5, y=Y_REEF, y_mode="abs"),
         make_lot(cat, "ei.shrine", "xanadu", "xa_wayside_shrine", 17.5, -12.0, 0.0, y=Y_REEF, y_mode="abs"),
-        make_lot(cat, "ei.quay", "xanadu", "xa_quay", 0.0, 34.0, 0.0, y=-518.1, y_mode="abs", walk_through=True),
+        make_lot(cat, "ei.quay", "xanadu", "xa_quay", 0.0, 34.0, 0.0, y=-520.0, y_mode="abs", walk_through=True,
+                 land_y=Y_REEF, land_d=6.4),
     ]
-    masonry.append({"x": 0.0, "z": 32.0, "w": 24.0, "d": 14.0, "y0": -523.0, "y1": -518.05, "mat": "flagstone"})
     boats = [
         {"id": "ei.patrol_launch", "kit": "xanadu", "key": "xa_launch", "v": 0, "x": -10.0, "z": 41.0, "ry": 1.57, "y": 0.08},
         {"id": "ei.barge", "kit": "xanadu", "key": "xa_lake_barge", "v": 0, "x": 11.0, "z": 42.0, "ry": -1.45, "y": 0.08},

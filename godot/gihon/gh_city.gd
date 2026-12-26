@@ -5,6 +5,7 @@ extends RefCounted
 
 const WatercraftScript := preload("res://krator/watercraft_spline.gd")
 const XaPbrMaterials := preload("res://xanadu/xa_pbr_materials.gd")
+const XaShore := preload("res://xanadu/xa_shore.gd")
 const XaInteriorBuilder := preload("res://xanadu/xa_interior_builder.gd")
 
 const LAKE_Y := -1685.0
@@ -46,7 +47,7 @@ func build(host: Node3D) -> void:
 
 	# Lake Gate Waterfront Quays at -1,682.8 m
 	add_lot.call("xanadu", "xa_harbour_quay", 0.0, -264.0, PI, 24.0, 14.0, 6.0, false, LAKE_Y + 2.2)
-	add_lot.call("xanadu", "xa_quay", -68.0, -264.0, PI, 20.0, 12.0, 6.0, false, LAKE_Y + 2.2)
+	add_lot.call("xanadu", "xa_quay", -68.0, -264.0, PI, 34.0, 16.0, 8.0, false, LAKE_Y)   # its origin is its waterline (xanadu/xa_shore.gd)
 	add_lot.call("xanadu", "xa_ghat", 68.0, -264.0, PI, 18.0, 12.0, 6.0, false, LAKE_Y + 2.2)
 
 	# Outer Walled Square Perimeter around (0, 40) with half-side 235 m
@@ -112,6 +113,8 @@ func build(host: Node3D) -> void:
 	add_venue.call("bonded_warehouse", "xanadu", "xa_harbour_warehouse", -110.0, -219.0, PI, 33.0, 24.0, 15.0, false)
 	add_venue.call("magistrate_court", "qiblai", "qb_court_house", -40.0, 108.0, PI * 0.5, 26.0, 30.0, 17.0, true)
 
+	XaShore.seat_quays(lots, Callable(host, "height_at"))
+	metrics["quay_landings"] = XaShore.build_landings(town_root, lots, Callable(host, "height_at"))
 	host.call("place_multidir_kit_lots", kit_dirs, lots + [venue_lots[0]], "GihonCity")
 	host.call("place_multidir_kit_lots", {"qiblai": "res://data/kits"}, [venue_lots[1]], "GihonVenues")
 	placed_lots = lots + venue_lots

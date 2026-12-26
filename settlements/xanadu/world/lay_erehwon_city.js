@@ -676,7 +676,7 @@ placeFixed('xa_baradari', 24, -552, -Math.PI * 0.4, { kit: 'xanadu-garden', v: 2
 
 // D2 & D3. Lake Gate Quays, Customs Harbour, Dockyard & Mainland East Lighthouse Headland
 for (const qx of [-260, -175, -85, 0, 85, 170]) {
-  placeFixed(qx === 0 ? 'xa_harbour_quay' : 'xa_quay', qx, -29, Math.PI, { kit: 'xanadu', v: Math.abs(qx) % 3, y: 2.4, kind: 'civic' });
+  placeFixed(qx === 0 ? 'xa_harbour_quay' : 'xa_quay', qx, -29, Math.PI, { kit: 'xanadu', v: Math.abs(qx) % 3, y: qx === 0 ? 2.4 : 0, kind: 'civic' });
 }
 placeFixed('xa_customs_house', -78, 12, Math.PI, { kit: 'xanadu', v: 0, kind: 'civic' });
 placeFixed('xa_governor', 82, 12, Math.PI, { kit: 'xanadu', v: 0, kind: 'civic' });
@@ -697,8 +697,8 @@ placeFixed('xa_lighthouse', 1095, -98, Math.PI * 0.85, { kit: 'xanadu', v: 0, ki
 // Watercraft Fleet (`boats` array seated directly on Lake Erehwon water y = 0.0 over -520.0 m)
 boats.push(
   { id: 'er:boat:royal', kit: 'xanadu', key: 'xa_barge', v: 0, x: -20, z: -484, ry: Math.PI * 0.5, y: 0.15 },
-  { id: 'er:boat:barge1', kit: 'xanadu', key: 'xa_lake_barge', v: 0, x: -175, z: -42, ry: Math.PI * 0.48, y: 0.12 },
-  { id: 'er:boat:barge2', kit: 'xanadu', key: 'xa_lake_barge', v: 1, x: 85, z: -42, ry: -Math.PI * 0.52, y: 0.12 },
+  { id: 'er:boat:barge1', kit: 'xanadu', key: 'xa_lake_barge', v: 0, x: -175, z: -46, ry: Math.PI * 0.48, y: 0.12 },
+  { id: 'er:boat:barge2', kit: 'xanadu', key: 'xa_lake_barge', v: 1, x: 85, z: -46, ry: -Math.PI * 0.52, y: 0.12 },
   { id: 'er:boat:launch1', kit: 'xanadu', key: 'xa_launch', v: 0, x: -42, z: -38, ry: 0.15, y: 0.10 },
   { id: 'er:boat:launch2', kit: 'xanadu', key: 'xa_launch', v: 1, x: 42, z: -38, ry: -0.15, y: 0.10 },
   { id: 'er:boat:launch3', kit: 'xanadu', key: 'xa_launch', v: 0, x: 12, z: -240, ry: 0.04, y: 0.10 },

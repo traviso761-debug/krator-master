@@ -152,7 +152,9 @@ func split_and_resolve_lots(h_fn: Callable) -> Dictionary:
 		# Keep gates & waterfront landings cleanly seated on live walkable surface
 		if bool(L.get("gate", false)) and mode != "abs":
 			L["y"] = float(h_fn.call(lx, lz)) + 0.04
-		elif k in ["xa_quay", "xa_harbour_quay"] and mode != "abs":
+		elif k == "xa_quay":
+			L["y"] = LAKE_LVL     # its origin is its waterline (xanadu/xa_shore.gd)
+		elif k == "xa_harbour_quay" and mode != "abs":
 			L["y"] = maxf(float(L["y"]), LAKE_LVL + 1.85)
 		elif k in ["xa_ghat", "qb_ghats"] and mode != "abs":
 			L["y"] = LAKE_LVL + 0.30
