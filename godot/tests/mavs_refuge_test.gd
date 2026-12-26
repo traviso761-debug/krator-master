@@ -327,9 +327,7 @@ func _run() -> void:
 			"%.2f m over the gallery (%.1f m below the deck), fastest fall %.1f m/s, %d frames" % [down["over"], float(dk_st["rise"]), down["fall"], down["frames"]])
 
 	# No bed of the canopy reaches into a wall or a stair: a box of its size, from knee to hip, touches no collider. Half a metre further to its side many do.
-	# (Six hammocks in the huts on the small platforms' decks do: there two huts stand partly in each other. That may get less, not more)
 	var bed_in_wall: Array = []
-	var bed_in_hut: int = 0
 	var beds_aside: int = 0
 	var beds_seen: int = 0
 	var bed_q := PhysicsShapeQueryParameters3D.new()
@@ -344,26 +342,28 @@ func _run() -> void:
 		bed_q.transform = Transform3D(lie, (slot["pos"] as Vector3) + Vector3(0.0, 0.6, 0.0))
 		var bed_p: Dictionary = layout.plats[int(slot["plat_id"])]
 		if not space_st.intersect_shape(bed_q, 1).is_empty():
-			if not bool(bed_p["main"]) and absf((slot["pos"] as Vector3).y - float(bed_p["y"])) < 0.5:
-				bed_in_hut += 1
-			else:
-				bed_in_wall.append("%s %s at %s" % [slot["mode"], bed_p["name"], str((slot["pos"] as Vector3).snappedf(0.1))])
+			bed_in_wall.append("%s %s at %s" % [slot["mode"], bed_p["name"], str((slot["pos"] as Vector3).snappedf(0.1))])
 		bed_q.transform.origin += lie.x * 0.5
 		if not space_st.intersect_shape(bed_q, 1).is_empty():
 			beds_aside += 1
 	ok("No bed or hammock of the canopy reaches into a wall or a stair; half a metre to the side they are caught",
-		beds_seen > 4000 and bed_in_wall.is_empty() and bed_in_hut <= 6 and beds_aside > 300,
-		"beds=%d in a wall=%d in huts that stand in each other=%d neg=%d %s" % [beds_seen, bed_in_wall.size(), bed_in_hut, beds_aside, str(bed_in_wall.slice(0, 6))])
+		beds_seen > 4000 and bed_in_wall.is_empty() and beds_aside > 300,
+		"beds=%d in a wall=%d neg=%d %s" % [beds_seen, bed_in_wall.size(), beds_aside, str(bed_in_wall.slice(0, 6))])
 
 	# On the small platforms nothing stands over a stair, and the graph's ways go round the openings: but for the one to a point that is itself over an opening
 	# (it keeps one, to be reached at all) none comes more than 0.3 m in over its edge, as those do that go along it from the foot of a flight to the next.
 	# The points at the stairs' feet have a floor, there and in the large decks, or half a metre further in at the most (two do: their landing cannot
 	# reach out to them, or the next flight would have no headroom beneath it)
 	var on_stair: Array = []
+	var in_each_other: Array = []
 	for sp_h: Dictionary in layout.plats:
 		for hut: Dictionary in sp_h["subs"]:
 			if MavsRefugeLayout.overlap(MavsRefugeLayout.hut_floor(sp_h, hut), MavsRefugeLayout.small_opening(sp_h, 0)):
 				on_stair.append(str(sp_h["name"]))
+			for other: Dictionary in sp_h["subs"]:
+				if not is_same(other, hut) and MavsRefugeLayout.overlap(MavsRefugeLayout.hut_eaves(sp_h, hut), MavsRefugeLayout.hut_eaves(sp_h, other)):
+					in_each_other.append(str(sp_h["name"]))
+	ok("Small platforms: no two huts stand in each other, nor their roofs", in_each_other.is_empty(), str(in_each_other.slice(0, 6)))
 	var no_floor: Array = []
 	var over_point: Array = []
 	var bare_feet: Array = []

@@ -936,24 +936,42 @@ static func deck_seat(p: Dictionary, i: int) -> Vector2:
 	return plat_xz(p, maxf(3.8, float(p["R"]) - 2.6) * 0.62, float(i) / 4.0 * TAU + 0.55)
 
 
-## A hut that chance has put over the stair, or right beside its opening, goes round the platform to the nearest place clear of it, of the bridges, the
-## benches and the other huts. (No number is drawn for it: all that is laid out later hangs on the row of them)
-func _clear_huts_of_stair(p: Dictionary) -> void:
-	for sub: Dictionary in p["subs"]:
-		if not overlap(hut_floor(p, sub, 0.4), small_opening(p, 0)):
+## Where a small platform has its guard shelter, if it is a flyer camp's waypost (which is settled after its huts)
+static func shelter_spot(p: Dictionary) -> Vector2:
+	return plat_xz(p, maxf(3.8, float(p["R"]) - 2.6) * 0.55, 0.8)
+
+
+## The floor under a hut's roof, to its eaves
+static func hut_eaves(p: Dictionary, sub: Dictionary) -> PackedVector2Array:
+	return hut_floor(p, sub, float(sub["size"]) * 0.05 + 0.61)
+
+
+## A hut that chance has put over the stair, right beside its opening, or into a hut before it, goes round the platform to the nearest place clear of the
+## stair, the bridges, the benches, the guard shelter and the other huts. (No number is drawn for it: all that is laid out later hangs on the row of them)
+func _clear_huts(p: Dictionary) -> void:
+	var huts: Array = p["subs"]
+	for hi: int in range(huts.size()):
+		var sub: Dictionary = huts[hi]
+		var in_another: bool = huts.slice(0, hi).any(func(before: Dictionary) -> bool: return overlap(hut_eaves(p, sub), hut_eaves(p, before)))
+		if not in_another and not overlap(hut_floor(p, sub, 0.4), small_opening(p, 0)):
 			continue
 		var was: float = float(sub["ang"])
+		var found: bool = false
 		for i: int in range(2, 630):
 			sub["ang"] = was + 0.01 * floorf(i * 0.5) * (1.0 if i % 2 == 0 else -1.0)
-			var clear: bool = not overlap(hut_floor(p, sub, 0.4), small_opening(p, 0))
+			found = not overlap(hut_floor(p, sub, 0.4), small_opening(p, 0))
 			for h: Dictionary in p["heads"]:
-				clear = clear and ang_dist(float(h["ang"]), float(sub["ang"])) >= 0.75
-			for other: Dictionary in p["subs"]:
-				clear = clear and (is_same(other, sub) or not overlap(hut_floor(p, sub, 0.8), hut_floor(p, other, 0.8)))          # (their eaves neither)
+				found = found and ang_dist(float(h["ang"]), float(sub["ang"])) >= 0.75
+			for other: Dictionary in huts:
+				found = found and (is_same(other, sub) or not overlap(hut_eaves(p, sub), hut_eaves(p, other)))
 			for j: int in range(4):
-				clear = clear and not Geometry2D.is_point_in_polygon(deck_seat(p, j), hut_floor(p, sub, 0.9))
-			if clear:
+				found = found and not Geometry2D.is_point_in_polygon(deck_seat(p, j), hut_floor(p, sub, 0.9))
+			found = found and not Geometry2D.is_point_in_polygon(shelter_spot(p), hut_floor(p, sub, 1.6))
+			if found:
 				break
+		if not found:
+			sub["ang"] = was
+			push_warning("Mav's Refuge: no clear place for a hut on %s" % p["name"])
 
 
 func _arc_free(p: Dictionary, r: float, min_w: float) -> Array:
@@ -1336,7 +1354,7 @@ func _build_platforms_and_bridges() -> void:
 					"kind": "hut",
 				})
 				placed_h += 1
-			_clear_huts_of_stair(sp_p)
+			_clear_huts(sp_p)
 
 
 # ---------------------------------------------------------------------------

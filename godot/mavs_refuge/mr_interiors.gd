@@ -818,9 +818,8 @@ func furnish_roost_bays_and_courtyards(layout: MavsRefugeLayout) -> void:
 			continue
 		var sy: float = float(ps["y"]) + 0.03
 		var suse: String = str(ps.get("use", ""))
-		var sr_max: float = maxf(3.8, float(ps["R"]) - 2.6)
 		if suse == "waypost":
-			var wxz: Vector2 = MavsRefugeLayout.plat_xz(ps, sr_max * 0.55, 0.8)
+			var wxz: Vector2 = MavsRefugeLayout.shelter_spot(ps)
 			place_prop("br_h_guard_shelter#0", Vector3(wxz.x, sy, wxz.y), -0.8, 1.0, false)
 			place_prop("br_common_weapon_rack#0", Vector3(float(ps["x"]), sy, float(ps["z"])) + Vector3(2.2, 0.0, -1.8), 0.4, 1.0, false)
 		for si_p: int in range(4):
