@@ -979,14 +979,15 @@ func _build_pads_and_roads() -> void:
 	var stair_g: Array = []
 	for g_v: Variant in ((R.get("stair", {}) as Dictionary).get("ground", []) as Array):
 		stair_g.append(Vector2(float((g_v as Array)[0]), float((g_v as Array)[2])))
-	stair_g.append(Vector2(0.0, 820.0))
-	ground_trails.append({"id": "way_stair_path", "pts": _thin2(stair_g, 24.0)})
+	# (the moot stands where this path and the forest road would meet: they go round its tents and its fire, and meet past its hitching rail)
+	var rail := Vector2(22.0, 820.0)
+	ground_trails.append({"id": "way_stair_path", "pts": _thin2(stair_g, 24.0) + [Vector2(-24.0, 768.0), Vector2(11.0, 796.0), Vector2(21.0, 807.0), rail, Vector2(20.0, 824.4)]})
 	for rd_v: Variant in (R.get("roads", []) as Array):
 		var rp: Array = []
 		for q_v: Variant in ((rd_v as Dictionary).get("pts", []) as Array):
 			rp.append(Vector2(float((q_v as Array)[0]), float((q_v as Array)[2])))
 		ground_trails.append({"id": str((rd_v as Dictionary)["id"]), "pts": _thin2(rp, 24.0)})
-	ground_trails.append({"id": "road_forest", "pts": [Vector2(0.0, 820.0), Vector2(0.0, 1000.0), Vector2(0.0, 1260.0), Vector2(0.0, 1565.0), Vector2(0.0, 1730.0), Vector2(0.0, 2400.0)]})
+	ground_trails.append({"id": "road_forest", "pts": [rail, Vector2(0.0, 868.0), Vector2(0.0, 1000.0), Vector2(0.0, 1260.0), Vector2(0.0, 1565.0), Vector2(0.0, 1730.0), Vector2(0.0, 2400.0)]})
 	for tk_v: Variant in ((P.get("farms_full", {}) as Dictionary).get("tracks", []) as Array):
 		var tp: Array = []
 		for q2_v: Variant in ((tk_v as Dictionary).get("pts", []) as Array):

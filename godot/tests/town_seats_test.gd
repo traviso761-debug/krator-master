@@ -6,8 +6,9 @@ extends SceneTree
 ## on a way of his own: of 2414, 4068 and 3622 at ten in the morning 1471, 1100 and 2941 stood in somebody else. And when the refuge bell
 ## rings (Mav's Refuge has none) everybody has a place of his own there: of 2600 in Girder 539 stood in a wall, of 3916 in Pinnacle Rock 1183
 ## in somebody else and 475 in the Garden's rock. None of these places and no seat is where a caravan or a porter comes along: 338, 526 and 128
-## were. And the caravans of Girder and Mav's Refuge go round the houses, the tents, the trees and whatever else is built: 370 m of 2655 and
-## 992 m of 5983 of their roads led through them. The towns run in their own scenes; two at a time in lanes:
+## were. And the caravans go round the houses, the tents, the trees and whatever else is built: 370 m of 2655 of their roads in Girder and 992 m
+## of 5983 in Mav's Refuge led through them, and in Pinnacle Rock one went through a tent of the moot and into its fire. The towns run in their
+## own scenes; two at a time in lanes:
 ##   godot --headless --path godot --script res://tests/town_seats_test.gd [-- --town=girder]
 
 const KSeats := preload("res://krator/kseats.gd")
@@ -23,6 +24,12 @@ const STEP_M := 0.12          # what is lower than this a beast steps over
 const DRAWN := 1 << 19        # the physics layer of what _drawn_near makes solid, and all the others
 const SOLID := 0xFFFFFFFF ^ DRAWN
 const NOT_BUILT := ["TerrainRoot", "WaterRoot", "HypertreesRoot", "FloraRoot", "SimRoot", "RuralCountryRoads"]     # the land and what grows on it, whoever goes about, the paving
+# where a beast in Pinnacle Rock is in something all the same (x, z and how far round): on the steps to the Great Stair, as it is always upright; in the
+# foot of the rock beside the lift; on the edges of the fields along the track from the west gate; and in the posts of that gate and the north-west one,
+# which none gets to, since they turn round 14 m from where a track begins. It may go through the forest gate, which is only kept clear of people, and
+# south of 1600 m the ground has no collider
+const NOT_YET := {"pinnacle_rock": [Vector3(-27, 692, 62), Vector3(-17, -612, 20), Vector3(-679, 392, 43), Vector3(-823, 475, 7), Vector3(-639, 69, 7),
+	Vector3(0, 1259, 5), Vector3(0, 2000, 400)]}
 const KEPT_CLEAR := {"girder": Vector3(60.0, 35.2, 60.0), "pinnacle_rock": Vector3(0.0, 250.0, -186.0)}      # a tower's stairs, the Garden's rock
 
 var fails := 0
@@ -100,8 +107,8 @@ func _town(town: String) -> void:
 	# the caravans and the porters come along day and night, and stop for nobody
 	var beasts := _beasts()
 	ok("every caravan has its beasts", beasts.all(func(b: Array) -> bool: return b[1].size.x > 1.5), "looked at %d" % beasts.size())
-	if town != "pinnacle_rock":            # (there one still goes through the moot's pavilion, and a beast, always upright, cuts into the steep path to the Great Stair)
-		await _roads_clear(beasts)
+	await _roads_clear(beasts.filter(func(b: Array) -> bool: return not NOT_YET.get(town, []).any(
+		func(spot: Vector3) -> bool: return Vector2(b[0].origin.x - spot.x, b[0].origin.z - spot.y).length() < spot.z)))
 	var paving := _paving_off()
 	if paving[1] > 0.0:
 		ok("the country roads are paved where the ground is drawn, and the caravans walk on that", paving[0] < paving[1] / 30.0, "%d of %d m2 off it" % paving)
