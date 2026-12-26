@@ -33,7 +33,7 @@ const COMMON := {
 }
 
 const KINDS := {
-	"sultan": {"b": "s", "wear": "sultan", "hat": "great", "beard": 1.0, "face": ["bone"], "size": 1.0, "dye": {"robe": ["brocade c9bb9a"], "coat": ["brocade 5b1f1e"], "trim": ["brocade 8a6428"], "sash": ["silk a07a34"],
+	"sultan": {"b": "s", "wear": "sultan", "hat": "great", "beard": 1.0, "face": ["bone"], "size": 1.09, "dye": {"robe": ["brocade c9bb9a"], "coat": ["brocade 5b1f1e"], "trim": ["brocade 8a6428"], "sash": ["silk a07a34"],
 		"fur": ["sable 2a1d16"], "hat": ["muslin d8cdb6"], "band": ["brocade a07a34"], "shirt": ["silk ddd2bc"], "boots": ["leather 5a1f1a"]}},
 	"vizier": {"b": "m", "wear": "coat", "hat": "tall", "beard": 1.0, "long": true, "face": ["bronze"], "old": 1.0, "dye": {"robe": ["damask 3c4347"], "coat": ["wool 1f1d20"], "trim": ["ribbed 2c2c30"], "sash": ["wool 4a4a4c"],
 		"fur": ["sable 2a2320"], "hat": ["felt 24211f"], "veil": ["muslin a2957c"], "band": ["ribbed 8a6a34"]}},

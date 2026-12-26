@@ -938,7 +938,7 @@ static func _lattice(z: Node3D) -> void:
 		win.append({"x": x, "y": 0.95, "w": 4.6, "h": 4.4, "head": "persian", "n": 10, "orders": [[0.05, -0.05, "gilt"], [0.20, 0.04, "basp"]], "rev": NIGHT, "deep": 0.9, "open": true, "sill": NIGHT})
 	var r := Rooms.dress(z, "dome.lattice", {
 		"floor": {"key": "blkw", "border": [[0.30, "basp"], [0.03, "brass"]]},
-		"bands": [[0.0, 0.9, "basp"], [0.9, 0.93, "gilt"], [0.93, 4.9, "da.#2c2824"], [4.9, 4.93, "gilt"], [4.93, 99.0, NIGHT]],
+		"bands": [[0.0, 0.9, "basp"], [0.9, 0.93, "gilt"], [0.93, 4.9, "da.#4d443a"], [4.9, 4.93, "gilt"], [4.93, 99.0, NIGHT]],
 		"at": {"dome.hall": {"orders": [[0.05, -0.05, "gilt"], [0.28, 0.05, "basp"], [0.04, 0.06, "gilt"]], "rev": NIGHT, "deep": 0.95}, "harem.golden": {"orders": [[0.05, -0.05, "gilt"], [0.28, 0.05, "basp"], [0.04, 0.06, "gilt"]], "rev": "ta.go", "deep": 0.6}},
 		"cut": ["harem.golden"], "wall": [],
 		"corn": {"honey": ["basp", "gilt.2"], "edge": "gilt", "tiers": 2, "wide": 0.40, "hi": 0.28, "out": 0.20},
@@ -952,8 +952,11 @@ static func _lattice(z: Node3D) -> void:
 		Sets.tray(z, r, 1.0, 6.0 * s, ["sweets", "fruit", "nuts"], {"r": 0.42, "h": 0.40})
 		Sets.round_seats(z, r, 0.0, 6.0 * s, 1.35, 4, ["da.#8f8778", "vt.#2a2622", "da.#4a443c"], 0.6)
 	Rooms.furnish(z, r, [["xanadu_court_great_divan", -2.4, -8.6, 90.0], ["xanadu_court_low_table", -1.0, -9.0, 0.0], ["xanadu_court_instrument_rack", -2.9, 8.6, 90.0], ["xanadu_court_censer", 2.6, 1.9, 0.0], ["xanadu_court_censer", 2.6, -1.9, 0.0], ["jimjam_court_telescope", 1.6, 9.9, 60.0]], {"lacquer": "blkw", "cloth": "da.#4a443c", "wood": "blkw", "tile": "basp"})
-	Sets.hung(z, r, "glass", 0.0, -6.0, 5.6, 2.1, 1.4, 8.0, {"glow": "g.oil", "role": {}, "shadow": true, "col": Color(1.0, 0.78, 0.50)})
-	Sets.hung(z, r, "glass", 0.0, 6.0, 5.6, 2.1, 1.4, 8.0, {"glow": "g.oil", "role": {}, "shadow": true, "col": Color(1.0, 0.78, 0.50)})
+	# (behind a lattice one sees out and is not seen: less light than in the hall, but enough to sort pistachios by)
+	Sets.hung(z, r, "glass", 0.0, -6.0, 5.6, 2.1, 3.2, 10.0, {"glow": "g.oil", "role": {}, "shadow": true, "col": Color(1.0, 0.78, 0.50)})
+	Sets.hung(z, r, "glass", 0.0, 6.0, 5.6, 2.1, 3.2, 10.0, {"glow": "g.oil", "role": {}, "shadow": true, "col": Color(1.0, 0.78, 0.50)})
+	for s: float in [-9.6, -2.9, 2.9, 9.6]:
+		Sets.arm(z, r, 3, s, 2.05, 0.85, 6.0, {"role": {}, "col": Color(1.0, 0.76, 0.46)})
 	z.probe(Rooms.p3(r, 0, 3.0, 0), Vector3(7.4, 6.2, 24.2), {"box": true, "interior": true, "off": Vector3(-1.0, -0.8, 0)})
 	z.thing({"id": "dome.behind", "p": Rooms.p3(r, 2.4, 1.6, -6.0), "kind": "look"})
 

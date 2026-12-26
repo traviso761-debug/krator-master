@@ -7,7 +7,7 @@ extends "res://xanadu/xa_scene_base.gd"
 ##   ... -- --zones=decree,talar        build only these       --no-gi  no baked bounce     --rebake  bake again     --try=<zone>=<script>
 ##   ... -- --shot-batch=<abs>.json     [{"zone", "eye", "at", "fov", "wait", "out", "hour", "day"}]: eye and at in the plan's own metres
 ##   and a drawing instead of a view: {"cut": "plan"|"long"|"cross", "c": [x, y, z], "size", "deep", "bright"} (citadel/tools/draw_plan.py lays them out)
-##   ... -- --fx-off=fog,ssr,glow       an effect left out, for the A/B shot
+##   ... -- --fx-off=fog,ssr,glow       an effect left out, for the A/B shot       --no-people  the house empty
 
 const BOUNCE := Color(0.46, 0.41, 0.345)      # what lights a shadow by day besides the sky (linear)
 const Plan := preload("res://citadel/cd_plan.gd")
@@ -22,6 +22,8 @@ const Touch := preload("res://citadel/cd_things.gd")
 const Things := preload("res://sanctum/sn_things.gd")
 const Goods := preload("res://sanctum/sn_goods.gd")
 const Wares := preload("res://citadel/cd_wares.gd")
+const SimLayer := preload("res://citadel/cd_sim_layer.gd")
+const People := preload("res://citadel/cd_people.gd")
 
 const B := "res://citadel/cd_z_"
 ## the builders, in the order one is likely to come to them. What is not a zone of the plan ("land", "shell_...") is drawn always
@@ -41,14 +43,14 @@ var picker := KInteract.Picker.new()
 var ctx_now := {}
 var safe := Vector3.ZERO
 var flags := {}
-var sim: Node3D = null
+var sim: Node = null             # the residents: where everyone is and what they do there (citadel/cd_sim_layer.gd), and who draws them (citadel/cd_people.gd)
 var folk: Node3D = null
 var audio: Node3D = null
 var sim_day := Plan.DAY          # the residents' clock, the sky's and the lamps'
 var sim_hour := Plan.HOUR
 var clock_on := true
 var daylight := {"day": 1.0, "dark": 0.0, "to": Vector3.UP, "sun": Vector3.ONE, "exp": 1.0}
-var _opt := {"zones": "", "gi": true, "rebake": false, "try": {}}
+var _opt := {"zones": "", "gi": true, "rebake": false, "try": {}, "people": true}
 var _env := {}
 var _title: Label = null
 var _subt: Label = null
@@ -67,6 +69,8 @@ func _ready() -> void:
 			_opt["gi"] = false
 		elif a == "--rebake":
 			_opt["rebake"] = true
+		elif a == "--no-people":
+			_opt["people"] = false
 		elif a.begins_with("--try="):
 			_opt["try"][a.get_slice("=", 1)] = a.get_slice("=", 2)
 	process_priority = 10
@@ -108,6 +112,7 @@ func _ready() -> void:
 	add_child(touch)
 	touch.call("setup", self)
 	picker.add("citadel", func(c: Dictionary) -> Array: return touch.call("offers", c))
+	_build_sim()
 	var first := _start()
 	if _cli_walk.x == INF:
 		_cli_walk = Vector2((first[0] as Vector3).x, (first[0] as Vector3).z)
@@ -643,6 +648,7 @@ func _process(dt: float) -> void:
 				for c: Callable in ((zones[id] as Node3D).get("ticks") as Array):
 					c.call(dt)
 	_tick_day(dt)
+	_tick_sim(dt)
 	_tick_seat(dt)
 	_tick_prompt(dt)
 	_tick_title(dt)
@@ -678,6 +684,50 @@ func sound(what: String, at: Vector3, k: float) -> void:
 
 func someone_near(t: Transform3D, hw: float, dz: float) -> bool:
 	return sim != null and bool(sim.call("someone_near", t, hw, dz))
+
+
+## the residents: their week as data (cd_sim_plan.gd), walked by the sim on the plan's own ways, and bodies for those one can see
+func _build_sim() -> void:
+	if not bool(_opt["people"]) or not KFxSwitch.on("cd_people"):
+		return
+	var t := Time.get_ticks_msec()
+	sim = SimLayer.new()
+	sim.name = "Sim"
+	if not bool(sim.call("setup_simulation", sim_day, sim_hour)):
+		push_warning("citadel: nobody lives here: the book of ways could not be read")
+		sim.free()
+		sim = null
+		return
+	add_child(sim)
+	if not zones.is_empty():
+		folk = People.new()
+		if bool(folk.call("begin", sim, self)):
+			add_child(folk)
+			walker.collision_mask |= People.SOLID
+		else:
+			folk.free()
+			folk = null
+	print("CITADEL %d residents in %d ms" % [(sim.get("citizens") as Array).size(), Time.get_ticks_msec() - t])
+
+
+func _tick_sim(dt: float) -> void:
+	if sim == null:
+		return
+	sim.call("set_viewer", eye_feet() if walk_mode else Vector3.INF)
+	sim.tick_frame(dt, sim_day, sim_hour, cam.global_position)
+	if folk != null:
+		folk.call("live", dt, cam.global_position)
+
+
+## (a picture's hour) everyone where the book has them, three quarters of an hour before, and those three quarters lived through: some are on the way, some late
+func _sim_to(day: float, hour: float) -> void:
+	if sim == null:
+		return
+	var h := day * 24.0 + hour - 0.75
+	sim.call("jump_to", floorf(h / 24.0), fposmod(h, 24.0))
+	sim.call("step_minutes", 45.0)
+	if folk != null:
+		folk.call("still")
 
 
 ## what is said. What the key's own act says stays until one has done with it; what happens by itself passes
@@ -912,6 +962,7 @@ func _on_batch_hook(j: Dictionary) -> void:
 	active = ""
 	_enter(_fixed_zone if _fixed_zone != "" else _zone_at(cam.global_position), true)
 	_tick_day(0.0, true)
+	_sim_to(sim_day, sim_hour)
 	for id: String in zones:
 		var how: Array = [(zones[id] as Node3D).get("gi_spec")] + ((zones[id] as Node3D).get("gi_more") as Array)
 		for i in how.size():

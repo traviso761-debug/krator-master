@@ -23,6 +23,7 @@ extends SceneTree
 const KGamePaceRef := preload("res://krator/game_pace.gd")
 const ADAPTERS := {
 	"sanctum": "res://tests/sim/adapters/sanctum.gd",
+	"citadel": "res://tests/sim/adapters/citadel.gd",
 	"esper": "res://tests/sim/adapters/esper.gd",
 	"longsong": "res://tests/sim/adapters/longsong.gd",
 	"skywatch": "res://tests/sim/adapters/skywatch.gd",

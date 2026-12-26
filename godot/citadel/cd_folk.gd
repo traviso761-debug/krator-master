@@ -221,7 +221,7 @@ func dress(i: int, look: Dictionary) -> void:
 	add_child(n)
 	var b: String = look["b"]
 	var m := material(b)
-	var d := {"node": n, "look": look, "move": "", "at": 0.0, "row": 0.0, "was": 0.0, "mix": 0.0, "lod": -1, "seen": true, "prop": ""}
+	var d := {"node": n, "look": look, "move": "", "at": 0.0, "row": 0.0, "was": 0.0, "mix": 0.0, "lod": -1, "seen": true, "prop": "", "led": false}
 	for q: String in ["body", "head", "hold"]:
 		var g := MeshInstance3D.new()
 		g.name = q
@@ -231,6 +231,20 @@ func dress(i: int, look: Dictionary) -> void:
 		d[q] = g
 	n.scale = Vector3.ONE * float(look.get("size", 1.0))
 	who[i] = d
+	_dye(i, look)
+
+
+## the same person in other clothes
+func change(i: int, look: Dictionary) -> void:
+	var d: Dictionary = who[i]
+	d["look"] = look
+	d["lod"] = -1
+	for k in 64:
+		row.set_pixel(k, i, Color(0, 0, 0, 0))
+	_dye(i, look)
+
+
+func _dye(i: int, look: Dictionary) -> void:
 	var S: Array = J["slots"]
 	var names := {}
 	for k in (J["cloths"] as Array).size():
@@ -251,7 +265,7 @@ func wear(i: int, lod: int) -> void:
 	d["lod"] = lod
 	var b: String = L["b"]
 	var c: Array = [] if L.get("abed", false) or d.get("abed", false) else (J["costumes"][L["wear"]] as Array)
-	(d["body"] as MeshInstance3D).mesh = cut(b, ["quilt"] if c.is_empty() else c, lod)
+	(d["body"] as MeshInstance3D).mesh = null if d.get("under", false) else cut(b, ["quilt"] if c.is_empty() else c, lod)
 	var hat: String = "" if c.is_empty() else str(L.get("hat", ""))
 	var h: Array = ["head_%s_%d" % [L["face"], 0 if hat == "" else 1]]
 	if hat != "":
@@ -273,7 +287,8 @@ func move_of(i: int, nm: String) -> Dictionary:
 	return M.get(nm, M["stand"])
 
 
-## where one is and what one does. o: at (seconds into the movement; without it, it runs by itself), went (metres walked: the feet keep to the ground), prop
+## where one is and what one does. o: at (seconds into the movement; without it, it runs by itself), went (metres walked: the feet keep to the ground), prop,
+## under (asleep under a quilt that the room has already)
 func put(i: int, p: Vector3, yaw: float, nm: String, o := {}) -> void:
 	var d: Dictionary = who[i]
 	var n: Node3D = d["node"]
@@ -287,8 +302,10 @@ func put(i: int, p: Vector3, yaw: float, nm: String, o := {}) -> void:
 		d["move"] = nm
 		d["at"] = float(o.get("at", _h(i) * float(move_of(i, nm)["secs"]) if move_of(i, nm)["loop"] else 0.0))
 		var abed := nm == "sleep"
-		if abed != d.get("abed", false):
+		var under: bool = abed and o.get("under", false)      # (under a quilt that is there already: of the sleeper there is only the head)
+		if abed != d.get("abed", false) or under != d.get("under", false):
 			d["abed"] = abed
+			d["under"] = under
 			d["lod"] = -1
 	elif o.has("at"):
 		d["at"] = o["at"]
@@ -314,7 +331,7 @@ func draw(dt: float, eye: Vector3) -> void:
 		_late = false
 		rows.update(row)
 	for i in who.size():
-		if who[i] == null:
+		if who[i] == null or who[i]["move"] == "":
 			continue
 		var d: Dictionary = who[i]
 		var n: Node3D = d["node"]

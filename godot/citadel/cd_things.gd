@@ -7,18 +7,25 @@ extends "res://sanctum/sn_touch.gd"
 ##   take         one at a time, as long as there are any; the next day there are as many again
 ##   use          the builder's act, if it has one, and what comes of it, told
 ##   open         a case without a lid of its own
+##   talk         whoever one stands before and looks at (cd_talk.gd has what they say); they stop, and turn, and go on again
 ## and the long form, which fills itself in: of whatever place three things have been looked at, the sum is entered.
 
 const CdWords := preload("res://citadel/cd_words.gd")
 const CdShapes := preload("res://citadel/cd_shapes.gd")
 const CdWares := preload("res://citadel/cd_wares.gd")
 const CdText := preload("res://citadel/cd_wares_text.gd")
+const CdTalk := preload("res://citadel/cd_talk.gd")
+const Plan := preload("res://citadel/cd_plan.gd")
 const KItemThumbs := preload("res://krator/items/item_thumbs.gd")
 const SIT := 0.78                      # the eye over the seat
 const LIE := 0.30                      # ... and over the pillow
 const ENTERED_AT := 3                  # so many things looked at make a place that can be valued
 const ON_A_PAGE := 5
+const PEOPLE_M := 11.0                 # as far off as people are outlined
+const LOAD := {"dish": "hot dishes", "greens": "greens", "roots": "snow roots", "tea": "tea", "wood": "firewood", "grain": "grain"}      # as whoever carries it calls it
+const OF_RANK := ["sultan", "vizier", "valide", "consort.first", "consort.second", "prince"]      # one does not ask them for their names
 
+var talk := CdTalk.new()
 var spoke := false                     # the act that is running has said something itself (the host's toast sets it)
 var _said := {}                        # what is told once: zone/id
 var _gone_today := {}                  # what has been taken: zone/id -> [the day, how many]
@@ -167,6 +174,8 @@ static func _of(z: Node3D, id: String) -> Dictionary:
 
 func setup(p_host: Node) -> void:
 	super(p_host)
+	for b: String in ["m", "f", "s"]:      # (men, women and the Sultan move by a picture of their own)
+		hl.call("family", "folk_" + b, load("res://citadel/shaders/cd_hl_fill.gdshader"), load("res://citadel/shaders/cd_hl_line.gdshader"))
 	for id: String in (host.get("zones") as Dictionary):
 		var z: Node3D = (host.get("zones") as Dictionary)[id]
 		for u: Dictionary in (z.get("uses") as Array):
@@ -383,11 +392,130 @@ func step(dt: float, ctx: Dictionary, walking: bool, hud: CanvasLayer) -> void:
 
 ## what one has come to do with what one has brought goes before what there is to do there every day
 func offers(c: Dictionary) -> Array:
-	var out := super(c)
+	var out := super(c).filter(func(q: Dictionary) -> bool: return str(q["kind"]) != "talk")      # (there a person is spoken to only where there is nothing else)
 	for q: Dictionary in out:
 		if (q.get("u", {}) as Dictionary).get("first", false):
 			q["score"] = float(q["score"]) - 1.5
+	var folk: Node = host.get("folk")
+	if folk != null:
+		var eye: Vector3 = c.get("eye", (host.get("cam") as Node3D).global_position)
+		var who: Dictionary = folk.call("facing", eye, c["ray_dir"])
+		if not who.is_empty():
+			var at: Vector3 = folk.call("head", int(who["i"]))
+			if _sees(eye, at, 0.8):
+				var off: float = folk.get("off")
+				out.append(KInteract.cand("talk", 0.35 + 0.25 * at.distance_to(eye) + 0.7 * off - 1.3 * clampf(1.0 - off / 0.10, 0.0, 1.0), "Speak", _first(called(who)), func(_c: Variant = null) -> bool:
+					speak(who)
+					return true, {"hl": "folk/" + str(who["id"])}))
 	return out
+
+
+# ------------------------------------------------------------------ people
+## "of the palace guard" stands in a list; before somebody's face it is one of them
+static func called(c: Dictionary) -> String:
+	var s := str(c["says"])
+	if s.begins_with("of ") or s.begins_with("who "):
+		s = "one " + s
+	elif s.begins_with("about "):
+		s = "somebody here " + s
+	return s
+
+
+## how things stand with them, as cd_talk.gd asks for it
+func facts(c: Dictionary) -> Dictionary:
+	var sim: Node = host.get("sim")
+	var t: float = sim.get("clock_min")
+	var way: bool = str((sim.call("figure", c) as Dictionary)["kind"]) == "way"
+	var name := str(((c["week"] as Array)[int(c["wk"])] as Array)[5])
+	var job: Dictionary = c.get("job", {})
+	return {"place": "" if way else str(c["place"]), "act": str(c["act"]), "way": way, "carry": str(LOAD.get(job.get("g", ""), "")) if way and str(c["act"]) == "DELIVER" else "",
+		"day": posmod(int(floorf(t / 1440.0)), 7), "hour": fposmod(t / 60.0, 24.0), "affairs": [name] if name != "" else [], "flags": host.get("flags")}
+
+
+## the room they are going to, as it is spoken of; "" where there is nothing to be said of it
+var _rooms := {}
+func bound(c: Dictionary) -> String:
+	if str(c["place"]) in ["bed", ""] or not c.has("goal"):
+		return ""
+	if str(c["place"]) == "town":
+		return "the town"
+	if _rooms.is_empty():
+		for r: Dictionary in Plan.rooms():
+			_rooms[str(r["id"])] = str(r["name"])
+	var sim: Node = host.get("sim")
+	var nm := str(_rooms.get(str((sim.get("rooms") as Array)[(sim.get("node_room") as PackedInt32Array)[int(c["goal"])]]), ""))
+	return nm if nm.begins_with("the ") or nm in ["Counting Street", "Smoke Lane"] else ""
+
+
+## [E] before somebody: they stand still for a moment, and turn, and say something
+func speak(c: Dictionary) -> void:
+	(host.get("sim") as Node).call("hold", c, 2.5)
+	(((host.get("folk") as Node).get("turned")) as Dictionary)[int(c["i"])] = [host.call("eye_feet"), Time.get_ticks_msec() + 7000]
+	var who := called(c)
+	if not str(c["line"]) in OF_RANK and str(c.get("person_name", "")) != "":
+		who = "%s, %s" % [c["person_name"], who]
+	rd.call("observe", _first(who), str(talk.call("say", c, facts(c), bound(c))))
+
+
+## (a picture for which somebody is to speak: act "talk.<who>", as "talk.vizier.0")
+func batch(j: Dictionary, zone: String) -> void:
+	super(j, zone)
+	if str(j.get("act", "")).begins_with("talk."):
+		for c: Dictionary in (host.get("sim") as Node).get("citizens"):
+			if str(c["id"]) == "cd." + str(j["act"]).trim_prefix("talk."):
+				speak(c)
+
+
+var _made := {}
+## whoever is near enough to be spoken to in a few steps
+func _people(c: Dictionary) -> Array:
+	var out: Array = []
+	var folk: Node = host.get("folk")
+	if folk == null:
+		return out
+	var all: Array = (host.get("sim") as Node).get("citizens")
+	for i in (folk.get("who") as Array).size():
+		var d: Dictionary = folk.get("who")[i]
+		if not bool(d["seen"]) or str(d["move"]) in ["", "sleep"]:
+			continue
+		var at: Vector3 = folk.call("head", i)
+		if at.distance_to(c["viewer"]) < PEOPLE_M:
+			out.append({"id": "folk/" + str(all[i]["id"]), "kind": "talk", "at": at - Vector3(0, 0.3, 0), "name": _first(called(all[i])), "far": PEOPLE_M + 2.0, "make": _double.bind(i), "pose": _follow.bind(i)})
+	return out
+
+
+## the same figure once more, for its outline
+func _double(h: Node3D, ref: int, i: int) -> Node3D:
+	var folk: Node = host.get("folk")
+	var b := str(((folk.get("who")[i] as Dictionary)["look"] as Dictionary)["b"])
+	var own: ShaderMaterial = folk.call("material", b)
+	var n := Node3D.new()
+	for q: String in ["body", "head", "hold"]:
+		var g := MeshInstance3D.new()
+		g.name = q
+		n.add_child(g)
+		h.call("dress", g, ref, "folk_" + b)
+		var m: Material = g.material_override
+		if not _made.has(m):
+			_made[m] = true
+			for p: ShaderMaterial in [m, g.material_overlay, g.material_overlay.next_pass]:
+				p.set_shader_parameter("moves", own.get_shader_parameter("moves"))
+				p.set_shader_parameter("bind", own.get_shader_parameter("bind"))
+	_follow(n, i)
+	return n
+
+
+func _follow(n: Node3D, i: int) -> void:
+	var d: Dictionary = (host.get("folk") as Node).get("who")[i]
+	n.transform = (d["node"] as Node3D).transform
+	for q: String in ["body", "head", "hold"]:
+		var g: MeshInstance3D = n.get_node(q)
+		var o: MeshInstance3D = d[q]
+		if g.mesh != o.mesh:
+			g.mesh = o.mesh
+		g.visible = o.mesh != null
+		if o.mesh != null:
+			g.set_instance_shader_parameter("now", o.get_instance_shader_parameter("now"))
 
 
 func use() -> bool:

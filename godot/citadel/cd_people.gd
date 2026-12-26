@@ -1,0 +1,242 @@
+extends "res://citadel/cd_folk.gd"
+## THE HOUSEHOLD, SET DOWN (2026-12-26). The book says where a person is and what they do there (cd_sim_layer.gd `figure`); here that becomes a body in a place: feet on
+## the floor that is drawn, hips on the seat that is drawn, a turn of the head's width instead of a snap, and nobody where the visitor cannot see. The nearest are solid.
+## Used by the host (citadel.gd): begin(sim, host), live(dt, eye) every frame, still() before a picture, facing(eye, look) for whom one would speak to.
+
+const Looks := preload("res://citadel/cd_folk_looks.gd")
+const BODIES := 10                       # so many of the nearest stop whoever walks into them
+const SOLID := 1 << 7                    # their layer: the visitor's feet know it and no ray of ours does
+const FEET := 16.0                       # so near the eye a foot is set by a ray and not by the plan
+const FOLK := 1 << 19                    # the people's layer (cd_zone.gd): every lamp finds it
+const CHAIR := ["sit", "sit2", "sittalk", "sitdrink", "read", "write", "count", "clap", "weave"]
+const ON_FOOT := ["walk", "stroll", "pace", "tray", "sack", "basket", "litter", "kora"]
+const GIVES_S := 0.9
+
+var sim: Node = null
+var host: Node3D = null
+var _s: Array = []                        # as drawn: {p, off, yaw, key, y}
+var _solid: Array = []
+var _lean := {}
+var _n := 0
+var _snap := true
+var drawn := 0
+var _bath := {}                           # i -> what those who go to the bath wear there
+var turned := {}                          # i -> [toward whom, till when]: whoever is spoken to turns to one
+
+
+func begin(p_sim: Node, p_host: Node3D) -> bool:
+	sim = p_sim
+	host = p_host
+	if not setup():
+		return false
+	name = "People"
+	for c: Dictionary in sim.get("citizens"):
+		var i := int(c["i"])
+		dress(i, c["look"])
+		layers(i, FOLK)
+		who[i]["seen"] = false
+		_s.append({"p": Vector3.ZERO, "off": Vector3.ZERO, "yaw": 0.0, "key": "", "y": INF, "at": Vector3.INF, "sig": 0})
+	for j in BODIES:
+		var b := StaticBody3D.new()
+		b.collision_layer = SOLID
+		b.collision_mask = 0
+		var q := CollisionShape3D.new()
+		var cy := CylinderShape3D.new()
+		cy.radius = 0.25
+		cy.height = 1.6
+		q.shape = cy
+		q.position.y = 0.85
+		b.add_child(q)
+		b.position = Vector3(0, -900.0 - 3.0 * j, 0)
+		add_child(b)
+		_solid.append(b)
+	return true
+
+
+## before a picture: everybody is where they are, and in the middle of what they do
+func still() -> void:
+	_snap = true
+
+
+func live(dt: float, eye: Vector3) -> void:
+	_n += 1
+	drawn = 0
+	var zones: Dictionary = host.get("zones")
+	var near: Array = []
+	var space := get_world_3d().direct_space_state
+	for c: Dictionary in sim.get("citizens"):
+		var i := int(c["i"])
+		var d: Dictionary = who[i]
+		if not d["seen"] and not _snap and (_n + i) % 6 != 0:
+			continue
+		var q: Vector3 = c["mv_at"] if c.get("mv_at") is Vector3 else c["spot"]
+		var far := q.distance_to(eye)
+		var on: bool = not bool(c.get("hid", false)) and far < NEAR[2]
+		if on:
+			var z: Variant = zones.get(str(c["zone"]))
+			on = z != null and (z as Node3D).visible
+		if not on:
+			d["seen"] = false
+			_s[i]["key"] = ""
+			continue
+		drawn += 1
+		if d["seen"] and far > 55.0 and (_n + i) % 3 != 0 and not _snap:
+			continue
+		_place(c, i, d, far, dt, space)
+		if far < 7.0:
+			near.append([far, i])
+	_solids(near, eye, dt)
+	_snap = false
+	draw(dt, eye)
+
+
+func _place(c: Dictionary, i: int, d: Dictionary, far: float, dt: float, space: PhysicsDirectSpaceState3D) -> void:
+	var f: Dictionary = sim.call("figure", c)
+	var s: Dictionary = _s[i]
+	var how: String = f["how"]
+	var kind: String = f["kind"]
+	if str(c["zone"]) == "bath" or _bath.get(i, {}).get("on", false):
+		_undress(c, i)
+	var size: float = (d["look"] as Dictionary).get("size", 1.0)
+	var at: Vector3 = f["at"]
+	var yaw: float = f["yaw"]
+	var h: float = f["h"]
+	if turned.has(i) and Time.get_ticks_msec() < int(turned[i][1]) and kind == "at":
+		var to: Vector3 = (turned[i][0] as Vector3) - at
+		yaw = atan2(to.x, to.z)
+	if kind == "seat" and h < 0.34 and how in CHAIR:      # (too low for a chair: one folds one's legs)
+		how = "cross"
+	var B: String = (d["look"] as Dictionary)["b"]
+	if not (J["moves"][B] as Dictionary).has(how):
+		how = "stand" if not how in CHAIR else "sit"
+	var m: Dictionary = J["moves"][B][how]
+	var front := Vector3(sin(yaw), 0.0, cos(yaw))
+	var fresh: bool = _snap or not d["seen"] or s["key"] == ""
+	match kind:
+		"seat":
+			var y := at.y + 0.11 - float(m["hip"]) * size
+			if how in CHAIR:      # (feet neither in the floor nor far over it)
+				y = clampf(y, at.y - h - 0.03, INF) if h < 0.5 else y - minf(0.06, h - 0.45)
+			at = Vector3(at.x, y, at.z) - front * float(m["z"][0]) * size
+		"lie":
+			if how == "sleep":      # (under a quilt that lies there already there is only the head to be seen: on its pillow)
+				at += Vector3(0.0, 0.085, 0.0) - front * 0.13 if (c["bed"] as Dictionary).get("o", {}).get("quilt", false) else -front * 0.02
+			else:
+				at = Vector3(at.x, at.y + 0.11 - float(m["hip"]) * size, at.z) - front * float(m["z"][0]) * size
+		"wheel":
+			pass
+		_:
+			# on one's feet: the floor under them as it is built (a stair's tread, a kerb), looked for once where one stands and at every step where one walks
+			if far < FEET or _snap:
+				if kind == "way" or (s["at"] as Vector3).distance_squared_to(at) > 0.0004:
+					s["y"] = _floor(space, at)
+			else:
+				s["y"] = INF
+			s["at"] = at
+			if float(s["y"]) != INF:
+				at.y = float(s["y"])
+	var key := kind + how
+	if fresh:
+		s["off"] = Vector3.ZERO
+		s["yaw"] = yaw
+	elif key != s["key"] and kind != "way" or (s["key"] as String).begins_with("seat") != (kind == "seat"):
+		var gap: Vector3 = (s["p"] as Vector3) - at
+		s["off"] = gap if gap.length() < 1.6 else Vector3.ZERO
+	s["key"] = key
+	s["off"] = (s["off"] as Vector3) * exp(-dt * 4.5)
+	s["yaw"] = lerp_angle(float(s["yaw"]), yaw, 1.0 - exp(-dt * (7.0 if kind == "way" else 4.0)))
+	var p: Vector3 = at + (s["off"] as Vector3)
+	if not fresh and kind == "way":      # (a step is climbed, not jumped)
+		p.y = lerpf((s["p"] as Vector3).y, at.y, 1.0 - exp(-dt * 11.0))
+	s["p"] = p
+	d["seen"] = true
+	var o := {"prop": Looks.held(d["look"], how)}
+	if how in ON_FOOT and float(f["went"]) >= 0.0:
+		o["went"] = float(f["went"]) + 0.37 * i
+	if fresh:
+		o["now"] = true
+	if kind == "lie":
+		o["under"] = bool(((c["bed"] as Dictionary).get("o", {}) as Dictionary).get("quilt", false))
+	put(i, p, float(s["yaw"]), how, o)
+
+
+## one goes into the hot rooms in a sheet: it is put on, and taken off again, in the undressing hall
+func _undress(c: Dictionary, i: int) -> void:
+	if str((who[i]["look"] as Dictionary)["b"]) == "s":
+		return
+	var room := str((sim.get("rooms") as Array)[(sim.get("node_room") as PackedInt32Array)[int(c["node"])]])
+	var q: Dictionary = _bath.get_or_add(i, {"on": false, "own": who[i]["look"]})
+	var want: bool = room.begins_with("bath.") and str(c["act"]) == "REST" and not room in ["bath.dress", "bath.fire"] if not q["on"] else not room in ["bath.dress", "bath.fire"] and room.begins_with("bath.")
+	if want == q["on"]:
+		return
+	q["on"] = want
+	if want and not q.has("sheet"):
+		var l: Dictionary = Looks.look("bather", i, str(q["own"]["b"]))
+		for k: String in ["face", "beard", "size", "old"]:
+			if (q["own"] as Dictionary).has(k):
+				l[k] = q["own"][k]
+		q["sheet"] = l
+	change(i, q["sheet"] if want else q["own"])
+
+
+func _floor(space: PhysicsDirectSpaceState3D, at: Vector3) -> float:
+	var q := PhysicsRayQueryParameters3D.create(at + Vector3(0, 0.75, 0), at - Vector3(0, 0.75, 0), 1)
+	var hit := space.intersect_ray(q)
+	return (hit["position"] as Vector3).y if not hit.is_empty() and (hit["normal"] as Vector3).y > 0.5 else INF
+
+
+## the nearest are solid. One who has walked into the visitor, or on whom one has leaned for a while, is let through until they are apart
+func _solids(near: Array, eye: Vector3, dt: float) -> void:
+	near.sort_custom(func(a: Array, b: Array) -> bool: return a[0] < b[0])
+	var feet: Vector3 = host.call("eye_feet")
+	for j in BODIES:
+		var b: StaticBody3D = _solid[j]
+		if j >= near.size() or bool(host.call("seated")):
+			b.position = Vector3(0, -900.0 - 3.0 * j, 0)
+			continue
+		var i: int = near[j][1]
+		var p: Vector3 = _s[i]["p"]
+		var gap := Vector2(p.x - feet.x, p.z - feet.z).length()
+		if gap < 0.62 and absf(p.y - feet.y) < 1.4:
+			_lean[i] = float(_lean.get(i, 0.0)) + dt
+		elif gap > 0.8:
+			_lean.erase(i)
+		b.position = p if gap > 0.45 and float(_lean.get(i, 0.0)) < GIVES_S else Vector3(0, -900.0 - 3.0 * j, 0)
+
+
+## whom one is looking at, near enough to be spoken to; {} if nobody. `off` is by how much one looks past them, radians
+var off := 0.0
+func facing(eye: Vector3, fwd: Vector3, reach := 2.7) -> Dictionary:
+	var best := -1
+	var bs := INF
+	for i in who.size():
+		var d: Dictionary = who[i]
+		if not d["seen"] or str(d["move"]) == "sleep":
+			continue
+		var top := head(i)
+		if top.distance_to(eye) > reach:
+			continue
+		var foot := Vector3(top.x, maxf(top.y - 1.0, (_s[i]["p"] as Vector3).y + 0.2), top.z)
+		var a := INF
+		for t: float in [0.0, 0.25, 0.5, 0.75, 1.0]:
+			var to := top.lerp(foot, t) - eye
+			a = minf(a, maxf(0.0, fwd.angle_to(to) - atan(0.20 / maxf(to.length(), 0.3))))
+		if a < 0.5 and a + 0.10 * top.distance_to(eye) < bs:
+			bs = a + 0.10 * top.distance_to(eye)
+			best = i
+			off = a
+	return (sim.get("citizens") as Array)[best] if best >= 0 else {}
+
+
+## about where the head of person i is
+func head(i: int) -> Vector3:
+	var s: Dictionary = _s[i]
+	var key := str(s["key"])
+	var y := 1.55
+	if key.ends_with("sleep"):
+		y = 0.2
+	elif key.ends_with("cross") or key.ends_with("chant"):
+		y = 0.85
+	elif key.begins_with("seat"):
+		y = 1.2
+	return (s["p"] as Vector3) + Vector3(0, y * float((who[i]["look"] as Dictionary).get("size", 1.0)), 0)

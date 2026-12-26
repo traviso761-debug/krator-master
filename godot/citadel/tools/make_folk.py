@@ -257,6 +257,17 @@ def grid(P, closed, flip=False):
     g = np.cross(V[T[:, 1]] - V[T[:, 0]], V[T[:, 2]] - V[T[:, 0]])
     bad = (g * F[T].mean(1)).sum(1) < 0
     T[bad] = T[bad][:, ::-1]
+    # where a row shrinks to a point, or stands twice, the slopes say nothing: such a place looks where the triangles round it look
+    lost = np.linalg.norm(F, axis=1) < .5
+    if lost.any():
+        g[bad] *= -1
+        _, w = np.unique(np.round(V, 5), axis=0, return_inverse=True)
+        w = w.ravel()
+        S = np.zeros((w.max() + 1, 3))
+        for t in range(3):
+            np.add.at(S, w[T[:, t]], g)
+        F[lost] = unit(S)[w][lost]
+        F[np.linalg.norm(F, axis=1) < .5] = [0, 1, 0]
     return N, T
 
 
