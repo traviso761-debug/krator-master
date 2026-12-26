@@ -1,0 +1,345 @@
+extends SceneTree
+# Coats, robes and skirts on cloth joints hang from people in a crowd as they do from somebody solved up close (krator/character/kchar_hang.gd for
+# KCharFigure.step_crowd_lod, KCharFar for the far mesh). They rode on the joint that they hang from, for most the lowest of the spine, which the
+# men's clips lean back: every man's coat stood out behind him by a third to a half of a metre, near by in the towns that solve nobody's cloth and
+# anywhere past 7.5 m in the others, and a robe left the legs of a man on his knees or on his back bare. Measured on the joints as posed: where the
+# hem is under the hips, how far a coat is from where the full step has it at rest, whether a long robe has the shins in it, and how far the hem goes
+# in a frame as somebody comes nearer, goes away, sits down or gets up. Of the far mesh, how far behind its wearer its cloth reaches.
+#   python tools/harness.py lock --lane auto --stall 60 --desc "coats" -- godot --headless --path godot --script res://tests/character/coat_hang_test.gd
+# (`-- male` or `-- female` after it: one body only, so that the two can go side by side)
+const DIR := "res://data/characters"
+const DT := 1.0 / 60.0
+const COATS := {"male": ["xan_m_town_tunic", "xan_m_guild_coat", "order_m_elder_robe", "xan_m_rich_jama", "order_m_novice_skirt"],
+	"female": ["xan_f_town_tunic", "xan_f_guild_coat", "order_f_elder_robe", "xan_f_rich_jama", "order_f_novice_skirt"]}
+const NEAR := 11.0                         # metres from the camera: near enough for the near pose, not for the full step
+const OFF := 25.0                          # and past it
+const UNDER := 8.0                         # cm: how far the middle of a hem may be from where it is under the hips as it was fitted
+const SAME := 2.0                          # cm: how far the points of a coat may be, on average, from where the full step has them at rest
+const JUMP := 25.0                         # cm: how far any point of a hem may go in a frame that changes how it is worked out, or as he sits down
+const LIES := 33.0                         # cm: and how high over the ankles of somebody asleep on his back
+const FAR := 15.0                          # cm: how much farther behind him than it was fitted the cloth of the far mesh may reach
+const GOES := {"walk": 1.4, "walk_carry": 1.2}
+var bad := 0
+var worn := 0
+var crowd: KratorSimCrowd
+var e: Dictionary
+var fig: KCharFigure
+var at := Vector3.ZERO
+
+
+func ok(what: String, good: bool) -> void:
+	if not good:
+		bad += 1
+	print(("ok   " if good else "FAIL "), what)
+
+
+func _initialize() -> void:
+	_run.call_deferred()
+
+
+func _run() -> void:
+	await process_frame
+	var only := OS.get_cmdline_user_args()
+	for body: String in COATS:
+		if not only.is_empty() and not body in only:
+			continue
+		if not KratorSimCrowd.has_character_pieces():
+			break
+		_spawn(body)
+		for coat: String in COATS[body]:
+			if not _wears(coat):
+				print("     %s is not in this checkout" % coat)
+				continue
+			worn += 1
+			_hangs(coat)
+			_covers(coat)
+			_sits_down(coat)
+			_comes_and_goes(coat)
+			_far_mesh(coat)
+		_out_of_the_way()
+		crowd.free()
+	ok("there was a coat to look at", worn > 0)
+	print("coat_hang_test: %s" % ("PASS" if bad == 0 else "FAIL %d" % bad))
+	quit(0 if bad == 0 else 1)
+
+
+func _spawn(body: String) -> void:
+	crowd = KratorSimCrowd.new()
+	crowd.external_sim_driven = true
+	var specs: Array[Dictionary] = [{"id": "w", "people": "dasri", "tier": "peasant", "body": "mpfb_" + body, "seed": 4100,
+		"schedules": {"day": [KratorSimCrowd._wp(Vector3.ZERO, 5.0)]}, "exact_start": true}]
+	crowd.spawn_specs = specs
+	root.add_child(crowd)
+	crowd.flush_spawns()
+	e = crowd.npcs[0]
+	e["exact_y"] = true
+	fig = e["fig"]
+	at = Vector3.ZERO
+
+
+# he puts it on, if its piece is in this checkout
+func _wears(coat: String) -> bool:
+	for it: Dictionary in fig.kit["items"]:
+		if it["id"] == coat:
+			var own := "%s/mpfb_%s/%s" % [DIR, "male" if coat.contains("_m_") else "female", it["glb"]]
+			var f := FileAccess.open(own if FileAccess.file_exists(own) else "%s/%s" % [DIR, it["glb"]], FileAccess.READ)
+			if f == null or f.get_length() < 2000:            # (a pointer of git-lfs)
+				return false
+			var armour: Dictionary = fig.record["armour"]
+			armour["torso"] = coat if it["slot"] == "torso" else null
+			armour["legs"] = coat if it["slot"] == "legs" else null
+			fig.apply(fig.record)
+			return true
+	return false
+
+
+# one frame in `clip`, `away` metres from the camera
+func _step(clip: String, away: float) -> void:
+	var speed: float = GOES.get(clip, 0.0)
+	at.z += speed * DT
+	e["world_pos"] = at
+	e["yaw"] = 0.0
+	e["moving"] = speed > 0.0
+	e["idle_clip"] = "idle" if speed > 0.0 else clip
+	e["move_clip"] = clip if speed > 0.0 else "walk"
+	crowd.step_external_pool(DT, at + Vector3(0.0, 0.0, away), {0: "w"})
+
+
+# the chains that hang below the hips
+func _chains() -> Array[Dictionary]:
+	var all: Array[Dictionary] = []
+	for key: String in fig._cloth:
+		if fig._cloth[key]["on"]:
+			for ch: Dictionary in fig._cloth[key]["chains"]:
+				if not ch["whole"]:
+					all.append(ch)
+	return all
+
+
+# a chain's points as they are now, in the skeleton's space
+func _points(ch: Dictionary) -> PackedVector3Array:
+	var P: Array = ch["p"]
+	var all := PackedVector3Array()
+	for b: int in ch["bones"]:
+		all.append(fig._gp(b).origin)
+	all.append(fig._gp(int(ch["bones"][-1])) * ((P[-1] as Vector3) - (P[-2] as Vector3)))
+	return all
+
+
+# the way that he faces
+func _heading() -> Basis:
+	var by: Transform3D = fig._gp(fig._hips) * (fig._binds[fig._hips] as Transform3D)
+	return Basis(Vector3.UP, atan2(by.basis.z.x, by.basis.z.z))
+
+
+# where the hem's points are against the hip joint as he faces
+func _hem() -> PackedVector3Array:
+	var turn := _heading().inverse()
+	var hip := fig._gp(fig._hips).origin
+	var all := PackedVector3Array()
+	for ch in _chains():
+		all.append(turn * (_points(ch)[-1] - hip))
+	return all
+
+
+# the middle of the hem is under the hips where it was fitted, in what he does, near by and farther off; and near by, as he stands, all of it is
+# where the full step would have it at rest in the same pose
+func _hangs(coat: String) -> void:
+	var fitted := Vector3.ZERO
+	var hip: Vector3 = (fig._binds[fig._hips] as Transform3D).affine_inverse().origin
+	var chains := _chains()
+	for ch in chains:
+		fitted += ((ch["p"][-1] as Vector3) - hip) / chains.size()
+	for away: float in [NEAR, OFF]:
+		var most := 0.0
+		var most_in := ""
+		var off := 0.0
+		for clip: String in ["idle", "ual_talk", "walk", "stand_ual_carry", "craft_bench"]:
+			for i in 60:
+				_step(clip, away)
+			for k in 4:
+				for i in 11:
+					_step(clip, away)
+				var mid := Vector3.ZERO
+				for p in _hem():
+					mid += p / chains.size()
+				var by := Vector2(mid.x - fitted.x, mid.z - fitted.z)
+				if by.length() * 100.0 > most:
+					most = by.length() * 100.0
+					most_in = "%s%s in %s" % ["%.0f cm " % absf(by.y * 100.0), "behind" if by.y < 0.0 else "ahead", clip]
+			if not GOES.has(clip):
+				off = maxf(off, _off_rest())
+		ok("%s at %.0f m hangs under the hips (%s)" % [coat, away, most_in], most < UNDER)
+		if away == NEAR:
+			ok("%s hangs as it does from somebody solved up close who stands like that (%.1f cm off on average)" % [coat, off], off < SAME)
+
+
+# how far all the points of what hangs are from where the full step has them at rest in this very pose, on average, cm
+func _off_rest() -> float:
+	var sum := 0.0
+	var n := 0
+	for ch in _chains():
+		var now := _points(ch)
+		fig._rigid(ch)
+		var rest: Array = ch.get("tw_rig", ch["tw"])
+		for k in now.size():
+			sum += now[k].distance_to(rest[k]) * 100.0
+			n += 1
+	return sum / maxi(n, 1)
+
+
+# a robe that comes down over the knees has the shins in it: he stands, walks, kneels and sits farther off, where nothing but the hang keeps
+# them in, he sits near by, and he sleeps, where it lies on him besides
+func _covers(coat: String) -> void:
+	var knee: float = fig.skeleton.get_bone_global_rest(fig.skeleton.find_bone("LeftLeg")).origin.y
+	var low := INF
+	for ch in _chains():
+		low = minf(low, (ch["p"][-1] as Vector3).y)
+	if low > knee * 0.6:
+		return
+	var seen := 0
+	var bare := {}
+	var lies := -INF
+	for how: Array in [["idle", OFF], ["walk", OFF], ["kneel_pray", OFF], ["ual_sit", OFF], ["ual_sit", NEAR], ["sleep", NEAR], ["sleep", OFF]]:
+		for i in 60:
+			_step(how[0], how[1])
+		for k in 6:
+			for i in 9:
+				_step(how[0], how[1])
+			# (who lies as if he stood)
+			var turn := _heading().inverse() if how[0] != "sleep" else (fig._gp(fig._hips) * (fig._binds[fig._hips] as Transform3D)).basis.orthonormalized().inverse()
+			var ankle := -INF
+			for side: String in ["Left", "Right"]:
+				var a := fig._gp(fig.skeleton.find_bone(side + "Leg")).origin
+				var b := fig._gp(fig.skeleton.find_bone(side + "Foot")).origin
+				ankle = maxf(ankle, b.y)
+				seen += 1
+				if not _inside(a.lerp(b, 0.4), turn):
+					bare["%s at %.0f m" % how] = int(bare.get("%s at %.0f m" % how, 0)) + 1
+			if how[0] == "sleep":
+				for ch in _chains():
+					lies = maxf(lies, (_points(ch)[-1].y - ankle) * 100.0)
+	ok("%s has the shins in it as its wearer stands, walks, kneels, sits and sleeps (%d of %d times it had not%s)" % [coat, _total(bare), seen, ": " + str(bare) if not bare.is_empty() else ""],
+		_total(bare) <= seen / 20)
+	ok("%s lies on who sleeps in it (its hem %.0f cm over the ankles at the most)" % [coat, lies], lies < LIES)
+
+
+func _total(of: Dictionary) -> int:
+	var n := 0
+	for k: String in of:
+		n += int(of[k])
+	return n
+
+
+# whether a point is inside the ring of the chains at its height (a chain that ends above it: at its end), all of it turned by `turn`
+func _inside(at_point: Vector3, turn: Basis) -> bool:
+	var p := turn * at_point
+	var ring: Array = []
+	for ch in _chains():
+		var q := _points(ch)
+		for k in q.size():
+			q[k] = turn * q[k]
+		var c := q[-1]
+		for k in range(1, q.size()):
+			if (q[k - 1].y >= p.y) != (q[k].y >= p.y):
+				c = q[k - 1].lerp(q[k], (p.y - q[k - 1].y) / (q[k].y - q[k - 1].y))
+		ring.append(Vector2(c.x, c.z))
+	var mid := Vector2.ZERO
+	for c: Vector2 in ring:
+		mid += c / ring.size()
+	ring.sort_custom(func(a: Vector2, b: Vector2) -> bool: return (a - mid).angle() < (b - mid).angle())
+	return Geometry2D.is_point_in_polygon(Vector2(p.x, p.z), PackedVector2Array(ring))
+
+
+# the farthest that a point of the hem goes in a frame, cm, while `frame` is called `n` times with how many it has been
+func _farthest(n: int, frame: Callable) -> float:
+	var was := PackedVector3Array()
+	var most := 0.0
+	for i in n:
+		frame.call(i)
+		var now := _hem()
+		for k in was.size():
+			most = maxf(most, now[k].distance_to(was[k]) * 100.0)
+		was = now
+	return most
+
+
+func _sits_down(coat: String) -> void:
+	for i in 60:
+		_step("idle", NEAR)
+	var most := _farthest(150, func(i: int) -> void: _step("ual_sit" if i > 5 and i < 80 else "idle", NEAR))
+	ok("%s goes with its wearer sitting down and getting up (%.0f cm in a frame at the most)" % [coat, most], most < JUMP)
+
+
+# somebody stands there, and the camera comes nearer and goes away again: over the limits of the near pose (18 m) and of the full step (7.5 m)
+func _comes_and_goes(coat: String) -> void:
+	crowd.cloth_hero_dist = 7.5
+	for limit: float in [18.0, 7.5]:
+		for i in 60:
+			_step("idle", limit + 3.0)
+		var comes := _farthest(80, func(i: int) -> void: _step("idle", limit + 2.0 - 0.05 * i))
+		var goes := _farthest(80, func(i: int) -> void: _step("idle", limit - 2.0 + 0.05 * i))
+		ok("%s does not jump as the camera comes nearer than %.1f m (%.0f cm in a frame at the most) and goes away again (%.0f)" % [coat, limit, comes, goes],
+			comes < JUMP and goes < JUMP)
+	crowd.cloth_hero_dist = 0.0
+
+
+# the far mesh, as he stands: its cloth reaches no farther behind him than it was fitted
+func _far_mesh(coat: String) -> void:
+	for i in 60:
+		_step("idle", OFF)
+	var mi: MeshInstance3D = load("res://krator/character/kchar_far.gd").build(fig)
+	if mi == null:
+		ok("%s has a far mesh" % coat, false)
+		return
+	var hip: Vector3 = (fig._binds[fig._hips] as Transform3D).affine_inverse().origin
+	var low := INF
+	for ch in _chains():
+		low = minf(low, (ch["p"][-1] as Vector3).y)
+	var turn := _heading().inverse()
+	var hip_now := fig._gp(fig._hips).origin
+	var by: Array[Transform3D] = []
+	for k in mi.skin.get_bind_count():
+		by.append(fig._gp(mi.skin.get_bind_bone(k)) * mi.skin.get_bind_pose(k))
+	var fitted := 0.0
+	var now := 0.0
+	var arrays := mi.mesh.surface_get_arrays(0)
+	var points: PackedVector3Array = arrays[Mesh.ARRAY_VERTEX]
+	var bones: PackedInt32Array = arrays[Mesh.ARRAY_BONES]
+	var weights: PackedFloat32Array = arrays[Mesh.ARRAY_WEIGHTS]
+	for j in points.size():
+		var p := points[j]
+		if p.y < low - 0.02 or p.y > hip.y:
+			continue
+		fitted = maxf(fitted, hip.z - p.z)
+		var q := Vector3.ZERO
+		for h in 4:
+			q += by[bones[j * 4 + h]] * p * weights[j * 4 + h]
+		now = maxf(now, -(turn * (q - hip_now)).z)
+	mi.free()
+	ok("%s on the far mesh reaches %.0f cm behind its wearer (%.0f as fitted)" % [coat, now * 100.0, fitted * 100.0], (now - fitted) * 100.0 < FAR)
+
+
+# who has gone out of the near pose has his legs under his coat, not where they were then: the shader, which keeps the cloth off them near by, is
+# told of none. But if he sits it is, of where they are: under the belt no chain keeps the coat off his thighs, and they came through it
+func _out_of_the_way() -> void:
+	if fig._push_mats.is_empty():
+		return
+	for i in 30:
+		_step("walk", NEAR)
+	var told: Variant = (fig._push_mats[0] as ShaderMaterial).get_shader_parameter("kcA")
+	for i in 60:
+		_step("walk", OFF)
+	var after: Variant = (fig._push_mats[0] as ShaderMaterial).get_shader_parameter("kcA")
+	ok("the shader knows of the legs near by, and of none farther off", told != null and after == null)
+	for i in 150:
+		_step("ual_sit", OFF)
+	var knees: Variant = (fig._push_mats[0] as ShaderMaterial).get_shader_parameter("kcB")
+	var off := INF
+	if knees != null:
+		var knee: Vector4 = knees[0]
+		off = Vector3(knee.x, knee.y, knee.z).distance_to(fig._gp(fig.skeleton.find_bone("LeftLeg")).origin)
+	ok("but of those of somebody who sits there (%.1f cm off)" % (off * 100.0), off < 0.01)
+	for i in 150:
+		_step("idle", OFF)
+	ok("until he gets up", (fig._push_mats[0] as ShaderMaterial).get_shader_parameter("kcA") == null)

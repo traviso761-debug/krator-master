@@ -1,15 +1,16 @@
 extends SceneTree
-## The cloth chains' crowd tier (KCharFigure._chains_sway), headless:
+## The lean of a crowd's cloth chains (krator/character/kchar_hang.gd; where they hang: coat_hang_test.gd), headless:
 ##   <godot> --headless --path godot --script res://tests/character/chain_sway_test.gd
-## A figure in a robe hung on cloth chains (hykk_f_noble_chiton), stepped as a crowd figure (cloth_hero_dist 0.5 m: never
-## in full). Standing, the chains hang at their rest; run at 4.6 m/s the chains at the back swing out behind and those at
-## the front do not swing in; stopped, they come back; far off (no near pose), at their rest; with chain_sway off too.
+## A figure in a robe hung on cloth chains (the first of ROBES that is in this checkout), stepped as a crowd figure
+## (cloth_hero_dist 0.5 m: never in full). Standing, the chains hang at their rest; run at 4.6 m/s the chains at the back
+## swing out behind and those at the front do not swing in; stopped, they come back; far off (no near pose) they swing out
+## the same; with chain_sway off they are at their rest.
 var crowd: Node3D = null
 var cam: Camera3D = null
 var f := 0
 var fails := 0
 var passes := 0
-const ROBE := "hykk_f_noble_chiton"
+const ROBES := ["hykk_f_noble_chiton", "order_f_elder_robe"]
 
 
 func ok(name: String, good: bool, detail: String = "") -> void:
@@ -50,7 +51,7 @@ func _run_for(frames: int, speed: float, pos: Vector3, clip: String, cam_d := 3.
 
 
 ## per chain: how far its last joint stands out from the body's axis, along its own way out, past where it hangs at rest
-## (the rest worked out from the same pose: the chains set to rest, the bones read, the pose put back)
+## (the rest: where the full step has it in the same pose, KCharFigure._rigid)
 func _swing(fig: Node) -> Dictionary:
 	var sk: Skeleton3D = fig.get("skeleton")
 	var cl: Dictionary = fig.get("_cloth")
@@ -67,16 +68,10 @@ func _swing(fig: Node) -> Dictionary:
 			var bones: Array = ch["bones"]
 			if bones.size() < 2:
 				continue
-			var keep := []
-			for b in bones:
-				keep.append([sk.get_bone_pose_rotation(b), sk.get_bone_pose_position(b)])
 			var tip_now := sk.get_bone_global_pose(int(bones[bones.size() - 1])).origin
-			fig.call("_chain_rest", ch)
-			var tip_rest := sk.get_bone_global_pose(int(bones[bones.size() - 1])).origin
 			var top := sk.get_bone_global_pose(int(bones[0])).origin
-			for k in bones.size():
-				sk.set_bone_pose_rotation(bones[k], keep[k][0])
-				sk.set_bone_pose_position(bones[k], keep[k][1])
+			fig.call("_rigid", ch)
+			var tip_rest: Vector3 = ch.get("tw_rig", ch["tw"])[bones.size() - 1]
 			var o := top - hip
 			o.y = 0.0
 			if o.length() < 1e-3:
@@ -104,8 +99,12 @@ func _process(_dt: float) -> bool:
 	var en: Dictionary = (crowd.get("npcs") as Array)[0]
 	var fig: Node = en["fig"]
 	var rec: Dictionary = (fig.get("record") as Dictionary).duplicate(true)
-	(rec["armour"] as Dictionary)["torso"] = ROBE
 	(rec["armour"] as Dictionary)["back"] = null
+	for robe: String in ROBES:
+		var piece := FileAccess.open("res://data/characters/pieces/mpfb_female/%s.glb" % robe, FileAccess.READ)
+		if piece != null and piece.get_length() > 2000:       # (not a pointer of git-lfs)
+			(rec["armour"] as Dictionary)["torso"] = robe
+			break
 	fig.call("apply", rec)
 	var pos := _run_for(60, 0.0, Vector3.ZERO, "idle")
 	var cl: Dictionary = fig.get("_cloth")
@@ -131,9 +130,9 @@ func _process(_dt: float) -> bool:
 	var s2 := _swing(fig)
 	ok("stopped for 2.5 s, they have come back (%.3f m)" % s2["back"], s2["back"] < 0.015)
 	pos = _run_for(60, 4.6, pos, "run")
-	pos = _run_for(40, 4.6, pos, "run", 40.0)
+	pos = _run_for(60, 4.6, pos, "run", 30.0)
 	var s3 := _swing(fig)
-	ok("far off (no near pose), the chains are at their rest (%.3f m)" % s3["back"], s3["back"] < 0.005)
+	ok("far off (no near pose), those at the back swing out behind it as well (%.3f m)" % s3["back"], s3["back"] > 0.05)
 	fig.set("chain_sway", false)
 	pos = _run_for(60, 4.6, pos, "run")
 	var s4 := _swing(fig)

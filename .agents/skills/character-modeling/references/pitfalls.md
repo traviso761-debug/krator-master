@@ -716,8 +716,12 @@ section with the same number; section 13 is new. Entries already in this file ar
 - **The full chain step costs ~10 ms per robe per frame in GDScript** (`_cloth_step`, even with cloth off: rigid hang, collide,
   layer; `_layered` 4 ms, `_collide` 2 ms) → never call it for crowd figures. Crowd tiers: capes lean in the shader from the
   figure's own air (`KCharCape.sway`: one transform, two uniforms); chains turn at their top joint by the lean plus a closed-form
-  clear of raised legs, theta = atan2(ko, kd) + asin(r / rho) (`KCharFigure._chains_sway`, `_chain_leg_points`): 0.06 ms per robe
-  running, 0 standing (30 Hz cap, settled-air skip).
+  clear of raised legs, theta = atan2(ko, kd) + asin(r / rho) (`kchar_hang.gd`): 0.03 ms per robe an update near by (30 Hz),
+  0.07 farther off (15 Hz, and none while hips, legs and air stay as they are).
+- **What hangs on a crowd figure must not ride the joint it is parented to** → no posture pass runs there, and the men's clips lean
+  the lowest spine joint back by 10 to 30 degrees: coats stood out 30 to 50 cm behind their wearers in most towns. Turn chains by
+  the hips' heading only (`KCharFigure._cloth_faces`), place their tops by the garment's own weights, and hold every distance tier
+  to the full step's rest in centimetres (`coat_hang_test.gd`): each tier looked right by itself. (2026-12-26)
 - **Leg-clearing measured against the skeleton's global REST throws robes off standing figures** → REST has the legs apart, so a
   standing figure's knees read as inside the robe. Gate leg-clearing by how far the thigh or shin is raised from hanging.
 - **Simulate a garment without touching its skin or material** → CPU particles write two small RGBF textures (displacement,
