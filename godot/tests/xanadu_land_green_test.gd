@@ -9,6 +9,7 @@ const LandGreen := preload("res://krator/land_green.gd")
 const INC := "res://shaders/lib/land_green.gdshaderinc"
 const LUM := Vector3(0.2126, 0.7152, 0.0722)
 const MOST := 1.9                     # lib/land_green LEAF_MOST
+const PALE := Vector2(0.24, 0.50)     # and PALE_FROM, PALE_MOST
 const XANADU := Vector2(-223008.0, -54432.0)
 const TAKERS := {"res://shaders/realistic_tree.gdshader": 1, "res://shaders/tree_card.gdshader": 1, "res://shaders/foliage.gdshader": 1}
 
@@ -44,6 +45,8 @@ func _greened(c: Vector3, land: Vector4) -> Vector3:
 	var held := minf(l, own) + own * (MOST - 1.0) * over / (1.0 + over)
 	var leaf := smoothstep(-0.10, 0.10, (c.y - c.x) / g) * smoothstep(0.05, 0.30, (c.y - c.z) / g) * smoothstep(0.0, 0.2, land.w)
 	var to := lerpf(l, held, leaf)
+	var pale := minf(to, PALE.x) + (PALE.y - PALE.x) * (1.0 - exp(-maxf(to - PALE.x, 0.0) / (PALE.y - PALE.x)))
+	to = lerpf(to, pale, smoothstep(0.0, 0.2, land.w))
 	return (c * (to / maxf(l, 1.0e-4))).lerp(grass * (to / own), smoothstep(0.02, 0.30, (c.y - maxf(c.x, c.z)) / g) * land.w)
 
 
@@ -63,6 +66,9 @@ func _sat(c: Vector3) -> float:
 func _leaves(lie: RefCounted) -> void:
 	var text := FileAccess.get_file_as_string(INC)
 	ok("the sum the test works out is the shaders' own", text.contains("const float LEAF_MOST = %s;" % MOST)
+		and text.contains("const float PALE_FROM = 0.24;") and text.contains("const float PALE_MOST = 0.50;")
+		and text.contains("float pale = min(to, PALE_FROM) + (PALE_MOST - PALE_FROM) * (1.0 - exp(-max(to - PALE_FROM, 0.0) / (PALE_MOST - PALE_FROM)));")
+		and text.contains("to = mix(to, pale, smoothstep(0.0, 0.2, land_green.w));")
 		and text.contains("float leaf = smoothstep(-0.10, 0.10, (c.g - c.r) / g) * smoothstep(0.05, 0.30, (c.g - c.b) / g) * smoothstep(0.0, 0.2, land_green.w);")
 		and text.contains("mix(c * (to / max(l, 1e-4)), land_green.rgb * (to / own), smoothstep(0.02, 0.30, (c.g - max(c.r, c.b)) / g) * land_green.w)"))
 	var took := 0
@@ -111,10 +117,22 @@ func _leaves(lie: RefCounted) -> void:
 	ok("  and of two the paler one stays the paler", rises)
 	# what is meant to stand out: jacaranda, flame, cherry, silver, blue spruce, autumn gold, straw
 	var moved := 0.0
-	for h: int in [0x7a4fa8, 0xd8602a, 0xe8a8c0, 0xc8ccc8, 0x6f8a9a, 0xd0a030, 0xf0d840, 0xb8a878, 0x6a2a28]:
+	var dimmed := 0.0
+	var top := 0.0
+	for h: int in [0x7a4fa8, 0xd8602a, 0xe8a8c0, 0xc8ccc8, 0x6f8a9a, 0xd0a030, 0xf0d840, 0xb8a878, 0x6a2a28, 0xfafaf4]:
 		var c := _lin(h)
-		moved = maxf(moved, (_greened(c, land) - c).length() / c.length())
-	ok("purple, orange, pink, white, blue, gold, yellow and straw stay as they are", moved < 0.01, "%.4f of their light at most" % moved)
+		var d := _greened(c, land)
+		moved = maxf(moved, (d.normalized() - c.normalized()).length())
+		if c.dot(LUM) <= PALE.x:
+			dimmed = maxf(dimmed, (d - c).length() / c.length())
+		top = maxf(top, d.dot(LUM))
+	ok("purple, orange, pink, white, blue, gold, yellow and straw keep their hue", moved < 0.01, "%.4f off it at most" % moved)
+	ok("  and all but the palest their lightness", dimmed < 0.01, "%.4f of it at most" % dimmed)
+	ok("no crown gives back more than half the light", top < PALE.y and top > 0.42, "the whitest %.2f of it, %.2f before" % [top, _lin(0xfafaf4).dot(LUM)])
+	var white := _greened(_lin(0xfafaf4), land).dot(LUM)
+	var shade := _greened(_lin(0xfafaf4) * 0.5, land).dot(LUM)
+	ok("  and a white one half in its own shade still shows it", shade < 0.85 * white, "%.2f beside %.2f" % [shade, white])
+	ok("  negative: with none of it the white one is as white as its tint", _greened(_lin(0xfafaf4), Vector4.ZERO).is_equal_approx(_lin(0xfafaf4)))
 	ok("  negative: a green leaf moves", (_greened(_lin(0x58a040), land) - _lin(0x58a040)).length() / _lin(0x58a040).length() > 0.15)
 	ok("with none of it a leaf is its own", _greened(_lin(0x58a040), Vector4.ZERO) == _lin(0x58a040))
 

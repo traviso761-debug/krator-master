@@ -78,8 +78,10 @@ float crown_face(float x, float soft) {
 }
 
 // ONE LIGHT ON A LEAF, to be ADDED to the others: n toward the eye's side of the leaf, own the leaf's colour (linear), flutter its thinness
-// (COLOR.g), through what crown_through gives. lc the engine's lamp colour (its strength times PI)
-vec3 crown_leaf(vec3 n, vec3 v, vec3 l, vec3 lc, float att, float through, vec3 own, float flutter, float soft) {
+// (COLOR.g), through what crown_through gives. lc the engine's lamp colour (its strength times PI). att the shadow cast there, open what the land,
+// the clouds or a lamp's distance leave of the light: a crown's own shade keeps some of the sun, which comes in from leaf to leaf, but under a
+// mountain's shadow there is none to come in (2026-12-26: whole woods stood sunlit on the dark floor of a valley)
+vec3 crown_leaf(vec3 n, vec3 v, vec3 l, vec3 lc, float att, float open, float through, vec3 own, float flutter, float soft) {
 	float ndl = dot(n, l);
 	// the crown's own shade by its shape, or the shadow that is cast there: whichever is the darker, never the two together (they are the same leaves)
 	vec3 shade = texture(light_gradient, vec2(through, 0.5)).rgb;
@@ -89,11 +91,11 @@ vec3 crown_leaf(vec3 n, vec3 v, vec3 l, vec3 lc, float att, float through, vec3 
 	float ahead = clamp(-dot(v, l) * (1.0 + back_scattering_curve) - back_scattering_curve, back_scattering_minimum_power, 1.0);
 	vec3 deep = sqrt(own / max(max(own.r, max(own.g, own.b)), 1e-3));
 	vec3 glow = deep * (crown_face(-ndl, soft) * flutter * back_scattering_power * 2.0 * mix(0.6, 1.6, ahead));
-	return lc * ((1.0 / PI) * distance_from_center_power * scattering_exposure * CROWN_LEAF_K) * shade * (vec3(face) + glow);
+	return lc * ((1.0 / PI) * distance_from_center_power * scattering_exposure * CROWN_LEAF_K * open) * shade * (vec3(face) + glow);
 }
 
 // one light on the wood under the crown (Burley, as bark.gdshader / lib/klight have it)
-vec3 crown_wood(vec3 n, vec3 v, vec3 l, vec3 lc, float att, float heart, float rough, float soft) {
+vec3 crown_wood(vec3 n, vec3 v, vec3 l, vec3 lc, float att, float open, float heart, float rough, float soft) {
 	float cNdotL = min(crown_face(dot(n, l), soft), 1.0);
 	float cNdotV = max(dot(n, v), 1e-4);
 	float cLdotH = clamp(dot(l, normalize(v + l)), 0.0, 1.0);
@@ -103,12 +105,12 @@ vec3 crown_wood(vec3 n, vec3 v, vec3 l, vec3 lc, float att, float heart, float r
 	float FdV = 1.0 + fd90_m1 * mv * mv * mv * mv * mv;
 	float FdL = 1.0 + fd90_m1 * ml * ml * ml * ml * ml;
 	float crown_sh = mix(0.80, 1.0, clamp(heart * 0.55 + 0.45, 0.0, 1.0));
-	return lc * ((1.0 / PI) * FdV * FdL * cNdotL * clamp(att, 0.08, 1.0) * crown_sh);
+	return lc * ((1.0 / PI) * FdV * FdL * cNdotL * clamp(att, 0.08, 1.0) * open * crown_sh);
 }
 
 // one light on the snow that lies on either
-vec3 crown_snow(float ndl, vec3 lc, float att) {
-	return lc * ((1.0 / PI) * (clamp(ndl, 0.0, 1.0) * 0.85 + 0.15) * clamp(att, 0.15, 1.0));
+vec3 crown_snow(float ndl, vec3 lc, float att, float open) {
+	return lc * ((1.0 / PI) * (clamp(ndl, 0.0, 1.0) * 0.85 + 0.15) * clamp(att, 0.15, 1.0) * open);
 }
 
 // one light's shine on either (GGX; f0 from the surface's own SPECULAR, which light() cannot read)

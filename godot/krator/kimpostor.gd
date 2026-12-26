@@ -10,6 +10,7 @@ extends RefCounted
 const IMPOSTOR_SHADER := preload("res://shaders/octahedral_impostor.gdshader")
 const TREE_SHADER := preload("res://shaders/tree_card.gdshader")
 const CACHE_VER := 1
+const KRand := preload("res://tests/rand/krand.gd")
 
 static var _mem_cache := {}
 
@@ -415,6 +416,76 @@ static func cut_at(base: float, far: Vector4, k: float) -> float:
 	return lerpf(c, far.w, clampf((k + 1.4) / 1.4, 0.0, 1.0))
 
 
+## LEAVES ON A CARD THAT IS BLOWN UP. A view of a tree is 48 pixels across, and a tall tree 320 m off covers a hundred of the screen's and more: its
+## crown was a handful of soft blobs beside the crisp trees before it. Views as large as the screen asks would be seven times the pixels to bake and to
+## hold. What is missing is only what every crown has, clumps of leaves half a metre to a metre across: one small picture of them, shared by all the
+## cards (tree_card.gdshader card_grain), breaks the outline and gives the inside its lights and darks. r, g: which way a clump looks, 0.5 + half of it;
+## b: how high it stands, the gaps between them 0. --no-card-grain: the cards without it
+const GRAIN_PX := 128
+const GRAIN_M := 9.2                 # metres a side of it: 8 clumps of 1.15 m, and 18 of half a metre over them
+static var _grain: ImageTexture = null
+static var _grain_lock := Mutex.new()
+
+
+static func leaf_grain() -> ImageTexture:
+	_grain_lock.lock()
+	if _grain == null:
+		var img := Image.create_from_data(GRAIN_PX, GRAIN_PX, false, Image.FORMAT_RGBA8, _grain_bytes())
+		img.generate_mipmaps()
+		_grain = ImageTexture.create_from_image(img)
+	_grain_lock.unlock()
+	return _grain
+
+
+static func _grain_bytes() -> PackedByteArray:
+	const LAYERS := [[8, 0.7, 0.55], [18, 0.5, 0.45]]        # [clumps a side, how much it leans, how much of the height is its]
+	var n := GRAIN_PX
+	var high := PackedFloat32Array()
+	high.resize(n * n)
+	var lean := PackedVector2Array()
+	lean.resize(n * n)
+	for l in LAYERS.size():
+		var c: int = LAYERS[l][0]
+		var top := PackedFloat32Array()
+		top.resize(n * n)
+		var way := PackedVector2Array()
+		way.resize(n * n)
+		var px := float(n) / c
+		for j in c:
+			for i in c:
+				var u := PackedFloat32Array()
+				for s in 5:
+					u.append(KRand.unit(KRand.hash_ints(4107, [l, i, j, s])))
+				var at := Vector2(i + u[0], j + u[1]) * px
+				var r := lerpf(0.45, 0.95, u[2]) * px
+				var turn := Vector2.from_angle(u[3] * TAU)
+				var thin := lerpf(1.0, 1.7, u[1])
+				var tall := lerpf(0.55, 1.0, u[4])
+				for y in range(floori(at.y - r), ceili(at.y + r) + 1):
+					for x in range(floori(at.x - r), ceili(at.x + r) + 1):
+						var d := Vector2(x, y) - at
+						var e := Vector2(d.dot(turn), d.cross(turn) * thin)
+						var h := 1.0 - e.length_squared() / (r * r)
+						if h <= 0.0:
+							continue
+						h = sqrt(h) * tall
+						var k := posmod(y, n) * n + posmod(x, n)
+						if h > top[k]:
+							top[k] = h
+							way[k] = d / r
+		for k in n * n:
+			high[k] += top[k] * float(LAYERS[l][2])
+			lean[k] += way[k] * float(LAYERS[l][1])
+	var out := PackedByteArray()
+	out.resize(n * n * 4)
+	for k in n * n:
+		out[k * 4] = clampi(roundi((0.5 + 0.5 * lean[k].x) * 255.0), 0, 255)
+		out[k * 4 + 1] = clampi(roundi((0.5 + 0.5 * lean[k].y) * 255.0), 0, 255)
+		out[k * 4 + 2] = clampi(roundi(high[k] * 255.0), 0, 255)
+		out[k * 4 + 3] = 255
+	return out
+
+
 static func _assemble_impostor_resources(alb_img: Image, nd_img: Image, n_grid: int, t_px: int, b_center: Vector3, b_radius: float, occupied_views: int, trees := false) -> Dictionary:
 	if not alb_img.has_mipmaps():
 		alb_img.generate_mipmaps()
@@ -430,6 +501,10 @@ static func _assemble_impostor_resources(alb_img: Image, nd_img: Image, n_grid: 
 	mat.set_shader_parameter("grid_n", float(n_grid))
 	mat.set_shader_parameter("bound_radius", b_radius)
 	mat.set_shader_parameter("bound_center", b_center)
+	if trees and not OS.get_cmdline_user_args().has("--no-card-grain"):
+		mat.set_shader_parameter("card_grain", leaf_grain())
+		mat.set_shader_parameter("grain_px", float(t_px))
+		mat.set_shader_parameter("grain_m", GRAIN_M)
 
 	var quad_mesh := _build_impostor_quad_mesh(mat, b_center, b_radius)
 	return {

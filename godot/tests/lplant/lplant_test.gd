@@ -355,6 +355,18 @@ func _process(_dt: float) -> bool:
 		li > 0 and lo > li and sets.search(sh.substr(li, lo - li)) == null and sets.search(card) == null
 		and sh.contains("lib/crown_light.gdshaderinc") and card.contains("lib/crown_light.gdshaderinc") and card.contains("DIFFUSE_LIGHT +=") )
 	ok("  negative: the light as it was (--old-crown-light) does set it, and the check sees that", sets.search(sh.substr(lo)) != null)
+	# THE LAND'S SHADE (2026-12-26): a crown keeps some of the sun in its own shade; under a mountain's shadow there is none to keep
+	var opens := 0
+	for fn: String in ["vec3 crown_leaf(", "vec3 crown_wood(", "vec3 crown_snow("]:
+		var fa := crown.find(fn)
+		var fb := crown.find("\n}\n", fa)
+		var body := crown.substr(fa, fb - fa) if fa >= 0 else ""
+		opens += int(body.contains("float open") and RegEx.create_from_string("return [^;]*\\* open\\b").search(body) != null)
+	ok("a leaf, its wood and its snow keep light in their own shade only where the land and the clouds let light fall (%d of 3), near and far" % opens, opens == 3
+		and sh.substr(li, lo - li).contains("float open = LIGHT_IS_DIRECTIONAL ? k_sun_shade : ATTENUATION;")
+		and card.contains("float open = LIGHT_IS_DIRECTIONAL ? k_sun_shade : ATTENUATION;")
+		and sh.contains("klight_sun_crown(v_wp)") and card.contains("klight_sun_crown(wp)"))
+	ok("  negative: the light as it was does not ask", not sh.substr(lo).contains("k_sun_shade"))
 	# THE CUTS (leaf_cuts.json): a crown keeps its leaf in the picture's smaller sizes
 	var bare := {}
 	var held := 0
@@ -374,6 +386,23 @@ func _process(_dt: float) -> bool:
 	var KI := preload("res://krator/kimpostor.gd")
 	ok("  negative: a picture nobody measured has none, and is cut as beside the eye", KLPlantLib.leaf_cut_far("card.nobody", 0.4, 3).x < 0.0
 		and is_equal_approx(KI.cut_at(0.4, KLPlantLib.leaf_cut_far("card.nobody", 0.4, 3), 0.0), 0.4))
+	# THE LEAVES' GRAIN on a card that is blown up (krator/kimpostor.gd leaf_grain): it closes on itself, and neither thins nor darkens a crown
+	var t_lf := Time.get_ticks_msec()
+	var leafy: Image = (KI.leaf_grain() as ImageTexture).get_image()
+	t_lf = Time.get_ticks_msec() - t_lf
+	var lf_n := leafy.get_width()
+	var lf_mean := 0.0
+	var lf_step := [0.0, 0.0, 0.0]          # from a column to the next, from the last to the first, to one half the picture off
+	for lf_y in lf_n:
+		for lf_x in lf_n:
+			lf_mean += leafy.get_pixel(lf_x, lf_y).b / (lf_n * lf_n)
+			lf_step[0] += absf(leafy.get_pixel(lf_x, lf_y).b - leafy.get_pixel(mini(lf_x + 1, lf_n - 1), lf_y).b) / (lf_n * (lf_n - 1))
+		lf_step[1] += absf(leafy.get_pixel(lf_n - 1, lf_y).b - leafy.get_pixel(0, lf_y).b) / lf_n
+		lf_step[2] += absf(leafy.get_pixel(lf_n / 2, lf_y).b - leafy.get_pixel(0, lf_y).b) / lf_n
+	ok("the leaves' grain: %d px in %d ms, its mean height %.3f the one the card takes off it" % [lf_n, t_lf, lf_mean], lf_n == KI.GRAIN_PX and card.count("grain.b - 0.47") == 2 and absf(lf_mean - 0.47) < 0.012)
+	ok("  and no seam where it meets itself (%.3f there, %.3f between any two columns)" % [lf_step[1], lf_step[0]], lf_step[1] < 1.6 * lf_step[0])
+	ok("  negative: two columns that do not lie side by side are further apart (%.3f)" % lf_step[2], lf_step[2] > 2.5 * lf_step[0])
+	ok("  it is one picture for all cards", KI.leaf_grain() == KI.leaf_grain())
 	var wc: Vector4 = KLPlantLib.preset_cut_far(KLPresets.by_name("xa.wisteria"))
 	ok("  the wisteria's blossom, cut at 0.82 beside the eye, is cut at %.2f far off" % KI.cut_at(0.82, wc, 0.0),
 		is_equal_approx(KI.cut_at(0.82, wc, -5.0), 0.82) and is_equal_approx(KI.cut_at(0.82, wc, 0.0), wc.w) and wc.w < 0.6)
@@ -601,6 +630,10 @@ func _process(_dt: float) -> bool:
 	ok("the far card is lit as its tree: tree_card.gdshader with the tree's own light settings (unlike: %s)" % str(unlike),
 		lt_card != null and lt_card.shader.resource_path.ends_with("tree_card.gdshader") and unlike.is_empty() and (lst["far"] as Dictionary).has("lt|1")
 		and lt_tree.get_shader_parameter("crown_thick") != null and is_equal_approx(float(lt_card.get_shader_parameter("bound_radius")), float(imp1["bound_radius"]) * 0.8))
+	var no_grain := OS.get_cmdline_user_args().has("--no-card-grain")
+	ok("  --no-card-grain: it has no leaves' grain" if no_grain else "  it has the leaves' grain, begun where one of its own pixels (%d a view) is wider than the screen's" % SW.IMP_TILE,
+		lt_card != null and (lt_card.get_shader_parameter("card_grain") == null if no_grain
+			else (lt_card.get_shader_parameter("card_grain") == KI.leaf_grain() and is_equal_approx(float(lt_card.get_shader_parameter("grain_px")), float(SW.IMP_TILE)))))
 	var far := {"0|9|0|1": "0|9|0|3"}
 	ok("  the far tier: a swapped mid tree past IMP_R draws its impostor, nearer its mesh, and an unswapped one its own",
 		SW.far_key(far, "0|9|0|1", SW.IMP_R + 1.0) == "0|9|0|3" and SW.far_key(far, "0|9|0|1", SW.IMP_R - 1.0) == "0|9|0|1"

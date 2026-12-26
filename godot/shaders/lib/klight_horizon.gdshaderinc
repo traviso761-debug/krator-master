@@ -12,7 +12,8 @@ global uniform sampler2D k_hz_h : filter_linear, repeat_disable;
 global uniform vec4 k_hz_box;
 global uniform float k_hz_on;
 
-float klight_horizon(vec3 wp) {
+// (from: the first sample's way off and how many; every sample is 1.28 times as far as the last)
+float klight_horizon_from(vec3 wp, float d, int steps) {
 	if (k_hz_on < 0.5) return 1.0;
 	vec3 s = normalize(atm_sun_dir);
 	float hl = length(s.xz);
@@ -22,8 +23,7 @@ float klight_horizon(vec3 wp) {
 	vec2 dir = s.xz / hl;
 	vec2 size = vec2(textureSize(k_hz_h, 0));
 	float best = -1.0;
-	float d = 256.0;
-	for (int i = 0; i < 22; i++) {
+	for (int i = 0; i < steps; i++) {
 		vec2 uv = ((wp.xz + dir * d - k_hz_box.xy) * k_hz_box.z + 0.5) / size;
 		if (any(lessThan(uv, vec2(0.0))) || any(greaterThan(uv, vec2(1.0)))) break;
 		float h = textureLod(k_hz_h, uv, 0.0).r;
@@ -32,6 +32,10 @@ float klight_horizon(vec3 wp) {
 	}
 	float soft = 0.027 * (1.0 + min(sun_tan * sun_tan, 4.0));
 	return smoothstep(best - soft, best + soft, sun_tan);
+}
+
+float klight_horizon(vec3 wp) {
+	return klight_horizon_from(wp, 256.0, 22);
 }
 
 #endif

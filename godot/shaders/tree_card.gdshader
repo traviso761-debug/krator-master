@@ -18,6 +18,10 @@ render_mode cull_disabled, skip_vertex_transform;
 
 uniform sampler2D card_colour : filter_linear_mipmap, repeat_disable;
 uniform sampler2D card_form : filter_linear_mipmap, repeat_disable;
+// leaves for a card that is blown up (krator/kimpostor.gd leaf_grain): r, g which way a clump of them looks, b how high it stands
+uniform sampler2D card_grain : filter_linear_mipmap, repeat_enable;
+uniform float grain_px = 0.0;                      // the pixels a view was painted with; 0: no grain
+uniform float grain_m = 9.2;                       // the metres a side of the grain covers
 uniform float grid_n = 8.0;                        // the views each way, over the upper half of the sky
 uniform float bound_radius = 4.2;                  // the ball round the tree the views were painted in (the tree's own metres)
 uniform vec3 bound_center = vec3(0.0, 3.6, 0.0);
@@ -42,6 +46,7 @@ varying flat mat3 v_turn;          // the tree's turn
 varying flat vec4 v_seat;          // the ball's centre in the world, its radius there
 varying vec3 v_crown;              // the point's place in the crown, turned to the world's axes
 varying float v_leaf;
+varying flat float v_own;          // the tree's own number, 0 to 1
 varying float v_snow;
 varying float v_spec;
 
@@ -80,6 +85,7 @@ void vertex() {
 	v_turn = mat3(MODEL_MATRIX) * (1.0 / sc);
 	float r01 = random(MODEL_MATRIX[3].xz);
 	v_rand = texture(random_gradient, vec2(r01, 0.5)).rgb;
+	v_own = r01;
 	float own = (r01 - 0.5) * random_scale_power + 1.0;    // the near tree grows about its foot by this
 	vec3 center_w = (MODEL_MATRIX * vec4(bound_center * own, 1.0)).xyz;
 	v_seat = vec4(center_w, bound_radius * sc * own);
@@ -150,28 +156,33 @@ void fragment() {
 	one_view(v_cell.xy + vec2(1.0), v_uv, v_eye, cur_r, cur_u, c2, f2, n2, p2);
 	vec3 w = near * vec3(c0.a, c1.a, c2.a);
 	float cover = w.x + w.y + w.z;
-	ALPHA = cover;
+	float inv = 1.0 / max(cover, 1e-3);
+	v_leaf = clamp((f0.b * near.x + f1.b * near.y + f2.b * near.z) * inv, 0.0, 1.0);
+	// THE LEAVES' GRAIN, where one of the card's pixels is spread over more than one of the screen's: it breaks the outline, opens a gap here and there
+	// and gives the crown its lights and darks. A card seen at its own size, and wood, have none
+	float much = IN_SHADOW_PASS ? 0.0 : (1.0 - smoothstep(0.45, 0.95, fwidth(v_uv.x) * grain_px)) * v_leaf * step(0.5, grain_px);
+	vec3 grain = texture(card_grain, (v_uv - vec2(0.5)) * (2.0 / grain_m) * v_seat.w + v_own * vec2(7.0, 19.0)).rgb;
+	ALPHA = cover + (grain.b - 0.47) * 1.25 * much;
 	ALPHA_SCISSOR_THRESHOLD = alpha_test;
 	if (!IN_SHADOW_PASS) {
-		float inv = 1.0 / max(cover, 1e-3);
 		// each view's colour out of its root before they are mixed: bright limbs among dark leaves keep their light
 		vec3 r0 = c0.rgb / max(c0.a, 1e-3);
 		vec3 r1 = c1.rgb / max(c1.a, 1e-3);
 		vec3 r2 = c2.rgb / max(c2.a, 1e-3);
-		v_leaf = clamp((f0.b * near.x + f1.b * near.y + f2.b * near.z) * inv, 0.0, 1.0);
 		w *= inv;
 		vec3 n_loc = n0 * w.x + n1 * w.y + n2 * w.z;
 		// many leaves are one texel here, and the mean of ways that all look at the eye leans to the eye: lean it back
 		n_loc = normalize(n_loc - v_eye * lean_back * dot(n_loc, v_eye) + v_eye * 1e-3);
+		n_loc = normalize(n_loc + (cur_r * (grain.r * 2.0 - 1.0) - cur_u * (grain.g * 2.0 - 1.0)) * 0.9 * much);
 		vec3 p_loc = p0 * w.x + p1 * w.y + p2 * w.z;
 		vec3 n_w = v_turn * n_loc;
 		vec3 wp = v_seat.xyz + v_turn * p_loc * v_seat.w;
 		vec3 c = crown_place(p_loc * bound_radius + bound_center);
 		v_crown = v_turn * c;
-		k_sun_shade = klight_sun(wp);
+		k_sun_shade = klight_sun_crown(wp);
 
 		vec3 lin = (r0 * r0 * w.x + r1 * r1 * w.y + r2 * r2 * w.z) * mix(vec3(1.0), v_rand, v_leaf);
-		lin = mix(lin, land_greened(lin), v_leaf);
+		lin = mix(lin, land_greened(lin), v_leaf) * (1.0 + (grain.b - 0.47) * 1.1 * much);
 		float luma = dot(lin, vec3(0.2126, 0.7152, 0.0722));
 		float bark_ao = clamp(mix(0.56, 1.0, smoothstep(0.03, 0.34, luma)), 0.45, 1.0);
 		v_snow = frost_k(n_w, wp);
@@ -186,10 +197,11 @@ void fragment() {
 }
 
 void light() {
-	float att = klight_att(ATTENUATION, LIGHT_IS_DIRECTIONAL, LIGHT, VIEW_MATRIX, k_sun_shade);
+	float att = LIGHT_IS_DIRECTIONAL ? ATTENUATION : 1.0;
+	float open = LIGHT_IS_DIRECTIONAL ? k_sun_shade : ATTENUATION;
 	vec3 to_light = (INV_VIEW_MATRIX * vec4(LIGHT, 0.0)).xyz;
-	vec3 d = mix(crown_wood(NORMAL, VIEW, LIGHT, LIGHT_COLOR, att, crown_heart(v_crown), ROUGHNESS, soft_wood),
-		crown_leaf(NORMAL, VIEW, LIGHT, LIGHT_COLOR, att, crown_through(v_crown, to_light), ALBEDO, 0.90, soft_leaf), v_leaf);
-	DIFFUSE_LIGHT += mix(d, crown_snow(dot(NORMAL, LIGHT), LIGHT_COLOR, att), v_snow);
-	SPECULAR_LIGHT += crown_shine(NORMAL, VIEW, LIGHT, LIGHT_COLOR, att, ROUGHNESS, v_spec);
+	vec3 d = mix(crown_wood(NORMAL, VIEW, LIGHT, LIGHT_COLOR, att, open, crown_heart(v_crown), ROUGHNESS, soft_wood),
+		crown_leaf(NORMAL, VIEW, LIGHT, LIGHT_COLOR, att, open, crown_through(v_crown, to_light), ALBEDO, 0.90, soft_leaf), v_leaf);
+	DIFFUSE_LIGHT += mix(d, crown_snow(dot(NORMAL, LIGHT), LIGHT_COLOR, att, open), v_snow);
+	SPECULAR_LIGHT += crown_shine(NORMAL, VIEW, LIGHT, LIGHT_COLOR, att * open, ROUGHNESS, v_spec);
 }

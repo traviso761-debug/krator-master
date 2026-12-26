@@ -157,7 +157,7 @@ void vertex() {
 void fragment() {
 	AO = old_crown_light ? ambient_k : crown_sky(distance_factor);
 	atlas_uv = UV;
-	k_sun_shade = old_crown_light ? 1.0 : klight_sun(v_wp);
+	k_sun_shade = old_crown_light ? 1.0 : klight_sun_crown(v_wp);
 	AO_LIGHT_AFFECT = 0.0;
 	// GLSL ES 3.00: evaluate derivatives in uniform control flow before wood/leaf branch
 	vec3 dpdx = dFdx(v_wp);
@@ -304,16 +304,17 @@ void light() {
 	float light_dot = dot(NORMAL, LIGHT);
 	if (!old_crown_light) {
 		// KRATOR 14: one lamp, added to the others
-		float att = klight_att(ATTENUATION, LIGHT_IS_DIRECTIONAL, LIGHT, VIEW_MATRIX, k_sun_shade);
+		float att = LIGHT_IS_DIRECTIONAL ? ATTENUATION : 1.0;
+		float open = LIGHT_IS_DIRECTIONAL ? k_sun_shade : ATTENUATION;
 		vec3 d;
 		if (is_wood(vertex_color)) {
-			d = crown_wood(NORMAL, VIEW, LIGHT, LIGHT_COLOR, att, distance_factor, ROUGHNESS, 0.0);
+			d = crown_wood(NORMAL, VIEW, LIGHT, LIGHT_COLOR, att, open, distance_factor, ROUGHNESS, 0.0);
 		} else {
 			vec3 to_light = (INV_VIEW_MATRIX * vec4(LIGHT, 0.0)).xyz;
-			d = crown_leaf(NORMAL, VIEW, LIGHT, LIGHT_COLOR, att, crown_through(v_crown, to_light), ALBEDO, vertex_color.g, 0.0);
+			d = crown_leaf(NORMAL, VIEW, LIGHT, LIGHT_COLOR, att, open, crown_through(v_crown, to_light), ALBEDO, vertex_color.g, 0.0);
 		}
-		DIFFUSE_LIGHT += v_fk > 0.0 ? mix(d, crown_snow(light_dot, LIGHT_COLOR, att), v_fk) : d;
-		SPECULAR_LIGHT += crown_shine(NORMAL, VIEW, LIGHT, LIGHT_COLOR, att, ROUGHNESS, v_spec);
+		DIFFUSE_LIGHT += v_fk > 0.0 ? mix(d, crown_snow(light_dot, LIGHT_COLOR, att, open), v_fk) : d;
+		SPECULAR_LIGHT += crown_shine(NORMAL, VIEW, LIGHT, LIGHT_COLOR, att * open, ROUGHNESS, v_spec);
 	} else {
 		// THE LIGHT AS IT WAS until 2026-12-25 (--old-crown-light): kept to be compared with
 		float camera_light_dot = dot(VIEW, LIGHT);

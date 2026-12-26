@@ -39,6 +39,12 @@ float klight_sun(vec3 wp) {
 	return klight_cloud(wp) * klight_horizon(wp);
 }
 
+// the same for a crown (lib/crown_light), which keeps some light in the shadow map's shade and so must know the land's: it looks for that from 122 m
+// on, not from 256. Of the shade the land casts it then misses 8 to 14 % with the sun 12 to 29 degrees up, against 10 to 21
+float klight_sun_crown(vec3 wp) {
+	return klight_cloud(wp) * klight_horizon_from(wp, 122.07, 25);
+}
+
 // a directional light's attenuation times the shade (the sun's by day; at night the shade is 1, being worked out along
 // the sun below the horizon, so the moons and the giant's shine are left as they are); lamps untouched
 float klight_att(float att, bool is_dir, vec3 L, mat4 view_matrix, float shade) {

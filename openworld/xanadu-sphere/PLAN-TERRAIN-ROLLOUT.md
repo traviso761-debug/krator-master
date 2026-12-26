@@ -318,7 +318,9 @@ flat sheet with stones painted on it. Within 58 m of the eye it now has a shape 
 - **It shades itself.** Two maps go with the walker, 32 m at 3 cm and 128 m at 12 cm. Each tile of them is worked out once, as one comes upon
   it: the relief, how stony it is, how much grass; then how much of the sun and the sky each spot sees past the lumps, stones and tussocks round it.
 - **Loose stones** in four sizes, from the hero slice's scans, lie where the soil is stony, in drifts, half sunk, in the biome's own rock.
-- **Grass:** tussocks and short growth where the rules paint grass, and in dry country single tussocks of bunchgrass.
+- **Grass:** tussocks and short growth where the rules paint grass, and in dry country single tussocks of bunchgrass. The short growth shades the soil it
+  stands on, and a blade lets through nearly the light it gives back: seen against the sun a meadow had been dark hairs on a pale floor.
+- **Hollows:** how much of one the turf takes is the biome's own (`"grass"` in its `hollow`). A pan and a bog are bare, a still mountain meadow is greenest there.
 - **Past it** a plain was still a table top. From 1.7 m up a pixel 100 m off is 8 m of ground long, so only what stands up shows there. Field
   stones do: single ones and clusters, 0.6 to 3 m across, out to 420 m, as many as the soil is stony (89 a hectare on the High Rift's cobbles, 28 on
   the Rift's floor, 5 on Xanadu's grass), in the biome's own rubble. They are the repo's own seven scans in the rock stream (`krator/rocks/README.md`, "Field stones";
@@ -417,7 +419,12 @@ slice". Sixteen places shot on foot beside the slice said: the ground at one's f
 - **Flowers** (`godot/krator/wildflowers/flower_plants.gd`; `--old-flowers`): plants with leaves, stems and four shapes of head in place of crossed cards, in drifts that thin
   out at the edge in place of ruled beds. The palettes and the patches that read from afar are the owner's and stay.
 - **Leaves** (`godot/shaders/lib/land_green.gdshaderinc`; `--no-land-green`): the green ones are drawn toward their biome's own grass (`"green"` in its `"woods"`), and none
-  gives back more than twice the light that grass does. Purple, orange and white crowns are left as they are.
+  gives back more than twice the light that grass does. Purple, orange and white crowns keep their hue; no crown, of whatever colour, gives back more than half the
+  light that falls on it (the white ones burnt out to one flat shape, and the grade darkened the land for them). In its own shade a crown keeps some of the sun; under a
+  mountain's shadow it keeps none, near or far (`lib/crown_light.gdshaderinc`): woods stood sunlit on the dark floor of a valley.
+- **The far trees' leaves** (`godot/krator/kimpostor.gd` `leaf_grain`; `--no-card-grain`): a far tree is a picture 48 pixels across, and a tall one just past the 320 m covers a
+  hundred and more of the screen's. One small picture of clumps of leaves, shared by all, breaks its outline and gives it lights and darks. 0.6 % more for a card's shader,
+  and nothing to bake again.
 - **The light** (`godot/xanadu/xa_look.gd` `DAY`; `--old-light`): by day a stronger, warmer sun, haze that takes the sky's colour, and the slice's own grade (`hero_grade.gd`) with
   this world's numbers. Dawn, night and the eclipse are as they were.
 
@@ -450,7 +457,7 @@ slice". Sixteen places shot on foot beside the slice said: the ground at one's f
   in their biome's rock.
 - `godot/tests/xanadu_light_test.gd -- --soils` (headless, 8 checks; also with `--look=low`, and 2 with `--old-light`): the day's light, and that the
   night, the giant's eclipse and every other scene keep theirs.
-- `godot/tests/xanadu_land_green_test.gd` (headless, 18 checks; 14 with `--no-land-green`): a leaf's green goes toward its land's, and no other colour.
+- `godot/tests/xanadu_land_green_test.gd` (headless, 22 checks; 18 with `--no-land-green`): a leaf's green goes toward its land's, and no other colour; no crown burns out.
 - `godot/tests/lplant/flower_plants_test.gd` (headless, 11 checks): the flowers as plants.
 - `godot/tests/xanadu_field_stones_test.gd` (headless, 14 checks on the real land, with their negatives): the field stones lie where the soil is
   stony, seated, in their biome's colours, and none on a steep slope, in water or in a yard.
@@ -466,7 +473,8 @@ slice". Sixteen places shot on foot beside the slice said: the ground at one's f
 - `godot/tests/xanadu_terrain_look.gd`: the real land, before and after, and the timing. It shoots at 8.6 h: from about 8.8 to 10 h the
   giant hides the sun, and every picture comes out dark. Without a graphics card (software Vulkan) set
   `GALLIVM_PERF=no_aos_sampling`: its quick filter rounds the map to 8 bits, and faint panels of 64 m show on the snow. They are gone with
-  it, and a card filters in more bits than that.
+  it, and a card filters in more bits than that. **Nor does it filter a picture along the way it is foreshortened** (tested 2026-12-26; a card does, 16 x on the high
+  tier): hillsides seen from a shallow angle, and the ground from some 10 m on, come out smeared in every picture made without a card. Judge those on a card.
 
 ## 7. For the owner to decide
 

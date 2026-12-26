@@ -156,14 +156,12 @@ func _rim(wf: Node3D) -> Array:
 		if p.length() < best.length():
 			best = p
 	# out of it by the way on which the flowers stop soonest
-	var buf: PackedFloat32Array = (wf.get("squares_of") as Callable).call() if wf.get("squares_of") is Callable else PackedFloat32Array()
 	var thick := {}
-	for nm: String in ["_squares"]:
-		var S: Variant = wf.get(nm)
-		if S is Dictionary:
-			for k: Vector3i in S:
-				var c := Vector2i(k.x, k.y)
-				thick[c] = int(thick.get(c, 0)) + (S[k].buf as PackedFloat32Array).size() / 16
+	var squares: Variant = wf.get("_squares")      # (--old-flowers has none)
+	if squares is Dictionary:
+		for k: Vector3i in squares:
+			var c := Vector2i(k.x, k.y)
+			thick[c] = int(thick.get(c, 0)) + (squares[k].buf as PackedFloat32Array).size() / 16
 	var way := Vector2(0.0, 1.0)
 	var out := 14.0
 	if not thick.is_empty():
