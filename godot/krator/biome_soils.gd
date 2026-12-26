@@ -42,6 +42,7 @@ static func tile(t: float) -> float:
 
 
 const PATCH_SOFT := 0.05      # half the width of a patch's edge, in its noise
+const HOLLOW_GRASS := 0.35    # how much of a hollow the turf takes where a biome says nothing
 
 
 ## the level the patches' noise (three octaves about 0.5) must pass to cover `share` of the ground, its edge as soft as PATCH_SOFT:
@@ -140,7 +141,8 @@ static func table(rules: Dictionary, map: Dictionary, pack: Dictionary) -> Image
 		img.set_pixel(31, r, Color(_cos(sl[0]), _cos(sl[1]), _cos(sc[0]), _cos(sc[1])))
 		img.set_pixel(32, r, Color(_cos(rk[0]), _cos(rk[1]), float(rock["bed_m"]), {"bedded": 1.0, "jointed": 0.0, "banded": -1.0}[rock["style"]]))
 		img.set_pixel(33, r, Color(drawn_y(rules, float((b["high_m"] as Array)[0])), drawn_y(rules, float((b["high_m"] as Array)[1])),
-			float((b["hollow"] as Dictionary)["share"]), _cos((b["hollow"] as Dictionary)["level_deg"]) if (b["hollow"] as Dictionary).has("level_deg") else -1.0))
+			float((b["hollow"] as Dictionary)["share"]), _cos((b["hollow"] as Dictionary)["level_deg"]) if (b["hollow"] as Dictionary).has("level_deg")
+			else -float((b["hollow"] as Dictionary).get("grass", HOLLOW_GRASS))))      # (under any slope's cosine; and how much of it the turf takes)
 		var pt: Dictionary = b["patch"]
 		var lv := patch_level(float(pt["share"]))
 		# (below nothing where the high soil is no fell-field's fines, which have the biome's scree lying in the same patches)

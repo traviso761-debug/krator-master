@@ -103,7 +103,13 @@ void fragment() {
 			through *= 1.0 - 0.55 * exp(-1.6 * (along * along + side * side)) * min(H / 0.25, 1.0);
 			sky *= 1.0 - 0.42 * exp(-dot(e, e) / (0.20 * H * H)) * min(H / 0.25, 1.0);
 		}
-		sun *= max(through, 0.30);
+		// and the short growth between them: the thicker and the taller, the less comes down to the soil it stands on. (Lit as if it lay bare, that soil
+		// outshone the blades. Half as much past the fine map, where a blade is drawn broader and in the whole field's colour)
+		vec3 here = ng_grass(texelFetch(ng_wide, ivec2(floor(s * 8.0)) & ivec2(1023), 0).a);
+		vec2 grown = ng_short(s, here.x, rank, here.z > 0.5 ? NG_BUNCH : kind);
+		float deep = grown.x * grown.y * (tx < 0.05 ? 1.0 : 0.5) * (0.6 + 0.8 * ng_vn(s, 4200, 19));
+		sun *= max(through * exp(-3.5 * deep * min(1.0 / max(climb, 0.05), 3.0)), 0.25);
+		sky *= 1.0 - min(3.0 * deep, 0.45);
 	}
 	// (by night the light comes from the moons and the giant, any way: only the sky counts. The ranges' and the clouds' shade is here for the
 	// blades and the stones, which would each ask for it a hundred times over)

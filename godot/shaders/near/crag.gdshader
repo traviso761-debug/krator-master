@@ -12,6 +12,10 @@ uniform sampler2D scan_n : filter_linear_mipmap_anisotropic, repeat_enable;     
 uniform sampler2D grain_c : source_color, filter_linear_mipmap, repeat_enable;                 // a stone's, for the sides no scan shows and for what is
 uniform sampler2D grain_n : filter_linear_mipmap, repeat_enable;                               // nearer than the scan was taken
 uniform float tall = 1.0;                       // the piece's height unscaled, metres
+uniform sampler2DArray wall_n : filter_linear_mipmap_anisotropic, repeat_enable;               // the soils' pictures (krator/biome_soils.gd bs_n): the
+uniform int wall_at = -1;                       // one of them that is a whole wall of these scans (tools/hero_ground/bake_wide.py), -1: none
+
+const float WALL_M = 27.0;                      // metres a tile of it is laid at on a piece of the scan's own size
 
 varying vec3 v_w;
 varying vec3 v_n;
@@ -20,6 +24,8 @@ varying flat vec3 v_rock;
 varying flat vec3 v_dust;
 varying flat vec3 v_id;          // its number, how green its place is, metres of its foot that take soil and shade
 varying float v_over;            // metres over the turf
+varying vec3 v_r;                // the place from the piece's own, as the world lies
+varying flat float v_size;       // how large it stands beside its scan
 varying flat float v_hand;       // -1 where the piece is its own mirror image: its fronts are wound the other way
 
 void vertex() {
@@ -29,6 +35,8 @@ void vertex() {
 	v_w = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz;
 	v_n = normalize(m * (NORMAL / s));
 	v_l = VERTEX * sqrt(s);
+	v_r = v_w - at;
+	v_size = sqrt(s.y);
 	v_hand = sign(dot(cross(m[0], m[1]), m[2]));
 	v_rock = COLOR.rgb;
 	v_over = v_w.y - COLOR.a - dot(INSTANCE_CUSTOM.xy, v_w.xz - at.xz);
@@ -83,6 +91,29 @@ float cr_tri(vec3 p, vec3 g, float size, vec3 dx, vec3 dy, out vec3 dn, out floa
 	return t / 0.29;
 }
 
+// THE SIDES NO SCAN SHOWS, two thirds of a cliff or a face, for it was taken from in front: there the piece is closed with a few smooth faces. They wear
+// what the land's own cliffs wear (lib/biome_soils.gdshaderinc bs_face), the wall of scans from the side they look to, so ledges, joints and clefts go
+// round the crag. xyz: how it leans, as the world lies; w: its light, 1 on the whole
+vec4 cr_wall(vec3 p, vec3 g, float size, vec3 dx, vec3 dy) {
+	vec3 w = max(abs(g) - vec3(0.20, 0.45, 0.20), 0.0);
+	w /= max(length(w), 1e-4);
+	vec3 lean = vec3(0.0);
+	vec2 rest = vec2(0.0);
+	for (int k = 0; k < 3; k++) {
+		float much = k == 0 ? w.x : (k == 1 ? w.z : w.y);
+		if (much < 0.02) {
+			continue;
+		}
+		vec2 uv = (k == 0 ? vec2(p.z, -p.y) : (k == 1 ? vec2(p.x, -p.y) : p.zx)) / size;
+		vec2 gx = (k == 0 ? vec2(dx.z, -dx.y) : (k == 1 ? vec2(dx.x, -dx.y) : dx.zx)) / size;
+		vec2 gy = (k == 0 ? vec2(dy.z, -dy.y) : (k == 1 ? vec2(dy.x, -dy.y) : dy.zx)) / size;
+		vec4 a = (textureGrad(wall_n, vec3(uv, float(wall_at)), gx, gy) - vec4(0.5, 0.5, 0.5, 0.568)) * much;
+		lean += 2.0 * (k == 0 ? vec3(0.0, a.y, a.x) : (k == 1 ? vec3(a.x, a.y, 0.0) : vec3(-a.y, 0.0, a.x)));
+		rest += a.zw;
+	}
+	return vec4(lean, clamp(1.0 + 0.95 * rest.y, 0.30, 1.35) * (1.0 + 1.5 * rest.x));
+}
+
 void fragment() {
 	k_sun_shade = klight_sun(v_w);
 	float dist = distance(v_w, CAMERA_POSITION_WORLD);
@@ -108,6 +139,13 @@ void fragment() {
 		sc = vec4(v_rock * ls, 0.5);
 		ao = low;
 		wn = normalize(mix(n, g, 0.6) + dn * 1.2);
+		if (wall_at >= 0) {
+			vec4 w = cr_wall(v_r + v_id.x * vec3(37.0, 11.0, 53.0), g, WALL_M * v_size, dxw, dyw);
+			wn = normalize(mix(n, g, 0.35) + dn * 0.8 + 1.15 * w.xyz);
+			ls *= w.w;
+			sc = vec4(v_rock * ls, clamp(0.5 * w.w, 0.0, 1.0));
+			ao = low * min(w.w, 1.0);
+		}
 	} else {
 		// the scan's own frame, from the way its picture lies on the surface
 		vec3 pa = cross(dyw, n);

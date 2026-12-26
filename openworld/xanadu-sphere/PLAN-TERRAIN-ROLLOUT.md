@@ -358,11 +358,12 @@ from sixty metres off was airbrushed. Three pictures fill that gap (`godot/tools
 - **A wall:** the scanned cliff and faces, some ninety side by side and one behind the other, on a square that repeats. It is laid on whatever is
   rock and steep, from the side, at three of four sizes at once (a tile of 43, 168, 654 or 2,550 m, by the metres in a pixel), so a face has its
   blocks at one's feet and its buttresses from over a valley. Ledges, joints and clefts lean the light and hold their own shade; the biome's beds colour them, and
-  its snow lies on them.
+  its snow lies on them. A wall that looks between north and east is read from both sides, the one passing into the other over some fifteen degrees: cut
+  from one to the other it hung in strips, like torn posters.
 - **A meadow and a stony slope,** seen from above, where the drawn grass and the near ground leave off (24 to 80 m): hummocks and tussocks, straw where they
   catch the light; or scanned stones by the thousand, as many as the soil is stony. None on a dune, a pan or a salt.
 
-A pixel is rock or it is meadow or it is rubble, so one read serves for all three. By the compiler's estimate it costs the shader 0.7% (32,162 cycles in 95 registers,
+A pixel is rock or it is meadow or it is rubble, so one read serves for all three. By the compiler's estimate it costs the shader 0.7% (32,193 cycles in 95 registers,
 31,948 before); read one by one, in two registers more, it was a quarter. **Dropped:** pieces of scanned
 cliff set on the walls themselves, in courses and as buttresses, to 2.2 km. From afar they were popcorn, from near they hung by their open undersides.
 **Left:** against the sky a wall is still as smooth as its posts, 4 m apart at the nearest.
@@ -411,7 +412,8 @@ slice". Sixteen places shot on foot beside the slice said: the ground at one's f
   keeps its ground to the millimetre: no high shape within 40 m of a town, station, trail, cut or river, and only low humps, a metre at most, across a
   station's square (`--no-station-humps`). By and large 1.8 m, 11 m at most. It costs a worker 40 to 70 thousandths of a second a tile, the card nothing.
 - **Standing rock** (`godot/krator/rocks/krock_crag.gd`; `--no-crags`): the slice's scans, in the biome's own rock, let into the steep sides of knolls and here and there
-  beside a trail, with what broke off them at the foot. `"crags"` in the biome's `"land"` says how many.
+  beside a trail, with what broke off them at the foot. `"crags"` in the biome's `"land"` says how many. The scans were taken from in front; the two thirds of a
+  piece they do not show wear the wall of scans of T5b.
 - **Flowers** (`godot/krator/wildflowers/flower_plants.gd`; `--old-flowers`): plants with leaves, stems and four shapes of head in place of crossed cards, in drifts that thin
   out at the edge in place of ruled beds. The palettes and the patches that read from afar are the owner's and stay.
 - **Leaves** (`godot/shaders/lib/land_green.gdshaderinc`; `--no-land-green`): the green ones are drawn toward their biome's own grass (`"green"` in its `"woods"`), and none
@@ -444,7 +446,7 @@ slice". Sixteen places shot on foot beside the slice said: the ground at one's f
 - `godot/tests/xanadu_land_shape_test.gd -- --xanadu` (headless, 20 checks, with their negatives): nothing that stands moves by a millimetre, the
   trails, shores and rivers keep their level, a border does not step, and the chunks, the collision and `height_at` agree.
 - `godot/tests/xanadu_ways_test.gd -- --soils` (headless, 16 checks): the trails as the near ground and the plants read them.
-- `godot/tests/xanadu_crags_test.gd -- --soils` (headless, 23 checks): the crags stand in the ground, off the trails, out of the yards and the water,
+- `godot/tests/xanadu_crags_test.gd -- --soils` (headless, 25 checks): the crags stand in the ground, off the trails, out of the yards and the water,
   in their biome's rock.
 - `godot/tests/xanadu_light_test.gd -- --soils` (headless, 8 checks; also with `--look=low`, and 2 with `--old-light`): the day's light, and that the
   night, the giant's eclipse and every other scene keep theirs.

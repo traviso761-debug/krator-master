@@ -171,7 +171,7 @@ vec4 bs_bed(int row, vec3 ps, vec3 nrm, float pxm, float pxy, out vec3 face, out
 		float jn = floor(jx + 0.5);
 		float gape = smoothstep(-0.02, 0.20, wob + 0.5 * hsh(vec2(jn, bi)) - 0.25);
 		crack = max(crack, 0.9 * fd * gape * bs_crack(abs(jx - jn) * wd, 0.04 * m, pxm));
-		shade *= (1.0 + 0.10 * r * fd) * (1.0 - 0.40 * crack);
+		shade *= (1.0 + 0.10 * r * fd) * (1.0 - (bs_wide_at < 0 ? 0.40 : 0.16) * crack);
 	} else {
 		// (a round noise cut at a level draws rings on a face, so both of these are drawn out long, two of them across each other so a
 		// face that runs along one still has the other)
@@ -228,7 +228,7 @@ vec4 bs_bed(int row, vec3 ps, vec3 nrm, float pxm, float pxy, out vec3 face, out
 		shelf *= 0.75 * cut * own;
 		float crack = max((g0 && jf < 0.5) || (g1 && jf >= 0.5) ? 0.0 : gone * bs_crack(min(jf, 1.0 - jf) * wd, (0.02 + 0.05 * gone) * m, pxm),
 			0.5 * cut0 * step(0.001, fd) * smoothstep(-0.10, 0.25, wob + 0.7 * (hs - 0.5)) * bs_crack(kf * tall, 0.07 * m, pxy));
-		shade = (1.0 + (0.16 * rs + 0.08 * r) * fd) * (1.0 - 0.55 * fd * crack);
+		shade = (1.0 + (0.16 * rs + 0.08 * r) * fd) * (1.0 - (bs_wide_at < 0 ? 0.55 : 0.18) * fd * crack);     // (a scanned face has its own)
 		u = smoothstep(0.22, 0.78, f + rs * 0.12 * fd);
 	}
 	face.xz = one_way ? vec2(0.77, 0.64) * lean : vec2(-0.64, 0.77) * lean;
@@ -330,6 +330,34 @@ vec4 bs_wide(int layer, vec2 at, vec2 gx, vec2 gy) {
 		per /= 3.9;
 	}
 	return s * vec4(2.0, 2.0, 1.0, 1.0);
+}
+
+// the wall's reading: from the side it looks to. One that looks between the two is read from both, and over some fifteen degrees the one passes into the
+// other: cut from one to the other a wall that runs just there hung in strips, like torn posters. What it finds, packed: how it leans, as the world lies
+// (x, z; y), and its light, 1 on the whole
+uvec2 bs_face(vec3 ps, vec3 nrm, uvec3 grad, float much) {
+	float turn = smoothstep(-0.13, 0.13, abs(nrm.x) - abs(nrm.z));      // 1: from the east
+	vec2 way = vec2(1.0 - turn, turn) * (much / length(vec2(1.0 - turn, turn)));      // (two laid over each other blur: so much stronger each)
+	vec3 lean = vec3(0.0);
+	vec2 rest = vec2(0.0);
+	for (int k = 0; k < 6; k++) {
+		bool east = k > 2;
+		float w = east ? way.y : way.x;
+		if (w < 0.01) {
+			continue;
+		}
+		vec2 gx = vec2(east ? unpackHalf2x16(grad.x).y : unpackHalf2x16(grad.x).x, -unpackHalf2x16(grad.z).x);
+		vec2 gy = vec2(east ? unpackHalf2x16(grad.y).y : unpackHalf2x16(grad.y).x, -unpackHalf2x16(grad.z).y);
+		float l = clamp((0.5 * log2(max(length(gx) * length(gy), 1.0e-6)) + 3.55) / 1.963, 0.0, 1.999);
+		int n = east ? k - 3 : k;
+		w *= n == 0 ? 1.0 - fract(l) : (n == 1 ? 1.0 : fract(l));
+		float per = exp2(-1.963 * (float(n) + floor(l))) / 43.0;
+		vec4 v = (textureGrad(bs_n, vec3(vec2(east ? ps.z : ps.x, -ps.y) * per + vec2(0.37, 0.61) * float(n), float(bs_wide_at)), gx * per, gy * per)
+			- vec4(0.5, 0.5, 0.5, 0.568)) * w;
+		lean += 2.0 * vec3(east ? 0.0 : v.x, v.y, east ? v.x : 0.0);
+		rest += v.zw;
+	}
+	return uvec2(packHalf2x16(lean.xz), packHalf2x16(vec2(lean.y, clamp(1.0 + 0.95 * rest.y, 0.30, 1.35) * (1.0 + 1.5 * rest.x))));
 }
 
 struct BsSoil {
@@ -776,11 +804,12 @@ BsGround bs_ground(vec3 pw, vec3 ps, vec3 dx, vec3 dy, vec3 nrm, float up, float
 		float gt = 0.5 + BS_GRASS * log(gc / (1.0 - gc));   // the noise's own spread, so the share is the share
 		float ge = 0.06 + 0.09 * smoothstep(0.3, 3.0, pxm);
 		float gr = mix(smoothstep(gn - ge, gn + ge, gt), gc, thin);
-		float grass = gr * (rest + pa + sl * 0.75 + ho * 0.35);
+		float hg = gr * (p2.w < 0.0 ? -p2.w : 0.35);      // (a pan's floor is bare, a meadow is greenest there)
+		float grass = gr * (rest + pa + sl * 0.75) + ho * hg;
 		rest *= 1.0 - gr;
 		pa *= 1.0 - gr;
 		sl *= 1.0 - gr * 0.75;
-		ho *= 1.0 - gr * 0.35;
+		ho *= 1.0 - hg;
 		float lu = clamp(smoothstep(p5.x, p5.y, rain) + lush, 0.0, 1.0);
 		o.sward += grass * ks;
 		o.lush += lu * ks;
@@ -840,31 +869,24 @@ BsGround bs_ground(vec3 pw, vec3 ps, vec3 dx, vec3 dy, vec3 nrm, float up, float
 #ifndef NEAR_LIE
 	// SEEN FROM AFAR (the wide pictures, bs_wide): a wall reads as its scan; a meadow, past the drawn grass and the near ground, as hummocks and tussocks,
 	// straw where they catch the light; bare broken ground as rubble, as stony as its soil is (its second texel's fourth number: none on a dune or a salt
-	// pan). ONE of the three a pixel, whichever it mostly is, let go where the next begins: asked one by one, in their own places, they cost the shader two
-	// registers, and with them a quarter of its speed. So it is done here, with all the rest packed away. What it finds goes on in scan: a wall's lean, tone
-	// and openness, a slope's lean alone (its second number is 0 then)
+	// pan). ONE of the three a pixel, whichever it mostly is: asked one by one, in their own places, they cost the shader two registers, and with them a
+	// quarter of its speed. So it is done here, with all the rest packed away. What it finds goes on in scan: a wall's lean and light (bs_face), a slope's
+	// lean alone (its second number is 0 then)
 	uvec2 scan = uvec2(0u);
 	if (bs_wide_at >= 0) {
-		bool wall = o.rock > 0.5;
-		int layer = 0;
-		float much;
-		if (wall) {
-			much = (1.0 - smoothstep(0.78, 0.92, nrm.y)) * smoothstep(0.50, 0.56, o.rock);
+		if (o.rock > 0.5) {
+			float sheer = 1.0 - smoothstep(0.78, 0.92, nrm.y);
+			if (sheer > 0.01) {
+				scan = bs_face(ps, nrm, grad, sheer);
+			}
 		} else {
 			float grass = clamp(o.sward, 0.0, 1.0);
 			float broken = (1.0 - grass) * bs_t((two & 63) + 1, (two & 8191) >> 6).a;
-			layer = grass > broken ? 1 : 2;
-			much = smoothstep(24.0, 80.0, eye) * (1.0 - smoothstep(0.44, 0.50, o.rock)) * max(grass, broken) * smoothstep(0.0, 0.25, abs(grass - broken));
-		}
-		if (much > 0.01) {
-			bool east = abs(nrm.x) + 0.5 * unpackHalf2x16(edge).y > abs(nrm.z);
-			vec4 gg = vec4(unpackHalf2x16(grad.x), unpackHalf2x16(grad.y));
-			vec2 gh = unpackHalf2x16(grad.z);
-			vec4 w = bs_wide(layer, wall ? vec2(east ? ps.z : ps.x, -ps.y) : ps.xz, wall ? vec2(east ? gg.y : gg.x, -gh.x) : gg.xy, wall ? vec2(east ? gg.w : gg.z, -gh.y) : gg.zw) * much;
-			if (wall) {
-				scan = uvec2(packHalf2x16(w.xy), packHalf2x16(w.zw));
-			} else {
-				vec3 c = vec3(unpackHalf2x16(held.y), unpackHalf2x16(held.z).x) * (1.0 + w.z * (layer == 1 ? vec3(2.2, 1.7, 0.7) : vec3(1.8))) * clamp(1.0 + 0.85 * w.w, 0.35, 1.35);
+			float much = smoothstep(24.0, 80.0, eye) * max(grass, broken);
+			if (much > 0.01) {
+				bool turf = grass > broken;
+				vec4 w = bs_wide(turf ? 1 : 2, ps.xz, unpackHalf2x16(grad.x), unpackHalf2x16(grad.y)) * much;
+				vec3 c = vec3(unpackHalf2x16(held.y), unpackHalf2x16(held.z).x) * (1.0 + w.z * (turf ? vec3(2.2, 1.7, 0.7) : vec3(1.8))) * clamp(1.0 + 0.85 * w.w, 0.35, 1.35);
 				held.y = packHalf2x16(c.rg);
 				held.z = packHalf2x16(vec2(c.b, unpackHalf2x16(held.z).y));
 				scan.x = packHalf2x16(0.71 * w.xy);
@@ -889,14 +911,12 @@ BsGround bs_ground(vec3 pw, vec3 ps, vec3 dx, vec3 dy, vec3 nrm, float up, float
 		float open = 1.0;
 #ifndef NEAR_LIE
 		if (scan.y != 0u) {
-			vec4 sc = vec4(unpackHalf2x16(scan.x), unpackHalf2x16(scan.y));
-			float sheer = 1.0 - smoothstep(0.78, 0.92, nrm.y);
-			// (the beds keep a third of the ledges that were worked out for them. By how much is rock it would be a register more: it shows nowhere,
-			// for where that begins the soil lies between)
-			face = face * (1.0 - 0.65 * sheer) + 1.15 * (east ? vec3(0.0, sc.y, sc.x) : vec3(sc.x, sc.y, 0.0));
-			open = clamp(1.0 + 0.95 * sc.w, 0.30, 1.35);
-			bd.rgb *= open * (1.0 + 1.5 * sc.z);
-			o.shelf = max(o.shelf, 0.9 * smoothstep(0.30, 0.75, sc.y));
+			vec2 lit = unpackHalf2x16(scan.y);
+			// (the beds keep a third of the ledges that were worked out for them)
+			face = face * (0.35 + 0.65 * smoothstep(0.78, 0.92, nrm.y)) + 1.15 * vec3(unpackHalf2x16(scan.x).x, lit.x, unpackHalf2x16(scan.x).y);
+			open = lit.y;
+			bd.rgb *= open;
+			o.shelf = max(o.shelf, 0.9 * smoothstep(0.30, 0.75, lit.x));
 		}
 #endif
 		// (the bed's colour, and as near the eye a share of its picture's own hue left in: without it the redbed cliffs greyed as one walked off)

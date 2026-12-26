@@ -58,6 +58,8 @@ func setup(ground: Object, opts := {}) -> void:
 	Cat.data()
 	ctx = Scatter.make_ctx(int(opts.get("seed", 0x524F434B)), opts.merged({"own": own, "packs": packs}))
 	ctx["crags"] = crags
+	if crags:
+		Cat.crag_walls(ground.get("mat_ground") if "mat_ground" in ground else null)
 
 
 func _exit_tree() -> void:

@@ -23,6 +23,7 @@ class Row:
 	var rock := Vector2.ZERO
 	var high := Vector2.ZERO          # drawn heights its high soil comes in between
 	var hollow := 0.0
+	var damp := 0.35             # how much of a hollow the grass takes, where it grows at all
 	var level := -1.0
 	var rain := Vector2.ZERO          # its grass
 	var share := 0.0
@@ -113,6 +114,7 @@ func _read(rules: Dictionary, map: Dictionary, img: Image, at: Vector2) -> void:
 		r.high = _heights(rules, b["high_m"])
 		var ho: Dictionary = b["hollow"]
 		r.hollow = float(ho["share"])
+		r.damp = float(ho.get("grass", BiomeSoils.HOLLOW_GRASS))
 		r.level = cos(deg_to_rad(float(ho["level_deg"]))) if ho.has("level_deg") else -1.0
 		var sw: Dictionary = b["sward"]
 		r.rain = Vector2(float((sw["rain_mm"] as Array)[0]), float((sw["rain_mm"] as Array)[1]))
@@ -302,7 +304,7 @@ func grass(x: float, z: float, y: float, up: float, wet: float) -> PackedFloat32
 		var on := _soils(r, up, up_j, yj, low, bog, rag)
 		var gc := clampf((r.share * smoothstep(r.rain.x, r.rain.y, rain) + 0.12 * dish) * (1.0 - smoothstep(r.to.x, r.to.y, yj)), 0.004, 0.996)
 		var gt := 0.5 + GRASS_EDGE * log(gc / (1.0 - gc))
-		var g := lerpf(smoothstep(gn - 0.06, gn + 0.06, gt), gc, 0.30) * (on.x + on.z * 0.75 + on.y * 0.35)
+		var g := lerpf(smoothstep(gn - 0.06, gn + 0.06, gt), gc, 0.30) * (on.x + on.z * 0.75 + on.y * r.damp)
 		var q := r.stones
 		var high := maxf(1.0 - _short(1.0 - smoothstep(r.rock.y, r.rock.x, up_j), 2.5) - on.x - on.y - on.z - on.w, 0.0)
 		out[6] += lerpf(on.x * q[0] + on.y * q[1] + on.z * q[2] + on.w * q[3] + high * q[4], q[5], g) * ks

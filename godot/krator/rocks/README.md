@@ -44,7 +44,9 @@ steep side of a large one with their fallen blocks at the foot, a single face on
 outcrop here and there. The pieces are the hero slice's six scans (`data/hero/ground/rocks.bin`: a cliff, two faces, three blocks),
 scaled, turned and half of them mirrored, seated by the scan's real underside, so no corner hangs in the air. How many is the biome's
 (`"crags"` in `terrain_rules.json`, 0 to 1), the colour its rock's (`shaders/near/crag.gdshader`: the scan's own light and bumps, the
-biome's beds, lichen, moss and dust, soil at the foot). What is near the walker is solid. Kept out of what every class is kept out of,
+biome's beds, lichen, moss and dust, soil at the foot). The scans were taken from in front: two thirds of a cliff or a face is closed by
+plain sides, and those wear the wall of scans the land's own cliffs wear (`crag_walls`; `--no-wide-ground` leaves them plain). What is near
+the walker is solid. Kept out of what every class is kept out of,
 and off the trails. Only with `--soils`; `--no-crags` turns them off. Test: `tests/xanadu_crags_test.gd` (headless, on the drawn world).
 
 **Tests**: `tests/third_party/rock_scatter_test.gd` (headless; each rule with its negative), `rock_scatter_shots.gd` (windowed

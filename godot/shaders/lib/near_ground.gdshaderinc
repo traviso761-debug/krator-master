@@ -224,4 +224,10 @@ float ng_rank(vec2 toe) { return smoothstep(0.24, 0.76, 0.6 * ng_vn(toe, 74, 17)
 float ng_tall(vec2 b, float g, float rank, vec4 kind) {
 	return kind.x * mix(0.26, 1.12, pow(b.x, 1.9)) * (0.60 + 0.40 * g) * mix(0.76, 1.18, rank) * step(b.y, min(g * mix(0.45, 1.55, rank), 0.96) * kind.y) * step(0.05, g);
 }
+// the short growth between them: how tall it stands (metres) and how much of it there is (0 to 1). Where there is little of it, it stands in tufts with
+// bare ground between, not as a blade here and a blade there; and where there is next to none, none
+vec2 ng_short(vec2 toe, float g, float rank, vec4 kind) {
+	return vec2(kind.z * mix(0.55, 1.35, rank) * (0.70 + 0.30 * g), kind.w * mix(0.66, 1.08, rank)
+		* smoothstep(-0.10, 0.14, 1.45 * g - 0.12 - 0.65 * ng_vn(toe, 600, 43) - 0.35 * ng_vn(toe, 1500, 57)) * smoothstep(0.09, 0.22, g));
+}
 #endif

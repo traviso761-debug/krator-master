@@ -69,11 +69,10 @@ void vertex() {
 	float H;
 	float many;
 	if (turf) {
-		// (where there is little of it, it stands in tufts with bare ground between, not as a blade here and a blade there)
-		H = kind.z * mix(0.55, 1.35, thick) * (0.70 + 0.30 * g);
-		many = kind.w * mix(0.66, 1.08, thick) * smoothstep(-0.10, 0.14, 1.45 * g - 0.12 - 0.65 * ng_vn(toe, 600, 43) - 0.35 * ng_vn(toe, 1500, 57));
-		// (and where there is next to none none of it is drawn: a lone blade is a bright speck from ten steps off)
-		many *= smoothstep(0.09, 0.22, g) * mix(1.0, smoothstep(0.16, 0.42, g), smoothstep(6.0, 16.0, distance(toe - ng_shift, ng_eye.xz)));
+		vec2 grown = ng_short(toe, g, thick, kind);
+		H = grown.x;
+		// (a lone blade is a bright speck from ten steps off)
+		many = grown.y * mix(1.0, smoothstep(0.16, 0.42, g), smoothstep(6.0, 16.0, distance(toe - ng_shift, ng_eye.xz)));
 	} else {
 		H = ng_tall(b, g, thick, kind);
 		many = clamp(0.34 + 1.5 * H, 0.0, 1.0);             // a tussock keeps as many of its blades as its size asks
@@ -237,9 +236,10 @@ void fragment() {
 void light() {
 	float nl = dot(NORMAL, LIGHT);
 	float d = clamp(nl * 0.80 + 0.20, 0.0, 1.0);
-	// a dry blade is a thin window: it glows with the sun behind it
+	// a blade is a thin window: it lets through nearly what it gives back, and glows with the sun behind it. (With half that a meadow seen against the
+	// light was dark hairs on a pale floor)
 	float b = max(dot(-VIEW, LIGHT), 0.0);
-	float thru = clamp(v_k.z, 0.0, 1.3) * (0.30 * clamp(-nl * 0.8 + 0.35, 0.0, 1.0) + 1.05 * b * b * b * b);
+	float thru = clamp(v_k.z, 0.0, 1.3) * (0.62 * clamp(-nl * 0.8 + 0.35, 0.0, 1.0) + 1.05 * b * b * b * b);
 	float att = klight_att(ATTENUATION, LIGHT_IS_DIRECTIONAL, LIGHT, VIEW_MATRIX, k_sun_shade);
 	DIFFUSE_LIGHT += (vec3(d) + vec3(1.0, 0.88, 0.60) * thru + 0.55 * clamp(v_k.w, 0.0, 1.0)) * clamp(v_k.y, 0.0, 1.0) * att * LIGHT_COLOR / PI;
 }

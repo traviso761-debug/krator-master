@@ -129,6 +129,17 @@ static func crags() -> bool:
 	return true
 
 
+## the sides no scan shows (two thirds of a cliff or a face: it was taken from in front) wear the wall of scans the land's own cliffs wear, where the
+## ground is drawn by the biomes' soils (`ground`: its material, krator/biome_soils.gd); else a stone's grain and no more
+static func crag_walls(ground: Variant) -> void:
+	var g := ground as ShaderMaterial
+	var at: Variant = g.get_shader_parameter("bs_wide_at") if g != null else null
+	var on := at != null and int(at) >= 0
+	for m: ShaderMaterial in _crag_mats.values():
+		m.set_shader_parameter("wall_n", g.get_shader_parameter("bs_n") if on else null)
+		m.set_shader_parameter("wall_at", int(at) if on else -1)
+
+
 # the underside of a scan: the lowest point of each of FEET columns of its box. It is cut off as raggedly as it was broken, up to half its height
 # between one end and the other, so its box says little of where it touches the ground
 const FEET := Vector2i(8, 4)

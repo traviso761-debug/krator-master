@@ -2,7 +2,7 @@ extends SceneTree
 ## STANDING ROCK (krator/rocks/krock_crag.gd: the class "crag"): the repo's own scanned cliffs, faces and blocks let into the knolls the land
 ## has of its own (krator/land_shape.gd) and broken out of the held ground here and there, by the biomes' rules. Headless: the planner's records
 ## are read, and what the streamer makes of them; how they look is for tests/xanadu_terrain_look.gd.
-##   godot --headless --path godot --script res://tests/xanadu_crags_test.gd [-- --no-crags]
+##   godot --headless --path godot --script res://tests/xanadu_crags_test.gd [-- --no-crags | --no-wide-ground]
 ## Needs godot/data/xanadu-drawn (openworld/xanadu-sphere/tools/bake_drawn_ground.py) and godot/data/hero/ground (git lfs pull).
 
 const Region := preload("res://krator/xa_region_ground.gd")
@@ -14,6 +14,7 @@ const Crag := preload("res://krator/rocks/krock_crag.gd")
 const Stream := preload("res://krator/rocks/krock_stream.gd")
 const Cat := preload("res://krator/rocks/krock_catalog.gd")
 const RockMeta := preload("res://tools/rock_meta.gd")
+const BiomeSoils := preload("res://krator/biome_soils.gd")
 ## the drawn world's own metres (as xanadu_field_stones_test has them)
 const SPOTS := {"High Rift": Vector2(-155334.0, -59682.0), "Catch": Vector2(-212458.0, -81512.0), "Rift": Vector2(-240457.0, -59773.0), "Xanadu": Vector2(-236500.0, -61500.0)}
 const N := 4                      # cells of 256 m either way
@@ -285,5 +286,17 @@ func _run() -> void:
 					box = box.expand(p)
 				hit = hit or (box.size.length() > 0.8 * float(w0["h"]) and Vector2(box.get_center().x, box.get_center().z).distance_to(_xz(w0)) < 0.5 * float(w0["r"]) + 1.0)
 	ok("the walls near the walker are solid", hit, "%d hulls" % s.stats["shapes"])
+	# the sides no scan shows
+	var mats: Array = Cat._crag_mats.values()
+	var wall := func() -> Array: return mats.map(func(m: ShaderMaterial) -> int: return int(m.get_shader_parameter("wall_at")))
+	var bare: Array = wall.call()
+	BiomeSoils.switch_on(region.get("mat_ground"), off)
+	Cat.crag_walls(region.get("mat_ground"))
+	var pics := mats[0].get_shader_parameter("wall_n") as Texture2DArray
+	if OS.get_cmdline_user_args().has("--no-wide-ground"):
+		ok("--no-wide-ground: their blind sides keep a stone's grain", wall.call().all(func(n: int) -> bool: return n == -1) and pics == null)
+	else:
+		ok("their blind sides wear the land's own wall of scans", mats.size() == 6 and pics != null and wall.call().all(func(n: int) -> bool: return n >= 0 and n < pics.get_layers()), "layer %s of %d" % [wall.call(), pics.get_layers() if pics else 0])
+		ok("  negative: not where the ground is not drawn by the biomes' soils", bare.all(func(n: int) -> bool: return n == -1), str(bare))
 	print("%d passed, %d failed" % [passes, fails])
 	quit(1 if fails > 0 else 0)
