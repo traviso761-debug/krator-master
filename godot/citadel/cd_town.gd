@@ -4,6 +4,7 @@ extends RefCounted
 const Cd := preload("res://citadel/cd_kit.gd")
 const Shell := preload("res://citadel/cd_shell.gd")
 const Ground := preload("res://citadel/cd_ground.gd")
+const Place := preload("res://citadel/cd_place.gd")
 const DATA := "res://data/erehwon-city/town-laid.json"
 const SIZES := [[20, 16, 15], [16, 16, 9], [16, 12, 6], [20, 16, 18], [24, 20, 12], [8, 12, 18], [8, 8, 15], [24, 16, 9], [8, 8, 9], [24, 32, 18], [32, 24, 21], [48, 48, 21], [24, 20, 33], [5, 8, 12]]
 const REACH := 900.0
@@ -13,13 +14,9 @@ static func v2(x: float, y: float) -> Vector2:
 	return Vector2(x, y)
 
 
-static func inside(x: float, z: float, m := 0.0) -> bool:
-	return absf(x) < 212.0 + m and z > -3.0 - m and z < 247.0 + m or absf(x) < 36.0 and z > -50.0 and z < 5.0
-
-
 static func build(z: Node3D) -> Dictionary:
 	var k: Cd = z.k
-	var d: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(DATA))
+	var d: Dictionary = Place.trim(JSON.parse_string(FileAccess.get_file_as_string(DATA)))      # (without what stood where the citadel stands)
 	var rng := RandomNumberGenerator.new()
 	rng.seed = 404
 	var n := 0
@@ -27,7 +24,7 @@ static func build(z: Node3D) -> Dictionary:
 	for l: Dictionary in d["lots"]:
 		var x: float = l["x"]
 		var zz: float = float(l["z"]) - 404.0
-		if inside(x, zz, 6.0) or v2(x, zz - 122.0).length() > REACH:
+		if v2(x, zz - 122.0).length() > REACH:
 			continue
 		var y := Ground.town(x, zz)
 		if y < Ground.LAKE + 1.0:
@@ -190,7 +187,7 @@ static func _way(k: Cd, q: Dictionary) -> void:
 		for s: float in [-1.0, 0.0, 1.0]:
 			var c := p + n * s
 			row.append(Vector3(c.x, maxf(Ground.town(c.x, c.y), Ground.town(p.x, p.y) - 0.3) + 0.10, c.y))
-		if not prev.is_empty() and not inside(p.x, p.y) and v2(p.x, p.y - 122.0).length() < REACH + 200.0:
+		if not prev.is_empty() and v2(p.x, p.y - 122.0).length() < REACH + 200.0:
 			for s in 2:
 				var A: Vector3 = prev[s]
 				var B: Vector3 = prev[s + 1]

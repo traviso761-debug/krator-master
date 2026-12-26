@@ -119,16 +119,24 @@ var _near: Array = []                     # those within 45 m of the eye: posed 
 
 
 # ================================================================================================================ setup
-func setup_simulation(day: float, hour: float) -> bool:
+## the book of ways: most of the time it takes, and it touches nobody else's tables, so that whoever is in a hurry may have it read beforehand and elsewhere (cd_mounted.gd)
+func read() -> bool:
 	if W.is_empty():
 		var t := FileAccess.get_file_as_string(SimPlan.FILE)
 		var j: Variant = JSON.parse_string(t) if t != "" else null
 		if not (j is Dictionary):
 			return false
 		W = j
+	if pos.is_empty():
+		_make_ways()
+	return true
+
+
+func setup_simulation(day: float, hour: float) -> bool:
+	if not read():
+		return false
 	walk_m_min = KMover.m_min("walk")
 	clock_min = floorf(day) * 1440.0 + hour * 60.0
-	_make_ways()
 	_make_places()
 	_make_stores()
 	needs = KTownNeeds.new(NEEDS)

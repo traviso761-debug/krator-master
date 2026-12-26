@@ -15,6 +15,7 @@ extends RefCounted
 ##      setpieces & fauna (`Setpieces`), plus oil-dynamo avenue streetlamps (`T.lit.s57bkv9741 = 0.35`).
 ## (The Caves of Ice `er.caves` is mounted independently via `res://xanadu/xa_caves_of_ice_mount.gd`.)
 
+const CdPlace := preload("res://citadel/cd_place.gd")
 const XsLakeTownBuild := preload("res://xsphere/xs_lake_town_build.gd")
 const XaPbrMaterials := preload("res://xanadu/xa_pbr_materials.gd")
 const XaCavesOfIceTown := preload("res://xanadu/xa_caves_of_ice_town.gd")
@@ -46,7 +47,7 @@ func load_data(dir: String = DATA_DIR) -> bool:
 	var gd: Variant = JSON.parse_string(FileAccess.get_file_as_string(gm_p))
 	if not (ld is Dictionary) or not (gd is Dictionary):
 		return false
-	laid = ld as Dictionary
+	laid = CdPlace.trim(ld as Dictionary) if CdPlace.on() else ld as Dictionary      # (--citadel: without the old palace)
 	ground_meta = gd as Dictionary
 	_h_q = FileAccess.get_file_as_bytes(gb_p)
 	_nx = int(ground_meta.get("nx", 0))

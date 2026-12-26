@@ -9,6 +9,7 @@ const Craft := preload("res://citadel/cd_craft.gd")
 const Flow := preload("res://citadel/cd_flow.gd")
 const Ground := preload("res://citadel/cd_ground.gd")
 const Town := preload("res://citadel/cd_town.gd")
+const Place := preload("res://citadel/cd_place.gd")
 const SHADER := preload("res://citadel/shaders/cd_land.gdshader")
 const TEX := "res://data/ground_layers/xanadu/tex/"
 const FINE := Rect2(-240, -140, 480, 144)
@@ -172,9 +173,9 @@ static func _alph(k: Cd) -> void:
 
 ## the last stretch of the Golden Way, as the town laid it: a stair as wide as a house, lamps down both its sides
 static func _golden_way(z: Node3D, k: Cd) -> void:
-	var top := Vector3(0, -29.4, -39.6)
-	var drop := 52.0
-	var run := 53.6
+	var top := Place.WAY_TOP
+	var drop := Place.WAY_DROP
+	var run := Place.WAY_RUN
 	Sets.flight(z, top, v2(0, -1), 9.0, drop, run, {"key": "cu.sl"})
 	var down := v2(-run, -drop).normalized()
 	for s: float in [-1.0, 1.0]:
@@ -209,7 +210,7 @@ static func _trees(z: Node3D) -> void:
 		var r := lerpf(215.0, 640.0, sqrt(rng.randf()))
 		var x := cos(a) * r
 		var zz := 122.0 + sin(a) * r
-		if Town.inside(x, zz, 7.0) or absf(x) < 10.0 and zz < 0.0:
+		if Place.taken(x, zz, 10.0, 10.0, 0.0) or absf(x) < 10.0 and zz < 0.0:
 			continue
 		var y := Ground.town(x, zz)
 		var sl := v2(Ground.town(x + 3, zz) - Ground.town(x - 3, zz), Ground.town(x, zz + 3) - Ground.town(x, zz - 3)).length() / 6.0

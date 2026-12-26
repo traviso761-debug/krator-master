@@ -51,6 +51,7 @@ var sim_hour := Plan.HOUR
 var clock_on := true
 var daylight := {"day": 1.0, "dark": 0.0, "to": Vector3.UP, "sun": Vector3.ONE, "exp": 1.0}
 var _opt := {"zones": "", "gi": true, "rebake": false, "try": {}, "people": true}
+var env: Environment = null      # what the eye sees by: the sky's own; in the open world one of the citadel's, lent to the sky while one is within (cd_mounted.gd)
 var _env := {}
 var _title: Label = null
 var _subt: Label = null
@@ -62,6 +63,48 @@ var _fixed_zone := ""
 func _ready() -> void:
 	var t0 := Time.get_ticks_msec()
 	_parse_base_cli()
+	_options()
+	process_priority = 10
+	if _cli_day >= 0.0:
+		sim_day = floorf(_cli_day)
+	if _cli_hour >= 0.0:
+		sim_hour = _cli_hour
+	_fine(true)
+	_setup_sky_and_roots(Plan.SITE_PX, 1.0, sim_hour, 260.0)
+	sky.day = sim_day
+	sky.hour = sim_hour
+	env = sky.env
+	_setup_environment()
+	RenderingServer.environment_set_volumetric_fog_volume_size(112, 112)
+	RenderingServer.environment_set_volumetric_fog_filter_active(true)
+	RenderingServer.environment_set_ssao_quality(RenderingServer.ENV_SSAO_QUALITY_MEDIUM, true, 0.5, 2, 50.0, 300.0)
+	_reckon()
+	_build_zones()
+	print("CITADEL built in %d ms" % (Time.get_ticks_msec() - t0))
+	_tick_day(0.0, true)
+	_setup_player_and_camera()
+	SnWalker.round_foot(walker)
+	cam.near = 0.08
+	cam.cull_mask = 0xFFFFF
+	cam.fov = 70.0
+	_setup_standard_hud(_pois())
+	_setup_hands()
+	_build_sim()
+	var first := _start()
+	if _cli_walk.x == INF:
+		_cli_walk = Vector2((first[0] as Vector3).x, (first[0] as Vector3).z)
+	_apply_cli_view_or_batch(_cli_walk, float(first[1]))
+	if _batch_jobs.is_empty() and not _cli_has_eye:
+		_place_walker((first[0] as Vector3).x, (first[0] as Vector3).z, (first[0] as Vector3).y)
+	safe = walker.global_position
+	_enter(_zone_at(eye_at() if not walk_mode else here(walker.global_position) + Vector3(0, 1.0, 0)), true)
+	print("CITADEL ready in %d ms: %s" % [Time.get_ticks_msec() - t0, str(stats.get("citadel", {}))])
+	if _batch_jobs.is_empty() and _shot_path == "" and DisplayServer.get_name() != "headless":
+		mats.call("cook_rest")
+
+
+## what was asked for on the command line
+func _options() -> void:
 	for a: String in OS.get_cmdline_user_args():
 		if a.begins_with("--zones="):
 			_opt["zones"] = a.get_slice("=", 1)
@@ -73,16 +116,10 @@ func _ready() -> void:
 			_opt["people"] = false
 		elif a.begins_with("--try="):
 			_opt["try"][a.get_slice("=", 1)] = a.get_slice("=", 2)
-	process_priority = 10
-	if _cli_day >= 0.0:
-		sim_day = floorf(_cli_day)
-	if _cli_hour >= 0.0:
-		sim_hour = _cli_hour
-	_fine(true)
-	_setup_sky_and_roots(Plan.SITE_PX, 1.0, sim_hour, 260.0)
-	sky.day = sim_day
-	sky.hour = sim_hour
-	_setup_environment()
+
+
+## the plan's frames, its rooms, a box round each zone; and the shelves of stuffs and of furniture, empty as yet
+func _reckon() -> void:
 	for id: String in Plan.ZONES:
 		frames[id] = Plan.frame(id)
 	rooms = Plan.rooms()
@@ -96,15 +133,10 @@ func _ready() -> void:
 	dress = Dress.new(mats)
 	Things.data = "res://citadel/things.json"
 	Things.thin = PackedStringArray(["wa.", "cau.", "worn", "shade", "blind", "void", "stain", "soot"])
-	_build_zones()
-	print("CITADEL built in %d ms" % (Time.get_ticks_msec() - t0))
-	_tick_day(0.0, true)
-	_setup_player_and_camera()
-	SnWalker.round_foot(walker)
-	cam.near = 0.08
-	cam.cull_mask = 0xFFFFF
-	cam.fov = 70.0
-	_setup_standard_hud(_pois())
+
+
+## the line that says what [E] would do, the names of the places, and the hand itself
+func _setup_hands() -> void:
 	hud = PROMPT.new()
 	add_child(hud)
 	_setup_title()
@@ -112,18 +144,6 @@ func _ready() -> void:
 	add_child(touch)
 	touch.call("setup", self)
 	picker.add("citadel", func(c: Dictionary) -> Array: return touch.call("offers", c))
-	_build_sim()
-	var first := _start()
-	if _cli_walk.x == INF:
-		_cli_walk = Vector2((first[0] as Vector3).x, (first[0] as Vector3).z)
-	_apply_cli_view_or_batch(_cli_walk, float(first[1]))
-	if _batch_jobs.is_empty() and not _cli_has_eye:
-		_place_walker((first[0] as Vector3).x, (first[0] as Vector3).z, (first[0] as Vector3).y)
-	safe = walker.global_position
-	_enter(_zone_at(eye_at() if not walk_mode else here(walker.global_position) + Vector3(0, 1.0, 0)), true)
-	print("CITADEL ready in %d ms: %s" % [Time.get_ticks_msec() - t0, str(stats.get("citadel", {}))])
-	if _batch_jobs.is_empty() and _shot_path == "" and DisplayServer.get_name() != "headless":
-		mats.call("cook_rest")
 
 
 func height_at(_x: float, _z: float) -> float:
@@ -154,10 +174,17 @@ func _want(id: String) -> bool:
 
 
 func _build_zones() -> void:
+	var made := _draw_zones()
+	for id: String in made:
+		var t := Time.get_ticks_msec()
+		_make_zone(made[id][0])
+		_count_zone(id, made[id][0], made[id][1], Time.get_ticks_msec() - t, _light_zone(id, made[id][0]))
+
+
+## every zone drawn by its builder, and all the stuffs and furniture they ask for fetched: id -> [the zone, how long it took]
+func _draw_zones() -> Dictionary:
 	var made := {}
-	var tot := {"tris": 0, "meshes": 0, "parts": 0, "cols": 0}
-	var keys := {"common": true}
-	keys.clear()
+	var keys := {}
 	var want := {}
 	for id: String in ORDER:
 		var path: String = (_opt["try"] as Dictionary).get(id, B + id + ".gd")
@@ -194,32 +221,43 @@ func _build_zones() -> void:
 		keys[q] = true
 	mats.call("load_all", keys.keys())
 	print("CITADEL %d stuffs read in %d ms; missing %s; furniture missing %s" % [keys.size(), Time.get_ticks_msec() - t0, str(mats.get("missing")), str(dress.get("missing"))])
-	for id: String in made:
-		var z: Node3D = made[id][0]
-		var t1 := Time.get_ticks_msec()
-		Touch.dress(z)
-		z.call("finish", town_root)
-		_place_figures(z)
-		_place_props(z)
-		var how := ""
-		if _opt["gi"]:
-			z.call("choose")
-			z.call("plain", true)
-			how = Light.bake(z, _opt["rebake"])
-			z.call("plain", false)
-			z.set_meta("gis", z.find_children("*", "VoxelGI", false, false))
-			if KFxSwitch.on("cd_trim"):
-				for v: VoxelGI in z.get_meta("gis"):
-					_trim(v)
-		zones[id] = z
-		for p: ReflectionProbe in (z.get("probes") as Array):
-			p.visible = false
-		take(z.get("probes"))
-		var st: Dictionary = z.get("stats")
-		for q: String in tot:
-			tot[q] += int(st.get(q, 0))
-		print("  %s: %d ms drawn, %d ms made; %d tris, %d meshes, %d parts, %d colliders, %d lamps, %d pieces; light %s" % [id, made[id][1], Time.get_ticks_msec() - t1, st["tris"], st["meshes"], st["parts"], st["cols"], (z.get("lamps") as Array).size(), (z.get("props") as Array).size(), how])
-	stats["citadel"] = tot
+	return made
+
+
+## what the builder drew becomes meshes, bodies, lamps and things
+func _make_zone(z: Node3D) -> void:
+	Touch.dress(z)
+	z.call("finish", town_root)
+	_place_figures(z)
+	_place_props(z)
+
+
+## and has the light its lamps and windows throw back, baked or out of the store (it must be in the scene for that). Its name for the log
+func _light_zone(id: String, z: Node3D) -> String:
+	var how := ""
+	if _opt["gi"]:
+		z.call("choose")
+		z.call("plain", true)
+		how = Light.bake(z, _opt["rebake"])
+		z.call("plain", false)
+		z.set_meta("gis", z.find_children("*", "VoxelGI", false, false))
+		if KFxSwitch.on("cd_trim"):
+			for v: VoxelGI in z.get_meta("gis"):
+				_trim(v)
+	zones[id] = z
+	for p: ReflectionProbe in (z.get("probes") as Array):
+		p.visible = false
+	take(z.get("probes"))
+	return how
+
+
+func _count_zone(id: String, z: Node3D, drawn: int, made: int, how: String) -> void:
+	var st: Dictionary = z.get("stats")
+	var tot: Dictionary = stats.get_or_add("citadel", {"tris": 0, "meshes": 0, "parts": 0, "cols": 0})
+	for q: String in tot:
+		tot[q] += int(st.get(q, 0))
+	print("  %s: %d ms drawn, %d ms made; %d tris, %d meshes, %d parts, %d colliders, %d lamps, %d pieces; light %s" % [id, drawn, made, st["tris"], st["meshes"], st["parts"], st["cols"], (z.get("lamps") as Array).size(),
+		(z.get("props") as Array).size(), how])
 
 
 ## a box of bounced light reaches further than was asked: the engine rounds its shorter sides up to a half, a quarter, an eighth of the longest, toward +x, +y and +z, and
@@ -353,6 +391,11 @@ func _tick_day(dt: float, now := false) -> void:
 	sky.hour = sim_hour
 	sky.day = sim_day
 	sky._update()
+	_by_the_sky()
+
+
+## the lamps, the glass, the sun on the floors and what the eye is told of the day, after the sky as it now is
+func _by_the_sky() -> void:
 	var L: Dictionary = sky.look_now
 	var s: Dictionary = sky.state
 	var c: Color = sky.sun.light_color
@@ -392,7 +435,6 @@ func _two_shadows(sun: float) -> void:
 
 # ------------------------------------------------------------------ the eye and the air
 func _setup_environment() -> void:
-	var env: Environment = sky.env
 	env.tonemap_mode = Environment.TONE_MAPPER_AGX
 	env.tonemap_white = 8.0
 	env.ssao_enabled = true
@@ -424,9 +466,6 @@ func _setup_environment() -> void:
 	var sober := KFxSwitch.on("cd_sober")
 	env.adjustment_contrast = 1.08 if sober else 1.05
 	env.adjustment_saturation = 1.0 if sober else 1.10
-	RenderingServer.environment_set_volumetric_fog_volume_size(112, 112)
-	RenderingServer.environment_set_volumetric_fog_filter_active(true)
-	RenderingServer.environment_set_ssao_quality(RenderingServer.ENV_SSAO_QUALITY_MEDIUM, true, 0.5, 2, 50.0, 300.0)
 
 
 func _spec(id: String) -> Dictionary:
@@ -563,7 +602,6 @@ func _set_air(sp: Dictionary, k: float) -> void:
 	var want := {"exp": float(sp.get("exp", 1.0 if out else 1.25)), "fog": float(sp.get("fog", 0.4 if out else 3.0)) * 0.001, "gif": float(sp.get("gif", 0.35)), "sky": 1.0 if out else 0.0, "under": 1.0 if sp.has("amb") else 0.0}
 	for q: String in want:
 		_env[q] = lerpf(float(_env.get(q, want[q])), want[q], k)
-	var env: Environment = sky.env
 	env.volumetric_fog_density = _env["fog"]
 	env.volumetric_fog_albedo = sp.get("fogc", Color(0.94, 0.90, 0.84))
 	env.volumetric_fog_gi_inject = _env["gif"]
@@ -576,7 +614,6 @@ func _stop_down(sp := {}) -> void:
 		return
 	if sp.is_empty():
 		sp = _spec(active)
-	var env: Environment = sky.env
 	env.tonemap_exposure = float(_env["exp"]) * lerpf(1.0, float(daylight["exp"]), float(_env["sky"]))
 	if sp.has("amb"):
 		env.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
@@ -655,6 +692,28 @@ func _physics_process(dt: float) -> void:
 func _process(dt: float) -> void:
 	if not _cut.is_empty():
 		cam.global_position = _cut["at"]
+	_live(dt)
+	if _rest > 0:
+		_rest -= 1
+		_batch_wait += 1
+		if _rest == 0:
+			get_viewport().scaling_3d_scale = _full
+			_shot_t[1] = Time.get_ticks_msec()
+	_tick_shots_and_cam(dt, "THE CITADEL · Erehwon", "%s\n%s" % [str(_spec(active).get("title", "")), str(_spec(active).get("sub", ""))])
+	if not _cut.is_empty():
+		cam.global_transform = _cut["xf"]
+		env.background_mode = Environment.BG_COLOR
+		env.background_color = Color.BLACK
+		env.tonemap_exposure = float(_cut["bright"])
+		env.fog_enabled = false
+		sky.sun.directional_shadow_max_distance = cam.far
+		sky.sun.directional_shadow_fade_start = 1.0
+	_tick_fog()
+	_sort_lamps()
+
+
+## a moment of the house: which room one is in, what is shown, the hour, the people, the hand
+func _live(dt: float) -> void:
 	var eye := eye_at()
 	_enter(_zone_at(eye))
 	if active != "":
@@ -671,23 +730,6 @@ func _process(dt: float) -> void:
 	_tick_prompt(dt)
 	_tick_title(dt)
 	_tick_probes(eye)
-	if _rest > 0:
-		_rest -= 1
-		_batch_wait += 1
-		if _rest == 0:
-			get_viewport().scaling_3d_scale = _full
-			_shot_t[1] = Time.get_ticks_msec()
-	_tick_shots_and_cam(dt, "THE CITADEL · Erehwon", "%s\n%s" % [str(_spec(active).get("title", "")), str(_spec(active).get("sub", ""))])
-	if not _cut.is_empty():
-		cam.global_transform = _cut["xf"]
-		sky.env.background_mode = Environment.BG_COLOR
-		sky.env.background_color = Color.BLACK
-		sky.env.tonemap_exposure = float(_cut["bright"])
-		sky.env.fog_enabled = false
-		sky.sun.directional_shadow_max_distance = cam.far
-		sky.sun.directional_shadow_fade_start = 1.0
-	_tick_fog()
-	_sort_lamps()
 
 
 ## where the walker's feet are (the eye less a person's height, when one flies)
@@ -709,13 +751,16 @@ func _build_sim() -> void:
 	if not bool(_opt["people"]) or not KFxSwitch.on("cd_people"):
 		return
 	var t := Time.get_ticks_msec()
-	sim = SimLayer.new()
-	sim.name = "Sim"
-	if not bool(sim.call("setup_simulation", sim_day, sim_hour)):
-		push_warning("citadel: nobody lives here: the book of ways could not be read")
-		sim.free()
-		sim = null
-		return
+	if sim != null:      # (they were here before: the citadel in the open world, come back to)
+		sim.call("jump_to", sim_day, sim_hour)
+	else:
+		sim = _new_sim()
+		sim.name = "Sim"
+		if not bool(sim.call("setup_simulation", sim_day, sim_hour)):
+			push_warning("citadel: nobody lives here: the book of ways could not be read")
+			sim.free()
+			sim = null
+			return
 	add_child(sim)
 	if touch != null:
 		sim.set("player_inv", touch.get("inv"))      # (one bag)
@@ -728,6 +773,10 @@ func _build_sim() -> void:
 			folk.free()
 			folk = null
 	print("CITADEL %d residents in %d ms" % [(sim.get("citizens") as Array).size(), Time.get_ticks_msec() - t])
+
+
+func _new_sim() -> Node:
+	return SimLayer.new()
 
 
 func _tick_sim(dt: float) -> void:
@@ -953,7 +1002,7 @@ func _tick_fog() -> void:
 		_fog_n = 0
 	_fog_eye = p
 	if _fog_n < 14:
-		sky.env.volumetric_fog_temporal_reprojection_amount = minf(FOG_KEEP, float(_fog_n) / float(_fog_n + 1))
+		env.volumetric_fog_temporal_reprojection_amount = minf(FOG_KEEP, float(_fog_n) / float(_fog_n + 1))
 		_fog_n += 1
 
 
@@ -1029,7 +1078,7 @@ func _on_batch_hook(j: Dictionary) -> void:
 func _capture(out: String) -> void:
 	super(out)
 	print("  (settled in %.1f s, drawn in %.1f s)" % [(_shot_t[1] - _shot_t[0]) * 0.001, (Time.get_ticks_msec() - _shot_t[1]) * 0.001])
-	print("  %s %05.2f: day %.2f sun %.2f exp %.2f; %d draw calls, %.2f M triangles; %d MB of textures, %d MB of buffers" % [active, sim_hour, daylight["day"], sky.sun.light_energy, sky.env.tonemap_exposure, Performance.get_monitor(Performance.RENDER_TOTAL_DRAW_CALLS_IN_FRAME),
+	print("  %s %05.2f: day %.2f sun %.2f exp %.2f; %d draw calls, %.2f M triangles; %d MB of textures, %d MB of buffers" % [active, sim_hour, daylight["day"], sky.sun.light_energy, env.tonemap_exposure, Performance.get_monitor(Performance.RENDER_TOTAL_DRAW_CALLS_IN_FRAME),
 		Performance.get_monitor(Performance.RENDER_TOTAL_PRIMITIVES_IN_FRAME) / 1e6, Performance.get_monitor(Performance.RENDER_TEXTURE_MEM_USED) / 1048576.0, Performance.get_monitor(Performance.RENDER_BUFFER_MEM_USED) / 1048576.0])
 
 
@@ -1052,11 +1101,11 @@ func _set_cut(j: Dictionary) -> void:
 				if is_instance_valid(q[0]):
 					(q[0] as Node).set(q[1], q[2])
 			_shown.clear()
-			sky.env.volumetric_fog_enabled = KFxSwitch.on("fog")
-			sky.env.ssr_enabled = KFxSwitch.on("ssr")
-			sky.env.glow_enabled = KFxSwitch.on("glow")
-			sky.env.background_mode = Environment.BG_SKY
-			sky.env.fog_enabled = true
+			env.volumetric_fog_enabled = KFxSwitch.on("fog")
+			env.ssr_enabled = KFxSwitch.on("ssr")
+			env.glow_enabled = KFxSwitch.on("glow")
+			env.background_mode = Environment.BG_SKY
+			env.fog_enabled = true
 		return
 	if not was:
 		_cam0 = [cam.near, cam.far, sky.sun.directional_shadow_fade_start]
@@ -1077,9 +1126,9 @@ func _set_cut(j: Dictionary) -> void:
 	cam.size = float(j["size"])
 	cam.far = off + float(j.get("deep", 60.0))
 	cam.near = off
-	sky.env.volumetric_fog_enabled = false
-	sky.env.ssr_enabled = false
-	sky.env.glow_enabled = false
+	env.volumetric_fog_enabled = false
+	env.ssr_enabled = false
+	env.glow_enabled = false
 
 
 func _fine(on: bool) -> void:      # (sanctum.gd `_deep`: finer shadow maps, calmer grain, softer edges, whole reflections)

@@ -42,11 +42,30 @@ the open world site."* So `godot/citadel.tscn` opens on its own, with its cliff,
 | wall line X -208..208, Z 0..244 | the present `xa_slate_wall` line, x -208..208, z 404..648 |
 | north gate (0, 0), south gate (0, 244) | where the Golden Way and the South March avenue already arrive |
 
-- Nothing is built outside the wall line but the forebuilding on the cliff (Z -52..0, X -34..34), the outfall under it, and the last arches of
-  the aqueduct (X 214..262, Z 236..400), which stand where the town has no lots.
+- Nothing is built outside the wall line but the forebuilding on the cliff (Z -52..0, X -34..34), the last stretch of the Golden Way (a stair of 326 steps,
+  Z -96.7..-39.6, X -5.5..5.5), the outfall under it, and the last arches of the aqueduct with the pool and the cut that feed them (X 209..305, Z 236..408).
 - The drawn ground meets the town's own heights along the wall.
-- Every zone builder takes a transform, a height function and nothing else from the scene. `cd_mount.gd` puts the whole at a frame; its
-  test compares the seams. What the mount removes: the town's lots, props and stations inside the wall line (listed in the mount).
+
+**In the open world** it is the same scene, zone for zone, hung where the town of Erehwon has its old palace: `xanadu_open.gd ... -- --drawn --citadel` (off without
+the flag). `cd_place.gd` holds the rules, and the standalone scene's town goes by them too:
+
+- *The ground.* The open world's is one sheet with a corner every four metres and cannot have a hole. Within the walls, under the porch and at the four gates it is let
+  down half a metre under the lowest floor near each corner (`data/mount.bin`, measured from what is drawn: `tools/make_mount.py`); outside not one corner moves.
+- *The town.* `Place.trim` leaves out, by their footprints, what stands on the site: 245 lots (148 of them garden plots; 41 lie outside the walls, under the aqueduct and by the forebuilding), 13 stations, 5 set
+  pieces, 12 lamps; the Golden Way's ramp ends at the foot of our stair, and two lanes at the forebuilding's sides. The file of the town is not touched.
+- *Coming and going* (`cd_mount.gd`, `cd_mounted.gd`). Every zone is drawn on a worker, then a zone a frame comes into the scene, then the people. It goes when the town
+  goes; the household with its stores and purses, one's bag, and what one has seen and done are kept. Its hour is the world's; its walker, camera and sky are the world's.
+- *The eye* (`cd_lent.gd`). Within its rooms the citadel has its own exposure, fog and glow, laid over the world's environment at the end of each frame and taken off
+  before the next, so that the world never reads them for its own. Out of doors nothing is lent.
+- *The origin.* The open world shifts its origin when the eye is 4 km from it. On the road to the citadel it is brought there once, so that it does not move within.
+
+`tests/citadel_mount_test.gd` proves this in a stand-in for the open world (`tools/stand_in_world.gd`), which uses the town's own mount, the region's own arithmetic of
+cuts and a shifted origin: the ground outside is the town's to the millimetre and lies under every way and room; nothing of the old palace is left on the site; one
+walks from the town's road up the stair and through the gate into the court; the zones are the standalone's, count for count; it comes and goes twice and leaves
+nothing behind. **Not proved here:** a run in the open world itself, since the drawn ground (`data/xanadu-drawn/`) and the town's kit packs are baked on the owner's
+machine and not in the repo; so neither memory nor frame rate with town and citadel together. **Known:** from beyond the distance at which the town is drawn in full,
+its baked likeness still shows the old palace; between the town's coming and the citadel's the hill can stand bare for some seconds.
+
 - The Pleasure Dome stays black and white, with gold.
 
 ## 2a. The tone (the owner, 2026-12-24)
@@ -368,6 +387,7 @@ godot ... -s res://citadel/tools/rollcall.gd -- --day=3 --hour=10.9         # wh
 python3 tools/harness.py lock --lane auto --stall 5 -- godot --headless --path godot --script res://sanctum/tools/outline_boxes.gd -- --scene=res://citadel.tscn --no-gi --whole=16 --zones=<zone>
 python3 tools/harness.py lock --lane auto --stall 90 -- godot --headless --path godot -s res://tests/citadel_words_test.gd [-- <zone> ...]
 python3 tools/harness.py lock --lane auto --stall 90 -- godot --headless --path godot -s res://tests/citadel_hand_test.gd -- --no-gi --zones=court,tower,under,vizier,street
+python3 tools/harness.py lock --lane auto --stall 120 -- godot --headless --path godot -s res://tests/citadel_mount_test.gd -- --citadel --no-gi --zones=land,walls,shells,gate,court
 ```
 
 ## 10. How it is built
@@ -387,7 +407,8 @@ The method is `.claude/skills/grand-interiors/`, the example `godot/sanctum/`, w
 | `cd_things.gd` | what can be used, read, opened, taken and spoken to |
 | `tools/floors.gd`, `tests/citadel_walk_test.gd` | a visitor's body driven through every room, to every thing and along every edge |
 | `tools/gi_gaps.gd`, `tools/shades.gd`, `tools/inside_out.gd` | seams between the light boxes, sun-blockers, faces turned the wrong way |
-| `cd_mount.gd` | the whole at a frame in another scene |
+| `cd_place.gd`, `cd_mount.gd`, `cd_mounted.gd`, `cd_lent.gd`, `cd_z_road.gd` | the citadel in the open world (section 2): what gives way, its coming and going, the host there, the eye lent and given back, the land as far as it is ours |
+| `tools/make_mount.py`, `tools/stand_in_world.gd` | the lowest floors, measured; a stand-in for the open world, for the test of the seam and for pictures |
 
 Order: data and audits; kit; two zones end to end (the brightest, the Hall, and the darkest, the Sunless Sea); the rest by the way in; people; tests and drawings; a fresh critic; the second draft.
 

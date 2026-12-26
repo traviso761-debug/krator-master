@@ -10,6 +10,7 @@ extends RefCounted
 ##   - Warms kit GLBs ahead and builds `ErehwonCity` on a serialized `WorkerThreadPool` task.
 
 const XaErehwonCityTown := preload("res://xanadu/xa_erehwon_city_town.gd")
+const CdPlace := preload("res://citadel/cd_place.gd")
 
 const LAID_PATH := "res://data/erehwon-city/town-laid.json"
 const GROUND_META_PATH := "res://data/erehwon-city/town-ground.json"
@@ -54,7 +55,7 @@ func setup(p_region: RefCounted, p_holder: Node3D, table: Array) -> bool:
 	var gdoc: Variant = JSON.parse_string(FileAccess.get_file_as_string(GROUND_META_PATH))
 	if not (doc is Dictionary) or not (gdoc is Dictionary):
 		return false
-	laid = doc as Dictionary
+	laid = CdPlace.trim(doc as Dictionary) if CdPlace.on() else doc as Dictionary      # (--citadel: without the old palace)
 	ground_meta = gdoc as Dictionary
 	var fr: Dictionary = laid.get("frame", {})
 	var os_sp: Array = fr.get("origin_sphere", [-238000.0, -64200.0])

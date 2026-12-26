@@ -179,7 +179,12 @@ static func _of(z: Node3D, id: String) -> Dictionary:
 
 
 func setup(p_host: Node) -> void:
+	var back: Node = p_host.get("sim")      # (in the open world one can come back: then one's bag is as one left it, and nobody hands out a second long form)
+	var none: Array = [] if back == null else (CdWares.BROUGHT as Array).filter(func(id: String) -> bool: return int((back.call("get_player_inv") as RefCounted).call("count", id)) == 0)
 	super(p_host)
+	for id: String in none:
+		inv.call("remove", id, 1)
+	hl.set("gain", func() -> float: return 1.0 / maxf((host.get("env") as Environment).tonemap_exposure, 0.01))      # (by what the eye sees with, which in the open world is not always the sky's)
 	for b: String in ["m", "f", "s"]:      # (men, women and the Sultan move by a picture of their own)
 		hl.call("family", "folk_" + b, load("res://citadel/shaders/cd_hl_fill.gdshader"), load("res://citadel/shaders/cd_hl_line.gdshader"))
 	for id: String in (host.get("zones") as Dictionary):
