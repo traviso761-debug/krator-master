@@ -51,7 +51,11 @@ static var _activities_table: Dictionary = {}
 static var _body_templates: Dictionary = {} # body_id -> Dictionary
 
 var mode := "skywatch"                      # "skywatch" | "oidong"
-var external_sim_driven: bool = false
+var external_sim_driven: bool = false:      # a town's sim drives the crowd (step_external_pool) and says what its people hold
+	set(v):
+		external_sim_driven = v
+		for e in npcs:
+			_sync_act_prop(e, null)         # (what an activity of the crowd's own schedule put in a hand goes back first)
 var ground_fn: Callable = Callable()
 var stream: KratorWorldStream = null
 
@@ -494,6 +498,10 @@ func step_crowd(dt: float, hour_24: float, clock_rate: float, cam_pos: Vector3) 
 		if String(e["playing_clip"]) != want_clip:
 			var resolved := _resolve_anim(fig, want_clip)
 			fig.play(resolved)
+			# a clip that plays once returns to the last loop: for someone standing (take, give, nod) that is a stand, not
+			# the walk that brought them, or they walk on the spot for the rest of the stop
+			if fig is KCharFigure and not bool(e["moving"]) and fig.looping == String(e.get("move_clip", "walk")):
+				fig.looping = "idle"
 			if fig.has_method("loco_match"):
 				fig.loco_match(float(e["walk_speed"]))
 			e["playing_clip"] = want_clip
@@ -961,29 +969,18 @@ static func resolve_tier_body(people_id: String, tier_id: String, fallback_body:
 
 
 func _pick_idle_clip(e: Dictionary, wp: Dictionary) -> String:
-	if wp.has("clip") and String(wp["clip"]) != "":
-		return String(wp["clip"])
 	var act := String(wp.get("act", e.get("role_act", "idle")))
+	var clip := String(wp.get("clip", ""))
 	# a leader standing idle plays their own idle, not the crowd's gestures
-	if act == "idle":
-		var sig := signature_clip(e)
-		if sig != "":
-			return sig
-	var act_upper := act.to_upper()
-	if not _activities_table.is_empty() and _activities_table.has(act_upper):
-		var act_ctx := {
-			"seed": int(abs(int(e.get("seed", 1)) * 13 + int(_sim_clock_sec * 0.25))),
-			"people": String(e.get("people", "")),
-			"role": String(wp.get("role", e.get("tier", ""))),
-			"trade": String(wp.get("trade", e.get("trade", ""))),
-			"furniture": String(wp.get("furniture", "")),
-		}
-		var res := KChar.activity(_activities_table, act_upper, act_ctx)
-		if not bool(e.get("lock_hold", false)) and res.get("prop") is Dictionary and e.get("fig") != null:
-			_equip_valid_hold(e["fig"], res["prop"] as Dictionary, e)
-		var rclip := String(res.get("clip", ""))
-		if rclip != "":
-			return rclip
+	if clip == "" and act == "idle":
+		clip = signature_clip(e)
+	var does := {}
+	if clip == "":
+		does = _activity_of(e, wp, act)
+		clip = String(does.get("clip", ""))
+	_sync_act_prop(e, does.get("prop"))
+	if clip != "":
+		return clip
 	var pool: Array = IDLE_GESTURE_CLIPS
 	match act:
 		"observe":
@@ -998,6 +995,44 @@ func _pick_idle_clip(e: Dictionary, wp: Dictionary) -> String:
 	return String(pool[idx])
 
 
+## How data/activities.json has this figure do `act` at this waypoint (KChar.activity's {clip, prop, ...}), or {} when it is
+## left to the crowd's own pools: an act the table has not got, a clip this checkout's bake has not got (it would be walked on
+## the spot, _resolve_anim), and a plain "idle", which is a waypoint with nothing named: that keeps the crowd's gestures,
+## unless the table has an idle for this very figure (a crest priest's rod)
+func _activity_of(e: Dictionary, wp: Dictionary, act: String) -> Dictionary:
+	var rec: Variant = (_activities_table.get("activities", {}) as Dictionary).get(act.to_upper())
+	if not (rec is Dictionary):
+		return {}
+	var ctx := {
+		"seed": int(abs(int(e.get("seed", 1)) * 13 + int(_sim_clock_sec * 0.25))),
+		"people": String(e.get("people", "")),
+		"role": String(wp.get("role", e.get("tier", ""))),
+		"trade": String(wp.get("trade", e.get("trade", ""))),
+		"furniture": String(wp.get("furniture", "")),
+	}
+	if act == "idle" and not ["people", "role", "trade", "furniture"].any(func(k: String) -> bool: return (rec.get("by_" + k, {}) as Dictionary).has(ctx[k])):
+		return {}
+	var does := KChar.activity(_activities_table, act.to_upper(), ctx)
+	return does if _resolve_anim(e["fig"], String(does["clip"])) == String(does["clip"]) else {}
+
+
+## The hands while an activity lasts: its prop (KChar.activity's {R, L, both}; null: none) goes in when it is picked and stays
+## until the next one is. One with no prop gives the figure back the hold it had before
+func _sync_act_prop(e: Dictionary, prop: Variant) -> void:
+	var fig: Variant = e.get("fig")
+	var want: Dictionary = _valid_hold(prop) if prop is Dictionary and not external_sim_driven else {}
+	if not (want.has("R") or want.has("L")):
+		want = {}                               # (none of it is in this checkout)
+	if want == e.get("act_hold", {}) or bool(e.get("lock_hold", false)) or fig == null or not fig.has_method("hold"):
+		return
+	if not e.has("own_hold"):
+		e["own_hold"] = _hold_of(fig)
+	fig.call("hold", want if not want.is_empty() else e["own_hold"])
+	e["act_hold"] = want
+	if want.is_empty():
+		e.erase("own_hold")
+
+
 ## carry_props: the figure holds e["carry"] (a prop id; "" or absent: empty-handed) in the hand its record names, its own
 ## hold kept in the other hand; on clearing it gets back the hold it had before it took the load. Only a change is acted on
 static func _sync_carry(e: Dictionary, fig: Variant) -> void:
@@ -1009,16 +1044,8 @@ static func _sync_carry(e: Dictionary, fig: Variant) -> void:
 		if String(e.get("carry_shown", "")) == "":
 			e["carry_shown"] = String(e.get("carry", ""))
 			return
-	var cur_held = fig.get("held")
 	if String(e.get("carry_shown", "")) == "" and not e.has("carry_base"):
-		var base := {}
-		if cur_held is Dictionary:
-			for side in ["R", "L"]:
-				if (cur_held as Dictionary).get(side) != null:
-					base[side] = (cur_held as Dictionary)[side]
-			if bool((cur_held as Dictionary).get("both", false)):
-				base["both"] = true
-		e["carry_base"] = base
+		e["carry_base"] = _hold_of(fig)
 	var hold_d: Dictionary = (e.get("carry_base", {}) as Dictionary).duplicate()
 	if want_id != "":
 		var rec_v = (fig.get("props") as Dictionary).get(want_id, {}) if fig.get("props") is Dictionary else {}
@@ -1035,9 +1062,21 @@ static func _sync_carry(e: Dictionary, fig: Variant) -> void:
 		e.erase("carry_base")
 
 
-static func _equip_valid_hold(fig: Variant, hold_spec: Dictionary, entry: Dictionary = {}) -> void:
-	if fig == null or not fig.has_method("hold") or hold_spec.is_empty():
-		return
+## what a figure has in its hands now, as the hold spec that puts it back
+static func _hold_of(fig: Variant) -> Dictionary:
+	var out := {}
+	var held: Variant = fig.get("held")
+	if held is Dictionary:
+		for side in ["R", "L"]:
+			if (held as Dictionary).get(side) != null:
+				out[side] = (held as Dictionary)[side]
+		if bool((held as Dictionary).get("both", false)):
+			out["both"] = true
+	return out
+
+
+## a hold spec with only the props this checkout has
+static func _valid_hold(hold_spec: Dictionary) -> Dictionary:
 	var clean_hold := {}
 	for side in ["R", "L"]:
 		var pid = hold_spec.get(side)
@@ -1047,6 +1086,13 @@ static func _equip_valid_hold(fig: Variant, hold_spec: Dictionary, entry: Dictio
 		clean_hold["both"] = bool(hold_spec["both"])
 	elif clean_hold.get("R") != null and clean_hold.get("L") == null and String(clean_hold["R"]).contains("spear"):
 		clean_hold["both"] = true
+	return clean_hold
+
+
+static func _equip_valid_hold(fig: Variant, hold_spec: Dictionary, entry: Dictionary = {}) -> void:
+	if fig == null or not fig.has_method("hold") or hold_spec.is_empty():
+		return
+	var clean_hold := _valid_hold(hold_spec)
 	if clean_hold.is_empty():
 		return
 	var sig := JSON.stringify(clean_hold)

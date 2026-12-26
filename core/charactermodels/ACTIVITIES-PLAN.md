@@ -203,7 +203,10 @@ game can read the same records to stand the actor at the furniture. Still owed: 
 1. **Done (2026-11-25).** `data/activities.json` with today's clips (sections 2-4's ✓ and ~ rows), the lookup in both
    runtimes (`KCHAR.activity`, `KChar.activity`; 1568 golden cases), the unmapped list (`tests/check_activities.py`:
    none unmapped; 39 entries marked `gap`), and Longsong's figures on it (its `CLIP()` reads the table). Voth's
-   citizens are not on it yet: they are the next consumer.
+   citizens are not on it yet: they are the next consumer. In Godot the shared crowd (`godot/krator/sim_crowd.gd`) asks
+   it for the activity a waypoint names, on the crowd's own schedules (it found none until 2026-12-26: it looked a level
+   too high; `godot/tests/character/crowd_activity_test.gd`). The towns whose sims drive that crowd (`step_external_pool`:
+   the isles, Girder, Esper, Skywatch and the rest) still pick their clips in their own code and never ask the table.
 2. **Done.** The free clips: UAL's jab, cross, hook recovery, scratch (`claw_swipe`), dance, spell cast and held
    ready, formal walk, leaning on a rail (`lean_rail`), nod. The table uses them (CHAM and FESTIVAL dance, SOCIALIZE
    nods, LOAF leans).
