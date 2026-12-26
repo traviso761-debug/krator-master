@@ -15,6 +15,12 @@ func _init() -> void:
 	var mat := ShaderMaterial.new()
 	mat.shader = SHADER
 	material_override = mat
+	# (2026-12-26) a mote is a grain that catches the sun and a petal the size of a petal. Two hands' breadths across, against the open sky they read as
+	# snowballs and as pale discs hung in the air; with the land's new light (xa_look.gd DAY), --old-light keeps the old sizes
+	var a := OS.get_cmdline_user_args()
+	if a.has("--soils") and not a.has("--old-light"):
+		mat.set_shader_parameter("mote_r", Vector2(0.006, 0.013))
+		mat.set_shader_parameter("petal_r", Vector2(0.018, 0.034))
 
 	# Tiny 5-vertex, 4-triangle cupped diamond/petal mesh (VERTEX in [-1..1]^2, gently bowed in +Z)
 	var arr := []

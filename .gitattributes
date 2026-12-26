@@ -60,6 +60,8 @@ godot/data/oidong-valley/**/*.res filter=lfs diff=lfs merge=lfs -text
 godot/esper/cells/*.res filter=lfs diff=lfs merge=lfs -text
 # the open land's shrubs: their boughs' leaves (godot/tools/bake_scrub_leaves.py)
 godot/xanadu/scrub/*.res filter=lfs diff=lfs merge=lfs -text
+# the low plants' leaves, 72 pieces in one picture (godot/tools/bake_undergrowth_leaves.py)
+godot/xanadu/undergrowth/*.res filter=lfs diff=lfs merge=lfs -text
 # Battered Isle on the open world (settlements/battered-port/PLAN-GODOT.md): the region and Bè-tõ-pò's ground rings
 godot/data/battered-port/*.bin filter=lfs diff=lfs merge=lfs -text
 godot/data/battered-isle/*.bin filter=lfs diff=lfs merge=lfs -text

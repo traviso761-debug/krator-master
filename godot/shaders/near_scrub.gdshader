@@ -27,8 +27,8 @@ void fragment() {
 	// (what shows of it between the boughs is more leaves, in their shade)
 	vec2 p = abs(v_n.y) > 0.6 ? v_w.xz : vec2(v_w.x + v_w.z, -v_w.y);
 	vec4 t = textureLod(leaves, (vec2(0.10, 0.24) + 0.62 * abs(fract(p * 0.55) * 2.0 - 1.0)) * vec2(0.5, 0.25) + vec2(0.0, 0.5),
-		log2(max(length(fwidth(p)) * 0.55 * 1.24 * 256.0, 1.0)));
-	ALBEDO = c * mix(0.05, 0.36, t.r * t.a);
+		log2(max(length(fwidth(p)) * 0.55 * 1.24 * 0.5 * float(textureSize(leaves, 0).x), 1.0)));
+	ALBEDO = c * mix(0.15, 0.62, t.r * t.a);      // (darker, a shrub two steps off had black holes in it)
 #else
 	vec4 t = texture(leaves, UV);
 	ALBEDO = c * t.rgb * 0.94;
@@ -43,7 +43,11 @@ void fragment() {
 	ROUGHNESS = 0.85;
 	SPECULAR = 0.22;
 	k_specular = SPECULAR;
+#ifdef BODY
+	AO = mix(0.35, 1.0, v_deep);
+#else
 	AO = v_deep;
+#endif
 	AO_LIGHT_AFFECT = 0.35;
 }
 

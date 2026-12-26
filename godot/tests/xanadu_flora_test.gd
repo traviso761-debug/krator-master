@@ -468,12 +468,15 @@ func _cold_checks(flora: Node3D, region: RefCounted) -> void:
 				n += 1 if str(flora.call("_tree_species", x, z, y, u, u2)) != "" else 0
 		return n
 	var is_on: Variant = flora.get("_cold_bare")
+	var held: Variant = flora.get("lie")
+	flora.set("lie", null)                 # (the biomes' rules, --soils, keep plants off that scree by themselves: not what is looked at here)
 	flora.set("_cold_bare", true)
 	var cold: int = count.call(at)
 	var t := float((flora.call("zones", at.x, at.y, float(region.call("height_at", at.x, at.y))) as Dictionary)["temp"])
 	flora.set("_cold_bare", false)
 	var was: int = count.call(at)
 	flora.set("_cold_bare", is_on)
+	flora.set("lie", held)
 	ok("where it is too cold for all of the country's lists nothing of theirs stands", cold == 0, "%d plants in 1,600 places at %.1f C" % [cold, t])
 	ok("  negative: --flora-in-the-cold plants the valley's there", was > 40, "%d plants" % was)
 
@@ -507,13 +510,18 @@ func _grass_checks(grass: Node3D, smp: RefCounted, region: RefCounted, P: Vector
 		"farthest %.1f m" % near_far)
 	var bad_out := 0
 	var bad_foot := 0
+	var worst := Vector3.ZERO             # (metres off, how far from the asked point, how steep the ground is there)
 	for p: Vector3 in blades:
 		if bool(smp.call("kept_out", p.x, p.z)) or not (region.call("lake_at", p.x, p.z) as Dictionary).is_empty():
 			bad_out += 1
-		if absf(p.y - float(region.call("height_at", p.x, p.z))) > 0.3:
+		var off := absf(p.y - float(region.call("height_at", p.x, p.z)))
+		if off > 0.3:
 			bad_foot += 1
+		if off > worst.x:
+			worst = Vector3(off, Vector2(p.x, p.z).distance_to(P), Vector2(float(region.call("height_at", p.x + 1.0, p.z)) - float(region.call("height_at", p.x - 1.0, p.z)),
+				float(region.call("height_at", p.x, p.z + 1.0)) - float(region.call("height_at", p.x, p.z - 1.0))).length() * 0.5)
 	ok("no blade on a lake, a town's core or a trail", bad_out == 0, "%d of %d" % [bad_out, blades.size()])
-	ok("every blade's foot on the ground (0.3 m)", bad_foot == 0, "%d of %d" % [bad_foot, blades.size()])
+	ok("every blade's foot on the ground (0.3 m)", bad_foot == 0, "%d of %d; the worst %.2f m, %.0f m away, on a slope of %.2f" % [bad_foot, blades.size(), worst.x, worst.y, worst.z])
 	var towns_r: Array = (scene.get("flora") as Node).get("towns_r")
 	var neg_ok: bool = not towns_r.is_empty() and bool(smp.call("kept_out", float(towns_r[0][0]), float(towns_r[0][1])))
 	neg_ok = neg_ok and lake_mid != Vector3.INF and float(smp.call("water_h", lake_mid.x, lake_mid.z)) > float(region.call("height_at", lake_mid.x, lake_mid.z))

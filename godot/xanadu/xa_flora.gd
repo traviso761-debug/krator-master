@@ -34,6 +34,7 @@ const XaMaquis := preload("res://xanadu/xa_maquis.gd")
 const XaGH := preload("res://xanadu/xa_godshearth.gd")
 const XaOH := preload("res://xanadu/xa_oh.gd")
 const XaWest := preload("res://xanadu/xa_west.gd")
+const Undergrowth := preload("res://xanadu/xa_undergrowth.gd")
 ## THE UPLANDS' MAQUIS (xanadu/xa_maquis.gd): the kit's plantDry mix on the dry zone's clusters, as the kit draws its share
 ## of each (the library's tuft 14 + 8 of the kit's grasses, its blood grass 10, the four shrubs 8, 8, 8 and 6 of 100, the
 ## limestone 7): every cluster cell of the zone planted, the maquis gathered where the patch field is up (its mounds stand
@@ -44,6 +45,8 @@ var maquis_on := true
 var region: RefCounted = null
 var towns_r: Array = []             # [x, z, core r, footprint r] in the scene frame
 var lie: RefCounted = null          # the biomes' rules for what grows where (krator/biome_lie.gd), where the ground is drawn by them (--soils)
+var undergrown := false             # the low plants are real leaves (xanadu/xa_undergrowth.gd), coarser far off, and every cluster stands on the slope (_lay)
+var _ug_grown := {}                 # them, from the library's worker until the library is adopted
 var boulders := true                # false: scanned blocks lie in the turf instead of the kit's smooth striped ones (krator/rocks/krock_crag.gd _lone)
 var trail_bins := {}                # Vector2i (TRAIL_BIN cells, scene frame) -> true
 var way_bins := {}                  # the same of the trails worn into the ground, for the sward alone (xa_sampler.gd kept_out)
@@ -166,6 +169,12 @@ func setup(p_scene: Node3D, p_ground: RefCounted, p_cam: Camera3D) -> bool:
 					var op_t0 := Time.get_ticks_msec()
 					h.set("_opal_lp_baked", Swap.bake(op_job, 7))
 					h.set("_opal_lp_ms", Time.get_ticks_msec() - op_t0)
+			# the low plants out of real leaves (xanadu/xa_undergrowth.gd): grown here, set in place of the library's in _adopt_lib
+			if Undergrowth.wanted():
+				var ug_t0 := Time.get_ticks_msec()
+				var ug := Undergrowth.grow()
+				ug["ms"] = Time.get_ticks_msec() - ug_t0
+				h.set("_ug_grown", ug)
 		h.set("lib_ms", Time.get_ticks_msec() - t0))
 	preload("res://krator/kworkers.gd").track(_lib_task, "xa_flora library read")
 	return true
@@ -403,6 +412,7 @@ func _adopt_lib() -> void:
 		print("xa_flora: built %d orientalist flora prototypes (%d species) in %d ms" % [oriental_stats["protos"], oriental_stats["species"], oriental_stats["ms"]])
 	var op_baked: Dictionary = _lib_helper.get("_opal_lp_baked")
 	var op_lp_ms := int(_lib_helper.get("_opal_lp_ms"))
+	_ug_grown = _lib_helper.get("_ug_grown")
 	_lib_helper.free()
 	if lib_ok and maquis_on:
 		_add_maquis()
@@ -424,6 +434,12 @@ func _adopt_lib() -> void:
 	if _task != -1:
 		preload("res://krator/kworkers.gd").join(_task)
 		_task = -1
+	if lib_ok and not _ug_grown.is_empty():
+		var ug_st: Dictionary = Undergrowth.adopt(protos, by_species, _ug_grown)
+		undergrown = true
+		print("xa_flora: the low plants out of real leaves: %d kinds, %d prototypes, %d corners, in %d ms on the library's worker" % [
+			ug_st["kinds"], ug_st["protos"], ug_st["corners"], int(_ug_grown["ms"])])
+	_ug_grown = {}
 	# Oidong Valley's and the High Rift's own flora (xa_oh.gd: oh_flora.gd's five-stage species, already dressed), after the
 	# dresser so its passes never see their parts. Built on a worker into its own library (7.4 s on the main thread froze the
 	# walk), merged in _process between lattices (_merge_oh)
@@ -4381,8 +4397,32 @@ func _compute_staged_lattice(centre: Vector2) -> Dictionary:
 			elif XaOH.OhFlora.UNDERSTORY_SPECIES.has(sp):
 				oh_tally[sp] = int(oh_tally.get(sp, 0)) + 1
 			_xform(out[pkey], x, _cluster_y(sp, x, z, y), z, TAU * KRand.unit(KRand.mix32(h + 7)), sc_c)
+			if undergrown and not (sp in ["xa_lotus", "oppad"] or sp == XaOH.LOTUS):
+				_lay(out[pkey], float((protos[pkey] as Dictionary).get("crown_r", 1.0)) * sc_c)
 			n["clusters"] += 1
 	return {"centre": centre, "pools": out, "n": n, "stages": stg_n, "opal": opal_tally, "gh": gh_tally, "oh": oh_tally, "excl_bins": excl_bins}
+
+
+## THE FEET ON THE SLOPE (2026-12-26). A cluster is two to ten metres of plants and stood level, so on a hillside half of it hung in the air. The last one
+## in a pool's buffer is leaned with the ground under its four sides: a shear and not a turn (the X and Z columns get the ground's rise and nothing else
+## changes), so the feet follow the slope and what stands upright stays upright. r: how far it reaches from its middle
+func _lay(a: PackedFloat32Array, r: float) -> void:
+	var n := a.size() - 12
+	var x := a[n + 3]
+	var z := a[n + 11]
+	var e := maxf(0.5, 0.6 * r)
+	var w := float(ground.call("height_at", x - e, z))
+	var o := float(ground.call("height_at", x + e, z))
+	var b := float(ground.call("height_at", x, z - e))
+	var f := float(ground.call("height_at", x, z + e))
+	var gx := clampf((o - w) / (2.0 * e), -LEAN_MOST, LEAN_MOST)
+	var gz := clampf((f - b) / (2.0 * e), -LEAN_MOST, LEAN_MOST)
+	a[n + 4] = gx * a[n] + gz * a[n + 8]
+	a[n + 6] = gx * a[n + 2] + gz * a[n + 10]
+	a[n + 7] = minf(a[n + 7], (w + o + b + f) * 0.25 - 0.04)
+
+
+const LEAN_MOST := 1.1              # the steepest a cluster is leaned, metres up a metre along (none is laid past .8 at its middle)
 
 
 ## OUT OF THE RIVERS (2026-12-15): the lattices keep out of lakes and the baked wet field's wettest cells, but the drawn rivers
@@ -4457,11 +4497,15 @@ func _compute(centre: Vector2) -> Dictionary:
 				tkey = "%s@h%d" % [mid_key, quad]
 			elif pkey.ends_with("|2") and d <= SHADOW_R:
 				tkey = "%s@s%d" % [pkey, quad]
+			elif undergrown and d > Undergrowth.FAR and protos.has(pkey + "|far"):
+				draw = pkey + "|far"
+				tkey = draw
 			if not T.has(tkey):
 				T[tkey] = [draw, [], AABB(Vector3(x, y, z), Vector3.ZERO)]
 			var e: Array = T[tkey]
 			(e[1] as Array).append([buf, k])
-			e[2] = (e[2] as AABB).merge(AABB(Vector3(x - reach, y - 2.0, z - reach), Vector3(2.0 * reach, reach + 2.0, 2.0 * reach)))
+			var under := maxf(2.0, reach) if undergrown and pkey.begins_with("ug|") else 2.0      # (one leaned with the slope reaches down as well)
+			e[2] = (e[2] as AABB).merge(AABB(Vector3(x - reach, y - under, z - reach), Vector3(2.0 * reach, reach + under, 2.0 * reach)))
 	# each tile's buffer filled once from its [src_buf, index] pairs
 	for tkey: String in T.keys():
 		var e: Array = T[tkey]

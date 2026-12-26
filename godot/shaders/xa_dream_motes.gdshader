@@ -9,6 +9,8 @@ render_mode cull_disabled, blend_mix, depth_draw_never, specular_disabled, shado
 
 uniform vec3 box_ext = vec3(14.0, 6.0, 14.0);
 uniform float opaline_mode = 0.0;
+uniform vec2 mote_r = vec2(0.024, 0.048);     // a mote's radius, metres, the least and the most
+uniform vec2 petal_r = vec2(0.050, 0.088);    // half a petal's length
 
 varying float v_kind;      // 0 = glowing pollen/dew mote, 1 = curved silk blossom petal
 varying float v_fade;
@@ -76,14 +78,14 @@ void vertex() {
 	vec3 wp;
 	if (v_kind < 0.5) {
 		// Camera-facing soft glowing pollen mote (radius 2.4..4.8 cm)
-		float r_mote = mix(0.024, 0.048, h1.y) * v_fade;
+		float r_mote = mix(mote_r.x, mote_r.y, h1.y) * v_fade;
 		vec3 cam_r = INV_VIEW_MATRIX[0].xyz;
 		vec3 cam_u = INV_VIEW_MATRIX[1].xyz;
 		wp = center_w + (cam_r * VERTEX.x + cam_u * VERTEX.y) * r_mote;
 		v_wn = normalize(CAMERA_POSITION_WORLD - center_w);
 	} else {
 		// Tumbling 3D curved silk blossom petal (5.0..8.8 cm)
-		float sz = mix(0.050, 0.088, h1.z) * (0.35 + 0.65 * v_fade);
+		float sz = mix(petal_r.x, petal_r.y, h1.z) * (0.35 + 0.65 * v_fade);
 		float a1 = t * mix(1.2, 2.4, h0.y) + ph;
 		float a2 = t * mix(0.9, 1.8, h1.x) + ph * 1.7;
 		vec3 p_loc = vec3(VERTEX.x * 0.72, VERTEX.y, VERTEX.z * 0.24) * sz;

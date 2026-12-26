@@ -444,11 +444,20 @@ slice". Sixteen places shot on foot beside the slice said: the ground at one's f
 - **Shrubs as far as a kilometre** (2026-12-26, `godot/xanadu/xa_bushes.gd`; `--no-far-scrub`, `--old-scrub`): the ground paints a shrub on every cell of 8 m that has one, and to
   210 m a real one stood there. They stand to 1,150 m now (650 m with the plainest look), the far ones as plain lumps in the same light and tone, 108 triangles each and 24 past
   half a kilometre; the near ones have boughs of juniper, saltbush and shelf oak from the library's cards (`godot/tools/bake_scrub_leaves.py`) in place of leaves drawn a
-  hand long, several boughs to a shrub close by; and here and there they close to thickets some 30 m across. Most of the rest stand in drifts a few hundred metres long with open country between them: one in
+  hand long, several to a shrub close by, all their boughs to 60 m and one in three past it and in the sun's shadow maps (at Oidong 2.1 million triangles there; the old
+  shrubs had 2.6); and here and there they close to thickets some 30 m across. Most of the rest stand in drifts a few hundred metres long with open country between them: one in
   ten cells everywhere was a pattern to the horizon. **Cured on the way:** since the cells were baked to a tile of a kilometre (2026-12-11) no shrub had stood on its own paint,
   and the hills were strewn with the flat ovals of shrubs that were not there.
 - **Flowers** (`godot/krator/wildflowers/flower_plants.gd`; `--old-flowers`): plants with leaves, stems and four shapes of head in place of crossed cards, in drifts that thin
   out at the edge in place of ruled beds. The palettes and the patches that read from afar are the owner's and stay.
+- **The low plants** (2026-12-26, `godot/xanadu/xa_undergrowth.gd`; `--old-clusters`): what stands in every 5 m cell to 190 m. They came as the web pages drew them:
+  ferns, moss and cobra lilies on flat mats that had gone black, rock rose and lavender as smooth domes, the garrigue's stones as striped discs, box as clipped balls. Opal Valley's were worse
+  off: a stalk, its cup and its flower are three items there, set on one another and coloured by the page as it plants them, and here each was strewn by itself, and white.
+  Thirty-five kinds are grown again in the same places and sizes, out of the library's own cards (`godot/tools/bake_undergrowth_leaves.py` cuts 72 pieces of 30 cards into one
+  picture): fronds that arch from a crown, tussocks, mounds of sprigs, pitchers in sedge, whole chalices and bells. A cluster is one mesh and one material where it was three to
+  five, and past 85 m a third of the corners. **They stand on the slope:** a cluster is two to ten metres wide and was set level, so on a hillside half of it hung in the air, up to 2.9 m;
+  each is leaned with the ground under its four sides now, its feet on the slope and its stems upright (`_lay`), as are the other kinds. The meadow's own stick flowers and
+  shards of litter go where the ground underfoot brings real ones.
 - **Leaves** (`godot/shaders/lib/land_green.gdshaderinc`; `--no-land-green`): the green ones are drawn toward their biome's own grass (`"green"` in its `"woods"`), and none
   gives back more than twice the light that grass does. Purple, orange and white crowns keep their hue; no crown, of whatever colour, gives back more than half the
   light that falls on it (the white ones burnt out to one flat shape, and the grade darkened the land for them). In its own shade a crown keeps some of the sun; under a
@@ -459,7 +468,9 @@ slice". Sixteen places shot on foot beside the slice said: the ground at one's f
 - **The light** (`godot/xanadu/xa_look.gd` `DAY`; `--old-light`): by day a stronger, warmer sun, haze that takes the sky's colour, and the slice's own grade (`hero_grade.gd`) with
   this world's numbers. Dawn, night and the eclipse are as they were. In the shade there is the light that sunlit ground throws back, as warm as the ground
   is (`fill`: it goes with the sun's strength and height), beside the blue of the sky: without it whole valleys in a mountain's shade were blue and nearly
-  black. It is the engine's plain ambient colour, so it costs nothing; bounce light worked out for real (SDFGI) stays with the `photo` tier.
+  black. It is the engine's plain ambient colour, so it costs nothing; bounce light worked out for real (SDFGI) stays with the `photo` tier. Seen from that shade a slope in the
+  sun beyond burnt out, so the grade burns it in (`burn`): what is bright comes down by itself, smoothly, and the shade stays open. The motes and petals on the air
+  are the size of motes and petals (they were 5 to 17 cm across, and read as snowballs against the sky).
 
 ## 6. The checks
 

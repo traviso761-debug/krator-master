@@ -192,6 +192,11 @@ func terrain_h_quick(x: float, z: float) -> float:
 	return float(ground.call(&"height_at", x, z))
 
 
+## the height field itself at one point: for the few blades that stand where the land bends sharper than a lattice can say
+func height_exact(x: float, z: float) -> float:
+	return float(ground.call(&"height_at", x, z))
+
+
 ## a lattice tile, filled if it is not kept: one thread fills a tile, another that asks for it meanwhile waits for it (the
 ## sward's workers build neighbouring cells at once, and each filled the same tile: 1,089 height field calls a fill)
 var _filling := {}                   # Vector2i -> true: tiles a thread is filling (under _ht_mutex)

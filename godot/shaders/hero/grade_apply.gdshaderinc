@@ -12,7 +12,7 @@ layout(push_constant, std430) uniform Params {
 	float amount; float expose; float local; float grain;
 	float vignette; float toe; float seed; float adapt;
 	vec4 wb;           // how strong each balance is: near sun, near shade, far; saturation
-	vec4 more;         // contrast about middle grey
+	vec4 more;         // contrast about middle grey; how firmly what is bright is burnt in, and from what light on
 } p;
 
 float h12(vec2 q) { vec3 a = fract(vec3(q.xyx) * 0.1031); a += dot(a, a.yzx + 33.33); return fract((a.x + a.y) * a.z); }
@@ -37,6 +37,9 @@ void main() {
 	float l = max(dot(x, L), 1e-4);
 	float g = clamp(pow(max(la, 0.004) / 0.30, -p.local), 0.66, 1.60);
 	if (sky) g = mix(1.0, g, 0.6);
+	// burning in, as a printer does it: seen from a mountain's shade, where the meter opens the frame, a slope in the sun beyond comes down by itself,
+	// smoothly and with all that is drawn on it (the light round a place is what is read, not the place), instead of the whole frame being held down for it
+	else if (p.more.y > 0.0) g *= pow(1.0 + pow(la / max(p.more.z, 1e-3), 2.0), -p.more.y);
 	x *= g;
 	x *= clamp(pow(l / max(la, 0.004), 0.10), 0.80, 1.22);
 	l = max(dot(x, L), 1e-4);

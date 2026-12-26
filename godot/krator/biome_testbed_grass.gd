@@ -1257,7 +1257,8 @@ static func _make_ctx(smp: RefCounted) -> Dictionary:
 		smax = float(sv)
 	# the cells read in bulk (_build_cell_fast): a sampler that offers it, a biome with no station's special case
 	var fast := smp.has_method("grass_cell") and bid_g == "xanadu" and str(smp.get("stand_mode")) != "climax"
-	return {"base_dens": base_dens, "gtint": gtint, "bid": bid_g, "sid": sid_g, "rr_on": rr_on, "ring_smp": ring_smp, "smax": smax, "fast": fast,
+	var land: Variant = smp.get("ground") if smp.has_method("height_exact") else null
+	return {"bent": land != null and land.get("land_shape") != null, "base_dens": base_dens, "gtint": gtint, "bid": bid_g, "sid": sid_g, "rr_on": rr_on, "ring_smp": ring_smp, "smax": smax, "fast": fast,
 		"plume_on": has_plume and base_dens >= 0.22, "stand": str(smp.get("stand_mode")),
 		"kr_cb": (bid_g == "korona" and _env_on("KRATOR_KR_PASS")) or (bid_g == "clivobredos" and _env_on("KRATOR_CB_PASS"))}
 
@@ -1407,6 +1408,7 @@ const F_LAT := [1.0, 2.0, 4.0, 1.0]            # the ring's height lattice (the 
 const F_NK := [2, 1, 1, 2]                     # the normal's half span in lattice nodes (terrain_normal's 1.5-2.5 m)
 const F_GRID := [2.0, 4.0, 8.0, 2.0]           # the wet and colour grid
 const F_TALL := [0.48, 0.56, 0.64, 0.76]       # metres the clumps of a ring stand (_out_mesh): by the biomes' rules they stand as their grass does
+const F_BENT := 0.40                           # metres: the lattice's own bend (a second difference) from which a foot is read off the land
 var fast_cells := true                         # false: every cell a blade at a time (a test's negative)
 
 
@@ -1448,6 +1450,9 @@ static func _build_cell_fast(base: RefCounted, ring: RefCounted, ctx: Dictionary
 	var m := ceili(maxf(x1 - fx0, z1 - fz0) / g) + 2
 	var F: PackedFloat32Array = base.call(&"grass_fields", fx0, fz0, m, g)
 	var clear := bool(base.call(&"grass_cell", x0, z0, x1, z1))
+	# where the land has washes and gullies a few metres across (krator/land_shape.gd) the lattice cuts across their edges, by up to 0.6 m on the mid ring's
+	# 2 m: a blade there takes its foot from the land itself, at the most one in eleven. (Not the far ring: the land under it is drawn on posts of 4 m too)
+	var bent: bool = li != 2 and bool(ctx.get("bent", false))
 	var base_dens: float = ctx["base_dens"]
 	var smax: float = ctx["smax"]
 	var gtint: Vector3 = ctx["gtint"]
@@ -1559,6 +1564,10 @@ static func _build_cell_fast(base: RefCounted, ring: RefCounted, ctx: Dictionary
 			hn = ((hn ^ (hn >> 13)) * 1274126177) & 0x7FFFFFFF
 			if float((hn ^ (hn >> 16)) & 0xFFFFFF) / 16777216.0 > prob * acc_k:
 				continue
+			if bent:
+				var near := a + (1 if tx > 0.5 else 0) + (n if tz > 0.5 else 0)
+				if maxf(absf(H[near - 1] + H[near + 1] - 2.0 * H[near]), absf(H[near - n] + H[near + n] - 2.0 * H[near])) > F_BENT:
+					gh = float(base.call(&"height_exact", wx, wz))
 			var eco := 1.0 if moist > 0.35 else 0.0
 			var sy0 := lerpf(0.62, 1.38, clampf(prob * 0.65 + patch * 0.35, 0.0, 1.0))
 			var cr := lerpf(lerpf(F[b0 + 1], F[b1 + 1], ux), lerpf(F[b2 + 1], F[b3 + 1], ux), uz)
@@ -1678,7 +1687,9 @@ static func _build_under_fast(base: RefCounted, ctx: Dictionary, cx: int, cz: in
 	var clear := bool(base.call(&"grass_cell", x0, z0, x1, z1))
 	var base_dens: float = ctx["base_dens"]
 	var lie: Variant = base.get(&"lie")      # (_build_cell_fast)
-	var stones := not bool(ctx.get("near_elsewhere", false))      # (the near ground has its own)
+	# (the near ground brings its own stones and its soils their own litter, and the flowers' layer real flowers: beside them these stood out as what they
+	# are, five triangles on a stick and tan shards; the twigs stay)
+	var own := not bool(ctx.get("near_elsewhere", false))
 	var treeless := stand == "treeless"
 	var out := {"stone": PackedFloat32Array(), "twig": PackedFloat32Array(), "litter": PackedFloat32Array(),
 		"flower": PackedFloat32Array()}
@@ -1701,7 +1712,7 @@ static func _build_under_fast(base: RefCounted, ctx: Dictionary, cx: int, cz: in
 				kind = "litter"
 			elif roll < 0.45 and base_dens > 0.48:
 				kind = "flower"
-			if kind == "" or (kind == "stone" and not stones):
+			if kind == "" or (kind != "twig" and not own):
 				continue
 			hn = (hb + 1184452628661) & 0x7FFFFFFF
 			hn = ((hn ^ (hn >> 13)) * 1274126177) & 0x7FFFFFFF

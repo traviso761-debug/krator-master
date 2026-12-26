@@ -104,7 +104,7 @@ east, z is south, and the local origin stands at 1,500 m.
 |---|---|
 | `krator/hero/hero_rim.gd` | The scene: a flying camera, `--shot-batch=<json>` for pictures, the switches below |
 | `krator/hero/hero_light.gd` | Sun, sky, shade and haze. `setup()`, `refresh()`, `read_sky()`, `bind(material, L)` for any shader that includes `ground_light.gdshaderinc` |
-| `krator/hero/hero_grade.gd` (`shaders/hero/grade_*.gdshaderinc`) | Compute passes before the tone curve: exposure read from the frame, held down where the brightest hundredth of it would clip (`guard`, 0 = off; `guard_at`), local tone, white balance by light and shade, contrast, vignette, grain. `reading()` gives what the meter last saw |
+| `krator/hero/hero_grade.gd` (`shaders/hero/grade_*.gdshaderinc`) | Compute passes before the tone curve: exposure read from the frame, held down where the brightest hundredth of it would clip (`guard`, 0 = off; `guard_at`), a bright part of the land burnt in by itself (`burn`, `burn_at`; 0 here, the open world's day has it), local tone, white balance by light and shade, contrast, vignette, grain. `reading()` gives what the meter last saw |
 | `krator/hero/ground/hero_ground.gd` | Builds and moves the land. `build(opts)`, `height_at(x, z)`, `normal_at(x, z)`, `cover_at(layer, x, z)`, `path_points()`, `set_walker(feet, width)`, `show_part(kind, on)`, `counts` |
 | `shaders/hero/ground_light.gdshaderinc` | The light every hero shader shares: `hl_shade`, `hl_haze`, `hl_multi`, noise and hashes |
 | `shaders/hero/ground_maps.gdshaderinc` | Height, normal and cover read from the baked maps |

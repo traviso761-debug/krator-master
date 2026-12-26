@@ -2,9 +2,10 @@
 library's own cards (core/materials/library/card.*). To 2026-12-26 they were forty-six ovals drawn by the script on a card a metre and a half wide, each a
 hand's length and more: from ten metres off a shrub was a heap of straw.
 
-A picture 512 wide and 1024 high, eight cells of 256: the upper four a bough of juniper's scale leaves (the upright shrubs), the lower four the close
+A picture 1024 wide and 2048 high, eight cells of 512 (a bough is a metre across and one walks past it at three; pressed to BC7 it is as large on the card
+as the 256 it had plain, soft from four metres on): the upper four a bough of juniper's scale leaves (the upright shrubs), the lower four the close
 small leaves of saltbush, shelf oak and dwarf birch (the round and the low ones). Its colour is a tone about its own mean, with a quarter of the leaves' own
-hue left in: the shrub's colour comes from its MultiMesh.
+hue left in: the shrub's colour comes from its MultiMesh. The smaller copies are bake_undergrowth_leaves.py's: a bough keeps as much leaf in them.
 
 Rerun:  python godot/tools/bake_scrub_leaves.py [--godot <Godot console exe>]     (it writes godot/xanadu/scrub/leaves.res)
 """
@@ -20,9 +21,10 @@ from PIL import Image
 from scipy import ndimage
 
 from bake_ground_cells import GODOT_DIR, find_godot
+from bake_undergrowth_leaves import copies, lin
 
 LIB = os.path.join(os.path.dirname(GODOT_DIR), 'core', 'materials', 'library')
-CELL = 256
+CELL = 512
 MEAN = 0.62       # what a leaf's tone comes to on the whole: room above it for the lightest
 HUE = 0.25        # the share of its own hue that stays
 
@@ -43,6 +45,10 @@ def piece(name, col, row, cut=1.0):
         rag = ndimage.gaussian_filter(np.random.default_rng(col * 7 + row).standard_normal(a.shape[:2]), a.shape[0] * 0.022)
         side = np.abs(x - 0.5 * a.shape[1] / a.shape[0]) * 0.45      # (rounder: the foot of a clump draws in)
         a[(y + side + 0.07 * rag / rag.std()) > cut, 3] = 0
+        lab, n = ndimage.label(a[..., 3] > 40)      # (and the crumbs that leaves go too)
+        if n > 1:
+            size = ndimage.sum(a[..., 3] > 40, lab, range(1, n + 1))
+            a[np.isin(lab, 1 + np.nonzero(size < 0.01 * size.max())[0]), 3] = 0
     return Image.fromarray(a)
 
 
@@ -103,14 +109,18 @@ def main():
     out = os.path.join(GODOT_DIR, 'xanadu', 'scrub', 'leaves.res')
     os.makedirs(os.path.dirname(out), exist_ok=True)
     tmp = tempfile.mkdtemp(prefix='scrub_leaves_')
-    b = [os.path.join(tmp, '%d.bin' % k) for k in (0, 1)]
-    for k in (0, 1):
-        pic[k * 2 * CELL:(k + 1) * 2 * CELL].tofile(b[k])
-    r = subprocess.run([godot, '--headless', '--path', GODOT_DIR, '--script', 'res://tools/bake_ground_cells.gd', '--', '--size=%d' % (2 * CELL), '--out=' + out]
-                       + ['--layer=' + x for x in b], capture_output=True, text=True)
-    shutil.rmtree(tmp, ignore_errors=True)
-    if r.returncode != 0 or not os.path.exists(out):
+    raw, res = os.path.join(tmp, 'all.bin'), os.path.join(tmp, 'leaves.res')
+    boxes = {str(i): (i % 2 * CELL, i // 2 * CELL, CELL, CELL) for i in range(8)}
+    with open(raw, 'wb') as f:
+        for p in copies(lin(pic[..., :3]), pic[..., 3] / 255.0, boxes):
+            f.write(p.tobytes())
+    r = subprocess.run([godot, '--headless', '--path', GODOT_DIR, '--script', 'res://tools/pack_leaf_atlas.gd', '--', '--size=%dx%d' % (2 * CELL, 4 * CELL), '--in=' + raw,
+                        '--out=' + res], capture_output=True, text=True)
+    if r.returncode != 0 or not os.path.exists(res):
         sys.exit('bake_scrub_leaves: the Godot step failed\n' + r.stdout[-2000:] + r.stderr[-2000:])
+    shutil.copyfile(res, out + '.tmp')
+    os.replace(out + '.tmp', out)
+    shutil.rmtree(tmp, ignore_errors=True)
     print('bake_scrub_leaves: wrote %s, %d KB' % (os.path.relpath(out, GODOT_DIR).replace(os.sep, '/'), os.path.getsize(out) // 1024))
 
 

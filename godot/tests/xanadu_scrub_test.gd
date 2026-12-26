@@ -27,6 +27,13 @@ func _initialize() -> void:
 	_run()
 
 
+func triangles(m: Mesh) -> int:
+	var n := 0
+	for q in m.get_surface_count():
+		n += (m.surface_get_arrays(q)[Mesh.ARRAY_INDEX] as PackedInt32Array).size() / 3
+	return n
+
+
 ## how many of the bushes of a square of cells stand in the middle of a painted one, and how many there are; and the other way round, how many cells are painted
 ## with one and have none: x, y, z. off: cells to shift the tile by (a negative)
 func on_the_paint(img: Image, from: Vector2i, n: int, thick: bool, off := 0) -> Vector3i:
@@ -138,6 +145,21 @@ func _run() -> void:
 	for q: Vector2i in had:
 		left += int(there.has(q))
 	ok("three kilometres on they are others", left == 0 and there.size() > 50, "%d of the old ones, %d blocks" % [left, there.size()])
+	# ---- the near ones: all the boughs of a shrub within FULL, one in three past it and for the shadow of every one
+	var kinds := XaBushes.SHAPES.size()
+	var mms: Array = b.get("_mms")
+	var stands := [0, 0, 0]
+	var share := 0.0
+	for q in mms.size():
+		stands[q / kinds] += (mms[q] as MultiMesh).instance_count
+	for q in kinds:
+		share = maxf(share, float(triangles(XaBushes.scrub_mesh(q, true))) / triangles(XaBushes.scrub_mesh(q)))
+	if OS.get_cmdline_user_args().has("--old-scrub"):
+		ok("the old shrubs are one mesh a shape, near and far, and cast their own shadows", mms.size() == kinds and stands[0] > 0, str(stands))
+	else:
+		ok("past 60 m, and in the shadow maps, a shrub has under half the triangles", share < 0.5 and mms.size() == 3 * kinds, "%.2f" % share)
+		ok("each one near by has its shadow, and there are others past it", stands[0] > 0 and stands[2] == stands[0] and stands[1] > 0, str(stands))
+		ok("  negative: one with all its boughs in its place is caught", not float(triangles(XaBushes.scrub_mesh(0, false))) / triangles(XaBushes.scrub_mesh(0)) < 0.5)
 	# ---- a mesh for each stage, its faces outward
 	var m: ArrayMesh = XaBushes.far_mesh()
 	var arr := m.surface_get_arrays(0)

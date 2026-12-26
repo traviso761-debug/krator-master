@@ -22,6 +22,8 @@ const METER := 288                          # bytes: 8 numbers, then 64 bins (th
 @export_range(0.0, 1.0) var guard := 1.0
 @export var guard_at := 1.15                # light after exposure: it leaves the tone curve at sRGB 224 of 255
 @export_range(0.0, 0.6) var local := 0.05   # local tone mapping
+@export_range(0.0, 1.0) var burn := 0.0     # how firmly a bright part of the land is brought down by itself (at burn_at to 2^-burn, at twice that to 5^-burn)
+@export var burn_at := 1.0                  # light after exposure
 @export var vignette := 0.20
 @export var contrast := 1.28               # about middle grey
 @export var toe := 0.20
@@ -152,6 +154,6 @@ func _render_callback(_type: int, data: RenderData) -> void:
 		_run(list, "blur", [_u(IMG, 0, [a]), _u(IMG, 1, [b])], PackedInt32Array([small.x, small.y, 1, 0]).to_byte_array(), g)
 		_run(list, "blur", [_u(IMG, 0, [b]), _u(IMG, 1, [a])], PackedInt32Array([small.x, small.y, 0, 1]).to_byte_array(), g)
 		_run(list, "apply", [_u(IMG, 0, [color]), _u(TEX, 1, [_linear, depth]), _u(TEX, 2, [_linear, a]), _u(BUF, 3, [_meter])],
-			PackedFloat32Array([size.x, size.y, proj.get_z_near(), proj.get_z_far(), amount, exposure, local, grain, vignette, toe, float(_frame % 97), adapt, balance.x, balance.y, balance.z, balance.w, contrast, 0.0, 0.0, 0.0]).to_byte_array(),
+			PackedFloat32Array([size.x, size.y, proj.get_z_near(), proj.get_z_far(), amount, exposure, local, grain, vignette, toe, float(_frame % 97), adapt, balance.x, balance.y, balance.z, balance.w, contrast, burn, burn_at, 0.0]).to_byte_array(),
 			Vector2i(ceili(size.x / 8.0), ceili(size.y / 8.0)))
 		_rd.compute_list_end()

@@ -10,6 +10,9 @@ const SbRegion := preload("res://se_basins/sb_region_ground.gd")
 const LandShape := preload("res://krator/land_shape.gd")
 const BiomeSoils := preload("res://krator/biome_soils.gd")
 const LandWays := preload("res://krator/land_ways.gd")
+const BiomeLie := preload("res://krator/biome_lie.gd")
+const XaSampler := preload("res://xanadu/xa_sampler.gd")
+const Grass := preload("res://krator/biome_testbed_grass.gd")
 const CELL := [4.0, 8.0, 16.0]
 const NB := 67
 
@@ -269,8 +272,41 @@ func _land(name: String, g: RefCounted, drawn: bool, dir: String, map: String) -
 		steep = maxf(steep, absf(float(sh.call("at", g, p.x, p.y, 1.0e5, 0)) - float(sh.call("at", g, p.x + way.x, p.y + way.y, 1.0e5, 0))) / 0.5)
 	ok("no step between the squares it is worked out by, and no wall anywhere", step < 0.02 and steep < 2.2 and far > 1.0,
 		"%.4f m across a border (%.1f m within 42 m), %.2f the steepest" % [step, far, steep])
+	if drawn:
+		_blades(g, sh)
 	g.set("land_shape", null)
 	g.set("land_ways", null)
+
+
+## THE MEADOW'S BLADES (krator/biome_testbed_grass.gd) take their feet off a lattice of 1 or 2 m, and a wash is a few metres across: where the lattice
+## bends they are read off the land itself. Every cell of both rings round a place with washes
+func _blades(g: RefCounted, sh: RefCounted) -> void:
+	const HERE := Vector2(2897.8, 776.5)
+	g.set("land_shape", sh)
+	var smp: RefCounted = XaSampler.new(g, null)
+	smp.set("lie", BiomeLie.make(g.get("off")))
+	var ctx: Dictionary = Grass._make_ctx(smp)
+	var got: Array = []
+	for bent: bool in [true, false]:
+		ctx["bent"] = bent and ctx["bent"]
+		var n := 0
+		var worst := 0.0
+		var over := 0
+		for li in 2:
+			var C: float = Grass.L_CELL[li]
+			var reach: float = [56.0, 124.0][li]
+			for cz in range(floori((HERE.y - reach) / C), floori((HERE.y + reach) / C) + 1):
+				for cx in range(floori((HERE.x - reach) / C), floori((HERE.x + reach) / C) + 1):
+					var b: PackedFloat32Array = (Grass._build_cell(smp, ctx, li, cx, cz) as Dictionary).get(Grass.L_NAME[li], PackedFloat32Array())
+					var at := Vector2(floorf(float(cx) * C / Grass.BLOCK), floorf(float(cz) * C / Grass.BLOCK)) * Grass.BLOCK
+					for q in range(0, b.size(), 16):
+						var miss := absf(b[q + 7] - float(g.call("height_at", b[q + 3] + at.x, b[q + 11] + at.y)))
+						worst = maxf(worst, miss)
+						over += int(miss > 0.3)
+						n += 1
+		got.append([n, worst, over])
+	ok("the grass stands on the land at the washes' edges too (0.3 m)", got[0][0] > 40000 and got[0][2] == 0, "%d blades, the worst %.2f m" % [got[0][0], got[0][1]])
+	ok("  negative: with every foot off the lattice some would not", got[1][2] > 5 and got[1][1] > 0.4, "%d of them, the worst %.2f m" % [got[1][2], got[1][1]])
 
 
 ## places round the lakes that are dry on the bake's ground and under water on the shaped one, or the other way round: x, of y looked at

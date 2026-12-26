@@ -22,6 +22,7 @@ const MOVE := 24.0
 const HEIGHT := 2.4                   # the painted shadow's bush height
 const SEVERAL := 1.5                   # a shrub wider than this (metres from its middle to its edge) is several,
 const CLOSE := 130.0                  # as far as this from the eye
+const FULL := 60.0                    # and as far as this it has all its boughs: past it, and in the sun's shadow maps, one in three, larger (scrub_mesh `thin`)
 const FAR := 1150.0                   # metres from the eye as far as the plain ones stand, and with the plainest look
 const FAR_LOW := 650.0
 const FC := 32                        # cells a side of a block of them
@@ -31,7 +32,8 @@ const LIFT := 1.5                     # es_ground's bc is a ground albedo before
 
 var sampler: RefCounted = null        # xanadu/xa_sampler.gd: terrain_h, slope, water_h, kept_out (scene frame)
 var cam: Camera3D = null
-var _mms: Array[MultiMesh] = []         # one a shape (SHAPES): the cell's hash picks it
+var _mms: Array[MultiMesh] = []         # one a shape (SHAPES): the cell's hash picks it; then the thin ones past FULL, then what casts the shadow of those within it
+var _old := OS.get_cmdline_user_args().has("--old-scrub")
 var _last := Vector2(INF, INF)
 var count := 0
 var placed: Array[Transform3D] = []   # the last build's transforms (a headless renderer keeps no MultiMesh data to read back)
@@ -103,15 +105,18 @@ static func bush_colour(k: float, fam: float) -> Color:
 
 
 func _ready() -> void:
-	for q in range(SHAPES.size()):
+	const CAST := [GeometryInstance3D.SHADOW_CASTING_SETTING_OFF, GeometryInstance3D.SHADOW_CASTING_SETTING_ON, GeometryInstance3D.SHADOW_CASTING_SETTING_SHADOWS_ONLY]
+	for m in range(SHAPES.size() * (1 if _old else 3)):
+		var q := m % SHAPES.size()
+		var g := m / SHAPES.size()
 		var mm := MultiMesh.new()
 		mm.transform_format = MultiMesh.TRANSFORM_3D
-		mm.use_colors = true
-		mm.mesh = near_mesh(q)
+		mm.use_colors = g < 2
+		mm.mesh = near_mesh(q) if g == 0 else scrub_mesh(q, true)
 		var mmi := MultiMeshInstance3D.new()
-		mmi.name = "NearBushes%d" % q
+		mmi.name = "NearBushes%s%d" % [["", "Thin", "Shade"][g], q]
 		mmi.multimesh = mm
-		mmi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_ON
+		mmi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_ON if _old else CAST[g]
 		mmi.visibility_range_end = NEAR + 10.0
 		mmi.visibility_range_end_margin = 20.0
 		mmi.visibility_range_fade_mode = GeometryInstance3D.VISIBILITY_RANGE_FADE_SELF
@@ -193,12 +198,12 @@ func rebuild_far(at: Vector2) -> void:
 	_far_step(at, true)
 
 
-## the bushes round a scene-frame point: [transforms, per shape [transforms, colours]]. Reads the sampler and the plants'
+## the bushes round a scene-frame point: [transforms, per MultiMesh (_mms) [transforms, colours]]. Reads the sampler and the plants'
 ## footprints only (a worker)
 func _place(at: Vector2) -> Array:
 	var xs: Array[Transform3D] = []
 	var per: Array = []
-	for q in range(SHAPES.size()):
+	for q in range(SHAPES.size() * (1 if _old else 3)):
 		per.append([[], []])
 	var s0 := at / CELL + OFF
 	var n := int(ceil(NEAR / CELL)) + 1
@@ -210,8 +215,13 @@ func _place(at: Vector2) -> Array:
 			xs.append(b[0])
 			var o: Vector3 = (b[0] as Transform3D).origin
 			for p: Array in (parts_of(b, func(px: float, pz: float) -> float: return sampler.call("terrain_h", px, pz)) if at.distance_to(Vector2(o.x, o.z)) < CLOSE else [b]):
-				(per[p[1]][0] as Array).append(p[0])
-				(per[p[1]][1] as Array).append(p[2])
+				var po: Vector3 = (p[0] as Transform3D).origin
+				var full := _old or at.distance_to(Vector2(po.x, po.z)) < FULL
+				var to: Array = per[int(p[1]) + (0 if full else SHAPES.size())]
+				(to[0] as Array).append(p[0])
+				(to[1] as Array).append(p[2])
+				if full and not _old:
+					(per[int(p[1]) + 2 * SHAPES.size()][0] as Array).append(p[0])
 	return [xs, per, at]
 
 
@@ -296,13 +306,14 @@ func _stands(ci: float, cj: float, from := Vector2.ZERO, reach := INF, far := fa
 func _apply(r: Array) -> void:
 	var xs: Array[Transform3D] = r[0]
 	var per: Array = r[1]
-	for q in range(SHAPES.size()):
+	for q in range(per.size()):
 		var tl: Array = per[q][0]
 		var cl: Array = per[q][1]
 		_mms[q].instance_count = tl.size()
 		for m in range(tl.size()):
 			_mms[q].set_instance_transform(m, tl[m])
-			_mms[q].set_instance_color(m, cl[m])
+			if m < cl.size():
+				_mms[q].set_instance_color(m, cl[m])
 	count = xs.size()
 	placed = xs
 	if r.size() > 2:
@@ -515,8 +526,9 @@ static func near_mesh(shape: int) -> ArrayMesh:
 
 ## A SHRUB OF REAL LEAVES, of unit radius and height (2026-12-26; --old-scrub the one below, whose leaves were ovals a hand's length and more, drawn by the
 ## script on cards that lay flat on the lumps: ten metres off a heap of straw). Round a dark body boughs of juniper or of close small leaves
-## (godot/tools/bake_scrub_leaves.py): two of three stand out of it, the third lies on it like a shingle
-static func scrub_mesh(shape: int) -> ArrayMesh:
+## (godot/tools/bake_scrub_leaves.py): two of three stand out of it, the third lies on it like a shingle. thin: the same shrub with every third of its
+## boughs, half as large again: what is drawn of it farther off, and what casts its shadow, four times over in the sun's maps
+static func scrub_mesh(shape: int, thin := false) -> ArrayMesh:
 	var lumps: Array = LUMPS[shape]
 	var rng := RandomNumberGenerator.new()
 	rng.seed = 7741 + shape * 131
@@ -526,8 +538,8 @@ static func scrub_mesh(shape: int) -> ArrayMesh:
 		var sph := SphereMesh.new()
 		sph.radius = 1.0
 		sph.height = 2.0
-		sph.radial_segments = 8
-		sph.rings = 4
+		sph.radial_segments = 6 if thin else 8
+		sph.rings = 3 if thin else 4
 		var arr := sph.get_mesh_arrays()
 		var V: PackedVector3Array = arr[Mesh.ARRAY_VERTEX]
 		var I: PackedInt32Array = arr[Mesh.ARRAY_INDEX]
@@ -540,8 +552,10 @@ static func scrub_mesh(shape: int) -> ArrayMesh:
 			st.set_uv2(Vector2(clampf(k, 0.0, 1.0), 0.0))
 			st.set_normal(v)
 			st.add_vertex(p)
+	st.index()
 	var mesh := st.commit()
 	mesh.surface_set_material(0, scrub_material(true))
+	var pi := PackedInt32Array()
 	var pv := PackedVector3Array()
 	var pn := PackedVector3Array()
 	var pu := PackedVector2Array()
@@ -566,11 +580,13 @@ static func scrub_mesh(shape: int) -> ArrayMesh:
 			var own := Vector2(rng.randi() % 2, rng.randi() % 2 + (0 if shape == 1 else 2))
 			var turned := rng.randf() < 0.5
 			var tone := rng.randf_range(0.86, 1.14)
-			if hidden:
+			if hidden or thin and not (q % 9) in [0, 4, 8]:
 				continue
+			if thin:
+				sz *= 1.5
 			var ay := (d + Vector3.UP * 0.55 + r3 * 0.25).normalized()
 			var ax := ay.cross(r3).normalized()
-			var low := -0.55
+			var low := -0.75 if thin else -0.55
 			if q % 3 == 2:
 				ax = d.cross(r3).normalized()
 				ay = (ax.cross(d).normalized().lerp(Vector3.UP, 0.35) + d * 0.35).normalized()
@@ -584,7 +600,9 @@ static func scrub_mesh(shape: int) -> ArrayMesh:
 			var own_n := ax.cross(ay).normalized()
 			n = (n + own_n * (0.55 * signf(own_n.dot(n) + 1.0e-4)) + ay * 0.20).normalized()
 			var deep := clampf(_shade(root, d.y).r * 0.95, 0.0, 1.0)
-			for m: Vector2 in [Vector2(-1, 0), Vector2(1, 0), Vector2(1, 1), Vector2(-1, 0), Vector2(1, 1), Vector2(-1, 1)]:
+			for c: int in [0, 1, 2, 0, 2, 3]:
+				pi.append(pv.size() + c)
+			for m: Vector2 in [Vector2(-1, 0), Vector2(1, 0), Vector2(1, 1), Vector2(-1, 1)]:
 				var o := ax * (m.x * sz) + ay * (sz * (low + 2.0 * m.y))
 				pv.append(root)
 				pn.append(n)
@@ -601,6 +619,7 @@ static func scrub_mesh(shape: int) -> ArrayMesh:
 	arr[Mesh.ARRAY_TEX_UV2] = pd
 	arr[Mesh.ARRAY_COLOR] = pc
 	arr[Mesh.ARRAY_CUSTOM0] = po
+	arr[Mesh.ARRAY_INDEX] = pi
 	mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arr, [], {}, Mesh.ARRAY_CUSTOM_RGB_FLOAT << Mesh.ARRAY_FORMAT_CUSTOM0_SHIFT)
 	mesh.surface_set_material(1, scrub_material(false))
 	mesh.custom_aabb = AABB(Vector3(-1.5, -0.3, -1.5), Vector3(3.0, 2.4, 3.0))
@@ -619,9 +638,7 @@ static func scrub_material(body: bool) -> ShaderMaterial:
 			m.shader.code = NEAR_LOOK.code.replace("shader_type spatial;", "shader_type spatial;\n#define BODY")
 			m.set_shader_parameter("leaves", scrub_material(false).get_shader_parameter("leaves"))
 		else:
-			var img: Image = (load("res://xanadu/scrub/leaves.res") as Image).duplicate()
-			img.generate_mipmaps()
-			m.set_shader_parameter("leaves", ImageTexture.create_from_image(img))
+			m.set_shader_parameter("leaves", ImageTexture.create_from_image(load("res://xanadu/scrub/leaves.res") as Image))
 		_scrub_mats[body] = m
 	return _scrub_mats[body]
 

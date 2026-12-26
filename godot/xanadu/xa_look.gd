@@ -70,7 +70,7 @@ const DAY := {
 	"lift": Color(0.0, 0.0, 0.0), "gain": Color(1.0, 1.0, 1.0),
 	# (hero_grade.gd says what each is. `most` is low: this one also goes into houses and caves. `guard` is under a half: at 1 a pale cliff in the
 	# sun held a whole valley in the shade before it down to half its light, and `local` has to open that shade by itself)
-	"grade": {"exposure": 0.95, "key": 0.21, "adapt": 0.62, "most": 2.8, "guard": 0.4, "local": 0.18, "contrast": 1.14, "toe": 0.12, "vignette": 0.10,
+	"grade": {"exposure": 0.95, "key": 0.21, "adapt": 0.62, "most": 2.8, "guard": 0.4, "burn": 0.25, "local": 0.18, "contrast": 1.14, "toe": 0.12, "vignette": 0.10,
 		"grain": 0.010, "balance": Vector4(0.0, 0.1, 0.5, 1.02)},
 }
 ## the same where there is no grade: the low tier, and a renderer without compositor effects
