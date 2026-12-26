@@ -22,10 +22,10 @@ and `51-region-store.js`.
 | 5.1e52 | 12-08 | the Ālph's gorge below Theodiga's dam | 3f6c60707 | yes |
 | 5.1e53 | 12-08 | Theodiga's pin on the east bench | f82ac8bea | yes |
 | **5.1e54** | 12-14 | Theodiga's shelf, terraces and quay; its pin onto the shelf | script only: 887ec6a3a | **script yes, never run** |
-| **5.1e55** | 12-23 | nine bandit camp pins | 3040b1c6c, merged locally in daff33427c | not pushed |
-| **5.1e56** | 12-23 | the straight wall in the far west taken out (terrain) | d5e897cc9, merged locally in daff33427c | not pushed |
-| **5.1e57** | 12-23 | three more bandit camp pins (BF-06, 07, 14) | 9bfe27772, merged locally in daff33427c | not pushed |
-| **5.1e58** | 12-24 | Solta's pin to the lake's north side, as in the game | branch `claude/map-keeper` | no |
+| **5.1e55** | 12-23 | nine bandit camp pins | 3040b1c6c, merged in daff33427c | yes |
+| **5.1e56** | 12-23 | the straight wall in the far west taken out (terrain) | d5e897cc9, merged in daff33427c | yes |
+| **5.1e57** | 12-23 | three more bandit camp pins (BF-06, 07, 14) | 9bfe27772, merged in daff33427c | yes |
+| **5.1e58** | 12-24 | Solta's pin to the lake's north side, as in the game | ca1217e84, merged in bf784f8d99 | yes |
 
 Earlier edits: `README.md`.
 
@@ -109,4 +109,4 @@ scope rows, not checked for assets.
   predates edit 51's villages and still has Theodiga at its pin before edit 53, so a re-bake would also bring in the terrain of edits
   since then and could move resource nodes. It wants its own change, not a ride with nine pins.
 - `openworld/SITES.json` has no rows for the camps: add one when a region that holds a camp is next cut.
-- The published map page does not show edit 55 until the owner asks for a republish.
+- The published map page does not show edits 55 to 58 until the owner asks for a republish.
