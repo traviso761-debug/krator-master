@@ -107,7 +107,8 @@ func _process(dt: float) -> void:
 
 func _look() -> void:
 	var d := Vector3(sin(yaw), -0.115, -cos(yaw)).normalized()
-	eye.global_transform = Transform3D(Basis.looking_at(d, Vector3.UP), seat + Vector3(d.x, 0.0, d.z) * 0.5)
+	var stands: Vector3 = (host as Node3D).global_position if host is Node3D else Vector3.ZERO      # (where the citadel itself is, in a larger world)
+	eye.global_transform = Transform3D(Basis.looking_at(d, Vector3.UP), stands + seat + Vector3(d.x, 0.0, d.z) * 0.5)
 	var from: Environment = (host.get("sky") as Node).get("env") if host != null and host.get("sky") != null else null
 	if from != null:
 		if env == null:

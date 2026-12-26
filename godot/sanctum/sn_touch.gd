@@ -118,6 +118,7 @@ func setup(p_host: Node) -> void:
 	wares.call("open_up", host.get("zones"), wood)
 	_stores()
 	hl = KHighlight.new()
+	hl.top_level = true      # (what it draws is laid out in the world, wherever the host itself stands)
 	add_child(hl)
 	hl.call("family", "robe", load("res://sanctum/shaders/sn_hl_fill.gdshader"), load("res://sanctum/shaders/sn_hl_line.gdshader"))
 	hl.set("gain", func() -> float: return 1.0 / maxf(float(((host.get("sky") as Node).get("env") as Environment).tonemap_exposure), 0.01))
@@ -239,7 +240,7 @@ func step(dt: float, ctx: Dictionary, walking: bool, hud: CanvasLayer) -> void:
 	_flash = maxf(0.0, _flash - dt)
 	var what: String = forced if forced != "" else (KHighlight.asked() if _flash <= 0.0 else _flash_what)
 	hl.set("focus", str(best.get("hl", "")))
-	hl.call("step", dt, ctx.merged({"eye": (host.get("cam") as Node3D).global_position}), what)
+	hl.call("step", dt, ctx.merged({"eye": (host.get("cam") as Node3D).global_position}, true), what)
 	if not _ahead.is_empty():
 		if not bool(hl.call("prepare", _ahead)):
 			_ahead = []
@@ -351,6 +352,16 @@ func offers(c: Dictionary) -> Array:
 	return out
 
 
+## A host may stand somewhere in a larger world (the citadel does): its feet, its zones and all that is reckoned here are then in its own metres, and only the engine's rays and
+## what is drawn are in the world's. From the one to the other, and back; for a host that stands at the world's zero they are the same
+func _out(p: Vector3) -> Vector3:
+	return host.call("there", p) if host.has_method("there") else p
+
+
+func _in(p: Vector3) -> Vector3:
+	return host.call("here", p) if host.has_method("here") else p
+
+
 ## (a host that has no such question to ask of its walls sees everything within reach)
 func _sees(eye: Vector3, at: Vector3, wide: float) -> bool:
 	return not host.has_method("sees") or bool(host.call("sees", eye, at, wide))
@@ -407,7 +418,7 @@ func _record(z: Node3D, u: Dictionary) -> Dictionary:
 	elif shapes == null:
 		var l: Array = u.get("lift", [0.0, 0.0, 0.0])      # (a pane that lies deep in its reveal: the line would run behind the jambs)
 		shapes = func() -> Array: return Things.shapes(z, Things.id_of(u), Vector3(l[0], l[1], l[2]))
-	return {"id": id, "kind": kind, "at": box_of(z, u).get_center(), "name": str(u.get("name", u["prompt"])), "far": TAKE_M if kind == "take" else (VIEW_M if u.get("view", false) else 48.0), "shapes": shapes}
+	return {"id": id, "kind": kind, "at": _out(box_of(z, u).get_center()), "name": str(u.get("name", u["prompt"])), "far": TAKE_M if kind == "take" else (VIEW_M if u.get("view", false) else 48.0), "shapes": shapes}
 
 
 func _records(z: Node3D) -> Array:
@@ -424,7 +435,7 @@ func _records(z: Node3D) -> Array:
 		if u.has("part") and u.get("root") is Node3D and is_same((u.get("shapes", []) as Array)[0], u["part"]) and not cases.has(u["root"]):
 			cases[u["root"]] = true
 			var root: Node3D = u["root"]
-			out.append({"id": "%s.%s" % [z.get("id"), str(u["id"]).get_slice(".", 0)], "kind": "store", "at": box_of(z, u).get_center(), "name": "", "far": 48.0,
+			out.append({"id": "%s.%s" % [z.get("id"), str(u["id"]).get_slice(".", 0)], "kind": "store", "at": _out(box_of(z, u).get_center()), "name": "", "far": 48.0,
 				"shapes": func() -> Array: return root.get_children().filter(func(c: Node) -> bool: return c is GeometryInstance3D)})
 	return out
 
@@ -546,16 +557,16 @@ func put_down(id: String, n: int) -> bool:
 	for d: float in [0.8, 0.6, 1.0, 0.45]:
 		for side: float in [0.0, 0.35, -0.35, 0.7, -0.7]:
 			var to := feet + ahead.rotated(Vector3.UP, side) * d
-			var over := PhysicsRayQueryParameters3D.create(feet + Vector3(0, 0.5, 0), to + Vector3(0, 0.5, 0))
+			var over := PhysicsRayQueryParameters3D.create(_out(feet) + Vector3(0, 0.5, 0), _out(to) + Vector3(0, 0.5, 0))
 			over.exclude = [(host.get("walker") as CollisionObject3D).get_rid()]
 			if not space.intersect_ray(over).is_empty():
 				continue
-			var down := PhysicsRayQueryParameters3D.create(to + Vector3(0, 0.5, 0), to + Vector3(0, -0.5, 0))
+			var down := PhysicsRayQueryParameters3D.create(_out(to) + Vector3(0, 0.5, 0), _out(to) + Vector3(0, -0.5, 0))
 			down.exclude = over.exclude
 			var hit := space.intersect_ray(down)
 			if hit.is_empty() or (hit["normal"] as Vector3).y < 0.9:
 				continue
-			var at: Vector3 = hit["position"]
+			var at := _in(hit["position"])
 			var zid: String = host.call("zone_of" if host.has_method("zone_of") else "_zone_at", at + Vector3(0, 0.8, 0))
 			if not (host.get("zones") as Dictionary).has(zid) or _crowded(at):
 				continue

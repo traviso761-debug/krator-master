@@ -120,7 +120,7 @@ func _ready() -> void:
 	if _batch_jobs.is_empty() and not _cli_has_eye:
 		_place_walker((first[0] as Vector3).x, (first[0] as Vector3).z, (first[0] as Vector3).y)
 	safe = walker.global_position
-	_enter(_zone_at(cam.global_position if not walk_mode else walker.global_position + Vector3(0, 1.0, 0)), true)
+	_enter(_zone_at(eye_at() if not walk_mode else here(walker.global_position) + Vector3(0, 1.0, 0)), true)
 	print("CITADEL ready in %d ms: %s" % [Time.get_ticks_msec() - t0, str(stats.get("citadel", {}))])
 	if _batch_jobs.is_empty() and _shot_path == "" and DisplayServer.get_name() != "headless":
 		mats.call("cook_rest")
@@ -128,6 +128,23 @@ func _ready() -> void:
 
 func height_at(_x: float, _z: float) -> float:
 	return -400.0
+
+
+# ------------------------------------------------------------------ where it stands
+## Alone, the scene's zero is the world's. In the open world (citadel/cd_mount.gd) it is a gate on a hill over a lake, and it moves whenever the world shifts its origin. All
+## the citadel's own reckoning is in the plan's metres, which are this node's own; only what the engine is asked, and what stands before the camera, is in the world's.
+## (Shifted, never turned: the mount refuses a turned place, since a turn would be one for `yaw` as well)
+func here(p: Vector3) -> Vector3:
+	return p - global_position
+
+
+func there(p: Vector3) -> Vector3:
+	return p + global_position
+
+
+## where one looks from
+func eye_at() -> Vector3:
+	return here(cam.global_position)
 
 
 # ------------------------------------------------------------------ the zones
@@ -421,7 +438,7 @@ func _enter(id: String, now := false) -> void:
 		return
 	active = id
 	var sp := _spec(id)
-	_show_neighbours(cam.global_position)
+	_show_neighbours(eye_at())
 	_set_air(sp, 1.0 if now else 0.0)
 	if audio != null:
 		audio.call("enter", id)
@@ -498,12 +515,13 @@ func _on_a_stair(eye: Vector3) -> Array:
 ## the engine takes eight boxes of bounced light into a picture and drops the rest as it likes: here the rooms one stands in come first, then what is nearest
 const BOXES := 8
 func _nearest_light(eye: Vector3) -> void:
+	var at := there(eye)
 	var l: Array = []
 	for id: String in zones:
 		var z: Node3D = zones[id]
 		if z.visible:
 			for v: VoxelGI in z.get_meta("gis", []):
-				var d := ((v.global_transform.affine_inverse() * eye).abs() - v.size * 0.5).max(Vector3.ZERO).length()
+				var d := ((v.global_transform.affine_inverse() * at).abs() - v.size * 0.5).max(Vector3.ZERO).length()
 				l.append([d - (1e4 if id == active else 0.0), v])
 	if l.size() > BOXES:
 		l.sort_custom(func(a: Array, b: Array) -> bool: return a[0] < b[0])
@@ -637,7 +655,7 @@ func _physics_process(dt: float) -> void:
 func _process(dt: float) -> void:
 	if not _cut.is_empty():
 		cam.global_position = _cut["at"]
-	var eye := cam.global_position
+	var eye := eye_at()
 	_enter(_zone_at(eye))
 	if active != "":
 		if Engine.get_frames_drawn() % 6 == 0:
@@ -674,7 +692,7 @@ func _process(dt: float) -> void:
 
 ## where the walker's feet are (the eye less a person's height, when one flies)
 func eye_feet() -> Vector3:
-	return walker.global_position if walk_mode else cam.global_position - Vector3(0, 1.62, 0)
+	return here(walker.global_position) if walk_mode else eye_at() - Vector3(0, 1.62, 0)
 
 
 func sound(what: String, at: Vector3, k: float) -> void:
@@ -716,9 +734,9 @@ func _tick_sim(dt: float) -> void:
 	if sim == null:
 		return
 	sim.call("set_viewer", eye_feet() if walk_mode else Vector3.INF)
-	sim.tick_frame(dt, sim_day, sim_hour, cam.global_position)
+	sim.tick_frame(dt, sim_day, sim_hour, eye_at())
 	if folk != null:
-		folk.call("live", dt, cam.global_position)
+		folk.call("live", dt, eye_at())
 
 
 ## (a picture's hour) everyone where the book has them, three quarters of an hour before, and those three quarters lived through: some are on the way, some late
@@ -743,11 +761,12 @@ func toast(a: String, b := "", secs := 6.0) -> void:
 
 func stand(zone: String, lp: Vector3, lyaw := 0.0) -> void:
 	var g: Vector3 = (frames.get(zone, Transform3D.IDENTITY) as Transform3D) * lp
-	_place_walker(g.x, g.z, g.y)
-	safe = g
+	var w := there(g)
+	_place_walker(w.x, w.z, w.y)
+	safe = w
 	yaw = (frames.get(zone, Transform3D.IDENTITY) as Transform3D).basis.get_euler().y + deg_to_rad(lyaw)
 	pitch = 0.0
-	cam.global_position = g + Vector3(0, 1.62, 0)
+	cam.global_position = w + Vector3(0, 1.62, 0)
 	_enter(_zone_at(g + Vector3(0, 1.0, 0)), true)
 
 
@@ -781,10 +800,10 @@ func zone_of(p: Vector3) -> String:
 func sees(v: Vector3, p: Vector3, wide := 1.0) -> bool:
 	var space := get_world_3d().direct_space_state
 	for up: float in [0.0, 0.55]:
-		var q := PhysicsRayQueryParameters3D.create(v, p + Vector3(0, up, 0))
+		var q := PhysicsRayQueryParameters3D.create(there(v), there(p) + Vector3(0, up, 0))
 		q.exclude = [(walker as CollisionObject3D).get_rid()]
 		var hit := space.intersect_ray(q)
-		if hit.is_empty() or (hit["position"] as Vector3).distance_to(p) < wide:
+		if hit.is_empty() or (hit["position"] as Vector3).distance_to(there(p)) < wide:
 			return true
 	return false
 
@@ -793,7 +812,7 @@ func sees(v: Vector3, p: Vector3, wide := 1.0) -> bool:
 var _sits := {}
 func sit(eye: Vector3, at: Vector3) -> void:
 	var d := at - eye
-	_sits = {"eye": eye, "from": walker.global_position, "yaw0": yaw, "pitch0": pitch, "yaw": atan2(-d.x, -d.z), "pitch": clampf(atan2(d.y, Vector2(d.x, d.z).length()), -1.2, 1.2),
+	_sits = {"eye": eye, "from": here(walker.global_position), "yaw0": yaw, "pitch0": pitch, "yaw": atan2(-d.x, -d.z), "pitch": clampf(atan2(d.y, Vector2(d.x, d.z).length()), -1.2, 1.2),
 		"t": float(_sits.get("t", 0.0)), "down": true}
 	sound("cloth", eye, 0.5)
 
@@ -814,7 +833,7 @@ func _tick_seat(dt: float) -> void:
 	if not walk_mode:
 		_sits = {}
 		return
-	if walker.global_position.distance_to(_sits["from"]) > 0.06:
+	if here(walker.global_position).distance_to(_sits["from"]) > 0.06:
 		_sits["down"] = false
 	var down: bool = _sits["down"]
 	var was: float = _sits["t"]
@@ -827,7 +846,7 @@ func _tick_seat(dt: float) -> void:
 	var from := walker.global_position + Vector3(0.0, 1.62, 0.0)
 	if not first_person:
 		from += Vector3(sin(yaw) * cos(pitch), -sin(pitch), cos(yaw) * cos(pitch)).normalized() * 3.8
-	cam.global_position = from.lerp(_sits["eye"], s)
+	cam.global_position = from.lerp(there(_sits["eye"]), s)
 	if t <= 0.0:
 		_sits = {}
 
@@ -836,7 +855,7 @@ func _tick_prompt(dt: float) -> void:
 	if hud == null or touch == null:
 		return
 	hud.set("suppressed", not _batch_jobs.is_empty() or _shot_path != "")
-	ctx_now = KInteract.ctx(eye_feet(), -cam.global_transform.basis.z, {}, {"hud": hud, "host": self})      # (whoever sits is still where they stood: the seat is in reach, to get up from)
+	ctx_now = KInteract.ctx(eye_feet(), -cam.global_transform.basis.z, {}, {"hud": hud, "host": self, "eye": eye_at()})      # (whoever sits is still where they stood: the seat is in reach, to get up from)
 	touch.call("step", dt, ctx_now, walk_mode, hud)
 
 
@@ -899,6 +918,7 @@ func take(ps: Array) -> void:
 
 
 func _tick_probes(eye: Vector3) -> void:
+	var at := there(eye)
 	_take_n -= 1
 	if _take_n > 0 or _line.is_empty():
 		return
@@ -908,7 +928,7 @@ func _tick_probes(eye: Vector3) -> void:
 		var p: ReflectionProbe = _line[i]
 		if not (p.get_parent() as Node3D).is_visible_in_tree():
 			continue
-		var out := (p.global_transform.affine_inverse() * eye).abs() - p.size * 0.5
+		var out := (p.global_transform.affine_inverse() * at).abs() - p.size * 0.5
 		var d := out.max(Vector3.ZERO).length() + p.size.length() * 0.001
 		if d < least:
 			least = d
@@ -961,9 +981,9 @@ func _on_batch_hook(j: Dictionary) -> void:
 	sim_day = float(j.get("day", sim_day))
 	if j.has("eye"):
 		walk_mode = false      # (what is done here is done from there)
-		cam.global_position = Vector3(j["eye"][0], j["eye"][1], j["eye"][2])
+		cam.global_position = there(Vector3(j["eye"][0], j["eye"][1], j["eye"][2]))
 	active = ""
-	_enter(_fixed_zone if _fixed_zone != "" else _zone_at(cam.global_position), true)
+	_enter(_fixed_zone if _fixed_zone != "" else _zone_at(eye_at()), true)
 	_tick_day(0.0, true)
 	_sim_to(sim_day, sim_hour)
 	for id: String in zones:

@@ -7,13 +7,14 @@ uniform float scale = 0.9;               // 1: its meshes are about a metre and 
 uniform float speed = 0.22;
 uniform float soft = 0.05;              // how large the light is that makes it: a flame's folds have no sharp edge
 uniform float bent = 0.50;               // how far the light has come: under .4 it only gathers, over .5 it is folded, and every fold has two edges
-uniform vec3 at = vec3(0.0);            // the water's middle, in the world; reach: how far from it the light gets
+uniform vec3 at = vec3(0.0);            // the water's middle, in the plan's metres; reach: how far from it the light gets
 uniform float reach = 9.0;
 uniform float by_sun = 0.0;             // 1: it is the sun's own light and goes with it
 uniform vec2 fade = vec2(1000.0, 1001.0);      // between these heights it dies away
+uniform vec3 stands = vec3(0.0);        // where the citadel itself is, in a larger world (cd_mounted.gd)
 global uniform vec3 cd_sun;
 varying vec3 wp;
-void vertex() { wp = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz; }
+void vertex() { wp = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz - stands; }
 // The water is ten small swells. Each bit of light leaves where they send it, and it is bright where many arrive at one place: there the map from the water to the wall
 // is folded (its determinant goes through nought). x, y: which way a swell runs and how short it is; z: how much it bends
 const vec3 SWELL[10] = { vec3(1.00, 0.00, 1.00), vec3(-0.31, 1.12, 0.94), vec3(0.83, -0.92, 0.80), vec3(-1.37, -0.55, 0.74), vec3(0.42, 1.71, 0.62),

@@ -180,9 +180,10 @@ func _undress(c: Dictionary, i: int) -> void:
 
 
 func _floor(space: PhysicsDirectSpaceState3D, at: Vector3) -> float:
-	var q := PhysicsRayQueryParameters3D.create(at + Vector3(0, 0.75, 0), at - Vector3(0, 0.75, 0), 1)
+	var w: Vector3 = host.call("there", at)
+	var q := PhysicsRayQueryParameters3D.create(w + Vector3(0, 0.75, 0), w - Vector3(0, 0.75, 0), 1)
 	var hit := space.intersect_ray(q)
-	return (hit["position"] as Vector3).y if not hit.is_empty() and (hit["normal"] as Vector3).y > 0.5 else INF
+	return (hit["position"] as Vector3).y - w.y + at.y if not hit.is_empty() and (hit["normal"] as Vector3).y > 0.5 else INF
 
 
 ## the nearest are solid. One who has walked into the visitor, or on whom one has leaned for a while, is let through until they are apart

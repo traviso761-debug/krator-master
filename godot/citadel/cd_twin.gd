@@ -7,11 +7,11 @@ extends Node3D
 const LAYER := 20
 const COPY := ["background_energy_multiplier", "ambient_light_source", "ambient_light_color", "ambient_light_energy", "ambient_light_sky_contribution",
 	"fog_enabled", "fog_mode", "fog_light_color", "fog_light_energy", "fog_sun_scatter", "fog_density", "fog_aerial_perspective", "fog_sky_affect", "fog_height", "fog_height_density", "fog_depth_begin", "fog_depth_end", "fog_depth_curve", "sky_rotation"]
-var level := 0.0                 # the water's height, in the world
+var level := 0.0                 # the water's height, in the plan
 var far := 150.0
 var share := 0.7                 # how fine, over the screen's
 var marks: Array = []            # which zones lie in it
-var pts := PackedVector3Array()  # the pool's corners and middles, in the world
+var pts := PackedVector3Array()  # the pool's corners and middles, in the plan
 var vp: SubViewport
 var eye: Camera3D
 var env: Environment
@@ -74,10 +74,13 @@ func _make(z: Node3D, node: Node3D, poly: PackedVector2Array, y: float, falls: A
 
 func _process(_dt: float) -> void:
 	var c := get_viewport().get_camera_3d()
-	var on := c != null and is_visible_in_tree() and KFxSwitch.on("twin") and c.global_position.y > level + 0.06
+	var stands: Vector3 = (host as Node3D).global_position if host is Node3D else Vector3.ZERO      # (where the citadel itself is, in a larger world)
+	var top := level + stands.y
+	var on := c != null and is_visible_in_tree() and KFxSwitch.on("twin") and c.global_position.y > top + 0.06
 	if on:
 		on = false
-		for p in pts:
+		for q in pts:
+			var p := q + stands
 			var d := p.distance_to(c.global_position)
 			if d < 9.0 or d < far and c.is_position_in_frustum(p):
 				on = true
@@ -98,7 +101,7 @@ func _process(_dt: float) -> void:
 		vp.size = want
 	var x := c.get_camera_transform()
 	var b := x.basis.orthonormalized()
-	var o := Vector3(x.origin.x, 2.0 * level - x.origin.y, x.origin.z)
+	var o := Vector3(x.origin.x, 2.0 * top - x.origin.y, x.origin.z)
 	# mirrored in the water, and turned head over heels, so that right stays right: the picture comes out upside down, and the water's shader knows
 	eye.global_transform = Transform3D(Basis(Vector3(b.x.x, -b.x.y, b.x.z), -Vector3(b.y.x, -b.y.y, b.y.z), Vector3(b.z.x, -b.z.y, b.z.z)), o)
 	eye.keep_aspect = c.keep_aspect

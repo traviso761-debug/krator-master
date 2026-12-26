@@ -139,7 +139,7 @@ static func _pool(z: Node3D, k: Cd) -> void:
 	z.tick(func(dt: float) -> void:
 		if z.host == null:
 			return
-		var e: Vector3 = z.global_transform.affine_inverse() * (z.host.eye_feet() as Vector3)
+		var e: Vector3 = z.transform.affine_inverse() * (z.host.eye_feet() as Vector3)
 		var q := to_own(v2(e.x, e.z))
 		var in_ := q.x > P0.x and q.x < P1.x and q.y > P0.y and q.y < P1.y and e.y < 0.3 and e.y > -0.6
 		var at := v2(e.x, e.z)

@@ -335,7 +335,7 @@ func draw(dt: float, eye: Vector3) -> void:
 			continue
 		var d: Dictionary = who[i]
 		var n: Node3D = d["node"]
-		var far := eye.distance_to(n.global_position)
+		var far := eye.distance_to(n.position)
 		var on: bool = d["seen"] and far < NEAR[2]
 		if n.visible != on:
 			n.visible = on

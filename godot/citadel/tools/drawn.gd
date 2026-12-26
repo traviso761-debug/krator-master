@@ -26,8 +26,12 @@ func _process(_dt: float) -> bool:
 	if n < 4:
 		return false
 	var zones: Dictionary = host.get("zones")
+	var asked := ""
+	for a: String in OS.get_cmdline_user_args():
+		if a.begins_with("--zones="):
+			asked = a.get_slice("=", 1)
 	for id: String in zones:
-		if id in ["land", "walls"]:
+		if id in ["land", "walls"] and not id in asked.split(","):      # (large, and nobody sits there: only if they are named)
 			continue
 		_zone(id, zones[id])
 	print("drawn: done")

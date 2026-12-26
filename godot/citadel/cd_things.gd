@@ -280,12 +280,12 @@ func sit(z: Node3D, id: String) -> bool:
 	var u := _of(z, id)
 	var p := z.transform * (u["p"] as Vector3)
 	var y := p.y - 0.05
-	var q := PhysicsRayQueryParameters3D.create(p + Vector3(0, 0.2, 0), p + Vector3(0, -0.6, 0))      # (from just over the seat: a chair may be one box to the feet, back and all)
+	var q := PhysicsRayQueryParameters3D.create(_out(p) + Vector3(0, 0.2, 0), _out(p) + Vector3(0, -0.6, 0))      # (from just over the seat: a chair may be one box to the feet, back and all)
 	if host.get("walker") is CollisionObject3D:
 		q.exclude = [(host.get("walker") as CollisionObject3D).get_rid()]
 	var hit := (host as Node3D).get_world_3d().direct_space_state.intersect_ray(q)
-	if not hit.is_empty() and absf((hit["position"] as Vector3).y - p.y) < 0.42:
-		y = (hit["position"] as Vector3).y
+	if not hit.is_empty() and absf(_in(hit["position"]).y - p.y) < 0.42:
+		y = _in(hit["position"]).y
 	var lie := str(u["prompt"]) == "Lie down"
 	var eye := Vector3(p.x, y + (LIE if lie else SIT), p.z)
 	var back := (host.call("eye_feet") as Vector3) - eye
@@ -550,7 +550,7 @@ func _people(c: Dictionary) -> Array:
 			continue
 		var at: Vector3 = folk.call("head", i)
 		if at.distance_to(c["viewer"]) < PEOPLE_M:
-			out.append({"id": "folk/" + str(all[i]["id"]), "kind": "talk", "at": at - Vector3(0, 0.3, 0), "name": _first(called(all[i])), "far": PEOPLE_M + 2.0, "make": _double.bind(i), "pose": _follow.bind(i)})
+			out.append({"id": "folk/" + str(all[i]["id"]), "kind": "talk", "at": _out(at - Vector3(0, 0.3, 0)), "name": _first(called(all[i])), "far": PEOPLE_M + 2.0, "make": _double.bind(i), "pose": _follow.bind(i)})
 	return out
 
 
@@ -577,7 +577,7 @@ func _double(h: Node3D, ref: int, i: int) -> Node3D:
 
 func _follow(n: Node3D, i: int) -> void:
 	var d: Dictionary = (host.get("folk") as Node).get("who")[i]
-	n.transform = (d["node"] as Node3D).transform
+	n.transform = (d["node"] as Node3D).global_transform
 	for q: String in ["body", "head", "hold"]:
 		var g: MeshInstance3D = n.get_node(q)
 		var o: MeshInstance3D = d[q]

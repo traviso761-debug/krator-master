@@ -79,7 +79,7 @@ static func _hall(z: Node3D) -> void:
 		if z.host == null:
 			return
 		var y: float = z.global_transform.origin.y + TOP
-		var feet: Vector3 = z.host.eye_feet()
+		var feet: Vector3 = z.host.there(z.host.eye_feet())
 		var eye: Vector3 = z.host.cam.global_position
 		for m: ShaderMaterial in stuffs:
 			m.set_shader_parameter("top", y)
