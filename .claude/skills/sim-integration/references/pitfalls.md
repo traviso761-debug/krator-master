@@ -54,7 +54,21 @@
   beside the bed; one who gets up sets off from there (`out_of`).
 - **The bed is taken at setting off, not on arrival** (`_take_bed`): the way there depends on which one it is. It stays
   taken while its owner is on the way, or a second one is sent to it. Look at every bed's side too: six cells of the
-  caravanserai are bricked shut by its own court stairs, and are given out last.
+  caravanserai were bricked shut by its own court stairs; a bed without a way is given out last.
+- **Doors for a town's people**: a kit's doors (`KratorKitDoors`) open for the player only. `krator/kit_door_people.gd`
+  opens them for whoever walks: the host gives it, ten times a second, where each drawn person is and where its path will
+  have it 2 m on (`_open_doors` in `sw_sim_layer.gd`). Take the point from the path, not from the way one faces: a corner
+  just before a door hides it. It touches only doors it opened itself; tell it (`let_go`) when the host moves them all.
+- **A ladder is legs of the walk too**: `skywatch/sw_ladder.gd` puts two after a walk to an upper bunk (up the rungs, over
+  the foot of the bed), and first in one from there. A leg with `ladder` has its own time (`long`) and gives place, heading
+  and step; the figure gets `climbs = {"rungs", "q", ...}` (`kchar_climb.gd` sets the feet) and `hands_on`. The ladder's
+  measures stand once, in `sw_beds.gd`, for the builder and the climber.
+- **A guard post by water**: the walk graph's node stood on the stream's bed, 3 m down. Put posts on ground a ray has
+  found dry, and check the way there for walls (`skywatch_indoor_walks_test.gd` lets no place off).
+- **A kit's fault that only the town meets**: the Jimjam caravanserai's court stairs brick up the cells behind them.
+  `settlements/jimjam/godot/72p-jj-serai-porch.js` cuts its porch piers for the Godot kit alone (no page changes) and marks
+  the piece (`marks` in the kit's `.glb.json`), so routes are laid through only when the model has the doorways.
+  The `.glb` is git-ignored: rebuild with `python3 tools/kit_pack.py --export-glb jimjam`.
 - **Lanes are for streets**: indoors 60 cm to a side is in the wall or off the stair, so they are nought there.
 - **Lanes meet at the corners** (`SkywatchWays.sides`): put out to the side of each leg by itself, a walker hops at
   every corner.

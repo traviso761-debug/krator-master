@@ -4246,6 +4246,8 @@ async function run() {
           faunaSockets,
           surfaces: partSummaries
         };
+        // what a kit says of a piece for those who read it (jimjam's caravanserai: its porch can be walked through)
+        if (g && g.userData && Array.isArray(g.userData.marks)) pieceMeta[key + '#' + v].marks = g.userData.marks;
         builtProtos++;
         totalTris += flat.tris;
       }

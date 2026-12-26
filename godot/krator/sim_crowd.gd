@@ -415,6 +415,8 @@ func _put_on(e: Dictionary, fig: Variant, clip: String, low: bool, at_once: bool
 		(fig as KCharFigure).sit_down(res, 0.0 if at_once else DOWN_S)
 	elif down:
 		(fig as KCharFigure).play(res, 0.0 if at_once else DOWN_S)
+	elif e.has("fade") and fig is KCharFigure:
+		(fig as KCharFigure).play(res, 0.0 if at_once else float(e["fade"]))      # (its host's: into a bed, and up out of it)
 	else:
 		fig.play(res)
 	e["playing_clip"] = clip

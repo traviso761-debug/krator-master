@@ -18,6 +18,8 @@ const SkywatchItemCatalogScript := preload("res://skywatch/sw_item_catalog.gd")
 const SkywatchBeds := preload("res://skywatch/sw_beds.gd")
 const SkywatchWays := preload("res://skywatch/sw_ways.gd")
 const SkywatchInside := preload("res://skywatch/sw_inside.gd")
+const SkywatchLadder := preload("res://skywatch/sw_ladder.gd")
+const KratorDoorPeopleScript := preload("res://krator/kit_door_people.gd")
 const KratorVehiclesLoaderScript := preload("res://krator/vehicles_loader.gd")
 const KratorSimCrowdScript := preload("res://krator/sim_crowd.gd")
 const KWheeled := preload("res://krator/wheeled.gd")
@@ -393,6 +395,10 @@ var _fauna_proto_nodes: Dictionary = {}
 var sim_minute: float = 0.0
 var _accum_min: float = 0.0
 var inside: SkywatchInside = null          # the way indoors to the beds and the upper floors
+const WG_WEST := Vector3(-43.5, 1.6, 142.0)           # where the water gates' guards stand
+const WG_EAST := Vector3(41.5, 2.8, 161.5)
+var door_people := KratorDoorPeopleScript.new()        # who opens the town's doors (`door_rig`: the scene's)
+var door_rig: Dictionary = {}
 var ways: SkywatchWays = null              # the stairs and bridges as they stand, under those who walk there
 var _last_sky_abs_min: float = -1e9
 var _last_hour_bucket: int = -1
@@ -568,9 +574,10 @@ func setup_simulation(
 	ways.setup((citadel.get("walkways") if citadel != null else []) + SkywatchInside.walkways())
 	ways.floor_at = _floor_near
 	ways.put_on(nav_nodes, ["st2_a", "st2_b", "st3_a", "st3_b"])
+	ways.put_before(nav_nodes, nav_nodes.keys().filter(func(id: String) -> bool: return id.begins_with("min_br_in_")))
 	_register_all_places()
 	inside = SkywatchInside.new()
-	inside.lay(nav_nodes, places, _link_nav.bind(false, false))
+	inside.lay(nav_nodes, places, _link_nav.bind(false, false), "porch" in ((town.get("piece_marks") as Dictionary).get("jj_caravanserai#0", []) if town != null else []))
 	_connect_places_to_nav()
 	ways.lay(nav_nodes)
 	_register_goods_as_items()
@@ -920,10 +927,11 @@ func _build_nav_graph() -> void:
 	_add_nav_node("tw_well_e", Vector3(92.0, 2.8, 268.0), false, true)
 	_link_nav("tw_r276_x96", "tw_well_e", false, true)
 
-	_add_nav_node("wg_west_in", Vector3(-41.5, 1.8, 120.0), false, true)
-	_link_nav("tw_r175_x-56", "wg_west_in", false, true)
-	_add_nav_node("wg_east_in", Vector3(41.5, 1.8, 144.0), false, true)
-	_link_nav("tw_r175_x58", "wg_east_in", false, true)
+	# (on the dry bank by each gate, inside the wall, from the bailey: the stream runs through the gate itself, 2 m deep)
+	_add_nav_node("wg_west_in", WG_WEST, false, true)
+	_link_nav("tw_r175_x-34", "wg_west_in", false, true)
+	_add_nav_node("wg_east_in", WG_EAST, false, true)
+	_link_nav("tw_r175_x34", "wg_east_in", false, true)
 
 	# NW Forest Gate (`(-72, 168)`) -> Woodcutters' Camp, NW Windmill (around outside of NW Bastion!), *Silent Cairn Meadow* (`Mೌna-Santhai`) & Northern Frontier Trail!
 	_add_nav_node("gate_nw_out", Vector3(-72.0, 2.75, 160.5), true, true)
@@ -1852,8 +1860,8 @@ func _register_all_places() -> void:
 		["sw_town_caravan_gate", "South Royal Highway Gate", Vector3(0.0, y0, 336.0), Vector3(3.5, y0, 329.5), "tw_m_328", 0, 9],
 		["sw_wall_gate_west", "West Goldroot Farm Gate", Vector3(-108.0, y0, 276.0), Vector3(-101.5, y0, 273.0), "tw_r276_x-96", 0, 7],
 		["sw_wall_gate_east", "East Orchard Gate", Vector3(108.0, y0, 276.0), Vector3(101.5, y0, 273.0), "tw_r276_x96", 0, 7],
-		["sw_watergate_west", "West Emerald-Stream Water-Gate", Vector3(-48.0, 1.8, 120.0), Vector3(-41.5, 1.8, 120.0), "wg_west_in", 0, 4],
-		["sw_watergate_east", "East Emerald-Stream Water-Gate", Vector3(48.0, 1.8, 144.0), Vector3(41.5, 1.8, 144.0), "wg_east_in", 0, 4],
+		["sw_watergate_west", "West Emerald-Stream Water-Gate", Vector3(-48.0, 1.8, 120.0), WG_WEST, "wg_west_in", 0, 4],
+		["sw_watergate_east", "East Emerald-Stream Water-Gate", Vector3(48.0, 1.8, 144.0), WG_EAST, "wg_east_in", 0, 4],
 		["sw_highway_watchtower", "Royal Pass Convoy Watchtower", Vector3(SkywatchTerrainFlora.highway_center_x(474.0) - 15.0, SkywatchTerrainFlora.highway_elevation(474.0), 474.0), Vector3(SkywatchTerrainFlora.highway_center_x(474.0) - 7.5, SkywatchTerrainFlora.highway_elevation(474.0), 474.0), "hwy_z474", 0, 5],
 	]
 	for fp_v: Variant in fort_posts:
@@ -6083,10 +6091,13 @@ func _assign_task(c: Dictionary, dec: Dictionary, now_min: float, snap_in_progre
 	# where it sets out from, and by which node: one who gets up, from beside its bed (sw_inside.gd)
 	var from_pos: Vector3 = c["pos"]
 	var src_nav: String = str((places[src_id] as Dictionary)["nav_id"]) if places.has(src_id) else ""
+	var down := {}                             # (the ladder it comes down by, and the one it goes up)
+	var up := {}
 	if inside.places.has(src_id):
 		var out_of: Array = inside.out_of(src_id, from_pos, src_nav)
 		from_pos = out_of[0]
 		src_nav = out_of[1]
+		down = out_of[3] if out_of.size() > 3 else {}
 
 	c["act"] = str(dec["act"])
 	c["errand_kind"] = str(dec.get("errand_kind", ""))
@@ -6126,6 +6137,7 @@ func _assign_task(c: Dictionary, dec: Dictionary, now_min: float, snap_in_progre
 		if bed >= 0:
 			dst_spot = inside.places[dst_id]["beds"][bed][0]
 			dst_nav = inside.places[dst_id]["beds"][bed][1]
+			up = inside.places[dst_id]["beds"][bed][3] if inside.places[dst_id]["beds"][bed].size() > 3 else {}
 		else:
 			dst_nav = inside.node_at(dst_id, dst_spot, dst_nav)
 
@@ -6147,8 +6159,11 @@ func _assign_task(c: Dictionary, dec: Dictionary, now_min: float, snap_in_progre
 	var nroute: Array[String] = []
 	if src_id != dst_id and places.has(src_id):
 		nroute = find_nav_route(src_nav, dst_nav, false)
-		pts.append(from_pos)
-		snaps.append(false)
+		if not down.is_empty():
+			SkywatchLadder.go_by(down, false, pts, snaps, legs)
+		else:
+			pts.append(from_pos)
+			snaps.append(false)
 		if _in_rest_ring(pts[0]):
 			# from where the porters wait: out of the dock already, so its door is on the way only to the inside
 			nroute = nroute.slice(1)
@@ -6161,8 +6176,11 @@ func _assign_task(c: Dictionary, dec: Dictionary, now_min: float, snap_in_progre
 		snaps.append((not bool(c["exact_y"])) and (not bool(dst_p["indoor"])) and float(dst_spot.y) < 12.0)
 	elif (bool(dec.get("walk_in_place", false)) or walk_here) and (c["pos"] as Vector3).distance_to(dst_spot) > 0.4:
 		# a walk within one place: straight, but at the dock (a porter between the store, a cart and where they wait)
-		pts.append(from_pos)
-		snaps.append(false)
+		if not down.is_empty():
+			SkywatchLadder.go_by(down, false, pts, snaps, legs)
+		else:
+			pts.append(from_pos)
+			snaps.append(false)
 		via = _dock_via(pts[0], dst_spot) if dst_id == DOCK else []
 		for q: Vector3 in via:
 			pts.append(q)
@@ -6172,6 +6190,8 @@ func _assign_task(c: Dictionary, dec: Dictionary, now_min: float, snap_in_progre
 			SkywatchWays.go_by(nav_nodes, nroute, pts, snaps, legs)
 		pts.append(dst_spot)
 		snaps.append(false)
+	if not up.is_empty() and pts.size() >= 2:
+		SkywatchLadder.go_by(up, true, pts, snaps, legs)
 
 	var cum := PackedFloat32Array()
 	var total_m: float = 0.0
@@ -6179,7 +6199,8 @@ func _assign_task(c: Dictionary, dec: Dictionary, now_min: float, snap_in_progre
 		cum.resize(pts.size())
 		cum[0] = 0.0
 		for pi: int in range(1, pts.size()):
-			total_m += pts[pi - 1].distance_to(pts[pi])
+			# (up a ladder it is slower: as long as what one walks meanwhile)
+			total_m += float((legs[pi] as Dictionary)["long"]) if legs.has(pi) and (legs[pi] as Dictionary).has("ladder") else pts[pi - 1].distance_to(pts[pi])
 			cum[pi] = total_m
 
 	# a citizen carrying more than its strength carries freely walks slower (KInventory.speed)
@@ -7804,6 +7825,13 @@ func _walk_place(c: Dictionary, motion_min: float, drawn: bool, behind: float = 
 	var out: float = float(c["lane"]) * clampf(minf(d - float(c["lane_from_m"]), float(c["lane_to_m"]) - d) / WALK_EDGE_M, 0.0, 1.0)
 	var p: Vector3 = from.lerp(to, f) + side[i - 1].lerp(side[i], f) * out
 	var on: Variant = (c["path_legs"] as Dictionary).get(i)
+	if on != null and (on as Dictionary).has("ladder"):
+		var there: Array = SkywatchLadder.at(on, f)
+		c["pos"] = there[0]
+		c["yaw"] = there[1]
+		c["on_way"] = on
+		c["rung"] = there[2]
+		return
 	if on != null and not ways.by(on, p):
 		on = null
 	if on != null:
@@ -7834,6 +7862,36 @@ func _walk_drawn() -> void:
 			_walk_place(la, now_m, true)
 			ma["pos"] = _team_rear(th, now_m, true)
 			ma["yaw"] = float(la["yaw"])
+
+
+## those who are drawn open the doors they come to (krator/kit_door_people.gd), and the viewer holds one open it stands in
+func _open_doors(viewer_pos: Vector3) -> void:
+	var now_m: float = sim_minute + _accum_min
+	var who: Array = [[viewer_pos, viewer_pos]]
+	for ci_v: Variant in _citizen_to_slot:
+		var c: Dictionary = citizens[int(ci_v)]
+		var at: Vector3 = c["pos"]
+		if bool(c["hidden"]) or not door_people.about(at):
+			continue
+		if bool(c["moving"]):
+			who.append([at, _further(c, float(c["travel_start_min"]), float(c["travel_end_min"]), now_m)])
+		else:
+			who.append([at, at])
+	for v: Dictionary in visitors:
+		if bool(v["in_town"]) and not bool(v["hidden"]) and door_people.about(v["pos"]):
+			who.append([v["pos"], _further(v, float(v["t0"]), float(v["t1"]), now_m) if bool(v["moving"]) else v["pos"]])
+	door_people.look(who)
+
+
+## where one who walks will be a door's distance on along its way
+func _further(c: Dictionary, t0: float, t1: float, now_m: float) -> Vector3:
+	var pts: Array = c["path_pts"]
+	if pts.size() < 2 or t1 <= t0:
+		return c["pos"]
+	var cum: PackedFloat32Array = c["path_cum"]
+	var d: float = clampf((now_m - t0) / (t1 - t0), 0.0, 1.0) * float(c["path_total_m"]) + KratorDoorPeopleScript.OPENS
+	var i: int = clampi(cum.bsearch(d), 1, pts.size() - 1)
+	return (pts[i - 1] as Vector3).lerp(pts[i], clampf((d - cum[i - 1]) / maxf(0.001, cum[i] - cum[i - 1]), 0.0, 1.0))
 
 
 ## the floor under a place, NAN where a ray meets none
@@ -9812,15 +9870,25 @@ func _update_embodiment(viewer_pos: Vector3, dt: float, force_reassign: bool) ->
 			npc_e["world_pos"] = c["pos"] as Vector3
 			npc_e["yaw"] = float(c["yaw"])
 			npc_e["moving"] = bool(c["moving"])
-			npc_e["climbs"] = ways.climbs(on_way, c["pos"] as Vector3) if on_way != null else {}
+			var up_it: bool = on_way != null and (on_way as Dictionary).has("ladder")
+			npc_e["climbs"] = {} if on_way == null else (SkywatchLadder.climbs(on_way, c["rung"]) if up_it else ways.climbs(on_way, c["pos"] as Vector3))
 			npc_e["idle_clip"] = _clip_for_citizen_activity(c)
 			npc_e["on_ground"] = str(npc_e["idle_clip"]) in GROUND_SITS
 			# a carrier of a crate walks as one carrying a heavy load, hands on the crate's handholds
 			if str(c.get("team_role", "")) != "":
 				npc_e["move_clip"] = "walk_carry"
+			elif up_it:
+				# up a bunk's ladder and in, or out of it and down
+				npc_e["move_clip"] = "sleep" if on_way["part"] == "over" and int(on_way["to"]) > 0 else "ladder"
 			elif npc_e.has("move_clip"):
 				npc_e.erase("move_clip")
+			if up_it and on_way["part"] == "over":
+				npc_e["fade"] = SkywatchLadder.OVER_S * 0.9
+			elif npc_e.has("fade"):
+				npc_e.erase("fade")
 			_team_hands(c, npc_e)
+			if up_it and npc_e.get("fig") is KCharFigure:
+				(npc_e["fig"] as KCharFigure).hands_on = SkywatchLadder.hands(on_way, c["rung"])
 			if cit_changed or refresh_dlg:
 				var hk_s: String = str(c.get("hero_kind", ""))
 				npc_e["talk_name"] = str(c["name"])
@@ -9850,6 +9918,8 @@ func _update_embodiment(viewer_pos: Vector3, dt: float, force_reassign: bool) ->
 					npc_e["last_hold_sig"] = hold_sig
 					(fig_obj as Object).call("hold", want_hold)
 
+	if door_people.due(door_rig, dt):
+		_open_doors(viewer_pos)
 	_update_team_crates(viewer_pos, dt)
 	var up0: int = Time.get_ticks_usec()
 	if sim_crowd != null and sim_crowd.has_method("step_external_pool"):

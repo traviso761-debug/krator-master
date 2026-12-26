@@ -10,7 +10,6 @@ const BESIDE := 1.9                      # metres, seen from above: one who gets
 const HOUSES := ["sw_scholars_residence", "sw_visitor_residence", "sw_hillside_porter_lodge", "sw_east_scribe_terrace",
 	"sw_hillside_artisan_ateliers", "sw_historian_telegraph_atelier", "sw_caravanserai", "sw_chai_tavern", "sw_chief_astronomer_office"]
 const KIT := ["sw_caravanserai", "sw_chai_tavern"]
-const WATER := ["sw_watergate_east", "sw_watergate_west"]        # (a stream's bed under a floor: another matter)
 
 
 func _run() -> void:
@@ -44,6 +43,7 @@ func _night() -> void:
 	var climbs := []
 	var into := [0, 0.0, 0, ""]
 	var out_of := [0, 0.0, 0, ""]
+	var no_ladder := 0
 	var shared := 0
 	var without := 0
 	var up := 0
@@ -62,11 +62,11 @@ func _night() -> void:
 					for n in range(1, pts.size()):
 						var d: Vector3 = pts[n] - pts[n - 1]
 						if absf(d.y) > AIR and absf(d.y) > 0.2 * Vector2(d.x, d.z).length() and not (c["path_legs"] as Dictionary).has(n) \
-								and not (c["path_snaps"][n] and c["path_snaps"][n - 1]) and not (pid if n > 1 else src[i]) in WATER:
+								and not (c["path_snaps"][n] and c["path_snaps"][n - 1]):
 							climbs.append("%s to %s, from %.1f to %.1f m" % [src[i], pid, pts[n - 1].y, pts[n].y])
 							break
 					if abed[i] and src[i] in HOUSES:
-						_beside(out_of, was[i], pts[0], src[i])
+						_beside(out_of, was[i], pts[2 if _by_ladder(c, 1) else 0], src[i])
 				src[i] = pid
 			if now_abed and pid in HOUSES:
 				if beds.has(c["pos"]):
@@ -74,6 +74,8 @@ func _night() -> void:
 				beds[c["pos"]] = true
 				if not abed[i]:
 					_beside(into, c["pos"], c["spot"], pid)
+					if (c["pos"] as Vector3).y - (c["spot"] as Vector3).y > 1.2 and not _by_ladder(c, pts.size() - 1):
+						no_ladder += 1
 			elif str(c["act"]) == "SLEEP" and pid in HOUSES and not c["moving"] and sim.get("sim_minute") > float(c["travel_end_min"]) + 1.0:
 				without += 1
 			if now_abed or c["moving"]:
@@ -81,8 +83,14 @@ func _night() -> void:
 			abed[i] = now_abed
 	ok("nobody goes through the air", climbs.is_empty() and walks > 3000, "%d of %d walks of a night and a morning do%s" % [climbs.size(), walks, ": " + climbs[0] if not climbs.is_empty() else ""])
 	ok("one who goes to bed walks to the side of it", into[0] > 150 and into[2] == 0, _far(into))
+	ok("one goes up to an upper bed by its ladder", no_ladder == 0, "%d do not" % no_ladder)
 	ok("one who gets up sets off from there", out_of[0] > 150 and out_of[2] == 0, _far(out_of))
 	ok("no two in one bed, and nobody without one", shared == 0 and without == 0, "%d and %d of the minutes slept" % [shared, without])
+
+
+## whether a leg of its walk is one of a ladder's
+func _by_ladder(c: Dictionary, n: int) -> bool:
+	return (c["path_legs"] as Dictionary).has(n) and (c["path_legs"][n] as Dictionary).has("ladder")
 
 
 func _abed(c: Dictionary) -> bool:
@@ -117,7 +125,7 @@ func _clear() -> void:
 		var beds: Array = inside.get("places")[pid]["beds"]
 		var legs := []
 		for k in beds.size():
-			if beds[k][2]:                         # (there are cells whose own inn has bricked them up)
+			if beds[k][2]:                         # (an old model of the inn has bricked some up)
 				legs.append([beds[k][0], nodes[beds[k][1]]["pos"]])
 		# (every link somebody goes by from there to the street)
 		var gone := {}
@@ -148,6 +156,8 @@ func _clear() -> void:
 				var hit := root.world_3d.direct_space_state.intersect_shape(q, 1)
 				if not hit.is_empty() and str(hit[0]["collider"].name) != "DoorBody":
 					solid.append(p)
+		ok("%s: there is a way to every bed" % pid, beds.all(func(b: Array) -> bool: return b[2]),
+			"none to %d of them%s" % [beds.filter(func(b: Array) -> bool: return not b[2]).size(), ": its model is an old one, make it anew with tools/kit_pack.py --export-glb jimjam" if pid == "sw_caravanserai" else ""])
 		ok("%s: nothing stands in the ways to its beds, and a floor is under them" % pid, legs.size() > 0 and solid.is_empty() and off < 0.14,
 			"%d ways; the floor is %.0f cm off at the most%s" % [legs.size(), off * 100.0, "; in something solid at %s" % solid[0] if not solid.is_empty() else ""])
 

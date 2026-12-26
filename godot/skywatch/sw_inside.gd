@@ -8,6 +8,7 @@ extends RefCounted
 ## A node is [x, z, storey], a link two nodes' names; OUT is the walk graph's own node of the place.
 
 const Beds := preload("res://skywatch/sw_beds.gd")
+const Ladder := preload("res://skywatch/sw_ladder.gd")
 
 const PLANS := {
 	"residence": {
@@ -44,7 +45,8 @@ const CHIEF_AT := Vector3(0.0, 28.16, -44.0)
 
 # the caravanserai: four ranges round a court, each like the next one turned. In a range's own terms `u` goes along it and `v`
 # out from the court's middle; nine bays of BAY, a stair in the court before the second to the fourth of them on its far side, a
-# gallery all round on the upper floor. The stairs are solid brick: the ground floor's cells behind one have no way in
+# gallery all round on the upper floor. The stairs are solid brick: to the ground floor's cells behind one the way is along the
+# porch, from the bay at the stair's top, through the doorways in its piers. A kit made before it had those (`porch`) has none
 const COURT := Vector2(0.0, 6.5)
 const BAY := 34.0 / 9.0
 const STAIR_V := 15.45
@@ -52,9 +54,11 @@ const STAIR_U := [2.41, 10.21]
 const STAIR_W := 1.8
 const STAIR_N := 25
 const LANE_V := 18.7            # the middle of the gallery, and of the porch under it
-const WALLED := [1, 2, 3]       # (bays, from the middle one)
+const BEHIND := [1, 2, 3]       # (bays, from the middle one)
+const PORCH_V := 18.82          # the middle of those doorways
 
-var places: Dictionary = {}     # place -> {"beds": [[where one stands beside it, the node it is reached by, whether there is a way] ...]}
+var porch := false
+var places: Dictionary = {}     # place -> {"beds": [[where one stands beside it, the node it is reached by, whether there is a way, the ladder up into it if it takes one] ...]}
 var beds_at: Dictionary = {}    # place -> [where one lies in each of them]
 var _nodes: Dictionary = {}
 var _out: Dictionary = {}       # place -> the walk graph's own node of it
@@ -106,7 +110,8 @@ static func _range(r: int, u: float, v: float) -> Vector2:
 # ---- laid into the walk graph
 
 ## the nodes and links of every house put into the graph, and the places' beds given their sides. `of`: the town's places
-func lay(nodes: Dictionary, of: Dictionary, link: Callable) -> void:
+func lay(nodes: Dictionary, of: Dictionary, link: Callable, has_porch := false) -> void:
+	porch = has_porch
 	_nodes = nodes
 	for pid: String in Beds.HALLS.keys() + FLOORS.keys():
 		if not of.has(pid) or not nodes.has(of[pid]["nav_id"]):
@@ -194,15 +199,16 @@ func _side(pid: String, b: Array) -> Array:
 		var k := roundi((uv.x - 1.1) / BAY)
 		var p := _range(r, uv.x - BEFORE, 22.5)
 		out = Vector3(p.x, FLOORS[pid][1 if up else 0], p.y)
-		way = up or not k in WALLED or (r == 3 and k == 1)
+		var behind := not up and k in BEHIND and not (r == 3 and k == 1)
+		way = porch or not behind
 		by = "door%d_%d_%d" % [int(up), r, k]
 		if not _nodes.has(_name(pid, by)):
 			_node(pid, by, _range(r, k * BAY - 0.2, 21.3), int(up))
 			var from := "up%d_%d" % [r, k]
-			if not up:
-				from = "arch%d_%d" % [r, k]
-				_node(pid, from, _range(r, k * BAY - (0.9 if k == 1 else 0.0), 16.4), 0)
-				_link(_name(pid, from), _name(pid, "yard%d" % (r if k < 4 else (r + 3) % 4)))
+			if behind and porch:
+				from = _along_porch(pid, r, k)
+			elif not up:
+				from = _arch(pid, r, k)
 			_link(_name(pid, from), _name(pid, by))
 	elif pid == "sw_chai_tavern":
 		if at.y < 3.0:
@@ -222,7 +228,32 @@ func _side(pid: String, b: Array) -> Array:
 			out = Vector3(5.7 * signf(at.x), 0.0, 3.8 if well else 3.95)
 			by = "in" if well else "side"
 		out.y = L["top"] if up else L["floor"]
+		if at.y > float(L["top"]) + 1.0:     # (the upper of a bunk's two)
+			var shift := Vector3(0.0, Beds.HIGH_SPOT, -Beds.HEAD_SHIFT)
+			var up_it := Ladder.of_bunk(xf * Transform3D(turn, at - turn * shift), b[0], b[1])
+			return [up_it["foot"], _name(pid, by), way, up_it]
 	return [xf * out, _name(pid, by), way]
+
+
+## before a bay's arch, in the court
+func _arch(pid: String, r: int, k: int) -> String:
+	var n := "arch%d_%d" % [r, k]
+	if not _nodes.has(_name(pid, n)):
+		_node(pid, n, _range(r, k * BAY - (0.9 if k == 1 else 0.0), 16.4), 0)
+		_link(_name(pid, n), _name(pid, "yard%d" % (r if k < 4 else (r + 3) % 4)))
+	return n
+
+
+## in the porch before a cell that is behind the court's stair, by the last bay's arch and the bays between
+func _along_porch(pid: String, r: int, k: int) -> String:
+	var was := _arch(pid, r, 4)
+	for b in range(4, k - 1, -1):
+		var n := "porch%d_%d" % [r, b]
+		if not _nodes.has(_name(pid, n)):
+			_node(pid, n, _range(r, b * BAY, PORCH_V), 0)
+			_link(_name(pid, was), _name(pid, n))
+		was = n
+	return was
 
 
 ## the node by which one who is at such a spot of a place goes: on its own floor, or the place's own

@@ -605,6 +605,7 @@ func _build_crowd() -> void:
 func _build_sim() -> void:
 	var st_init: Dictionary = sky.get("state") as Dictionary if sky.get("state") is Dictionary else {}
 	sim_layer = SkywatchSimLayerScript.new()
+	sim_layer.door_rig = door_rig
 	people_root.add_child(sim_layer)
 	sim_layer.call("setup_simulation", terrain_builder, citadel_builder, town_builder, celestial, sim_crowd, sky.day, sky.hour, st_init)
 	# Keep `Chai Karavan Hausu` & `Mesa Basement Freight Portal` doorways open during active hours so Chotu, Phil, carts & porters pass freely!
@@ -1955,6 +1956,8 @@ func _sync_eyepiece_ui() -> void:
 
 func set_all_doors_open(open_on: bool, instant: bool = false) -> void:
 	doors_all_open = open_on
+	if sim_layer != null:
+		sim_layer.door_people.let_go()       # (what its people had opened is all one now)
 	KratorKitDoors.set_all_open(door_rig, 1.0 if open_on else 0.0, instant)
 	if btn_doors_all != null:
 		btn_doors_all.set_pressed_no_signal(open_on)

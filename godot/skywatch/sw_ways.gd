@@ -55,6 +55,16 @@ func put_on(nodes: Dictionary, ids: Array[String]) -> void:
 				nodes[id]["pos"] = near["at"]
 
 
+## nodes that are to be before a smooth way begins, but lie on it already, set where it begins
+func put_before(nodes: Dictionary, ids: Array) -> void:
+	for id: String in ids:
+		for w: Dictionary in ways:
+			var near := _nearest(w, nodes[id]["pos"]) if w["treads"] == 0 else {"off": INF}
+			if near["off"] < w["half"] and near["s"] > 0.0 and near["s"] < 0.5 * w["cum"][-1]:
+				nodes[id]["pos"] = w["pts"][0]
+				break
+
+
 ## every edge that goes by a way gets it: edge["via"], what comes after its first node, [[a point, what the leg to it is on]
 ## ...], the last without a point: the leg to its other node
 func lay(nodes: Dictionary) -> void:

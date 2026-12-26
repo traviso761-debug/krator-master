@@ -28,6 +28,8 @@ const SINKS := 1.0              # metres a second at most by which they come dow
 const HALF := 0.13              # half a foot's length
 const ROOM := 0.2               # one who stands on a tread has so much of it before the middle of its feet, and behind
 const FAST := 3.0               # metres a second: a clock that runs faster than people do, and no steps are to be seen
+const RUNG_OUT := 0.16          # metres a foot comes back from the rungs on its way up past them
+const RUNG_WIDE := 0.10         # and stands out from the middle of the ladder
 const STEEP := 0.8              # a tread higher than so much of its leg is not to be stepped up (a small child on a great stair)
 
 static var _paces := {}         # "body|clip" -> {long, at: the moments a foot passes under the hips, left: whether the first is the left, leg: how long one is, step: how far one goes, parts: [left, right: [hip joint, ankle, ball, the lowest of the sole] in each part of each step]}
@@ -59,6 +61,10 @@ func pace(fig: KCharFigure, dt: float) -> float:
 	var free := dt * fig.cadence
 	var was := _how
 	_how = _what(fig, on, dt)
+	if _how == "rungs":
+		# (as its own ladder clip goes, where a foot is highest at two thirds of it; the other way for one who goes down)
+		var long := fig.player.current_animation_length
+		return maxf(0.0, wrapf((0.66 + 0.5 * absf(float(on["q"]) - 0.5)) * long - fig.player.current_animation_position, -0.5 * long, 0.5 * long)) if fig.player.current_animation != "" else free
 	if not _how.begins_with("st") or _how.begins_with("stand"):
 		return free
 	var w := _walk(fig)
@@ -90,6 +96,8 @@ func _what(fig: KCharFigure, on: Dictionary, dt: float) -> String:
 	var here := fig.global_position if fig.is_inside_tree() else fig.position
 	_gone = Vector2(here.x - _was.x, here.z - _was.z).length() if _was.is_finite() else 0.0
 	_was = here
+	if on.has("rungs"):
+		return "rungs"
 	if on.get("up", 1) == 0:
 		return "stand %d" % floori((on["at"] + LIP) / on["deep"])
 	if _leg == 0.0:
@@ -168,6 +176,14 @@ func _wanted(fig: KCharFigure, feet: Array, big: float) -> Array:
 		out[0] = Vector3(0.0, -_ride_on.x * _down(_at - _ride_on.y), 0.0)
 		out[1] = _steep
 		out[2] = maxf(0.0, _steep) * LEANS
+		return out
+	if _how == "rungs":
+		if _sole.is_empty():
+			_sole = _soles(fig)
+		for s in 2:
+			var F: Transform3D = feet[s]
+			var B := sk.get_bone_global_pose(_legs(fig, s)[3])
+			out[3 + s] = _foot_on_rung(on, s, F.origin, B.origin, (B * (_sole[s][1] as Vector3)).y - floor_y, big)
 		return out
 	var way := _way(fig, on)
 	if _how == "slope":
@@ -264,6 +280,22 @@ static func _foot(on: Dictionary, w: Dictionary, s: int, at: float, count: int, 
 		to = clampf(to, low, maxf(y0, y1))
 	# (on the level the clip lifts a foot over the ground: here it is lifted over the edges already)
 	return Vector3(0.0, (to - on["y"]) / big - maxf(0.0, over_it), ahead / big - lerpf(F.z, B.z, 0.58))
+
+
+## the same on a ladder: on["rungs"] how high they are over its foot (the first the floor there), on["q"] the step it is in (at 1
+## the left foot is on the first of them, at 2 the right on the second, and so on), on["y"] how high its node is, on["off"] how
+## far before the rungs. The ball of the foot goes on a rung
+static func _foot_on_rung(on: Dictionary, s: int, F: Vector3, B: Vector3, over_it: float, big: float) -> Vector3:
+	var rungs: PackedFloat32Array = on["rungs"]
+	var q: float = on["q"]
+	var step := clampi(ceili(q), 1, rungs.size() - 1)        # (the one that is being taken)
+	var mine := (step % 2 == 1) == (s == 0)
+	var from := maxi(0, step - 2 if mine else step - 1)
+	var u := q - (step - 1) if mine else 0.0
+	var y := lerpf(rungs[from], rungs[step] if mine else rungs[from], smoothstep(0.0, 0.85, u))
+	var off: float = on["off"]
+	var z := lerpf(off if from > 0 else 0.5 * off, off, u) - (RUNG_OUT * sin(PI * u) if mine else 0.0)
+	return Vector3((RUNG_WIDE if s == 0 else -RUNG_WIDE) / big - B.x, (y - on["y"]) / big - over_it, z / big - B.z)
 
 
 ## its hips on a long stair of these steps (its ends, where they differ, `put` sees to)

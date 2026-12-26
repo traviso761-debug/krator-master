@@ -75,6 +75,9 @@ func _load_extra_kit_protos() -> void:
 	kit_builder.only_protos = {}
 
 
+var piece_marks: Dictionary = {}      # "piece#variant" -> what its kit says of it (tools/kit_pack.py, `marks`)
+
+
 func _load_selected_jimjam_protos() -> void:
 	kit_builder = KratorMultikitCity.new("res://data/kits", "jimjam")
 	var glb_path: String = "res://data/kits/jimjam.glb"
@@ -100,6 +103,7 @@ func _load_selected_jimjam_protos() -> void:
 		if not needed_set.has(pkey):
 			continue
 		var pmeta: Dictionary = proto_table[pkey] as Dictionary
+		piece_marks[pkey] = pmeta.get("marks", [])
 		var node_name: String = str(pmeta.get("node", ""))
 		var pnode: Node = scene.find_child(node_name.validate_node_name(), true, false)
 		if pnode == null:
