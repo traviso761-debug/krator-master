@@ -33,8 +33,10 @@
 function buildXaGhat(G,o){reseed(34801+(o.v|0));const V=xV(o)%2,stone=xC(xPick(XPAL.stone)),cope=stone.clone().multiplyScalar(1.1),wet=stone.clone().multiplyScalar(.55),
  weed=xC(0x3e4a34),tim=xC(0x5a4632),wash=xC(xPick(XPAL.wash)),gold=xC(xPick(XPAL.gold)),W=24,WATER=-1.2,N=12,T=10/N,R=.22;
  vnReg('Landing stair (ghat)',0,0,12,3);
- /* the landing: a stone body, its flags on top at 0 (z -8 to -2) */
- vB('vStone',0,-3.4,-5,W,3.05,6,0,stone.clone().multiplyScalar(.85));xnPave(0,-5,W,6,0,stone.clone().multiplyScalar(.95),1.6,-.35);
+ /* the landing: a stone body, filled between the kerbs up to the flags' bed, the flags' tops 2 to 3 cm over 0 (z -8 to -2) */
+ vB('vStone',0,-3.4,-5,W,3.05,6,0,stone.clone().multiplyScalar(.85));vB('vStone',0,-.35,-5,W-5,.3,6,0,stone.clone().multiplyScalar(.85));
+ xnPave(0,-5,W,6,0,stone.clone().multiplyScalar(.95),1.6,-.05);
+ vB('vStone',0,-1.2,-8.25,W-5,1.03,.5,0,stone);   /* a step up on to it from the shore, where the ground lies lower (a walker climbs 0.42 m) */
  /* the stair: N steps down from z -2 to +8, each a tread of T m, R m lower; those at or under the water wet and dark */
  for(let k=0;k<N;k++){const top=-(k+1)*R,z0=-2+k*T,c=top<WATER+.35?wet:stone;
   vB('vStone',0,-3.4,z0+T/2,W-5,top+3.4,T,0,c.clone().multiplyScalar(rr(.94,1.04)));}

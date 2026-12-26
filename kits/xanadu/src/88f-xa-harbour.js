@@ -80,7 +80,9 @@ function buildXaMoleRun(G,o){reseed(34311+(o.v|0));const L=o.len==null?34:o.len,
  vnReg('Mole',0,0,L/2,4);
  vB('vStone',0,-7,-.8,L,6.65,14.4,0,stone.clone().multiplyScalar(.78));         /* the body */
  xhCourses(0,L,H,-1,-7,-.35,stone,-2.4);vB('vStone',0,-.35,H+.45,L,.35,1.0,0,cope);
- xnPave(0,(H+P)/2,L,P-H-.1,0,stone.clone().multiplyScalar(.95),1.8,-.35);
+ vB('vStone',0,-.35,(H+.95+P)/2,L,.3,P-H-.95,0,stone.clone().multiplyScalar(.78));   /* the body up to the flags' bed, from the coping to the parapet */
+ xnPave(0,(H+1+P)/2,L,P-H-1,0,stone.clone().multiplyScalar(.95),1.8,-.05);        /* the flags behind the coping, tops 2 to 3 cm over 0 */
+ xnSkipRng(2*Math.max(1,Math.round(L/1.8)));                                      /* the row of flags that lay under the coping: the boulders stay as they were */
  const nb=Math.max(1,Math.round(L/9));for(let k=0;k<nb;k++){const x=-L/2+(k+.5)*L/nb;xhBollard(x,0,H+.6);vB('vWood',x,-3.1,H-.18,.3,3.0,.3,0,tim);}
  vB('vWood',0,-1.2,H-.36,L,.28,.24,0,tim);
  /* the parapet on the lake side: battered, a coping, slots for the spray to drain */

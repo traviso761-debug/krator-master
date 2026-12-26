@@ -52,7 +52,7 @@ const WAYS := {
 		"er.lot.22": [[[0.0, -8.5, S]], HARBOUR_QUAY], "er.lot.23": [[[4.0, -8.5, S]], XA_QUAY], "er.lot.24": [[[4.0, -8.5, S]], XA_QUAY],
 		"er.lot.25": [[[0.0, -9.5, S]], GHAT], "er.lot.26": [[[0.0, -9.5, S]], GHAT],
 		# the pilgrims' ghat on its islet, where the ground lies over all but its landing
-		"er.lot.16": [[[0.0, -9.5, S]], [[0.0, -5.0, -0.27], [7.0, -5.0, -0.27], [-7.0, -3.0, -0.27], [0.0, -5.0, -0.27]]]},
+		"er.lot.16": [[[0.0, -9.5, S]], [[0.0, -5.0, 0.03], [7.0, -5.0, 0.03], [-7.0, -3.0, 0.03], [0.0, -5.0, 0.03]]]},
 }
 const LANDINGS := ["et_quay", "et_dock", "et_canal_landing", "et_fish_landing", "et_ferry_landing", "xa_quay", "xa_harbour_quay", "xa_ghat"]
 
