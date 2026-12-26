@@ -10,10 +10,10 @@ const PRE := "citadel_"
 const BROUGHT := ["citadel_warrant", "citadel_long_form", "citadel_pencil"]
 
 const WARRANT := "To LEK, of the House of Pledges, at the harbour steps.\n\nYou will put a figure on everything that stands, lies, hangs or runs within the wall, on the long form.\n\nYou will be let in everywhere. You will not be told why.\n\nThe Grand Vizier.\n\n(And under it, by hand:)\n\nCount the spoons."
-const BILL := "THE HOUSE OF PLEDGES, by the harbour steps, to the Household\n\nFor one candlestick, silver, without its fellow, as supplied: 40 quds.\n\nSecond reminder."
+const BILL := "THE HOUSE OF PLEDGES, by the harbour steps, to the Household\n\nFor one candlestick, silver, without its fellow, as supplied: 400 quds.\n\nSecond reminder."
 const BILL_SAND := "Sand, washed and sieved. Forty sacks. To be delivered by night, at the small door.\n\nPaid.\n\n(In another hand:)\n\nHe asked whether it was for a garden. I said yes."
 const ACCOUNT := "THE DOME, WEEK OF THE FEAST\n\nRoses, 4,000.\nMen to throw them, 12.\nMen to pick them up, 40.\nHoney for the bees, the roses having been cut.\nA poet, for the bees.\n\nCarried forward."
-const SEWN := "…and the soup is good on Tyūsḍē. On Vensḍē it is the same soup. There is one here from Lāiṭwāl who can do the noise of a door. We are on the wall by night, and it is quite quiet, one sees your roof if one knows where. Do not send the blue ones, send the thick ones…"
+const SEWN := "…and the soup is good on Ṭyūsḍē. On Vensḍē it is the same soup. There is one here from Lāiṭwāl who can do the noise of a door. We are on the wall by night, and it is quite quiet, one sees your roof if one knows where. Do not send the blue ones, send the thick ones…"
 
 const LIST := [
 	# ------------------------------------------------------------------ what the Valuer came with
@@ -28,7 +28,7 @@ const LIST := [
 	["token", "place-token", 0.03, "goods", "ceramic", 6, "Clay, with pips on it for a number. The price has gone up since this morning."],
 	["thread", "hank of red thread", 0.06, "goods", "wool", 6, "We had a shawl in once of just this red. She came back for it."],
 	["lozenge", "lozenge", 0.004, "goods", "food", 12, "Liquorice, and something that is not. For a cough, or for sleeping through one."],
-	["linen", "roll of linen", 0.30, "goods", "linen", 4, "Boiled so often that it has forgotten what it was made for."],
+	["linen", "roll of linen", 0.30, "goods", "linen", 4, "Boiled so often that it weighs half of what it did."],
 	["bead", "blue bead", 0.003, "goods", "ceramic", 20, "Blue glaze, drilled by hand. The hole is not quite in the middle. With the real ones it never is."],
 	["syrup", "flask of syrup", 0.40, "food", "glass", 4, "Boiled down until it hardly moves. Held up to a window it lays a small red one on one's hand."],
 	["key", "iron key", 0.08, "goods", "iron", 6, "Four wards. It fits nothing that I have tried so far. That is how most of them come to us."],
@@ -40,10 +40,10 @@ const LIST := [
 	["biscuit", "hard biscuit", 0.04, "food", "food", 12, "Baked against a siege. It is still waiting, and so is the siege."],
 	["paper", "folded paper", 0.004, "goods", "paper", 12, "Folded very small. One does not open such a thing at the counter."],
 	["pebble", "pebble", 0.03, "goods", "stone", 20, "From the lake. It was a better colour when it was wet. They all are."],
-	["stick", "ash sword", 0.55, "goods", "wood", 1, "Ash, as long as an arm, and a hand has been worn into the one end of it."],
+	["stick", "ash sword", 0.55, "goods", "wood", 1, "Ash, as long as an arm, and rounded at the point, by order."],
 	["oil_lamp", "oil lamp", 0.80, "goods", "bronze", 2, "Bronze foot, dark glass, the number scratched underneath, and full to the brim. They are strict about that."],
 	["wick", "coil of wick", 0.02, "goods", "cotton", 10, "Plaited cotton. A night and a half of it, if nobody opens a door."],
-	["bread", "loaf", 0.35, "food", "food", 4, "Flat, seeded, and pricked in rings from the middle outward, so that it should not get ideas."],
+	["bread", "loaf", 0.35, "food", "food", 4, "Flat, seeded, and pricked in rings from the middle outward, so that it stays flat."],
 	["egg", "egg", 0.055, "food", "food", 12, "One of the fifty-nine."],
 	["herbs", "bunch of herbs", 0.04, "food", "food", 6, "It has got into my papers. I smell like a petition from the country."],
 	["sugared_violet", "sugared violet", 0.002, "food", "food", 20, "A violet that has been at court."],
@@ -53,7 +53,7 @@ const LIST := [
 	["silk_ribbon", "length of silk ribbon", 0.01, "goods", "silk", 10, "An arm's length. I held it against my own arm, and have been done out of two fingers."],
 	["stick_of_wax", "stick of wax", 0.05, "goods", "wax", 10, "It smells like a letter that one has not opened yet."],
 	["chart", "rolled map", 0.15, "goods", "paper", 3, "The lake, second state, and on it an island that is not there. I should like to have a house on it."],
-	["plan", "map marked Not Yet", 0.15, "goods", "paper", 3, "All of the roads in it are straight. One sees at once that nobody lives there."],
+	["plan", "map of proposed roads", 0.15, "goods", "paper", 3, "All of the roads in it are straight. One sees at once that nobody lives there."],
 	["ink", "pot of black ink", 0.18, "goods", "ceramic", 4, "Oak gall and iron. It goes on pale and is black by the morning, like most agreements."],
 	["red_ink", "pot of red ink", 0.18, "goods", "ceramic", 4, "For what is owing. It never quite washes off the second finger. I have shown people mine."],
 	["bill", "bill for a candlestick", 0.004, "goods", "paper", 1, "In my own hand. I had thought it rather firm at the time.", {"title": "The bill", "hand": true, "pages": [BILL],
@@ -68,8 +68,8 @@ const LIST := [
 	["dates", "date", 0.01, "food", "food", 50, "Dry, and sweet, and a stone to think about afterwards."],
 	["almond", "almond", 0.003, "food", "food", 50, "In the shell. One in forty is bitter, and that is the one that one remembers."],
 	["rice", "bag of rice", 1.0, "food", "grain", 4, "Somebody's mother has sewn it up. The stitches are smaller than they need to be."],
-	["dried_chili", "dried chili", 0.003, "food", "food", 30, "Red, and hollow, and it rattles. The rattle is meant kindly."],
-	["salt", "cake of salt", 0.50, "food", "salt", 4, "From the high plain. Stamped on the one side, and licked on the other; by a mule, they assure me."],
+	["dried_chili", "dried chili", 0.003, "food", "food", 30, "Red, and hollow, and it rattles. One does for six people."],
+	["salt", "cake of salt", 0.50, "food", "salt", 4, "From the high plain. Stamped on one side, and licked on the other; by a mule, they assure me."],
 	["cartridge", "paper cartridge", 0.03, "goods", "paper", 20, "Paper, powder, ball. It says Lamp Oil."],
 	["barley", "handful of barley", 0.15, "food", "grain", 6, "One bites a grain across. Glassy all the way through, and good for six years."],
 	["cut_flower", "cut flower", 0.02, "goods", "flower", 6, "Cut on the slant, by somebody who knew how. No figure. I might be asked tomorrow."],
@@ -80,7 +80,7 @@ const LIST := [
 	["orange", "orange", 0.18, "food", "food", 10, "With two leaves on it, so that one can show where one has been."],
 	# ------------------------------------------------------------------ what is in the chests
 	["phial", "phial of water", 0.12, "goods", "glass", 6, "Corked, waxed over, and dated. It is a little heavier than one expects of a thing that is so clear."],
-	["comb", "wooden comb", 0.03, "goods", "wood", 2, "Box. Two teeth are gone, and the place is worn smooth. It was used this morning."],
+	["comb", "wooden comb", 0.03, "goods", "wood", 2, "Box. Two teeth are gone, side by side."],
 	["hem_weight", "lead for a hem", 0.12, "goods", "lead", 10, "Two of these, and a curtain looks like a decision."],
 	["handkerchief", "clean handkerchief", 0.02, "goods", "linen", 10, "Ironed in four. It is not expected back."],
 	["papers", "bundle of papers", 0.35, "goods", "paper", 3, "Tied with a ribbon. The ribbon has been renewed more often than the matter."],
@@ -114,8 +114,8 @@ const LIST := [
 	["button", "gilt button", 0.004, "goods", "brass", 20, "With a crest that nobody has been able to place. It was given with a nod."],
 	["candle", "candle end", 0.05, "goods", "wax", 12, "Pinched out, not blown. Somebody had a reason, and wet fingers."],
 	["tuning_key", "tuning key", 0.06, "tool", "iron", 1, "With this one could make a whole court homesick, by a quarter of a turn."],
-	["ring", "plain ring", 0.003, "goods", "gold", 10, "Thin on the one side, from a neighbour that is not here."],
-	["saffron", "twist of saffron", 0.002, "food", "food", 6, "It used to be weighed against gold, until the gold was embarrassed."],
+	["ring", "plain ring", 0.003, "goods", "gold", 10, "Thin on one side, from a neighbour that is not here."],
+	["saffron", "twist of saffron", 0.002, "food", "food", 6, "It used to be weighed against gold. One took care not to breathe, for the sake of the saffron."],
 ]
 
 
@@ -133,7 +133,7 @@ static func items() -> Dictionary:
 ## [column, row from the top], and then "in": one after another. "words": what is said and what is in it come from the zone's own table (kind "open")
 const HOLDS := {
 	"court": [
-		{"at": [-67.45, 19.6], "name": "the Keeper's chest", "says": "Phials, corked and waxed, with a year on each: the water as it came in at the tower, on the first day of it. He held up two of them for me, side by side, and waited. I said the left one. He was very pleased.",
+		{"at": [-67.45, 19.6], "name": "the Keeper's chest", "says": "Phials, corked and waxed, with a year on each: the water as it came in at the tower, on the first day of it. She held up two of them for me, side by side, and waited. I said the left one. She wrote it down.",
 			"with": [["phial", 5], ["linen", 1]]},
 	],
 	"cups": [
@@ -156,7 +156,7 @@ const HOLDS := {
 			"with": [["papers", 1], ["paper", 5]]},
 		{"at": [0.7, 4.6], "real": [[1, 3], [3, 2]], "in": [
 			{"name": "the catalogue: a book that is lent", "says": "A slip for every book, and on the slip what became of it. This one is lent, to the ninth Sultan. It is eighty-nine years overdue. Nobody has liked to bring it up.", "with": [["slip", 1]]},
-			{"name": "the catalogue: of bridges", "says": "Eleven works on bridges. Nine of them are for, and two against, and those are the better written.", "with": [["slip", 3]]}]},
+			{"name": "the catalogue: of bridges", "says": "Fourteen works on bridges. Twelve of them are for, and two against, and those are the better written.", "with": [["slip", 3]]}]},
 	],
 	"gate": [
 		{"at": [-5.7, 11.5], "name": "the watch's chest", "says": "Dice, which are forbidden, and the order that forbids them. The order is nearly through at the folds. It has been consulted a good deal more often than the dice.",
@@ -196,21 +196,21 @@ const HOLDS := {
 			"with": [["qud", 6], ["foreign_coin", 4], ["ticket", 1]]},
 	],
 	"sultan": [
-		{"at": [-17.6, -1.4], "name": "the chest in the wardrobe", "says": "What he had on when he first came up these stairs, two and twenty years ago. It is cut for a thin young man. Somebody takes it out twice a year, and airs it, and has never been told to stop.",
+		{"at": [-17.6, -1.4], "name": "the chest in the wardrobe", "says": "What he had on when he first came up these stairs, twenty-two years ago. It is cut for a thin young man. Somebody takes it out twice a year, and airs it, and has never been told to stop.",
 			"with": [["coat", 1], ["shirt", 1]]},
-		{"at": [-9.8, 20.3], "name": "the chest beside the barge", "says": "The nightshirt of state weighs nine kilos, and he goes to bed in it before forty people. This is the other one. When the forty have gone he puts it on, takes a candle, and walks along to the small room.",
+		{"at": [-9.8, 20.3], "name": "the chest beside the barge", "says": "The nightshirt of state weighs nine kilos, and he goes to bed in it before forty people. This is the other one. The candle beside it is nearly down.",
 			"with": [["shirt", 1], ["candle", 1]]},
 	],
 	"temple": [
-		{"at": [-21.1, 27.2], "name": "what he has packed", "says": "For heat, for snow and for rain; and two of everything. Nobody had mentioned that. I shut it again.", "with": [["felt_slippers", 2], ["cup", 2], ["biscuit", 6]]},
+		{"at": [-21.1, 27.2], "name": "what he has packed", "says": "For heat, for snow and for rain; and two of everything.", "with": [["felt_slippers", 2], ["cup", 2], ["biscuit", 6]]},
 	],
 	"waiting": [
 		{"at": [-6.3, 6.7], "real": [[3, 4]], "name": "the cards of whoever has waited", "says": "They are kept by the length of the wait. The long ones are at the bottom. Two of those have streets named after them by now.", "with": [["card", 4]]},
-		{"at": [19.6, 8.1], "name": "the silver chest", "says": "By the dozen, in green flannel; and in the last cloth there are thirteen. Nobody knows which is the one too many, and so they all have to be watched.", "with": [["spoon", 13]]},
+		{"at": [19.6, 8.1], "name": "the silver chest", "says": "By the dozen, in green flannel; and in the last cloth there are thirteen. The one too many lies at the end, with its handle turned down.", "with": [["spoon", 13]]},
 	],
 	"wheel": [
 		{"at": [-14.35, -6.6], "real": [[2, 4]], "words": "drawers"},
-		{"at": [-9.85, -21.55], "name": "the gloves of state", "says": "White kid, four dozen, and all of them for the left hand. The right one is for giving to people. I asked what is done with the right gloves. It turned out that nobody ever had.", "with": [["glove", 6]]},
+		{"at": [-9.85, -21.55], "name": "the gloves of state", "says": "White kid, four dozen, and all of them for the left hand. The right one is kept bare, for giving to people. The maker sells by the pair.", "with": [["glove", 6]]},
 		{"at": [-13.05, -12.25], "name": "the winter collars", "says": "There was moth in it, and nobody had told them. We all stood and looked. One flew up, very small, and of better gold than anything else in the room.", "with": [["collar", 1]]},
 		{"at": [12.05, -6.55], "real": [[1, 3]], "name": "tea, by the hill", "says": "A drawer to a hill, and to the side of it, and to the hour at which it was picked. The hill that this one is from has come down since, into the river. There are four cups of it left.", "with": [["tea", 1]]},
 		{"at": [19.45, -6.55], "real": [[3, 3]], "name": "tea, by the guest", "says": "“For guests.” “For guests who stay.” They are not the same tea. I was given something out of the first, and have been here for two days.", "with": [["tea", 2]]},
@@ -236,7 +236,7 @@ const HOLDS := {
 			"with": [["ticket", 9]]},
 	],
 	"envoys": [
-		{"p": [8.62, 0.0, 16.3], "yaw": 90.0, "is": "chest", "o": {"w": 0.74, "d": 0.42, "h": 0.40, "of": "blkw", "trim": "brass", "lined": "fl.#5a2a22"}, "name": "the ambassador's case", "says": "Eleven spoons, with his sun on the handle, and in the lining a bed for a twelfth. So that is where their thirteenth comes from. He has given back more than he took. He will not have noticed, and across the way they have not liked to say.",
+		{"p": [8.62, 0.0, 16.3], "yaw": 90.0, "is": "chest", "o": {"w": 0.74, "d": 0.42, "h": 0.40, "of": "blkw", "trim": "brass", "lined": "fl.#5a2a22"}, "name": "the ambassador's case", "says": "Eleven spoons, with his sun on the handle, and in the lining a bed for a twelfth. So that is where their thirteenth comes from. He has given back more than he took.",
 			"with": [["voth_spoon", 11]]},
 	],
 	"dome": [
@@ -244,7 +244,7 @@ const HOLDS := {
 			"with": [["tuning_key", 1], ["handkerchief", 1]]},
 	],
 	"kitchen": [
-		{"p": [-2.20, 0.86, -7.97], "yaw": 180.0, "is": "casket", "o": {"w": 0.23, "d": 0.16, "h": 0.105}, "name": "the last of the spices", "says": "Eight and twenty stand open on the table. This one has a box to itself, with a lock, and the key is always in the lock, since they need it every quarter of an hour.",
+		{"p": [-2.20, 0.86, -7.97], "yaw": 180.0, "is": "casket", "o": {"w": 0.23, "d": 0.16, "h": 0.105}, "name": "the last of the spices", "says": "Twenty-eight stand open on the table. This one has a box to itself, with a lock, and the key is always in the lock, since they need it every quarter of an hour.",
 			"with": [["saffron", 6]]},
 	],
 	"feast": [
@@ -275,7 +275,7 @@ const FORM := {
 	"feast": ["The Hall of the Two Horns", "300,000", "Spoons: 1,213."],
 	"spine": ["The Long Passage", "96,000", "Not a room. One pays for the distance."],
 	"wheel": ["The Wheel House, eight rooms", "540,000", "Colours: eight. I have put them down one by one."],
-	"sultan": ["The Sultan's rooms", "380,000", "One cot: half a day."],
+	"sultan": ["The Sultan's rooms", "380,000", "There is a room that is not on the plan. It is not on this, either."],
 	"divan": ["The Divan and the Library", "260,000", "What was said there: by weight."],
 	"cups": ["The Court of Cups", "44,000", "Sixteen thrones. They are presents. One does not lend on presents."],
 	"upper": ["The Upper Garden", "70,000", "It has been raked since I wrote this."],
@@ -288,8 +288,8 @@ const FORM := {
 	"harem": ["The Household of the Dome", "340,000", "They told me the sum before I had begun. I came to the same."],
 	"sea": ["The Sunless Sea", "0", "Stairs, and lamps: 1,400."],
 	"temple": ["The Temple of the Turning", "280,000", "I gave it a push. That is not in the sum."],
-	"envoys": ["The Envoys' House", "150,000", "Beds: nine, never slept in. As new."],
-	"guard": ["The Guard and the Stable", "120,000", "The polishing: 212,000."],
+	"envoys": ["The Envoys' House", "150,000", "Front doors: six. Kitchens: one."],
+	"guard": ["The Guard and the Stable", "120,000", "The polishing, so far: 212,000."],
 	"mint": ["The Treasury", "175,000", "The gold is not in the sum. One can always dig for gold."],
 	"seals": ["The Chancellery of Seals", "160,000", "Promises: not in my line. We only take things."],
 	"vizier": ["The Grand Vizier's House", "90,000", "He asked me to leave out the chair."],
@@ -308,7 +308,7 @@ const BURNT := "It took longer to burn than I had thought. Linen paper does. The
 const BRING := {
 	"tower": [
 		{"id": "tower.lamp.take", "p": [-4.2, 1.6, 2.7], "name": "lamp 417", "say": "Take the lamp down", "kind": "take", "after": "lamp:seen", "gives": "lamp_417", "sets": "lamp:taken",
-			"text": "I had it in my hand before I had thought what to put down for it. The dust had kept its place: there is a ring on the stone. It is a good deal smaller than I had been told."},
+			"text": "I had it in my hand before I had thought what to put down for it. The dust had kept its place: there is a ring on the stone."},
 	],
 	"under": [
 		{"id": "under.lamps.gap", "p": [-39.896, 0.85, -47.42], "name": "the place in the second row", "say": "Put the lamp back", "needs": "lamp_417", "sets": "lamp:home", "reach": 2.4,
@@ -321,7 +321,7 @@ const BRING := {
 	],
 	"court": [
 		{"id": "court.petitions.post", "p": [-62.80, 0.56, -28.95], "name": "the lowest mouth", "say": "Post the long form", "sub": "The last line is empty", "needs": "long_form", "form": 12, "sets": "form:wall",
-			"text": "I folded it small and posted it through the lowest one, which is for children. A while nothing. Then a pen, on the other side: one word. It will be granted, I suppose. Everything is. I only asked them to keep it."},
+			"text": "I folded it small and posted it through the lowest one, which is for whoever kneels. For a while nothing. Then a pen, on the other side: one word. It will be granted, I suppose. Everything is. I only asked them to keep it."},
 	],
 	"guard": [{"id": "guard.fire.form", "p": [-10.6, 0.35, -18.0], "name": "the fire in the trench", "say": "Put the long form on it", "sub": "The last line is empty", "needs": "long_form", "form": 12, "sets": "form:fire", "reach": 2.6, "text": BURNT}],
 	"waiting": [{"id": "waiting.hearth.form", "p": [-9.3, 0.5, -17.0], "name": "the hearth in the tent", "say": "Put the long form on it", "sub": "The last line is empty", "needs": "long_form", "form": 12, "sets": "form:fire", "reach": 2.6, "text": BURNT}],
