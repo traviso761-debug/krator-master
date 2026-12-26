@@ -312,7 +312,10 @@ func _initialize() -> void:
 		by_design[T.far_meshes.get(dk)] = int(by_design.get(T.far_meshes.get(dk), 0)) + 1
 	var tri_bad := 0
 	for F_v: Variant in T.far_chunks:
-		for fn: MultiMeshInstance3D in ((F_v as Dictionary)["far"] as Array):
+		for fn_v: Node in ((F_v as Dictionary)["far"] as Array):
+			var fn := fn_v as MultiMeshInstance3D
+			if fn == null:
+				continue   # (a chunk's panes: below)
 			far_n += fn.multimesh.instance_count
 			by_design[fn.multimesh.mesh] = int(by_design.get(fn.multimesh.mesh, 0)) - fn.multimesh.instance_count
 	var state := func() -> Array:   # [chunks by their pieces, chunks joined, chunks both or neither]
@@ -336,6 +339,32 @@ func _initialize() -> void:
 		"%d of %d houses (%d of designs with nothing over 6 m), %d designs; %d far batches for %d, %d tris, made in %d ms" % [far_n, lots.size(), int(by_design.get(null, 0)), T.far_meshes.size(), S["far_batches"], S["far_for"], S["far_tris"], S["ms_far_merge"]])
 	ok("  the far batches are a tenth of the pieces' or fewer", int(S["far_batches"]) * 10 <= int(S["far_for"]), "%d for %d" % [S["far_batches"], S["far_for"]])
 	ok("from afar every chunk is drawn joined, come back the near ones by their pieces", fs1[1] == T.far_chunks.size() and fs1[2] == 0 and fs2[0] > 0 and fs2[1] > 0 and fs2[2] == 0, "%s far, %s back" % [str(fs1), str(fs2)])
+	# the panes joined a chunk (XaTown._far_glass): as many triangles as the houses' own, each inside its chunk's houses, on a
+	# pack's own material; and no piece that ends by 280 m is hidden within that of its chunk
+	var pane_tris := [0, 0]   # joined, the houses' own
+	var pane_bad := 0
+	var small_bad := [0, 0]   # chunks whose small pieces are hidden within their reach; hidden at all
+	for L: Dictionary in lots:
+		var pp := str(L["kit"]) + ":" + str(L["key"]) + "#" + str(int(L.get("v", 0)))
+		if T.far_meshes.has(pp):
+			for s: Dictionary in (T.city.protos[pp]["surfaces"] as Array):
+				if (bool(s["glass"]) or bool(s["emissive"])) and s.get("_sm_") != null and (s["_sm_"] as ArrayMesh).get_aabb().get_longest_axis_size() >= T.FAR_SIZE_M:
+					pane_tris[1] += (s["arrays"][Mesh.ARRAY_INDEX] as PackedInt32Array).size() / 3
+	T.update_far(mid)
+	for F: Dictionary in T.far_chunks:
+		for gn_v: Node in (F["far"] as Array):
+			var gn := gn_v as MeshInstance3D
+			if gn == null:
+				continue
+			pane_tris[0] += (gn.mesh as ArrayMesh).surface_get_array_index_len(0) / 3
+			pane_bad += 0 if gn.position == F["c"] and gn.mesh.surface_get_material(0) is BaseMaterial3D and gn.get_aabb().size.length() < 2.0 * (float(F["small_m"]) - T.SMALL_END_M) else 1
+		var shown := (F["small"] as Array).all(func(m: Node3D) -> bool: return m.visible)
+		var away := (T.city_root.global_transform * (F["c"] as Vector3)).distance_to(mid)
+		small_bad[1] += 0 if shown else 1
+		small_bad[0] += 1 if not shown and away < float(F["small_m"]) else 0
+	ok("the far panes are the houses' own, joined a chunk", pane_tris[0] == pane_tris[1] and pane_tris[0] > 1000 and pane_bad == 0 and int(S["far_glass"]) * 2 <= int(S["far_glass_for"]),
+		"%d of %d tris, %d meshes for %d batches, %s kinds" % [pane_tris[0], pane_tris[1], S["far_glass"], S["far_glass_for"], str(S["far_glass_mats"])])
+	ok("the small pieces hidden only past their own range", small_bad[0] == 0 and small_bad[1] > 0, "%d of %d chunks hidden from the middle, %d too near; %d pieces" % [small_bad[1], T.far_chunks.size(), small_bad[0], S["far_small"]])
 	ok("  negative: at first every chunk is drawn by its pieces", fs0[0] == T.far_chunks.size() and fs0[1] == 0, str(fs0))
 	# no box stands through its own roof (each cell it covers has its roof over the box's top)
 	var through := [0, 0, 0]   # boxes checked, boxes through a roof, pieces whose one box of 0.72 of the height would be

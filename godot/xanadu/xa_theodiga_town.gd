@@ -284,14 +284,17 @@ func _cull_ready(inst_parent: Node) -> void:
 ## calls were most of what the buildings still cost facing the terraces. Each design's opaque surfaces that es_town draws at
 ## any distance (the ones under 6 m have gone by 260 m) are joined into one mesh, each surface's colour (its map's mean x its
 ## tint) in the vertices, on the library's own shader so sun, snow and weather fall on it as on the pieces. A chunk past
-## FAR_M draws its designs by these. Glass and glow stay their own: the lit windows at night. A mural keeps its own too.
+## FAR_M draws its designs by these. Its glass and lit panes are joined too, a mesh a chunk for each of the packs' own
+## kinds of pane (_far_glass), so the windows are as they were, night and day. A mural keeps its own.
+## The pieces es_town ends at 90 and 260 m are hidden with a chunk wholly past that, so the engine need not range each
 ## The rooms' side of a cut surface (THE INDOOR LAYERS) stays in: it holds parts of the fronts, and leaving it out tore holes in
 ## them for no speed that could be measured (2026-12-25).
-## --no-far-merge: every surface at any distance, as before (A/B)
+## --no-far-merge: every surface at any distance, as before; --no-far-glass: the panes and small pieces so (A/B)
 const FAR_M := 260.0
 const FAR_HYST_M := 16.0
 const FAR_SIZE_M := 6.0   # es_town's _cull_ready: a surface under this ends at 260 m
-var far_chunks: Array = []   # [{c: the chunk's middle, near, fine: the nodes the far ones stand for, far: [node]}]
+const SMALL_END_M := 280.0   # its longest range (260) and margin (20)
+var far_chunks: Array = []   # [{c: the chunk's middle, near, fine: the nodes the far ones stand for, far: [node], small: the ranged nodes, small_m: hidden past this, small_on}]
 var far_meshes := {}   # proto id -> its joined ArrayMesh
 
 
@@ -411,8 +414,63 @@ static func _join(surfs: Array, mat: Material) -> ArrayMesh:
 	return out
 
 
+## what a pane's material draws, as a key: the packs carry copies of one glass
+static func _pane_key(m: Material) -> String:
+	var out := PackedStringArray([m.get_class()])
+	for p: Dictionary in m.get_property_list():
+		if (int(p["usage"]) & PROPERTY_USAGE_STORAGE) != 0 and not (str(p["name"]) in ["resource_name", "resource_path", "resource_scene_unique_id", "resource_local_to_scene", "script"]) \
+				and not str(p["name"]).begins_with("metadata/"):
+			out.append("%s=%s" % [p["name"], var_to_str(m.get(p["name"])) if not (m.get(p["name"]) is Object) else str(m.get(p["name"]))])
+	return "|".join(out)
+
+
+## a chunk's panes of one material, each house's laid where it stands, round the chunk's middle. items: [[arrays, Transform3D]]
+static func _far_glass(items: Array, mid: Vector3, mat: Material) -> ArrayMesh:
+	var V := PackedVector3Array()
+	var N := PackedVector3Array()
+	var C := PackedColorArray()
+	var I := PackedInt32Array()
+	for it: Array in items:
+		var a: Array = it[0]
+		var xf: Transform3D = it[1]
+		var base := V.size()
+		var vs: PackedVector3Array = a[Mesh.ARRAY_VERTEX]
+		V.append_array(Transform3D(xf.basis, xf.origin - mid) * vs)
+		var nb := xf.basis.inverse().transposed()
+		for n: Vector3 in (a[Mesh.ARRAY_NORMAL] as PackedVector3Array):
+			N.append((nb * n).normalized())
+		if a[Mesh.ARRAY_COLOR] is PackedColorArray and (a[Mesh.ARRAY_COLOR] as PackedColorArray).size() == vs.size():
+			C.append_array(a[Mesh.ARRAY_COLOR])
+		else:
+			var white := PackedColorArray()
+			white.resize(vs.size())
+			white.fill(Color.WHITE)
+			C.append_array(white)
+		if a[Mesh.ARRAY_INDEX] is PackedInt32Array and not (a[Mesh.ARRAY_INDEX] as PackedInt32Array).is_empty():
+			for i: int in (a[Mesh.ARRAY_INDEX] as PackedInt32Array):
+				I.append(i + base)
+		else:
+			I.append_array(PackedInt32Array(range(base, V.size())))
+	var arrs := []
+	arrs.resize(Mesh.ARRAY_MAX)
+	arrs[Mesh.ARRAY_VERTEX] = V
+	arrs[Mesh.ARRAY_NORMAL] = N
+	arrs[Mesh.ARRAY_COLOR] = C
+	arrs[Mesh.ARRAY_INDEX] = I
+	var out := ArrayMesh.new()
+	out.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arrs)
+	out.surface_set_material(0, mat)
+	KratorCook.upload_throttle(KratorCook.mesh_bytes(arrs))
+	return out
+
+
 func _merge_far(inst_parent: Node) -> void:
 	var t0 := Time.get_ticks_msec()
+	var glass_on := not OS.get_cmdline_user_args().has("--no-far-glass")
+	var panes := {}   # proto id -> [{arrays, material}]: its glass and lit panes drawn at any distance
+	var pane_as := {}   # a pane's material -> the one drawn for all its like
+	var pane_like := {}   # _pane_key -> that one
+	var pane_mesh := {}   # their meshes -> true
 	var mat := _far_material()
 	var joined := {}   # a surface's mesh -> true: the far meshes stand for it
 	var tris := 0
@@ -438,6 +496,23 @@ func _merge_far(inst_parent: Node) -> void:
 		var jm := _join(take, mat)
 		if jm != null:
 			far_meshes[pid] = jm
+			for s_v: Variant in ((city.protos[pid] as Dictionary)["surfaces"] as Array) if glass_on else []:
+				var s: Dictionary = s_v
+				var gm: ArrayMesh = s.get("_sm_", null)
+				var ga: Variant = s.get("arrays", null)
+				if gm == null or not (bool(s.get("glass", false)) or bool(s.get("emissive", false))) or not (s.get("material") is BaseMaterial3D) \
+						or (s["material"] as BaseMaterial3D).albedo_texture != null or gm.get_aabb().get_longest_axis_size() < FAR_SIZE_M \
+						or not (ga is Array) or (ga as Array).is_empty() or not ((ga as Array)[Mesh.ARRAY_NORMAL] is PackedVector3Array):
+					continue
+				pane_mesh[gm] = true
+				if not pane_as.has(s["material"]):
+					var pk := _pane_key(s["material"])
+					if not pane_like.has(pk):
+						pane_like[pk] = s["material"]
+					pane_as[s["material"]] = pane_like[pk]
+				if not panes.has(pid):
+					panes[pid] = []
+				(panes[pid] as Array).append(s)
 			for t_v: Variant in take:
 				var ta: Array = (t_v as Dictionary)["arrays"]
 				tris += (ta[Mesh.ARRAY_INDEX] as PackedInt32Array).size() / 3 if ta[Mesh.ARRAY_INDEX] is PackedInt32Array else 0
@@ -451,7 +526,7 @@ func _merge_far(inst_parent: Node) -> void:
 		var xf := KratorMultikitCity._lot_transform(L)
 		var ck := Vector2i(floori(xf.origin.x / CHUNK_M), floori(xf.origin.z / CHUNK_M))
 		if not by.has(ck):
-			by[ck] = {"fine": [], "lots": {}, "sum": Vector3.ZERO, "n": 0}
+			by[ck] = {"fine": [], "small": [], "lots": {}, "sum": Vector3.ZERO, "n": 0}
 		var B: Dictionary = by[ck]
 		if not (B["lots"] as Dictionary).has(pid):
 			B["lots"][pid] = []
@@ -459,10 +534,15 @@ func _merge_far(inst_parent: Node) -> void:
 		B["sum"] = (B["sum"] as Vector3) + xf.origin
 		B["n"] = int(B["n"]) + 1
 	var n_fine := 0
+	var n_panes := 0
+	var n_small := 0
 	for ch: Node in inst_parent.get_children():
 		var mmi := ch as MultiMeshInstance3D
-		if mmi == null or mmi.is_queued_for_deletion() or mmi.multimesh == null or mmi.material_override != null \
-				or not joined.has(mmi.multimesh.mesh) or mmi.multimesh.instance_count == 0:
+		if mmi == null or mmi.is_queued_for_deletion() or mmi.multimesh == null or mmi.multimesh.instance_count == 0:
+			continue
+		var small := glass_on and mmi.visibility_range_end > 0.0 and mmi.visibility_range_end + mmi.visibility_range_end_margin <= SMALL_END_M
+		var pane := pane_mesh.has(mmi.multimesh.mesh)
+		if not small and (mmi.material_override != null or not (pane or joined.has(mmi.multimesh.mesh))):
 			continue
 		# its chunk is in its name (build_plan's "_c<i>_<j>"): headless a MultiMesh gives no transforms back
 		var nc := str(mmi.name).rsplit("_c", true, 1)
@@ -470,13 +550,23 @@ func _merge_far(inst_parent: Node) -> void:
 		if ij.size() != 2 or not ij[0].is_valid_int() or not ij[1].is_valid_int():
 			continue
 		var ck := Vector2i(ij[0].to_int(), ij[1].to_int())
-		if by.has(ck):
-			(by[ck]["fine"] as Array).append(mmi)
+		if not by.has(ck):
+			continue
+		(by[ck]["small" if small else "fine"] as Array).append(mmi)
+		if small:
+			n_small += 1
+		elif pane:
+			n_panes += 1
+		else:
 			n_fine += 1
 	var n_far := 0
+	var n_glass := 0
 	for ck: Vector2i in by:
 		var B: Dictionary = by[ck]
 		var far: Array = []
+		var mid := (B["sum"] as Vector3) / float(B["n"])
+		var reach := 0.0   # the chunk's houses out from its middle
+		var by_mat := {}   # a pane material -> [[arrays, Transform3D]]
 		for pid: String in (B["lots"] as Dictionary):
 			var xfs: Array = B["lots"][pid]
 			var mm := MultiMesh.new()
@@ -485,6 +575,12 @@ func _merge_far(inst_parent: Node) -> void:
 			mm.instance_count = xfs.size()
 			for i in xfs.size():
 				mm.set_instance_transform(i, xfs[i])
+				reach = maxf(reach, (xfs[i] as Transform3D).origin.distance_to(mid) + (far_meshes[pid] as ArrayMesh).get_aabb().size.length())
+				for s: Dictionary in (panes.get(pid, []) as Array):
+					var one: Material = pane_as[s["material"]]
+					if not by_mat.has(one):
+						by_mat[one] = []
+					(by_mat[one] as Array).append([s["arrays"], xfs[i]])
 			var fn := MultiMeshInstance3D.new()
 			fn.name = ("Far_%s_c%d_%d" % [pid, ck.x, ck.y]).validate_node_name()
 			fn.multimesh = mm
@@ -493,9 +589,24 @@ func _merge_far(inst_parent: Node) -> void:
 			inst_parent.add_child(fn)
 			far.append(fn)
 			n_far += 1
-		far_chunks.append({"c": (B["sum"] as Vector3) / float(B["n"]), "near": true, "fine": B["fine"], "far": far})
+		for gmat: Material in by_mat:
+			var gn := MeshInstance3D.new()
+			gn.name = "Far_glass%d_c%d_%d" % [n_glass, ck.x, ck.y]
+			gn.mesh = _far_glass(by_mat[gmat], mid, gmat)
+			gn.position = mid
+			gn.layers = KratorMultikitCity.KitLighting.BOTH_LAYERS   # (as the panes: the rooms' lamps light them)
+			gn.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+			gn.visible = false
+			inst_parent.add_child(gn)
+			far.append(gn)
+			n_glass += 1
+		far_chunks.append({"c": mid, "near": true, "fine": B["fine"], "far": far, "small": B["small"], "small_m": SMALL_END_M + reach, "small_on": true})
 	stats["far_batches"] = n_far
 	stats["far_for"] = n_fine
+	stats["far_glass"] = n_glass
+	stats["far_glass_mats"] = [pane_like.size(), pane_as.size()]
+	stats["far_glass_for"] = n_panes
+	stats["far_small"] = n_small
 	stats["far_tris"] = tris
 	stats["ms_far_merge"] = Time.get_ticks_msec() - t0
 
@@ -517,6 +628,12 @@ func update_far(cam_global: Vector3) -> int:
 				m.visible = want
 			for m: Node3D in (F["far"] as Array):
 				m.visible = not want
+		var son := bool(F["small_on"])
+		var swant := d < float(F["small_m"]) + (FAR_HYST_M if son else 0.0)
+		if swant != son:
+			F["small_on"] = swant
+			for m: Node3D in (F["small"] as Array):
+				m.visible = swant
 		n += 0 if want else 1
 	return n
 
