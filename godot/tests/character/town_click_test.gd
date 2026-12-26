@@ -51,6 +51,10 @@ func _initialize() -> void:
 	var none: Array = []       # clicked on, and nobody shown
 	var other: Array = []      # somebody shown who is not there
 	var undressed: Array = []  # in the clothes, or on the body, of another
+	var mis_aged: Array = []   # a child on a grown body, or one grown on a child's
+	var kids := 0
+	# (where the children's clothes are not in the checkout they are drawn grown: sim_crowd.gd _instantiate_npc)
+	var kid_clothes := FileAccess.file_exists("res://data/characters/pieces/mpfb_male/beast_m_peasant_shirt.glb")
 	var drawn := 0
 	var due := 0               # of those near enough, and no more than there may be, how many are drawn
 	var ids: Array = []        # shown with an id where a word should be
@@ -70,9 +74,25 @@ func _initialize() -> void:
 				return bool(p["outdoor"]) and (p["pos"] as Vector2).distance_to(Vector2(from.x, from.z)) < 80.0).size())
 			for i: int in slots.keys():
 				var c: Dictionary = citizens[int(str(slots[i]).get_slice(".", 2))]
-				var want: String = "town" if str(c["age"]) == "child" else ("rich" if str(c["tier"]) == "sultan_court" else str(c["tier"]))
-				var rec: Dictionary = npcs[i]["fig"].get("record")
-				if str(npcs[i]["tier"]) != want or str(rec.get("tier")) != want or str(rec.get("body")) != str(c["body"]):
+				var kid: bool = str(c["age"]) == "child"
+				var want: String = "town" if kid else ("rich" if str(c["tier"]) == "sultan_court" else str(c["tier"]))
+				var fig: Object = npcs[i]["fig"]
+				var rec: Dictionary = fig.get("record")
+				if kid and kid_clothes:
+					kids += 1
+					want = "child"
+					var sk: Skeleton3D = fig.get("skeleton")
+					var head: float = (sk.global_transform * sk.get_bone_global_pose(sk.find_bone("Head"))).origin.y - (npcs[i]["actor"] as Node3D).global_position.y
+					var worn: Dictionary = rec["armour"]
+					var tall := 0.0      # the top of the meshes themselves, not only of the bones
+					for m: Node in sk.get_children():
+						if m is MeshInstance3D and m.has_meta("part") and str(m.get_meta("part")["role"]) in ["base", "armour"]:
+							tall = maxf(tall, (m as MeshInstance3D).mesh.get_aabb().end.y * sk.scale.y)
+					if rec.get("age") == null or float(rec["age"]) >= KChar.ADULT or head > 1.4 or tall < 0.8 or tall > 1.55 or worn["torso"] == null or worn["legs"] == null:
+						mis_aged.append([slots[i], rec.get("age"), snappedf(head, 0.01), snappedf(tall, 0.01), worn["torso"], worn["legs"]])
+				elif not kid and rec.get("age") != null:
+					mis_aged.append([slots[i], rec["age"]])
+				if (str(npcs[i]["tier"]) != want and not kid) or str(rec.get("tier")) != want or str(rec.get("body")) != str(c["body"]):
 					undressed.append([slots[i], want, c["body"], npcs[i]["tier"], rec.get("body")])
 		var n := 0
 		for i: int in slots.keys():
@@ -111,6 +131,8 @@ func _initialize() -> void:
 	ok("told in words", ids.is_empty(), str(ids.slice(0, 6)))
 	if town == "erewhon":
 		ok("each is in the clothes of their own rank, a man on a man's body and a woman on a woman's", undressed.is_empty(), "%d are not, %s" % [undressed.size(), undressed.slice(0, 4)])
+		if kid_clothes:
+			ok("a child is drawn as a child, dressed, and nobody else is (%d children)" % kids, kids > 0 and mis_aged.is_empty(), "%d are not, %s" % [mis_aged.size(), mis_aged.slice(0, 4)])
 		ok("and few go undrawn for it", drawn >= 0.85 * due, "%d of %d" % [drawn, due])
 	print("  e.g. ", seen.keys().slice(0, 12))
 	cam.global_position += Vector3(0.0, 400.0, 0.0)      # (the sky)

@@ -1881,6 +1881,19 @@ func _spawn_next_batch(max_count: int) -> void:
 		spawned += 1
 
 
+## whether this checkout can draw this child: the body, and what it wears on trunk and legs, each with the shape it has at
+## the age (the pieces are not in git)
+static func _child_here(kfig: KCharFigure, rec: Dictionary) -> bool:
+	var glbs := ["%s/pieces/%s/base.glb" % [kfig.dir, kfig.body]]
+	for sl: String in ["torso", "legs"]:
+		var it: Variant = KChar.item(rec, kfig.kit, sl)
+		if not it is Dictionary:
+			return false
+		glbs.append("%s/%s" % [kfig.dir, (it as Dictionary)["glb"]])
+	var knots: Array = kfig.kit.get("morph", {}).get("child", [])
+	return not knots.is_empty() and glbs.all(func(g: String) -> bool: return KCharFigure.has_shape(g, int(knots[0][1])))
+
+
 static func _prune_unbaked_pieces(kfig: KCharFigure, rec: Dictionary) -> void:
 	var kit: Dictionary = kfig.kit
 	var base_dir: String = kfig.dir
@@ -1935,6 +1948,9 @@ func _instantiate_npc(spec: Dictionary) -> Dictionary:
 		# a spec with an age under grown (KChar.ADULT) is a child of its people (KChar.child, CHILDREN.md); its tier is ignored
 		if spec.get("age") != null and float(spec["age"]) < KChar.ADULT:
 			rec = build_child_record(sd, kfig.kit, people_id, float(spec["age"]))
+			# no child is drawn undressed or misshapen: where the pieces for one are missing a grown figure of the tier stands in
+			if not _child_here(kfig, rec):
+				rec = build_cultural_record(sd, kfig.kit, people_id, tier_id, spec.get("region", null))
 		else:
 			rec = build_cultural_record(sd, kfig.kit, people_id, tier_id, spec.get("region", null))
 		if spec.get("dye2") is Dictionary:         # (the host's own colours for an outfit many of its people are in: KCharFigure._garment)

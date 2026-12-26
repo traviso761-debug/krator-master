@@ -95,6 +95,10 @@ Approach B, done as the plan below says, with these choices:
   Roll a child; the crowd batch has a Children box.
 - **Godot crowd**: a spawn spec with `age` (years) is a child (`sim_crowd.gd` `build_child_record`); `KCharFar` and
   `KCharMid` are built from the live figure, so a child's far mesh is a child's. The crowd entry carries the age.
+  A crowd figure's meshes have no shapes (`crowd_lite`), so the age is blended into them once and shared by every child of
+  that age and body (`kchar_figure.gd` `_build`, `bake`; 2026-12-26: until then such a child was a grown body, scaled).
+  Where a checkout lacks the pieces, or their child shapes, a grown figure of the spec's tier stands in (`_child_here`).
+  Erewhon is the first town with children (`er_sim_layer.gd`, six boys' bodies and six girls').
 - **Sim**: `SIM.actor({..., age})`, exported when given; the sim's decisions do not read it.
 - **Loj Twenny** (`claude/ecstatic-kalam-5cf909`, not on this branch): its citizens already carry `age: "child"`; the
   patch in the coordinator's notes (`loj-twenny-children.patch`) gives the pool six child slots (a boy and a girl at

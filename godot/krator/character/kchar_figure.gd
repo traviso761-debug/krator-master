@@ -50,6 +50,8 @@ const SLOT_DEBUG_HEX := {
 }
 
 static var _cache := {}                  # piece path -> Array of built meshes (LRU capped at CACHE_MAX; see _build)
+static var _gsh_heads := {}              # a body's shape file -> its header (_gsh)
+static var _has_shape := {}              # "piece path|target" -> has_shape
 static var _lite_cache := {}             # piece path -> lightweight zero-blendshape built meshes for crowd_lite NPCs
 static var _prop_cache := {}             # prop glb path -> off-tree Node3D template for instant duplicate()
 static var _anim_lib_cache := {}         # dir|anims_body -> shared retargeted AnimationLibrary
@@ -275,16 +277,67 @@ static func _gsh(path: String) -> Dictionary:
 	var b := FileAccess.get_file_as_bytes(path)
 	assert(b.size() > 8 and b.slice(0, 4).get_string_from_ascii() == "GSH1", "KCharFigure: no shapes in " + path)
 	var n := b.decode_u32(4)
-	return {"h": JSON.parse_string(b.slice(8, 8 + n).get_string_from_utf8()), "b": b, "base": 8 + n}
+	# (the body's header is long, and read again for each age of child: kept)
+	var h = _gsh_heads.get(path)
+	if h == null:
+		h = JSON.parse_string(b.slice(8, 8 + n).get_string_from_utf8())
+		if path.get_file().begins_with("base"):
+			_gsh_heads[path] = h
+	return {"h": h, "b": b, "base": 8 + n}
+
+
+static func _gsh_path(glb: String) -> String:
+	var native := glb.trim_suffix(".glb") + "_godot_native.gshapes.bin"
+	return native if glb.ends_with("/base.glb") and FileAccess.file_exists(native) else glb.trim_suffix(".glb") + ".gshapes.bin"
+
+
+## whether a piece is here and has this target's shape (the pieces are not in git: a checkout may have none, or older ones)
+static func has_shape(glb: String, target: int) -> bool:
+	var key := "%s|%d" % [glb, target]
+	if not _has_shape.has(key):
+		_has_shape[key] = false
+		if FileAccess.file_exists(glb) and FileAccess.file_exists(_gsh_path(glb)):
+			_has_shape[key] = (_gsh(_gsh_path(glb))["h"]["meshes"] as Dictionary).values().any(func(m: Dictionary) -> bool: return PackedInt32Array(m["shapes"]).has(target))
+	return _has_shape[key]
+
+
+# a surface with its shapes blended in by weight, as the GPU would (whole shapes, or offsets with the shape's own normals)
+static func _baked(arr: Array, sf: Dictionary, shapes: PackedInt32Array, bake: PackedFloat64Array, whole: bool, B: PackedByteArray, o0: int) -> Array:
+	var out := arr.duplicate()
+	var v0: PackedVector3Array = arr[Mesh.ARRAY_VERTEX]
+	var v := v0.duplicate()
+	var n0 = arr[Mesh.ARRAY_NORMAL]
+	var n = n0.duplicate() if n0 != null else null
+	for k in shapes.size():
+		var w: float = bake[shapes[k]] if shapes[k] < bake.size() else 0.0
+		if w == 0.0 or k >= sf["pos"].size():
+			continue
+		var at: int = o0 + int(sf["pos"][k])
+		var p := B.slice(at, at + 12 * int(sf["n"])).to_vector3_array()
+		for q in v.size():
+			v[q] += w * (p[q] - v0[q] if whole else p[q])
+		if whole and n != null and k < sf.get("nrm", []).size():
+			at = o0 + int(sf["nrm"][k])
+			p = B.slice(at, at + 12 * int(sf["n"])).to_vector3_array()
+			for q in v.size():
+				n[q] += w * (p[q] - n0[q])
+	out[Mesh.ARRAY_VERTEX] = v
+	if n != null:
+		for q in n.size():
+			n[q] = n[q].normalized()
+		out[Mesh.ARRAY_NORMAL] = n
+	return out
 
 
 # one built mesh per MeshInstance3D of the GLB: { mesh: ArrayMesh, skin: Skin, shapes: PackedInt32Array (target per
 # blend shape), regions: Array (per surface: whether it is the joined skin), cover: per skin region the kit.items indices
 # that hide it, ground: the skin's lowest vertices or null }
-static func _build(glb: String, lite: bool = false) -> Array:
+## bake: a crowd figure's own shape (a child's: every target's weight) blended into a lite mesh here, once for all of that age
+static func _build(glb: String, lite: bool = false, bake := PackedFloat64Array()) -> Array:
+	var lite_key := glb if bake.is_empty() else "%s|%d" % [glb, hash(bake)]
 	if lite:
-		if _lite_cache.has(glb):
-			return _lite_cache[glb]
+		if _lite_cache.has(lite_key):
+			return _lite_cache[lite_key]
 	elif _cache.has(glb):
 		var hit: Array = _cache[glb]
 		_cache.erase(glb)
@@ -294,12 +347,8 @@ static func _build(glb: String, lite: bool = false) -> Array:
 	var H: Dictionary = {"meshes": {}, "whole": false}
 	var B := PackedByteArray()
 	var o0: int = 0
-	if (not lite) or is_base_glb:
-		var gsh_path := glb.trim_suffix(".glb") + ".gshapes.bin"
-		if is_base_glb:
-			var nat_gsh := glb.trim_suffix(".glb") + "_godot_native.gshapes.bin"
-			if FileAccess.file_exists(nat_gsh):
-				gsh_path = nat_gsh
+	if (not lite) or is_base_glb or not bake.is_empty():
+		var gsh_path := _gsh_path(glb)
 		if FileAccess.file_exists(gsh_path):
 			var g := _gsh(gsh_path)
 			H = g["h"]
@@ -385,6 +434,8 @@ static func _build(glb: String, lite: bool = false) -> Array:
 					var keep := B.slice(o0 + int(sf["keep"]), o0 + int(sf["keep"]) + 4 * int(sf["n"])).to_int32_array()
 					var tris := B.slice(o0 + int(sf["tris"][0]), o0 + int(sf["tris"][0]) + 4 * int(sf["tris"][1])).to_int32_array()
 					arr = _subset(arrays, keep, tris)
+				if not bake.is_empty():
+					arr = _baked(arr, sf, PackedInt32Array(info["shapes"]), bake, whole, B, o0)
 				var is_outfit_glb: bool = (not lite) and (not bool(sf.has("keep"))) and (not is_base_glb) and (arr[Mesh.ARRAY_TEX_UV2] == null)
 				if is_outfit_glb and mat is BaseMaterial3D:
 					var bmat := mat as BaseMaterial3D
@@ -549,7 +600,7 @@ static func _build(glb: String, lite: bool = false) -> Array:
 			"blink": blink_idx, "talk_open": talk_extra_idx, "brow_up": brow_extra_idx})
 	scene.free()
 	if lite:
-		_lite_cache[glb] = built
+		_lite_cache[lite_key] = built
 		return built
 	while _cache.size() >= CACHE_MAX:
 		var evicted := false
@@ -649,14 +700,15 @@ static func _pick(arr, keep: PackedInt32Array, nv: int):
 
 # ---- a character ----
 
+var _bake := PackedFloat64Array()          # a child's weights on a crowd_lite figure, whose meshes have no shapes (_build)
 var _bone_ix := {}                         # bone name -> its index in this figure's skeleton (_live_meshes)
 
 
 func _live_meshes(part: Dictionary) -> Array:
-	var built := _build("%s/pieces/%s.glb" % [dir, part["key"]], crowd_lite)
+	var built := _build("%s/pieces/%s.glb" % [dir, part["key"]], crowd_lite, _bake)
 	var out := []
 	for n in built.size():
-		var id: String = part["key"] + "|" + str(n)
+		var id: String = part["key"] + "|" + str(n) + ("" if _bake.is_empty() else "|%d" % hash(_bake))
 		if not _live.has(id):
 			var b: Dictionary = built[n]
 			var mi := MeshInstance3D.new()
@@ -767,6 +819,9 @@ func apply(rec: Dictionary) -> void:
 	_look_chest = null
 	if not _kx.is_empty():
 		KCharExtraplanar.restore_meshes(self)
+	# (a crowd figure is the plain body, whoever it is: a child, the plain body of that age, one mesh for all of them)
+	var w := KChar.morph_weights(({} if yo.is_empty() else {"age": rec["age"]}) if crowd_lite else rec, kit)
+	_bake = w if crowd_lite and not yo.is_empty() else PackedFloat64Array()
 	var want := {}
 	for p in KChar.parts(rec, kit):
 		for mi in _live_meshes(p):
@@ -791,7 +846,6 @@ func apply(rec: Dictionary) -> void:
 		skeleton.remove_child(mi_rm)
 		mi_rm.free()
 	_clear_eyes()
-	var w := KChar.morph_weights({} if crowd_lite else rec, kit)
 	_morph_w = w
 	morph = KChar.morph_joints(skel, kit, w)
 	var d: Array = morph["d"]

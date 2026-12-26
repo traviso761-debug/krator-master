@@ -33,15 +33,16 @@ const PRICE := {
 	"pottery": 1.1, "tools": 4.2, "mats": 0.9, "honey": 2.4,
 }
 
-## the crowd's bodies by whose clothes they are in, so many men and as many women of each: one is handed only to somebody of that rank
-## and sex (dress_of). Counted out over a day at eight places in the town: at most 6 in 100 of those near enough to be drawn have none free
+## the crowd's bodies by whose clothes they are in, so many men and as many women of each (boys and girls): one is handed only to somebody of that rank
+## and sex (dress_of). Counted out over a day at eight places in the town: 5 in 100 of those near enough to be drawn have none free
 const BODIES := {
-	"town": 20, "lake_boatman": 4, "pleasure": 3, "priest": 2, "rich": 2, "askari": 2, "vizier": 2, "house_two_horns": 1, "guild": 1,
+	"town": 15, "child": 6, "lake_boatman": 4, "pleasure": 3, "priest": 2, "rich": 2, "askari": 2, "vizier": 2, "house_two_horns": 1, "guild": 1,
 	"magnate": 1, "mint_assessor": 1, "icewarden": 1,
 }
 ## the townsfolk's tunics: most of the town is in that one outfit, and it would be a uniform. [the cloth, its trim], by turns; the first as it is cut
 const TUNICS := [[], ["#8e3b2e", "#d8b25a"], ["#35507a", "#d9d2c0"], ["#d9cdb4", "#8e3b2e"], ["#6b4a30", "#c98a3c"], ["#5c7350", "#d8b25a"], ["#7a3a55", "#d9cdb4"],
 	["#c08a34", "#6b4a30"]]
+const CHILD_AGES := [8.0, 5.0, 11.0, 6.5, 9.5, 4.0]      # years: how big each child's body is
 const DRAWN := 60                   # no more of them at once
 ## the lab's outfit of the Sultan's court is the Sultan's own: those who live at the palace go in silk
 const DRESS := {"sultan_court": "rich"}
@@ -1093,9 +1094,10 @@ func _configure_pool() -> void:
 				specs.append({
 					"id": "ErehwonCit_%02d" % specs.size(),
 					"people": "xanadu",
-					"tier": tier,
+					"tier": "town" if tier == "child" else tier,      # (a child's is not read, unless there are no children's clothes to be had)
+					"age": CHILD_AGES[(k + (3 if body == "mpfb_female" else 0)) % CHILD_AGES.size()] if tier == "child" else null,
 					"body": body,
-					"seed": 9137 + 37 * specs.size(),
+					"seed": 9137 + 37 * specs.size() + (1 if tier == "child" else 0),      # (so that every child has hair: one in twenty is drawn without)
 					"group": "town",
 					"dye2": {"ground": tunic[0], "accent": tunic[1], "slots": ["torso"]} if not tunic.is_empty() else null,
 					"schedules": {"day": [KratorSimCrowdScript._wp(Vector3(0, -514, 0), 5.0)]},
@@ -1107,10 +1109,10 @@ func _configure_pool() -> void:
 	crowd.set("will_do", DOING.values())
 
 
-## whose clothes a citizen goes in, and on which body: a key of _pool_groups. The bodies are all grown: a child has a townsman's
+## whose clothes a citizen goes in, and on which body: a key of _pool_groups. A child, whatever the house, is in the children's
 func dress_of(c: Dictionary) -> String:
 	var tier := str(c["tier"])
-	return "%s/%s" % ["town" if str(c["age"]) == "child" else str(DRESS.get(tier, tier)), c["body"]]
+	return "%s/%s" % ["child" if str(c["age"]) == "child" else str(DRESS.get(tier, tier)), c["body"]]
 
 
 ## who is drawn, and on which body: the nearest DRAWN of those for whom one in their own clothes is free, by _pool_groups
