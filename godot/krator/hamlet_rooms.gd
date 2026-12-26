@@ -42,6 +42,15 @@ static func doc() -> Dictionary:
 	return _doc
 
 
+## a town's own rooms beside the villages' (the same records under keys of its own: Darling's, kyrene_fall/kf_rooms.gd), before
+## anything is built, since prepare() loads only the furniture the layouts name
+static func add_rooms(rooms: Dictionary) -> void:
+	if doc().is_empty():
+		_doc = {"rooms": {}}
+	(_doc["rooms"] as Dictionary).merge(rooms)
+	assert(not _prepared, "KratorHamletRooms.add_rooms after prepare()")
+
+
 static func room_of(key: String) -> Dictionary:
 	return ((doc().get("rooms", {}) as Dictionary).get(key, {}) as Dictionary)
 
@@ -446,7 +455,8 @@ static func prepare() -> bool:
 ## draws every room of `lots` under a new node "Rooms". opts: origin (Vector3: world minus this is the parent's frame; a
 ## streamed chunk's), collision (true), lights (true), foot (how deep the floor slab goes under the lot: 1 m), ground
 ## (Callable(x, z) -> the drawn ground's height: the entry flights, `steps`, where a lot has no `door_ground`), footings (true:
-## a lot with `foot` stands on masonry down to it; false where the host draws its own), wall_mat, floor_mat, step_mat
+## a lot with `foot` stands on masonry down to it; false where the host draws its own), shell (true; false: the piece's own mesh
+## is the room, walls, floor and all, so only the furniture and the lamp are added), wall_mat, floor_mat, step_mat
 static func build(parent: Node3D, lots: Array, opts: Dictionary = {}) -> Node3D:
 	prepare()
 	var origin: Vector3 = opts.get("origin", Vector3.ZERO)
@@ -475,8 +485,10 @@ static func build(parent: Node3D, lots: Array, opts: Dictionary = {}) -> Node3D:
 		if R.is_empty():
 			continue
 		rooms += 1
-		_liner(walls, floors, lot, R, origin)
-		if with_col:
+		var shell := bool(opts.get("shell", true))
+		if shell:
+			_liner(walls, floors, lot, R, origin)
+		if with_col and shell:
 			for c_v: Variant in colliders(lot, origin, float(opts.get("foot", 1.0))):
 				var cs := CollisionShape3D.new()
 				var bs := BoxShape3D.new()
@@ -526,7 +538,7 @@ static func build(parent: Node3D, lots: Array, opts: Dictionary = {}) -> Node3D:
 			by_piece[gk] = []
 		(by_piece[gk] as Array).append([xf, P])
 	stats["rooms"] = rooms
-	if rooms > 0:
+	if rooms > 0 and bool(opts.get("shell", true)):
 		var mi := MeshInstance3D.new()
 		mi.name = "Liner"
 		var mesh := ArrayMesh.new()

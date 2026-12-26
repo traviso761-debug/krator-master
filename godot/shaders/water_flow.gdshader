@@ -42,6 +42,9 @@ vec2 wv_warp(vec2 p) {
 }
 float wv_env(vec2 p) { return 0.35 + 1.3 * wk_noise(p * 0.012 + vec2(3.3, 7.7)); }
 uniform float foam_k = 0.0;
+// metres from the eye by which the white water is gone (0: never): a 6 m river seen from kilometres up is under a pixel wide and
+// its foam read as a dotted white line over the land (openworld/se-basins/PLAN.md issue 9)
+uniform float foam_far = 0.0;
 // use_flow_tex (2026-12-14, after Waterways' flow and foam maps): krator/water_bake.gd flow_texture, the ribbon's own texture in
 // UV2 (u across, v down its rows): rg the current (+-flow_tex_vmax m/s, turned round what breaks the surface and quickened
 // through a blocked row), b the white water (pillows round rocks, wakes behind them), a the obstacles' near field (rougher water)
@@ -164,6 +167,7 @@ void fragment() {
 	}
 	// the foam's own colour: Swash's fine foam (0.66, about 1.5x lit dry sand: "no deep snow") with the lace, else as it was
 	vec3 foam_c = mix(vec3(0.86, 0.90, 0.92), vec3(0.66, 0.655, 0.645), lace_k);
+	if (foam_far > 0.0) fk *= 1.0 - smoothstep(foam_far * 0.3, foam_far, -VERTEX.z);
 
 	// Reconstruct linear riverbed depth for Beer-Lambert absorption & depth-gated refraction
 	float frag_z = -VERTEX.z;
