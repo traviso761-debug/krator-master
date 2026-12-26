@@ -76,7 +76,7 @@ static func _ground(z: Node3D) -> void:
 		if Ground.dug(x, zz):
 			return Vector3(x, -1000.0, zz)
 		var q := Ground.inner(x, zz)
-		return Vector3(x, q.x - 0.07 - 1.7 * smoothstep(1.6, 3.0, q.y), zz)
+		return Vector3(x, minf(q.x - 0.07 - 1.7 * smoothstep(1.6, 3.0, q.y), Ground.low(x, zz)), zz)
 	var col := func(x: float, zz: float) -> Color:
 		var edge := minf(X - 4.0 - absf(x), minf(zz - 4.0, Z - 4.0 - zz))
 		return Color(0.55 * (1.0 - smoothstep(1.0, 4.5, edge)), 0.85 * smoothstep(62.0, 72.0, x), 0.0)

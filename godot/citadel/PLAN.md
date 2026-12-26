@@ -358,7 +358,13 @@ godot ... --script res://tests/sim/town_audit.gd -- --town=citadel --days=7 --no
 godot ... -s res://citadel/tools/rollcall.gd -- --day=3 --hour=10.9         # who is where; --who=<office>, --at=<place>, --faults
 ```
 
-**Still to do:** the Sultan's litter. He walks, with his four bearers about him; the open litter, its party and its docking places are designed (`cd_regalia.gd` has the great one).
+**He is carried.** The Sultan does not walk from one part of his house to another. Four men carry him in an open chair on two poles, each pole on the outer shoulder of one man before and one behind (`cd_regalia.gd chair`; the great litter stands in his antechamber and is not used). Between his rooms and the ground a platform goes down with all five of them, let down by the wheel under the house (`under.winch`): the great wheel turns, the chains run, the stone in the shaft rises while it sinks, and the gates above and below open when it stands. A week has twenty-four rides, nearly four kilometres. Whoever comes towards him or has work to do beside his way goes to the side and bows: he has never seen anybody in this house walk towards him, and says so if he is spoken to *(p)*.
+
+- The chair stands in eleven places (`cd_sim_plan.gd CHAIR`): his rooms; behind the throne, where they go back eleven metres with it because there is no room to turn; the lattice over the Divan; the upper garden; the bath; the Room of Gifts, where he stays in it; the Hall of the Two Horns; the kiosk; the household's bank; the Dome; the gate of the forest. From there he goes on foot.
+- Its ways were found by a body as broad as the five of them (`tools/chair_ways.gd` writes `data/chair.json`, and ends with an error if a way is wanting or anything is touched). Where there is none he walks. To the bath they go by the great stairs, across the court and down Counting Street: once a week the town sees him.
+- For its sake: the door between the hoist and the antechamber lies in line with the shaft; the lamp of the Room of Dreams hangs; the wall between the first two gardens gives way in a bay round the Dome's south tower, and the consorts' swing stands on the other side of the walk; behind the throne the lamps stand further out.
+
+A ride is laid out when it begins and is a function of the clock from then on, so that the clock may be set to any hour and finds him on his way (`cd_sim_chair.gd`).
 
 ## 9. What one can do
 
@@ -403,10 +409,12 @@ The method is `.claude/skills/grand-interiors/`, the example `godot/sanctum/`, w
 | `cd_z_*.gd` | one builder a zone |
 | `cd_sim_plan.gd`, `cd_sim_layer.gd` | the week as data; the household that lives it (no picture needed: tests run it bare) |
 | `cd_folk.gd`, `cd_folk_looks.gd`, `cd_people.gd`, `cd_talk.gd` | the figures, who wears what, the household drawn as the sim has it, what they say. `data/folk/` is made by `tools/make_folk.py` and `tools/folk_hands.py` from the bodies of `core/charactermodels` (read only), posed in `shaders/cd_folk.gdshader`; looked at with `tools/folk.gd` |
+| `cd_sim_chair.gd`, `data/chair.json`, `tools/chair_ways.gd` | the Sultan carried; the ways of his chair; how they are found, after `data/walk.json` and whenever a floor, a door or a piece of furniture on them has changed |
 | `data/walk.json` | the ways, places, seats and beds: `tools/walk_raw.gd` floods the real floors, `tools/places.py` names the places, `tools/make_walk.py` joins them; `tools/drawn.gd`, `tools/tops.py` and `tools/map.py` draw it from above |
 | `cd_things.gd` | what can be used, read, opened, taken and spoken to |
 | `tools/floors.gd`, `tests/citadel_walk_test.gd` | a visitor's body driven through every room, to every thing and along every edge |
 | `tools/gi_gaps.gd`, `tools/shades.gd`, `tools/inside_out.gd` | seams between the light boxes, sun-blockers, faces turned the wrong way |
+| `tools/hidden.py` | where the ground between the houses lies over a floor (`cd_ground.gd LOW` lets it down there) |
 | `cd_place.gd`, `cd_mount.gd`, `cd_mounted.gd`, `cd_lent.gd`, `cd_z_road.gd` | the citadel in the open world (section 2): what gives way, its coming and going, the host there, the eye lent and given back, the land as far as it is ours |
 | `tools/make_mount.py`, `tools/stand_in_world.gd` | the lowest floors, measured; a stand-in for the open world, for the test of the seam and for pictures |
 

@@ -387,8 +387,10 @@ static func _winch(z: Node3D) -> void:
 		var want := 0.42 if float(s[0]) > 0.0 else -0.45 * clampf(float(s[2]) * 0.6, 0.0, 1.0)
 		s[1] = lerpf(float(s[1]), want, 1.0 - exp(-dt * 1.4))
 		s[2] = maxf(0.0, float(s[2]) + float(s[1]) * dt)
-		wheel.basis = Basis(Vector3.UP, PI * 0.5) * Basis(Vector3(0, 0, 1), -float(s[2]))
-		stone.position.y = hang.y + 0.12 * float(s[2]))
+		# (seven metres and a half of chain on a drum of 0.42: not quite three turns of the wheel, for which two men walk forty metres; three falls of it at the stone)
+		var low: float = 1.0 - (z.host.call("hoist") as Vector3).x if z.host != null and z.host.has_method("hoist") else 0.0
+		wheel.basis = Basis(Vector3.UP, PI * 0.5) * Basis(Vector3(0, 0, 1), -float(s[2]) - low * 7.4 / 0.42)
+		stone.position.y = hang.y + 0.12 * float(s[2]) + low * 7.4 / 3.0)
 	z.thing({"id": "under.wheel", "p": at, "kind": "use", "reach": 4.0})
 	z.thing({"id": "under.weight", "p": hang + Vector3(0, 1.3, 0), "kind": "look", "reach": 3.4})
 	z.thing({"id": "under.cords", "p": Vector3(-14.9, 1.6, -21.8), "kind": "look"})

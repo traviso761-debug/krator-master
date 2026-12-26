@@ -298,6 +298,7 @@ func put(i: int, p: Vector3, yaw: float, nm: String, o := {}) -> void:
 		if (J["holding"] as Dictionary).get(d["move"], "rest") != (J["holding"] as Dictionary).get(nm, "rest"):
 			d["lod"] = -1
 		d["was"] = d["row"]
+		d["over"] = float(o.get("blend", BLEND))
 		d["mix"] = 1.0 if d["move"] != "" and not o.get("now", false) else 0.0
 		d["move"] = nm
 		d["at"] = float(o.get("at", _h(i) * float(move_of(i, nm)["secs"]) if move_of(i, nm)["loop"] else 0.0))
@@ -347,7 +348,7 @@ func draw(dt: float, eye: Vector3) -> void:
 		var r := float(w["row"]) + clampf(at / secs, 0.0, 0.99999) * float(int(w["rows"]) - 1)
 		d["row"] = r
 		if float(d["mix"]) > 0.0:
-			d["mix"] = maxf(0.0, float(d["mix"]) - dt / BLEND)
+			d["mix"] = maxf(0.0, float(d["mix"]) - dt / float(d.get("over", BLEND)))
 		if not on:
 			continue
 		var lod := 0 if far < NEAR[0] else (1 if far < NEAR[1] else 2)

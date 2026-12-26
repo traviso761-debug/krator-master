@@ -303,6 +303,69 @@ static func litter(k: Cd) -> String:
 	return nm
 
 
+## THE CHAIR HE IS CARRIED IN ALL THE WEEK: a broad low seat of black walnut between two poles, its back a lattice, open in front, so that he steps out between the poles' ends.
+## As it stands on the floor: its seat .48 high, the poles .78 (POLE) over the floor at x -.62 and .62, 1.47 to either side; on four men's shoulders it hangs .80 (cd_sim_chair.gd LIFT) higher
+const POLE := Vector2(0.62, 0.78)
+static func chair(k: Cd) -> String:
+	var nm := "carried_chair"
+	if k.has_part(nm):
+		return nm
+	var p := k.piece(nm)
+	const W := "wal"
+	const LEATHER := "le.#2a1713"
+	for s: float in [-1.0, 1.0]:
+		var x := s * POLE.x
+		p.tube(W, PackedVector3Array([Vector3(x, POLE.y, -1.44), Vector3(x, POLE.y, 1.44)]), 0.034, 14)
+		for z: float in [-1.0, 1.0]:
+			p.lathe_z("bron", Vector3(x, POLE.y, z * 1.455), 0.040, 0.05, 16, true)
+			p.lathe_z("bron", Vector3(x, POLE.y, z * 1.40), 0.038, 0.012, 16)
+			p.lathe_z("bron", Vector3(x, POLE.y, z * 0.66), 0.041, 0.035, 16)
+			# what holds the seat to them: a flat iron down from the pole, and a stay
+			p.bx("iron", x - 0.008 - s * 0.02, 0.33, z * 0.44 - 0.024, x + 0.008 - s * 0.02, POLE.y, z * 0.44 + 0.024, 0.0, "tb")
+			p.lathe_z("iron", Vector3(x, POLE.y, z * 0.44), 0.043, 0.048, 16)
+			p.tube("iron", PackedVector3Array([Vector3(x - s * 0.02, 0.40, z * 0.40), Vector3(x - s * 0.01, 0.62, z * 0.52), Vector3(x, POLE.y - 0.03, z * 0.62)]), 0.009, 6)
+			p.push(Transform3D(Basis.IDENTITY, Vector3(s * 0.49, 0.0, z * 0.42)))
+			p.lathe("bron", PackedVector2Array([v2(0.0, 0.0), v2(0.036, 0.0), v2(0.040, 0.012), v2(0.030, 0.05)]), 14)
+			p.lathe(W, PackedVector2Array([v2(0.027, 0.045), v2(0.024, 0.10), v2(0.036, 0.16), v2(0.040, 0.21), v2(0.030, 0.25), v2(0.044, 0.31)]), 14)
+			p.pop()
+		# where his arm lies: leather rolled round the pole, sewn beneath
+		p.push(Transform3D(Basis(Vector3.RIGHT, PI * 0.5), Vector3(x, POLE.y + 0.012, 0.0)))
+		p.lathe(LEATHER, PackedVector2Array([v2(0.036, -0.36), v2(0.056, -0.345), v2(0.061, -0.20), v2(0.059, 0.05), v2(0.062, 0.24), v2(0.056, 0.345), v2(0.036, 0.36)]), 16)
+		p.pop()
+	# the seat: a frame with a worn line of gold, boards under it (from the street that is what one sees of him)
+	chest(p, -0.56, 0.30, -0.50, 0.56, 0.405, 0.50, W, "", 0, 0)
+	p.put_flat(Parts.cushion(k, "vt.#3f1a17", 1.02, 0.92, 0.13, "wo.#1d1a17"), Transform3D(Basis.IDENTITY, Vector3(0, 0.40, 0.02)), k)
+	# its back: a pointed arch of lattice in a frame, leaning a little, taller than his head; felt behind his shoulders
+	p.push(Transform3D(Basis(Vector3.RIGHT, -0.13), Vector3(0, 0.40, -0.47)))
+	var hole := Cd.moved(Cd.outline("persian", 0.88, 0.99, 14), v2(0.0, 0.055))
+	p.plate("ja.k", hole, 0.0, {"back": true})
+	p.mould(W, hole, PackedVector2Array([v2(-0.004, -0.022), v2(-0.004, 0.022), v2(0.012, 0.028), v2(0.060, 0.028), v2(0.080, 0.014), v2(0.080, -0.014), v2(0.060, -0.028), v2(0.012, -0.028), v2(-0.004, -0.022)]), true)
+	p.mould(G, hole, PackedVector2Array([v2(0.030, 0.026), v2(0.034, 0.031), v2(0.042, 0.031), v2(0.046, 0.026)]), true)
+	p.push(Transform3D(Basis.IDENTITY, Vector3(0, 1.12, 0)))
+	p.lathe("bron", PackedVector2Array([v2(0.030, -0.02), v2(0.034, 0.01), v2(0.014, 0.03), v2(0.012, 0.06), v2(0.020, 0.075), v2(0.0, 0.11)]), 14)
+	p.pop()
+	p.pop()
+	p.put_flat(Parts.cushion(k, "vt.#3f1a17", 0.78, 0.52, 0.17, "wo.#1d1a17"), Transform3D(Basis(Vector3.RIGHT, 1.42), Vector3(0.0, 0.86, -0.42)), k)
+	# where his feet rest: a sloping board with a lip, on two irons
+	p.push(Transform3D(Basis(Vector3.RIGHT, 0.20), Vector3(0, 0.125, 0.72)))
+	p.bx(W, -0.40, -0.016, -0.17, 0.40, 0.012, 0.17, 0.005)
+	p.bx(LEATHER, -0.36, 0.010, -0.14, 0.36, 0.020, 0.13, 0.004, "b")
+	p.bx(G, -0.40, 0.010, 0.155, 0.40, 0.030, 0.170, 0.003, "b")
+	p.pop()
+	for s: float in [-1.0, 1.0]:
+		p.tube("iron", PackedVector3Array([Vector3(s * 0.34, 0.335, 0.47), Vector3(s * 0.35, 0.30, 0.56), Vector3(s * 0.35, 0.17, 0.62), Vector3(s * 0.35, 0.095, 0.80)]), 0.011, 8, true)
+	# a cloth round the seat's foot, as deep as a hand, so that nobody below looks at the boards
+	for q: Array in [[Vector3(-0.565, 0.315, -0.505), Vector3(-0.565, 0.315, 0.505)], [Vector3(0.565, 0.315, 0.505), Vector3(0.565, 0.315, -0.505)], [Vector3(0.565, 0.315, -0.505), Vector3(-0.565, 0.315, -0.505)]]:
+		var a: Vector3 = q[0]
+		var b: Vector3 = q[1]
+		var n := Vector3(b.z - a.z, 0, a.x - b.x).normalized()
+		n = n if n.dot(Vector3((a.x + b.x), 0, (a.z + b.z))) > 0.0 else -n
+		Parts.cloth(p, "wo.#3a1815", a.distance_to(b), 0.13, 26, 3, func(u: float, v: float) -> Vector3:
+			return a.lerp(b, u) + n * (0.006 + 0.012 * v * sin(u * 40.0)) - Vector3(0, v * (0.125 + 0.006 * sin(u * 23.0)), 0), true, true)
+	p.settle()
+	return nm
+
+
 ## a standard: a wheel on a pole 3.7 m high in a stone foot, a long tongue of silk in one of the eight colours, a horse's tail under the wheel
 static func standard(k: Cd, hue: String, h := 3.7) -> String:
 	var nm := "standard_%s_%d" % [hue, int(h * 10)]

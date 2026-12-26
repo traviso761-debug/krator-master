@@ -36,20 +36,23 @@ const PEOPLE := [
 	["sultan", "the Sultan", 1, "m", "sultan", "sultan.plain", "sultan", 0.0, {
 		"*": "7 DUTY sultan.levee; 7.50 EAT; 8.50 REST sultan.chair; 10.40 FREE sultan.ring; 12.30 EAT; 13.30 REST; 16 FREE upper.walk; 18.50 EAT; 19.50 FREE sultan.dice; 21.40 DUTY sultan.levee; 22.10 SLEEP",
 		"0": "7 DUTY sultan.levee; 7.45 EAT; 8.30 REST sultan.chair; 14.10 EAT; 15.10 REST; 17 FREE sultan.ring; 18.50 EAT; 19.50 FREE sultan.dice; 21.40 DUTY sultan.levee; 22.10 SLEEP",
-		"2": "7 DUTY sultan.levee; 7.45 EAT; 9 REST bath.pool; 12.40 PACK bath.rest; 13.40 REST; 19.10 EAT harem@harem.valide; 20 FREE harem.night.beans; 21.30 SLEEP",
-		"3": "7 DUTY sultan.levee; 7.45 EAT; 13.40 EAT; 14.30 REST; 21.50 DUTY sultan.levee; 22.20 SLEEP",
-		"4": "7 DUTY sultan.levee; 7.45 EAT; 9 FREE night.kiosk; 12.40 EAT harem@harem.court; 13.40 FREE harem.first; 16.30 FREE sultan.ring; 18.50 EAT; 19.50 FREE sultan.dice; 21.40 DUTY sultan.levee; 22.10 SLEEP",
-		"5": "7.30 DUTY sultan.levee; 8.10 EAT; 9.10 REST sultan.chair; 10.40 FREE upper.walk; 12.40 EAT; 13.30 REST; 26 SLEEP",
+		"1": "7 DUTY sultan.levee; 7.45 EAT; 8.30 REST sultan.chair; 14.10 EAT; 15 REST; 16 FREE upper.walk; 18.50 EAT; 19.50 FREE sultan.dice; 21.40 DUTY sultan.levee; 22.10 SLEEP",
+		"2": "5.50 DUTY sultan.levee; 6.20 EAT; 6.55 REST bath.pool; 12.20 PACK bath.rest; 13 REST; 19.10 EAT harem@harem.valide; 20 FREE harem.night.beans; 21.30 SLEEP",
+		"3": "7.10 DUTY sultan.levee; 7.50 EAT; 13.40 EAT; 14.30 REST; 22.30 DUTY sultan.levee; 23 SLEEP",
+		"4": "7 DUTY sultan.levee; 7.40 EAT; 8.10 FREE night.kiosk; 12.40 EAT harem@harem.court; 13.40 FREE harem.first; 16.30 FREE sultan.ring; 18.50 EAT; 19.50 FREE sultan.dice; 21.40 DUTY sultan.levee; 22.10 SLEEP",
+		"5": "7.30 DUTY sultan.levee; 8.10 EAT; 8.50 REST sultan.chair; 10 FREE upper.walk; 13 EAT; 13.50 REST; 26.10 SLEEP",
 		"6": "7.10 DUTY sultan.levee; 7.40 EAT; 13.50 EAT harem@harem.court; 14.50 FREE harem.valide; 16.40 REST sultan.chair; 18.50 EAT; 19.50 FREE sultan.dice; 21.40 DUTY sultan.levee; 22.10 SLEEP"}],
 	["litterman", "one of the four who carry him", 4, "m", "litterman", "cups.valets", "hall", 0.7, {
 		"*": "5.40 EAT; 6.50 WORK @sultan; 13.50 EAT; 14.50 WORK @sultan; 19.10 EAT; 20 WORK @sultan; 22.40 SLEEP",
 		"0": "5.40 EAT; 6.50 WORK @sultan; 14.40 EAT; 15.40 WORK @sultan; 19.10 EAT; 20 WORK @sultan; 22.40 SLEEP",
-		"2": "5.40 EAT; 6.50 WORK @sultan; 12.40 PACK @sultan; 13.20 WORK @sultan; 16.10 EAT; 17 WORK @sultan; 20 EAT harem@harem.lodge; 20.40 WORK @sultan; 24 SLEEP",
+		"2": "5.05 EAT; 5.45 WORK @sultan; 11 PACK @sultan; 11.40 WORK @sultan; 16.10 EAT; 16.50 WORK @sultan; 20 EAT harem@harem.lodge; 20.40 WORK @sultan; 24 SLEEP",
 		"3": "5.40 EAT; 6.50 WORK @sultan; 14.40 EAT; 15.40 WORK @sultan; 18.50 EAT; 19.40 WORK @sultan; 22.40 SLEEP",
 		"4": "5.40 EAT; 6.50 WORK @sultan; 13 EAT harem@harem.lodge; 13.40 WORK @sultan; 19.10 EAT; 20 WORK @sultan; 22.40 SLEEP",
 		"5": "5.40 EAT; 6.50 WORK @sultan; 14 EAT; 15 WORK @sultan; 20.30 EAT dome@dome.servery; 21.20 WORK @sultan; 26.20 SLEEP",
 		"6": "6.40 EAT; 7.40 WORK @sultan; 14 EAT harem@harem.lodge; 14.40 WORK @sultan; 19.10 EAT; 20 WORK @sultan; 22.40 SLEEP"}],
 	["valet", "a valet of the bedchamber", 2, "m", "valet", "cups.valets", "hall", 0.3, {
+		"2": "5 EAT; 5.35 WORK sultan.levee; 6.40 WORK sultan.robes; 11.40 EAT; 13 WORK sultan.robes+sultan.bath*50; 17 FREE cups.boots+cups.valets; 18 EAT; 19.20 FREE cups.boots+cups.valets; 22 WORK sultan.levee; 24.20 SLEEP",
+		"3": "6.20 EAT; 7 WORK sultan.levee; 8 WORK sultan.robes; 11.40 EAT; 13 WORK sultan.robes+sultan.bath*50; 17 FREE cups.boots+cups.valets; 18 EAT; 19.20 WORK sultan.dice; 22 WORK sultan.levee; 23.30 SLEEP",
 		"*": "5.40 EAT; 6.40 WORK sultan.levee; 7.50 WORK sultan.robes; 11.40 EAT; 13 WORK sultan.robes+sultan.bath*50; 17 FREE cups.boots+cups.valets; 18 EAT; 19.20 WORK sultan.dice; 21.30 WORK sultan.levee; 22.50 SLEEP",
 		"5": "6.10 EAT; 7.10 WORK sultan.levee; 8.20 WORK sultan.robes; 11.40 EAT; 13 WORK sultan.robes+sultan.bath*50; 26.20 SLEEP",
 		"6": "6.20 EAT; 7.10 WORK sultan.levee; 7.50 WORK sultan.robes; 11.40 EAT; 13 FREE cups.boots+cups.valets; 18 EAT; 19.20 WORK sultan.dice; 21.30 WORK sultan.levee; 22.50 SLEEP"}],
@@ -181,7 +184,11 @@ const PEOPLE := [
 	["lampman.night", "who goes round with the lamp at night", 1, "", "lampman", "under.men", "hall", 0.4, {
 		"*": "6.40 EAT; 7.30 SLEEP; 15.20 FREE ~men; 17.40 EAT; 19 WORK under.lamps.oil; 20.30 WORK spine.walls+feast.balcony+talar.wait+waiting.corridor+decree.walk*40; 25 PACK under.lamps.book; 25.40 WORK way.lamps+spine.walls+waiting.corridor*50"}],
 	["winder", "a winder of the great wheel", 2, "", "bearer", "under.men", "hall", 0.9, {
-		"*": "5.50 EAT; 6.50 WORK under.winch.wheel; 8.10 WORK under.winch.wait+under.winch.shoulder*60; 12 EAT; 13 WORK under.winch.wheel+under.winch.wait*60; 17 FREE ~men; 18.30 EAT; 19.20 FREE under.hall.stand; 21 SLEEP"}],
+		"*": "5.50 EAT; 6.50 WORK under.winch.wheel; 8.10 WORK under.winch.wait+under.winch.shoulder*60; 12 EAT; 13 WORK under.winch.wait+under.winch.shoulder*60; 18.55 EAT; 19.40 FREE under.hall.stand; 21 SLEEP",
+		"2": "5.50 EAT; 6.50 WORK under.winch.wheel; 8.10 WORK under.winch.wait+under.winch.shoulder*60; 12 EAT; 13 WORK under.winch.wait+under.winch.shoulder*60; 18.55 EAT; 19.40 FREE under.hall.stand; 21.50 WORK under.winch.wait; 23.20 SLEEP",
+		"3": "5.50 EAT; 6.50 WORK under.winch.wheel; 8.10 WORK under.winch.wait+under.winch.shoulder*60; 12 EAT; 13 WORK under.winch.wait+under.winch.shoulder*60; 18.55 EAT; 19.40 FREE under.hall.stand; 21 WORK under.winch.wait; 22.10 SLEEP",
+		"5": "5.50 EAT; 6.50 WORK under.winch.wheel; 8.10 WORK under.winch.wait+under.winch.shoulder*60; 12 EAT; 13 WORK under.winch.wait+under.winch.shoulder*60; 18.55 EAT; 19.40 FREE ~men; 24.20 WORK under.winch.wait; 26 SLEEP",
+		"6": "7.40 EAT; 8.20 WORK under.winch.wait+under.winch.shoulder*60; 12 EAT; 13 WORK under.winch.wait+under.winch.shoulder*60; 18.55 EAT; 19.40 FREE under.hall.stand; 21 SLEEP"}],
 	["sweeper.m", "a sweeper of the courts", 1, "m", "scullion", "under.men", "hall", 0.5, {
 		"*": "5.30 EAT; 6.50 WORK talar.sweep+court.sweep*80; 12 PACK court.trees; 12.40 WORK court.sweep+gate.sweep*90; 16 FREE court.trees+court.arcade.w; 18.30 EAT; 19.20 FREE ~men; 21 SLEEP"}],
 	["domeman", "one of the Dome's own", 3, "", "domeman", "under.men", "hall", 0.4, {
@@ -361,6 +368,26 @@ const AFFAIRS := [
 		"monk": "WORK temple.choir", "historian": "DUTY temple.core", "librarian": "DUTY temple.core", "envoy.yuni": "DUTY temple.core", "waterhand:0": "DUTY temple.door", "guest.voth:0": "DUTY temple.door"}],
 	[6, 13.8333, 14.8333, "The household dines together", {"valide": "EAT harem@harem.court", "consort.first": "EAT harem@harem.court", "consort.second": "EAT harem@harem.court"}],
 ]
+
+## HIS CARRYING CHAIR (cd_sim_chair.gd; its ways: tools/chair_ways.gd). Where it is set down, in the axes of the zone named: he goes on foot from there to whatever is his place there,
+## and it waits till he comes back. `from`: which of his places it is for, by how their names begin; "bed" is his bed; `sits`: he does not get out of it there, and looks that way (degrees);
+## `back`: there is no room to turn it about where it stands, and they go backwards with it so many metres first
+const CHAIR := {
+	"home": {"at": ["sultan", -9.6, -16.0], "from": ["sultan.", "bed"]},
+	"throne": {"at": ["decree", 0.0, 22.3], "from": ["decree."], "back": 11.0},
+	"lattice": {"at": ["spine", -59.0, 0.0], "from": ["divan."]},
+	"garden": {"at": ["upper", -10.0, -5.2], "from": ["upper."]},
+	"bath": {"at": ["street", 39.4, 26.0], "from": ["bath."]},
+	"gifts": {"at": ["wheel", 0.0, -20.45], "from": ["wheel.gold."], "sits": 0.0},
+	"horns": {"at": ["feast", 13.25, 16.4], "from": ["feast."]},
+	"kiosk": {"at": ["night", 30.0, -41.0], "from": ["night.kiosk"]},
+	"bank": {"at": ["night", -39.6, 32.4], "from": ["harem."]},
+	"dome": {"at": ["dome", 11.8, 16.6], "from": ["dome."]},
+	"temple": {"at": ["rills", 29.4, 18.5], "from": ["temple."]},
+}
+## from which of them to which he is ever carried (and back again); all but the last two go down by the hoist
+const CARRIED := [["home", "throne"], ["home", "lattice"], ["home", "garden"], ["home", "bath"], ["home", "gifts"], ["home", "horns"], ["home", "kiosk"], ["home", "bank"], ["home", "dome"], ["home", "temple"],
+	["kiosk", "bank"], ["temple", "bank"]]
 
 ## where his bearers wait while he is where he is
 const WAITS := {"decree.throne": "decree.bearers", "divan.lattice": "divan.ante", "bath.pool": "bath.cold", "bath.rest": "bath.dress", "harem": "harem.lodge", "wheel.gold.take": "wheel.maps", "feast.sun": "feast.balcony", "dome.couch": "dome.rotunda", "temple.core": "temple.kora", "night.kiosk": "night.walk", "upper.walk": "upper.chair", "": "sultan.ante"}

@@ -65,6 +65,10 @@ const SPIRAL := Vector2(37.5, 0.0)
 const TRAYS := Vector2(0.0, 26.9)
 
 
+## where the wall to the next garden gives way to the Dome's tower (cd_z_rills.gd _west)
+const BAY: Array[Vector2] = [Vector2(-21.6, 44.8), Vector2(-12.6, 44.8), Vector2(-12.6, 47.2), Vector2(-19.2, 47.2)]
+
+
 static func ground(x: float, z: float) -> float:
 	var q := to_own(v2(x, z))
 	if q.x > P0.x and q.x < P1.x and q.y > P0.y and q.y < P1.y:
@@ -79,9 +83,10 @@ static func build(z: Node3D) -> void:
 	for q: PackedVector2Array in Rooms.cut(Cd.rect2(-44.1, -54.2, 42.8, 44.8), [from_own(Cd.rect2(P0.x - 0.3, P0.y - 1.0, P1.x + 0.3, P1.y + 0.3)), from_own(Cd.ring(24, 3.2, SPIRAL)),
 			from_own(Cd.rect2(TRAYS.x - 2.5, TRAYS.y - 2.5, TRAYS.x + 2.5, TRAYS.y + 2.5))]):      # (none under the pool, nor where stairs go down through it)
 		k.flat("moss.k", q, -0.03)
-	Garden.floor_(z, -44.0, -54.0, 43.0, 46.0, 1.0, func(x: float, w: float) -> float:
+	k.flat("moss.k", PackedVector2Array(BAY), -0.03)
+	Garden.floor_(z, -44.0, -54.0, 43.0, 47.0, 1.0, func(x: float, w: float) -> float:
 		var q := to_own(v2(x, w))
-		return -100.0 if q.distance_to(SPIRAL) < 4.6 or maxf(absf(q.x - TRAYS.x), absf(q.y - TRAYS.y)) < 3.8 else ground(x, w))
+		return -100.0 if w > 46.5 and (x < -20.5 or x > -12.5) or q.distance_to(SPIRAL) < 4.6 or maxf(absf(q.x - TRAYS.x), absf(q.y - TRAYS.y)) < 3.8 else ground(x, w))
 	_pool(z, k)
 	_hours(z, k)
 	_chequer(z, k)
@@ -583,7 +588,7 @@ static func _groves(z: Node3D, k: Cd) -> void:
 static func _consorts(z: Node3D, k: Cd) -> void:
 	var g: RefCounted = z.grow()
 	var c := v2(-35.6, 36.6)
-	var way := Garden.snake([v2(-43.2, 32.0), v2(-40.0, 33.6), v2(-37.2, 41.2), v2(-30.0, 43.0), v2(-20.0, 42.8), v2(-9.0, 41.6), own(26.4, 7.4)], 0.8)
+	var way := Garden.snake([v2(-43.2, 32.0), v2(-40.0, 33.6), v2(-37.2, 41.2), v2(-30.0, 43.0), v2(-21.6, 43.7), v2(-14.0, 45.0), v2(-7.6, 43.6), v2(-3.2, 39.6), own(26.4, 7.4)], 0.8)      # (round the Dome's tower)
 	Garden.walk(k, way, 1.7, 0.012, PALE, {})
 	Garden.walk(k, PackedVector2Array([own(26.4, 7.6), own(26.4, -8.0), own(33.2, -21.2)]), 1.7, 0.016, PALE, {})
 	g.put("willow", Vector3(c.x, 0, c.y), INF, 1.05)
@@ -591,7 +596,7 @@ static func _consorts(z: Node3D, k: Cd) -> void:
 	k.sol_cyl(Vector3(c.x, 0, c.y), 1.18, 0.44)
 	z.thing({"id": "night.tent", "p": Vector3(c.x + 1.1, 0.5, c.y), "kind": "sit", "reach": 2.0})
 	# the swing: two posts, a beam, a plank on ropes, hollowed by nine reigns
-	var s := Vector3(-12.6, 0, 42.4)
+	var s := Vector3(-21.0, 0, 39.7)      # (on the grass: the walk is no wider than the chair he comes in, where it goes between the Dome and the wall)
 	for e: float in [-1.0, 1.0]:
 		k.bx("oak.d", s.x + e * 1.40 - 0.07, 0.0, s.z - 0.07, s.x + e * 1.40 + 0.07, 2.86, s.z + 0.07, 0.008, "b")
 		k.tube("oak.d", PackedVector3Array([s + Vector3(e * 1.40, 2.30, 0.0), s + Vector3(e * 0.95, 2.86, 0.0)]), 0.04, 7, true)
@@ -623,5 +628,5 @@ static func _consorts(z: Node3D, k: Cd) -> void:
 	var fr := Cd.wall_frame(a0, b0, own(0, 40), 0.0)
 	for q: Array in [[3.0, 3.4], [8.6, 5.2], [14.0, 2.8], [19.4, 4.6]]:
 		g.climb(fr, PackedVector2Array([v2(q[0], 0.1), v2(float(q[0]) + 0.3, float(q[1]) * 0.55), v2(float(q[0]) + 1.6, q[1]), v2(float(q[0]) + 3.4, float(q[1]) + 0.4)]), 0.8, "cup.wh", {"green": "sprig.n", "share": 0.5})
-	for q: Array in [[-40.6, 27.8], [-24.4, 43.6], [-3.8, 41.8], [2.4, 43.2]]:
+	for q: Array in [[-40.6, 27.8], [-28.4, 39.4], [-0.9, 43.2], [2.4, 43.2]]:
 		g.put("haze", Vector3(q[0], 0, q[1]), INF, 0.5)

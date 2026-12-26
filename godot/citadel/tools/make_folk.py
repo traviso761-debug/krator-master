@@ -2024,7 +2024,8 @@ MOVES = {
     'pace': ('walk_formal', 20, WALK, 'behind'), 'folded': ('ual_arms_folded', 10, STAND), 'talk': ('ual_talk', 10, STAND), 'tell': ('talk_open', 10, STAND),
     'agree': ('agree', 10, STAND, (0, 5.5)), 'orate': ('orate', 10, STAND, (0, 6.0)), 'spear': ('guard_spear_rest', 8, STAND), 'lamp': ('ual_lantern', 10, STAND),
     'walk': ('walk_formal', 20, WALK), 'tray': ('ual_carry', 20, WALK), 'sack': ('walk_sack', 20, WALK), 'basket': ('walk_head_basket', 20, WALK),
-    'litter': ('walk_yoke', 20, WALK), 'kora': ('monk_kora_walk_wheel', 20, WALK),
+    'litter': ('walk_yoke', 20, WALK, 'pole'), 'yoke': ('guard_spear_rest', 8, STAND, 'hang', 'pole'), 'litter2': ('walk_yoke', 20, WALK, 'pole', 'left'), 'yoke2': ('guard_spear_rest', 8, STAND, 'hang', 'pole', 'left'),
+    'kneel': ('kneel_pray', 8, FLOOR, 'hang', 'pole', .75), 'kneel2': ('kneel_pray', 8, FLOOR, 'hang', 'pole', .75, 'left'), 'kora': ('monk_kora_walk_wheel', 20, WALK),
     'bow': ('bow_court', 12, BEND, 'once'), 'greet': ('bow_formal', 12, BEND, 'once'), 'give': ('envoy_bow_scroll', 10, BEND, 'once'),
     'pray': ('kneel_pray', 10, FLOOR), 'prostrate': ('pilgrim_prostrate', 12, BEND),
     'sit': ('sit', 10, CHAIR, (0, 5.5)), 'sit2': ('sit_f', 10, CHAIR, (0, 5.5)), 'sittalk': ('ual_sit_talk', 10, CHAIR), 'sitdrink': ('sit_drink', 10, CHAIR),
@@ -2038,7 +2039,7 @@ MOVES = {
 
 # how the hands are while one does it (HOLDS); where nothing is said they are at rest
 HOLDING = {'wait': 'clasp', 'stroll': 'clasp', 'spear': 'right', 'lamp': 'right', 'stir': 'right', 'write': 'right', 'sitdrink': 'right', 'water': 'right', 'sight': 'right', 'paint': 'right', 'kora': 'right',
-           'basket': 'right', 'plant': 'right', 'eat': 'right', 'peer': 'right', 'beat': 'right', 'sweep': 'both', 'crank': 'both', 'draw': 'both', 'litter': 'both', 'sack': 'both', 'mend': 'both', 'give': 'both',
+           'basket': 'right', 'plant': 'right', 'eat': 'right', 'peer': 'right', 'beat': 'right', 'sweep': 'both', 'crank': 'both', 'draw': 'both', 'litter': 'right', 'yoke': 'right', 'litter2': 'clasp', 'yoke2': 'clasp', 'kneel': 'right', 'kneel2': 'clasp', 'sack': 'both', 'mend': 'both', 'give': 'both',
            'pray': 'flat', 'prostrate': 'flat', 'clap': 'flat'}
 
 
@@ -2172,6 +2173,63 @@ def arms(t, A, T, how):
     return A, T
 
 
+POLE = (-.135, .112, .31)      # where the pole's middle lies from him who has it on his right shoulder: so far beside his own middle, so much over the shoulder's joint, and his hand on it so far before that
+
+
+def pole(t, A, T, walks, y=None):
+    """the right shoulder under a pole that runs level fore and aft, and the hand on top of it: hand and elbow as the clip of the porter with his yoke has them, but laid on a
+    pole that is there. -> and how high the pole's middle is in every row (cd_people.gd: the chair goes up and down with it)"""
+    b, A, T = t.b, A.copy(), T.copy()
+    S = 'Right'
+    sh, el, wr = b.j(S + 'Arm'), b.j(S + 'ForeArm'), b.j(S + 'Hand')
+    c, a, e, h, J = JX[S + 'Shoulder'], JX[S + 'Arm'], JX[S + 'ForeArm'], JX[S + 'Hand'], JX['Spine2']
+    A1, T1, _ = frames(b.c, movement(b.c, 'walk_yoke'))
+    at = lambda j, p: A1[:, j] @ p + T1[:, j]
+    s1, e1, w1 = at(a, sh), at(e, el), at(h, wr)
+    u1 = unit(w1 - s1)
+    out = unit((e1 - s1 - u1 * ((e1 - s1) * u1).sum(1, keepdims=True)).mean(0))      # (which way the elbow points)
+    Wb, H = hand_frame(b.c, S)
+    m = np.linalg.svd(A1[:, h].mean(0))
+    R3 = m[0] @ m[2]
+    shaft = R3 @ mp.grip_frame(b.c, S)[:3, 1]
+    goal = np.array([0, 0, np.sign(shaft[2])])
+    x, k = np.cross(shaft, goal), shaft @ goal
+    K = np.array([[0, -x[2], x[1]], [x[2], 0, -x[0]], [-x[1], x[0], 0]])
+    R3 = (np.eye(3) + K + K @ K / (1 + k)) @ R3
+    if not walks:      # (the collar bone as it is under the load)
+        R = A[:, J] @ A1[0][J].T
+        A[:, c] = R @ A1[0][c]
+        T[:, c] = np.einsum('nij,j->ni', R, T1[0][c] - T1[0][J]) + T[:, J]
+        s0 = A[:, c] @ sh + T[:, c]
+    else:
+        s0 = A[:, a] @ sh + T[:, a]
+    y = s0[:, 1] + POLE[1] if y is None else np.full(len(A), y)
+    P = np.stack([np.full(len(A), POLE[0]), y, np.full(len(A), POLE[2])], 1)
+    W = P - R3 @ (Wb - wr + H @ CAVITY)
+    l1, l2 = np.linalg.norm(el - sh), np.linalg.norm(wr - el)
+    d = W - s0
+    l = np.linalg.norm(d, axis=1, keepdims=True)
+    u = d / l
+    l = np.clip(l, abs(l1 - l2) + .01, (l1 + l2) * .992)
+    q = (l1 ** 2 - l2 ** 2 + l * l) / (2 * l)
+    p = unit(out - u * (u @ out)[:, None])
+    E = s0 + u * q + p * np.sqrt(np.maximum(l1 ** 2 - q * q, 0))
+    W = s0 + u * l
+    frame = lambda v, n: np.stack([v, n, np.cross(v, n)], -1)
+    n0, n1 = unit(np.cross(el - sh, wr - el)), unit(np.cross(E - s0, W - E))
+    g0, g1 = unit(el - sh), unit(wr - el)
+    R1 = frame(unit(E - s0), n1) @ frame(g0, n0).T
+    R2 = frame(unit(W - E), n1) @ frame(g1, n0).T
+    R3 = np.repeat(R3[None], len(A), 0)
+    k = quats(np.swapaxes(R2, 1, 2) @ R3)
+    tw = 2 * np.arctan2(k[:, :3] @ g1, k[:, 3])
+    R2 = R2 @ turn3(g1, .55 * ((tw + math.pi) % TAU - math.pi))
+    A[:, a], T[:, a] = R1, s0 - R1 @ sh
+    A[:, e], T[:, e] = R2, E - R2 @ el
+    A[:, h], T[:, h] = R3, W - R3 @ wr
+    return A, T, y
+
+
 SEAT = .56      # how high the hip joint of whoever sits is over the floor: a bench of .45 and what lies between
 
 
@@ -2211,6 +2269,26 @@ def seated(t, A, T):
     return A, T
 
 
+def ground(t, A, T):
+    """how high the lowest of a body is over the ground in every row: heel, ball and toe of either foot, a knee, a hand (the clips were made for legs of other lengths: whoever
+    stood sank to the ankles)"""
+    b = t.b
+    lo = []
+    for S in ('Left', 'Right'):
+        f, e, k, h = (b.j(S + q) for q in ('Foot', 'ToeBase', 'Leg', 'Hand'))
+        for q, p in (('Foot', [f[0], 0, f[2] - .045]), ('ToeBase', [e[0], 0, e[2]]), ('ToeBase', [e[0], 0, e[2] + .065])):
+            lo.append((A[:, JX[S + q]] @ np.array(p) + T[:, JX[S + q]])[:, 1])
+        for q, p, r in (('Leg', k, .062), ('Hand', h, .035)):
+            lo.append((A[:, JX[S + q]] @ p + T[:, JX[S + q]])[:, 1] - r)
+    return np.min(lo, 0)
+
+
+def mirrored(A, T):
+    j = [JX[n.replace('Left', 'R_').replace('Right', 'Left').replace('R_', 'Right')] for n in JOINTS]
+    M = np.array([-1.0, 1, 1])
+    return A[:, j] * M[:, None] * M, T[:, j] * M
+
+
 def move(t, g, name, step=1):
     """a movement of the table on this body: matrices, and the net's knots"""
     src, fps, hang, *more = MOVES[name]
@@ -2224,6 +2302,18 @@ def move(t, g, name, step=1):
     how = next((m for m in more if m in ('hang', 'clasp', 'behind')), None)
     if how:
         A, T = arms(t, A, T, how)
+    if 'pole' in more:      # (a number: so high over the floor it lies, and he is down on his knees to it)
+        low = next((m for m in more if isinstance(m, float)), None)
+        if low is not None:
+            T = T - np.array([0, float(np.median(ground(t, A, T))), 0])
+        A, T, t.pole = pole(t, A, T, hang is WALK, low)
+    if hang is not None and hang is not CHAIR and hang is not LAP:      # and set down on the ground, all of it alike
+        by = -float(np.median(ground(t, A, T)))
+        T = T + np.array([0, by, 0])
+        if 'pole' in more:
+            t.pole = t.pole + by
+    if 'left' in more:      # the same with the other shoulder: the whole of it as a mirror has it
+        A, T = mirrored(A, T)
     if hang is None:
         k = np.repeat(np.einsum('kab,rkb->rka', A[0][:1].repeat(Cage.K, 0), t.cage.rest(Cage.K, Cage.R))[None] + T[0][0], len(A), 0)
         k = t.cage.knots(k)
@@ -2714,7 +2804,10 @@ def _one(a):
     # where one sits, and where the feet are: for the seats
     hip = float(T[0][0][1] + (A[0][0] @ t.b.j('Hips'))[1])
     z = [float((A[0][JX[q]] @ t.b.j(q) + T[0][JX[q]])[2]) for q in ('Hips', 'LeftFoot')]
-    return b, name, rows(t, A, T, k), dict(rows=len(A), secs=round(secs, 4), loop=loop, went=round(went, 4), hip=round(hip, 3), z=[round(q, 3) for q in z])
+    d = dict(rows=len(A), secs=round(secs, 4), loop=loop, went=round(went, 4), hip=round(hip, 3), z=[round(q, 3) for q in z])
+    if 'pole' in MOVES[name]:
+        d['pole'] = [round(float(q), 3) for q in np.interp(np.linspace(0, n - 1, len(A)), np.arange(n), t.pole)]
+    return b, name, rows(t, A, T, k), d
 
 
 _bodies = {}
@@ -2742,6 +2835,16 @@ def write_moves(only=None):
     J = [(b, m) for b in ('m', 'f') for m in MOVES] + [('s', m) for m in SULTAN]
     J.sort(key=lambda j: -len(MOVES[j[1]][0]))
     got = {}
+    if only:      # (the others stay as they were written)
+        old = json.load(open(os.path.join(OUT, 'folk.json'), encoding='utf-8'))['moves']
+        for b in 'mfs':
+            raw = open(os.path.join(OUT, 'moves_%s.bin' % b), 'rb').read()
+            w, h, _ = struct.unpack('<iii', raw[:12])
+            X = np.frombuffer(zlib.decompress(raw[12:]), '<f2').reshape(h, w, 4)
+            for m, d in old[b].items():
+                if m in MOVES and m not in only:
+                    got[b, m] = (X[d['row']:d['row'] + d['rows']], {k: v for k, v in d.items() if k != 'row'})
+        J = [j for j in J if j not in got]
     with mpc.Pool(4) as pool:
         for b, m, R, d in pool.imap_unordered(_one, J, chunksize=1):
             got[b, m] = (R, d)
@@ -2933,8 +3036,9 @@ def main(a):
     every = not [q for q in a if q.startswith('--')]
     if every or '--cloth' in a:
         cloths()
-    if every or '--moves' in a:
-        J['moves'] = write_moves()
+    some = [q[8:].split(',') for q in a if q.startswith('--moves=')]      # (--moves=litter,yoke: only these)
+    if every or some or '--moves' in a:
+        J['moves'] = write_moves(some[0] if some else None)
     if every or '--dress' in a:
         J['pieces'], J['faces'] = write_pieces()
     J['joints'], J['slots'], J['wide'], J['net'] = JOINTS, slots(), WIDE, [Cage.K, Cage.R]

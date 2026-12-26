@@ -915,11 +915,11 @@ static func _furniture(z: Node3D, k: Cd) -> void:
 	# the throne
 	k.put(Regalia.throne(k), Transform3D(Basis(Vector3.UP, PI), Vector3(0, DAIS, 18.55)))
 	k.put(Parts.rug(k, z.mats.call("pic", "rg.still", 2.6, 3.9), 2.6, 3.9, "rp.bk", "mu.cm"), Transform3D(Basis(Vector3.UP, PI * 0.5), Vector3(0, DAIS + 0.002, 15.4)))
-	for s: float in [-1.0, 1.0]:
-		k.put(_tree(k, 1.7, 4), Transform3D(Basis(Vector3.UP, s), Vector3(s * 3.55, DAIS, 17.7)))
-		k.sol_cyl(Vector3(s * 3.55, DAIS, 17.7), 0.24, 1.7)
-		z.omni(Vector3(s * 3.55, DAIS + 1.5, 17.5), WARM, 1.8, 7.0, {"role": "eve", "by": 0.8})
-		z.prop("xanadu_court_low_table", Vector3(s * 3.05, DAIS, 16.5), PI, 1.0, PALE)
+	for s: float in [-1.0, 1.0]:      # (so far out that he can come round it from behind, where they set him down)
+		k.put(_tree(k, 1.7, 4), Transform3D(Basis(Vector3.UP, s), Vector3(s * 4.25, DAIS, 18.1)))
+		k.sol_cyl(Vector3(s * 4.25, DAIS, 18.1), 0.24, 1.7)
+		z.omni(Vector3(s * 4.10, DAIS + 1.5, 17.8), WARM, 1.8, 7.0, {"role": "eve", "by": 0.8})
+		z.prop("xanadu_court_low_table", Vector3(s * 4.15, DAIS, 16.9), s * PI * 0.5, 1.0, PALE)
 		for q in 4:      # the tails of the eight houses, one ring on the first's pole, eight on the last's: in the round's order from the west wall to the east
 			var c := Vector3(s * (5.3 + 1.2 * q), DAIS, DZ + 0.72)
 			k.put(Gate.hair(k, q % 2, 4.3, "hair"), Transform3D(Basis(Vector3.UP, 1.3 * q + s), c))

@@ -99,6 +99,29 @@ static func inner(x: float, z: float) -> Vector2:
 	return v2(sh / sw, deep)
 
 
+## [x0, z0, x1, z1, y]: a floor that lies deeper than what is beside it. The ground between the houses keeps under it: whichever of its corners (every two metres) are less than two
+## metres from such a floor lie at y, or lower. (tools/hidden.py finds the floors it still lies on.)
+const LOW := [[-154, 105.5, -62.5, 140, -1.5], [117, 5, 139, 57.9, -1.28], [104.5, 98, 141.9, 99.9, -1.15], [136, 104, 141.9, 140, -0.5], [144, 144, 160, 148, -0.1], [-160, 197, -157, 199, 0.7], [-158.5, 90.5, -156, 93.5, -1.35]]
+
+
+static func low(x: float, z: float) -> float:
+	var y := INF
+	for q: Array in LOW:
+		if x > float(q[0]) - 2.0 and x < float(q[2]) + 2.0 and z > float(q[1]) - 2.0 and z < float(q[3]) + 2.0:
+			y = minf(y, q[4])
+	return y
+
+
+## how high that ground lies, as it is drawn: straight between its corners (what is sunk under the places is not reckoned)
+static func lies(x: float, z: float) -> float:
+	var i := floorf(x * 0.5) * 2.0
+	var j := floorf(z * 0.5) * 2.0
+	var u := (x - i) * 0.5
+	var v := (z - j) * 0.5
+	var h := func(a: float, b: float) -> float: return minf(inner(a, b).x - 0.07, low(a, b))
+	return lerpf(lerpf(h.call(i, j), h.call(i + 2.0, j), u), lerpf(h.call(i, j + 2.0), h.call(i + 2.0, j + 2.0), u), v)
+
+
 ## a sheet of `key` over that ground between two corners, its own corners where the ground's are (every two metres), g over it. In the axes of a place at `at`; k: a kit
 static func sheet(k: RefCounted, at: Vector3, key: String, x0: float, z0: float, x1: float, z1: float, g: float) -> void:
 	var xs: Array = [x0]

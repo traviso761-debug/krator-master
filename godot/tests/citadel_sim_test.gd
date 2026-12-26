@@ -41,6 +41,8 @@ func _process(_dt: float) -> bool:
 	if not "--paper" in OS.get_cmdline_user_args():
 		print("seven days")
 		_live(s)
+		print("he is carried")
+		_carried(s)
 		print("any hour")
 		_hours(s)
 	print("citadel_sim: %d passed, %d failed  (%.0f s)" % [passed, failed, (Time.get_ticks_msec() - t0) * 0.001])
@@ -121,7 +123,7 @@ func _talk(s: Node) -> void:
 				var good := false
 				match w[0]:
 					"!": good = Book.AFFAIRS.any(func(a: Array) -> bool: return str(a[3]).contains(v))
-					"@": good = v == "bed" or places.keys().any(func(p: String) -> bool: return p.begins_with(v))
+					"@": good = v in ["bed", "chair"] or places.keys().any(func(p: String) -> bool: return p.begins_with(v))
 					"+": good = v in ["WORK", "REST", "EAT", "CARRY", "WAY"]
 					"d": good = v.is_valid_int() and int(v) < 7
 					"h": good = v.count("-") == 1 and v.get_slice("-", 0).is_valid_float() and v.get_slice("-", 1).is_valid_float()
@@ -215,7 +217,7 @@ func _live(s: Node) -> void:
 	ok("whoever is called to an affair is at it", held)
 	ok("nobody sleeps but in bed", off.keys())
 	ok("nobody has a place that is another's", spots.keys())
-	ok("nobody stands in another out of doors", [] if stacked == 0 else ["%d pairs at once" % stacked])
+	ok("nobody stands in another out of doors", [] if stacked == 0 else ["%d pairs at once" % stacked] + ((s.get("metrics") as Dictionary)["stacked_eg"] as Dictionary).keys())
 	var r: Dictionary = s.call("get_ledger_report")
 	ok("the week's book closes (goods %.5f kg, money %.2f)" % [r["max_abs_residual"], r["money_residual"]], [] if r["ok"] else ["it does not"])
 	var hungry: Array = []
@@ -225,6 +227,95 @@ func _live(s: Node) -> void:
 	ok("nobody is left hungry", hungry)
 	if absf(float(s.get("clock_min")) - begin - 10080.0) > 0.01:
 		ok("a week has seven days", ["%.2f minutes" % (float(s.get("clock_min")) - begin)])
+
+
+## The Sultan is carried (cd_sim_chair.gd): two of his days, a quarter of a minute at a time: to the lattice and back, to the garden and back, to the bath and back, to his mother and back
+const ORDER := ["gather", "in", "up", "go", "down", "out", "rise"]
+func _carried(s: Node) -> void:
+	var ch: RefCounted = s.get("chair")
+	if ch == null:
+		ok("he is carried", ["there is no chair: data/chair.json"])
+		return
+	const DT := 0.25
+	s.call("jump_to", 1.0, 8.0)
+	var lord: Dictionary = s.get("lord")
+	var four: Array = s.get("bearers")
+	var runs: Array = []      # each ride: [from, to, its phases, when it was over]
+	var now := {}
+	var jumps := {}
+	var astray := {}
+	var through := {}
+	var inside := {}
+	var last := {}
+	for k in int(40.0 * 60.0 / DT):
+		s.call("step_minutes", DT)
+		var t := float(s.get("clock_min"))
+		var ride: Dictionary = ch.get("ride")
+		var st: Dictionary = ch.call("state")
+		if not ride.is_empty():
+			if not is_same(ride, now):
+				now = ride
+				runs.append([ride["from"], ride["to"], [], t])
+			var run: Array = runs[-1]
+			if str(st["phase"]) in ORDER and ((run[2] as Array).is_empty() or (run[2] as Array)[-1] != st["phase"]):
+				(run[2] as Array).append(st["phase"])
+			run[3] = t
+		if not last.is_empty():
+			var d: Vector3 = (st["at"] as Vector3) - (last["at"] as Vector3)
+			if Vector2(d.x, d.z).length() > 3.43 * DT * 1.35 + 0.05:
+				jumps["%s: %.1f m at once" % [clock(t), d.length()]] = true
+			if absf(angle_difference(float(st["yaw"]), float(last["yaw"]))) > DT / 0.52 * 1.7 + 0.35:
+				jumps["%s: spun round" % clock(t)] = true
+		last = st
+		if not st["moves"] or ride.is_empty():
+			continue
+		for c: Dictionary in four + [lord]:
+			var w: Dictionary = ch.call("want", c)
+			if w.is_empty() or (c["mv_at"] as Vector3).distance_to(w["at"]) > 0.35:
+				astray["%s: %s is not where the chair is" % [clock(t), c["id"]]] = true
+		for c: Dictionary in s.get("citizens"):
+			if c.has("rides") or bool(c.get("hid", false)) or not (c.get("mv_at") is Vector3):
+				continue
+			var l: Vector3 = ((c["mv_at"] as Vector3) - (st["at"] as Vector3)).rotated(Vector3.UP, -float(st["yaw"]))
+			if absf(l.x) < 0.8 and absf(l.z) < 1.5 and absf(l.y) < 1.2:
+				inside[c["id"]] = int(inside.get(c["id"], 0)) + 1
+				if int(inside[c["id"]]) > 2:      # (half a minute: at the step of a quarter one may be in the middle of stepping aside)
+					through["%s: %s stands in the chair, %s at %s" % [clock(t), c["id"], c["act"], c["place"]]] = true
+			else:
+				inside.erase(c["id"])
+	var odd: Array = []
+	for r: Array in runs:
+		if (r[2] as Array).slice(0, ORDER.size()) != ORDER.slice(ORDER.find((r[2] as Array)[0]) if not (r[2] as Array).is_empty() else 0):
+			odd.append("%s to %s: %s" % [r[0], r[1], ", ".join(PackedStringArray(r[2]))])
+	var to: Array = runs.map(func(r: Array) -> String: return str(r[1]))
+	for id: String in ["lattice", "garden", "bath", "bank"]:
+		if not id in to:
+			odd.append("he was not carried to the %s" % id)
+	ok("he is carried, each time from the kneeling to the kneeling (%d times)" % runs.size(), odd)
+	ok("the chair neither jumps nor spins", jumps.keys())
+	ok("he and the four are where it is", astray.keys())
+	ok("nobody is walked through by it", through.keys())
+	# the clock set to an hour at which he is on his way finds him there, and one at which he is not does not
+	var where: Array = []
+	for q: Array in [[2.0, 8.0, true], [2.0, 8.6, true], [2.0, 11.0, false], [5.0, 18.0, true], [5.0, 20.0, false]]:
+		s.call("jump_to", q[0], q[1])
+		if (ch.get("ride") as Dictionary).is_empty() == bool(q[2]):
+			where.append("%s: he is %son his way" % [clock((float(q[0]) * 24.0 + float(q[1])) * 60.0), "not " if q[2] else ""])
+	ok("whenever one looks for him he is where the hour has him", where)
+	# where there is no way for the chair he goes on foot; and it takes as long as a chair takes
+	s.call("jump_to", 2.0, 5.0)
+	var bed := int(lord["node"])
+	var pool := int((s.get("places") as Dictionary)["bath.pool"]["node"])
+	var by_chair := float(s.call("trip_min", lord, bed, pool))
+	var on_foot := float(s.call("walk_min", lord, bed, pool))
+	var D: Dictionary = ch.get("D")
+	var way: Variant = (D["ways"] as Dictionary)["@down>bath"]
+	(D["ways"] as Dictionary).erase("@down>bath")
+	(ch.get("_rails") as Dictionary).clear()
+	var without := float(s.call("trip_min", lord, bed, pool))
+	(D["ways"] as Dictionary)["@down>bath"] = way
+	(ch.get("_rails") as Dictionary).clear()
+	ok("without a way for the chair he walks (%.0f minutes carried, %.0f on foot)" % [by_chair, on_foot], [] if absf(without - on_foot) < 0.01 and absf(by_chair - on_foot) > 1.0 else ["%.1f minutes without it" % without])
 
 
 ## a picture, or a visitor who sleeps, sets the clock: at whatever hour it is set everybody is somewhere, and in what they are doing

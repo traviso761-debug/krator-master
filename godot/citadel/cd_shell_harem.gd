@@ -826,7 +826,7 @@ static func _bank(z: Node3D, k: Cd) -> void:
 			k.sol_box(a, -2.0, minf(z0, z1), b, top, maxf(z0, z1))
 			g.bed([["sprig.d", "eve"], ["sprig.d", "edel"], ["sprig.d", "eve"], ["sprig.d", "edel"]][i], Cd.rect2(a + 0.14, minf(z0, z1) + 0.14, b - 0.14, maxf(z0, z1) - 0.14), top, 0.30)
 	# the slope: dark, and going over into the garden's dark grass, with some white in it that has seeded itself
-	var y := func(x: float, zz: float) -> float: return Ground.inner(x, zz).x - 0.09
+	var y := func(x: float, zz: float) -> float: return Ground.lies(x, zz) - 0.02
 	for q: Array in [[AT.z - 12.4, zc - 2.4], [zc + 2.4, AT.z + 31.4]]:
 		g.bed(["fern.d", "sprig.d", "sprig.d", "paddle.d", "edel", "fern.d"], Cd.rect2(x0 + 0.1, q[0], x0 + 2.0, q[1]), y, 0.42, {"drift": 2.4, "s": 1.0})
 		g.bed(["pleat.d", "fern.d", "sprig.d", "eve", "pleat.d", "sprig.d"], Cd.rect2(x0 + 2.0, q[0], x1 - 0.3, q[1]), y, 0.56, {"drift": 2.8, "s": 1.0})

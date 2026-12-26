@@ -4,12 +4,15 @@ extends "res://citadel/cd_folk.gd"
 ## Used by the host (citadel.gd): begin(sim, host), live(dt, eye) every frame, still() before a picture, facing(eye, look) for whom one would speak to.
 
 const Looks := preload("res://citadel/cd_folk_looks.gd")
+const Cd := preload("res://citadel/cd_kit.gd")
+const Regalia := preload("res://citadel/cd_regalia.gd")
 const BODIES := 10                       # so many of the nearest stop whoever walks into them
 const SOLID := 1 << 7                    # their layer: the visitor's feet know it and no ray of ours does
 const FEET := 16.0                       # so near the eye a foot is set by a ray and not by the plan
 const FOLK := 1 << 19                    # the people's layer (cd_zone.gd): every lamp finds it
 const CHAIR := ["sit", "sit2", "sittalk", "sitdrink", "read", "write", "count", "clap", "weave"]
-const ON_FOOT := ["walk", "stroll", "pace", "tray", "sack", "basket", "litter", "kora"]
+const ON_FOOT := ["walk", "stroll", "pace", "tray", "sack", "basket", "litter", "litter2", "kora"]
+const UNDER := {"litter": 1.0, "litter2": 1.0, "yoke": 1.0, "yoke2": 1.0, "kneel": 0.0, "kneel2": 0.0}      # who has the pole on his shoulder, or a hand on it
 const GIVES_S := 0.9
 
 var sim: Node = null
@@ -22,6 +25,11 @@ var _snap := true
 var drawn := 0
 var _bath := {}                           # i -> what those who go to the bath wear there
 var turned := {}                          # i -> [toward whom, till when]: whoever is spoken to turns to one
+## what the Sultan is carried in (cd_sim_chair.gd says where it is): it hangs on the shoulders that are drawn, and he sits in it as it is drawn
+var chair: Node3D = null
+var _up := 0.0                            # how high it hangs over the floor its bearers stand on
+var _box: StaticBody3D = null
+var _party: Array = []                    # their numbers: the front pair, the back pair, he
 
 
 func begin(p_sim: Node, p_host: Node3D) -> bool:
@@ -50,7 +58,37 @@ func begin(p_sim: Node, p_host: Node3D) -> bool:
 		b.position = Vector3(0, -900.0 - 3.0 * j, 0)
 		add_child(b)
 		_solid.append(b)
+	_make_chair()
 	return true
+
+
+func _make_chair() -> void:
+	var mats: RefCounted = host.get("mats")
+	if mats == null or (sim.call("chair_now") as Dictionary).is_empty():
+		return
+	var k := Cd.new()
+	k.put(Regalia.chair(k), Transform3D.IDENTITY)
+	mats.call("load_all", k.bufs.keys())
+	chair = Node3D.new()
+	chair.name = "Chair"
+	add_child(chair)
+	k.build(chair, mats, null, FOLK)
+	for q: Node in chair.find_children("*", "GeometryInstance3D", true, false):
+		(q as GeometryInstance3D).gi_mode = GeometryInstance3D.GI_MODE_DISABLED
+	_box = StaticBody3D.new()
+	_box.collision_layer = SOLID
+	_box.collision_mask = 0
+	var q := CollisionShape3D.new()
+	var bx := BoxShape3D.new()
+	bx.size = Vector3(1.36, 1.5, 1.5)
+	q.shape = bx
+	q.position.y = 0.80
+	_box.add_child(q)
+	_box.position.y = -950.0
+	add_child(_box)
+	for c: Dictionary in sim.get("bearers"):
+		_party.append(int(c["i"]))
+	_party.append(int((sim.get("lord") as Dictionary)["i"]))
 
 
 ## before a picture: everybody is where they are, and in the middle of what they do
@@ -64,10 +102,11 @@ func live(dt: float, eye: Vector3) -> void:
 	var zones: Dictionary = host.get("zones")
 	var near: Array = []
 	var space := get_world_3d().direct_space_state
+	var late: Array = []
 	for c: Dictionary in sim.get("citizens"):
 		var i := int(c["i"])
 		var d: Dictionary = who[i]
-		if not d["seen"] and not _snap and (_n + i) % 6 != 0:
+		if not d["seen"] and not _snap and not c.has("rides") and (_n + i) % 6 != 0:
 			continue
 		var q: Vector3 = c["mv_at"] if c.get("mv_at") is Vector3 else c["spot"]
 		var far := q.distance_to(eye)
@@ -80,11 +119,17 @@ func live(dt: float, eye: Vector3) -> void:
 			_s[i]["key"] = ""
 			continue
 		drawn += 1
-		if d["seen"] and far > 55.0 and (_n + i) % 3 != 0 and not _snap:
+		if d["seen"] and far > 55.0 and (_n + i) % 3 != 0 and not _snap and not c.has("rides"):
 			continue
-		_place(c, i, d, far, dt, space)
 		if far < 7.0:
 			near.append([far, i])
+		if c.has("rides") and int(c["rides"]) == 4:      # (he after the chair, and the chair after the four)
+			late.append([c, i, d, far])
+			continue
+		_place(c, i, d, far, dt, space)
+	_carry(dt, eye, zones, space)
+	for q: Array in late:
+		_place(q[0], q[1], q[2], q[3], dt, space)
 	_solids(near, eye, dt)
 	_snap = false
 	draw(dt, eye)
@@ -108,11 +153,19 @@ func _place(c: Dictionary, i: int, d: Dictionary, far: float, dt: float, space: 
 		how = "cross"
 	var B: String = (d["look"] as Dictionary)["b"]
 	if not (J["moves"][B] as Dictionary).has(how):
-		how = "stand" if not how in CHAIR else "sit"
+		how = "sit" if how in CHAIR else "walk" if how in ON_FOOT else "stand"
 	var m: Dictionary = J["moves"][B][how]
 	var front := Vector3(sin(yaw), 0.0, cos(yaw))
 	var fresh: bool = _snap or not d["seen"] or s["key"] == ""
 	match kind:
+		"carry":
+			if not f["lift"] and (far < FEET * 2.0 or _snap):
+				var y := _floor(space, at)
+				at.y = y if y != INF else at.y
+		"ride":
+			if chair != null:
+				var t := chair.transform
+				at = t * Vector3(0.0, h + 0.11 - float(m["hip"]) * size, -0.10 - float(m["z"][0]) * size)
 		"seat":
 			var y := at.y + 0.11 - float(m["hip"]) * size
 			if how in CHAIR:      # (feet neither in the floor nor far over it)
@@ -136,6 +189,25 @@ func _place(c: Dictionary, i: int, d: Dictionary, far: float, dt: float, space: 
 			if float(s["y"]) != INF:
 				at.y = float(s["y"])
 	var key := kind + how
+	if kind in ["carry", "ride"]:      # (all of one piece with what they carry: nothing smoothed but the floor's steps)
+		if not fresh and (s["key"] as String).begins_with(kind) and not bool(f["lift"]) and kind == "carry":
+			at.y = lerpf((s["p"] as Vector3).y, at.y, 1.0 - exp(-dt * 11.0))
+		elif not fresh and not (s["key"] as String).begins_with("carry") and not (s["key"] as String).begins_with("ride"):
+			var gap: Vector3 = (s["p"] as Vector3) - at
+			s["off"] = gap if gap.length() < 1.2 else Vector3.ZERO
+		s["key"] = key
+		s["off"] = (s["off"] as Vector3) * exp(-dt * 4.5)
+		s["yaw"] = yaw
+		s["p"] = at + (s["off"] as Vector3)
+		s["at"] = at
+		d["seen"] = true
+		var q := {"prop": Looks.held(d["look"], how), "blend": f["blend"]}
+		if float(f["went"]) >= 0.0:
+			q["went"] = f["went"]      # (in step: the four of them have one pole in common)
+		if fresh:
+			q["now"] = true
+		put(i, s["p"], yaw, how, q)
+		return
 	if fresh:
 		s["off"] = Vector3.ZERO
 		s["yaw"] = yaw
@@ -177,6 +249,49 @@ func _undress(c: Dictionary, i: int) -> void:
 				l[k] = q["own"][k]
 		q["sheet"] = l
 	change(i, q["sheet"] if want else q["own"])
+
+
+## the chair: between the shoulders of whoever has it, or on its own legs
+func _carry(dt: float, eye: Vector3, zones: Dictionary, space: PhysicsDirectSpaceState3D) -> void:
+	if chair == null:
+		return
+	var st: Dictionary = sim.call("chair_now")
+	var at: Vector3 = st["at"]
+	var z: Variant = zones.get(str((sim.get("zones") as Array)[(sim.get("node_zone") as PackedInt32Array)[int(st["node"])]]))
+	chair.visible = z != null and (z as Node3D).visible and at.distance_to(eye) < NEAR[2]
+	if not chair.visible:
+		_box.position = Vector3(0, -950.0, 0)
+		return
+	var yaw: float = st["yaw"]
+	var pitch := 0.0
+	var share: float = st["up"]
+	if share > 0.0:
+		var y := [0.0, 0.0]      # the floor under the pair before and the pair behind
+		var hang := 0.0
+		for j in 4:
+			var i: int = _party[j]
+			var s: Dictionary = _s[i]
+			var sees: bool = who[i]["seen"]
+			y[j / 2] = float(y[j / 2]) + 0.5 * ((s["p"] as Vector3).y if sees else (st["front" if j < 2 else "back"] as Vector3).y)
+			var m := move_of(i, str(who[i]["move"])) if sees else {}
+			var size: float = (who[i]["look"] as Dictionary).get("size", 1.0)
+			if m.has("pole") and float(UNDER.get(who[i]["move"], 0.0)) > 0.0:
+				var P: Array = m["pole"]
+				var u := fposmod(float(who[i]["at"]) / float(m["secs"]), 1.0) * (P.size() - 1)
+				hang += 0.25 * lerpf(P[int(u)], P[mini(int(u) + 1, P.size() - 1)], u - int(u)) * size
+			else:
+				hang += 0.25 * 1.62
+		hang -= Regalia.POLE.y
+		_up = hang if _snap or share < 1.0 else lerpf(_up, hang, 1.0 - exp(-dt * 14.0))
+		pitch = atan2(float(y[1]) - float(y[0]), 2.1)
+		at.y = (float(y[0]) + float(y[1])) * 0.5 + _up * share
+	else:
+		_up = 0.0
+		if at.distance_to(eye) < FEET * 2.0 or _snap:
+			var y := _floor(space, at)
+			at.y = y if y != INF else at.y
+	chair.transform = Transform3D(Basis.from_euler(Vector3(pitch, yaw, 0.0)), at)
+	_box.transform = chair.transform
 
 
 func _floor(space: PhysicsDirectSpaceState3D, at: Vector3) -> float:

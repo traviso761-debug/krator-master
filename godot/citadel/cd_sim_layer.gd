@@ -26,6 +26,7 @@ const KSimNames := preload("res://krator/ksim_names.gd")
 const SimPlan := preload("res://citadel/cd_sim_plan.gd")
 const Plan := preload("res://citadel/cd_plan.gd")
 const Looks := preload("res://citadel/cd_folk_looks.gd")
+const SimChair := preload("res://citadel/cd_sim_chair.gd")
 
 const SLICE_MIN := 1.0
 const POSE_EVERY := 0.25                  # game minutes between the poses of those nobody can see
@@ -36,7 +37,7 @@ const TILL := "till:tea"
 const WAGE := 54.0                        # quds a day (LORE.md)
 const MARKUP := 1.25
 const SPOIL := {"greens": 0.07, "roots": 0.01, "dish": 0.12}
-const GOVERN := {"cover": 0.9, "ti": 0.5, "alpha": 0.5, "least": {"dish": 150.0, "greens": 14.0}, "max": 1.6}
+const GOVERN := {"cover": 0.9, "ti": 0.5, "alpha": 0.5, "least": {"dish": 190.0, "greens": 14.0}, "max": 1.6}
 const DISH_HR := 3.6                      # kilos of cooked food a cook makes in an hour, at the full rate
 const DISH_OF := {"grain": 0.20, "veg": 0.094}
 const KITCHENS_OWN := 9.0                 # cooked food that is never carried out of the kitchens: those who cook it eat too
@@ -98,6 +99,7 @@ var player_inv: RefCounted = null
 var mover_book := {}
 var lord := {}                            # the Sultan's own record
 var bearers: Array = []
+var chair: RefCounted = null              # what they carry him in (cd_sim_chair.gd); null: he walks
 var viewer := Vector3.INF
 var eye := Vector3.ZERO
 var time_moves := true
@@ -145,6 +147,9 @@ func setup_simulation(day: float, hour: float) -> bool:
 	_seed_stocks()
 	_make_carts()
 	reset_ledger()
+	chair = SimChair.new()
+	if lord.is_empty() or not chair.call("setup", self):
+		chair = null
 	_last_hour = int(clock_min / 60.0)
 	_last_day = int(clock_min / 1440.0)
 	_start_day("setup")
@@ -205,6 +210,9 @@ func _make_places() -> void:
 				var to := Vector2(pos[nd].x - at.x, pos[nd].z - at.z)
 				var d := to.length()
 				to = to.normalized() * minf(0.45, d)
+				var f := Vector2(sin(float(s[3])), cos(float(s[3])))
+				if kind == "seat" and to.dot(f) > 0.08:      # (straight before it, where one has it to oneself, if that is on one's way)
+					to = f * minf(0.45, d)
 				foot = Vector3(at.x + to.x, at.y - float(s[6]) if kind != "wheel" else pos[nd].y, at.z + to.y)
 			(p["spots"] as Array).append(foot)
 			(p["seat"] as Array).append(at)
@@ -347,6 +355,12 @@ func walk_min(c: Dictionary, a: int, b: int) -> float:
 	return route_m(a, b) / float(c["speed"]) * 1.015 + 0.4
 
 
+## how long somebody is under way from one node to another: on foot, but for one of them
+func trip_min(c: Dictionary, a: int, b: int) -> float:
+	var m: float = chair.call("minutes", c, a, b) if chair != null and c == lord else -1.0
+	return m if m >= 0.0 else walk_min(c, a, b)
+
+
 ## where the book has somebody at work or on duty for an hour or more of this day, from this minute of it (what the audit goes by)
 func posts_of(day: int, since := 60.0) -> Array:
 	var out := {}
@@ -464,7 +478,7 @@ func _sets_off(c: Dictionary, from: int, e: Array, due: float) -> float:
 	var r := _h(int(c["i"]), int(due / 7.0), 4)
 	var t := due + 9.0 * r
 	if str(e[1]) in ARRIVES:
-		t = due - walk_min(c, from, _node_for(c, e)) - (2.0 + 5.0 * r if str(e[5]) != "" else 5.0 * r)
+		t = due - trip_min(c, from, _node_for(c, e)) - (2.0 + 5.0 * r if str(e[5]) != "" else 5.0 * r)
 	var w: Array = (c["week"] as Array)[int(c["wk"])] if int(c["wk"]) >= 0 else []
 	if w.size() > 6 and str(e[5]) == "":      # (whoever is at an affair stays till its end, and is late for what comes after)
 		var left := fposmod(float(w[6]) - clock_min, 10080.0)
@@ -515,7 +529,7 @@ func _begin(c: Dictionary, i: int) -> void:
 	_do(c, (c["week"] as Array)[i])
 	if c["line"] == "sultan":
 		for b: Dictionary in bearers:
-			if int(b["wk"]) >= 0 and str(((b["week"] as Array)[int(b["wk"])][2] as Array).front() if not ((b["week"] as Array)[int(b["wk"])][2] as Array).is_empty() else "") == "@sultan" and clock_min >= float(b["t1"]):
+			if not b.has("rides") and int(b["wk"]) >= 0 and str(((b["week"] as Array)[int(b["wk"])][2] as Array).front() if not ((b["week"] as Array)[int(b["wk"])][2] as Array).is_empty() else "") == "@sultan" and clock_min >= float(b["t1"]):
 				b["task_end"] = clock_min
 
 
@@ -526,6 +540,8 @@ func _until(c: Dictionary, from: int) -> float:
 
 
 func _do(c: Dictionary, e: Array) -> void:
+	if chair != null and c == lord and bool(chair.call("fetch", c, _node_for(c, e))):
+		return
 	var act := str(e[1])
 	var leg := int(c["leg"])
 	var hauls := act == "WORK" or (act == "FREE" and int(c["house"]) >= 0)
@@ -588,7 +604,7 @@ func _do(c: Dictionary, e: Array) -> void:
 ## home or to bed for less than a quarter of an hour before one has to be off again: then one stays where one is, or goes ahead to what comes next
 func _in_vain(c: Dictionary, e: Array) -> bool:
 	var nd := _node_for(c, e)
-	if clock_min + walk_min(c, int(c["node"]), nd) + 15.0 <= _until(c, nd):
+	if clock_min + trip_min(c, int(c["node"]), nd) + 15.0 <= _until(c, nd):
 		return false
 	var q := _now_next(c)
 	if int(q[1]) == int(c["wk"]):
@@ -704,6 +720,21 @@ func _wait_by(c: Dictionary, pid: String) -> Dictionary:
 			back += 0.35
 		back -= d
 		i -= 1
+	# (or, coming from close by, anywhere round it where there is room)
+	var open: Array = [int(p["node"])]
+	var seen := {int(p["node"]): true}
+	while not open.is_empty() and seen.size() < 90:
+		var n: int = open.pop_front()
+		for m: int in star.get_point_connections(n):
+			var long := pos[n].distance_to(pos[m])
+			for u in range(1, int(long / 0.5) + 2):
+				var q := pos[n].move_toward(pos[m], 0.5 * u)
+				if full.all(func(o: Vector3) -> bool: return o.distance_squared_to(q) > 0.72):
+					var to := pos[int(p["node"])] - q
+					return {"at": q, "yaw": atan2(to.x, to.z), "node": n if 0.5 * u < long * 0.5 else m, "how": "wait", "h": 0.0, "kind": "at", "line": at}
+			if not seen.has(m):
+				seen[m] = true
+				open.append(m)
 	return {"at": pos[ids[0]], "yaw": float(c.get("ry", 0.0)), "node": int(ids[0]), "how": "wait", "h": 0.0, "kind": "at", "line": at}
 
 
@@ -727,6 +758,8 @@ func _release(c: Dictionary) -> void:
 func _go(c: Dictionary, pid: String, act: String, s: Dictionary, ago: float) -> void:
 	var from: Vector3 = c["mv_at"] if c.get("mv_at") is Vector3 else c["spot"]
 	var was_hid := bool(c.get("hid", false))
+	if c.has("rides") and pid != "chair" and chair != null:
+		chair.call("leave", c)
 	_release(c)
 	if s.has("j"):
 		((places[pid] as Dictionary)["taken"] as Dictionary)[int(s["j"])] = c["id"]
@@ -767,6 +800,8 @@ func _go(c: Dictionary, pid: String, act: String, s: Dictionary, ago: float) -> 
 	if not inn.is_empty():
 		inn[0] = (n > 1 and bool((_edge.get(int(ids[0]) * 65536 + int(ids[1]), [0.0, false]) as Array)[1])) or (was_hid and str(c["place"]) == TOWN)
 		inn[inn.size() - 1] = pid == TOWN or (n > 1 and bool((_edge.get(int(ids[n - 2]) * 65536 + int(ids[n - 1]), [0.0, false]) as Array)[1]))
+	if chair != null:
+		chair.call("round", path, inn)
 	var long := 0.0
 	for i in path.size() - 1:
 		long += (path[i] as Vector3).distance_to(path[i + 1])
@@ -812,6 +847,7 @@ func _start_day(why: String) -> void:
 	for c: Dictionary in citizens:
 		c.erase("stand")
 		c.erase("in_line")
+		c.erase("rides")
 		c["job"] = {}
 		c["wk"] = -1
 	if not lord.is_empty():
@@ -819,6 +855,8 @@ func _start_day(why: String) -> void:
 	for c: Dictionary in citizens:
 		if c != lord:
 			_put(c, why)
+	if chair != null:
+		chair.call("seize", why)
 	_plan_jobs()
 	_pose_pass(true)
 	_make_grid()
@@ -828,6 +866,13 @@ func _put(c: Dictionary, why: String) -> void:
 	var w: Array = c["week"]
 	var q := SimPlan.at(w, clock_min)
 	var i := int(q[0])
+	var gone := -1.0      # (one whose way takes him hours may be found on it: he left so many minutes ago)
+	if chair != null and c == lord and not (str(w[i][1]) in ARRIVES):
+		var was := posmod(i - 1, w.size())
+		if float(q[1]) < trip_min(c, _node_for(c, w[was]), _node_for(c, w[i])):
+			gone = float(q[1])
+			i = was
+			q = [i, 600.0, 0.0]
 	var e: Array = w[i]
 	c["wk"] = i
 	c["tries"] = 0
@@ -838,6 +883,8 @@ func _put(c: Dictionary, why: String) -> void:
 	c["node"] = _node_for(c, e)
 	c["spot"] = pos[int(c["node"])]
 	c.erase("mv_at")
+	if chair != null and c == lord:
+		chair.call("stand", chair.call("dock_of", int(c["node"])))
 	_do(c, e)
 	c["t0"] = clock_min
 	c["t1"] = clock_min
@@ -851,13 +898,19 @@ func _put(c: Dictionary, why: String) -> void:
 		_sit_on(c)
 	c.erase("mv_at")      # (the mover has no spot of a person's before the first pass: what sets off from it has `spot`)
 	KMover.warp(c, why)
+	if chair != null and c == lord:
+		chair.call("settle", c)
 	# how long he has been at it; and who has to be elsewhere soon has left already
 	c["task_end"] = clock_min + 1.0 + 12.0 * _h(int(c["i"]), 41) if str(c["act"]) in ["WORK", "FREE", "EAT", "PACK"] and _until(c, int(c["node"])) > clock_min + 14.0 else maxf(_until(c, int(c["node"])), clock_min)
-	var nx := _now_next(c)
+	var nx := _now_next(c) if gone < 0.0 else [i, posmod(i + 1, w.size()), 0.0]
 	var f: Array = w[int(nx[1])]
-	var off := _sets_off(c, int(c["node"]), f, float(nx[2]))
+	var off := _sets_off(c, int(c["node"]), f, float(nx[2])) if gone < 0.0 else clock_min - gone
 	if off < clock_min - 1.0:
+		if chair != null and c == lord:
+			chair.set("ago", clock_min - off)
 		_begin(c, int(nx[1]))
+		if chair != null:
+			chair.set("ago", 0.0)
 		var ago := minf(clock_min - off, maxf(0.0, float(c["t1"]) - float(c["t0"]) - 0.5))
 		c["t0"] = float(c["t0"]) - ago
 		c["t1"] = float(c["t1"]) - ago
@@ -1424,11 +1477,13 @@ func _slice(dtm: float) -> void:
 	clock_min += dtm
 	_used_now = false
 	_give_way(dtm)
+	if chair != null:
+		chair.call("tick", dtm)
 	_nd_acc += dtm
 	if _nd_acc >= 0.5:
 		for c: Dictionary in citizens:
 			var on_way := clock_min < float(c["t1"])
-			needs.call("advance", c, _nd_acc, "WALK" if on_way else str(c["act"]), float(c["labour"]) if str(c["act"]) in ["WORK", "FETCH", "DELIVER"] and not on_way else 0.0, c["rate"])
+			needs.call("advance", c, _nd_acc, "WALK" if on_way else "SIT" if str(c["act"]) == "RIDE" else str(c["act"]), float(c["labour"]) if str(c["act"]) in ["WORK", "FETCH", "DELIVER"] and not on_way else 0.0, c["rate"])
 			if on_way:
 				metrics["walk_min"] = float(metrics["walk_min"]) + _nd_acc
 		metrics["person_min"] = float(metrics["person_min"]) + _nd_acc * citizens.size()
@@ -1468,6 +1523,9 @@ func _give_way(dtm: float) -> void:
 	for c: Dictionary in _near:
 		if clock_min >= float(c["t1"]) or not (c.get("mv_at") is Vector3):
 			continue
+		if clock_min <= float(c.get("pause", -INF)):
+			hold(c, dtm)
+			continue
 		var to: Vector3 = viewer - (c["mv_at"] as Vector3)
 		if absf(to.y) > 1.6 or to.length_squared() > 2.0:
 			if c.has("gave"):
@@ -1478,6 +1536,13 @@ func _give_way(dtm: float) -> void:
 			continue
 		c["gave"] = float(c.get("gave", 0.0)) + dtm
 		hold(c, dtm)
+
+
+## somebody is spoken to: on their way they stop for it
+func pause(c: Dictionary, minutes: float) -> void:
+	if c.has("rides") and chair != null:
+		chair.call("pause", minutes)
+	c["pause"] = clock_min + minutes
 
 
 ## somebody stands still for a while on their way (spoken to, or in the visitor's): everything after it slips
@@ -1535,11 +1600,39 @@ func tick_frame(dt: float, day: float, hour: float, viewer_pos: Vector3) -> void
 # ================================================================================================================ poses
 ## where a person's task has them now. Nobody draws this: it is what the mover is asked for
 func _want(c: Dictionary) -> Dictionary:
+	if c.has("rides"):      # (the Sultan in his chair, and the four under it)
+		var q: Dictionary = chair.call("want", c)
+		if not q.is_empty():
+			return q
 	var path: Array = c["path"]
 	if clock_min < float(c["t1"]) and path.size() >= 2:
-		return _on_way(c, maxf(0.0, clock_min - float(c["t0"])) * float(c["speed"]))
+		var w := _on_way(c, maxf(0.0, clock_min - float(c["t0"])) * float(c["speed"]))
+		return _makes_way(c, w)
 	c["node"] = int(c.get("goal", c["node"]))
-	return {"at": c["spot"], "yaw": float(c["spot_yaw"]), "moving": false, "hid": str(c["place"]) == TOWN or (str(c["place"]) == "bed" and bool(((c["bed"] as Dictionary).get("o", {}) as Dictionary).get("shut", false)))}
+	return _makes_way(c, {"at": c["spot"], "yaw": float(c["spot_yaw"]), "moving": false, "hid": str(c["place"]) == TOWN or (str(c["place"]) == "bed" and bool(((c["bed"] as Dictionary).get("o", {}) as Dictionary).get("shut", false)))})
+
+
+## he comes by: one goes to the side for it, turned to him
+func _makes_way(c: Dictionary, w: Dictionary) -> Dictionary:
+	if chair == null or str(c["kind"]) != "at" and clock_min >= float(c["t1"]):
+		return w
+	var a: Vector3 = chair.call("aside", w["at"], float(c.get("hand", 0.0)), 1.36 + 0.6 * _h(int(c["i"]), 31))
+	var was: Vector3 = c.get("side", Vector3.ZERO)
+	c["hand"] = chair.get("hand")
+	if a != Vector3.ZERO or was != Vector3.ZERO:
+		var m := minf(clock_min - float(c.get("side_t", -INF)), 0.25)
+		a = was.move_toward(a, 5.0 * m)      # (on their own feet)
+		if m > 1e-5:
+			if a.distance_to(was) > 0.3 * m:
+				c["sidles"] = clock_min
+				c["side_m"] = float(c.get("side_m", 0.0)) + a.distance_to(was)
+			c["side"] = a
+			c["side_t"] = clock_min
+		w["at"] = (w["at"] as Vector3) + a
+	if not bool(w["moving"]) and clock_min - float(c.get("bows", -INF)) < 0.6:
+		var to: Vector3 = (c["bow_to"] as Vector3) - (w["at"] as Vector3)
+		w["yaw"] = atan2(to.x, to.z)
+	return w
 
 
 ## s metres along one's way
@@ -1593,16 +1686,24 @@ func citizen_pos(c: Dictionary) -> Dictionary:
 
 ## what is to be drawn of a person: {hid, at (the floor under the feet, or the seat's or the bed's top), yaw, how (a movement of cd_folk.gd), went (metres walked) or -1, kind, h}
 func figure(c: Dictionary) -> Dictionary:
+	if c.has("rides"):
+		var r: Dictionary = chair.call("figure", c)
+		if not r.is_empty():
+			return r
 	var q: Vector3 = c["mv_at"] if c.get("mv_at") is Vector3 else c["spot"]
 	if bool(c.get("on_foot", false)):
 		return {"hid": bool(c.get("hid", false)), "at": q, "yaw": float(c["ry"]), "how": _gait(c), "went": (clock_min - float(c["t0"])) * float(c["speed"]), "kind": "way", "h": 0.0}
-	if clock_min < float(c["t1"]):
-		return {"hid": bool(c.get("hid", false)), "at": q, "yaw": float(c["ry"]), "how": "stand", "went": -1.0, "kind": "at", "h": 0.0}
 	var kind := str(c.get("kind", "at"))
+	if clock_min < float(c["t1"]) or kind == "at" and clock_min - float(c.get("bows", -INF)) < 0.6:
+		if clock_min - float(c.get("sidles", -INF)) < 0.12:
+			return {"hid": bool(c.get("hid", false)), "at": q, "yaw": float(c["ry"]), "how": "walk", "went": float(c["side_m"]), "kind": "at", "h": 0.0}
+		return {"hid": bool(c.get("hid", false)), "at": q, "yaw": float(c["ry"]), "how": "bow" if clock_min - float(c.get("bows", -INF)) < 0.6 else "stand", "went": -1.0, "kind": "at", "h": 0.0}
 	var how := str(c["how"])
 	if how.contains("|"):
 		var L := how.split("|")
 		how = L[int(_h(int(c["i"]), int(clock_min / (5.0 + 5.0 * _h(int(c["i"]), 19))), 20) * L.size()) % L.size()]
+	if kind == "wheel" and chair != null and not bool(chair.call("hoist_moves")):      # (they stand in it, and wait)
+		how = "wait"
 	return {"hid": bool(c.get("hid", false)), "at": c["seat"] if kind != "at" else q, "yaw": float(c["spot_yaw"]), "how": how, "went": -1.0, "kind": kind, "h": float(c.get("top", 0.0))}
 
 
@@ -1637,6 +1738,16 @@ func someone_near(t: Transform3D, hw: float, dz: float) -> bool:
 				if absf(l.x) < hw and absf(l.z) < dz and l.y > -0.7 and l.y < 1.2:
 					return true
 	return false
+
+
+## the platform between his rooms and the ground: how high it is, 1 above, and how far the gate above is open, and the one below
+func hoist() -> Vector3:
+	return chair.call("hoist") if chair != null else Vector3(1.0, 0.0, 0.0)
+
+
+## the chair, wherever it is (cd_sim_chair.gd state): {} if there is none
+func chair_now() -> Dictionary:
+	return chair.call("state") if chair != null else {}
 
 
 ## two people standing still in the open within r of each other

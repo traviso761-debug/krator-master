@@ -90,7 +90,7 @@ static func _ground(z: Node3D, k: Cd) -> void:
 				c.append(Vector3(p.x, ground(p.x, p.y) - 0.17, p.y))
 			k.quad("soil", c[0], c[1], c[2], c[3], Vector3.UP)
 	k.flat("soil", Cd.ring(48, EAR_R + 0.2, EAR), EAR_Y - 0.17)
-	Garden.floor_(z, -49.0, -31.0, 46.0, 27.0, 1.0, ground)
+	Garden.floor_(z, -49.0, -31.0, 46.0, 27.0, 1.0, func(x: float, w: float) -> float: return -100.0 if w < -28.9 and x > -24.5 and x < -16.6 else ground(x, w))      # (not in the bay of the wall)
 
 
 ## a kerb of glazed tile a hand high along a walk (in the current frame)
@@ -934,9 +934,8 @@ static func _ramp(z: Node3D, k: Cd) -> void:
 	# where it comes down
 	k.push(tilt())
 	k.flat("cobb", Cd.rect2(-16.6, -31.0, R0, -25.0), 0.0)
-	for w: float in [-31.0, -25.9]:
-		for x: float in [-16.4, R0 - 0.1]:
-			k.sb("trav", x - 0.26, -0.3, w - 0.26, x + 0.26, 1.25, w + 0.26, 0.03, "b")
+	for q: Vector2 in [v2(-16.4, -25.9), v2(R0 - 0.1, -31.0), v2(R0 - 0.1, -25.9)]:
+		k.sb("trav", q.x - 0.26, -0.3, q.y - 0.26, q.x + 0.26, 1.25, q.y + 0.26, 0.03, "b")
 	k.pop()
 	# the gardeners' hole: shelves of pots, a line of tools
 	var c := Vector3(40.0, ys, RS)
@@ -1002,11 +1001,19 @@ static func _west(z: Node3D, k: Cd) -> void:
 		_kerb(k, q[0], q[1], q[2], q[3], "cu.#6b665d")
 	k.pop()
 	# trees that are too large for the middle of a garden
-	for q: Array in [[-43.6, 19.6, "cedar", 0.42], [-45.0, -28.2, "cypress", 1.0], [-41.0, -28.2, "parrotia", 0.80], [-36.6, -28.2, "cypress", 1.0], [-32.4, -28.2, "arbutus", 0.85], [-28.0, -28.2, "cypress", 1.0], [-23.6, -28.2, "parrotia", 0.75], [-19.2, -28.2, "cypress", 1.0]]:
+	for q: Array in [[-43.6, 19.6, "cedar", 0.42], [-45.0, -28.2, "cypress", 1.0], [-41.0, -28.2, "parrotia", 0.80], [-36.6, -28.2, "cypress", 1.0], [-32.4, -28.2, "arbutus", 0.85], [-28.0, -28.2, "cypress", 1.0], [-24.4, -26.6, "parrotia", 0.75], [-19.6, -26.8, "cypress", 1.0]]:
 		g.put(q[2], Vector3(q[0], ground(q[0], q[1]), q[1]), INF, q[3])
-	g.bed(["fern", "osmanthus", "firelily", "tea"], Cd.rect2(-46.8, -30.6, -16.9, -25.4), -0.75, 0.42, {"drift": 4.0})
+	g.bed(["fern", "osmanthus", "firelily", "tea"], PackedVector2Array([v2(-46.8, -30.5), v2(-25.7, -30.5), v2(-23.4, -28.2), v2(-17.2, -28.2), v2(-17.2, -25.4), v2(-46.8, -25.4)]), -0.75, 0.42, {"drift": 4.0})
 	g.bed(["eve", "aster", "tea", "fern"], Cd.rect2(-46.8, 15.1, -40.0, 22.9), 0.30, 0.32, {"drift": 3.0})
-	Garden.wall(z, v2(-49.0, -31.0), v2(-16.6, -31.0), -0.85, 3.6, WALL, {"back": "lime", "foot": "poly", "cap": "trav", "tiles": "rf.tq"})
+	# the wall to the night garden. It gives way to one of the Dome's four towers, which stands close on it, so that the chair can be carried round between the two;
+	# a pier where it turns, and where it ends
+	var turns := [v2(-49.0, -31.0), v2(-25.4, -31.0), v2(-23.2, -28.8), v2(-16.7, -28.8)]
+	for j in 3:
+		Garden.wall(z, turns[j], turns[j + 1], -0.85, 3.6, WALL, {"back": "lime", "foot": "poly", "cap": "trav", "tiles": "rf.tq"})
+		var q: Vector2 = turns[j + 1]
+		k.sb("trav", q.x - 0.46, -1.1, q.y - 0.46, q.x + 0.46, 3.02, q.y + 0.46, 0.03, "b")
+		k.bx("trav", q.x - 0.56, 3.02, q.y - 0.56, q.x + 0.56, 3.16, q.y + 0.56, 0.03)
+		k.taper("rf.tq", Cd.rect2(q.x - 0.56, q.y - 0.56, q.x + 0.56, q.y + 0.56), 3.16, Cd.rect2(q.x - 0.05, q.y - 0.05, q.x + 0.05, q.y + 0.05), 3.60, {})
 	for q: Array in [[-37.4, -1.5], [-37.4, 1.5], [-13.0, -1.5], [-13.0, 1.5], [13.0, -1.5], [13.0, 1.5], [24.0, -1.5], [24.0, 1.5], [-25.0, -1.5], [-25.0, 1.5]]:
 		if q[1] > 0.0:
 			Garden.lamp(z, Vector3(q[0], 0, q[1]), 1.0, "g.amber", "bron", 1.0, 7.0)

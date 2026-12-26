@@ -265,7 +265,7 @@ func trade_once() -> Variant:
 	if bool(r1["ok"]):
 		sim.call("book_player_trade", "buy", good, 2)
 	var rep: Dictionary = sim.call("get_ledger_report")
-	var have: float = float(inv.call("amount", "cd_" + good))
+	var have: float = float(inv.call("amount", str((shop["items"] as Dictionary)[good])))
 	if not bool(r1["ok"]) or have < 2.0 - 1e-6 or float(rep["max_abs_residual"]) > 1e-3 or absf(float(rep["money_residual"])) > 0.01:
 		return {"ok": false, "why": "%s, in the bag %.1f kg, residual %.4f, money %.4f" % [str(r1.get("why", "")), have, float(rep["max_abs_residual"]), float(rep["money_residual"])]}
 	return {"ok": true, "why": ""}

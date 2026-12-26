@@ -335,6 +335,9 @@ static func gem(k: Cd, r: float, seed_: int) -> void:
 
 
 # ------------------------------------------------------------------ blue: dreams
+const COTS := [0.0, 42.0, 138.0, 180.0, 222.0, 318.0]      # how the couches lie round the lamp (tools/places.py has them too)
+
+
 static func _blue(z: Node3D) -> void:
 	var k: Cd = z.k
 	var r := Rooms.dress(z, "wheel.blue", {
@@ -345,31 +348,35 @@ static func _blue(z: Node3D) -> void:
 		"corn": {"mould": "silv", "h": 0.24, "d": 0.16},
 		"ceil": {"k": "dome", "r": 5.0, "soffit": "ta.nv", "ring": ["ta.bl", "ta.nv"], "edge": "silv", "tiers": 2, "hi": 0.26, "out": 0.2, "keys": ["nstar"], "gores": 12, "h": 1.75, "rib": "silv", "rw": 0.05, "eye": "silv", "eye_r": 0.3}})
 	Sets.fill(z, r, ["lamp", "books", "bloom:night"], {"light": [Color(0.60, 0.72, 1.0), 0.35, 3.0], "jar": "gz.nv", "trim": "silv", "s": 0.7})
-	# six couches with their heads to the wall and their feet to the lamp
+	# six couches, three a side, with their heads to the walls and their feet to the lamp; between them the way to the garden stays free (he is carried through here)
 	var lamp := Rooms.p3(r, 0, 0, 0)
+	const HIGH := 2.78
 	k.push(Transform3D(Basis.IDENTITY, lamp))
-	k.prism("blk", Cd.ring(24, 1.5), 0.0, 0.14)
-	k.band("silv", Cd.ring(48, 1.51), Cd.ring(48, 1.44), 0.143)
-	k.lathe("silv", PackedVector2Array([v2(0.34, 0.14), v2(0.26, 0.20), v2(0.08, 0.30), v2(0.06, 0.95), v2(0.12, 1.02), v2(0.20, 1.06)]), 24)
-	# the pierced lamp: a globe of black silver full of stars
-	k.ball("g.star", Vector3(0, 1.34, 0), 0.30, 32, 1.0)
-	k.lathe("silv", PackedVector2Array([v2(0.05, 1.63), v2(0.09, 1.66), v2(0.03, 1.74), v2(0.0, 1.80)]), 16)
-	k.sol_cyl(Vector3.ZERO, 0.45, 1.8)
+	k.flat("blk", Cd.ring(48, 1.45), 0.006)
+	k.band("silv", Cd.ring(48, 1.51), Cd.ring(48, 1.44), 0.007)
+	# the pierced lamp: a globe of black silver full of stars, hung from the eye of the dome
+	k.ball("g.star", Vector3(0, HIGH, 0), 0.30, 32, 1.0)
+	k.lathe("silv", PackedVector2Array([v2(0.0, HIGH - 0.40), v2(0.025, HIGH - 0.37), v2(0.03, HIGH - 0.34), v2(0.10, HIGH - 0.29)]), 16)
+	k.lathe("silv", PackedVector2Array([v2(0.11, HIGH + 0.285), v2(0.13, HIGH + 0.31), v2(0.04, HIGH + 0.36), v2(0.02, HIGH + 0.42), v2(0.0, HIGH + 0.43)]), 16)
+	for j in 3:
+		var a := TAU * j / 3.0 + 0.5
+		k.tube("silv", PackedVector3Array([Vector3(cos(a) * 0.12, HIGH + 0.30, sin(a) * 0.12), Vector3(cos(a) * 0.045, HIGH + 1.2, sin(a) * 0.045), Vector3(0, 7.9, 0)]), 0.006, 5)
 	k.pop()
-	var o: Light3D = z.omni(lamp + Vector3(0, 1.34, 0), Color(0.74, 0.84, 1.0), 16.0, 10.0, {"shadow": true, "cube": false, "size": 0.0, "gi": 1.0, "fog": 0.3, "spec": 0.4, "name": "Stars"})
+	var o: Light3D = z.omni(lamp + Vector3(0, HIGH, 0), Color(0.74, 0.84, 1.0), 16.0, 10.0, {"shadow": true, "cube": false, "size": 0.0, "gi": 1.0, "fog": 0.3, "spec": 0.4, "name": "Stars"})
 	o.light_projector = _stars()
 	for j in 6:
-		var a := TAU * j / 6.0 + PI / 6.0
-		var p := Vector3(cos(a) * 3.55, 0, sin(a) * 3.55)
-		z.prop("xanadu_common_dream_cot", lamp + p, -a - PI * 0.5, 1.12)
-	Sets.round_seats(z, r, 0.0, 0.0, 1.05, 6, ["vt.bl", "sk.nv", "vt.vi"], 0.0, 0.5)
-	Rooms.furnish(z, r, [["xanadu_court_moonglass_screen", -5.6, 0.2, 80.0], ["xanadu_court_moonglass_screen", 5.6, -0.4, -80.0], ["xanadu_works_scribe_desk", 5.2, 4.2, -120.0], ["xanadu_court_incense_burner", -2.0, 0.0, 0.0], ["xanadu_common_azure_lamp", 0.0, 2.2, 0.0]], {"tq": "nv"})
+		var a := deg_to_rad(COTS[j])
+		z.prop("xanadu_common_dream_cot", lamp + Vector3(cos(a), 0, sin(a)) * 3.75, -a - PI * 0.5, 1.12)
+	for j in 4:      # and for whoever writes the dreams down, a cushion between their feet
+		var a := deg_to_rad([21.0, 159.0, 201.0, 339.0][j])
+		Sets.put(z, r, Parts.cushion(k, ["vt.bl", "sk.nv", "vt.vi", "sk.nv"][j], 0.5, 0.5, 0.17), cos(a) * 2.35, sin(a) * 2.35, rad_to_deg(-a) + 7.0 * sin(j * 2.7), 0.010)
+	Rooms.furnish(z, r, [["xanadu_court_moonglass_screen", -5.8, 0.2, 80.0], ["xanadu_court_moonglass_screen", 5.8, -0.4, -80.0], ["xanadu_works_scribe_desk", 5.2, 4.2, -120.0], ["xanadu_court_incense_burner", -2.05, 0.0, 0.0], ["xanadu_common_azure_lamp", 2.05, 0.0, 0.0]], {"tq": "nv"})
 	for q: Array in [[-6.0, 5.2], [6.0, 5.4]]:
 		Sets.pot(z, r, "night", q[0], q[1], 0.7, "gz.nv", "silv", 1.0)
 	z.area(Rooms.p3(r, 0, 6.2, 0), Vector3(0, -1, 0), 6.0, 6.0, Color(0.42, 0.56, 1.0), 0.45, 10.0, {"gi": 1.4, "fog": 0.8, "spec": 0.2})
 	z.probe(Rooms.p3(r, 0, 3.2, 0), Vector3(14.2, 6.8, 12.7), {"box": true, "interior": true, "off": Vector3(0, -1.0, -3.0)})
 	z.thing({"id": "wheel.dreams", "p": Rooms.p3(r, 5.2, 1.0, 4.2), "kind": "read"})
-	z.thing({"id": "wheel.starlamp", "p": lamp + Vector3(0, 1.3, 0), "kind": "look", "reach": 2.6})
+	z.thing({"id": "wheel.starlamp", "p": lamp + Vector3(0, HIGH - 0.2, 0), "kind": "look", "reach": 3.4})
 
 
 ## what the pierced lamp throws: stars of three sizes and the eight-spoked wheel, over the whole of the sphere
@@ -522,7 +529,7 @@ static func _crimson(z: Node3D) -> void:
 	const FAT := Plan.WINDERS_R + 0.20
 	var shaft := Cd.ring(20, FAT - 0.03, fat)
 	var r := Rooms.dress(z, "wheel.crimson", {
-		"floor": {"key": "maho", "border": [[0.30, "blk"], [0.04, "brass"]], "wells": [shaft]},
+		"floor": {"key": "maho", "border": [[0.30, "blk"], [0.04, "brass"]], "wells": [shaft, Cd.rect2(-19.56, -17.76, -16.44, -14.24)]},
 		"bands": [[0.0, 0.2, "blk"], [0.2, 0.30, "gilt"], [0.30, 4.3, "da.cr"], [4.3, 4.42, "gilt"], [4.42, 5.2, "ink.r"], [5.2, 99.0, "ta.ma"]],
 		"frieze": {"ids": ["flashing"], "y": 4.46, "h": 0.70, "key": "ink.r"},
 		"door": {"h": {"orders": [[0.08, -0.05, "gilt"], [0.24, 0.05, "gn.cr"], [0.06, 0.06, "gilt"]], "rev": "ta.cr"}, "g": {"orders": [[0.08, -0.05, "gilt"], [0.24, 0.05, "gn.cr"], [0.06, 0.06, "gilt"]], "rev": "ta.cr"}},
@@ -539,14 +546,31 @@ static func _crimson(z: Node3D) -> void:
 		k.push(Transform3D(Basis(Vector3.UP, TAU * q / 20.0), Vector3(fat.x, 0, fat.y)))
 		k.sol_box(FAT - 0.06, 0.0, -FAT * 0.17, FAT, 6.4, FAT * 0.17)
 		k.pop()
-	# the hoist: a floor of cedar on four chains, carried up to the bedchamber's door with the litter on it
+	# the hoist: a floor of planks on four chains, let down from his own door with him on it (cd_sim_chair.gd says where it is; the chains are cd_z_sultan.gd's)
 	var c := Vector3(-18.0, 0, -16.0)
-	k.bx("cedar", c.x - 1.5, 0.004, c.z - 1.7, c.x + 1.5, 0.06, c.z + 1.7, 0.01, "b")
-	k.bx("gilt", c.x - 1.52, 0.02, c.z - 1.72, c.x + 1.52, 0.045, c.z + 1.72, 0.0, "tb")
+	var p := Cd.new()
+	for j in 10:
+		p.bx("plank", -1.5 + 0.3 * j + 0.004, -0.062, -1.7, -1.2 + 0.3 * j - 0.004, 0.0, 1.7, 0.004)
+	for t: float in [-1.45, -0.5, 0.5, 1.45]:
+		p.bx("beam", -1.5, -0.16, t - 0.07, 1.5, -0.062, t + 0.07, 0.006)
+	p.sweep("bron", Cd.rect2(-1.5, -1.7, 1.5, 1.7), PackedVector2Array([v2(0.0, -0.07), v2(0.016, -0.07), v2(0.016, 0.006), v2(0.0, 0.006)]), 0.0, {"closed": true})
 	for q: Array in [[-1.0, -1.0], [1.0, -1.0], [1.0, 1.0], [-1.0, 1.0]]:
-		var x := c.x + float(q[0]) * 1.42
-		var zz := c.z + float(q[1]) * 1.62
-		k.tube("gilt", PackedVector3Array([Vector3(x, 0.05, zz), Vector3(x, 7.4, zz)]), 0.022, 8)
+		p.push(Transform3D(Basis.IDENTITY, Vector3(float(q[0]) * 1.42, 0.0, float(q[1]) * 1.62)))
+		p.lathe("iron", PackedVector2Array([v2(0.055, 0.0), v2(0.055, 0.02), v2(0.03, 0.05), v2(0.024, 0.09)]), 12)
+		p.pop()
+	var platform: Node3D = z.mover("Hoist", p, Transform3D(Basis.IDENTITY, c + Vector3(0, 7.4, 0)))
+	var pit := Cd.rect2(c.x - 1.56, c.z - 1.76, c.x + 1.56, c.z + 1.76)      # (a hand deep: down there its boards are level with the floor's)
+	k.flat("beam.k", pit, -0.21)
+	for j in 4:
+		var a := pit[j]
+		var b := pit[(j + 1) % 4]
+		k.quad("beam.k", Vector3(a.x, -0.21, a.y), Vector3(b.x, -0.21, b.y), Vector3(b.x, 0.0, b.y), Vector3(a.x, 0.0, a.y), Vector3(c.x - (a.x + b.x) * 0.5, 0, c.z - (a.y + b.y) * 0.5).normalized())
+	z.tick(func(_dt: float) -> void:
+		if z.host != null and z.host.has_method("hoist"):
+			platform.position.y = 7.4 * (z.host.call("hoist") as Vector3).x)
+	k.parapet("lq.cr", "ja.g", PackedVector3Array([Vector3(c.x + 1.78, 0, c.z + 1.98), Vector3(c.x - 1.78, 0, c.z + 1.98), Vector3(c.x - 1.78, 0, c.z - 1.98), Vector3(c.x + 1.78, 0, c.z - 1.98)]), 1.05, {"gold": "gilt"})
+	Sets.hoist_gate(z, "HoistGateB", c.x + 1.78, c.z - 1.84, c.z + 1.84, 0.0, 2)
+	for q: Array in [[-1.0, -1.0], [1.0, -1.0], [1.0, 1.0], [-1.0, 1.0]]:
 		k.put(k.column("twist", 6.35, 0.12, {"key": "lq.cr", "gold": "gilt", "base": "blk", "name": "hoist"}), Transform3D(Basis.IDENTITY, Vector3(c.x + float(q[0]) * 1.78, 0, c.z + float(q[1]) * 1.98)))
 	# mirrors with doors, presses, the robes of state
 	Sets.on(z, r, 1, func(L: float) -> void:
@@ -556,7 +580,7 @@ static func _crimson(z: Node3D) -> void:
 			k.plate("mi", l, 0.03)
 			k.mould("gilt", l, Cd.prof_rope(0.12, 0.09), true))
 	Rooms.furnish(z, r, [["xanadu_common_robe_rack", -5.6, 5.9, 90.0], ["xanadu_common_robe_rack", 3.4, -6.4, 0.0], ["xanadu_common_robe_rack", 1.4, -6.4, 0.0], ["xanadu_court_cabinet", 5.4, -6.3, 0.0], 
-		["xanadu_war_trophy_wall", -1.2, -6.5, 0.0], ["xanadu_court_dowry_chest", 2.2, 3.0, 0.0], ["xanadu_court_great_divan", 0.4, -0.8, 90.0]], {"tq": "ma"})
+		["xanadu_war_trophy_wall", -1.2, -6.5, 0.0], ["xanadu_court_dowry_chest", 2.2, 3.0, 0.0], ["xanadu_court_great_divan", -3.5, 3.05, 0.0]], {"tq": "ma"})
 	for q: Array in [["cr", 1.6], ["bk", 2.9], ["go", 4.2]]:
 		Sets.put(z, r, Regalia.armour(k, q[0], "gilt"), 5.9, q[1], -90.0)
 	Sets.carpet(z, r, "rg.temple", 3.0, 4.6, 2.4, -0.8, 0.0, "rp.cr")

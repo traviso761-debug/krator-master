@@ -144,8 +144,8 @@ static func _ante(z: Node3D) -> void:
 	for j in 8:
 		var x := -10.4 + 2.05 * j + (4.4 if j > 3 else 0.0)
 		k.put(Regalia.standard(k, ["go", "sf", "gr", "tq", "bl", "vi", "wh", "cr"][j], 3.4), Transform3D(Basis(Vector3.UP, PI), Vector3(x, 0, -13.55)))
-	k.put(Regalia.litter(k), Transform3D(Basis(Vector3.UP, PI * 0.5), Vector3(-6.4, 0.0, -18.6)))
-	k.sol_box(-7.8, 0.0, -19.5, -5.0, 1.9, -17.7)
+	k.put(Regalia.litter(k), Transform3D(Basis(Vector3.UP, PI * 0.5), Vector3(-5.1, 0.0, -18.6)))
+	k.sol_box(-6.5, 0.0, -19.5, -3.7, 1.9, -17.7)
 	Sets.seat(z, r, 0, 1.6, 11.2, {"base": "maho", "bed": "vt.ma", "cushions": ["da.oc", "vt.cr", "br.gold", "sk.or"], "roll": "br.gold", "d": 0.85})
 	Sets.carpet(z, r, "rg.andes", 2.2, 3.3, 5.6, 0.2, 90.0, "rp.ma")
 	Sets.tray(z, r, 5.6, 0.2, ["fruit", "nuts"], {"r": 0.42, "h": 0.42, "ewer": true, "cups": 4})
@@ -157,7 +157,7 @@ static func _ante(z: Node3D) -> void:
 	for x: float in [-6.4, 6.4]:
 		z.probe(Rooms.p3(r, x, 2.8, 0), Vector3(12.8, 5.8, 9.2), {"box": true, "interior": true, "off": Vector3(0, -0.8, 0)})
 	z.thing({"id": "sultan.day", "p": Rooms.p3(r, 1.3, 1.1, 1.6), "kind": "read"})
-	z.thing({"id": "sultan.litter", "p": Vector3(-6.4, 1.0, -18.6), "kind": "look", "reach": 3.0})
+	z.thing({"id": "sultan.litter", "p": Vector3(-5.1, 1.0, -18.6), "kind": "look", "reach": 3.0})
 	z.thing({"id": "sultan.peacock", "p": Vector3(2.9, 0.9, -15.4), "kind": "look"})
 
 
@@ -209,16 +209,32 @@ static func _hoist(z: Node3D) -> void:
 		k.bx("lq.cr", c.x + s * 1.85 - 0.13, 4.2, c.y - 1.75, c.x + s * 1.85 + 0.13, 4.5, c.y + 1.75, 0.015)
 	for t: float in [-1.0, 1.0]:
 		k.bx("lq.cr", c.x - 2.05, 4.02, c.y + t * 1.35 - 0.10, c.x + 2.05, 4.2, c.y + t * 1.35 + 0.10, 0.012)
-	k.tube("iron", PackedVector3Array([Vector3(c.x - 1.9, 4.72, c.y), Vector3(c.x + 1.9, 4.72, c.y)]), 0.06, 12, true)
+	var top := Cd.new()
+	top.tube("iron", PackedVector3Array([Vector3(-1.9, 0, 0), Vector3(1.9, 0, 0)]), 0.06, 12, true)
 	for x: float in [-1.42, 1.42]:
-		k.push(Transform3D(Basis(Vector3.UP, PI * 0.5), Vector3(c.x + x, 4.72, c.y)))
-		k.put(k.wheel_part("gilt", 8, 0.12), Transform3D(Basis.IDENTITY.scaled(Vector3(0.62, 0.62, 1.0)), Vector3.ZERO))
-		k.pop()
-		for t: float in [-1.62, 1.62]:
-			k.tube("gilt", PackedVector3Array([Vector3(c.x + x, -7.3, c.y + t), Vector3(c.x + x, 4.5, c.y + signf(t) * 0.62)]), 0.022, 8)
-	# gates on three sides, the fourth open to the antechamber's door when the platform is here
+		top.put(top.wheel_part("gilt", 8, 0.12), Transform3D(Basis(Vector3.UP, PI * 0.5) * Basis.from_scale(Vector3(0.62, 0.62, 1.0)), Vector3(x, 0, 0)))
+	var wheels: Node3D = z.mover("HoistWheels", top, Transform3D(Basis.IDENTITY, Vector3(c.x, 4.72, c.y)))
+	# the platform hangs in them wherever it is (it is the Wheel House's: cd_z_wheel.gd _crimson): a metre of each, drawn out to the length it has now
+	var chain: Array = []
+	for t: float in [-1.0, 1.0]:
+		var q := Cd.new()
+		for x: float in [-1.42, 1.42]:
+			q.tube("gilt", PackedVector3Array([Vector3(x, 0, 0), Vector3(x, 1, 0)]), 0.020, 8)
+		chain.append([z.mover("HoistChain" + ("N" if t < 0.0 else "S"), q), t])
+	var was := [-1.0]
+	z.tick(func(_dt: float) -> void:
+		var h: float = (z.host.call("hoist") as Vector3).x if z.host != null and z.host.has_method("hoist") else 1.0
+		if h == float(was[0]):
+			return
+		was[0] = h
+		var y := 7.4 * (h - 1.0)
+		wheels.basis = Basis(Vector3.RIGHT, y / 0.62)
+		for e: Array in chain:
+			var t: float = e[1]
+			(e[0] as Node3D).transform = Transform3D(Basis(Vector3.RIGHT, Vector3(0, 4.66 - y, -1.0 * t), Vector3.BACK), Vector3(c.x, y, c.y + 1.62 * t)))
+	# a rail on three sides; on the fourth, toward the antechamber's door, the gate
 	k.parapet("lq.cr", "ja.g", PackedVector3Array([Vector3(-16.38, 0, -14.18), Vector3(-19.62, 0, -14.18), Vector3(-19.62, 0, -17.82), Vector3(-16.38, 0, -17.82)]), 1.05, {"gold": "gilt"})
-	k.parapet("lq.cr", "ja.g", PackedVector3Array([Vector3(-16.36, 0, -17.8), Vector3(-16.36, 0, -14.2)]), 1.05, {"gold": "gilt"})
+	Sets.hoist_gate(z, "HoistGateA", -16.16, -17.22, -14.78, 0.0, 1)
 	# the winders' stair: from the winch room under the Wheel House, up inside the fat red column of the Room of Robes
 	var o := Plan.WINDERS
 	const R := Plan.WINDERS_R + 0.04
@@ -244,7 +260,7 @@ static func _hoist(z: Node3D) -> void:
 		var a := PI * 0.5 + TAU * j / 20.0
 		rail.append(Vector3(o.x + cos(a) * (R + 0.06), 0.0, o.y + sin(a) * (R + 0.06)))
 	k.parapet("maho", "ja.r", rail, 1.0, {"gold": "brass", "solid": true})
-	Rooms.furnish(z, r, [["xanadu_common_bench", 2.9, 0.0, -90.0], ["xanadu_common_stool", -3.4, 4.9, 0.0], ["xanadu_common_tool_rack", -4.1, 4.0, 90.0]])
+	Rooms.furnish(z, r, [["xanadu_common_bench", 3.96, 2.5, -90.0], ["xanadu_common_stool", -3.4, 4.9, 0.0], ["xanadu_common_tool_rack", -4.1, 4.0, 90.0]])
 	Sets.hung(z, r, "glass", 2.0, -2.6, 5.2, 1.6, 1.0, 7.0, {"role": {"role": "eve", "by": 0.6}})
 	Sets.hung(z, r, "glass", -1.6, 3.8, 5.2, 1.6, 0.9, 7.0, {"role": {}})
 	z.probe(Rooms.p3(r, 0, 2.8, 0), Vector3(9.0, 5.8, 13.0), {"box": true, "interior": true, "off": Vector3(2.4, -0.8, 0)})

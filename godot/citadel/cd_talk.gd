@@ -17,6 +17,8 @@ extends RefCounted
 const SAY := {
 	# ------------------------------------------------------------------------------------------------- the Sultan and those about him
 	"sultan": [
+		["@chair", "“They always stand still when I come by,” he says from up there. “I should like to see them walk about. I am told that it is very lively.”"],
+		["@chair", "“Is it far?” he asks the four of them. They say that it is not. “It never is,” he says to me."],
 		["!Petitions", "“Granted,” he says, before I have got as far as my name."],
 		["!Divan", "“I am not here,” he says through the lattice, quietly, so as not to put the others out."],
 		["!Envoys", "“Thank them for me,” he says out of the side of his mouth. “I have forgotten the word.”"],
@@ -37,6 +39,9 @@ const SAY := {
 		["", "“Ask for something,” he says. “People feel better.”"],
 	],
 	"litterman": [
+		["@chair", "“When they bow they look at our feet,” he says out of the corner of his mouth. “So we have had the boots done.”"],
+		["@chair", "“{To},” he says from under the pole. “He thinks that we do not know yet.”"],
+		["@chair", "“Not now,” he says, without moving his lips."],
 		["!Feast", "“Midnight, downhill, in the wet, after nine dishes,” he says. “Put that on your paper.”"],
 		["@temple", "“He goes in on his own feet,” he says. “We counted the steps, and we were told not to.”"],
 		["+EAT", "“Eat with the left, carry with the right, and change over at the new year,” he says. “Or you end up like my uncle.” He shows me how his uncle goes."],

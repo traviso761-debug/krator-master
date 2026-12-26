@@ -569,3 +569,37 @@ static func square_stair(z: Node3D, c: Vector2, y: float, S: float, w: float, n:
 		k.sol_box(m.x - 0.06, y - drop, m.y - 0.06, m.x + 0.06, y + 1.1, m.y + 0.06)
 	var hole := PackedVector2Array([c + Vector2(-h + w, -h), c + Vector2(h, -h), c + Vector2(h, h), c + Vector2(-h, h), c + Vector2(-h, -h + w), c + Vector2(-h + w, -h + w)])
 	return hole
+
+
+## THE HOIST'S GATE, one at either end of it: two leaves in the side the bearers come and go by, which fold right back when the platform is there and they are near
+## (which: 1 above, 2 below: cd_sim_chair.gd hoist()). x: the plane it stands in; z0..z1: the opening; y: the floor. What closes the shaft to a visitor is there always
+static func hoist_gate(z: Node3D, nm: String, x: float, z0: float, z1: float, y: float, which: int) -> void:
+	var w := (z1 - z0) * 0.5
+	var leaf: Array = []
+	for s: float in [-1.0, 1.0]:
+		var q := Cd.new()      # (its own frame: the hinge at the origin, the leaf along -s z)
+		var a := 0.0
+		var b := -s * (w - 0.012)
+		q.bx("lq.cr", -0.028, 0.06, minf(a, b), 0.028, 0.13, maxf(a, b), 0.006)
+		q.bx("lq.cr", -0.034, 0.96, minf(a, b), 0.034, 1.05, maxf(a, b), 0.008)
+		q.bx("gilt", -0.022, 1.05, minf(a, b), 0.022, 1.066, maxf(a, b), 0.004)
+		for e: float in [a - s * 0.03, b + s * 0.03]:
+			q.bx("lq.cr", -0.030, 0.06, e - 0.030, 0.030, 1.05, e + 0.030, 0.006)
+		for n: float in [-1.0, 1.0]:
+			q.quad("ja.g", Vector3(n * 0.004, 0.13, a), Vector3(n * 0.004, 0.13, b), Vector3(n * 0.004, 0.96, b), Vector3(n * 0.004, 0.96, a), Vector3(n, 0, 0))
+		for e: float in [0.22, 0.86]:
+			q.lathe_z("iron", Vector3(0.0, e, 0.0), 0.040, 0.05, 10)
+		leaf.append([z.mover(nm + ("N" if s < 0.0 else "S"), q, Transform3D(Basis.IDENTITY, Vector3(x, y, z0 if s < 0.0 else z1))), s])
+	(z.k as Cd).sol_box(x - 0.05, y, z0 - 0.5, x + 0.05, y + 1.1, z1 + 0.5)
+	var now := [-1.0]
+	z.tick(func(dt: float) -> void:
+		var want: float = (z.host.call("hoist") as Vector3)[which] if z.host != null and z.host.has_method("hoist") else 0.0
+		var to: float = want if float(now[0]) < 0.0 else move_toward(float(now[0]), want, dt * 0.55)
+		if to == float(now[0]):
+			return
+		if float(now[0]) == 0.0:
+			z.host.sound("door", z.to_global(Vector3(x, y + 1.0, (z0 + z1) * 0.5)), 0.4)
+		now[0] = to
+		var e := to * to * (3.0 - 2.0 * to)
+		for q: Array in leaf:
+			(q[0] as Node3D).basis = Basis(Vector3.UP, float(q[1]) * e * PI * 0.965))

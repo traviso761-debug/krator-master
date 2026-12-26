@@ -520,7 +520,7 @@ func bound(c: Dictionary) -> String:
 ## [E] before somebody: they stand still for a moment, and turn, and say something
 func speak(c: Dictionary) -> void:
 	_spoken[str(c["id"])] = Time.get_ticks_msec()
-	(host.get("sim") as Node).call("hold", c, 2.5)
+	(host.get("sim") as Node).call("pause", c, 2.5)
 	(((host.get("folk") as Node).get("turned")) as Dictionary)[int(c["i"])] = [host.call("eye_feet"), Time.get_ticks_msec() + 7000]
 	var who := called(c)
 	if not str(c["line"]) in OF_RANK and str(c.get("person_name", "")) != "":

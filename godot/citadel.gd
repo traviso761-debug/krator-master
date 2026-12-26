@@ -567,6 +567,58 @@ func _nearest_light(eye: Vector3) -> void:
 	for i in l.size():
 		if (l[i][1] as VoxelGI).visible != (i < BOXES):
 			(l[i][1] as VoxelGI).visible = i < BOXES
+	if KFxSwitch.on("cd_first"):
+		_own_light_first()
+
+
+## A MESH TAKES THE LIGHT OF TWO BOXES AND NO MORE, THE FIRST TWO THE ENGINE HAS FOUND IT IN. A zone's boxes reach a little way into the rooms beside, over and under it:
+## where two neighbours' were found before its own, the black border of a floor lay in the blue of the sky, until one had been elsewhere and come back. So when a box is shown
+## (its zone, or itself) each mesh that is lit by it is for a moment no larger than a hand, in the middle of it: there it is found first, and the others after it
+func _own_light_first() -> void:
+	var met: Array = []
+	for id: String in zones:
+		for v: VoxelGI in (zones[id] as Node3D).get_meta("gis", []):
+			var on := v.is_visible_in_tree()
+			if on == bool(v.get_meta("first", false)):
+				continue
+			v.set_meta("first", on)
+			if on:
+				for g: GeometryInstance3D in _lit_by(zones[id], v):
+					if is_instance_valid(g):
+						RenderingServer.instance_set_custom_aabb(g.get_instance(), AABB(g.global_transform.affine_inverse() * v.global_position, Vector3.ZERO).grow(0.05))
+						met.append(g)
+	if met.is_empty():
+		return
+	RenderingServer.instances_cull_aabb(AABB(Vector3(0, -9000, 0), Vector3.ONE), get_world_3d().scenario)      # (asked for anything at all, it looks first who stands in what)
+	for g: GeometryInstance3D in met:
+		RenderingServer.instance_set_custom_aabb(g.get_instance(), g.custom_aabb)
+
+
+## what a zone has standing in one of its light boxes. (A zone of several is cut by them, and each piece says whose it is: cd_kit.gd `_build_cut`)
+func _lit_by(z: Node3D, v: VoxelGI) -> Array:
+	if not v.has_meta("lights"):
+		var l: Array = z.get_meta("gis")
+		var by: Array = l.map(func(_v: VoxelGI) -> Array: return [])
+		for g: GeometryInstance3D in z.find_children("*", "GeometryInstance3D", true, false):
+			var j := 0
+			if l.size() > 1:
+				var nm := str(g.name)
+				var cut := nm.rfind("_r")
+				if cut > 0 and nm.substr(cut + 2).is_valid_int() and int(nm.substr(cut + 2)) < l.size():
+					j = int(nm.substr(cut + 2))
+				else:
+					var at := g.global_transform * g.get_aabb().get_center()
+					var near := INF
+					for i in l.size():
+						var b: VoxelGI = l[i]
+						var d := ((b.global_transform.affine_inverse() * at).abs() - b.size * 0.5).max(Vector3.ZERO).length()
+						if d < near:
+							near = d
+							j = i
+			(by[j] as Array).append(g)
+		for i in l.size():
+			(l[i] as VoxelGI).set_meta("lights", by[i])
+	return v.get_meta("lights")
 
 
 const SORT_AFTER := 3
@@ -744,6 +796,11 @@ func sound(what: String, at: Vector3, k: float) -> void:
 
 func someone_near(t: Transform3D, hw: float, dz: float) -> bool:
 	return sim != null and bool(sim.call("someone_near", t, hw, dz))
+
+
+## the litter's hoist: how high it stands (0 in the Room of Robes, 1 at his own door), and how wide its gate is above and below (cd_sim_chair.gd)
+func hoist() -> Vector3:
+	return sim.call("hoist") if sim != null else Vector3(1.0, 0.0, 0.0)
 
 
 ## the residents: their week as data (cd_sim_plan.gd), walked by the sim on the plan's own ways, and bodies for those one can see
