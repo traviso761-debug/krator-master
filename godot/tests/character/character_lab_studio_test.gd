@@ -6,6 +6,7 @@ extends SceneTree
 const StudioData := preload("res://krator/character_lab/studio_data.gd")
 const DebugViews := preload("res://krator/character_lab/debug_views.gd")
 const CliBatch := preload("res://krator/character_lab/cli_batch.gd")
+const StudioHelpers := preload("res://krator/character_lab/studio_helpers.gd")
 
 const PROTECTED_DATA_FILES := [
 	"comments.json",
@@ -193,6 +194,29 @@ func _run_all_gates() -> void:
 		for tv: float in sync_times:
 			max_dt = maxf(max_dt, absf(tv - t0))
 	_check(sync_times.size() == 6 and max_dt < 0.001, "6-Body Simultaneous Lineup has 6 active figures synced within 1ms (max_diff=%.5fs)" % max_dt)
+
+	# A clip made of the walk shows and takes the walk's posture until it is given one of its own, which begins with that (`KCharPosture.of_clip`)
+	var by_walk: Dictionary = StudioHelpers.clip_postures(ta.posture_doc, "mpfb_male")["walk"] as Dictionary
+	var walk_head: float = ta._get_posture_val("Head")
+	ta.play_clip("walk_tumpline")
+	var male: KCharFigure = (ta.lineup_entries[0] as Dictionary)["fig"] as KCharFigure
+	var unsaved: Dictionary = ta.posture_doc.duplicate(true) as Dictionary
+	_check(
+		male.posture_clips.get("walk_tumpline") == by_walk and is_equal_approx(ta._get_posture_val("Head"), walk_head) and not (ta.posture_doc["clips"] as Dictionary).has("walk_tumpline"),
+		"A clip made of the walk takes the walk's posture and shows it, with nothing written for it"
+	)
+	ta.play_clip("stand_walk_tumpline")
+	_check(is_equal_approx(ta._get_posture_val("Head"), walk_head), "So does the one who stands there under his load")
+	ta.play_clip("walk_tumpline")
+	ta._set_posture_joint_value("drop", ta._get_posture_val("drop") + 5.0)
+	var its_own: Dictionary = StudioHelpers.clip_postures(ta.posture_doc, "mpfb_male").get("walk_tumpline", {}) as Dictionary
+	_check(
+		its_own == by_walk.merged({"drop": 5.0}) and male.posture_clips.get("walk_tumpline") == its_own and StudioHelpers.clip_postures(ta.posture_doc, "mpfb_male")["walk"] == by_walk,
+		"Its first change comes on top of that, and the walk stays as it was"
+	)
+	ta._clear_current_clip_posture()
+	_check(male.posture_clips.get("walk_tumpline") == by_walk, "Cleared, it takes the walk's again")
+	ta.posture_doc = unsaved
 
 	# 6) Tab 3 (Arsenal, Verlet Tassel & Livery)
 	lab.call("switch_studio_tab", "arms")

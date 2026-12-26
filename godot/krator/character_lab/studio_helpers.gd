@@ -3,6 +3,7 @@
 extends RefCounted
 
 const StudioData := preload("res://krator/character_lab/studio_data.gd")
+const KCharPosture := preload("res://krator/character/kchar_posture.gd")
 
 
 # ---------------------------------------------------------------------------
@@ -203,19 +204,40 @@ static func populate_slot_dropdowns(fig: KCharFigure, current_rec: Dictionary, m
 # Posture Document Helpers (`posture.json`)
 # ---------------------------------------------------------------------------
 
-static func get_posture_val(posture_doc: Dictionary, posture_body_key: String, posture_scope: String, current_clip: String, pkey: String) -> float:
-	var bodies_d: Dictionary = posture_doc.get("bodies", {}) as Dictionary if posture_doc.get("bodies") is Dictionary else {}
-	var bmap: Dictionary = bodies_d.get(posture_body_key, {}) as Dictionary if bodies_d.get(posture_body_key) is Dictionary else {}
-	var base_v: float = float(bmap.get(pkey, 0.0))
+# What a body has in the document for every clip.
+static func posture_of_body(posture_doc: Dictionary, body_key: String) -> Dictionary:
+	var bodies_d: Variant = posture_doc.get("bodies")
+	var holds: Variant = (bodies_d as Dictionary).get(body_key) if bodies_d is Dictionary else null
+	return holds as Dictionary if holds is Dictionary else {}
+
+
+# What each clip changes in the document for one body, by clip.
+static func clip_postures(posture_doc: Dictionary, body_key: String) -> Dictionary:
+	var by_clip: Dictionary = {}
+	var clips_d: Dictionary = posture_doc.get("clips", {}) as Dictionary if posture_doc.get("clips") is Dictionary else {}
+	for ck_v: Variant in clips_d.keys():
+		var ce: Variant = clips_d[ck_v]
+		if ce is Dictionary and (ce as Dictionary).get(body_key) is Dictionary:
+			by_clip[str(ck_v)] = ((ce as Dictionary)[body_key] as Dictionary).duplicate(true)
+	return by_clip
+
+
+# What the figures in the lineup take for one clip: its own entry, or without one another clip's (`KCharPosture.records`: a clip made of the walk takes the walk's).
+static func clip_posture(posture_doc: Dictionary, body_key: String, clip: String, lineup_entries: Array) -> Dictionary:
+	var by_clip: Dictionary = clip_postures(posture_doc, body_key)
+	if not lineup_entries.is_empty():
+		KCharPosture.records(by_clip, ((lineup_entries[0] as Dictionary)["fig"] as KCharFigure).clip_data, body_key, posture_of_body(posture_doc, body_key))
+	return by_clip.get(clip, {}) as Dictionary
+
+
+static func get_posture_val(posture_doc: Dictionary, posture_body_key: String, posture_scope: String, current_clip: String, pkey: String, lineup_entries: Array = []) -> float:
+	var base_v: float = float(posture_of_body(posture_doc, posture_body_key).get(pkey, 0.0))
 	if posture_scope == "body":
 		return base_v
-	var clips_d: Dictionary = posture_doc.get("clips", {}) as Dictionary if posture_doc.get("clips") is Dictionary else {}
-	var cmap: Dictionary = clips_d.get(current_clip, {}) as Dictionary if clips_d.get(current_clip) is Dictionary else {}
-	var cbmap: Dictionary = cmap.get(posture_body_key, {}) as Dictionary if cmap.get(posture_body_key) is Dictionary else {}
-	return base_v + float(cbmap.get(pkey, 0.0))
+	return base_v + float(clip_posture(posture_doc, posture_body_key, current_clip, lineup_entries).get(pkey, 0.0))
 
 
-static func set_posture_joint_value(posture_doc: Dictionary, posture_body_key: String, posture_scope: String, current_clip: String, pkey: String, total_val: float) -> void:
+static func set_posture_joint_value(posture_doc: Dictionary, posture_body_key: String, posture_scope: String, current_clip: String, pkey: String, total_val: float, lineup_entries: Array = []) -> void:
 	if not (posture_doc.get("bodies") is Dictionary):
 		posture_doc["bodies"] = {"mpfb_male": {}, "mpfb_female": {}}
 	var bodies_d: Dictionary = posture_doc["bodies"] as Dictionary
@@ -233,8 +255,8 @@ static func set_posture_joint_value(posture_doc: Dictionary, posture_body_key: S
 	if not (clips_d.get(current_clip) is Dictionary):
 		clips_d[current_clip] = {}
 	var cmap: Dictionary = clips_d[current_clip] as Dictionary
-	if not (cmap.get(posture_body_key) is Dictionary):
-		cmap[posture_body_key] = {}
+	if not (cmap.get(posture_body_key) is Dictionary):    # its first change of its own: on top of what it took until now
+		cmap[posture_body_key] = clip_posture(posture_doc, posture_body_key, current_clip, lineup_entries).duplicate(true)
 	var cbmap: Dictionary = cmap[posture_body_key] as Dictionary
 	if absf(delta) < 0.01:
 		cbmap.erase(pkey)
@@ -243,19 +265,14 @@ static func set_posture_joint_value(posture_doc: Dictionary, posture_body_key: S
 
 
 static func push_posture_doc_to_figures(posture_doc: Dictionary, lineup_entries: Array) -> void:
-	var bodies_d: Dictionary = posture_doc.get("bodies", {}) as Dictionary if posture_doc.get("bodies") is Dictionary else {}
-	var clips_d: Dictionary = posture_doc.get("clips", {}) as Dictionary if posture_doc.get("clips") is Dictionary else {}
 	for e_v: Variant in lineup_entries:
 		var e: Dictionary = e_v as Dictionary
 		var fg: KCharFigure = e["fig"] as KCharFigure
 		var pk: String = "mpfb_female" if fg.body == "mpfb_female" else "mpfb_male"
-		fg.posture = (bodies_d.get(pk, {}) as Dictionary).duplicate(true) if bodies_d.get(pk) is Dictionary else {}
-		fg.posture_clips = {}
-		for ck_v: Variant in clips_d.keys():
-			var ck: String = str(ck_v)
-			var ce: Variant = clips_d[ck]
-			if ce is Dictionary and (ce as Dictionary).get(pk) is Dictionary:
-				fg.posture_clips[ck] = ((ce as Dictionary)[pk] as Dictionary).duplicate(true)
+		fg.posture = posture_of_body(posture_doc, pk).duplicate(true)
+		var by_clip: Dictionary = clip_postures(posture_doc, pk)
+		KCharPosture.records(by_clip, fg.clip_data, pk, fg.posture)
+		fg.posture_clips = by_clip
 
 
 # ---------------------------------------------------------------------------

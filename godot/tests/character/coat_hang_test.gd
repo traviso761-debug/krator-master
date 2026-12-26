@@ -56,7 +56,8 @@ func _run() -> void:
 			_sits_down(coat)
 			_comes_and_goes(coat)
 			_far_mesh(coat)
-		_out_of_the_way()
+		_told()
+		_told_none()
 		crowd.free()
 	ok("there was a coat to look at", worn > 0)
 	print("coat_hang_test: %s" % ("PASS" if bad == 0 else "FAIL %d" % bad))
@@ -188,8 +189,8 @@ func _off_rest() -> float:
 	return sum / maxi(n, 1)
 
 
-# a robe that comes down over the knees has the shins in it: he stands, walks, kneels and sits farther off, where nothing but the hang keeps
-# them in, he sits near by, and he sleeps, where it lies on him besides
+# a robe that comes down over the knees has the shins in it as he kneels, sits and sleeps, where it lies on him besides (off a leg that hangs it is
+# kept by the shader: _told)
 func _covers(coat: String) -> void:
 	var knee: float = fig.skeleton.get_bone_global_rest(fig.skeleton.find_bone("LeftLeg")).origin.y
 	var low := INF
@@ -200,7 +201,7 @@ func _covers(coat: String) -> void:
 	var seen := 0
 	var bare := {}
 	var lies := -INF
-	for how: Array in [["idle", OFF], ["walk", OFF], ["kneel_pray", OFF], ["ual_sit", OFF], ["ual_sit", NEAR], ["sleep", NEAR], ["sleep", OFF]]:
+	for how: Array in [["kneel_pray", NEAR], ["kneel_pray", OFF], ["ual_sit", NEAR], ["ual_sit", OFF], ["sleep", NEAR], ["sleep", OFF]]:
 		for i in 60:
 			_step(how[0], how[1])
 		for k in 6:
@@ -219,7 +220,7 @@ func _covers(coat: String) -> void:
 			if how[0] == "sleep":
 				for ch in _chains():
 					lies = maxf(lies, (_points(ch)[-1].y - ankle) * 100.0)
-	ok("%s has the shins in it as its wearer stands, walks, kneels, sits and sleeps (%d of %d times it had not%s)" % [coat, _total(bare), seen, ": " + str(bare) if not bare.is_empty() else ""],
+	ok("%s has the shins in it as its wearer kneels, sits and sleeps (%d of %d times it had not%s)" % [coat, _total(bare), seen, ": " + str(bare) if not bare.is_empty() else ""],
 		_total(bare) <= seen / 20)
 	ok("%s lies on who sleeps in it (its hem %.0f cm over the ankles at the most)" % [coat, lies], lies < LIES)
 
@@ -320,26 +321,48 @@ func _far_mesh(coat: String) -> void:
 	ok("%s on the far mesh reaches %.0f cm behind its wearer (%.0f as fitted)" % [coat, now * 100.0, fitted * 100.0], (now - fitted) * 100.0 < FAR)
 
 
-# who has gone out of the near pose has his legs under his coat, not where they were then: the shader, which keeps the cloth off them near by, is
-# told of none. But if he sits it is, of where they are: under the belt no chain keeps the coat off his thighs, and they came through it
-func _out_of_the_way() -> void:
+# the shader, which keeps the cloth off a leg that hangs and off the seat, is told where they are at every distance: at every step near by, now and then
+# farther off, as long as he moves. It was told of nobody who stood or walked past the near pose, and his seat came through his coat
+func _told() -> void:
 	if fig._push_mats.is_empty():
 		return
-	for i in 30:
-		_step("walk", NEAR)
-	var told: Variant = (fig._push_mats[0] as ShaderMaterial).get_shader_parameter("kcA")
+	var knee := fig.skeleton.find_bone("LeftLeg")
+	var pm := fig._push_mats[0] as ShaderMaterial
+	for how: Array in [["walk", NEAR, 55, 0.1], ["walk", OFF, 13, 15.0], ["craft_bench", OFF, 3, 4.0], ["ual_sit", OFF, 0, 2.0], ["idle", OFF, 3, 2.0]]:
+		for i in 90:
+			_step(how[0], how[1])
+		var times := 0
+		var off := 0.0
+		var late := 0.0
+		var was: Variant = pm.get_shader_parameter("kcB")
+		for i in 60:
+			_step(how[0], how[1])
+			var now: Variant = pm.get_shader_parameter("kcB")
+			var far := INF
+			if now != null:
+				far = Vector3(now[0].x, now[0].y, now[0].z).distance_to(fig._gp(knee).origin) * 100.0
+			if now != was:
+				times += 1
+				off = maxf(off, far)
+			late = maxf(late, far)
+			was = now
+		ok("at %.0f m the shader is told where the legs are of somebody in %s (%d times in a second, %.2f cm off; %.1f cm at the most in between)" % [how[1], how[0], times, off, late],
+			times >= how[2] and off < 0.05 and late < how[3])
+
+
+# but of nobody who is drawn as his far mesh
+func _told_none() -> void:
+	if fig._push_mats.is_empty():
+		return
+	crowd.far_mesh_dist = OFF - 1.0
 	for i in 60:
 		_step("walk", OFF)
-	var after: Variant = (fig._push_mats[0] as ShaderMaterial).get_shader_parameter("kcA")
-	ok("the shader knows of the legs near by, and of none farther off", told != null and after == null)
-	for i in 150:
-		_step("ual_sit", OFF)
-	var knees: Variant = (fig._push_mats[0] as ShaderMaterial).get_shader_parameter("kcB")
-	var off := INF
-	if knees != null:
-		var knee: Vector4 = knees[0]
-		off = Vector3(knee.x, knee.y, knee.z).distance_to(fig._gp(fig.skeleton.find_bone("LeftLeg")).origin)
-	ok("but of those of somebody who sits there (%.1f cm off)" % (off * 100.0), off < 0.01)
-	for i in 150:
-		_step("idle", OFF)
-	ok("until he gets up", (fig._push_mats[0] as ShaderMaterial).get_shader_parameter("kcA") == null)
+	var was: Variant = (fig._push_mats[0] as ShaderMaterial).get_shader_parameter("kcB")
+	var on: bool = e.get("far_on", false)
+	for i in 60:
+		_step("walk", OFF)
+	ok("and of nobody's who is drawn as his far mesh", on and (fig._push_mats[0] as ShaderMaterial).get_shader_parameter("kcB") == was)
+	crowd.far_mesh_dist = OFF * 2.0
+	for i in 60:
+		_step("walk", OFF)
+	ok("until he is himself again", (fig._push_mats[0] as ShaderMaterial).get_shader_parameter("kcB") != was)

@@ -1353,6 +1353,7 @@ const KCharFar = preload("res://krator/character/kchar_far.gd")
 const KCharMid = preload("res://krator/character/kchar_mid.gd")
 const KCharLaden = preload("res://krator/character/kchar_laden.gd")
 const KCharStand = preload("res://krator/character/kchar_stand.gd")
+const KCharPosture = preload("res://krator/character/kchar_posture.gd")
 const KCharStride = preload("res://krator/character/kchar_stride.gd")
 const KCharTurn = preload("res://krator/character/kchar_turn.gd")
 const GOES_AT := 1.4                        # metres a second: how fast somebody is taken to go until he has been seen to
@@ -1413,24 +1414,6 @@ static func _get_body_template(body_id: String) -> Dictionary:
 	if FileAccess.file_exists(CHAR_DIR + "/fur.json"):
 		fur_map = JSON.parse_string(FileAccess.get_file_as_string(CHAR_DIR + "/fur.json"))
 
-	var posture_map := {}
-	var posture_frame_s := "figure"
-	var posture_clip_frames_map := {}
-	var posture_clips_map := {}
-	if FileAccess.file_exists(CHAR_DIR + "/posture.json"):
-		var pj: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(CHAR_DIR + "/posture.json"))
-		var pb: Dictionary = pj["bodies"]
-		var pk: String = kit.get("body", "") if pb.has(kit.get("body", "")) else "mpfb_male"
-		posture_map = pb.get(pk, {})
-		posture_frame_s = String(pj.get("frame", "figure"))
-		posture_clip_frames_map = pj.get("clipFrames", {})
-		var pc: Dictionary = pj.get("clips", {})
-		for ck in pc:
-			if pc[ck].has(pk):
-				posture_clips_map[ck] = pc[ck][pk]
-		KCharLaden.records(posture_clips_map)
-		KCharStand.records(posture_clips_map, clip_data_map)
-
 	var morph0 := KChar.morph_joints(skel, kit, KChar.morph_weights({}, kit))
 
 	var tpl := {
@@ -1442,12 +1425,8 @@ static func _get_body_template(body_id: String) -> Dictionary:
 		"all_faces": all_faces_map,
 		"look": look_map,
 		"fur": fur_map,
-		"posture": posture_map,
-		"posture_frame": posture_frame_s,
-		"posture_clip_frames": posture_clip_frames_map,
-		"posture_clips": posture_clips_map,
 		"morph0": morph0,
-	}
+	}.merged(KCharPosture.of_body(CHAR_DIR, kit.get("body", ""), clip_data_map))
 	_body_templates[body_id] = tpl
 	return tpl
 
@@ -1747,7 +1726,7 @@ func _far_pose(e: Dictionary, fig: Variant, clip: String) -> Dictionary:
 		pl.play(res)
 		pl.seek(float(posmod(int(e["seed"]), FAR_PHASES)) / float(FAR_PHASES) * src.get_animation(res).length, true)
 		pose = {"key": key, "holder": holder, "sk": sk, "player": pl, "hips": hips, "rest": KChar._v(fig.skel["joints"][hips]["t"]),
-			"d": fig.morph["d"][hips], "used": _far_frame, "rate": -1.0, "own": _own_pace(e, fig) / fig.cadence}
+			"d": fig.morph["d"][hips], "used": _far_frame, "rate": -1.0, "own": _own_pace(e, fig) / fig.cadence, "poise": fig.poise_on(sk, res), "treads": fig._treads(res)}
 	_far_poses[key] = pose
 	return pose
 
@@ -1781,6 +1760,9 @@ func _far_poses_step(dt: float) -> void:
 		sk.set_bone_pose_position(int(pose["hips"]), pose["rest"])
 		(pose["player"] as AnimationPlayer).advance(dt * (float(pose["rate"]) if float(pose["rate"]) >= 0.0 else 1.0))
 		sk.set_bone_pose_position(int(pose["hips"]), sk.get_bone_pose_position(int(pose["hips"])) + (pose["d"] as Vector3))
+		if pose["poise"] != null:
+			var poise: KCharPosture = pose["poise"]
+			poise.stand(poise.hold(pose["treads"]))
 
 
 ## every spawned figure's far mesh built now (a host's loading screen, a test), not spread over the frames they are first wanted in

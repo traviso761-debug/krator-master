@@ -2,9 +2,8 @@ extends RefCounted
 ## How a coat, a robe, a skirt or a cloak on cloth joints hangs on somebody who is stepped as one of a crowd (KCharFigure.step_crowd_lod).
 ##
 ## Up close such cloth is solved, point by point (KCharFigure._cloth_step: 10 ms a robe). A crowd cannot pay for that: here each chain of
-## joints is only turned about its top. It rode on the joint that it hangs from, for most the lowest of the spine, in the shape that it has
-## on a back held as KCharFigure._posture holds it. Nobody in a crowd is held like that, and the men's clips lean that joint back by 10 to 30
-## degrees besides: a man's coat stood out behind him by half a metre as soon as he was not solved, in most towns at any distance.
+## joints is only turned about its top. It rode on the joint that it hangs from, for most the lowest of the spine, which goes its own way: a
+## man's coat stood out behind him by half a metre as soon as he was not solved, in most towns at any distance.
 ##
 ## Here a chain hangs as the full step has it at rest (KCharFigure._rigid): its top where the garment's own weights have it on the body, and
 ## from there down in the shape that it was fitted in, turned only the way the hips face. With that come what the owner asked for on
@@ -13,10 +12,9 @@ extends RefCounted
 ## lean shared down the chain so that it curves; and it is turned out at least as far as it takes to clear the legs, and falls again past the
 ## knee that it lies on, to the floor if it is that long (a robe over the lap of somebody who sits, on a seat or on the floor). On somebody who
 ## lies, the side of it that is up settles onto his legs.
-## Past the near pose it is worked out half as often, and clears the legs by itself: near by the shader pushes the cloth off a leg that hangs
-## (KCharFigure._leg_caps), farther off it is not told of any. But of the legs of somebody who sits, kneels or crouches it still is, as often as he
-## moves them: the cloth right under the belt is the body's, not a chain's, and his thighs came through it. The one goes over into the other
-## (EASE), and so do the full step's hang and this one, both ways. The far mesh (kchar_far.gd) has none of this: its cloth goes with the body's joints.
+## A leg that hangs is not its business: the shader pushes the cloth off that, and off the seat, at every distance (kchar_caps.gd). Past the near
+## pose it is worked out half as often. The full step's hang goes over into this one (EASE), and the other way round. The far mesh (kchar_far.gd)
+## has none of this: its cloth goes with the body's joints.
 ##
 ## tests/character/coat_hang_test.gd holds coats and robes to it on every body, at every distance; chain_sway_test.gd the lean.
 
@@ -26,13 +24,12 @@ const LEAN := 0.11               # radians a chain leans a (m/s) of air onto its
 const LEAN_MAX := 0.75           # radians at most, the whole chain
 const LEAN_TOP := 0.35           # of it at its top; the joints under that share the rest
 const LEG_PAD := 0.035           # metres past a leg's capsule a chain is kept (the cloth's thickness, what the leg wears)
-const FAR_PAD := 0.02            # and farther off
 const LAYER_GAP := 0.025         # and this more a layer up (a drape stays over the skirt it hangs on)
 const CLEAR_MAX := 1.4           # radians a chain may be turned out to clear a leg
 const CLEAR_LOW := 2.3           # and on somebody who sits on the floor (his knees may be higher than his belt)
 const ASIDE := Vector2(0.7, 1.4) # wholly for a point of the leg no further aside than the first of these (in what it is kept clear by), not at all past the second
 const PAST := Vector2(0.5, 1.0)  # and the like past its hem, from the first of these before that to the second beyond it
-const EASE := 0.4                # seconds that the hang takes to go over from one distance's to the other's, or from the full step's
+const EASE := 0.4                # seconds that the hang takes to go over from the full step's
 const FALLS := Vector2(0.4, 0.9) # turned out from the first of these to clear a thigh or a knee, it falls again past the knee; from the second all it can
 const KNEE := 0.8                # past the knee's middle by this much of what it is kept clear by
 const LIES := Vector2(0.3, 0.8)  # on somebody who lies, a chain whose way out points up by the second of these settles onto him, from the first on
@@ -41,8 +38,6 @@ const SINKS := 0.06              # metres that a hem may go into the floor befor
 const SAME := 0.0006             # turned by less than twice this (radians) since it was set, a chain is left as it is
 const STILL := 0.004             # and farther off as long as nothing that it goes by has moved by as much (metres; near by the hem was seen to go in steps)
 const LULL := 0.1                # nor the air changed by this (m/s)
-const RAISED := Vector2(0.6, 0.8) # his thighs are up from the second of these on (each 0 hanging, 1 level, the two together: a run has 0.6), until under the first
-enum {CLEAR, TOLD, TELL}         # what the shader is to know of the legs: nothing, what it was last told, or where they are now
 const LOOSE := 0.2               # stiffer than this, what hangs wholly above the hips rides on the body and does not hang
 
 var _fig: KCharFigure
@@ -94,17 +89,14 @@ const POINTS := 4                        # mid-thigh, knee, mid-shin, ankle
 var _leg := PackedVector3Array()
 var _girths := PackedFloat32Array()      # each one's radius,
 var _counts := PackedFloat32Array()      # and how much it counts, 0 to 1
-var _far := 0.0                          # how much this is the hang from farther off, 0 to 1
 var _knee := 0.0                         # how far down the chain last cleared the knee is that it lies on; 0: on none
 var _lying := 0.0                        # how much he lies, 0 to 1,
 var _low := 0.0                          # and how much he sits on the floor
 var _up := Vector3.UP                    # the world's way up, turned as the cloth was bound
-var _raised := false                     # whether his thighs are up,
-var _told := PackedVector3Array()        # and where the legs' joints were when the shader was last told of them farther off
-# what they were last hung by farther off
+# what they were last hung by, if that was farther off
+var _far_then := false
 var _hip_then := Vector3.ZERO
 var _air_then := Vector3.ZERO
-var _far_then := -1.0
 var _leg_then := PackedVector3Array()
 var _counts_then := PackedFloat32Array()
 # the full step's hang, that this one goes over from
@@ -143,7 +135,6 @@ func _init(fig: KCharFigure) -> void:
 		for ch: Dictionary in c["chains"]:
 			_add(ch)
 	_first.append(_top.size())
-	_told.resize(6)
 	_leg.resize(2 * POINTS)
 	_girths.resize(2 * POINTS)
 	_counts.resize(2 * POINTS)
@@ -254,15 +245,11 @@ func _look(n: int) -> void:
 
 
 ## one of a crowd has taken a step of `dt`. `near`: near enough for his near pose; farther off all of it is worked out less often, and what is not to be
-## seen (he is drawn as his far mesh) is left as it is. `sways`: with the lean. `anew`: somebody else had the joints since, or he wears something new.
-## What the shader is to know of the legs: CLEAR, TOLD or TELL
-func step(dt: float, near: bool, sways: bool, anew: bool) -> int:
+## seen (he is drawn as his far mesh) is left as it is. `sways`: with the lean. `anew`: somebody else had the joints since, or he wears something new
+func step(dt: float, near: bool, sways: bool, anew: bool) -> void:
 	if anew:
 		_set.fill(0)
 		_was_known = false
-		_far = 0.0 if near else 1.0
-	else:
-		_far = move_toward(_far, 0.0 if near else 1.0, dt / EASE)
 	_left -= dt
 	_since += dt
 	_wait -= dt
@@ -275,11 +262,8 @@ func step(dt: float, near: bool, sways: bool, anew: bool) -> int:
 			seen = true
 			fresh = fresh or _set[g] == 0
 	due = due or fresh
-	if not seen:
-		return CLEAR
-	var legs_go := TELL if _far < 1.0 else TOLD if _raised else CLEAR
-	if not (due or near):
-		return legs_go
+	if not seen or not (due or near):
+		return
 	_look(_joint.size() if due else _turning)
 	var facing := _facing()
 	var face := facing.get_rotation_quaternion()
@@ -293,11 +277,8 @@ func step(dt: float, near: bool, sways: bool, anew: bool) -> int:
 		else:
 			_was_known = false
 			_counts.fill(0.0)
-			_raised = false
-		if not near:
-			legs_go = _tells()
 		_wait = _phase / hz if anew else 1.0 / hz
-		due = fresh or _left > 0.0 or _moved(back * _at[_hips].origin, air)
+		due = _moved(near, back * _at[_hips].origin, air) or fresh or _left > 0.0
 	var turned := due
 	for i in _hung_on.size():
 		var q := (_at[_hung_on[i]].basis.get_rotation_quaternion().inverse() * face).normalized()
@@ -307,12 +288,12 @@ func step(dt: float, near: bool, sways: bool, anew: bool) -> int:
 		if turned:
 			_faced[i] = q
 	if not turned:
-		return legs_go
+		return
 	if not due:
 		for s in _top.size():
 			if _rides[s] == 0:
 				_sk.set_bone_pose_rotation(_top[s], _faced[_on[s]] * _lean[s])
-		return legs_go
+		return
 	var hung := Transform3D(facing, _at[_hips].origin - facing * _hips_at)
 	if anew:
 		_take_over(back)
@@ -384,34 +365,19 @@ func step(dt: float, near: bool, sways: bool, anew: bool) -> int:
 				_sk.set_bone_pose_rotation(_top[s], _was_top[s].slerp(q, eased) if eases else q)
 			else:
 				_sk.set_bone_pose_rotation(_top[s], _faced[_on[s]] * _lean[s])
-	return legs_go
-
-
-# what the shader is to know of the legs, now that they have been looked at
-func _tells() -> int:
-	var tell := _far < 1.0
-	if not tell and not _raised:
-		return CLEAR
-	for i in 6:
-		tell = tell or _at[_legs[i]].origin.distance_to(_told[i]) > STILL
-	if not tell:
-		return TOLD
-	for i in 6:
-		_told[i] = _at[_legs[i]].origin
-	return TELL
 
 
 # whether the chains are to be hung again: near by always, farther off when he has moved, or the air has changed, since they were
-func _moved(hip: Vector3, air: Vector3) -> bool:
-	var same := _far >= 1.0 and _far_then >= 1.0 and hip.distance_to(_hip_then) < STILL and air.distance_to(_air_then) < LULL
+func _moved(near: bool, hip: Vector3, air: Vector3) -> bool:
+	var same := _far_then and not near and hip.distance_to(_hip_then) < STILL and air.distance_to(_air_then) < LULL
 	if same:
 		for i in 2 * POINTS:
 			if absf(_counts[i] - _counts_then[i]) > 0.02 or (_counts[i] > 0.0 and _leg[i].distance_to(_leg_then[i]) > STILL):
 				same = false
 				break
-	_far_then = _far
-	if same or _far < 1.0:
-		return not same
+	_far_then = not near
+	if same or near:
+		return near
 	_hip_then = hip
 	_air_then = air
 	_leg_then = _leg.duplicate()
@@ -419,8 +385,7 @@ func _moved(hip: Vector3, air: Vector3) -> bool:
 	return true
 
 
-# where the full step left the chains, if it had them until now, to go over from there: from the points that it solved, for it holds the body itself
-# otherwise than a crowd's (KCharFigure._posture)
+# where the full step left the chains, if it had them until now, to go over from there: from the points that it solved
 func _take_over(back: Quaternion) -> void:
 	_was_top.clear()
 	_was_under.clear()
@@ -490,24 +455,21 @@ func _blows() -> Vector3:
 	return _air
 
 
-# the legs' points now, turned `back` to face as the cloth was bound; true if any counts. Near by a hanging leg does not: its cloth is the shader's
-# to keep out (a standing robe, close on the legs, was thrown out by them). Farther off the shader is not told where the legs are, and they all do
+# the legs' points now, turned `back` to face as the cloth was bound; true if any counts. A hanging leg does not: its cloth is the shader's to keep
+# out (a standing robe, close on the legs, was thrown out by them)
 func _legs_now(back: Quaternion) -> bool:
 	var any := false
-	var rise := 0.0
 	for i in 2:
 		var hip := _at[_legs[i * 3]].origin
 		var knee := _at[_legs[i * 3 + 1]].origin
 		var foot := _at[_legs[i * 3 + 2]].origin
 		var thigh := (knee - hip).normalized()
 		var shin := (foot - knee).normalized()
-		rise += 1.0 + thigh.y
 		# how far each part of the leg has come up from hanging (0 hanging, 1 level or past)
 		var up := smoothstep(0.3, 0.75, 1.0 + thigh.y)
 		var kicks := maxf(up, smoothstep(0.3, 0.75, 1.0 + shin.y))
 		var q := i * POINTS
-		_counts[q] = lerpf(up, 1.0, _far)
-		kicks = lerpf(kicks, 1.0, _far)
+		_counts[q] = up
 		_counts[q + 1] = kicks
 		_counts[q + 2] = kicks
 		_counts[q + 3] = kicks
@@ -524,7 +486,6 @@ func _legs_now(back: Quaternion) -> bool:
 		_girths[q + 2] = rs
 		_leg[q + 3] = back * foot
 		_girths[q + 3] = rs * 0.9
-	_raised = rise > (RAISED.x if _raised else RAISED.y)
 	return any
 
 
@@ -535,7 +496,7 @@ func _clears(s: int, from: Vector3, long: float, shins: bool, on_him: float) -> 
 	var down := _down[s]
 	var out := _out[s]
 	var across := _axis[s] * (1.0 - on_him)
-	var pad := _pad[s] * lerpf(1.0, FAR_PAD / LEG_PAD, _far) * (1.0 - on_him)
+	var pad := _pad[s] * (1.0 - on_him)
 	var least := -SETTLES * on_him
 	var clear := least
 	var lies_on := -1

@@ -446,6 +446,29 @@ area you are about to change.
   is the same axis, so tuned numbers survive the change.
 - **Not every chest fault is posture**: switch the pass off before blaming it. The man's nipple through the T-shirt
   showed with posture off too (a shirt-fit fault), only worse with a big shoulder drop.
+- **A pass that only the full step runs makes a town of other people** → a crowd stood as the clips alone have it, the men with
+  arched backs, chests out and heads poked forward, and straightened up in one frame as the camera came near. In Godot everybody has
+  the posture (`kchar_posture.gd`: 8 us a pose for a man and 4 for a woman, where it was 84 and 43; 16 and 5 with the feet kept): what
+  stays while a clip plays is worked out once, the rest in one go up the spine. Hold the tiers to each other in degrees and centimetres,
+  all the way from 60 m to 3 m (`upright_test.gd`). (2026-12-26)
+- **A clip made of another one has its chin and not its posture entry** → the walk's entry in `posture.json` brings a man's face down
+  by 36 degrees and a woman's by 20; whoever pulled a cart or led a camel in a clip derived from it looked at the sky, up close too.
+  `KCharPosture.of_clip` gives a clip with no entry the one of the walk or run it is made of. Look at the face, not at the back alone.
+- **A joint that a clip has no track of is turned on and on** → the exporter leaves out a joint that never leaves its rest, nothing sets
+  it back between frames, and each pass after the clip turns it further: the head under a basket went round. `add_tracks` gives every
+  clip a track of each joint that is turned after it.
+- **Tipping the hips sends the seat through the coat** → the push shader must know of the seat's capsules wherever posture runs, and at
+  every distance, not near by only (`kchar_caps.gd`).
+- **Tipping the hips takes the feet along** → whoever stood trod about and whoever walked slid, up to 2 cm. Put the legs back to where the
+  clip has the feet, the hips let down as far as a straight leg needs (`KCharPosture.hold(true)`, then `stand`), for the clips whose feet
+  stand (`KCharFigure._treads`), not for who sits, rides or lies. Hold the ankles to the full step as well as the back.
+- **"Forward" is not forward for everybody** → the lean is about the figure's side axis and the spine's angles about the joint's below, which
+  is right for who is upright with his trunk square to his hips. A standing form with the hips of one clip under the trunk of another sent a
+  man's chest 10 degrees over to his right (`own`: pitched about each joint's own axis instead), and a man tossing on his side had his head
+  go 18 cm down into the bed (`ON_HIS_SIDE`: not tipped). The full step had both. A side view hides the first: shoot the front too, and look
+  at every clip that lies, not at the ones that stand only. (2026-12-26)
+- **A probe that steps with dt 0 after `play(clip, 0.0)` reads the clip before** → what a clip changes of the posture is eased in with the
+  cross-fade. Step once by a second first.
 - **A build.py reading text without `encoding='utf-8'`** decodes UTF-8 as cp1252 on Windows: the page's non-ASCII
   labels garble and every hash moves. Read bytes for hashes with `\r\n` made `\n` (a core.autocrlf checkout).
 
@@ -716,10 +739,10 @@ section with the same number; section 13 is new. Entries already in this file ar
 - **The full chain step costs ~10 ms per robe per frame in GDScript** (`_cloth_step`, even with cloth off: rigid hang, collide,
   layer; `_layered` 4 ms, `_collide` 2 ms) → never call it for crowd figures. Crowd tiers: capes lean in the shader from the
   figure's own air (`KCharCape.sway`: one transform, two uniforms); chains turn at their top joint by the lean plus a closed-form
-  clear of raised legs, theta = atan2(ko, kd) + asin(r / rho) (`kchar_hang.gd`): 0.03 ms per robe an update near by (30 Hz),
-  0.07 farther off (15 Hz, and none while hips, legs and air stay as they are).
-- **What hangs on a crowd figure must not ride the joint it is parented to** → no posture pass runs there, and the men's clips lean
-  the lowest spine joint back by 10 to 30 degrees: coats stood out 30 to 50 cm behind their wearers in most towns. Turn chains by
+  clear of raised legs, theta = atan2(ko, kd) + asin(r / rho) (`kchar_hang.gd`): 0.04 ms per robe an update (30 Hz near by, 15 farther
+  off, and none there while hips, legs and air stay as they are).
+- **What hangs on a crowd figure must not ride the joint it is parented to** → that goes its own way (the men's clips lean the lowest
+  spine joint back by 10 to 30 degrees): coats stood out 30 to 50 cm behind their wearers in most towns. Turn chains by
   the hips' heading only (`KCharFigure._cloth_faces`), place their tops by the garment's own weights, and hold every distance tier
   to the full step's rest in centimetres (`coat_hang_test.gd`): each tier looked right by itself. (2026-12-26)
 - **Leg-clearing measured against the skeleton's global REST throws robes off standing figures** → REST has the legs apart, so a
