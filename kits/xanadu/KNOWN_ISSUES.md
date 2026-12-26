@@ -230,24 +230,20 @@ ever to bound a town's draw cost, it should count the drawn mesh: Godot's pack m
 ## The low quay, `xa_quay` (2026-12-25)
 
 - **Its origin is its waterline**: the paving stands 1.18 m over it, and the three boats and the mooring posts' feet lie in it. A
-  town seats it at its water's own level. Erehwon does since 2026-12-25 (`godot/xanadu/xa_shore.gd`: `quay_y` for the seat,
-  `add_quay_colliders` for its block and what stands on it).
-- [ ] **Everywhere else in Godot it is still seated by its deck, so its boats hang over the lake** by the seat's height over the
-  water (read from the laid plans and the builders' own rules, not looked at in pictures):
-
-  | Town | Quays | Boats over their waterline |
-  |---|---|---|
-  | Erehwon City, the open world's (`godot/xanadu/xa_erehwon_city_town.gd`, lake + 2.1 at the least) | 5 | 2.4 m |
-  | Gihon's page (`godot/gihon/gh_city.gd`, lake + 2.2) | 1 | 2.2 m |
-  | Xanadu's southern sites: the bay, west and east isles (`godot/xanadu/xa_south_sites_town.gd`) | 3 | 1.6 to 1.9 m |
-  | The lower lake's villages (`godot/data/lower-lake-survey/lower-villages-laid.json`) | 10 | 1.4 m |
-  | Pher | 3 | 1.3 to 1.35 m |
-  | The twenty lake towns (`godot/data/xanadu-lake/towns.json`; `godot/xanadu_lake_town.gd`'s fallback plan, lake + 2.2) | 20 | 1.2 m |
-  | Lightwall | 2 | 1.05 m |
-  | Theodiga's villages | 2 | 0.3 m |
-
-  Lowering a quay lowers its deck to 1.18 m over the water: the ground behind it has to come down to that (Erehwon's bake does,
-  `QUAY_BACK` in `settlements/xanadu/tools/bake_erewhon_ground.py`), or it wants a stair.
+  town seats it at its water's own level: a laid plan gives its `y` as the lake's (Erehwon since 2026-12-25).
+- [x] **Fixed in every town (2026-12-26): 46 lots were seated by their deck, 0.3 to 2.4 m over their lakes, their boats in the
+  air** (Erehwon City 5, Gihon's page 1, the south isles 3, the lower lake's villages 10, Pher 3, the lake towns 20, Lightwall 2,
+  Theodiga's villages 2). `godot/xanadu/xa_shore.gd` does it at build time, on whatever ground the town is drawn on:
+  `seat_quays` slides a quay out along its own axis until its boats have water and no ground stands over its paving (up to 22 m on
+  the page grounds: the plans had many of them up the beach), `build_landings` lays stone steps from its deck to the land and a
+  footing under a block over a deep bed, `add_quay_colliders` gives its shapes. A new town calls the three, or goes through
+  `xsphere/xs_lake_town_build.gd`, which does. A quay on masonry the ground does not know of says so with `land_y` and `land_d`
+  (East Isle).
+- The lower lake villages' ten quays also faced the land; they are turned round. Check: `godot/tests/xa_quays_test.gd`; pictures of
+  any of them: `godot/tests/xa_quays_shots.tscn`.
+- [ ] **Not looked at in the open world itself**: its drawn ground (`godot/data/xanadu-drawn`, git-ignored) was not in the checkout.
+  Bay Isle's and West Isle's berths are found there for the first time: look at `quay_slides` and `quay_landings` (`unreached`) in
+  their mounts' stats.
 - The boats' inner ends lie 0.9 to 1.7 m inside the quay's own stone (`buildXaQuay`, `src/87c-xa-erewhon.js`: hulls from z 2.6,
   the block to z 3.6). It reads as boats moored end on; moving them out is a change to the piece, which every page with the kit
   takes.
