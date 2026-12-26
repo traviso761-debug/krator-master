@@ -67,7 +67,7 @@
    "scree":  {"soil": "scoria", "dark": "#38211a", "light": "#8d5947", "keep": 0.25, "deg": [38, 50]},
    "high":   {"soil": "tundra", "dark": "#444133", "light": "#8d8770", "keep": 0.35},
    "high_m": [3070, 4250], "ice_m": null,
-   "rock":   {"soil": "tuff", "with": "basalt", "on_bed": 2, "keep": 0.30, "style": "bedded", "bed_m": 9.0, "deg": [48, 66], "from": "bake_xanadu_ground.py PALETTE",
+   "rock":   {"soil": "tuff", "with": "basalt", "on_bed": 2, "keep": 0.30, "style": "bedded", "bed_m": 9.0, "deg": [43, 58], "from": "bake_xanadu_ground.py PALETTE",
               "beds": [[0.300, 0.265, 0.235], [0.430, 0.395, 0.340], [0.105, 0.098, 0.100], [0.330, 0.150, 0.100]], "shares": [0.40, 0.30, 0.20, 0.10]},
    "sward":  {"soil": "grass", "rain_mm": [250, 700], "dry": "#717c40", "lush": "#4c6a2f", "share": 0.92, "lush_mm": [500, 1300], "to_m": [4300, 5000]},
    "woods":  {"share": 1.0, "to_m": null, "off_the_flats": true},

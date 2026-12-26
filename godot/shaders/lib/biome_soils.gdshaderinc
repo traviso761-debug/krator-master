@@ -314,22 +314,52 @@ vec3 bs_gullies(vec2 q, vec3 nrm, float macro, float px, vec3 has) {
 }
 
 // THE WIDE PICTURES (tools/hero_ground/bake_wide.py): what the ground has between the grain of its pictures and the land's own posts, 16 m apart. With
-// nothing there a cliff was a curtain with beds painted on it, and a hillside past the last drawn blade was airbrushed. layer: 0 a rock wall, the hero
+// nothing there a cliff was a curtain with beds painted on it, and a hillside past the last drawn blade was airbrushed. Layers: 0 a rock wall, the hero
 // slice's own scanned cliff, 1 a meadow's hummocks and tussocks, 2 a stony slope. One picture at four sizes, a tile of it 43 m across, 168, 654 and
 // 2550, three of them at a time by the metres in a pixel: so a wall has its blocks at one's feet and its buttresses from over a valley, and nothing
-// swells or shrinks as one walks. at: the place on it, metres, gx, gy: its screen derivatives. xy: how it leans, z its light and dark, w how open to
-// the sky it lies; all of them round 0
-vec4 bs_wide(int layer, vec2 at, vec2 gx, vec2 gy) {
-	float l = clamp((0.5 * log2(max(length(gx) * length(gy), 1.0e-6)) + 3.55) / 1.963, 0.0, 1.999);
-	float fr = fract(l);
-	float per = l < 1.0 ? 1.0 / 43.0 : 1.0 / 168.0;
+// swells or shrinks as one walks. Each a lean, a light and dark, and how open to the sky it lies, all of them round their own means.
+
+// the open ground's reading: from above where it is level. (Seen along its valley a hillside is four times foreshortened and more, and what is round on
+// the map is a brush stroke there. So on a slope the picture lies by its height and along its contours, drawn out three times as long as high, as a
+// hillside's own ledges and sheep walks run.) One passes into the other over some ten degrees, and one that looks between two sides is read from both.
+// xy: how it leans, as the world lies (x, z), z its light and dark, w how open it lies; all of them round 0
+vec4 bs_open(int layer, vec3 ps, vec3 nrm, uvec3 grad) {
+	float level = smoothstep(0.89, 0.965, nrm.y);
+	float turn = smoothstep(-0.13, 0.13, abs(nrm.x) - abs(nrm.z));      // 1: from the east
+	vec3 way = vec3(level, (1.0 - level) * vec2(1.0 - turn, turn));
+	way /= length(way);      // (two laid over each other blur: so much stronger each)
 	vec4 s = vec4(0.0);
-	for (int k = 0; k < 3; k++) {
-		s += (textureGrad(bs_n, vec3(at * per + vec2(0.37, 0.61) * float(k), float(bs_wide_at + layer)), gx * per, gy * per)
-			- vec4(0.5, 0.5, 0.5, layer == 0 ? 0.568 : (layer == 1 ? 0.600 : 0.698))) * (k == 0 ? 1.0 - fr : (k == 1 ? 1.0 : fr));
-		per /= 3.9;
+	for (int k = 0; k < 9; k++) {
+		int side = k / 3;
+		float w = side == 0 ? way.x : (side == 1 ? way.y : way.z);
+		if (w < 0.02) {
+			continue;
+		}
+		vec2 at = ps.xz;
+		vec2 gx = unpackHalf2x16(grad.x);
+		vec2 gy = unpackHalf2x16(grad.y);
+		if (side > 0) {
+			vec2 up2 = unpackHalf2x16(grad.z);
+			at = vec2(side == 2 ? at.y : at.x, ps.y * 4.5) / 3.0;
+			gx = vec2(side == 2 ? gx.y : gx.x, up2.x * 4.5) / 3.0;
+			gy = vec2(side == 2 ? gy.y : gy.x, up2.y * 4.5) / 3.0;
+		}
+		float l = clamp((0.5 * log2(max(length(gx) * length(gy), 1.0e-6)) + 3.55) / 1.963, 0.0, 1.999);
+		int n = k - 3 * side;
+		w *= n == 0 ? 1.0 - fract(l) : (n == 1 ? 1.0 : fract(l));
+		// (and what is still drawn out thin, the level ground far off, only hints at it)
+		w *= 0.3 + 0.7 * smoothstep(0.10, 0.45, 2.0 * abs(gx.x * gy.y - gx.y * gy.x) / (dot(gx, gx) + dot(gy, gy)));
+		float per = exp2(-1.963 * (float(n) + floor(l))) / 43.0;
+		vec4 v = (textureGrad(bs_n, vec3(at * per + vec2(0.37, 0.61) * float(n), float(bs_wide_at + layer)), gx * per, gy * per)
+			- vec4(0.5, 0.5, 0.5, layer == 1 ? 0.600 : 0.698)) * w;
+		if (side == 0) {
+			s.xy += 2.0 * v.xy;
+		} else {
+			s.xy += (side == 2 ? vec2(0.0, v.x) : vec2(v.x, 0.0)) - 2.0 * v.y * normalize(nrm.xz);
+		}
+		s.zw += v.zw;
 	}
-	return s * vec4(2.0, 2.0, 1.0, 1.0);
+	return s;
 }
 
 // the wall's reading: from the side it looks to. One that looks between the two is read from both, and over some fifteen degrees the one passes into the
@@ -867,7 +897,7 @@ BsGround bs_ground(vec3 pw, vec3 ps, vec3 dx, vec3 dy, vec3 nrm, float up, float
 	uvec4 held = uvec4(packHalf2x16(vec2((pk.w2 - pk.w3 + 1.0e-4) / (pk.w1 + pk.w2 - 2.0 * pk.w3 + 2.0e-4), o.rock)), packHalf2x16(all.rg),
 		packHalf2x16(vec2(all.b, o.slow)), packHalf2x16(vec2(o.sward, o.lush)));
 #ifndef NEAR_LIE
-	// SEEN FROM AFAR (the wide pictures, bs_wide): a wall reads as its scan; a meadow, past the drawn grass and the near ground, as hummocks and tussocks,
+	// SEEN FROM AFAR (the wide pictures: bs_face, bs_open): a wall reads as its scan; a meadow, past the drawn grass and the near ground, as hummocks and tussocks,
 	// straw where they catch the light; bare broken ground as rubble, as stony as its soil is (its second texel's fourth number: none on a dune or a salt
 	// pan). ONE of the three a pixel, whichever it mostly is: asked one by one, in their own places, they cost the shader two registers, and with them a
 	// quarter of its speed. So it is done here, with all the rest packed away. What it finds goes on in scan: a wall's lean and light (bs_face), a slope's
@@ -885,7 +915,7 @@ BsGround bs_ground(vec3 pw, vec3 ps, vec3 dx, vec3 dy, vec3 nrm, float up, float
 			float much = smoothstep(24.0, 80.0, eye) * max(grass, broken);
 			if (much > 0.01) {
 				bool turf = grass > broken;
-				vec4 w = bs_wide(turf ? 1 : 2, ps.xz, unpackHalf2x16(grad.x), unpackHalf2x16(grad.y)) * much;
+				vec4 w = bs_open(turf ? 1 : 2, ps, nrm, grad) * much;
 				vec3 c = vec3(unpackHalf2x16(held.y), unpackHalf2x16(held.z).x) * (1.0 + w.z * (turf ? vec3(2.2, 1.7, 0.7) : vec3(1.8))) * clamp(1.0 + 0.85 * w.w, 0.35, 1.35);
 				held.y = packHalf2x16(c.rg);
 				held.z = packHalf2x16(vec2(c.b, unpackHalf2x16(held.z).y));

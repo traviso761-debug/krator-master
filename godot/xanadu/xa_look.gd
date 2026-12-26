@@ -63,24 +63,28 @@ const REGIONS := {
 const DAY := {
 	"sun": Vector4(2.6, 1.7, 14.0, 36.0),        # times the shared sky's sun: .x to .z degrees up, .y from .w on
 	"warm": 0.90,                # how far its colour goes to what the air leaves of sunlight at that height (sky.gd sunlight)
-	"ambient": 1.0, "exposure": 1.0,             # times the shared sky's
+	"fill": 0.075,               # what lit ground all round throws back into the shade, as a share of the sun's light on the level (BOUNCE)
+	"exposure": 1.0,             # times the shared sky's
 	"fog": 2.0, "aerial": 0.75, "scatter": 0.12,
 	"agx_contrast": 1.0, "saturation": 1.0, "contrast": 1.0, "brightness": 1.0,
 	"lift": Color(0.0, 0.0, 0.0), "gain": Color(1.0, 1.0, 1.0),
 	# (hero_grade.gd says what each is. `most` is low: this one also goes into houses and caves)
-	"grade": {"exposure": 0.95, "key": 0.21, "adapt": 0.55, "most": 2.2, "local": 0.10, "contrast": 1.14, "toe": 0.12, "vignette": 0.10,
+	"grade": {"exposure": 0.95, "key": 0.21, "adapt": 0.62, "most": 2.8, "local": 0.10, "contrast": 1.14, "toe": 0.12, "vignette": 0.10,
 		"grain": 0.010, "balance": Vector4(0.0, 0.4, 0.5, 1.02)},
 }
 ## the same where there is no grade: the low tier, and a renderer without compositor effects
 const DAY_PLAIN := {
 	"sun": Vector4(2.0, 1.45, 14.0, 36.0),
 	"warm": 0.75,
-	"ambient": 0.95, "exposure": 0.80,
+	"fill": 0.075, "exposure": 0.80,
 	"fog": 1.6, "aerial": 0.70, "scatter": 0.12,
 	"agx_contrast": 1.14, "saturation": 1.0, "contrast": 1.0, "brightness": 1.0,
 	"lift": Color(0.006, 0.008, 0.014), "gain": Color(1.0, 0.985, 0.955),
 }
 const LUM := Vector3(0.2126, 0.7152, 0.0722)
+## what straw, turf and soil in the sun make of its light (hero_light.gd has the hero slice's shade lit by the same). With the blue sky alone in it the
+## shade of a hill was an emerald, and near black
+const BOUNCE := Vector3(1.20, 0.96, 0.66)
 const DAWN := Vector2(-1.0, 7.0)                 # the sun's height, degrees, between which the one passes into the other
 
 var spec: Dictionary = {}
@@ -280,7 +284,14 @@ func _dress(sky: Node) -> void:
 		w /= top
 		sun.light_color = Color(w.x, w.y, w.z).linear_to_srgb()
 		sun.light_energy *= top * lerpf(1.0, lerpf(k.x, k.y, smoothstep(k.z, k.w, alt)), day)
-	env.ambient_light_energy *= lerpf(1.0, float(light["ambient"]), day)
+	# (the ambient light is the sky's by most, ambient_light_sky_contribution of it, and the rest is this plain colour: the ground's own goes in there)
+	var back := float(light["fill"]) * day * sun.light_energy * maxf(sin(deg_to_rad(alt)), 0.0) / maxf(1.0 - env.ambient_light_sky_contribution, 0.05)
+	if back > 0.0:
+		var p := env.ambient_light_color.srgb_to_linear()
+		var f := Vector3(p.r, p.g, p.b) * env.ambient_light_energy + w * BOUNCE * back
+		var most := maxf(f.x, maxf(f.y, f.z))
+		env.ambient_light_color = Color(f.x / most, f.y / most, f.z / most).linear_to_srgb()
+		env.ambient_light_energy = most
 	env.tonemap_exposure *= lerpf(1.0, float(light["exposure"]), day)
 	env.fog_density *= lerpf(1.0, float(light["fog"]), day)
 	env.fog_sun_scatter = lerpf(env.fog_sun_scatter, float(light["scatter"]), day)

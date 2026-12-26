@@ -4,7 +4,8 @@ extends RefCounted
 ## a face or two; and what broke off them lies about the foot. Where the land is held as it was (along a trail, round a yard) there are no
 ## knolls: there a small outcrop breaks the ground here and there, and along a worn trail oftener. The rock is the repo's own, the hero slice's scans
 ## (data/hero/ground/rocks.bin: a cliff 22 m wide, two faces of 5.8 and 3.1 m, three blocks), so no licensed pack is needed, in the colour of its
-## biome's rock. How many knolls bear rock is the biome's (data/xanadu-sphere/terrain_rules.json, "land": "crags").
+## biome's rock. How many knolls bear rock is the biome's (data/xanadu-sphere/terrain_rules.json, "land": "crags"). And out of a hillside the rock
+## breaks along its beds, or in ribs down the slope: `_ledges`, the class "ledge".
 ##
 ## Pure data and the same whatever order it is asked in, like krock_scatter.gd; krock_stream.gd calls both. The same crag is worked out by both
 ## rings: the far one (256 m cells) draws the rock of the big knolls, the near one (64 m) their fallen blocks and the small knolls whole.
@@ -28,6 +29,14 @@ const UP := 0.72               # a crag stands on ground no steeper than this (4
 const BY_WAY := 2              # as many a cell of the near ring may have by a trail
 const WAY_FAR := 40.0          # metres from a trail that count for that
 const WAY_OFF := Vector2(4.5, 13.0)     # and how far from its middle they stand
+const LEDGES := 16             # lines of rock tried on a cell of the far ring
+const LEDGE_ON := Vector2(0.945, 0.80)  # none breaks out of ground less steep than the first (19 degrees), from the second on (37) as many as anywhere
+const LEDGE_UP := 0.46         # nor out of any steeper than this (63 degrees)
+const LEDGE_TALL := Vector2(2.4, 17.0)  # metres
+const LEDGE_CLIFF := 3.6       # from which one is of cliffs and not of faces
+const LEDGE_MOST := 1.9        # what a scan is scaled by at the most
+const BEDS := 46.0             # metres from one hard bed to the next, where the rock lies in beds; and how these dip, as lib/biome_soils bs_bed has it
+const DIP := Vector2(0.0078, -0.0104)
 
 
 ## the crags of a cell of `tier` ("far" or "near"), as krock_scatter.plan_cell gives its records
@@ -48,6 +57,8 @@ static func plan_cell(G: Object, tier: String, ix: int, iz: int, ctx: Dictionary
 		var row: Object = lie.call("row_at", k[0], k[1])
 		if _u(h, 0x51) < float(row.get("crags")) * (lerpf(0.55, 1.0, smoothstep(3.0, 6.5, float(k[3]))) if big else 0.62):
 			_crag(G, k, h, row, far, ctx, out)
+	if far and ledges():
+		_ledges(G, salt, ix, iz, cm, ctx, out)
 	if not far:
 		var h := KRand.hash_ints(KRand.child(salt, "flat"), [ix, iz])
 		var at := Vector2((ix + _u(h, 1)) * cm, (iz + _u(h, 2)) * cm)
@@ -58,6 +69,69 @@ static func plan_cell(G: Object, tier: String, ix: int, iz: int, ctx: Dictionary
 			_crag(G, [at.x, at.y, lerpf(6.0, 14.0, _u(h, 5)), lerpf(0.8, 2.6, _u(h, 6) * _u(h, 7)), side, 1.0], h, row, false, ctx, out)
 		_wayside(G, salt, ix, iz, cm, ctx, out)
 	return out
+
+
+## the height of the k-th hard bed (DIP taken off)
+static func bed_height(salt: int, k: int) -> float:
+	return BEDS * (k + 0.5 * (KRand.unit(KRand.hash_ints(salt, [k, 77])) - 0.5))
+
+
+static func ledges() -> bool:
+	return not OS.get_cmdline_user_args().has("--no-ledges")
+
+
+## ROCK THAT BREAKS OUT OF A HILLSIDE (2026-12-26: a slope seen along its valley is seen at ten degrees, and there every picture on it is drawn out into
+## strokes: only what stands on it shows how far off it is and how steep). Where the rock lies in beds, a line of low cliffs at the height at which a hard
+## one comes to the day, the same height all round the hill, with gaps in it, one to seven slabs long; where it does not, half of them are ribs that run
+## down the slope. Below them a few of their blocks
+static func _ledges(G: Object, salt: int, ix: int, iz: int, cm: float, ctx: Dictionary, out: Array) -> void:
+	# (one kind of fallen block to a square of 512 m, which the streamer draws at one go)
+	var fallen: String = ["block", "long", "block", "tall"][KRand.hash_ints(KRand.child(salt, "fallen"), [floori(ix / 2.0), floori(iz / 2.0)]) & 3]
+	for i in LEDGES:
+		var h := KRand.hash_ints(KRand.child(salt, "ledge"), [ix, iz, i])
+		var at := Vector2((ix + _u(h, 1)) * cm, (iz + _u(h, 2)) * cm)
+		var row: Object = (ctx["lie"] as Object).call("row_at", at.x, at.y)
+		if _u(h, 3) > 2.0 * float(row.get("crags")) * smoothstep(0.20, 0.55, KRand.vnoise(at.x / 240.0, 2.5, at.y / 240.0, salt)):
+			continue
+		var n := Scatter.normal_at(G, at.x, at.y, 8.0)
+		if _u(h, 4) >= smoothstep(LEDGE_ON.x, LEDGE_ON.y, n.y) * smoothstep(LEDGE_UP, LEDGE_UP + 0.08, n.y):
+			continue
+		var beds: bool = row.get("beds")
+		var bed := float(G.call("height_at", at.x, at.y)) + DIP.dot(at)
+		if beds:
+			bed = bed_height(salt, roundi(bed / BEDS))
+		var rib := not beds and _u(h, 9) < 0.5
+		var tone := Vector2(_u(h, 0x61), _u(h, 0x62))
+		var tall := lerpf(LEDGE_TALL.x, LEDGE_TALL.y, pow(_u(h, 6), 1.7))
+		var name_ := "cliff" if tall > LEDGE_CLIFF else "face1"
+		var size := _size(ctx, name_)
+		var hand := 1.0 if _u(h, 7) < 0.5 else -1.0
+		for j in 1 + int(pow(_u(h, 5), 1.2) * 6.99):
+			var hj := KRand.mix32(h ^ (0x2000 + j * 97))
+			n = Scatter.normal_at(G, at.x, at.y, 6.0)
+			var side := Vector2(n.x, n.z) / maxf(n.y, 0.2)
+			var steep := side.length()
+			if steep < 0.28:
+				break
+			side /= steep
+			if not rib:
+				# (up or down the slope to the bed's own height, not quite)
+				at += side * clampf((float(G.call("height_at", at.x, at.y)) + DIP.dot(at) - bed) / steep, -28.0, 28.0) * lerpf(0.85, 1.0, _u(hj, 9))
+			var along := Vector2(-side.y, side.x)
+			var s := minf(tall * lerpf(0.60, 1.20, _u(hj, 1)) / (size.y * float(OUT.get(name_, SHOWN))), LEDGE_MOST)
+			var sc := Vector3(s * lerpf(0.85, 1.35, _u(hj, 2)), s, s * lerpf(0.8, 1.1, _u(hj, 3)))
+			var wide := size.x * sc.x
+			if _u(hj, 5) < 0.86:
+				var dir := (side if not rib else (side * 0.45 + along * (1.0 if _u(hj, 11) < 0.5 else -1.0)).normalized()).rotated((_u(hj, 4) - 0.5) * 0.8)
+				_put(G, name_, at, dir, sc, deg_to_rad(lerpf(4.0, 22.0, _u(hj, 7))), (_u(hj, 8) - 0.5) * 0.18, 0.0, hj, tone, row, ctx, out, LEDGE_UP, "ledge")
+				if _u(hj, 10) < 0.55:
+					var hb := KRand.mix32(hj ^ 0x3B3B)
+					var sz := _size(ctx, fallen)
+					var s1 := lerpf(1.0, minf(4.2, 0.35 * tall + 0.8), pow(_u(hb, 2), 1.6)) / maxf(sz.x, sz.z)
+					var q := at + side * (lerpf(1.5, 26.0, pow(_u(hb, 3), 1.5)) + 0.25 * size.z * sc.z) + along * ((_u(hb, 4) - 0.5) * wide)
+					_put(G, fallen, q, Vector2.from_angle(_u(hb, 5) * TAU), Vector3(s1, s1 * lerpf(0.8, 1.15, _u(hb, 6)), s1), (_u(hb, 7) - 0.5) * 0.7, (_u(hb, 8) - 0.5) * 0.7,
+						lerpf(0.05, 0.28, _u(hb, 9)), hb, tone, row, ctx, out, LEDGE_UP, "ledge")
+			at += (along * hand if not rib else side) * wide * lerpf(0.55, 1.05, _u(hj, 6)) * (0.7 if rib else 1.0)
 
 
 ## by a trail worn into the ground (krator/land_ways.gd), here two or three in a stretch and there none for a while, a small crag a few steps from
@@ -169,7 +243,7 @@ static func _size(ctx: Dictionary, name_: String) -> Vector3:
 ## one piece set in the ground: looking along `dir`, leaning back and aslant, its whole underside let in (each low point of it at the turf or under
 ## it), and DEEP of its height more (and `more`)
 static func _put(G: Object, name_: String, p: Vector2, dir: Vector2, sc: Vector3, back: float, roll: float, more: float, h: int, tone: Vector2,
-		row: Object, ctx: Dictionary, out: Array) -> void:
+		row: Object, ctx: Dictionary, out: Array, steepest := UP, cls := "crag") -> void:
 	var gates: Dictionary = ctx["gates"]
 	var size := _size(ctx, name_)
 	var r := 0.5 * Vector2(size.x * sc.x, size.z * sc.z).length()
@@ -188,7 +262,7 @@ static func _put(G: Object, name_: String, p: Vector2, dir: Vector2, sc: Vector3
 	var fall := Vector2(float(G.call("height_at", p.x + e, p.y)) - float(G.call("height_at", p.x - e, p.y)),
 		float(G.call("height_at", p.x, p.y + e)) - float(G.call("height_at", p.x, p.y - e))) / (2.0 * e)
 	var up := 1.0 / sqrt(1.0 + fall.length_squared())
-	if bool(gates["face"]) and up < UP:
+	if bool(gates["face"]) and up < steepest:
 		return
 	if KRand.mix32(h ^ 0x33) & 1:
 		sc.x = -sc.x
@@ -211,7 +285,7 @@ static func _put(G: Object, name_: String, p: Vector2, dir: Vector2, sc: Vector3
 	var soil: Color = row.call("soil_of", up)
 	var green: float = (ctx["lie"] as Object).call("green", p.x, p.y, g0)
 	out.append({
-		"uid": h & 0x7FFFFFFF, "cls": "crag", "key": "own/" + name_, "mir": false, "set": "own", "geo": name_, "cover": "crag",
+		"uid": h & 0x7FFFFFFF, "cls": cls, "key": "own/" + name_, "mir": false, "set": "own", "geo": name_, "cover": "crag",
 		"xf": Transform3D(B, Vector3(p.x, y, p.y) - o),
 		"color": Color(rock.r, rock.g, rock.b, g0),
 		"custom": Color(fall.x, fall.y, pack_rgb(soil), floorf(_u(h, 0x99) * 255.99) + 256.0 * floorf(clampf(green, 0.0, 1.0) * 255.99)),

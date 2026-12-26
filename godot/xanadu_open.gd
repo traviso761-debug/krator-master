@@ -332,10 +332,13 @@ func _setup_life() -> void:
 			grass.set("sampler", sampler)
 			grass.set("cam", cam)
 			metrics["grass_ms"] = Time.get_ticks_msec() - t1
-			# THE NEAR BUSHES (xanadu/xa_bushes.gd): the shader's painted bushes as meshes inside 210 m, the same cells. --no-bushes
+			# THE BUSHES (xanadu/xa_bushes.gd): the shader's painted bushes as meshes, the same cells: of real leaves inside 210 m, and as
+			# plain lumps on to 1.1 km (650 m with the plainest look). --no-bushes, --no-far-scrub, --old-scrub
 			if not OS.get_cmdline_user_args().has("--no-bushes"):
 				bushes = XaBushes.new()
 				bushes.name = "NearBushes"
+				if str(look.get("tier", "")) == "low":
+					bushes.set("far_to", XaBushes.FAR_LOW)
 				bushes.set("sampler", sampler)
 				bushes.set("cam", cam)
 				anchor.add_child(bushes)

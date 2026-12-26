@@ -1,7 +1,8 @@
 extends SceneTree
 ## THE GROUND AT A WALKER'S FEET, ALONE (krator/near_ground.gd): the drawn world's own land with the biomes' soils, its middle shapes and its worn
-## trails (with -- --soils), the near ground, the field stones and the crags past it (krator/rocks; --no-field-stones, --no-crags), a sun and a sky, and
-## nothing else: no towns, stations, plants, other rocks or carved rivers. For tuning a soil's relief and stones (`near` in
+## trails (with -- --soils), the near ground, the field stones, the crags and the ledges past it (krator/rocks; --no-field-stones, --no-crags,
+## --no-ledges), the shrubs (xanadu/xa_bushes.gd; --no-bushes, --no-far-scrub), a sun and a sky, and nothing else: no towns, stations, plants, other
+## rocks or carved rivers. For tuning a soil's relief and stones (`near` in
 ## data/xanadu-sphere/terrain_rules.json) in a minute a round; the world itself is shot by tests/xanadu_terrain_look.gd. Never headless:
 ##   python tools/harness.py lock --priority --lane rtx -- <godot> --path godot --resolution 1280x720 --script res://tests/xanadu_near_ground_look.gd -- --out=<dir>
 ## --only=a,b            these spots (VIEWS)
@@ -10,8 +11,10 @@ extends SceneTree
 ## --sun=<height>,<turn> degrees (24,-60)
 ## --sky=<hour>          the game's own sky, light and grade at that hour instead (krator/sky.gd, xanadu/xa_look.gd; --look=, --old-light)
 ## --near=<soil>:<rise>,<shape>,<m>,<wide>,<stones>   another relief for a soil, tried without writing it down
+## --also=<name>:<uniform>=<value>[,...]   the picture once more with these of the ground's own numbers so (as often as it is given)
 ## --maps                the maps too: relief, lumps, stones, grass, and the sun's and the sky's shares, <name>_lie4.png and so on
 ## --time=<n>            no pictures: what a frame costs the card and the script, n frames a state
+## --count               no pictures: how much a frame draws, in the view and in the sun's shadow maps (objects, triangles, draws)
 
 const Region := preload("res://krator/xa_region_ground.gd")
 const BiomeSoils := preload("res://krator/biome_soils.gd")
@@ -22,6 +25,8 @@ const LandShape := preload("res://krator/land_shape.gd")
 const LandWays := preload("res://krator/land_ways.gd")
 const SkyScript := preload("res://krator/sky.gd")
 const XaLook := preload("res://xanadu/xa_look.gd")
+const XaSampler := preload("res://xanadu/xa_sampler.gd")
+const XaBushes := preload("res://xanadu/xa_bushes.gd")
 ## name, the eye's place (the drawn world's own metres), its height over the ground, the place looked at, the view's angle
 const VIEWS := [
 	["high_rift", -155334.0, -59682.0, 1.7, -155450.0, -59500.0, 60.0],
@@ -34,6 +39,7 @@ const VIEWS := [
 
 var out_dir := ""
 var stones: Node3D = null
+var bushes: Node3D = null
 
 
 func _initialize() -> void:
@@ -92,6 +98,12 @@ func _run() -> void:
 	stones.call("setup", region, {"slope_shift": 0.15, "lie": BiomeLie.make(region.get("off"))})
 	if stones.get("G") != null:
 		(stones.get("ctx") as Dictionary)["packs"] = false
+	if not OS.get_cmdline_user_args().has("--no-bushes"):
+		var smp: RefCounted = XaSampler.new(region, null)
+		smp.set("lie", BiomeLie.make(region.get("off")))
+		bushes = XaBushes.new()
+		bushes.set("sampler", smp)
+		anchor.add_child(bushes)
 	print("near ground ", laid, "; world ", Time.get_ticks_msec() - t0, " ms")
 	if not laid:
 		quit(1)
@@ -194,7 +206,10 @@ func _view(v: Array, region: RefCounted, near: NearGround, cam: Camera3D, sun: D
 	RenderingServer.render_loop_enabled = true
 	(region.get("mat_ground") as ShaderMaterial).set_shader_parameter("noise_off", org)
 	stones.call("plan_now", Vector3(from.x, y + float(v[3]), from.y))
-	print("%s: field stones %s" % [v[0], (stones.get("stats") as Dictionary).get("by_class")])
+	if bushes != null:
+		bushes.call("rebuild", from)
+		bushes.call("rebuild_far", from)
+	print("%s: field stones %s, shrubs %s" % [v[0], (stones.get("stats") as Dictionary).get("by_class"), [bushes.get("count"), bushes.get("far_count")] if bushes != null else []])
 	for s: String in _arg("states", "on,off").split(","):
 		near.on = s == "on"
 		root.disable_3d = true      # (only the maps are drawn until they are whole: a picture a frame would take a software card minutes)
@@ -206,18 +221,46 @@ func _view(v: Array, region: RefCounted, near: NearGround, cam: Camera3D, sun: D
 			n += 1
 			if n > 5 and near.settled():
 				break
+		var count := OS.get_cmdline_user_args().has("--count")
+		root.scaling_3d_scale = 0.25 if count else 1.0      # (which stage of a mesh is drawn goes by the window, not by this)
 		root.disable_3d = false
 		await process_frame
 		await process_frame
 		await RenderingServer.frame_post_draw
+		if count:
+			var said := PackedStringArray()
+			for q in [Viewport.RENDER_INFO_TYPE_VISIBLE, Viewport.RENDER_INFO_TYPE_SHADOW]:
+				said.append("%d objects, %.2f million triangles, %d draws" % [root.get_render_info(q, Viewport.RENDER_INFO_OBJECTS_IN_FRAME),
+					root.get_render_info(q, Viewport.RENDER_INFO_PRIMITIVES_IN_FRAME) / 1.0e6, root.get_render_info(q, Viewport.RENDER_INFO_DRAW_CALLS_IN_FRAME)])
+			print("COUNT %s %s: in the view %s; in its shadows %s" % [v[0], s, said[0], said[1]])
+			continue
 		var k := int(_arg("time", "0"))
 		if k > 0:
 			await _time(v[0], s, k, near, cam)
 			continue
 		root.get_texture().get_image().save_png("%s/%s_%s.png" % [out_dir, v[0], s])
+		for a: String in OS.get_cmdline_user_args():
+			if a.begins_with("--also="):
+				await _also(a.substr(7), "%s/%s_%s" % [out_dir, v[0], s], region)
 		if s == "on" and OS.get_cmdline_user_args().has("--maps"):
 			near.save_maps("%s/%s" % [out_dir, v[0]])
 		print("%s %s: ground %d ms, near ground after %d frames, reach %s, %s" % [v[0], s, t1 - t0, n, near.reach, near.stats])
+
+
+## the same once more with a few of the ground's numbers changed
+func _also(what: String, to: String, region: RefCounted) -> void:
+	var was := []
+	for q: String in what.get_slice(":", 1).split(","):
+		for m: ShaderMaterial in [region.get("mat_ground"), region.get("mat_near")]:
+			if m != null:
+				was.append([m, q.get_slice("=", 0), m.get_shader_parameter(q.get_slice("=", 0))])
+				m.set_shader_parameter(q.get_slice("=", 0), str_to_var(q.get_slice("=", 1)))
+	for i in 2:
+		await process_frame
+	await RenderingServer.frame_post_draw
+	root.get_texture().get_image().save_png("%s_%s.png" % [to, what.get_slice(":", 0)])
+	for w: Array in was:
+		(w[0] as ShaderMaterial).set_shader_parameter(w[1], w[2])
 
 
 func _time(id: String, state: String, k: int, near: NearGround, cam: Camera3D) -> void:

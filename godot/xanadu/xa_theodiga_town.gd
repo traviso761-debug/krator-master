@@ -694,7 +694,7 @@ func build_planting(parent: Node3D) -> void:
 		var mm := MultiMesh.new()
 		mm.transform_format = MultiMesh.TRANSFORM_3D
 		mm.use_colors = true
-		mm.mesh = XaBushes._bush_mesh(q)
+		mm.mesh = XaBushes.near_mesh(q)
 		mm.instance_count = tl.size()
 		for m in range(tl.size()):
 			mm.set_instance_transform(m, tl[m])

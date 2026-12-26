@@ -239,6 +239,7 @@ func _apply(bk: String, recs: Array, ms: float) -> void:
 			continue
 		var buf := PackedFloat32Array()
 		var rmax := 0.0
+		var smax := 0.0
 		var rows: Array = []
 		for r: Dictionary in L:
 			var xf: Transform3D = r["xf"]
@@ -248,6 +249,7 @@ func _apply(bk: String, recs: Array, ms: float) -> void:
 			buf.append_array(PackedFloat32Array([b.x.x, b.y.x, b.z.x, xf.origin.x, b.x.y, b.y.y, b.z.y, xf.origin.y, b.x.z, b.y.z, b.z.z, xf.origin.z,
 				c.r, c.g, c.b, c.a, u.r, u.g, u.b, u.a]))
 			rmax = maxf(rmax, float(r["r"]))
+			smax = maxf(smax, maxf(b.x.length_squared(), maxf(b.y.length_squared(), b.z.length_squared())))
 			rows.append({"uid": r["uid"], "cls": r["cls"], "piece": key, "mir": r["mir"], "at": xf.origin})
 		var mm := MultiMesh.new()
 		mm.transform_format = MultiMesh.TRANSFORM_3D
@@ -262,6 +264,9 @@ func _apply(bk: String, recs: Array, ms: float) -> void:
 		mmi.visibility_range_end = KratorCells.size_range(rmax, PX)
 		mmi.visibility_range_end_margin = mmi.visibility_range_end * 0.1
 		mmi.visibility_range_fade_mode = GeometryInstance3D.VISIBILITY_RANGE_FADE_SELF
+		if r0["set"] == "own":
+			# (the engine picks a mesh's coarser stage by the size it was made in, and does not know that a cliff of 22 m stands here at a third of it)
+			mmi.lod_bias = clampf(sqrt(smax), 0.05, 4.0)
 		var smin := SHADOW_FAR_R if far else SHADOW_NEAR_R
 		mmi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_ON if rmax >= smin else GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		mmi.set_meta("krator_records", rows)

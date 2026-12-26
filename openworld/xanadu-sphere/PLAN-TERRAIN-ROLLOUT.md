@@ -364,6 +364,8 @@ from sixty metres off was airbrushed. Three pictures fill that gap (`godot/tools
   from one to the other it hung in strips, like torn posters.
 - **A meadow and a stony slope,** seen from above, where the drawn grass and the near ground leave off (24 to 80 m): hummocks and tussocks, straw where they
   catch the light; or scanned stones by the thousand, as many as the soil is stony. None on a dune, a pan or a salt.
+  Since 2026-12-26 a slope is read by its height and along its contours, three times as long as high: from above, a hillside seen along its valley, at some
+  ten degrees, was brush strokes (0.4 % more by the compiler's estimate, in the same registers).
 
 A pixel is rock or it is meadow or it is rubble, so one read serves for all three. By the compiler's estimate it costs the shader 0.7% (32,193 cycles in 95 registers,
 31,948 before); read one by one, in two registers more, it was a quarter. **Dropped:** pieces of scanned
@@ -416,6 +418,15 @@ slice". Sixteen places shot on foot beside the slice said: the ground at one's f
 - **Standing rock** (`godot/krator/rocks/krock_crag.gd`; `--no-crags`): the slice's scans, in the biome's own rock, let into the steep sides of knolls and here and there
   beside a trail, with what broke off them at the foot. `"crags"` in the biome's `"land"` says how many. The scans were taken from in front; the two thirds of a
   piece they do not show wear the wall of scans of T5b.
+- **Rock that breaks out of the hillsides** (2026-12-26, the same file; `--no-ledges`): lines of low cliffs, 2 to 17 m, along the beds, each at one height all round its
+  hill, or, where the rock has no beds, half of them ribs that run down the slope; to 2.2 km, as many as the biome has crags. On a slope seen at ten degrees every picture
+  laid on the ground is drawn out: what stands on it shows how far off it is, and how steep. Xanadu's own rock comes out from 43 degrees (it was
+  48; every other biome's comes out between 34 and 42), so its steep sides are pale beds of tuff over red scree and not one slope of red.
+- **Shrubs as far as a kilometre** (2026-12-26, `godot/xanadu/xa_bushes.gd`; `--no-far-scrub`, `--old-scrub`): the ground paints a shrub on every cell of 8 m that has one, and to
+  210 m a real one stood there. They stand to 1,150 m now (650 m with the plainest look), the far ones as plain lumps in the same light and tone, 108 triangles each and 24 past
+  half a kilometre; the near ones have boughs of juniper, saltbush and shelf oak from the library's cards (`godot/tools/bake_scrub_leaves.py`) in place of leaves drawn a
+  hand long; and here and there they close to thickets some 30 m across. **Cured on the way:** since the cells were baked to a tile of a kilometre (2026-12-11) no shrub had stood on its own paint,
+  and the hills were strewn with the flat ovals of shrubs that were not there.
 - **Flowers** (`godot/krator/wildflowers/flower_plants.gd`; `--old-flowers`): plants with leaves, stems and four shapes of head in place of crossed cards, in drifts that thin
   out at the edge in place of ruled beds. The palettes and the patches that read from afar are the owner's and stay.
 - **Leaves** (`godot/shaders/lib/land_green.gdshaderinc`; `--no-land-green`): the green ones are drawn toward their biome's own grass (`"green"` in its `"woods"`), and none
@@ -426,7 +437,9 @@ slice". Sixteen places shot on foot beside the slice said: the ground at one's f
   hundred and more of the screen's. One small picture of clumps of leaves, shared by all, breaks its outline and gives it lights and darks. 0.6 % more for a card's shader,
   and nothing to bake again.
 - **The light** (`godot/xanadu/xa_look.gd` `DAY`; `--old-light`): by day a stronger, warmer sun, haze that takes the sky's colour, and the slice's own grade (`hero_grade.gd`) with
-  this world's numbers. Dawn, night and the eclipse are as they were.
+  this world's numbers. Dawn, night and the eclipse are as they were. In the shade there is the light that sunlit ground throws back, as warm as the ground
+  is (`fill`: it goes with the sun's strength and height), beside the blue of the sky: without it whole valleys in a mountain's shade were blue and nearly
+  black. It is the engine's plain ambient colour, so it costs nothing; bounce light worked out for real (SDFGI) stays with the `photo` tier.
 
 ## 6. The checks
 

@@ -934,6 +934,10 @@ vec2 forest_tilt = vec2(0.0);
 						// (the owner, 2026-12-09: the middle distance's bushes "look almost like skin tags all over the landscape": one cell in
 						// two to five, every one a hard dark disc of one size. Now fewer, in drifts, of many sizes, near the sward's tone, soft-edged)
 						float bden = 0.04 + 0.18 * smoothstep(0.45, 0.85, vn(sq * 0.006 + vec2(7.0, 3.0)));
+#ifdef BIOME_SOILS
+						vec2 aslant = vec2(0.8 * sq.x - 0.6 * sq.y, 0.6 * sq.x + 0.8 * sq.y);
+						bden += 0.55 * smoothstep(0.70, 0.80, vn(aslant * 0.031 + vec2(19.0, 43.0)));      // (and in thickets, some thirty metres across)
+#endif
 						if (caa <= 0.0) {
 							alb = mix(alb, alb * (1.0 - 0.3 * bden), sw);   // a far pixel: the bushes' and their shadows' mean
 							continue;
@@ -946,6 +950,14 @@ vec2 forest_tilt = vec2(0.0);
 						vec2 sg = (sq + normalize(sxz + vec2(1e-5, 0.0)) * off) / csz + vec2(3.7, 11.9);
 						vec4 scl = cell_at(sg, 1.0);   // the bushes' layer, where the sun's ray meets a bush's height (its nearest bush)
 						float shd = step(scl.w, bden) * smoothstep(1.1, 0.8, scl.z);
+#ifdef BIOME_SOILS
+						// (2026-12-26: as many as stand there, and those very ones: xanadu/xa_bushes.gd bush_of, its share. Each was drawn as
+						// strongly as grass grew: on a thin slope a crowd of faint flat ovals with no shrub on them)
+						bush *= step(0.12 + 0.60 * fract(floor(ch * 255.0 + 0.5) * 0.618034), grass * green);
+						shd *= step(0.12 + 0.60 * fract(floor(scl.w * 255.0 + 0.5) * 0.618034), grass * green);
+						bush /= max(grass * green, 0.12);
+						shd /= max(grass * green, 0.12);
+#endif
 						// three families of shrub (xanadu/xa_bushes.gd bush_colour, the same): deep olive, blue-green, yellow-green
 						float bfam = hsh(ci + vec2(13.0, 57.0));
 						vec3 bca = bfam > 0.8 ? vec3(0.060, 0.080, 0.022) : (bfam > 0.5 ? vec3(0.030, 0.066, 0.046) : vec3(0.040, 0.072, 0.028));

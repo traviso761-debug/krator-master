@@ -49,6 +49,13 @@ plain sides, and those wear the wall of scans the land's own cliffs wear (`crag_
 the walker is solid. Kept out of what every class is kept out of,
 and off the trails. Only with `--soils`; `--no-crags` turns them off. Test: `tests/xanadu_crags_test.gd` (headless, on the drawn world).
 
+**Ledges** (2026-12-26, the class `ledge`, `_ledges` in `krock_crag.gd`): the rock that breaks out of a hillside of 19 to 63 degrees. Where the biome's
+rock lies in beds, a line of one to seven slabs, 2.4 to 17 m high, along the contour at the height at which a hard bed comes to the day
+(one every 46 m or so, the same height all round the hill: `bed_height`), with gaps in it; where it does not, half the lines are ribs that run down
+the slope. Below them a few of their blocks, of one kind to a square of 512 m, so that a far block of the streamer keeps to three nodes. As
+many as the biome has crags, in the same rock, seat and keep-outs; all of them in the far ring, to 2.2 km. `--no-ledges` turns them off; the same
+test. The scans are drawn at a third of their size to twice it, which the engine does not count when it picks a mesh's coarser stage: the streamer tells it (`lod_bias`).
+
 **Tests**: `tests/third_party/rock_scatter_test.gd` (headless; each rule with its negative), `rock_scatter_shots.gd` (windowed
 on a GPU lane). `tools/rock_meta.gd` rewrites `rocks.json`'s `meta` after a rock set changes.
 

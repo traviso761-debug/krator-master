@@ -6,14 +6,25 @@ extends Node3D
 ## comes near, where it was. Under the scene's anchor, in its frame (as the sward and the plants), rebuilt as the eye moves 24 m.
 ## Kept off what the sward keeps off: water, a town's core, slopes too steep for it; and clear of a trail by its own radius and
 ## the tread (the plants' test: xa_flora.gd _in_house).
+##
+## AND FAR (2026-12-26, the owner: "wanting to get every place up to the quality of the hero slice"): past those the paint alone was left, and on a
+## hillside seen along its valley, at some ten degrees, a painted shrub is a flat oval and a whole slope is brush strokes. So the same shrubs stand out to
+## FAR as well, as plain lumps of leaves (shaders/far_scrub.gdshader): blocks of 256 m, each worked out once on a worker and kept while it is in reach.
+## Where the near ones stand they give way to them. Off: --no-far-scrub
 
 const XaFlora := preload("res://xanadu/xa_flora.gd")
 
 const CELL := 8.0                     # es_ground.gdshader's sward layer 1
 const OFF := Vector2(3.7, 11.9)       # its lattice offset (vec2(3.7, 11.9) * lay, lay 1)
+const TILE := 128.0                   # the cells a side of the tile it reads them from
 const NEAR := 210.0                   # drawn within this of the eye (the paint comes in at 120-220 m)
 const MOVE := 24.0
 const HEIGHT := 2.4                   # the painted shadow's bush height
+const FAR := 1150.0                   # metres from the eye as far as the plain ones stand, and with the plainest look
+const FAR_LOW := 650.0
+const FC := 32                        # cells a side of a block of them
+const FAR_LOOK := preload("res://shaders/far_scrub.gdshader")
+const NEAR_LOOK := preload("res://shaders/near_scrub.gdshader")
 const LIFT := 1.5                     # es_ground's bc is a ground albedo before its lighting lift; a leaf's own albedo, matched by eye on the RTX shots
 
 var sampler: RefCounted = null        # xanadu/xa_sampler.gd: terrain_h, slope, water_h, kept_out (scene frame)
@@ -48,16 +59,25 @@ static func vn(px: float, pz: float) -> float:
 	return lerpf(lerpf(a, b, ux), lerpf(c, d, ux), uz)
 
 
-## the painted bush of a cell (cell indices in the shader's lattice), or an empty array: [x, z, radius m, colour mix, family]
-static func bush_of(ci: float, cj: float) -> Array:
-	var ox := hsh(ci + 5.0, cj + 74.0) * 0.7 + 0.15
-	var oz := hsh(ci + 83.0, cj + 9.0) * 0.7 + 0.15
+## the painted bush of a cell (cell indices in the shader's lattice), or an empty array: [x, z, radius m, colour mix, family, its share]. The paint reads
+## its cells from a tile of 128 of them (esper/cells/ground_cells.res, godot/tools/bake_ground_cells.py, since 2026-12-11), so where a bush sits, how
+## wide it is and whether it is one go by the cell in that tile, the draw as the byte it is there (to 2026-12-26 they went by the cell itself: no shrub
+## stood on its own paint). share: the least grass it grows in, 0 to 1 (_stands; es_ground.gdshader asks the same). thickets: and closed thickets of them,
+## some thirty metres across, as the ground paints them with the biomes' soils
+static func bush_of(ci: float, cj: float, thickets := false) -> Array:
+	var ti := fposmod(ci, TILE)
+	var tj := fposmod(cj, TILE)
+	var ox := hsh(ti + 5.0, tj + 74.0) * 0.7 + 0.15
+	var oz := hsh(ti + 83.0, tj + 9.0) * 0.7 + 0.15
 	var sq := (Vector2(ci + ox, cj + oz) - OFF) * CELL      # the bush's centre in the shader's sq (v_w + noise_off: the scene frame)
 	var bden := 0.04 + 0.18 * smoothstep(0.45, 0.85, vn(sq.x * 0.006 + 7.0, sq.y * 0.006 + 3.0))
-	if hsh(ci + 47.0, cj + 29.0) >= bden:
+	if thickets:
+		bden += 0.55 * smoothstep(0.70, 0.80, vn((0.8 * sq.x - 0.6 * sq.y) * 0.031 + 19.0, (0.6 * sq.x + 0.8 * sq.y) * 0.031 + 43.0))
+	var drawn := roundf(hsh(ti + 47.0, tj + 29.0) * 255.0)
+	if drawn > bden * 255.0:
 		return []
-	var rad := (0.14 + 0.38 * pow(hsh(ci + 19.0, cj + 3.0), 1.6)) * CELL
-	return [sq.x, sq.y, rad, hsh(ci + 9.0, cj + 9.0), hsh(ci + 13.0, cj + 57.0)]
+	var rad := (0.14 + 0.38 * pow(hsh(ti + 19.0, tj + 3.0), 1.6)) * CELL
+	return [sq.x, sq.y, rad, hsh(ci + 9.0, cj + 9.0), hsh(ci + 13.0, cj + 57.0), 0.12 + 0.60 * fposmod(drawn * 0.618034, 1.0)]
 
 
 ## THE COLOUR (es_ground.gdshader's bc, the same function): three families of shrub, a deep olive (half of them), a blue-green
@@ -80,7 +100,7 @@ func _ready() -> void:
 		var mm := MultiMesh.new()
 		mm.transform_format = MultiMesh.TRANSFORM_3D
 		mm.use_colors = true
-		mm.mesh = _bush_mesh(q)
+		mm.mesh = near_mesh(q)
 		var mmi := MultiMeshInstance3D.new()
 		mmi.name = "NearBushes%d" % q
 		mmi.multimesh = mm
@@ -104,6 +124,9 @@ func _exit_tree() -> void:
 	if _task >= 0:
 		preload("res://krator/kworkers.gd").join(_task)
 		_task = -1
+	if _far_task >= 0:
+		preload("res://krator/kworkers.gd").join(_far_task)
+		_far_task = -1
 
 
 ## over this smoothed speed (m/s) no rebuild starts (as the sward's pause_speed: at 160 m/s one ran every 0.15 s, a worker
@@ -116,9 +139,7 @@ var _prev := Vector2.INF
 func _process(dt: float) -> void:
 	if sampler == null or cam == null or not is_inside_tree():
 		return
-	if _task >= 0:
-		if not WorkerThreadPool.is_task_completed(_task):
-			return
+	if _task >= 0 and WorkerThreadPool.is_task_completed(_task):
 		WorkerThreadPool.wait_for_task_completion(_task)
 		_task = -1
 		_mutex.lock()
@@ -133,7 +154,8 @@ func _process(dt: float) -> void:
 		var d := e2.distance_to(_prev)
 		_spd = 0.0 if d > 60.0 else lerpf(_spd, d / dt, clampf(dt * 6.0, 0.05, 1.0))
 	_prev = e2
-	if e2.distance_to(_last) < MOVE or _spd > pause_speed:
+	_far_step(e2)
+	if _task >= 0 or e2.distance_to(_last) < MOVE or _spd > pause_speed:
 		return
 	_last = e2
 	_task = WorkerThreadPool.add_task(func() -> void:
@@ -146,7 +168,7 @@ func _process(dt: float) -> void:
 
 ## true while a rebuild is in flight (a test waits for it)
 func is_busy() -> bool:
-	return _task >= 0
+	return _task >= 0 or _far_task >= 0
 
 
 ## the bushes round a scene-frame point, placed and drawn now (a test, a jump)
@@ -159,6 +181,11 @@ func rebuild(at: Vector2) -> void:
 	_apply(_place(at))
 
 
+## and the far ones round it
+func rebuild_far(at: Vector2) -> void:
+	_far_step(at, true)
+
+
 ## the bushes round a scene-frame point: [transforms, per shape [transforms, colours]]. Reads the sampler and the plants'
 ## footprints only (a worker)
 func _place(at: Vector2) -> Array:
@@ -168,48 +195,64 @@ func _place(at: Vector2) -> Array:
 		per.append([[], []])
 	var s0 := at / CELL + OFF
 	var n := int(ceil(NEAR / CELL)) + 1
-	var gmax: float = sampler.get("grass_slope_max") if sampler.get("grass_slope_max") != null else 0.42
-	var fl: Variant = sampler.get("flora")
-	var lie: Variant = sampler.get("lie")
-	var ways: Variant = (sampler.get("ground") as Object).get("land_ways") if sampler.get("ground") != null else null
 	for j in range(-n, n + 1):
 		for i in range(-n, n + 1):
-			var ci := floorf(s0.x) + i
-			var cj := floorf(s0.y) + j
-			var b := bush_of(ci, cj)
+			var b := _stands(floorf(s0.x) + i, floorf(s0.y) + j, at, NEAR)
 			if b.is_empty():
 				continue
-			var x: float = b[0]
-			var z: float = b[1]
-			if Vector2(x, z).distance_to(at) > NEAR:
-				continue
-			var r: float = b[2]
-			var b_out := bool(sampler.call("kept_out_bush", x, z)) if sampler.has_method("kept_out_bush") else bool(sampler.call("kept_out", x, z))
-			if b_out or float(sampler.call("slope", x, z)) > gmax:
-				continue
-			if fl != null and bool((fl as Object).call("_in_house", x, z, r + 1.5 - XaFlora.TRAIL_CLEAR)):
-				continue
-			if ways != null and absf(float(ways.call("near", x, z, r + 1.3))) < r + 1.3:
-				continue
-			var y: float = sampler.call("terrain_h", x, z)
-			if float(sampler.call("water_h", x, z)) > y - 0.2:
-				continue
-			if lie != null:
-				# where the ground is drawn by the biomes' rules it paints a bush as strongly as grass stands there and is green
-				var q: PackedFloat32Array = lie.call("grass", x, z, y, 1.0 - float(sampler.call("slope", x, z)), float(sampler.call("shore_moisture", x, z)))
-				if q[0] * q[4] < 0.12 + 0.60 * hsh(ci + 101.0, cj + 211.0):
-					continue
-			var shape := int(hsh(ci + 23.0, cj + 37.0) * SHAPES.size()) % SHAPES.size()
-			var sh: Vector2 = SHAPES[shape]
-			var yaw := hsh(ci + 61.0, cj + 17.0) * TAU
-			var hgt := HEIGHT * sh.y * (0.8 + 0.4 * hsh(ci + 3.0, cj + 41.0))
-			var rw := r * sh.x
-			var basis := Basis(Vector3.UP, yaw).scaled(Vector3(rw, hgt, rw * (0.8 + 0.25 * hsh(ci + 71.0, cj + 2.0))))
-			var tf := Transform3D(basis, Vector3(x, y - 0.25, z))
-			xs.append(tf)
-			(per[shape][0] as Array).append(tf)
-			(per[shape][1] as Array).append(bush_colour(float(b[3]), float(b[4])) * LIFT)
-	return [xs, per]
+			xs.append(b[0])
+			(per[b[1]][0] as Array).append(b[0])
+			(per[b[1]][1] as Array).append(b[2])
+	return [xs, per, at]
+
+
+## the bush of a cell as it stands: [its place and size, its shape, its colour]; an empty array where the cell has none, or something keeps it off, or it is
+## more than `reach` metres from `from`. far: by the ground's own heights, not those of the lattice the sward lays round the walker
+func _stands(ci: float, cj: float, from := Vector2.ZERO, reach := INF, far := false) -> Array:
+	var lie: Variant = sampler.get("lie")
+	var b := bush_of(ci, cj, lie != null)
+	if b.is_empty():
+		return []
+	var x: float = b[0]
+	var z: float = b[1]
+	if is_finite(reach) and Vector2(x, z).distance_to(from) > reach:
+		return []
+	var gmax: float = sampler.get("grass_slope_max") if sampler.get("grass_slope_max") != null else 0.42
+	var fl: Variant = sampler.get("flora")
+	var ways: Variant = (sampler.get("ground") as Object).get("land_ways") if sampler.get("ground") != null else null
+	var r: float = b[2]
+	var b_out := bool(sampler.call("kept_out_bush", x, z)) if sampler.has_method("kept_out_bush") else bool(sampler.call("kept_out", x, z))
+	if b_out:
+		return []
+	var hgt_at := "terrain_h_quick" if far and sampler.has_method("terrain_h_quick") else "terrain_h"
+	var steep := 0.0
+	if far:
+		var gx := float(sampler.call(hgt_at, x + 2.5, z)) - float(sampler.call(hgt_at, x - 2.5, z))
+		var gz := float(sampler.call(hgt_at, x, z + 2.5)) - float(sampler.call(hgt_at, x, z - 2.5))
+		steep = 1.0 - 5.0 / sqrt(gx * gx + 25.0 + gz * gz)
+	else:
+		steep = sampler.call("slope", x, z)
+	if steep > gmax:
+		return []
+	if fl != null and bool((fl as Object).call("_in_house", x, z, r + 1.5 - XaFlora.TRAIL_CLEAR)):
+		return []
+	if ways != null and absf(float(ways.call("near", x, z, r + 1.3))) < r + 1.3:
+		return []
+	var y: float = sampler.call(hgt_at, x, z)
+	if float(sampler.call("water_h", x, z)) > y - 0.2:
+		return []
+	if lie != null:
+		# where the ground is drawn by the biomes' rules it paints a bush as strongly as grass stands there and is green
+		var q: PackedFloat32Array = lie.call("grass", x, z, y, 1.0 - steep, float(sampler.call("shore_moisture", x, z)))
+		if q[0] * q[4] < float(b[5]):
+			return []
+	var shape := int(hsh(ci + 23.0, cj + 37.0) * SHAPES.size()) % SHAPES.size()
+	var sh: Vector2 = SHAPES[shape]
+	var yaw := hsh(ci + 61.0, cj + 17.0) * TAU
+	var hgt := HEIGHT * sh.y * (0.8 + 0.4 * hsh(ci + 3.0, cj + 41.0))
+	var rw := r * sh.x
+	var basis := Basis(Vector3.UP, yaw).scaled(Vector3(rw, hgt, rw * (0.8 + 0.25 * hsh(ci + 71.0, cj + 2.0))))
+	return [Transform3D(basis, Vector3(x, y - 0.25, z)), shape, bush_colour(float(b[3]), float(b[4])) * LIFT]
 
 
 func _apply(r: Array) -> void:
@@ -224,6 +267,191 @@ func _apply(r: Array) -> void:
 			_mms[q].set_instance_color(m, cl[m])
 	count = xs.size()
 	placed = xs
+	if r.size() > 2:
+		_near_at = r[2]
+
+
+# ------------------------------------------------------------------------------------------------------------------- the far ones
+var far_to := FAR
+var far_count := 0
+var _far := {}                          # a block (Vector2i) -> its MultiMeshInstance3D, null where nothing stands on it
+var _far_at := Vector2(INF, INF)        # where they were last asked for
+var _far_task := -1
+var _far_res: Array = []                # [block, its buffer], from the worker
+var _far_mat: ShaderMaterial = null
+var _far_body: ArrayMesh = null
+var _near_at := Vector2(INF, INF)       # the middle of the near ones that are drawn
+var _hole := Vector3.INF
+
+
+static func far_wanted() -> bool:
+	return not OS.get_cmdline_user_args().has("--no-far-scrub")
+
+
+## the blocks within reach of a scene-frame point, the nearest first
+func _far_blocks(e: Vector2) -> Array:
+	var bm := CELL * FC
+	var out: Array = []
+	var c := Vector2i(((e / CELL + OFF) / FC).floor())
+	var n := int(ceil(far_to / bm)) + 1
+	for j in range(-n, n + 1):
+		for i in range(-n, n + 1):
+			var k := c + Vector2i(i, j)
+			var mid := (Vector2(k) * FC + Vector2.ONE * (0.5 * FC) - OFF) * CELL
+			var d := (mid - e).abs() - Vector2.ONE * (0.5 * bm)
+			if Vector2(maxf(d.x, 0.0), maxf(d.y, 0.0)).length() < far_to + 60.0:
+				out.append([mid.distance_squared_to(e), k])
+	out.sort_custom(func(a: Array, b: Array) -> bool: return a[0] < b[0])
+	return out.map(func(a: Array) -> Vector2i: return a[1])
+
+
+## a block's shrubs as a MultiMesh's buffer, their places from the block's own middle (a worker)
+func _far_plan(k: Vector2i) -> PackedFloat32Array:
+	var mid := (Vector2(k) * FC + Vector2.ONE * (0.5 * FC) - OFF) * CELL
+	var buf := PackedFloat32Array()
+	for j in FC:
+		for i in FC:
+			var ci := float(k.x * FC + i)
+			var cj := float(k.y * FC + j)
+			var b := _stands(ci, cj, Vector2.ZERO, INF, true)
+			if b.is_empty():
+				continue
+			var t: Transform3D = b[0]
+			var u := t.basis
+			var c: Color = b[2]
+			buf.append_array(PackedFloat32Array([u.x.x, u.y.x, u.z.x, t.origin.x - mid.x, u.x.y, u.y.y, u.z.y, t.origin.y, u.x.z, u.y.z, u.z.z, t.origin.z - mid.y,
+				c.r, c.g, c.b, 1.0, float(b[1]), hsh(ci + 7.0, cj + 53.0), 0.0, 0.0]))
+	return buf
+
+
+func _far_apply(k: Vector2i, buf: PackedFloat32Array) -> void:
+	if _far.has(k):
+		return
+	var n := buf.size() / 20
+	if n == 0:
+		_far[k] = null
+		return
+	var mid := (Vector2(k) * FC + Vector2.ONE * (0.5 * FC) - OFF) * CELL
+	var mm := MultiMesh.new()
+	mm.transform_format = MultiMesh.TRANSFORM_3D
+	mm.use_colors = true
+	mm.use_custom_data = true
+	mm.mesh = _far_body
+	mm.instance_count = n
+	mm.buffer = buf
+	var mmi := MultiMeshInstance3D.new()
+	mmi.name = "FarScrub_%d_%d" % [k.x, k.y]
+	mmi.multimesh = mm
+	mmi.material_override = _far_mat
+	mmi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF      # (the ground paints it: es_ground.gdshader)
+	mmi.position = Vector3(mid.x, 0.0, mid.y)
+	add_child(mmi)
+	_far[k] = mmi
+	far_count += n
+
+
+## the far ones, a frame (e the eye in the scene's frame); all: every block now (a test, a shot)
+func _far_step(e: Vector2, all := false) -> void:
+	if not far_wanted():
+		return
+	if _far_mat == null:
+		_far_mat = far_material()
+		_far_mat.set_shader_parameter("ends", Vector2(far_to * 0.82, far_to))
+		_far_body = far_mesh()
+	if _far_task >= 0 and (all or WorkerThreadPool.is_task_completed(_far_task)):
+		preload("res://krator/kworkers.gd").join(_far_task)
+		_far_task = -1
+	_mutex.lock()
+	var got := _far_res
+	_far_res = []
+	_mutex.unlock()
+	for q: Array in got:
+		_far_apply(q[0], q[1])
+	if all or _far_task < 0 and e.distance_to(_far_at) > 64.0 and _spd <= pause_speed:
+		_far_at = e
+		var want := _far_blocks(e)
+		var keep := {}
+		for k: Vector2i in want:
+			keep[k] = true
+		for k: Vector2i in _far.keys():
+			if not keep.has(k):
+				if _far[k] != null:
+					far_count -= (_far[k] as MultiMeshInstance3D).multimesh.instance_count
+					(_far[k] as Node).queue_free()
+				_far.erase(k)
+		var todo := want.filter(func(k: Vector2i) -> bool: return not _far.has(k))
+		if all:
+			for k: Vector2i in todo:
+				_far_apply(k, _far_plan(k))
+		elif not todo.is_empty():
+			_far_task = WorkerThreadPool.add_task(func() -> void:
+				for k: Vector2i in todo:
+					var buf := _far_plan(k)
+					_mutex.lock()
+					_far_res.append([k, buf])
+					_mutex.unlock())
+	# (where the near ones stand, as the world lies now)
+	var h := Vector3(0.0, 0.0, -1.0)
+	if is_finite(_near_at.x):
+		var w := global_transform * Vector3(_near_at.x, 0.0, _near_at.y)
+		h = Vector3(w.x, w.z, NEAR)
+	if h != _hole:
+		_hole = h
+		_far_mat.set_shader_parameter("hole", h)
+
+
+## what the far ones are lit and coloured by
+static func far_material() -> ShaderMaterial:
+	var m := ShaderMaterial.new()
+	m.shader = FAR_LOOK
+	var L: Array = []
+	for q in SHAPES.size():
+		for k in 6:
+			L.append(LUMPS[q][k] if k < (LUMPS[q] as Array).size() else Vector4(0.0, 0.3, 0.0, 0.0))
+		L.append(WHOLE[q])
+	m.set_shader_parameter("lumps", PackedVector4Array(L))
+	m.set_shader_parameter("grain", preload("res://krator/kimpostor.gd").leaf_grain())
+	m.set_shader_parameter("grain_m", preload("res://krator/kimpostor.gd").GRAIN_M)
+	return m
+
+
+## one of them: six lumps of 18 triangles and, past half a kilometre, the whole as one lump of 24 (the engine changes over by itself: a stage of the mesh)
+static func far_mesh() -> ArrayMesh:
+	var v := PackedVector3Array()
+	var uv := PackedVector2Array()
+	var near_i := PackedInt32Array()
+	var far_i := PackedInt32Array()
+	for k in 7:
+		var sides := 6 if k < 6 else 8
+		var top := v.size()
+		v.append(Vector3.UP)
+		uv.append(Vector2(k, 0.0))
+		for ring: Vector2 in [Vector2(0.80, 0.60), Vector2(0.97, -0.24)]:
+			for q in sides:
+				var a := TAU * (q + (0.5 if ring.y < 0.0 else 0.0) + 0.37 * k) / sides
+				v.append(Vector3(cos(a) * ring.x, ring.y, sin(a) * ring.x))
+				uv.append(Vector2(k, 0.0))
+		var to := near_i if k < 6 else far_i
+		for q in sides:
+			var a0 := top + 1 + q
+			var a1 := top + 1 + (q + 1) % sides
+			var b0 := top + 1 + sides + q
+			var b1 := top + 1 + sides + (q + 1) % sides
+			to.append_array(PackedInt32Array([top, a0, a1, a0, b0, a1, a1, b0, b1]))
+		if k < 6:
+			near_i = to
+		else:
+			far_i = to
+	var arr := []
+	arr.resize(Mesh.ARRAY_MAX)
+	arr[Mesh.ARRAY_VERTEX] = v
+	arr[Mesh.ARRAY_NORMAL] = v
+	arr[Mesh.ARRAY_TEX_UV] = uv
+	arr[Mesh.ARRAY_INDEX] = near_i
+	var m := ArrayMesh.new()
+	m.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arr, [], {0.5: far_i})
+	m.custom_aabb = AABB(Vector3(-1.3, 0.0, -1.3), Vector3(2.6, 1.6, 2.6))
+	return m
 
 
 ## the shapes: (width, height) against the painted bush's radius and HEIGHT. A domed mound, an upright shrub, a low spreading one
@@ -238,6 +466,123 @@ const LUMPS := [
 		Vector4(0.15, 0.30, 0.52, 0.38), Vector4(-0.12, 0.28, -0.55, 0.40), Vector4(0.30, 0.50, -0.30, 0.34)],
 ]
 const CARDS_PER_LUMP := 26
+const BOUGHS := 60                    # tried on a lump (those that would spring from inside another are left out)
+const WHOLE := [Vector4(0.0, 0.40, 0.0, 0.82), Vector4(0.0, 0.62, 0.0, 0.66), Vector4(0.0, 0.22, 0.0, 0.92)]      # and each as one lump
+
+
+## a shape as it is seen close to (Theodiga's walls grow them too: xa_theodiga_town.gd)
+static func near_mesh(shape: int) -> ArrayMesh:
+	return _bush_mesh(shape) if OS.get_cmdline_user_args().has("--old-scrub") else scrub_mesh(shape)
+
+
+## A SHRUB OF REAL LEAVES, of unit radius and height (2026-12-26; --old-scrub the one below, whose leaves were ovals a hand's length and more, drawn by the
+## script on cards that lay flat on the lumps: ten metres off a heap of straw). Round a dark body boughs of juniper or of close small leaves
+## (godot/tools/bake_scrub_leaves.py): two of three stand out of it, the third lies on it like a shingle
+static func scrub_mesh(shape: int) -> ArrayMesh:
+	var lumps: Array = LUMPS[shape]
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 7741 + shape * 131
+	var st := SurfaceTool.new()
+	st.begin(Mesh.PRIMITIVE_TRIANGLES)
+	for L: Vector4 in lumps:
+		var sph := SphereMesh.new()
+		sph.radius = 1.0
+		sph.height = 2.0
+		sph.radial_segments = 8
+		sph.rings = 4
+		var arr := sph.get_mesh_arrays()
+		var V: PackedVector3Array = arr[Mesh.ARRAY_VERTEX]
+		var I: PackedInt32Array = arr[Mesh.ARRAY_INDEX]
+		for t in I:
+			var v := V[t]
+			var p := Vector3(L.x, L.y, L.z) + v * L.w * 0.80
+			p.y = maxf(p.y, 0.0)
+			var k := _shade(p, v.y).r
+			st.set_color(Color(k, k, k))
+			st.set_uv2(Vector2(clampf(k, 0.0, 1.0), 0.0))
+			st.set_normal(v)
+			st.add_vertex(p)
+	var mesh := st.commit()
+	mesh.surface_set_material(0, scrub_material(true))
+	var pv := PackedVector3Array()
+	var pn := PackedVector3Array()
+	var pu := PackedVector2Array()
+	var pd := PackedVector2Array()
+	var pc := PackedColorArray()
+	var po := PackedFloat32Array()
+	for a in lumps.size():
+		var L: Vector4 = lumps[a]
+		var mid := Vector3(L.x, L.y, L.z)
+		for q in BOUGHS:
+			var fy := 1.0 - (q + 0.5) / BOUGHS * 1.5
+			var fr := sqrt(maxf(1.0 - fy * fy, 0.0))
+			var fa := q * 2.39996 + rng.randf() * 0.6
+			var d := Vector3(cos(fa) * fr, fy, sin(fa) * fr)
+			var root := mid + d * L.w * (0.80 if q % 3 < 2 else 0.95)
+			var hidden := root.y < 0.04
+			for e in lumps.size():
+				var E: Vector4 = lumps[e]
+				hidden = hidden or e != a and root.distance_to(Vector3(E.x, E.y, E.z)) < 0.72 * E.w
+			var r3 := Vector3(rng.randf_range(-1, 1), rng.randf_range(-1, 1), rng.randf_range(-1, 1))
+			var sz := rng.randf_range(0.24, 0.37)
+			var own := Vector2(rng.randi() % 2, rng.randi() % 2 + (0 if shape == 1 else 2))
+			var turned := rng.randf() < 0.5
+			var tone := rng.randf_range(0.86, 1.14)
+			if hidden:
+				continue
+			var ay := (d + Vector3.UP * 0.55 + r3 * 0.25).normalized()
+			var ax := ay.cross(r3).normalized()
+			var low := -0.55
+			if q % 3 == 2:
+				ax = d.cross(r3).normalized()
+				ay = (ax.cross(d).normalized().lerp(Vector3.UP, 0.35) + d * 0.35).normalized()
+				ax = ax * 1.35
+				ay = ay * 1.2
+				low = -1.0
+			if ax.length_squared() < 0.5:
+				ax = ay.cross(Vector3.RIGHT).normalized()
+			var n := (root - Vector3(L.x, L.y * 0.6, L.z)).normalized()
+			var deep := clampf(_shade(root, d.y).r * 0.95, 0.0, 1.0)
+			for m: Vector2 in [Vector2(-1, 0), Vector2(1, 0), Vector2(1, 1), Vector2(-1, 0), Vector2(1, 1), Vector2(-1, 1)]:
+				var o := ax * (m.x * sz) + ay * (sz * (low + 2.0 * m.y))
+				pv.append(root)
+				pn.append(n)
+				pu.append((own + Vector2(0.5 + 0.5 * m.x * (-1.0 if turned else 1.0), 1.0 - m.y)) * Vector2(0.5, 0.25))
+				pd.append(Vector2(lerpf(deep * 0.8, minf(deep * 1.15, 1.0), m.y), 0.0))
+				var k := _shade(root, d.y).r * tone * lerpf(0.80, 1.12, m.y)
+				pc.append(Color(k, k, k))
+				po.append_array(PackedFloat32Array([o.x, o.y, o.z]))
+	var arr := []
+	arr.resize(Mesh.ARRAY_MAX)
+	arr[Mesh.ARRAY_VERTEX] = pv
+	arr[Mesh.ARRAY_NORMAL] = pn
+	arr[Mesh.ARRAY_TEX_UV] = pu
+	arr[Mesh.ARRAY_TEX_UV2] = pd
+	arr[Mesh.ARRAY_COLOR] = pc
+	arr[Mesh.ARRAY_CUSTOM0] = po
+	mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arr, [], {}, Mesh.ARRAY_CUSTOM_RGB_FLOAT << Mesh.ARRAY_FORMAT_CUSTOM0_SHIFT)
+	mesh.surface_set_material(1, scrub_material(false))
+	mesh.custom_aabb = AABB(Vector3(-1.5, -0.3, -1.5), Vector3(3.0, 2.4, 3.0))
+	return mesh
+
+
+static var _scrub_mats := {}
+
+
+static func scrub_material(body: bool) -> ShaderMaterial:
+	if not _scrub_mats.has(body):
+		var m := ShaderMaterial.new()
+		m.shader = NEAR_LOOK
+		if body:
+			m.shader = Shader.new()
+			m.shader.code = NEAR_LOOK.code.replace("shader_type spatial;", "shader_type spatial;\n#define BODY")
+			m.set_shader_parameter("leaves", scrub_material(false).get_shader_parameter("leaves"))
+		else:
+			var img: Image = (load("res://xanadu/scrub/leaves.res") as Image).duplicate()
+			img.generate_mipmaps()
+			m.set_shader_parameter("leaves", ImageTexture.create_from_image(img))
+		_scrub_mats[body] = m
+	return _scrub_mats[body]
 
 
 ## a shrub of unit radius and height: its lumps merged into a mound of foliage (shaded darker toward the base and the inside,
@@ -351,8 +696,6 @@ static func _mound_mat() -> Material:
 
 
 static var _leaf_cache: Material = null
-
-
 ## the fringe's cards: a cluster of small pointed leaves, each lighter along its midrib, cut out at alpha 0.5; two-sided
 static func _leaf_mat() -> Material:
 	if _leaf_cache != null:

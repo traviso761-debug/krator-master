@@ -110,6 +110,11 @@ against the old look, so they go in one world at a time, with a shot before and 
 In those dark hours the sky's own colours leave the ground nearly black. What brought it back on the rim: the light `sky.gd` gives a night
 (`night` and `ring` in `hero_light.gd`) and room for the exposure to rise (`most` in `hero_grade.gd`), with nothing glowing of itself.
 
+**Greater Xanadu has the grade (2026-12-25; `godot/xanadu/xa_look.gd` `DAY`, `--old-light` for the look before it).** With numbers of its own, by day only: the
+sun up to 2.6 times as strong when it is low and 1.7 when it is high, the exposure let up to `most` where one stands in a mountain's shade, and in that
+shade the light sunlit ground throws back (`fill`). It is laid on after `sky.gd` has set the hour (`sky.dress`), so another world can take it with a table of
+its own. Left there as they were: dawn, night and the eclipse.
+
 One line of it is free: `directional_shadow_pancake_size` at 1 m in place of the engine's 20 took the lit specks out of the shade on his
 hands, cuffs and boots. It matters only where the sun has a width, which in `look.gd` is the `photo` tier. Not tried there.
 
@@ -188,7 +193,7 @@ solver serve all of them. Until a move exists the figure's own clip plays it, as
   Taken out again. The garments in that container were an older export: worth one more look with the current ones.
 - **The rim's grade over the open world as it is.** Tried on the high rift's meadow at five in the afternoon: the grass and the lit ground
   came alive, but the trees in shade went black and the sky by the horizon burnt out. It is tuned to the rim's own shade and haze, so it
-  has to follow them into a world, with that world's own numbers (step 2).
+  has to follow them into a world, with that world's own numbers (step 2; done since for Greater Xanadu).
 - **Instances for rocks.** One level of detail for the whole batch, so ten times the triangles. A node for each rock lets the engine choose.
 
 Decided against without trying: a cloth solver running in the game for the whole outfit. The small folds need tens of thousands of

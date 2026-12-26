@@ -28,8 +28,9 @@ func _all(sky: Node) -> Dictionary:
 	var sun: DirectionalLight3D = sky.get("sun")
 	var shine: DirectionalLight3D = sky.get("shine")
 	var c := sun.light_color.srgb_to_linear()
+	var p := env.ambient_light_color.srgb_to_linear()
 	return {"sun": sun.light_energy * c.get_luminance(), "sun_r": sun.light_energy * c.r, "sun_g": sun.light_energy * c.g, "sun_b": sun.light_energy * c.b, "shine": shine.light_energy,
-		"ambient": env.ambient_light_energy, "exposure": env.tonemap_exposure, "fog": env.fog_density, "aerial": env.fog_aerial_perspective,
+		"plain_r": env.ambient_light_energy * p.r, "plain_g": env.ambient_light_energy * p.g, "plain_b": env.ambient_light_energy * p.b, "exposure": env.tonemap_exposure, "fog": env.fog_density, "aerial": env.fog_aerial_perspective,
 		"scatter": env.fog_sun_scatter, "agx": env.tonemap_agx_contrast, "saturation": env.adjustment_saturation, "contrast": env.adjustment_contrast,
 		"brightness": env.adjustment_brightness}
 
@@ -133,6 +134,17 @@ func _initialize() -> void:
 					high = n.merged({"alt": alt})
 		ok("a low sun is warm, a high one nearly white", float(low["sun_b"]) < 0.35 * float(low["sun_r"]) and float(high["sun_b"]) > 0.65 * float(high["sun_r"]),
 			"blue beside red %.2f at %.0f degrees, %.2f at %.0f" % [float(low["sun_b"]) / float(low["sun_r"]), float(low["alt"]), float(high["sun_b"]) / float(high["sun_r"]), float(high["alt"])])
+		# what the lit ground throws back into the shade: beside what the sky gives it (its own colour over the horizon's half, hemiS), and none without a sun
+		var fill := func(hour: float) -> Array:
+			var n := _at(a[0], hour)
+			var o := _at(b[0], hour)
+			var share := 1.0 - ((a[0] as Node).get("env") as Environment).ambient_light_sky_contribution
+			var v := Vector3(float(n["plain_r"]) - float(o["plain_r"]), float(n["plain_g"]) - float(o["plain_g"]), float(n["plain_b"]) - float(o["plain_b"])) * share
+			return [v, v.dot(LUM) / Vector3(float(o["plain_r"]), float(o["plain_g"]), float(o["plain_b"])).dot(LUM)]
+		var morning: Array = fill.call(8.6)
+		ok("the lit ground throws a warm light into the shade", float(morning[1]) > 0.1 and float(morning[1]) < 0.6 and (morning[0] as Vector3).z < 0.6 * (morning[0] as Vector3).x,
+			"%.2f of the sky's, blue beside red %.2f" % [morning[1], (morning[0] as Vector3).z / maxf((morning[0] as Vector3).x, 1.0e-6)])
+		ok("  negative: none at midnight", (fill.call(0.5)[0] as Vector3) == Vector3.ZERO)
 		# the curve of the shade: the look's own at night, none of its lift by day
 		_at(a[0], 0.5)
 		var e: Environment = (a[0] as Node).get("env")

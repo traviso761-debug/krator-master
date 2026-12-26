@@ -1,8 +1,9 @@
 extends SceneTree
 ## STANDING ROCK (krator/rocks/krock_crag.gd: the class "crag"): the repo's own scanned cliffs, faces and blocks let into the knolls the land
 ## has of its own (krator/land_shape.gd) and broken out of the held ground here and there, by the biomes' rules. Headless: the planner's records
-## are read, and what the streamer makes of them; how they look is for tests/xanadu_terrain_look.gd.
-##   godot --headless --path godot --script res://tests/xanadu_crags_test.gd [-- --no-crags | --no-wide-ground]
+## are read, and what the streamer makes of them; how they look is for tests/xanadu_terrain_look.gd. And the class "ledge": the rock that breaks out of
+## a hillside, along its beds or in ribs down it.
+##   godot --headless --path godot --script res://tests/xanadu_crags_test.gd [-- --no-crags | --no-ledges | --no-wide-ground]
 ## Needs godot/data/xanadu-drawn (openworld/xanadu-sphere/tools/bake_drawn_ground.py) and godot/data/hero/ground (git lfs pull).
 
 const Region := preload("res://krator/xa_region_ground.gd")
@@ -56,6 +57,43 @@ func _plan(region: RefCounted, at: Vector2, ctx: Dictionary, back := false) -> A
 
 func _xz(r: Dictionary) -> Vector2:
 	return Vector2((r["xf"] as Transform3D).origin.x, (r["xf"] as Transform3D).origin.z)
+
+
+# what breaks out of the hillsides
+func _ledges(region: RefCounted, lie: RefCounted, got: Dictionary) -> void:
+	var per := {}
+	for id: String in got:
+		per[id] = (got[id] as Array).filter(func(r: Dictionary) -> bool: return r["cls"] == "ledge")
+	if OS.get_cmdline_user_args().has("--no-ledges"):
+		ok("--no-ledges: none breaks out", per.values().all(func(L: Array) -> bool: return L.is_empty()))
+		return
+	var slabs: Array = []
+	for id: String in per:
+		slabs += (per[id] as Array).filter(func(r: Dictionary) -> bool: return r["geo"] in ["cliff", "face1"])
+	ok("rock breaks out of the hillsides", slabs.size() > 400, ", ".join(PackedStringArray(per.keys().map(func(id: String) -> String: return "%s %d" % [id, (per[id] as Array).size()]))))
+	# (out of a slope and not out of a meadow; the crags are the other way about)
+	var tilt := func(L: Array) -> float:
+		var a := L.map(func(r: Dictionary) -> float: return rad_to_deg(acos(Scatter.normal_at(region, _xz(r).x, _xz(r).y, 8.0).y)))
+		a.sort()
+		return a[a.size() / 10]
+	var crags: Array = (got["High Rift"] as Array).filter(func(r: Dictionary) -> bool: return r["cls"] == "crag")
+	ok("  out of a slope", float(tilt.call(slabs)) > 15.0, "nine in ten where it is steeper than %.0f degrees" % tilt.call(slabs))
+	ok("  negative: the crags of the knolls stand on the level too", float(tilt.call(crags)) < 12.0, "%.0f degrees" % tilt.call(crags))
+	# in beds: a hard bed comes out at one height all round the hill
+	var on_bed := func(o: Vector2) -> bool:
+		var y := float(region.call("height_at", o.x, o.y)) + Crag.DIP.dot(o)
+		var k := roundi(y / Crag.BEDS)
+		for q in [k - 1, k, k + 1]:
+			if absf(y - Crag.bed_height(preload("res://tests/rand/krand.gd").child(7, "rocks.crag"), q)) < 5.0:
+				return true
+		return false
+	var bedded := slabs.filter(func(r: Dictionary) -> bool: return bool((lie.call("row_at", _xz(r).x, _xz(r).y) as RefCounted).get("beds")))
+	var on := bedded.filter(func(r: Dictionary) -> bool: return on_bed.call(_xz(r))).size()
+	var beside := bedded.filter(func(r: Dictionary) -> bool:
+		var n: Vector3 = Scatter.normal_at(region, _xz(r).x, _xz(r).y, 8.0)
+		return on_bed.call(_xz(r) + Vector2(n.x, n.z).normalized() * 34.0)).size()
+	ok("  where the rock lies in beds, at a hard one's height", bedded.size() > 200 and on > 0.75 * bedded.size(), "%d of %d" % [on, bedded.size()])
+	ok("  negative: thirty steps down the slope from them there is none", beside < 0.45 * bedded.size(), "%d of %d" % [beside, bedded.size()])
 
 
 # along the trails that are worn into the ground (krator/land_ways.gd): three kilometres of each, 48 m to either hand
@@ -161,7 +199,7 @@ func _run() -> void:
 			", ".join(PackedStringArray(n.keys().map(func(k: String) -> String: return "%.0f %s" % [n[k] / km2, k]))), tall[tall.size() / 2] if tall else 0.0, tall.back() if tall else 0.0,
 			(Time.get_ticks_usec() - t0) / 1000.0 / pow(2 * N + 1, 2)])
 	var hr: Array = got["High Rift"]
-	var walls := func(L: Array) -> int: return L.filter(func(r: Dictionary) -> bool: return r["geo"] == "cliff").size()
+	var walls := func(L: Array) -> int: return L.filter(func(r: Dictionary) -> bool: return r["geo"] == "cliff" and r["cls"] == "crag").size()
 	ok("a craggy country has more of them than a vale", int(walls.call(hr)) > int(walls.call(got["Catch"])) and int(walls.call(hr)) > 40, "%d cliffs against %d" % [walls.call(hr), walls.call(got["Catch"])])
 	ok("  negative: without the rules there is none", _plan(region, at_hr, Scatter.make_ctx(7, opt.merged({"lie": null}, true))).is_empty())
 	var sh: Variant = region.get("land_shape")
@@ -191,7 +229,8 @@ func _run() -> void:
 				d = minf(d, _xz(w).distance_to(_xz(r)) - float(w["r"]))
 			lost += 1 if d > 25.0 else 0
 	ok("what has broken off lies by a wall, whichever ring draws that", lying > 50 and lost <= 0.03 * lying, "%d of %d lie alone" % [lost, lying])
-	ok("the far ring has the large ones, the near one the small", hr.all(func(r: Dictionary) -> bool: return (r["geo"] == "cliff") == (r["tier"] == "far")))
+	ok("the far ring has the large ones, the near one the small", hr.all(func(r: Dictionary) -> bool: return r["cls"] == "ledge" or (r["geo"] == "cliff") == (r["tier"] == "far")))
+	_ledges(region, lie, got)
 
 	# SEATED, by the scans' own points and not by the box the planner goes by
 	var D: Dictionary = ctx["D"]
@@ -264,15 +303,20 @@ func _run() -> void:
 	s.plan_now(eye, eye)
 	var st: Dictionary = s.stats
 	var nodes := [0, 0]
+	var seen := 0
 	var tris := 0
 	for h: Node in s.get_children():
 		for m: Node in h.get_children():
-			if m is MultiMeshInstance3D and str(((m.get_meta("krator_records") as Array)[0] as Dictionary)["cls"]) == "crag":
+			if m is MultiMeshInstance3D and str(((m.get_meta("krator_records") as Array)[0] as Dictionary)["cls"]) in ["crag", "ledge"]:
 				nodes[1 if h.name.begins_with("Rocks_f") else 0] += 1
+				var box := AABB()      # (a headless renderer gives no MultiMesh its box)
+				for r: Dictionary in m.get_meta("krator_records"):
+					box = AABB(r["at"], Vector3.ZERO) if box == AABB() else box.expand(r["at"])
+				seen += 1 if box.get_center().distance_to(eye) < (m as MultiMeshInstance3D).visibility_range_end else 0
 				tris += (m as MultiMeshInstance3D).multimesh.instance_count * ((m as MultiMeshInstance3D).multimesh.mesh as ArrayMesh).surface_get_array_index_len(0) / 3
 	var blocks: int = (s.get("_blocks") as Dictionary).keys().filter(func(k: String) -> bool: return k.begins_with("f|")).size()
 	ok("the streamer stands them out to 2.2 km without a licensed pack", int((st["by_class"] as Dictionary).get("crag", 0)) > 100 and blocks > 60, "%d pieces, %d far blocks" % [(st["by_class"] as Dictionary).get("crag", 0), blocks])
-	ok("in few nodes", nodes[0] < 220 and nodes[1] <= blocks, "%d near and %d far; %d million triangles if every one were drawn whole" % [nodes[0], nodes[1], tris / 1000000])
+	ok("in few nodes", nodes[0] < 220 and nodes[1] <= 3 * blocks and seen < 240, "%d near and %d far on %d blocks, %d of them near enough to be drawn; %d million triangles if every one were drawn whole" % [nodes[0], nodes[1], blocks, seen, tris / 1000000])
 	# solid: the hull of the wall nearest the walker, once the walker is there
 	var w0: Dictionary = W[W.size() / 2]
 	var at_w := Vector3(_xz(w0).x, 0.0, _xz(w0).y)

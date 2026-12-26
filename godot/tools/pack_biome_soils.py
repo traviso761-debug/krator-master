@@ -228,7 +228,8 @@ def check(rows):
     ok('  negative: a strip pasted from elsewhere shows', np.median(step) > 1.3 * np.median(seam), '%.2f against %.2f' % (np.median(step), np.median(seam)))
     # the wide pictures (tools/hero_ground/bake_wide.py), the layers after the last soil
     code = open(os.path.join(ROOT, 'godot', 'shaders', 'lib', 'biome_soils.gdshaderinc'), encoding='utf-8').read()
-    held = [float(x) for x in re.search(r'layer == 0 \? ([\d.]+) : \(layer == 1 \? ([\d.]+) : ([\d.]+)\)', code).groups()]
+    held = [float(x) for x in re.search(r'uvec2 bs_face\(.*?- vec4\(0\.5, 0\.5, 0\.5, ([\d.]+)\)', code, re.S).groups()
+            + re.search(r'vec4 bs_open\(.*?layer == 1 \? ([\d.]+) : ([\d.]+)\)', code, re.S).groups()]
     wide, tilt, torn, moved = [], [], [], []
     for s in doc.get('wide', []):
         a = np.asarray(Image.open(os.path.join(TEX, s['id'] + '_n.webp')).convert('RGBA'), float) / 255
