@@ -441,6 +441,7 @@ static func office(z: Node3D) -> void:
 	var at := Vector3(-11.0, 3.05, -12.2)
 	k.push(Transform3D(Basis.IDENTITY, at))
 	k.lathe("gl.money", PackedVector2Array([v2(0.40, -0.45), v2(0.40, 0.45)]), 32)
+	k.lathe("gl.money", PackedVector2Array([v2(0.396, -0.45), v2(0.396, 0.45)]), 32, 0.0, TAU, true)      # (and from below one looks into it)
 	for y: float in [-0.45, 0.45]:
 		k.lathe("wal.o", PackedVector2Array([v2(0.385, y - 0.018), v2(0.415, y - 0.018), v2(0.415, y + 0.018), v2(0.385, y + 0.018), v2(0.385, y - 0.018)]), 32)
 	k.tube("fe", PackedVector3Array([Vector3(0, 0.80, 0), Vector3(0, 1.68, 0)]), 0.008, 5)

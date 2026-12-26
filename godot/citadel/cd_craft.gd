@@ -169,7 +169,7 @@ static func robes(k: Cd, w: float, n: int, first := 0, step := 1, stuff := ["sk"
 
 # ------------------------------------------------------------------ knots
 ## what is owed, in cords: a rope w long, sagging, a cord for each game and its knots for the sum; the origin the rope's middle, the longest h
-static func quipu(k: Cd, w: float, h: float, seed_ := 1) -> String:
+static func quipu(k: Cd, w: float, h: float, seed_ := 1, dyes := [], gap := 0.042) -> String:
 	var nm := "quipu_%d_%d_%d" % [roundi(w * 100), roundi(h * 100), seed_]
 	if k.has_part(nm):
 		return nm
@@ -181,19 +181,20 @@ static func quipu(k: Cd, w: float, h: float, seed_ := 1) -> String:
 	for j in 17:
 		var x := -w * 0.5 + w * j / 16.0
 		rope.append(Vector3(x, sag.call(x), 0.03))
-	p.tube("vt.oc", rope, 0.011, 7, true)
-	var n := int(w / 0.042)
+	p.tube("vt.oc" if dyes.is_empty() else str(dyes[-1]), rope, 0.011, 7, true)
+	if dyes.is_empty():
+		dyes = ["cr", "oc", "wh", "nv", "or", "ma", "em", "go", "pk", "bl"].map(func(q: String) -> String: return "sk." + q)
+	var n := int(w / gap)
 	var run := 0
-	var hue := "cr"
+	var key := ""
 	for j in n:
 		if run <= 0:
 			run = rng.randi_range(3, 9)
-			hue = ["cr", "oc", "wh", "nv", "or", "ma", "em", "go", "pk", "bl"][rng.randi() % 10]
+			key = str(dyes[rng.randi() % dyes.size()])
 		run -= 1
 		var x := -w * 0.5 + w * (j + 0.5) / n
 		var y: float = sag.call(x)
 		var L := h * rng.randf_range(0.42, 1.0)
-		var key := "sk." + hue
 		var dx := rng.randf_range(-0.012, 0.012)
 		p.tube(key, PackedVector3Array([Vector3(x, y, 0.042), Vector3(x + dx, y - L * 0.5, 0.036), Vector3(x + dx * 1.6, y - L, 0.030)]), 0.0036, 5, true)
 		for g in 3:
@@ -352,29 +353,32 @@ static func _taper(n: int, a: float, b: float) -> Array:
 
 # ------------------------------------------------------------------ the council's things
 ## a seat of an office: a low broad throne 1.25 across, its back cut in a shape of its own (one of Cd.outline's), a gilt sign on it (part's name, or "")
-static func seat_of_state(k: Cd, hue: String, head: String, sign_ := "") -> String:
+static func seat_of_state(k: Cd, hue: String, head: String, sign_ := "", wood := "lq.#1b1511", line := "bron") -> String:
 	var nm := "seat_%s_%s_%s" % [hue, head, sign_]
 	if k.has_part(nm):
 		return nm
-	var bed := Parts.cushion(k, "vt." + hue, 1.06, 0.80, 0.16, "gilt")
-	var pillow := Parts.bolster(k, "br.gold", 0.085, 0.62)
+	var bed := Parts.cushion(k, "vt." + hue, 1.06, 0.80, 0.16, line)
+	var pillow := Parts.bolster(k, "vt." + hue, 0.085, 0.62, line)
 	var p := k.piece(nm)
-	p.sb("lq." + hue, -0.62, 0.06, -0.50, 0.62, 0.34, 0.44, 0.012)
-	p.bx("gilt", -0.635, 0.29, -0.51, 0.635, 0.325, 0.455, 0.0, "tb")
+	p.sb(wood, -0.62, 0.06, -0.50, 0.62, 0.34, 0.44, 0.012)
+	p.bx(line, -0.635, 0.29, -0.51, 0.635, 0.325, 0.455, 0.0, "tb")
 	for q: Array in [[-0.55, -0.42], [0.55, -0.42], [-0.55, 0.37], [0.55, 0.37]]:
-		p.lathe_at("gilt", v2(q[0], q[1]), PackedVector2Array([v2(0.0, 0.0), v2(0.05, 0.0), v2(0.055, 0.03), v2(0.035, 0.07)]), 12)
+		p.lathe_at(line, v2(q[0], q[1]), PackedVector2Array([v2(0.0, 0.0), v2(0.05, 0.0), v2(0.055, 0.03), v2(0.035, 0.07)]), 12)
 	var l := Cd.moved(Cd.outline(head, 1.22, 1.36, 8), v2(0.0, 0.32))
 	p.push(Transform3D(Basis(Vector3.RIGHT, -0.10), Vector3(0, 0.0, -0.44)))
-	Parts.raised(p, "lq." + hue, l, -0.04, 0.03)
+	Parts.raised(p, wood, l, -0.04, 0.03)
 	p.push(Transform3D(Basis(Vector3.UP, PI), Vector3(0, 0, -0.08)))
 	var back := PackedVector2Array()
 	for j in range(l.size() - 1, -1, -1):
 		back.append(l[j] * v2(-1.0, 1.0))
-	p.plate("lq." + hue, back, -0.04)
+	p.plate(wood, back, -0.04)
+	p.push(Transform3D(Basis.IDENTITY, Vector3(0, 0, -0.08)))
+	p.mould(line, back, Cd.prof_rope(0.075, 0.06), true)      # (the other half of the rope: one walks round behind it)
 	p.pop()
-	p.mould("gilt", l, Cd.prof_rope(0.075, 0.06), true)
+	p.pop()
+	p.mould(line, l, Cd.prof_rope(0.075, 0.06), true)
 	p.plate("da." + hue, Cd.moved(Cd.outline(head, 0.86, 1.02, 8), v2(0.0, 0.44)), 0.045)
-	p.mould("gilt", Cd.moved(Cd.outline(head, 0.86, 1.02, 8), v2(0.0, 0.44)), Cd.prof_rope(0.03, 0.03), true)
+	p.mould(line, Cd.moved(Cd.outline(head, 0.86, 1.02, 8), v2(0.0, 0.44)), Cd.prof_rope(0.03, 0.03), true)
 	p.pop()
 	if sign_ != "":
 		p.put_flat(sign_, Transform3D(Basis(Vector3.RIGHT, -0.10).scaled(Vector3.ONE * 0.15), Vector3(0, 1.10, -0.445)), k)
@@ -516,7 +520,7 @@ static func _books(p: Cd, x0: float, x1: float, y: float, d: float, room: float,
 
 ## one bay of the library's walls: w wide, h high, n shelves; `kind`: which books
 static func bookcase(k: Cd, w: float, h: float, n: int, seed_: int, o := {}) -> String:
-	var wood: String = o.get("wood", "plank")
+	var wood: String = o.get("wood", "oak")
 	var d: float = o.get("d", 0.38)
 	var nm := "bookbay_%d_%d_%d_%d_%s" % [roundi(w * 100), roundi(h * 100), n, seed_, wood]
 	if k.has_part(nm):

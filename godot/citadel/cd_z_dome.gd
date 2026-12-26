@@ -384,6 +384,11 @@ static func _walls(z: Node3D) -> void:
 	k.push((recs[0]["fr"] as Transform3D))
 	k.voussoirs(BW, Cd.moved(Cd.outline("persian", ARCH.x, ARCH.y, 14), v2(float(recs[0]["L"]) * 0.5, 0.0)), 1.05, 0.56, 0.06, 0.70, 0.0)
 	k.pop()
+	k.push((recs[2]["fr"] as Transform3D))      # behind the lattices it is dark, but where the gallery's own windows are
+	var mid := float(recs[2]["L"]) * 0.5
+	for x: float in [-13.6, -5.9, 5.9, 13.6]:
+		k.skin("ta.#1b1815", mid + x - 2.5, mid + x + 2.5, 0.8, 7.75, [Cd.moved(Cd.outline("persian", 4.6, 4.4, 10), v2(mid + x, 0.95))] if absf(x) < 10.0 else [], -0.89)
+	k.pop()
 	# the wall of the door: its opening is the eight orders' own, eleven metres broad on this side
 	var poly: PackedVector2Array = r["poly"]
 	var a := poly[1]

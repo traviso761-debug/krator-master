@@ -192,7 +192,7 @@ static func _bed(z: Node3D, k: Cd, C: Dictionary, bed: Vector2, to: float) -> vo
 	z.bed(Vector3(-cos(to) * 0.05, 0.50, -sin(to) * 0.05), Vector3(cos(to), 0, sin(to)))
 	for i in 2:
 		var a := to + PI + (i - 0.5) * 0.72
-		k.put(Parts.cushion(k, C["linen"], 0.62, 0.40, 0.15, C["linen"]), Transform3D(Basis(Vector3.UP, -a - PI * 0.5) * Basis(Vector3.RIGHT, -0.32), Vector3(cos(a) * 0.70, 0.525, sin(a) * 0.70)))
+		k.put(Parts.pillow(k, C["linen"], 0.62, 0.42, 0.14), Transform3D(Basis(Vector3.UP, -a - PI * 0.5) * Basis(Vector3.RIGHT, -0.32), Vector3(cos(a) * 0.70, 0.525, sin(a) * 0.70)))
 	# the hoop
 	var ring := PackedVector3Array()
 	for i in 65:

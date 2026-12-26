@@ -287,6 +287,15 @@ static func flight(z: Node3D, at: Vector3, way: Vector2, w: float, drop: float, 
 		var zs := minf(run, hh * run / drop)      # where that ceiling leaves the floor above
 		for s: float in [-1.0, 1.0]:
 			var x := s * w * 0.5
+			if o.get("hung", false):      # (it hangs in a room, whose own zone draws it from without: its walls go no lower than its steps, nor does what stops one)
+				var under := drop / n + 0.04
+				k.face(wk, PackedVector3Array([Vector3(x, 0.0, 0.0), Vector3(x, -under, 0.0), Vector3(x, -drop - under, run), Vector3(x, hh - drop, run), Vector3(x, 0.0, zs)]), Vector3(-s, 0, 0))
+				var hull := PackedVector3Array()
+				for q: Vector2 in [Vector2(-0.02, 0.0), Vector2(-0.5, 0.0), Vector2(-drop - 0.02, run * (drop - 0.48) / drop), Vector2(-drop - 0.02, run), Vector2(hh - drop, run), Vector2(-0.02, zs)]:
+					hull.append(Vector3(x, q.x, q.y))
+					hull.append(Vector3(x + s * 0.14, q.x, q.y))
+				k.sol_hull(hull)
+				continue
 			k.quad(wk, Vector3(x, -drop - 0.02, 0.0), Vector3(x, -drop - 0.02, run), Vector3(x, 0.0, run), Vector3(x, 0.0, 0.0), Vector3(-s, 0, 0))
 			k.sol_box(minf(x, x + s * 0.3), -drop, 0.0, maxf(x, x + s * 0.3), -0.02, run)
 		if zs < run:
@@ -318,6 +327,9 @@ static func _under(k: Cd, w: float, z0: float, y0: float, z1: float, n: int, ris
 	var sof := func(z_: float) -> float: return maxf(low, y0 - rise * (z_ - z0) / g - rise - thk)
 	var zc := minf(z1, z0 + (y0 - rise - thk - low) / rise * g)
 	k.quad(key, Vector3(-w * 0.5, sof.call(z0), z0), Vector3(w * 0.5, sof.call(z0), z0), Vector3(w * 0.5, low, zc), Vector3(-w * 0.5, low, zc), Vector3(0, -1, -0.4).normalized())
+	k.quad(key, Vector3(-w * 0.5, sof.call(z0), z0), Vector3(w * 0.5, sof.call(z0), z0), Vector3(w * 0.5, y0 - 0.002, z0), Vector3(-w * 0.5, y0 - 0.002, z0), Vector3(0, 0, -1))      # (its head, to whoever stands under the floor it comes from)
+	if zc < z1 - 0.01:      # (the last step or two, where it ends on a landing and not on a floor)
+		k.quad(key, Vector3(-w * 0.5, low, zc), Vector3(w * 0.5, low, zc), Vector3(w * 0.5, low, z1), Vector3(-w * 0.5, low, z1), Vector3.DOWN)
 	for s: float in [-1.0, 1.0]:
 		var x := s * w * 0.5
 		for j in n:

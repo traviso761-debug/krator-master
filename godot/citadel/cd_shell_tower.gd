@@ -275,7 +275,14 @@ static func _drum(z: Node3D, k: Cd) -> void:
 	var c := v2(0, MID)
 	const H := 1.20                  # the letters
 	var y1 := DRUM - 0.62 - H
-	k.lathe_at("bk.uloz", c, PackedVector2Array([v2(R, SHOULDER), v2(R, y1 - 0.24)]), 96)
+	# (it stands open where the basin's two doors go out through it, under the shoulders: 2026-12-26, one had walked through a brick wall there)
+	k.push(Transform3D(Basis.IDENTITY, Vector3(c.x, 0.0, c.y)))
+	const G := 0.176
+	for q: Array in [[G, PI - G], [PI + G, TAU - G]]:
+		k.lathe("bk.uloz", PackedVector2Array([v2(R, SHOULDER), v2(R, y1 - 0.24)]), 46, q[0], q[1])
+	for a: float in [0.0, PI]:
+		k.lathe("bk.uloz", PackedVector2Array([v2(R, 22.08), v2(R, y1 - 0.24)]), 6, a - G, a + G)
+	k.pop()
 	k.lathe_at(LINE, c, PackedVector2Array([v2(R, y1 - 0.24), v2(R + 0.05, y1 - 0.24), v2(R + 0.05, y1), v2(R, y1)]), 96)
 	# where the river ran: the one line of the Song that is about this house, twice round
 	var RL := R + 0.02

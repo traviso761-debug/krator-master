@@ -780,6 +780,9 @@ func sheet(key: String, rows: Array, closed := false, sg := 1.0, both := false, 
 			var c0 := c - 1 if c > 0 else (m - 2 if closed else 0)
 			var du := row[c1 if not (closed and c == m - 1) else 1] - row[c0]
 			var dv := up[c] - dn[c]
+			if du.length_squared() < 1e-10:      # (a row that has shrunk to a point, a dome's crown, runs nowhere: it goes by the row beside it, or its normal has no length)
+				var by := up if r < nr - 1 else dn
+				du = by[c1 if not (closed and c == m - 1) else 1] - by[c0]
 			var n := (xf.basis * du.cross(dv)).normalized() * sg
 			var T := (xf.basis * du).normalized()
 			if c > 0:

@@ -693,6 +693,14 @@ static func _lane(z: Node3D) -> void:
 			var q := l[i]
 			row.append(Vector3(q.x * (0.80 + 0.20 * s) + 0.04 * sin(i * 2.0 + j), 0.96 + maxf(0.0, q.y - 0.52) * (0.35 + 0.65 * s) * (1.0 - 0.45 * smoothstep(0.5, 1.0, t)), lerpf(-2.62, -0.34, t)))
 		load.append(row)
+	for e: int in [0, 8]:      # (its two ends)
+		var end := PackedVector3Array()
+		end.resize((load[1] as PackedVector3Array).size())
+		end.fill(Vector3(0.0, 1.02, -2.60 if e == 0 else -0.36))
+		if e == 0:
+			load.push_front(end)
+		else:
+			load.append(end)
 	k.sheet("hay", load, false, -1.0)
 	k.put(_fork(k), Transform3D(Basis(Vector3.RIGHT, 2.5), Vector3(0.2, 2.85, -1.0)))
 	k.pop()

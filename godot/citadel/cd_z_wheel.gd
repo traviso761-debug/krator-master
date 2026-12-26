@@ -12,6 +12,7 @@ const Sets := preload("res://citadel/cd_sets.gd")
 const Regalia := preload("res://citadel/cd_regalia.gd")
 const DAY := Color(1.0, 0.97, 0.91)
 const WARM := Color(1.0, 0.77, 0.49)
+const SCREEN := 0.24       # how far the plaster screen of the Room of Strings and Swords stands before its wall
 const WATER := -0.05
 const FAR_BIT := 18         # (the Sunless Sea's layer: the two are never seen together)
 const POOL := 4.35          # half the pool, flat to flat
@@ -33,7 +34,7 @@ static func build(z: Node3D) -> void:
 	_white(z)
 	_crimson(z)
 	z.bounce(Vector3(0.0, 3.3, 0.0), Vector3(45.6, 7.8, 45.6), {"sub": 2, "interior": true, "energy": 1.0, "prop": 0.7})
-	z.bounce(Vector3(0.0, 16.9, 0.0), Vector3(17.4, 21.4, 17.4), {"sub": 1, "interior": true, "energy": 1.0, "prop": 0.7})
+	z.bounce(Vector3(0.0, 16.9, 0.0), Vector3(19.4, 21.4, 19.4), {"sub": 1, "interior": true, "energy": 1.0, "prop": 0.7})
 	z.set_meta("start", [Vector3(0.0, 0.05, -11.0), 180.0])
 
 
@@ -80,6 +81,17 @@ static func _hub(z: Node3D) -> void:
 			z.lamp_under(z.omni(p + Vector3(0, 0.62, 0), WARM, 1.1, 9.0, {"role": "eve", "by": 0.35, "gi": 1.4, "fog": 0.7, "name": "Rim%d" % j}), WATER, FAR_BIT)
 	z.k = own
 	k = own
+	# (the eight rooms are not drawn a second time: in the water their doorways had the sky in them. So behind each arch hangs a cloth of the room's own colour, in the water only)
+	var dusk := Cd.new()
+	for j in 8:
+		var a := poly[j]
+		var b := poly[(j + 1) % 8]
+		var m := (a + b) * 0.5
+		var s := (b - a).normalized() * 1.7
+		var c := m + m.normalized() * 2.6
+		dusk.quad("vt." + str(ROUND[j]), Vector3(c.x - s.x, 0.0, c.y - s.y), Vector3(c.x + s.x, 0.0, c.y + s.y), Vector3(c.x + s.x, 4.6, c.y + s.y), Vector3(c.x - s.x, 4.6, c.y - s.y), Vector3(-m.x, 0.0, -m.y).normalized())
+	for q: Node in (z.mover("Dusk", dusk, Transform3D(Basis.from_scale(Vector3(1, -1, 1)), Vector3(0, 2.0 * WATER, 0))) as Node3D).get_children():
+		(q as VisualInstance3D).layers = 1 << FAR_BIT
 	# the floor is not under itself: white, a line of colour from each room to the water
 	var turn := -PI / 8      # (so that a ring's corners answer the room's, one by one)
 	var rim := Cd.ring(8, POOL / cos(PI / 8), Vector2.ZERO, turn)
@@ -192,12 +204,12 @@ static func _saffron(z: Node3D) -> void:
 	var k: Cd = z.k
 	var r := Rooms.dress(z, "wheel.saffron", {
 		"floor": {"key": "plank", "border": [[0.32, "maho"], [0.04, "brass"]]},
-		"bands": [[0.0, 0.2, "maho"], [0.2, 2.5, "cedar"], [2.5, 2.6, "gilt"], [2.6, 4.6, "ta.sf"], [4.6, 5.3, "ink.k"], [5.3, 99.0, "ta.sf"]],
+		"bands": [[0.0, 0.2, "maho"], [0.2, 2.5, "oak"], [2.5, 2.6, "gilt"], [2.6, 4.6, "ta.sf"], [4.6, 5.3, "ink.k"], [5.3, 99.0, "ta.sf"]],
 		"frieze": {"ids": ["ancestral"], "y": 4.63, "h": 0.64, "key": "ink.k"},
 		"wall": [], "corn": {"steps": ["lq.or", "lq.cr"], "n": 3, "dx": 0.13, "dy": 0.14, "gold": "gilt"},
 		"ceil": {"k": "beams", "beam": "lq.or", "bracket": "lq.cr", "gap": 1.1, "board": "gceil", "wells": [Cd.rect2(20.25, -20.35, 22.0, -13.2)]}})
 	# the stair of state: along the north wall, a landing, along the east wall
-	var o := {"key": "mb.go", "nose": "gilt", "open": true, "soffit": "cedar", "line": "gilt", "rail": "gilt"}
+	var o := {"key": "mb.go", "nose": "gilt", "open": true, "soffit": "oak", "line": "gilt", "rail": "gilt"}
 	var a := o.duplicate()
 	a["sides"] = [-1.0]
 	var b := o.duplicate()
@@ -246,9 +258,10 @@ static func _green(z: Node3D) -> void:
 	for j in 13:
 		var t := PI * (j + 0.5) / 13.0
 		k.tube("bamb", PackedVector3Array([Vector3(9.55, 3.9 + 2.13 * sin(t), -6.5 * cos(t)), Vector3(21.95, 3.9 + 2.13 * sin(t), -6.5 * cos(t))]), 0.022, 6)
-	for s: float in [-1.0, 1.0]:
-		for j in 60:
-			z.grow().put(["creeper", "jadeplant", "creeper", "curtain", "night"][j % 5], Vector3(9.9 + 11.8 * rng.randf(), 0.25 + 3.6 * rng.randf(), s * 6.72), PI * (0.0 if s < 0.0 else 1.0) + rng.randf_range(-0.3, 0.3), rng.randf_range(0.7, 1.1))
+	for s: float in [-1.0, 1.0]:      # (down the walls they hang from the canes: what creeps on the ground hung in the air here, in mats)
+		for j in 11:
+			for q in 3:
+				z.grow().put(["curtain", "curtain2"][(j + q) % 2], Vector3(10.0 + 11.6 * (j + rng.randf()) / 11.0, 3.9 - 0.95 * q + rng.randf_range(-0.25, 0.1), s * 6.60), INF, rng.randf_range(0.45, 0.85) * (1.0 - 0.12 * q))
 	for j in 64:
 		var t := PI * rng.randf_range(0.10, 0.90)
 		z.grow().put(["curtain", "curtain2", "jadeplant"][j % 3], Vector3(9.9 + 11.8 * rng.randf(), 3.86 + 2.1 * sin(t), -6.4 * cos(t)), INF, rng.randf_range(0.5, 0.9))
@@ -342,7 +355,7 @@ static func _blue(z: Node3D) -> void:
 	var k: Cd = z.k
 	var r := Rooms.dress(z, "wheel.blue", {
 		"floor": {"key": "rp.nv", "border": [[0.35, "laz"], [0.04, "silv"]]},
-		"bands": [[0.0, 0.2, "blk"], [0.2, 0.28, "silv"], [0.28, 4.06, "vt.nv"], [4.06, 4.14, "silv"], [4.14, 99.0, "ta.nv"]], "wall_h": 4.6,
+		"bands": [[0.0, 0.2, "blk"], [0.2, 0.28, "silv"], [0.28, 4.06, "vt.nv"], [4.06, 4.14, "silv"], [4.14, 99.0, "ta.nv"]], "wall_h": 4.6, "at": {"wheel.hub": {"h": 4.05}},
 		"door": {"g": {"orders": [[0.08, -0.05, "silv"], [0.24, 0.05, "gn.bl"], [0.06, 0.06, "silv"]], "rev": "ta.bl"}, "h": {"orders": [[0.08, -0.05, "silv"], [0.24, 0.05, "gn.bl"], [0.06, 0.06, "silv"]], "rev": "ta.bl"}},
 		"wall": [{"what": "niche", "w": 0.9, "h": 2.3, "y": 0.9, "head": "cusp", "gap": 0.9, "orders": [[0.05, -0.03, "silv"]], "niche": {"back": "nstar", "deep": 0.36, "floor": "blk"}}],
 		"corn": {"mould": "silv", "h": 0.24, "d": 0.16},
@@ -411,24 +424,41 @@ static func _violet(z: Node3D) -> void:
 		"wall": [], "corn": {"steps": ["ta.vi", "ta.mg"], "n": 3, "dx": 0.14, "dy": 0.15, "gold": "gilt"},
 		"ceil": {"k": "coffer", "keys": ["lq.vi", "gilt", "ta.pl", "gilt"], "cell": 1.3, "deep": 0.34}},
 		{"win": {0: [{"x": 0.0, "y": 0.9, "w": 2.6, "h": 3.9, "head": "persian", "orders": [[0.05, -0.03, "gilt"], [0.18, 0.05, "gn.vi"], [0.05, 0.05, "gilt"]], "rev": "ta.mg", "fill": "gl.oros", "fill_d": 0.4, "pic": true, "lamp": [Color(1.0, 0.90, 1.0), 1.6, 11.0, 0.6]}]}})
-	# the upper wall is a false wall of thin plaster cut through in the shapes of flasks and lutes, with nothing behind but air and a lamp: it drinks the echo
+	# before two of the walls a screen of thin plaster, a hand clear of them, cut through in the shapes of flasks and lutes, with nothing behind but air and a lamp: it drinks the echo.
+	# (On the west wall only where no swords hang)
 	for j: int in [1, 2]:
 		Sets.on(z, r, j, func(L: float) -> void:
 			var shapes := ["flask", "lute", "round", "flask2", "lute", "almond"]
-			var n := 9
+			var at: Array = [-6.02, -4.95, -1.86, 1.86, 4.95, 6.02] if j == 1 else [-4.85, -3.45, -2.05, -0.65, 0.75, 2.15, 3.55, 4.95]
+			var x0 := -L * 0.5 + (SCREEN if j == 2 else 0.0)
+			var x1 := L * 0.5 - (SCREEN if j == 1 else 0.10)
+			var holes: Array = []
 			for row in 2:
-				for q in n:
-					var w := L / n
-					var x := -L * 0.5 + w * (q + 0.5)
-					var l := cut_shape(str(shapes[(q + row * 2) % 6]), w * 0.62, 1.15)
-					var m := Cd.moved(l, v2(x, 3.10 + 1.42 * row))
-					k.plate("g.cove", m, 0.004)
-					k.mould("gilt", m, Cd.prof_rope(0.045, 0.045), true))
+				for q in at.size():
+					holes.append(Cd.moved(cut_shape(str(shapes[(q + row * 2) % 6]), 0.84, 1.15), v2(float(at[q]), 3.12 + 1.42 * row)))
+				k.plate("g.flask", Cd.rect2(x0, 2.98 + 1.44 * row, x1, 4.42 + 1.54 * row), 0.012, {"uo": v2(0.0, 3.16 + 1.42 * row)})
+			for p: PackedVector2Array in Rooms.cut(Cd.rect2(x0, 2.90, x1, 6.10), holes):
+				k.plate("ta.pl", p, SCREEN)
+			for l: PackedVector2Array in holes:      # (as thick as a finger: its edge has the lamp's light on it)
+				var c := Vector2.ZERO
+				for p in l:
+					c += p / l.size()
+				for i in l.size():
+					var a := l[i]
+					var b := l[(i + 1) % l.size()]
+					var n := Vector2(b.y - a.y, a.x - b.x).normalized()
+					if n.dot(c - (a + b) * 0.5) < 0.0:
+						n = -n
+					k.quad("pt.#8a6242", Vector3(a.x, a.y, SCREEN), Vector3(b.x, b.y, SCREEN), Vector3(b.x, b.y, SCREEN - 0.035), Vector3(a.x, a.y, SCREEN - 0.035), Vector3(n.x, n.y, 0.0))
+			k.bx("ta.pl", x0, 2.85, 0.0, x1, 2.93, SCREEN + 0.05, 0.008, "n")
+			k.bx("gilt", x0, 2.93, SCREEN - 0.01, x1, 2.945, SCREEN + 0.04, 0.0, "nb")
+			if j == 2:
+				k.quad("ta.pl", Vector3(x1, 2.90, SCREEN), Vector3(x1, 2.90, 0.0), Vector3(x1, 6.10, 0.0), Vector3(x1, 6.10, SCREEN), Vector3.RIGHT))
 	Rooms.furnish(z, r, [["xanadu_court_musicians_dais", 3.6, -4.6, 20.0], ["xanadu_court_instrument_rack", 1.6, 6.45, 180.0], ["xanadu_court_instrument_rack", 5.0, 6.45, 180.0], ["xanadu_court_dulcimer", 0.0, 3.6, 170.0],
 		["xanadu_common_weapon_rack", -6.5, 0.0, 90.0], ["xanadu_common_weapon_rack", -6.5, 2.6, 90.0], ["xanadu_order_tempest_arms_rack", -6.4, -2.6, 90.0],
 		["xanadu_arms_bow_rack", -5.4, -5.8, 0.0], ["xanadu_common_hour_drum", -2.6, -5.8, 0.0]])
 	for q in 3:
-		k.put(Regalia.rose(k, 24 if q == 1 else 16, 1.15 if q == 1 else 0.86), Transform3D(Basis(Vector3.UP, PI * 0.5), Vector3(-22.0, 4.35, 15.25 + 3.4 * (q - 1))))
+		k.put(Regalia.rose(k, 24 if q == 1 else 16, 1.15 if q == 1 else 0.86), Transform3D(Basis(Vector3.UP, PI * 0.5), Vector3(-22.0 + SCREEN + 0.01, 4.45, 15.25 + 3.4 * (q - 1))))
 	Sets.carpet(z, r, "rg.eye", 4.2, 6.2, 2.4, 1.6, 90.0, "rp.vi")
 	Sets.put(z, r, Regalia.armour(k, "pl", "silv"), -6.1, 5.0, 100.0)
 	Sets.put(z, r, Regalia.armour(k, "bk", "bron"), -5.0, 6.1, 150.0)
@@ -469,7 +499,7 @@ static func _white(z: Node3D) -> void:
 	var r := Rooms.dress(z, "wheel.white", {
 		"floor": {"key": "trav.f", "border": [[0.35, "trav"], [0.03, "silv"]]},
 		"bands": [[0.0, 0.18, "trav"], [0.18, 2.6, "gz.wh"], [2.6, 2.64, "silv"], [2.64, 99.0, "lime"]],
-		"door": {"h": {"orders": [[0.08, -0.05, "silv"], [0.24, 0.05, "gn.wh"], [0.06, 0.06, "silv"]], "rev": "ta.wh"}},
+		"door": {"h": {"orders": [[0.08, -0.05, "silv"], [0.24, 0.05, "gn.wh"], [0.06, 0.06, "silv"]], "rev": "ta.wh"}}, "at": {"wheel.hub": {"h": 2.96}},
 		"wall": [], "ceil": {"k": "vault", "key": "lime", "kind": "persian", "press": 0.56, "rib": "gn.wh", "gap": 2.8, "rw": 0.3, "rd": 0.10, "end": "lime"}, "wall_h": 3.4}, {"h": 3.4})
 	# the balance he is weighed on at the turn of the year, against coin: a beam five metres long
 	k.push(Transform3D(Basis.IDENTITY, Rooms.p3(r, -2.6, 0, 0)))

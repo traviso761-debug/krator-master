@@ -410,6 +410,9 @@ static func _block(k: Cd) -> void:
 	k.push(Transform3D(Basis(Vector3.UP, PI * 0.5), Vector3(14.86, -DOWN, -8.6)))      # the Lung's door, seen from the yard: a trapezoid of black stone
 	k.mould("cu.bk", Cd.outline("trap", 1.0, 2.24, 2), Cd.prof_flat(0.0, 0.17, 0.05, 0.012), false)
 	k.pop()
+	k.push(Transform3D(Basis(Vector3.UP, -PI * 0.5), Vector3(14.86, -DOWN, -8.6)))      # (and to whoever comes out it has a back)
+	k.skin("cu.bk", -0.66, 0.66, 0.0, 2.40, [Cd.outline("trap", 1.0, 2.24, 2)], 0.0)
+	k.pop()
 	for s: float in [-1.0, 1.0]:
 		k.quad("poly", Vector3(s * 13.45, -DOWN, EDGE), Vector3(s * 13.45, -DOWN, EDGE - 0.02), Vector3(s * 13.45, 0.0, EDGE - 0.02), Vector3(s * 13.45, 0.0, EDGE), Vector3(s, 0, 0))
 

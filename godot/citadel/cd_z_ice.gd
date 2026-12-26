@@ -543,7 +543,7 @@ static func _wind(z: Node3D) -> void:
 		k.push(fr)
 		# the mouth of the tower's shaft: a stone frame, brick going away into the dark, bars, and strips of white silk that never hang down
 		k.push(Transform3D(Basis.IDENTITY, Vector3(0, 0.9, 0)))
-		k.rule("hoar", PackedVector3Array([Vector3(-2.6, 0, 0), Vector3(2.6, 0, 0), Vector3(2.6, 3.3, 0), Vector3(-2.6, 3.3, 0)]), PackedVector3Array([Vector3(-1.9, 0.4, -4.0), Vector3(1.9, 0.4, -4.0), Vector3(1.9, 2.9, -4.0), Vector3(-1.9, 2.9, -4.0)]), -1.0, true)
+		k.rule("hoar", PackedVector3Array([Vector3(-2.6, 0, 0), Vector3(2.6, 0, 0), Vector3(2.6, 3.3, 0), Vector3(-2.6, 3.3, 0)]), PackedVector3Array([Vector3(-1.9, 0.4, -4.0), Vector3(1.9, 0.4, -4.0), Vector3(1.9, 2.9, -4.0), Vector3(-1.9, 2.9, -4.0)]), 1.0, true)
 		k.quad("obs", Vector3(-1.9, 0.4, -4.0), Vector3(1.9, 0.4, -4.0), Vector3(1.9, 2.9, -4.0), Vector3(-1.9, 2.9, -4.0), Vector3(0, 0, 1))
 		k.mould("blk", PackedVector2Array([v2(-2.72, -0.12), v2(2.72, -0.12), v2(2.72, 3.42), v2(-2.72, 3.42)]), Cd.prof_flat(0.0, 0.26, 0.10, 0.02), true)
 		for j in 9:
@@ -682,10 +682,15 @@ static func _carvers(z: Node3D) -> void:
 static func _coats(z: Node3D) -> void:
 	var k: Cd = z.k
 	for s: float in [-1.0, 1.0]:
-		k.put(Craft.robes(k, 2.2, 6, 1 if s > 0.0 else 4), Transform3D(Basis(Vector3.UP, -PI * 0.5), Vector3(B + A + T - 0.42, 0.55, 3.0 * s)))
+		var rail := Vector3(B + A + T - 0.40, 1.98, 3.0 * s)
+		k.tube("iron", PackedVector3Array([rail + Vector3(0, 0, -1.12), rail + Vector3(0, 0, 1.12)]), 0.014, 8, true)
+		for e: float in [-1.0, 1.0]:
+			k.tube("iron", PackedVector3Array([rail + Vector3(0.40, 0.06, e), rail + Vector3(0.04, 0.06, e), rail + Vector3(0, 0, e)]), 0.011, 6)
+		for j in 6:      # (sheepskin with the wool turned in: one size)
+			k.put(Craft.robe(k, ["wo.#5a4431", "wo.#3f342a", "wo.#6a5239"][(j * 2 + int(s > 0.0)) % 3], "wo.#bdb196", 1.36), Transform3D(Basis(Vector3.UP, 0.10 * sin(j * 2.3 + s)).scaled_local(Vector3(1.0, 1.0, 1.35)), rail + Vector3(0, -0.02, -0.92 + 0.368 * j)))
 		k.sb("plank", B + A + T - 0.62, 0.0, 3.0 * s - 1.1, B + A + T - 0.05, 0.44, 3.0 * s + 1.1, 0.006)
 		for j in 4:
-			k.put(Sets.boots(k, ["bk", "cr", "nv", "br"][j]), Transform3D(Basis(Vector3.UP, -PI * 0.5), Vector3(B + A + T - 0.95, 0.0, 3.0 * s - 0.75 + 0.5 * j)))
+			k.put(Sets.boots(k, ["le.#2a1f16", "le.#3d2c1d", "le.#1e1915", "le.#4a3522"][j]), Transform3D(Basis(Vector3.UP, -PI * 0.5), Vector3(B + A + T - 0.95, 0.0, 3.0 * s - 0.75 + 0.5 * j)))
 		k.put(Parts.arm_lamp(k, "g.oil", "brass"), Transform3D(Basis(Vector3.UP, -PI * 0.5), Vector3(B + A + T, 2.3, 1.45 * s)))
 	z.omni(Vector3(B + 3.2, 2.6, 0.0), WARM, 0.55, 5.0, {"gi": 1.0, "fog": 0.5})
 	z.thing({"id": "ice.coats", "p": Vector3(B + 4.6, 1.3, 3.0), "kind": "use", "reach": 2.2})
@@ -712,8 +717,8 @@ static func _coats(z: Node3D) -> void:
 static func _neck(z: Node3D) -> void:
 	var k: Cd = z.k
 	# the stripes of the stair go on: ribs of black stone, and between them slabs of ice with a lamp behind each
-	var x0 := 17.0
-	var x1 := 30.55
+	var x0 := 16.56      # (from the end of the one door's reveal to the end of the other's)
+	var x1 := 30.085
 	var n := 13
 	var b := (x1 - x0) / (n * 2 + 1)
 	var l := Cd.outline("persian", 3.0, 3.1, 9)
@@ -730,6 +735,10 @@ static func _neck(z: Node3D) -> void:
 					k.quad("blk", Vector3(line[i].x, line[i].y, e), Vector3(line[i + 1].x, line[i + 1].y, e), Vector3(g[i + 1].x, g[i + 1].y, e), Vector3(g[i].x, g[i].y, e), Vector3(0, 0, -1.0 if e == a else 1.0))
 		k.pop()
 		k.flat("hoar.f" if ice else "blk", Cd.rect2(a, -1.5, a + b, 1.5), 0.0)
+	for e in 2:      # (and at either end a wall of the black stone round a door that is narrower than the passage)
+		k.push(Transform3D(Basis(Vector3.UP, PI * (0.5 if e == 0 else -0.5)), Vector3(x0 + 0.01 if e == 0 else x1 - 0.01, 0, 0)))
+		k._ring("blk", Cd.grow(l, 0.05, false), Cd.outline("persian", 1.6, 2.6, 9), 0.0, false)
+		k.pop()
 	k.sol_floor(Cd.rect2(15.9, -1.6, 31.0, 1.6), 0.0, 0.5)
 	for s: float in [-1.0, 1.0]:
 		k.sol_box(16.4, 0.0, minf(1.42 * s, 1.9 * s), 30.6, 3.2, maxf(1.42 * s, 1.9 * s))

@@ -268,12 +268,13 @@ const FRONT := 0.46                       # the beds' fronts stand so far inside
 
 static func _men(z: Node3D) -> void:
 	var k: Cd = z.k
-	Old.room(z, "under.men", {"nx": 5, "nz": 3, "floor": "scrub", "wall": {"old": 2.0, "e": 1.3, "reach": 8.5}, "day": [COOL, 2.4, 22.0, 0.7],
+	Old.room(z, "under.men", {"nx": 5, "nz": 3, "floor": "scrub", "vault": {"hole": Rect2(29.23, 4.0, 1.54, 5.5)}, "wall": {"old": 2.0, "e": 1.3, "reach": 8.5}, "day": [COOL, 2.4, 22.0, 0.7],
 		"more": {
 			0: [Old.lamp(-6.6).merged({"x": -6.6}), Old.lamp(13.2).merged({"x": 13.2}),
 				{"x": -13.5, "w": 1.44, "h": 2.6, "head": "flat", "orders": [], "rev": "pt.wh", "deep": 0.02, "sill": "", "door": true}],      # (the foot of the valets' stair, that comes down over the first beds)
 			1: [Old.slot(0, 1.4, 1.2, 2.2, 0.45, 0.45).merged({"x": -7.5}), Old.slot(0, 1.2, 1.9, 2.9, 0.65, 0.45).merged({"x": 0.0, "day": [COOL, 5.6, 42.0, 1.0]}), Old.slot(0, 1.4, 1.2, 2.2, 0.45, 0.45).merged({"x": 7.5})],
 			2: [Old.lamp(-9.9).merged({"x": -9.9}), Old.lamp(3.3).merged({"x": 3.3})]}})
+	_stair_box(k)
 	z.bounce(Vector3(43.5, 3.0, 9.7), Vector3(33.6, 6.8, 23.2), {"sub": 1, "interior": true, "energy": 1.0, "prop": 0.7})
 	z.probe(Vector3(43.5, 2.8, 9.7), Vector3(33.0, 6.2, 22.6), AIR.merged({"off": Vector3(0, -0.6, 0)}))
 	var n := 0
@@ -324,6 +325,23 @@ static func _men(z: Node3D) -> void:
 		z.thing({"id": "under.men.bed.%d" % (i + 1), "p": Vector3(29.0 + 6.6 * i, 0.7, NAVE.x + FRONT), "kind": "sit", "reach": 1.8})
 
 
+## the valets' stair, boxed in: it comes down from the Court of Cups through the vault, over the first beds, and out by the loft's north wall (cd_z_cups.gd `_valets` draws the inside of it)
+static func _stair_box(k: Cd) -> void:
+	const X0 := 29.16
+	const X1 := 30.84
+	const NORTH := -1.6
+	const SOUTH := 9.9
+	var step := func(w: float) -> float: return 7.0 - (10.0 - w) * 7.0 / 12.0
+	var foot := 10.0 - (7.0 - 0.45) * 12.0 / 7.0      # where its underside comes up out of the floor
+	var high := 10.0 - (7.0 - 6.9 + 2.65) * 12.0 / 7.0      # ... and its lid goes in under the floor above
+	for s: float in [-1.0, 1.0]:
+		var x := X0 if s < 0.0 else X1
+		k.face("lime.c", PackedVector3Array([Vector3(x, 0.0, NORTH), Vector3(x, 0.0, foot), Vector3(x, step.call(SOUTH) - 0.45, SOUTH), Vector3(x, 6.9, SOUTH), Vector3(x, 6.9, high), Vector3(x, step.call(NORTH) + 2.65, NORTH)]), Vector3(s, 0, 0))
+		k.tube("beam.k", PackedVector3Array([Vector3(x, 0.02, foot), Vector3(x, step.call(SOUTH) - 0.45, SOUTH)]), 0.07, 4)      # (the strings it is built on)
+	k.quad("lime.c", Vector3(X0, 0.0, foot), Vector3(X1, 0.0, foot), Vector3(X1, step.call(SOUTH) - 0.45, SOUTH), Vector3(X0, step.call(SOUTH) - 0.45, SOUTH), Vector3(0, -1, 0.58).normalized())
+	k.quad("lime.c", Vector3(X0, step.call(NORTH) + 2.65, NORTH), Vector3(X1, step.call(NORTH) + 2.65, NORTH), Vector3(X1, 6.9, high), Vector3(X0, 6.9, high), Vector3(0, 1, -0.58).normalized())
+
+
 ## two beds long and two high round a gap with a ladder in it (or a way through); +z is the front, its foot in the middle at the origin
 static func _bedbay(k: Cd, gap: float) -> String:
 	var nm := "bedbay_%d" % int(gap * 100)
@@ -362,7 +380,7 @@ static func _bedbay(k: Cd, gap: float) -> String:
 		var b1 := maxf(hx - head * 0.52, hx - head * (w - 0.02))
 		p.bx(WOOL, b0, y0 + 0.10, -D + 0.045, b1, y0 + 0.205, -0.085, 0.05, "b")
 		p.bx("linen", minf(hx - head * 0.52, hx - head * 0.66), y0 + 0.12, -D + 0.043, maxf(hx - head * 0.52, hx - head * 0.66), y0 + 0.211, -0.083, 0.03, "b")
-		p.put_flat(Parts.cushion(k, "linen", 0.38, 0.62, 0.12, "linen"), Transform3D(Basis.IDENTITY, Vector3(hx - head * 0.26, y0 + 0.165, -D * 0.5 - 0.02)), k)
+		p.put_flat(Parts.pillow(k, "linen", 0.62, 0.38, 0.11), Transform3D(Basis(Vector3.UP, PI * 0.5), Vector3(hx - head * 0.26, y0 + 0.165, -D * 0.5 - 0.02)), k)
 		p.bx(DARK, minf(hx, hx - head * 0.20), y1 - 0.30, -D + 0.05, maxf(hx, hx - head * 0.20), y1 - 0.275, -0.20, 0.004)
 		p.lathe_at("terrw", v2(hx - head * 0.10, -0.42), PackedVector2Array([v2(0.0, y1 - 0.275), v2(0.030, y1 - 0.275), v2(0.040, y1 - 0.22), v2(0.030, y1 - 0.18), v2(0.022, y1 - 0.18), v2(0.0, y1 - 0.20)]), 10)
 		p.bx("hide", minf(hx - head * 0.03, hx - head * 0.17), y1 - 0.274, -0.80, maxf(hx - head * 0.03, hx - head * 0.17), y1 - 0.24, -0.58, 0.004)
@@ -585,7 +603,7 @@ static func _women(z: Node3D) -> void:
 	bed.bx(WOOD, -0.47, 0.10, -0.045, 0.47, 0.98, 0.0, 0.010)
 	bed.bx(DARK, -0.49, 0.98, -0.075, 0.49, 1.015, 0.075, 0.008)
 	bed.bx("linen", -0.455, 0.30, 0.01, 0.455, 0.425, 2.17, 0.045, "b")
-	bed.put_flat(Parts.cushion(k, "linen", 0.72, 0.42, 0.15, "linen"), Transform3D(Basis.IDENTITY, Vector3(0, 0.420, 0.27)), k)
+	bed.put_flat(Parts.pillow(k, "linen", 0.70, 0.42, 0.14), Transform3D(Basis.IDENTITY, Vector3(0, 0.420, 0.27)), k)
 	for i in 20:
 		var x := MIDX + (i - 9.5) * PITCH
 		for s: float in [-1.0, 1.0]:

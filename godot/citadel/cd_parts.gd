@@ -191,8 +191,10 @@ static func cushion(k: Cd, key: String, w := 0.6, d := 0.6, h := 0.18, edge := G
 
 
 static func _puff(p: Cd, key: String, w: float, d: float, h: float, edge: String) -> void:
+	var pw := minf(0.09, 0.028 / w)      # (its sides draw in between the corners by a finger, however big it is)
+	var pd := minf(0.09, 0.028 / d)
 	var at := func(u: float, v: float, up: float) -> Vector3:
-		return Vector3(u * w * 0.5 * (1.0 - 0.09 * (1.0 - v * v)), h * 0.5 + up * h * 0.5 * pow(maxf(0.0, (1.0 - u * u) * (1.0 - v * v)), 0.36), v * d * 0.5 * (1.0 - 0.09 * (1.0 - u * u)))
+		return Vector3(u * w * 0.5 * (1.0 - pw * (1.0 - v * v)), h * 0.5 + up * h * 0.5 * pow(maxf(0.0, (1.0 - u * u) * (1.0 - v * v)), 0.36), v * d * 0.5 * (1.0 - pd * (1.0 - u * u)))
 	const U := [-1.0, -0.93, -0.7, -0.35, 0.0, 0.35, 0.7, 0.93, 1.0]
 	for up: float in [1.0, -1.0]:
 		var rows: Array = []
@@ -208,9 +210,42 @@ static func _puff(p: Cd, key: String, w: float, d: float, h: float, edge: String
 			seam.append(at.call(q[0] + q[2] * j * 0.4, q[1] + q[3] * j * 0.4, 0.0))
 	seam.append(seam[0])
 	p.tube(edge, seam, 0.008, 5)
-	for q: Array in [[-1, -1], [1, -1], [1, 1], [-1, 1]]:
-		var c: Vector3 = at.call(q[0], q[1], 0.0)
-		p.ball(edge, c, 0.02, 6)
+	if maxf(w, d) < 0.9:      # (a mattress has no buttons at its corners)
+		for q: Array in [[-1, -1], [1, -1], [1, 1], [-1, 1]]:
+			var c: Vector3 = at.call(q[0], q[1], 0.0)
+			p.ball(edge, c, 0.02, 6)
+
+
+## what one sleeps on: a flat pillow w (across the bed) by d, h thick, with the hollow a head has left in it (dent: how deep, as a share of h; 0: a thin mattress or a folded sheet)
+static func pillow(k: Cd, key: String, w := 0.58, d := 0.36, h := 0.10, dent := 0.42) -> String:
+	var nm := "pillow_%s_%d_%d_%d" % [key, int(w * 100), int(d * 100), int(h * 100)]
+	if k.has_part(nm):
+		return nm
+	var p := k.piece(nm, 60.0)
+	var rows: Array = []
+	var ex := 0.42 if dent > 0.0 else 0.20      # (how square its corners are)
+	for q: Array in [[0.80, 0.0], [0.955, 0.14], [1.0, 0.40], [0.975, 0.66], [0.90, 0.86], [0.76, 0.96], [0.58, 1.0], [0.40, 1.0], [0.22, 1.0], [0.08, 1.0]]:
+		var row := PackedVector3Array()
+		var in_ := (1.0 - float(q[0])) * minf(w, d) * 0.5
+		for j in 41:
+			var a := TAU * (j % 40) / 40.0
+			var ca := signf(cos(a)) * pow(absf(cos(a)), ex)
+			var sa := signf(sin(a)) * pow(absf(sin(a)), ex)
+			var x := ca * (w * 0.5 - in_)
+			var z := sa * (d * 0.5 - in_)
+			var y := h * float(q[1])
+			if q[1] > 0.5:
+				y -= h * dent * exp(-pow(x / 0.13, 2.0) - pow(z / 0.12, 2.0))
+				y += h * 0.05 * sin(x * 23.0 + 1.3) * sin(z * 19.0 + x * 7.0) * (1.0 if dent > 0.0 else 0.35)
+			row.append(Vector3(x, y, z))
+		rows.append(row)
+	p.sheet(key, rows, true, -1.0)
+	p.lie_flat(key)
+	var top := PackedVector2Array()
+	for q: Vector3 in (rows[-1] as PackedVector3Array).slice(0, 40):
+		top.append(Vector2(q.x, q.z))
+	p.flat(key, top, (rows[-1] as PackedVector3Array)[0].y, true)
+	return nm
 
 
 ## a long round cushion along x
@@ -277,7 +312,7 @@ static func glass_lamp(k: Cd, drop := 2.0, s := 1.0, glow := "g.oil", chain := G
 	turn(p, G, [[0.0, y - 0.215 * s], [0.055 * s, y - 0.215 * s], [0.062 * s, y - 0.20 * s], [0.040 * s, y - 0.175 * s], [0.052 * s, y - 0.165 * s]], 16)
 	turn(p, G, [[0.147 * s, y + 0.243 * s], [0.155 * s, y + 0.25 * s], [0.147 * s, y + 0.262 * s], [0.138 * s, y + 0.255 * s]], 20)
 	turn(p, G, [[0.086 * s, y + 0.092 * s], [0.094 * s, y + 0.10 * s], [0.087 * s, y + 0.108 * s]], 20)
-	tassel(p, "sk.cr", Vector3(0, y - 0.21 * s, 0), 1.5 * s)
+	tassel(p, "wo.#54201a", Vector3(0, y - 0.21 * s, 0), 1.2 * s)
 	var hub := Vector3(0, y + 0.75 * s, 0)
 	for j in 3:
 		var a := TAU * j / 3.0
@@ -376,7 +411,7 @@ static func star_lamp(k: Cd, r := 0.32, drop := 2.0, glow := "g.oil", key := G) 
 					p.tube(key, PackedVector3Array([c + e[0], c + e[1]]), 0.006, 4)
 	turn(p, key, [[0.03, -drop + r * 0.9], [0.05, -drop + r * 0.95], [0.02, -drop + r * 1.08], [0.0, -drop + r * 1.12]], 10)
 	p.tube(key, PackedVector3Array([Vector3(0, -drop + r * 1.1, 0), Vector3.ZERO]), 0.006, 4)
-	tassel(p, "sk.cr", c - Vector3(0, r * 0.95, 0), 1.6)
+	tassel(p, "wo.#54201a", c - Vector3(0, r * 0.95, 0), 1.3)
 	return nm
 
 

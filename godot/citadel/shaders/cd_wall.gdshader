@@ -58,10 +58,11 @@ void fragment() {
 		float tongue = dot(textureLod(alb, vec2(uv.x * 1.3 + 0.2, uv.y * 0.10), 1.0).rgb, L) / mean_l - 1.0;
 		float high = tall;
 		if (arm > 0.0) {
-			float u = along / arm;
+			// (as far as an arm reaches, whoever is scrubbing: no two stand alike, no two are of a height, and nobody rubs a line)
+			float u = along / arm + 0.22 * sin(along * 1.31) + 0.13 * sin(along * 2.87 + 1.0) + slow * 0.35;
 			float f = fract(u) - 0.5;
 			float r = fract(sin(mod(floor(u), 4096.0) * 12.9898 + 1.7) * 43758.5453);
-			high += arm * arm * f * f * 0.70 + 0.075 * r;
+			high += arm * arm * f * f * 0.34 + 0.17 * r * (1.0 - 4.0 * f * f) + slow * 0.10;
 		}
 		float s = clamp((high - smoke.x) / (smoke.y - smoke.x) + slow * 0.16 + tongue * 0.22, 0.0, 1.0) * smoke.z;
 		c *= mix(vec3(1.0), vec3(0.42, 0.285, 0.175), smoothstep(0.0, 0.55, s));

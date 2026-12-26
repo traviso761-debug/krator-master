@@ -186,10 +186,10 @@ static func _lantern(k: Cd, lit := "sy.#d8c49a") -> String:      # (lit: "ln.#d8
 	var p := k.piece(nm, 90.0)
 	k.shadeless(nm)
 	p.tube("iron", _ring_up(0.035), 0.004, 6)
-	p.prism("fe", Cd.ring(4, 0.130, Vector2.ZERO, PI / 4), -0.105, -0.085, {})
+	p.prism("fe", Cd.ring(4, 0.130, Vector2.ZERO, PI / 4), -0.105, -0.085, {"bot": true})
 	p.lathe("fe", PackedVector2Array([v2(0.088, -0.085), v2(0.030, -0.045), v2(0.022, -0.030), v2(0.0, -0.028)]), 8)
 	p.prism(lit, Cd.rect2(-0.072, -0.072, 0.072, 0.072), -0.295, -0.105, {"top": false, "bot": false})
-	p.prism("fe", Cd.ring(4, 0.130, Vector2.ZERO, PI / 4), -0.315, -0.295, {})
+	p.prism("fe", Cd.ring(4, 0.130, Vector2.ZERO, PI / 4), -0.315, -0.295, {"bot": true})
 	for a: float in [-1.0, 1.0]:
 		for b: float in [-1.0, 1.0]:
 			p.bx("iron", a * 0.076 - 0.007, -0.297, b * 0.076 - 0.007, a * 0.076 + 0.007, -0.103, b * 0.076 + 0.007, 0.0, "tb")

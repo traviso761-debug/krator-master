@@ -24,6 +24,7 @@ const Goods := preload("res://sanctum/sn_goods.gd")
 const Wares := preload("res://citadel/cd_wares.gd")
 const SimLayer := preload("res://citadel/cd_sim_layer.gd")
 const People := preload("res://citadel/cd_people.gd")
+const Specks := preload("res://citadel/cd_specks.gd")
 
 const B := "res://citadel/cd_z_"
 ## the builders, in the order one is likely to come to them. What is not a zone of the plan ("land", "shell_...") is drawn always
@@ -83,6 +84,7 @@ func _ready() -> void:
 	print("CITADEL built in %d ms" % (Time.get_ticks_msec() - t0))
 	_tick_day(0.0, true)
 	_setup_player_and_camera()
+	_mend(true)
 	SnWalker.round_foot(walker)
 	cam.near = 0.08
 	cam.cull_mask = 0xFFFFF
@@ -466,6 +468,21 @@ func _setup_environment() -> void:
 	var sober := KFxSwitch.on("cd_sober")
 	env.adjustment_contrast = 1.08 if sober else 1.05
 	env.adjustment_saturation = 1.0 if sober else 1.10
+	_mend(true)
+
+
+## pixels that came out without a colour are mended before the glow makes white balls of them (cd_specks.gd). An eye that already has effects of somebody else's keeps those
+var _mender: Compositor
+func _mend(on: bool) -> void:
+	if cam == null:
+		return
+	if on and cam.compositor == null and KFxSwitch.on("cd_specks") and RenderingServer.get_rendering_device() != null:
+		_mender = Compositor.new()
+		var l: Array[CompositorEffect] = [Specks.new()]
+		_mender.compositor_effects = l
+		cam.compositor = _mender
+	elif not on and _mender != null and cam.compositor == _mender:
+		cam.compositor = null
 
 
 func _spec(id: String) -> Dictionary:
@@ -573,25 +590,97 @@ func _nearest_light(eye: Vector3) -> void:
 
 ## A MESH TAKES THE LIGHT OF TWO BOXES AND NO MORE, THE FIRST TWO THE ENGINE HAS FOUND IT IN. A zone's boxes reach a little way into the rooms beside, over and under it:
 ## where two neighbours' were found before its own, the black border of a floor lay in the blue of the sky, until one had been elsewhere and come back. So when a box is shown
-## (its zone, or itself) each mesh that is lit by it is for a moment no larger than a hand, in the middle of it: there it is found first, and the others after it
+## (its zone, or itself) each mesh that is lit by it is for a moment no larger than a hand, in the middle of it: there it is found first, and the others after it.
+## (`force_update_transform`: until its first frame the engine has not been told where anything stands. Asked then, it found nobody anywhere, and rooms shown from the start were
+## lit as it happened: gilding and tiles by the open sky, the rest by nothing)
+## The second place goes to the neighbouring box of the same zone, if there is one that it reaches into: the drum over the Still Water stands in the shaft that the Sultan's rooms
+## are built round, and was dark on the days when their box was found before its own zone's (tools/gi_second.gd says where that can happen)
 func _own_light_first() -> void:
 	var met: Array = []
+	var then: Array = []
 	for id: String in zones:
-		for v: VoxelGI in (zones[id] as Node3D).get_meta("gis", []):
+		var gis: Array = (zones[id] as Node3D).get_meta("gis", [])
+		var fresh := false
+		for v: VoxelGI in gis:
 			var on := v.is_visible_in_tree()
-			if on == bool(v.get_meta("first", false)):
-				continue
+			fresh = fresh or (on and not bool(v.get_meta("first", false)))
 			v.set_meta("first", on)
-			if on:
+		if not fresh:
+			continue
+		for v: VoxelGI in gis:
+			if v.is_visible_in_tree():
+				v.force_update_transform()
 				for g: GeometryInstance3D in _lit_by(zones[id], v):
 					if is_instance_valid(g):
-						RenderingServer.instance_set_custom_aabb(g.get_instance(), AABB(g.global_transform.affine_inverse() * v.global_position, Vector3.ZERO).grow(0.05))
+						g.force_update_transform()
+						_met_at(g, v.global_position)
 						met.append(g)
+						var w := _beside(g, v, gis)
+						if w != null and _between(v, w).is_finite():
+							then.append([g, _between(v, w)])
 	if met.is_empty():
 		return
-	RenderingServer.instances_cull_aabb(AABB(Vector3(0, -9000, 0), Vector3.ONE), get_world_3d().scenario)      # (asked for anything at all, it looks first who stands in what)
+	_who_stands_where()
+	if not then.is_empty():
+		for q: Array in then:
+			_met_at(q[0], q[1])
+		_who_stands_where()
 	for g: GeometryInstance3D in met:
 		RenderingServer.instance_set_custom_aabb(g.get_instance(), g.custom_aabb)
+
+
+func _met_at(g: GeometryInstance3D, p: Vector3) -> void:
+	RenderingServer.instance_set_custom_aabb(g.get_instance(), AABB(g.global_transform.affine_inverse() * p, Vector3.ZERO).grow(0.05))
+
+
+func _who_stands_where() -> void:      # (asked for anything at all, it looks first who stands in what)
+	RenderingServer.instances_cull_aabb(AABB(Vector3(0, -9000, 0), Vector3.ONE), get_world_3d().scenario)
+
+
+static func _world(v: VoxelGI) -> AABB:
+	return v.global_transform * AABB(v.size * -0.5, v.size)
+
+
+## which of its zone's other boxes has most of a thing in it (null: none)
+func _beside(g: GeometryInstance3D, v: VoxelGI, gis: Array) -> VoxelGI:
+	var best: VoxelGI = null
+	var most := 0.0
+	if gis.size() > 1:
+		var at := (g.global_transform * g.get_aabb()).grow(0.05)
+		for w: VoxelGI in gis:
+			if w != v and w.is_visible_in_tree():
+				var much := at.intersection(_world(w)).get_volume()
+				if much > most:
+					most = much
+					best = w
+	return best
+
+
+## a spot that two boxes have in common and nobody else's reaches (INF: there is none). Asked once
+func _between(v: VoxelGI, w: VoxelGI) -> Vector3:
+	var key := "with_" + str(w.name)
+	if not v.has_meta(key):
+		w.force_update_transform()
+		var both := _world(v).intersection(_world(w))
+		var best := Vector3.INF
+		var most := 0.08
+		if both.size.x > 0.3 and both.size.y > 0.3 and both.size.z > 0.3:
+			both = both.grow(-0.07)
+			for i in 5 * 5 * 9:
+				var p := both.position + both.size * Vector3((i % 5) * 0.25, (i / 25) * 0.125, (i / 5 % 5) * 0.25)
+				var free := 1.0
+				for id: String in zones:
+					for q: VoxelGI in (zones[id] as Node3D).get_meta("gis", []):
+						if q != v and q != w:
+							var b := _world(q)
+							var out := (p - b.get_center()).abs() - b.size * 0.5
+							free = minf(free, maxf(out.x, maxf(out.y, out.z)))
+				if free > most:
+					most = free
+					best = p
+		v.set_meta(key, here(best) if best.is_finite() else best)
+	var at: Vector3 = v.get_meta(key)
+	return there(at) if at.is_finite() else at
 
 
 ## what a zone has standing in one of its light boxes. (A zone of several is cut by them, and each piece says whose it is: cd_kit.gd `_build_cut`)
@@ -1075,6 +1164,7 @@ func _on_batch_hook(j: Dictionary) -> void:
 	clock_on = false
 	_rest = int(j.get("rest", REST))
 	_shot_t = [Time.get_ticks_msec(), Time.get_ticks_msec()]
+	_take_n = 0      # (the reflections of the room one is in, before anything else)
 	if get_viewport().scaling_3d_scale > 0.2:
 		_full = get_viewport().scaling_3d_scale
 	get_viewport().scaling_3d_scale = 0.125 if _rest > 0 else _full

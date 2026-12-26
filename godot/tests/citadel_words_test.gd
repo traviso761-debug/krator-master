@@ -12,6 +12,7 @@ const Text := preload("res://citadel/cd_wares_text.gd")
 const Things := preload("res://citadel/cd_things.gd")
 const Goods := preload("res://sanctum/sn_goods.gd")
 const Stores := preload("res://citadel/cd_under_stores.gd")
+const Rooms := preload("res://citadel/cd_rooms.gd")
 
 var passed := 0
 var failed := 0
@@ -275,6 +276,11 @@ func _process(_d: float) -> bool:
 	ok("every chest stands where it is written, and opens", bad["hold"])
 	ok("every hint for a shape is some thing's", bad["hint"])
 	ok("every stuff has been heard of", bad["stuff"])
+	ok("no door is higher than the wall it is cut in", Array(Rooms.tall))
+	if ids.has("sultan"):      # (a number in a text is the number that stands there)
+		var house: GDScript = load("res://citadel/cd_z_sultan.gd")
+		var e := str(Words.entry("sultan", "sultan.cups"))
+		ok("he owes as many cups as the text counts", [] if int(house.get("cups")) == 455 and e.to_lower().contains("four hundred and fifty-five") else ["%d cups stand there; the text says: %s" % [house.get("cups"), e.left(200)]])
 	print("%d passed, %d failed (%.1f s)" % [passed, failed, (Time.get_ticks_msec() - t0) * 0.001])
 	Words.here.clear()
 	Wares._mats = null

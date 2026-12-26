@@ -80,13 +80,13 @@ static func ground(x: float, z: float) -> float:
 static func build(z: Node3D) -> void:
 	var k: Cd = z.k
 	z.set_meta("start", [Vector3(41.0, 0.0, 0.0), 90.0])
-	for q: PackedVector2Array in Rooms.cut(Cd.rect2(-44.1, -54.2, 42.8, 44.8), [from_own(Cd.rect2(P0.x - 0.3, P0.y - 1.0, P1.x + 0.3, P1.y + 0.3)), from_own(Cd.ring(24, 3.2, SPIRAL)),
+	for q: PackedVector2Array in Rooms.cut(Cd.rect2(-44.1, -54.2, 42.8, 44.8), [from_own(Cd.rect2(P0.x - 0.3, P0.y - 1.0, P1.x + 0.3, P1.y + 0.3)), from_own(Cd.ring(24, 7.3, SPIRAL)),
 			from_own(Cd.rect2(TRAYS.x - 2.5, TRAYS.y - 2.5, TRAYS.x + 2.5, TRAYS.y + 2.5))]):      # (none under the pool, nor where stairs go down through it)
 		k.flat("moss.k", q, -0.03)
 	k.flat("moss.k", PackedVector2Array(BAY), -0.03)
 	Garden.floor_(z, -44.0, -54.0, 43.0, 47.0, 1.0, func(x: float, w: float) -> float:
 		var q := to_own(v2(x, w))
-		return -100.0 if w > 46.5 and (x < -20.5 or x > -12.5) or q.distance_to(SPIRAL) < 4.6 or maxf(absf(q.x - TRAYS.x), absf(q.y - TRAYS.y)) < 3.8 else ground(x, w))
+		return -100.0 if w > 46.5 and (x < -20.5 or x > -12.5) or q.distance_to(SPIRAL) < 7.6 or maxf(absf(q.x - TRAYS.x), absf(q.y - TRAYS.y)) < 3.8 else ground(x, w))
 	_pool(z, k)
 	_hours(z, k)
 	_chequer(z, k)

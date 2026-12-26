@@ -134,7 +134,7 @@ static func _ante(z: Node3D) -> void:
 		return {"x": x, "y": 1.25, "w": 1.5, "h": 2.7, "head": "persian", "orders": [[0.05, -0.03, "gilt"], [0.14, 0.05, "gn.oc"], [0.04, 0.04, "gilt"]], "rev": "ta.oc", "fill": art, "fill_d": 0.36, "pic": true, "lamp": [DAY, 1.2, 9.0, 0.6]}
 	var r := Rooms.dress(z, "sultan.ante", {
 		"floor": {"key": "maho", "border": [[0.30, "blk"], [0.04, "brass"]]},
-		"bands": [[0.0, 0.2, "blk"], [0.2, 0.95, "maho"], [0.95, 1.02, "gilt"], [1.02, 4.2, "da.oc"], [4.2, 4.26, "gilt"], [4.26, 4.92, "ink.k"], [4.92, 99.0, "ta.ma"]],
+		"bands": [[0.0, 0.2, "blk"], [0.2, 0.95, "maho"], [0.95, 1.02, "gilt"], [1.02, 4.2, "da.#7d4c17"], [4.2, 4.26, "gilt"], [4.26, 4.92, "ink.k"], [4.92, 99.0, "ta.ma"]],
 		"frieze": {"ids": ["paradise"], "y": 4.29, "h": 0.60, "key": "ink.k"},
 		"door": {"h": {"orders": [[0.07, -0.05, "gilt"], [0.20, 0.05, "gn.ma"], [0.05, 0.05, "gilt"]], "rev": "ta.ma"}},
 		"wall": [], "corn": {"honey": ["lq.cr", "gilt"], "edge": "gilt", "tiers": 2, "wide": 0.36, "hi": 0.24, "out": 0.17},
@@ -146,10 +146,10 @@ static func _ante(z: Node3D) -> void:
 		k.put(Regalia.standard(k, ["go", "sf", "gr", "tq", "bl", "vi", "wh", "cr"][j], 3.4), Transform3D(Basis(Vector3.UP, PI), Vector3(x, 0, -13.55)))
 	k.put(Regalia.litter(k), Transform3D(Basis(Vector3.UP, PI * 0.5), Vector3(-5.1, 0.0, -18.6)))
 	k.sol_box(-6.5, 0.0, -19.5, -3.7, 1.9, -17.7)
-	Sets.seat(z, r, 0, 1.6, 11.2, {"base": "maho", "bed": "vt.ma", "cushions": ["da.oc", "vt.cr", "br.gold", "sk.or"], "roll": "br.gold", "d": 0.85})
+	Sets.seat(z, r, 0, 1.6, 11.2, {"base": "maho", "bed": "vt.#4a1613", "cushions": ["da.#7d4c17", "vt.#4a1613"], "roll": "da.#7d4c17", "d": 0.85})
 	Sets.carpet(z, r, "rg.andes", 2.2, 3.3, 5.6, 0.2, 90.0, "rp.ma")
 	Sets.tray(z, r, 5.6, 0.2, ["fruit", "nuts"], {"r": 0.42, "h": 0.42, "ewer": true, "cups": 4})
-	Sets.round_seats(z, r, 5.6, 0.2, 1.1, 4, ["vt.ma", "da.oc", "vt.cr"], 0.4, 0.62)
+	Sets.round_seats(z, r, 5.6, 0.2, 1.1, 4, ["vt.#4a1613", "da.#7d4c17"], 0.4, 0.62)
 	Rooms.furnish(z, r, [["xanadu_book_lectern", 1.3, 1.6, 200.0], ["xanadu_common_water_clock", -10.8, -3.6, 40.0], ["xanadu_common_robe_rack", 10.9, -3.4, -90.0]])
 	k.put(Regalia.peacock(k), Transform3D(Basis(Vector3.UP, -0.7), Vector3(2.9, 0.0, -15.4)))
 	for q: Array in [[-6.0, 0.0], [0.0, 0.0], [6.0, 0.0]]:
@@ -167,7 +167,7 @@ static func _stair(z: Node3D) -> void:
 	var well := Cd.rect2(20.25, -20.35, 22.0, -13.2)
 	var r := Rooms.dress(z, "sultan.stair", {
 		"floor": {"key": "plank", "border": [[0.30, "maho"], [0.04, "brass"]], "wells": [well]},
-		"bands": [[0.0, 0.2, "maho"], [0.2, 2.4, "cedar"], [2.4, 2.5, "gilt"], [2.5, 99.0, "ta.sf"]],
+		"bands": [[0.0, 0.2, "maho"], [0.2, 2.4, "oak"], [2.4, 2.5, "gilt"], [2.5, 99.0, "ta.sf"]],
 		"wall": [{"what": "hang", "key": "tp.ice", "w": 2.7, "h": 1.8, "y": 2.65, "gap": 0.6}],
 		"corn": {"steps": ["lq.or", "lq.cr"], "n": 3, "dx": 0.12, "dy": 0.12, "gold": "gilt"},
 		"ceil": {"k": "beams", "beam": "lq.or", "bracket": "lq.cr", "gap": 1.1, "board": "gceil"}},
@@ -178,6 +178,7 @@ static func _stair(z: Node3D) -> void:
 	k.bx("mb.go", 20.2, -0.95, -20.40, 20.26, 0.0, -13.2, 0.0, "tb")
 	k.bx("mb.go", 20.2, -0.95, -20.40, 22.0, 0.0, -20.34, 0.0, "tb")
 	k.bx("mb.go", 20.2, -0.95, -13.21, 22.0, 0.0, -13.15, 0.0, "tb")
+	k.bx("mb.go", 21.98, -0.95, -20.40, 22.06, 0.0, -13.15, 0.0, "tb")      # (the outer wall's side too: from the Room of Maps one looked up past the stair into the sky)
 	Rooms.furnish(z, r, [["xanadu_common_bench", -3.5, 1.4, 90.0], ["xanadu_court_armillary", -2.8, -4.6, 0.0], ["xanadu_common_scroll_rack", -0.6, 6.0, 180.0], ["xanadu_court_reliquary_wall", 2.9, 6.0, 180.0]])
 	Sets.carpet(z, r, "rg.river", 3.2, 4.8, -0.9, 1.2, 0.0, "rp.or")
 	for q: Array in [["parrotia", -3.5, 5.3], ["lantern", -3.5, -2.4]]:
@@ -279,62 +280,229 @@ static func _post_lamp(z: Node3D, at: Vector3, e: float) -> void:
 
 
 # ------------------------------------------------------------------ the pair of dice: milk white and ink black, longer than it is
+# THE ROOM OF THE PAIR OF DICE. *And drunk the milk of Paradise.* Grey, all of it, but for what is owed. Everything in it that is laid in rows (the floor, the beams, the battens, the holes in
+# the walls) is laid as if the room ran on for as long again: every row is a little less than the one before it and all lines run together at VAN, behind the Sultan's back. From the guest's
+# stool he is a giant. The table falls to his end, and the stool is low where the table is high.
+# In every hole of the walls stands the cup of a game that he has lost: whoever loses drinks the milk. One of them stands the right way up.
+const VAN := Vector2(17.6, 24.0)      # where the lines run together (z: 16 m behind the south wall)
+const FAR_OFF := 32.0                 # ... and how far that is from the north wall: there a thing has its own size
+const EYE_H := 1.45                   # the height at which the rows neither climb nor fall
+const CELL := 0.464                   # a hole in the wall, at the north end
+const ROWS := 8
+static var cups := 0                  # how many he has lost (the words say it: cd_words.gd, tests/citadel_words_test.gd)
+
+
+## a hole for a cup, one by one: `deep` deep, its front at z 0, the wall behind it
+static func _hole(k: Cd) -> String:
+	var nm := "cup_hole"
+	if k.has_part(nm):
+		return nm
+	var p := k.piece(nm)
+	var ring := Cd.moved(Cd.outline("persian", 0.70, 0.76, 7), v2(0.0, 0.10))
+	for q: PackedVector2Array in Rooms.cut(Cd.rect2(-0.5, 0.0, 0.5, 1.0), [ring]):
+		p.plate(GREY[1], q, 0.0)
+	var mid := v2(0.0, 0.45)
+	for j in ring.size():
+		var a := ring[j]
+		var b := ring[(j + 1) % ring.size()]
+		var n := v2(b.y - a.y, a.x - b.x).normalized()
+		if n.dot(mid - (a + b) * 0.5) < 0.0:
+			n = -n
+		p.quad(GREY[2], Vector3(a.x, a.y, 0.0), Vector3(b.x, b.y, 0.0), Vector3(b.x, b.y, -0.52), Vector3(a.x, a.y, -0.52), Vector3(n.x, n.y, 0.0))
+	p.plate(GREY[2], ring, -0.52)
+	for x: float in [-0.5, 0.5]:      # (its sides, for where the next one stands a finger further back or there is no next one)
+		p.quad(GREY[1], Vector3(x, 0.0, 0.0), Vector3(x, 1.0, 0.0), Vector3(x, 1.0, -0.56), Vector3(x, 0.0, -0.56), Vector3(signf(x), 0, 0))
+	p.quad(GREY[1], Vector3(-0.5, 1.0, 0.0), Vector3(0.5, 1.0, 0.0), Vector3(0.5, 1.0, -0.56), Vector3(-0.5, 1.0, -0.56), Vector3.UP)
+	return nm
+
+
+## a milk cup, 1 across a hole; `up`: as one drinks from it
+static func _milk_cup(k: Cd, up := false) -> String:
+	var nm := "milk_cup" + ("_up" if up else "")
+	if k.has_part(nm):
+		return nm
+	var p := k.piece(nm)
+	var prof: Array = [[0.0, 0.025], [0.085, 0.020], [0.095, 0.0], [0.105, 0.0], [0.100, 0.040], [0.165, 0.110], [0.205, 0.215], [0.215, 0.330], [0.205, 0.330], [0.192, 0.215], [0.150, 0.115], [0.0, 0.055]]
+	var out := PackedVector2Array()
+	for q: Array in prof:
+		out.append(v2(q[0], q[1] if up else 0.330 - float(q[1])))
+	if not up:
+		out.reverse()
+	p.lathe(WHITE, out, 18)
+	return nm
+
+
+const GREY := ["ta.#4b4844", "ta.#3a3835", "ta.#5a564f"]      # the walls, the face of the holes, the inside of the holes
+const WHITE := "gz.#c9c3b4"
+
+
 static func _dice(z: Node3D) -> void:
 	var k: Cd = z.k
 	var r := Rooms.rec(z, "sultan.dice")
-	var glass := func(x: float) -> Dictionary:
-		return {"x": x, "y": 1.1, "w": 1.7, "h": 3.0, "head": "persian", "orders": [[0.05, -0.03, "silv"], [0.14, 0.05, "lq.bk"], [0.04, 0.04, "silv"]], "rev": "ta.wh", "fill": "gl.frost", "fill_d": 0.36, "lamp": [DAY, 1.1, 9.0, 0.5]}
-	Rooms.walls(z, r, {"bands": [[0.0, 0.25, "blk"], [0.25, 1.0, "lq.wh"], [1.0, 1.06, "silv"], [1.06, 4.5, "ta.wh"], [4.5, 4.56, "silv"], [4.56, 5.1, "ink.w"], [5.1, 99.0, "ta.wh"]], "frieze": {"ids": ["paradise"], "y": 4.60, "h": 0.46, "key": "ink.w"},
-		"door": {"h": {"orders": [[0.07, -0.05, "silv"], [0.20, 0.05, "lq.bk"], [0.05, 0.05, "silv"]], "rev": "lq.wh"}, "s": {"orders": [[0.10, -0.02, "lq.wh"]], "rev": "pt.wh"}},
-		"wall": [{"what": "niche", "w": 0.62, "h": 1.3, "y": 1.5, "head": "persian", "gap": 0.7, "orders": [[0.05, -0.03, "silv"]], "niche": {"back": "lq.bk", "hood": ["ta.wh", "lq.bk"], "edge": "silv", "deep": 0.3, "tiers": 3, "cells": 4, "floor": "blk"}}]},
-		{"win": {1: [glass.call(-5.2), glass.call(0.0), glass.call(5.2)]}, "keep": {3: [[-4.6, 4.4, 0.0, 4.0], [4.6, 4.4, 0.0, 4.0]]}})
-	# a chequer drawn as if the room were twice as long: its lines run together and its rows close up toward the south. Whoever sits at that end looks a giant,
-	# and it is the Sultan's end
-	var zv := 24.0
-	var q0 := 1.0 - 1.257 / (zv + 8.0)
-	var rows := ceili(log((zv - 8.0) / (zv + 8.0)) / log(q0))
+	var pane := func(x: float) -> Dictionary:
+		return {"x": x, "y": 1.1, "w": 1.7, "h": 3.0, "head": "persian", "orders": [[0.05, -0.03, "silv"], [0.16, 0.05, "noir"]], "rev": GREY[0], "fill": "thin", "fill_d": 0.36, "pic": false, "lamp": [Color(1.0, 0.86, 0.66), 1.7, 10.0, 0.5]}
+	Rooms.walls(z, r, {"bands": [[0.0, 0.25, "noir"], [0.25, 4.66, GREY[0]], [4.66, 4.69, "silv"], [4.69, 5.12, "ink.k"], [5.12, 5.15, "silv"], [5.15, 99.0, GREY[0]]],
+		"frieze": {"ids": ["paradise"], "y": 4.70, "h": 0.41, "key": "ink.k"},
+		"door": {"h": {"orders": [[0.05, -0.05, "silv"], [0.20, 0.05, "noir"], [0.04, 0.05, "silv"]], "rev": GREY[1]}, "s": {"orders": [[0.10, -0.02, "noir"]], "rev": GREY[1]}},
+		"wall": []}, {"win": {1: [pane.call(-5.2), pane.call(0.0), pane.call(5.2)]}})
 	var box := Cd.rect2(13.2, -8.0, 22.0, 8.0)
-	for i in rows:
-		var d0 := (zv + 8.0) * pow(q0, i)
-		var d1 := maxf(zv - 8.0, d0 * q0)
+	# the floor: two stones
+	var q0 := 1.0 - 1.257 / FAR_OFF
+	for i in ceili(log((VAN.y - 8.0) / FAR_OFF) / log(q0)):
+		var d0 := FAR_OFF * pow(q0, i)
+		var d1 := maxf(VAN.y - 8.0, d0 * q0)
 		for j in range(-8, 8):
-			var u0 := 1.257 / (zv + 8.0) * (j + 0.5)
-			var u1 := 1.257 / (zv + 8.0) * (j + 1.5)
-			var quad := PackedVector2Array([v2(17.6 + u0 * d0, zv - d0), v2(17.6 + u1 * d0, zv - d0), v2(17.6 + u1 * d1, zv - d1), v2(17.6 + u0 * d1, zv - d1)])
+			var u0 := 1.257 / FAR_OFF * (j + 0.5)
+			var u1 := 1.257 / FAR_OFF * (j + 1.5)
+			var quad := PackedVector2Array([v2(VAN.x + u0 * d0, VAN.y - d0), v2(VAN.x + u1 * d0, VAN.y - d0), v2(VAN.x + u1 * d1, VAN.y - d1), v2(VAN.x + u0 * d1, VAN.y - d1)])
 			for part: PackedVector2Array in Geometry2D.intersect_polygons(quad, box):
-				k.flat("cal" if posmod(i + j, 2) == 0 else "blk", part, 0.0)
+				k.flat("two.s" if posmod(i + j, 2) == 0 else "noir", part, 0.0)
 	k.sol_floor(r["poly"], 0.0)
-	Rooms.ceiling(z, r, r["poly"], 5.6, {"k": "mirror", "key": "mi", "cell": 1.1})
-	# the two dice, and the table between them
-	k.put(Craft.die(k, 0.92), Transform3D(Basis(Vector3.UP, 0.35), Rooms.p3(r, -1.9, 0.0, 0.4)))
-	k.put(Craft.die(k, 0.92), Transform3D(Basis(Vector3.UP, -0.55), Rooms.p3(r, 1.9, 0.0, 1.0)))
-	for q: Array in [[-1.9, 0.4], [1.9, 1.0]]:
-		k.sol_box(17.6 + float(q[0]) - 0.46, 0.0, float(q[1]) - 0.46, 17.6 + float(q[0]) + 0.46, 0.92, float(q[1]) + 0.46)
-		z.omni(Rooms.p3(r, q[0], 1.25, q[1]), Color(1.0, 0.80, 0.55), 1.0, 7.0, {"gi": 1.4, "fog": 0.8, "spec": 0.4})
-	k.push(Transform3D(Basis.IDENTITY, Rooms.p3(r, 0, 0, 0.7)))
-	k.lathe("lq.bk", PackedVector2Array([v2(0.0, 0.0), v2(0.42, 0.0), v2(0.40, 0.05), v2(0.12, 0.12), v2(0.09, 0.40), v2(0.30, 0.60), v2(0.78, 0.66), v2(0.80, 0.72), v2(0.74, 0.735)]), 36)
-	k.lathe("vt.gr", PackedVector2Array([v2(0.74, 0.735), v2(0.0, 0.73)]), 36)
-	k.lathe("silv", PackedVector2Array([v2(0.80, 0.675), v2(0.815, 0.695), v2(0.80, 0.715)]), 36)
-	for q: Array in [[0.10, 0.06, 0.5], [-0.07, -0.12, 1.2]]:
-		k.put(Craft.die(k, 0.035, "alab"), Transform3D(Basis(Vector3.UP, q[2]), Vector3(q[0], 0.732, q[1])))
-	k.put(Parts.ewer(k, 0.34, "gz.wh"), Transform3D(Basis(Vector3.UP, 0.8), Vector3(-0.45, 0.735, -0.25)))
-	for q: Array in [[0.42, -0.30], [-0.30, 0.44], [0.50, 0.18]]:
-		k.put(Parts.cup(k, "gz.wh", 0.09), Transform3D(Basis.IDENTITY, Vector3(q[0], 0.735, q[1])))
-	k.sol_cyl(Vector3.ZERO, 0.8, 0.75)
-	k.pop()
-	Sets.round_seats(z, r, 0.0, 0.7, 1.35, 6, ["vt.bk", "sk.wh"], 0.5, 0.62)
-	# what is owed: a wall of knotted cords, either side of the door
-	for q: Array in [[-4.6, 1], [4.6, 2]]:
-		Sets.on(z, r, 3, func(_L: float) -> void:
-			k.put(Craft.quipu(k, 4.0, 1.9, q[1]), Transform3D(Basis.IDENTITY, Vector3(q[0], 3.75, 0.02)))
-			k.tube("silv", PackedVector3Array([Vector3(float(q[0]) - 2.05, 3.79, 0.03), Vector3(float(q[0]) + 2.05, 3.79, 0.03)]), 0.014, 8, true))
-	Rooms.furnish(z, r, [["xanadu_court_milk_altar", 0.0, -7.4, 0.0], ["xanadu_court_nard_table", -2.4, 5.0, 20.0], ["xanadu_court_nard_table", 2.3, 5.4, -30.0], ["xanadu_common_hour_drum", -3.4, -6.9, 0.0]], {"cr": "bk", "tq": "wh"})
-	Sets.seat(z, r, 2, -4.2, -0.8, {"base": "lq.bk", "bed": "vt.wh", "cushions": ["vt.bk", "sk.wh", "vt.bk"], "roll": "sk.bk", "d": 0.8})
-	Sets.hung(z, r, "star", 0.0, -4.4, 5.5, 1.7, 0.7, 6.0, {"glow": "g.white", "key": "silv", "r": 0.26, "col": Color(1.0, 0.93, 0.82)})
-	Sets.hung(z, r, "star", 0.0, 4.9, 5.5, 1.7, 0.7, 6.0, {"glow": "g.white", "key": "silv", "r": 0.26, "col": Color(1.0, 0.93, 0.82)})
+	# the ceiling: boards, battens that run together, beams that stand closer and closer
+	Rooms.ceiling(z, r, r["poly"], 5.6, {"k": "flat", "key": "oak.d"})
+	for j in range(-18, 19):
+		var u := 0.50 / FAR_OFF * j
+		var at := func(d: float) -> Vector3: return Vector3(VAN.x + u * d, 5.6, VAN.y - d)
+		var d1 := FAR_OFF if absf(u) * FAR_OFF < 4.4 else 4.4 / absf(u)
+		var a: Vector3 = at.call(d1)
+		var b: Vector3 = at.call(16.0)
+		if d1 > 16.4:
+			var s := v2(b.z - a.z, a.x - b.x).normalized()
+			var w := Vector3(s.x, 0.0, s.y)
+			for e: Array in [[a, b, 1.0], [b, a, -1.0]]:
+				var h := 0.030 * d1 / FAR_OFF if e[0] == a else 0.015
+				var g := 0.015 if e[0] == a else 0.030 * d1 / FAR_OFF
+				k.quad("wal", e[0] + w * (0.028 * float(e[2])), e[1] + w * (0.028 * float(e[2])), e[1] + w * (0.028 * float(e[2])) + Vector3.DOWN * g, e[0] + w * (0.028 * float(e[2])) + Vector3.DOWN * h, w * float(e[2]))
+			k.quad("wal", a - w * 0.028 + Vector3.DOWN * 0.030 * d1 / FAR_OFF, a + w * 0.028 + Vector3.DOWN * 0.030 * d1 / FAR_OFF, b + w * 0.028 + Vector3.DOWN * 0.015, b - w * 0.028 + Vector3.DOWN * 0.015, Vector3.DOWN)
+	var d := FAR_OFF - 0.55
+	while d > 16.3:
+		var m := d / FAR_OFF
+		k.bx("oak.d", 13.2, 5.6 - 0.40 * m, VAN.y - d - 0.13 * m, 22.0, 5.6, VAN.y - d + 0.13 * m, 0.02 * m, "tew")
+		k.bx("silv", 13.2, 5.6 - 0.404 * m, VAN.y - d - 0.035 * m, 22.0, 5.6 - 0.39 * m, VAN.y - d + 0.035 * m, 0.0, "tew")
+		d *= 0.952
+	# the cups. A column of holes is as wide as it is far from where the lines meet
+	cups = 0
+	var hole := _hole(k)
+	var down := _milk_cup(k)
+	var up := _milk_cup(k, true)
+	var step := CELL / FAR_OFF
+	var spots: Array = [[], []]
+	d = FAR_OFF
+	while d * (1.0 - step) >= VAN.y - 8.0:
+		var size := d * step
+		var z0 := VAN.y - d + size * 0.5
+		for side in 2:
+			if (side == 0 and absf(z0) < 1.74) or (side == 1 and [-5.2, 0.0, 5.2].any(func(w: float) -> bool: return absf(z0 - w) < 1.10 + size * 0.5)):
+				continue
+			var turn := Basis(Vector3.UP, PI * 0.5 if side == 0 else -PI * 0.5).scaled(Vector3.ONE * size)
+			var x := 13.2 + 0.56 * size if side == 0 else 22.0 - 0.56 * size
+			for j in ROWS:
+				var y := EYE_H + (-0.62 + CELL * j) * d / FAR_OFF
+				k.put(hole, Transform3D(turn, Vector3(x, y, z0)))
+				(spots[side] as Array).append(Transform3D(turn, Vector3(x, y + 0.10 * size, z0)) * Transform3D(Basis.IDENTITY, Vector3(0.0, 0.0, -0.27)))
+			k.quad("noir", Vector3(x, EYE_H - 0.62 * d / FAR_OFF - 0.05, z0 - size * 0.5), Vector3(x, EYE_H - 0.62 * d / FAR_OFF - 0.05, z0 + size * 0.5), Vector3(x, EYE_H - 0.62 * d / FAR_OFF, z0 + size * 0.5), Vector3(x, EYE_H - 0.62 * d / FAR_OFF, z0 - size * 0.5), Vector3(1.0 if side == 0 else -1.0, 0, 0))
+			k.quad("noir", Vector3(x, EYE_H - 0.62 * d / FAR_OFF - 0.05, z0 - size * 0.5), Vector3(x, EYE_H - 0.62 * d / FAR_OFF - 0.05, z0 + size * 0.5), Vector3(13.2 if side == 0 else 22.0, EYE_H - 0.62 * d / FAR_OFF - 0.05, z0 + size * 0.5), Vector3(13.2 if side == 0 else 22.0, EYE_H - 0.62 * d / FAR_OFF - 0.05, z0 - size * 0.5), Vector3.DOWN)
+			k.sol_box(minf(x, 13.2 if side == 0 else 22.0), EYE_H - 0.62 * d / FAR_OFF - 0.05, z0 - size * 0.5, maxf(x, 13.2 if side == 0 else 22.0), EYE_H + (-0.62 + CELL * ROWS) * d / FAR_OFF, z0 + size * 0.5)
+		d *= 1.0 - step
+	# (they are filled column by column from the guest's end, the door's wall first; the last five columns are empty yet)
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 22
+	var all: Array = spots[0] + spots[1]
+	for j in all.size() - 5 * ROWS:
+		var q: Transform3D = all[j]
+		if j == (spots[0] as Array).size() + ROWS + 2:
+			k.put(up, q)
+			continue
+		k.put(down, q * Transform3D(Basis(Vector3.UP, rng.randf() * TAU), Vector3(rng.randf_range(-0.03, 0.03), 0.0, rng.randf_range(-0.04, 0.04))))
+		cups += 1
+	# the table: a long one, a hand higher and a third wider at the guest's end
+	var n := v2(-3.0, 0.84)      # (z, y)
+	var f := v2(3.6, 0.66)
+	var wn := 0.62
+	var wf := wn * (VAN.y - f.x) / (VAN.y - n.x)
+	var T := func(u: float, v: float, dy := 0.0) -> Vector3:      # (u -1..1 across, v 0..1 from the guest to him)
+		return Vector3(VAN.x + u * lerpf(wn, wf, v), lerpf(n.y, f.y, v) + dy, lerpf(n.x, f.x, v))
+	k.quad("vt.#17161a", T.call(-1.0, 0.0), T.call(1.0, 0.0), T.call(1.0, 1.0), T.call(-1.0, 1.0), Vector3.UP)
+	var rim := [[-1.0, 0.0], [1.0, 0.0], [1.0, 1.0], [-1.0, 1.0], [-1.0, 0.0]]
+	for j in 4:
+		var a: Vector3 = T.call(rim[j][0], rim[j][1])
+		var b: Vector3 = T.call(rim[j + 1][0], rim[j + 1][1])
+		var along := (b - a).normalized()
+		var side := along.cross(Vector3.UP).normalized() * -1.0
+		if side.dot((a + b) * 0.5 - (T.call(0.0, 0.5) as Vector3)) < 0.0:
+			side = -side
+		var o0 := a + side * 0.055 - along * 0.055
+		var o1 := b + side * 0.055 + along * 0.055
+		var H := Vector3.UP * 0.045      # (a lip, so that nothing rolls off)
+		k.quad("wal", a + H, b + H, o1 + H, o0 + H, Vector3.UP)
+		k.quad("wal", a, b, b + H, a + H, -side)
+		k.quad("wal", o0 + H, o1 + H, o1 - Vector3.UP * 0.13, o0 - Vector3.UP * 0.13, side)
+		k.quad("wal", o0 - Vector3.UP * 0.13, o1 - Vector3.UP * 0.13, b - Vector3.UP * 0.13, a - Vector3.UP * 0.13, Vector3.DOWN)
+		k.tube("silv", PackedVector3Array([o0 + Vector3.DOWN * 0.10, o1 + Vector3.DOWN * 0.10]), 0.006, 6)
+	k.quad("oak.d", T.call(-1.0, 0.0, -0.05), T.call(1.0, 0.0, -0.05), T.call(1.0, 1.0, -0.05), T.call(-1.0, 1.0, -0.05), Vector3.DOWN)
+	if not k.has_part("dice_leg"):
+		var p := k.piece("dice_leg")
+		p.lathe("wal", PackedVector2Array([v2(0.0, 0.0), v2(0.052, 0.0), v2(0.056, 0.03), v2(0.030, 0.07), v2(0.026, 0.12), v2(0.044, 0.34), v2(0.050, 0.52), v2(0.036, 0.66), v2(0.030, 0.70), v2(0.048, 0.73), v2(0.052, 0.80)]), 16)
+		p.lathe("silv", PackedVector2Array([v2(0.0365, 0.655), v2(0.041, 0.665), v2(0.0355, 0.675)]), 16)
+	for v: float in [0.03, 0.35, 0.67, 0.97]:
+		for u: float in [-0.90, 0.90]:
+			var foot: Vector3 = T.call(u, v)
+			k.put("dice_leg", Transform3D(Basis.IDENTITY.scaled(Vector3.ONE * (foot.y - 0.03) / 0.80), Vector3(foot.x, 0.0, foot.z)))
+	k.sol_box(VAN.x - 0.66, 0.0, n.x - 0.05, VAN.x + 0.66, 0.80, f.x + 0.05)
+	# on it: the dice, where they always come to rest; a cup of horn to throw them from; at the guest's end the milk
+	for q: Array in [[-0.05, 0.905, 0.5], [0.16, 0.935, 1.2]]:
+		k.put(Craft.die(k, 0.034, "food.egg"), Transform3D(Basis(Vector3.UP, q[2]), T.call(q[0], q[1], 0.002)))
+	if not k.has_part("dice_cup"):
+		var p := k.piece("dice_cup")
+		p.lathe("horn", PackedVector2Array([v2(0.0, 0.0), v2(0.036, 0.0), v2(0.038, 0.004), v2(0.044, 0.105), v2(0.040, 0.105), v2(0.034, 0.010), v2(0.0, 0.008)]), 20)
+	k.put("dice_cup", Transform3D(Basis.IDENTITY, T.call(-0.62, 0.86, 0.002)))
+	k.put(Parts.ewer(k, 0.30, "silv"), Transform3D(Basis(Vector3.UP, 0.8), T.call(-0.60, 0.10, 0.002)))
+	k.put(up, Transform3D(Basis.IDENTITY.scaled(Vector3.ONE * 0.34), T.call(-0.18, 0.12, 0.002)))
+	k.put(up, Transform3D(Basis.IDENTITY.scaled(Vector3.ONE * 0.26), T.call(0.58, 0.88, 0.002)))
+	# where he sits; and the guest's stool
+	k.bx("noir", 16.25, 0.0, 4.25, 18.95, 0.12, 5.85, 0.02, "b")
+	k.bx("wal", 16.35, 0.12, 4.35, 18.85, 0.36, 5.75, 0.02, "b")
+	k.bx("silv", 16.345, 0.33, 4.345, 18.855, 0.345, 5.755, 0.0, "b")
+	k.bx("wal", 16.35, 0.36, 5.62, 18.85, 0.98, 5.75, 0.03, "b")
+	for x: float in [16.98, 18.22]:
+		k.put(Parts.cushion(k, "vt.#26252a", 1.22, 1.24, 0.20, "silv"), Transform3D(Basis.IDENTITY, Vector3(x, 0.355, 4.99)))
+	for q: Array in [[-0.72, "vt.#26252a"], [0.0, "wo.#6d6a63"], [0.72, "vt.#26252a"]]:
+		k.put(Parts.cushion(k, q[1], 0.66, 0.50, 0.20, "silv"), Transform3D(Basis(Vector3.RIGHT, deg_to_rad(-72.0)), Vector3(17.6 + float(q[0]), 0.80, 5.50)))
+	for s: float in [-1.0, 1.0]:
+		k.put(Parts.bolster(k, "wo.#6d6a63", 0.12, 0.95, "silv"), Transform3D(Basis(Vector3.UP, PI * 0.5), Vector3(17.6 + s * 1.10, 0.62, 4.98)))
+	k.sol_box(16.25, 0.0, 4.25, 18.95, 0.52, 5.85)
+	k.bx("wal", 17.36, 0.27, -4.02, 17.84, 0.32, -3.58, 0.012, "")
+	for s: Array in [[17.40, -3.98], [17.80, -3.98], [17.40, -3.62], [17.80, -3.62]]:
+		k.bx("wal", float(s[0]) - 0.022, 0.0, float(s[1]) - 0.022, float(s[0]) + 0.022, 0.28, float(s[1]) + 0.022, 0.006, "tb")
+	k.bx("wo.#6d6a63", 17.375, 0.318, -4.005, 17.825, 0.372, -3.595, 0.024, "b")
+	# whoever looks on has a bench without a back, one to a side
+	for s: float in [-1.0, 1.0]:
+		k.push(Transform3D(Basis(Vector3.UP, s * atan((wn - wf) / (f.x - n.x)) * 2.4), Vector3(17.6 + s * 1.92, 0.0, 0.3)))
+		k.bx("wal", -0.20, 0.36, -1.30, 0.20, 0.42, 1.30, 0.01, "")
+		for q: float in [-1.12, 1.12]:
+			k.bx("wal", -0.17, 0.0, q - 0.035, 0.17, 0.36, q + 0.035, 0.008, "tb")
+		k.bx("wo.#56534d", -0.185, 0.418, -1.27, 0.185, 0.468, 1.27, 0.022, "b")
+		k.sol_box(-0.22, 0.0, -1.32, 0.22, 0.48, 1.32)
+		k.pop()
+	# what is owed: at his back, to either side of the door the milk comes in by, more than two hundred cords
+	Sets.on(z, r, 2, func(_L: float) -> void:
+		for q: Array in [[-2.42, 1], [2.42, 2]]:
+			k.put(Craft.quipu(k, 3.6, 2.7, q[1], ["wo.#6b1f18", "wo.#571812", "wo.#7d2a1e", "wo.#46120e"], 0.032), Transform3D(Basis.IDENTITY, Vector3(q[0], 4.18, 0.03)))
+			k.tube("silv", PackedVector3Array([Vector3(float(q[0]) - 1.86, 4.21, 0.05), Vector3(float(q[0]) + 1.86, 4.21, 0.05)]), 0.014, 8, true))
+	Rooms.furnish(z, r, [["xanadu_court_milk_altar", 0.0, -7.4, 0.0]], {"cr": "bk", "tq": "wh"})
+	# three lamps in a row over the table, each a little less than the last
+	for q: Array in [[-2.1, 1.0], [0.6, 0.0], [3.3, 0.0]]:
+		var m := (VAN.y - float(q[0])) / FAR_OFF
+		var lit := float(q[1]) == 1.0
+		var top := 5.6 - 0.40 * m
+		Sets.hung(z, r, "glass", 0.0, float(q[0]), top, top - EYE_H - 1.15 * m, 2.3 * m, 8.5, {"s": 1.25 * m, "key": "silv", "col": Color(1.0, 0.88, 0.72), "shadow": true, "gi": 1.2, "fog": 0.7, "role": {} if not lit else {"role": "eve", "by": 0.5}})
+	for x: float in [-2.05, 2.05]:
+		Sets.stand(z, r, x, 5.75, 1.42, 1.15, 5.5, {"key": "silv", "col": Color(1.0, 0.85, 0.66), "role": {"shadow": true}})
 	z.probe(Rooms.p3(r, 0, 2.8, 0), Vector3(9.0, 5.8, 16.2), {"box": true, "interior": true, "off": Vector3(0, -0.6, -2.0)})
-	z.thing({"id": "sultan.dice", "p": Rooms.p3(r, 0.0, 0.8, 0.7), "kind": "use"})
-	z.thing({"id": "sultan.quipu", "p": Vector3(13.3, 1.9, 4.6), "kind": "read"})
+	z.thing({"id": "sultan.dice", "p": Vector3(17.6, 0.40, -3.80), "kind": "use"})
+	z.thing({"id": "sultan.pair", "p": T.call(0.05, 0.92, 0.03), "kind": "look"})
+	z.thing({"id": "sultan.cups", "p": Vector3(13.55, 1.62, -4.4), "kind": "look"})
+	z.thing({"id": "sultan.quipu", "p": Vector3(15.6, 1.75, 7.8), "kind": "read"})
 
 
 # ------------------------------------------------------------------ the wardrobe
@@ -347,7 +515,7 @@ const SOLSTICE := 91      # the day of the calendar on which the sun stands high
 static func _robes(z: Node3D) -> void:
 	var k: Cd = z.k
 	var pane := func(x: float) -> Dictionary:
-		return {"x": x, "y": 3.25, "w": 1.9, "h": 1.35, "head": "horse", "orders": [], "rev": "lime.w", "fill": "gl.frost", "fill_d": 0.3, "lamp": [DAY, 1.4, 9.0, 0.5]}
+		return {"x": x, "y": 3.25, "w": 1.9, "h": 1.35, "head": "horse", "orders": [], "rev": "lime.w", "fill": "thin", "pic": false, "fill_d": 0.3, "lamp": [DAY, 1.4, 9.0, 0.5]}
 	var r := Rooms.dress(z, "sultan.robes", {
 		"floor": {"key": "maho", "border": [[0.30, "blk"], [0.03, "bron"]]},
 		"bands": [[0.0, 0.16, "wal"], [0.16, 99.0, "lime.w"]],
@@ -753,7 +921,7 @@ static func _plain(z: Node3D) -> void:
 	for s: float in [-0.42, 0.42]:
 		k.bx("beam", s - 0.03, 0.32, -0.98, s + 0.03, 0.40, 0.98, 0.004)
 	k.put(Parts.cushion(k, "mu.wh", 0.80, 1.92, 0.15, "mu.wh"), Transform3D(Basis.IDENTITY, Vector3(0, 0.34, 0)))
-	k.put(Parts.cushion(k, "mu.cm", 0.50, 0.32, 0.12, "mu.cm"), Transform3D(Basis(Vector3.UP, 0.10), Vector3(0.02, 0.47, 0.70)))
+	k.put(Parts.pillow(k, "mu.cm", 0.52, 0.34, 0.11), Transform3D(Basis(Vector3.UP, 0.10), Vector3(0.02, 0.47, 0.70)))
 	z.bed(Vector3(0, 0.50, -0.06), Vector3.FORWARD)
 	Parts.cloth(k, "mu.gy", 1.3, 1.3, 26, 18, func(u: float, v: float) -> Vector3:
 		var s := (u - 0.5) * 1.42
@@ -790,7 +958,7 @@ static func _linen(z: Node3D) -> void:
 	var r := Rooms.dress(z, "sultan.linen", {
 		"floor": {"key": "plank"}, "bands": [[0.0, 0.9, "pt.oc"], [0.9, 0.95, "beam"], [0.95, 99.0, "pt.wh"]], "wall": [], "ceil": {"k": "beams", "beam": "beam", "bracket": "beam", "gold": "beam", "gap": 1.2, "w": 0.16, "h": 0.18, "board": "plank"},
 		"door": {"h": {"orders": [], "rev": "pt.wh", "head": "flat"}, "s": {"orders": [], "rev": "pt.wh", "head": "flat"}}},
-		{"win": {1: [{"x": 0.0, "y": 1.2, "w": 0.8, "h": 1.2, "head": "flat", "orders": [], "deep": 0.6, "rev": "pt.wh", "fill": "gl.frost", "fill_d": 0.4, "lamp": [DAY, 1.2, 6.0, 0.5]}]}})
+		{"win": {1: [{"x": 0.0, "y": 1.2, "w": 0.8, "h": 1.2, "head": "flat", "orders": [], "deep": 0.6, "rev": "pt.wh", "fill": "thin", "fill_d": 0.4, "pic": false, "lamp": [DAY, 1.2, 6.0, 0.5]}]}})
 	# two presses with an arm's length between them, and a sheet hung there to air: behind it is the door to the plain room, which nobody mentions
 	Sets.shelves(z, r, 2, 0.35, 1.09, 2.3, ["cloth"], {"n": 5, "d": 0.55, "wood": "plank"})
 	Sets.shelves(z, r, 2, 2.11, 4.1, 2.3, ["cloth"], {"n": 5, "d": 0.55, "wood": "plank"})

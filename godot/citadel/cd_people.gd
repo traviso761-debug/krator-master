@@ -173,7 +173,7 @@ func _place(c: Dictionary, i: int, d: Dictionary, far: float, dt: float, space: 
 			at = Vector3(at.x, y, at.z) - front * float(m["z"][0]) * size
 		"lie":
 			if how == "sleep":      # (under a quilt that lies there already there is only the head to be seen: on its pillow)
-				at += Vector3(0.0, 0.085, 0.0) - front * 0.13 if (c["bed"] as Dictionary).get("o", {}).get("quilt", false) else -front * 0.02
+				at += Vector3(0.0, 0.085, 0.0) - front * 0.13 if (c["bed"] as Dictionary).get("o", {}).get("quilt", false) else Vector3(0.0, 0.045, 0.0) - front * 0.17      # (the movement was made by one who slept lower down in the bed)
 			else:
 				at = Vector3(at.x, at.y + 0.11 - float(m["hip"]) * size, at.z) - front * float(m["z"][0]) * size
 		"wheel":

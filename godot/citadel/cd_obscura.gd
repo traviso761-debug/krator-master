@@ -40,7 +40,7 @@ func _make(z: Node3D, c: Vector3, r: float, up: Vector3, yaw0: float, hide: int)
 	mat.shader = load("res://citadel/shaders/cd_table.gdshader")
 	mat.set_shader_parameter("mid", Vector2(c.x, c.z))
 	mat.set_shader_parameter("r", r)
-	mat.set_shader_parameter("alb", (z.get("mats") as RefCounted).call("tex", "stone.marble.calacatta", "albedo"))
+	mat.set_shader_parameter("alb", (z.get("mats") as RefCounted).call("tex", "stone.alabaster", "albedo"))
 	mat.set_shader_parameter("turn", yaw)
 	var st := SurfaceTool.new()
 	st.begin(Mesh.PRIMITIVE_TRIANGLES)
@@ -121,4 +121,4 @@ func _look() -> void:
 		for q: String in COPY:
 			env.set(q, from.get(q))
 	var dl: Dictionary = host.get("daylight") if host != null and host.get("daylight") is Dictionary else {}
-	mat.set_shader_parameter("bright", 0.85 + 2.2 * float(dl.get("night", 0.0)))      # (by night she has them put a finer glass in, she says)
+	mat.set_shader_parameter("bright", 0.60 + 2.6 * float(dl.get("night", 0.0)))      # (by night she has them put a finer glass in, she says)

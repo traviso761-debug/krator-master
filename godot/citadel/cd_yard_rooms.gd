@@ -491,6 +491,10 @@ static func _families(z: Node3D, k: Cd) -> void:
 			else:
 				k.put(_shoes(k, i), Transform3D(Basis.IDENTITY.scaled(Vector3.ONE * 1.05), Vector3(x, 0.004, 0.22)))
 		k.pop()
+	var over := k.on_wall(v2(RIGHT, 26.0), v2(RIGHT, 28.0), v2(-20, 27), 0.0)      # (over its mouth the wall goes on, on a beam)
+	k.skin(LIME, 0.0, over, 2.85, EAVE, [])
+	k.bx("beam.k", -0.14, 2.68, -0.12, over + 0.14, 2.94, 0.05, 0.012)
+	k.pop()
 	# washing from house to house, the whole length of it
 	for j in 7:
 		k.put(_wash(k, j), Transform3D(Basis(Vector3.UP, 0.05 * sin(j * 2.0)), Vector3(-20.0, 1.95 + 0.16 * (j % 3), 12.6 + 4.7 * j)))
@@ -664,7 +668,7 @@ static func _house(z: Node3D, k: Cd, n: int, fr: Transform3D, w: float, d: float
 		var c := e * w * 0.245
 		k.bx("wal", c - w * 0.225, 0.0, -d + 0.06, c + w * 0.225, 0.42, -d + 1.24, 0.02, "bn")
 		k.bx(["wo.#4a3a2e", "wo.#2c3a54", "wo.#6b5a44", "wo.#5a2a24"][(n + int(e > 0.0)) % 4], c - w * 0.215, 0.42, -d + 0.08, c + w * 0.215, 0.60, -d + 1.20, 0.05, "b")
-		k.put(Parts.cushion(k, "mu.cm", 0.5, 0.36, 0.16, "mu.#3a4a63"), Transform3D(Basis(Vector3.UP, PI * 0.5), Vector3(c - w * 0.15, 0.60, -d + 0.62)))
+		k.put(Parts.pillow(k, "mu.cm", 0.54, 0.36, 0.13), Transform3D(Basis(Vector3.UP, PI * 0.5), Vector3(c - w * 0.15, 0.60, -d + 0.62)))
 		z.bed(Vector3(c, 0.61, -d + 0.62), Vector3.RIGHT, {"house": n})
 		k.sol_box(c - w * 0.225, 0.0, -d, c + w * 0.225, 0.6, -d + 1.24)
 	k.put(Parts.rug(k, ["rp.#5a1f1c", "kl.brown", "rp.#26334c", "kl.awayo"][n % 4], 1.7, 2.3, ["rp.#1f1a1c", "wo.#3a322b", "rp.#6b5136", "wo.#3a322b"][n % 4]), Transform3D(Basis(Vector3.UP, 0.08 * s), Vector3(0.1 * s, 0.012, -2.7)))

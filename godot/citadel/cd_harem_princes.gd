@@ -437,7 +437,7 @@ static func _bed(k: Cd) -> String:
 	p.put(Parts.cushion(p, "mu.cm", 0.95, 1.94, 0.13, "mu.cm"), Transform3D(Basis.IDENTITY, Vector3(0, 0.335, 1.035)))
 	p.put(Parts.cushion(p, "wo.#46525c", 0.985, 1.40, 0.052, "wo.#46525c"), Transform3D(Basis.IDENTITY, Vector3(0, 0.452, 1.300)))
 	p.put(Parts.cushion(p, "mu.wh", 0.990, 0.24, 0.058, "mu.wh"), Transform3D(Basis.IDENTITY, Vector3(0, 0.453, 0.640)))
-	p.put(Parts.cushion(p, "mu.wh", 0.64, 0.38, 0.13, "mu.wh"), Transform3D(Basis(Vector3.RIGHT, -0.07), Vector3(0, 0.450, 0.29)))
+	p.put(Parts.pillow(p, "mu.wh", 0.64, 0.38, 0.12), Transform3D(Basis(Vector3.RIGHT, -0.07), Vector3(0, 0.450, 0.29)))
 	p.settle()
 	return nm
 

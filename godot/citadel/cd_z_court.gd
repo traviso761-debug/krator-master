@@ -448,7 +448,7 @@ static func _swallow(z: Node3D, k: Cd) -> void:
 				b.i.append_array(PackedInt32Array([base, base + 1, base + 2, base, base + 2, base + 3] if cw else [base, base + 2, base + 1, base, base + 3, base + 2]))
 			L += (P.call(j, 0) as Vector3).distance_to(P.call(j + 1, 0))
 	# its lip, and the rail that keeps a petitioner out of it
-	k.lathe_at("cu.bk", SWALLOW, PackedVector2Array([v2(3.0, -0.5), v2(3.0, 0.10), v2(3.05, 0.14), v2(3.36, 0.14), v2(3.40, 0.10), v2(3.40, 0.0)]), 48)
+	k.lathe_at("cu.bk", SWALLOW, PackedVector2Array([v2(3.40, 0.0), v2(3.40, 0.10), v2(3.36, 0.14), v2(3.05, 0.14), v2(3.0, 0.10), v2(3.0, -0.5)]), 48)
 	for i in 16:
 		var th := TAU * (i + 0.5) / 16.0
 		var p := Vector3(SWALLOW.x + cos(th) * 3.22, 0.13, SWALLOW.y + sin(th) * 3.22)
@@ -472,7 +472,7 @@ static func _isles(z: Node3D, k: Cd) -> void:
 		var hue: String = q[5]
 		var R := [5.5, 5.05, 4.2, 3.1, 1.9]
 		k.prism("kash", Cd.ring(8, R[0] - 0.04, c, PI / 8), 0.0, 0.40, {"top": false, "bot": false})
-		k.prism("cal", Cd.ring(8, R[0], c, PI / 8), 0.40, 0.47, {"top": false, "bot": true})
+		k.prism("cal", Cd.ring(8, R[0], c, PI / 8), 0.40, 0.47, {"top": false, "bot": false})
 		k.band("cal", Cd.ring(8, R[0], c, PI / 8), Cd.ring(8, R[1], c, PI / 8), 0.47)
 		k.flat("soil", Cd.ring(8, R[1] + 0.02, c, PI / 8), 0.40)
 		k.sol_cyl(Vector3(c.x, 0, c.y), 5.3, 0.47)
@@ -603,7 +603,7 @@ static func _arcade(z: Node3D, k: Cd, e: float) -> void:
 		if absf(float(q[0]) + 28.0) < 3.0 or e < 0.0 and absf(float(q[0]) - 18.0) < 2.6:
 			continue
 		more.append({"x": x, "y": 1.35, "w": 2.7, "h": 3.7, "head": "persian", "shut": true, "deep": 0.12, "rev": "gilt", "fill": ["haft", "mtur"][j % 2], "fill_d": 0.11, "pic": false, "orders": [[0.22, -0.03, "gz.tq"], [0.05, 0.05, "gilt"]]})
-	var st := {"bands": [[0.0, 0.12, "cu.sl", 0.03], [0.12, 1.12, "kash"], [1.12, 1.24, "cal", 0.03], [1.24, LID, "pt.cm"]], "at": {}}
+	var st := {"bands": [[0.0, 0.12, "cu.sl", 0.03], [0.12, 1.12, "kash"], [1.12, 1.24, "cal", 0.03], [1.24, LID, "pt.cm"]], "at": {"court.iwan_w": {"h": 5.75}, "court.iwan_e": {"h": 5.75}}}
 	Rooms.walls(z, r, st, {"only": [0, 3 if e < 0.0 else 1], "more": {(3 if e < 0.0 else 1): more}, "h": LID})
 	for q: Array in list:      # stone seats along it
 		if absf(float(q[0]) + 28.0) < 3.0 or e < 0.0 and absf(float(q[0]) - 18.0) < 2.6:
@@ -616,6 +616,8 @@ static func _arcade(z: Node3D, k: Cd, e: float) -> void:
 	# its roof
 	for part: Array in [[N0, -h2], [h2, S0]]:
 		k.flat("adobe", Cd.rect2(minf(x0, x1) - 0.1, part[0], maxf(x0, x1) + 0.6, part[1]), LID + 0.5)
+	k.flat("adobe", Cd.rect2(minf(x0, x1) - 0.1, S0, maxf(x0, x1) + 0.6, S0 + 0.52), LID + 0.5)      # (and on to the palace's foot, half a metre off)
+	k.flat("pt.cm", Cd.rect2(minf(x0, x1) - 0.1, S0, maxf(x0, x1) + 0.6, S0 + 0.52), LID, false)
 
 
 ## an arch across the arcade

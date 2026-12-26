@@ -468,11 +468,11 @@ static func _palms(z: Node3D, k: Cd, m: Cd) -> void:
 
 
 ## the wheel of a tree fern: n fronds, each with its two rows of leaflets, wide in the middle, all in one plane, that goes up, out and over
-static func _fronds(k: Cd, top: Vector3, n: int, long: float, rng: RandomNumberGenerator) -> void:
+static func _fronds(k: Cd, top: Vector3, n: int, long: float, rng: RandomNumberGenerator, within := Rect2(X0 + 0.2, Z0 + 0.2, X1 - X0 - 0.4, Z1 - Z0 - 0.4)) -> void:
 	for i in n:
 		var a := i * 2.39996 + rng.randf_range(-0.15, 0.15)
 		var d := v2(cos(a), sin(a))
-		var room := minf((X1 - 0.2 - top.x) / maxf(d.x, 1e-3) if d.x > 0.0 else (X0 + 0.2 - top.x) / minf(d.x, -1e-3), (Z1 - 0.2 - top.z) / maxf(d.y, 1e-3) if d.y > 0.0 else (Z0 + 0.2 - top.z) / minf(d.y, -1e-3))
+		var room := minf((within.end.x - top.x) / maxf(d.x, 1e-3) if d.x > 0.0 else (within.position.x - top.x) / minf(d.x, -1e-3), (within.end.y - top.z) / maxf(d.y, 1e-3) if d.y > 0.0 else (within.position.y - top.z) / minf(d.y, -1e-3))
 		var L := minf(long * rng.randf_range(0.85, 1.1), room * 1.15)
 		if L < 0.7:
 			continue

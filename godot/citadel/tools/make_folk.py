@@ -2668,6 +2668,8 @@ def quilt(t, A, T, lod=0):
     L, W = float(np.linalg.norm((foot - chin) * [1, 0, 1])) + .30, .50
     nx, nz = ((34, 52), (18, 26), (8, 10))[lod]
     x, z = np.linspace(-W, W, nx + 1), np.linspace(-.02, L, nz + 1)
+    up = np.linspace(-.125, -.02, (7, 4, 2)[lod])[:-1]      # (and on over the throat, down to the pillow at either hand of it: he is covered to the chin)
+    z = np.concatenate([up, z])
     X, Z = np.meshgrid(x, z)
     q = cKDTree(m[:, [0, 2]])
     H = np.full(X.shape, -9.0)
@@ -2684,7 +2686,12 @@ def quilt(t, A, T, lod=0):
     for _ in range(9):
         a, k, f = g.uniform(-.9, .9), g.uniform(9, 24), g.uniform(0, TAU)
         H += .0035 * np.sin((X * math.cos(a) + Z * math.sin(a)) * k + f + 1.4 * np.sin(Z * 5 + f))
-    # the head's end turned back, thick
+    # the head's end turned back, thick; and from there down to the pillow, close about the throat
+    k = len(up)
+    rest = .020 + .110 * np.exp(-(X[0] / .085) ** 4)
+    for i in range(k):
+        s = sm(0, 1, (k - i) / k)
+        H[i] = H[k] * (1 - s) + np.minimum(rest, H[k]) * s
     H += .030 * np.exp(-((Z - .05) / .055) ** 2)
     e = sm(W - .06, W, np.abs(X))
     H = H * (1 - e) + (H - .16) * e
@@ -2861,6 +2868,29 @@ def body(b, lod=0):
             r.c.skull_top, r.c.skull_z = r.skull.top, r.skull.zc
         _bodies[b, lod] = t
     return _bodies[b, lod]
+
+
+# where the eyes are in each donor's face, in the pose the heads were made in: [middle x, y, half its width, half its height] in centimetres, of the one at -x and the one at +x (read off
+# the faces drawn from the front). The donors look about them in every picture; whoever sleeps has their lids drawn over by the shader (cd_folk.gdshader, `eyes`)
+EYES = {
+    'm': {'bald': ((-4.15, 178.72, 1.70, .78), (3.05, 178.80, 1.70, .78)), 'bronze': ((-4.50, 178.10, 1.65, .86), (3.10, 178.20, 1.65, .86)),
+          'scout': ((-4.25, 177.67, 1.65, .82), (3.15, 177.67, 1.70, .82)), 'bone': ((-4.40, 177.80, 1.68, .88), (2.42, 178.15, 1.68, .88))},
+    'f': {'f_scout': ((-3.45, 154.40, 1.75, 1.0), (3.80, 154.30, 2.05, 1.0)), 'f_bronze': ((-4.30, 154.55, 2.30, 1.08), (3.95, 154.90, 2.38, 1.12)),
+          'f_bone': ((-3.70, 153.65, 1.62, 1.0), (3.30, 153.45, 1.62, 1.0))},
+    's': {'bone': ((-4.42, 177.80, 1.72, .88), (2.45, 178.15, 1.72, .88))},
+}
+
+
+def eyes(layer):
+    """for each body eighteen of them: two for every layer of the skins' picture (nothing where it is no face)"""
+    out = {}
+    for b, d in EYES.items():
+        q = [[0, 0, 1, 1]] * (2 * len(layer))
+        for nm, two in d.items():
+            for e in (0, 1):
+                q[2 * layer[nm] + e] = [round(x / 100, 5) for x in two[e]]
+        out[b] = q
+    return out
 
 
 def write_moves(only=None):
@@ -3074,6 +3104,7 @@ def main(a):
         J['moves'] = write_moves(some[0] if some else None)
     if every or '--dress' in a:
         J['pieces'], J['faces'] = write_pieces()
+    J['eyes'] = eyes(J['faces'])
     J['joints'], J['slots'], J['wide'], J['net'] = JOINTS, slots(), WIDE, [Cage.K, Cage.R]
     J['bind'] = {b: [[round(float(x), 5) for x in body(b).b.j(n)] for n in JOINTS] for b in 'mfs'}
     J['costumes'], J['bare'], J['holding'] = COSTUMES, BARE, HOLDING

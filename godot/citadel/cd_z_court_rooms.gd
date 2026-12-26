@@ -119,7 +119,7 @@ static func _mouths(z: Node3D, k: Cd) -> void:
 			for j in 8:
 				_lip(k, on.call(mouth(j)), MOUTHS[j], j)
 		k.pop()
-	k.bx(DARK, BACK - 0.04, TALL, -42.0, FRONT + 0.04, TALL + 0.07, -14.0, 0.006, "b")
+	k.bx(DARK, BACK - 0.04, TALL, -42.0, FRONT + 0.04, TALL + 0.07, -14.0, 0.006)
 	for s: float in [-41.1, -40.1]:      # the door's cheeks and its head
 		k.quad(LIME, Vector3(BACK, 0, s), Vector3(FRONT, 0, s), Vector3(FRONT, 2.1, s), Vector3(BACK, 2.1, s), Vector3(0, 0, 1.0 if s < -40.6 else -1.0))
 	k.flat(DARK, Cd.rect2(BACK, -41.1, FRONT, -40.1), 2.1, false)
@@ -489,6 +489,7 @@ static func _shelf(z: Node3D, k: Cd, r: Dictionary) -> void:
 		var w := -24.45 + 1.38 * j
 		var at := Transform3D(Basis(Vector3.UP, 0.015 * sin(j * 2.0)), Vector3(c.x + 3.40, y, w))
 		k.put(Bath.pad(k, "wo.#857d6e", 1.92, 0.80, 0.07), at)
+		k.put(Parts.pillow(k, "mu.#a89f8c", 0.50, 0.30, 0.09), at * Transform3D(Basis(Vector3.UP, PI * 0.5), Vector3(0.76, 0.068, 0.0)))
 		z.bed(at * Vector3(0.0, 0.072, 0.0), Vector3.LEFT)
 		if j % 3 != 2:      # a blanket folded in four, or as it was thrown off
 			k.push(at * Transform3D(Basis.IDENTITY, Vector3(-0.72, 0.06, 0)))
@@ -780,6 +781,7 @@ static func _lung(z: Node3D) -> void:
 		"floor": {"key": "flag.d"}, "bands": [[0.0, 1.0, "poly"], [1.0, 9.0, "wax.w"]], "door": {"w": FRAME.merged({"rev": "wax.w"}, true)},
 		"wall_h": 2.7, "ceil": {"k": "beams", "beam": "beam.k", "bracket": "beam.k", "gold": "beam.k", "gap": 1.5, "board": "poly", "h": 0.16, "w": 0.24}})
 	k.sol_floor(r["poly"], 0.0)
+	k.flat("old.d", Cd.rect2(14.12, 32.86, 14.86, 33.94), 0.0)      # (the sill, through the terrace's own wall)
 	var c: Vector2 = r["c"]
 	# the pipe from the tank on the south wall, forty centimetres of lead, and what goes on to the fountain
 	const PIPE := 1.61      # how far off the room's middle it lies: between it and the bellows somebody has to get past with a can of grease

@@ -229,3 +229,120 @@ func table(z: Node, to := "") -> String:
 				out.set_pixel(x, y, Color(c.r / (1.0 + c.r), c.g / (1.0 + c.g), c.b / (1.0 + c.b)).linear_to_srgb())
 		out.save_png(to)
 	return "on %s bright %s; luminance %.3f .. %.3f, mean %.3f; current %s; mask %x; eye %s" % [mat.get_shader_parameter("on"), mat.get_shader_parameter("bright"), lo, hi, sum / n, t.get("eye").current, t.get("eye").cull_mask, t.get("seat")]
+
+
+## the light boxes there are: is each shown, was it told first, how many lit things does it count as its own, where it stands (the plan's metres)
+func boxes(host: Node) -> String:
+	var out := ""
+	var zs: Dictionary = host.get("zones")
+	for id: String in zs:
+		for v: VoxelGI in (zs[id] as Node3D).get_meta("gis", []):
+			var c: Vector3 = host.call("here", v.global_position)
+			out += "\n    %s %s: %s first %s, %d things, at %.1f %.1f %.1f, %.1f x %.1f x %.1f, energy %.2f" % [id, v.name, "shown" if v.is_visible_in_tree() else "-", v.get_meta("first", false),
+				(v.get_meta("lights", []) as Array).size(), c.x, c.y, c.z, v.size.x, v.size.y, v.size.z, v.data.energy if v.data != null else -1.0]
+	return out
+
+
+## every box told anew: each lit thing finds its own first
+func again(host: Node) -> String:
+	var zs: Dictionary = host.get("zones")
+	for id: String in zs:
+		for v: VoxelGI in (zs[id] as Node3D).get_meta("gis", []):
+			v.set_meta("first", false)
+	host.call("_own_light_first")
+	return "told anew"
+
+
+## every burning lamp told its strength anew, a thousandth more: the boxes throw their light again
+func relight(host: Node) -> String:
+	var n := 0
+	var zs: Dictionary = host.get("zones")
+	for id: String in zs:
+		if (zs[id] as Node3D).visible:
+			for l: Light3D in (zs[id] as Node3D).get("lamps"):
+				l.light_energy *= 1.001
+				n += 1
+	return "%d lamps" % n
+
+
+## the boxes put out and on again (and, if not `alone_`, the pairing told anew)
+func blink(host: Node, alone_ := false) -> String:
+	var n := 0
+	var zs: Dictionary = host.get("zones")
+	for id: String in zs:
+		for v: VoxelGI in (zs[id] as Node3D).get_meta("gis", []):
+			if v.is_visible_in_tree():
+				v.visible = false
+				v.visible = true
+				n += 1
+	return "%d boxes%s" % [n, "" if alone_ else ", " + again(host)]
+
+
+## a part of what makes a picture put out, to find whose fault a pixel is: probes omni spot sun ssr ssao fog glow dust folk mirror, or "@Name": every node of the zones with
+## that in its name. (Several with spaces between them. Nothing puts them on again but a new start)
+func hush(host: Node, what: String) -> String:
+	var n := 0
+	var env: Environment = host.get("env")
+	for w: String in what.split(" ", false):
+		match w:
+			"ssr":
+				env.ssr_enabled = false
+			"ssao":
+				env.ssao_enabled = false
+			"fog":
+				env.volumetric_fog_enabled = false
+			"glow":
+				env.glow_enabled = false
+			"folk":
+				(host.get("folk") as Node3D).visible = false
+			_:
+				var cls: String = {"probes": "ReflectionProbe", "omni": "OmniLight3D", "spot": "SpotLight3D", "sun": "DirectionalLight3D", "dust": "GPUParticles3D", "gi": "VoxelGI", "mist": "FogVolume"}.get(w, "Node3D")
+				for q: Node in host.get_tree().root.find_children("*", cls, true, false):
+					if not w.begins_with("@") or str(q.name).contains(w.substr(1)):
+						(q as Node3D).visible = false
+						n += 1
+	return "%s: %d put out" % [what, n]
+
+
+## all that a zone draws but the i-th part of n: two runs of a dozen pictures find whose a wrong pixel is
+func slice(host: Node, zone: String, i: int, n: int) -> String:
+	var l: Array = ((host.get("zones") as Dictionary)[zone] as Node3D).find_children("*", "GeometryInstance3D", true, false)
+	var names := ""
+	for j in l.size():
+		var g: GeometryInstance3D = l[j]
+		if not g.has_meta("shown"):
+			g.set_meta("shown", g.visible)
+		var off := j >= l.size() * i / n and j < l.size() * (i + 1) / n
+		g.visible = bool(g.get_meta("shown")) and not off
+		if off:
+			names += " " + str(g.name)
+	return "%d of %d without%s" % [i, n, names.left(400)]
+
+
+## which reflections are still owed, nearest first
+func owed(host: Node, most := 8) -> String:
+	var at: Vector3 = host.call("there", host.call("eye_at"))
+	var l: Array = []
+	for p: ReflectionProbe in host.get("_line"):
+		if (p.get_parent() as Node3D).is_visible_in_tree():
+			l.append([((p.global_transform.affine_inverse() * at).abs() - p.size * 0.5).max(Vector3.ZERO).length(), str(p.get_parent().get("id")), host.call("here", p.global_position)])
+	l.sort()
+	return "%d owed: %s" % [l.size(), str(l.slice(0, most))]
+
+
+## one part of a thing in plain grey (its surface `s`, or all but that one with -s-1): which stuff is it that breaks a picture?
+func plain(host: Node, zone: String, nm: String, s: int) -> String:
+	var g: Node = ((host.get("zones") as Dictionary)[zone] as Node3D).find_child(nm, true, false)
+	if g == null:
+		return "nobody of that name"
+	var m: Mesh = (g as MultiMeshInstance3D).multimesh.mesh if g is MultiMeshInstance3D else (g as MeshInstance3D).mesh
+	var out := ""
+	for i in m.get_surface_count():
+		if not m.has_meta("was%d" % i):
+			m.set_meta("was%d" % i, m.surface_get_material(i))
+		var grey := i == s or (s < 0 and i != -s - 1)
+		var mt := StandardMaterial3D.new()
+		mt.albedo_color = Color(0.5, 0.5, 0.5)
+		m.surface_set_material(i, mt if grey else m.get_meta("was%d" % i))
+		out += " %d %s%s" % [i, (m.get_meta("was%d" % i) as Material).resource_name, " grey" if grey else ""]
+	return out

@@ -393,7 +393,7 @@ const CARRIED := [["home", "throne"], ["home", "lattice"], ["home", "garden"], [
 const WAITS := {"decree.throne": "decree.bearers", "divan.lattice": "divan.ante", "bath.pool": "bath.cold", "bath.rest": "bath.dress", "harem": "harem.lodge", "wheel.gold.take": "wheel.maps", "feast.sun": "feast.balcony", "dome.couch": "dome.rotunda", "temple.core": "temple.kora", "night.kiosk": "night.walk", "upper.walk": "upper.chair", "": "sultan.ante"}
 
 ## whose the first spots of a place are
-const KEPT := {"sultan.levee": {0: "sultan"}, "wheel.gold.take": {0: "sultan", 1: "vizier"}, "gate.names.desk": {0: "company"}, "vizier.study": {0: "vizier"}, "mint.hall.pay": {0: "treasurer"}, "decree.stone": {0: "petitioner"}, "decree.beside": {0: "vizier"}}
+const KEPT := {"sultan.levee": {0: "sultan"}, "sultan.dice": {0: "sultan"}, "wheel.gold.take": {0: "sultan", 1: "vizier"}, "gate.names.desk": {0: "company"}, "vizier.study": {0: "vizier"}, "mint.hall.pay": {0: "treasurer"}, "decree.stone": {0: "petitioner"}, "decree.beside": {0: "vizier"}}
 
 # ------------------------------------------------------------------------------------------------ goods, and what holds them
 const GOODS := ["grain", "roots", "greens", "tea", "wood", "dish"]

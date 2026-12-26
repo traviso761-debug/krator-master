@@ -581,6 +581,8 @@ static func _range(z: Node3D, k: Cd) -> void:
 	k.push(Transform3D(Basis.IDENTITY, Vector3.ZERO))
 	k.taper("fe.w", sq, 2.30, Cd.rect2(-0.62, 9.58, 0.62, 10.82), 4.70, {"top": false, "bot": false})
 	k.taper("fe.w", Cd.inset(sq, -0.03), 2.22, Cd.inset(sq, -0.03), 2.34, {"top": false, "bot": false})
+	k.band("fe.w", Cd.inset(sq, -0.03), sq, 2.22, false)
+	k.taper("pt.#100b09", sq, 2.22, sq, 2.30, {"top": false, "bot": false, "in": true})
 	k.taper("pt.#100b09", sq, 2.30, Cd.rect2(-0.60, 9.60, 0.60, 10.80), 4.70, {"top": false, "bot": false, "in": true})
 	k.pop()
 	k.lathe_at("fe.w", v2(0.0, 10.2), PackedVector2Array([v2(0.70, 4.62), v2(0.62, 4.74), v2(0.62, 5.2)]), 24)

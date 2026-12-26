@@ -185,6 +185,8 @@ static func behind(z: Node3D, a: Vector2, b: Vector2, at: Vector2, y0: float, y1
 			"orders": [[0.24 if not round_ else 0.10, -0.03, "pt.bk"], [0.06, 0.08, trim]]}
 		if fill.begins_with("gl."):
 			op["fill"] = fill + ".o"
+		elif fill == "thin":
+			op["fill"] = "thin.o"
 		elif fill.begins_with("ja."):
 			op["glow"] = "win"
 		if not round_ and str(brow if brow is String else "wh") != "":
@@ -417,6 +419,8 @@ static func hipped(k: Cd, key: String, c: Vector3, hw: float, hd: float, h: floa
 		var out := (tip - c) * Vector3(1, 0, 1)
 		out = out.normalized()
 		k.tube(gold, PackedVector3Array([tip, tip + out * 0.35 + Vector3(0, 0.12, 0), tip + out * 0.55 + Vector3(0, 0.42, 0), tip + out * 0.42 + Vector3(0, 0.66, 0)]), [0.10, 0.09, 0.06, 0.02], 8)
+	if o.get("shut", false):      # (over a porch or a smoke hole one stands right under the middle of it)
+		k.flat(str(o.get("under", "lq.cr")), Cd.rect2(c.x - hw * 0.56, c.z - hd * 0.56, c.x + hw * 0.56, c.z + hd * 0.56), c.y - 0.15, false)
 	k.tube(gold, PackedVector3Array([c + Vector3(-rl - 0.1, h, 0), c + Vector3(rl + 0.1, h, 0)]), 0.13, 8, true)
 	for x: float in ([] if float(o.get("fin", 1.5)) <= 0.0 else [0.0] if rl < 1.0 else [-rl, 0.0, rl]):
 		k.put(Parts.finial(k, float(o.get("fin", 1.5)) * (1.0 if x == 0.0 else 0.62), gold), Transform3D(Basis.IDENTITY, c + Vector3(x, h + 0.05, 0)))

@@ -301,11 +301,11 @@ static func _tower_part(k: Cd, fig: String, big: bool) -> String:
 		var c := Vector3(cos(a) * 3.05, 3.36, sin(a) * 3.05)
 		p.push(Transform3D(Basis(Vector3.UP, PI * 0.5 - a), c))
 		p.bx("cu.cm", -0.19, 0.0, -0.19, 0.19, 0.26, 0.19, 0.02, "b")
-		p.bx("cedar", -0.10, 0.24, -0.10, 0.10, 2.62, 0.10, 0.02, "tb")
+		p.bx("oak.d", -0.10, 0.24, -0.10, 0.10, 2.62, 0.10, 0.02, "tb")
 		for q: Array in [[0.24, 2.36, 2.48], [0.42, 2.48, 2.62]]:
-			p.bx("cedar", -float(q[0]), q[1], -0.09, q[0], q[2], 0.09, 0.02, "")
+			p.bx("oak.d", -float(q[0]), q[1], -0.09, q[0], q[2], 0.09, 0.02, "")
 		p.pop()
-	p.lathe("cedar", PackedVector2Array([v2(2.90, 6.18), v2(2.90, 5.98), v2(2.90, 5.98), v2(3.20, 5.98), v2(3.20, 5.98), v2(3.20, 6.18)]), 8, TAU / 16.0, TAU + TAU / 16.0)
+	p.lathe("oak.d", PackedVector2Array([v2(2.90, 6.18), v2(2.90, 5.98), v2(2.90, 5.98), v2(3.20, 5.98), v2(3.20, 5.98), v2(3.20, 6.18)]), 8, TAU / 16.0, TAU + TAU / 16.0)
 	p.lathe("plank", PackedVector2Array([v2(0.0, 7.55), v2(2.0, 6.62), v2(4.15, 6.02)]), 24)
 	var roof := PackedVector2Array([v2(4.15, 6.02), v2(4.22, 6.08), v2(4.18, 6.16)])
 	for i in 9:

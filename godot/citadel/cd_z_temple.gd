@@ -867,7 +867,7 @@ static func _water_wheel(q: Cd, w: float) -> void:
 				o.append(Vector3(cos(an) * r1, sin(an) * r1, zz + s * (0.05 if t == 0 else 0.06)))
 				i.append(Vector3(cos(an) * r0, sin(an) * r0, zz + s * (0.05 if t == 0 else 0.06)))
 			a = [i, o]
-			q.sheet("woodw" if t == 0 else "wetm", a, true, s)
+			q.sheet("woodw" if t == 0 else "wetm", a, true, s, true)
 		var o2 := PackedVector3Array()
 		var i2 := PackedVector3Array()
 		for c in 81:
@@ -947,7 +947,7 @@ static func frames(k: Cd) -> void:
 			for p: Vector2 in h:
 				up0.append(Vector3(p.x, p.y, z0))
 				up1.append(Vector3(p.x, p.y, z1))
-			k.rule("cu.gy", up0, up1, 1.0 if Cd.area2(h) > 0.0 else -1.0, true)
+			k.rule("cu.gy", up0, up1, -1.0 if Cd.area2(h) > 0.0 else 1.0, true)
 	k.sol_box(-8.0, -1.3, RACE[1], 9.8, 6.2, float(RACE[1]) + 0.8)
 	k.sol_box(-8.0, 5.6, float(RACE[0]) - 0.7, 9.8, 6.2, RACE[0])
 

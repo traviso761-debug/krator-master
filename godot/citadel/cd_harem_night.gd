@@ -306,7 +306,7 @@ static func _house(z: Node3D, k: Cd) -> void:
 			var w := 0.80 + 0.176 * j
 			var y := 0.546 + 0.012 * sin(i * 1.7 + j) - (0.012 if i == 0 or i == 4 else 0.0)
 			k.quad(patch[(i * 3 + j * 5 + i * j) % 7], Vector3(x, y, w), Vector3(x + 0.1765, y, w), Vector3(x + 0.1765, y, w + 0.1765), Vector3(x, y, w + 0.1765), Vector3.UP)
-	k.put(Parts.cushion(k, "wo.#a79d8a", 0.56, 0.34, 0.12, "wo.#a79d8a"), Transform3D(Basis(Vector3.UP, 0.06), Vector3(-X + T + 0.47, 0.535, 2.02)))
+	k.put(Parts.pillow(k, "wo.#a79d8a", 0.56, 0.35, 0.11), Transform3D(Basis(Vector3.UP, 0.06), Vector3(-X + T + 0.47, 0.535, 2.02)))
 	z.bed(Vector3(-X + T + 0.47, 0.54, 1.24), Vector3.FORWARD)
 	k.bx(HIDE, 0.1, 1.42, Z - T - 0.26, 1.75, 1.455, Z - T, 0.006)
 	for x: float in [0.30, 1.52]:
@@ -434,7 +434,7 @@ static func _before(z: Node3D, k: Cd) -> void:
 	k.bx("iron", -0.46, 0.315, -0.98, 0.46, 0.345, 0.98, 0.004)
 	k.put(Parts.cushion(k, "mu.cm", 0.88, 1.90, 0.15, "mu.cm"), Transform3D(Basis.IDENTITY, Vector3(0, 0.345, 0.0)))
 	k.put(Parts.cushion(k, "wo.#514f4b", 0.93, 1.30, 0.08, "wo.#3a3733"), Transform3D(Basis.IDENTITY, Vector3(0, 0.47, -0.30)))
-	k.put(Parts.cushion(k, "mu.cm", 0.58, 0.34, 0.12, "mu.cm"), Transform3D(Basis(Vector3.UP, -0.08), Vector3(0.0, 0.48, 0.70)))
+	k.put(Parts.pillow(k, "mu.cm", 0.58, 0.35, 0.11), Transform3D(Basis(Vector3.UP, -0.08), Vector3(0.0, 0.48, 0.70)))
 	k.sol_box(-0.48, 0.0, -1.0, 0.48, 0.52, 1.0)
 	k.put(Homes._shoes(k, 1), Transform3D(Basis(Vector3.UP, PI * 0.5 + 0.2).scaled(Vector3.ONE * 0.88), Vector3(0.66, 0.0, 0.30)))
 	z.bed(Vector3(0, 0.50, -0.06), Vector3.FORWARD)

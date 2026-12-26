@@ -488,8 +488,8 @@ static func _handwheels(z: Node3D, k: Cd, r: Dictionary, j: int, a: float, b: fl
 			p.ball("beam", Vector3(0.0, -0.10, 0.0), 0.035, 8)
 		k.piece(part)
 	Sets.on(z, r, j, func(_L: float) -> void:
-		k.bx("cedar", a, 0.98, 0.02, b, 1.06, 0.40, 0.015)
-		k.bx("cedar", a, 1.72, 0.02, b, 1.80, 0.40, 0.015)
+		k.bx("oak.d", a, 0.98, 0.02, b, 1.06, 0.40, 0.015)
+		k.bx("oak.d", a, 1.72, 0.02, b, 1.80, 0.40, 0.015)
 		k.bx(metal, a, 1.80, 0.02, b, 1.83, 0.44, 0.01)
 		var n := int((b - a) / 0.42)
 		for i in n:

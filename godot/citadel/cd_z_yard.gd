@@ -254,7 +254,13 @@ static func _throat(z: Node3D, k: Cd) -> void:
 	k.push(Transform3D(Basis.IDENTITY, Vector3(GX, 0.0, 51.4)))
 	for j in 4:
 		k.push(Transform3D(Basis(Vector3.UP, PI * 0.5 * j), Vector3.ZERO))
-		k.quad("bk.plain", Vector3(-0.62, SPRING + hi - 0.55, -0.62), Vector3(0.62, SPRING + hi - 0.55, -0.62), Vector3(0.62, WALK + 0.1, -0.62), Vector3(-0.62, WALK + 0.1, -0.62), Vector3(0, 0, 1))
+		var side := PackedVector3Array([Vector3(-0.62, SPRING + float(Cd.on_vault(l, 0.62)[0]), -0.62)])
+		if j % 2 == 0:
+			for p in l:
+				if absf(p.x) < 0.615:
+					side.append(Vector3(p.x, SPRING + p.y, -0.62))
+		side.append_array(PackedVector3Array([Vector3(0.62, SPRING + float(Cd.on_vault(l, 0.62)[0]), -0.62), Vector3(0.62, WALK + 0.1, -0.62), Vector3(-0.62, WALK + 0.1, -0.62)]))
+		k.face("bk.plain", side, Vector3(0, 0, 1))
 		k.pop()
 	k.pop()
 	z.area(Vector3(GX, WALK - 0.1, 51.4), Vector3(0, -1, 0), 1.1, 1.1, Color(0.92, 0.96, 1.0), 6.5, 9.0, {"role": "day", "nogi": true, "fog": 0.8, "spec": 0.2})

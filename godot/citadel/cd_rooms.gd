@@ -78,6 +78,7 @@ static func doors(r: Dictionary, a: Vector2, b: Vector2, st: Dictionary) -> Arra
 			op["door"] = true
 		op["deep"] = float(op.get("deep", maxf(off, 0.12)))
 		op["link"] = l
+		op["slack"] = Vector2(maxf(0.0, (float(l["w"]) - float(op["w"])) * 0.5), maxf(0.0, float(l["h"]) - float(op["h"])))      # (the way is wider or higher than it is cut here: cd_kit.gd _collar)
 		out.append(op)
 	return out
 
@@ -126,6 +127,7 @@ static func clear_of(L: float, ops: Array, y0: float, y1: float, m := 0.12) -> A
 
 
 # ------------------------------------------------------------------ walls
+static var tall := PackedStringArray()      # (doors that are higher than the wall they are cut in: tests/citadel_words_test.gd wants none)
 ## all the walls of a room. o: win: {edge: [op...]} (windows: `open`: the sun comes in; `lamp`: [colour, energy, range] the daylight it gives), more: {edge:
 ## [op...]}, only: [edges], keep: {edge: [[x, w, y, h]...]} (where no unit goes: a stair stands there), t (the colliders), y1. Returns [{a, b, L, fr, ops, h}...] an edge
 static func walls(z: Node3D, r: Dictionary, st: Dictionary, o := {}) -> Array:
@@ -144,6 +146,9 @@ static func walls(z: Node3D, r: Dictionary, st: Dictionary, o := {}) -> Array:
 		if (o.has("only") and not (o["only"] as Array).has(j)):
 			continue
 		var ops: Array = doors(r, a, b, st)
+		for op: Dictionary in ops:
+			if float(op.get("y", 0.0)) + float(op["h"]) > h - 0.02:
+				tall.append("%s: the way to %s is %.2f m high, its wall %.2f" % [r["id"], op["link"]["to"], op["h"], h])
 		for w: Dictionary in (o.get("win", {}) as Dictionary).get(j, []):
 			var op: Dictionary = (st.get("win", {}) as Dictionary).duplicate()
 			op.merge(w, true)
@@ -182,7 +187,25 @@ static func walls(z: Node3D, r: Dictionary, st: Dictionary, o := {}) -> Array:
 		if st.has("frieze"):
 			var f: Dictionary = st["frieze"]
 			if not (f.get("skip", []) as Array).has(j):
-				k.frieze(str(f.get("key", "ink.b")), f["ids"], 0.0, L, float(f["y"]), float(f["h"]), 0.012, {"gold": f.get("gold", "gilt")})
+				# the letters stop at whatever opens in their height and go on behind it (2026-12-26: they had hung in the air across the arch of the Room of Gifts)
+				var cuts: Array = []
+				for op: Dictionary in ops:
+					var line := Cd.hole(op)
+					var lo := INF
+					var hi := -INF
+					for q in 5:
+						var x := Cd._across(line, float(f["y"]) + float(f["h"]) * q / 4.0)
+						if x.y > x.x:
+							lo = minf(lo, x.x)
+							hi = maxf(hi, x.y)
+					if hi > lo:
+						cuts.append(Vector2(lo - 0.10, hi + 0.10))
+				var ids: Array = f["ids"]
+				var n := 0
+				for s: Vector2 in Cd._sub([Vector2(0.0, L)], cuts):
+					if s.y - s.x > 1.0:
+						k.frieze(str(f.get("key", "ink.b")), ids.slice(n % ids.size()) + ids.slice(0, n % ids.size()), s.x, s.y - s.x, float(f["y"]), float(f["h"]), 0.012, {"gold": f.get("gold", "gilt")})
+					n += 1
 		k.pop()
 		for op: Dictionary in ops:
 			if op.get("window", false):
@@ -253,7 +276,7 @@ static func _window(z: Node3D, fr: Transform3D, op: Dictionary) -> void:
 	if op.has("lamp"):
 		var q: Array = op["lamp"]
 		var deep := float(op.get("fill_d", float(op.get("deep", 0.4)) * 0.7))
-		z.area(fr * Vector3(op["s"], float(op["y"]) + float(op["h"]) * 0.5, -deep + 0.04), fr.basis.z, float(op["w"]) * 0.9, float(op["h"]) * 0.86, q[0], q[1], q[2], {"role": "day", "spec": 0.28, "fog": q[3] if q.size() > 3 else 0.6})
+		z.area(fr * Vector3(op["s"], float(op["y"]) + float(op["h"]) * 0.5, -deep + 0.04), fr.basis.z, float(op["w"]) * 0.9, float(op["h"]) * 0.86, q[0], q[1], q[2], {"role": "day", "spec": 0.08, "fog": q[3] if q.size() > 3 else 0.6})
 
 
 ## what keeps the sun off a wall's back (cd_zone.gd `sh`): a face that looks outward half a metre behind it, cut where one goes or sees through
@@ -284,6 +307,11 @@ static func floor_(z: Node3D, r: Dictionary, f: Dictionary) -> void:
 		k.band(str(b[1]), a, q, y)
 		a = q
 	var c: Vector2 = r["c"]
+	# (the same stone once more, a finger under it and a hand wider: where a floor's long edge meets a wall made of many pieces there are cracks finer than a hair, and
+	# the sky shone through them, a row of white dots along the foot of every dark wall)
+	if KFxSwitch.on("cd_under"):
+		for q: PackedVector2Array in cut(Cd.inset(p, -0.15), f.get("wells", [])):
+			k.flat(str(f["key"]), q, y - 0.012, true, f.get("uo", Vector2.ZERO))
 	var hole := PackedVector2Array()
 	if f.has("pic"):
 		var q: Array = f["pic"]

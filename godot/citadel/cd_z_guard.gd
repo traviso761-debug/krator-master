@@ -112,7 +112,7 @@ static func _yard(z: Node3D) -> void:
 		for s: float in [-1.0, 1.0]:
 			k.tube("beam", PackedVector3Array([Vector3(s * 0.84, 1.98, 0.86), Vector3(s * 0.42, 2.47, 0.86)]), 0.036, 6, true)
 		k.pop()
-	Shell.hipped(k, "rf.sl", Vector3(0, 2.62, 0), 1.42, 1.42, 0.86, {"under": "beam", "gold": "cu.bk", "lift": 0.10})
+	Shell.hipped(k, "rf.sl", Vector3(0, 2.62, 0), 1.42, 1.42, 0.86, {"under": "beam", "gold": "cu.bk", "lift": 0.10, "shut": true})
 	k.pop()
 	k.sol_cyl(D, 0.62, 1.1)
 	for q: Array in [[3.4, -14.25], [15.6, -14.25]]:      # two benches of stone
@@ -223,7 +223,7 @@ static func _barrack(z: Node3D) -> void:
 	# the fire: a trench down the middle, as long as the room is comfortable
 	var T := Cd.rect2(MIDDLE - 0.62, -26.6, MIDDLE + 0.62, -9.4)
 	for q: PackedVector2Array in Rooms.cut(P, [Cd.inset(T, -0.34)]):
-		k.flat("beam", q, 0.0, true)
+		k.flat("scrub.d", q, 0.0, true)
 	k.sol_floor(P, 0.0)
 	k.band("cu.gy", Cd.inset(T, -0.34), T, 0.15, true)
 	k.prism("cu.gy", Cd.inset(T, -0.34), -0.02, 0.15, {"top": false, "bot": false})
@@ -257,7 +257,14 @@ static func _barrack(z: Node3D) -> void:
 			k.pop()
 		for i in 3:      # three logs, their ends in it
 			var a := TAU * i / 3.0 + 0.5
-			k.tube("bark.r", PackedVector3Array([Vector3(MIDDLE + cos(a) * 0.10, 0.02, w + sin(a) * 0.22), Vector3(MIDDLE + cos(a) * 0.44, 0.10, w + sin(a) * 0.95)]), [0.050, 0.062], 9, true)
+			var l := PackedVector3Array()
+			var th: Array = []
+			for q in 8:      # (split and burnt: no two hands of it are of one thickness, and the end that lies in the fire is coal)
+				var t := q / 7.0
+				l.append(Vector3(MIDDLE + cos(a) * lerpf(0.06, 0.46, t) + rng.randf_range(-0.007, 0.007), lerpf(0.0, 0.10, t) + rng.randf_range(-0.006, 0.006), w + sin(a) * lerpf(0.14, 0.99, t)))
+				th.append(lerpf(0.030, 0.058, smoothstep(0.0, 0.45, t)) * rng.randf_range(0.86, 1.12))
+			k.tube("cu.bk", l.slice(0, 5), th.slice(0, 5), 7, true)
+			k.tube("gnarl.d", l.slice(4), th.slice(4), 9, true)
 		z.omni(Vector3(MIDDLE, 0.42, w), Color(1.0, 0.50, 0.21), 2.1, 9.5, {"gi": 1.7, "fog": 0.8, "flick": 0.35})
 		# its kettle, on a chain from the roof
 		k.tube("iron", PackedVector3Array([Vector3(MIDDLE - 1.0, 4.52, w + 0.30), Vector3(MIDDLE + 1.0, 4.52, w + 0.30)]), 0.022, 7, true)
@@ -350,10 +357,10 @@ static func _box(k: Cd) -> String:
 	var p := k.piece(nm, 40.0)
 	var F := BED
 	for s: float in [-1.0, 1.0]:
-		p.bx("wal", minf(s * 0.95, s * 0.92), 0.0, 0.0, maxf(s * 0.95, s * 0.92), 2.36, F, 0.0, "tbn" + ("e" if s > 0.0 else "w"))
-		p.bx("wal", minf(s * 0.95, s * 0.81), 0.0, F - 0.02, maxf(s * 0.95, s * 0.81), 2.36, F + 0.05, 0.01, "bn")
-	p.bx("wal", -0.92, 0.0, F - 0.10, 0.92, 0.50, F, 0.0, "bnew")
-	p.bx("wal", -0.92, 1.96, F - 0.10, 0.92, 2.36, F, 0.0, "tnew")
+		p.bx("wal", minf(s * 0.95, s * 0.92), 0.0, 0.0, maxf(s * 0.95, s * 0.92), 2.36, F, 0.0, "tb")
+		p.bx("wal", minf(s * 0.95, s * 0.81), 0.0, F - 0.02, maxf(s * 0.95, s * 0.81), 2.36, F + 0.05, 0.01, "b")
+	p.bx("wal", -0.92, 0.0, F - 0.10, 0.92, 0.50, F, 0.0, "bew")
+	p.bx("wal", -0.92, 1.96, F - 0.10, 0.92, 2.36, F, 0.0, "tew")
 	p.bx("smok.w", -0.74, 2.04, F - 0.01, 0.74, 2.28, F + 0.022, 0.008, "n")
 	p.bx("wal", -0.95, 2.36, 0.0, 0.95, 2.42, F + 0.12, 0.012, "nbew")
 	p.flat("wal", Cd.rect2(-0.95, 0.0, 0.95, F + 0.10), 2.355, false)
@@ -361,7 +368,7 @@ static func _box(k: Cd) -> String:
 	# mattress, blanket folded to the width of a hand and a half, a hard round pillow
 	p.sb("wo.br", -0.87, 0.44, 0.02, 0.87, 0.62, F - 0.11, 0.05, "b")
 	p.sb("wo.gy", 0.36, 0.60, 0.10, 0.82, 0.76, F - 0.22, 0.035, "b")
-	p.tube("mu.cm", PackedVector3Array([Vector3(-0.70, 0.70, 0.20), Vector3(-0.70, 0.70, F - 0.36)]), 0.085, 12, true)
+	p.put_flat(Parts.pillow(k, "mu.cm", 0.60, 0.30, 0.10), Transform3D(Basis(Vector3.UP, PI * 0.5), Vector3(-0.72, 0.612, 0.53)), k)
 	# the step before it, which is his chest
 	p.sb("wal", -0.91, 0.0, F, 0.91, 0.40, F + 0.44, 0.015, "bn")
 	for s: float in [-1.0, 1.0]:

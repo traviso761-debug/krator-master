@@ -360,6 +360,15 @@ static func _larder(z: Node3D) -> void:
 			var n := c - (a + b) * 0.5
 			over.quad("void", Vector3(a.x, H - 0.1, a.y), Vector3(b.x, H - 0.1, b.y), Vector3(b.x, 7.03, b.y), Vector3(a.x, 7.03, a.y), Vector3(n.x, 0, n.y).normalized())
 	Sets.flight(z, Vector3(-3.4634, 6.146, 26.0), v2(-1, 0), 1.8, 6.146, 10.537, {"key": "old.d", "open": true, "rail": "iron"})
+	k.flat("old.d", Cd.rect2(-3.4634, 25.1, -2.0, 26.9), 6.14, false)      # (under the upper five, which are the servery's)
+	for w: float in [25.1, 26.9]:      # (the thickness of the floor it comes through)
+		k.quad("kit.w", Vector3(-7.657, H - 0.1, w), Vector3(-3.4634, H - 0.1, w), Vector3(-3.4634, 7.0, w), Vector3(-7.657, 7.0, w), Vector3(0, 0, 1.0 if w < 26.0 else -1.0))
+	k.quad("kit.w", Vector3(-7.657, H - 0.1, 25.1), Vector3(-7.657, H - 0.1, 26.9), Vector3(-7.657, 7.0, 26.9), Vector3(-7.657, 7.0, 25.1), Vector3.RIGHT)
+	for e in 4:      # (and the hoist)
+		var a := shaft[e]
+		var b := shaft[(e + 1) % 4]
+		var n := v2(12.0, 26.0) - (a + b) * 0.5
+		k.quad("kit.w", Vector3(a.x, H - 0.1, a.y), Vector3(b.x, H - 0.1, b.y), Vector3(b.x, 7.0, b.y), Vector3(a.x, 7.0, a.y), Vector3(n.x, 0, n.y).normalized())
 	k.sol_hull(PackedVector3Array([Vector3(-13.9, 0, 25.1), Vector3(-13.9, 0, 26.9), Vector3(-9.4, 2.3, 25.1), Vector3(-9.4, 2.3, 26.9), Vector3(-9.4, 0, 25.1), Vector3(-9.4, 0, 26.9)]))
 	for x: float in [-15.6, -9.4, -3.2, 3.0, 9.2, 15.4]:      # what the beams lie on
 		for w: float in [24.3, 27.7]:

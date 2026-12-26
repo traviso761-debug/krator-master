@@ -682,6 +682,9 @@ static func _adit(z: Node3D) -> void:
 		k.throat("cu.cm", Cd.outline("persian", q[2], q[3], 8), q[0], q[1])
 		k.pop()
 		k.flat("wetr", Cd.rect2(q[0], c - float(q[2]) * 0.5, q[1], c + float(q[2]) * 0.5), 0.0)
+	k.push(Transform3D(Basis(Vector3.UP, PI * 0.5), Vector3(-60.94, 0, c)))      # (the shaft's door is a hand narrower than the way to it)
+	k.skin("cu.cm", -0.62, 0.62, 0.0, 2.24, [Cd.outline("persian", 0.98, 2.2, 8)], 0.0)
+	k.pop()
 	for q: Array in [[x0 - 0.02, 1.0], [x1 + 0.02, -1.0]]:      # its two end walls
 		k.push(Transform3D(Basis(Vector3.UP, PI * 0.5 * float(q[1])), Vector3(q[0], 0, c)))
 		k.skin("haz", -1.5, 1.5, 0.0, 3.0, [Cd.outline("persian", 1.2 if q[1] > 0.0 else 1.6, 2.2 if q[1] > 0.0 else 2.4, 8)], 0.0)

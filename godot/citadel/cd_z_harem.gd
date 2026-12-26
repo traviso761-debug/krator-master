@@ -448,7 +448,7 @@ static func _ten(z: Node3D, k: Cd) -> void:
 		k.bx("wal", -0.44, 0.36, 0.030, 0.44, 0.80, 0.052, 0.005)
 		k.put(Parts.cushion(k, "mu.cm", 0.92, 1.90, 0.15, "mu.cm"), Transform3D(Basis.IDENTITY, Vector3(0, 0.30, 1.02)))
 		k.put(Parts.cushion(k, ["wo.#5c5852", "wo.#514f4b"][i % 2], 0.97, 1.26, 0.085, "wo.#3a3733"), Transform3D(Basis.IDENTITY, Vector3(0, 0.435, 1.35)))
-		k.put(Parts.cushion(k, "mu.cm", 0.60, 0.36, 0.13, "mu.cm"), Transform3D(Basis(Vector3.UP, 0.12 * sin(i * 2.3)), Vector3(0.02, 0.44, 0.34)))
+		k.put(Parts.pillow(k, "mu.cm", 0.60, 0.37, 0.12), Transform3D(Basis(Vector3.UP, 0.12 * sin(i * 2.3)), Vector3(0.02, 0.44, 0.34)))
 		z.bed(Vector3(0, 0.46, 1.12), Vector3.BACK)
 		k.push(Transform3D(Basis(Vector3.RIGHT, PI * 0.5) * Basis(Vector3.UP, PI if i % 3 == 0 else 0.0), Vector3(0, 1.62, 0.02)))      # hers, over her bed
 		k.put(dulcimer(k), Transform3D.IDENTITY)

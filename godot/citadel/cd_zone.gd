@@ -166,6 +166,36 @@ func _meet() -> void:
 				var lo := Vector3(maxf(p.x, w.position.x - FAR), w.position.y, maxf(p.z, w.position.z - FAR))
 				var hi := Vector3(minf(p.x, w.end.x + FAR), w.end.y, minf(p.z, w.end.z + FAR))
 				now[j] = (now[j] as AABB).expand(Vector3(minf(lo.x, w.end.x + FAR), w.position.y, minf(lo.z, w.end.z + FAR))).expand(Vector3(maxf(hi.x, w.position.x - FAR), w.end.y, maxf(hi.z, w.position.z - FAR)))
+	# but never out into the open. (2026-12-26: the valets' stair goes down under the wall of the Court of Cups, and the box that followed it took the sky from that wall: in the
+	# shade it was black.) A place without a roof beyond a side of the box: there it ends within the wall
+	for i in boxes.size():
+		if now[i] == was[i]:
+			continue
+		var w: AABB = was[i]
+		var g: Dictionary = boxes[i]
+		var fr := (Transform3D(Basis(Vector3.UP, float(g.get("yaw", 0.0))), g["c"]) as Transform3D).affine_inverse() * home
+		var a := (now[i] as AABB).position
+		var b := (now[i] as AABB).end
+		for r: Dictionary in rooms.values():
+			if not (bool(r.get("open", false)) or bool((P.ZONES.get(r["zone"], {}) as Dictionary).get("out", false))):
+				continue
+			var lo := Vector3.INF
+			var hi := -Vector3.INF
+			for p: Vector2 in r["poly"]:
+				var p3 := fr * Vector3(p.x, float(r["y"]), p.y)
+				lo = lo.min(p3)
+				hi = hi.max(p3)
+			if lo.y > w.end.y or lo.y + float(r.get("h", 20.0)) < w.position.y:
+				continue
+			for ax: int in [0, 2]:
+				var o := 2 - ax
+				if hi[o] < w.position[o] + 0.1 or lo[o] > w.end[o] - 0.1:
+					continue
+				if hi[ax] <= w.position[ax] + 0.05:
+					a[ax] = maxf(a[ax], hi[ax] + minf(0.45, (w.position[ax] - hi[ax]) * 0.5))
+				if lo[ax] >= w.end[ax] - 0.05:
+					b[ax] = minf(b[ax], lo[ax] - minf(0.45, (lo[ax] - w.end[ax]) * 0.5))
+		now[i] = AABB(a, b - a)
 	for i in boxes.size():
 		if now[i] != was[i]:
 			var g: Dictionary = boxes[i]

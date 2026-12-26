@@ -515,7 +515,7 @@ static func _eye(z: Node3D, k: Cd) -> void:
 			var r: float = POOL + float(q[0]) + w * (1.0 if float(q[0]) < 0.1 else 1.6)
 			row.append(Vector3(cos(a) * r, float(q[1]) + 0.008 * sin(a * 31.0), sin(a) * r))
 		rim.append(row)
-	k.sheet("sint", rim, true, 1.0)
+	k.sheet("sint", rim, true, -1.0)
 	k.flat("wa.milk", Cd.ring(72, POOL + 0.02), -6.90)
 	# the island: what the spring has built round the foot of a willow, a terrace to a century
 	var rows: Array = []

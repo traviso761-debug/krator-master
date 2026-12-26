@@ -163,7 +163,7 @@ static func _hearth(z: Node3D, j: int) -> void:
 		3: _boiler(z, k)
 		4: _small(z, k)
 	k.pop()
-	z.omni(Vector3(18.0, 1.75, c), FIRE, [3.0, 2.8, 4.6, 2.6, 1.4][j], 15.0, {"shadow": j == 2, "spec": 0.5, "fog": 1.2, "flick": 0.45, "size": 0.25, "gi": 1.0})
+	z.omni(Vector3(18.0, 1.75, c), FIRE, [3.0, 2.8, 4.6, 2.6, 1.4][j], 15.0, {"shadow": j == 2, "spec": 0.12, "fog": 1.2, "flick": 0.45, "size": 0.25, "gi": 1.0})
 	z.thing({"id": "kitchen.fire.%d" % (j + 1), "p": Vector3(18.6, 1.3, c), "kind": "look", "reach": 3.6})
 
 
@@ -224,7 +224,7 @@ static func _boiler(z: Node3D, k: Cd) -> void:
 		var a := TAU * j / 3.0 + 0.5
 		k.tube("iron", PackedVector3Array([Vector3(cos(a) * 0.62, 0.80, -0.10 + sin(a) * 0.62), Vector3(cos(a) * 0.46, 1.42, -0.10 + sin(a) * 0.46)]), 0.028, 7)
 	k.push(Transform3D(Basis.IDENTITY, Vector3(0, 1.38, -0.10)))
-	k.lathe("copp.k", PackedVector2Array([v2(0.0, 0.0), v2(0.40, 0.02), v2(0.60, 0.16), v2(0.68, 0.42), v2(0.66, 0.74), v2(0.52, 0.98), v2(0.36, 1.08), v2(0.34, 1.14), v2(0.38, 1.16), v2(0.36, 1.19), v2(0.20, 1.29), v2(0.05, 1.33), v2(0.04, 1.40), v2(0.0, 1.42)]), 36)
+	k.lathe("copp.k", PackedVector2Array([v2(0.0, 0.0), v2(0.40, 0.02), v2(0.60, 0.16), v2(0.68, 0.42), v2(0.66, 0.74), v2(0.52, 0.98), v2(0.36, 1.08), v2(0.34, 1.14), v2(0.38, 1.16), v2(0.36, 1.19), v2(0.20, 1.29), v2(0.05, 1.33), v2(0.04, 1.40), v2(0.0, 1.42)]), 56)
 	k.tube("brass", PackedVector3Array([Vector3(0, 0.14, 0.52), Vector3(0, 0.12, 0.86), Vector3(0, 0.05, 0.88)]), 0.022, 9, true)
 	k.tube("brass", PackedVector3Array([Vector3(-0.07, 0.17, 0.74), Vector3(0.07, 0.17, 0.74)]), 0.012, 7, true)
 	k.pop()
@@ -292,6 +292,26 @@ static func _brook(z: Node3D) -> void:
 	k.taper("kit", Cd.rect2(-0.72, -0.86, 0.66, 0.86), 0.0, Cd.rect2(-0.62, -0.72, 0.60, 0.72), 1.12, {"top": false})
 	k.prism("old.d", Cd.rect2(-0.68, -0.78, 0.66, 0.78), 1.12, 1.22, {"ch": 0.02, "bot": true})
 	k.sol_box(-0.7, 0.0, -0.8, 0.66, 1.22, 0.8)
+	# (on the side toward the door: the hole its ashes are raked out of, and the rail for the cloths)
+	k.push(Transform3D(Basis(Vector3.UP, -PI * 0.5) * Basis(Vector3.RIGHT, -0.089), Vector3(-0.722, 0.0, 0.0)))
+	k.bx("old.d", -0.36, 0.10, 0.0, 0.36, 0.60, 0.030, 0.012, "n")
+	k.bx("iron", -0.255, 0.165, 0.02, 0.255, 0.525, 0.048, 0.006, "n")
+	for y: float in [0.23, 0.45]:
+		k.bx("iron", -0.27, y, 0.046, 0.16, y + 0.032, 0.056, 0.004, "n")
+		k.lathe_z("iron", Vector3(0.10, y + 0.016, 0.056), 0.011, 0.007, 10)
+	k.tube("iron", PackedVector3Array([Vector3(0.19, 0.40, 0.050), Vector3(0.19, 0.39, 0.085), Vector3(0.19, 0.31, 0.090), Vector3(0.19, 0.30, 0.050)]), 0.008, 7)
+	k.tube("bron", PackedVector3Array([Vector3(-0.66, 0.985, 0.085), Vector3(0.66, 0.985, 0.085)]), 0.011, 9, true)
+	for x: float in [-0.62, 0.0, 0.62]:
+		k.tube("bron", PackedVector3Array([Vector3(x, 0.985, 0.085), Vector3(x, 0.985, 0.0)]), 0.008, 7)
+	for q: Array in [[-0.44, 0.24, 0.42, "mu.#b9b09c", 1.0], [-0.17, 0.20, 0.33, "mu.#8f8672", 2.4], [0.20, 0.26, 0.47, "mu.#c2b8a2", 4.1], [0.47, 0.17, 0.30, "mu.#6d6455", 5.3]]:
+		var c: float = q[0]
+		var wide: float = q[1]
+		var long: float = q[2]
+		var by: float = q[4]
+		Parts.cloth(k, str(q[3]), wide, long, 16, 7, func(u: float, v: float) -> Vector3:
+			var t := minf(1.0, v * 6.0)
+			return Vector3(c + (u - 0.5) * wide * (1.0 - 0.12 * v * sin(by)), 0.997 - 0.012 * t * t - long * v, 0.085 + 0.013 * t + (0.004 + 0.012 * v) * sin(u * 17.0 + by) + 0.010 * v * sin(u * 7.0 + by * 2.0)), true, true)
+	k.pop()
 	k.push(Transform3D(Basis(Vector3.UP, PI * 0.5), Vector3(0.60, 0.0, 0.0)))
 	k.lathe_z("bron", Vector3(0, TOP + 0.15, 0.0), 0.080, 0.03, 20)
 	k.tube("bron", PackedVector3Array([Vector3(0, TOP + 0.15, 0.0), Vector3(0, TOP + 0.14, 0.15)]), [0.038, 0.034], 12)

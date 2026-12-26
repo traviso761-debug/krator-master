@@ -16,7 +16,8 @@ uniform vec4 stuff2[32];          // how deep the weave, 0 dyed / 1 its own colo
 uniform float creased = 26.0;     // where in `weave` the creases are: of a trunk's sheet, of a sleeve
 uniform vec3 tone = vec3(0.679, 0.423, 0.246);      // the skin every picture was brought to
 uniform vec3 gold = vec3(0.56, 0.36, 0.12);
-instance uniform vec4 now = vec4(0.0);              // the row one is at, the row one comes from, how much of that is left, who
+uniform vec4 eyes[18];             // where the eyes are in each of the donors' faces (`bound`): the middle, half the width, half the height; two to a layer of `skins`
+instance uniform vec4 now = vec4(0.0);              // the row one is at, the row one comes from, how much of that is left, who (and a quarter: asleep)
 
 const int GLOW = 34;
 // What is worn over something else is drawn so many metres nearer the eye than it hangs, along the line of sight: so it covers the same spot of the picture, and a
@@ -91,6 +92,19 @@ void fragment() {
 	if (slot == 0 || slot == 1) {
 		// skin, and the hair that is in its picture (`max`: at the rim of a head the colours run on past the last corner, below nought)
 		vec3 c = slot == 0 ? texture(skins, vec3(UV, what.y)).rgb : pow(max(COLOR.rgb, vec3(0.0)), vec3(2.2));
+		if (slot == 0 && fract(who + 0.01) > 0.2 && bound.z > bind[5].z) {      // (asleep: the lids come down over the eyes that are painted there)
+			for (int e = 0; e < 2; e++) {
+				vec4 y = eyes[int(what.y + 0.5) * 2 + e];
+				vec2 d = (bound.xy - y.xy) / y.zw;
+				float r = dot(d, d);
+				if (r < 1.0) {
+					float at = d.y + 0.40 * (1.0 - d.x * d.x);      // (where the lashes lie: the upper lid's edge, let down on the lower one)
+					vec3 lid = tone * (0.93 - 0.10 * smoothstep(0.75, 0.15, d.y) * step(0.0, at) + 0.04 * step(at, 0.0));
+					float lash = smoothstep(0.20, 0.06, abs(at)) * (1.0 - smoothstep(0.62, 0.90, abs(d.x)));
+					c = mix(c, mix(lid, vec3(0.045, 0.026, 0.018), lash * 0.85), 1.0 - smoothstep(0.62, 1.0, r));
+				}
+			}
+		}
 		float l = dot(c, vec3(0.2126, 0.7152, 0.0722));
 		float is_hair = slot == 0 ? COLOR.r * (1.0 - smoothstep(0.05, 0.13, l)) : 1.0 - smoothstep(0.03, 0.08, l);
 		float is_skin = smoothstep(0.03, 0.10, l) * smoothstep(1.10, 1.45, c.r / max(c.b, 0.001)) * (1.0 - is_hair);

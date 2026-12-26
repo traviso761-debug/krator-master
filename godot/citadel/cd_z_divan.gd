@@ -23,7 +23,7 @@ static func build(z: Node3D) -> void:
 	_ears(z)
 	_ante(z)
 	_library(z)
-	z.bounce(Vector3(-5.0, 6.4, -12.0), Vector3(20.6, 14.4, 20.6), {"sub": 1, "interior": true, "energy": 1.0, "prop": 0.7})
+	z.bounce(Vector3(-5.0, 7.0, -12.0), Vector3(20.6, 15.6, 20.6), {"sub": 1, "interior": true, "energy": 1.0, "prop": 0.7})
 	z.bounce(Vector3(11.4, 3.0, -12.0), Vector3(10.6, 6.6, 20.6), {"sub": 1, "interior": true, "energy": 1.0, "prop": 0.7})
 	z.bounce(Vector3(0.7, 5.2, 10.3), Vector3(32.2, 11.4, 22.2), {"sub": 2, "interior": true, "energy": 1.0, "prop": 0.7})
 	z.set_meta("start", [Vector3(11.4, 0.05, -20.0), 180.0])
@@ -50,8 +50,8 @@ static func _divan(z: Node3D) -> void:
 	var R := 6.9
 	var top: PackedVector2Array = r["top"]
 	Rooms.flat_hole(k, "blk", top, Cd.ring(64, R + 0.5, c), TOP, false)
-	k.honey_ring(["gz.em", "lq.bk"], "gilt", c, PackedFloat32Array([R + 0.5, R + 0.25, R]), TOP, 0.42, 48, 0.0, TAU)
-	k.whirl(["gz.em", "blk", "ta.dg", "blk"], c, R, 3.5, TOP + 0.84, 32, 2.4, "gilt", {"rw": 0.022, "sub": 2, "rows": 20})
+	k.honey_ring(["gz.#0f2c20", "lq.bk"], "gilt", c, PackedFloat32Array([R + 0.5, R + 0.25, R]), TOP, 0.42, 48, 0.0, TAU)
+	k.whirl(["gz.#0d2a1e", "blk", "ta.#1b2620", "blk"], c, R, 3.5, TOP + 0.84, 32, 2.4, "gilt", {"rw": 0.022, "sub": 2, "rows": 20})
 	k.push(Transform3D(Basis.IDENTITY, Vector3(c.x, TOP + 0.84 + 3.46, c.y)))
 	k.lathe("gilt", PackedVector2Array([v2(0.0, -0.42), v2(0.14, -0.34), v2(0.30, -0.12), v2(0.44, 0.0), v2(0.46, 0.06)]), 32)
 	k.pop()
@@ -80,13 +80,13 @@ static func _divan(z: Node3D) -> void:
 	var gap := 0.36
 	var a0 := PI + gap
 	var a1 := PI * 3.0 - gap
-	for q: Array in [["lq.bk", 2.45, 3.25, 0.70, 0.76], ["lq.cr", 2.50, 3.20, 0.64, 0.70]]:
+	for q: Array in [["lq.bk", 2.45, 3.25, 0.70, 0.76], ["lq.#2c110d", 2.50, 3.20, 0.64, 0.70]]:
 		_arc(k, q[0], q[1], q[2], q[3], q[4], a0, a1, 72)
 	_arc(k, "gilt", 3.25, 3.262, 0.712, 0.745, a0, a1, 72)
 	for j in 15:
 		var a := lerpf(a0 + 0.05, a1 - 0.05, j / 14.0)
 		k.push(Transform3D(Basis(Vector3.UP, -a), Vector3(cos(a) * 2.85, 0, sin(a) * 2.85)))
-		k.bx("lq.cr", -0.22, 0.0, -0.035, 0.22, 0.65, 0.035, 0.01, "t")
+		k.bx("lq.#2c110d", -0.22, 0.0, -0.035, 0.22, 0.65, 0.035, 0.01, "t")
 		k.bx("gilt", -0.23, 0.03, -0.045, 0.23, 0.07, 0.045, 0.0, "b")
 		k.pop()
 	for j in 24:
@@ -101,11 +101,11 @@ static func _divan(z: Node3D) -> void:
 	# what lies on it: papers, ink, a lamp under green glass before each, cups
 	var rng := RandomNumberGenerator.new()
 	rng.seed = 31
-	var seats := [["ma", "persian"], ["gr", "step"], ["bk", "ogee"], ["bl", "round"], ["cr", "cusp"], ["sf", "horse"], ["tq", "persian"], ["vi", "trap"]]
+	var seats := [["#3b1a15", "persian"], ["#1c3024", "step"], ["#23201c", "ogee"], ["#1c2540", "round"], ["#4a1f18", "cusp"], ["#5b4222", "horse"], ["#1b3534", "persian"], ["#2c2033", "trap"]]
 	for j in 8:
 		var a := lerpf(a0 + 0.36, a1 - 0.36, j / 7.0)
 		var d := v2(cos(a), sin(a))
-		k.put(Craft.seat_of_state(k, seats[j][0], seats[j][1], k.wheel_part("gilt", 8)), Transform3D(Basis(Vector3.UP, -PI * 0.5 - a), Vector3(d.x * 4.15, 0.0, d.y * 4.15)))
+		k.put(Craft.seat_of_state(k, seats[j][0], seats[j][1], k.wheel_part("bron", 8)), Transform3D(Basis(Vector3.UP, -PI * 0.5 - a), Vector3(d.x * 4.15, 0.0, d.y * 4.15)))
 		k.push(Transform3D(Basis(Vector3.UP, -PI * 0.5 - a), Vector3(d.x * 4.15, 0.0, d.y * 4.15)))
 		k.sol_box(-0.62, 0.0, -0.55, 0.62, 0.45, 0.45)
 		k.pop()
@@ -118,7 +118,7 @@ static func _divan(z: Node3D) -> void:
 	# a wheel of lamps hung low over the stone hills
 	k.put(Parts.wheel_lamp(k, 1.7, 24, 9.4), Transform3D(Basis.IDENTITY, Vector3(c.x, TOP + 0.84 + 3.0, c.y)))
 	z.omni(Vector3(c.x, 3.9, c.y), WARM, 2.6, 10.0, {"shadow": true, "gi": 1.6, "fog": 0.7, "name": "Council"})
-	z.area(Vector3(c.x, 5.0, c.y), Vector3(0, 1, 0), 3.0, 3.0, Color(0.70, 1.0, 0.72), 1.2, 13.0, {"gi": 1.0, "fog": 0.3, "spec": 0.6, "att": 0.7})
+	z.area(Vector3(c.x, 5.0, c.y), Vector3(0, 1, 0), 3.0, 3.0, Color(0.78, 1.0, 0.76), 0.95, 13.0, {"gi": 1.0, "fog": 0.3, "spec": 0.6, "att": 0.7})
 	# the empty seat, on three steps under the window: he is always present
 	for q: Array in [[1.9, 1.6, 0.0, 0.16], [1.62, 1.34, 0.16, 0.32], [1.36, 1.10, 0.32, 0.48]]:
 		k.prism("verd", Cd.moved(Cd.rect2(-float(q[1]), -float(q[0]) - 0.3, float(q[1]), float(q[0]) + 0.3), v2(-13.2, c.y)), q[2], q[3])
@@ -320,7 +320,7 @@ static func _ante(z: Node3D) -> void:
 			if x < -2.2:
 				k.tube("brass", PackedVector3Array([Vector3(x, 1.92, 0.02), Vector3(x, 1.95, 0.16), Vector3(x, 2.0, 0.19)]), 0.012, 7, true)
 				if j < 8:
-					k.put(Craft.turban(k, ["mu.cm", "mu.wh"][j % 2], "gz." + ["ma", "gr", "bk", "bl", "cr", "sf", "tq", "vi"][j]), Transform3D(Basis(Vector3.RIGHT, 0.12), Vector3(x, 1.94, 0.15)))
+					k.put(Craft.turban(k, ["mu.cm", "mu.wh"][j % 2], ["gz.#3d0f0e", "gz.#14211d"][j / 3 % 2]), Transform3D(Basis(Vector3.RIGHT, 0.12), Vector3(x, 1.94, 0.15)))
 				k.push(Transform3D(Basis(Vector3.BACK, PI), Vector3(x + 0.30, 1.90, 0.09)))
 				k.put(Regalia.sword(k), Transform3D.IDENTITY)
 				k.pop())
@@ -345,7 +345,7 @@ static func _library(z: Node3D) -> void:
 	var well := Cd.rect2(-12.0, 2.6, 13.4, 18.0)
 	var spir := [v2(-10.85, 3.75), v2(12.25, 16.85)]
 	var win := func(x: float, y: float, h: float) -> Dictionary:
-		return {"x": x, "y": y, "w": 1.5, "h": h, "head": "persian", "orders": [[0.05, -0.03, "gilt"], [0.12, 0.04, "wal"]], "rev": "wal", "fill": "gl.frost", "fill_d": 0.55, "lamp": [DAY, 1.5, 10.0, 0.7]}
+		return {"x": x, "y": y, "w": 1.5, "h": h, "head": "persian", "orders": [[0.05, -0.03, "gilt"], [0.12, 0.04, "wal"]], "rev": "wal", "fill": "thin", "pic": false, "fill_d": 0.55, "lamp": [DAY, 2.6, 11.0, 0.7]}
 	var south: Array = []
 	for x: float in [-11.4, -3.8, 3.8, 11.4]:
 		south.append(win.call(x, 0.55, 3.0))
@@ -456,7 +456,7 @@ static func _library(z: Node3D) -> void:
 	(z.panes as Array).append({"p": z.transform * Vector3(c.x, 12.0, c.y), "n": Vector3.ZERO, "w": eye * 2.0, "h": 0.0, "head": "eye", "fill": ""})
 	z.beam("Reading", Transform3D(Basis(Vector3.RIGHT, PI * 0.5), Vector3(c.x, 11.9, c.y)), eye * 1.75, eye * 1.75, 11.1, 1.0, {"k": 0.05, "dust": 0.6})
 	z.spot(Vector3(c.x, 13.0, c.y), Vector3(c.x, 0.0, c.y), DAY, 26.0, 16.0, 5.6, {"role": "day", "shadow": true, "att": 0.0, "edge": 6.0, "size": 0.05, "fog": 0.0, "spec": 0.6, "name": "Heliostat", "gi": 2.0})
-	z.omni(Vector3(c.x, 1.9, c.y), DAY, 1.6, 9.0, {"role": "day", "gi": 1.0, "fog": 0.4, "spec": 0.0})
+	z.omni(Vector3(c.x, 1.9, c.y), DAY, 4.2, 12.0, {"role": "day", "gi": 2.2, "fog": 0.4, "spec": 0.0})
 	# the reading table under it, and the book that is open on it
 	k.push(Transform3D(Basis.IDENTITY, Vector3(c.x, 0, c.y)))
 	k.lathe("maho", PackedVector2Array([v2(0.0, 0.0), v2(0.95, 0.0), v2(0.92, 0.08), v2(0.40, 0.16), v2(0.30, 0.42), v2(0.55, 0.66), v2(1.62, 0.70), v2(1.66, 0.74), v2(1.62, 0.78)]), 48)
@@ -493,10 +493,10 @@ static func _library(z: Node3D) -> void:
 	for q: Array in [[6.4, -9.5, 0.0], [-7.4, 9.5, PI], [14.5, -3.6, -PI * 0.5]]:
 		k.put(Craft.ladder(k, 3.7, 0.55), Transform3D(Basis(Vector3.UP, q[2]), Rooms.p3(r, q[0], 0.0, q[1])))
 	for q: Array in [[-13.5, -7.0], [-13.5, 7.0], [13.9, -7.0], [13.9, 7.0], [-5.0, -9.0], [5.0, -9.0], [-7.6, 9.0], [0.0, 9.0], [7.6, 9.0]]:
-		Sets.hung(z, r, "glass", q[0], q[1], GY - 0.26, 1.0, 0.85, 7.0, {"role": {"role": "eve", "by": 0.75}, "fog": 0.4})
+		Sets.hung(z, r, "glass", q[0], q[1], GY - 0.26, 1.0, 2.1, 7.5, {"role": {}, "fog": 0.4})
 	for q: Array in [[-7.3, -5.4], [8.7 - 0.7, -5.4], [-7.3, 5.4], [8.0, 5.4]]:
 		z.omni(Rooms.p3(r, q[0], 6.2, q[1]), WARM, 1.0, 9.0, {"role": "eve", "by": 0.6, "gi": 1.4, "fog": 0.3, "spec": 0.4})
-	z.area(Vector3(c.x, 6.6, c.y), Vector3(0, 1, 0), 9.0, 9.0, Color(1.0, 0.86, 0.62), 0.9, 6.0, {"gi": 1.2, "fog": 0.0, "spec": 0.4})
+	z.area(Vector3(c.x, 6.6, c.y), Vector3(0, 1, 0), 9.0, 9.0, Color(1.0, 0.86, 0.62), 2.4, 6.5, {"gi": 1.4, "fog": 0.0, "spec": 0.4})
 	for x: float in [-7.8, 7.8]:
 		z.probe(Rooms.p3(r, x, 5.0, 0), Vector3(15.8, 10.4, 21.6), {"box": true, "interior": true, "off": Vector3(0, -2.6, -5.6)})
 	z.thing({"id": "divan.song", "p": Vector3(c.x, 1.0, c.y), "kind": "read", "reach": 3.0})

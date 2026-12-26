@@ -532,7 +532,7 @@ static func _golden(k: Cd) -> void:
 	var o := 0.10
 	for side in 2:
 		var t := -o if side == 0 else 1.0 + o
-		var sg := -1.0 if side == 0 else 1.0
+		var sg := 1.0 if side == 0 else -1.0
 		var foot := PackedVector3Array()
 		var knee := PackedVector3Array()
 		var head := PackedVector3Array()

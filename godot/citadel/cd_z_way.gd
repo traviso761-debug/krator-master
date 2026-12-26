@@ -447,7 +447,7 @@ static func barrel(k: Cd, h := 0.86) -> String:
 	for j in 9:
 		var t := j / 8.0
 		prof.append(v2(h * (0.315 + 0.075 * sin(PI * t)), h * t))
-	p.lathe("stave", prof, 24)
+	p.lathe("stave", PackedVector2Array([v2(0.0, 0.03), v2(prof[0].x - 0.024, 0.03), v2(prof[0].x - 0.022, 0.0)]) + prof, 24)      # (some lie on their sides)
 	p.lathe("stave", PackedVector2Array([v2(prof[8].x, h), v2(prof[8].x - 0.022, h), v2(prof[8].x - 0.024, h - 0.03), v2(0.0, h - 0.03)]), 24)
 	for t: float in [0.07, 0.24, 0.76, 0.93]:
 		var r := h * (0.315 + 0.075 * sin(PI * t)) + 0.004

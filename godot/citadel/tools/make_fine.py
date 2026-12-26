@@ -635,6 +635,81 @@ def orosi():
     save('gl_orosi', smooth(a), 90)
 
 
+def moss():
+    """the pane over the beds of the guests from Dalab: bottle glass, hand blown, no two sheets of one green, broken to fit one another and leaded; three bars of
+    iron carry it. Rain runs over it"""
+    S = 2048
+    yy, xx = np.mgrid[0:S, 0:S].astype(np.float32)
+    px = S / 2.0
+    x = ((xx + 0.5) / S - 0.5) * 2
+    y = (0.5 - (yy + 0.5) / S) * 2
+    r = np.hypot(x, y)
+    rng = np.random.default_rng(77)
+    n = 58
+    p = rng.uniform(-1.05, 1.05, (n, 2)).astype(np.float32)
+    sm = 256
+    gy, gx = np.mgrid[0:sm, 0:sm].astype(np.float32)
+    g = np.stack([((gx + 0.5) / sm - 0.5) * 2.1, (0.5 - (gy + 0.5) / sm) * 2.1], -1).reshape(-1, 2)
+    for _ in range(3):          # (each a little toward the middle of its own piece: slips and splinters go into the melt again)
+        own = np.argmin(((g[:, None] - p[None]) ** 2).sum(-1), 1)
+        for j in range(n):
+            q = g[own == j]
+            if len(q):
+                p[j] = p[j] * 0.45 + q.mean(0) * 0.55
+    wx = x + 0.012 * soft(S, S, 300, rng)
+    wy = y + 0.012 * soft(S, S, 300, rng)
+    d1 = np.full((S, S), 9.0, np.float32)
+    d2 = np.full((S, S), 9.0, np.float32)
+    lab = np.zeros((S, S), np.int32)
+    for j in range(n):
+        d = np.hypot(wx - p[j, 0], wy - p[j, 1])
+        near = d < d1
+        d2 = np.where(near, d1, np.minimum(d2, d))
+        lab = np.where(near, j, lab)
+        d1 = np.where(near, d, d1)
+    gap = (d2 * d2 - d1 * d1) / 2.0
+    far = np.zeros((S, S), np.float32)          # (from the line that halves the way between the two: half the difference of the squares over how far apart they are)
+    second = np.full((S, S), 9.0, np.float32)
+    who2 = np.zeros((S, S), np.int32)
+    for j in range(n):
+        d = np.where(lab == j, 9.0, np.hypot(wx - p[j, 0], wy - p[j, 1]))
+        near = d < second
+        who2 = np.where(near, j, who2)
+        second = np.where(near, d, second)
+    apart = np.hypot(p[lab, 0] - p[who2, 0], p[lab, 1] - p[who2, 1])
+    far = gap / np.maximum(apart, 1e-3) * px
+    greens = np.stack([rgb(c) for c in ('5f8250', '7f9c62', '46684a', 'a3b582', '6c8f6e', '8fa468', 'bcc79a', '3d5c40')])
+    pick = rng.choice(len(greens), n, p=[.18, .18, .13, .14, .13, .11, .07, .06])
+    a = greens[pick][lab] * np.exp(rng.normal(0, 0.10, n))[lab][..., None]
+    th = rng.uniform(0, math.pi, n)[lab]          # (the way each sheet was swung: its cords and its long bubbles lie along that)
+    u = x * np.cos(th) + y * np.sin(th)
+    v = -x * np.sin(th) + y * np.cos(th)
+    big = soft(S, S, 60, rng)
+    cord = np.sin(v * 46 + 2.4 * big + 3.0 * np.sin(u * 3.1 + lab)) * 0.055 + 0.05 * np.sin(v * 118 + big * 5.0)
+    a = a * (1.0 + cord + 0.10 * soft(S, S, 180, rng))[..., None]
+    seeds = np.zeros((S, S), np.float32)
+    for _ in range(900):
+        cx, cy = rng.integers(8, S - 8, 2)
+        t = th[cy, cx]
+        L, W = rng.uniform(3, 13), rng.uniform(1.4, 3.2)
+        k = 16
+        x0, x1, y0, y1 = max(0, cx - k), min(S, cx + k), max(0, cy - k), min(S, cy + k)
+        xx_, yy_ = xx[y0:y1, x0:x1] - cx, -(yy[y0:y1, x0:x1] - cy)
+        q = np.hypot((xx_ * math.cos(t) + yy_ * math.sin(t)) / L, (-xx_ * math.sin(t) + yy_ * math.cos(t)) / W)
+        seeds[y0:y1, x0:x1] = np.maximum(seeds[y0:y1, x0:x1], np.clip(1.3 - q, 0, 1) * (0.6 + 0.4 * (yy_ > 0)))
+    a = a * (1.0 + 0.30 * seeds)[..., None]
+    e = np.clip((far - 5.0) / 26.0, 0, 1)
+    a = a * (0.55 + 0.45 * e[..., None])
+    lead = np.clip(far - 4.6, 0, 1)
+    for q in (-0.5, 0.0, 0.5):
+        lead = np.minimum(lead, np.clip(np.abs(x - q) * px - 11.0, 0, 1))
+    lead = np.minimum(lead, np.clip((0.985 - r) * px, 0, 1))
+    a = a * lead[..., None] + rgb('0a0c08') * (1 - lead[..., None])
+    a *= np.clip((0.999 - r) * px, 0, 1)[..., None]
+    save('gl_moss', smooth(a), 90)
+    print('mean', (np.asarray(smooth(a)) / 255.0).mean((0, 1)))
+
+
 def bullseye():
     """a round light in the way of a peacock's feather: drops of glass one in the other, and round them the barbs in narrow slips of green and bronze"""
     S = 1024
@@ -1433,7 +1508,7 @@ MAKE = {
     'gl_rose_warm': lambda: rose('gl_rose_warm', [(WINE, 1.6), (RUBY, 2.0), (AMBER, 2.2), (HONEY, 1.8), (CLEAR, 1.8)], 31),
     'gl_rose_cool': lambda: rose('gl_rose_cool', [('0c1c50', 1.6), (COBALT, 2.4), (TEAL, 1.6), (SKY, 1.4), (AQUA, 1.4), (CLEAR, 1.8)], 32),
     'gl_wheel': lambda: rose('gl_wheel', None, 41, 24, (0.13, 0.27, 0.42, 0.57, 0.71, 0.84), 3072, 7.5, (0.965, 0.60), 0.055, 2, EIGHT),
-    'gl_orosi': orosi, 'gl_peye': bullseye, 'sg_hands': hands, 'pi_giant': globe, 'pi_lantern': lantern, 'pi_peak': peak, 'pi_notes': notes, 'gl_hide': calf, 'sh_orchard': orchard, 'pi_covers': covers, 'pi_roll': rolled,
+    'gl_orosi': orosi, 'gl_peye': bullseye, 'gl_moss': moss, 'sg_hands': hands, 'pi_giant': globe, 'pi_lantern': lantern, 'pi_peak': peak, 'pi_notes': notes, 'gl_hide': calf, 'sh_orchard': orchard, 'pi_covers': covers, 'pi_roll': rolled,
     'pi_vase': lambda: scroll('pi_vase', 1.0, 2.0, (14, 32, 25), (184, 140, 66), (18, 24, 20), (112, 116, 66), 51, [(196, 178, 140), (122, 42, 32)], 768),
 }
 

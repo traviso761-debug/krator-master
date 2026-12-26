@@ -92,7 +92,7 @@ static func _barrack(z: Node3D, k: Cd) -> void:
 			for j in 5:      # louvres
 				k.quad("beam", Vector3(-0.86, 6.70 + 0.12 * j, 0.98), Vector3(0.86, 6.70 + 0.12 * j, 0.98), Vector3(0.86, 6.76 + 0.12 * j, 0.90), Vector3(-0.86, 6.76 + 0.12 * j, 0.90), Vector3(0, 0.8, 0.6))
 			k.pop()
-		Shell.hipped(k, "rf.sl", Vector3(Guard.MIDDLE, 7.34, w), 1.55, 1.55, 0.85, {"under": "beam", "gold": "cu.bk", "lift": 0.10})
+		Shell.hipped(k, "rf.sl", Vector3(Guard.MIDDLE, 7.34, w), 1.55, 1.55, 0.85, {"under": "beam", "gold": "cu.bk", "lift": 0.10, "shut": true})
 		Garden.steam(z, AT + Vector3(Guard.MIDDLE, 7.2, w), 0.7, {"col": Color(0.42, 0.43, 0.46), "a": 0.16})
 	k.pop()
 	Roofs.life(z, Rect2(AT.x - 18.4, AT.z - 30.4, 13.2, 24.8), up(5.60), 24, {"keep": [Rect2(AT.x - 13.4, AT.z - 27.6, 3.8, 19.2)], "fill": 0.45, "kinds": ["line", "bed", "dry", "pots"], "hatch": false})

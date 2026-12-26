@@ -109,6 +109,7 @@ static func _floor(k: Cd, r: Dictionary) -> void:
 	var rim := Cd.rect2(-17.42, 1.08, -4.58, 9.92)
 	var edge := Cd.rect2(-17.0, 1.5, -5.0, 9.5)
 	Bath.slabs(k, SLATE, a, 1.20, 1.80, 0.0, 17, {"holes": [rim], "from": v2(-11.6, 9.92), "joint": 0.005})
+	k.flat(SLATE, Cd.inset(a, -0.15), -0.014, true)      # (what one sees in the joints, and along the foot of the walls)
 	k.band("mb.#22272a", rim, edge, 0.0, true)
 	k.band("bron", Cd.inset(rim, -0.009), Cd.inset(rim, 0.009), 0.0008, true)
 	# twelve months from west to east, eight dues from north to south: grey stone, a line of bronze between
@@ -203,7 +204,7 @@ static func _post(k: Cd, h: float) -> String:
 			p.push(Transform3D(Basis(Vector3.UP, PI * 0.5 * turn), Vector3.ZERO))
 			p.plate("oak", line, 0.155)
 			p.plate("oak", line, -0.155, {"back": true})
-			p.rule("oak", Cd.up3(line, 0.155), Cd.up3(line, -0.155), 1.0)
+			p.rule("oak", Cd.up3(line, 0.155), Cd.up3(line, -0.155), -1.0)
 			p.pop()
 	return "mint_post"
 
@@ -811,8 +812,12 @@ static func _behind(z: Node3D, k: Cd) -> void:
 			q.quad(LATH, pt.call(a, xs[i]), pt.call(a, xs[i + 1]), pt.call(b, xs[i + 1]), pt.call(b, xs[i]), Vector3(0, (a.y + b.y - 4.6) / 4.4 + 0.25, (a.x + b.x) / 12.0))
 		for s: float in [-1.0, 1.0]:
 			q.quad(LATH, Vector3(xs[i], -0.9, 6.02 * s), Vector3(xs[i + 1], -3.0, 6.02 * s), Vector3(xs[i + 1], 2.3, 6.02 * s), Vector3(xs[i], 2.3, 6.02 * s), Vector3(0, 0, s))
-	for s: float in [-1.0, 1.0]:      # where the scenery begins, and where the real racks end, it is boarded up from the racks to the wall
+	for s: float in [-1.0, 1.0]:      # where the scenery begins, and where the real racks end, it is boarded up from the racks to the wall, and the racks have cheeks of iron
 		for w: Array in [[5.50, -1.0], [1.60 + BAY, 1.0]]:
+			var xc: float = 5.532 if float(w[1]) < 0.0 else 2.778
+			q.quad("fe", Vector3(xc, 0.0, (float(RACK[0]) - 0.024) * s), Vector3(xc, 0.0, 2.44 * s), Vector3(xc, 2.72, 2.44 * s), Vector3(xc, 2.72, (float(RACK[0]) - 0.024) * s), Vector3(w[1], 0, 0))
+			var xb: float = float(w[0]) - 0.02 * float(w[1])
+			q.quad("pt.#12100d", Vector3(xb, 0.0, 2.42 * s), Vector3(xb, 0.0, 5.88 * s), Vector3(xb, 2.60, 5.88 * s), Vector3(xb, 2.60, 2.42 * s), Vector3(w[1], 0, 0))      # (no light comes through between them)
 			for i in 12:
 				var a := 2.42 + 0.29 * i
 				var b := minf(a + 0.292, 5.88)

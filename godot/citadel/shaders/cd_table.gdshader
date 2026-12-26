@@ -23,10 +23,12 @@ void fragment() {
 		vec2 o = vec2(cos(a), sin(a)) * b * sqrt((float(j) + 0.5) / 8.0);
 		c += vec3(texture(view, uv + o * 1.35).r, texture(view, uv + o).g, texture(view, uv + o * 0.7).b);
 	}
-	c /= 8.0;
+	c *= bright / 8.0;
+	c = c / (1.0 + c);      // (a sunlit wall is brighter by far than a dark tent can show: as it came it was all one white, and one saw the table instead of the picture)
+	c = max(mix(vec3(dot(c, vec3(0.2126, 0.7152, 0.0722))), c, 1.3), vec3(0.0));
 	vec3 stone = texture(alb, at * 0.55).rgb;
 	float rim = smoothstep(1.0, 0.94, d) * mix(1.0, 0.62, d * d);
 	ALBEDO = stone * 0.60;
-	EMISSION = c * stone * bright * rim * on;
+	EMISSION = c * mix(vec3(0.9), stone, 0.5) * rim * on;
 	ROUGHNESS = 0.55;
 }

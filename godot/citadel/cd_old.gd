@@ -376,7 +376,7 @@ static func column(k: Cd, h: float, key := "old.d", r := 0.46) -> String:
 	p.taper(key, Cd.ring(8, r * 1.04 / cos(PI / 8), Vector2.ZERO, PI / 8), 0.26, Cd.ring(8, r * 0.90 / cos(PI / 8), Vector2.ZERO, PI / 8), h - 0.56, {})
 	for j in 3:
 		var a := r * 0.90 + 0.075 * (j + 1)
-		p.prism(key, Cd.rect2(-a, -a, a, a), h - 0.56 + 0.18 * j, h - 0.56 + 0.18 * (j + 1) + 0.004, {"ch": 0.012})
+		p.prism(key, Cd.rect2(-a, -a, a, a), h - 0.56 + 0.18 * j, h - 0.56 + 0.18 * (j + 1) + 0.004, {"ch": 0.012, "bot": true})
 	# polished as high as a shoulder, by all who have gone round it with their hands full
 	p.taper("old.h" if key == "old.d" else key, Cd.ring(8, r * 1.018 / cos(PI / 8), Vector2.ZERO, PI / 8), 0.86, Cd.ring(8, r * 0.978 / cos(PI / 8), Vector2.ZERO, PI / 8), 1.52, {})
 	p.sol_box(-r, 0.0, -r, r, h, r)
@@ -385,7 +385,7 @@ static func column(k: Cd, h: float, key := "old.d", r := 0.46) -> String:
 
 ## shallow vaults of brick over a grid of columns: xs, zs where its lines run (the first and last are the walls), as far apart as one likes. An arch carried
 ## along an arch: whatever the bays' widths, neighbours meet. y: where they spring; rise: how much an arch goes up over seven metres (a vault: twice that).
-## o: key, rib, wide, n. (rise as a Vector2: so high exactly, along x and along z)
+## o: key, rib, wide, n, hole (a Rect2 of the plan where something comes down through them and no brick is laid). (rise as a Vector2: so high exactly, along x and along z)
 static func vaults(k: Cd, xs: Array, zs: Array, y: float, rise: Variant, o := {}) -> void:
 	var rx: float = (rise as Vector2).x * -1.0 if rise is Vector2 else float(rise)
 	var rz: float = (rise as Vector2).y * -1.0 if rise is Vector2 else float(rise)
@@ -393,8 +393,13 @@ static func vaults(k: Cd, xs: Array, zs: Array, y: float, rise: Variant, o := {}
 	var rib: String = o.get("rib", key)
 	var wide: float = o.get("wide", 0.52)
 	var n: int = o.get("n", 14)
+	var gap: Rect2 = o.get("hole", Rect2())
 	for i in xs.size() - 1:
 		for j in zs.size() - 1:
+			var bay := Rect2(float(xs[i]), float(zs[j]), float(xs[i + 1]) - float(xs[i]), float(zs[j + 1]) - float(zs[j]))
+			if gap.has_area() and bay.intersects(gap):
+				_round_a_hole(k, key, xs, zs, y, Vector2(rx, rz), n, bay, bay.intersection(gap))
+				continue
 			var rows: Array = []
 			for u in n + 1:
 				var zz := lerpf(float(zs[j]), float(zs[j + 1]), float(u) / n)
@@ -410,16 +415,69 @@ static func vaults(k: Cd, xs: Array, zs: Array, y: float, rise: Variant, o := {}
 		var rr := rz if along_z else rx
 		for c: float in across:
 			for j in along.size() - 1:
-				var pts := PackedVector3Array()
-				var nr := PackedVector3Array()
-				for u in 17:
-					var t := lerpf(float(along[j]), float(along[j + 1]), u / 16.0)
-					var yy := y + _up(along, t, rr)
-					var e := 0.02
-					var s := (_up(along, minf(t + e, float(along[j + 1])), rr) - _up(along, maxf(t - e, float(along[j])), rr)) / (minf(t + e, float(along[j + 1])) - maxf(t - e, float(along[j])))
-					pts.append(Vector3(c, yy, t) if along_z else Vector3(t, yy, c))
-					nr.append(Vector3(0, -1, s).normalized() if along_z else Vector3(s, -1, 0).normalized())
-				k.strap(rib, pts, nr, wide, 0.13)
+				var runs: Array = [Vector2(along[j], along[j + 1])]
+				if gap.has_area() and c > (gap.position.x if along_z else gap.position.y) and c < (gap.end.x if along_z else gap.end.y):
+					runs = Cd._sub(runs, [Vector2(gap.position.y, gap.end.y) if along_z else Vector2(gap.position.x, gap.end.x)])
+				for run: Vector2 in runs:
+					var pts := PackedVector3Array()
+					var nr := PackedVector3Array()
+					for u in 17:
+						var t := lerpf(run.x, run.y, u / 16.0)
+						var yy := y + _up(along, t, rr)
+						var e := 0.02
+						var s := (_up(along, minf(t + e, float(along[j + 1])), rr) - _up(along, maxf(t - e, float(along[j])), rr)) / (minf(t + e, float(along[j + 1])) - maxf(t - e, float(along[j])))
+						pts.append(Vector3(c, yy, t) if along_z else Vector3(t, yy, c))
+						nr.append(Vector3(0, -1, s).normalized() if along_z else Vector3(s, -1, 0).normalized())
+					k.strap(rib, pts, nr, wide, 0.13)
+
+
+## a bay of theirs with a hole g in it: four pieces round it, whose courses run on from one to the next
+static func _round_a_hole(k: Cd, key: String, xs: Array, zs: Array, y: float, r: Vector2, n: int, bay: Rect2, g: Rect2) -> void:
+	var lx := _lines(bay.position.x, bay.end.x, n, g.position.x, g.end.x)
+	var lz := _lines(bay.position.y, bay.end.y, n, g.position.y, g.end.y)
+	for q: Array in [[bay.position.x, bay.end.x, bay.position.y, g.position.y], [bay.position.x, bay.end.x, g.end.y, bay.end.y],
+			[bay.position.x, g.position.x, g.position.y, g.end.y], [g.end.x, bay.end.x, g.position.y, g.end.y]]:
+		if float(q[1]) - float(q[0]) < 0.01 or float(q[3]) - float(q[2]) < 0.01:
+			continue
+		var px := lx.filter(func(x: float) -> bool: return x > float(q[0]) - 0.001 and x < float(q[1]) + 0.001)
+		var pz := lz.filter(func(w: float) -> bool: return w > float(q[2]) - 0.001 and w < float(q[3]) + 0.001)
+		var rows: Array = []
+		for w: float in pz:
+			var row := PackedVector3Array()
+			for x: float in px:
+				row.append(Vector3(x, y + _up(xs, x, r.x) + _up(zs, w, r.y), w))
+			rows.append(row)
+		var b := k.buf(key)
+		var from := b.v.size()
+		k.sheet(key, rows, false, 1.0)
+		var far := Vector2(_long(xs, lx, r.x, float(q[0])), -_long(zs, lz, r.y, float(q[2])))
+		var u := b.u
+		b.u = PackedVector2Array()
+		for i in range(from, u.size()):
+			u[i] += far
+		b.u = u
+
+
+## n even steps from a to b, and c and d where they lie between
+static func _lines(a: float, b: float, n: int, c: float, d: float) -> Array:
+	var cuts: Array = [c, d].filter(func(q: float) -> bool: return q > a + 0.001 and q < b - 0.001)
+	var l: Array = cuts.duplicate()
+	for w in n + 1:
+		var t := lerpf(a, b, float(w) / n)
+		if w == 0 or w == n or cuts.all(func(q: float) -> bool: return absf(q - t) > 0.02):
+			l.append(t)
+	l.sort()
+	return l
+
+
+## how long the arch over the lines l is, from where they begin to p
+static func _long(at: Array, l: Array, rise: float, p: float) -> float:
+	var sum := 0.0
+	for i in l.size() - 1:
+		if float(l[i + 1]) > p + 0.001:
+			break
+		sum += Vector2(float(l[i + 1]) - float(l[i]), _up(at, l[i + 1], rise) - _up(at, l[i], rise)).length()
+	return sum
 
 
 ## how much an arch over the bay that p lies in goes up there (rise under nought: so much exactly)

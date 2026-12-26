@@ -88,6 +88,11 @@ func material(b: String) -> ShaderMaterial:
 	m.set_shader_parameter("stuff", s)
 	m.set_shader_parameter("stuff2", r)
 	m.set_shader_parameter("creased", float((J["cloths"] as Array).size()))      # (the creases lie behind the last of the cloths)
+	var y := PackedVector4Array()
+	for q: Array in (J.get("eyes", {}) as Dictionary).get(b, []):
+		y.append(Vector4(q[0], q[1], q[2], q[3]))
+	y.resize(18)
+	m.set_shader_parameter("eyes", y)
 	m.set_shader_parameter("people", rows)
 	_mat[b] = m
 	return m
@@ -356,7 +361,7 @@ func draw(dt: float, eye: Vector3) -> void:
 		if lod != had and (had < 0 or lod < had or far > NEAR[had] + 1.0):
 			wear(i, lod)
 		var x: float = d["mix"]
-		var u := Vector4(r, d["was"], x * x * (3.0 - 2.0 * x), i)
+		var u := Vector4(r, d["was"], x * x * (3.0 - 2.0 * x), i + (0.25 if d["move"] == "sleep" else 0.0))      # (a quarter over: whose eyes are shut)
 		for q: String in ["body", "head", "hold"]:
 			var g: MeshInstance3D = d[q]
 			if g.mesh != null:

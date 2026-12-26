@@ -1,0 +1,76 @@
+# The Citadel of Erehwon (Godot)
+
+The Sultan of Xanadu's palace on its bluff over the lake: the palace itself, the Pleasure Dome, the household's court, the Grand Vizier's house, the bath, the
+ministries, the guard, the yards that feed all of it, and the gardens between them. 35 zones, 172 rooms, 1,172 things a hand or an eye can do something with,
+227 people who live there for a week and begin again. `PLAN.md` says what it is and why, and what in it is a proposal (*(p)*): names, rites and numbers are,
+unless `LORE.md` has them.
+
+## Run
+
+```
+godot --path godot res://citadel.tscn                            # start before the gate, and walk
+godot --path godot res://citadel.tscn -- --zones=decree,feast    # only these zones (quicker to start; a door to a zone that is left out opens on the sky)
+godot --path godot res://citadel.tscn -- --hour=21.2 --day=5     # another time: day 5 is the evening of the Feast
+godot --path godot res://citadel.tscn -- --no-gi                 # without the light bake; --rebake makes it anew; --no-people leaves the house empty
+```
+
+Every run takes a lane (`CLAUDE.md`: `python3 tools/harness.py lock --lane rtx --priority -- godot ...`). The first run bakes each zone's bounce and keeps it.
+Whatever is not in the plan as a zone (`land`, `walls`, `shells`) is what one sees from outside; load the three for any view out of doors.
+
+Walk with WASD, Shift to hurry, Space to jump; F to fly and back, H to hide the panel. The places in the panel go straight to a zone.
+
+| Key | What it does |
+|---|---|
+| **E** | what one looks straight at, or else the nearest thing one faces: use it, read it, look at it, open it, take it, sit or lie down on it, speak to whoever it is |
+| **Alt**, held | outlines everything E works on: gold to use, green to read or look at, ivory to speak to, blue for what holds things, apricot for what can be taken |
+| **Ctrl**, held | outlines only what holds things and what can be taken |
+| **I** | what one carries, in the party yard's inventory; an open chest stands beside it |
+| **Esc** | shuts what is open |
+
+The interface is the Sanctum's (`godot/sanctum/sn_touch.gd`, `krator/interact/README.md`); here is only what it speaks of. The visitor is somebody: a valuer from
+the pawn-house by the harbour steps, sent in to put a figure on every single thing. What is looked at is told as that person sees it (`cd_words.gd`).
+
+**In the open world** it stands on its own bluff when `xanadu_open.gd` is run with `-- --drawn --citadel` (off without the flag: `PLAN.md` section 2). Its ways,
+its water and its ground meet the town's; `tests/citadel_mount_test.gd` walks the seam. That has been proved against a stand-in of the town
+(`tools/stand_in_world.tscn`), since the drawn ground is not in git: **the last walk through the real one, and any measure of its frame rate, has still to be done on a
+machine that has it.**
+
+It needs these Git LFS files in place: the library sets its stuffs name (`cd_mats.gd`: `core/materials/library/`), `data/vehicles/catalog-props*.glb`, and
+`citadel/data/folk/*.bin`. A stuff that is missing is drawn in loud magenta and named in the log.
+
+## When something has been changed
+
+| Changed | Do |
+|---|---|
+| the plan (`cd_plan.gd`), the water (`cd_water.gd`) | the plan test; `tools/dump_plan.gd`, then `tools/draw_plan.py` for the two sheets in `plans/` |
+| a floor, a door, a piece of furniture | the walk test; then the ways: `tools/walk_raw.gd`, `tools/make_walk.py`, `tests/citadel_ways_test.gd`; then the chair's: `tools/chair_ways.gd` |
+| a thing one can look at | its words, its outline (`PLAN.md` section 9), the words and the hand test |
+| a window or a wall outside | `tools/dump_panes.gd` for that zone, `tools/shades.gd`, `tools/gi_gaps.gd` |
+| the height of a ceiling or a vault | `tools/poke.py`: does it come up through the floor above? |
+| a box of bounced light (`z.bounce`) | `tools/gi_gaps.gd`, `tools/gi_second.gd` |
+| the kit's shapes, a catalogue piece | `tools/bad_points.gd` |
+| walls, stairs, anything with a back | `tools/look_round.gd` for the zone and whatever one sees from it |
+| the lowest floors, the outer wall | `tools/make_mount.py --check`, the mount test |
+| who works where and when (`cd_sim_plan.gd`) | the week's test, the town audit |
+| the figures (`tools/make_folk.py`) | `tools/folk.gd` draws them on a sheet: full figure, face, back, feet |
+
+## Tests
+
+```
+L="python3 tools/harness.py lock --lane auto --stall 90 -- godot --headless --path godot"
+$L -s res://tests/citadel_plan_test.gd                                                             # the plan, the water and the Song as data
+$L -s res://tests/citadel_walk_test.gd -- --no-gi --no-people                                      # a visitor's body in every room, at every thing, along every edge: two minutes, 8 GB
+$L -s res://tests/citadel_words_test.gd                                                            # every thing has words, and what they name is there
+$L -s res://tests/citadel_hand_test.gd -- --no-gi --zones=court,tower,under,vizier,street          # E, Alt, Ctrl, the bag, a purchase, the two endings
+$L -s res://tests/citadel_ways_test.gd -- --no-gi --no-people                                      # the household's ways against the real floors
+$L -s res://tests/citadel_sim_test.gd                                                              # a week lived: everybody where the plan wants them, fed and in bed; the Sultan carried
+$L -s res://tests/sim/town_audit.gd -- --town=citadel --days=7 --no-crowd --zones=none             # the rules every town of the game keeps
+$L -s res://tests/citadel_mount_test.gd -- --citadel --no-gi --zones=land,walls,shells,gate,court  # the seam with the open world
+```
+
+## Files
+
+`PLAN.md` section 10 lists them. In short: `../citadel.gd` is the host; `cd_plan.gd`, `cd_water.gd` and `cd_song.gd` are the design as data; `cd_z_<zone>.gd` builds a
+zone and `cd_shell_<place>.gd` the outside of a house; `cd_kit.gd`, `cd_parts.gd`, `cd_sets.gd`, `cd_craft.gd` and `cd_mats.gd` are what they build with, on the
+Sanctum's mason's kit; `cd_words*.gd`, `cd_wares*.gd`, `cd_holds.gd` and `cd_shapes.gd` are what one reads, takes and opens; `cd_sim_*.gd`, `cd_folk*.gd`,
+`cd_people.gd` and `cd_talk.gd` are the people.

@@ -219,7 +219,7 @@ static func _south(z: Node3D, k: Cd) -> void:
 	k.lathe("ghat", PackedVector2Array([v2(R + 0.02, DECK + 0.20), v2(R + 0.02, 5.32)]), 48)
 	k.pop()
 	k.push(Transform3D(Basis(Vector3.RIGHT, -PI * 0.5), Vector3(P.x, 5.345, P.y)))
-	k.plate("gl.crown.o", Cd.ring(48, R + 0.03), 0.0, {"pic": true})
+	k.plate("gl.moss.o", Cd.ring(48, R + 0.03), 0.0, {"pic": true})
 	k.pop()
 	var g: RefCounted = z.grow()
 	for i in 34:

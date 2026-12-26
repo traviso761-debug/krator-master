@@ -693,7 +693,7 @@ static func _basin(z: Node3D) -> void:
 			for i in 9:
 				var y := lerpf(F2, DOOR, i / 8.0)
 				rows.append(PackedVector3Array([Vector3(s * egg(y) * cos(GAP), y, t * egg(y) * sin(GAP)), Vector3(s * IN, y, t * 1.12)]))
-			k.sheet("egg.l", rows, false, s * t)
+			k.sheet("egg.l", rows, false, -s * t)
 		var arc := PackedVector2Array()
 		for i in 9:
 			var a := lerpf(-GAP, GAP, i / 8.0)

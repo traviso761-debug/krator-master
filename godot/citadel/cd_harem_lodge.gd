@@ -354,7 +354,7 @@ static func _berth(k: Cd, i: int) -> void:
 	var h := -1.0 if i % 2 else 1.0
 	k.put(Parts.cushion(k, "mu.cm", 1.98, 0.90, 0.15, "mu.cm"), Transform3D(Basis.IDENTITY, Vector3(0, 0.42, -0.57)))
 	k.put(Parts.cushion(k, ["wo.#4b2320", "wo.#39424a", "wo.#4a4334", "wo.#2e2a28"][i], 1.36, 0.92, 0.075, "wo.#2a2624"), Transform3D(Basis.IDENTITY, Vector3(-h * 0.28, 0.555, -0.57)))
-	k.put(Parts.cushion(k, "mu.wh", 0.38, 0.60, 0.13, "mu.wh"), Transform3D(Basis(Vector3.UP, 0.05 * i), Vector3(h * 0.77, 0.56, -0.57)))
+	k.put(Parts.pillow(k, "mu.wh", 0.60, 0.38, 0.12), Transform3D(Basis(Vector3.UP, PI * 0.5 + 0.05 * i), Vector3(h * 0.77, 0.56, -0.57)))
 	k.bx(WOOD, 0.30, 1.32, -d, 0.98, 1.345, -d + 0.20, 0.003, "n")
 	k.put(Winter._light(k), Transform3D(Basis.IDENTITY, Vector3(0.66, 1.345, -d + 0.10)))
 	match i:

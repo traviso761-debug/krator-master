@@ -422,6 +422,21 @@ static func is_shut_line(op: Dictionary) -> bool:
 	return op.has("y") or str(op.get("head", "")) in CLOSED
 
 
+## what lines an opening's edge where nobody has said it: a niche's own back; else the broadest of the rings round it; else plain lime
+static func rev_of(op: Dictionary) -> String:
+	if op.has("rev"):
+		return op["rev"]
+	if op.get("niche") is Dictionary and (op["niche"] as Dictionary).has("back"):
+		return op["niche"]["back"]
+	var best := 0.0
+	var out := "lime.w"
+	for q: Array in op.get("orders", []):
+		if float(q[0]) > best:
+			best = float(q[0])
+			out = str(q[2])
+	return out
+
+
 static func hole(op: Dictionary) -> PackedVector2Array:
 	var g := 0.0
 	for q: Array in op.get("orders", []):
@@ -432,7 +447,7 @@ static func hole(op: Dictionary) -> PackedVector2Array:
 func opening(op: Dictionary) -> void:
 	var c := is_shut_line(op)
 	var base := line_of(op)
-	var rev: String = op.get("rev", "ash")
+	var rev := rev_of(op)
 	var g := 0.0
 	for q: Array in op.get("orders", []):
 		g += float(q[0])
@@ -456,6 +471,8 @@ func opening(op: Dictionary) -> void:
 		_fringe(op, d + 0.03)
 	if op.has("fill"):
 		plate(str(op["fill"]), base, -float(op.get("fill_d", deep * 0.7)), {"pic": op.get("pic", true)})
+	elif deep > d + 1e-4 and rev != "" and (not c or op.get("door", false)) and KFxSwitch.on("cd_under"):
+		_collar(op, base, -deep, rev, c)
 	if not c and op.get("sill", "x") != "":
 		var sk: String = op.get("sill", rev) if op.has("sill") else rev
 		var x0: float = op["s"] - op["w"] * 0.5
@@ -465,10 +482,72 @@ func opening(op: Dictionary) -> void:
 		quad(sk, Vector3(x0, -0.03, -deep), Vector3(x1, -0.03, -deep), Vector3(x1, 0.004, -deep), Vector3(x0, 0.004, -deep), Vector3.FORWARD)
 
 
+## Where a way through a wall ends the next room's own begins, and the two are seldom cut alike: a flat head here, a pointed one there. Round this one's end, toward the other,
+## as much masonry as the other could leave open; else one looks past its corners at the back of this room's wall
+func _collar(op: Dictionary, base: PackedVector2Array, z: float, key: String, closed: bool) -> void:
+	var more: Vector2 = Vector2(0.22, 0.22) + (op.get("slack", Vector2.ZERO) as Vector2)
+	var x0: float = op["s"] - op["w"] * 0.5
+	var x1: float = op["s"] + op["w"] * 0.5
+	var lo: float = op.get("y", 0.0)
+	var top: float = lo + op["h"]
+	var hi: float = top + more.y
+	for q: Vector2 in [Vector2(x0 - more.x, x0), Vector2(x1, x1 + more.x)]:
+		quad(key, Vector3(q.x, lo, z), Vector3(q.y, lo, z), Vector3(q.y, hi, z), Vector3(q.x, hi, z), Vector3.FORWARD)
+	if closed:
+		quad(key, Vector3(x0, top, z), Vector3(x1, top, z), Vector3(x1, hi, z), Vector3(x0, hi, z), Vector3.FORWARD)
+		return
+	var way := signf(base[-1].x - base[0].x)
+	for j in base.size() - 1:
+		var a := base[j]
+		var b := base[j + 1]
+		if (b.x - a.x) * way > 1e-4 and maxf(a.y, b.y) > lo + 0.3:      # (what runs back under itself is the waist of a horseshoe)
+			quad(key, Vector3(a.x, a.y, z), Vector3(b.x, b.y, z), Vector3(b.x, hi, z), Vector3(a.x, hi, z), Vector3.FORWARD)
+
+
+## the picture on a sheet just laid (its points from `from` on, m to a row) runs straight up it: where its rows are of different lengths it is sheared, and stone looks combed
+func upright(key: String, from: int, m: int) -> void:
+	var b := buf(key)
+	var u := b.u
+	b.u = PackedVector2Array()
+	for i in range(from + m, u.size()):
+		u[i].x = u[from + (i - from) % m].x
+	b.u = u
+
+
+## what has been drawn in this stuff since the vertex `from` lies as a floor does: its picture runs on from piece to piece, in the zone's metres, whichever way each was built
+func lie_flat(key: String, from := 0) -> void:
+	var b: Buf = buf(key)
+	var u := b.u
+	var t := b.t
+	b.u = PackedVector2Array()
+	b.t = PackedFloat32Array()
+	for i in range(from, b.v.size()):
+		u[i] = Vector2(b.v[i].x, b.v[i].z)
+		var T := Vector3.RIGHT - b.n[i] * b.n[i].x
+		T = T.normalized() if T.length_squared() > 1e-6 else Vector3.BACK
+		t[i * 4] = T.x
+		t[i * 4 + 1] = T.y
+		t[i * 4 + 2] = T.z
+		t[i * 4 + 3] = 1.0
+	b.u = u
+	b.t = t
+
+
+## what does not stand on the floor is seen from below: it has an underside, unless it is said that it needs none ("bot": false)
+func taper(key: String, p0: PackedVector2Array, y0: float, p1: PackedVector2Array, y1: float, o := {}) -> void:
+	super(key, p0, y0, p1, y1, o)
+	if o.has("bot") or o.get("in", false) or not KFxSwitch.on("cd_under"):
+		return
+	if y1 < y0 - 1e-4:
+		flat(key, p1, y1, false)
+	elif y0 > 0.02:
+		flat(key, p0, y0, false)
+
+
 ## the leaves of a cusped arch: a plate cut to them, hung in the arch
 func _fringe(op: Dictionary, d: float) -> void:
 	var a: float = op["w"] * 0.5
-	var key: String = op.get("fringe", op.get("rev", "ash"))
+	var key: String = op.get("fringe", rev_of(op))
 	var hp := head("persian", a, 14)
 	var o := Vector2(op["s"], float(op.get("y", 0.0)) + float(op["h"]) - hp[-1].y)
 	var len := PackedFloat32Array([0.0])
@@ -559,9 +638,37 @@ func wall2(a: Vector2, b: Vector2, at: Vector2, y0: float, y1: float, ops: Array
 				var part_ := Geometry2D.intersect_polyline_with_polygon(h if not is_shut_line(ops[i]) else h + PackedVector2Array([h[0]]), PackedVector2Array([Vector2(-1, float(q[0]) - y0), Vector2(-1, float(q[1]) - y0), Vector2(L + 1, float(q[1]) - y0), Vector2(L + 1, float(q[0]) - y0)]))
 				for pl: PackedVector2Array in part_:
 					rule(str(q[2]), up3(pl, z), up3(pl, 0.0), -1.0)
+	if KFxSwitch.on("cd_under"):
+		_behind(o.get("x0", 0.0), L - float(o.get("x1", 0.0)), y1 - y0, y0, bands, holes)
 	if o.get("solid", true):
 		walls_solid(L, 0.0, y1 - y0, ops, o.get("t", 0.4))
 	pop()
+
+
+## Where one band of a wall meets the next, the floor or the ceiling, long edges lie against edges cut into many pieces, and between such there are cracks finer than a hair:
+## the sky shone through them, a row of white dots along every dark cornice. A strip of the same stuff, a nail's breadth behind, and it is shut
+func _behind(x0: float, x1: float, h: float, y0: float, bands: Array, holes: Array) -> void:
+	var at := {}
+	for q: Array in bands:
+		for e in 2:
+			var y := snappedf(clampf(float(q[e]) - y0, 0.0, h), 0.001)
+			if e == 0 or not at.has(y):
+				at[y] = str(q[2])
+	for y: float in at:
+		var iv: Array = [Vector2(x0, x1)]
+		for hole_: PackedVector2Array in holes:
+			var lo := INF
+			var hi := -INF
+			for e: float in [-0.05, 0.0, 0.05]:
+				var x := _across(hole_, y + e)
+				if x.y > x.x:
+					lo = minf(lo, x.x)
+					hi = maxf(hi, x.y)
+			if hi > lo:
+				iv = _sub(iv, [Vector2(lo - 0.01, hi + 0.01)])
+		for s: Vector2 in iv:
+			if s.y - s.x > 0.02:
+				quad(at[y], Vector3(s.x, y - 0.05, -0.008), Vector3(s.y, y - 0.05, -0.008), Vector3(s.y, y + 0.05, -0.008), Vector3(s.x, y + 0.05, -0.008), Vector3(0, 0, 1))
 
 
 ## from where to where a line is open at height y
@@ -1313,8 +1420,8 @@ func wheel_part(key: String, spokes := 8, thick := 0.16) -> String:
 		return nm
 	var p := piece(nm)
 	p.push(Transform3D(Basis(Vector3.RIGHT, PI * 0.5), Vector3.ZERO))
-	p.lathe(key, PackedVector2Array([Vector2(1.0, 0.0), Vector2(1.0, thick), Vector2(1.0, thick), Vector2(0.84, thick), Vector2(0.84, thick), Vector2(0.84, 0.0)]), 32)
-	p.lathe(key, PackedVector2Array([Vector2(0.26, 0.0), Vector2(0.24, thick * 1.1), Vector2(0.0, thick * 1.7)]), 20)
+	p.lathe(key, PackedVector2Array([Vector2(0.84, 0.0), Vector2(1.0, 0.0), Vector2(1.0, 0.0), Vector2(1.0, thick), Vector2(1.0, thick), Vector2(0.84, thick), Vector2(0.84, thick), Vector2(0.84, 0.0)]), 32)
+	p.lathe(key, PackedVector2Array([Vector2(0.0, 0.0), Vector2(0.26, 0.0), Vector2(0.26, 0.0), Vector2(0.24, thick * 1.1), Vector2(0.0, thick * 1.7)]), 20)
 	p.pop()
 	for j in spokes:
 		p.push(Transform3D(Basis(Vector3.BACK, TAU * j / spokes), Vector3.ZERO))

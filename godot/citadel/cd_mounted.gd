@@ -121,6 +121,7 @@ func step() -> bool:
 ## what is kept for the next visit: the people with their stores and purses, what one has seen and done, and (with the people) one's bag
 func leave() -> Dictionary:
 	_near_it(false)
+	_mend(false)
 	if lent != null:
 		lent.call("give_back")
 	var out := {"flags": flags, "seen": _seen}
