@@ -152,6 +152,7 @@ func load_body(data_dir: String, body_id: String) -> void:
 		}
 	var bm: Dictionary = _body_meta_cache[meta_key]
 	skel = bm["skel"]
+	_round = []
 	kit = bm["kit"]
 	_item_by_glb = bm["ibg"]
 	skeleton = Skeleton3D.new()
@@ -2432,6 +2433,30 @@ func _on_ground() -> void:
 var _curled := {}                       # side -> { curl: the curl _grip lays on its fingers, w: how far (0..1), own: while on the way, finger bone -> [its own pose, the one set] }
 
 
+# the left thumb round the haft of a two-handed weapon, over the index finger: how LeftHandThumb1 to 3 turn from their rest, for a
+# man's hand and a woman's. (The fist of skeleton.json swings it straight out of the palm: its tip stood 7 cm off the haft's middle.)
+# Fitted to the base meshes: the skin lies on a haft 3 cm thick, and goes into no finger
+const ROUND := [
+	[Quaternion(-0.0959, 0.3693, -0.2877, 0.8784), Quaternion(-0.3392, 0, 0.274, 0.8999), Quaternion(-0.4132, 0, 0.1248, 0.9021)],
+	[Quaternion(-0.1528, 0.3057, -0.363, 0.8669), Quaternion(-0.3427, 0, 0.2768, 0.8977), Quaternion(-0.3605, 0, 0.1089, 0.9264)]]
+const THUMBS := [0.0344, 0.028]         # metres from the first joint to the second in those two hands
+var _round := []                        # the left fist with that thumb, for this body
+
+
+func _round_haft(fist: Array) -> Array:
+	if _round.is_empty():
+		var J: Array = skel["joints"]
+		var first := J.find_custom(func(j: Dictionary) -> bool: return j["name"] == "LeftHandThumb1")
+		var small := clampf(inverse_lerp(THUMBS[0], THUMBS[1], KChar._v(J[first + 1]["t"]).length()), 0.0, 1.0) if first >= 0 else 0.0
+		for c in fist:
+			var k := int(c[0]) - first if first >= 0 else -1
+			if k >= 0 and k < 3:
+				var q: Quaternion = ROUND[0][k].normalized().slerp(ROUND[1][k].normalized(), small)
+				c = [c[0], q.x, q.y, q.z, q.w]
+			_round.append(c)
+	return _round
+
+
 func _grip(dt: float) -> void:
 	if not skel.has("hands"):
 		return
@@ -2458,6 +2483,8 @@ func _grip(dt: float) -> void:
 			var style: String = props.get(id, {}).get("grip", "fist") if id != null and held[side] != null else "fist"
 			if style != "flat":                 # flat: an open hand under a bowl, the clip's own fingers
 				curl = h["curls"].get(style, h["curls"]["fist"]) if h.has("curls") else h["curl"]
+				if id != null and held[side] == null:
+					curl = _round_haft(curl)
 		var was: Dictionary = _curled.get(side, {})
 		if curl == null and was.is_empty():
 			continue

@@ -316,7 +316,8 @@ and the wrist was folded back by 67 degrees on average over all clips, and is be
 that arm out of the trunk (`_clear_trunk`, 2026-12-26; the page does not): with the right hand low by the hip and the left shoulder
 well back, the arm went to the handle through the chest, 9 cm deep in a plain idle. Its elbow goes out to the side, and both hands
 carry the prop out from the body by as much as it takes, 20 cm at most, but for a prop that stands on the ground (the cart) or that
-a host has laid somewhere (`aim_hold`). A clip with `two_when` (spans of
+a host has laid somewhere (`aim_hold`). There the left thumb goes round the haft and over the index finger
+(`_round_haft`): the fist of `skeleton.json` leaves it standing straight out of the palm, in the right hand still. A clip with `two_when` (spans of
 clip seconds) holds with both hands only there, easing in and out over 0.25 s: Pistol quick draw brings the left hand to the gun only while it aims, 2.3 to 4.3 s
 (it lay on the right forearm); Pistol shot holds the pistol with both, as the other pistol clips. The pistol's support is one point, so in Pistol stance and Pistol
 aim the left hand cups the right hand's fingers. A clip with `lead_left` (Two-handed parry: its left hand is above the

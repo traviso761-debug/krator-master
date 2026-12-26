@@ -44,6 +44,7 @@ extends SceneTree
 ## Standing, walking and running with a mace the left arm is in front of the trunk and not in it: the elbow goes out to the
 ## side and both hands carry the thing a little out from the body (KCharFigure._clear_trunk). (The haft held by the right
 ## hip, the arm went to it from a shoulder well back straight through the chest, 9 cm deep all through a plain idle.)
+## And its thumb goes round the haft to the far side, over the fingers. (It stood straight up off it, the tip 7 cm away.)
 ## PASS or FAIL per check. The tools are stand-ins (they are git-ignored; where the hands go is in props.json).
 const BODIES := ["mpfb_male", "mpfb_female"]
 const TOOLS := ["mace", "warhammer"]
@@ -84,6 +85,8 @@ const SPIN := 17.0               # degrees the left hand, its forearm or an elbo
 const SAME := 1.0                # degrees they may be off where the pose has them, once they are said to be there
 const IN_TRUNK := ["idle", "walk", "sprint", "walk_injured"]
 const SUNK := 0.02               # metres the line of the left arm may be in the trunk, on average over one of these
+const THUMB_OFF := 0.045         # metres the tip of the left thumb may be from the middle of the haft
+const THUMB_ROUND := 120.0       # degrees round the haft it is to be from the thumb's own root
 const TRAIL := 2.0               # degrees the arms may be behind the pose as the thing they carry follows a sway
 const BENT := 2.0                # degrees the left wrist may be bent more than the haft asks in any step of the idle,
 const BENT_ON := 15.0            # and on average in the clips of SPUN (half way round in some, no faster than SPIN allows: twice in a fall)
@@ -119,6 +122,8 @@ func _process(_dt: float) -> bool:
 					_swing(fig, "%s: %s with %s, %s" % [body, clip, _a(tool), _how(full)], clip, tool, full)
 			for tool: String in ["mace", "axe", "spear"]:
 				_idle(fig, "%s: the idle with %s, %s" % [body, _a(tool), _how(full)], tool, full)
+			for tool: String in ["mace", "spear"]:
+				_thumb(fig, "%s: idle with a %s, %s" % [body, tool, _how(full)], tool, full)
 			for clip: String in IN_TRUNK:
 				_trunk(fig, "%s: %s with a mace, %s" % [body, clip, _how(full)], clip, full)
 			for tool: String in ["mace", "sword", "spear"]:
@@ -210,6 +215,22 @@ func _idle(fig: KCharFigure, name: String, tool: String, full: bool) -> void:
 	var bent := _bent(at)
 	ok("%s: the left wrist is bent no more than the haft asks" % name, bent[1] <= BENT, "%.1f degrees more at most (step %d), and %.0f in all on average" % [bent[1], bent[2], bent[3]])
 	_held(name, at)
+
+
+func _thumb(fig: KCharFigure, name: String, tool: String, full: bool) -> void:
+	fig.hold({"R": tool, "both": true})
+	_stand(fig, full)
+	var sk := fig.skeleton
+	var at := func(b: String) -> Transform3D: return sk.get_bone_global_pose(sk.find_bone(b))
+	var haft: Transform3D = (at.call("RightHand") as Transform3D) * fig._grip_t("R")
+	var last: Transform3D = at.call("LeftHandThumb3")
+	var off := []
+	for p: Vector3 in [(at.call("LeftHandThumb1") as Transform3D).origin, last * Vector3(0, 0.03, 0)]:
+		var v := p - haft.origin
+		off.append(v - haft.basis.y * v.dot(haft.basis.y))
+	var tip: float = (off[1] as Vector3).length()
+	var turn := rad_to_deg((off[0] as Vector3).angle_to(off[1]))
+	ok("%s: the left thumb goes round the haft" % name, tip <= THUMB_OFF and turn >= THUMB_ROUND, "its tip %.1f cm off, %.0f degrees round" % [tip * 100.0, turn])
 
 
 func _trunk(fig: KCharFigure, name: String, clip: String, full: bool) -> void:
