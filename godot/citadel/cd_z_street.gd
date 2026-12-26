@@ -208,7 +208,7 @@ static func _counter(z: Node3D, k: Cd, j: int, x: float) -> void:
 			p.tube("iron", PackedVector3Array([Vector3(s, 2.45, 0.02), Vector3(s, 2.68, 1.34)]), 0.012, 6)
 	k.put(nm, Transform3D(Basis.IDENTITY, Vector3(0, 0, D)))
 	_goods(z, k, j, D)
-	k.put(Craft.abacus(k, 0.95, 0.52, 9, 20 + j), Transform3D(Basis(Vector3.UP, -0.25) * Basis(Vector3.RIGHT, -0.30), Vector3(-0.98, 1.06, D - 0.24)))
+	k.put(Craft.abacus(k, 0.62, 0.34, 9, 20 + j), Transform3D(Basis(Vector3.UP, -0.25) * Basis(Vector3.RIGHT, -0.30), Vector3(-1.04, 1.06, D - 0.20)))
 	k.pop()
 	z.thing({"id": "street.counter.%d" % (j + 1), "p": Vector3(x, 1.3, WALL - 2.7), "kind": "look", "reach": 2.3})
 	if j % 2 == 1:
@@ -425,13 +425,7 @@ static func _orchard(z: Node3D, k: Cd) -> void:
 	for i in 9:
 		Garden.pot(z, Vector3(-10.4 + 0.62 * i, y, 2.9 - 0.5 * (i % 2)), ["fern", "iris", "berry", "aloe", "osmanthus"][i % 5], 0.34 + 0.05 * (i % 3), POT, POT, 0.7, false)
 	for i in 3:
-		var x := -4.4
-		var w := -5.8 + 2.4 * i
-		k.bx("maho", x - 0.75, y, w - 0.95, x + 0.75, y + 0.42, w + 0.95, 0.02, "b")
-		k.push(Transform3D(Basis(Vector3.BACK, 0.12), Vector3(x, y + 0.46, w)))
-		k.bx("glass", -0.76, 0.0, -0.96, 0.76, 0.02, 0.96, 0.0)
-		k.pop()
-		k.sol_box(x - 0.75, y, w - 0.95, x + 0.75, y + 0.45, w + 0.95)
+		_frame(z, k, Vector3(-4.4, y, -5.8 + 2.4 * i), [["cabb.vi", 0.34], ["greens", 0.42], ["beans", 0.40]][i], i == 1)
 	# seats under the trees, and a ladder with nobody on it
 	for q: Array in [[9.4, 3.2, PI], [25.4, 3.2, PI], [19.2, 6.9, 0.0], [31.2, 6.9, 0.0]]:
 		k.put(Garden.bench(k, 1.9, "wal"), Transform3D(Basis(Vector3.UP, float(q[2])), Vector3(q[0], y, q[1])))
@@ -441,6 +435,38 @@ static func _orchard(z: Node3D, k: Cd) -> void:
 	z.thing({"id": "orchard.flowers", "p": Vector3(2.0, 0.9, 6.9), "kind": "take", "reach": 2.6})
 	for x: float in [2.4, 21.4]:
 		Garden.lamp(z, Vector3(x, y, 3.3), 1.7, LAMP, "bron", 1.0, 7.0)
+
+
+## a bed under glass: four boards, low towards the sun, black earth, what comes up in it, and a sash over it that is propped of a morning
+static func _frame(z: Node3D, k: Cd, at: Vector3, what: Array, open: bool) -> void:
+	var W := 0.75
+	var L := 0.95
+	k.push(Transform3D(Basis.IDENTITY, at))
+	k.bx("maho", -W, 0.0, -L, W, 0.27, -L + 0.04, 0.006, "b")
+	k.bx("maho", -W, 0.0, L - 0.04, W, 0.46, L, 0.006, "b")
+	for s: float in [-1.0, 1.0]:      # (the side boards run up with the sash)
+		k.push(Transform3D(Basis(Vector3.BACK, Vector3.UP, Vector3.LEFT), Vector3(s * (W - 0.02), 0.0, 0.0)))
+		k.plate("maho", PackedVector2Array([v2(-L + 0.04, 0.0), v2(L - 0.04, 0.0), v2(L - 0.04, 0.455), v2(-L + 0.04, 0.275)]), 0.02)
+		k.plate("maho", PackedVector2Array([v2(-L + 0.04, 0.0), v2(L - 0.04, 0.0), v2(L - 0.04, 0.455), v2(-L + 0.04, 0.275)]), -0.02, {"back": true})
+		k.pop()
+	k.flat("till", Cd.rect2(-W + 0.03, -L + 0.03, W - 0.03, L - 0.03), 0.17)
+	k.push(Transform3D(Basis(Vector3.RIGHT, 0.26 if open else -0.098), Vector3(0.0, 0.468, L)))
+	var D := 1.94
+	for q: Array in [[-W - 0.01, -W + 0.05], [-0.022, 0.022], [W - 0.05, W + 0.01]]:
+		k.bx("maho", q[0], 0.0, -D, q[1], 0.040, 0.0, 0.004)
+	for q: Array in [[-D, -D + 0.06], [-D * 0.5 - 0.02, -D * 0.5 + 0.02], [-0.06, 0.0]]:
+		k.bx("maho", -W, 0.002, q[0], W, 0.038, q[1], 0.004)
+	k.bx("glass", -W + 0.03, 0.016, -D + 0.03, W - 0.03, 0.022, -0.03, 0.0)
+	k.pop()
+	if open:
+		k.tube("maho", PackedVector3Array([Vector3(0.52, 0.26, -L + 0.02), Vector3(0.50, 0.95, -L + 0.05)]), 0.014, 6, true)
+	k.pop()
+	k.sol_box(at.x - W, at.y, at.z - L, at.x + W, at.y + 0.45, at.z + L)
+	var g: RefCounted = z.grow()
+	for i in 4:
+		for j in 6:
+			if (i * 7 + j * 5) % 13 != 0:      # (one or two have not come up)
+				g.put(what[0], at + Vector3(-0.52 + 0.345 * i, 0.165, -0.72 + 0.29 * j), INF, float(what[1]))
 
 
 # ------------------------------------------------------------------ the week

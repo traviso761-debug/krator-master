@@ -150,3 +150,20 @@ func mute(host: Node, zone: String, cls := "", but := "-") -> int:
 			(q as Light3D).light_energy = 0.0
 			n += 1
 	return n
+
+
+## the residents' cloth with less of its weave, its creases, its nap (1 = as it is)
+func cloth(host: Node, weave := 1.0, creases := 1.0, nap := 1.0) -> String:
+	var F: GDScript = load("res://citadel/cd_folk.gd")
+	for b: String in ["m", "f", "s"]:
+		var m: ShaderMaterial = host.get("folk").call("material", b)
+		var s := PackedVector4Array()
+		var r := PackedVector4Array()
+		for q: Array in (F.get("J") as Dictionary)["cloths"]:
+			s.append(Vector4(q[1], q[2], q[3], q[4] * nap))
+			r.append(Vector4(q[5] * weave, q[6], q[7] * creases, 0))
+		s.resize(32)
+		r.resize(32)
+		m.set_shader_parameter("stuff", s)
+		m.set_shader_parameter("stuff2", r)
+	return "weave %.2f creases %.2f nap %.2f" % [weave, creases, nap]

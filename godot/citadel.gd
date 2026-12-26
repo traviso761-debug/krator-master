@@ -699,6 +699,8 @@ func _build_sim() -> void:
 		sim = null
 		return
 	add_child(sim)
+	if touch != null:
+		sim.set("player_inv", touch.get("inv"))      # (one bag)
 	if not zones.is_empty():
 		folk = People.new()
 		if bool(folk.call("begin", sim, self)):
@@ -958,6 +960,7 @@ func _on_batch_hook(j: Dictionary) -> void:
 	sim_hour = float(j.get("hour", sim_hour))
 	sim_day = float(j.get("day", sim_day))
 	if j.has("eye"):
+		walk_mode = false      # (what is done here is done from there)
 		cam.global_position = Vector3(j["eye"][0], j["eye"][1], j["eye"][2])
 	active = ""
 	_enter(_fixed_zone if _fixed_zone != "" else _zone_at(cam.global_position), true)

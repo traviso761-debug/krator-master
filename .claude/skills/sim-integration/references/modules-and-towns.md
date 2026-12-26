@@ -187,3 +187,23 @@ A user of `krator/sim/town/ktown_walk.gd` beside Girder: flights one node per tr
 height, edge kinds that split the crowd's ways (`walk`, `stair`) from the fighters' and crews' (`gate`); nobody teleports,
 the fallen are dragged off. Its director (`arena/arena_plan.gd`) is a pure clock with events; crew spans fit half a change.
 Test: `godot/tests/arena/thunderdome_timetable_test.gd -- --scene` (48).
+
+### The Xanadu citadel (Godot-native, `godot/citadel.tscn`, 2026-12-26), 25/25
+
+227 people in one house of 172 rooms, seven named days. Files: `godot/citadel/cd_sim_plan.gd` (the week as data: a line an
+office, a book a day, the affairs that break into it), `cd_sim_layer.gd` (KMover, KMoney, `ktown_books`, `_govern`, `_spoil`,
+`_needs`; runs without a picture), `cd_people.gd` on `cd_folk.gd` (its own skinned figures), `data/walk.json` (ways, places,
+seats, beds: `tools/walk_raw.gd` floods the real floors, `tools/places.py` names them, `tools/make_walk.py` joins them).
+Adapter `godot/tests/sim/adapters/citadel.gd`; tests `citadel_ways_test.gd`, `citadel_sim_test.gd` (`-- --paper` for the book
+alone); `tools/rollcall.gd` says who is where, half hour by half hour.
+
+What a house taught that a town had not:
+- **Two kinds of hour in a book:** for work, duty and meals the hour one is THERE (the walk is taken off it), for leisure and
+  sleep the hour one GETS UP and goes. With one kind only, shifts begin late or rests are cut short.
+- **An affair calls people 90 minutes ahead and holds them to its end**: whoever sets off early for the next thing empties it.
+- **A place is a list of recorded spots.** Full: wait at most three times a few minutes, then work beside it or stand about
+  talking. Before that some stood for hours before a full bench.
+- House people near their work first (the laundry in the yard, the furnace by the bath): walking is 13 % of the time.
+- Upper bunks: judge "off bed" by the figure's place on the mattress, not by the mover's point on the floor.
+- Heights matter to C11 and I2: the adapter shears the storeys apart (y x 4 into the plan) or people a floor apart are "stacked".
+- On its first day the audit may only ask for posts whose hour lay after the start of the run.

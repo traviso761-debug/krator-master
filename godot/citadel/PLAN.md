@@ -306,26 +306,40 @@ Each place: its image, and what in it is told rather than shown. Lines of the So
 - **The Envoys' House**: the house where war is put off. The hall's lines have the same number of steps from every door so that all arrive at one moment; the table's top is water: nothing can be laid on it *(p)*. A room for each neighbour as the Xanadui imagine they like it. The
   Lizardmen's bath is made ready every evening and has never been used *(p)*. The envoys really live in the pantry *(p)*.
 - **The guard, the armoury and the glyptodont stable**: twenty-four men polish the helmets every morning, five apiece; the muskets are the ones that are used *(p)*.
-- **The yard** and its Gate of Loads: nobody may be asked their business until they have put down what they are carrying *(p)*. The Treasury allowed it one colour, and the dyers have so far found forty-five of it *(p)*.
+- **The yard** and its Gate of Loads: nobody may be asked their business until they have put down what they are carrying *(p)*. The Treasury allowed it one colour, and the dyers have so far found fifty-seven of it *(p)*.
 
 ## 8. The people and their week
 
-About 160 are drawn and simulated by name, standing for a household of some 500. They live by the town modules (`godot/krator/sim/town/`, `KMover`), and own, carry, eat, are paid and are late.
+**227 are drawn and simulated by name**, standing for a household of some 500: 203 have a bed of their own here, the others come up from the town. They live on `KMover`, `KMoney` and the town modules (`godot/krator/sim/town/`): they own, carry, cook, eat, are paid and are late. The week is data (`cd_sim_plan.gd`): a line for each office, a day's book for each line, and the affairs that break into it.
 
 | Day | The state | The house |
 |---|---|---|
-| Sanḍē | the Song sung whole at the temple; three rounds, eyes lowered | no work but kitchens and water; the household dines together at noon |
-| Manḍē | **Petitions** in the Hall, ten till one | |
-| Ṭyūsḍē | **the Divan**: the officers and the lattice | the laundry's great day |
-| Vensḍē | **the Waters**: channels scoured, valves greased, fountains off till noon | bath day: men before noon, women after |
-| Tarsḍē | **Envoys**: gifts in the gold room, dinner in the Hall of the Two Horns | |
-| Firaiḍē | **Accounts**: pay, the mint, the muster; the Vizier reads the week's ledger aloud | market at the Gate of Loads |
-| Sa'arḍē | **the Feast** in the Pleasure Dome, from the giant's half-light to midnight | the household's music and washing up |
+| Manḍē | **the Petitions** in the Hall of the Decree, ten till one: one is heard a week, everything is granted | the threads are dusted, the hinges oiled |
+| Ṭyūsḍē | **the Divan** sits, ten till one; the Sultan behind the lattice | the great wash, from before seven till noon |
+| Vensḍē | **the Waters**: every channel scoured, and no fountain plays till noon | the bath: men nine to half past eleven, women two to half past four. In the evening the Sultan shells beans at his mother's |
+| Tarsḍē | **the Envoys** bring their gifts, eleven till half past twelve; dinner in the Hall of the Two Horns, six till nine | |
+| Firaiḍē | the muster at seven; the Grand Vizier **reads the week's ledger aloud**, one till five; pay is called out from three | market at the Gate of Loads, eight till noon |
+| Sa'arḍē | **the Feast** in the Pleasure Dome, seven till midnight; its thirty-two cushions are all taken by the household and its guests | the confectioner's building is carried up and eaten |
+| Sanḍē | **the Song sung whole** at the temple, ten till half past twelve | those who served sleep on till eight; the household dines together at two |
 
-Every day: fires at five; the wheels and the first verse at sunrise; the Morning Dark in its season (lamps lit, nobody strikes a bargain); noon, when the wheel of light crosses the brass line and a gong is struck; rest from half past twelve till two; the stream turned at sunset, the lamps; the night watch.
+Every day: the first in the kitchens at five; the Morning Dark in its season; noon, when the wheel of light crosses the brass line and a gong is struck; rest; the stream turned at sunset, the lamps; the night watch.
 
-Offices: the Sultan and four bearers; the Grand Vizier, four officers of state and their clerks; the Valide, consorts, three princes, chamberlains, the mistress of music and her school; the Keeper of Waters and two hands; the head gardener and twelve, the Enfolded among them; the head cook, cooks, scullions, tray-bearers; laundry, lamps, wardrobe; the
-abbot and monks; two physicians; the astronomer; an ambassador or three with their people; a History Monk who knows what the Song is and has been asked not to say; the Biwēr; the stable; petitioners and stone-sitters.
+**Offices** (the lines of `PEOPLE`): the Sultan, four bearers, two valets, his guards; the Grand Vizier, his secretaries and seven clerks of the Ledger Hall; the Treasurer, the Keeper of the Seals, the High Chamberlain and their clerks; two physicians and the one who eats first; the Valide, two consorts, three princes, chamberlains, maids, the mistress of music and her school; the Keeper of Waters and two hands; the head gardener and nine, one of the Enfolded among them; the kitchens, the servery, laundry, linen, lamps, the great wheel; the furnace, the bath, the yard's trades and its gate; the abbot, six monks, the astronomer; the envoys of three peoples, two about a matter of spoons, a History Monk; the Biwēr and the hired company; petitioners, stone-sitters, merchants, a messenger.
+
+**What moves.** Grain, roots, greens, tea, wood and dishes, each a mass with a density, in the containers that are drawn: from the Gate of Loads by cart to the granary, by hand to the larder, cooked where there is a cook, carried up on trays, eaten at a place that is recorded. Nothing is made without its maker or taken from afar; what goes off goes off. Wages, fees and the tea counter's till are accounts that close.
+
+**How they talk.** `[E]` before somebody stops them; they turn and say one line that fits their office, the hour, the affair, the place and what the visitor has done (`cd_talk.gd`: 436 lines, none twice before all have been said) *(p)*. They talk plainly; the epigrams are the Valuer's.
+
+**How they are proved.**
+
+```
+godot ... -s res://tests/citadel_ways_test.gd                               # every place, seat and bed can be walked to on the ways of data/walk.json
+godot ... -s res://tests/citadel_sim_test.gd [-- --paper]                   # the week on paper, then lived for seven days
+godot ... --script res://tests/sim/town_audit.gd -- --town=citadel --days=7 --no-crowd --zones=none       # the shared rules: 25 of 25
+godot ... -s res://citadel/tools/rollcall.gd -- --day=3 --hour=10.9         # who is where; --who=<office>, --at=<place>, --faults
+```
+
+**Still to do:** the Sultan's litter. He walks, with his four bearers about him; the open litter, its party and its docking places are designed (`cd_regalia.gd` has the great one).
 
 ## 9. What one can do
 
@@ -336,6 +350,8 @@ abbot and monks; two physicians; the astronomer; an ambassador or three with the
 **What there is.** About 660 things to look at, 100 to read, 130 to sit or lie down on, 60 lids, doors and drawers that open on what is really in them, 40 kinds of thing to take. Single things are gone when they have been taken, and back the next day; nothing holds more than is drawn for it.
 
 **Two things that end** *(p)*. *The long form*: a place is entered on it once three of its things have been looked at; with twelve places on it, it can be left on the Grand Vizier's desk, put on a fire, or posted through the lowest mouth of the petition wall. *Lamp 417*: a lamp girl lost it sixty-one years ago. It stands in the Tower of the Song, where nobody goes; there is a gap for it among the thousand. Nobody says whose it was.
+
+**What one can buy.** The tea counter of Counting Street sells while its clerk stands behind it. A word with the clerk, or a look at the counter, and `[E]` opens the shared trade window (`krator/items/trade_window.gd`) on the till's own books: the bricks are what is really in the store, the price is the residents' own (17.50 quds a brick of a kilo), the coins go from the visitor's purse into the till, and whatever one sells leaves the till again. Quds found lying about in the citadel go into the same purse. It shuts with Escape, when one walks away, and when the clerk goes to dinner.
 
 **The Song** is written once, in Xanadui letters, as one frieze that runs from the gate to the plain room; each place carries its own line, and whoever stops at it hears it as the Xanadui say it (`cd_song.gd`).
 
@@ -351,7 +367,7 @@ abbot and monks; two physicians; the astronomer; an ambassador or three with the
 ```
 python3 tools/harness.py lock --lane auto --stall 5 -- godot --headless --path godot --script res://sanctum/tools/outline_boxes.gd -- --scene=res://citadel.tscn --no-gi --whole=16 --zones=<zone>
 python3 tools/harness.py lock --lane auto --stall 90 -- godot --headless --path godot -s res://tests/citadel_words_test.gd [-- <zone> ...]
-python3 tools/harness.py lock --lane auto --stall 90 -- godot --headless --path godot -s res://tests/citadel_hand_test.gd -- --no-gi --zones=court,tower,under,vizier
+python3 tools/harness.py lock --lane auto --stall 90 -- godot --headless --path godot -s res://tests/citadel_hand_test.gd -- --no-gi --zones=court,tower,under,vizier,street
 ```
 
 ## 10. How it is built
@@ -365,8 +381,12 @@ The method is `.claude/skills/grand-interiors/`, the example `godot/sanctum/`, w
 | `cd_kit.gd`, `cd_parts.gd`, `cd_mats.gd`, `cd_zone.gd` | arches, domes, nets of ribs, muqarnas, columns; pieces; materials; a zone |
 | `cd_plants.gd`, `cd_flow.gd` | planting by `KLPlantLib`; the drawn water |
 | `cd_z_*.gd` | one builder a zone |
-| `cd_sim_plan.gd`, `cd_sim_layer.gd`, `cd_person.gd` | places, week, people |
-| `cd_things.gd` | what can be used, read, opened and taken |
+| `cd_sim_plan.gd`, `cd_sim_layer.gd` | the week as data; the household that lives it (no picture needed: tests run it bare) |
+| `cd_folk.gd`, `cd_folk_looks.gd`, `cd_people.gd`, `cd_talk.gd` | the figures, who wears what, the household drawn as the sim has it, what they say. `data/folk/` is made by `tools/make_folk.py` and `tools/folk_hands.py` from the bodies of `core/charactermodels` (read only), posed in `shaders/cd_folk.gdshader`; looked at with `tools/folk.gd` |
+| `data/walk.json` | the ways, places, seats and beds: `tools/walk_raw.gd` floods the real floors, `tools/places.py` names the places, `tools/make_walk.py` joins them; `tools/drawn.gd`, `tools/tops.py` and `tools/map.py` draw it from above |
+| `cd_things.gd` | what can be used, read, opened, taken and spoken to |
+| `tools/floors.gd`, `tests/citadel_walk_test.gd` | a visitor's body driven through every room, to every thing and along every edge |
+| `tools/gi_gaps.gd`, `tools/shades.gd`, `tools/inside_out.gd` | seams between the light boxes, sun-blockers, faces turned the wrong way |
 | `cd_mount.gd` | the whole at a frame in another scene |
 
 Order: data and audits; kit; two zones end to end (the brightest, the Hall, and the darkest, the Sunless Sea); the rest by the way in; people; tests and drawings; a fresh critic; the second draft.

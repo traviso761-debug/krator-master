@@ -15,6 +15,7 @@ What is made here:
 A PIECE is a list of surfaces; a surface has a slot (robe, trim, shirt, skin, ...) and the Godot side says which stuff a kind of
 person wears in that slot (cd_folk.gd WEAR). Everything is in the pose the skeleton was bound in, in metres, +z to the front.
 """
+import copy
 import io
 import json
 import math
@@ -741,6 +742,8 @@ class Tailor:
             if ((f.P - np.repeat(L[k], n + 1, 0)) * f.N)[n + 1:].sum() > 0:
                 f.N, f.T = -f.N, f.T[:, ::-1]
             out.append(f)
+        for o in out:
+            o.arm = True
         return out
 
     def sleeves(s, slot, s0, s1, ease, **k):
@@ -784,6 +787,143 @@ class Tailor:
         return f
 
 
+# ------------------------------------------------------------------------------------------------------ one over the other
+def meets(P, N, S, inn, out, last=False):
+    """where the line through each place P along N meets the surfaces S: (how far along N, which triangle, the shares of its corners), the
+    first of all crossings between -inn and out (`last`: the last of them); inf where there is none"""
+    V = np.concatenate([o.P[o.T] for o in S])
+    mid = V.mean(1)
+    big = float(np.linalg.norm(V - mid[:, None], axis=2).max())
+    L = cKDTree(mid).query_ball_point(P, max(inn, out) + big)
+    n = np.array([len(q) for q in L])
+    best, tri, share = np.full(len(P), np.inf), np.zeros(len(P), int), np.zeros((len(P), 3))
+    if not n.sum():
+        return best, tri, share
+    i, j = np.repeat(np.arange(len(P)), n), np.concatenate([np.asarray(q, int) for q in L if len(q)])
+    A, d = V[j, 0], N[i]
+    e1, e2 = V[j, 1] - A, V[j, 2] - A
+    h = np.cross(d, e2)
+    det = (e1 * h).sum(1)
+    det = np.where(np.abs(det) < 1e-12, 1e-12, det)
+    t = P[i] - A
+    u = (t * h).sum(1) / det
+    g = np.cross(t, e1)
+    w = (d * g).sum(1) / det
+    z = (e2 * g).sum(1) / det
+    k = np.nonzero((u > -.02) & (w > -.02) & (u + w < 1.02) & (z > -inn) & (z < out))[0]
+    k = k[np.lexsort((-z[k] if last else z[k], i[k]))]
+    k = k[np.unique(i[k], return_index=True)[1]]
+    best[i[k]], tri[i[k]], share[i[k]] = z[k], j[k], np.stack([1 - u[k] - w[k], u[k], w[k]], 1)
+    return best, tri, share
+
+
+def evenly(o, s):
+    """a shift of the places of a surface, handed on to their neighbours, so that it makes a hollow and not a dent; alike on both sides of a seam"""
+    _, g = np.unique(np.round(o.P, 5), axis=0, return_inverse=True)
+    g = g.ravel()
+    q = np.zeros(g.max() + 1)
+    np.maximum.at(q, g, s)
+    E = g[np.concatenate([o.T[:, [0, 1]], o.T[:, [1, 2]], o.T[:, [2, 0]]])]
+    for _ in range(3):
+        m, n = np.zeros(len(q)), np.zeros(len(q))
+        for a, b in ((0, 1), (1, 0)):
+            np.add.at(m, E[:, a], q[E[:, b]])
+            np.add.at(n, E[:, a], 1)
+        q = np.maximum(q, .80 * m / np.maximum(n, 1))
+    return q[g]
+
+
+POSES = (('stand', 0), ('wait', 0), ('walk', .3), ('walk', .8), ('tell', 1.0), ('sitdrink', 1.0), ('write', 1.0), ('bow', 1.4))
+
+
+def poses(t):
+    """a few moments of what this body does all day (nobody stands with his arms held out, as the patterns are cut)"""
+    if not hasattr(t.b, 'moments'):
+        t.b.moments = []
+        for name, sec in POSES:
+            if t.fat is not None and name not in SULTAN:
+                continue
+            src, _, hang, *more = MOVES[name]
+            A, T, _ = frames(t.c, movement(t.c, src), 'once' not in more, (sec, sec + .11))
+            if hang is CHAIR:
+                A, T = seated(t, A, T)
+            how = next((m for m in more if m in ('hang', 'clasp', 'behind')), None)
+            if how:
+                A, T = arms(t, A, T, how)
+            t.b.moments.append((A[0], T[0]))
+    return t.b.moments
+
+
+def set_in(o, m):
+    """a surface as it lies at such a moment, and the turn of each of its corners"""
+    q = copy.copy(o)
+    if m is None:
+        return q, np.broadcast_to(np.eye(3), (len(o.P), 3, 3))
+    R = np.einsum('vj,jab->vab', o.D, m[0])
+    q.P = np.einsum('vab,vb->va', R, o.P) + o.D @ m[1]
+    q.N = unit(np.einsum('vab,vb->va', R, o.N))
+    return q, R
+
+
+def tuck(t, low, high, clear=.007, reach=.040, most=.055):
+    """what is worn under something else stays under it, as it is cut and however one stands or sits: wherever the lower garment comes
+    through the upper one it is drawn in; its linings go with it. (A sleeve gives way to a sleeve only: an arm hangs against a coat's side
+    and not under it)"""
+    arm = lambda o: getattr(o, 'arm', False)
+    was = [o.P for o in low]
+    for m in [None] + poses(t):
+        for _ in range(2):
+            up = [set_in(h, m)[0] for h in high]
+            for i, o in enumerate(low):
+                if o.slot == 'lining':
+                    continue
+                q = set_in(o, m)[0]
+                over = [h for h in up if arm(h) == arm(o)]
+                if not over:
+                    continue
+                z = meets(q.P, q.N, over, reach, clear)[0]
+                s = np.where(np.isfinite(z), clear - z, 0)
+                # (and where a corner of the upper one dips into the middle of a triangle of the lower)
+                for h in over:
+                    if h.slot == 'lining':
+                        continue
+                    z, k, w = meets(h.P, h.N, [q], clear, reach)
+                    e = np.isfinite(z)
+                    for c in range(3):
+                        np.maximum.at(s, o.T[k[e], c], (z[e] + clear) * (w[e, c] > .10))
+                if m is not None:
+                    # (what hangs below the belt is carried by the net, and lies as it is cut)
+                    s = s * sm(t.belt - .10, t.belt - .02, o.P[:, 1])
+                if s.max() > 0:
+                    P = o.P - o.N * evenly(o, s)[:, None]
+                    d = P - was[i]
+                    l = np.linalg.norm(d, axis=1, keepdims=True)
+                    o.P = was[i] + d * np.minimum(1, most / np.maximum(l, 1e-9))
+    for i, o in enumerate(low):
+        if o.slot == 'lining':
+            j = next(j for j in range(i - 1, -1, -1) if low[j].slot != 'lining')
+            o.P = o.P + (low[j].P - was[j])[cKDTree(was[j]).query(o.P)[1]]
+    for o in low:
+        if o.C is not None:
+            t.cage.bind(o)
+
+
+def lift(t, high, low, clear=.008, reach=.07):
+    """the other way about: a veil lies over whatever is under it, on one who stands there with her arms down"""
+    m = poses(t)[0]
+    up = [set_in(h, m)[0] for h in low]
+    for o in high:
+        for _ in range(3):
+            q, R = set_in(o, m)
+            z = meets(q.P, q.N, up, clear, reach, last=True)[0]
+            s = np.where(np.isfinite(z), np.minimum(z + clear, .045), 0)
+            if s.max() > 0:
+                o.P = o.P + np.einsum('vab,vb->va', np.linalg.inv(R), q.N * evenly(o, s)[:, None])
+    for o in high:
+        if o.C is not None:
+            t.cage.bind(o)
+
+
 # ------------------------------------------------------------------------------------------------------- parts of the body
 def part(slot, b, keep, tris=None, out=0.0, uv=None, smooth=0):
     """the skin where `keep`, as its own piece. With `uv` (a rule for the places) it is first sewn together again where the donor's picture
@@ -821,8 +961,8 @@ def part(slot, b, keep, tris=None, out=0.0, uv=None, smooth=0):
 FOLD = lambda t, hem=.075, k=1.0: [(hem, .026 * k), (t.knee, .019 * k), (t.hip, .010 * k), (t.belt - .02, .004), (t.belt + .03, .006), (t.chest, .004), (t.neck - .06, 0)]
 
 
-def robe(t, hem=.105, deep=.105, half=.52, wide=.045, cuff=1.0, much=1.0, placket=.20, trim='trim', add=0.0, slot='robe', off=0.0, collar=True):
-    """the long robe of the house: laid over itself in front, belted, to the ankle"""
+def robe(t, hem=.105, deep=.105, half=.52, wide=.045, cuff=1.0, much=1.0, placket=.20, trim='trim', add=0.0, slot='robe', off=0.0, collar=True, arms=-.05):
+    """the long robe of the house: laid over itself in front, belted, to the ankle. `arms`: where its sleeves begin (under a coat only what shows of them)"""
     top = t.vee(deep, half=half)
     q = dict(add=add, much=much, folds=FOLD(t, hem))
     o = t.round(slot, hem, top, hemmed=.012, off=off, **q)
@@ -836,7 +976,7 @@ def robe(t, hem=.105, deep=.105, half=.52, wide=.045, cuff=1.0, much=1.0, placke
         o += t.round(trim, hem, hem + .042, off=off + .006, rows=2, **q)
     e = [(-.3, .012 + add), (.5, .017 + add), (cuff, .020 + add)]
     fl = [(.45, 0), (cuff, wide)]
-    o += t.sleeves(slot, -.05, cuff, e, flare=fl, off=off, folds=[(.1, 0), (.35, .003), (.55, .005), (.75, .004), (cuff, .001)])
+    o += t.sleeves(slot, arms, cuff, e, flare=fl, off=off, folds=[(.1, 0), (.35, .003), (.55, .005), (.75, .004), (cuff, .001)])
     if trim and t.lod < 2:
         o += t.sleeves(trim, cuff - .09, cuff, e, flare=fl, off=off + .004, inner=False)
     return o
@@ -859,10 +999,10 @@ def shirt(t, cuff=1.05, collar=True):
     return o + (t.sleeves('shirt', .80, cuff, [(.7, .005), (1.1, .006)]) if cuff and t.lod < 2 else [])
 
 
-def sash(t, high=.078, slot='sash', off=.015, end=.34, at=.42, add=0.0):
-    """a cloth wound round the waist, with its end hanging"""
+def sash(t, high=.078, slot='sash', off=.015, end=.34, at=.42, add=0.0, half=None):
+    """a cloth wound round the waist, with its end hanging. `half`: only so far round to both sides of the front, where a coat hides the rest"""
     b = t.belt
-    o = t.round(slot, b - high * .5, b + high * .5, add=add, off=off, folds=[(b - high, .004), (b + high, .004)], ks=(3, 5), twist=34,
+    o = t.round(slot, b - high * .5, b + high * .5, add=add, th=(-half, half) if half else None, off=off, folds=[(b - high, .004), (b + high, .004)], ks=(3, 5), twist=34,
                 rows=(6, 3, 1)[t.lod], skirted=False)
     if end and t.lod < 2:
         w = [(b - end, .012), (b, .003)]
@@ -1064,9 +1204,12 @@ def towel(t):
     w = [(.10, .018), (t.hip, .010), (t.chest, .004)]
     o = t.round('robe', .10, t.chest + .045, add=.006, much=.55, folds=w, ks=(7, 12), twist=3, hemmed=.012)
     o += t.round('trim', .12, .155, add=.006, much=.55, folds=w, ks=(7, 12), twist=3, off=.004, rows=1) if t.lod < 2 else []
-    q = dict(add=.020, much=.3, ks=(5, 9), seed=8, skirted=False, folds=[(t.belt, .012), (t.neck, .004)])
-    o += t.round('under', t.belt + .05, t.vee(.035, .046, .5), hemmed=.010, **q)
-    o += t.sleeves('under', -.06, .55, [(-.3, .026), (.55, .040)], flare=[(.1, 0), (.55, .055)], folds=[(0, .002), (.5, .007)])
+    q = dict(add=.027, much=.3, ks=(5, 9), seed=8, skirted=False, folds=[(t.belt, .012), (t.neck, .004)])
+    cowl = lambda A, Y: -.040 * sm(t.neck - .060, t.neck + .030, Y)
+    two = t.round('under', t.belt + .05, lambda a: t.neck + .072 - .020 * np.exp(-(((np.asarray(a, float) + math.pi) % TAU - math.pi) / .6) ** 2), hemmed=.010, bulge=cowl, **q)
+    tuck(t, o, two, .012, .06)
+    o += two
+    o += t.sleeves('under', -.06, .55, [(-.3, .032), (.55, .042)], flare=[(.1, 0), (.55, .055)], folds=[(0, .002), (.5, .007)])
     return o
 
 
@@ -1244,6 +1387,15 @@ class Face:
                     face |= (aa < 1.75) & (near < .024) & (y > JAW(aa) - .004) & (C[:, 0] > C[:, 2] * 1.12)
                 keep = np.where(y > .19, near < .075, face | (hair > .4) & (C[:, 0] < .40) & ~cold & ~red & (near < .018) & (aa > 1.4) & (y > .150))
             keep = keep.astype(bool)
+            # the lender's own bare nape is left out (what is under the hair is `scalp`), and a hole of a triangle or two in a cheek or a beard filled up again
+            keep &= ~((aa > 1.95) & (hair < .35))
+            g = np.unique(np.round(P, 4), axis=0, return_inverse=True)[1].ravel()[T]
+            E = np.sort(np.concatenate([g[:, [0, 1]], g[:, [1, 2]], g[:, [2, 0]]]), 1)
+            e = np.unique(E, axis=0, return_inverse=True)[1].ravel()
+            for _ in range(3):
+                n = np.bincount(e, np.tile(keep, 3), minlength=e.max() + 1)
+                by = ((n[e] - np.tile(keep, 3)) > 0).reshape(3, -1).sum(0)
+                keep |= ~keep & (by > 1) & (aa < 1.30) & (y > .070) & (near < .035)
         s.T, s.P, s.N = T[keep], P, N
         if b is not ref:
             s.T = s.whole(s.T, P)
@@ -1336,6 +1488,14 @@ class Face:
             least = (t.h.r(a, np.minimum(P[:, 1], t.neck + .06), t.hung) + .034) * sm(t.neck + .085, t.neck + .050, P[:, 1]) * (np.abs(a) > .6)
             f = np.where((r > .075) & (least > r), least / np.maximum(r, 1e-4), 1)
             P[:, 0], P[:, 2] = P[:, 0] * f, z + (P[:, 2] - z) * f
+            if s.name[1] != '_':
+                # short hair ends on the nape and not in the air a finger's breadth behind it
+                a, y = np.arctan2(P[:, 0], P[:, 2] - k.zc), P[:, 1] - s.ref.j('Neck')[1]
+                r = np.hypot(P[:, 0], P[:, 2] - k.zc)
+                on = k.r(a, np.clip(P[:, 1], k.y0, k.top - .002)) + .0012
+                w = (1 - sm(JAW(np.abs(a)) + .025, JAW(np.abs(a)) + .085, y)) * sm(1.75, 2.10, np.abs(a)) * (y > .03)
+                f = np.where(r > on, 1 - w * (1 - on / np.maximum(r, 1e-4)), 1)
+                P[:, 0], P[:, 2] = P[:, 0] * f, k.zc + (P[:, 2] - k.zc) * f
         u, i = np.unique(T, return_inverse=True)
         o = Surf('skin', P[u], N[u], s.UV[u], i.reshape(T.shape), s.weights(P[u]))
         o.src = s.b
@@ -1343,6 +1503,10 @@ class Face:
         r = s.ref
         a, y = np.abs(np.arctan2(o.P[:, 0], o.P[:, 2] - r.skull.zc)), o.P[:, 1]
         o.hair = kinds(seen(s.b, o.UV))[1] * (1 - (a < .80) * (y < r.skull.brow + .030) * (y > r.j('Neck')[1] + .155))
+        if s.b is not r:
+            # (the lender's own nape shows under the hair: behind the ears all of it is dyed, as the scalp is)
+            J = JAW(a) + r.j('Neck')[1]
+            o.paint = sm(1.80, 2.05, a) * sm(J + .002, J + .020, y)
         return o
 
     def throat(s):
@@ -1350,24 +1514,79 @@ class Face:
         r = s.ref
         if s.b is r:
             return []
-        k = (r.D[:, JX['Head']] + r.D[:, JX['Neck']] > .35) & r.free
-        y = r.P[:, 1] - r.j('Neck')[1]
-        J = JAW(np.abs(np.arctan2(r.P[:, 0], r.P[:, 2] - r.skull.zc)))
-        o = part('skin', r, k & (y > -.015) & (y < J + .034))
-        y = o.P[:, 1] - r.j('Neck')[1]
-        J = JAW(np.abs(np.arctan2(o.P[:, 0], o.P[:, 2] - r.skull.zc)))
-        # (a little narrower where it goes up into the head)
-        i = .0015 + .010 * sm(J - .004, J + .026, y)
-        o.P = o.P - np.stack([np.sign(o.P[:, 0]) * np.minimum(np.abs(o.P[:, 0]), i), 0 * i, np.sign(o.P[:, 2] - r.skull.zc) * i], 1)
+        return [s.bald(lambda y, J, a: (y > -.015) & (y < J + .034))]
+
+    def bald(s, where):
+        """so much of the bald head as lies `where` (height over the neck's joint, the jaw's line there, how far round)"""
+        r = s.ref
+        n, zc = r.j('Neck')[1], r.skull.zc
+        round_ = lambda P: np.abs(np.arctan2(P[:, 0], P[:, 2] - zc))
+        a = round_(r.P)
+        o = part('skin', r, (r.D[:, JX['Head']] + r.D[:, JX['Neck']] > .35) & r.free & where(r.P[:, 1] - n, JAW(a), a))
+        a, y = round_(o.P), o.P[:, 1] - n
+        J = JAW(a)
+        # (a little narrower where it goes up into the head: a good deal under a face, hardly at all under the hair)
+        i = .0015 + (.010 - .0085 * sm(1.35, 1.80, a)) * sm(J - .004, J + .026, y)
+        o.P = o.P - np.stack([np.sign(o.P[:, 0]) * np.minimum(np.abs(o.P[:, 0]), i), 0 * i, np.sign(o.P[:, 2] - zc) * i], 1)
         o.D, o.src = s.weights(o.P), r
-        return [o]
+        # the hair is dyed on, down to where a barber would draw the line
+        if s.name == 'f_scout':
+            # (hers hangs to the collar: what is between the locks is hair as well)
+            J = J - (J - .062) * sm(1.45, 1.85, a)
+        o.paint = sm(J - .009, J + .019, y) * sm(1.12, 1.42, a)
+        return o
+
+    def scalp(s, o, hat=False):
+        """what is behind the hair `o` where that has gaps in it or ends in rags: skin, dyed as the hair is. (Without it one looked into an empty head from behind)"""
+        if s.b is s.ref:
+            return []
+        k = s.ref.skull
+        # (it begins a good way down the throat's own piece: a triangle with a corner on either side of the line belongs to neither)
+        q = s.bald(lambda y, J, a: (y > J - .035) & (a > 1.10))
+        A, B, C = (o.P[o.T[:, i]] for i in range(3))
+
+        def hit(P, d, far):
+            """how far off along d the hair is met (inf: not within `far`)"""
+            best = np.full(len(P), np.inf)
+            e1, e2 = B - A, C - A
+            for i in range(0, len(P), 64):
+                p, v = P[i:i + 64, None], d[i:i + 64, None]
+                h = np.cross(v, e2[None])
+                det = (e1[None] * h).sum(-1)
+                det = np.where(np.abs(det) < 1e-12, 1e-12, det)
+                t = p - A[None]
+                u = (t * h).sum(-1) / det
+                g = np.cross(t, e1[None])
+                w = (v * g).sum(-1) / det
+                z = (e2[None] * g).sum(-1) / det
+                z = np.where((u >= -.01) & (w >= -.01) & (u + w <= 1.01) & (z > 0) & (z < far), z, np.inf)
+                best[i:i + 64] = z.min(1)
+            return best
+        out = hit(q.P, q.N, .07)
+        below = hit(q.P, -q.N, .03)
+        bare = np.isinf(out) & np.isinf(below)
+        a = np.arctan2(q.P[:, 0], q.P[:, 2] - k.zc)
+        near = q.P[:, 1] - s.ref.j('Neck')[1] < JAW(np.abs(a)) + .085
+        if bare.any():
+            near |= cKDTree(q.P[bare]).query(q.P)[0] < .030
+        if hat:
+            near &= q.P[:, 1] < rim(k, a, .020, -.030) + .030
+        # (where the hair lies lower than this skull, under it)
+        q.P = q.P - q.N * np.where(np.isinf(out) & np.isfinite(below), np.minimum(below, .03) + .002, 0)[:, None]
+        T = q.T[near[q.T].any(1)]
+        if not len(T):
+            return []
+        u, i = np.unique(T, return_inverse=True)
+        g = Surf('skin', q.P[u], q.N[u], np.broadcast_to(q.UV[:1], (len(u), 2)).copy(), i.reshape(T.shape), q.D[u])
+        g.src, g.paint = q.src, np.maximum(q.paint[u], .0)
+        return [g]
 
 
 def tone(b, C):
     """a donor's colours (sRGB) brought to the common skin; hair, eyes and lips keep their difference from it"""
     if not hasattr(b, 'mid'):
         im = picture(b)[::7, ::7].reshape(-1, 3)
-        if b.name in FACES['male'] + FACES['female'] and hasattr(b, 'cheek'):
+        if hasattr(b, 'cheek'):
             im = b.cheek
         k = kinds(im)[0] > .8
         b.mid = np.median(linear(im[k]), 0)
@@ -1449,6 +1668,9 @@ def far_head(parts, keep, ref):
         e = np.zeros((len(o.P), 4))
         w = ((.6, .2, .2), (.2, .6, .2), (.2, .2, .6), (1 / 3, 1 / 3, 1 / 3))
         c = np.mean([linear(tone(o.src, seen(o.src, (o.UV[o.T] * np.array(q)[None, :, None]).sum(1)))) for q in w], 0)
+        if hasattr(o, 'paint'):
+            q = o.paint[o.T].mean(1)[:, None]
+            c = c * (1 - q) + .012 * q
         A = np.linalg.norm(np.cross(o.P[o.T[:, 1]] - o.P[o.T[:, 0]], o.P[o.T[:, 2]] - o.P[o.T[:, 0]]), axis=1)[:, None] + 1e-9
         for t in range(3):
             np.add.at(e, o.T[:, t], np.concatenate([c, np.ones((len(c), 1))], 1) * A)
@@ -1657,7 +1879,7 @@ def hats(k, lod):
                            ripple=lambda a, u: .0025 * np.sin(a * 9 + u * 7) * (1 - u)), _knot(k, lod)]
     H['helmet'] = _helmet(k, lod)
     H['veil'] = veil(k, lod)
-    H['long'] = veil(k, lod, low=.34, wide=.045)
+    H['long'] = veil(k, lod, low=.34, wide=.060)
     return {n: [g for g in v if g is not None] for n, v in H.items()}
 
 
@@ -1739,7 +1961,7 @@ def veil(k, lod, low=.0, wide=.020, slot='veil'):
         on = k.r(a, np.maximum(y, k.y0)) + .012
         # away from the nape and the jaw in one line, then over the shoulders
         hang = np.interp(y, [neck - .01, neck + .05, neck + .12, k.brow - .05], [.0, .118, .112, .0])
-        body = np.where(y < neck + .06, t.h.r(a, np.minimum(y, neck + .02), t.hung) + .022 + wide, 0)
+        body = np.where(y < neck + .06, t.h.r(a, np.minimum(y, neck + .02), t.hung) + .032 + wide, 0)
         r = np.maximum(np.where(y > neck + .05, on, 0), np.maximum(hang, body))
         r = r + waves(17, (7, 11))(a) * np.interp(y, [chest, neck, k.brow - .03, k.brow], [.017, .011, .003, 0])
         z = np.interp(y, [neck, k.brow - .04], [float(t.h.z(neck)), k.zc])
@@ -1758,11 +1980,11 @@ def veil(k, lod, low=.0, wide=.020, slot='veil'):
 # --------------------------------------------------------------------------------------------------- the pieces and the costumes
 def wardrobe(t):
     """every garment, by name, cut for one body at one distance"""
-    f = t.b.name == 'base_f'
+    f = t.b.name == 'base_f' and t.fat is None
     W = {
-        'robe': robe(t), 'plain': robe(t, trim=None, wide=.060), 'coat': coat(t), 'vest': vest(t), 'chuba': chuba(t), 'shirt': shirt(t),
-        'shift': shirt(t, collar=False), 'bodice': shirt(t, cuff=0), 'tunic': chuba(t, blouse=0),
-        'sash': sash(t), 'short': sash(t, end=.22), 'girdle': sash(t, end=0, high=.06), 'high': sash(t, end=.20, add=.016), 'middle': sash(t, end=.30, at=.0),
+        'robe': robe(t), 'plain': robe(t, trim=None, wide=.060), 'coated': robe(t, arms=.45), 'vested': robe(t, trim=None, wide=.060, add=-.003, arms=.05), 'coat': coat(t), 'vest': vest(t), 'chuba': chuba(t), 'shirt': shirt(t),
+        'shift': shirt(t, collar=False), 'bodice': shirt(t, cuff=0), 'tunic': chuba(t, blouse=0, add=-.004),
+        'sash': sash(t), 'short': sash(t, end=.22), 'girdle': sash(t, end=0, high=.06), 'high': sash(t, end=.20, add=.016), 'middle': sash(t, end=.30, at=.0, half=.95),
         'shawl': shawl(t), 'towel': towel(t), 'armour': armour(t), 'boots': boots(t), 'slippers': boots(t, high=.10),
     }
     if f:
@@ -1770,19 +1992,22 @@ def wardrobe(t):
         W['work'] = chuba(t, hem=.15, cuff=.62, legs=False, blouse=.6)
     else:
         W.update(work=work(t), apron=apron(t, hem=.27, bib=False, half=1.35))
+    # what is under a coat, a sleeveless coat, a coat of plates
+    for low, high, by in (('middle', 'coat', .005), ('middle', 'vest', .005), ('coated', 'coat', .011), ('vested', 'vest', .009), ('coated', 'middle', .004), ('vested', 'middle', .004), ('tunic', 'armour', .008)):
+        tuck(t, W[low], W[high], by)
     return W
 
 
 COSTUMES = {
     'robe': ('robe', 'shirt', 'sash', 'boots'),
-    'coat': ('robe', 'shirt', 'middle', 'coat', 'boots'),
-    'vest': ('plain', 'shirt', 'middle', 'vest', 'boots'),
+    'coat': ('coated', 'shirt', 'middle', 'coat', 'boots'),
+    'vest': ('vested', 'shirt', 'middle', 'vest', 'boots'),
     'chuba': ('chuba', 'shirt', 'short', 'boots'),
     'work': ('work', 'bodice', 'apron', 'boots'),
     'monk': ('plain', 'shift', 'shawl', 'girdle', 'boots'),
     'bath': ('towel', 'slippers'),
     'guard': ('tunic', 'shirt', 'armour', 'high', 'boots'),
-    'sultan': ('robe', 'shift', 'middle', 'coat', 'boots'),
+    'sultan': ('coated', 'shift', 'middle', 'coat', 'boots'),
     'gown': ('gown', 'shift', 'boots'),
     'maid': ('maid', 'shirt', 'apron', 'girdle', 'boots'),
 }
@@ -2554,7 +2779,7 @@ def blob(surfs, layer, cage=True):
     P, N = np.concatenate([o.P for o in surfs]), np.concatenate([o.N for o in surfs])
     UV = np.concatenate([o.UV for o in surfs])
     U2 = np.concatenate([np.repeat([[S.index(o.slot), layer.get(getattr(o, 'leaf', o.src.name), 0) if getattr(o, 'src', None) else getattr(o, 'fold', 2)]], len(o.P), 0) for o in surfs])
-    own = lambda o: srgb(np.clip(o.col, 0, 1)) if o.col is not None else np.stack([o.hair if hasattr(o, 'hair') else np.zeros(len(o.P)), np.ones(len(o.P)), np.ones(len(o.P))], 1)
+    own = lambda o: srgb(np.clip(o.col, 0, 1)) if o.col is not None else np.stack([o.hair if hasattr(o, 'hair') else np.zeros(len(o.P)), 1 - (o.paint if hasattr(o, 'paint') else np.zeros(len(o.P))), np.ones(len(o.P))], 1)
     C = np.concatenate([np.concatenate([own(o), np.clip(o.ao, 0, 1)[:, None]], 1) for o in surfs])
     I, W = top4(np.concatenate([o.D for o in surfs]))
     T = np.concatenate([o.T + n[i] for i, o in enumerate(surfs)])[:, ::-1]                # (clockwise is outside here)
@@ -2594,12 +2819,14 @@ def write_pieces():
     for b in ('m', 'f', 's'):
         t0 = body(b, 0)
         r = t0.b
+        # (a whole body's picture is darker than its head and its throat, which are all that is seen of it; of the woman's only the throat)
+        r.cheek = seen(r, r.UV[(r.D[:, JX['Head']] + r.D[:, JX['Neck']] > .35) & r.free & ((r.P[:, 1] < r.j('Neck')[1] + .080) | (b != 'f'))])
         nude = []                                      # what shows of the bald body: hands, forearms, throats
         for lod in (0, 1, 2):
             t = body(b, lod)
             W = wardrobe(t)
             if b == 's':
-                W = {k: W[k] for k in ('robe', 'coat', 'sash', 'boots', 'shift', 'middle')}
+                W = {k: W[k] for k in ('coated', 'coat', 'boots', 'shift', 'middle')}
             for h in (HOLDS if b != 's' else ('rest', 'right', 'clasp')):
                 W['hands_' + h] = hands(t, h, False, 1.32 if b == 's' else 1.0)
                 if b != 's':
@@ -2611,6 +2838,8 @@ def write_pieces():
                     put('%s/%s/%d' % (b, k, lod), W[k])
             if b != 's':
                 for k, v in hats(r.skull, lod).items():
+                    if b == 'f' and k in ('veil', 'long'):
+                        lift(t, v[1:], [o for g in ('robe', 'gown', 'maid', 'chuba', 'vest') for o in W[g] if o.slot != 'lining'])
                     put('%s/%s/%d' % (b, k, lod), v)
                 if b == 'm':
                     put('m/short_beard/%d' % lod, [beard(r, lod=lod)])
@@ -2621,19 +2850,20 @@ def write_pieces():
             f = Face(r.c, d, r)
             if b == 's':
                 fuller(f, r)
-            q = [f.surf(False)], [f.surf(True)], f.throat()
+            q = [f.surf(False)], [f.surf(True)], f.throat(), []
+            q[3].extend([f.scalp(q[0][0]), f.scalp(q[1][0], True)])
             if f.b is not r:
                 f.b.cheek = seen(f.b, f.UV[(f.P[:, 2] > r.skull.zc + .05) & (f.P[:, 1] < r.skull.brow - .03)])
             else:
                 for o in q[0] + q[1]:
                     o.leaf = 'bald'
-            nude += q[2]
+            nude += q[2] + q[3][0] + q[3][1]
             heads[d] = q
         # far off, a head and a hand carry their colours in their corners (made while they still know the donor's own picture)
         for d, q in heads.items():
             for h in (0, 1):
                 for lod, keep in ((1, 900), (2, 150)):
-                    put('%s/head_%s_%d/%d' % (b, d, h, lod), [far_head(q[h] + q[2], keep, r)])
+                    put('%s/head_%s_%d/%d' % (b, d, h, lod), [far_head(q[h] + q[2] + q[3][h], keep, r)])
         for d, q in heads.items():
             if d != r.name and b != 's':
                 im, sc = pack(q[0] + q[1])
@@ -2657,7 +2887,7 @@ def write_pieces():
             put('%s/%s/0' % (b, k), v)
         for d, q in heads.items():
             for h in (0, 1):
-                put('%s/head_%s_%d/0' % (b, d, h), q[h] + q[2])
+                put('%s/head_%s_%d/0' % (b, d, h), q[h] + q[2] + q[3][h])
         # what they hold, and what they sleep under
         for k, (make, m, sec) in THINGS.items():
             if b == 's' and k != 'cup':

@@ -1684,7 +1684,7 @@ func shop_record(_id: String = "") -> Dictionary:
 	var each := maxi(1, int(round(float(SimPlan.PRICE["tea"]) * MARKUP * KMoney.MINOR)))
 	var keep_ledger: Variant = _shop.get("ledger", null)
 	var keep_open: Variant = _shop.get("open", null)
-	_shop = {"id": "tea", "name": "the tea counter", "keeper": "the clerk", "till": TILL, "currency": CURRENCY, "stock": stores["tea"]["stock"], "prices": {"tea": each}, "buys": {"tea": maxi(1, int(each * 0.6))}, "room": {"tea": floorf(room_for("tea", "tea"))}, "items": {"tea": "cd_tea"}}
+	_shop = {"id": "tea", "name": "the tea counter", "keeper": "the clerk", "till": TILL, "currency": CURRENCY, "stock": stores["tea"]["stock"], "prices": {"tea": each}, "buys": {"tea": maxi(1, int(each * 0.6))}, "room": {"tea": floorf(room_for("tea", "tea"))}, "items": {"tea": "citadel_brick" if KItems.has_item("citadel_brick") else "cd_tea"}}
 	if keep_ledger == null:
 		KTrade.open_shop(kmoney, _shop)
 	else:
@@ -1697,6 +1697,11 @@ func get_player_inv() -> RefCounted:
 	if player_inv == null:
 		player_inv = KInventory.new(40.0)
 	return player_inv
+
+
+## coins that lay about in the house were the Treasury's
+func coins_found(n: int) -> bool:
+	return int(kmoney.call("pay", TREASURY, "player", n * KMoney.MINOR, "coins picked up in the house")) > 0
 
 
 func book_player_trade(kind: String, good: String, n: int) -> void:

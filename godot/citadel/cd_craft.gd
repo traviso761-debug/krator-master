@@ -572,8 +572,8 @@ static func ear(k: Cd) -> String:
 
 
 # ------------------------------------------------------------------ the eight dues
-## THE EIGHT SIGNS of what the realm owes and is owed: 0 a hand (work), 1 a fleece (wool), 2 a coin, 3 a leaf (tea), 4 an opal eye (the Fifth), 5 a drop (water by the hour),
-## 6 a shut eye (a dream, from whoever has nothing else), 7 a cone (salt). In a circle of radius s, t proud of the plane z 0; `line`: what its lines are made of
+## THE EIGHT SIGNS of what the realm owes and is owed: 0 a hand (work), 1 a fleece (wool), 2 a coin, 3 a leaf (tea), 4 a stone with a vein of opal (the Fifth), 5 a drop (water by the hour),
+## 6 a poppy's head (a dream, from whoever has nothing else), 7 a cone (salt). In a circle of radius s, t proud of the plane z 0; `line`: what its lines are made of
 static func sign_of(k: Cd, j: int, key: String, s := 0.4, t := 0.03, line := "gilt") -> String:
 	var nm := "due_%d_%s_%d_%d_%s" % [j, key, roundi(s * 100), roundi(t * 1000), line]
 	if k.has_part(nm):
@@ -623,24 +623,38 @@ static func sign_of(k: Cd, j: int, key: String, s := 0.4, t := 0.03, line := "gi
 				var x := 0.36 * sin(PI * (y + 0.98) / 1.62)
 				for e: float in [-1.0, 1.0]:
 					p.tube(line, PackedVector3Array([Vector3(0, y * s, t), Vector3(e * x * s, (y + 0.20) * s, t)]), s * 0.016, 5)
-		4, 6:
-			var e := PackedVector2Array()
-			for i in 17:
-				e.append(v2(0.92 - 1.84 * i / 16.0, 0.50 * pow(sin(PI * i / 16.0), 0.8)))
-			for i in range(1, 16):
-				e.append(v2(-0.92 + 1.84 * i / 16.0, -0.50 * pow(sin(PI * i / 16.0), 0.8)))
-			put.call(e, key, t)
-			if j == 4:
-				put.call(oval.call(Vector2.ZERO, 0.38, 0.38, 0.0, 28), line, t * 1.25)
-				p.ball("opal", Vector3(0, 0, t), s * 0.31, 18, 1.0)
-			else:
-				var lid := PackedVector3Array()
-				for i in 15:
-					lid.append(Vector3((-0.84 + 1.68 * i / 14.0) * s, (0.06 - 0.32 * sin(PI * i / 14.0)) * s, t * 1.05))
-				p.tube(line, lid, s * 0.034, 6)
-				for i in 7:
-					var b := lid[2 * i + 1]
-					p.tube(line, PackedVector3Array([b, b + Vector3((i - 3) * 0.055, -0.26, 0) * s]), s * 0.020, 5)
+		4:      # a brown stone, split, and what runs through it
+			var rim := PackedVector2Array()
+			for i in 11:
+				var u := TAU * i / 11.0
+				rim.append(v2(cos(u) * 0.88, sin(u) * 0.68) * (0.90 + 0.10 * sin(i * 2.3 + 0.7)))
+			put.call(rim, key, t)
+			var vein := PackedVector2Array()
+			var over: Array = []
+			for i in 13:
+				var x := -0.80 + 1.60 * i / 12.0
+				var y := 0.17 * sin(x * 3.1 + 0.5) + 0.05 * sin(x * 9.0)
+				var h := 0.024 + 0.080 * pow(sin(PI * i / 12.0), 0.7) * (0.7 + 0.3 * sin(i * 1.9))
+				vein.append(v2(x, y - h))
+				over.append(v2(x, y + h))
+			over.reverse()
+			for q: Vector2 in over:
+				vein.append(q)
+			put.call(vein, "opal", t * 1.3)
+		6:      # a poppy's head
+			var c := PackedVector2Array()
+			for i in 25:
+				var u := lerpf(-PI * 0.5 + 0.22, PI * 1.5 - 0.22, i / 24.0)
+				c.append(v2(cos(u) * 0.45, 0.08 + sin(u) * 0.50))
+			put.call(c, key, t)
+			put.call(PackedVector2Array([v2(-0.40, 0.56), v2(0.40, 0.56), v2(0.50, 0.74), v2(0.31, 0.68), v2(0.16, 0.82), v2(0.0, 0.70), v2(-0.16, 0.82), v2(-0.31, 0.68), v2(-0.50, 0.74)]), line, t * 1.25)
+			p.tube(line, PackedVector3Array([Vector3(0.0, -0.40 * s, t * 0.6), Vector3(0.02 * s, -0.70 * s, t * 0.6), Vector3(0.10 * s, -0.98 * s, t * 0.6)]), s * 0.050, 7)
+			for e: float in [-0.24, 0.0, 0.24]:
+				var rib := PackedVector3Array()
+				for i in 9:
+					var u := lerpf(-PI * 0.42, PI * 0.42, i / 8.0)
+					rib.append(Vector3(e * cos(u) * s, (0.08 + sin(u) * 0.49) * s, t))
+				p.tube(line, rib, s * 0.016, 5)
 		5:
 			var d := PackedVector2Array()
 			for i in 25:

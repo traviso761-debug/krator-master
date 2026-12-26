@@ -590,7 +590,7 @@ const SAY := {
 
 	# ------------------------------------------------------------------------------------------------- those who come up from the town
 	"counter:0": [
-		["@street", "“Green, black, or smoked,” {he} says. “Twelve quds the hundred grammes, and the tin is lent.”"],
+		["@street", "“Black, or smoked,” {he} says. “Seventeen and a half the brick. One may bite the corner first.”"],
 		["", "“People buy it for the paper,” {he} says. “It has the gate on it.”"],
 	],
 	"counter:1": [

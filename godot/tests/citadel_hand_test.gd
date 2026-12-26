@@ -1,7 +1,7 @@
 extends SceneTree
 ## What a visitor's hand does in the citadel, in the running scene without a picture: looks, takes, sits down and gets up, opens, brings the lamp home, leaves the long form.
-##   python3 tools/harness.py lock --lane auto --stall 90 -- godot --headless --path godot --script res://tests/citadel_hand_test.gd -- --no-gi --zones=court,tower,under,vizier
-## (those four zones, and in this order they are asked for; half a minute)
+##   python3 tools/harness.py lock --lane auto --stall 90 -- godot --headless --path godot --script res://tests/citadel_hand_test.gd -- --no-gi --zones=court,tower,under,vizier,street
+## (those five zones, and in this order they are asked for; half a minute)
 const Text := preload("res://citadel/cd_wares_text.gd")
 const Stores := preload("res://citadel/cd_under_stores.gd")
 const PRE := "citadel_"
@@ -192,6 +192,36 @@ func _process(_dt: float) -> bool:
 	(ch["act"] as Callable).call({})
 	ok("it opens", bool((touch.get("bag") as Object).call("is_open")) if (touch.get("bag") as Object).has_method("is_open") else true)
 	_stand("court", (ch["p"] as Vector3) + Vector3(6.0, -(ch["p"] as Vector3).y, 0.0), ch["p"])
+	# ---- a word with somebody, and a brick of tea
+	host.call("_sim_to", 1.0, 10.9)
+	var sim: Node = host.get("sim")
+	var folk: Node = host.get("folk")
+	var tea: Dictionary = touch.call("teaman")
+	ok("somebody sells tea of a morning", not tea.is_empty())
+	if not tea.is_empty():
+		var km: RefCounted = sim.get("kmoney")
+		var before := int(km.call("balance", "player"))
+		var till := int(km.call("balance", "till:tea"))
+		_stand("street", Vector3(-8.0, 0.0, -11.55), Vector3(-8.4, 1.5, -9.1))
+		folk.call("live", 0.02, (host.get("cam") as Node3D).global_position)
+		_tick(0.02)
+		ok("one can speak to them", _asks() == "Speak", _asks())
+		_press()
+		ok("and they answer", bool(rd.call("open")) and _flag("lamp:seen"))
+		_press()
+		_tick(0.02)
+		ok("and then there is business", _asks() == "Buy tea", _asks())
+		_press()
+		ok("the shop is open", bool(touch.call("trading")))
+		var win: Control = touch.get("_shop")
+		var row: TreeItem = ((win.get("_wares") as Tree).get_root() as TreeItem).get_first_child()
+		ok("with bricks on its shelf", row != null and row.get_text(0) == "brick of tea", row.get_text(0) if row != null else "nothing")
+		row.select(0)
+		win.call("_do_buy")
+		ok("one is in the bag, and paid for", _bag("brick") == 1 and before - int(km.call("balance", "player")) == 1750 and int(km.call("balance", "till:tea")) - till == 1750, [_bag("brick"), before - int(km.call("balance", "player"))])
+		ok("and the books still close", bool((sim.call("get_ledger_report") as Dictionary)["ok"]), sim.call("get_ledger_report"))
+		_stand("street", Vector3(-8.0, 0.0, -16.5), Vector3(-8.4, 1.5, -9.1))
+		ok("one goes, and it shuts", not bool(touch.call("trading")))
 	print("%d passed, %d failed" % [passed, failed])
 	quit(1 if failed > 0 else 0)
 	return true

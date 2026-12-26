@@ -17,6 +17,8 @@ const CdText := preload("res://citadel/cd_wares_text.gd")
 const CdTalk := preload("res://citadel/cd_talk.gd")
 const Plan := preload("res://citadel/cd_plan.gd")
 const KItemThumbs := preload("res://krator/items/item_thumbs.gd")
+const TradeWindow := preload("res://krator/items/trade_window.gd")
+const TEA := "street.counter.4"        # where something can really be bought: by the brick, out of the sim's own shop
 const SIT := 0.78                      # the eye over the seat
 const LIE := 0.30                      # ... and over the pillow
 const ENTERED_AT := 3                  # so many things looked at make a place that can be valued
@@ -31,6 +33,10 @@ var _said := {}                        # what is told once: zone/id
 var _gone_today := {}                  # what has been taken: zone/id -> [the day, how many]
 var _rides: Array = []                 # what moves about, and is offered where it is now: [zone, use]
 var _seat := ""                        # the outline of what one is sitting on
+var _tea := {}                         # the clerk of the counter for tea
+var _spoken := {}                      # who has been spoken to, and when
+var _shop: Control = null              # its window, and where it is
+var _shop_at := Vector3.INF
 
 
 func _init() -> void:
@@ -386,6 +392,8 @@ func step(dt: float, ctx: Dictionary, walking: bool, hud: CanvasLayer) -> void:
 		u["p"] = ((u["rides"] as Node3D).transform * (u["own"] as Vector3))
 		_boxes.erase(hl_id(q[0], u))
 	super(dt, ctx, walking, hud)
+	if trading() and ((ctx["viewer"] as Vector3).distance_to(_shop_at) > LEAVE_M or teaman().is_empty()):
+		_shop.call("close")
 	if _still_seated():
 		hud.call("set_prompt", "Stand up", "", KInput.glyph("k_interact"))
 
@@ -394,8 +402,11 @@ func step(dt: float, ctx: Dictionary, walking: bool, hud: CanvasLayer) -> void:
 func offers(c: Dictionary) -> Array:
 	var out := super(c).filter(func(q: Dictionary) -> bool: return str(q["kind"]) != "talk")      # (there a person is spoken to only where there is nothing else)
 	for q: Dictionary in out:
-		if (q.get("u", {}) as Dictionary).get("first", false):
+		var u: Dictionary = q.get("u", {})
+		if u.get("first", false):
 			q["score"] = float(q["score"]) - 1.5
+		if str(u.get("id", "")) == TEA and ((host.get("flags") as Dictionary).get("looked", {}) as Dictionary).get("street", {}).has(TEA) and not teaman().is_empty():
+			q.merge({"kind": "use", "prompt": "Buy tea", "sub": "By the brick", "act": func(_c: Variant = null) -> bool: return trade(c["viewer"])}, true)
 	var folk: Node = host.get("folk")
 	if folk != null:
 		var eye: Vector3 = c.get("eye", (host.get("cam") as Node3D).global_position)
@@ -404,10 +415,64 @@ func offers(c: Dictionary) -> Array:
 			var at: Vector3 = folk.call("head", int(who["i"]))
 			if _sees(eye, at, 0.8):
 				var off: float = folk.get("off")
-				out.append(KInteract.cand("talk", 0.35 + 0.25 * at.distance_to(eye) + 0.7 * off - 1.3 * clampf(1.0 - off / 0.10, 0.0, 1.0), "Speak", _first(called(who)), func(_c: Variant = null) -> bool:
-					speak(who)
-					return true, {"hl": "folk/" + str(who["id"])}))
+				var near := 0.35 + 0.25 * at.distance_to(eye) + 0.7 * off - 1.3 * clampf(1.0 - off / 0.10, 0.0, 1.0)
+				var hl := {"hl": "folk/" + str(who["id"])}
+				# (first a word, and then business)
+				if str(who["id"]) == str(teaman().get("id", "")) and Time.get_ticks_msec() - int(_spoken.get(str(who["id"]), -100000)) < 90000:
+					out.append(KInteract.cand("use", near, "Buy tea", "By the brick", func(_c: Variant = null) -> bool: return trade(c["viewer"]), hl))
+				else:
+					out.append(KInteract.cand("talk", near, "Speak", _first(called(who)), func(_c: Variant = null) -> bool:
+						speak(who)
+						return true, hl))
 	return out
+
+
+# ------------------------------------------------------------------ the counter for tea
+## who sells there, as long as somebody stands behind it
+func teaman() -> Dictionary:
+	var sim: Node = host.get("sim")
+	if sim == null:
+		return {}
+	if _tea.is_empty():
+		_tea = sim.call("who_is", "counter", 0)
+	return _tea if str(_tea["place"]) == "street.counters" and str(_tea["act"]) == "WORK" and float(sim.get("clock_min")) >= float(_tea["t1"]) else {}
+
+
+## the sim's shop, till and shelves, and one's own bag. (Coins one has picked up are the Treasury's: they go into the purse, and its books say so)
+func trade(from: Vector3) -> bool:
+	var sim: Node = host.get("sim")
+	var km: RefCounted = sim.get("kmoney")
+	var coins := int(inv.call("count", CdWares.PRE + "qud"))
+	if coins > 0 and bool(sim.call("coins_found", coins)):
+		inv.call("remove", CdWares.PRE + "qud", coins)
+	if _shop == null:
+		var layer := CanvasLayer.new()
+		layer.layer = 20
+		add_child(layer)
+		_shop = TradeWindow.new()
+		layer.add_child(_shop)
+		_shop.connect("traded", func(kind: String, good: String, n: int, _r: Dictionary) -> void:
+			sim.call("book_player_trade", kind, good, n)
+			_sound("take"))
+	var shop: Dictionary = sim.call("shop_record")
+	shop["keeper"] = str(teaman().get("person_name", ""))
+	_shop.call("bind", km, shop, inv, "player")
+	var vp := get_viewport().get_visible_rect().size
+	_shop.position = Vector2(maxf(12.0, (vp.x - 660.0) * 0.5), maxf(12.0, (vp.y - 470.0) * 0.5))
+	_shop_at = from
+	return true
+
+
+func trading() -> bool:
+	return _shop != null and _shop.visible
+
+
+func _input(ev: InputEvent) -> void:
+	if trading() and ev.is_action_pressed("k_cancel"):
+		_shop.call("close")
+		get_viewport().set_input_as_handled()
+		return
+	super(ev)
 
 
 # ------------------------------------------------------------------ people
@@ -449,6 +514,7 @@ func bound(c: Dictionary) -> String:
 
 ## [E] before somebody: they stand still for a moment, and turn, and say something
 func speak(c: Dictionary) -> void:
+	_spoken[str(c["id"])] = Time.get_ticks_msec()
 	(host.get("sim") as Node).call("hold", c, 2.5)
 	(((host.get("folk") as Node).get("turned")) as Dictionary)[int(c["i"])] = [host.call("eye_feet"), Time.get_ticks_msec() + 7000]
 	var who := called(c)
@@ -457,9 +523,13 @@ func speak(c: Dictionary) -> void:
 	rd.call("observe", _first(who), str(talk.call("say", c, facts(c), bound(c))))
 
 
-## (a picture for which somebody is to speak: act "talk.<who>", as "talk.vizier.0")
+## (a picture for which somebody is to speak: act "talk.<who>", as "talk.vizier.0"; or "trade": the shop's window open)
 func batch(j: Dictionary, zone: String) -> void:
 	super(j, zone)
+	if trading():
+		_shop.call("close")
+	if str(j.get("act", "")) == "trade":
+		trade(host.call("eye_feet"))
 	if str(j.get("act", "")).begins_with("talk."):
 		for c: Dictionary in (host.get("sim") as Node).get("citizens"):
 			if str(c["id"]) == "cd." + str(j["act"]).trim_prefix("talk."):

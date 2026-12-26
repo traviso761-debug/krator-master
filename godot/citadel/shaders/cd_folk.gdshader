@@ -1,9 +1,9 @@
 shader_type spatial;
-render_mode cull_disabled, diffuse_burley, specular_schlick_ggx;
+render_mode cull_disabled, diffuse_lambert_wrap, specular_schlick_ggx;
 // SOMEBODY (cd_folk.gd; everything measured is made by tools/make_folk.py). A mesh is a costume, a head or a thing in a hand, in the pose the skeleton was
 // bound in; `moves` is every movement of the men (of the women, of the Sultan) as a picture, a row a moment: 22 joints of two texels (how it is turned; where it
 // is, less a metre), then the net of 16 x 10 knots the skirts hang by. `people` has a row a person: what is worn in every slot, its dye and its stuff.
-//   UV cloth in metres, or the place in the donors' skins; UV2 slot, leaf; COLOR a colour of its own (a face from afar; .r on a head: how much of it is hair), .a
+//   UV cloth in metres, or the place in the donors' skins; UV2 slot, leaf; COLOR a colour of its own (a face from afar; on a head .r how much of it is hair, 1 - .g how much hair is dyed on), .a
 //   what the folds keep from the light; CUSTOM0 four joints, CUSTOM1 their shares; CUSTOM2 place in the net (u, v), how much of it, CUSTOM3 the offsets in the net's
 //   own axes (the normal in both .w, folded into two numbers)
 #include "res://citadel/shaders/cd_folk_pose.gdshaderinc"
@@ -19,11 +19,17 @@ uniform vec3 gold = vec3(0.56, 0.36, 0.12);
 instance uniform vec4 now = vec4(0.0);              // the row one is at, the row one comes from, how much of that is left, who
 
 const int GLOW = 34;
+// What is worn over something else is drawn so many metres nearer the eye than it hangs, along the line of sight: so it covers the same spot of the picture, and a
+// shirt that comes a finger's breadth through a coat in some turn of a walk is not seen. (By slot: skin face hair robe trim under shirt lining sash coat fur ...)
+const float OVER[36] = float[](0.0, 0.0, 0.0, 0.007, 0.009, 0.0, 0.0, 0.0, 0.013, 0.018, 0.019, 0.018, 0.019, 0.019, 0.018, 0.014, 0.0, 0.0, 0.021, 0.022, 0.017, 0.018, 0.032,
+		0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0);
+const float BEARD = 0.021;                          // ... and of the hair what hangs below the chin
 varying flat vec4 dye;
 varying flat vec4 hair;
 varying flat vec2 what;
 varying flat float who;
 varying float low;
+varying vec3 bound;                                 // the place in the pose it was made in
 
 void vertex() {
 	who = now.w;
@@ -33,11 +39,26 @@ void vertex() {
 	dye = texelFetch(people, ivec2(slot, one), 0);
 	hair = texelFetch(people, ivec2(2, one), 0);
 	low = VERTEX.y;
+	bound = VERTEX;
 	vec3 v = VERTEX;
 	vec3 n = NORMAL;
 	posed(v, n, now, CUSTOM0, CUSTOM1, CUSTOM2, CUSTOM3);
+	if (!IN_SHADOW_PASS) {
+		float over = slot == 2 ? BEARD * smoothstep(bind[5].y + 0.01, bind[5].y - 0.05, low) : OVER[min(slot, 35)];
+		vec3 to = transpose(mat3(MODEL_MATRIX)) * (INV_VIEW_MATRIX[3].xyz - MODEL_MATRIX[3].xyz) / max(dot(MODEL_MATRIX[0].xyz, MODEL_MATRIX[0].xyz), 1e-6) - v;
+		to /= max(length(to), 1e-4);
+		v += to * over * smoothstep(0.0, 0.30, dot(n, to) / max(length(n), 1e-4));
+	}
 	VERTEX = v;
 	NORMAL = n;
+}
+
+float grain(vec2 p) {
+	vec2 i = floor(p);
+	vec2 f = p - i;
+	f = f * f * (3.0 - 2.0 * f);
+	vec4 h = fract(sin(vec4(dot(i, vec2(127.1, 311.7)), dot(i + vec2(1.0, 0.0), vec2(127.1, 311.7)), dot(i + vec2(0.0, 1.0), vec2(127.1, 311.7)), dot(i + vec2(1.0), vec2(127.1, 311.7)))) * 4375.85);
+	return mix(mix(h.x, h.y, f.x), mix(h.z, h.w, f.x), f.y);
 }
 
 // a weave without tangents: the axes of the cloth on the screen
@@ -62,6 +83,11 @@ void fragment() {
 	if (!(dot(NORMAL, NORMAL) > 0.25)) {
 		NORMAL = vec3(0.0, 0.0, 1.0);
 	}
+	// how far a surface turns away: what the nap of wool and the down of a skin gather there. (Not RIM: that is added once for every lamp of a room, in shade as
+	// in light, and off the creases as well: it made lace of linen)
+	float away = pow(1.0 - clamp(dot(normalize(NORMAL), VIEW), 0.0, 1.0), 2.5);
+	// (seen by the lamps a little proud of itself: else the flat of each triangle throws a shadow on itself where the light goes past)
+	LIGHT_VERTEX = VERTEX + normalize(NORMAL) * 0.030;
 	if (slot == 0 || slot == 1) {
 		// skin, and the hair that is in its picture (`max`: at the rim of a head the colours run on past the last corner, below nought)
 		vec3 c = slot == 0 ? texture(skins, vec3(UV, what.y)).rgb : pow(max(COLOR.rgb, vec3(0.0)), vec3(2.2));
@@ -69,12 +95,19 @@ void fragment() {
 		float is_hair = slot == 0 ? COLOR.r * (1.0 - smoothstep(0.05, 0.13, l)) : 1.0 - smoothstep(0.03, 0.08, l);
 		float is_skin = smoothstep(0.03, 0.10, l) * smoothstep(1.10, 1.45, c.r / max(c.b, 0.001)) * (1.0 - is_hair);
 		c *= mix(vec3(1.0), dye.rgb / tone, is_skin);
-		c = mix(c, hair.rgb * (0.55 + 9.0 * l), is_hair);
+		// (strands, near to: along the head and a little down it)
+		float strand = mix(grain(vec2(atan(bound.x, bound.z) * 95.0 + bound.y * 22.0, bound.y * 26.0)), 0.5, smoothstep(0.7, 2.4, -VERTEX.z));
+		c = mix(c, hair.rgb * (0.55 + 9.0 * l) * (0.62 + 0.76 * strand), is_hair);
+		if (slot == 0 && COLOR.g < 0.999) {      // cropped close at the nape and behind the ears: short strokes, and the line of it is no line
+			float g = mix(grain(vec2(atan(bound.x, bound.z) * 70.0, bound.y * 190.0)), 0.5, smoothstep(0.8, 2.6, -VERTEX.z));
+			float crop = smoothstep(0.32, 0.68, clamp(1.0 - COLOR.g, 0.0, 1.0) + (g - 0.5) * 0.55) * (1.0 - is_hair);
+			c = mix(c, hair.rgb * (0.50 + 0.45 * g), crop);
+			is_hair += crop;
+		}
 		ALBEDO = c * mix(0.55, 1.0, lit);
-		ROUGHNESS = mix(0.52, 0.62, is_hair);
-		SPECULAR = 0.36;
-		RIM = 0.10;
-		RIM_TINT = 0.7;
+		ROUGHNESS = mix(0.52, 0.70 + 0.16 * strand, is_hair);
+		ALBEDO *= 1.0 + 0.25 * away;
+		SPECULAR = mix(0.36, 0.22, is_hair);
 		AO = lit;
 	} else {
 		int s = int(dye.a + 0.5);
@@ -101,8 +134,7 @@ void fragment() {
 		AO_LIGHT_AFFECT = 0.30;
 		METALLIC = met;
 		ROUGHNESS = rough;
-		RIM = q.w * 0.22;             // (it adds up over all the lamps of a room: at full measure grey wool was white in the servants' hall)
-		RIM_TINT = 0.85;
+		ALBEDO *= 1.0 + 1.3 * q.w * away;
 		vec3 w = vec3(0.0, 0.0, 1.0);
 		if (r.x > 0.0) {
 			w = texture(weave, vec3(uv, float(s))).rgb * 2.0 - 1.0;

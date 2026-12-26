@@ -100,6 +100,7 @@ const LIST := [
 	["spoon", "silver spoon", 0.06, "goods", "silver", 24, "I have a spoon in my bag. So this is how it begins."],
 	["voth_spoon", "spoon with a sun on it", 0.08, "goods", "silver", 12, "Heavier than the Sultan's. It was meant to be noticed."],
 	["collar", "fur collar", 0.50, "goods", "fur", 1, "Fox, and something smaller has been at it. One lends on the fox."],
+	["brick", "brick of tea", 1.0, "food", "tea", 4, "Black, and pressed so hard that it would do for building. The paper has the gate on it. I bit a corner off, before I paid, as one does."],
 	["tea", "cake of tea", 0.36, "food", "tea", 4, "Pressed, wrapped, and dated. They say that it is at its best in twenty years, and they can only know it because somebody has waited."],
 	["opal", "clouded opal", 0.008, "goods", "stone", 4, "Milk. Then I breathed on it, and under the milk, for a moment, it was green."],
 	["small_shirt", "very small shirt", 0.03, "goods", "linen", 2, "As long as my hand. Every seam has been sewn twice."],

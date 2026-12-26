@@ -511,6 +511,21 @@ static func draw(id: String, k: Cd) -> void:
 			k.tube("wd.#4a3a22", PackedVector3Array([Vector3(0, 0.0680, 0), Vector3(0.002, 0.0760, 0.001)]), 0.0017, 6, true)
 			_leaf(k, "food.rind", Vector3(0.001, 0.0730, 0), Vector3(1.0, 0.10, 0.25), 0.052, 0.021)
 			_leaf(k, "food.leaf", Vector3(0.001, 0.0735, 0), Vector3(-0.35, 0.30, 1.0), 0.045, 0.019)
+		"brick":      # a kilo, pressed: its paper open at one end, a cord, and the gate printed on it
+			k.bx("wd.#241a11", -0.110, 0.0, -0.070, 0.110, 0.034, 0.070, 0.005, "")
+			for j in 6:      # (scored, to be broken along)
+				k.bx("wd.#120c07", 0.052 + 0.011 * j, 0.0338, -0.066, 0.0535 + 0.011 * j, 0.0344, 0.066, 0.0, "b")
+			k.bx("pp.#a8956c", -0.1125, -0.001, -0.0725, 0.046, 0.0362, 0.0725, 0.003, "")
+			for s: float in [-0.060, 0.010]:
+				k.bx("rope", s - 0.0013, -0.002, -0.0740, s + 0.0013, 0.0378, 0.0740, 0.0, "")
+			var gate := PackedVector2Array([v2(-0.014, 0.016), v2(-0.014, -0.004)])
+			for j in 7:
+				gate.append(v2(-0.014 + 0.028 * (j + 0.5) / 7.0, -0.004 - 0.012 * sin(PI * (j + 0.5) / 7.0)))
+			gate.append_array(PackedVector2Array([v2(0.014, -0.004), v2(0.014, 0.016)]))
+			var on := PackedVector3Array()
+			for p: Vector2 in gate:
+				on.append(Vector3(-0.025 + p.x, 0.0366, p.y))
+			k.face("pt.#2f3b2a", on, Vector3.UP)
 		"tea":
 			k.lathe("pp.#ab9a74", PackedVector2Array([v2(0.0, 0.0), v2(0.078, 0.0), v2(0.094, 0.006), v2(0.097, 0.013), v2(0.090, 0.021), v2(0.066, 0.027), v2(0.026, 0.028), v2(0.0, 0.0255)]), 36)
 			for j in 22:      # the paper, turned in all round

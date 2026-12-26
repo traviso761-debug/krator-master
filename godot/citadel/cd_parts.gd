@@ -574,21 +574,27 @@ static func dish(k: Cd, what: String, r := 0.24, ware := "gz.wh") -> String:
 				var c := Vector3(g.randf_range(-0.03, 0.03), 0.034 + 0.017 * j, g.randf_range(-0.03, 0.03))
 				turn(p, "food.bread", [[r * 0.70, 0.0], [r * 0.78, 0.006], [r * 0.76, 0.015], [r * 0.60, 0.016], [r * 0.30, 0.012], [0.0, 0.014]], 18, c)
 		"melon":
-			for j in 9:
-				var a := TAU * j / 9.0
-				p.push(Transform3D(Basis(Vector3.UP, -a), Vector3(cos(a) * r * 0.45, 0.04, sin(a) * r * 0.45)))
+			# half of one, sliced where it lay: the slices lean on each other in the row they were cut in, the outer ones shorter
+			var lean := deg_to_rad(52.0)
+			for j in 8:
+				var x := (j - 4.1) * r * 0.150
+				var L := r * 0.62 * sqrt(1.0 - pow((j - 3.5) / 5.0, 2.0))
+				p.push(Transform3D(Basis(Vector3.BACK, Vector3(cos(lean), sin(lean), 0.0), Vector3(-sin(lean), cos(lean), 0.0)), Vector3(x, 0.036, 0.0)))
 				var A := PackedVector3Array()
 				var B := PackedVector3Array()
-				for i in 9:
-					var t := PI * i / 8.0
-					A.append(Vector3(-cos(t) * r * 0.30, sin(t) * r * 0.26, 0.022))
-					B.append(Vector3(-cos(t) * r * 0.30, sin(t) * r * 0.26, -0.022))
+				for i in 11:
+					var t := PI * i / 10.0
+					A.append(Vector3(-cos(t) * L, sin(t) * r * 0.27, r * 0.050))
+					B.append(Vector3(-cos(t) * L, sin(t) * r * 0.27, -r * 0.050))
 				p.rule("food.rind", A, B, -1.0)
 				for s: float in [-1.0, 1.0]:
 					var f := PackedVector2Array()
 					for q in A:
-						f.append(Vector2(q.x, q.y))
-					p.plate("food.melon", f, s * 0.021, {"back": s < 0.0})
+						f.append(Vector2(q.x * 0.985, q.y * 0.97))
+					for i in range(6, -1, -1):      # (where the seeds were)
+						var t := PI * i / 6.0
+						f.append(Vector2(-cos(t) * L * 0.72, sin(t) * r * 0.07))
+					p.plate("food.melon", f, s * r * 0.049, {"back": s < 0.0})
 				p.pop()
 		"soup":
 			turn(p, ware, [[r * 0.40, 0.03], [r * 0.62, 0.05], [r * 0.80, 0.12], [r * 0.84, 0.16], [r * 0.80, 0.162], [r * 0.74, 0.13]], 22)

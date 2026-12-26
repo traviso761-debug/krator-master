@@ -1,6 +1,6 @@
 extends RefCounted
 ## THE YARD (2026-12-25, PLAN.md 2a). Where everything the palace uses comes in, is weighed, washed, dyed, mended and put away. It has one chord: undyed wood, lime, clay,
-## black iron; and one colour, indigo, because the Treasury allowed the dyers one. So far they have found forty-five of it.
+## black iron; and one colour, indigo, because the Treasury allowed the dyers one. So far they have found fifty-seven of it.
 ## Whoever brings a load comes through a gate of plain brick whose only ornament is wear; then come, one behind the other as the carts meet them, the great balance, on which
 ## a cart and its beast hang from one side and a few river stones from the other; the servants' street on the left hand, and on the right, under brick vaults, what last
 ## year's feasts have left, standing in the dark under sheets; the workshops; a curtain of fifty-seven lengths of cloth from one side of the yard to the other, each dipped
@@ -528,7 +528,7 @@ static func _balance(z: Node3D, k: Cd) -> void:
 	z.thing({"id": "yard.chair", "p": Vector3(-9.0, 2.7, 33.4), "kind": "look", "reach": 4.0})
 
 
-# ------------------------------------------------------------------ the dyers' pits: one dye in forty-five strengths
+# ------------------------------------------------------------------ the dyers' pits: one dye in fifty-seven strengths
 ## a surface whose UVs say which vat it belongs to: rows of points, uvs(point) -> Vector2 (the facing: as `sheet` has it, or `sg` -1)
 static func inked(k: Cd, key: String, rows: Array, uvs: Callable, sg := 1.0, up := Vector3.UP) -> void:
 	var b := k.buf(key)

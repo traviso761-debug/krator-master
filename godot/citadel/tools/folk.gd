@@ -1,6 +1,6 @@
 extends SceneTree
 ## the people in a plain studio, to be looked at:
-##   -s res://citadel/tools/folk.gd -- <out.png> <cols> <cell w> <cell h> <full|face|side|back|low> <who>[:<movement>[@seconds]] ...
+##   -s res://citadel/tools/folk.gd -- <out.png> <cols> <cell w> <cell h> <full|face|bust|legs|side|back|nape|low> <who>[:<movement>[@seconds]] ...
 ## who: a kind of cd_folk_looks.gd (its number after a dot: cook.3), or "<kind>.<n>/<level>" for a coarser cut; a third part, ":apron+work", draws these pieces alone
 const Folk := preload("res://citadel/cd_folk.gd")
 const Looks := preload("res://citadel/cd_folk_looks.gd")
@@ -36,10 +36,10 @@ func _initialize() -> void:
 	we.environment = e
 	vp.add_child(we)
 	var s := DirectionalLight3D.new()
-	s.rotation = Vector3(-0.75, 0.65, 0)
+	s.rotation = Vector3(-0.75, 0.65 if not a[4] in ["back", "nape"] else 0.65 + PI, 0)
 	s.light_color = Color(1.0, 0.95, 0.87)
 	s.light_energy = 1.15
-	s.shadow_enabled = true
+	s.shadow_enabled = OS.get_environment("NO_SHADOW") == ""
 	vp.add_child(s)
 	var f := MeshInstance3D.new()
 	var pm := PlaneMesh.new()
@@ -96,6 +96,9 @@ func _one(i: int) -> void:
 		"back":
 			cam.fov = 27
 			cam.look_at_from_position(Vector3(-1.4, 1.35, -4.2), Vector3(0, 0.98 * low, 0))
+		"nape":
+			cam.fov = 19
+			cam.look_at_from_position(Vector3(-0.75, 1.72, -1.25), Vector3(0, 1.58 if look["b"] != "f" else 1.45, 0.0))
 		"low":
 			cam.fov = 30
 			cam.look_at_from_position(Vector3(1.9, 1.9, 2.6), Vector3(0, 0.35, 0))
