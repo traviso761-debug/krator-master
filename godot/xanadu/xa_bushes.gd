@@ -549,7 +549,7 @@ static func scrub_mesh(shape: int, thin := false) -> ArrayMesh:
 			p.y = maxf(p.y, 0.0)
 			var k := _shade(p, v.y).r
 			st.set_color(Color(k, k, k))
-			st.set_uv2(Vector2(clampf(k, 0.0, 1.0), 0.0))
+			st.set_uv2(Vector2(clampf(k, 0.0, 1.0), 0.0 if shape == 1 else 1.0))      # (and which of the two walls of leaves it wears)
 			st.set_normal(v)
 			st.add_vertex(p)
 	st.index()
@@ -606,7 +606,7 @@ static func scrub_mesh(shape: int, thin := false) -> ArrayMesh:
 				var o := ax * (m.x * sz) + ay * (sz * (low + 2.0 * m.y))
 				pv.append(root)
 				pn.append(n)
-				pu.append((own + Vector2(0.5 + 0.5 * m.x * (-1.0 if turned else 1.0), 1.0 - m.y)) * Vector2(0.5, 0.25))
+				pu.append((own + Vector2(0.5 + 0.5 * m.x * (-1.0 if turned else 1.0), 1.0 - m.y)) * Vector2(0.5, 0.2))
 				pd.append(Vector2(lerpf(deep * 0.8, minf(deep * 1.15, 1.0), m.y), 0.0))
 				var k := _shade(root, d.y).r * tone * lerpf(0.50, 1.22, m.y)      # (its foot is in the shade of the others: so each stands out from them)
 				pc.append(Color(k, k, k))

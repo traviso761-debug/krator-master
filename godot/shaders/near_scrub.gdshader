@@ -1,6 +1,7 @@
 // THE SHRUBS ONE WALKS AMONG (xanadu/xa_bushes.gd): boughs of real leaves (xanadu/scrub/leaves.res) that stand out of a dark body, which is this same shader
 // with BODY. A bough is as large as its leaves ask whatever the shrub's proportions: VERTEX is where it springs from, CUSTOM0 the way from there to its
 // corner. COLOR the shrub's own colour (linear) and, on the mesh, how deep in it the place lies. The far ones: far_scrub.gdshader.
+// Each leaf leans its own way (the picture's green and blue, tools/bake_scrub_leaves.py), so of a bough in the sun some leaves shine and some are dark.
 shader_type spatial;
 render_mode cull_disabled, world_vertex_coords;
 
@@ -11,42 +12,60 @@ uniform sampler2D leaves : source_color, filter_linear_mipmap_anisotropic, repea
 
 varying vec3 v_w;
 varying vec3 v_n;
-varying float v_deep;
+varying vec2 v_deep;      // how open to the sky a place is; on the body which wall of leaves
 
 void vertex() {
-	VERTEX += CUSTOM0.xyz * min(pow(abs(determinant(mat3(MODEL_MATRIX))), 1.0 / 3.0), 2.0);
+	// (a bough turns with its shrub: until 2026-12-26 it did not, and half of a turned shrub's grew back into it, their edges to the eye)
+	mat3 m = mat3(MODEL_MATRIX);
+	VERTEX += mat3(normalize(m[0]), normalize(m[1]), normalize(m[2])) * CUSTOM0.xyz * min(pow(abs(determinant(m)), 1.0 / 3.0), 2.0);
 	v_w = VERTEX;
 	v_n = NORMAL;
-	v_deep = UV2.x;
+	v_deep = UV2;
+}
+
+// (the side of a body a place lies on, as a picture's two axes: right and down)
+vec2 side(vec3 p, vec3 n) {
+	return 1.25 * (abs(n.y) > 0.6 ? p.xz : abs(n.x) > abs(n.z) ? vec2(p.z, -p.y) : vec2(p.x, -p.y));
 }
 
 void fragment() {
 	k_sun_shade = klight_sun(v_w);
 	vec3 c = land_greened(COLOR.rgb);
 #ifdef BODY
-	// (what shows of it between the boughs is more leaves, in their shade)
-	vec2 p = abs(v_n.y) > 0.6 ? v_w.xz : vec2(v_w.x + v_w.z, -v_w.y);
-	vec4 t = textureLod(leaves, (vec2(0.10, 0.24) + 0.62 * abs(fract(p * 0.55) * 2.0 - 1.0)) * vec2(0.5, 0.25) + vec2(0.0, 0.5),
-		log2(max(length(fwidth(p)) * 0.55 * 1.24 * 0.5 * float(textureSize(leaves, 0).x), 1.0)));
-	ALBEDO = c * mix(0.15, 0.62, t.r * t.a);      // (darker, a shrub two steps off had black holes in it)
+	// (what shows of it between the boughs, a third of a shrub, is a close wall of the same leaves in their shade)
+	vec2 ux = side(dFdx(v_w), v_n), uy = side(dFdy(v_w), v_n);
+	vec4 t = textureLod(leaves, (vec2(v_deep.y, 4.0) + (16.0 + 480.0 * fract(side(v_w, v_n))) / 512.0) * vec2(0.5, 0.2),
+		clamp(log2(max(max(length(ux), length(uy)) * 480.0, 1.0)), 0.0, 4.0));
+	ALBEDO = c * t.r * 0.80 * mix(vec3(0.90, 0.99, 1.12), vec3(1.08, 1.0, 0.80), t.r);
 #else
+	vec2 ux = dFdx(UV), uy = dFdy(UV);
 	vec4 t = texture(leaves, UV);
-	ALBEDO = c * t.rgb * 0.94;
-	// (a bough seen on its edge is a stick: it goes)
-	ALPHA = t.a * smoothstep(0.06, 0.24, abs(dot(normalize(cross(dFdx(VERTEX), dFdy(VERTEX))), normalize(VERTEX))));
+	// (a leaf in the open is warmer than one in the others' shade)
+	ALBEDO = c * t.r * 1.06 * mix(vec3(0.90, 0.99, 1.12), vec3(1.08, 1.0, 0.80), t.r);
+#endif
+	vec3 dx = dFdx(VERTEX), dy = dFdy(VERTEX);
+	vec3 flat_n = normalize(cross(dx, dy));
+#ifndef BODY
+	// a bough is a flat picture: as it turns its edge to the eye it comes apart into its leaves, the lightest last
+	float faces = abs(dot(flat_n, PROJECTION_MATRIX[3][3] > 0.5 ? vec3(0.0, 0.0, 1.0) : normalize(VERTEX)));
+	ALPHA = t.a * smoothstep(0.0, 0.2, faces - 0.5 * (1.0 - t.r));
 	ALPHA_SCISSOR_THRESHOLD = 0.38;      // (the clusters thin out in the picture's smaller copies)
 	ALPHA_ANTIALIASING_EDGE = 0.25;
 	ALPHA_TEXTURE_COORDINATE = UV * vec2(textureSize(leaves, 0));
 	BACKLIGHT = vec3(0.28, 0.34, 0.14);
-	NORMAL = FRONT_FACING ? NORMAL : -NORMAL;      // (lit as the crown it is part of, from whichever side it is seen)
 #endif
+	// lit as the crown it is part of, from whichever side it is seen, and by its own lean: along the picture's sides
+	vec3 along = cross(dy, flat_n) * ux.x + cross(flat_n, dx) * uy.x;
+	vec3 down = cross(dy, flat_n) * ux.y + cross(flat_n, dx) * uy.y;
+	float k = inversesqrt(max(max(dot(along, along), dot(down, down)), 1e-20));
+	NORMAL = normalize((FRONT_FACING ? NORMAL : -NORMAL) + (along * (t.g * 2.0 - 1.0) - down * (t.b * 2.0 - 1.0)) * k);
 	ROUGHNESS = 0.85;
-	SPECULAR = 0.22;
+	SPECULAR = 0.08;      // (more, and against a low sun its rim was white: a rough leaf seen along its face)
 	k_specular = SPECULAR;
 #ifdef BODY
-	AO = mix(0.35, 1.0, v_deep);
+	AO = mix(0.35, 1.0, v_deep.x);
 #else
-	AO = v_deep;
+	AO = v_deep.x;
 #endif
 	AO_LIGHT_AFFECT = 0.35;
 }

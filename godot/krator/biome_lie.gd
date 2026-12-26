@@ -10,6 +10,8 @@ const BiomeSoils := preload("res://krator/biome_soils.gd")
 const GRASS_EDGE := 0.100             # biome_soils.gdshaderinc BS_GRASS
 const MACRO := 0.0035                 # es_ground.gdshader macro_scale
 const LEAF := 0.6                     # `woods.green` where a biome names none
+const LEAF_HUE := 72.0                # degrees: the yellowest green a leaf is drawn to
+const LEAF_LIGHT := 0.136             # and the lightest (linear): turf's by Lake Erehwon
 ## which of the loose rocks' looks (krator/rocks) a biome's rock is nearest to; its colour is the biome's own
 const LOOSE := {"granite": "granite", "gneiss": "granite", "mirror": "granite", "megabreccia": "granite", "basalt": "basalt", "flowband": "basalt",
 	"redbed": "redsand", "badland": "sandstone", "tuff": "sandstone"}
@@ -346,7 +348,8 @@ func _smooth(gx: float, gz: float, k: int) -> float:
 
 
 ## the green the leaves round a place of the scene go to (shaders/lib/land_green.gdshaderinc): its grass's by the rain that falls there (linear),
-## and in a how far they go
+## and in a how far they go. Where the grass has dried to straw a tree that still bears leaves bears olive ones, and no lighter than turf: drawn
+## to the straw itself, the High Rift's green woods stood gold and lit up on a brown steppe (2026-12-26)
 func leaf_green(x: float, z: float) -> Color:
 	var p := biomes(x, z)
 	var rain := _smooth((x + off.x - _x0) / _cell, (z + off.y - _z0) / _cell, 3) * 16.0
@@ -355,7 +358,18 @@ func leaf_green(x: float, z: float) -> Color:
 		var r := rows[int(p.x) if s == 0 else int(p.y)]
 		var c := r.dry.lerp(r.green, smoothstep(r.lush.x, r.lush.y, rain))
 		out += Color(c.r, c.g, c.b, r.leaf) * (1.0 - p.z if s == 0 else p.z)
-	return out
+	return leafy(out)
+
+
+## a grass's colour as a leaf's (linear, a as it was)
+static func leafy(c: Color) -> Color:
+	var g := Color(c.r, c.g, c.b).linear_to_srgb()
+	if g.h * 360.0 < LEAF_HUE:
+		g = Color.from_hsv(LEAF_HUE / 360.0, g.s, g.v)
+	g = g.srgb_to_linear()
+	var light := c.r * 0.2126 + c.g * 0.7152 + c.b * 0.0722
+	var k := minf(light, LEAF_LIGHT) / maxf(g.r * 0.2126 + g.g * 0.7152 + g.b * 0.0722, 1.0e-5)
+	return Color(g.r * k, g.g * k, g.b * k, c.a)
 
 
 ## whether a tree may stand at a place of the scene: x how much of the ground there is neither bare rock nor scree, y how many trees the

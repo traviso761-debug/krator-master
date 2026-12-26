@@ -5,6 +5,7 @@ extends SceneTree
 ## Needs a renderer (not --headless):
 ##   godot --path godot --script res://tests/lplant/far_card_look.gd -- [--only=ginkgo,agatetree] [--out=<folder for the sheets>] [--print]
 ##   [--far=330] [--card=alpha_test:0.4,parallax_k:0.8 (the card's own values, to tune them)]
+##   [--green=0.0943,0.1577,0.0338,0.6 (the grass's own colour, linear, and how far leaves go to it: shaders/lib/land_green.gdshaderinc; these are Xanadu's)]
 const LL := preload("res://krator/lplant/lplant_lib.gd")
 const SW := preload("res://krator/lplant/lplant_swap.gd")
 const XA := preload("res://krator/lplant/lplant_xanadu.gd")
@@ -76,6 +77,9 @@ func _go() -> void:
 	var out := _arg("--out")
 	var keys: Array = only if not only.is_empty() else Array(XA.keys()).filter(func(k: String) -> bool: return not XA.keeps_kit(k))
 	var say := OS.get_cmdline_user_args().has("--print")
+	var green := _arg("--green").split_floats(",", false)
+	if green.size() == 4:
+		RenderingServer.global_shader_parameter_set("land_green", Vector4(green[0], green[1], green[2], green[3]))
 	for key: String in keys:
 		await _species(key, out, say)
 	print("far_card_look: %d passed, %d failed" % [passed, failed])

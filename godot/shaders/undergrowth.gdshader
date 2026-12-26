@@ -36,7 +36,7 @@ void fragment() {
 	k_sun_shade = klight_sun(v_w);
 	vec4 t = texture(leaves, UV);
 	vec3 c = t.rgb * COLOR.rgb * TONE;
-	ALBEDO = mix(c, land_greened(c), green_most);
+	ALBEDO = mix(c, land_greened_in(c, textureLod(leaves, UV, 5.0).rgb * COLOR.rgb * TONE), green_most);
 	// (a card seen on its edge is a stick: it goes)
 	ALPHA = t.a * smoothstep(0.05, 0.20, abs(dot(normalize(cross(dFdx(VERTEX), dFdy(VERTEX))), normalize(VERTEX))));
 	ALPHA_SCISSOR_THRESHOLD = 0.38;      // (bake_undergrowth_leaves.py CUT)

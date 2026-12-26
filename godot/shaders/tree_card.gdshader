@@ -42,6 +42,7 @@ varying vec2 v_uv;                 // 0..1 over the card
 varying flat vec4 v_cell;          // the view's cell in the eight by eight, and where between its corners the eye stands
 varying flat vec3 v_eye;           // the way to the eye in the tree's own frame
 varying flat vec3 v_rand;          // the tree's own tint
+varying flat vec3 v_all;           // the mean colour of its leaves (linear)
 varying flat mat3 v_turn;          // the tree's turn
 varying flat vec4 v_seat;          // the ball's centre in the world, its radius there
 varying vec3 v_crown;              // the point's place in the crown, turned to the world's axes
@@ -102,6 +103,15 @@ void vertex() {
 	vec2 base = min(floor(at), vec2(nm1 - 1.0));
 	vec2 f = clamp(at - base, vec2(0.0), vec2(1.0));
 	v_cell = vec4(base, f);
+
+	// the mean colour of the crown's leaves, by the nearest view (lib/land_green holds them by it): the view's own mean, its limbs taken out of it at a
+	// bark's usual colour, and before the tree's own chance tint, as the near tree's is, so that a light one of its kind stays the lighter
+	vec2 mid = (base + round(f) + vec2(0.5)) / grid_n;
+	vec4 all = textureLod(card_colour, mid, 5.0);
+	float leafy = clamp(textureLod(card_form, mid, 5.0).b / max(all.a, 1e-3), 0.3, 1.0);
+	v_all = all.rgb / max(all.a, 1e-3);
+	v_all = max((v_all - (1.0 - leafy) * vec3(0.45, 0.39, 0.32)) / leafy, v_all * 0.7);
+	v_all *= v_all;
 
 	vec3 r_loc, u_loc;
 	oct_cell_basis(dir_loc, r_loc, u_loc);
@@ -182,7 +192,10 @@ void fragment() {
 		k_sun_shade = klight_sun_crown(wp);
 
 		vec3 lin = (r0 * r0 * w.x + r1 * r1 * w.y + r2 * r2 * w.z) * mix(vec3(1.0), v_rand, v_leaf);
-		lin = mix(lin, land_greened(lin), v_leaf) * (1.0 + (grain.b - 0.47) * 1.1 * much);
+		// (a texel is part leaf, part bark: of what is light in it the leaf's part is the larger, the paler the leaves; a ginkgo's unheld fourth was
+		// as bright as all the rest)
+		float dull = min(0.10 / max(dot(v_all, vec3(0.2126, 0.7152, 0.0722)), 1e-3), 1.0);
+		lin = mix(lin, land_greened_in(lin, v_all), v_leaf / (v_leaf + (1.0 - v_leaf) * dull)) * (1.0 + (grain.b - 0.47) * 1.1 * much);
 		float luma = dot(lin, vec3(0.2126, 0.7152, 0.0722));
 		float bark_ao = clamp(mix(0.56, 1.0, smoothstep(0.03, 0.34, luma)), 0.45, 1.0);
 		v_snow = frost_k(n_w, wp);

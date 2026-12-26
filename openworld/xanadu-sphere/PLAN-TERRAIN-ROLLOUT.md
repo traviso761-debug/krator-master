@@ -447,7 +447,9 @@ slice". Sixteen places shot on foot beside the slice said: the ground at one's f
   hand long, several to a shrub close by, all their boughs to 60 m and one in three past it and in the sun's shadow maps (at Oidong 2.1 million triangles there; the old
   shrubs had 2.6); and here and there they close to thickets some 30 m across. Most of the rest stand in drifts a few hundred metres long with open country between them: one in
   ten cells everywhere was a pattern to the horizon. **Cured on the way:** since the cells were baked to a tile of a kilometre (2026-12-11) no shrub had stood on its own paint,
-  and the hills were strewn with the flat ovals of shrubs that were not there.
+  and the hills were strewn with the flat ovals of shrubs that were not there. **Close by they are leafy** (2026-12-26): each leaf of a bough has its own lean in the
+  picture, so the light finds leaves and not a quilted sheet; a bough seen on its edge breaks up into leaves; between the boughs is a close wall of the same leaves,
+  where there was a hole; and a bough turns with its shrub (its foot did not, so half of them stood off their own stems).
 - **Flowers** (`godot/krator/wildflowers/flower_plants.gd`; `--old-flowers`): plants with leaves, stems and four shapes of head in place of crossed cards, in drifts that thin
   out at the edge in place of ruled beds. The palettes and the patches that read from afar are the owner's and stay.
 - **The low plants** (2026-12-26, `godot/xanadu/xa_undergrowth.gd`; `--old-clusters`): what stands in every 5 m cell to 190 m. They came as the web pages drew them:
@@ -459,8 +461,11 @@ slice". Sixteen places shot on foot beside the slice said: the ground at one's f
   each is leaned with the ground under its four sides now, its feet on the slope and its stems upright (`_lay`), as are the other kinds. The meadow's own stick flowers and
   shards of litter go where the ground underfoot brings real ones.
 - **Leaves** (`godot/shaders/lib/land_green.gdshaderinc`; `--no-land-green`): the green ones are drawn toward their biome's own grass (`"green"` in its `"woods"`), and none
-  gives back more than twice the light that grass does. Purple, orange and white crowns keep their hue; no crown, of whatever colour, gives back more than half the
-  light that falls on it (the white ones burnt out to one flat shape, and the grade darkened the land for them). In its own shade a crown keeps some of the sun; under a
+  is lighter than nine tenths of it: turf lies flat to a low sun and a crown stands up to it, so at one lightness a crown shines twice as bright, and the middle distance
+  was mint green, then lime, behind a dark meadow. Where the grass is straw the leaves go to olive, no lighter than turf (`krator/biome_lie.gd leafy`), not to gold.
+  Purple, orange and white crowns keep their hue; no crown, of whatever colour, gives back more than four tenths of the light that falls on it, counted over the leaves
+  about a place and not leaf by leaf, so a white one keeps its lights and darks (they burnt out to one flat shape, and the grade darkened the land for them). The far
+  cards take the rule from the same leaves as the tree they stand for (27 kinds compared at 330 m). In its own shade a crown keeps some of the sun; under a
   mountain's shadow it keeps none, near or far (`lib/crown_light.gdshaderinc`): woods stood sunlit on the dark floor of a valley.
 - **The far trees' leaves** (`godot/krator/kimpostor.gd` `leaf_grain`; `--no-card-grain`): a far tree is a picture 48 pixels across, and a tall one just past the 320 m covers a
   hundred and more of the screen's. One small picture of clumps of leaves, shared by all, breaks its outline and gives it lights and darks. 0.6 % more for a card's shader,

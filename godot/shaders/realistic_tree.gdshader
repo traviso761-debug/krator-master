@@ -252,7 +252,8 @@ void fragment() {
 		vec4 leaf_color = textureLod(leaf_texture, auv, lod);
 		NORMAL_MAP = textureLod(leaf_normal, auv, lod).rgb;
 		NORMAL_MAP_DEPTH = leaf_normal_map_depth;
-		ALBEDO = land_greened(leaf_color.rgb * leaf_tint * rand);
+		// (the leaves about it: the picture four texels a cell)
+		ALBEDO = land_greened_in(leaf_color.rgb * leaf_tint * rand, textureLod(leaf_texture, auv, cap).rgb * leaf_tint);
 		ALPHA = leaf_color.a;
 		// KRATOR 15
 		float cut = leaf_alpha_scissors_threshold;

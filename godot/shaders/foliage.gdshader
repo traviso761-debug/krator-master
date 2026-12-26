@@ -256,7 +256,16 @@ void fragment() {
 			tx_lum = clamp(tx_lum * desat_gain, 0.0, 1.15);
 			tx_lin_f = vec3(tx_lum);
 		}
-		vec3 lin_leaf = land_greened(clamp(tx_lin_f * c, vec3(0.0), vec3(8.0)));
+		// (the leaves about it: the picture sixteen texels across)
+		vec3 tx_all = tx_lin_f;
+		if (has_tex && land_green.w > 0.0) {
+			ivec2 tsz = textureSize(albedo_tex, 0);
+			tx_all = k_tex(max(textureLod(albedo_tex, vec2(tuv.x, flip_v ? 1.0 - tuv.y : tuv.y), max(log2(float(max(tsz.x, tsz.y))) - 4.0, 0.0)).rgb, vec3(0.0)));
+			if (desat_gain > 0.0) {
+				tx_all = vec3(clamp(dot(tx_all, vec3(0.2126, 0.7152, 0.0722)) * desat_gain, 0.0, 1.15));
+			}
+		}
+		vec3 lin_leaf = land_greened_in(clamp(tx_lin_f * c, vec3(0.0), vec3(8.0)), tx_all * c);
 		if (dream_k > 0.0) {
 			float fr_d = pow(clamp(1.0 - abs(dot(N_world, V_dir)), 0.0, 1.0), 2.1);
 			float sun_fw = smoothstep(-0.25, 0.85, dot(-V_dir, sdir_w));
