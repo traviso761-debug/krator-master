@@ -44,7 +44,7 @@ extends SceneTree
 ## Standing, walking and running with a mace the left arm is in front of the trunk and not in it: the elbow goes out to the
 ## side and both hands carry the thing a little out from the body (KCharFigure._clear_trunk). (The haft held by the right
 ## hip, the arm went to it from a shoulder well back straight through the chest, 9 cm deep all through a plain idle.)
-## And its thumb goes round the haft to the far side, over the fingers. (It stood straight up off it, the tip 7 cm away.)
+## And both thumbs go round the haft to the far side, over the fingers. (They stood straight up off it, the tip 7 cm away.)
 ## PASS or FAIL per check. The tools are stand-ins (they are git-ignored; where the hands go is in props.json).
 const BODIES := ["mpfb_male", "mpfb_female"]
 const TOOLS := ["mace", "warhammer"]
@@ -85,7 +85,7 @@ const SPIN := 17.0               # degrees the left hand, its forearm or an elbo
 const SAME := 1.0                # degrees they may be off where the pose has them, once they are said to be there
 const IN_TRUNK := ["idle", "walk", "sprint", "walk_injured"]
 const SUNK := 0.02               # metres the line of the left arm may be in the trunk, on average over one of these
-const THUMB_OFF := 0.045         # metres the tip of the left thumb may be from the middle of the haft
+const THUMB_OFF := 0.045         # metres the tip of a thumb may be from the middle of the haft
 const THUMB_ROUND := 120.0       # degrees round the haft it is to be from the thumb's own root
 const TRAIL := 2.0               # degrees the arms may be behind the pose as the thing they carry follows a sway
 const BENT := 2.0                # degrees the left wrist may be bent more than the haft asks in any step of the idle,
@@ -223,14 +223,15 @@ func _thumb(fig: KCharFigure, name: String, tool: String, full: bool) -> void:
 	var sk := fig.skeleton
 	var at := func(b: String) -> Transform3D: return sk.get_bone_global_pose(sk.find_bone(b))
 	var haft: Transform3D = (at.call("RightHand") as Transform3D) * fig._grip_t("R")
-	var last: Transform3D = at.call("LeftHandThumb3")
-	var off := []
-	for p: Vector3 in [(at.call("LeftHandThumb1") as Transform3D).origin, last * Vector3(0, 0.03, 0)]:
-		var v := p - haft.origin
-		off.append(v - haft.basis.y * v.dot(haft.basis.y))
-	var tip: float = (off[1] as Vector3).length()
-	var turn := rad_to_deg((off[0] as Vector3).angle_to(off[1]))
-	ok("%s: the left thumb goes round the haft" % name, tip <= THUMB_OFF and turn >= THUMB_ROUND, "its tip %.1f cm off, %.0f degrees round" % [tip * 100.0, turn])
+	for side: String in ["Left", "Right"]:
+		var last: Transform3D = at.call(side + "HandThumb3")
+		var off := []
+		for p: Vector3 in [(at.call(side + "HandThumb1") as Transform3D).origin, last * Vector3(0, 0.03, 0)]:
+			var v := p - haft.origin
+			off.append(v - haft.basis.y * v.dot(haft.basis.y))
+		var tip: float = (off[1] as Vector3).length()
+		var turn := rad_to_deg((off[0] as Vector3).angle_to(off[1]))
+		ok("%s: the %s thumb goes round the haft" % [name, side.to_lower()], tip <= THUMB_OFF and turn >= THUMB_ROUND, "its tip %.1f cm off, %.0f degrees round" % [tip * 100.0, turn])
 
 
 func _trunk(fig: KCharFigure, name: String, clip: String, full: bool) -> void:
