@@ -50,6 +50,9 @@ func _initialize() -> void:
 	var landed := 0            # clicks that reached the world, and no panel over it
 	var none: Array = []       # clicked on, and nobody shown
 	var other: Array = []      # somebody shown who is not there
+	var undressed: Array = []  # in the clothes, or on the body, of another
+	var drawn := 0
+	var due := 0               # of those near enough, and no more than there may be, how many are drawn
 	var ids: Array = []        # shown with an id where a word should be
 	var seen := {}
 	var day := float((scene.get("sky") as Node).get("day"))
@@ -60,6 +63,17 @@ func _initialize() -> void:
 			await process_frame
 		var slots: Dictionary = (sim.get("_slot_to_cit") as Dictionary).duplicate()
 		var npcs: Array = crowd.get("npcs")
+		if town == "erewhon":
+			drawn += slots.size()
+			due += mini(60, citizens.filter(func(c: Dictionary) -> bool:
+				var p: Dictionary = sim.call("citizen_pos", c)
+				return bool(p["outdoor"]) and (p["pos"] as Vector2).distance_to(Vector2(from.x, from.z)) < 80.0).size())
+			for i: int in slots.keys():
+				var c: Dictionary = citizens[int(str(slots[i]).get_slice(".", 2))]
+				var want: String = "town" if str(c["age"]) == "child" else ("rich" if str(c["tier"]) == "sultan_court" else str(c["tier"]))
+				var rec: Dictionary = npcs[i]["fig"].get("record")
+				if str(npcs[i]["tier"]) != want or str(rec.get("tier")) != want or str(rec.get("body")) != str(c["body"]):
+					undressed.append([slots[i], want, c["body"], npcs[i]["tier"], rec.get("body")])
 		var n := 0
 		for i: int in slots.keys():
 			if n >= EACH or not str(slots[i]).contains(".cit."):
@@ -95,6 +109,9 @@ func _initialize() -> void:
 	ok("a click on somebody shows who they are (%d clicked on)" % clicked, clicked >= 6 and none.is_empty(), str(none.slice(0, 6)))
 	ok("and it is they who stand there", other.is_empty(), str(other.slice(0, 6)))
 	ok("told in words", ids.is_empty(), str(ids.slice(0, 6)))
+	if town == "erewhon":
+		ok("each is in the clothes of their own rank, a man on a man's body and a woman on a woman's", undressed.is_empty(), "%d are not, %s" % [undressed.size(), undressed.slice(0, 4)])
+		ok("and few go undrawn for it", drawn >= 0.85 * due, "%d of %d" % [drawn, due])
 	print("  e.g. ", seen.keys().slice(0, 12))
 	cam.global_position += Vector3(0.0, 400.0, 0.0)      # (the sky)
 	cam.rotation = Vector3(1.2, 0.0, 0.0)

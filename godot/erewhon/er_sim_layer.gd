@@ -33,10 +33,19 @@ const PRICE := {
 	"pottery": 1.1, "tools": 4.2, "mats": 0.9, "honey": 2.4,
 }
 
-const XANADU_TIERS := [
-	"town", "guild", "rich", "magnate", "priest", "pleasure",
-	"vizier", "askari", "icewarden", "lake_boatman", "house_two_horns",
-]
+## the crowd's bodies by whose clothes they are in, so many men and as many women of each: one is handed only to somebody of that rank
+## and sex (dress_of). Counted out over a day at eight places in the town: at most 6 in 100 of those near enough to be drawn have none free
+const BODIES := {
+	"town": 20, "lake_boatman": 4, "pleasure": 3, "priest": 2, "rich": 2, "askari": 2, "vizier": 2, "house_two_horns": 1, "guild": 1,
+	"magnate": 1, "mint_assessor": 1, "icewarden": 1,
+}
+## the townsfolk's tunics: most of the town is in that one outfit, and it would be a uniform. [the cloth, its trim], by turns; the first as it is cut
+const TUNICS := [[], ["#8e3b2e", "#d8b25a"], ["#35507a", "#d9d2c0"], ["#d9cdb4", "#8e3b2e"], ["#6b4a30", "#c98a3c"], ["#5c7350", "#d8b25a"], ["#7a3a55", "#d9cdb4"],
+	["#c08a34", "#6b4a30"]]
+const DRAWN := 60                   # no more of them at once
+## the lab's outfit of the Sultan's court is the Sultan's own: those who live at the palace go in silk
+const DRESS := {"sultan_court": "rich"}
+const NAMES := ["Ayan", "Zara", "Sorab", "Meera", "Khosrow", "Laleh", "Darius", "Nadia"]      # a man's and a woman's by turns
 
 const ROLE := {
 	"xa_harbour_quay": {"kind": "market", "acts": ["BUY", "SOCIALIZE", "WORK"], "hours": [5, 22], "posts": 6, "outdoor": true, "shop": ["fish", "salt", "mats", "pottery"]},
@@ -378,7 +387,7 @@ func _lay_spots(p: Dictionary) -> void:
 func _tier_for_place(p: Dictionary, i: int) -> String:
 	var k := str(p.get("key", ""))
 	if k.begins_with("xa_cit_palace") or k.begins_with("xa_cit_chancellor"):
-		return "sultan_court" if i % 2 == 0 else "vizier"
+		return "sultan_court" if (i / 2) % 2 == 0 else "vizier"      # (men and women of each: they are born by turns)
 	if k.begins_with("xa_cit_treasurer"):
 		return "mint_assessor"
 	if k.begins_with("xa_cit_barracks") or k.begins_with("xa_slate"):
@@ -454,7 +463,7 @@ func _populate() -> void:
 				"age": age,
 				"people": "xanadu",
 				"tier": tier,
-				"body": "mpfb_male" if _h(ci, 9) < 0.52 else "mpfb_female",
+				"body": "mpfb_male" if ci % 2 == 0 else "mpfb_female",      # (as NAMES)
 				"role": tier,
 				"group": "town",
 				"work": w,
@@ -468,7 +477,7 @@ func _populate() -> void:
 				"t0": 0.0,
 				"t1": 0.0,
 				"task_end": 0.0,
-				"name": "%s %s" % [["Ayan", "Zara", "Sorab", "Meera", "Khosrow", "Laleh", "Darius", "Nadia"][ci % 8], hh["surname"]],
+				"name": "%s %s" % [NAMES[ci % NAMES.size()], hh["surname"]],
 				"seed": ci,
 				"heat": 0.0,
 				"exposure": "home",
@@ -1075,26 +1084,52 @@ func _configure_pool() -> void:
 	if crowd == null:
 		return
 	var specs: Array[Dictionary] = []
-	var sd := 9100
-	for i in range(60):
-		sd += 37
-		var tier: String = XANADU_TIERS[i % XANADU_TIERS.size()]
-		specs.append({
-			"id": "ErehwonCit_%02d" % i,
-			"people": "xanadu",
-			"tier": tier,
-			"body": "mpfb_male" if i % 2 == 0 else "mpfb_female",
-			"seed": sd,
-			"group": "town",
-			"schedules": {"day": [KratorSimCrowdScript._wp(Vector3(0, -514, 0), 5.0)]},
-		})
+	for k in range(int(BODIES.values().max())):      # (they are dressed one a frame: some of each rank come first)
+		for tier: String in BODIES.keys():
+			for body: String in (["mpfb_male", "mpfb_female"] if k < int(BODIES[tier]) else []):
+				_pool_groups[specs.size()] = "%s/%s" % [tier, body]
+				# (a woman's is not the colour of the man's beside her in the list)
+				var tunic: Array = TUNICS[(k + (3 if body == "mpfb_female" else 0)) % TUNICS.size()] if tier == "town" else []
+				specs.append({
+					"id": "ErehwonCit_%02d" % specs.size(),
+					"people": "xanadu",
+					"tier": tier,
+					"body": body,
+					"seed": 9137 + 37 * specs.size(),
+					"group": "town",
+					"dye2": {"ground": tunic[0], "accent": tunic[1], "slots": ["torso"]} if not tunic.is_empty() else null,
+					"schedules": {"day": [KratorSimCrowdScript._wp(Vector3(0, -514, 0), 5.0)]},
+				})
 	crowd.set("spawn_specs", specs)
 	crowd.set("external_sim_driven", true)
 	crowd.set("spawn_batch_per_frame", 1)
 	crowd.set("far_mesh_dist", 22.0)
 	crowd.set("will_do", DOING.values())
-	for i in range(specs.size()):
-		_pool_groups[i] = "town"
+
+
+## whose clothes a citizen goes in, and on which body: a key of _pool_groups. The bodies are all grown: a child has a townsman's
+func dress_of(c: Dictionary) -> String:
+	var tier := str(c["tier"])
+	return "%s/%s" % ["town" if str(c["age"]) == "child" else str(DRESS.get(tier, tier)), c["body"]]
+
+
+## who is drawn, and on which body: the nearest DRAWN of those for whom one in their own clothes is free, by _pool_groups
+func _hand_out(cands: Array, count: int) -> Dictionary:
+	var slots := {}
+	for i in range(count):
+		(slots.get_or_add(_pool_groups[i], []) as Array).append(i)
+	var near := {}
+	var n := 0
+	for cand: Array in cands:
+		var g := dress_of(citizens[int(str(cand[1]).get_slice(".", 2))])
+		var them: Array = near.get_or_add(g, [])
+		if n < DRAWN and them.size() < (slots.get(g, []) as Array).size():
+			them.append(cand)
+			n += 1
+	var out := {}
+	for g: String in near.keys():
+		out.merge(KratorSimCrowdScript.keep_bodies(_slot_to_cit, near[g], slots.get(g, [])))
+	return out
 
 
 func citizen_pos(c: Dictionary) -> Dictionary:
@@ -1151,7 +1186,7 @@ func tick_frame(dt: float, day: float, hour: float, viewer_pos: Vector3) -> void
 				cands.append([d, c["id"]])
 		metrics["outdoor"] = outdoor
 		cands.sort_custom(func(a: Array, b: Array) -> bool: return float(a[0]) < float(b[0]))
-		_slot_to_cit = KratorSimCrowdScript.keep_bodies(_slot_to_cit, cands, range(npcs.size()))
+		_slot_to_cit = _hand_out(cands, npcs.size())
 		metrics["rigged"] = _slot_to_cit.size()
 		metrics["embodied_hidden"] = maxi(0, outdoor - _slot_to_cit.size())
 

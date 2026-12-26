@@ -1937,6 +1937,8 @@ func _instantiate_npc(spec: Dictionary) -> Dictionary:
 			rec = build_child_record(sd, kfig.kit, people_id, float(spec["age"]))
 		else:
 			rec = build_cultural_record(sd, kfig.kit, people_id, tier_id, spec.get("region", null))
+		if spec.get("dye2") is Dictionary:         # (the host's own colours for an outfit many of its people are in: KCharFigure._garment)
+			rec["dye2"] = spec["dye2"]
 		_prune_unbaked_pieces(kfig, rec)
 		kfig.apply(rec)
 		kfig.set_process(false)

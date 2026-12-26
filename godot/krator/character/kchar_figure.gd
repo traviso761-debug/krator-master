@@ -4792,7 +4792,10 @@ func _garment(m2: BaseMaterial3D, part: Dictionary, rec: Dictionary, surf_fmt: i
 	pm.set_shader_parameter("albedo", m2.albedo_color)
 	# a two-tone dye on every garment (rec "dye2": {ground, accent}; the twins Kira and Kiri, one white on blue, the
 	# other blue on white): the cloth's light ground and its blue accents recoloured, metal left as it is
+	# ("slots": only these are dyed, a tunic and not the boots; without it, all of them)
 	var d2 = rec.get("dye2")
+	if d2 is Dictionary and d2.has("slots") and not (d2["slots"] as Array).has(str(part.get("slot", ""))):
+		d2 = null
 	if d2 is Dictionary and str((d2 as Dictionary).get("ground", "")) != "":
 		var g2 := Color(str(d2["ground"]))
 		var a2 := Color(str((d2 as Dictionary).get("accent", "#ffffff")))
