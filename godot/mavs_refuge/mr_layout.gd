@@ -25,6 +25,9 @@ const WORLD_HALF := 1600.0
 const FAR_HALF := 3400.0
 const SLAB := 0.80
 const LANE_W := 3.20
+const BENCH := Vector2(1.61, 0.55)          # (the catalog pieces' floors: breadth and depth)
+const STORE := Vector2(0.81, 0.55)
+const SHELTER := Vector2(2.12, 2.12)
 const HEADROOM := 2.3          # over a small platform's stair where it goes in under the slab
 const STEEPEST := 51.0         # of a stair, in degrees: at 52 the player's walker slides
 
@@ -274,6 +277,8 @@ func build_all() -> void:
 	_build_spirals_and_lifts()
 	_build_roosts()
 	_build_ground_precincts_and_camps()
+	for p: Dictionary in sat_plats:
+		_set_out_deck_pieces(p)
 	_build_nav_graph()
 
 
@@ -931,12 +936,153 @@ static func overlap(a: PackedVector2Array, b: PackedVector2Array) -> bool:
 	return not (a.is_empty() or b.is_empty() or Geometry2D.intersect_polygons(a, b).is_empty())
 
 
-## Where a small platform has its two benches (0 and 2) and its two stores (1 and 3)
+## The four corners of a piece's floor, `half` its breadth and its depth, turned by `yaw`
+static func piece_floor(at: Vector2, yaw: float, half: Vector2) -> PackedVector2Array:
+	var x := Vector2(cos(yaw), -sin(yaw)) * half.x
+	var z := Vector2(sin(yaw), cos(yaw)) * half.y
+	return PackedVector2Array([at + x + z, at - x + z, at - x - z, at + x - z])
+
+
+## The ropes a small platform hangs by from its bough, as [foot on the deck's rim, upper end]
+static func hawsers(p: Dictionary) -> Array[PackedVector3Array]:
+	var out: Array[PackedVector3Array] = []
+	var ups: Array = p.get("sup_pts", [])
+	for i: int in range(ups.size()):
+		var up: Vector3 = ups[i]
+		for side: float in [-0.75, 0.75]:
+			var rim_a: float = float(i) * PI + side
+			for bv: Variant in p["bays"]:          # (its foot not at the head of the stair: 1.9 m to the side that its upper end is on)
+				var ba: float = float((bv as Dictionary)["ang"])
+				if ang_dist(rim_a, ba) * float(p["R"]) < 1.9:
+					var st: Dictionary = stair_of(p, ba, 0)
+					var up_side: float = (Vector2(up.x, up.z) - (st["top"] as Vector2)).dot((st["in"] as Vector2).orthogonal())
+					rim_a = ba + (1.9 if up_side > 0.0 else -1.9) / float(p["R"])
+			var rim: Vector2 = plat_xz(p, float(p["R"]) - 0.5, rim_a)
+			out.append(PackedVector3Array([Vector3(rim.x, float(p["y"]), rim.y), up]))
+	return out
+
+
+## Whether the platform's own bough, or a rope it hangs by, goes through a hut or its roof (eaves 3.17 m up, the top 5.1 m)
+func _bough_in_hut(p: Dictionary, sub: Dictionary) -> bool:
+	var at: Vector2 = plat_xz(p, float(sub["r"]), float(sub["ang"]))
+	var lines: Array = hawsers(p).map(func(rope: PackedVector3Array) -> Array: return [Vector4(rope[0].x, rope[0].y, rope[0].z, 0.1), Vector4(rope[1].x, rope[1].y, rope[1].z, 0.1)])
+	if p.has("sup_branch_id"):
+		lines.append(branches[int(p["sup_branch_id"])]["pts"])
+	for line: Array in lines:
+		for i: int in range(line.size() - 1):
+			for k: int in range(101):
+				var q: Vector4 = (line[i] as Vector4).lerp(line[i + 1], k / 100.0)
+				var up: float = q.y - float(p["y"])
+				if up < -q.w or up > 5.1 + q.w:
+					continue
+				var off: Vector2 = (Vector2(q.x, q.z) - at).rotated(-float(sub["ang"])).abs()
+				var eave: float = float(sub["size"]) * 0.5 + 0.72
+				var half: float = float(sub["size"]) * 0.45 + 0.11 if up < 3.17 - q.w else eave * clampf(1.0 - (up - q.w - 3.17) / 1.93, 0.0, 1.0)
+				if maxf(off.x, off.y) < half + q.w:
+					return true
+	return false
+
+
+## The planters of a small platform that farms: {"at", "ang", "len", "tall"}, 1.45 m broad, their length square to `ang`
+static func farm_beds(p: Dictionary) -> Array[Dictionary]:
+	var beds: Array[Dictionary] = []
+	if not str(p.get("use", "")) in ["farm", "mixed"]:
+		return beds
+	var stairwell: PackedVector2Array = small_opening(p, 0, 0.3)          # (no bed over the stair)
+	var r_ring: float = 4.8
+	var ring_idx: int = 0
+	while r_ring < float(p["R"]) - 2.6:
+		var n_beds: int = maxi(4, int(floorf(TAU * r_ring / 5.2)))
+		for bi: int in range(n_beds):
+			var a_bed: float = (float(bi) + 0.5 + float(ring_idx) * 0.37) / float(n_beds) * TAU
+			var near: bool = false
+			for sub: Dictionary in p["subs"]:
+				near = near or ang_dist(a_bed, float(sub["ang"])) * r_ring < float(sub["size"]) * 0.65 + 2.2
+			for head: Dictionary in p["heads"]:
+				near = near or ang_dist(a_bed, float(head["ang"])) * r_ring < 3.2
+			var bed := {"at": plat_xz(p, r_ring, a_bed), "ang": a_bed, "len": clampf((TAU * r_ring / float(n_beds)) - 1.1, 2.2, 4.4), "tall": (bi + ring_idx) % 3 == 0}
+			if not near and not overlap(bed_floor(bed), stairwell):
+				beds.append(bed)
+		r_ring += 2.65
+		ring_idx += 1
+	return beds
+
+
+static func bed_floor(bed: Dictionary) -> PackedVector2Array:
+	return piece_floor(bed["at"], PI * 0.5 - float(bed["ang"]), Vector2(float(bed["len"]), 1.45) * 0.5)
+
+
+## Sets out what stands on a small platform's deck: "deck_pieces", its two benches (0 and 2), its two stores (1 and 3) and the guard shelter (4) of a camp's
+## waypost, as {"at", "yaw"}. Each has its usual place; if a hut, the bough or a piece before it is there, it goes to the nearest place on the deck clear of
+## the huts and the way to their doors, the stair, the bridges, the planters, the camp and the other pieces.
+func _set_out_deck_pieces(p: Dictionary) -> void:
+	var huts: Array[PackedVector2Array] = []
+	var shut: Array[PackedVector2Array] = []          # (where nothing is moved to, though what stands there may stay)
+	for sub: Dictionary in p["subs"]:
+		huts.append(hut_floor(p, sub))
+		var door: Vector2 = plat_xz(p, float(sub["r"]), float(sub["ang"])) - Vector2.from_angle(float(sub["ang"])) * (float(sub["size"]) * 0.45 + 1.1)
+		shut.append(piece_floor(door, PI * 0.5 - float(sub["ang"]), Vector2(1.0, 1.1)))
+	if p.has("sup_branch_id"):
+		var bough: Array = branches[int(p["sup_branch_id"])]["pts"]
+		for i: int in range((bough.size() - 1) * 20):          # (where it comes up through the deck, to a man's height over it)
+			var q: Vector4 = (bough[i / 20] as Vector4).lerp(bough[i / 20 + 1], (i % 20) / 20.0)
+			if q.y + q.w > float(p["y"]) and q.y - q.w < float(p["y"]) + 2.0:
+				huts.append(piece_floor(Vector2(q.x, q.z), 0.0, Vector2(q.w, q.w) * 0.8))
+	shut.append(small_opening(p, 0, 0.8))
+	for bed: Dictionary in farm_beds(p):
+		shut.append(bed_floor(bed))
+	for rope: PackedVector3Array in hawsers(p):
+		shut.append(piece_floor(Vector2(rope[0].x, rope[0].z), 0.0, Vector2(0.9, 0.9)))
+	for berth: Dictionary in flyer_camp_berths:
+		if int(berth["sat_plat_id"]) == int(p["id"]):
+			shut.append(piece_floor(Vector2(berth["pos"].x, berth["pos"].z), 0.0, Vector2(7.0, 7.0)))
+	var middle := Vector2(float(p["x"]), float(p["z"]))
+	shut.append(piece_floor(middle, 0.0, Vector2(3.4, 3.4)))          # (the trunk's hole or the hearth, and the rack beside it)
+	for head: Dictionary in p["heads"]:
+		var rim: Vector2 = plat_xz(p, float(p["R"]), float(head["ang"]))
+		shut.append(piece_floor((middle + rim) * 0.5, atan2(rim.x - middle.x, rim.y - middle.y), Vector2(1.4, middle.distance_to(rim) * 0.5)))
+	var pieces: Array[Dictionary] = []
+	var taken: Array[PackedVector2Array] = []
+	for i: int in range(5):
+		var usual: Vector2 = deck_seat(p, i) if i < 4 else shelter_spot(p)
+		var ang: float = float(i) / 4.0 * TAU + 0.55 if i < 4 else 0.8
+		var turn: float = -1.6 if i == 4 else (PI if i % 2 == 0 else 0.0)          # (what its yaw is more than its angle)
+		var half: Vector2 = [BENCH, STORE, BENCH, STORE, SHELTER][i] * 0.5
+		if i == 4:          # (the shelter is higher than the huts' eaves)
+			for sub: Dictionary in p["subs"]:
+				huts.append(hut_eaves(p, sub))
+		var best := {"at": usual, "yaw": ang + turn}
+		var there: PackedVector2Array = piece_floor(usual, ang + turn, half)
+		var in_way := func(q: PackedVector2Array, whats: Array[PackedVector2Array]) -> bool: return whats.any(func(o: PackedVector2Array) -> bool: return overlap(q, o))
+		if in_way.call(there, huts) or in_way.call(there, taken):
+			var near: float = INF
+			var r: float = 4.0
+			while r < float(p["R"]) - 1.6 - half.length():
+				for k: int in range(180):
+					var a: float = ang + k * TAU / 180.0
+					var at: Vector2 = plat_xz(p, r, a)
+					if at.distance_to(usual) >= near:
+						continue
+					var wide: PackedVector2Array = piece_floor(at, a + turn, half + Vector2(0.35, 0.35))
+					if in_way.call(wide, huts) or in_way.call(wide, taken) or in_way.call(wide, shut):
+						continue
+					near = at.distance_to(usual)
+					best = {"at": at, "yaw": a + turn}
+				r += 0.3
+			if near == INF:
+				push_warning("Mav's Refuge: no clear place for deck piece %d on %s" % [i, p["name"]])
+		if i < 4 or str(p.get("use", "")) == "waypost":
+			taken.append(piece_floor(best["at"], best["yaw"], half))
+		pieces.append(best)
+	p["deck_pieces"] = pieces
+
+
+## Where a small platform usually has its two benches (0 and 2) and its two stores (1 and 3)
 static func deck_seat(p: Dictionary, i: int) -> Vector2:
 	return plat_xz(p, maxf(3.8, float(p["R"]) - 2.6) * 0.62, float(i) / 4.0 * TAU + 0.55)
 
 
-## Where a small platform has its guard shelter, if it is a flyer camp's waypost (which is settled after its huts)
+## Where a small platform usually has its guard shelter, if it is a flyer camp's waypost (which is settled after its huts)
 static func shelter_spot(p: Dictionary) -> Vector2:
 	return plat_xz(p, maxf(3.8, float(p["R"]) - 2.6) * 0.55, 0.8)
 
@@ -946,14 +1092,14 @@ static func hut_eaves(p: Dictionary, sub: Dictionary) -> PackedVector2Array:
 	return hut_floor(p, sub, float(sub["size"]) * 0.05 + 0.61)
 
 
-## A hut that chance has put over the stair, right beside its opening, or into a hut before it, goes round the platform to the nearest place clear of the
+## A hut that chance has put over the stair, right beside its opening, into a hut before it or in the way of the bough or a rope, goes round the platform to the nearest place clear of the
 ## stair, the bridges, the benches, the guard shelter and the other huts. (No number is drawn for it: all that is laid out later hangs on the row of them)
 func _clear_huts(p: Dictionary) -> void:
 	var huts: Array = p["subs"]
 	for hi: int in range(huts.size()):
 		var sub: Dictionary = huts[hi]
 		var in_another: bool = huts.slice(0, hi).any(func(before: Dictionary) -> bool: return overlap(hut_eaves(p, sub), hut_eaves(p, before)))
-		if not in_another and not overlap(hut_floor(p, sub, 0.4), small_opening(p, 0)):
+		if not in_another and not overlap(hut_floor(p, sub, 0.4), small_opening(p, 0)) and not _bough_in_hut(p, sub):
 			continue
 		var was: float = float(sub["ang"])
 		var found: bool = false
@@ -967,6 +1113,7 @@ func _clear_huts(p: Dictionary) -> void:
 			for j: int in range(4):
 				found = found and not Geometry2D.is_point_in_polygon(deck_seat(p, j), hut_floor(p, sub, 0.9))
 			found = found and not Geometry2D.is_point_in_polygon(shelter_spot(p), hut_floor(p, sub, 1.6))
+			found = found and not _bough_in_hut(p, sub)
 			if found:
 				break
 		if not found:
@@ -1531,6 +1678,7 @@ func _build_branches() -> void:
 					sat["sup_pts"] = sup_pts
 					done = true
 					break
+		_clear_huts(sat)          # (now that its bough and its ropes are known)
 
 
 # ---------------------------------------------------------------------------

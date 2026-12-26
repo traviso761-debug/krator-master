@@ -364,6 +364,27 @@ func _run() -> void:
 				if not is_same(other, hut) and MavsRefugeLayout.overlap(MavsRefugeLayout.hut_eaves(sp_h, hut), MavsRefugeLayout.hut_eaves(sp_h, other)):
 					in_each_other.append(str(sp_h["name"]))
 	ok("Small platforms: no two huts stand in each other, nor their roofs", in_each_other.is_empty(), str(in_each_other.slice(0, 6)))
+	# Nor does anything stand in a hut that belongs on the deck (as placed, by the pieces' own sizes), nor go the bough or a rope through one
+	var in_hut: Array = []
+	var pieces_seen: int = 0
+	for sp_h: Dictionary in layout.sat_plats:
+		for hut: Dictionary in sp_h["subs"]:
+			if layout._bough_in_hut(sp_h, hut):
+				in_hut.append("bough or rope on %s" % sp_h["name"])
+		for pk: String in ["br_common_bench#0", "br_common_store#0", "br_h_guard_shelter#0", "br_common_weapon_rack#0"]:
+			var size_p: Vector3 = mr.interiors._proto_dims.get(pk, Vector3.ZERO)
+			for xf: Transform3D in mr.interiors._placements_outdoor.get(pk, []):
+				var at_p := Vector2(xf.origin.x, xf.origin.z)
+				if absf(xf.origin.y - float(sp_h["y"])) > 0.5 or at_p.distance_to(Vector2(float(sp_h["x"]), float(sp_h["z"]))) > float(sp_h["R"]) * 1.3:
+					continue
+				pieces_seen += 1
+				var floor_p: PackedVector2Array = MavsRefugeLayout.piece_floor(at_p, xf.basis.get_euler().y, Vector2(size_p.x, size_p.z) * 0.5 * xf.basis.get_scale().x)
+				for hut: Dictionary in sp_h["subs"]:
+					if MavsRefugeLayout.overlap(floor_p, MavsRefugeLayout.hut_eaves(sp_h, hut) if size_p.y > 3.0 else MavsRefugeLayout.hut_floor(sp_h, hut)):
+						in_hut.append("%s on %s" % [pk, sp_h["name"]])
+	ok("Small platforms: no bench, store, rack or guard shelter stands in a hut, and no bough or rope goes through one",
+		pieces_seen >= layout.sat_plats.size() * 4 and in_hut.is_empty(), "pieces=%d %s" % [pieces_seen, str(in_hut.slice(0, 6))])
+
 	var no_floor: Array = []
 	var over_point: Array = []
 	var bare_feet: Array = []

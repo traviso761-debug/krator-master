@@ -652,23 +652,13 @@ func _build_platforms_stairs_and_rooms(
 				MavsRefugeTerrainTrees._add_oriented_box_mesh(trim_st, (pa_s + pb_s) * 0.5, sv / maxf(0.1, slen), Vector3(-sin(sa), 0.0, cos(sa)), slen, 0.55, 0.55)
 		elif p.has("sup_pts"):
 			# Overhead bough suspension hawsers for hanging satellites
-			var spts: Array = p["sup_pts"]
-			for sp_i: int in range(spts.size()):
-				var top_p: Vector3 = spts[sp_i]
-				for side_k: float in [-0.75, 0.75]:
-					var rim_a: float = float(sp_i) * PI + side_k
-					for bv: Variant in p["bays"]:          # (its foot not at the head of the stair: 1.9 m to the side that its upper end is on)
-						var ba: float = float((bv as Dictionary)["ang"])
-						if MavsRefugeLayout.ang_dist(rim_a, ba) * float(p["R"]) < 1.9:
-							var st_h: Dictionary = MavsRefugeLayout.stair_of(p, ba, 0)
-							var up_side: float = (Vector2(top_p.x, top_p.z) - (st_h["top"] as Vector2)).dot((st_h["in"] as Vector2).orthogonal())
-							rim_a = ba + (1.9 if up_side > 0.0 else -1.9) / float(p["R"])
-					var rxz: Vector2 = MavsRefugeLayout.plat_xz(p, float(p["R"]) - 0.5, rim_a)
-					var bot_p := Vector3(rxz.x, float(p["y"]), rxz.y)
-					var hv: Vector3 = top_p - bot_p
-					var hlen: float = hv.length()
-					MavsRefugeTerrainTrees._add_oriented_box_mesh(rope_st, (bot_p + top_p) * 0.5, hv / maxf(0.1, hlen), Vector3.RIGHT, hlen, 0.12, 0.12)
-					interiors.places.block(bot_p + Vector3(hv.x, 0.0, hv.z) / hv.y, 0.0, Vector3(1.4, 2.0, 1.4))         # (it leans in over the deck)
+			for rope: PackedVector3Array in MavsRefugeLayout.hawsers(p):
+				var bot_p: Vector3 = rope[0]
+				var top_p: Vector3 = rope[1]
+				var hv: Vector3 = top_p - bot_p
+				var hlen: float = hv.length()
+				MavsRefugeTerrainTrees._add_oriented_box_mesh(rope_st, (bot_p + top_p) * 0.5, hv / maxf(0.1, hlen), Vector3.RIGHT, hlen, 0.12, 0.12)
+				interiors.places.block(bot_p + Vector3(hv.x, 0.0, hv.z) / hv.y, 0.0, Vector3(1.4, 2.0, 1.4))         # (it leans in over the deck)
 
 		# Radial Stair Flights connecting every level `k -> k+1` (`BoxShape3D` smooth ramp collider + stepped visual!)
 		for bv: Variant in p["bays"]:
@@ -1730,37 +1720,15 @@ func _build_satellite_features(
 		if not roof_sts.has("crop_leaf"):
 			var crp_st := SurfaceTool.new(); crp_st.begin(Mesh.PRIMITIVE_TRIANGLES); roof_sts["crop_leaf"] = crp_st
 		var crp_c: SurfaceTool = roof_sts["crop_leaf"]
-		var stairwell: PackedVector2Array = MavsRefugeLayout.small_opening(p, 0, 0.3)          # (no bed over the stair)
-		var r_ring: float = 4.8
-		var ring_idx: int = 0
-		while r_ring < float(p["R"]) - 2.6:
-			var n_beds: int = maxi(4, int(floorf(TAU * r_ring / 5.2)))
-			for bi_c: int in range(n_beds):
-				var a_bed: float = (float(bi_c) + 0.5 + float(ring_idx) * 0.37) / float(n_beds) * TAU
-				var near_sub: bool = false
-				for sub_chk: Variant in p["subs"]:
-					var sd_c: Dictionary = sub_chk
-					if MavsRefugeLayout.ang_dist(a_bed, float(sd_c["ang"])) * r_ring < float(sd_c["size"]) * 0.65 + 2.2:
-						near_sub = true
-				for hd_chk: Variant in p["heads"]:
-					if MavsRefugeLayout.ang_dist(a_bed, float((hd_chk as Dictionary)["ang"])) * r_ring < 3.2:
-						near_sub = true
-				if near_sub:
-					continue
-				var bxz: Vector2 = MavsRefugeLayout.plat_xz(p, r_ring, a_bed)
-				var tan_b := Vector3(-sin(a_bed), 0.0, cos(a_bed))
-				var rad_b := Vector3(cos(a_bed), 0.0, sin(a_bed))
-				var bed_l: float = clampf((TAU * r_ring / float(n_beds)) - 1.1, 2.2, 4.4)
-				var along := Vector2(tan_b.x, tan_b.z) * bed_l * 0.5
-				var across := Vector2(rad_b.x, rad_b.z) * 1.45 * 0.5
-				if MavsRefugeLayout.overlap(PackedVector2Array([bxz + along + across, bxz + along - across, bxz - along - across, bxz - along + across]), stairwell):
-					continue
-				MavsRefugeTerrainTrees._add_oriented_box_mesh(trim_st, Vector3(bxz.x, fy + 0.22, bxz.y), tan_b, rad_b, bed_l, 0.44, 1.45)
-				var crop_h: float = 0.85 if ((bi_c + ring_idx) % 3 == 0) else 0.48
-				MavsRefugeTerrainTrees._add_oriented_box_mesh(crp_c, Vector3(bxz.x, fy + 0.38 + crop_h * 0.5, bxz.y), tan_b, rad_b, bed_l - 0.28, crop_h, 1.18)
-				interiors.places.block(Vector3(bxz.x, fy, bxz.y), atan2(rad_b.x, rad_b.z), Vector3(bed_l, 0.38 + crop_h, 1.45))
-			r_ring += 2.65
-			ring_idx += 1
+		for bed: Dictionary in MavsRefugeLayout.farm_beds(p):
+			var bxz: Vector2 = bed["at"]
+			var bed_l: float = bed["len"]
+			var rad_b := Vector3(cos(float(bed["ang"])), 0.0, sin(float(bed["ang"])))
+			var tan_b := Vector3(-rad_b.z, 0.0, rad_b.x)
+			MavsRefugeTerrainTrees._add_oriented_box_mesh(trim_st, Vector3(bxz.x, fy + 0.22, bxz.y), tan_b, rad_b, bed_l, 0.44, 1.45)
+			var crop_h: float = 0.85 if bool(bed["tall"]) else 0.48
+			MavsRefugeTerrainTrees._add_oriented_box_mesh(crp_c, Vector3(bxz.x, fy + 0.38 + crop_h * 0.5, bxz.y), tan_b, rad_b, bed_l - 0.28, crop_h, 1.18)
+			interiors.places.block(Vector3(bxz.x, fy, bxz.y), atan2(rad_b.x, rad_b.z), Vector3(bed_l, 0.38 + crop_h, 1.45))
 		interiors.register_workstation("sat_farm_%d" % pid, "bough_farmer", Vector3(cx, fy, cz), 0.0, pid)
 		interiors.register_hold_anchor(interiors_root, "sat_farm_hold_%d" % pid, "farm", Vector3(cx, fy + 0.05, cz + 3.6), 0.0, pid, ["grain", "glow_fungus"])
 	var _unused_m := mat_lib

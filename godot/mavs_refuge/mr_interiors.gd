@@ -552,12 +552,6 @@ func _room_doorways(p: Dictionary, rm_d: Dictionary) -> Array[PackedVector2Array
 	return doors
 
 
-static func _floor_of(at: Vector2, yaw: float, half: Vector2) -> PackedVector2Array:
-	var x := Vector2(cos(yaw), -sin(yaw)) * half.x
-	var z := Vector2(sin(yaw), cos(yaw)) * half.y
-	return PackedVector2Array([at + x + z, at - x + z, at - x - z, at + x - z])
-
-
 ## Where a piece goes in a lower room: at `pos`, if it is clear there of the walls, the doors and what is `taken`; or else along the side wall next to it,
 ## turned with the wall, as near to `pos` as it is clear; or, if that is over 3 m off, the nearest clear place in the room. Its floor is added to `taken`.
 func _fit_in_room(p: Dictionary, rm_d: Dictionary, taken: Array[PackedVector2Array], pkey: String, pos: Vector3, yaw: float) -> Transform3D:
@@ -571,11 +565,11 @@ func _fit_in_room(p: Dictionary, rm_d: Dictionary, taken: Array[PackedVector2Arr
 		var n: Vector2 = (c[(i + 1) % 4] - c[i]).normalized().orthogonal()
 		into.append(n if n.dot(middle - c[i]) > 0.0 else -n)
 	var clear := func(at: Vector2, turn: float, gap: float) -> bool:
-		for q: Vector2 in _floor_of(at, turn, half):
+		for q: Vector2 in MavsRefugeLayout.piece_floor(at, turn, half):
 			for i: int in 4:
 				if (q - c[i]).dot(into[i]) < face[i] + 0.03:
 					return false
-		var wide: PackedVector2Array = _floor_of(at, turn, half + Vector2(gap, gap))
+		var wide: PackedVector2Array = MavsRefugeLayout.piece_floor(at, turn, half + Vector2(gap, gap))
 		return not taken.any(func(other: PackedVector2Array) -> bool: return MavsRefugeLayout.overlap(wide, other))
 	var want := Vector2(pos.x, pos.z)
 	var best: Vector2 = want
@@ -606,7 +600,7 @@ func _fit_in_room(p: Dictionary, rm_d: Dictionary, taken: Array[PackedVector2Arr
 								break
 		if near < INF:
 			break
-	taken.append(_floor_of(best, best_yaw, half))
+	taken.append(MavsRefugeLayout.piece_floor(best, best_yaw, half))
 	return Transform3D(Basis(Vector3.UP, best_yaw), Vector3(best.x, pos.y, best.y))
 
 
@@ -818,17 +812,16 @@ func furnish_roost_bays_and_courtyards(layout: MavsRefugeLayout) -> void:
 			continue
 		var sy: float = float(ps["y"]) + 0.03
 		var suse: String = str(ps.get("use", ""))
+		var pieces: Array = ps["deck_pieces"]
 		if suse == "waypost":
-			var wxz: Vector2 = MavsRefugeLayout.shelter_spot(ps)
-			place_prop("br_h_guard_shelter#0", Vector3(wxz.x, sy, wxz.y), -0.8, 1.0, false)
+			place_prop("br_h_guard_shelter#0", Vector3(pieces[4]["at"].x, sy, pieces[4]["at"].y), pieces[4]["yaw"], 1.0, false)
 			place_prop("br_common_weapon_rack#0", Vector3(float(ps["x"]), sy, float(ps["z"])) + Vector3(2.2, 0.0, -1.8), 0.4, 1.0, false)
 		for si_p: int in range(4):
-			var sa_p: float = float(si_p) / 4.0 * TAU + 0.55
-			var sxz_p: Vector2 = MavsRefugeLayout.deck_seat(ps, si_p)
+			var sxz_p: Vector2 = pieces[si_p]["at"]
 			if si_p % 2 == 0:
-				place_prop("br_common_bench#0", Vector3(sxz_p.x, sy, sxz_p.y), sa_p + PI, 1.0, false)
+				place_prop("br_common_bench#0", Vector3(sxz_p.x, sy, sxz_p.y), pieces[si_p]["yaw"], 1.0, false)
 			else:
-				place_prop("br_common_store#0", Vector3(sxz_p.x, sy, sxz_p.y), sa_p, 0.95, false)
+				place_prop("br_common_store#0", Vector3(sxz_p.x, sy, sxz_p.y), pieces[si_p]["yaw"], 0.95, false)
 
 
 func _build_public_council_auditorium(
