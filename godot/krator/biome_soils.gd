@@ -93,6 +93,11 @@ static func table(rules: Dictionary, map: Dictionary, pack: Dictionary) -> Image
 		if s.has("cover") and not OS.get_cmdline_user_args().has("--old-meadow"):
 			cover[s["id"]] = float(s["cover"])
 		broken[s["id"]] = 0.0 if str(n.get("shape", "lumps")) in ["ripples", "plates"] else minf(0.30 + 0.75 * float(n.get("stones", 0.6)), 1.0)
+	# how much of its own colour a stone, a dead cushion or a tussock's red foot keeps in a grass's picture
+	var own := {}
+	for s: Dictionary in rules["soils"]:
+		if s.has("own") and not OS.get_cmdline_user_args().has("--old-meadow"):
+			own[s["id"]] = float(s["own"])
 	var soil := func(row: int, at: int, s: Dictionary, dark: Color, light: Color, keep: float) -> void:
 		var i: int = layer[str(s["soil"])]
 		var p: Dictionary = (pack["soils"] as Array)[i]
@@ -125,7 +130,9 @@ static func table(rules: Dictionary, map: Dictionary, pack: Dictionary) -> Image
 		soil.call(r, 18, rock, grey, hue.call(rock["soil"]), float(rock["keep"]))
 		soil.call(r, 21, {"soil": rock["with"]}, grey, hue.call(rock["with"]), float(rock["keep"]))
 		var sw: Dictionary = b["sward"]
-		soil.call(r, 24, sw, grey, grey, 0.12)
+		# (a grass is dyed with the biome's two greens and an eighth of its picture's own hue; but what in the picture is far from its mean hue, which stands
+		# here, keeps more of its own: with an eighth all over, as it was, the stones and the dead cushions in a turf were green too, the whole one even paint)
+		soil.call(r, 24, sw, grey, hue.call(str(sw["soil"])) if own.has(sw["soil"]) else Color(9.0, 9.0, 9.0), own.get(sw["soil"], 0.12))
 		var up: Array[float] = [0.0]
 		var all := Color(0.0, 0.0, 0.0)
 		var order := bed_order(rock)
@@ -293,6 +300,9 @@ static func switch_on(mat: ShaderMaterial, off: Vector2, maps := false, map_at :
 	mat.set_shader_parameter("bs_c", colour)
 	mat.set_shader_parameter("bs_n", lean)
 	mat.set_shader_parameter("bs_wide_at", (pack["soils"] as Array).size() if wide(pack) else -1)
+	mat.set_shader_parameter("bs_crumbs", 0.0 if OS.get_cmdline_user_args().has("--hard-edges") else 1.0)
+	mat.set_shader_parameter("bs_sheen", 1.0 if OS.get_cmdline_user_args().has("--old-ground-light") else 0.35)
+	mat.set_shader_parameter("bs_back", 2.0 if OS.get_cmdline_user_args().has("--old-ground-light") else 0.25)
 	mat.set_shader_parameter("bs_map_id", tex)
 	mat.set_shader_parameter("bs_map", tex)
 	mat.set_shader_parameter("bs_box", Vector4(float(bx[0]) - off.x, float(bx[1]) - off.y, 1.0 / (float(bx[2]) - float(bx[0])), 1.0 / (float(bx[3]) - float(bx[1]))))

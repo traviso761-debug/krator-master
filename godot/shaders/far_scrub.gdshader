@@ -48,7 +48,7 @@ void fragment() {
 	ALBEDO = land_greened(COLOR.rgb) * (0.44 * v_shade * clamp(1.0 + (g.b - 0.47) * 2.4, 0.2, 1.7));
 	NORMAL = normalize(NORMAL + ((VIEW_MATRIX * vec4(v_right, 0.0)).xyz * (g.r * 2.0 - 1.0) - (VIEW_MATRIX * vec4(0.0, 1.0, 0.0, 0.0)).xyz * (g.g * 2.0 - 1.0)) * 0.9);
 	ROUGHNESS = 0.85;      // (these as near_scrub.gdshader has them)
-	SPECULAR = 0.22;
+	SPECULAR = 0.08;
 	k_specular = SPECULAR;
 	BACKLIGHT = vec3(0.28, 0.34, 0.14);
 	AO = clamp(v_shade, 0.0, 1.0);
@@ -58,4 +58,8 @@ void fragment() {
 void light() {
 	klight_std(NORMAL, LIGHT, VIEW, LIGHT_COLOR, klight_att(ATTENUATION, LIGHT_IS_DIRECTIONAL, LIGHT, VIEW_MATRIX, k_sun_shade),
 		ROUGHNESS, METALLIC, SPECULAR_AMOUNT, k_specular, ALBEDO, BACKLIGHT, DIFFUSE_LIGHT, SPECULAR_LIGHT);
+	// (as near_scrub.gdshader)
+	if (LIGHT_IS_DIRECTIONAL) {
+		DIFFUSE_LIGHT += LIGHT_COLOR * vec3(1.0, 1.0, 0.55) * (0.075 / PI) * k_sun_shade * (1.0 - clamp(dot(NORMAL, LIGHT), 0.0, 1.0) * ATTENUATION);
+	}
 }

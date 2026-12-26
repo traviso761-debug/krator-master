@@ -514,6 +514,38 @@ slice". Sixteen places shot on foot beside the slice said: the ground at one's f
 - **Dry country's grass stands on the biome's own ground** (2026-12-26, a soil's `"cover"`, packed with the grass's share by `krator/biome_soils.gd`; `--old-meadow`): a steppe's or a puna's
   sward near the eye is tufts straight out of the sand or the stones, with a fifth to a third of the ground between them turf; farther off, where a pixel takes in both, the two become one. As a turf with
   an edge it lay on the Bowl's dunes like cut-out mats.
+- **A turf is tufts, and what differs in it keeps its colour** (2026-12-26, `lib/near_ground.gdshaderinc` `ng_gap` and `ng_high`, `near/near_shade`, `near/near_grass`; `--old-meadow`): five steps
+  off a blade is thinner than a pixel, so it is turned to face the eye. All of them were, and with the sun to one's side all of them were dark at once: hairs on green felt. Such a blade takes the light
+  of the turf it stands in now. The short growth stands in tufts a hand or two across, and the shade map draws them (their side to the sun bright, the gaps and the old thatch between them dark), which
+  costs a frame nothing. In a grass's picture what is far from its mean hue, a stone, a dead cushion, a tussock's red foot, keeps `"own"` of its colour (`terrain_rules.json`, a share; `BiomeSoils.table`,
+  `bs_soil`); the rest is dyed with the biome's two greens as before, and the near picture's mean stays the far ground's.
+- **A shrub's shade is not black** (2026-12-26, `near_scrub.gdshader`, `far_scrub.gdshader`): its side away from the sun keeps some of it, as a tree's crown does.
+- **A rough ground seen along its face keeps its colour** (2026-12-26, `esper/es_ground.gdshader` `light()`, `lib/biome_soils` `bs_sheen`, `bs_back`; `--old-ground-light`): this was the root of the owner's "the
+  medium distance ... too pastel-colored". The engine's light is a smooth sheet's, and from a walker's eye level ground lies edge on from some twenty metres off. Toward the sun 40 to 49 % of what the ground
+  gave back from there on was a white sheen, against 12 % three metres off; with the sun behind one it stood 2.1 times as bright at 120 m as at 3. So every meadow turned pale and even past the near grass,
+  whatever its soil. Turf and rubble hide both in their own hollows: a dry soil keeps .35 of its sheen now and brightens by a quarter at the most as it turns its edge to the eye; what is smooth, wet or
+  frozen keeps its own. At Copper Glacier, looking toward the sun, the ground at 118 m was 37 % brighter than at 5 m and is 7 % now, and its colour is stronger by a quarter to a third all the way out.
+- **A shrub is not clipped** (2026-12-26, `xanadu/xa_bushes.gd` `_reach`; `--old-scrub`): all the boughs of a lump ended at one distance from its middle, so a shrub was a set of balls, and the
+  upright one a column. A lump swells and draws in by up to four tenths of its radius now, its dark body with it, one bough in seven of the upper ones is a shoot that stands clear of the rest, and the
+  upright one is broader and lower. As many triangles as before, to within two in a hundred.
+  A wide shrub is several grown together, and those at its edge were near as tall as the one in the middle: a box hedge. They are the lower the farther out they stand, so it is a mound; and a narrow
+  shrub is a low one, where each had been about 2.4 m tall whatever its width, a column. Their leaves are read from a finer copy of their picture (`near_scrub`): from thirty metres a bough was a smooth lobe.
+- **Copper Glacier's tundra is warm and stands in lumps** (2026-12-26, `terrain_rules.json`): its two greens were a grey khaki; the dry one is straw, the lush one olive, and the tundra has cushions and
+  heaves with moss between them.
+- **Where two soils meet the edge crumbles** (2026-12-26, `biome_soils.gdshaderinc` `bs_ground`, `bs_over`; `--hard-edges`): peat lay on the south rim's lichen like spilled paint, and in the Rift a
+  beasts' track cut a patch of leaf litter along a ruled line a metre long. Where a soil's ramp ends it has no share left at all, so nothing that tears the shares can move that end, and what frays the
+  ramps themselves went no finer than thirty centimetres. Within some fifteen metres of the eye they fray at two sizes more, a hand's length and three fingers. And the contact climbs slower there: three
+  steps had each sharpened it (the patch's own ragged edge, the clumps of a step or two, the reliefs' own spread), and their product left the pictures' reliefs a say on two fingers' width. Turf comes
+  apart over ash in tufts, playa breaks along its cracks, lichen grows over peat in mats. A share's mean is as it was, and so is the frame's cost (32,550 cycles by the compiler's count against 32,469, 95 registers).
+- **The glacier's snow lies in drifts** (2026-12-26, `ov_glacier_ice.gdshader`, `xanadu/xa_opal_sites.gd` `_draw_glacier`): two sines had laid it on the snout at Opal in a lattice of lozenges, all of a
+  size, and the tongue was snow to the ground beside the cave's bare ice, a ruled line between them. Its face there is ice now as the cave's shell is, with snow from the brow up.
+- **A loose stone wears its soil's dust and has no black side** (2026-12-26, `lib/loose_stone.gdshaderinc`, `near/crag.gdshader`): a piece of the Catch's white bed was paler than snow, a scrap of paper on
+  ochre gravel. None is paler than weathered limestone now, and where the soil is a dry land's the dust on it is the thicker the paler it is. And a third of two of the scanned rocks' sheets, what the scan
+  never saw, had "no light" written on it: a boulder standing askew in the shade had a hole of pure black.
+- **No field stone lies on its back** (2026-12-26, `krator/rocks/krock_scatter.gd`): six in ten of the smaller ones were turned any way up, and the scans have flat bellies and round backs, so overturned they lay in the turf
+  like saucers. Any side to the front now, leaning as far as 65 degrees.
+- **Volcanic ash has stones in it** (2026-12-26, the soil `ash` in `terrain_rules.json`; the floor of six biomes): it was a smooth brown cloth of small ripples; it lies in low lumps now, with cinders
+  and a tuft of growth here and there.
 - **What stands or sinks with its soil goes over to the next within a stride** (2026-12-26, `biome_soils.gdshaderinc` `BsGround.wide_a`, for the near ground's painter alone; `--old-meadow`): hummocks,
   banks, a dune's waves and the rain's rills. Cut off where the turf itself ends, a hummock was a wall 15 to 20 cm high, and with the sun low beside or before one
   a black pit lay by every bare spot, at Copper Glacier and round every small patch of grit on the Bowl's dunes.

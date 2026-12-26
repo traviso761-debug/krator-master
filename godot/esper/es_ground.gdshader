@@ -1515,6 +1515,9 @@ vec2 forest_tilt = vec2(0.0);
 	NORMAL = normalize((VIEW_MATRIX * vec4(nw, 0.0)).xyz);
 	ROUGHNESS = mix(clamp(mix(0.92, nr.b, 0.6) - wet * wet_gloss, 0.3, 1.0), 1.0, forest_k);
 	SPECULAR = mix(0.35, 0.15, forest_k);
+#ifdef BIOME_SOILS
+	SPECULAR *= mix(bs_sheen, 1.0, smoothstep(0.80, 0.62, ROUGHNESS));      // (light(), below; what is smooth, wet or frozen keeps its own)
+#endif
 	k_specular = SPECULAR;
 	if (temp_overlay > 0.5) {
 		float t_air = site_temp - lapse * (v_w.y - site_h) + temp_shift;
@@ -1547,8 +1550,16 @@ void light() {
 	// The gloss of a face turned from the eye (a gully's lee, seen along its slope) is whole up to the edge of the light and gone past it.
 	// Black rock is all gloss, and the Godthrone's tip had hard-edged holes and rows of dots in it. There it comes in with the light
 	float lit = max(dot(NORMAL, LIGHT), 0.0);
-	klight_std(NORMAL, LIGHT, VIEW, LIGHT_COLOR, klight_att(ATTENUATION, LIGHT_IS_DIRECTIONAL, LIGHT, VIEW_MATRIX, k_sun_shade), ROUGHNESS, METALLIC,
-		SPECULAR_AMOUNT * lit / (lit + max(0.1 - dot(NORMAL, VIEW), 1.0e-5)), k_specular, ALBEDO, BACKLIGHT, DIFFUSE_LIGHT, SPECULAR_LIGHT);
+	// A ROUGH GROUND SEEN ALONG ITS FACE (2026-12-26). The engine's light is a sheet's. From a walker's eye level ground lies edge on from some twenty
+	// metres off, and a sheet seen so throws the sun back along itself: toward the sun close on half of the ground's light was a white sheen, against an
+	// eighth at one's feet, and with the sun behind one it stood over twice as bright as there. So each meadow turned pale and even past the near grass.
+	// Turf and rubble hide that in their own hollows (tussocks and stones do it near by): a dry soil keeps bs_sheen of its sheen, and brightens by
+	// bs_back at the most as it turns its edge to the eye
+	float edge_on = klight_schlick(dot(NORMAL, VIEW));
+	float back = (1.0 + dot(LIGHT, VIEW)) * ROUGHNESS - 0.5;      // (klight_std's own, there fd90_m1)
+	float held = (1.0 + min(back, bs_back) * edge_on) / (1.0 + back * edge_on);
+	klight_std(NORMAL, LIGHT, VIEW, LIGHT_COLOR, held * klight_att(ATTENUATION, LIGHT_IS_DIRECTIONAL, LIGHT, VIEW_MATRIX, k_sun_shade), ROUGHNESS, METALLIC,
+		SPECULAR_AMOUNT / held * lit / (lit + max(0.1 - dot(NORMAL, VIEW), 1.0e-5)), k_specular, ALBEDO, BACKLIGHT, DIFFUSE_LIGHT, SPECULAR_LIGHT);
 #else
 	klight_std(NORMAL, LIGHT, VIEW, LIGHT_COLOR, klight_att(ATTENUATION, LIGHT_IS_DIRECTIONAL, LIGHT, VIEW_MATRIX, k_sun_shade),
 		ROUGHNESS, METALLIC, SPECULAR_AMOUNT, k_specular, ALBEDO, BACKLIGHT, DIFFUSE_LIGHT, SPECULAR_LIGHT);

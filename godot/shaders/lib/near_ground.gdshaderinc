@@ -229,10 +229,15 @@ float ng_tall(vec2 b, float g, float rank, vec4 kind) {
 	return kind.x * mix(0.26, 1.12, pow(b.x, 1.9)) * (0.60 + 0.40 * g) * mix(0.76 - 0.10 * ng_meadow, 1.18 + 0.12 * ng_meadow, rank)
 		* step(b.y, max(min(g * mix(0.45 - 0.27 * ng_meadow, 1.55 + 0.27 * ng_meadow, rank), 0.96) * kind.y, fringe)) * step(0.05, g);
 }
+// the turf's own tufts, a hand or two across: 0 in the middle of one, 1 in the gap between two
+float ng_gap(vec2 s) { return 0.65 * ng_vn(s, 600, 43) + 0.35 * ng_vn(s, 1500, 57); }
+// how much taller than the growth beside it one stands
+float ng_high(float gap) { return mix(1.0, mix(1.60, 0.45, smoothstep(0.28, 0.72, gap)), ng_meadow); }
 // the short growth between them: how tall it stands (metres) and how much of it there is (0 to 1). Where there is little of it, it stands in tufts with
 // bare ground between, not as a blade here and a blade there; and where there is next to none, none
 vec2 ng_short(vec2 toe, float g, float rank, vec4 kind) {
-	return vec2(kind.z * mix(0.55 - 0.15 * ng_meadow, 1.35 + 0.30 * ng_meadow, rank) * (0.70 + 0.30 * g), kind.w * mix(0.66, 1.08, rank)
-		* smoothstep(-0.10, 0.14, 1.45 * g - 0.12 - 0.65 * ng_vn(toe, 600, 43) - 0.35 * ng_vn(toe, 1500, 57)) * smoothstep(0.09, 0.22, g));
+	float gap = ng_gap(toe);
+	return vec2(kind.z * mix(0.55 - 0.15 * ng_meadow, 1.35 + 0.30 * ng_meadow, rank) * (0.70 + 0.30 * g) * ng_high(gap), kind.w * mix(0.66, 1.08, rank)
+		* smoothstep(-0.10, 0.14, 1.45 * g - 0.12 - gap) * smoothstep(0.09, 0.22, g));
 }
 #endif

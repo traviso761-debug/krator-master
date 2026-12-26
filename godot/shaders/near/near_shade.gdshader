@@ -107,9 +107,23 @@ void fragment() {
 		// outshone the blades. Half as much past the fine map, where a blade is drawn broader and in the whole field's colour)
 		vec3 here = ng_grass(texelFetch(ng_wide, ivec2(floor(s * 8.0)) & ivec2(1023), 0).a);
 		vec2 grown = ng_short(s, here.x, rank, here.z > 0.5 ? NG_BUNCH : kind);
+		float gap = ng_gap(s);
+		float high = ng_high(gap);
+		grown.x /= high;
 		float deep = grown.x * grown.y * (tx < 0.05 ? 1.0 : 0.5) * (0.6 + 0.8 * ng_vn(s, 4200, 19));
 		sun *= max(through * exp(-3.5 * deep * min(1.0 / max(climb, 0.05), 3.0)), 0.25);
 		sky *= 1.0 - min(3.0 * deep, 0.45);
+		// (and it stands in tufts with old thatch in them: the side the sun is on is bright, the other and the gap behind it dark, and between the mats one
+		// looks down on the soil. From ten steps off a blade is thinner than a pixel, and what one sees of a turf are these; with nothing between a blade and
+		// a hummock it was green felt)
+		float body = smoothstep(0.015, 0.07, grown.x) * grown.y * ng_meadow;
+		float fall = 0.55 * grown.x * grown.y * (high - ng_high(ng_gap(s + dir * 0.10))) / 0.10;
+		sun *= clamp(1.0 + fall / max(climb, 0.12), 0.30, 1.5);
+		vec2 u = s + 0.10 * (vec2(ng_vn(s, 900, 201), ng_vn(s, 900, 203)) - 0.5);
+		float mats = tx < 0.05 ? 0.55 * ng_vn(u, 1900, 71) + 0.45 * ng_vn(u, 4700, 73) : ng_vn(u, 1300, 71);
+		float dark = smoothstep(0.42, 0.68, 0.45 * gap + 0.55 * mats) * body;
+		sun *= 1.0 - 0.62 * dark;
+		sky *= 1.0 - 0.38 * dark;
 	}
 	// (by night the light comes from the moons and the giant, any way: only the sky counts. The ranges' and the clouds' shade is here for the
 	// blades and the stones, which would each ask for it a hundred times over)

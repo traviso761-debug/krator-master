@@ -501,10 +501,12 @@ func _draw_glacier(R: Dictionary) -> void:
 			# moraine's debris on its margins and its snout
 			var qe := absf(c) / W
 			var snow := smoothstep(700.0, 1700.0, a) * (1.0 - smoothstep(0.55, 0.95, qe)) * 0.85
-			# round the station's portal (its snowy cornice shell, _station_cave) the face is the shell's: snow, no grit
+			# round the station's portal (its shell, _station_cave) the face is the shell's: bare ice, snow from the brow up, hardly any grit
+			# (snow all the way down, as it was, ended at the shell's ice along a ruled line from the brow to the ground)
 			var by_portal := (1.0 - smoothstep(26.0, 70.0, absf(c))) * (1.0 - smoothstep(50.0, 130.0, a))
-			snow = maxf(snow, 0.8 * by_portal)
-			var debris := maxf(smoothstep(0.6, 1.0, qe), (1.0 - smoothstep(0.0, 90.0, a)) * 0.55) * (1.0 - snow)
+			var brow := 0.0 if by_portal <= 0.0 else smoothstep(0.80, 0.97, th / maxf(_tongue_th(R, a + 34.0 + 70.0 * qe * qe, c, p), 0.1))
+			snow = maxf(snow, 0.8 * by_portal * brow)
+			var debris := maxf(smoothstep(0.6, 1.0, qe), (1.0 - smoothstep(0.0, 90.0, a)) * 0.55) * (1.0 - snow) * (1.0 - 0.7 * by_portal)
 			CC.append(Color(snow, clampf(th / float(R["t"]), 0.0, 1.0), debris, 1.0))
 	for ia in na - 1:
 		for ic in NC:

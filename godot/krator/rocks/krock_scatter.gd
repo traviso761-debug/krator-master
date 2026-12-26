@@ -370,7 +370,11 @@ static func _try(G: Object, cls: String, C: Dictionary, x: float, z: float, h: i
 	var tilt := Basis(Vector3(cos(ta), 0.0, sin(ta)), deg_to_rad(float(C.get("tilt_deg", 15))) * float(u.call(0xDEE3)))
 	var rot := Basis.IDENTITY
 	var r_world := mr * maxf(sx, sz)
-	if not key.begins_with("F:") and r_world < float(D.get("small_any_rotation_r", 0.9)) and u.call(0xEFF4) < 0.6:
+	if own and r_world < float(D.get("small_any_rotation_r", 0.9)) and u.call(0xEFF4) < 0.6:
+		# (a scan's belly is flat and its back round: overturned it lay in the turf like a saucer. So any side to the front, and leaning as far as 65 degrees)
+		var to_side: float = u.call(0x1111) * TAU
+		rot = Basis(Vector3(cos(to_side), 0.0, sin(to_side)), deg_to_rad(65.0) * float(u.call(0x2222))) * Basis(Vector3.UP, u.call(0x3333) * TAU)
+	elif not key.begins_with("F:") and r_world < float(D.get("small_any_rotation_r", 0.9)) and u.call(0xEFF4) < 0.6:
 		rot = Basis(Quaternion(Vector3(u.call(0x1111) - 0.5, u.call(0x2222) - 0.5, u.call(0x3333) - 0.5).normalized(), u.call(0x4444) * TAU))
 	var B := lean * Basis(Vector3.UP, yaw) * tilt * rot * Basis.from_scale(Vector3(sx, sy, sz))
 	var slope01 := clampf((1.0 - up) / 0.35, 0.0, 1.0)

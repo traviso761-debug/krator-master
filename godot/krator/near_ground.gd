@@ -226,7 +226,7 @@ func lend(m: ShaderMaterial) -> void:
 	var org: Vector2 = _origin
 	m.set_shader_parameter("ng_shift", Vector2(fposmod(org.x, 256.0), fposmod(org.y, 256.0)))
 	m.set_shader_parameter("noise_off", org)
-	for k: String in ["bs_map_id", "bs_rules", "bs_box", "bs_pairs"]:
+	for k: String in ["bs_map_id", "bs_rules", "bs_box", "bs_pairs", "bs_crumbs"]:
 		m.set_shader_parameter(k, (region.get("mat_ground") as ShaderMaterial).get_shader_parameter(k))
 
 
@@ -265,7 +265,7 @@ func _sheet(m: int) -> Sheet:
 # the biomes' map and table, and what their soils are like, on a pass that reads them
 func _rules_to(m: ShaderMaterial) -> void:
 	var g: ShaderMaterial = region.get("mat_ground")
-	for k: String in ["bs_map_id", "bs_rules", "bs_box", "bs_pairs"]:
+	for k: String in ["bs_map_id", "bs_rules", "bs_box", "bs_pairs", "bs_crumbs"]:
 		m.set_shader_parameter(k, g.get_shader_parameter(k))
 	m.set_shader_parameter("ng_soils", ImageTexture.create_from_image(soils_table()))
 
@@ -762,7 +762,7 @@ func _make_stones() -> void:
 	var m := ShaderMaterial.new()
 	m.shader = STONE
 	var g: ShaderMaterial = region.get("mat_ground")
-	for k: String in ["bs_map_id", "bs_rules", "bs_box", "bs_pairs", "bs_c", "bs_n"]:
+	for k: String in ["bs_map_id", "bs_rules", "bs_box", "bs_pairs", "bs_crumbs", "bs_c", "bs_n"]:
 		m.set_shader_parameter(k, g.get_shader_parameter(k))
 	m.set_shader_parameter("grain", 0.0 if OS.get_cmdline_user_args().has("--smooth-stones") else 1.0)
 	m.set_shader_parameter("scan_c", ImageTexture.create_from_image(c))

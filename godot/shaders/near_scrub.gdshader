@@ -19,6 +19,10 @@ void vertex() {
 	// (a bough turns with its shrub: until 2026-12-26 it did not, and half of a turned shrub's grew back into it, their edges to the eye)
 	mat3 m = mat3(MODEL_MATRIX);
 	VERTEX += mat3(normalize(m[0]), normalize(m[1]), normalize(m[2])) * CUSTOM0.xyz * min(pow(abs(determinant(m)), 1.0 / 3.0), 2.0);
+#ifdef BODY
+	// (the body draws in toward its foot: between the lowest boughs one saw the straight edge it ends on)
+	VERTEX.xz = mix(MODEL_MATRIX[3].xz, VERTEX.xz, mix(0.68, 1.0, smoothstep(0.05, 0.50, (VERTEX.y - MODEL_MATRIX[3].y) / max(length(m[1]), 0.01))));
+#endif
 	VERTEX.y += near_lift(MODEL_MATRIX[3].xz, distance(MODEL_MATRIX[3].xyz, MAIN_CAM_INV_VIEW_MATRIX[3].xyz));
 	v_w = VERTEX;
 	v_n = NORMAL;
@@ -41,7 +45,7 @@ void fragment() {
 	ALBEDO = c * t.r * 0.80 * mix(vec3(0.90, 0.99, 1.12), vec3(1.08, 1.0, 0.80), t.r);
 #else
 	vec2 ux = dFdx(UV), uy = dFdy(UV);
-	vec4 t = texture(leaves, UV);
+	vec4 t = texture(leaves, UV, -0.9);      // (a finer copy than the pixel asks for: in the coarse ones a bough of leaves was a smooth lobe from thirty metres)
 	// (a leaf in the open is warmer than one in the others' shade)
 	ALBEDO = c * t.r * 1.06 * mix(vec3(0.90, 0.99, 1.12), vec3(1.08, 1.0, 0.80), t.r);
 #endif
@@ -64,15 +68,15 @@ void fragment() {
 	ROUGHNESS = 0.85;
 	SPECULAR = 0.08;      // (more, and against a low sun its rim was white: a rough leaf seen along its face)
 	k_specular = SPECULAR;
-#ifdef BODY
 	AO = mix(0.35, 1.0, v_deep.x);
-#else
-	AO = v_deep.x;
-#endif
 	AO_LIGHT_AFFECT = 0.35;
 }
 
 void light() {
 	klight_std(NORMAL, LIGHT, VIEW, LIGHT_COLOR, klight_att(ATTENUATION, LIGHT_IS_DIRECTIONAL, LIGHT, VIEW_MATRIX, k_sun_shade),
 		ROUGHNESS, METALLIC, SPECULAR_AMOUNT, k_specular, ALBEDO, BACKLIGHT, DIFFUSE_LIGHT, SPECULAR_LIGHT);
+	// (a shrub's own shade keeps some of the sun, which comes in from leaf to leaf, as a tree's does: lib/crown_light. Its side away from the sun was black)
+	if (LIGHT_IS_DIRECTIONAL) {
+		DIFFUSE_LIGHT += LIGHT_COLOR * vec3(1.0, 1.0, 0.55) * (0.075 / PI) * k_sun_shade * (1.0 - clamp(dot(NORMAL, LIGHT), 0.0, 1.0) * ATTENUATION);
+	}
 }

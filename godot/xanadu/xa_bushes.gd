@@ -242,13 +242,16 @@ static func parts_of(b: Array, high: Callable) -> Array:
 			u.append(hsh(floorf(T.origin.x * 8.0) + k * 31.0, floorf(T.origin.z * 8.0) + j * 57.0))
 		var d := sqrt((k + 0.25) / n)
 		var a := k * 2.39996 + 0.8 * u[0]
-		var at := T.origin + T.basis.x * (0.66 * d * cos(a)) + T.basis.z * (0.66 * d * sin(a))
+		var at := T.origin + T.basis.x * (0.70 * d * cos(a)) + T.basis.z * (0.70 * d * sin(a))
 		at.y = float(high.call(at.x, at.z)) + sunk
-		var r := lerpf(1.12, 0.86, d) * (0.84 + 0.32 * u[1]) / sqrt(n)
-		var basis := Basis(Vector3.UP, u[2] * TAU).scaled(Vector3(rx * r, T.basis.y.length() * (1.0 - 0.36 * d * d) * (0.80 + 0.28 * u[3]), rz * r))
+		# (a mound: young growth low and small round the old. With the outer ones nearly as high as the middle its sides stood straight, like a box hedge's)
+		var r := lerpf(1.18, 0.78, d) * (0.80 + 0.40 * u[1]) / sqrt(n)
+		var tall := (1.0 - 0.52 * d * d) * (0.80 + 0.32 * u[3])
+		var basis := Basis(Vector3.UP, u[2] * TAU).scaled(Vector3(rx * r, T.basis.y.length() * tall, rz * r))
 		var c: Color = b[2]
 		var tone := 0.88 + 0.24 * u[4]
-		out.append([Transform3D(basis, at), (int(b[1]) + int(u[5] > 0.6)) % SHAPES.size(), Color(c.r * tone, c.g * tone, c.b * tone, c.a)])
+		var shape := 2 if u[5] > (0.5 if k > 0 else 0.8) else 0      # (never the upright one: among the others it stood up like a chimney)
+		out.append([Transform3D(basis, at), shape, Color(c.r * tone, c.g * tone, c.b * tone, c.a)])
 	return out
 
 
@@ -299,6 +302,8 @@ func _stands(ci: float, cj: float, from := Vector2.ZERO, reach := INF, far := fa
 	var yaw := hsh(ci + 61.0, cj + 17.0) * TAU
 	var hgt := HEIGHT * sh.y * (0.8 + 0.4 * hsh(ci + 3.0, cj + 41.0))
 	var rw := r * sh.x
+	if not _old:
+		hgt = minf(hgt, rw * (1.25 + 0.5 * hsh(ci + 3.0, cj + 41.0)))      # (a narrow one is a low one: each was as high as the widest, and stood there like a pillar)
 	var basis := Basis(Vector3.UP, yaw).scaled(Vector3(rw, hgt, rw * (0.8 + 0.25 * hsh(ci + 71.0, cj + 2.0))))
 	return [Transform3D(basis, Vector3(x, y - 0.25, z)), shape, bush_colour(float(b[3]), float(b[4])) * LIFT, climb]
 
@@ -504,7 +509,8 @@ static func far_mesh() -> ArrayMesh:
 
 
 ## the shapes: (width, height) against the painted bush's radius and HEIGHT. A domed mound, an upright shrub, a low spreading one
-const SHAPES: Array[Vector2] = [Vector2(1.0, 1.0), Vector2(0.78, 1.35), Vector2(1.08, 0.86)]
+## (the upright one was .78 wide and 1.35 high until 2026-12-26: beside a path a clipped column. Its lumps stand 1.3 high as they are)
+static var SHAPES: Array[Vector2] = [Vector2(1.0, 1.0), Vector2(0.78, 1.35) if OS.get_cmdline_user_args().has("--old-scrub") else Vector2(1.0, 0.86), Vector2(1.08, 0.86)]
 ## each shape's lumps (x, y, z, radius) in a unit bush
 const LUMPS := [
 	[Vector4(0.0, 0.55, 0.0, 0.62), Vector4(0.42, 0.42, 0.18, 0.46), Vector4(-0.36, 0.40, 0.30, 0.44),
@@ -524,9 +530,16 @@ static func near_mesh(shape: int) -> ArrayMesh:
 	return _bush_mesh(shape) if OS.get_cmdline_user_args().has("--old-scrub") else scrub_mesh(shape)
 
 
+## how far a lump reaches on a side, as a share of its radius: no shrub grows as a ball, and where all its boughs ended at one distance it was a clipped one.
+## Broad swellings and hollows, .6 to 1.4, a lump's own by its salt
+static func _reach(d: Vector3, salt: float) -> float:
+	return 1.0 + 0.135 * (sin(3.3 * d.x + salt) + sin(3.9 * d.z + 2.1 * d.y + 1.7 * salt) + sin(4.3 * d.y - 2.9 * d.x + 2.9 * salt))
+
+
 ## A SHRUB OF REAL LEAVES, of unit radius and height (2026-12-26; --old-scrub the one below, whose leaves were ovals a hand's length and more, drawn by the
 ## script on cards that lay flat on the lumps: ten metres off a heap of straw). Round a dark body boughs of juniper or of close small leaves
-## (godot/tools/bake_scrub_leaves.py): two of three stand out of it, the third lies on it like a shingle. thin: the same shrub with every third of its
+## (godot/tools/bake_scrub_leaves.py): two of three stand out of it, the third lies on it like a shingle, and one in seven of the upper ones is a shoot, half
+## as long again, that stands clear of the rest. thin: the same shrub with every third of its
 ## boughs, half as large again: what is drawn of it farther off, and what casts its shadow, four times over in the sun's maps
 static func scrub_mesh(shape: int, thin := false) -> ArrayMesh:
 	var lumps: Array = LUMPS[shape]
@@ -534,7 +547,8 @@ static func scrub_mesh(shape: int, thin := false) -> ArrayMesh:
 	rng.seed = 7741 + shape * 131
 	var st := SurfaceTool.new()
 	st.begin(Mesh.PRIMITIVE_TRIANGLES)
-	for L: Vector4 in lumps:
+	for a in lumps.size():
+		var L: Vector4 = lumps[a]
 		var sph := SphereMesh.new()
 		sph.radius = 1.0
 		sph.height = 2.0
@@ -545,7 +559,8 @@ static func scrub_mesh(shape: int, thin := false) -> ArrayMesh:
 		var I: PackedInt32Array = arr[Mesh.ARRAY_INDEX]
 		for t in I:
 			var v := V[t]
-			var p := Vector3(L.x, L.y, L.z) + v * L.w * 0.80
+			var far_out := _reach(v, shape * 5.0 + a)
+			var p := Vector3(L.x, L.y, L.z) + v * L.w * 0.76 * (far_out if v.y > 0.1 else minf(far_out, 0.92))      # (below it no boughs cover it)
 			p.y = maxf(p.y, 0.0)
 			var k := _shade(p, v.y).r
 			st.set_color(Color(k, k, k))
@@ -570,11 +585,13 @@ static func scrub_mesh(shape: int, thin := false) -> ArrayMesh:
 			var fr := sqrt(maxf(1.0 - fy * fy, 0.0))
 			var fa := q * 2.39996 + rng.randf() * 0.6
 			var d := Vector3(cos(fa) * fr, fy, sin(fa) * fr)
-			var root := mid + d * L.w * (0.80 if q % 3 < 2 else 0.95)
+			var shoot := q % 7 == 3 and fy > -0.15
+			var root := mid + d * L.w * _reach(d, shape * 5.0 + a) * (0.92 if shoot else (0.80 if q % 3 < 2 else 0.95))
 			var hidden := root.y < 0.04
 			for e in lumps.size():
 				var E: Vector4 = lumps[e]
-				hidden = hidden or e != a and root.distance_to(Vector3(E.x, E.y, E.z)) < 0.72 * E.w
+				var to := root - Vector3(E.x, E.y, E.z)
+				hidden = hidden or e != a and to.length() < 0.72 * E.w * _reach(to.normalized(), shape * 5.0 + e)
 			var r3 := Vector3(rng.randf_range(-1, 1), rng.randf_range(-1, 1), rng.randf_range(-1, 1))
 			var sz := rng.randf_range(0.17, 0.30)
 			var own := Vector2(rng.randi() % 2, rng.randi() % 2 + (0 if shape == 1 else 2))
@@ -587,7 +604,11 @@ static func scrub_mesh(shape: int, thin := false) -> ArrayMesh:
 			var ay := (d + Vector3.UP * 0.55 + r3 * 0.25).normalized()
 			var ax := ay.cross(r3).normalized()
 			var low := -0.75 if thin else -0.55
-			if q % 3 == 2:
+			if shoot:
+				ay = (d * 0.8 + Vector3.UP + r3 * 0.45).normalized() * 1.55
+				ax = ay.cross(r3).normalized()
+				low = -0.60
+			elif q % 3 == 2:
 				ax = d.cross(r3).normalized()
 				ay = (ax.cross(d).normalized().lerp(Vector3.UP, 0.35) + d * 0.35).normalized()
 				ax = ax * 1.35

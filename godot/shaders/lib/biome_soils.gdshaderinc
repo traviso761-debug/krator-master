@@ -20,6 +20,10 @@ uniform sampler2D bs_rules : filter_nearest, repeat_disable;      // the table (
 uniform float bs_cell = 64.0;                                     // the map's cell, metres
 uniform int bs_pairs = 0;                                         // the table's row where the borders begin
 uniform int bs_wide_at = -1;                                      // the pictures' layer with the scanned rock wall, the next two a meadow and a stony slope; -1: none
+uniform float bs_open_from = 24.0;                                // metres: from here on open ground is read from the wide pictures too, wholly at 3.3 times as far
+uniform float bs_sheen = 0.35;                                       // how much of its sheen a dry soil keeps, and how much brighter it gets as it turns its edge to an eye
+uniform float bs_back = 0.25;                                        // with the sun behind it: es_ground.gdshader's light() (--old-ground-light: 1 and 2, a smooth sheet's)
+uniform float bs_crumbs = 1.0;                                    // near the eye the soils' edges crumble by their reliefs; 0: cut clean, as they were (--hard-edges)
 #ifdef BIOME_SOILS_MAPS
 uniform int bs_debug = 0;                                         // 1 the biomes and their line, 2 the soils' slots, 3 dished
 #endif
@@ -471,28 +475,33 @@ BsSoil bs_soil(int s, float lush, vec2 uv, uvec3 grad, float eye, float detail) 
 	BsSoil o;
 	vec4 c = bs_read(t0, uv, gx, gy, eye);
 	o.h = c.a;
-	o.g = bs_grain(t0, bs_t(at + 2, row).a, uv, gx, gy, eye, detail);
+	vec4 t2 = bs_t(at + 2, row);
+	o.g = bs_grain(t0, t2.a, uv, gx, gy, eye, detail);
 	if (at == 24) {
+		// (the biome's two greens; what is far from the picture's mean hue, t2, keeps its own: krator/biome_soils.gd table)
 		vec3 g = mix(bs_t(37, row).rgb, bs_t(38, row).rgb, lush);
-		o.c = bs_dye(c.rgb, g * 0.34, g * 1.92, t0.z);
+		o.c = bs_dye(c.rgb, g * 0.34, g * 1.92, mix(0.12, t0.z, smoothstep(0.10, 0.55, length(c.rgb / max(dot(c.rgb, BS_LUM), 1.0e-3) - t2.rgb))));
 	} else {
-		o.c = bs_dye(c.rgb, bs_t(at + 1, row).rgb, bs_t(at + 2, row).rgb, t0.z);
+		o.c = bs_dye(c.rgb, bs_t(at + 1, row).rgb, t2.rgb, t0.z);
 	}
 	return o;
 }
 
-// where two grounds overlap the one that stands higher shows, grain by grain: how much of the second, whose share is s. Its mean is s at any
-// distance: the reliefs of every picture are spread alike (tools/pack_biome_soils.py by_rank), and rough is how much of that spread is left in
-// a pixel (grad: the place's derivatives). (By the higher of share times relief, as it was, a soil with a third of the ground showed on a tenth
+// where two grounds overlap the one that stands higher shows, grain by grain: how much of the second, by the odds of its share (bs_odds). Its mean is
+// the share at any distance: the reliefs of every picture are spread alike (tools/pack_biome_soils.py by_rank), and rough is how much of that spread is
+// left in a pixel (grad: the place's derivatives). (By the higher of share times relief, as it was, a soil with a third of the ground showed on a tenth
 // of it, and far off on none, and where the second soil changed from one to another the first ran through alone, a thin line)
-float bs_over(float s, float ha, float hb, uvec3 grad) {
-	s = clamp(s, 1.0e-4, 0.9999);
+// crumbs: 1 where the share is one torn into patches already. Its odds climb so fast that the reliefs had a say on two fingers' width of an edge, and
+// soils lay on each other like cut paper: there they climb slower, a hand's breadth of the edge crumbles, and a crumb or two lies farther out. (By the
+// pixel's metres and not the eye's: a number more held through the reading of the second soil, and the ground at one's feet is past its 95 registers)
+float bs_over(float odds, float ha, float hb, uvec3 grad, float crumbs) {
 	// (the pictures are read four times finer along a slanting view than across it: the pixel's metres as they see them)
 	vec2 foot = vec2(length(unpackHalf2x16(grad.x)), length(unpackHalf2x16(grad.y)));
 	float px = max(min(foot.x, foot.y), 0.25 * max(foot.x, foot.y));
 	float near = 1.0 - smoothstep(0.015, 0.09, px);      // (past that a stone is no longer seen, and what the relief would draw is its picture's own repeat, a weave)
 	float rough = 4.83 * near / (1.0 + 3.2 * px);       // how far two reliefs differ, in the .06 over which one gives way
-	return 1.0 / (1.0 + exp(-(log(s / (1.0 - s)) * sqrt(1.0 + rough * rough) + 28.4 * near * (hb - ha))));
+	odds = mix(clamp(odds, -9.21, 9.21) * sqrt(1.0 + rough * rough), odds / (1.0 + 0.02 * abs(odds)), near * crumbs);
+	return 1.0 / (1.0 + exp(-(odds + 28.4 * near * (hb - ha))));
 }
 
 // the metres to the line of the pair pr (a, b) at cell coordinates g, by hand: a cell of another pair signs its metres for its
@@ -748,6 +757,11 @@ BsGround bs_ground(vec3 pw, vec3 ps, vec3 dx, vec3 dy, vec3 nrm, float up, float
 	// (over it all: past the first metres the grain alone reads as felt, and past the drawn stones the drifts have to say what they are)
 	// (What hangs on the eye goes into the colour alone, below: the snow and the wet ground are cut by this one, and their edges crept as one came nearer)
 	o.slow = 0.38 * fray + 0.16 * n6 + 0.24 * n16 + 0.18 * n40;
+	// (And near the eye the shares fray at two sizes more, a hand's length and three fingers. Where a soil's ramp ends it has no share left at all, so nothing
+	// that tears the shares below can move that end: peat lay in lichen like spilled paint, and litter ended beside a beasts' track along a ruled line)
+	if (pxm < 0.11) {
+		fray += bs_crumbs * (0.22 * bs_vn(q * 6.0 + vec2(3.0, 9.0), pxm * 6.0) + 0.15 * bs_vn(q * 15.0 + vec2(5.0, 2.0), pxm * 15.0) - 0.185);
+	}
 	float torn = 2.5 * (1.0 - 0.27 * smoothstep(0.0, 11.0, pxm)) * (1.0 - smoothstep(12.5, 29.0, pxm));
 #ifndef NEAR_LIE
 	// FROM AFAR (past some fifty metres) a hillside is seen aslant: many metres of its fall in a pixel and few of its width. The round drifts that tear the
@@ -1044,7 +1058,7 @@ BsGround bs_ground(vec3 pw, vec3 ps, vec3 dx, vec3 dy, vec3 nrm, float up, float
 		} else {
 			float grass = clamp(o.sward, 0.0, 1.0);
 			float broken = (1.0 - grass) * bs_t((two & 63) + 1, (two & 8191) >> 6).a;
-			float much = smoothstep(24.0, 80.0, eye) * max(grass, broken);
+			float much = smoothstep(bs_open_from, 3.333 * bs_open_from, eye) * max(grass, broken);
 			if (much > 0.01) {
 				bool turf = grass > broken;
 				vec4 w = bs_open(turf ? 1 : 2, ps, nrm, grad) * much;
@@ -1115,10 +1129,12 @@ BsGround bs_ground(vec3 pw, vec3 ps, vec3 dx, vec3 dy, vec3 nrm, float up, float
 			// (the lesser of the two stands in clumps of a step or two, and the other between them in scars. By their reliefs alone, a third of the ground
 			// all over was the same tufts, or the same few stones, of a picture in every tile of it: in rows, or laid as paving. Which of the two a clump
 			// is of hangs on their names and not on their order: where the lesser becomes the greater the clumps ran into scars at a ruled line)
-			s2 = bs_torn(s2, ((two & 8191) < (two >> 13) ? 1.75 : -1.75) * unpackHalf2x16(edge).y, 4.0 - 4.0 * smoothstep(10.0, 45.0, eye));
+			// (from here on it is the odds. A share that all but ends here ends for good: no crumbs along the line where it does)
+			float feet = 1.0 - smoothstep(10.0, 45.0, eye);
+			s2 = bs_odds(s2, ((two & 8191) < (two >> 13) ? 1.75 : -1.75) * unpackHalf2x16(edge).y, 4.0 * feet) - 8.0 * feet * bs_crumbs * (1.0 - smoothstep(0.012, 0.06, s2));
 			uvec2 grain = uvec2(packHalf2x16(a.g.xy), packHalf2x16(a.g.zw));
 			BsSoil b = bs_soil(two >> 13, unpackHalf2x16(held.w).y, pw.xz, grad, eye, unpackHalf2x16(edge).x);
-			float k = bs_over(s2, a.h, b.h, grad);
+			float k = bs_over(s2, a.h, b.h, grad, bs_crumbs);
 			a.c = mix(a.c, b.c, k);
 			a.h = mix(a.h, b.h, k);
 			a.g = mix(vec4(unpackHalf2x16(grain.x), unpackHalf2x16(grain.y)), b.g, k);
@@ -1135,7 +1151,7 @@ BsGround bs_ground(vec3 pw, vec3 ps, vec3 dx, vec3 dy, vec3 nrm, float up, float
 		a.c *= clamp(mean / max(drawn, vec3(0.004)), vec3(0.4), vec3(2.5));
 	}
 	a.c = mix(a.c, mean, far);
-	float k = o.rock > 0.004 ? mix(bs_over(o.rock, a.h, unpackHalf2x16(rock_held.z).y, grad), o.rock, far) : 0.0;
+	float k = o.rock > 0.004 ? mix(bs_over(bs_odds(o.rock, 0.0, 0.0), a.h, unpackHalf2x16(rock_held.z).y, grad, 0.0), o.rock, far) : 0.0;
 	o.slow = unpackHalf2x16(held.z).y;      // (slow light and dark over it all: past the first metres the grain alone reads as felt)
 	o.rockc = r.c;
 	o.alb = mix(a.c, r.c, k) * (1.0 + o.slow * (1.0 - 0.7 * o.rock));

@@ -175,7 +175,9 @@ void vertex() {
 		vec3 en = normalize(vec3(q.x - mid.x, (q.y - 0.22) * 0.9 + 0.18, q.z - mid.z));
 		// (far off, the short growth is the ground's own nap and is lit as the ground is: blade by blade it was a rash of dark dots on a pale slope)
 		float nap = ng_meadow * smoothstep(6.0, 30.0, dist);
-		v_n = normalize(mix(bn, turf ? mix(vec3(0.0, 1.0, 0.0), gn, nap) : en, turf ? mix(0.30, 0.90, nap) : clamp(0.42 + 0.012 * dist, 0.42, 0.80)) + vec3(0.0, 0.22, 0.0));
+		// (a blade thinner than a pixel faces the eye, and so do all of them: with the sun to one's side every one of them was dark at once, hairs on a felt)
+		float even = ng_meadow * smoothstep(1.4, 0.5, hw / px);
+		v_n = normalize(mix(bn, turf ? mix(vec3(0.0, 1.0, 0.0), gn, nap) : en, turf ? mix(mix(0.30, 0.72, even), 0.90, nap) : clamp(0.42 + 0.012 * dist, 0.42, 0.80)) + vec3(0.0, 0.22, 0.0));
 		float sun;
 		float open;
 		// (how close the short growth stands: where it is thin each blade has the sun to itself. Shaded like one deep in a meadow it was a black hair on a
@@ -183,7 +185,7 @@ void vertex() {
 		float close = turf ? smoothstep(0.30, 0.80, g) : 1.0;
 		if (turf) {
 			// a low sun reaches only the tops: it has crossed the more blades the deeper it comes, and the tussocks before them
-			sun = exp(-max(1.0 - q.y, 0.0) * H * 7.5 * mix(0.2, 1.0, close)) * mix(1.0, mix(0.62, 0.92, ng_meadow * smoothstep(0.25, 0.85, q.y)),
+			sun = exp(-max(1.0 - q.y, 0.0) * H * mix(7.5, 4.5, even) * mix(0.2, 1.0, close)) * mix(1.0, mix(0.62, 0.92, ng_meadow * smoothstep(0.25 - 0.20 * even, 0.85 - 0.30 * even, q.y)),
 				smoothstep(0.15, 0.70, g * kind.y * mix(0.45, 1.5, thick)));
 			sun = mix(sun, 1.0, 0.75 * nap);
 			open = mix(mix(0.80, 0.42, close), 1.0, smoothstep(0.0, 0.75, q.y));

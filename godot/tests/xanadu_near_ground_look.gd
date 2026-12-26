@@ -251,7 +251,7 @@ func _view(v: Array, region: RefCounted, near: NearGround, cam: Camera3D, sun: D
 func _also(what: String, to: String, region: RefCounted) -> void:
 	var was := []
 	for q: String in what.get_slice(":", 1).split(","):
-		for m: ShaderMaterial in [region.get("mat_ground"), region.get("mat_near")]:
+		for m: ShaderMaterial in [region.get("mat_ground"), region.get("mat_near")] + Array(region.get("_near_followers")):
 			if m != null:
 				was.append([m, q.get_slice("=", 0), m.get_shader_parameter(q.get_slice("=", 0))])
 				m.set_shader_parameter(q.get_slice("=", 0), str_to_var(q.get_slice("=", 1)))

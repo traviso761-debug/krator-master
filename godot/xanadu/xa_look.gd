@@ -265,7 +265,8 @@ func _light_up(sky: Node, env: Environment, low_tier: bool) -> void:
 static func in_the_sun(sun: float, alt: float, g: Dictionary) -> Vector2:
 	# (what a meadow in this sun gives back: its ground the less the lower the sun, its blades, which stand every way, as much at any hour)
 	var meadow := maxf(0.14 * sun * (0.3 + 0.4 * maxf(sin(deg_to_rad(alt)), 0.0)), 1.0e-5)
-	return Vector2(0.6 * meadow, 1.0 + (MEADOW / meadow / float(g["exposure"]) - 1.0) / float(g["adapt"]))
+	# (half of it counts: along its face and against the sun ground gives back some three quarters of it, in the shade a sixth. es_ground.gdshader's light())
+	return Vector2(0.5 * meadow, 1.0 + (MEADOW / meadow / float(g["exposure"]) - 1.0) / float(g["adapt"]))
 
 
 ## at the end of each of the sky's updates, which have set the sun, the air and the exposure anew: the day's own light over them

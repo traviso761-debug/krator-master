@@ -57,6 +57,15 @@ vec2 gi_voronoi3_fast(vec3 x, out vec3 out_rmin) {
 	return vec2(sqrt(d1), sqrt(d2));
 }
 
+// value noise (0..1), quintic
+float gi_noise(vec3 x) {
+	vec3 i = floor(x), f = x - i;
+	f = f * f * f * (f * (f * 6.0 - 15.0) + 10.0);
+	float a = mix(mix(gi_hash3(i).x, gi_hash3(i + vec3(1.0, 0.0, 0.0)).x, f.x), mix(gi_hash3(i + vec3(0.0, 1.0, 0.0)).x, gi_hash3(i + vec3(1.0, 1.0, 0.0)).x, f.x), f.y);
+	float b = mix(mix(gi_hash3(i + vec3(0.0, 0.0, 1.0)).x, gi_hash3(i + vec3(1.0, 0.0, 1.0)).x, f.x), mix(gi_hash3(i + vec3(0.0, 1.0, 1.0)).x, gi_hash3(i + vec3(1.0)).x, f.x), f.y);
+	return mix(a, b, f.z);
+}
+
 void vertex() {
 	v_wp = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz;
 	v_wn = normalize((MODEL_MATRIX * vec4(NORMAL, 0.0)).xyz);
@@ -78,8 +87,13 @@ void fragment() {
 	float debris_w = clamp(v_col.b, 0.0, 1.0);
 
 	// 1. Organic snow/firn mantle mask: upper glacier plateau, overhanging cornice, rime ledges & lateral snowbanks
-	float rime_n = 0.5 + 0.28 * sin(v_wp.x * 0.42 + sin(v_wp.z * 0.46) * 1.7 + v_wp.y * 0.31)
-		+ 0.22 * cos(v_wp.z * 1.25 - v_wp.x * 1.05 + v_wp.y * 0.82);
+	// (it lies in drifts longer than high, each its own. By two sines it lay on the snout's face in a lattice of lozenges, all of a size)
+	vec3 rq = vec3(v_wp.x * 0.15, v_wp.y * 0.46, v_wp.z * 0.15);
+	float rime_n = 0.5 + 1.2 * (gi_noise(rq + 7.3) - 0.5);
+	if (dist < 260.0) {
+		rime_n += 0.62 * (gi_noise(rq * 3.1 + 19.7) - 0.5) + 0.30 * (gi_noise(rq * 9.7 + 3.1) - 0.5) * detail_fade;
+	}
+	rime_n = clamp(rime_n, 0.0, 1.0);
 	float shelf_snow = (1.0 - interior) * smoothstep(0.54, 0.84, wn.y) * smoothstep(0.32, 0.70, rime_n) * 0.80;
 	float snow_m = clamp(max(v_col.r + (rime_n - 0.50) * 0.30 * (1.0 - abs(v_col.r * 2.0 - 1.0)), shelf_snow), 0.0, 1.0);
 	snow_m = smoothstep(0.26, 0.74, snow_m);

@@ -163,7 +163,9 @@ void fragment() {
 		sc = textureGrad(scan_c, UV, du, dv);
 		vec4 sn = textureGrad(scan_n, UV, du, dv);
 		ls = dot(sc.rgb, vec3(0.333)) / 0.29;
-		ao = sn.a;
+		// (a third of two of the sheets is what the scan never saw, an underside or the bottom of a cleft, and its bake wrote "no light" there: in the
+		// shade a boulder standing a little askew had a hole of pure black in it)
+		ao = max(sn.a, 0.25);
 		// the scan's own frame, from the way its picture lies on the surface
 		vec3 pa = cross(dyw, n);
 		vec3 pb = cross(n, dxw);

@@ -45,9 +45,17 @@ vec3 loose_stone(vec3 w, vec2 uv, vec3 rock, vec3 dust, float id, float over, in
 	tone *= 1.0 + 0.75 * grain;
 	float up = clamp(n.y, 0.0, 1.0);
 	float low = smoothstep(-0.05, 0.50, over);
+	// (no stone that has lain in the open is paler than weathered limestone: a piece of a white bed as it broke, lighter than snow, was a scrap of
+	// paper on a desert's gravel)
+	const vec3 LUMA = vec3(0.2126, 0.7152, 0.0722);
+	float lies = max(dot(dust, LUMA), 0.001);
+	float pale = max(dot(rock, LUMA), 0.001);
+	rock *= min(1.0, 0.45 / pale);
+	// (and in a dry land it wears the dust it lies in, of which one sees the more the paler the stone is; a meadow's dark soil the rain washes off)
+	float coat = 0.28 * smoothstep(0.07, 0.13, lies) * smoothstep(1.5, 3.5, min(pale, 0.45) / lies);
 	vec3 c = rock * (0.80 + 0.45 * fract(id * 17.3));
-	c = mix(c, dust, 0.30 + 0.25 * up * up + 0.25 * (1.0 - low));      // (dust on top, and more of it at the foot)
+	c = mix(c, dust, min(0.30 + coat + 0.25 * up * up + 0.25 * (1.0 - low), 1.0));      // (dust on top, and more of it at the foot)
 	c *= max(0.28 + 0.72 * tone, 0.12);
-	open = mix(0.35, 1.0, low) * sn.a;
+	open = mix(0.35, 1.0, low) * max(sn.a, 0.25);      // (never none: near/crag.gdshader says why)
 	return c * mix(0.62, 1.0, low);
 }
