@@ -71,6 +71,7 @@ static func iron(z: Node3D) -> void:
 	Sets.on(z, r, 3, func(_L: float) -> void:      # two beds against the west wall, and between them the sign: three swords, straight
 		for s: float in [-1.0, 1.0]:
 			k.put(_iron_bed(k), Transform3D(Basis.IDENTITY, Vector3(s * 3.1, 0, 0.10)))
+			z.bed(Vector3(s * 3.1, 0.40, 1.15), Vector3.BACK, {"quilt": true})
 			k.sol_box(s * 3.1 - 0.72, 0, 0, s * 3.1 + 0.72, 0.8, 2.35)
 			k.bx("fe", s * 1.86 - 0.28, 0.0, 0.05, s * 1.86 + 0.28, 0.62, 0.55, 0.01)
 			k.bx("fe.b", s * 1.86 - 0.05, 0.62, 0.25, s * 1.86 + 0.05, 0.86, 0.35, 0.003)
@@ -259,6 +260,7 @@ static func school(z: Node3D) -> void:
 		k.bx("wo.#26335c", s * 2.28 - 1.02, 0.44, back + 0.25, s * 2.28 + 1.02, 0.56, -0.85, 0.05, "b")
 		k.bx("mu.cm", s * 2.28 - 1.04, 0.445, back + 0.95, s * 2.28 + 1.04, 0.575, back + 1.25, 0.04, "b")
 		k.put(Parts.bolster(k, "wo.#1d274a", 0.13, 1.5, "mu.cm"), Transform3D(Basis.IDENTITY, Vector3(s * 2.28, 0.56, back + 0.50)))
+		z.bed(Vector3(s * 2.28, 0.56, back + 1.38), Vector3.BACK)
 		k.push(Transform3D(Basis.IDENTITY, Vector3(s * 2.28, 1.35, back + 0.01)))      # a lamp in a hollow
 		k.lathe_z("ad.#6d5136", Vector3.ZERO, 0.20, 0.004, 24)
 		k.mould(EARTH, Cd.ring(24, 0.20), PackedVector2Array([v2(0.0, 0.0), v2(0.02, 0.05), v2(0.07, 0.07), v2(0.13, 0.04), v2(0.17, 0.0)]), true, 0.3)
@@ -344,6 +346,7 @@ static func monk(z: Node3D) -> void:
 	# where he sleeps, he says
 	k.bx("mu.cm", 10.35, 0.0, -13.9, 11.35, 0.045, -11.4, 0.016, "b")
 	k.bx("wo.#cfc6b4", 10.45, 0.035, -12.05, 11.25, 0.115, -11.50, 0.025, "b")
+	z.bed(Vector3(10.85, 0.05, -12.95), Vector3.BACK)
 	for q in 7:      # and the rest of his books, along the wall, their backs to it
 		k.bx(["pp.wh", "mu.cm", "pp.wh"][q % 3], 10.0 + 0.0, 0.10 * q + 0.002, -16.95 + 0.01 * sin(q * 3.0), 10.34, 0.10 * q + 0.092, -16.45 + 0.012 * sin(q * 2.0), 0.004)
 	k.put(Parts.stand_lamp(k, 1.15, "ln.wh", "blk"), Transform3D(Basis.IDENTITY, Vector3(13.6, 0, -19.3)))
@@ -624,6 +627,7 @@ static func god(z: Node3D) -> void:
 		k.bx("ghat", -0.62, 0.0, -1.16, 0.62, 0.42, 1.16, 0.05, "b")
 		k.bx("mu.cm", -0.55, 0.42, -1.05, 0.55, 0.50, 1.05, 0.03, "b")
 		k.put(Parts.bolster(k, "mu.cm", 0.09, 0.8, "mu.cm"), Transform3D(Basis.IDENTITY, Vector3(0, 0.50, -0.86)))
+		z.bed(Vector3(0, 0.50, 0.04), Vector3.BACK)
 		k.sol_box(-0.62, 0, -1.16, 0.62, 0.48, 1.16)
 		k.pop()
 	for q: Array in [[2.0, 9.2, 0.46], [1.6, 10.3, 0.42], [2.1, 11.4, 0.50], [1.5, 12.5, 0.44], [-0.9, 13.4, 0.40], [-1.2, 14.7, 0.44], [-0.6, 16.0, 0.42], [0.7, 17.0, 0.46], [2.2, 17.2, 0.42], [3.6, 16.6, 0.40]]:
@@ -704,6 +708,7 @@ static func voth(z: Node3D) -> void:
 		k.bx("sk.#4b2560", -1.10, 0.36, -0.38, 1.10, 0.50, 0.40, 0.04, "b")
 		for e: float in [-1.0, 1.0]:
 			k.put(Parts.bolster(k, "sk.#331845", 0.11, 0.66, "gbeat"), Transform3D(Basis(Vector3.UP, PI * 0.5), Vector3(e * 0.96, 0.50, 0.0)))
+		z.bed(Vector3(0, 0.50, 0), Vector3(-s, 0, 0))
 		k.sol_box(-1.15, 0, -0.45, 1.15, 0.6, 0.42)
 		k.pop()
 	k.bx("blk", 12.35, 0.0, 13.1, 13.85, 0.34, 14.5, 0.012, "b")      # between them a black stone; on it the one white thing
@@ -786,6 +791,7 @@ static func pantry(z: Node3D) -> void:
 	for j in 4:
 		var x := 9.3 + 2.35 * j
 		k.put(_plain_bed(k, j), Transform3D(Basis.IDENTITY, Vector3(x, 0, -33.9)))
+		z.bed(Vector3(x, 0.52, -32.78), Vector3.BACK)
 		k.sol_box(x - 0.50, 0, -33.9, x + 0.50, 0.55, -31.85)
 		if j < 3:
 			k.bx("floorw", x + 1.15, 0.0, -34.0, x + 1.20, 2.05, -31.7, 0.0, "b")

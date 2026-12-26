@@ -285,9 +285,11 @@ static func _valets(z: Node3D) -> void:
 			var zz := 12.9 + 2.55 * j
 			k.push(Transform3D(Basis(Vector3.UP, -PI * 0.5 * s), Vector3(-2.0 if s > 0.0 else -16.0, 0.0, zz)))
 			_cupboard(k, ["cr", "tq", "or"][(j + int(s > 0.0)) % 3], ["ma", "nv", "gr"][(j + int(s > 0.0)) % 3], j + int(s > 0.0) * 3)
+			z.bed(Vector3(-0.02, 0.77, 0.55), Vector3.LEFT)
 			k.pop()
 	k.push(Transform3D(Basis(Vector3.UP, -PI * 0.5), Vector3(-2.0, 0.0, 10.35)))
 	_cupboard(k, "go", "cr", 7)
+	z.bed(Vector3(-0.02, 0.77, 0.55), Vector3.LEFT)
 	k.pop()
 	# the long table: boots, brushes, somebody's cards; a line of bells on springs, each with a colour under it
 	Rooms.furnish(z, r, [["xanadu_common_table", 0.6, -4.4, 90.0], ["xanadu_common_table", 0.6, -2.5, 90.0], ["xanadu_common_bench", -0.4, -4.0, 90.0], ["xanadu_common_bench", 1.6, -4.2, 90.0], ["xanadu_common_hearth", -1.4, 8.6, 180.0], ["xanadu_common_chest", 3.0, 8.7, 180.0], ["xanadu_common_wall_shelves", 5.6, -8.7, 0.0], ["xanadu_common_robe_rack", 5.6, -7.0, -90.0], ["xanadu_common_stool", -0.4, 6.0, 20.0], ["xanadu_common_stool", -2.2, 6.3, 70.0], ["xanadu_common_low_table", -1.4, 5.2, 0.0]])

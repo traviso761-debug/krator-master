@@ -390,6 +390,7 @@ static func _bed(z: Node3D) -> void:
 	_mist(k, Rooms.p3(r, 0.2, 0.0, 0.2))
 	k.push(Transform3D(Basis(Vector3.UP, PI * 0.5), Rooms.p3(r, 0.2, 0.0, 0.2)))
 	k.put(Craft.barge(k, true), Transform3D.IDENTITY)
+	z.bed(Vector3(0, 0.90, -0.15), Vector3.BACK, {"state": true})
 	k.put(Parts.glass_lamp(k, 0.10, 0.62, "g.oil", "brass"), Transform3D(Basis.IDENTITY, Vector3(0, 2.50, 3.38)))
 	k.sol_hull(PackedVector3Array([Vector3(-1.6, 0, -1.4), Vector3(1.6, 0, -1.4), Vector3(-1.6, 0, 1.4), Vector3(1.6, 0, 1.4), Vector3(0, 0, -2.9), Vector3(0, 0, 2.9), Vector3(-1.6, 1.0, -1.4), Vector3(1.6, 1.0, -1.4), Vector3(-1.6, 1.0, 1.4), Vector3(1.6, 1.0, 1.4), Vector3(0, 1.0, -2.9), Vector3(0, 1.0, 2.9)]))
 	var at: Vector3 = (k.xf as Transform3D) * Vector3(0, 2.30, 3.38)
@@ -550,6 +551,7 @@ static func _plain(z: Node3D) -> void:
 		k.bx("beam", s - 0.03, 0.32, -0.98, s + 0.03, 0.40, 0.98, 0.004)
 	k.put(Parts.cushion(k, "mu.wh", 0.80, 1.92, 0.15, "mu.wh"), Transform3D(Basis.IDENTITY, Vector3(0, 0.34, 0)))
 	k.put(Parts.cushion(k, "mu.cm", 0.50, 0.32, 0.12, "mu.cm"), Transform3D(Basis(Vector3.UP, 0.10), Vector3(0.02, 0.47, 0.70)))
+	z.bed(Vector3(0, 0.50, -0.06), Vector3.FORWARD)
 	Parts.cloth(k, "mu.gy", 1.3, 1.3, 26, 18, func(u: float, v: float) -> Vector3:
 		var s := (u - 0.5) * 1.42
 		var over := maxf(0.0, absf(s) - 0.43)

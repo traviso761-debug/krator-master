@@ -1936,6 +1936,45 @@ def arms(t, A, T, how):
     return A, T
 
 
+SEAT = .56      # how high the hip joint of whoever sits is over the floor: a bench of .45 and what lies between
+
+
+def seated(t, A, T):
+    """whoever sits, on a seat as high as the house has them: the clips were made for chairs of any height. The feet stay where they stand, hip and knee
+    go down and up for it, and everything over the hip goes along"""
+    b, A, T = t.b, A.copy(), T.copy()
+    A0, T0 = A.copy(), T.copy()
+    at = lambda n, A, T: A[:, JX[n]] @ b.j(n) + T[:, JX[n]]
+    by = SEAT - at('Hips', A, T)[:, 1].mean()
+    feet = [JX[S + q] for S in ('Left', 'Right') for q in ('Foot', 'ToeBase')]
+    T[:, [i for i in range(len(JOINTS)) if i not in feet], 1] += by
+
+    def least(u, v):      # the least turn that takes u to v
+        x, c = np.cross(u, v), (u * v).sum(1)
+        K = np.zeros((len(u), 3, 3))
+        K[:, 0, 1], K[:, 0, 2], K[:, 1, 0], K[:, 1, 2], K[:, 2, 0], K[:, 2, 1] = -x[:, 2], x[:, 1], x[:, 2], -x[:, 0], -x[:, 1], x[:, 0]
+        return np.eye(3) + K + K @ K / (1 + c)[:, None, None]
+
+    for S in ('Left', 'Right'):
+        up, kn, an = S + 'UpLeg', S + 'Leg', S + 'Foot'
+        s0, k0, w = at(up, A0, T0), at(kn, A0, T0), at(an, A0, T0)
+        s1 = at(up, A, T)
+        l1, l2 = np.linalg.norm(b.j(kn) - b.j(up)), np.linalg.norm(b.j(an) - b.j(kn))
+        d = w - s1
+        l = np.linalg.norm(d, axis=1, keepdims=True)
+        u = d / l
+        l = np.clip(l, abs(l1 - l2) + .01, (l1 + l2) * .995)
+        q = (l1 ** 2 - l2 ** 2 + l * l) / (2 * l)
+        p = k0 - (s0 + w) / 2
+        p = unit(p - u * (p * u).sum(1, keepdims=True))
+        k1 = s1 + u * q + p * np.sqrt(np.maximum(l1 ** 2 - q * q, 0))
+        R1 = least(unit(k0 - s0), unit(k1 - s1)) @ A0[:, JX[up]]
+        R2 = least(unit(w - k0), unit(w - k1)) @ A0[:, JX[kn]]
+        A[:, JX[up]], T[:, JX[up]] = R1, s1 - R1 @ b.j(up)
+        A[:, JX[kn]], T[:, JX[kn]] = R2, k1 - R2 @ b.j(kn)
+    return A, T
+
+
 def move(t, g, name, step=1):
     """a movement of the table on this body: matrices, and the net's knots"""
     src, fps, hang, *more = MOVES[name]
@@ -1944,6 +1983,8 @@ def move(t, g, name, step=1):
     A, T, went = frames(t.c, movement(t.c, src), loop, cut)
     if loop:
         A, T = closed(A, T)
+    if hang is CHAIR:
+        A, T = seated(t, A, T)
     how = next((m for m in more if m in ('hang', 'clasp', 'behind')), None)
     if how:
         A, T = arms(t, A, T, how)

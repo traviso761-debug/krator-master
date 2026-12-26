@@ -321,6 +321,7 @@ static func _north(z: Node3D, k: Cd, r: Dictionary) -> void:
 		var c: float = pairs[i]
 		k.push(Transform3D(Basis.IDENTITY, Vector3(c, 0.0, 0.0)))
 		_berth(k, i)
+		z.bed(Vector3(0.0, 0.58, -0.60), Vector3(1.0 if i % 2 else -1.0, 0, 0), {"shut": i != 2})
 		k.pop()
 		var d: Dictionary = z.leaves("Berth%d" % i, fr * Transform3D(Basis.IDENTITY, Vector3(c, 0.0, 0.012)), PITCH * 2.0 - 0.01, TALL, func(q: Cd, s: float) -> void:
 			q.push(Transform3D(Basis.IDENTITY, Vector3(-s * PITCH * 0.5, 0.0, 0.0)))

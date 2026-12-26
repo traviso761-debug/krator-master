@@ -328,6 +328,7 @@ static func _beds(z: Node3D, k: Cd, r: Dictionary, rng: RandomNumberGenerator) -
 				k.put(_box(k), Transform3D(Basis.IDENTITY, a))
 				var how := rng.randi() % 6
 				k.put(_felt(k, 0 if how < 4 else how - 3), Transform3D(Basis.IDENTITY, a + Vector3(0, 0, BED - 0.10)))
+				z.bed(a + Vector3(0.0, 0.62, 0.53), Vector3.RIGHT, {"shut": how < 4})
 				k.put(Regalia.armour(k, "bk", "bron"), Transform3D(Basis(Vector3.UP, 0.06 * sin(i * 2.7 + e)), a + Vector3(0.95 * sg if i < at.size() - 1 else 0.5 * sg, 0, BED + 0.92)))
 				if how % 2 == 1:
 					k.put(_roll(k), Transform3D(Basis.IDENTITY, a + Vector3(0.3, 2.42, 0.55)))
@@ -402,6 +403,7 @@ static func _ends(z: Node3D, k: Cd, r: Dictionary) -> void:
 		k.push(Transform3D(Basis.IDENTITY, Vector3(0, 0.14, 0)))
 		k.put(_box(k), Transform3D.IDENTITY)
 		k.put(_felt(k, 1, "wo.wh"), Transform3D(Basis.IDENTITY, Vector3(0, 0, BED - 0.10)))
+		z.bed(Vector3(0.0, 0.62, 0.53), Vector3.RIGHT, {"first": true})
 		k.pop()
 		for s: float in [-1.0, 1.0]:
 			k.put(Gate.hair(k, 0, 3.6, "hairw"), Transform3D(Basis(Vector3.UP, 0.8 * s), Vector3(s * 1.95, 0, 0.42))))

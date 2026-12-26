@@ -298,6 +298,7 @@ static func _men(z: Node3D) -> void:
 				var c := q * (g + 0.08 + w * 0.5)
 				for y: float in [0.46, 1.74]:
 					var shut := (n * 7 + 3) % 40 < 9      # (nine of them were up all night)
+					z.bed(Vector3(c, y + 0.205, -0.60), Vector3(-q, 0, 0), {"shut": shut})
 					k.put(_curtain(k, w, shut), Transform3D(Basis(Vector3.UP, 0.0), Vector3(c, y + 0.955, -0.075)) * Transform3D(Basis.IDENTITY.scaled(Vector3(1.0 if n % 2 == 0 else -1.0, 1, 1)) if shut else Basis.IDENTITY, Vector3.ZERO))
 					# whoever sleeps here has left their shoes: below the upper one's ladder, before the lower one's drawer
 					var sx := c + (0.62 * q if y < 1.0 else -0.62 * q)
@@ -589,6 +590,7 @@ static func _women(z: Node3D) -> void:
 		var x := MIDX + (i - 9.5) * PITCH
 		for s: float in [-1.0, 1.0]:
 			k.put("womanbed", Transform3D(Basis(Vector3.UP, 0.0 if s < 0.0 else PI), Vector3(x, 0, MIDZ + s * 2.55)))
+			z.bed(Vector3(x, 0.43, MIDZ + s * 1.46), Vector3(0, 0, -s), {"quilt": true})
 			# what stands on the board over a pillow: a cup, a comb, a stone from home
 			var j := i * 2 + int(s > 0.0)
 			var at := Vector3(x + 0.22 * sin(j * 2.1), 1.016, MIDZ + s * 2.59)

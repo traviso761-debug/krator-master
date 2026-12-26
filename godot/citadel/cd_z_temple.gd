@@ -1164,7 +1164,7 @@ static func _cells(z: Node3D, k: Cd) -> void:
 	k.bx("smok.w", 0.0, 0.0, 8.0, 1.62, 0.05, 28.0, 0.0, "ns")
 	k.pop()
 	for j in 3:
-		z.prop("xanadu_common_bench", Vector3(X0 + 0.34, 0.0, 10.3 + 7.6 * j), PI * 0.5, 1.0, PALE)
+		z.prop("xanadu_common_bench", Vector3(X0 + 0.34, 0.0, [12.9, 17.95, 23.1][j]), PI * 0.5, 1.0, PALE)
 	k.put(Parts.jar(k, 0.9, "terr", "terr"), Transform3D(Basis.IDENTITY, Vector3(-25.4, 0.0, 8.7)))
 	k.put(Parts.jar(k, 0.6, "terr", "terr"), Transform3D(Basis.IDENTITY, Vector3(-26.0, 0.0, 8.5)))
 	Garden.flags(k, Vector3(X0, 3.7, 8.2), Vector3(X1, 3.7, 17.0), 0.5)

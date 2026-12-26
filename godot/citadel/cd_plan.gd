@@ -247,8 +247,8 @@ static func rooms() -> Array:
 		_r("harem.valide", "the Valide's salon", rect(-192, 85.6, -172, 103), 0.9, 10.0, {"who": "h"}),
 		_r("harem.night", "the Valide's night room", rect(-170.6, 85.6, -161.4, 103), 0.9, 6.0, {"who": "h", "bed": 2}),
 		_r("harem.vision", "the theatre of the Vision", rect(-202, 85.6, -193.4, 103), 0.9, 10.0, {"who": "h"}),
-		_r("harem.first", "the first consort's rooms", rect(-192, 47.4, -183.2, 58.6), 0.9, 5.0, {"who": "h", "bed": 2}),
-		_r("harem.second", "the second consort's rooms", rect(-182, 47.4, -176.1, 58.6), 0.9, 5.0, {"who": "h", "bed": 2}),
+		_r("harem.first", "the first consort's rooms", rect(-192, 47.4, -183.2, 58.6), 0.9, 5.0, {"who": "h", "bed": 1}),
+		_r("harem.second", "the second consort's rooms", rect(-182, 47.4, -176.1, 58.6), 0.9, 5.0, {"who": "h", "bed": 1}),
 		_r("harem.princes", "the princes' rooms", rect(-202, 60, -193.4, 84), 0.9, 5.0, {"who": "h", "bed": 3}),
 		_r("harem.winter", "the winter garden", rect(-202, 26, -178, 46), 0.9, 11.0, {"who": "h"}),
 		# under the court

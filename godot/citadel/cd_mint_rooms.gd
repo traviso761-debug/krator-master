@@ -526,6 +526,7 @@ static func _box_bed(z: Node3D, k: Cd) -> void:
 	k.put(Bath.pad(k, "mu.#a59a84", 2.16, 1.20, 0.13), Transform3D(Basis.IDENTITY, Vector3(0.0, Y0 - 0.06, 0.66)))
 	k.put(Bath.pad(k, "wo.#3b352f", 1.36, 1.22, 0.05), Transform3D(Basis(Vector3.UP, 0.015), Vector3(0.36, Y0 + 0.068, 0.67)))
 	k.put(Bath.pad(k, "mu.#b5aa94", 0.38, 0.72, 0.12), Transform3D(Basis(Vector3.UP, 0.06), Vector3(-0.84, Y0 + 0.07, 0.66)))
+	z.bed(Vector3(-0.02, Y0 + 0.08, 0.66), Vector3.RIGHT)
 	k.bx("oak", -0.30, 1.40, 0.012, 0.30, 1.42, 0.17, 0.003)      # a shelf: a lamp, a key
 	k.put(Old.flame(k), Transform3D(Basis.IDENTITY, Vector3(-0.12, 1.42, 0.09)))
 	k.tube("fe", PackedVector3Array([Vector3(0.05, 1.427, 0.10), Vector3(0.20, 1.427, 0.075)]), 0.005, 5, true)

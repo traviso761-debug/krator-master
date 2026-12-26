@@ -189,6 +189,7 @@ static func _bed(z: Node3D, k: Cd, C: Dictionary, bed: Vector2, to: float) -> vo
 		rows.append(row)
 	k.sheet(C["cover"], rows, false, 1.0, true)
 	k.sol_cyl(Vector3.ZERO, 1.06, 0.48)
+	z.bed(Vector3(-cos(to) * 0.05, 0.50, -sin(to) * 0.05), Vector3(cos(to), 0, sin(to)))
 	for i in 2:
 		var a := to + PI + (i - 0.5) * 0.72
 		k.put(Parts.cushion(k, C["linen"], 0.62, 0.40, 0.15, C["linen"]), Transform3D(Basis(Vector3.UP, -a - PI * 0.5) * Basis(Vector3.RIGHT, -0.32), Vector3(cos(a) * 0.70, 0.525, sin(a) * 0.70)))

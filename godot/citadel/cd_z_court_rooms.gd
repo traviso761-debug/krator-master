@@ -356,6 +356,8 @@ static func _company(z: Node3D) -> void:
 	var r := Rooms.dress(z, "court.company", {"bands": [[0.0, 0.16, "old.d", 0.02], [0.16, 9.0, "wax.w"]], "door": {"o": FRAME.merged({"rev": "wax.w"}, true)},
 		"wall_h": 4.6, "ceil": {"k": "beams", "beam": "beam.k", "bracket": "beam.k", "gold": "beam.k", "gap": 1.75, "board": "smok.w", "h": 0.30, "w": 0.24, "wells": [hole]}}, {"win": {1: win}})
 	k.sol_floor(r["poly"], 0.0)
+	# up to the wall: whoever goes on watch goes by this door, and is not seen again for four hours
+	k.put(Old.postern(k), Transform3D(Basis.IDENTITY, Vector3(65.15, 0.0, -42.0)))
 	# the floor, and the path they have worn round the fire: three times, whoever goes on watch
 	k.flat("flag.d", r["poly"], 0.0)
 	var way: Array = [PackedVector3Array(), PackedVector3Array()]
@@ -487,6 +489,7 @@ static func _shelf(z: Node3D, k: Cd, r: Dictionary) -> void:
 		var w := -24.45 + 1.38 * j
 		var at := Transform3D(Basis(Vector3.UP, 0.015 * sin(j * 2.0)), Vector3(c.x + 3.40, y, w))
 		k.put(Bath.pad(k, "wo.#857d6e", 1.92, 0.80, 0.07), at)
+		z.bed(at * Vector3(0.0, 0.072, 0.0), Vector3.LEFT)
 		if j % 3 != 2:      # a blanket folded in four, or as it was thrown off
 			k.push(at * Transform3D(Basis.IDENTITY, Vector3(-0.72, 0.06, 0)))
 			for i in 3:

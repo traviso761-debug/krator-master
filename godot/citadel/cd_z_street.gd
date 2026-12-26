@@ -174,7 +174,14 @@ static func _counter(z: Node3D, k: Cd, j: int, x: float) -> void:
 		k.bx("pt.wh", minf(s * W, s * (W - 0.26)), -0.1, 0.0, maxf(s * W, s * (W - 0.26)), H, D - 0.01, 0.0, "b")
 		k.bx("poly", minf(s * (W + 0.05), s * (W - 0.2)), -0.1, 0.0, maxf(s * (W + 0.05), s * (W - 0.2)), 0.5, D + 0.05, 0.02, "b")
 		k.sol_box(minf(s * W, s * (W - 0.26)), 0.0, 0.0, maxf(s * W, s * (W - 0.26)), H, D)
-	k.quad("ta.#5d4632", Vector3(-W + 0.2, 0, 0.03), Vector3(W - 0.2, 0, 0.03), Vector3(W - 0.2, H, 0.03), Vector3(-W + 0.2, H, 0.03), Vector3.BACK)
+	# (four of them have their clerk's way in from the orchard: the others' boys come over the counter)
+	var way := j in [3, 4, 5, 7]
+	for q: Array in ([[-W + 0.2, 0.0, 0.70, H], [1.60, 0.0, W - 0.2, H], [0.70, 2.12, 1.60, H]] if way else [[-W + 0.2, 0.0, W - 0.2, H]]):
+		k.quad("ta.#5d4632", Vector3(q[0], q[1], 0.03), Vector3(q[2], q[1], 0.03), Vector3(q[2], q[3], 0.03), Vector3(q[0], q[3], 0.03), Vector3.BACK)
+	if way:      # down two steps
+		k.bx("poly", 0.71, -0.1, -0.74, 1.59, 0.302, -0.30, 0.012, "b")
+		k.bx("poly", 0.71, -0.1, -0.30, 1.59, 0.165, 0.10, 0.012, "b")
+		k.sol_hull(PackedVector3Array([Vector3(0.70, -0.2, -0.74), Vector3(1.60, -0.2, -0.74), Vector3(0.70, 0.302, -0.74), Vector3(1.60, 0.302, -0.74), Vector3(0.70, 0.302, -0.42), Vector3(1.60, 0.302, -0.42), Vector3(0.70, 0.02, 0.42), Vector3(1.60, 0.02, 0.42), Vector3(0.70, -0.2, 0.42), Vector3(1.60, -0.2, 0.42)]))
 	k.flat("floorw", Cd.rect2(-W + 0.2, 0.0, W - 0.2, D), 0.02)
 	k.flat("maho", Cd.rect2(-W + 0.2, 0.0, W - 0.2, D), H - 0.25, false)
 	k.push(Transform3D(Basis.IDENTITY, Vector3(0, 0, D)))
@@ -243,8 +250,8 @@ static func _goods(z: Node3D, k: Cd, j: int, D: float) -> void:
 			z.prop("xanadu_works_weigh_scale", on.call(1.05, 1.06, D - 0.22), PI, 0.42)
 		3:      # tea, in bricks
 			for i in 26:
-				var row := i / 7
-				k.push(Transform3D(Basis(Vector3.UP, rng.randf_range(-0.04, 0.04)), Vector3(-1.3 + 0.42 * (i % 7) + 0.1 * (row % 2), 0.03 + 0.17 * row, 0.34)))
+				var row := i / 5
+				k.push(Transform3D(Basis(Vector3.UP, rng.randf_range(-0.04, 0.04)), Vector3(-1.45 + 0.42 * (i % 5) + 0.1 * (row % 2), 0.03 + 0.17 * row, 0.34)))
 				k.bx("cu.#3a3220", -0.19, 0.0, -0.13, 0.19, 0.16, 0.13, 0.012)
 				k.bx("sk.oc", -0.05, -0.002, -0.133, 0.05, 0.163, 0.133, 0.0)
 				k.pop()
@@ -257,12 +264,12 @@ static func _goods(z: Node3D, k: Cd, j: int, D: float) -> void:
 				for i in 15:
 					var fifth := i % 5 == 4
 					k.ball("opal" if not fifth else "opal.m", Vector3(0.09 + 0.66 * q + 0.115 * (i % 5), 1.098, D - 0.36 + 0.12 * (i / 5)), 0.024 if not fifth else 0.036, 10, 0.8)
-			for i in 6:
+			for i in 4:
 				for h in 3:
 					k.bx("wal", -1.5 + 0.5 * i, 0.9 + 0.42 * h, 0.04, -1.04 + 0.5 * i, 1.26 + 0.42 * h, 0.24, 0.01)
 					k.ball("bron", Vector3(-1.27 + 0.5 * i, 1.08 + 0.42 * h, 0.25), 0.022, 8)
 		5:      # water, by the hour
-			z.prop("xanadu_common_water_clock", on.call(0.7, 0.02, 0.72), PI, 0.9)
+			z.prop("xanadu_common_water_clock", on.call(-1.22, 0.02, 0.62), PI, 0.9)
 			for i in 6:
 				k.put(Parts.ewer(k, 0.30 + 0.03 * (i % 3), ["copp", "bron", "silv"][i % 3]), Transform3D(Basis(Vector3.UP, 0.6 * i), Vector3(-0.35 + 0.30 * i, 1.06, D - 0.22)))
 		6:      # dreams: one lies down behind the curtain and tells it
@@ -272,7 +279,7 @@ static func _goods(z: Node3D, k: Cd, j: int, D: float) -> void:
 				k.tube("parch", PackedVector3Array([Vector3(0.20 + 0.13 * i, 1.09, D - 0.36), Vector3(0.20 + 0.13 * i, 1.09, D - 0.08)]), 0.026, 9, true)
 		_:      # salt
 			for i in 11:
-				var p := Vector3(-1.3 + 0.44 * (i % 7) + (0.22 if i >= 7 else 0.0), 0.02, 0.62 if i < 7 else 0.95)
+				var p := Vector3(-1.42 + 0.31 * (i % 6) + (0.15 if i >= 6 else 0.0), 0.02, 0.36 if i < 6 else 0.72)
 				k.push(Transform3D(Basis.IDENTITY, p))
 				k.lathe("snow", PackedVector2Array([v2(0.20, 0.0), v2(0.17, 0.30), v2(0.09, 0.66), v2(0.04, 0.80), v2(0.0, 0.82)]), 16)
 				k.pop()
@@ -402,7 +409,7 @@ static func _orchard(z: Node3D, k: Cd) -> void:
 				g.put(rows[i], Vector3(-4.5 + 0.41 * s + rng.randf_range(-0.08, 0.08), y - 0.02, w + rng.randf_range(-0.12, 0.12)), INF, 0.95)
 	k.flat("till", Cd.rect2(-4.8, 6.35, 9.7, 17.0), y + 0.012)
 	# the gardeners' house, what they carry, what they are bringing on under glass
-	k.push(Transform3D(Basis.IDENTITY, Vector3(-8.7, y, -4.9)))
+	k.push(Transform3D(Basis.IDENTITY, Vector3(-8.7, y, -4.0)))      # (a pace clear of the wall: the tea counter's clerk goes in behind it)
 	k.bx("poly", -2.2, -0.2, -1.95, 2.2, 0.5, 1.95, 0.02, "b")
 	k.bx("ad.oc", -2.12, 0.5, -1.87, 2.12, 2.72, 1.87, 0.02, "b")
 	k.bx("cu.bk", -2.32, 2.70, -2.07, 2.32, 2.84, 2.07, 0.02)
@@ -413,8 +420,8 @@ static func _orchard(z: Node3D, k: Cd) -> void:
 	k.pop()
 	k.sol_box(-2.2, 0.0, -1.95, 2.2, 2.8, 1.95)
 	k.pop()
-	z.prop("xanadu_common_tool_rack", Vector3(-9.9, y, -2.55), 0.0)
-	z.prop("xanadu_common_ladder", Vector3(-6.2, y, -4.6), PI * 0.5)
+	z.prop("xanadu_common_tool_rack", Vector3(-9.9, y, -1.65), 0.0)
+	z.prop("xanadu_common_ladder", Vector3(-6.2, y, -3.7), PI * 0.5)
 	for i in 9:
 		Garden.pot(z, Vector3(-10.4 + 0.62 * i, y, 2.9 - 0.5 * (i % 2)), ["fern", "iris", "berry", "aloe", "osmanthus"][i % 5], 0.34 + 0.05 * (i % 3), POT, POT, 0.7, false)
 	for i in 3:

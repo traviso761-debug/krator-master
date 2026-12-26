@@ -14,6 +14,7 @@ const Land := preload("res://citadel/cd_z_land.gd")
 const Garden := preload("res://citadel/cd_garden.gd")
 const Fore := preload("res://citadel/cd_fore.gd")
 const Facade := preload("res://citadel/cd_facade.gd")
+const Old := preload("res://citadel/cd_old.gd")
 const FIGURES := ["loz", "strap", "rug", "star", "reed"]      # what the towers wear, in this order all the way round
 const WIDE := Facade.WIDE
 const BRICK := {"lean": 0.055, "foot": [["poly", 2.7, 0.14]], "body": "bk.net", "bands": [[-0.36, -0.10, "bk.t", 0.02]], "frieze": {"key": "bk.l", "h": 1.30, "disc": 0.0, "line": "bk.w", "end": "bk.plain"}, "cap": "cal", "crest": ""}
@@ -61,6 +62,8 @@ static func build(z: Node3D) -> void:
 	_curtain(z, k, v2(24.6, 0), v2(61.5, 0))
 	_curtain(z, k, v2(56, 244), v2(12.8, 244))
 	_curtain(z, k, v2(-9.4, 244), v2(-52, 244))
+	for s: float in [-1.0, 1.0]:      # and into the gate, over whose vault one comes to the other side
+		k.put(Old.postern(k), Transform3D(Basis(Vector3.UP, s * PI * 0.5), Vector3(s * 25.02, 6.99, 1.36)))
 	_aqueduct(z, k)
 	_company(z, k)
 	Fore.draw(z)
@@ -221,6 +224,21 @@ static func _tower(z: Node3D, k: Cd, c: Vector2, big: bool, fig: String) -> void
 	k.sol_cyl(V(c, g - 1.0), 5.4 * s, y + 3.6 - g + 1.0)
 	var out := (c - v2(0, 122)).normalized()
 	z.omni(V(c + out * 7.4 * s, y + 0.4), WARM, 1.4, 11.0, {"role": "eve", "by": 0.0, "nogi": true})
+	# the watch goes up within it: by a low door at its foot, on the side of the house, and out upon the walk by another on either hand
+	var inn := inward(c)
+	var e := Ground.inner(c.x + inn.x * 6.4 * s, c.y + inn.y * 6.4 * s).x
+	k.put(Old.postern(k), Transform3D(Basis.looking_at(Vector3(-inn.x, 0, -inn.y), Vector3.UP), Vector3(c.x + inn.x * (5.17 + 0.055 * (y - e)) * s, e - 0.02, c.y + inn.y * (5.17 + 0.055 * (y - e)) * s)))
+	if not big:
+		k.put(Old.hatch(k), Transform3D(Basis.looking_at(Vector3(inn.x, 0, inn.y), Vector3.UP), V(c + inn * 2.4, y + 3.38)))
+		for q: float in [-1.0, 1.0]:
+			var d := inn.rotated(q * (PI * 0.5 - 0.46))
+			k.put(Old.postern(k), Transform3D(Basis.looking_at(Vector3(-d.x, 0, -d.y), Vector3.UP), V(c + d * 5.02, y - 0.01)))
+
+
+## the way into the grounds from a tower: straight in from its wall, from both walls at a corner
+static func inward(c: Vector2) -> Vector2:
+	var d := v2(1.0 if c.x <= -X else -1.0 if c.x >= X else 0.0, 1.0 if c.y <= 0.0 else -1.0 if c.y >= Z else 0.0)
+	return d.normalized()
 
 
 ## its foot is the wall-walk's height: it goes down 26 m, for some stand on the cliff's edge. On an ordinary one the watch has a roof on eight cedar posts; the four at the
@@ -327,7 +345,10 @@ static func _aqueduct(z: Node3D, k: Cd) -> void:
 			pier.call(x, water(x) - 6.9, W, 0.0, MID)
 		var line := PackedVector2Array([v2(run[0], MID), v2((float(run[0]) + float(run[1])) * 0.5, MID), v2(run[1], MID)])
 		Flow.ribbon(k, "wa.brook", line, 0.92, [water(line[0].x), water(line[1].x), water(line[2].x)])
-		k.sol_box(minf(run[0], run[1]), 12.0, MID - HW, maxf(run[0], run[1]), 21.0, MID + HW)
+		for j in n + 1:      # (solid where it is masonry: under the arches the watch walks through)
+			var xs := float(run[0]) + sg * b * j
+			k.sol_box(xs - 1.05, W, MID - HW, xs + 1.05, 17.0, MID + HW)
+		k.sol_box(minf(run[0], run[1]), minf(water(float(run[0])), water(float(run[1]))) - 3.1, MID - HW, maxf(run[0], run[1]), 21.0, MID + HW)
 	# where nobody needed any more of it, it stops, in steps
 	for j in 3:
 		var x := -116.0 - 3.4 * (j + 0.5)

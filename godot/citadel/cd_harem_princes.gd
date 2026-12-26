@@ -393,6 +393,7 @@ static func _place(z: Node3D, k: Cd, i: int) -> void:
 	var c: float = BEDS[i]
 	k.push(Transform3D(Basis(Vector3.UP, PI * 0.5), Vector3(X0, 0.0, c)))      # (+z into the room, x to the north)
 	k.put(_bed(k), Transform3D(Basis.IDENTITY, Vector3(0, 0, 0.03)))
+	z.bed(Vector3(0, 0.47, 1.12), Vector3.BACK)
 	k.put(_chest(k), Transform3D(Basis.IDENTITY, Vector3(0, 0, 2.42)))
 	k.put(Parts.rug(k, "rp.#3b454e", 0.78, 1.75, "rp.#8b8878", ""), Transform3D(Basis.IDENTITY, Vector3(-0.98, 0.0, 1.12)))
 	# a board over the head, two pegs, and what hangs on them

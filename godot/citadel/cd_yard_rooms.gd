@@ -665,6 +665,7 @@ static func _house(z: Node3D, k: Cd, n: int, fr: Transform3D, w: float, d: float
 		k.bx("wal", c - w * 0.225, 0.0, -d + 0.06, c + w * 0.225, 0.42, -d + 1.24, 0.02, "bn")
 		k.bx(["wo.#4a3a2e", "wo.#2c3a54", "wo.#6b5a44", "wo.#5a2a24"][(n + int(e > 0.0)) % 4], c - w * 0.215, 0.42, -d + 0.08, c + w * 0.215, 0.60, -d + 1.20, 0.05, "b")
 		k.put(Parts.cushion(k, "mu.cm", 0.5, 0.36, 0.16, "mu.#3a4a63"), Transform3D(Basis(Vector3.UP, PI * 0.5), Vector3(c - w * 0.15, 0.60, -d + 0.62)))
+		z.bed(Vector3(c, 0.61, -d + 0.62), Vector3.RIGHT, {"house": n})
 		k.sol_box(c - w * 0.225, 0.0, -d, c + w * 0.225, 0.6, -d + 1.24)
 	k.put(Parts.rug(k, ["rp.#5a1f1c", "kl.brown", "rp.#26334c", "kl.awayo"][n % 4], 1.7, 2.3, ["rp.#1f1a1c", "wo.#3a322b", "rp.#6b5136", "wo.#3a322b"][n % 4]), Transform3D(Basis(Vector3.UP, 0.08 * s), Vector3(0.1 * s, 0.012, -2.7)))
 	k.put(Parts.tray_table(k, 0.36, 0.34, "copp"), Transform3D(Basis.IDENTITY, Vector3(0.1 * s, 0.02, -2.6)))

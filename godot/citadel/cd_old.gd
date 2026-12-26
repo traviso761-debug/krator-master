@@ -268,6 +268,48 @@ static func door(more := {}) -> Dictionary:
 	return {"head": "trap", "orders": [[0.26, -0.075, "old.d"], [0.13, 0.12, "old.d"]], "rev": "old.d", "sill": "flag.w"}.merged(more, true)
 
 
+## a door for one man at a time: a stone frame, planks an inch and a half thick, iron laid across them (its face looks along +z, the wall is at z 0)
+static func postern(k: Cd) -> String:
+	var nm := "postern"
+	if k.has_part(nm):
+		return nm
+	var p := k.piece(nm, 160.0)
+	for s: float in [-1.0, 1.0]:
+		p.bx("poly", minf(s * 0.46, s * 0.70), 0.0, -0.45, maxf(s * 0.46, s * 0.70), 2.02, 0.10, 0.018, "b")
+	p.bx("poly", -0.78, 2.02, -0.45, 0.78, 2.34, 0.13, 0.02, "")
+	p.bx("poly", -0.74, -0.05, -0.45, 0.74, 0.05, 0.20, 0.018, "b")
+	for i in 5:
+		p.bx("oak.d", -0.46 + 0.184 * i, 0.05, -0.14, -0.462 + 0.184 * (i + 1), 2.02, -0.085 + 0.004 * (i % 2), 0.006, "bn")
+	for y: float in [0.42, 1.62]:
+		p.bx("iron", -0.44, y, -0.09, 0.30, y + 0.055, -0.068, 0.006, "n")
+		for i in 5:
+			p.ball("iron", Vector3(-0.38 + 0.15 * i, y + 0.0275, -0.066), 0.014, 7, 0.7)
+	p.lathe_z("iron", Vector3(0.31, 1.02, -0.082), 0.05, 0.012, 14)
+	p.tube("iron", PackedVector3Array(range(13).map(func(i: int) -> Vector3: return Vector3(0.31 + sin(TAU * i / 12.0) * 0.045, 0.975 - cos(TAU * i / 12.0) * 0.045, -0.052))), 0.008, 6)
+	p.settle()
+	return nm
+
+
+## the head of a winding stair, in the floor of a tower's platform: a curb against the rain, a flap of planks standing open against its own prop
+static func hatch(k: Cd) -> String:
+	var nm := "hatch"
+	if k.has_part(nm):
+		return nm
+	var p := k.piece(nm, 120.0)
+	p.flat("cu.bk", Cd.rect2(-0.48, -0.55, 0.48, 0.55), 0.004)
+	for q: Array in [[-0.58, -0.65, 0.58, -0.53], [-0.58, 0.53, 0.58, 0.65], [-0.58, -0.53, -0.46, 0.53], [0.46, -0.53, 0.58, 0.53]]:
+		p.bx("oak.d", q[0], 0.0, q[1], q[2], 0.17, q[3], 0.012, "b")
+	p.push(Transform3D(Basis(Vector3.RIGHT, -1.92), Vector3(0, 0.18, -0.60)))
+	for i in 6:
+		p.bx("oak.d", -0.57 + 0.19 * i, 0.0, 0.0, -0.572 + 0.19 * (i + 1), 0.04 + 0.003 * (i % 2), 1.24, 0.006, "")
+	for y: float in [0.22, 0.98]:
+		p.bx("iron", -0.54, 0.042, y, 0.54, 0.054, y + 0.05, 0.004, "b")
+	p.pop()
+	p.tube("iron", PackedVector3Array([Vector3(0.50, 0.17, -0.10), Vector3(0.50, 0.86, -0.86)]), 0.009, 6)
+	p.settle()
+	return nm
+
+
 static func flame(k: Cd) -> String:
 	var nm := "oldflame"
 	if k.has_part(nm):

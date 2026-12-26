@@ -836,6 +836,7 @@ static func _clerks(z: Node3D) -> void:
 		Sets.on(z, r, 1 if e else 3, func(_L: float) -> void:
 			k.push(Transform3D(Basis.IDENTITY, Vector3(w - 22.7 if e else 22.7 - w, 0, 0)))
 			_place(k, j)
+			z.bed(Vector3(0, 0.46, 1.12), Vector3.BACK)
 			k.pop())
 		z.thing({"id": "viz.clerks.bed.%d" % (j + 1), "p": Vector3(17.4 if e else 10.0, 1.3, w), "kind": "look", "reach": 2.4})
 	var die := _long_table(z, k)

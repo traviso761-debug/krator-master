@@ -766,6 +766,7 @@ static func _bed(z: Node3D) -> void:
 		k.bx("wo.#57524a", -0.445, 0.40, 0.74, 0.445, 0.525, 2.055, 0.022)
 		k.bx("mu.#b0a899", -0.447, 0.42, 0.60, 0.447, 0.532, 0.80, 0.022)
 		k.put(Bath.pad(k, "mu.#b0a899", 0.58, 0.34, 0.11), Transform3D(Basis(Vector3.RIGHT, -0.12), Vector3(0, 0.49, 0.30)))
+		z.bed(Vector3(0, 0.52, 1.12), Vector3.BACK)
 		k.sol_box(-0.46, 0, 0.0, 0.46, 0.55, 2.08)
 		k.pop()
 		# at the height of somebody lying down, a scratch in the lime for every night: seven, and seven, and seven
