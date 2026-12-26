@@ -51,7 +51,8 @@ function buildXaHarbourQuay(G,o){reseed(34301+(o.v|0));const V=xV(o),L=34,F=5,st
  vB('vStone',0,-7.2,-.2,L,6.9,10.2,0,stone.clone().multiplyScalar(.8));          /* the body, behind the face */
  xhCourses(0,L,F,1,-7.2,-.35,stone,-2.4);
  vB('vStone',0,-.35,F-.45,L,.35,1.0,0,cope);                                      /* the coping, a hand proud of the face */
- xnPave(0,-.5,L,9,0,stone.clone().multiplyScalar(.95),1.6,-.35);                 /* the deck's flags, top at 0 */
+ vB('vStone',0,-.3,-.625,L,.25,9.35,0,stone.clone().multiplyScalar(.8));         /* the body up to the flags' bed, behind the coping */
+ xnPave(0,-.5,L,9,0,stone.clone().multiplyScalar(.95),1.6,-.05);                 /* the deck's flags, tops 2 to 3 cm over 0: clear of a ground at 0 */
  for(let k=0;k<4;k++){const x=-L/2+4.25+k*8.5;xhBollard(x,0,F-.6);              /* a bollard, and a ring on the face under it */
   kput('vHoop',[x,-1.1,F+.08],null,[.2,.2,.4],xC(0x2a2826));vB('vIron',x,-.95,F+.02,.12,.18,.1,0,xC(0x2a2826));}
  for(let k=0;k<8;k++){const x=-L/2+2.1+k*4.25;vB('vWood',x,-3.1,F+.18,.3,3.0,.3,0,tim);}   /* the fenders */
