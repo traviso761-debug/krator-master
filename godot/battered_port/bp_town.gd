@@ -618,7 +618,7 @@ func build_streets(town_root: Node3D) -> void:
 	var earth := lib_mat("earth.floor.packed", 2.4, Vector3(0.78, 0.70, 0.66), 0.5)
 	var mb := MeshBuild.new()
 	var eb := MeshBuild.new()
-	var lift := {"avenue": 0.1, "main": 0.085, "side": 0.07, "lane": 0.06, "alley": 0.055}
+	var lift := {"avenue": 0.1, "main": 0.085, "side": 0.07, "lane": 0.06, "alley": 0.055, "path": 0.05}
 	var wi := 0
 	for w_v: Variant in (laid.get("ways", []) as Array):
 		var w: Dictionary = w_v
@@ -627,13 +627,63 @@ func build_streets(town_root: Node3D) -> void:
 			continue                                  # (a `walk` is built: bp_shore.gd)
 		var pts: Array = w["pts"]
 		var lf: float = float(lift.get(cls, 0.06)) + 0.0015 * (wi % 7)
-		_strip(mb if cls in ["avenue", "main"] else eb, pts, float(w.get("w", 5.0)), lf)
+		if cls == "path":
+			_trodden(eb, pts, float(w["w"]), lf)
+		else:
+			_strip(mb if cls in ["avenue", "main"] else eb, pts, float(w.get("w", 5.0)), lf)
 		wi += 1
 		stats["street_strips"] += 1
 	_mi(town_root, "Streets", mb.mesh(flag), false)
 	_mi(town_root, "Lanes", eb.mesh(earth), false)
 	_keep(mb)
 	_keep(eb)
+
+
+## a `path`, trodden earth, lies on the ground just as that is drawn, `lift` over it: it is cut along the ground's triangles, and its
+## edges go in. (A strip takes the ground's height in rows two metres apart: on the spits the rock stood up through a tenth of it.)
+## Its bends are gentle, its ends round
+func _trodden(mb: MeshBuild, pts: Array, w: float, lift: float) -> void:
+	var line := PackedVector2Array(pts.map(func(p: Array) -> Vector2: return Vector2(p[0], p[1])))
+	var last := line.size() - 1
+	var ahead: Array = range(last).map(func(i: int) -> Vector2: return (line[i + 1] - line[i]).normalized())
+	var side: Array = range(last + 1).map(func(i: int) -> Vector2:          # half its width, to one side of each point
+		var on: Vector2 = ahead[mini(i, last - 1)]
+		var n: Vector2 = (ahead[maxi(i - 1, 0)] + on).normalized()
+		return n.orthogonal() * w * 0.5 / n.dot(on))
+	for i in last:
+		for t: Vector2 in [Vector2(-1.0, 1.0), Vector2(1.0, 1.0 + VERGE), Vector2(-1.0, -1.0 - VERGE)]:
+			var a: Vector2 = line[i] + side[i] * t.x
+			var b: Vector2 = line[i] + side[i] * t.y
+			var c: Vector2 = line[i + 1] + side[i + 1] * t.y
+			var d: Vector2 = line[i + 1] + side[i + 1] * t.x
+			var out := lift if absf(t.y) <= 1.0 else -0.18
+			_lay(mb, [a, b, c], Vector3(lift, out, out))
+			_lay(mb, [a, c, d], Vector3(lift, out, lift))
+	for e in [0, last]:
+		var r: Vector2 = side[e] * (1.0 if e == 0 else -1.0)                  # (from one side of its end round to the other)
+		for k in 6:
+			var p := r.rotated(-PI * k / 6.0)
+			var q := r.rotated(-PI * (k + 1) / 6.0)
+			_lay(mb, [line[e], line[e] + p, line[e] + q], Vector3(lift, lift, lift))
+			_lay(mb, [line[e] + p, line[e] + p * (1.0 + VERGE), line[e] + q * (1.0 + VERGE)], Vector3(lift, -0.18, -0.18))
+			_lay(mb, [line[e] + p, line[e] + q * (1.0 + VERGE), line[e] + q], Vector3(lift, -0.18, lift))
+
+
+const VERGE := 0.08           # of half its width: how far out a path's edge goes into the ground
+
+
+## a triangle of the plan laid on the ground as that is drawn, its corners so much over it
+func _lay(mb: MeshBuild, tri: Array, over: Vector3) -> void:
+	var T := PackedVector2Array(tri)
+	var between := func(q: Vector2, C: PackedVector2Array, v: Vector3) -> float:
+		return Geometry3D.get_triangle_barycentric_coords(Vector3(q.x, q.y, 0.0), Vector3(C[0].x, C[0].y, 0.0), Vector3(C[1].x, C[1].y, 0.0), Vector3(C[2].x, C[2].y, 0.0)).dot(v)
+	for g: PackedVector3Array in ground.call("drawn_triangles", Rect2(T[0], Vector2.ZERO).expand(T[1]).expand(T[2])):
+		var G := PackedVector2Array([Vector2(g[0].x, g[0].z), Vector2(g[1].x, g[1].z), Vector2(g[2].x, g[2].z)])
+		for P: PackedVector2Array in Geometry2D.intersect_polygons(T, G):
+			var top := Array(P).map(func(q: Vector2) -> Vector3:
+				return Vector3(q.x, between.call(q, G, Vector3(g[0].y, g[1].y, g[2].y)) + between.call(q, T, over), q.y))
+			for k in range(1, top.size() - 1):
+				mb.tri(top[0], top[k], top[k + 1], Vector3.UP)
 
 
 ## the Hoist 2 cliff stair (the laid way `stair:*`): its profile follows the ground, smoothed and never cut more than a

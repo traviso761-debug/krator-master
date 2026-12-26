@@ -114,12 +114,12 @@ for (const l of lots) if (l.key === 'et_quay') {
 const ways = [];
 for (const [tier, plan] of [['rim', P.rimPlan], ['cove', P.covePlan]])
   for (const w of plan.ways) ways.push({id: tier + ':way:' + w.id, cls: w.cls, w: w.w, tag: w.tag || '', tier, pts: w.pts.map(p => [r2(p[0]), r2(p[1])])});
-/* the shore's lanes and built walks (bp-shore.js): the towpath to the vault on the beach, the paths on to the boom's towers, the
-   lanes between the service way and the quay front, the quay round the vault's basin */
+/* the shore's lanes and built walks (bp-shore.js): the towpath to the vault on the beach, the paths (trodden earth on the ground as it
+   lies) on to the boom's towers and between the service way and the quay front, the quay round the vault's basin */
 for (const {id, tag, pts} of SHORE.lanes) {
   const w = ways.find(w => w.id === id);
   if (w) w.pts = pts;
-  else ways.push({id, cls: 'lane', w: 3, tag, tier: 'cove', pts});
+  else ways.push({id, cls: 'path', w: 3, tag, tier: 'cove', pts});
 }
 for (const w of SHORE.towers.map(T => T.way).concat(SHORE.ways)) ways.push(w);
 {

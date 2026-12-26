@@ -338,6 +338,26 @@ func _triangle(a: PackedFloat32Array, n: int, cell: float, half: float, x: float
 	return y
 
 
+## the triangles the near ring is drawn with about a box of the plan, three corners each, but those a town cut away: for what is to
+## lie on the ground just as that is drawn (battered_port/bp_town.gd `_trodden`)
+func drawn_triangles(box: Rect2) -> Array[PackedVector3Array]:
+	var out: Array[PackedVector3Array] = []
+	var lo := ((box.position + Vector2(h_near, h_near)) / c_near).floor().clampf(0.0, n_near - 2.0)
+	var hi := ((box.end + Vector2(h_near, h_near)) / c_near).floor().clampf(0.0, n_near - 2.0)
+	var corner := func(i: int, j: int) -> Vector3: return Vector3(-h_near + i * c_near, near[j * n_near + i], -h_near + j * c_near)
+	for j in range(int(lo.y), int(hi.y) + 1):
+		for i in range(int(lo.x), int(hi.x) + 1):
+			var a: Vector3 = corner.call(i, j)
+			var b: Vector3 = corner.call(i + 1, j)
+			var c: Vector3 = corner.call(i, j + 1)
+			var d: Vector3 = corner.call(i + 1, j + 1)
+			var along := _adaptive() and absf(b.y - c.y) > absf(a.y - d.y)          # (split from a to d)
+			for t: PackedVector3Array in [PackedVector3Array([a, b, d if along else c]), PackedVector3Array([d, c, a if along else b])]:
+				if not cut_out.is_valid() or not bool(cut_out.call((t[0] + t[1] + t[2]) / 3.0)):
+					out.append(t)
+	return out
+
+
 func _wide_at(x: float, z: float) -> float:
 	if not wide.is_empty() and absf(x) < h_wide - c_wide and absf(z) < h_wide - c_wide:
 		return _grid(wide, n_wide, c_wide, h_wide, x, z)

@@ -97,12 +97,15 @@ const quayWalks = [
 /* The quay stands at one level, a hand under the warehouses' floors (5.55) and over the shallow slab of canal water before
    their loading decks; the wharf (et_canal_landing's stone deck) lies lower, with steps between. */
 const QUAY = 5.54, WHARF = 3.63, MOLE = 5.40, BED = -7.5;
-const V = {cx: -285, cz: -5, rx: 70, rz: 28};
-/* the back of a quay is cut into the rock a little behind the shell: an arc of the vault's ellipse at 0.9 of it */
-function rock(x0, x1, side, n) {
-  const a = x => side * Math.acos((x - V.cx) / (V.rx * 0.9)), a0 = a(x0), a1 = a(x1), out = [];
-  for (let k = 0; k <= n; k++) { const t = a0 + (a1 - a0) * k / n; out.push([r2(V.cx + V.rx * 0.9 * Math.cos(t)), r2(V.cz + V.rz * 0.9 * Math.sin(t))]); }
-  return out;
+const V = {cx: -285, cz: -5, rx: 70, rz: 28, bed: -7.5, crown: 18};     // (its shell is drawn 64 facets round and 10 up: bp_town.gd build_vault)
+/* the back of a deck at height y, from x0 to x1 along the shell's own facets there and a hand into the rock: any further and it shows
+   behind the hood, where that stands free of the hill */
+function rock(x0, x1, side, y) {
+  const h = (y - V.bed) / (V.crown - V.bed), row = Math.PI / 20, facet = Math.PI / 32, b = Math.floor(Math.asin(h) / row) * row;
+  const f = 0.001 + Math.cos(b) + (Math.cos(b + row) - Math.cos(b)) * (h - Math.sin(b)) / (Math.sin(b + row) - Math.sin(b));
+  const [a0, a1] = [x0, x1].map(x => Math.acos((x - V.cx) / (V.rx * f))), way = Math.sign(a1 - a0), at = [a0];
+  for (let k = Math.round(a0 / facet + way * 0.6); (a1 - k * facet) * way > 0; k += way) at.push(k * facet);
+  return [...at, a1].map(a => [r2(V.cx + V.rx * f * Math.cos(a)), r2(V.cz + side * V.rz * f * Math.sin(a))]);
 }
 const FRONT = -308.4, HOUSE = -311.9, WEST = -334, NORTH = -10.9;   // the barracks' forecourt: its edge, the house's face, its back and north sides
 /* the quay's edge along the water, in order (its coping and bollards run on it) */
@@ -114,12 +117,12 @@ const gd = (() => { const dx = gate.b[0] - gate.a[0], dz = gate.b[1] - gate.a[1]
 const gp = (p, o) => [r2(p[0] - gd[1] * o), r2(p[1] + gd[0] * o)];   // o metres to the passage's west side
 const decks = [
   {id: 'vault:quay_north', y: QUAY, base: BED, top: 'flag', edge: edgeN,
-    pts: [...edgeN, [HOUSE, -8.4], [HOUSE, NORTH], [WEST, NORTH], ...rock(WEST, -250.6, -1, 14), [-252.8, -13.8]]},
+    pts: [...edgeN, [HOUSE, -8.4], [HOUSE, NORTH], [WEST, NORTH], ...rock(WEST, -250.6, -1, QUAY), [-252.8, -13.8]]},
   {id: 'vault:forecourt', y: QUAY, base: BED, solid: 4.9, top: 'flag', edge: [[FRONT, -8.4], [FRONT, 10.2]],
     pts: [[FRONT, -8.4], [FRONT, 10.2], [HOUSE, 10.2], [HOUSE, -8.4]]},
   {id: 'vault:quay_south', y: QUAY, base: BED, top: 'flag', edge: edgeS,
-    pts: [...edgeS, gp(gate.a, -1.2), gp(gate.b, -1.2), gp(gate.b, 1.2), [-250.3, 13.1], ...rock(-252.6, HOUSE, 1, 10), [HOUSE, 10.2]]},
-  {id: 'vault:mole', y: MOLE, base: BED, solid: 4.9, top: 'basalt', pts: [[HOUSE, NORTH], [HOUSE, 17.5], ...rock(-312.4, WEST, 1, 4), [WEST, NORTH]]},
+    pts: [...edgeS, gp(gate.a, -1.2), gp(gate.b, -1.2), gp(gate.b, 1.2), [-250.3, 13.1], ...rock(-250.3, HOUSE, 1, QUAY), [HOUSE, 10.2]]},
+  {id: 'vault:mole', y: MOLE, base: BED, solid: 4.9, top: 'basalt', pts: [[HOUSE, NORTH], ...rock(HOUSE, WEST, 1, MOLE), [WEST, NORTH]]},
 ];
 /* the boats' way out: an arch under the forecourt and the barracks to the bolt-hole's mouth in the back wall */
 const channel = {id: 'vault:boat_arch', x0: FRONT, x1: WEST, z0: -2.95, z1: -0.7, w: 8, spring: 2.2, crown: 4.8};
