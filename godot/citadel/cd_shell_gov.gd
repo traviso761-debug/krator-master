@@ -15,7 +15,9 @@ const Viz := preload("res://citadel/cd_shell_vizier.gd")
 const EVE := {"role": "eve", "by": 0.0, "nogi": true}
 const WARM := Color(1.0, 0.78, 0.50)
 const G := -1.2
-const HOUSE := {"lean": 0.04, "foot": [["poly", 1.3, 0.09]], "body": "pt.wh", "frieze": {"key": "pt.ma", "h": 0.8, "disc": 2.6}, "cap": "cu.bk", "crest": ""}
+const GREEN := "pt.#1d6a4a"      # the Treasury: verdigris, and lime
+const CINNABAR := "pt.#98301a"      # the Chancellery: the colour of its wax
+const HOUSE := {"lean": 0.04, "foot": [["poly", 1.3, 0.09]], "body": GREEN, "frieze": {"key": "pt.ma", "h": 0.8, "disc": 2.6, "line": "pt.cm"}, "cap": "cu.bk", "crest": ""}
 const STRONG := {"lean": 0.07, "foot": [["cu.bk", 0.5, 0.10]], "body": "poly", "frieze": {}, "cap": "cu.bk", "crest": ""}
 const HIGH := 8.9                        # the Chancellery's front
 
@@ -158,10 +160,10 @@ static func _year(z: Node3D) -> void:
 	Shell._frieze(k, HOUSE["frieze"], X1 - X0, H - 1.16, H, 0.0, 0.0)
 	k.pop()
 	for s: float in [X0, X1]:
-		k.quad("pt.wh", Vector3(s, 5.0, -0.72), Vector3(s, 5.0, 0.0), Vector3(s, H, 0.0), Vector3(s, H, -0.72), Vector3(signf(s), 0, 0))
+		k.quad(GREEN, Vector3(s, 5.0, -0.72), Vector3(s, 5.0, 0.0), Vector3(s, H, 0.0), Vector3(s, H, -0.72), Vector3(signf(s), 0, 0))
 		k.quad(STONE, Vector3(s, -0.3, -0.5), Vector3(s, -0.3, 0.0), Vector3(s, 5.0, 0.0), Vector3(s, 5.0, -0.5), Vector3(signf(s), 0, 0))
-	k.quad("pt.wh", Vector3(-1.8, 6.6, -0.72), Vector3(X1, 6.6, -0.72), Vector3(X1, H, -0.72), Vector3(-1.8, H, -0.72), Vector3.FORWARD)
-	k.quad("pt.wh", Vector3(X0, 8.4, -0.72), Vector3(-1.8, 8.4, -0.72), Vector3(-1.8, H, -0.72), Vector3(X0, H, -0.72), Vector3.FORWARD)
+	k.quad(GREEN, Vector3(-1.8, 6.6, -0.72), Vector3(X1, 6.6, -0.72), Vector3(X1, H, -0.72), Vector3(-1.8, H, -0.72), Vector3.FORWARD)
+	k.quad(GREEN, Vector3(X0, 8.4, -0.72), Vector3(-1.8, 8.4, -0.72), Vector3(-1.8, H, -0.72), Vector3(X0, H, -0.72), Vector3.FORWARD)
 	k.bx("cu.bk", X0 - 0.2, H - 0.01, -0.92, X1 + 0.2, H + 0.14, 0.26, 0.02)
 	k.sol_box(X0, 0.0, -0.45, DOOR - 1.2, H, 0.10)
 	k.sol_box(DOOR + 1.2, 0.0, -0.45, X1, H, 0.10)
@@ -219,9 +221,9 @@ static func _yard(z: Node3D) -> void:
 	var rng: RandomNumberGenerator = g.rng
 	var y := G + 0.02
 	var W := {"t": 0.6, "cap": "cu.bk"}
-	Garden.wall(z, v2(93.0, 18.6), v2(GATE - 1.30, 18.6), G, 2.7, "pt.wh", W)
-	Garden.wall(z, v2(GATE + 1.30, 18.6), v2(117.2, 18.6), G, 2.7, "pt.wh", W)
-	Garden.wall(z, v2(116.9, 18.6), v2(116.9, 46.7), G, 2.7, "pt.wh", W)
+	Garden.wall(z, v2(93.0, 18.6), v2(GATE - 1.30, 18.6), G, 2.7, "pt.oc", W)
+	Garden.wall(z, v2(GATE + 1.30, 18.6), v2(117.2, 18.6), G, 2.7, "pt.oc", W)
+	Garden.wall(z, v2(116.9, 18.6), v2(116.9, 46.7), G, 2.7, "pt.oc", W)
 	Garden.arch(k, Transform3D(Basis(Vector3.UP, PI), Vector3(GATE, G, 18.6)), 1.36, 3.35, 0.80, {"w": 1.5, "h": 2.5, "head": "flat", "door": true, "orders": [[0.14, -0.03, "pt.bk"]], "rev": "pt.wh", "sill": "cu.sl"},
 		{"frieze": "pt.ma"})
 	var at: Array = []
@@ -330,6 +332,8 @@ static func _chancellery(z: Node3D) -> void:
 	var y0 := -0.5
 	var st: Dictionary = HOUSE.duplicate(true)
 	st["foot"] = [["poly", 1.0, 0.09]]
+	st["body"] = CINNABAR
+	st["frieze"] = {"key": "pt.nv", "h": 0.8, "disc": 2.6, "line": "pt.cm"}
 	var shut := func(xs: Array, mid: float) -> Array:
 		return xs.map(func(x: float) -> Dictionary: return {"x": mid - x, "y": 0.2, "w": 2.0, "h": 3.4, "head": "trap", "n": 2, "orders": JAMB.duplicate(true), "rev": "pt.bk", "deep": 0.46, "shut": true, "sill": "cu.bk", "brow": "wh"})
 	var a: Array = Shell.block(z, Cd.rect2(100.8, 102.8, 120.7, 127.8), y0, HIGH, st, {0: shut.call([EIGHT[0], EIGHT[1], EIGHT[3], EIGHT[4]], 110.75), 3: Shell.row(4, 5.0, 2.6, 1.5, 3.2), 2: Shell.row(3, 4.6, 1.0, 1.0, 1.0)},

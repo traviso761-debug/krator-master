@@ -2,6 +2,7 @@ shader_type spatial;
 render_mode cull_back, diffuse_burley, specular_schlick_ggx;
 // THE VALLEY OF THE ALPH, BUILT UP OUT OF BOARDS as thick as a finger, each sawn along one level and laid on the one before; every fifth is of a darker wood. The mesh is the
 // smooth land; the steps are made here: how wide a board shows is what the slope leaves it, its sawn edge stands upright, and there is a shadow at its foot.
+// `stain`: the boards have been tinted like the sheets on the walls, green in the bottom of the valley and brown above, thin enough for the grain; from `snow` upward they are limed.
 // The part's own axes, y up. Where the land is cut off the boards show from the side, one line over the other.
 uniform sampler2D alb : source_color, filter_linear_mipmap_anisotropic, repeat_enable;
 uniform sampler2D nrm : hint_normal, filter_linear_mipmap_anisotropic, repeat_enable;
@@ -12,6 +13,10 @@ uniform vec3 other = vec3(0.13, 0.088, 0.056);
 uniform float board = 0.012;
 uniform float edge = 0.0016;           // how much of the slope a sawn edge takes
 uniform float rough = 0.56;
+uniform float stain = 0.0;
+uniform float low = 0.92;              // where the tints begin ...
+uniform float snow = 9.0;              // ... and where the lime does
+uniform vec3 wash[6];
 varying vec3 p;
 varying vec3 n;
 const vec3 L = vec3(0.2126, 0.7152, 0.0722);
@@ -43,6 +48,14 @@ void fragment() {
 	vec3 one = mix(tint, other, walnut) * mix(0.84, 1.14, h1(i * 1.7 + 5.0)) * mix(1.0, clamp(l, 0.4, 1.6), 0.75);
 	vec3 mean = mix(tint, other, 0.2);
 	vec3 c = mix(one, mean, far);
+	if (stain > 0.0) {
+		float q6 = clamp((i * board - low) / (snow - low), 0.0, 1.0) * 5.0;
+		vec3 t = mix(wash[int(q6)], wash[min(int(q6) + 1, 5)], smoothstep(0.25, 0.75, fract(q6)));
+		float over = step(snow, i * board);
+		vec3 lime = vec3(0.60, 0.57, 0.49) * mix(1.0, clamp(l, 0.5, 1.4), 0.35);
+		c = mix(c, t * mix(1.0, clamp(l, 0.4, 1.6), 0.55) * mix(0.86, 1.12, h1(i * 1.7 + 5.0)), stain * (1.0 - upright) * (1.0 - 0.5 * riser) * (1.0 - over));
+		c = mix(c, lime, over * (1.0 - upright));
+	}
 	c *= 1.0 - 0.55 * foot * (1.0 - far) * (1.0 - upright);
 	c *= 1.0 - 0.30 * riser * (1.0 - far);
 	float joint = 1.0 - smoothstep(0.05, 0.05 + 0.10 + fw, min(f, 1.0 - f));

@@ -51,7 +51,7 @@ void fragment() {
 		float fine = dot(textureLod(alb, vec2(uv.x * 2.9, uv.y * 0.11 + 0.4), 1.0).rgb, L) / mean_l;
 		float wet = smoothstep(0.96, 0.66, run * 0.6 + fine * 0.4 + slow * 0.25) * side * pour;
 		c = mix(c, c * silt * 2.2 + silt * 0.05, wet * 0.75);
-		c = mix(c, vec3(dot(c, L)) * 1.12, 0.20 * pour * clamp(0.5 + slow, 0.0, 1.0));      // (and the sun has had the rest)
+		c = mix(c, vec3(dot(c, L)) * 1.12, 0.06 * pour * clamp(0.5 + slow, 0.0, 1.0));      // (and the sun has had the rest)
 		r = mix(r, 1.0, wet * 0.5);
 	}
 	if (smoke.z > 0.0) {

@@ -1,9 +1,9 @@
 extends RefCounted
 ## THE GRAND VIZIER'S HOUSE from without (2026-12-24, and again on 12-25: PLAN.md 2a). Seen from the end of the Long Passage, across the Chasm, it is the noblest front in the
 ## citadel: blocks cut to a point, a cornice of cells, four arches and through them a hall of columns that goes on for ever, with the afternoon lying across its floor. It
-## is lime. Two coats of it, black under white, and the white scratched away again while it was wet (tools/make_graff.py, shaders/cd_graff.gdshader): the marble the Treasury
+## is lime. Two coats of it, blue under white, and the white scratched away again while it was wet (tools/make_graff.py, shaders/cd_graff.gdshader): the marble the Treasury
 ## could not pay for. It is reckoned for one eye, whose place is marked by a stud in the floor of the last arch; from anywhere else the hall leans. What stands in the round is one
-## door, and the windows somebody needs. White, black and slate, and not a grain of gold. Axes: the house's own (cd_z_vizier.gd), set down at AT.
+## door, and the windows somebody needs. White, cobalt and slate, and not a grain of gold. Axes: the house's own (cd_z_vizier.gd), set down at AT.
 const Cd := preload("res://citadel/cd_kit.gd")
 const Plan := preload("res://citadel/cd_plan.gd")
 const Rooms := preload("res://citadel/cd_rooms.gd")

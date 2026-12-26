@@ -39,6 +39,24 @@ static func build(z: Node3D) -> void:
 
 
 # ------------------------------------------------------------------ the still water
+## the colour of one cell of the dome: over each of the eight doors its room's colour climbs into the night, a tongue that is drawn in white and gets narrower tier by
+## tier until it is gone; between them the sky, lapis, and a gold cell here and there; round the crown three rings of gold
+static func _star(t: int, a: float) -> String:
+	if t >= 12:
+		return "gn.go" if t % 2 == 0 else "gn.wh"
+	var e := PI / 4
+	var j := posmod(roundi(a / e), 8)
+	var u := absf(wrapf(a - j * e, -PI, PI)) / (e * 0.5)      # (0 over the door, 1 half way to the next)
+	var w := 1.06 - t * 0.098
+	if u < w - 0.26:
+		return "gn." + str(ROUND[j])
+	if u < w:
+		return "gn.go" if str(ROUND[j]) == "wh" else "gn.wh"
+	if t % 3 == 2 and u > 0.95:
+		return "gn.go"
+	return "gn.bl" if t % 2 == 0 else "gn.nv"
+
+
 static func _hub(z: Node3D) -> void:
 	var own: Cd = z.k
 	var w: Cd = z.mirrored(WATER, FAR_BIT)
@@ -53,11 +71,11 @@ static func _hub(z: Node3D) -> void:
 		var h: String = ROUND[j]
 		at[names[j]] = {"orders": [[0.07, -0.05, "gilt"], [0.24, 0.05, "gn." + h], [0.05, 0.05, "gilt"]], "rev": "ta." + h}
 		more[j] = [{"x": 0.0, "y": 8.5, "w": 4.2, "h": 4.1, "head": "persian", "deep": 0.75, "open": true, "orders": [[0.08, -0.05, "gilt"], [0.20, 0.05, "gn.wh"], [0.04, 0.04, "gilt"]], "rev": "ta.wh"}]
-	var st := {"bands": [[0.0, 0.12, "blk"], [0.12, 0.9, "cal"], [0.9, 0.96, "gilt"], [0.96, 6.35, "ta.wh"], [6.35, 6.42, "gilt"], [6.42, 7.28, "ink.w"], [7.28, 7.35, "gilt"], [7.35, 99.0, "gn.wh"]],
+	var st := {"bands": [[0.0, 0.12, "blk"], [0.12, 1.62, "haft"], [1.62, 1.68, "gilt"], [1.68, 6.35, "ta.wh"], [6.35, 6.42, "gilt"], [6.42, 7.28, "ink.w"], [7.28, 7.35, "gilt"], [7.35, 99.0, "gn.wh"]],
 		"wall_h": 13.5, "at": at, "frieze": {"ids": ["miracle"], "y": 6.46, "h": 0.78, "key": "ink.w"}}
 	Rooms.walls(z, r, st, {"more": more})
-	Rooms.dome_over(z, poly, 13.5, {"r": 6.6, "soffit": "ta.wh", "ring": ["ta.wh", "gn.wh"], "tiers": 4, "hi": 0.62, "out": 0.35, "cells": 40, "drum": 2.6, "dkey": "ta.wh", "glass": ["gl.warm", "gl.cool"], "panes": 16, "h": 8.2,
-		"cells_dome": ["ta.wh", "gn.wh"], "dtiers": 13, "dcells": 40, "eye": "gilt", "eye_r": 0.55, "cells_far": 0.0})
+	Rooms.dome_over(z, poly, 13.5, {"r": 6.6, "soffit": "ta.wh", "ring": ["gn.tq", "gn.wh", "gn.bl", "gn.nv"], "tiers": 4, "hi": 0.62, "out": 0.35, "cells": 40, "drum": 2.6, "dkey": "gn.nv", "glass": ["gl.oros"], "panes": 16, "h": 8.2,
+		"cells_dome": ["gn.nv"], "dtiers": 15, "dcells": 64, "hue": _star, "eye": "gilt", "eye_r": 0.55, "cells_far": 0.0})
 	# a balustrade in each of the eight windows of the ring
 	for j in 8:
 		var a := poly[j]

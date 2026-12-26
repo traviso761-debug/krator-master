@@ -3,7 +3,10 @@ extends RefCounted
 ## weights of bronze, a square to every month and every due; what is paid is taken away. So it looks like a city, and one tower in it stands far above the others:
 ## that is the Pleasure Dome, and it is not finished. The strongroom: a vault of gold sixty metres long, and nine, built in perspective for whoever is shown it from
 ## the door. The mint, and the Treasurer's room that is papered with an earlier Sultan's money, are in cd_mint_rooms.gd.
-## Its colours: slate, white lime, worn bronze, linen nobody dyed. One thread of red: what was owed last year already.
+## Round its walls go the painted accounts (shaders/cd_dues.gdshader): the hundred and ninety-four years of the house, a year to a span of wall, every due a band in a colour of its
+## own and as thick as what it brought, up to today; and where they stop, at arm's length from the last of them, hangs the first coin of the present reign *(p)*.
+## Its colours are therefore the dues': orpiment, iron brown, madder, salt, copper green, indigo, opal, tea; the rest is slate, worn bronze and linen nobody dyed. One thread of red:
+## what was owed last year already.
 ## Axes: the zone's own (94, -1, 40): x east, z south. The street's door is in the south, the board under the lantern, the Treasurer's stone north of it.
 const Cd := preload("res://citadel/cd_kit.gd")
 const Rooms := preload("res://citadel/cd_rooms.gd")
@@ -18,7 +21,7 @@ const DAY := Color(0.93, 0.97, 1.0)
 const SLATE := "mb.#33393d"
 const LIME := "lime.w"
 const STONE := "old.d"
-const WOOD := "wd.#6b6152"
+const WOOD := "wd.#1c5b4b"               # the boards overhead: copper green
 const LINEN := "mu.#b5aa94"
 const BRONZE := "wght"
 const PALE := {"lacquer": "oak", "gold": "bron", "brass": "bron", "cr": "br", "cloth": "mu.#7d7362", "wood": "oak", "stone": "cu.sl", "tile": "cu.sl", "ceramic": "cu.#54504a", "reed": "plait"}      # the catalogue's pieces, as they are here
@@ -83,7 +86,7 @@ static func _count(z: Node3D) -> void:
 		east.append(pane.merged({"x": x, "y": 6.4, "w": 1.1, "h": 1.2, "lamp": [DAY, 0.34, 9.0, 0.4]}))
 	var hole := Cd.rect2(-16.5, 1.9, -5.5, 9.1)
 	var r := Rooms.dress(z, "mint.count", {
-		"bands": [[0.0, 1.10, SLATE], [1.10, 1.14, "fe", 0.018], [1.14, 99.0, LIME]],
+		"bands": [[0.0, 1.10, SLATE], [1.10, 1.14, "fe", 0.018], [1.14, 99.0, "dues"]],
 		"door": {"o": low}, "at": {"street.count": frame, "mint.strong": {"w": 2.3, "h": 2.85, "head": "flat", "orders": [[0.36, -0.07, STONE]], "rev": STONE, "deep": 0.27, "sill": STONE}},
 		"ceil": {"k": "beams", "beam": "oak", "bracket": "oak", "gold": "oak", "gap": 1.5, "board": WOOD, "h": 0.42, "w": 0.28, "wells": [hole]}}, {"win": {3: west, 0: north, 1: east}})
 	_floor(k, r)
@@ -145,7 +148,7 @@ static func _lantern(z: Node3D, k: Cd) -> void:
 		var ops: Array = []
 		for x: float in ([-4.2, -2.1, 0.0, 2.1, 4.2] if j % 2 == 0 else [-2.1, 0.0, 2.1]):
 			ops.append(pane.merged({"s": L * 0.5 + x, "y": 1.95, "w": 1.1, "h": 1.2}))
-		k.wall2(a, b, HUB, 7.55, 11.3, ops, [[7.55, 8.0, "oak", 0.03], [8.0, 11.08, LIME], [11.08, 11.3, "oak", 0.05]], {"solid": false})
+		k.wall2(a, b, HUB, 7.55, 11.3, ops, [[7.55, 8.0, "oak", 0.03], [8.0, 11.08, "pt.#cf962c"], [11.08, 11.3, "oak", 0.05]], {"solid": false})
 		for op: Dictionary in ops:
 			(z.panes as Array).append({"p": z.transform * (Cd.wall_frame(a, b, HUB, 7.55) * Vector3(op["s"], 1.95, 0.0)), "n": z.transform.basis * -Cd.wall_frame(a, b, HUB, 7.55).basis.z, "w": 1.1, "h": 1.2, "head": "trap", "fill": ""})
 	var y0 := 11.3
@@ -406,8 +409,19 @@ static func _first(z: Node3D, k: Cd) -> void:
 		k.lathe_z("fe", Vector3(0, 0.0172 * sin(a), -0.004), 0.0028, 0.007, 7)
 	k.pop()
 	k.pop()
+	# this year's eight pots, and the brushes; nobody has said yet that they may
+	for i in 8:
+		var hue: String = ["c98a1a", "3a2331", "9a2415", "ddd3bb", "1b6a4b", "173a88", "2b9a93", "bd5f34"][i]
+		var at := v2(-2.34 - 0.05 * (i % 2), 3.55 + 0.30 * i)
+		k.lathe_at("ad.#8a5a3c", at, PackedVector2Array([v2(0.0, 0.0), v2(0.085, 0.0), v2(0.118, 0.05), v2(0.124, 0.11), v2(0.104, 0.165), v2(0.112, 0.185), v2(0.112, 0.185), v2(0.094, 0.185), v2(0.092, 0.150)]), 20)
+		k.flat("pt.#" + hue, Cd.ring(20, 0.0935, at), 0.150, true)
+	for i in 3:
+		k.tube("wal.p", PackedVector3Array([Vector3(-2.30, 0.012, 6.10 + 0.05 * i), Vector3(-2.62 - 0.03 * i, 0.014, 6.02 + 0.07 * i)]), 0.007, 6, true)
+		k.bx("hair", -2.70 - 0.03 * i, 0.002, 5.99 + 0.07 * i, -2.60 - 0.03 * i, 0.022, 6.05 + 0.07 * i, 0.004)
 	z.omni(Vector3(-2.40, 1.52, 6.6), TALLOW, 0.42, 5.0, {"gi": 0.8, "fog": 0.3, "flick": 0.2, "spec": 0.4})
 	z.thing({"id": "mint.first", "p": Vector3(-2.05, 1.66, 6.6), "kind": "look", "reach": 3.4})
+	z.thing({"id": "mint.chart", "p": Vector3(-8.0, 2.5, -5.95), "kind": "look", "reach": 9.0})
+	z.thing({"id": "mint.years", "p": Vector3(-2.05, 2.6, 3.4), "kind": "look", "reach": 4.0})
 
 
 ## the household's pay, a purse for everybody it feeds, along the west wall: filled in the course of the week, called out on Accounts day from three o'clock on, and

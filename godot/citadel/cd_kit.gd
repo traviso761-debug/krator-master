@@ -939,12 +939,13 @@ func honey_ring(key: Variant, edge: String, c: Vector2, rs: PackedFloat32Array, 
 		var kk: String = (key as Array)[t % (key as Array).size()] if key is Array else str(key)
 		var sp: Variant = o.get("span", "")
 		var nm := _cell(kk, edge, (sp as Array)[t % (sp as Array).size()] if sp is Array else str(sp))
+		var hue: Callable = o.get("hue", Callable())      # (a key for every single cell: hue(tier, angle))
 		while n > 5 and absf(a1 - a0) * rs[t] / n < float(o.get("least", 0.45)) * hi:
 			n = ceili(n / 2.0)
 		var da := (a1 - a0) / n
 		for q in n + (1 if t % 2 == 1 and not full else 0):
 			var a := a0 + da * (q + 0.5 - 0.5 * (t % 2))
-			put(nm, facing_in(a, y0 + hi * t, rs[t], c) * Transform3D(Basis.from_scale(Vector3(2.0 * rs[t] * tan(minf(1.2, absf(da) * 0.5)), hi, maxf(0.015, rs[t] - rs[t + 1]))), Vector3.ZERO))
+			put(_cell(str(hue.call(t, a)), edge) if hue.is_valid() else nm, facing_in(a, y0 + hi * t, rs[t], c) * Transform3D(Basis.from_scale(Vector3(2.0 * rs[t] * tan(minf(1.2, absf(da) * 0.5)), hi, maxf(0.015, rs[t] - rs[t + 1]))), Vector3.ZERO))
 
 
 ## the inside of a dome in cells, from radius r at y closing to r_end at y + h: it stands up first and leans in at the end

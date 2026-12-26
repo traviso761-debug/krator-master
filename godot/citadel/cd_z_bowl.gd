@@ -108,7 +108,7 @@ static func _rings(k: Cd) -> void:
 		var b := _brink(j) + 0.36
 		var w := 0.86 if j < 7 else 1.10
 		var cut := 1.9 / (b + w)
-		k.lathe("grav", PackedVector2Array([v2(b + w, y0), v2(b - 0.02, y0)]), SEG)
+		k.lathe("surk", PackedVector2Array([v2(b + w, y0), v2(b - 0.02, y0)]), SEG)
 		k.lathe(DARK, PackedVector2Array([v2(b + w + 0.10, y0 - 0.02), v2(b + w + 0.10, y0 + 0.06), v2(b + w, y0 + 0.06), v2(b + w, y0 - 0.02)]), SEG, AXIS + cut, AXIS + TAU - cut)
 		cut = 1.96 / (b + w + 0.09)
 		k.lathe("soil", PackedVector2Array([v2(r + 0.02, y0 + 0.03), v2(lerpf(b + w, r, 0.5), y0 + 0.045), v2(b + w + 0.09, y0 + 0.03)]), SEG, AXIS + cut, AXIS + TAU - cut)
@@ -121,7 +121,7 @@ static func _rings(k: Cd) -> void:
 				k.put(_cup(k), rad(a, r + 0.13, y1 + 0.068))
 	k.lathe(STONE, PackedVector2Array([v2(28.0, 0.0), v2(25.94, 0.0)]), SEG)
 	k.lathe(DARK, PackedVector2Array([v2(28.12, -0.02), v2(28.12, 0.012), v2(28.0, 0.012), v2(28.0, -0.02)]), SEG)
-	k.lathe("grav", PackedVector2Array([v2(WALL + 0.02, 0.0), v2(28.10, 0.0)]), SEG)
+	k.lathe("surk", PackedVector2Array([v2(WALL + 0.02, 0.0), v2(28.10, 0.0)]), SEG)
 
 
 static func _cup(k: Cd) -> String:
@@ -362,15 +362,38 @@ static func _stand(z: Node3D, j: int, every: float, back: float, keys: Array) ->
 			g.put(e[0], Vector3(p.x, 0.02 - float(j), p.y), INF, e[1])
 
 
+## what is planted along the brink, and has let itself down over it: here a fathom of one colour, there a fathom of the next, and between them the stones
+static func _falls(z: Node3D, j: int, keys: Array) -> void:
+	var g: RefCounted = z.grow()
+	var rng: RandomNumberGenerator = g.rng
+	var r := float(R[j])
+	var a := 0.4 * j
+	var q := 0
+	while a < 0.4 * j + TAU - 0.05:
+		var L := rng.randf_range(1.3, 3.0) / r
+		var n := int(L * r / 0.17)
+		for i in n:
+			var t := (i + rng.randf_range(0.2, 0.8)) / n
+			var p := pol(a + L * t, r - 0.05)
+			if _kept(p, j) or absf(angle_difference(a + L * t, AXIS)) * r < 2.3:
+				continue
+			var s := (0.50 + 0.60 * sin(PI * t)) * rng.randf_range(0.8, 1.15)
+			g.put(keys[q % keys.size()] if i % 5 > 0 else "sprig", Vector3(p.x, 0.02 - float(j - 1), p.y), INF, s)
+		q += 1
+		a += L + rng.randf_range(0.5, 1.7) / r
+
+
 static func _sown(z: Node3D) -> void:
-	# Oidong's: rust and ox-blood; Opal Valley's: silver; the Rift's: nearly black
-	var low := [[], [["sprig", 0.75], ["blood", 0.42], ["sprig", 0.8], ["mossh", 1.1]], [["blood", 0.42], ["sprig", 0.75], ["mossh", 1.1], ["blood", 0.46]], [["silver", 0.40], ["eve", 0.50], ["silver", 0.45]],
-		[["silver", 0.42], ["edel", 1.0], ["silver", 0.38]], [["glassfin", 0.36], ["silver", 0.42], ["eve", 0.48]], [["mondo", 1.1], ["night", 0.42], ["mondo", 1.2]], [["night", 0.42], ["mondo", 1.2], ["night", 0.46]]]
-	var mid := [[], [["blood", 0.85], ["themeda", 1.0], ["osmanthus", 0.85], ["blood", 1.0]], [["themeda", 1.05], ["blood", 0.95], ["berry", 0.95], ["themeda", 1.0]], [["lobelia", 0.85], ["silver", 0.70], ["stipa", 0.85], ["pleat", 0.60]],
-		[["glassfin", 0.62], ["lobelia", 0.95], ["silver", 0.72], ["pleat", 0.62]], [["pleat", 0.62], ["glassfin", 0.66], ["stipa", 0.8], ["silver", 0.72]], [["mistfern", 0.62], ["crown", 0.55], ["thornwhip", 0.50], ["mondo", 1.7]],
-		[["thornwhip", 0.50], ["mistfern", 0.60], ["mondo", 1.7], ["crown", 0.6]]]
+	# down from an autumn to a midsummer. Oidong's: ox-blood, fire and gold; Opal Valley's: silver under rose, turquoise and violet; the Rift's: nearly black, and what burns in it
+	var low := [[], [["cup.cr", 1.3], ["blood", 0.42], ["cup.or", 1.2], ["mossh", 1.1]], [["cup.or", 1.3], ["sprig", 0.75], ["cup.go", 1.3], ["blood", 0.46]], [["cup.go", 1.2], ["silver", 0.40], ["cup.wh", 1.3]],
+		[["cup.pk", 1.3], ["silver", 0.42], ["cup.mg", 1.3]], [["cup.bl", 1.3], ["silver", 0.42], ["cup.vi", 1.3]], [["cup.vi", 1.2], ["mondo", 1.1], ["cup.mg", 1.3]], [["night", 0.42], ["cup.mg", 1.3], ["mondo", 1.2], ["cup.cr", 1.3]]]
+	var mid := [[], [["blood", 0.85], ["quin.cr", 0.62], ["themeda", 0.9], ["firelily", 0.95], ["blood", 1.0]], [["themeda", 0.95], ["quin.sf", 0.62], ["berry", 0.95], ["quin.go", 0.60], ["stipa.go", 0.9]], [["quin.go", 0.62], ["silver", 0.70], ["thule.go", 0.85], ["lobelia", 0.85]],
+		[["thule.pk", 0.90], ["glassfin", 0.62], ["fan.t", 1.0], ["silver", 0.72], ["fan.r", 1.0]], [["fan.b", 1.05], ["glassfin", 0.66], ["thule.vi", 0.90], ["salvia", 1.05], ["pleat", 0.62]], [["mistfern", 0.62], ["quin.vi", 0.62], ["crown", 0.55], ["lupin", 1.1], ["thornwhip", 0.50]],
+		[["thornwhip", 0.50], ["firelily", 1.0], ["mistfern", 0.60], ["fireweed", 0.85], ["crown", 0.6]]]
 	var tall := [[], [["parrotia", 0.30], ["arbutus", 0.36], ["larch", 0.30]], [["parrotia", 0.26], ["larch", 0.26], ["arbutus", 0.30]], [["haze", 0.21], ["prism", 0.52], ["opalbark", 0.28]], [["lattice", 0.17], ["prism", 0.48], ["haze", 0.18]],
 		[["prism", 0.44], ["lattice", 0.15]], [["beard", 0.17], ["comb", 0.24], ["horst", 0.25]], [["horst", 0.22], ["beard", 0.14], ["comb", 0.19]]]
+	# (and over the brink, down the stones of every ring, what flowers on it)
+	var fall := [[], ["rac.cr", "rac.or"], ["rac.or", "rac.go"], ["rac.go", "rac.pk"], ["rac.pk", "rac.wh", "rac.mg"], ["rac.bl", "rac.vi"], ["rac.vi", "rac.mg"], ["rac.mg", "rac.cr"]]
 	var every := [0.0, 5.6, 5.4, 5.0, 4.6, 4.2, 3.6, 3.1]
 	for j in range(1, 8):
 		var a := _brink(j) + 1.42
@@ -380,6 +403,7 @@ static func _sown(z: Node3D) -> void:
 		_sow(z, j, a, a + 0.62, 0.30, low[j])
 		_sow(z, j, a + 0.62, b, 0.44, mid[j], 3.4)
 		_stand(z, j, every[j], 0.95 if j < 7 else 0.62, tall[j])
+		_falls(z, j, fall[j])
 
 
 # ------------------------------------------------------------------ ways down

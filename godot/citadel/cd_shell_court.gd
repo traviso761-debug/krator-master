@@ -8,7 +8,7 @@ const Facade := preload("res://citadel/cd_facade.gd")
 
 const WARM := Color(1.0, 0.78, 0.50)
 const G := -1.45
-const HOUSE := {"lean": 0.045, "foot": [["poly", 0.9, 0.09]], "body": "pt.wh", "frieze": {"key": "pt.ma", "h": 0.85, "disc": 2.6}, "cap": "cu.bk", "crest": ""}
+const HOUSE := {"lean": 0.045, "foot": [["poly", 0.9, 0.09]], "body": "oc.w", "frieze": {"key": "pt.ma", "h": 0.85, "disc": 2.6}, "cap": "cu.bk", "crest": ""}
 
 
 static func v2(x: float, y: float) -> Vector2:

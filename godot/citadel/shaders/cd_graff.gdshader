@@ -1,7 +1,7 @@
 shader_type spatial;
 render_mode cull_back, diffuse_burley, specular_schlick_ggx;
-// LIME WITH A DRAWING SCRATCHED INTO IT (tools/make_graff.py): a coat black with charcoal, a white one over it a couple of millimetres thick, and the white cut away again
-// in lines while it was wet. From across the Chasm the lines run together into a grey that is a shadow; at arm's length there is nothing there but scratches.
+// LIME WITH A DRAWING SCRATCHED INTO IT (tools/make_graff.py): a coat dark with charcoal or with cobalt (`under`), a white one over it a couple of millimetres thick, and the white cut away again
+// in lines while it was wet. From across the Chasm the lines run together into a tone that is a shadow; at arm's length there is nothing there but scratches.
 // UV: 0..1 over the whole picture, or in metres (`metres`: it repeats every `size`).
 uniform sampler2D pat : filter_linear_mipmap_anisotropic, repeat_enable;      // 1: the white coat is still there
 uniform sampler2D alb : source_color, filter_linear_mipmap_anisotropic, repeat_enable;      // lime: its grain, and everything slow

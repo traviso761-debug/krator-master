@@ -564,8 +564,9 @@ static func species(key: String) -> Dictionary:
 
 # ------------------------------------------------------------------ a tree a quarter of a mile off
 ## what is left of it there: a dark lump of some fifty triangles, as tall and as broad as it was. Only for whoever asks (`build`'s `off`): the hill outside the walls
-const HUE := {"ginkgo": Vector3(0.40, 0.23, 0.04), "larch": Vector3(0.26, 0.18, 0.045), "willow": Vector3(0.095, 0.115, 0.048), "birch": Vector3(0.13, 0.15, 0.060), "cherry": Vector3(0.36, 0.22, 0.22),
-	"arbutus": Vector3(0.075, 0.075, 0.035), "bush": Vector3(0.055, 0.068, 0.030)}
+const HUE := {"ginkgo": Vector3(0.40, 0.23, 0.04), "larch": Vector3(0.26, 0.18, 0.045), "willow": Vector3(0.095, 0.115, 0.048), "birch": Vector3(0.13, 0.15, 0.060), "cherry": Vector3(0.50, 0.25, 0.28),
+	"arbutus": Vector3(0.075, 0.075, 0.035), "bush": Vector3(0.055, 0.068, 0.030), "wisteria": Vector3(0.23, 0.12, 0.42), "haze": Vector3(0.40, 0.17, 0.30), "flame": Vector3(0.40, 0.07, 0.015),
+	"parrotia": Vector3(0.36, 0.045, 0.025), "maple": Vector3(0.30, 0.03, 0.10), "shangri": Vector3(0.46, 0.17, 0.22)}
 const POINTED := ["cedar", "cedar.s", "pagfir", "larch", "spire", "redwood", "cypress", "cypress.t", "cypress.s", "ginkgo"]
 static var _lumps := {}
 static func lump(key: String, like: Mesh) -> Array:

@@ -68,26 +68,35 @@ its baked likeness still shows the old palace; between the town's coming and the
 
 - The Pleasure Dome stays black and white, with gold.
 
-## 2a. The tone (the owner, 2026-12-24)
+## 2a. The tone and the colour (the owner, 2026-12-24 and 2026-12-26)
 
-*"This is interesting but I'd prefer to avoid it looking like a kid's show."* Said of the first draft, and right: laid beside the
-owner's references it had flat bright paint, all eight colours at once, faces on things, and props that were jokes. This is a
-palace of grown people: faith, money, power, sleeplessness, death. The rules that follow from it outrank every idea in section 7:
+*"This is interesting but I'd prefer to avoid it looking like a kid's show."* (24th.) Said of the first draft, and right: laid beside the
+owner's references it had flat bright paint, faces on things, and props that were jokes.
 
-1. **Nothing has a face.** No eyes with lids, no grins, no sun that smiles. Where the palace looks like a body or an eye it does so
-   at the *second* glance, by where its openings, lamps and shadows lie; by day one may miss it.
-2. **No prop is a joke and none is a toy.** Nothing small is made large (flower, insect, bead, seal, towel, clock). Great size is for
+*"The more realistic palace is ok but we don't need to desaturate the whole city. Xanadu is meant to be extravagant and colorful."* (26th.)
+Said of the second draft, and right again: "not a toy" had slid into "grey". Measured (mean chroma in CIELAB): the owner's fifty-seven
+references 22.5, four hues a picture, a tenth of each picture over 45; the round of 26 December 16.3, not quite two hues, a twenty-fifth.
+
+*"The palace itself should be colorful and a bit psychedelic too, I just wanted to avoid the 'kids show' look it was veering into for a while."* (26th, later.)
+
+All of it holds. What makes a thing childish is its **shape** and its **flatness**, never its colour. So:
+
+1. **Extravagant and in full colour.** Facades, courts, gardens, streets, clothes: several strong colours beside one another in every view,
+   as in Samarkand, Jaipur, Isfahan, the Majorelle garden, a market in Cusco. The measure is the references: out of doors a view reaches
+   their mean (chroma 22, four hues) or there is a reason written down why not (the Dome is black and white by the owner's word; a cell,
+   a tunnel, a servants' stair may be bare, so that what comes after them is richer).
+2. **The colour is real:** cinnabar, orpiment, malachite, turquoise glaze, lapis, cochineal, indigo, gold, at full strength
+   (`cd_mats.gd HUES`), **on something real:** lime, tile, silk, carved wood, stone, petals; clouded, joined, worn, with a grain. A flat
+   even coat of one colour on a smooth shape is what a toy has.
+3. **Nothing has a face.** No eyes with lids, no grins. Where the palace looks like a body or an eye it does so at the *second* glance.
+4. **No prop is a joke and none is a toy.** Nothing small is made large (flower, insect, bead, seal, towel, clock). Great size is for
    buildings, water and trees. The wit goes into the lore a visitor reads, dry, and not into the shape of things.
-3. **A place has one chord:** a stone or a pigment, a metal, an accent. The eight colours of the wheel stand in order in one place,
-   the Wheel House; elsewhere never as a rainbow.
-4. **Colour is pigment:** clouded, worn, and dark enough for gilding to shine on it (`cd_wall.gdshader`; `cd_mats.gd HUES`). It is
-   bright only where light itself is coloured, in glass and water, and in flowers.
-5. **Ornament is small and close:** from the gate a wall is one colour, at arm's length it is ten thousand pieces. No bold outlines.
+5. **Ornament is small and rich:** pattern in pattern, down to what one can cover with a thumb. No bold outlines.
 6. **The strange is made of** repetition carried too far, symmetry, reflection, emptiness, one lamp in a great dark, things laid out
    for a use one is not told, and light that moves.
 7. **People have been here for centuries:** soot over the lamps, hollowed thresholds, streaked lime, mended cloth.
 
-The test: could it be photographed in Isfahan, Samarkand, Lhasa, Cusco or Mysore, at an hour nobody else was there?
+The test: could it be photographed in Isfahan, Samarkand, Jaipur, Lhasa, Cusco or Mysore; and would the photograph make one want to go?
 
 ## 3. What the older plan got wrong, and what was changed
 
@@ -240,7 +249,7 @@ Each place: its image, and what in it is told rather than shown. Lines of the So
 
 **The household** (the Valide's). *A damsel with a dulcimer in a vision once I saw.* It has its own court, offices and politics; nothing in it is a peep-show. It is commonly thought of as a place one would like to look into. It is the household that looks *(p)*.
 
-- **From without** a long white house that tells nobody anything: eleven bays of dark timber in a row over the Night Garden, all alike. By night somebody goes by behind them with a lamp, always the same way; and there is no passage there *(p)*. Behind the lodge the Valide's
+- **From without** a long house of rose red lime that tells nobody anything: eleven bays of dark timber in a row over the Night Garden, all alike. By night somebody goes by behind them with a lamp, always the same way; and there is no passage there *(p)*. Behind the lodge the Valide's
   thirty salt pans, stepped as on the high plain, that have so far yielded what a hat holds, since here it rains *(p)*. In a yard that has no door stands a cherry; it is watered from the roof *(p)*. Twenty-four clipped yews, called the Council, because they stand there and are
   cut once a year *(p)*.
 - **The Golden Way** from the Dome: gold leaf, worn to the red under it at the heights of poles, shoulders and skirts; eight lamps held out of the walls by eight cast arms, all left ones *(p)*.
@@ -297,7 +306,7 @@ Each place: its image, and what in it is told rather than shown. Lines of the So
 - **The Water Tower.** *Where Alph, the sacred river, ran.* The head of everything: whatever runs, falls, stands or boils in the citadel has been up here first. From without a block of plain brick that stands in the old dark stones, one row of panes of thin stone, and between two shoulders a round basin under a ribbed
   dome that was left open at the top; toward the town a shut gate at the end of the broadest street, and the only threshold in the town on which grass grows *(p)*. Behind it is the **Gate of Going Out**, by which Sultans leave: two tarred leaves, a joint of daylight between them, and over the joint sixteen seals of which fifteen are
   broken. Each was laid there when the doors had been shut behind somebody, and the next one breaks them all: that is how it is known that it was he *(p)*. The bier has been let out, twice; its threshold is the only sharp one in the palace; and here, on its shelf, is the lamp room's thousandth lamp *(p)*. Over the gate the **Water Organ**: two hundred
-  and thirty pipes of lead before walls of stone sawn a finger thick, and in the middle a tank that fills for a minute, goes over by itself and lets them breathe. Eight wheels give out the water. The white one is the servants', and says "ours" *(p)*. On top the **basin**: an egg of lime doubled in black water, with an eye in its crown. A wire
+  and fifty-six pipes of lead before walls of stone sawn a finger thick, and in the middle a tank that fills for a minute, goes over by itself and lets them breathe. Eight wheels give out the water. The white one is the servants', and says "ours" *(p)*. On top the **basin**: an egg of lime doubled in black water, with an eye in its crown. A wire
   in the wall is its calendar: on the longest day the sun comes down as far as the walk and stands there for as long as it takes to say so; it has never once touched the water *(p)*. Eight rods go down to eight mouths, each as deep as somebody thought it mattered. When the water falls they go dry one after the other, the servants' last, and nobody
   upstairs has asked what the heights mean *(p)*. Storks nest on the eye's rim and let things fall in *(p)*.
 - **The Bowl of Climates.** An amphitheatre with nobody in its seats but plants, and nothing on its stage but steam: eight rings, 7 m down, each warmer than the last. Over a black wall a great marble arm hangs in, as one lets an arm hang over the side of a bed. Behind the wall

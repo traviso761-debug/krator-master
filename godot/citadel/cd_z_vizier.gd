@@ -23,6 +23,7 @@ const TALLOW := Color(1.0, 0.87, 0.68)
 const DAY := Color(0.97, 0.965, 1.0)
 const RED := Color(1.0, 0.25, 0.185)
 const LIME := "lime.w"
+const SAFFRON := "pt.#cc7a1f"            # the dining room: the one warm colour he has allowed
 const OAK := "oak"
 const DARK := "oak.d"
 const PEN := "pt.#1f1914"
@@ -667,8 +668,8 @@ static func _bottle(k: Cd, j: int) -> String:
 # ------------------------------------------------------------------ a table for thirty
 static func _table(z: Node3D) -> void:
 	var k: Cd = z.k
-	var pane := {"head": "trap", "orders": [[0.13, -0.03, DARK]], "rev": LIME, "deep": 0.6, "open": true, "sill": "cu.sl"}
-	var r := Rooms.dress(z, "vizier.table", {"floor": {"key": "cu.sl"}, "bands": [[0.0, 0.14, DARK], [0.14, 99.0, LIME]], "door": {"o": FRAME},
+	var pane := {"head": "trap", "orders": [[0.13, -0.03, DARK]], "rev": SAFFRON, "deep": 0.6, "open": true, "sill": "cu.sl"}
+	var r := Rooms.dress(z, "vizier.table", {"floor": {"key": "cu.sl"}, "bands": [[0.0, 0.14, DARK], [0.14, 99.0, SAFFRON]], "door": {"o": FRAME},
 		"ceil": {"k": "beams", "beam": DARK, "bracket": DARK, "gold": DARK, "gap": 1.75, "board": OAK, "h": 0.26, "w": 0.18}},
 		{"win": {2: [pane.merged({"x": 3.6, "y": 1.1, "w": 1.2, "h": 1.75, "lamp": [DAY, 2.4, 11.0, 0.5]}), pane.merged({"x": -3.6, "y": 1.1, "w": 1.2, "h": 1.75, "lamp": [DAY, 2.4, 11.0, 0.5]})]}})
 	# the windows that were not paid for

@@ -15,8 +15,9 @@ const Bath := preload("res://citadel/cd_z_bath.gd")
 const Facade := preload("res://citadel/cd_facade.gd")
 
 const AT := Vector2(172.0, 120.0)        # the zone's own origin, in the citadel's axes
-const HOUSE := {"lean": 0.04, "foot": [["poly", 1.3, 0.09]], "body": "pt.wh", "frieze": {"key": "gz.nv", "h": 0.7, "disc": 0.0, "end": "pt.wh"}, "cap": "cu.bk", "crest": ""}
-const LOW := {"lean": 0.04, "foot": [["poly", 1.0, 0.08]], "body": "pt.wh", "frieze": {"key": "gz.nv", "h": 0.5, "disc": 0.0}, "cap": "cu.bk", "crest": ""}
+const TURQ := "pt.#12767c"
+const HOUSE := {"lean": 0.04, "foot": [["poly", 1.3, 0.09]], "body": TURQ, "frieze": {"key": "gz.nv", "h": 0.7, "disc": 0.0, "line": "pt.cm", "end": "pt.wh"}, "cap": "cu.bk", "crest": ""}
+const LOW := {"lean": 0.04, "foot": [["poly", 1.0, 0.08]], "body": TURQ, "frieze": {"key": "gz.nv", "h": 0.5, "disc": 0.0, "line": "pt.cm"}, "cap": "cu.bk", "crest": ""}
 const WORKS := {"lean": 0.05, "foot": [["cu.bk", 0.5, 0.10]], "body": "bk.plain", "frieze": {}, "cap": "cu.bk", "crest": ""}
 const SR := 8.45                         # the star dome as it is seen: how wide, from where, how high
 const SY := 7.35
@@ -121,7 +122,7 @@ static func _rest(z: Node3D) -> void:
 		var L := k.on_wall(q[0], q[1], q[2], 0.0)
 		k.skin("cu.gy", 0.0, L, 0.0, 0.5)
 		k.skin("win.p", 0.0, L, 0.5, 4.3)
-		k.skin("pt.wh", 0.0, L, 4.3, 6.9)
+		k.skin(TURQ, 0.0, L, 4.3, 6.9)
 		var n := roundi(L / 1.0)
 		for i in n + 1:
 			k.bx("beam", L * i / n - 0.04, 0.46, 0.0, L * i / n + 0.04, 4.34, 0.07, 0.0, "nb")

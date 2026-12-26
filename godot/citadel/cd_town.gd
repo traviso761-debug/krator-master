@@ -1,17 +1,123 @@
 extends RefCounted
 ## THE TOWN, as one sees it over the walls (2026-12-24): in the standalone scene a stand-in for every lot of Erehwon (godot/data/erehwon-city/town-laid.json), in its place
-## and of its size: battered, white or the colour of the earth, black windows, a dark band under the roof. In the open world the town itself is there (cd_mount.gd leaves this out).
+## and of its size. In the open world the town itself is there (cd_mount.gd leaves this out).
+## In colour since 2026-12-26 (the owner: *"we don't need to desaturate the whole city. Xanadu is meant to be extravagant and colorful"*): every ward limes its houses in its own
+## pigments before the rains, so that from the water the hill is laid with bands of colour, one over the other, and from the terrace one looks down upon a carpet: blue at the harbour,
+## orange, cochineal and orpiment in the bazaar, then a terrace of turquoise, one of yellow, one of rose; the gardens; and under the walls blue, white and madder.
+## Battered walls, stepped or slanting windows with a painted frame, a band of discs under the coping, painted galleries, things drying on the roofs: all of it one stuff
+## (shaders/cd_town.gdshader), every house an instance with its paints.
 const Cd := preload("res://citadel/cd_kit.gd")
 const Shell := preload("res://citadel/cd_shell.gd")
 const Ground := preload("res://citadel/cd_ground.gd")
 const Place := preload("res://citadel/cd_place.gd")
+const SHADER := preload("res://citadel/shaders/cd_town.gdshader")
 const DATA := "res://data/erehwon-city/town-laid.json"
 const SIZES := [[20, 16, 15], [16, 16, 9], [16, 12, 6], [20, 16, 18], [24, 20, 12], [8, 12, 18], [8, 8, 15], [24, 16, 9], [8, 8, 9], [24, 32, 18], [32, 24, 21], [48, 48, 21], [24, 20, 33], [5, 8, 12]]
+const KINDS := 3               # of every size, so many houses that are built differently
 const REACH := 900.0
+const TILE := 450.0            # what is drawn together
+
+# the paints, in the shader's order
+const WHITE := 0
+const BLUE := 1
+const COBALT := 2
+const TURQ := 3
+const ROSE := 4
+const COCH := 5
+const OCHRE := 6
+const ORPI := 7
+const ORANGE := 8
+const MADDER := 9
+const LEAF := 10
+const PIST := 11
+const VIOLET := 12
+const EARTH := 13
+const SKY := 14
+const PEACH := 15
+const BLACK := 16
+const SLATE := 17
+const MALA := 18
+const CINNA := 19
+# what a face belongs to
+const FOOT := 0
+const BODY := 1
+const BAND := 2
+const EAVE := 3
+const ROUND := 4
+const GLASS := 5
+const LIT := 6
+const VAL := 7
+const DOOR := 8
+const WOOD := 9
+const ROOF := 10
+const CLOTH := 11
+const TILES := 12
+const GILT := 13
+const DRY := 14
+const MELON := 15                         # a ribbed dome
+
+## which band, window frames, doors and timber go with a wall
+const DRESS := {
+	WHITE: [[MADDER, BLACK, ORPI, CINNA], [COBALT, COBALT, CINNA, TURQ], [COCH, BLACK, TURQ, MALA], [MADDER, OCHRE, BLUE, CINNA]],
+	BLUE: [[WHITE, WHITE, ORPI, ORANGE], [ORPI, WHITE, CINNA, WHITE], [COBALT, WHITE, COCH, ORPI]],
+	COBALT: [[ORPI, WHITE, CINNA, ORPI], [WHITE, WHITE, TURQ, ORANGE], [COCH, ORPI, WHITE, TURQ]],
+	TURQ: [[MADDER, WHITE, CINNA, ORPI], [WHITE, WHITE, COCH, CINNA], [COBALT, WHITE, ORPI, WHITE]],
+	ROSE: [[COCH, WHITE, TURQ, TURQ], [WHITE, WHITE, COBALT, MALA], [COBALT, WHITE, ORPI, WHITE]],
+	COCH: [[ORPI, WHITE, TURQ, TURQ], [WHITE, WHITE, ORPI, SKY], [COBALT, PEACH, TURQ, ORPI]],
+	OCHRE: [[MADDER, WHITE, COBALT, BLUE], [WHITE, COBALT, CINNA, TURQ], [COBALT, WHITE, MALA, CINNA]],
+	ORPI: [[COCH, WHITE, MALA, COBALT], [COBALT, WHITE, CINNA, BLUE], [WHITE, MADDER, TURQ, CINNA]],
+	ORANGE: [[COBALT, WHITE, BLUE, TURQ], [WHITE, WHITE, COBALT, MALA], [ORPI, WHITE, TURQ, COBALT]],
+	MADDER: [[ORPI, WHITE, TURQ, ORPI], [WHITE, BLACK, ORPI, TURQ], [COBALT, WHITE, SKY, WHITE]],
+	LEAF: [[COCH, WHITE, ORPI, CINNA], [WHITE, WHITE, COCH, ORPI]],
+	PIST: [[MADDER, WHITE, COCH, CINNA], [WHITE, WHITE, MADDER, ORPI], [COBALT, WHITE, ORANGE, WHITE]],
+	VIOLET: [[ORPI, WHITE, ORPI, TURQ], [WHITE, WHITE, CINNA, ORPI]],
+	EARTH: [[MADDER, WHITE, TURQ, CINNA], [WHITE, WHITE, BLUE, TURQ], [COBALT, WHITE, CINNA, BLUE]],
+	SKY: [[MADDER, WHITE, CINNA, ORANGE], [WHITE, WHITE, COCH, CINNA], [COBALT, WHITE, ORPI, WHITE]],
+	PEACH: [[TURQ, WHITE, COBALT, TURQ], [COCH, WHITE, TURQ, MALA], [COBALT, WHITE, CINNA, BLUE]],
+}
 
 
 static func v2(x: float, y: float) -> Vector2:
 	return Vector2(x, y)
+
+
+static func _r(c: int, p := -1) -> String:
+	return "r%d" % c if p < 0 else "r%d.%d" % [c, p]
+
+
+## what a ward paints with: mostly the first, then the others
+static func ward(x: float, z: float) -> Array:
+	if z < -372.0:
+		return [BLUE, SKY, WHITE, BLUE, COBALT]      # the harbour
+	if z < -258.0:
+		return [ORANGE, COCH, ORPI, TURQ, VIOLET, OCHRE] if x < 0.0 else [ORPI, COCH, ORANGE, BLUE, ROSE, PIST]      # the bazaar: as its trades please
+	if absf(x) < 420.0 and z < -236.0:
+		return [TURQ, TURQ, PIST, WHITE, TURQ]
+	if absf(x) < 420.0 and z < -210.0:
+		return [ORPI, OCHRE, ORPI, WHITE, PEACH]
+	if absf(x) < 420.0 and z < -180.0:
+		return [ROSE, COCH, ROSE, WHITE, PEACH]
+	if absf(x) < 240.0 and z < -84.0:
+		return [BLUE, BLUE, SKY, WHITE, COBALT]
+	if absf(x) < 240.0 and z < -52.0:
+		return [WHITE, WHITE, SKY, WHITE, PEACH]
+	if absf(x) < 240.0 and z < 0.0:
+		return [MADDER, ORANGE, MADDER, WHITE, OCHRE]
+	if z > 246.0 and absf(x) < 450.0:      # the great grid behind the citadel: every block its own
+		var q: Array = [[OCHRE, ORPI, WHITE], [ROSE, PEACH, WHITE], [BLUE, SKY, WHITE], [PIST, LEAF, WHITE], [ORANGE, MADDER, WHITE], [TURQ, SKY, WHITE], [COCH, VIOLET, WHITE], [WHITE, WHITE, SKY]]
+		return q[posmod(floori((x + 420.0) / 131.0) * 3 + floori((z - 252.0) / 93.0) * 5, q.size())]
+	if x < 0.0:
+		return [[PEACH, ORANGE, WHITE, EARTH], [VIOLET, ROSE, WHITE, SKY], [ORPI, OCHRE, WHITE, EARTH]][posmod(floori(z / 150.0), 3)]
+	return [[LEAF, PIST, WHITE, ORPI], [OCHRE, ORPI, WHITE, EARTH], [SKY, TURQ, WHITE, PIST]][posmod(floori(z / 150.0), 3)]
+
+
+## what flowers in a ward's gardens
+static func blossom(x: float, z: float) -> Array:
+	if z < -258.0:
+		return ["wisteria", "ginkgo", "flame", "cherry", "pagfir", "haze"]
+	if z < 0.0:
+		return ["shangri", "parrotia", "wisteria", "ginkgo", "cypress.t", "maple", "cherry", "cypress"]
+	return ["cherry", "ginkgo", "parrotia", "haze", "cedar.s", "flame", "cypress", "wisteria"]
 
 
 static func build(z: Node3D) -> Dictionary:
@@ -21,6 +127,12 @@ static func build(z: Node3D) -> Dictionary:
 	rng.seed = 404
 	var n := 0
 	var g := 0
+	var put := {}      # mesh -> [[Transform3D, Color], ...]
+	var roofs: Array = []
+	var lay := func(nm: String, xf: Transform3D, c: Color) -> void:
+		if not put.has(nm):
+			put[nm] = []
+		(put[nm] as Array).append([xf, c])
 	for l: Dictionary in d["lots"]:
 		var x: float = l["x"]
 		var zz: float = float(l["z"]) - 404.0
@@ -31,14 +143,29 @@ static func build(z: Node3D) -> Dictionary:
 			continue
 		if bool(l.get("garden", false)):
 			if rng.randf() < 0.62 and v2(x, zz - 122.0).length() < 620.0:
-				z.grow().put(["cedar.s", "cypress.t", "pagfir", "cypress", "ginkgo", "pagfir", "cedar", "cedar.s", "cypress.t"][rng.randi() % 9], Vector3(x + rng.randf_range(-3, 3), y - 0.1, zz + rng.randf_range(-3, 3)), INF, rng.randf_range(0.6, 0.95))
+				var trees := blossom(x, zz)
+				z.grow().put(trees[rng.randi() % trees.size()], Vector3(x + rng.randf_range(-3, 3), y - 0.1, zz + rng.randf_range(-3, 3)), INF, rng.randf_range(0.6, 0.95))
 				g += 1
 			continue
-		var best := 0
-		var err := 1e9
 		var w: float = l["w"]
 		var dd: float = l["d"]
 		var h: float = l["h"]
+		var at := Vector3(x, y - 0.4, zz)
+		var turn := Basis(Vector3.UP, float(l["ry"]))
+		var kind := str(l["kind"])
+		if v2(x, zz).length() < 260.0:
+			k.push(Transform3D(turn, Vector3(x, y, zz)))
+			k.sol_box(-w * 0.5, 0.0, -dd * 0.5, w * 0.5, h, dd * 0.5)
+			k.pop()
+		n += 1
+		if kind != "house" and minf(w, dd) > 11.0:
+			var nm := "great_%s_%d_%d_%d" % [kind, int(w), int(dd), int(h)]
+			if not _meshes.has(nm):
+				_meshes[nm] = _great(kind, w, dd, h, rng)
+			lay.call(nm, Transform3D(turn, at), Color(0, 0, 0, rng.randf()))
+			continue
+		var best := 0
+		var err := 1e9
 		for i in SIZES.size():
 			var s: Array = SIZES[i]
 			var e := absf(log(w / s[0])) + absf(log(dd / s[1])) + absf(log(h / s[2]))
@@ -46,35 +173,136 @@ static func build(z: Node3D) -> Dictionary:
 				err = e
 				best = i
 		var q: Array = SIZES[best]
-		var pal := rng.randi() % 5
-		var basis := Basis(Vector3.UP, float(l["ry"])) * Basis.from_scale(Vector3(w / q[0], h / q[2], dd / q[1]))
-		k.put(house(k, best, pal), Transform3D(basis, Vector3(x, y - 0.4, zz)))
-		if v2(x, zz).length() < 260.0:
-			k.push(Transform3D(Basis(Vector3.UP, float(l["ry"])), Vector3(x, y, zz)))
-			k.sol_box(-w * 0.5, 0.0, -dd * 0.5, w * 0.5, h, dd * 0.5)
-			k.pop()
-		n += 1
+		var paints := ward(x, zz)
+		var body: int = paints[rng.randi() % paints.size()] if rng.randf() < 0.86 else [WHITE, OCHRE, BLUE, ROSE, TURQ, ORANGE, PIST][rng.randi() % 7]
+		if kind == "military":
+			body = [SLATE, EARTH][rng.randi() % 2]
+		var dress: Array = DRESS.get(body, DRESS[WHITE])
+		var c: Array = dress[rng.randi() % dress.size()]
+		var shows := zz < -258.0 and rng.randf() < 0.30 or l.has("mural") or rng.randf() < 0.06
+		var pic := 1 + rng.randi() % 3 if shows and body != SLATE else 0
+		var nm := "house_%d_%d" % [best, rng.randi() % KINDS]
+		if not _meshes.has(nm):
+			_meshes[nm] = _house(best, int(nm.get_slice("_", 2)))
+		lay.call(nm, Transform3D(turn * Basis.from_scale(Vector3(w / q[0], h / q[2], dd / q[1])), at), Color(body + 32 * int(c[0]), int(c[1]) + 32 * int(c[2]), int(c[3]) + 32 * pic, rng.randf()))
+		roofs.append([Vector3(x, y - 0.4 + h, zz), l["ry"], w, dd])
+		if str(l.get("wealth", "")) == "rich" and rng.randf() < 0.34 and w > 9.0 and dd > 9.0:      # (whoever can, puts a kiosk on it)
+			var s := rng.randf_range(1.15, 1.75)
+			var o := turn * Vector3((w * 0.5 - 2.1 - s) * (1.0 if rng.randf() < 0.5 else -1.0) * 0.86, h - 0.35, (dd * 0.5 - 2.1 - s) * (1.0 if rng.randf() < 0.5 else -1.0) * 0.86)
+			if not _meshes.has("kiosk"):
+				_meshes["kiosk"] = _kiosk()
+			lay.call("kiosk", Transform3D(turn * Basis.from_scale(Vector3.ONE * s), at + o), Color([TURQ, COBALT, MALA, TURQ, ORPI, WHITE][rng.randi() % 6] + 32 * MADDER, WHITE + 32 * CINNA, [CINNA, TURQ, MALA][rng.randi() % 3], rng.randf()))
+	# prayer flags from roof to roof across the lanes
+	_meshes["flags"] = _flags()
+	var strung := 0
+	for i in roofs.size():
+		if strung > 260 or rng.randf() > 0.42:
+			continue
+		var a: Vector3 = roofs[i][0]
+		for j in range(i + 1, mini(i + 60, roofs.size())):
+			var b: Vector3 = roofs[j][0]
+			var L := v2(a.x - b.x, a.z - b.z).length()
+			if L > 19.0 and L < 40.0 and absf(a.y - b.y) < 7.0:
+				var u := (b - a).normalized()
+				var side := u.cross(Vector3.UP).normalized()
+				lay.call("flags", Transform3D(Basis(u * (L / 20.0), Vector3.UP, side), a + Vector3(0, 1.5, 0)), Color(0, 0, 0, rng.randf()))
+				strung += 1
+				break
+	_draw(z, put)
 	for q: Dictionary in d["ways"]:
 		_way(k, q)
 	return {"houses": n, "trees": g}
 
 
+static var _meshes := {}
+static func _draw(z: Node3D, put: Dictionary) -> void:
+	var m := ShaderMaterial.new()
+	m.shader = SHADER
+	var mats: Object = z.mats
+	m.set_shader_parameter("alb", mats.call("tex", "plaster.limewash.red", "albedo"))
+	m.set_shader_parameter("nrm", mats.call("tex", "plaster.limewash.red", "normal"))
+	m.set_shader_parameter("stone", mats.call("tex", "rock.basalt.polygonal", "albedo"))
+	var a: Color = mats.call("avg", "plaster.limewash.red")
+	m.set_shader_parameter("mean_l", maxf(0.05, a.r * 0.2126 + a.g * 0.7152 + a.b * 0.0722))
+	(mats.get("eves") as Array).append([m, 1.5, 0.03])
+	for nm: String in put:
+		var by := {}
+		for q: Array in put[nm]:
+			var p := (q[0] as Transform3D).origin
+			var c := Vector2i(floori(p.x / TILE), floori(p.z / TILE))
+			if not by.has(c):
+				by[c] = []
+			(by[c] as Array).append(q)
+		for c: Vector2i in by:
+			var all: Array = by[c]
+			var mm := MultiMesh.new()
+			mm.transform_format = MultiMesh.TRANSFORM_3D
+			mm.use_custom_data = true
+			mm.mesh = _meshes[nm]
+			mm.instance_count = all.size()
+			for i in all.size():
+				mm.set_instance_transform(i, all[i][0])
+				mm.set_instance_custom_data(i, all[i][1])
+			var mi := MultiMeshInstance3D.new()
+			mi.name = "Town_%s_%d_%d" % [nm, c.x, c.y]
+			mi.multimesh = mm
+			mi.material_override = m
+			mi.layers = z.call("layers")
+			mi.gi_mode = GeometryInstance3D.GI_MODE_DISABLED
+			mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF if nm == "flags" else GeometryInstance3D.SHADOW_CASTING_SETTING_ON
+			z.add_child(mi)
+
+
+## everything drawn into a kit under the names of `_r`, as one mesh that knows what is what
+static func _fuse(q: Cd) -> ArrayMesh:
+	var V := PackedVector3Array()
+	var N := PackedVector3Array()
+	var T := PackedFloat32Array()
+	var U := PackedVector2Array()
+	var C := PackedColorArray()
+	var I := PackedInt32Array()
+	for key: String in q.bufs:
+		var b: Variant = q.bufs[key]
+		var s := key.substr(1).split(".")
+		var c := Color((int(s[0]) * 12 + 5) / 255.0, ((int(s[1]) + 1) * 12 + 5) / 255.0 if s.size() > 1 else 0.0, 0.0)
+		var base := V.size()
+		V.append_array(b.v)
+		N.append_array(b.n)
+		T.append_array(b.t)
+		U.append_array(b.u)
+		for j in (b.v as PackedVector3Array).size():
+			C.append(c)
+		for j: int in b.i:
+			I.append(base + j)
+	var arr := []
+	arr.resize(Mesh.ARRAY_MAX)
+	arr[Mesh.ARRAY_VERTEX] = V
+	arr[Mesh.ARRAY_NORMAL] = N
+	arr[Mesh.ARRAY_TANGENT] = T
+	arr[Mesh.ARRAY_TEX_UV] = U
+	arr[Mesh.ARRAY_COLOR] = C
+	arr[Mesh.ARRAY_INDEX] = I
+	var me := ArrayMesh.new()
+	me.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arr)
+	return me
+
+
 ## where people live: cells of eight metres, 0 to 1
 const CELL := 8.0
 static var _cov := {}
+static var _green := {}      # the public gardens' cells
 static func cover() -> Dictionary:
 	if not _cov.is_empty():
 		return _cov
 	var d: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(DATA))
 	for l: Dictionary in d["lots"]:
-		if bool(l.get("garden", false)):
-			continue
 		var x: float = l["x"]
 		var zz: float = float(l["z"]) - 404.0
-		var r := maxf(float(l["w"]), float(l["d"])) * 0.5 + 3.0
+		var green := bool(l.get("garden", false))
+		var r := maxf(float(l["w"]), float(l["d"])) * 0.5 + (0.5 if green else 3.0)
 		for i in range(floori((x - r) / CELL), floori((x + r) / CELL) + 1):
 			for j in range(floori((zz - r) / CELL), floori((zz + r) / CELL) + 1):
-				_cov[Vector2i(i, j)] = 1.0
+				(_green if green else _cov)[Vector2i(i, j)] = 1.0
 	return _cov
 
 
@@ -86,6 +314,48 @@ static func lived(c: Dictionary, x: float, z: float) -> float:
 	var a := lerpf(float(c.get(Vector2i(i, j), 0.0)), float(c.get(Vector2i(i + 1, j), 0.0)), u - i)
 	var b := lerpf(float(c.get(Vector2i(i, j + 1), 0.0)), float(c.get(Vector2i(i + 1, j + 1), 0.0)), u - i)
 	return lerpf(a, b, v - j)
+
+
+## the public gardens, planted in beds (0 to 1)
+static func green(x: float, z: float) -> float:
+	cover()
+	return lived(_green, x, z)
+
+
+## how far it is to the next house, in metres, as the crow hops from cell to cell (up to 400)
+static var _far := PackedFloat32Array()
+const FN := 256
+static func away(x: float, z: float) -> float:
+	if _far.is_empty():
+		var c := cover()
+		var a := PackedFloat32Array()
+		a.resize(FN * FN)
+		a.fill(400.0)
+		for q: Vector2i in c:
+			var i := q.x + FN / 2
+			var j := q.y + FN / 2 - 15
+			if i >= 0 and i < FN and j >= 0 and j < FN:
+				a[j * FN + i] = 0.0
+		for pass_ in 2:
+			for s in FN * FN:
+				var at := s if pass_ == 0 else FN * FN - 1 - s
+				var i := at % FN
+				var j := at / FN
+				var g := -1 if pass_ == 0 else 1
+				var m := a[at]
+				if i + g >= 0 and i + g < FN:
+					m = minf(m, a[at + g] + CELL)
+				if j + g >= 0 and j + g < FN:
+					m = minf(m, a[at + g * FN] + CELL)
+					if i + g >= 0 and i + g < FN:
+						m = minf(m, a[at + g * FN + g] + CELL * 1.41)
+					if i - g >= 0 and i - g < FN:
+						m = minf(m, a[at + g * FN - g] + CELL * 1.41)
+				a[at] = m
+		_far = a
+	var i := floori(x / CELL) + FN / 2
+	var j := floori(z / CELL) + FN / 2 - 15
+	return _far[j * FN + i] if i >= 0 and i < FN and j >= 0 and j < FN else 400.0
 
 
 ## whether a street runs there
@@ -106,39 +376,62 @@ static func on_way(x: float, z: float) -> bool:
 	return _ways.has(Vector2i(floori(x / 3.0), floori(z / 3.0)))
 
 
-## one of the town's houses: blind and battered below, slits above that, then windows that grow from storey to storey, and at the top a gallery of dark timber on the side that
-## has the sun; a room or two on the roof
-static func house(k: Cd, i: int, pal: int) -> String:
-	var nm := "th_%d_%d" % [i, pal]
-	if k.has_part(nm):
-		return nm
+## one of the town's houses: blind and battered below, slits above that, then windows that grow from storey to storey, and at the top a painted gallery on the side that has the
+## sun; a room or two on the roof, and what is drying there. The third kind has a shop, and an awning over it
+static func _house(i: int, v: int) -> ArrayMesh:
 	var q: Array = SIZES[i]
 	var w: float = q[0]
 	var d: float = q[1]
 	var h: float = q[2]
-	var body := ["pt.wh", "rm.#8b7f70", "pt.cm", "pt.wh", "ad.#8f8474"][pal] as String
-	var band := ["pt.ox", "pt.br", "pt.ox", "pt.bk", "pt.br"][pal] as String
-	var p := k.piece(nm, 1500.0)
+	var p := Cd.new()
 	var rng := RandomNumberGenerator.new()
-	rng.seed = 31 * i + pal
+	rng.seed = 31 * i + v
 	var lean := 0.055
-	_box(p, rng, Cd.rect2(-w * 0.5, -d * 0.5, w * 0.5, d * 0.5), 0.0, h, lean, body, band, true)
+	_box(p, rng, Cd.rect2(-w * 0.5, -d * 0.5, w * 0.5, d * 0.5), 0.0, h, lean, true, v == 2)
 	var t := Cd.inset(Cd.rect2(-w * 0.5, -d * 0.5, w * 0.5, d * 0.5), lean * h)
+	var room := Rect2()
 	if w > 11.0 and h > 7.0:      # what they built on the roof when the second son married
-		var a := t[pal % 2 * 2]
+		var a := t[v % 2 * 2]
 		var c := a + (Vector2.ZERO - a) * 0.12
 		var e := v2(-signf(a.x) * w * rng.randf_range(0.30, 0.44), -signf(a.y) * d * rng.randf_range(0.34, 0.60))
-		_box(p, rng, Cd.rect2(minf(c.x, c.x + e.x), minf(c.y, c.y + e.y), maxf(c.x, c.x + e.x), maxf(c.y, c.y + e.y)), h - 0.4, h + rng.randf_range(2.5, 3.3), 0.03, body, band, false)
-	for j in 2:      # poles with a rag of white
+		room = Rect2(c, e).abs()
+		_box(p, rng, Cd.rect2(room.position.x, room.position.y, room.end.x, room.end.y), h - 0.4, h + rng.randf_range(2.5, 3.3), 0.03, false, false)
+	var top := h - 0.33
+	for j in 9:      # maize, chillies, apricots, a dyer's wool
+		var c := v2(rng.randf_range(-0.40, 0.40) * w, rng.randf_range(-0.40, 0.40) * d)
+		var s := v2(rng.randf_range(0.7, 1.5), rng.randf_range(0.5, 1.1))
+		if room.grow(1.6).has_point(c) or absf(c.x) + s.x > w * 0.5 - lean * h - 0.3 or absf(c.y) + s.y > d * 0.5 - lean * h - 0.3:
+			continue
+		p.push(Transform3D(Basis(Vector3.UP, rng.randf_range(-0.2, 0.2)), Vector3(c.x, top + 0.03 + 0.004 * j, c.y)))
+		p.flat(_r(DRY, [CINNA, ORPI, ORANGE, COCH, MADDER, LEAF, VIOLET, OCHRE][rng.randi() % 8]), Cd.rect2(-s.x, -s.y, s.x, s.y), 0.0)
+		p.pop()
+	if w > 7.0:      # the washing, or yesterday's dyeing
+		var z0 := rng.randf_range(-0.30, 0.30) * d
+		var x0 := -w * 0.5 + lean * h + 0.9
+		var x1 := w * 0.5 - lean * h - 0.9
+		p.tube(_r(WOOD), PackedVector3Array([Vector3(x0, top, z0), Vector3(x0, top + 2.3, z0)]), 0.05, 4)
+		p.tube(_r(WOOD), PackedVector3Array([Vector3(x1, top, z0), Vector3(x1, top + 2.3, z0)]), 0.05, 4)
+		var x := x0 + 0.3
+		while x < x1 - 1.4:
+			var s := rng.randf_range(0.8, 1.7)
+			if not room.grow(0.8).has_point(v2(x + s * 0.5, z0)) and rng.randf() < 0.8:
+				var key := _r(CLOTH, [COCH, ORPI, COBALT, TURQ, ORANGE, WHITE, VIOLET, MADDER, MALA][rng.randi() % 9])
+				var low := top + rng.randf_range(0.35, 0.9)
+				for n: float in [-1.0, 1.0]:
+					p.quad(key, Vector3(x, low, z0 + 0.12 * n), Vector3(x + s, low, z0 + 0.12 * n), Vector3(x + s, top + 2.25, z0), Vector3(x, top + 2.25, z0), Vector3(0, 0.05, n))
+			x += s + 0.15
+	for j in 2:      # poles, each with its five colours
 		var u := t[j * 2 + 1]
 		var f := Vector3(u.x * 0.94, h - 0.3, u.y * 0.94)
-		p.tube("beam", PackedVector3Array([f, f + Vector3(0, 2.6, 0)]), 0.045, 4)
-		for n: float in [-1.0, 1.0]:
-			p.quad("mu.wh", f + Vector3(0, 0.9, 0), f + Vector3(0.42, 0.8, 0.1), f + Vector3(0.36, 2.4, 0.06), f + Vector3(0, 2.5, 0), Vector3(0, 0, n))
-	return nm
+		p.tube(_r(WOOD), PackedVector3Array([f, f + Vector3(0, 3.0, 0)]), 0.045, 4)
+		for e in 5:
+			var y := 2.95 - 0.44 * e
+			for n: float in [-1.0, 1.0]:
+				p.quad(_r(CLOTH, [BLUE, WHITE, CINNA, MALA, ORPI][e]), f + Vector3(0, y - 0.42, 0), f + Vector3(0.52, y - 0.46, 0.1), f + Vector3(0.50, y - 0.05, 0.06), f + Vector3(0, y, 0), Vector3(0, 0, n))
+	return _fuse(p)
 
 
-static func _box(p: Cd, rng: RandomNumberGenerator, c: PackedVector2Array, y0: float, h: float, lean: float, body: String, band: String, whole: bool) -> void:
+static func _box(p: Cd, rng: RandomNumberGenerator, c: PackedVector2Array, y0: float, h: float, lean: float, whole: bool, shop: bool) -> void:
 	for e in 4:
 		var a := c[e]
 		var b := c[(e + 1) % 4]
@@ -148,42 +441,230 @@ static func _box(p: Cd, rng: RandomNumberGenerator, c: PackedVector2Array, y0: f
 		var row := func(key: String, ya: float, yb: float, zz: float) -> void:
 			p.plate(key, PackedVector2Array([v2(lean * ya, ya), v2(L - lean * ya, ya), v2(L - lean * yb, yb), v2(lean * yb, yb)]), zz)
 		if whole:
-			row.call("poly", 0.0, 1.3, 0.05)
-		row.call(body, 1.3 if whole else 0.0, H - 0.95, 0.0)
-		row.call(band, H - 0.95, H - 0.25, 0.04)
-		row.call("cu.bk", H - 0.25, H, 0.12)
+			row.call(_r(FOOT), 0.0, 1.1, 0.05)
+		row.call(_r(BODY), 1.1 if whole else 0.0, H - 1.15, 0.0)
+		row.call(_r(BAND), H - 1.15, H - 0.25, 0.04)
+		row.call(_r(EAVE), H - 0.25, H, 0.14)
 		var storeys := maxi(1, int((H - 1.4) / 2.95))
 		for s in storeys:
 			var y := (1.75 if whole else 0.7) + 2.95 * s
 			var up := float(s + 1) / storeys if storeys > 1 else 1.0
 			if s == 0 and whole and storeys > 1:
-				if e % 2 == 0:      # the door, and otherwise nothing but stone and lime
+				if e % 2 == 0:
 					var x := L * 0.5 + rng.randf_range(-0.16, 0.16) * L
-					p.plate("pt.bk", PackedVector2Array([v2(x - 0.95, 0.4), v2(x + 0.95, 0.4), v2(x + 0.80, 2.9), v2(x - 0.80, 2.9)]), 0.07)
-					p.plate("beam", PackedVector2Array([v2(x - 0.62, 0.4), v2(x + 0.62, 0.4), v2(x + 0.55, 2.55), v2(x - 0.55, 2.55)]), 0.09)
+					p.plate(_r(ROUND), PackedVector2Array([v2(x - 0.98, 0.3), v2(x + 0.98, 0.3), v2(x + 0.80, 3.0), v2(x - 0.80, 3.0)]), 0.07)
+					p.plate(_r(DOOR), PackedVector2Array([v2(x - 0.66, 0.3), v2(x + 0.66, 0.3), v2(x + 0.57, 2.65), v2(x - 0.57, 2.65)]), 0.09)
+					if shop:      # open to the street from end to end, and an awning over it
+						for s2: float in [-1.0, 1.0]:
+							var x0 := x + 1.3 if s2 > 0.0 else 1.0
+							var x1 := L - 1.0 if s2 > 0.0 else x - 1.3
+							if x1 - x0 < 1.6:
+								continue
+							p.plate(_r(GLASS), Cd.rect2(x0, 1.0, x1, 2.7), 0.06)
+							var m := maxi(2, int((x1 - x0) / 0.62))
+							for j in m:
+								var u0 := lerpf(x0 - 0.15, x1 + 0.15, float(j) / m)
+								var u1 := lerpf(x0 - 0.15, x1 + 0.15, float(j + 1) / m)
+								var key := _r(CLOTH, WHITE) if j % 2 == 0 else _r(DOOR)
+								p.quad(key, Vector3(u0, 2.35, 1.55), Vector3(u1, 2.35, 1.55), Vector3(u1, 3.15, 0.08), Vector3(u0, 3.15, 0.08), Vector3(0, 0.88, 0.47))
+								p.quad(key, Vector3(u0, 2.08, 1.55), Vector3(u1, 2.08, 1.55), Vector3(u1, 2.35, 1.55), Vector3(u0, 2.35, 1.55), Vector3(0, 0, 1))
 				continue
-			if s == storeys - 1 and whole and e % 2 == 0 and L > 9.0 and storeys > 2:      # the gallery
-				var g := L * rng.randf_range(0.17, 0.23)
-				p.bx("beam", L * 0.5 - g, y - 0.35, 0.0, L * 0.5 + g, y + 2.05, 0.55, 0.0, "n")
-				p.bx("cu.bk", L * 0.5 - g - 0.2, y + 2.05, 0.0, L * 0.5 + g + 0.2, y + 2.2, 0.75, 0.0, "n")
+			if s == storeys - 1 and whole and e % 2 == 0 and L > 9.0 and storeys > 1:      # the gallery
+				var g := L * rng.randf_range(0.20, 0.30)
+				p.bx(_r(WOOD), L * 0.5 - g, y - 0.35, 0.0, L * 0.5 + g, y + 2.05, 0.62, 0.0, "n")
+				p.bx(_r(DOOR), L * 0.5 - g - 0.22, y + 2.05, 0.0, L * 0.5 + g + 0.22, y + 2.22, 0.86, 0.0, "n")
+				p.bx(_r(BAND), L * 0.5 - g - 0.05, y - 0.55, 0.0, L * 0.5 + g + 0.05, y - 0.35, 0.68, 0.0, "n")
 				var m := maxi(2, int(g * 2.0 / 1.05))
 				for j in m:
 					var x := L * 0.5 - g + g * 2.0 * (j + 0.5) / m
-					p.plate("win" if rng.randf() < 0.45 else "glass", PackedVector2Array([v2(x - 0.38, y + 0.45), v2(x + 0.38, y + 0.45), v2(x + 0.38, y + 1.75), v2(x - 0.38, y + 1.75)]), 0.56)
+					p.plate(_r(ROUND), Cd.rect2(x - 0.43, y + 0.36, x + 0.43, y + 1.84), 0.625)
+					p.plate(_r(LIT) if rng.randf() < 0.45 else _r(GLASS), Cd.rect2(x - 0.34, y + 0.45, x + 0.34, y + 1.75), 0.632)
 				continue
-			var hw := lerpf(0.22, 0.46, up)
-			var hh := lerpf(0.8, 1.55, up)
-			var n := maxi(1, int((L - 1.6) / lerpf(4.1, 2.9, up)))
+			var hw := lerpf(0.24, 0.50, up)
+			var hh := lerpf(0.9, 1.60, up)
+			var n := maxi(1, int((L - 1.6) / lerpf(3.7, 2.7, up)))
 			for j in n:
-				if rng.randf() < lerpf(0.42, 0.10, up) or y + hh + 0.5 > H - 0.95:
+				if rng.randf() < lerpf(0.34, 0.05, up) or y + hh + 0.5 > H - 1.10:
 					continue
-				var x := L * 0.5 + (j - (n - 1) * 0.5) * (L - 2.4) / n + rng.randf_range(-0.18, 0.18)
-				p.plate("pt.bk", PackedVector2Array([v2(x - hw - 0.28, y), v2(x + hw + 0.28, y), v2(x + hw + 0.16, y + hh + 0.25), v2(x - hw - 0.16, y + hh + 0.25)]), 0.025)
-				p.plate("win" if rng.randf() < 0.3 else "glass", PackedVector2Array([v2(x - hw, y + 0.28), v2(x + hw, y + 0.28), v2(x + hw * 0.92, y + hh), v2(x - hw * 0.92, y + hh)]), 0.04)
-				if up > 0.6:
-					p.plate("mu.wh", PackedVector2Array([v2(x - hw - 0.26, y + hh + 0.22), v2(x + hw + 0.26, y + hh + 0.22), v2(x + hw + 0.26, y + hh + 0.46), v2(x - hw - 0.26, y + hh + 0.46)]), 0.08)
+				var x := L * 0.5 + (j - (n - 1) * 0.5) * (L - 2.4) / n + rng.randf_range(-0.14, 0.14)
+				p.plate(_r(ROUND), PackedVector2Array([v2(x - hw - 0.30, y), v2(x + hw + 0.30, y), v2(x + hw + 0.17, y + hh + 0.25), v2(x - hw - 0.17, y + hh + 0.25)]), 0.025)
+				p.plate(_r(LIT) if rng.randf() < 0.3 else _r(GLASS), PackedVector2Array([v2(x - hw, y + 0.28), v2(x + hw, y + 0.28), v2(x + hw * 0.92, y + hh), v2(x - hw * 0.92, y + hh)]), 0.04)
+				if up > 0.45:
+					p.plate(_r(VAL), PackedVector2Array([v2(x - hw - 0.28, y + hh + 0.16), v2(x + hw + 0.28, y + hh + 0.16), v2(x + hw + 0.28, y + hh + 0.48), v2(x - hw - 0.28, y + hh + 0.48)]), 0.09)
 		p.pop()
-	p.flat("clay", Cd.inset(c, lean * (h - y0)), h - 0.35)
+	p.flat(_r(ROOF), Cd.inset(c, lean * (h - y0)), h - 0.35)
+
+
+## a ribbed dome in glazed tile with its gilt point, its foot at y: the shape they have here, narrow at the neck, wide a third of the way up
+## a dome as they are built here: ribs as round as a melon's with a sharp furrow between one and the next, tiled in two glazes and white (shaders/cd_town.gdshader, 15).
+## UV: which rib, and how far across it; and how far up, in radii
+static func _dome(p: Cd, paint: int, c: Vector2, y: float, r: float, ribs := 14) -> void:
+	const PROFILE := [[0.94, 0.0], [1.02, 0.14], [1.075, 0.32], [1.09, 0.52], [1.055, 0.74], [0.965, 0.96], [0.82, 1.16], [0.64, 1.34], [0.44, 1.50], [0.24, 1.63], [0.05, 1.74]]
+	var key := _r(MELON) if paint < 0 else _r(MELON, paint)
+	var up := PackedFloat32Array([0.0])
+	for q in range(1, PROFILE.size()):
+		up.append(up[-1] + v2(PROFILE[q][0], PROFILE[q][1]).distance_to(v2(PROFILE[q - 1][0], PROFILE[q - 1][1])))
+	for j in ribs:
+		var rows: Array = []
+		for q: Array in PROFILE:
+			var row := PackedVector3Array()
+			for i in 5:
+				var a := TAU * (j + i / 4.0) / ribs
+				var s: float = r * float(q[0]) * (0.955 + 0.075 * sin(PI * i / 4.0))
+				row.append(Vector3(c.x + cos(a) * s, y + r * float(q[1]), c.y + sin(a) * s))
+			rows.append(row)
+		var b: Variant = p.buf(key)
+		var n0: int = (b.u as PackedVector2Array).size()
+		p.sheet(key, rows, false, -1.0)
+		for q in PROFILE.size():
+			for i in 5:
+				b.u[n0 + q * 5 + i] = v2(j + i / 4.0, up[q])
+	p.push(Transform3D(Basis.IDENTITY, Vector3(c.x, y + r * 1.70, c.y)))
+	p.lathe(_r(GILT), PackedVector2Array([v2(0.0, 0.0), v2(r * 0.10, 0.0), v2(r * 0.05, r * 0.10), v2(r * 0.13, r * 0.22), v2(r * 0.03, r * 0.36), v2(r * 0.07, r * 0.44), v2(0.0, r * 0.72)]), 8)
+	p.pop()
+
+
+static func _kiosk() -> ArrayMesh:
+	var p := Cd.new()
+	p.lathe(_r(WOOD), PackedVector2Array([v2(1.25, 0.0), v2(1.25, 0.22), v2(0.0, 0.22)]), 8)
+	for j in 8:
+		var a := TAU * (j + 0.5) / 8.0
+		p.tube(_r(WOOD), PackedVector3Array([Vector3(cos(a) * 1.02, 0.2, sin(a) * 1.02), Vector3(cos(a) * 1.02, 1.75, sin(a) * 1.02)]), 0.07, 5)
+	p.lathe(_r(DOOR), PackedVector2Array([v2(0.0, 1.70), v2(1.50, 1.62), v2(1.55, 1.70), v2(1.05, 1.98), v2(0.0, 2.0)]), 8)
+	_dome(p, -1, Vector2.ZERO, 1.95, 0.98, 12)
+	return _fuse(p)
+
+
+static func _flags() -> ArrayMesh:
+	var p := Cd.new()
+	for j in 34:
+		var x := 0.7 + 18.6 * j / 33.0
+		var u := (x - 10.0) / 10.0
+		var y := -1.7 * (1.0 - u * u)
+		var u2 := (x + 0.40 - 10.0) / 10.0
+		var y1 := -1.7 * (1.0 - u2 * u2)
+		var key := _r(CLOTH, [BLUE, WHITE, CINNA, MALA, ORPI][j % 5])
+		var out := 0.12 * sin(j * 1.9)
+		for n: float in [-1.0, 1.0]:
+			p.quad(key, Vector3(x, y - 0.52, out), Vector3(x + 0.40, y1 - 0.52, out * 0.6), Vector3(x + 0.40, y1, 0), Vector3(x, y, 0), Vector3(0, 0, n))
+	return _fuse(p)
+
+
+# ------------------------------------------------------------------ the great houses
+## a block of a great house: a battered wall, rows of arches or windows in it, a frieze of glazed tile, a coping
+static func _block(p: Cd, c: PackedVector2Array, y0: float, y1: float, lean: float, o: Dictionary) -> void:
+	var H := y1 - y0
+	var fr: float = o.get("frieze", 1.8)
+	var body: int = o["body"]
+	for e in 4:
+		var a := c[e]
+		var b := c[(e + 1) % 4]
+		var L := a.distance_to(b)
+		p.push(Shell.frame(a, b, (a + b) * 0.5 + (b - a).orthogonal() * 9.0, y0, lean))
+		var row := func(key: String, ya: float, yb: float, zz: float) -> void:
+			p.plate(key, PackedVector2Array([v2(lean * ya, ya), v2(L - lean * ya, ya), v2(L - lean * yb, yb), v2(lean * yb, yb)]), zz)
+		row.call(_r(BODY, body), 0.0, H - fr - 0.5, 0.0)
+		row.call(_r(TILES, o["tile"]), H - fr - 0.5, H - 0.5, 0.05)
+		row.call(_r(BAND, o["band"]), H - fr - 0.95, H - fr - 0.5, 0.09)
+		row.call(_r(EAVE, o.get("cope", SLATE)), H - 0.5, H, 0.30)
+		var storey: float = o.get("storey", 5.0)
+		var rows := maxi(1, int((H - fr - 1.4) / storey))
+		var m := maxi(1, int((L - 3.0) / float(o.get("bay", 5.0))))
+		for s in rows:
+			var y := 0.8 + storey * s
+			for j in m:
+				var x := L * 0.5 + (j - (m - 1) * 0.5) * (L - 3.0) / m
+				if o.get("arch", true):
+					var w := minf(3.1, (L - 3.0) / m - 1.0)
+					var h := minf(storey - 0.9, w * 1.35)
+					p.push(Transform3D(Basis.IDENTITY, Vector3(x, y, 0)))
+					p.plate(_r(ROUND, o["round"]), Cd.outline("persian", w + 0.7, h + 0.45, 5), 0.06)
+					p.plate(_r(TILES, o["in"]) if (j + s) % 3 else _r(LIT), Cd.outline("persian", w, h, 5), 0.10)
+					p.pop()
+				else:
+					p.plate(_r(ROUND, o["round"]), PackedVector2Array([v2(x - 0.95, y), v2(x + 0.95, y), v2(x + 0.76, y + 2.6), v2(x - 0.76, y + 2.6)]), 0.05)
+					p.plate(_r(LIT) if (j * 7 + s * 3) % 5 < 2 else _r(GLASS), PackedVector2Array([v2(x - 0.55, y + 0.3), v2(x + 0.55, y + 0.3), v2(x + 0.48, y + 2.3), v2(x - 0.48, y + 2.3)]), 0.08)
+					p.plate(_r(VAL, o["band"]), Cd.rect2(x - 1.0, y + 2.5, x + 1.0, y + 2.95), 0.14)
+		p.pop()
+	p.flat(_r(ROOF), Cd.inset(c, lean * H), y1 - 0.5)
+
+
+static func _great(kind: String, w: float, d: float, h: float, rng: RandomNumberGenerator) -> ArrayMesh:
+	var p := Cd.new()
+	var R := func(m: float) -> PackedVector2Array: return Cd.rect2(-w * 0.5 + m, -d * 0.5 + m, w * 0.5 - m, d * 0.5 - m)
+	var least := minf(w, d)
+	match kind:
+		"landmark":      # the great bath: white, a deep frieze of turquoise, and domes like a pot on the boil
+			var y := h * 0.36
+			_block(p, R.call(0.0), 0.0, y, 0.05, {"body": WHITE, "tile": TURQ, "band": COBALT, "round": OCHRE, "in": COBALT, "frieze": 2.4, "cope": COBALT})
+			var r := least * 0.20
+			p.lathe(_r(TILES, COBALT), PackedVector2Array([v2(r * 1.05, y - 0.5), v2(r * 1.05, y + r * 0.55), v2(r * 0.96, y + r * 0.60)]), 24)
+			_dome(p, TURQ, Vector2.ZERO, y + r * 0.58, r, 22)
+			for sx: float in [-1.0, 1.0]:
+				for j in 4:
+					var z := (j - 1.5) * d * 0.235
+					var c := v2(sx * w * 0.33, z)
+					var q := least * (0.105 if j % 3 else 0.085)
+					p.push(Transform3D(Basis.IDENTITY, Vector3(c.x, 0, c.y)))
+					p.lathe(_r(TILES, WHITE), PackedVector2Array([v2(q * 1.05, y - 0.5), v2(q * 1.05, y + q * 0.6), v2(q * 0.95, y + q * 0.64)]), 16)
+					p.pop()
+					_dome(p, [MALA, COBALT, COBALT, MALA][j], c, y + q * 0.62, q, 14)
+		"sacred":      # steps of white, madder and gold
+			_block(p, R.call(0.0), 0.0, h * 0.40, 0.09, {"body": WHITE, "tile": MADDER, "band": ORPI, "round": BLACK, "in": MADDER, "frieze": 1.4, "arch": false, "storey": 4.2, "bay": 4.0})
+			_block(p, R.call(least * 0.13), h * 0.40 - 0.5, h * 0.70, 0.07, {"body": MADDER, "tile": COBALT, "band": WHITE, "round": BLACK, "in": MADDER, "frieze": 1.4, "arch": false, "storey": 3.8, "bay": 3.8})
+			_block(p, R.call(least * 0.27), h * 0.70 - 0.5, h * 0.84, 0.05, {"body": ORPI, "tile": TURQ, "band": MADDER, "round": CINNA, "in": COBALT, "frieze": 1.0, "arch": false, "storey": 3.4, "bay": 3.4})
+			var t: PackedVector2Array = R.call(least * 0.22)
+			var y := h * 0.84 - 0.3
+			var hip := minf(t[2].x - t[0].x, t[2].y - t[0].y) * 0.5
+			var lx := (t[2].x - t[0].x) * 0.5 - hip * 0.86
+			var lz := (t[2].y - t[0].y) * 0.5 - hip * 0.86
+			var e := y + h * 0.13
+			var u := PackedVector3Array([Vector3(-lx, e, -lz), Vector3(lx, e, -lz), Vector3(lx, e, lz), Vector3(-lx, e, lz)])
+			for j in 4:
+				var a := t[j]
+				var b := t[(j + 1) % 4]
+				p.quad(_r(GILT), Vector3(a.x, y, a.y), Vector3(b.x, y, b.y), u[(j + 1) % 4], u[j], (Vector3(a.x + b.x, 0, a.y + b.y).normalized() + Vector3.UP).normalized())
+			p.flat(_r(GILT), PackedVector2Array([v2(-lx, -lz), v2(lx, -lz), v2(lx, lz), v2(-lx, lz)]), e)
+			_dome(p, ORPI, Vector2.ZERO, e, maxf(1.2, least * 0.055), 10)
+		"civic":
+			var b: int = [COBALT, COCH, OCHRE, ROSE][rng.randi() % 4]
+			var t: int = {COBALT: ORPI, COCH: TURQ, OCHRE: COBALT, ROSE: TURQ}[b]
+			_block(p, R.call(0.0), 0.0, h * 0.72, 0.05, {"body": b, "tile": t, "band": WHITE, "round": WHITE, "in": COBALT if b != COBALT else TURQ, "frieze": 1.5})
+			_dome(p, MALA if b == COCH else TURQ, v2(0, 0), h * 0.72 - 0.6, least * 0.24, 18)
+			for s: float in [-1.0, 1.0]:
+				_dome(p, ORPI if b != OCHRE else MALA, v2(s * (w * 0.5 - 3.2), -d * 0.5 + 3.2), h * 0.72 - 0.6, 1.7, 10)
+		"trade":      # a merchants' yard: two storeys of arches round a court full of awnings
+			var b: int = [OCHRE, ORANGE, COCH, ORPI][rng.randi() % 4]
+			_block(p, R.call(0.0), 0.0, h * 0.86, 0.045, {"body": b, "tile": COBALT if b != COCH else TURQ, "band": WHITE, "round": WHITE, "in": COBALT, "frieze": 1.4, "bay": 4.4})
+			var y := h * 0.86 - 0.45
+			var n := maxi(2, int((d - 6.0) / 3.4))
+			for j in n:
+				var z := -d * 0.5 + 3.0 + (d - 6.0) * (j + 0.5) / n
+				for i in 2:
+					if rng.randf() < 0.25:
+						continue
+					var x := (i - 0.5) * w * 0.44
+					var s := w * 0.19
+					var key := _r(CLOTH, [CINNA, ORPI, TURQ, WHITE, COBALT, COCH, MALA][rng.randi() % 7])
+					for e: float in [-1.0, 1.0]:
+						p.quad(key, Vector3(x - s, y + 1.9, z + 1.35 * e), Vector3(x + s, y + 1.9, z + 1.35 * e), Vector3(x + s, y + 2.7, z), Vector3(x - s, y + 2.7, z), Vector3(0, 0.86, 0.5 * e))
+		_:
+			var b: int = {"work": [EARTH, ROSE, PEACH, TURQ][rng.randi() % 4], "military": SLATE}.get(kind, OCHRE)
+			_block(p, R.call(0.0), 0.0, h * 0.8, 0.05, {"body": b, "tile": MADDER if b != ROSE else COBALT, "band": WHITE, "round": WHITE, "in": COBALT, "frieze": 1.0, "arch": kind == "work", "storey": 4.0})
+			if kind == "work":      # chimneys, and what the dyers hang out
+				for j in 3:
+					var c := v2(rng.randf_range(-0.34, 0.34) * w, rng.randf_range(-0.34, 0.34) * d)
+					p.push(Transform3D(Basis.IDENTITY, Vector3(c.x, h * 0.8 - 0.6, c.y)))
+					for q in 4:
+						var y := h * 0.16 * q
+						p.lathe(_r(BODY, BLACK if q == 3 else EARTH), PackedVector2Array([v2(1.05 - 0.10 * q, y), v2(1.05 - 0.10 * (q + 1), y + h * 0.16)]), 10)
+					p.pop()
+				for j in 8:
+					var x := (j - 3.5) * w * 0.10
+					var key := _r(CLOTH, [COCH, ORPI, COBALT, TURQ, ORANGE, VIOLET, MADDER, MALA][j])
+					for n: float in [-1.0, 1.0]:
+						p.quad(key, Vector3(x, h * 0.8 - 0.2, -d * 0.36), Vector3(x, h * 0.8 - 0.2, d * 0.02), Vector3(x, h * 0.8 + 3.2, d * 0.02), Vector3(x, h * 0.8 + 3.2, -d * 0.36), Vector3(n, 0, 0))
+	return _fuse(p)
 
 
 ## a street: a ribbon laid on the ground
@@ -192,7 +673,7 @@ static func _way(k: Cd, q: Dictionary) -> void:
 	for p: Array in q["pts"]:
 		pts.append(v2(p[0], float(p[1]) - 404.0))
 	var w := float(q["w"]) * 0.5
-	var key := "cu.gy" if str(q["cls"]) == "avenue" else "track"
+	var key := "buff" if str(q["cls"]) == "avenue" else "track"
 	var prev: Array = []
 	for i in pts.size():
 		var a := pts[maxi(0, i - 1)]

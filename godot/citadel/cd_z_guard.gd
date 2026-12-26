@@ -50,7 +50,7 @@ static func _yard(z: Node3D) -> void:
 	var P := Cd.rect2(-3.6, -14.6, 21.0, -1.4)
 	k.sol_floor(P, YARD)
 	for q: PackedVector2Array in Rooms.cut(P, [Cd.ring(96, 6.04, c)]):
-		k.flat("cu.sl", q, YARD, true)
+		k.flat("brk", q, YARD, true)
 	# the ground: beaten earth, and in it three rings where feet have gone; a hand's breadth deep, and as smooth as a bowl
 	var ring := func(key: String, prof: Array) -> void:
 		var l := PackedVector2Array()
@@ -83,7 +83,7 @@ static func _yard(z: Node3D) -> void:
 	for j in 16:
 		var x: float = [-2.3, 0.3, 2.9, 5.5, 12.3, 14.9, 17.5, 20.1][j % 8]
 		var p := Vector3(x, YARD, -13.95 if j < 8 else -2.05)
-		k.put(Gate.hair(k, j % 3, 5.6, "hairw" if j == 7 else "hair"), Transform3D(Basis(Vector3.UP, 0.4 * sin(j * 1.9)), p))
+		k.put(Gate.hair(k, j % 3, 5.6, ["hair.cr", "hair.sf", "hair", "hair.bl", "hair.gr", "hair.cr", "hair.sf", "hairw", "hair.bl", "hair.gr", "hair", "hair.sf", "hair.cr", "hair.gr", "hair.bl", "hair.sf"][j]), Transform3D(Basis(Vector3.UP, 0.4 * sin(j * 1.9)), p))
 		k.sol_cyl(p, 0.16, 5.4)
 	# three butts of plaited straw in timber frames
 	for j in 3:
@@ -104,15 +104,15 @@ static func _yard(z: Node3D) -> void:
 	k.sb("cu.gy", -1.12, 0.0, -1.12, 1.12, 0.18, 1.12, 0.03, "b")
 	for q: Array in [[-0.86, -0.86], [0.86, -0.86], [0.86, 0.86], [-0.86, 0.86]]:
 		k.sb("cu.gy", float(q[0]) - 0.15, 0.17, float(q[1]) - 0.15, float(q[0]) + 0.15, 0.34, float(q[1]) + 0.15, 0.03, "b")
-		k.bx("beam", float(q[0]) - 0.075, 0.33, float(q[1]) - 0.075, float(q[0]) + 0.075, 2.62, float(q[1]) + 0.075, 0.012, "b")
+		k.bx("lq.cr", float(q[0]) - 0.075, 0.33, float(q[1]) - 0.075, float(q[0]) + 0.075, 2.62, float(q[1]) + 0.075, 0.012, "b")
 		k.sol_cyl(Vector3(q[0], 0.0, q[1]), 0.12, 2.6)
 	for e in 4:
 		k.push(Transform3D(Basis(Vector3.UP, e * PI * 0.5), Vector3.ZERO))
-		k.bx("beam", -1.16, 2.46, 0.80, 1.16, 2.64, 0.92, 0.012)
+		k.bx("pt.bl", -1.16, 2.46, 0.80, 1.16, 2.64, 0.92, 0.012)
 		for s: float in [-1.0, 1.0]:
 			k.tube("beam", PackedVector3Array([Vector3(s * 0.84, 1.98, 0.86), Vector3(s * 0.42, 2.47, 0.86)]), 0.036, 6, true)
 		k.pop()
-	Shell.hipped(k, "rf.sl", Vector3(0, 2.62, 0), 1.42, 1.42, 0.86, {"under": "beam", "gold": "cu.bk", "lift": 0.10, "shut": true})
+	Shell.hipped(k, "rf.tq", Vector3(0, 2.62, 0), 1.42, 1.42, 0.86, {"under": "pt.oc", "gold": "cu.bk", "lift": 0.10, "shut": true})
 	k.pop()
 	k.sol_cyl(D, 0.62, 1.1)
 	for q: Array in [[3.4, -14.25], [15.6, -14.25]]:      # two benches of stone

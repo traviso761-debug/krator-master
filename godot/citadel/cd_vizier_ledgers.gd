@@ -22,6 +22,7 @@ const Old := preload("res://citadel/cd_old.gd")
 const TALLOW := Color(1.0, 0.87, 0.68)
 const DAY := Color(0.97, 0.965, 1.0)
 const LIME := "lime.w"
+const BLUE := "pt.#24599a"               # the ledger hall: the court's own blue, thinned (it was left over)
 const OAK := "oak"
 const DARK := "oak.d"
 const TAR := "tarr"
@@ -234,7 +235,7 @@ static func _hall(z: Node3D) -> void:
 		wins.append(_pane(x, 5.5, 1.5, 3.05, 0.85))
 	for x: float in [11.0, 14.0, 17.0]:                # over the study
 		wins.append(_pane(x, 7.35, 1.3, 1.2, 0.62))
-	var r := Rooms.dress(z, "vizier.ledgers", {"floor": {"key": "inkf"}, "bands": [[0.0, 0.16, DARK], [0.16, 99.0, LIME]], "door": {"o": FRAME},
+	var r := Rooms.dress(z, "vizier.ledgers", {"floor": {"key": "inkf"}, "bands": [[0.0, 0.16, DARK], [0.16, 99.0, BLUE]], "door": {"o": FRAME},
 		"ceil": {"k": "beams", "beam": DARK, "bracket": DARK, "gold": DARK, "gap": 2.4, "board": OAK, "h": 0.55, "w": 0.30}}, {"win": {0: wins}})
 	for j: int in [1, 3]:      # two rows of windows that were not paid for
 		Sets.on(z, r, j, func(_L: float) -> void:
@@ -251,7 +252,7 @@ static func _hall(z: Node3D) -> void:
 
 
 static func _pane(x: float, y: float, w: float, h: float, e: float) -> Dictionary:
-	return {"x": x - 1.0, "y": y, "w": w, "h": h, "head": "trap", "orders": [[0.13, -0.03, DARK]], "rev": LIME, "deep": 0.7, "open": true, "sill": "cu.sl", "lamp": [DAY, e * 2.3, 17.0, 0.6]}
+	return {"x": x - 1.0, "y": y, "w": w, "h": h, "head": "trap", "orders": [[0.13, -0.03, DARK]], "rev": BLUE, "deep": 0.7, "open": true, "sill": "cu.sl", "lamp": [DAY, e * 2.6, 17.0, 0.6]}
 
 
 # ------------------------------------------------------------------ the debts

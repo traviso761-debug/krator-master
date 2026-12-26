@@ -23,7 +23,7 @@ const Z0 := -12.0
 const BAY := 5.8
 const R := 5.2                           # the vaults are pieces of one ball
 const CY := 2.66
-const SHOPS := {"lean": 0.03, "foot": [["poly", 1.0, 0.10]], "body": "pt.wh", "frieze": {"key": "beam.k", "h": 0.5, "line": "cu.bk", "end": "wal"}, "cap": "cu.bk", "crest": ""}
+const SHOPS := {"lean": 0.03, "foot": [["poly", 1.0, 0.10]], "body": "pt.#c07a2a", "frieze": {"key": "pt.nv", "h": 0.5, "line": "pt.cm", "end": "wal"}, "cap": "cu.bk", "crest": ""}
 
 static func v2(x: float, y: float) -> Vector2:
 	return Vector2(x, y)

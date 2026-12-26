@@ -612,7 +612,7 @@ static func dome_over(z: Node3D, top: PackedVector2Array, y: float, c: Dictionar
 				k.pop()
 	var prof := Cd.dome_prof(str(c.get("kind", "persian")), R, c.get("h", R * 0.95), 14)
 	if c.has("cells_dome"):
-		k.honey_dome(c["cells_dome"], str(c.get("edge", "gilt")), Vector2.ZERO, R, float(c.get("eye_r", 0.5)), dh, c.get("h", R * 0.95), c.get("dtiers", 7), c.get("dcells", 24), 0.0, TAU, {"span": c.get("span", "")})
+		k.honey_dome(c["cells_dome"], str(c.get("edge", "gilt")), Vector2.ZERO, R, float(c.get("eye_r", 0.5)), dh, c.get("h", R * 0.95), c.get("dtiers", 7), c.get("dcells", 24), 0.0, TAU, {"span": c.get("span", ""), "hue": c.get("hue", Callable())})
 	else:
 		k.dome(c["keys"], Vector3(0, dh, 0), prof, c.get("gores", 16), {"inward": true, "rib": c.get("rib", "gilt"), "rw": c.get("rw", 0.09), "lobe": c.get("lobe", 0.0), "every": c.get("every", 1)})
 	if c.has("eye"):      # a gilt boss, or a picture, at the crown

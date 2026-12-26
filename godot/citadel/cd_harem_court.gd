@@ -3,7 +3,7 @@ extends RefCounted
 ## the great ones are, with a cross on every square where nobody may be taken. Its pieces are what one sits on: sixteen stools of four stones, each too heavy for one person.
 ## The four families have been at the same game for nine years, and nobody has ever seen a piece move *(p)*. The dice lie on a table in the shade; anybody may throw them.
 ## Nothing happens as long as one looks: the piece goes when the last eye has been taken off it (the tick in `_dice`).
-## Between the arms of the board lie four gardens in which everything is white, for people who can only come out in the evening.
+## Between the arms of the board lie four gardens, one to a family and each of one colour: gold, crimson, blue; and a white one, for people who can only come out in the evening.
 const Cd := preload("res://citadel/cd_kit.gd")
 const Rooms := preload("res://citadel/cd_rooms.gd")
 const Parts := preload("res://citadel/cd_parts.gd")
@@ -99,7 +99,7 @@ static func board(k: Cd, solid := false) -> void:
 						k.sol_box(-0.30, -0.3, -SQ * v - 0.30, 0.30, 0.0, -SQ * v + 0.30)
 					continue
 				var c := v2(SQ * u, -SQ * v)
-				k.flat(PALE, Cd.rect2(c.x - h + g, c.y - h + g, c.x + h - g, c.y + h - g), 0.0, true)
+				k.flat(PALE if (u + v) % 2 == 0 else STONES[a], Cd.rect2(c.x - h + g, c.y - h + g, c.x + h - g, c.y + h - g), 0.0, true)      # (every other square of the family's own stone)
 				if u == 0 or v == 6:      # (nobody may be taken here)
 					var r := h - g
 					var w := 0.011
@@ -172,9 +172,10 @@ static func _gardens(z: Node3D, k: Cd) -> void:
 		var near := func(x: float, zz: float) -> bool: return v2(x, zz).distance_to(mid) < 1.55
 		var far := func(x: float, zz: float) -> bool: return v2(x, zz).distance_to(mid) > 1.70 or v2(x, zz).distance_to(mid) < 0.40
 		g.bed(["sprig.d"], room, y, 0.40, {})
-		g.bed(["edel", "eve", "snow", "eve", "lobelia"], room, y, 0.33, {"drift": 1.7, "s": 0.95, "keep": near})
-		g.bed(["seapen", "pappus", "seapen"], room, y, 0.33, {"drift": 1.2, "s": 0.95, "keep": far})
-		g.put("willow", Vector3(mid.x, y - 0.02, mid.y), 1.3 * j, 0.56)
+		# (a garden to a family: the white one, then with the sun the crimson, the golden and the blue)
+		g.bed([["edel", "eve", "snow", "eve", "lobelia"], ["cup.cr", "poppy", "cup.mg", "firelily", "cup.cr"], ["cup.go", "saffron", "cup.or", "poppy", "cup.go"], ["cup.bl", "flax", "cup.vi", "salvia", "cup.bl"]][j], room, y, 0.33, {"drift": 1.7, "s": 0.95 if j == 0 else 1.15, "keep": near})
+		g.bed([["seapen", "pappus", "seapen"], ["quin.cr", "thule.pk", "fireweed"], ["quin.sf", "thule.go", "quin.go"], ["quin.vi", "fan.b", "thule.vi"]][j], room, y, 0.33, {"drift": 1.2, "s": 0.95 if j == 0 else 0.62, "keep": far})
+		g.put(["willow", "parrotia", "ginkgo", "lattice"][j], Vector3(mid.x, y - 0.02, mid.y), 1.3 * j, [0.56, 0.42, 0.40, 0.42][j])
 		k.sol_cyl(Vector3(mid.x, 0, mid.y), 0.20, 3.0)
 		# a lamp at the corner by the water, and a cup of oil under the tree
 		var s := (MID - mid).sign()

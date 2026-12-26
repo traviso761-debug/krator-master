@@ -40,7 +40,8 @@ static func stuff(far := false) -> ShaderMaterial:
 			_mat.set_shader_parameter(q[0], ImageTexture.create_from_image(im))
 		for q: Array in [["yard_a", "ground.grass_path_3", "albedo"], ["step_a", "ground.steppe", "albedo"], ["step_n", "ground.steppe", "normal"],
 				["puna_a", "ground.puna", "albedo"], ["puna_n", "ground.puna", "normal"], ["turf_a", "ground.turf.native", "albedo"], ["lime_a", "rock.limestone.karst", "albedo"], ["lime_n", "rock.limestone.karst", "normal"],
-				["red_a", "rock.sandstone.red", "albedo"], ["red_n", "rock.sandstone.red", "normal"], ["slate_a", "rock.rock_boulder_dry", "albedo"], ["slate_n", "rock.rock_boulder_dry", "normal"]]:      # (the library's own)
+				["red_a", "rock.sandstone.red", "albedo"], ["red_n", "rock.sandstone.red", "normal"], ["slate_a", "rock.rock_boulder_dry", "albedo"], ["slate_n", "rock.rock_boulder_dry", "normal"],
+				["leaf_a", "foliage.tea.clipped", "albedo"], ["bush_a", "ground.jungle.canopy", "albedo"], ["petal_a", "organic.flower.marigold_cluster", "albedo"]]:      # (the library's own)
 			var im := Image.new()
 			if im.load(ProjectSettings.globalize_path("res://").path_join("../core/materials/library/%s/%s.jpg" % [q[1], q[2]])) != OK:
 				push_warning("cd_land: no picture %s (git lfs pull)" % q[1])
@@ -58,7 +59,12 @@ static func build(z: Node3D) -> void:
 	var k: Cd = z.k
 	var t0 := Time.get_ticks_msec()
 	var lived := Town.cover()
-	var col := func(x: float, zz: float) -> Color: return Color(0.0, Town.lived(lived, x, zz), 0.0)
+	var col := func(x: float, zz: float) -> Color:
+		var b := Town.green(x, zz)
+		var g := Town.lived(lived, x, zz) * (1.0 - b)
+		# (where the hill is too steep to walk on, it is planted, houses or no houses)
+		var st := v2(Ground.town(x + 3, zz) - Ground.town(x - 3, zz), Ground.town(x, zz + 3) - Ground.town(x, zz - 3)).length() / 6.0
+		return Color(0.0, g, _sown(x, zz) * lerpf(1.0 - minf(1.0, g * 2.2), 1.0, smoothstep(0.26, 0.44, st)) * (1.0 - b), 1.0 - b)
 	var fine_: Callable = func(x: float, zz: float) -> Vector3: return _cliff(x, zz)
 	add(z, "Bluff", Ground.patch(FINE.position.x, FINE.position.y, FINE.end.x, FINE.end.y, 1.0, [FORE, WALLS], fine_, col), stuff())
 	add(z, "Slopes", Ground.patch(MID.position.x, MID.position.y, MID.end.x, MID.end.y, 4.0, [FINE.grow(-8.0), WALLS, GATE, TOWER], func(x: float, zz: float) -> Vector3:
@@ -75,9 +81,29 @@ static func build(z: Node3D) -> void:
 	_golden_way(z, k)
 	var got := Town.build(z)
 	_trees(z)
+	_banks(z)
 	z.set_meta("plants_off", 1500.0)
+	z.set_meta("plants_far", 3.4)
 	_boats(k)
 	print("  land: %d houses, %d garden trees; %d ms" % [got["houses"], got["trees"], Time.get_ticks_msec() - t0])
+
+
+## where the hill is terraced and sown: as far from the houses as one cares to carry a basket, and where it is not a cliff
+static func _sown(x: float, z: float) -> float:
+	if WALLS.grow(26.0).has_point(v2(x, z)) or absf(x) < 9.0 and z > -110.0 and z < 10.0:
+		return 0.0
+	if absf(x) < 34.0 and z > -60.0 and z < 10.0:      # (either side of the great stairs nothing is sown, but what is steep is planted)
+		return smoothstep(0.34, 0.56, v2(Ground.town(x + 3, z) - Ground.town(x - 3, z), Ground.town(x, z + 3) - Ground.town(x, z - 3)).length() / 6.0)
+	var y := Ground.town(x, z)
+	if y < Ground.LAKE + 3.0:
+		return 0.0
+	var steep := v2(Ground.town(x + 4, z) - Ground.town(x - 4, z), Ground.town(x, z + 4) - Ground.town(x, z - 4)).length() / 8.0
+	var far := Town.away(x, z)
+	# below the gate, where everybody who comes has nothing to do but look at it, every bank is planted, down to the edge of the road
+	var front := smoothstep(170.0, 140.0, absf(x)) * smoothstep(-190.0, -160.0, z) * smoothstep(-8.0, -22.0, z) * smoothstep(0.40, 0.62, steep)
+	if front > 0.0 and (steep > 0.62 or not Town.on_way(x, z)):
+		return front
+	return maxf(smoothstep(0.78, 0.56, steep) * smoothstep(300.0, 170.0, far), maxf(smoothstep(1.7, 1.3, steep) * smoothstep(75.0, 45.0, far), smoothstep(5.0, 4.0, steep) * smoothstep(34.0, 24.0, far))) * (0.0 if Town.on_way(x, z) else 1.0)
 
 
 static func add(z: Node3D, nm: String, mesh: Mesh, m: Material, cast := true) -> MeshInstance3D:
@@ -225,8 +251,8 @@ static func _golden_way(z: Node3D, k: Cd) -> void:
 
 
 # ------------------------------------------------------------------ what grows and what swims
-## Outside the walls the hill is earth and dark green: the riot is within them, and one is to see from the lake where it begins. Cedars, willows by the water, here
-## and there a tree that has gone gold; on the bluff under the walls what can live on a cliff.
+## Dark cedars in groves where nobody sows; in the fields and between the houses single trees in flower, so that the hill is spotted with them like a cloth; on the bluff under the walls
+## what can live on a cliff.
 static func _trees(z: Node3D) -> void:
 	var rng := RandomNumberGenerator.new()
 	rng.seed = 1816
@@ -240,6 +266,8 @@ static func _trees(z: Node3D) -> void:
 		var a := rng.randf() * TAU
 		var r := lerpf(215.0, 660.0, sqrt(rng.randf()))
 		var c := v2(cos(a) * r, 122.0 + sin(a) * r)
+		if _sown(c.x, c.y) > 0.5 and rng.randf() < 0.8:
+			continue
 		var low := Ground.town(c.x, c.y) < Ground.LAKE + 46.0
 		var keys: Array = [["pagfir", "cedar.s", "ginkgo"], ["cedar", "cedar.s", "cedar"], ["cedar.s", "cedar.s", "ginkgo"], ["pagfir", "cedar", "larch"], ["cedar", "cedar.s", "cedar.s"]][0 if low else 1 + rng.randi() % 4]
 		for i in rng.randi_range(2, 7):
@@ -251,6 +279,18 @@ static func _trees(z: Node3D) -> void:
 				continue
 			z.grow().put(str(keys[0 if i < 3 else rng.randi() % 3]), Vector3(p.x, y - 0.3, p.y), INF, rng.randf_range(0.7, 1.2))
 			n += 1
+	n = 0
+	tries = 0
+	while n < 330 and tries < 9000:      # in the fields
+		tries += 1
+		var a := rng.randf() * TAU
+		var r := lerpf(150.0, 640.0, sqrt(rng.randf()))
+		var p := v2(cos(a) * r, 122.0 + sin(a) * r)
+		if p.y > 330.0 or _sown(p.x, p.y) < 0.6 or Place.taken(p.x, p.y, 7.0, 7.0, 0.0) or Town.on_way(p.x, p.y) or Town.lived(cov, p.x, p.y) > 0.3:
+			continue
+		var trees := Town.blossom(p.x, p.y)
+		z.grow().put(str(trees[rng.randi() % trees.size()]), Vector3(p.x, Ground.town(p.x, p.y) - 0.2, p.y), INF, rng.randf_range(0.7, 1.15))
+		n += 1
 	for i in 900:      # on the bluff
 		var p := v2(rng.randf_range(-232.0, 232.0), rng.randf_range(-128.0, -4.0))
 		if absf(p.x) < 42.0 and p.y > -56.0 or absf(p.x) < 9.0 or Town.lived(cov, p.x, p.y) > 0.2 or Town.on_way(p.x, p.y):
@@ -260,6 +300,61 @@ static func _trees(z: Node3D) -> void:
 		if s > 1.5 or fposmod(p.x * 0.031 + p.y * 0.017 + sin(p.x * 0.05) * 0.3, 1.0) > 0.62:
 			continue
 		z.grow().put(["cedar.s", "bush", "bush", "cypress.s", "bush"][rng.randi() % 5], at - Vector3(0, 0.25 + 0.3 * s, 0), INF, rng.randf_range(0.55, 1.15))
+
+
+static func _h3(x: int, y: int, z: int) -> float:
+	var q := ((x * 1597334673) ^ (y * 3812015801) ^ (z * 2798796415)) & 0xFFFFFFFF
+	return float(((q * 1597334673) & 0xFFFFFFFF) >> 8) / 16777215.0
+
+
+## the shader's own noise (shaders/cd_land.gdshader `vn`): so that what stands on a bank is of the colour that has been painted under it
+static func _vn(p: Vector3) -> float:
+	var f := p.floor()
+	var t := p - f
+	t = Vector3(t.x * t.x * t.x * (t.x * (t.x * 6.0 - 15.0) + 10.0), t.y * t.y * t.y * (t.y * (t.y * 6.0 - 15.0) + 10.0), t.z * t.z * t.z * (t.z * (t.z * 6.0 - 15.0) + 10.0))
+	var i := Vector3i(f)
+	var out := 0.0
+	for j in 8:
+		var a := j & 1
+		var b := (j >> 1) & 1
+		var c := j >> 2
+		out += _h3(i.x + a, i.y + b, i.z + c) * (t.x if a else 1.0 - t.x) * (t.y if b else 1.0 - t.y) * (t.z if c else 1.0 - t.z)
+	return out
+
+
+## the banks on either side of the way up, near enough for one to tell a flower: what hangs and what stands on them, in the drifts the ground is painted in
+static func _banks(z: Node3D) -> void:
+	const FALLS := [["rac.mg", "rac.pk", "thule.pk", "rac.mg", "fireweed"], ["rac.or", "quin.sf", "rac.go", "quin.go", "rac.or"], ["rac.wh", "rac.pk", "rac.wh", "spike", "rac.wh"], ["rac.vi", "thule.vi", "rac.bl", "quin.vi", "rac.vi"]]
+	const GREEN := ["ferng", "sprig", "fern", "ferng.d", "sprig"]
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 2612
+	var cov := Town.cover()
+	var g: RefCounted = z.grow()
+	var n := 0
+	for i in 150:
+		for j in 66:
+			var p := v2(-120.0 + 1.6 * i + rng.randf_range(-0.7, 0.7), -132.0 + 1.6 * j + rng.randf_range(-0.7, 0.7))
+			var pick := rng.randf()
+			var s := v2(Ground.town(p.x + 3, p.y) - Ground.town(p.x - 3, p.y), Ground.town(p.x, p.y + 3) - Ground.town(p.x, p.y - 3)).length() / 6.0
+			if s < 0.40 or s > 3.2 or FORE.grow(1.5).has_point(p) or _sown(p.x, p.y) < 0.5 or Town.on_way(p.x, p.y) or Town.lived(cov, p.x, p.y) > 0.35 or Place.taken(p.x, p.y, 1.2, 1.2, 0.0):
+				continue
+			var at := _cliff(p.x, p.y)
+			var hq := Vector3(at.x, at.y * 0.42, at.z)
+			var fall := Vector3(at.x, at.y * 0.16, at.z)
+			var drift := _vn(fall * 0.55 + Vector3.ONE * 71.0) * 0.46 + _vn(fall * 1.9 + Vector3.ONE * 40.0) * 0.30 + _vn(hq * 0.15 + Vector3.ONE * 23.0) * 0.24
+			var t3 := _vn(hq * 0.105 + Vector3.ONE * 33.0)
+			var set_: Array = FALLS[0 if t3 < 0.40 else 1 if t3 < 0.52 else 2 if t3 < 0.62 else 3]
+			var key := ""
+			if drift > 0.560:
+				key = set_[int(pick * 4.999)]
+			elif pick < 0.55:
+				key = GREEN[int(pick / 0.55 * 4.999)]
+			if key == "":
+				continue
+			var hangs := key.begins_with("rac")
+			g.put(key, at + Vector3(0, 0.75 * minf(s, 1.4) + 0.25 if hangs else -0.05, 0), INF, rng.randf_range(1.25, 2.0) * (1.0 if hangs or key.begins_with("quin") or key.begins_with("thule") else 1.25))
+			n += 1
+	print("  land: %d clumps on the banks" % n)
 
 
 static func _boats(k: Cd) -> void:

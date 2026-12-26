@@ -1,5 +1,5 @@
 extends RefCounted
-## THE HOUSEHOLD from without (2026-12-24, written anew 2026-12-25). A long white house that tells nobody anything. Toward the Night Garden there are eleven bays of
+## THE HOUSEHOLD from without (2026-12-24, written anew 2026-12-25). A long house of rose red lime that tells nobody anything. Toward the Night Garden there are eleven bays of
 ## dark timber in a row, all alike, and nothing else; and by night somebody goes by behind them with a lamp, always the same way *(p)*. (In the plan there is no passage
 ## there: the wall is one pace and a half thick and there is a school on its other side.)
 ## In the court every house looks at every other from under one veranda of thin walnut posts. Over the arch of the salon the white wall is full of small deep holes, in
@@ -32,8 +32,8 @@ const WARM := Color(1.0, 0.76, 0.48)
 const STONE := "cu.#8b8475"
 const SLATE := "cu.sl"
 const WOOD := "wal.o"
-const LIME := "pt.wh"
-const HOUSE := {"lean": 0.03, "foot": [["poly", 0.95, 0.07]], "body": "pt.wh", "frieze": {"key": "pt.#33241c", "h": 0.50, "disc": 0.0, "line": "cu.bk", "end": "beam.k"}, "cap": "cu.sl", "crest": ""}
+const LIME := "pt.#bd7364"      # (rose, as the women's houses are everywhere in the Vale)
+const HOUSE := {"lean": 0.03, "foot": [["poly", 0.95, 0.07]], "body": LIME, "frieze": {"key": "pt.#0f4a38", "h": 0.50, "disc": 0.0, "line": "pt.cm", "end": "pt.cm"}, "cap": "cu.sl", "crest": ""}
 
 
 static func v2(x: float, y: float) -> Vector2:
@@ -78,7 +78,7 @@ static func _door(x: float, w: float, h: float, deep := 0.73, head := "persian")
 
 ## a window that stands open: its pane of oiled paper is there for whoever looks from without; from within there is none
 static func _pane(x: float, y: float, w: float, h: float, head := "trap") -> Dictionary:
-	return {"x": x, "y": y - G, "w": w, "h": h, "head": head, "n": 10, "orders": [[0.13, -0.03, "pt.bk"], [0.045, 0.03, WOOD]], "rev": LIME, "deep": 0.62, "fill_d": 0.30, "shut": true, "glow": "win"}
+	return {"x": x, "y": y - G, "w": w, "h": h, "head": head, "n": 10, "orders": [[0.13, -0.03, "pt.cm"], [0.045, 0.03, WOOD]], "rev": LIME, "deep": 0.62, "fill_d": 0.30, "shut": true, "glow": "win"}
 
 
 static func _low(z: Node3D, k: Cd) -> void:

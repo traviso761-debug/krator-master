@@ -471,8 +471,9 @@ func _setup_environment() -> void:
 	env.volumetric_fog_temporal_reprojection_amount = FOG_KEEP
 	env.adjustment_enabled = true
 	var sober := KFxSwitch.on("cd_sober")
-	env.adjustment_contrast = 1.08 if sober else 1.05
-	env.adjustment_saturation = 1.0 if sober else 1.10
+	var full := KFxSwitch.on("cd_full")      # (AgX takes a tenth of every strong colour's strength: it is given back)
+	env.adjustment_contrast = 1.06 if sober else 1.05
+	env.adjustment_saturation = 1.16 if sober and full else 1.0 if sober else 1.10
 	_mend(true)
 
 

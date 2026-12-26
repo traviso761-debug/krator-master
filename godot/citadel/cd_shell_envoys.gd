@@ -18,8 +18,9 @@ const Abroad := preload("res://citadel/cd_envoys_rooms.gd")
 const AT := Vector3(-181.0, 0.4, 145.0)
 const G := -0.3                          # the walls' foot, in the citadel's own height
 const DECK := 5.60                       # the low roofs, over the house's floor
-const LIME := {"lean": 0.03, "foot": [["poly", 0.95, 0.09]], "body": "lime", "frieze": {}, "cap": "cu.sl", "crest": ""}
+const LIME := {"lean": 0.03, "foot": [["poly", 0.95, 0.09]], "body": YELLOW, "frieze": {}, "cap": "cu.sl", "crest": ""}
 const TIMBER := "beam.k"
+const YELLOW := "pt.#cc8f17"      # (guests are to find the house by themselves)
 
 
 static func v2(x: float, y: float) -> Vector2:
@@ -101,10 +102,10 @@ static func _steps(_z: Node3D, k: Cd) -> void:
 		for i in 4:
 			k.push(Transform3D(Basis(Vector3.UP, PI * 0.5 * i), Vector3.ZERO))
 			if n < 4:      # lime over beams; on the beams' ends a slab of slate
-				k.bx("lime", -d, y0, inner * 0.70, d, y1, d, 0.02, "bn")
+				k.bx(YELLOW, -d, y0, inner * 0.70, d, y1, d, 0.02, "bn")
 				k.bx("cu.sl", -d - 0.07, y1, d - 0.32, d + 0.07, y1 + 0.075, d + 0.07, 0.01, "b")
 			else:
-				k.bx("lime", -d + 0.05, y0, inner, d - 0.05, y1, d - 0.05, 0.02, "bn")
+				k.bx(YELLOW, -d + 0.05, y0, inner, d - 0.05, y1, d - 0.05, 0.02, "bn")
 				k.bx("cu.sl", -d, y1, inner - 0.01, d, y1 + 0.06, d, 0.01)
 			k.pop()
 		k.pop()
@@ -117,7 +118,7 @@ static func _porch(z: Node3D, k: Cd) -> void:
 		var a := minf(s * 9.02, s * 9.9)
 		var b := maxf(s * 9.02, s * 9.9)
 		k.sb("poly", 18.6, -1.6, a - (0.06 if s < 0.0 else 0.0), 24.62, 0.55, b + (0.06 if s > 0.0 else 0.0), 0.02)
-		k.sb("lime", 18.6, 0.55, a, 24.5, 7.0, b, 0.0)
+		k.sb(YELLOW, 18.6, 0.55, a, 24.5, 7.0, b, 0.0)
 	# beams' ends, a board, lime, slate
 	for i in 27:
 		var q := -9.7 + 0.746 * i
@@ -126,7 +127,7 @@ static func _porch(z: Node3D, k: Cd) -> void:
 	for s: float in [-1.0, 1.0]:
 		for i in 8:
 			k.bx(TIMBER, 18.9 + 0.76 * i - 0.075, 7.02, minf(s * 9.6, s * 10.25), 18.9 + 0.76 * i + 0.075, 7.20, maxf(s * 9.6, s * 10.25), 0.012, "n" if s > 0.0 else "s")
-	k.sb("lime", 18.6, 7.255, -10.05, 24.85, 7.86, 10.05, 0.02, "b")
+	k.sb(YELLOW, 18.6, 7.255, -10.05, 24.85, 7.86, 10.05, 0.02, "b")
 	k.bx("cu.sl", 18.6, 7.86, -10.18, 24.98, 7.95, 10.18, 0.012)
 	k.flat("clay", Cd.rect2(18.8, -9.7, 24.5, 9.7), 7.955, true)
 	# down to the garden: four risers the width of the way between the posts
@@ -256,7 +257,7 @@ static func _south(z: Node3D, k: Cd) -> void:
 
 # ------------------------------------------------------------------ behind: the kitchen's door
 static func _yard(z: Node3D, k: Cd) -> void:
-	k.taper("lime", Cd.rect2(0.75, -23.3, 2.25, -21.95), 5.2, Cd.rect2(0.95, -23.1, 2.05, -22.05), 8.5, {"top": false, "bot": false})
+	k.taper(YELLOW, Cd.rect2(0.75, -23.3, 2.25, -21.95), 5.2, Cd.rect2(0.95, -23.1, 2.05, -22.05), 8.5, {"top": false, "bot": false})
 	k.bx("cu.sl", 0.84, 8.5, -23.22, 2.16, 8.62, -21.93, 0.02)
 	k.sol_box(0.75, 5.2, -23.3, 2.25, 8.6, -21.95)
 	for x: float in [1.22, 1.78]:

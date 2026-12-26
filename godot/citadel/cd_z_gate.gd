@@ -200,7 +200,7 @@ static func hair(k: Cd, kind: int, high := 5.2, stuff := "hair") -> String:
 	p.lathe("bron", PackedVector2Array([v2(0.16, 0.0), v2(0.16, 0.10), v2(0.08, 0.18), v2(0.056, 0.40)]), 16)
 	var top := high - 0.55
 	p.lathe("gilt", PackedVector2Array([v2(0.035, top - 0.02), v2(0.30, top - 0.10), v2(0.31, top - 0.04), v2(0.12, top + 0.10), v2(0.05, top + 0.20), v2(0.09, top + 0.30), v2(0.03, top + 0.42), v2(0.03, top + 0.60), v2(0.0, top + 1.05)]), 20)
-	var n := 58
+	var n := 104
 	for j in n:      # hanks of it
 		var a := TAU * j * 0.382
 		var r := 0.27 * sqrt((j + 0.5) / n)
@@ -212,8 +212,8 @@ static func hair(k: Cd, kind: int, high := 5.2, stuff := "hair") -> String:
 		for i in 7:
 			var t := i / 6.0
 			line.append(foot + Vector3(cos(a) * 0.10 * sin(t * PI * 0.8) + drift * t * t, -L * t, sin(a) * 0.10 * sin(t * PI * 0.8) + 0.05 * sin(j + t * 5.0)))
-			ws.append(lerpf(0.030, 0.004, t * t))
-		p.tube(stuff, line, ws, 5)
+			ws.append(lerpf(0.021, 0.0025, t * t))
+		p.tube(stuff, line, ws, 4)
 	return nm
 
 

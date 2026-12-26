@@ -24,8 +24,8 @@ const G := -0.7                                      # the houses' feet
 const YARD := -0.1
 const EVE := {"role": "eve", "by": 0.0, "nogi": true}
 const WARM := Color(1.0, 0.78, 0.50)
-const LIME := "pt.#c6b795"
-const PLAIN := {"lean": 0.035, "foot": [["poly", 1.1, 0.08]], "body": LIME, "frieze": {"key": "pt.ox", "h": 0.62, "disc": 0.0, "line": "cu.bk", "end": "pt.wh"}, "cap": "cu.bk", "crest": ""}
+const LIME := "pt.#69362b"      # (madder, bought by the cartload)
+const PLAIN := {"lean": 0.035, "foot": [["poly", 1.1, 0.08]], "body": LIME, "frieze": {"key": "pt.bk", "h": 0.62, "disc": 0.0, "line": "pt.cm", "end": "pt.go"}, "cap": "cu.bk", "crest": ""}
 const BRICK := {"lean": 0.03, "foot": [["poly", 1.2, 0.08]], "body": "bk.net", "bands": [[-0.36, -0.10, "bk.t", 0.02]], "frieze": {"key": "bk.l", "h": 1.0, "disc": 0.0, "line": "bk.w", "end": "bk.plain"}, "cap": "cal", "crest": ""}
 const KEEP := Vector2(23.7, -8.0)                    # the gatehouse
 
@@ -178,7 +178,7 @@ static func _between(z: Node3D, k: Cd) -> void:
 	z.thing({"id": "guard.keep", "p": AT + Vector3(KEEP.x + 2.6, 4.2, KEEP.y), "kind": "read", "reach": 9.0})
 	# between the barrack and the stable, a door to the lane
 	Garden.arch(k, Transform3D(Basis(Vector3.UP, PI * 0.5), Vector3(-4.30, 0.0, -3.20)), 2.0, 3.7, 1.38, {"w": 1.6, "h": 2.6, "head": "flat", "orders": [[0.18, -0.05, "beam"]], "rev": "beam", "sill": "cu.sl"},
-		{"key": LIME, "foot": "poly", "foot_h": 0.8, "frieze": "pt.ox", "band": 0.36, "cap": "cu.bk"})
+		{"key": LIME, "foot": "poly", "foot_h": 0.8, "frieze": "pt.bk", "band": 0.36, "cap": "cu.bk"})
 	k.sb("cu.sl", -5.03, -0.60, -4.02, -3.56, 0.0, -2.38, 0.01)
 	# the lane's blind end
 	Garden.wall(z, v2(-23.0, -13.95), v2(-18.6, -13.95), -0.1, 3.1, LIME, {"foot": "poly", "cap": "cu.bk"})

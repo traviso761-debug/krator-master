@@ -353,7 +353,7 @@ static func _company(z: Node3D) -> void:
 	for j in 5:
 		win.append({"x": -10.4 + 5.2 * j, "y": 2.6, "w": 0.9, "h": 1.4, "head": "trap", "orders": [[0.12, -0.02, DARK]], "rev": "wax.w", "deep": 0.42, "fill": "ja.k", "fill_d": 0.36, "lamp": [DAY, 4.3, 11.0, 0.5]})
 	var hole := Cd.rect2(C.x - 0.62, C.y - 0.62, C.x + 0.62, C.y + 0.62)
-	var r := Rooms.dress(z, "court.company", {"bands": [[0.0, 0.16, "old.d", 0.02], [0.16, 9.0, "wax.w"]], "door": {"o": FRAME.merged({"rev": "wax.w"}, true)},
+	var r := Rooms.dress(z, "court.company", {"bands": [[0.0, 0.16, "old.d", 0.02], [0.16, 1.46, "pt.#743227"], [1.46, 1.52, "pt.bk", 0.012], [1.52, 9.0, "wax.w"]], "door": {"o": FRAME.merged({"rev": "wax.w"}, true)},
 		"wall_h": 4.6, "ceil": {"k": "beams", "beam": "beam.k", "bracket": "beam.k", "gold": "beam.k", "gap": 1.75, "board": "smok.w", "h": 0.30, "w": 0.24, "wells": [hole]}}, {"win": {1: win}})
 	k.sol_floor(r["poly"], 0.0)
 	# up to the wall: whoever goes on watch goes by this door, and is not seen again for four hours
@@ -393,9 +393,9 @@ static func _company(z: Node3D) -> void:
 		k.quad("beam.k", Vector3(0, 4.3, 0), Vector3(1.24, 4.3, 0), Vector3(1.24, 5.9, 0), Vector3(0, 5.9, 0), Vector3.BACK)
 		k.pop()
 	k.flat("gl.frost", Cd.inset(hole, -0.02), 5.88, false)
-	z.area(Vector3(C.x, 5.8, C.y), Vector3.DOWN, 1.1, 1.1, DAY, 11.0, 10.0, {"role": "day", "gi": 0.5, "fog": 0.8, "spec": 0.15})
+	z.area(Vector3(C.x, 5.8, C.y), Vector3.DOWN, 1.1, 1.1, DAY, 19.0, 11.0, {"role": "day", "gi": 0.5, "fog": 0.8, "spec": 0.15})
 	z.beam("Smoke", Transform3D(Basis(Vector3.RIGHT, Vector3.BACK, Vector3.DOWN), Vector3(C.x, 5.7, C.y)), 1.15, 1.15, 5.2, 1.1, {"k": 0.05, "dust": 0.9, "col": DAY, "round": false})
-	z.omni(Vector3(C.x, 0.72, C.y), FIRE, 2.2, 8.5, {"shadow": true, "gi": 1.2, "fog": 0.6, "flick": 0.30, "spec": 0.2, "size": 0.05})
+	z.omni(Vector3(C.x, 0.72, C.y), FIRE, 3.8, 10.5, {"shadow": true, "gi": 1.4, "fog": 0.6, "flick": 0.30, "spec": 0.2, "size": 0.05})
 	# eight cloaks. The one towards the door is turned the other way
 	for j in 8:
 		var a := PI + TAU * j / 8.0 + 0.05 * sin(j * 2.3)
@@ -476,6 +476,8 @@ static func _cloak(k: Cd, j: int) -> String:
 
 
 ## where they sleep: a shelf of clay along the wall with the fire's flue in it, eight mats, and over each a peg
+## a blanket a head, from home: no two of them come from one village
+const WOOL := [["wo.#8a2417", "wo.#6d1a12"], ["wo.#16506a", "wo.#103c52"], ["wo.#b0762a", "wo.#8f5c1f"], ["wo.#2f5a34", "wo.#234628"], ["wo.#6a2348", "wo.#521a38"], ["wo.#a5511f", "wo.#833e17"], ["wo.#1f6f6a", "wo.#175552"], ["wo.#5b5146", "wo.#4a4138"]]
 static func _shelf(z: Node3D, k: Cd, r: Dictionary) -> void:
 	var c: Vector2 = r["c"]
 	var y := 0.52
@@ -489,21 +491,22 @@ static func _shelf(z: Node3D, k: Cd, r: Dictionary) -> void:
 		var w := -24.45 + 1.38 * j
 		var at := Transform3D(Basis(Vector3.UP, 0.015 * sin(j * 2.0)), Vector3(c.x + 3.40, y, w))
 		k.put(Bath.pad(k, "wo.#857d6e", 1.92, 0.80, 0.07), at)
+		var own: Array = WOOL[j]
 		k.put(Parts.pillow(k, "mu.#a89f8c", 0.50, 0.30, 0.09), at * Transform3D(Basis(Vector3.UP, PI * 0.5), Vector3(0.76, 0.068, 0.0)))
 		z.bed(at * Vector3(0.0, 0.072, 0.0), Vector3.LEFT)
 		if j % 3 != 2:      # a blanket folded in four, or as it was thrown off
 			k.push(at * Transform3D(Basis.IDENTITY, Vector3(-0.72, 0.06, 0)))
 			for i in 3:
-				k.bx("wo.#544c42" if i % 2 else "wo.#5f564a", -0.20 + 0.004 * i, 0.034 * i, -0.33, 0.20 - 0.003 * i, 0.034 * (i + 1) - 0.002, 0.33, 0.012)
+				k.bx(str(own[i % 2]), -0.20 + 0.004 * i, 0.034 * i, -0.33, 0.20 - 0.003 * i, 0.034 * (i + 1) - 0.002, 0.33, 0.012)
 			k.pop()
 		else:
-			k.put(_thrown(k), at * Transform3D(Basis.IDENTITY, Vector3(-0.35, 0.058, 0)))
+			k.put(_thrown(k, str(own[0])), at * Transform3D(Basis.IDENTITY, Vector3(-0.35, 0.058, 0)))
 		k.push(at * Transform3D(Basis.IDENTITY, Vector3(0.76, 0.06, 0)))      # what one lays one's neck on
 		k.loft(OAK, [[Cd.rect2(-0.065, -0.14, 0.065, 0.14), 0.0], [Cd.rect2(-0.048, -0.12, 0.048, 0.12), 0.06], [Cd.rect2(-0.055, -0.15, 0.055, 0.15), 0.105]], false, {"top": true})
 		k.pop()
 		if j != 5:      # a cap on its peg; one is out
 			k.push(Transform3D(Basis(Vector3.BACK, 0.35), Vector3(c.x + 4.38, 1.72, w)))
-			k.lathe("wo.#1d1916", PackedVector2Array([v2(0.105, -0.10), v2(0.108, -0.04), v2(0.095, 0.02), v2(0.06, 0.055), v2(0.0, 0.066)]), 18)
+			k.lathe("wo.#5c1712", PackedVector2Array([v2(0.105, -0.10), v2(0.108, -0.04), v2(0.095, 0.02), v2(0.06, 0.055), v2(0.0, 0.066)]), 18)
 			k.pop()
 		k.tube("iron", PackedVector3Array([Vector3(c.x + 4.5, 1.74, w), Vector3(c.x + 4.40, 1.74, w), Vector3(c.x + 4.38, 1.78, w)]), 0.008, 6, true)
 	for w: float in [-20.0, -15.4]:
@@ -514,16 +517,17 @@ static func _shelf(z: Node3D, k: Cd, r: Dictionary) -> void:
 	z.thing({"id": "court.company.cap", "p": Vector3(c.x + 4.3, 1.74, -24.45 + 1.38 * 5), "kind": "look", "reach": 3.2})
 
 
-static func _thrown(k: Cd) -> String:
-	if k.has_part("court_thrown"):
-		return "court_thrown"
-	var p := k.piece("court_thrown", 50.0)
-	Parts.cloth(p, "wo.#544e44", 1.1, 0.74, 26, 18, func(u: float, v: float) -> Vector3:
+static func _thrown(k: Cd, key: String) -> String:
+	var nm := "court_thrown_" + key
+	if k.has_part(nm):
+		return nm
+	var p := k.piece(nm, 50.0)
+	Parts.cloth(p, key, 1.1, 0.74, 26, 18, func(u: float, v: float) -> Vector3:
 		var a := u * 1.10 - 0.55
 		var b := v * 0.74 - 0.37
 		var lift := 0.028 + 0.045 * maxf(0.0, sin(a * 11.0 + b * 4.0)) * (1.0 - absf(b) * 1.6) + 0.03 * maxf(0.0, sin(b * 13.0 - a * 5.0 + 1.0))
 		return Vector3(a * (1.0 - 0.16 * absf(sin(b * 5.0))), lift * minf(1.0, 6.0 * minf(minf(u, 1.0 - u), minf(v, 1.0 - v)) + 0.15), b), true, false)
-	return "court_thrown"
+	return nm
 
 
 ## the other end: a table, their pikes, the drum by which the hours are told
@@ -705,16 +709,17 @@ static func _iwan(z: Node3D, e: float) -> void:
 	var k: Cd = z.k
 	var night := e < 0.0
 	var metal := "silv" if night else "bron"
-	var wall := "ta.#161b28.m" if night else "bk.plain.b"
-	var cells: Array = ["st.#5b626e", "st.#262c3a"] if night else ["st.#d2c8b2", "st.#b3a385"]
+	var wall := "tl.nv" if night else "ta.#b5682a.m"
+	var above := "ta.#16307c.m" if night else "ta.#c98d2e.m"
+	var cells: Array = ["tl.bl", "gn.nv"] if night else ["gn.go", "gn.wh"]
 	var jamb := {"head": "persian", "orders": [[0.07, -0.05, metal], [0.36, 0.04, "mbro" if night else "kash"], [0.05, 0.06, metal]], "rev": "cu.#30343b" if night else "cu.#8c8371"}
 	var r := Rooms.dress(z, "court.iwan_w" if night else "court.iwan_e", {
 		"floor": {"key": "cu.sl" if night else "cu.#8c8371", "border": [[0.4, "noir" if night else "cu.#5f584b"], [0.05, "silv" if night else "brass"]], "pic": ["fi.wave" if night else "fi.waved", 6.4, 6.4, "circle"], "rim": "silv" if night else "brass"},
-		"bands": [[0.0, 0.2, "noir" if night else "cu.#4a4336", 0.03], [0.2, 1.7, "zel.k" if night else "kash"], [1.7, 1.76, metal, 0.03], [1.76, 7.4, wall], [7.4, 7.44, metal, 0.03], [7.44, 9.0, wall]],
+		"bands": [[0.0, 0.2, "noir" if night else "cu.#4a4336", 0.03], [0.2, 1.7, "zel.b" if night else "kash"], [1.7, 1.76, metal, 0.03], [1.76, 7.4, wall], [7.4, 7.44, metal, 0.03], [7.44, 9.0, above]],
 		"frieze": {"ids": ["midway", "mingled"] if night else ["miles", "mazy"], "y": 7.55, "h": 0.72, "key": "ink.o" if night else "ink.s", "gold": metal},
 		"at": {"court.arc_w": jamb, "court.arc_e": jamb, "night.garden": jamb.merged({"deep": 0.9}), "street.count": jamb.merged({"deep": 0.9})},
-		"wall": [{"what": "niche", "w": 1.3, "h": 2.7, "y": 2.3, "head": "persian", "gap": 1.1, "orders": [[0.04, -0.03, metal], [0.11, 0.04, "cu.#30343b" if night else "cu.#5b5140"]], "niche": {"back": "pi.deep" if night else "ta.#6a5b44.m", "hood": cells, "edge": metal, "deep": 0.55, "tiers": 4, "cells": 5, "floor": "noir" if night else "cu.cm"}}],
-		"wall_h": 8.5, "ceil": {"k": "dome", "r": 3.8, "soffit": wall if night else "lime.w", "ring": cells, "tiers": 4, "hi": 1.3, "out": 0.2, "drum": 0.6, "dkey": wall if night else "lime.w", "h": 2.9, "cells_dome": cells, "dtiers": 9, "dcells": 24, "edge": metal}})
+		"wall": [{"what": "niche", "w": 1.3, "h": 2.7, "y": 2.3, "head": "persian", "gap": 1.1, "orders": [[0.04, -0.03, metal], [0.11, 0.04, "cu.#30343b" if night else "cu.#5b5140"]], "niche": {"back": "pi.deep" if night else "pi.dawn", "hood": cells, "edge": metal, "deep": 0.55, "tiers": 4, "cells": 5, "floor": "noir" if night else "cu.cm"}}],
+		"wall_h": 8.5, "ceil": {"k": "dome", "r": 3.8, "soffit": above, "ring": cells, "tiers": 4, "hi": 1.3, "out": 0.2, "drum": 0.6, "dkey": above, "h": 2.9, "cells_dome": cells, "dtiers": 9, "dcells": 24, "edge": metal}})
 	k.sol_floor(r["poly"], 0.0)
 	# the gardens lie a foot higher: a step across the arch, and its sill. (On the street's side the way bends in here: the arch out stands four metres south of the one in,
 	# so that nobody in the street looks into the court)
@@ -734,12 +739,12 @@ static func _iwan(z: Node3D, e: float) -> void:
 		else:
 			k.put(Bath.stem(k, 1.25), Transform3D(Basis.IDENTITY, Vector3(0, 0, -0.28))))
 	for j: int in [0, 2]:      # who waits for a friend waits here
-		Sets.seat(z, r, j, -4.0, 4.0, {"base": "cu.#262a32" if night else "cu.#5b5140", "bed": "vt.#171d2c" if night else "vt.#4b2a1c", "cushions": ["da.#1c2436", "da.#2c3038", "da.#141a28"] if night else ["da.#5a3320", "da.#6e5a3c", "da.#45291c"], "d": 0.9})
+		Sets.seat(z, r, j, -4.0, 4.0, {"base": "cu.#262a32" if night else "cu.#5b5140", "bed": "vt.nv" if night else "vt.#8a2a14", "cushions": ["br.opal", "da.sy", "da.vi", "da.bl"] if night else ["br.suns", "da.go", "da.tq", "br.horn"], "d": 0.9})
 		Sets.tray(z, r, 0.0, -5.2 if j == 0 else 5.2, ["nuts", "fruit"] if j == 0 else ["bread", "nuts"], {"r": 0.36, "h": 0.40, "key": "tin" if night else "bron", "ewer": true})
 	var c: Vector2 = r["c"]
 	k.put(_crown(k, night), Transform3D(Basis.IDENTITY, Vector3(c.x, 5.3, c.y)))
 	k.tube("iron", PackedVector3Array([Vector3(c.x, 6.7, c.y), Vector3(c.x, 11.6, c.y)]), 0.010, 6)
-	z.omni(Vector3(c.x, 5.1, c.y), Color(0.92, 0.92, 0.94) if night else TALLOW, 4.4, 13.0, EVE.merged({"shadow": true}))
+	z.omni(Vector3(c.x, 5.1, c.y), Color(0.92, 0.92, 0.94) if night else TALLOW, 4.4, 13.0, EVE.merged({"shadow": true, "by": 0.55 if night else 0.22}, true))
 	for s: float in [-1.0, 1.0]:
 		for x: float in [-3.7, 3.7]:
 			var p := Vector3(c.x + x, 0, c.y + s * 3.5)

@@ -2,7 +2,7 @@ extends RefCounted
 ## THE CHANCELLERY OF SEALS (2026-12-24; made new on the 25th). The hall: every promise this state has made and still keeps hangs from the ceiling on a silk ribbon with a
 ## seal at its end, a little longer each year and a little darker, so that the ends of two thousand of them make a vault with a dome in it, though nobody ever built one.
 ## Under the dome there is nothing, but eight ribbons that come down from its rim to one place, and there, a hand over a black table, hangs the Great Seal. It is as large
-## as a thumb. The wax room, where the skins are stretched before the light. The survey's room is in cd_seals_maps.gd.
+## as a thumb. The silk is all of one red when it is tied on; it goes by way of crimson and purple to a black with blue in it, as cochineal does; and so does the vault. The wax room, where the skins are stretched before the light. The survey's room is in cd_seals_maps.gd.
 ## Axes: the zone's own (117, -0.3, 121): x east, z south. The orchard's door is in the north.
 const Cd := preload("res://citadel/cd_kit.gd")
 const Rooms := preload("res://citadel/cd_rooms.gd")
@@ -21,13 +21,14 @@ const TALLOW := Color(1.0, 0.87, 0.68)
 const FIRE := Color(1.0, 0.70, 0.43)
 const DAY := Color(0.94, 0.97, 1.0)
 const LIME := "lime.w"
+const SAFFRON := "pt.#d8921c"             # the hall of ribbons: walls, reveals and boards
 const STONE := "old.d"
 const OAK := "oak"
 const PALE := {"lacquer": "oak", "gold": "bron", "brass": "bron", "cr": "br", "cloth": "mu.#7d7362", "wood": "oak", "stone": "cu.sl", "tile": "cu.sl", "ceramic": "cu.#54504a", "reed": "plait"}
 const TOP := 7.54                         # the laths the ribbons are tied to
 const C := Vector2(-6.2, -5.7)            # the Great Seal
 const RIVER := Vector2(-3.55, -8.55)      # the oldest promise
-const REDS := ["rb.cr", "rb.sc", "rb.ma", "rb.ro", "rb.ol"]      # from this year to the first
+const REDS := ["rb.cr", "rb.sc", "rb.ma", "rb.ro", "rb.ol"]      # from this year to the first: the one scarlet, and what the years make of it
 const HUNG := ["rb.cr", "rb.sc", "rb.ma", "rb.ro", "rb.ol", "rb.bl", "rb.wax", "rb.dk", "rb.wh", "rb.gi", "rb.le"]
 
 
@@ -48,7 +49,7 @@ static func build(z: Node3D) -> void:
 # ------------------------------------------------------------------ the hall
 static func _hall(z: Node3D) -> void:
 	var k: Cd = z.k
-	var pane := {"head": "trap", "orders": [[0.12, -0.04, OAK]], "rev": LIME, "deep": 0.6, "open": true, "sill": LIME}
+	var pane := {"head": "trap", "orders": [[0.12, -0.04, OAK]], "rev": SAFFRON, "deep": 0.6, "open": true, "sill": SAFFRON}
 	var west: Array = []
 	for x: float in [7.7, 2.7, -2.3, -7.3]:
 		west.append(pane.merged({"x": x, "y": 2.4, "w": 1.5, "h": 3.2, "lamp": [DAY, 0.62, 12.0, 0.6]}))
@@ -56,9 +57,9 @@ static func _hall(z: Node3D) -> void:
 	for x: float in [4.85, 0.25, -4.35]:
 		south.append(pane.merged({"x": x, "y": 6.55, "w": 1.0, "h": 1.0, "lamp": [DAY, 0.4, 9.0, 0.5]}))
 	var frame := {"head": "persian", "n": 12, "orders": [[0.24, -0.05, STONE], [0.09, 0.06, STONE]], "rev": STONE, "sill": STONE}
-	var r := Rooms.dress(z, "seals.hall", {"floor": {"key": "slab", "border": [[0.60, "mb.#33393d"]]}, "bands": [[0.0, 0.18, "mb.#33393d"], [0.18, 99.0, LIME]],
+	var r := Rooms.dress(z, "seals.hall", {"floor": {"key": "slab", "border": [[0.60, "mb.#33393d"]]}, "bands": [[0.0, 0.18, "mb.#33393d"], [0.18, 99.0, SAFFRON]],
 		"door": {"o": frame}, "at": {"street.orchard": {"head": "trap", "n": 2, "deep": 1.21}},
-		"ceil": {"k": "beams", "beam": OAK, "bracket": OAK, "gold": OAK, "gap": 1.64, "board": LIME, "h": 0.40, "w": 0.26}}, {"win": {3: west, 2: south}})
+		"ceil": {"k": "beams", "beam": OAK, "bracket": OAK, "gold": OAK, "gap": 1.64, "board": SAFFRON, "h": 0.40, "w": 0.26}}, {"win": {3: west, 2: south}})
 	# the vault's plan, drawn on the floor in case anybody should let go of it
 	for q: Array in [[-8.05, -16.4, -8.00, -9.75], [-4.40, -16.4, -4.35, -9.75], [-8.05, -1.65, -8.00, 5.4], [-4.40, -1.65, -4.35, 5.4], [-2.05, -6.58, 2.4, -6.53], [-2.05, -3.47, 2.4, -3.42], [-14.4, -7.28, -10.35, -7.23], [-14.4, -4.17, -10.35, -4.12]]:
 		k.flat("bron.d", Cd.rect2(q[0], q[1], q[0] + 0.022, q[3]) if float(q[2]) - float(q[0]) < 0.1 else Cd.rect2(q[0], q[1], q[2], q[1] + 0.022), 0.005, true)

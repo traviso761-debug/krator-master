@@ -1,7 +1,7 @@
 shader_type spatial;
 render_mode cull_back, diffuse_burley, specular_schlick_ggx;
 // TWO IN THE AFTERNOON OF THE FIRST DAY OF THE YEAR (cd_z_vizier.gd, the court of one tree). An orchard was drawn for this court and never planted; its shadows had been paid
-// for, and were painted. Where the sun would not have reached at that hour there is a wash of grey, up to a line a ruler has drawn; where it would, there are the shadows of
+// for, and were painted. The lime is blue. Where the sun would not have reached at that hour there is a second wash of it, darker, up to a line a ruler has drawn; where it would, there are the shadows of
 // trees (tools/make_fine.py `orchard`) that do not stand there. Once a year, for a few minutes, everything agrees.
 // Lime, as in cd_wall.gdshader. VERTEX is in the axes of whatever zone it is drawn in; the house stands `at` there. UV in metres.
 uniform sampler2D pat : filter_linear_mipmap_anisotropic, repeat_enable;      // white: in shadow. 32 x 5.5 m
