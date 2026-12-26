@@ -1380,6 +1380,17 @@ var _eased := {}                        # each of them in the last step: [its li
 var _brings := false                    # whether the right arm brings the thing in for the left one, or its elbow is on its way back from there (_two_hands)
 var _going := {}                        # letting go, the left arm's joints in the last step: [the way round to the hold, how far behind that it was] (_part_way)
 var _chest := Quaternion.IDENTITY       # the chest's turn in this one
+# (raised, it clears more, but the forearm is wrung past what an arm does)
+const CLEAR_ELBOW := Vector3(1.0, 0.25, -0.5)    # the left elbow's way out of the trunk, and
+const CLEAR_WAY := Vector3(0.5, 0.6, 0.6)        # that of the thing held: to the left, forward and up, as the chest has them (_clear_trunk)
+const CLEAR_MOST := 0.2                 # metres it goes that way at most,
+const CLEAR_S := 0.5                    # metres a second,
+const CLEAR_RATE := 30.0                # and a second for each metre the arm is in too deep
+const CLEAR_LEFT := 0.01                # metres of the arm's thickness that may stay in
+var _clear := NAN                       # how far it is (0..CLEAR_MOST); NAN: nothing to go on from, as far as it goes at once
+var clear_off := false                  # tools: the hold without _clear_trunk
+var _carried := []                      # the arms' joints as the pose had them, and as the last hold left them (_two_hands)
+var _laid := false                      # a host has laid the thing where it is (aim_hold): it stays there
 var _h_ax := Vector3.ZERO                # the left hand's axis (wrist to knuckles) in its grip frame (_two_hands)
 
 
@@ -2570,6 +2581,11 @@ func _two_hands(dt: float) -> void:
 	var hand: int = int(arm[2])
 	_chest = _gp(skeleton.get_bone_parent(skeleton.get_bone_parent(up))).basis.get_rotation_quaternion()
 	var all := arm + r_arm
+	# (over the arms as the last hold left them, hold() again with what is held: it begins from the pose that began from, or the
+	# thing would be carried out of the trunk from where that already had it)
+	if is_nan(_clear) and not _laid and not _carried.is_empty() and range(all.size()).all(func(k: int) -> bool: return skeleton.get_bone_pose_rotation(int(all[k])) == _carried[1][k]):
+		for k in all.size():
+			skeleton.set_bone_pose_rotation(int(all[k]), _carried[0][k])
 	_saved.clear()
 	for b in all:
 		_saved.append(skeleton.get_bone_pose_rotation(int(b)))
@@ -2631,8 +2647,17 @@ func _two_hands(dt: float) -> void:
 	# the left hand's index side faces the head as the right's does. Taken from the clip's left hand it came out either
 	# way by body and by the clip before (the hand upside down round the haft)
 	Y = -Y
+	# out of the trunk: the elbow, and the thing held with both hands, from where the left arm reaches it
+	var own_l := _gp(fore).origin - S
+	var side_l := own_l
+	var Z0 := _roll(Y, P, gl, S, l1, l2, side_l)
+	var aside := _come(P + Basis(Y.cross(Z0), Y, Z0) * gl.affine_inverse().origin, S, l1 + l2)
+	var out_of := _clear_trunk(Y, P + aside, gl, S, l1, l2, side_l, hr.origin + aside, r_arm, dt)
+	side_l = _to_side(own_l, out_of[0], (P + aside + out_of[1] - S).normalized(), out_of[2])
+	aside = (aside + out_of[1]) * _there()
+	P += aside
 	# round the handle, the roll the wrist bends least in; the forearm then takes the twist (_untwist)
-	var Z := _ease(HAND, Y, _roll(Y, P, gl, S, l1, l2, _gp(fore).origin - S), dt * ROLL)
+	var Z := _ease(HAND, Y, _roll(Y, P, gl, S, l1, l2, side_l), dt * ROLL)
 	var on := Transform3D(Basis(Y.cross(Z), Y, Z), P)
 	if _onto < 1.0:
 		on = _onto_haft(on, M)
@@ -2640,21 +2665,16 @@ func _two_hands(dt: float) -> void:
 	var W := target.origin
 	var qa := target.basis.get_rotation_quaternion()
 	var dW := W.distance_to(S)
-	var d := Vector3.ZERO
-	if dW > l1 + l2 - 0.01:
-		d = (S - W).normalized() * minf(dW - (l1 + l2 - 0.01), MOVE)
-		# a prop standing on the ground (_on_ground: the cart) comes in level, its bar kept at its height
-		if held["R"] != null and props.get(held["R"], {}).get("ground") != null:
-			d.y = 0.0
+	var d := aside + _come(W, S, l1 + l2)
 	# the right arm is the clip's own but while it brings the prop in, and until its elbow is back from there
 	if d != Vector3.ZERO or _brings:
 		_brings = not _reach_eased(ELBOW_R, r_arm, hr.origin + d, hr.basis.get_rotation_quaternion(), dt) or d != Vector3.ZERO
-		W += d
+		W += d - aside
 	else:                                # (it sets out from where the clip had it: that and the clip's own turn came in one step)
 		var top := _gp(int(r_arm[0]))
 		var line := (hr.origin - top.origin).normalized()
 		_ease(ELBOW_R, line, _square(top.basis * skeleton.get_bone_pose_position(int(r_arm[1])), line), INF)
-	_reach_eased(ELBOW, arm, W, qa, dt)
+	_reach_eased(ELBOW, arm, W, qa, dt, _to_side(own_l, out_of[0], (W - S).normalized(), out_of[2]))
 	# twin of the page: a clip with clear_jaw, the support arm in the jaw: both hands come down (twice the depth, five times over, FWD in all,
 	# no further than the left arm reaches), then the elbow swings clear of what is left. Each time over has the elbows out where they were
 	# before the first: a hand goes close by its shoulder, and from the time before an elbow came out on either side of it
@@ -2691,7 +2711,15 @@ func _two_hands(dt: float) -> void:
 	reach = _gp(hand).origin.distance_to(W)
 	var want := clampf((0.16 - reach) / 0.1, 0.0, 1.0)
 	_hold2 = want if dt < 0.0 else _hold2 + clampf(want - _hold2, -dt * 4.0, dt * 4.0)
-	var hw := minf(_hold2, w2)
+	_part_hold(arm, r_arm, minf(_hold2, w2), dt)
+	if not _laid:
+		_carried = [_saved.duplicate(), []]
+		for b in all:
+			_carried[1].append(skeleton.get_bone_pose_rotation(int(b)))
+
+
+# the hold only so far (hw, 0..1)
+func _part_hold(arm: Array, r_arm: Array, hw: float, dt: float) -> void:
 	if hw >= 1.0 and _going.is_empty():
 		return
 	# it lets go, or takes hold again: the arms part of the way from where the clip has them
@@ -2722,6 +2750,19 @@ func _forget_turns() -> void:
 	_eased.clear()
 	_going.clear()
 	_brings = false
+	_clear = NAN
+
+
+# how far the right arm brings the prop in for a left wrist at W, from the shoulder at S with an arm so long. A prop standing on the
+# ground (_on_ground: the cart) comes in level, its bar kept at its height
+func _come(W: Vector3, S: Vector3, long: float) -> Vector3:
+	var short := W.distance_to(S) - (long - 0.01)
+	if short <= 0.0:
+		return Vector3.ZERO
+	var d := (S - W).normalized() * minf(short, MOVE)
+	if held["R"] != null and props.get(held["R"], {}).get("ground") != null:
+		d.y = 0.0
+	return d
 
 
 # joint j of the left arm part of the way from the clip's turn to the hold's, the shorter way round. Near half a turn that is now this way,
@@ -2767,14 +2808,163 @@ func _square(v: Vector3, ax: Vector3) -> Vector3:
 	return (v - ax * v.dot(ax)).normalized()
 
 
-# _reach_arm, the elbow eased. Whether that is where the clip has it
-func _reach_eased(what: int, arm: Array, w: Vector3, q: Quaternion, dt: float) -> bool:
+# _reach_arm, the elbow eased, and out to `side` if one is given. Whether that is where the clip has it
+func _reach_eased(what: int, arm: Array, w: Vector3, q: Quaternion, dt: float, side := Vector3.ZERO) -> bool:
 	var S := _gp(int(arm[0])).origin
 	var ax := (w - S).normalized()
 	var own := _square(_gp(int(arm[1])).origin - S, ax)
-	var to := _ease(what, ax, own, dt * ROLL)
+	var to := _ease(what, ax, own if side == Vector3.ZERO else _square(side, ax), dt * ROLL)
 	_reach_arm(int(arm[0]), int(arm[1]), int(arm[2]), w, q, to, 0.0 if to == own else 1.0)
 	return to == own
+
+
+# the left arm out of the trunk, which it went through wherever a clip has the right hand low by the hip and the shoulder well back: the elbow
+# goes over to CLEAR_ELBOW by as much as the arm lies in there and has less of it on that side, and both hands carry the thing
+# CLEAR_WAY until no more than CLEAR_LEFT is in, or the right arm is in as deep, or CLEAR_MOST. [CLEAR_ELBOW as the chest has it, how far
+# the thing goes, and the elbow (0..1)]
+# Each step goes on from how far the last one had it, so nothing jumps
+func _clear_trunk(Y: Vector3, P: Vector3, gl: Transform3D, S: Vector3, l1: float, l2: float, own: Vector3, hr: Vector3, r_arm: Array, dt: float) -> Array:
+	var cu := _cap_of("LeftArm")
+	var cf := _cap_of("LeftForeArm")
+	var chest := _cap_of("Spine1")
+	if cu.is_empty() or cf.is_empty() or chest.is_empty() or clear_off:
+		return [own, Vector3.ZERO, 0.0]
+	var pts := _trunk_now(chest)
+	if pts.size() < 3:
+		return [own, Vector3.ZERO, 0.0]
+	var F: Vector3 = pts[1]["F"]
+	var L: Vector3 = pts[1]["S"]
+	var U := F.cross(L)
+	var out := L * CLEAR_ELBOW.x + F * CLEAR_ELBOW.y + U * CLEAR_ELBOW.z
+	var way := (L * CLEAR_WAY.x + F * CLEAR_WAY.y + U * CLEAR_WAY.z).normalized()
+	var ru := float(cu["rb"])
+	var ra := float(cf["ra"])
+	var rb := float(cf["rb"])
+	# no further than the right arm reaches, or than it already stretches (as for clear_jaw), and a thing on the ground stays
+	var Sr := _gp(int(r_arm[0])).origin
+	var Er := _gp(int(r_arm[1])).origin
+	var r1 := Er.distance_to(Sr)
+	var r2 := _gp(int(r_arm[2])).origin.distance_to(Er)
+	var most := 0.0
+	if not _laid and props.get(held["R"], {}).get("ground") == null:
+		var lim := r1 + r2 - 0.01
+		var bq := (hr - Sr).dot(way)
+		most = clampf(-bq + sqrt(bq * bq + maxf(0.0, lim * lim - (hr - Sr).length_squared())), 0.0, CLEAR_MOST)
+	var stretch := most
+	var palm := gl.affine_inverse().origin
+	var cuts := _cuts(pts)
+	var arm := [cuts, Y, gl, S, l1, l2, own, out, palm, ru, ra, rb]
+	var got := []
+	var at_once := is_nan(_clear)
+	if at_once:
+		_clear = 0.0
+	for k in 24 if at_once else 1:
+		got = _arm_at(arm, P + way * minf(_clear, most))
+		var deep: float = got[1]
+		if most <= 0.0 or deep <= CLEAR_LEFT and _clear <= 0.0:
+			break
+		if k == 0:
+			# not where that takes the arm no further out: a hand down by the belly goes up through it
+			var wrist: Vector3 = got[2]
+			most *= smoothstep(-0.01, 0.02, float(_arm_at(arm, P, wrist)[1]) - float(_arm_at(arm, P + way * most, wrist)[1]))
+		var need := deep - CLEAR_LEFT
+		if need > 0.0:
+			var Wr := hr + way * minf(_clear, most)
+			need = maxf(0.0, deep - maxf(CLEAR_LEFT, _arm_in(cuts, Sr, Wr, r1, r2, Er - Sr, ru, ra, rb)))
+		if at_once:
+			_clear = clampf(_clear + need, 0.0, most)
+		else:
+			_clear = move_toward(_clear, clampf(_clear + need * CLEAR_RATE * dt, 0.0, most), CLEAR_S * dt)
+	return [out, way * minf(_clear, stretch), got[0]]
+
+
+# how far over the elbow goes (0..1) with the left hand's place on the haft at P, and how deep the arm then is in the trunk (_clear_trunk, _arm_in)
+# and where the wrist is from there (`wrist`, if that is known: near enough)
+func _arm_at(arm: Array, P: Vector3, wrist := Vector3.ZERO) -> Array:
+	var Y: Vector3 = arm[1]
+	var S: Vector3 = arm[3]
+	var own: Vector3 = arm[6]
+	var out: Vector3 = arm[7]
+	if wrist == Vector3.ZERO:
+		var Z := _roll(Y, P, arm[2], S, arm[4], arm[5], own)
+		wrist = Basis(Y.cross(Z), Y, Z) * (arm[8] as Vector3)
+	var W := P + wrist
+	var deep := _arm_in(arm[0], S, W, arm[4], arm[5], own, arm[9], arm[10], arm[11])
+	if deep <= 0.0:
+		return [0.0, deep, wrist]
+	var there := _arm_in(arm[0], S, W, arm[4], arm[5], out, arm[9], arm[10], arm[11])
+	var share := smoothstep(0.0, 0.04, deep) * smoothstep(-0.01, 0.02, deep - there) * _there()
+	if share <= 0.0:
+		return [0.0, deep, wrist]
+	return [share, _arm_in(arm[0], S, W, arm[4], arm[5], _to_side(own, out, (W - S).normalized(), share), arm[9], arm[10], arm[11]), wrist]
+
+
+# an elbow's way from the line ax between shoulder and wrist: that share of the way round it from `own` to `out`
+func _to_side(own: Vector3, out: Vector3, ax: Vector3, share: float) -> Vector3:
+	var from := _square(own, ax)
+	return from if share <= 0.0 else from.rotated(ax, from.signed_angle_to(_square(out, ax), ax) * share)
+
+
+# how deep an arm from the shoulder at S to the wrist at W, its elbow out toward `out`, lies in the trunk (cuts: _cuts), its thickness
+# (ru at the elbow, ra to rb along the forearm) counted: the upper arm's end as in _body_fix, and the forearm. OUT_BY clear is enough
+const OUT_BY := 0.05
+func _arm_in(cuts: Array, S: Vector3, W: Vector3, l1: float, l2: float, out: Vector3, ru: float, ra: float, rb: float) -> float:
+	var v := W - S
+	var d := clampf(v.length(), absf(l1 - l2) + 1e-3, l1 + l2 - 0.01)
+	var ax := v.normalized()
+	var x := (l1 * l1 - l2 * l2 + d * d) / (2.0 * d)
+	var E := S + ax * x + _square(out, ax) * sqrt(l1 * l1 - x * x)
+	W = S + ax * d
+	var worst := -OUT_BY
+	for i in cuts.size():
+		worst = _limb_in(cuts[i], E, W, ra, rb, worst)
+		if i < cuts.size() - 1:            # (not the top of the chest: the shoulder is there)
+			worst = _limb_in(cuts[i], S.lerp(E, UPLOW), E, ru, ru, worst)
+	return worst
+
+
+# the trunk's sections (_trunk_now) for _limb_in: from one's middle, how far to the next one's, that squared, the widest it is, and the two
+func _cuts(pts: Array) -> Array:
+	var cuts := []
+	for i in range(1, pts.size()):
+		var u: Dictionary = pts[i - 1]
+		var o: Dictionary = pts[i]
+		var by: Vector3 = o["p"] - u["p"]
+		cuts.append([u["p"], by, by.length_squared(), maxf(maxf(u["w"], o["w"]), maxf(u["d"], o["d"])), u, o])
+	return cuts
+
+
+# how deep a limb from p to q, ra to rb thick, is in one of them; `least` if that is more (_closest and _rad in one, for the crowd's sake)
+func _limb_in(cut: Array, p: Vector3, q: Vector3, ra: float, rb: float, least: float) -> float:
+	var d1 := q - p
+	var d2: Vector3 = cut[1]
+	var r: Vector3 = p - (cut[0] as Vector3)
+	var a := d1.length_squared()
+	var e: float = cut[2]
+	var f := d2.dot(r)
+	var c := d1.dot(r)
+	var b := d1.dot(d2)
+	var den := a * e - b * b
+	var s := clampf((b * f - c * e) / den, 0.0, 1.0) if den > 1e-12 else 0.0
+	var t := (b * s + f) / e
+	if t < 0.0:
+		t = 0.0
+		s = clampf(-c / a, 0.0, 1.0)
+	elif t > 1.0:
+		t = 1.0
+		s = clampf((b - c) / a, 0.0, 1.0)
+	var g := r + d1 * s - d2 * t
+	var far := lerpf(ra, rb, s) - g.length()
+	if far + float(cut[3]) <= least:
+		return least
+	var u: Dictionary = cut[4]
+	var o: Dictionary = cut[5]
+	var w := lerpf(u["w"], o["w"], t)
+	var h := lerpf(u["d"], o["d"], t)
+	var x := g.dot((u["S"] as Vector3).lerp(o["S"], t).normalized())
+	var z := g.dot((u["F"] as Vector3).lerp(o["F"], t).normalized())
+	var n := x * x + z * z
+	return maxf(least, far + (w * h * sqrt(n / (h * h * x * x + w * w * z * z)) if n > 1e-18 else h))
 
 
 # which way the left grip's +Z points, turned round a handle at P (its +Y along Y), for the wrist to bend least: the hand's own axis (wrist to
@@ -2803,10 +2993,15 @@ func _roll(Y: Vector3, P: Vector3, gl: Transform3D, S: Vector3, l1: float, l2: f
 	return Z
 
 
+# how far that is on its way from the ground onto the haft
+func _there() -> float:
+	return smoothstep(0.0, 1.0, _onto)
+
+
 # as one gets up, the left grip on its way from where the clip has it (M) into the hold (on: its Y along the haft)
 func _onto_haft(on: Transform3D, M: Transform3D) -> Transform3D:
 	# the way round it began with: near half a turn the shorter one is now this, now that
-	var there := smoothstep(0.0, 1.0, _onto)
+	var there := _there()
 	var q := on.basis.get_rotation_quaternion()
 	var turn := (M.basis.get_rotation_quaternion() * q.inverse()).normalized()
 	_onto_turn = turn if turn.dot(_onto_turn) >= 0.0 else -turn
@@ -3469,15 +3664,18 @@ func aim_hold(xf: Transform3D, pole := Vector3.ZERO, pole_l := Vector3.ZERO, sup
 	_untwist(int(arm[1]), hand, q)
 	var short := _gp(hand).origin.distance_to(w) * size
 	# (laid over the figure's own hold: its next step goes on from that, not from this)
-	var own := [_hold2, _two_way, _eased, _going, _brings]
+	var own := [_hold2, _two_way, _eased, _going, _brings, _clear]
 	_eased = {}
 	_going = {}
+	_laid = true
 	_two_hands(-1.0)
+	_laid = false
 	_hold2 = own[0]
 	_two_way = own[1]
 	_eased = own[2]
 	_going = own[3]
 	_brings = own[4]
+	_clear = own[5]
 	if (pole_l != Vector3.ZERO or support_at >= 0.0) and skel["hands"].has("L") and skel["hands"]["L"].has("arm"):
 		var al: Array = skel["hands"]["L"]["arm"]
 		var hl := int(al[2])
@@ -6405,6 +6603,26 @@ func _leg_out(o: Dictionary, R: float, side: Vector3) -> void:
 		_push_turn(thigh, _near["c1"], way, k)
 
 
+# the trunk as it stands: skel.trunk's sections, each {p: its middle, F and S: its forward and left, w and d: half its width and depth},
+# as much wider than at rest as the chest's capsule is
+func _trunk_now(chest: Dictionary) -> Array:
+	var kk := 1.0
+	for c in skel.get("colliders", []):
+		if int(c["a"]) == int(chest["a"]) and int(c["b"]) == int(chest["b"]) and not c.has("pa"):
+			kk = float(chest["r"]) / float(c["r"])
+	var pts := []
+	var g := Transform3D.IDENTITY
+	var on := -1                         # (each on the one before, as a rule)
+	for t in skel.get("trunk", []):
+		var j := int(t["j"])
+		g = g * skeleton.get_bone_pose(j) if on >= 0 and skeleton.get_bone_parent(j) == on else _gp(j)
+		on = j
+		var w := g.basis.get_rotation_quaternion() * skeleton.get_bone_global_rest(j).basis.get_rotation_quaternion().inverse()
+		var F := w * Vector3(0, 0, 1)
+		pts.append({"p": g.origin + F * (float(t["f"]) * kk), "F": F, "S": w * Vector3(1, 0, 0), "w": float(t["w"]) * kk, "d": float(t["d"]) * kk})
+	return pts
+
+
 func _body_fix() -> void:
 	if _caps.is_empty() or _clip == "" or body_fix_off:
 		_bf_kept = {}
@@ -6492,19 +6710,8 @@ func _body_fix() -> void:
 		_ends(o)
 	for o in legs:
 		_ends(o)
-	var tr_pts: Array = skel.get("trunk", [])
-	if chest != null and tr_pts.size() > 1:
-		var kk := 1.0
-		for c in skel.get("colliders", []):
-			if int(c["a"]) == int(chest["a"]) and int(c["b"]) == int(chest["b"]) and not c.has("pa"):
-				kk = float(chest["r"]) / float(c["r"])
-		var pts := []
-		for t in tr_pts:
-			var j := int(t["j"])
-			var g := _gp(j)
-			var w := g.basis.get_rotation_quaternion() * skeleton.get_bone_global_rest(j).basis.get_rotation_quaternion().inverse()
-			var F := w * Vector3(0, 0, 1)
-			pts.append({"p": g.origin + F * (float(t["f"]) * kk), "F": F, "S": w * Vector3(1, 0, 0), "w": float(t["w"]) * kk, "d": float(t["d"]) * kk})
+	var pts := _trunk_now(chest) if chest != null else []
+	if pts.size() > 1:
 		trunk.erase(chest)
 		for i in range(1, pts.size()):
 			var u: Dictionary = pts[i - 1]

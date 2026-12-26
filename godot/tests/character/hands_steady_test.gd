@@ -41,6 +41,9 @@ extends SceneTree
 ## to the arm as it is drawn, it was folded back by 86 degrees on average in a plain idle.) Nor is it with the Ancients' tube
 ## on the shoulder (KDestructLauncherArm.lay), standing, walking and running, where the arm does not flick either (the forearm
 ## went half way round, twice in a walk).
+## Standing, walking and running with a mace the left arm is in front of the trunk and not in it: the elbow goes out to the
+## side and both hands carry the thing a little out from the body (KCharFigure._clear_trunk). (The haft held by the right
+## hip, the arm went to it from a shoulder well back straight through the chest, 9 cm deep all through a plain idle.)
 ## PASS or FAIL per check. The tools are stand-ins (they are git-ignored; where the hands go is in props.json).
 const BODIES := ["mpfb_male", "mpfb_female"]
 const TOOLS := ["mace", "warhammer"]
@@ -79,6 +82,9 @@ const NO_HANDS := [["draw_water", "mace"], ["kk_death_b", "mace"]]  # with no tr
 const ROLLS := ["cmu_get_up_floor", "mace"]
 const SPIN := 17.0               # degrees the left hand, its forearm or an elbow may turn round its own line in one step (the right one does 16 in the clip)
 const SAME := 1.0                # degrees they may be off where the pose has them, once they are said to be there
+const IN_TRUNK := ["idle", "walk", "sprint", "walk_injured"]
+const SUNK := 0.02               # metres the line of the left arm may be in the trunk, on average over one of these
+const TRAIL := 2.0               # degrees the arms may be behind the pose as the thing they carry follows a sway
 const BENT := 2.0                # degrees the left wrist may be bent more than the haft asks in any step of the idle,
 const BENT_ON := 15.0            # and on average in the clips of SPUN (half way round in some, no faster than SPIN allows: twice in a fall)
 const TUBE := "ancient_launcher_hand"  # laid on the shoulder,
@@ -113,6 +119,8 @@ func _process(_dt: float) -> bool:
 					_swing(fig, "%s: %s with %s, %s" % [body, clip, _a(tool), _how(full)], clip, tool, full)
 			for tool: String in ["mace", "axe", "spear"]:
 				_idle(fig, "%s: the idle with %s, %s" % [body, _a(tool), _how(full)], tool, full)
+			for clip: String in IN_TRUNK:
+				_trunk(fig, "%s: %s with a mace, %s" % [body, clip, _how(full)], clip, full)
 			for tool: String in ["mace", "sword", "spear"]:
 				_up(fig, "%s: up from the ground with %s, %s" % [body, _a(tool), _how(full)], tool, full)
 			_folded(fig, "%s: up from the ground, an arm folded on itself, %s" % [body, _how(full)], full)
@@ -204,6 +212,49 @@ func _idle(fig: KCharFigure, name: String, tool: String, full: bool) -> void:
 	_held(name, at)
 
 
+func _trunk(fig: KCharFigure, name: String, clip: String, full: bool) -> void:
+	fig.hold({"R": "mace", "both": true})
+	_stand(fig, full)
+	fig.play(clip)
+	var n := mini(ceili(fig.player.get_animation(clip).length / fig.cadence / DT), 240)
+	var sum := 0.0
+	var most := [0.0, 0]
+	for k in n:
+		_one_step(fig, full)
+		var d := _sunk(fig)
+		sum += d
+		most = _more(most, d, k)
+	ok("%s: the left arm is not in the trunk" % name, sum / n <= SUNK,
+		"%.1f cm in on average, %.1f at most (step %d of %d)" % [sum / n * 100.0, most[0] * 100.0, most[1], n])
+
+
+## how deep the line of the left arm is in the trunk's sections (skeleton.json trunk: ellipses, joint to joint), from the middle of
+## the upper arm to the wrist; the upper arm not in the topmost, where its shoulder is
+func _sunk(fig: KCharFigure) -> float:
+	var sk := fig.skeleton
+	var at := ["LeftArm", "LeftForeArm", "LeftHand"].map(func(n: String) -> Vector3: return sk.get_bone_global_pose(sk.find_bone(n)).origin)
+	var cuts := []
+	for t: Dictionary in fig.skel["trunk"]:
+		var g := sk.get_bone_global_pose(int(t["j"]))
+		var w := g.basis.get_rotation_quaternion() * sk.get_bone_global_rest(int(t["j"])).basis.get_rotation_quaternion().inverse()
+		cuts.append([g.origin + w * Vector3(0, 0, t["f"]), w * Vector3.RIGHT, w * Vector3.BACK, float(t["w"]), float(t["d"])])
+	var deep := 0.0
+	for i in range(1, cuts.size()):
+		for k in 16:
+			var upper := k < 6
+			if upper and i == cuts.size() - 1:
+				continue
+			var p: Vector3 = (at[0] as Vector3).lerp(at[1], 0.5 + k / 10.0) if upper else (at[1] as Vector3).lerp(at[2], (k - 6) / 9.0)
+			var a: Vector3 = cuts[i - 1][0]
+			var ab: Vector3 = cuts[i][0] - a
+			var u := clampf((p - a).dot(ab) / ab.length_squared(), 0.0, 1.0)
+			var gap := p - a - ab * u
+			var way := Vector2(gap.dot((cuts[i - 1][1] as Vector3).lerp(cuts[i][1], u).normalized()), gap.dot((cuts[i - 1][2] as Vector3).lerp(cuts[i][2], u).normalized())).normalized()
+			var r := 1.0 / sqrt(pow(way.x / lerpf(cuts[i - 1][3], cuts[i][3], u), 2.0) + pow(way.y / lerpf(cuts[i - 1][4], cuts[i][4], u), 2.0))
+			deep = maxf(deep, r - gap.length())
+	return deep
+
+
 ## the hold itself, whatever its way: the hands apart, the left one on the haft or beside the right, the forearms clear
 func _held(name: String, at: Array) -> void:
 	var fore := INF
@@ -228,12 +279,14 @@ func _parry(fig: KCharFigure, name: String, full: bool) -> void:
 		fig.clip_data["idle"] = {}
 	var idle: Dictionary = fig.clip_data["idle"]
 	var own := [0.0, 0.0]
+	fig.clear_off = true                 # (the sword's way out of the trunk goes by a pace of its own, CLEAR_S)
 	parry["lead_left"] = false
 	var behind := _through(fig, "parry_2h", full)
 	parry["lead_left"] = true
 	idle["lead_left"] = true
 	var before := _through(fig, "parry_2h", full)
 	idle.erase("lead_left")
+	fig.clear_off = false
 	fig.hold({"R": "sword", "both": true})
 	var at := _through(fig, "parry_2h", full)
 	var ends := at.size() - FADE
@@ -244,7 +297,7 @@ func _parry(fig: KCharFigure, name: String, full: bool) -> void:
 		var l := _longest(at, "L", from)
 		var r := _longest(at, "R", from)
 		ok("%s: %s, no hand goes further in a step than the cross-fade has it go" % [name, "as it begins" if part == 0 else "after it ends"],
-			maxf(l, r) <= own[part] + 0.0005, "left %.1f cm, right %.1f; the fade itself %.1f" % [l * 100.0, r * 100.0, own[part] * 100.0])
+			maxf(l, r) <= own[part] + KCharFigure.CLEAR_S * DT + 0.0005, "left %.1f cm, right %.1f; the fade itself %.1f" % [l * 100.0, r * 100.0, own[part] * 100.0])
 	# it does go over: in front of the right hand in the parry, behind it in the idle
 	ok("%s: the left hand leads in it and is behind again after" % name,
 		at[ends - 2]["along"] > NEAR and at[0]["along"] < -NEAR and at[at.size() - 1]["along"] < -NEAR,
@@ -398,7 +451,7 @@ func _spin(fig: KCharFigure, name: String, clip: String, tool: String, full: boo
 	if clip == CALM:
 		ok("%s: nor does the forearm go round to and fro" % name, fro <= FRO, "%.0f degrees in all" % fro)
 	var late := _late(fig, full)
-	ok("%s: and all are where the pose has them when it is over" % name, late <= SAME, "%.1f degrees off that" % late)
+	ok("%s: and all are where the pose has them when it is over" % name, late <= TRAIL, "%.1f degrees off that" % late)
 
 
 func _chop(fig: KCharFigure, name: String, full: bool) -> void:
@@ -461,9 +514,11 @@ func _more(most: Array, now: float, k: int) -> Array:
 
 func _roll(fig: KCharFigure, name: String, full: bool) -> void:
 	var runs := []
+	fig.clear_off = true                 # (the arm comes out of the trunk in its own time, whatever the body does)
 	for once: bool in [false, true]:
 		fig.hold({"R": ROLLS[1], "both": true})
 		runs.append(_through(fig, ROLLS[0], full, once))
+	fig.clear_off = false
 	var off := [0.0, 0]
 	for k in runs[0].size() - FADE:      # (it falls back into the idle's hold in those)
 		for part: String in ["hand", "forearm", "left elbow"]:       # (the right one begins at the clip's, each time it forgets)
@@ -528,6 +583,8 @@ func _stills(fig: KCharFigure, name: String, full: bool) -> void:
 		var clip: String = c[0]
 		fig.hold({"R": c[1], "both": true} if c[1] != "" else {})
 		fig.body_fix_off = true              # (the arms' way out of the body goes by the clip's own time: it is not the hold's)
+		if not full:
+			_one_step(fig, full)             # (what the full steps before did to the spine is undone at the start of one of these)
 		var own := {"idle": [], clip: []}
 		for of: String in own:
 			for i in STILLS:

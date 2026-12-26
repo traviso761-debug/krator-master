@@ -312,7 +312,11 @@ lays its own axis (wrist to knuckles) nearest the forearm's line, so the wrist b
 half of the hand's twist about its line (`untwist`, `_untwist`: pronation is the forearm's; Spear advance wrung the
 wrist 160 to 180 degrees, now at most 90). The Godot figure takes the forearm as the arm will lie at the handle (`_roll`,
 2026-12-25), the page still the clip's own: that one hangs down in many a clip in which the arm then goes to the handle,
-and the wrist was folded back by 67 degrees on average over all clips, and is bent by 28 now. A clip with `two_when` (spans of
+and the wrist was folded back by 67 degrees on average over all clips, and is bent by 28 now. The Godot figure also keeps
+that arm out of the trunk (`_clear_trunk`, 2026-12-26; the page does not): with the right hand low by the hip and the left shoulder
+well back, the arm went to the handle through the chest, 9 cm deep in a plain idle. Its elbow goes out to the side, and both hands
+carry the prop out from the body by as much as it takes, 20 cm at most, but for a prop that stands on the ground (the cart) or that
+a host has laid somewhere (`aim_hold`). A clip with `two_when` (spans of
 clip seconds) holds with both hands only there, easing in and out over 0.25 s: Pistol quick draw brings the left hand to the gun only while it aims, 2.3 to 4.3 s
 (it lay on the right forearm); Pistol shot holds the pistol with both, as the other pistol clips. The pistol's support is one point, so in Pistol stance and Pistol
 aim the left hand cups the right hand's fingers. A clip with `lead_left` (Two-handed parry: its left hand is above the
