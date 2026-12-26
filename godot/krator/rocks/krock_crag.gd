@@ -3,7 +3,7 @@ extends RefCounted
 ## 20 m and more has cliffs let into its steep side, one to three in a bow, now and then a second behind each looking the other way; a small one
 ## a face or two; and what broke off them lies about the foot. Where the land is held as it was (along a trail, round a yard) there are no
 ## knolls: there a small outcrop breaks the ground here and there, and along a worn trail oftener. The rock is the repo's own, the hero slice's scans
-## (data/hero/ground/rocks.bin: a cliff 22 m wide, two faces of 5.8 and 3.1 m, three blocks), so no licensed pack is needed, in the colour of its
+## (data/hero/ground/crags.bin: a cliff 20 m wide, two faces of 5.1 and 2.8 m, three blocks), so no licensed pack is needed, in the colour of its
 ## biome's rock. How many knolls bear rock is the biome's (data/xanadu-sphere/terrain_rules.json, "land": "crags"). And out of a hillside the rock
 ## breaks along its beds, or in ribs down the slope: `_ledges`, the class "ledge".
 ##
@@ -22,8 +22,9 @@ const PIECES := ["cliff", "face1", "face2", "long", "tall", "block"]
 const LYING := [["long", "block"], ["block", "face2"], ["tall", "block"], ["long", "face2"]]      # what lies about one crag: two kinds, so few nodes
 const SMALL := {"long": 1.9, "tall": 1.7}      # metres across at the most: scans of stones one can lift, smooth as clay when they are drawn larger
 const DEEP := 0.03             # how much of a piece is under the ground at the least, past its whole underside
-const RIM_MOST := 0.24         # and how much more of it may be, for the lower edge of its front to be in the turf too
+const RIM_MOST := 0.34         # and how much more of it may be, for the lower edge of its front to be in the turf too
 const LEAN := Vector2(-7.0, 8.0)        # degrees a cliff or a face leans back. (Little: the scans do already, and the further back the higher over the turf that edge)
+const TALLER := {"cliff": 1.25}         # the scanned cliff is a low one, 20 m wide and 8 high: drawn this much taller than wide
 const OUT := {"cliff": 0.66}   # and how much of its height stands out by and large, where that is not SHOWN
 const SHOWN := 0.80
 const SHOWS := 0.18            # a piece of which less than that would show is left out
@@ -125,8 +126,9 @@ static func _ledges(G: Object, salt: int, ix: int, iz: int, cm: float, ctx: Dict
 				# (up or down the slope to the bed's own height, not quite)
 				at += side * clampf((float(G.call("height_at", at.x, at.y)) + DIP.dot(at) - bed) / steep, -28.0, 28.0) * lerpf(0.85, 1.0, _u(hj, 9))
 			var along := Vector2(-side.y, side.x)
-			var s := minf(tall * lerpf(0.60, 1.20, _u(hj, 1)) / (size.y * float(OUT.get(name_, SHOWN))), LEDGE_MOST)
-			var sc := Vector3(s * lerpf(0.85, 1.35, _u(hj, 2)), s, s * lerpf(0.8, 1.1, _u(hj, 3)))
+			var up: float = TALLER.get(name_, 1.0)
+			var s := minf(tall * lerpf(0.60, 1.20, _u(hj, 1)) / (size.y * up * float(OUT.get(name_, SHOWN))), LEDGE_MOST)
+			var sc := Vector3(s * lerpf(0.85, 1.35, _u(hj, 2)), s * up, s * lerpf(0.8, 1.1, _u(hj, 3)))
 			var wide := size.x * sc.x
 			if _u(hj, 5) < 0.86:
 				var dir := (side if not rib else (side * 0.45 + along * (1.0 if _u(hj, 11) < 0.5 else -1.0)).normalized()).rotated((_u(hj, 4) - 0.5) * 0.8)
@@ -211,6 +213,7 @@ static func _crag(G: Object, k: Array, h: int, row: Object, far: bool, ctx: Dict
 	var name_ := "cliff" if big else ("face1" if _u(h, 0x66) < 0.6 else "face2")
 	var lim := CLIFF if big else FACE
 	var size := _size(ctx, name_)
+	var up: float = TALLER.get(name_, 1.0)
 	var feet: Array = []
 	var bow := 0.0
 	for i in n:
@@ -227,9 +230,9 @@ static func _crag(G: Object, k: Array, h: int, row: Object, far: bool, ctx: Dict
 			var gb: float = G.call("height_at", p.x - dir.x * 3.5, p.y - dir.y * 3.5)
 			var gf: float = G.call("height_at", p.x + dir.x * 3.5, p.y + dir.y * 3.5)
 			var tall := absf(gb - gf) + high * lerpf(0.30, 0.85, _u(hi, 3)) + (0.8 if big else 0.35)
-			s = clampf(tall / (size.y * float(OUT.get(name_, SHOWN))), lim.x, lim.y)
+			s = clampf(tall / (size.y * up * float(OUT.get(name_, SHOWN))), lim.x, lim.y)
 			bow = turn * size.x * s * lerpf(0.62, 0.86, _u(hi, 4))
-		var sc := Vector3(s * lerpf(0.82, 1.22, _u(hi, 5)), s, s * lerpf(0.85, 1.15, _u(hi, 6)))
+		var sc := Vector3(s * lerpf(0.82, 1.22, _u(hi, 5)), s * up, s * lerpf(0.85, 1.15, _u(hi, 6)))
 		# (the near ring draws none of the large ones, but has to know whether one stands: nothing breaks off a wall that was left out)
 		var here: Array = out if far == big else []
 		var had := here.size()

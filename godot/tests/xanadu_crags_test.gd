@@ -306,7 +306,7 @@ func _run() -> void:
 		hang += 1 if gap > 0.10 else 0
 		once += 1 if gap + float(Scatter.seat_y(region, xf.basis, meta["sup"], xf.origin.x, xf.origin.z)["y"]) - Crag.DEEP * float(r["h"]) - xf.origin.y > 0.10 else 0
 	ok("so is the lower edge of its front: one does not see under it", fronts > 500 and hang < 0.01 * fronts, "%d of %d stand open" % [hang, fronts])
-	ok("  negative: let in by their lowest points alone, five times as many as that and more would", once > 0.05 * fronts, "%d of them" % once)
+	ok("  negative: let in by their lowest points alone, more than twice as many as may would, and five times as many as do", once > 0.02 * fronts and once > 5 * hang, "%d of them" % once)
 	ok("and stands out of it", not up.is_empty() and up[up.size() / 10] > 0.9 and up[up.size() / 2] > 2.0, "cliffs %.1f m over the turf in the middle, %.1f to %.1f" % [up[up.size() / 2] if up else 0.0, up[0] if up else 0.0, up.back() if up else 0.0])
 	ok("none on a wall, in running water or on a trail", steep > cos(deg_to_rad(62.0)) and wet == 0 and trail == 0, "steepest %.0f degrees, %d in water, %d on a trail" % [rad_to_deg(acos(steep)), wet, trail])
 	# a yard round one that stands

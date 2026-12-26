@@ -30,6 +30,7 @@ varying vec3 v_r;                // the place from the piece's own, as the world
 varying flat float v_size;       // how large it stands beside its scan
 varying flat float v_lee;        // the sun the slope it stands on leaves it
 varying flat float v_hand;       // -1 where the piece is its own mirror image: its fronts are wound the other way
+varying float v_edge;            // how near the edge of the scan: 1 on it, 0 from a tenth of the piece on (tools/hero_ground/bake_crags.py)
 
 void vertex() {
 	mat3 m = mat3(MODEL_MATRIX);
@@ -42,6 +43,7 @@ void vertex() {
 	v_size = sqrt(s.y);
 	v_hand = sign(dot(cross(m[0], m[1]), m[2]));
 	v_lee = klight_lee(INSTANCE_CUSTOM.xy);
+	v_edge = CUSTOM0.x;
 	v_rock = COLOR.rgb;
 	v_over = v_w.y - COLOR.a - dot(INSTANCE_CUSTOM.xy, v_w.xz - at.xz);
 	vec3 q = floor(mod(vec3(INSTANCE_CUSTOM.z, INSTANCE_CUSTOM.z / 256.0, INSTANCE_CUSTOM.z / 65536.0), 256.0)) / 255.0;
@@ -152,26 +154,16 @@ void fragment() {
 	g *= sign(dot(g, n) + 1e-9);
 	g = normalize(n * 0.22 + g / max(length(g), 1e-12));
 	vec3 at = v_l + v_id.x * vec3(37.0, 11.0, 53.0);
-	vec4 sc = textureGrad(scan_c, UV, du, dv);
-	vec4 sn = textureGrad(scan_n, UV, du, dv);
-	float ls = dot(sc.rgb, vec3(0.333)) / 0.29;
-	float ao = sn.a;
+	vec4 sc = vec4(0.0);
+	float ls = 0.0;
+	float ao = 0.0;
 	vec3 wn = n;
-	if (UV.x > 1.5) {
-		vec3 dn;
-		float low;
-		ls = cr_tri(at, g, 2.6, dxw, dyw, dn, low);
-		sc = vec4(v_rock * ls, 0.5);
-		ao = low;
-		wn = normalize(mix(n, g, 0.6) + dn * 1.2);
-		if (wall_at >= 0) {
-			vec4 w = cr_wall(v_r + v_id.x * vec3(37.0, 11.0, 53.0), g, WALL_M * v_size, dxw, dyw);
-			wn = normalize(mix(n, g, 0.35) + dn * 0.8 + 1.15 * w.xyz);
-			ls *= w.w;
-			sc = vec4(v_rock * ls, clamp(0.5 * w.w, 0.0, 1.0));
-			ao = low * min(w.w, 1.0);
-		}
-	} else {
+	float side = UV.x > 1.5 ? 1.0 : 0.0;
+	if (side < 1.0) {
+		sc = textureGrad(scan_c, UV, du, dv);
+		vec4 sn = textureGrad(scan_n, UV, du, dv);
+		ls = dot(sc.rgb, vec3(0.333)) / 0.29;
+		ao = sn.a;
 		// the scan's own frame, from the way its picture lies on the surface
 		vec3 pa = cross(dyw, n);
 		vec3 pb = cross(n, dxw);
@@ -181,6 +173,26 @@ void fragment() {
 		float inv = 1.0 / sqrt(max(max(dot(T, T), dot(B, B)), 1.0e-20));
 		vec2 t = (sn.xy * 2.0 - 1.0) * 1.15;
 		wn = normalize(n + (T * t.x - B * t.y) * inv);
+		// (towards its edge the scan's picture goes over into the sides', the low places first)
+		side = grain_at < 0 ? 0.0 : smoothstep(0.30, 0.90, v_edge + 0.5 * (0.5 - sc.a));
+	}
+	if (side > 0.0) {
+		vec3 dn;
+		float low;
+		float t = cr_tri(at, g, 2.6, dxw, dyw, dn, low);
+		float hold = 0.5;
+		vec3 b = normalize(mix(n, g, 0.6) + dn * 1.2);
+		if (wall_at >= 0) {
+			vec4 w = cr_wall(v_r + v_id.x * vec3(37.0, 11.0, 53.0), g, WALL_M * v_size, dxw, dyw);
+			b = normalize(mix(n, g, 0.35) + dn * 0.8 + 1.15 * w.xyz);
+			t *= w.w;
+			hold = clamp(0.5 * w.w, 0.0, 1.0);
+			low *= min(w.w, 1.0);
+		}
+		sc = mix(sc, vec4(v_rock * t, hold), side);
+		ls = mix(ls, t, side);
+		ao = mix(ao, low, side);
+		wn = normalize(mix(wn, b, side));
 	}
 	// its own colour, a little of the scan's, and beds of it lighter and darker
 	vec3 c = v_rock * (0.35 + 0.65 * ls);

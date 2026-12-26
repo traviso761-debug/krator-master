@@ -41,12 +41,13 @@ Test: `tests/xanadu_field_stones_test.gd` (headless, on the drawn world, no lice
 **Crags** (2026-12-25, the class `crag`, `krock_crag.gd`): the rock that stands out of a slope, 2 to 10 m high, as beside the hero
 slice's path. They stand on the knolls of the land's own shape (`krator/land_shape.gd`): one to three slabs of cliff in a bow on the
 steep side of a large one with their fallen blocks at the foot, a single face on a small one; on ground that is held still, a free
-outcrop here and there. The pieces are the hero slice's six scans (`data/hero/ground/rocks.bin`: a cliff, two faces, three blocks),
-scaled, turned and half of them mirrored, seated by the scan's real underside, so no corner hangs in the air, and by the lower edge of
-its front (`RIM`), so none stands open at its foot; one of which too little would show is left out. How many is the biome's
+outcrop here and there. The pieces are the hero slice's six scans (`data/hero/ground/crags.bin`: a cliff, two faces, three blocks),
+scaled, turned and half of them mirrored, seated by the scan's real underside, so no corner hangs in the air, and by the lower edge
+and the lower corners of its front (`RIM`), so none stands open at its foot; one of which too little would show is left out. How many is the biome's
 (`"crags"` in `terrain_rules.json`, 0 to 1), the colour its rock's (`shaders/near/crag.gdshader`: the scan's own light and bumps, the
-biome's beds, lichen, moss and dust, soil at the foot). The scans were taken from in front: two thirds of a cliff or a face is closed by
-plain sides, and those wear the wall of scans the land's own cliffs wear (`crag_walls`; `--no-wide-ground` leaves them plain). Close by they
+biome's beds, lichen, moss and dust, soil at the foot). The scans were taken from in front: `tools/hero_ground/bake_crags.py` closes a cliff
+or a face to a whole rock, split by joints, and what it adds wears the wall of scans the land's own cliffs wear (`crag_walls`; `--no-wide-ground`
+leaves it plain); the scan's picture goes over into it along the edge. (`--old-crag-backs`: the hero slice's own pieces, open behind, their edges a torn crown.) Close by they
 have a finer grain than the scans hold, the soils' granite (`GRAIN`): a picture that is made to repeat, which a stone's own is not. The three
 single stones wear its joints twice as large and to 75 m (smooth, a block of a metre was a sawn log). Single stones lie about in the turf too,
 half sunk, a few near each other and then none (the class `lone`). What is near the walker is solid. Kept out of what every class is kept out of,

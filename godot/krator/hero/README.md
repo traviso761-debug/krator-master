@@ -162,6 +162,7 @@ lands in `godot/data/hero/ground`.
 | `bake_tex.py` | `tex/`: soils, rock, bark | the scans, `core/materials/library` |
 | `bake_wall.py` | `wall.bin` | the scale model's heights. `bake_wall.py levels [wall|far]` makes only the coarser levels again |
 | `bake_rocks.py maps scans place` | `rocks.bin`, `tex/scan_*` | the wall. `place` alone keeps the cut scans |
+| `bake_crags.py` | `crags.bin` | the scans. Not the slice's: its cliff and faces closed to whole rocks, for the open world's (`krator/rocks/krock_crag.gd`) |
 | `bake_maps.py` | `maps.bin`: height and eleven covers at 0.25 m and 1 m | wall, rocks |
 | `bake_plants.py` | `plants.bin`: pines, shrubs, small plants, the plateau's scrub | maps |
 | `bake_rift.py`, then `bake_far.py` | `tex/rift_*`, `far.bin` | the scale model's heights. Its scarp runs dead straight for 40 km each way, and its 64 m posts end 5 km to the south: the heads and bays past the wall's own patches (`HEADS` in `bake_far.py`) and the escarpment across the rift to the south are ours |

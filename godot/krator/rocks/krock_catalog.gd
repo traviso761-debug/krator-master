@@ -18,6 +18,7 @@ const RockMeta := preload("res://tools/rock_meta.gd")
 const OWN := "own"
 const OWN_FILE := "res://data/hero/ground/rocks.bin"
 const OWN_SCAN := "res://data/hero/ground/tex/scan_b3_"
+const CRAG_FILE := "res://data/hero/ground/crags.bin"      # the same scans, those taken from in front closed to whole rocks (tools/hero_ground/bake_crags.py)
 const OWN_LOOK := preload("res://shaders/near/field_stone.gdshader")
 const CRAG_LOOK := preload("res://shaders/near/crag.gdshader")
 const GRAIN := "granite"      # the soil whose picture is standing rock's grain (crag_walls)
@@ -85,7 +86,9 @@ static func crags() -> bool:
 	if not own():
 		return false
 	var D := data()
-	var b := HeroGround.blob(OWN_FILE)
+	var b := HeroGround.blob(CRAG_FILE) if not OS.get_cmdline_user_args().has("--old-crag-backs") and FileAccess.file_exists(CRAG_FILE) else {}
+	if b.is_empty():
+		b = HeroGround.blob(OWN_FILE)
 	var S: Array = b["head"]["surfaces"]
 	var at := {}
 	var names := []
@@ -164,8 +167,9 @@ static func _feet(m: ArrayMesh, bb: Array) -> Array:
 	return low.filter(func(p: Variant) -> bool: return p != null)
 
 
-# the lower edge of the front of a scan that was taken from in front: its lowest point in each of the middle RIM columns of RIM + 2. It lies up to a
-# seventh of the scan's height over the underside, whose lowest points are behind
+# the lower edge of the front of a scan that was taken from in front: its lowest point in each of the middle RIM columns of RIM + 2, and its two lower
+# corners, which are the first in the air where the slope falls away before it and to one side (by the columns alone a corner of a ledge stood half a
+# metre up). It lies up to a seventh of the scan's height over the underside, whose lowest points are behind
 const FRONTS := ["cliff", "face1", "face2"]
 const RIM := 6
 
@@ -176,12 +180,19 @@ static func _rim(m: ArrayMesh, bb: Array) -> Array:
 	var V: PackedVector3Array = A[Mesh.ARRAY_VERTEX]
 	var N: PackedVector3Array = A[Mesh.ARRAY_NORMAL]
 	var U: PackedVector2Array = A[Mesh.ARRAY_TEX_UV]
+	var left := V[0]
+	var right := V[0]
 	for i in V.size():
+		var v := V[i]
+		if v.z - v.y - v.x > left.z - left.y - left.x:
+			left = v
+		if v.z - v.y + v.x > right.z - right.y + right.x:
+			right = v
 		if U[i].x < 1.5 and N[i].z > 0.35:      # (what the scan shows, and looks this way)
-			var c := clampi(int((V[i].x - float(bb[0])) / float(bb[3]) * (RIM + 2)), 0, RIM + 1)
-			if low[c] == null or V[i].y < (low[c] as Vector3).y:
-				low[c] = V[i]
-	return low.slice(1, RIM + 1).filter(func(p: Variant) -> bool: return p != null)
+			var c := clampi(int((v.x - float(bb[0])) / float(bb[3]) * (RIM + 2)), 0, RIM + 1)
+			if low[c] == null or v.y < (low[c] as Vector3).y:
+				low[c] = v
+	return low.slice(1, RIM + 1).filter(func(p: Variant) -> bool: return p != null) + [left, right]
 
 
 static func set_on(set_id: String) -> bool:

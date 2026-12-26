@@ -430,8 +430,10 @@ slice". Sixteen places shot on foot beside the slice said: the ground at one's f
   station's square (`--no-station-humps`). By and large 1.8 m, 11 m at most. It costs a worker 40 to 70 thousandths of a second a tile, the card nothing.
 - **Standing rock** (`godot/krator/rocks/krock_crag.gd`; `--no-crags`): the slice's scans, in the biome's own rock, let into the steep sides of knolls and here and there
   beside a trail, with what broke off them at the foot. `"crags"` in the biome's `"land"` says how many. The scans were taken from in front; the two thirds of a
-  piece they do not show wear the wall of scans of T5b. Close by, all of it has the grain of the soils' granite. Each scan is seated by its lowest points and by the
-  lower edge of its front, so none stands open at its foot, and one of which too little would show is left out.
+  piece they do not show are made by `godot/tools/hero_ground/bake_crags.py`: a rounded back, split by joints, behind a broken edge (`crags.bin`; with
+  `--old-crag-backs` the slice's own pieces, which are open behind and from above had a crown of crumpled paper). It wears the wall of scans of T5b, and the
+  scan's picture goes over into that along the edge. Close by, all of it has the grain of the soils' granite. Each scan is seated by its lowest points, by the
+  lower edge of its front and by that edge's two corners, so none stands open at its foot, and one of which too little would show is left out.
 - **Lone blocks** (2026-12-26, the same file and switch): scanned stones 0.7 to 3 m across, half sunk in the turf, a few near each other and then none. (The scans of small
   stones are drawn no wider than 1.9 m, and have the granite's joints: larger and smooth, one was a sawn log.) The sward's own boulders,
   smooth striped eggs lying on the grass, go where these come.
@@ -484,7 +486,7 @@ slice". Sixteen places shot on foot beside the slice said: the ground at one's f
 - `godot/tests/xanadu_land_shape_test.gd -- --xanadu` (headless, 20 checks, with their negatives): nothing that stands moves by a millimetre, the
   trails, shores and rivers keep their level, a border does not step, and the chunks, the collision and `height_at` agree.
 - `godot/tests/xanadu_ways_test.gd -- --soils` (headless, 16 checks): the trails as the near ground and the plants read them.
-- `godot/tests/xanadu_crags_test.gd -- --soils` (headless, 25 checks): the crags stand in the ground, off the trails, out of the yards and the water,
+- `godot/tests/xanadu_crags_test.gd` (headless, 36 checks): the crags stand in the ground, off the trails, out of the yards and the water,
   in their biome's rock.
 - `godot/tests/xanadu_light_test.gd -- --soils` (headless, 8 checks; also with `--look=low`, and 2 with `--old-light`): the day's light, and that the
   night, the giant's eclipse and every other scene keep theirs.
