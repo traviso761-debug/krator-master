@@ -575,13 +575,12 @@ static func _birches(z: Node3D, k: Cd) -> void:
 	for q: Array in [[129.7, 163.0, 0.92], [131.9, 162.4, 1.05], [134.4, 163.5, 0.98], [130.6, 165.6, 1.08], [133.3, 165.9, 0.86], [135.7, 166.4, 1.02], [129.5, 168.3, 1.0], [132.2, 168.6, 1.1], [134.8, 169.2, 0.94], [130.7, 170.9, 0.9],
 			[133.6, 171.3, 1.04]]:
 		g.put("birch", Vector3(q[0], float(y.call(q[0], q[1])) - 0.04, q[1]), INF, q[2])
-		for j in 9:      # what stands round a birch's foot
+		for j in 3:      # what stands round a birch's foot
 			var a := rng.randf() * TAU
 			var d := rng.randf_range(0.22, 0.75)
 			var p := v2(float(q[0]) + cos(a) * d, float(q[1]) + sin(a) * d)
 			if p.x > X0 + 0.3 and p.y < Z1 - 0.3:
-				var low := rng.randi() % 3 > 0
-				g.put("mondo" if low else "fern.d", Vector3(p.x, float(y.call(p.x, p.y)) + 0.03, p.y), INF, rng.randf_range(0.7, 1.1) if low else rng.randf_range(0.45, 0.7))
+				g.put("fern.d", Vector3(p.x, float(y.call(p.x, p.y)) + 0.03, p.y), INF, rng.randf_range(0.45, 0.7))
 	for q: Array in [[136.5, 163.4, 1.10, 0], [136.0, 164.3, 0.62, 1], [131.3, 169.7, 0.95, 2]]:
 		k.push(Transform3D(Basis(Vector3.UP, float(q[2]) * 7.0).scaled(Vector3.ONE * float(q[2])), Vector3(q[0], float(y.call(q[0], q[1])) - 0.06, q[1])))
 		k.put(Garden.boulder(k, q[3], "river.d"), Transform3D.IDENTITY)
@@ -616,12 +615,12 @@ static func _alley(z: Node3D, k: Cd) -> void:
 	for i in 22:      # from the study's spout northwards to the drain
 		var a := 183.4 - i * 1.1
 		var b := a - 1.1
-		k.quad("li.d0", Vector3(140.77, _g(140.88, a) + 0.055, a), Vector3(140.99, _g(140.88, a) + 0.055, a), Vector3(140.99, _g(140.88, b) + 0.055, b), Vector3(140.77, _g(140.88, b) + 0.055, b), Vector3.UP)
+		k.quad("li.d1", Vector3(140.835, _g(140.88, a) + 0.055, a), Vector3(140.925, _g(140.88, a) + 0.055, a), Vector3(140.925, _g(140.88, b) + 0.055, b), Vector3(140.835, _g(140.88, b) + 0.055, b), Vector3.UP)
 	var y := _g(139, 183.4)
-	k.quad("li.d0", Vector3(138.7, y + 0.084, 183.33), Vector3(138.7, y + 0.084, 183.45), Vector3(140.74, _g(140.7, 183.4) + 0.082, 183.42), Vector3(140.74, _g(140.7, 183.4) + 0.082, 183.36), Vector3.UP)
-	k.lathe_at("li.d0", v2(138.74, 183.39), PackedVector2Array([v2(0.16, y + 0.082), v2(0.0, y + 0.088)]), 12)
+	k.quad("li.d1", Vector3(138.7, y + 0.084, 183.33), Vector3(138.7, y + 0.084, 183.45), Vector3(140.74, _g(140.7, 183.4) + 0.082, 183.42), Vector3(140.74, _g(140.7, 183.4) + 0.082, 183.36), Vector3.UP)
+	k.lathe_at("li.d1", v2(138.74, 183.39), PackedVector2Array([v2(0.16, y + 0.082), v2(0.0, y + 0.088)]), 12)
 	k.tube("bron", PackedVector3Array([Vector3(138.3, y + 1.32, 183.39), Vector3(138.55, y + 1.30, 183.39), Vector3(138.64, y + 1.22, 183.39)]), 0.032, 9, true)
-	k.tube("li.d0", PackedVector3Array([Vector3(138.64, y + 1.23, 183.39), Vector3(138.70, y + 0.95, 183.39), Vector3(138.73, y + 0.5, 183.39), Vector3(138.74, y + 0.06, 183.39)]), PackedFloat32Array([0.016, 0.011, 0.009, 0.010]), 7, true)
+	k.tube("li.d1", PackedVector3Array([Vector3(138.64, y + 1.23, 183.39), Vector3(138.70, y + 0.95, 183.39), Vector3(138.73, y + 0.5, 183.39), Vector3(138.74, y + 0.06, 183.39)]), PackedFloat32Array([0.016, 0.011, 0.009, 0.010]), 7, true)
 	k.bx("bron", 140.70, _g(140.8, 158.9) + 0.03, 158.72, 141.06, _g(140.8, 158.9) + 0.075, 159.12, 0.006)
 	# what is put out at the back
 	for q: Array in [[138.95, 176.2, 0.3], [139.1, 176.9, 1.7], [138.9, 200.4, 0.9]]:

@@ -60,6 +60,7 @@ static func build(z: Node3D) -> void:
 	z.bounce(Vector3(-1.5, 2.5, 14.7), Vector3(39.6, 5.6, 13.4), {"interior": true, "energy": 1.0, "prop": 0.7})
 	z.bounce(Vector3(7.1, 2.5, -28.1), Vector3(22.4, 5.6, 12.4), {"interior": true, "energy": 1.0, "prop": 0.7})
 	z.set_meta("airs", [
+		{"box": AABB(Vector3(-21.4, -0.5, -7.6), Vector3(39.8, 9.0, 15.2)), "exp": 0.94, "fog": 1.6},      # (pale stone with the sun on it: the eye closes a little)
 		{"box": AABB(Vector3(-21.4, -0.5, 8.0), Vector3(16.8, 6.0, 13.4)), "exp": 1.0, "fog": 5.0},
 		{"box": AABB(Vector3(-21.4, -0.5, -21.4), Vector3(16.8, 6.0, 13.4)), "exp": 1.0, "fog": 1.0}])
 	z.set_meta("start", [Vector3(17.2, 0.05, 0.0), 90.0])

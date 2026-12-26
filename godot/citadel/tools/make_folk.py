@@ -1169,7 +1169,7 @@ def gown(t, hem=.085, cuff=1.02, wide=.10):
         o += t.sleeves('trim', cuff - .06, cuff, e, flare=[(.72, 0), (cuff, wide)], off=.003, inner=False)
     y = t.hip + .035
     dip = lambda a: -.030 * np.cos(np.asarray(a))
-    o += t.round('sash', lambda a: y - .035 + dip(a), lambda a: y + .035 + dip(a), add=-.004, off=.008, rows=2, folds=[(0, .003), (2, .003)], ks=(3, 5))
+    o += t.round('sash', lambda a: y - .035 + dip(a), lambda a: y + .035 + dip(a), off=.013, rows=2, **q)      # (in the gown's own folds, or they come through it)
     return o
 
 

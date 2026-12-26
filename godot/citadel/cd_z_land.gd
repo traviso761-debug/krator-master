@@ -30,8 +30,7 @@ static func stuff(far := false) -> ShaderMaterial:
 	if _mat == null:
 		_mat = ShaderMaterial.new()
 		_mat.shader = SHADER
-		for q: Array in [["grass_a", "layer_0_valley_floor.albedo", true], ["grass_n", "layer_0_valley_floor.nr", false], ["shingle_a", "layer_1_lake_shore.albedo", true], ["tundra_a", "layer_2_alpine.albedo", true],
-				["rock_a", "layer_4_caldera_rock.albedo", true], ["rock_n", "layer_4_caldera_rock.nr", false]]:
+		for q: Array in [["grass_a", "layer_0_valley_floor.albedo", true], ["grass_n", "layer_0_valley_floor.nr", false], ["shingle_a", "layer_1_lake_shore.albedo", true]]:
 			var im: Image = KratorCook.image_file(TEX + str(q[1]) + ".webp", "albedo" if q[2] else "data", true)
 			if im == null or im.is_empty():
 				push_warning("cd_land: no picture %s (git lfs pull)" % q[1])
@@ -39,7 +38,9 @@ static func stuff(far := false) -> ShaderMaterial:
 			if not im.has_mipmaps():
 				im.generate_mipmaps()
 			_mat.set_shader_parameter(q[0], ImageTexture.create_from_image(im))
-		for q: Array in [["yard_a", "ground.grass_path_3", "albedo"], ["step_a", "ground.steppe", "albedo"], ["step_n", "ground.steppe", "normal"]]:      # (inside the walls: the library's own)
+		for q: Array in [["yard_a", "ground.grass_path_3", "albedo"], ["step_a", "ground.steppe", "albedo"], ["step_n", "ground.steppe", "normal"],
+				["puna_a", "ground.puna", "albedo"], ["puna_n", "ground.puna", "normal"], ["turf_a", "ground.turf.native", "albedo"], ["lime_a", "rock.limestone.karst", "albedo"], ["lime_n", "rock.limestone.karst", "normal"],
+				["red_a", "rock.sandstone.red", "albedo"], ["red_n", "rock.sandstone.red", "normal"], ["slate_a", "rock.rock_boulder_dry", "albedo"], ["slate_n", "rock.rock_boulder_dry", "normal"]]:      # (the library's own)
 			var im := Image.new()
 			if im.load(ProjectSettings.globalize_path("res://").path_join("../core/materials/library/%s/%s.jpg" % [q[1], q[2]])) != OK:
 				push_warning("cd_land: no picture %s (git lfs pull)" % q[1])
@@ -74,6 +75,7 @@ static func build(z: Node3D) -> void:
 	_golden_way(z, k)
 	var got := Town.build(z)
 	_trees(z)
+	z.set_meta("plants_off", 1500.0)
 	_boats(k)
 	print("  land: %d houses, %d garden trees; %d ms" % [got["houses"], got["trees"], Time.get_ticks_msec() - t0])
 
@@ -163,19 +165,36 @@ static func _alph(k: Cd) -> void:
 	for j in ALPH.size() - 1:
 		var a := v2(ALPH[j][0], ALPH[j][1])
 		var b := v2(ALPH[j + 1][0], ALPH[j + 1][1])
-		var n := int(a.distance_to(b) / 7.0)
+		var n := int(a.distance_to(b) / 2.0)
 		for i in n:
 			var p := a.lerp(b, float(i) / n)
-			line.append(p + (b - a).orthogonal().normalized() * sin((line.size()) * 0.21) * 1.6)
-	var ys: Array = []
+			line.append(p + (b - a).orthogonal().normalized() * (sin(line.size() * 0.06) * 1.6 + sin(line.size() * 0.17 + 1.0) * 0.5))
+	# laid on the ground as it is, two metres by one: high in its middle, down to nothing at its banks (a straight strip dived under every swell of the hill)
+	var rows: Array = []
 	var y := 1e9
-	for p in line:
-		var low := 1e9
-		for s: float in [-6.0, -3.0, 0.0, 3.0, 6.0]:
-			low = minf(low, Ground.town(p.x + s, p.y))
-		y = minf(y, maxf(low + 0.55, Ground.LAKE + 0.02))
-		ys.append(y)
-	Flow.ribbon(k, "wa.brook", line, 9.0, ys)
+	for j in line.size():
+		var d := (line[mini(j + 1, line.size() - 1)] - line[maxi(j - 1, 0)]).normalized().orthogonal() * -1.0
+		var w := 3.3 + 0.9 * sin(j * 0.11) + 0.5 * sin(j * 0.31 + 2.0)
+		var hs := PackedFloat32Array()
+		var top := -1e9
+		for i in 7:
+			var p := line[j] + d * w * (i / 3.0 - 1.0)
+			hs.append(Ground.town(p.x, p.y))
+			top = maxf(top, hs[i])
+		y = maxf(minf(y, top + 0.16), Ground.LAKE + 0.02)
+		var row := PackedVector3Array()
+		for i in 7:
+			var p := line[j] + d * w * (i / 3.0 - 1.0)
+			row.append(Vector3(p.x, maxf(y, hs[i] + 0.10), p.y))
+		rows.append(row)
+	var L := 0.0
+	for j in rows.size() - 1:
+		var r: PackedVector3Array = rows[j]
+		var q: PackedVector3Array = rows[j + 1]
+		var l := r[3].distance_to(q[3])
+		for i in 6:
+			k.piece_of("wa.brook", r[i], r[i + 1], q[i + 1], q[i], Rect2(i * 1.1 - 3.3, L, 1.1, l))
+		L += l
 
 
 ## the last stretch of the Golden Way, as the town laid it: a stair as wide as a house, lamps down both its sides
@@ -206,26 +225,41 @@ static func _golden_way(z: Node3D, k: Cd) -> void:
 
 
 # ------------------------------------------------------------------ what grows and what swims
+## Outside the walls the hill is earth and dark green: the riot is within them, and one is to see from the lake where it begins. Cedars, willows by the water, here
+## and there a tree that has gone gold; on the bluff under the walls what can live on a cliff.
 static func _trees(z: Node3D) -> void:
 	var rng := RandomNumberGenerator.new()
 	rng.seed = 1816
+	var cov := Town.cover()
+	var steep := func(x: float, zz: float) -> float:
+		return v2(Ground.town(x + 3, zz) - Ground.town(x - 3, zz), Ground.town(x, zz + 3) - Ground.town(x, zz - 3)).length() / 6.0
 	var n := 0
 	var tries := 0
-	while n < 230 and tries < 4000:
+	while n < 420 and tries < 9000:      # groves: a place, and round it a handful
 		tries += 1
 		var a := rng.randf() * TAU
-		var r := lerpf(215.0, 640.0, sqrt(rng.randf()))
-		var x := cos(a) * r
-		var zz := 122.0 + sin(a) * r
-		if Place.taken(x, zz, 10.0, 10.0, 0.0) or absf(x) < 10.0 and zz < 0.0:
+		var r := lerpf(215.0, 660.0, sqrt(rng.randf()))
+		var c := v2(cos(a) * r, 122.0 + sin(a) * r)
+		var low := Ground.town(c.x, c.y) < Ground.LAKE + 46.0
+		var keys: Array = [["pagfir", "cedar.s", "ginkgo"], ["cedar", "cedar.s", "cedar"], ["cedar.s", "cedar.s", "ginkgo"], ["pagfir", "cedar", "larch"], ["cedar", "cedar.s", "cedar.s"]][0 if low else 1 + rng.randi() % 4]
+		for i in rng.randi_range(2, 7):
+			var p := c + v2(rng.randfn(0.0, 7.5), rng.randfn(0.0, 7.5))
+			if Place.taken(p.x, p.y, 10.0, 10.0, 0.0) or absf(p.x) < 14.0 and p.y < 0.0:
+				continue
+			var y := Ground.town(p.x, p.y)
+			if y < Ground.LAKE + 2.0 or float(steep.call(p.x, p.y)) > 1.0 or Town.lived(cov, p.x, p.y) > 0.25 or Town.on_way(p.x, p.y):
+				continue
+			z.grow().put(str(keys[0 if i < 3 else rng.randi() % 3]), Vector3(p.x, y - 0.3, p.y), INF, rng.randf_range(0.7, 1.2))
+			n += 1
+	for i in 900:      # on the bluff
+		var p := v2(rng.randf_range(-232.0, 232.0), rng.randf_range(-128.0, -4.0))
+		if absf(p.x) < 42.0 and p.y > -56.0 or absf(p.x) < 9.0 or Town.lived(cov, p.x, p.y) > 0.2 or Town.on_way(p.x, p.y):
 			continue
-		var y := Ground.town(x, zz)
-		var sl := v2(Ground.town(x + 3, zz) - Ground.town(x - 3, zz), Ground.town(x, zz + 3) - Ground.town(x, zz - 3)).length() / 6.0
-		if y < Ground.LAKE + 2.0 or sl > 1.1 or Town.lived(Town.cover(), x, zz) > 0.25:
+		var at := _cliff(p.x, p.y)
+		var s: float = steep.call(p.x, p.y)
+		if s > 1.5 or fposmod(p.x * 0.031 + p.y * 0.017 + sin(p.x * 0.05) * 0.3, 1.0) > 0.62:
 			continue
-		var key: String = ["redwood", "redwood", "parrotia", "bodhi", "haze", "arbutus", "willow", "cherry"][rng.randi() % 8]
-		z.grow().put(key, Vector3(x, y - 0.25, zz), INF, rng.randf_range(0.75, 1.15))
-		n += 1
+		z.grow().put(["cedar.s", "bush", "bush", "cypress.s", "bush"][rng.randi() % 5], at - Vector3(0, 0.25 + 0.3 * s, 0), INF, rng.randf_range(0.55, 1.15))
 
 
 static func _boats(k: Cd) -> void:

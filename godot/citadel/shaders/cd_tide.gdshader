@@ -16,7 +16,7 @@ uniform float high = 0.17;                            // a strip
 uniform float beat = 0.060;                           // a breath, in metres of paper
 uniform float fat = 0.0024;                           // half the line's thickness
 uniform vec2 now = vec2(9.0, 22.3);                   // the strip and the metre to which it has got: past it the paper is the last round's
-uniform vec3 quiet = vec3(17.0, 24.20, 24.62);        // the strip, and from where to where on it, the sea did not breathe
+uniform vec3 quiet = vec3(17.0, 24.17, 24.65);        // the strip, and from where to where on it, the sea did not breathe: eight breaths, which is four days
 varying vec3 p;
 varying vec3 nn;
 

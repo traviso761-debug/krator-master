@@ -410,6 +410,19 @@ static func _stars() -> Texture2D:
 				var w := absf(float(dy)) / s
 				if pow(u, 0.62) + pow(w, 0.62) < 1.0:
 					im.set_pixel(posmod(int(x) + dx, 1024), clampi(int(y) + dy, 0, 511), Color.WHITE)
+	# and the wheel, whole: overhead for those who lie here, and once more on the floor. Its rim and its nave are rings about the pole, its eight spokes run up to it
+	for x in 1024:
+		for q: Array in [[44.0, 1.5], [40.5, 0.6], [7.0, 1.2]]:
+			for y in range(floori((float(q[0]) - float(q[1])) / 180.0 * 512.0), ceili((float(q[0]) + float(q[1])) / 180.0 * 512.0) + 1):
+				im.set_pixel(x, y, Color.WHITE)
+				im.set_pixel(x, 511 - y, Color.WHITE)
+	for y in range(roundi(7.0 / 180.0 * 512.0), roundi(44.0 / 180.0 * 512.0)):
+		var w := 1.9 / sin(PI * (y + 0.5) / 512.0)
+		for j in 8:
+			for dx in range(-ceili(w), ceili(w) + 1):
+				if absf(dx) <= w:
+					im.set_pixel(posmod(j * 128 + 64 + dx, 1024), y, Color.WHITE)
+					im.set_pixel(posmod(j * 128 + 64 + dx, 1024), 511 - y, Color.WHITE)
 	im.generate_mipmaps()
 	return ImageTexture.create_from_image(im)
 
@@ -621,7 +634,7 @@ static func _crimson(z: Node3D) -> void:
 			k.plate("mi", l, 0.03)
 			k.mould("gilt", l, Cd.prof_rope(0.12, 0.09), true))
 	Rooms.furnish(z, r, [["xanadu_common_robe_rack", -5.6, 5.9, 90.0], ["xanadu_common_robe_rack", 3.4, -6.4, 0.0], ["xanadu_common_robe_rack", 1.4, -6.4, 0.0], ["xanadu_court_cabinet", 5.4, -6.3, 0.0], 
-		["xanadu_war_trophy_wall", -1.2, -6.5, 0.0], ["xanadu_court_dowry_chest", 2.2, 3.0, 0.0], ["xanadu_court_great_divan", -3.5, 3.05, 0.0]], {"tq": "ma"})
+		["xanadu_war_trophy_wall", -1.2, -6.5, 0.0], ["xanadu_court_dowry_chest", 2.2, 3.0, 0.0], ["xanadu_court_great_divan", -3.5, 3.05, 0.0]], {"tq": "ma", "bl": "cr", "nv": "ox"})
 	for q: Array in [["ox", 1.6], ["bk", 2.9], ["ox", 4.2]]:
 		Sets.put(z, r, Regalia.armour(k, q[0], "gilt"), 5.9, q[1], -90.0)
 	Sets.carpet(z, r, "rg.temple", 3.0, 4.6, 2.4, -0.8, 0.0, "rp.cr")

@@ -70,7 +70,7 @@ func finish(static_root: Node3D) -> void:
 		_sills()
 	super(static_root)
 	if plants != null:
-		var got: Dictionary = plants.build(self, layers(), body, float(get_meta("plants_far", 1.0)))
+		var got: Dictionary = plants.build(self, layers(), body, float(get_meta("plants_far", 1.0)), float(get_meta("plants_off", 0.0)))
 		stats["plants"] = got["plants"]
 		plants = null
 	if (gi_spec as Dictionary).is_empty():      # a place under the sky is baked into nobody's box. (It is still lit by a box that reaches it: citadel.gd `_trim` cuts the boxes back to their rooms)

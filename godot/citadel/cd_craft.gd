@@ -207,12 +207,27 @@ static func quipu(k: Cd, w: float, h: float, seed_ := 1, dyes := [], gap := 0.04
 
 # ------------------------------------------------------------------ dice
 ## a die of alabaster s wide with a lamp in it, its spots of black stone let in; it stands on its four
-static func die(k: Cd, s: float, glow := "g.dice") -> String:
-	var nm := "die_%d_%s" % [roundi(s * 100), glow]
+## `worn`: how much of its edges has gone, as a share of its side
+static func die(k: Cd, s: float, glow := "g.dice", worn := 0.07) -> String:
+	var nm := "die_%d_%s_%d" % [roundi(s * 100), glow, roundi(worn * 100)]
 	if k.has_part(nm):
 		return nm
 	var p := k.piece(nm)
-	p.bx(glow, -s * 0.5, 0.0, -s * 0.5, s * 0.5, s, s * 0.5, s * 0.07)
+	if worn < 0.1:
+		p.bx(glow, -s * 0.5, 0.0, -s * 0.5, s * 0.5, s, s * 0.5, s * worn)
+	else:      # a cube on its way to being a ball
+		for q: Basis in [Basis.IDENTITY, Basis(Vector3.UP, PI), Basis(Vector3.UP, PI * 0.5), Basis(Vector3.UP, -PI * 0.5), Basis(Vector3.RIGHT, -PI * 0.5), Basis(Vector3.RIGHT, PI * 0.5)]:
+			p.push(Transform3D(q, Vector3(0, s * 0.5, 0)))
+			var rows: Array = []
+			for i in 13:
+				var row := PackedVector3Array()
+				for j in 13:
+					var c := Vector3(j / 6.0 - 1.0, 1.0 - i / 6.0, 1.0)
+					var n := pow(pow(absf(c.x), 5.0) + pow(absf(c.y), 5.0) + 1.0, 0.2)      # (a rounded cube)
+					row.append(c / n * s * 0.5)
+				rows.append(row)
+			p.sheet(glow, rows, false, -1.0, false)
+			p.pop()
 	var spots := {1: [[0, 0]], 2: [[-1, -1], [1, 1]], 3: [[-1, -1], [0, 0], [1, 1]], 5: [[-1, -1], [1, 1], [-1, 1], [1, -1], [0, 0]], 6: [[-1, -1], [-1, 0], [-1, 1], [1, -1], [1, 0], [1, 1]]}
 	for q: Array in [[1, Basis.IDENTITY], [6, Basis(Vector3.UP, PI)], [2, Basis(Vector3.UP, PI * 0.5)], [5, Basis(Vector3.UP, -PI * 0.5)], [3, Basis(Vector3.RIGHT, -PI * 0.5)]]:
 		p.push(Transform3D(Basis.IDENTITY, Vector3(0, s * 0.5, 0)) * Transform3D(q[1], Vector3.ZERO))

@@ -563,6 +563,18 @@ static func _things(z: Node3D, k: Cd) -> void:
 		fl.arc(Vector3(-5.6 + cos(t) * 0.44, 1.31, 3.6 + sin(t) * 0.44), Vector3(cos(t) * 0.35, 0.0, sin(t) * 0.35), 0.87, 0.009, 0.014, 5, 7)
 	fl.build(z, "Ewers", {"rate": 1.1, "far": 40.0, "flutter": 0.003})
 	z.thing({"id": "talar.ewers", "p": Vector3(-5.6, 1.1, 3.6), "kind": "use", "reach": 1.9})
+	# the towels, on a stool beside it: a red thread for the first, two for the second
+	k.push(Transform3D(Basis(Vector3.UP, 0.22), Vector3(-6.94, 0.0, 3.72)))
+	k.lathe("cu.sl", PackedVector2Array([v2(0.17, 0.0), v2(0.17, 0.03), v2(0.09, 0.08), v2(0.08, 0.46), v2(0.20, 0.52), v2(0.23, 0.54), v2(0.23, 0.58), v2(0.0, 0.58)]), 28)
+	k.sol_cyl(Vector3.ZERO, 0.22, 0.75)
+	for j in 5:
+		k.push(Transform3D(Basis(Vector3.UP, 0.05 * sin(j * 2.3)), Vector3(0.004 * sin(j * 4.1), 0.581 + 0.031 * j, 0.0)))
+		k.bx(["mu.#c9bfa6", "mu.#c2b79c"][j % 2], -0.150, 0.0, -0.105, 0.150, 0.030, 0.105, 0.012)
+		for i in j + 1:
+			k.bx("wo.#6e2a22", -0.128 + 0.012 * i, 0.0288, -0.1052, -0.123 + 0.012 * i, 0.0304, 0.1052, 0.0, "b")
+			k.bx("wo.#6e2a22", -0.128 + 0.012 * i, 0.004, -0.1056, -0.123 + 0.012 * i, 0.026, -0.1040, 0.0)
+		k.pop()
+	k.pop()
 	z.thing({"id": "talar.lip", "p": Vector3(0, 0.3, -4.6), "kind": "look", "reach": 2.6})
 	z.thing({"id": "talar.stair", "p": Vector3(9.0, 0.2, -6.4), "kind": "look", "reach": 2.4})
 	z.thing({"id": "talar.ceiling", "p": Vector3(-8.25, 2.6, -2.2), "kind": "look", "reach": 2.2})
@@ -572,7 +584,14 @@ static func _things(z: Node3D, k: Cd) -> void:
 	z.thing({"id": "talar.book", "p": Vector3(-10.2, 0.8, 1.5), "kind": "read", "reach": 1.9})
 	# where the litter rests: a low bench of stone, long enough for its poles
 	for zz: float in [0.75, 3.15]:
-		k.sb("blk", 10.0 - 0.95, 0.0, zz - 0.14, 10.0 + 0.95, 0.42, zz + 0.14, 0.02, "b")
+		k.sol_box(10.0 - 0.95, 0.0, zz - 0.14, 10.0 + 0.95, 0.42, zz + 0.14)
+		k.bx("blk", 10.0 - 0.95, 0.0, zz - 0.14, 10.0 + 0.95, 0.33, zz + 0.14, 0.0, "bt")
+		var cuts := [-0.95]      # a bed for either pole, cut deeper twice: each cutting is narrower than the one before
+		for s: float in [-0.62, 0.62]:
+			cuts.append_array([s - 0.105, s - 0.078, s - 0.050, s + 0.050, s + 0.078, s + 0.105])
+		cuts.append(0.95)
+		for i in cuts.size() - 1:
+			k.bx("blk" if i % 6 == 0 else "cu.bk", 10.0 + float(cuts[i]), 0.33, zz - 0.14, 10.0 + float(cuts[i + 1]), [0.42, 0.398, 0.372, 0.345, 0.372, 0.398][i % 6], zz + 0.14, 0.006 if i % 6 == 0 else 0.0, "b")
 	z.thing({"id": "talar.rest", "p": Vector3(10.0, 0.6, 1.9), "kind": "look", "reach": 2.0})
 
 

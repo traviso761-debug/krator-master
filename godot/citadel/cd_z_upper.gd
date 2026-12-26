@@ -237,9 +237,10 @@ static func _prints(z: Node3D) -> void:
 	var other := PackedVector2Array()
 	for j in range(sole.size() - 1, -1, -1):
 		other.append(v2(sole[j].x, -sole[j].y))
+	var x := 1.2 - 0.60
 	for j in 78:
 		var side := 1.0 if j % 2 == 0 else -1.0
-		var x := 1.2 + 0.56 * j
+		x += 0.60 if j <= 30 else lerpf(0.60, 0.466, (j - 30) / 47.0)      # (by the thirtieth they come closer together)
 		var th := atan2(way(x + 0.2) - way(x - 0.2), 0.4) + side * (0.20 + 0.05 * sin(j * 1.9))
 		var c := v2(x + 0.03 * sin(j * 5.1), way(x) + side * (0.165 + 0.02 * sin(j * 3.3)) + 0.07 * sin(j * 0.21))
 		_dent(k, sole if side > 0.0 else other, Transform3D(Basis(Vector3.UP, -th), Vector3(c.x, 0.0, c.y)), 100 + j)
@@ -405,7 +406,7 @@ static func _cypresses(z: Node3D) -> void:
 	z.thing({"id": "upper.line", "p": Vector3(x - 1.6, BANK + 0.3, ROW), "kind": "look", "reach": 6.0})
 	z.thing({"id": "upper.hole", "p": Vector3(x, BANK, ROW), "kind": "look", "reach": 7.0})
 	# the seventeenth is doing well. It stands in a pot behind the tower's corner
-	z.grow().put("cypress.s", Vector3(-10.1, 0.62, 5.75), 1.0, 0.36)
+	z.grow().put("cypress.s", Vector3(-10.1, 0.60, 5.75), 1.0, 0.205)
 	k.push(Transform3D(Basis.IDENTITY, Vector3(-10.1, 0.0, 5.75)))
 	k.lathe("terrw", PackedVector2Array([v2(0.0, 0.0), v2(0.27, 0.0), v2(0.30, 0.04), v2(0.36, 0.50), v2(0.41, 0.54), v2(0.41, 0.63), v2(0.36, 0.63), v2(0.34, 0.57), v2(0.0, 0.56)]), 24)
 	k.sol_box(-0.36, 0, -0.36, 0.36, 0.63, 0.36)

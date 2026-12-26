@@ -65,6 +65,7 @@ static func draw(z: Node3D) -> void:
 	_between(z, k)
 	k.pop()
 	_ground(z, k)
+	_lane(z, k)
 	_beds(z, k)
 	_bamboos(z, k)
 
@@ -317,18 +318,20 @@ static func _ground(z: Node3D, k: Cd) -> void:
 	k.push(Transform3D(Basis.IDENTITY, AT))
 	# strips nobody walks on: along the citadel's wall, and either side of the gate
 	for q: Array in [[-25.0, -32.0, -18.8, -13.6], [-25.0, 3.0, -21.8, 20.0], [-22.0, 18.8, 21.4, 20.0], [-19.0, -32.0, 18.6, -30.8]]:
-		_sheet(k, "leaf.n", q[0], q[1], q[2], q[3], 0.035)
+		_sheet(k, "litt" if q[1] < -31.0 else "leaf.n", q[0], q[1], q[2], q[3], 0.035)
 	for q: Array in [[18.3, -32.0, 26.4, -14.9], [21.4, -15.0, 26.4, -11.0], [21.4, -5.0, 26.4, -0.9], [17.8, -1.0, 26.4, 20.0]]:
 		_sheet(k, "lawn", q[0], q[1], q[2], q[3], 0.035)
 	k.pop()
 	var g: RefCounted = z.grow()
 	var rng := RandomNumberGenerator.new()
 	rng.seed = 190
-	for i in 34:      # what one sees through the barrack's west windows
-		var p := v2(-22.2 + 2.6 * fposmod(i * 0.618, 1.0), -30.6 + 16.2 * (i + 0.5) / 34.0)
-		if p.distance_to(v2(-27.0, -19.0)) < 5.9:
+	var solid: int = g.body.size()      # (nobody walks among them)
+	for j in 7:      # what one sees through the barrack's west windows
+		var p := v2(-23.7 + 0.35 * sin(j * 2.6), -30.8 + 2.55 * j)
+		if p.distance_to(v2(-27.0, -19.0)) < 6.1:
 			continue
-		g.put("cane", AT + Vector3(p.x, land(p.x, p.y) - 0.04, p.y), INF, rng.randf_range(1.9, 2.7))
+		g.put("bamb", AT + Vector3(p.x, land(p.x, p.y) - 0.06, p.y), INF, rng.randf_range(0.72, 1.0))
+	g.body.resize(solid)
 	for q: Array in [[22.9, -12.6], [22.9, -3.4], [25.2, -14.8], [25.0, -1.2]]:
 		g.put(["boon.vi", "boon.cr", "quin.cr", "quin.go"][int(absf(q[1])) % 4], AT + Vector3(q[0], land(q[0], q[1]) - 0.04, q[1]), INF, 1.5)
 	for i in 46:
@@ -340,6 +343,56 @@ static func _ground(z: Node3D, k: Cd) -> void:
 	for i in 9:
 		var w := -30.0 + 1.8 * i
 		g.put("lobelia", AT + Vector3(20.0 + 0.4 * sin(i * 2.0), land(20.0, w) - 0.04, w), INF, 1.2)
+
+
+# ------------------------------------------------------------------ between the barrack and the wall: a lane that goes nowhere, and the captain's own
+static func _lane(z: Node3D, k: Cd) -> void:
+	k.push(Transform3D(Basis.IDENTITY, AT))
+	var X := -20.35
+	var P := PackedVector2Array()
+	for j in 12:
+		P.append(v2(X + 0.10 * sin(j * 1.3), lerpf(-32.2, -17.6, j / 11.0)))
+	for j in P.size() - 1:      # trodden to and fro, by one
+		var a := P[j]
+		var b := P[j + 1]
+		k.quad("trod", Vector3(a.x - 0.36, land(a.x, a.y) + 0.045, a.y), Vector3(a.x + 0.36, land(a.x, a.y) + 0.045, a.y), Vector3(b.x + 0.36, land(b.x, b.y) + 0.045, b.y), Vector3(b.x - 0.36, land(b.x, b.y) + 0.045, b.y), Vector3.UP)
+	var l := land(X, -31.6)
+	k.sb("cu.sl", X - 0.75, l - 0.2, -31.72, X + 0.75, l + 0.09, -31.42, 0.012, "b")
+	# at the far end a wall of planks, and before it three bales of straw, one on the other
+	var g := land(X, -15.4)
+	for j in 9:
+		var x := X - 1.12 + 0.25 * j
+		k.bx("oak.d", x, g - 0.2, -15.02, x + 0.238, g + 2.38 - 0.05 * absf(sin(j * 2.3)), -14.97, 0.004)
+	for y: float in [0.35, 1.95]:
+		k.bx("oak.d", X - 1.12, g + y, -14.97, X + 1.12, g + y + 0.12, -14.89, 0.006)
+	for s: float in [-1.0, 1.0]:
+		k.bx("oak.d", X + s * 1.0 - 0.06, g - 0.2, -14.90, X + s * 1.0 + 0.06, g + 2.45, -14.78, 0.008)
+	k.sol_box(X - 1.15, g - 0.2, -15.05, X + 1.15, g + 2.4, -14.75)
+	for j in 3:
+		var y := g + 0.02 + 0.48 * j
+		var o := 0.025 * sin(j * 2.6)
+		k.bx("straw.b", X - 0.56 + o, y, -15.60, X + 0.56 + o, y + 0.47, -15.08, 0.055)
+		for s: float in [-1.0, 1.0]:
+			k.bx("rope", X + s * 0.26 + o - 0.011, y - 0.004, -15.61, X + s * 0.26 + o + 0.011, y + 0.474, -15.07, 0.004)
+	k.sol_box(X - 0.6, g, -15.62, X + 0.6, g + 1.46, -15.05)
+	# on it a leaf off the Treasury's trees, and round the leaf what he has shot this morning
+	var c := Vector3(X + 0.02, g + 1.22, -15.608)
+	var leaf := PackedVector2Array([v2(0.0, -0.042)])
+	for i in 13:
+		var a := lerpf(-1.12, 1.12, i / 12.0)
+		var r := 0.074 * (1.0 - (0.42 if i == 6 else 0.0)) * (0.94 + 0.06 * sin(i * 2.7))
+		leaf.append(v2(sin(a) * r, cos(a) * r - 0.030))
+	k.push(Transform3D(Basis(Vector3.UP, PI) * Basis(Vector3.BACK, 0.35), c))
+	k.plate("mu.#c79a34", leaf, 0.0)
+	k.tube("mu.#a07c2c", PackedVector3Array([Vector3(0, -0.041, 0.001), Vector3(0.007, -0.070, 0.002), Vector3(0.020, -0.096, 0.003)]), 0.0018, 5)
+	k.pop()
+	for i in 5:
+		var a := TAU * i / 5.0 + 0.32
+		var way := Vector3(0.030 * sin(i * 2.2), -0.065 + 0.02 * cos(i * 3.1), 1.0).normalized()
+		k.put(Guard._arrow(k, 0), Transform3D(Basis.looking_at(way, Vector3.UP), c + Vector3(cos(a) * 0.105, sin(a) * 0.105, 0.07)))
+	k.put(Guard._arrow(k, 1), Transform3D(Basis.looking_at(Vector3(0.05, 0.10, 1.0).normalized(), Vector3.UP), Vector3(X - 0.80, g + 2.21, -15.0)))      # an old one
+	k.pop()
+	z.thing({"id": "guard.lane", "p": AT + c + Vector3(0, 0, -0.02), "kind": "look", "reach": 2.6})
 
 
 # ------------------------------------------------------------------ behind the stable: what grows there. (Melons were tried first. There have been eleven, in all.)
@@ -403,25 +456,18 @@ static func _beds(z: Node3D, k: Cd) -> void:
 # ------------------------------------------------------------------ and north of the armoury, where the pikes came from
 static func _bamboos(z: Node3D, k: Cd) -> void:
 	k.push(Transform3D(Basis.IDENTITY, AT))
-	_sheet(k, "leaf.n", -21.0, -39.6, 21.4, -31.8, 0.035)
+	_sheet(k, "litt", -21.0, -39.6, 21.4, -31.8, 0.035)
 	k.pop()
 	var g: RefCounted = z.grow()
 	var rng := RandomNumberGenerator.new()
 	rng.seed = 108
-	for i in 120:
+	var solid: int = g.body.size()      # (a path goes through, for whoever cuts them)
+	for i in 30:
 		var p := v2(lerpf(-20.0, 21.0, fposmod(i * 0.6180, 1.0)), lerpf(-39.0, -32.6, fposmod(i * 0.4142, 1.0)))
-		if absf(p.y + 35.8 + 0.8 * sin(p.x * 0.35)) < 1.15:      # (a path, for whoever cuts them)
+		if absf(p.y + 35.8 + 0.8 * sin(p.x * 0.35)) < 1.35:
 			continue
-		g.put("cane", AT + Vector3(p.x, land(p.x, p.y) - 0.05, p.y), INF, rng.randf_range(1.8, 3.1))
-	k.push(Transform3D(Basis.IDENTITY, AT))
-	for i in 40:      # stems, for the leaves hide what holds them up
-		var p := v2(lerpf(-20.0, 21.0, fposmod(i * 0.6180 + 0.3, 1.0)), lerpf(-38.8, -32.8, fposmod(i * 0.4142 + 0.2, 1.0)))
-		if absf(p.y + 35.8 + 0.8 * sin(p.x * 0.35)) < 1.0:
-			continue
-		var h := rng.randf_range(4.0, 6.4)
-		var y := land(p.x, p.y) - 0.1
-		k.tube("bamb", PackedVector3Array([Vector3(p.x, y, p.y), Vector3(p.x + 0.05 * h * sin(i), y + h * 0.6, p.y), Vector3(p.x + 0.16 * h * sin(i), y + h, p.y + 0.1 * h * cos(i))]), [0.055, 0.045, 0.015], 7)
-	k.pop()
+		g.put("bamb", AT + Vector3(p.x, land(p.x, p.y) - 0.06, p.y), INF, rng.randf_range(0.75, 1.25))
+	g.body.resize(solid)
 
 
 # ------------------------------------------------------------------ what one sees of it when nobody is in

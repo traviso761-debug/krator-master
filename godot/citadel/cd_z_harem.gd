@@ -231,6 +231,10 @@ static func _school(z: Node3D) -> void:
 	k.flat("mapl", plan, 0.0, true)
 	for q: Array in [[0.030, "pt.#1f1914"], [0.011, "spru"]]:
 		k.flat(q[1], Cd.rect2(15.0 - float(q[0]), -11.9, 15.0 + float(q[0]), 11.9), 0.003 if float(q[0]) > 0.02 else 0.005, true)
+	for j in 8:      # each half is glued up of five boards: no tree is as broad as that
+		var x := 15.0 + (j - 3.5 + (0.5 if j > 3 else -0.5)) * 0.94
+		for p: PackedVector2Array in Geometry2D.intersect_polygons(Cd.rect2(x - 0.005, -11.9, x + 0.005, 11.9), plan):
+			k.flat("pt.#241c15", p, 0.003, true)
 	for i in 9:      # the seam is held together from within, as in any other, by small diamonds of spruce
 		var c := v2(15.0, -9.6 + 2.4 * i)
 		if absf(c.y - 7.0) < 1.0:

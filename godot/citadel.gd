@@ -7,9 +7,10 @@ extends "res://xanadu/xa_scene_base.gd"
 ##   ... -- --zones=decree,talar        build only these       --no-gi  no baked bounce     --rebake  bake again     --try=<zone>=<script>
 ##   ... -- --shot-batch=<abs>.json     [{"zone", "eye", "at", "fov", "wait", "out", "hour", "day"}]: eye and at in the plan's own metres
 ##   and a drawing instead of a view: {"cut": "plan"|"long"|"cross", "c": [x, y, z], "size", "deep", "bright"} (citadel/tools/draw_plan.py lays them out)
-##   ... -- --fx-off=fog,ssr,glow       an effect left out, for the A/B shot       --no-people  the house empty
+##   ... -- --fx-off=fog,ssr,glow,cd_haze an effect left out, for the A/B shot       --no-people  the house empty
 
 const BOUNCE := Color(0.46, 0.41, 0.345)      # what lights a shadow by day besides the sky (linear)
+var shade := [1.35, 0.36]                      # how bright it is there, and how much of it is the sky's (at 0.90 and 0.46 every yard was navy at noon)
 const Plan := preload("res://citadel/cd_plan.gd")
 const Mats := preload("res://citadel/cd_mats.gd")
 const Zone := preload("res://citadel/cd_zone.gd")
@@ -72,6 +73,10 @@ func _ready() -> void:
 		sim_hour = _cli_hour
 	_fine(true)
 	_setup_sky_and_roots(Plan.SITE_PX, 1.0, sim_hour, 260.0)
+	if KFxSwitch.on("cd_haze") and sky.preset is Dictionary and (sky.preset as Dictionary).get("air") is Dictionary:      # a high valley over a lake: at a mile the air is something one sees (in a room it is nothing)
+		(sky.preset["air"] as Dictionary)["fogDensity"] = 0.00016
+		sky._constants()
+		sky._update()
 	sky.day = sim_day
 	sky.hour = sim_hour
 	env = sky.env
@@ -766,10 +771,10 @@ func _stop_down(sp := {}) -> void:
 		env.reflected_light_source = Environment.REFLECTION_SOURCE_SKY
 		if KFxSwitch.on("cd_sober"):      # (out of doors by day a shadow is a shadow)
 			var d := clampf(float(daylight["day"]), 0.0, 1.0)
-			env.ambient_light_energy = lerpf(1.0, lerpf(0.96, 0.90, d), float(_env["sky"]))
+			env.ambient_light_energy = lerpf(1.0, lerpf(0.96, float(shade[0]), d), float(_env["sky"]))
 			# and it is lit as much by what the sun strikes round about as by the sky: pale walls and dry ground, not blue air alone
 			env.ambient_light_color = (daylight.get("amb", env.ambient_light_color) as Color).lerp(BOUNCE, d)
-			env.ambient_light_sky_contribution = lerpf(float(daylight.get("air", 0.88)), 0.46, d)
+			env.ambient_light_sky_contribution = lerpf(float(daylight.get("air", 0.88)), float(shade[1]), d)
 
 
 ## the zone a point is in: the smallest room of the plan that holds it, the present zone kept while it still does

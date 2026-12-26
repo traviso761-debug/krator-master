@@ -408,8 +408,9 @@ static func _water(z: Node3D, k: Cd) -> void:
 	k.sol_cyl(Vector3(0, 0, -0.36), 0.46, 0.33)
 	k.pop()
 	var f := Flow.new()
-	f.sheet(PackedVector3Array([Vector3(X + 0.058, SEA, HEAD - LONG - 0.13), Vector3(X - 0.058, SEA, HEAD - LONG - 0.13)]), Vector3(0, 0, -0.35), 0.265, {"seg": 10, "dense": 1.0, "air": 0.25})
-	f.build(z, "TableFall", {"rate": 1.2, "flutter": 0.004, "far": 30.0})
+	for s: float in [-1.0, 1.0]:      # (two strands that run together as they fall. As one flat sheet it was a strip of paper)
+		f.arc(Vector3(X + 0.028 * s, SEA, HEAD - LONG - 0.13), Vector3(-0.050 * s, 0, -0.35), 0.262, 0.027, 0.010, 8, 16, 0.30, 0.45)
+	f.build(z, "TableFall", {"rate": 1.2, "flutter": 0.003, "far": 30.0})
 	# and in at its beginning
 	k.tube("bron.d", Cd.bend(PackedVector3Array([Vector3(X, 0.0, HEAD + 0.32), Vector3(X, 1.42, HEAD + 0.32), Vector3(X, 1.42, HEAD - 0.06), Vector3(X, 1.24, HEAD - 0.06)]), 0.10, 5), 0.026, 10, true)
 	k.lathe_at("bron.d", v2(X, HEAD + 0.32), PackedVector2Array([v2(0.07, 0.0), v2(0.07, 0.02), v2(0.03, 0.04)]), 16)

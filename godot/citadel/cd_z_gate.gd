@@ -94,7 +94,7 @@ static func _terrace(z: Node3D, k: Cd) -> void:
 	for q: PackedVector2Array in Geometry2D.intersect_polygons(tongue, Cd.rect2(-6, -30, 6, FACE_Z)):
 		front = q
 	for q: PackedVector2Array in Rooms.cut(front, [Cd.rect2(-0.035, -17.0, 0.035, -10.0)]):
-		k.flat("mb.cr", q, 0.0)
+		k.flat("porph", q, 0.0)
 	k.flat("cu.sl", Cd.rect2(-0.035, -17.0, 0.035, FACE_Z), 0.0)
 	k.sol_floor(floor_, 0.0)
 	# at its tip, a compass of the lake's winds
@@ -115,6 +115,8 @@ static func _terrace(z: Node3D, k: Cd) -> void:
 		for x: float in [-0.7, 0.7]:
 			k.bx("reda", c.x + x - 0.12, 0.0, c.z - 1.45, c.x + x + 0.12, 0.41, c.z - 1.15, 0.0, "tb")
 		k.sol_box(c.x - 1.0, 0.0, c.z - 1.52, c.x + 1.0, 0.47, c.z - 1.08)
+		for x: float in [-0.49, 0.49]:
+			k.put(Parts.cushion(k, "wo.#54201a", 0.90, 0.42, 0.09, "wo.#54201a"), Transform3D(Basis(Vector3.UP, 0.03 * signf(x) * s), Vector3(c.x + x, 0.47, c.z - 1.30)))
 		z.thing({"id": "gate.kiosk", "p": c + Vector3(0, 1.0, -0.6), "kind": "sit", "reach": 2.0})
 		for zz: float in [-26.0, -38.0]:
 			var p := Vector3(s * 4.36, 1.10, zz + 0.14)
@@ -266,18 +268,18 @@ static func _throat(z: Node3D, k: Cd) -> void:
 	var r := Rooms.rec(z, "gate.passage")
 	var hatch := {"x": 0.0, "y": 0.98, "w": 1.5, "h": 1.35, "head": "persian", "orders": [[0.05, -0.02, "gilt"], [0.16, 0.05, "lq.bk"]], "rev": "ta.ox", "deep": 0.62}
 	hatch["x"] = 5.90 - 1.70      # (the wall's middle is at z 1.7; the east wall's frame runs with z)
-	var arch := {"head": "persian", "n": 12, "orders": [[0.10, -0.05, "gilt"], [0.22, 0.05, "lq.bk"], [0.06, 0.07, "gilt"]], "rev": "gbeat"}
-	Rooms.walls(z, r, {"bands": [[0.0, 0.16, "blk", 0.03], [0.16, 1.18, "lq.bk"], [1.18, 1.24, "gilt", 0.03], [1.24, 11.0, "ta.ox"]],
+	var arch := {"head": "persian", "n": 12, "orders": [[0.10, -0.05, "gilt"], [0.22, 0.05, "lq.bk"], [0.06, 0.07, "gilt"]], "rev": "ta.#2e0f0c"}      # (gold there was a pair of light boxes)
+	Rooms.walls(z, r, {"bands": [[0.0, 0.16, "blk", 0.03], [0.16, 1.18, "lq.bk"], [1.18, 1.24, "gilt", 0.03], [1.24, 11.0, "ta.#3d1410"]],
 		"at": {"gate.wheel_w": arch, "gate.wheel_e": arch, "gate.terrace": {"head": "persian", "n": 16, "orders": [[0.12, 0.06, "gilt"]], "rev": "ta.ox", "deep": 0.02}, "court.yard": {"head": "persian", "n": 16, "orders": [[0.12, 0.06, "gilt"]], "rev": "ta.ox", "deep": 0.62}}},
 		{"h": 10.2, "more": {1: [hatch]}})
 	# its floor: dark, and the tongue down the middle of it
 	var tongue := Cd.rect2(-1.55, FACE_Z, 1.55, 14.4)
-	for q: PackedVector2Array in Rooms.cut(Cd.rect2(-4.0, FACE_Z, 4.0, 14.4), [Cd.rect2(-1.77, FACE_Z - 0.1, 1.77, 14.5)]):
+	for q: PackedVector2Array in Rooms.cut(Cd.rect2(-4.0, FACE_Z, 4.0, 14.4), [Cd.rect2(-1.60, FACE_Z - 0.1, 1.60, 14.5)]):
 		k.flat("wetr", q, 0.0)
 	for s: float in [-1.0, 1.0]:
-		k.flat("gilt", Cd.rect2(minf(s * 1.77, s * 1.55), FACE_Z, maxf(s * 1.77, s * 1.55), 14.4), 0.0)
+		k.flat("brass", Cd.rect2(minf(s * 1.60, s * 1.55), FACE_Z, maxf(s * 1.60, s * 1.55), 14.4), 0.0)
 	for q: PackedVector2Array in Rooms.cut(tongue, [Cd.rect2(-0.035, -20.0, 0.035, 20.0)]):
-		k.flat("mb.ma", q, 0.0)
+		k.flat("porph", q, 0.0)
 	k.flat("cu.sl", Cd.rect2(-0.035, FACE_Z, 0.035, 14.4), 0.0)
 	k.sol_box(-4.4, -0.5, FACE_Z - 0.1, 4.4, 0.0, 14.5)
 	# the vault
@@ -300,7 +302,7 @@ static func _throat(z: Node3D, k: Cd) -> void:
 		rows.append(row)
 		foot_w.append(row[0])
 		foot_e.append(row[row.size() - 1])
-	k.sheet("ta.ox", rows, false, _sg_down(rows))
+	k.sheet("ta.#35110e", rows, false, _sg_down(rows))
 	for f: PackedVector3Array in [foot_w, foot_e]:      # the ledge it stands on
 		var s := signf(f[0].x)
 		for j in f.size() - 1:
@@ -315,16 +317,16 @@ static func _throat(z: Node3D, k: Cd) -> void:
 		_rib(k, zz)
 	# at the lake's end the one long lamp
 	k.put(Parts.glass_lamp(k, 1.6, 3.4, "g.amber", "bron"), Transform3D(Basis.IDENTITY, Vector3(0, 9.1, -4.72)))
-	z.omni(Vector3(0, 6.3, -4.72), Color(1.0, 0.50, 0.28), 4.0, 10.0, {"shadow": true, "gi": 1.2})
+	z.omni(Vector3(0, 6.3, -4.72), Color(1.0, 0.74, 0.50), 3.0, 10.0, {"shadow": true, "gi": 1.0})
 	for zz: float in [5.9, 11.8]:
 		k.put(Parts.glass_lamp(k, 2.2, 1.7, "g.amber", "bron"), Transform3D(Basis.IDENTITY, Vector3(0, 9.2, zz)))
-		z.omni(Vector3(0, 6.6, zz), Color(1.0, 0.62, 0.36), 2.4, 8.5, {"gi": 1.0})
+		z.omni(Vector3(0, 6.6, zz), Color(1.0, 0.76, 0.52), 1.9, 8.5, {"gi": 1.0})
 	# the light of the wheels: gold from the left hand, silver from the right
 	for s: float in [-1.0, 1.0]:
-		z.area(Vector3(s * 9.6, 2.5, -1.0), Vector3(-s, 0.05, 0), 2.6, 4.4, Color(1.0, 0.74, 0.36) if s < 0.0 else Color(0.72, 0.86, 1.0), 2.6, 12.0, {"role": "day", "shadow": true})
+		z.area(Vector3(s * 9.6, 2.5, -1.0), Vector3(-s, 0.05, 0), 2.6, 4.4, Color(1.0, 0.78, 0.44) if s < 0.0 else Color(0.72, 0.86, 1.0), 2.0, 12.0, {"role": "day", "shadow": true})
 	z.area(Vector3(0, 4.0, -10.4), Vector3(0, -0.1, 1), 4.6, 7.4, DAY, 0.9, 14.0, {"role": "day"})
 	z.area(Vector3(0, 4.0, 14.2), Vector3(0, -0.1, -1), 4.6, 7.4, DAY, 0.9, 14.0, {"role": "day"})
-	z.probe(Vector3(0, 5.0, 1.7), Vector3(8.4, 10.6, 25.0), {"box": true, "interior": true, "ambc": Color(1.0, 0.45, 0.32), "ambe": 0.10, "off": Vector3(0, -2.4, 0), "shadow": true})
+	z.probe(Vector3(0, 5.0, 1.7), Vector3(8.4, 10.6, 25.0), {"box": true, "interior": true, "ambc": Color(0.9, 0.55, 0.42), "ambe": 0.07, "off": Vector3(0, -2.4, 0), "shadow": true})
 	Rooms.shade_top(z, r["poly"], 10.4)
 	z.thing({"id": "gate.throat", "p": Vector3(-3.6, 1.6, 4.4), "kind": "look", "reach": 2.6})
 	z.thing({"id": "gate.hatch", "p": Vector3(3.9, 1.3, 5.9), "kind": "use", "reach": 2.4})
@@ -541,11 +543,11 @@ static func _wheel(z: Node3D, k: Cd, e: float) -> void:
 	var rail := PackedVector3Array()
 	for j in 49:
 		rail.append(Vector3(cos(TAU * j / 48.0) * (R + 0.46), 1.08, sin(TAU * j / 48.0) * (R + 0.46)))
-	q.tube("brass", rail, 0.032, 10)
+	q.tube("brass", rail, 0.032 if warm else 0.021, 10)      # (the one for going out has been worn by a third)
 	for j in 16:
 		var a := TAU * j / 16.0
 		var d := Vector3(cos(a), 0, sin(a))
-		q.tube("brass", PackedVector3Array([d * (R - 0.4) + Vector3(0, y0 + 0.02, 0), d * (R + 0.2) + Vector3(0, 1.30, 0), d * (R + 0.46) + Vector3(0, 1.08, 0)]), 0.024, 8)
+		q.tube("brass", PackedVector3Array([d * (R - 0.4) + Vector3(0, y0 + 0.02, 0), d * (R + 0.2) + Vector3(0, 1.30, 0), d * (R + 0.46) + Vector3(0, 1.08, 0)]), 0.024 if warm else 0.018, 8)
 	# over it a parasol hung with little mirrors: they throw the sun about
 	q.lathe("sk.go" if warm else "sk.wh", PackedVector2Array([v2(1.95, y0 + H + 1.55), v2(1.2, y0 + H + 2.0), v2(0.10, y0 + H + 2.35)]), 32)
 	q.lathe("sk.go" if warm else "sk.wh", PackedVector2Array([v2(0.10, y0 + H + 2.33), v2(1.2, y0 + H + 1.98), v2(1.95, y0 + H + 1.53)]), 32)

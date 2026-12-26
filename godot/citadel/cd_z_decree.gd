@@ -1025,8 +1025,10 @@ static func _back(z: Node3D, k: Cd) -> void:
 	Sets.on(z, rob, 3, func(_L: float) -> void:
 		for q in 3:
 			var x := (q - 1.0) * 1.02
-			k.bx("wal", x - 0.49, 0.30, 0.0, x + 0.49, 2.75, 0.045, 0.008, "n")
-			k.quad("mi", Vector3(x - 0.43, 0.36, 0.047), Vector3(x + 0.43, 0.36, 0.047), Vector3(x + 0.43, 2.69, 0.047), Vector3(x - 0.43, 2.69, 0.047), Vector3.BACK))
+			k.push(Transform3D(Basis(Vector3.UP, 0.052 if q == 0 else 0.0), Vector3(x + 0.49, 0.0, 0.0)))      # (the one on the left stands out by a finger's breadth)
+			k.bx("wal", -0.98, 0.30, 0.0, 0.0, 2.75, 0.045, 0.008, "" if q == 0 else "n")
+			k.quad("mi", Vector3(-0.92, 0.36, 0.047), Vector3(-0.06, 0.36, 0.047), Vector3(-0.06, 2.69, 0.047), Vector3(-0.92, 2.69, 0.047), Vector3.BACK)
+			k.pop())
 	Sets.on(z, rob, 2, func(_L: float) -> void:      # two coats, each on four pegs
 		for q in 2:
 			var x := -2.1 + 4.0 * q

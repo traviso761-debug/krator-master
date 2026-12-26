@@ -249,7 +249,7 @@ static func _gallery(z: Node3D) -> void:
 	k.parapet("wal", "ja.k", PackedVector3Array([Vector3(-17.2, 6.4, -14.75), Vector3(14.9, 6.4, -14.75)]), 1.05, {"gold": "brass"})
 	# cloth from five valleys, hung over the rail for the day
 	for j in 5:
-		k.put(Parts.hanging(k, ["br.pang", "br.horn"][j % 2], 1.7, 2.35, "wal", j * 1.3), Transform3D(Basis.IDENTITY, Vector3([-14.6, -8.6, -2.0, 4.6, 10.6][j], 5.30, -14.40)))
+		k.put(Parts.hanging(k, ["br.horn", "kl.sadu", "kl.awayo", "kl.hen", "kl.brown"][j], 1.7, 2.35, "wal", j * 1.3), Transform3D(Basis.IDENTITY, Vector3([-14.6, -8.6, -2.0, 4.6, 12.7][j], 5.30, -14.40)))
 	# up to it along the west wall
 	Sets.flight(z, Vector3(-18.13, 6.4, -14.6), v2(0, 1), 1.7, 6.4, 11.0, {"key": "basp", "nose": "brass", "open": true, "soffit": "wal", "line": "wal", "rail": "brass", "sides": [-1.0]})
 	# the musicians' places and the two horns
@@ -467,8 +467,8 @@ static func _servery(z: Node3D) -> void:
 	Rooms.ceiling(z, r, r["poly"], 5.0, {"k": "beams", "beam": "beam.k", "bracket": "beam.k", "gold": "beam.k", "gap": 1.3, "board": "smok.w"})
 	Sets.flight(z, Vector3(-2.0, 0.0, 26.0), v2(-1, 0), 1.8, 0.8537, 1.4634, {"key": "old.h", "wall": "kit.w"})
 	Sets.well_rail(z, hole, 0.0)
-	_way(k, [v2(-1.75, 26.05), v2(-0.75, 25.75), v2(-0.45, 24.95), v2(-1.6, 24.35), v2(-4.6, 24.15), v2(-7.9, 23.95), v2(-10.0, 22.95), v2(-10.85, 21.7), v2(-11.0, 20.2)], 0.86)
-	_way(k, [v2(7.0, 20.2), v2(7.05, 21.6), v2(7.5, 23.3), v2(8.7, 24.9), v2(9.9, 25.8), v2(10.95, 26.05)], 0.70)
+	Parts.trodden(k, [v2(-1.75, 26.05), v2(-0.75, 25.75), v2(-0.45, 24.95), v2(-1.6, 24.35), v2(-4.6, 24.15), v2(-7.9, 23.95), v2(-10.0, 22.95), v2(-10.85, 21.7), v2(-11.0, 20.2)], 0.86)
+	Parts.trodden(k, [v2(7.0, 20.2), v2(7.05, 21.6), v2(7.5, 23.3), v2(8.7, 24.9), v2(9.9, 25.8), v2(10.95, 26.05)], 0.70)
 	_hoist(z, k)
 	_warm(z, k)
 	_counters(z, k, r)
@@ -496,24 +496,6 @@ const COAL := Color(1.0, 0.46, 0.18)
 
 
 ## a path worn into the flags: through these points, w wide
-static func _way(k: Cd, P: Array, w: float) -> void:
-	var line := PackedVector2Array()
-	for j in P.size() - 1:
-		var a: Vector2 = P[j]
-		var b: Vector2 = P[j + 1]
-		var a0: Vector2 = P[maxi(0, j - 1)]
-		var b1: Vector2 = P[mini(P.size() - 1, j + 2)]
-		for i in 8:
-			line.append(a.cubic_interpolate(b, a0, b1, i / 8.0))
-	line.append(P[P.size() - 1])
-	var l := PackedVector3Array()
-	var r := PackedVector3Array()
-	for j in line.size():
-		var t := (line[mini(j + 1, line.size() - 1)] - line[maxi(j - 1, 0)]).normalized()
-		var n := v2(-t.y, t.x) * w * 0.5
-		l.append(Vector3(line[j].x - n.x, 0.004, line[j].y - n.y))
-		r.append(Vector3(line[j].x + n.x, 0.004, line[j].y + n.y))
-	k.ribbon("worn.l", l, r)
 
 
 ## four posts, a wheel, a tray on its ropes

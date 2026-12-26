@@ -420,7 +420,8 @@ static func _walls(z: Node3D) -> void:
 		else:
 			k.put(_egg_cluster(k, 5, 0.36, 1.9), Transform3D(Basis.IDENTITY, Vector3(0, 3.7, 0.0)))
 			z.omni((k.xf as Transform3D) * Vector3(0, 1.9, 0.5), PALE, 0.8, 4.5, {"gi": 1.0, "fog": 0.4, "role": "eve", "by": 0.6}))
-	z.thing({"id": "dome.mirror", "p": Vector3(0.0, 2.2, 19.6), "kind": "look", "reach": 4.0})
+	z.thing({"id": "dome.mirror", "p": Vector3(5.2, 1.8, -19.5), "kind": "look", "reach": 3.4})
+	z.thing({"id": "dome.glass", "p": Vector3(4.6, 1.9, 19.4), "kind": "look", "reach": 3.0})
 	z.thing({"id": "dome.lattice", "p": Vector3(-19.6, 2.4, -5.9), "kind": "look", "reach": 3.0})
 
 
@@ -556,6 +557,14 @@ static func _moon(z: Node3D) -> void:
 	kit.put(Parts.cushion(kit, "sk.wh", 2.3, 1.36, 0.42), Transform3D(Basis.IDENTITY, Vector3(0, -1.28, 0)))
 	for q: Array in [[-1.02, -0.72, 0.62, "vt.bk"], [1.02, -0.72, -0.62, "vt.bk"], [-0.62, -0.78, 0.34, "da.wh"], [0.62, -0.78, -0.34, "da.wh"]]:
 		kit.put(Parts.cushion(kit, str(q[3]), 0.72, 0.72, 0.22), Transform3D(Basis(Vector3.BACK, -float(q[2]) * 1.5), Vector3(q[0], q[1], -0.1)))
+	# the red cords by which two men keep it going, one before it and one behind
+	for s: float in [-1.0, 1.0]:
+		var o := Vector3(1.24 * s, -0.96, 0.80 * s)
+		kit.lathe_z("gilt", Vector3(o.x, o.y, 0.80 * s - 0.02 * s), 0.060, 0.03, 16, true)
+		kit.tube("vt.cr", PackedVector3Array([o + Vector3(0, 0, 0.0), o + Vector3(0, -0.012, 0.05 * s), o + Vector3(0.006, -0.10, 0.062 * s), o + Vector3(-0.004, -0.55, 0.060 * s), o + Vector3(0.0, -0.98, 0.060 * s)]), 0.016, 8, true)
+		kit.push(Transform3D(Basis.IDENTITY, o + Vector3(0.0, -1.10, 0.060 * s)))
+		kit.lathe("vt.cr", PackedVector2Array([v2(0.0, -0.10), v2(0.030, -0.10), v2(0.024, 0.02), v2(0.012, 0.045), v2(0.026, 0.070), v2(0.020, 0.105), v2(0.0, 0.125)]), 14)
+		kit.pop()
 	# what it hangs by: a gilt chain from each horn, a bead every arm's length
 	for s: float in [-1.0, 1.0]:
 		for zz: float in [-0.5, 0.5]:
@@ -582,8 +591,6 @@ static func _moon(z: Node3D) -> void:
 			st["a"] = float(st["a"]) + float(st["v"]) * dt / n
 		moon.transform = Transform3D(Basis(Vector3.RIGHT, float(st["a"])), hook))
 	z.thing({"id": "dome.moon", "p": Vector3(0.0, 1.3 - up, 0.0), "kind": "use", "reach": 3.2, "rides": moon, "act": func() -> void: st["v"] = clampf(float(st["v"]) - 0.13 * (1.0 if float(st["v"]) <= 0.0 else -1.0), -0.24, 0.24)})
-	# the red cord by which two men keep it going
-	k.tube("vt.cr", PackedVector3Array([Vector3(4.9, 1.1, -19.7), Vector3(4.88, 0.9, -19.6), Vector3(4.92, 1.4, -19.62), Vector3(4.9, 1.1, -19.7)]), 0.022, 6)
 
 
 # ------------------------------------------------------------------ the dais

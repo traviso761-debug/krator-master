@@ -74,8 +74,8 @@ vec4 row_(float m, float y, float w, float wy, float l, inout float lean) {
 		if (h1(key + 0.3) > dens && !white) {
 			continue;
 		}
-		float cut = h1(key + 1000.7) < R.z || white ? 1.0 : 0.0;
-		float foot = mix(high.x, wrist + (h1(key + 2000.1) - 0.5) * 0.46 + (white ? 0.30 : 0.0), cut);
+		float cut = h1(key + 1000.7) < R.z && !white ? 1.0 : 0.0;      // (nobody ever cut the white one)
+		float foot = mix(high.x, wrist + (h1(key + 2000.1) - 0.5) * 0.46, cut);
 		float mid = (i + 0.5 + (h1(key + 3000.9) - 0.5) * 0.55 - off) * pitch;
 		float free = clamp((high.y - y) / (high.y - wrist), 0.0, 1.0);
 		mid += cut * free * free * 0.0065 * sin(TIME * (1.02 + 0.12 * h1(key + 77.0)) + m * 1.7);      // (nothing holds their lower ends)

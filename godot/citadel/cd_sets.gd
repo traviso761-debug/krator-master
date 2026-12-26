@@ -517,6 +517,38 @@ static func perch(k: Cd, coat := "gz.tq") -> String:
 	return nm
 
 
+## a pair of slippers of felt, side by side, their toes to +z
+static func slippers(k: Cd, key: String) -> String:
+	var nm := "slippers_" + key.replace("#", "").replace(".", "_")
+	if k.has_part(nm):
+		return nm
+	var p := k.piece(nm, 24.0)
+	for s: float in [-1.0, 1.0]:
+		p.push(Transform3D(Basis(Vector3.UP, s * 0.07), Vector3(s * 0.066, 0.0, 0.0)))
+		var sole := func(grow: float) -> PackedVector2Array:
+			var l := PackedVector2Array()
+			for i in 28:
+				var a := TAU * i / 28.0
+				l.append(Vector2(cos(a) * (0.041 + 0.008 * sin(a) + grow) + 0.004 * s * sin(a), sin(a) * (0.132 + grow)))
+			return l
+		p.prism("le.#2a1d14", sole.call(0.0), 0.0, 0.008, {})
+		p.prism(key, sole.call(-0.003), 0.008, 0.019, {"bot": false})
+		var rows: Array = []      # the upper, from the toe to the instep
+		for i in 9:
+			var t := i / 8.0
+			var zz := lerpf(0.126, 0.004, t)
+			var w := 0.041 * sqrt(maxf(1.0 - pow((zz - 0.02) / 0.115, 2.0) * 0.86, 0.02)) + 0.004
+			var h := 0.012 + 0.040 * pow(t, 0.62)
+			var row := PackedVector3Array()
+			for q in 11:
+				var a := PI * q / 10.0
+				row.append(Vector3(-cos(a) * w + 0.004 * s * zz / 0.132, 0.014 + sin(a) * h, zz - 0.010 * sin(a) * t))
+			rows.append(row)
+		p.sheet(key, rows, false, 1.0, true)
+		p.pop()
+	return nm
+
+
 ## a pair of soft boots, left at a door
 static func boots(k: Cd, hue := "cr") -> String:
 	var nm := "boots_" + hue

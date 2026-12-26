@@ -203,9 +203,15 @@ static func _part(z: Node3D, rid: String, xs: Array, which: int) -> void:
 		z.thing({"id": "spine.window", "p": Vector3(-60.4, 2.0, ZC), "kind": "look", "reach": 3.2})
 	if which == 1:
 		z.thing({"id": "spine.crossing", "p": Vector3(0.0, 0.4, ZC), "kind": "look"})
+		var last: Array = []
+		for q: Array in hollow:
+			if float(q[0]) <= 6.0 and (last.is_empty() or float(q[0]) > float(last[0])):
+				last = q
+		var u := Vector3(last[0], 1.02, ZC - float(last[1]) * (A + 0.17))
+		k.tube("wick", PackedVector3Array([u + Vector3(-0.020, 0.488, 0.0), u + Vector3(0.030, 0.500, 0.012), u + Vector3(0.072, 0.532, 0.018), u + Vector3(0.096, 0.549, 0.020), u + Vector3(0.106, 0.520, 0.021), u + Vector3(0.108, 0.470, 0.022)]), 0.0052, 6, true)
+		z.thing({"id": "spine.urn", "p": u + Vector3(0.0, 0.42, float(last[1]) * 0.12), "kind": "look"})
 	if which == 2:
 		z.thing({"id": "spine.dark", "p": Vector3(40.4, 1.6, ZC - 2.0), "kind": "look"})
-		z.thing({"id": "spine.urn", "p": Vector3(hollow[2][0], 1.4, ZC - float(hollow[2][1]) * 2.2), "kind": "look"})
 
 
 ## somewhere to sit every ten metres, under a Sultan: five of them, and each has been hung a little further into the dark than the last

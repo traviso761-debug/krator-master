@@ -25,7 +25,8 @@ const TREES := {
 	"cypress": ["made:9.6", 3, 0.94, 1.06], "cypress.t": ["made:14.0", 2, 0.98, 1.02], "cypress.s": ["made:4.4", 2, 0.98, 1.02],
 	"cypress.lib": ["dd.bluffcypress", 2, 0.60, 0.70, 0.40, 0.46],      # (the library's. The fifth: how slim it is kept; the sixth: how much of its light it gives back)
 	"spire": ["hl.nwl_blue_spire_cypress", 2, 0.34, 0.40, 0.8],
-	"ginkgo": ["hl.nwl_golden_fastigiate_ginkgo", 3, 0.42, 0.48, 1.0, 0.70], "birch": ["na.silver_birch", 3, 0.44, 0.55],
+	"bamb": ["hl.nwl_sky_bamboo_clump", 3, 0.40, 0.55, 1.0, 0.60],
+	"ginkgo": ["hl.nwl_golden_fastigiate_ginkgo", 3, 0.42, 0.48, 1.0, 0.70], "birch": ["na.silver_birch", 3, 0.44, 0.55, 1.0, 0.62],
 	"bush": ["bush", 3, 0.8, 1.2],
 }
 const OPAL := {"opalbark": "opalbark_hero", "nacre": "nacrepagoda", "sinter": "sintercandelabra", "cryo": "cryospire", "prism": "prismkrummholz", "prismfern": "ov_prismfern", "nacrelily": "ov_nacrelily", "hyalite": "ov_hyalitecushion"}
@@ -67,7 +68,7 @@ const CARDS := {
 	"lobel": ["card.lobelarch", 3, "tuft", 1.05, 0.90, 3, {}], "peyote": ["card.peyote", 1, "mat", 0.44, 0.44, 1, {"sway": 0.0}], "lure": ["card.lure.flower", 3, "hang", 0.44, 0.40, 1, {}],
 	"orchid": ["card.orchid.dendrobium", 3, "tuft", 0.56, 0.46, 3, {}], "puya": ["card.puya", 3, "tuft", 1.80, 1.30, 3, {"cells": [6, 7, 8]}], "mistcup": ["card.mistcup", 3, "mat", 0.60, 0.60, 2, {}],
 	"seapen": ["card.seapen.feather", 3, "tuft", 0.90, 0.60, 3, {"cells": [0, 1, 2, 7], "tint": Vector3(0.52, 0.53, 0.56), "tint2": Vector3(0.68, 0.67, 0.66)}], "sunthorn": ["card.sunthorn", 3, "tuft", 1.20, 1.00, 4, {}],
-	"fern.d": ["card.fern", 1, "leaf", 0.95, 0.62, 10, {"tint": Vector3(0.105, 0.135, 0.115), "tint2": Vector3(0.18, 0.21, 0.14), "sat": 0.80, "back": 0.10}], "ferng.d": ["card.fern.green", 3, "leaf", 0.95, 0.52, 11, {"tint": Vector3(0.10, 0.15, 0.11), "tint2": Vector3(0.17, 0.22, 0.14), "sat": 0.7, "back": 0.10}], "sprig.d": ["card.croptree.glossy", 3, "mat", 0.34, 0.34, 1, {"sway": 0.006, "tint": Vector3(0.22, 0.28, 0.23), "tint2": Vector3(0.34, 0.40, 0.29), "back": 0.10}], "pleat.d": ["card.hood.pleat", 3, "leaf", 0.75, 0.62, 8, {"tint": Vector3(0.20, 0.27, 0.25), "tint2": Vector3(0.30, 0.38, 0.32), "back": 0.10}], "paddle.d": ["card.paddle", 3, "leaf", 1.5, 0.72, 9, {"tint": Vector3(0.24, 0.33, 0.25), "tint2": Vector3(0.36, 0.46, 0.32), "back": 0.12}],      # (what grows where it is dark: a winter garden)
+	"fern.d": ["card.fern", 1, "leaf", 0.95, 0.62, 10, {"tint": Vector3(0.125, 0.140, 0.062), "tint2": Vector3(0.21, 0.21, 0.09), "sat": 0.80, "back": 0.10}], "ferng.d": ["card.fern.green", 3, "leaf", 0.95, 0.52, 11, {"tint": Vector3(0.10, 0.15, 0.11), "tint2": Vector3(0.17, 0.22, 0.14), "sat": 0.7, "back": 0.10}], "sprig.d": ["card.croptree.glossy", 3, "mat", 0.34, 0.34, 1, {"sway": 0.006, "tint": Vector3(0.22, 0.28, 0.23), "tint2": Vector3(0.34, 0.40, 0.29), "back": 0.10}], "pleat.d": ["card.hood.pleat", 3, "leaf", 0.75, 0.62, 8, {"tint": Vector3(0.20, 0.27, 0.25), "tint2": Vector3(0.30, 0.38, 0.32), "back": 0.10}], "paddle.d": ["card.paddle", 3, "leaf", 1.5, 0.72, 9, {"tint": Vector3(0.24, 0.33, 0.25), "tint2": Vector3(0.36, 0.46, 0.32), "back": 0.12}],      # (what grows where it is dark: a winter garden)
 	"ferng": ["card.fern.green", 3, "leaf", 0.95, 0.52, 11, {"tint": Vector3(0.56, 0.66, 0.50), "tint2": Vector3(0.74, 0.82, 0.58)}], "mossh": ["card.moss.hanging", 3, "hang", 1.30, 0.95, 2, {}],
 	# (to eat, and to lie on)
 	"greens": ["card.crop.greens", 3, "tuft", 0.42, 0.46, 3, {}], "melon": ["card.crop.melon", 3, "tuft", 0.40, 0.66, 2, {}], "grain": ["card.crop.grainhead", 3, "tuft", 1.00, 0.70, 3, {}],
@@ -560,9 +561,57 @@ static func species(key: String) -> Dictionary:
 	return d
 
 
+# ------------------------------------------------------------------ a tree a quarter of a mile off
+## what is left of it there: a dark lump of some fifty triangles, as tall and as broad as it was. Only for whoever asks (`build`'s `off`): the hill outside the walls
+const HUE := {"ginkgo": Vector3(0.40, 0.23, 0.04), "larch": Vector3(0.26, 0.18, 0.045), "willow": Vector3(0.095, 0.115, 0.048), "birch": Vector3(0.13, 0.15, 0.060), "cherry": Vector3(0.36, 0.22, 0.22),
+	"arbutus": Vector3(0.075, 0.075, 0.035), "bush": Vector3(0.055, 0.068, 0.030)}
+const POINTED := ["cedar", "cedar.s", "pagfir", "larch", "spire", "redwood", "cypress", "cypress.t", "cypress.s", "ginkgo"]
+static var _lumps := {}
+static func lump(key: String, like: Mesh) -> Array:
+	if _lumps.has(key):
+		return _lumps[key]
+	var b := like.get_aabb()
+	var r := 0.40 * minf(b.size.x, b.size.z)
+	var cone := key in POINTED
+	var q := RandomNumberGenerator.new()
+	q.seed = hash(key)
+	var V := PackedVector3Array()
+	var N := PackedVector3Array()
+	var I := PackedInt32Array()
+	var rows := [[0.10, 0.62], [0.30, 1.0], [0.55, 0.66], [0.78, 0.34]] if cone else [[0.24, 0.55], [0.42, 1.0], [0.68, 0.94], [0.88, 0.52]]
+	for j in rows.size():
+		for i in 7:
+			var a := TAU * (i + 0.5 * (j % 2)) / 7.0
+			var s: float = float(rows[j][1]) * r * q.randf_range(0.72, 1.18)
+			V.append(Vector3(cos(a) * s, b.size.y * (float(rows[j][0]) + q.randf_range(-0.04, 0.04)), sin(a) * s))
+			N.append(Vector3(cos(a), 0.25 + 0.9 * float(j) / 3.0, sin(a)).normalized())
+	V.append(Vector3(0, b.size.y * 0.98, 0))
+	N.append(Vector3.UP)
+	for j in rows.size():
+		for i in 7:
+			var a := j * 7 + i
+			var c := j * 7 + (i + 1) % 7
+			if j == rows.size() - 1:
+				I.append_array([a, V.size() - 1, c])
+			else:
+				var d := a + 7
+				var e := c + 7
+				I.append_array([a, d, c, c, d, e] if j % 2 == 0 else [a, e, c, a, d, e])
+	var arr := []
+	arr.resize(Mesh.ARRAY_MAX)
+	arr[Mesh.ARRAY_VERTEX] = V
+	arr[Mesh.ARRAY_NORMAL] = N
+	arr[Mesh.ARRAY_INDEX] = I
+	var m := ArrayMesh.new()
+	m.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arr)
+	var h: Vector3 = HUE.get(key, Vector3(0.040, 0.052, 0.027))
+	_lumps[key] = [m, _plain_mat("far " + key, Color(h.x, h.y, h.z).linear_to_srgb(), ""), false]
+	return _lumps[key]
+
+
 # ------------------------------------------------------------------ drawing them
 ## -> {plants, nodes}. far: how much farther than their kind's own ranges they are drawn
-func build(parent: Node3D, layers: int, solid: CollisionObject3D = null, far := 1.0) -> Dictionary:
+func build(parent: Node3D, layers: int, solid: CollisionObject3D = null, far := 1.0, off := 0.0) -> Dictionary:
 	var root := Node3D.new()
 	root.name = "Plants"
 	root.set_meta("moves", true)
@@ -589,6 +638,10 @@ func build(parent: Node3D, layers: int, solid: CollisionObject3D = null, far := 
 			for t: Transform3D in L:
 				c += t.origin / L.size()
 			var lods: Array = kinds[tk.z]
+			var F: Array = sp["far"]
+			if off > float(F[-1]) and TREES.has(key):
+				lods = lods + [[lump(key, lods[-1][0][0])]]
+				F = F + [off]
 			for li in lods.size():
 				for part: Array in lods[li]:
 					var mm := MultiMesh.new()
@@ -609,7 +662,6 @@ func build(parent: Node3D, layers: int, solid: CollisionObject3D = null, far := 
 						n.material_override = part[1]
 					n.gi_mode = GeometryInstance3D.GI_MODE_DISABLED
 					n.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_ON if part[2] else GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-					var F: Array = sp["far"]
 					var fx := far if CARDS.has(key) else 1.0      # (a flower bed seen from a window needs it, a tree does not)
 					n.visibility_range_begin = 0.0 if li == 0 else float(F[li - 1]) * fx
 					n.visibility_range_end = float(F[mini(li, F.size() - 1)]) * fx if li < lods.size() - 1 else float(F[-1]) * fx

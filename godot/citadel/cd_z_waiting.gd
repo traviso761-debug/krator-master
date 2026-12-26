@@ -75,7 +75,7 @@ static func open_side(k: Cd) -> void:
 		zs.append(-25.4 + 51.4 * j / n)
 	for j in n + 1:
 		var zz := clampf(zs[j], -25.2, 25.8)
-		k.put(k.column("twist", 3.55, 0.165, {"key": "trav", "gold": "trav", "name": "log_twist", "base": "trav", "bell": "trav", "cap": 0.62}), Transform3D(Basis.IDENTITY if j % 2 == 0 else Basis(Vector3.UP, PI * 0.2), Vector3(x, 0.0, zz)))
+		k.put(k.column("twist", 3.55, 0.165, {"key": "trav", "gold": "trav", "name": "log_twist" + ["", "_l"][j % 2], "base": "trav", "bell": "trav", "cap": 0.62, "way": [1.0, -1.0][j % 2]}), Transform3D(Basis.IDENTITY, Vector3(x, 0.0, zz)))
 	k.push(Transform3D(Basis(Vector3.UP, PI * 0.5), Vector3(x, 0, 0)))      # (the arcade's x runs to the north)
 	var xs: Array = []
 	for j in n + 1:

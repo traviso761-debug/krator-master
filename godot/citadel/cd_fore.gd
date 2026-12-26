@@ -11,6 +11,7 @@ const Rooms := preload("res://citadel/cd_rooms.gd")
 const Parts := preload("res://citadel/cd_parts.gd")
 const Flow := preload("res://citadel/cd_flow.gd")
 const Garden := preload("res://citadel/cd_garden.gd")
+const Holds := preload("res://citadel/cd_holds.gd")
 const BENCH := -29.4             # where the town's road ends
 const MIDWAY := -15.5
 const TOP := -1.5
@@ -276,24 +277,25 @@ static func _porch(z: Node3D, k: Cd) -> void:
 	var zn := Z0 + 1.6
 	var zs := -27.6
 	var fl := Cd.rect2(-IN, Z0 - 1.62, IN, zs)
-	for p: PackedVector2Array in Rooms.cut(fl, [Cd.rect2(-0.8, Z0 - 1.62, 0.8, zs + 1.6)]):
-		k.flat("cu.sl", p, BENCH)
-	k.flat("reda", Cd.rect2(-0.8, Z0 - 1.62, 0.8, zs + 1.6), BENCH)
+	k.flat("flag.d", fl, BENCH)
+	Parts.trodden(k, [v2(0.0, Z0 - 1.6), v2(0.05, -36.2), v2(-0.08, -32.6), v2(0.0, zs - 1.0)], 1.5, BENCH)      # where everybody goes: to the spring first
+	Parts.trodden(k, [v2(-0.1, Z0 - 0.7), v2(-1.3, Z0 + 1.2), v2(-IN, Z0 + 2.05)], 1.15, BENCH)      # and then up, by the river's side; down by the other, and fewer
+	Parts.trodden(k, [v2(0.1, Z0 - 0.5), v2(1.4, Z0 + 1.3), v2(IN, Z0 + 2.0)], 0.62, BENCH)
 	k.sol_floor(Cd.rect2(-IN, Z0 - 1.62, IN, zs), BENCH, 0.9)      # (out to the head of the town's stair, cd_z_land.gd)
 	var y1 := BENCH + 5.0
-	var door := {"s": 0.0, "w": 2.6, "h": 4.0, "head": "round", "n": 10, "orders": [[0.10, -0.03, "cal"], [0.26, 0.06, "gz.tq"], [0.06, 0.04, "cal"]], "rev": "cu.cm", "deep": 0.1}
+	var door := {"s": 0.0, "w": 2.6, "h": 4.0, "head": "round", "n": 10, "orders": [[0.13, -0.03, "cal"], [0.08, 0.05, "gz.#1f5a57"], [0.03, 0.03, "brass"]], "rev": "cu.cm", "deep": 0.1}
 	for s: float in [-1.0, 1.0]:
 		var op := door.duplicate(true)
 		var fr := Cd.wall_frame(v2(s * a, zn), v2(s * a, zs), v2(0, -32), BENCH)
 		op["s"] = (fr.affine_inverse() * Vector3(s * a, BENCH, Z0 + 2.0)).x
-		k.wall2(v2(s * a, zn), v2(s * a, zs), v2(0, -32), BENCH, y1, [op], [[BENCH, BENCH + 1.3, "kash", 0.03], [BENCH + 1.3, BENCH + 1.42, "cal", 0.05], [BENCH + 1.42, y1, "pt.cm"]], {"t": 0.8})
-	var spring := {"s": a, "w": 3.0, "h": 4.3, "head": "persian", "n": 14, "orders": [[0.10, -0.04, "cal"], [0.34, 0.10, "gz.tq"], [0.08, 0.05, "cal"]], "rev": "kash", "deep": 0.9, "fill": "haft", "fill_d": 0.9, "shut": true, "pic": false}
-	k.wall2(v2(-a, zs), v2(a, zs), v2(0, -32), BENCH, y1, [spring], [[BENCH, BENCH + 1.3, "kash", 0.03], [BENCH + 1.3, BENCH + 1.42, "cal", 0.05], [BENCH + 1.42, y1, "pt.cm"]], {"t": 0.8})
-	k.wall2(v2(-a, zn), v2(a, zn), v2(0, -32), BENCH, y1, [{"s": a, "w": 4.6, "h": 4.9, "head": "flat", "n": 1, "rev": "pt.cm", "deep": 0.1}], [[BENCH, y1, "pt.cm"]], {"solid": false})
+		k.wall2(v2(s * a, zn), v2(s * a, zs), v2(0, -32), BENCH, y1, [op], [[BENCH, BENCH + 1.3, "kash", 0.03], [BENCH + 1.3, BENCH + 1.42, "cal", 0.05], [BENCH + 1.42, y1, "lime.w"]], {"t": 0.8})
+	var spring := {"s": a, "w": 3.0, "h": 4.3, "head": "persian", "n": 14, "orders": [[0.16, -0.04, "cal"], [0.09, 0.07, "gz.#1f5a57"], [0.03, 0.04, "brass"]], "rev": "kash", "deep": 0.9, "fill": "haft", "fill_d": 0.9, "shut": true, "pic": false}
+	k.wall2(v2(-a, zs), v2(a, zs), v2(0, -32), BENCH, y1, [spring], [[BENCH, BENCH + 1.3, "kash", 0.03], [BENCH + 1.3, BENCH + 1.42, "cal", 0.05], [BENCH + 1.42, y1, "lime.w"]], {"t": 0.8})
+	k.wall2(v2(-a, zn), v2(a, zn), v2(0, -32), BENCH, y1, [{"s": a, "w": 4.6, "h": 4.9, "head": "flat", "n": 1, "rev": "lime.w", "deep": 0.1}], [[BENCH, y1, "lime.w"]], {"solid": false})
 	k.barrel("nstar", "persian", a, y1, zn, zs, {})
 	k.push(Transform3D(Basis(Vector3.UP, PI), Vector3(0, 0, zs)))
 	var lun := Cd._vault_line("persian", a, y1, 12)
-	k.plate("pt.cm", lun, 0.0)
+	k.plate("lime.w", lun, 0.0)
 	k.pop()
 	# the spring: a spout of bronze out of the tiles, and a basin; its cup hangs on a chain
 	var zb := zs + 0.0
@@ -310,9 +312,34 @@ static func _porch(z: Node3D, k: Cd) -> void:
 	z.thing({"id": "fore.spring", "p": Vector3(0, BENCH + 1.2, zb - 0.7), "kind": "use", "reach": 2.0})
 	k.put(Parts.wheel_lamp(k, 0.9, 8, 2.4, {"glow": "g.amber"}), Transform3D(Basis.IDENTITY, Vector3(0, y1 + 3.0, -32.0)))
 	z.omni(Vector3(0, y1 + 0.2, -32.0), WARM, 2.4, 10.0, {"nogi": true})
-	z.omni(Vector3(0, BENCH + 2.4, zs - 1.2), Color(0.7, 0.92, 1.0), 0.8, 4.0, {"nogi": true})
-	# where whoever carries a blade leaves it
-	k.sb("maho", -3.55, BENCH, -31.4, -2.85, BENCH + 0.95, -29.2, 0.03, "b")
+	z.omni(Vector3(0, BENCH + 2.4, zs - 1.2), Color(0.7, 0.92, 1.0), 0.5, 4.0, {"nogi": true, "spec": 0.1})
+	# where whoever carries a blade leaves it: in the chest, or on the rail over it; half a tag of bone hangs from every hilt
+	k.put(Holds.shut(k, "chest", {"w": 1.9, "d": 0.62, "h": 0.84, "of": "oak.d", "trim": "iron"}), Transform3D(Basis(Vector3.UP, PI * 0.5), Vector3(-3.24, BENCH, -30.3)))
+	k.sol_box(-3.56, BENCH, -31.27, -2.92, BENCH + 0.86, -29.33)
+	k.push(Transform3D(Basis(Vector3.UP, PI * 0.5), Vector3(-a, BENCH + 1.98, -30.3)))      # (x runs north along the wall, z out of it)
+	k.bx("oak.d", -0.95, -0.05, 0.0, 0.95, 0.05, 0.030, 0.006, "n")
+	for i in 8:
+		var x := -0.80 + 0.2286 * i
+		k.tube("iron", PackedVector3Array([Vector3(x, 0.0, 0.028), Vector3(x, 0.004, 0.075), Vector3(x, 0.022, 0.088)]), [0.007, 0.006, 0.005], 6, true)
+		if i in [2, 5, 6]:
+			continue
+		var l: float = [0.34, 0.27, 0.0, 0.41, 0.30, 0.0, 0.0, 0.36][i]
+		var w: float = [0.024, 0.020, 0.0, 0.027, 0.022, 0.0, 0.0, 0.021][i]
+		var of: String = ["le.#2b1d15", "le.#3a2a1c", "", "le.bk", "le.#43281a", "", "", "le.#1f2226"][i]
+		k.push(Transform3D(Basis(Vector3.BACK, 0.05 * sin(i * 2.7)), Vector3(x, 0.010, 0.074)))
+		k.tube("le.#5a4632", PackedVector3Array([Vector3(0, 0.004, 0.0), Vector3(-0.012, -0.05, 0.0), Vector3(0, -0.105, 0.0), Vector3(0.012, -0.05, 0.0), Vector3(0, 0.004, 0.0)]), 0.0028, 5)
+		k.loft(["horn", "oak.d", "", "blkw", "horn", "", "", "oak.d"][i], [[Cd.rect2(-0.013, -0.010, 0.013, 0.010), -0.205], [Cd.rect2(-0.015, -0.012, 0.015, 0.012), -0.16], [Cd.rect2(-0.012, -0.009, 0.012, 0.009), -0.12], [Cd.rect2(-0.017, -0.012, 0.017, 0.012), -0.098]], false)
+		k.bx("brass", -w - 0.006, -0.216, -0.011, w + 0.006, -0.205, 0.011, 0.002)
+		k.loft(of, [[Cd.rect2(-0.006, -0.005, 0.010, 0.005), -0.216 - l], [Cd.rect2(-w * 0.72, -0.009, w * 0.9, 0.009), -0.216 - l * 0.80], [Cd.rect2(-w, -0.011, w, 0.011), -0.216]], false)
+		k.tube("wo.#6e2a22", PackedVector3Array([Vector3(0.0, -0.11, 0.012), Vector3(0.026, -0.15, 0.016), Vector3(0.034, -0.215, 0.016)]), 0.0018, 4)
+		k.bx("food.egg", 0.020, -0.285, 0.012, 0.050, -0.212, 0.016, 0.002)
+		for j in 2 + (i * 3) % 4:      # (its number, cut into the edge)
+			k.bx("void", 0.0445, -0.277 + 0.0125 * j, 0.0116, 0.0505, -0.2735 + 0.0125 * j, 0.0164, 0.0)
+		k.pop()
+	k.pop()
+	# whoever has nothing to leave may sit
+	k.sb("cu.sl", 3.10, BENCH, -33.7, 3.58, BENCH + 0.44, -29.4, 0.03, "b")
+	k.bx("wo.#7d7263", 3.13, BENCH + 0.44, -32.9, 3.55, BENCH + 0.475, -30.2, 0.012, "b")
 	z.thing({"id": "fore.blades", "p": Vector3(-2.9, BENCH + 0.9, -30.3), "kind": "open", "reach": 1.8})
 
 

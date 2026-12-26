@@ -44,7 +44,9 @@ void fragment() {
 	float h = field(p, dir, run);
 	vec2 g = vec2(field(p + vec2(e, 0.0), dir, run) - h, field(p + vec2(0.0, e), dir, run) - h) / e;
 	float far = clamp(length(CAMERA_POSITION_WORLD - wp) / 70.0, 0.0, 1.0);
-	NORMAL_MAP = vec3(clamp(0.5 - g * rip * (1.0 - 0.7 * far), 0.0, 1.0), 1.0);
+	float blur = max(length(dFdx(p)), length(dFdy(p))) * scale;      // (ripples smaller than a dot of the picture are only a sheen and a mean white)
+	float fine = 1.0 - smoothstep(0.30, 1.10, blur);
+	NORMAL_MAP = vec3(clamp(0.5 - g * rip * (1.0 - 0.7 * far) * mix(0.12, 1.0, fine), 0.0, 1.0), 1.0);
 	NORMAL_MAP_DEPTH = 1.0;
 	vec2 b = p + g * rip * 0.9;
 	if (depth > 0.0) {
@@ -62,6 +64,7 @@ void fragment() {
 	float ca = pow(1.0 - min(1.0, abs(c1 + c2) * 1.9), 5.0);
 	under *= 0.55 + caustic * ca * 2.4 * clamp(dot(cd_sun, vec3(0.4)), 0.0, 1.0);
 	float white = foam > 0.0 ? smoothstep(0.62 - foam * 0.9, 0.95 - foam * 0.35, 0.5 + 0.7 * h + 0.25 * gn(p * vec2(14.0, 9.0) - dir * run * TIME * 9.0)) : 0.0;
+	white = mix(foam * 0.42, white, fine);
 	if (scales > 0.0) {
 		vec2 q = p / vec2(0.40, 0.29) + g * rip * 0.35;
 		float lip = 0.0;

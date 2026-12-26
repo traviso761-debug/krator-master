@@ -96,7 +96,7 @@ static func _yard(z: Node3D) -> void:
 		var a := rng.randf() * TAU
 		var d := 0.36 * sqrt(rng.randf()) + (0.14 if i % 7 == 0 else 0.0)
 		var way := Vector3(rng.randf_range(-0.05, 0.05), rng.randf_range(-0.12, 0.02), 1.0).normalized()
-		k.put(_arrow(k, i % 2), Transform3D(Basis.looking_at(-way, Vector3.UP), Vector3(13.6 + 2.6 * (i % 3) + cos(a) * d, YARD + 1.30 + sin(a) * d, -2.92)))
+		k.put(_arrow(k, i % 2), Transform3D(Basis.looking_at(way, Vector3.UP), Vector3(13.6 + 2.6 * (i % 3) + cos(a) * d, YARD + 1.30 + sin(a) * d, -2.92)))
 	# the drum that calls them, under a roof of its own
 	var D := Vector3(-2.3, YARD, -6.5)
 	k.put(_kettle(k), Transform3D(Basis(Vector3.UP, 0.3), D + Vector3(0, 0.18, 0)))
@@ -162,8 +162,11 @@ static func _butt(k: Cd) -> String:
 	if k.has_part(nm):
 		return nm
 	var p := k.piece(nm, 80.0)
-	for q: Array in [["plait.o", 0.62, 0.0, 0.20], ["hair", 0.36, 0.2, 0.203], ["plait.o", 0.33, 0.2, 0.206], ["hair", 0.10, 0.2, 0.209]]:      # a black ring on it, and a black middle
-		p.lathe_z(str(q[0]), Vector3(0, 1.30, float(q[2])), q[1], maxf(0.004, float(q[3]) - float(q[2])), 40)
+	# nothing painted on it: one sees where to shoot by where the straw is gone
+	p.push(Transform3D(Basis(Vector3.RIGHT, PI * 0.5), Vector3(0, 1.30, 0.0)))
+	p.lathe("plait.o", PackedVector2Array([v2(0.0, 0.0), v2(0.62, 0.0), v2(0.635, 0.05), v2(0.635, 0.15), v2(0.62, 0.20), v2(0.40, 0.205), v2(0.26, 0.190), v2(0.17, 0.165)]), 40)
+	p.lathe("straw.k", PackedVector2Array([v2(0.17, 0.165), v2(0.10, 0.130), v2(0.0, 0.112)]), 24)
+	p.pop()
 	for s: float in [-1.0, 1.0]:
 		p.tube("beam", PackedVector3Array([Vector3(s * 0.74, 0.0, 0.16), Vector3(s * 0.58, 2.06, -0.04)]), 0.042, 8, true)
 	p.tube("beam", PackedVector3Array([Vector3(0, 0.0, -0.75), Vector3(0, 1.96, -0.06)]), 0.040, 8, true)

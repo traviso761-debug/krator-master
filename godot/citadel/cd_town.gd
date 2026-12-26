@@ -30,8 +30,8 @@ static func build(z: Node3D) -> Dictionary:
 		if y < Ground.LAKE + 1.0:
 			continue
 		if bool(l.get("garden", false)):
-			if rng.randf() < 0.34 and v2(x, zz - 122.0).length() < 560.0:
-				z.grow().put(["parrotia", "haze", "willow", "bodhi", "cherry", "maple", "topiary", "wisteria"][rng.randi() % 8], Vector3(x + rng.randf_range(-3, 3), y - 0.1, zz + rng.randf_range(-3, 3)), INF, rng.randf_range(0.6, 0.95))
+			if rng.randf() < 0.62 and v2(x, zz - 122.0).length() < 620.0:
+				z.grow().put(["cedar.s", "cypress.t", "pagfir", "cypress", "ginkgo", "pagfir", "cedar", "cedar.s", "cypress.t"][rng.randi() % 9], Vector3(x + rng.randf_range(-3, 3), y - 0.1, zz + rng.randf_range(-3, 3)), INF, rng.randf_range(0.6, 0.95))
 				g += 1
 			continue
 		var best := 0
@@ -88,6 +88,24 @@ static func lived(c: Dictionary, x: float, z: float) -> float:
 	return lerpf(a, b, v - j)
 
 
+## whether a street runs there
+static var _ways := {}
+static func on_way(x: float, z: float) -> bool:
+	if _ways.is_empty():
+		for q: Dictionary in (JSON.parse_string(FileAccess.get_file_as_string(DATA)) as Dictionary)["ways"]:
+			var last := Vector2.INF
+			for p: Array in q["pts"]:
+				var c := v2(p[0], float(p[1]) - 404.0)
+				if last.is_finite():
+					for i in ceili(last.distance_to(c) / 2.0) + 1:
+						var o := last.move_toward(c, 2.0 * i)
+						for a in [-1, 0, 1]:
+							for b in [-1, 0, 1]:
+								_ways[Vector2i(floori(o.x / 3.0) + a, floori(o.y / 3.0) + b)] = true
+				last = c
+	return _ways.has(Vector2i(floori(x / 3.0), floori(z / 3.0)))
+
+
 ## one of the town's houses: blind and battered below, slits above that, then windows that grow from storey to storey, and at the top a gallery of dark timber on the side that
 ## has the sun; a room or two on the roof
 static func house(k: Cd, i: int, pal: int) -> String:
@@ -98,8 +116,8 @@ static func house(k: Cd, i: int, pal: int) -> String:
 	var w: float = q[0]
 	var d: float = q[1]
 	var h: float = q[2]
-	var body := ["pt.wh", "ad.#8d7458", "pt.cm", "ad.#7d6049", "pt.wh"][pal] as String
-	var band := ["pt.ox", "pt.br", "pt.ox", "pt.br", "pt.br"][pal] as String
+	var body := ["pt.wh", "rm.#8b7f70", "pt.cm", "pt.wh", "ad.#8f8474"][pal] as String
+	var band := ["pt.ox", "pt.br", "pt.ox", "pt.bk", "pt.br"][pal] as String
 	var p := k.piece(nm, 1500.0)
 	var rng := RandomNumberGenerator.new()
 	rng.seed = 31 * i + pal
@@ -174,7 +192,7 @@ static func _way(k: Cd, q: Dictionary) -> void:
 	for p: Array in q["pts"]:
 		pts.append(v2(p[0], float(p[1]) - 404.0))
 	var w := float(q["w"]) * 0.5
-	var key := "cu.gy" if str(q["cls"]) == "avenue" else "terr"
+	var key := "cu.gy" if str(q["cls"]) == "avenue" else "track"
 	var prev: Array = []
 	for i in pts.size():
 		var a := pts[maxi(0, i - 1)]

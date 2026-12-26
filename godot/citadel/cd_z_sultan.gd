@@ -100,7 +100,7 @@ static func _ring(z: Node3D) -> void:
 	for a: float in [0.0, 0.25, 0.5, 0.75]:
 		var c := Vector3(cos(a * TAU) * 10.8, 2.6, sin(a * TAU) * 10.8)
 		z.probe(c, Vector3(5.0 if absf(c.x) > 1.0 else 24.0, 5.4, 24.0 if absf(c.x) > 1.0 else 5.0), {"box": true, "interior": true})
-	z.thing({"id": "sultan.ring", "p": Vector3(0, 1.4, -9.7), "kind": "look", "reach": 3.0})
+	z.thing({"id": "sultan.ring", "p": Vector3(0, 1.4, 9.7), "kind": "look", "reach": 3.0})
 
 
 ## what is painted on a bay's ceiling: the sun low, high and low again; the giant at midnight; the wheel of the Station between
@@ -451,7 +451,7 @@ static func _dice(z: Node3D) -> void:
 	k.sol_box(VAN.x - 0.66, 0.0, n.x - 0.05, VAN.x + 0.66, 0.80, f.x + 0.05)
 	# on it: the dice, where they always come to rest; a cup of horn to throw them from; at the guest's end the milk
 	for q: Array in [[-0.05, 0.905, 0.5], [0.16, 0.935, 1.2]]:
-		k.put(Craft.die(k, 0.034, "food.egg"), Transform3D(Basis(Vector3.UP, q[2]), T.call(q[0], q[1], 0.002)))
+		k.put(Craft.die(k, 0.034, "food.egg", 0.24), Transform3D(Basis(Vector3.UP, q[2]), T.call(q[0], q[1], 0.002)))
 	if not k.has_part("dice_cup"):
 		var p := k.piece("dice_cup")
 		p.lathe("horn", PackedVector2Array([v2(0.0, 0.0), v2(0.036, 0.0), v2(0.038, 0.004), v2(0.044, 0.105), v2(0.040, 0.105), v2(0.034, 0.010), v2(0.0, 0.008)]), 20)
@@ -488,7 +488,12 @@ static func _dice(z: Node3D) -> void:
 	Sets.on(z, r, 2, func(_L: float) -> void:
 		for q: Array in [[-2.42, 1], [2.42, 2]]:
 			k.put(Craft.quipu(k, 3.6, 2.7, q[1], ["wo.#6b1f18", "wo.#571812", "wo.#7d2a1e", "wo.#46120e"], 0.032), Transform3D(Basis.IDENTITY, Vector3(q[0], 4.18, 0.03)))
-			k.tube("silv", PackedVector3Array([Vector3(float(q[0]) - 1.86, 4.21, 0.05), Vector3(float(q[0]) + 1.86, 4.21, 0.05)]), 0.014, 8, true))
+			k.tube("silv", PackedVector3Array([Vector3(float(q[0]) - 1.86, 4.21, 0.05), Vector3(float(q[0]) + 1.86, 4.21, 0.05)]), 0.014, 8, true)
+		# past the last of them one cord more, without a knot in it, and at its end a tag of bone
+		k.tube("wo.#46120e", PackedVector3Array([Vector3(4.262, 4.20, 0.05), Vector3(4.268, 2.9, 0.045), Vector3(4.264, 1.66, 0.042)]), 0.0036, 5, true)
+		k.bx("food.egg", 4.244, 1.575, 0.038, 4.284, 1.662, 0.0425, 0.0015)
+		for i in 3:
+			k.bx("cu.bk", 4.249, 1.632 - 0.014 * i, 0.0424, 4.279 - 0.006 * float(i == 2), 1.6345 - 0.014 * i, 0.0428, 0.0))
 	Rooms.furnish(z, r, [["xanadu_court_milk_altar", 0.0, -7.4, 0.0]], {"cr": "bk", "tq": "wh"})
 	# three lamps in a row over the table, each a little less than the last
 	for q: Array in [[-2.1, 1.0], [0.6, 0.0], [3.3, 0.0]]:
@@ -943,7 +948,7 @@ static func _plain(z: Node3D) -> void:
 			k.tube("beam", PackedVector3Array([Vector3(x, 1.62, 0.0), Vector3(x, 1.66, 0.09)]), 0.011, 7, true)
 		k.put(Craft.robe(k, "mu.gy", "mu.br", 1.30), Transform3D(Basis.IDENTITY, Vector3(-1.9, 1.62, 0.10)))
 		k.bx("beam", 0.4, 1.30, 0.0, 1.3, 1.33, 0.18, 0.004, "n"))
-	k.put(Sets.boots(k, "gy"), Transform3D(Basis(Vector3.UP, 0.1), Rooms.p3(r, 1.0, 0, 0.55)))
+	k.put(Sets.slippers(k, "wo.#6b665b"), Transform3D(Basis(Vector3.UP, 0.1), Rooms.p3(r, 1.0, 0, 0.55)))
 	k.push(Transform3D(Basis.IDENTITY, Rooms.p3(r, -2.5, 1.33, -0.85)))
 	k.put(Parts.cup(k, "terr", 0.07), Transform3D.IDENTITY)
 	k.pop()

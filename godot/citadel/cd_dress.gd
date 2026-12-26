@@ -25,6 +25,14 @@ var _made := {}
 var _hue := {}
 
 
+## what stands where the catalogue has a picture painted: its own are flat signs, a hand's breadth across, and were left out: every such panel was a blank white board until
+## 2026-12-26. A plate of bronze where nothing else is said
+const PANEL := {"br_court_quetzal_council_throne": "carvw", "coyote_court_runnerbird_throne_bench": "carvw", "guari_court_bench_throne": "st.#8f8878", "iziz_vassal_governor_throne": "da.#4a1712",
+	"tabisti_court_ahedman_throne_divan": "tl.#16324a", "yuni_court_hyperboloid_throne": "zel.b", "xanadu_court_empty_seat": "da.#1a2130", "xanadu_court_milk_altar": "cal", "xanadu_court_dulcimer_shrine": "da.#33100f",
+	"xanadu_assay_weighing_table": "pp.#b9ab87", "xanadu_common_apothecary_chest": "pp.#b9ab87", "xanadu_common_scroll_rack": "pp.#b9ab87", "xanadu_common_tablet_rack": "pp.#b9ab87", "xanadu_court_card_cabinet": "pp.#b9ab87",
+	"xanadu_guild_goldsmith_display_case": "da.#33100f", "xanadu_order_lily_hospital_bed": "mu.#b9b09a", "xanadu_common_penstock_valve": "food.egg", "xanadu_court_moonglass_screen": "silv"}
+
+
 func _init(p_mats: Object) -> void:
 	mats = p_mats
 
@@ -125,17 +133,15 @@ func _groups(key: String, pal: Dictionary) -> Dictionary:
 			var i2 := I[t + 2] if not I.is_empty() else t + 2
 			var c := C[i0].to_rgba32() if not C.is_empty() else 0
 			if not by.has(c):
-				var g := ("own:%s:%d" % [key, (P["surfaces"] as Array).find(s)]) if s["gen_tex"] != null else _key(key, fam, C[i0] if not C.is_empty() else Color(0.5, 0.5, 0.5), pal, cloths)
+				var g: String = str(PANEL.get(key.get_slice("#", 0), "bron")) if s["gen_tex"] != null else _key(key, fam, C[i0] if not C.is_empty() else Color(0.5, 0.5, 0.5), pal, cloths)
 				if not out.has(g):
 					out[g] = Part.new()
-					if s["gen_tex"] != null:
-						(out[g] as Part).mat = s["material"]
 				by[c] = out[g]
 			var q: Part = by[c]
 			for i: int in [i0, i1, i2]:
 				q.v.append(V[i])
 				q.n.append(N[i])
-				q.u.append(U[i] if not U.is_empty() else Vector2(V[i].x + V[i].z, -V[i].y))
+				q.u.append(U[i] if not U.is_empty() and s["gen_tex"] == null else Vector2(V[i].x + V[i].z, -V[i].y))
 	_made[gid] = out
 	return out
 

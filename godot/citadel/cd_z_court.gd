@@ -215,7 +215,7 @@ static func _stones(z: Node3D, k: Cd) -> void:
 				_stone(k, m * float(rows[-1][0]) + t * (float(rows[-1][2])), -t * signf(float(rows[-1][2]) - float(rows[-1][1])), n % 1000)
 	z.set_meta("stones", n)
 	z.thing({"id": "court.stone", "p": Vector3(-3.3, 0.1, 9.4), "kind": "look", "reach": 2.2})
-	z.thing({"id": "court.blank", "p": Vector3(2.6, 0.1, -9.6), "kind": "look", "reach": 2.0})
+	z.thing({"id": "court.blank", "p": Vector3(4.91, 0.1, -8.25), "kind": "look", "reach": 2.0})
 
 
 ## one stone at p, read by who walks along f
@@ -735,11 +735,13 @@ static func _things(z: Node3D, k: Cd) -> void:
 		var at := Vector3(s * 9.4, 0, -38.6)
 		k.put(Parts.kiosk(k, 1.5, 2.6, 8, {"name": "court", "col": "cu.cm", "plinth": "poly", "face": "kash", "gold": "cal", "soffit": "cedar", "dkey": "bk.l"}), Transform3D(Basis.IDENTITY, at))
 		k.put(Parts.tray_table(k, 0.42, 0.72, "gbeat"), Transform3D(Basis.IDENTITY, at))
-		for j in 26:      # ivory counters, heaped
+		for j in 26:      # the tokens, of clay, heaped: pips on them for a number
 			var th := j * 2.4
 			var r := 0.055 * sqrt(float(j))
 			k.push(Transform3D(Basis(Vector3(cos(th), 0.3, sin(th)).normalized(), 0.35), at + Vector3(cos(th) * r, 0.75 + 0.055 * (1.0 - r / 0.3), sin(th) * r)))
-			k.lathe("alab", PackedVector2Array([v2(0.032, 0.0), v2(0.032, 0.008), v2(0.0, 0.008)]), 10)
+			k.lathe(["ad.#7d5a41", "ad.#6f4e38", "ad.#86634a"][j % 3], PackedVector2Array([v2(0.030, 0.0), v2(0.032, 0.004), v2(0.029, 0.009), v2(0.0, 0.0085)]), 14)
+			for i in 1 + (j * 5) % 7:
+				k.lathe_at("void", v2(cos(i * 2.4) * 0.0062 * sqrt(i * 2.2), sin(i * 2.4) * 0.0062 * sqrt(i * 2.2)), PackedVector2Array([v2(0.0024, 0.0092), v2(0.0, 0.0094)]), 6)
 			k.pop()
 		z.thing({"id": "court.tokens", "p": at + Vector3(0, 0.8, 0), "kind": "take", "reach": 2.4})
 		k.put(Parts.stand_lamp(k, 1.7, "g.amber", "gilt"), Transform3D(Basis.IDENTITY, at + Vector3(s * 2.2, 0, 0.8)))

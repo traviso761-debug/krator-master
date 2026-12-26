@@ -220,7 +220,7 @@ static func _bier(z: Node3D, k: Cd) -> void:
 	k.bx(WOOD, -4.44, 1.60, -1.95, -4.39, 1.70, 1.95, 0.008, "w")
 	for j in 8:
 		var w := -1.66 + 0.474 * j
-		k.put(Homes._shoes(k, 3, "wo.#6b665b"), Transform3D(Basis(Vector3.UP, PI * 0.5), Vector3(-4.20, 0.356, w)))
+		k.put(Homes._shoes(k, 3, "wo.#6b665b"), Transform3D(Basis(Vector3.UP, PI * 0.5).scaled(Vector3.ONE * [1.06, 0.93, 1.13, 0.98, 0.86, 1.19, 1.02, 0.90][j]), Vector3(-4.20, 0.356, w)))      # (of eight sizes)
 		k.tube("iron", PackedVector3Array([Vector3(-4.42, 1.65, w), Vector3(-4.30, 1.67, w)]), 0.009, 7, true)
 		var rows: Array = []      # (over the peg, down before and behind, and the two ends sewn to a ring)
 		for i in 15:
@@ -564,7 +564,7 @@ static func _wheels(z: Node3D, k: Cd) -> void:
 		k.flat("bron", PackedVector2Array([e * 1.42 - side2, e * 1.42 + side2, e * (R - 0.18) + side2, e * (R - 0.18) - side2]), F1 + 0.004)
 		if id == "white":      # (it goes to the kitchens, the baths and the household: it does not turn, and the hand is worn into it from trying)
 			z.use(at + Vector3(0, 1.0, 0), "Turn the white wheel", func() -> bool:
-				z.host.call("toast", "It does not turn. It is the only one with a name cut into the hub, and the name is “ours”.")
+				z.host.call("toast", "It does not turn. It is the only one for which they have a name down here, and the name is “ours”.")
 				return true)
 			continue
 		var st := {"on": true, "busy": false}

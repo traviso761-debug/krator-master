@@ -682,6 +682,27 @@ static func tray_table(k: Cd, r := 0.42, h := 0.42, key := "brass") -> String:
 	return nm
 
 
+## where people have gone: a paler way over a dark floor, through the points P (x, z), w metres broad
+static func trodden(k: Cd, P: Array, w: float, y := 0.0) -> void:
+	var line := PackedVector2Array()
+	for j in P.size() - 1:
+		var a: Vector2 = P[j]
+		var b: Vector2 = P[j + 1]
+		var a0: Vector2 = P[maxi(0, j - 1)]
+		var b1: Vector2 = P[mini(P.size() - 1, j + 2)]
+		for i in 8:
+			line.append(a.cubic_interpolate(b, a0, b1, i / 8.0))
+	line.append(P[P.size() - 1])
+	var l := PackedVector3Array()
+	var r := PackedVector3Array()
+	for j in line.size():
+		var t := (line[mini(j + 1, line.size() - 1)] - line[maxi(j - 1, 0)]).normalized()
+		var n := Vector2(-t.y, t.x) * w * 0.5
+		l.append(Vector3(line[j].x - n.x, y + 0.004, line[j].y - n.y))
+		r.append(Vector3(line[j].x + n.x, y + 0.004, line[j].y + n.y))
+	k.ribbon("worn.l", l, r)
+
+
 ## a stone hollowed by feet: a flat of its own in the stuff of the floor round it, level along its edges, and the polish that goes with it. r: its place (x, z). They stand
 ## side by side in z, facing x
 static func hollow(k: Cd, key: String, r: Rect2, y: float, deep: float, uo := Vector2.ZERO, apart := 0.12, polish := "worn") -> void:
