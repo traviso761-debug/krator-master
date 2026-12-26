@@ -17,6 +17,7 @@ extends RefCounted
 ## Who asks first stands nearest. Deterministic: no draws. Plain data; nothing here touches a node.
 
 const KSeats := preload("res://krator/kseats.gd")
+const KTownCaravan := preload("res://krator/sim/town/ktown_caravan.gd")
 const APART := 0.9          # metres from one who stands to the next
 const CLEAR := 0.35         # and to what he stands beside: half a body's breadth and a hand
 const TALL := 1.8           # of the air above the floor he has as much; higher up is another floor, or a roof
@@ -35,6 +36,7 @@ const BELL := 4             # and while the refuge bell rings, which calls every
 const ALWAYS := DAY | MEET | BELL      # a post
 const MOUNT := Vector3(9.6, 3.0, 9.6)       # the room a beast takes, with its wings, whichever way it stands
 const BEAST := Vector3(3.0, 4.0, 7.4)       # and on the road, with its load: the longcrawler is the broadest and the longest, the mammoth the highest
+const ROUND := Vector3(8.0, 4.0, 8.0)       # and where it turns round
 const PORTER := Vector3(2.0 * (APART - CLEAR), TALL, 2.0 * (APART - CLEAR))
 const AT_SEAT := 1.0        # as near to a seat as a post that is meant to be on it: a bench's middle is half a metre from its seats
 
@@ -84,6 +86,8 @@ func block_routes(caravans: Array[Dictionary], porters: Array[Dictionary], heigh
 				var p := bends[i - 1].lerp(bends[i], float(k) / parts)
 				line.append(Vector3(p.x, height.call(p.x, p.y), p.y))
 		_block_line(line, BEAST)
+		for p: Vector2 in KTownCaravan.turn_spots(c):
+			block(Vector3(p.x, height.call(p.x, p.y), p.y), 0.0, ROUND, true)
 	var paths := {}
 	for p: Dictionary in porters:
 		paths[p["path"]] = true                       # (many have the same)

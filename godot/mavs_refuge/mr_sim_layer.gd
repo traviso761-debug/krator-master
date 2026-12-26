@@ -35,6 +35,7 @@ const PORTER_M_SIM_MIN: float = 2.70
 const STRAIGHT_WAY_M: float = 25.0   # as far as people walk to a new place: they go in a straight line, and one much longer leaves the ground
 const CONVOY_M_SIM_MIN: float = 2.60
 const CONVOY_HEADWAY_M: float = 6.8 # >= 4.8 m sequential headway (`pitfalls.md §19`)
+const KTownCaravan := preload("res://krator/sim/town/ktown_caravan.gd")
 const EMBODY_RADIUS: float = 58.0
 const EMBODY_RELEASE_RADIUS: float = 78.0
 const EMBODY_INTERVAL: float = 0.65
@@ -915,6 +916,9 @@ func _init_ground_convoys_and_porters() -> void:
 			# Start near turnaround so even at realistic `1.3 m/s` stride, first delivery completes promptly!
 			"head_s": maxf(CONVOY_HEADWAY_M * 3.5, total_l - 85.0 - float(ti) * 35.0),
 			"dir": 1.0,
+			"gap": CONVOY_HEADWAY_M,
+			"ends": Vector2(CONVOY_HEADWAY_M * 3.0 + 4.0, total_l - 4.0),
+			"turn": 0.0,
 			"good": good_carry,
 			"carry_kg": init_carry_kg,
 			"units": units,
@@ -1783,17 +1787,9 @@ func _step_convoys_sim(dt_m: float) -> void:
 	var min_sep: float = 999.0
 	for cv: Dictionary in convoys:
 		var total_l: float = float(cv["len"])
-		var dir_f: float = float(cv["dir"])
-		var s: float = float(cv["head_s"]) + dir_f * CONVOY_M_SIM_MIN * dt_m
-		if s >= total_l - 4.0:
-			s = total_l - 4.0
-			cv["dir"] = -1.0
+		if KTownCaravan.walk(cv, CONVOY_M_SIM_MIN, dt_m):
 			_deliver_convoy_to_nearest_gate(cv)
-		elif s <= CONVOY_HEADWAY_M * 3.0 + 4.0:
-			s = CONVOY_HEADWAY_M * 3.0 + 4.0
-			cv["dir"] = 1.0
-			_deliver_convoy_to_nearest_gate(cv)
-		cv["head_s"] = s
+		var s: float = cv["head_s"]
 
 		var units: Array = cv["units"]
 		var prev_p := Vector2(1e9, 1e9)
@@ -2064,7 +2060,6 @@ static func _sample_poly(poly: PackedVector2Array, cum: PackedFloat32Array, s: f
 func _step_convoys_visual(dt: float, viewer_pos: Vector3) -> void:
 	for cv: Dictionary in convoys:
 		var s: float = float(cv["head_s"])
-		var dir_f: float = float(cv["dir"])
 		var total_l: float = float(cv["len"])
 		var units: Array = cv["units"]
 		for ui: int in range(units.size()):
@@ -2076,9 +2071,8 @@ func _step_convoys_visual(dt: float, viewer_pos: Vector3) -> void:
 			var us: float = clampf(s - float(ui) * CONVOY_HEADWAY_M, 0.0, total_l)
 			var pose: Dictionary = _sample_poly(cv["poly"] as PackedVector2Array, cv["cum"] as PackedFloat32Array, us)
 			var p2: Vector2 = pose["pos"]
-			var d2: Vector2 = (pose["dir"] as Vector2) * dir_f
 			root.position = Vector3(p2.x, ground_at.call(p2.x, p2.y), p2.y)
-			root.rotation.y = atan2(d2.x, d2.y)
+			root.rotation.y = KTownCaravan.yaw(cv, pose["dir"])
 
 			var ap: AnimationPlayer = frec.get("anim_player") as AnimationPlayer
 			if ap != null and root.position.distance_to(viewer_pos) < 520.0:

@@ -7,6 +7,7 @@ const KTownGovern := preload("res://krator/sim/town/ktown_govern.gd")
 const KTownSpoil := preload("res://krator/sim/town/ktown_spoil.gd")
 const KTownMoney := preload("res://krator/sim/town/ktown_money.gd")
 const KTownRota := preload("res://krator/sim/town/ktown_rota.gd")
+const KTownCaravan := preload("res://krator/sim/town/ktown_caravan.gd")
 const KTownPlaces := preload("res://krator/sim/town/ktown_places.gd")
 const KSeats := preload("res://krator/kseats.gd")
 
@@ -309,12 +310,22 @@ func _at_work() -> void:
 ## two benches stand, one in the road
 func _beside_the_road() -> void:
 	var hill := func(x: float, _z: float) -> float: return maxf(0.0, x - 10.0) * 0.5
-	var caravan := {"poly": PackedVector2Array([Vector2(0.0, -30.0), Vector2.ZERO, Vector2(40.0, 0.0)])}
+	var caravan := {"poly": PackedVector2Array([Vector2(0.0, -30.0), Vector2.ZERO, Vector2(40.0, 0.0)]), "cum": PackedFloat32Array([0.0, 30.0, 70.0]), "len": 70.0,
+		"units": [{}], "gap": 6.8, "ends": Vector2(10.0, 62.0), "head_s": 61.0, "dir": 1.0, "turn": 0.0}
 	var porter := {"path": PackedVector3Array([Vector3(-20.0, 0.0, -10.0), Vector3(-20.0, 0.0, 10.0), Vector3(-20.0, 9.0, 10.0), Vector3(-20.0, 9.0, 30.0)])}
 	var p := KTownPlaces.new()
 	p.block_routes([caravan] as Array[Dictionary], [porter, porter] as Array[Dictionary], hill)
 	ok("routes: not in the road, but beside it", not p.is_free(Vector3(1.8, 0.0, -15.0)) and p.is_free(Vector3(1.9, 0.0, -15.0)) and not p.is_free(Vector3(8.0, 0.0, -1.8)))
 	ok("routes: nor beyond its bend, where the beasts turn round", not p.is_free(Vector3(0.0, 0.0, 4.0)) and p.is_free(Vector3(0.0, 0.0, 4.1)) and not p.is_free(Vector3(-4.0, 0.0, 0.0)))
+	ok("routes: nor beside the road where they do at its ends", not p.is_free(Vector3(4.3, 0.0, -20.0)) and p.is_free(Vector3(4.4, 0.0, -20.0)))
+	var there := KTownCaravan.walk(caravan, 2.0, 0.6)
+	var looks := []
+	for k: int in 5:
+		looks.append(roundi(rad_to_deg(KTownCaravan.yaw(caravan, Vector2.RIGHT))))
+		if KTownCaravan.walk(caravan, 2.0, KTownCaravan.TURN_MIN / 4.0):
+			there = false
+	ok("caravan: at the end of its road it stands, turns half round slowly, and goes back", there and looks == [90, 62, 0, -62, -90] and
+		is_equal_approx(caravan["head_s"], 62.0 - 2.0 * KTownCaravan.TURN_MIN / 4.0), "%s, at %.2f m" % [looks, caravan["head_s"]])
 	ok("routes: up the hill, not under it or in the air over it", not p.is_free(Vector3(30.0, 10.0, 0.0)) and p.is_free(Vector3(30.0, 5.0, 0.0)) and p.is_free(Vector3(30.0, 18.0, 0.0)))
 	ok("routes: a porter needs as much room as anybody", not p.is_free(Vector3(-20.8, 0.0, 0.0)) and p.is_free(Vector3(-21.0, 0.0, 0.0)))
 	ok("routes: his path upstairs is in nobody's way downstairs", not p.is_free(Vector3(-20.0, 9.0, 20.0)) and p.is_free(Vector3(-20.0, 0.0, 20.0)))

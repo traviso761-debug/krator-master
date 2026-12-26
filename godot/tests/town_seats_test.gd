@@ -12,6 +12,7 @@ extends SceneTree
 ##   godot --headless --path godot --script res://tests/town_seats_test.gd [-- --town=girder]
 
 const KSeats := preload("res://krator/kseats.gd")
+const KTownCaravan := preload("res://krator/sim/town/ktown_caravan.gd")
 const KTownPlaces := preload("res://krator/sim/town/ktown_places.gd")
 const TOWNS := {"girder": "res://girder.tscn", "mavs_refuge": "res://mavs_refuge.tscn", "pinnacle_rock": "res://pinnacle_rock.tscn"}
 const ON_M := 0.05            # as near to the seat's place as counts as on it
@@ -109,6 +110,8 @@ func _town(town: String) -> void:
 	ok("every caravan has its beasts", beasts.all(func(b: Array) -> bool: return b[1].size.x > 1.5), "looked at %d" % beasts.size())
 	await _roads_clear(beasts.filter(func(b: Array) -> bool: return not NOT_YET.get(town, []).any(
 		func(spot: Vector3) -> bool: return Vector2(b[0].origin.x - spot.x, b[0].origin.z - spot.y).length() < spot.z)))
+	var turn := _turn_round()
+	ok("at the ends of their roads the beasts stand and turn round slowly", turn[0] > 175.0 and turn[1] < 5.0 and turn[2] < 0.05, "%.0f degrees, %.1f and %.2f m a frame" % turn)
 	var paving := _paving_off()
 	if paving[1] > 0.0:
 		ok("the country roads are paved where the ground is drawn, and the caravans walk on that", paving[0] < paving[1] / 30.0, "%d of %d m2 off it" % paving)
@@ -300,7 +303,7 @@ func _porters() -> Array:
 
 
 ## the caravans led along the whole of their roads, half a metre at a time -> [where the first beast is drawn, how big the bulkiest of them is with
-## its load, whichever way they go] each time
+## its load, whichever way they go] each time; and where they turn round, every one of them, a sixteenth of the turn at a time
 func _beasts() -> Array:
 	var caravans: Array = sim.get("convoys")
 	var boxes := []
@@ -317,14 +320,52 @@ func _beasts() -> Array:
 	for i: int in ceili(caravans.map(func(cv: Dictionary) -> float: return cv["len"]).max() * 2.0):
 		for cv: Dictionary in caravans:
 			cv["head_s"] = i * 0.5
+			cv["turn"] = 0.0
 		sim.call("_step_convoys_visual", 0.0, Vector3.INF)
 		for c: int in caravans.size():
 			if i * 0.5 < caravans[c]["len"]:
 				all.append([(caravans[c]["units"][0]["root"] as Node3D).global_transform, boxes[c]])
+	for end: String in ["x", "y"]:
+		for k: int in 17:
+			for cv: Dictionary in caravans:
+				cv["head_s"] = cv["ends"][end]
+				cv["turn"] = KTownCaravan.TURN_MIN * k / 16.0
+			sim.call("_step_convoys_visual", 0.0, Vector3.INF)
+			for c: int in caravans.size():
+				for unit: Dictionary in caravans[c]["units"]:
+					all.append([(unit["root"] as Node3D).global_transform, boxes[c]])
 	for c: int in caravans.size():
 		caravans[c]["head_s"] = heads[c]
+		caravans[c]["turn"] = 0.0
 	sim.call("_step_convoys_visual", 0.0, Vector3.INF)
 	return all
+
+
+## the caravans led to both ends of their roads and away again, frame by frame -> [how far a beast turned in all at the least, and the farthest it
+## turned and it went in one frame while it did, in degrees and metres]
+func _turn_round() -> Array:
+	var r := [INF, 0.0, 0.0]
+	for cv: Dictionary in sim.get("convoys"):
+		var was := [cv["head_s"], cv["dir"]]
+		for dir: float in [1.0, -1.0]:
+			cv.merge({"dir": dir, "head_s": (cv["ends"].y if dir > 0.0 else cv["ends"].x) - dir * 0.01, "turn": 0.0}, true)
+			var all := 0.0
+			var beast: Node3D = cv["units"][-1]["root"]
+			sim.call("_step_convoys_visual", 0.0, Vector3.INF)
+			for i: int in 200:
+				var before := beast.global_transform
+				sim.call("_step_convoys_sim", FRAME_S / 3.0)
+				sim.call("_step_convoys_visual", 0.0, Vector3.INF)
+				if i > 0 and cv["turn"] == 0.0:
+					break
+				var by := rad_to_deg(before.basis.z.angle_to(beast.global_transform.basis.z))
+				all += by
+				r[1] = maxf(r[1], by)
+				r[2] = maxf(r[2], before.origin.distance_to(beast.global_transform.origin))
+			r[0] = minf(r[0], all)
+		cv.merge({"head_s": was[0], "dir": was[1], "turn": 0.0}, true)
+	sim.call("_step_convoys_visual", 0.0, Vector3.INF)
+	return r
 
 
 ## where these beasts and the porters come by, every half metre, and round each of them the half breadth of one who stands there (BODY_M is that
