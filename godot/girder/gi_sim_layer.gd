@@ -853,7 +853,7 @@ func _init_rural_convoys_and_porters() -> void:
 	var convoy_goods: Array[String] = ["grain", "roasted_meat", "cured_hides", "silk_cloth", "scrap_iron", "fungus_ale", "leather_tack", "dried_fish"]
 	for ti: int in range(mini(6, trails_arr.size())):
 		var tr_d: Dictionary = trails_arr[ti]
-		var pts2: Array = tr_d["pts"]
+		var pts2: Array = layout.call("beasts_way", tr_d)
 		if pts2.size() < 2:
 			continue
 		var poly := PackedVector2Array()

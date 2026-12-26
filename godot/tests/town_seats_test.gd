@@ -7,8 +7,8 @@ extends SceneTree
 ## rings (Mav's Refuge has none) everybody has a place of his own there: of 2600 in Girder 539 stood in a wall, of 3916 in Pinnacle Rock 1183
 ## in somebody else and 475 in the Garden's rock. None of these places and no seat is where a caravan or a porter comes along: 338, 526 and 128
 ## were. And the caravans go round the houses, the tents, the trees and whatever else is built: 370 m of 2655 of their roads in Girder and 992 m
-## of 5983 in Mav's Refuge led through them, and in Pinnacle Rock one went through a tent of the moot and into its fire. The towns run in their
-## own scenes; two at a time in lanes:
+## of 5983 in Mav's Refuge led through them, and in Pinnacle Rock one went up a flight of steps, through a tent of the moot and into its fire.
+## The towns run in their own scenes; two at a time in lanes:
 ##   godot --headless --path godot --script res://tests/town_seats_test.gd [-- --town=girder]
 
 const KSeats := preload("res://krator/kseats.gd")
@@ -24,11 +24,11 @@ const STEP_M := 0.12          # what is lower than this a beast steps over
 const DRAWN := 1 << 19        # the physics layer of what _drawn_near makes solid, and all the others
 const SOLID := 0xFFFFFFFF ^ DRAWN
 const NOT_BUILT := ["TerrainRoot", "WaterRoot", "HypertreesRoot", "FloraRoot", "SimRoot", "RuralCountryRoads"]     # the land and what grows on it, whoever goes about, the paving
-# where a beast in Pinnacle Rock is in something all the same (x, z and how far round): on the steps to the Great Stair, as it is always upright; in the
-# foot of the rock beside the lift; on the edges of the fields along the track from the west gate; and in the posts of that gate and the north-west one,
-# which none gets to, since they turn round 14 m from where a track begins. It may go through the forest gate, which is only kept clear of people, and
-# south of 1600 m the ground has no collider
-const NOT_YET := {"pinnacle_rock": [Vector3(-27, 692, 62), Vector3(-17, -612, 20), Vector3(-679, 392, 43), Vector3(-823, 475, 7), Vector3(-639, 69, 7),
+# where a beast in Pinnacle Rock is in something all the same (x, z and how far round): in the foot of the rock beside the lift, and on the edges of the
+# fields along the track from the west gate; and where none gets to, as they turn round 14 m from where a road begins: on the last steps of the Great
+# Stair, and in the posts of the west gate and the north-west one. It may go through the forest gate, which is only kept clear of people, and south of
+# 1600 m the ground has no collider
+const NOT_YET := {"pinnacle_rock": [Vector3(-17, -612, 20), Vector3(-679, 392, 43), Vector3(-30, 753, 5), Vector3(-823, 475, 7), Vector3(-639, 69, 7),
 	Vector3(0, 1259, 5), Vector3(0, 2000, 400)]}
 const KEPT_CLEAR := {"girder": Vector3(60.0, 35.2, 60.0), "pinnacle_rock": Vector3(0.0, 250.0, -186.0)}      # a tower's stairs, the Garden's rock
 

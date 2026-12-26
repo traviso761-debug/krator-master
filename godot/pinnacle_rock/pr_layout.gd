@@ -981,7 +981,8 @@ func _build_pads_and_roads() -> void:
 		stair_g.append(Vector2(float((g_v as Array)[0]), float((g_v as Array)[2])))
 	# (the moot stands where this path and the forest road would meet: they go round its tents and its fire, and meet past its hitching rail)
 	var rail := Vector2(22.0, 820.0)
-	ground_trails.append({"id": "way_stair_path", "pts": _thin2(stair_g, 24.0) + [Vector2(-24.0, 768.0), Vector2(11.0, 796.0), Vector2(21.0, 807.0), rail, Vector2(20.0, 824.4)]})
+	var steps := _thin2(stair_g, 24.0)
+	ground_trails.append({"id": "way_stair_path", "steps": steps.size() - 1, "pts": steps + [Vector2(-24.0, 768.0), Vector2(11.0, 796.0), Vector2(21.0, 807.0), rail, Vector2(20.0, 824.4)]})
 	for rd_v: Variant in (R.get("roads", []) as Array):
 		var rp: Array = []
 		for q_v: Variant in ((rd_v as Dictionary).get("pts", []) as Array):

@@ -2019,6 +2019,7 @@ func _build_ground_precincts_and_camps() -> void:
 	# house, tent, fence, trunk, giant root and shore, and no road ends on another (tests/town_seats_test.gd goes along them with the caravans).
 	#   "stops"  the points that are places of the path graph (all of them where it is left out); the others are only bends
 	#   "foot"   from this point on it is a way for people (0: a street, no caravan and no highway)
+	#   "steps"  up to this point it is a flight of steps, for people as well: the caravan turns round at its foot (Pinnacle Rock)
 	ground_trails = [
 		# the oil yard and its gate -> under the coterie's palisade to its quay -> the west portage quay -> past the NW clan camp and gate lift, round
 		# the gate tree's roots -> sanctuary, hollow, ferry landing -> the works' yard -> along the shore round the east gate tree -> its lift and camp
@@ -2389,7 +2390,7 @@ func _build_nav_graph() -> void:
 ## the points of a ground trail that its caravans go along, fewer than two where it is a street for people
 func beasts_way(trail: Dictionary) -> Array:
 	var pts: Array = trail["pts"]
-	return pts.slice(0, int(trail.get("foot", pts.size())) + 1)
+	return pts.slice(int(trail.get("steps", 0)), int(trail.get("foot", pts.size())) + 1)
 
 
 func nearest_nav_node(world_pos: Vector3, max_dist: float = 1e9) -> int:
