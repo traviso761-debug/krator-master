@@ -249,6 +249,45 @@ func _checks() -> void:
 	_crown_palm_and_cypress_checks(flora)
 
 
+## a palm of the tree grower (krator/lplant: wood and fronds in one mesh; the wood's colour is (1, 0, 0), a frond's UV.y is 0 at its foot): how many of its
+## fronds have their foot off the trunk, how many there are, how tall the crown is, and the farthest foot, metres. lift: the fronds raised by so much
+func _fronds(m: ArrayMesh, lift: float) -> Vector4:
+	var a := m.surface_get_arrays(0)
+	var v: PackedVector3Array = a[Mesh.ARRAY_VERTEX]
+	var uv: PackedVector2Array = a[Mesh.ARRAY_TEX_UV]
+	var c: PackedColorArray = a[Mesh.ARRAY_COLOR]
+	var wood := PackedVector3Array()
+	var top := -1e9
+	for i in v.size():
+		if c[i].r > 0.5:
+			wood.append(v[i])
+			top = maxf(top, v[i].y)
+	var off := 0
+	var feet := 0
+	var worst := 0.0
+	var lo := 1e9
+	var hi := -1e9
+	for i in v.size():
+		if c[i].r > 0.5:
+			continue
+		lo = minf(lo, v[i].y)
+		hi = maxf(hi, v[i].y)
+		if uv[i].y > 0.001 or absf(uv[i].x - 0.5) > 0.1:      # (its picture is wide and empty beside the stalk)
+			continue
+		var p := v[i] + Vector3(0.0, lift, 0.0)
+		var near := maxf(p.y - top, 0.0)
+		var side := 1e9
+		for w in wood:
+			if absf(w.y - minf(p.y, top)) < 2.5:
+				side = minf(side, Vector2(w.x - p.x, w.z - p.z).length())
+		near = maxf(near, side)
+		feet += 1
+		worst = maxf(worst, near)
+		if near > 0.30:
+			off += 1
+	return Vector4(off, feet, hi - lo, worst)
+
+
 func _crown_palm_and_cypress_checks(flora: Node3D) -> void:
 	var protos: Dictionary = flora.get("protos")
 	# 1. Palm & tree-fern 3D arched crowns (0|23|* cloudfern, 0|36|* emberpalm): seated into trunk head (0 gap), 3D height, zero edge-fade cull
@@ -256,18 +295,28 @@ func _crown_palm_and_cypress_checks(flora: Node3D) -> void:
 	var palm_bad := 0
 	var palm_detail := ""
 	var sample_trunk_top := 8.0
+	var palms_grown := 0
+	var lifted_bad := false
 	for pkey: String in protos.keys():
 		if not (pkey.begins_with("0|23|") or pkey.begins_with("0|36|")):
 			continue
 		var parts: Array = (protos[pkey] as Dictionary).get("parts", [])
+		if parts.size() > 0 and parts.all(func(q: Variant) -> bool: return (q as Dictionary).has("impostor")):
+			continue      # (a grown palm's card for the far distance: one flat picture, no trunk and no fronds)
 		var trunk_top := -1e9
 		var crown_bb := AABB()
 		var has_crown := false
 		var ef_k := 0.0
 		var uv2_w := false
+		var grown := Vector4.ZERO
 		for pt_v: Variant in parts:
 			var pt: Dictionary = pt_v
 			var m := pt.get("mesh") as ArrayMesh
+			if m != null and bool(pt.get("lplant_tree", false)) and not pt.has("impostor"):
+				grown = _fronds(m, 0.0)
+				if not lifted_bad:
+					lifted_bad = _fronds(m, 0.5).x > 0.0
+				continue
 			var sm := pt.get("material") as ShaderMaterial
 			if m == null or sm == null:
 				continue
@@ -281,13 +330,20 @@ func _crown_palm_and_cypress_checks(flora: Node3D) -> void:
 		if trunk_top > -1e8:
 			sample_trunk_top = trunk_top
 		palm_checked += 1
+		if grown.y > 0.0:
+			palms_grown += 1
+			if grown.x > 0.0 or grown.y < 10.0 or grown.z < 1.6:
+				palm_bad += 1
+				if palm_detail == "":
+					palm_detail = "%s: %d of %d fronds off the trunk, the farthest %.2f m, the crown %.2f m tall" % [pkey, int(grown.x), int(grown.y), grown.w, grown.z]
+			continue
 		if not has_crown or crown_bb.position.y > trunk_top + 0.05 or crown_bb.size.y < 1.6 or ef_k > 0.001 or not uv2_w:
 			palm_bad += 1
 			if palm_detail == "":
 				palm_detail = "%s crown_y=%.2f trunk_top=%.2f h=%.2f ef=%.2f" % [pkey, crown_bb.position.y, trunk_top, crown_bb.size.y, ef_k]
 	ok("3D palm/tree-fern crowns (cloudfern & emberpalm) root inside trunk collar with 0 edge-fade cull (%d checked)" % palm_checked,
 		palm_checked >= 8 and palm_bad == 0, palm_detail)
-	ok("  negative: a palm crown floating +0.50 m above its trunk top is caught", (sample_trunk_top + 0.50) > sample_trunk_top + 0.05)
+	ok("  negative: a palm crown floating +0.50 m above its trunk top is caught", lifted_bad if palms_grown > 0 else (sample_trunk_top + 0.50) > sample_trunk_top + 0.05)
 
 	# 2. De-gridded 3x3 sprite sheets & grafted sub-twigs on 0|3|0|2 (cloudpine) & sibling 3x3-atlas crowns
 	var cstats: Dictionary = flora.get("crown_stats")

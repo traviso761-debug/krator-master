@@ -43,6 +43,7 @@ uniform sampler2D leaf_texture : source_color, repeat_disable, filter_linear_mip
 uniform sampler2D leaf_normal : hint_normal;
 uniform float leaf_normal_map_depth = -2.0;
 uniform float leaf_alpha_scissors_threshold : hint_range(0.0, 1.0, 0.01) = 0.4;
+uniform float leaf_far = 1.0;              // (KRATOR: for the plant's far card alone, shaders/tree_card.gdshader)
 uniform vec4 leaf_cut_far = vec4(-1.0);      // KRATOR 15: the cut 3.4, 2.4 and 1.4 levels finer than the cap, and at the cap (-1: as near)
 uniform float leaf_roughness : hint_range(0.0, 1.0, 0.01) = 0.8;
 uniform float leaf_specular : hint_range(0.0, 1.0, 0.01) = 1.0;
@@ -141,7 +142,7 @@ void vertex() {
 	vec2 wind_pos = inst.xz * 0.1 * wind_scale + t * 0.4 * wind_speed;
 	float lean_ph = random(inst.xz + 7.0) * TAU;
 	vec2 lean = won * wl.xz * 1.6 * (0.9 + 0.6 * sin(t * 0.45 + lean_ph));
-	VERTEX.xz += ((sin(wind_pos) * 1.5 + sin(wind_pos * 2.0357) + sin(wind_pos * 4.13565) * 0.5) * wk + lean) * pow(VERTEX.y * 0.02, 2.0) * wind_power * large_wind_power;
+	VERTEX.xz += ((sin(wind_pos) * 1.5 + sin(wind_pos * 2.0357) + sin(wind_pos * 4.13565) * 0.5) * wk + lean) * pow(max(VERTEX.y, 0.0) * 0.02, 2.0) * wind_power * large_wind_power;      // (pow of a foot under the ground is no number: its triangles were gone)
 
 	// KRATOR 4
 	screen_vertex = mat3(VIEW_MATRIX) * mat3(MODEL_MATRIX) * (VERTEX - leaf_center_position);

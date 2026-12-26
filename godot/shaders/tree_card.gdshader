@@ -37,6 +37,8 @@ uniform float random_scale_power = 0.16;
 uniform float leaf_roughness = 0.8;
 uniform float leaf_specular = 1.0;
 uniform float trunk_specular = 0.16;
+// a palm's crown is a few fronds, half of them seen from below: lit here as one with a thousand leaves it was up to twice as bright as the plant itself
+uniform float leaf_far = 1.0;
 
 varying vec2 v_uv;                 // 0..1 over the card
 varying flat vec4 v_cell;          // the view's cell in the eight by eight, and where between its corners the eye stands
@@ -195,7 +197,7 @@ void fragment() {
 		// (a texel is part leaf, part bark: of what is light in it the leaf's part is the larger, the paler the leaves; a ginkgo's unheld fourth was
 		// as bright as all the rest)
 		float dull = min(0.10 / max(dot(v_all, vec3(0.2126, 0.7152, 0.0722)), 1e-3), 1.0);
-		lin = mix(lin, land_greened_in(lin, v_all), v_leaf / (v_leaf + (1.0 - v_leaf) * dull)) * (1.0 + (grain.b - 0.47) * 1.1 * much);
+		lin = mix(lin, land_greened_in(lin, v_all), v_leaf / (v_leaf + (1.0 - v_leaf) * dull)) * (1.0 + (grain.b - 0.47) * 1.1 * much) * mix(1.0, leaf_far, v_leaf);
 		float luma = dot(lin, vec3(0.2126, 0.7152, 0.0722));
 		float bark_ao = clamp(mix(0.56, 1.0, smoothstep(0.03, 0.34, luma)), 0.45, 1.0);
 		v_snow = frost_k(n_w, wp);

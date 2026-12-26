@@ -40,8 +40,18 @@ A preset is an axiom and rules, in the bracketed L-system notation with paramete
 ## The mesh
 
 - **Round, continuous wood.** Each branch is one tube swept along its points: rings on parallel-transported frames,
-  shared between segments, so a bough is round and unbroken, not a stack of planks. Ring sides by radius (7, 5, 3 at
-  LOD 0). A child branch starts sunk into its parent along its own heading; a tip closes to a fine point.
+  shared between segments, so a bough is round and unbroken, not a stack of planks. Ring sides by radius (`LODS`, up to 22 at LOD 0, 18 at LOD 1, 8 at LOD 2).
+  A child branch starts sunk into its parent along its own heading; a tip closes to a fine point.
+- **The trunk's foot** (2026-12-26, `_foot`, `FOOT`; `--old-trunks`): over the last few of its own radii a trunk spreads into four to six roots of uneven size, by the preset's
+  `flare`, and it goes on nine tenths of its radius under the ground, for a tree on a slope; higher up it is a little out of round. Until then a trunk had five
+  sides at the most in the world (a near tree is drawn from LOD 1), and a metre-thick one ten steps off was a board standing on the turf. Not a leaf moved for it.
+- **The fork** (2026-12-26, `wood`, `fork_r`; `--old-trunks`): a bole that ends in two boughs or more keeps its girth up to there, and each bough starts inside it, its outer side
+  flush with the bole's wall, goes up beside it for a little and leaves on its own line from where that has come as far out; a leader, which hardly leans, goes up the middle.
+  Until then the bole was thinned to seven tenths there and every bough began at the one point it ended in: an hourglass, once the trunk was round. `lplant_test` cuts five kinds
+  level at twenty heights and asks how narrow they get.
+- **Bodies** (2026-12-26, `body`): a branch with a cross-section of its own (`#(flat, ribs, deep, turn)`) is not a tube but a skin: a cactus's pad, a barrel's flutes, a winged stem. With
+  the preset's `own_r` its radii are the rules' own, in metres (`!(r)`), and it ends in a dome. **Straps and flowers** (`L` modes 6 and 7, `_laid_leaf`): a long leaf in several
+  segments that springs out along its heading and bends over by its own weight, and a shallow cup that faces along it.
 - **Taper by the pipe model.** At every point r = r_tip x n^(1/e), n the tips at or beyond it (e = 2.3): a stem thickens
   toward the root crown as it gathers its twigs.
 - **Leaves.** Each `L` is a V-folded card (4 triangles) whose axis is the twig's heading lifted toward the light and out
@@ -116,8 +126,8 @@ cone, column; the file's header). Each variant's height is drawn in the species'
 species' radius (`fit_h`, `fit_r`: a length scale, then a plan scale within 0.55 to 1.25), its bole solved to the
 species' rb (`r_root`), and its far LODs drop wood by the tree's size (`lod_r_k`). Colour: the tint is the species'
 mean leaf colour over the card's measured mean (both linear), with a neutral per-plant gradient, so the card keeps its
-detail and takes the species' colour. Not ported, staying the kit's: palms, the tree fern, frills, cacti, the lotus
-trumpet, desert rose, violet plantain, serpent stalk, breaker crown, hive lily (no fork draws them).
+detail and takes the species' colour. Not ported, staying the kit's: the lotus trumpet, serpent stalk, breaker crown, hive
+lily (no fork draws them). The palms, the tree ferns, the frills, the cacti, the desert rose and the violet plantain are grown since 2026-12-26 ("The big plants" below).
 
 Measured (variant 0, LOD0/1/2 triangles): from 5.5k (cacao) to 75k (the 27 m chestnut-leaved oak), 400 to 5,300 cards,
 40 to 900 ms; `lplant_test.gd` holds every species in its band, near its radius, under [120000, 45000, 15000].
@@ -163,8 +173,16 @@ it is used; `--old-sprays` reads them all as before.
 
 **The ranges' three conifers** (2026-12-26): `agatepine` (habit `pine`: whorls of long boughs that turn up at the ends, bare below), `mistspruce`
 (`spire`: a narrow cone of boughs that hang and lift again, their side sprays rolled so none lies flat as a blade) and `krummholz` (`krumm`: a mat low to the ground, its longest
-boughs away from the wind, three short leaders in the middle). The kit's builder (`godot/xanadu/xa_station_flora.gd`) hangs three to five
+boughs away from the wind, three short leaders in the middle). The swirlbark ribbonpine (`swirlpine`) wears needles of its own colour since then: `card.pine`'s are green with orange twigs, and
+tinted to gold every spray had a bright yellow outline (`tools/bake_plant_sheets.py ribbonpine`; the old ones with `--old-conifers`). The kit's builder (`godot/xanadu/xa_station_flora.gd`) hangs three to five
 cards two to three metres long on a bough; `--old-conifers` keeps it. They need no new library: `KLPlantSwap` runs after its cache at every start.
+
+**The big plants** (2026-12-26, `FAT` and `_fat` in `lplant_xanadu.gd`; `--old-succulents`): the bottle palm, dragon fruit, prickly pear, desert rose, silver fan palm, cloud
+tree-fern, ember palm, violet plantain, traveller's palm, barrel frill and chasm frill. All stem, or a few great leaves on a fat one: the kit drew them as smooth cones,
+square beams, faceted lumps and flat blades, and beside a path they were the crudest things in sight. Same designs and heights, grown with bodies, straps and flowers out of eight
+pictures (`godot/data/xanadu-trees/tex/`, cut from the project's own cards by `godot/tools/bake_plant_sheets.py`; run `tools/lplant_leaf_cuts.py` after it). `H` is the height the world
+draws them at (`KLPlantSwap` scales a variant by its top; what is under the ground does not count), `wood` beside it how high the stem ends, under a palm's leaves, and `fit_r` is left out: a plant with its own girth is not to be squeezed.
+From 1,630 (violet plantain) to 5,220 triangles (dragon fruit) in the near stage, 460 (silver fan) to 1,450 (prickly pear) in the middle one.
 
 The kit's barks and fuller crowns (fourth pass): every species the kit dresses with one of its own barks takes the same map
 (`KBARK` in `lplant_xanadu.gd`, after `xa_flora.gd`'s look pass: bark0 the whorl stripes, bark1 the agate, bark2 mottled,

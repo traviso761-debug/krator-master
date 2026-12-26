@@ -924,6 +924,7 @@ static func dress_materials(protos: Dictionary, repo: String, tex_cache: Diction
 	sm_fold.set_shader_parameter("rest_tilt", 0.75)
 	sm_fold.set_shader_parameter("open_tilt", 1.34)
 	sm_fold.set_shader_parameter("shut_tilt", 0.12)
+	sm_fold.set_shader_parameter("far_even", 0.0 if OS.get_cmdline_user_args().has("--old-spindles") else 1.0)
 	var sk_a := _tex(lib_dir + "organic.pleat.skin/albedo.jpg", "albedo", tex_cache)
 	var sk_n := _tex(lib_dir + "organic.pleat.skin/normal.jpg", "normal", tex_cache)
 	if sk_a != null:

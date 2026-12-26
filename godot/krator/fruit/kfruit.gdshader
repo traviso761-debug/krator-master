@@ -122,7 +122,7 @@ void vertex() {
 			float lean_ph = kfruit_rand(inst.xz + 7.0) * TAU;
 			vec2 lean = won * wl_tree.xz * 1.6 * (0.9 + 0.6 * sin(t * 0.45 + lean_ph));
 			pivot_p.xz += ((sin(wind_pos) * 1.5 + sin(wind_pos * 2.0357) + sin(wind_pos * 4.13565) * 0.5) * wk + lean)
-				* pow(pivot.y * 0.02, 2.0) * tree_wind_power * large_wind_power;
+				* pow(max(pivot.y, 0.0) * 0.02, 2.0) * tree_wind_power * large_wind_power;
 			float rf = kfruit_rand(inst.xz);
 			inst_scale = (rf - 0.5) * random_scale_power + 1.0;
 		}

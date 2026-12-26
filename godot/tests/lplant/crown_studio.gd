@@ -62,8 +62,9 @@ func _go() -> void:
 	var lod := int(_arg("--lod", "1"))
 	var hours := _arg("--hours", "8.6").split_floats(",")
 	for key: String in _arg("--only", "hyrcanoak").split(",", false):
-		var sp: Dictionary = XA.SPECIES.get(key, {})
-		var hh: Array = sp.get("H", [12.0, 12.0])
+		# (another land's by its whole name: oi.rift_larch)
+		var pr0 := LL.preset(key if key.contains(".") else "xa." + key)
+		var hh: Array = (XA.SPECIES.get(key, {}) as Dictionary).get("H", pr0.get("fit_h", [12.0, 12.0]))
 		var H := (float(hh[0]) + float(hh[1])) * 0.5
 		var pk := "studio|%s|1" % key
 		var protos := {pk: {"H": H, "parts": [{}]}}
@@ -87,7 +88,7 @@ func _go() -> void:
 				mi.material_override = m
 				holder.add_child(mi)
 			else:
-				_kit(holder, part["mesh"], LL.preset("xa." + key))
+				_kit(holder, part["mesh"], pr0)
 		for h: float in hours:
 			sky.set("hour", h)
 			for i in 6:

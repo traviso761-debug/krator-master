@@ -13,12 +13,17 @@ extends RefCounted
 ## turtle so its left axis is level ($(1) also levels its heading), ~(a) turns it a degrees round the world's up (a helix:
 ## a braid), !(k) widens the branch k times from here on (a bottle bole; a child branch starts at 1), L(s, m) a card of
 ## mode m (0 out of the crown, 1 hanging, 2 lying flat, 3 any way out of a puff, 4 a ribbon's: hanging flat, facing out,
-## unrolled). Other letters are apices: they draw nothing (the preset's `end` rules map them to
+## unrolled, 5 a shelf's tuft, 6 a strap: springing out along the heading and bending over to hang, 7 a flower: a shallow cup facing along it),
+## L(s, m, c) the sheet's cell c. #(flat, ribs, deep, turn): the branch's cross-section from here (body()): its thickness over its breadth (1 round;
+## a cactus's pad 0.16, its breadth to the turtle's left), the wings or flutes round it, how deep the valleys between them, the degrees they wind
+## at each F. Other letters are apices: they draw nothing (the preset's `end` rules map them to
 ## leaves once growth stops). Tropism bends each F toward the preset's `tropism` vector; Q(e) sets its strength for the rest of the branch.
+## `own(k)` in an expression is the plant's own draw, the same wherever it is asked (the colour of its flowers).
 ##
 ## THE MESH: every branch is one swept tube (rings on parallel-transported frames, shared between segments, so a bough
 ## is round and continuous, not a stack of planks); radii follow the pipe model from the tips down (r^e = sum of the
-## children's), so a stem tapers as it forks. A child branch starts sunk in its parent. Leaves are V-folded cards.
+## children's), so a stem tapers as it forks (own_r: the rules' own, in metres, by !(r): a swollen foot, a cactus's pad).
+## A child branch starts sunk in its parent. Leaves are V-folded cards.
 ##
 ## WHAT THE SHADER READS (shaders/realistic_tree.gdshader): COLOR exactly (1, 0, 0) on wood; on a leaf R = 0, G = its
 ## wind and back-scattering weight, B = its atlas cell / 8. UV.y rises up the mesh: along a branch in metres over the
@@ -30,7 +35,7 @@ extends RefCounted
 const KRand := preload("res://tests/rand/krand.gd")
 const KFruit := preload("res://krator/fruit/kfruit.gd")
 
-const TURTLE := "Ff+-&^/\\[]L$!Q~"
+const TURTLE := "Ff+-&^/\\[]L$!Q~#"
 
 
 ## the hashed draws an expression may call (Expression's base instance)
@@ -45,6 +50,9 @@ class Draw:
 
 	func rr(a: float, b: float, k: int) -> float:
 		return a + (b - a) * rnd(k)
+
+	func own(k: int) -> float:
+		return KRand.unit(KRand.hash_ints(seed, [7001, k]))
 
 
 ## one compiled successor module: its symbol and its argument expressions
@@ -260,6 +268,10 @@ func interpret(str_: Array) -> Dictionary:
 	var order := 0
 	# !(k): the radius factor of the points drawn from here (1 again in every child branch)
 	var rk := 1.0
+	# #(flat, ribs, deep, turn): the cross-section of the points drawn from here (round again in every child branch); wound: how far it has turned
+	var sec := Vector4(1.0, 0.0, 0.0, 0.0)
+	var sec_on := false
+	var wound := 0.0
 	var branches: Array = [{"pts": PackedVector3Array([Vector3.ZERO]), "rk": PackedFloat32Array([1.0]), "up0": U, "parent": -1, "at": 0, "o": 0}]
 	var cur := 0
 	var stack: Array = []
@@ -291,10 +303,15 @@ func interpret(str_: Array) -> Dictionary:
 					var bk: PackedFloat32Array = b["rk"]
 					bk.append(rk)
 					b["rk"] = bk
+					if sec_on:
+						wound += sec.w
+						(b["sec"] as Array).append(Vector4(sec.x, sec.y, sec.z, wound))
 				else:
 					# a move ends the chain: the branch goes on from a new start
 					branches.append({"pts": PackedVector3Array([pos]), "rk": PackedFloat32Array([rk]), "up0": U, "parent": cur, "at": (branches[cur]["pts"] as PackedVector3Array).size() - 1, "o": order})
 					cur = branches.size() - 1
+					if sec_on:
+						branches[cur]["sec"] = [Vector4(sec.x, sec.y, sec.z, wound)]
 			"+", "-":
 				var q := Basis(U, deg_to_rad(v if c == "+" else -v))
 				H = (q * H).normalized()
@@ -326,13 +343,27 @@ func interpret(str_: Array) -> Dictionary:
 				var b1: Dictionary = branches[cur]
 				if (b1["pts"] as PackedVector3Array).size() == 1:
 					b1["rk"] = PackedFloat32Array([rk])
+			"#":
+				sec = Vector4(float(a[0]) if a.size() > 0 else 1.0, float(a[1]) if a.size() > 1 else 0.0, float(a[2]) if a.size() > 2 else 0.0, float(a[3]) if a.size() > 3 else 0.0)
+				var b2: Dictionary = branches[cur]
+				if not b2.has("sec"):
+					var round_yet: Array = []
+					for k in range((b2["pts"] as PackedVector3Array).size()):
+						round_yet.append(Vector4(1.0, 0.0, 0.0, 0.0))
+					b2["sec"] = round_yet
+				if (b2["pts"] as PackedVector3Array).size() == 1:
+					b2["sec"] = [Vector4(sec.x, sec.y, sec.z, wound)]
+				sec_on = true
 			"Q":
 				# the tropism's strength from here to the branch's end (a weeper's twigs: negative bends them down)
 				trop_e = float(a[0]) if a.size() > 0 else 0.0
 			"[":
-				stack.append([pos, H, L, U, cur, order, trop_e, rk])
+				stack.append([pos, H, L, U, cur, order, trop_e, rk, sec, sec_on, wound])
 				order += 1
 				rk = 1.0
+				sec = Vector4(1.0, 0.0, 0.0, 0.0)
+				sec_on = false
+				wound = 0.0
 				branches.append({"pts": PackedVector3Array([pos]), "rk": PackedFloat32Array([1.0]), "up0": U, "parent": cur, "at": (branches[cur]["pts"] as PackedVector3Array).size() - 1, "o": order})
 				cur = branches.size() - 1
 			"]":
@@ -347,15 +378,24 @@ func interpret(str_: Array) -> Dictionary:
 				order = s[5]
 				trop_e = s[6]
 				rk = s[7]
+				sec = s[8]
+				sec_on = s[9]
+				wound = s[10]
 			"L":
 				leaves.append({"p": pos, "h": H, "u": U, "s": float(a[0]) if a.size() > 0 else 0.2, "o": order, "m": int(a[1]) if a.size() > 1 else 0,
-					"b": cur, "at": (branches[cur]["pts"] as PackedVector3Array).size() - 1})
+					"c": int(a[2]) if a.size() > 2 else -1, "b": cur, "at": (branches[cur]["pts"] as PackedVector3Array).size() - 1})
 	return {"branches": branches, "leaves": leaves}
 
 
 ## pipe-model radii at every point of every branch: r = r_tip * n^(1/e), n the tips at or beyond the point
 func radii(T: Dictionary) -> Array:
 	var br: Array = T["branches"]
+	# own_r: the radii its rules wrote, in metres
+	if bool(preset.get("own_r", false)):
+		var own: Array = []
+		for b_v: Variant in br:
+			own.append(((b_v as Dictionary)["rk"] as PackedFloat32Array).duplicate())
+		return own
 	var r_tip := float(preset.get("r_tip", 0.004))
 	var e := float(preset.get("pipe_e", 2.4))
 	var r_max := float(preset.get("r_max", 1.0))
@@ -460,10 +500,15 @@ class Buf:
 ## a LOD level's cut: the thinnest wood drawn, the sides of a ring by radius, and the share of the leaves kept (each
 ## kept card grows by 1/sqrt(share), so the crown keeps its cover)
 const LODS := [
-	{"r_min": 0.0, "sides": [[0.05, 7], [0.014, 5], [0.0, 3]], "leaf_keep": 1.0},
-	{"r_min": 0.0065, "sides": [[0.08, 5], [0.0, 3]], "leaf_keep": 0.45},
-	{"r_min": 0.014, "sides": [[0.0, 3]], "leaf_keep": 0.16},
+	{"i": 0, "r_min": 0.0, "sides": [[0.60, 22], [0.30, 15], [0.13, 10], [0.05, 7], [0.014, 5], [0.0, 3]], "leaf_keep": 1.0},
+	{"i": 1, "r_min": 0.0065, "sides": [[0.60, 18], [0.30, 12], [0.15, 8], [0.08, 5], [0.0, 3]], "leaf_keep": 0.45},
+	{"i": 2, "r_min": 0.014, "sides": [[0.50, 8], [0.38, 5], [0.0, 3]], "leaf_keep": 0.16},
 ]
+## the same as it was until 2026-12-26 (--old-trunks): five sides at the most, and a metre-thick trunk ten steps off was a board
+static var old_trunks := OS.get_cmdline_user_args().has("--old-trunks")
+const OLD_SIDES := [[[0.05, 7], [0.014, 5], [0.0, 3]], [[0.08, 5], [0.0, 3]], [[0.0, 3]]]
+## where a trunk's rings stand over its foot, in its own radii: under the ground, for a tree on a slope, and up to where it no longer spreads
+const FOOT := [[-0.95, -0.30, 0.0, 0.28, 0.70, 1.35, 2.30, 3.80], [-0.95, 0.0, 0.32, 0.85, 1.75, 3.20], [-0.80, 0.0, 1.20]]
 
 
 func _sides(r: float, tbl: Array) -> int:
@@ -497,6 +542,7 @@ func wood(T: Dictionary, R: Array, lod: Dictionary, buf: Buf) -> void:
 		if bp_i >= 0 and int(br[bi]["at"]) >= (br[bp_i]["pts"] as PackedVector3Array).size() - 1:
 			has_end_child[bp_i] = true
 			end_child_count[bp_i] = int(end_child_count[bp_i]) + 1
+	var fork_r := 0.0      # how thick the bole is where it forks (0: it does not, or --old-trunks)
 	for i in range(br.size()):
 		var b: Dictionary = br[i]
 		var pts: PackedVector3Array = b["pts"]
@@ -514,10 +560,23 @@ func wood(T: Dictionary, R: Array, lod: Dictionary, buf: Buf) -> void:
 				acc += pts[j].distance_to(pts[j - 1]) / tile
 			vs[j] = acc
 		v_at[i] = vs
+		if b.has("sec"):
+			if pts.size() >= 2:
+				# (a limb takes the bark as fine as it is on its trunk there)
+				var own_tile := float(preset.get("bark_tile", 1.5))
+				var pa: Dictionary = br[maxi(0, int(b["parent"]))]
+				if pa.has("bark_m"):
+					var pm: PackedFloat32Array = pa["bark_m"]
+					own_tile = pm[clampi(int(b["at"]), 0, pm.size() - 1)]
+				body(b, rr, int(lod["i"]), KRand.hash_ints(int(T.get("seed", 0)), [601, i]), own_tile, buf)
+			continue
 		if pts.size() < 2 or rr[0] < float(lod["r_min"]) * float(preset.get("lod_r_k", 1.0)):
 			continue
 		var start := pts.duplicate()
 		var rad := rr.duplicate()
+		# THE FORK: a bole that ends in two boughs or more keeps its girth up to there, and they go up out of its wall. (Tapered to four fifths, eased by a
+		# seventh more, and the boughs all going out from that one point, every spreading tree was an hourglass once its trunk was round)
+		var head := i == 0 and not old_trunks and int(end_child_count[0]) >= 2 and rr[0] > 0.10
 		# gentle upward taper for straight multi-segment main boles (non-bottle) so giant trunks never read as untapered cylinders
 		if i == 0 and bool(has_end_child[0]) and start.size() >= 3:
 			var bk0: PackedFloat32Array = b.get("rk", PackedFloat32Array())
@@ -533,10 +592,19 @@ func wood(T: Dictionary, R: Array, lod: Dictionary, buf: Buf) -> void:
 					rad[jb] *= lerpf(1.0, 0.82, tb)
 		# publish adjusted parent top radius (before crotch ease) so child collars query the exact wall radius
 		adj_end_r[i] = rad[rad.size() - 1]
+		if head and start.size() >= 3:
+			# (a long bole still thins on its way up; a short one, all foot and fork, has no room to)
+			var way := 0.0
+			for jb in range(1, start.size()):
+				way += start[jb].distance_to(start[jb - 1])
+			var thins := 0.17 * smoothstep(4.0, 14.0, way / rr[0])
+			for jb in range(1, start.size()):
+				rad[jb] = maxf(rad[jb], rr[jb] * (1.0 - thins * float(jb - 1) / float(start.size() - 2)))
+			fork_r = rad[rad.size() - 1]
 		# smooth the trunk-to-bough shoulder at a crotch where primary boughs fork out; free terminal twigs taper cleanly without vanishing
 		var r_end_orig := rad[rad.size() - 1]
 		if bool(has_end_child[i]) and int(b["o"]) <= 1 and start.size() >= 2:
-			rad[rad.size() - 1] = r_end_orig * 0.86
+			rad[rad.size() - 1] = r_end_orig * (0.92 if head else 0.86)
 		elif bool(has_end_child[i]):
 			rad[rad.size() - 1] = r_end_orig * 0.94
 		else:
@@ -561,7 +629,24 @@ func wood(T: Dictionary, R: Array, lod: Dictionary, buf: Buf) -> void:
 				var off_b := minf(pr_r * 0.78, p_seg * 0.48) if p_seg > 1e-5 else 0.0
 				var r_col := clampf(rad[0] * 1.48, pr_r * 0.44, pr_r * 0.84)
 				var r_sh := clampf(rad[0] * 1.18, pr_r * 0.36, pr_r * 0.72)
-				if int(end_child_count[p_i]) >= 2 and d_out.length() > 0.15 * sl and sl > 1e-5:
+				if p_i == 0 and fork_r > 0.0 and d_out.length() > 0.15 * sl and sl > 1e-5:
+					# (upright at first, its outer side flush with the bole's, and on along its own line from where that has come as far out. A leader, which
+					# hardly leans, goes up nearer the middle)
+					var leans := d_out.length() / sl
+					var out_dir := d_out.normalized()
+					var r_b := clampf(rad[0] * 1.18, fork_r * 0.30, fork_r * 0.56)
+					var off := (fork_r - r_b) * smoothstep(0.08, 0.24, leans)
+					var s_on := clampf(off / leans, fork_r * 0.45, sl * 0.45)
+					var orig := start[0]
+					var under := minf(fork_r * 0.62, p_seg * 0.45)
+					start[0] = orig + d0 * (s_on / sl)
+					rad[0] = lerpf(r_b, rad[0], 0.6)
+					start.insert(0, orig + p_tg * (s_on * 0.42) + out_dir * (off * 0.98))
+					rad.insert(0, r_b)
+					start.insert(0, orig - p_tg * under + out_dir * (off * 0.88))
+					rad.insert(0, r_b * 1.04)
+					v_base = v0 - under / tile
+				elif int(end_child_count[p_i]) >= 2 and d_out.length() > 0.15 * sl and sl > 1e-5:
 					var out_dir := d_out.normalized()
 					var shift_b := clampf(pr_r * 0.92 - r_col, 0.0, pr_r * 0.44)
 					var orig0 := start[0]
@@ -596,7 +681,7 @@ func wood(T: Dictionary, R: Array, lod: Dictionary, buf: Buf) -> void:
 			var el_pre := start[e_pre].distance_to(start[e_pre - 1])
 			if el_pre > r_end_orig * 1.1:
 				var pre_p := start[e_pre - 1].lerp(start[e_pre], 0.72)
-				var pre_r := lerpf(rad[e_pre - 1], r_end_orig * 0.96, 0.72)
+				var pre_r := lerpf(rad[e_pre - 1], r_end_orig if head else r_end_orig * 0.96, 0.72)
 				start.insert(e_pre, pre_p)
 				rad.insert(e_pre, pre_r)
 			var e_idx := start.size() - 1
@@ -606,9 +691,16 @@ func wood(T: Dictionary, R: Array, lod: Dictionary, buf: Buf) -> void:
 				var tg_end := ed / el
 				var re := rad[e_idx]
 				start.append(start[e_idx] + tg_end * (0.28 * re))
-				rad.append(re * 0.48)
+				rad.append(re * (0.84 if head else 0.48))
 				start.append(start[e_idx] + tg_end * (0.54 * re))
-				rad.append(re * 0.14)
+				rad.append(re * (0.34 if head else 0.14))
+		# THE FOOT OF THE TRUNK: it spreads into its roots over the last of its height, unevenly, and goes on under the ground
+		var girth := rad[0]
+		var ways := 0                                         # (how many roots; 0: a plain tube)
+		var foot_y := PackedFloat32Array()                    # how far up the trunk each ring stands, in metres
+		if i == 0 and not old_trunks and rad[0] > 0.10:
+			girth = rad[0] / maxf(float(preset.get("flare", 1.0)), 1.0)
+			ways = _foot(start, rad, foot_y, girth, int(lod["i"]), KRand.hash_ints(int(T.get("seed", 0)), [607]))
 		# recompute cumulative arc-length UVs on finalized collar/dome points so bark flows continuously across forks
 		vs.resize(start.size())
 		var vacc := v_base
@@ -616,9 +708,11 @@ func wood(T: Dictionary, R: Array, lod: Dictionary, buf: Buf) -> void:
 			if j_uv > 0:
 				vacc += start[j_uv].distance_to(start[j_uv - 1]) / tile
 			vs[j_uv] = vacc
-		var sides := _sides(rad[0], lod["sides"])
+		var sides := _sides(girth, OLD_SIDES[int(lod["i"])] if old_trunks else lod["sides"])
 		# whole tiles round the ring, so the bark meets itself at the seam
-		var circ_tiles := maxf(1.0, roundf(TAU * rad[0] / tile))
+		var circ_tiles := maxf(1.0, roundf(TAU * girth / tile))
+		var turn_a := KRand.unit(KRand.hash_ints(int(T.get("seed", 0)), [608])) * TAU
+		var turn_b := KRand.unit(KRand.hash_ints(int(T.get("seed", 0)), [609])) * TAU
 		var tan_prev := (start[1] - start[0]).normalized()
 		var nrm: Vector3 = (b["up0"] as Vector3)
 		nrm = (nrm - tan_prev * nrm.dot(tan_prev))
@@ -647,11 +741,19 @@ func wood(T: Dictionary, R: Array, lod: Dictionary, buf: Buf) -> void:
 				var t := float(k) / float(sides)
 				var an := t * TAU
 				var d := nrm * cos(an) + bn * sin(an)
-				buf.v.append(start[j] + d * rad[j])
+				var out_r := rad[j]
+				if ways > 0:
+					# (its roots, each a ridge that dies away up the bole; and higher up it is a little out of round, one way here, another there)
+					var h := maxf(foot_y[j], 0.0) / girth
+					out_r *= 1.0 + 0.24 * exp(-h / 1.25) * (0.62 * cos(an * float(ways) + turn_a) + 0.38 * cos(an * float(ways * 2 - 3) + turn_b)) \
+						+ 0.045 * (1.0 - exp(-h)) * cos(2.0 * an + turn_b + 0.16 * h)
+				buf.v.append(start[j] + d * out_r)
 				buf.n.append(d)
 				buf.uv.append(Vector2(t * circ_tiles, vs[j]))
 				buf.c.append(trunk_c)
 		var row := sides + 1
+		if ways > 0:
+			_true_normals(buf, ring0, row, start.size())
 		for j in range(start.size() - 1):
 			for k in range(sides):
 				var a := ring0 + j * row + k
@@ -663,6 +765,225 @@ func wood(T: Dictionary, R: Array, lod: Dictionary, buf: Buf) -> void:
 				buf.tri(b2, c2, d2)
 
 
+## a trunk's own points with the rings of its foot (FOOT) laid in before them: how thick it is there by its flare. Answers how many roots it has
+func _foot(start: PackedVector3Array, rad: PackedFloat32Array, foot_y: PackedFloat32Array, girth: float, li: int, salt: int) -> int:
+	var at := PackedFloat32Array([0.0])                       # each point's way up the trunk
+	for j in range(1, start.size()):
+		at.append(at[j - 1] + start[j].distance_to(start[j - 1]))
+	rad[0] = girth
+	var whole := at[at.size() - 1]
+	var pts := PackedVector3Array()
+	var rr := PackedFloat32Array()
+	var spread := maxf(float(preset.get("flare", 1.0)) - 1.0, 0.0) + 0.10
+	for h_v: float in FOOT[li]:
+		var h := h_v * girth
+		if h > 0.55 * whole:
+			break
+		var j := 1
+		while j < at.size() - 1 and at[j] < h:
+			j += 1
+		var t := (h - at[j - 1]) / maxf(at[j] - at[j - 1], 1e-4)
+		pts.append(start[j - 1] + (start[j] - start[j - 1]) * t)
+		rr.append(lerpf(rad[j - 1], rad[j], clampf(t, 0.0, 1.0)) * (1.0 + minf(spread * exp(-h / (1.15 * girth)), 0.95)))
+		foot_y.append(h)
+	var top := foot_y[foot_y.size() - 1]
+	for j in range(1, start.size()):
+		if at[j] > top + 0.45 * girth or j == start.size() - 1:
+			pts.append(start[j])
+			rr.append(rad[j])
+			foot_y.append(at[j])
+	start.resize(pts.size())
+	rad.resize(pts.size())
+	for j in range(pts.size()):
+		start[j] = pts[j]
+		rad[j] = rr[j]
+	return 4 + int(KRand.unit(KRand.hash_ints(salt, [1])) * 2.999)
+
+
+## the normals of a tube whose rings are not round, from its own surface
+func _true_normals(buf: Buf, ring0: int, row: int, rings: int) -> void:
+	var n := PackedVector3Array()
+	n.resize(rings * row)
+	for j in range(rings):
+		var up := ring0 + mini(j + 1, rings - 1) * row
+		var dn := ring0 + maxi(j - 1, 0) * row
+		for k in range(row):
+			var k0 := (k + row - 2) % (row - 1)
+			var k1 := (k + 1) % (row - 1)
+			var g := (buf.v[ring0 + j * row + k1] - buf.v[ring0 + j * row + k0]).cross(buf.v[up + k] - buf.v[dn + k])
+			var d := buf.n[ring0 + j * row + k]
+			if g.length_squared() < 1e-14:
+				g = d
+			n[j * row + k] = (g if g.dot(d) > 0.0 else -g).normalized()
+	for q in range(n.size()):
+		buf.n[ring0 + q] = n[q]
+
+
+## how many points stand round a body, by the stage: two a wing (its edge and its valley), eight round a pad, a round one by its girth
+static func _body_sides(r: float, sec: Vector4, li: int) -> int:
+	if sec.y >= 1.0 and sec.z > 0.3:
+		return int(sec.y) * [4, 2, 1][li]
+	if sec.x < 0.5:
+		return [12, 8, 4][li]
+	# (many shallow ribs need their own four points each, or two of them make one)
+	var least := int(sec.y) * int([5, 4, 1][li]) if sec.y >= 8.0 else 0
+	return maxi(least, clampi(roundi(TAU * r / float([0.16, 0.22, 0.90][li])), [8, 7, 3][li], [40, 32, 7][li]))
+
+
+## A BRANCH WITH A CROSS-SECTION OF ITS OWN (#()): a cactus's winged stem or its pad, a swollen foot with its flutes, a fat limb. Its rings stand as
+## the wood's do, but each is laid out point by point; the sides come from its widest ring; the normals are the surface's own (a wing's side, the
+## slope of a swelling: the wood's stand square to the branch, and a bottle lit by them is a pipe); a dome closes its end. The bark: once over each
+## wing (the wing's edge at the middle of the picture), flat on a pad, as on a cloth laid over it, and round a trunk in whole tiles that grow
+## smaller with it, never narrower than they are tall.
+## tile: the picture's size where it starts, in metres. A preset's `body_step` [a, b, c]: every n-th ring at each stage
+func body(b: Dictionary, rr: PackedFloat32Array, li: int, salt: int, tile: float, buf: Buf) -> void:
+	var pts: PackedVector3Array = b["pts"]
+	var secs: Array = b["sec"]
+	var n0 := pts.size()
+	var step := int((preset.get("body_step", [1, 1, 2]) as Array)[li])
+	var wide := 0
+	for j in range(1, n0):
+		if rr[j] > rr[wide]:
+			wide = j
+	var S0: Vector4 = secs[wide]
+	var sides := _body_sides(rr[wide], S0, li)
+	var ribs := int(S0.y)
+	var wings := ribs >= 1 and S0.z > 0.3
+	var pad := S0.x < 0.5
+	# the points' places round the ring: a wing's edge and its sides, or evenly
+	var at := PackedFloat32Array()
+	var valley := PackedFloat32Array()      # (0 on a wing's edge, 1 in the valley)
+	for k in range(sides + 1):
+		if wings:
+			var q := sides / ribs
+			var m := k % q
+			var u := 0.0
+			if q == 2:
+				u = 0.5 * float(m)
+				valley.append(float(m))
+			elif q == 4:
+				u = [0.0, 0.17, 0.5, 0.83][m]
+				valley.append([0.0, 0.72, 1.0, 0.72][m])
+			else:
+				valley.append(0.0)
+			at.append((float(k / q) + u) * TAU / float(ribs))
+		else:
+			at.append(float(k) / float(sides) * TAU)
+			valley.append(0.0)
+	var ph := KRand.unit(KRand.hash_ints(salt, [1])) * TAU
+	var shift := Vector2(KRand.unit(KRand.hash_ints(salt, [2])), KRand.unit(KRand.hash_ints(salt, [3])))
+	var circ := maxf(1.0, roundf(TAU * rr[wide] / tile))
+	if not wings and not pad:
+		var bm := PackedFloat32Array()
+		for j in range(n0):
+			bm.append(TAU * maxf(rr[j], 0.02) / circ)
+		b["bark_m"] = bm
+	var rings: Array = []                   # (the rings kept)
+	for j in range(n0):
+		if j == 0 or j == n0 - 1 or j % step == 0:
+			rings.append(j)
+	var P: Array = []
+	var C := PackedVector3Array()
+	var T := PackedVector3Array()
+	var V := PackedFloat32Array()
+	var tan_prev := (pts[1] - pts[0]).normalized()
+	var nrm: Vector3 = b["up0"]
+	nrm = nrm - tan_prev * nrm.dot(tan_prev)
+	if nrm.length() < 1e-4:
+		nrm = tan_prev.cross(Vector3.RIGHT if absf(tan_prev.x) < 0.9 else Vector3.FORWARD)
+	nrm = nrm.normalized()
+	var v := 0.0
+	var uv_k: Array = []
+	for ji in range(rings.size()):
+		var j: int = rings[ji]
+		var tg: Vector3
+		if j == 0:
+			tg = (pts[1] - pts[0]).normalized()
+		elif j == n0 - 1:
+			tg = (pts[j] - pts[j - 1]).normalized()
+		else:
+			tg = ((pts[j] - pts[j - 1]).normalized() + (pts[j + 1] - pts[j]).normalized()).normalized()
+		if tg.length() < 1e-4:
+			tg = tan_prev
+		var ax := tan_prev.cross(tg)
+		if ax.length() > 1e-6:
+			nrm = Basis(ax.normalized(), tan_prev.angle_to(tg)) * nrm
+		nrm = (nrm - tg * nrm.dot(tg)).normalized()
+		tan_prev = tg
+		var bn := tg.cross(nrm).normalized()
+		var se: Vector4 = secs[j]
+		if ji > 0:
+			var ds := pts[j].distance_to(C[ji - 1])
+			v += ds / tile if (wings or pad) else ds * circ / (TAU * maxf(0.5 * (rr[j] + rr[int(rings[ji - 1])]), 0.02))
+		var row := PackedVector3Array()
+		var uvs := PackedVector2Array()
+		var w := deg_to_rad(se.w)
+		for k in range(sides + 1):
+			var a := at[k]
+			var r := rr[j]
+			if wings:
+				r *= 1.0 - se.z * valley[k]
+			elif ribs >= 1:
+				r *= 1.0 + se.z * (0.64 * cos(a * float(ribs) + ph) + 0.36 * cos(a * float(2 * ribs - 1) + 2.0 * ph))
+			var ca := cos(a + w)
+			var sa := sin(a + w)
+			row.append(pts[j] + nrm * (ca * r * se.x) + bn * (sa * r))
+			if wings:
+				uvs.append(Vector2(a / TAU * float(ribs) + 0.5, v))
+			elif pad:
+				uvs.append(Vector2(sa * r / tile, v) + shift)
+			else:
+				uvs.append(Vector2(float(k) / float(sides) * circ, v + shift.y))
+		P.append(row)
+		uv_k.append(uvs)
+		C.append(pts[j])
+		T.append(tg)
+		V.append(v)
+	# the end's dome: one point, over the last ring by half its (thinner) radius
+	var last := P.size() - 1
+	var r_end := rr[n0 - 1] * lerpf(1.0, (secs[n0 - 1] as Vector4).x, 0.5) * (1.0 - 0.5 * (secs[n0 - 1] as Vector4).z * float(wings))
+	var tip := pts[n0 - 1] + T[last] * (r_end * 0.62)
+	var ring0 := buf.v.size()
+	var row_n := sides + 1
+	var wood_c := Color(1.0, 0.0, 0.0, 1.0)
+	for j in range(P.size()):
+		var row: PackedVector3Array = P[j]
+		var up: PackedVector3Array = P[mini(j + 1, last)]
+		var dn: PackedVector3Array = P[maxi(j - 1, 0)]
+		var uvs: PackedVector2Array = uv_k[j]
+		for k in range(row_n):
+			var k0 := (k + sides - 1) % sides
+			var k1 := (k + 1) % sides
+			var da := row[k1] - row[k0]
+			var ds := (up[k] - dn[k]) if j < last else (tip - dn[k])
+			var n := da.cross(ds)
+			var d := row[k] - C[j]
+			if n.length_squared() < 1e-14:
+				n = d
+			elif n.dot(d) < 0.0:
+				n = -n
+			if n.length_squared() < 1e-14:
+				n = T[j]
+			buf.v.append(row[k])
+			buf.n.append(n.normalized())
+			buf.uv.append(uvs[k])
+			buf.c.append(wood_c)
+	for j in range(last):
+		for k in range(sides):
+			var a := ring0 + j * row_n + k
+			buf.tri(a, a + row_n, a + 1)
+			buf.tri(a + 1, a + row_n, a + row_n + 1)
+	var i_tip := buf.v.size()
+	var uv_end: PackedVector2Array = uv_k[last]
+	buf.v.append(tip)
+	buf.n.append(T[last])
+	buf.uv.append((uv_end[0] + uv_end[sides / 2]) * 0.5 + Vector2(0.0, r_end * 0.62 / tile) if pad else Vector2(uv_end[sides / 2].x, uv_end[0].y + r_end / tile))
+	buf.c.append(wood_c)
+	for k in range(sides):
+		var a := ring0 + last * row_n + k
+		buf.tri(a, i_tip, a + 1)
+
+
 ## the leaf cards: each a V-folded quad (4 triangles), its base at the twig, its axis the twig's heading lifted toward
 ## the light and out of the crown, rolled at random round it; normals half the card's, half the crown's sphere
 func leaves(T: Dictionary, seed: int, lod: Dictionary, centre: Vector3, buf: Buf) -> void:
@@ -670,6 +991,8 @@ func leaves(T: Dictionary, seed: int, lod: Dictionary, centre: Vector3, buf: Buf
 	var keep := float(lod["leaf_keep"])
 	if keep < 0.3:
 		keep = float(preset.get("far_keep", keep))      # (a narrow spire of few sprays: with a sixth of them its bare stem was all one saw)
+	if preset.has("leaf_keeps"):
+		keep = float((preset["leaf_keeps"] as Array)[int(lod["i"])])      # (a plant of a few big leaves counts them itself, a stage at a time)
 	var grow := 1.0 / sqrt(keep)
 	var lift := float(preset.get("leaf_lift", 0.35))
 	var spread := float(preset.get("leaf_out", 0.3))
@@ -683,6 +1006,9 @@ func leaves(T: Dictionary, seed: int, lod: Dictionary, centre: Vector3, buf: Buf
 		if KRand.unit(KRand.hash_ints(seed, [77, i])) >= keep:
 			continue
 		var f: Dictionary = lv[i]
+		if int(f.get("m", 0)) >= 6:
+			_laid_leaf(f, i, seed, int(lod["i"]), grow, centre, buf)
+			continue
 		var p: Vector3 = f["p"]
 		var h: Vector3 = f["h"]
 		var out := p - centre
@@ -741,6 +1067,8 @@ func leaves(T: Dictionary, seed: int, lod: Dictionary, centre: Vector3, buf: Buf
 		var cell := int(KRand.unit(KRand.hash_ints(seed, [80, i])) * float(cells)) % cells
 		if not cell_list.is_empty():
 			cell = int(cell_list[int(KRand.unit(KRand.hash_ints(seed, [80, i])) * float(cell_list.size())) % cell_list.size()])
+		if int(f.get("c", -1)) >= 0:
+			cell = int(f["c"])
 		var g := clampf(0.55 + 0.12 * float(int(f["o"])) + 0.2 * KRand.unit(KRand.hash_ints(seed, [81, i])), 0.0, 1.0)
 		var col := Color(0.0, g, float(cell) / 8.0, 1.0)
 		var i0 := buf.v.size()
@@ -767,6 +1095,93 @@ func leaves(T: Dictionary, seed: int, lod: Dictionary, centre: Vector3, buf: Buf
 		buf.tri(i0 + 1, i0 + 3, i0 + 4)
 		buf.tri(i0 + 1, i0 + 4, i0 + 2)
 		buf.tri(i0 + 2, i0 + 4, i0 + 5)
+
+
+## a leaf laid out by its own shape and not as one card.
+## 6, a strap: a sheaf of long blades that springs out along its heading and bends over to hang, in four lengths (two from afar)
+## 7, a flower: a shallow cup open along its heading, the cell's picture laid on it from the front, its throat sunk
+func _laid_leaf(f: Dictionary, i: int, seed: int, li: int, grow: float, centre: Vector3, buf: Buf) -> void:
+	var p: Vector3 = f["p"]
+	var h: Vector3 = f["h"]
+	var s := float(f["s"]) * (0.86 + 0.28 * KRand.unit(KRand.hash_ints(seed, [79, i])))
+	var cell := maxi(0, int(f.get("c", -1)))
+	var g := clampf(0.5 + 0.4 * KRand.unit(KRand.hash_ints(seed, [81, i])), 0.0, 1.0)
+	var col := Color(0.0, g, float(cell) / 8.0, 1.0)
+	var i0 := buf.v.size()
+	var side := h.cross(Vector3.UP)
+	if side.length() < 0.12:
+		var az := KRand.unit(KRand.hash_ints(seed, [78, i])) * TAU
+		side = Vector3(cos(az), 0.0, sin(az))
+	side = side.normalized()
+	if int(f["m"]) == 6:
+		# (a tree fern's frond is five metres: it bends in more places than a blade of two)
+		var n_len: int = [5, 4, 2][li] if s < 3.0 else [9, 7, 3][li]
+		var w := s * float(preset.get("strap_w", 0.3)) * grow
+		var over := lerpf(0.72, 1.0, KRand.unit(KRand.hash_ints(seed, [82, i])))      # (how far it comes over: the inner ones only arch)
+		over *= clampf(1.15 - h.y * 0.62, 0.45, 1.0)
+		var full := h.angle_to(Vector3.DOWN) * over * float(preset.get("strap_bend", 1.0))
+		var turn := (KRand.unit(KRand.hash_ints(seed, [83, i])) - 0.5) * 1.1
+		var ax := h.cross(Vector3.DOWN)
+		ax = ax.normalized() if ax.length() > 1e-3 else side
+		if bool(preset.get("strap_own", false)):
+			# (its breadth lies along the turtle's own U, and it only curls a little to the one side or the other: the traveller's palm's fan is one plane)
+			var u: Vector3 = f["u"]
+			ax = (u - h * u.dot(h)).normalized()
+			full = (KRand.unit(KRand.hash_ints(seed, [82, i])) - 0.5) * 1.3
+			turn *= 0.6
+		var q := p
+		for row in range(n_len + 1):
+			var t := float(row) / float(n_len)
+			var bent := full * smoothstep(-0.12, 0.92, t)
+			var D := (Basis(ax, bent) * h).normalized()
+			if row > 0:
+				q += (Basis(ax, full * smoothstep(-0.12, 0.92, t - 0.5 / float(n_len))) * h).normalized() * (s / float(n_len))
+			var sd := Basis(D, turn * t) * ax
+			var cn := sd.cross(D).normalized()
+			if cn.dot(q - centre) + cn.y * s * 0.6 < 0.0:
+				cn = -cn
+			var sph := (q - centre).normalized()
+			for c_i in range(3):
+				var x := float(c_i) / 2.0
+				buf.v.append(q + sd * ((x - 0.5) * w * (1.0 - 0.25 * t)) + (cn * (w * 0.14) if c_i == 1 else Vector3.ZERO))
+				buf.n.append((cn * 0.6 + sph * 0.4 + sd * ((x - 0.5) * 0.7)).normalized())
+				buf.uv.append(Vector2(x, t))
+				buf.c.append(col)
+		for row in range(n_len):
+			for c_i in range(2):
+				var a := i0 + row * 3 + c_i
+				buf.tri(a, a + 3, a + 1)
+				buf.tri(a + 1, a + 3, a + 4)
+		return
+	var D2 := h.normalized()
+	var X := side
+	var Y := X.cross(D2).normalized()
+	if Y.y < 0.0:
+		X = -X
+		Y = -Y
+	var roll := (KRand.unit(KRand.hash_ints(seed, [83, i])) - 0.5) * 0.9
+	X = Basis(D2, roll) * X
+	Y = Basis(D2, roll) * Y
+	# (r, how far forward, both in the flower's width)
+	var rows: Array = [[0.0, 0.0], [0.15, 0.17], [0.52, 0.30]] if li < 2 else [[0.0, 0.10], [0.52, 0.30]]
+	var n: int = [10, 8, 5][li]
+	for ri in range(rows.size()):
+		var rr: Array = rows[ri]
+		for k in range(1 if ri == 0 else n):
+			var an := float(k) / float(n) * TAU
+			var dir := X * cos(an) + Y * sin(an)
+			buf.v.append(p + dir * (float(rr[0]) * s) + D2 * (float(rr[1]) * s))
+			buf.n.append((D2 * 0.88 - dir * (0.0 if ri == 0 else 0.34)).normalized())
+			buf.uv.append(Vector2(0.5 + 0.98 * cos(an) * float(rr[0]), 0.5 + 0.98 * sin(an) * float(rr[0])))
+			buf.c.append(col)
+	# front faces look along D2, clockwise from there
+	for k in range(n):
+		var k1 := (k + 1) % n
+		buf.tri(i0, i0 + 1 + k1, i0 + 1 + k)
+		for ri in range(1, rows.size() - 1):
+			var a0 := i0 + 1 + (ri - 1) * n
+			buf.tri(a0 + k, a0 + k1, a0 + n + k)
+			buf.tri(a0 + k1, a0 + n + k1, a0 + n + k)
 
 
 ## the crown's centre and reach (the shader's leaf_center_position and distance_from_center_factor)
@@ -799,7 +1214,17 @@ func _fitted(s: Array, seed: int) -> Dictionary:
 		if top > 0.01:
 			_len_scale = want / top
 			T = interpret(s)
+			if bool(preset.get("own_r", false)):
+				# (its radii and leaves are written in metres: the whole plant by one measure, or a pad would change its shape)
+				for b_v: Variant in (T["branches"] as Array):
+					var bk: PackedFloat32Array = (b_v as Dictionary)["rk"]
+					for j in range(bk.size()):
+						bk[j] *= _len_scale
+					(b_v as Dictionary)["rk"] = bk
+				for l_v: Variant in (T["leaves"] as Array):
+					(l_v as Dictionary)["s"] = float((l_v as Dictionary)["s"]) * _len_scale
 		_len_scale = 1.0
+	T["seed"] = seed
 	# fit_r [lo, hi]: the crown's reach drawn per variant, met by scaling the plan (x, z) within [0.55, 1.25]: a habit's
 	# grammar sets the shape, this trims a variant to its species' radius without bending its height
 	var fr: Array = preset.get("fit_r", [])
@@ -1080,6 +1505,51 @@ func attach_points(T: Dictionary, R: Array, cr: Dictionary, top: float, seed: in
 						"weld_m": weld,
 						"where": where,
 					})
+		return out
+
+	if where == "rims":
+		# along the upper edge of a cactus's pads: from their widest to near their top, on both rims, facing as the edge does there
+		for i in range(1, br.size()):
+			var bd: Dictionary = br[i]
+			var secs: Array = bd.get("sec", [])
+			var pp: PackedVector3Array = bd["pts"]
+			if secs.is_empty() or pp.size() < 4 or (secs[0] as Vector4).x >= 0.5:
+				continue
+			var rr: PackedFloat32Array = R[i]
+			var wide := 0
+			for j in range(1, pp.size()):
+				if rr[j] > rr[wide]:
+					wide = j
+			var thin: Vector3 = bd["up0"]
+			for j in range(wide, pp.size() - 1):
+				var seg := pp[j + 1] - pp[j]
+				var len_j := maxf(seg.length(), 1e-4)
+				var tg := seg / len_j
+				var bn := tg.cross(thin - tg * thin.dot(tg)).normalized()
+				for h: float in [0.2, 0.7]:
+					var c := pp[j].lerp(pp[j + 1], h)
+					var rj := lerpf(rr[j], rr[j + 1], h)
+					for sg: float in [-1.0, 1.0]:
+						var face := (bn * sg - tg * ((rr[j + 1] - rr[j]) / len_j)).normalized()
+						# (not where it would hang under the pad's side)
+						if face.y < -0.1:
+							continue
+						out.append({"pos": c + bn * (sg * rj) - face * 0.006, "dir": face, "radius": rj, "bole_r": 0.0, "weld_m": 0.006, "where": where})
+		return out
+
+	if where == "knots":
+		# the ends of the stubs that stand on the trunk itself (a plantain's spike): a hand of fruit on each
+		for i in range(1, br.size()):
+			var bk: Dictionary = br[i]
+			var pk: PackedVector3Array = bk["pts"]
+			if int(bk["parent"]) < 0 or pk.size() < 2 or pk[0].distance_to(pk[pk.size() - 1]) > float(fs.get("stub", 0.3)) or pk[0].y < top * 0.4:
+				continue
+			# (the trunk is whatever chain rises through half the plant: a plant by its own measure starts it below the ground, as a chain of its own)
+			var ok: PackedVector3Array = (br[int(bk["parent"])] as Dictionary)["pts"]
+			if ok[ok.size() - 1].y - ok[0].y < top * 0.5:
+				continue
+			var ek := pk[pk.size() - 1]
+			out.append({"pos": ek, "dir": (ek - pk[pk.size() - 2]).normalized(), "radius": (R[i] as PackedFloat32Array)[pk.size() - 1], "bole_r": 0.0, "weld_m": 0.0, "where": where})
 		return out
 
 	# Build quick lookup of which branches have child branches (to identify terminal twig tips)

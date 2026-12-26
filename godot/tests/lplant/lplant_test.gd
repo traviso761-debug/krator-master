@@ -1153,8 +1153,8 @@ func _process(_dt: float) -> bool:
 
 	var cf_m := KLPlant.new(KLPresets.by_name("rs.hj_cathedral_comb_fig")).build(KLPlantLib.variant_seed(7, "rs.hj_cathedral_comb_fig", 0))["meshes"][0] as ArrayMesh
 	var sb_m := KLPlant.new(KLPresets.by_name("rs.hj_strangler_banyan")).build(KLPlantLib.variant_seed(7, "rs.hj_strangler_banyan", 0))["meshes"][0] as ArrayMesh
-	var cf_y0 := cf_m.get_aabb().position.y
-	var sb_y0 := sb_m.get_aabb().position.y
+	var cf_y0 := _low_of_roots(cf_m)
+	var sb_y0 := _low_of_roots(sb_m)
 	ok("Wave-2 v3 rs.hj_cathedral_comb_fig and rs.hj_strangler_banyan clamp bare aerial roots at ground",
 		cf_y0 >= -0.15 and sb_y0 >= -0.15,
 		"cathedral_y0=%.3f banyan_y0=%.3f" % [cf_y0, sb_y0])
@@ -1189,8 +1189,8 @@ func _process(_dt: float) -> bool:
 	var gm_m := KLPlant.new(KLPresets.by_name("hl.swl_crimson_ghost_madrone")).build(KLPlantLib.variant_seed(7, "hl.swl_crimson_ghost_madrone", 0))["meshes"][0] as ArrayMesh
 	var vm_tex: Texture2D = KLPlantLib._leaf_tex(str(vm_pr.get("leaf", "")))
 	ok("Wave-3 na.verdigrismangrove and hl.swl_crimson_ghost_madrone clamp prop/aerial roots at ground & load mangroveLeaf",
-		bool(vm_pr.get("clamp_roots_y0", false)) and vm_m.get_aabb().position.y >= -0.15 and gm_m.get_aabb().position.y >= -0.15 and vm_tex != null,
-		"mangrove_y0=%.3f madrone_y0=%.3f tex=%s" % [vm_m.get_aabb().position.y, gm_m.get_aabb().position.y, str(vm_tex != null)])
+		bool(vm_pr.get("clamp_roots_y0", false)) and _low_of_roots(vm_m) >= -0.15 and _low_of_roots(gm_m) >= -0.15 and vm_tex != null,
+		"mangrove_y0=%.3f madrone_y0=%.3f tex=%s" % [_low_of_roots(vm_m), _low_of_roots(gm_m), str(vm_tex != null)])
 
 	var sp_cy_mat_sh: Dictionary = KLPresets.by_name("sp.springcypress").get("shader", {})
 	var sp_cy_vet_sh: Dictionary = KLPresets.by_name("sp.springcypress@veteran").get("shader", {})
@@ -1291,6 +1291,77 @@ func _process(_dt: float) -> bool:
 	ok("--old-conifers gives them back to the kit, and only them", ["mistspruce", "agatepine", "krummholz"].all(func(k: String) -> bool: return (xa_mod.get("RANGES") as Array).has(k)) \
 		and (xa_mod.get("RANGES") as Array).size() == 3 and not bool(xa_mod.call("keeps_kit", "mistspruce")))
 
+	# THE TRUNKS (2026-12-26): a bole a man cannot reach round is round at every stage, its foot spreads into its roots and goes on under the ground, and not a
+	# leaf has moved for it
+	var oak_seed := KLPlantLib.variant_seed(7, "xa.hyrcanoak", 0)
+	var oak_now: Array = KLPlant.new(KLPresets.by_name("xa.hyrcanoak")).build(oak_seed)["meshes"]
+	KLPlant.old_trunks = true
+	var oak_was: Array = KLPlant.new(KLPresets.by_name("xa.hyrcanoak")).build(oak_seed)["meshes"]
+	KLPlant.old_trunks = false
+	var t_now: Array = oak_now.map(_trunk_of)
+	var t_was: Array = oak_was.map(_trunk_of)
+	var t_sides: Array = t_now.map(func(d: Dictionary) -> int: return d["sides"])
+	var t_were: Array = t_was.map(func(d: Dictionary) -> int: return d["sides"])
+	ok("an oak's trunk is round, near and far (%s sides)" % str(t_sides), t_sides[0] >= 15 and t_sides[1] >= 12 and t_sides[2] >= 6)
+	ok("  negative: --old-trunks has %s" % str(t_were), t_were[0] <= 7 and t_were[1] <= 5 and t_were[2] <= 3)
+	ok("  it goes on under the ground, for a tree on a slope", t_now.all(func(d: Dictionary) -> bool: return float(d["low"]) < -0.45 * float(d["bole"])) \
+		and t_was.all(func(d: Dictionary) -> bool: return float(d["low"]) > -0.05), str(t_now))
+	ok("  its foot is wider than its bole by a third or more", t_now.all(func(d: Dictionary) -> bool: return float(d["foot"]) > 1.33 * float(d["bole"])), str(t_now))
+	ok("  and its leaves are the same to the last figure", range(3).all(func(i: int) -> bool: return _leaf_hash(oak_now[i]) == _leaf_hash(oak_was[i])) \
+		and _leaf_hash(oak_now[0]) != _leaf_hash(oak_now[1]))
+	# and where its boughs leave it it is no hourglass: they go up out of its wall
+	var waists := {}
+	var waists_old := {}
+	for wk: String in ["hyrcanoak", "ginkgo", "wingnut", "agatetree", "veiloak"]:
+		var w_seed := KLPlantLib.variant_seed(7, "xa." + wk, 0)
+		for w_old: bool in [false, true]:
+			KLPlant.old_trunks = w_old
+			var w_plant := KLPlant.new(KLPresets.by_name("xa." + wk))
+			var w_bole: Dictionary = w_plant._fitted(w_plant.derive(w_seed), w_seed)["branches"][0]
+			(waists_old if w_old else waists)[wk] = _waist_of(w_plant.build(w_seed)["meshes"][1], w_bole["pts"], 2.5 * float(preset_r(w_plant)))
+	KLPlant.old_trunks = false
+	ok("the bole keeps its girth to the fork and past it (narrowest of it: %s)" % _shares(waists), waists.values().all(func(x: float) -> bool: return x > 0.84))
+	ok("  negative: --old-trunks pinches it (%s)" % _shares(waists_old), waists_old.keys().all(func(k: String) -> bool: return waists_old[k] < 0.82 and waists_old[k] < waists[k] - 0.05))
+
+	# THE BIG PLANTS (2026-12-26, xa FAT): bodies with a girth of their own, not a branch's: closed skins turned outward, rooted under the ground
+	var fat: Array = xa_mod.get("FAT")
+	var fat_bad: Array = []
+	var fat_now := {}
+	for fat_k: String in fat:
+		var fat_p := KLPresets.by_name("xa." + fat_k)
+		var fat_g := KLPlant.new(fat_p)
+		var fat_seed := KLPlantLib.variant_seed(7, "xa." + fat_k, 0)
+		var fat_b := fat_g.build(fat_seed)
+		var fat_t := fat_g._fitted(fat_g.derive(fat_seed), fat_seed)
+		fat_b["feet"] = _feet_of(fat_t, fat_g.radii(fat_t))
+		fat_now[fat_k] = fat_b
+		var fat_why := ""
+		if fat_p.has("fit_r") or not bool(fat_p.get("own_r", false)) or not fat_g.errors.is_empty() or bool(xa_mod.call("keeps_kit", fat_k)):
+			fat_why += " preset"
+		if int(fat_b["tris"][0]) > 11500 or int(fat_b["tris"][1]) > 5800 or int(fat_b["tris"][2]) > 1600:
+			fat_why += " triangles %s" % str(fat_b["tris"])
+		for fat_l in 3:
+			var fat_s := _skin_of(fat_b["meshes"][fat_l], fat_b["feet"])
+			if float(fat_s["low"]) > -0.15:
+				fat_why += " foot %.2f at %d" % [fat_s["low"], fat_l]
+			if int(fat_s["turned"]) > 0:
+				fat_why += " %d faces turned in at %d" % [fat_s["turned"], fat_l]
+			if int(fat_s["open"]) > 0:
+				fat_why += " %d open edges at %d" % [fat_s["open"], fat_l]
+		if fat_why != "":
+			fat_bad.append(fat_k + fat_why)
+	ok("all %d big plants: own girth, skins closed but where one starts inside another, faces outward, rooted under the ground, in budget" % fat.size(), fat.size() == 11 and fat_bad.is_empty(), str(fat_bad))
+	var holed := _skin_of(fat_now["ponytail"]["meshes"][1], fat_now["ponytail"]["feet"], 700)
+	ok("  negative: a skin with a face taken out is open", int(holed["open"]) == 3, str(holed))
+	var fan := _plan_of(fat_now["travelers"]["meshes"][0])
+	var round_ := _plan_of(fat_now["cloudfern"]["meshes"][0])
+	ok("the traveller's palm is one flat fan (%.2f as deep as wide), the tree fern is not (%.2f)" % [fan, round_], fan < 0.40 and round_ > 0.65)
+	ok("the violet plantain bears its hands of fruit, the tree fern none", int(fat_now["violetplantain"]["fruit_count"]) >= 2 and int(fat_now["cloudfern"]["fruit_count"]) == 0,
+		"%d %d" % [int(fat_now["violetplantain"]["fruit_count"]), int(fat_now["cloudfern"]["fruit_count"])])
+	var pine_now: Dictionary = KLPresets.by_name("xa.swirlpine")
+	ok("the ribbonpine's needles have a picture of their own, green at the twig and gold at the tip", str(pine_now.get("leaf", "")).ends_with("/ribbonpine.webp") \
+		and KLPlantLib._leaf_tex(str(pine_now["leaf"])) != null and str((xa_mod.get("PINE_OF_OLD") as Dictionary)["card"]) == "card.pine", str(pine_now.get("leaf", "")))
+
 	# -------------------------------------------------------------------------
 	# WAVE-4 INVARIANT CHECKS: bi ESE shear, mc browse_y, av snag & aerial roots, tr horizontal tufts, gs +1 chirality, mc extra surface
 	# -------------------------------------------------------------------------
@@ -1312,8 +1383,8 @@ func _process(_dt: float) -> bool:
 	var av_sn_b := KLPlant.new(KLPresets.by_name("av.av_rad_glass_snag")).build(KLPlantLib.variant_seed(7, "av.av_rad_glass_snag", 0))
 	var av_bn_m := KLPlant.new(KLPresets.by_name("av.av_rooftop_banyan")).build(KLPlantLib.variant_seed(7, "av.av_rooftop_banyan", 0))["meshes"][0] as ArrayMesh
 	ok("Wave-4 av.av_rad_glass_snag is leafless and av.av_rooftop_banyan clamps aerial roots at ground",
-		int(av_sn_b["leaves"]) == 0 and int(av_sn_b["branches"]) > 6 and av_bn_m.get_aabb().position.y >= -0.15,
-		"snag_leaves=%d snag_br=%d banyan_y0=%.3f" % [int(av_sn_b["leaves"]), int(av_sn_b["branches"]), av_bn_m.get_aabb().position.y])
+		int(av_sn_b["leaves"]) == 0 and int(av_sn_b["branches"]) > 6 and _low_of_roots(av_bn_m) >= -0.15,
+		"snag_leaves=%d snag_br=%d banyan_y0=%.3f" % [int(av_sn_b["leaves"]), int(av_sn_b["branches"]), _low_of_roots(av_bn_m)])
 
 	var tr_so_m := KLPlant.new(KLPresets.by_name("tr.shelfoak")).build(KLPlantLib.variant_seed(7, "tr.shelfoak", 0))["meshes"][0] as ArrayMesh
 	var tr_wp_m := KLPlant.new(KLPresets.by_name("tr.whorlpine")).build(KLPlantLib.variant_seed(7, "tr.whorlpine", 0))["meshes"][0] as ArrayMesh
@@ -1342,15 +1413,15 @@ func _process(_dt: float) -> bool:
 	for ak: String in ["av.av_buttress_hypertree", "av.av_emergent_rainforest", "av.av_viaduct_paperbark", "av.av_rooftop_banyan"]:
 		var apr := KLPresets.by_name(ak)
 		var am_r := KLPlant.new(apr).build(KLPlantLib.variant_seed(7, ak, 0))["meshes"][0] as ArrayMesh
-		if not bool(apr.get("clamp_roots_y0", false)) or am_r.get_aabb().position.y < -0.15:
-			av_but_bad.append("%s(clamp=%s y0=%.3f)" % [ak, str(apr.get("clamp_roots_y0", false)), am_r.get_aabb().position.y])
+		if not bool(apr.get("clamp_roots_y0", false)) or _low_of_roots(am_r) < -0.15:
+			av_but_bad.append("%s(clamp=%s y0=%.3f)" % [ak, str(apr.get("clamp_roots_y0", false)), _low_of_roots(am_r)])
 	var bi_nm_m := KLPlant.new(KLPresets.by_name("bi.nickelmyrtle")).build(KLPlantLib.variant_seed(7, "bi.nickelmyrtle", 0))["meshes"][0] as ArrayMesh
 	var bi_bc_m := KLPlant.new(KLPresets.by_name("bi.brackencoppice")).build(KLPlantLib.variant_seed(7, "bi.brackencoppice", 0))["meshes"][0] as ArrayMesh
 	var tr_pc_m := KLPlant.new(KLPresets.by_name("tr.pagodacornel")).build(KLPlantLib.variant_seed(7, "tr.pagodacornel", 0))["meshes"][0] as ArrayMesh
 	var tr_pc_ny := float(ht_mean_ny.call(tr_pc_m))
 	ok("Wave-4 fixes: av buttress/prop roots grounded, bi shrubs above ground, tr.pagodacornel tufts upward",
-		av_but_bad.is_empty() and bi_nm_m.get_aabb().position.y >= -0.05 and bi_bc_m.get_aabb().position.y >= -0.05 and tr_pc_ny >= 0.60,
-		"av=%s nm_y0=%.3f bc_y0=%.3f pc_ny=%.3f" % [str(av_but_bad), bi_nm_m.get_aabb().position.y, bi_bc_m.get_aabb().position.y, tr_pc_ny])
+		av_but_bad.is_empty() and _low_of_roots(bi_nm_m) >= -0.05 and _low_of_roots(bi_bc_m) >= -0.05 and tr_pc_ny >= 0.60,
+		"av=%s nm_y0=%.3f bc_y0=%.3f pc_ny=%.3f" % [str(av_but_bad), _low_of_roots(bi_nm_m), _low_of_roots(bi_bc_m), tr_pc_ny])
 
 	# -------------------------------------------------------------------------
 	# WAVE-5 INVARIANT CHECKS: ar -Z & rp +X shear, db/kr aerial roots, kr dragon horizontal tufts, cb +1 chirality, ct.glowwillow surface 1
@@ -1367,15 +1438,15 @@ func _process(_dt: float) -> bool:
 	var kr_ab_m := KLPlant.new(kr_ab_pr).build(KLPlantLib.variant_seed(7, "kr.abyssal_buttress_tree", 0))["meshes"][0] as ArrayMesh
 	ok("Wave-5 db.hypertree_buttress and kr.abyssal_buttress_tree clamp buttress/aerial roots at ground",
 		bool(db_hb_pr.get("clamp_roots_y0", false)) and bool(kr_ab_pr.get("clamp_roots_y0", false))
-		and db_hb_m.get_aabb().position.y >= -0.15 and kr_ab_m.get_aabb().position.y >= -0.15,
-		"db_y0=%.3f kr_y0=%.3f" % [db_hb_m.get_aabb().position.y, kr_ab_m.get_aabb().position.y])
+		and _low_of_roots(db_hb_m) >= -0.15 and _low_of_roots(kr_ab_m) >= -0.15,
+		"db_y0=%.3f kr_y0=%.3f" % [_low_of_roots(db_hb_m), _low_of_roots(kr_ab_m)])
 
 	var kr_db_pr := KLPresets.by_name("kr.dragon_blood_tree")
 	var kr_db_b := KLPlant.new(kr_db_pr).build(KLPlantLib.variant_seed(7, "kr.dragon_blood_tree", 0))
 	var kr_db_m := kr_db_b["meshes"][0] as ArrayMesh
 	ok("Wave-5 kr.dragon_blood_tree matches canonical Dracaena dragon+dome_cap form",
-		kr_db_pr.has("dome_cap") and int(kr_db_b["branches"]) >= 40 and int(kr_db_b["leaves"]) >= 200 and kr_db_m.get_aabb().position.y >= -0.05,
-		"dome=%s br=%d lv=%d y0=%.3f" % [str(kr_db_pr.has("dome_cap")), int(kr_db_b["branches"]), int(kr_db_b["leaves"]), kr_db_m.get_aabb().position.y])
+		kr_db_pr.has("dome_cap") and int(kr_db_b["branches"]) >= 40 and int(kr_db_b["leaves"]) >= 200 and _low_of_roots(kr_db_m) >= -0.05,
+		"dome=%s br=%d lv=%d y0=%.3f" % [str(kr_db_pr.has("dome_cap")), int(kr_db_b["branches"]), int(kr_db_b["leaves"]), _low_of_roots(kr_db_m)])
 
 	var cb_sc_m := KLPlant.new(KLPresets.by_name("cb.spiral_coilbark")).build(KLPlantLib.variant_seed(7, "cb.spiral_coilbark", 0))["meshes"][0] as ArrayMesh
 	var cb_sc_tw := float(signed_twist.call(cb_sc_m))
@@ -1419,6 +1490,179 @@ func _shaders_of(w: Node3D) -> Array:
 	var names := out.keys()
 	names.sort()
 	return names
+
+
+## the lowest point of a tree but for its first tube, the trunk: that one's foot goes under the ground on purpose (KLPlant.FOOT)
+static func _low_of_roots(m: ArrayMesh) -> float:
+	var a := m.surface_get_arrays(0)
+	var v: PackedVector3Array = a[Mesh.ARRAY_VERTEX]
+	var ix: PackedInt32Array = a[Mesh.ARRAY_INDEX]
+	var top := -1
+	for t in range(0, ix.size(), 3):      # (a tube's faces share its rings: the first face that touches none of them is the next tube's)
+		if top >= 0 and mini(ix[t], mini(ix[t + 1], ix[t + 2])) > top:
+			break
+		top = maxi(top, maxi(ix[t], maxi(ix[t + 1], ix[t + 2])))
+	var low := INF
+	for i in range(top + 1, v.size()):
+		low = minf(low, v[i].y)
+	return low
+
+
+## a trunk as numbers, off a mesh whose first tube it is: how many sides, how low it goes, how thick it is at the ground and at the height of a man
+static func _trunk_of(m: ArrayMesh) -> Dictionary:
+	var a := m.surface_get_arrays(0)
+	var v: PackedVector3Array = a[Mesh.ARRAY_VERTEX]
+	var u: PackedVector2Array = a[Mesh.ARRAY_TEX_UV]
+	var c: PackedColorArray = a[Mesh.ARRAY_COLOR]
+	var row := 1
+	while row < v.size() and u[row].x > 0.0:
+		row += 1
+	var out := {"sides": row - 1, "low": v[0].y, "foot": 0.0, "bole": 0.0}
+	var near := {"foot": INF, "bole": INF}
+	for j in range(0, v.size() - row, row):
+		if c[j].r < 0.99 or (j > 0 and v[j].y < v[j - row].y - 0.05):
+			break
+		var mid := Vector3.ZERO
+		for k in row - 1:
+			mid += v[j + k] / float(row - 1)
+		var wide := 0.0
+		for k in row - 1:
+			wide += v[j + k].distance_to(mid) / float(row - 1)
+		for w: Array in [["foot", 0.0], ["bole", 2.2]]:
+			var off := absf(mid.y - float(w[1]))
+			if off < float(near[w[0]]):
+				near[w[0]] = off
+				out[w[0]] = wide
+	return out
+
+
+static func preset_r(plant: KLPlant) -> float:
+	return float(plant.preset.get("r_root", 0.5))
+
+
+static func _shares(d: Dictionary) -> String:
+	return ", ".join(d.keys().map(func(k: String) -> String: return "%s %.2f" % [k, d[k]]))
+
+
+## how narrow a tree gets from a girth under its fork (or the middle of a short bole) to a little past it, by how wide it is there: its wood cut level at
+## twenty heights, each cut's breadth the mean over eight ways, and only what stands within `reach` of the bole
+static func _waist_of(m: ArrayMesh, bole: PackedVector3Array, reach: float) -> float:
+	var a := m.surface_get_arrays(0)
+	var v: PackedVector3Array = a[Mesh.ARRAY_VERTEX]
+	var c: PackedColorArray = a[Mesh.ARRAY_COLOR]
+	var ix: PackedInt32Array = a[Mesh.ARRAY_INDEX]
+	var top := bole[bole.size() - 1]
+	var y0 := maxf(bole[0].y + 0.55 * (top.y - bole[0].y), top.y - reach)
+	var y1 := top.y + 0.4 * reach
+	var far := []
+	for h in 20:
+		var ways := PackedFloat32Array()
+		ways.resize(16)
+		ways.fill(-INF)
+		far.append(ways)
+	for t in range(0, ix.size(), 3):
+		if c[ix[t]].r < 0.99 or c[ix[t + 1]].r < 0.99 or c[ix[t + 2]].r < 0.99:
+			continue
+		var p := [v[ix[t]], v[ix[t + 1]], v[ix[t + 2]]]
+		if minf(p[0].y, minf(p[1].y, p[2].y)) > y1 or maxf(p[0].y, maxf(p[1].y, p[2].y)) < y0:
+			continue
+		for h in 20:
+			var y := lerpf(y0, y1, h / 19.0)
+			for e in 3:
+				var q0: Vector3 = p[e]
+				var q1: Vector3 = p[(e + 1) % 3]
+				if (q0.y <= y) == (q1.y <= y):
+					continue
+				var q := q0.lerp(q1, (y - q0.y) / (q1.y - q0.y)) - top
+				if Vector2(q.x, q.z).length() > reach:
+					continue
+				var ways: PackedFloat32Array = far[h]
+				for w in 16:
+					ways[w] = maxf(ways[w], q.x * cos(TAU * w / 16.0) + q.z * sin(TAU * w / 16.0))
+				far[h] = ways
+	var broad := far.map(func(ways: PackedFloat32Array) -> float:
+		var sum := 0.0
+		for w in 8:
+			sum += (ways[w] + ways[w + 8]) / 8.0
+		return sum)
+	return float(broad.min()) / float(broad[0])
+
+
+static func _leaf_hash(m: ArrayMesh) -> int:
+	var a := m.surface_get_arrays(0)
+	var v: PackedVector3Array = a[Mesh.ARRAY_VERTEX]
+	var u: PackedVector2Array = a[Mesh.ARRAY_TEX_UV]
+	var c: PackedColorArray = a[Mesh.ARRAY_COLOR]
+	var out := PackedFloat32Array()
+	for i in v.size():
+		if c[i].r < 0.99:
+			out.append_array([v[i].x, v[i].y, v[i].z, u[i].x, u[i].y, c[i].b])
+	return hash(out)
+
+
+## where a plant's branches start, and how far round it that is inside the branch each grows from: x, y, z and metres
+static func _feet_of(T: Dictionary, R: Array) -> Array:
+	var out := []
+	for i in (T["branches"] as Array).size():
+		var p: Vector3 = ((T["branches"] as Array)[i]["pts"] as PackedVector3Array)[0]
+		out.append(Vector4(p.x, p.y, p.z, 1.6 * (R[i] as PackedFloat32Array)[0] + 0.03))
+	return out
+
+
+## a skin as numbers, off a mesh's wood: its lowest point, the edges with a face to one side only (not under the ground, nor at one of `feet`), the faces
+## turned inward. `without`: that face left out
+static func _skin_of(m: ArrayMesh, feet: Array, without := -1) -> Dictionary:
+	var a := m.surface_get_arrays(0)
+	var v: PackedVector3Array = a[Mesh.ARRAY_VERTEX]
+	var n: PackedVector3Array = a[Mesh.ARRAY_NORMAL]
+	var c: PackedColorArray = a[Mesh.ARRAY_COLOR]
+	var ix: PackedInt32Array = a[Mesh.ARRAY_INDEX]
+	var out := {"low": 0.0, "open": 0, "turned": 0}
+	var at := {}
+	var same := PackedInt32Array()
+	same.resize(v.size())
+	for i in v.size():
+		var q := Vector3i((v[i] * 2000.0).round())
+		if not at.has(q):
+			at[q] = i
+		same[i] = at[q]
+	var edges := {}
+	for t in range(0, ix.size(), 3):
+		if c[ix[t]].r < 0.99 or t == 3 * without:
+			continue
+		var f := (v[ix[t + 2]] - v[ix[t]]).cross(v[ix[t + 1]] - v[ix[t]])
+		if f.length() > 1.0e-7 and f.dot(n[ix[t]] + n[ix[t + 1]] + n[ix[t + 2]]) < 0.0:
+			out["turned"] += 1
+		for e in 3:
+			out["low"] = minf(out["low"], v[ix[t + e]].y)
+			var p := same[ix[t + e]]
+			var q := same[ix[t + (e + 1) % 3]]
+			if p != q:
+				var k := Vector2i(mini(p, q), maxi(p, q))
+				edges[k] = int(edges.get(k, 0)) + 1
+	for k: Vector2i in edges:
+		if edges[k] == 1 and maxf(v[k.x].y, v[k.y].y) > 0.0 \
+				and not feet.any(func(q: Vector4) -> bool: return maxf(v[k.x].distance_to(Vector3(q.x, q.y, q.z)), v[k.y].distance_to(Vector3(q.x, q.y, q.z))) < q.w):
+			out["open"] += 1
+	return out
+
+
+## how deep a plant's leaves stand to how wide, seen from above
+static func _plan_of(m: ArrayMesh) -> float:
+	var a := m.surface_get_arrays(0)
+	var v: PackedVector3Array = a[Mesh.ARRAY_VERTEX]
+	var c: PackedColorArray = a[Mesh.ARRAY_COLOR]
+	var xx := 0.0
+	var zz := 0.0
+	var xz := 0.0
+	for i in v.size():
+		if c[i].r < 0.5:
+			xx += v[i].x * v[i].x
+			zz += v[i].z * v[i].z
+			xz += v[i].x * v[i].z
+	var mid := (xx + zz) * 0.5
+	var off := sqrt((xx - zz) * (xx - zz) * 0.25 + xz * xz)
+	return sqrt((mid - off) / maxf(mid + off, 1.0e-6))
 
 
 ## a crown as numbers, off a mesh's leaf cards (their COLOR.r is 0, a wood's vertex is (1, 0, 0)): its height, the lowest leaf as a share of it, its reach

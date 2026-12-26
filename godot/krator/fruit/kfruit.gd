@@ -52,7 +52,7 @@ const CATALOG_FRUITS := {
 	"generic_fruit_umbel_seed": {"form": "bunch", "length": 0.12, "berry_r": 0.014, "colours": [0xb89a5c, 0xa4884c]},
 	"generic_fruit_mast": {"form": "drupe", "drupes": 2, "length": 0.07, "radius": 0.028, "colours": [0x7c542c, 0x6a4622]},
 	"generic_fruit_tuna": {"form": "drupe", "drupes": 1, "length": 0.09, "radius": 0.038, "colours": [0xe86a20, 0xd8402a, 0xf08028]},
-	"generic_fruit_pitaya": {"form": "cone", "length": 0.18, "radius": 0.068, "colours": [0xe0206a, 0xf03080, 0xd81858]},
+	"generic_fruit_pitaya": {"form": "cone", "flames": 18, "length": 0.18, "radius": 0.068, "colours": [0xe0206a, 0xf03080, 0xd81858]},
 	# Hyperjungle
 	"generic_fruit_gatepod": {"form": "pod", "length": 0.44, "radius": 0.095, "stalk_len": 0.26, "ribs": 8, "gloss": 0.12, "colours": [0xd87a24, 0xe48c2c, 0xc4681e]},
 	"generic_fruit_mahogany_nut": {"form": "pod", "length": 0.18, "radius": 0.052, "ribs": 5, "gloss": 0.20, "colours": [0x6a462c, 0x583822]},
@@ -761,7 +761,46 @@ static func build_form_buf(form: String, p: Dictionary = {}, lod: int = 0, seed:
 				3 if hero else 2, 6 if hero else 4, pivot, phase, hero, 0.42 if cauliflory else 1.0)
 			var orig_c: Vector3 = head_c["pos"]
 			var ax_c := ((head_c["dir"] as Vector3).lerp(Vector3.DOWN, 0.52 if cauliflory else 0.72)).normalized()
-			if not hero:
+			if int(p.get("flames", 0)) > 0:
+				# a dragon fruit: a smooth berry in fleshy scales that stand off it like flames and turn green toward their tips, the longest round its end
+				_add_lathe_body(buf, orig_c, ax_c, L * 0.86, 7 if hero else 4, 10 if hero else 6, col, 0.92, 1.0, 0.0, pivot, phase,
+					func(v: float, _ang: float) -> Array:
+						return [R * pow(maxf(0.0, sin(PI * pow(clampf(v, 0.0, 1.0), 0.84))), 0.72), 0.72 + 0.28 * sin(v * PI)])
+				var nf := ax_c.cross(Vector3.RIGHT if absf(ax_c.x) < 0.9 else Vector3.FORWARD).normalized()
+				var bf := ax_c.cross(nf).normalized()
+				var n_fl := int(p["flames"]) if hero else int(p["flames"]) / 2
+				var tip_c := Color(0.30, 0.46, 0.10, 0.96)
+				for si in n_fl:
+					var fv := pow((float(si) + 0.6) / float(n_fl), 0.82)
+					var az := float(si) * GOLDEN_ANGLE + phase * TAU
+					var d := nf * cos(az) + bf * sin(az)
+					var lat := -nf * sin(az) + bf * cos(az)
+					var bv := minf(fv * 0.90, 0.93)
+					var rb := R * pow(maxf(0.0, sin(PI * pow(bv, 0.84))), 0.72)
+					var fl_w := R * lerpf(0.46, 0.27, fv)
+					var fl_l := L * lerpf(0.22, 0.44, fv)
+					var base_f := orig_c + ax_c * (bv * L * 0.86) + d * (rb * 0.93)
+					# up the berry's side first, then standing off it
+					var go := (ax_c * 0.95 + d * lerpf(0.42, 0.16, fv)).normalized()
+					var mid_f := base_f + go * (fl_l * 0.52) + d * (R * 0.05)
+					var end_f := mid_f + (ax_c * 0.72 + d * lerpf(0.72, 0.42, fv)).normalized() * (fl_l * 0.52)
+					var fn := (d - ax_c * 0.30).normalized()
+					# (its colours as they are, linear, whatever the berry's own and its ripeness: pink at the foot, paler up its length, green at the tip)
+					var c_b := Color(0.78, 0.055, 0.21, 0.80)
+					var c_m := Color(0.80, 0.20, 0.27, 0.96)
+					var i0 := buf.add_vert(base_f - lat * fl_w * 0.5, fn, lat, Vector2(0.0, 0.0), Vector2(-0.5, 0.0), c_b, pivot, phase)
+					var i1 := buf.add_vert(base_f + lat * fl_w * 0.5, fn, lat, Vector2(1.0, 0.0), Vector2(-0.5, 0.0), c_b, pivot, phase)
+					if hero:
+						var i2 := buf.add_vert(mid_f - lat * fl_w * 0.40, fn, lat, Vector2(0.0, 0.5), Vector2(-0.5, 0.0), c_m, pivot, phase)
+						var i3 := buf.add_vert(mid_f + lat * fl_w * 0.40, fn, lat, Vector2(1.0, 0.5), Vector2(-0.5, 0.0), c_m, pivot, phase)
+						var i4 := buf.add_vert(end_f, (fn - ax_c * 0.3).normalized(), lat, Vector2(0.5, 1.0), Vector2(-0.5, 0.0), tip_c, pivot, phase)
+						buf.tri(i0, i2, i1)
+						buf.tri(i1, i2, i3)
+						buf.tri(i2, i4, i3)
+					else:
+						var i5 := buf.add_vert(end_f, fn, lat, Vector2(0.5, 1.0), Vector2(-0.5, 0.0), tip_c, pivot, phase)
+						buf.tri(i0, i5, i1)
+			elif not hero:
 				_add_lathe_body(buf, orig_c, ax_c, L, 5, 6, col, 0.75, 1.0, 0.0, pivot, phase,
 					func(v: float, _ang: float) -> Array:
 						var env := sin(PI * pow(clampf(v, 0.0, 1.0), 0.68))
@@ -826,12 +865,13 @@ static func build_tree_fruit(fruit_spec: Dictionary, attach_points: Array, bole_
 	var target_n := int(roundf(lerpf(float(want_lo), float(want_hi), KRand.unit(KRand.hash_ints(seed, [301])))))
 	var min_sep := float(fruit_spec.get("min_sep", 0.24 if cauliflory else 0.42))
 	var hex_cols: Array = fruit_spec.get("colours", [0xd85a28])
+	var stands := bool(fruit_spec.get("stand", false))
 
 	# Build 2 seeded unit templates per LOD (colour WHITE so per-fruit linear palette colours tint cleanly)
 	var tpl_p := fruit_spec.duplicate()
 	tpl_p["cauliflory"] = cauliflory
 	tpl_p["colour"] = Color.WHITE
-	tpl_p["start_dir"] = Vector3(0.98, -0.18, 0.0) if cauliflory else Vector3(0.38, -0.92, 0.0)
+	tpl_p["start_dir"] = Vector3(0.98, -0.18, 0.0) if cauliflory else (Vector3.DOWN if stands else Vector3(0.38, -0.92, 0.0))
 	var tpls_hero := [build_form_buf(form, tpl_p, 0, seed ^ 0x1357), build_form_buf(form, tpl_p, 0, seed ^ 0x2468)]
 	var tpls_mid := [build_form_buf(form, tpl_p, 1, seed ^ 0x1357), build_form_buf(form, tpl_p, 1, seed ^ 0x2468)]
 
@@ -872,11 +912,17 @@ static func build_tree_fruit(fruit_spec: Dictionary, attach_points: Array, bole_
 		# Template's start_dir has +X outward, +Y up, +Z lateral: align +X -> horiz, +Y -> UP, +Z -> horiz.cross(UP)
 		var bz := Vector3.UP.cross(horiz).normalized()
 		var xf := Transform3D(Basis(horiz * sc, Vector3.UP * sc, bz * sc), pos)
+		if stands:
+			# a fruit that stands on its place (a prickly pear's, on the pad's edge): the template hangs by its stalk, so what hung points out along the place's own way
+			var away := (out_d as Vector3).normalized()
+			var ax_x := away.cross(bz)
+			ax_x = ax_x.normalized() if ax_x.length() > 1e-3 else away.cross(Vector3.RIGHT).normalized()
+			xf = Transform3D(Basis(ax_x * sc, -away * sc, ax_x.cross(-away) * sc), pos)
 
 		var t_idx := int(KRand.unit(KRand.hash_ints(seed, [439, idx_ap])) * 2.0) % 2
 		var th: Buf = tpls_hero[t_idx]
 		# Check ground clearance and trunk clearance before accepting this fruit!
-		if not _clears_trunk_and_ground(th, xf, bole_profile, cauliflory):
+		if not _clears_trunk_and_ground(th, xf, [] if stands else bole_profile, cauliflory):
 			continue
 
 		var c_hex := int(hex_cols[int(KRand.unit(KRand.hash_ints(seed, [443, idx_ap])) * float(hex_cols.size())) % hex_cols.size()])

@@ -12,11 +12,12 @@ extends RefCounted
 ##   column  a cone of short, steep laterals (flame cypress)
 ##   spire   whorls of flat, hanging boughs from the foot to a point (the ranges' mist spruce); pine: a clear bole and level boughs in pads;
 ##           krumm: its mat at the treeline, creeping boughs longest down the wind
+##   fat     a swollen foot, a fountain of winged stems, pads on pads (FAT: the bottle palm, desert rose, dragon fruit, prickly pear)
 ## A variant's height is drawn in the species' band (fit_h) and the bole's radius solved to its rb (r_root).
 ##
-## NOT PORTED (they do not branch, or branch as no fork does): the palms (bottle, traveller's, silver fan, ember), the tree
-## fern, the frills (barrel, chasm), the lotus trumpet's ribbed column, the cacti (pitaya, prickly pear), the desert rose,
-## the violet plantain, the serpent stalk, the breaker crown's blades, the hive lily. They stay the kit's.
+## NOT PORTED (they do not branch, or branch as no fork does): the palms (traveller's, silver fan, ember), the tree
+## fern, the frills (barrel, chasm), the lotus trumpet's ribbed column, the violet plantain, the serpent stalk, the breaker
+## crown's blades, the hive lily. They stay the kit's.
 ##
 ## COLOUR: a card is a photograph of its own leaf; the species' colour is reached by a tint, the species' mean colour over
 ## the card's (both linear: the card's measured over its solid pixels, alpha >= 0.85, by the session's cardmean.py), so
@@ -36,7 +37,7 @@ const MEAN := {
 	"bark.plane": Vector3(0.521, 0.429, 0.285), "bark.wrung": Vector3(0.199, 0.166, 0.130),
 	"bark.bark_brown_01": Vector3(0.187, 0.125, 0.046), "bark.birch": Vector3(0.564, 0.524, 0.484),
 	"bark.madrone": Vector3(0.444, 0.220, 0.103), "bark.twisted.red": Vector3(0.091, 0.048, 0.042),
-	"bark.smooth": Vector3(0.390, 0.373, 0.343), "bark.larch": Vector3(0.212, 0.163, 0.136),
+	"bark.smooth": Vector3(0.390, 0.373, 0.343), "bark.cork": Vector3(0.308, 0.213, 0.150), "bark.palm": Vector3(0.126, 0.093, 0.074), "bark.tiered": Vector3(0.421, 0.421, 0.418), "bark.frill.ribbed": Vector3(0.155, 0.177, 0.159), "bark.baobab": Vector3(0.261, 0.183, 0.129), "bark.larch": Vector3(0.212, 0.163, 0.136),
 	"bark.cedar.red": Vector3(0.288, 0.150, 0.088), "bark.juniper": Vector3(0.261, 0.193, 0.146),
 	"bark.cherry": Vector3(0.308, 0.138, 0.086),
 	"bark.cord.braided": Vector3(0.171, 0.146, 0.114),
@@ -54,6 +55,11 @@ const MEAN := {
 	"biomes/xanadu/tex/bark2.albedo.webp": Vector3(0.286, 0.286, 0.286),
 	"biomes/xanadu/tex/bark3.albedo.webp": Vector3(0.132, 0.132, 0.132),
 	"biomes/xanadu/tex/bark5.albedo.webp": Vector3(0.262, 0.262, 0.262),
+	# the succulents' own (tools/bake_succulent_sheets.py prints them)
+	"godot/data/xanadu-trees/tex/bottlepalm.webp": Vector3(0.297, 0.241, 0.119),
+	"godot/data/xanadu-trees/tex/desertrose.webp": Vector3(0.437, 0.225, 0.166),
+	"godot/data/xanadu-trees/tex/dragonwing.webp": Vector3(0.105, 0.306, 0.077),
+	"godot/data/xanadu-trees/tex/pearpad.webp": Vector3(0.162, 0.313, 0.105),
 }
 
 ## the kit's bark per species, as xa_flora.gd's look pass gives it (its sp lists by kit index): [map, library set for the
@@ -88,8 +94,17 @@ static func stem_on_top(card: String) -> bool:
 	return STEM_ON_TOP.has(card) and not OS.get_cmdline_user_args().has("--old-sprays")
 
 
+## THE ELEVEN THAT ARE ALL STEM, STAND ON A FAT ONE, OR WEAR A FEW GREAT LEAVES (2026-12-26; the owner, 2026-12-25: "wanting to get every place up
+## to the quality of the hero slice"): beside a path the kit's bottle palm was a smooth cone cut off flat with three blunt limbs, its dragon fruit
+## square green beams with pink balls, its prickly pear faceted lumps, its desert rose red eight-sided balls on a stump, its barrel frill a black
+## beehive, its palms, tree ferns and plantains flat blades on a pole. The same designs (biomes/xanadu/NOTES.md, the builders in
+## 55-biome-xanadu-trees.js), grown with true sections (KLPlant.body) and long bending leaves (KLPlant's straps), leaves and flowers cut from the
+## project's own cards (tools/bake_plant_sheets.py). Heights as the lattice draws them. --old-succulents keeps the kit's
+const FAT := ["ponytail", "pitaya", "opuntia", "adenium", "silverfan", "cloudfern", "emberpalm", "violetplantain", "travelers", "barrelfrill", "cloudfrill"]
+
+
 static func keeps_kit(key: String) -> bool:
-	return KEEP_KIT.has(key) or (RANGES.has(key) and OS.get_cmdline_user_args().has("--old-conifers"))
+	return KEEP_KIT.has(key) or (RANGES.has(key) and OS.get_cmdline_user_args().has("--old-conifers")) or (FAT.has(key) and OS.get_cmdline_user_args().has("--old-succulents"))
 
 
 const KBARK_N := {0: "bark.whorled", 1: "wood.petrified", 2: "bark.bark015", 3: "bark.juniper", 5: "bark.smooth"}
@@ -142,7 +157,7 @@ const SPECIES := {
 		"card": "card.shelfoak", "bset": "bark.bark_brown_01", "lean": [38, 52], "bole": 1.3, "forks": 4, "twigs": 3, "droop": 0.0, "lk": 1.1},
 	"wingnut": {"name": "Caucasian wingnut", "habit": "spread", "H": [16, 26], "R": [8, 12], "rb": [0.7, 1.1], "boughs": 5,
 		"leaf": [0x4a8a3a, 0x5a9a44, 0x3e7a34], "bark": [0x6a6068, 0x7a7070, 0x5a5058],
-		"card": "card.mahogany", "bset": "bark.bark_brown_01", "lean": [36, 50], "bole": 1.4, "forks": 4, "twigs": 3, "droop": -0.02, "lk": 1.1,
+		"card": "card.mahogany", "bset": "bark.bark_brown_01", "lean": [36, 50], "bole": 1.4, "forks": 4, "twigs": 3, "droop": -0.02, "lk": 1.1, "far_keep": 0.150,
 		"fruit": {"form": "catkin", "where": "under_crown", "count": [18, 26], "length": 1.18, "wing_span": 0.125, "stalk_len": 0.10,
 			"thin_skin": 0.48, "gloss": 0.30, "ripen_amount": 0.45, "min_sep": 0.85, "colours": [0x9ac060, 0xa8cc68, 0x88b450], "catalog": "generic_fruit_wingnut"}},
 	"cacao": {"name": "Cacao", "habit": "spread", "H": [4, 7], "R": [2.4, 3.8], "rb": [0.14, 0.24], "boughs": 4,
@@ -206,6 +221,51 @@ const SPECIES := {
 		"leaf": [0x2e5a52, 0x3a6a60, 0x24504a], "bark": [0xffffff, 0xf4ece4, 0xfff2ea], "btile": 1.3,
 		"card": "card.pine", "bset": "bark.marble", "lk": 1.0, "lum": 1.25,
 		"leaf_roughness": 0.90, "leaf_specular": 0.16},
+	# --- those with a stem, a foot or leaves of their own shape (FAT): sizes and radii in metres in their rules, _fat() ---
+	"ponytail": {"name": "Bottle palm", "habit": "fat", "H": [11.6, 13.4], "wood": [9.4, 11.0], "R": [2.6, 3.6], "rb": [1.1, 1.4],
+		"leaf": [0x6a9a40, 0x7aa848, 0x5a8a38], "bark": [0xa89888, 0x98887a, 0xb8a898], "bset": "bark.cork", "btile": 1.7, "bark_sat": 0.55, "bark_con": 1.15,
+		"card": "godot/data/xanadu-trees/tex/bottlepalm.webp", "untinted_leaf": true, "leaf_roughness": 0.80, "leaf_specular": 0.24},
+	"pitaya": {"name": "Pitaya", "habit": "fat", "H": [3.8, 4.8], "R": [1.8, 2.6], "rb": [0.10, 0.13],
+		"leaf": [0x5a9a50, 0x4a8a44, 0x6aa458], "bark": [0x5a9a50, 0x4a8a44, 0x6aa458], "bset": "godot/data/xanadu-trees/tex/dragonwing.webp", "bark_n": "skin.cactus",
+		"btile": 1.2, "untinted_bark": true, "bark_lift": 0.78,
+		"card": "godot/data/xanadu-trees/tex/desertrose.webp", "untinted_leaf": true,
+		"shader_over": {"crown_thick": 0.0, "trunk_specular": 0.20, "trunk_lower_band": Vector4(0.34, 0.23, 0.15, 0.55)},
+		"fruit": {"form": "cone", "flames": 18, "where": "twig_tips", "count": [7, 10], "length": 0.34, "radius": 0.125, "stalk_len": 0.02, "min_sep": 0.4,
+			"gloss": 0.42, "ripen_amount": 0.10, "colours": [0xf4488a, 0xff5e9c, 0xea3c80], "catalog": "generic_fruit_pitaya"}},
+	"opuntia": {"name": "Prickly pear", "habit": "fat", "H": [2.3, 3.1], "R": [1.2, 1.9], "rb": [0.3, 0.4],
+		"leaf": [0x6a9a58, 0x5a8a4c, 0x7aa864], "bark": [0x6a9a58, 0x5a8a4c, 0x7aa864], "bset": "godot/data/xanadu-trees/tex/pearpad.webp", "bark_n": "organic.tube.waxy",
+		"btile": 0.62, "untinted_bark": true, "bark_lift": 0.76,
+		"card": "godot/data/xanadu-trees/tex/desertrose.webp", "untinted_leaf": true,
+		"shader_over": {"crown_thick": 0.0, "trunk_specular": 0.30, "trunk_lower_band": Vector4(0.42, 0.31, 0.20, 0.50)},
+		"fruit": {"form": "drupe", "where": "rims", "stand": true, "drupes": 1, "count": [26, 40], "length": 0.105, "radius": 0.040, "stalk_len": 0.004, "min_sep": 0.085,
+			"gloss": 0.36, "bloom": 0.08, "ripen_amount": 0.55, "colours": [0xe86a20, 0xd8402a, 0xf08028, 0xe89030], "catalog": "generic_fruit_tuna"}},
+	"adenium": {"name": "Desert rose", "habit": "fat", "H": [4.1, 5.0], "wood": [3.7, 4.7], "R": [1.4, 2.0], "rb": [0.8, 1.0],
+		"leaf": [0x4a7a34, 0x3e6a2e], "bark": [0xa89880, 0x9a8a72, 0xb0a088], "bset": "bark.baobab", "btile": 1.5, "bark_con": 1.25,
+		"card": "godot/data/xanadu-trees/tex/desertrose.webp", "untinted_leaf": true, "leaf_roughness": 0.66, "leaf_specular": 0.36},
+	# (the next seven: their leaves are straps from sheets of their own, tools/bake_plant_sheets.py)
+	"silverfan": {"name": "Silver fan palm", "habit": "fat", "H": [9.8, 11.2], "wood": [7.6, 8.8], "R": [2.5, 4.0], "rb": [0.28, 0.40],
+		"leaf": [0xa4b8b0, 0x96aca6, 0xb0c2ba], "bark": [0x8a7a68, 0x7a6a58, 0x9a8a78], "bset": "bark.banded.ring", "btile": 1.1, "bark_sat": 0.55,
+		"card": "godot/data/xanadu-trees/tex/silverfan.webp", "untinted_leaf": true, "leaf_roughness": 0.62, "leaf_specular": 0.34, "shader_over": {"crown_thick": 0.0}},
+	"cloudfern": {"name": "Cloud tree-fern", "habit": "fat", "H": [13.4, 15.4], "wood": [11.4, 12.8], "R": [4.0, 6.0], "rb": [0.40, 0.70],
+		"leaf": [0x5a9a44, 0x68aa4c, 0x528f46], "bark": [0x5a4a40, 0x4e3e34, 0x665446], "bset": "bark.palm", "btile": 1.1,
+		"card": "godot/data/xanadu-trees/tex/treefern.webp", "untinted_leaf": true, "leaf_roughness": 0.80, "leaf_specular": 0.24, "shader_over": {"crown_thick": 0.0, "leaf_far": 0.52}},
+	"emberpalm": {"name": "Ember palm", "habit": "fat", "H": [12.2, 13.6], "wood": [10.0, 11.4], "R": [4.0, 6.0], "rb": [0.40, 0.70],
+		"leaf": [0xe86a18, 0xf08a24, 0xd85a14], "bark": [0x5a4038, 0x4e342e, 0x664a40], "bset": "bark.palm", "btile": 1.1,
+		"card": "godot/data/xanadu-trees/tex/treefern.webp", "untinted_leaf": true, "leaf_roughness": 0.80, "leaf_specular": 0.24, "shader_over": {"crown_thick": 0.0, "leaf_far": 0.84}},
+	"violetplantain": {"name": "Violet plantain", "habit": "fat", "H": [7.0, 7.8], "wood": [6.6, 7.4], "R": [2.0, 3.2], "rb": [0.18, 0.30],
+		"leaf": [0x6a3a9a, 0x7a48b0, 0x5a2e8a], "bark": [0x5a3a6a, 0x4a2e5a, 0x6a4a7a], "bset": "bark.tiered", "btile": 0.9,
+		"card": "godot/data/xanadu-trees/tex/paddle.webp", "untinted_leaf": true, "leaf_roughness": 0.58, "leaf_specular": 0.36, "shader_over": {"crown_thick": 0.0, "leaf_far": 0.92},
+		"fruit": {"form": "hand", "where": "knots", "count": [10, 12], "finger_len": 0.26, "finger_r": 0.034, "fingers": 7, "stalk_len": 0.03, "min_sep": 0.1,
+			"gloss": 0.42, "ripen_amount": 0.5, "colours": [0xf0d040, 0xe8c838, 0xd8cc48], "catalog": "generic_fruit_plantain"}},
+	"travelers": {"name": "Traveller's palm", "habit": "fat", "H": [10.9, 11.9], "wood": [7.0, 7.8], "R": [4.0, 6.0], "rb": [0.35, 0.55],
+		"leaf": [0x5a9a3a, 0x6aa844, 0x4a8a34], "bark": [0x9a9a78, 0x8a8a6a, 0xa8a888], "bset": "bark.banded.ring", "btile": 1.2,
+		"card": "godot/data/xanadu-trees/tex/paddle.webp", "untinted_leaf": true, "leaf_roughness": 0.60, "leaf_specular": 0.34, "shader_over": {"crown_thick": 0.0}},
+	"barrelfrill": {"name": "Barrel frill", "habit": "fat", "H": [3.6, 4.1], "wood": [3.4, 3.8], "R": [1.4, 2.4], "rb": [0.8, 1.5],
+		"leaf": [0x7a8a4a, 0x8a9a52, 0x6a7a44], "bark": [0x7a6a58, 0x8a7a60, 0x6a5a4a], "bset": "bark.frill.ribbed", "btile": 1.1, "bark_sat": 0.5,
+		"card": "godot/data/xanadu-trees/tex/frill.webp", "untinted_leaf": true, "leaf_roughness": 0.74, "leaf_specular": 0.28, "shader_over": {"crown_thick": 0.0}},
+	"cloudfrill": {"name": "Chasm frill", "habit": "fat", "H": [15.0, 16.6], "wood": [13.6, 15.6], "R": [3.0, 5.0], "rb": [0.9, 1.5],
+		"leaf": [0x6aa850, 0x7ab858, 0x5a9a50], "bark": [0x6a7a5a, 0x5e7050, 0x768a64], "bset": "bark.frill.ribbed", "btile": 1.5, "bark_sat": 0.8,
+		"card": "godot/data/xanadu-trees/tex/frill.webp", "untinted_leaf": true, "leaf_roughness": 0.74, "leaf_specular": 0.28, "shader_over": {"crown_thick": 0.0}},
 	# --- 5 new KLPLANT-native Xanadu species (no legacy kit mesh; registered via KLPlantSwap.register_native) ---
 	"pompomspire": {"name": "Sunpom spire", "habit": "pompom", "H": [7.5, 13.5], "R": [2.2, 3.6], "rb": [0.22, 0.38],
 		"flare": 2.1, "bset": "bark.cord.braided", "bark": [0x9e7a56, 0x8a6848, 0xb08a64], "btile": 1.5, "bark_con": 1.40,
@@ -234,9 +294,12 @@ const SPECIES := {
 		"bole": 7.5, "n": 13, "lean": [70, 86], "lmax": 0.24, "cp": 0.68, "droop": -0.05, "lk": 1.22,
 		"bset": "bark.wavy.slate", "bark": [0x6e5e88, 0x7e6878, 0x5c6a7a], "bark_con": 1.95, "bark_sat": 1.85, "btile": 1.5,
 		"trunk_irid": Color(1.32, 0.96, 0.62, 0.36),
-		"card": "card.pine", "leaf": [0x86a034, 0xa8ad34, 0x48704c, 0xc0aa38],
-		"lum": 1.32, "leaf_roughness": 0.90, "leaf_specular": 0.16},
+		# (sprays of its own, gold green from end to end: the pine card's tan needle tips, under this tint, stood round its crown like a line of light)
+		"card": "godot/data/xanadu-trees/tex/ribbonpine.webp", "untinted_leaf": true, "leaf": [0x86a034, 0xa8ad34, 0x48704c, 0xc0aa38],
+		"leaf_roughness": 0.90, "leaf_specular": 0.16},
 }
+## and as it was until 2026-12-26, with --old-conifers
+const PINE_OF_OLD := {"card": "card.pine", "untinted_leaf": false, "lum": 1.32}
 
 
 static func keys() -> Array:
@@ -270,6 +333,8 @@ static func preset(key: String) -> Dictionary:
 	if not SPECIES.has(key):
 		return {}
 	var S: Dictionary = SPECIES[key]
+	if key == "swirlpine" and OS.get_cmdline_user_args().has("--old-conifers"):
+		S = S.merged(PINE_OF_OLD, true)
 	var habit := str(S["habit"])
 	var pr: Dictionary
 	if habit == "own":
@@ -288,16 +353,21 @@ static func preset(key: String) -> Dictionary:
 		pr = _pompom(S)
 	elif habit == "serpent":
 		pr = _serpent(S)
+	elif habit == "fat":
+		pr = _fat(key)
 	else:
 		pr = _spread(S, habit)
 	pr["name"] = "xa." + key
 	pr["species"] = key
-	pr["fit_h"] = S["H"]
+	var wood: Array = S.get("wood", S["H"])      # (a palm's H is to the tips of its leaves, and its stem ends well under them)
+	pr["fit_h"] = wood
 	pr["fit_r"] = S["R"]
 	# a tree's twigs are thicker than a bush's: the far LODs drop wood by the tree's size
-	pr["lod_r_k"] = clampf(lerpf(float(S["H"][0]), float(S["H"][1]), 0.5) / 7.0, 1.0, 4.0)
+	pr["lod_r_k"] = clampf(lerpf(float(wood[0]), float(wood[1]), 0.5) / 7.0, 1.0, 4.0)
 	pr["r_root"] = lerpf(float(S["rb"][0]), float(S["rb"][1]), 0.5) * 0.75
 	pr["flare"] = float(S.get("flare", 1.45))
+	if S.has("far_keep"):
+		pr["far_keep"] = float(S["far_keep"])
 	pr["leaf"] = S["card"]
 	pr["leaf_cells"] = int(S.get("leaf_cells", 9))
 	pr["bark"] = S["bset"]
@@ -311,6 +381,10 @@ static func preset(key: String) -> Dictionary:
 		pr["bark_con"] = float(kb[1]) * 1.3
 		# the agate's own colours a third richer (it takes no tint to carry them)
 		pr["bark_sat"] = 1.35 if int(kb[0]) == 1 else 1.0
+	if habit == "fat":
+		# (a plant by one measure: its radii are written in metres, its plan is its own)
+		pr.erase("fit_r")
+		pr.erase("r_root")
 	if S.has("bark_n"):
 		pr["bark_n"] = S["bark_n"]
 	if S.has("bark_con"):
@@ -547,6 +621,272 @@ static func _spread(S: Dictionary, habit: String) -> Dictionary:
 		},
 		"end": end,
 	}
+
+
+## a chain of steps up a stem: [[height, radius, how deep its flutes], ...], swaying a little at each; the first is where it starts, in the ground.
+## beside: {a row's number: what stands on the stem there}
+## fine: near the ground, where it is seen from a step away, its rows are joined by a smooth line laid in so many metres, not by straight cones
+static func _swelling(rows: Array, ribs: int, turn: float, sway: float, k0: int, beside := {}, fine := 0.0) -> String:
+	var a: Array = rows[0]
+	var t := "f(%s) !(%s) #(1, %d, %s, %s) " % [_f(float(a[0])), _f(float(a[1])), ribs, _f(float(a[2])), _f(turn)]
+	for i in range(1, rows.size()):
+		var b: Array = rows[i]
+		t += "&(rr(-%s,%s,%d)) +(rr(-%s,%s,%d)) " % [_f(sway), _f(sway), k0 + i, _f(sway), _f(sway), k0 + 40 + i]
+		var p: Array = rows[i - 1]
+		var tall := float(b[0]) - float(p[0])
+		var n := ceili(tall / fine - 0.05) if fine > 0.0 and float(b[0]) < 2.4 else 1
+		var before: Array = rows[maxi(0, i - 2)]
+		var after: Array = rows[mini(rows.size() - 1, i + 1)]
+		for j in range(1, n + 1):
+			var u := float(j) / n
+			var r := float(b[1])
+			if j < n:
+				# (its slope at each row is that of its two neighbours, and it swells no further than they do)
+				var s0 := (float(b[1]) - float(before[1])) / maxf(float(b[0]) - float(before[0]), 0.01) * tall
+				var s1 := (float(after[1]) - float(p[1])) / maxf(float(after[0]) - float(p[0]), 0.01) * tall
+				r = (2.0 * u * u * u - 3.0 * u * u + 1.0) * float(p[1]) + (u * u * u - 2.0 * u * u + u) * s0 + (3.0 * u * u - 2.0 * u * u * u) * float(b[1]) + (u * u * u - u * u) * s1
+				r = clampf(r, minf(float(p[1]), float(b[1])) * 0.97, maxf(float(p[1]), float(b[1])) * 1.03)
+			t += "!(%s) #(1, %d, %s, %s) F(%s) " % [_f(r), ribs, _f(lerpf(float(p[2]), float(b[2]), u)), _f(turn), _f(tall / n)]
+		t += str(beside.get(i, ""))
+	return t
+
+
+## a ring of n leaves round the stem, their feet `out` metres from its middle, at `up` degrees over the level: [cell from, cells] in their sheet
+static func _ring_of(n: int, off: float, out: float, up: float, lo: float, hi: float, cells: Array, k0: int) -> String:
+	var t := ""
+	for j in range(n):
+		var k := k0 + 5 * j
+		t += "[ /(%s + rr(-4,4,%d)) &(90) f(%s) ^(%s + rr(-7,7,%d)) L(rr(%s,%s,%d), 6, %d + floor(rr(0,%s,%d))) ] " % [_f(360.0 * j / n + off), k, _f(out), _f(up), k + 1,
+			_f(lo), _f(hi), k + 2, int(cells[0]), _f(float(cells[1]) - 0.01), k + 3]
+	return t
+
+
+## THE PLANTS BY THEIR OWN MEASURE (FAT), each by the kit's own words for it (biomes/xanadu/NOTES.md)
+static func _fat(key: String) -> Dictionary:
+	var pr := {"angle": 30.0, "tropism": Vector3.UP, "tropism_e": 0.0, "own_r": true, "max_modules": 20000, "leaf_cells": 9, "leaf_aspect": 1.0,
+		"leaf_lift": 0.2, "leaf_out": 0.2, "leaf_fold": 0.1, "leaf_sphere_n": 0.5, "wind_power": 0.1}
+	match key:
+		"ponytail":
+			# "a swollen foot, forks, mops of drooping blades, pink plumes": the trunk runs on into one of its limbs, the others leave it below
+			var limb := func(az: float, k: int, r: float) -> String:
+				return "[ /(%s + rr(-22,22,%d)) &(rr(30,48,%d)) #(1, 4, 0.04, 5) !(%s) F(0.3) !(%s) F(0.42) !(%s) Q(0.10) F(0.42) K(rr(0.8,1.25,%d), 0) ] " % [_f(az), k, k + 1, _f(r), _f(r * 0.86), _f(r * 0.76), k + 2]
+			pr["axiom"] = "/(rr(0,360,1)) " + _swelling([[-0.5, 1.08, 0.10], [0.0, 1.22, 0.10], [0.42, 1.31, 0.085], [0.9, 1.24, 0.07], [1.4, 1.04, 0.055], [1.9, 0.81, 0.045],
+				[2.45, 0.62, 0.035], [3.05, 0.485, 0.03], [3.75, 0.40, 0.03], [4.35, 0.36, 0.03]], 7, 3.0, 3.0, 100, {}, 0.3) + limb.call(0.0, 10, 0.29) \
+				+ "!(0.345) F(0.42) " + limb.call(125.0, 20, 0.28) + "/(245) &(rr(12,24,30)) !(0.315) F(0.3) !(0.285) F(0.4) &(rr(-6,12,31)) !(0.25) F(0.45) !(0.225) Q(0.10) F(0.3) K(rr(0.8,1.15,32), 0)"
+			# a limb's end: one mop, or two on a last fork
+			pr["rules"] = {"K(l,o)": [
+				{"if": "o < 1", "p": 0.55, "then": "F(l*0.35) [ /(rr(0,360,1)) &(rr(26,42,2)) #(1, 4, 0.04, 5) !(0.18) F(l*0.45) !(0.155) F(l*0.5) M(1) ] &(rr(14,28,3)) !(0.18) F(l*0.5) !(0.155) F(l*0.4) M(1)"},
+				{"if": "o < 1", "p": 0.45, "then": "!(0.19) F(l*0.6) !(0.16) F(l*0.5) M(1.1)"}]}
+			# a mop: whorls of sheaves up the last of the limb, the lowest hanging, the topmost arching, and in half of them the plumes over it
+			var mop := "!(0.16) F(0.10) "
+			var k := 200
+			for w_v: Variant in [[108.0, 8], [84.0, 8], [60.0, 8], [36.0, 6], [12.0, 3]]:
+				var w: Array = w_v
+				for j in range(int(w[1])):
+					mop += "[ /(%s + rr(-14,14,%d)) &(%s + rr(-11,11,%d)) L(rr(1.5,2.1,%d)*z, 6, floor(rr(0,5.99,%d))) ] " % [_f(360.0 * j / int(w[1]) + float(w[0])), k, _f(float(w[0])), k + 1, k + 2, k + 3]
+					k += 4
+				mop += "!(0.12) F(0.07) "
+			pr["end"] = {"M(z)": [{"p": 0.42, "then": mop},
+				{"p": 0.58, "then": mop + "[ &(rr(4,16,1)) L(rr(1.7,2.2,2), 0, 6) ] [ /(120) &(rr(12,30,3)) L(rr(1.5,2.0,4), 0, 7) ] [ /(240) &(rr(12,30,5)) L(rr(1.5,2.0,6), 0, 8) ]"}]}
+			pr["max_gen"] = 4
+			pr["strap_w"] = 0.36
+			pr["leaf_keeps"] = [1.0, 1.0, 0.5]
+			pr["body_step"] = [1, 1, 2]
+		"adenium":
+			# "a fat twisted caudex and ruffled flowers (red edged black, and others)"
+			var arm := func(az: float, k: int, r: float, lo: float, hi: float) -> String:
+				return "[ /(%s + rr(-20,20,%d)) &(rr(%s,%s,%d)) #(1, 3, 0.10, 9) !(%s) F(0.26) !(%s) A(rr(0.75,1.45,%d), 0) ] " % [_f(az), k, _f(lo), _f(hi), k + 1, _f(r), _f(r * 0.84), k + 2]
+			pr["axiom"] = "/(rr(0,360,1)) " + _swelling([[-0.35, 0.90, 0.26], [0.0, 1.0, 0.24], [0.2, 1.03, 0.19], [0.46, 0.99, 0.15], [0.76, 0.85, 0.12], [1.06, 0.69, 0.10], [1.36, 0.56, 0.09]], 5, 11.0, 6.0, 100) \
+				+ arm.call(0.0, 10, 0.30, 46.0, 66.0) + arm.call(150.0, 20, 0.29, 40.0, 62.0) + "!(0.47) F(0.26) " + arm.call(75.0, 30, 0.27, 34.0, 54.0) + arm.call(235.0, 40, 0.26, 34.0, 56.0) \
+				+ "/(300) &(rr(10,22,50)) !(0.36) F(0.2) !(0.29) F(0.24) !(0.25) A(rr(0.95,1.5,51), 0)"
+			pr["rules"] = {"A(l,o)": [
+				{"if": "o < 1", "then": "Q(0.12) F(l*0.3) +(rr(-24,24,1)) &(rr(-18,22,2)) !(0.195) F(l*0.3) -(rr(-24,24,3)) !(0.17) F(l*0.22) [ /(rr(0,360,4)) &(rr(30,52,5)) #(1, 3, 0.08, 8) !(0.15) F(l*0.22) !(0.12) A(l*rr(0.45,0.8,8), 1) ] [ /(rr(150,210,6)) &(rr(28,48,7)) #(1, 3, 0.08, 8) !(0.145) F(l*0.22) !(0.115) A(l*rr(0.4,0.75,9), 1) ] !(0.14) A(l*rr(0.55,0.85,10), 1)"},
+				{"if": "o >= 1", "then": "Q(0.10) F(l*0.4) +(rr(-28,28,8)) !(0.105) F(l*0.35) &(rr(-20,20,9)) !(0.09) F(l*0.2) !(0.075) F(0.05) E(1)"}]}
+			# a tip: a rosette of glossy sprigs, the plant's own flowers over it
+			var tip := ""
+			for j in range(8):
+				tip += "[ /(%s + rr(-18,18,%d)) &(rr(34,88,%d)) L(rr(0.46,0.66,%d), 0, floor(rr(0,3.99,%d))) ] " % [_f(45.0 * j), 40 + j, 50 + j, 60 + j, 70 + j]
+			var alts: Array = [{"p": 0.16, "then": tip + "[ L(0.5, 0, 1) ]"}]
+			for n in range(3, 7):
+				var fl := ""
+				for j in range(n):
+					fl += "[ /(%s + rr(-20,20,%d)) &(rr(26,64,%d)) f(rr(0.20,0.32,%d)) L(rr(0.30,0.43,%d), 7, 4 + floor(own(1)*3.99)) ] " % [_f(360.0 * j / n), 80 + j, 90 + j, 100 + j, 110 + j]
+				alts.append({"p": 0.21, "then": tip + fl})
+			pr["end"] = {"E(z)": alts}
+			pr["max_gen"] = 4
+			pr["leaf_keeps"] = [1.0, 1.0, 0.7]
+			pr["body_step"] = [1, 1, 1]
+		"pitaya":
+			# "a fountain of three-winged stems, dragon fruit at the tips": they go up from one crown and over, more the longer they are, their wings' edges scalloped
+			var ax := "/(rr(0,360,1)) "
+			for i in range(14):
+				ax += "[ /(%s + rr(-13,13,%d)) &(rr(3,15,%d)) f(rr(0.03,0.2,%d)) f(-0.25) !(0.11) #(1, 3, 0.60, rr(-3,3,%d)) W(rr(0.088,0.115,%d), rr(22,32,%d), rr(0.02,0.045,%d)) ] " % [_f(360.0 / 14.0 * i), 10 + i, 30 + i, 50 + i, 70 + i, 90 + i, 110 + i, 130 + i]
+			pr["axiom"] = ax
+			pr["rules"] = {"W(r,n,q)": [{"if": "n > 0", "then": "Q(-q) !(r) F(0.15) !(r*0.84) F(0.15) W(r*0.994, n-2, q*1.14)"},
+				{"if": "n <= 0", "p": 0.86, "then": "!(r*0.7) F(0.08)"},
+				{"if": "n <= 0", "p": 0.14, "then": "!(r*0.7) F(0.08) [ ^(rr(40,80,1)) f(0.05) L(rr(0.36,0.44,2), 7, 8) ]"}]}
+			pr["max_gen"] = 20
+			pr["leaf_keeps"] = [1.0, 1.0, 1.0]
+			pr["body_step"] = [1, 1, 4]
+		"opuntia":
+			# "pads on pads, orange and red fruit along the top edges"
+			pr["axiom"] = "/(rr(0,360,1)) [ &(rr(3,12,2)) f(-0.20) D(rr(0.86,0.98,3), 0) ] [ /(rr(100,150,4)) &(rr(15,28,5)) f(-0.10) D(rr(0.72,0.86,6), 0) ] [ /(rr(220,280,7)) &(rr(18,33,8)) f(-0.10) D(rr(0.6,0.78,9), 1) ]"
+			# a pad of length l, its breadth 0.72 of it: a narrow neck, widest past its middle, round at the top; its young stand on its upper edge, each turned
+			var lo := "#(0.17) !(l*0.095) F(l*0.05) !(l*0.20) F(l*0.11) !(l*0.295) F(l*0.15) !(l*0.352) F(l*0.18) !(l*0.355) F(l*0.17) "
+			var mid := "!(l*0.31) F(l*0.14) "
+			var top := "!(l*0.215) F(l*0.10) !(l*0.105) F(l*0.05) !(l*0.03) F(l*0.012)"
+			var kid := func(sg: String, yl: float, yh: float, f_l: float, k: int) -> String:
+				return "[ %s(rr(%s,%s,%d)) f(l*%s) /(rr(-58,58,%d)) &(rr(-14,14,%d)) Q(0.05) D(l*rr(0.70,0.86,%d), o+1) ] " % [sg, _f(yl), _f(yh), k, _f(f_l), k + 1, k + 2, k + 3]
+			pr["rules"] = {"D(l,o)": [
+				{"if": "o < 3", "p": 0.42, "then": lo + kid.call("+", 44.0, 70.0, 0.27, 10) + kid.call("-", 40.0, 66.0, 0.27, 20) + mid + top},
+				{"if": "o < 3", "p": 0.34, "then": lo + kid.call("+", 48.0, 74.0, 0.27, 10) + kid.call("-", 44.0, 70.0, 0.27, 20) + mid + kid.call("+", -16.0, 16.0, 0.10, 30) + top},
+				{"if": "o < 3", "p": 0.24, "then": lo + mid + kid.call("+", -22.0, 22.0, 0.10, 40) + top},
+				{"if": "o >= 3", "then": lo + mid + top}]}
+			pr["end"] = {"D(l,o)": lo + mid + top}
+			pr["max_gen"] = 6
+			pr["body_step"] = [1, 1, 2]
+		"silverfan":
+			# "a pale trunk forking, a head of flat silver wheels on every tip"
+			var arm := func(az: float, k: int, lo_a: float, hi_a: float) -> String:
+				return "[ /(%s + rr(-24,24,%d)) &(rr(%s,%s,%d)) #(1, 4, 0.03, 4) !(0.225) F(0.42) !(0.195) Q(0.13) F(rr(0.7,1.1,%d)) !(0.18) F(rr(0.6,1.0,%d)) !(0.18) F(0.3) M(rr(0.86,1.0,%d)) ] " % [_f(az), k, _f(lo_a), _f(hi_a), k + 1, k + 2, k + 3, k + 4]
+			pr["axiom"] = "/(rr(0,360,1)) " + _swelling([[-0.5, 0.40, 0.07], [0.0, 0.47, 0.07], [0.3, 0.43, 0.05], [0.8, 0.36, 0.04], [1.7, 0.315, 0.03], [2.7, 0.295, 0.02], [3.7, 0.285, 0.02], [4.4, 0.30, 0.03]], 5, 3.0, 3.0, 100, {}, 0.3) + "K(0)"
+			pr["rules"] = {"K(l)": [
+				{"p": 0.45, "then": arm.call(0.0, 10, 34.0, 50.0) + "&(rr(8,18,2)) !(0.26) F(0.4) " + arm.call(150.0, 20, 30.0, 46.0) + "!(0.21) F(1.1) !(0.19) Q(0.1) F(1.2) !(0.18) F(0.5) M(1)"},
+				{"p": 0.55, "then": arm.call(0.0, 10, 30.0, 46.0) + "&(rr(12,24,2)) !(0.24) F(0.6) !(0.21) F(1.0) !(0.19) Q(0.1) F(1.3) !(0.18) F(0.4) M(1)"}]}
+			# a head: stalked fans on the golden angle, the old ones hanging under it, the young stood up in its middle
+			var head := ""
+			var kh := 200
+			for j in range(20):
+				var u := float(j) / 19.0
+				head += "[ /(%s + rr(-10,10,%d)) &(%s + rr(-7,7,%d)) f(0.06) L(rr(1.95,2.45,%d)*z, 6, %s) ] " % [_f(137.5 * j), kh, _f(lerpf(132.0, 12.0, pow(u, 0.9))), kh + 1, kh + 2,
+					("6 + floor(rr(0,2.99,%d))" if j < 5 else "floor(rr(0,5.99,%d))") % (kh + 3)]
+				if j % 5 == 4:
+					head += "!(0.15) F(0.06) "
+				kh += 4
+			pr["end"] = {"M(z)": head}
+			pr["max_gen"] = 3
+			pr["strap_w"] = 0.98
+			pr["strap_bend"] = 0.30
+			pr["leaf_keeps"] = [1.0, 1.0, 0.7]
+			pr["body_step"] = [1, 1, 2]
+		"cloudfern", "emberpalm":
+			# a tree fern: a fibrous trunk widening into its own roots, fronds as long as three men in a wheel, last year's dead ones hanging under them, small ferns on the trunk
+			var ember := key == "emberpalm"
+			var perch := {}
+			var kp := 300
+			for i: int in [3, 4, 5, 6]:
+				var az := "rr(0,360,%d)" % kp
+				var r_at := [0.0, 0.0, 0.0, 0.44, 0.35, 0.31, 0.29][i] as float
+				var t := ""
+				for j in range(7):
+					t += "[ /(%s + %s) &(%s) f(%s) L(rr(0.60,1.05,%d), 6, 8) ] " % [az, _f(-54.0 + 18.0 * j), _f([62.0, 34.0, 78.0][j % 3]), _f(r_at * 0.9), kp + 1 + j]
+				perch[i] = t
+				kp += 9
+			pr["axiom"] = "/(rr(0,360,1)) &(rr(0,5,2)) " + _swelling([[-0.45, 0.70, 0.12], [0.0, 0.74, 0.12], [0.35, 0.60, 0.10], [0.9, 0.45, 0.07], [2.0, 0.35, 0.05], [3.9, 0.31, 0.04], [6.0, 0.29, 0.04],
+				[8.2, 0.28, 0.04], [10.0, 0.29, 0.04], [11.2, 0.33, 0.04], [11.7, 0.27, 0.03]], 6, 2.0, 1.6, 100, perch, 0.3) + "M(1)"
+			var f0 := 3 if ember else 0
+			var crown := ""
+			var kc := 200
+			for w_v: Variant in [[4, 140.0, 2.6, 3.8, 7 if ember else 6, 1, 20.0], [8, 90.0, 4.6, 5.5, f0, 3, 0.0], [7, 62.0, 4.4, 5.3, f0, 3, 24.0], [5, 32.0, 3.0, 4.0, f0, 3, 50.0]]:
+				var w: Array = w_v
+				for j in range(int(w[0])):
+					crown += "[ /(%s + rr(-12,12,%d)) &(%s + rr(-8,8,%d)) f(0.16) L(rr(%s,%s,%d), 6, %d + floor(rr(0,%s,%d))) ] " % [_f(360.0 * j / int(w[0]) + float(w[6])), kc, _f(float(w[1])), kc + 1,
+						_f(float(w[2])), _f(float(w[3])), kc + 2, int(w[4]), _f(float(w[5]) - 0.01), kc + 3]
+					kc += 4
+				crown += "!(0.2) F(0.10) "
+			pr["rules"] = {}
+			pr["end"] = {"M(z)": crown}
+			pr["max_gen"] = 1
+			pr["strap_w"] = 0.44
+			pr["strap_bend"] = 0.62
+			pr["leaf_keeps"] = [1.0, 1.0, 0.8]
+			pr["body_step"] = [1, 1, 2]
+		"violetplantain":
+			# "purple paddles, and a spike of purple bracts over yellow hands"
+			var blades := ""
+			for j in range(9):
+				blades += "[ /(%s + rr(-14,14,%d)) &(%s + rr(-6,6,%d)) !(0.085) f(0.05) F(0.28) !(0.055) F(0.30) !(0.045) F(0.12) f(-0.1) L(rr(2.5,3.2,%d), 6, 4 + floor(rr(0,3.99,%d))) ] " % [_f(137.5 * j), 10 + 4 * j,
+					_f(lerpf(66.0, 16.0, j / 8.0)), 11 + 4 * j, 12 + 4 * j, 13 + 4 * j]
+				if j % 3 == 2:
+					blades += "!(0.15) F(0.16) "
+			var spike := "&(rr(-5,5,80)) !(0.085) F(0.55) !(0.07) F(0.35) "
+			for j in range(6):
+				for i in range(2):
+					spike += "[ /(%s) &(78) !(0.022) F(0.10) !(0.018) F(0.05) ] " % _f(137.5 * j + 180.0 * i)
+				for i in range(3):
+					spike += "[ /(%s) &(rr(38,58,%d)) f(0.05) L(%s, 0, 8) ] " % [_f(137.5 * j + 60.0 + 120.0 * i), 90 + 3 * j + i, _f(lerpf(0.62, 0.36, j / 5.0))]
+				spike += "!(%s) F(0.33) " % _f(lerpf(0.06, 0.03, j / 5.0))
+			for i in range(4):
+				spike += "[ /(%s) &(rr(8,20,%d)) L(0.34, 0, 8) ] " % [_f(90.0 * i), 120 + i]
+			var pup := func(az: float, k: int) -> String:
+				var t := "[ /(%s + rr(-30,30,%d)) &(90) f(rr(0.5,0.75,%d)) ^(90) &(rr(4,12,%d)) f(-0.3) #(1, 4, 0.04, 6) !(0.125) F(0.4) !(0.11) F(0.5) !(0.085) F(0.45) " % [_f(az), k, k + 1, k + 2]
+				for j in range(5):
+					t += "[ /(%s) &(%s) L(rr(1.1,1.6,%d), 6, 4 + floor(rr(0,3.99,%d))) ] " % [_f(137.5 * j), _f(lerpf(58.0, 12.0, j / 4.0)), k + 3 + 2 * j, k + 4 + 2 * j]
+				return t + "] "
+			pr["axiom"] = "/(rr(0,360,1)) " + pup.call(70.0, 140) + pup.call(230.0, 160) + _swelling([[-0.3, 0.27, 0.05], [0.0, 0.29, 0.05], [0.35, 0.26, 0.04], [1.0, 0.225, 0.03], [1.9, 0.20, 0.03], [2.7, 0.185, 0.03], [3.2, 0.17, 0.03]],
+				4, 6.0, 2.0, 100) + blades + spike
+			pr["rules"] = {}
+			pr["end"] = {}
+			pr["max_gen"] = 1
+			pr["strap_w"] = 0.30
+			pr["strap_bend"] = 0.80
+			pr["leaf_keeps"] = [1.0, 1.0, 0.8]
+			pr["body_step"] = [1, 1, 2]
+		"travelers":
+			# "a flat fan of great paddle leaves, all in one plane": stalks in two ranks, their broad feet laid over one another
+			var fan := ""
+			for j in range(20):
+				var u := (j + 0.5) / 20.0
+				var e := absf(u - 0.5) * 2.0
+				var sg := 1.0 if u > 0.5 else -1.0
+				var bow := sg * lerpf(0.5, 8.0, e * e)
+				fan += "[ &(%s + rr(-1.6,1.6,%d)) +(%s) #(0.5, 0, 0, 0) !(0.17) F(%s) !(0.10) F(%s) !(0.07) &(%s) F(%s) !(0.055) &(%s) F(%s) f(-0.12) &(%s) L(%s*rr(0.9,1.08,%d), 6, floor(rr(0,3.99,%d))) ] " % [_f(lerpf(-70.0, 70.0, u)), 10 + 4 * j,
+					_f(4.0 if j % 2 == 0 else -4.0), _f(0.55), _f(0.85), _f(bow), _f(0.95 * (1.0 - 0.25 * e)), _f(bow), _f(0.95 * (1.0 - 0.25 * e)), _f(bow * 1.4), _f(3.7 * (1.0 - 0.18 * e)), 11 + 4 * j, 12 + 4 * j]
+			pr["axiom"] = "/(rr(0,360,1)) " + _swelling([[-0.5, 0.52, 0.05], [0.0, 0.56, 0.05], [0.3, 0.50, 0.04], [0.9, 0.42, 0.02], [1.9, 0.375, 0.02], [2.9, 0.36, 0.02], [3.6, 0.38, 0.02], [4.1, 0.40, 0.02], [4.35, 0.33, 0.02]], 4, 0.0, 1.5, 100, {}, 0.3) + "f(-0.45) " + fan
+			pr["rules"] = {}
+			pr["end"] = {}
+			pr["max_gen"] = 1
+			pr["strap_w"] = 0.29
+			pr["strap_own"] = true
+			pr["leaf_keeps"] = [1.0, 1.0, 1.0]
+			pr["body_step"] = [1, 1, 2]
+		"barrelfrill":
+			# "the Rift's ridgetop shrub, crowned with star flowers": a barrel on nine ribs, curled frills in rows on them, every other row half a rib over
+			var rows_b := [[-0.35, 0.60, 0.10], [0.0, 0.70, 0.11], [0.4, 0.86, 0.12], [0.9, 0.99, 0.13], [1.45, 1.05, 0.13], [2.0, 1.02, 0.13], [2.5, 0.90, 0.13], [2.95, 0.72, 0.12], [3.3, 0.49, 0.11], [3.52, 0.25, 0.08], [3.6, 0.06, 0.03]]
+			var on := {}
+			for i in range(2, 9):
+				var u := (i - 2) / 6.0
+				on[i] = _ring_of(9, 20.0 * (i % 2), float((rows_b[i] as Array)[1]) * 0.94, lerpf(38.0, 70.0, u), lerpf(0.72, 1.12, sin(PI * clampf(0.15 + 0.8 * u, 0.0, 1.0))) * 0.94, lerpf(0.72, 1.12, sin(PI * clampf(0.15 + 0.8 * u, 0.0, 1.0))) * 1.2, [0, 4], 300 + 60 * i)
+			var stars := ""
+			for j in range(8):
+				stars += "[ /(%s + rr(-20,20,%d)) &(rr(12,72,%d)) f(rr(0.16,0.34,%d)) L(rr(0.40,0.60,%d), 7, 7 + floor(rr(0,1.99,%d))) ] " % [_f(137.5 * j), 10 + 5 * j, 11 + 5 * j, 12 + 5 * j, 13 + 5 * j, 14 + 5 * j]
+			pr["axiom"] = "/(rr(0,360,1)) " + _swelling(rows_b, 9, 0.0, 1.2, 100, on) + stars
+			pr["rules"] = {}
+			pr["end"] = {}
+			pr["max_gen"] = 1
+			pr["strap_w"] = 0.78
+			pr["strap_bend"] = 0.95
+			pr["leaf_keeps"] = [1.0, 1.0, 0.7]
+			pr["body_step"] = [1, 1, 1]
+		"cloudfrill":
+			# "the frill tree at a fraction of its height, in the spray, flowering": a ten-ribbed column, its frills longer the higher they stand
+			var rows_c := [[-0.6, 1.30, 0.12], [0.0, 1.36, 0.12], [0.7, 1.16, 0.12], [1.9, 1.02, 0.12], [3.6, 0.93, 0.12], [5.4, 0.86, 0.12], [7.2, 0.79, 0.12], [9.0, 0.72, 0.12], [10.8, 0.64, 0.12], [12.5, 0.55, 0.12], [13.8, 0.43, 0.11], [14.5, 0.25, 0.08], [14.8, 0.06, 0.03]]
+			var fr := {}
+			for i in range(2, 11):
+				var u := (i - 2) / 8.0
+				var ln := lerpf(1.1, 2.2, smoothstep(0.05, 0.7, u))
+				fr[i] = _ring_of(10, 18.0 * (i % 2), float((rows_c[i] as Array)[1]) * 0.94, lerpf(40.0, 62.0, u), ln * 0.9, ln * 1.1, [4, 3], 300 + 60 * i)
+				if i % 2 == 1 or i == 6:
+					fr[i] += "[ /(rr(0,360,%d)) &(90) f(%s) ^(rr(10,40,%d)) L(rr(0.5,0.85,%d), 7, 7 + floor(rr(0,1.99,%d))) ] " % [250 + 4 * i, _f(float((rows_c[i] as Array)[1]) + 0.12), 251 + 4 * i, 252 + 4 * i, 253 + 4 * i]
+			pr["axiom"] = "/(rr(0,360,1)) " + _swelling(rows_c, 10, 2.0, 1.0, 100, fr) + "[ L(1.3, 6, 4) ] [ /(120) &(16) L(1.4, 6, 5) ] [ /(240) &(16) L(1.4, 6, 6) ]"
+			pr["rules"] = {}
+			pr["end"] = {}
+			pr["max_gen"] = 1
+			pr["strap_w"] = 0.62
+			pr["strap_bend"] = 0.42
+			pr["leaf_keeps"] = [1.0, 1.0, 0.7]
+			pr["body_step"] = [1, 1, 2]
+	return pr
 
 
 ## cone and column: an excurrent leader, three laterals a node shortening up the stem (young at the top: they start late)

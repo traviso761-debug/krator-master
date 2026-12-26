@@ -10,7 +10,8 @@ const KLPlantLib := preload("res://krator/lplant/lplant_lib.gd")
 const KLPlantSwap := preload("res://krator/lplant/lplant_swap.gd")
 const KLX := preload("res://krator/lplant/lplant_xanadu.gd")
 
-const KLPLANT_FRUIT_SPECIES := ["whorlolive", "wingnut", "cacao", "lanterntree", "arbutus"]
+const KLPLANT_FRUIT_SPECIES := ["whorlolive", "wingnut", "cacao", "lanterntree", "arbutus", "pitaya", "opuntia", "violetplantain"]
+const HANDS := ["violetplantain"]        # (these bear a few whole hands of fruit, not many single ones)
 
 var passes := 0
 var fails := 0
@@ -166,7 +167,7 @@ func _process(_dt: float) -> bool:
 			fcnt, str(fts), float(aud_t.get("worst_stalk_gap_m", 9.0)), float(aud_t.get("min_y", -9.0)),
 			str((pr.get("fruit", {}) as Dictionary).get("where", ""))]
 		ok("KLPLANT '%s' bears %d attached fruit clear of trunk & ground (%s)" % [sp, fcnt, detail],
-			fcnt >= 5 and fms.size() == 2 and int(fts[0]) > int(fts[1]) and int(fts[1]) > 0 and bool(aud_t["ok"])
+			fcnt >= (2 if HANDS.has(sp) else 5) and fms.size() == 2 and int(fts[0]) > int(fts[1]) and int(fts[1]) > 0 and bool(aud_t["ok"])
 			and (sp != "cacao" or str((pr["fruit"] as Dictionary).get("where", "")) == "branches"))
 
 		if sp == "arbutus":
@@ -248,7 +249,7 @@ func _process(_dt: float) -> bool:
 		md_keys.size() >= 45 and uncat.is_empty() and unmapped.is_empty() and bad_cat_mesh.is_empty(),
 		"uncat=%s unmapped=%s bad=%s" % [str(uncat), str(unmapped), str(bad_cat_mesh)])
 
-	# Test KLPlantSwap with KRATOR_LPLANT_FRUIT=0 (negative: the 5 swapped Xanadu fruiting species lose fruit) vs "*" (all drawn!)
+	# Test KLPlantSwap with KRATOR_LPLANT_FRUIT=0 (negative: the 8 swapped Xanadu fruiting species lose fruit) vs "*" (all drawn!)
 	var prev_env := OS.get_environment("KRATOR_LPLANT_FRUIT")
 	var dummy := BoxMesh.new()
 	var make_mock_protos := func() -> Array:
@@ -260,8 +261,8 @@ func _process(_dt: float) -> bool:
 			P[h_pk] = {"H": 7.5, "crown_r": 3.5, "parts": [{"mesh": dummy, "material": null}]}
 			P[m_pk] = {"H": 6.0, "crown_r": 3.0, "parts": [{"mesh": dummy, "material": null}]}
 			B[sp] = {"hero": [h_pk], "mid": [m_pk]}
-		# Non-KLPLANT Xanadu fruiting species stay the kit's (pitaya, opuntia, violetplantain, lotus)
-		for kit_sp: String in ["pitaya", "opuntia", "violetplantain", "lotus"]:
+		# Non-KLPLANT Xanadu fruiting species stay the kit's (the lotus; pitaya, opuntia and violetplantain are grown since 2026-12-26)
+		for kit_sp: String in ["lotus"]:
 			var k_pk := "0|%s|0|2" % kit_sp
 			P[k_pk] = {"H": 3.0, "crown_r": 1.5, "parts": [{"mesh": dummy, "material": null, "kit_fruit": true}]}
 			B[kit_sp] = {"hero": [k_pk], "mid": []}
@@ -285,8 +286,8 @@ func _process(_dt: float) -> bool:
 	var m_off: Array = make_mock_protos.call()
 	KLPlantSwap.swap_protos(m_off[0], m_off[1], KLPlantSwap.keys_for(PackedStringArray(["*"])), 7)
 	var probe_off := _probe_xanadu_drawn_fruit(count_drawn_fruit.call(m_off[0], m_off[1]), all_xa_fruiting)
-	ok("  negative: with KRATOR_LPLANT_FRUIT=0, the 5 swapped species draw no fruit and fail the probe (missing=%s)" % str(probe_off["missing"]),
-		not bool(probe_off["ok"]) and (probe_off["missing"] as Array).size() == 5)
+	ok("  negative: with KRATOR_LPLANT_FRUIT=0, the 8 swapped species draw no fruit and fail the probe (missing=%s)" % str(probe_off["missing"]),
+		not bool(probe_off["ok"]) and (probe_off["missing"] as Array).size() == 8)
 
 	OS.set_environment("KRATOR_LPLANT_FRUIT", "")
 	var m_on: Array = make_mock_protos.call()
@@ -300,7 +301,7 @@ func _process(_dt: float) -> bool:
 				mid_fruit_parts += 1
 	ok("by default (KRATOR_LPLANT_FRUIT unset), all 9 fruiting Xanadu species draw fruit, and far-tier mid protos carry 0 fruit meshes (hero_tris=%d, mid_tris=%d)" % [
 		int(sw_on["fruit_tris_hero"]), int(sw_on["fruit_tris_mid"])],
-		bool(probe_on["ok"]) and int(sw_on["fruit_protos"]) == 5 and mid_fruit_parts == 0)
+		bool(probe_on["ok"]) and int(sw_on["fruit_protos"]) == 8 and mid_fruit_parts == 0)
 
 	OS.set_environment("KRATOR_LPLANT_FRUIT", prev_env)
 

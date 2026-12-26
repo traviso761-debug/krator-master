@@ -22,6 +22,9 @@ uniform sampler2D skin_tex : source_color, filter_linear_mipmap_anisotropic, rep
 uniform sampler2D skin_nrm : hint_normal, filter_linear_mipmap_anisotropic, repeat_enable;
 uniform bool has_skin_tex = false;
 uniform bool has_skin_nrm = false;
+// 1: far off, where a rib is no wider than a pixel, a folded spindle takes the even tone of its silver ribs, green troughs and black gaps together
+// (drawn one by one there, each pixel was either white or black, another one every step); 0: as it was (--old-spindles)
+uniform float far_even : hint_range(0.0, 1.0) = 1.0;
 
 varying float v_is_dorsal;
 varying vec3 v_col;
@@ -75,21 +78,29 @@ void vertex() {
 }
 
 void fragment() {
+	// (the pixel's own size here, in metres; the ribs stand some 10 to 20 cm apart)
+	float px_m = -VERTEX.z * 2.0 / (PROJECTION_MATRIX[1][1] * VIEWPORT_SIZE.y);
+	float even = mode == 0 ? far_even * smoothstep(0.025, 0.11, px_m) : 0.0;
+	const vec3 SPINDLE = vec3(0.36, 0.41, 0.385);
 	vec3 tx = has_skin_tex ? texture(skin_tex, UV).rgb : vec3(0.72);
 	float tx_detail = mix(0.84, 1.18, dot(tx, vec3(0.3333)));
-	vec3 col = v_col * tx_detail;
+	// (a rib narrower than a pixel is shaded at the pixel's middle, which lies outside it, and there the colour between silver and trough runs on past
+	// both, below nothing: the far spindles were speckled black and bright green)
+	vec3 v_c = clamp(v_col, vec3(0.03), vec3(0.95));
+	vec3 col = v_c * tx_detail;
 
 	if (mode == 0 && v_is_dorsal > 0.5) {
 		// Silvered mirror outer spindle skin (`0xcfd4dc`) + green photosynthetic partner in sunward troughs (`0x253828`):
 		// strictly zero rainbow iridescence, zero emission!
-		float green_mask = clamp((v_col.g - v_col.r) * 4.5, 0.0, 1.0);
-		ALBEDO = col;
-		METALLIC = mix(0.44, 0.04, green_mask);
-		ROUGHNESS = mix(0.28, 0.78, green_mask);
-		SPECULAR = mix(0.54, 0.15, green_mask);
+		float green_mask = clamp((v_c.g - v_c.r) * 4.5, 0.0, 1.0);
+		ALBEDO = mix(col, SPINDLE, even);
+		METALLIC = mix(mix(0.44, 0.04, green_mask), 0.18, even);
+		ROUGHNESS = mix(mix(0.28, 0.78, green_mask), 0.60, even);
+		SPECULAR = mix(mix(0.54, 0.15, green_mask), 0.30, even);
 	} else {
 		// Matte radiator-black inner membrane (~4.5% linear charcoal, zero glow, zero iridescence)
-		ALBEDO = clamp(col, vec3(0.030), vec3(0.13));
+		// (open to the night sky it is black; folded, it is seen only between the ribs)
+		ALBEDO = mix(clamp(col, vec3(0.030), vec3(0.13)), SPINDLE, even * (1.0 - clamp(work_k, 0.0, 1.0)));
 		METALLIC = 0.0;
 		ROUGHNESS = 0.86;
 		SPECULAR = 0.10;
@@ -97,6 +108,6 @@ void fragment() {
 	EMISSION = vec3(0.0);
 	if (has_skin_nrm) {
 		NORMAL_MAP = texture(skin_nrm, UV).rgb;
-		NORMAL_MAP_DEPTH = 0.85;
+		NORMAL_MAP_DEPTH = 0.85 * (1.0 - even);
 	}
 }

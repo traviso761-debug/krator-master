@@ -123,7 +123,7 @@ const IMP_VER_TREE := 3
 const IMP_COPY := ["light_gradient", "random_gradient", "random_scale_power", "leaf_roughness", "leaf_specular", "trunk_specular",
 	"distance_from_center_factor", "distance_from_center_factor_offset", "distance_from_center_factor_scale", "directional_shadows_power",
 	"edge_scattering_power", "edge_scattering_minimum_power", "distance_from_center_power", "back_scattering_minimum_power",
-	"back_scattering_power", "back_scattering_curve", "scattering_exposure", "ambient_k", "crown_thick"]
+	"back_scattering_power", "back_scattering_curve", "scattering_exposure", "ambient_k", "crown_thick", "leaf_far"]
 const IMP_LEAF_K := Color(0.5, 0.6, 0.55)
 const IMP_VER := 2
 static var _mats := {}

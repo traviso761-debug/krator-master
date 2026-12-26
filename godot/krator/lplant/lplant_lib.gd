@@ -140,7 +140,7 @@ static func _disk_key(preset_name: String, pr: Dictionary, world_seed: int, lods
 				_ns_hash[ns_pfx] = ns_src.md5_text()
 			sh += str(_ns_hash[ns_pfx])
 			break
-	return ("%s|%s|%d|%d|%s" % [preset_name, var_to_str(pr), world_seed, lods, sh]).md5_text()
+	return ("%s|%s|%d|%d|%s%s" % [preset_name, var_to_str(pr), world_seed, lods, sh, "|old trunks" if KLPlant.old_trunks else ""]).md5_text()
 
 
 static func _disk_path(dk: String, v: int, li: int) -> String:
