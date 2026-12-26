@@ -40,6 +40,7 @@ const RUPEES_PER_TALENT := 12.0
 const MONEY_SPREAD := 0.03
 const TILL_FLOAT_T := 2.5                  # what a till keeps back from the excise, Talents' worth
 const SHOP_BUY_SHARE := 0.6
+const DYAD_M := 1.15                        # how far apart two stand who talk
 const DYAD_REACH_M := 2.8                  # who stand this near each other fall to talking (a step up, and a step back)
 const TILL_EXCISE := 0.25                  # of a till's day's takings over its float: the Crown's excise
 const TILL_KEEPER := 0.15                  # ... the keeper's household's share (the rest pays the merchant houses for the goods)                # what a shop pays for a good, of what it sells it for
@@ -5196,8 +5197,8 @@ func _complete_current_task(c: Dictionary, now_min: float) -> void:
 	var act: String = str(c["act"])
 	var pid: String = str(c["place_id"])
 	# a walk shorter than a tick is over before the poses are drawn: the task ends where the walk ended, not where it began
-	if now_min >= float(c["travel_end_min"]) and bool(c.get("moving", false)) and (c.get("path_pts", []) as Array).size() >= 2 and c.get("spot") is Vector3:
-		c["pos"] = c["spot"] as Vector3
+	if now_min >= float(c["travel_end_min"]) and bool(c.get("moving", false)) and (c.get("path_pts", []) as Array).size() >= 2 and not c.has("dyad"):
+		c["pos"] = c["path_pts"][-1]
 	var needs: Dictionary = c["needs"] as Dictionary
 	if not places.has(pid):
 		return
@@ -6088,6 +6089,7 @@ func _assign_task(c: Dictionary, dec: Dictionary, now_min: float, snap_in_progre
 	var has_custom: bool = dec.get("custom_spot") is Vector3
 	var dst_spot: Vector3 = (dec["custom_spot"] as Vector3) if has_custom else (spots[(int(c["idx"]) + int(now_min)) % spots.size()] as Vector3)
 	var prev_act: String = str(c["act"])
+	var was_exact: bool = bool(c.get("exact_spot", false))
 	# where it sets out from, and by which node: one who gets up, from beside its bed (sw_inside.gd)
 	var from_pos: Vector3 = c["pos"]
 	var src_nav: String = str((places[src_id] as Dictionary)["nav_id"]) if places.has(src_id) else ""
@@ -6147,11 +6149,17 @@ func _assign_task(c: Dictionary, dec: Dictionary, now_min: float, snap_in_progre
 	if src_id == dst_id and not snap_in_progress and not has_custom and not bool(c["at_eyepiece"]) and not bool(dec.get("walk_in_place", false)):
 		if str(c["act"]) == prev_act and c.get("spot") is Vector3:
 			dst_spot = c["spot"] as Vector3
+			if was_exact != bool(c["exact_spot"]):
+				dst_spot = _centre_for(c, c["pos"], now_min)
 		elif (c["pos"] as Vector3).distance_to(dst_spot) > 0.4:
 			walk_here = true
+		else:
+			dst_spot = _centre_for(c, c["pos"], now_min)
 	elif has_custom and src_id == dst_id and not snap_in_progress and inside.places.has(dst_id):
 		walk_here = src_nav != dst_nav                 # (to the other floor)
 
+	# (one who is to stand about there sways round the spot: the walk ends where that begins)
+	var stands_at: Vector3 = dst_spot + _sway(c, float(c.get("stands_from", 0.0)))
 	var pts: Array[Vector3] = []
 	var snaps: Array[bool] = []
 	var legs: Dictionary = {}                  # the number of a leg's last point -> the stair or bridge the leg is on (sw_ways.gd)
@@ -6172,7 +6180,7 @@ func _assign_task(c: Dictionary, dec: Dictionary, now_min: float, snap_in_progre
 				pts.append(q)
 				snaps.append(false)
 		SkywatchWays.go_by(nav_nodes, nroute, pts, snaps, legs)
-		pts.append(dst_spot)
+		pts.append(stands_at)
 		snaps.append((not bool(c["exact_y"])) and (not bool(dst_p["indoor"])) and float(dst_spot.y) < 12.0)
 	elif (bool(dec.get("walk_in_place", false)) or walk_here) and (c["pos"] as Vector3).distance_to(dst_spot) > 0.4:
 		# a walk within one place: straight, but at the dock (a porter between the store, a cart and where they wait)
@@ -6188,7 +6196,7 @@ func _assign_task(c: Dictionary, dec: Dictionary, now_min: float, snap_in_progre
 		if src_nav != dst_nav:
 			nroute = find_nav_route(src_nav, dst_nav, false)
 			SkywatchWays.go_by(nav_nodes, nroute, pts, snaps, legs)
-		pts.append(dst_spot)
+		pts.append(stands_at)
 		snaps.append(false)
 	if not up.is_empty() and pts.size() >= 2:
 		SkywatchLadder.go_by(up, true, pts, snaps, legs)
@@ -6245,6 +6253,10 @@ func _assign_task(c: Dictionary, dec: Dictionary, now_min: float, snap_in_progre
 		c["travel_start_min"] = now_min + wait_m
 		c["travel_end_min"] = now_min + wait_m + walk_min
 		c["task_end_min"] = now_min + wait_m + walk_min + dwell_min
+	if pts.size() >= 2:
+		c["stands_from"] = c["travel_end_min"]
+	if pts.size() >= 2 or snap_in_progress:
+		c.erase("dyad")                            # (it leaves whom it talked to)
 
 
 ## the bed one takes who goes to sleep at a place of `inside`: the one it lies in, the one it asks for, or the first free one from
@@ -7189,23 +7201,37 @@ func _visitor_arrived(v: Dictionary, now_min: float) -> void:
 			v["bought"] = good
 			metrics["visitor_purchases"] = int(metrics.get("visitor_purchases", 0)) + 1
 			break
-	# a word with one of the town who is there: the visitor turns to them and stands by; it is company for them too
+	# a word with one of the town who is there: the visitor walks up to the nearest and stands by; it is company for them too
+	var near: Dictionary = {}
+	var near_m: float = 12.0
 	for c: Dictionary in citizens:
 		if str(c["place_id"]) != pid or bool(c["moving"]) or bool(c.get("hidden", false)) or str(c["act"]) == "SLEEP":
 			continue
-		var cp: Vector3 = c["pos"]
-		var off: Vector3 = (v["spot"] as Vector3) - cp
-		off.y = 0.0
-		if off.length() > 12.0:
-			continue
-		v["spot"] = cp + (off.normalized() if off.length() > 0.05 else Vector3(1.0, 0.0, 0.0)) * 1.15
-		v["look"] = cp
-		v["has_look"] = true
-		var needs: Dictionary = c["needs"] as Dictionary
-		needs["socialize"] = maxf(0.0, float(needs["socialize"]) - 8.0)
-		metrics["visitor_chats"] = int(metrics.get("visitor_chats", 0)) + 1
-		_news_visitor_chat(v, c, now_min)
-		break
+		var c_m: float = Vector2(c["pos"].x - v["spot"].x, c["pos"].z - v["spot"].z).length()
+		if c_m < near_m and absf(c["pos"].y - v["spot"].y) < 2.0:
+			near = c
+			near_m = c_m
+	if near.is_empty():
+		return
+	var cp: Vector3 = near["pos"]
+	var from: Vector3 = v["spot"]
+	var off := Vector3(from.x - cp.x, 0.0, from.z - cp.z)
+	var to: Vector3 = cp + (off.normalized() if off.length() > 0.05 else Vector3(1.0, 0.0, 0.0)) * DYAD_M
+	var way_m: float = from.distance_to(to)
+	v["path_pts"] = [from, to]
+	v["path_snaps"] = [false, false]
+	v["path_cum"] = PackedFloat32Array([0.0, way_m])
+	v["path_total_m"] = way_m
+	v["t0"] = now_min
+	v["t1"] = now_min + way_m / WALK_M_PER_MIN
+	v["until"] = maxf(float(v["until"]), float(v["t1"]) + 1.0)
+	v["spot"] = to
+	v["look"] = cp
+	v["has_look"] = true
+	var needs: Dictionary = near["needs"] as Dictionary
+	needs["socialize"] = maxf(0.0, float(needs["socialize"]) - 8.0)
+	metrics["visitor_chats"] = int(metrics.get("visitor_chats", 0)) + 1
+	_news_visitor_chat(v, near, now_min)
 
 
 ## where each of a staying caravan's people in town is now
@@ -7852,6 +7878,8 @@ func _walk_drawn() -> void:
 		var c: Dictionary = citizens[int(ci_v)]
 		if bool(c["moving"]) and str(c.get("team_role", "")) != "mate" and now_m < float(c["travel_end_min"]) and (c["path_pts"] as Array).size() >= 2:
 			_walk_place(c, now_m, true)
+		elif bool(c["moving"]) and c.has("dyad"):
+			c["pos"] = _dyad_place(c["dyad"], now_m)       # (on its way up to whom it is to talk to)
 	for th_v: Variant in team_hauls:
 		var th: Dictionary = th_v
 		var la: Dictionary = citizens[int(th["lead"])]
@@ -8009,6 +8037,7 @@ func _evaluate_all_poses(motion_min: float) -> void:
 			used_bed_slots[str(ck["place_id"])] = used_k
 			kept_bed[ci_k] = slot_k
 
+	_leave_dyads(motion_min)
 	for ci: int in range(citizens.size()):
 		var c: Dictionary = citizens[ci]
 		c["conv_partner_idx"] = -1
@@ -8026,7 +8055,10 @@ func _evaluate_all_poses(motion_min: float) -> void:
 					if bool(cw["moving"]) and str(cw["place_id"]) == str(c["place_id"]):
 						lane_off = -0.38 if ci < nb_w else 0.38
 						break
-			c["lane"] = lane_off
+			# (over to it at a quarter of its pace, but as it sets off, when it is on the middle of the way still)
+			var lane_at: float = float(c.get("lane_at", -1.0))
+			c["lane"] = move_toward(float(c["lane"]), lane_off, (motion_min - lane_at) * WALK_M_PER_MIN * 0.25) if lane_at >= t0 and lane_at <= motion_min else lane_off
+			c["lane_at"] = motion_min
 			_walk_place(c, motion_min, false)
 			c["moving"] = motion_min >= t0 - 1e-4          # (not yet set off: standing where the walk begins)
 			c["hidden"] = false
@@ -8076,9 +8108,7 @@ func _evaluate_all_poses(motion_min: float) -> void:
 
 			var is_ind: bool = bool(p["indoor"]) and not bool(p["walkable_interior"])
 			var hide_inside: bool = (not bool(c.get("is_hero", false))) and is_ind and (str(p["kind"]) == "home" and int(c["idx"]) % 3 != 0)
-			var ph: float = motion_min * 0.85 + float(c["seed"]) * 0.17
-			var wander_r: float = 0.0 if bool(c.get("exact_spot", false)) else (0.85 if act_s == "WORK" else 0.68)
-			var wp := Vector3(sp.x + cos(ph) * wander_r, sp.y, sp.z + sin(ph * 1.3) * wander_r)
+			var wp: Vector3 = sp + _sway(c, motion_min)
 			if terrain != null and (not bool(c.get("exact_y", false))) and (not bool(p.get("subterranean", false))) and (not bool(p["indoor"])) and wp.y < 12.0 and str(p["kind"]) != "field":
 				wp.y = _terrain_y_fast(wp.x, wp.z)
 			c["pos"] = wp
@@ -8094,44 +8124,26 @@ func _evaluate_all_poses(motion_min: float) -> void:
 						social_at_place[pid] = []
 					(social_at_place[pid] as Array).append(ci)
 
-	# Phase C: face-to-face conversations, 1.15 m apart, among those at a place to socialize or relax. A pair, once
-	# met, keeps its partner and its two spots as long as both stay (`dyad`: partner, place, spots, yaws); a new pair
-	# meets where the first of them stands, the other stepping up to face them
+	# Phase C: face-to-face conversations, 1.15 m apart, among those at a place to socialize or relax. A pair, once met,
+	# keeps its partner and its two spots as long as both stay (`dyad`: partner, place, spot, yaw); a new pair meets where
+	# the first of them stands, and the other walks up to them (`from`, `t0`, `t1`). Those above in the list who had a pair
+	# that is over stand where it left them (_leave_dyads)
 	for pid_dy_v: Variant in social_at_place.keys():
 		var arr_dy: Array = social_at_place[pid_dy_v] as Array
 		var pid_dy: String = str(pid_dy_v)
-		var here_dy: Dictionary = {}
-		for ci_h: Variant in arr_dy:
-			here_dy[int(ci_h)] = true
-		var paired_set: Dictionary = {}
-		# the pairs that were already talking here
-		for ci_k_v: Variant in arr_dy:
-			var a_k: int = int(ci_k_v)
-			if paired_set.has(a_k):
-				continue
-			var dk: Dictionary = citizens[a_k].get("dyad", {}) as Dictionary
-			if dk.is_empty() or str(dk["place"]) != pid_dy:
-				continue
-			var b_k: int = int(dk["with"])
-			if not here_dy.has(b_k) or paired_set.has(b_k):
-				continue
-			var dkb: Dictionary = citizens[b_k].get("dyad", {}) as Dictionary
-			if dkb.is_empty() or int(dkb["with"]) != a_k or str(dkb["place"]) != pid_dy:
-				continue
-			paired_set[a_k] = true
-			paired_set[b_k] = true
-			_dyad_pose(a_k, b_k, dk, dkb, motion_min)
-		# new pairs among the rest
 		for i_d: int in range(arr_dy.size()):
 			var a_ci: int = int(arr_dy[i_d])
-			if paired_set.has(a_ci):
+			var ca: Dictionary = citizens[a_ci]
+			if ca.has("dyad"):
+				if a_ci < int(ca["dyad"]["with"]):
+					_dyad_pose(a_ci, int(ca["dyad"]["with"]), motion_min)
 				continue
 			var chosen_b: int = -1
 			for j_d: int in range(i_d + 1, arr_dy.size()):
 				var b_ci: int = int(arr_dy[j_d])
-				if paired_set.has(b_ci):
+				if citizens[b_ci].has("dyad"):
 					continue
-				if ((citizens[a_ci]["pos"] as Vector3).distance_to(citizens[b_ci]["pos"] as Vector3)) > DYAD_REACH_M:
+				if ((ca["pos"] as Vector3).distance_to(citizens[b_ci]["pos"] as Vector3)) > DYAD_REACH_M:
 					continue                    # (only those near enough to step up to each other)
 				if _has_social_tie(a_ci, b_ci):
 					chosen_b = b_ci
@@ -8139,28 +8151,22 @@ func _evaluate_all_poses(motion_min: float) -> void:
 				if chosen_b < 0:
 					chosen_b = b_ci
 			if chosen_b >= 0:
-				paired_set[a_ci] = true
-				paired_set[chosen_b] = true
-				var ca: Dictionary = citizens[a_ci]
 				var pa_d: Vector3 = ca["pos"] as Vector3
-				var to_b: Vector3 = (citizens[chosen_b]["pos"] as Vector3) - pa_d
+				var from_b: Vector3 = citizens[chosen_b]["pos"] as Vector3
+				var to_b: Vector3 = from_b - pa_d
 				to_b.y = 0.0
 				var ang_d: float = float((a_ci + chosen_b) % 12) * (TAU / 12.0)
-				var dir_d: Vector3 = to_b.normalized() if to_b.length() > 0.05 else Vector3(cos(ang_d), 0.0, sin(ang_d))
-				var pb_d: Vector3 = pa_d + dir_d * 1.15
+				var dir_d: Vector3 = _free_side(arr_dy, a_ci, chosen_b, to_b.normalized() if to_b.length() > 0.05 else Vector3(cos(ang_d), 0.0, sin(ang_d)))
+				var pb_d: Vector3 = pa_d + dir_d * DYAD_M
 				var p_dy: Dictionary = places[pid_dy] as Dictionary
 				if terrain != null and (not bool(p_dy["indoor"])) and pa_d.y < 12.0:
 					pb_d.y = _terrain_y_fast(pb_d.x, pb_d.z)
 				else:
 					pb_d.y = pa_d.y
-				var da: Dictionary = {"with": chosen_b, "place": pid_dy, "pos": pa_d, "yaw": atan2(dir_d.x, dir_d.z)}
-				var db: Dictionary = {"with": a_ci, "place": pid_dy, "pos": pb_d, "yaw": atan2(-dir_d.x, -dir_d.z)}
-				ca["dyad"] = da
-				citizens[chosen_b]["dyad"] = db
-				_dyad_pose(a_ci, chosen_b, da, db, motion_min)
-		for ci_u_v: Variant in arr_dy:
-			if not paired_set.has(int(ci_u_v)):
-				citizens[int(ci_u_v)].erase("dyad")
+				ca["dyad"] = {"with": chosen_b, "place": pid_dy, "pos": pa_d, "yaw": atan2(dir_d.x, dir_d.z)}
+				citizens[chosen_b]["dyad"] = {"with": a_ci, "place": pid_dy, "pos": pb_d, "yaw": atan2(-dir_d.x, -dir_d.z),
+					"from": from_b, "t0": motion_min, "t1": motion_min + from_b.distance_to(pb_d) / WALK_M_PER_MIN}
+				_dyad_pose(a_ci, chosen_b, motion_min)
 
 	# two porters with a crate. First the mate walks to the crate's rear end while the lead stands by it and the crate
 	# stays on the ground; then the two lift it; then they walk, the mate the crate's length behind the lead (the front
@@ -8289,19 +8295,91 @@ func _evaluate_all_poses(motion_min: float) -> void:
 	_evaluate_visitor_poses(motion_min)
 
 
-## two citizens in conversation, at their pair's spots, facing each other, taking turns to speak
-func _dyad_pose(a_ci: int, b_ci: int, da: Dictionary, db: Dictionary, motion_min: float) -> void:
-	var ca: Dictionary = citizens[a_ci]
-	var cb: Dictionary = citizens[b_ci]
-	ca["pos"] = da["pos"] as Vector3
-	cb["pos"] = db["pos"] as Vector3
-	ca["yaw"] = float(da["yaw"])
-	cb["yaw"] = float(db["yaw"])
+## how far one who stands about somewhere is from the middle of it (`spot`): it sways round it, from where its walk ended
+func _sway(c: Dictionary, t: float) -> Vector3:
+	if bool(c.get("exact_spot", false)) or str(c["act"]) == "SLEEP":
+		return Vector3.ZERO
+	var ph: float = (t - float(c.get("stands_from", 0.0))) * 0.85 + float(c["seed"]) * 0.17
+	var r: float = 0.85 if str(c["act"]) == "WORK" else 0.68
+	return Vector3(cos(ph) * r, 0.0, sin(ph * 1.3) * r)
+
+
+## the middle to stand about so that one is at `at` now
+func _centre_for(c: Dictionary, at: Vector3, t: float) -> Vector3:
+	return at - _sway(c, t)
+
+
+## whether one stands at its place now to talk to others there
+func _is_sociable(c: Dictionary, t: float) -> bool:
+	return str(c["act"]) in ["SOCIALIZE", "RELAX"] and not bool(c.get("exact_spot", false)) and not bool(c.get("is_hero", false)) \
+		and not (t < float(c["travel_end_min"]) and (c["path_pts"] as Array).size() >= 2)
+
+
+## the pairs of whom one has gone, or taken up something else, are over: who stays stands about where that left them (before,
+## it was back on its own spot at once; and two who came back to a place later were set on the spots of their last talk there)
+func _leave_dyads(t: float) -> void:
+	var over: Array[Dictionary] = []
+	for c: Dictionary in citizens:
+		if not c.has("dyad"):
+			continue
+		var d: Dictionary = c["dyad"]
+		var o: Dictionary = citizens[int(d["with"])]
+		if not (_is_sociable(c, t) and _is_sociable(o, t) and str(c["place_id"]) == str(d["place"]) and str(o["place_id"]) == str(d["place"])
+				and o.has("dyad") and int(o["dyad"]["with"]) == int(c["idx"])):
+			over.append(c)
+	for c: Dictionary in over:
+		if _is_sociable(c, t) and str(c["place_id"]) == str(c["dyad"]["place"]):
+			c["spot"] = _centre_for(c, _dyad_place(c["dyad"], t), t)
+		c.erase("dyad")
+
+
+## where one of a pair is: at its spot, or on its way up to the other
+func _dyad_place(d: Dictionary, t: float) -> Vector3:
+	if not d.has("from") or t >= float(d["t1"]):
+		return d["pos"]
+	return (d["from"] as Vector3).lerp(d["pos"], clampf((t - float(d["t0"])) / (float(d["t1"]) - float(d["t0"])), 0.0, 1.0))
+
+
+## the side of the first of a new pair on which the other is to stand: the nearest to where it comes from with nobody there
+func _free_side(here: Array, a_ci: int, b_ci: int, dir: Vector3) -> Vector3:
+	var pa: Vector3 = citizens[a_ci]["pos"]
+	for turn: float in [0.0, 0.6, -0.6, 1.2, -1.2, 1.9, -1.9, 2.6, -2.6]:
+		var way: Vector3 = dir.rotated(Vector3.UP, turn)
+		var at: Vector3 = pa + way * DYAD_M
+		var free := true
+		for o_v: Variant in here:
+			var o: Dictionary = citizens[int(o_v)]
+			if int(o_v) != a_ci and int(o_v) != b_ci and (o["pos"] as Vector3).distance_to(at) < 0.6:
+				free = false
+				break
+		if free:
+			return way
+	return dir
+
+
+## two citizens in conversation, at their pair's spots, facing each other, taking turns to speak; or the one on its way up to
+## the other, who waits
+func _dyad_pose(a_ci: int, b_ci: int, motion_min: float) -> void:
+	var talks := true
+	for ci: int in [a_ci, b_ci]:
+		var c: Dictionary = citizens[ci]
+		var d: Dictionary = c["dyad"]
+		c["pos"] = _dyad_place(d, motion_min)
+		c["yaw"] = float(d["yaw"])
+		if d.has("from") and motion_min < float(d["t1"]):
+			talks = false
+			var way: Vector3 = (d["pos"] as Vector3) - (d["from"] as Vector3)
+			if Vector2(way.x, way.z).length() > 0.25:
+				c["moving"] = true
+				c["on_way"] = null
+				c["yaw"] = atan2(way.x, way.z)
+	if not talks:
+		return
 	var a_speaks: bool = (int(floorf(motion_min * 2.0)) + a_ci) % 2 == 0
-	ca["conv_partner_idx"] = b_ci
-	cb["conv_partner_idx"] = a_ci
-	ca["conv_listener"] = not a_speaks
-	cb["conv_listener"] = a_speaks
+	citizens[a_ci]["conv_partner_idx"] = b_ci
+	citizens[b_ci]["conv_partner_idx"] = a_ci
+	citizens[a_ci]["conv_listener"] = not a_speaks
+	citizens[b_ci]["conv_listener"] = a_speaks
 
 
 func _resolve_vehicle_headway() -> void:

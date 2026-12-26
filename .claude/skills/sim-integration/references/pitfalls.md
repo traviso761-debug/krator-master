@@ -69,6 +69,12 @@
   `settlements/jimjam/godot/72p-jj-serai-porch.js` cuts its porch piers for the Godot kit alone (no page changes) and marks
   the piece (`marks` in the kit's `.glb.json`), so routes are laid through only when the model has the doorways.
   The `.glb` is git-ignored: rebuild with `python3 tools/kit_pack.py --export-glb jimjam`.
+- **Standing people must not be placed anew** (Skywatch, 2026-12-26): one who stands sways round its `spot` and a pair
+  has two spots of its own (`dyad`), and each change of those set people over at once: 121 jumps of up to 3 m in 36
+  minutes, and 12 m where two came back to a place and their last talk there was still on record. Now the one walks up to the other
+  (`from`, `t0`, `t1`), who is left stands on where it is (`_centre_for` moves the spot, not the person), a walk ends
+  where the sway begins (`stands_from`), and setting off ends the pair. Look a second apart in a test, not a minute:
+  the audit's minute hides all but the longest.
 - **Lanes are for streets**: indoors 60 cm to a side is in the wall or off the stair, so they are nought there.
 - **Lanes meet at the corners** (`SkywatchWays.sides`): put out to the side of each leg by itself, a walker hops at
   every corner.

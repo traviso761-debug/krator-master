@@ -332,7 +332,7 @@ func _walk(w: Dictionary, a: String, b: String, gone: float) -> float:
 	c["place_id"] = HOLDS[0]
 	c["pos"] = nodes[a]["pos"]
 	var now := _now()
-	sim.call("_assign_task", c, {"act": "RELAX", "place_id": HOLDS[1], "dur": 600.0, "custom_spot": nodes[b]["pos"], "errand_kind": "", "errand_good": ""}, now, false)
+	sim.call("_assign_task", c, {"act": "RELAX", "place_id": HOLDS[1], "dur": 600.0, "custom_spot": nodes[b]["pos"], "exact_spot": true, "errand_kind": "", "errand_good": ""}, now, false)
 	for i in 2:
 		places[HOLDS[i]]["nav_id"] = were[i]
 	var takes: float = c["travel_end_min"] - c["travel_start_min"]
