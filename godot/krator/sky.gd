@@ -35,6 +35,10 @@ var screen: Node
 @export var storm_murk := 0.0                  # 0..1: horizon-first dust wall & optical extinction of giant/moons/stars
 @export var storm_colour := Color(0.54, 0.39, 0.22)
 @export var storm_sun_dim := 1.0               # 1 clear .. 0.22 black storm
+# the share of the sun a KLPLANT leaf takes by day (shaders/realistic_tree.gdshader, atm_leaf_sun). Until 2026-12-23 the
+# idle shine light wiped the sun off every leaf and the species' tints were judged so, lit by the sky alone (0 is that look);
+# past 0.25 the violet crowns turn pink and the pale ones burn out (tests/lplant/tree_light_shots.gd --sweep)
+@export var leaf_sun := 0.12
 @export var storm_sky_lit := 1.0               # ceiling brightness in storm/deadheat
 # the cloud layers in the sky's half-resolution pass (shaders/sky_half.gdshader; GODOT-LOOK-PLAN.md C9): the light rig's
 # low tier sets it (krator/look.gd). The material keeps its uniforms across the swap. The Compatibility renderer has no
@@ -314,6 +318,7 @@ func _update() -> void:
 	shine.light_color = _c(L["shineC"])
 	# With the 30-deg Gas Giant + 63-deg Ring System + 6 sibling moons overhead, nights have navigable full-moon illumination
 	shine.light_energy = maxf(float(L["shineI"]), night_f * 0.36) * lerpf(1.0, 1.75, night_f)
+	RenderingServer.global_shader_parameter_set("atm_leaf_sun", lerpf(leaf_sun, 1.0, night_f))
 	var hemi_s := _c(L["hemiS"]) if L.has("hemiS") else Color(0.05, 0.07, 0.12)
 	var giant_hemi_night := Color(0.16, 0.22, 0.33)
 	env.ambient_light_color = hemi_s.lerp(giant_hemi_night, night_f)

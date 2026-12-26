@@ -100,6 +100,10 @@ atm_night={
 "type": "float",
 "value": 0.0
 }
+atm_leaf_sun={
+"type": "float",
+"value": 1.0
+}
 atm_time={
 "type": "float",
 "value": 0.0
