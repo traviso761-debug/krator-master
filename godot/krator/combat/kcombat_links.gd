@@ -112,6 +112,10 @@ const LANDS := {
 	"spear_thrust": 0.65, "thrust": 0.52, "shield_push": 1.10, "ual_shield_bash": 0.57,
 }
 
+# When the swing is over, in the clip's own seconds, for the clips with a long rest or another bout of moves after it, or whose blow comes near
+# their end: who struck is open that long and no longer. (The others are open for as many seconds as their whole clip has after hit_t.)
+const SWUNG := {"axe_chop": 5.42, "counterstrike": 6.50, "dodge_counter": 5.97}
+
 
 ## how far into `clip` a blow is begun whose hit counts after `hit_t` seconds, on a body whose clips go `cadence` times as fast (a giant's slower,
 ## so that one of the others too is begun a little in; what is there before its hit counts is begun at its beginning)

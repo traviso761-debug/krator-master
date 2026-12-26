@@ -8,6 +8,8 @@ const NEARER := 0.22                       # metres it may still come nearer aft
 const AHEAD := 0.35                        # within so many seconds
 const LEAP := 0.35                         # metres a hand may go in a frame as the blow is begun: no jump into the middle of a clip
 # body, height, aggressive, scale
+const OPEN := {"axe_chop": 1.0, "counterstrike": 0.7, "dodge_counter": 1.0}      # seconds who struck these is open: as long as the swing goes on
+const OPEN_OFF := 0.05
 const FOLK := [["mpfb_male", 0.0, false, 1.0], ["mpfb_female", 0.0, false, 1.0], ["mpfb_male", -1.0, false, 1.0], ["mpfb_female", 1.0, false, 1.0],
 	["mpfb_male", 0.0, true, 1.0], ["mpfb_male", 0.0, false, 1.4]]
 # what strikes with each (the armed: the blade, a rod so long from the grip)
@@ -116,10 +118,22 @@ func _run() -> void:
 				early.append("%s %.2f m to go" % [key, there - nearest])
 			if leap > LEAP:
 				leaps.append("%s %.2f m" % [key, leap])
+		var open := PackedStringArray()
+		for key: String in OPEN:
+			var pace := br.stance_cadence_mult()
+			br.enter_windup(links.get_link(key))
+			br.enter_active_and_recover(links.get_link(key))
+			var t := 0.0
+			while br.state != KCombatBrain.State.IDLE and t < 12.0:
+				br.tick(DT)
+				t += DT
+			if absf(t - float(OPEN[key]) / f.cadence / pace) > OPEN_OFF:
+				open.append("%s %.2f s" % [key, t])
 		var name := "%s, height %+.1f%s%s" % [who[0], who[1], ", aggressive" if who[2] else "", ", a giant" if who[3] > 1.0 else ""]
 		ok("%s: no blow counts before it gets there" % name, n >= 30 and early.is_empty(), "%d blows; %s" % [n, ", ".join(early) if not early.is_empty() else "none early"])
 		ok("%s: each counts when its record says" % name, moved.is_empty(), ", ".join(moved))
 		ok("%s: none begins with a jump" % name, leaps.is_empty(), ", ".join(leaps))
+		ok("%s: who struck is on guard again when the swing is over" % name, open.is_empty(), ", ".join(open))
 		br.queue_free()
 		f.queue_free()
 	print("%d passed, %d failed" % [passes, fails])

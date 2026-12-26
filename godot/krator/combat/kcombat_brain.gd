@@ -442,6 +442,9 @@ func enter_windup(link: Dictionary) -> void:
 	var hit_t := maxf(0.05, float(link.get("hit_t", 0.42)) / cadence)
 	var anim_clip := String(link.get("clip", link.get("attack", "jab_l")))
 	var full_dur := maxf(hit_t + 0.28, get_clip_duration(anim_clip) / cadence)
+	var swing := resolve_clip(anim_clip)
+	if figure != null and KCombatLinks.SWUNG.has(swing):
+		full_dur = hit_t + maxf(0.28, (float(KCombatLinks.SWUNG[swing]) - float(KCombatLinks.LANDS[swing])) / maxf(0.1, figure.cadence) / cadence)
 	_swing_active_dur = minf(0.12, maxf(0.06, (full_dur - hit_t) * 0.30))
 	_swing_recovery_dur = maxf(0.16, full_dur - hit_t - _swing_active_dur)
 	_set_state(State.WINDUP, hit_t)
