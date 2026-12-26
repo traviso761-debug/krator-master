@@ -228,7 +228,7 @@ static func _hay_gate(z: Node3D, k: Cd) -> void:
 	k.sol_box(X0, 4.0, a, X1, top - 1.6 - AT.y, b)
 	# its floor, and the way down to the road
 	var road := func(x: float) -> float: return -1.02 * smoothstep(0.0, 1.0, (X0 - x) / 9.0)
-	k.flat("cobb", Cd.rect2(X0 - 0.2, -10.82, X1 + 0.03, -7.58), 0.0, true)
+	k.flat("cobb", Cd.rect2(X0 - 0.2, -10.82, X1 + 0.03, -7.58), 0.004, true)
 	var rows: Array = []
 	for j in 7:
 		var zz := -9.2 + 2.9 * (j / 3.0 - 1.0)

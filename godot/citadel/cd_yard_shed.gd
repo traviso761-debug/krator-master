@@ -246,7 +246,7 @@ static func _vaults(z: Node3D, k: Cd) -> void:
 			rows.append(r)
 		v.sheet("haz.d", rows, true, 1.0)
 	v.lathe("cu.cm", PackedVector2Array([v2(0.52, over(0.52, 0, 0, 0) - 0.03), v2(0.60, over(0.52, 0, 0, 0) - 0.07), v2(0.66, over(0.66, 0, 0, 0) + 0.01)]), 24, 0.0, TAU, true)
-	v.lathe("brk", PackedVector2Array([v2(0.52, over(0.52, 0, 0, 0) - 0.03), v2(0.52, 8.35)]), 24, 0.0, TAU, true)
+	v.lathe("brk", PackedVector2Array([v2(0.52, over(0.52, 0, 0, 0) - 0.03), v2(0.52, 8.21)]), 24, 0.0, TAU, true)
 	# its low dome over the deck, a curb round the hole
 	v.lathe("brk", PackedVector2Array([v2(2.95, 7.18), v2(2.5, 7.52), v2(1.8, 7.90), v2(1.2, 8.10), v2(0.80, 8.18)]), 40)
 	v.lathe("pt.wh", PackedVector2Array([v2(0.82, 8.10), v2(0.82, 8.40), v2(0.52, 8.40), v2(0.52, 8.2)]), 24)

@@ -361,7 +361,7 @@ static func _ways(z: Node3D, k: Cd) -> void:
 	# across: from the envoys to the palace's stair, water on both hands: on the south's side it comes in, on the north's it goes out again
 	for q: Array in [[10.6, 34.1], [-39.9, -10.6]]:
 		for e: Array in [[-1.80, -1.60, "cu.cm"], [-1.60, 1.60, "pb.rose"], [1.60, 1.80, "cu.cm"]]:
-			k.flat(e[2], Cd.rect2(q[0], e[0], q[1], e[1]), 0.0)
+			k.flat(e[2], Cd.rect2(q[0], e[0], q[1], e[1]), -0.002)
 	var o := {"kb": 0.12, "deep": 0.22, "water": 0.09, "h": 0.2, "key": "trav", "lining": GLAZE}
 	Garden.channel(k, PackedVector2Array([v2(4.72, -2.1), v2(39.5, -2.1)]), 0.32, 0.0, o)
 	Garden.channel(k, PackedVector2Array([v2(-4.72, -2.1), v2(-39.6, -2.1)]), 0.32, 0.0, o)

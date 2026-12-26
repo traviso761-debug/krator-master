@@ -191,13 +191,15 @@ void fragment() {
 			float leafy = lum(upright(leaf_a, wp, 1.7, an)) / 0.1266;
 			vec3 gr = mix(mix(vec3(0.026, 0.072, 0.020), vec3(0.030, 0.098, 0.050), smoothstep(0.40, 0.62, t4)), mix(vec3(0.088, 0.160, 0.022), vec3(0.160, 0.205, 0.040), smoothstep(0.42, 0.60, t3)), t2);
 			gr *= mix(0.80, clamp(bushy, 0.22, 2.4), 0.80) * mix(1.0, clamp(leafy, 0.25, 2.0), by) * mix(0.84, 1.14, t1);
-			vec3 fl = t3 < 0.40 ? vec3(0.430, 0.012, 0.150) : t3 < 0.52 ? vec3(0.560, 0.270, 0.012) : t3 < 0.62 ? vec3(0.560, 0.500, 0.440) : vec3(0.200, 0.055, 0.420);
+			float kind = t3 + (t2 - 0.5) * 0.16 + (t1 - 0.5) * 0.14 + (vn(hq * 6.1 + 3.0) - 0.5) * 0.10;      // (where two kinds meet they grow into one another)
+			vec3 fl = kind < 0.40 ? vec3(0.430, 0.012, 0.150) : kind < 0.52 ? vec3(0.560, 0.270, 0.012) : kind < 0.62 ? vec3(0.560, 0.500, 0.440) : vec3(0.200, 0.055, 0.420);
 			vec3 h = mix(stony, gr, smoothstep(0.20, 0.32, t1 * 0.7 + t2 * 0.3 + (bushy - 1.0) * 0.05));
 			vec3 fall = vec3(wp.x, wp.y * 0.16, wp.z);
-			float drift = vn(fall * 0.55 + 71.0) * 0.46 + vn(fall * 1.9 + 40.0) * 0.30 + vn(hq * 0.15 + 23.0) * 0.24;
+			// (one bush seeds the next: from across the valley they are swathes of one colour, ten and twenty metres of it, and not flecks)
+			float drift = vn(fall * 0.15 + 71.0) * 0.42 + vn(fall * 0.55 + 12.0) * 0.26 + vn(fall * 1.9 + 40.0) * 0.16 + vn(hq * 0.05 + 23.0) * 0.16;
 			float bloom = lum(upright(petal_a, wp, 0.80, an)) / 0.3331;
 			drift += (clamp(bushy, 0.2, 2.0) - 1.0) * 0.060 + by * (clamp(leafy, 0.2, 2.0) - 1.0) * 0.050;
-			h = mix(h, fl * mix(0.72, 1.12, t2) * mix(1.0, clamp(bushy, 0.45, 1.5), 0.55) * mix(1.0, clamp(bloom, 0.35, 1.45), by), smoothstep(0.575, 0.640, drift) * 0.94);
+			h = mix(h, fl * mix(0.72, 1.12, t2) * mix(1.0, clamp(bushy, 0.45, 1.5), 0.55) * mix(1.0, clamp(bloom, 0.35, 1.45), by), smoothstep(0.558, 0.622, drift) * 0.94);
 			c = mix(c, h, bank);
 		}
 		float wall = (1.0 - smoothstep(0.26, 0.32, lf)) * smoothstep(0.10, 0.20, s) * (1.0 - bank * 0.96);

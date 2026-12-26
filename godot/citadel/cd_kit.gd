@@ -472,14 +472,16 @@ func opening(op: Dictionary) -> void:
 	if op.has("fill"):
 		plate(str(op["fill"]), base, -float(op.get("fill_d", deep * 0.7)), {"pic": op.get("pic", true)})
 	elif deep > d + 1e-4 and rev != "" and (not c or op.get("door", false)) and KFxSwitch.on("cd_under"):
-		_collar(op, base, -deep, rev, c)
+		_collar(op, base, -deep + 0.004, rev, c)      # (a finger's breadth behind the wall of the room beyond: in one plane with it the two would flicker)
 	if not c and op.get("sill", "x") != "":
 		var sk: String = op.get("sill", rev) if op.has("sill") else rev
 		var x0: float = op["s"] - op["w"] * 0.5
 		var x1: float = op["s"] + op["w"] * 0.5
-		quad(sk, Vector3(x0, 0.004, 0.0), Vector3(x1, 0.004, 0.0), Vector3(x1, 0.004, -deep), Vector3(x0, 0.004, -deep), Vector3.UP)
-		quad(sk, Vector3(x0, -0.03, 0.0), Vector3(x1, -0.03, 0.0), Vector3(x1, 0.004, 0.0), Vector3(x0, 0.004, 0.0), Vector3.BACK)
-		quad(sk, Vector3(x0, -0.03, -deep), Vector3(x1, -0.03, -deep), Vector3(x1, 0.004, -deep), Vector3(x0, 0.004, -deep), Vector3.FORWARD)
+		var za := 0.003      # (its two edges stand a hair before the walls' faces, which run on under it)
+		var zb := -deep - 0.003
+		quad(sk, Vector3(x0, 0.004, za), Vector3(x1, 0.004, za), Vector3(x1, 0.004, zb), Vector3(x0, 0.004, zb), Vector3.UP)
+		quad(sk, Vector3(x0, -0.03, za), Vector3(x1, -0.03, za), Vector3(x1, 0.004, za), Vector3(x0, 0.004, za), Vector3.BACK)
+		quad(sk, Vector3(x0, -0.03, zb), Vector3(x1, -0.03, zb), Vector3(x1, 0.004, zb), Vector3(x0, 0.004, zb), Vector3.FORWARD)
 
 
 ## Where a way through a wall ends the next room's own begins, and the two are seldom cut alike: a flat head here, a pointed one there. Round this one's end, toward the other,

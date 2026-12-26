@@ -61,8 +61,8 @@ static func portal(k: Cd, o: Dictionary) -> void:
 		k.rule(str(o.get("rev", "bk.t")), Cd.up3(arch, -t), Cd.up3(arch, 0.0), 1.0, false, 0.8)
 	# what it stands on; at the cord's feet two turned vases
 	for s: float in [-1.0, 1.0]:
-		var x0 := minf(s * (hw + 0.08), s * aw * 0.5)
-		var x1 := maxf(s * (hw + 0.08), s * aw * 0.5)
+		var x0 := minf(s * (hw + 0.08), s * (aw * 0.5 - 0.02))      # (it stands a thumb's breadth into the way, before the arch's lining and the tile above it)
+		var x1 := maxf(s * (hw + 0.08), s * (aw * 0.5 - 0.02))
 		if o.has("jamb"):      # (it stands on stones of its own: jamb(kit, side, x within, x without, height, depth))
 			(o["jamb"] as Callable).call(k, s, aw * 0.5, hw + 0.08, foot, side)
 		else:

@@ -118,7 +118,7 @@ static func _jamb(k: Cd, s: float, x0: float, x1: float, h: float, deep: float) 
 	var at := func(y: float) -> Array:
 		var g: float = worn.call(y)
 		var c := 0.05 + g * 0.9
-		var p := PackedVector2Array([v2(x0 + g, 0.12 - c), v2(x0 + g + c * 0.32, 0.12 - c * 0.32), v2(x0 + g + c, 0.12), v2(x1, 0.12), v2(x1, -deep), v2(x0 + g * 0.7, -deep)])
+		var p := PackedVector2Array([v2(x0 + g, 0.12 - c), v2(x0 + g + c * 0.32, 0.12 - c * 0.32), v2(x0 + g + c, 0.12), v2(x1, 0.12), v2(x1, -deep - 0.012), v2(x0 + g * 0.7, -deep - 0.012)])
 		if s < 0.0:
 			for j in p.size():
 				p[j].x = -p[j].x

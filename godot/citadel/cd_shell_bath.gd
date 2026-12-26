@@ -135,10 +135,14 @@ static func _rest(z: Node3D) -> void:
 	k.flat("moss", Cd.rect2(143.2, 97.7, 158.9, 98.8), 0.02)
 	k.flat("moss", Cd.rect2(143.2, 98.8, 143.8, 111.8), 0.02)
 	var g: RefCounted = z.grow()
-	for j in 34:
-		g.put("cane", Vector3(143.7 + 0.45 * j, 0.0, 98.12 + 0.16 * sin(j * 2.3)), INF, 1.9 + 0.55 * absf(sin(j * 1.7)))
-	for j in 28:
-		g.put("cane", Vector3(143.48 + 0.06 * sin(j * 1.9), 0.0, 99.2 + 0.45 * j), INF, 1.9 + 0.55 * absf(sin(j * 1.3)))
+	var solid: int = g.body.size()      # (a hedge of bamboo between the drying yard and the lane: clumps, with fern at their feet)
+	for j in 8:
+		g.put("bamb", Vector3(144.5 + 1.95 * j, 0.0, 98.16 + 0.10 * sin(j * 2.3)), INF, 0.80 + 0.22 * absf(sin(j * 1.7)))
+	for j in 6:
+		g.put("bamb", Vector3(143.50, 0.0, 100.2 + 2.05 * j), INF, 0.78 + 0.22 * absf(sin(j * 1.3)))
+	g.body.resize(solid)
+	for j in 26:
+		g.put("fern", Vector3(143.9 + 0.58 * j, 0.0, 98.38 + 0.16 * sin(j * 2.3)), INF, 0.75 + 0.3 * absf(sin(j * 1.7)))
 	Roofs.life(z, Rect2(144.6, 99.6, 13.6, 11.6), 6.3, 32, {"fill": 0.75, "kinds": ["line", "line", "bed", "shade", "pots", "birds"]})
 
 

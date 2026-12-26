@@ -561,10 +561,11 @@ static func cut_shape(kind: String, w: float, h: float) -> PackedVector2Array:
 static func _white(z: Node3D) -> void:
 	var k: Cd = z.k
 	var r := Rooms.dress(z, "wheel.white", {
-		"floor": {"key": "trav.f", "border": [[0.35, "trav"], [0.03, "silv"]]},
-		"bands": [[0.0, 0.18, "trav"], [0.18, 2.6, "gz.wh"], [2.6, 2.64, "silv"], [2.64, 99.0, "lime"]],
+		"floor": {"key": "mb.wh", "border": [[0.35, "serp"], [0.03, "silv"]], "wells": [], "dots": [1.05, ["serp", "amaz.d", "serp"]]},
+		"bands": [[0.0, 0.18, "serp"], [0.18, 2.48, "mb.wh"], [2.48, 2.60, "serp"], [2.60, 2.64, "silv"], [2.64, 99.0, "lime"]],
 		"door": {"h": {"orders": [[0.08, -0.05, "silv"], [0.24, 0.05, "gn.wh"], [0.06, 0.06, "silv"]], "rev": "ta.wh"}}, "at": {"wheel.hub": {"h": 2.96}},
 		"wall": [], "ceil": {"k": "vault", "key": "lime", "kind": "persian", "press": 0.56, "rib": "gn.wh", "gap": 2.8, "rw": 0.3, "rd": 0.10, "end": "lime"}, "wall_h": 3.4}, {"h": 3.4})
+	_phials(z, r)
 	# the balance he is weighed on at the turn of the year, against coin: a beam five metres long
 	k.push(Transform3D(Basis.IDENTITY, Rooms.p3(r, -2.6, 0, 0)))
 	k.prism("trav", Cd.rect2(-1.0, -3.2, 1.0, 3.2), 0.0, 0.16)
@@ -599,10 +600,120 @@ static func _white(z: Node3D) -> void:
 	for q: Array in [[-5.4, -2.6], [-5.4, 2.6], [5.3, 6.1], [5.3, -3.6]]:
 		Sets.pot(z, r, "treelily", q[0], q[1], 0.7, "gz.wh", "silv", 1.0)
 	for q: Array in [[-2.6, -4.2], [-2.6, 4.2], [3.0, 0.0]]:
-		Sets.hung(z, r, "glass", q[0], q[1], 6.4, 2.8, 0.62, 9.0, {"glow": "g.white", "key": "silv", "col": Color(1.0, 0.93, 0.82), "role": {}, "shadow": q[0] > 0.0})
+		Sets.hung(z, r, "glass", q[0], q[1], 6.4, 2.8, 0.58, 9.5, {"glow": "g.white", "key": "silv", "col": Color(1.0, 0.955, 0.885), "role": {}, "shadow": q[0] > 0.0})
 	z.probe(Rooms.p3(r, 0, 3.4, 0), Vector3(12.7, 7.0, 14.2), {"box": true, "interior": true, "off": Vector3(3.0, -1.2, 0)})
 	z.thing({"id": "wheel.scales", "p": Rooms.p3(r, -2.6, 1.4, 0), "kind": "look", "reach": 3.4})
 	z.thing({"id": "wheel.drawers", "p": Rooms.p3(r, -0.7, 1.0, -6.3), "kind": "open"})
+
+
+## The medicine wall. Whatever they have ready stands on five shelves before a sheet of milky glass with lamps behind it: every morning somebody looks through all of it, and what has
+## turned goes out. The shapes: a phial, a round flask, a tall bottle, a jar with a cloth over it, a pear
+const PHIALS := [
+	[[0.0, 0.0], [0.030, 0.0], [0.033, 0.006], [0.033, 0.120], [0.026, 0.138], [0.012, 0.150], [0.012, 0.176], [0.016, 0.180], [0.016, 0.186], [0.0, 0.186]],
+	[[0.0, 0.0], [0.030, 0.0], [0.050, 0.022], [0.058, 0.052], [0.050, 0.086], [0.026, 0.108], [0.013, 0.122], [0.013, 0.160], [0.018, 0.165], [0.018, 0.172], [0.0, 0.172]],
+	[[0.0, 0.0], [0.034, 0.0], [0.038, 0.008], [0.036, 0.170], [0.028, 0.198], [0.013, 0.222], [0.013, 0.262], [0.018, 0.267], [0.018, 0.274], [0.0, 0.274]],
+	[[0.0, 0.0], [0.044, 0.0], [0.050, 0.010], [0.052, 0.100], [0.046, 0.122], [0.040, 0.128], [0.043, 0.140], [0.0, 0.141]],
+	[[0.0, 0.0], [0.026, 0.0], [0.044, 0.020], [0.047, 0.048], [0.034, 0.090], [0.016, 0.130], [0.012, 0.190], [0.017, 0.195], [0.017, 0.202], [0.0, 0.202]]]
+const PHIAL_R := [0.033, 0.058, 0.038, 0.052, 0.047]
+
+
+static func phial(k: Cd, shape: int, key: String, full: float) -> String:
+	var nm := "ph_%d_%s_%d" % [shape, key, roundi(full * 100.0)]
+	if k.has_part(nm):
+		return nm
+	var p := k.piece(nm)
+	var prof: Array = PHIALS[shape]
+	var high: float = prof[prof.size() - 1][1]
+	var line := high * full      # up to here it is full, over that it is only glass
+	var low := PackedVector2Array()
+	var over := PackedVector2Array()
+	for j in prof.size():
+		var a := Vector2(prof[j][0], prof[j][1])
+		if j > 0:
+			var b := Vector2(prof[j - 1][0], prof[j - 1][1])
+			if b.y < line and a.y >= line:
+				var m := b.lerp(a, (line - b.y) / maxf(a.y - b.y, 1e-5))
+				low.append(m)
+				over.append(m)
+		if a.y < line:
+			low.append(a)
+		else:
+			over.append(a)
+	p.lathe(key, low, 14)
+	p.lathe(key if key == "ph.cl" else "ph.wh", over, 14)
+	if shape == 3:      # a cloth tied over it
+		p.lathe("tow.0", PackedVector2Array([v2(0.050, 0.118), v2(0.047, 0.128), v2(0.046, 0.140), v2(0.040, 0.146), v2(0.0, 0.149)]), 14)
+		p.lathe("wo.#7a2b24", PackedVector2Array([v2(0.0445, 0.124), v2(0.0475, 0.127), v2(0.0475, 0.130), v2(0.0445, 0.133)]), 14)
+	else:
+		p.lathe("bark.c", PackedVector2Array([v2(0.0110, high - 0.004), v2(0.0125, high + 0.004), v2(0.0135, high + 0.018), v2(0.0, high + 0.020)]), 10)
+	return nm
+
+
+static func _phials(z: Node3D, r: Dictionary) -> void:
+	const A := -3.55
+	const B := 3.55
+	Sets.on(z, r, 3, func(_L: float) -> void:
+		var k: Cd = z.k
+		k.bx("serp", A, 0.0, 0.0, B, 0.12, 0.42, 0.0, "nb")
+		k.bx("wd.wh", A, 0.12, 0.0, B, 0.86, 0.46, 0.004, "ntb")
+		for j in 10:      # ten doors under it, and on each a silver knob
+			var x := A + (B - A) * (j + 0.5) / 10.0
+			Parts.raised(k, "wd.wh", Cd.rect2(x - 0.315, 0.18, x + 0.315, 0.81), 0.46, 0.474)
+			Parts.raised(k, "wd.wh", Cd.rect2(x - 0.245, 0.25, x + 0.245, 0.74), 0.474, 0.484)
+			k.ball("silv", Vector3(x + (0.275 if j % 2 == 0 else -0.275), 0.50, 0.492), 0.013, 10)
+		k.bx("mb.wh", A - 0.04, 0.86, 0.0, B + 0.04, 0.90, 0.52, 0.006, "n")
+		var T := (k.xf.basis * Vector3.RIGHT).normalized()
+		var c0 := k.xf * Vector3(A, 0.90, 0.0)
+		k.plate("ph.back", Cd.rect2(A, 0.90, B, 2.94), 0.03, {"uo": v2(-c0.dot(T), c0.y)})
+		for j in 6:
+			var x := A + (B - A) * j / 5.0
+			k.bx("wd.wh", x - 0.022, 0.90, 0.03, x + 0.022, 2.94, 0.33, 0.002, "ntb")
+		var tiers := [0.90, 1.33, 1.72, 2.08, 2.42, 2.70]
+		for j in range(1, 6):
+			k.bx("wd.wh", A, float(tiers[j]) - 0.022, 0.03, B, float(tiers[j]), 0.31, 0.0, "nwe")
+			k.bx("silv", A, float(tiers[j]) - 0.020, 0.31, B, float(tiers[j]) - 0.004, 0.314, 0.0, "nwe")
+		k.bx("wd.wh", A - 0.06, 2.94, 0.0, B + 0.06, 3.03, 0.40, 0.006, "n")
+		k.bx("silv", A - 0.06, 2.975, 0.40, B + 0.06, 2.99, 0.404, 0.0, "nwe")
+		var rng := RandomNumberGenerator.new()
+		rng.seed = 7411
+		# (by kinds, as they are wanted, and not by their colours: a few of one kind side by side, then of another; clear and brown there is most of)
+		var bag := ["wh", "am", "dk", "gn", "wh", "am", "ro", "dk", "wh", "go", "am", "aq", "dk", "wh", "gn", "am", "sk", "dk", "wh", "go", "ro", "am", "vi", "wh"]
+		var at := 0
+		for t in 6:
+			var room := (float(tiers[t + 1]) if t < 5 else 2.94) - float(tiers[t]) - 0.03
+			for bay in 5:
+				var x := A + (B - A) * bay / 5.0 + 0.05
+				var end := A + (B - A) * (bay + 1) / 5.0 - 0.05
+				while x < end - 0.08:
+					var shape := rng.randi() % 5
+					var high: float = PHIALS[shape][PHIALS[shape].size() - 1][1] + 0.02
+					var s := rng.randf_range(0.92, 1.22)
+					if high * s > room:
+						s = room / high
+					if s < 0.86:
+						continue
+					var hue: String = bag[at % bag.size()]
+					at += 1 + rng.randi() % 3
+					var full: float = [0.52, 0.66, 0.78][rng.randi() % 3]
+					var rad: float = float(PHIAL_R[shape]) * s
+					for q in 2 + rng.randi() % 4:
+						if x + rad * 2.0 > end:
+							x = end
+							break
+						if rng.randf() > 0.06:      # (here and there one is out)
+							k.put(phial(k, shape, "ph." + hue, full), Transform3D(Basis(Vector3.UP, rng.randf() * TAU).scaled(Vector3.ONE * s), Vector3(x + rad, float(tiers[t]), 0.17 + rng.randf_range(-0.025, 0.025))))
+						x += rad * 2.0 + rng.randf_range(0.008, 0.026)
+					x += rng.randf_range(0.02, 0.09)
+		# two that have turned, taken out and put on the marble, and a spoon between them
+		k.put(phial(k, 1, "ph.cl", 0.66), Transform3D(Basis(Vector3.UP, 0.4), Vector3(1.52, 0.90, 0.415)))
+		k.put(phial(k, 0, "ph.cl", 0.52), Transform3D(Basis(Vector3.UP, 1.9), Vector3(1.80, 0.90, 0.425)))
+		k.push(Transform3D(Basis(Vector3.UP, 0.5), Vector3(1.655, 0.9035, 0.440)))
+		k.tube("silv", PackedVector3Array([Vector3(0.0, 0.003, 0.055), Vector3(0.0, 0.006, 0.02), Vector3(0.0, 0.004, -0.045)]), [0.0030, 0.0022, 0.0022], 7, true)
+		k.lathe("silv", PackedVector2Array([v2(0.0, 0.0), v2(0.010, 0.001), v2(0.0145, 0.006), v2(0.0135, 0.006), v2(0.009, 0.0022), v2(0.0, 0.0014)]), 14)
+		k.pop()
+		k.sol_box(A, 0.0, 0.0, B, 3.03, 0.46))
+	z.thing({"id": "wheel.phials", "p": Rooms.p3(r, -5.75, 1.45, 1.6), "kind": "look", "reach": 3.0})
+	z.area(Rooms.p3(r, -5.85, 1.95, 0.0), Vector3(1, 0, 0), 6.6, 1.7, Color(1.0, 0.90, 0.76), 0.30, 6.0, {"shadow": false, "spec": 0.05})
 
 
 ## a bag of a thousand quds, tied and sealed
@@ -610,7 +721,7 @@ static func bag(k: Cd) -> String:
 	if k.has_part("bag"):
 		return "bag"
 	var p := k.piece("bag")
-	p.lathe("bu.#8c7a5c", PackedVector2Array([v2(0.0, 0.0), v2(0.13, 0.0), v2(0.17, 0.05), v2(0.165, 0.14), v2(0.10, 0.23), v2(0.035, 0.27), v2(0.06, 0.32), v2(0.075, 0.35), v2(0.0, 0.33)]), 16)
+	p.lathe("le.#5b4636", PackedVector2Array([v2(0.0, 0.0), v2(0.13, 0.0), v2(0.17, 0.05), v2(0.165, 0.14), v2(0.10, 0.23), v2(0.035, 0.27), v2(0.06, 0.32), v2(0.075, 0.35), v2(0.0, 0.33)]), 16)
 	p.lathe("gilt", PackedVector2Array([v2(0.045, 0.262), v2(0.05, 0.275), v2(0.045, 0.288)]), 12)
 	return "bag"
 

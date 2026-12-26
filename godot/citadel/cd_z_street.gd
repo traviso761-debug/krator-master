@@ -177,7 +177,7 @@ static func _counter(z: Node3D, k: Cd, j: int, x: float) -> void:
 	k.push(Transform3D(Basis(Vector3.UP, PI), Vector3(x, 0, WALL - 0.36)))      # (x' runs west, z' out into the street)
 	for s: float in [-1.0, 1.0]:
 		k.bx(SHOP[j][0], minf(s * W, s * (W - 0.26)), -0.1, 0.0, maxf(s * W, s * (W - 0.26)), H, D - 0.01, 0.0, "b")
-		k.bx("poly", minf(s * (W + 0.05), s * (W - 0.2)), -0.1, 0.0, maxf(s * (W + 0.05), s * (W - 0.2)), 0.5, D + 0.05, 0.02, "b")
+		k.bx("poly", minf(s * (W + 0.05), s * (W - 0.2)), -0.1, 0.012, maxf(s * (W + 0.05), s * (W - 0.2)), 0.5, D + 0.05, 0.02, "b")
 		k.sol_box(minf(s * W, s * (W - 0.26)), 0.0, 0.0, maxf(s * W, s * (W - 0.26)), H, D)
 	# (four of them have their clerk's way in from the orchard: the others' boys come over the counter)
 	var way := j in [3, 4, 5, 7]

@@ -232,7 +232,7 @@ static func _sitting(z: Node3D, k: Cd, xs: Array, which: int, clear: Callable) -
 			var l := Cd.moved(Cd.outline("flat", 0.94, 1.41, 2), v2(0.0, 1.22))
 			k.plate(z.mats.call("pic", P[q], 0.94, 1.41), l, 0.018, {"pic": true})
 			k.mould("wal", l, Cd.prof_flat(0.0, 0.075, 0.05, 0.012), false)
-			k.mould("gilt", l, Cd.prof_flat(0.0, 0.010, 0.030, 0.002), false)
+			k.mould("gilt", l, Cd.prof_flat(-0.004, 0.012, 0.030, 0.002), false)
 			if q == 2:
 				z.thing({"id": "spine.sultans", "p": Vector3(m, 1.9, ZC - s * (A - 0.3)), "kind": "look"})
 			q += 1

@@ -685,6 +685,9 @@ const CD := {
 	"g.sky": {"s": "sn_glow", "lib": "stone.alabaster", "glow": Vector3(0.12, 0.55, 1.0), "energy": 1.9, "tile": 0.5, "flick": 1.0, "lit": 1.0},
 	"g.violet": {"s": "sn_glow", "lib": "stone.alabaster", "glow": Vector3(0.42, 0.12, 1.0), "energy": 2.0, "tile": 0.5, "flick": 1.0, "lit": 1.0},
 	"g.cove": {"s": "sn_glow", "lib": "plaster.white_stucco_02", "glow": Vector3(1.0, 0.62, 0.28), "energy": 1.5, "tile": 1.6, "lit": 1.0},      # plaster with a lamp behind a lip
+	"ph.back": {"cs": "cd_phial", "panel": 1.0, "energy": 0.44, "cast": false, "gi": Color(0.4, 0.38, 0.34), "emit": Color(1.0, 0.84, 0.64), "e": 0.06},      # the lamps behind the physicians' bottles, through milky glass
+	"ph.gn": {"cs": "cd_phial", "energy": 0.60, "stuff": Vector3(0.055, 0.3, 0.075), "cast": false, "gi": Color(0.01, 0.06, 0.02)}, "ph.am": {"cs": "cd_phial", "energy": 0.60, "stuff": Vector3(0.8, 0.22, 0.018), "cast": false, "gi": Color(0.10, 0.04, 0.00)}, "ph.sk": {"cs": "cd_phial", "energy": 0.60, "stuff": Vector3(0.016, 0.13, 0.46), "cast": false, "gi": Color(0.00, 0.02, 0.09)}, "ph.ro": {"cs": "cd_phial", "energy": 0.60, "stuff": Vector3(0.52, 0.014, 0.022), "cast": false, "gi": Color(0.09, 0.00, 0.01)}, "ph.aq": {"cs": "cd_phial", "energy": 0.60, "stuff": Vector3(0.035, 0.36, 0.29), "cast": false, "gi": Color(0.01, 0.07, 0.06)}, "ph.go": {"cs": "cd_phial", "energy": 0.60, "stuff": Vector3(0.86, 0.48, 0.035), "cast": false, "gi": Color(0.11, 0.08, 0.01)}, "ph.vi": {"cs": "cd_phial", "energy": 0.60, "stuff": Vector3(0.13, 0.022, 0.24), "cast": false, "gi": Color(0.04, 0.01, 0.07)}, "ph.wh": {"cs": "cd_phial", "energy": 0.60, "stuff": Vector3(0.74, 0.8, 0.74), "cast": false, "gi": Color(0.10, 0.10, 0.10)}, "ph.dk": {"cs": "cd_phial", "energy": 0.60, "stuff": Vector3(0.17, 0.05, 0.014), "cast": false, "gi": Color(0.02, 0.01, 0.00)},
+	"ph.cl": {"cs": "cd_phial", "energy": 0.60, "cloudy": 1.0, "cast": false, "gi": Color(0.3, 0.27, 0.2)},
 	"g.flask": {"cs": "cd_flask", "glow": Vector3(1.0, 0.40, 0.075), "energy": 1.05, "lit": 0.10, "gi": Color(0.10, 0.05, 0.02), "emit": Color(0, 0, 0), "e": 0.0},      # through a shape cut out of plaster: gold leaf on the wall behind, and a lamp out of sight below
 	"lutew": {"lib": "wood.timber", "tile": 0.55, "norm": true, "tint": "bd8c50", "sat": 0.55, "macro_k": 0.30, "nscale": 0.22, "rough_mul": 0.62, "rough_add": 0.10, "spec": 0.42},      # spruce, varnished, and forty years old: what the strings lie on
 	"g.dice": {"s": "sn_glow", "lib": "stone.alabaster", "glow": Vector3(1.0, 0.72, 0.42), "energy": 0.95, "tile": 0.7, "lit": 1.0},      # a lamp inside a block of alabaster
@@ -941,7 +944,7 @@ func mat(key: String) -> Material:
 			m.set_shader_parameter("bed", pic_ if pic_ != null else tex(lib, "albedo"))
 		"cd_coin":
 			m.set_shader_parameter("song", _song())
-		"cd_flask":
+		"cd_flask", "cd_phial":
 			pass
 		"cd_dye":
 			m.set_shader_parameter("grain", tex(lib, "roughness"))

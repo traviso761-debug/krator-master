@@ -84,7 +84,7 @@ static func _court(z: Node3D) -> void:
 		var a := TAU * i / 48.0
 		out.append(c + v2(cos(a), sin(a)) * float(rad[0]))
 		foot.append(c + v2(cos(a), sin(a)) * (4.44 * cos(PI / 8.0) / cos(a - roundf(a / (PI * 0.25)) * PI * 0.25)))
-	k.band("slab", out, foot, 0.0)
+	k.band("slab", out, foot, -0.004)
 	k.flat("slab", Cd.rect2(-3.0, -22.0, 1.0, -14.9), 0.012)
 	k.flat("slab", Cd.rect2(-16.0, -1.8, -3.0, 0.99), 0.012)
 	# four beds with a tree in each and everything under it in flower
@@ -326,7 +326,7 @@ static func _cupboard(k: Cd, trim: String, seed_: int) -> void:
 		k.bx("lq.#24130d", minf(s * 1.22, s * 1.06), 0.62, 0.0, maxf(s * 1.22, s * 1.06), 2.22, 1.10, 0.0, "ntb")
 	k.quad("wal", Vector3(-1.06, 0.62, 0.03), Vector3(1.06, 0.62, 0.03), Vector3(1.06, 2.22, 0.03), Vector3(-1.06, 2.22, 0.03), Vector3(0, 0, 1))
 	k.flat("lq." + trim, Cd.rect2(-1.06, 0.0, 1.06, 1.06), 2.22, false)
-	for q: Array in [[-1.22, 2.52, 1.22, 2.60, 1.16], [-1.22, 2.18, 1.22, 2.24, 1.12], [-1.22, 0.58, 1.22, 0.64, 1.12]]:
+	for q: Array in [[-1.224, 2.52, 1.224, 2.60, 1.16], [-1.224, 2.18, 1.224, 2.24, 1.12], [-1.224, 0.58, 1.224, 0.64, 1.12]]:
 		k.bx("bron", q[0], q[1], 0.0, q[2], q[3], q[4], 0.0, "n")
 	for j in 3:
 		var x := -0.80 + 0.80 * j

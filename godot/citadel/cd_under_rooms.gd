@@ -382,7 +382,7 @@ static func _bedbay(k: Cd, gap: float) -> String:
 		var hx := x1 if head > 0.0 else x0
 		var b0 := minf(hx - head * 0.52, hx - head * (w - 0.02))
 		var b1 := maxf(hx - head * 0.52, hx - head * (w - 0.02))
-		p.bx("wo.#8a8069", b0, y0 + 0.10, -D + 0.045, b1, y0 + 0.205, -0.085, 0.05, "b")
+		p.bx("wo.#8a8069", b0 + 0.006, y0 + 0.10, -D + 0.045, b1 - 0.006, y0 + 0.205, -0.085, 0.05, "b")
 		p.bx("linen", minf(hx - head * 0.52, hx - head * 0.66), y0 + 0.12, -D + 0.043, maxf(hx - head * 0.52, hx - head * 0.66), y0 + 0.211, -0.083, 0.03, "b")
 		p.put_flat(Parts.pillow(k, "linen", 0.62, 0.38, 0.11), Transform3D(Basis(Vector3.UP, PI * 0.5), Vector3(hx - head * 0.26, y0 + 0.165, -D * 0.5 - 0.02)), k)
 		p.bx(DARK, minf(hx, hx - head * 0.20), y1 - 0.30, -D + 0.05, maxf(hx, hx - head * 0.20), y1 - 0.275, -0.20, 0.004)

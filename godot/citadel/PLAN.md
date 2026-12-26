@@ -199,6 +199,8 @@ Each place: its image, and what in it is told rather than shown. Lines of the So
 
 - **The forebuilding and the North Gate.** Banded brick on the cliff, the road coming up inside it. In each tower a prayer wheel turns in an open slot; between them one deep front of tile, and a throat of dark oxblood lacquer behind it. The company is called the
   **Biwēr** after its cry (*Biwer! Biwer!*) *(p)*. The towers' two round lights go slowly over the lake, so that the boats know where they are *(p)*. No two towers beside each other wear the same figure in their brick *(p)*.
+- **The porch on the way up.** Halfway up the forebuilding one comes out of the stair behind the waterfall, into a rose room under a blue vault with gold stars, a dado of turquoise tile and
+  the whole lake in its arches. What is worn at the belt is left here on a rail, against half a bone tag *(p)*.
 - **The Court of the Thousand.** *Five miles meandering with a mazy motion.* A court of red sandstone whose queue is a river: a thousand numbered stones along two stepped channels; from the loggia above one sees the figure whole. One queues against the stream *(p)*.
 - **The rooms round the court.** *In a corridor nobody has a face.* The **petition clerks** sit behind a long white wall with eight mouths in it at eight heights: whoever has something to ask says it into the one that fits, and at the other end of the pipe somebody writes it down who
   has not seen who it was *(p)*. Round each mouth breath, foreheads and hands have darkened the lime, and in the floor before it two feet have left their hollow; before the lowest it is knees. The highest is for one who came mounted, and has never been used *(p)*. The mistress of
@@ -337,7 +339,9 @@ Each place: its image, and what in it is told rather than shown. Lines of the So
   stand eleven birches, which are white, with black on it, and cost nothing; their bark hangs by the wall on a nail, for sums *(p)*.
 - **The Envoys' House**: the house where war is put off. The hall's lines have the same number of steps from every door so that all arrive at one moment; the table's top is water: nothing can be laid on it *(p)*. A room for each neighbour as the Xanadui imagine they like it. The
   Lizardmen's bath is made ready every evening and has never been used *(p)*. Dalab's two guests eat light, or so they say here, and lie by day on two flat stones in a floor of moss under a pane of green glass *(p)*. The envoys really live in the pantry *(p)*. Behind it a few firs, black by noon.
-- **The guard, the armoury and the glyptodont stable**: twenty-four men polish the helmets every morning, five apiece; the muskets are the ones that are used *(p)*.
+- **The guard, the armoury and the glyptodont stable**: twenty-three men polish the helmets every morning, five apiece, and there are a hundred and twenty, all of them bright; the muskets are the ones that are used *(p)*.
+  Behind the stable runs **the captain's lane**: ten beds of vegetables for the ladle, all of them sown at twice the distance, and in the sixth a marrow that has been shown to three
+  ambassadors *(p)*.
 - **The yard** and its Gate of Loads: nobody may be asked their business until they have put down what they are carrying *(p)*. The Treasury allowed it one colour, and the dyers have so far found fifty-seven of it *(p)*.
 
 ### The colours, place by place (2026-12-26, second pass; *proposed*)
@@ -352,6 +356,7 @@ Each place has one bold colour that belongs to it, and its neighbour another. Al
 | The Library | Plum walls, a painted cedar ceiling in red and gold, peacock posts, books in dyed leather, a dome with the Song in it in blue |
 | The Wheel House | Eight rooms in the colours of eight Orders, all of them mirrored in the black pool in the middle |
 | Its Room of Strings and Swords | Velvet and lime in violet under gilt coffers; lutes on old gold silk; behind the shapes cut out of the plaster screen (a flask, a lute, a cup) gold leaf, and a small lamp below each, out of sight |
+| Its Physicians' Room | White, on a floor of white marble and green stone; and along one wall all their bottles before a sheet of milky glass with lamps behind it, so that one sees what has turned |
 | The Sultan's bath | Teal, patterned tile, star lamps |
 | The Bathhouse | A room, a colour: honey (undressing, under a sky of linen dipped in indigo, a line darker than the last), bottle glass in green lime (hot), carmine (the Jar), lapis (cold), jade (tea) |
 | The Household | The consorts: a red that is nearly black, and a pale turquoise; the princes: blue lime |
@@ -382,7 +387,7 @@ four walls and the ceiling reads as a screen that has been switched on, so the c
 it burns orange; blue keeps its red (1:5 or 1:6), or it turns electric. A flat coat on a flat board is what a toy has, whatever its colour: the board gets a grain, wear and a frame, or goes.
 Colours in the order of the rainbow, and wide even bands, are the other two ways to get there. Glass wants to be nearly black, with the lamp's halo in it.
 A shape cut in a wall and filled with evenly glowing colour is a balloon: put something behind it that a lamp falls on (gold leaf), and hide the lamp. Four rings one in the other are a
-target or an eye, whatever they are made of: a wheel with spokes does the same work. Red sandstone in the sun is a running track unless it is nearly brown (`cu.#b3806a`). What hangs high up
+target or an eye, whatever they are made of: a wheel with spokes does the same work. Red sandstone in the sun is a running track unless it is nearly brown (`cu.#926c5f`). What hangs high up
 and far off must be plain and strong (damask in one colour); a fine weave turns grey there. A room's box of bounced light has to end behind its own facade, or the stones of the front go dark
 with the room.
 

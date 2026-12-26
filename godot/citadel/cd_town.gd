@@ -415,7 +415,7 @@ static func _house(i: int, v: int) -> ArrayMesh:
 		while x < x1 - 1.4:
 			var s := rng.randf_range(0.8, 1.7)
 			if not room.grow(0.8).has_point(v2(x + s * 0.5, z0)) and rng.randf() < 0.8:
-				var key := _r(CLOTH, [COCH, ORPI, COBALT, TURQ, ORANGE, WHITE, VIOLET, MADDER, MALA][rng.randi() % 9])
+				var key := _r(CLOTH, [WHITE, COCH, WHITE, PEACH, WHITE, ORPI, WHITE, SKY, COBALT, WHITE, MADDER, EARTH][rng.randi() % 12])
 				var low := top + rng.randf_range(0.35, 0.9)
 				for n: float in [-1.0, 1.0]:
 					p.quad(key, Vector3(x, low, z0 + 0.12 * n), Vector3(x + s, low, z0 + 0.12 * n), Vector3(x + s, top + 2.25, z0), Vector3(x, top + 2.25, z0), Vector3(0, 0.05, n))

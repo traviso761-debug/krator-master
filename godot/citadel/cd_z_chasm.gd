@@ -1059,7 +1059,7 @@ static func _wallway(z: Node3D, k: Cd) -> void:
 			k.bx(COPE, 0.0, ya - foot - 0.12, -0.3, a - b, ya - foot, 0.07, 0.015, "ewn")
 			k.pop()
 			if a < 46.0:
-				k.flat("cu.gy", Cd.rect2(4.45, b, 6.9, a), ya)
+				k.flat("cu.gy", Cd.rect2(4.74, b, 6.9, a), ya)
 				k.sol_box(4.45, foot, b, 7.2, ya, a)
 		else:
 			Sets.flight(z, Vector3(5.45, ya, a), v2(0, -1), 2.0, ya - yb, a - b, {"key": "cu.gy"})

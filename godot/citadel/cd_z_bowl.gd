@@ -262,9 +262,9 @@ static func _round(z: Node3D, k: Cd) -> void:
 	# the place before the gate, at the end of the Counting Street
 	var c := pol(AXIS, 35.2)
 	k.flat("cobb", Cd.ring(40, 5.3, c), 0.0)
-	k.flat("cobb", PackedVector2Array([v2(-30.6, 18.0), v2(c.x, c.y - 5.2), v2(c.x, c.y + 5.2), v2(-30.6, 29.0)]), 0.004)
+	k.flat("cobb", PackedVector2Array([v2(-30.6, 18.0), v2(c.x, c.y - 5.2), v2(c.x, c.y + 5.2), v2(-30.6, 29.0)]), 0.002)
 	k.push(rad(AXIS))
-	k.flat("cobb", Cd.rect2(29.9, -2.6, 33.0, 2.6), 0.004)
+	k.flat("cobb", Cd.rect2(29.9, -2.6, 33.0, 2.6), 0.002)
 	k.pop()
 	k.lathe_at(DARK, c, PackedVector2Array([v2(5.55, -0.03), v2(5.55, 0.05), v2(5.30, 0.05), v2(5.30, -0.03)]), 48)
 	var g: RefCounted = z.grow()

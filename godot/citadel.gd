@@ -74,7 +74,7 @@ func _ready() -> void:
 	_fine(true)
 	_setup_sky_and_roots(Plan.SITE_PX, 1.0, sim_hour, 260.0)
 	if KFxSwitch.on("cd_haze") and sky.preset is Dictionary and (sky.preset as Dictionary).get("air") is Dictionary:      # a high valley over a lake: at a mile the air is something one sees (in a room it is nothing)
-		(sky.preset["air"] as Dictionary)["fogDensity"] = 0.00016
+		(sky.preset["air"] as Dictionary)["fogDensity"] = 0.00042
 		sky._constants()
 		sky._update()
 	sky.day = sim_day

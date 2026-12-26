@@ -998,7 +998,7 @@ static func _back(z: Node3D, k: Cd) -> void:
 			var t := (j + 0.5) / 5.0
 			k.tube("wal.p", PackedVector3Array([Vector3(s * way, DAIS * (1.0 - t), 24.0 + 6.0 * t), Vector3(s * way, DAIS * (1.0 - t) + 0.95, 24.0 + 6.0 * t)]), 0.020, 8)
 	k.sol_floor(Cd.rect2(-5, 24, 5, 30), 0.0)
-	k.quad("felt.b", Vector3(-way, DAIS, 23.0), Vector3(way, DAIS, 23.0), Vector3(way, DAIS, 24.0), Vector3(-way, DAIS, 24.0), Vector3.UP)
+	k.quad("felt.b", Vector3(-way, DAIS + 0.004, 23.0), Vector3(way, DAIS + 0.004, 23.0), Vector3(way, DAIS + 0.004, 24.0), Vector3(-way, DAIS + 0.004, 24.0), Vector3.UP)
 	k.quad("felt.b", Vector3(-way, DAIS, 24.0), Vector3(way, DAIS, 24.0), Vector3(way, 0.0, 30.0), Vector3(-way, 0.0, 30.0), Vector3(0, 6.0, DAIS).normalized())
 	k.sol_hull(PackedVector3Array([Vector3(-way, -0.2, 22.9), Vector3(way, -0.2, 22.9), Vector3(-way, DAIS, 22.9), Vector3(way, DAIS, 22.9), Vector3(-way, DAIS, 24.0), Vector3(way, DAIS, 24.0), Vector3(-way, 0.0, 30.1), Vector3(way, 0.0, 30.1), Vector3(-way, -0.2, 30.1), Vector3(way, -0.2, 30.1)]))
 	r["walls"] = Rooms.walls(z, r, bare, {"more": {}, "win": {}})

@@ -161,8 +161,8 @@ static func _front(z: Node3D, k: Cd, j: int) -> void:
 			for s: float in [-1.0, 1.0]:
 				box(k, "pt.wh", s * w, 0.0, -0.02, s * W, H, 0.10, 0.0, "b")
 			k.bx("pt.wh", -w, TALL, -0.02, w, H, 0.10, 0.0, "")
-			k.mould("blkw", Cd.outline("flat", w * 2.0, TALL, 2), Cd.prof_flat(0.0, 0.075, 0.17, 0.006), false)
-			k.mould("blkw", Cd.outline("flat", W * 2.0, H, 2), Cd.prof_flat(-0.03, 0.03, 0.13, 0.004), false)
+			k.mould("blkw", Cd.outline("flat", w * 2.0, TALL, 2), Cd.prof_flat(-0.004, 0.079, 0.17, 0.006), false)
+			k.mould("blkw", Cd.outline("flat", W * 2.0, H, 2), Cd.prof_flat(-0.026, 0.03, 0.13, 0.004), false)
 		3:      # dark stones as they came, and what grows on them
 			var rng := RandomNumberGenerator.new()
 			rng.seed = 11

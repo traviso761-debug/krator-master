@@ -500,7 +500,7 @@ static func _foot(z: Node3D, k: Cd) -> void:
 		for j in 11:      # niches that narrow upward, as the Andes cut them
 			ops.append({"x": s * (-23.1 + 4.35 * j + 5.0), "y": 1.05, "w": 1.25, "h": 2.15, "head": "trap", "shut": true, "deep": 0.40, "rev": "poly", "fill": "poly", "fill_d": 0.39, "pic": false, "orders": [[0.14, -0.05, "reda"]]})
 		Shell.wall(z, v2(minf(s * 14.8, s * END), EDGE - 0.27), v2(maxf(s * 14.8, s * END), EDGE - 0.27), v2(s * 30.0, -30.0), -DOWN, -0.02, st, _within(ops, (END - 14.8) * 0.5), {"ends": [false, false], "t": 0.8})
-		k.bx("cu.bk", minf(s * 13.5, s * END), -0.14, EDGE - 0.12, maxf(s * 13.5, s * END), 0.0, EDGE + 0.45, 0.02, "bs")
+		k.bx("cu.bk", minf(s * 13.5, s * END), -0.14, EDGE - 0.12, maxf(s * 13.5, s * END), 0.004, EDGE + 0.45, 0.02, "bs")
 		# the parapet
 		var y := EDGE + 0.12
 		k.parapet("cu.cm", "ja.w", PackedVector3Array([Vector3(s * 14.6, 0, y), Vector3(s * END, 0, y)]), 1.02, {"gold": "gilt", "bay": 1.9})

@@ -199,7 +199,9 @@ static func _ears(z: Node3D) -> void:
 			z.omni(Vector3(cx, y + 1.5, cz), Color(1.0, 0.70, 0.36), 0.55, 4.5, {"gi": 0.8, "fog": 0.8})
 	var r := Rooms.rec(z, "divan.lattice")
 	var plush := {"bands": [[0.0, 99.0, "vt.ma"]], "wall": [], "door": {"secret": {"orders": [], "rev": "maho", "head": "flat"}}, "at": {"spine.west": {"deep": 0.42, "orders": []}}}
+	k.push(Transform3D(Basis.IDENTITY, Vector3(0.030, 0.0, 0.030)))      # (its two inner walls hang before the great room's own, which run on behind them)
 	Rooms.walls(z, r, plush, {"only": [0, 3], "h": 3.0})
+	k.pop()
 	# the winding stair to it, in the thickness of the wall behind the passage
 	var o := v2(-13.0, -23.5)
 	var n := 37
@@ -231,8 +233,8 @@ static func _ears(z: Node3D) -> void:
 	# what is in it: carpet on carpet, so that nobody below hears a foot; a couch; a tray; a brass flower at the lattice; a book of what has been said
 	k.flat("rp.ma", Cd.rect2(-15.0, -22.0, -11.0, -18.0), y + 0.012)
 	k.sol_box(-15.0, y - 0.3, -22.0, -11.0, y, -18.0)
-	for q: Array in [["rg.andes", 2.0, 3.0, -13.0, -20.3, 0.2], ["rg.eye", 1.6, 2.4, -12.6, -19.5, -0.3]]:
-		k.put(Parts.rug(k, z.mats.call("pic", q[0], q[1], q[2]), q[1], q[2]), Transform3D(Basis(Vector3.UP, q[5]), Vector3(q[3], y + 0.016, q[4])))
+	for q: Array in [["rg.andes", 2.0, 3.0, -13.0, -20.3, 0.2, 0.0], ["rg.eye", 1.6, 2.4, -12.6, -19.5, -0.3, 0.012]]:
+		k.put(Parts.rug(k, z.mats.call("pic", q[0], q[1], q[2]), q[1], q[2]), Transform3D(Basis(Vector3.UP, q[5]), Vector3(q[3], y + 0.016 + float(q[6]), q[4])))
 	k.push(Transform3D(Basis(Vector3.UP, PI * 0.5), Vector3(-14.95, y, -19.4)))
 	Parts.banquette(k, -1.3, 1.3, {"d": 0.95, "h": 0.36, "base": "maho", "bed": "vt.cr", "cushions": ["br.gold", "ab.red", "rd.plum"], "roll": "br.gold"})
 	k.pop()
@@ -277,7 +279,7 @@ static func _oriel(k: Cd, real: bool) -> void:
 			k.sol_box(-2.0, 0.0, 1.95, 2.05, 3.0, 2.08)
 		k.pop()
 	if not real:      # (nothing in it but a lamp)
-		k.flat("blk", Cd.rect2(-2.0, -2.0, 2.0, 2.0), -0.02)
+		k.flat("blk", Cd.rect2(-2.0, -2.0, 2.0, 2.0), -0.016)
 		k.quad("ta.ma", Vector3(-1.98, 0, -1.98), Vector3(2, 0, -1.98), Vector3(2, 3, -1.98), Vector3(-1.98, 3, -1.98), Vector3(0, 0, 1))
 		k.quad("ta.ma", Vector3(-1.98, 0, 2), Vector3(-1.98, 0, -1.98), Vector3(-1.98, 3, -1.98), Vector3(-1.98, 3, 2), Vector3(1, 0, 0))
 	k.put(Parts.glass_lamp(k, 0.7, 1.0, "g.amber"), Transform3D(Basis.IDENTITY, Vector3(-0.6, 2.97, -0.6)))

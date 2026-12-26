@@ -101,6 +101,19 @@ void fragment() {
 				m = mix(m, b, ink(max(f.x, f.y) - 0.13));
 			}
 			c = m;
+		} else if (own == 0) {      // few houses are one colour from the street to the roof: the ground floor gets the mud and the carts, and is limed for itself
+			float how = h1(floor(seed * 389.0) + 5.0);
+			bool pale = dot(c, vec3(0.333)) > 0.4;
+			float w = fwidth(tall) * 0.7 + 1e-4;
+			if (how < 0.42) {
+				vec3 low = pale ? mix(c_band, PAL[13], 0.35) : mix(PAL[0], PAL[13], 0.10 + 0.25 * h1(floor(seed * 173.0)));
+				float line = 4.27 + 0.05 * vn(vec2(uv.x * 0.7, seed * 90.0));
+				c = mix(low, c, smoothstep(line - w, line + w, tall));
+				c = mix(c, pale ? PAL[17] : c_band, (1.0 - smoothstep(0.07 - w, 0.07 + w, abs(tall - line - 0.09))) * 0.85);
+			} else if (how < 0.64) {
+				float line = 2.42 + 0.06 * vn(vec2(uv.x * 0.8, seed * 90.0));
+				c = mix(pale ? mix(c_band, PAL[13], 0.5) : c * vec3(0.42, 0.40, 0.42), c, smoothstep(line - w, line + w, tall));
+			}
 		}
 	} else if (code == 2) {      // the band under the roof: discs of white in a strong colour, a line over and a line under them
 		c = own > 0 ? o : c_band;
@@ -196,8 +209,17 @@ void fragment() {
 			c *= mix(0.70, 1.22, a1 * 0.65 + a2 * 0.35);      // (coat over coat, one man's bucket thinner than the next one's)
 			vec3 under = mix(vec3(0.420, 0.330, 0.235), vec3(0.270, 0.155, 0.090), a2);      // (where it has come off: old lime, and the earth the house is made of)
 			c = mix(c, under * clamp(l, 0.6, 1.3), smoothstep(0.66, 0.76, a1 * 0.62 + a2 * 0.38 + 0.10 * smoothstep(3.0, 0.5, tall)) * 0.85);
-			float run = vn(vec2(at.x * 1.9, at.y * 0.10)) * 0.6 + vn(vec2(at.x * 5.3, at.y * 0.17)) * 0.4;
-			c = mix(c, c * vec3(0.46, 0.42, 0.38), smoothstep(0.52, 0.80, run) * 0.62);
+			// where the rain runs off a sill and off the roof's edge: a hand wide, darkest at the top and gone before the next storey; from afar only the storeys are left of it
+			float drip = fract((tall - 1.62) / 2.95);
+			float run = smoothstep(0.50, 0.86, vn(vec2(at.x * 6.1, at.y * 0.12)) * 0.55 + vn(vec2(at.x * 15.0, at.y * 0.20)) * 0.45);
+			float here = smoothstep(0.30, 0.72, vn(vec2(at.x * 0.45, floor((tall - 1.62) / 2.95) * 3.7 + seed * 31.0)));
+			run = mix(run, 0.16, smoothstep(0.05, 0.16, far));
+			c = mix(c, c * vec3(0.40, 0.37, 0.34), run * here * smoothstep(0.45, 1.0, drip) * 0.75);
+			// a man's reach, and a day's: limed from one ladder, then from the next
+			vec2 lad = vec2(at.x / 2.7 + 0.35 * (vn(at * 0.9) - 0.5), at.y / 1.9 + 0.35 * (vn(at * 0.8 + 40.0) - 0.5));
+			c *= 0.90 + 0.20 * h2(floor(lad) + floor(seed * 777.0));
+			float fresh = smoothstep(0.0, 0.62, h1(floor(seed * 541.0) + 2.0));      // (this year's coat, or the one from five years ago)
+			c = mix(dot(c, vec3(0.30, 0.55, 0.15)) * vec3(1.10, 1.0, 0.86), c, mix(0.50, 1.0, fresh));
 			c = mix(c, vec3(0.240, 0.150, 0.090) * l, smoothstep(2.8, 0.7, tall + a2 * 1.6) * 0.60);      // (dust and mud, as high as a cart throws it)
 		}
 		if (code == 10) c *= mix(0.72, 1.22, vn(wp_.xz * 0.35)) * mix(0.8, 1.1, vn(wp_.xz * 1.7));

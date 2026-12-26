@@ -236,7 +236,7 @@ static func _door_house(z: Node3D) -> void:
 		k.bx("blk", 0.0, 11.5, -0.4, L, 11.72, 0.24, 0.02, "ew")
 		k.pop()
 		k.sol_box(x0, G, s * 5.42 - 0.9 * maxf(0.0, s), x1, 11.6, s * 5.42 + 0.9 * maxf(0.0, -s))
-	k.flat("cu.gy", Cd.rect2(x0, -5.5, x1, 5.5), 11.5)
+	k.flat("cu.gy", Cd.rect2(x0, -5.5, x1, 5.5), 11.496)
 	k.sol_floor(Cd.rect2(x0, -5.5, x1, 5.5), 11.5, 0.4)
 
 

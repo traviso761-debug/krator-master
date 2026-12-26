@@ -308,7 +308,7 @@ static func flight(z: Node3D, at: Vector3, way: Vector2, w: float, drop: float, 
 			k.sol_box(minf(x, x + s * 0.3), -drop, 0.0, maxf(x, x + s * 0.3), -0.02, run)
 		if zs < run:
 			k.quad(wk, Vector3(-w * 0.5, 0.0, zs), Vector3(w * 0.5, 0.0, zs), Vector3(w * 0.5, hh - drop, run), Vector3(-w * 0.5, hh - drop, run), Vector3(0, -1, -0.5).normalized())
-		k.quad(wk, Vector3(-w * 0.5, 0.0, 0.0), Vector3(w * 0.5, 0.0, 0.0), Vector3(w * 0.5, -0.20, 0.0), Vector3(-w * 0.5, -0.20, 0.0), Vector3(0, 0, 1))
+		k.quad(wk, Vector3(-w * 0.5, 0.0, -0.004), Vector3(w * 0.5, 0.0, -0.004), Vector3(w * 0.5, -0.20, -0.004), Vector3(-w * 0.5, -0.20, -0.004), Vector3(0, 0, 1))
 	if o.has("rail"):
 		for s: float in o.get("sides", [-1.0, 1.0]):      # (-1: the left hand as one goes down)
 			var x := -s * (w * 0.5 - 0.05)

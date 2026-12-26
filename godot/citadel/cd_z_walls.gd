@@ -423,7 +423,7 @@ static func _pier(k: Cd) -> String:
 	if k.has_part(nm):
 		return nm
 	var p := k.piece(nm, 1600.0)
-	p.bx("bk.plain", -1.05, 0.0, -HW, 1.05, 1.0, HW, 0.0, "tb")
+	p.bx("bk.plain", -1.045, 0.0, -HW + 0.005, 1.045, 1.0, HW - 0.005, 0.0, "tb")
 	return nm
 
 

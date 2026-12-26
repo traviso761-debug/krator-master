@@ -118,7 +118,7 @@ static func _water(z: Node3D) -> void:
 			var z0 := N - 0.03 if s < 0.0 else S - RIM
 			k.bx("old.h", x + 0.003, HIGH - 0.24, z0, x + w - 0.003, HIGH + rng.randf_range(-0.006, 0.006), z0 + RIM + 0.03, 0.018, "")
 			x += w
-		k.quad("noir", Vector3(-END, y - 0.5, s * (S - RIM)), Vector3(END, y - 0.5, s * (S - RIM)), Vector3(END, y + 0.02, s * (S - RIM)), Vector3(-END, y + 0.02, s * (S - RIM)), Vector3(0, 0, -s))
+		k.quad("noir", Vector3(-END, y - 0.5, s * (S - RIM + 0.006)), Vector3(END, y - 0.5, s * (S - RIM + 0.006)), Vector3(END, y + 0.02, s * (S - RIM + 0.006)), Vector3(-END, y + 0.02, s * (S - RIM + 0.006)), Vector3(0, 0, -s))
 	for s: float in [-1.0, 1.0]:
 		k.bx("old.d", minf(s * END, s * (END - 0.4)), 0.0, N, maxf(s * END, s * (END - 0.4)), HIGH, S, 0.02, "b")
 	k.sol_box(-END, 0.0, N, END, HIGH, N + RIM)

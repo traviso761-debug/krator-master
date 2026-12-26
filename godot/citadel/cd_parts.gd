@@ -889,8 +889,8 @@ static func kiosk(k: Cd, r := 1.6, h := 2.6, n := 8, o := {}) -> String:
 	var ev := h + up + 0.16
 	var ro := Cd.ring(n, r * 1.42 / cos(PI / n), Vector2.ZERO, 0.0)
 	var ri := Cd.ring(n, r * 1.0 / cos(PI / n), Vector2.ZERO, 0.0)
-	p.taper(str(o.get("eave", "rf.tq")), ro, ev - 0.16, ri, ev + 0.12, {"top": false})      # wide eaves against the sun
-	p.taper(gold, ro, ev - 0.20, ro, ev - 0.16, {"top": false})
+	p.taper(str(o.get("eave", "rf.tq")), ro, ev - 0.16, ri, ev + 0.12, {"top": false, "bot": false})      # wide eaves against the sun
+	p.taper(gold, ro, ev - 0.20, ro, ev - 0.16, {"top": false, "bot": false})
 	p.flat(str(o.get("soffit", "pt.cr")), ro, ev - 0.20, false)
 	var dr := r * 0.86
 	var dh: float = o.get("drum", 0.3)

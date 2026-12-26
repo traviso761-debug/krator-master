@@ -264,7 +264,7 @@ static func _tip(z: Node3D, k: Cd) -> void:
 	k.honey(["pt.cm", "kash", "pt.cm", "pt.cm"], "cal", PackedVector2Array([v2(IN, Z0 + 0.62), v2(-IN, Z0 + 0.62)]), TOP - 1.72, 4, 0.75, 0.40, 0.15, {"at": v2(0, -90)})
 	k.bx("cal", -IN, TOP - 0.13, Z0 - 0.04, IN, TOP - 0.01, Z0 + 0.8, 0.0, "tb")
 	for s: float in [-1.0, 1.0]:      # its sides over the lower flight: a door at the foot, windows above
-		var side: Array = [{"x": 0.0, "w": 2.6, "h": 4.0, "head": "round", "n": 10, "door": true, "rev": "cu.cm", "deep": 0.9, "sill": "cu.sl", "orders": [[0.07, -0.05, "cal"], [0.30, 0.10, "gz.tq"], [0.06, 0.05, "cal"]]}]
+		var side: Array = [{"x": 0.0, "w": 2.6, "h": 4.0, "head": "round", "n": 10, "door": true, "rev": "cu.cm", "deep": 0.86, "sill": "cu.sl", "orders": [[0.07, -0.05, "cal"], [0.30, 0.10, "gz.tq"], [0.06, 0.05, "cal"]]}]
 		for row in 5:
 			side.append(Shell.window(0.0, 7.6 + row * 3.9, 1.1, 1.9, {"brow": "wh"}))
 		Shell.wall(z, v2(s * IN, Z0), v2(s * IN, Z1), v2(s * 90, Z0 + 2.0), BENCH, TOP - 0.02, {"lean": 0.0, "foot": [["poly", 0.9, 0.05]], "body": "pt.wh", "frieze": {}}, side, {"ends": [false, false], "t": 0.9})
@@ -272,7 +272,7 @@ static func _tip(z: Node3D, k: Cd) -> void:
 
 
 ## under it, where the road comes in: a vaulted porch with a spring in its back wall. The first cup is free
-const ROSE := "pt.#a8766a"      # the porch over its tiles: rose lime under a blue sky with gold in it
+const ROSE := "lw.#a8766a"      # the porch over its tiles: rose lime under a blue sky with gold in it
 static func _porch(z: Node3D, k: Cd) -> void:
 	var a := 3.6
 	var zn := Z0 + 1.6
@@ -284,7 +284,7 @@ static func _porch(z: Node3D, k: Cd) -> void:
 	Parts.trodden(k, [v2(0.1, Z0 - 0.5), v2(1.4, Z0 + 1.3), v2(IN, Z0 + 2.0)], 0.62, BENCH)
 	k.sol_floor(Cd.rect2(-IN, Z0 - 1.62, IN, zs), BENCH, 0.9)      # (out to the head of the town's stair, cd_z_land.gd)
 	var y1 := BENCH + 5.0
-	var door := {"s": 0.0, "w": 2.6, "h": 4.0, "head": "round", "n": 10, "orders": [[0.13, -0.03, "cal"], [0.08, 0.05, "gz.#1f5a57"], [0.03, 0.03, "brass"]], "rev": "cu.cm", "deep": 0.1}
+	var door := {"s": 0.0, "w": 2.6, "h": 4.0, "head": "round", "n": 10, "orders": [[0.13, -0.03, "cal"], [0.08, 0.05, "gz.#1f5a57"], [0.03, 0.03, "brass"]], "rev": "cu.cm", "deep": 0.1, "sill": ""}      # (the stair's own arch lays the sill)
 	for s: float in [-1.0, 1.0]:
 		var op := door.duplicate(true)
 		var fr := Cd.wall_frame(v2(s * a, zn), v2(s * a, zs), v2(0, -32), BENCH)

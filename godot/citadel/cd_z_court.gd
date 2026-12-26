@@ -39,7 +39,7 @@ const ISLES := [[-28.5, -28.5, "parrotia", 1.4, ["penst", "sprig", "firelily"], 
 	[-28.5, 27.0, "lattice", 1.05, ["lobelia", "sprig", "daisy"], "bl"], [28.5, 27.0, "haze", 1.15, ["iris", "sprig", "snow"], "gr"]]      # [x, z, its tree, how large, its rings of flowers, its name]
 const WARM := Color(1.0, 0.78, 0.50)
 const EVE := {"role": "eve"}
-const YARD := "cu.#b3806a"      # the court is laid in red sandstone with pale lines in it; the wheel lies in it like something cut out of ivory
+const YARD := "cu.#926c5f"      # the court is laid in red sandstone with pale lines in it; the wheel lies in it like something cut out of ivory
 const RAY := "cu.#6e6963"
 const CLOTHS := ["da.#c98f24", "da.#a8241c", "da.#2f9a98", "da.#1f6d48", "da.#62358a", "da.#22609a", "mu.wh", "da.#d2701f"]      # the eight Orders'
 
