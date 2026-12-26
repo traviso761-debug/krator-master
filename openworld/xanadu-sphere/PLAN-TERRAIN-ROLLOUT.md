@@ -364,8 +364,15 @@ from sixty metres off was airbrushed. Three pictures fill that gap (`godot/tools
   from one to the other it hung in strips, like torn posters.
 - **A meadow and a stony slope,** seen from above, where the drawn grass and the near ground leave off (24 to 80 m): hummocks and tussocks, straw where they
   catch the light; or scanned stones by the thousand, as many as the soil is stony. None on a dune, a pan or a salt.
-  Since 2026-12-26 a slope is read by its height and along its contours, three times as long as high: from above, a hillside seen along its valley, at some
-  ten degrees, was brush strokes (0.4 % more by the compiler's estimate, in the same registers).
+  Since 2026-12-26 a slope is read by its height and along its contours, twice as long as high: from above, a hillside seen along its valley, at some
+  ten degrees, was brush strokes. And at a size at which a hummock or a stone is a few pixels wide: at the largest the picture's own pixels allow, one stone covered a whole
+  run of rubble, so red screes lay flat on the hill. Rubble has the shadows between its stones, and its broadest reading runs down the slope, as it comes down.
+- **Borders on a hillside** (2026-12-26): from afar and aslant all but the widest of the noises that tear a border average out, and rock, scree and turf met in soft
+  blots, like spilled paint. There a tongue of forty metres by twelve, running down the slope, pushes the border to and fro, the rock's the other way from the
+  soils', so rubble fans out between ribs of rock. All of it together costs 0.4 % more by the compiler's estimate, in the same registers.
+- **No constant share of a second soil** (2026-12-26): where two soils lay at the same middling share all over (a tenth of cobbles in a meadow's hollows, a third of
+  turf in pine litter), the blend by their reliefs let the same highest stones or tufts of the picture through in every tile: a paving, and rows of turf. What of a hollow
+  grows no grass is now its lowest middle, and the lesser of any two soils stands in clumps of a step or two with the other between them.
 
 A pixel is rock or it is meadow or it is rubble, so one read serves for all three. By the compiler's estimate it costs the shader 0.7% (32,193 cycles in 95 registers,
 31,948 before); read one by one, in two registers more, it was a quarter. **Dropped:** pieces of scanned
@@ -380,6 +387,12 @@ land's index has them (`trails`: Erehwon to Theodiga to Qiblai, and Abora's).
   bare (`"path"` in the rules).
 - **What is kicked aside lies along the edges:** rubble in drifts, heaped here and gone there, by the hero slice's own path. Heaps are a rubble's sizes, 8 to 45 cm; a trail's stones were 6 cm across
   and lost in the grit.
+- **The tread is a scanned trail** (2026-12-26): the hero slice's own path (Poly Haven's `rocky_trail`, CC0) is the last soil of the table, `trail`, and nineteen biomes lay it
+  bare, in their own colours; Twins, Rift, Firebliss, Godthrone and the maars' floors keep their ash. Stones are trodden into it, and more of those along it are of the beds' colours and
+  fewer of the scree's. Up to four crags stand by it in a stretch, and then none for a while.
+- **A beast's track is worn smooth** and half as deep as a trail: with a trail's rubble in it, it was a dark ditch.
+- **A trail winds** (2026-12-26): in 60 m it leaves the straight by 2.7 and 1.7 m on the two long ones, where the bake's lines did so by 0.7 and 0.4 and a path was a ruled
+  strip past the first steps. Only where its bench is wide and level enough (`BENCH`), and not within some 44 m of a river, so each deck still meets the tread (0.3 m off at most).
 - **The grass closes in from both sides**, and trees, bushes, flowers, field stones and crags stand off the tread.
 - **Beasts' tracks**, narrow and winding, cross the grass on slopes.
 
@@ -417,7 +430,11 @@ slice". Sixteen places shot on foot beside the slice said: the ground at one's f
   station's square (`--no-station-humps`). By and large 1.8 m, 11 m at most. It costs a worker 40 to 70 thousandths of a second a tile, the card nothing.
 - **Standing rock** (`godot/krator/rocks/krock_crag.gd`; `--no-crags`): the slice's scans, in the biome's own rock, let into the steep sides of knolls and here and there
   beside a trail, with what broke off them at the foot. `"crags"` in the biome's `"land"` says how many. The scans were taken from in front; the two thirds of a
-  piece they do not show wear the wall of scans of T5b.
+  piece they do not show wear the wall of scans of T5b. Close by, all of it has the grain of the soils' granite. Each scan is seated by its lowest points and by the
+  lower edge of its front, so none stands open at its foot, and one of which too little would show is left out.
+- **Lone blocks** (2026-12-26, the same file and switch): scanned stones 0.7 to 3 m across, half sunk in the turf, a few near each other and then none. (The scans of small
+  stones are drawn no wider than 1.9 m, and have the granite's joints: larger and smooth, one was a sawn log.) The sward's own boulders,
+  smooth striped eggs lying on the grass, go where these come.
 - **Rock that breaks out of the hillsides** (2026-12-26, the same file; `--no-ledges`): lines of low cliffs, 2 to 17 m, along the beds, each at one height all round its
   hill, or, where the rock has no beds, half of them ribs that run down the slope; to 2.2 km, as many as the biome has crags. On a slope seen at ten degrees every picture
   laid on the ground is drawn out: what stands on it shows how far off it is, and how steep. Xanadu's own rock comes out from 43 degrees (it was
@@ -425,7 +442,8 @@ slice". Sixteen places shot on foot beside the slice said: the ground at one's f
 - **Shrubs as far as a kilometre** (2026-12-26, `godot/xanadu/xa_bushes.gd`; `--no-far-scrub`, `--old-scrub`): the ground paints a shrub on every cell of 8 m that has one, and to
   210 m a real one stood there. They stand to 1,150 m now (650 m with the plainest look), the far ones as plain lumps in the same light and tone, 108 triangles each and 24 past
   half a kilometre; the near ones have boughs of juniper, saltbush and shelf oak from the library's cards (`godot/tools/bake_scrub_leaves.py`) in place of leaves drawn a
-  hand long; and here and there they close to thickets some 30 m across. **Cured on the way:** since the cells were baked to a tile of a kilometre (2026-12-11) no shrub had stood on its own paint,
+  hand long, several boughs to a shrub close by; and here and there they close to thickets some 30 m across. Most of the rest stand in drifts a few hundred metres long with open country between them: one in
+  ten cells everywhere was a pattern to the horizon. **Cured on the way:** since the cells were baked to a tile of a kilometre (2026-12-11) no shrub had stood on its own paint,
   and the hills were strewn with the flat ovals of shrubs that were not there.
 - **Flowers** (`godot/krator/wildflowers/flower_plants.gd`; `--old-flowers`): plants with leaves, stems and four shapes of head in place of crossed cards, in drifts that thin
   out at the edge in place of ruled beds. The palettes and the patches that read from afar are the owner's and stay.

@@ -926,17 +926,25 @@ vec2 forest_tilt = vec2(0.0);
 						// the clumps: a third of the cells a dark rounded mass of scrub, lit on its sun side by the normal; only where the
 						// bushes have gone under a pixel (their own mean darkening stands in nearer)
 						float clump = step(ch, 0.2) * caa * far_k;
-						vec3 kc = mix(vec3(0.028, 0.050, 0.022), vec3(0.046, 0.060, 0.024), hsh(ci + vec2(31.0, 5.0))) * 1.6;
-						alb = mix(alb, kc * mix(0.6, 1.2, sqrt(dome)), clump * smoothstep(1.0, 0.7, cd) * sw * 0.7);
+#ifdef BIOME_SOILS
+						vec3 kc = alb * vec3(0.92, 1.06, 0.92) * mix(0.40, 0.66, sqrt(dome));      // (as the bushes, below)
+#else
+						vec3 kc = mix(vec3(0.028, 0.050, 0.022), vec3(0.046, 0.060, 0.024), hsh(ci + vec2(31.0, 5.0))) * 1.6 * mix(0.6, 1.2, sqrt(dome));
+#endif
+						alb = mix(alb, kc, clump * smoothstep(1.0, 0.7, cd) * sw * 0.7);
 						alb *= 1.0 - 0.12 * smoothstep(0.8, 1.0, cd) * smoothstep(1.45, 1.05, cd) * clump * sw;   // the dark seam round a clump
 						sward_t += cv * 0.6 * clump * step(cd, 1.0);
 					} else {
 						// (the owner, 2026-12-09: the middle distance's bushes "look almost like skin tags all over the landscape": one cell in
 						// two to five, every one a hard dark disc of one size. Now fewer, in drifts, of many sizes, near the sward's tone, soft-edged)
-						float bden = 0.04 + 0.18 * smoothstep(0.45, 0.85, vn(sq * 0.006 + vec2(7.0, 3.0)));
 #ifdef BIOME_SOILS
+						// (as many, but in drifts a few hundred metres long and open country between them, and in thickets some thirty across: with one cell in
+						// twenty-five the least anywhere, a plain was sprinkled with them to the horizon)
 						vec2 aslant = vec2(0.8 * sq.x - 0.6 * sq.y, 0.6 * sq.x + 0.8 * sq.y);
-						bden += 0.55 * smoothstep(0.70, 0.80, vn(aslant * 0.031 + vec2(19.0, 43.0)));      // (and in thickets, some thirty metres across)
+						float bden = 0.012 + 0.20 * smoothstep(0.50, 0.72, vn(aslant * vec2(0.0055, 0.0085) + vec2(7.0, 3.0)));
+						bden += 0.55 * smoothstep(0.70, 0.80, vn(aslant * 0.031 + vec2(19.0, 43.0)));
+#else
+						float bden = 0.04 + 0.18 * smoothstep(0.45, 0.85, vn(sq * 0.006 + vec2(7.0, 3.0)));
 #endif
 						if (caa <= 0.0) {
 							alb = mix(alb, alb * (1.0 - 0.3 * bden), sw);   // a far pixel: the bushes' and their shadows' mean
@@ -958,13 +966,19 @@ vec2 forest_tilt = vec2(0.0);
 						bush /= max(grass * green, 0.12);
 						shd /= max(grass * green, 0.12);
 #endif
+						alb = mix(alb, alb * 0.74, shd * (1.0 - bush) * caa * sw);
+#ifdef BIOME_SOILS
+						// (2026-12-26: to a kilometre the shrub itself stands here, xanadu/xa_bushes.gd, and this is the shade under it; farther off it is
+						// the shrub, a darker spot in the country's own green. In a colour of its own it lay beside each of them as a pale blue stain)
+						vec3 bc = alb * vec3(0.92, 1.06, 0.92) * mix(0.40, 0.66, sqrt(dome));
+#else
 						// three families of shrub (xanadu/xa_bushes.gd bush_colour, the same): deep olive, blue-green, yellow-green
 						float bfam = hsh(ci + vec2(13.0, 57.0));
 						vec3 bca = bfam > 0.8 ? vec3(0.060, 0.080, 0.022) : (bfam > 0.5 ? vec3(0.030, 0.066, 0.046) : vec3(0.040, 0.072, 0.028));
 						vec3 bcb = bfam > 0.8 ? vec3(0.090, 0.098, 0.030) : (bfam > 0.5 ? vec3(0.046, 0.080, 0.058) : vec3(0.066, 0.084, 0.034));
-						vec3 bc = mix(bca, bcb, hsh(ci + vec2(9.0, 9.0))) * 1.5;
-						alb = mix(alb, alb * 0.74, shd * (1.0 - bush) * caa * sw);
-						alb = mix(alb, bc * mix(0.7, 1.3, sqrt(dome)), bush * caa * sw);
+						vec3 bc = mix(bca, bcb, hsh(ci + vec2(9.0, 9.0))) * 1.5 * mix(0.7, 1.3, sqrt(dome));
+#endif
+						alb = mix(alb, bc, bush * caa * sw);
 						alb = mix(alb, alb * (1.0 - 0.3 * bden), (1.0 - caa) * sw);   // a far pixel: the bushes' and their shadows' mean
 						sward_t += cv * 0.9 * bush * caa;
 					}

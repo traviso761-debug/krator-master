@@ -44,13 +44,18 @@ var _c_far := Vector2(INF, INF)
 var stats := {"blocks": 0, "instances": 0, "nodes": 0, "bodies": 0, "shapes": 0, "plan_ms": 0.0, "cells": 0, "by_class": {}}
 
 
+## whether the scanned rock stands on this ground, by the biomes' rules (`lie`): krock_crag.gd. Where it does, the sward's own boulders do not (xanadu/xa_flora.gd)
+static func crags_on(ground: Object, lie: Object) -> bool:
+	return lie != null and not OS.get_cmdline_user_args().has("--no-crags") and "land_shape" in ground and ground.get("land_shape") != null and Cat.crags()
+
+
 ## without the licensed submodule (a public checkout) the streamer has only the repo's own stones to lay, and those go by the biomes' rules:
 ## without them (opts.lie), or with --no-field-stones and --no-crags, it stays idle: G stays null, update and plan_now return.
 ## Standing rock (krock_crag.gd) needs ground that has a shape of its own to stand in (krator/land_shape.gd)
 func setup(ground: Object, opts := {}) -> void:
 	var packs := Cat.KTP.licensed_present()
 	var own: bool = opts.get("lie") != null and not OS.get_cmdline_user_args().has("--no-field-stones") and Cat.own()
-	var crags: bool = opts.get("lie") != null and not OS.get_cmdline_user_args().has("--no-crags") and "land_shape" in ground and ground.get("land_shape") != null and Cat.crags()
+	var crags := crags_on(ground, opts.get("lie"))
 	if not packs and not own and not crags:
 		stats["off"] = "no licensed packs"
 		return

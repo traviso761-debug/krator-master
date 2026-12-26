@@ -28,10 +28,10 @@ void fragment() {
 	vec2 p = abs(v_n.y) > 0.6 ? v_w.xz : vec2(v_w.x + v_w.z, -v_w.y);
 	vec4 t = textureLod(leaves, (vec2(0.10, 0.24) + 0.62 * abs(fract(p * 0.55) * 2.0 - 1.0)) * vec2(0.5, 0.25) + vec2(0.0, 0.5),
 		log2(max(length(fwidth(p)) * 0.55 * 1.24 * 256.0, 1.0)));
-	ALBEDO = c * mix(0.08, 0.52, t.r * t.a);
+	ALBEDO = c * mix(0.05, 0.36, t.r * t.a);
 #else
 	vec4 t = texture(leaves, UV);
-	ALBEDO = c * t.rgb * 0.88;
+	ALBEDO = c * t.rgb * 0.94;
 	// (a bough seen on its edge is a stick: it goes)
 	ALPHA = t.a * smoothstep(0.06, 0.24, abs(dot(normalize(cross(dFdx(VERTEX), dFdy(VERTEX))), normalize(VERTEX))));
 	ALPHA_SCISSOR_THRESHOLD = 0.38;      // (the clusters thin out in the picture's smaller copies)

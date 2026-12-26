@@ -20,6 +20,8 @@ const TILE := 128.0                   # the cells a side of the tile it reads th
 const NEAR := 210.0                   # drawn within this of the eye (the paint comes in at 120-220 m)
 const MOVE := 24.0
 const HEIGHT := 2.4                   # the painted shadow's bush height
+const SEVERAL := 1.5                   # a shrub wider than this (metres from its middle to its edge) is several,
+const CLOSE := 130.0                  # as far as this from the eye
 const FAR := 1150.0                   # metres from the eye as far as the plain ones stand, and with the plainest look
 const FAR_LOW := 650.0
 const FC := 32                        # cells a side of a block of them
@@ -62,17 +64,22 @@ static func vn(px: float, pz: float) -> float:
 ## the painted bush of a cell (cell indices in the shader's lattice), or an empty array: [x, z, radius m, colour mix, family, its share]. The paint reads
 ## its cells from a tile of 128 of them (esper/cells/ground_cells.res, godot/tools/bake_ground_cells.py, since 2026-12-11), so where a bush sits, how
 ## wide it is and whether it is one go by the cell in that tile, the draw as the byte it is there (to 2026-12-26 they went by the cell itself: no shrub
-## stood on its own paint). share: the least grass it grows in, 0 to 1 (_stands; es_ground.gdshader asks the same). thickets: and closed thickets of them,
-## some thirty metres across, as the ground paints them with the biomes' soils
+## stood on its own paint). share: the least grass it grows in, 0 to 1 (_stands; es_ground.gdshader asks the same). thickets: most of them in drifts a
+## few hundred metres long, and closed thickets some thirty across, as the ground paints them with the biomes' soils
 static func bush_of(ci: float, cj: float, thickets := false) -> Array:
 	var ti := fposmod(ci, TILE)
 	var tj := fposmod(cj, TILE)
 	var ox := hsh(ti + 5.0, tj + 74.0) * 0.7 + 0.15
 	var oz := hsh(ti + 83.0, tj + 9.0) * 0.7 + 0.15
 	var sq := (Vector2(ci + ox, cj + oz) - OFF) * CELL      # the bush's centre in the shader's sq (v_w + noise_off: the scene frame)
-	var bden := 0.04 + 0.18 * smoothstep(0.45, 0.85, vn(sq.x * 0.006 + 7.0, sq.y * 0.006 + 3.0))
+	var bden := 0.0
 	if thickets:
-		bden += 0.55 * smoothstep(0.70, 0.80, vn((0.8 * sq.x - 0.6 * sq.y) * 0.031 + 19.0, (0.6 * sq.x + 0.8 * sq.y) * 0.031 + 43.0))
+		var ax := 0.8 * sq.x - 0.6 * sq.y
+		var az := 0.6 * sq.x + 0.8 * sq.y
+		bden = 0.012 + 0.20 * smoothstep(0.50, 0.72, vn(ax * 0.0055 + 7.0, az * 0.0085 + 3.0))
+		bden += 0.55 * smoothstep(0.70, 0.80, vn(ax * 0.031 + 19.0, az * 0.031 + 43.0))
+	else:
+		bden = 0.04 + 0.18 * smoothstep(0.45, 0.85, vn(sq.x * 0.006 + 7.0, sq.y * 0.006 + 3.0))
 	var drawn := roundf(hsh(ti + 47.0, tj + 29.0) * 255.0)
 	if drawn > bden * 255.0:
 		return []
@@ -201,9 +208,38 @@ func _place(at: Vector2) -> Array:
 			if b.is_empty():
 				continue
 			xs.append(b[0])
-			(per[b[1]][0] as Array).append(b[0])
-			(per[b[1]][1] as Array).append(b[2])
+			var o: Vector3 = (b[0] as Transform3D).origin
+			for p: Array in (parts_of(b, func(px: float, pz: float) -> float: return sampler.call("terrain_h", px, pz)) if at.distance_to(Vector2(o.x, o.z)) < CLOSE else [b]):
+				(per[p[1]][0] as Array).append(p[0])
+				(per[p[1]][1] as Array).append(p[2])
 	return [xs, per, at]
+
+
+## a shrub as it is seen from near by (as _stands gives it, and each of these too): a wide one is several that have grown into one another, on the same
+## ground, as wide and as high together. (One shape drawn four metres wide had boughs the size of blankets.) high: the ground's height at a place
+static func parts_of(b: Array, high: Callable) -> Array:
+	var T: Transform3D = b[0]
+	var rx := T.basis.x.length()
+	if rx < SEVERAL or OS.get_cmdline_user_args().has("--old-scrub"):
+		return [b]
+	var rz := T.basis.z.length()
+	var sunk := T.origin.y - float(high.call(T.origin.x, T.origin.z))
+	var n := clampi(roundi(rx * rx * 0.62), 3, 8)
+	var out: Array = []
+	for k in n:
+		var u := PackedFloat32Array()
+		for j in 6:
+			u.append(hsh(floorf(T.origin.x * 8.0) + k * 31.0, floorf(T.origin.z * 8.0) + j * 57.0))
+		var d := sqrt((k + 0.25) / n)
+		var a := k * 2.39996 + 0.8 * u[0]
+		var at := T.origin + T.basis.x * (0.66 * d * cos(a)) + T.basis.z * (0.66 * d * sin(a))
+		at.y = float(high.call(at.x, at.z)) + sunk
+		var r := lerpf(1.12, 0.86, d) * (0.84 + 0.32 * u[1]) / sqrt(n)
+		var basis := Basis(Vector3.UP, u[2] * TAU).scaled(Vector3(rx * r, T.basis.y.length() * (1.0 - 0.36 * d * d) * (0.80 + 0.28 * u[3]), rz * r))
+		var c: Color = b[2]
+		var tone := 0.88 + 0.24 * u[4]
+		out.append([Transform3D(basis, at), (int(b[1]) + int(u[5] > 0.6)) % SHAPES.size(), Color(c.r * tone, c.g * tone, c.b * tone, c.a)])
+	return out
 
 
 ## the bush of a cell as it stands: [its place and size, its shape, its colour]; an empty array where the cell has none, or something keeps it off, or it is
@@ -226,10 +262,12 @@ func _stands(ci: float, cj: float, from := Vector2.ZERO, reach := INF, far := fa
 		return []
 	var hgt_at := "terrain_h_quick" if far and sampler.has_method("terrain_h_quick") else "terrain_h"
 	var steep := 0.0
+	var climb := Vector2.ZERO
 	if far:
 		var gx := float(sampler.call(hgt_at, x + 2.5, z)) - float(sampler.call(hgt_at, x - 2.5, z))
 		var gz := float(sampler.call(hgt_at, x, z + 2.5)) - float(sampler.call(hgt_at, x, z - 2.5))
 		steep = 1.0 - 5.0 / sqrt(gx * gx + 25.0 + gz * gz)
+		climb = Vector2(gx, gz) / 5.0
 	else:
 		steep = sampler.call("slope", x, z)
 	if steep > gmax:
@@ -252,7 +290,7 @@ func _stands(ci: float, cj: float, from := Vector2.ZERO, reach := INF, far := fa
 	var hgt := HEIGHT * sh.y * (0.8 + 0.4 * hsh(ci + 3.0, cj + 41.0))
 	var rw := r * sh.x
 	var basis := Basis(Vector3.UP, yaw).scaled(Vector3(rw, hgt, rw * (0.8 + 0.25 * hsh(ci + 71.0, cj + 2.0))))
-	return [Transform3D(basis, Vector3(x, y - 0.25, z)), shape, bush_colour(float(b[3]), float(b[4])) * LIFT]
+	return [Transform3D(basis, Vector3(x, y - 0.25, z)), shape, bush_colour(float(b[3]), float(b[4])) * LIFT, climb]
 
 
 func _apply(r: Array) -> void:
@@ -320,7 +358,7 @@ func _far_plan(k: Vector2i) -> PackedFloat32Array:
 			var u := t.basis
 			var c: Color = b[2]
 			buf.append_array(PackedFloat32Array([u.x.x, u.y.x, u.z.x, t.origin.x - mid.x, u.x.y, u.y.y, u.z.y, t.origin.y, u.x.z, u.y.z, u.z.z, t.origin.z - mid.y,
-				c.r, c.g, c.b, 1.0, float(b[1]), hsh(ci + 7.0, cj + 53.0), 0.0, 0.0]))
+				c.r, c.g, c.b, 1.0, float(b[1]), hsh(ci + 7.0, cj + 53.0), (b[3] as Vector2).x, (b[3] as Vector2).y]))
 	return buf
 
 
@@ -466,7 +504,7 @@ const LUMPS := [
 		Vector4(0.15, 0.30, 0.52, 0.38), Vector4(-0.12, 0.28, -0.55, 0.40), Vector4(0.30, 0.50, -0.30, 0.34)],
 ]
 const CARDS_PER_LUMP := 26
-const BOUGHS := 60                    # tried on a lump (those that would spring from inside another are left out)
+const BOUGHS := 84                    # tried on a lump (those that would spring from inside another are left out)
 const WHOLE := [Vector4(0.0, 0.40, 0.0, 0.82), Vector4(0.0, 0.62, 0.0, 0.66), Vector4(0.0, 0.22, 0.0, 0.92)]      # and each as one lump
 
 
@@ -524,7 +562,7 @@ static func scrub_mesh(shape: int) -> ArrayMesh:
 				var E: Vector4 = lumps[e]
 				hidden = hidden or e != a and root.distance_to(Vector3(E.x, E.y, E.z)) < 0.72 * E.w
 			var r3 := Vector3(rng.randf_range(-1, 1), rng.randf_range(-1, 1), rng.randf_range(-1, 1))
-			var sz := rng.randf_range(0.24, 0.37)
+			var sz := rng.randf_range(0.17, 0.30)
 			var own := Vector2(rng.randi() % 2, rng.randi() % 2 + (0 if shape == 1 else 2))
 			var turned := rng.randf() < 0.5
 			var tone := rng.randf_range(0.86, 1.14)
@@ -542,6 +580,9 @@ static func scrub_mesh(shape: int) -> ArrayMesh:
 			if ax.length_squared() < 0.5:
 				ax = ay.cross(Vector3.RIGHT).normalized()
 			var n := (root - Vector3(L.x, L.y * 0.6, L.z)).normalized()
+			# (lit as the crown it is part of, and a little as the bough it is: or a lump in the sun was as smooth as a stone)
+			var own_n := ax.cross(ay).normalized()
+			n = (n + own_n * (0.55 * signf(own_n.dot(n) + 1.0e-4)) + ay * 0.20).normalized()
 			var deep := clampf(_shade(root, d.y).r * 0.95, 0.0, 1.0)
 			for m: Vector2 in [Vector2(-1, 0), Vector2(1, 0), Vector2(1, 1), Vector2(-1, 0), Vector2(1, 1), Vector2(-1, 1)]:
 				var o := ax * (m.x * sz) + ay * (sz * (low + 2.0 * m.y))
@@ -549,7 +590,7 @@ static func scrub_mesh(shape: int) -> ArrayMesh:
 				pn.append(n)
 				pu.append((own + Vector2(0.5 + 0.5 * m.x * (-1.0 if turned else 1.0), 1.0 - m.y)) * Vector2(0.5, 0.25))
 				pd.append(Vector2(lerpf(deep * 0.8, minf(deep * 1.15, 1.0), m.y), 0.0))
-				var k := _shade(root, d.y).r * tone * lerpf(0.80, 1.12, m.y)
+				var k := _shade(root, d.y).r * tone * lerpf(0.50, 1.22, m.y)      # (its foot is in the shade of the others: so each stands out from them)
 				pc.append(Color(k, k, k))
 				po.append_array(PackedFloat32Array([o.x, o.y, o.z]))
 	var arr := []

@@ -304,7 +304,8 @@ func grass(x: float, z: float, y: float, up: float, wet: float) -> PackedFloat32
 		var on := _soils(r, up, up_j, yj, low, bog, rag)
 		var gc := clampf((r.share * smoothstep(r.rain.x, r.rain.y, rain) + 0.12 * dish) * (1.0 - smoothstep(r.to.x, r.to.y, yj)), 0.004, 0.996)
 		var gt := 0.5 + GRASS_EDGE * log(gc / (1.0 - gc))
-		var g := lerpf(smoothstep(gn - 0.06, gn + 0.06, gt), gc, 0.30) * (on.x + on.z * 0.75 + on.y * r.damp)
+		var core := _torn(maxf(low * r.hollow, bog) * (1.0 - r.damp), rag, 2.5)      # (the lowest middle of a hollow grows none)
+		var g := lerpf(smoothstep(gn - 0.06, gn + 0.06, gt), gc, 0.30) * (on.x + on.z * 0.75 + on.y * (1.0 - core))
 		var q := r.stones
 		var high := maxf(1.0 - _short(1.0 - smoothstep(r.rock.y, r.rock.x, up_j), 2.5) - on.x - on.y - on.z - on.w, 0.0)
 		out[6] += lerpf(on.x * q[0] + on.y * q[1] + on.z * q[2] + on.w * q[3] + high * q[4], q[5], g) * ks

@@ -70,7 +70,7 @@ void fragment() {
 			float edge = 0.5 * tx + 0.10 * r;
 			float dark = (1.0 - smoothstep(r * (0.90 - 0.45 * run) - edge, r * (0.90 - 0.45 * run) + edge, side)) * step(-0.6 * r, along) * (1.0 - smoothstep(0.70, 1.0, run));
 			sun *= 1.0 - 0.92 * dark * min(r / tx, 1.0);
-			sky *= 1.0 - 0.62 * exp(-max(length(e) - 0.85 * r, 0.0) / (0.38 * r)) * min(r / tx, 1.0);
+			sky *= 1.0 - 0.38 * exp(-max(length(e) - 0.85 * r, 0.0) / (0.38 * r)) * min(r / tx, 1.0);      // (the crease itself is SSAO's: with 0.62 the two of them were soot)
 		}
 	}
 	// the tussocks: each a ball of blades that lets some of the sun through. (Seven cells a way: a clump draws its own in by more than one)

@@ -19,8 +19,12 @@ const ZERO := 1000.0                # what UV2.y says on the middle itself; 0: n
 const LV_MAX := 2                   # the rings that carry it: 4, 8 and 16 m from vertex to vertex
 const FAR_CELLS := 3.0              # and as far as the metres count, in cells: past a cell's own diagonal, wherever the line runs through it
 const BIN := 64.0
-const WANDER := Vector2(0.60, 0.26) # metres a way strays from its line, over some 34 m and over 12
-const RIVER := Vector2(26.0, 70.0)  # none of it so near a river's line; all of it so far off
+const WANDER := Vector3(3.0, 0.85, 0.26)     # metres a way strays from its line: in long bends, over some 34 m and over 12. (The bends since 2026-12-26:
+# half of all stretches of 60 m left the straight by less than 0.7 m, and past the first steps the path was a ruled strip)
+const BENDS := 74.0
+const BENCH := Vector3(7.0, 0.12, 0.30)      # no bends but on a bench wide enough: the ground so many metres to either hand, how much it may rise or fall
+                                    # to there (metres a metre), and where they end. (On a hairpin of a steep face the tread hung on the slope beside it)
+const RIVER := Vector2(44.0, 96.0)  # nothing of WANDER so near a river's points; all of it so far off. (A deck may begin 40 m from the river)
 const FINE := 0.12                  # metres a point may lie off the line without being kept
 const SHAPED := 1                   # a piece the land's shape knows
 const TROD := 2                     # and one that is trodden: no deck carries the trail over it
@@ -45,7 +49,7 @@ static func make(gr: RefCounted) -> RefCounted:
 	var idx: Dictionary = gr.get("idx")
 	var o: RefCounted = (load("res://krator/land_ways.gd") as GDScript).new()
 	for t: Dictionary in idx.get("trails", []):
-		o.call("add", _of(gr, t["pts"], 0), gr.get("region_streams"))
+		o.call("add", _of(gr, t["pts"], 0), gr.get("region_streams"), 1.0, SHAPED | TROD, gr)
 		(o.get("_had") as Dictionary)[str(t.get("id", ""))] = (t["pts"] as Array).size()
 	return o if not (o.get("lines") as Array).is_empty() else null
 
@@ -77,8 +81,8 @@ func add_late(gr: RefCounted) -> void:
 
 
 ## one more way, its points in the scene's frame. Before the first chunk. rivers: [{pts: [[x, z, ..], ..]}, ..], for the ways that cross them on
-## decks; stray: how much of WANDER it has
-func add(raw: PackedVector2Array, rivers: Array = [], stray := 1.0, use := SHAPED | TROD) -> void:
+## decks; stray: how much of WANDER it has; gr: the ground whose heights say where there is room for its bends
+func add(raw: PackedVector2Array, rivers: Array = [], stray := 1.0, use := SHAPED | TROD, gr: RefCounted = null) -> void:
 	var p := PackedVector2Array()
 	for q in raw:
 		if p.is_empty() or p[-1].distance_to(q) > 0.6:
@@ -88,7 +92,7 @@ func add(raw: PackedVector2Array, rivers: Array = [], stray := 1.0, use := SHAPE
 	for _again in 2:
 		p = _round_off(p)
 	if stray > 0.0:
-		p = _wander(p, rivers, stray)
+		p = _wander(p, rivers, stray, _room(p, gr) if gr != null and stray > 0.5 else PackedFloat32Array())
 	p = _thin(p, FINE)
 	lines.append(p)
 	for i in p.size() - 1:
@@ -151,7 +155,24 @@ static func _round_off(p: PackedVector2Array) -> PackedVector2Array:
 	return o
 
 
-func _wander(p: PackedVector2Array, rivers: Array, k: float) -> PackedVector2Array:
+# where there is room for a bend: 1 on a wide bench, 0 on a narrow one, for every ROOM-th of the line's points, some 20 m from one to the next
+const ROOM := 16
+
+func _room(p: PackedVector2Array, gr: RefCounted) -> PackedFloat32Array:
+	var o := PackedFloat32Array()
+	for i in range(0, p.size() + ROOM - 1, ROOM):
+		var q := p[mini(i, p.size() - 1)]
+		var n := (p[mini(i + 4, p.size() - 1)] - p[clampi(i - 4, 0, p.size() - 2)]).normalized().orthogonal() * BENCH.x
+		var y: float = gr.call("height_at", q.x, q.y)
+		var by := maxf(absf(float(gr.call("height_at", q.x + n.x, q.y + n.y)) - y), absf(float(gr.call("height_at", q.x - n.x, q.y - n.y)) - y)) / BENCH.x
+		o.append(smoothstep(BENCH.z, BENCH.y, by))
+	var r := o.duplicate()
+	for i in o.size():
+		r[i] = minf(o[i], minf(o[maxi(i - 1, 0)], o[mini(i + 1, o.size() - 1)]))
+	return r
+
+
+func _wander(p: PackedVector2Array, rivers: Array, k: float, room := PackedFloat32Array()) -> PackedVector2Array:
 	_stray.noise_type = FastNoiseLite.TYPE_SIMPLEX_SMOOTH
 	_stray.fractal_type = FastNoiseLite.FRACTAL_NONE
 	_stray.frequency = 1.0
@@ -187,7 +208,10 @@ func _wander(p: PackedVector2Array, rivers: Array, k: float) -> PackedVector2Arr
 				for q: Vector2 in wet.get(c + Vector2i(di, dj), PackedVector2Array()):
 					near_ = minf(near_, q.distance_to(p[i]))
 		var free := k * smoothstep(0.0, 30.0, minf(m, all - m)) * (smoothstep(RIVER.x, RIVER.y, near_) if near_ < INF else 1.0)
-		o.append(p[i] + Vector2(-d.y, d.x) * free * 1.6 * (WANDER.x * _stray.get_noise_2d(m / 34.0, salt) + WANDER.y * _stray.get_noise_2d(m / 12.0, 400.0 + salt)))
+		# (a trail on a narrow bench, k under a half, has none of the bends: Abora's)
+		var bend := smoothstep(0.5, 1.0, k) * (1.0 if room.is_empty() else lerpf(room[i / ROOM], room[mini(i / ROOM + 1, room.size() - 1)], (i % ROOM) / float(ROOM)))
+		o.append(p[i] + Vector2(-d.y, d.x) * free * 1.6 * (bend * WANDER.x * _stray.get_noise_2d(m / BENDS, 800.0 + salt)
+			+ (WANDER.y if k > 0.5 else 0.6) * _stray.get_noise_2d(m / 34.0, salt) + WANDER.z * _stray.get_noise_2d(m / 12.0, 400.0 + salt)))
 	return o
 
 

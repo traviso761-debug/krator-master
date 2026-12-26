@@ -117,7 +117,23 @@ func _lines() -> void:
 		most = maxf(most, absf(q.y))
 		if absf(q.x - 500.0) < 20.0:
 			by = maxf(by, absf(q.y))
-	ok("a way strays from its trail's line as feet do, and not by a river", most > 0.35 and most < 1.6 and by < 0.06, "%.2f m at most, %.2f by the river" % [most, by])
+	# (in long bends since 2026-12-26: well inside the 12 m its bench reaches to either hand)
+	var bends := 0.0
+	var S: PackedVector2Array = (s.get("lines") as Array)[0]
+	for i in S.size():
+		for j in range(i + 1, S.size()):
+			if S[j].x - S[i].x > 60.0:
+				for q: Vector2 in S.slice(i, j):
+					bends = maxf(bends, absf(q.y - lerpf(S[i].y, S[j].y, (q.x - S[i].x) / (S[j].x - S[i].x))))
+				break
+	ok("a way strays from its trail's line as feet do, and not by a river", most > 1.5 and most < 5.5 and by < 0.06, "%.2f m at most, %.2f by the river" % [most, by])
+	ok("and it winds: somewhere in 60 m it leaves the straight by its own width", bends > 1.1, "%.2f m" % bends)
+	var narrow: RefCounted = LandWays.new()
+	narrow.call("add", straight, [], 0.4)
+	most = 0.0
+	for q: Vector2 in (narrow.get("lines") as Array)[0]:
+		most = maxf(most, absf(q.y))
+	ok("one on a narrow bench keeps to it", most > 0.1 and most < 0.7, "%.2f m at most" % most)
 
 
 func _decks() -> void:
@@ -201,8 +217,8 @@ func _land() -> void:
 			mean += d
 			n += 1
 	mean /= maxi(n, 1)
-	# (its hairpins turn by up to 174 degrees within 5 m: rounded, the line passes inside them)
-	ok("they run where the trails do", mean > 0.08 and mean < 0.45 and off < 2.6, "%.2f m off by and large, %.2f at most" % [mean, off])
+	# (its hairpins turn by up to 174 degrees within 5 m: rounded, the line passes inside them; and it winds about it, on a bench 12 m to either hand)
+	ok("they run where the trails do", mean > 0.08 and mean < 2.0 and off < 6.5, "%.2f m off by and large, %.2f at most" % [mean, off])
 	# the most pieces the near ground's windows ever have to hold
 	var most := [0, 0]
 	var over := 0

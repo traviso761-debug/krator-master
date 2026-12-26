@@ -3,6 +3,19 @@
 uniform sampler2D scan_c : source_color, filter_linear_mipmap_anisotropic, repeat_enable;
 uniform sampler2D scan_n : filter_linear_mipmap_anisotropic, repeat_enable;
 
+float ls_h(ivec2 i) {
+	uint h = uint(i.x) * 1597334677u ^ uint(i.y) * 3812015801u;
+	h = (h ^ (h >> 15u)) * 2246822519u;
+	return float((h ^ (h >> 13u)) >> 8u) / 16777216.0;
+}
+
+float ls_vn(vec2 p) {
+	vec2 f = fract(p);
+	ivec2 i = ivec2(floor(p));
+	f = f * f * (3.0 - 2.0 * f);
+	return mix(mix(ls_h(i), ls_h(i + ivec2(1, 0)), f.x), mix(ls_h(i + ivec2(0, 1)), ls_h(i + ivec2(1, 1)), f.x), f.y);
+}
+
 // its colour; n comes in as the shape's normal (world) and goes out with the scan's own bumps on it, open is how much light its place lets in.
 // w: the pixel's place (world), rock and dust: its own colour and its soil's, id: a number of its own (0 to 1), over: how high over the
 // ground this is, in stones
@@ -23,11 +36,18 @@ vec3 loose_stone(vec3 w, vec2 uv, vec3 rock, vec3 dust, float id, float over, in
 	vec2 t = sn.xy * 2.0 - 1.0;
 	n = normalize(n + (T * t.x - B * t.y) * inv);
 	float tone = dot(sc.rgb, vec3(0.333)) / 0.29;
+	// (a scan of ten stones on one sheet has none of a stone's own grain at a step's distance, and they were of clay: lichen and dirt in blotches of
+	// a fifth of the stone and in spots, and the grains themselves, each as long as it is wider than two pixels)
+	float px = max(length(du), length(dv));
+	float grain = (ls_vn(uv * 15.0 + id * 23.0) - 0.5) * (1.0 - smoothstep(0.25, 0.55, px * 15.0))
+		+ (ls_vn(uv.yx * 47.0 + id * 31.0) - 0.5) * (1.0 - smoothstep(0.25, 0.55, px * 47.0))
+		+ 0.8 * (ls_vn(uv * 139.0 + id * 17.0) - 0.5) * (1.0 - smoothstep(0.25, 0.55, px * 139.0));
+	tone *= 1.0 + 0.75 * grain;
 	float up = clamp(n.y, 0.0, 1.0);
 	float low = smoothstep(-0.05, 0.50, over);
 	vec3 c = rock * (0.80 + 0.45 * fract(id * 17.3));
 	c = mix(c, dust, 0.30 + 0.25 * up * up + 0.25 * (1.0 - low));      // (dust on top, and more of it at the foot)
-	c *= 0.40 + 0.60 * tone;
+	c *= max(0.28 + 0.72 * tone, 0.12);
 	open = mix(0.35, 1.0, low) * sn.a;
 	return c * mix(0.62, 1.0, low);
 }

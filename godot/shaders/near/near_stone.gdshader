@@ -73,13 +73,17 @@ void vertex() {
 		vec4 upto = texelFetch(bs_rules, ivec2(39, row), 0);
 		float lot = fract(q.w * 3.71);
 		v_rock = mix(texelFetch(bs_rules, ivec2(13, row), 0).rgb, texelFetch(bs_rules, ivec2(14, row), 0).rgb, 0.15 + 0.85 * fract(q.w * 31.7));
-		if (fract(q.w * 61.3) < 0.28) {
+		if (fract(q.w * 61.3) < 0.46) {      // (it broke off the crags one sees: with a quarter from the beds, all the rest was the red of the scree)
 			v_rock = texelFetch(bs_rules, ivec2(27 + (lot < upto.x ? 0 : (lot < upto.y ? 1 : (lot < upto.z ? 2 : 3))), row), 0).rgb;
 		}
 		// (what it lies in: the biome's floor on the level, its slope and its scree as the land steepens)
 		vec4 lim = texelFetch(bs_rules, ivec2(31, row), 0);
 		v_dust = mix(texelFetch(bs_rules, ivec2(41, row), 0).rgb, texelFetch(bs_rules, ivec2(44, row), 0).rgb, smoothstep(lim.x, lim.y, n.y));
 		v_dust = mix(v_dust, texelFetch(bs_rules, ivec2(45, row), 0).rgb, smoothstep(lim.z, lim.w, n.y));
+		if (many < 0.0) {      // (by a trail: feet have kicked these out of it, so they are its own gravel's, in its own dust)
+			v_rock = mix(v_rock, mix(texelFetch(bs_rules, ivec2(49, row), 0).rgb, texelFetch(bs_rules, ivec2(50, row), 0).rgb, 0.35 + 0.65 * f3), 0.62);
+			v_dust = texelFetch(bs_rules, ivec2(57, row), 0).rgb;
+		}
 		VERTEX = (VIEW_MATRIX * vec4(v_w, 1.0)).xyz;
 		NORMAL = (VIEW_MATRIX * vec4(v_n, 0.0)).xyz;
 	}

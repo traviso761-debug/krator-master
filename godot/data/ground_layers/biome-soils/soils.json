@@ -536,6 +536,20 @@
    "rough": 0.766,
    "tone": 0.42,
    "relief": "depth model"
+  },
+  {
+   "id": "trail",
+   "lib": "data/hero/ground: tex/path (Poly Haven, CC0)",
+   "tile": 2.3,
+   "rock": false,
+   "hue": [
+    1.209,
+    0.97,
+    0.678
+   ],
+   "rough": 0.85,
+   "tone": 0.42,
+   "relief": "scan"
   }
  ],
  "wide": [

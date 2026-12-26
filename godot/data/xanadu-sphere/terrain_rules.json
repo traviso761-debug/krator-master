@@ -8,6 +8,7 @@
   "ice says the year-round snow is a glacier's: sheet, it lies whole, blue where it steepens and breaks; ore_veins, green and blue ore runs in it. Snow lies above ice_m, and only where the year brings some: none under 30 mm, all of it from 120 (nothing melts up there). woods.to_m null: up to the world's own tree line (for Xanadu the owner's ruling of 2026-12-07). woods.off_the_flats: none on the lake's flats (Erehwon's parkland). woods.green (0.6 where a biome names none): how far plain green leaves go to the grass's own green round the walker (godot/krator/land_green.gd), 0 to 1; purple, orange, blue and white crowns keep their colour.",
   "land is the shape of the ground between the bake's posts 16 m apart, as krator/land_shape.gd lays it: how much of each kind the biome has beside the common measure, 1. swell, the roll of open ground (some 90, 38 and 17 m from crest to crest, two or three metres high); knolls, the share of the hills of 10 to 100 m across that stand by themselves, in groups; gullies, the ribs and gullies down its slopes (180, 64 and 24 m apart), as deep as the painted ones look from afar; washes, dry channels on level ground; crags, the share of those hills that bear standing rock (krator/rocks/krock_crag.gd): cliffs let into the steep side of a large one, a face or two into a small one, and here and there a low outcrop where a trail or a yard holds the ground flat.",
   "path is the soil bare and trodden, where a trail runs (godot/krator/land_ways.gd): paler than the ground beside it, for what feet leave is dust, and with less of its picture's own colour. A biome without one has its slope's soil there.",
+  "soils: lib is the set of the library (core/materials/library) a soil's pictures are packed from; hero, in its place, one of the hero slice's own scans (godot/data/hero/ground/tex), as the trail's tread is.",
   "SLOPES are degrees on the drawn ground (sqrt(k) steeper than the real one): [where it starts, where it is all].",
   "WIDTHS (band_m, wander_m, run_m, tongue_m, size_m) are drawn metres. band_m is half the border's width; wander_m how far noise moves its line.",
   "COLOURS dark and light are sRGB: the picture's shadows and its lit grains go to them. keep is the share of the picture's own colour left in. rock.beds are linear, from the stations' approved cliff palettes (shaders/biome_testbed_ground.gdshader strata_palette, named in rock.from), the brightest and the darkest toned down where a whole cliff of them read as stripes.",
@@ -18,8 +19,8 @@
  ],
  "draw": {"k": 20.0, "base_m": -520.0},
  "soils": [
-  {"id": "grass", "lib": "ground.grass.lush", "tile": 1.65, "near": {"rise": 0.030, "shape": "lumps", "m": 0.060, "wide": 0.90, "stones": 0.02, "bank": 0.05, "rills": 0.35, "heave": 0.10, "grass": {"tall_m": 0.46, "tufts": 0.42, "turf_m": 0.150, "turf": 0.95, "seed": 0.25}}},
-  {"id": "turf", "lib": "ground.turf.native", "tile": 1.75, "near": {"rise": 0.040, "shape": "tussocks", "m": 0.070, "wide": 0.50, "stones": 0.08, "bank": 0.09, "rills": 0.35, "heave": 0.14, "grass": {"tall_m": 0.26, "tufts": 0.28, "turf_m": 0.085, "turf": 1.00, "seed": 0.12}}},
+  {"id": "grass", "lib": "ground.grass.lush", "tile": 1.65, "near": {"rise": 0.030, "shape": "lumps", "m": 0.060, "wide": 0.90, "stones": 0.02, "bank": 0.05, "rills": 0.35, "heave": 0.10, "grass": {"tall_m": 0.50, "tufts": 0.56, "turf_m": 0.150, "turf": 0.95, "seed": 0.36}}},
+  {"id": "turf", "lib": "ground.turf.native", "tile": 1.75, "near": {"rise": 0.040, "shape": "tussocks", "m": 0.070, "wide": 0.50, "stones": 0.08, "bank": 0.09, "rills": 0.35, "heave": 0.14, "grass": {"tall_m": 0.28, "tufts": 0.38, "turf_m": 0.085, "turf": 1.00, "seed": 0.18}}},
   {"id": "steppe", "lib": "ground.steppe", "tile": 1.9, "near": {"rise": 0.030, "shape": "tussocks", "m": 0.055, "wide": 0.64, "stones": 0.16, "bank": 0.05, "rills": 0.55, "heave": 0.10, "scrub": 0.20, "grass": {"tall_m": 0.50, "tufts": 0.55, "turf_m": 0.110, "turf": 0.55, "seed": 0.80}}},
   {"id": "puna", "lib": "ground.puna", "tile": 2.2, "near": {"rise": 0.050, "shape": "tussocks", "m": 0.100, "wide": 0.56, "stones": 0.20, "bank": 0.07, "rills": 0.45, "heave": 0.16, "grass": {"tall_m": 0.55, "tufts": 0.70, "turf_m": 0.070, "turf": 0.35, "seed": 0.45}}},
   {"id": "tundra", "lib": "ground.tundra", "tile": 2.2, "near": {"rise": 0.040, "shape": "tussocks", "m": 0.090, "wide": 0.80, "stones": 0.24, "bank": 0.08, "rills": 0.30, "heave": 0.14, "grass": {"tall_m": 0.16, "tufts": 0.30, "turf_m": 0.050, "turf": 0.80, "seed": 0.10}}},
@@ -55,7 +56,8 @@
   {"id": "karst", "lib": "rock.limestone.karst", "tile": 5.0, "rock": true},
   {"id": "obsidian", "lib": "stone.obsidian", "tile": 3.2, "rock": true},
   {"id": "mirror", "lib": "rock.hematite.mirror", "tile": 3.4, "rock": true},
-  {"id": "malachite", "lib": "rock.malachite", "tile": 3.0, "rock": true}
+  {"id": "malachite", "lib": "rock.malachite", "tile": 3.0, "rock": true},
+  {"id": "trail", "hero": "path", "tile": 2.3, "near": {"rise": 0.050, "shape": "lumps", "m": 0.035, "wide": 0.90, "stones": 0.66, "bank": 0.00, "rills": 0.80, "heave": 0.07, "scrub": 0.10}}
  ],
  "biomes": {
   "xanadu": {
@@ -71,7 +73,7 @@
               "beds": [[0.300, 0.265, 0.235], [0.430, 0.395, 0.340], [0.105, 0.098, 0.100], [0.330, 0.150, 0.100]], "shares": [0.40, 0.30, 0.20, 0.10]},
    "sward":  {"soil": "grass", "rain_mm": [250, 700], "dry": "#717c40", "lush": "#4c6a2f", "share": 0.92, "lush_mm": [500, 1300], "to_m": [4300, 5000]},
    "woods":  {"share": 1.0, "to_m": null, "off_the_flats": true},
-   "path":   {"soil": "grit", "dark": "#46372a", "light": "#917a5c", "keep": 0.12},
+   "path":   {"soil": "trail", "dark": "#44382a", "light": "#9c8868", "keep": 0.12},
    "land":   {"swell": 1.00, "knolls": 0.60, "gullies": 0.80, "washes": 0.30, "crags": 0.45}
   },
   "oidong": {
@@ -87,7 +89,7 @@
               "beds": [[0.43, 0.415, 0.39], [0.325, 0.325, 0.34], [0.6, 0.615, 0.59], [0.29, 0.355, 0.32]], "shares": [0.46, 0.38, 0.12, 0.04]},
    "sward":  {"soil": "turf", "rain_mm": [300, 800], "dry": "#777647", "lush": "#597037", "share": 0.85, "lush_mm": [600, 1400], "to_m": [4600, 5600]},
    "woods":  {"share": 0.7, "to_m": 3950},
-   "path":   {"soil": "grit", "dark": "#665b4b", "light": "#b3a68d", "keep": 0.12},
+   "path":   {"soil": "trail", "dark": "#665b4b", "light": "#b3a68d", "keep": 0.12},
    "land":   {"swell": 0.90, "knolls": 0.80, "gullies": 1.00, "washes": 0.30, "crags": 0.60}
   },
   "opal": {
@@ -103,7 +105,7 @@
               "beds": [[0.45, 0.35, 0.24], [0.62, 0.43, 0.23], [0.44, 0.24, 0.11], [0.15, 0.078, 0.048]], "shares": [0.34, 0.26, 0.24, 0.16]},
    "sward":  {"soil": "grass", "rain_mm": [300, 700], "dry": "#6f6e3d", "lush": "#4d6d31", "share": 0.82, "lush_mm": [500, 1000], "to_m": [4200, 5000]},
    "woods":  {"share": 0.7, "to_m": 3440},
-   "path":   {"soil": "ash", "dark": "#45352a", "light": "#937960", "keep": 0.12},
+   "path":   {"soil": "trail", "dark": "#45352a", "light": "#937960", "keep": 0.12},
    "land":   {"swell": 0.80, "knolls": 0.50, "gullies": 0.90, "washes": 0.40, "crags": 0.35}
   },
   "twins": {
@@ -135,7 +137,7 @@
               "beds": [[0.46, 0.37, 0.25], [0.34, 0.36, 0.31], [0.66, 0.60, 0.49], [0.84, 0.81, 0.75]], "shares": [0.40, 0.28, 0.26, 0.06]},
    "sward":  {"soil": "steppe", "rain_mm": [250, 700], "dry": "#8f7b4e", "lush": "#6e6d3f", "share": 0.70, "lush_mm": [500, 1000], "to_m": [5200, 6100]},
    "woods":  {"share": 0.0, "to_m": 0},
-   "path":   {"soil": "grit", "dark": "#6e4a2b", "light": "#bd8c56", "keep": 0.12},
+   "path":   {"soil": "trail", "dark": "#6e4a2b", "light": "#bd8c56", "keep": 0.12},
    "land":   {"swell": 0.70, "knolls": 0.50, "gullies": 1.10, "washes": 1.00, "crags": 0.30}
   },
   "bowl": {
@@ -151,7 +153,7 @@
               "beds": [[0.48, 0.23, 0.13], [0.62, 0.42, 0.24], [0.235, 0.14, 0.1], [0.68, 0.5, 0.38]], "shares": [0.42, 0.32, 0.18, 0.08]},
    "sward":  {"soil": "steppe", "rain_mm": [300, 900], "dry": "#9d8951", "lush": "#707c41", "share": 0.75, "lush_mm": [600, 1100], "to_m": [5000, 6000]},
    "woods":  {"share": 0.0, "to_m": 0},
-   "path":   {"soil": "grit", "dark": "#84583a", "light": "#cda270", "keep": 0.12},
+   "path":   {"soil": "trail", "dark": "#84583a", "light": "#cda270", "keep": 0.12},
    "land":   {"swell": 0.90, "knolls": 0.35, "gullies": 0.70, "washes": 0.80, "crags": 0.15}
   },
   "stalker_range": {
@@ -167,7 +169,7 @@
               "beds": [[0.27, 0.27, 0.26], [0.47, 0.45, 0.42], [0.11, 0.12, 0.14], [0.54, 0.51, 0.47]], "shares": [0.42, 0.32, 0.16, 0.10]},
    "sward":  {"soil": "puna", "rain_mm": [200, 650], "dry": "#807452", "lush": "#60663f", "share": 0.60, "lush_mm": [500, 1000], "to_m": [5000, 6000]},
    "woods":  {"share": 0.0, "to_m": 0},
-   "path":   {"soil": "grit", "dark": "#524f47", "light": "#a19b8c", "keep": 0.12},
+   "path":   {"soil": "trail", "dark": "#524f47", "light": "#a19b8c", "keep": 0.12},
    "land":   {"swell": 0.80, "knolls": 0.90, "gullies": 1.20, "washes": 0.80, "crags": 0.65}
   },
   "se_outer_wall": {
@@ -183,7 +185,7 @@
               "beds": [[0.27, 0.27, 0.26], [0.47, 0.45, 0.42], [0.11, 0.12, 0.14], [0.54, 0.51, 0.47]], "shares": [0.38, 0.32, 0.18, 0.12]},
    "sward":  {"soil": "puna", "rain_mm": [90, 320], "dry": "#977f50", "lush": "#726e42", "share": 0.78, "lush_mm": [400, 900], "to_m": [5400, 6500]},
    "woods":  {"share": 0.0, "to_m": 0},
-   "path":   {"soil": "grit", "dark": "#5b4a33", "light": "#a38c65", "keep": 0.12},
+   "path":   {"soil": "trail", "dark": "#5b4a33", "light": "#a38c65", "keep": 0.12},
    "land":   {"swell": 1.00, "knolls": 0.70, "gullies": 1.10, "washes": 0.40, "crags": 0.60}
   },
   "high_rift": {
@@ -199,7 +201,7 @@
               "beds": [[0.44, 0.32, 0.26], [0.28, 0.26, 0.27], [0.11, 0.12, 0.15], [0.50, 0.43, 0.38]], "shares": [0.40, 0.30, 0.18, 0.12]},
    "sward":  {"soil": "turf", "rain_mm": [150, 450], "dry": "#807246", "lush": "#5c6435", "share": 0.78, "lush_mm": [300, 900], "to_m": [4900, 5800]},
    "woods":  {"share": 0.30, "to_m": 4260},
-   "path":   {"soil": "grit", "dark": "#54422d", "light": "#9c835b", "keep": 0.12},
+   "path":   {"soil": "trail", "dark": "#54422d", "light": "#9c835b", "keep": 0.12},
    "land":   {"swell": 1.00, "knolls": 0.90, "gullies": 1.00, "washes": 0.50, "crags": 0.65}
   },
   "rift": {
@@ -231,7 +233,7 @@
               "beds": [[0.30, 0.22, 0.15], [0.42, 0.34, 0.26], [0.18, 0.16, 0.15], [0.55, 0.50, 0.44]], "shares": [0.40, 0.32, 0.18, 0.10]},
    "sward":  {"soil": "turf", "rain_mm": [250, 650], "dry": "#726f44", "lush": "#4d5d2d", "share": 0.82, "lush_mm": [450, 1000], "to_m": [5000, 5900]},
    "woods":  {"share": 0.6, "to_m": 4450},
-   "path":   {"soil": "grit", "dark": "#352b21", "light": "#7e6e5a", "keep": 0.12},
+   "path":   {"soil": "trail", "dark": "#352b21", "light": "#7e6e5a", "keep": 0.12},
    "land":   {"swell": 0.90, "knolls": 0.80, "gullies": 1.00, "washes": 0.30, "crags": 0.55}
   },
   "rift_rim_s": {
@@ -247,7 +249,7 @@
               "beds": [[0.055, 0.056, 0.065], [0.11, 0.12, 0.14], [0.030, 0.032, 0.040], [0.20, 0.20, 0.21]], "shares": [0.42, 0.32, 0.16, 0.10]},
    "sward":  {"soil": "turf", "rain_mm": [200, 600], "dry": "#64613f", "lush": "#43502c", "share": 0.72, "lush_mm": [450, 1000], "to_m": [4900, 5800]},
    "woods":  {"share": 0.30, "to_m": 4370},
-   "path":   {"soil": "grit", "dark": "#33312a", "light": "#767062", "keep": 0.12},
+   "path":   {"soil": "trail", "dark": "#33312a", "light": "#767062", "keep": 0.12},
    "land":   {"swell": 0.90, "knolls": 0.80, "gullies": 1.10, "washes": 0.40, "crags": 0.60}
   },
   "rift_rim_w": {
@@ -263,7 +265,7 @@
               "beds": [[0.24, 0.25, 0.25], [0.38, 0.37, 0.34], [0.15, 0.17, 0.15], [0.30, 0.34, 0.26]], "shares": [0.40, 0.30, 0.18, 0.12]},
    "sward":  {"soil": "turf", "rain_mm": [300, 750], "dry": "#6f7344", "lush": "#476131", "share": 0.80, "lush_mm": [500, 1100], "to_m": [5100, 6000]},
    "woods":  {"share": 0.9, "to_m": 4660},
-   "path":   {"soil": "grit", "dark": "#3b2c21", "light": "#836850", "keep": 0.12},
+   "path":   {"soil": "trail", "dark": "#3b2c21", "light": "#836850", "keep": 0.12},
    "land":   {"swell": 0.90, "knolls": 0.70, "gullies": 1.00, "washes": 0.30, "crags": 0.55}
   },
   "labyrinth": {
@@ -279,7 +281,7 @@
               "beds": [[0.058, 0.060, 0.070], [0.24, 0.21, 0.185], [0.44, 0.36, 0.27], [0.34, 0.135, 0.075]], "shares": [0.10, 0.40, 0.28, 0.22]},
    "sward":  {"soil": "steppe", "rain_mm": [250, 650], "dry": "#938552", "lush": "#636e3d", "share": 0.80, "lush_mm": [450, 1000], "to_m": [4200, 5000]},
    "woods":  {"share": 0.30, "to_m": 3260},
-   "path":   {"soil": "grit", "dark": "#665434", "light": "#b39b6a", "keep": 0.12},
+   "path":   {"soil": "trail", "dark": "#665434", "light": "#b39b6a", "keep": 0.12},
    "land":   {"swell": 0.70, "knolls": 0.60, "gullies": 0.90, "washes": 0.60, "crags": 0.60}
   },
   "firebliss": {
@@ -311,7 +313,7 @@
               "beds": [[0.18, 0.19, 0.22], [0.44, 0.18, 0.08], [0.075, 0.34, 0.24], [0.05, 0.18, 0.54]], "shares": [0.66, 0.20, 0.09, 0.05]},
    "sward":  {"soil": "tundra", "rain_mm": [300, 700], "dry": "#746f4f", "lush": "#5a6843", "share": 0.65, "lush_mm": [500, 1100], "to_m": [4300, 5100]},
    "woods":  {"share": 0.25, "to_m": 3850},
-   "path":   {"soil": "grit", "dark": "#5e564b", "light": "#b0a591", "keep": 0.12},
+   "path":   {"soil": "trail", "dark": "#5e564b", "light": "#b0a591", "keep": 0.12},
    "land":   {"swell": 0.70, "knolls": 0.30, "gullies": 0.35, "washes": 0.20, "crags": 0.45}
   },
   "gods_hearth": {
@@ -327,7 +329,7 @@
               "beds": [[0.048, 0.050, 0.062], [0.35, 0.215, 0.075], [0.024, 0.022, 0.028], [0.38, 0.35, 0.285]], "shares": [0.50, 0.24, 0.18, 0.08]},
    "sward":  {"soil": "turf", "rain_mm": [400, 900], "dry": "#7f7140", "lush": "#54602d", "share": 0.62, "lush_mm": [600, 1100], "to_m": [4800, 5600]},
    "woods":  {"share": 0.40, "to_m": 4150},
-   "path":   {"soil": "ash", "dark": "#3c2e1f", "light": "#8a6e4a", "keep": 0.12},
+   "path":   {"soil": "trail", "dark": "#3c2e1f", "light": "#8a6e4a", "keep": 0.12},
    "land":   {"swell": 0.80, "knolls": 0.60, "gullies": 1.10, "washes": 0.40, "crags": 0.50}
   },
   "godthrone": {
@@ -359,7 +361,7 @@
               "beds": [[0.20, 0.20, 0.21], [0.38, 0.33, 0.29], [0.09, 0.086, 0.105], [0.56, 0.52, 0.44]], "shares": [0.40, 0.28, 0.20, 0.12]},
    "sward":  {"soil": "turf", "rain_mm": [250, 700], "dry": "#706e48", "lush": "#4f5c37", "share": 0.75, "lush_mm": [500, 1100], "to_m": [4900, 5900]},
    "woods":  {"share": 0.35, "to_m": 4590},
-   "path":   {"soil": "grit", "dark": "#484a42", "light": "#8f907e", "keep": 0.12},
+   "path":   {"soil": "trail", "dark": "#484a42", "light": "#8f907e", "keep": 0.12},
    "land":   {"swell": 0.90, "knolls": 0.80, "gullies": 1.20, "washes": 0.50, "crags": 0.75}
   },
   "siphon_pits": {
@@ -375,7 +377,7 @@
               "beds": [[0.042, 0.039, 0.042], [0.240, 0.072, 0.044], [0.580, 0.550, 0.480], [0.640, 0.440, 0.160]], "shares": [0.55, 0.22, 0.15, 0.08]},
    "sward":  {"soil": "puna", "rain_mm": [110, 330], "dry": "#8a7a45", "lush": "#646c34", "share": 0.55, "lush_mm": [350, 900], "to_m": [4900, 5900]},
    "woods":  {"share": 0.0, "to_m": 0},
-   "path":   {"soil": "grit", "dark": "#685457", "light": "#bda4a5", "keep": 0.12},
+   "path":   {"soil": "trail", "dark": "#685457", "light": "#bda4a5", "keep": 0.12},
    "land":   {"swell": 0.80, "knolls": 0.60, "gullies": 0.90, "washes": 0.70, "crags": 0.45}
   },
   "slabfields": {
@@ -391,7 +393,7 @@
               "beds": [[0.056, 0.050, 0.046], [0.145, 0.082, 0.062], [0.340, 0.078, 0.040], [0.420, 0.370, 0.280]], "shares": [0.48, 0.24, 0.13, 0.15]},
    "sward":  {"soil": "steppe", "rain_mm": [130, 380], "dry": "#94804c", "lush": "#6c723a", "share": 0.52, "lush_mm": [350, 900], "to_m": [4300, 5300]},
    "woods":  {"share": 0.0, "to_m": 0},
-   "path":   {"soil": "grit", "dark": "#624e3e", "light": "#b99b79", "keep": 0.12},
+   "path":   {"soil": "trail", "dark": "#624e3e", "light": "#b99b79", "keep": 0.12},
    "land":   {"swell": 0.50, "knolls": 0.80, "gullies": 0.60, "washes": 0.80, "crags": 0.70}
   },
   "loom_chasms": {
@@ -407,7 +409,7 @@
               "beds": [[0.038, 0.035, 0.034], [0.165, 0.152, 0.132], [0.125, 0.064, 0.044], [0.320, 0.075, 0.036]], "shares": [0.40, 0.34, 0.16, 0.10]},
    "sward":  {"soil": "steppe", "rain_mm": [130, 400], "dry": "#9a8450", "lush": "#737840", "share": 0.45, "lush_mm": [400, 1000], "to_m": [3800, 4800]},
    "woods":  {"share": 0.0, "to_m": 0},
-   "path":   {"soil": "grit", "dark": "#725f45", "light": "#c0aa81", "keep": 0.12},
+   "path":   {"soil": "trail", "dark": "#725f45", "light": "#c0aa81", "keep": 0.12},
    "land":   {"swell": 0.60, "knolls": 0.50, "gullies": 0.90, "washes": 0.70, "crags": 0.55}
   },
   "maar_floor": {
@@ -439,7 +441,7 @@
               "beds": [[0.27, 0.27, 0.26], [0.40, 0.38, 0.35], [0.13, 0.135, 0.15], [0.48, 0.45, 0.41]], "shares": [0.42, 0.32, 0.16, 0.10]},
    "sward":  {"soil": "puna", "rain_mm": [200, 600], "dry": "#857650", "lush": "#656a40", "share": 0.65, "lush_mm": [500, 1000], "to_m": [4800, 5800]},
    "woods":  {"share": 0.10, "to_m": 4000},
-   "path":   {"soil": "grit", "dark": "#50483e", "light": "#9b907c", "keep": 0.12},
+   "path":   {"soil": "trail", "dark": "#50483e", "light": "#9b907c", "keep": 0.12},
    "land":   {"swell": 1.00, "knolls": 0.70, "gullies": 1.00, "washes": 0.40, "crags": 0.45}
   }
  },

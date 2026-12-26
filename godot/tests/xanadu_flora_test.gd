@@ -433,13 +433,19 @@ func _boulder_checks(flora: Node3D, region: RefCounted) -> void:
 	var dunes := Vector2(-212458.0, -81512.0)
 	var hills := Vector2(-238929.0, -61045.0)
 	var held: Variant = flora.get("lie")
+	var had: bool = flora.get("boulders")
+	flora.set("boulders", true)
 	flora.set("lie", BiomeLie.make(region.get("off")))
 	var on := [count.call(dunes), count.call(hills)]
+	flora.set("boulders", false)
+	var scans: int = count.call(hills)
 	flora.set("lie", null)
 	var off := [count.call(dunes), count.call(hills)]
 	flora.set("lie", held)
+	flora.set("boulders", had)
 	ok("with the biomes' rules the mossy boulders lie on Xanadu's hills and not on the Catch's dunes", on[0] == 0 and on[1] > 40, "%d and %d of 900 cells" % on)
 	ok("  negative: without them they lie on the dunes too", off[0] > 200 and off[1] == on[1], "%d and %d" % off)
+	ok("and none lies where scanned blocks do (krator/rocks/krock_crag.gd _lone)", scans == 0 and on[1] > 0, "%d, %d without them" % [scans, on[1]])
 
 
 ## THE COLD (xa_flora.gd _too_cold): past the cold the alpine list reaches, none of the country's plants stands on the ground

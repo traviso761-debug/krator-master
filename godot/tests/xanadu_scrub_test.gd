@@ -46,7 +46,9 @@ func on_the_paint(img: Image, from: Vector2i, n: int, thick: bool, off := 0) -> 
 			var q := (Vector2(i, j) + o - XaBushes.OFF) * 8.0
 			var bden := 0.04 + 0.18 * smoothstep(0.45, 0.85, XaBushes.vn(q.x * 0.006 + 7.0, q.y * 0.006 + 3.0))
 			if thick:
-				bden += 0.55 * smoothstep(0.70, 0.80, XaBushes.vn((0.8 * q.x - 0.6 * q.y) * 0.031 + 19.0, (0.6 * q.x + 0.8 * q.y) * 0.031 + 43.0))
+				var s := Vector2(0.8 * q.x - 0.6 * q.y, 0.6 * q.x + 0.8 * q.y)
+				bden = 0.012 + 0.20 * smoothstep(0.50, 0.72, XaBushes.vn(s.x * 0.0055 + 7.0, s.y * 0.0085 + 3.0))
+				bden += 0.55 * smoothstep(0.70, 0.80, XaBushes.vn(s.x * 0.031 + 19.0, s.y * 0.031 + 43.0))
 			var painted := c.a * 2.0 < 0.62 and c.b <= bden
 			if not b.is_empty() and painted:
 				out.x += 1
@@ -69,6 +71,7 @@ func _run() -> void:
 	var code := FileAccess.get_file_as_string("res://esper/es_ground.gdshader")
 	ok("the ground asks for as much grass under one as the shrub itself does", code.contains("step(0.12 + 0.60 * fract(floor(ch * 255.0 + 0.5) * 0.618034), grass * green)")
 		and code.contains("vec2 aslant = vec2(0.8 * sq.x - 0.6 * sq.y, 0.6 * sq.x + 0.8 * sq.y);")
+		and code.contains("float bden = 0.012 + 0.20 * smoothstep(0.50, 0.72, vn(aslant * vec2(0.0055, 0.0085) + vec2(7.0, 3.0)));")
 		and code.contains("bden += 0.55 * smoothstep(0.70, 0.80, vn(aslant * 0.031 + vec2(19.0, 43.0)));"))
 	# ---- the land
 	var anchor := Node3D.new()

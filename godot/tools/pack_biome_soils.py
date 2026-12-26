@@ -17,6 +17,7 @@ Out: godot/data/ground_layers/biome-soils/
   soils.json    the order of the layers, each one's tile, mean hue and roughness; `wide`: the layers after the last, a rock wall, a meadow and a
                 stony slope that tools/hero_ground/bake_wide.py makes (they are no soils; this keeps them as they are)
   relief/<id>.png   the height the depth model reads in a picture, white high (.gdignore: only this script reads them)
+A row with "hero" in place of "lib" is a ground of the hero rim's (data/hero/ground/tex, tools/hero_ground/bake_tex.py), a scan with its own heights.
 The library has no height maps. A scanned set's relief is its normals integrated (as the hero rim's, tools/hero_ground/bake_tex.py load).
 Every other set's normals were made from the picture's brightness (tools/textures/process.py step 4), where a black cobble is a pit and a
 pale one a plateau, both flat: lit, they are noise. Those take their shapes from the depth model (tools/textures/trials/npu-normals: on
@@ -40,6 +41,7 @@ RULES = os.path.join(ROOT, 'godot', 'data', 'xanadu-sphere', 'terrain_rules.json
 OUT = os.path.join(ROOT, 'godot', 'data', 'ground_layers', 'biome-soils')
 TEX = os.path.join(OUT, 'tex')                 # in Git LFS (.gitattributes, godot/data/**/tex/*.webp)
 RELIEF = os.path.join(OUT, 'relief')           # and these
+HERO = os.path.join(ROOT, 'godot', 'data', 'hero', 'ground', 'tex')
 GRAIN = 0.10                                   # how much of brightness's grain lies on the depth model's shapes
 SIZE = int(next((a[7:] for a in sys.argv[1:] if a.startswith('--size=')), '512'))
 TONE = 0.42                                    # the mean of every set's tone, linear
@@ -82,6 +84,8 @@ def blur(h, s):
 
 def scanned(row):
     """whether a set's normals are measured, not made from its picture"""
+    if 'hero' in row:
+        return True
     with open(os.path.join(LIB, row['lib'], 'meta.json'), encoding='utf-8') as f:
         return (json.load(f).get('processing') or {}).get('script') != 'tools/textures/process.py'
 
@@ -140,7 +144,23 @@ def tone(L):
     return u ** np.sqrt(a * b)
 
 
-def pack(row):
+def as_open(ao):
+    """a scan's measured openness on the footing of the soils', whose creases alone are dark: 0.63 of the sky by and large where they have 0.94, a trail in
+    the shade was half as light as the turf beside it, and the stones on it shone. (Its roughness the same way: 0.65 among 0.9, it was a wet path)"""
+    return np.clip(ao / np.median(ao), 0, 1) ** 0.55
+
+
+def pictures(row):
+    """a soil's colour (linear), normals (+y up the picture) and roughness, and a scan's measured height and how open it lies"""
+    if 'hero' in row:                           # a ground of the hero rim's (tools/hero_ground/bake_tex.py), its heights scanned with it
+        q = []
+        for s in 'cn':
+            p = os.path.join(HERO, '%s_%s.webp' % (row['hero'], s))
+            if os.path.getsize(p) < 1024:
+                sys.exit('pack_biome_soils: %s is a Git LFS pointer (git lfs pull --include="godot/data/hero/ground/tex/*")' % p)
+            # (band by band: a resize of all four weighs the colours by the height)
+            q.append(np.dstack([np.asarray(b.resize((SIZE, SIZE), Image.LANCZOS)) for b in Image.open(p).convert('RGBA').split()]) / 255.0)
+        return lin(q[0][..., :3]), q[1][..., :2], np.clip(q[1][..., 2] + 0.20, 0, 1), q[0][..., 3], as_open(q[1][..., 3])
     d = os.path.join(LIB, row['lib'])
 
     def im(f, m):
@@ -149,7 +169,11 @@ def pack(row):
         if os.path.getsize(p) < 1024:
             sys.exit('pack_biome_soils: %s is a Git LFS pointer (git lfs pull --include="core/materials/library/%s/*")' % (p, row['lib']))
         return np.asarray(Image.open(p).convert(m).resize((SIZE, SIZE), Image.LANCZOS)) / 255.0
-    c, n, r = lin(im('albedo.jpg', 'RGB')), im('normal.jpg', 'RGB'), im('roughness.png', 'L')
+    return lin(im('albedo.jpg', 'RGB')), im('normal.jpg', 'RGB'), im('roughness.png', 'L'), None, None
+
+
+def pack(row):
+    c, n, r, h, ao = pictures(row)
     L = np.maximum(c @ LUM, 1e-4)
     t = tone(L)
     hue = c / L[..., None]
@@ -158,7 +182,9 @@ def pack(row):
     k = np.where(over > 1.0, (1.0 - t) / np.maximum(over - t, 1e-6), 1.0)
     rgb = t[..., None] + (rgb - t[..., None]) * k[..., None]
     f = os.path.join(RELIEF, row['id'] + '.png')
-    if scanned(row):
+    if h is not None:
+        pass
+    elif scanned(row):
         h = relief(n)
         ao = np.clip(1 - 1.6 * np.maximum(0, blur(h, SIZE / 90) - h), 0, 1)
     else:
@@ -175,7 +201,7 @@ def pack(row):
         os.replace(p + '.tmp', p)               # never in place: the outputs can be links shared by worktrees
         size += os.path.getsize(p)
     mean = (rgb.reshape(-1, 3).mean(0) / t.mean())
-    return {'id': row['id'], 'lib': row['lib'], 'tile': row['tile'], 'rock': bool(row.get('rock', False)), 'hue': [round(float(v), 3) for v in mean],
+    return {'id': row['id'], 'lib': row.get('lib', 'data/hero/ground: tex/%s (Poly Haven, CC0)' % row.get('hero')), 'tile': row['tile'], 'rock': bool(row.get('rock', False)), 'hue': [round(float(v), 3) for v in mean],
             'rough': round(float(np.clip(r, 0.2, 1).mean()), 3), 'tone': round(float(t.mean()), 3),
             'relief': 'scan' if scanned(row) else 'depth model', 'bytes': size}
 
@@ -222,7 +248,7 @@ def check(rows):
         m = a.shape[1] // 2 + 9
         step.append(np.abs(a[:, m] - a[:, 8]).mean() / inner)
     ok('every set has the same mean tone', max(abs(m - TONE) for m in means) < 0.03, '%.3f to %.3f' % (min(means), max(means)))
-    raw = [lin(np.asarray(Image.open(os.path.join(LIB, r['lib'], 'albedo.jpg')).convert('RGB').resize((128, 128)), float) / 255) @ LUM for r in rows]
+    raw = [lin(np.asarray(Image.open(os.path.join(LIB, r['lib'], 'albedo.jpg')).convert('RGB').resize((128, 128)), float) / 255) @ LUM for r in rows if 'lib' in r]
     ok('  negative: the library pictures as they are do not', max(abs(q.mean() - TONE) for q in raw) > 0.2, '%.3f to %.3f' % (min(q.mean() for q in raw), max(q.mean() for q in raw)))
     ok('every set meets itself at its edges', max(seam) < 2.6, 'worst %.2f of the steps inside it, %s' % (max(seam), ids[int(np.argmax(seam))]))
     ok('  negative: a strip pasted from elsewhere shows', np.median(step) > 1.3 * np.median(seam), '%.2f against %.2f' % (np.median(step), np.median(seam)))

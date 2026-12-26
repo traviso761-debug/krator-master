@@ -189,8 +189,8 @@ float ng_drift(ivec2 X, vec2 f) {
 // alone, a meadow's trail had none. And a drift is a heap, 2 and not 1 at its thickest: one stone in two squares of a hand's breadth was a few dots)
 float ng_kicked(float many, float own, float w, float drift) {
 	float trod = 1.0 - smoothstep(0.70, 1.55, w);
-	float edge = smoothstep(0.30, 0.90, w) * (1.0 - smoothstep(1.10, 2.0, w));
-	return clamp(many * (1.0 - 0.70 * trod) + (1.0 - exp(-6.0 * own)) * (edge * (0.20 + 2.05 * smoothstep(0.45, 1.55, drift)) + 0.30 * trod * smoothstep(0.30, 1.50, drift)), 0.0, 2.0);
+	float edge = smoothstep(0.35, 0.95, w) * (1.0 - smoothstep(1.25, 2.3, w));
+	return clamp(many * (1.0 - 0.70 * trod) + (1.0 - exp(-6.0 * own)) * (edge * (0.62 + 1.90 * smoothstep(0.22, 1.12, drift)) + 0.50 * trod * smoothstep(0.25, 1.30, drift)), 0.0, 2.0);
 }
 
 void fragment() {
@@ -257,9 +257,12 @@ void fragment() {
 	float loose = more.x;      // (how stony the ground beside it is)
 	if (g.way < 9.0) {
 		loose = (g.s1 & 63) == 48 ? (g.share > 0.003 ? texelFetch(ng_soils, ivec2(lb, 1), 0).x : loose) : ((g.s2 & 63) == 48 ? texelFetch(ng_soils, ivec2(la, 1), 0).x : loose);
-		shape *= 1.0 - 0.55 * g.trod;
-		shape += clamp(dot(n.xz, across) / max(n.y, 0.3) * way, -0.16, 0.16) * (1.0 - smoothstep(1.2, 2.6, g.way));
-		shape += 0.15 * slim * smoothstep(0.75, 1.75, g.way) * (1.0 - smoothstep(3.2, 8.0, g.way)) - 0.045 * (1.0 - smoothstep(0.2, 1.1, g.way));
+		// (a beast's track is a line worn smooth, and half as deep: with the trail's own rubble in it, cut as deep, it was a ditch)
+		float hoof = slim == 1.0 ? 0.0 : 1.0;
+		grain *= 1.0 - 0.65 * hoof * g.trod;
+		shape *= 1.0 - mix(0.55, 0.85, hoof) * g.trod;
+		shape += clamp(dot(n.xz, across) / max(n.y, 0.3) * way, -0.16, 0.16) * (1.0 - smoothstep(1.2, 2.6, g.way)) * (1.0 - 0.45 * hoof);
+		shape += 0.15 * slim * smoothstep(0.75, 1.75, g.way) * (1.0 - smoothstep(3.2, 8.0, g.way)) - 0.045 * (1.0 - smoothstep(0.2, 1.1, g.way)) * (1.0 - 0.5 * hoof);
 		float own = 0.0;
 		if (slim == 1.0) {
 			own = texelFetch(ng_soils, ivec2(int(bs_t(48, g.s1 >> 6).x + 0.5), 1), 0).x;

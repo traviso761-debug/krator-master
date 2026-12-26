@@ -1,7 +1,8 @@
 // THE SCRUB OF THE FAR SLOPES (xanadu/xa_bushes.gd): the shrubs that stand as leafy meshes round the walker, from there to a kilometre and more. One mesh
 // of six lumps does for every shape of shrub: where its lumps sit and how large they are is in `lumps`, six a shape and a seventh that is the whole of it,
 // which is all that is drawn of one past half a kilometre.
-//   VERTEX a direction on a lump, UV.x which lump; COLOR the shrub's own colour (linear); INSTANCE_CUSTOM.x its shape, .y its own number
+//   VERTEX a direction on a lump, UV.x which lump; COLOR the shrub's own colour (linear); INSTANCE_CUSTOM.x its shape, .y its own number, .zw how the
+//   ground climbs there (metres a metre along x and z)
 shader_type spatial;
 render_mode cull_back;
 
@@ -18,6 +19,7 @@ varying vec3 v_w;
 varying vec3 v_right;
 varying vec2 v_uv;
 varying float v_shade;
+varying flat float v_lee;
 
 void vertex() {
 	vec4 L = lumps[clamp(int(INSTANCE_CUSTOM.x + 0.5), 0, 2) * 7 + int(UV.x + 0.5)];
@@ -35,12 +37,13 @@ void vertex() {
 	// darker at the foot and on the underside, where the leaves shade each other (xa_bushes.gd _shade)
 	v_shade = mix(0.5, 1.12, smoothstep(0.0, 0.9, p.y)) * mix(0.8, 1.0, clamp(d.y * 0.5 + 0.5, 0.0, 1.0));
 	v_w = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz;
+	v_lee = mix(1.0, klight_lee(INSTANCE_CUSTOM.zw), smoothstep(200.0, 320.0, length(eye)));      // (nearer than that the sun's shadow map has it)
 	v_right = normalize(vec3(eye.z, 0.0, -eye.x) + vec3(1.0e-4, 0.0, 0.0));
 	v_uv = vec2(dot(v_w - at, v_right), at.y - v_w.y) / grain_m + own * vec2(7.0, 19.0);
 }
 
 void fragment() {
-	k_sun_shade = klight_sun(v_w);
+	k_sun_shade = klight_sun(v_w) * v_lee;
 	vec3 g = texture(grain, v_uv).rgb;
 	ALBEDO = land_greened(COLOR.rgb) * (0.44 * v_shade * clamp(1.0 + (g.b - 0.47) * 2.4, 0.2, 1.7));
 	NORMAL = normalize(NORMAL + ((VIEW_MATRIX * vec4(v_right, 0.0)).xyz * (g.r * 2.0 - 1.0) - (VIEW_MATRIX * vec4(0.0, 1.0, 0.0, 0.0)).xyz * (g.g * 2.0 - 1.0)) * 0.9);

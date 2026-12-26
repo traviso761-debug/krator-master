@@ -2,7 +2,7 @@ extends SceneTree
 ## STANDING ROCK (krator/rocks/krock_crag.gd: the class "crag"): the repo's own scanned cliffs, faces and blocks let into the knolls the land
 ## has of its own (krator/land_shape.gd) and broken out of the held ground here and there, by the biomes' rules. Headless: the planner's records
 ## are read, and what the streamer makes of them; how they look is for tests/xanadu_terrain_look.gd. And the class "ledge": the rock that breaks out of
-## a hillside, along its beds or in ribs down it.
+## a hillside, along its beds or in ribs down it. And "lone": strays half sunk in the turf.
 ##   godot --headless --path godot --script res://tests/xanadu_crags_test.gd [-- --no-crags | --no-ledges | --no-wide-ground]
 ## Needs godot/data/xanadu-drawn (openworld/xanadu-sphere/tools/bake_drawn_ground.py) and godot/data/hero/ground (git lfs pull).
 
@@ -94,6 +94,26 @@ func _ledges(region: RefCounted, lie: RefCounted, got: Dictionary) -> void:
 		return on_bed.call(_xz(r) + Vector2(n.x, n.z).normalized() * 34.0)).size()
 	ok("  where the rock lies in beds, at a hard one's height", bedded.size() > 200 and on > 0.75 * bedded.size(), "%d of %d" % [on, bedded.size()])
 	ok("  negative: thirty steps down the slope from them there is none", beside < 0.45 * bedded.size(), "%d of %d" % [beside, bedded.size()])
+
+
+# strays in the turf: the class "lone"
+func _lone(got: Dictionary, km2: float) -> void:
+	var per := {}
+	for id: String in got:
+		per[id] = (got[id] as Array).filter(func(r: Dictionary) -> bool: return r["cls"] == "lone")
+	var L: Array = per["High Rift"]
+	ok("lone blocks lie in the turf, and more of them in a craggy country", L.size() > 40.0 * km2 and L.size() > 1.4 * (per["Catch"] as Array).size() and not (per["Catch"] as Array).is_empty(),
+		"a square km has " + ", ".join(PackedStringArray(per.keys().map(func(id: String) -> String: return "%s %.0f" % [id, (per[id] as Array).size() / km2]))))
+	var wide := L.map(func(r: Dictionary) -> float: return 2.0 * float(r["r"]))
+	wide.sort()
+	ok("  most of them small, and a few as tall as a man", wide[wide.size() / 2] < 2.0 and wide.back() > 2.4 and wide[0] > 0.5, "%.1f m corner to corner by and large, %.1f to %.1f" % [wide[wide.size() / 2], wide[0], wide.back()])
+	# (in some squares of 128 m many, in others none: were they strewn evenly, all but one in a hundred would have some)
+	var on := {}
+	for r: Dictionary in L:
+		on[Vector2i(floori(_xz(r).x / 128.0), floori(_xz(r).y / 128.0))] = true
+	var squares := km2 / pow(0.128, 2.0)
+	var even := 1.0 - exp(-L.size() / squares)
+	ok("  here several and there none", on.size() < 0.88 * even * squares, "in %d of %.0f squares of 128 m; strewn evenly they would be in %.0f" % [on.size(), squares, even * squares])
 
 
 # along the trails that are worn into the ground (krator/land_ways.gd): three kilometres of each, 48 m to either hand
@@ -222,7 +242,7 @@ func _run() -> void:
 	var lost := 0
 	var lying := 0
 	for r: Dictionary in hr:
-		if r["geo"] in ["long", "tall", "block"]:
+		if r["geo"] in ["long", "tall", "block"] and r["cls"] != "lone":
 			lying += 1
 			var d := INF
 			for w: Dictionary in W:
@@ -231,6 +251,7 @@ func _run() -> void:
 	ok("what has broken off lies by a wall, whichever ring draws that", lying > 50 and lost <= 0.03 * lying, "%d of %d lie alone" % [lost, lying])
 	ok("the far ring has the large ones, the near one the small", hr.all(func(r: Dictionary) -> bool: return r["cls"] == "ledge" or (r["geo"] == "cliff") == (r["tier"] == "far")))
 	_ledges(region, lie, got)
+	_lone(got, km2)
 
 	# SEATED, by the scans' own points and not by the box the planner goes by
 	var D: Dictionary = ctx["D"]
@@ -268,6 +289,24 @@ func _run() -> void:
 	var one: Dictionary = (W[0] as Dictionary).duplicate()
 	one["xf"] = (one["xf"] as Transform3D).translated(Vector3.UP * float(one["h"]))
 	ok("  negative: one lifted by its own height is not", float(lift.call(one)) > 0.5)
+	# a scan taken from in front is cut off higher before than behind
+	var fronts := 0
+	var hang := 0
+	var once := 0
+	for r: Dictionary in all:
+		var meta: Dictionary = (Cat.data()["meta"] as Dictionary)["own/" + str(r["geo"])]
+		if (meta["rim"] as Array).is_empty():
+			continue
+		fronts += 1
+		var xf: Transform3D = r["xf"]
+		var gap := -INF
+		for q: Vector3 in meta["rim"]:
+			var p := xf * q
+			gap = maxf(gap, p.y - float(region.call("height_at", p.x, p.z)))
+		hang += 1 if gap > 0.10 else 0
+		once += 1 if gap + float(Scatter.seat_y(region, xf.basis, meta["sup"], xf.origin.x, xf.origin.z)["y"]) - Crag.DEEP * float(r["h"]) - xf.origin.y > 0.10 else 0
+	ok("so is the lower edge of its front: one does not see under it", fronts > 500 and hang < 0.01 * fronts, "%d of %d stand open" % [hang, fronts])
+	ok("  negative: let in by their lowest points alone, five times as many as that and more would", once > 0.05 * fronts, "%d of them" % once)
 	ok("and stands out of it", not up.is_empty() and up[up.size() / 10] > 0.9 and up[up.size() / 2] > 2.0, "cliffs %.1f m over the turf in the middle, %.1f to %.1f" % [up[up.size() / 2] if up else 0.0, up[0] if up else 0.0, up.back() if up else 0.0])
 	ok("none on a wall, in running water or on a trail", steep > cos(deg_to_rad(62.0)) and wet == 0 and trail == 0, "steepest %.0f degrees, %d in water, %d on a trail" % [rad_to_deg(acos(steep)), wet, trail])
 	# a yard round one that stands
@@ -336,9 +375,13 @@ func _run() -> void:
 	var bare: Array = wall.call()
 	BiomeSoils.switch_on(region.get("mat_ground"), off)
 	Cat.crag_walls(region.get("mat_ground"))
-	var pics := mats[0].get_shader_parameter("wall_n") as Texture2DArray
+	var pics := mats[0].get_shader_parameter("soil_n") as Texture2DArray
+	var grain: int = mats[0].get_shader_parameter("grain_at")
+	var soils: Array = BiomeSoils.read(BiomeSoils.PACK + "soils.json")["soils"]
+	ok("near by they have the grain of a picture that is made to repeat", mats.all(func(m: ShaderMaterial) -> bool: return m.get_shader_parameter("grain_at") == grain)
+		and grain >= 0 and soils[grain]["id"] == "granite" and mats[0].get_shader_parameter("soil_c") is Texture2DArray, "layer %d" % grain)
 	if OS.get_cmdline_user_args().has("--no-wide-ground"):
-		ok("--no-wide-ground: their blind sides keep a stone's grain", wall.call().all(func(n: int) -> bool: return n == -1) and pics == null)
+		ok("--no-wide-ground: their blind sides keep that grain and no more", wall.call().all(func(n: int) -> bool: return n == -1))
 	else:
 		ok("their blind sides wear the land's own wall of scans", mats.size() == 6 and pics != null and wall.call().all(func(n: int) -> bool: return n >= 0 and n < pics.get_layers()), "layer %s of %d" % [wall.call(), pics.get_layers() if pics else 0])
 		ok("  negative: not where the ground is not drawn by the biomes' soils", bare.all(func(n: int) -> bool: return n == -1), str(bare))

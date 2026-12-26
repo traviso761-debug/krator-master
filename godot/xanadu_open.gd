@@ -273,6 +273,7 @@ func _setup_life() -> void:
 		flora = XaFlora.new()
 		flora.name = "XanaduFlora"
 		flora.set("lie", biome_lie())
+		flora.set("boulders", OS.get_cmdline_user_args().has("--no-rocks") or not KRockStream.crags_on(region, biome_lie()))
 		land_green = LandGreen.make(biome_lie())
 		anchor.add_child(flora)
 		metrics["flora_loaded"] = bool(flora.call("setup", self, region, cam))

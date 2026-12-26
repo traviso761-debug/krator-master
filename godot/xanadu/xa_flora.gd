@@ -44,6 +44,7 @@ var maquis_on := true
 var region: RefCounted = null
 var towns_r: Array = []             # [x, z, core r, footprint r] in the scene frame
 var lie: RefCounted = null          # the biomes' rules for what grows where (krator/biome_lie.gd), where the ground is drawn by them (--soils)
+var boulders := true                # false: scanned blocks lie in the turf instead of the kit's smooth striped ones (krator/rocks/krock_crag.gd _lone)
 var trail_bins := {}                # Vector2i (TRAIL_BIN cells, scene frame) -> true
 var way_bins := {}                  # the same of the trails worn into the ground, for the sward alone (xa_sampler.gd kept_out)
 var _ways: RefCounted = null
@@ -3905,6 +3906,8 @@ func _cluster_species(x: float, z: float, y: float, u: float, u2: float) -> Stri
 		# plate on every stone; the loose rock there is the rock stream's, krator/rocks)
 		if lie == null:
 			return base
+		if not boulders:
+			return ""
 		var zb := zones(x, z, y)
 		return base if _country_green(x, z, y, zb) and not _too_cold(x, z, y, zb) else ""
 	if not has_ori:

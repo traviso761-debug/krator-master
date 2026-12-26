@@ -38,4 +38,10 @@ float klight_horizon(vec3 wp) {
 	return klight_horizon_from(wp, 256.0, 22);
 }
 
+// THE HILLSIDE'S OWN SHADE, for what stands a few metres over ground that climbs so (metres a metre along x and z) past the sun's shadow map: a slope
+// turned from the sun shades its ledges and its shrubs too, and the march above first looks 256 m away, over the brow of many a hill
+float klight_lee(vec2 climb) {
+	return atm_sun_dir.y <= 0.0 ? 1.0 : smoothstep(-0.05, 0.10, dot(normalize(vec3(-climb.x, 1.0, -climb.y)), normalize(atm_sun_dir)));
+}
+
 #endif

@@ -20,6 +20,8 @@ const OWN_FILE := "res://data/hero/ground/rocks.bin"
 const OWN_SCAN := "res://data/hero/ground/tex/scan_b3_"
 const OWN_LOOK := preload("res://shaders/near/field_stone.gdshader")
 const CRAG_LOOK := preload("res://shaders/near/crag.gdshader")
+const GRAIN := "granite"      # the soil whose picture is standing rock's grain (crag_walls)
+const BiomeSoils := preload("res://krator/biome_soils.gd")
 const CRAG_PIECES := ["cliff", "face1", "face2", "long", "tall", "block"]
 const HeroGround := preload("res://krator/hero/ground/hero_ground.gd")
 
@@ -103,7 +105,6 @@ static func crags() -> bool:
 	var cs := HeroGround.pictures(names, "c")
 	var ns := HeroGround.pictures(names, "n")
 	var M := HeroGround.meshes(b)
-	var grain: Array = [_own_mat.get_shader_parameter("scan_c"), _own_mat.get_shader_parameter("scan_n")]
 	var tex := {}
 	for i in names.size():
 		tex[names[i]] = [ImageTexture.create_from_image(cs[i]), ImageTexture.create_from_image(ns[i])]
@@ -116,28 +117,35 @@ static func crags() -> bool:
 		(D["meta"] as Dictionary)[key] = {"aabb": bb, "r": 0.5 * Vector2(bb[3], bb[5]).length(), "h": bb[4]}
 		var shape := M[i].create_convex_shape(true, true)
 		((D["meta"] as Dictionary)[key] as Dictionary)["sup"] = _feet(M[i], bb) + (Array(shape.points) if shape != null else [])
+		((D["meta"] as Dictionary)[key] as Dictionary)["rim"] = _rim(M[i], bb) if FRONTS.has(n) else []
 		_variants[key] = {"mesh": M[i], "hull": shape.points if shape != null else PackedVector3Array(), "arrays": [], "lods": (s.get("lods", []) as Array).size()}
 		var m := ShaderMaterial.new()
 		m.shader = CRAG_LOOK
 		var t: Array = tex["scan_%s%d" % [s["set"], int(s["layer"])]]
 		m.set_shader_parameter("scan_c", t[0])
 		m.set_shader_parameter("scan_n", t[1])
-		m.set_shader_parameter("grain_c", grain[0])
-		m.set_shader_parameter("grain_n", grain[1])
 		m.set_shader_parameter("tall", float(bb[4]))
 		_crag_mats[n] = m
 	return true
 
 
-## the sides no scan shows (two thirds of a cliff or a face: it was taken from in front) wear the wall of scans the land's own cliffs wear, where the
-## ground is drawn by the biomes' soils (`ground`: its material, krator/biome_soils.gd); else a stone's grain and no more
+## what the scans lack comes from the soils' own pictures, where the ground is drawn by the biomes' soils (`ground`: its material,
+## krator/biome_soils.gd): a grain for whoever stands before them, and for the sides no scan shows (two thirds of a cliff or a face: it was taken
+## from in front) the wall of scans the land's own cliffs wear. Else the scans as they are
 static func crag_walls(ground: Variant) -> void:
 	var g := ground as ShaderMaterial
 	var at: Variant = g.get_shader_parameter("bs_wide_at") if g != null else null
-	var on := at != null and int(at) >= 0
+	var n := -1
+	if at != null:
+		var soils: Array = BiomeSoils.read(BiomeSoils.PACK + "soils.json").get("soils", [])
+		for i in soils.size():
+			if (soils[i] as Dictionary)["id"] == GRAIN:
+				n = i
 	for m: ShaderMaterial in _crag_mats.values():
-		m.set_shader_parameter("wall_n", g.get_shader_parameter("bs_n") if on else null)
-		m.set_shader_parameter("wall_at", int(at) if on else -1)
+		m.set_shader_parameter("soil_c", g.get_shader_parameter("bs_c") if n >= 0 else null)
+		m.set_shader_parameter("soil_n", g.get_shader_parameter("bs_n") if n >= 0 else null)
+		m.set_shader_parameter("grain_at", n)
+		m.set_shader_parameter("wall_at", int(at) if n >= 0 else -1)
 
 
 # the underside of a scan: the lowest point of each of FEET columns of its box. It is cut off as raggedly as it was broken, up to half its height
@@ -154,6 +162,26 @@ static func _feet(m: ArrayMesh, bb: Array) -> Array:
 		if low[c] == null or p.y < (low[c] as Vector3).y:
 			low[c] = p
 	return low.filter(func(p: Variant) -> bool: return p != null)
+
+
+# the lower edge of the front of a scan that was taken from in front: its lowest point in each of the middle RIM columns of RIM + 2. It lies up to a
+# seventh of the scan's height over the underside, whose lowest points are behind
+const FRONTS := ["cliff", "face1", "face2"]
+const RIM := 6
+
+static func _rim(m: ArrayMesh, bb: Array) -> Array:
+	var low: Array = []
+	low.resize(RIM + 2)
+	var A := m.surface_get_arrays(0)
+	var V: PackedVector3Array = A[Mesh.ARRAY_VERTEX]
+	var N: PackedVector3Array = A[Mesh.ARRAY_NORMAL]
+	var U: PackedVector2Array = A[Mesh.ARRAY_TEX_UV]
+	for i in V.size():
+		if U[i].x < 1.5 and N[i].z > 0.35:      # (what the scan shows, and looks this way)
+			var c := clampi(int((V[i].x - float(bb[0])) / float(bb[3]) * (RIM + 2)), 0, RIM + 1)
+			if low[c] == null or V[i].y < (low[c] as Vector3).y:
+				low[c] = V[i]
+	return low.slice(1, RIM + 1).filter(func(p: Variant) -> bool: return p != null)
 
 
 static func set_on(set_id: String) -> bool:

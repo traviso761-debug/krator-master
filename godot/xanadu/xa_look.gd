@@ -63,20 +63,21 @@ const REGIONS := {
 const DAY := {
 	"sun": Vector4(2.6, 1.7, 14.0, 36.0),        # times the shared sky's sun: .x to .z degrees up, .y from .w on
 	"warm": 0.90,                # how far its colour goes to what the air leaves of sunlight at that height (sky.gd sunlight)
-	"fill": 0.075,               # what lit ground all round throws back into the shade, as a share of the sun's light on the level (BOUNCE)
+	"fill": 0.10,                # what lit ground all round throws back into the shade, as a share of the sun's light on the level (BOUNCE)
 	"exposure": 1.0,             # times the shared sky's
 	"fog": 2.0, "aerial": 0.75, "scatter": 0.12,
 	"agx_contrast": 1.0, "saturation": 1.0, "contrast": 1.0, "brightness": 1.0,
 	"lift": Color(0.0, 0.0, 0.0), "gain": Color(1.0, 1.0, 1.0),
-	# (hero_grade.gd says what each is. `most` is low: this one also goes into houses and caves)
-	"grade": {"exposure": 0.95, "key": 0.21, "adapt": 0.62, "most": 2.8, "local": 0.10, "contrast": 1.14, "toe": 0.12, "vignette": 0.10,
-		"grain": 0.010, "balance": Vector4(0.0, 0.4, 0.5, 1.02)},
+	# (hero_grade.gd says what each is. `most` is low: this one also goes into houses and caves. `guard` is under a half: at 1 a pale cliff in the
+	# sun held a whole valley in the shade before it down to half its light, and `local` has to open that shade by itself)
+	"grade": {"exposure": 0.95, "key": 0.21, "adapt": 0.62, "most": 2.8, "guard": 0.4, "local": 0.18, "contrast": 1.14, "toe": 0.12, "vignette": 0.10,
+		"grain": 0.010, "balance": Vector4(0.0, 0.1, 0.5, 1.02)},
 }
 ## the same where there is no grade: the low tier, and a renderer without compositor effects
 const DAY_PLAIN := {
 	"sun": Vector4(2.0, 1.45, 14.0, 36.0),
 	"warm": 0.75,
-	"fill": 0.075, "exposure": 0.80,
+	"fill": 0.10, "exposure": 0.80,
 	"fog": 1.6, "aerial": 0.70, "scatter": 0.12,
 	"agx_contrast": 1.14, "saturation": 1.0, "contrast": 1.0, "brightness": 1.0,
 	"lift": Color(0.006, 0.008, 0.014), "gain": Color(1.0, 0.985, 0.955),

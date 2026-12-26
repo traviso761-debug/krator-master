@@ -3,7 +3,8 @@ extends SceneTree
 ##   & <godot> --headless --path godot --script res://tests/xanadu_bushes_test.gd '--' --drawn --no-flora --no-grass --no-life
 ## Each check has a negative. The look is judged on GPU shots on the RTX lane, not here.
 ##   - the lattice hash is es_ground.gdshader's hsh() (a known value; negative: a changed multiplier gives another);
-##   - the cells, offsets, radii and density field are the shader's (its text; negative: a changed constant is caught);
+##   - the cells, offsets, radii and density field are the shader's (its text, and the numbers its tile of cells is baked with;
+##     negatives: a changed constant is caught, another layer of the tile has others);
 ##   - round the start, bushes stand on the ground, off the water and the trails (negative: lifted 1 m, they miss it);
 ##   - they follow the eye (negative: the old set is not the new one's).
 
@@ -43,6 +44,29 @@ static func ref_hsh(x: int, z: int) -> float:
 	return float(h & 16777215) / 16777215.0
 
 
+## whether a layer of the baked cells has the bushes' own numbers: a cell's bush worked out from them is bush_of's
+static func bakes_as(bake: Dictionary, layer: int) -> bool:
+	var l: Dictionary = (bake["layers"] as Array)[layer]
+	var n := int(bake["tile_cells"])
+	if str(l["rad"]) != "bush":
+		return false
+	var seen := 0
+	for j in range(-40, 160, 3):
+		for i in range(-40, 160, 3):
+			var b: Array = XaBushes.bush_of(i, j)
+			if b.is_empty():
+				continue
+			var ti := posmod(i, n)
+			var tj := posmod(j, n)
+			var o := Vector2(XaBushes.hsh(ti + l["ox"][0], tj + l["ox"][1]), XaBushes.hsh(ti + l["oy"][0], tj + l["oy"][1])) * float(l["spread"][0]) + Vector2.ONE * float(l["spread"][1])
+			var at := Vector2(b[0], b[1]) / XaBushes.CELL + XaBushes.OFF - Vector2(i, j)
+			var r := (0.14 + 0.38 * pow(XaBushes.hsh(ti + l["rad_salt"][0], tj + l["rad_salt"][1]), 1.6)) * XaBushes.CELL
+			if at.distance_to(o) > 0.001 or absf(r - float(b[2])) > 0.001:
+				return false
+			seen += 1
+	return seen > 100
+
+
 func _process(_dt: float) -> bool:
 	frame += 1
 	if frame != 30:
@@ -52,15 +76,18 @@ func _process(_dt: float) -> bool:
 	ok("  negative: another multiplier gives another value", absf(hv - ref_hsh(4, -7)) > 1e-6)
 	var code := FileAccess.get_file_as_string("res://esper/es_ground.gdshader")
 	var want := ["float csz = lay == 0 ? 2.2 : (lay == 1 ? 8.0", "vec2 cg = sq / csz + vec2(3.7, 11.9) * float(lay);",
-		"vec2 o = vec2(hsh(c + vec2(5.0, 61.0 + float(lay) * 13.0)), hsh(c + vec2(83.0, 2.0 + float(lay) * 7.0))) * 0.7 + 0.15;",
-		"0.14 + 0.38 * pow(hsh(c + vec2(19.0, 3.0)), 1.6)", "cd = dn; cv = dv; ch = hsh(c + vec2(47.0, 29.0));",
+		"vec4 cl = cell_at(cg, float(lay));", "vec3 uv = vec3(cg * (1.0 / 128.0), layer);",
 		"float bden = 0.04 + 0.18 * smoothstep(0.45, 0.85, vn(sq * 0.006 + vec2(7.0, 3.0)));",
 		"uint h = uint(int(p.x) * 73856093) ^ uint(int(p.y) * 19349663);"]
 	var missing := []
 	for w: Variant in want:
 		if not code.contains(str(w)):
 			missing.append(w)
-	ok("the shader's bush cells are the bushes' (cells, offsets, radii, density)", missing.is_empty(), str(missing))
+	ok("the shader's bush cells are the bushes' (cells, density)", missing.is_empty(), str(missing))
+	# since 2026-12-11 it reads where a bush sits, how wide it is and its draw from a baked tile (tools/bake_ground_cells.py): the numbers that was baked with
+	var bake: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://esper/cells/ground_cells.json"))
+	ok("and the tile it reads them from is baked with the bushes' own (offsets, radii, draws)", bakes_as(bake, 1) and is_equal_approx(float(bake["tile_cells"]), XaBushes.TILE))
+	ok("  negative: the clumps' layer is baked with others", not bakes_as(bake, 2))
 	ok("  negative: a changed cell size is caught", not code.contains("(lay == 1 ? 9.0"))
 	# the bushes on their own (the scene's plants do not come up headless): the sward's sampler on the scene's ground, no trails
 	ok("the scene wires them in (xanadu_open.gd: XaBushes under the anchor with the sward's sampler)",

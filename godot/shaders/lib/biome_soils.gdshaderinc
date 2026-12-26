@@ -320,8 +320,10 @@ vec3 bs_gullies(vec2 q, vec3 nrm, float macro, float px, vec3 has) {
 // swells or shrinks as one walks. Each a lean, a light and dark, and how open to the sky it lies, all of them round their own means.
 
 // the open ground's reading: from above where it is level. (Seen along its valley a hillside is four times foreshortened and more, and what is round on
-// the map is a brush stroke there. So on a slope the picture lies by its height and along its contours, drawn out three times as long as high, as a
+// the map is a brush stroke there. So on a slope the picture lies by its height and along its contours, drawn out twice as long as high, as a
 // hillside's own ledges and sheep walks run.) One passes into the other over some ten degrees, and one that looks between two sides is read from both.
+// (And at the size at which its hummocks and stones are a few pixels wide: as large as its own pixels allow they were forty, one to a run of rubble, so
+// red screes lay flat on the hill and turf was painted with a broad brush)
 // xy: how it leans, as the world lies (x, z), z its light and dark, w how open it lies; all of them round 0
 vec4 bs_open(int layer, vec3 ps, vec3 nrm, uvec3 grad) {
 	float level = smoothstep(0.89, 0.965, nrm.y);
@@ -340,16 +342,17 @@ vec4 bs_open(int layer, vec3 ps, vec3 nrm, uvec3 grad) {
 		vec2 gy = unpackHalf2x16(grad.y);
 		if (side > 0) {
 			vec2 up2 = unpackHalf2x16(grad.z);
-			at = vec2(side == 2 ? at.y : at.x, ps.y * 4.5) / 3.0;
-			gx = vec2(side == 2 ? gx.y : gx.x, up2.x * 4.5) / 3.0;
-			gy = vec2(side == 2 ? gy.y : gy.x, up2.y * 4.5) / 3.0;
+			at = vec2(side == 2 ? at.y : at.x, ps.y) * vec2(0.6, 1.2);
+			gx = vec2(side == 2 ? gx.y : gx.x, up2.x) * vec2(0.6, 1.2);
+			gy = vec2(side == 2 ? gy.y : gy.x, up2.y) * vec2(0.6, 1.2);
 		}
-		float l = clamp((0.5 * log2(max(length(gx) * length(gy), 1.0e-6)) + 3.55) / 1.963, 0.0, 1.999);
+		float l = clamp((0.5 * log2(max(length(gx) * length(gy), 1.0e-6)) + 0.55) / 1.963, 0.0, 1.999);
 		int n = k - 3 * side;
 		w *= n == 0 ? 1.0 - fract(l) : (n == 1 ? 1.0 : fract(l));
 		// (and what is still drawn out thin, the level ground far off, only hints at it)
 		w *= 0.3 + 0.7 * smoothstep(0.10, 0.45, 2.0 * abs(gx.x * gy.y - gx.y * gy.x) / (dot(gx, gx) + dot(gy, gy)));
-		float per = exp2(-1.963 * (float(n) + floor(l))) / 43.0;
+		// (rubble's broadest reading is drawn out down the slope instead, in runs, as it comes down)
+		vec2 per = exp2(-1.963 * (float(n) + floor(l))) / 43.0 * (side > 0 && layer + n == 4 ? vec2(7.0, 0.6) : vec2(1.0));
 		vec4 v = (textureGrad(bs_n, vec3(at * per + vec2(0.37, 0.61) * float(n), float(bs_wide_at + layer)), gx * per, gy * per)
 			- vec4(0.5, 0.5, 0.5, layer == 1 ? 0.600 : 0.698)) * w;
 		if (side == 0) {
@@ -378,7 +381,7 @@ uvec2 bs_face(vec3 ps, vec3 nrm, uvec3 grad, float much) {
 		}
 		vec2 gx = vec2(east ? unpackHalf2x16(grad.x).y : unpackHalf2x16(grad.x).x, -unpackHalf2x16(grad.z).x);
 		vec2 gy = vec2(east ? unpackHalf2x16(grad.y).y : unpackHalf2x16(grad.y).x, -unpackHalf2x16(grad.z).y);
-		float l = clamp((0.5 * log2(max(length(gx) * length(gy), 1.0e-6)) + 3.55) / 1.963, 0.0, 1.999);
+		float l = clamp((0.5 * log2(max(length(gx) * length(gy), 1.0e-6)) + 2.55) / 1.963, 0.0, 1.999);
 		int n = east ? k - 3 : k;
 		w *= n == 0 ? 1.0 - fract(l) : (n == 1 ? 1.0 : fract(l));
 		float per = exp2(-1.963 * (float(n) + floor(l))) / 43.0;
@@ -668,6 +671,15 @@ float bs_trod(float way, float fray, vec3 dx, vec3 dy) {
 	return clamp((slim - a) / soft + 0.5, 0.0, 1.0) - clamp((-slim - a) / soft + 0.5, 0.0, 1.0);
 }
 
+// how far a hillside is seen as from afar, its rock, rubble and turf in tongues down the slope (bs_ground)
+float bs_aslant(float up, float pxm) {
+#ifdef NEAR_LIE
+	return 0.0;
+#else
+	return bs_wide_at < 0 ? 0.0 : smoothstep(0.25, 1.1, pxm) * smoothstep(0.95, 0.88, up);
+#endif
+}
+
 // the pixel's ground. pw: the place for the textures (camera-tiled), ps: the scene frame's place (the noise and the beds stay put
 // through a rebase), dx, dy: the place's screen derivatives, up: how level the ground stands (its sheer faces classed by themselves),
 // wet: the vertex's own wetness, detail: how much of the soils' grain turns the light here, broad: the ground's broadest light and dark,
@@ -675,6 +687,9 @@ float bs_trod(float way, float fray, vec3 dx, vec3 dy) {
 BsGround bs_ground(vec3 pw, vec3 ps, vec3 dx, vec3 dy, vec3 nrm, float up, float wet, float eye, float detail, vec3 broad, float way) {
 	BsGround o;
 	vec2 q = ps.xz;
+	// (a brow seen edge on has kilometres in a pixel, and half a float ends at 65,504: past that the readings were no numbers, black specks on far ridges)
+	dx = clamp(dx, vec3(-4096.0), vec3(4096.0));
+	dy = clamp(dy, vec3(-4096.0), vec3(4096.0));
 	// (what must wait for the pictures waits in half the room: here the place's derivatives and the pixel's size along the ground and up a face)
 	uvec3 grad = uvec3(packHalf2x16(dx.xz), packHalf2x16(dy.xz), packHalf2x16(vec2(dx.y, dy.y)));
 	uint px = packHalf2x16(vec2(max(length(dx.xz), length(dy.xz)), max(abs(dx.y), abs(dy.y))));
@@ -716,6 +731,34 @@ BsGround bs_ground(vec3 pw, vec3 ps, vec3 dx, vec3 dy, vec3 nrm, float up, float
 	// foot or a yard high, where its drifts lie (the same noises), and between them hollows. Only how they lean is drawn: a low sun shows it
 	vec2 rise = 1.9 * r40 + 0.75 * r16 + 0.22 * r6 + 4.0 * (1.0 - smoothstep(16.0, 48.0, pxm)) * broad.yz;
 	uint swell = packHalf2x16(clamp(-rise, vec2(-0.30), vec2(0.30)) * smoothstep(14.0, 60.0, eye) * smoothstep(0.72, 0.94, up));
+	// (over it all: past the first metres the grain alone reads as felt, and past the drawn stones the drifts have to say what they are)
+	// (What hangs on the eye goes into the colour alone, below: the snow and the wet ground are cut by this one, and their edges crept as one came nearer)
+	o.slow = 0.38 * fray + 0.16 * n6 + 0.24 * n16 + 0.18 * n40;
+	float torn = 2.5 * (1.0 - 0.27 * smoothstep(0.0, 11.0, pxm)) * (1.0 - smoothstep(12.5, 29.0, pxm));
+#ifndef NEAR_LIE
+	// FROM AFAR (past some fifty metres) a hillside is seen aslant: many metres of its fall in a pixel and few of its width. The round drifts that tear the
+	// soils' limits are finer than that, and rock, rubble and turf met as an airbrush lays them. There the drifts of sixteen metres make room for others
+	// that lie long down the slope: tongues thirty metres wide, ten and three, five times as long. (In their place and not beside them: a number more
+	// held from here on, and the shader is past the 95. Which way is down: to an eighth of the circle, and where two eighths meet it wanders with
+	// the drifts. Their edges are as sharp as the pixel can show: any sharper is a soldier's coat)
+	float aslant = bs_aslant(up, pxm);
+	if (aslant > 0.0) {
+		float a = floor(atan(nrm.z, nrm.x) * 1.27324 + n40 * 0.9 + 0.5) * 0.785398;
+		vec2 dn = vec2(cos(a), sin(a));
+		vec4 r = abs(vec4(dot(dx.xz, dn), dot(dy.xz, dn), dn.x * dx.z - dn.y * dx.x, dn.x * dy.z - dn.y * dy.x));      // (a pixel's reach down it, and across)
+		float fine = max(max(r.x, r.y) * 0.02, max(r.z, r.w) * 0.10);
+		// (each one's end lies a third of its length past its neighbour's: level with each other they were a row of slabs)
+		float ac = dn.x * q.y - dn.y * q.x;
+		vec2 w = vec2(dot(q, dn) * 0.02 + ac * 0.037, ac * 0.10 + 0.7 * n16);
+		float tongue = 0.55 * bs_vn(w * 0.31 + vec2(7.0, 2.0), 0.31 * fine) + 0.50 * bs_vn(w + vec2(3.0, 19.0), 1.4 * fine)
+			+ 0.30 * bs_vn(w * 3.1 + vec2(11.0, 5.0), 4.3 * fine) - 0.675;
+		n16 = mix(n16, tongue, aslant);
+		torn += 1.0 * aslant * (1.0 - smoothstep(0.05, 0.30, fine));
+	}
+#endif
+	// (the field that tears the shares, and how hard: drifts of forty metres, their banks broken at sixteen, at six, and frayed down to one.
+	// No size may be left out: where the next finer one falls under a pixel and nothing stands between, the banks are smooth, and drifts are spots)
+	uint tear = packHalf2x16(vec2(0.62 * n40 + 0.44 * n16 + 0.32 * n6 + 0.28 * fray, torn));
 	// WHERE: the two biomes, and the metres to their line
 	vec2 uv = (q - bs_box.xy) * bs_box.zw;
 	vec4 mp = textureLod(bs_map, uv, 0.0);
@@ -738,12 +781,6 @@ BsGround bs_ground(vec3 pw, vec3 ps, vec3 dx, vec3 dy, vec3 nrm, float up, float
 	float rain = mp.a * 4080.0;
 	int ra = int(q0.x + 0.5);
 	int rb = int(q0.y + 0.5);
-	// (over it all: past the first metres the grain alone reads as felt, and past the drawn stones the drifts have to say what they are)
-	// (What hangs on the eye goes into the colour alone, below: the snow and the wet ground are cut by this one, and their edges crept as one came nearer)
-	o.slow = 0.38 * fray + 0.16 * n6 + 0.24 * n16 + 0.18 * n40;
-	// (the field that tears the shares, and how hard: drifts of forty metres, their banks broken at sixteen, at six, and frayed down to one.
-	// No size may be left out: where the next finer one falls under a pixel and nothing stands between, the banks are smooth, and drifts are spots)
-	uint tear = packHalf2x16(vec2(0.62 * n40 + 0.44 * n16 + 0.32 * n6 + 0.28 * fray, 2.5 * (1.0 - 0.27 * smoothstep(0.0, 11.0, pxm)) * (1.0 - smoothstep(12.5, 29.0, pxm))));
 	float kb = d < 0.0 ? 0.0 : 1.0;      // the second biome's share: of the soils, of the rock
 	float kr = kb;
 	float line = 1.0e6;
@@ -772,9 +809,10 @@ BsGround bs_ground(vec3 pw, vec3 ps, vec3 dx, vec3 dy, vec3 nrm, float up, float
 	// taken crosswise, do not either: gravel lies where the least grows)
 	float between = q1.y > 0.0 && abs(line) < q1.z ? bs_torn(q1.y * (1.0 - smoothstep(0.35 * q1.z, q1.z, abs(line))),
 		1.08 * (gn - 0.5) + 0.455 * f3 - 0.525 * fray, unpackHalf2x16(tear).y) : 0.0;
-	float thin = max(0.30, smoothstep(0.25, 0.80, pxm * 0.017));      // (how far the grass is its mean: some grows on the bare spots, or a meadow is a cow)
 	vec2 pat = vec2(min(kb, kr) < 0.997 ? bs_patches(ra, qw, pxm, fray + 0.7 * n6) : 0.0, max(kb, kr) > 0.003 ? bs_patches(rb, qw, pxm, fray + 0.7 * n6) : 0.0);
-	float up_j = clamp(up + n16 * 0.05 + n40 * 0.05 + fray * 0.07, 0.0, 1.0);
+	// (how level it lies, for the rock's limit and for the soils': the tongues push the one down where they push the other up, for ribs of rock stand
+	// between the runs of rubble. Both one way, and each patch of rock had a ring of rubble round it, a fried egg)
+	uint lies = packHalf2x16(clamp(vec2(up + n40 * 0.05 + fray * 0.07) + n16 * mix(vec2(0.05), vec2(-0.20, 0.20), bs_aslant(up, pxm)), 0.0, 1.0));
 	float yj = ps.y + (macro - 0.5) * 150.0 + n40 * 40.0;
 	float low = smoothstep(0.10, 0.62, dish + n40 * 0.5);
 	float bog = smoothstep(0.35, 0.8, wet + n40 * 0.6 + n16 * 0.3 + fray * 0.5);      // (the wetness is the land's cells': bare, a bank is a saw)
@@ -798,20 +836,23 @@ BsGround bs_ground(vec3 pw, vec3 ps, vec3 dx, vec3 dy, vec3 nrm, float up, float
 	for (int s = 0; s < 2; s++) {
 		float ks = s == 0 ? 1.0 - kb : kb;
 		float kf = s == 0 ? 1.0 - kr : kr;
-		if (max(ks, kf) <= 0.003) {
+		// (their sum: the larger of the two is what the patches ask above, the compiler made one number of both, and it waited here through the
+		// first biome's whole turn: past the 95, a quarter of the shader's speed)
+		if (ks + kf <= 0.004) {
 			continue;
 		}
 		int row = s == 0 ? ra : rb;
 		// (each part of the row is fetched where it is used: all of it at the top would wait through the lot, twenty numbers)
 		vec4 p1 = bs_t(32, row);
 		vec2 tr = unpackHalf2x16(tear);
-		float rk = bs_short(1.0 - smoothstep(p1.y, p1.x, up_j), tr.y);
+		vec2 up_j = unpackHalf2x16(lies);
+		float rk = bs_short(1.0 - smoothstep(p1.y, p1.x, up_j.x), tr.y);
 		o.rock += rk * kf;
 		float rest = 1.0 - rk;
 		vec4 p0 = bs_t(31, row);
-		float sc = bs_short(1.0 - smoothstep(p0.w, p0.z, up_j), tr.y) * rest;
+		float sc = bs_short(1.0 - smoothstep(p0.w, p0.z, up_j.y), tr.y) * rest;
 		rest -= sc;
-		float sl = bs_short(1.0 - smoothstep(p0.y, p0.x, up_j), tr.y) * rest;
+		float sl = bs_short(1.0 - smoothstep(p0.y, p0.x, up_j.y), tr.y) * rest;
 		rest -= sl;
 		vec4 p2 = bs_t(33, row);
 		float hk = bs_torn(smoothstep(p2.x, p2.y, yj), tr.x, tr.y);
@@ -823,7 +864,11 @@ BsGround bs_ground(vec3 pw, vec3 ps, vec3 dx, vec3 dy, vec3 nrm, float up, float
 		float broken = hi * max(pa, 0.0);
 		sc += broken;
 		hi -= broken;
-		float ho = bs_torn(max(low * p2.z, bog), tr.x, tr.y) * rest * smoothstep(p2.w, p2.w + 0.0085, up);      // (a salt or a clay pan lies level; the others' limit is under any slope)
+		float ho = max(low * p2.z, bog);
+		// (what of a hollow grows no grass is its lowest middle, and the grass a ring round it. One share all over, the few stones that stood highest in
+		// the picture of its cobbles came through the turf in every tile: a paving, a slab to every step)
+		float core = bs_torn(ho * (p2.w < 0.0 ? 1.0 + p2.w : 0.65), tr.x, tr.y);
+		ho = bs_torn(ho, tr.x, tr.y) * rest * smoothstep(p2.w, p2.w + 0.0085, up);      // (a salt or a clay pan lies level; the others' limit is under any slope)
 		rest -= ho;
 		pa = abs(pa) * rest;
 		rest -= pa;
@@ -833,8 +878,9 @@ BsGround bs_ground(vec3 pw, vec3 ps, vec3 dx, vec3 dy, vec3 nrm, float up, float
 		float gc = clamp((p4.z * smoothstep(p4.x, p4.y, rain) + 0.12 * dish) * (1.0 - smoothstep(p5.z, p5.w, yj)), 0.004, 0.996);
 		float gt = 0.5 + BS_GRASS * log(gc / (1.0 - gc));   // the noise's own spread, so the share is the share
 		float ge = 0.06 + 0.09 * smoothstep(0.3, 3.0, pxm);
+		float thin = max(0.30, smoothstep(0.25, 0.80, pxm * 0.017));      // (how far the grass is its mean: some grows on the bare spots, or a meadow is a cow)
 		float gr = mix(smoothstep(gn - ge, gn + ge, gt), gc, thin);
-		float hg = gr * (p2.w < 0.0 ? -p2.w : 0.35);      // (a pan's floor is bare, a meadow is greenest there)
+		float hg = gr * (1.0 - core);
 		float grass = gr * (rest + pa + sl * 0.75) + ho * hg;
 		rest *= 1.0 - gr;
 		pa *= 1.0 - gr;
@@ -887,7 +933,8 @@ BsGround bs_ground(vec3 pw, vec3 ps, vec3 dx, vec3 dy, vec3 nrm, float up, float
 		all = mix(all * soil, bs_t(57, row).rgb * (1.0 - o.rock), trod);
 		o.sward *= 1.0 - trod;
 	}
-	all *= (1.0 + (0.18 * n16 + 0.30 * n40) * smoothstep(30.0, 140.0, eye)) / max(1.0 - o.rock, 0.004);
+	// (and a hillside's runs of rubble are not of one colour: each brings down its own)
+	all *= (1.0 + (mix(0.18, 0.50, bs_aslant(up, pxm)) * n16 + 0.30 * n40) * smoothstep(30.0, 140.0, eye)) / max(1.0 - o.rock, 0.004);
 	// THE CLIMATE: the woods and the snow pass over a kilometre and more, not at the line, so they have a smooth map of their own
 	vec4 cl = textureLod(bs_climate, uv, 0.0);
 	o.snow_y = cl.r;
@@ -916,7 +963,7 @@ BsGround bs_ground(vec3 pw, vec3 ps, vec3 dx, vec3 dy, vec3 nrm, float up, float
 			if (much > 0.01) {
 				bool turf = grass > broken;
 				vec4 w = bs_open(turf ? 1 : 2, ps, nrm, grad) * much;
-				vec3 c = vec3(unpackHalf2x16(held.y), unpackHalf2x16(held.z).x) * (1.0 + w.z * (turf ? vec3(2.2, 1.7, 0.7) : vec3(1.8))) * clamp(1.0 + 0.85 * w.w, 0.35, 1.35);
+				vec3 c = vec3(unpackHalf2x16(held.y), unpackHalf2x16(held.z).x) * (1.0 + w.z * (turf ? vec3(2.2, 1.7, 0.7) : vec3(3.0))) * clamp(1.0 + (turf ? 1.05 : 1.6) * w.w, 0.35, 1.40);
 				held.y = packHalf2x16(c.rg);
 				held.z = packHalf2x16(vec2(c.b, unpackHalf2x16(held.z).y));
 				scan.x = packHalf2x16(0.71 * w.xy);
@@ -980,6 +1027,10 @@ BsGround bs_ground(vec3 pw, vec3 ps, vec3 dx, vec3 dy, vec3 nrm, float up, float
 		a = bs_soil(two & 8191, unpackHalf2x16(held.w).y, pw.xz, grad, eye, unpackHalf2x16(edge).x);
 		float s2 = unpackHalf2x16(held.x).x;
 		if (s2 > 0.012) {
+			// (the lesser of the two stands in clumps of a step or two, and the other between them in scars. By their reliefs alone, a third of the ground
+			// all over was the same tufts, or the same few stones, of a picture in every tile of it: in rows, or laid as paving. Which of the two a clump
+			// is of hangs on their names and not on their order: where the lesser becomes the greater the clumps ran into scars at a ruled line)
+			s2 = bs_torn(s2, ((two & 8191) < (two >> 13) ? 1.75 : -1.75) * unpackHalf2x16(edge).y, 4.0 - 4.0 * smoothstep(10.0, 45.0, eye));
 			uvec2 grain = uvec2(packHalf2x16(a.g.xy), packHalf2x16(a.g.zw));
 			BsSoil b = bs_soil(two >> 13, unpackHalf2x16(held.w).y, pw.xz, grad, eye, unpackHalf2x16(edge).x);
 			float k = bs_over(s2, a.h, b.h, grad);

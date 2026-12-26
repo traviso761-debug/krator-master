@@ -9,11 +9,13 @@ render_mode cull_disabled, skip_vertex_transform;      // (a joint in a scan is 
 
 uniform sampler2D scan_c : source_color, filter_linear_mipmap_anisotropic, repeat_enable;      // the piece's own picture, a its relief
 uniform sampler2D scan_n : filter_linear_mipmap_anisotropic, repeat_enable;                    // its bumps, a its hollows' shade
-uniform sampler2D grain_c : source_color, filter_linear_mipmap, repeat_enable;                 // a stone's, for the sides no scan shows and for what is
-uniform sampler2D grain_n : filter_linear_mipmap, repeat_enable;                               // nearer than the scan was taken
 uniform float tall = 1.0;                       // the piece's height unscaled, metres
-uniform sampler2DArray wall_n : filter_linear_mipmap_anisotropic, repeat_enable;               // the soils' pictures (krator/biome_soils.gd bs_n): the
-uniform int wall_at = -1;                       // one of them that is a whole wall of these scans (tools/hero_ground/bake_wide.py), -1: none
+uniform sampler2DArray soil_c : source_color, filter_linear_mipmap_anisotropic, repeat_enable; // the soils' pictures (krator/biome_soils.gd bs_c, bs_n)
+uniform sampler2DArray soil_n : filter_linear_mipmap_anisotropic, repeat_enable;
+uniform int grain_at = -1;                      // the one of them that is this rock's grain, granite: for what is nearer than the scan was taken, and
+                                                // for the sides no scan shows. (A loose stone's own picture did for it once. That is a sheet of ten
+                                                // stones and not a tile: laid on again and again it drew rows of dark bricks on the rock.) -1: none
+uniform int wall_at = -1;                       // the one that is a whole wall of these scans (tools/hero_ground/bake_wide.py), -1: none
 
 const float WALL_M = 27.0;                      // metres a tile of it is laid at on a piece of the scan's own size
 
@@ -26,6 +28,7 @@ varying flat vec3 v_id;          // its number, how green its place is, metres o
 varying float v_over;            // metres over the turf
 varying vec3 v_r;                // the place from the piece's own, as the world lies
 varying flat float v_size;       // how large it stands beside its scan
+varying flat float v_lee;        // the sun the slope it stands on leaves it
 varying flat float v_hand;       // -1 where the piece is its own mirror image: its fronts are wound the other way
 
 void vertex() {
@@ -38,6 +41,7 @@ void vertex() {
 	v_r = v_w - at;
 	v_size = sqrt(s.y);
 	v_hand = sign(dot(cross(m[0], m[1]), m[2]));
+	v_lee = klight_lee(INSTANCE_CUSTOM.xy);
 	v_rock = COLOR.rgb;
 	v_over = v_w.y - COLOR.a - dot(INSTANCE_CUSTOM.xy, v_w.xz - at.xz);
 	vec3 q = floor(mod(vec3(INSTANCE_CUSTOM.z, INSTANCE_CUSTOM.z / 256.0, INSTANCE_CUSTOM.z / 65536.0), 256.0)) / 255.0;
@@ -60,8 +64,30 @@ float cr_vn(vec2 p) {
 	return mix(mix(cr_h(i), cr_h(i + vec2(1.0, 0.0)), f.x), mix(cr_h(i + vec2(0.0, 1.0)), cr_h(i + vec2(1.0, 1.0)), f.x), f.y);
 }
 
-// the stone's picture laid on from three sides, `size` metres a tile: how light, and in dn how it bends the face, in low how open it lies
+// the rock's grain from one side: xy how it leans, z its light, 1 on the whole, w how open it lies. Read at two places that drift into each other every
+// tile or two: a crack that comes again every metre and a half is a wallpaper on a face of fifteen
+vec4 cr_grain(vec2 uv, vec2 gx, vec2 gy) {
+	float k = 6.0 * cr_vn(uv * 0.43 + 11.0);
+	float f = smoothstep(0.35, 0.65, fract(k));
+	vec4 s = vec4(0.0);
+	for (int n = 0; n < 2; n++) {
+		float much = n == 0 ? 1.0 - f : f;
+		if (much > 0.0) {
+			vec3 at = vec3(uv + sin(vec2(3.0, 7.0) * (floor(k) + float(n))), float(grain_at));
+			vec4 a = textureGrad(soil_n, at, gx, gy);
+			s += much * vec4(a.xy * 2.0 - 1.0, dot(textureGrad(soil_c, at, gx, gy).rgb, vec3(0.333)) / 0.41, a.a);
+		}
+	}
+	return s;
+}
+
+// laid on from three sides, `size` metres a tile: how light, and in dn how it bends the face, in low how open it lies
 float cr_tri(vec3 p, vec3 g, float size, vec3 dx, vec3 dy, out vec3 dn, out float low) {
+	low = 1.0;
+	dn = vec3(0.0);
+	if (grain_at < 0) {
+		return 1.0;
+	}
 	vec3 w = max(abs(g) - 0.25, 0.0);
 	w /= max(w.x + w.y + w.z, 1e-4);
 	p /= size;
@@ -69,26 +95,25 @@ float cr_tri(vec3 p, vec3 g, float size, vec3 dx, vec3 dy, out vec3 dn, out floa
 	dy /= size;
 	float t = 0.0;
 	low = 0.0;
-	dn = vec3(0.0);
 	if (w.x > 0.01) {
-		vec4 a = textureGrad(grain_n, p.zy, dx.zy, dy.zy);
-		t += w.x * dot(textureGrad(grain_c, p.zy, dx.zy, dy.zy).rgb, vec3(0.333));
-		dn += w.x * vec3(0.0, a.y * 2.0 - 1.0, a.x * 2.0 - 1.0);
-		low += w.x * a.a;
+		vec4 a = w.x * cr_grain(p.zy, dx.zy, dy.zy);
+		t += a.z;
+		dn += vec3(0.0, a.y, a.x);
+		low += a.w;
 	}
 	if (w.y > 0.01) {
-		vec4 a = textureGrad(grain_n, p.xz, dx.xz, dy.xz);
-		t += w.y * dot(textureGrad(grain_c, p.xz, dx.xz, dy.xz).rgb, vec3(0.333));
-		dn += w.y * vec3(a.x * 2.0 - 1.0, 0.0, a.y * 2.0 - 1.0);
-		low += w.y * a.a;
+		vec4 a = w.y * cr_grain(p.xz, dx.xz, dy.xz);
+		t += a.z;
+		dn += vec3(a.x, 0.0, a.y);
+		low += a.w;
 	}
 	if (w.z > 0.01) {
-		vec4 a = textureGrad(grain_n, p.xy, dx.xy, dy.xy);
-		t += w.z * dot(textureGrad(grain_c, p.xy, dx.xy, dy.xy).rgb, vec3(0.333));
-		dn += w.z * vec3(a.x * 2.0 - 1.0, a.y * 2.0 - 1.0, 0.0);
-		low += w.z * a.a;
+		vec4 a = w.z * cr_grain(p.xy, dx.xy, dy.xy);
+		t += a.z;
+		dn += vec3(a.x, a.y, 0.0);
+		low += a.w;
 	}
-	return t / 0.29;
+	return t;
 }
 
 // THE SIDES NO SCAN SHOWS, two thirds of a cliff or a face, for it was taken from in front: there the piece is closed with a few smooth faces. They wear
@@ -107,7 +132,7 @@ vec4 cr_wall(vec3 p, vec3 g, float size, vec3 dx, vec3 dy) {
 		vec2 uv = (k == 0 ? vec2(p.z, -p.y) : (k == 1 ? vec2(p.x, -p.y) : p.zx)) / size;
 		vec2 gx = (k == 0 ? vec2(dx.z, -dx.y) : (k == 1 ? vec2(dx.x, -dx.y) : dx.zx)) / size;
 		vec2 gy = (k == 0 ? vec2(dy.z, -dy.y) : (k == 1 ? vec2(dy.x, -dy.y) : dy.zx)) / size;
-		vec4 a = (textureGrad(wall_n, vec3(uv, float(wall_at)), gx, gy) - vec4(0.5, 0.5, 0.5, 0.568)) * much;
+		vec4 a = (textureGrad(soil_n, vec3(uv, float(wall_at)), gx, gy) - vec4(0.5, 0.5, 0.5, 0.568)) * much;
 		lean += 2.0 * (k == 0 ? vec3(0.0, a.y, a.x) : (k == 1 ? vec3(a.x, a.y, 0.0) : vec3(-a.y, 0.0, a.x)));
 		rest += a.zw;
 	}
@@ -115,8 +140,8 @@ vec4 cr_wall(vec3 p, vec3 g, float size, vec3 dx, vec3 dy) {
 }
 
 void fragment() {
-	k_sun_shade = klight_sun(v_w);
 	float dist = distance(v_w, CAMERA_POSITION_WORLD);
+	k_sun_shade = klight_sun(v_w) * mix(1.0, v_lee, smoothstep(200.0, 320.0, dist));      // (nearer than that the sun's shadow map has it)
 	vec3 n = normalize(v_n) * (FRONT_FACING ? v_hand : -v_hand);
 	vec3 dxw = dFdx(v_w);
 	vec3 dyw = dFdy(v_w);
@@ -163,14 +188,17 @@ void fragment() {
 	float f = at.y + 0.16 * at.x - 0.09 * at.z;
 	float bed = 0.6 * cr_vn(vec2(f * 1.15, 3.0)) + 0.4 * cr_vn(vec2(f * 3.3, 17.0));
 	c *= mix(0.78, 1.20, smoothstep(0.30, 0.70, bed));
-	float close = 1.0 - smoothstep(6.0, 22.0, dist);
+	// (the scans of single stones show few joints of their own, and a smooth one three metres long was a sawn log: theirs are the granite's too, twice as
+	// large and seen from farther off)
+	bool stone = tall < 2.0;
+	float close = 1.0 - (stone ? smoothstep(20.0, 75.0, dist) : smoothstep(6.0, 22.0, dist));
 	if (close > 0.01) {
 		vec3 dn;
 		float low;
-		float t = cr_tri(at + 5.0, g, 0.85, dxw, dyw, dn, low);
-		c *= mix(1.0, 0.35 + 0.65 * t, 0.55 * close);
-		wn = normalize(wn + dn * 0.65 * close);
-		ao *= mix(1.0, low, 0.6 * close);
+		float t = cr_tri(at + 5.0, g, stone ? 3.3 : 1.6, dxw, dyw, dn, low);
+		c *= mix(1.0, 0.35 + 0.65 * t, (stone ? 0.95 : 0.55) * close);
+		wn = normalize(wn + dn * (stone ? 1.15 : 0.65) * close);
+		ao *= mix(1.0, low, (stone ? 0.9 : 0.6) * close);
 	}
 	float lm = 0.55 * cr_vn(at.xy * 1.3 + at.z * 0.8) + 0.30 * cr_vn(at.zy * 2.9 + 7.0) + 0.15 * cr_vn(at.xy * 6.1 + at.z * 3.0);
 	float up = clamp(wn.y * 0.75 + 0.35, 0.0, 1.0);
