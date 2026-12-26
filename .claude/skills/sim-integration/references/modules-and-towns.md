@@ -186,4 +186,4 @@ still says "caravans"; Nephtos (no site drawing) and the islands' hamlets.
 A user of `krator/sim/town/ktown_walk.gd` beside Girder: flights one node per tread on "stair" edges, row lines at deck
 height, edge kinds that split the crowd's ways (`walk`, `stair`) from the fighters' and crews' (`gate`); nobody teleports,
 the fallen are dragged off. Its director (`arena/arena_plan.gd`) is a pure clock with events; crew spans fit half a change.
-Test: `godot/tests/arena/thunderdome_timetable_test.gd -- --scene` (48).
+Tests: `godot/tests/arena/thunderdome_timetable_test.gd -- --scene` (48), `thunderdome_bouts_test.gd` (the bouts, card by card).

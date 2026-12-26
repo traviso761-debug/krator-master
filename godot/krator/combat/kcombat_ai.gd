@@ -14,6 +14,9 @@ extends RefCounted
 ##   prefer_zone     "left_leg", "head" ...: it aims its strikes there when a strike can be turned to it ("" anywhere)
 ## `manual` set, the body is the player's own (first person): the autopilot does not walk it or strike with it, and only
 ## turns it to face a blow when `auto_face` is left on.
+##
+## In a closed field (KPartyCombat.enclose: an arena's circle) it goes nowhere outside it, and routed, with nowhere to run
+## to, it runs to the edge and turns at bay there.
 
 ## sense.notice_m (the Sim master's ruling 2026-12-04, ledger godot-notice-14m: one sight for fights and crime), from the
 ## registry through KGamePace; the ruled value stands until kparams.gd is on this line
@@ -21,8 +24,12 @@ static var AGGRO_M: float = float(KGamePace.read("sense.notice_m", 14.0))   # ho
 const HOLD_LEASH := 4.5          # how far from its post one who holds will go to fight
 const REACH_TOL := 0.22          # how near its strike's own distance it must stand to throw it
 const TOO_CLOSE := 0.45          # nearer than its strike's distance by this, it steps back
+const GIVE_S := 0.6              # ... but having stepped back this long and got no further off, it stands and strikes
+const GAIN_M := 0.2              # (further off by this, stepping back is getting it somewhere: it goes on)
+const BAY_S := 6.0               # routed in a closed field, it turns at bay after running this long, wherever it has got to
 const STANDOFF_M := 2.6          # where it waits when its enemy has no room for another attacker
 const SWITCH_M := 1.5            # a nearer enemy takes over only if nearer by this
+const LET_GO_M := 1.6            # an enemy who runs is out of reach at this
 const ELBOW_M := 1.0             # how much room it leaves a comrade
 const SPREAD := [0.0, 0.7, -0.7, 1.4, -1.4, 2.1, -2.1, PI]   # round its enemy, radians off its own line, tried in turn
 const FACE_RATE := 12.0
@@ -43,11 +50,18 @@ var target: KCombatAI = null
 var aware: Dictionary = {}       # KCombatAI -> true: the enemies it has noticed (it does not forget them in a fight)
 var light_fn: Callable = Callable()   # (p: Vector3) -> 0..1 how lit a place is; none, broad day
 var spot: Variant = null         # where it means to stand (Vector3) while it walks there: comrades keep off it
+var field_c := Vector3.ZERO      # a closed field's middle (kparty_combat sets both each step) ...
+var field_r := 0.0               # ... and how far from it this body may go; 0, open ground
+var bay: Variant = null          # routed in a closed field: the place at its edge it is running for (Vector3)
+var give_s := GIVE_S             # (a test may let it step back for ever)
 var last_attack := ""
 var attacks := 0                 # strikes it has thrown
 var _rng := RandomNumberGenerator.new()
 var _think := 0.5                # seconds before it may strike again
 var _repath := 0.0
+var _gave := 0.0                 # how long it has stepped back since it last got further off
+var _gave_d := INF               # ... and the nearest its enemy has been in that time
+var _ran := 0.0                  # how long it has been running for `bay`
 var _next: Dictionary = {}       # the strike it means to throw
 var _moves: Array = []
 var _moves_skill := -1.0
@@ -165,9 +179,10 @@ func step(dt: float, everyone: Array) -> void:
 	if brain.stats != null and brain.stats.routed:
 		_flee(dt, everyone)                                   # (its blow done, it runs)
 		return
+	bay = null
 	_think = maxf(0.0, _think - dt)
 	if marching:
-		var there := post as Vector3
+		var there := within(post as Vector3)
 		if _flat(pos(), there) <= 0.7:
 			marching = false
 		elif (body.get("path") as Array).is_empty():
@@ -182,7 +197,7 @@ func step(dt: float, everyone: Array) -> void:
 	if target == null:
 		spot = null
 		# nobody to fight: one who holds goes back to its post
-		if post != null and _flat(pos(), post as Vector3) > 0.8 and (body.get("path") as Array).is_empty():
+		if post != null and _flat(pos(), within(post as Vector3)) > 0.8 and (body.get("path") as Array).is_empty():
 			_go(post as Vector3)
 		return
 	if _next.is_empty():
@@ -195,17 +210,21 @@ func step(dt: float, everyone: Array) -> void:
 	var to := Vector3(tp.x - pos().x, 0.0, tp.z - pos().z)
 	var d := to.length()
 	var rooted := brain.stats != null and brain.stats.status.rooted()
+	var close := d < stand - TOO_CLOSE
+	if not close:
+		_gave = 0.0
+		_gave_d = INF
 	if rooted:
 		body.call("stop")                     # (held: it strikes what is in reach, and walks nowhere)
 		if d > stand + REACH_TOL:
 			_face(tp, dt, FACE_RATE)
 			return
-	elif d > stand + REACH_TOL or d < stand - TOO_CLOSE or _crowded(pos(), everyone):
+	elif d > stand + REACH_TOL or (close and not (_pressed(d, dt) and room)) or _crowded(pos(), everyone):
 		_repath -= dt
 		if _repath <= 0.0 or (body.get("path") as Array).is_empty():
 			_repath = 0.25
 			var away := (-to / d) if d > 0.01 else Vector3(0.0, 0.0, 1.0)
-			spot = _stand_spot(tp, away, stand, everyone)
+			spot = within(_stand_spot(tp, away, stand, everyone))
 			_go(spot as Vector3)
 		return
 	# (in reach on the plan, but a floor above or below it: it goes round by the way up, not swinging at the ceiling)
@@ -246,6 +265,29 @@ static func girth_of(b: Object) -> float:
 	return float(b.get("girth"))
 
 
+## it steps back from an enemy nearer than its strike wants, but stepping back gets it nowhere: `give_s` of it and it is no
+## further off, the enemy coming on as fast as it goes, or a wall behind it. It strikes from where it stands then (the
+## director sets the two at the strike's own distance while the blow is drawn). Without this a long reach and a short one
+## can walk in step for ever, the one backing, the other following, and neither strikes: a tiger and an unarmed man did,
+## out through the Thunderdome's wall (tests/arena/thunderdome_bouts_test.gd)
+func _pressed(d: float, dt: float) -> bool:
+	if d > _gave_d + GAIN_M:
+		_gave = 0.0
+		_gave_d = d
+	_gave_d = minf(_gave_d, d)
+	_gave += dt
+	return _gave > give_s
+
+
+## the place nearest `at` that is inside the field: `at` itself on open ground
+func within(at: Vector3) -> Vector3:
+	var off := Vector3(at.x - field_c.x, 0.0, at.z - field_c.z)
+	if field_r <= 0.0 or off.length() <= field_r:
+		return at
+	off = off.normalized() * field_r
+	return Vector3(field_c.x + off.x, at.y, field_c.z + off.z)
+
+
 ## a comrade stands, or means to stand, within elbow room of this place
 func _crowded(at: Vector3, everyone: Array) -> bool:
 	for o_v: Variant in everyone:
@@ -264,6 +306,8 @@ func _crowded(at: Vector3, everyone: Array) -> bool:
 func _stand_spot(enemy: Vector3, away: Vector3, reach: float, everyone: Array) -> Vector3:
 	for a: float in SPREAD:
 		var at := enemy + away.rotated(Vector3.UP, a) * reach
+		if not within(at).is_equal_approx(at):
+			continue                          # (past a closed field's edge)
 		var taken := false
 		for o_v: Variant in everyone:
 			var o := o_v as KCombatAI
@@ -281,11 +325,16 @@ func _stand_spot(enemy: Vector3, away: Vector3, reach: float, everyone: Array) -
 var route: Callable = Callable()
 
 
-func _go(to: Vector3) -> void:
-	var pts: Array = [to]
+## walked there, or run however near it is (`run`: one who flees), never past a closed field's edge
+func _go(to: Vector3, run: bool = false) -> void:
+	var pts: Array = [within(to)]
 	if route.is_valid():
-		pts = route.call(pos(), to)
+		pts = route.call(pos(), pts[0])
+		if field_r > 0.0:
+			pts = pts.map(func(p: Variant) -> Vector3: return within(p as Vector3))
 	body.call("go_to", pts)
+	if run:
+		body.set("_run", true)                # (a body's own rule is to run only what is far off; each go_to sets it anew)
 
 
 ## who it fights now: the one it was ordered onto while that one stands; else the nearest enemy in notice (of its post,
@@ -344,8 +393,8 @@ func _pick_target(everyone: Array) -> KCombatAI:
 				continue
 		elif d > AGGRO_M or not notices(o, d):
 			continue
-		elif o.brain != null and o.brain.stats != null and o.brain.stats.routed and d > 1.6:
-			continue                          # (one that runs is let go once out of reach)
+		elif o.brain != null and o.brain.stats != null and o.brain.stats.routed and d > LET_GO_M and field_r <= 0.0:
+			continue                          # (one that runs is let go once out of reach, where there is anywhere to run)
 		# (in a dust storm or fog it notices nobody past what it can see: KHazardSet.sight)
 		if brain != null and brain.stats != null and d > brain.stats.status.sight_m:
 			continue
@@ -434,7 +483,8 @@ func _pause() -> float:
 	return p
 
 
-## routed: away from the nearest foe, striking at nothing, until none is within SAFE_M; then it stands again
+## routed: away from the nearest foe, striking at nothing, until none is within SAFE_M; then it stands again. In a closed
+## field it can never get that far: it runs for the place at the edge furthest from its foes, and there it turns at bay
 func _flee(dt: float, everyone: Array) -> void:
 	if target != null and target.brain != null:
 		(brain.director as KCombatDirector).release_slot(brain, target.brain)
@@ -455,6 +505,17 @@ func _flee(dt: float, everyone: Array) -> void:
 		body.call("stop")
 		KCombatMorale.recover(brain.stats)
 		return
+	if field_r > 0.0:
+		if bay == null:
+			bay = _furthest_edge(everyone)
+			_ran = 0.0
+		_ran += dt
+		if _flat(pos(), bay as Vector3) <= 0.3 or _ran > BAY_S:
+			body.call("stop")
+			KCombatMorale.recover(brain.stats)
+		elif (body.get("path") as Array).is_empty():
+			_go(bay as Vector3, true)
+		return
 	_repath -= dt
 	if _repath <= 0.0 or (body.get("path") as Array).is_empty():
 		_repath = 0.5
@@ -462,6 +523,29 @@ func _flee(dt: float, everyone: Array) -> void:
 		away.y = 0.0
 		away = away.normalized() if away.length() > 0.01 else Vector3(0.0, 0.0, 1.0)
 		_go(pos() + away * 8.0)
+
+
+## the place at a closed field's edge furthest from the nearest foe to it, the way there passing none of them within reach
+## (nor nearer than it already is)
+func _furthest_edge(everyone: Array) -> Vector3:
+	var from := pos()
+	var best := within(from)
+	var best_s := -INF
+	for i in range(24):
+		var q := field_c + Vector3(field_r, 0.0, 0.0).rotated(Vector3.UP, TAU * float(i) / 24.0)
+		var s := INF
+		for o_v: Variant in everyone:
+			var o := o_v as KCombatAI
+			if o == null or o == self or o.out or o.side == side or o.side == "neutral" or o.body == null:
+				continue
+			var p := Vector2(o.pos().x, o.pos().z)
+			var way := p.distance_to(Geometry2D.get_closest_point_to_segment(p, Vector2(from.x, from.z), Vector2(q.x, q.z)))
+			var past := minf(0.0, way - minf(_flat(from, o.pos()), LET_GO_M))
+			s = minf(s, _flat(q, o.pos()) + 20.0 * past)
+		if s > best_s:
+			best_s = s
+			best = q
+	return best
 
 
 ## turn the body toward a place; returns how far off it still faces, radians

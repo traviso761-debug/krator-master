@@ -152,7 +152,9 @@ GODOT_TESTS = ['res://tests/rand/krand_test.gd', 'res://tests/names/knames_test.
                # runtime hexapod & centaur rigging, two-bone planted-foot IK gaits, muscle masses & auto-fit (krator/fauna_autorig.gd)
                'res://tests/fauna_autorig_test.gd',
                # a fight against the game's clock, through real frames: the party's (KPartyCombat) and the monastery vault's
-               'res://tests/fight_pace_test.gd']
+               'res://tests/fight_pace_test.gd',
+               # the Thunderdome's bouts, by the scene's clock: fought until a side is down, nobody out of the pit
+               'res://tests/arena/thunderdome_bouts_test.gd']
 # The must-pass cases compare_shots.py scores in the nightly (M4, M5). COMPARE_ASSERT False: the step prints the table and
 # passes whatever the scores (the owner reads the first numbers); True: a pair under compare_shots.py's threshold fails the nightly.
 COMPARE_CASES = ['world-sedesert', 'world-iziz']

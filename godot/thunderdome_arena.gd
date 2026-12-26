@@ -70,7 +70,6 @@ var _perf_draws: Array = []
 var _perf_prims: Array = []
 var pool_max := 240
 var stats := {"arena_tris": 0, "pieces_drawn": 0, "bouts": [], "bouts_engine": 0, "crowd_max": 0, "fighters_missing": 0}
-var _after_walk := false
 var drags: Array = []                    # [{node, road, t0, pair}]: a fallen fighter or beast and the pair dragging it off
 var drag_hands := {}                     # attendant slot -> actor, this frame
 
@@ -816,7 +815,6 @@ func _bind(e: Dictionary, a: Dictionary, slot: int) -> void:
 
 func _spawn_fighters(c: Dictionary) -> void:
 	_clear_fighters()
-	_after_walk = false
 	var n_in := 0
 	for side_key: String in ["a", "b"]:
 		var gate := "W" if side_key == "a" else "E"
@@ -893,6 +891,8 @@ func _start_fight() -> void:
 		plan.external_fights = false
 		return
 	plan.external_fights = true
+	# (the circle every seat sees and no stage piece stands in: nobody leaves it before the walk out)
+	combat.call("enclose", Vector3.ZERO, Plan.FIGHT_R)
 	combat.connect("fight_over", Callable(self, "_on_fight_over"))
 	combat.connect("fighter_down", Callable(self, "_on_fighter_down"))
 	stats["bouts_engine"] = int(stats["bouts_engine"]) + 1
@@ -1005,20 +1005,23 @@ func _step_drags() -> void:
 	drags = keep
 
 
-## after the bout: the ones still standing turn to the box and salute, then walk back out through their own gate
+## after the bout: the ones still standing turn to the box and salute, then walk back out through their own gate. Asked
+## each frame until they have gone: as long as the fight engine steps them it lets nobody walk off before he has drawn back
+## from his last blow, and a long kick takes seven seconds of that
 func _walk_out() -> void:
+	if combat != null:
+		combat.call("open_field")
 	for f: Dictionary in fighters:
 		var node: Node3D = f["node"] if is_instance_valid(f["node"]) else null
-		if not is_instance_valid(node):
+		if not is_instance_valid(node) or _is_down(node) or not (node.get("path") as Array).is_empty():
 			continue
-		var down := false
-		if combat != null:
-			var cond := String(combat.call("condition", node))
-			down = cond.to_lower().contains("down") or cond.to_lower().contains("dead") or cond.to_lower().contains("out")
-		if down:
+		var at: Vector3 = node.call("feet")
+		if Vector2(at.x, at.z).length() > Plan.GATE_R:
 			continue
-		var g := String(f["home"])
-		var back: Array = plan.gate_road(g)
+		var rec: Dictionary = (combat.get("by_member") as Dictionary).get(node, {}) if combat != null else {}
+		if plan.phase == "after" and not rec.is_empty() and not (rec["brain"] as KCombatBrain).can_act_immediately():
+			continue
+		var back: Array = plan.gate_road(String(f["home"]))
 		back.reverse()
 		node.call("go_to", back)
 
@@ -1050,13 +1053,13 @@ func _process(dt: float) -> void:
 	elif combat != null and plan.phase == "fight":
 		combat.call("step", step)
 	elif plan.phase == "after":
-		if not _after_walk and plan.t > 3.0 * plan.pace:
-			_after_walk = true
+		if plan.t > 3.0 * plan.pace:
 			_walk_out()
 		if combat != null:
 			combat.call("step", step)
 	elif plan.phase in ["change", "empty"]:
 		# the bout's survivors keep walking off; the fallen lie until their attendants come
+		_walk_out()
 		for f: Dictionary in fighters:
 			var fo: Variant = f["node"]
 			if is_instance_valid(fo) and not bool(f.get("down", false)):

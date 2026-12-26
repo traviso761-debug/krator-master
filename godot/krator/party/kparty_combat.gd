@@ -19,6 +19,8 @@ extends Node
 ## It serves a fight with no party in it too (a town's lancers against raiders: esper/es_fight.gd): setup(null), then
 ## add_body for each side, the bodies KFightBody (krator/combat/kfight_body.gd) or anything a member is. Sides are
 ## "party" (ours, or the town's) and "foe".
+##
+## A fight nobody can walk out of (an arena's: thunderdome_arena.gd) is enclosed: enclose(centre, radius) until open_field().
 
 const Member := preload("res://krator/party/kparty_member.gd")
 const PlayerAvatar := preload("res://krator/player_avatar.gd")
@@ -2377,7 +2379,12 @@ func step(dt: float) -> void:
 		# one walked by hand is the player's; one with a load in her hands is busy with it
 		ai.manual = bool(m.get("manual")) or bool(m.get("carry_clip")) or bool(m.get("pull_clip"))
 		(f["brain"] as KCombatBrain).drive_figure = ai.out or _in_fight(f)
+		ai.field_c = field_c
+		ai.field_r = _field_for(m)
+		var ran := (f["stats"] as KCombatStats).routed
 		ai.step(dt, heads)
+		if ran and field_r > 0.0 and not ai.out and not (f["stats"] as KCombatStats).routed:
+			said.emit("%s has nowhere to run and turns at bay" % _who(f))
 		# (what her status window says she is doing)
 		if ai.out:
 			m.set("activity", "Down")
@@ -2385,6 +2392,7 @@ func step(dt: float) -> void:
 			m.set("activity", "Fighting" if ai.target != null else "On guard")
 	director.tick(dt)
 	_ease_apart(dt)
+	_keep_in()
 	for f_v3: Variant in fighters:
 		var f3: Dictionary = f_v3
 		var ai3 := f3["ai"] as KCombatAI
@@ -2443,6 +2451,62 @@ func _ease_apart(dt: float) -> void:
 				ma.position -= dirn * push * (2.0 if b_fixed else 1.0)
 			if not b_fixed:
 				mb.position += dirn * push * (2.0 if a_fixed else 1.0)
+
+
+# ---------------------------------------------------------------------------
+# a closed field
+# ---------------------------------------------------------------------------
+
+var field_c := Vector3.ZERO        # its middle
+var field_r := 0.0                 # the metres from there to its edge; 0, open ground
+
+
+## a fight with walls round it (an arena's circle), `r` metres from `c` to the edge: nobody in it leaves it while it is
+## closed. No band breaks and flees the field (`routs` off, and it stays off): each has its own nerve, and one whose nerve
+## goes runs to the edge and turns at bay there (KCombatAI._flee), so it is fought until a side is down. open_field() lets
+## them walk out
+func enclose(c: Vector3, r: float) -> void:
+	field_c = c
+	field_r = r
+	routs = false
+	for f_v: Variant in fighters:
+		(f_v as Dictionary).erase("field_d")
+
+
+func open_field() -> void:
+	field_r = 0.0
+
+
+## how far from the middle this body's own may be: a long beast is kept in whole, nose to tail. 0, open ground
+func _field_for(m: Node3D) -> float:
+	if field_r <= 0.0:
+		return 0.0
+	var half := 0.0
+	if m is KCombatCreature:
+		var sz: Vector3 = (m as KCombatCreature).spec.get("size", Vector3.ZERO)
+		half = maxf(sz.x, sz.z) * 0.5
+	return maxf(0.5, field_r - maxf(0.0, half - 0.3))
+
+
+## one on his feet who is pushed, drawn or eased past a closed field's edge stays on it. One who has been thrown over it
+## gets up where he came down: he is not pulled back, only kept from going further, and walks in by himself
+func _keep_in() -> void:
+	if field_r <= 0.0:
+		return
+	for f_v: Variant in fighters:
+		var f: Dictionary = f_v
+		var m := f["member"] as Node3D
+		if (f["ai"] as KCombatAI).out or ragdolls.has(m) or f.has("aboard") or f.has("mount_of"):
+			f.erase("field_d")
+			continue
+		var p: Vector3 = m.call("feet")
+		var off := Vector3(p.x - field_c.x, 0.0, p.z - field_c.z)
+		var d := off.length()
+		var most := maxf(_field_for(m), float(f.get("field_d", d)))
+		if d > most:
+			m.position -= off / d * (d - most)
+			d = most
+		f["field_d"] = d
 
 
 # ---------------------------------------------------------------------------

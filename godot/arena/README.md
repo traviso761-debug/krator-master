@@ -10,6 +10,7 @@ own; putting it in a town is the owner's choice.
 | `thunderdome_arena.gd` / `.tscn` | the scene: the building from the post-apoc pack with its old stands cut out, the new stands, stairs, box and banners, the gate rigs, the stage pieces on their sledges and their hands, the bouts on the combat engine, the attendants who drag the fallen off, the crowd on the shared pool |
 | `krator/sim/town/ktown_walk.gd` | the shared walk graph (RECONCILE step 5, the recon-walk session's file, taken as it stood: on a merge take theirs) |
 | `tests/arena/thunderdome_timetable_test.gd` | headless: the timetable, the stage swaps, the crowd's walk and the sight lines; `'--' --scene` also runs the scene's director for a session |
+| `tests/arena/thunderdome_bouts_test.gd` | headless: every card's bouts by the scene's own clock, from the gates to the walk out: each fought until a side is down, nobody out of the circle, the winners out by their gate. Its first half tests the two rules behind that with beasts that need no model file |
 
 ## Run
 
@@ -18,6 +19,7 @@ godot --path godot res://thunderdome_arena.tscn                         # keys 1
 godot --path godot res://thunderdome_arena.tscn -- --cam=seat --shots=shots/td --at=30,70,95
 godot --path godot res://thunderdome_arena.tscn -- --cam=floor --perf=10 --perf-at=75
 godot --headless --path godot --script res://tests/arena/thunderdome_timetable_test.gd
+godot --headless --path godot --script res://tests/arena/thunderdome_bouts_test.gd -- --cards=duel,noxii --bouts=1
 ```
 
 Every run takes a lane (`python tools/harness.py lock --lane auto ...`; shots and perf on `--lane rtx`).
@@ -29,7 +31,8 @@ pieces use (`metal.iron`, `metal.steel.brushed`, `wood.reclaimed`, `earth.floor.
 
 One session: the house fills (75 s) while the first card's set is hauled in; then three bouts, each enter (14 s: the
 fighters come from behind the screen through the E and W gates, the portcullis rigs work), fight (on `kparty_combat.gd`,
-until one side is down, 75 s at most), after (10 s: the crowd on its feet, the winners salute and walk out), change (140 s:
+until one side is down, 75 s at most, inside the 6 m circle: `KPartyCombat.enclose` lets nobody leave it, and one whose
+nerve breaks runs to its edge and turns at bay), after (10 s: the crowd on its feet, the winners salute and walk out), change (140 s:
 the fallen dragged off by attendants and the set struck, then the next card's hauled in); after the third bout the house
 empties (80 s) while the floor is struck, a short interval, and the next session. `--pace=k` scales every time.
 
