@@ -471,6 +471,15 @@ slice". Sixteen places shot on foot beside the slice said: the ground at one's f
   black. It is the engine's plain ambient colour, so it costs nothing; bounce light worked out for real (SDFGI) stays with the `photo` tier. Seen from that shade a slope in the
   sun beyond burnt out, so the grade burns it in (`burn`): what is bright comes down by itself, smoothly, and the shade stays open. The motes and petals on the air
   are the size of motes and petals (they were 5 to 17 cm across, and read as snowballs against the sky).
+- **The meadow in a mountain's shade** (2026-12-26, `biome_testbed_grass.gd shade_by_ranges`; `--no-grass-shade`): the blades of the middle distance, some 30 to 200 m off,
+  took the clouds' shade and the shadow maps', which end at 320 m, and not the far ranges', as the ground under them does. In a mountain's shade they stood sunlit on dark
+  turf: a stripe of glowing yellow green between the grass at one's feet and the woods. The basins' sward had it already (`se_basins/sb_grass.gd`).
+- **And for what the engine lights itself** (2026-12-26, `krator/khorizon_sheet.gd`, `shaders/khorizon_sheet.gdshader`; `--no-shade-sheet`): people, beasts, wagons,
+  bridges, water and every plain material know the clouds and the sun's shadow maps, not the ranges, and stood sunlit on a shaded valley's floor. A sheet of 20 m cells
+  round the eye now lies 500 m toward the sun and only casts a shadow, solid where the ranges' shade is full some metres over the highest ground near: so the sun's own
+  shadow map tells them all, the mist too, and no edge of it shows on what works its shade out for itself. A worker lays it again every 60 m or .36 degrees of the
+  sun (35 to 70 ms); with the sun high or no range in its way there is none. Seen at Opal: figures and crates of plain material went from sunlit to shaded, and nothing else in
+  the picture moved. `tests/xanadu_shade_sheet_test.gd -- --drawn` (9). In the shade's own soft edge (some 380 m deep for a range 3 km off) such things still stand sunlit.
 
 ## 6. The checks
 

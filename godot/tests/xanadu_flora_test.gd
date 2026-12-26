@@ -521,6 +521,13 @@ func _grass_checks(grass: Node3D, smp: RefCounted, region: RefCounted, P: Vector
 			worst = Vector3(off, Vector2(p.x, p.z).distance_to(P), Vector2(float(region.call("height_at", p.x + 1.0, p.z)) - float(region.call("height_at", p.x - 1.0, p.z)),
 				float(region.call("height_at", p.x, p.z + 1.0)) - float(region.call("height_at", p.x, p.z - 1.0))).length() * 0.5)
 	ok("no blade on a lake, a town's core or a trail", bad_out == 0, "%d of %d" % [bad_out, blades.size()])
+	var shaded := func(g: Node3D) -> bool:
+		return ["_near_mat", "_mid_mat", "_far_mat", "_plume_mat", "_fill_mat"].all(func(m: String) -> bool: return (g.get(m) as ShaderMaterial).get_shader_parameter("range_shade") == 1.0)
+	ok("the blades take the mountains' shade, as the ground under them does", bool(shaded.call(grass)) != OS.get_cmdline_user_args().has("--no-grass-shade"))
+	var untold: Node3D = (grass.get_script() as GDScript).new()
+	root.add_child(untold)
+	ok("  negative: a meadow nobody told does not", not bool(shaded.call(untold)))
+	untold.queue_free()
 	ok("every blade's foot on the ground (0.3 m)", bad_foot == 0, "%d of %d; the worst %.2f m, %.0f m away, on a slope of %.2f" % [bad_foot, blades.size(), worst.x, worst.y, worst.z])
 	var towns_r: Array = (scene.get("flora") as Node).get("towns_r")
 	var neg_ok: bool = not towns_r.is_empty() and bool(smp.call("kept_out", float(towns_r[0][0]), float(towns_r[0][1])))

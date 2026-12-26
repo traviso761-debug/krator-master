@@ -26,6 +26,7 @@ const LandGreen := preload("res://krator/land_green.gd")
 const XaRiftGlow := preload("res://xanadu/xa_rift_glow.gd")
 const BiomeLie := preload("res://krator/biome_lie.gd")
 const LandShape := preload("res://krator/land_shape.gd")
+const HorizonSheet := preload("res://krator/khorizon_sheet.gd")
 const LandWays := preload("res://krator/land_ways.gd")
 const KBuildCacheEnv := preload("res://krator/kbuild_cache.gd")
 const XaLook := preload("res://xanadu/xa_look.gd")
@@ -329,6 +330,9 @@ func _setup_life() -> void:
 			grass.name = "MeadowSward"
 			grass.set("parent_frame", true)
 			anchor.add_child(grass)
+			# the mountains' shade on the blades too (--no-grass-shade: they stand in full sun in it, as they did to 2026-12-26)
+			if not OS.get_cmdline_user_args().has("--no-grass-shade"):
+				grass.call("shade_by_ranges")
 			# not bind(): its first build is on the main thread; the sward's own _process builds it on its worker
 			grass.set("sampler", sampler)
 			grass.set("cam", cam)
@@ -406,6 +410,7 @@ func _setup_world() -> void:
 	hz.name = "HorizonMarch"
 	add_child(hz)
 	hz.call("setup", region)
+	HorizonSheet.hang(hz, sky, anchor)      # and for what the engine lights, people and beasts and water. --no-shade-sheet
 	_wlap("horizon")
 	ground_look(region.get("mat_ground"), region.get("meta"))
 	_wlap("ground_look")

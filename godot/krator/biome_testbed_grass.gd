@@ -843,6 +843,13 @@ func _stage(r: Dictionary) -> void:
 		_recount()
 
 
+## the blades take the far ranges' shade, as the ground under them does (the open worlds: a sward in a mountain's shadow stood sunlit on dark ground)
+func shade_by_ranges() -> void:
+	for m: ShaderMaterial in [_near_mat, _mid_mat, _far_mat, _plume_mat, _fill_mat]:
+		if m != null and m.shader == GRASS_SHADER:
+			m.set_shader_parameter("range_shade", 1.0)
+
+
 func _set_stream_origin() -> void:
 	var so := Vector3.ZERO
 	var par := get_parent() as Node3D

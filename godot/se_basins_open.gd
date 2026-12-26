@@ -24,6 +24,7 @@ const SbSampler := preload("res://se_basins/sb_sampler.gd")
 const BiomeSoils := preload("res://krator/biome_soils.gd")
 const BiomeLie := preload("res://krator/biome_lie.gd")
 const LandShape := preload("res://krator/land_shape.gd")
+const HorizonSheet := preload("res://krator/khorizon_sheet.gd")
 const NearGround := preload("res://krator/near_ground.gd")
 const LandGreen := preload("res://krator/land_green.gd")
 const RockCat := preload("res://krator/rocks/krock_catalog.gd")
@@ -147,6 +148,7 @@ func _setup_world() -> void:
 		hz.name = "HorizonMarch"
 		add_child(hz)
 		hz.call("setup", region)
+		HorizonSheet.hang(hz, sky, anchor)      # and for what the engine lights. --no-shade-sheet
 	ground_look(region.get("mat_ground"), region)
 	# THE BIOMES' SOILS, as Greater Xanadu's (xanadu_open.gd; openworld/xanadu-sphere/PLAN-TERRAIN-ROLLOUT.md): the four regions' own
 	# grounds, their pits' floors' and the borders between them, from the terrain rules. Off by default: --soils

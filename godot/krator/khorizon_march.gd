@@ -85,6 +85,23 @@ func _process(_dt: float) -> void:
 		Vector4(_x0 - _off.x - org.x, _z0 - _off.y - org.y, 1.0 / _cell, 1.0))
 
 
+## what is left of the sun at a point of the scene frame, as lib/klight_horizon works it out on the card (for a worker or a test; `to`: the way to the sun)
+func shade_at(p: Vector3, to: Vector3) -> float:
+	var hl := Vector2(to.x, to.z).length()
+	if region == null or to.y <= 0.0 or hl < 1e-4:
+		return 1.0
+	var sun_tan := to.y / hl
+	if sun_tan > 1.2:
+		return 1.0
+	var best := -1.0
+	var d := 256.0
+	for i in 22:
+		best = maxf(best, (float(region.call("_wide_flat", p.x + _off.x + to.x / hl * d, p.z + _off.y + to.z / hl * d)) - p.y) / d)
+		d *= 1.28
+	var soft := 0.027 * (1.0 + minf(sun_tan * sun_tan, 4.0))
+	return smoothstep(best - soft, best + soft, sun_tan)
+
+
 func _exit_tree() -> void:
 	if _task >= 0:
 		WorkerThreadPool.wait_for_task_completion(_task)

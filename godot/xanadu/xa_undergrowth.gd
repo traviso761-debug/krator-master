@@ -201,10 +201,10 @@ static func _plant(s: Sheet, sp: String, k: int) -> void:
 			for p: Vector3 in s.spots(4, 0.85, 0.5):
 				s.tuft(p, s.r(0.24, 0.46), ["cup0", "cup1", "cup2"], 2, 0.02, Color(0.92, 0.90, 0.92), 0.05)
 			if k == 1:
-				s.tuft(s.spots(1, 0.4, 0.1)[0], s.r(0.9, 1.4), ["bracts"], 2, 0.0, Color(0.88, 0.86, 0.90), 0.15)
+				s.spire(s.spots(1, 0.4, 0.1)[0], s.r(0.9, 1.3), "bracts", Color(0.80, 0.78, 0.80), 0.15)
 		"opstalk":        # what stands on a stalk there: pale bracts in tiers over a coral foot
 			for p: Vector3 in s.spots(2, 0.6, 0.6):
-				s.tuft(p, s.r(0.55, 1.15), ["bracts"], 2, 0.0, Color(0.88, 0.86, 0.90), 0.15)
+				s.spire(p, s.r(0.55, 1.05), "bracts", Color(0.80, 0.78, 0.80), 0.15)
 			for p: Vector3 in s.spots(3, 0.8, 0.4):
 				s.rosette(p, s.r(0.20, 0.34), "nacre", 0.16, Color(0.90, 0.94, 0.96))
 		"optuss":         # bunch grass, tawny
@@ -414,6 +414,35 @@ class Sheet:
 						Vector2(float(e[0]) + float(e[2]) * (1.0 - s if flip else float(s)), float(e[1]) + float(e[3]) * (1.0 - t)),
 						lerpf(0.45, 1.0, minf(t * 1.7, 1.0)), shade(k, lerpf(0.48, 1.06, minf(t * 1.6, 1.0))), foot, t * t * H * sway)
 			weave(2, rows + 1)
+
+	## a stalk with its bracts in tiers: they climb from it, shorter toward the top, a third of a tier higher from one card to the next (drawn level and one
+	## over the other, as the picture has them, they were the rungs of a ladder)
+	func spire(at: Vector3, h: float, piece: String, tone: Color, sway: float) -> void:
+		var g := own_rng()
+		var turn := g.randf() * TAU
+		var foot := at + Vector3(0.0, -0.02, 0.0)
+		var e: Array = places[piece]
+		var rows := 1 if coarse else 3
+		var lean := g.randf_range(0.02, 0.10)
+		var way := Vector3(cos(turn), 0.0, sin(turn))
+		for c in 3:
+			var a := turn + PI * c / 3.0 + g.randf_range(-0.12, 0.12)
+			var flip := g.randf() < 0.5
+			var k := own(g, tone, 0.10)
+			if coarse and c == 2:
+				continue
+			var ax := Vector3(cos(a), 0.0, sin(a))
+			var out := Vector3(-sin(a), 0.0, cos(a))
+			for i in rows + 1:
+				var t := float(i) / rows
+				var mid := foot + Vector3.UP * (h * (t + 0.035 * c * minf(t * 3.0, 1.0))) + way * (h * lean * t * t)
+				var half := h * float(e[4]) * lerpf(0.36, 0.17, t)
+				for s in 3:
+					var x := float(s) - 1.0
+					put(mid + ax * (x * half) + Vector3.UP * (absf(x) * half * 0.80 * smoothstep(0.0, 0.3, t)), (Vector3.UP * 0.8 + out * 0.35 + ax * (x * 0.6)).normalized(),
+						Vector2(float(e[0]) + float(e[2]) * lerpf(float(e[5]), 1.0 if (x > 0.0) != flip else 0.0, absf(x)), float(e[1]) + float(e[3]) * (1.0 - t)),
+						lerpf(0.5, 1.0, minf(t * 1.7, 1.0)) * (0.8 if s == 1 else 1.0), shade(k, lerpf(0.55, 1.04, minf(t * 1.6, 1.0))), foot, t * t * h * sway)
+			weave(3, rows + 1)
 
 	## a bunch of grass: crossed cards, and lower ones round them that lean well out
 	func tussock(at: Vector3, h: float, pieces: Array, tone: Color) -> void:
